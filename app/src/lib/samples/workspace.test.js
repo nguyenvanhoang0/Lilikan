@@ -154,14 +154,25 @@ test("provides empty and read-only variants and errors with the AppError shape",
 test("uses lowercase UUIDs and reuses names and IDs from the SQLite fixtures", async () => {
   const uuid =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u;
-  const checkIds = (record) => {
+  const textKeyColumns = {
+    cal_levels: new Set(["level_id", "parent_level_id"]),
+    cal_namings: new Set(["naming_id", "level_id"]),
+  };
+  const checkIds = (record, table) => {
     for (const [name, value] of Object.entries(record)) {
-      if (name.endsWith("_id") && value !== null) assert.match(value, uuid);
+      if (
+        name.endsWith("_id") &&
+        value !== null &&
+        !textKeyColumns[table]?.has(name)
+      ) {
+        assert.match(value, uuid);
+      }
     }
   };
   checkIds(workspace);
-  for (const rows of Object.values(workspace).filter(Array.isArray)) {
-    for (const row of rows) checkIds(row);
+  for (const [table, rows] of Object.entries(workspace)) {
+    if (!Array.isArray(rows)) continue;
+    for (const row of rows) checkIds(row, table);
   }
 
   const sql = await readFile(workspaceSql, "utf8");

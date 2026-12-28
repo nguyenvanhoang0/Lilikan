@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện đợt 4 (8A-8 Quan hệ, 8B-8 Lịch, 8C-8 Mệnh đề, 9-7 Wiki × Timeline) dựng trên cầu mẫu; mẫu «Mùa gió chướng» ở `app/src/lib/samples/`; [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) §1, §3 hàng 4-D.
 - **Bản sửa của** Không có. Phiếu 4-D của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37. Khuôn [P-D06](P-D06-du-lieu-mau-dot-3.md). Sửa 24/12 (TL) theo mô phỏng #712, chủ dự án đồng ý 08:26: biên dữ kiện theo Chương, quan hệ Lưu trữ là quan hệ thứ năm, bảy cảnh có giờ, nêu rõ hồ sơ và thuộc tính; phần cấp bậc, kỹ năng, nơi chốn tách sang P-D08.
 
-- **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #712 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #712 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) (`m06_prop/0002`), [P-M42](P-M42-quan-he-truc-tiep.md) (`m03_rel/0003`, loại mẫu), [P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) (`m07_moc/0002`), [P-M46](P-M46-lich-hu-cau-co-ban.md) (`m05_cal/0002`, quy đổi) đều đã gộp); **Mở khóa** [P-D08](P-D08-du-lieu-mau-the-gioi-dot-4.md); dựng 8B-8, 8C-8, 9-7 trên cầu mẫu
 
 ## Mục lục đọc
@@ -56,19 +56,33 @@ MHT-02.
 
 ## Tiến độ
 
-- [ ] Dữ liệu bốn mô-đun
-- [ ] Bộ thử dữ liệu (ID tham chiếu, mã thuộc danh mục, số lượng, giờ cảnh khớp quy đổi)
-- [ ] Bàn giao
+- [x] Dữ liệu bốn mô-đun
+- [x] Bộ thử dữ liệu (ID tham chiếu, mã thuộc danh mục, số lượng, giờ cảnh khớp quy đổi)
+- [x] Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Số lượng và các ca đặc biệt ở Mục tiêu có trong mẫu.
-- [ ] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có, thử ở **từng** bảng mới, và khi sửa `start_world_min` hoặc giờ cuối của một cảnh lệch 1 phút.
-- [ ] Bộ thử dữ liệu kiểm: mọi biên dữ kiện là Chương có trong mẫu; hai người giữ Đèn bão cùng phủ một Chương; cảnh hồi tưởng sớm hơn cảnh liền trước; tên cột từng bảng mới khớp DDL sau migration.
-- [ ] `pnpm` lint, check, test và bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh.
+- [x] Số lượng và các ca đặc biệt ở Mục tiêu có trong mẫu.
+- [x] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có, thử ở **từng** bảng mới, và khi sửa `start_world_min` hoặc giờ cuối của một cảnh lệch 1 phút.
+- [x] Bộ thử dữ liệu kiểm: mọi biên dữ kiện là Chương có trong mẫu; hai người giữ Đèn bão cùng phủ một Chương; cảnh hồi tưởng sớm hơn cảnh liền trước; tên cột từng bảng mới khớp DDL sau migration.
+- [ ] `pnpm` lint, check, test và bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh. (Cục bộ đã đạt phần dưới; chờ CI và Playwright.)
 
 ## Không làm
 
 Cầu mẫu cho lệnh (thuộc phiếu giao diện); suy ra quan hệ, gia phả; cây nơi chốn, cấp bậc, cây kỹ năng, Giới tính ([P-D08](P-D08-du-lieu-mau-the-gioi-dot-4.md)); sự kiện thế giới (8B-3); mốc tiết lộ, ai biết (bước 2 của M7).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục `bat-dau` + 12/12 mục `P-D07` + báo cáo mô phỏng #712. Đọc thêm ngoài mục lục để khớp DDL sau migration và hàm lõi: `m03_rel/0001–0004`, `m05_cal/0001–0002`, `m06_prop/0001–0003`, `m07_moc/0001–0003`, `danh_muc_ma.toml`, `m05_cal/templates.json`, `m05_cal/mod.rs`, `m05_cal/conversion.rs`, `m07_facts/mod.rs`, `lich.schema.json`, `moc.schema.json`, `workspace.json`, `workspace.ts`, `workspace.test.js`, `workspace-round-three.test.js`.
+- **Đã xong** Nối đuôi 12 dòng `objects` và 17 bảng mới vào `app/src/lib/samples/workspace.json`, dùng lại đủ 9 ID từ `du_lieu_mau/workspace.sql`.
+  - M3: 4 `rel_types` đang dùng (`respect`, `suspect`, `stay`, `hold`), 5 `rel_relations` (4 đang dùng + 1 Lưu trữ qua `archive_ops`/`archive_op_items`), 5 `rel_spans`; Hạnh `stay` Bến Gió kết thúc ở «Bên kia mùa nước lớn».
+  - M5: 1 lịch `amduong` neo `{"t":0}`, 5 `cal_levels`, 3 `cal_namings`, 1 `cal_regions` (`*`), 1 dòng `main` `cal_world_lines`, 7 `cal_scene_times` (chỉ «Đêm trước khi đi» trống; «Gặp ông lái đò» có giờ cuối; «Chuyện cũ trong quán» 300730 < «Tiếng còi ngoài cửa biển» 400620).
+  - M6: 2 `prop_propositions` (1 mở không đáp án cuối, 1 đóng `author` có đáp án cuối), 4 `prop_answers`, 5 `prop_participants`, 4 `prop_turns` (`say`, `pretend`, `say`, `witness`, đều `chapter_id` «Cầu Bến Gió»), 8 `prop_turn_people` đúng P-M41.
+  - M7: 6 `moc_fact_states` biên Chương/`ongoing`, `line_id: null` (Ông Sáu `nghe` đổi, Hạnh `dang_o` → `null`, Đèn bão `nguoi_giu` chồng nhau ở «Cầu Bến Gió»).
+  - Bộ thử: thêm `workspace-round-four.test.js` (25 ca, đỏ 25/25 trước khi sửa); chuyển `objects.archive_op_id` sang kiểm khóa trong `workspace-round-three.test.js`; miễn trừ đúng 4 cột `TEXT *_id` của `cal_levels`/`cal_namings` trong `workspace.test.js`.
+- **Kiểm** `node --test src/lib/samples/*.test.js` 47/47; toàn bộ `app/src/**/*.test.js` 364/364; `pnpm run check`, `lint`, `format:check` đạt; chèn thử cả 17 bảng mới vào SQLite (`STRICT`, `FOREIGN KEYS`, `CHECK`, `UNIQUE`, trigger) và khứ hồi `amduong` 0 lỗi. Python: `kiem_tra.py` 2425/0, `kiem_hop_dong.py` 557/0, `check_boundaries.py` 377/0, `check_generated_ts.py` khớp, `check_phieu_doc.py` 320/0 (cảnh báo cột dòng/chữ cũ sẵn có). Rust: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` đạt; `lilikan` 325/0 (2 ignored) + `error_catalog` 1/0; `lilikan-core` `m03_rel`/`m05_cal`/`m06_prop`/`m07_facts` 314/0. Toàn bộ `lilikan-core` chạm giới hạn 600s trên VM tại `workspace_marks::durability` và Playwright chưa chạy cục bộ; `quick_check.py` lỗi shim `pnpm` (`Exec format error`).
+- **Còn mở** Chờ CI và duyệt. Nối cầu mẫu cho đợt 4 thuộc các phiếu giao diện; phần nơi chốn, cấp bậc, kỹ năng, giới tính thuộc P-D08.
+- **Tiêu hao** 1 phiên tự động (Antigravity). Môi trường không có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
+
+**Câu hỏi cho chủ dự án** Không có.
+
