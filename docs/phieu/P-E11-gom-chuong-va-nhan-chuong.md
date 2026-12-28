@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 14:31 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển của app thật; [P-E09](P-E09-noi-trang-tien-do.md) (cùng đọc mốc tiến độ, không cùng thư mục).
-- **Bản sửa của** Không có. Phần [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) để lại; lõi ở [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md), [P-A70](P-A70-khoa-trung-sau-hoan-tac-doi.md), màn ở [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md). Viết theo lệnh chủ dự án 28/12 14:26.
+- **Bản sửa của** Không có. Phần [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) để lại; lõi ở [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md), [P-A70](P-A70-khoa-trung-sau-hoan-tac-doi.md), màn ở [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md). Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #997, chủ dự án đồng ý 16:34: giờ lưu của bản cũ do lõi trả, `lib_progress_undo` ở M9, điểm nối mạch kể, các hộp dùng chung cờ mốc.
 
-- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #997 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E02](P-E02-tao-quyen-va-doi-chuong-that.md), [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md), [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md), [P-A70](P-A70-khoa-trung-sau-hoan-tac-doi.md), [P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**16 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E11`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**22 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E11`; không mở cả tệp. Đọc đủ 22/22 mục trước khi sửa, ghi "Đã đọc 22/22" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -29,6 +29,12 @@
 | 14 | `src-tauri/src/library.rs` | dòng 412–441 | 412–441 | 75 |
 | 15 | `docs/phieu/P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md` | dòng 38–52 | 38–52 | 373 |
 | 16 | `app/src/lib/features/library/StoryPage.svelte` | dòng 98–140 | 98–140 | 234 |
+| 17 | `crates/lilikan-core/src/modules/m09_pub/progress.rs` | dòng 42–130 | 42–130 | 293 |
+| 18 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 84–92 | 84–92 | 42 |
+| 19 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 254–288 | 254–288 | 135 |
+| 20 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 280–300 | 280–300 | 40 |
+| 21 | `app/src/lib/features/structure/ChapterPanel.svelte` | dòng 155–205 | 155–205 | 147 |
+| 22 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 141–220 | 141–220 | 263 |
 
 ## Mục tiêu
 
@@ -36,7 +42,7 @@ Trong app thật, «Mùa gió chướng» có ba Chương ngoài Quyển. Tác g
 
 ## Phạm vi sửa
 
-`app/src/lib/features/structure/`, `app/src/lib/features/library/` (`StoryPage.svelte`, `VolumePage.svelte`, `library-adapter.ts`), `app/src/app/App.svelte` (chỗ ghép), `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `crates/lilikan-core/src/foundation/n2_library/` (kiểu yêu cầu, trả lời cho lệnh, trường `stamp`) và bộ thử, `src-tauri/src/library.rs`, `main.rs`, bộ thử adapter; kiểu và lệnh TS sinh lại; `docs/phat-trien/hop-dong/lenh_nen_v0.toml`: **chỉ** bốn dòng lệnh ở Hợp đồng (phiếu cho phép). Không migration, không đổi luật dời hay luật xác nhận của lõi.
+`app/src/lib/features/structure/`, `app/src/lib/features/library/` (`StoryPage.svelte`, `VolumePage.svelte`, `library-adapter.ts`), `app/src/app/App.svelte` (chỗ ghép), `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `crates/lilikan-core/src/foundation/n2_library/` (kiểu yêu cầu, trả lời cho lệnh, trường `stamp`, giờ lưu của mốc) và bộ thử, `crates/lilikan-core/src/modules/m09_pub/progress.rs` và bộ thử (`lib_progress_undo`), `app/src/lib/i18n/vi.json`, `src-tauri/src/library.rs`, `main.rs`, bộ thử adapter; kiểu và lệnh TS sinh lại; `docs/phat-trien/hop-dong/lenh_nen_v0.toml`: **chỉ** bốn dòng lệnh ở Hợp đồng và mô tả của `lib_chapter_list` thêm `stamp` (phiếu cho phép). Không migration, không đổi luật dời hay luật xác nhận của lõi.
 
 [P-E09](P-E09-noi-trang-tien-do.md), [P-E10](P-E10-noi-man-can-xu-ly.md), [P-E12](P-E12-thuat-ngu-ban-dich.md) cũng sửa trang Truyện: bên gộp sau lấy `main`.
 
@@ -45,10 +51,10 @@ Trong app thật, «Mùa gió chướng» có ba Chương ngoài Quyển. Tác g
 **Bốn lệnh mới**, gọi thẳng ca dùng lõi:
 
 - `lib_chapters_move` (`mutation`) → `move_chapters`: `Req { op_id, story_id, context_id, stamp, volume, moves }`, `volume` là `{ kind: "existing", volume_id }`, `{ kind: "new" }` hoặc `{ kind: "none" }`; `Res { volume_id | null, volume_created }`.
-- `lib_chapters_move_undo` (`mutation`) → `undo_move_chapters`: `Req { op_id, move_op_id }`. Truyền **cùng** danh sách điểm nối Quyển với `lib_volume_delete`: gom thành một hằng dùng chung.
-- `lib_chapter_stages_get` (`query`) → `story_chapter_stages`.
-- `lib_progress_undo` (`mutation`) → `undo_progress`: `Req { progress_id }`. Không có `op_id`: `progress_id` chỉ đúng một lượt (ngoại lệ có chủ ý). Mốc của lần đăng đang có dữ liệu thì áp cùng phép kiểm với `lib_progress_revoke`.
-- `lib_chapter_list` trả thêm `stamp` khi hỏi cả Truyện, đọc cùng giao dịch với danh sách; hỏi một Quyển thì trống.
+- `lib_chapters_move_undo` (`mutation`) → `undo_move_chapters`: `Req { op_id, move_op_id }`. Truyền **cùng** danh sách điểm nối Quyển với `lib_volume_delete`: gom thành một hằng dùng chung. Điểm nối mạch kể (`NarrativeChangeHook`) của cả hai lệnh dời: truyền đúng như `lib_chapter_move` hiện nay.
+- `lib_chapter_stages_get` (`query`) → `story_chapter_stages`. `ProgressRow` thêm `revision_saved_utc_ms`: giờ lưu của bản mà nhãn gắn vào, trống khi bản đó không còn. `lib_progress_get` cũng có trường này, vì hai lệnh phải trả cùng nội dung.
+- `lib_progress_undo` (`mutation`) → `undo_progress`: `Req { progress_id }`. Không có `op_id`: `progress_id` chỉ đúng một lượt (ngoại lệ có chủ ý). Mốc của lần đăng đang có dữ liệu thì áp cùng phép kiểm, cùng thứ tự với `lib_progress_revoke`; `check_untargeted` là hàm riêng của M9 nên ca dùng của lệnh đặt ở `m09_pub/progress.rs`.
+- `lib_chapter_list` trả thêm `stamp` khi hỏi cả Truyện, đọc cùng giao dịch với danh sách; hỏi một Quyển hoặc Chương ngoài Quyển thì trống.
 
 **Gom**
 
@@ -62,13 +68,13 @@ Trong app thật, «Mùa gió chướng» có ba Chương ngoài Quyển. Tác g
 **Số Chương**
 
 - `kinds` nay có từ `lib_chapter_stages_get`, nên bỏ giới hạn «chỉ dời khi mọi Chương cùng loại» trong `LiveChapters.svelte`. Số tính trước phải khớp `chapter_no` lõi trả sau khi ghi, cho cả ba cách đánh số.
-- Dòng «Giữ · Chương đã đăng…» hiện khi có mốc Đã đăng. Dòng «Cần xem» vẫn ẩn, vì chưa đọc mốc «độc giả biết»: tách cờ `marks_read` làm hai.
+- Dòng «Giữ · Chương đã đăng…» hiện khi có mốc Đã đăng. Dòng «Cần xem» vẫn ẩn, vì chưa đọc mốc «độc giả biết»: tách cờ `marks_read` làm hai, sửa ở cả ba hộp cùng dùng `MovePreview` (Gom, Dời, Thứ tự).
 
 **Nhãn**
 
 - Truyền `onstage` cho danh sách ở cả hai trang. Chương đọc `stages`, `latest_revision_id` theo `chapter_id`; trường thiếu thì coi là chưa có bản lưu.
-- **Không có số bản** ở kho: chỗ màn mẫu ghi «r5», «r7» thì ghi giờ lưu. Kiểu `SavedRevision` đổi theo, bản mẫu đổi cùng (ghi Chỗ lệch).
-- Đặt nhãn: `lib_progress_confirm`, `op_id` là ID mốc. Hai nhãn đăng theo `lib.pub` đọc bằng `scope-features.ts`: bật thì mờ như màn mẫu, tắt thì đặt được.
+- **Không có số bản** ở kho: chỗ màn mẫu ghi «r5», «r7» thì ghi giờ lưu: bản mới nhất theo `latest_saved_utc_ms`, bản cũ theo `revision_saved_utc_ms`; bản cũ không còn thì ghi «Xong nháp ở bản cũ hơn», không lấy ngày đặt nhãn thay giờ lưu. Kiểu `SavedRevision` đổi theo, bản mẫu đổi cùng (ghi Chỗ lệch).
+- Đặt nhãn: `lib_progress_confirm`, `op_id` là ID mốc. Hai nhãn đăng theo `lib.pub` đọc bằng `scope-features.ts`, ở trang Quyển thì theo phạm vi Quyển như lõi: bật thì mờ như màn mẫu, tắt thì đặt được.
 - **Hoàn tác** gọi `lib_progress_undo`; thôi dùng `undoStage` ghép hai lượt xác nhận ở app thật. Chờ quá hạn thì đọc lại nhãn: đã về như trước là xong. Đã có lần xác nhận mới hơn (`conflict.state`) thì báo «Nhãn đã đổi, không hoàn tác được» và đọc lại.
 - Chữ đang gõ chưa lưu không tính: nhãn gắn vào bản lưu mới nhất lõi biết. Trả về từ Soạn thảo thì trang đọc lại.
 - Đọc lại sau mỗi lượt ghi, giữ cuộn và focus như P-E02. Lỗi đọc nhãn không làm mất danh sách Chương: hiện danh sách không có nút nhãn, kèm dòng lỗi có Thử lại.

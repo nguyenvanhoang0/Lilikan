@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 14:06 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói của mọi Truyện có Wiki, Ý tưởng; màn nhập gói thật (dự kiến); [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) (cho phép chọn), [P-M87](P-M87-ho-so-wiki-theo-quyen.md) (thêm trường chỗ xếp).
-- **Bản sửa của** Không có. [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) và [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã ghi thiếu, chưa phiếu nào nhận; mô phỏng #985 gặp lại. Chủ dự án đồng ý 28/12 14:00.
+- **Bản sửa của** Không có. [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) và [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã ghi thiếu, chưa phiếu nào nhận; mô phỏng #985 gặp lại. Chủ dự án đồng ý 28/12 14:00. Sửa 28/12 (TL) theo báo cáo định kì 14:30, chủ dự án đồng ý 16:34: chỗ xếp Quyển của ý Thư viện ngoài phạm vi gói, bỏ một bảng không bao giờ bị trỏ.
 
 - **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) (cùng codec Wiki); ([P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp); **Mở khóa** màn nhập gói thật (dự kiến)
@@ -49,9 +49,9 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 
 1. **Lấy đúng mục đã chọn.** Hồ sơ hay ý được chọn theo gói; mục khác, định nghĩa trường, loại, mục và thẻ dùng chung ở máy không đổi.
 2. **Sửa tại chỗ.** Hàng `wiki_profiles`, `ideas` và hàng con cùng ID thì sửa, không xóa rồi chèn, vì bảng khác trỏ tới. Hàng con chỉ có ở máy thì bỏ, trừ Bất biến 5, 6.
-3. **Không mất dữ liệu lặng lẽ.** Bảng codec chưa mang (`wiki_citations`, `wiki_text_links`, `idea_use_milestones`) mà còn trỏ tới hàng con sắp bỏ: `conflict.state` nêu tên bảng, trước câu ghi đầu tiên.
+3. **Không mất dữ liệu lặng lẽ.** Bảng codec chưa mang (`wiki_citations`, `wiki_text_links`) mà còn trỏ tới hàng con sắp bỏ: `conflict.state` nêu tên bảng, trước câu ghi đầu tiên.
 4. **Lưu trữ không đổi** vì chọn Lấy, như [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md). Mục đã xóa vĩnh viễn ở máy không sống lại.
-5. **Lượt dùng của ý không bị xóa.** Gỡ chỉ đánh dấu, nên lượt không có trong gói nghĩa là bên kia chưa từng có. Lượt cùng ID theo gói; lượt chỉ có ở máy ở lại. Gói của một Truyện chỉ mang lượt dùng trong ngữ cảnh của Truyện đó, nên lượt của ý Thư viện ở Truyện khác càng không được đụng.
+5. **Lượt dùng của ý không bị xóa.** Gỡ chỉ đánh dấu, nên lượt không có trong gói nghĩa là bên kia chưa từng có. Lượt cùng ID theo gói; lượt chỉ có ở máy ở lại. Gói của một Truyện chỉ mang lượt dùng trong ngữ cảnh của Truyện đó, nên lượt của ý Thư viện ở Truyện khác càng không được đụng. `idea_use_milestones` chỉ trỏ tới lượt dùng nên cũng không bị chạm. **Chỗ xếp Quyển của ý Thư viện theo cùng luật:** gói mang chỗ xếp ở mọi Truyện của máy nguồn, nhưng chỉ so và thay chỗ xếp ở ngữ cảnh thuộc phạm vi được chọn; ngữ cảnh khác do máy giữ.
 6. **Trạng thái gộp hồ sơ do máy giữ.** Gói và máy khác nhau về việc hồ sơ này đã gộp hay chưa thì không lấy được: `conflict.state` trước câu ghi đầu tiên. Gộp chạm cả quan hệ, mệnh đề, dữ kiện, một codec không tự làm được.
 7. **Dừng giữa chừng rồi chạy tiếp** cho cùng kết quả; mọi thay thế ở trong giao dịch của lô.
 8. **Đường khác không đổi:** thêm mới, phục hồi, Sao chép.
@@ -80,6 +80,7 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 | 18 | Nhập lại cùng gói sau ca 1 (Lấy), 3, 10, 13 | không mục nào phải chọn |
 | 19 | Ngắt sau một lô có thay thế, chạy tiếp cùng `job_id` | như chạy một mạch |
 | 20 | Sao chép Truyện, phục hồi, gói cũ | như trước phiếu |
+| 21 | Ý Thư viện xếp ở Quyển 2 của Truyện C chỉ trên máy, hoặc khác với gói; nhập gói của Truyện A, Lấy; nhập lại | chỗ xếp ở Truyện C còn nguyên; không báo khác |
 
 ## Phạm vi sửa
 
@@ -111,7 +112,7 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 
 ## Nghiệm thu
 
-- [ ] Hai mươi ca của Bảng ca đạt, đi qua đường nhập thật của N1; ca 1–4, 10–15 đỏ trước khi sửa. Ca 5, 20 xanh sẵn.
+- [ ] Hai mươi mốt ca của Bảng ca đạt, đi qua đường nhập thật của N1; ca 1–4, 10–15, 21 đỏ trước khi sửa. Ca 5, 20 xanh sẵn.
 - [ ] Bộ thử gói của M1, M2 và `n1_vault` đạt. Chỉ đổi kỳ vọng ở ca đang ghi hồ sơ, ý khác nhau là «chưa xử lý», nêu từng ca trong PR.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

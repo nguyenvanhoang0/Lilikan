@@ -74,7 +74,7 @@ TL đã thử: N1 ghi thêm một bảng cho mọi bản ghi đổi ID, `load.rs
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` và `package/codecs.rs` (hàm cho nhật ký gộp); `modules/m02_wiki/package/`: **chỉ** chỗ dựng `parts` của nhật ký gộp ở bản sao; `modules/m01_idea/package.rs`, `package/`; `modules/m04_tl/exchange/`; bộ thử của bốn phần (M1, M2, M4 ngoài làn A, phiếu cho phép). Không migration, không đổi định dạng gói, không lệnh Tauri.
+`crates/lilikan-core/src/foundation/n1_vault/import/` và `package/codecs.rs` (hàm cho nhật ký gộp); `modules/m02_wiki/package/`: **chỉ** chỗ dựng `parts` của nhật ký gộp ở bản sao; `modules/m01_idea/package.rs`, `package/`; `modules/m04_tl/exchange/`; bộ thử của bốn phần (M1, M2, M4 ngoài làn A, phiếu cho phép). Không migration, không đổi định dạng gói, không lệnh Tauri. [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) cũng sửa codec Ý tưởng: bên gộp sau lấy `main`.
 
 ## Hợp đồng
 

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 13:37 (UTC+07:00)
 - **Ảnh hưởng đến** màn Tìm kiếm thật và bản mẫu.
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976).
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #990, chủ dự án đồng ý 16:34: cho sửa thành phần dùng chung ở ba dòng, cỡ gần nhất, tệp chữ thật.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #990 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md), [P-B29](P-B29-noi-man-tim-lenh-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E13`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**18 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E13`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -23,6 +23,14 @@
 | 8 | `app/src/lib/features/search/SearchResults.svelte` | dòng 83–142 | 83–142 | 127 |
 | 9 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 1–60 | 1–60 | 265 |
 | 10 | `app/src/lib/ui/token/tokens.css` | dòng 60–70 | 60–70 | 54 |
+| 11 | `app/src/lib/features/search/SearchPage.svelte` | dòng 540–697 | 540–697 | 331 |
+| 12 | `app/src/lib/features/search/SearchPage.svelte` | dòng 928–965 | 928–965 | 60 |
+| 13 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 218–405 | 218–405 | 356 |
+| 14 | `app/src/lib/features/search/SearchResults.svelte` | dòng 311–371 | 311–371 | 115 |
+| 15 | `app/src/lib/features/search/ConditionChip.svelte` | dòng 1–60 | 1–60 | 118 |
+| 16 | `app/src/lib/ui/overlay/menu.ts` | dòng 1–25 | 1–25 | 188 |
+| 17 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 108–131 | 108–131 | 79 |
+| 18 | `app/src/lib/editor/DocEditor.svelte` | dòng 120–132 | 120–132 | 45 |
 
 ## Mục tiêu
 
@@ -43,12 +51,13 @@ Sửa mười một dòng 18–28 của sổ nợ hình.
 |---|---|
 | 18 | Vòng `--focus-ring-width` với `--color-focus` như các màn khác. Giữ `--color-focus` của app, **không** đổi sang `#1D5FD0` (điểm đối chiếu chung, để riêng). |
 | 19 | Dùng `--color-find`, `--color-find-current`, `--color-on-find-current` đã có. Chỉ chỗ đang xem ở Xem nhanh và đoạn đang chọn dùng màu «current». Tương phản cao: `Mark`, `Highlight` như `DocEditor.svelte`. |
-| 20 | Dùng `Dropdown` sẵn có. Các ô chọn khác của màn đang là `<select>` cũng đổi theo. Hơn ba mục vẫn là dropdown. |
+| 20 | Dùng `Dropdown` sẵn có. Các ô chọn khác của màn đang là `<select>` cũng đổi theo. Hơn ba mục vẫn là dropdown. Mười một chỗ `.selectOption(…)` ở hai bộ thử Tìm kiếm đổi sang thao tác của `Dropdown`. |
 | 21 | Nhãn Quyển và khe giữa hai Quyển lấy từ `volumeId`, `volumes` đã có trong kết quả. «Đang xem…» là tên Chương đang chọn. Truyện dài mà nhãn không đủ chỗ thì cắt bằng «…», tên đủ ở `title`. |
 | 22 | Đường dẫn ghép từ phần có thật: Truyện (phạm vi đang tìm), Quyển, «Đoạn k» theo `segmentNumber`. Thiếu phần nào thì bỏ phần đó cùng dấu ngăn. |
-| 23 | Tô chỗ khớp trong tên hồ sơ khi `matched_text` nằm trong tên; khớp bằng bí danh thì không tô tên. |
+| 23 | Tô chỗ khớp trong tên hồ sơ khi `matched_text` nằm trong tên; khớp bằng bí danh thì không tô tên. `matched_text` là cả tên thì tô cả tên, không tự cắt theo chữ đang gõ. |
 | 24 | Ghi chú số ở tiêu đề nhóm lấy từ số đếm đã có. «Mỗi trang» xuống thanh phân trang, vẫn hiện khi chỉ có một trang nếu tổng số lớn hơn 25. |
-| 26 | Dòng mô tả của từng điều kiện lấy từ B5 mục «Thêm điều kiện», chỉ cho ba điều kiện app đang có. |
+| 26 | Dòng mô tả của từng điều kiện lấy từ B5 mục «Thêm điều kiện», chỉ cho ba điều kiện app đang có. Dùng trường tùy chọn `detail` của `MenuItem`, gắn bằng `aria-describedby` để tên mục không đổi; [P-E17](P-E17-sua-hinh-vung-viet-va-thanh-phan-chung.md) cũng cần trường này, bên gộp sau dùng lại. `Picker` chọn hết thì ghi «tất cả». |
+| Cỡ, bo góc | Token gần nhất đã có, lệch tới 1 px được chấp nhận. Chỉ thêm token mới cho chiều cao dải trạng thái 30 px và bo góc chỗ khớp 3 px. |
 | 27 | Bốn số liệu lấy từ kết quả và `volumes`; «Nháp» không có dữ liệu thì bỏ ô đó, không ghi 0. |
 | 28 | **Không** thêm câu «Mọi thay đổi đã lưu»: màn này không có gì để lưu. Dải 30 px và chấm trạng thái thì làm. |
 
@@ -62,11 +71,11 @@ Sửa mười một dòng 18–28 của sổ nợ hình.
 | `--color-bg-side` (nền cột trái, dải trạng thái) | `#E9EEE9` | `#EFE9DB` | `#F2F4EC` | `#E4EEE3` | `#141C18` |
 ## Phạm vi sửa
 
-`app/src/lib/features/search/`, `app/src/lib/ui/token/tokens.css`, tệp chữ của Tìm kiếm, `app/tests/search.spec.js`, `search-b29.spec.js`. Không sửa sổ nợ hình (TL ghi kết quả khi đóng phiếu, tránh xung đột giữa năm phiếu).
+`app/src/lib/features/search/`, `app/src/lib/ui/token/tokens.css`, `app/src/lib/i18n/vi.json` (khối `search.*`); thành phần dùng chung `ui/overlay/` (`menu.ts`, `MenuList`, `MenuButton`, `Picker`, `Dropdown`) và `ui/basic/SegmentedControl.svelte`: **chỉ thêm tùy chọn**, mặc định giữ nguyên nên màn khác không đổi hình (so ở catalog); `app/tests/search.spec.js`, `search-b29.spec.js`. Không sửa sổ nợ hình (TL ghi kết quả khi đóng phiếu, tránh xung đột giữa năm phiếu).
 
 ## Hợp đồng
 
-Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới thêm vào tệp chữ của màn đó, chỉ những câu nêu ở «Đã chốt».
+Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới thêm vào `app/src/lib/i18n/vi.json`, chỉ những câu nêu ở «Đã chốt».
 
 ## Miền hỗ trợ
 
