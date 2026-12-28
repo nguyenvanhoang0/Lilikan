@@ -96,6 +96,7 @@
     loadSampleViews,
     realFeatureViews,
   } from "../lib/shell/registry";
+  import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
   import Toast from "../lib/shell/Toast.svelte";
   import { currentToast, dismissToast, showToast } from "../lib/shell/toast";
 
@@ -205,8 +206,10 @@
 
   // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
   let leavingTo: Route | null = null;
-  // Tăng mỗi lần đổi tuyến, để Studio dựng lại kể cả khi quay về đúng Doc vừa rời.
+  // Tăng mỗi lần đổi tuyến, để Studio mở lại kể cả khi quay về đúng Doc vừa rời.
   let routeVersion = $state(0);
+  // Tab, bố cục và Doc của từng khung ở Soạn thảo, giữ suốt lần mở app nên rời đi rồi quay lại còn nguyên (P-B95).
+  let studioSpace = $state.raw<Workspace | null>(null);
   // Mỗi lần đổi đích là ý định mới, trừ khi dùng đích mà hộp chọn đã trả cho lần thử lại (MHT-06).
   let lastOpen = $state.raw<{
     request: VaultOpenReq;
@@ -427,11 +430,19 @@
     }
   }
 
-  // Phiên đã khép mà không có bản thảo để sang: dựng lại Studio để viết tiếp. Mốc cũ mở từ Tìm kiếm không có phiên
-  // nên giữ nguyên.
+  // Địa chỉ đi theo bản chính của Soạn thảo, không thêm mục lịch sử (P-B95, Bất biến 8). Đang chờ rời Studio thì địa
+  // chỉ đã là đích mới, chỉ ghi lại chỗ sẽ ở lại.
+  function followMain(target: DocTarget) {
+    if (route.page !== "studio" || docHref(target) === routeHref(route)) return;
+    route = { page: "studio", target };
+    lastStudio = route;
+    if (leavingTo === null) replaceRoute(route, trail);
+  }
+
+  // Phiên đã khép mà không có bản thảo để sang: khung đang sửa nhận lại quyền để viết tiếp. Mốc cũ mở từ Tìm kiếm ở
+  // khung Chính thì giữ nguyên.
   function reopenDoc() {
-    if (searchOpening?.snapshot) return;
-    searchOpening = null;
+    if (!searchOpening?.snapshot) searchOpening = null;
     startupResume = null;
     routeVersion += 1;
   }
@@ -495,6 +506,7 @@
 
   function draftWritten({ target }: DraftMoved) {
     movedDocs.set(target.doc_id, target.context_id);
+    if (studioSpace) studioSpace = rehomeDoc(studioSpace, target);
     trail = trail.map(settle);
     if (lastStudio) lastStudio = settle(lastStudio);
     searchReturn = settle(searchReturn);
@@ -783,12 +795,11 @@
     const waiting = leavingTo !== null;
     leavingTo = next;
     if (waiting) return;
-    const stay = route;
     void endActiveSession().then((ended) => {
       const target = leavingTo;
       leavingTo = null;
       if (ended && target !== null && !isWindowClosing()) show(target);
-      else replaceRoute(stay, trail);
+      else replaceRoute(route, trail);
     });
   }
 
@@ -882,6 +893,7 @@
         return;
       }
       workspaceOpened = true;
+      studioSpace = null;
       vaultReadOnly = opened.vault_status.read_only;
       folderAvailable =
         opened.vault_status.folder_exists &&
@@ -1038,6 +1050,7 @@
       class:search-content={inSearch}
       class:settings={inSettings}
       class:feature={inFeature}
+      class:studio={inStudio}
     >
       {#if draftError !== null}
         <div class="draft-error" bind:this={draftErrorSlot}>
@@ -1242,37 +1255,39 @@
       onopen={openSearchResult}
     />
   {:else if route.page === "studio"}
-    {#key routeVersion}
-      <StudioPage
-        {commands}
-        pickExportFolder={pickExportFolder ?? pickVaultFolder}
-        target={route.target}
-        resume={startupResume}
-        {searchOpening}
-        oneditable={vaultUsable}
-        onopenmain={openMainFromSnapshot}
-        readOnly={vaultReadOnly}
-        {libraryHref}
-        {docOpener}
-        moveDraft={(draft: DraftRef) =>
-          (draftDialog = {
-            kind: "move",
-            draft,
-            thenChapter: false,
-            onchanged: null,
-          })}
-        draftToChapter={(
-          draft: DraftRef,
-          independent: boolean,
-          oncreated: () => void,
-        ) =>
-          (draftDialog = independent
-            ? { kind: "move", draft, thenChapter: true, onchanged: null }
-            : { kind: "chapter", draft, oncreated })}
-        {notice}
-        onacknowledge={dismissNotice}
-      />
-    {/key}
+    <StudioPage
+      version={routeVersion}
+      space={studioSpace}
+      onspace={(next: Workspace) => (studioSpace = next)}
+      onmain={followMain}
+      {commands}
+      pickExportFolder={pickExportFolder ?? pickVaultFolder}
+      target={route.target}
+      resume={startupResume}
+      {searchOpening}
+      oneditable={vaultUsable}
+      onopenmain={openMainFromSnapshot}
+      readOnly={vaultReadOnly}
+      {libraryHref}
+      {docOpener}
+      moveDraft={(draft: DraftRef) =>
+        (draftDialog = {
+          kind: "move",
+          draft,
+          thenChapter: false,
+          onchanged: null,
+        })}
+      draftToChapter={(
+        draft: DraftRef,
+        independent: boolean,
+        oncreated: () => void,
+      ) =>
+        (draftDialog = independent
+          ? { kind: "move", draft, thenChapter: true, onchanged: null }
+          : { kind: "chapter", draft, oncreated })}
+      {notice}
+      onacknowledge={dismissNotice}
+    />
   {:else if route.page === "feature"}
     {@const { id, params } = route}
     {@const view = findFeatureView(id)}
@@ -1412,6 +1427,16 @@
       padding: var(--space-4);
     }
   }
+
+  /* Soạn thảo cao đúng cửa sổ: từng khung tự cuộn (P-B95). */
+  .content.studio {
+    display: flex;
+    flex-direction: column;
+    max-inline-size: none;
+    block-size: calc(100vh - var(--frame-height));
+    padding-block-end: 0;
+  }
+
   .content.feature,
   .content.search-content {
     max-inline-size: none;

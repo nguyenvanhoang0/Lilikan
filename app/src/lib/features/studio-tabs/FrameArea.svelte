@@ -29,7 +29,10 @@
     space: Workspace;
     tab: StudioTab;
     documents: readonly NewFrame[];
-    body: Snippet<[Frame, boolean]>;
+    body: Snippet<[Frame, boolean, boolean]>;
+    moving: string | null;
+    // Tab này đang mở.
+    active: boolean;
     // Còn đúng một khung và là bản chính thì không cần đầu khung (P-B95).
     bareSingle: boolean;
     readOnly: boolean;
@@ -47,6 +50,8 @@
     tab,
     documents,
     body,
+    moving,
+    active,
     bareSingle,
     readOnly,
     onratios,
@@ -193,7 +198,9 @@
       >
         <DocFrame
           {frame}
-          editing={space.editFrameId === frame.id}
+          editing={space.editFrameId === frame.id &&
+            (moving === null || moving === frame.id)}
+          shown={active && shown}
           {body}
           bare={bareSingle && single && frame.role === "main"}
           {readOnly}

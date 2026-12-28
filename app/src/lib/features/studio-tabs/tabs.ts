@@ -423,6 +423,22 @@ export function placeDoc(space: Workspace, doc: NewFrame): Workspace {
   return frame ? setMain(opened, frame.id) : opened;
 }
 
+// Doc vừa dời sang ngữ cảnh khác: khung đang chứa nó đi theo.
+export function rehomeDoc(
+  space: Workspace,
+  target: { readonly doc_id: string; readonly context_id: ContextId },
+): Workspace {
+  const place = findDoc(space, target.doc_id);
+  if (!place || place.frame.contextId === target.context_id) return space;
+  return patchTab(space, place.tab.id, {
+    frames: place.tab.frames.map((frame) =>
+      frame === place.frame
+        ? { ...frame, contextId: target.context_id }
+        : frame,
+    ),
+  });
+}
+
 function showFrame(space: Workspace, frameId: string): Workspace {
   const place = findFrame(space, frameId);
   if (!place) return space;

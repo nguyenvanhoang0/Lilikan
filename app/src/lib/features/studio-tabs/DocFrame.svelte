@@ -12,7 +12,8 @@
   interface Props {
     frame: Frame;
     editing: boolean;
-    body: Snippet<[Frame, boolean]>;
+    shown: boolean;
+    body: Snippet<[Frame, boolean, boolean]>;
     // Ẩn đầu khung: chỉ có một khung thì đầu trang đã nói đủ (P-B95).
     bare: boolean;
     // Kho chỉ đọc: không khung nào nhận được quyền sửa.
@@ -29,6 +30,7 @@
   let {
     frame,
     editing,
+    shown,
     body,
     bare,
     readOnly,
@@ -148,7 +150,7 @@
     tabindex={editing ? -1 : 0}
     data-frame-body
   >
-    {@render body(frame, editing)}
+    {@render body(frame, editing, shown)}
   </div>
 </section>
 

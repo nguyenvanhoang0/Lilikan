@@ -59,8 +59,10 @@
     // `change` có thể được tính lại trên không gian mới hơn. Trả `false` khi thao tác không thành.
     request: (change: SpaceChange) => Promise<boolean>;
     close: (change: SpaceChange) => Promise<boolean>;
-    // Thân khung; tham số sau là khung đang giữ quyền sửa.
-    body: Snippet<[Frame, boolean]>;
+    // Thân khung; hai tham số sau: khung đang sửa được, khung đang thấy trên màn.
+    body: Snippet<[Frame, boolean, boolean]>;
+    // Khung đang chờ nhận quyền sửa; trong lúc đó khung cũ hiện chỉ đọc để tác giả còn đổi ý.
+    moving?: string | null;
     // Tài liệu mở được vào ô trống.
     documents: readonly NewFrame[];
     // Màn mở được thành tab, theo thứ tự hiện ở ＋.
@@ -76,6 +78,7 @@
     request,
     close,
     body,
+    moving = null,
     documents,
     views,
     pages = [],
@@ -493,6 +496,8 @@
             {tab}
             {documents}
             {body}
+            {moving}
+            active={shown}
             {bareSingle}
             {readOnly}
             onratios={(layout: LayoutId, ratios: LayoutRatios | null) =>

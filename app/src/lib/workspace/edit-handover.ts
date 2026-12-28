@@ -7,6 +7,7 @@
 // mất (đóng khung, thay Doc) đổi không gian ngay sau bước 1, vì đích có thể chưa được dựng.
 import {
   findFrame,
+  findMain,
   takeEdit,
   type SpaceChange,
   type Workspace,
@@ -94,9 +95,14 @@ export class EditHandover {
   }
 
   // Dựng lại phiên cho khung đang giữ quyền: lúc vào Soạn thảo, và sau khi phiên bị khép mà tác giả ở lại (hủy đóng
-  // cửa sổ, tạo bản thảo lỗi).
+  // cửa sổ, tạo bản thảo lỗi). Lượt chuyển bị ngắt khi chưa khung nào nhận quyền thì về bản chính.
   resume(): Promise<boolean> {
-    return this.request((space) => space);
+    return this.request((space) => {
+      const main = findMain(space);
+      return space.editFrameId === null && main
+        ? takeEdit(space, main.frame.id)
+        : space;
+    });
   }
 
   // Rời Soạn thảo: lượt đang chờ không đụng không gian nữa.
@@ -159,7 +165,18 @@ export class EditHandover {
       }
       if (stopped()) return false;
       if (wanted() !== target) continue;
-      host.setSpace(this.#pending(host.space()));
+      const settled = this.#pending(host.space());
+      if (!opened.can_edit) {
+        // Mốc cũ của Tìm kiếm hoặc kho chỉ đọc: đích hiện ra nhưng không giữ quyền, khung cũ viết tiếp.
+        host.setSpace({ ...settled, editFrameId: null });
+        pane.start(opened);
+        if (previous === null || previous === target) return done;
+        const back = previous;
+        previous = null;
+        this.#pending = (current) => takeEdit(current, back);
+        continue;
+      }
+      host.setSpace(settled);
       pane.start(opened);
       return done;
     }

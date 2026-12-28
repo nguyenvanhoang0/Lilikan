@@ -1,5 +1,6 @@
 <!-- Khung viết của một Doc (tách từ `StudioPage`, phiếu P-B95): mở Doc bằng `DocEditor`, đặt lại vị trí Viết tiếp,
-     nối vòng tự lưu qua `WritingSession`. Đổi Chương, rời trang và đóng cửa sổ đi qua cổng kết phiên của
+     nối vòng tự lưu qua `WritingSession`. Quyền sửa do `EditHandover` trao qua `EditPane`; khung không giữ quyền tự mở
+     chỉ đọc khi được thấy lần đầu. Đổi Chương, rời trang và đóng cửa sổ đi qua cổng kết phiên của
      `WritingSession` (17 §5.2), cổng khóa và mở lại vùng viết. Tải lại trang không chờ được: chỉ gửi lượt chốt. Mở
      từ điểm của không gian lúc khởi động thì đối chiếu kết quả SD-02 và báo mốc `resume_editable`. -->
 <script lang="ts">
@@ -8,7 +9,7 @@
     getTextSerializersFromSchema,
     type Editor,
   } from "@tiptap/core";
-  import { onMount, untrack } from "svelte";
+  import { flushSync, onMount, untrack } from "svelte";
   import type { WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import { onPageHide, pageLanguage } from "../lib/bridge/runtime";
@@ -48,13 +49,21 @@
     type StartupResume,
     type WritingSession,
   } from "../lib/workspace/writing-session";
-  import type { SavedBody } from "./doc-pane";
+  import type { DocPaneApi, SavedBody } from "./doc-pane";
   import IncidentBanner from "./IncidentBanner.svelte";
   import IncidentOpening from "./IncidentOpening.svelte";
 
   interface Props {
     commands: WritingCommands;
+    frameId: string;
     target: DocTarget;
+    // Khung đang giữ quyền sửa của cửa sổ.
+    owner: boolean;
+    // Bộ chuyển quyền sẽ mở Doc cho khung này: khung không tự mở chỉ đọc.
+    claimed: boolean;
+    // Khung đang thấy trên màn.
+    shown: boolean;
+    register: (frameId: string, pane: DocPaneApi) => () => void;
     // Điểm của không gian khi mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
@@ -77,7 +86,12 @@
 
   let {
     commands,
+    frameId,
     target,
+    owner,
+    claimed,
+    shown,
+    register,
     resume,
     searchOpening,
     notice,
@@ -98,6 +112,12 @@
   let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
   let opened = $state<EdDocOpenRes | null>(null);
   let error = $state<unknown>(null);
+  // Xin quyền sửa lỗi khi bài đang đọc được: bài còn trên màn, lỗi hiện phía trên.
+  let claimError = $state<unknown>(null);
+  // Đã xin quyền sửa mà lõi không cho (kho chỉ đọc).
+  let denied = $state(false);
+  // Tăng khi nội dung phải dựng lại từ một revision khác.
+  let generation = $state(0);
   let unsaved = $state(false);
   let saveError = $state<AppError | null>(null);
   let openingMain = $state(false);
@@ -117,43 +137,29 @@
   // Ngôn ngữ Doc chưa có trong `EdDocOpenRes`; tạm dùng ngôn ngữ giao diện (câu hỏi ở Bàn giao P-B10).
   const lang = pageLanguage();
 
-  export function openedDoc(): EdDocOpenRes | null {
-    return opened;
-  }
-
-  export function openingLine(): string {
-    return opening;
-  }
-
-  export function isUnsaved(): boolean {
-    return unsaved;
-  }
-
-  // Đọc thẳng từ phiên, không qua trạng thái hiện trên màn.
-  export function hasUnsaved(): boolean {
-    return session?.hasUnsaved ?? false;
-  }
+  // Điểm khởi động chỉ dùng cho lượt mở đầu của khung.
+  const startup = untrack(() => resume);
+  let startupPlaced = false;
+  // Kết quả Tìm kiếm mà khung đang hiện; đối tượng mới là lượt mở mới.
+  let shownSearch: SearchOpenTarget | null = null;
+  // Lượt đọc sau cùng; kết quả của lượt cũ thì bỏ.
+  let readSeq = 0;
 
   // Revision bền sau cùng của Doc.
-  export function revisionId(): string | undefined {
+  function revisionId(): string | undefined {
     return session?.revisionId ?? opened?.revision_id;
   }
 
-  export function canFind(): boolean {
-    return findBar !== undefined;
-  }
-
-  export function find(withReplace: boolean): Promise<void> {
-    return findBar?.show(withReplace) ?? Promise.resolve();
-  }
-
   // Lưu phần đang sửa rồi trả đúng bản vừa chốt (P-B51). `null`: lưu lỗi, lỗi hiện ở khung.
-  export async function savedBody(): Promise<SavedBody | null> {
+  async function savedBody(): Promise<SavedBody | null> {
     const instance = editor?.docEditor();
     if (!opened || !instance) return null;
     holdingSaved = true;
     try {
-      const saved = session ? await session.flush() : opened.revision_id;
+      const saved =
+        owner && session
+          ? await session.flush()
+          : (revisionId() ?? opened.revision_id);
       const content =
         savedByRev.get(saved) ??
         (latestSaved?.revisionId === saved
@@ -181,58 +187,111 @@
   }
 
   onMount(() => {
-    const current = untrack(() => ({
-      target,
-      resume,
-      searchOpening,
-      commands,
-    }));
     alive = true;
-    const snapshot = current.searchOpening?.snapshot;
-    const loading = snapshot
-      ? Promise.resolve(snapshot)
-      : current.commands.edDocOpen({
-          pane_id: MAIN_PANE_ID,
-          is_main_pane: true,
-          workspace_key: WORKSPACE_KEY,
-          continue_writing: current.resume !== null,
-          ...current.target,
-        });
-    void loading.then(
-      (res) => {
-        if (!alive) return;
-        if (
-          current.searchOpening &&
-          current.searchOpening.revision !== res.revision_id
-        ) {
-          invalidSearchPosition("Revision changed before Studio opened");
-          return;
-        }
-        opened = res;
-        opening = firstLine(res.content);
-        onopened(res.revision_id);
-      },
-      (received: unknown) => {
-        if (!alive) return;
-        error = received;
-        current.resume?.measure.settle("open_failed", false);
-      },
-    );
     const leave = () => void session?.end();
     const stopWatching = onPageHide(leave);
+    const unregister = register(frameId, {
+      settle,
+      open: () => read(true),
+      start(res) {
+        readSeq += 1;
+        denied = !res.can_edit;
+        show(res);
+      },
+      fail(received) {
+        if (opened === null) error = received;
+        else claimError = received;
+        startup?.measure.settle("open_failed", false);
+      },
+      openedDoc: () => opened,
+      openingLine: () => opening,
+      isUnsaved: () => unsaved,
+      hasUnsaved: () => session?.hasUnsaved ?? false,
+      revisionId,
+      canFind: () => findBar !== undefined,
+      find: (withReplace) => findBar?.show(withReplace) ?? Promise.resolve(),
+      savedBody,
+    });
     return () => {
       alive = false;
+      unregister();
       stopWatching();
-      void current.resume?.measure.send();
+      void startup?.measure.send();
       leave();
     };
   });
+
+  // Chốt từ đang ghép (Telex, VNI) và chờ trình soạn báo nội dung, để lượt lưu có cả từ đó (MHT-12).
+  async function settle(): Promise<void> {
+    const instance = editor?.docEditor();
+    if (instance?.editor.view.composing) instance.editor.commands.blur();
+    await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
+  }
+
+  // Khung chỉ đọc mở với ID riêng, nên không nhận quyền và không đổi điểm Viết tiếp dự phòng (Bất biến 4).
+  function read(claim: boolean): Promise<EdDocOpenRes> {
+    const snapshot = searchOpening?.snapshot;
+    if (snapshot) return Promise.resolve(snapshot);
+    return commands.edDocOpen({
+      pane_id: claim ? MAIN_PANE_ID : frameId,
+      is_main_pane: claim,
+      workspace_key: WORKSPACE_KEY,
+      continue_writing: claim && startup !== null && !startupPlaced,
+      ...target,
+    });
+  }
+
+  async function readOnlyOpen() {
+    const seq = ++readSeq;
+    try {
+      const res = await read(false);
+      if (alive && seq === readSeq) show({ ...res, can_edit: false });
+    } catch (received) {
+      if (alive && seq === readSeq) error = received;
+    }
+  }
+
+  $effect(() => {
+    const stale = searchOpening !== null && searchOpening !== shownSearch;
+    if (!shown || claimed || error !== null || (opened !== null && !stale))
+      return;
+    untrack(() => void readOnlyOpen());
+  });
+
+  function show(res: EdDocOpenRes) {
+    if (!alive) return;
+    const search = searchOpening !== shownSearch ? searchOpening : null;
+    shownSearch = searchOpening;
+    error = null;
+    claimError = null;
+    if (search && search.revision !== res.revision_id) {
+      invalidSearchPosition("Revision changed before Studio opened");
+      return;
+    }
+    const instance = editor?.docEditor();
+    // Nhận lại quyền trên đúng bài đang hiện: giữ trình soạn để còn hoàn tác, con trỏ và vị trí cuộn.
+    if (instance && prepared && !search && revisionId() === res.revision_id) {
+      opened = res;
+      attach(instance.editor, res);
+    } else {
+      opened = res;
+      opening = firstLine(res.content);
+      prepared = false;
+      session = null;
+      savedByRev.clear();
+      generation += 1;
+      // Dựng trình soạn và phiên viết ngay, để lúc quyền đổi xong thì phiên đã có.
+      flushSync();
+    }
+    onopened(res.revision_id);
+  }
 
   // Editor đã dựng với nội dung vừa mở: quyền sửa, vị trí, rồi mới nhận chữ gõ.
   $effect(() => {
     const instance = editor?.docEditor();
     const res = opened;
     if (!instance || res === null || prepared) return;
+    if (instance.editor.isDestroyed) return;
     prepared = true;
     untrack(() => {
       prepare(instance.editor, res);
@@ -299,15 +358,15 @@
       content: res.content as DocContent,
     };
     savedByRev.set(res.revision_id, res.content as DocContent);
-    // Cửa sổ đang đóng (bất biến 7): không mở phiên viết mới, vùng viết khóa.
-    const writable = res.can_edit && !isWindowClosing();
     if (searchOpening && !placeSearchCaret(tiptap, searchOpening)) {
       invalidSearchPosition("Search segment is missing in the opened revision");
       return;
     }
-    tiptap.setEditable(writable);
+    const resuming = startupPlaced ? null : startup;
     // Lúc khởi động đặt theo điểm của không gian; mở thường dùng điểm của Doc do lõi trả kèm.
-    const caret = resume ? resume.caret : asCaret(res.resume?.caret ?? null);
+    const caret = resuming
+      ? resuming.caret
+      : asCaret(res.resume?.caret ?? null);
     const placement: CaretPlacement | null =
       searchOpening || caret === null ? null : placeCaret(tiptap, caret);
     tiptap.on("selectionUpdate", ({ transaction }) => {
@@ -317,6 +376,20 @@
         session?.moveCaret(caretOf(tiptap));
       }
     });
+    attach(tiptap, res);
+    if (resuming) {
+      startupPlaced = true;
+      resuming.measure.settle(resumeResult(resuming, placement), res.can_edit);
+      if (res.can_edit) markReady(commands, "resume_editable");
+    }
+    if (res.can_edit) oneditable?.();
+  }
+
+  // Theo quyền vừa nhận: dựng phiên viết, hoặc khóa vùng viết.
+  function attach(tiptap: Editor, res: EdDocOpenRes) {
+    // Cửa sổ đang đóng (bất biến 7): không mở phiên viết mới, vùng viết khóa.
+    const writable = res.can_edit && !isWindowClosing();
+    tiptap.setEditable(writable);
     if (writable) {
       const sessionCommands: WritingCommands = {
         ...commands,
@@ -361,11 +434,6 @@
       });
       tiptap.commands.focus();
     }
-    if (resume) {
-      resume.measure.settle(resumeResult(resume, placement), res.can_edit);
-      if (res.can_edit) markReady(commands, "resume_editable");
-    }
-    if (res.can_edit) oneditable?.();
   }
 
   // Phần mép trên cửa sổ bị dải khung và cụm thanh dính che, để vùng viết cuộn con trỏ ra dưới phần đó.
@@ -382,7 +450,7 @@
     opening = firstLine(content);
     unsaved = true;
     onedited();
-    resume?.measure.useful();
+    startup?.measure.useful();
   }
 
   function plainTextOf(tiptap: Editor, content: DocContent): string {
@@ -395,78 +463,97 @@
   }
 </script>
 
-{#if error !== null}
-  <LoadError {error} {focusFallback} />
-{:else if opened === null}
-  {#if notice === "reloaded"}
-    <IncidentOpening />
-  {:else}
-    <LoadingState />
-  {/if}
-{:else}
-  {#if notice}
-    <IncidentBanner
-      kind={notice}
-      resumedWriting={resume !== null}
-      onacknowledge={() => {
-        onacknowledge();
-        const instance = editor?.docEditor();
-        if (instance?.editor.isEditable) instance.editor.commands.focus();
-        else focusFallback?.focus();
-      }}
-    />
-  {/if}
-  {#if searchOpening?.snapshot}
-    <p class="notice" role="status">{t("search.target.old")}</p>
-    <Button
-      label={t("search.target.open_tip")}
-      busy={openingMain}
-      onclick={() => void openMain()}
-    />
-    {#if openMainError}
-      <ErrorState error={openMainError} />
-    {:else if openMainUnavailable}
-      <p class="notice" role="status">{t("search.target.deleted")}</p>
+<div class="pane">
+  {#if error !== null}
+    <LoadError {error} {focusFallback} />
+  {:else if opened === null}
+    {#if notice === "reloaded"}
+      <IncidentOpening />
+    {:else}
+      <LoadingState />
     {/if}
-  {:else if searchOpening?.status === "da_doi"}
-    <div class="notice" role="status">
-      <strong>{t("search.target.changed")}</strong>
-      <p>{t("search.target.changed_detail")}</p>
-    </div>
-  {/if}
-  {#if !searchOpening?.snapshot && !opened.can_edit}
-    <p class="notice">{t("studio.read_only")}</p>
-  {/if}
-  {#if saveError !== null}
-    <ErrorState error={saveError} />
-  {/if}
-  {#if namesError !== null}
-    <ErrorState error={namesError} onretry={onretrynames} />
-  {/if}
-  <div class="tools" class:pinned={opened.can_edit} bind:this={tools}>
-    {#if opened.can_edit}
-      <FormatBar
-        docEditor={() => editor?.docEditor() ?? null}
-        onsearch={() => void findBar?.show(false)}
+  {:else}
+    {#if notice}
+      <IncidentBanner
+        kind={notice}
+        resumedWriting={startup !== null}
+        onacknowledge={() => {
+          onacknowledge();
+          const instance = editor?.docEditor();
+          if (instance?.editor.isEditable) instance.editor.commands.focus();
+          else focusFallback?.focus();
+        }}
       />
     {/if}
-    <FindBar
-      bind:this={findBar}
-      docEditor={() => editor?.docEditor() ?? null}
-      target={findTarget}
-    />
-  </div>
-  <DocEditor
-    bind:this={editor}
-    content={opened.content as DocContent}
-    label={t("studio.editor.label")}
-    {lang}
-    onChange={changed}
-    topInset={coveredTop}
-  />
-{/if}
+    {#if searchOpening?.snapshot}
+      <p class="notice" role="status">{t("search.target.old")}</p>
+      <Button
+        label={t("search.target.open_tip")}
+        busy={openingMain}
+        onclick={() => void openMain()}
+      />
+      {#if openMainError}
+        <ErrorState error={openMainError} />
+      {:else if openMainUnavailable}
+        <p class="notice" role="status">{t("search.target.deleted")}</p>
+      {/if}
+    {:else if searchOpening?.status === "da_doi"}
+      <div class="notice" role="status">
+        <strong>{t("search.target.changed")}</strong>
+        <p>{t("search.target.changed_detail")}</p>
+      </div>
+    {/if}
+    {#if !searchOpening?.snapshot && denied}
+      <p class="notice">{t("studio.read_only")}</p>
+    {/if}
+    {#if claimError !== null}
+      <ErrorState error={claimError} />
+    {/if}
+    {#if saveError !== null}
+      <ErrorState error={saveError} />
+    {/if}
+    {#if namesError !== null}
+      <ErrorState error={namesError} onretry={onretrynames} />
+    {/if}
+    <div
+      class="tools"
+      class:pinned={owner && opened.can_edit}
+      bind:this={tools}
+    >
+      {#if owner && opened.can_edit}
+        <FormatBar
+          docEditor={() => editor?.docEditor() ?? null}
+          onsearch={() => void findBar?.show(false)}
+        />
+      {/if}
+      <FindBar
+        bind:this={findBar}
+        docEditor={() => editor?.docEditor() ?? null}
+        target={findTarget}
+      />
+    </div>
+    {#key generation}
+      <DocEditor
+        bind:this={editor}
+        content={opened.content as DocContent}
+        label={t("studio.editor.label")}
+        {lang}
+        onChange={changed}
+        topInset={coveredTop}
+      />
+    {/key}
+  {/if}
+</div>
 
 <style>
+  /* Bài cuộn trong khung, nên thanh dính theo mép khung chứ không theo dải khung cửa sổ. */
+  .pane {
+    --frame-height: 0px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
   .notice {
     margin: 0;
     font-size: var(--font-size-secondary);
@@ -479,11 +566,11 @@
     display: contents;
   }
 
-  /* Thanh định dạng và thanh tìm dính chung ngay dưới dải khung cửa sổ, theo thứ tự của A0. */
+  /* Thanh định dạng và thanh tìm dính chung ở mép trên của khung, theo thứ tự của A0. */
   .tools.pinned {
     display: block;
     position: sticky;
     z-index: 1;
-    inset-block-start: var(--frame-height, 0);
+    inset-block-start: 0;
   }
 </style>
