@@ -8,7 +8,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        modes: ["idle parked held", "held parked idle"]
+        modes: ["parked held idle", "idle held parked", "held idle parked", "parked idle held"]
     runs-on: windows-latest
     env:
       RUSTUP_TOOLCHAIN: "1.101.0"
