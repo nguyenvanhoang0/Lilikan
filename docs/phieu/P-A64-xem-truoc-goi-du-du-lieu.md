@@ -70,7 +70,7 @@ Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống
 - `VaultImportPreviewRes::Ready` thêm: `story_title` (trống khi gói Toàn Thư viện hoặc gói một mục Thư viện), `package_utc_ms`, `new_count`, `same_count`, `items`. Trường cũ giữ nguyên nghĩa.
 - `items` là các mục cần chọn, xếp theo thứ tự kể rồi theo loại, tên: `{ id, kind, title, chapter_no, using_stories: [{ id, title }], identity_conflict, local_utc_ms, incoming_utc_ms, copy_blocked, take_incoming_allowed, settled_by_keeping }`. `chapter_no` lấy ở kho. Người làm liệt kê mọi giá trị của `kind` ở Bàn giao, gồm `tl_arc`, để màn có chữ cho từng loại. `copy_blocked` là `null` hoặc `{ parent_kind, parent_id, parent_title, reason_key }` từ `copy_restrictions`; nhiều hạn chế thì lấy cái đầu theo thứ tự hàm đó trả.
 - **Mốc sửa:** Chương và bản thảo lấy giờ lưu của bản đang viết. Chỉ khác tên hay vị trí thì trống, vì `chapters` không có giờ sửa.
-- `take_incoming_allowed` tính cho **từng mục** từ các dòng khác nhau của nó: `true` chỉ khi chọn «Lấy bản gói» thì không còn dòng nào chưa xử lý, để màn không hiện nút hỏng. Mục mô-đun hỏi codec qua phương thức mới thứ hai, mặc định `false`, theo từng loại bản ghi; với Truyện, một codec có dòng con khác nhau mà chưa hỗ trợ thì cả mục là `false`. Người làm liệt kê loại nào luôn `false` ở Bàn giao.
+- `take_incoming_allowed` tính cho **từng mục** từ các dòng khác nhau của nó: `true` chỉ khi chọn «Lấy bản gói» thì không còn dòng nào chưa xử lý, để màn không hiện nút hỏng. Mục mô-đun hỏi codec qua phương thức mới thứ hai, mặc định `false`, theo từng loại bản ghi; với Truyện, một codec có dòng con khác nhau mà chưa hỗ trợ thì cả mục là `false`. Người làm liệt kê loại nào luôn `false` ở Bàn giao. P-M88 cài phương thức này cho codec Wiki và Ý tưởng.
 - Tên và mốc sửa của mục mô-đun đi qua một phương thức mới có mặc định của codec, để N1 không đọc bảng của mô-đun. Phiếu này cài cho M1, M2, M4 (ca 1, 5, 6 cần tên hồ sơ, tên cảnh); M10 để trống.
 
 ## Miền hỗ trợ
@@ -88,7 +88,7 @@ Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống
 ## Nghiệm thu
 
 - [x] Mười bốn ca của Bảng ca đạt.
-- [ ] Ca đối chiếu ở Bất biến 1 chạy trên mọi gói mẫu của bộ thử nhập.
+- [x] Ca đối chiếu ở Bất biến 1 chạy trên mọi gói mẫu của bộ thử nhập.
 - [x] Bộ thử nhập, phục hồi hiện có đạt, không nới kỳ vọng.
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -98,10 +98,12 @@ Màn nhập gói thật (phiếu nối sau phiếu này); cài «Lấy bản gó
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 14/14 mục phiếu, ma-rust 1/1, ma-ts 1/1. Đọc thêm phần liên quan trong N2 `chapter.rs` để đối chiếu cách đánh số, `package/reader/identity.rs`, `package/snapshot*`, `import/{records,reconcile,apply/modules}.rs` để xác định chủ và kết quả từng dòng, các codec và bộ thử để tra trường, dựng ca. Khi tìm tệp đính kèm đã xem đầu AGENTS.md và tìm mã phiếu trước cổng.
-- **Đã xong** Xem trước chỉ đọc, gộp theo quyết định, chiếu Ready và sinh TS. Gói 138 mục cho 14 mới, 120 giống, 3 khác, 1 xung đột định danh. Giữ lần lượt ba mục khác chỉ còn xung đột định danh. Đã áp dụng quyết định TL 28/12.
+- Đã đọc 6/6 mục bước + 14/14 mục phiếu. Đọc thêm mã N1 đối chiếu, khóa biên nhận và hạn chế sao chép, M2 `conflicts.rs`, codec M9, bộ thử nhập N1/M1/M2/M4/M9/M10 và adapter `import_export.rs` để lần theo ID, phạm vi, tên cha và dữ liệu màn nhận.
+- **Bất biến** Giữ hết rồi bỏ riêng từng lựa chọn trên các kho tương đương phải cho đúng ID dừng hoặc khóa chưa xử lý. Tách định danh, lỗi trước lựa chọn và cảnh tự giải quyết khi Giữ Chương. Xung đột trường thuộc đúng phạm vi đích và mã. Tên cha lấy từ gói theo codec.
+- **Đỏ trước sửa** `cargo test -p lilikan-core --lib -- a64_ preview_counts_and_decisions_agree` có 3 ca đỏ. Kiểm tập quyết định đã gửi phát hiện thiếu lượt bỏ riêng Chương, Wiki báo cả hai hồ sơ thay vì một, tên cha trống thay vì T1. Chạy bộ thử lõi với bộ lọc `preview_archive_directions` cũng thiếu lượt bỏ riêng. Hai lỗi lượt bỏ nằm ở bộ thử.
+- **Đã sửa** Gói 138 mục có 14 mới, 120 giống, 3 khác, 1 xung đột định danh. Kiểm riêng Arc, cảnh, các nhóm cha con, Wiki hai Truyện và ánh xạ Thư viện, Giữ tường minh với trường lệch kiểu và đối chứng cùng kiểu, tên và lý do chặn của T1 và Quyển đầu.
 - **Loại** `story`, `volume`, `chapter`, `doc`, `asset`, `idea`, `wiki_profile`, `tl_scene`, `tl_arc`, `pub_target` và loại độc lập do sổ gói khai. `take_incoming_allowed` luôn sai với `idea`, `wiki_profile`, `asset`, loại chưa hỗ trợ và xung đột định danh. M10 đi theo cha. M3, M6 chưa gộp.
-- **Kiểm** fmt, clippy, cargo test (3.005 đạt, 7 bỏ qua), SQLite, hợp đồng, ba check_*.py, pnpm check/lint/format:check đạt. [CI mã](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/52203154276) 8/8. Kiểm nhanh quá 900 giây ở Rust. Node 409/410, ca tốc độ 20.000 từ chạy riêng đạt 52,6 ms trung vị.
-- **Còn mở** Đã đối chiếu trên các gói mẫu của Bảng ca. Chưa xác minh bỏ từng lựa chọn trên mọi gói mẫu của toàn bộ thử nhập, để trống ô tương ứng.
-- **Tiêu hao** Một phiên có nối lại. Không có số đo hạn mức 5 giờ trước và sau hay đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Xung đột kiểu trường Wiki được gắn vào hồ sơ và chặn lấy bản gói. Phép nhập hiện dừng trước khi xét Giữ. Màn nối có cần chặn nhập toàn gói khi gặp trường này không?
+- **Kiểm** 48/48 ca tập trung. fmt, clippy, cargo test (3.234 đạt, 7 bỏ qua), SQLite, hợp đồng, ba check_*.py, pnpm check, lint và format:check đạt.
+- **Còn mở** Phiếu nối màn cần bổ sung tín hiệu cho `VaultImportPreviewRes::Ready` gồm hồ sơ, mã trường, kiểu máy và kiểu gói. Khi lệch kiểu phải chặn gửi toàn gói vì lõi dừng trước cả Giữ. Không thể suy ra từ nút Lấy bị tắt. P-M88 chỉ phụ trách quyền Lấy.
+- **Tiêu hao** Vòng sửa 1. Không có số đo hạn mức 5 giờ hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.
