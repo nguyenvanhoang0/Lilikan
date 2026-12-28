@@ -132,11 +132,11 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 |---|---|---|
 | Tab và khung, Bảng lệnh, xuất Markdown, Kiểm tra | P-B95, P-B96, P-B97; nối Kiểm tra (màn P-B98) chưa viết | P-B95; kho chỉ đọc thì «Bỏ qua» mờ như «Gắn» |
 | Tạo Quyển, dời Chương | P-E02, P-E08 (số Chương báo trước, Quyển còn lại) | — |
-| Gom Chương, nhãn Chương | chưa viết | — (P-A70 đã gộp) |
+| Gom Chương, nhãn Chương | P-E11 | — |
 | Xóa, Lưu trữ, khôi phục | chưa viết | P-A74 (ba lệnh); màn P-B80, P-A66 đã gộp |
 | Cài đặt giao diện | P-E03 | khóa cho sáu thiết lập còn lại và phím (TL) |
 | Cảnh ở nơi viết, danh sách Timeline | P-B48, P-E01 | P-B95 cho P-B48 |
-| Tab Timeline và Arc | chưa viết | lệnh Arc (TL); `TimelineChapter` thêm số Chương |
+| Tab Timeline và Arc | P-E19 (trang riêng; vào tab Soạn thảo sau P-B95) | — |
 | Cột Phiên bản | chưa viết | P-B56 (năm lệnh), P-A76 (`ver_compare` bỏ qua việc cấp ID đoạn, trả vị trí đoạn không đổi) |
 | Viết tiếp (dải báo, thanh trạng thái; màn P-B76) | chưa viết | P-B95. Viết tiếp theo khung đang sửa, không theo bản chính. Sửa cách chọn câu: có `lost_version_id` thì là mất phiên bản, kể cả khi mở từ khung dự phòng; `notfound.object` không nói «đang ở Lưu trữ», không có «Xem trong Lưu trữ»; không có gì để mở thì không hiện dải |
 | Bộ công cụ (bật tắt mô-đun) | P-E04 | P-C25 (P-C24, P-C26, P-C27 đã gộp) |
