@@ -317,7 +317,7 @@ pub struct WikiProfileFindRes {
     pub matches: Vec<WikiNameMatch>,
 }
 
-/// Tìm theo tên và bí danh. Đọc cả khi Wiki tắt, sai giới hạn hoặc con trỏ trả `input.invalid`.
+/// Tìm theo tên và bí danh. Chuyển nguyên lỗi từ wiki.v1.
 pub fn wiki_profile_find(
     vault: &Vault,
     req: WikiProfileFindReq,
