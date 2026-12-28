@@ -21,6 +21,10 @@
   import ShortcutsGroup from "./ShortcutsGroup.svelte";
 
   interface Props {
+    group?: Group;
+    query?: string;
+    backLabel?: string;
+    visibleRows?: readonly string[];
     state: ViewState;
     initialQuery: string;
     appearance: AppearanceValues;
@@ -35,8 +39,12 @@
   }
 
   let {
+    group = $bindable<Group>("look"),
+    visibleRows,
+    backLabel,
     state: situation,
     initialQuery,
+    query = $bindable(untrack(() => initialQuery)),
     appearance,
     bindings,
     licenses,
@@ -55,14 +63,24 @@
     help: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01",
   };
 
-  let group = $state<Group>("look");
-  let query = $state(untrack(() => initialQuery));
+  const external = $derived(
+    visibleRows !== undefined && group === "data" && !query.trim(),
+  );
   let content = $state<HTMLElement>();
 
   // Kho khóa hoặc chỉ đọc: thiết lập mờ đi, Trợ giúp vẫn đọc.
   const locked = $derived(situation === "read_only" || situation === "locked");
   const searching = $derived(query.trim() !== "");
-  const results = $derived(searching ? findSettings(query, t) : []);
+  const results = $derived(
+    searching
+      ? findSettings(query, t).filter(
+          (entry) =>
+            !visibleRows ||
+            (entry.group !== "write" &&
+              (entry.group !== "look" || visibleRows.includes(entry.id ?? ""))),
+        )
+      : [],
+  );
   const slot = $derived(
     group === "write" ? write : group === "data" ? data : undefined,
   );
@@ -87,8 +105,13 @@
   const open = (entry: SettingEntry) => void show(entry.group, entry.id);
 </script>
 
-<div class="settings" data-settings-general>
-  <aside aria-label={t("settings_general.groups")}>
+<div
+  class="settings"
+  class:external
+  class:live={!!visibleRows}
+  data-settings-general
+>
+  <aside data-settings-sidebar aria-label={t("settings_general.groups")}>
     <h1>{t("settings_general.title")}</h1>
     <SearchBox
       label={t("settings_general.search")}
@@ -96,7 +119,7 @@
       bind:value={query}
     />
     <nav aria-label={t("settings_general.groups")}>
-      {#each GROUPS as item (item)}
+      {#each GROUPS.filter((item) => !visibleRows || item !== "write") as item (item)}
         <button
           type="button"
           class="group"
@@ -111,74 +134,111 @@
           </svg>
           <span>
             <strong>{t(`settings_general.group.${item}`)}</strong>
-            <small>{t(`settings_general.group.${item}.description`)}</small>
+            <small>
+              {visibleRows && item === "keys"
+                ? t("settings_general.keys.summary")
+                : t(`settings_general.group.${item}.description`)}
+            </small>
           </span>
         </button>
       {/each}
     </nav>
     <div class="return">
-      <Button label={t("settings_general.back")} onclick={onback} />
+      <Button
+        label={backLabel ?? t("settings_general.back")}
+        onclick={onback}
+      />
     </div>
   </aside>
 
-  <section
-    class="content"
-    aria-labelledby="settings-general-heading"
-    bind:this={content}
-  >
-    {#if situation === "read_only" || situation === "busy" || situation === "locked"}
-      <div class="notice">
-        <ViewStateNotice state={situation} />
-        {#if locked}
-          <p>{t("settings_general.locked")}</p>
+  {#if !external}<section
+      class="content"
+      aria-labelledby="settings-general-heading"
+      bind:this={content}
+    >
+      {#if situation === "read_only" || situation === "busy" || situation === "locked"}
+        <div class="notice">
+          <ViewStateNotice state={situation} />
+          {#if locked}
+            <p>{t("settings_general.locked")}</p>
+          {/if}
+        </div>
+      {/if}
+
+      <h2 id="settings-general-heading" tabindex="-1">
+        {searching
+          ? t("settings_general.results", { query: query.trim() })
+          : t(`settings_general.group.${group}`)}
+      </h2>
+
+      {#if searching}
+        <p class="lead" role="status">
+          {results.length
+            ? t("settings_general.result_count", { count: results.length })
+            : t("settings_general.no_result")}
+        </p>
+        <div class="results">
+          {#each results as entry (entry.labelKey)}
+            <button type="button" onclick={() => open(entry)}>
+              <strong>{t(entry.labelKey)}</strong>
+              <small>{t(`settings_general.group.${entry.group}`)}</small>
+            </button>
+          {/each}
+        </div>
+      {:else if group === "write" || group === "data"}
+        {#if slot}
+          {@render slot(locked)}
+        {:else}
+          <p class="lead">{t("settings_general.empty_group")}</p>
         {/if}
-      </div>
-    {/if}
-
-    <h2 id="settings-general-heading" tabindex="-1">
-      {searching
-        ? t("settings_general.results", { query: query.trim() })
-        : t(`settings_general.group.${group}`)}
-    </h2>
-
-    {#if searching}
-      <p class="lead" role="status">
-        {results.length
-          ? t("settings_general.result_count", { count: results.length })
-          : t("settings_general.no_result")}
-      </p>
-      <div class="results">
-        {#each results as entry (entry.labelKey)}
-          <button type="button" onclick={() => open(entry)}>
-            <strong>{t(entry.labelKey)}</strong>
-            <small>{t(`settings_general.group.${entry.group}`)}</small>
-          </button>
-        {/each}
-      </div>
-    {:else if group === "write" || group === "data"}
-      {#if slot}
-        {@render slot(locked)}
       {:else}
-        <p class="lead">{t("settings_general.empty_group")}</p>
+        <p class="lead">
+          {visibleRows && group === "look"
+            ? t("settings_general.look.live")
+            : visibleRows && group === "keys"
+              ? t("settings_general.keys.live")
+              : t(`settings_general.${group}.lead`)}
+        </p>
+        {#if group === "look"}
+          <AppearanceGroup
+            {visibleRows}
+            values={appearance}
+            disabled={locked}
+            onchange={onappearance}
+          />
+        {:else if group === "keys"}
+          <ShortcutsGroup
+            live={!!visibleRows}
+            {bindings}
+            disabled={locked}
+            onchange={onbindings}
+          />
+        {:else}
+          <HelpGroup
+            live={!!visibleRows}
+            {licenses}
+            onshortcuts={() => void show("keys", "filter")}
+          />
+        {/if}
       {/if}
-    {:else}
-      <p class="lead">{t(`settings_general.${group}.lead`)}</p>
-      {#if group === "look"}
-        <AppearanceGroup
-          values={appearance}
-          disabled={locked}
-          onchange={onappearance}
-        />
-      {:else if group === "keys"}
-        <ShortcutsGroup {bindings} disabled={locked} onchange={onbindings} />
-      {:else}
-        <HelpGroup {licenses} onshortcuts={() => void show("keys", "filter")} />
-      {/if}
-    {/if}
-  </section>
+    </section>{/if}
 </div>
 
 <style>
+  .settings.live {
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: calc(100dvh - var(--frame-height));
+  }
+  .settings.external {
+    flex: none;
+  }
+  .live aside {
+    padding-inline: calc(var(--space-3) + var(--space-1) / 2);
+  }
+  .live .content {
+    padding-inline-end: var(--space-4);
+  }
   .settings {
     display: flex;
     align-items: stretch;
@@ -329,5 +389,16 @@
     font: inherit;
     text-align: start;
     cursor: pointer;
+  }
+  @media (width < 840px) {
+    .settings.live {
+      flex-direction: column;
+    }
+    .settings.external {
+      inline-size: 100%;
+    }
+    .live aside {
+      flex: none;
+    }
   }
 </style>

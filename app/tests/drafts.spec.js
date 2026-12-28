@@ -740,3 +740,28 @@ test("B59-10 going back in history keeps the name on the draft it was typed for"
     .poll(() => calls(page, "edDocRename"))
     .toMatchObject([{ doc_id: DRAFT.doc_id, title: "Tên trước khi lùi" }]);
 });
+
+for (const fail of [false, true]) {
+  test(`settings shortcut waits for chapter save, failure=${fail}`, async ({
+    page,
+  }) => {
+    await page.goto(`/${CHAPTER_URL}`);
+    await expect(editor(page)).toBeFocused();
+    if (fail) await ipc(page).fail("edDocSave", undefined, "db.disk_full");
+    else await ipc(page).hold("edDocSave", 1);
+    await page.keyboard.type("Giữ chữ. ");
+    await page.keyboard.press("Control+,");
+    if (fail) {
+      await expect(page.getByText(messages["loi.db.disk_full"])).toBeVisible();
+      await expect(editor(page)).toHaveAttribute("contenteditable", "true");
+      expect(page.url()).toContain(CHAPTER_URL);
+      await expect(editor(page)).toContainText("Giữ chữ.");
+    } else {
+      await expect.poll(() => ipc(page).held()).toHaveLength(1);
+      await expect(editor(page)).toHaveAttribute("contenteditable", "false");
+      await ipc(page).release("edDocSave", 1);
+      await expect(page).toHaveURL(/#\/settings$/);
+      await expect(page.locator("[data-settings-general]")).toBeVisible();
+    }
+  });
+}

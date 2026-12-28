@@ -43,6 +43,7 @@
     // Mở màn xuất Markdown (phiếu P-B97); không có thì ẩn khối «Nhập và xuất».
     onexport?: () => void;
     // Nằm trong tab của Soạn thảo: tên ở thanh tab, không có lối rời trang (A1.2 #99, phiếu P-B77).
+    grouped?: boolean;
     embedded?: boolean;
   }
 
@@ -70,6 +71,7 @@
     onreturn,
     onopen,
     onexport,
+    grouped = false,
     embedded = false,
   }: Props = $props();
   const backup = $derived(sample?.commands);
@@ -472,41 +474,44 @@
 {/snippet}
 
 {#if active}
-  <div class="settings-body">
+  <div class="settings-body" class:grouped>
     <div
       class="settings-page"
       role={embedded ? "region" : undefined}
       aria-label={embedded ? t("shell.nav.settings") : undefined}
     >
-      <aside data-settings-sidebar aria-label={t("settings.page.groups")}>
-        {#if !embedded}
-          <h1>{t("shell.nav.settings")}</h1>
-        {/if}
-        <nav aria-label={t("settings.page.groups")}>
-          <a
-            class="group"
-            href="#/settings/data"
-            aria-current="page"
-            onclick={(event) => {
-              if (embedded) event.preventDefault();
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 7h18v14H3zM3 3h18v4H3zM9 12h6" />
-            </svg>
-            <span>
-              <strong>{t("settings.page.data")}</strong><small>
-                {t("settings.page.group_description")}
-              </small>
-            </span>
-          </a>
-        </nav>
-        {#if !embedded}
-          <div class="return">
-            <Button label={returnLabel} onclick={onreturn} />
-          </div>
-        {/if}
-      </aside>
+      {#if !grouped}<aside
+          data-settings-sidebar
+          aria-label={t("settings.page.groups")}
+        >
+          {#if !embedded}
+            <h1>{t("shell.nav.settings")}</h1>
+          {/if}
+          <nav aria-label={t("settings.page.groups")}>
+            <a
+              class="group"
+              href="#/settings/data"
+              aria-current="page"
+              onclick={(event) => {
+                if (embedded) event.preventDefault();
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 7h18v14H3zM3 3h18v4H3zM9 12h6" />
+              </svg>
+              <span>
+                <strong>{t("settings.page.data")}</strong><small>
+                  {t("settings.page.group_description")}
+                </small>
+              </span>
+            </a>
+          </nav>
+          {#if !embedded}
+            <div class="return">
+              <Button label={returnLabel} onclick={onreturn} />
+            </div>
+          {/if}
+        </aside>{/if}
       <section class="settings-content" aria-labelledby="settings-data-title">
         <h2 id="settings-data-title" bind:this={heading} tabindex="-1">
           {t("settings.page.data")}
@@ -890,6 +895,10 @@
 />
 
 <style>
+  .settings-body.grouped {
+    container-type: normal;
+    flex: 1;
+  }
   .settings-body {
     container-type: inline-size;
     min-inline-size: 0;
