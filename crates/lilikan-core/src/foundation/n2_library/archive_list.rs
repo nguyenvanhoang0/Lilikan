@@ -1,0 +1,272 @@
+//! N2 · Đọc danh sách Lưu trữ và tên mô-đun trong cùng ảnh chụp.
+use super::{ReviewCount, ReviewTargetNames, update::invalid_field};
+use crate::{
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{ContextId, VolumeId},
+    },
+    foundation::n1_vault::storage::{DbFile, Vault},
+};
+use rusqlite::{Connection, params};
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+use uuid::Uuid;
+
+/// Mốc cuối trang, phân biệt cả những mục có cùng giờ.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ArchiveCursor {
+    pub root_id: Uuid,
+    pub item_order: i64,
+    pub sort_key: String,
+    pub archived_utc_ms: UtcMs,
+    pub object_id: Uuid,
+}
+/// Lọc theo phạm vi và loại. Không truyền phạm vi để đọc cả kho.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VaultArchiveListReq {
+    pub scope_id: Option<Uuid>,
+    pub item_kinds: Option<Vec<String>>,
+    pub after: Option<ArchiveCursor>,
+    pub limit: i64,
+}
+/// Quyển còn liên kết với Chương hoặc bản thảo.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ArchiveVolume {
+    pub number: i64,
+    pub volume_id: VolumeId,
+    pub title: String,
+    pub archived: bool,
+}
+/// Nội dung theo Chương, không tính thành hàng riêng.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ArchiveAttached {
+    pub docs: i64,
+    pub notes: i64,
+    pub versions: i64,
+}
+/// Mục đang Lưu trữ cùng gốc thực sự của lượt.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VaultArchiveItem {
+    pub number: Option<i64>,
+    pub object_id: Uuid,
+    pub item_kind: String,
+    pub title: String,
+    pub scope_id: Uuid,
+    pub story_id: Option<Uuid>,
+    pub story_title: Option<String>,
+    pub archived_utc_ms: UtcMs,
+    pub root_id: Uuid,
+    pub volume: Option<ArchiveVolume>,
+    pub attached: Option<ArchiveAttached>,
+}
+/// Tổng trước khi lọc loại chỉ có ở trang đầu.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VaultArchiveListRes {
+    pub items: Vec<VaultArchiveItem>,
+    pub next: Option<ArchiveCursor>,
+    pub counts: Vec<ReviewCount>,
+}
+
+const SOURCE:&str=" FROM objects o JOIN archive_ops a ON a.op_id=o.archive_op_id
+ JOIN objects scope ON scope.object_id=o.owner_scope_id AND scope.lifecycle='active' AND scope.presence='present'
+ JOIN contexts ctx ON ctx.scope_id=scope.object_id AND ctx.context_kind IN ('main','library') ";
+const FILTER: &str =
+    " WHERE o.lifecycle='archived' AND a.op_kind='archive' AND a.done_utc_ms IS NOT NULL
+ AND (?1 IS NULL OR o.owner_scope_id=?1) AND o.kind IN (SELECT value FROM json_each(?2)) ";
+// Số theo vị trí còn giữ trong Truyện, kể cả mục đã Lưu trữ. Không đánh lại số theo trang.
+const NUMBERS: &str = "WITH volume_numbers AS (
+ SELECT volume_id,row_number() OVER (PARTITION BY story_id ORDER BY sort_key,volume_id) AS num
+ FROM volumes WHERE detached=0
+), chapter_numbers AS (
+ SELECT cp.context_id,c.chapter_id,
+ CASE k.numbering
+ WHEN 'main_seq' THEN count(*) FILTER (WHERE k.numbering='main_seq') OVER story
+ WHEN 'own_seq' THEN count(*) OVER kind END AS num
+ FROM chapter_placements cp JOIN chapters c USING(chapter_id)
+ JOIN chapter_kinds k ON k.story_id=c.story_id AND k.kind_id=c.kind_id
+ WHERE c.detached=0
+ WINDOW story AS (PARTITION BY cp.context_id ORDER BY cp.sort_key,c.chapter_id),
+        kind AS (PARTITION BY cp.context_id,c.kind_id ORDER BY cp.sort_key,c.chapter_id)
+)";
+const FIELDS: &str = "SELECT o.object_id,o.kind,coalesce(v.title,c.title,d.title,''),
+ o.owner_scope_id,s.story_id,s.title,a.done_utc_ms,a.root_object_id,
+ p.volume_id,p.title,parent.lifecycle='archived',ctx.context_id,
+ CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_docs
+   WHERE chapter_id=o.object_id AND context_id=ctx.context_id) END,
+ CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_notes
+   WHERE chapter_id=o.object_id AND context_id=ctx.context_id) END,
+ CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_docs cd JOIN doc_versions dv USING(doc_id)
+   WHERE cd.chapter_id=o.object_id AND cd.context_id=ctx.context_id) END,
+ coalesce(vn.num,cn.num),pn.num,
+ CASE WHEN o.object_id=a.root_object_id THEN 0 WHEN o.kind='chapter' THEN 1 ELSE 2 END AS item_order,
+ CASE WHEN o.object_id=a.root_object_id THEN '' ELSE coalesce(cp.sort_key,dp.sort_key,'') END AS position_key ";
+const NAMES: &str = " LEFT JOIN stories s ON s.story_id=o.owner_scope_id
+ LEFT JOIN volumes v ON v.volume_id=o.object_id AND o.kind='volume'
+ LEFT JOIN chapters c ON c.chapter_id=o.object_id AND o.kind='chapter'
+ LEFT JOIN docs d ON d.doc_id=o.object_id AND o.kind='doc'
+ LEFT JOIN chapter_placements cp ON cp.chapter_id=c.chapter_id AND cp.context_id=ctx.context_id
+ LEFT JOIN doc_placements dp ON dp.doc_id=d.doc_id AND dp.context_id=ctx.context_id
+ LEFT JOIN volumes p ON p.volume_id=coalesce(cp.volume_id,dp.volume_id)
+ LEFT JOIN objects parent ON parent.object_id=p.volume_id
+ LEFT JOIN volume_numbers vn ON vn.volume_id=v.volume_id
+ LEFT JOIN volume_numbers pn ON pn.volume_id=p.volume_id
+ LEFT JOIN chapter_numbers cn ON cn.context_id=ctx.context_id AND cn.chapter_id=c.chapter_id ";
+
+struct Entry {
+    context: ContextId,
+    item: VaultArchiveItem,
+    item_order: i64,
+    sort_key: String,
+}
+
+fn row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Entry> {
+    let item_kind: String = r.get(1)?;
+    let volume = if let Some(id) = r.get::<_, Option<[u8; 16]>>(8)? {
+        Some(ArchiveVolume {
+            number: r.get(16)?,
+            volume_id: VolumeId::from_bytes(id),
+            title: r.get(9)?,
+            archived: r.get(10)?,
+        })
+    } else {
+        None
+    };
+    let attached = if item_kind == "chapter" {
+        Some(ArchiveAttached {
+            docs: r.get(12)?,
+            notes: r.get(13)?,
+            versions: r.get(14)?,
+        })
+    } else {
+        None
+    };
+    Ok(Entry {
+        context: ContextId::from_bytes(r.get(11)?),
+        item_order: r.get(17)?,
+        sort_key: r.get(18)?,
+        item: VaultArchiveItem {
+            number: r.get(15)?,
+            object_id: Uuid::from_bytes(r.get(0)?),
+            item_kind,
+            title: r.get(2)?,
+            scope_id: Uuid::from_bytes(r.get(3)?),
+            story_id: r.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes),
+            story_title: r.get(5)?,
+            archived_utc_ms: r.get(6)?,
+            root_id: Uuid::from_bytes(r.get(7)?),
+            volume,
+            attached,
+        },
+    })
+}
+/// Đọc tối đa 200 mục. Trả input.invalid khi giới hạn ngoài 1–200.
+pub fn vault_archive_list(
+    v: &Vault,
+    req: VaultArchiveListReq,
+    sources: &[&dyn ReviewTargetNames],
+) -> Result<VaultArchiveListRes, AppError> {
+    if !(1..=200).contains(&req.limit) {
+        return Err(invalid_field("limit"));
+    }
+    v.read(DbFile::Workspace, |db| read_page(db, req, sources))
+}
+pub(super) fn read_page(
+    db: &Connection,
+    req: VaultArchiveListReq,
+    sources: &[&dyn ReviewTargetNames],
+) -> Result<VaultArchiveListRes, AppError> {
+    let scope = req.scope_id.map(Uuid::into_bytes);
+    let mut kinds = vec!["volume", "chapter", "doc"];
+    kinds.extend(sources.iter().map(|s| s.kind()));
+    let supported = serde_json::json!(kinds).to_string();
+    let counts = if req.after.is_none() {
+        db.prepare(&format!(
+            "SELECT o.kind,count(*){SOURCE}{FILTER} GROUP BY o.kind ORDER BY o.kind"
+        ))?
+        .query_map(params![scope, supported], |r| {
+            Ok(ReviewCount {
+                item_kind: r.get(0)?,
+                count: r.get(1)?,
+            })
+        })?
+        .collect::<Result<Vec<_>, _>>()?
+    } else {
+        vec![]
+    };
+    let filter = req
+        .item_kinds
+        .filter(|k| !k.is_empty())
+        .map(|k| serde_json::json!(k).to_string());
+    // Hai lượt cùng giờ được tách bằng ID gốc. Mọi khóa tăng dần sau giờ
+    // phải xuất hiện ở cả điều kiện sang trang và ORDER BY.
+    let sql = format!(
+        "{NUMBERS}, entries AS ({FIELDS}{SOURCE}{NAMES}{FILTER}
+         AND (?3 IS NULL OR o.kind IN (SELECT value FROM json_each(?3))))
+         SELECT * FROM entries WHERE ?4 IS NULL OR done_utc_ms<?4 OR
+          (done_utc_ms=?4 AND (root_object_id,item_order,position_key,object_id)>(?5,?6,?7,?8))
+         ORDER BY done_utc_ms DESC,root_object_id,item_order,position_key,object_id LIMIT ?9"
+    );
+    let after = req.after.as_ref();
+    let mut rows = db
+        .prepare(&sql)?
+        .query_map(
+            params![
+                scope,
+                supported,
+                filter,
+                after.map(|a| a.archived_utc_ms),
+                after.map(|a| a.root_id.into_bytes()),
+                after.map(|a| a.item_order),
+                after.map(|a| &a.sort_key),
+                after.map(|a| a.object_id.into_bytes()),
+                req.limit + 1
+            ],
+            row,
+        )?
+        .collect::<Result<Vec<_>, _>>()?;
+    let next = if rows.len() > req.limit as usize {
+        rows.pop();
+        rows.last().map(|e| ArchiveCursor {
+            archived_utc_ms: e.item.archived_utc_ms,
+            root_id: e.item.root_id,
+            item_order: e.item_order,
+            sort_key: e.sort_key.clone(),
+            object_id: e.item.object_id,
+        })
+    } else {
+        None
+    };
+    for source in sources {
+        let targets: Vec<_> = rows
+            .iter()
+            .filter(|e| e.item.item_kind == source.kind())
+            .map(|e| (Some(e.context), e.item.object_id))
+            .collect();
+        if targets.is_empty() {
+            continue;
+        }
+        let Ok(names) = source.titles(db, &targets) else {
+            continue;
+        };
+        for e in &mut rows {
+            let i = &mut e.item;
+            if i.item_kind == source.kind()
+                && let Some(title) = names.get(&(Some(e.context), i.object_id))
+            {
+                i.title.clone_from(title);
+            }
+        }
+    }
+    Ok(VaultArchiveListRes {
+        items: rows.into_iter().map(|e| e.item).collect(),
+        next,
+        counts,
+    })
+}

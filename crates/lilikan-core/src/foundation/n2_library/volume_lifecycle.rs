@@ -96,8 +96,9 @@ pub fn invalidate_volume_undo_placement(
            AND op_id IN (
                SELECT op.op_id FROM structure_ops op JOIN archive_ops receipt USING (op_id)
                JOIN structure_op_items first ON first.op_id = op.op_id AND first.item_no = 0
-               WHERE op.op_kind = 'group_move' AND receipt.op_kind = 'purge'
-                 AND op.undo_of_op_id IS NULL AND first.object_kind = 'volume'
+               WHERE ((op.op_kind = 'group_move' AND receipt.op_kind = 'purge' AND first.object_kind = 'volume')
+                    OR (op.op_kind = 'move' AND receipt.op_kind = 'restore' AND first.object_kind = 'doc'))
+                 AND op.undo_of_op_id IS NULL
                  AND receipt.done_utc_ms IS NOT NULL
                  AND NOT EXISTS (SELECT 1 FROM structure_ops undo WHERE undo.undo_of_op_id = op.op_id)
            )",

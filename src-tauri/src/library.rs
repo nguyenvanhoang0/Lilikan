@@ -11,7 +11,8 @@ use lilikan_core::{
             LibShelfListReq, LibShelfListRes, LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq,
             LibStoryGetRes, LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq,
             LibVolumeCreateRes, LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeUpdateReq,
-            LibVolumeUpdateRes,
+            LibVolumeUpdateRes, VaultArchiveListReq, VaultArchiveListRes, VaultArchiveReq,
+            VaultArchiveRes, VaultRestoreReq, VaultRestoreRes,
         },
         n3_editor::DocTarget,
     },
@@ -438,4 +439,37 @@ pub(crate) fn lib_progress_revoke(
     req: LibProgressRevokeReq,
 ) -> Result<LibProgressRevokeRes, AppError> {
     m09_pub::lib_progress_revoke(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn vault_archive_list(
+    state: State<'_, AppState>,
+    req: VaultArchiveListReq,
+) -> Result<VaultArchiveListRes, AppError> {
+    n2_library::vault_archive_list(&state.session()?.vault, req, REVIEW_NAMES)
+}
+#[tauri::command]
+pub(crate) fn vault_archive(
+    state: State<'_, AppState>,
+    req: VaultArchiveReq,
+) -> Result<VaultArchiveRes, AppError> {
+    let session = state.session()?;
+    // Chỉ khung Chính đăng ký quyền ở Session. Quyền của khung khác vẫn do Editor kiểm.
+    let held = session
+        .lock_grant()?
+        .as_ref()
+        .map(|grant| grant.target)
+        .filter(|target| target.doc_id.0 == req.object_id);
+    let archive = || n2_library::vault_archive(&session.vault, &session.editor, req, utc_now_ms()?);
+    match held {
+        Some(target) => with_released_rights(&session, target, archive),
+        None => archive(),
+    }
+}
+#[tauri::command]
+pub(crate) fn vault_restore(
+    state: State<'_, AppState>,
+    req: VaultRestoreReq,
+) -> Result<VaultRestoreRes, AppError> {
+    n2_library::vault_restore(&state.session()?.vault, req, utc_now_ms()?)
 }

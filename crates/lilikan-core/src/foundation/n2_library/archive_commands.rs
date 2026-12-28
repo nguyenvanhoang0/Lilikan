@@ -1,0 +1,265 @@
+//! N2 · Phân luồng theo sổ đối tượng. Chỉ lượt đặt ngoài Quyển cần lịch sử vị trí.
+use super::{
+    LifecycleReq, archive_chapter,
+    draft_placement::read_placement,
+    invalidate_volume_undo_placement, restore_chapter, restore_volume,
+    structure::{Change, record_changes},
+    undo_restore_chapter,
+    update::invalid_field,
+};
+use crate::{
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
+    },
+    foundation::{
+        n1_vault::{
+            archive::{ArchiveOperation, archive_with_undo, restore},
+            object_registry::{Object, read_object},
+            storage::{DbFile, Vault},
+        },
+        n3_editor::Editor,
+    },
+};
+use rusqlite::{OptionalExtension, Transaction, params};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use ts_rs::TS;
+use uuid::Uuid;
+
+/// Lưu trữ riêng hoặc hoàn tác lượt khôi phục đã chỉ ra.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VaultArchiveReq {
+    pub op_id: OpId,
+    pub object_id: Uuid,
+    pub undo_of_op_id: Option<OpId>,
+}
+/// Lượt Lưu trữ đã ghi bền.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VaultArchiveRes {}
+/// Chỉ cho phép bỏ liên kết khi Quyển cũ đang ở Lưu trữ.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VaultRestoreReq {
+    pub op_id: OpId,
+    pub object_id: Uuid,
+    pub outside_volume: bool,
+}
+/// Lượt khôi phục đã ghi bền.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VaultRestoreRes {}
+
+fn conflict() -> AppError {
+    AppError::new("conflict.state")
+}
+fn target(v: &Vault, id: Uuid, op: OpId, kind: &str) -> Result<Object, AppError> {
+    v.read(DbFile::Workspace, |db| {
+        let mismatch: bool = db.query_row(
+            "SELECT EXISTS(SELECT 1 FROM archive_ops
+             WHERE op_id=?1 AND (root_object_id<>?2 OR op_kind<>?3))",
+            params![op.to_bytes(), id.as_bytes(), kind],
+            |r| r.get(0),
+        )?;
+        if mismatch {
+            return Err(conflict());
+        }
+        read_object(db, id)?
+            .filter(|o| o.lifecycle != "purged_stub" && o.presence == "present")
+            .ok_or_else(|| AppError::new("notfound.object"))
+    })
+}
+
+fn request<T>(o: &Object, op_id: OpId, id: T) -> Result<LifecycleReq<T>, AppError> {
+    Ok(LifecycleReq {
+        op_id,
+        story_id: StoryId(o.owner_scope_id.ok_or_else(conflict)?),
+        context_id: None,
+        id,
+    })
+}
+/// Lưu trữ Chương hoặc bản thảo độc lập. Từ chối sai loại, sai lượt và khung giữ quyền sửa.
+pub fn vault_archive(
+    v: &Vault,
+    editor: &Editor,
+    req: VaultArchiveReq,
+    now: UtcMs,
+) -> Result<VaultArchiveRes, AppError> {
+    let id = req.object_id;
+    let o = target(v, id, req.op_id, "archive")?;
+    match o.kind.as_str() {
+        "chapter" => {
+            let r = request(&o, req.op_id, ChapterId(id))?;
+            if let Some(undo) = req.undo_of_op_id {
+                undo_restore_chapter(v, r, undo, now, &[])?
+            } else {
+                archive_chapter(v, r, now, &[])?
+            }
+        }
+        "doc" => editor.with_draft_move(DocId(id), |tx, editing| {
+            let op = ArchiveOperation {
+                op_id: req.op_id,
+                root_object_id: id,
+                reason: None,
+                now,
+            };
+            if recorded(tx, req.op_id)? {
+                return archive_with_undo(tx, &op, &[], req.undo_of_op_id);
+            }
+            let ctx = draft_context(tx, id)?;
+            if editing {
+                return Err(AppError::new("conflict.edit_rights"));
+            }
+            if let Some(undo) = req.undo_of_op_id {
+                undo_position(tx, ctx, DocId(id), undo)?;
+            }
+            archive_with_undo(tx, &op, &[], req.undo_of_op_id)
+        })?,
+        _ => return Err(invalid_field("object_id")),
+    }
+    Ok(VaultArchiveRes {})
+}
+/// Khôi phục gốc. Trả conflict.state nếu mục đi theo Quyển hoặc chưa cho đặt ngoài.
+pub fn vault_restore(
+    v: &Vault,
+    req: VaultRestoreReq,
+    now: UtcMs,
+) -> Result<VaultRestoreRes, AppError> {
+    let id = req.object_id;
+    let o = target(v, id, req.op_id, "restore")?;
+    match o.kind.as_str() {
+        "chapter" => restore_chapter(
+            v,
+            request(&o, req.op_id, ChapterId(id))?,
+            req.outside_volume,
+            now,
+            &[],
+        )?,
+        "volume" => restore_volume(v, request(&o, req.op_id, VolumeId(id))?, now, &[])?,
+        "doc" => v.write(DbFile::Workspace, |tx| {
+            let op = ArchiveOperation {
+                op_id: req.op_id,
+                root_object_id: id,
+                reason: None,
+                now,
+            };
+            if recorded(tx, req.op_id)? {
+                return restore(tx, &op, |_, _| Ok(()));
+            }
+            let ctx = draft_context(tx, id)?;
+            restore(tx, &op, |tx, _| restore_position(tx, ctx, req, now))
+        })?,
+        _ => return Err(invalid_field("object_id")),
+    }
+    Ok(VaultRestoreRes {})
+}
+// N1 đối chiếu loại lượt, gốc và đích hoàn tác trước khi xác nhận gửi lại.
+fn recorded(tx: &Transaction<'_>, op: OpId) -> Result<bool, AppError> {
+    let (receipt, structure): (bool, bool) = tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM archive_ops WHERE op_id=?1),
+                EXISTS(SELECT 1 FROM structure_ops WHERE operation_id=?1 OR op_id=?1)",
+        [op.to_bytes()],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    if structure && !receipt {
+        return Err(conflict());
+    }
+    Ok(receipt)
+}
+fn draft_context(tx: &Transaction<'_>, id: Uuid) -> Result<ContextId, AppError> {
+    tx.query_row(
+        "SELECT h.context_id FROM docs d JOIN doc_heads h USING(doc_id)
+         JOIN contexts c USING(context_id) JOIN objects o ON o.object_id=d.doc_id AND o.owner_scope_id=c.scope_id
+         WHERE d.doc_id=?1 AND d.doc_kind='prose' AND c.context_kind IN ('library','main')
+           AND NOT EXISTS(SELECT 1 FROM chapter_docs WHERE doc_id=d.doc_id)",
+        [id.as_bytes()], |r|r.get(0).map(ContextId::from_bytes),
+    ).optional()?.ok_or_else(||invalid_field("object_id"))
+}
+fn restore_position(
+    tx: &Transaction<'_>,
+    ctx: ContextId,
+    req: VaultRestoreReq,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let Some((Some(volume), key)) = read_placement(tx, ctx, DocId(req.object_id))? else {
+        return Ok(());
+    };
+    let archived: bool = tx.query_row(
+        "SELECT lifecycle='archived' FROM objects WHERE object_id=?1",
+        [volume.to_bytes()],
+        |r| r.get(0),
+    )?;
+    if !archived {
+        return Ok(());
+    }
+    if !req.outside_volume {
+        return Err(conflict());
+    }
+    tx.execute(
+        "UPDATE doc_placements SET volume_id=NULL WHERE context_id=?1 AND doc_id=?2",
+        params![ctx.to_bytes(), req.object_id.as_bytes()],
+    )?;
+    invalidate_volume_undo_placement(tx, ctx, req.object_id)?;
+    let change = Change {
+        object_id: req.object_id,
+        kind: "doc",
+        before: Some(json!({"context_id":ctx,"volume_id":volume,"sort_key":key})),
+        after: Some(json!({"context_id":ctx,"volume_id":null,"sort_key":key})),
+        neighbors: None,
+    };
+    record_changes(tx, req.op_id, ctx, "move", &[change], now)
+}
+fn undo_position(
+    tx: &Transaction<'_>,
+    ctx: ContextId,
+    doc: DocId,
+    undo: OpId,
+) -> Result<(), AppError> {
+    // Giờ có thể trùng nhau. Không nhận lượt cũ sau một vòng Lưu trữ khác.
+    let valid: bool = tx.query_row(
+        "SELECT EXISTS(SELECT 1 FROM archive_ops a
+          WHERE op_id=?1 AND root_object_id=?2 AND op_kind='restore' AND done_utc_ms IS NOT NULL
+            AND NOT EXISTS(SELECT 1 FROM archive_op_items i JOIN archive_ops b USING(op_id)
+                           WHERE i.object_id=?2 AND b.rowid>a.rowid))",
+        params![undo.to_bytes(), doc.to_bytes()],
+        |r| r.get(0),
+    )?;
+    if !valid {
+        return Err(conflict());
+    }
+    let moved = tx
+        .query_row(
+            "SELECT json_extract(i.before,'$.volume_id'),json_extract(i.after,'$.sort_key'),
+                s.context_id,json_extract(i.after,'$.moved_again') IS TRUE
+         FROM structure_ops s JOIN structure_op_items i USING(op_id)
+         WHERE s.op_id=?1 AND s.op_kind='move' AND i.object_id=?2",
+            params![undo.to_bytes(), doc.to_bytes()],
+            |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, [u8; 16]>(2)?,
+                    r.get::<_, bool>(3)?,
+                ))
+            },
+        )
+        .optional()?;
+    if let Some((volume, key, context, again)) = moved {
+        if again || context != ctx.to_bytes() {
+            return Err(conflict());
+        }
+        let volume = Uuid::parse_str(&volume).map_err(|_| conflict())?;
+        let changed = tx.execute(
+            "UPDATE doc_placements SET volume_id=(SELECT volume_id FROM volumes WHERE volume_id=?1)
+             WHERE context_id=?2 AND doc_id=?3 AND volume_id IS NULL AND sort_key=?4",
+            params![volume.as_bytes(), context, doc.to_bytes(), key],
+        )?;
+        if changed != 1 {
+            return Err(conflict());
+        }
+    }
+    Ok(())
+}

@@ -30,6 +30,17 @@
 
 Tác giả đưa Chương 13 và bản thảo «Ghi chép cửa sông» vào Lưu trữ. Trang Lưu trữ đọc ra hai hàng, có ngày và Quyển cũ. Khôi phục bản thảo thì nó về đúng Quyển 3. Nếu Quyển 3 cũng ở Lưu trữ thì lệnh không tự quyết: trả lỗi để màn hỏi, và tác giả chọn đặt ngoài Quyển thì bản thảo về Bản thảo của Truyện, vẫn hoàn tác được.
 
+## Quyết định của TL
+
+Theo [PR #933](https://github.com/nguyenvanhoang0/Lilikan/pull/933), chủ dự án đồng ý ngày 28/12 07:37.
+
+1. Mới nhất trước, trong một lượt gốc trước, rồi Chương theo thứ tự kể, bản thảo theo `sort_key`, cùng khóa thì theo ID. Con trỏ mang đủ khóa.
+2. Thêm `number` cho Chương, Quyển (trống ở loại khác) và `volume.number`. Vị trí cũ của hồ sơ, ý tưởng, cảnh để phiếu nối màn ghi Chỗ lệch.
+3. Adapter dùng `with_released_rights` cho bản thảo vừa rời khung Chính. Chỉ quyền của khung khác còn chặn. Ca 7 kiểm lõi, thêm ca adapter Lưu trữ sau khi viết rồi đọc đủ chữ.
+4. Ca 11 kiểm thứ tự trong lượt, ca 12 cắt trang giữa lượt.
+
+Chủ dự án cho phép sửa tối thiểu `n1_vault/archive.rs` và bộ thử để ghi, kiểm `undo_of_op_id` của biên nhận.
+
 ## Bất biến
 
 1. **Bản thảo như Chương.** Lưu trữ giữ Quyển, thứ tự, phiên bản, neo, điểm Viết tiếp. Khôi phục khi Quyển cũ ở Lưu trữ: `conflict.state`, trừ khi `outside_volume = true`. Quyển cũ đã xóa thì về cấp Truyện. Quyển đang dùng thì cờ bị bỏ qua.
@@ -49,24 +60,24 @@ Tác giả đưa Chương 13 và bản thảo «Ghi chép cửa sông» vào Lư
 | 4 | Như ca 3 với Chương | như lõi [P-A63](P-A63-hoan-tac-dat-chuong-ngoai-quyen.md) |
 | 5 | Bản thảo, Chương đi cùng Quyển: khôi phục riêng | `conflict.state`, không ghi |
 | 6 | Khôi phục Quyển | cả nhóm về; mục Lưu trữ riêng từ trước vẫn ở Lưu trữ |
-| 7 | Bản thảo đang mở ở một khung | `conflict.edit_rights`, không ghi |
+| 7 | Lõi giữ quyền ở khung khác khung Chính | `conflict.edit_rights`, không ghi |
 | 8 | Doc là bản văn của Chương; Doc không phải văn xuôi | `input.invalid` ở `object_id` |
 | 9 | `vault_archive` với Quyển; hai lệnh với hồ sơ, ý tưởng, cảnh | `input.invalid` ở `object_id` |
 | 10 | Mục đã ở Lưu trữ; mục đang dùng; ID không có | `notfound.archived` khi Lưu trữ lại; `conflict.state` khi khôi phục; `notfound.object` |
-| 11 | Danh sách có Quyển kèm hai Chương, một bản thảo riêng, một hồ sơ, một ý tưởng, một cảnh | đủ hàng, tên, `root_id`; `counts` đúng |
-| 12 | Hai mục cùng thời điểm ở ranh giới trang; 1.000 mục | không lặp, không sót |
+| 11 | Danh sách có Quyển kèm hai Chương, một bản thảo riêng, một hồ sơ, một ý tưởng, một cảnh | đúng thứ tự trong lượt, đủ hàng, tên, `root_id`; `counts` đúng |
+| 12 | Cắt giữa lượt có các mục cùng thời điểm; 1.000 mục | không lặp, không sót |
 | 13 | Tắt Wiki, Timeline | vẫn trả hàng của hai mô-đun; màn tự ẩn |
 | 14 | Sao lưu rồi phục hồi Truyện có bản thảo ở Lưu trữ | vẫn ở Lưu trữ, khôi phục được |
 | 15 | Tìm chữ chỉ có trong bản thảo đã Lưu trữ, rồi khôi phục | không ra; ra lại sau khi bắt kịp chỉ mục |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/` (tệp mới cho ba lệnh, phần dùng chung với `narrative.rs`) và bộ thử; `src-tauri/src/library.rs`, `src-tauri/src/main.rs` và bộ thử adapter; kiểu TS sinh lại; `docs/phat-trien/hop-dong/lenh_nen_v0.toml`: **chỉ** một dòng mới và hai mô tả ghi ở Hợp đồng (phiếu cho phép). Không migration, không mã lỗi mới, không sửa N1.
+`crates/lilikan-core/src/foundation/n2_library/` (tệp mới cho ba lệnh, phần dùng chung với `narrative.rs`) và bộ thử; `src-tauri/src/library.rs`, `src-tauri/src/main.rs` và bộ thử adapter; kiểu TS sinh lại; `docs/phat-trien/hop-dong/lenh_nen_v0.toml`: **chỉ** một dòng mới và hai mô tả ghi ở Hợp đồng (phiếu cho phép). Không migration, không mã lỗi mới. Ngoại lệ N1 theo quyết định trên.
 
 ## Hợp đồng
 
-- **`vault_archive_list`** (mới, `query`, bước 4, mô tả «Mục đang ở Lưu trữ kèm gốc của lượt, Quyển cũ và số mục đi theo, phân trang (dùng: A74, TL 26/12)»). `Req { scope_id?, item_kinds?, after?, limit }`, `limit` 1–200, `after { archived_utc_ms, object_id }`; mới nhất trước, rồi theo ID. `Res { items, next, counts }`, `counts: [{ item_kind, count }]` theo `scope_id`, chỉ ở trang đầu.
-  - `items: [{ object_id, item_kind, title, scope_id, story_id, story_title, archived_utc_ms, root_id, volume, attached }]`. `story_id` trống khi thuộc Thư viện. `root_id` khác `object_id` là mục đi cùng. `volume` trống hoặc `{ volume_id, title, archived }`. `attached { docs, notes, versions }` chỉ có ở Chương, trống ở loại khác.
+- **`vault_archive_list`** (mới, `query`, bước 4, mô tả «Mục đang ở Lưu trữ kèm gốc của lượt, Quyển cũ và số mục đi theo, phân trang (dùng: A74, TL 26/12)»). `Req { scope_id?, item_kinds?, after?, limit }`, `limit` 1–200, `after { archived_utc_ms, root_id, item_order, sort_key, object_id }`; mới nhất trước, cùng giờ theo ID gốc, trong lượt theo quyết định TL. `Res { items, next, counts }`, `counts: [{ item_kind, count }]` theo `scope_id`, chỉ ở trang đầu.
+  - `items: [{ object_id, item_kind, title, number, scope_id, story_id, story_title, archived_utc_ms, root_id, volume, attached }]`. `story_id` trống khi thuộc Thư viện. `root_id` khác `object_id` là mục đi cùng. `volume` trống hoặc `{ volume_id, title, number, archived }`. `attached { docs, notes, versions }` chỉ có ở Chương, trống ở loại khác.
   - Loại được trả: `volume`, `chapter`, `doc`, cùng mọi loại có điểm nối tên adapter truyền vào (nay là `wiki_profile`, `idea`, `tl_scene`). Loại khác không trả và không đếm.
   - Tên của mô-đun dùng lại `ReviewTargetNames` và danh sách `REVIEW_NAMES`. Sổ đối tượng không có ngữ cảnh, nên truyền **ngữ cảnh chính** của phạm vi (Thư viện thì ngữ cảnh Thư viện); cảnh không có ở đó thì tên trống.
   - Chỉ phạm vi đang dùng. Phạm vi không có hay ở Lưu trữ: danh sách rỗng.
@@ -84,17 +95,17 @@ Tác giả đưa Chương 13 và bản thảo «Ghi chép cửa sông» vào Lư
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: luồng của ca 3 và cách ghi lịch sử)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Bản thảo: Lưu trữ, khôi phục, hoàn tác
-- [ ] Danh sách, ba lệnh, bộ thử adapter
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch: luồng của ca 3 và cách ghi lịch sử)
+- [x] Ca đỏ theo Bảng ca
+- [x] Bản thảo: Lưu trữ, khôi phục, hoàn tác
+- [x] Danh sách, ba lệnh, bộ thử adapter
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười lăm ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa trừ ca hồi quy (ghi rõ).
-- [ ] Chèn lỗi giữa lượt khôi phục đặt ngoài Quyển: không gì đổi.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter; `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt.
+- [x] Mười lăm ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa trừ ca hồi quy (ghi rõ).
+- [x] Chèn lỗi giữa lượt khôi phục đặt ngoài Quyển: không gì đổi.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter; `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py` đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
