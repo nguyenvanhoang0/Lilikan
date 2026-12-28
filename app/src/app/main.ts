@@ -29,7 +29,6 @@ if (!target) throw new Error("Missing application mount point.");
 
 const initialAppearance = startupAppearance();
 applyAppearance(initialAppearance.theme, DEFAULT_LAYOUT_STYLE);
-applyScrollbar(initialAppearance.scrollbar);
 
 // Catalog UI chỉ có khi chạy dev (`/#/catalog`); bản phát hành không đóng gói trang này.
 const CATALOG_ROUTE = "#/catalog";
@@ -42,6 +41,7 @@ const incidentWindow = desktop
   : import.meta.env.DEV;
 
 if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
+  applyScrollbar(initialAppearance.scrollbar);
   const { default: IncidentWindow } = await import("./IncidentWindow.svelte");
   mount(IncidentWindow, {
     target,
@@ -54,6 +54,7 @@ if (incidentWindow && (incident === "crash" || incident === "unresponsive")) {
 } else {
   // Dưới 1.024 px vỏ tự dùng kiểu Phẳng; lựa chọn của tác giả (nay là mặc định của danh mục, P10 nối sau)
   // được giữ để áp lại khi cửa sổ rộng ra (quyết định P-B02 05/12, L3 §1). Catalog tự chọn kiểu nên không áp.
+  applyScrollbar(initialAppearance.scrollbar);
   const narrowLayout = matchMedia("(width < 1024px)");
   // Chủ đề đang đặt trên `:root` được giữ nguyên: tác giả có thể đã đổi nó ở Cài đặt (phiếu P-B77).
   const applyShellAppearance = () =>
