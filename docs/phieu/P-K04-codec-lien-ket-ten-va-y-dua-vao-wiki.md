@@ -78,7 +78,7 @@ Chương 12 có ba tên đã xác nhận, một tên từ chối, và một ý �
 
 ## Nghiệm thu
 
-- [ ] Đủ 6 ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử chung của codec (chụp, phục hồi, nhập, Sao chép Truyện) đạt; kho mẫu đợt 4 đi trọn vòng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

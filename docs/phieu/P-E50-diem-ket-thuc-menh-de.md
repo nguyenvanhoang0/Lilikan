@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 01:45 (UTC+07:00)
 - **Ảnh hưởng đến** màn Mệnh đề ([P-E21](P-E21-man-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md)).
-- **Bản sửa của** Không có. Tách từ P-E21 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027) (TL 29/12). 
+- **Bản sửa của** Không có. Tách từ P-E21 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027) (TL 29/12). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 6.
 
 - **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E21](P-E21-man-menh-de.md); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
@@ -33,8 +33,8 @@ A8 mục 3 (dòng 1496–1505) và mục 5 (dòng 1555–1571) ở `docs/thiet-k
 
 ## Hợp đồng
 
-- **Điểm kết thúc:** chọn cảnh, xem gợi ý và danh sách người còn thiếu, chọn một trong bốn kiểu đóng; «sáng tỏ», «sáng tỏ một phần» mờ khi chưa đủ. Mệnh đề cần mở lại hiện dải có Mở lại và Giữ đóng. Hai tùy chọn «tính Độc giả», «đúng mà căn cứ sai» theo A8.
-- Gợi ý, danh sách người còn thiếu, lượt không tính, người còn tin sai là dữ liệu tính sẵn ở `sample.ts`, đúng hình `suggest_closing` và `closing_state` của P-M91; không viết luật ở TypeScript. Mẫu đủ bốn trạng thái: chưa đủ, đủ sáng tỏ, đủ một phần, cần mở lại; cho hai giá trị của mỗi tùy chọn ở một cảnh.
+- **Điểm kết thúc:** chọn cảnh, xem gợi ý và danh sách người còn thiếu, chọn một trong bốn kiểu đóng; «sáng tỏ», «sáng tỏ một phần» mờ khi chưa đủ. Mệnh đề cần mở lại hiện dải, nút theo lý do: **đáp án cuối đã đổi** thì Mở lại và Giữ đóng; **chỗ đóng mất vị trí** (Lưu trữ Chương, xóa cảnh) thì Mở lại và «Chọn chỗ đóng khác», không có Giữ đóng vì nút đó chỉ cập nhật tập đáp án, bấm xong dải vẫn còn; có cả hai lý do thì theo trường hợp sau. Hai tùy chọn «tính Độc giả», «đúng mà căn cứ sai» theo A8.
+- Gợi ý, danh sách người còn thiếu, lượt không tính, người còn tin sai là dữ liệu tính sẵn ở `sample.ts`, đúng hình `suggest_closing` và `closing_state` của P-M91; không viết luật ở TypeScript. Mẫu đủ bốn trạng thái: chưa đủ, đủ sáng tỏ, đủ một phần, cần mở lại (đủ cả hai lý do); cho hai giá trị của mỗi tùy chọn ở một cảnh.
 - **Hoàn tác** đặt lại nguyên bản ghi đóng trước đó, như `restore_closing`: đúng kiểu đóng, chỗ đóng, tập đáp án cuối lúc đóng.
 - **Mẫu câu hỏi** nằm ở tầng ba của hộp thêm mệnh đề. Chọn mẫu thì điền câu hỏi và đáp án gợi ý; ô tác giả đã gõ thì không ghi đè, hỏi trước.
 - Cảnh dùng `Dropdown`, giữ thứ tự kể.

@@ -120,7 +120,7 @@ graph LR
 | 2 | [P-E41](../phieu/P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | P-M86, P-A84 |
 | 1 | [P-A84](../phieu/P-A84-diem-noi-chung-cua-lenh.md) | Điểm nối chung cho lệnh dời, Lưu trữ, khôi phục (thêm 29/12) | P-A81 |
 | 0 | [P-K10](../phieu/P-K10-loc-menh-de-theo-nguoi-biet.md) | Lọc mệnh đề theo người biết đúng, tin sai (thêm 29/12) | — |
-| 2 | [P-K03](../phieu/P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | P-M86 |
+| 2 | [P-K03](../phieu/P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | P-M86, P-M92 |
 | 2 | [P-M85](../phieu/P-M85-codec-goi-du-kien-theo-moc.md) | Dữ kiện theo mốc đi qua sao lưu, phục hồi và nhập gói: codec của M7 | P-M84, P-A75 |
 | 2 | [P-M96](../phieu/P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | P-M84, P-M55 |
 | 3 | [P-E36](../phieu/P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình, nơi chốn và cấp bậc | P-M84, P-M96 |

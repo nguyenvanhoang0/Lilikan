@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 14:06 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói của mọi Truyện có Wiki, Ý tưởng; màn nhập gói thật (dự kiến); [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) (cho phép chọn), [P-M87](P-M87-ho-so-wiki-theo-quyen.md) (thêm trường chỗ xếp).
-- **Bản sửa của** Không có. [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) và [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã ghi thiếu, chưa phiếu nào nhận; mô phỏng #985 gặp lại. Chủ dự án đồng ý 28/12 14:00. Sửa 28/12 (TL) theo báo cáo định kì 14:30, chủ dự án đồng ý 16:34: chỗ xếp Quyển của ý Thư viện ngoài phạm vi gói, bỏ một bảng không bao giờ bị trỏ. Sửa 28/12 (TL) theo mô phỏng #1005, chủ dự án đồng ý 28/12 21:11: bỏ ca 21 cũ vì ý Thư viện không xếp Quyển được, kiểm gộp hai chiều, phép kiểm riêng cho đường nhập, dọn hàng tham chiếu; nhận mục còn lại của P-M79 (ca 21 mới); xếp sau P-A75.
+- **Bản sửa của** Không có. [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) và [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã ghi thiếu, chưa phiếu nào nhận; mô phỏng #985 gặp lại. Chủ dự án đồng ý 28/12 14:00. Sửa 28/12 (TL) theo báo cáo định kì 14:30, chủ dự án đồng ý 16:34: chỗ xếp Quyển của ý Thư viện ngoài phạm vi gói, bỏ một bảng không bao giờ bị trỏ. Sửa 28/12 (TL) theo mô phỏng #1005, chủ dự án đồng ý 28/12 21:11: bỏ ca 21 cũ vì ý Thư viện không xếp Quyển được, kiểm gộp hai chiều, phép kiểm riêng cho đường nhập, dọn hàng tham chiếu; nhận mục còn lại của P-M79 (ca 21 mới); xếp sau P-A75. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2.
 
 - **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1005 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) (cùng codec Ý tưởng, đem `verify_import` của M1); ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp); **Mở khóa** màn nhập gói thật (dự kiến)
@@ -90,7 +90,7 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/package/`, `modules/m01_idea/package.rs` và `package/`, bộ thử của hai mô-đun; `foundation/n2_library/review.rs`, thêm **một** hàm đóng việc `wiki_ref_outside_package`, `wiki_ref_purged` theo trường đã bỏ, vì hàm sẵn có chỉ đóng theo hồ sơ đích (phiếu cho phép). Không migration, không đổi định dạng gói, không lệnh Tauri. Cần sửa `n1_vault/` thì dừng, nêu ở kế hoạch.
+`crates/lilikan-core/src/modules/m02_wiki/package/`, `modules/m01_idea/package.rs` và `package/`, bộ thử của hai mô-đun; `foundation/n2_library/review.rs`, thêm **một** hàm đóng việc `wiki_ref_outside_package`, `wiki_ref_purged` theo trường đã bỏ, vì hàm sẵn có chỉ đóng theo hồ sơ đích (phiếu cho phép). Không migration, không đổi định dạng gói, không lệnh Tauri. `n1_vault/`: **chỉ** đổi `supports_incoming` theo Hợp đồng và chỗ gọi nó (phiếu cho phép); cần sửa thêm thì dừng, nêu ở kế hoạch.
 
 ## Hợp đồng
 
@@ -103,7 +103,7 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 - Thẻ của ý: tìm theo ID, rồi theo (phạm vi, tên), rồi mới thêm. Hiện chỉ tìm theo ID, nên cả ý **mới** cũng hỏng khi trùng tên thẻ (ca 11).
 - Bản ghi danh mục và nhật ký gộp của Wiki vẫn nạp như nay: thêm cái thiếu, không sửa cái có.
 - `updated_utc_ms` theo gói. Doc thân cũ ở máy mà hồ sơ, ý không còn trỏ tới thì không xóa; ghi vào Còn mở nếu gặp.
-- **Với [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md):** đã gộp thì cài phương thức cho phép chọn: đúng, trừ ca 5, 8, 9. Phiếu này gộp trước thì P-A64 cài.
+- **Xem trước báo đúng mục không lấy được:** `supports_incoming` của [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) nay chỉ biết loại. Cho nhận thêm kết nối đọc, bản ghi và nhóm bản ghi cùng codec trong gói; trả được, hoặc lý do bằng mã. M4, M9 giữ hành vi. Wiki trả lý do ở ca 8, 9 (ca 5 N1 đã tự chặn), để màn mờ nút thay vì để lượt nhập dừng ở `conflict.state`.
 - **Với [P-M87](P-M87-ho-so-wiki-theo-quyen.md):** đã gộp thì thay và so cả `placements` của hồ sơ, như của ý. Phiếu này gộp trước thì P-M87 thêm trường đó vào đường thay.
 
 ## Miền hỗ trợ
@@ -120,6 +120,7 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 
 ## Nghiệm thu
 
+- [ ] Xem trước ca 8, 9: mục không lấy được, có mã lý do; các hồ sơ khác vẫn lấy được.
 - [ ] Hai mươi mốt ca của Bảng ca đạt, đi qua đường nhập thật của N1; ca 1–4, 10–15, 21 đỏ trước khi sửa. Ca 5, 20 xanh sẵn.
 - [ ] Bộ thử gói của M1, M2 và `n1_vault` đạt. Chỉ đổi kỳ vọng ở ca đang ghi hồ sơ, ý khác nhau là «chưa xử lý», nêu từng ca trong PR.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
