@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Ý tưởng của Thư viện; phiếu nối nơi dùng, Ghi ý nhanh và Duyệt nhanh (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B68](P-B68-trang-y-tuong.md). Mười lệnh `idea_*` đã có từ [P-B41](P-B41-lenh-tauri-y-tuong.md), chưa màn nào gọi; chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #885, chủ dự án đồng ý 21:22: cờ tính năng và kho chỉ đọc lấy từ P-C26, tìm trên mọi phạm vi, tên thẻ gộp ở trang đầu, ý cũ không có Doc.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #885 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #885 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) #911, [P-B68](P-B68-trang-y-tuong.md) #774, [P-B41](P-B41-lenh-tauri-y-tuong.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối nơi dùng của ý tưởng (dự kiến)
 
 ## Mục lục đọc
@@ -67,7 +67,7 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 - [x] Danh sách ở lõi và bộ thử
 - [x] Ca đỏ của giao diện trên cầu mẫu
 - [x] Danh sách, chi tiết, tự lưu, thẻ, Lưu trữ
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
@@ -79,8 +79,8 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 - [x] Hai lượt lưu nối nhau: lượt sau dùng `revision_id` của lượt trước. `conflict.stale`: chữ còn, không ghi đè.
 - [x] Hết hạn chờ khi Ghi ý rồi gửi lại: một ý.
 - [x] Đang ghép Telex: không lưu nửa chữ, Enter không gửi hộp.
-- [ ] Ý tưởng tắt; kho chỉ đọc; kho chưa có ý; Truyện ở Lưu trữ.
-- [ ] Trong app thật không có nút nào bấm mà không làm gì.
+- [x] Ý tưởng tắt; kho chỉ đọc; kho chưa có ý; Truyện ở Lưu trữ.
+- [x] Trong app thật không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** ghi, sửa, lưu trữ một ý trên Windows bằng Unikey. (chờ người kiểm)
 - [ ] **Người kiểm:** tìm «mai cheo» trong app thật sau khi P-B87 gộp. (chờ người kiểm)
@@ -90,3 +90,14 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 Nơi dùng, đổi tên và bỏ thẻ (tên lệnh đã có, phiếu nối sau); Ghi ý nhanh trong Soạn thảo, Duyệt nhanh ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md)).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 16/16 mục phiếu, Rust 1/1, TypeScript 1/1. Đọc thêm quyết định TL trên #936, SO_HUU, mẫu PR, bốn danh mục, A26 mục 1 và 4, README thiết kế và mẫu nợ hình. Tra M1 (`mod.rs`, `uses.rs`, bộ thử), N1, N2, N5 để kiểm phạm vi và đếm SQL. Tra cầu mẫu, `App.svelte`, `LibraryGroups`, `Tabs`, `wiki-edit/leave-guard.ts` và các ca Kệ để xử lý chuyển tab và điều hướng.
+- **Đã xong** Đọc một trang trên toàn kho, tìm từ chỉ mục, lọc thẻ theo tên có dấu kể cả ý Dùng chung. Trang `ideas` dùng lệnh thật. Giữ chữ khi đổi ý, đổi tab và gặp lỗi. Gửi lại theo MHT-05, MHT-06. Mẫu ở `ideas-sample`.
+- **Kiểm** Rust fmt, Clippy và test đạt (3.061 đạt, 7 bỏ qua). SQLite, hợp đồng, mọi `check_*.py`, ba lệnh pnpm, 410 ca Node, 40 ca Playwright Ý tưởng và 7 ca Thư viện đạt. Máy thiếu sudo, dùng thư viện Tauri dưới /tmp và Chromium hệ thống. Ảnh ở `app/tests/screenshots/P-B46/`.
+- **Còn mở** Hai ca Người kiểm phía trên. Kiểm trạng thái CI trực tiếp trên PR, đặc biệt Tauri Windows (bộ thử mở lại ứng dụng ngoài phạm vi phiếu). Chưa đối chiếu canvas gốc, xem [nợ hình](../phat-trien/no-hinh/P-B46.md). Không sửa worker tìm kiếm.
+- **Tiêu hao** Một phiên được tiếp tục sau khi máy khởi động lại. Không có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Chưa có câu hỏi mới. Theo TL 28/12, thẻ theo phạm vi chủ, kiểm Giữ riêng khi bật duyệt, tìm trong app sau P-B87.
+
+### Chỗ lệch bản sao
+
+A26 `1798123671-83e7` dùng số trang, bản nối dùng «Hiện thêm» theo con trỏ. Cột chi tiết ngang 360 px theo P-B68. Chỉ hiện số nơi dùng, bỏ lệnh chưa nối, thêm vòng đời và Lưu trữ theo hợp đồng.
