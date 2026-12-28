@@ -66,9 +66,12 @@ MHT-02, MHT-05.
 - [x] Ca đỏ theo Bảng ca
 - [x] Worker và đường đóng phiên, điểm đánh thức chung và bốn ca bổ sung
 - [x] Đo đối chứng trên nhánh riêng theo [quyết định 22/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7935780233)
-- [x] Đã chạy 30 cặp Windows và ghi Bàn giao (ca 6 chưa đạt)
+- [x] Đã đo lại 30 cặp Windows sau khi sửa Harness, ca 6 đạt và đã ghi Bàn giao
 
 ## Nghiệm thu
+
+- [x] Ca 6 đạt trên 30 cặp sau #974. Giữ kết quả 30 cặp đầu tại bình luận PR.
+- [x] Ca 7 hủy ngay, rollback, con trỏ đứng yên, không commit sau khi đóng, chờ nhả kho và mở lại ngay.
 
 - [ ] Các ca trong Bảng ca đạt, gồm 7b. Riêng ca 7 chuyển phép so 900 ms sang P-A77 ca 9. Giữ hạn b33 và mốc chẩn đoán 500 ms.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
@@ -79,9 +82,9 @@ Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 3/3 mục phiếu, 1/1 Rust và các quyết định #484 đến [TL](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8091875874). Đọc thêm mẫu PR và SO_HUU.toml để xác định phạm vi, [tim] và loi.toml để tra tham số và lỗi, workflow Kiểm để đo như CI. Xem tests/reopen.rs, incident.rs vì lỗi cặp 22, storage/writer.rs và đường đóng phiên để tách thời gian thả kết nối.
-- **Đã xong** Phiên gắn nguồn Ý tưởng và Wiki một lần. N1 báo commit Workspace có đổi dữ liệu cho cả bản sao Vault. Đóng phiên gỡ bên nhận, hủy ngay, chờ nhả kho. N5 kiểm hủy giữa sự kiện và trước commit. Mốc 500 ms chỉ ghi chẩn đoán. Đã đối chiếu cặp 21–23 và đo đủ sáu thứ tự trên nhánh riêng.
-- **Kiểm** Bốn ca bổ sung đỏ trước sửa, xanh sau sửa. Linux đạt fmt, Clippy, cargo test đầy đủ, SQLite, hợp đồng, tools và pnpm. [CI 5e072fdb](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8134495721) đạt hai lõi, Tauri Windows chỉ đỏ ca 7, thử khóa ở 1359 ms.
-- **Còn mở** Ca 6 giữ ba tên tăng ở cặp 22, chưa rõ nguyên nhân. Chỉ lặp 30 cặp sau sửa liên quan. [Ca 7](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8135407462) vượt 900 ms ở 2/6 lượt giữ lô, 1/6 lượt không cập nhật nhưng giữ luồng nghỉ 500 ms, 0/6 lượt nghỉ tự nhiên. Bộ adapter còn chẩn đoán cập nhật chưa phân loại. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
-- **Tiêu hao** 5 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Cần bảo đảm ngân sách thả các kết nối sau join thế nào trong hạn chung 900 ms? Mẫu không cập nhật nhưng giữ luồng nghỉ, riêng Workspace mất 597 ms, có đủ điều kiện [tách N1](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8135411535) không?
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 3/3 phiếu, 1/1 Rust và quyết định #484 đến [TL 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8137309926). Đọc thêm mẫu PR, SO_HUU.toml để xác định phạm vi, [tim] và loi.toml để tra tham số và lỗi, workflow Kiểm và quiet-windows để đo. Xem tests/reopen.rs, incident.rs và storage/writer.rs vì ca 6–7, tests/publishing.rs, timeline.rs, wiki_defaults.rs và n5_search/index.rs để phân loại chẩn đoán.
+- **Đã xong** Phiên đăng ký nguồn một lần, nhận báo commit Workspace có đổi dữ liệu kể cả từ bản sao Vault. Đóng phiên hủy ngay, chờ worker nhả kho. Ca 7 giữ rollback, con trỏ, không commit sau khi đóng và mở lại ngay. Chuyển riêng phép so 900 ms sang P-A77 ca 9. Harness đóng kho trước khi thả app và xóa thư mục. Giữ nhánh đo cho P-A77.
+- **Kiểm** Ca giữ AppHandle đỏ trước sửa, xanh sau sửa. 39 ca tập trung, quick 6/6, fmt, Clippy, cargo test, SQLite, hợp đồng, mọi tools/check_*.py và pnpm đạt. [Chẩn đoán](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8138200278) không còn io.unreadable trong bộ đầy đủ. [Ca 6](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8138960385) đạt, từng ca 0/30 đỏ cả main 203a81c0 và nhánh 255979ed sau #974. Bộ Tauri cùng máy đạt 383 và 389 ca.
+- **Còn mở** CI chính thức 255979ed chỉ đỏ b33_native_close_latency mẫu 1 close-busy. Không áp dụng ngoại lệ đường đóng phiên. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
+- **Tiêu hao** 6 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** TL chốt cách xử lý mẫu close-busy thế nào khi CI chính thức đỏ nhưng cả hai bản đối chứng cùng máy đều xanh? Chưa xác định nguyên nhân từ dữ liệu này.
