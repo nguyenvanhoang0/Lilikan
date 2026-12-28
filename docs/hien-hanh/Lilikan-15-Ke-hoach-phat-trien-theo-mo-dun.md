@@ -137,7 +137,8 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Cài đặt giao diện | P-E03 | khóa cho sáu thiết lập còn lại và phím (TL) |
 | Cảnh ở nơi viết, danh sách Timeline | P-B48, P-E01 | P-B95 cho P-B48 |
 | Tab Timeline và Arc | chưa viết | lệnh Arc (TL); `TimelineChapter` thêm số Chương |
-| Cột Phiên bản | chưa viết | P-B56 (năm lệnh); `ver_compare` bỏ qua việc cấp ID đoạn, trả cả vị trí đoạn không đổi |
+| Cột Phiên bản | chưa viết | P-B56 (năm lệnh), P-A76 (`ver_compare` bỏ qua việc cấp ID đoạn, trả vị trí đoạn không đổi) |
+| Viết tiếp (dải báo, thanh trạng thái; màn P-B76) | chưa viết | P-B95. Viết tiếp theo khung đang sửa, không theo bản chính. Sửa cách chọn câu: có `lost_version_id` thì là mất phiên bản, kể cả khi mở từ khung dự phòng; `notfound.object` không nói «đang ở Lưu trữ», không có «Xem trong Lưu trữ»; không có gì để mở thì không hiện dải |
 | Bộ công cụ (bật tắt mô-đun) | P-E04 | P-C25 (P-C24, P-C26, P-C27 đã gộp) |
 | Ý tưởng | P-B46 (ghi, sửa, thẻ) | P-E06 (nơi dùng, đổi tên và bỏ thẻ); Ghi ý nhanh, Duyệt nhanh chưa viết; ca tìm trong danh sách kiểm sau P-B54, P-B87 |
 | Wiki | P-B47 (đọc), P-E05 (tạo, đổi tên, Lưu trữ) | P-M77 cho bí danh đã gộp; P-M81 cho trang soạn; gộp hồ sơ: phiếu nối chưa viết, chờ P-M82; khi trang Tìm kiếm hiện hồ sơ thì trả lại câu nhắc tìm theo tên |
@@ -145,7 +146,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Cần xử lý | P-E10 | — |
 | Tiến độ | P-E09 | — |
 | Nhập gói | chưa viết | P-A64, P-A75, P-M79 |
-| Đối chiếu bản dịch | P-B50 | P-B95 (khung thật), P-B56 (`ver_list`); Thuật ngữ và gói ngữ cảnh: màn chưa dựng, thiết kế đã có ở A28; ánh xạ cảnh chưa có phiếu |
+| Đối chiếu bản dịch | P-B50 | P-B95 (khung thật), P-B56 (`ver_list`); Thuật ngữ và gói ngữ cảnh: màn chưa dựng, thiết kế đã có ở A28; ánh xạ cảnh (NDO-05, Nâng cao) để sau đợt 4 |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
 
