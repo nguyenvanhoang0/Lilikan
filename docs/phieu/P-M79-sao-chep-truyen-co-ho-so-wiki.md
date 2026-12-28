@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** codec `m02_wiki`; Sao chép Truyện khi nhập gói; phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #840 nêu, TL tái hiện 25/12 trên `7e68f20`; chủ dự án đồng ý 25/12 15:37. Lỗi có sẵn, có cả khi hồ sơ đang dùng. Sửa 25/12 (TL) theo mô phỏng #873, chủ dự án đồng ý 21:22: cho sửa hai chỗ ở phần nhập của N1, ID con cho thẻ, lựa chọn, nhật ký gộp, dọn `moved_links`. Sửa 26/12 (TL) theo mô phỏng #902, chủ dự án đồng ý 08:30: loại phạm vi của tham chiếu, `merge_id` khi hồ sơ giữ lại không được chép, ID lựa chọn tất định.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #902 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #902 đã duyệt 26/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — ([P-M34](P-M34-codec-goi-wiki.md), [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md) đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
