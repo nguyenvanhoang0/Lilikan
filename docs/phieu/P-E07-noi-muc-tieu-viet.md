@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Hành trình viết; thanh trạng thái khi nối (dự kiến).
 - **Bản sửa của** Không có. Hộp đã vẽ ở [P-B72](P-B72-hanh-trinh-viet.md), lõi có từ [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md); mười một tên lệnh đã có ở #871; chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #893, chủ dự án đồng ý 21:22: mã lỗi ghim khớp lõi, lần hẹn trùng số chỉ ẩn trên màn, dấu của độ lệch múi giờ. Sửa 28/12 (TL) theo mô phỏng #950 và báo cáo 28/12 01:30, chủ dự án đồng ý 28/12 07:37: lượt tạo chưa rõ kết quả, dòng hôm nay theo bộ lọc, nhiều mục tiêu ngày, lỗi đọc riêng.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #950 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #950 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B49](P-B49-noi-hanh-trinh-viet.md) đã gộp #939); **Mở khóa** phiếu Mục tiêu theo kỳ mức Nâng cao (dự kiến)
 
 ## Mục lục đọc
@@ -62,29 +62,38 @@ Trong Hành trình viết của «Mùa gió chướng», tác giả bấm «Mụ
 
 ## Tiến độ
 
-- [ ] Hàm lệnh, adapter và bộ thử
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Hộp, dòng hôm nay, Hoàn tác
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Hàm lệnh, adapter và bộ thử
+- [x] Ca đỏ của giao diện trên cầu mẫu
+- [x] Hộp, dòng hôm nay, Hoàn tác
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu qua IPC với đồng hồ của bộ thử, và trên màn; mở lại kho giữa các bước.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
-- [ ] Hẹn 1.000 rồi đặt lại 800: màn không hiện lần hẹn. Hẹn 1.000 rồi hẹn 1.200: chỉ còn 1.200.
-- [ ] Hoàn tác từng loại thao tác, kể cả khi đã sang ngày mới.
-- [ ] Mỗi tình trạng đo một ca; tắt theo dõi giữa ngày thì không hiện số.
-- [ ] Hết hạn chờ khi tạo rồi gửi lại: một mục tiêu, một hàng ghim; trong lúc đó ô số khóa.
-- [ ] Chưa có phiên nào mà có mục tiêu: dòng hôm nay vẫn hiện. Đổi bộ lọc sang một Quyển: dòng ẩn.
-- [ ] Bỏ một mục tiêu đang ghim ở giữa, xếp lại ghim, lấy lại: về đúng chỗ.
-- [ ] Đọc mục tiêu lỗi: Phiên và Cột mốc vẫn dùng được.
-- [ ] `1.00`, `0`, chữ: báo tại ô, không gửi lệnh.
-- [ ] Hai mục tiêu ngày: hộp báo, không có dòng hôm nay; mục tiêu của Truyện khác không lẫn vào.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** đặt mục tiêu, viết vài phút, thấy số hôm nay tăng trên Windows.
+- [x] Ca ở Mục tiêu qua IPC với đồng hồ của bộ thử, và trên màn; mở lại kho giữa các bước.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Hẹn 1.000 rồi đặt lại 800: màn không hiện lần hẹn. Hẹn 1.000 rồi hẹn 1.200: chỉ còn 1.200.
+- [x] Hoàn tác từng loại thao tác, kể cả khi đã sang ngày mới.
+- [x] Mỗi tình trạng đo một ca; tắt theo dõi giữa ngày thì không hiện số.
+- [x] Hết hạn chờ khi tạo rồi gửi lại: một mục tiêu, một hàng ghim; trong lúc đó ô số khóa.
+- [x] Chưa có phiên nào mà có mục tiêu: dòng hôm nay vẫn hiện. Đổi bộ lọc sang một Quyển: dòng ẩn.
+- [x] Bỏ một mục tiêu đang ghim ở giữa, xếp lại ghim, lấy lại: về đúng chỗ.
+- [x] Đọc mục tiêu lỗi: Phiên và Cột mốc vẫn dùng được.
+- [x] `1.00`, `0`, chữ: báo tại ô, không gửi lệnh.
+- [x] Hai mục tiêu ngày: hộp báo, không có dòng hôm nay; mục tiêu của Truyện khác không lẫn vào.
+- [x] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+- [ ] **Người kiểm:** đặt mục tiêu, viết vài phút, thấy số hôm nay tăng trên Windows. (chờ người kiểm)
 
 ## Không làm
 
 Mức Nâng cao (Đo theo, Mỗi, Phạm vi); danh sách mục tiêu; số ở thanh trạng thái ([P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md) khi nối).
 
 ## Bàn giao
+
+- **Đã đọc 6/6 mục bước + 15/15 mục phiếu** khi sửa, 12/12 mục bước ban đầu, Rust 1/1, TS 1/1. Đọc thêm các mục thực hiện của P-E07 và trả lời #893, #950 để chốt hành vi. Tra SO_HUU, bốn danh mục, A26 §2, A1.2 #118, M08 và phiên bản thiết kế để lập [bảng khối](https://github.com/nguyenvanhoang0/Lilikan/pull/968#issuecomment-8136407249). Tra mẫu PR, phieu-viec, duyet-pr §§2–6 và mẫu nợ hình để bàn giao. Mở phần nối của JourneyPage, GoalSample, labels, sample, commands và sample-commands để ghép hộp và cầu mẫu. Xem Harness, journal, bộ thử M8, móc IPC và quy trình CI để dựng ca và kiểm.
+- **Đã xong** ở `fe906777`. 11 lệnh trên kho thật. Đặt 800, hẹn 1.000, giữ số hôm nay, đổi ngày và Hoàn tác. Lượt tạo mất phản hồi giữ cả ngày, số, ID. Ghim ẩn giữ ô. Sau ghi và Hoàn tác, chỉ danh sách mới nhất đọc thành công mới cho sửa. Giữ số nhập qua nửa đêm, báo theo lịch vừa đọc lại.
+- **Kiểm** `pnpm exec playwright test -c /workspace/e07play.mjs daily-goal -g 'B1 focus|open dialog across'` với Chromium hệ thống trên mã cũ đỏ 4/5 (tạo, lấy lại, đọc lỗi, thông báo qua ngày), thứ tự mới về trước xanh hồi quy. Sau sửa, cả daily-goal đạt 30/30. Đạt fmt, Clippy, cargo test, SQLite, hợp đồng, mọi tools/check_*.py, kiểm cầu sinh và pnpm check, lint, format:check. Ô tự động căn cứ CI 8/8 ở e39ed154 và bộ kiểm cục bộ. CI đầu nhánh xem PR #968.
+- **Chỗ lệch bản sao** A26 `1798123671-83e7` đặt đường dẫn trên tiêu đề, hộp 520 px, ô 36 px. Giữ Dialog P-B72 có tiêu đề trước, rộng 480 px và TextField 32 px. Theo phiếu, nút ở đầu Hành trình viết, số và lời dẫn ở Phiên, thêm lỗi, Thử lại và câu báo nhiều mục tiêu. [Nợ hình](../phat-trien/no-hinh/P-E07.md).
+- **Còn mở** Người kiểm trên Windows (chờ người kiểm). Chưa đối chiếu canvas. Mức Nâng cao và thanh trạng thái thuộc phiếu khác.
+- **Tiêu hao** Hạn mức 5 giờ không hiện trước → không hiện sau. 2 phiên, không có số đo đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án** Không còn. Đã chốt giữ lời dẫn sang Phiên.

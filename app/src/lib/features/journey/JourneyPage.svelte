@@ -1,7 +1,7 @@
 <!-- Tab Hành trình viết (phiếu P-B72; A26 mục 2): Phiên, Cột mốc, Tiến độ, Sản lượng. Màn chỉ nhận dữ liệu và hàm xử lý
      qua props. -->
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ToastRequest } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
@@ -37,6 +37,8 @@
 
   interface Props {
     live?: {
+      goalButton: Snippet;
+      goalLine: Snippet;
       visible: (sessions: JourneyData["sessions"]) => void;
       change: (period: JourneyPeriodKey) => void;
       loading: boolean;
@@ -157,6 +159,7 @@
 
 {#snippet content()}
   {#if tab === "sessions"}
+    {#if live && filter.scope === "story"}{@render live.goalLine()}{/if}
     {#if live?.loading}<LoadingState />
     {:else if situation === "first" || (live && !data.sessions.length)}
       <EmptyState
@@ -249,14 +252,17 @@
       <p class="crumb">{t("journey.crumb", { story: data.story_title })}</p>
       <h1>{t("journey.title")}</h1>
     </div>
-    <Button
-      label={t(live ? "journey.return" : "journey.back")}
-      onclick={onback}
-    >
-      {#snippet icon()}
-        <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-      {/snippet}
-    </Button>
+    <div class="navigation">
+      {#if live}{@render live.goalButton()}{/if}
+      <Button
+        label={t(live ? "journey.return" : "journey.back")}
+        onclick={onback}
+      >
+        {#snippet icon()}
+          <svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+        {/snippet}
+      </Button>
+    </div>
   </header>
   <Tabs
     label={t("journey.views")}
@@ -319,6 +325,12 @@
   /* A26 `.jm`: lề 20 px trên, 32 px hai bên, 30 px dưới. */
   .page {
     padding: var(--space-5) var(--space-6) var(--space-6);
+  }
+
+  .navigation {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   header {

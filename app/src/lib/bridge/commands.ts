@@ -12,6 +12,12 @@ import {
   edDocSave,
   edResumeGet,
   edResumeSet,
+  jourGoalList,
+  jourGoalProgressGet,
+  jourGoalCreate,
+  jourGoalTargetSet,
+  jourGoalArchive,
+  jourGoalRestore,
   jourSessionList,
   jourNoteList,
   jourMilestoneList,
@@ -76,6 +82,12 @@ export interface WritingCommands {
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
   readonly libChapterMove: typeof libChapterMove;
+  readonly jourGoalList: typeof jourGoalList;
+  readonly jourGoalProgressGet: typeof jourGoalProgressGet;
+  readonly jourGoalCreate: typeof jourGoalCreate;
+  readonly jourGoalTargetSet: typeof jourGoalTargetSet;
+  readonly jourGoalArchive: typeof jourGoalArchive;
+  readonly jourGoalRestore: typeof jourGoalRestore;
   readonly jourSessionList: typeof jourSessionList;
   readonly jourNoteList: typeof jourNoteList;
   readonly jourMilestoneList: typeof jourMilestoneList;
@@ -128,6 +140,12 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libStoryCreate,
   libChapterList,
   libChapterMove,
+  jourGoalList,
+  jourGoalProgressGet,
+  jourGoalCreate,
+  jourGoalTargetSet,
+  jourGoalArchive,
+  jourGoalRestore,
   jourSessionList,
   jourNoteList,
   jourMilestoneList,

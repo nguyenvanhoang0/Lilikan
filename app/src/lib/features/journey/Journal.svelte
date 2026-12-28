@@ -5,7 +5,7 @@
     dismissToast,
     type ToastRequest,
   } from "../../shell/toast";
-  import { onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
@@ -13,6 +13,7 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import DailyGoal from "./DailyGoal.svelte";
   import JourneyPage from "./JourneyPage.svelte";
   import {
     localDay,
@@ -221,13 +222,35 @@
       label={t("journey.retry")}
       onclick={() => retry?.()}
     />{/if}
-  <JourneyPage
-    {data}
-    situation={off ? "off" : app.readOnly() ? "read_only" : "normal"}
-    live={{ showUndo, visible, change, loading, busy: writing || !!retry }}
-    now={Date.now}
-    onaction={write}
-    onretry={() => void load()}
-    onback={() => (globalThis.location.hash = "#/story/" + story)}
-  />
+  {@const current = data}
+  <DailyGoal
+    story={data.story_id as StoryId}
+    disabled={off || app.readOnly()}
+    {showUndo}
+    onday={focus}
+    onoff={() => {
+      app.features.invalidate(journal.target);
+      off = true;
+    }}
+  >
+    {#snippet children(goalButton: Snippet, goalLine: Snippet)}
+      <JourneyPage
+        data={current}
+        situation={off ? "off" : app.readOnly() ? "read_only" : "normal"}
+        live={{
+          goalButton,
+          goalLine,
+          showUndo,
+          visible,
+          change,
+          loading,
+          busy: writing || !!retry,
+        }}
+        now={Date.now}
+        onaction={write}
+        onretry={() => void load()}
+        onback={() => (globalThis.location.hash = "#/story/" + story)}
+      />
+    {/snippet}
+  </DailyGoal>
 {:else}<LoadingState />{/if}
