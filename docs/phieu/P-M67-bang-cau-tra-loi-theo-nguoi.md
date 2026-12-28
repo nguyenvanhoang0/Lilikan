@@ -69,12 +69,12 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
    | nhất quán với lời | nói thật | hiểu lầm | nói thật |
    | trái với lời | nói dối, vô tình đúng | nói dối | nói dối |
 
-   Đang giữ «Không phải X» mà lời là một đáp án **khác** X: xếp như hàng «chưa rõ», vì người đó chỉ đoán; điều đang giữ không đổi. Lời là X thì là trái.
+   Đang giữ «Không phải X» mà lời không nói về X (kể cả «Không phải Y» với Y khác X): xếp như hàng «chưa rõ», vì người đó chỉ đoán; điều đang giữ không đổi. Lời là X thì là trái. Cùng người nói và nhận thì xử lý vai nói trước, xếp loại theo tin thật trước lượt.
 
    Người nói đang giữ sự thật (từ Chứng kiến, Bằng chứng) thì lời đúng là nhất quán, lời sai là trái. Khi đó mà sự thật chưa xác định thì lời **chưa xếp được**, người nói không đổi.
 
    Có người nói thuộc nói dối, nói dối vô tình đúng hoặc nói bừa mà đúng thì căn cứ của người tin, nghi ở lượt đó là «nghe lời dối».
-10. **Ngụ ý** (R16). Lượt của mệnh đề Q ngụ ý đáp án của P tác động lên bảng của P như một lượt Nói riêng, với cùng người nhận và phản ứng; loại không ghi phản ứng thì coi là Tin. Người nói không đổi ở P. Căn cứ là «nghe lời dối» khi đáp án ngụ ý sai. Cùng một chỗ kể thì lượt của chính P đi trước. Q đang Lưu trữ thì bỏ qua. Khi đọc bảng của Q, mỗi người nói ở lượt có ngụ ý thêm một nhãn: ngụ ý sai mà người nói đang giữ điều đúng ở P thì «đánh lừa bằng sự thật» nếu lời chính không sai; ngụ ý sai khác thì «ngụ ý sai, không chủ ý». «Lời chính không sai» gồm cả khi sự thật của Q chưa xác định; giữ đúng «Không phải X» cũng là giữ điều đúng ở P; P đang Lưu trữ thì không thêm nhãn; `propaganda` ngụ ý chỉ thành tin, không thành tin cứng.
+10. **Ngụ ý** (R16). Lượt của mệnh đề Q ngụ ý đáp án của P tác động lên bảng của P như một lượt Nói riêng, với cùng người nhận và phản ứng; loại không ghi phản ứng thì coi là Tin. Người nói không đổi ở P. Căn cứ là «nghe lời dối» khi đáp án ngụ ý sai. Cùng một chỗ kể thì lượt của chính P đi trước, trong từng nhóm xếp theo `sort`, `turn_id`. Đọc trực tiếp mệnh đề Lưu trữ vẫn được. Q đang Lưu trữ thì bỏ qua. Khi đọc bảng của Q, mỗi người nói ở lượt có ngụ ý thêm một nhãn: ngụ ý sai mà người nói đang giữ điều đúng ở P với mức biết, tin hoặc tin cứng (nghi chưa đủ) thì «đánh lừa bằng sự thật» nếu lời chính không sai; ngụ ý sai khác thì «ngụ ý sai, không chủ ý». «Lời chính không sai» gồm cả khi sự thật của Q chưa xác định; giữ đúng «Không phải X» cũng là giữ điều đúng ở P; P đang Lưu trữ thì không thêm nhãn; `propaganda` ngụ ý chỉ thành tin, không thành tin cứng.
     **Tính hai bước để không lặp:** bước một tính tin thật của P từ lượt gốc của P và lượt gốc của các mệnh đề ngụ ý P, không cần nhãn lời nói nào; bước hai mới dán nhãn cho lời nói của Q theo kết quả bước một.
 11. **Nhãn của ô**, xét theo thứ tự: không có hàng → không biết có câu hỏi; chưa rõ → chưa rõ; mức nghi → nghi (đúng, sai hoặc chưa xác định); sự thật chưa xác định → tin, chưa xác định; đúng và căn cứ «nghe lời dối» → đúng mà căn cứ sai (R15); đúng và là «Không phải X» → biết một phần (R20); đúng → biết; sai và tin cứng → tin sai, tin cứng; còn lại → tin sai.
 
@@ -103,6 +103,8 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 | 19 | Sửa chữ của đáp án (thêm phiên bản) sau khi có lượt | nhãn không đổi |
 | 20 | Mệnh đề không có trong ngữ cảnh | `notfound.object` |
 | 21 | Ca 1, thêm lượt sau 22.2: Mẹ (giữ «không phải Dũng») nói với Ông lão «Minh»; một lượt khác Mẹ nói «Dũng» | nói bừa mà sai, Mẹ vẫn giữ «không phải Dũng»; nói dối |
+| 22 | Mẹ giữ «Không phải Dũng», nói «Không phải Minh», sự thật là Anh thợ | nói bừa mà đúng, giữ nguyên |
+| 23 | Như ca 12, Anh thợ chỉ nghi đúng ở P | ngụ ý sai, không chủ ý |
 
 ## Phạm vi sửa
 
@@ -114,9 +116,9 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 - `AnswerTable { people: Vec<TurnSubject>, steps: Vec<Step> }`; `people` xếp người tham gia theo ID, rồi người vào sau theo lượt đầu tiên (cùng một lượt thì người nói trước người nhận, rồi theo ID), Độc giả cuối. `Step { turn_id, statements: Vec<Statement>, cells: Vec<Cell> }`, mỗi lượt đang bật của chính mệnh đề một bước, `cells` cùng thứ tự với `people`. Ảnh hưởng của lượt ngụ ý từ mệnh đề khác hiện ở bước kế tiếp; đứng sau lượt cuối thì gộp vào **một** bước có `turn_id` trống.
 - `Cell { verdict, held, level: Option, basis: Option, shown }`; `Statement { speaker, kind, implied }`. Loại lời nói, nhãn ô, mức, căn cứ là enum Rust, tên tiếng Anh; không trả chữ hiện cho tác giả, không thêm mã vào danh mục.
 - Phần luật là hàm thuần nhận danh sách lượt đã đọc, không chạm SQLite, để bộ thử gọi thẳng.
-- Đọc lượt của mệnh đề khác có ngụ ý trỏ tới mệnh đề này bằng **một** câu truy vấn, theo chỉ mục `ix_prop_turns_context_implied`; bỏ mệnh đề Lưu trữ hoặc vắng mặt, lượt đang tắt, và lượt có `orphan_code` khác `none` (cột đã có, nay luôn là `none`).
+- Đọc lượt của mệnh đề khác có ngụ ý trỏ tới mệnh đề này bằng **một** câu truy vấn, theo chỉ mục `ix_prop_turns_context_implied`; bỏ mệnh đề Lưu trữ hoặc vắng mặt, lượt đang tắt, và lượt có `orphan_code` khác `none` kể cả khi chưa ẩn, áp dụng cả cho lượt gốc.
 
-- Nhãn ngụ ý của Q cần tin thật của người nói ở P: với mỗi P mà lượt đang bật của Q ngụ ý, đọc thêm lượt của P, lượt ngụ ý vào P và đáp án cuối của P. Chỉ một tầng, không đọc tiếp mệnh đề mà P ngụ ý. Số câu SQL không tăng theo số lượt.
+- Nhãn ngụ ý của Q cần tin thật của người nói ở P: với mỗi P mà lượt đang bật của Q ngụ ý, đọc thêm lượt của P, lượt ngụ ý vào P và đáp án cuối của P. Chỉ một tầng, không đọc tiếp mệnh đề mà P ngụ ý. Gom người và đích để số câu SQL không tăng theo số lượt (1 và 200) hay số đích P (1 và 20).
 
 ## Miền hỗ trợ
 
@@ -126,15 +128,15 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch, kèm bảng tay của ca 1, 8, 12)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần luật thuần, hàm đọc
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần luật thuần, hàm đọc
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Hai mươi mốt ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [x] Hai mươi ba ca của Bảng ca đạt, ca 20 hồi quy xanh trên mã cũ, còn lại đỏ trước khi sửa.
 - [ ] Mỗi hàng của bảng ở Bất biến 6 và mỗi ô của bảng ở Bất biến 9 có ít nhất một ca chạm tới; ghi bảng đối chiếu vào thân PR.
-- [ ] Các ca của P-M40, P-M41 vẫn đạt, không sửa kỳ vọng.
+- [x] Các ca của P-M40, P-M41 vẫn đạt, không sửa kỳ vọng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
