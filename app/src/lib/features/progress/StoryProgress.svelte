@@ -34,11 +34,7 @@
   let warned = false;
   let disposed = false;
   let loadingError = $state(false);
-  const queue: {
-    send: () => Promise<unknown>;
-    name: string;
-    done: () => void;
-  }[] = [];
+  const queue: (ReturnType<typeof prepare> & {done: () => void})[] = [];
   let running: Promise<void> | undefined;
   const view = $derived(
     data
@@ -94,12 +90,14 @@
     while (queue.length) {
       const work = queue[0];
       let problem: unknown;
+      let replay = manual;
       try {
         if (app.vaultFolder() !== vault) throw new Error("Vault changed");
         try {
           await attempt(work.send);
         } catch (e) {
           if (manual || !(e as AppError).retry) throw e;
+          replay = true;
           await attempt(work.send);
         }
       } catch (e) {
@@ -108,6 +106,8 @@
       manual = false;
       try {
         await read();
+        if (replay && (problem as AppError)?.code === "conflict.state" && data && work.reached(data))
+          problem = undefined;
       } catch (e) {
         loadingError = true;
         error = describe(e);
@@ -127,7 +127,13 @@
           app.features.invalidate();
         return;
       }
+      retryable = false;
       queue.shift();
+      if (loadingError) {
+        page?.flush();
+        waiting = queue.map(w=>w.name).join(", ");
+        return;
+      }
     }
   }
   function start(manual = false) {

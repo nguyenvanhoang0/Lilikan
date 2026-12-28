@@ -68,6 +68,22 @@ export function prepare(
   const name = chapter ? chapterName(chapter) : chapterOfAction(action);
   return {
     send,
+    // Chỉ dùng ảnh mới của chính Truyện sau khi gửi lại gặp xung đột.
+    reached(current: PubStoryProgressGetRes) {
+      if (!current.enabled || current.language_tag !== data.language_tag ||
+          !current.chapters.some(c => c.chapter_id === chapter?.chapter_id)) return false;
+      if (action.kind === "bind") {
+        const original = data.records.find(r=>r.publication_id===action.publication_id);
+        return !!original && current.records.some(r=>
+          r.publication_id===original.publication_id && r.chapter_id===action.chapter_id &&
+          r.target_id===original.target_id && r.language_tag===original.language_tag &&
+          r.revision_id===action.revision_id);
+      }
+      if (action.kind !== "revoke" && action.kind !== "revoke_untargeted") return false;
+      const key = action.kind === "revoke" ? "readiness" : "untargeted";
+      return data[key].some(m=>m.chapter_id===action.chapter_id && m.progress_id===action.progress_id)
+        && !current[key].some(m=>m.progress_id===action.progress_id);
+    },
     name:
       action.kind === "record" && action.record.published_link
         ? t("progress.job", { name, link: action.record.published_link })
