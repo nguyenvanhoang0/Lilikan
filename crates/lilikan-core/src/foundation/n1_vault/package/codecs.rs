@@ -248,6 +248,17 @@ pub trait RestoreCodec: Send + Sync {
 
     /// Đọc lại dữ liệu đã nạp. Sai dấu vết hoặc thiếu trường bắt buộc trả `io.unreadable`.
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError>;
+
+    /// Hậu kiểm trong cùng giao dịch nhập, với ánh xạ đã dùng lúc nạp.
+    /// Mặc định giữ cách kiểm và mã lỗi của phục hồi.
+    fn verify_import(
+        &self,
+        workspace: &Connection,
+        records: &[Value],
+        _context: &crate::foundation::n1_vault::import::ImportLoadContext,
+    ) -> Result<(), AppError> {
+        self.verify(workspace, records)
+    }
 }
 
 /// Các trình đọc và nạp đã được bên hợp thành ghép vào ca dựng kho.
