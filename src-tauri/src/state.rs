@@ -39,18 +39,30 @@ pub(crate) struct EditGrant {
     pub(crate) token: Uuid,
 }
 
+struct Mark77(&'static str);
+
+impl Drop for Mark77 {
+    fn drop(&mut self) {
+        lilikan_core::foundation::n1_vault::storage::probe77::trace(self.0);
+    }
+}
+
 /// Kho đã mở và dịch vụ soạn thảo dùng chung cho các cửa sổ của tiến trình (MHT-05).
 pub(crate) struct Session {
+    _sd: Mark77,
     library_id: Option<LibraryId>,
     pub(crate) vault_id: Option<Uuid>,
     pub(crate) vault: Vault,
+    _eb: Mark77,
     pub(crate) editor: Editor,
+    _ee: Mark77,
     pub(crate) edit_grant: Mutex<Option<EditGrant>>,
     /// Bộ ghi phiên của lần mở kho này (P-B12); rỗng khi kho chỉ đọc hoặc không mở được luồng.
     pub(crate) journal: Option<Journal>,
     search: Mutex<Option<SearchWorker>>,
     /// Sao lưu tự động của lần mở kho này (P-B61).
     pub(crate) automatic: AutomaticBackup,
+    _se: Mark77,
     /// Lựa chọn của hộp chọn ảnh theo `op_id` (P-B58); rỗng bên trong nghĩa là tác giả đã hủy.
     image_picks: Mutex<HashMap<OpId, ImagePick>>,
 }
@@ -279,6 +291,10 @@ impl AppState {
             .journal_timing
             .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));
         let session = Arc::new(Session {
+            _sd: Mark77("session_begin"),
+            _eb: Mark77("editor_begin"),
+            _ee: Mark77("editor_end"),
+            _se: Mark77("session_end"),
             image_picks: Mutex::default(),
             library_id,
             automatic: AutomaticBackup::default(),

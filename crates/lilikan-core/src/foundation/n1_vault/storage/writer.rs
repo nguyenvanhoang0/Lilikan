@@ -34,7 +34,7 @@ pub(in crate::foundation) fn notify_on_next_enqueue(notification: Sender<()>) {
 
 pub(super) struct Writer {
     file: DbFile,
-    worker: Option<(Sender<WriteRequest>, JoinHandle<()>)>,
+    worker: Option<(Option<Sender<WriteRequest>>, JoinHandle<()>)>,
 }
 
 impl Writer {
@@ -43,24 +43,41 @@ impl Writer {
         let worker = thread::Builder::new()
             .name(file.name().into())
             .spawn(move || {
+                super::probe77::record_worker_tid(file);
                 while let Ok(request) = queue.recv() {
                     let (release, released) = mpsc::channel();
                     connection = match request.send((connection, release)) {
                         Ok(()) => match released.recv() {
                             Ok(connection) => connection,
-                            Err(_) => break,
+                            Err(_) => return,
                         },
                         Err(SendError((connection, _))) => connection,
                     };
                 }
+                let span = super::probe77::begin_worker_drop();
+                drop(connection);
+                super::probe77::end_worker_drop(file, span);
             })
             .map_err(|error| {
                 AppError::new("internal.bug").with_detail(format!("{}: {error}", file.name()))
             })?;
         Ok(Self {
             file,
-            worker: Some((requests, worker)),
+            worker: Some((Some(requests), worker)),
         })
+    }
+
+    pub(super) fn signal_stop(&mut self) {
+        if let Some((requests, _)) = self.worker.as_mut() {
+            let prefix = match self.file {
+                DbFile::Workspace => "ws_begin",
+                DbFile::Journal => "jr_begin",
+                DbFile::Index => "ix_begin",
+                _ => "other_begin",
+            };
+            super::probe77::trace(prefix);
+            drop(requests.take());
+        }
     }
 
     pub(super) fn run<T>(
@@ -72,6 +89,7 @@ impl Writer {
                 .with_detail(format!("{}: writer queue closed", self.file.name()))
         };
         let (requests, _) = self.worker.as_ref().ok_or_else(unavailable)?;
+        let requests = requests.as_ref().ok_or_else(unavailable)?;
         let (ready, turn) = mpsc::sync_channel(0);
         requests.send(ready).map_err(|_| unavailable())?;
         #[cfg(test)]
@@ -96,10 +114,20 @@ impl Writer {
 
 impl Drop for Writer {
     fn drop(&mut self) {
-        if let Some((requests, worker)) = self.worker.take() {
+        if let Some((mut requests, worker)) = self.worker.take() {
+            let (begin_lbl, join_lbl) = match self.file {
+                DbFile::Workspace => ("ws_begin", "ws_join"),
+                DbFile::Journal => ("jr_begin", "jr_join"),
+                DbFile::Index => ("ix_begin", "ix_join"),
+                _ => ("other_begin", "other_join"),
+            };
+            if requests.is_some() {
+                super::probe77::trace(begin_lbl);
+                drop(requests.take());
+            }
             // Đóng kết nối trước khi bên gọi dọn tệp, đặc biệt trên Windows.
-            drop(requests);
             let _ = worker.join();
+            super::probe77::trace(join_lbl);
             #[cfg(test)]
             super::tests::reopen::writer_joined(self.file);
         }
@@ -128,6 +156,13 @@ impl IndexAccess {
             available,
             writer: Mutex::new(None),
         }
+    }
+
+    pub(super) fn take_writer(&self) -> Option<Writer> {
+        self.writer
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take()
     }
 
     pub(super) fn write<T>(

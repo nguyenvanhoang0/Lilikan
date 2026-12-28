@@ -24,6 +24,8 @@ use std::{
 #[cfg(test)]
 #[derive(Default)]
 pub(crate) struct Probe {
+    pub(crate) suppress: AtomicBool,
+    pub(crate) park: std::sync::Mutex<Option<Receiver<()>>>,
     pub(crate) attempted: std::sync::atomic::AtomicUsize,
     pub(crate) sent: std::sync::atomic::AtomicUsize,
     pub(crate) completed: std::sync::atomic::AtomicUsize,
@@ -102,6 +104,11 @@ impl SearchWorker {
                     #[cfg(test)]
                     observed.completed.fetch_add(1, Ordering::Release);
                 }
+                #[cfg(test)]
+                if let Some(release) = observed.park.lock().unwrap_or_else(|e| e.into_inner()).take()
+                {
+                    let _ = release.recv();
+                }
                 drop(pending);
                 let _ = done.send(Instant::now());
             })
@@ -110,6 +117,10 @@ impl SearchWorker {
         #[cfg(test)]
         let counts = probe.clone();
         let notify: Wake = Arc::new(move |vault| {
+            #[cfg(test)]
+            if counts.suppress.load(Ordering::Acquire) {
+                return;
+            }
             #[cfg(test)]
             counts.attempted.fetch_add(1, Ordering::Release);
             if !closing.load(Ordering::Acquire) && wake.try_send(vault.clone()).is_ok() {

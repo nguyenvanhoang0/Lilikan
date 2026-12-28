@@ -26,6 +26,7 @@ use crate::common::{
 };
 
 mod migration;
+pub mod probe77;
 mod workspace_marks;
 mod writer;
 
@@ -65,9 +66,11 @@ impl Drop for VaultLease {
         {
             // Luồng Writer chỉ nhận/trả kết nối, không chạy mã của bên gọi.
             // Không hủy trạng thái gắn ngoài (có thể mở lại kho) dưới mutex.
+            probe77::trace("vault_begin");
             let external = storage.detach_external();
             drop(slot);
             drop(external);
+            probe77::trace("vault_end");
         }
     }
 }
@@ -79,6 +82,7 @@ impl Drop for ProcessLock {
         // Nhả tường minh cả khi tiến trình con còn kế thừa mô tả tệp trên Unix.
         // Đóng File vẫn là đường dọn cuối nếu hệ điều hành báo lỗi.
         let _ = fs2::FileExt::unlock(&self.0);
+        probe77::trace("unlock");
     }
 }
 
@@ -164,7 +168,23 @@ struct VaultStorage {
 impl VaultStorage {
     // Khi trả về, Rust đã hủy các trường còn lại theo thứ tự khai báo:
     // các hàng ghi, kết nối chỉ mục rồi mới tới khóa tiến trình.
-    fn detach_external(self) -> (Arc<dyn Clock + Send + Sync>, SearchState) {
+    fn detach_external(mut self) -> (Arc<dyn Clock + Send + Sync>, SearchState) {
+        if probe77::parallel_close_enabled() {
+            let mut ix_writer = self
+                .index
+                .get_mut()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .take_writer();
+            if let Some(writers) = self.writers.as_mut() {
+                writers.workspace.signal_stop();
+                writers.journal.signal_stop();
+            }
+            if let Some(ix) = ix_writer.as_mut() {
+                ix.signal_stop();
+            }
+            drop(self.writers.take());
+            drop(ix_writer);
+        }
         (self.clock, self.search_state)
     }
 }
@@ -369,6 +389,23 @@ impl Vault {
             .observer
             .write()
             .unwrap_or_else(|e| e.into_inner()) = Some(Arc::downgrade(observer));
+    }
+
+    /// Gọi `PRAGMA main.wal_checkpoint(<mode>)` trên kết nối ghi sẵn có, ngoài giao dịch (đo P-A77).
+    pub fn probe77_checkpoint(
+        &self,
+        file: DbFile,
+        mode: &str,
+    ) -> Result<(i32, i32, i32), AppError> {
+        let sql = match mode {
+            "NOOP" => "PRAGMA main.wal_checkpoint(NOOP)",
+            "PASSIVE" => "PRAGMA main.wal_checkpoint(PASSIVE)",
+            "TRUNCATE" => "PRAGMA main.wal_checkpoint(TRUNCATE)",
+            _ => return Err(AppError::new("internal.bug").with_detail("Invalid checkpoint mode")),
+        };
+        self.with_connection(file, false, |conn| {
+            Ok(conn.query_row(sql, [], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?)
+        })
     }
 
     /// Ghi trong một giao dịch. Bỏ mọi thay đổi khi hàm trả lỗi hoặc panic.
@@ -790,7 +827,12 @@ fn open_checked_connection(
     file: DbFile,
     flags: OpenFlags,
 ) -> Result<Connection, AppError> {
-    let conn = Connection::open_with_flags(path, flags)?;
+    let conn = if probe77::vfs_enabled() {
+        probe77::register_vfs();
+        Connection::open_with_flags_and_vfs(path, flags, probe77::VFS_NAME)?
+    } else {
+        Connection::open_with_flags(path, flags)?
+    };
     // A10-Q1: báo thiếu khi chẩn đoán bận, kể cả lúc kiểm chỉ đọc.
     if file == DbFile::Diagnostics {
         conn.busy_timeout(Duration::ZERO)?;
