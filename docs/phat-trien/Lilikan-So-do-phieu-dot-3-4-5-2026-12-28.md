@@ -10,11 +10,10 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-49 phiếu chưa xong.
+47 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
-| 0 | [P-A64](../phieu/P-A64-xem-truoc-goi-du-du-lieu.md) | Xem trước nhập gói: đủ số, tên và mốc sửa cho màn | — |
 | 0 | [P-A75](../phieu/P-A75-id-con-khi-sao-chep-ca-truyen.md) | Sao chép cả Truyện: ID con bên trong bản ghi mô-đun cũng đổi | — |
 | 0 | [P-A77](../phieu/P-A77-dong-kho-nhanh-tren-windows.md) | Đóng kho không chậm vì bước thả kết nối bản làm việc trên Windows | — |
 | 0 | [P-A78](../phieu/P-A78-luu-dieu-da-bo-qua-khi-kiem-tra.md) | Lưu điều tác giả đã bỏ qua ở cột Kiểm tra | — |
@@ -31,7 +30,6 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-C25](../phieu/P-C25-doi-cong-cu-xem-truoc-hoan-tac.md) | Đổi từng công cụ: xem trước, áp và hoàn tác trong lõi | — |
 | 0 | [P-E06](../phieu/P-E06-noi-dung-va-the-y-tuong.md) | Ý tưởng: nơi dùng, đổi tên và bỏ thẻ trên kho thật | — |
 | 0 | [P-E09](../phieu/P-E09-noi-trang-tien-do.md) | Trang Tiến độ và Ghi lần đăng trên kho thật | — |
-| 0 | [P-E10](../phieu/P-E10-noi-man-can-xu-ly.md) | Màn Cần xử lý trên kho thật | — |
 | 0 | [P-E11](../phieu/P-E11-gom-chuong-va-nhan-chuong.md) | Gom Chương vào Quyển và nhãn Chương trên kho thật | — |
 | 0 | [P-E12](../phieu/P-E12-thuat-ngu-ban-dich.md) | Thuật ngữ bản dịch: bảng theo cặp ngôn ngữ trên kho thật | — |
 | 0 | [P-E13](../phieu/P-E13-sua-hinh-tim-kiem.md) | Sửa hình màn Tìm kiếm: chỗ khớp thấy rõ, focus, ô «Trong», dải mật độ | — |
@@ -58,7 +56,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-E34](../phieu/P-E34-noi-san-luong.md) | Mục Sản lượng của Hành trình viết trên kho thật | P-M95 |
 | 1 | [P-M87](../phieu/P-M87-ho-so-wiki-theo-quyen.md) | Hồ sơ Wiki đặt được theo Quyển, danh sách tại Quyển đọc cả nguồn của Truyện | P-B47 |
 | 1 | [P-M88](../phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) | Nhập gói: «Lấy bản gói» chạy được với hồ sơ Wiki và ý tưởng | P-A75 |
-| 2 | [P-E28](../phieu/P-E28-noi-man-nhap-goi.md) | Nhập gói có xem trước và chọn cách xử lý trên kho thật | P-A64, P-A75, P-M88 |
+| 2 | [P-E28](../phieu/P-E28-noi-man-nhap-goi.md) | Nhập gói có xem trước và chọn cách xử lý trên kho thật | P-A75, P-M88 |
 | 2 | [P-E30](../phieu/P-E30-noi-gop-ho-so-wiki.md) | Xem trước ảnh hưởng, gộp hồ sơ Wiki và hoàn tác trên kho thật | P-E05 |
 | 2 | [P-E31](../phieu/P-E31-noi-trang-soan-ho-so.md) | Trang soạn hồ sơ Wiki: mục, trường và phần viết trên kho thật | P-E05 |
 | 2 | [P-E32](../phieu/P-E32-wiki-o-trang-quyen.md) | Wiki ở trang Quyển và chọn Quyển khi tạo hồ sơ | P-M87, P-E05 |
@@ -66,7 +64,6 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ```mermaid
 graph LR
-  PA64[P-A64] --> PE28[P-E28]
   PA75[P-A75] --> PE28[P-E28]
   PA75[P-A75] --> PM88[P-M88]
   PA78[P-A78] --> PE27[P-E27]
@@ -98,7 +95,7 @@ graph LR
 
 ## Đợt 4 · Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc
 
-33 phiếu chưa xong.
+31 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -108,24 +105,22 @@ graph LR
 | 0 | [P-E24](../phieu/P-E24-man-wiki-x-timeline.md) | Màn Wiki × Timeline: dữ kiện của hồ sơ theo từng Chương | — |
 | 0 | [P-M55](../phieu/P-M55-cay-ky-nang.md) | Cây kỹ năng tổng và kỹ năng đã học theo mốc | — |
 | 0 | [P-M89](../phieu/P-M89-gio-cua-canh.md) | Giờ đầu, giờ cuối của cảnh và việc Cần xử lý khi thiếu giờ | — |
-| 0 | [P-M90](../phieu/P-M90-su-kien-va-moc-goc-cua-truyen.md) | Sự kiện của thế giới truyện, thứ tự trước sau và mốc gốc của Truyện | — |
-| 0 | [P-M91](../phieu/P-M91-dong-menh-de-va-goi-y-dong.md) | Đóng mệnh đề tại một cảnh, gợi ý đóng và báo cần mở lại | — |
 | 0 | [P-M92](../phieu/P-M92-hop-dong-doc-prop-v1.md) | Hợp đồng đọc Mệnh đề `prop.v1` và bên cung cấp thật | — |
 | 1 | [P-D08](../phieu/P-D08-du-lieu-mau-the-gioi-dot-4.md) | Dữ liệu mẫu đợt 4: nơi chốn, cấp bậc, kỹ năng và giới tính | P-M55 |
 | 1 | [P-M84](../phieu/P-M84-codec-goi-quan-he.md) | Quan hệ đi qua sao lưu, phục hồi và nhập gói: codec của M3 | P-A75 |
 | 1 | [P-M86](../phieu/P-M86-codec-goi-menh-de.md) | Mệnh đề đi qua sao lưu, phục hồi và nhập gói: codec của M6 | P-A75 |
 | 1 | [P-M97](../phieu/P-M97-bo-lich-dang-dung.md) | Bỏ một lịch đang dùng mà không mất giờ của cảnh | P-M89 |
-| 1 | [P-M98](../phieu/P-M98-lich-v1-tren-du-lieu-that.md) | Hợp đồng đọc Lịch `lich.v1` chạy trên dữ liệu thật | P-M89, P-M90 |
-| 1 | [P-M99](../phieu/P-M99-codec-goi-lich.md) | Gói sao lưu mang lịch, giờ của cảnh, sự kiện và mốc gốc | P-M89, P-M90, P-A75 |
+| 1 | [P-M98](../phieu/P-M98-lich-v1-tren-du-lieu-that.md) | Hợp đồng đọc Lịch `lich.v1` chạy trên dữ liệu thật | P-M89 |
+| 1 | [P-M99](../phieu/P-M99-codec-goi-lich.md) | Gói sao lưu mang lịch, giờ của cảnh, sự kiện và mốc gốc | P-M89, P-A75 |
 | 1 | [P-T07](../phieu/P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | P-M92 |
 | 2 | [P-E37](../phieu/P-E37-man-quan-he-cua-ho-so.md) | Tab Quan hệ của hồ sơ, cây gia đình, cấp bậc và nơi chốn | P-D08 |
 | 2 | [P-E39](../phieu/P-E39-lenh-tauri-lich.md) | Lệnh Tauri của Lịch, giờ của cảnh và sự kiện | P-M99, P-M97 |
-| 2 | [P-E41](../phieu/P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | P-M86, P-M91 |
-| 2 | [P-K03](../phieu/P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | P-M91, P-M86 |
+| 2 | [P-E41](../phieu/P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | P-M86 |
+| 2 | [P-K03](../phieu/P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | P-M86 |
 | 2 | [P-M85](../phieu/P-M85-codec-goi-du-kien-theo-moc.md) | Dữ kiện theo mốc đi qua sao lưu, phục hồi và nhập gói: codec của M7 | P-M84, P-A75 |
 | 2 | [P-M96](../phieu/P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | P-M84, P-M55 |
 | 3 | [P-E36](../phieu/P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình, nơi chốn và cấp bậc | P-M84, P-M96 |
-| 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39, P-E22, P-E23, P-E19, P-E10 |
+| 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39, P-E22, P-E23, P-E19 |
 | 1 | [P-E50](../phieu/P-E50-diem-ket-thuc-menh-de.md) | Điểm kết thúc của mệnh đề và mẫu câu hỏi (thêm 29/12) | P-E21 |
 | 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E21, P-E50 |
 | 4 | [P-E51](../phieu/P-E51-nen-tren-man-menh-de.md) | Ghi và xem lượt «Nền» trên màn Mệnh đề (thêm 29/12) | P-K03, P-E42 |
@@ -145,7 +140,6 @@ graph LR
   PB47[P-B47] --> PE38[P-E38]
   PB47[P-B47] --> PE44[P-E44]
   PD08[P-D08] --> PE37[P-E37]
-  PE10[P-E10] --> PE40[P-E40]
   PE19[P-E19] --> PE40[P-E40]
   PE21[P-E21] --> PE42[P-E42]
   PE21[P-E21] --> PE50[P-E50]
@@ -172,10 +166,6 @@ graph LR
   PM89[P-M89] --> PM97[P-M97]
   PM89[P-M89] --> PM98[P-M98]
   PM89[P-M89] --> PM99[P-M99]
-  PM90[P-M90] --> PM98[P-M98]
-  PM90[P-M90] --> PM99[P-M99]
-  PM91[P-M91] --> PE41[P-E41]
-  PM91[P-M91] --> PK03[P-K03]
   PK03[P-K03] --> PE51[P-E51]
   PE42[P-E42] --> PE51[P-E51]
   PM92[P-M92] --> PT07[P-T07]
@@ -254,4 +244,3 @@ graph LR
 | [P-M94](../phieu/P-M94-dua-y-tuong-vao-wiki.md) | 2 | 7 |
 | [P-M89](../phieu/P-M89-gio-cua-canh.md) | 3 | 6 |
 | [P-M93](../phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md) | 2 | 6 |
-| [P-M90](../phieu/P-M90-su-kien-va-moc-goc-cua-truyen.md) | 2 | 5 |

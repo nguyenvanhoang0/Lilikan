@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M97`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M97`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 936–960 | 936–960 | 947 |
 | 2 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 118–150 | 118–150 | 187 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 160–256 | 160–256 | 314 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 160–256 | 160–256 | 378 |
 
 ## Mục tiêu
 

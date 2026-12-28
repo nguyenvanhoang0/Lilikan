@@ -2,27 +2,28 @@
 
 - **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm Chuyên sâu ([P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md)), mục «Ai biết gì» của hồ sơ, lớp Người biết của Wiki × Timeline (về sau).
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1059](https://github.com/nguyenvanhoang0/Lilikan/pull/1059). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-10, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Khuôn [P-M59](P-M59-hop-dong-doc-moc-v1.md); khác P-M59 ở chỗ người làm viết luôn tệp hợp đồng theo phần Hợp đồng dưới đây. Vòng 2 [#1063](https://github.com/nguyenvanhoang0/Lilikan/pull/1063): TL tính lại số dòng của `m06_prop` khi P-M91 đã vào `main`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1059](https://github.com/nguyenvanhoang0/Lilikan/pull/1059). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-10, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Khuôn [P-M59](P-M59-hop-dong-doc-moc-v1.md); khác P-M59 ở chỗ người làm viết luôn tệp hợp đồng theo phần Hợp đồng dưới đây. Vòng 2 [#1063](https://github.com/nguyenvanhoang0/Lilikan/pull/1063): Số dòng của `m06_prop` tính lại 29/12 trên `main` đã có P-M91.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1063 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) ([P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M59](P-M59-hop-dong-doc-moc-v1.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (phần Mệnh đề)
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1063 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) #1039, [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M59](P-M59-hop-dong-doc-moc-v1.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (phần Mệnh đề)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M92`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**11 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M92`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–40 | 1–40 | 559 |
 | 2 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 1–120 | 1–120 | 544 |
 | 3 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 1–120 | 1–120 | 320 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–135 | 1–135 | 486 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 20–75 | 20–75 | 232 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–100 | 1–100 | 392 |
-| 7 | `docs/phieu/P-M59-hop-dong-doc-moc-v1.md` | dòng 30–75 | 30–75 | 660 |
-| 8 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 1–80 | 1–80 | 320 |
-| 9 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 17–37 | 17–37 | 55 |
-| 10 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 285–348 | 285–348 | 216 |
+| 4 | `docs/phieu/P-M59-hop-dong-doc-moc-v1.md` | dòng 30–75 | 30–75 | 660 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–135 | 1–135 | 486 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 20–75 | 20–75 | 232 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 56–138 | 56–138 | 396 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 138–228 | 138–228 | 345 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 371–384 | 371–384 | 66 |
+| 10 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 1–86 | 1–86 | 340 |
+| 11 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 17–40 | 17–40 | 78 |
 
 ## Mục tiêu
 

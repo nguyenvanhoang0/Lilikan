@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện; mọi mô-đun gửi việc về Cần xử lý.
 - **Bản sửa của** Không có. Phiếu nối của [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md). Lõi đang ghi việc thật (hồ sơ đã xóa còn chỗ trỏ, cảnh mất chỗ gắn, tham chiếu thiếu sau khi nhập gói, dời mốc) nhưng app thật chưa có chỗ xem. Chủ dự án đồng ý viết 26/12 18:24. Sửa 28/12 (TL) theo mô phỏng #951, chủ dự án đồng ý 28/12 07:37: cột «Ẩn khi tắt», lượt đọc thêm khi có công cụ tắt, `doc_id` của Chương, lúc hiện Hoàn tác.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #951 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #951 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md) #934, [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md), [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-B97](P-B97-xuat-markdown-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -94,7 +94,9 @@ Tác giả vừa nhập một gói thiếu hai hồ sơ Dùng chung, và trướ
 - [x] Tắt Wiki: việc Wiki ẩn, trang vẫn đủ 24, câu báo đúng số.
 - [x] Hai Truyện: bộ lọc của Truyện này không áp sang Truyện kia.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #971 đã duyệt Đạt, PR ghép #1072 CI xanh cả tám job.
 - [ ] **Người kiểm:** nhập một gói thiếu hồ sơ Dùng chung trên app Windows, mở Cần xử lý, bỏ qua một việc. (chờ người kiểm)
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -110,3 +112,5 @@ Gắn lại đoạn, điền giờ cho cảnh, các màn đích của Wiki và T
 - **Còn mở** Người kiểm Windows, duyệt hình và CI trên #971.
 - **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Không còn. Theo TL, nếu cần phân biệt hai đối tượng thiếu cùng loại thì tách phiếu lưu tên.
+
+**Đóng phiếu (TL, 29/12):** PR #971 đã gộp vào `main` qua PR ghép #1072. Ô Người kiểm trên app Windows chuyển vào danh sách thử tay của chủ dự án; hình ở [nợ hình](../phat-trien/no-hinh/P-E10.md).

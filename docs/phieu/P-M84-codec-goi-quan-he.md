@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–240 | 42–240 | 1.055 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–240 | 42–240 | 1.043 |
 | 2 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 26–262 | 26–262 | 727 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 4 | `crates/lilikan-core/src/modules/m04_tl/exchange/capture.rs` | dòng 35–75 | 35–75 | 144 |
@@ -26,7 +26,7 @@
 | 11 | `docs/phat-trien/sqlite/workspace/m03_rel/0002_ho_17_khac.sql` | dòng 1–9 | 1–9 | 78 |
 | 12 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 1–50 | 1–50 | 292 |
 | 13 | `docs/phat-trien/sqlite/workspace/m03_rel/0004_type_changes.sql` | dòng 1–17 | 1–17 | 113 |
-| 14 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 1–90 | 1–90 | 291 |
+| 14 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 1–90 | 1–90 | 283 |
 
 ## Mục tiêu
 

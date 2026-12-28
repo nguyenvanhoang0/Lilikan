@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/timeline.rs` | dòng 1–118 | 1–118 | 272 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 18–110 | 18–110 | 276 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 18–110 | 18–110 | 275 |
 | 3 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 86–101 | 86–101 | 456 |
 | 4 | `docs/phieu/P-M90-su-kien-va-moc-goc-cua-truyen.md` | dòng 30–75 | 30–75 | 1.043 |
 

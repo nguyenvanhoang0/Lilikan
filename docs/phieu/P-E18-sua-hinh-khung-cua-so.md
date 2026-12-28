@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E18`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E18`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-No-hinh.md` | dòng 70–70 | 70–70 | 64 |
 | 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 9–63 | 9–63 | 872 |
-| 3 | `app/src/app/App.svelte` | dòng 1300–1420 | 1300–1420 | 331 |
+| 3 | `app/src/app/App.svelte` | dòng 1300–1420 | 1300–1420 | 310 |
 | 4 | `app/src/app/TitleBar.svelte` | dòng 228–331 | 228–331 | 224 |
 | 5 | `app/src/lib/ui/token/scrollbars.css` | dòng 1–78 | 1–78 | 178 |
 | 6 | `app/tests/window-frame.spec.js` | dòng 222–250 | 222–250 | 100 |

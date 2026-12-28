@@ -14,15 +14,15 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-No-hinh.md` | dòng 64–69 | 64–69 | 321 |
-| 2 | `app/src/lib/features/library/StoryPage.svelte` | dòng 430–530 | 430–530 | 210 |
-| 3 | `app/src/lib/features/library/StoryPage.svelte` | dòng 528–620 | 528–620 | 196 |
-| 4 | `app/src/lib/features/library/StoryPage.svelte` | dòng 795–880 | 795–880 | 186 |
-| 5 | `app/src/lib/features/library/StoryPage.svelte` | dòng 905–1009 | 905–1009 | 270 |
-| 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 478–530 | 478–530 | 118 |
+| 2 | `app/src/lib/features/library/StoryPage.svelte` | dòng 430–530 | 430–530 | 203 |
+| 3 | `app/src/lib/features/library/StoryPage.svelte` | dòng 528–620 | 528–620 | 214 |
+| 4 | `app/src/lib/features/library/StoryPage.svelte` | dòng 795–880 | 795–880 | 193 |
+| 5 | `app/src/lib/features/library/StoryPage.svelte` | dòng 905–1009 | 905–1009 | 272 |
+| 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 478–530 | 478–530 | 148 |
 | 7 | `docs/thiet-ke/van-ban/A0-Trang-tong.md` | dòng 25–60 | 25–60 | 114 |
-| 8 | `app/src/lib/features/library/StoryPage.svelte` | dòng 641–647 | 641–647 | 13 |
-| 9 | `app/src/lib/features/library/StoryPage.svelte` | dòng 745–766 | 745–766 | 50 |
-| 10 | `app/src/lib/features/library/StoryPage.svelte` | dòng 892–897 | 892–897 | 12 |
+| 8 | `app/src/lib/features/library/StoryPage.svelte` | dòng 641–647 | 641–647 | 8 |
+| 9 | `app/src/lib/features/library/StoryPage.svelte` | dòng 745–766 | 745–766 | 68 |
+| 10 | `app/src/lib/features/library/StoryPage.svelte` | dòng 892–897 | 892–897 | 11 |
 | 11 | `app/tests/library.spec.js` | dòng 135–146 | 135–146 | 66 |
 
 ## Mục tiêu

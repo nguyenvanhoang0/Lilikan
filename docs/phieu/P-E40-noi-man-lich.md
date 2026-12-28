@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E39](P-E39-lenh-tauri-lich.md), [P-E22](P-E22-man-bo-lich.md), [P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md), [P-E19](P-E19-timeline-va-arc-that.md), [P-E10](P-E10-noi-man-can-xu-ly.md); **Mở khóa** —
+- **Cần có trước** [P-E39](P-E39-lenh-tauri-lich.md), [P-E22](P-E22-man-bo-lich.md), [P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md), [P-E19](P-E19-timeline-va-arc-that.md) ([P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 

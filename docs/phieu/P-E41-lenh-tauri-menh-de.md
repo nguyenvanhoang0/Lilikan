@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M86](P-M86-codec-goi-menh-de.md), [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) ([P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
+- **Cần có trước** [P-M86](P-M86-codec-goi-menh-de.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–90 | 1–90 | 211 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 120–451 | 120–451 | 1.184 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 120–451 | 120–451 | 1.202 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 400–577 | 400–577 | 762 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 80–135 | 80–135 | 227 |
 
