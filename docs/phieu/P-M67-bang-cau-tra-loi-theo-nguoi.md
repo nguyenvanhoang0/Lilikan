@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m06_prop`; màn Mệnh đề (8C-8), mục Ai biết gì của hồ sơ.
 - **Bản sửa của** Không có. Nửa đầu của hàng 8C-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Điểm kết thúc, «Nền» và kiểm tra mâu thuẫn tách sang phiếu sau (8C-3b). Sửa 25/12 (TL) theo mô phỏng #793, chủ dự án đồng ý 08:26: «năm lời nói», tính ngụ ý theo hai bước, các biên của Bất biến 4, 7, 10. Sửa 28/12 (TL) theo báo cáo 28/12 06:30, chủ dự án đồng ý 28/12 07:37: chỉ biết «Không phải X» mà nói một đáp án khác là nói bừa, không phải nói dối (khác bản chạy thử A8); nêu rõ các lần đọc cho nhãn ngụ ý.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N11) · **Mô phỏng** #793 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N11) · **Mô phỏng** #793 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) đã gộp #605); **Mở khóa** 8C-3b, 8C-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
