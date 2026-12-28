@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** adapter Studio; cột Phiên bản của [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) khi nối (dự kiến).
 - **Bản sửa của** Không có. Năm lệnh `ver_*` có trong danh mục, lõi có từ [P-A05](P-A05-phien-ban-va-lich-su.md), chưa nối. Quyết định TL ở #524: khôi phục mốc phải dò neo Timeline. Chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #868, chủ dự án đồng ý 21:22: phân biệt lượt khôi phục gửi lại, neo đã mất không tự gắn lại, ca sao lưu cho cả ba lệnh ghi.
 
-- **Làn** B · **Bước** Đợt 3 (7) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4) · **Mô phỏng** #868 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (7) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4) · **Mô phỏng** #868 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A05](P-A05-phien-ban-va-lich-su.md), [P-A08](P-A08-don-lich-su-va-so-sanh.md), [P-A61](P-A61-viet-tiep-mo-ban-dang-viet.md) đã gộp); **Mở khóa** phiếu nối cột Phiên bản (dự kiến)
 
 ## Mục lục đọc
@@ -74,10 +74,10 @@ Chương 12 có cảnh «Đêm trước khi đi» gắn vào đoạn 3. Tác gi�
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Năm lệnh, điểm nối neo, quyền sửa
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bất biến → ca đỏ
+- [x] Ca đỏ theo Bảng ca
+- [x] Năm lệnh, điểm nối neo, quyền sửa
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -90,3 +90,19 @@ Chương 12 có cảnh «Đêm trước khi đi» gắn vào đoạn 3. Tác gi�
 Cột Phiên bản và trang so sánh thật; đổi `ver_compare`; ghi chú của phiên bản.
 
 ## Bàn giao
+
+- Đã đọc: 5/5 (bước `tiep-tuc`), 13/13 (P-B56). Đọc thêm: `src-tauri/src/{main,backup/automatic}.rs`, `n4_versions/{mod,storage,retention}.rs`, `n3_editor/{mod,anchor/scan}.rs`, `n1_vault/backup/runner.rs`, `docs/phieu/P-A61-*.md`, và bộ thử mẫu (`timeline.rs`, `rename.rs`, `automatic.rs`, `anchor_save.rs`) để kiểm tra khả năng quay về `expected_rev`, lý do `ed_doc_save` nhận tip phiên bản, cơ chế `note_saved`/`is_covered` và helper thử.
+- Đã xong: thêm `src-tauri/src/version.rs` (`ver_list`, `ver_create`, `ver_set_main`, `ver_restore`, `ver_compare`), đăng ký ở `main.rs`, đổi `state.rs` sang `Editor::new_with_anchor_hooks(..., vec![Box::new(TimelineAnchorSave)])`, không sửa `editor.rs` hay lõi, thêm 10 ca thử IPC ở `src-tauri/src/tests/version.rs`.
+  - **Điều kiện kế hoạch 1:** `ver_create`, `ver_set_main`, `ver_restore` đều giữ `session.lock_grant()` để tuần tự hóa đổi đầu làm việc quanh tiền kiểm `ver_list`. Ca 6 thử `ver_set_main` qua `v2`, `v1`, `None` sau khôi phục tươi: `working_revision_id` không thể quay về `expected_rev` cũ vì `advance_revision` luôn chuyển tip sang `op_id.0` mới và `ver_create` cấp UUID mới; gửi lại `ver_restore` giữ nguyên quyền mới. Hạn chế lõi còn lại: N4 chưa trả cờ gửi lại riêng (`ed_doc_save` nhả `session.lock_grant()` trước khi ghi nhưng cũng chỉ tiến tip sang UUID mới hoặc làm `ver_restore` lỗi `conflict.stale`).
+  - **Điều kiện kế hoạch 2:** gọi `session.automatic.note_saved(target)` cho mọi `Ok` của `ver_create`, `ver_set_main`, và `ver_restore` (kể cả gửi lại), tách riêng khỏi điều kiện xóa quyền (`is_fresh && held.target == target`). Ca 9 kiểm độc lập cả 4 trường hợp trong phiên mở lại.
+  - Kho chỉ đọc chuyển nguyên `vault.read_only`; lỗi `ver_restore` giữ nguyên quyền.
+- Kiểm:
+  - Đỏ trước khi thêm lệnh: `tests::version` 0/10 (`Command ver_* not found`, ca 3 chưa dịch offset). Đỏ riêng khi giữ `Editor::new`: ca 1 (`binding_no` 2 thay vì 3) và ca 2 (`Exact` thay vì `Lost`).
+  - Xanh: `cargo test -p lilikan tests::version` 10/10; `ulimit -n 4096 && cargo test -p lilikan` 315 passed, 0 failed, 2 ignored (`error_catalog` 1/1; mặc định `ulimit -n 1024` lỗi `Too many open files`); `cargo test -p lilikan-core --lib` các nhóm liên quan (`n4_versions` 62/62, `n3_editor` 61/61, `m04_tl::tests::anchor_save` 21/21). Toàn bộ `lilikan-core` bị quá giờ 10 phút trong VM, chờ CI chạy đủ.
+  - `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `kiem_tra.py` (2410/0), `kiem_hop_dong.py` (556/0), `check_boundaries.py` (367/0), `check_generated_ts.py` đều đạt. `git status` không đổi tệp TS sinh ra.
+- Còn mở: chờ duyệt vòng 1 và CI trên PR #907; chưa có ca Windows (không chạm mã riêng Windows).
+- Tiêu hao: không đo được (% hạn mức) · phiên 2 · ngữ cảnh không đo được.
+
+**Câu hỏi cho chủ dự án:**
+1. **Bất biến 4 (P-B56) vs Bất biến 7 (P-A61):** `ed_doc_save` hiện dùng `read_expected_tip` (P-A61) nên vẫn chấp nhận `expected_rev` là tip của phiên bản khác sau `ver_create`/`ver_set_main` (chỉ revision không phải tip mới trả `conflict.stale`; sau `ver_restore` thì `expected_rev` cũ trả `conflict.stale`). Giữ nguyên lõi (ca 6, 7 thử đúng hành vi P-A61); xin TL xác nhận có cập nhật lời Bất biến 4 của P-B56 cho khớp P-A61 hay không.
+2. **Câu hỏi từ xác nhận kế hoạch:** chưa gặp đường lệnh thật nào đưa `working_revision_id` quay về `expected_rev` sau khôi phục; xin xác nhận giữ nguyên lõi hay vẫn muốn N4 báo cờ gửi lại.
