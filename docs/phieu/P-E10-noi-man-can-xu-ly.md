@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện; mọi mô-đun gửi việc về Cần xử lý.
 - **Bản sửa của** Không có. Phiếu nối của [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md). Lõi đang ghi việc thật (hồ sơ đã xóa còn chỗ trỏ, cảnh mất chỗ gắn, tham chiếu thiếu sau khi nhập gói, dời mốc) nhưng app thật chưa có chỗ xem. Chủ dự án đồng ý viết 26/12 18:24. Sửa 28/12 (TL) theo mô phỏng #951, chủ dự án đồng ý 28/12 07:37: cột «Ẩn khi tắt», lượt đọc thêm khi có công cụ tắt, `doc_id` của Chương, lúc hiện Hoàn tác.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #951 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #951 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md) #934, [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md), [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-B97](P-B97-xuat-markdown-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
