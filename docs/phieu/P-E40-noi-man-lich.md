@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E40`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E40`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 28–60 | 28–60 | 615 |
-| 2 | `docs/phieu/P-E23-man-gan-gio-va-truc-the-gioi.md` | dòng 28–60 | 28–60 | 662 |
+| 1 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 30–64 | 30–64 | 901 |
+| 2 | `docs/phieu/P-E23-man-gan-gio-va-truc-the-gioi.md` | dòng 28–61 | 28–61 | 905 |
 | 3 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 9–121 | 9–121 | 707 |
 
 ## Mục tiêu

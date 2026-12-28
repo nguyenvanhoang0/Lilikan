@@ -93,7 +93,7 @@ graph LR
 
 ## Đợt 4 · Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc
 
-31 phiếu chưa xong.
+32 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -121,7 +121,8 @@ graph LR
 | 2 | [P-M96](../phieu/P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | P-M84, P-M55 |
 | 3 | [P-E36](../phieu/P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình, nơi chốn và cấp bậc | P-M84, P-M96 |
 | 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39, P-E22, P-E23, P-E19, P-E10 |
-| 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E21 |
+| 1 | [P-E50](../phieu/P-E50-diem-ket-thuc-menh-de.md) | Điểm kết thúc của mệnh đề và mẫu câu hỏi (thêm 29/12) | P-E21 |
+| 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E21, P-E50 |
 | 0 | [P-K06](../phieu/P-K06-sua-va-hoan-tac-du-kien-theo-moc.md) | Sửa một bản ghi theo mốc và hoàn tác đúng một lượt ghi (thêm 29/12) | — |
 | 3 | [P-E43](../phieu/P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | P-K06, P-M85 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85, P-M98 |
@@ -141,6 +142,8 @@ graph LR
   PE10[P-E10] --> PE40[P-E40]
   PE19[P-E19] --> PE40[P-E40]
   PE21[P-E21] --> PE42[P-E42]
+  PE21[P-E21] --> PE50[P-E50]
+  PE50[P-E50] --> PE42[P-E42]
   PE22[P-E22] --> PE40[P-E40]
   PE23[P-E23] --> PE40[P-E40]
   PE24[P-E24] --> PE44[P-E44]
