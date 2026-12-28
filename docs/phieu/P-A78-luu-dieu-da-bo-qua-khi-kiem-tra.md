@@ -18,12 +18,12 @@
 | 3 | `app/src/lib/features/writing-checks/checks.ts` | dòng 170–310 | 170–310 | 486 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 34–77 | 34–77 | 250 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/import/records.rs` | dòng 79–130 | 79–130 | 150 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1200–1219 | 1200–1219 | 81 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1200–1219 | 1200–1219 | 63 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/package/reader/identity.rs` | dòng 55–90 | 55–90 | 111 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 50–74 | 50–74 | 133 |
 | 9 | `crates/lilikan-core/src/foundation/n3_editor/rebuild_rows.rs` | dòng 7–25 | 7–25 | 85 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 684–755 | 684–755 | 259 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 452–488 | 452–488 | 149 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 452–488 | 452–488 | 164 |
 
 ## Mục tiêu
 

@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A75`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A75`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–146 | 113–146 | 196 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–146 | 113–146 | 176 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 84–204 | 84–204 | 352 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 246–262 | 246–262 | 43 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 493–513 | 493–513 | 57 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 150–251 | 150–251 | 533 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 150–251 | 150–251 | 537 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 385–410 | 385–410 | 81 |
 | 7 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 532–554 | 532–554 | 88 |
 | 8 | `crates/lilikan-core/src/modules/m04_tl/exchange/incoming.rs` | dòng 89–146 | 89–146 | 169 |
 | 9 | `crates/lilikan-core/src/modules/m04_tl/tests/exchange/round_one.rs` | dòng 111–168 | 111–168 | 149 |
-| 10 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 104–161 | 104–161 | 151 |
+| 10 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 104–161 | 104–161 | 138 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 159–272 | 159–272 | 369 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/package/records.rs` | dòng 55–140 | 55–140 | 237 |
-| 13 | `crates/lilikan-core/src/modules/m01_idea/tests/package/reconciliation.rs` | dòng 296–351 | 296–351 | 181 |
+| 13 | `crates/lilikan-core/src/modules/m01_idea/tests/package/reconciliation.rs` | dòng 296–351 | 296–351 | 165 |
 | 14 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 225–318 | 225–318 | 375 |
 | 15 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 15–46 | 15–46 | 173 |
 | 16 | `crates/lilikan-core/src/modules/m04_tl/exchange/verify.rs` | dòng 140–170 | 140–170 | 125 |

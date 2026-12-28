@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n1_vault/import`, `vault_import_preview`; màn nhập gói của [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md).
 - **Bản sửa của** Không có. Tách từ phiếu nối nhập gói: màn cần tên mục, số mục mới và trùng hệt, mốc sửa, lý do không chép riêng được, lệnh chưa trả. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #808, chủ dự án đồng ý 08:26: viết lại theo đúng cách nhập hiện có: phần nền ghi xong rồi mới liệt kê mục chưa xử lý, chỉ mục mô-đun làm dừng; lấy bản gói tính theo từng mục; cho sửa codec để có tên. Sửa 25/12 (TL), chủ dự án đồng ý 09:36: thêm ca gói có mục ở Lưu trữ. Sửa 25/12 (TL) theo mô phỏng #853, chủ dự án đồng ý 15:37: Arc là mục riêng, cách biết mục nào lấy được bản gói, chờ thêm P-M76. [Quyết định TL 28/12, chủ dự án đồng ý 07:37](https://github.com/nguyenvanhoang0/Lilikan/pull/956#issuecomment-8135174574): đếm mọi bản ghi mô-đun nhận quyết định riêng, gồm loại quan hệ, quan hệ và mệnh đề. Loại chưa cài hai phương thức vẫn liệt kê, để trống tên và không cho lấy bản gói. Kiểm bằng codec giả có loại lạ.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #853 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #853 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) #921, [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) #766, [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) #848, [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) #881 đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
@@ -108,3 +108,5 @@ Màn nhập gói thật (phiếu nối sau phiếu này); cài «Lấy bản gó
 - **Vòng 2** Không đổi mã. Chạy lại một lần job Giao diện (windows-latest, 2/2) trên `ecc808e3`: 744/744 đạt. Ca `progress.spec.js:90` hết giờ chờ ngoài phạm vi.
 - **Tiêu hao** Vòng sửa 1 và 2. Không có số đo.
 - **Câu hỏi cho chủ dự án** Không còn.
+
+**Đóng phiếu (TL, 29/12):** PR #956 đã gộp vào `main` qua PR ghép #1072. Tín hiệu lệch kiểu ở mục Còn mở chuyển sang [P-E28](P-E28-noi-man-nhap-goi.md).
