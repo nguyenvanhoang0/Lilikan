@@ -69,20 +69,20 @@ Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của m�
 
 - [x] Phạm vi trống ở lõi và bộ thử
 - [x] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Danh sách, trang hồ sơ
+- [x] Danh sách, trang hồ sơ
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; tải lại trang ở giữa.
-- [ ] Hồ sơ Dùng chung có hai Truyện dùng: một hàng. Truyện ở Lưu trữ: hồ sơ của nó không có trong danh sách.
-- [ ] 5.000 hồ sơ: đủ hàng, số lượt gọi bằng số trang 500; ghi thời gian tới khi lọc được ở Bàn giao.
-- [ ] Mỗi kiểu giá trị một ca; một trường hỏng không che trường khác; tham chiếu tới hồ sơ đã gộp mở hồ sơ giữ lại.
-- [ ] Đang đọc thì đổi kho, đang đọc thì rời màn: không hiện dữ liệu cũ.
-- [ ] Trang thứ hai lỗi rồi Thử lại; kho chỉ đọc; kho chưa có hồ sơ; Wiki tắt ở Truyện và ở Thư viện, hỏi có và không có `scope_id`.
-- [ ] Trong app thật không có nút nào bấm mà không làm gì.
+- [x] Ca ở Mục tiêu; tải lại trang ở giữa.
+- [x] Hồ sơ Dùng chung có hai Truyện dùng: một hàng. Truyện ở Lưu trữ: hồ sơ của nó không có trong danh sách.
+- [x] 5.000 hồ sơ: đủ hàng, số lượt gọi bằng số trang 500; ghi thời gian tới khi lọc được ở Bàn giao.
+- [x] Mỗi kiểu giá trị một ca; một trường hỏng không che trường khác; tham chiếu tới hồ sơ đã gộp mở hồ sơ giữ lại.
+- [x] Đang đọc thì đổi kho, đang đọc thì rời màn: không hiện dữ liệu cũ.
+- [x] Trang thứ hai lỗi rồi Thử lại; kho chỉ đọc; kho chưa có hồ sơ; Wiki tắt ở Truyện và ở Thư viện, hỏi có và không có `scope_id`.
+- [x] Trong app thật không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** xem trên app Windows với kho có sẵn hồ sơ (nhập từ bản sao lưu), vì app chưa có chỗ tạo hồ sơ.
+- [ ] **Người kiểm:** xem trên app Windows với kho có sẵn hồ sơ (nhập từ bản sao lưu), vì app chưa có chỗ tạo hồ sơ. (chờ người kiểm)
 
 ## Không làm
 

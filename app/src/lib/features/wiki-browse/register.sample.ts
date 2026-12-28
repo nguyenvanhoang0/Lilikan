@@ -5,14 +5,14 @@ import WikiProfileSample from "./WikiProfileSample.svelte";
 
 export default [
   {
-    id: "wiki",
+    id: "wiki-sample",
     place: "library",
     titleKey: "wiki_browse.list.title",
     order: 20,
     component: WikiBrowseSample,
   },
   {
-    id: "wiki-profile",
+    id: "wiki-profile-sample",
     place: "page",
     titleKey: "wiki_browse.profile.title",
     order: 20,

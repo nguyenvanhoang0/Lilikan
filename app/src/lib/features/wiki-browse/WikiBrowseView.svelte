@@ -1,0 +1,66 @@
+<script lang="ts">
+  import { untrack } from "svelte";
+  import { appCommands } from "../../bridge/app-commands";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
+  import WikiBrowse from "./WikiBrowse.svelte";
+  import { session, typesOf, rowOf, profileHref, type ListData } from "./live";
+  import type { FeatureViewProps } from "../../shell/registry";
+
+  let { params }: FeatureViewProps = $props();
+  const commands = appCommands();
+  const cache = $derived(session(commands));
+  // Hàng phải có ngay lúc WikiBrowse gắn vào DOM để khôi phục focus và vị trí cuộn.
+  let data = $derived(cache.data);
+  let error = $state.raw<unknown>();
+  let attempt = $state(0);
+  const retry = () => attempt++;
+  const request = $derived({ cache, attempt, params });
+  $effect(() => {
+    const current = request.cache;
+    let active = true;
+    const valid = () => active && commands.vaultFolder() === current.folder;
+    error = undefined;
+
+    // Chỉ công bố khi đã đọc hết, hoặc khi cần giữ phần đã đọc trước lỗi.
+    async function load() {
+      const batch: ListData = { rows: [], types: [] };
+      let after: string | undefined;
+      try {
+        do {
+          const page = await commands.wikiProfileList({ after, limit: 500 });
+          if (!valid()) return;
+          if (page.types) batch.types = typesOf(page.types);
+          batch.rows.push(...page.items.map(rowOf));
+          after = page.next;
+        } while (after);
+        data = current.data = batch;
+      } catch (reason) {
+        if (!valid()) return;
+        if (batch.rows.length && !current.data) data = batch;
+        error = reason;
+      }
+    }
+    untrack(() => void load());
+    return () => {
+      active = false;
+    };
+  });
+</script>
+
+{#key cache}
+  {#if error}<ErrorState {error} onretry={retry} />{/if}
+  {#if data || !error}
+    <WikiBrowse
+      memory={cache.view}
+      rows={data?.rows ?? []}
+      types={data?.types ?? []}
+      situation={!data
+        ? "loading"
+        : commands.readOnly()
+          ? "read_only"
+          : "normal"}
+      {profileHref}
+      onretry={retry}
+    />
+  {/if}
+{/key}

@@ -14,7 +14,7 @@
 
   // Giữ tình huống khi mở hồ sơ, để kho chỉ đọc ở danh sách thì hồ sơ cũng chỉ đọc.
   const profileHref = (id: string) =>
-    `#/p/wiki-profile?${withViewState(new URLSearchParams({ id }), state)}`;
+    `#/p/wiki-profile-sample?${withViewState(new URLSearchParams({ id }), state)}`;
 </script>
 
 <WikiBrowse

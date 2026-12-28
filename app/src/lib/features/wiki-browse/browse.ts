@@ -66,7 +66,7 @@ const SECTION_GROUPS = [
 export type WikiGroupCode = (typeof SECTION_GROUPS)[number][0];
 
 export interface WikiGroup {
-  code: WikiGroupCode;
+  code: WikiGroupCode | "other";
   sections: WikiSectionEntry[];
 }
 
@@ -76,14 +76,31 @@ export function applicableGroups(
   catalog: readonly WikiSectionEntry[],
   types: readonly string[],
 ): WikiGroup[] {
-  return SECTION_GROUPS.map((codes) => ({
+  const byCode = new Map(catalog.map((s) => [s.section_code, s]));
+  function root(section: WikiSectionEntry) {
+    const seen = new Set<string>();
+    while (section.parent && !seen.has(section.section_code)) {
+      seen.add(section.section_code);
+      const parent = byCode.get(section.parent);
+      if (!parent) return section.parent;
+      section = parent;
+    }
+    return section.section_code;
+  }
+  const groups: WikiGroup[] = SECTION_GROUPS.map((codes) => ({
     code: codes[0],
     sections: codes.flatMap((code) =>
       catalog.filter(
-        ({ section_code, applies_to }) =>
-          section_code === code &&
-          applies_to.some((type) => type === "*" || types.includes(type)),
+        (section) =>
+          root(section) === code &&
+          section.applies_to.some(
+            (type) => type === "*" || types.includes(type),
+          ),
       ),
     ),
   })).filter(({ sections }) => sections.length > 0);
+  const known = new Set<string>(SECTION_GROUPS.flat());
+  const other = catalog.filter((s) => !known.has(root(s)));
+  if (other.length) groups.push({ code: "other", sections: other });
+  return groups;
 }
