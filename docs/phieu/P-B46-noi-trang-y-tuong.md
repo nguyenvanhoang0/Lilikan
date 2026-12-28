@@ -91,12 +91,12 @@ Nơi dùng, đổi tên và bỏ thẻ (tên lệnh đã có, phiếu nối sau)
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 16/16 mục phiếu, Rust 1/1, TypeScript 1/1. Đọc thêm quyết định TL trên #936, SO_HUU, mẫu PR, bốn danh mục, A26 mục 1 và 4, README thiết kế và mẫu nợ hình. Tra M1 (`mod.rs`, `uses.rs`, bộ thử), N1, N2, N5 để kiểm phạm vi và đếm SQL. Tra cầu mẫu, `App.svelte`, `LibraryGroups`, `Tabs`, `wiki-edit/leave-guard.ts` và các ca Kệ để xử lý chuyển tab và điều hướng.
-- **Đã xong** Đọc một trang trên toàn kho, tìm từ chỉ mục, lọc thẻ theo tên có dấu kể cả ý Dùng chung. Trang `ideas` dùng lệnh thật. Giữ chữ khi đổi ý, đổi tab và gặp lỗi. Gửi lại theo MHT-05, MHT-06. Mẫu ở `ideas-sample`.
-- **Kiểm** Rust fmt, Clippy và test đạt (3.061 đạt, 7 bỏ qua). SQLite, hợp đồng, mọi `check_*.py`, ba lệnh pnpm, 410 ca Node, 40 ca Playwright Ý tưởng và 7 ca Thư viện đạt. Máy thiếu sudo, dùng thư viện Tauri dưới /tmp và Chromium hệ thống. Ảnh ở `app/tests/screenshots/P-B46/`.
-- **Còn mở** Hai ca Người kiểm phía trên. Kiểm trạng thái CI trực tiếp trên PR, đặc biệt Tauri Windows (bộ thử mở lại ứng dụng ngoài phạm vi phiếu). Chưa đối chiếu canvas gốc, xem [nợ hình](../phat-trien/no-hinh/P-B46.md). Không sửa worker tìm kiếm.
-- **Tiêu hao** Một phiên được tiếp tục sau khi máy khởi động lại. Không có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Chưa có câu hỏi mới. Theo TL 28/12, thẻ theo phạm vi chủ, kiểm Giữ riêng khi bật duyệt, tìm trong app sau P-B87.
+- **Đã đọc** 6/6 mục bước + 16/16 mục phiếu. Đọc thêm báo cáo và quyết định trên PR #936 để xác định phạm vi, phần danh sách và Người kiểm của phiếu để giữ trang 24 ý và hai ca thủ công. Tra mã luồng thật, cầu mẫu, EmptyState, khóa dịch và bộ thử để đối chiếu A26 và thứ tự gửi.
+- **Đã xong** Trang Ý tưởng dùng lệnh kho thật. Chữ hợp lệ sau lỗi tự lưu lại, gửi lại đúng thứ tự theo MHT-06, giữ bản nháp khi xung đột. Tách lỗi theo đích, bỏ con trỏ cũ khi lọc lại, giữ các trang đã mở sau tự lưu. Hiện Hoàn tác sau khi tải lại. Bổ sung gợi ý và nút cho hai trạng thái rỗng, rút ngắn nhãn nơi dùng và bỏ hai khóa thừa.
+- **Kiểm** Trên mã cũ, `pnpm exec playwright test ideas-live.spec.js -g B1` với cấu hình Chromium cục bộ có 3 ca đỏ (tải lại thấy chữ cũ, thiếu lượt sau db.busy và op.timeout), ca xung đột xanh. Sau sửa đạt 48/48 ca Playwright Ý tưởng. Rust fmt, Clippy, test (3.061 đạt, 7 bỏ qua), SQLite, hợp đồng, mọi `check_*.py`, pnpm check, lint, format:check đạt. Node 410/410 khi chạy tuần tự riêng, ca tốc độ 20.000 từ vượt 100 ms khi chạy cùng Rust. Ảnh sáng, tối, hẹp, rỗng, không khớp, Ghi ý và lỗi ở `app/tests/screenshots/P-B46/`.
+- **Còn mở** Hai ca Người kiểm phía trên và [nợ hình](../phat-trien/no-hinh/P-B46.md). Chưa tự mở canvas gốc. CI theo dõi trên PR.
+- **Tiêu hao** Hai phiên gồm một phiên sửa vòng 1. Không có số đo hạn mức 5 giờ trước → sau hay ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không có câu hỏi mới.
 
 ### Chỗ lệch bản sao
 
