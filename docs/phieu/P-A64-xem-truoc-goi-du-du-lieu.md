@@ -4,28 +4,28 @@
 - **Ảnh hưởng đến** `n1_vault/import`, `vault_import_preview`; màn nhập gói của [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md).
 - **Bản sửa của** Không có. Tách từ phiếu nối nhập gói: màn cần tên mục, số mục mới và trùng hệt, mốc sửa, lý do không chép riêng được, lệnh chưa trả. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #808, chủ dự án đồng ý 08:26: viết lại theo đúng cách nhập hiện có: phần nền ghi xong rồi mới liệt kê mục chưa xử lý, chỉ mục mô-đun làm dừng; lấy bản gói tính theo từng mục; cho sửa codec để có tên. Sửa 25/12 (TL), chủ dự án đồng ý 09:36: thêm ca gói có mục ở Lưu trữ. Sửa 25/12 (TL) theo mô phỏng #853, chủ dự án đồng ý 15:37: Arc là mục riêng, cách biết mục nào lấy được bản gói, chờ thêm P-M76. [Quyết định TL 28/12, chủ dự án đồng ý 07:37](https://github.com/nguyenvanhoang0/Lilikan/pull/956#issuecomment-8135174574): đếm mọi bản ghi mô-đun nhận quyết định riêng, gồm loại quan hệ, quan hệ và mệnh đề. Loại chưa cài hai phương thức vẫn liệt kê, để trống tên và không cho lấy bản gói. Kiểm bằng codec giả có loại lạ.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #853 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #853 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) #921, [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) #766, [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) #848, [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) #881 đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 38–185 | 38–185 | 751 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–157 | 30–157 | 362 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 229–295 | 229–295 | 204 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 38–185 | 38–185 | 728 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–157 | 30–157 | 371 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 229–295 | 229–295 | 207 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 58–82 | 58–82 | 103 |
-| 5 | `src-tauri/src/import_export.rs` | dòng 156–244 | 156–244 | 202 |
+| 5 | `src-tauri/src/import_export.rs` | dòng 156–244 | 156–244 | 208 |
 | 6 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–48 | 1–48 | 276 |
 | 7 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 160–202 | 160–202 | 394 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 206–278 | 206–278 | 196 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 468–844 | 468–844 | 1.193 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 789–902 | 789–902 | 313 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–251 | 119–251 | 712 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 36–104 | 36–104 | 233 |
-| 13 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 89–112 | 89–112 | 90 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 789–902 | 789–902 | 318 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–251 | 119–251 | 706 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 36–104 | 36–104 | 230 |
+| 13 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 89–112 | 89–112 | 81 |
 | 14 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 138–175 | 138–175 | 138 |
 
 
@@ -83,17 +83,25 @@ Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống
 - [x] Ca đỏ theo Bảng ca
 - [x] Đếm và gộp mục ở lõi
 - [x] Tên, mốc sửa, lý do; chiếu ở adapter
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt.
+- [x] Mười bốn ca của Bảng ca đạt.
 - [ ] Ca đối chiếu ở Bất biến 1 chạy trên mọi gói mẫu của bộ thử nhập.
-- [ ] Bộ thử nhập, phục hồi hiện có đạt, không nới kỳ vọng.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Bộ thử nhập, phục hồi hiện có đạt, không nới kỳ vọng.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Màn nhập gói thật (phiếu nối sau phiếu này); cài «Lấy bản gói» cho codec chưa có.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước + 14/14 mục phiếu, ma-rust 1/1, ma-ts 1/1. Đọc thêm phần liên quan trong N2 `chapter.rs` để đối chiếu cách đánh số, `package/reader/identity.rs`, `package/snapshot*`, `import/{records,reconcile,apply/modules}.rs` để xác định chủ và kết quả từng dòng, các codec và bộ thử để tra trường, dựng ca. Khi tìm tệp đính kèm đã xem đầu AGENTS.md và tìm mã phiếu trước cổng.
+- **Đã xong** Xem trước chỉ đọc, gộp theo quyết định, chiếu Ready và sinh TS. Gói 138 mục cho 14 mới, 120 giống, 3 khác, 1 xung đột định danh. Giữ lần lượt ba mục khác chỉ còn xung đột định danh. Đã áp dụng quyết định TL 28/12.
+- **Loại** `story`, `volume`, `chapter`, `doc`, `asset`, `idea`, `wiki_profile`, `tl_scene`, `tl_arc`, `pub_target` và loại độc lập do sổ gói khai. `take_incoming_allowed` luôn sai với `idea`, `wiki_profile`, `asset`, loại chưa hỗ trợ và xung đột định danh. M10 đi theo cha. M3, M6 chưa gộp.
+- **Kiểm** fmt, clippy, cargo test (3.005 đạt, 7 bỏ qua), SQLite, hợp đồng, ba check_*.py, pnpm check/lint/format:check đạt. [CI mã](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/52203154276) 8/8. Kiểm nhanh quá 900 giây ở Rust. Node 409/410, ca tốc độ 20.000 từ chạy riêng đạt 52,6 ms trung vị.
+- **Còn mở** Đã đối chiếu trên các gói mẫu của Bảng ca. Chưa xác minh bỏ từng lựa chọn trên mọi gói mẫu của toàn bộ thử nhập, để trống ô tương ứng.
+- **Tiêu hao** Một phiên có nối lại. Không có số đo hạn mức 5 giờ trước và sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Xung đột kiểu trường Wiki được gắn vào hồ sơ và chặn lấy bản gói. Phép nhập hiện dừng trước khi xét Giữ. Màn nối có cần chặn nhập toàn gói khi gặp trường này không?
