@@ -9,8 +9,9 @@ use lilikan_core::{
 };
 
 struct Fixture {
-    root: tempfile::TempDir,
+    // Hủy Harness và đóng kho trước khi TempDir xóa dữ liệu.
     app: Harness,
+    root: tempfile::TempDir,
     vault_id: Value,
     story: Value,
     context: Value,

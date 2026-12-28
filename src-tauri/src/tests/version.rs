@@ -57,12 +57,13 @@ impl PackageCodec for CaptureCounter {
 }
 
 struct Fixture {
+    // Hủy Harness và đóng kho trước khi TempDir xóa dữ liệu.
+    app: Harness,
     _root: tempfile::TempDir,
     data: PathBuf,
     folder: PathBuf,
     backup: PathBuf,
     counter: Arc<CaptureCounter>,
-    app: Harness,
     vault_id: Value,
     story: Value,
     context: Value,

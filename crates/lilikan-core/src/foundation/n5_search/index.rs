@@ -208,7 +208,7 @@ pub(super) fn update_batch(
         confirm_workspace(source)?;
         search
             .projectors
-            .apply_events(vault, source, &batch.events, meta)
+            .apply_events(vault, source, &batch.events, meta, cancel)
     })?;
 
     crate::common::breakpoint::breakpoint!("search.after_index_commit");

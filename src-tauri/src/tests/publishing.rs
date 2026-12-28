@@ -17,8 +17,9 @@ use uuid::Uuid;
 const DAY_MS: i64 = 86_400_000;
 
 struct Fixture {
-    root: tempfile::TempDir,
+    // Hủy Harness và đóng kho trước khi TempDir xóa dữ liệu.
     app: Harness,
+    root: tempfile::TempDir,
     story: Value,
     context: Value,
 }

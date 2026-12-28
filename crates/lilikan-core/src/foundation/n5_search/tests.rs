@@ -43,7 +43,7 @@ mod unicode;
 mod workflows;
 
 pub(super) use rebuild_jobs::observe_rebuild_progress;
-pub(super) use runner::{observe_batch, observe_batch_wait};
+pub(super) use runner::{after_event, before_commit, observe_batch, observe_batch_wait};
 
 const NOW: i64 = 1_767_340_800_000;
 const BATCH_LIMIT: NonZeroU32 = NonZeroU32::new(10).unwrap();
