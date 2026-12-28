@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Wiki của Thư viện, trang hồ sơ; phiếu nối tạo, sửa, gộp hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md). Lõi đọc đã đủ dữ liệu từ [P-M73](P-M73-lenh-doc-wiki-day-du.md); chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #875, chủ dự án đồng ý 21:22: trang hồ sơ nhận tên từ hồ sơ đã gộp, luật gộp danh mục loại, mục ngoài trang, tên trống. Sửa 26/12 (TL) theo mô phỏng #904, chủ dự án đồng ý 08:30: loại gộp chỉ từ phạm vi đang dùng, mục con khi mục cha ẩn, cầu lệnh.
 
-- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #904 đã duyệt 26/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #904 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) #624, [P-M73](P-M73-lenh-doc-wiki-day-du.md) #835, [P-B91](P-B91-muc-mac-dinh-cua-wiki.md) #762, [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối ghi hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -70,7 +70,7 @@ Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của m�
 - [x] Phạm vi trống ở lõi và bộ thử
 - [x] Ca đỏ của giao diện trên cầu mẫu
 - [x] Danh sách, trang hồ sơ
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
@@ -81,7 +81,7 @@ Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của m�
 - [x] Đang đọc thì đổi kho, đang đọc thì rời màn: không hiện dữ liệu cũ.
 - [x] Trang thứ hai lỗi rồi Thử lại; kho chỉ đọc; kho chưa có hồ sơ; Wiki tắt ở Truyện và ở Thư viện, hỏi có và không có `scope_id`.
 - [x] Trong app thật không có nút nào bấm mà không làm gì.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** xem trên app Windows với kho có sẵn hồ sơ (nhập từ bản sao lưu), vì app chưa có chỗ tạo hồ sơ. (chờ người kiểm)
 
 ## Không làm
@@ -90,9 +90,10 @@ Tạo, sửa, đổi tên, gộp, lưu trữ hồ sơ; tìm hồ sơ ở trang T
 
 ## Bàn giao
 
-- **Đã đọc** Một phần quy trình và phiếu, chưa hoàn tất mục lục. Tra thêm SO_HUU.toml theo phien-code.md §2 để kiểm tra làn.
-- **Đã xong** Nhận phiếu trên PR nháp #937.
-- **Kiểm** Cổng bắt đầu đạt. Đã kiểm tay tệp của các PR mở vì gh thiếu --slurp. Chưa dựng môi trường hay chạy bộ thử.
-- **Còn mở** Dừng trước bước đầu vì m02_wiki thuộc làn D. Chưa sửa mã.
-- **Tiêu hao** 1 phiên, không có số đo hạn mức 5 giờ và ngữ cảnh cao nhất.
-- **Câu hỏi cho chủ dự án** Người duyệt có đồng ý để P-B47 làn B sửa phần đọc và bộ thử m02_wiki của làn D theo Phạm vi sửa không?
+- **Đã đọc 12/12 mục bước + 21/21 mục phiếu**, tiếp tục 5/5, Rust 1/1, TS 1/1. Đọc thêm SO_HUU và quyết định PR #937 để chốt phạm vi, DDL và dữ liệu mẫu để thử phạm vi, B1/A9/A23, README thiết kế và mẫu nợ hình để đối chiếu. Xem thêm phần phân trang wiki_reader, cầu mẫu, App, LibraryPage, LibraryGroups, Tabs, registry, ErrorState và bộ thử để nối lệnh, nhớ tab và kiểm đường về.
+- **Đã xong** Đọc một tập theo chủ sở hữu trước khi cắt trang, một khóa xuyên kho, giữ wiki.v1. Danh mục bỏ Truyện lưu trữ. Danh sách và trang đọc được khi Wiki tắt. Theo TL, sửa M2, bổ sung đúng hai trường ở UNUSED_FIELDS của Bảng lệnh và nhớ tab trong LibraryGroups theo kho. Tab mất thì về Bản thảo. Không đổi API vỏ.
+- **Kiểm** Rust 2.997 đạt, 7 bỏ qua trước khi nhập main. fmt, Clippy, SQLite, hợp đồng, mọi check_*.py, pnpm check/lint/format:check/build, 410 ca Node đạt. 112 ca Playwright liên quan đạt, gồm Bảng lệnh thường và 300 hồ sơ. Cầu mẫu 500 Truyện, 5.000 hồ sơ, 10 lượt, 1.387 ms từ tải trang tới ô lọc. CI Linux và Windows xanh trên bd757b94.
+- **Chỗ lệch bản sao** B1/A9/A23 bản 1798123671-83e7. Giữ token P-B65, thêm cột nguồn, nhãn 216 thay 200 px, thẻ đệm 12 × 16 và bo 8 thay 10 × 14 và bo 10 px. Không vẽ trích dẫn, thao tác ghi, trạng thái tắt vì hợp đồng đọc. [Nợ hình](../phat-trien/no-hinh/P-B47.md).
+- **Còn mở** Người kiểm Windows và duyệt hình. Ca focus Xuất Markdown lỗi cả trên main với Chromium 156 cục bộ, CI đạt.
+- **Tiêu hao** 3 lượt làm. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.
