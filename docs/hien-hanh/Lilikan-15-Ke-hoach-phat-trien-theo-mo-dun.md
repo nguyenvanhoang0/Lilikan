@@ -145,7 +145,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Cần xử lý | P-E10 | — |
 | Tiến độ | P-E09 | — |
 | Nhập gói | chưa viết | P-A64, P-A75, P-M79 |
-| Đối chiếu bản dịch | P-B50 (dự kiến) | màn P-B86, lõi P-M74 đã gộp; làm luôn câu «đang gắn đúng bản hiện tại» và cách mở bản dịch vừa tạo để viết (trả lời ở Bàn giao P-B86); màn Thuật ngữ chờ P-T21 |
+| Đối chiếu bản dịch | P-B50 | P-B95 (khung thật), P-B56 (`ver_list`); Thuật ngữ và gói ngữ cảnh: màn chưa dựng, thiết kế đã có ở A28; ánh xạ cảnh chưa có phiếu |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
 
