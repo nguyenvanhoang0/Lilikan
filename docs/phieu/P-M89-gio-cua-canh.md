@@ -128,14 +128,16 @@ Sự kiện, mốc gốc và chỗ đặt ngưỡng ([P-M90](P-M90-su-kien-va-mo
 ## Bàn giao
 
 - **Đã đọc 17/17 mục phiếu**, bước Bắt đầu 12/12, Rust 1/1.
-- **Đã xong** `marks.rs` (đọc, quy đổi mốc, [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) dùng chung được), `scene_times.rs` (ghi, đọc, xem trước giờ cuối, xét lại, hai điểm nối), `sync_scene_time_reviews` ở N2. Luật suy cuối chỉ có một chỗ (`Ends::preview`). Quyết định TL 29/12 trên #1031 đã làm và chép vào Hợp đồng.
+- **Đã xong** `marks.rs` (đọc, quy đổi mốc), `scene_times.rs` (ghi, đọc, xem trước giờ cuối, xét lại, hai điểm nối), `sync_scene_time_reviews` ở N2. Luật suy cuối chỉ có một chỗ (`Ends::preview`).
 - **Ngoài phạm vi, bắt buộc theo sau mẫu mới:** `kiem_hop_dong.py` giải `line_id` trống ra dòng chính (8B-2 mục c), `gia/lich.v1.json` tên dòng chính trống, `app/src/lib/samples/workspace.test.js` thôi đòi hàng `review_queue` có trong mẫu SQLite.
-- **Kiểm** 27 ca với Timeline giả (`m05_cal/tests/scene_times.rs`), 7 ca với Timeline và Thư viện thật (`tests/scene_times.rs`). Trên bản rỗng 31 ca của lượt đầu đỏ; ca «chưa có giờ thì không đọc mạch kể» xanh sẵn. `cargo test` 3.261 đạt; 3 ca `n5_search` `p_c13_round_*` về tệp chỉ đọc đỏ vì máy chạy quyền root, chạy lại bằng người dùng thường thì đạt. Fmt, clippy, SQLite, hợp đồng, `tools/check_*.py`, ba lệnh pnpm đạt.
-- **Số đo ca 21** (3.000 cảnh, 2.900 có giờ, bản debug, Timeline giả): ghi 19 câu SQL, 8,1 ms; đọc lô 500 cảnh 5 câu, 6,6 ms; xét lại 14 câu, 6,8 ms; mỗi lượt đọc mạch kể một lần. Truyện 129 cảnh cho đúng số câu đó.
-- **Còn mở** CI (ô Nghiệm thu cuối). Chưa đăng ký điểm nối ở adapter (8B-7). Bên gộp sau giữa phiếu này và #1030 lấy `main`; `set_story_origins` gọi `refresh_scene_time_reviews`.
-- **Câu hỏi cho TL** Không còn. Quyết định TL 29/12 02:37 trên #1031: giữ ba cách đang làm (Timeline tắt thì `end_reason` trống; cảnh, Chương ở Lưu trữ trả `no_next`; nhận `shown_calendar_id` khi tắt `tl.cal`), sửa trường báo lỗi của vị trí sai.
-- **Sửa theo góp ý vòng 1** (báo cáo 29/12 03:45 trên #1031)
-  - Chặn, `marks.rs`: vị trí sai nay báo `start` hoặc `end` đúng ô đã nhập, giữ `reason_key`; hàm quy đổi của [P-M46](P-M46-lich-hu-cau-co-ban.md) vẫn báo `position`. Ca `impossible_dates_name_the_wrong_input` (`cargo test -p lilikan-core --lib m05_cal`) đỏ trên mã cũ, được `position` thay vì `start`.
-  - Nên sửa: thêm `setting_the_start_keeps_the_saved_end`, chiều ngược của ca 23. Mã vốn đúng nên ca xanh sẵn; bỏ phần đọc giờ cuối đã lưu thì ca đỏ với `module.off`.
-- **Câu hỏi cho chủ dự án** Không có.
-- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+- **Sửa vòng 1**
+  - Chặn: vị trí sai báo `start` hoặc `end`, giữ `reason_key`; hàm quy đổi của [P-M46](P-M46-lich-hu-cau-co-ban.md) vẫn báo `position`. Ca `impossible_dates_name_the_wrong_input` (`cargo test -p lilikan-core --lib m05_cal`) đỏ trên mã cũ: được `position`.
+  - Nên sửa: thêm `setting_the_start_keeps_the_saved_end`. Mã vốn đúng nên xanh sẵn; bỏ phần đọc giờ cuối đã lưu thì đỏ.
+- **Nối [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md)** (Quyết định TL 29/12 04:37 trên #1031): gộp nhánh #1030 ở `d1fbf274`.
+  - `set_story_origins` nhận thêm `timeline`, gọi `refresh_scene_time_reviews` khi ngưỡng đổi. Ca 24 là `changing_the_gap_threshold_reviews_scenes`, đỏ khi chưa nối.
+  - Hai phiếu dùng chung `Mark` và `world_min`; mốc JSON của phiếu này nay tên `MarkJson`. Vì vậy giờ sự kiện, mốc gốc cũng báo đúng ô (trước là `position`), có ca riêng.
+- **Kiểm** M5 88 ca, Timeline thật 7 ca. `cargo test` 3.291 đạt; 3 ca `p_c13_round_*` về tệp chỉ đọc đỏ vì máy chạy quyền root, chạy bằng người dùng thường thì đạt. Fmt, clippy, SQLite, hợp đồng, `tools/check_*.py`, ba lệnh pnpm đạt.
+- **Số đo ca 21** (vòng đầu; 3.000 cảnh, bản debug, Timeline giả): ghi 19 câu SQL, 8,1 ms; đọc 500 cảnh 5 câu, 6,6 ms; xét lại 14 câu, 6,8 ms.
+- **Còn mở** CI. Chưa đăng ký điểm nối ở adapter (8B-7). Bàn giao của P-M90 còn ghi ca 24 mở: TL cập nhật khi đóng.
+- **Câu hỏi** Cho TL, cho chủ dự án: không có. Bốn câu trước đã trả lời ở Quyết định TL 29/12 02:37.
+- **Tiêu hao** 2 phiên; không có số đo hạn mức.

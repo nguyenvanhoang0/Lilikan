@@ -24,6 +24,7 @@ use Unit::*;
 struct FakeTimeline {
     units: RefCell<Vec<Unit>>,
     off: Cell<bool>,
+    broken: Cell<bool>,
     cut: Cell<Option<Uuid>>,
     reads: Cell<usize>,
 }
@@ -35,6 +36,9 @@ impl FakeTimeline {
     fn gate(&self) -> Result<()> {
         if self.off.get() {
             return Err(AppError::new("contract.provider_off"));
+        }
+        if self.broken.get() {
+            return Err(AppError::new("db.busy"));
         }
         Ok(())
     }
@@ -292,8 +296,8 @@ fn new_scene(t: &Transaction, story: Uuid, context: ContextId, id: Uuid) {
 }
 fn input(start: Value, end: Option<Value>) -> Option<SceneTimeInput> {
     Some(SceneTimeInput {
-        start: Some(Mark(start)),
-        end: end.map(Mark),
+        start: Some(MarkJson(start)),
+        end: end.map(MarkJson),
         shown_calendar_id: None,
     })
 }
@@ -364,7 +368,7 @@ fn editing_the_calendar_keeps_minutes_and_marks() {
     c.set(s[0], mark.clone(), None);
     let before = c.run(|t| rows(t, "cal_scene_times"));
     let old = c.view(s[0]);
-    assert_eq!(old.start_mark, Some(Mark(mark.clone())));
+    assert_eq!(old.start_mark, Some(MarkJson(mark.clone())));
     assert_eq!(old.calendar_id, Some(calendar));
     c.run(|t| {
         let months = [28, 31, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -456,6 +460,59 @@ fn threshold_is_inclusive() {
     assert_eq!(c.open(), todo(&[]));
 }
 
+// Nghiệm thu P-M90: 24. Đổi ngưỡng qua `set_story_origins` xét lại việc trong cùng giao dịch.
+#[test]
+fn changing_the_gap_threshold_reviews_scenes() {
+    let c = Case::new(true, false);
+    let s = c.scenes(2);
+    let set = |narrator: Option<f64>, gap_threshold_min| {
+        let origins = StoryOrigins {
+            narrator: narrator.map(Mark::World),
+            gap_threshold_min,
+            ..Default::default()
+        };
+        c.vault().write(DbFile::Workspace, |t| {
+            set_story_origins(t, &c.timeline, StoryId(c.story), origins, 50)
+        })
+    };
+    let missing_end = todo(&[(s[0], "end")]);
+    set(None, Some(1440.)).unwrap();
+    c.start(s[0], 0);
+    c.start(s[1], DAY + 1);
+    assert_eq!(c.open(), missing_end);
+    set(None, Some(1441.)).unwrap();
+    assert_eq!(c.open(), todo(&[]));
+    assert_eq!(c.end(s[0]), (Some(1441.), Some(EndReason::Inferred)));
+    // Siết lại thì việc mở lại; bỏ ngưỡng thì đóng.
+    set(None, Some(1440.)).unwrap();
+    assert_eq!(c.open(), missing_end);
+    set(None, None).unwrap();
+    assert_eq!(c.open(), todo(&[]));
+    set(None, Some(1440.)).unwrap();
+
+    // Chỉ đổi mốc, hoặc ghi lại đúng ngưỡng cũ, thì không đọc mạch kể.
+    let reads = c.timeline.reads.get();
+    set(Some(5.), Some(1440.)).unwrap();
+    set(Some(5.), Some(1440.)).unwrap();
+    assert_eq!(c.timeline.reads.get(), reads);
+
+    // Lỗi đọc mạch kể: ngưỡng, sự kiện và việc cùng quay lui.
+    let state = || (c.run(|t| rows(t, "cal_story_origins")), c.snapshot());
+    let before = state();
+    c.timeline.broken.set(true);
+    assert_eq!(set(None, Some(1441.)).unwrap_err().code, "db.busy");
+    assert_eq!(state(), before);
+    c.timeline.broken.set(false);
+
+    // Timeline tắt: ngưỡng vẫn đổi, việc cũ đứng yên.
+    c.timeline.off.set(true);
+    set(None, Some(1441.)).unwrap();
+    assert_eq!(c.open(), missing_end);
+    c.timeline.off.set(false);
+    c.refresh();
+    assert_eq!(c.open(), todo(&[]));
+}
+
 // Nghiệm thu P-M89: 7
 #[test]
 fn long_story_only_asks_after_the_first_timed_scene() {
@@ -520,7 +577,7 @@ fn dismissal_lasts_until_the_missing_part_changes() {
 fn end_needs_a_start() {
     let c = Case::new(true, false);
     let s = c.scenes(1);
-    for end in [Some(Mark(json!(["w", 1]))), None] {
+    for end in [Some(MarkJson(json!(["w", 1]))), None] {
         let input = SceneTimeInput {
             end,
             ..Default::default()
@@ -577,7 +634,7 @@ fn refuses_foreign_calendars_and_impossible_dates() {
             "notfound.object"
         );
         let shown = SceneTimeInput {
-            start: Some(Mark(json!(["w", 1]))),
+            start: Some(MarkJson(json!(["w", 1]))),
             end: None,
             shown_calendar_id: Some(id),
         };
@@ -789,7 +846,7 @@ fn replaces_the_row_and_returns_the_old_one() {
     );
     assert!(old.calendar_link_hidden);
     let old = c.try_set(s[0], None).unwrap().unwrap();
-    assert_eq!(old.end_mark, Some(Mark(json!(["w", 2.5]))));
+    assert_eq!(old.end_mark, Some(MarkJson(json!(["w", 2.5]))));
     assert_eq!(
         (old.place_id, old.calendar_link_hidden),
         (Some(place), false)

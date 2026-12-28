@@ -1,11 +1,10 @@
 //! Giờ đầu, giờ cuối của cảnh. Phút thế giới là gốc, mốc chỉ nhớ cách nhập.
 //! Giờ cuối suy ra tính lúc đọc, không ghi vào kho (phiếu P-M89).
 use super::{
-    marks::{Mark, ParsedMark, calendar_in_story, world_min},
+    marks::{Mark, MarkJson, calendar_in_story, in_range, world_min},
     *,
 };
 use crate::{
-    common::id::ContextId,
     contracts::{
         scene_change::{SceneChange, SceneChangeHook},
         timeline::v1::{NarrativeUnitsRequest, SceneGetRequest, ScenePlanning, TimelineProvider},
@@ -17,11 +16,15 @@ use crate::{
 };
 use std::collections::{HashMap, HashSet};
 
+/// Giờ của cảnh dùng được khi Truyện bật một trong hai: phút thế giới dùng với cả hai, mốc theo
+/// lịch cần `tl.cal`.
+const SWITCHES: [&str; 2] = ["tl.world", "tl.cal"];
+
 /// Giờ tác giả gắn cho cảnh. Có giờ cuối thì phải có giờ đầu.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SceneTimeInput {
-    pub start: Option<Mark>,
-    pub end: Option<Mark>,
+    pub start: Option<MarkJson>,
+    pub end: Option<MarkJson>,
     /// Lịch dùng để hiện. Trống thì lấy lịch của mốc `at`.
     pub shown_calendar_id: Option<Uuid>,
 }
@@ -30,8 +33,8 @@ pub struct SceneTimeInput {
 #[derive(Clone, Debug, PartialEq)]
 pub struct SceneTimeRow {
     pub scene_id: Uuid,
-    pub start_mark: Mark,
-    pub end_mark: Option<Mark>,
+    pub start_mark: MarkJson,
+    pub end_mark: Option<MarkJson>,
     pub start_world_min: Option<f64>,
     /// Chỉ có giá trị khi tác giả gắn giờ cuối.
     pub end_world_min: Option<f64>,
@@ -79,8 +82,8 @@ pub struct SceneTimeView {
     pub end_world_min: Option<f64>,
     pub end_inferred: bool,
     pub calendar_id: Option<Uuid>,
-    pub start_mark: Option<Mark>,
-    pub end_mark: Option<Mark>,
+    pub start_mark: Option<MarkJson>,
+    pub end_mark: Option<MarkJson>,
     pub end_before_start: bool,
     pub next_scene_id: Option<Uuid>,
     /// Trống khi cảnh chưa có giờ đầu, hoặc chưa có giờ cuối mà Timeline đang tắt.
@@ -104,20 +107,10 @@ pub fn set_scene_time<'db>(
     input: Option<SceneTimeInput>,
     now: UtcMs,
 ) -> Result<Option<SceneTimeRow>> {
-    let (scope, switches) = writable_scene(tx, timeline, context_id, scene_id)?;
+    let scope = writable_scene(tx, timeline, context_id, scene_id)?;
     let old = load_rows(tx, context_id, &[scene_id])?.remove(&scene_id);
     let new = input
-        .map(|input| {
-            resolve(
-                tx,
-                scope,
-                switches.calendar,
-                scene_id,
-                input,
-                old.as_ref(),
-                now,
-            )
-        })
+        .map(|input| resolve(tx, scope, scene_id, input, old.as_ref(), now))
         .transpose()?;
     if match (&old, &new) {
         (None, None) => true,
@@ -164,8 +157,8 @@ pub fn preview_scene_end<'db>(
     scene_id: Uuid,
     start_world_min: f64,
 ) -> Result<SceneEndPreview> {
-    let (scope, _) = writable_scene(tx, timeline, context_id, scene_id)?;
-    let start = world_min(start_world_min, "start_world_min")?;
+    let scope = writable_scene(tx, timeline, context_id, scene_id)?;
+    let start = in_range(start_world_min, "start_world_min")?;
     let order = read_order(tx, timeline, context_id)?
         .ok_or_else(|| AppError::new("contract.provider_off"))?;
     Ok(Ends::load(tx, scope, context_id, order)?.preview(scene_id, start))
@@ -229,7 +222,7 @@ pub fn refresh_scene_time_reviews<'db>(
     now: UtcMs,
 ) -> Result<()> {
     let scope = main_story(tx, context_id)?;
-    if !switches(tx, scope)?.any() {
+    if !any_feature(tx, scope, &SWITCHES)? {
         return Ok(());
     }
     if let Some(order) = read_order(tx, timeline, context_id)? {
@@ -288,16 +281,15 @@ fn main_story(t: &Connection, context_id: ContextId) -> Result<Uuid> {
     Ok(scope)
 }
 
-/// Kiểm công tắc rồi kiểm cảnh gắn giờ được, trả Truyện và công tắc.
+/// Kiểm công tắc rồi kiểm cảnh gắn giờ được, trả Truyện.
 fn writable_scene<'db>(
     tx: &Transaction<'db>,
     timeline: &dyn TimelineProvider<Transaction<'db>>,
     context_id: ContextId,
     scene_id: Uuid,
-) -> Result<(Uuid, Switches)> {
+) -> Result<Uuid> {
     let scope = main_story(tx, context_id)?;
-    let switches = switches(tx, scope)?;
-    if !switches.any() {
+    if !any_feature(tx, scope, &SWITCHES)? {
         return Err(AppError::new("module.off").with_detail("tl.world"));
     }
     let missing = || AppError::new("notfound.object");
@@ -329,26 +321,25 @@ fn writable_scene<'db>(
     if scene.planning == ScenePlanning::Cut {
         return Err(invalid("scene_id", "invalid"));
     }
-    Ok((scope, switches))
+    Ok(scope)
 }
 
 /// Kiểm và quy đổi đầu vào thành hàng sẽ lưu. Mốc trùng mốc đang lưu giữ nguyên phút.
 fn resolve(
     tx: &Transaction<'_>,
     scope: Uuid,
-    calendar_on: bool,
     scene_id: Uuid,
     input: SceneTimeInput,
     old: Option<&SceneTimeRow>,
     now: UtcMs,
 ) -> Result<SceneTimeRow> {
-    let minute = |mark: &ParsedMark, field: &str, saved: Option<(&Mark, Option<f64>)>| {
+    let minute = |mark: &Mark, field: &str, saved: Option<(&MarkJson, Option<f64>)>| {
         if let Some((saved, Some(minute))) = saved
             && saved.parse(field).is_ok_and(|saved| saved == *mark)
         {
             return Ok(minute);
         }
-        mark.to_minute(tx, scope, calendar_on, field)
+        world_min(tx, scope, mark, field)
     };
     let start = input
         .start
@@ -372,14 +363,14 @@ fn resolve(
     }
     Ok(SceneTimeRow {
         scene_id,
-        start_mark: start.to_mark(),
-        end_mark: end.as_ref().map(ParsedMark::to_mark),
+        start_mark: start.to_json("start")?,
+        end_mark: end.as_ref().map(|end| end.to_json("end")).transpose()?,
         start_world_min: Some(start_world_min),
         end_world_min,
         shown_calendar_id: input
             .shown_calendar_id
             .or_else(|| start.calendar())
-            .or_else(|| end.as_ref().and_then(ParsedMark::calendar)),
+            .or_else(|| end.as_ref().and_then(Mark::calendar)),
         calendar_link_hidden: false,
         place_id: old.and_then(|row| row.place_id),
         updated_utc_ms: now,
@@ -388,7 +379,7 @@ fn resolve(
 
 /// Hai hàng cùng giờ, bỏ qua lúc sửa. Mốc so sau khi kiểm dạng nên không phụ thuộc thứ tự khóa.
 fn same_time(old: &SceneTimeRow, new: &SceneTimeRow) -> bool {
-    let mark = |mark: &Mark| mark.parse("").map(|mark| mark.to_mark()).ok();
+    let mark = |mark: &MarkJson| mark.parse("").and_then(|mark| mark.to_json("")).ok();
     old.start_world_min == new.start_world_min
         && old.end_world_min == new.end_world_min
         && old.shown_calendar_id == new.shown_calendar_id

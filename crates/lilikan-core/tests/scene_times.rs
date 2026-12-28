@@ -155,7 +155,7 @@ impl Case {
         });
     }
     fn set(&self, scene: Uuid, start: i64, end: Option<i64>) {
-        let mark = |minute| Mark(json!(["w", minute]));
+        let mark = |minute| MarkJson(json!(["w", minute]));
         let input = SceneTimeInput {
             start: Some(mark(start)),
             end: end.map(mark),

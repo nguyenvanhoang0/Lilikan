@@ -1,4 +1,5 @@
 use super::*;
+mod events;
 use crate::{
     common::{file_ops::TempDir, id::OpId},
     foundation::{
