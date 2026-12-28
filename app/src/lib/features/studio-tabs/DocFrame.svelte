@@ -14,6 +14,7 @@
     editing: boolean;
     shown: boolean;
     body: Snippet<[Frame, boolean, boolean]>;
+    foot?: Snippet<[Frame]>;
     // Ẩn đầu khung: chỉ có một khung thì đầu trang đã nói đủ (P-B95).
     bare: boolean;
     // Kho chỉ đọc: không khung nào nhận được quyền sửa.
@@ -32,6 +33,7 @@
     editing,
     shown,
     body,
+    foot,
     bare,
     readOnly,
     canSwap,
@@ -152,6 +154,7 @@
   >
     {@render body(frame, editing, shown)}
   </div>
+  {@render foot?.(frame)}
 </section>
 
 <style>
@@ -298,7 +301,7 @@
     padding: 0 var(--space-5) var(--space-4);
   }
 
-  /* Khoảng trống đầu bài cuộn theo bài: đệm của khung cuộn sẽ đẩy thanh dính xuống, chữ lọt lên phía trên thanh. */
+  /* Khoảng trống đầu bài cuộn theo bài: đệm của khung cuộn sẽ đẩy thanh tìm dính xuống, chữ lọt lên phía trên. */
   .body::before {
     display: block;
     block-size: var(--space-5);

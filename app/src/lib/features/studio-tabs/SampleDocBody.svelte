@@ -5,6 +5,7 @@
     DocEditor as DocEditorApi,
   } from "../../editor/create-editor";
   import DocEditor from "../../editor/DocEditor.svelte";
+  import PaperHead from "./PaperHead.svelte";
   import type { SampleDoc } from "./sample";
 
   interface Props {
@@ -26,8 +27,7 @@
 </script>
 
 <div class="paper">
-  <p class="kicker">{doc.kicker}</p>
-  <h2>{doc.title}</h2>
+  <PaperHead kicker={doc.kicker} title={doc.title} />
   <DocEditor
     bind:this={host}
     content={doc.content}
@@ -41,22 +41,5 @@
   .paper {
     max-width: var(--paper-max-width);
     margin: 0 auto;
-  }
-
-  .kicker {
-    margin: 0 0 var(--space-1);
-    color: var(--color-text-muted);
-    font-size: var(--kicker-size);
-    letter-spacing: var(--kicker-tracking);
-    text-transform: uppercase;
-  }
-
-  h2 {
-    margin: 0 0 var(--space-4);
-    font-family: var(--font-writing);
-    font-size: var(--paper-title-size);
-    font-weight: var(--paper-title-weight);
-    letter-spacing: var(--paper-title-tracking);
-    line-height: 1.2;
   }
 </style>

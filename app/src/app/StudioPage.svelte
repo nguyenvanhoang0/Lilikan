@@ -21,6 +21,8 @@
     findMain,
     nameFrame,
     placeDoc,
+    returnToDoc,
+    takeEdit,
     type Frame,
     type NewFrame,
     type SpaceChange,
@@ -53,6 +55,7 @@
   import type { DocPaneApi } from "./doc-pane";
   import DocPane from "./DocPane.svelte";
   import DocTitle from "./DocTitle.svelte";
+  import FormatBar from "../lib/editor/FormatBar.svelte";
   import { WINDOW_ACTIVATION } from "./window-activation";
 
   interface Props {
@@ -158,6 +161,8 @@
   const panes = new SvelteMap<string, DocPaneApi>();
   // Khung đang chờ nhận quyền sửa.
   let moving = $state<string | null>(null);
+  // Điểm Viết tiếp lúc khởi động chỉ đặt con trỏ một lần, kể cả khi khung được dựng lại.
+  let resumed = $state(false);
   // Lượt mở của vỏ đã giao cho bộ chuyển quyền; còn lệch thì chưa khung nào được tự mở.
   let requested = $state<number | null>(null);
 
@@ -181,7 +186,9 @@
     };
   }
 
-  const openTarget: SpaceChange = (now) => placeDoc(now, docFrame(target));
+  // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của bản chính thì về nơi đang viết.
+  const openTarget: SpaceChange = (now) =>
+    (searchOpening ? placeDoc : returnToDoc)(now, docFrame(target));
   // Đặt Doc của địa chỉ vào không gian ngay lúc dựng, khi chưa có phiên nào, để khung không mở hai lần.
   const initial = untrack(() =>
     space ? openTarget(space) : createDocWorkspace(docFrame(target)),
@@ -195,6 +202,9 @@
   const pane = $derived(mainFrame ? panes.get(mainFrame.id) : undefined);
   const editPane = $derived(
     current.editFrameId === null ? undefined : panes.get(current.editFrameId),
+  );
+  const formatEditor = $derived(
+    moving === null ? (editPane?.formatEditor() ?? null) : null,
   );
   const editOpened = $derived(editPane?.openedDoc() ?? null);
   const frames = $derived(current.tabs.flatMap((tab) => tab.frames));
@@ -243,7 +253,7 @@
     };
   }
 
-  // Tên khung và gợi ý ở ô trống chỉ cần khi có hơn một khung hoặc còn ô trống.
+  // Gợi ý bản thảo ở ô trống chỉ cần khi có hơn một khung hoặc còn ô trống.
   const crowded = $derived(
     current.tabs.length > 1 ||
       frames.length > 1 ||
@@ -281,7 +291,6 @@
   // Đọc lỗi thì khung chỉ thiếu số Chương và gợi ý; lỗi mở Doc đã có chỗ hiện riêng.
   $effect(() => {
     void version;
-    if (!crowded) return;
     const keys = JSON.parse(storyKeys) as string[];
     let stopped = false;
     void Promise.all(
@@ -377,6 +386,52 @@
     const name =
       home.title || draftStandIn(panes.get(frame.id)?.openingLine() ?? "");
     return { title: name, label: name };
+  }
+
+  // Dòng nhỏ và tên bài ở đầu giấy, chân khung (A0 `.pk`, `.ff`); chưa đọc được chỗ của Doc thì chưa hiện.
+  function paperOf(frame: Frame) {
+    const doc = targetOf(frame);
+    const home = places.get(docKey(doc));
+    if (!home) return null;
+    const { title } = namesOf(frame);
+    const list =
+      home.kind === "chapter"
+        ? (chapters.get(chapterKey(doc.context_id, home.story_id)) ?? [])
+        : [];
+    const number = list.find(({ doc_id }) => doc_id === doc.doc_id)?.chapter_no;
+    const chapter =
+      home.kind === "draft"
+        ? t("studio.paper.draft")
+        : typeof number === "number"
+          ? t("library.chapter.number", { number })
+          : null;
+    const story = home.story_title || t("library.story.untitled");
+    const place =
+      home.volume_title === null
+        ? story
+        : t("library.cover.crumb", {
+            parent: story,
+            name: home.volume_title || t("library.story.volume_untitled"),
+          });
+    return {
+      head: {
+        kicker:
+          home.story_id === null
+            ? t("studio.paper.independent")
+            : [place, chapter].filter((part) => part !== null).join(" · "),
+        title,
+        standIn: home.title === "",
+      },
+      foot: t("studio.paper.foot", { doc: chapter ?? title }),
+      position:
+        typeof number === "number"
+          ? t("studio.paper.position", {
+              number,
+              count: list.filter(({ chapter_no }) => chapter_no !== null)
+                .length,
+            })
+          : "",
+    };
   }
 
   $effect(() => {
@@ -914,6 +969,21 @@
       bareSingle
       {readOnly}
     >
+      {#snippet toolbar()}
+        <FormatBar
+          docEditor={() => formatEditor}
+          onsearch={() => void editPane?.find(false)}
+        />
+      {/snippet}
+      {#snippet foot(frame: Frame)}
+        {@const paper = paperOf(frame)}
+        {#if paper}
+          <footer class="foot">
+            <span>{paper.foot}</span>
+            <span>{paper.position}</span>
+          </footer>
+        {/if}
+      {/snippet}
       {#snippet body(frame: Frame, editing: boolean, shown: boolean)}
         {@const doc = targetOf(frame)}
         {@const key = docKey(doc)}
@@ -929,18 +999,24 @@
               requested !== version}
             {shown}
             {register}
-            resume={resume && docKey(resume.target) === key ? resume : null}
+            resume={!resumed && resume && docKey(resume.target) === key
+              ? resume
+              : null}
             searchOpening={searchOpening && docKey(searchOpening.target) === key
               ? searchOpening
               : null}
             notice={isMain ? notice : null}
             namesError={placeErrors.get(key) ?? (isMain ? metaError : null)}
+            head={paperOf(frame)?.head ?? null}
             findTarget={places.get(key)?.title || t("studio.find.target")}
             focusFallback={backLink}
             {oneditable}
             {onopenmain}
             {onacknowledge}
             onretrynames={() => readNamesAgain(doc)}
+            onretryedit={() =>
+              void handover.request((now) => takeEdit(now, frame.id))}
+            onresumed={() => (resumed = true)}
             onopened={(revisionId: string) => {
               void loadPlace(doc);
               if (key === mainKey) void loadChapterMeta(revisionId);
@@ -1068,6 +1144,21 @@
   .frames {
     flex: 1;
     min-block-size: 0;
+  }
+
+  .foot {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-inline: var(--space-5);
+    padding-block: var(--space-2) var(--space-3);
+    border-block-start: var(--border-width) solid var(--color-line);
+    color: var(--color-text-muted);
+    font-family: var(--font-writing);
+    font-size: var(--font-size-label);
+    font-style: italic;
+    line-height: var(--line-height-label);
   }
 
   .bar-actions {

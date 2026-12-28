@@ -611,3 +611,257 @@ for (const closed of [false, true]) {
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 }
+
+// ---------- lượt sửa sau duyệt vòng 1 ----------
+
+const formatBar = (page) =>
+  page.getByRole("toolbar", { name: "Thanh định dạng" });
+const tool = (page, name) =>
+  formatBar(page).getByRole("button", { name, exact: true });
+// Nút mờ vẫn đứng yên ở chỗ cũ, chỉ không bấm được.
+const barLocked = async (page) => {
+  await expect(formatBar(page)).toBeVisible();
+  await expect(
+    formatBar(page).locator('button:visible:not([aria-disabled="true"])'),
+  ).toHaveCount(0);
+};
+const selectedTab = (page) =>
+  page.locator('[data-tab-strip] [role="tab"][aria-selected="true"]');
+
+// Tab 1 có bản chính Mười hai, tab 2 có Mười một.
+async function openTwoTabs(page, ...before) {
+  const docs = await openStory(page, ...before, "Mười một", "Mười hai");
+  await page.keyboard.press("Control+t");
+  await openBeside(page, "Mười một");
+  await expect(text(page, "Mười một")).toHaveText("Chữ của Mười một.");
+  return docs;
+}
+
+for (const editing of [true, false]) {
+  test(`coming back to the Studio shows ${editing ? "the tab of the frame being edited" : "the main copy when the other tab is only read"}`, async ({
+    page,
+  }) => {
+    const docs = await openTwoTabs(page);
+    if (editing) {
+      await takeEdit(page, "Mười một");
+      await editable(page, "Mười một", true);
+      await type(page, "Mười một", " Trước.");
+    }
+    await libraryLink(page).click();
+    await expect(mainTitle(page)).toHaveText("Thư viện");
+    const before = (await stream(page)).length;
+    await page.goBack();
+    const title = editing ? "Mười một" : "Mười hai";
+    await expect(selectedTab(page)).toHaveText(new RegExp(title));
+    await editable(page, title, true);
+    await expect(text(page, title)).toBeFocused();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type(" Sau.");
+    await expect(text(page, title)).toContainText(
+      editing ? "Trước. Sau." : "Mười hai. Sau.",
+    );
+    // Đúng một lượt mở, có quyền sửa; Doc ở tab ẩn chưa đọc.
+    const opened = (await stream(page)).slice(before);
+    expect(opened).toHaveLength(1);
+    expect(opened[0].req).toMatchObject({
+      doc_id: docs[title].split("/").at(-1),
+      is_main_pane: true,
+    });
+    // Bản chính và địa chỉ không đổi.
+    expect(await chapterUrl(page)).toBe(docs["Mười hai"]);
+    if (editing) await page.keyboard.press("Control+1");
+    await expect(role(page, "Mười hai")).toHaveText("Chính");
+  });
+}
+
+test("another chapter opened from the library shows itself, not the frame being edited", async ({
+  page,
+}) => {
+  const docs = await openTwoTabs(page, "Mười");
+  await takeEdit(page, "Mười một");
+  await editable(page, "Mười một", true);
+  await libraryLink(page).click();
+  await expect(mainTitle(page)).toHaveText("Thư viện");
+  await openHash(page, docs["Mười"]);
+  await expect(selectedTab(page)).toHaveText(/Mười\s*$/);
+  await editable(page, /Mười$/, true);
+  await expect(role(page, /Mười$/)).toHaveText("Chính");
+});
+
+test("one format bar spans all frames, keeps its place and follows the edit right", async ({
+  page,
+}) => {
+  await openPair(page);
+  await expect(formatBar(page)).toHaveCount(1);
+  const area = await page
+    .locator("[data-panel]:not([inert]) .area")
+    .boundingBox();
+  const place = await formatBar(page).boundingBox();
+  expect(place.x).toBe(area.x);
+  expect(place.width).toBe(area.width);
+  expect(place.y + place.height).toBe(area.y);
+  await expect(tool(page, "Đậm")).not.toHaveAttribute("aria-disabled", "true");
+
+  // Trong lúc chuyển: thanh ở nguyên chỗ, nút mờ.
+  await type(page, "Mười hai", " Giữ.");
+  await holdEnd(page);
+  await takeEdit(page, "Mười một");
+  await held(page);
+  await barLocked(page);
+  expect(await formatBar(page).boundingBox()).toEqual(place);
+  await releaseAll(page);
+  await editable(page, "Mười một", true);
+  expect(await formatBar(page).boundingBox()).toEqual(place);
+
+  // Lệnh tới khung vừa nhận quyền, không tới khung cũ.
+  await text(page, "Mười một").click();
+  await page.keyboard.press("Control+a");
+  await tool(page, "Đậm").click();
+  await expect(text(page, "Mười một").locator("strong")).toHaveCount(1);
+  await expect(text(page, "Mười hai").locator("strong")).toHaveCount(0);
+
+  // Tab không có khung đang sửa: thanh còn đó, không tác động khung ở tab ẩn.
+  await page.keyboard.press("Control+t");
+  await barLocked(page);
+  expect(await formatBar(page).boundingBox()).toEqual(place);
+});
+
+test("F6 goes from the tab strip to the format bar, then to the frames", async ({
+  page,
+}) => {
+  await openPair(page);
+  await selectedTab(page).focus();
+  const inFrame = (title) =>
+    expect
+      .poll(() =>
+        frame(page, title).evaluate((node) =>
+          node.contains(document.activeElement),
+        ),
+      )
+      .toBe(true);
+  await page.keyboard.press("F6");
+  await expect(formatBar(page).locator('[tabindex="0"]')).toBeFocused();
+  await page.keyboard.press("F6");
+  await inFrame("Mười hai");
+  await page.keyboard.press("F6");
+  await inFrame("Mười một");
+  await page.keyboard.press("F6");
+  await expect(selectedTab(page)).toBeFocused();
+  await page.keyboard.press("Shift+F6");
+  await inFrame("Mười một");
+});
+
+test("the startup place is used once, not again when the frame is rebuilt", async ({
+  page,
+}) => {
+  const docs = await openPair(page);
+  await type(page, "Mười hai", " X.");
+  await expect(page.locator(".bar .status")).toHaveText("Đã lưu");
+  await expect.poll(async () => (await state(page)).space_point).not.toBeNull();
+  await reopenApp(page);
+  await expect(writing(page)).toBeFocused();
+  expect(await chapterUrl(page)).toBe(docs["Mười hai"]);
+  await twoColumns(page);
+  await openBeside(page, "Mười một");
+  await type(page, "Mười hai", " CUOI");
+  await button(frame(page, "Mười một"), "Đặt làm chính").click();
+  await editable(page, "Mười một", true);
+  await frame(page, "Mười hai")
+    .getByRole("button", { name: /^Đóng khung/ })
+    .click();
+  await openBeside(page, "Mười hai");
+  await takeEdit(page, "Mười hai");
+  await editable(page, "Mười hai", true);
+  await expect(text(page, "Mười hai")).toBeFocused();
+  await page.keyboard.type("|");
+  await expect(text(page, "Mười hai")).toHaveText("Chữ của Mười hai. X. CUOI|");
+});
+
+test("a main copy that cannot take the right back is not shown as being edited", async ({
+  page,
+}) => {
+  await openPair(page);
+  await takeEdit(page, "Mười một");
+  await editable(page, "Mười một", true);
+  await ipcOf(page).fail("edDocOpen", undefined, "db.busy", {
+    match: { is_main_pane: true },
+  });
+  await frame(page, "Mười một")
+    .getByRole("button", { name: /^Đóng khung/ })
+    .click();
+  const left = page.locator("[data-frame]");
+  await expect(left).toHaveCount(1);
+  await expect(left.locator('[data-editing="true"]')).toHaveCount(0);
+  await barLocked(page);
+  // Còn một khung thì không có đầu khung: thử lại ngay ở lỗi.
+  await button(left, "Thử lại").click();
+  await expect(left.locator(".ProseMirror")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  await expect(left.getByRole("button", { name: "Thử lại" })).toHaveCount(0);
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" Lại.");
+  await expect(left.locator(".ProseMirror")).toHaveText(
+    "Chữ của Mười hai. Lại.",
+  );
+});
+
+test("when neither frame can open for editing both read as read-only and can be asked again", async ({
+  page,
+}) => {
+  await openPair(page);
+  for (let call = 0; call < 2; call += 1)
+    await ipcOf(page).fail("edDocOpen", undefined, "db.busy", {
+      match: { is_main_pane: true },
+    });
+  await takeEdit(page, "Mười một");
+  for (const title of ["Mười một", "Mười hai"]) {
+    await expect(button(frame(page, title), "Thử lại")).toBeVisible();
+    await expect(frame(page, title).locator("header .state")).toHaveText(
+      "Chỉ đọc",
+    );
+    await expect(button(frame(page, title), "Sửa ở đây")).toBeVisible();
+    await editable(page, title, false);
+  }
+  await takeEdit(page, "Mười hai");
+  await editable(page, "Mười hai", true);
+  await type(page, "Mười hai", " Lại.");
+  await expect(text(page, "Mười hai")).toContainText("Lại.");
+});
+
+test("a frame carries the place and title above the text and a foot at its bottom edge", async ({
+  page,
+}) => {
+  await openPair(page);
+  for (const [number, title] of [
+    [2, "Mười hai"],
+    [1, "Mười một"],
+  ]) {
+    const box = frame(page, title);
+    await expect(box.locator(".kicker")).toHaveText(
+      new RegExp(` · Chương ${number}$`),
+    );
+    await expect(box.getByRole("heading", { level: 2 })).toHaveText(title);
+    const foot = box.locator("section > footer");
+    await expect(foot).toContainText(`Lilikan · Chương ${number}`);
+    await expect(foot).toContainText(`${number} / 2 chương`);
+    const [outer, kicker, head, first, end] = await Promise.all(
+      [
+        box,
+        box.locator(".kicker"),
+        box.getByRole("heading", { level: 2 }),
+        box.locator(".ProseMirror p").first(),
+        foot,
+      ].map((part) => part.boundingBox()),
+    );
+    expect(kicker.y + kicker.height).toBeLessThanOrEqual(head.y);
+    expect(head.y + head.height).toBeLessThanOrEqual(first.y);
+    expect(head.x).toBe(first.x);
+    expect(
+      Math.abs(end.y + end.height - (outer.y + outer.height)),
+    ).toBeLessThanOrEqual(2);
+    expect(end.x).toBeGreaterThanOrEqual(outer.x);
+    expect(end.x + end.width).toBeLessThanOrEqual(outer.x + outer.width);
+  }
+});

@@ -234,6 +234,8 @@ test("case 3: when the old doc cannot reopen either, both frames say so", async 
     ["A", "db.busy"],
   ]);
   assert.equal(session.hasActiveSession(), false);
+  // Không có phiên thì không khung nào được coi là đang sửa.
+  assert.equal(desk.editing, null);
   // Xin lại quyền ở A là mở lại được.
   assert.equal(await desk.take("A"), true);
   assert.deepEqual([...desk.editable], ["A"]);
@@ -356,7 +358,9 @@ test("case 18: a main doc that cannot open reports there; the closed frame stays
   await desk.handover.close((space) => tabs.closeFrame(space, closed));
   assert.equal(desk.frame("B"), undefined);
   assert.deepEqual(desk.errors, [["A", "notfound.object"]]);
+  assert.equal(desk.editing, null);
   assert.equal(await desk.take("A"), true);
+  assert.equal(desk.editing, "A");
 });
 
 test("closing the main frame leaves no frame editing", async () => {

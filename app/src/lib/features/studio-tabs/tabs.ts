@@ -423,6 +423,16 @@ export function placeDoc(space: Workspace, doc: NewFrame): Workspace {
   return frame ? setMain(opened, frame.id) : opened;
 }
 
+// Quay lại Soạn thảo ở địa chỉ của bản chính: tới khung đang sửa, dù ở tab khác, để viết tiếp được ngay (Quyết định
+// TL 28/12, #834). Bản chính và quyền sửa giữ nguyên. Doc khác bản chính, hoặc không khung nào đang sửa, thì như
+// `placeDoc`.
+export function returnToDoc(space: Workspace, doc: NewFrame): Workspace {
+  const main = findMain(space);
+  return main && holdsDoc(main.frame, doc) && space.editFrameId !== null
+    ? showFrame(space, space.editFrameId)
+    : placeDoc(space, doc);
+}
+
 // Doc vừa dời sang ngữ cảnh khác: khung đang chứa nó đi theo.
 export function rehomeDoc(
   space: Workspace,

@@ -30,6 +30,7 @@
     tab: StudioTab;
     documents: readonly NewFrame[];
     body: Snippet<[Frame, boolean, boolean]>;
+    foot?: Snippet<[Frame]>;
     moving: string | null;
     // Tab này đang mở.
     active: boolean;
@@ -50,6 +51,7 @@
     tab,
     documents,
     body,
+    foot,
     moving,
     active,
     bareSingle,
@@ -202,6 +204,7 @@
             (moving === null || moving === frame.id)}
           shown={active && shown}
           {body}
+          {foot}
           bare={bareSingle && single && frame.role === "main"}
           {readOnly}
           canSwap={cellCount > 1 && tab.frames.length > 1}

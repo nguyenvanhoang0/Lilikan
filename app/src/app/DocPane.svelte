@@ -16,13 +16,13 @@
   import type { EditMark } from "../lib/editor/activity-marks";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import FindBar from "../lib/editor/FindBar.svelte";
-  import FormatBar from "../lib/editor/FormatBar.svelte";
   import type {
     DocContent,
     DocEditor as DocEditorApi,
   } from "../lib/editor/create-editor";
   import { firstLine } from "../lib/features/library/draft-text";
   import LoadError from "../lib/features/library/LoadError.svelte";
+  import PaperHead from "../lib/features/studio-tabs/PaperHead.svelte";
   import { asAppError } from "../lib/features/settings/backup-text";
   import { t } from "../lib/i18n/translate";
   import type { AppError } from "../lib/types/gen/AppError";
@@ -70,6 +70,8 @@
     notice: IncidentNotice | null;
     // Lỗi đọc tên và số liệu của Doc, do nơi dùng đọc.
     namesError: AppError | null;
+    // Dòng nhỏ và tên bài ở đầu giấy; `null` khi chưa đọc được.
+    head: { kicker: string; title: string; standIn: boolean } | null;
     // Tên Doc trong ô tìm.
     findTarget: string;
     // Nơi nhận tiêu điểm khi vùng viết không nhận được.
@@ -78,6 +80,10 @@
     onopenmain: () => Promise<TargetResult["status"] | undefined>;
     onacknowledge: () => void;
     onretrynames: () => void;
+    // Xin lại quyền sửa cho khung này.
+    onretryedit: () => void;
+    // Điểm Viết tiếp lúc khởi động đã dùng: dựng lại khung thì không dùng nữa.
+    onresumed: () => void;
     onopened: (revisionId: string) => void;
     onedited: () => void;
     // Đóng cửa sổ khi lưu vẫn lỗi: nơi dùng hỏi tác giả, gọi lại thì đưa tiêu điểm về hộp hỏi.
@@ -96,12 +102,15 @@
     searchOpening,
     notice,
     namesError,
+    head,
     findTarget,
     focusFallback,
     oneditable,
     onopenmain,
     onacknowledge,
     onretrynames,
+    onretryedit,
+    onresumed,
     onopened,
     onedited,
     oncloseblocked,
@@ -114,6 +123,8 @@
   let error = $state<unknown>(null);
   // Xin quyền sửa lỗi khi bài đang đọc được: bài còn trên màn, lỗi hiện phía trên.
   let claimError = $state<unknown>(null);
+  // `error` là của lượt xin quyền sửa, không phải lượt đọc.
+  let claimFailed = false;
   // Đã xin quyền sửa mà lõi không cho (kho chỉ đọc).
   let denied = $state(false);
   // Tăng khi nội dung phải dựng lại từ một revision khác.
@@ -199,8 +210,10 @@
         show(res);
       },
       fail(received) {
-        if (opened === null) error = received;
-        else claimError = received;
+        if (opened === null) {
+          error = received;
+          claimFailed = true;
+        } else claimError = received;
         startup?.measure.settle("open_failed", false);
       },
       openedDoc: () => opened,
@@ -208,6 +221,10 @@
       isUnsaved: () => unsaved,
       hasUnsaved: () => session?.hasUnsaved ?? false,
       revisionId,
+      formatEditor: () =>
+        owner && shown && opened?.can_edit
+          ? (editor?.docEditor() ?? null)
+          : null,
       canFind: () => findBar !== undefined,
       find: (withReplace) => findBar?.show(withReplace) ?? Promise.resolve(),
       savedBody,
@@ -247,8 +264,16 @@
       const res = await read(false);
       if (alive && seq === readSeq) show({ ...res, can_edit: false });
     } catch (received) {
-      if (alive && seq === readSeq) error = received;
+      if (!alive || seq !== readSeq) return;
+      error = received;
+      claimFailed = false;
     }
+  }
+
+  // Làm lại đúng việc vừa lỗi: xin quyền sửa, hoặc chỉ đọc lại.
+  function openAgain() {
+    if (claimFailed) onretryedit();
+    else error = null;
   }
 
   $effect(() => {
@@ -379,6 +404,7 @@
     attach(tiptap, res);
     if (resuming) {
       startupPlaced = true;
+      onresumed();
       resuming.measure.settle(resumeResult(resuming, placement), res.can_edit);
       if (res.can_edit) markReady(commands, "resume_editable");
     }
@@ -436,13 +462,9 @@
     }
   }
 
-  // Phần mép trên cửa sổ bị dải khung và cụm thanh dính che, để vùng viết cuộn con trỏ ra dưới phần đó.
-  function coveredTop(): number {
-    const view = tools?.ownerDocument.defaultView;
-    if (!tools || !view) return 0;
-    const top = Number.parseFloat(view.getComputedStyle(tools).top) || 0;
-    return top + tools.offsetHeight;
-  }
+  // Phần mép trên khung bị thanh tìm dính che, để vùng viết cuộn con trỏ ra dưới phần đó.
+  const coveredTop = () =>
+    tools?.querySelector<HTMLElement>(":scope > *")?.offsetHeight ?? 0;
 
   function changed(content: DocContent, marks: EditMark[]) {
     if (session === null) return;
@@ -465,7 +487,7 @@
 
 <div class="pane">
   {#if error !== null}
-    <LoadError {error} {focusFallback} />
+    <LoadError {error} {focusFallback} onretry={openAgain} />
   {:else if opened === null}
     {#if notice === "reloaded"}
       <IncidentOpening />
@@ -507,7 +529,7 @@
       <p class="notice">{t("studio.read_only")}</p>
     {/if}
     {#if claimError !== null}
-      <ErrorState error={claimError} />
+      <ErrorState error={claimError} onretry={onretryedit} />
     {/if}
     {#if saveError !== null}
       <ErrorState error={saveError} />
@@ -515,33 +537,28 @@
     {#if namesError !== null}
       <ErrorState error={namesError} onretry={onretrynames} />
     {/if}
-    <div
-      class="tools"
-      class:pinned={owner && opened.can_edit}
-      bind:this={tools}
-    >
-      {#if owner && opened.can_edit}
-        <FormatBar
-          docEditor={() => editor?.docEditor() ?? null}
-          onsearch={() => void findBar?.show(false)}
-        />
-      {/if}
+    <div class="tools" bind:this={tools}>
       <FindBar
         bind:this={findBar}
         docEditor={() => editor?.docEditor() ?? null}
         target={findTarget}
       />
     </div>
-    {#key generation}
-      <DocEditor
-        bind:this={editor}
-        content={opened.content as DocContent}
-        label={t("studio.editor.label")}
-        {lang}
-        onChange={changed}
-        topInset={coveredTop}
-      />
-    {/key}
+    <div class="paper">
+      {#if head !== null}
+        <PaperHead {...head} />
+      {/if}
+      {#key generation}
+        <DocEditor
+          bind:this={editor}
+          content={opened.content as DocContent}
+          label={t("studio.editor.label")}
+          {lang}
+          onChange={changed}
+          topInset={coveredTop}
+        />
+      {/key}
+    </div>
   {/if}
 </div>
 
@@ -561,16 +578,18 @@
     color: var(--color-text-muted);
   }
 
-  /* Doc chỉ đọc không có thanh định dạng: thanh tìm tự dính như trước. */
+  /* Chỉ để đo thanh tìm: thanh tự dính ở mép trên của khung. */
   .tools {
     display: contents;
   }
 
-  /* Thanh định dạng và thanh tìm dính chung ở mép trên của khung, theo thứ tự của A0. */
-  .tools.pinned {
-    display: block;
-    position: sticky;
-    z-index: 1;
-    inset-block-start: 0;
+  /* Cùng chữ và cùng độ rộng với vùng viết, để tên bài thẳng mép với chữ. */
+  .paper {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: var(--writing-measure);
+    margin-inline: auto;
+    font-family: var(--font-writing);
+    font-size: var(--font-size-writing);
   }
 </style>

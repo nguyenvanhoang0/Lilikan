@@ -119,26 +119,33 @@ Cột công cụ ([P-B48](P-B48-noi-timeline-canh.md)); thanh trạng thái và 
 
 ## Bàn giao
 
-**Trạng thái:** chờ duyệt, PR #834. Đã đọc 16/16. Bảng ca → bộ thử ở thân PR.
+**Trạng thái:** chờ duyệt vòng 2, PR #834. Đã đọc 16/16. Bảng ca → bộ thử ở thân PR; trả lời vòng 1 ở bình luận PR.
 
 **Đã có**
 
 - `src-tauri/src/editor.rs`: đọc nội dung lỗi sau khi nhận quyền thì quyền về đích cũ, không có đích cũ thì bỏ quyền (Bất biến 3).
-- `App.svelte` giữ không gian tab suốt lần mở app; đổi kho thì xóa. `StudioPage` không dựng lại khi đổi Doc: `version` tăng là một lượt mở, đi qua `EditHandover`. Bản chính đổi thì `followMain` thay địa chỉ.
-- `DocPane` cài `EditPane`: nhận quyền thì mở với `MAIN_PANE_ID`; không thì tự mở chỉ đọc khi được thấy lần đầu, với ID của khung. Nhận lại quyền trên đúng revision thì giữ trình soạn.
-- Khung chỉ đọc được (mốc cũ, kho chỉ đọc) không giữ quyền; khung vừa sửa trước đó viết tiếp.
-- Bài cuộn trong khung; thanh định dạng, thanh tìm dính ở mép khung. Khe đầu bài nằm trong phần cuộn (`DocFrame`), vì đệm của khung cuộn đẩy thanh dính xuống và để lọt chữ.
+- `App.svelte` giữ không gian tab suốt lần mở app. `version` tăng là một lượt mở, đi qua `EditHandover`; bản chính đổi thì `followMain` thay địa chỉ.
+- `DocPane` cài `EditPane`: nhận quyền thì mở với `MAIN_PANE_ID`; không thì tự mở chỉ đọc khi được thấy lần đầu.
+- Mở lại địa chỉ của bản chính thì hiện tab của khung đang sửa (`returnToDoc`); kết quả Tìm kiếm vẫn tới đúng Doc của nó (Quyết định TL 28/12).
+- Một thanh định dạng trên mọi khung, qua snippet `toolbar` của `StudioTabs`. Đang chuyển, hoặc tab đang xem không có khung đang sửa, thì mọi nút mờ, kể cả «Tìm»; Ctrl+F vẫn chạy.
+- Không khung nào mở được để sửa thì không khung nào giữ quyền: đầu khung ghi «Chỉ đọc», có «Sửa ở đây» và «Thử lại».
 
 **Điểm nối:** mở Doc trong Soạn thảo thì đổi địa chỉ hoặc gọi `show()`; mở khung phụ thì `StudioTabs.requestFrame`. Màn `place: "tab"` tự vào menu ＋.
 
-**Đổi ở bộ thử cũ:** số 36 của ca «the bar is one row…» (Quyết định TL 25/12, thêm kiểm khi cuộn tới cuối); ca «Studio requests continue writing…» đọc mã nguồn nên theo tên biến mới, thêm hai ô.
+**Chọn cách hẹp nhất:** ô trống thiếu Chương liền kề thì điền tiếp bằng bản thảo, đủ ba. Ctrl+H ở khung chỉ đọc: không làm gì. Bấm đúng Chương đang là bản chính ở Thư viện cũng tính là quay lại.
 
-**Chọn cách hẹp nhất:** ô trống thiếu Chương liền kề thì điền tiếp bằng bản thảo, đủ ba. Ctrl+H ở khung chỉ đọc khi có nhiều khung: không làm gì.
+**Chỗ lệch bản sao** (A0)
 
-**Nợ hình:** [P-B95](../phat-trien/no-hinh/P-B95.md), ảnh ở `app/screenshots/P-B95/`. **Chưa làm:** ô Người kiểm trên Windows (gõ Telex thật, đóng cửa sổ khi đang gõ).
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Tên bài | bấm để sửa ở khung đang sửa | chữ thường | tên sửa ở đầu trang, phiếu giữ đầu trang |
+| Cỡ chữ tên, bài | khung sau nhỏ hơn khung đầu | mọi khung một cỡ | chưa có thiết lập cỡ chữ |
+| Chân khung, bên phải | có công tắc «Vị trí chương» | luôn hiện «12 / 31 chương» | chưa có thiết lập |
 
-**Đọc ngoài mục lục:** `StudioPage`, `App`, `writing-session`, `StudioTabs`, `FrameArea`, `DocFrame`, `tabs.ts` đọc gần trọn vì phải tách và nối.
+**Nợ hình:** [P-B95](../phat-trien/no-hinh/P-B95.md), ảnh ở `app/screenshots/P-B95/`. **Chưa làm:** ô Người kiểm trên Windows.
+
+**Đọc ngoài mục lục:** các tệp của khung và `FormatBar`, vì phải tách và nối.
 
 **Câu hỏi cho TL:** không còn.
 
-**Tiêu hao:** 4 phiên; không đọc được số % hạn mức và ngữ cảnh. Phiên 4 có thể đã quá mốc 150k token: làm nốt vì phần còn lại chỉ là kiểm.
+**Tiêu hao:** 5 phiên; không đọc được % hạn mức.

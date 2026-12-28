@@ -300,6 +300,49 @@ test("placing the main doc again leaves edit rights where they are", () => {
   assert.equal(m.shownChild(space, space.tabs[0], 1).docId, "a");
 });
 
+test("returning to the main doc shows the tab of the frame being edited", () => {
+  let space = m.createDocWorkspace(real("a"));
+  const mainTab = space.activeId;
+  space = m.openTab(space);
+  space = m.openFrame(space, space.activeId, real("b"));
+  const sideTab = space.activeId;
+  const side = space.tabs[1].frames[0].id;
+  const editing = m.activateTab(m.takeEdit(space, side), mainTab);
+
+  const back = m.returnToDoc(editing, real("a"));
+  assert.equal(back.activeId, sideTab);
+  assert.equal(back.editFrameId, side);
+  assert.equal(mainOf(back).docId, "a");
+  // Bản chính đang sửa, hoặc không khung nào sửa: tab của bản chính, và bản chính nhận quyền.
+  assert.equal(m.returnToDoc(space, real("a")).activeId, mainTab);
+  const idle = m.returnToDoc({ ...space, editFrameId: null }, real("a"));
+  assert.equal(idle.activeId, mainTab);
+  assert.equal(idle.editFrameId, mainOf(idle).id);
+});
+
+test("returning to a doc that is not the main doc places that doc", () => {
+  let space = m.createDocWorkspace(real("a"));
+  space = m.openTab(space);
+  space = m.openFrame(space, space.activeId, real("b"));
+  space = m.takeEdit(space, space.tabs[1].frames[0].id);
+  for (const docId of ["b", "d"])
+    assert.deepEqual(
+      m.returnToDoc(space, real(docId)),
+      m.placeDoc(space, real(docId)),
+    );
+  assert.equal(mainOf(m.returnToDoc(space, real("a", "c2"))).contextId, "c2");
+});
+
+test("returning reveals the edited frame when another child tab covers it", () => {
+  let space = m.createDocWorkspace(real("a"));
+  space = m.openFrame(space, space.activeId, real("b"));
+  space = m.takeEdit(space, space.tabs[0].frames[1].id);
+  space = m.selectChild(space, mainOf(space).id, 1);
+  assert.equal(m.shownChild(space, space.tabs[0], 1).docId, "a");
+  const back = m.returnToDoc(space, real("a"));
+  assert.equal(m.shownChild(back, back.tabs[0], 1).docId, "b");
+});
+
 test("placing a new doc replaces the main doc and keeps everything else", () => {
   let space = m.createDocWorkspace(real("a"));
   space = m.setLayout(space, space.activeId, "col3");

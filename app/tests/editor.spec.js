@@ -2689,7 +2689,10 @@ test("P-B75 the find button opens the find bar like Ctrl+F", async ({
   expect(find.y).toBeGreaterThanOrEqual(format.y + format.height);
 });
 
-test("P-B75 a read-only chapter has no format bar", async ({ page }) => {
+// Quyết định TL 28/12 (#834): không khung nào sửa được thì thanh ở nguyên chỗ, mọi nút mờ.
+test("P-B75 a read-only chapter keeps the format bar with every button dimmed", async ({
+  page,
+}) => {
   await openChapter(page, GOAL);
   await expect(saved(page)).toBeVisible();
   await page.route("**/sample-commands.ts*", async (route) => {
@@ -2704,7 +2707,13 @@ test("P-B75 a read-only chapter has no format bar", async ({ page }) => {
   });
   await page.reload();
   await expect(page.getByText("chỉ để đọc")).toBeVisible();
-  await expect(formatBar(page)).toHaveCount(0);
+  await expect(formatBar(page)).toBeVisible();
+  const buttons = formatBar(page).locator("button:visible");
+  await expect(buttons).toHaveCount(7);
+  for (const item of await buttons.all())
+    await expect(item).toHaveAttribute("aria-disabled", "true");
+  await tool(page, "Tìm trong tài liệu").click({ force: true });
+  await expect(page.getByRole("search")).toHaveCount(0);
 });
 
 test("P-B75 keyboard: one Tab stop, arrows, focus stays on format buttons and returns after inserting", async ({
@@ -2929,10 +2938,12 @@ for (const width of [760, 1100, 1440]) {
     await reveal(900);
     await reveal(500);
     const stuck = await formatBar(page).boundingBox();
-    // Bài cuộn trong khung (P-B95, Quyết định TL 25/12): thanh đứng ở mép trên khung, kể cả khi cuộn tới cuối bài.
+    // Bài cuộn trong khung còn thanh đứng trên mọi khung (P-B95, Quyết định TL 25/12 và 28/12), kể cả khi cuộn tới
+    // cuối bài.
     const scroller = page.locator("[data-frame-body]");
     const edge = await scroller.boundingBox();
-    expect(stuck.y).toBe(edge.y);
+    expect(stuck).toEqual(frame);
+    expect(stuck.y + stuck.height).toBe(edge.y);
     const caret = await writing(page).evaluate(
       (dom) => dom.editor.view.coordsAtPos(500).top,
     );
@@ -2943,7 +2954,7 @@ for (const width of [760, 1100, 1440]) {
     expect(await scroller.evaluate((body) => body.scrollTop)).toBeGreaterThan(
       0,
     );
-    expect((await formatBar(page).boundingBox()).y).toBe(edge.y);
+    expect(await formatBar(page).boundingBox()).toEqual(stuck);
     await expect(formatBar(page)).toBeInViewport({ ratio: 1 });
     await tool(page, "Chèn").click();
     for (const cell of await page.getByRole("menuitem").all()) {

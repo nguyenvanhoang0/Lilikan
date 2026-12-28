@@ -154,8 +154,8 @@ export class EditHandover {
         if (wanted() !== target) continue;
         done = false;
         if (previous === null || previous === target) {
-          // Không còn khung nào để trở về: khung lỗi giữ ý định sửa, xin lại là mở lại.
-          host.setSpace(this.#pending(host.space()));
+          // Không còn khung nào để trở về: chưa có phiên thì không khung nào giữ quyền, xin lại là mở lại.
+          host.setSpace({ ...this.#pending(host.space()), editFrameId: null });
           return false;
         }
         const back = previous;

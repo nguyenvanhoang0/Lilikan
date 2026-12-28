@@ -61,6 +61,10 @@
     close: (change: SpaceChange) => Promise<boolean>;
     // Thân khung; hai tham số sau: khung đang sửa được, khung đang thấy trên màn.
     body: Snippet<[Frame, boolean, boolean]>;
+    // Thanh chung trên mọi khung, chỉ có ở tab chứa khung (A0 `.fbar`).
+    toolbar?: Snippet;
+    // Chân khung (A0 `.ff`).
+    foot?: Snippet<[Frame]>;
     // Khung đang chờ nhận quyền sửa; trong lúc đó khung cũ hiện chỉ đọc để tác giả còn đổi ý.
     moving?: string | null;
     // Tài liệu mở được vào ô trống.
@@ -78,6 +82,8 @@
     request,
     close,
     body,
+    toolbar,
+    foot,
     moving = null,
     documents,
     views,
@@ -176,20 +182,38 @@
     )?.dataset.frame;
   }
 
-  // F6: dải tab → từng khung. Còn lại: thanh điều hướng, cột công cụ và thanh trạng thái thuộc phiếu của chúng.
+  // F6: dải tab → thanh định dạng → từng khung (T2, L3 §10). Còn lại: thanh điều hướng, cột công cụ và thanh trạng thái thuộc phiếu của chúng.
   function stepRegion(step: 1 | -1): void {
     const focused = root?.ownerDocument.activeElement ?? null;
     const cells = visibleCells();
-    const at = cells.findIndex((cell) => cell.contains(focused)) + 1;
-    const count = cells.length + 1;
+    const bar = root?.querySelector<HTMLElement>("[data-toolbar]");
+    const heads = [
+      {
+        holds: false,
+        stop: '[data-tab-strip] [aria-selected="true"]',
+      },
+      ...(bar
+        ? [
+            {
+              holds: bar.contains(focused),
+              stop: '[data-toolbar] [tabindex="0"]',
+            },
+          ]
+        : []),
+    ];
+    const cell = cells.findIndex((item) => item.contains(focused));
+    const at =
+      cell < 0
+        ? Math.max(
+            heads.findIndex(({ holds }) => holds),
+            0,
+          )
+        : heads.length + cell;
+    const count = heads.length + cells.length;
     const next = (at + step + count) % count;
-    if (next === 0) {
-      root
-        ?.querySelector<HTMLElement>('[data-tab-strip] [aria-selected="true"]')
-        ?.focus();
-    } else {
-      focusCell(cells[next - 1]);
-    }
+    const head = heads[next];
+    if (head) root?.querySelector<HTMLElement>(head.stop)?.focus();
+    else focusCell(cells[next - heads.length]);
   }
 
   function update(next: Workspace, focus?: () => void): void {
@@ -478,6 +502,10 @@
       update(setFrameGap(space, space.frameGap === "gap" ? "line" : "gap"))}
   />
 
+  {#if toolbar && current.viewId === null}
+    <div class="toolbar" data-toolbar>{@render toolbar()}</div>
+  {/if}
+
   <div class="panels" bind:this={panels}>
     {#each space.tabs as tab (tab.id)}
       {@const shown = tab.id === space.activeId}
@@ -496,6 +524,7 @@
             {tab}
             {documents}
             {body}
+            {foot}
             {moving}
             active={shown}
             {bareSingle}
@@ -584,6 +613,10 @@
     height: 100%;
     min-height: 0;
     background: var(--color-bg);
+  }
+
+  .toolbar {
+    flex: none;
   }
 
   .panels {
