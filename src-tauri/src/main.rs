@@ -124,6 +124,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_alias_edit,
         wiki::wiki_alias_remove,
         timeline::tl_view_get,
+        timeline::tl_timeline_all_list,
+        timeline::tl_timeline_create,
         timeline::tl_timeline_list,
         timeline::tl_scene_create,
         timeline::tl_scene_update,
