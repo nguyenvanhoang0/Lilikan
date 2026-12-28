@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** điểm nối gộp hồ sơ, `m03_rel`, `m07_facts`; đọc quan hệ tại mốc của [P-M68](P-M68-quan-he-tai-moc.md); 9-7.
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt #861, người duyệt đã chạy thử đúng ca. chủ dự án đồng ý 25/12 21:22. Bổ sung cho [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md). Sửa 26/12 (TL) theo mô phỏng #903, chủ dự án đồng ý 08:30: M6 vào phạm vi, quan hệ được giữ, thế nào là khoảng chồng nhau, nhật ký khi bước một của M7 trống.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #903 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #903 đã duyệt 26/12 · **Trạng thái** xong · **Nhận** Nam349256 (PR #932 gộp `2ec4c352`, 28/12)
 - **Cần có trước** — ([P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp #731, [P-M68](P-M68-quan-he-tai-moc.md) đã gộp #861); **Mở khóa** 9-7, phiếu nối gộp hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -80,19 +80,26 @@ Hiện nay tra ra ô trống, không có lời báo nào; hàng giá trị còn 
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ, hình dạng hợp đồng
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Hợp đồng, M3, M7
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bất biến → ca đỏ, hình dạng hợp đồng
+- [x] Ca đỏ theo Bảng ca
+- [x] Hợp đồng, M3, M7
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười hai ca của Bảng ca đạt; ca 1, 2, 3, 7, 8 đỏ trước khi sửa.
-- [ ] Bộ thử gộp của M2, M3, M6, M7 đạt, không sửa kỳ vọng.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười hai ca của Bảng ca đạt; ca 1, 2, 3, 7, 8 đỏ trước khi sửa.
+- [x] Bộ thử gộp của M2, M3, M6, M7 đạt, không sửa kỳ vọng.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Lệnh Tauri và hộp gộp hồ sơ; đổi luật đọc quan hệ tại mốc.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 13/13 mục phiếu và 1/1 mục Rust. Ngoài mục lục, đã xem quyết định ở #903 và #932 để đối chiếu ca 3, SO_HUU.toml để kiểm phạm vi, mẫu PR để bàn giao. Xem thêm phần đầu M7 merge.rs, chữ ký relations_at, RelationReader và bộ thử profile_merge.rs để dùng lại biên, đường đọc và dữ liệu thử.
+- **Đã xong** M3 chọn quan hệ giữ theo ngữ cảnh và thứ tự ưu tiên. M2 chuyển các cặp sau lượt đầu. M7 chỉ đổi chủ hàng, bỏ qua hàng trùng hẳn, báo một lần khi không chứng minh được hai khoảng rời nhau và kiểm đủ ảnh hàng lúc hoàn tác. Giữ dạng mảng nhật ký cũ. Đã đồng bộ main và giữ ca P-M83.
+- **Kiểm** Đủ 12 ca. Chín bài đỏ trên mã cũ đã xanh, các ca 4–6 và 12 là hồi quy. Ca 3 kiểm hai hàng và đúng một ID khi Timeline tắt, bật lại tra ra «Cần đối chiếu». Bộ profile_merge đạt 66/66. Cargo fmt, Clippy, cargo test --no-fail-fast, kiểm SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đều đạt cục bộ.
+- **Còn mở** Xin duyệt vòng 1. Theo TL, lỗi Windows b33_native_close_latency ngoài phiếu. Theo dõi CI trên #932.
+- **Tiêu hao** 3 phiên. Hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất không có số đo.
+- **Câu hỏi cho chủ dự án** Không còn.

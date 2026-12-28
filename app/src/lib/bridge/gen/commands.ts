@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 6197a30978a044dcbf42191c0392df60448fbfa3efe85cd09592dc436a55dbe3
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 29bab266846b974bd24f119ee469fb4665d7c2262cd4a0f76204638b255ff6ce
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -167,6 +167,10 @@ import type { TlSceneRestoreReq } from "../../types/gen/TlSceneRestoreReq";
 import type { TlSceneRestoreRes } from "../../types/gen/TlSceneRestoreRes";
 import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
 import type { TlSceneUpdateRes } from "../../types/gen/TlSceneUpdateRes";
+import type { TlTimelineAllListReq } from "../../types/gen/TlTimelineAllListReq";
+import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
+import type { TlTimelineCreateReq } from "../../types/gen/TlTimelineCreateReq";
+import type { TlTimelineCreateRes } from "../../types/gen/TlTimelineCreateRes";
 import type { TlTimelineListReq } from "../../types/gen/TlTimelineListReq";
 import type { TlTimelineListRes } from "../../types/gen/TlTimelineListRes";
 import type { TlViewGetReq } from "../../types/gen/TlViewGetReq";
@@ -313,8 +317,6 @@ type TlChapterScenesGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlChapterScenesGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlSceneCreateFromTextReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlSceneCreateFromTextRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlTimelineCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlTimelineCreateRes = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewRecordReq = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewRecordRes = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewUndoReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -801,6 +803,10 @@ export function tlSceneRestore(req: TlSceneRestoreReq): Promise<TlSceneRestoreRe
 
 export function tlSceneUpdate(req: TlSceneUpdateReq): Promise<TlSceneUpdateRes> {
   return invoke<TlSceneUpdateRes>("tl_scene_update", { req }).catch(throwAppError);
+}
+
+export function tlTimelineAllList(req: TlTimelineAllListReq): Promise<TlTimelineAllListRes> {
+  return invoke<TlTimelineAllListRes>("tl_timeline_all_list", { req }).catch(throwAppError);
 }
 
 export function tlTimelineCreate(req: TlTimelineCreateReq): Promise<TlTimelineCreateRes> {

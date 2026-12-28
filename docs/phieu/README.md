@@ -103,6 +103,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md) | Đánh dấu việc của Truyện ở Lưu trữ thì báo đang ở Lưu trữ | A | Đợt 3 (3g) | S | Thường | — | P-A72 |
 | [P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) | Lệnh đọc trang Lưu trữ, Lưu trữ và khôi phục Chương, Quyển, bản thảo | A | Đợt 3 (3g) | M | Cơ chế | — | P-A60, P-A63, P-A66, P-A72 |
 | [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) | Sao chép cả Truyện: ID con bên trong bản ghi mô-đun cũng đổi | A | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-M79, P-A46, P-A58, P-A71, P-M76 |
+| [P-A76](P-A76-so-sanh-hai-moc-bo-qua-id-doan.md) | So sánh hai mốc: bỏ đoạn chỉ khác ID, trả cả đoạn không đổi | A | Đợt 3 (3g) | S | Thường | — | P-A08, P-B82 |
+| [P-A77](P-A77-dong-kho-nhanh-tren-windows.md) | Đóng kho không chậm vì bước thả kết nối bản làm việc trên Windows | A | Đợt 3 (dọn CI) | S | Cơ chế | Cơ chế (N1) | P-A41, P-C23 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -246,6 +248,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E08](P-E08-so-chuong-khi-doi-ban-thao-va-quyen-con-lai.md) | Số Chương báo trước đúng trên kho thật; báo khi Quyển trống còn lại | B | Đợt 3 (3g) | S | Thường | UI/UX | P-E02 |
 | [P-E09](P-E09-noi-trang-tien-do.md) | Trang Tiến độ và Ghi lần đăng trên kho thật | B | Đợt 3 (7E) | M | Cơ chế | UI/UX | P-B73, P-B55, P-M62, P-M80, P-B97 |
 | [P-E10](P-E10-noi-man-can-xu-ly.md) | Màn Cần xử lý trên kho thật | B | Đợt 3 (3g) | M | Thường | UI/UX | P-A73, P-B81, P-A72, P-B97 |
+| [P-E12](P-E12-thuat-ngu-ban-dich.md) | Thuật ngữ bản dịch: bảng theo cặp ngôn ngữ trên kho thật | B | Đợt 3 (7F) | M | Thường | UI/UX | P-M30, P-B86, P-B97, P-C26 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |
@@ -322,6 +325,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M84](P-M84-codec-goi-quan-he.md) | Quan hệ đi qua sao lưu, phục hồi và nhập gói: codec của M3 | D | Đợt 4 (8A) | M | Cơ chế | — | P-A75, P-M42, P-M52, P-A46, P-A48, P-A54, P-A68 |
 | [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) | Dữ kiện theo mốc đi qua sao lưu, phục hồi và nhập gói: codec của M7 | D | Đợt 4 (9) | M | Cơ chế | — | P-M84, P-M63, P-M68, P-A46, P-A48 |
 | [P-M86](P-M86-codec-goi-menh-de.md) | Mệnh đề đi qua sao lưu, phục hồi và nhập gói: codec của M6 | D | Đợt 4 (8C) | M | Cơ chế | — | P-A75, P-M41, P-M65, P-M70, P-A46, P-A48, P-A54, P-A68 |
+| [P-M87](P-M87-ho-so-wiki-theo-quyen.md) | Hồ sơ Wiki đặt được theo Quyển, danh sách tại Quyển đọc cả nguồn của Truyện | D | Đợt 3 (7B) | M | Thường | — | P-M79, P-B47, P-M17, P-M34, P-B42 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |

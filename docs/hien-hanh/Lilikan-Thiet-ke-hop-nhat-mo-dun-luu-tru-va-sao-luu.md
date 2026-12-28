@@ -277,7 +277,7 @@ Tính tập giữ từ tham chiếu nghiệp vụ thật. Nhật ký mở, log p
 
 **Quyết định 07/12 (sau duyệt vòng 1 P-A08).**
 - **Kỳ giữ mốc phiên.** Ngày tính theo UTC; tuần theo ISO, bắt đầu thứ Hai. Lý do: `doc_checkpoints` chỉ lưu UTC, độ lệch múi giờ chỉ ở nhật ký (MHT-04); ranh giới ngày chỉ ảnh hưởng việc chọn mốc tiêu biểu, không hiện cho tác giả. Ghép đầu và cuối phiên trong cùng ngữ cảnh, Doc và phiên bản. Khi UTC trùng hoặc lùi, chọn và ghép theo thứ tự ghi bền của revision (`write_seq`, P-A38; `rowid` không giữ được qua sao lưu và phục hồi), rồi theo `rowid` của mốc khi hai mốc cùng một revision, như Mở gần nhất (A09-4). Không thêm dữ liệu nhận diện phiên.
-- **`ver_compare`.** Kết quả có bốn nhóm: `added`, `removed`, `changed`, `moved`. Mỗi mục mang `paragraph_id` và vị trí trước, sau (nếu có). Đoạn có ở cả hai mốc mà không thuộc dãy con tăng dài nhất của thứ tự ID chung là `moved`; một đoạn có thể vừa `moved` vừa `changed`. Các mục xếp theo vị trí ở mốc mới, đoạn bị bỏ xếp theo vị trí ở mốc cũ. Kiểu sinh qua ts-rs.
+- **`ver_compare`.** Kết quả có bốn nhóm: `added`, `removed`, `changed`, `moved`. Mỗi mục mang `paragraph_id` và vị trí trước, sau (nếu có). Đoạn có ở cả hai mốc mà không thuộc dãy con tăng dài nhất của thứ tự ID chung là `moved`; một đoạn có thể vừa `moved` vừa `changed`. Các mục xếp theo vị trí ở mốc mới, đoạn bị bỏ xếp theo vị trí ở mốc cũ. Kiểu sinh qua ts-rs. Bổ sung 28/12 ([P-A76](../phieu/P-A76-so-sanh-hai-moc-bo-qua-id-doan.md)): đoạn chỉ khác vì được cấp ID không tính là `changed`; thêm nhóm thứ năm `unchanged`, chỉ có vị trí trước và sau.
 
 ### 5.4. Giao dịch an toàn với tệp ảnh
 

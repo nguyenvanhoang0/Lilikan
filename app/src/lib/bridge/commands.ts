@@ -32,6 +32,8 @@ import {
   libImageImport,
   libImageList,
   libImageRead,
+  tlTimelineAllList,
+  tlTimelineCreate,
   libShelfList,
   libStoryCreate,
   libStoryGet,
@@ -63,6 +65,8 @@ export interface WritingCommands {
   readonly vaultExport: typeof vaultExport;
   readonly vaultJobStatus: typeof vaultJobStatus;
   readonly vaultJobCancel: typeof vaultJobCancel;
+  readonly tlTimelineAllList: typeof tlTimelineAllList;
+  readonly tlTimelineCreate: typeof tlTimelineCreate;
   readonly libShelfList: typeof libShelfList;
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
@@ -111,6 +115,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultExport,
   vaultJobStatus,
   vaultJobCancel,
+  tlTimelineAllList,
+  tlTimelineCreate,
   libShelfList,
   libStoryGet,
   libStoryCreate,

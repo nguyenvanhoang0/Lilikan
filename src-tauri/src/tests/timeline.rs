@@ -447,3 +447,43 @@ fn backup_keeps_scenes_and_arcs() {
     let timeline = &before["timeline"]["timeline_id"];
     assert_eq!(view_of(&target, &f.context, timeline), before);
 }
+
+// Nghiệm thu P-E01: gửi lại, tranh tạo, số cảnh và lỗi ghi.
+#[test]
+fn timeline_shelf() {
+    let f = Fixture::new(ModuleLevel::Basic);
+    let id = op();
+    let req = json!({"op_id":id,"name":"Gió"});
+    let created = f.change("tl_timeline_create", req.clone());
+    assert_eq!(created["timeline"]["timeline_id"], json!(id));
+    assert_eq!(f.change("tl_timeline_create", req), created);
+    assert_eq!(
+        f.change("tl_timeline_create", json!({"name":"Khác"})),
+        created
+    );
+    let scene = f.scene("Một");
+    f.scene("Hai");
+    let list = || f.app.call("tl_timeline_all_list", json!({}));
+    assert_eq!(list()["timelines"][0]["scene_count"], 2);
+    f.change("tl_scene_archive", json!({"scene_id":scene}));
+    let data = list();
+    assert_eq!(data["timelines"][0]["scene_count"], 1);
+    assert_eq!(data["stories"][0]["story_id"], f.story);
+    f.level(ModuleLevel::Off);
+    assert_eq!(
+        f.fail("tl_timeline_create", json!({"name":"Tắt"}))["code"],
+        "module.off"
+    );
+    assert_eq!(list()["timelines"][0]["name"], "Gió");
+}
+
+// Nghiệm thu P-E01: lỗi đọc qua adapter khi chưa có kho.
+#[test]
+fn timeline_shelf_without_session() {
+    let root = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(root.path(), None);
+    assert_eq!(
+        app.invoke("tl_timeline_all_list", json!({})).unwrap_err()["code"],
+        "conflict.state"
+    );
+}

@@ -1,0 +1,121 @@
+# P-E12 · Thuật ngữ bản dịch: bảng theo cặp ngôn ngữ trên kho thật
+
+- **Tạo lúc** 2026-12-28 09:09 (UTC+07:00)
+- **Ảnh hưởng đến** trang Truyện (một lối vào); phiếu nối Chuẩn bị chương và gói ngữ cảnh (dự kiến); [P-B50](P-B50-noi-doi-chieu-ban-dich.md) dùng lại danh sách ngôn ngữ.
+- **Bản sửa của** Không có. Lõi có từ [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), màn vẽ ở A28 từ 22/12, nhưng chưa có lệnh và giao diện (báo cáo định kì 26/12 16:30). Viết theo lệnh chủ dự án 28/12 09:06; sáu dòng «Cần chốt» của A28 trả lời ở Hợp đồng.
+
+- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), [P-B97](P-B97-xuat-markdown-that.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** phiếu nối Chuẩn bị chương và gói ngữ cảnh (dự kiến)
+
+## Mục lục đọc
+
+**13 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E12`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 1–139 | 1–139 | 430 |
+| 2 | `crates/lilikan-core/src/modules/m10_tr/context.rs` | dòng 84–130 | 84–130 | 146 |
+| 3 | `crates/lilikan-core/src/modules/m10_tr/context.rs` | dòng 181–185 | 181–185 | 17 |
+| 4 | `crates/lilikan-core/src/modules/m10_tr/tests/context.rs` | dòng 120–180 | 120–180 | 204 |
+| 5 | `src-tauri/src/translation.rs` | dòng 1–60 | 1–60 | 169 |
+| 6 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 9–49 | 9–49 | 386 |
+| 7 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 50–70 | 50–70 | 349 |
+| 8 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 139–157 | 139–157 | 497 |
+| 9 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 169–191 | 169–191 | 422 |
+| 10 | `app/src/lib/features/journey/register.ts` | dòng 1–11 | 1–11 | 30 |
+| 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 370–390 | 370–390 | 34 |
+| 12 | `app/src/lib/bridge/scope-features.ts` | dòng 1–30 | 1–30 | 168 |
+| 13 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | dòng 35–74 | 35–74 | 631 |
+
+## Mục tiêu
+
+Người dịch «Mùa gió chướng» mở Thuật ngữ bản dịch từ trang Truyện, cặp VI → EN. Thêm «Lão Lục» → «Old Six» kèm hồ sơ Lão Lục: mục mới nằm ở Đề xuất. Bấm Duyệt: sang Đã duyệt, thông báo có Hoàn tác. Sửa cách dịch thành «Old Luc»: mục về Đề xuất để duyệt lại. Đóng app, mở lại: vẫn còn.
+
+## Bất biến
+
+1. **Chỉ duyệt đích danh mới thành Đã duyệt.** Thêm và mọi lần sửa đều đưa về Đề xuất, như lõi đang làm. Kể cả chỉ sửa ghi chú hay gắn hồ sơ.
+2. **Không ghi Wiki.** Tên hồ sơ và tên dịch đọc qua `contracts::wiki`; lệch thì hiện cả hai, không có lệnh chép sang.
+3. **Từ chối không phải xóa.** Không có lệnh xóa cho tác giả. Gỡ hẳn một mục chỉ dùng cho Hoàn tác ngay sau khi thêm, và chỉ khi mục còn ở Đề xuất.
+4. **Đọc không phụ thuộc công tắc.** `lang.term` tắt thì vẫn đọc được, mọi lệnh ghi trả `module.off`. Wiki tắt thì bảng vẫn chạy, phần Wiki ẩn.
+5. **Một bảng một cặp.** Đổi cặp thì đổi cả bảng, số đếm và khối «Hồ sơ chưa có tên»; không trộn.
+6. **Gói đã xuất không đổi** khi thuật ngữ đổi (hồi quy của [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md)).
+
+## Phạm vi sửa
+
+`app/src/lib/features/translation-terms/` (mới: màn, `register.ts`, `register.sample.ts`, `vi.json`), `app/src/lib/features/library/StoryPage.svelte` và `app/src/app/App.svelte` (một liên kết), `app/src/lib/features/translation/` (chỉ dời danh sách ngôn ngữ ra chỗ dùng chung), `app/src/lib/bridge/`, cầu mẫu, `app/tests/`, `docs/phat-trien/no-hinh/P-E12.md`; `crates/lilikan-core/src/modules/m10_tr/terms.rs` và bộ thử, `src-tauri/src/translation.rs`, `main.rs` và bộ thử adapter, kiểu và lệnh TS sinh lại; `docs/phat-trien/hop-dong/lenh_nen_v0.toml`: **chỉ** năm dòng lệnh ở Hợp đồng (phiếu cho phép). Không migration.
+
+[P-B50](P-B50-noi-doi-chieu-ban-dich.md) cũng thêm lệnh ở `translation.rs`; bên gộp sau lấy `main`.
+
+## Thiết kế
+
+`docs/thiet-ke/bang/A28-Thuat-ngu-ban-dich.dc.html`. Khung tạm: dựng từ bản sao, phần hình vào nợ hình.
+
+## Hợp đồng
+
+**Lệnh mới**, tất cả nhận `story_id`:
+
+- `tr_term_list` (`query`): `Req { story_id, pair: { source_lang, target_lang } | null }`. `Res { enabled, wiki_off, pairs, pair, terms }`.
+  - `pairs: [{ source_lang, target_lang, pending, approved, rejected }]`: cặp đã có thuật ngữ, cộng cặp của bản dịch đang liên kết trong Truyện (ngôn ngữ Doc nguồn và Doc dịch của `tr_sources` hiệu lực). Xếp theo mã. `pair` trống thì lấy cặp đầu; không có cặp nào thì trả trống.
+  - `terms: [{ term_id, source_text, target_text, note, status, profile }]` của cặp đó, đủ ba trạng thái, thứ tự như `terms()`. `profile` trống, hoặc `{ profile_id, title, archived, wiki_names }`; `wiki_names` là tên vai `translated` ở ngôn ngữ đích. Hồ sơ đã gộp thì trả tên hồ sơ hiện hành.
+- `tr_term_save` (`mutation`): `Req { op_id, story_id, term_id | null, source_lang, target_lang, source_text, target_text, note, profile_id | null }`, `Res { term_id }`. Thêm mới thì `op_id` là `term_id`; gửi lại cùng nội dung trả ID cũ, khác nội dung thì `conflict.state`. Lỗi trống trường ghi rõ `fields[]` (`source_text`, `target_text`…), nay lõi chưa ghi.
+- `tr_term_status_set` (`mutation`): `Req { story_id, term_id, status }`, ba mã của DDL. Mở rộng `review_term`; «Đưa về đề xuất» dùng lệnh này.
+- `tr_term_remove` (`mutation`): `Req { story_id, term_id }`, chỉ khi còn `pending`, ngoài ra `conflict.state`; không còn thì `notfound.object`.
+- `tr_term_missing_list` (`query`): `Req { story_id, source_lang, target_lang }`, `Res { wiki_off, profiles: [{ profile_id, title }], total }`. Hồ sơ đang dùng của **cả Truyện**, chưa có thuật ngữ nào ở cặp này (kể cả Từ chối) và chưa có tên `translated` ở ngôn ngữ đích; tối đa 200 dòng, theo tên. Chỉ gọi khi mở khối.
+
+Đọc hồ sơ theo lô qua `WikiProvider`; số câu SQL không tăng theo số thuật ngữ. So ngôn ngữ đúng cả mã, như `preview` của gói.
+
+**Trả lời các dòng Cần chốt của A28**
+
+| Câu | Trả lời |
+|---|---|
+| Sửa mục đã duyệt | về Đề xuất, theo lõi; hộp Sửa của mục đã duyệt có câu «Lưu xong, thuật ngữ về Đề xuất.» (ghi Chỗ lệch) |
+| Từ chối về Đề xuất | được, bằng `tr_term_status_set` |
+| Trùng tên gốc trong một cặp | cho lưu; hộp nêu mục đã có và trạng thái, so không phân biệt hoa thường, có phân biệt dấu |
+| Cặp khi chưa có thuật ngữ | từ bản dịch đang liên kết; không có nữa thì hộp Thêm cho chọn hai ngôn ngữ |
+| Khối «Hồ sơ chưa có tên» | hồ sơ của cả Truyện |
+| Mở từ hồ sơ Wiki, lọc theo hồ sơ | để phiếu sau |
+
+**Màn**
+
+- Đăng ký `translation-terms`, `place: "page"`, `needsParams`, mở bằng `#/p/translation-terms?story=<ID>`. A28 đặt ở tab Soạn thảo; tab thật chờ [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), nên phiếu này là trang riêng (ghi Chỗ lệch). Bản mẫu ở `translation-terms-sample`.
+- **Lối vào:** một liên kết ở đầu trang Truyện, cạnh Hành trình viết, chỉ hiện khi `lang.term` bật (`scope-features.ts`). Các lối khác của A28 mục 5 chưa làm.
+- Bảng năm cột, ô Trạng thái kèm số đếm, ô tìm lọc trên màn theo gốc, đích, ghi chú, không phân biệt dấu. Mở trang vào Đã duyệt; chưa có mục đã duyệt thì vào Đề xuất.
+- Hộp Thêm, Sửa giữ `op_id` tới khi thành công hoặc đóng; đang gửi thì nút chính mờ; lỗi thì hộp ở lại, giữ chữ. Danh sách hồ sơ để gắn lấy từ `wiki_profile_list` của Truyện.
+- **Hoàn tác** ở thông báo: thêm → `tr_term_remove`; đổi trạng thái → đặt lại trạng thái cũ; sửa → lưu lại nội dung cũ, rồi đặt lại trạng thái cũ. Bước hai lỗi thì mục ở Đề xuất và báo cần duyệt lại.
+- Hồ sơ ở Lưu trữ: thẻ «đã lưu trữ, không vào gói». Wiki tắt: ẩn cột Hồ sơ Wiki và khối «Hồ sơ chưa có tên»; sửa mục đã gắn hồ sơ thì giữ nguyên hồ sơ đó.
+- `lang.term` tắt mà mở bằng địa chỉ: câu của A28 cho mức Cơ bản, vẫn xem bảng, nút ghi mờ. Kho chỉ đọc: như vậy, kèm dải báo.
+- «Mở hồ sơ» chỉ hiện khi app đã có trang hồ sơ thật ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md)).
+
+## Miền hỗ trợ
+
+- Trong miền: 2.000 thuật ngữ và 3.000 hồ sơ mỗi Truyện; cửa sổ từ 840 px; Telex, VNI; MHT-02, MHT-05, MHT-06.
+- Ngoài miền: gắn hồ sơ Dùng chung của Thư viện (lõi chỉ nhận hồ sơ của Truyện); hai cửa sổ cùng sửa một mục; nhập, xuất bảng thuật ngữ.
+
+## Tiến độ
+
+- [ ] Lõi, năm lệnh, bộ thử lõi và adapter
+- [ ] Ca đỏ của giao diện trên cầu mẫu
+- [ ] Màn, hộp, Hoàn tác, lối vào
+- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca ở Mục tiêu; mở lại kho vẫn còn.
+- [ ] Mười một ca ở mục Ca kiểm của A28, trừ chỗ bảng trên trả lời khác.
+- [ ] Hết hạn chờ khi thêm rồi gửi lại: một mục. Lưu lỗi: hộp còn đủ chữ đã gõ.
+- [ ] Hoàn tác thêm, duyệt, từ chối, sửa; Hoàn tác thêm sau khi mục đã được duyệt: từ chối, mục còn nguyên.
+- [ ] Truyện chưa có thuật ngữ nhưng có một bản dịch VI → EN: có sẵn cặp đó. Không có gì: hộp Thêm cho chọn ngôn ngữ, lưu xong bảng mở đúng cặp mới.
+- [ ] Hồ sơ đã gộp, ở Lưu trữ, đã xóa vĩnh viễn; Wiki tắt; `lang.term` tắt; kho chỉ đọc.
+- [ ] 2.000 thuật ngữ: một lượt gọi lệnh, gõ ở ô tìm không mất ký tự; số câu SQL như khi có 20.
+- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Bộ thử của [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) đạt, không sửa kỳ vọng.
+- [ ] Enter khi đang ghép Telex không gửi hộp; Esc đóng hộp, focus về nút đã mở.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
+- [ ] **Người kiểm:** thêm, duyệt, sửa một thuật ngữ trên app Windows. Cần Truyện bật mức Nâng cao của Đối chiếu bản dịch; app có chỗ bật từ [P-E04](P-E04-noi-bo-cong-cu.md).
+
+## Không làm
+
+Chuẩn bị chương, gói ngữ cảnh; tab trong Soạn thảo, mục ở menu Thêm công cụ, Bảng lệnh, chuột phải ở vùng chọn; lối vào từ hồ sơ Wiki; chép tên về Wiki.
+
+## Bàn giao
+
+Điền trước khi mở PR.

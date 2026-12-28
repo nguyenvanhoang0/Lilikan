@@ -1,6 +1,8 @@
 //! M3 chuyển đầu trước, rồi kiểm trên đồ thị cuối cùng, không phụ thuộc wiki.rel.
 use super::*;
-use crate::contracts::profile_merge::{MergePart, ProfileMerge, ProfileMergeHook};
+use crate::contracts::profile_merge::{
+    MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -60,12 +62,18 @@ fn same_periods(a: &[Span], b: &[Span]) -> bool {
     subset(a, b) && subset(b, a)
 }
 
-fn duplicate(tx: &Transaction, r: &Relation, directed: bool) -> Result<bool, AppError> {
+fn duplicate(
+    tx: &Transaction,
+    r: &Relation,
+    directed: bool,
+    moved: &BTreeSet<Uuid>,
+) -> Result<Option<Uuid>, AppError> {
     let mut q = tx.prepare(
         "SELECT relation_id FROM rel_relations JOIN objects ON object_id=relation_id
          WHERE context_id=?1 AND type_id=?2 AND relation_id<>?3 AND presence='present' AND lifecycle='active'
-         AND ((source_id=?4 AND target_id=?5) OR (NOT ?6 AND source_id=?5 AND target_id=?4))",
+         AND ((source_id=?4 AND target_id=?5) OR (NOT ?6 AND source_id=?5 AND target_id=?4)) ORDER BY relation_id",
     )?;
+    let mut fallback = None;
     for id in q.query_map(
         params![
             r.context.as_bytes(),
@@ -77,11 +85,15 @@ fn duplicate(tx: &Transaction, r: &Relation, directed: bool) -> Result<bool, App
         ],
         |row| uuid(row, 0),
     )? {
-        if same_periods(&r.spans, &load(tx, r.context, id?)?.spans) {
-            return Ok(true);
+        let id = id?;
+        if same_periods(&r.spans, &load(tx, r.context, id)?.spans) {
+            if !moved.contains(&id) {
+                return Ok(Some(id));
+            }
+            fallback.get_or_insert(id);
         }
     }
-    Ok(false)
+    Ok(fallback)
 }
 
 fn endpoints(tx: &Transaction, r: &Relation, a: Uuid, b: Uuid) -> Result<(), AppError> {
@@ -117,6 +129,7 @@ impl ProfileMergeHook for RelationMerge<'_> {
             .collect::<Result<Vec<_>, _>>()?;
         if keys.is_empty() {
             return Ok(MergePart {
+                duplicates: vec![],
                 log: Value::Null,
                 needs_review: vec![],
             });
@@ -136,6 +149,8 @@ impl ProfileMergeHook for RelationMerge<'_> {
             .types;
         let mut changes = vec![];
         let mut archived_ids = BTreeSet::new();
+        let mut duplicates = vec![];
+        let moved = keys.iter().map(|(_, id, _)| *id).collect();
         for (context, id, was_archived) in keys {
             let mut r = load(tx, context, id)?;
             r.spans.sort_by_key(|s| s.id);
@@ -147,12 +162,27 @@ impl ProfileMergeHook for RelationMerge<'_> {
                 r.target = op.destination
             }
             endpoints(tx, &r, r.source, r.target)?;
-            if !was_archived
-                && (r.source == r.target
-                    || duplicate(tx, &r, graph::rules(tx, op.scope_id, r.type_id)?.directed)?)
-                && archived_ids.insert(id)
-            {
-                archive::archive(tx, &operation(op, id, "archive"), &[])?;
+            if !was_archived {
+                let kept = if r.source == r.target {
+                    None
+                } else {
+                    duplicate(
+                        tx,
+                        &r,
+                        graph::rules(tx, op.scope_id, r.type_id)?.directed,
+                        &moved,
+                    )?
+                };
+                if let Some(kept) = kept {
+                    duplicates.push(RelationDuplicate {
+                        context,
+                        archived: id,
+                        kept,
+                    });
+                }
+                if (r.source == r.target || kept.is_some()) && archived_ids.insert(id) {
+                    archive::archive(tx, &operation(op, id, "archive"), &[])?;
+                }
             }
             changes.push(Change {
                 source,
@@ -186,6 +216,7 @@ impl ProfileMergeHook for RelationMerge<'_> {
             }
         }
         Ok(MergePart {
+            duplicates,
             log: serde_json::to_value(changes).map_err(|_| AppError::new("internal.bug"))?,
             needs_review: review.into_iter().collect(),
         })

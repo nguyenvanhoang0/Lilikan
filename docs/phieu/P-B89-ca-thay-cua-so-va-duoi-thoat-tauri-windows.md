@@ -17,7 +17,7 @@
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–71 | 40–71 | 77 |
 | 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 29–43 | 29–43 | 58 |
 | 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 185–232 | 185–232 | 100 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 258 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 252 |
 
 TL điền lại mục lục khi P-B52 gộp.
 
@@ -58,6 +58,10 @@ Số đo trên nhánh #380, hai chuỗi 30 job cùng ảnh Windows: 21/12 (`045d
 ## Hợp đồng
 
 - **Bước 1, chẩn đoán b34:** cho mọi ca gọi `install` (5a, 5b, 5c, 5e, 5f, 5g) ghi trên cùng đồng hồ các mốc gắn listener, WebView2 bắt đầu và kết thúc điều hướng kèm trạng thái, `Finished` của Tauri, IPC của trang, lúc cha thấy marker. Chọn cách sửa theo mốc đầu tiên bị thiếu.
+  - Lấy mốc điều hướng từ sự kiện gốc của WebView2: `NavigationStarting`, `NavigationCompleted` kèm `NavigationId`, `IsSuccess`, `WebErrorStatus` và số thế hệ cửa sổ. Không suy từ Tauri: Wry 0.55.1 phát `Started` từ `ContentLoading` và phát `Finished` cả khi điều hướng lỗi (`src/webview2/mod.rs` dòng 647–668).
+  - Khi quá 15 giây, ghi thêm danh sách tiến trình `msedgewebview2.exe` con (số luồng, thời gian CPU) và ngăn xếp luồng giao diện, trước khi dọn tiến trình.
+- **Giả thuyết cần loại trừ, chưa có bằng chứng ở Lilikan:** tiến trình con WebView2 treo khi nối Crashpad trên Windows Server 2025 (WebView2Feedback #5790, báo ở ô Tìm kiếm của Windows; bản đọc được ngày 04/11 chưa có xác nhận của Microsoft hay hạn vá).
+- **Không nâng Tauri trong phiếu này.** Bản sửa `dataDirectory` bị bỏ qua (tauri #16054) nằm ở 2.13.0. Ở 2.11.6 trường này đặt trong `fixture.rs` không có tác dụng, nhưng thư mục WebView2 vẫn tách theo mã ứng dụng riêng của từng ca. Số đo chỉ ra cần nâng thì báo TL.
 - **Bước 2, sửa** kèm một ca hồi quy tập trung cho đúng mốc đó.
 - **Job lặp:** bỏ điều kiện tên nhánh `lam/P-B52-`, chỉ chạy với PR nháp có `[đo Windows]` ở tiêu đề; đi theo job Tauri (windows-latest) đã tách ở P-C22.
 - **b37** (marker `a-error`) tách sang [P-B93](P-B93-cong-bo-loi-trang-nguyen-tu.md), không chờ phiếu này.

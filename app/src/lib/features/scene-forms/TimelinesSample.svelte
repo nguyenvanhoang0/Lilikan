@@ -1,4 +1,4 @@
-<!-- Nối danh sách Timeline với kho mẫu (phiếu P-B71), xem ở `#/p/timelines`. -->
+<!-- Nối danh sách Timeline với kho mẫu (phiếu P-B71), xem ở `#/p/timelines-sample`. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import { findFeatureView, type FeatureViewProps } from "../../shell/registry";
