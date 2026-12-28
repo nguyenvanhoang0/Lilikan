@@ -66,7 +66,7 @@ use super::{
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        object_registry::{owner_for_kind, read_object},
+        object_registry::read_object,
         package::{PackageScope, identity::record_uuid as uuid},
     },
 };
@@ -305,7 +305,7 @@ impl PreviewRows<'_> {
                 let Some(id) = uuid(row, "id") else { continue };
                 let kind = row["kind"].as_str().unwrap_or_default();
                 let parent = plan.child_parent(kind, id);
-                let independent = parent.is_none() && owner_for_kind(kind).is_some();
+                let independent = plan.independent_module_item(kind, id);
                 if independent {
                     roots.insert(id, (kind, row, Some(codec)));
                     if matches!(

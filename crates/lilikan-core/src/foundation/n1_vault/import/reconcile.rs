@@ -522,6 +522,12 @@ impl<'a> Reconciliation<'a> {
         }
     }
 
+    // Dùng đúng không gian ID khi nhập: loại chỉ có trong sổ của gói cũng có
+    // thể đứng riêng, còn con mượn quyết định của cha dù trùng UUID.
+    pub(super) fn independent_module_item(&self, kind: &str, id: Uuid) -> bool {
+        self.namespace(kind, id) == OBJECTS
+    }
+
     pub(super) fn child_parent(&self, kind: &str, id: Uuid) -> Option<Parent> {
         self.child_parents.get(&(kind, id)).copied()
     }
