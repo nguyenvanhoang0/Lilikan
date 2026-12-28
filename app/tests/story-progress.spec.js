@@ -398,3 +398,26 @@ test("P-E09 · đóng chờ đủ hai việc, một lần gửi lại sau khi đ
     page.locator("[data-feature-frame]").getByRole("listitem"),
   ).toHaveCount(2);
 });
+
+for (const key of ["Escape", "×"])
+  test("R1 · giữ hộp khi lưu " + key, async ({ page }) => {
+    await page.goto(route);
+    const hook = ipc(page);
+    await hook.fail("pubTargetCreate", 1, "db.disk_full", {hold:true});
+    await button(page,"Thêm nơi đăng").click();
+    const dialog=page.getByRole("dialog");
+    await dialog.getByRole("textbox").fill("Blog");
+    await button(dialog,"Thêm").click();
+    await expect.poll(()=>hook.held()).toHaveLength(1);
+    if(key==="Escape") await page.keyboard.press(key);
+    else await dialog.locator(".close").click({force:true});
+    await hook.release("pubTargetCreate",1);
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await expect(dialog.getByRole("textbox")).toHaveValue("Blog");
+    expect(await close(page)).toBe(false);
+    await dialog.getByRole("button",{name:/^(Thêm|Thử lại)$/}).click();
+    await expect(dialog).toHaveCount(0);
+    const calls=(await hook.calls()).filter(c=>c.command==="pubTargetCreate");
+    expect(calls[1].req).toEqual(calls[0].req);
+  });
+

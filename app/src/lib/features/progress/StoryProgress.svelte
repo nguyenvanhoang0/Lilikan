@@ -193,7 +193,7 @@
       try {
         await attempt(create);
       } catch (e) {
-        if (!(e as AppError).retry) throw e;
+        if (!(e as AppError).retry || (e as AppError).code === "db.disk_full") throw e;
         uncertainTarget = true;
         if (manualRetry) throw e;
         await attempt(create);
@@ -250,7 +250,7 @@
     onadd={() => (adding = true)}
   />
 {:else if !error}<LoadingState />{/if}
-<Dialog bind:open={adding} title={t("progress.add_target")}>
+<Dialog busy={saving} bind:open={adding} title={t("progress.add_target")}>
   <TextField
     label={t("progress.target_name")}
     bind:value={name}
