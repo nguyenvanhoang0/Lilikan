@@ -90,10 +90,11 @@ Tạo, sửa, đổi tên, gộp, lưu trữ hồ sơ; tìm hồ sơ ở trang T
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 21/21 mục phiếu**, tiếp tục 5/5, Rust 1/1, TS 1/1. Đọc thêm SO_HUU và quyết định PR #937 để chốt phạm vi, DDL và dữ liệu mẫu để thử phạm vi, B1/A9/A23, README thiết kế và mẫu nợ hình để đối chiếu. Xem thêm phần phân trang wiki_reader, cầu mẫu, App, LibraryPage, LibraryGroups, Tabs, registry, ErrorState và bộ thử để nối lệnh, nhớ tab và kiểm đường về.
+- **Đã đọc 6/6 mục bước + 21/21 mục phiếu**. Đọc thêm quyết định PR #937, WikiBrowseView.svelte, live.ts và wiki-live.spec.js để nối bộ nhớ theo kho với ca B1, commands.rs để đối chiếu wiki.v1. Khi rebase đối chiếu sample-commands.ts, register.ts và feature-views.spec.js để giữ dữ liệu cùng thứ tự tab của main.
 - **Đã xong** Đọc một tập theo chủ sở hữu trước khi cắt trang, một khóa xuyên kho, giữ wiki.v1. Danh mục bỏ Truyện lưu trữ. Danh sách và trang đọc được khi Wiki tắt. Theo TL, sửa M2, bổ sung đúng hai trường ở UNUSED_FIELDS của Bảng lệnh và nhớ tab trong LibraryGroups theo kho. Tab mất thì về Bản thảo. Không đổi API vỏ.
-- **Kiểm** Rust 2.997 đạt, 7 bỏ qua trước khi nhập main. fmt, Clippy, SQLite, hợp đồng, mọi check_*.py, pnpm check/lint/format:check/build, 410 ca Node đạt. 112 ca Playwright liên quan đạt, gồm Bảng lệnh thường và 300 hồ sơ. Cầu mẫu 500 Truyện, 5.000 hồ sơ, 10 lượt, 1.387 ms từ tải trang tới ô lọc. CI Linux và Windows xanh trên bd757b94.
+- **Bất biến B1** Quay lại hiện ngay phần đã đọc, Thử lại, đúng hàng và vị trí cuộn. Đọc lỗi không thay bản đầy đủ bằng phần thiếu. Đổi kho bỏ cả dữ liệu lẫn lỗi. Khi Wiki tắt, danh sách vẫn đọc được, tìm tên trả `contract.provider_off`.
+- **Kiểm** Trong app chạy `pnpm exec playwright test -c /tmp/wiki.config.mjs wiki-live -g 'B1 '` với Vite cục bộ. Trước sửa, giữ lượt 3 không thấy “500 hồ sơ”, hai ca kề xanh. Sau sửa, 3/3 xanh, hàng giữ tiêu điểm cả sau khi đủ 501. Rust 3.216 đạt, 7 bỏ qua. fmt, Clippy, năm lệnh Python, pnpm check/lint/format:check, 414 ca Node và 89 ca Playwright liên quan đều đạt, gồm Bảng lệnh thường và 300 hồ sơ. Cầu mẫu 500 Truyện, 5.000 hồ sơ, 10 lượt, 1.387 ms tới ô lọc.
 - **Chỗ lệch bản sao** B1/A9/A23 bản 1798123671-83e7. Giữ token P-B65, thêm cột nguồn, nhãn 216 thay 200 px, thẻ đệm 12 × 16 và bo 8 thay 10 × 14 và bo 10 px. Không vẽ trích dẫn, thao tác ghi, trạng thái tắt vì hợp đồng đọc. [Nợ hình](../phat-trien/no-hinh/P-B47.md).
-- **Còn mở** Người kiểm Windows và duyệt hình. Ca focus Xuất Markdown lỗi cả trên main với Chromium 156 cục bộ, CI đạt.
-- **Tiêu hao** 3 lượt làm. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Còn mở** Người kiểm Windows và duyệt hình. Kết quả CI xem trên PR.
+- **Tiêu hao** 4 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Không còn.
