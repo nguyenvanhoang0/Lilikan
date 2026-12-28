@@ -8,10 +8,11 @@ use std::{
 use serde_json::json;
 
 use super::{
-    ExitAttempt, ExitProbe, RELEASE_SLOT, WRITER_HOLD_ENTERED, close_reading,
+    ExitAttempt, ExitProbe, HOLD_SETUP, RELEASE_SLOT, TestChild, VAULT_OPENED, WRITER_HOLD_ENTERED,
+    close_clock, close_reading,
     desktop_wait::{LIMIT, WINDOWS_WEBVIEW_STARTUP_LIMIT},
-    hard_limit_attempt, simulated_exit, try_exercise_exit_with_return, wait_for_ready,
-    window_child_command,
+    hard_limit_attempt, read_close_marker, setup_stages, simulated_exit,
+    try_exercise_exit_with_return, wait_for, wait_for_ready, window_child_command,
 };
 
 /// Số lần dựng ca tiêm lỗi `release-slot`, theo Quyết định TL 28/12.
@@ -215,6 +216,29 @@ fn b52_hold_reached_or_a_late_exit_is_never_rebuilt() {
         let (outcome, calls, log) = reach_hold_from(vec![first, held(Ok(true))]);
         assert!(outcome.is_ok_and(|(_, result)| result == expected));
         assert_eq!((calls, log.as_str()), (1, ""));
+    }
+}
+
+// Nghiệm thu P-B52, Bất biến 2: con đứng trước READY thì nhật ký nêu đoạn cuối đã qua.
+#[test]
+fn b52_setup_stages_name_the_last_step_before_ready() {
+    let directory = tempfile::tempdir().unwrap();
+    fs::create_dir(directory.path().join("vault-files")).unwrap();
+    let launched = close_clock();
+    let _child = TestChild(
+        window_child_command(directory.path(), HOLD_SETUP)
+            .stdout(std::process::Stdio::null())
+            .spawn()
+            .unwrap(),
+    );
+    wait_for(|| read_close_marker(&directory.path().join(VAULT_OPENED)).is_some());
+    let stages = setup_stages(directory.path(), launched);
+    for evidence in [
+        "b16.harness-started=Some(",
+        "b16.vault-opened=Some(",
+        "b16.run-recorded=None",
+    ] {
+        assert!(stages.contains(evidence), "missing {evidence}: {stages}");
     }
 }
 

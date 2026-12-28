@@ -10,13 +10,13 @@ use std::{
 
 use super::clock;
 
-pub(super) const DEBUGGER: &str = "LILIKAN_B52_STACK_DEBUGGER";
+pub(in crate::tests) const DEBUGGER: &str = "LILIKAN_B52_STACK_DEBUGGER";
 pub(super) const STACK_CONTROL: &str = "LILIKAN_B52_STACK_CONTROL";
 
 // Ngân sách của công cụ ngoài, độc lập với hạn của fixture.
 const CAPTURE_LIMIT: Duration = Duration::from_secs(10);
 
-pub(super) fn begin(debugger: OsString, pid: u32, started: Duration) -> JoinHandle<()> {
+pub(in crate::tests) fn begin(debugger: OsString, pid: u32, started: Duration) -> JoinHandle<()> {
     let test = thread::current().name().map(str::to_owned);
     let controlled = std::env::var_os(STACK_CONTROL).is_some();
     thread::spawn(move || {

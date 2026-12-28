@@ -31,6 +31,10 @@ const DATA_DIR: &str = "LILIKAN_TEST_B16_DATA";
 const READY: &str = "b16.ready";
 const CLOSE_ARMED: &str = "b16.close-armed";
 const FIXTURE_ENTERED: &str = "b16.fixture-entered";
+const HARNESS_STARTED: &str = "b16.harness-started";
+const VAULT_OPENED: &str = "b16.vault-opened";
+const RUN_RECORDED: &str = "b16.run-recorded";
+const HOLD_SETUP: &str = "b52-hold-setup";
 #[cfg(windows)]
 const WEBVIEW_REQUESTED: &str = "b16.webview-requested";
 #[cfg(windows)]
@@ -328,7 +332,14 @@ fn b16_window_child() {
         return run_busy_native_close(state, &control);
     }
     let harness = Harness::start(state);
+    publish_close_marker(&directory.join(HARNESS_STARTED));
     assert_eq!(harness.open_vault()["status"], "opened");
+    publish_close_marker(&directory.join(VAULT_OPENED));
+    if mode == HOLD_SETUP {
+        loop {
+            thread::park();
+        }
+    }
     wait_for(|| {
         rusqlite::Connection::open_with_flags(
             directory.join("diagnostics.sqlite3"),
@@ -341,6 +352,7 @@ fn b16_window_child() {
         })
         .is_ok_and(|runs| runs == 1)
     });
+    publish_close_marker(&directory.join(RUN_RECORDED));
     if mode == "late-receipt" {
         // Mẫu lặp vẫn chiếm chỗ trong hàng đợi thật. Ghi lần đầu trước hạn
         // đóng để khi mở chỗ chỉ giao dịch kết cục cần ghi dữ liệu mới.
@@ -676,6 +688,29 @@ fn read_close_marker(path: &Path) -> Option<Duration> {
     return desktop_clock::read(path);
     #[cfg(not(windows))]
     path.is_file().then(close_clock)
+}
+
+/// Mốc của đoạn từ vào fixture tới `READY`, µs từ lúc sinh con.
+fn setup_stages(directory: &Path, launched: Duration) -> String {
+    [HARNESS_STARTED, VAULT_OPENED, RUN_RECORDED, QUEUE_PAUSED]
+        .map(|name| {
+            let path = directory.join(name);
+            // Mốc hàng đợi chỉ là tệp rỗng, không mang giờ.
+            let at = read_close_marker(&path).map(|at| at.saturating_sub(launched).as_micros());
+            format!("{name}={:?} exists={}", at, path.is_file())
+        })
+        .join(", ")
+}
+
+/// Lấy ngăn xếp của con còn sống khi quá hạn `READY`, trước khi `TestChild` dọn nó.
+#[cfg(windows)]
+fn capture_late_child(child: &mut Child, launched: Duration) {
+    use super::reopen::stack;
+    if let Some(debugger) = std::env::var_os(stack::DEBUGGER)
+        && child.try_wait().unwrap().is_none()
+    {
+        stack::begin(debugger, child.id(), launched).join().unwrap();
+    }
 }
 
 struct StartupMarkers {
@@ -1983,7 +2018,12 @@ fn try_exercise_exit_with_return(
         || read_close_marker(&markers.ready),
         || markers.snapshot(&mut child.0, &mut startup_progress),
     )
-    .unwrap_or_else(|error| panic!("{error}"));
+    .unwrap_or_else(|error| {
+        let stages = setup_stages(directory.path(), launched);
+        #[cfg(windows)]
+        capture_late_child(&mut child.0, launched);
+        panic!("{error}\nsetup stages: {stages}")
+    });
     if trace_hold {
         writeln!(
             io::stderr().lock(),

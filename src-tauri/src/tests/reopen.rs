@@ -16,7 +16,7 @@ mod process;
 mod process_test;
 mod replacement;
 mod replacement_fixture;
-mod stack;
+pub(super) mod stack;
 use super::incident::desktop_wait as wait;
 use wait::WINDOWS_WEBVIEW_STARTUP_LIMIT;
 
