@@ -363,7 +363,7 @@ test.describe("situations", () => {
     await button(panel(page), "Chương sau").click();
     await expect(sceneTitles(page)).toHaveText(["Đèn tắt bên sông"]);
 
-    await open(page, "timelines", "state=read_only");
+    await open(page, "timelines-sample", "state=read_only");
     await expect(page.getByText(READ_ONLY)).toHaveCount(1);
     await expect(button(frame(page), "+ Timeline")).toBeDisabled();
     await row(page, "Lịch sử vùng sông nước").click();
@@ -378,7 +378,7 @@ test.describe("situations", () => {
     await expect(panel(page).getByRole("button")).toHaveCount(0);
     await selectParagraph(page, 1);
     await expect(bar(page)).toBeHidden();
-    await open(page, "timelines", "state=off");
+    await open(page, "timelines-sample", "state=off");
     await expect(frame(page)).toContainText(OFF);
     await expect(frame(page).getByRole("button")).toHaveCount(0);
   });
@@ -386,7 +386,7 @@ test.describe("situations", () => {
   test("loading keeps the tools and shows the waiting line", async ({
     page,
   }) => {
-    for (const view of ["scene-panel", "timelines"]) {
+    for (const view of ["scene-panel", "timelines-sample"]) {
       await open(page, view, "state=loading");
       await expect(frame(page).getByRole("status").first()).toBeVisible();
       await expect(page.locator("[data-scene], [data-timeline]")).toHaveCount(
@@ -396,9 +396,9 @@ test.describe("situations", () => {
   });
 });
 
-test.describe("timelines", () => {
+test.describe("timelines-sample", () => {
   test("independent timelines can be created many times", async ({ page }) => {
-    await open(page, "timelines");
+    await open(page, "timelines-sample");
     const before = await rows(page).count();
     for (const name of ["Biên niên làng Bến Gió", "Mùa nước cũ"]) {
       await openNewTimeline(page);
@@ -419,7 +419,7 @@ test.describe("timelines", () => {
   });
 
   test("a story that has a Timeline can only be opened", async ({ page }) => {
-    await open(page, "timelines");
+    await open(page, "timelines-sample");
     await openNewTimeline(page);
     await nameField(page, "Tên").fill("Thêm một");
     await expect(button(dialog(page), "Tạo")).toBeEnabled();
@@ -446,7 +446,7 @@ test.describe("timelines", () => {
   });
 
   test("creating for a free story blocks a second one", async ({ page }) => {
-    await open(page, "timelines");
+    await open(page, "timelines-sample");
     await openNewTimeline(page);
     await chooseStory(page, "Nhà ga cuối tuyến");
     await nameField(page, "Tên").fill("Chuyến tàu");
@@ -461,7 +461,7 @@ test.describe("timelines", () => {
   test("creating the first Timeline moves focus to the header button", async ({
     page,
   }) => {
-    await open(page, "timelines", "state=first");
+    await open(page, "timelines-sample", "state=first");
     await button(frame(page), "+ Timeline").focus();
     await page.keyboard.press("Enter");
     await dialog(page).getByRole("radio", { name: "Độc lập" }).click();
@@ -475,7 +475,7 @@ test.describe("timelines", () => {
   test("Escape returns focus to the button that opened the dialog", async ({
     page,
   }) => {
-    await open(page, "timelines", "state=first");
+    await open(page, "timelines-sample", "state=first");
     await expect(frame(page)).toContainText("Chưa có Timeline nào.");
     await openNewTimeline(page);
     await page.keyboard.press("Escape");
@@ -562,7 +562,7 @@ test.describe("geometry", () => {
   });
 
   test("the owner label of a Timeline is a filled pill", async ({ page }) => {
-    await open(page, "timelines");
+    await open(page, "timelines-sample");
     const owner = rows(page).first().locator(".owner");
     await expect(owner).toHaveCSS("border-top-width", "0px");
     await expect(owner).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -594,7 +594,7 @@ test.describe("geometry", () => {
     await check(frame(page));
     await openCreate(page);
     await check(dialog(page));
-    await open(page, "timelines");
+    await open(page, "timelines-sample");
     await openNewTimeline(page);
     await check(dialog(page));
     await page.keyboard.press("Escape");

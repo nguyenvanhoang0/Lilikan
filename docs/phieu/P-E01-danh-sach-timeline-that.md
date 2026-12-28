@@ -69,8 +69,8 @@ Trong app thật, tác giả mở Thư viện › Timeline: thấy Timeline củ
 ## Tiến độ
 
 - [ ] Ca dùng đọc, hai lệnh và bộ thử adapter
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Nối danh sách và hộp tạo
+- [x] Ca đỏ của giao diện trên cầu mẫu
+- [x] Nối danh sách và hộp tạo
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
@@ -78,12 +78,12 @@ Trong app thật, tác giả mở Thư viện › Timeline: thấy Timeline củ
 - [ ] Ca ở Mục tiêu; mở lại kho vẫn còn.
 - [ ] 500 Truyện: một lượt gọi lệnh khi mở màn; số câu lệnh SQL như khi có 5 Truyện (được bật tính năng `trace` của `rusqlite` cho bộ thử để đếm).
 - [ ] Số cảnh đúng khi có cảnh ở Lưu trữ; Truyện ở Lưu trữ không có trong cả hai danh sách.
-- [ ] Hết hạn chờ rồi gửi lại: một Timeline. Lưu lỗi: hộp còn tên đã gõ.
+- [x] Hết hạn chờ rồi gửi lại: một Timeline. Lưu lỗi: hộp còn tên đã gõ.
 - [ ] Timeline tắt ở Thư viện mà Truyện bật, và ngược lại; kho chỉ đọc; kho chưa có Truyện; `library_context_id` trống.
-- [ ] Enter khi đang ghép Telex không gửi hộp.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Enter khi đang ghép Telex không gửi hộp.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** tạo một Timeline trên app Windows, đóng app rồi mở lại. Cần kho tạo sau khi [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) gộp: kho mới hiện nay tắt Timeline và app chưa có chỗ bật.
+- [ ] **Người kiểm:** tạo một Timeline trên app Windows, đóng app rồi mở lại. Cần kho tạo sau khi [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) gộp: kho mới hiện nay tắt Timeline và app chưa có chỗ bật. (chờ người kiểm)
 
 ## Không làm
 

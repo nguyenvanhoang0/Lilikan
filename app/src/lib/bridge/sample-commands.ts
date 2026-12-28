@@ -5,6 +5,8 @@
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
+import type { TlTimeline } from "../types/gen/TlTimeline";
+import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
 import type { LibImageImportRes } from "../types/gen/LibImageImportRes";
 import type { LibraryImage } from "../types/gen/LibraryImage";
@@ -92,6 +94,7 @@ interface SampleDoc {
 }
 
 interface SampleState {
+  timelines?: TlTimeline[];
   milestones?: JourMilestone[];
   pins?: string[];
   stories: SampleStory[];
@@ -652,7 +655,98 @@ export function sampleCommands(
     if (!item) fail("notfound.object");
     return item;
   }
+
+  function timelines(): TlTimeline[] {
+    return (state.timelines ??= SAMPLE_WORKSPACE.tl_timelines.flatMap(
+      ({ context_id, timeline_id, name }) => {
+        const story = state.stories.find((s) => s.context_id === context_id);
+        return story
+          ? [
+              {
+                context_id: story.context_id,
+                timeline_id,
+                name,
+                kind: "story" as const,
+              },
+            ]
+          : [];
+      },
+    ));
+  }
   const commands: WritingCommands = {
+    tlTimelineAllList: () =>
+      libraryRead(() => {
+        const stories = state.stories.map(({ story, context_id }) => ({
+          story_id: story.story_id,
+          title: story.title,
+          context_id,
+        }));
+        const byTitle = (a: string | null, b: string | null) => {
+          if (a === b) return 0;
+          if (a === null || b === "") return -1;
+          if (b === null || a === "") return 1;
+          const left = foldVi(a),
+            right = foldVi(b);
+          return left === right ? 0 : left < right ? -1 : 1;
+        };
+        stories.sort(
+          (a, b) =>
+            byTitle(a.title, b.title) || a.story_id.localeCompare(b.story_id),
+        );
+        const rows = timelines().map((timeline) => {
+          const owner = stories.find(
+            (s) => s.context_id === timeline.context_id,
+          );
+          return {
+            ...timeline,
+            story_id: owner?.story_id ?? null,
+            story_title: owner?.title ?? null,
+            scene_count: SAMPLE_WORKSPACE.tl_scenes.filter(
+              (s) =>
+                s.context_id === timeline.context_id &&
+                (s.timeline_id === timeline.timeline_id ||
+                  (timeline.kind === "story" && s.timeline_id === null)) &&
+                s.planning_code !== "cut",
+            ).length,
+          };
+        });
+        return {
+          enabled: true,
+          library_context_id: SAMPLE_WORKSPACE.library_context_id,
+          stories,
+          timelines: rows.sort(
+            (a, b) =>
+              byTitle(a.story_title, b.story_title) ||
+              a.timeline_id.localeCompare(b.timeline_id),
+          ),
+        };
+      }),
+    tlTimelineCreate: async ({ op_id, context_id, name }) =>
+      once(op_id, () => {
+        if (options.readOnly) fail("vault.read_only");
+        const independent = context_id === SAMPLE_WORKSPACE.library_context_id;
+        if (
+          !independent &&
+          !state.stories.some((s) => s.context_id === context_id)
+        )
+          fail("notfound.object");
+        const rows = timelines();
+        const found = rows.find(
+          (t) =>
+            t.context_id === context_id &&
+            (!independent || t.timeline_id === op_id),
+        );
+        if (found) return { timeline: found };
+        const timeline: TlTimeline = {
+          context_id,
+          timeline_id: op_id,
+          name,
+          kind: independent ? "standalone" : "story",
+        };
+        if (independent) rows.unshift(timeline);
+        else rows.push(timeline);
+        return { timeline };
+      }),
     jourSessionList: ({ from_day, through_day, filter }) =>
       libraryRead(() => ({
         sessions: SAMPLE_WORKSPACE.act_sessions
