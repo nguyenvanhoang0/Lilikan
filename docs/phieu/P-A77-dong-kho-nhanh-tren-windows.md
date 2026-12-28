@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B54](P-B54-vong-doi-worker-tim-kiem.md) (đường đóng phiên), [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md), [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) (nhóm ca b33 dùng cùng đường đóng), [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md).
 - **Bản sửa của** Không có. Tách từ số đo ca 7 của [P-B54](P-B54-vong-doi-worker-tim-kiem.md) (PR #484, 28/12). Mẫu đo dẫn tới phiếu này có giữ luồng 500 ms nên chưa đạt điều kiện tách đặt trước đó; chủ dự án đồng ý tách riêng 28/12 09:15 vì chỗ chậm ở N1.
 
-- **Làn** A · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md), [P-C23](P-C23-rut-ngan-bo-thu-loi-windows.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
