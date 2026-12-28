@@ -119,9 +119,9 @@ Màn nhập gói; tên mục ở bản xem trước ([P-A64](P-A64-xem-truoc-goi
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 23/23 mục phiếu, 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của phiếu, mẫu PR, quyết định trên #953. Tra điểm gọi trong N1 import (apply, reconcile, resume), trait codec, archive và jobs để xác định chủ, ID kho và điểm ngắt. Tra bộ thử Wiki, M4 exchange và incoming để dựng gói và kiểm Arc.
-- **Đã xong** N1 giữ nguyên copy_source_id, thêm copy_origin và verify_import theo TL. Wiki đổi phạm vi và ID con, dùng ánh xạ cả lô khi nạp và hậu kiểm. Nhật ký chỉ giữ trường đã chép, chuyển hướng đúng cả khi chỉ chép nguồn gộp. Không đổi định dạng gói.
-- **Kiểm** 16 bài thử phủ 13 ca. Mã cũ đỏ cả 13 ca. Điều kiện 1 đạt trên bản thử tạm M4 trước và sau sửa N1. Mở lại kho, Arc gốc giữ hai Cảnh, Arc theo Truyện trỏ hai Cảnh mới, chép riêng không mang thành viên. Điều kiện 2 đạt. Ca 7 trơn chạm lần ngắt thứ hai trên mã cũ, ca có bí danh bị chặn trước đó. Sau sửa, lô Wiki đã bền khi job chưa xong, ID con kể cả lựa chọn tự đặt giữ nguyên khi tiếp tục và khớp chạy liền cùng kho, gói, job. Ca 8 hai job có ID tách biệt, gốc nguyên. Cargo fmt, Clippy, cargo test (3.008 đạt, 7 bỏ qua), bộ Python và ba lệnh pnpm đạt. Quick check hết 900 giây ở cargo test, lượt đầy đủ riêng đạt.
-- **Còn mở** CI trên #953. P-A75 xử lý M1, M4 và nhật ký liên mô-đun.
-- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Đã đọc 6/6 mục bước + 23/23 mục phiếu**. Đọc thêm báo cáo R1 và quyết định trên #953, hai tệp copies.rs của Wiki để lần theo chỗ nạp và hậu kiểm, phần đổi lifecycle.rs trên main để kiểm ảnh hưởng của rebase.
+- **Đã xong** N1 giữ copy_source_id, thêm copy_origin và verify_import. Wiki ánh xạ ID con và nhật ký theo cả lô. Mỗi nguồn gộp chỉ có một đích. Nếu chỉ chép hồ sơ giữ lại, cả nạp và hậu kiểm loại chuyển hướng và nhật ký thuộc nguồn cũ. Chép riêng nguồn vẫn trỏ đích cũ. Chép cả hai tạo chuyển hướng riêng và hoàn tác chỉ đổi bản sao.
+- **Kiểm** R1 chạy `cargo test -p lilikan-core --lib package_tests::copies::review_kept_only` trước sửa, đỏ với `db.integrity` do trùng `wiki_redirects.from_profile_id`. Sau sửa, `cargo test -p lilikan-core --lib package_tests::copies` đạt 17/17, gồm R1 mở lại kho có ba hồ sơ, một đường Ông Sáu → Hạnh gốc, một nhật ký gốc. Đã kiểm đích xóa vĩnh viễn và hoàn tác. Hai điều kiện kế hoạch đạt. Arc theo Truyện giữ hai Cảnh mới, Arc chép riêng không mang thành viên. Ca 7 ngắt sau commit Wiki khi job chưa xong, ID con khớp lượt chạy liền. Ca 8 hai job tách biệt, gốc nguyên. Cargo fmt, Clippy, cargo test (3.073 đạt, 7 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt.
+- **Còn mở** CI và duyệt lại #953. P-A75 phụ trách M1, M4 và nhật ký liên mô-đun.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
 - **Câu hỏi cho chủ dự án** Không có.
