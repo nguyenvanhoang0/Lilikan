@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-25 10:39 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện; mọi màn có mô-đun bật tắt được.
-- **Bản sửa của** Không có. Phiếu nối của [P-B84](P-B84-bo-cong-cu-cua-truyen.md). Mô phỏng #830 thấy app không có chỗ nào bật mô-đun. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #858, chủ dự án đồng ý 15:37: cách viết của Truyện mới, đường lấy lệnh, trạng thái chờ của bản xem trước. Sửa 26/12 (TL) theo mô phỏng #909, chủ dự án đồng ý 08:30: lệnh đọc riêng `cfg_tools_get`, bỏ tính năng đã nhớ sau khi áp hoặc hoàn tác, chỗ đặt ca chung.
+- **Bản sửa của** Không có. Phiếu nối của [P-B84](P-B84-bo-cong-cu-cua-truyen.md). Mô phỏng #830 thấy app không có chỗ nào bật mô-đun. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #858, chủ dự án đồng ý 15:37: cách viết của Truyện mới, đường lấy lệnh, trạng thái chờ của bản xem trước. Sửa 26/12 (TL) theo mô phỏng #909, chủ dự án đồng ý 08:30: lệnh đọc riêng `cfg_tools_get`, bỏ tính năng đã nhớ sau khi áp hoặc hoàn tác, chỗ đặt ca chung. Xét lại sau khi bật công cụ thêm 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080).
 
 - **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #909 đã duyệt 26/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md) ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp #911, [P-B84](P-B84-bo-cong-cu-cua-truyen.md) đã gộp #822); **Mở khóa** —
@@ -58,6 +58,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ cô
 - **Áp** gửi `stamp` của bản xem trước; `conflict.stale` thì hiện dải «Tải lại» như `?case=stale`. Mất kết quả thì hộp giữ nguyên, bấm Áp lại gửi cùng `op_id`; đổi thao tác thì `op_id` mới. **Hoàn tác** gọi lõi với phạm vi và `op_id` đã nhớ ở thông báo, cả khi tác giả đã đổi Phạm vi; `conflict.state` thì báo «Công cụ đã đổi tiếp, không hoàn tác được».
 - **Đang xem một Quyển** thì đọc thêm Truyện để biết mục nào «Khác Truyện»; không suy từ nguồn của từng giá trị.
 - **Sau khi áp hoặc hoàn tác thành công,** gọi `invalidate()` không kèm phạm vi của `bridge/scope-features.ts`, vì đổi ở Truyện hay Thư viện còn ảnh hưởng các Quyển. Màn đang mở và các màn khác đọc lại khi được mở; không cần tải lại app.
+- **Xét lại:** áp hoặc hoàn tác làm một công cụ bật lên thì adapter gọi hàm xét lại cả kho của [P-A84](P-A84-diem-noi-chung-cua-lenh.md) sau khi lượt đổi đã xong; phiếu đó chưa gộp thì ghi vào Còn mở, bên gộp sau nối.
 - **Kho chỉ đọc:** xem được, mọi nút ghi mờ.
 - **Bản mẫu** còn xem được ở `#/p/toolset-sample` với các tình huống của P-B84; ca của P-B84 đổi đường dẫn.
 

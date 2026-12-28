@@ -1,27 +1,30 @@
-# P-E31 · Trang soạn hồ sơ Wiki: mục, trường và phần viết trên kho thật
+# P-E31 · Trang soạn hồ sơ Wiki: mục và trường trên kho thật
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 2, 3.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 2, 3. TL tách 29/12 theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079): phần viết bài sang [P-E53](P-E53-viet-bai-o-muc-ho-so.md), để phiếu này không phải chờ [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1079 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-K07](P-K07-bai-viet-cua-muc-wiki.md), [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E31`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**8 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E31`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–110 | 1–110 | 416 |
-| 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 1–60 | 1–60 | 198 |
+| 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–330 | 1–330 | 1.322 |
+| 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 60–260 | 60–260 | 489 |
 | 3 | `app/src/lib/features/wiki-edit/leave-guard.ts` | dòng 1–32 | 1–32 | 183 |
 | 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 100–109 | 100–109 | 374 |
-| 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 1–90 | 1–90 | 1.010 |
+| 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 125–159 | 125–159 | 1.525 |
+| 6 | `app/src/lib/features/wiki-edit/profile.ts` | dòng 21–49 | 21–49 | 119 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 127–190 | 127–190 | 245 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 10–40 | 10–40 | 127 |
 
 ## Mục tiêu
 
-Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», điền Nghề nghiệp, viết hai đoạn ở mục Tổng quan, thêm trường tự đặt «Tên con đò». Đóng app mở lại đủ cả.
+Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», chọn Giới tính, thêm trường tự đặt «Tên con đò» rồi điền «Mùa Nước», bỏ mục «Ngoại hình» rồi thêm lại. Đóng app mở lại đủ cả.
 
 ## Phạm vi sửa
 
@@ -30,15 +33,19 @@ Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», điền Ngh
 ## Hợp đồng
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
-- Lệnh: `wiki_section_*`, `wiki_attribute_set`, `wiki_definition_*`, `wiki_option_list` ([P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md)). ID trường lấy từ lõi, không từ `sample.ts`.
-- Bài viết của mục: mỗi mục một Doc ([P-K07](P-K07-bai-viet-cua-muc-wiki.md), A15 §4), mở bằng `DocEditor` và đường lưu có sẵn, không lưu riêng. Cả cửa sổ chỉ có một quyền sửa: chỉ mục đang có con trỏ là sửa được, các mục khác chỉ đọc; sang mục khác thì lưu xong mới chuyển quyền, theo thứ tự ở Bất biến 2 của P-B95, kể cả khi Chương đang mở ở Soạn thảo. Tạo Doc khi con trỏ vào ô trống, giữ chữ trong ô tới khi Doc mở xong; rời đi mà chưa gõ thì để Doc rỗng, lần sau dùng lại.
-- Trường lưu từng cái khi rời ô; lỗi hiện dưới ô, giữ chữ vừa gõ.
-- Rời trang khi còn chữ chưa lưu: `leave-guard` hỏi một lần.
+- Lệnh: `wiki_profile_get`; `wiki_section_*`; `wiki_attribute_set`; `wiki_definition_list`, `wiki_definition_create` (chỉ có hai); `wiki_option_list`, `wiki_option_add` ([P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md)). ID trường lấy từ lõi, không từ `sample.ts`.
+- **Màn thật là `page`** lấy ID gốc; bản mẫu đổi thành `wiki-edit-sample`. A15 mở hồ sơ thành tab của Soạn thảo: ghi Chỗ lệch, [P-E49](P-E49-cong-cu-o-khung-phu.md) đưa vào khung sau. Lối vào là nút «Soạn» ở trang hồ sơ.
+- **Ô nhập theo năm kiểu:** chữ, số, ngày, lựa chọn, tham chiếu hồ sơ. Màn mẫu mới có ô chữ. Chỗ bấm «+ Mục nhỏ» ở cuối mỗi mục lớn, «+ Trường» ở cuối danh sách trường.
+- Trường lưu từng cái khi rời ô; mỗi hàng giữ một `attribute_id` từ lần rời ô đầu, gửi lại không sinh hàng thứ hai. Lỗi hiện dưới ô, giữ chữ vừa gõ. Đọc lại hồ sơ không ghi đè ô còn chữ chưa lưu.
+- Rời trang: lưu ô đang gõ rồi đi, như Soạn thảo; chỉ hỏi khi lưu lỗi.
+- **Ẩn, không để nút chết, ghi Chỗ lệch:** Trích dẫn, mục viết tại chỗ và Tách thành hồ sơ, Ẩn trường, trường «từ Quan hệ» và trường tự tính. Lõi chưa ghi được những thứ này.
+- «Cách soạn» (Bản thảo, Điền trường) nhớ trong lần mở app, chưa thêm thiết lập.
+- Phần bài viết của mục chỉ hiện chữ «Chưa viết bài ở đây» tới khi có [P-E53](P-E53-viet-bai-o-muc-ho-so.md).
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; hồ sơ 18 mục, 40 trường.
-- **Ngoài miền:** trường theo mốc ([P-E44](P-E44-noi-wiki-x-timeline.md)); ảnh trong mục.
+- **Ngoài miền:** viết bài ở mục ([P-E53](P-E53-viet-bai-o-muc-ho-so.md)); hai khung cùng một hồ sơ ([P-E49](P-E49-cong-cu-o-khung-phu.md)); trường theo mốc ([P-E44](P-E44-noi-wiki-x-timeline.md)); ảnh trong mục.
 
 ## Tiến độ
 
@@ -49,9 +56,10 @@ Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», điền Ngh
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu; ẩn mục rồi hiện lại còn dữ liệu.
-- [ ] Gõ Telex chữ đầu ở mục trống khi lệnh tạo chậm hoặc lỗi: còn đủ chữ. Sang mục khác khi đang gõ: hai bài đủ chữ.
-- [ ] Lưu một trường lỗi không làm mất trường khác.
-- [ ] Hai khung trong một cửa sổ cùng mở một hồ sơ: một khung sửa, khung kia chỉ đọc phần viết.
+- [ ] Lưu một trường lỗi không làm mất trường khác; hai trường ghi liền, một trường lỗi: ô kia giữ chữ.
+- [ ] Trường số nhận chữ: báo dưới ô, chữ vừa gõ còn.
+- [ ] Hết hạn chờ rồi gửi lại: một hàng giá trị, một mục nhỏ.
+- [ ] Dời, bỏ, thêm lại mục lớn có mục nhỏ bên trong.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 

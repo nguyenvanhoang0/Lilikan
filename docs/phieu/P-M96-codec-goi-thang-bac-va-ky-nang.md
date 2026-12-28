@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, nhập gói; [P-E36](P-E36-lenh-tauri-quan-he.md).
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 6. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 6. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Tên hàm đổi ID con sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075).
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md), [P-M55](P-M55-cay-ky-nang.md); **Mở khóa** lệnh ghi bậc và kỹ năng ở [P-E36](P-E36-lenh-tauri-quan-he.md)
@@ -47,7 +47,7 @@ Truyện có hệ «Cảnh giới tu luyện», Hạnh giữ Trúc Cơ từ Chư
 
 ## Hợp đồng
 
-- Cài `PackageCodec`, `RestoreCodec` theo khuôn [P-M84](P-M84-codec-goi-quan-he.md), gồm `remap_import_record` cho ID con khi Sao chép cả Truyện ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md)) và hai phương thức xem trước của [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md).
+- Cài `PackageCodec`, `RestoreCodec` theo khuôn [P-M84](P-M84-codec-goi-quan-he.md), đổi ID con khi Sao chép cả Truyện ngay trong `load_import`, so lại ở `verify_import`, dùng `copy_origin` như `m02_wiki/package/copies.rs` ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md)) và hai phương thức xem trước của [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md).
 - Hai loại đối tượng mới: `rel_rank_system` (kèm các bậc), `rel_skill_tree` (kèm kỹ năng, điều kiện). Lần giữ bậc và kỹ năng đã học theo quyết định của **người giữ**, như Bất biến 5 của [P-M85](P-M85-codec-goi-du-kien-theo-moc.md).
 - Bỏ chỗ từ chối của [P-M84](P-M84-codec-goi-quan-he.md); gói cũ không có hai loại này vẫn nhập được.
 - Mã bậc, mã kỹ năng chữ cũ giữ nguyên.

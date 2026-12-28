@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Ô hai khung cùng một hồ sơ nhận từ P-E31, mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md), [P-E19](P-E19-timeline-va-arc-that.md); **Mở khóa** —
@@ -47,6 +47,7 @@
 
 ## Nghiệm thu
 
+- [ ] Hai khung cùng mở một hồ sơ: một khung sửa, khung kia chỉ đọc phần viết ([P-E53](P-E53-viet-bai-o-muc-ho-so.md)).
 - [ ] Đi hết Mục tiêu bằng bàn phím; focus về đúng chỗ đang viết.
 - [ ] Sửa hồ sơ ở khung Phụ khi khung chính đang gõ: hai nơi lưu độc lập.
 - [ ] Bố cục có màn đã gỡ khỏi app: mở được, bỏ khung đó.

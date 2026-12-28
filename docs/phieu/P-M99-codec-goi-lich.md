@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, nhập gói; lệnh Lịch.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 3, 4, 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 3, 4, 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Tên hàm đổi ID con sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075).
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M89](P-M89-gio-cua-canh.md), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) ([P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md)
@@ -50,7 +50,7 @@ Truyện có lịch Âm dương đã chỉnh, 7 cảnh có giờ, 3 sự kiện 
 
 ## Hợp đồng
 
-- Cài `PackageCodec`, `RestoreCodec` theo khuôn [P-M84](P-M84-codec-goi-quan-he.md), gồm `remap_import_record` cho ID con khi Sao chép cả Truyện ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md)) và hai phương thức xem trước của [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md).
+- Cài `PackageCodec`, `RestoreCodec` theo khuôn [P-M84](P-M84-codec-goi-quan-he.md), đổi ID con khi Sao chép cả Truyện ngay trong `load_import`, so lại ở `verify_import`, dùng `copy_origin` như `m02_wiki/package/copies.rs` ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md)) và hai phương thức xem trước của [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md).
 - Đối tượng: `cal_calendar` (kèm bậc, tên gọi, khu vực), `cal_event` (kèm chỗ đặt, lần kể). Theo Truyện: dòng thời gian, mốc gốc. **Giờ của cảnh** khai cha là cảnh, theo quyết định của từng cảnh.
 - **Quan hệ thứ tự** là bản ghi riêng theo Truyện, mỗi cặp một hàng, vì nó thuộc cả hai sự kiện. Hai bên khác nhau thì giữ bản máy, trừ khi tác giả lấy bản gói cho cả hai sự kiện. Ghép vào làm khép vòng thì `conflict.state` kèm ID, không ghi gì.
 - Mang đủ cột của `cal_namings`, gồm `leap_after` và `name` thêm ở `0002_calendar.sql`.

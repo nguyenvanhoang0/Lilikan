@@ -49,7 +49,7 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 
 ## Hợp đồng
 
-- Lệnh mới `wiki_merge_preview` (query): số chỗ chuyển theo mô-đun, danh sách mục sẽ vào Cần đối chiếu, số bài viết sẽ chuyển và số bài thành mục nhỏ ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), khi đã gộp), và một **dấu trạng thái** của hai hồ sơ. `wiki_profile_merge`, `wiki_merge_undo` mới có tên trong danh mục: phiếu này làm cả kiểu `Req`, `Res`, adapter, với đủ điểm nối của M3, M6, M7. Hàm gộp của lõi nhận thêm dấu đã xem và so **trong cùng giao dịch ghi**; gửi lại cùng `op_id` trả kết quả cũ trước khi so dấu.
+- Lệnh mới `wiki_merge_preview` (query): số chỗ chuyển theo mô-đun, danh sách mục sẽ vào Cần đối chiếu, số bài viết sẽ chuyển và số bài thành mục nhỏ ([P-K09](P-K09-gop-ho-so-co-bai-viet.md), khi đã gộp), và một **dấu trạng thái** của hai hồ sơ. `wiki_profile_merge`, `wiki_merge_undo` mới có tên trong danh mục: phiếu này làm cả kiểu `Req`, `Res`, adapter, với đủ điểm nối của M3, M6, M7. Hàm gộp của lõi nhận thêm dấu đã xem và so **trong cùng giao dịch ghi**; gửi lại cùng `op_id` trả kết quả cũ trước khi so dấu.
 - Xem trước và gộp thật dùng chung luật; bộ thử so hai bên.
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Chưa có tên cho `needs_review` thì ghi loại và số lượng, không hiện ID.

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 04:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang soạn hồ sơ ([P-E31](P-E31-noi-trang-soan-ho-so.md)); sao lưu.
-- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). A15 §4 đã chốt «một Doc nhỏ cho mỗi mục lớn của hồ sơ, có revision như bản thảo», nhưng kho chưa có chỗ lưu. TL sửa theo mô phỏng [#1067](https://github.com/nguyenvanhoang0/Lilikan/pull/1067) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 3, 4, 10. 
+- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). A15 §4 đã chốt «một Doc nhỏ cho mỗi mục lớn của hồ sơ, có revision như bản thảo», nhưng kho chưa có chỗ lưu. TL sửa theo mô phỏng [#1067](https://github.com/nguyenvanhoang0/Lilikan/pull/1067) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 3, 4, 10. Vòng 2 [#1077](https://github.com/nguyenvanhoang0/Lilikan/pull/1077): TL chốt nốt, không cần vòng nữa.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1067 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1077 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K07`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**13 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K07`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,6 +22,10 @@
 | 7 | `crates/lilikan-core/src/modules/m01_idea/lifecycle.rs` | dòng 19–47 | 19–47 | 142 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 153–169 | 153–169 | 77 |
 | 9 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 463–520 | 463–520 | 252 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 152–196 | 152–196 | 172 |
+| 11 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 665–712 | 665–712 | 200 |
+| 12 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 73–82 | 73–82 | 64 |
+| 13 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 192–215 | 192–215 | 71 |
 
 ## Mục tiêu
 
@@ -31,9 +35,9 @@ Hồ sơ Ông Sáu có mục «Tổng quan», «Tính cách và động cơ» v�
 
 1. **Mỗi (hồ sơ, mục) tối đa một Doc,** loại `body`. Mục chưa viết thì không có Doc.
 2. **Chủ Doc là hồ sơ.** Ngữ cảnh: `main` của Truyện chứa hồ sơ; hồ sơ Dùng chung thì ngữ cảnh Thư viện. Ví dụ hồ sơ Dùng chung mở từ hai Truyện vẫn là một bài.
-3. **Bỏ mục chỉ ẩn** (A15): Doc và chữ giữ nguyên; thêm lại mục đã ẩn thì hiện lại. Ẩn, hiện, dời được **cả mục lớn** (nay chỉ mục nhỏ làm được, mục lớn trả `notfound.object`). Đổi thứ tự mục không đụng Doc.
+3. **Bỏ mục chỉ ẩn** (A15): Doc và chữ giữ nguyên; thêm lại mục đã ẩn thì hiện lại. Ẩn, hiện, dời được **cả mục lớn** (nay chỉ mục nhỏ làm được, mục lớn trả `notfound.object`). Thêm lại thì mục về vị trí cũ, không theo `position` gửi lên. Ẩn mục lớn không đổi cờ của mục nhỏ bên trong, nhưng `list_sections(false)` bỏ mục nhỏ có cha đang ẩn. Đổi thứ tự mục không đụng Doc; dời mục lớn không xáo vị trí mục nhỏ.
 4. **Vòng đời đi theo hồ sơ** như nội dung ý đi theo ý: lượt Lưu trữ gồm hồ sơ và mọi bài của nó, kể cả bài của mục đang ẩn; `restore_profile` nhận đúng tập đó; xóa vĩnh viễn thì bài đi cùng, không còn Doc mồ côi. Hồ sơ ở Lưu trữ thì không lưu được bài.
-5. **Không lẫn với bản văn:** Doc này không vào danh sách Chương, bản thảo, không vào Viết tiếp và danh sách mở gần nhất: `n3_editor/resume.rs` bỏ qua Doc loại `body`, kể cả khi mở ở khung chính (chỉ khung chính có quyền sửa nên màn không né được). Số tiếng, phút của Truyện: [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) lo ở adapter.
+5. **Không lẫn với bản văn:** Doc này không vào danh sách Chương, bản thảo, không vào Viết tiếp và danh sách mở gần nhất, không thành một dòng riêng ở trang Lưu trữ. `n3_editor/resume.rs` **không ghi** lần mở, khung chính và điểm cấp không gian cho Doc loại `body` (mỗi không gian chỉ có một hàng, lọc lúc đọc thì đã mất Chương trước đó); điểm cấp Doc vẫn ghi để mở lại đúng con trỏ. Áp kể cả khi mở ở khung chính (chỉ khung chính có quyền sửa nên màn không né được). Số tiếng, phút của Truyện: [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) lo ở adapter.
 6. **Tạo một lần.** Hai lượt tạo cùng mục: lượt sau nhận Doc đã có. Gửi lại cùng `op_id`: kết quả cũ; cùng `op_id` cho mục khác: `conflict.state` (N3 lấy `op_id` làm ID Doc nên phải kiểm trước).
 7. **Mục nhỏ tự tạo cũng có bài,** mỗi mục một Doc (A15, «Mục Wiki trên thanh công cụ»). «Mục con» ở A15 §4 là thứ khác: một dòng trong trường danh sách như Năng lực, không có bài.
 8. `wiki_profiles.body_doc_id` (một Doc cho cả hồ sơ) để trống, không dùng; không xóa cột.
@@ -46,7 +50,7 @@ Hồ sơ Ông Sáu có mục «Tổng quan», «Tính cách và động cơ» v�
 | 2 | Tạo bài cho mục chưa thêm vào hồ sơ; mục lạ | `input.invalid`, trường `section_code` |
 | 3 | Tạo hai lần khác `op_id`; gửi lại cùng `op_id` | cùng một Doc |
 | 4 | Bỏ mục lớn rồi thêm lại; dời mục lớn, mục nhỏ lên xuống | bài còn, đúng mục |
-| 5 | Hồ sơ vào Lưu trữ khi bài đang mở; khôi phục hồ sơ có ba bài, một bài của mục đang ẩn | lưu trả `notfound.archived`; khôi phục đủ ba bài, lưu được |
+| 5 | Hồ sơ vào Lưu trữ khi bài đang mở; khôi phục hồ sơ có ba bài, một bài của mục đang ẩn | trang Lưu trữ có đúng một hàng cho hồ sơ, `counts` không tính bài; lưu trả `notfound.archived`; khôi phục đủ ba bài, lưu được |
 | 6 | Hồ sơ Dùng chung mở từ hai Truyện | một Doc |
 | 7 | Mở bài ở khung chính, gõ, rồi hỏi Viết tiếp và danh sách mở gần nhất | không có bài của hồ sơ; vẫn dẫn về Chương trước đó |
 | 8 | Tắt `wiki.prof`: tạo; đọc | `module.off`; theo luật đọc hồ sơ sẵn có |
@@ -54,26 +58,28 @@ Hồ sơ Ông Sáu có mục «Tổng quan», «Tính cách và động cơ» v�
 | 10 | Có bài viết mà sao lưu | từ chối, nêu lý do, tới khi có P-K08 (không bỏ qua lặng lẽ) |
 | 11 | Hồ sơ 18 mục | số câu SQL khi đọc không tăng theo số mục |
 | 12 | Cùng `op_id`, mục khác | `conflict.state`, không có Doc mồ côi |
-| 13 | Sao chép một hồ sơ Dùng chung có bài; gộp khi nguồn có bài | `conflict.state` cả hai |
-| 14 | Xóa vĩnh viễn hồ sơ (bộ thử) | không còn Doc của bài |
+| 13 | Sao chép hồ sơ có bài, nguồn ở Thư viện và ở Truyện khác; gộp khi nguồn có bài | `conflict.state` cả ba |
+| 14 | Xóa vĩnh viễn hồ sơ (bộ thử) | Doc của mọi bài là `purged_stub`, đọc và lưu trả `notfound.*`, như Ý tưởng |
+| 15 | Lưu trữ một ý tưởng có nội dung, mở trang Lưu trữ | một hàng cho ý, không có hàng bản thảo không tên |
+| 16 | Ẩn mục lớn có hai mục nhỏ, một mục đã ẩn từ trước; hiện lại | cả ba không hiện; hiện lại thì mục ẩn từ trước vẫn ẩn |
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/workspace/m02_wiki/` (một migration mới) và tệp sinh, tệp mẫu đi kèm; `crates/lilikan-core/src/modules/m02_wiki/` (gồm `section.rs`, `profile.rs`, `lifecycle/`, `copy.rs`, `shared_stamp.rs`) và bộ thử; `n3_editor/resume.rs` chỉ để bỏ qua Doc `body` (phiếu cho phép). Phần khác của N3 chỉ gọi qua API công khai. Không lệnh Tauri.
+`docs/phat-trien/sqlite/workspace/m02_wiki/` (một migration mới) và tệp sinh, tệp mẫu đi kèm; `crates/lilikan-core/src/modules/m02_wiki/` (gồm `section.rs`, `profile.rs`, `lifecycle/`, `copy.rs`, `shared_stamp.rs`) và bộ thử; `n3_editor/resume.rs` chỉ để bỏ qua Doc `body`; `n2_library/archive_list.rs` chỉ để bỏ Doc loại `body` khỏi danh sách **và** số đếm, chữa luôn lỗi sẵn có của Ý tưởng (phiếu cho phép cả hai). Phần khác của N3 chỉ gọi qua API công khai. Không lệnh Tauri.
 
 ## Hợp đồng
 
 - Migration thêm `body_doc_id BLOB REFERENCES docs (doc_id)` vào `wiki_sections`, kèm chỉ mục duy nhất khi có giá trị.
 - `create_section_body(vault, op_id, profile_id, section_code, now)` trả `doc_id`; Doc rỗng, revision đầu do N3 cấp. Lưu chữ về sau đi đường `ed_doc_save` có sẵn.
 - `ProfileSection` của lõi có thêm `body_doc_id`; `Res` của lệnh đọc để P-K08.
-- `set_subsection_hidden`, `move_subsection` nhận cả mục lớn; hai lệnh `wiki_section_hidden_set`, `wiki_section_move` đã có tên nên không thêm lệnh. `add_catalog_section` với mục đang ẩn thì hiện lại.
+- `set_subsection_hidden` nhận cả mục lớn. Dời mục lớn đi đường chung `section::change` với `Change::Move(None)`, tức `wiki_section_move` để trống `parent_code`; mục lớn mà gửi `parent_code` thì `input.invalid`; `move_subsection` giữ chữ ký. Hai lệnh `wiki_section_hidden_set`, `wiki_section_move` đã có tên nên không thêm lệnh. `add_catalog_section` với mục đang ẩn thì hiện lại.
 - Dấu thay đổi của hồ sơ Dùng chung (`shared_stamp.rs`) xét cả bài của mục.
-- Gộp hồ sơ, Sao chép Truyện, sao lưu ở [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md). Trong lúc chờ: gộp hai hồ sơ mà bên nguồn có bài, hoặc sao chép một hồ sơ Dùng chung có bài vào Truyện, thì `conflict.state`; sao lưu thì mã sẵn có mà codec Wiki trả cho hồ sơ không đọc được, nêu hồ sơ và mục. Không đường nào bỏ chữ lặng lẽ.
+- Gộp hồ sơ, Sao chép Truyện, sao lưu ở [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md). Trong lúc chờ: gộp hai hồ sơ mà bên nguồn có bài, hoặc sao chép một hồ sơ có bài vào Truyện (nguồn là Thư viện **hay** Truyện khác), thì `conflict.state`; sao lưu thì `io.unreadable`, nêu hồ sơ và mục, đặt ở `collect_dependencies` (đặt ở `read_profile` thì lượt nhập vào kho có bài cũng hỏng). Không đường nào bỏ chữ lặng lẽ.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; hồ sơ 18 mục, bài 20.000 tiếng.
-- **Ngoài miền:** tìm chữ nằm trong bài của hồ sơ (bộ chiếu Wiki chỉ có tên, bí danh; phiếu sau); chữ gán vào trường (gạch liền, gạch đứt); mục viết tại chỗ và Tách thành hồ sơ riêng; ảnh trong bài.
+- **Ngoài miền:** xóa hẳn chữ của Doc đã xóa vĩnh viễn khỏi tệp kho (việc chung của N3, N4); tìm chữ nằm trong bài của hồ sơ (bộ chiếu Wiki chỉ có tên, bí danh; phiếu sau); chữ gán vào trường (gạch liền, gạch đứt); mục viết tại chỗ và Tách thành hồ sơ riêng; ảnh trong bài.
 
 ## Tiến độ
 

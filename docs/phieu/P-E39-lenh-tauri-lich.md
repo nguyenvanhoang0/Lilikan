@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Lịch, Timeline, Cần xử lý.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080).
 
 - **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M99](P-M99-codec-goi-lich.md), [P-M97](P-M97-bo-lich-dang-dung.md) ([P-M46](P-M46-lich-hu-cau-co-ban.md) đã gộp); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
+- **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md), [P-M99](P-M99-codec-goi-lich.md), [P-M97](P-M97-bo-lich-dang-dung.md) ([P-M46](P-M46-lich-hu-cau-co-ban.md) đã gộp); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
 
 ## Mục lục đọc
 
@@ -24,7 +24,7 @@ Cửa sổ thật tạo lịch từ mẫu, đổi một ngày thành 20 giờ, g
 
 ## Phạm vi sửa
 
-`src-tauri/src/calendar.rs` (mới), `main.rs`; `library.rs`, `timeline.rs`, `import_export.rs` và tệp chứa lệnh bật tắt công cụ: chỉ để nối điểm nối nêu ở Hợp đồng; bộ thử adapter; `crates/lilikan-core/src/modules/m05_cal/` thêm kiểu Req, Res, hàm đặt lại bản chụp lịch và `op_id` cho `create_calendar`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+`src-tauri/src/calendar.rs` (mới), `main.rs`; tệp điểm nối chung của P-A84; bộ thử adapter; `crates/lilikan-core/src/modules/m05_cal/` thêm kiểu Req, Res, hàm đặt lại bản chụp lịch và `op_id` cho `create_calendar`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
 
 ## Hợp đồng
 
@@ -35,7 +35,7 @@ Cửa sổ thật tạo lịch từ mẫu, đổi một ngày thành 20 giờ, g
 - Sự kiện và mốc gốc: `cal_event_*`, `cal_origin_get`, `cal_origin_set`; TL ghi đủ tên theo hàm của [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) khi mở phiếu.
 - `cal_rebuild` trả bản chụp mẫu, bậc, tên gọi trước đó; `cal_rebuild_undo` đặt lại đúng bản chụp trong một giao dịch, lịch đã đổi sau đó thì `conflict.state` (TL 29/12). Tên lịch, tên bậc trống: `input.invalid`, `required`.
 - `cal_convert` nhận tối đa 500 mốc hai chiều, để màn không tự quy đổi.
-- **Điểm nối của mô-đun:** đăng ký hai điểm nối và hàm xét lại giờ của [P-M89](P-M89-gio-cua-canh.md) ở mọi lệnh dời, Lưu trữ, khôi phục Chương, Quyển, cảnh; gọi hàm xét lại khi bật lại công tắc và sau khi nhập gói. Phiếu lệnh nào của M5, M6, M7 gộp trước thì dựng **một** danh sách điểm nối chung ở adapter, phiếu sau thêm vào đó.
+- **Điểm nối của mô-đun:** thêm hai điểm nối và hàm xét lại giờ của [P-M89](P-M89-gio-cua-canh.md) vào danh sách chung của [P-A84](P-A84-diem-noi-chung-cua-lenh.md), nếu ở đó chưa có. Không sửa N2, M4.
 - Lỗi nhập trả đúng trường và lý do của lõi.
 
 ## Miền hỗ trợ
