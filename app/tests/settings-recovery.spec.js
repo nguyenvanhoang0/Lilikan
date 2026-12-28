@@ -194,3 +194,72 @@ test("B2 two unanswered attempts finish and allow the next choice", async ({
   ]);
   for (const n of [1, 2]) await ipc.release("cfgLocalSet", n);
 });
+
+for (const vault of ["A", "B"]) {
+  for (const order of [
+    [1, 2],
+    [2, 1],
+  ]) {
+    test(`C1 late successes ${order.join(",")} preserve the newer theme in ${vault}`, async ({
+      page,
+    }) => {
+      await freezePageClock(page);
+      const ipc = sampleIpc(page.evaluate.bind(page));
+      for (const n of [1, 2]) await ipc.hold("cfgLocalSet", n);
+      await page.evaluate(() => globalThis.fixture.choose("nga"));
+      for (const n of [1, 2]) {
+        await expect.poll(ipc.held).toHaveLength(n);
+        await page.clock.runFor(PARAMS.luu.cho_ket_qua_toi_da);
+      }
+      await page.evaluate(async (vault) => {
+        const f = globalThis.fixture;
+        await f.prefs.drain();
+        if (vault === "B") {
+          await f.open(vault);
+          await f.prefs.load();
+        }
+        f.choose("dark");
+        await f.prefs.drain();
+      }, vault);
+      const [first, retry, last] = await writes(ipc);
+      expect(retry).toEqual(first);
+      expect(last.op_id).not.toBe(first.op_id);
+      const theme = () =>
+        page.evaluate(async () => {
+          const f = globalThis.fixture;
+          const { value } = await f.commands.cfgLocalGet({
+            key: "ui.theme",
+            target: null,
+          });
+          return [f.current.theme, value];
+        });
+      expect(await theme()).toEqual(["dark", "dark"]);
+      for (const n of order) {
+        await ipc.release("cfgLocalSet", n);
+        await expect
+          .poll(
+            async () =>
+              (await ipc.calls()).find(
+                (c) => c.command === "cfgLocalSet" && c.callNumber === n,
+              )?.done,
+          )
+          .toBe(true);
+        expect.soft(await theme()).toEqual(["dark", "dark"]);
+      }
+      await page.evaluate(async (vault) => {
+        const f = globalThis.fixture;
+        await f.open(vault);
+        await f.prefs.load();
+      }, vault);
+      expect(await theme()).toEqual(["dark", "dark"]);
+      if (vault === "B") {
+        await page.evaluate(async () => {
+          const f = globalThis.fixture;
+          await f.open("A");
+          await f.prefs.load();
+        });
+        expect(await theme()).toEqual(["nga", "nga"]);
+      }
+    });
+  }
+}
