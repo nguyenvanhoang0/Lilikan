@@ -70,6 +70,7 @@
   "world_time.method.world": "Thời gian thế giới",
   "world_time.preview": "Tức là {time}.",
   "world_time.save": "Lưu",
+  "world_time.tab": "Thời gian thế giới",
   "world_time.title": "Timeline theo thời gian thế giới",
   "world_time.toast.cleared": "Đã xóa giờ của cảnh «{title}».",
   "world_time.toast.saved": "Đã lưu giờ của cảnh «{title}».",

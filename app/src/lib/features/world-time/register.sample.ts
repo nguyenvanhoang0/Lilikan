@@ -6,7 +6,8 @@ export default [
   {
     id: "world-time",
     place: "tab",
-    titleKey: "world_time.title",
+    // Menu thêm tab đã có «Timeline»; nhãn ngắn để hai mục không lẫn nhau.
+    titleKey: "world_time.tab",
     order: 73,
     component: WorldTimeSample,
   },

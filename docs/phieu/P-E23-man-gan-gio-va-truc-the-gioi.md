@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** ⋯ › Gắn thời gian… của cảnh; việc Thiếu giờ ở Cần xử lý; phiếu nối lệnh lịch về sau.
 - **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1029](https://github.com/nguyenvanhoang0/Lilikan/pull/1029). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Nửa sau của hàng 8B-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Theo chốt của chủ dự án 28/12 16:34 về giờ của cảnh.
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1029 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1029 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md) đã gộp); **Mở khóa** nối màn Lịch (dự kiến)
 
 ## Mục lục đọc
@@ -64,16 +64,16 @@ A25 mục 1–2 cho hộp gọn; A16 mục 3–4 cho các ô nhập và trục (
 
 ## Nghiệm thu
 
-- [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
-- [ ] Gắn giờ cho «Đèn tắt bên sông» xong thì cảnh trước nó («Lời hẹn ở bến») cũng hết báo và lấy cuối 400.200.
-- [ ] Ngày 30 của tháng 29 ngày báo dưới ô; hai cảnh trùng giờ đếm đủ; tỉ lệ thật với bảy cảnh vẫn bấm được từng cảnh sau khi phóng.
-- [ ] Phút 0, phút −1, phút 1.440 hiện đúng chữ.
-- [ ] Mọi câu của «Cuối để trống» và cảnh báo cuối trước đầu hiện đúng cảnh.
-- [ ] `many`: kéo và phóng không giật thấy rõ, chỉ vẽ phần đang thấy; ghi số đo.
-- [ ] `world_only` không có dấu vết của lịch.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
-- [ ] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
+- [x] Gắn giờ cho «Đèn tắt bên sông» xong thì cảnh trước nó («Lời hẹn ở bến») cũng hết báo và lấy cuối 400.200.
+- [x] Ngày 30 của tháng 29 ngày báo dưới ô; hai cảnh trùng giờ đếm đủ; tỉ lệ thật với bảy cảnh vẫn bấm được từng cảnh sau khi phóng.
+- [x] Phút 0, phút −1, phút 1.440 hiện đúng chữ.
+- [x] Mọi câu của «Cuối để trống» và cảnh báo cuối trước đầu hiện đúng cảnh.
+- [x] `many`: kéo và phóng không giật thấy rõ, chỉ vẽ phần đang thấy; ghi số đo.
+- [x] `world_only` không có dấu vết của lịch.
+- [x] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
+- [x] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR, không commit; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
@@ -86,13 +86,13 @@ Lệnh thật; cách nhập khác hai cách trên; kéo cảnh trên trục; nh�
 
 - **Đã đọc** 12/12 mục bước, 1/1 mục TS, 7/7 mục phiếu, báo cáo mô phỏng #1029. Đọc thêm: CSS `.lh-*` của A16 (kích thước khối); `Dialog`, `Dropdown`, `SegmentedControl`, `TextField` và màn `features/timeline` (dùng lại, theo khuôn); Hợp đồng Đọc của P-M89 (tên `end_reason`).
 - **Đã xong** Màn mẫu `#/p/world-time`: trục, danh sách, hộp Gắn thời gian, đủ tình huống ở Hợp đồng. Trục tự giữ vị trí nhìn thay vì cuộn gốc, vì ở tỉ lệ thật phóng tới từng phút thì dài hơn bề rộng tối đa của trình duyệt.
-- **Kiểm** 11 ca hàm thuần, 24 ca Playwright. Màn mới nên không có mã cũ để chạy đỏ; thay vào đó làm hỏng 14 chỗ của mã, ca tương ứng đều đỏ (danh sách ở PR). Số đo `many`: một lượt kéo với 3.000 cảnh tốn trung vị 0,3 ms, p95 khoảng 6 ms script và bố cục, chưa tính vẽ; dưới 60 chấm và 30 hàng trong DOM.
+- **Kiểm** Bộ kiểm ở AGENTS.md; chạy bằng root nên ba ca `p_c13_*` về tệp chỉ đọc đỏ, chạy lại bằng người dùng thường thì đạt. 11 ca hàm thuần, 24 ca Playwright. Màn mới nên không có mã cũ để chạy đỏ; thay vào đó làm hỏng 14 chỗ của mã, ca tương ứng đều đỏ (danh sách ở PR). Số đo `many`: một lượt kéo với 3.000 cảnh tốn trung vị 0,3 ms, p95 khoảng 6 ms script và bố cục, chưa tính vẽ; dưới 60 chấm và 30 hàng trong DOM.
 - **Dữ liệu mẫu** Bảy cảnh coi như đã viết, «Chờ nước xuống» là dự kiến, thêm «Sáng trên bến» và «Bên kia sông» trùng giờ; ngưỡng 3 ngày. Giờ ngoài bảng báo «Bản mẫu chỉ có lịch Âm dương năm 1–3».
 - **Chỗ lệch bản sao**
   - Hộp (A25 mục 1): Đầu và Cuối nằm cùng lúc thay nút chọn Biên, để thấy ngay giờ cuối và cảnh báo; bỏ Thời lượng, Độ chính xác, Bậc, Phần, các cách nhập khác. Mỗi bậc là ô gõ thay nút − +.
   - Bảng cảnh (A16 mục 3): hộp nổi thay khối mở trong hàng; đứng dưới trục; bỏ «Việc cần làm» và khối đặt ngưỡng.
   - Trục (A16 mục 4): bỏ chọn Trục ngang, mạch cảnh, nhãn khoảng cách xa, khối chi tiết (bấm chấm là mở hộp); thêm Phóng to, Thu nhỏ, chấm gộp vuông. Cảnh dự kiến ghi «–» vì chưa có thứ tự kể.
-- **Còn mở** Người kiểm xem hình trên Windows; [nợ hình](../phat-trien/no-hinh/P-E23.md). Phiếu nối thay `sample.ts`, `sample-rules.ts`; hai giá trị `planned`, `timeline_off` của `EndReason` là của màn, lõi chưa trả.
+- **Còn mở** Nhãn tab là «Thời gian thế giới», tiêu đề trong màn giữ đủ «Timeline theo thời gian thế giới»: menu thêm tab đã có mục «Timeline». Người kiểm xem hình trên Windows; [nợ hình](../phat-trien/no-hinh/P-E23.md). Phiếu nối thay `sample.ts`, `sample-rules.ts`; hai giá trị `planned`, `timeline_off` của `EndReason` là của màn, lõi chưa trả.
 - **Tiêu hao** Hạn mức không hiện. 1 phiên; ngữ cảnh không có số đo, ước lượng đã vượt mốc 150k (riêng phần đọc gần chạm mốc), vẫn làm nốt để khỏi đọc lại từ đầu ở phiên khác.
 
 **Câu hỏi cho TL**
