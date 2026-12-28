@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `ver_compare`; màn so sánh của [P-B82](P-B82-cot-phien-ban-va-so-sanh.md); phiếu nối cột Phiên bản (dự kiến).
 - **Bản sửa của** Không có. [P-A08](P-A08-don-lich-su-va-so-sanh.md). Báo cáo định kì 28/12 03:30 mục 1: việc này được dặn ở Bàn giao [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) và ở 15 §4 nhưng chưa phiếu nào nhận. Chủ dự án đồng ý 28/12 08:38.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A08](P-A08-don-lich-su-va-so-sanh.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) đã gộp); **Mở khóa** phiếu nối cột Phiên bản (dự kiến, cùng P-B56)
 
 ## Mục lục đọc
