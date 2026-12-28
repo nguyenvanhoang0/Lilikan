@@ -119,7 +119,7 @@ Cột công cụ ([P-B48](P-B48-noi-timeline-canh.md)); thanh trạng thái và 
 
 ## Bàn giao
 
-**Trạng thái:** chờ duyệt vòng 2, PR #834. Đã đọc 16/16. Bảng ca → bộ thử ở thân PR; trả lời vòng 1 ở bình luận PR.
+**Trạng thái:** chờ duyệt vòng 3, PR #834. Đã đọc 16/16. Bảng ca → bộ thử ở thân PR; trả lời vòng 1, 2 ở bình luận PR. Vòng 2 chỉ sửa bộ thử: hai ca ở `studio-frames.spec.js` chờ vùng viết nhận tiêu điểm rồi mới gõ.
 
 **Đã có**
 
@@ -148,4 +148,4 @@ Cột công cụ ([P-B48](P-B48-noi-timeline-canh.md)); thanh trạng thái và 
 
 **Câu hỏi cho TL:** không còn.
 
-**Tiêu hao:** 5 phiên; không đọc được % hạn mức.
+**Tiêu hao:** 6 phiên; không đọc được % hạn mức.

@@ -106,6 +106,7 @@ test("case 1: taking the edit right saves the old chapter once before the new on
   ]);
   expect(JSON.stringify(steps[0].req.content)).toContain("Vừa gõ.");
   expect(steps[1].req).toMatchObject({ is_main_pane: true });
+  await expect(text(page, "Mười một")).toBeFocused();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" Sang đây.");
   await expect(text(page, "Mười một")).toContainText("Sang đây.");
@@ -800,6 +801,8 @@ test("a main copy that cannot take the right back is not shown as being edited",
     "true",
   );
   await expect(left.getByRole("button", { name: "Thử lại" })).toHaveCount(0);
+  // Tiêu điểm tới vùng viết ở khung vẽ kế tiếp, sau khi `contenteditable` đã bật: gõ trước lúc đó thì mất chữ.
+  await expect(left.locator(".ProseMirror")).toBeFocused();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" Lại.");
   await expect(left.locator(".ProseMirror")).toHaveText(
