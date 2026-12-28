@@ -123,15 +123,12 @@ Migration `m05_cal/0002` chạy trên kho có hoặc không có hàng `m05_cal`;
 Lệnh Tauri và giao diện Lịch (8B-7, 8B-8); gắn giờ cho cảnh và cuối suy ra (8B-2); sự kiện, mốc gốc của Truyện (8B-3); bỏ lịch đang dùng (8B-4); `lich.v1` thật và nhãn hiển thị (8B-5); codec gói (8B-6); Nâng cao (sáu bước, `tl.calx`, `tl.warp`); trình kiểm tra lịch.
 
 ## Bàn giao
-- **Đã đọc 6/6 mục bước + 10/10 mục phiếu** (sửa góp ý). Bắt đầu 12/12, Rust 1/1, tiếp tục 5/5. Đọc thêm n1_vault/storage/mod.rs dòng 847–872 để đối chiếu lỗi trigger. Đọc thêm A16 dòng 1498 lấy hằng K của TPL, đăng ký JSON và schema để kiểm dữ liệu lưu, chữ ký N1/N2/N6 và bộ thử M9 để dựng kho, điều kiện sự kiện N1 để kiểm payload, mẫu PR để bàn giao.
-- **Đã xong** Bốn mẫu Cơ bản, ghi và sửa trong giao dịch, dòng chính, migration 0002 và quy đổi hai chiều. Không ghi lại mốc đã lưu. Sổ chủ sinh lại không thay đổi.
-- **Kiểm** 18/18 ô trong 30 ca M5. Ba điều kiện xác nhận kế hoạch đã kiểm.
-  1. Kiểm tháng −1, đầu bậc trùng, trước nửa đêm 2 ms và 0,6 ms. Sinh độc lập 10.000 vị trí mỗi mẫu và 10.000 vị trí kèm giờ, hai dấu và biên. Tách lỗi độ chính xác và vượt miền.
-  2. Đọc lại dữ liệu sau sửa, thử ba cách chọn ô dồn, cha ngắn, đổi cha, sự kiện, lượt không đổi và giữ hàng giờ cảnh.
-  3. Chạy từ 0001, so hàng cũ sau nâng cấp, ép lỗi sau khi tạo đối tượng và kiểm hoàn tác.
-  - Quy đổi giữ chỉ số i128, khứ hồi với neo lẻ và kiểm đúng lỗi trigger khi hoàn tác.
-  - `cargo test -p lilikan-core --lib review_gregorian_` đỏ 2/2 trước sửa, cả hai trả giây 4 thay vì 5. Sau sửa `cargo test -p lilikan-core --lib m05_cal` xanh 30/30. Gregory tính bằng giây, khử phần nguyên trước khi so ngưỡng 1 ms. Hai lịch đọc lại với mốc sớm 1,10 / 0,98 / 0,60 ms cho giây 4 / 5 / 5. Đã kiểm hai dấu neo, phút lớn và điểm kề.
-  - Cargo fmt, clippy, test (2.244 đạt, 4 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt.
-- **Còn mở** Duyệt vòng 3. CI xem trên PR #730. IPC và hợp đồng đọc thuộc phiếu sau.
-- **Tiêu hao** 4 phiên. Không có số đo % hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** Không còn.
+
+- **Đã đọc 6/6 mục bước + 10/10 mục phiếu**. Bắt đầu 12/12, Rust 1/1, tiếp tục 5/5. Đọc thêm dòng N5 trong Nhóm ca biên để xác định phạm vi, A16 dòng 1498 lấy hằng mẫu, schema và đăng ký JSON để kiểm dữ liệu lưu, chữ ký N1/N2/N6, khuôn thử M9, điều kiện sự kiện N1 và ánh xạ lỗi SQLite để kiểm giao dịch.
+- **Đã xong** Bốn mẫu, tạo và sửa lịch, dòng chính, migration 0002, quy đổi hai chiều. Ghi quyết định TL 25/12 vào Bất biến 5. Bậc nguyên và bậc con dùng chung phép so nhân chéo theo mili giây, giữ phần sai số khi cộng và nhân. Không sửa mốc đã lưu hay miền số.
+- **Kiểm** 18/18 ô. Ba điều kiện kế hoạch đã kiểm gồm sinh vị trí độc lập và biên hai dấu, đọc lại thay đổi và sự kiện, nâng kho từ 0001 và ép lỗi sau khi ghi đối tượng.
+  - `cargo test -p lilikan-core --lib exact_threshold_` đỏ cả hai ca đầu trên mã cũ, trả giây 6 thay vì 7 và 20 thay vì 21. Ca biên khứ hồi đỏ khi chỉ sửa chiều ngược. Sau sửa `cargo test -p lilikan-core --lib m05_cal` đạt 33/33, gồm ba mốc TL, 9.216 đối chiếu hữu tỉ và hồi quy.
+  - Cargo fmt, clippy, test (3.025 đạt, 7 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt.
+- **Còn mở** Hà duyệt vòng cuối, phần ngưỡng và hồi quy.
+- **Tiêu hao** 5 phiên. Không có số đo hạn mức 5 giờ hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Với neo 60,2, x = 549755813887, f64 gần nhất sớm 2,9296875 ms. Để giữ khứ hồi, chiều xuôi chỉ chọn f64 kế tiếp nếu số gần nhất sớm quá 1 ms. Xin xác nhận cách biểu diễn này.
