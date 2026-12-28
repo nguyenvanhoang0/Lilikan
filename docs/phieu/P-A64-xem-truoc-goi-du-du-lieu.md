@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 38–185 | 38–185 | 751 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 38–185 | 38–185 | 728 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–157 | 30–157 | 362 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 229–295 | 229–295 | 204 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 58–82 | 58–82 | 103 |
@@ -23,7 +23,7 @@
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 206–278 | 206–278 | 196 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 468–844 | 468–844 | 1.193 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 789–902 | 789–902 | 313 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–251 | 119–251 | 712 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–251 | 119–251 | 711 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 36–104 | 36–104 | 233 |
 | 13 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 89–112 | 89–112 | 90 |
 | 14 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 138–175 | 138–175 | 138 |

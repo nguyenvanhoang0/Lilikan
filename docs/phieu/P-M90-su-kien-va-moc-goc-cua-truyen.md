@@ -22,10 +22,10 @@
 | 7 | `crates/lilikan-core/src/modules/m05_cal/conversion.rs` | dòng 208–284 | 208–284 | 283 |
 | 8 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 36–48 | 36–48 | 67 |
 | 9 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 104–137 | 104–137 | 182 |
-| 10 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 112–212 | 112–212 | 374 |
+| 10 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 112–212 | 112–212 | 360 |
 | 11 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 99–104 | 99–104 | 96 |
 | 12 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 204–208 | 204–208 | 108 |
-| 13 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 60–103 | 60–103 | 181 |
+| 13 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 60–103 | 60–103 | 192 |
 | 14 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 170–205 | 170–205 | 155 |
 | 15 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 136–156 | 136–156 | 75 |
 | 16 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 245–290 | 245–290 | 292 |

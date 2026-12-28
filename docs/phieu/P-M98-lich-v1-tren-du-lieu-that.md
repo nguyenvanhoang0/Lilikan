@@ -16,7 +16,7 @@
 | 1 | `docs/phat-trien/hop-dong/doc/lich.v1.toml` | dòng 1–34 | 1–34 | 247 |
 | 2 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 1–191 | 1–191 | 882 |
 | 3 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 1–120 | 1–120 | 320 |
-| 4 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 90–101 | 90–101 | 348 |
+| 4 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 90–101 | 90–101 | 378 |
 
 ## Mục tiêu
 

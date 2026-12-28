@@ -26,8 +26,8 @@
 | 11 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 234 |
 | 12 | `app/src/lib/features/transfer/register.ts` | dòng 1–13 | 1–13 | 40 |
 | 13 | `app/src/lib/workspace/writing-session.ts` | dòng 95–163 | 95–163 | 390 |
-| 14 | `app/src/app/App.svelte` | dòng 1195–1231 | 1195–1231 | 94 |
-| 15 | `app/src/lib/features/library/StoryPage.svelte` | dòng 33–123 | 33–123 | 366 |
+| 14 | `app/src/app/App.svelte` | dòng 1195–1231 | 1195–1231 | 115 |
+| 15 | `app/src/lib/features/library/StoryPage.svelte` | dòng 33–123 | 33–123 | 367 |
 
 ## Mục tiêu
 

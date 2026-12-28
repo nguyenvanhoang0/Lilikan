@@ -20,7 +20,7 @@
 | 5 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 365–420 | 365–420 | 96 |
 | 6 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 454–545 | 454–545 | 176 |
 | 7 | `app/src/lib/ui/basic/BackgroundJob.svelte` | dòng 28–156 | 28–156 | 242 |
-| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 794–850 | 794–850 | 121 |
+| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 794–850 | 794–850 | 122 |
 | 9 | `app/src/app/StudioPage.svelte` | dòng 921–931 | 921–931 | 15 |
 | 10 | `app/src/app/StudioPage.svelte` | dòng 1008–1063 | 1008–1063 | 100 |
 | 11 | `app/src/lib/ui/overlay/menu.ts` | dòng 1–25 | 1–25 | 188 |
@@ -28,7 +28,7 @@
 | 13 | `app/src/lib/ui/overlay/MenuButton.svelte` | dòng 1–111 | 1–111 | 295 |
 | 14 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 95–160 | 95–160 | 167 |
 | 15 | `app/src/lib/features/transfer/JobCard.svelte` | dòng 92–135 | 92–135 | 107 |
-| 16 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1136–1145 | 1136–1145 | 30 |
+| 16 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1136–1145 | 1136–1145 | 16 |
 | 17 | `app/src/app/StudioPage.svelte` | dòng 195–226 | 195–226 | 97 |
 | 18 | `app/src/app/StudioPage.svelte` | dòng 1182–1192 | 1182–1192 | 30 |
 

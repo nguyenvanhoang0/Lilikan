@@ -24,7 +24,7 @@
 | 9 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 176–195 | 176–195 | 354 |
 | 10 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 234 |
 | 11 | `app/src/lib/features/transfer/register.ts` | dòng 1–13 | 1–13 | 40 |
-| 12 | `app/src/app/App.svelte` | dòng 1195–1236 | 1195–1236 | 106 |
+| 12 | `app/src/app/App.svelte` | dòng 1195–1236 | 1195–1236 | 125 |
 | 13 | `app/src/lib/features/library/StoryPage.svelte` | dòng 33–125 | 33–125 | 369 |
 | 14 | `docs/phieu/P-E09-noi-trang-tien-do.md` | dòng 77–83 | 77–83 | 103 |
 

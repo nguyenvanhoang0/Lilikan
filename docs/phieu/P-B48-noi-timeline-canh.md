@@ -13,15 +13,15 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 1–120 | 1–120 | 346 |
-| 2 | `src-tauri/src/timeline.rs` | dòng 1–60 | 1–60 | 146 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 1–120 | 1–120 | 348 |
+| 2 | `src-tauri/src/timeline.rs` | dòng 1–60 | 1–60 | 148 |
 | 3 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 18–72 | 18–72 | 218 |
 | 4 | `app/src/lib/features/scene-forms/SceneFromTextSample.svelte` | dòng 1–140 | 1–140 | 441 |
 | 5 | `app/src/lib/features/scene-forms/passage-editor.ts` | dòng 1–96 | 1–96 | 353 |
 | 6 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 28–70 | 28–70 | 194 |
 | 7 | `docs/phieu/P-B71-canh-o-noi-viet-va-timeline-doc-lap.md` | dòng 40–51 | 40–51 | 590 |
-| 8 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 285–375 | 285–375 | 300 |
-| 9 | `app/src/lib/features/scene-forms/scenes.ts` | dòng 16–45 | 16–45 | 124 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 285–375 | 285–375 | 302 |
+| 9 | `app/src/lib/features/scene-forms/scenes.ts` | dòng 16–45 | 16–45 | 123 |
 | 10 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 72–170 | 72–170 | 204 |
 | 11 | `app/src/lib/shell/registry.ts` | dòng 9–29 | 9–29 | 119 |
 | 12 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 21–36 | 21–36 | 66 |

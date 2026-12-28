@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-D08`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-D08`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-D07-du-lieu-mau-dot-4.md` | dòng 44–51 | 44–51 | 173 |
 | 2 | `docs/phieu/P-M53-cay-noi-chon.md` | dòng 31–37 | 31–37 | 331 |
 | 3 | `docs/phieu/P-M54-thang-cap-bac.md` | dòng 32–40 | 32–40 | 507 |
-| 4 | `docs/phieu/P-M55-cay-ky-nang.md` | dòng 29–39 | 29–39 | 333 |
+| 4 | `docs/phieu/P-M55-cay-ky-nang.md` | dòng 29–39 | 29–39 | 247 |
 | 5 | `docs/phieu/P-M60-gioi-tinh-cua-nhan-vat.md` | dòng 32–39 | 32–39 | 283 |
 | 6 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 5–118 | 5–118 | 551 |
 | 7 | `app/src/lib/samples/workspace-round-three.test.js` | dòng 32–198 | 32–198 | 474 |

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**20 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E19`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
+**20 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E19`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,16 +20,16 @@
 | 5 | `app/src/lib/features/timeline/register.sample.ts` | dòng 1–13 | 1–13 | 45 |
 | 6 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–73 | 1–73 | 238 |
 | 7 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 25–80 | 25–80 | 236 |
-| 8 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 58–212 | 58–212 | 608 |
-| 9 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 443–494 | 443–494 | 167 |
-| 10 | `src-tauri/src/timeline.rs` | dòng 60–105 | 60–105 | 100 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 58–212 | 58–212 | 589 |
+| 9 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 443–494 | 443–494 | 173 |
+| 10 | `src-tauri/src/timeline.rs` | dòng 60–105 | 60–105 | 99 |
 | 11 | `app/src/lib/features/journey/register.ts` | dòng 1–11 | 1–11 | 30 |
 | 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 370–390 | 370–390 | 34 |
 | 13 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 215–228 | 215–228 | 186 |
 | 14 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | dòng 35–74 | 35–74 | 631 |
 | 15 | `docs/phat-trien/sqlite/workspace/m04_tl/0001_khoi_tao.sql` | dòng 74–97 | 74–97 | 127 |
-| 16 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 368–399 | 368–399 | 123 |
-| 17 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 515–565 | 515–565 | 147 |
+| 16 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 368–399 | 368–399 | 197 |
+| 17 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 515–565 | 515–565 | 143 |
 | 18 | `app/src/lib/features/timeline/ArcDialog.svelte` | dòng 23–120 | 23–120 | 341 |
 | 19 | `app/src/lib/features/timeline/timeline.ts` | dòng 187–209 | 187–209 | 87 |
 | 20 | `app/src/lib/features/scene-forms/TimelineList.svelte` | dòng 43–81 | 43–81 | 163 |
@@ -76,7 +76,7 @@ Trong app thật, tác giả mở «Timeline» từ trang «Mùa gió chướng�
 
 ## Tiến độ
 
-- [ ] Ba lệnh, bộ thử lõi và adapter
+- [x] Ba lệnh, bộ thử lõi và adapter
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Màn thật, hộp, Hoàn tác
 - [ ] Lối vào, Truyện chưa có Timeline, lỗi còn lại của P-E01
@@ -106,4 +106,30 @@ Tab trong Soạn thảo; cột cảnh cạnh bản văn ([P-B48](P-B48-noi-timel
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng 28/12** vì chạm mốc cứng về ngữ cảnh (khoảng 200k token, phần lớn do đọc). Xong mục đầu của Tiến độ; **chưa có mã giao diện nào**. Đã đọc 20/20.
+
+**Bộ kiểm.** Đạt fmt, clippy, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py`, ba lệnh `pnpm`, Node 439/439, adapter 346/346. Lõi đỏ 3 ca `rebuild_faults` vì phiên chạy bằng root (root bỏ qua quyền tệp); chạy bằng tài khoản thường thì đạt. Chưa chạy Playwright vì chưa đổi màn nào.
+
+**Đã làm.** `save_arc` (lõi) và ba lệnh `tl_arc_save`, `tl_arc_archive`, `tl_arc_restore`, kiểu TS sinh lại, một dòng ở danh mục lệnh. Bộ thử: `m04_tl/tests/arc_save.rs` (6 ca), `src-tauri/src/tests/timeline.rs` (một ca trọn vòng, ba ca lỗi). Ba lệnh đều mới nên không có mã cũ để chạy ca đỏ.
+
+**Chốt khi viết lõi**
+
+- Lượt gửi lại của một lần **sửa** trả lại đủ `added`, `removed` trống; giao diện dùng phần gỡ đã gửi, như Hợp đồng.
+- Arc đã vào Lưu trữ mà gửi lại lượt tạo: `notfound.archived`.
+- Trường báo lỗi: quá 3.000 đích là `add`, một đích ở cả hai danh sách là `remove`, tên trống là `title`.
+
+**Bước kế, theo thứ tự**
+
+1. `commands.ts`: thêm `tlViewGet`, `tlSceneCreate`, `tlSceneUpdate`, `tlSceneArchive`, `tlSceneRestore`, `tlArcSave`, `tlArcArchive`, `tlArcRestore` vào `WritingCommands` và `TAURI_COMMANDS`; cầu mẫu ở `sample-commands.ts`, giữ trong `sessionStorage` cạnh `timelines()`.
+2. Đổi bản mẫu sang `timeline-sample` và đường dẫn ở `timeline.spec.js`; `register.ts` mới (`place: "page"`, `needsParams`).
+3. `TimelineTab`, `SceneDialog`, `ArcDialog`: hàm ghi trả Promise, hộp ở lại tới khi có kết quả.
+4. Màn thật, Hoàn tác, lối vào ở trang Truyện (cạnh `journeyHref`), `Timelines.svelte`.
+
+**Lưu ý cho phiên sau.** Mục 8, 9, 16, 17 của Mục lục (mã Rust) đã lệch dòng và phần đó đã xong, không cần đọc lại. `TimelineTab` hiện che cả bảng khi `off`; phiếu đòi vẫn xem được, chỉ mờ lệnh ghi. `ViewStateNotice` chưa có câu cho `off`. Trên máy đám mây, `setup_env.sh` lỗi ở bước tải Chromium: chạy Playwright bằng config tạm có `executablePath: /opt/pw-browsers/chromium`.
+
+**Câu hỏi cho TL**
+
+- Số 3.000 là hằng `MAX_SAVE_TARGETS` ở `arc.rs`, vì phiếu chốt số nhưng Phạm vi sửa không có `tham_so_mac_dinh.toml`. Có cần chuyển vào tham số không?
+- `ViewStateNotice` nằm ngoài Phạm vi sửa: câu cho `off` thêm ở đó, hay màn Timeline tự vẽ dải?
+
+**Tiêu hao.** Một phiên, ngữ cảnh cao nhất khoảng 220k token; phần trăm hạn mức không đọc được.

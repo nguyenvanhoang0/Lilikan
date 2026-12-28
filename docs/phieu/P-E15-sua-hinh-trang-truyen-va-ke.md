@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/features/library/StoryPage.svelte` | dòng 528–620 | 528–620 | 196 |
 | 4 | `app/src/lib/features/library/StoryPage.svelte` | dòng 795–880 | 795–880 | 186 |
 | 5 | `app/src/lib/features/library/StoryPage.svelte` | dòng 905–1009 | 905–1009 | 270 |
-| 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 478–530 | 478–530 | 118 |
+| 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 478–530 | 478–530 | 148 |
 | 7 | `docs/thiet-ke/van-ban/A0-Trang-tong.md` | dòng 25–60 | 25–60 | 114 |
 | 8 | `app/src/lib/features/library/StoryPage.svelte` | dòng 641–647 | 641–647 | 13 |
 | 9 | `app/src/lib/features/library/StoryPage.svelte` | dòng 745–766 | 745–766 | 50 |

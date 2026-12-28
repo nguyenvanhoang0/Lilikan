@@ -122,6 +122,7 @@ tl_scene_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ cảnh qua
 tl_scene_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục cảnh qua restore_scene (dùng: B43, TL 20/12)" }
 tl_arc_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo Arc qua create_arc (dùng: B43, TL 20/12)" }
 tl_arc_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tên và màu của Arc qua update_arc, thay cả hai (dùng: B43, TL 20/12, sửa 21/12)" }
+tl_arc_save = { loai = "mutation", buoc = 7, mo_ta = "Lưu Arc trong một giao dịch qua save_arc: tạo hoặc sửa tên, màu, thêm và gỡ thành viên; trả phần thật sự thêm và gỡ; tạo mới thì op_id là ID Arc (dùng: E19, TL 28/12)" }
 tl_arc_member_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm cảnh hoặc Chương vào Arc qua add_arc_member (dùng: B43, TL 20/12)" }
 tl_arc_member_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ cảnh hoặc Chương khỏi Arc qua remove_arc_member (dùng: B43, TL 20/12)" }
 tl_arc_list = { loai = "query", buoc = 7, mo_ta = "Arc có thành viên đang dùng thuộc một Quyển qua list_volume_arcs (P-M49); đọc được khi Timeline tắt (dùng: phiếu nối tab Timeline và Arc, dự kiến; TL 25/12)" }
