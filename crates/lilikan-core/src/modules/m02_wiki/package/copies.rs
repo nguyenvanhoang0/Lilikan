@@ -20,6 +20,13 @@ pub(super) fn decode(
         return Ok(records);
     };
     let copied = |id| ctx.copy_origin(id).is_some();
+    // Mỗi nguồn gộp chỉ có một đích. Nếu chỉ chép đích thì cả nhật ký
+    // và chuyển hướng vẫn thuộc nguồn cũ, kể cả khi hậu kiểm bản sao.
+    let keep_merge = |source, destination| !copied(destination) || copied(source);
+    records.retain(|record| match record {
+        Record::Merge(merge) => keep_merge(merge.log.merged_profile_id, merge.log.kept_profile_id),
+        _ => true,
+    });
     let mut fields = BTreeMap::new();
     let mut merges = BTreeMap::new();
     // Một lượt gộp có thể chuyển trường của hồ sơ xuất hiện sau nó trong gói.
@@ -29,6 +36,9 @@ pub(super) fn decode(
                 let Some(details) = &mut profile.details else {
                     continue;
                 };
+                details
+                    .redirects
+                    .retain(|link| keep_merge(link.from_profile_id, profile.id));
                 let scope = profile.owner_scope_id;
                 for name in &mut details.names {
                     name.name_id = child(profile.id, "name_id", name.name_id);
