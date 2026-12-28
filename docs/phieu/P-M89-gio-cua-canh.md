@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu bỏ lịch đang dùng 8B-4, `lich.v1` thật 8B-5, codec 8B-6, lệnh Lịch 8B-7 (dự kiến); màn Cần xử lý (loại việc `scene_missing_time` lần đầu có nguồn).
 - **Bản sửa của** Không có. Hàng 8B-2 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), kèm các chốt 28/12 08:38 ở hàng đó. Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #995, chủ dự án đồng ý 16:34: công tắc (một trong hai: thời gian thế giới, lịch), trần phút, khi Timeline tắt, khóa payload, mẫu.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #995 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #995 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M46](P-M46-lich-hu-cau-co-ban.md) (lịch, quy đổi) #730, [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md), [P-M66](P-M66-timeline-bao-canh-doi-cho.md), [P-M78](P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md), [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp); **Mở khóa** 8B-4, 8B-5 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
