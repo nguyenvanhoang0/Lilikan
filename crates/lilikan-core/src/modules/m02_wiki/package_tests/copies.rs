@@ -545,3 +545,45 @@ fn copied_merge_source_redirects_to_original_destination() {
     );
     assert_eq!(f.count("SELECT count(*) FROM wiki_redirects"), 2);
 }
+
+// R1, ca 4 × 6. Nguồn gộp chưa chép chỉ có một đích và một nhật ký gốc.
+#[test]
+fn review_kept_only() {
+    let (f, s) = pair();
+    enable(&f, s);
+    let original = merge_profiles(&f.vault, OpId::new(), Y, H, 8).unwrap();
+    let path = f.capture(s, &WikiCodec);
+    f.import_job(&path, Some((H, Copy)), Uuid::new_v4())
+        .unwrap();
+    let f = reopen(f);
+    assert_eq!(f.count("SELECT count(*) FROM wiki_profiles"), 3);
+    assert_eq!(f.count("SELECT count(*) FROM wiki_redirects"), 1);
+    assert_eq!(f.count("SELECT count(*) FROM wiki_merges"), 1);
+    assert_eq!(
+        id(
+            &f,
+            "SELECT to_profile_id FROM wiki_redirects WHERE from_profile_id=?1",
+            Y
+        ),
+        H
+    );
+    assert_eq!(
+        id(
+            &f,
+            "SELECT merge_id FROM wiki_redirects JOIN wiki_merges USING(merge_id)
+                WHERE from_profile_id=?1 AND merged_profile_id=from_profile_id
+                  AND kept_profile_id=to_profile_id AND undone_utc_ms IS NULL",
+            Y
+        ),
+        original
+    );
+    assert_eq!(
+        id(
+            &f,
+            "SELECT owner_scope_id FROM objects JOIN wiki_profiles ON object_id=profile_id
+                WHERE profile_id<>?1 AND title='Hạnh'",
+            H
+        ),
+        s
+    );
+}
