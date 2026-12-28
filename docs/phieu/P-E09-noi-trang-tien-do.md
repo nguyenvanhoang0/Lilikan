@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, đóng cửa sổ; Tiến độ của Truyện đang đăng.
 - **Bản sửa của** Không có. Phiếu nối của [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md). Màn mẫu và mười lệnh `pub_*` đã có, app thật chưa có lối vào. Chủ dự án đồng ý viết 26/12 18:24.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md), [P-B55](P-B55-lenh-tauri-tien-do.md), [P-M62](P-M62-thu-hoi-moc-khong-dich.md), [P-M80](P-M80-lan-dang-ghi-sau-la-moi-nhat.md), [P-B97](P-B97-xuat-markdown-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -89,23 +89,23 @@ Truyện đăng kỳ «Mùa gió chướng» chưa ghi nơi đăng nào. Tác gi
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch: luồng gửi, đóng cửa sổ, đổi kho)
-- [ ] Lệnh đọc và bộ thử
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Nối màn, hàng gửi, cổng đóng, lối vào
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Lệnh đọc và bộ thử
+- [x] Ca đỏ của giao diện trên cầu mẫu
+- [x] Nối màn, hàng gửi, cổng đóng, lối vào
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi; tải lại trang giữa các bước.
-- [ ] Lõi: Chương không có Doc, Doc trống, Doc chính khác ngôn ngữ, Chương ở Lưu trữ; hai lần đăng cùng ngày; đăng rồi viết tiếp thì bản cũ vẫn có số; `readiness` khớp `summarize_progress`.
-- [ ] Ghi hai lần đăng cùng ngày: hàng trên cùng trước và sau khi đọc lại là một.
-- [ ] Hoàn tác khi thông báo còn hiện: không có lệnh nào được gửi.
-- [ ] Hết hạn chờ khi lõi **đã** ghi, gửi lại: một lần đăng.
-- [ ] Đóng cửa sổ khi còn hai việc: cả hai tới lõi, đúng thứ tự, rồi mới đóng. Gửi lỗi: cửa sổ ở lại.
-- [ ] Rời màn, đổi Truyện, đổi kho khi còn việc chờ: ghi vào đúng Truyện, đúng kho.
-- [ ] Hai nơi đăng (dữ liệu nhập từ gói): không ghi được vào nơi không mặc định từ giao diện.
-- [ ] Kho chỉ đọc: xem được, mọi nút ghi mờ, kể cả «Thêm nơi đăng».
-- [ ] 3.000 Chương: ghi số đo lượt đọc ở Bàn giao; số câu SQL như khi có 5 Chương.
+- [x] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi; tải lại trang giữa các bước.
+- [x] Lõi: Chương không có Doc, Doc trống, Doc chính khác ngôn ngữ, Chương ở Lưu trữ; hai lần đăng cùng ngày; đăng rồi viết tiếp thì bản cũ vẫn có số; `readiness` khớp `summarize_progress`.
+- [x] Ghi hai lần đăng cùng ngày: hàng trên cùng trước và sau khi đọc lại là một.
+- [x] Hoàn tác khi thông báo còn hiện: không có lệnh nào được gửi.
+- [x] Hết hạn chờ khi lõi **đã** ghi, gửi lại: một lần đăng.
+- [x] Đóng cửa sổ khi còn hai việc: cả hai tới lõi, đúng thứ tự, rồi mới đóng. Gửi lỗi: cửa sổ ở lại.
+- [x] Rời màn, đổi Truyện, đổi kho khi còn việc chờ: ghi vào đúng Truyện, đúng kho.
+- [x] Hai nơi đăng (dữ liệu nhập từ gói): không ghi được vào nơi không mặc định từ giao diện.
+- [x] Kho chỉ đọc: xem được, mọi nút ghi mờ, kể cả «Thêm nơi đăng».
+- [x] 3.000 Chương: ghi số đo lượt đọc ở Bàn giao; số câu SQL như khi có 5 Chương.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** trên app Windows, ghi một lần đăng rồi đóng app ngay, mở lại. (chờ người kiểm)
 
@@ -115,4 +115,19 @@ Lịch đăng; đổi tên, đổi mặc định, xóa nơi đăng; nhãn Chươ
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đã đọc** 12/12 mục bắt đầu, 5/5 tiếp tục, 15/15 mục phiếu, Rust và TypeScript mỗi phần 1/1. Đọc thêm A26 mục 1 và README thiết kế để đối chiếu khối, mẫu nợ hình, latest.rs và relocation.rs để giữ quy tắc bản lưu, bộ thử N2 để đếm SQL, rename.spec.js qua nhật ký CI để kiểm hàng Chương.
+
+**Đã xong** Truyện mở Tiến độ theo lib.pub. Một giao dịch đọc, dùng chung cách tính kho với summarize_progress. Ghi nối tiếp, đọc lại tại chỗ và chờ trước khi đổi kho.
+
+1. Điều kiện 1 của #938. Mất cả hai phản hồi sau khi A đã ghi thì đọc lại, báo A chưa rõ kết quả và B chưa gửi. Thử lại giữ ID A. B chỉ đi một lần sau A, đúng ngữ cảnh cũ.
+2. Điều kiện 2. Đóng lần đầu ở lại Tiến độ, nêu cả hai việc. Đổi Truyện hay kho bị chặn. Đóng lần hai được phép sau cảnh báo.
+
+**Kiểm** Rust fmt, Clippy, cargo test gồm IPC, SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, build, Node và Playwright hai màn đạt qua các lượt chạy. Đo debug khi máy bận, 5 và 3.000 Chương đều có mốc, cùng 84 SELECT theo authorizer, lần lượt 24 ms và 5,49 s. Sau đồng bộ main, 11 ca UTC đạt. Dùng Chromium hệ thống.
+
+**Chỗ lệch bản sao** A26 mục 1 `1798123671-83e7` giữ đầu trang, tab, lọc, bảng, phân trang và hộp ghi. Thêm liên kết cạnh Hành trình, dải và hộp thêm nơi đăng, cảnh báo hai việc theo phiếu. [Nợ hình](../phat-trien/no-hinh/P-E09.md).
+
+**Còn mở** Người kiểm Windows. Cầu mẫu kiểm cổng đổi kho, chưa đổi hai kho vật lý. Một số ca đỏ ban đầu dừng ở lệnh hoặc lối vào thiếu.
+
+**Tiêu hao** 2 phiên, có nối lại phiên mã. Không có số đo hạn mức 5 giờ trước → sau và đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án** Không có thêm. Dùng tệp nợ hình riêng theo quyết định 24/12 vì sổ chung đã đóng.
