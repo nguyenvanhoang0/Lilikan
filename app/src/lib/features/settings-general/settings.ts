@@ -1,4 +1,5 @@
 // Giá trị và danh mục thiết lập của ba nhóm Giao diện, Phím tắt, Trợ giúp (phiếu P-B77).
+import { DEFAULT_SHELF_PAGE_SIZE } from "../library/library-adapter";
 import { foldVi } from "../../text/fold-vi";
 import {
   DEFAULT_THEME,
@@ -97,7 +98,7 @@ export const DEFAULT_APPEARANCE: AppearanceValues = {
   scrollbar: DEFAULT_SCROLLBAR,
   navPosition: "left",
   libraryView: "auto",
-  pageSize: "24",
+  pageSize: `${DEFAULT_SHELF_PAGE_SIZE}`,
   pageTarget: "page",
   frameGap: "gap",
   statusItems: {

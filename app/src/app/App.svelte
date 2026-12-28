@@ -277,7 +277,14 @@
         if (next.pageSize !== appearance.pageSize) shelfPage = 1;
         appearance = next;
       },
-      () => showToast({ message: t("settings_general.save_failed") }),
+      (operation) =>
+        showToast({
+          message: t(
+            operation === "read"
+              ? "settings_general.read_failed"
+              : "settings_general.save_failed",
+          ),
+        }),
     ),
   );
   let group = $state<Group>(

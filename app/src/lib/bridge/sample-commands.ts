@@ -683,10 +683,12 @@ export function sampleCommands(
         ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"],
       });
     },
-    cfgLocalSet({ key, value }) {
+    cfgLocalSet({ key, value, op_id }) {
       if (options.readOnly) return rejectWith(appError("vault.read_only"));
-      storage.setItem(settingKey(key), JSON.stringify(value));
-      return Promise.resolve({ value });
+      return once(op_id, () => {
+        storage.setItem(settingKey(key), JSON.stringify(value));
+        return { value };
+      });
     },
     tlTimelineAllList: () =>
       libraryRead(() => {

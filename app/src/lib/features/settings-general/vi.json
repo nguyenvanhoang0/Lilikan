@@ -178,7 +178,8 @@
   "settings_general.no_result": "Không có thiết lập khớp. Thử từ khác.",
   "settings_general.result_count": "{count} dòng khớp",
   "settings_general.results": "Kết quả cho «{query}»",
-  "settings_general.save_failed": "Không lưu được thiết lập. Đã trở về giá trị trước.",
+  "settings_general.read_failed": "Không đọc được thiết lập của kho. Ứng dụng đã thử lại.",
+  "settings_general.save_failed": "Không xác nhận được việc lưu thiết lập.",
   "settings_general.search": "Tìm trong Cài đặt",
   "settings_general.search_placeholder": "Tìm cài đặt, ví dụ “phím”",
   "settings_general.title": "Cài đặt"
