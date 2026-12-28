@@ -11,7 +11,7 @@
   const cache = $derived(session(commands));
   // Hàng phải có ngay lúc WikiBrowse gắn vào DOM để khôi phục focus và vị trí cuộn.
   let data = $derived(cache.data);
-  let error = $state.raw<unknown>();
+  let error = $derived(data?.retryError);
   let attempt = $state(0);
   const retry = () => attempt++;
   const request = $derived({ cache, attempt, params });
@@ -19,7 +19,7 @@
     const current = request.cache;
     let active = true;
     const valid = () => active && commands.vaultFolder() === current.folder;
-    error = undefined;
+    error = current.data?.retryError;
 
     // Chỉ công bố khi đã đọc hết, hoặc khi cần giữ phần đã đọc trước lỗi.
     async function load() {
@@ -36,7 +36,16 @@
         data = current.data = batch;
       } catch (reason) {
         if (!valid()) return;
-        if (batch.rows.length && !current.data) data = batch;
+        // Quay lại cần cả hàng đã mở lẫn dải lỗi ngay khi gắn màn.
+        // Không thay bản đầy đủ hoặc phần đã đọc dài hơn bằng một lô ngắn.
+        if (
+          batch.rows.length &&
+          (!current.data ||
+            (current.data.retryError &&
+              batch.rows.length > current.data.rows.length))
+        ) {
+          data = current.data = { ...batch, retryError: reason };
+        }
         error = reason;
       }
     }

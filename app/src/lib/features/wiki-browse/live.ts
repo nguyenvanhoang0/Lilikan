@@ -31,6 +31,8 @@ export function rowOf(item: WikiProfileListItem): WikiProfileRow {
 }
 
 export interface ListData {
+  // Chỉ có khi mới đọc được một phần và cần cho phép thử lại.
+  retryError?: unknown;
   rows: WikiProfileRow[];
   types: ReturnType<typeof typesOf>;
 }
