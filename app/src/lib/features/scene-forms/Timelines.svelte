@@ -10,7 +10,7 @@
   import type { OpId } from "../../types/gen/OpId";
   import TimelineList from "./TimelineList.svelte";
 
-  let { onback }: FeatureViewProps = $props();
+  let { params }: FeatureViewProps = $props();
   const app = appCommands();
   let data = $state.raw<TlTimelineAllListRes>();
   let error = $state("");
@@ -23,14 +23,16 @@
   const timelines = $derived(
     data?.timelines.map((r) => ({ ...r, count: r.scene_count })) ?? [],
   );
-  onMount(() => {
+  function load() {
+    error = "";
     void app
       .tlTimelineAllList({})
       .then((value) => (data = value))
       .catch((e: unknown) => {
         error = t(isAppError(e) ? "loi." + e.code : "loi.internal.bug");
       });
-  });
+  }
+  onMount(load);
 
   async function create(name: string, storyId: string | null, op_id: OpId) {
     const context_id =
@@ -56,14 +58,16 @@
 
 {#if error}
   <p role="alert">{error}</p>
-  <Button label={t("library.move.back")} onclick={onback} />
+  <Button label={t("ui.basic.error_state.retry")} onclick={load} />
 {:else}
-  <TimelineList
-    {stories}
-    {timelines}
-    situation={!data ? "loading" : app.readOnly() ? "read_only" : "normal"}
-    independentEnabled={!!data?.enabled && !!data.library_context_id}
-    onopentimeline={() => false}
-    oncreate={create}
-  />
+  {#key params}
+    <TimelineList
+      {stories}
+      {timelines}
+      situation={!data ? "loading" : app.readOnly() ? "read_only" : "normal"}
+      independentEnabled={!!data?.enabled && !!data.library_context_id}
+      onopentimeline={() => false}
+      oncreate={create}
+    />
+  {/key}
 {/if}

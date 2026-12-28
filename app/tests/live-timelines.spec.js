@@ -141,3 +141,23 @@ test("one call for 500 stories, 1000 rows fit 840 px", async ({ page: p }) => {
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(840);
 });
+
+// Nghiệm thu P-E01: tab trong Thư viện không có đích quay lại, lỗi đọc phải thử lại tại chỗ.
+test("the Library tab retries failed reads in place", async ({ page: p }) => {
+  await p.addInitScript((command) => {
+    globalThis.lilikanSample = {
+      calls: [],
+      held: [],
+      faults: [{ command, callNumber: 1, code: "db.busy" }],
+    };
+  }, list);
+  await p.goto("/#/library");
+  await p.getByRole("tab", { name: "Timeline", exact: true }).click();
+  const panel = p.getByRole("tabpanel", { name: "Timeline" });
+  await expect(panel.getByRole("alert")).toBeVisible();
+  await btn(panel, "Thử lại").click();
+  await expect(panel.locator("[data-timeline]")).toContainText([
+    "Mùa gió chướng",
+  ]);
+  expect(await calls(p, list)).toHaveLength(2);
+});
