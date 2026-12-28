@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 9.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E21`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 9.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E21`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 | 6 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1496–1580 | 1496–1580 | 1.641 |
 | 7 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–140 | 1–140 | 519 |
 | 8 | `docs/phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md` | dòng 44–80 | 44–80 | 1.089 |
-| 9 | `docs/phieu/P-M91-dong-menh-de-va-goi-y-dong.md` | dòng 34–62 | 34–62 | 495 |
+| 9 | `docs/phieu/P-M91-dong-menh-de-va-goi-y-dong.md` | dòng 37–66 | 37–66 | 598 |
 
 ## Mục tiêu
 

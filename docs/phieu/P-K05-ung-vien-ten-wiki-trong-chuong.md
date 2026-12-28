@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K05`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K05`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A7-Duyet-Wiki-sau-chuong.md` | dòng 1–80 | 1–80 | 1.103 |
 | 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 176–186 | 176–186 | 179 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 70–225 | 70–225 | 541 |
-| 4 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 30–60 | 30–60 | 605 |
+| 4 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 766 |
 
 ## Mục tiêu
 

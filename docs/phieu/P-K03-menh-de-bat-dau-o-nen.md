@@ -50,7 +50,7 @@ Trước Chương 1, Ông Sáu đã biết lá thư ở đâu. Tác giả ghi l�
 - Chỗ của mệnh đề và lượt có ba dạng: Nền, Chương, cảnh. Nền là không có cả hai ID, phân biệt với lượt mất chỗ bằng một cột riêng.
 - `create_proposition`, `create_turn`, `update_turn` nhận Nền; `answer_table` xếp Nền trước mọi đơn vị kể.
 - Codec [P-M86](P-M86-codec-goi-menh-de.md) mang dạng mới; gói cũ đọc như trước.
-- Không đóng mệnh đề tại Nền.
+- Không đóng mệnh đề tại Nền. Khóa ngoại của `prop_closings` ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md)) trỏ tới `prop_propositions`: dựng lại bảng cha thì dựng lại cả bảng này, giữ nguyên từng hàng.
 
 ## Miền hỗ trợ
 
