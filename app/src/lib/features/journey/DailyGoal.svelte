@@ -77,6 +77,14 @@
       }
     }
   }
+  // Lượt đọc sau ghi có thể bị focus thay thế. Bỏ danh sách trước ghi ngay,
+  // chỉ refresh đúng thế hệ mới được cấp lại dữ liệu cho nút mở hộp.
+  async function reloadAfterWrite() {
+    goals = undefined;
+    await refresh();
+    saving = false;
+  }
+
   let timer: ReturnType<typeof globalThis.setTimeout>;
   function wake() {
     globalThis.clearTimeout(timer);
@@ -149,8 +157,7 @@
         saving = false;
         return;
       }
-      await refresh();
-      saving = false;
+      await reloadAfterWrite();
       if (alive)
         showUndo({
           message: goalMessage(change, date),
@@ -192,8 +199,7 @@
           message: isAppError(e) ? t("loi." + e.code) : t("loi.internal.bug"),
         });
     } finally {
-      await refresh();
-      saving = false;
+      await reloadAfterWrite();
     }
   }
 </script>
