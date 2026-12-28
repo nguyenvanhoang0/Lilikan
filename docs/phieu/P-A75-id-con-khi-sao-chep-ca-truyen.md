@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 08:03 (UTC+07:00)
 - **Ảnh hưởng đến** phần nhập gói của N1; codec `m01_idea`, `m04_tl`; [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md), [P-M84](P-M84-codec-goi-quan-he.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M86](P-M86-codec-goi-menh-de.md) dùng lại; phiếu nối nhập gói (dự kiến).
-- **Bản sửa của** Không có. Lỗi có sẵn, tìm ra từ mô phỏng #946, #947; TL tái hiện 28/12 trên `61bde89`. Nhận luôn hai chỗ sửa N1 trước đây giao cho P-M79. Chủ dự án đồng ý 28/12 07:37.
+- **Bản sửa của** Không có. Lỗi có sẵn, tìm ra từ mô phỏng #946, #947; TL tái hiện 28/12 trên `61bde89`. Chủ dự án đồng ý 28/12 07:37. P-M79 đã có người làm trước khi phiếu này gộp, nên hai hàm chung ở N1 để P-M79 làm, phiếu này dùng lại.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), [P-A71](P-A71-nhap-lai-sau-khi-huy-giua-chung.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp); **Mở khóa** [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md), [P-M84](P-M84-codec-goi-quan-he.md), [P-M86](P-M86-codec-goi-menh-de.md)
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) (#953, đem hai hàm chung ở N1 vào `main`); ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), [P-A71](P-A71-nhap-lai-sau-khi-huy-giua-chung.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp); **Mở khóa** [P-M84](P-M84-codec-goi-quan-he.md), [P-M86](P-M86-codec-goi-menh-de.md)
 
 ## Mục lục đọc
 
@@ -72,13 +72,12 @@ TL đã thử: N1 ghi thêm một bảng cho mọi bản ghi đổi ID, `load.rs
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/` và `package/codecs.rs`; `modules/m01_idea/package.rs`, `package/`; `modules/m04_tl/exchange/`; bộ thử của ba phần (M1, M4 ngoài làn A, phiếu cho phép). Không sửa Wiki ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md)). Không migration, không đổi định dạng gói, không lệnh Tauri.
+`crates/lilikan-core/src/foundation/n1_vault/import/` và `package/codecs.rs` (hàm cho nhật ký gộp); `modules/m02_wiki/package/`: **chỉ** chỗ dựng `parts` của nhật ký gộp ở bản sao; `modules/m01_idea/package.rs`, `package/`; `modules/m04_tl/exchange/`; bộ thử của bốn phần (M1, M2, M4 ngoài làn A, phiếu cho phép). Không migration, không đổi định dạng gói, không lệnh Tauri.
 
 ## Hợp đồng
 
-- `ImportLoadContext::copy_origin(target) -> Option<Uuid>`: ID nguồn của **mọi** bản ghi không có cha mà ID đã đổi trong lượt này, dù chọn trực tiếp hay đi theo Truyện. Chú thích ở `copy_source_id` nói rõ hai hàm khác nhau ở đâu.
-- `RestoreCodec::verify_import(db, records, ctx)`: phép kiểm sau khi nạp ở đường **nhập**, mặc định gọi `verify`. `apply/modules.rs` gọi hàm này; đường phục hồi vẫn gọi `verify`. Codec nào đổi ID con thì so theo ID đã đổi, không bỏ qua cột ID.
-- **Nhật ký gộp:** `RestoreCodec::remap_merge_part(log, ids) -> Result<Option<Value>, AppError>`, mặc định `Ok(None)`; `ids` tra ID cũ ra ID mới của cả gói. `ImportLoadContext` có hàm cho codec Wiki gọi: đưa tên phần và nhật ký, N1 chuyển cho codec cùng tên. `None` nghĩa là phần đó không đi theo bản sao. Ở phiếu này chỉ codec giả của bộ thử cài; P-M84, P-M85, P-M86 cài thật.
+- **Có sẵn từ P-M79:** `ImportLoadContext::copy_origin(target) -> Option<Uuid>` cho ID nguồn của **mọi** bản ghi không có cha mà ID đã đổi trong lượt này, dù chọn trực tiếp hay đi theo Truyện. `RestoreCodec::verify_import(db, records, ctx)` là phép kiểm sau khi nạp ở đường **nhập**, mặc định gọi `verify`. Đường phục hồi vẫn gọi `verify`. P-M79 đặt tên khác thì theo tên trên `main`. Codec nào đổi ID con thì so theo ID đã đổi, không bỏ qua cột ID.
+- **Nhật ký gộp:** `RestoreCodec::remap_merge_part(log, ids) -> Result<Option<Value>, AppError>`, mặc định `Ok(None)`; `ids` tra ID cũ ra ID mới của cả gói. `ImportLoadContext` có hàm cho codec Wiki gọi: đưa tên phần và nhật ký, N1 chuyển cho codec cùng tên. `None` nghĩa là phần đó không đi theo bản sao: Wiki bỏ nó khỏi `parts` và `order` (P-M79 đang để trống cả hai). Ở phiếu này chỉ codec giả của bộ thử cài; P-M84, P-M85, P-M86 cài thật.
 - M4: `load.rs` tra `copy_origin` thay `copy_source_id` khi đổi ID con của cảnh. `incoming.rs` giữ `copy_source_id` cho Arc.
 - M1: `use_id`, `operation_id` suy từ ID mới của ý. `tag_id` suy từ ID phạm vi mới và ID cũ khi sang Truyện khác; cùng Truyện thì giữ. Cách băm như `copy_id` của M4 (`Uuid::new_v5`).
 - Rà M9, M10: mọi khóa chính toàn kho nằm **lồng** trong một bản ghi. Ghi bảng kết quả ở Bàn giao; thấy lỗi thì dừng, nêu cho TL.
@@ -90,7 +89,7 @@ TL đã thử: N1 ghi thêm một bảng cho mọi bản ghi đổi ID, `load.rs
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: chữ ký ba hàm, cách N1 chuyển nhật ký tới codec)
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: chữ ký hàm nhật ký gộp, cách N1 chuyển nhật ký tới codec)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] N1, rồi M4, rồi M1
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -103,7 +102,7 @@ TL đã thử: N1 ghi thêm một bảng cho mọi bản ghi đổi ID, `load.rs
 
 ## Không làm
 
-Hồ sơ Wiki ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md)); màn nhập gói; chép lượt dùng của ý Dùng chung.
+Hồ sơ Wiki và ID con của nó ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md)); màn nhập gói; chép lượt dùng của ý Dùng chung.
 
 ## Bàn giao
 

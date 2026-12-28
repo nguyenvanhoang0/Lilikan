@@ -102,7 +102,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) | Cần xử lý: đọc danh sách và đánh dấu xong, bỏ qua, mở lại | A | Đợt 3 (3g) | M | Thường | — | P-B81 |
 | [P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md) | Đánh dấu việc của Truyện ở Lưu trữ thì báo đang ở Lưu trữ | A | Đợt 3 (3g) | S | Thường | — | P-A72 |
 | [P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) | Lệnh đọc trang Lưu trữ, Lưu trữ và khôi phục Chương, Quyển, bản thảo | A | Đợt 3 (3g) | M | Cơ chế | — | P-A60, P-A63, P-A66, P-A72 |
-| [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) | Sao chép cả Truyện: ID con bên trong bản ghi mô-đun cũng đổi | A | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-A46, P-A58, P-A71, P-M76 |
+| [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) | Sao chép cả Truyện: ID con bên trong bản ghi mô-đun cũng đổi | A | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-M79, P-A46, P-A58, P-A71, P-M76 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
