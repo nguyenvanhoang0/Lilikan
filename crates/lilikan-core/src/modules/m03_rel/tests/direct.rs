@@ -507,6 +507,6 @@ fn rejects_duplicate_half_edge() {
 mod boundaries;
 mod family;
 mod places;
+mod ranks;
 mod reader;
 mod removal;
-mod ranks;
