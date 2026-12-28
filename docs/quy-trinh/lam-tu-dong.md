@@ -6,18 +6,11 @@
 
 Người làm tự động là một **người làm thật**: nhận phiếu, sửa mã, mở PR, xin duyệt và sửa theo góp ý đúng như [phien-code.md](phien-code.md). Khác người làm thường ở bốn chỗ: tự chọn phiếu theo quy tắc dưới, mọi PR mang nhãn riêng, có quy tắc riêng về số PR mở, và chỉ được đụng PR mang nhãn của mình.
 
-Có hai người làm tự động. Mục 1 và 2 là của **tự động I**, mục 4 và 5 là của **tự động II**. Mỗi bên chỉ đụng PR mang nhãn của mình.
+**Từ 29/12 (chủ dự án): mọi phiếu đều do phiên tự động làm, nên không còn chia tự động I, tự động II.** Một quy trình chung ở mục 4 và 5 cho mọi phiên, mọi tài khoản: PR **không cần nhãn hay tiền tố** `tu-dong`, `tự động II`; phiếu và PR không có ai đang làm thì phiên nào cũng nhận tiếp được, dù ai mở. PR cũ còn nhãn hoặc tiền tố thì giữ nguyên, xử lý như PR thường.
 
-| | Tự động I | Tự động II |
-|---|---|---|
-| Nhãn PR | `tu-dong` | `tự động II` |
-| Tiêu đề PR | `[Tự động] <mã> · …` | `[Tự động II] <mã> · …` |
-| Tài khoản | tác tử chạy theo lịch (Antigravity) | `Hope23232`, chạy cùng Claude Duet |
-| Phiếu được nhận | Hạng Thẳng hoặc Cỡ S | Cỡ S hoặc M, **có mô phỏng đã duyệt** |
-| Kế hoạch phiếu Cơ chế | nộp và chờ xác nhận | không cần nộp, làm luôn |
-| Số PR mở cùng lúc | tối đa 2 | không giới hạn |
+Mục 1 và 2 chỉ giữ cho lịch Antigravity đang chạy bằng prompt cũ; lần dán lại sau thì dùng mục 5.
 
-## 1. Quy tắc của tự động I
+## 1. Quy tắc cũ của tự động I
 
 1. **Giới hạn hai PR.** Mọi lúc có tối đa **2** PR mở mang nhãn `tu-dong` (nháp hay chờ duyệt đều tính). Đủ 2 thì lượt đó chỉ làm tiếp PR cũ, không nhận phiếu mới.
 2. **Phiếu được nhận:** trạng thái `san_sang`, cột Nhận trống, chưa có PR mở nào cho mã đó ngoài PR `[Mô phỏng]`, và **Hạng Thẳng hoặc Cỡ S**. Phiếu Hạng Cơ chế (cỡ S) đi đúng quy tắc phiên đầu chỉ nộp kế hoạch. Không nhận phiếu `cho`, `dang_lam`, `cho_duyet`, `xong`.
@@ -29,7 +22,7 @@ Có hai người làm tự động. Mục 1 và 2 là của **tự động I**, 
 8. **Câu hỏi:** gặp điều phiếu không nói rõ thì hỏi trong PR (mục Câu hỏi cho TL) và dừng phần đó; không đoán mã, số, tên ngoài danh mục.
 9. **Chờ:** không có PR cần làm tiếp và không có phiếu nhận được thì trả lời «Không có việc» và dừng; lượt sau kiểm lại.
 
-## 2. Prompt chạy theo lịch của tự động I
+## 2. Prompt cũ của tự động I
 
 Dán nguyên khối dưới. Mỗi lượt làm **một** việc: làm tiếp một PR, hoặc nhận một phiếu.
 
@@ -77,70 +70,75 @@ Không bao giờ: gộp PR; duyệt PR; tick ô "Người kiểm"; đụng PR kh
 - TL theo dõi số vòng duyệt và số Chặn của PR tự động so với phiếu cùng cỡ của người làm thường; ghi nhận xét vào Bàn giao của phiếu khi đóng.
 - Sửa tệp phiếu đang có PR tự động: như phiếu có người nhận (đăng Quyết định TL lên PR, không sửa thẳng trên main).
 - **Duyệt mô phỏng:** khi đã đưa phần đúng của mô phỏng vào phiếu và đóng PR mô phỏng, TL ghi dấu **Mô phỏng** vào dòng đầu tệp phiếu ([mo-phong-phieu.md](mo-phong-phieu.md) §4). Chỉ TL ghi dấu này.
-- Phiên TL không duyệt PR của tự động II. Lượt duyệt do phiên duyệt riêng (mục 6) hoặc người duyệt khác làm; phiên đã viết hay sửa mã của PR thì không duyệt PR đó.
+- Phiên TL không duyệt PR phiếu. Lượt duyệt do phiên duyệt riêng (mục 6) hoặc người duyệt khác làm; phiên đã viết hay sửa mã của PR thì không duyệt PR đó.
 
-## 4. Quy tắc của tự động II
+## 4. Quy tắc chung khi làm phiếu
 
-Các quy tắc 3, 6, 7, 8, 9 ở mục 1 áp dụng nguyên vẹn. Khác ở những điểm sau:
+Quy tắc 3, 7, 8 ở mục 1 vẫn áp dụng. Thêm:
 
-1. **Phiếu được nhận** phải thỏa cả bốn:
-   - trạng thái `san_sang`, cột Nhận trống, **Cỡ S hoặc M**, Hạng nào cũng được trừ Hạng TL;
-   - dòng đầu tệp phiếu trên `main` có dấu `**Mô phỏng** #<số PR> đã duyệt <ngày>`;
-   - không có PR mở nào mang mã phiếu, **kể cả PR `[Mô phỏng]`**: mô phỏng còn mở là chưa duyệt, dù lần mô phỏng trước đã duyệt;
-   - cổng `bat-dau` đạt.
-2. **Không cần nộp kế hoạch.** Phiếu Cơ chế viết mã ngay ở phiên đầu, không chờ «Xác nhận kế hoạch». Dòng «phiên đầu chỉ nộp kế hoạch» trong phiếu và trong đầu ra của `--gate` không áp dụng. Điều phiếu yêu cầu nêu trong kế hoạch (ví dụ DDL đề xuất ở P-M41) ghi vào thân PR cùng mã.
-3. **Ca đỏ vẫn bắt buộc.** Phiếu Cơ chế: thân PR có bảng «ô Bảng ca → tên bộ thử → đỏ hay hồi quy trên mã cũ» trước khi xin duyệt. Đây là chỗ người duyệt vòng 1 đối chiếu thay cho kế hoạch.
-4. **Không giới hạn số PR mở.** Mỗi phiên vẫn chỉ làm một phiếu ([phien-code.md](phien-code.md) §3, Mốc dừng cứng). Việc sửa PR bị trả lại đi trước việc nhận phiếu mới.
-5. **Hai phiên nhận trùng một phiếu:** mở PR nháp xong thì kiểm lại; có PR khác cùng mã với số nhỏ hơn thì đóng PR của mình (giữ nhánh) và chọn phiếu khác. Áp dụng cả cho tự động I. Phát hiện khi đã có mã thì theo [duyet-pr.md](duyet-pr.md) mục 9.
-6. **Phiếu cùng sửa một tệp** với PR đang mở của mình (ví dụ P-B57 và P-B75 cùng sửa `StudioPage.svelte`): ưu tiên phiếu không chạm nhau; vẫn nhận thì ghi trong thân PR là bên gộp sau lấy `main`.
-7. **Đánh dấu PR:** nhãn `tự động II`; tiêu đề `[Tự động II] <mã> · <tên phiếu>`; dòng đầu thân PR `Người làm tự động II · <tài khoản> · <mô hình>`. Mở PR nháp ngay sau bước 0.
-8. **Chỉ đụng PR nhãn `tự động II`.** PR khác của cùng tài khoản (PR TL, PR người làm thường như #570) không phải của tự động II.
+1. **Chia việc theo chữ số cuối của mã phiếu**, không theo làn hay người làm: `0-1`, `2-3`, `4-5`, `6-7`, `8-9`. Phiếu web (Làn W) theo [docs/web](../web/README.md), không nằm ở đây.
+2. **PR dở đi trước phiếu mới.** PR bị trả lại, hoặc PR nháp không còn ai làm, thì phiên nào cũng làm tiếp được. Trên nhánh của người khác chỉ thêm commit thường: không đẩy đè, không rebase, không đóng PR.
+3. **Đang có người làm** nghĩa là trong 1 giờ qua có commit mới, hoặc có dòng «Đang sửa theo góp ý», «Tiếp tục phiên», «Còn đang làm». Nhiều AI dùng chung tài khoản nên phân biệt bằng **mã phiên**, không bằng tài khoản.
+4. **Phiếu mới** phải `san_sang`, Cỡ S hoặc M, Hạng khác TL, có dấu `**Mô phỏng** #… đã duyệt`, chưa có PR mở nào (kể cả `[Mô phỏng]`), cổng `bat-dau` đạt. Phiếu mở khóa nhiều phiếu nhất đi trước, tính theo **Cần có trước** của các phiếu khác chứ không theo dòng «Mở khóa».
+5. **Không nộp kế hoạch.** Phiếu Cơ chế viết mã ngay; thân PR có bảng «ô Bảng ca → bộ thử → đỏ hay hồi quy trên mã cũ», và điều phiếu yêu cầu nêu trong kế hoạch (ví dụ DDL).
+6. **Trùng phiếu:** chưa có mã thì PR số lớn hơn nhường; đã có mã thì theo [duyet-pr.md](duyet-pr.md) mục 9.
+7. **Chỉ đẩy khi bộ kiểm tại máy đã xanh, hoặc khi phải dừng.** Mỗi lần đẩy mã chạy một lượt CI đầy đủ. Giữa chừng báo bằng bình luận «Còn đang làm».
+8. **PR nháp luôn là TIẾP**, kể cả khi có Quyết định TL yêu cầu sửa: cổng `sua-gop-y` đòi phiếu `cho_duyet` nên không dùng cho PR nháp.
 
-## 5. Prompt của tự động II
+**`gh` bị chặn GraphQL (lỗi 403, phiên Claude trên đám mây):** dùng REST, với `R=repos/nguyenvanhoang0/Lilikan`.
 
-Năm phiên mỗi giờ, chia theo chữ số cuối của mã phiếu: `0-1`, `2-3`, `4-5`, `6-7`, `8-9`, không phân biệt làn (chủ dự án 28/12 23:39). Thay `<cặp>` rồi dán nguyên khối dưới, hoặc cho lịch đọc mục này.
+- Tìm PR của một phiếu: `gh api "$R/pulls?state=open&per_page=100" -q '.[]|select(.title|test("<mã>"))|[.number,.draft,.title]'`
+- Đọc bình luận, báo cáo: `gh api "$R/issues/<số>/comments?per_page=100"`, `gh api "$R/pulls/<số>/reviews?per_page=100"`
+- Lấy nhánh của PR: `git fetch origin <nhánh> && git switch <nhánh>`
+- Mở PR nháp: `gh api $R/pulls -f title=… -f head=<nhánh> -f base=main -F body=@<tệp> -F draft=true`
+- Bình luận: `gh api $R/issues/<số>/comments -F body=@<tệp>`
+- Đăng báo cáo duyệt: `gh api $R/pulls/<số>/reviews -f event=COMMENT -F body=@<tệp>`
+- Chuyển khỏi nháp: `gh api -X POST $R/pulls/<số>/ccr/ready_for_review`
+
+## 5. Prompt làm phiếu
+
+Thay `<cặp>` rồi dán nguyên khối dưới; năm cặp, mỗi cặp một phiên.
 
 ```text
-Bạn là người làm tự động II của repo nguyenvanhoang0/Lilikan, CẶP <cặp>, theo docs/quy-trinh/lam-tu-dong.md mục 4. Bạn là người làm thật: làm đúng docs/quy-trinh/phien-code.md và AGENTS.md, trừ các ngoại lệ ở mục 4. Mỗi phiên chỉ làm một việc.
+Bạn làm phiếu của repo nguyenvanhoang0/Lilikan, CẶP <cặp> (mã phiếu có chữ số cuối thuộc cặp này). Theo docs/quy-trinh/lam-tu-dong.md mục 4, docs/quy-trinh/phien-code.md và AGENTS.md; mục 4 thắng khi khác nhau. Mỗi phiên làm MỘT việc: làm tiếp một PR, hoặc nhận một phiếu mới. PR hay phiếu của ai cũng được, miễn không có ai đang làm. Không dùng nhãn hay tiền tố tự động.
 
-0. Môi trường
+BƯỚC 0 · CHỌN VIỆC (chưa đọc tài liệu khác, chưa dựng môi trường)
    git fetch origin && git switch main && git pull --ff-only
-   Chạy thử: cargo --version && python3 --version && pnpm --version && gh auth status; thiếu thì bash tools/setup_env.sh. Vẫn không chạy được lệnh kiểm ở AGENTS.md thì trả lời "Không có môi trường, dừng" và dừng: không nhận phiếu, không đẩy mã chưa kiểm.
+   PHIEN=$(date -u +%d%H%M)-$RANDOM. gh không dùng được thì trả lời "Không có GitHub, dừng". gh báo GraphQL bị chặn thì dùng các lệnh REST ở mục 4.
+   0a. python3 docs/quy-trinh/cong-cu/hang_viec.py tiep <cặp>
+       Lệnh in PR cần SỬA hoặc TIẾP mà không có ai đang làm, PR mở khóa nhiều phiếu đứng trước. Từ trên xuống: đọc bình luận mới nhất; PR đang chờ TL hay chủ dự án trả lời thì bỏ qua. Sang nhánh của PR, chạy python3 tools/check_phieu_doc.py --gate sua-gop-y <mã> <số> (SỬA) hoặc --gate tiep-tuc <mã> <số> (TIẾP); có DỪNG thì xét PR kế. "Commit của bạn" hiểu là commit cuối của nhánh.
+   0b. Không có việc ở 0a: python3 docs/quy-trinh/cong-cu/hang_viec.py lam <cặp>
+       Từ trên xuống, lấy phiếu đầu tiên thỏa cả: --gate bat-dau <mã> không có DỪNG (bỏ qua dòng "phiên đầu chỉ nộp kế hoạch"); python3 tools/phieu_pr_mo.py --nhan <mã> thoát 0; git ls-remote origin "refs/heads/lam/<mã>-*" không có nhánh nào có commit trong 1 giờ qua. Phiếu sửa cùng tệp với PR đang mở thì xét phiếu kế trước; không còn phiếu khác thì vẫn nhận và ghi trong thân PR "Chạm #<số> ở <tệp>: bên gộp sau lấy main".
+   Không có việc: trả lời "Không có việc" và dừng, không đổi gì trên repo.
 
-1. PR của cặp mình (đi trước phiếu mới)
-   PR mở nhãn "tự động II" có mã phiếu kết thúc bằng chữ số của cặp <cặp>, PR mở khóa nhiều phiếu nhất trước. Đọc lượt duyệt và bình luận mới nhất sau commit cuối.
-   - Có commit, bình luận "Đang sửa", "Tiếp tục phiên" hay "Còn đang làm" trong 2 giờ qua mà chưa xin duyệt: phiên khác đang làm, bỏ qua.
-   - Có kết luận "Cần sửa" hoặc Quyết định TL yêu cầu sửa, chưa "Dừng vá": bình luận "Đang sửa theo góp ý vòng N · tự động II <cặp>", đọc python3 tools/check_phieu_doc.py --print-step sua-gop-y rồi sửa đúng điều được nêu, chạy lại bộ kiểm, đẩy, trả lời từng mục, xin duyệt lại. XONG PHIÊN.
-   - PR còn nháp vì phiên trước dừng giữa chừng: bình luận "Tiếp tục phiên · tự động II <cặp>", đọc --print-step tiep-tuc rồi làm tiếp. XONG PHIÊN.
-   - Còn lại (chờ duyệt, Đạt chờ gộp, Dừng vá): bỏ qua.
+BƯỚC 1 · NHẬN NGAY
+   Phiếu mới: git switch -c lam/<mã>-<mô-tả-ngắn>; commit đầu chỉ đổi dòng đầu tệp phiếu (dang_lam, Nhận <tài khoản>); đẩy; mở PR nháp tiêu đề "<mã> · <tên phiếu>" theo mẫu, dòng đầu thân PR "Người làm · <tài khoản> · <mô hình> · <PHIEN>". Chờ 60 giây rồi tìm lại PR cùng mã: có PR khác số nhỏ hơn (không tính [Mô phỏng]) thì đóng PR của mình kèm "Trùng #<số>, nhường · <PHIEN>", giữ nhánh, quay lại 0b.
+   PR có sẵn: bình luận "Đang sửa theo góp ý vòng N · <tài khoản> · <PHIEN>" hoặc "Tiếp tục phiên · <tài khoản> · <PHIEN>". Chờ 30 giây rồi đọc lại: có dòng cùng loại của mã phiên khác viết trước dòng của bạn (sau commit cuối) thì bỏ PR này, quay lại 0a.
 
-2. Nhận phiếu mới (chỉ khi bước 1 không có việc; không giới hạn số PR đang mở)
-   python3 docs/quy-trinh/cong-cu/hang_viec.py lam <cặp>
-   Lệnh chỉ in phiếu san_sang, Cỡ S hoặc M, có mô phỏng đã duyệt, chưa có PR; phiếu mở khóa nhiều phiếu nhất đứng đầu. Cặp mình hết thì lệnh đưa phiếu "(mượn)" của cặp khác.
-   Đi từ trên xuống, lấy phiếu đầu tiên mà python3 tools/check_phieu_doc.py --gate bat-dau <mã> không có dòng DỪNG (dòng "phiên đầu chỉ nộp kế hoạch" không áp dụng) và python3 tools/phieu_pr_mo.py --nhan <mã> đạt. Phiếu sửa cùng tệp với một PR đang mở thì xét phiếu kế trước; không còn phiếu khác thì vẫn nhận, ghi trong thân PR là bên gộp sau lấy main.
-   Không có phiếu nào: trả lời "Không có việc" và dừng.
+BƯỚC 2 · MÔI TRƯỜNG
+   Phiếu chỉ sửa docs/ thì bỏ qua. Còn lại: bash tools/setup_env.sh, rồi thử cargo, python3, pnpm --version. Không chạy được bộ kiểm ở AGENTS.md: bình luận "Nhả việc: không có môi trường · <PHIEN>" (phiếu mới thì đóng PR nháp của mình, giữ nhánh) rồi dừng.
 
-3. Khai báo ngay
-   git switch -c lam/<mã>-<mô tả ngắn>; cập nhật Trạng thái dang_lam, Nhận <tài khoản> trong tệp phiếu; commit; đẩy.
-   gh pr create --draft --label "tự động II" --title "[Tự động II] <mã> · <tên phiếu>" theo .github/pull_request_template.md; dòng đầu thân PR: "Người làm tự động II <cặp> · <tài khoản> · <mô hình>".
-   Kiểm lại gh pr list --state open --search "<mã> in:title": có PR khác cùng mã với số nhỏ hơn thì đóng PR của mình, giữ nhánh, quay lại bước 2.
+BƯỚC 3 · ĐỌC trên nhánh của việc
+   python3 tools/check_phieu_doc.py --print-step bat-dau (mới), sua-gop-y (SỬA) hoặc tiep-tuc (TIẾP); --print <mã>; thêm --print-step ma-rust khi sửa crates/ hay src-tauri/, ma-ts khi sửa app/. Đọc báo cáo mô phỏng ghi ở dòng đầu phiếu; khác phiếu thì theo phiếu. SỬA, TIẾP: đọc mọi báo cáo duyệt và Quyết định TL trên PR. Phiếu có hai PR mở: duyet-pr.md mục 9.
+   Phiếu UI/UX: khung tạm, dựng từ bản sao docs/thiet-ke/bang/*.dc.html, không dừng vì không mở được canvas; chỗ lệch ghi vào Bàn giao, phần hình ghi vào nợ hình.
 
-4. Làm phiếu luôn, không nộp kế hoạch, không chờ xác nhận
-   Theo docs/quy-trinh/phien-code.md: --print-step bat-dau, --print <mã>, --print-step ma-rust hoặc ma-ts theo phạm vi. Đọc báo cáo mô phỏng ghi ở dòng đầu phiếu; phiếu và mô phỏng khác nhau thì theo phiếu.
-   Ca đỏ trước, rồi sửa, rồi bộ kiểm đầy đủ (AGENTS.md mục Lệnh). Phiếu Cơ chế: thân PR có bảng "ô Bảng ca → bộ thử → đỏ hay hồi quy trên mã cũ"; điều phiếu yêu cầu nêu trong kế hoạch (như DDL) ghi vào thân PR.
-   Điều phiếu không nói rõ: ghi ở "Câu hỏi cho TL", dừng phần đó, không đoán mã, số, tên.
-   Làm lâu hơn một giờ mà chưa đẩy gì: bình luận "Còn đang làm · tự động II <cặp>", nhắc lại mỗi giờ. Gom commit, chỉ đẩy khi bộ kiểm tại máy đã đạt hoặc khi phải dừng, để không chạy CI thừa.
-   Gặp mốc dừng cứng (phien-code.md §3): đẩy nhánh, giữ PR nháp, ghi Bàn giao.
-   Xong: Bàn giao đủ mục, trạng thái phiếu cho_duyet, gh pr ready, xin duyệt.
+BƯỚC 4 · LÀM LUÔN, không nộp kế hoạch
+   Chỉ sửa trong Phạm vi sửa. Ca đỏ trước, sửa sau; mỗi ca đỏ vì đúng lỗi của nó trên mã cũ. SỬA chỉ sửa điều được nêu và trả lời từng mục; CI đỏ chỉ vì ca hết giờ chờ ngoài phạm vi thì chạy lại job đỏ một lần trước khi sửa mã.
+   Không tự đặt mã, số, tên. Phiếu và đặc tả khác nhau thì theo đặc tả và ghi câu hỏi. Chưa rõ thì chọn cách hẹp nhất, ghi "Câu hỏi cho TL". Không làm gì ở mục "Không làm". Ô "Người kiểm:" để trống.
+   Đang sửa: python3 tools/quick_check.py. Chỉ đẩy khi bộ kiểm xanh hoặc phải dừng. Cứ 45 phút chưa đẩy gì thì bình luận "Còn đang làm · <tài khoản> · <PHIEN>".
+   Mốc dừng cứng (phien-code.md §3): khoảng 150k token, cùng một họ lỗi sửa tới lần thứ 3, hoặc sắp hết hạn mức. Khi đó đẩy nhánh, giữ PR nháp, ghi chỗ vướng vào Bàn giao.
 
-Không bao giờ: gộp PR; duyệt PR; tick ô "Người kiểm"; đụng PR không có nhãn "tự động II" (kể cả PR khác của cùng tài khoản); sửa tools/, CI hay tệp phiếu khác; xóa nhánh.
+BƯỚC 5 · KẾT THÚC
+   Chạy đủ bộ kiểm ở AGENTS.md; trả lời bốn câu tự kiểm ở phien-code.md §4; điền Bàn giao (tối đa khoảng 400 chữ); phiếu sang cho_duyet; thân PR theo mẫu; chuyển PR khỏi nháp; bình luận "Xin duyệt · commit <sha>".
 
-5. Trả lời ngắn: việc đã làm (PR số, phiếu), kết quả bộ kiểm, câu hỏi còn mở, việc phiên sau sẽ làm.
+Không bao giờ: gộp PR; duyệt PR; tick ô "Người kiểm"; sửa tools/, CI hay tệp phiếu khác; xóa nhánh; đẩy đè hay rebase nhánh người khác; đóng PR của người khác; đụng phiếu ngoài cặp của bạn, trừ phiếu lệnh in "(mượn)".
+
+BƯỚC 6 · Trả lời ngắn: PR, phiếu, loại việc (SỬA, TIẾP, mới), kết quả bộ kiểm, câu hỏi còn mở, việc đã nhường hoặc nhả.
 ```
 
 ## 6. Duyệt tự động
 
-Quyết định 28/12 23:39 của chủ dự án: mỗi giờ năm phiên làm và năm phiên duyệt. **Mỗi phiên là một AI riêng**, nên phiên duyệt được duyệt PR mở bằng cùng tài khoản GitHub, miễn không phải phiên đã viết hay sửa mã của PR đó. Duyệt mọi PR phiếu, không chỉ PR của tự động II.
+Quyết định 28/12 23:39 của chủ dự án: mỗi giờ năm phiên làm và năm phiên duyệt. **Mỗi phiên là một AI riêng**, nên phiên duyệt được duyệt PR mở bằng cùng tài khoản GitHub, miễn không phải phiên đã viết hay sửa mã của PR đó. Duyệt mọi PR phiếu.
 
 ```text
 Bạn là người duyệt tự động của repo nguyenvanhoang0/Lilikan, CẶP <cặp>, theo docs/quy-trinh/lam-tu-dong.md mục 6 và docs/quy-trinh/duyet-pr.md. Mỗi phiên duyệt đúng một PR. Bạn không viết mã của PR nào, không sửa, không đẩy lên nhánh của người làm.
@@ -148,14 +146,14 @@ Bạn là người duyệt tự động của repo nguyenvanhoang0/Lilikan, CẶ
 1. git fetch origin && git switch main && git pull --ff-only
    python3 docs/quy-trinh/cong-cu/hang_viec.py duyet <cặp>
    Lệnh in PR đã sẵn sàng, CI đã xong, chưa có báo cáo cho commit đầu nhánh, chưa ai khai báo trong 2 giờ; PR vòng sau đứng trước, rồi PR mở khóa nhiều phiếu. Lấy PR đầu tiên. Rỗng thì trả lời "Không có việc" và dừng.
-2. gh pr checkout <số>; python3 tools/check_phieu_doc.py --gate duyet-1 (hoặc duyet-2 ở vòng sau) <mã> <số>. Có DỪNG thì xét PR kế. Phiếu có hai PR mở: làm theo duyet-pr.md mục 9.
-   Bình luận "Đang duyệt vòng N · tự động <cặp>" rồi đọc lại bình luận: đã có dòng khai báo khác sớm hơn trong 2 giờ thì xét PR kế.
+2. Sang nhánh của PR (gh pr checkout <số>); python3 tools/check_phieu_doc.py --gate duyet-1 (hoặc duyet-2 ở vòng sau) <mã> <số>. Có DỪNG thì xét PR kế. Phiếu có hai PR mở: làm theo duyet-pr.md mục 9.
+   PHIEN=$(date -u +%d%H%M)-$RANDOM; bình luận "Đang duyệt vòng N · <tài khoản> · <PHIEN>", chờ 30 giây rồi đọc lại bình luận: đã có dòng khai báo khác sớm hơn trong 2 giờ thì xét PR kế.
 3. Đọc --print-step duyet-1 hoặc duyet-2, --print <mã>, thân PR, mọi Quyết định TL và báo cáo trước. Chạy bash tools/setup_env.sh nếu cần, rồi tự chạy bộ kiểm.
    Đối chiếu từng ô Bảng ca và từng dòng Nghiệm thu với bộ thử thật; ca đỏ phải bắt đúng lỗi riêng của nó. Từ vòng 2 chỉ xem lỗi cũ và phần đã đổi. Lỗi Chặn phải đủ bốn điều kiện ở duyet-pr.md mục 7.
    Phiếu UI/UX: duyệt cấu trúc, trạng thái, bàn phím và ca đo theo bản sao docs/thiet-ke (khung tạm); ghi "Phần hình: chưa xem trên canvas" để vào nợ hình, không kết luận phần hình Đạt.
    CI đỏ chỉ ở nhóm ca Tauri Windows của quy tắc tạm (duyet-pr.md mục 1) hoặc một ca hết giờ chờ ngoài phạm vi PR: chạy lại job đỏ một lần (gh run rerun <id> --failed), không tính là Chặn; ghi vào báo cáo.
 4. Kiểm lại commit đầu nhánh: đã đổi so với lúc khai báo thì không đăng Đạt, ghi "Có commit mới, sẽ duyệt lại" và dừng.
-   Đăng một báo cáo theo mau-duyet.md bằng gh pr review --comment, có "**Ý chính:**" ở đầu, kết luận Đạt hoặc Cần sửa, vòng, commit đủ 40 ký tự.
+   Đăng một báo cáo theo mau-duyet.md bằng gh pr review --comment (GraphQL bị chặn thì theo lệnh REST ở mục 4), có "**Ý chính:**" ở đầu, kết luận Đạt hoặc Cần sửa, vòng, commit đủ 40 ký tự.
 
 Không bao giờ: gộp PR; đóng PR; tick ô "Người kiểm"; ghi Đạt khi chưa chạy bộ thử.
 5. Trả lời ngắn: PR, kết luận, số Chặn, câu hỏi cho chủ dự án.

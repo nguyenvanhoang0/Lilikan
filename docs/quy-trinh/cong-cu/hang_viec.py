@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Xếp hàng việc cho các phiên tự động (lam-tu-dong.md mục 4 đến 8). Chỉ đọc, không đổi gì.
 
-    python3 docs/quy-trinh/cong-cu/hang_viec.py lam 0-1        # phiếu nhận được, mã có chữ số cuối 0 hoặc 1
+    python3 docs/quy-trinh/cong-cu/hang_viec.py tiep 0-1       # PR cần sửa hoặc làm tiếp, mã có chữ số cuối 0 hoặc 1
+    python3 docs/quy-trinh/cong-cu/hang_viec.py lam 0-1        # phiếu mới nhận được
     python3 docs/quy-trinh/cong-cu/hang_viec.py duyet 0-1      # PR đang chờ duyệt
     python3 docs/quy-trinh/cong-cu/hang_viec.py mo-phong le    # ba phiếu nên mô phỏng (le hoặc chan)
     python3 docs/quy-trinh/cong-cu/hang_viec.py gop            # PR đã Đạt và ngưỡng gộp
@@ -25,7 +26,11 @@ CODE = re.compile(r"\bP-[A-Z]\d{2}\b")
 APPROVED = re.compile(r"\*\*Mô phỏng\*\* #\d+ đã duyệt")
 AGAIN = re.compile(r"\*\*Mô phỏng\*\* #\d+ cần vòng 2")
 NOT_WORK = re.compile(r"^(TL\b|\[đo\]|\[Mô phỏng\]|.*[Bb]áo cáo|Kết quả kiểm tra)")
-BUSY = timedelta(hours=2)
+BUSY = timedelta(hours=2)  # lượt duyệt đã khai báo
+ACTIVE = timedelta(hours=1)  # người làm còn dấu hiệu đang làm
+WORKING = re.compile(r"^\**(Đang sửa|Tiếp tục phiên|Còn đang làm)")
+RELEASED = re.compile(r"^\**(Nhả việc|Không có môi trường)")
+DECISION = re.compile(r"^\**Quyết định TL")
 KEY_UNLOCKS = 3
 
 
@@ -73,25 +78,56 @@ def when(text):
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
+def notes_of(name, number):
+    """Bình luận và báo cáo của PR, cũ trước."""
+    notes = [(when(n["created_at"]), n["body"] or "") for n in prs.gh_pages(f"repos/{name}/issues/{number}/comments?per_page=100")]
+    notes += [(when(n["submitted_at"]), n["body"] or "") for n in prs.gh_pages(f"repos/{name}/pulls/{number}/reviews?per_page=100") if n.get("submitted_at")]
+    return sorted(notes, key=lambda note: note[0])
+
+
+def is_report(body):
+    return bool(
+        re.search(r"Ý chính|Báo cáo duyệt|Kết luận", body[:600]) and re.search(r"Đạt|Cần sửa|Dừng vá", body)
+        and not re.match(r"\**(Quyết định TL|TL\b)", body)
+    )
+
+
+def verdict(body):
+    if re.search(r"^#+ .*Dừng vá", body, re.M):
+        return "dừng vá"
+    found = re.search(r"Cần sửa|Đạt", body)
+    return "cần sửa" if found and found[0] == "Cần sửa" else "đạt"
+
+
 def review_state(name, pr):
     """Trạng thái duyệt của commit đầu nhánh: (nhãn, ghi chú)."""
-    number, sha = pr["number"], pr["head"]["sha"]
-    notes = [(when(n["created_at"]), n["body"] or "") for n in api(f"repos/{name}/issues/{number}/comments?per_page=100")]
-    notes += [(when(n["submitted_at"]), n["body"] or "") for n in api(f"repos/{name}/pulls/{number}/reviews?per_page=100") if n.get("submitted_at")]
-    notes.sort(key=lambda note: note[0])
-    reports = [n for n in notes if re.search(r"Ý chính|Báo cáo duyệt|Kết luận", n[1][:600]) and re.search(r"Đạt|Cần sửa|Dừng vá", n[1]) and not re.match(r"\**(Quyết định TL|TL\b)", n[1])]
-    current = [n for n in reports if sha[:8] in n[1]]
+    notes = notes_of(name, pr["number"])
+    reports = [n for n in notes if is_report(n[1])]
+    current = [n for n in reports if pr["head"]["sha"][:8] in n[1]]
     claims = [n for n in notes if n[1].startswith("Đang duyệt")]
     if claims and datetime.now(timezone.utc) - claims[-1][0] < BUSY and not any(r[0] > claims[-1][0] for r in reports):
         return "đang duyệt", ""
     if not current:
         return "chờ duyệt", "vòng sau" if reports else "vòng 1"
     body = current[-1][1]
-    if re.search(r"^#+ .*Dừng vá", body, re.M):
-        return "dừng vá", ""
-    verdict = re.search(r"Cần sửa|Đạt", body)
     question = "còn câu hỏi cho chủ dự án" if re.search(r"[Cc]ần chủ dự án (trả lời|chọn|quyết)", body[:900]) else ""
-    return ("cần sửa" if verdict and verdict[0] == "Cần sửa" else "đạt"), question
+    return verdict(body), question
+
+
+def work_state(name, pr):
+    """Việc còn lại của người làm: SỬA, TIẾP hoặc trống (không có việc, hay đang có người làm)."""
+    now = datetime.now(timezone.utc)
+    pushed = when(api(f"repos/{name}/commits/{pr['head']['sha']}")["commit"]["committer"]["date"])
+    notes = notes_of(name, pr["number"])
+    claims = [n for n in notes if WORKING.match(n[1]) or RELEASED.match(n[1])]
+    working = bool(claims) and WORKING.match(claims[-1][1]) and now - claims[-1][0] < ACTIVE
+    if pr["draft"]:
+        return "" if working or now - pushed < ACTIVE else "TIẾP"
+    asked = [n for n in notes if n[0] > pushed and (is_report(n[1]) or DECISION.match(n[1]))]
+    if not asked or (working and claims[-1][0] > asked[-1][0]):
+        return ""
+    last = asked[-1][1]
+    return "SỬA" if DECISION.match(last) or verdict(last) == "cần sửa" else ""
 
 
 def ci_state(name, pr):
@@ -103,7 +139,7 @@ def ci_state(name, pr):
 
 
 def main(argv):
-    if not argv or argv[0] not in ("lam", "duyet", "mo-phong", "gop"):
+    if not argv or argv[0] not in ("tiep", "lam", "duyet", "mo-phong", "gop"):
         print(__doc__)
         return 1
     mode = argv[0]
@@ -114,7 +150,7 @@ def main(argv):
     taken = {code for pr in opened for code in CODE.findall(pr["title"])}
     rank = lambda item: (-count.get(item[0], 0), item[0][3:], item[0])
 
-    if mode in ("lam", "duyet") and (len(argv) < 2 or argv[1] not in PAIRS):
+    if mode in ("tiep", "lam", "duyet") and (len(argv) < 2 or argv[1] not in PAIRS):
         print(f"cần một cặp: {', '.join(PAIRS)}")
         return 1
     if mode == "mo-phong" and (len(argv) < 2 or argv[1] not in ("le", "chan")):
@@ -124,7 +160,7 @@ def main(argv):
     if mode == "lam":
         ready = [
             (h["code"], h["title"]) for h in heads
-            if h["status"] == "san_sang" and h["taker"] in ("", "—") and h["code"] not in taken
+            if h["status"] == "san_sang" and h["code"] not in taken
             and h["size"].strip() in ("S", "M") and h["lane"].strip() != "W" and tickets.tier_of(h["text"]) != "TL"
             and APPROVED.search(h["text"][:3000])
         ]
@@ -152,8 +188,18 @@ def main(argv):
     owner_seen = {h["code"] for h in heads if tickets.tier_of(h["text"]) == "TL"}  # phiếu TL do chủ dự án xem
     for pr in opened:
         found = CODE.search(pr["title"])
-        if found and found[0] not in owner_seen and not pr["draft"] and not NOT_WORK.match(pr["title"]):
+        if found and found[0] not in owner_seen and not NOT_WORK.match(pr["title"]):
             work.append((found[0], pr["title"], pr))
+    if mode == "tiep":
+        mine = sorted((w for w in work if pair_of(w[0]) == argv[1] and (w[2]["head"]["repo"] or {}).get("full_name") == w[2]["base"]["repo"]["full_name"]), key=rank)
+        todo = [(code, title, pr, work_state(name, pr)) for code, title, pr in mine]
+        for code, title, pr, state in todo:
+            if state:
+                print(f"{state} #{pr['number']} · {code} · mở khóa {count.get(code, 0)} · nhánh {pr['head']['ref']} · {title}")
+        if not any(state for *_, state in todo):
+            print("Không có PR cần làm tiếp")
+        return 0
+    work = [w for w in work if not w[2]["draft"]]
     if mode == "duyet":
         waiting = []
         for code, title, pr in work:
