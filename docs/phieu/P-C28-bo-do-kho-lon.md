@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nghiệm thu ứng viên beta ([P-C30](P-C30-nghiem-thu-ung-vien-beta.md)); nhóm ca biên N7; các phiếu tối ưu về sau.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1023](https://github.com/nguyenvanhoang0/Lilikan/pull/1023), vòng 2 [#1038](https://github.com/nguyenvanhoang0/Lilikan/pull/1038) và báo cáo định kỳ 0:30. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phần hiệu năng của N7, đợt 5 ([Nhóm ca biên](../phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)). Mục tiêu đã chốt ở 12 §4 và `[hieu_nang]`, nhưng chưa có kho lớn mẫu hay cách đo nào.
 
-- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1038 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1038 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md), [P-D04](P-D04-bo-truy-van-tim-mau.md) đã gộp); **Mở khóa** phiếu tối ưu theo số đo (dự kiến)
 
 ## Mục lục đọc
@@ -66,18 +66,18 @@ Một lệnh dựng được kho giả 20.000 bản văn, khoảng 20 triệu t�
 
 ## Tiến độ
 
-- [ ] Đo thử từ hay gặp nhất ở cỡ vừa, báo số trước khi viết tiếp
-- [ ] Bộ sinh kho và ca kiểm tính lặp lại
-- [ ] Các phép đo ở cỡ nhỏ
-- [ ] Chạy cỡ lớn, viết tệp kết quả
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Đo thử từ hay gặp nhất ở cỡ vừa, báo số trước khi viết tiếp
+- [x] Bộ sinh kho và ca kiểm tính lặp lại
+- [x] Các phép đo ở cỡ nhỏ
+- [x] Chạy cỡ lớn, viết tệp kết quả
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Cùng hạt giống dựng hai lần: cùng số bản, số từ và cùng tổng kiểm nội dung; khác hạt giống thì khác.
-- [ ] Số **đoạn** khớp và số Chương của từng truy vấn mẫu khớp số đếm độc lập lúc sinh kho; bộ đếm có luật bỏ dấu và dấu câu riêng, không mượn hàm của N5.
-- [ ] Chạy đủ bảng phép đo ở cỡ vừa và cỡ lớn; tệp kết quả có số thật, nêu rõ phép nào vượt mục tiêu.
-- [ ] Bộ thử thường ngày không chậm thêm quá 5 giây; CI không chạy cỡ vừa và lớn.
+- [x] Cùng hạt giống dựng hai lần: cùng số bản, số từ và cùng tổng kiểm nội dung; khác hạt giống thì khác.
+- [x] Số **đoạn** khớp và số Chương của từng truy vấn mẫu khớp số đếm độc lập lúc sinh kho; bộ đếm có luật bỏ dấu và dấu câu riêng, không mượn hàm của N5.
+- [x] Chạy đủ bảng phép đo ở cỡ vừa và cỡ lớn; tệp kết quả có số thật, nêu rõ phép nào vượt mục tiêu.
+- [x] Bộ thử thường ngày không chậm thêm quá 5 giây; CI không chạy cỡ vừa và lớn.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** chạy cỡ lớn trên máy Windows 8 GB, gửi dòng JSON để TL ghi vào tệp kết quả.
 
@@ -87,4 +87,16 @@ Tối ưu mã; đổi mục tiêu; đo giao diện; đưa phép đo vào CI.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 10/10 mục phiếu**, bước Bắt đầu 12/12, Rust 1/1. Đọc thêm: `resume.rs` (bản mở gần nhất), `opening.rs`, `backup/mod.rs`, `doc.rs` của N5 và `content.rs` của N4 để gọi đúng hàm công khai và hiểu số đo.
+- **Đã xong** bộ sinh kho, bộ đếm độc lập và bộ đo ở `crates/lilikan-core/tests/large_vault/`; số thật cỡ vừa và cả hai biến thể cỡ lớn ở [tệp kết quả](../phat-trien/Lilikan-Do-kho-lon-2026-12-29.md). Commit đo `39ed51a`.
+- **Vượt mục tiêu ở 20 triệu từ:** «và» p50 7,5 giây trong Truyện 3.000 Chương, 43,7 giây khi dồn một Truyện (mục tiêu p95 200 ms); mở kho ở lõi p50 3,5 giây (`mo_nguoi` 2 giây cho cả lượt mở). Cụm hiếm và từ không có đều đạt. Số tìm và mở kho cùng cỡ với số tham khảo của mô phỏng.
+- **Kiểm** 7 ca thường ngày, khoảng 3,5 giây; cỡ `small`, `medium`, `large_*` để `#[ignore]`. Chèn thử 12 lỗi vào bộ đo thì ca kiểm đều đỏ. `cargo test` 3.236 đạt; 3 ca `n5_search` `p_c13_round_*` về tệp chỉ đọc đỏ vì máy chạy quyền root, chạy lại bằng người dùng thường thì đạt. Fmt, clippy, SQLite, hợp đồng, `tools/check_*.py` đạt.
+- **Cách làm cần biết** Cộng mười Truyện chỉ chạy 5 lượt vì là ước lượng; dựng lại chỉ mục và sao lưu tối đa 3 lượt. Tổng kiểm chỉ giống nhau khi giữ nguyên danh sách từ.
+- **Chưa thử** phần đọc CPU, RAM, loại ổ trên Windows (`powershell`); lỗi thì ghi `unknown`, không làm hỏng lượt đo.
+- **Còn mở** CI; ô Người kiểm trên Windows 8 GB.
+- **Câu hỏi cho TL**
+  1. Mở kho đã vượt `mo_nguoi` ngay ở lõi, có vẻ do `quick_check` trên tệp chỉ mục (đọc mã, chưa đo riêng). Có mở phiếu tối ưu riêng, cạnh phiếu cho tìm từ hay gặp không?
+  2. Sao lưu cả Thư viện mất 3 đến 4 phút ở 20 triệu từ, chưa có mục tiêu. Có cần đặt không?
+  3. Tệp kết quả chưa có dòng ở `docs/phat-trien/README.md` vì ngoài Phạm vi sửa; nhờ TL thêm.
+- **Câu hỏi cho chủ dự án** Không có.
+- **Tiêu hao** 1 phiên; không có số đo hạn mức.
