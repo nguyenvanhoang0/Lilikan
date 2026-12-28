@@ -12,7 +12,7 @@ use crate::{
         id::{ChapterId, ContextId, OpId, StoryId, VolumeId},
     },
     foundation::n1_vault::{
-        archive::{ArchiveOperation, archive, restore},
+        archive::{ArchiveOperation, archive_with_undo, restore},
         object_registry::read_object,
         storage::{DbFile, Vault},
     },
@@ -264,7 +264,7 @@ fn replay(
             "SELECT s.op_kind=?2 AND s.context_id=?3 AND i.object_id=?4
              AND json_extract(i.after,'$.outside_volume') IS ?5
              AND a.root_object_id=?4 AND a.op_kind=?6 AND a.done_utc_ms IS NOT NULL
-             AND (?6='restore' OR s.undo_of_op_id IS ?7)
+             AND (?6='restore' OR (s.undo_of_op_id IS ?7 AND a.undo_of_op_id IS ?7))
              AND (?6='archive' OR original.op_kind='archive')
              FROM structure_ops s LEFT JOIN structure_op_items i ON i.op_id=s.op_id AND i.item_no=0
              LEFT JOIN archive_ops a ON a.op_id=s.op_id
@@ -360,7 +360,7 @@ fn apply(
                 }
                 undo_position(tx, ctx, req.id, target)?;
             }
-            archive(tx, &op, &[])?;
+            archive_with_undo(tx, &op, &[], action.undo_target())?;
         }
         let mut after = json!({"lifecycle":if action.restoring(){"active"}else{"archived"}});
         if let Some(flag) = action.outside() {

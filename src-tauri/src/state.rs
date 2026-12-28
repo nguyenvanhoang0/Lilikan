@@ -20,6 +20,7 @@ use lilikan_core::{
         n3_editor::{DocTarget, Editor},
         n6_framework::diagnostics::{Recorder, RunOutcome, previous_run_outcome},
     },
+    modules::m04_tl::TimelineAnchorSave,
 };
 use uuid::Uuid;
 
@@ -274,7 +275,8 @@ impl AppState {
         if let Some(old) = previous {
             old.close();
         }
-        let editor = Editor::new(vault.clone());
+        let editor =
+            Editor::new_with_anchor_hooks(vault.clone(), vec![Box::new(TimelineAnchorSave)]);
         let journal = self
             .journal_timing
             .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));

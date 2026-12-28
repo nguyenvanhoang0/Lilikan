@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 29bab266846b974bd24f119ee469fb4665d7c2262cd4a0f76204638b255ff6ce
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 f5309adb7d171e701e935d94a19a618c81f97e8d260c00151f056dd629be9636
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -50,6 +50,28 @@ import type { IdeaTagListReq } from "../../types/gen/IdeaTagListReq";
 import type { IdeaTagListRes } from "../../types/gen/IdeaTagListRes";
 import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
 import type { IdeaUpdateRes } from "../../types/gen/IdeaUpdateRes";
+import type { JourGoalArchiveReq } from "../../types/gen/JourGoalArchiveReq";
+import type { JourGoalArchiveRes } from "../../types/gen/JourGoalArchiveRes";
+import type { JourGoalCreateReq } from "../../types/gen/JourGoalCreateReq";
+import type { JourGoalCreateRes } from "../../types/gen/JourGoalCreateRes";
+import type { JourGoalListReq } from "../../types/gen/JourGoalListReq";
+import type { JourGoalListRes } from "../../types/gen/JourGoalListRes";
+import type { JourGoalPausedSetReq } from "../../types/gen/JourGoalPausedSetReq";
+import type { JourGoalPausedSetRes } from "../../types/gen/JourGoalPausedSetRes";
+import type { JourGoalPinAddReq } from "../../types/gen/JourGoalPinAddReq";
+import type { JourGoalPinAddRes } from "../../types/gen/JourGoalPinAddRes";
+import type { JourGoalPinListReq } from "../../types/gen/JourGoalPinListReq";
+import type { JourGoalPinListRes } from "../../types/gen/JourGoalPinListRes";
+import type { JourGoalPinRemoveReq } from "../../types/gen/JourGoalPinRemoveReq";
+import type { JourGoalPinRemoveRes } from "../../types/gen/JourGoalPinRemoveRes";
+import type { JourGoalPinSortReq } from "../../types/gen/JourGoalPinSortReq";
+import type { JourGoalPinSortRes } from "../../types/gen/JourGoalPinSortRes";
+import type { JourGoalProgressGetReq } from "../../types/gen/JourGoalProgressGetReq";
+import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
+import type { JourGoalRestoreReq } from "../../types/gen/JourGoalRestoreReq";
+import type { JourGoalRestoreRes } from "../../types/gen/JourGoalRestoreRes";
+import type { JourGoalTargetSetReq } from "../../types/gen/JourGoalTargetSetReq";
+import type { JourGoalTargetSetRes } from "../../types/gen/JourGoalTargetSetRes";
 import type { JourMilestoneCreateReq } from "../../types/gen/JourMilestoneCreateReq";
 import type { JourMilestoneCreateRes } from "../../types/gen/JourMilestoneCreateRes";
 import type { JourMilestoneHiddenSetReq } from "../../types/gen/JourMilestoneHiddenSetReq";
@@ -179,6 +201,10 @@ import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
 import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
+import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
+import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
+import type { VaultArchiveListReq } from "../../types/gen/VaultArchiveListReq";
+import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
 import type { VaultBackupAutoReq } from "../../types/gen/VaultBackupAutoReq";
 import type { VaultBackupAutoRes } from "../../types/gen/VaultBackupAutoRes";
 import type { VaultBackupListReq } from "../../types/gen/VaultBackupListReq";
@@ -207,6 +233,8 @@ import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
 import type { VaultRebuildFolderReq } from "../../types/gen/VaultRebuildFolderReq";
 import type { VaultRebuildFolderRes } from "../../types/gen/VaultRebuildFolderRes";
+import type { VaultRestoreReq } from "../../types/gen/VaultRestoreReq";
+import type { VaultRestoreRes } from "../../types/gen/VaultRestoreRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
 import type { VerCompareReq } from "../../types/gen/VerCompareReq";
@@ -282,28 +310,6 @@ type IdeaUseRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUseRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUseSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaUseSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalListReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalListRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalPausedSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalPausedSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalPinAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalPinAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalPinListReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalPinListRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalPinRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalPinRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalPinSortReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalPinSortRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalProgressGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalProgressGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalTargetSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type JourGoalTargetSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -321,12 +327,8 @@ type TrReviewRecordReq = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewRecordRes = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewUndoReq = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewUndoRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -839,6 +841,10 @@ export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
 
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
+}
+
+export function vaultArchiveList(req: VaultArchiveListReq): Promise<VaultArchiveListRes> {
+  return invoke<VaultArchiveListRes>("vault_archive_list", { req }).catch(throwAppError);
 }
 
 export function vaultBackupAuto(req: VaultBackupAutoReq): Promise<VaultBackupAutoRes> {

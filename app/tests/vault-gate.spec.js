@@ -46,6 +46,7 @@ async function start(
       window.vaultRequests = [];
       window.folderRequests = [];
       window.libraryFolders = [];
+      window.ideaScopeReads = [];
       window.resumeReads = 0;
       const incident = { reloaded: 0, previous_outcome: "clean" };
       let mostRecentAttempt = lastAttempt;
@@ -124,7 +125,20 @@ async function start(
             case "ed_resume_get":
               window.resumeReads += 1;
               return { point: resumePoint };
+            case "idea_list":
+              return {
+                items: [],
+                next: null,
+                total: 0,
+                tag_names: [],
+                library_id: null,
+              };
             case "lib_shelf_list":
+              // Bộ lọc Truyện của Ý tưởng đọc theo tên, độc lập với lần mở Kệ.
+              if (args.req.sort === "title_asc") {
+                window.ideaScopeReads.push(workspaceFolder);
+                return { stories: [], total_stories: 0, library_id: null };
+              }
               window.libraryFolders.push(workspaceFolder);
               return { stories: [], total_stories: 0 };
             default:
@@ -553,6 +567,9 @@ test("B36 4c owns the open attempt while the picker is pending", async ({
   await expect
     .poll(() => page.evaluate(() => window.libraryFolders))
     .toEqual([other]);
+  await expect
+    .poll(() => page.evaluate(() => window.ideaScopeReads))
+    .toEqual([other]);
   const requests = await page.evaluate(() => window.vaultRequests);
   expect(requests).toHaveLength(2);
   expect(requests[1].vault_folder).toBe(other);
@@ -633,6 +650,9 @@ test("B36 4c keeps writing in the open workspace (regression)", async ({
   await expect(libraryHeading(page)).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => window.libraryFolders))
+    .toEqual([attempted]);
+  await expect
+    .poll(() => page.evaluate(() => window.ideaScopeReads))
     .toEqual([attempted]);
   expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
 });

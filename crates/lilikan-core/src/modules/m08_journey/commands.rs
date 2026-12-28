@@ -1,4 +1,7 @@
 //! Hợp đồng IPC của Hành trình viết. Kiểu truyền tách khỏi dữ liệu đọc từ kho.
+mod goals;
+pub use goals::*;
+
 use super::{Journey, Milestone, MilestoneScope, SessionFilter, uuid_column};
 use crate::common::{
     UtcMs,
@@ -495,27 +498,36 @@ pub fn jour_pin_sort(j: &Journey<'_>, req: JourPinSortReq) -> Result<JourPinSort
         let slots = stmt
             .query_map([], |row| Ok((uuid_column(row, 0)?, row.get::<_, bool>(1)?)))?
             .collect::<Result<Vec<_>, _>>()?;
-        let mut visible: HashSet<_> = slots
-            .iter()
-            .filter_map(|&(id, hidden)| (!hidden).then_some(id))
-            .collect();
-        if visible.len() != req.milestone_ids.len()
-            || !req.milestone_ids.iter().all(|id| visible.remove(id))
-        {
-            return Err(AppError::new("conflict.state"));
-        }
-        let mut requested = req.milestone_ids.into_iter();
-        for (sort, (id, hidden)) in (0_i64..).zip(slots) {
-            let target = if hidden {
-                id
-            } else {
-                requested
-                    .next()
-                    .ok_or_else(|| AppError::new("conflict.state"))?
-            };
-            Journey::set_pin_sort(tx, target, sort)?;
-        }
-        Ok(())
+        sort_visible(slots, req.milestone_ids, |id, sort| {
+            Journey::set_pin_sort(tx, id, sort)
+        })
     })?;
     Ok(JourPinSortRes {})
+}
+
+// Cột mốc ẩn và mục tiêu đã bỏ cùng giữ ô, kể cả khi nhiều ghim trùng thứ tự.
+fn sort_visible(
+    slots: Vec<(Uuid, bool)>,
+    ids: Vec<Uuid>,
+    mut set_sort: impl FnMut(Uuid, i64) -> Result<(), AppError>,
+) -> Result<(), AppError> {
+    let mut visible: HashSet<_> = slots
+        .iter()
+        .filter_map(|&(id, hidden)| (!hidden).then_some(id))
+        .collect();
+    if visible.len() != ids.len() || !ids.iter().all(|id| visible.remove(id)) {
+        return Err(AppError::new("conflict.state"));
+    }
+    let mut requested = ids.into_iter();
+    for (sort, (id, hidden)) in (0_i64..).zip(slots) {
+        let target = if hidden {
+            id
+        } else {
+            requested
+                .next()
+                .ok_or_else(|| AppError::new("conflict.state"))?
+        };
+        set_sort(target, sort)?;
+    }
+    Ok(())
 }

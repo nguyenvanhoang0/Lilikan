@@ -8,7 +8,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 ## 1. Máy kiểm
 
-- [ ] **Khai báo đang duyệt trước khi đọc** (quyết định 19/12 của chủ dự án). Cổng bước 0 (`duyet-ke-hoach`, `duyet-1`, `duyet-2`) đạt thì bình luận một dòng lên PR «Đang duyệt kế hoạch · <tài khoản>» hoặc «Đang duyệt vòng N · <tài khoản>» rồi mới đọc. Đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì dừng, báo chủ dự án, không duyệt trùng.
+- [ ] **Khai báo đang duyệt trước khi đọc** (quyết định 19/12 của chủ dự án). Cổng bước 0 (`duyet-ke-hoach`, `duyet-1`, `duyet-2`) đạt thì bình luận một dòng lên PR «Đang duyệt kế hoạch · <tài khoản>» hoặc «Đang duyệt vòng N · <tài khoản>» rồi mới đọc. Đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì dừng, báo chủ dự án, không duyệt trùng. Lỡ có hai báo cáo cùng vòng, hoặc phiếu có hai PR mở: làm theo mục 9.
 - [ ] CI xanh cả Linux và Windows. Không gộp khi đỏ, kể cả lỗi "không liên quan". Ngoại lệ: PR TL, PR bổ sung tài liệu hoặc quy trình gộp không chờ CI; PR danh mục của TL theo điều kiện riêng (mục 8, "Gộp PR TL, tài liệu và quy trình"); gộp theo đợt và xung đột chỉ ở tài liệu (mục 8, "Gộp nhanh PR đã Đạt").
 - [ ] **CI theo loại thay đổi (23/12).** Job «Phạm vi thay đổi» xếp loại trước, rồi chỉ mở job nặng cần chạy. **Job bị bỏ qua (skipped) tính là đạt.** «CI 5/5» ở phiếu và quy trình cũ nay đọc là: mọi job được chạy đều xanh.
 
@@ -124,7 +124,7 @@ Lượt làm đầu (trước vòng duyệt 1) được thêm thư viện mới 
 ### Phiếu Cơ chế và PR của TL
 
 - **Ngôn ngữ** (09/12, phiếu sau P-B16): thân báo cáo duyệt viết tiếng Anh; khối Ý chính, từ khóa kết luận và Câu hỏi cho chủ dự án giữ tiếng Việt ([mau-duyet.md](mau-duyet.md), Ngôn ngữ của báo cáo duyệt).
-- **Phiếu Cơ chế** có **đúng một** lượt duyệt kế hoạch trước khi có mã ([phien-code.md](phien-code.md) §2). Lượt này không tính là vòng duyệt, nhưng không có lượt hai: chỗ cần sửa ghi thành điều kiện của "Xác nhận kế hoạch kèm điều kiện", người làm sửa trong phiên viết mã, vòng 1 kiểm điều kiện như lỗi Chặn. Kiểm: bất biến hiểu đúng; mỗi ô của Bảng ca có ca đỏ, trừ ô ghi rõ là ca hồi quy ([phien-code.md](phien-code.md) §3); ca đỏ thật sự chạm điểm ngắt hay thứ tự. Từ vòng 1, ô nào của Bảng ca không có bộ thử là lỗi Chặn có căn cứ. PR nhãn `tự động II` không có lượt duyệt kế hoạch (chủ dự án 22/12, [lam-tu-dong.md](lam-tu-dong.md) mục 4): thiếu kế hoạch không phải lỗi; vòng 1 đối chiếu bảng «ô Bảng ca → bộ thử» ở thân PR.
+- **Phiếu Cơ chế** có **đúng một** lượt duyệt kế hoạch trước khi có mã ([phien-code.md](phien-code.md) §2). Lượt này không tính là vòng duyệt, nhưng không có lượt hai: chỗ cần sửa ghi thành điều kiện của "Xác nhận kế hoạch kèm điều kiện", người làm sửa trong phiên viết mã, vòng 1 kiểm điều kiện như lỗi Chặn. Kiểm: bất biến hiểu đúng; mỗi ô của Bảng ca có ca đỏ, trừ ô ghi rõ là ca hồi quy ([phien-code.md](phien-code.md) §3); ca đỏ thật sự chạm điểm ngắt hay thứ tự. Từ vòng 1, ô nào của Bảng ca không có bộ thử là lỗi Chặn có căn cứ. PR của phiếu có mô phỏng đã duyệt không có lượt duyệt kế hoạch (chủ dự án 22/12, 29/12, [lam-tu-dong.md](lam-tu-dong.md) mục 4): thiếu kế hoạch không phải lỗi; vòng 1 đối chiếu bảng «ô Bảng ca → bộ thử» ở thân PR.
 - **PR của TL** chạm bất biến, miền hỗ trợ hay phạm vi sửa của phiếu được duyệt như mã ([phieu-viec.md](phieu-viec.md), Quyết định của TL): mỗi câu có ví dụ số chưa; thuật ngữ mới đã định nghĩa chưa; câu nào hiểu được hai cách; ca nào vô tình bị đưa vào miền hay ra khỏi miền.
 
 ### Hạng phiếu, độ sâu duyệt và giới hạn vòng
@@ -216,7 +216,7 @@ Quyết định 11/12 của chủ dự án: PR TL, và PR chỉ bổ sung tài l
 
 ### Gộp nhanh PR đã Đạt
 
-Chủ dự án đồng ý 24/12 16:37. Hai cách dưới đây chỉ bớt lượt CI lặp lại. PR vẫn cần kết luận **Đạt** ở commit cuối của người làm và chủ dự án nói rõ cho gộp. Trước khi gộp, đọc cả bình luận lẫn mục **Review** của PR, vì có người duyệt đăng kết luận ở Review.
+Chủ dự án đồng ý 24/12 16:37. Hai cách dưới đây chỉ bớt lượt CI lặp lại. PR vẫn cần kết luận **Đạt** ở commit cuối của người làm và chủ dự án nói rõ cho gộp (lệnh thường trực và ngưỡng: [lam-tu-dong.md](lam-tu-dong.md) mục 8). Trước khi gộp, đọc cả bình luận lẫn mục **Review** của PR, vì có người duyệt đăng kết luận ở Review.
 
 **Gộp theo đợt.** Dùng khi có từ hai PR mã đã Đạt trở lên; PR lệch `main` hay chưa có CI ở commit mới nhất vẫn vào đợt được.
 
@@ -243,3 +243,34 @@ Quy trình (tệp trong `docs/quy-trinh/`, prompt trên trang quản lý phiếu
 
 
 Thay đổi quy ước mã hoặc luật duyệt chỉ áp dụng cho phiếu mở sau thời điểm đổi (ghi ở dòng "Cập nhật" đầu tài liệu). PR đang duyệt giữ quy ước lúc phiếu mở. Ngoại lệ: lỗi an toàn dữ liệu.
+
+## 9. Hai PR cùng một phiếu
+
+Quyết định 28/12 23:04 của chủ dự án: không dùng khóa giữ chỗ; lỡ mở trùng thì **chọn một PR hoặc hợp nhất**. Ai thấy trước (người làm, người duyệt, TL) ghi số PR kia vào cả hai PR. PR `[Mô phỏng]`, PR chỉ để đo và phiếu cho phép nhiều PR (P-T21, P-T22, mẫu thiết kế) không tính là trùng.
+
+| Lúc phát hiện | Làm gì |
+|---|---|
+| Cả hai mới khai báo, chưa có mã | Giữ PR số nhỏ hơn, đóng PR kia |
+| Chỉ một PR có mã | Giữ PR có mã, đóng PR kia |
+| Cả hai có mã, chưa bên nào xin duyệt | Cả hai làm tiếp; bên nào xin duyệt trước thì theo dòng dưới |
+| Một PR đã xin duyệt, một PR còn dở | Duyệt PR đã xong như thường, không chờ. PR còn dở dừng thêm mã, đẩy phần đang có, ghi chỗ nào của mình đáng lấy |
+| Cả hai đã xin duyệt | **So một lượt** (dưới đây) thay cho hai lượt duyệt riêng |
+| Một PR đã gộp | Đóng PR kia; phần còn đáng lấy ghi thành đề xuất phiếu mới |
+
+**So một lượt.** Một người duyệt không làm PR nào trong hai PR đọc cả hai, chạy bộ thử của PR này trên mã của PR kia khi chạy được, rồi xét theo thứ tự:
+
+1. Mất hoặc hỏng dữ liệu, trái Bất biến hay Quyết định TL: PR có lỗi này không được chọn làm nền khi PR kia không có.
+2. Đủ ô Bảng ca và dòng Nghiệm thu; ca thử bắt đúng lỗi.
+3. Ít lỗi Chặn hơn; CI xanh.
+4. Phạm vi sửa gọn hơn, dùng lại thứ có sẵn.
+5. Vẫn ngang nhau: PR số nhỏ hơn.
+
+Đăng cùng một kết luận lên cả hai PR, có bảng so ngắn, commit đã đọc của từng PR và một trong ba:
+
+- **A · Chọn #…:** PR kia không có gì cần lấy.
+- **B · Hợp nhất, nền là #…:** liệt kê từng phần lấy từ PR kia (tệp, hàm hoặc ca thử, vì sao). Chỉ lấy phần sửa được lỗi hoặc phủ thêm ca của phiếu; không lấy vì khác cách viết.
+- **C · Cần TL chọn:** hai PR hiểu phiếu khác nhau và cả hai cách đều hợp lệ. Nêu hai cách và đề xuất; TL trả lời bằng Quyết định TL.
+
+**Sau kết luận.** Lượt so tính là vòng 1 của PR nền, kèm danh sách Chặn của riêng PR đó. Người làm PR nền đưa các phần ở kết luận B vào, ghi nguồn «từ #…» trong commit, rồi xin duyệt lại; vòng kế chỉ xem phần mới lấy và lỗi cũ. Hợp nhất không tính thêm vào giới hạn vòng. PR không được chọn: người làm PR đó hoặc TL đóng, dẫn tới kết luận, **giữ nhánh**. Không so lại lần hai.
+
+**Hai báo cáo cùng một vòng.** Người làm sửa theo gộp của hai danh sách Chặn. Một bên Đạt, một bên Cần sửa thì tính là Cần sửa. Hai góp ý trái nhau thì hỏi TL, không tự chọn.

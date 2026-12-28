@@ -1787,5 +1787,6 @@ fn proposition_without_a_start_chapter_reads() {
     assert_eq!(f.list(by_chapter).unwrap().len(), 1);
 }
 
+mod answers;
 mod orphans;
 mod start_chapter;

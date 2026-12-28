@@ -8,9 +8,9 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import GoalDialog from "./GoalDialog.svelte";
-  import { dailyGoals, type GoalChange } from "./goals";
-  import { dayLabel, formatNumber } from "./labels";
-  import { goalStore, SUGGESTED_TARGET, TODAY } from "./sample";
+  import { dailyGoals, SUGGESTED_TARGET, type GoalChange } from "./goals";
+  import { formatNumber, goalMessage } from "./labels";
+  import { goalStore, TODAY } from "./sample";
 
   let { params }: FeatureViewProps = $props();
 
@@ -29,22 +29,13 @@
     });
   });
 
-  function message({ kind, goal }: GoalChange): string {
-    if (kind === "archive") return t("journey.goal.archived_done");
-    if (kind === "create")
-      return t("journey.goal.set_done", { count: formatNumber(goal.target) });
-    return goal.scheduled
-      ? t("journey.goal.scheduled_done", {
-          count: formatNumber(goal.scheduled.target),
-          day: dayLabel(goal.scheduled.start_day, TODAY),
-        })
-      : t("journey.goal.kept_done", { count: formatNumber(goal.target) });
-  }
-
   function closed(change: GoalChange | null): void {
     open = false;
     if (change)
-      showToast({ message: message(change), onundo: store.apply(change) });
+      showToast({
+        message: goalMessage(change, TODAY),
+        onundo: store.apply(change),
+      });
   }
 </script>
 

@@ -1,0 +1,61 @@
+# P-E48 · Duyệt Wiki sau khi viết xong một Chương
+
+- **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo, nhãn Chương.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-E31](P-E31-noi-trang-soan-ho-so.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E48`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/thiet-ke/van-ban/A7-Duyet-Wiki-sau-chuong.md` | dòng 1–80 | 1–80 | 1.103 |
+| 2 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 9–48 | 9–48 | 366 |
+| 3 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 164–172 | 164–172 | 116 |
+
+## Mục tiêu
+
+Tác giả đánh dấu xong Chương 20. Cột Duyệt Wiki có 7 mục nhận ra; nhận năm, bỏ qua một, để sau một, tạo hồ sơ cho anh thợ, rồi bấm Ghi vào Wiki. Trước nút đó chưa có gì được ghi.
+
+## Phạm vi sửa
+
+`app/src/lib/features/wiki-review/` (mới), chỗ gắn cột ở `features/tool-rail/`, `app/src/lib/bridge/`, `app/tests/`. Không sửa lõi.
+
+## Hợp đồng
+
+- Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
+- Hai bước đầu của A7: tên nhận ra, hồ sơ mới. Bước mệnh đề, giá trị theo mốc, vai trò trong cảnh chỉ hiện khi mô-đun đó bật **và** đã có lệnh; chưa có thì không vẽ, ghi vào «Chỗ lệch bản sao».
+- Chọn giữ trong màn tới lúc ghi; đóng cột thì hỏi nếu đã chọn. Ghi qua `wiki_candidate_decide` một lượt.
+- Chương đổi khi đang duyệt: đối chiếu lại, giữ lựa chọn còn đúng chỗ.
+- Mở tự động khi đánh dấu xong là tùy chọn, tắt được.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; Chương 200 ứng viên.
+- **Ngoài miền:** đề xuất bằng AI; duyệt nhiều Chương.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đi hết Mục tiêu bằng chuột và bàn phím.
+- [ ] Ghi lỗi giữa chừng: không có chỗ nào được ghi dở.
+- [ ] Không có gì để duyệt: câu theo A23.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** thử trên Windows với kho thật.
+
+## Không làm
+
+Tạo mệnh đề từ lời thoại.
+
+## Bàn giao
+
+Điền trước khi mở PR.

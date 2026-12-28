@@ -142,3 +142,106 @@ pub(crate) fn jour_pin_sort(
     let session = state.session()?;
     commands::jour_pin_sort(&Journey::new(&session.vault, session.library_id()?), req)
 }
+
+#[tauri::command]
+pub(crate) fn jour_goal_list(
+    state: State<'_, AppState>,
+    req: JourGoalListReq,
+) -> Result<JourGoalListRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_list(&Journey::new(&session.vault, session.library_id()?), req)
+}
+
+#[tauri::command]
+pub(crate) fn jour_goal_progress_get(
+    state: State<'_, AppState>,
+    req: JourGoalProgressGetReq,
+) -> Result<JourGoalProgressGetRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_progress_get(&Journey::new(&session.vault, session.library_id()?), req)
+}
+
+#[tauri::command]
+pub(crate) fn jour_goal_create(
+    state: State<'_, AppState>,
+    req: JourGoalCreateReq,
+) -> Result<JourGoalCreateRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_create(
+        &Journey::new(&session.vault, session.library_id()?),
+        req,
+        utc_now_ms()?,
+    )
+}
+
+#[tauri::command]
+pub(crate) fn jour_goal_target_set(
+    state: State<'_, AppState>,
+    req: JourGoalTargetSetReq,
+) -> Result<JourGoalTargetSetRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_target_set(&Journey::new(&session.vault, session.library_id()?), req)
+}
+
+#[tauri::command]
+pub(crate) fn jour_goal_paused_set(
+    state: State<'_, AppState>,
+    req: JourGoalPausedSetReq,
+) -> Result<JourGoalPausedSetRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_paused_set(&Journey::new(&session.vault, session.library_id()?), req)
+}
+
+#[tauri::command]
+pub(crate) fn jour_goal_archive(
+    state: State<'_, AppState>,
+    req: JourGoalArchiveReq,
+) -> Result<JourGoalArchiveRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_archive(&Journey::new(&session.vault, session.library_id()?), req)
+}
+
+#[tauri::command]
+pub(crate) fn jour_goal_restore(
+    state: State<'_, AppState>,
+    req: JourGoalRestoreReq,
+) -> Result<JourGoalRestoreRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_restore(&Journey::new(&session.vault, session.library_id()?), req)
+}
+
+#[tauri::command]
+pub(crate) fn jour_goal_pin_list(
+    state: State<'_, AppState>,
+    req: JourGoalPinListReq,
+) -> Result<JourGoalPinListRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_pin_list(&Journey::new(&session.vault, session.library_id()?), req)
+}
+
+#[tauri::command]
+pub(crate) fn jour_goal_pin_add(
+    state: State<'_, AppState>,
+    req: JourGoalPinAddReq,
+) -> Result<JourGoalPinAddRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_pin_add(&Journey::new(&session.vault, session.library_id()?), req)
+}
+
+#[tauri::command]
+pub(crate) fn jour_goal_pin_remove(
+    state: State<'_, AppState>,
+    req: JourGoalPinRemoveReq,
+) -> Result<JourGoalPinRemoveRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_pin_remove(&Journey::new(&session.vault, session.library_id()?), req)
+}
+
+#[tauri::command]
+pub(crate) fn jour_goal_pin_sort(
+    state: State<'_, AppState>,
+    req: JourGoalPinSortReq,
+) -> Result<JourGoalPinSortRes, AppError> {
+    let session = state.session()?;
+    commands::jour_goal_pin_sort(&Journey::new(&session.vault, session.library_id()?), req)
+}

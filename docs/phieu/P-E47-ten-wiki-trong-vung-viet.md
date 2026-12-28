@@ -1,0 +1,62 @@
+# P-E47 · Tên Wiki trong vùng viết: gạch dưới, xem nhanh, đổi hồ sơ
+
+- **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)
+
+## Mục lục đọc
+
+**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E47`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 9–56 | 9–56 | 543 |
+| 2 | `app/src/lib/editor/DocEditor.svelte` | dòng 1–90 | 1–90 | 272 |
+| 3 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 766 |
+
+## Mục tiêu
+
+Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con trỏ vào thấy thẻ tóm tắt. Bôi «Alex», Ctrl+K, chọn hồ sơ. Gõ, xóa, hoàn tác quanh tên: gạch đi đúng theo chữ.
+
+## Phạm vi sửa
+
+`app/src/lib/editor/` (lớp hiển thị, không ghi vào nội dung Doc), `app/src/lib/features/wiki-links/` (mới), `app/src/lib/bridge/`, `app/tests/`. Không sửa lõi.
+
+## Hợp đồng
+
+- Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
+- Gạch là lớp hiển thị, không vào nội dung, không vào lịch sử hoàn tác, không ra khi sao chép hay xuất.
+- Giữa hai lượt lưu, gạch dời theo chữ ngay trong khung; sau lưu thì theo lõi.
+- Đã xác nhận và ứng viên khác nhau bằng nét; nhãn đọc rõ cho trình đọc màn hình. Ctrl+K giữ nghĩa Liên kết.
+- Wiki tắt: không gạch, không gọi lệnh.
+- Đang ghép Telex, VNI ở trong tên: không vẽ lại giữa chừng.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; Chương 20.000 tiếng, 500 liên kết.
+- **Ngoài miền:** liên kết ở bản dịch; tự xác nhận hàng loạt.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đi hết Mục tiêu; hoàn tác, làm lại quanh tên.
+- [ ] Sao chép, xuất Markdown không mang dấu vết.
+- [ ] 500 liên kết: độ trễ gõ không tăng thấy rõ; ghi số đo.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** thử trên Windows với kho thật.
+
+## Không làm
+
+Tìm ứng viên ([P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md)).
+
+## Bàn giao
+
+Điền trước khi mở PR.

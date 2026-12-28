@@ -1,0 +1,58 @@
+# P-E44 · Wiki × Timeline trên kho thật
+
+- **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo, trang hồ sơ Wiki.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-E24](P-E24-man-wiki-x-timeline.md), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**2 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E44`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-E24-man-wiki-x-timeline.md` | dòng 29–67 | 29–67 | 732 |
+| 2 | `docs/thiet-ke/van-ban/A5-Wiki-x-Timeline.md` | dòng 114–140 | 114–140 | 352 |
+
+## Mục tiêu
+
+Như Mục tiêu của [P-E24](P-E24-man-wiki-x-timeline.md) trên kho thật; từ trang hồ sơ Ông Sáu bấm «Tại mốc…» mở đúng hồ sơ và Chương đang viết.
+
+## Phạm vi sửa
+
+`app/src/lib/features/facts-timeline/`, `features/wiki-browse/` (một lối vào), `app/src/lib/bridge/`, `app/tests/`. Không sửa lõi.
+
+## Hợp đồng
+
+- Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
+- Lưới đọc `moc_grid_get`, tải thêm khi cuộn; kết quả cũ không đè kết quả mới.
+- Ghi, sửa, gỡ xong thì đọc lại đúng hồ sơ đó.
+- Dời Chương ở màn khác: cột theo thứ tự mới, việc bị ảnh hưởng vào Cần xử lý theo lõi.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; 100 hồ sơ, 300 Chương.
+- **Ngoài miền:** như [P-E24](P-E24-man-wiki-x-timeline.md).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đi hết Mục tiêu qua lệnh thật.
+- [ ] Bản ghi do màn khác gỡ: đọc lại, không ghi đè.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** thử trên Windows với kho thật.
+
+## Không làm
+
+Trục Xảy ra, lớp Quan hệ, Người biết.
+
+## Bàn giao
+
+Điền trước khi mở PR.
