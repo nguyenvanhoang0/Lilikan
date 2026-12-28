@@ -88,5 +88,5 @@
       message: t("writing_checks.toast.wiki", { name: entry.name }),
     })}
   onlink={link}
-  onreview={() => (globalThis.location.hash = "#/p/review-queue")}
+  onreview={() => (globalThis.location.hash = "#/p/review-queue-sample")}
 />
