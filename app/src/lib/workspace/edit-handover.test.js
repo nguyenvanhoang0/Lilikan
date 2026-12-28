@@ -64,6 +64,8 @@ class Desk {
   moving = null;
   failSave = null;
   failOpen = new Map();
+  // Doc chỉ đọc được: mốc cũ của Tìm kiếm.
+  frozen = new Set();
   holdSave = null;
   holdOpen = null;
 
@@ -114,12 +116,13 @@ class Desk {
         return {
           revision_id: `${docId}-0`,
           version_id: "v",
-          can_edit: true,
+          can_edit: !this.frozen.has(docId),
           content: { type: "doc" },
         };
       },
       start: (opened) => {
         this.log.push(`start ${docId}`);
+        if (!opened.can_edit) return;
         this.editable.add(docId);
         this.sessions.set(
           docId,
@@ -452,4 +455,28 @@ test("making the frame that already edits the main doc only changes roles", asyn
   assert.equal(await desk.makeMain("B"), true);
   assert.deepEqual(desk.log, []);
   assert.deepEqual([desk.main, desk.editing], ["B", "B"]);
+});
+
+test("case 21: a doc that only opens for reading never holds the edit right", async () => {
+  const desk = new Desk("B");
+  desk.frozen.add("A");
+  assert.equal(await desk.handover.resume(), true);
+  assert.deepEqual([desk.main, desk.editing], ["A", null]);
+  assert.equal(await desk.take("B"), true);
+  assert.deepEqual([desk.main, desk.editing], ["A", "B"]);
+  // Xin quyền ở mốc cũ: khung B lại viết tiếp.
+  await desk.take("A");
+  assert.equal(desk.editing, "B");
+  assert.deepEqual([...desk.editable], ["B"]);
+  assert.equal(session.hasActiveSession(), true);
+});
+
+test("case 20: a move cut off before any frame has the right resumes at the main doc", async () => {
+  const desk = new Desk("B");
+  await desk.begin();
+  await session.endActiveSession();
+  desk.space = { ...desk.space, editFrameId: null };
+  assert.equal(await desk.handover.resume(), true);
+  assert.deepEqual([desk.main, desk.editing], ["A", "A"]);
+  assert.ok(desk.editable.has("A"));
 });

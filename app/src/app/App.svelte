@@ -442,6 +442,7 @@
   // Phiên đã khép mà không có bản thảo để sang: khung đang sửa nhận lại quyền để viết tiếp. Mốc cũ mở từ Tìm kiếm ở
   // khung Chính thì giữ nguyên.
   function reopenDoc() {
+    if (draftDialog !== null) reopenedBehindDialog = true;
     if (!searchOpening?.snapshot) searchOpening = null;
     startupResume = null;
     routeVersion += 1;
@@ -461,6 +462,8 @@
     | { kind: "chapter"; draft: DraftRef; oncreated: () => void };
   let draftDialog = $state.raw<DraftDialog | null>(null);
   let askOpen = $state(false);
+  // Vùng viết đã mở lại phía sau hộp: đóng hộp thì tiêu điểm về vùng viết, không về nút đã mở hộp.
+  let reopenedBehindDialog = false;
 
   // Ngữ cảnh mới của các Doc đã dời trong phiên. Lịch sử, đường quay lại và nút Viết còn giữ đích cũ; đổi khi
   // nhận tuyến thay vì sửa từng mục.
@@ -597,11 +600,16 @@
     });
   }
 
-  // Nút đã mở hộp có thể mất khi Studio dựng lại: focus không còn ở đâu thì về vùng viết.
+  // Nút đã mở hộp có thể mất: focus không còn ở đâu thì về vùng viết.
   function focusEditor() {
+    const reopened = reopenedBehindDialog;
+    reopenedBehindDialog = false;
     void tick().then(() => {
       const { document } = globalThis;
-      if (route.page === "studio" && document.activeElement === document.body)
+      if (
+        route.page === "studio" &&
+        (reopened || document.activeElement === document.body)
+      )
         document
           .querySelector<HTMLElement>("main [contenteditable=true]")
           ?.focus();
@@ -711,6 +719,7 @@
   function show(received: Route) {
     const next = settle(received);
     draftDialog = null;
+    reopenedBehindDialog = false;
     // Tìm kiếm, Cài đặt đã có trên đường đi thì đây là lượt quay về: nơi trở lại là nơi mở trang đó lúc đầu,
     // không phải màn vừa rời.
     const returning = trail.some(({ page }) => page === next.page);

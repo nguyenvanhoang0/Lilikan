@@ -295,7 +295,14 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: var(--space-5) var(--space-5) var(--space-4);
+    padding: 0 var(--space-5) var(--space-4);
+  }
+
+  /* Khoảng trống đầu bài cuộn theo bài: đệm của khung cuộn sẽ đẩy thanh dính xuống, chữ lọt lên phía trên thanh. */
+  .body::before {
+    display: block;
+    block-size: var(--space-5);
+    content: "";
   }
 
   .body:focus-visible {

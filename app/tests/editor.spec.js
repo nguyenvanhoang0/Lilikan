@@ -2929,11 +2929,22 @@ for (const width of [760, 1100, 1440]) {
     await reveal(900);
     await reveal(500);
     const stuck = await formatBar(page).boundingBox();
-    expect(stuck.y).toBe(36);
+    // Bài cuộn trong khung (P-B95, Quyết định TL 25/12): thanh đứng ở mép trên khung, kể cả khi cuộn tới cuối bài.
+    const scroller = page.locator("[data-frame-body]");
+    const edge = await scroller.boundingBox();
+    expect(stuck.y).toBe(edge.y);
     const caret = await writing(page).evaluate(
       (dom) => dom.editor.view.coordsAtPos(500).top,
     );
     expect(caret).toBeGreaterThanOrEqual(stuck.y + stuck.height);
+    await scroller.evaluate((body) => {
+      body.scrollTop = body.scrollHeight;
+    });
+    expect(await scroller.evaluate((body) => body.scrollTop)).toBeGreaterThan(
+      0,
+    );
+    expect((await formatBar(page).boundingBox()).y).toBe(edge.y);
+    await expect(formatBar(page)).toBeInViewport({ ratio: 1 });
     await tool(page, "Chèn").click();
     for (const cell of await page.getByRole("menuitem").all()) {
       const box = await cell.boundingBox();
