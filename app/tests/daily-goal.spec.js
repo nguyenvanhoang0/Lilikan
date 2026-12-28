@@ -40,7 +40,15 @@ const submit = async (p, text) => {
   await button(p, "Lưu").click();
 };
 const save = async (p, text) => {
+  // Hộp đóng trước khi gửi lệnh. Không lấy thông báo Hoàn tác của lượt trước làm mốc.
+  const writes = async () =>
+    (await ipc(p).calls()).filter(
+      (c) =>
+        c.done && ["jourGoalCreate", "jourGoalTargetSet"].includes(c.command),
+    ).length;
+  const before = await writes();
   await submit(p, text);
+  await expect.poll(writes).toBe(before + 1);
   await expect(p.getByRole("dialog")).toHaveCount(0);
   await expect(open(p)).toBeEnabled();
   await expect(button(p, "Hoàn tác")).toBeVisible();
@@ -154,6 +162,8 @@ for (const code of ["op.timeout", "internal.bug", "db.busy"])
     await tomorrow(p);
     await button(p, "Thử lại").click();
     await expect(today(p)).toContainText("trên 1.000 tiếng");
+    // Focus có thể hiện số đã ghi trước khi Thử lại gửi yêu cầu.
+    await expect.poll(() => calls(p, "jourGoalCreate")).toHaveLength(2);
     const req = await calls(p, "jourGoalCreate");
     expect(req).toEqual([req[0], req[0]]);
     const stored = await p.evaluate(() =>
