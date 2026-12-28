@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Timeline); [P-B48](P-B48-noi-timeline-canh.md) (cùng thư mục giao diện); phiếu nối tab Timeline và Arc (dự kiến).
 - **Bản sửa của** Không có. Tách từ [P-B48](P-B48-noi-timeline-canh.md) theo mô phỏng #815, chủ dự án đồng ý 25/12 08:26: phần Thư viện không phải chờ khung Soạn thảo mới, và cần một lệnh đọc gộp để 500 Truyện không thành khoảng 1.000 lượt gọi. Sửa 25/12 (TL) theo mô phỏng #830, chủ dự án đồng ý 10:18: mỗi phạm vi tự xét Timeline bật hay tắt, bản mẫu giữ trạng thái tắt như cũ, đếm cảnh theo quy tắc rõ, hộp tạo chờ kết quả.
 
-- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #830 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #830 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Nam349256 (PR #954 gộp `39ccf26c`, 28/12)
 - **Cần có trước** — ([P-B43](P-B43-lenh-tauri-timeline.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) đã gộp); **Mở khóa** phiếu nối tab Timeline và Arc (dự kiến)
 
 ## Mục lục đọc
@@ -82,7 +82,7 @@ Trong app thật, tác giả mở Thư viện › Timeline: thấy Timeline củ
 - [x] Timeline tắt ở Thư viện mà Truyện bật, và ngược lại; kho chỉ đọc; kho chưa có Truyện; `library_context_id` trống.
 - [x] Enter khi đang ghép Telex không gửi hộp.
 - [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** tạo một Timeline trên app Windows, đóng app rồi mở lại. Cần kho tạo sau khi [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) gộp: kho mới hiện nay tắt Timeline và app chưa có chỗ bật. (chờ người kiểm)
 
 ## Không làm
@@ -99,3 +99,7 @@ Cột cảnh ở Soạn thảo ([P-B48](P-B48-noi-timeline-canh.md)); số cản
 - **Tiêu hao** hạn mức 5 giờ không hiển thị trước → sau, 1 phiên, không có số đo đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án** Khi thiếu ngữ cảnh Thư viện, có cần câu riêng cho Độc lập? Hiện mờ lựa chọn và dùng câu tính năng tắt. Lỗi đọc trong tab dùng Thử lại tại chỗ vì tab không có đích quay lại.
+
+**TL đóng phiếu 28/12.** Vòng 1 chỉ bị trả vì Tauri Windows: hai lượt đầu đỏ `b17`, `b33`; lượt ba trên cùng commit đạt 8/8, chủ dự án đồng ý gộp 09:15. Để phiếu sau:
+- Tạo xong mà lượt đọc lại lỗi thì hộp vẫn mời Tạo lần nữa, Hủy thì danh sách cũ (`Timelines.svelte`). Phiếu nối tab Timeline sửa: giữ ID đã trả, chỉ thử đọc lại.
+- Ca thử thứ tự danh sách khi lẫn Timeline độc lập và của Truyện.
