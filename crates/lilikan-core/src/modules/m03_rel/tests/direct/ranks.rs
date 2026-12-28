@@ -628,3 +628,177 @@ fn edit_delete() {
 fn legacy_text_id() {
     exercise(234)
 }
+
+use crate::contracts::profile_merge::{ProfileMerge, ProfileMergeHook};
+
+fn merge_request(f: &Fixture) -> ProfileMerge {
+    ProfileMerge {
+        op_id: OpId::new(),
+        scope_id: f.scope,
+        source: f.wiki.0[0],
+        destination: f.wiki.0[1],
+        now: 4,
+    }
+}
+
+// Nghiệm thu P-M54 ca 24. Không có cạnh, chuyển cả hàng rời hệ và chỉ trả hàng đã chuyển.
+#[test]
+fn merge_only_holdings() {
+    let f = Fixture::new();
+    let op = merge_request(&f);
+    let line = Line(f.chapters[2], [Uuid::new_v4(), Uuid::new_v4()]);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            flag(tx, &f, "wiki.stat", true);
+            let a = Ranks::new(tx, &f.wiki, &line);
+            let s = a.create_rank_system(OpId::new(), f.scope, "System", "character", 1)?;
+            a.set_ranks(s, &levels(&[A, B]))?;
+            let start = Bound::Chapter(f.chapters[1]);
+            let exit = Bound::Chapter(f.chapters[4]);
+            let held = a.hold_rank(OpId::new(), f.context, s, op.source, Some(A), start.clone())?;
+            let left = a.hold_rank(OpId::new(), f.context, s, op.source, None, exit.clone())?;
+            let hook = RelationMerge(&f.wiki);
+            let part = hook.merge(tx, &op)?;
+            assert!(part.needs_review.is_empty());
+            let at = |h, b| a.rank_at(f.context, s, h, b);
+            assert_eq!(at(op.destination, start.clone())?.holding_id, Some(held));
+            assert_eq!(at(op.destination, exit.clone())?.holding_id, Some(left));
+            assert!(a.rank_history(f.context, op.source)?.is_empty());
+            let new = a.hold_rank(
+                OpId::new(),
+                f.context,
+                s,
+                op.destination,
+                Some(B),
+                Bound::Chapter(f.chapters[8]),
+            )?;
+            hook.undo(tx, &op, &part.log)?;
+            assert_eq!(at(op.source, start)?.holding_id, Some(held));
+            assert_eq!(at(op.source, exit)?.holding_id, Some(left));
+            let dest = a.rank_history(f.context, op.destination)?;
+            assert_eq!(dest.len(), 1);
+            assert_eq!(dest[0].holding_id, new);
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-M54 hợp đồng gộp. Trùng đúng mốc khác với trùng vị trí kể.
+#[test]
+fn merge_exact_bounds_and_relation() {
+    let f = ready();
+    let op = merge_request(&f);
+    let relation = f.edge(MASTER, 0, 2, vec![]);
+    f.add(&relation).unwrap();
+    let line = Line(f.chapters[2], [Uuid::new_v4(), Uuid::new_v4()]);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            flag(tx, &f, "wiki.stat", true);
+            flag(tx, &f, "tl.lin", true);
+            for id in line.1 {
+                create_object(tx, id, "tl_scene", Some(f.scope), 1)?;
+            }
+            let a = Ranks::new(tx, &f.wiki, &line);
+            let s = a.create_rank_system(OpId::new(), f.scope, "System", "character", 1)?;
+            a.set_ranks(s, &levels(&[A, B]))?;
+            let hold = |h, r, b| a.hold_rank(OpId::new(), f.context, s, h, Some(r), b);
+            let mut review = vec![];
+            for b in [
+                Bound::Unknown,
+                Bound::Chapter(f.chapters[1]),
+                Bound::Scene(line.1[1]),
+            ] {
+                review.push(hold(op.source, A, b.clone())?);
+                hold(op.destination, B, b)?;
+            }
+            let chapter = Bound::Chapter(line.0);
+            hold(op.destination, B, chapter.clone())?;
+            let moved = hold(op.source, A, Bound::Scene(line.1[0]))?;
+            let snapshot = || rows(tx, "SELECT * FROM rel_rank_holdings ORDER BY holding_id");
+            let before = snapshot();
+            let hook = RelationMerge(&f.wiki);
+            let part = hook.merge(tx, &op)?;
+            review.sort();
+            assert_eq!(part.needs_review, review);
+            assert_eq!(
+                a.rank_at(f.context, s, op.destination, chapter)?.holding_id,
+                Some(moved)
+            );
+            assert_eq!(
+                a.rank_at(f.context, s, op.destination, Bound::Scene(line.1[1]))?
+                    .rank_id
+                    .as_deref(),
+                Some(B)
+            );
+            assert_eq!(a.rank_history(f.context, op.source)?.len(), 3);
+            let log = serde_json::from_str(&part.log.to_string()).unwrap();
+            hook.undo(tx, &op, &log)?;
+            assert_eq!(snapshot(), before);
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(
+        get_relation(&f.vault, f.context, relation.id).unwrap(),
+        relation
+    );
+}
+
+// Nghiệm thu P-M54 và P-M57. Ảnh sau gộp bị sửa hoặc xóa phải chặn hoàn tác.
+#[test]
+fn merge_undo_checks_holding_image() {
+    let f = Fixture::new();
+    let op = merge_request(&f);
+    let line = Line(f.chapters[2], [Uuid::new_v4(), Uuid::new_v4()]);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            flag(tx, &f, "wiki.stat", true);
+            let a = Ranks::new(tx, &f.wiki, &line);
+            let s = a.create_rank_system(OpId::new(), f.scope, "System", "character", 1)?;
+            a.set_ranks(s, &levels(&[A, B]))?;
+            let id = a.hold_rank(
+                OpId::new(),
+                f.context,
+                s,
+                op.source,
+                Some(A),
+                Bound::Unknown,
+            )?;
+            let hook = RelationMerge(&f.wiki);
+            let part = hook.merge(tx, &op)?;
+            assert!(!part.log.is_null());
+            assert_eq!(a.rank_history(f.context, op.destination)?[0].holding_id, id);
+            a.edit_holding(id, Some(B), Bound::Unknown)?;
+            assert_eq!(
+                hook.undo(tx, &op, &part.log).unwrap_err().code,
+                "conflict.state"
+            );
+            a.delete_holding(id)?;
+            assert_eq!(
+                hook.undo(tx, &op, &part.log).unwrap_err().code,
+                "conflict.state"
+            );
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-M54, nhật ký P-M57 cũ là mảng thay đổi quan hệ.
+#[test]
+fn merge_legacy_array() {
+    let f = ready();
+    let op = merge_request(&f);
+    let relation = f.edge(MASTER, 0, 2, vec![]);
+    f.add(&relation).unwrap();
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            let hook = RelationMerge(&f.wiki);
+            let part = hook.merge(tx, &op)?;
+            assert!(part.log.is_array());
+            hook.undo(tx, &op, &part.log)
+        })
+        .unwrap();
+    assert_eq!(
+        get_relation(&f.vault, f.context, relation.id).unwrap(),
+        relation
+    );
+}
