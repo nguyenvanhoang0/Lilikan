@@ -24,6 +24,7 @@ use crate::{
 };
 
 struct ObjCodec {
+    kind: &'static str,
     story: Uuid,
     obj: Uuid,
 }
@@ -36,7 +37,7 @@ impl PackageCodec for ObjCodec {
     fn capture(&self, _: &Connection, _: &PackageSelection) -> Result<ModuleRecords, AppError> {
         Ok(ModuleRecords {
             records: vec![json!({
-                "kind": "idea",
+                "kind": self.kind,
                 "codec_version": 1,
                 "id": self.obj,
                 "owner_scope_id": self.story,
@@ -151,7 +152,11 @@ fn c10_interrupted_between_batches_keeps_one_receipt_per_config_row() {
         })
         .unwrap();
 
-    let codec = ObjCodec { story, obj };
+    let codec = ObjCodec {
+        story,
+        obj,
+        kind: "idea",
+    };
     let mut cap_codecs = CodecRegistry::default();
     cap_codecs.register(&codec).unwrap();
     let package = resume::capture(&source, story, &cap_codecs);
@@ -307,7 +312,11 @@ fn c10_new_story_interrupted_between_batches_loads_policy_exception() {
         })
         .unwrap();
 
-    let codec = ObjCodec { story, obj };
+    let codec = ObjCodec {
+        story,
+        obj,
+        kind: "idea",
+    };
     let mut cap_codecs = CodecRegistry::default();
     cap_codecs.register(&codec).unwrap();
     let package = resume::capture(&source, story, &cap_codecs);
@@ -440,6 +449,7 @@ fn c10_new_volume_under_existing_story_keeps_existing_story_exception_unresolved
         .unwrap();
 
     let codec = ObjCodec {
+        kind: "idea",
         story: story.0,
         obj,
     };
@@ -531,4 +541,47 @@ fn c10_new_volume_under_existing_story_keeps_existing_story_exception_unresolved
     drop(clean_like);
     let _ = fs::remove_dir_all(dir);
     let _ = fs::remove_dir_all(clean_dir);
+}
+
+// Nghiệm thu P-A64, quyết định TL 28/12: sổ khai loại mới trước khi N1 biết tên loại.
+#[test]
+fn preview_unfamiliar_object_kind() {
+    let f = Fixture::new();
+    init_vault_info(f.vault());
+    let story = lib_story_create(f.vault(), LibStoryCreateReq { op_id: OpId::new() }, 1)
+        .unwrap()
+        .story_id
+        .0;
+    let obj = Uuid::new_v4();
+    let codec = ObjCodec {
+        kind: "future_item",
+        story,
+        obj,
+    };
+    let mut writers = CodecRegistry::default();
+    writers.register(&codec).unwrap();
+    let mut readers = RestoreCodecRegistry::default();
+    readers.register(&codec).unwrap();
+    let path = resume::capture(&f, story, &writers);
+    let mut core = fs::read(path.join(CORE)).unwrap();
+    serde_json::to_writer(&mut core,&json!({
+        "kind":"object","codec_version":1,"object_id":obj,"object_kind":codec.kind,
+        "owner_part":"test_cfg_obj","owner_scope_id":story,"lifecycle":"active","archive_op_id":null,
+        "presence":"present","created_utc_ms":1,"updated_utc_ms":2
+    })).unwrap();
+    core.push(b'\n');
+    rewrite(&path, CORE, "records", &core);
+    let preview = || vault_import_preview(f.vault(), &path, &writers, &readers).unwrap();
+    let first = preview();
+    assert_eq!((first.new_count, first.same_count), (1, 1));
+    f.vault().write(DbFile::Workspace,|tx|{
+        tx.execute("INSERT INTO objects (object_id,kind,owner_part,owner_scope_id,lifecycle,presence,created_utc_ms,updated_utc_ms)
+        VALUES (?1,?2,'test_cfg_obj',?3,'active','present',1,3)",params![obj.as_bytes(),codec.kind,story.as_bytes()])?;
+        Ok(())
+    }).unwrap();
+    let next = preview();
+    assert_eq!(next.items.len(), 1);
+    let item = &next.items[0];
+    assert_eq!((item.id, item.kind.as_str()), (obj, codec.kind));
+    assert!(item.title.is_none() && !item.take_incoming_allowed);
 }

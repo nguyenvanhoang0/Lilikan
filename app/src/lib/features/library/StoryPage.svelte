@@ -55,6 +55,7 @@
     library: LibraryAdapter;
     storyId: StoryId;
     libraryHref: string;
+    links: { href: string; titleKey: string }[];
     journeyHref: string;
     timelineHref: string;
     // `tl.lin` có bật ở Truyện không; đọc lỗi thì không hiện lối vào.
@@ -80,6 +81,7 @@
     library,
     storyId,
     libraryHref,
+    links,
     journeyHref,
     timelineHref,
     timelineEnabled,
@@ -398,6 +400,9 @@
           <p class="description">{story.story.description}</p>
         {/if}
         <div class="actions">
+          {#each links as link (link.href)}<a href={link.href}>
+              {t(link.titleKey)}
+            </a>{/each}
           <a href={journeyHref}>{t("library.story.journey")}</a>
           {#if timelineShown}
             <a href={timelineHref}>{t("library.story.timeline")}</a>

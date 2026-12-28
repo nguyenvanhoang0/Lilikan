@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. **Bản đầu:** chờ địa chỉ liên hệ.
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. **Bản đầu:** chờ địa chỉ liên hệ. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 14.
 
 - **Làn** W · **Bước** Web đợt 1 (1b) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-W01](P-W01-khung-web.md), [P-W05](P-W05-noi-dung-tieng-viet.md); **Mở khóa** [P-W12](P-W12-ra-hoan-thien.md)
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 29–32 | 29–32 | 106 |
 | 2 | `docs/web/README.md` | dòng 36–40 | 36–40 | 106 |
-| 3 | `docs/web/README.md` | dòng 59–67 | 59–67 | 104 |
+| 3 | `docs/web/README.md` | dòng 59–67 | 59–67 | 105 |
 
 ## Mục tiêu
 
@@ -30,6 +30,7 @@ Kho `Lilikan-web`. Không sửa kho `Lilikan`.
 - `/du-lieu-cua-ban`, `/lien-he`, `/giay-phep`.
 - Phần về app chỉ nêu điều đã kiểm trong mã, dẫn từ `doi-chieu.md`. Phần về web: không cookie theo dõi, không biểu mẫu; nơi đặt web có thể ghi nhật ký truy cập ở mức máy chủ.
 - Địa chỉ liên hệ do chủ dự án cho. **Ghi địa chỉ vào đây trước khi mở phiếu**; chưa có thì trang ghi «Sẽ có cùng bản thử».
+- Trang Liên hệ có mục «Báo lỗi»: cần gửi gì, và lưu ý **không gửi bản thảo**.
 - Giấy phép: phông, biểu tượng, thư viện của web, sinh từ danh sách phụ thuộc.
 
 ## Miền hỗ trợ

@@ -2,23 +2,24 @@
 
 - **Tạo lúc** 2026-12-28 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web.
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 9, 12.
 
 - **Làn** W · **Bước** Web đợt 1 (1a) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-W07](P-W07-trang-chu.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W02`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**7 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W02`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 81 |
 | 2 | `docs/web/README.md` | dòng 36–40 | 36–40 | 106 |
-| 3 | `docs/web/README.md` | dòng 44–48 | 44–48 | 119 |
+| 3 | `docs/web/README.md` | dòng 44–48 | 44–48 | 152 |
 | 4 | `docs/web/README.md` | dòng 52–55 | 52–55 | 84 |
-| 5 | `docs/web/README.md` | dòng 59–67 | 59–67 | 104 |
+| 5 | `docs/web/README.md` | dòng 59–67 | 59–67 | 105 |
 | 6 | `docs/thiet-ke/van-ban/A29-Logo-Lilikan.md` | dòng 9–28 | 9–28 | 238 |
+| 7 | `app/src/lib/ui/token/tokens.css` | dòng 82–230 | 82–230 | 425 |
 
 ## Mục tiêu
 
@@ -32,7 +33,7 @@ Chủ dự án mở một tệp trên máy và điện thoại, thấy trọn m�
 
 - **Ý chính:** trang là một kệ sách. Mỗi phần là một gáy sách kéo ra: Viết, Nhớ, Tìm, Giữ. Dấu «lili» bốn gáy sách là gốc của bố cục.
 - **Chuyển động duy nhất đáng nhớ:** bốn gáy sách của dấu dựng lên kệ khi mở trang, rồi đứng yên.
-- **Đủ các phần:** đầu trang; lời hứa và nút tải (ghi «Sắp có bản thử»); phần cho thấy app làm được gì với ít nhất ba tính năng; phần đổi chủ đề; phần «Truyện nằm trên máy bạn»; hỏi nhanh; chân trang.
+- **Đủ các phần:** đầu trang; lời hứa và nút tải (ghi «Sắp có bản thử»); phần cho thấy app làm được gì với ít nhất ba tính năng; phần đổi chủ đề; một ô gõ thử, vẽ tĩnh (phần chạy ở [P-W08](P-W08-doi-chu-de-va-o-go-thu.md)); phần «Truyện nằm trên máy bạn»; hỏi nhanh; chân trang.
 - HTML, CSS và rất ít JavaScript viết tay; không thư viện, không gọi mạng. Phông được nhúng, hoặc dùng phông thay thế và ghi rõ.
 - Chữ viết tạm nhưng đúng quy tắc nội dung. Hình app vẽ bằng HTML và CSS theo giao diện thật hoặc để khung có ghi chú, không bịa màn không có.
 - `ghi-chu.md` dưới 300 chữ: ý, bảng màu và cỡ chữ, vì sao xếp thứ tự như vậy, chỗ khó khi dựng thật. **Không xem hai mẫu kia trước khi nộp.**

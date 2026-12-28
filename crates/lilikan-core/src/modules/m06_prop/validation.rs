@@ -14,19 +14,22 @@ pub(super) fn invalid(field: &str) -> AppError {
 pub(super) fn conflict(id: Uuid) -> AppError {
     AppError::new("conflict.state").with_detail(id.to_string())
 }
-pub(super) fn enabled(c: &Connection, ctx: ContextId) -> Result<StoryId, AppError> {
-    let story = c
-        .query_row(
-            "SELECT scope_id
+/// Truyện của ngữ cảnh, không xét công tắc tính năng.
+pub(super) fn story_of(c: &Connection, ctx: ContextId) -> Result<StoryId, AppError> {
+    c.query_row(
+        "SELECT scope_id
              FROM contexts
              JOIN scopes USING(scope_id)
              WHERE context_id=?1
              AND scope_kind='story'",
-            [ctx.to_bytes()],
-            |r| uuid(r, 0).map(StoryId),
-        )
-        .optional()?
-        .ok_or_else(|| invalid("context_id"))?;
+        [ctx.to_bytes()],
+        |r| uuid(r, 0).map(StoryId),
+    )
+    .optional()?
+    .ok_or_else(|| invalid("context_id"))
+}
+pub(super) fn enabled(c: &Connection, ctx: ContextId) -> Result<StoryId, AppError> {
+    let story = story_of(c, ctx)?;
     let features = read_scope_features(c, ScopeTarget::Story(story))?;
     for key in ["wiki.prof", "wiki.prop"] {
         if !features.get(key).is_some_and(|f| f.value) {

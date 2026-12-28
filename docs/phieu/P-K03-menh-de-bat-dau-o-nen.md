@@ -2,21 +2,21 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** bảng câu trả lời, màn Mệnh đề.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M86](P-M86-codec-goi-menh-de.md); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
+- **Cần có trước** [P-M86](P-M86-codec-goi-menh-de.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K03`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K03`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 85–122 | 85–122 | 378 |
 | 2 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 1–60 | 1–60 | 365 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 14–75 | 14–75 | 179 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–140 | 1–140 | 519 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–140 | 1–140 | 580 |
 
 ## Mục tiêu
 
@@ -36,10 +36,11 @@ Trước Chương 1, Ông Sáu đã biết lá thư ở đâu. Tác giả ghi l�
 | 2 | Hai lượt Nền của cùng một người | xếp theo thứ tự ghi |
 | 3 | Thêm Chương mới trước Chương 1 | Nền vẫn đầu bảng |
 | 4 | Lưu trữ mọi Chương | lượt Nền còn, bảng có một cột |
-| 5 | Mệnh đề bắt đầu ở Chương 3 có lượt Nền | `input.invalid`, vì trước điểm bắt đầu |
+| 5 | Mệnh đề bắt đầu ở Chương 1 hoặc Chương 3 nhận lượt Nền | `input.invalid`, vì trước điểm bắt đầu |
 | 6 | Đóng tại Nền | `input.invalid` |
 | 7 | Kho cũ có mệnh đề, lượt, lượt mất cảnh | migration giữ nguyên |
 | 8 | Sao lưu, phục hồi có lượt Nền | như cũ |
+| 9 | Chuyển điểm bắt đầu về Nền rồi ghi lượt Nền; chuyển từ Chương 1 tới Chương 3 khi có lượt ở Chương 2 | được; `conflict.state` |
 
 ## Phạm vi sửa
 
@@ -49,6 +50,7 @@ Trước Chương 1, Ông Sáu đã biết lá thư ở đâu. Tác giả ghi l�
 
 - Chỗ của mệnh đề và lượt có ba dạng: Nền, Chương, cảnh. Nền là không có cả hai ID, phân biệt với lượt mất chỗ bằng một cột riêng.
 - `create_proposition`, `create_turn`, `update_turn` nhận Nền; `answer_table` xếp Nền trước mọi đơn vị kể.
+- `set_proposition_start(op_id, id, seen, place)`: đổi điểm bắt đầu của mệnh đề đã có, từ chối `conflict.state` khi đã có lượt đứng trước chỗ mới. Nhờ vậy mệnh đề đã tạo ở Chương 1 chuyển về Nền được.
 - Codec [P-M86](P-M86-codec-goi-menh-de.md) mang dạng mới; gói cũ đọc như trước.
 - Không đóng mệnh đề tại Nền. Khóa ngoại của `prop_closings` ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md)) trỏ tới `prop_propositions`: đổi tên bảng cha làm khóa ngoại của mọi bảng con chuyển theo bảng cũ, nên dựng lại đủ sáu bảng con, theo khuôn `0002_luot_va_nguoi.sql`, giữ nguyên từng hàng; `PRAGMA foreign_key_check` rỗng. Người làm dò lại danh sách bảng con ở DDL lúc bắt đầu.
 

@@ -829,6 +829,12 @@ fn p_a44_10_preserves_both_purged_states() {
         let before = z(target.vault());
         let codec = Fake::default();
         let preview = preview(target.vault(), &b, &codec);
+        // Nghiệm thu P-A64 ca 8.
+        assert!(!preview.items.iter().any(|i| i.id == Z));
+        assert_eq!(
+            preview.new_count + preview.same_count + preview.items.len(),
+            1
+        );
         let matched = preview.matches.iter().find(|item| item.id == Z).unwrap();
         let preview_state = matched.local_state;
         assert!(matched.conflict.is_none());

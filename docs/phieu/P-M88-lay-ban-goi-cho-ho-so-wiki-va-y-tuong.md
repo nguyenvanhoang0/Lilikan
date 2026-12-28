@@ -9,30 +9,30 @@
 
 ## Mục lục đọc
 
-**24 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M88`; không mở cả tệp. Đọc đủ 24/24 mục trước khi sửa, ghi "Đã đọc 24/24" vào Bàn giao.
+**24 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M88`; không mở cả tệp. Đọc đủ 24/24 mục trước khi sửa, ghi "Đã đọc 24/24" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 190–266 | 190–266 | 352 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 190–266 | 190–266 | 383 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 200–306 | 200–306 | 291 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 60–103 | 60–103 | 126 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–176 | 113–176 | 324 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 60–103 | 60–103 | 112 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–176 | 113–176 | 331 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 28–148 | 28–148 | 385 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 148–250 | 148–250 | 295 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 268–331 | 268–331 | 179 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 24–107 | 24–107 | 190 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 131–219 | 131–219 | 310 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 89–125 | 89–125 | 104 |
-| 11 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 48–161 | 48–161 | 302 |
+| 11 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 48–161 | 48–161 | 289 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 20–97 | 20–97 | 238 |
 | 13 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 159–272 | 159–272 | 369 |
 | 14 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 80–125 | 80–125 | 156 |
 | 15 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 62–130 | 62–130 | 345 |
 | 16 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 15–70 | 15–70 | 302 |
-| 17 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 315–348 | 315–348 | 118 |
+| 17 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 315–348 | 315–348 | 108 |
 | 18 | `docs/phieu/P-M76-nhap-goi-lay-ban-goi-timeline.md` | dòng 51–63 | 51–63 | 383 |
 | 19 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 11–45 | 11–45 | 158 |
-| 20 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 143–175 | 143–175 | 94 |
+| 20 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 143–175 | 143–175 | 65 |
 | 21 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 300–372 | 300–372 | 197 |
 | 22 | `docs/phat-trien/sqlite/workspace/m02_wiki/0002_dinh_nghia_truong.sql` | dòng 32–42 | 32–42 | 51 |
 | 23 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 49–138 | 49–138 | 279 |

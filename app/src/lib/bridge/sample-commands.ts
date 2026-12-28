@@ -56,6 +56,8 @@ import type { LibVolumeCreateRes } from "../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteRes } from "../types/gen/LibVolumeDeleteRes";
 import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
+import type { LibReviewItem } from "../types/gen/LibReviewItem";
+import { reviewPage } from "./sample-review";
 import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
@@ -105,6 +107,7 @@ interface SampleState {
   timelineBook?: TimelineBook;
   goals?: JourGoal[];
   goalPins?: string[];
+  reviews?: LibReviewItem[];
   milestones?: JourMilestone[];
   pins?: string[];
   stories: SampleStory[];
@@ -394,15 +397,17 @@ async function viaHook(
       matches(req, fault.match),
   );
   const fault = index < 0 ? null : (hook.faults.splice(index, 1)[0] ?? null);
-  if (fault?.hold === true) {
-    await new Promise<void>((resolve) => {
+  // Giữ sau khi ghi để thử mất phản hồi, không chặn lượt gửi lại cùng op_id.
+  const hold = () =>
+    new Promise<void>((resolve) => {
       hook.held.push(Object.assign(resolve, { command, callNumber }));
     });
-  }
+  if (fault?.hold && !fault.after) await hold();
   try {
     if (fault?.replace !== undefined) return fault.replace;
     if (fault?.code === undefined) {
       const result = await run(req);
+      if (fault?.hold && fault.after) await hold();
       if (fault?.patch !== undefined)
         return { ...(result as object), ...fault.patch };
       if (
@@ -415,7 +420,10 @@ async function viaHook(
       }
       return result;
     }
-    if (fault.after) await run(req);
+    if (fault.after) {
+      await run(req);
+      if (fault.hold) await hold();
+    }
     const error = appError(fault.code);
     if (fault.detail !== undefined) error.detail = fault.detail;
     if (fault.fields !== undefined) error.fields = fault.fields;
@@ -1071,6 +1079,32 @@ export function sampleCommands(
           library_context_id: SAMPLE_WORKSPACE.library_context_id,
           library_id: SAMPLE_WORKSPACE.library_id,
         };
+      }),
+    libReviewList: (req) =>
+      libraryRead(() => reviewPage(state.reviews ?? [], req)),
+    libReviewResolve: (req) =>
+      attempt(() => {
+        if (options.readOnly) fail("vault.read_only");
+        const item = state.reviews?.find((row) => row.item_id === req.item_id);
+        if (!item) fail("notfound.object");
+        if (item.state !== req.state) {
+          if (item.state !== req.expected_state) fail("conflict.stale");
+          const valid =
+            item.state === "open"
+              ? ["dismissed", "done"]
+              : item.state === "done"
+                ? ["open", "stale"]
+                : item.state === "stale"
+                  ? ["done"]
+                  : ["open"];
+          if (!valid.includes(req.state)) fail("input.invalid");
+          item.state = req.state;
+          item.resolved_utc_ms = ["open", "stale"].includes(req.state)
+            ? null
+            : Date.now();
+          persist();
+        }
+        return { item: structuredClone(item) };
       }),
     libStoryGet: (req) =>
       libraryRead(() => {

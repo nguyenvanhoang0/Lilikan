@@ -1,5 +1,5 @@
 //! Đọc cả tập đích một tầng, không truy vấn riêng từng lượt hay từng người.
-use super::super::turn_read::{NarrativeOrder, start_of};
+use super::super::turn_read::NarrativeOrder;
 use super::*;
 
 // Mệnh đề được hỏi có thể đã lưu trữ. Các đích để xét chủ ý thì phải còn hoạt động.
@@ -13,16 +13,21 @@ const TARGETS: &str = "WITH targets(id) AS (
  AND o.lifecycle='active' AND o.presence='present'
 )";
 
-type Inputs = (Script, HashMap<Uuid, Script>, Vec<TurnSubject>);
+pub(super) struct Inputs {
+    pub main: Script,
+    pub others: HashMap<Uuid, Script>,
+    pub people: Vec<TurnSubject>,
+    /// Lượt gốc của `root` bị cắt vì đứng sau chỗ đóng, theo thứ tự kể.
+    pub late: Vec<Uuid>,
+}
 
-pub(super) fn read<'a>(
-    tx: &Transaction<'a>,
-    timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
+pub(super) fn read(
+    tx: &Transaction,
+    order: &NarrativeOrder,
+    limits: &Limits,
     ctx: ContextId,
     root: Uuid,
 ) -> Result<Inputs, AppError> {
-    start_of(tx, ctx, root)?;
-    let order = NarrativeOrder::load(tx, timeline, ctx)?;
     let args = params![ctx.to_bytes(), root.as_bytes()];
     let people = tx
         .prepare_cached(
@@ -62,7 +67,7 @@ pub(super) fn read<'a>(
  )
  SELECT s.board,s.incoming,t.turn_id,t.chapter_id,t.scene_id,t.sort,t.turn_kind,
  CASE WHEN s.incoming THEN t.implied_answer_id ELSE t.leans_answer_id END,
- t.answer_negated,p.role_code,p.subject_id,p.reaction_code
+ t.answer_negated,p.role_code,p.subject_id,p.reaction_code,t.proposition_id
  FROM selected s JOIN prop_turns t ON t.turn_id=s.id
  JOIN prop_turn_people p ON p.turn_id=t.turn_id
  WHERE t.hidden=0 AND t.orphan_code='none'
@@ -91,6 +96,7 @@ pub(super) fn read<'a>(
             };
             events.push(Event {
                 id,
+                source: uuid(r, 12)?,
                 position: order.position(optional(3)?.map(ChapterId), optional(4)?),
                 sort: r.get(5)?,
                 incoming,
@@ -117,10 +123,30 @@ pub(super) fn read<'a>(
             _ => return Err(AppError::new("db.integrity")),
         }
     }
-    for script in scripts.values_mut() {
+    let mut late = vec![];
+    for (board, script) in &mut scripts {
         script
             .events
             .sort_by_key(|e| (e.position.is_none(), e.position, e.incoming, e.sort, e.id));
+        // Mệnh đề nguồn đóng thì lượt không còn tác động ra ngoài. Mệnh đề đích đóng thì lượt
+        // không vào bảng đó nữa. Lượt mất chỗ đứng cuối thứ tự kể nên cũng là sau chỗ đóng.
+        script.events.retain(|e| {
+            let after = |id| {
+                limits
+                    .get(id)
+                    .is_some_and(|limit| e.position.is_none_or(|at| at > *limit))
+            };
+            let closed = after(board);
+            if closed && !e.incoming && *board == root {
+                late.push(e.id);
+            }
+            !closed && !after(&e.source)
+        });
     }
-    Ok((scripts.remove(&root).unwrap_or_default(), scripts, people))
+    Ok(Inputs {
+        main: scripts.remove(&root).unwrap_or_default(),
+        others: scripts,
+        people,
+        late,
+    })
 }

@@ -60,6 +60,8 @@ import {
   tlArcRestore,
   libShelfList,
   libStoryCreate,
+  libReviewList,
+  libReviewResolve,
   libStoryGet,
   libStoryUpdate,
   libVolumeCreate,
@@ -114,6 +116,8 @@ export interface WritingCommands {
   readonly tlArcArchive: typeof tlArcArchive;
   readonly tlArcRestore: typeof tlArcRestore;
   readonly libShelfList: typeof libShelfList;
+  readonly libReviewList: typeof libReviewList;
+  readonly libReviewResolve: typeof libReviewResolve;
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
@@ -190,6 +194,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlArcArchive,
   tlArcRestore,
   libShelfList,
+  libReviewList,
+  libReviewResolve,
   libStoryGet,
   libStoryCreate,
   libChapterList,

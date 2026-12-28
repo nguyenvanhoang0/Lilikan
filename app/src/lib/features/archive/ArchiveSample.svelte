@@ -38,6 +38,6 @@
       const query = withViewState(params, "normal").toString();
       globalThis.location.hash = `#/p/archive${query ? `?${query}` : ""}`;
     }}
-    onreview={() => (globalThis.location.hash = "#/p/review-queue")}
+    onreview={() => (globalThis.location.hash = "#/p/review-queue-sample")}
   />
 {/key}

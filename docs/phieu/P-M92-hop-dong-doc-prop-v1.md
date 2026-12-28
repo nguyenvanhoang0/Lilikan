@@ -2,27 +2,28 @@
 
 - **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm Chuyên sâu ([P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md)), mục «Ai biết gì» của hồ sơ, lớp Người biết của Wiki × Timeline (về sau).
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1059](https://github.com/nguyenvanhoang0/Lilikan/pull/1059). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-10, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Khuôn [P-M59](P-M59-hop-dong-doc-moc-v1.md); khác P-M59 ở chỗ người làm viết luôn tệp hợp đồng theo phần Hợp đồng dưới đây.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1059](https://github.com/nguyenvanhoang0/Lilikan/pull/1059). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-10, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Khuôn [P-M59](P-M59-hop-dong-doc-moc-v1.md); khác P-M59 ở chỗ người làm viết luôn tệp hợp đồng theo phần Hợp đồng dưới đây. Vòng 2 [#1063](https://github.com/nguyenvanhoang0/Lilikan/pull/1063): Số dòng của `m06_prop` tính lại 29/12 trên `main` đã có P-M91.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1059 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) ([P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M59](P-M59-hop-dong-doc-moc-v1.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (phần Mệnh đề)
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1063 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) #1039, [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M59](P-M59-hop-dong-doc-moc-v1.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (phần Mệnh đề)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M92`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**11 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M92`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/hop-dong/doc/moc.v1.toml` | dòng 1–40 | 1–40 | 559 |
 | 2 | `crates/lilikan-core/src/contracts/facts.rs` | dòng 1–120 | 1–120 | 544 |
 | 3 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 1–120 | 1–120 | 320 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–135 | 1–135 | 486 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 20–75 | 20–75 | 232 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–100 | 1–100 | 392 |
-| 7 | `docs/phieu/P-M59-hop-dong-doc-moc-v1.md` | dòng 30–75 | 30–75 | 660 |
-| 8 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 1–80 | 1–80 | 320 |
-| 9 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 17–37 | 17–37 | 55 |
-| 10 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 285–348 | 285–348 | 216 |
+| 4 | `docs/phieu/P-M59-hop-dong-doc-moc-v1.md` | dòng 30–75 | 30–75 | 660 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–135 | 1–135 | 486 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 20–75 | 20–75 | 232 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 56–138 | 56–138 | 396 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 138–228 | 138–228 | 345 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 371–384 | 371–384 | 66 |
+| 10 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 1–86 | 1–86 | 340 |
+| 11 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 17–40 | 17–40 | 78 |
 
 ## Mục tiêu
 
@@ -41,10 +42,10 @@ Mô-đun khác hỏi được: «Mùa gió chướng» có mệnh đề nào nh�
   - `profile_id` khớp người tham gia, người trong lượt đang bật, hoặc đáp án lấy từ hồ sơ. ID đã gộp thì đi theo chuyển hướng.
   - Khoảng Chương khớp khi mệnh đề có lượt đang bật ở đơn vị kể trong khoảng. `to` đứng trước `from` theo thứ tự kể thì `input.invalid`; Chương ở Lưu trữ: `notfound.object`; chỉ có một đầu thì khoảng mở về phía kia.
   - Xếp theo giờ tạo rồi ID; `after` là con trỏ của hai khóa đó.
-- **`answers_at`** `{ context_id, proposition_id, chapter_id?, scene_id? }` → mỗi người một dòng: `profile_id` (trống là Độc giả), `label`, `held`, `answer_id`, `negated`. Dùng `board_at` của P-M91, không viết lại phần cắt lượt.
-  - `label` là một trong mười một mã, theo Bất biến 11 của P-M67: `unaware`, `unknown`, `doubt_right`, `doubt_wrong`, `doubt_undetermined`, `undetermined`, `right_for_wrong_reason`, `partial`, `known`, `hard_wrong`, `wrong`. Khai ở `prop.v1.toml`; không vào `danh_muc_ma.toml` vì đây là kết quả tính, không lưu.
+- **`answers_at`** `{ context_id, proposition_id, chapter_id?, scene_id? }` → mỗi người một dòng: `profile_id` (trống là Độc giả), `label`, `held`, `answer_id`, `negated`. Dùng `ClosingMap` và `board` của P-M91, không viết lại phần cắt lượt. **Không gọi thẳng `board_at`:** hàm đó cố ý bỏ qua chỗ đóng của chính mệnh đề, nên mệnh đề đã đóng sẽ tính nhầm lượt sau chỗ đóng. Tách một hàm trong `closings.rs` lấy vị trí sớm hơn giữa chỗ hỏi và chỗ đóng; `board_at` giữ nguyên cho gợi ý đóng.
+  - `label` là một trong mười mã, theo Bất biến 11 của P-M67: `unknown`, `doubt_right`, `doubt_wrong`, `doubt_undetermined`, `undetermined`, `right_for_wrong_reason`, `partial`, `known`, `hard_wrong`, `wrong`. Khai ở `prop.v1.toml`; không vào `danh_muc_ma.toml` vì đây là kết quả tính, không lưu. Người chưa biết có câu hỏi thì **không có dòng**; ghi rõ câu này ở hợp đồng.
   - `held`: `none`, `answer`, `truth` (người chứng kiến giữ sự thật, không giữ một đáp án). `answer_id`, `negated` chỉ có khi `held` là `answer`.
-  - Chỗ kể: trống thì cuối truyện; chỉ có Chương thì tính tới **hết** Chương; có cảnh thì tới hết cảnh; đưa cả hai thì cảnh phải thuộc Chương. Chỗ không có vị trí hoặc trước điểm bắt đầu: `input.invalid`. Mệnh đề đã đóng: lấy chỗ sớm hơn giữa chỗ hỏi và chỗ đóng. Chưa có lượt nào thì vẫn trả người tham gia và Độc giả, «chưa rõ».
+  - Chỗ kể: trống thì cuối truyện; chỉ có Chương thì tính tới **hết** Chương; có cảnh thì tới hết cảnh; đưa cả hai thì cảnh phải thuộc Chương. Chỗ không có vị trí hoặc trước điểm bắt đầu: `input.invalid`, nêu `chapter_id` hoặc `scene_id`. Timeline tắt mà đưa `scene_id`: `module.off`, `detail = "tl.lin"`, như P-M91. Mệnh đề đã đóng: lấy chỗ sớm hơn giữa chỗ hỏi và chỗ đóng. Chưa có lượt nào thì vẫn trả người tham gia và Độc giả, «chưa rõ».
 - Bên cung cấp chạy trong giao dịch của bên gọi, đọc theo lô, không gọi `read_one` từng ID. `wiki.v1` chỉ dùng `resolve` cho `profile_id` bên gọi đưa vào; ID đã lưu luôn là ID hiện hành (P-M65).
 - **Bản giả:** Python tính lại `propositions_get`, `propositions_query`; `answers_at` chỉ xét schema, kết quả do bộ thử Rust so với bên thật. Khai `prop` ở `tien_to` và `THAM_CHIEU` của `kiem_hop_dong.py`.
 
@@ -62,6 +63,7 @@ Mô-đun khác hỏi được: «Mùa gió chướng» có mệnh đề nào nh�
 
 ## Nghiệm thu
 
+- [ ] Mệnh đề đóng ở 22.4 có lượt ở 23.1: hỏi ở 22.3, ở 25.1 và ở cuối truyện; rồi Lưu trữ Chương chứa chỗ đóng. Hỏi chỉ bằng cảnh; Timeline tắt có `scene_id`.
 - [ ] Ca ở Mục tiêu trên kho thật có Wiki, Timeline.
 - [ ] Tìm có dấu, không dấu; khớp câu hỏi, khớp đáp án; đáp án có phiên bản cũ chứa chữ đó mà bản hiện hành không: không khớp.
 - [ ] Hồ sơ đã gộp ở người tham gia, người trong lượt, đáp án; hỏi bằng ID cũ và ID mới cho cùng kết quả, không trùng hit.
