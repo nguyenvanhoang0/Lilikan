@@ -629,7 +629,15 @@ fn review_fractional_anchor() {
             let w = 60.2 + x as f64;
             for delta in [0, -1, 1] {
                 p.insert("phut".into(), minute + delta);
-                check(&c, p.clone(), w + delta as f64);
+                // Với x dương, f64 gần nhất sớm 2,9296875 ms. Đọc mốc đó
+                // theo giá trị đã lưu, còn chiều xuôi phải giữ khứ hồi.
+                let rounded = w + delta as f64;
+                let expected = if x > 0 { rounded.next_up() } else { rounded };
+                check(&c, p.clone(), expected);
+                assert_eq!(
+                    from_world_min(&c, rounded).unwrap()["phut"],
+                    minute + delta - i128::from(x > 0)
+                );
             }
             for (at, expected) in [(w.next_down(), minute - 1), (w.next_up(), minute)] {
                 p.insert("phut".into(), expected);
@@ -712,4 +720,110 @@ fn review_gregorian_large_world_minute() {
             assert_eq!(from_world_min(&g, at).unwrap()["giay"], expected);
         }
     }
+}
+
+// P-M46 vòng 3: đọc đúng ba giá trị nhị phân sau khi lưu cả hai lịch.
+#[test]
+fn exact_threshold_reloaded() {
+    run(true, |t, s| {
+        let greg = create_calendar(t, s, "greg", "G", -0.125, 3).unwrap();
+        for (w, second) in [
+            (0.9916499999999999, 6),
+            (0.99165, 7),
+            (0.9916500000000001, 7),
+        ] {
+            let lunar = create_calendar(t, s, "amduong", "A", w, 4).unwrap();
+            let g = load_calendar(t, greg).unwrap();
+            let a = load_calendar(t, lunar).unwrap();
+            let saved = to_world_min(&a, &Position::new()).unwrap();
+            assert_eq!(saved, w);
+            assert_eq!(from_world_min(&g, saved).unwrap()["giay"], second, "w={w}");
+        }
+    });
+}
+
+// Phép đối chiếu độc lập: viết w dưới dạng tử/2^k rồi nhân chéo.
+// Các mốc thử nằm giữa 2^-17 và 2^35 về trị tuyệt đối, vừa i128.
+fn rational_reached(w: f64, threshold_ms: i128) -> bool {
+    let bits = w.abs().to_bits();
+    let mantissa = i128::from((bits & ((1_u64 << 52) - 1)) | (1_u64 << 52));
+    let shift = 1075 - (bits >> 52);
+    let signed = if w < 0. { -mantissa } else { mantissa };
+    signed * 60_000 >= threshold_ms * (1_i128 << shift)
+}
+
+// P-M46 vòng 3: kiểm cả đầu đơn vị gốc và giờ trong ngày ở hai phía ngưỡng.
+#[test]
+fn exact_threshold_neighbors() {
+    let mut seed = 730;
+    run(true, |t, s| {
+        for (code, unit_ms) in [
+            ("greg", 1000),
+            ("amduong", 60_000),
+            ("ngay", 86_400_000),
+            ("chuky", 86_400_000),
+        ] {
+            for eighths in [-80_000_000_000_i128, -7, -1, 0, 3, 80_000_000_000] {
+                let id = create_calendar(t, s, code, "T", eighths as f64 / 8., 3).unwrap();
+                let c = load_calendar(t, id).unwrap();
+                for i in 0..128 {
+                    let span = if i < 64 { 120 } else { 30000 };
+                    let x = sample(&mut seed) % (2 * span + 1) - span;
+                    let hour = if unit_ms == 86_400_000 && i % 2 == 1 {
+                        sample(&mut seed) % 23 + 1
+                    } else {
+                        0
+                    };
+                    let threshold_ms = eighths * 7500 + x * unit_ms + hour * 3_600_000 - 1;
+                    let center = threshold_ms as f64 / 60_000.;
+                    for w in [center.next_down(), center, center.next_up()] {
+                        let before = i128::from(!rational_reached(w, threshold_ms));
+                        let actual = from_world_min(&c, w).unwrap();
+                        if unit_ms == 86_400_000 {
+                            let h = x * 24 + hour - before;
+                            assert_eq!(
+                                actual,
+                                day(h.div_euclid(24) + 1, h.rem_euclid(24)),
+                                "{code} anchor={} w={w}",
+                                c.anchor
+                            );
+                        } else {
+                            let key = if code == "greg" { "giay" } else { "phut" };
+                            assert_eq!(
+                                actual[key],
+                                (x - before).rem_euclid(60),
+                                "{code} anchor={} w={w}",
+                                c.anchor
+                            );
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+// P-M46 vòng 3: neo lẻ tại biên miền, một bước f64 dài hơn 1 ms.
+#[test]
+fn exact_threshold_limit_round_trip() {
+    run(true, |t, s| {
+        for (code, unit) in [("amduong", 1.), ("ngay", 1440.), ("chuky", 1440.)] {
+            let id = create_calendar(t, s, code, "T", 60.2, 3).unwrap();
+            let c = load_calendar(t, id).unwrap();
+            for x in [-1_000_000_000_000_i128, 1_000_000_000_000] {
+                let rounded = 60.2 + x as f64 * unit;
+                let expected = if code == "amduong" {
+                    rounded.next_up()
+                } else {
+                    rounded
+                };
+                let p = if code == "amduong" {
+                    from_world_min(&model("amduong"), x as f64).unwrap()
+                } else {
+                    day(x + 1, 0)
+                };
+                check(&c, p, expected);
+            }
+        }
+    });
 }

@@ -2,28 +2,90 @@
 use super::*;
 use edit::{SCALE, units};
 const LIMIT: i128 = 1_000_000_000_000;
-const EPS: f64 = 1. / 60_000.;
+const MS_PER_MINUTE: i128 = 60_000;
+
+// Cộng chính xác năm số nhị phân bằng Grow-Expansion (TwoSum).
+// Mỗi lượt giữ sai số ở phần thấp, chuyển tổng đã làm tròn lên phần
+// cao hơn. Phần khác 0 cao nhất quyết định dấu của tổng chính xác.
+fn nonnegative(terms: [f64; 5]) -> bool {
+    let mut parts = [0.; 5];
+    for (i, mut sum) in terms.into_iter().enumerate() {
+        for part in &mut parts[..i] {
+            let next = sum + *part;
+            let b = next - sum;
+            *part = (sum - (next - b)) + (*part - b);
+            sum = next;
+        }
+        parts[i] = sum;
+    }
+    parts
+        .into_iter()
+        .rev()
+        .find(|v| *v != 0.)
+        .is_none_or(|v| v > 0.)
+}
+
 impl Calendar {
-    fn boundary(&self, x: f64) -> f64 {
-        if self.code == "greg" {
+    fn unit_ms(&self) -> i128 {
+        // Bốn mẫu Cơ bản đều có độ dài đơn vị nguyên mili giây.
+        (self.data.rate * MS_PER_MINUTE as f64).round() as i128
+    }
+
+    fn boundary(&self, k: i128) -> f64 {
+        let x = k as f64;
+        let rounded = if self.code == "greg" {
             // Một giây bằng đúng 1/60 phút. Cộng neo trong đơn vị giây
             // trước khi làm tròn để giữ phần dư khi hai số lớn trái dấu.
             self.anchor.mul_add(60., x) / 60.
         } else {
             self.anchor + x * self.data.rate
+        };
+        // Xa gốc, số gần nhất có thể sớm hơn đầu đơn vị quá 1 ms.
+        // Chọn số biểu diễn kế tiếp chỉ trong trường hợp đó để giữ khứ hồi.
+        if self.reached(k, rounded, 1) {
+            rounded
+        } else {
+            rounded.next_up()
         }
     }
 
-    fn reached(&self, x: f64, w: f64) -> bool {
-        if self.code == "greg" {
-            // Trong MHT-14 phần nguyên tính theo giây vẫn chính xác trong f64.
-            // Khử phần nguyên trước để không làm tròn ranh giới lớn ở gần w.
-            let whole = (self.anchor.trunc() - w.trunc()) * 60. + x;
-            let gap = (self.anchor.fract() - w.fract()).mul_add(60., whole);
-            gap <= EPS * 60.
-        } else {
-            self.boundary(x) - w <= EPS
+    // (w − neo) × 60.000 × divide + divide ≥ k × độ dài gốc (ms).
+    // Nhân chéo giữ đúng cả ngưỡng 1 ms và bậc con có độ dài phân số.
+    fn reached(&self, k: i128, w: f64, divide: i128) -> bool {
+        let scale = MS_PER_MINUTE * divide;
+        let whole =
+            (w.trunc() as i128 - self.anchor.trunc() as i128) * scale + divide - k * self.unit_ms();
+        // Mỗi phần lẻ có trị tuyệt đối dưới 1. Sau bước này whole và
+        // scale đều biểu diễn chính xác bằng f64 (divide ≤ 10^6).
+        if whole.abs() >= 2 * scale {
+            return whole > 0;
         }
+        let scale = scale as f64;
+        let a = w.fract();
+        let b = -self.anchor.fract();
+        let hi_a = a * scale;
+        let hi_b = b * scale;
+        // FMA lấy lại đúng phần bị làm tròn của từng tích trước khi cộng.
+        nonnegative([
+            whole as f64,
+            hi_a,
+            a.mul_add(scale, -hi_a),
+            hi_b,
+            b.mul_add(scale, -hi_b),
+        ])
+    }
+
+    fn greatest(&self, w: f64, divide: i128) -> i128 {
+        // Ước lượng chỉ để bắt đầu tìm kiếm. Quyết định ở cả hai phía
+        // đều dùng cùng phép so chính xác, kể cả khi trừ neo bị mất số.
+        let mut k = (((w - self.anchor) / self.data.rate) * divide as f64).floor() as i128;
+        while !self.reached(k, w, divide) {
+            k -= 1;
+        }
+        while self.reached(k + 1, w, divide) {
+            k += 1;
+        }
+        k
     }
 
     fn level(&self, id: &str) -> Result<&Level> {
@@ -202,31 +264,20 @@ pub fn to_world_min(c: &Calendar, p: &Position) -> Result<f64> {
             return Err(range());
         }
     }
-    Ok(c.boundary(x as f64) + fraction * c.data.rate)
+    Ok(c.boundary(x) + fraction * c.data.rate)
 }
 /// Quy ngược với ngưỡng một mili giây. Phút ngoài miền trả input.invalid.
 pub fn from_world_min(c: &Calendar, w: f64) -> Result<Position> {
-    let rate = c.data.rate;
-    if !w.is_finite() || w < c.boundary(-(LIMIT as f64)) || w > c.boundary(LIMIT as f64) {
+    if !w.is_finite() || w < c.boundary(-LIMIT) || w > c.boundary(LIMIT) {
         return Err(range());
     }
-    let elapsed = w - c.anchor;
-    // Trừ neo có thể mất hơn 1 ms ở xa gốc. Kiểm lại hai đầu của
-    // khoảng ước lượng theo đúng phép tính chiều xuôi, không nới ngưỡng.
-    let estimate = (elapsed / rate).floor();
-    let x = if c.reached(estimate + 1., w) {
-        estimate + 1.
-    } else if !c.reached(estimate, w) {
-        estimate - 1.
-    } else {
-        estimate
-    };
-    let mut p = c.split(x as i128)?;
+    let x = c.greatest(w, 1);
+    let mut p = c.split(x)?;
     for (id, l) in &c.data.levels {
         if let Spec::Sub { divide, .. } = l.spec {
-            let r = elapsed - x * rate;
-            let h = ((r + EPS) * divide as f64 / rate).floor() as i64;
-            p.insert(id.clone(), i128::from(l.count + h.clamp(0, divide - 1)));
+            let divide = i128::from(divide);
+            let h = c.greatest(w, divide) - x * divide;
+            p.insert(id.clone(), i128::from(l.count) + h);
         }
     }
     Ok(p)
