@@ -92,7 +92,22 @@ export function compareContents(
   beforeContent: JsonValue,
   afterContent: JsonValue,
 ): VerCompareRes {
+  const result: VerCompareRes = {
+    added: [],
+    removed: [],
+    changed: [],
+    moved: [],
+    unchanged: [],
+  };
   const before = paragraphsOf(beforeContent);
+  // Cùng nội dung thì ID trùng cũng không làm mất cặp vị trí.
+  if (sameJson(beforeContent, afterContent)) {
+    result.unchanged = before.map((_, position) => ({
+      before_position: position,
+      after_position: position,
+    }));
+    return result;
+  }
   const after = paragraphsOf(afterContent);
   const beforeById = new Map<string, number>();
   before.forEach((node, index) => {
@@ -133,12 +148,6 @@ export function compareContents(
       after: now,
     };
   };
-  const result: VerCompareRes = {
-    added: [],
-    removed: [],
-    changed: [],
-    moved: [],
-  };
   after.forEach((node, position) => {
     const from = matches[position] ?? null;
     if (from === null) {
@@ -147,9 +156,17 @@ export function compareContents(
     }
     const old = before[from] ?? null;
     const id = paragraphId(old);
-    if (id !== null && id === paragraphId(node) && !inOrder.has(position))
-      result.moved.push(change(from, position));
-    if (!sameJson(old, node)) result.changed.push(change(from, position));
+    const moved =
+      id !== null && id === paragraphId(node) && !inOrder.has(position);
+    if (moved) result.moved.push(change(from, position));
+    if (!sameJson(withoutId(old), withoutId(node))) {
+      result.changed.push(change(from, position));
+    } else if (!moved) {
+      result.unchanged.push({
+        before_position: from,
+        after_position: position,
+      });
+    }
   });
   before.forEach((_, position) => {
     if (!used.has(position)) result.removed.push(change(position, null));
@@ -184,61 +201,36 @@ function withoutId(node: JsonValue): JsonValue {
   return Object.keys(kept).length === 0 ? rest : { ...rest, attrs: kept };
 }
 
-// Lõi báo «sửa» cả khi đoạn chỉ vừa được cấp ID hoặc chỉ đổi định dạng; tác giả cần phân biệt.
-function changeKind({ before, after }: ParagraphChange): PlaceKind | null {
-  if (sameJson(withoutId(before), withoutId(after))) return null;
+function changeKind({ before, after }: ParagraphChange): PlaceKind {
   return textOf(before) === textOf(after) ? "format" : "changed";
 }
 
-// Các cặp vị trí của đoạn có ở cả hai bản. Lõi không trả đoạn không đổi; ghép lại chúng theo đúng cách lõi khớp:
-// có ID thì theo ID, không có thì cùng vị trí.
-function matchedPairs(
-  res: VerCompareRes,
-  before: readonly JsonValue[],
-  after: readonly JsonValue[],
-): (readonly [number, number])[] {
-  const pairs: (readonly [number, number])[] = [];
-  const seenBefore = new Set<number>();
-  const seenAfter = new Set<number>();
-  for (const item of [
+// Một đoạn có thể vừa dời vừa sửa. Mỗi vị trí sau chỉ có một vị trí trước.
+function matchedPairs(res: VerCompareRes): (readonly [number, number])[] {
+  const byAfter = new Map<number, number>();
+  for (const { before_position: from, after_position: to } of [
+    ...res.unchanged,
     ...res.moved,
     ...res.changed,
-    ...res.added,
-    ...res.removed,
   ]) {
-    const { before_position: from, after_position: to } = item;
-    if (from !== null && to !== null && !seenAfter.has(to))
-      pairs.push([from, to]);
-    if (from !== null) seenBefore.add(from);
-    if (to !== null) seenAfter.add(to);
+    if (from !== null && to !== null) byAfter.set(to, from);
   }
-  const unchangedById = new Map<string, number>();
-  before.forEach((node, index) => {
-    const id = paragraphId(node);
-    if (id !== null && !seenBefore.has(index)) unchangedById.set(id, index);
-  });
-  after.forEach((node, to) => {
-    if (seenAfter.has(to)) return;
-    const id = paragraphId(node);
-    const from = id === null ? to : unchangedById.get(id);
-    if (from !== undefined) pairs.push([from, to]);
-  });
-  return pairs;
+  return Array.from(byAfter, ([to, from]) => [from, to] as const);
 }
 
 // Một chỗ là một cặp vị trí: ID được phép trống và có thể trùng nên không dùng để gộp. Xếp theo vị trí ở bản sau;
 // đoạn bớt theo vị trí ở bản trước.
-export function buildPlaces(
+// Màn mẫu còn truyền hai bản gốc. P-A76 chỉ cần kết quả so để tính chỗ cuộn.
+export const buildPlaces: (
   res: VerCompareRes,
-  beforeContent: JsonValue,
-  afterContent: JsonValue,
-): Place[] {
+  beforeContent?: JsonValue,
+  afterContent?: JsonValue,
+) => Place[] = (res) => {
   const found = new Map<
     string,
     { before: number | null; after: number | null; kinds: PlaceKind[] }
   >();
-  const add = (item: ParagraphChange, kind: PlaceKind | null) => {
-    if (kind === null) return;
+  const add = (item: ParagraphChange, kind: PlaceKind) => {
     const { before_position: before, after_position: after } = item;
     const key = `${before ?? ""}|${after ?? ""}`;
     const place = found.get(key);
@@ -250,11 +242,7 @@ export function buildPlaces(
   res.moved.forEach((item) => add(item, "moved"));
   res.changed.forEach((item) => add(item, changeKind(item)));
 
-  const pairs = matchedPairs(
-    res,
-    paragraphsOf(beforeContent),
-    paragraphsOf(afterContent),
-  );
+  const pairs = matchedPairs(res);
   // Đoạn có ở cả hai bản đứng gần nhất phía trước, tính ở khung có đoạn này.
   const nearest = (position: number, own: 0 | 1, other: 0 | 1) =>
     pairs
@@ -272,7 +260,7 @@ export function buildPlaces(
     .toSorted(
       (a, b) => (a.after ?? a.before ?? 0) - (b.after ?? b.before ?? 0),
     );
-}
+};
 
 export interface TextRun {
   readonly text: string;

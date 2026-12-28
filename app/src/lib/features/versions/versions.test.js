@@ -258,7 +258,7 @@ test("scrolling uses the supplied pairs even without the original nodes", () => 
     changed: [],
     unchanged: [{ before_position: 0, after_position: 0 }],
   };
-  const [added] = buildPlaces(result, doc(), doc());
+  const [added] = buildPlaces(result);
   assert.equal(added.scrollBefore, 0);
 });
 
