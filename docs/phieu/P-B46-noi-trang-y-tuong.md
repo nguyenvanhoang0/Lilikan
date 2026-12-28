@@ -33,7 +33,7 @@
 
 ## Mục tiêu
 
-Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý», gõ «Hạnh giấu lá thư trong mái chèo», chọn «Mùa gió chướng». Ý hiện đầu danh sách. Gắn thẻ «Lá thư», chuyển sang Giữ, sửa thêm một câu; chữ tự lưu. Tìm «mai cheo» ra ý đó. Lưu trữ rồi Hoàn tác. Đóng mở app: mọi thứ còn nguyên.
+Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý», gõ «Hạnh giấu lá thư trong mái chèo», chọn «Mùa gió chướng». Ý hiện đầu danh sách. Gắn thẻ «Lá thư», sửa thêm một câu và chữ tự lưu. Khi `idea.review` tắt, ô vòng đời mờ kèm câu giải thích. Lưu trữ rồi Hoàn tác. Đóng mở app: mọi thứ còn nguyên.
 
 ## Phạm vi sửa
 
@@ -41,13 +41,13 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 
 ## Hợp đồng
 
-- **Lõi, `idea_list`:** `scope_id` trống được (mọi Truyện đang dùng và Thư viện, mỗi ý một dòng); thêm lọc `lifecycle_code?`, `use_code?` (có giá trị `none` là chưa dùng), `tag_name?` (so bằng `normalized_name`, giữ dấu tiếng Việt; dùng khi `scope_id` trống; gửi cả `tag_id` lẫn `tag_name` thì `input.invalid`). Mỗi dòng thêm `scope_id`, `story_title` (trống khi thuộc Thư viện), `lifecycle_code`, `tags`, `use_summary`, `excerpt` (200 ký tự đầu của nội dung, cắt theo ký tự người đọc thấy). `Res` thêm `next` và, ở trang đầu, `total`, `library_id` (trống khi kho chưa có Thư viện), `tag_names` (tên thẻ gộp của phạm vi đang hỏi). Số câu SQL không tăng theo số ý, trừ đọc nội dung cho các dòng của trang. Hỏi như cũ thì tập và thứ tự như cũ.
+- **Lõi, `idea_list`:** `scope_id` trống được (mọi Truyện đang dùng và Thư viện, mỗi ý một dòng); thêm lọc `lifecycle_code?`, `use_code?` (có giá trị `none` là chưa dùng), `tag_name?` (so bằng `normalized_name`, giữ dấu tiếng Việt; dùng ở mọi phạm vi, kể cả ý Dùng chung; gửi cả `tag_id` lẫn `tag_name` thì `input.invalid`). Mỗi dòng thêm `scope_id`, `story_title` (trống khi thuộc Thư viện), `lifecycle_code`, `tags`, `use_summary`, `excerpt` (200 ký tự đầu của nội dung, cắt theo ký tự người đọc thấy). `Res` thêm `next` và, ở trang đầu, `total`, `library_id` (trống khi kho chưa có Thư viện), `tag_names` (tên thẻ gộp của phạm vi đang hỏi). Số câu SQL không tăng theo số ý, trừ đọc nội dung cho các dòng của trang. Hỏi như cũ thì tập và thứ tự như cũ.
 - **Lõi, tìm khi `scope_id` trống:** phạm vi tìm của N5 chỉ nhận một ngữ cảnh. Thêm một nhánh đọc chỉ mục ngay trong `m01_idea/search.rs`, cùng khuôn `search_hidden_metadata`, lọc theo mọi ngữ cảnh đang dùng; không gọi lặp theo từng Truyện. Truyện tắt Ý tưởng vẫn được tìm, như danh sách vẫn đọc.
 - **Danh sách** đọc theo trang 24, nút «Hiện thêm» thay số trang của bản mẫu (ghi Chỗ lệch), vì lọc và tìm chạy ở lõi. Đổi bộ lọc thì đọc lại từ đầu; gõ ở ô tìm chờ 200 ms sau khi ghép chữ xong; kết quả về trễ của bộ lọc cũ bị bỏ.
 - **Bộ lọc Phạm vi:** Mọi nơi, Thư viện, từng Truyện (lấy từ `lib_shelf_list`). «Gắn với bản thảo này» không hiện. Lọc thẻ lấy từ `tag_names` ở trang đầu, **không** gọi `idea_tag_list` cho từng Truyện; dropdown gộp tên cùng chuẩn `normalized_name`. Đang xem Lưu trữ thì ô tìm mờ kèm câu giải thích, vì chỉ mục không chứa ý ở Lưu trữ.
 - **Ghi ý:** nút «Ghi ý» mở hộp có nội dung và nơi chứa (mặc định theo bộ lọc Phạm vi, Mọi nơi thì Thư viện). `idea_create`; tạo xong mở ý đó ở cột chi tiết. Nội dung trống thì nút mờ.
 - **Sửa nội dung:** gộp nhịp, lưu 800 ms sau lần gõ cuối, khi rời ô, khi đổi ý và khi rời màn; đang ghép chữ thì chờ. `idea_update` gửi `expected_rev`, `expected_title` của bản đang mở. `conflict.stale` hay `conflict.state` (tiêu đề đã đổi) thì giữ chữ đang gõ, báo «Ý này đã đổi ở nơi khác» và nút «Xem bản mới»; không tự ghi đè. Lưu lỗi thì chữ còn nguyên, có Thử lại. Ý cũ không có Doc (`revision_id` trống) chỉ xem, kèm một câu ngắn.
-- **Thẻ:** gắn, gỡ, tạo thẻ. Đổi tên và bỏ thẻ **chưa có lệnh**: «Quản lý thẻ…» không hiện.
+- **Thẻ:** gắn, gỡ, tạo thẻ. Hộp gắn thẻ đọc `idea_tag_list` theo phạm vi sở hữu của ý đang mở. Đổi tên và bỏ thẻ **chưa có lệnh**: «Quản lý thẻ…» không hiện.
 - **Nơi dùng:** chưa có lệnh liệt kê, gắn, gỡ. Cột chi tiết chỉ ghi số lượt dùng theo loại từ `use_summary`; các nút gắn, mở, gỡ không hiện. Gợi ý tên Wiki, «Duyệt nhanh» không hiện.
 - **Cờ tính năng và kho chỉ đọc** đọc bằng `cfg_scope_get` của [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) (`idea.quick`, `idea.review`) và `readOnly` ở `appCommands()`.
 - **Vòng đời:** `idea_lifecycle_set`; `idea.review` tắt thì ô vòng đời mờ kèm câu giải thích. Ô này, Lưu trữ, Khôi phục chưa có ở `IdeaDetail.svelte`, phiếu này thêm.
@@ -72,6 +72,8 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi, tải lại trang giữa các bước.
+- [x] Bật `idea.review`, chuyển sang Giữ, tải lại vẫn thấy Giữ.
+- [ ] Lọc «Lá thư» trong Truyện ra cả ý riêng và ý Dùng chung mang thẻ cùng tên.
 - [x] Lõi: lọc từng loại và kết hợp; ý Dùng chung chỉ một dòng; 5.000 ý, đếm câu SQL như khi có 50 ý.
 - [x] Gõ rồi đổi ngay sang ý khác, rồi rời màn: không mất chữ, không ghi nhầm ý.
 - [x] Hai lượt lưu nối nhau: lượt sau dùng `revision_id` của lượt trước. `conflict.stale`: chữ còn, không ghi đè.
@@ -80,7 +82,8 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 - [ ] Ý tưởng tắt; kho chỉ đọc; kho chưa có ý; Truyện ở Lưu trữ.
 - [ ] Trong app thật không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** ghi, sửa, lưu trữ một ý trên Windows bằng Unikey. (chờ người kiểm) Kho mới cần [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) gộp để Ý tưởng bật sẵn.
+- [ ] **Người kiểm:** ghi, sửa, lưu trữ một ý trên Windows bằng Unikey. (chờ người kiểm)
+- [ ] **Người kiểm:** tìm «mai cheo» trong app thật sau khi P-B87 gộp. (chờ người kiểm)
 
 ## Không làm
 

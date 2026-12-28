@@ -8,6 +8,7 @@ for (const cancelFirst of [true, false]) {
     await page.addInitScript((cancelFirst) => {
       const observed = { openResults: [], shelfReads: 0, readyMarks: [] };
       window.startupVaultIpc = observed;
+      window.ideaScopeReads = [];
       window.isTauri = true;
       window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
       window.__TAURI_INTERNALS__ = {
@@ -51,7 +52,20 @@ for (const cancelFirst of [true, false]) {
                 resume_relocated: false,
                 point_source: null,
               };
+            case "idea_list":
+              return {
+                items: [],
+                next: null,
+                total: 0,
+                tag_names: [],
+                library_id: null,
+              };
             case "lib_shelf_list":
+              // Bộ lọc Truyện của Ý tưởng đọc theo tên, độc lập với lần mở Kệ.
+              if (args.req.sort === "title_asc") {
+                window.ideaScopeReads.push(args.req.offset);
+                return { stories: [], total_stories: 0, library_id: null };
+              }
               observed.shelfReads += 1;
               return { stories: [], total_stories: 0 };
             case "cfg_diag_mark":
@@ -89,6 +103,9 @@ for (const cancelFirst of [true, false]) {
           requestAnimationFrame(() => resolve(window.startupVaultIpc)),
         ),
     );
+    await expect
+      .poll(() => page.evaluate(() => window.ideaScopeReads))
+      .toEqual([0]);
     expect(observed).toEqual({
       openResults: cancelFirst ? ["cancelled", "opened"] : ["opened"],
       shelfReads: 1,

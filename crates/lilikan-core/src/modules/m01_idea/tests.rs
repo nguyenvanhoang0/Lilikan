@@ -1039,6 +1039,21 @@ fn idea_page_shared() {
     assert_eq!(scoped["items"][0]["source"], "shared");
     assert_eq!(scoped["items"][0]["scope_id"], json!(library));
     assert_eq!(idea_page(&vault, json!({}))["total"], 1);
+
+    // TL 28/12: thẻ cùng tên nhưng thuộc hai danh mục có hai ID khác nhau.
+    let owned = create(&vault, story.0, Some("Riêng"), BODY);
+    create(&vault, story.0, Some("Không thẻ"), BODY);
+    for (scope, idea) in [(library, id), (story.0, owned)] {
+        let tag = create_tag(&vault, OpId::new(), scope, "Lá thư").unwrap();
+        link_tag(&vault, OpId::new(), idea, tag.id, true, NOW).unwrap();
+    }
+    let result = idea_page(&vault, json!({"scope_id":story.0,"tag_name":"Lá thư"}));
+    assert_eq!(result["tag_names"], json!(["Lá thư"]));
+    assert_eq!(result["total"], 2);
+    let rows = result["items"].as_array().unwrap();
+    for expected in [id, owned] {
+        assert!(rows.iter().any(|row| row["id"] == json!(expected)));
+    }
 }
 
 // Nghiệm thu P-B46: đếm SELECT khi chuẩn bị câu lệnh, không tính số hàng đọc.

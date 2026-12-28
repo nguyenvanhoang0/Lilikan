@@ -30,16 +30,31 @@ async function capture(page, text = body) {
   await write(page, text);
   await expect(editor(page)).toHaveValue(text);
 }
-test("captures, edits, tags, searches and restores after reload", async ({
+test("captures in a story, edits, tags and restores across reloads", async ({
   page,
 }) => {
   await start(page);
-  await capture(page);
+  await button(page, "Ghi ý").click();
+  const dialog = page.getByRole("dialog");
+  await expect(button(dialog, "Ghi ý")).toBeDisabled();
+  await dialog.getByRole("combobox", { name: "Nơi chứa" }).click();
+  await page.getByRole("option", { name: "Mùa gió chướng" }).first().click();
+  await dialog.getByLabel("Nội dung").fill(body);
+  await button(dialog, "Ghi ý").click();
+  await expect(editor(page)).toHaveValue(body);
   const [req] = await calls(page, "ideaCreate");
   expect(req.body).toBe(body);
-  await editor(page).fill(body + ".");
-  await editor(page).blur();
-  await expect.poll(() => calls(page, "ideaUpdate")).toHaveLength(1);
+  expect(await calls(page, "ideaTagList")).toEqual([
+    { scope_id: req.scope_id },
+  ]);
+  await expect(
+    detail(page).getByRole("combobox", { name: "Vòng đời" }),
+  ).toBeDisabled();
+  await expect(detail(page)).toContainText("tính năng duyệt ý đang tắt");
+  await expect(page.locator("[data-idea-id]").first()).toHaveAttribute(
+    "data-idea-id",
+    req.op_id,
+  );
   await button(detail(page), "Thêm tag…").click();
   await page.getByRole("menuitem", { name: "Tạo tag mới…" }).click();
   await page.getByRole("dialog").getByRole("textbox").fill("Lá thư");
@@ -48,16 +63,40 @@ test("captures, edits, tags, searches and restores after reload", async ({
     .getByRole("button", { name: "Tạo tag", exact: true })
     .click();
   await expect(detail(page)).toContainText("Lá thư");
+  const [createdTag] = await calls(page, "ideaTagCreate");
+  expect(createdTag).toMatchObject({ scope_id: req.scope_id, name: "Lá thư" });
+  expect(await calls(page, "ideaTagLink")).toEqual([
+    expect.objectContaining({
+      idea_id: req.op_id,
+      tag_id: createdTag.op_id,
+      linked: true,
+    }),
+  ]);
   await page.reload();
-  await page.locator("[data-search] input").fill("mai cheo");
-  await expect
-    .poll(async () => (await calls(page, "ideaList")).at(-1)?.text)
-    .toBe("mai cheo");
   await button(page, "Mở ý").first().click();
-  await expect(editor(page)).toHaveValue(body + ".");
+  await expect(detail(page)).toContainText("Lá thư");
+  const revised = body + ". Thư gửi cho mẹ.";
+  await editor(page).fill(revised);
+  await editor(page).blur();
+  await expect.poll(() => calls(page, "ideaUpdate")).toHaveLength(1);
+  expect((await calls(page, "ideaUpdate"))[0]).toMatchObject({
+    idea_id: req.op_id,
+    expected_rev: req.op_id,
+    expected_title: "",
+    body: revised,
+  });
+  await page.reload();
+  await button(page, "Mở ý").first().click();
+  await expect(editor(page)).toHaveValue(revised);
   await button(detail(page), "Lưu trữ").click();
   await button(page, "Hoàn tác").click();
   await expect.poll(() => calls(page, "ideaRestore")).toHaveLength(1);
+  for (const cmd of ["ideaArchive", "ideaRestore"])
+    expect((await calls(page, cmd))[0].idea_id).toBe(req.op_id);
+  await page.reload();
+  await button(page, "Mở ý").first().click();
+  await expect(editor(page)).toHaveValue(revised);
+  await expect(detail(page)).toContainText("Lá thư");
 });
 test("retries the same capture after a lost reply", async ({ page }) => {
   await start(page);
@@ -291,4 +330,28 @@ test("a legacy idea without a body document is view only", async ({ page }) => {
   await expect(editor(page)).toHaveAttribute("readonly", "");
   await expect(button(detail(page), "Thêm tag…")).toHaveCount(0);
   await expect(button(detail(page), "Lưu trữ")).toBeDisabled();
+});
+
+test("leaving the embedded library tab waits for a failed update", async ({
+  page,
+}) => {
+  await start(page);
+  await page.goto("/#/library");
+  await page.getByRole("tab", { name: "Ý tưởng", exact: true }).click();
+  await capture(page);
+  await fault(page, { command: "ideaUpdate", hold: true, code: "db.busy" });
+  await editor(page).fill("Chữ trong tab");
+  await page.getByRole("tab", { name: /Bản thảo/ }).click();
+  await expect
+    .poll(() => page.evaluate(() => window.lilikanSample.held.length))
+    .toBe(1);
+  await expect(editor(page)).toBeVisible({ timeout: 1500 });
+  const stay = page.waitForEvent("dialog").then((d) => d.accept());
+  await page.evaluate(() => window.lilikanSample.held.shift()());
+  await stay;
+  await expect(editor(page)).toHaveValue("Chữ trong tab");
+  await button(detail(page), "Thử lại").click();
+  await expect.poll(() => calls(page, "ideaUpdate")).toHaveLength(2);
+  await page.getByRole("tab", { name: /Bản thảo/ }).click();
+  await expect(detail(page)).toHaveCount(0);
 });

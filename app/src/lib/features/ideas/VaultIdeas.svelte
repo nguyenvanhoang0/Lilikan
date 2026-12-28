@@ -27,6 +27,9 @@
   import TagNameDialog from "./TagNameDialog.svelte";
 
   import type { FeatureViewProps } from "../../shell/registry";
+  import { guardIdeas } from "./leave";
+  let root: HTMLDivElement;
+  let embedded = $state(false);
   let { onback }: FeatureViewProps = $props();
   const api = appCommands();
   const readonly = $derived(api.readOnly());
@@ -107,7 +110,7 @@
         const res = await api.libShelfList({
           offset: all.length,
           limit: null,
-          sort: null,
+          sort: "title_asc",
           title_filter: null,
         });
         library = res.library_id;
@@ -319,41 +322,35 @@
   }
   onMount(() => {
     void init();
-    // Hủy trước khi đổi địa chỉ. hashchange đến quá muộn để giữ màn khi lưu lỗi.
-    const { navigation, location } = globalThis.window;
-    let leaving = false;
-    function leave(event: NavigateEvent) {
-      if (!editor?.dirty && !leaving) return;
-      if (!event.cancelable || !event.destination.sameDocument) return;
-      const { url, key } = event.destination;
-      if (url === location.href) return;
-      event.preventDefault();
-      if (leaving || !editor) return;
-      leaving = true;
-      const back = event.navigationType === "traverse";
-      void editor.flush().then((saved) => {
-        leaving = false;
-        if (!saved && globalThis.confirm(t("ideas.live.stay"))) return;
+    embedded = !!root.closest('[role="tabpanel"]');
+    const release = guardIdeas(
+      root,
+      () => !!editor?.dirty,
+      async () => {
+        if (
+          editor &&
+          !(await editor.flush()) &&
+          globalThis.confirm(t("ideas.live.stay"))
+        )
+          return false;
         editor = undefined;
-        if (back) navigation.traverseTo(key);
-        else location.hash = new globalThis.URL(url).hash;
-      });
-    }
-    navigation.addEventListener("navigate", leave);
+        return true;
+      },
+    );
     return () => {
       globalThis.clearTimeout(delay);
       generation++;
       selection++;
-      navigation.removeEventListener("navigate", leave);
+      release();
     };
   });
 </script>
 
-<div class="page">
+<div class="page" bind:this={root}>
   <div class="main" data-ideas-main>
     {#if problem}<div role="alert">
         {problem}
-        {#if !choices.length}<Button
+        {#if !embedded && !choices.length}<Button
             label={t("library.move.back")}
             onclick={onback}
           />{/if}
