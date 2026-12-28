@@ -63,7 +63,7 @@ Trong Hành trình viết của «Mùa gió chướng», tác giả bấm «Mụ
 ## Tiến độ
 
 - [x] Hàm lệnh, adapter và bộ thử
-- [ ] Ca đỏ của giao diện trên cầu mẫu
+- [x] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Hộp, dòng hôm nay, Hoàn tác
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
