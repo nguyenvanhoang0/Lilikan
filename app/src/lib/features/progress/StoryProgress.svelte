@@ -69,7 +69,7 @@
     }
     if (!context)
       context = (await app.libStoryGet({ story_id: story })).context_id;
-    const result = await app.pubStoryProgressGet({ context_id: context });
+    const result = await attempt(() => app.pubStoryProgressGet({ context_id: context }));
     if (!disposed && vault === app.vaultFolder()) data = result;
   }
   async function load() {
@@ -198,13 +198,12 @@
         if (manualRetry) throw e;
         await attempt(create);
       }
-      // Lệnh đã tới lõi nhưng đọc lại có thể lỗi. Giữ ID đến khi thấy đích.
-      uncertainTarget = true;
-      await read();
+
       uncertainTarget = false;
       lastTarget = undefined;
       adding = false;
       name = "";
+      await load();
     } catch (e) {
       addError = describe(e);
     } finally {

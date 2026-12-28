@@ -75,12 +75,12 @@ export function prepare(
   };
 }
 
-export async function attempt(send: () => Promise<unknown>) {
+export async function attempt<T>(send: () => Promise<T>) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await Promise.race([
+    return await Promise.race([
       send(),
-      new Promise((_, reject) => {
+      new Promise<never>((_, reject) => {
         timer = setTimeout(
           () =>
             reject(

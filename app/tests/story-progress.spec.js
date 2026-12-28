@@ -421,3 +421,21 @@ for (const key of ["Escape", "×"])
     expect(calls[1].req).toEqual(calls[0].req);
   });
 
+for (const fail of [false,true])
+  test("R2 · đọc treo sau khi ghi, lỗi " + fail, async ({page})=>{
+    await page.goto(route);
+    await target(page);
+    const hook=ipc(page);
+    await hook.hold("pubStoryProgressGet",3);
+    if(fail) await hook.fail("pubRecordAdd",1,"input.invalid");
+    await record(page,"https://example.com/held");
+    const result=close(page);
+    await expect.poll(()=>hook.held()).toHaveLength(1);
+    expect(await writes(page)).toHaveLength(1);
+    expect(await Promise.race([result,page.waitForTimeout(18000).then(()=>"treo")])).toBe(!fail);
+    await expect(page.getByRole("alert")).toBeVisible();
+    if(fail) expect(await close(page)).toBe(true);
+    else await button(page,"Thử lại").click();
+    await hook.release("pubStoryProgressGet",3);
+    expect(await writes(page)).toHaveLength(1);
+  });
