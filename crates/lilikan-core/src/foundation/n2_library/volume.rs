@@ -414,7 +414,7 @@ fn delete_volume(
     Ok(false)
 }
 
-fn archive_children(
+pub(super) fn archive_children(
     tx: &Transaction<'_>,
     operation: &ArchiveOperation<'_>,
 ) -> Result<Vec<Uuid>, AppError> {

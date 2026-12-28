@@ -1118,3 +1118,143 @@ fn archive_ipc_after_editing() {
     );
     assert_eq!(app.open_main(&target)["content"], content);
 }
+
+#[test]
+// Nghiệm thu P-A81, ca 6, 7: hoàn tác khôi phục Quyển qua IPC với điểm nối thật của Timeline và Ý tưởng.
+fn undo_volume_restore_ipc() {
+    use lilikan_core::{
+        common::id::{ContextId, OpId, StoryId, VolumeId},
+        foundation::n6_framework::configuration::{
+            CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
+        },
+        modules::m01_idea::{idea_volume, place_idea_in_volume},
+    };
+    fn id<T: serde::de::DeserializeOwned>(value: &Value) -> T {
+        serde_json::from_value(value.clone()).unwrap()
+    }
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    let s = app.call("lib_story_create", json!({"op_id":op()}))["story_id"].clone();
+    let c = app.call("lib_story_get", json!({"story_id":s}))["context_id"].clone();
+    for module in ["m01_idea", "m04_tl"] {
+        cfg_module_set(
+            &app.state().session().unwrap().vault,
+            CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Story(id::<StoryId>(&s)),
+                change: ModuleChange::Module {
+                    module_code: module.into(),
+                    level: ModuleLevel::Basic.into(),
+                },
+            },
+            crate::state::utc_now_ms().unwrap(),
+        )
+        .unwrap();
+    }
+    let b = app.call("lib_volume_create", json!({"op_id":op(),"story_id":s}))["volume_id"].clone();
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({"op_id":op(),"story_id":s,"volume_id":b}),
+    );
+    let draft = app.call(
+        "ed_doc_create",
+        json!({"op_id":op(),"context_id":c,"volume_id":b,"title":"Cửa sông","doc_kind":"prose","language_tag":"vi"}),
+    )["doc_id"]
+        .clone();
+    app.call(
+        "lib_volume_delete",
+        json!({"op_id":op(),"story_id":s,"volume_id":b,"mode":"archive"}),
+    );
+    let restore = || {
+        let r = op();
+        app.call(
+            "vault_restore",
+            json!({"op_id":r,"object_id":b,"outside_volume":false}),
+        );
+        r
+    };
+    let r = restore();
+
+    // Sau lượt khôi phục, tác giả thêm một cảnh dự kiến, một ý tưởng, và viết tiếp Chương.
+    let scene = app.call(
+        "tl_scene_create",
+        json!({"op_id":op(),"context_id":c,"timeline_name":"Timeline chính",
+               "fields":{"title":"Trả kiếm"},"position":{"volume_id":b,"before_scene_id":null}}),
+    )["scene_id"]
+        .clone();
+    let idea = app.call(
+        "idea_create",
+        json!({"scope_id":s,"op_id":op(),"title":"Hải đăng","body":"Mưa"}),
+    )["idea_id"]
+        .clone();
+    place_idea_in_volume(
+        &app.state().session().unwrap().vault,
+        OpId::new(),
+        id(&idea),
+        id::<ContextId>(&c),
+        id::<VolumeId>(&b),
+        crate::state::utc_now_ms().unwrap(),
+    )
+    .unwrap();
+    let target = json!({"context_id":c,"doc_id":chapter["doc_id"]});
+    let opened = app.open_main(&target);
+    let content = text_content("Chữ vừa lưu trước khi hoàn tác.");
+    app.call(
+        "ed_doc_save",
+        json!({"op_id":op(),"context_id":c,"doc_id":chapter["doc_id"],"pane_id":PANE_ID,
+               "expected_rev":opened["revision_id"],"save_kind":"auto","content":content}),
+    );
+
+    // Cảnh và ý tưởng về Truyện, không theo Quyển lần nào nữa.
+    let released = || {
+        let timeline =
+            app.call("tl_timeline_list", json!({"context_id":c}))["timelines"][0]["timeline_id"]
+                .clone();
+        let view = app.call(
+            "tl_view_get",
+            json!({"context_id":c,"timeline_id":timeline}),
+        );
+        assert_eq!(view["unallocated"][0]["scene_id"], scene);
+        let vault = app.state().session().unwrap().vault.clone();
+        assert_eq!(
+            idea_volume(&vault, id(&idea), id::<ContextId>(&c)).unwrap(),
+            None
+        );
+    };
+    let undo = json!({"op_id":op(),"object_id":b,"undo_of_op_id":r});
+    app.call("vault_archive", undo.clone());
+    released();
+    let rows = app.call("vault_archive_list", json!({"limit":24}));
+    let mut ids: Vec<Value> = rows["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|item| {
+            assert_eq!(item["root_id"], b);
+            item["object_id"].clone()
+        })
+        .collect();
+    let mut expected = vec![b.clone(), chapter["chapter_id"].clone(), draft.clone()];
+    ids.sort_by_key(Value::to_string);
+    expected.sort_by_key(Value::to_string);
+    assert_eq!(ids, expected);
+    app.call("vault_archive", undo);
+
+    restore();
+    released();
+    let drafts = app.call(
+        "lib_draft_list",
+        json!({"context_id":c,"volume_id":b,"offset":0,"limit":10}),
+    );
+    assert_eq!(drafts["drafts"][0]["doc_id"], draft);
+    assert_eq!(app.open_main(&target)["content"], content);
+    for (req, code) in [
+        (
+            json!({"op_id":op(),"object_id":b,"undo_of_op_id":r}),
+            "conflict.state",
+        ),
+        (json!({"op_id":op(),"object_id":b}), "input.invalid"),
+    ] {
+        assert_eq!(app.invoke("vault_archive", req).unwrap_err()["code"], code);
+    }
+}

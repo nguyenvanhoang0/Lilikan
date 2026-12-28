@@ -1,7 +1,7 @@
 // Nghiệm thu P-A74: dùng chung dữ liệu và ảnh chụp P-A66.
 use super::*;
 use crate::foundation::n2_library::*;
-type ResultOp = Result<(), AppError>;
+pub(super) type ResultOp = Result<(), AppError>;
 fn put(v: &Vault, e: &Editor, id: Uuid, op: OpId, undo: Option<OpId>) -> ResultOp {
     vault_archive(
         v,
@@ -12,10 +12,11 @@ fn put(v: &Vault, e: &Editor, id: Uuid, op: OpId, undo: Option<OpId>) -> ResultO
             undo_of_op_id: undo,
         },
         10,
+        &[],
     )
     .map(|_| ())
 }
-fn get(v: &Vault, id: Uuid, op: OpId, outside: bool) -> ResultOp {
+pub(super) fn get(v: &Vault, id: Uuid, op: OpId, outside: bool) -> ResultOp {
     vault_restore(
         v,
         VaultRestoreReq {
@@ -27,10 +28,10 @@ fn get(v: &Vault, id: Uuid, op: OpId, outside: bool) -> ResultOp {
     )
     .map(|_| ())
 }
-fn save(v: &Vault, id: Uuid) -> ResultOp {
+pub(super) fn save(v: &Vault, id: Uuid) -> ResultOp {
     put(v, &Editor::new(v.clone()), id, OpId::new(), None)
 }
-fn back(v: &Vault, id: Uuid) -> ResultOp {
+pub(super) fn back(v: &Vault, id: Uuid) -> ResultOp {
     get(v, id, OpId::new(), false)
 }
 fn setup(v: &Vault) -> (StoryId, ContextId, VolumeId, Uuid) {
@@ -39,13 +40,13 @@ fn setup(v: &Vault) -> (StoryId, ContextId, VolumeId, Uuid) {
     let b = volume(v, s);
     (s, c, b, create_draft(v, c, Some(b), "Cửa sông").0)
 }
-fn group(v: &Vault, s: StoryId, b: VolumeId) {
+pub(super) fn group(v: &Vault, s: StoryId, b: VolumeId) {
     lib_volume_delete(v, delete_req(s, b, Some(VolumeDeleteMode::Archive)), 10).unwrap();
 }
-fn status(v: &Vault, id: Uuid) -> String {
+pub(super) fn status(v: &Vault, id: Uuid) -> String {
     v.read_object(id).unwrap().unwrap().lifecycle
 }
-fn rejects(v: &Vault, code: &str, f: impl FnOnce() -> ResultOp) {
+pub(super) fn rejects(v: &Vault, code: &str, f: impl FnOnce() -> ResultOp) {
     let before = table_snapshot(v);
     let err = f().unwrap_err();
     assert_eq!(err.code, code);
