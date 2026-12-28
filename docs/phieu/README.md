@@ -353,7 +353,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-T04](P-T04-thao-luan-du-lieu-wiki-linh-hoat.md) | Thảo luận: dữ liệu Wiki linh hoạt (trường, ba cách nối, gói thư viện) | TL | Đợt 3 (chuẩn bị) | M | TL | — | — |
 | [P-T05](P-T05-thiet-ke-canvas-sao-luu-nhap-xuat.md) | Thiết kế trên canvas: sao lưu, phục hồi, nhập gói và xuất | TL | Đợt 2 (2b) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md) | Thiết kế trên canvas: Tìm toàn kho | TL | Đợt 2 (2c) | S | TL | UI/UX (thiết kế trên canvas) | P-C12 |
-| [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | TL | Đợt 4 | M | TL | UI/UX (thiết kế trên canvas) | P-T06, P-M19, P-M22, P-M56, P-M59 |
+| [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | TL | Đợt 4 | M | TL | UI/UX (thiết kế trên canvas) | P-M92, P-T06, P-M19, P-M22, P-M56, P-M59 |
 | [P-T08](P-T08-thiet-ke-chot-muc-mac-dinh-a0.md) | Thiết kế trên canvas: Chốt mức mặc định của bản mẫu A0 | TL | Thiết kế F5 (Lô 0) | S | TL | UI/UX (thiết kế trên canvas) | — |
 | [P-T09](P-T09-thiet-ke-xoa-luu-tru-khoi-phuc.md) | Thiết kế trên canvas: Xóa, Lưu trữ và Khôi phục cho mọi loại | TL | Thiết kế F5 (Lô 1) | S | TL | UI/UX (thiết kế trên canvas) | P-T08 |
 | [P-T10](P-T10-thiet-ke-hop-chon-dich-xem-truoc.md) | Thiết kế trên canvas: Hộp chọn đích, xem trước và xác nhận | TL | Thiết kế F5 (Lô 2) | M | TL | UI/UX (thiết kế trên canvas) | P-T08 |
