@@ -14,22 +14,24 @@ jobs:
     runs-on: windows-latest
     env:
       RUSTUP_TOOLCHAIN: "1.101.0"
+      PYTHONUTF8: "1"
     strategy:
       fail-fast: false
       matrix:
         include:
           - slot: 1
             order: "idle parked held"
-          - slot: 2
-            order: "held parked idle"
-          - slot: 3
-            order: "parked held idle"
-          - slot: 4
-            order: "parked idle held"
-          - slot: 5
-            order: "idle held parked"
-          - slot: 6
-            order: "held idle parked"
+          # Chạy thử 1 ô trước tới lúc in được bảng, rồi mới mở lại 5 ô còn lại (chỉ dẫn TL trên PR #982)
+          # - slot: 2
+          #   order: "held parked idle"
+          # - slot: 3
+          #   order: "parked held idle"
+          # - slot: 4
+          #   order: "parked idle held"
+          # - slot: 5
+          #   order: "idle held parked"
+          # - slot: 6
+          #   order: "held idle parked"
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/quiet-windows
@@ -55,11 +57,11 @@ jobs:
       - name: Biên dịch bộ thử lilikan
         shell: bash
         run: |
-          cargo test -p lilikan --no-run --message-format=json > /tmp/a77-build.jsonl
+          cargo test -p lilikan --no-run --message-format=json > "$RUNNER_TEMP/a77-build.jsonl"
           python3 -c '
-          import json, sys
+          import json, os, sys
           exe = None
-          for line in open("/tmp/a77-build.jsonl", encoding="utf-8"):
+          for line in open(os.path.join(os.environ["RUNNER_TEMP"], "a77-build.jsonl"), encoding="utf-8"):
               try:
                   msg = json.loads(line)
               except Exception:
@@ -69,8 +71,8 @@ jobs:
           if not exe:
               sys.exit("Cannot find lilikan test executable")
           print(exe)
-          ' > /tmp/a77-exe.txt
-          cat /tmp/a77-exe.txt
+          ' > "$RUNNER_TEMP/a77-exe.txt"
+          cat "$RUNNER_TEMP/a77-exe.txt"
       - name: Chạy từng mẫu trong tiến trình riêng và in bảng số
         env:
           A77_SLOT: ${{ matrix.slot }}
@@ -80,7 +82,7 @@ jobs:
           python3 - <<'PY'
           import json, os, subprocess, sys
 
-          exe = open("/tmp/a77-exe.txt", encoding="utf-8").read().strip()
+          exe = open(os.path.join(os.environ["RUNNER_TEMP"], "a77-exe.txt"), encoding="utf-8").read().strip()
           slot = int(os.environ["A77_SLOT"])
           order = os.environ["A77_ORDER"].split()
 
