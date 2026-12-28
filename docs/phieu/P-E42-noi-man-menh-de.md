@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** tab Mệnh đề, Soạn thảo.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hoàn tác và bộ lọc sửa 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E21](P-E21-man-menh-de.md), [P-E50](P-E50-diem-ket-thuc-menh-de.md); **Mở khóa** —
@@ -29,6 +29,8 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Bỏ bảng tính sẵn: bảng, gợi ý đóng đọc từ lõi sau mỗi lượt ghi. Giữ hàng, cột đang chọn và chỗ cuộn.
 - Bật tắt lượt được ở mọi lượt, qua `prop_turn_hidden_set`.
+- Hoàn tác đóng, mở, giữ đóng: giữ trạng thái đọc được trước thao tác, theo Hợp đồng của P-E41.
+- Hai vai «biết đúng», «tin sai» của câu lọc cần [P-K10](P-K10-loc-menh-de-theo-nguoi-biet.md): chưa có thì ẩn hai lựa chọn đó.
 - Người có mặt chỉ là gợi ý; cảnh chưa ghi ai thì để trống, không đoán từ bản văn.
 - Lượt mất cảnh hiện ở dải riêng, gắn lại hoặc ẩn.
 

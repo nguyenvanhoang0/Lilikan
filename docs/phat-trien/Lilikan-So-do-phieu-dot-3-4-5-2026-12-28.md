@@ -10,7 +10,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-47 phiếu chưa xong.
+49 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -22,7 +22,8 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-A83](../phieu/P-A83-xem-truoc-khi-luu-tru.md) | Đọc trước số đi cùng khi lưu trữ (thêm 29/12) | — |
 | 0 | [P-E52](../phieu/P-E52-lenh-tauri-duyet-nhanh.md) | Lệnh Tauri của Duyệt nhanh (thêm 29/12) | — |
 | 0 | [P-K07](../phieu/P-K07-bai-viet-cua-muc-wiki.md) | Bài viết của từng mục hồ sơ Wiki, lõi (thêm 29/12) | — |
-| 1 | [P-K08](../phieu/P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục: sao lưu, gộp, lệnh (thêm 29/12) | P-K07, P-A75 |
+| 1 | [P-K08](../phieu/P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục: sao lưu, sao chép, lệnh (thêm 29/12) | P-K07, P-A75, P-M88 |
+| 2 | [P-K09](../phieu/P-K09-gop-ho-so-co-bai-viet.md) | Gộp hồ sơ có bài viết (thêm 29/12) | P-K08 |
 | 0 | [P-B47](../phieu/P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) | Danh sách và trang hồ sơ Wiki trên kho thật (phần đọc) | — |
 | 0 | [P-B52](../phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | — |
 | 0 | [P-B54](../phieu/P-B54-vong-doi-worker-tim-kiem.md) | Vòng đời worker cập nhật chỉ mục Tìm kiếm của phiên | — |
@@ -58,7 +59,8 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-M88](../phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) | Nhập gói: «Lấy bản gói» chạy được với hồ sơ Wiki và ý tưởng | P-A75 |
 | 2 | [P-E28](../phieu/P-E28-noi-man-nhap-goi.md) | Nhập gói có xem trước và chọn cách xử lý trên kho thật | P-A75, P-M88 |
 | 2 | [P-E30](../phieu/P-E30-noi-gop-ho-so-wiki.md) | Xem trước ảnh hưởng, gộp hồ sơ Wiki và hoàn tác trên kho thật | P-E05 |
-| 2 | [P-E31](../phieu/P-E31-noi-trang-soan-ho-so.md) | Trang soạn hồ sơ Wiki: mục, trường và phần viết trên kho thật | P-E05 |
+| 2 | [P-E31](../phieu/P-E31-noi-trang-soan-ho-so.md) | Trang soạn hồ sơ Wiki: mục và trường trên kho thật | P-E05, P-K07 |
+| 3 | [P-E53](../phieu/P-E53-viet-bai-o-muc-ho-so.md) | Viết bài ở từng mục hồ sơ (thêm 29/12) | P-E31, P-B95, P-K08 |
 | 2 | [P-E32](../phieu/P-E32-wiki-o-trang-quyen.md) | Wiki ở trang Quyển và chọn Quyển khi tạo hồ sơ | P-M87, P-E05 |
 | 2 | [P-E35](../phieu/P-E35-chuan-bi-chuong-va-goi-ngu-canh.md) | Chuẩn bị chương: gói bản gốc kèm ngữ cảnh cho người dịch, biên tập | P-E12, P-B50 |
 
@@ -95,7 +97,7 @@ graph LR
 
 ## Đợt 4 · Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc
 
-31 phiếu chưa xong.
+33 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -115,7 +117,9 @@ graph LR
 | 1 | [P-T07](../phieu/P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | P-M92 |
 | 2 | [P-E37](../phieu/P-E37-man-quan-he-cua-ho-so.md) | Tab Quan hệ của hồ sơ, cây gia đình, cấp bậc và nơi chốn | P-D08 |
 | 2 | [P-E39](../phieu/P-E39-lenh-tauri-lich.md) | Lệnh Tauri của Lịch, giờ của cảnh và sự kiện | P-M99, P-M97 |
-| 2 | [P-E41](../phieu/P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | P-M86 |
+| 2 | [P-E41](../phieu/P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | P-M86, P-A84 |
+| 1 | [P-A84](../phieu/P-A84-diem-noi-chung-cua-lenh.md) | Điểm nối chung cho lệnh dời, Lưu trữ, khôi phục (thêm 29/12) | P-A81 |
+| 0 | [P-K10](../phieu/P-K10-loc-menh-de-theo-nguoi-biet.md) | Lọc mệnh đề theo người biết đúng, tin sai (thêm 29/12) | — |
 | 2 | [P-K03](../phieu/P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | P-M86 |
 | 2 | [P-M85](../phieu/P-M85-codec-goi-du-kien-theo-moc.md) | Dữ kiện theo mốc đi qua sao lưu, phục hồi và nhập gói: codec của M7 | P-M84, P-A75 |
 | 2 | [P-M96](../phieu/P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | P-M84, P-M55 |

@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-29 04:45 (UTC+07:00)
 - **Ảnh hưởng đến** màn Duyệt nhanh ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)).
-- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 2 (TL 29/12): lõi có từ P-M26, chưa có lệnh. TL sửa theo mô phỏng [#1064](https://github.com/nguyenvanhoang0/Lilikan/pull/1064) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 8, 9, 11. 
+- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 2 (TL 29/12): lõi có từ P-M26, chưa có lệnh. TL sửa theo mô phỏng [#1064](https://github.com/nguyenvanhoang0/Lilikan/pull/1064) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 8, 9, 11. Vòng 2 [#1074](https://github.com/nguyenvanhoang0/Lilikan/pull/1074).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1064 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1074 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M26](P-M26-y-tuong-duyet-the.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp); **Mở khóa** [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)
 
 ## Mục lục đọc
@@ -26,15 +26,15 @@ Cửa sổ thật mở lượt duyệt 12 ý «Mới» của «Mùa gió chướ
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m01_idea/commands.rs` (kiểu `Req`, `Res`) và bộ thử; `src-tauri/src/idea.rs`, `main.rs`, bộ thử adapter; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`. `m01_idea/review.rs`, `mod.rs`: chỉ thêm hàm **đọc**, không đổi hàm ghi nào. Không migration.
+`crates/lilikan-core/src/modules/m01_idea/commands.rs` (kiểu `Req`, `Res`) và bộ thử; `src-tauri/src/idea.rs`, `main.rs`, bộ thử adapter; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`. `m01_idea/review.rs`, `mod.rs`: chỉ thêm hàm **đọc**, không đổi hàm ghi nào; được nới chữ ký `verify`, `current` sang `&Connection`. Không migration.
 
 ## Hợp đồng
 
 - Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở kho, đổi kiểu, gọi hàm lõi.
-- Đọc: `idea_review_open` (lượt đang dở của phạm vi, trống được) trả `session_id`, `lifecycle_code`, `tag_id`, `text`, `position`, `total`, `rated_count`, thẻ hiện tại `card` và `last_step { idea_id, title?, action, returns_to? }`, trong một ảnh chụp, không ghi vị trí. Nhờ vậy kho chỉ đọc vẫn xem được thẻ đang dừng.
-  - `returns_to`: bước Giữ, Để sau thì về vòng đời của lượt; bước Lưu trữ thì lõi chỉ khôi phục, nên là vòng đời hiện tại của ý. `last_step` trống nghĩa là không còn gì để hoàn tác.
-- Ghi: `idea_review_begin`, `idea_review_next`, `idea_review_rate`, `idea_review_undo` (có `force`), `idea_review_close`; mỗi lệnh ghi có `op_id`, gửi lại theo luật của P-M26.
-- Kết quả phân biệt ba trường hợp: có thẻ; hết thẻ; chỉ mục đang cập nhật (gọi lại cùng `op_id`). Không gộp «đang cập nhật» với «hết thẻ».
+- Đọc: `idea_review_open` (lượt đang dở của phạm vi, trống được) trả `session_id`, `lifecycle_code`, `tag_id`, `text`, `position`, `total`, `rated_count`, thẻ hiện tại `card` và `last_step { idea_id, title?, action, returns_to? }`, trong một ảnh chụp, không ghi vị trí. `card` cùng kiểu ba trường hợp với `idea_review_next`: có thẻ, hết thẻ, chỉ mục đang cập nhật. `position` là vị trí của thẻ trả về, hết thẻ thì bằng `total`; chỉ mục chưa kịp thì là vị trí đang lưu. Kho chỉ đọc gặp «đang cập nhật» thì màn nói chưa lọc được, không chờ. Nhờ vậy kho chỉ đọc vẫn xem được thẻ đang dừng.
+  - `returns_to`: bước Giữ, Để sau thì về vòng đời của lượt; bước Lưu trữ thì lõi chỉ khôi phục, nên là vòng đời hiện tại của ý; bước Bỏ qua và ý đã mất thì `returns_to` trống, màn chọn câu theo `action`. `last_step` trống nghĩa là không còn gì để hoàn tác.
+- Ghi: `idea_review_begin`, `idea_review_next`, `idea_review_rate`, `idea_review_undo` (có `force`), `idea_review_close`; mỗi lệnh ghi có `op_id`, gửi lại theo luật của P-M26. Gửi lại một lượt ghi phải xong **trước** khi gọi lệnh ghi khác của cùng lượt duyệt, kể cả `next`: sau `next`, gửi lại một lượt hoàn tác sẽ hoàn tác thêm một bước.
+- Kết quả phân biệt ba trường hợp: có thẻ; hết thẻ; chỉ mục đang cập nhật (gọi lại cùng `op_id`); `begin`, `rate` chỉ có hai: xong, hoặc chỉ mục đang cập nhật. Không gộp «đang cập nhật» với «hết thẻ».
 - `idea_review_next` trả kèm `position`, `total`.
 - Hoàn tác bị từ chối vì ý đã đổi: giữ nguyên `conflict.state` của lõi; màn ghép câu từ `last_step`, không đọc `detail`. `notfound.object` khi hoàn tác: màn gọi lại `idea_review_open`, còn đúng lượt đó thì là ý đã mất.
 - **`idea_review_close` bỏ hẳn lượt,** không còn vị trí và hoàn tác. Dừng để làm tiếp thì không gọi lệnh nào.
@@ -54,6 +54,7 @@ Cửa sổ thật mở lượt duyệt 12 ý «Mới» của «Mùa gió chướ
 
 ## Nghiệm thu
 
+- [ ] `idea_review_open` ở lượt lọc chữ khi chỉ mục chưa kịp, kho chỉ đọc; khi thẻ đang dừng vừa ra khỏi bộ lọc: `position` khớp `card`; bước cuối là Bỏ qua: `returns_to` trống.
 - [ ] Hoàn tác khi hết bước; lượt lọc chữ mà chỉ mục chưa kịp; kho chỉ đọc có lượt dở; tắt `idea.review` giữa lượt rồi hoàn tác; Lưu trữ trong lượt, khôi phục và đổi vòng đời ở nơi khác, `force`: `returns_to` đúng điều xảy ra.
 - [ ] Ca ở Mục tiêu qua IPC thật, gồm đóng và mở lại kho.
 - [ ] Mỗi lệnh một ca; gửi lại `op_id`; hoàn tác thường và `force`; ý bị xóa giữa lượt; tính năng tắt.
