@@ -2,7 +2,7 @@
      và hàm gửi qua props. Việc ghi hiện ngay với dấu «Đang ghi» và chỉ gửi khi thông báo có Hoàn tác đóng lại, vì
      lõi chỉ ghi thêm lần đăng. -->
 <script lang="ts">
-  import { flushSync, onDestroy, untrack } from "svelte";
+  import { type Snippet, flushSync, onDestroy, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import {
     dismissToast,
@@ -22,6 +22,7 @@
   import { chapterName, languageName, recordLabel } from "./labels";
   import {
     ALL,
+    canConfirm,
     applyAction,
     chapterMatches,
     chapterOfAction,
@@ -58,6 +59,8 @@
   };
 
   interface Props {
+    warning?: Snippet;
+    blocked?: boolean;
     onadd?: () => void;
     data: ProgressData;
     situation: ViewState;
@@ -72,6 +75,8 @@
   }
 
   let {
+    warning,
+    blocked = false,
     onadd,
     data,
     situation,
@@ -105,7 +110,11 @@
     situation !== "loading" && situation !== "busy" && situation !== "locked",
   );
   const canRecord = $derived(
-    listed && !readOnly && view.chapters.length > 0 && view.targets.length > 0,
+    listed &&
+      !blocked &&
+      !readOnly &&
+      view.chapters.length > 0 &&
+      view.targets.length > 0,
   );
 
   const volumeOptions = $derived([
@@ -265,7 +274,10 @@
                 {
                   id: "confirm",
                   label: t("progress.confirm_command"),
-                  disabled: !canRecord || newest === null,
+                  disabled:
+                    !canRecord ||
+                    newest === null ||
+                    !canConfirm(view, chapter.chapter_id, newest),
                 },
                 {
                   id: "revoke",
@@ -437,6 +449,7 @@
         unbound &&
         (!canRecord ||
           !publishing ||
+          record.language_tag !== data.language_tag ||
           !chapter.revisions.some((r) => r.pickable !== false)),
       detail: unbound
         ? null
@@ -676,16 +689,6 @@
       {/if}
     </div>
   </header>
-  {#if publishing && onadd && !data.targets.length}
-    <div class="off" role="status">
-      <span>{t("progress.no_target")}</span>
-      <Button
-        label={t("progress.add_target")}
-        disabled={readOnly}
-        onclick={onadd}
-      />
-    </div>
-  {/if}
   <Tabs
     label={t("progress.views")}
     tabs={TABS.map((id) => ({ id, label: t(`progress.tab.${id}`) }))}
@@ -697,6 +700,17 @@
   >
     {#snippet panel()}
       <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
+      {@render warning?.()}
+      {#if publishing && onadd && !data.targets.length}
+        <div class="off empty-target" role="status">
+          <span>{t("progress.no_target")}</span>
+          <Button
+            label={t("progress.add_target")}
+            disabled={readOnly || blocked}
+            onclick={onadd}
+          />
+        </div>
+      {/if}
       {#if situation === "off"}
         <div class="off" role="status">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -792,6 +806,14 @@
     line-height: var(--line-height-secondary);
   }
 
+  .empty-target {
+    padding: calc(var(--space-2) + var(--space-1) / 2)
+      calc(var(--space-3) + var(--space-1) / 2);
+    background: var(--color-paper);
+  }
+  .empty-target span {
+    flex: 1;
+  }
   .off svg {
     flex: none;
     inline-size: var(--space-4);

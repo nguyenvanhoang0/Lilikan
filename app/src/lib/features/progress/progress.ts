@@ -232,6 +232,20 @@ export function newestFirst(
     );
 }
 
+export function canConfirm(
+  data: ProgressData,
+  chapterId: string,
+  revisionId: string,
+) {
+  if (!data.connected) return true;
+  const target = data.targets.find((t) => t.is_default);
+  if (!target) return false;
+  const live = latestRecord(data, chapterId, target.target_id);
+  return (
+    !live || live.record_kind === "unpublish" || live.revision_id !== revisionId
+  );
+}
+
 export function latestRecord(
   data: ProgressData,
   chapterId: string,

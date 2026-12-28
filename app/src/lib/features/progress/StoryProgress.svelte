@@ -34,7 +34,7 @@
   let warned = false;
   let disposed = false;
   let loadingError = $state(false);
-  const queue: (ReturnType<typeof prepare> & {done: () => void})[] = [];
+  const queue: (ReturnType<typeof prepare> & { done: () => void })[] = [];
   let running: Promise<void> | undefined;
   const view = $derived(
     data
@@ -65,7 +65,9 @@
     }
     if (!context)
       context = (await app.libStoryGet({ story_id: story })).context_id;
-    const result = await attempt(() => app.pubStoryProgressGet({ context_id: context }));
+    const result = await attempt(() =>
+      app.pubStoryProgressGet({ context_id: context }),
+    );
     if (!disposed && vault === app.vaultFolder()) data = result;
   }
   async function load() {
@@ -106,7 +108,12 @@
       manual = false;
       try {
         await read();
-        if (replay && (problem as AppError)?.code === "conflict.state" && data && work.reached(data))
+        if (
+          replay &&
+          (problem as AppError)?.code === "conflict.state" &&
+          data &&
+          work.reached(data)
+        )
           problem = undefined;
       } catch (e) {
         loadingError = true;
@@ -131,7 +138,7 @@
       queue.shift();
       if (loadingError) {
         page?.flush();
-        waiting = queue.map(w=>w.name).join(", ");
+        waiting = queue.map((w) => w.name).join(", ");
         return;
       }
     }
@@ -199,7 +206,8 @@
       try {
         await attempt(create);
       } catch (e) {
-        if (!(e as AppError).retry || (e as AppError).code === "db.disk_full") throw e;
+        if (!(e as AppError).retry || (e as AppError).code === "db.disk_full")
+          throw e;
         uncertainTarget = true;
         if (manualRetry) throw e;
         await attempt(create);
@@ -226,35 +234,35 @@
   });
 </script>
 
-{#if error}
-  <div role="alert" class="warning">
-    <span>
-      {error}
-      {#if failed}{t("progress.failed", { name: failed })}{/if}
-      {#if waiting}{t("progress.waiting", { name: waiting })}{/if}
-    </span>
-    {#if retryable || loadingError}<Button
-        label={t("ui.basic.error_state.retry")}
-        onclick={retry}
-      />
-    {:else}<Button label={t("progress.continue")} onclick={retry} />{/if}
-  </div>
-{/if}
+{#snippet warning()}
+  {#if error}
+    <div role="alert" class="warning">
+      <span>
+        {error}
+        {#if failed}{t("progress.failed", { name: failed })}{/if}
+        {#if waiting}{t("progress.waiting", { name: waiting })}{/if}
+      </span>
+      {#if retryable || loadingError}<Button
+          label={t("ui.basic.error_state.retry")}
+          onclick={retry}
+        />
+      {:else}<Button label={t("progress.continue")} onclick={retry} />{/if}
+    </div>
+  {/if}
+{/snippet}
 {#if view && data}
   <ProgressPage
     bind:this={page}
     data={view}
-    situation={!data.enabled
-      ? "off"
-      : app.readOnly() || !!error
-        ? "read_only"
-        : "normal"}
+    situation={!data.enabled ? "off" : app.readOnly() ? "read_only" : "normal"}
+    blocked={!!error}
+    {warning}
     {capture}
     onretry={retry}
     onstory={() => (globalThis.location.hash = "#/story/" + story)}
     onadd={() => (adding = true)}
   />
-{:else if !error}<LoadingState />{/if}
+{:else if error}{@render warning()}{:else}<LoadingState />{/if}
 <Dialog busy={saving} bind:open={adding} title={t("progress.add_target")}>
   <TextField
     label={t("progress.target_name")}
@@ -285,12 +293,21 @@
 </Dialog>
 
 <style>
+  .warning span {
+    flex: 1;
+  }
   .warning {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    margin-block-end: var(--space-3);
+    padding: calc(var(--space-2) + var(--space-1) / 2)
+      calc(var(--space-3) + var(--space-1) / 2);
+    background: var(--color-error-bg);
+    color: var(--color-error);
+    font-size: var(--font-size-secondary);
+    border: var(--border-width) solid
+      color-mix(in srgb, var(--color-error) 30%, transparent);
     border-radius: var(--radius-control);
     overflow-wrap: anywhere;
   }

@@ -12,6 +12,7 @@
   import { isComposing } from "../../ui/overlay/keyboard";
   import { chapterName } from "./labels";
   import {
+    canConfirm,
     defaultTarget,
     formatDay,
     nextRecordKind,
@@ -72,7 +73,12 @@
   );
   const revisions = $derived(
     (chapter?.revisions ?? [])
-      .filter((r) => r.pickable !== false)
+      .filter(
+        (r) =>
+          r.pickable !== false &&
+          (start.kind !== "confirm" ||
+            canConfirm(data, chapterId, r.revision_id)),
+      )
       .toReversed()
       .map((item) => ({
         value: item.revision_id,

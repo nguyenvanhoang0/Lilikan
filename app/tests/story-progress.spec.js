@@ -1,4 +1,5 @@
 // Nghiệm thu P-E09 trên đường lệnh của app.
+import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { expect, test } from "@playwright/test";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 const story = "00000000-0000-0000-0000-000000000010";
@@ -403,39 +404,189 @@ for (const key of ["Escape", "×"])
   test("R1 · giữ hộp khi lưu " + key, async ({ page }) => {
     await page.goto(route);
     const hook = ipc(page);
-    await hook.fail("pubTargetCreate", 1, "db.disk_full", {hold:true});
-    await button(page,"Thêm nơi đăng").click();
-    const dialog=page.getByRole("dialog");
+    await hook.fail("pubTargetCreate", 1, "db.disk_full", { hold: true });
+    await button(page, "Thêm nơi đăng").click();
+    const dialog = page.getByRole("dialog");
     await dialog.getByRole("textbox").fill("Blog");
-    await button(dialog,"Thêm").click();
-    await expect.poll(()=>hook.held()).toHaveLength(1);
-    if(key==="Escape") await page.keyboard.press(key);
-    else await dialog.locator(".close").click({force:true});
-    await hook.release("pubTargetCreate",1);
+    await button(dialog, "Thêm").click();
+    await expect.poll(() => hook.held()).toHaveLength(1);
+    if (key === "Escape") await page.keyboard.press(key);
+    else await dialog.locator(".close").click({ force: true });
+    await hook.release("pubTargetCreate", 1);
     await expect(dialog.getByRole("alert")).toBeVisible();
     await expect(dialog.getByRole("textbox")).toHaveValue("Blog");
     expect(await close(page)).toBe(false);
-    await dialog.getByRole("button",{name:/^(Thêm|Thử lại)$/}).click();
+    await dialog.getByRole("button", { name: /^(Thêm|Thử lại)$/ }).click();
     await expect(dialog).toHaveCount(0);
-    const calls=(await hook.calls()).filter(c=>c.command==="pubTargetCreate");
+    const calls = (await hook.calls()).filter(
+      (c) => c.command === "pubTargetCreate",
+    );
     expect(calls[1].req).toEqual(calls[0].req);
   });
 
-for (const fail of [false,true])
-  test("R2 · đọc treo sau khi ghi, lỗi " + fail, async ({page})=>{
+for (const fail of [false, true])
+  test("R2 · đọc treo sau khi ghi, lỗi " + fail, async ({ page }) => {
+    await page.clock.install();
     await page.goto(route);
     await target(page);
-    const hook=ipc(page);
-    await hook.hold("pubStoryProgressGet",3);
-    if(fail) await hook.fail("pubRecordAdd",1,"input.invalid");
-    await record(page,"https://example.com/held");
-    const result=close(page);
-    await expect.poll(()=>hook.held()).toHaveLength(1);
+    const hook = ipc(page);
+    await hook.hold("pubStoryProgressGet", 3);
+    if (fail) await hook.fail("pubRecordAdd", 1, "input.invalid");
+    await record(page, "https://example.com/held");
+    const result = close(page);
+    await expect.poll(() => hook.held()).toHaveLength(1);
     expect(await writes(page)).toHaveLength(1);
-    expect(await Promise.race([result,page.waitForTimeout(18000).then(()=>"treo")])).toBe(!fail);
+    await page.clock.fastForward(PARAMS.luu.cho_ket_qua_toi_da);
+    expect(await result).toBe(!fail);
     await expect(page.getByRole("alert")).toBeVisible();
-    if(fail) expect(await close(page)).toBe(true);
-    else await button(page,"Thử lại").click();
-    await hook.release("pubStoryProgressGet",3);
+    if (fail) expect(await close(page)).toBe(true);
+    else await button(page, "Thử lại").click();
+    await hook.release("pubStoryProgressGet", 3);
     expect(await writes(page)).toHaveLength(1);
   });
+
+const moreChapter = (page) =>
+  page.getByRole("button", { name: /Thêm lệnh của .*Cầu Bến Gió/ });
+const confirmItem = (page) =>
+  page.getByRole("menuitem", { name: "Xác nhận sẵn sàng đăng…" });
+async function fixture(page, language = "vi", readonly = false) {
+  await page.goto(route);
+  await target(page);
+  await page.evaluate((language_tag) => {
+    const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    const p = Object.values(state.publications)[0];
+    const c = state.chapters.find((c) => c.title === "Cầu Bến Gió");
+    const ids = { chapter_id: c.chapter_id, target_id: p.targets[0].target_id };
+    p.readiness.push({
+      ...ids,
+      progress_id: crypto.randomUUID(),
+      revision_id: state.docs[c.doc_id].revision_id,
+    });
+    p.records.push({
+      ...ids,
+      publication_id: crypto.randomUUID(),
+      language_tag,
+      record_kind: "publish",
+      revision_id: null,
+      published_link: null,
+      replaces_publication_id: null,
+      published_utc_ms: Date.now(),
+    });
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+  }, language);
+  if (readonly) await page.goto("/?vault=read-only" + route.slice(1));
+  else await page.reload();
+}
+
+test("TL · bản đã đăng và bản mới", async ({ page }) => {
+  await page.goto(route);
+  await target(page);
+  await record(page, "https://example.com/v1");
+  expect(await close(page)).toBe(true);
+  await moreChapter(page).click();
+  await expect(confirmItem(page)).toBeDisabled();
+  await page.evaluate(() => {
+    const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    const c = state.chapters.find((c) => c.title === "Cầu Bến Gió");
+    state.docs[c.doc_id].revision_id = crypto.randomUUID();
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+  });
+  await page.reload();
+  await moreChapter(page).click();
+  await expect(confirmItem(page)).toBeEnabled();
+});
+for (const readonly of [true, false])
+  test(
+    "A26 · giới hạn bổ sung bản, kho chỉ đọc " + readonly,
+    async ({ page }) => {
+      await fixture(page, readonly ? "vi" : "en", readonly);
+      if (readonly) {
+        await expect(button(page, "Ghi lần đăng…")).toBeDisabled();
+        await moreChapter(page).click();
+        await expect(confirmItem(page)).toBeDisabled();
+        await expect(
+          page.getByRole("menuitem", { name: "Thu hồi sẵn sàng đăng" }),
+        ).toBeDisabled();
+        await page.keyboard.press("Escape");
+        await page.getByRole("tab", { name: "Kho sẵn sàng" }).click();
+        await expect(
+          page.getByRole("listitem").filter({ hasText: "Cầu Bến Gió" }),
+        ).toHaveCount(1);
+      }
+      await page.getByRole("tab", { name: "Lần đăng" }).click();
+      await expect(button(page, "Bổ sung bản…")).toBeDisabled();
+    },
+  );
+for (const cmd of ["pubReadinessRevoke", "pubRecordBind"])
+  for (const committed of [true, false])
+    test("Đối chiếu " + cmd + " đã ghi " + committed, async ({ page }) => {
+      await fixture(page);
+      const hook = ipc(page);
+      await hook.fail(cmd, 1, "op.timeout", { after: committed });
+      await hook.fail(cmd, 2, "conflict.state");
+      if (cmd === "pubReadinessRevoke") {
+        await moreChapter(page).click();
+        await page
+          .getByRole("menuitem", { name: "Thu hồi sẵn sàng đăng" })
+          .click();
+      } else {
+        await page.getByRole("tab", { name: "Lần đăng" }).click();
+        await button(page, "Bổ sung bản…").click();
+        await button(page.getByRole("dialog"), "Bổ sung bản").click();
+      }
+      await expect(button(page, "Hoàn tác")).toBeVisible();
+      expect(await close(page)).toBe(committed);
+      const calls = (await hook.calls()).filter((c) => c.command === cmd);
+      expect(calls).toHaveLength(2);
+      expect(calls[1].req).toEqual(calls[0].req);
+      await expect(page.getByRole("alert")).toHaveCount(committed ? 0 : 1);
+    });
+
+test("A26 · vị trí dải và nút ở 840 px", async ({ page }) => {
+  await page.setViewportSize({ width: 840, height: 800 });
+  await page.goto(route);
+  const add = button(page, "Thêm nơi đăng");
+  await expect(add).toBeVisible();
+  const tabs = await page.getByRole("tablist").boundingBox();
+  const banner = await add.locator("..").boundingBox();
+  const rect = await add.boundingBox();
+  expect(banner.y).toBeGreaterThanOrEqual(tabs.y + tabs.height);
+  expect(banner.x + banner.width - rect.x - rect.width).toBeCloseTo(15, 0);
+});
+test("A26 · lỗi dưới tab ở kho ghi được", async ({ page }) => {
+  await page.setViewportSize({ width: 840, height: 800 });
+  await page.goto(route);
+  await target(page);
+  await ipc(page).fail("pubRecordAdd", 1, "input.invalid");
+  await record(page, "https://example.com/error");
+  expect(await close(page)).toBe(false);
+  const alert = page.getByRole("alert");
+  await expect(alert).toBeVisible();
+  const tabs = await page.getByRole("tablist").boundingBox();
+  expect((await alert.boundingBox()).y).toBeGreaterThanOrEqual(
+    tabs.y + tabs.height,
+  );
+  await expect(page.getByText(/Kho đang mở chỉ đọc/)).toHaveCount(0);
+  await expect(button(page, "Ghi lần đăng…")).toBeDisabled();
+});
+
+test("Thử lại A thành công nhưng đọc lỗi vẫn nêu B", async ({ page }) => {
+  await page.goto(route);
+  await target(page);
+  const hook = ipc(page);
+  await hook.fail("pubRecordAdd", 1, "op.timeout", { hold: true, after: true });
+  await hook.fail("pubRecordAdd", 2, "op.timeout", { after: true });
+  await hook.fail("pubStoryProgressGet", 4, "input.invalid");
+  await record(page, "https://example.com/A");
+  await record(page, "https://example.com/B");
+  await expect.poll(() => hook.held()).toHaveLength(1);
+  const closing = close(page);
+  await hook.release("pubRecordAdd", 1);
+  expect(await closing).toBe(false);
+  await button(page, "Thử lại").click();
+  await expect(page.getByRole("alert")).toContainText("https://example.com/B");
+  expect(await writes(page)).toHaveLength(3);
+  await button(page, "Thử lại").click();
+  await expect.poll(() => writes(page)).toHaveLength(4);
+  expect((await writes(page))[3].published_link).toMatch(/B$/);
+});
