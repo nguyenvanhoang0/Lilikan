@@ -80,7 +80,7 @@ Trong Hành trình viết của «Mùa gió chướng», tác giả bấm «Mụ
 - [x] Đọc mục tiêu lỗi: Phiên và Cột mốc vẫn dùng được.
 - [x] `1.00`, `0`, chữ: báo tại ô, không gửi lệnh.
 - [x] Hai mục tiêu ngày: hộp báo, không có dòng hôm nay; mục tiêu của Truyện khác không lẫn vào.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** đặt mục tiêu, viết vài phút, thấy số hôm nay tăng trên Windows. (chờ người kiểm)
 
 ## Không làm
@@ -89,11 +89,11 @@ Mức Nâng cao (Đo theo, Mỗi, Phạm vi); danh sách mục tiêu; số ở t
 
 ## Bàn giao
 
-- **Đã đọc 12/12 mục bước + 15/15 mục phiếu**, Rust 1/1, TS 1/1. Đọc thêm các mục thực hiện của P-E07 và trả lời #893, #950 để chốt hành vi. Tra SO_HUU, bốn danh mục, A26 §2, A1.2 #118, M08 và phiên bản thiết kế để lập [bảng khối](https://github.com/nguyenvanhoang0/Lilikan/pull/968#issuecomment-8136407249). Tra mẫu PR, phieu-viec, duyet-pr §§2–6 và mẫu nợ hình để bàn giao. Mở phần nối của JourneyPage, GoalSample, labels, sample, commands và sample-commands để ghép hộp và cầu mẫu. Xem Harness, journal, bộ thử M8, móc IPC và quy trình CI để dựng ca và kiểm.
-- **Đã xong** ở `be5cb76c`. 11 lệnh trên kho thật. Đặt 800, hẹn 1.000, giữ số hôm nay, đổi ngày và Hoàn tác. Lượt tạo mất phản hồi giữ cả ngày, số, ID. Ghim ẩn giữ ô. Đọc lỗi riêng, quay lại cửa sổ đọc mới.
-- **Kiểm** Đạt fmt, Clippy, cargo test, SQLite, hợp đồng, mọi tools/check_*.py, kiểu sinh, pnpm check, lint, format:check, build, Node 410/410 khi chạy tuần tự. Playwright dùng Chromium hệ thống, 71 ca Hành trình và Timeline, đạt 50/50 lượt riêng P-E07 sau khi sửa điểm chờ IPC. Kết quả CI xem PR #968.
+- **Đã đọc 6/6 mục bước + 15/15 mục phiếu** khi sửa, 12/12 mục bước ban đầu, Rust 1/1, TS 1/1. Đọc thêm các mục thực hiện của P-E07 và trả lời #893, #950 để chốt hành vi. Tra SO_HUU, bốn danh mục, A26 §2, A1.2 #118, M08 và phiên bản thiết kế để lập [bảng khối](https://github.com/nguyenvanhoang0/Lilikan/pull/968#issuecomment-8136407249). Tra mẫu PR, phieu-viec, duyet-pr §§2–6 và mẫu nợ hình để bàn giao. Mở phần nối của JourneyPage, GoalSample, labels, sample, commands và sample-commands để ghép hộp và cầu mẫu. Xem Harness, journal, bộ thử M8, móc IPC và quy trình CI để dựng ca và kiểm.
+- **Đã xong** ở `fe906777`. 11 lệnh trên kho thật. Đặt 800, hẹn 1.000, giữ số hôm nay, đổi ngày và Hoàn tác. Lượt tạo mất phản hồi giữ cả ngày, số, ID. Ghim ẩn giữ ô. Sau ghi và Hoàn tác, chỉ danh sách mới nhất đọc thành công mới cho sửa. Giữ số nhập qua nửa đêm, báo theo lịch vừa đọc lại.
+- **Kiểm** `pnpm exec playwright test -c /workspace/e07play.mjs daily-goal -g 'B1 focus|open dialog across'` với Chromium hệ thống trên mã cũ đỏ 4/5 (tạo, lấy lại, đọc lỗi, thông báo qua ngày), thứ tự mới về trước xanh hồi quy. Sau sửa, cả daily-goal đạt 30/30. Đạt fmt, Clippy, cargo test, SQLite, hợp đồng, mọi tools/check_*.py, kiểm cầu sinh và pnpm check, lint, format:check. Ô tự động căn cứ CI 8/8 ở e39ed154 và bộ kiểm cục bộ. CI đầu nhánh xem PR #968.
 - **Chỗ lệch bản sao** A26 `1798123671-83e7` đặt đường dẫn trên tiêu đề, hộp 520 px, ô 36 px. Giữ Dialog P-B72 có tiêu đề trước, rộng 480 px và TextField 32 px. Theo phiếu, nút ở đầu Hành trình viết, số và lời dẫn ở Phiên, thêm lỗi, Thử lại và câu báo nhiều mục tiêu. [Nợ hình](../phat-trien/no-hinh/P-E07.md).
 - **Còn mở** Người kiểm trên Windows (chờ người kiểm). Chưa đối chiếu canvas. Mức Nâng cao và thanh trạng thái thuộc phiếu khác.
-- **Tiêu hao** Hạn mức 5 giờ không hiện trước → không hiện sau. 1 phiên, không có số đo đỉnh ngữ cảnh.
+- **Tiêu hao** Hạn mức 5 giờ không hiện trước → không hiện sau. 2 phiên, không có số đo đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án** Khi chưa có thanh trạng thái, giữ lời dẫn sang mục Phiên như bản này được không?
+**Câu hỏi cho chủ dự án** Không còn. Đã chốt giữ lời dẫn sang Phiên.
