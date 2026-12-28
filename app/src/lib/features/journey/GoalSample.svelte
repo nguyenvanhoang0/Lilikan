@@ -8,13 +8,8 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import GoalDialog from "./GoalDialog.svelte";
-  import {
-    dailyGoals,
-    goalMessage,
-    SUGGESTED_TARGET,
-    type GoalChange,
-  } from "./goals";
-  import { formatNumber } from "./labels";
+  import { dailyGoals, SUGGESTED_TARGET, type GoalChange } from "./goals";
+  import { formatNumber, goalMessage } from "./labels";
   import { goalStore, TODAY } from "./sample";
 
   let { params }: FeatureViewProps = $props();

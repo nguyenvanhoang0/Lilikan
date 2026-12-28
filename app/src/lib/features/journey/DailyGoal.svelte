@@ -10,11 +10,9 @@
   import Button from "../../ui/basic/Button.svelte";
   import GoalDialog from "./GoalDialog.svelte";
   import { localDay, addDays } from "./journey";
-  import { dayLabel, formatNumber } from "./labels";
+  import { dayLabel, formatNumber, goalMessage, progressLabel } from "./labels";
   import {
     storyGoals,
-    progressLabel,
-    goalMessage,
     SUGGESTED_TARGET,
     type JourneyGoal,
     type GoalChange,
