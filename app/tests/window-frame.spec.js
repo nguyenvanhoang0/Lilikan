@@ -254,3 +254,46 @@ for (const screen of screens) {
     });
   }
 }
+
+// Phiếu P-E16, dòng 31 của sổ nợ hình: dấu « · » trước đoạn cuối còn đủ hai dấu cách, cả khi phần đầu bị cắt.
+test("P-E16 the title keeps its last separator when the lead is cut", async ({
+  page,
+}) => {
+  await page.goto("/#/settings/data");
+  const title = page.locator("header [data-tauri-drag-region] .title");
+  await expect(title).toHaveText("Cài đặt · Dữ liệu");
+  const measure = () =>
+    title.evaluate((element) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      const canvas = document.createElement("canvas").getContext("2d");
+      canvas.font = getComputedStyle(element).font;
+      let dot;
+      let node;
+      while ((node = walker.nextNode())) {
+        const at = node.data.lastIndexOf("·");
+        if (at === -1) continue;
+        range.setStart(node, at);
+        range.setEnd(node, at + 1);
+        dot = range.getBoundingClientRect();
+      }
+      const lead = element.querySelector(".lead");
+      const tail = element.querySelector(".tail").getBoundingClientRect();
+      return {
+        before: dot.left - lead.getBoundingClientRect().right,
+        after: tail.left - dot.right,
+        space: canvas.measureText(" ").width,
+        cut: lead.scrollWidth > lead.clientWidth,
+      };
+    });
+  const wide = await measure();
+  expect(wide.cut).toBe(false);
+  expect(wide.after).toBeGreaterThanOrEqual(wide.space - 0.5);
+  await title.evaluate((element) => {
+    element.style.maxInlineSize = "90px";
+  });
+  const narrow = await measure();
+  expect(narrow.cut).toBe(true);
+  expect(narrow.before).toBeGreaterThanOrEqual(narrow.space - 0.5);
+  expect(narrow.after).toBeGreaterThanOrEqual(narrow.space - 0.5);
+});
