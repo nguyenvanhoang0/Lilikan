@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Lưu trữ ([P-E20](P-E20-noi-trang-luu-tru.md)).
 - **Bản sửa của** Không có. Tách từ mô phỏng [#1024](https://github.com/nguyenvanhoang0/Lilikan/pull/1024), câu 1 (TL 29/12). TL sửa theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 2 và 10.  TL sửa tiếp theo mô phỏng [#1049](https://github.com/nguyenvanhoang0/Lilikan/pull/1049); lỗi mất chữ khi Quyển vào Lưu trữ tách sang [P-A82](P-A82-luu-chu-khi-quyen-vao-luu-tru.md). Vòng 2 [#1057](https://github.com/nguyenvanhoang0/Lilikan/pull/1057).
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1057 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1057 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp); **Mở khóa** nút Hoàn tác của Quyển ở trang Lưu trữ (dự kiến)
 
 ## Mục lục đọc
