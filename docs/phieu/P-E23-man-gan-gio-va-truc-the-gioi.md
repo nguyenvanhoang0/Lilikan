@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** ⋯ › Gắn thời gian… của cảnh; việc Thiếu giờ ở Cần xử lý; phiếu nối lệnh lịch về sau.
 - **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1029](https://github.com/nguyenvanhoang0/Lilikan/pull/1029). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Nửa sau của hàng 8B-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Theo chốt của chủ dự án 28/12 16:34 về giờ của cảnh.
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1029 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1029 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md) đã gộp); **Mở khóa** nối màn Lịch (dự kiến)
 
 ## Mục lục đọc
