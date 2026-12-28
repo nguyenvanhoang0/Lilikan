@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Hành trình viết; thanh trạng thái khi nối (dự kiến).
 - **Bản sửa của** Không có. Hộp đã vẽ ở [P-B72](P-B72-hanh-trinh-viet.md), lõi có từ [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md); mười một tên lệnh đã có ở #871; chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #893, chủ dự án đồng ý 21:22: mã lỗi ghim khớp lõi, lần hẹn trùng số chỉ ẩn trên màn, dấu của độ lệch múi giờ. Sửa 28/12 (TL) theo mô phỏng #950 và báo cáo 28/12 01:30, chủ dự án đồng ý 28/12 07:37: lượt tạo chưa rõ kết quả, dòng hôm nay theo bộ lọc, nhiều mục tiêu ngày, lỗi đọc riêng.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #950 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #950 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B49](P-B49-noi-hanh-trinh-viet.md) đã gộp #939); **Mở khóa** phiếu Mục tiêu theo kỳ mức Nâng cao (dự kiến)
 
 ## Mục lục đọc
@@ -65,7 +65,7 @@ Trong Hành trình viết của «Mùa gió chướng», tác giả bấm «Mụ
 - [x] Hàm lệnh, adapter và bộ thử
 - [x] Ca đỏ của giao diện trên cầu mẫu
 - [x] Hộp, dòng hôm nay, Hoàn tác
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
@@ -88,3 +88,12 @@ Trong Hành trình viết của «Mùa gió chướng», tác giả bấm «Mụ
 Mức Nâng cao (Đo theo, Mỗi, Phạm vi); danh sách mục tiêu; số ở thanh trạng thái ([P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md) khi nối).
 
 ## Bàn giao
+
+- **Đã đọc 12/12 mục bước + 15/15 mục phiếu**, Rust 1/1, TS 1/1. Đọc thêm các mục thực hiện của P-E07 và trả lời #893, #950 để chốt hành vi. Tra SO_HUU, bốn danh mục, A26 §2, A1.2 #118, M08 và phiên bản thiết kế để lập [bảng khối](https://github.com/nguyenvanhoang0/Lilikan/pull/968#issuecomment-8136407249). Tra mẫu PR, phieu-viec, duyet-pr §§2–6 và mẫu nợ hình để bàn giao. Mở phần nối của JourneyPage, GoalSample, labels, sample, commands và sample-commands để ghép hộp và cầu mẫu. Xem Harness, journal, bộ thử M8, móc IPC và quy trình CI để dựng ca và kiểm.
+- **Đã xong** ở `be5cb76c`. 11 lệnh trên kho thật. Đặt 800, hẹn 1.000, giữ số hôm nay, đổi ngày và Hoàn tác. Lượt tạo mất phản hồi giữ cả ngày, số, ID. Ghim ẩn giữ ô. Đọc lỗi riêng, quay lại cửa sổ đọc mới.
+- **Kiểm** Đạt fmt, Clippy, cargo test, SQLite, hợp đồng, mọi tools/check_*.py, kiểu sinh, pnpm check, lint, format:check, build, Node 410/410 khi chạy tuần tự. Playwright dùng Chromium hệ thống, 71 ca Hành trình và Timeline, đạt 50/50 lượt riêng P-E07 sau khi sửa điểm chờ IPC. Kết quả CI xem PR #968.
+- **Chỗ lệch bản sao** A26 `1798123671-83e7` đặt đường dẫn trên tiêu đề, hộp 520 px, ô 36 px. Giữ Dialog P-B72 có tiêu đề trước, rộng 480 px và TextField 32 px. Theo phiếu, nút ở đầu Hành trình viết, số và lời dẫn ở Phiên, thêm lỗi, Thử lại và câu báo nhiều mục tiêu. [Nợ hình](../phat-trien/no-hinh/P-E07.md).
+- **Còn mở** Người kiểm trên Windows (chờ người kiểm). Chưa đối chiếu canvas. Mức Nâng cao và thanh trạng thái thuộc phiếu khác.
+- **Tiêu hao** Hạn mức 5 giờ không hiện trước → không hiện sau. 1 phiên, không có số đo đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án** Khi chưa có thanh trạng thái, giữ lời dẫn sang mục Phiên như bản này được không?
