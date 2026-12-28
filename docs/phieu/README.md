@@ -334,7 +334,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) | Dữ kiện theo mốc đi qua sao lưu, phục hồi và nhập gói: codec của M7 | D | Đợt 4 (9) | M | Cơ chế | — | P-M84, P-A75, P-M63, P-M68, P-A46, P-A48 |
 | [P-M86](P-M86-codec-goi-menh-de.md) | Mệnh đề đi qua sao lưu, phục hồi và nhập gói: codec của M6 | D | Đợt 4 (8C) | M | Cơ chế | — | P-A75, P-M41, P-M65, P-M70, P-A46, P-A48, P-A54, P-A68 |
 | [P-M87](P-M87-ho-so-wiki-theo-quyen.md) | Hồ sơ Wiki đặt được theo Quyển, danh sách tại Quyển đọc cả nguồn của Truyện | D | Đợt 3 (7B) | M | Thường | — | P-B47, P-M79, P-M17, P-M34, P-B42 |
-| [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) | Nhập gói: «Lấy bản gói» chạy được với hồ sơ Wiki và ý tưởng | D | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-M79, P-A48, P-A55, P-A68, P-M76 |
+| [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) | Nhập gói: «Lấy bản gói» chạy được với hồ sơ Wiki và ý tưởng | D | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-A75, P-M79, P-A48, P-A55, P-A68, P-M76 |
 | [P-M89](P-M89-gio-cua-canh.md) | Giờ đầu, giờ cuối của cảnh và việc Cần xử lý khi thiếu giờ | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N5) | P-M46, P-M22, P-M66, P-M78, P-A60 |
 | [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) | Sự kiện của thế giới truyện, thứ tự trước sau và mốc gốc của Truyện | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N5) | P-M46, P-M66 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |

@@ -2,30 +2,33 @@
 
 - **Tạo lúc** 2026-12-26 18:32 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói của Truyện có dữ kiện theo mốc; lệnh và giao diện Wiki × Timeline 9-7 (dự kiến).
-- **Bản sửa của** Không có. Hàng 9-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mục PK-04 của báo cáo rà soát (#521). Chủ dự án đồng ý viết 26/12 18:24. Dữ kiện không có dòng trong sổ đối tượng nên hiện nay sao lưu **vẫn báo xong mà không mang dữ kiện nào**. App chưa có lệnh ghi dữ kiện, vì vậy chưa ai mất dữ liệu; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #948, chủ dự án đồng ý 28/12 07:37: cảnh đã xóa hẳn, phạm vi thay chuỗi, `import_child_present`, ca 15, 16. Sửa 28/12 (TL) theo báo cáo 28/12 13:30, chủ dự án đồng ý 28/12 14:00: cách mang biên trỏ cảnh đã xóa vĩnh viễn, tên bảng theo DDL, nhật ký gộp có cả giá trị quan hệ.
+- **Bản sửa của** Không có. Hàng 9-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mục PK-04 của báo cáo rà soát (#521). Chủ dự án đồng ý viết 26/12 18:24. Dữ kiện không có dòng trong sổ đối tượng nên hiện nay sao lưu **vẫn báo xong mà không mang dữ kiện nào**. App chưa có lệnh ghi dữ kiện, vì vậy chưa ai mất dữ liệu; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #948, chủ dự án đồng ý 28/12 07:37: cảnh đã xóa hẳn, phạm vi thay chuỗi, `import_child_present`, ca 15, 16. Sửa 28/12 (TL) theo báo cáo 28/12 13:30, chủ dự án đồng ý 28/12 14:00: cách mang biên trỏ cảnh đã xóa vĩnh viễn, tên bảng theo DDL, nhật ký gộp có cả giá trị quan hệ. Sửa 28/12 (TL) theo mô phỏng #1004, chủ dự án đồng ý 28/12 21:11: chỗ kiểm `profile_kind`, dạng của `value`, kho đích có hàng chưa mang được, ID dạng 16 byte trong nhật ký gộp, liên kết tới việc Cần xử lý ở bản sao.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #948 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1004 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md) (giá trị theo mốc của quan hệ trỏ tới `rel_relation`), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) (`remap_merge_part`); [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp; **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**16 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–240 | 42–240 | 1.055 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 110–170 | 110–170 | 282 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–266 | 42–266 | 1.162 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 110–176 | 110–176 | 326 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 99–262 | 99–262 | 499 |
 | 4 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 28–140 | 28–140 | 355 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 207–265 | 207–265 | 152 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–276 | 163–276 | 335 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–459 | 163–459 | 873 |
 | 8 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 10–56 | 10–56 | 299 |
 | 9 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 89–135 | 89–135 | 315 |
 | 10 | `src-tauri/src/backup.rs` | dòng 34–62 | 34–62 | 99 |
 | 11 | `docs/phat-trien/sqlite/workspace/m07_moc/0003_giu_ban_ghi_da_go.sql` | dòng 1–5 | 1–5 | 52 |
 | 12 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 284–300 | 284–300 | 55 |
 | 13 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 385–409 | 385–409 | 90 |
+| 14 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 1–65 | 1–65 | 205 |
+| 15 | `crates/lilikan-core/src/modules/m04_tl/exchange/capture.rs` | dòng 35–65 | 35–65 | 115 |
+| 16 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 105–125 | 105–125 | 44 |
 
 ## Mục tiêu
 
@@ -59,7 +62,8 @@
 | 13 | Bản ghi sai: JSON hỏng, `value` là null, chế độ và cột lệch nhau | `io.unreadable` trước khi ghi |
 | 14 | Gói cũ không có thư mục `m07_moc` | như nay |
 | 15 | Biên ở cảnh đã xóa vĩnh viễn (bộ thử dựng) | sao lưu, phục hồi xong; dữ kiện còn, «Cần đối chiếu» |
-| 16 | Sao chép Truyện có hồ sơ đã gộp, hoàn tác gộp ở bản sao (cần [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md); chưa gộp thì thử thẳng `remap_merge_part`) | dữ kiện, giá trị quan hệ về đúng chỗ cũ của bản sao; Truyện gốc không đổi |
+| 16 | Sao chép Truyện có hồ sơ đã gộp, hoàn tác gộp ở bản sao (cần [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md); chưa gộp thì thử thẳng `remap_merge_part`) | dữ kiện, giá trị quan hệ về đúng chỗ cũ của bản sao; Truyện gốc và việc Cần xử lý của nó không đổi. Thử cả biên cảnh và dữ kiện có `evidence_id` |
+| 17 | Như ca 8, lấy hồ sơ của gói, nhưng kho đích có một hàng biên `world` hoặc có `line_id` ở đúng cặp đó; ở ngữ cảnh khác | lỗi đúng tên cột, kho không đổi; ngữ cảnh khác thì nhập được, hàng đó còn |
 
 ## Phạm vi sửa
 
@@ -70,12 +74,15 @@
 - `pub struct FactPackageCodec;` tên `m07_moc`, `codec_version` 1.
 - Loại `moc_fact_state` (bảng `moc_fact_states`): `id` là `fact_id`, `profile_id`, các cột còn lại trừ `profile_kind`, `line_id` và cột của chế độ chưa mang. Cha `("profile_id", "wiki_profile")`.
 - Loại `moc_relation_state` (bảng `moc_relation_states`): `id` là `state_id`, `context_id`, `relation_id`, `value`, hai biên, `evidence_id`. Cha `("relation_id", "rel_relation")`.
-- `profile_kind` khác `wiki_profile`: `io.unreadable`. `removed_utc_ms` (migration 0003) phải có trong bản ghi của `moc_fact_state`; bảng giá trị quan hệ không có cột này.
-- Cài `import_child_present` theo mẫu M9 cho cả hai loại, và `remap_merge_part` của [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) cho phần nhật ký gộp của M7.
+- `profile_kind` không ghi vào bản ghi: `capture` kiểm ở kho, khác `wiki_profile` thì `io.unreadable`; bản ghi lạ có khóa đó với giá trị khác thì `validate` cũng từ chối.
+- **`value` là chuỗi JSON gốc**, giữ từng ký tự như cột trong kho, vì hoàn tác gộp so nguyên chuỗi. Không phải chuỗi, không đọc được thành JSON, hoặc đọc ra `null`: `io.unreadable`.
+- `removed_utc_ms` (migration 0003) phải có trong bản ghi của `moc_fact_state`; bảng giá trị quan hệ không có cột này.
+- Cài `import_child_present` theo mẫu M9 cho cả hai loại, và `remap_merge_part` của [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) cho phần nhật ký gộp của M7. Mỗi dòng nhật ký là dữ kiện hoặc giá trị quan hệ, không có nhãn (`LogEntry`); ID ở `Boundary`, `evidence`, `line` là **mảng 16 số**, không phải chuỗi UUID, nên đổi qua kiểu Rust, không quét chuỗi. `ids` trả `None` thì giữ ID cũ. Riêng `review_id` luôn bỏ trống ở bản sao: việc Cần xử lý không đi theo gói, giữ lại thì hoàn tác ở bản sao chạm việc của Truyện gốc.
 - Hai loại khai cha ở cả `capture_parent` và `import_parent`, để N1 đưa dòng sổ của cha vào gói.
 - Tham chiếu: `context_id` → `context`, biên → `chapter`, `tl_scene`, `evidence_id` → `relation_evidence`; trống thì bỏ qua.
-- **Biên trỏ cảnh đã xóa vĩnh viễn hoặc ngoài gói:** bản ghi có thêm `start_external` hoặc `end_external` (`outside_package`, `purged_stub`, cùng giá trị với M4). Biên đó **không** khai tham chiếu `tl_scene` mà khai ở `external_objects`, để N1 dựng dòng giữ chỗ trong sổ đối tượng; khóa ngoại của `start_scene_id`, `end_scene_id` đứng nhờ dòng này. `wire.rs` của M4 chỉ nhận `external` cho hồ sơ, nên không chép nguyên phép kiểm của nó. Chương thì luôn phải có trong gói.
-- `load_import` xóa chuỗi cũ của cha có `takes_incoming` rồi chèn chuỗi của gói, theo từng **cặp** (cha, `context_id`) có trong lô, không lấy mọi ngữ cảnh của gói cho mọi cha. Cha được lấy bản gói mà gói **không có** bản ghi con nào thì N1 không gọi codec, nên chuỗi của máy ở lại; chấp nhận, vì gỡ chỉ đánh dấu nên gói trống nghĩa là bên kia chưa từng ghi. Có ca thử giữ hành vi này.
+- **Biên trỏ cảnh đã xóa vĩnh viễn hoặc ngoài gói:** bản ghi có thêm `start_external` hoặc `end_external` (`outside_package`, `purged_stub`, cùng giá trị với M4). Biên đó **không** khai tham chiếu `tl_scene` mà khai ở `external_objects`, để N1 dựng dòng giữ chỗ trong sổ đối tượng; khóa ngoại của `start_scene_id`, `end_scene_id` đứng nhờ dòng này. `wire.rs` của M4 chỉ nhận `external` cho hồ sơ, nên không chép nguyên phép kiểm của nó. Chương thì luôn phải có trong gói. `start_external`, `end_external` chỉ hợp lệ khi chế độ của biên đó là `scene` và có ID cảnh. Lúc chụp cũng khai ở `external_endpoints` như M4. Sao chép Truyện giữ nguyên ID cảnh ngoài gói.
+- **Phạm vi chụp:** bản ghi đi khi cha có trong lựa chọn (`contains_object`), nên hồ sơ Dùng chung được Truyện dùng tới thì dữ kiện trong ngữ cảnh được chọn đi theo. `evidence_id` trỏ bằng chứng ngoài gói thì báo lỗi như nay của `reference_targets`, chưa có dạng `external`.
+- `load_import` xóa chuỗi cũ của cha có `takes_incoming` rồi chèn chuỗi của gói, theo từng **cặp** (cha, `context_id`) có trong lô, không lấy mọi ngữ cảnh của gói cho mọi cha. Cha được lấy bản gói mà gói **không có** bản ghi con nào thì N1 không gọi codec, nên chuỗi của máy ở lại; chấp nhận, vì gỡ chỉ đánh dấu nên gói trống nghĩa là bên kia chưa từng ghi. Có ca thử giữ hành vi này. Cặp ở kho đích đang có hàng codec chưa mang được (chế độ chưa đọc, `line_id`) thì dừng trước câu xóa đầu tiên với đúng lỗi của Bất biến 1, không xóa hàng đó.
 - `matches_existing` so mọi cột đã mang.
 
 ## Miền hỗ trợ
@@ -92,7 +99,7 @@
 
 ## Nghiệm thu
 
-- [ ] Mười sáu ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1.
+- [ ] Mười bảy ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1.
 - [ ] Bộ thử codec của M1, M2, M3, M4, M9, M10 đạt, không sửa kỳ vọng.
 - [ ] 20.000 dữ kiện: ghi số đo sao lưu, phục hồi ở Bàn giao; số câu SQL lúc chụp không theo số hồ sơ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

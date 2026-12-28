@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** cách xem Cây kỹ năng (8A-8), codec `m03_rel` (8A-6).
-- **Bản sửa của** Không có. Phần cây kỹ năng của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 13:30, chủ dự án đồng ý 14:01: điểm nối gộp hồ sơ. Sửa 24/12 (TL) theo mô phỏng #715, chủ dự án đồng ý 08:26: hình dạng `missing`, nghĩa của mốc `unknown`, người học, gửi lại, cây đang Lưu trữ, điều kiện cùng `mode`, bộ thử migration đúng tệp. Sửa 28/12 (TL) theo báo cáo 28/12 12:30, chủ dự án đồng ý 28/12 14:00: «cùng mốc» khi gộp hồ sơ gồm cả hai hàng `unknown`.
+- **Bản sửa của** Không có. Phần cây kỹ năng của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 13:30, chủ dự án đồng ý 14:01: điểm nối gộp hồ sơ. Sửa 24/12 (TL) theo mô phỏng #715, chủ dự án đồng ý 08:26: hình dạng `missing`, nghĩa của mốc `unknown`, người học, gửi lại, cây đang Lưu trữ, điều kiện cùng `mode`, bộ thử migration đúng tệp. Sửa 28/12 (TL) theo báo cáo 28/12 12:30, chủ dự án đồng ý 28/12 14:00: «cùng mốc» khi gộp hồ sơ gồm cả hai hàng `unknown`. Sửa 28/12 (TL) theo mô phỏng #1003, chủ dự án đồng ý 28/12 21:11: tắt `wiki.prof` thì đọc báo `contract.provider_off` như `rank_at`, gộp vào hồ sơ không học được, bỏ kỹ năng có điều kiện đi ra, đọc được nhật ký gộp cũ, chữ ký hàm.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #715 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1003 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M54](P-M54-thang-cap-bac.md) đã gộp #752, migration `m03_rel` mới nhất là 0005); **Mở khóa** 8A-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M55`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**14 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M55`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,11 +19,14 @@
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 47–94 | 47–94 | 154 |
 | 5 | `docs/phieu/P-M54-thang-cap-bac.md` | dòng 32–64 | 32–64 | 921 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/tests/migration.rs` | dòng 404–492 | 404–492 | 247 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 91–113 | 91–113 | 105 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 1–246 | 1–246 | 910 |
 | 8 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 70–110 | 70–110 | 120 |
 | 9 | `crates/lilikan-core/src/modules/m03_rel/tests/migration.rs` | dòng 495–559 | 495–559 | 152 |
 | 10 | `docs/phat-trien/sqlite/workspace/m03_rel/0005_rank_holdings.sql` | dòng 1–32 | 1–32 | 184 |
-| 11 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 137–200 | 137–200 | 196 |
+| 11 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 131–371 | 131–371 | 743 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/ranks/mod.rs` | dòng 55–122 | 55–122 | 255 |
+| 13 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 1–162 | 1–162 | 508 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 187–193 | 187–193 | 28 |
 
 ## Mục tiêu
 
@@ -31,13 +34,13 @@ Cây «Kiếm thuật» có gốc Cầm kiếm; Kiếm khí cần Cầm kiếm; 
 
 ## Bất biến
 
-1. **Mốc** xếp như Bất biến 1 và 2 của P-M54, dùng chung một hàm, kể cả hai hàng cùng vị trí thì hàng gắn cảnh thắng.
+1. **Mốc** xếp như Bất biến 1 và 2 của P-M54, dùng chung một hàm (mở `Positions`, `bound` và thứ tự hàng của `ranks/` cho cả `m03_rel`, không chép lại), kể cả hai hàng cùng vị trí thì hàng gắn cảnh thắng.
 2. **Trạng thái tại mốc** của một kỹ năng là hàng có mốc bắt đầu muộn nhất không sau mốc tra: `lost = 0` là đang có, `lost = 1` là đã mất, không hàng nào là chưa học. Học lại sau khi mất là hàng mới.
 3. **Một mốc một hàng** cho mỗi người học và kỹ năng, kể cả giá trị trống; ghi lần hai `conflict.state`.
 4. **Điều kiện học không có vòng.** Thêm điều kiện khép vòng: `input.invalid` (`cycle`), không ghi. Tự cần chính mình cũng là `cycle`. Điều kiện `all` cần đủ mọi kỹ năng; điều kiện `any` cần ít nhất một. Mọi hàng điều kiện của một kỹ năng cùng `mode`; `set_prerequisites` ghi đè cả nhóm. Đọc thấy trộn `mode` (kho chép từ gói) thì `db.integrity`.
 5. **Thiếu điều kiện chỉ báo, không chặn.** Ghi học trả điều kiện còn thiếu **tại mốc học**; ghi mất (`lost = 1`) không báo thiếu. Học ở mốc `unknown` thì chỉ điều kiện cũng học ở `unknown` với `lost = 0` mới tính là có. Ở `skills_at`: kỹ năng đang có thì tính tại mốc học, chưa học hoặc đã mất thì tính tại mốc tra. Tác giả cố ý thì vẫn được.
 6. **Tầng của cây** là đường dài nhất từ gốc; kỹ năng không có điều kiện ở tầng 0. Cây có nhiều gốc là hợp lệ.
-7. **Kỹ năng đang dùng không mất lặng lẽ:** bỏ kỹ năng còn hàng đã học hoặc còn là điều kiện của kỹ năng khác: `conflict.state`. Đổi tên giữ `node_id`.
+7. **Kỹ năng đang dùng không mất lặng lẽ:** bỏ kỹ năng còn hàng đã học hoặc còn là điều kiện của kỹ năng khác: `conflict.state`. Điều kiện **của chính nó** thì xóa theo, trong cùng giao dịch. Đổi tên giữ `node_id`.
 8. **Người học là hồ sơ Nhân vật hoặc Sinh vật**; hồ sơ nhiều nhãn thì chỉ cần một trong hai. Loại khác: `profile_type_mismatch`. Tổ chức không học kỹ năng (đặc tả Wiki 30/11 dòng 251 sửa theo). Hồ sơ đã gộp thì lưu ID hiện hành.
 9. **Cây là đối tượng** (`rel_skill_tree`), Lưu trữ và khôi phục qua N1. Cây đang Lưu trữ không nhận lượt ghi nào ngoài khôi phục (`notfound.archived`); hàng đã học vẫn đọc được.
 
@@ -56,24 +59,27 @@ Cây «Kiếm thuật» có gốc Cầm kiếm; Kiếm khí cần Cầm kiếm; 
 | 9 | Kỹ năng có hồ sơ Wiki riêng, hồ sơ đó bị gộp | đọc ra ID hiện hành |
 | 10 | Migration trên kho có hàng ở `rel_skill_learned` | mỗi hàng có `learn_id`, `lost = 0`, dữ liệu cũ nguyên |
 | 11 | Cây 300 kỹ năng, 12 tầng | tầng đúng, đọc trạng thái của một người trong một lượt |
-| 12 | `wiki.stat` tắt | ghi `module.off`, kể cả khi `wiki.rel` bật; `wiki.prof` tắt cũng vậy; đọc vẫn chạy |
+| 12 | `wiki.stat` tắt; `wiki.prof` tắt | ghi `module.off` ở cả hai, kể cả khi `wiki.rel` bật. Tắt `wiki.stat`: đọc vẫn chạy. Tắt `wiki.prof`: `skill_tree`, `skills_at` trả `contract.provider_off`, như `rank_at` và quan hệ, vì ID hồ sơ đã gộp chỉ phân giải được qua Wiki; bật lại thì đọc đủ |
 | 13 | Cây đang Lưu trữ: ghi học, đổi tên, thêm điều kiện | `notfound.archived`, không ghi; `skills_at` vẫn đọc được |
 | 14 | `record_skill` gửi lại cùng `op_id`: cùng nội dung; khác nội dung | trả `learn_id` cũ; `conflict.state` |
 | 15 | Lưu trữ Chương 4 rồi tra Chương 5 | Kiếm khí chưa học, `uncertain = true` |
 | 16 | Chèn thẳng một hàng điều kiện khác `mode`, đọc cây | `db.integrity` |
 | 17 | Học Kiếm khí ở `unknown`, Cầm kiếm học ở Chương 2 | báo thiếu Cầm kiếm |
-| 18 | Hạnh và Lão Lục đều học Kiếm khí ở `unknown`, gộp Lão Lục vào Hạnh; hoàn tác | hàng của Hạnh ở lại, hàng kia vào `needs_review`; hoàn tác trả đủ |
+| 18 | Hạnh và Lão Lục đều học Kiếm khí ở `unknown`, gộp Lão Lục vào Hạnh; hoàn tác. Lão Lục còn học Khinh công ở Chương 3 | hàng `unknown` của Hạnh ở lại, hàng kia vào `needs_review`; Khinh công chuyển sang Hạnh; hoàn tác trả đủ cả hai |
+| 19 | Gộp hồ sơ có hàng đã học vào hồ sơ không phải Nhân vật, Sinh vật; hoàn tác | hàng ở lại hồ sơ nguồn và vào `needs_review`; hoàn tác trả đủ |
+| 20 | Hoàn tác một lượt gộp ghi trước phiếu này: nhật ký dạng mảng của P-M57, dạng `relations`, `holdings` của P-M54 | chạy như trước phiếu |
+| 21 | Bỏ Ngự kiếm khi nó cần Kiếm khí, Khinh công nhưng chưa ai học và không kỹ năng nào cần nó | bỏ được, điều kiện của nó đi theo |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m03_rel/`, một migration mới của `m03_rel`. `m03_rel/tests/migration.rs` ghi cứng số thứ tự và so hàng, khóa ngoại, chỉ mục của `rel_skill_learned`: giữ các ca cũ bằng cách chỉ mở tới số của chúng, viết ca riêng cho bước mới, như P-M54. Không lệnh Tauri.
+`crates/lilikan-core/src/modules/m03_rel/`, một migration mới của `m03_rel`. `m03_rel/tests/migration.rs` ghi cứng số thứ tự và so hàng, khóa ngoại, chỉ mục của `rel_skill_learned`: giữ các ca cũ bằng cách chỉ mở tới số của chúng (`upgrades_rank_holdings` đang mở tới mới nhất và đòi đúng 5), viết ca riêng cho bước mới, như P-M54. Không lệnh Tauri.
 
 ## Hợp đồng
 
 - Migration dựng lại `rel_skill_learned`: khóa chính `learn_id BLOB` 16 byte (hàng cũ lấy `randomblob(16)`), thêm `lost INTEGER NOT NULL DEFAULT 0 CHECK (lost IN (0, 1))`, `CHECK` khớp `from_mode` với ba cột biên và chỉ mục duy nhất theo biểu thức, cùng kiểu P-M54.
-- **Gộp hồ sơ:** [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp (#731): thêm `rel_skill_learned` vào điểm nối M3, cùng luật trùng mốc: trùng khóa của chỉ mục duy nhất, **gồm cả hai hàng `unknown`**, thì hàng của đích ở lại, hàng kia vào `needs_review`, và cùng ca như P-M54.
-- Cây: `create_skill_tree` (`op_id` là `tree_id`), `rename_skill_tree`, `set_skill_tree_archived`, `upsert_skill` (bên gọi luôn đưa `node_id` là UUID), `remove_skill`, `set_prerequisites(node, mode, ids)`; khép vòng thì `input.invalid`, trường `ids`, lý do `cycle`.
-- `record_skill(op_id, context, node, learner, from, lost) -> { learn_id, missing }`, `op_id` là `learn_id`; `delete_skill_record`. `missing` là `null` khi đủ, hoặc `{ mode, node_ids }`: `all` nêu các kỹ năng còn thiếu, `any` nêu cả nhóm.
+- **Gộp hồ sơ:** [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp (#731): thêm `rel_skill_learned` vào điểm nối M3, cùng luật trùng mốc: trùng khóa của chỉ mục duy nhất, **gồm cả hai hàng `unknown`**, thì hàng của đích ở lại, hàng kia vào `needs_review`, và cùng ca như P-M54. Đích không có nhãn Nhân vật hay Sinh vật thì mọi hàng ở lại nguồn và vào `needs_review` (Bất biến 8). `MergeLog` thêm `learned` với `#[serde(default)]`; lượt gộp chỉ có hàng đã học vẫn phải ghi nhật ký, vì `merge` nay chỉ xét `holdings` khi chọn dạng nhật ký.
+- Cây: `create_skill_tree` (`op_id` là `tree_id`), `rename_skill_tree`, `set_skill_tree_archived`, `upsert_skill(tree, node, name, profile, sort)` (bên gọi luôn đưa `node` là UUID; `is_branch_root`, `color` để mặc định, sửa thì giữ nguyên), `remove_skill(tree, node)`, `set_prerequisites(tree, node, mode, ids)`; `ids` rỗng là bỏ hết điều kiện, ID trùng hoặc không có trong cây là `input.invalid` trường `ids`. `profile` trống được; có thì phải đang dùng, cùng phạm vi hoặc của Thư viện, và lưu ID hiện hành. Khép vòng thì `input.invalid`, trường `ids`, lý do `cycle`.
+- `record_skill(op_id, context, tree, node, learner, from, lost) -> { learn_id, missing }`, `op_id` là `learn_id`; `delete_skill_record`. `missing` là `null` khi đủ, hoặc `{ mode, node_ids }`: `all` nêu các kỹ năng còn thiếu, `any` nêu cả nhóm; `node_ids` xếp theo `sort` rồi `node_id`. Gửi lại cùng `op_id` thì so nội dung trước khi kiểm hồ sơ (MHT-06) và tính lại `missing` tại mốc đã lưu.
 - `skill_tree(tree)` trả kỹ năng, điều kiện, tầng; `skills_at(context, tree, learner, unit)` trả trạng thái và `missing` của từng kỹ năng, kèm `uncertain` chung như `rank_at`.
 - Danh sách quan hệ của hồ sơ không thêm dòng «đã học» ở phiếu này; tab Quan hệ đọc `skills_at`.
 
@@ -89,7 +95,7 @@ MHT-02, MHT-05, MHT-06. Ngoài miền: xem từng nhánh, màu lai, cảnh dùng
 
 ## Nghiệm thu
 
-- [ ] Mười tám ca của Bảng ca đạt, đỏ trước khi sửa.
+- [ ] Hai mươi mốt ca của Bảng ca đạt, đỏ trước khi sửa; ca 20 xanh sẵn.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
