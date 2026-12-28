@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Mệnh đề ([P-E21](P-E21-man-menh-de.md)); codec [P-M86](P-M86-codec-goi-menh-de.md); lệnh Mệnh đề (8C-7).
 - **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1019](https://github.com/nguyenvanhoang0/Lilikan/pull/1019): vị trí chỗ đóng, mức của «Không phải X», lượt ngụ ý vào mệnh đề đã đóng. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phần chính của hàng 8C-3b, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) (luật R21–R24 của A8). Điểm bắt đầu «Nền» và kiểm tra `prop.answer_conflict` tách ra, xem Không làm.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1019 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1019 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M70](P-M70-luot-menh-de-mat-canh.md) đã gộp); **Mở khóa** «Nền» của mệnh đề (dự kiến)
 
 ## Mục lục đọc
