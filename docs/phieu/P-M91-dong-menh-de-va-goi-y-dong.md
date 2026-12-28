@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Mệnh đề ([P-E21](P-E21-man-menh-de.md)); codec [P-M86](P-M86-codec-goi-menh-de.md); lệnh Mệnh đề (8C-7).
 - **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1019](https://github.com/nguyenvanhoang0/Lilikan/pull/1019): vị trí chỗ đóng, mức của «Không phải X», lượt ngụ ý vào mệnh đề đã đóng. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phần chính của hàng 8C-3b, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) (luật R21–R24 của A8). Điểm bắt đầu «Nền» và kiểm tra `prop.answer_conflict` tách ra, xem Không làm.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1019 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1019 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M70](P-M70-luot-menh-de-mat-canh.md) đã gộp); **Mở khóa** «Nền» của mệnh đề (dự kiến)
 
 ## Mục lục đọc
@@ -108,15 +108,15 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch, kèm DDL)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration, gợi ý, đóng và mở lại
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp riêng, viết mã ngay theo `lam-tu-dong.md` §4 mục 5; DDL ở thân PR
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration, gợi ý, đóng và mở lại
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt. Sáu ca ở ca 21 dự kiến xanh sẵn: chứng minh có tác dụng bằng cách đảo luật tạm ở máy, không commit.
-- [ ] Các ca của P-M67, P-M70 vẫn đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt. Sáu ca ở ca 21 dự kiến xanh sẵn: chứng minh có tác dụng bằng cách đảo luật tạm ở máy, không commit.
+- [x] Các ca của P-M67, P-M70 vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -125,4 +125,18 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12. Đọc thêm: `turns.rs` (cách lượt kiểm chỗ), báo cáo mô phỏng #1019 (sáu ca của ca 21), bộ thử của P-M41, P-M67, P-M70 (dùng lại truyện mẫu).
+- **Đã xong** Ca 1 đến 27. Mã mới ở `closings.rs`; cắt lượt ở `answers/load.rs`; `places.rs` làm mới Chương của chỗ đóng, kể cả khi cảnh đó không có lượt nào. Gợi ý, trạng thái đóng và `answer_table` dùng chung một phần chạy lượt.
+- **Ca đỏ** Hàm mới chưa có trên mã cũ, nên gài tạm 37 lỗi riêng lẻ ở máy: lỗi nào cũng bị đúng ca của nó bắt, gồm sáu luật của ca 21. Bảng ở thân PR.
+- **Số câu SQL** gợi ý và trạng thái đóng không đổi giữa một lượt và 200 lượt, 100 người, 20 mệnh đề nguồn đã đóng.
+- **Kiểm** Mọi lệnh đạt, trừ ba ca `p_c13_round_*` của N5 đỏ khi máy chạy bằng root; chạy lại bằng người dùng thường thì xanh.
+- **Điểm nối** `ClosingRecord` có hai dạng: `Placed` và `Unplaced`. `Unplaced` là đóng kiểu cũ; thiếu dạng này thì Hoàn tác một lần đóng trên mệnh đề cũ sẽ thành mở. Lấy `seen` cho `restore_closing` từ `closing_state` sau thao tác. So `seen` bỏ qua Chương khi có cảnh, để dời cảnh không chặn Hoàn tác.
+- **Ngoài Phạm vi sửa** `app/src/lib/types/gen/codes.ts`: `gen_ts.py` sinh lại vì đổi danh mục, chỉ khác mã băm.
+- **Còn mở** [P-M86](P-M86-codec-goi-menh-de.md) chưa gộp, phải mang bảng `prop_closings`. «Nền» (P-K03) dựng lại `prop_propositions` thì phải dựng lại bảng này.
+- **Câu hỏi cho TL** (đã chọn cách hẹp nhất)
+  1. Cảnh bị gỡ khỏi Chương nhưng chưa xóa: báo `place_lost`, và không nhận làm chỗ đóng.
+  2. Timeline tắt: chỉ nhận cả Chương hoặc đúng cảnh đang lưu, cảnh khác trả `module.off` như lượt (TL 23/12).
+  3. `keep_closed` khi đang mở trả `conflict.state`; mệnh đề đóng kiểu cũ thì giữ nguyên.
+  4. Danh sách người còn thiếu chỉ gồm người sai và chưa biết, như A8; người một phần không nằm trong đó.
+- **Câu hỏi cho chủ dự án** Không có.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức.
