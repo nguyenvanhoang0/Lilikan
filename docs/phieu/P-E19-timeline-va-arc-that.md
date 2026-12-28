@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (một liên kết), Thư viện › Timeline; [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (tab Timeline trong Soạn thảo, sau này); [P-B48](P-B48-noi-timeline-canh.md) (cùng lệnh Timeline).
 - **Bản sửa của** Không có. Phiếu nối của [P-B70](P-B70-tab-timeline-va-cot-arc.md); lõi [P-M49](P-M49-luu-tru-arc.md), danh sách ở [P-E01](P-E01-danh-sach-timeline-that.md). Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #1001, chủ dự án đồng ý 16:34: `tl_arc_save` trả phần thật sự thêm và gỡ, ID thành viên khi gửi lại, tên trống, PR cùng tệp.
 
-- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1001 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1001 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B43](P-B43-lenh-tauri-timeline.md), [P-M49](P-M49-luu-tru-arc.md), [P-E01](P-E01-danh-sach-timeline-that.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
