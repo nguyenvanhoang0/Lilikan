@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** B · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) ([P-M47](P-M47-trang-thai-theo-moc.md), [P-M58](P-M58-lich-su-thay-doi-du-kien.md), [P-M63](P-M63-giu-ban-ghi-da-go.md) đã gộp); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
+- **Cần có trước** [P-K06](P-K06-sua-va-hoan-tac-du-kien-theo-moc.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) ([P-M47](P-M47-trang-thai-theo-moc.md), [P-M58](P-M58-lich-su-thay-doi-du-kien.md), [P-M63](P-M63-giu-ban-ghi-da-go.md) đã gộp); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
 
 ## Mục lục đọc
 
@@ -29,7 +29,7 @@ Cửa sổ thật ghi «nghề của Ông Sáu là giữ đèn từ Chương 12�
 ## Hợp đồng
 
 - Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`, gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
-- Ghi: `moc_fact_record`, `moc_fact_update`, `moc_fact_remove`, `moc_fact_restore`.
+- Ghi: `moc_fact_record`, `moc_fact_update`, `moc_fact_remove`, `moc_fact_restore`, `moc_fact_undo` (hoàn tác lượt ghi). `update` và `undo` theo hàm của [P-K06](P-K06-sua-va-hoan-tac-du-kien-theo-moc.md).
 - Đọc: `moc_state_get`, `moc_history_list`, `moc_grid_get`.
 - `moc_grid_get`: tối đa 100 hồ sơ, 300 Chương mỗi lượt; trả các băng giá trị đã gộp, kèm «Chưa xác định», «Cần đối chiếu» và lý do, để màn không tự tính.
 - Kiểu giá trị theo từ điển trường của M2; sai kiểu `input.invalid` nêu trường.

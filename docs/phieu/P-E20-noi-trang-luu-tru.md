@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện › Lưu trữ; danh sách Lưu trữ của lõi.
-- **Bản sửa của** Không có. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng «Xóa, Lưu trữ, khôi phục» của 15 §4; chủ dự án chốt 28/12 19:41 cách hiện số Chương.
+- **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1024](https://github.com/nguyenvanhoang0/Lilikan/pull/1024). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng «Xóa, Lưu trữ, khôi phục» của 15 §4; chủ dự án chốt 28/12 19:41 cách hiện số Chương.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1024 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md), [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp); **Mở khóa** «Lưu trữ» từ trang Truyện (dự kiến, chờ thêm P-E11)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E20`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**12 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E20`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,23 +21,26 @@
 | 6 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 195–262 | 195–262 | 219 |
 | 7 | `docs/phieu/P-A74-lenh-luu-tru-va-khoi-phuc.md` | dòng 33–90 | 33–90 | 1.192 |
 | 8 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 42–86 | 42–86 | 364 |
-| 9 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | dòng 35–74 | 35–74 | 631 |
+| 9 | `app/src/lib/features/archive/ArchivePage.svelte` | dòng 130–330 | 130–330 | 698 |
+| 10 | `app/src/lib/features/archive/RestoreDialog.svelte` | dòng 1–60 | 1–60 | 185 |
+| 11 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 115–195 | 115–195 | 298 |
+| 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 1–140 | 1–140 | 540 |
 
 ## Mục tiêu
 
-Truyện có Quyển 2 gồm Chương 4, 5, 6. Tác giả xóa Quyển 2 và chọn đưa cả Quyển vào Lưu trữ. Mở Thư viện › Lưu trữ thấy Quyển 2 và ba Chương ghi đúng 4, 5, 6 (nay cả ba cùng ghi 4). Bấm «Khôi phục Quyển 2»: Quyển và ba Chương về chỗ cũ, có Hoàn tác.
+Truyện có Quyển 2 gồm Chương 4, 5, 6. Tác giả xóa Quyển 2 và chọn đưa cả Quyển vào Lưu trữ. Mở Thư viện › Lưu trữ thấy Quyển 2 và ba Chương ghi đúng 4, 5, 6 (nay cả ba cùng ghi 4). Bấm «Khôi phục Quyển 2»: Quyển và ba Chương về chỗ cũ. Khôi phục riêng một Chương thì có Hoàn tác.
 
 ## Phạm vi sửa
 
-`app/src/lib/features/archive/`, `app/tests/archive.spec.js`, cầu lệnh `app/src/lib/bridge/` (chỉ thêm lệnh đã có và bản mẫu của nó); lõi: phần tính số ở `n2_library/archive_list.rs` và bộ thử của nó (phiếu cho phép). Không thêm lệnh Tauri, không migration, không sửa trang Truyện.
+`app/src/lib/features/archive/`, `app/tests/archive.spec.js`, cầu lệnh `app/src/lib/bridge/` (chỉ thêm lệnh đã có và bản mẫu của nó); lõi: phần tính số ở `n2_library/archive_list.rs` và bộ thử của nó (phiếu cho phép); ca sẵn có `names_11_13` đang đòi Chương thứ hai của Quyển mang số 1, sửa kỳ vọng thành 2. Không thêm lệnh Tauri, không migration, không sửa trang Truyện.
 
 ## Hợp đồng
 
-- **Đăng ký:** `archive` (`library`) chuyển sang `register.ts`; `archive-actions` ở lại `register.sample.ts`. Bộ thử hình trên dữ liệu mẫu vẫn chạy được.
-- **Đọc** bằng `vault_archive_list`, 24 mục mỗi trang, `after` là con trỏ lõi trả; lọc Truyện và loại gửi cho lõi. Lệnh chưa có tìm theo tên: ô tìm chỉ lọc khi đã tải đủ các trang của bộ lọc đang chọn, đang tải thì nói rõ; không báo «không có» khi còn trang chưa đọc.
-- **Loại hiện:** Quyển, Chương, bản thảo và loại lõi trả thêm (hồ sơ, ý tưởng, cảnh). Timeline và thẻ Wiki chưa có trong danh mục loại: bỏ khỏi bộ lọc. Loại lạ hiện tên và ngày, không có nút Khôi phục.
-- **Khôi phục:** Quyển, Chương, bản thảo qua `vault_restore`; hồ sơ `wiki_profile_restore`; ý tưởng `idea_restore`; cảnh `tl_scene_restore`. «Khôi phục Quyển 2 trước» gọi hai lượt; lượt sau lỗi thì báo Quyển đã về, Chương còn ở Lưu trữ. Mỗi lượt một `op_id`, Thử lại dùng lại `op_id` đó.
-- **Hoàn tác** khôi phục: Chương, bản thảo dùng đường hoàn tác của `vault_archive`; ý tưởng, hồ sơ, cảnh dùng lệnh lưu trữ của chúng. Quyển thì lưu trữ lại bằng `lib_volume_delete`; lõi không đủ dữ liệu để trả đúng như cũ thì không hiện nút Hoàn tác, ghi vào Bàn giao.
+- **Đăng ký:** `archive` (`library`) chuyển sang `register.ts`; màn mẫu đổi ID thành `archive-sample`, `archive.spec.js` đổi theo; `archive-actions` ở lại `register.sample.ts`. Bộ thử hình trên dữ liệu mẫu vẫn chạy được.
+- **Đọc** bằng `vault_archive_list`, 24 mục mỗi trang, `after` là con trỏ lõi trả; lọc Truyện và loại gửi cho lõi. Lệnh chưa có tìm theo tên: ô tìm chỉ lọc khi đã tải đủ các trang của bộ lọc đang chọn, đang tải thì nói rõ; không báo «không có» khi còn trang chưa đọc. Thanh trang chỉ có Trước, Sau và «trang 2 / 3»; tổng cộng từ `counts` của các loại đang chọn. «Không thuộc Truyện» gửi `library_id`. Đổi bộ lọc thì bỏ kết quả của lượt đọc cũ.
+- **Loại hiện:** Quyển, Chương, bản thảo và loại lõi trả thêm (hồ sơ, ý tưởng, cảnh). Bỏ khỏi bộ lọc: Timeline, thẻ Wiki, và `story`, `doc_version`, `asset` vì lõi không trả. Công cụ đang tắt (theo Truyện đang lọc; mọi Truyện thì theo mức Thư viện) thì không gửi loại đó trong `item_kinds`, không lọc sau khi nhận. Loại lạ hiện tên và ngày, không có nút Khôi phục.
+- **Khôi phục:** Quyển, Chương, bản thảo qua `vault_restore`; hồ sơ `wiki_profile_restore`; ý tưởng `idea_restore`; cảnh `tl_scene_restore`. «Khôi phục Quyển 2 trước» gọi hai lượt; lượt sau lỗi thì báo Quyển đã về, Chương còn ở Lưu trữ. Lệnh của màn mang sẵn `op_id` của từng bước, Thử lại dùng lại đúng lệnh đó; `onrun` trả đủ xong, bận, `conflict.state`, `vault.read_only`, lỗi khác. Quyển gốc dựng từ `root_id` và `volume` của hàng, **không** tìm trong trang đang hiện. Cảnh lấy `context_id` từ `lib_story_get`. Hộp hỏi nơi đặt bỏ số mục đi kèm và «sau Quyển N», ghi Chỗ lệch.
+- **Hoàn tác** khôi phục: Chương, bản thảo dùng đường hoàn tác của `vault_archive`; ý tưởng, hồ sơ, cảnh dùng lệnh lưu trữ của chúng. **Quyển: không hiện Hoàn tác** cho tới khi có [P-A81](P-A81-hoan-tac-khoi-phuc-quyen.md); không dùng `lib_volume_delete`, vì Quyển đã rỗng thì lệnh đó xóa hẳn Quyển.
 - **Số mục đi kèm** (`attached`) lõi chỉ có ở Chương; loại khác không ghi số.
 - **Xóa vĩnh viễn:** lõi chưa có lệnh, chờ chủ dự án chốt. Trang thật không vẽ nút này; bản mẫu giữ nguyên.
 - **Số Chương (lõi):** số của một mục Lưu trữ là số nó mang nếu các mục **cùng lượt** được khôi phục: đếm các vị trí đang dùng đứng trước, cộng các mục cùng lượt đứng trước (cùng cách đánh số). Lưu trữ riêng hai Chương ở hai lượt thì không đếm lẫn nhau. Áp cho cả `main_seq` và `own_seq`. Số câu SQL không đổi theo số hàng.
@@ -64,6 +67,8 @@ Truyện có Quyển 2 gồm Chương 4, 5, 6. Tác giả xóa Quyển 2 và ch�
 - [ ] Ca ở Mục tiêu qua lệnh thật của lõi: 4, 5, 6; Quyển có Chương loại đánh số riêng xen giữa; hai Chương lưu trữ ở hai lượt; Chương ngoài lượt đổi chỗ sau đó.
 - [ ] 60 mục: ba trang, không sót, không trùng; đang lọc mà mục cuối trang được khôi phục thì focus sang mục kế.
 - [ ] Khôi phục từng loại qua đúng lệnh; Chương mà Quyển cũ còn ở Lưu trữ thì hỏi nơi đặt.
+- [ ] Lọc «Chương», khôi phục Chương đi cùng một Quyển không có trong trang: hộp hỏi vẫn mở đúng Quyển.
+- [ ] Tắt Wiki, 24 mục mới nhất đều là hồ sơ: trang 1 vẫn đủ mục loại khác.
 - [ ] Mất kết nối giữa lượt rồi Thử lại: một lần ghi. Rời màn khi lệnh đang chạy: báo đúng một lần.
 - [ ] App thật có mục Lưu trữ trong Thư viện, không có nút Xóa vĩnh viễn, không có dữ liệu mẫu.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

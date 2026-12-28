@@ -32,7 +32,7 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 - Mệnh đề: `prop_list`, `prop_get`, `prop_create`, `prop_question_set`, `prop_archive`, `prop_restore`.
 - Đáp án và người: `prop_answer_add`, `prop_answer_revise`, `prop_answer_final_set`, `prop_participant_add`, `prop_participant_remove`.
 - Lượt: `prop_turn_list`, `prop_turn_create`, `prop_turn_update`, `prop_turn_hidden_set`, `prop_orphan_hidden_set`.
-- Bảng và điểm đóng: `prop_table_get`, `prop_closing_get`, `prop_close`, `prop_reopen`, `prop_closing_keep`.
+- Bảng và điểm đóng: `prop_table_get`, `prop_closing_get`, `prop_close`, `prop_reopen`, `prop_closing_keep`, `prop_closing_restore` (Hoàn tác, theo `restore_closing` của P-M91).
 - Tạo mệnh đề kèm đáp án, người tham gia và lượt đầu trong **một** lệnh, một giao dịch. Trùng câu hỏi trả ID mệnh đề đã có.
 
 ## Miền hỗ trợ

@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `src-tauri/src/timeline.rs` | dòng 1–118 | 1–118 | 272 |
 | 2 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 18–110 | 18–110 | 276 |
-| 3 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 86–101 | 86–101 | 426 |
+| 3 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 86–101 | 86–101 | 456 |
 | 4 | `docs/phieu/P-M90-su-kien-va-moc-goc-cua-truyen.md` | dòng 30–75 | 30–75 | 1.043 |
 
 ## Mục tiêu
@@ -24,7 +24,7 @@ Cửa sổ thật tạo lịch từ mẫu, đổi một ngày thành 20 giờ, g
 
 ## Phạm vi sửa
 
-`src-tauri/src/calendar.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m05_cal/` chỉ thêm kiểu Req, Res; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+`src-tauri/src/calendar.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m05_cal/` thêm kiểu Req, Res và hàm đặt lại bản chụp lịch; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
 
 ## Hợp đồng
 
@@ -32,6 +32,7 @@ Cửa sổ thật tạo lịch từ mẫu, đổi một ngày thành 20 giờ, g
 - Lịch: `cal_list`, `cal_get`, `cal_template_list`, `cal_create`, `cal_update`, `cal_rebuild`, `cal_removal_preview`, `cal_remove`, `cal_restore`, `cal_convert`.
 - Giờ của cảnh: `cal_scene_time_list`, `cal_scene_time_set`, `cal_scene_time_clear`.
 - Sự kiện và mốc gốc: `cal_event_*`, `cal_origin_get`, `cal_origin_set`; TL ghi đủ tên theo hàm của [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) khi mở phiếu.
+- `cal_rebuild` trả bản chụp mẫu, bậc, tên gọi trước đó; `cal_rebuild_undo` đặt lại đúng bản chụp trong một giao dịch, lịch đã đổi sau đó thì `conflict.state` (TL 29/12). Tên lịch, tên bậc trống: `input.invalid`, `required`.
 - `cal_convert` nhận tối đa 500 mốc hai chiều, để màn không tự quy đổi.
 - Lỗi nhập trả đúng trường và lý do của lõi.
 
@@ -49,6 +50,7 @@ Cửa sổ thật tạo lịch từ mẫu, đổi một ngày thành 20 giờ, g
 ## Nghiệm thu
 
 - [ ] Mỗi lệnh một ca qua IPC thật; ca tính năng tắt theo hai công tắc `tl.world`, `tl.cal`.
+- [ ] Chỉnh số, dựng lại từ mẫu, hoàn tác: mọi bậc, tên gọi như trước.
 - [ ] Số lẻ và số lớn đi qua JSON không đổi giá trị.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
