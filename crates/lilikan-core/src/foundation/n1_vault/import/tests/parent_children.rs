@@ -818,7 +818,6 @@ mod same_parent;
 #[test]
 fn preview_text_with_session_checkpoint() {
     let package = Package::new();
-    let (target, _) = package.target(true, false);
     let story = package.codec.records[0].source_id;
     for checkpoint in [false, true] {
         if checkpoint {
@@ -829,27 +828,40 @@ fn preview_text_with_session_checkpoint() {
             }).unwrap();
         }
         let path = capture(&package.source, story, &CodecRegistry::default());
-        let p = basic_preview(&target, &path).unwrap();
-        assert_eq!(p.items.len(), 1, "{:?}", p.items);
-        let chapter = &p.items[0];
-        assert_eq!(chapter.kind, "chapter");
-        assert!(chapter.local_utc_ms.is_some() && chapter.incoming_utc_ms.is_some());
-        assert!(chapter.take_incoming_allowed);
-        let req = ImportRequest {
-            decisions: BTreeMap::from([(chapter.id, ImportDecision::KeepLocal)]),
-            allow_partial: false,
-        };
-        let result = receive(
-            &target,
-            &path,
-            Uuid::new_v4(),
-            &RestoreCodecRegistry::default(),
-            &req,
-        )
-        .unwrap();
-        assert_eq!(
-            result.status.receipt.unwrap()["unresolved_items"],
-            json!([])
-        );
+        for keep in [true, false] {
+            let (target, _) = package.target(true, false);
+            let p = basic_preview(&target, &path).unwrap();
+            assert_eq!(p.items.len(), 1, "{:?}", p.items);
+            let chapter = &p.items[0];
+            assert_eq!(chapter.kind, "chapter");
+            assert!(chapter.local_utc_ms.is_some() && chapter.incoming_utc_ms.is_some());
+            assert!(chapter.take_incoming_allowed);
+
+            let req = ImportRequest {
+                decisions: keep
+                    .then_some((chapter.id, ImportDecision::KeepLocal))
+                    .into_iter()
+                    .collect(),
+                allow_partial: false,
+            };
+            let result = receive(
+                &target,
+                &path,
+                Uuid::new_v4(),
+                &RestoreCodecRegistry::default(),
+                &req,
+            )
+            .unwrap();
+            let report = result.status.receipt.unwrap();
+            let pending = report["unresolved_items"].as_array().unwrap();
+            assert_eq!(pending.is_empty(), keep);
+            if !keep {
+                let key = format!(
+                    "doc_head:{}",
+                    json!({"context_id":package.doc.context_id.0,"doc_id":package.doc.doc_id.0})
+                );
+                assert!(pending.iter().any(|i| i["item_key"] == key), "{pending:?}");
+            }
+        }
     }
 }

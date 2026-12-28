@@ -339,27 +339,43 @@ fn story_package_does_not_pull_a_library_draft_into_two_places() {
 // Nghiệm thu P-A64 ca 11: không đặt nhãn thay cho bản thảo chưa có tên.
 #[test]
 fn preview_untitled_draft() {
-    let draft = Draft::new();
-    draft
-        .vault()
-        .write(DbFile::Workspace, |tx| {
-            tx.execute(
-                "UPDATE docs SET title='' WHERE doc_id=?1",
-                [draft.source.doc_id.to_bytes()],
-            )?;
-            Ok(())
-        })
-        .unwrap();
-    let package = capture_library_item(
-        draft.vault(),
-        &draft.fixture.root.join("untitled"),
-        draft.source.doc_id.0,
-    );
-    draft.write(draft.source, "Bản mới");
-    let p = basic_preview(&draft.fixture, &package).unwrap();
-    assert_eq!(p.items.len(), 1);
-    assert_eq!(p.items[0].kind, "doc");
-    assert!(p.items[0].title.is_none());
-    assert!(p.items[0].local_utc_ms.is_some() && p.items[0].incoming_utc_ms.is_some());
-    assert!(p.items[0].take_incoming_allowed);
+    for keep in [true, false] {
+        let draft = Draft::new();
+        draft
+            .vault()
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "UPDATE docs SET title='' WHERE doc_id=?1",
+                    [draft.source.doc_id.to_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let package = capture_library_item(
+            draft.vault(),
+            &draft.fixture.root.join("untitled"),
+            draft.source.doc_id.0,
+        );
+        draft.write(draft.source, "Bản mới");
+        let p = basic_preview(&draft.fixture, &package).unwrap();
+        assert_eq!(p.items.len(), 1);
+        assert_eq!(p.items[0].kind, "doc");
+        assert!(p.items[0].title.is_none());
+        assert!(p.items[0].local_utc_ms.is_some() && p.items[0].incoming_utc_ms.is_some());
+        assert!(p.items[0].take_incoming_allowed);
+        assert_eq!(p.items[0].id, draft.source.doc_id.0);
+        let job = draft
+            .import(&package, keep.then_some(ImportDecision::KeepLocal))
+            .unwrap();
+        let report = draft.vault().job_status(job).unwrap().receipt.unwrap();
+        let pending = report["unresolved_items"].as_array().unwrap();
+        assert_eq!(pending.is_empty(), keep);
+        if !keep {
+            let key = format!(
+                "doc_head:{}",
+                json!({"context_id":draft.source.context_id.0,"doc_id":draft.source.doc_id.0})
+            );
+            assert!(pending.iter().any(|i| i["item_key"] == key), "{pending:?}");
+        }
+    }
 }

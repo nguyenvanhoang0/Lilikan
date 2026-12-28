@@ -1266,3 +1266,39 @@ fn review_relink_reopen() {
         })
         .unwrap();
 }
+
+#[test]
+fn a64_scene_settled_by_keeping_chapter() {
+    for omitted in [None, Some("chapter"), Some("tl_scene")] {
+        let s = Setup::new(false, false, false);
+        s.save(&[("p0", "Mở đầu."), ("p1", INSERTED)]);
+        let preview = s.preview();
+        assert_eq!(preview.items.len(), 2);
+        let scene = preview
+            .items
+            .iter()
+            .find(|item| item.id == s.scene)
+            .unwrap();
+        assert_eq!(scene.settled_by_keeping, [s.target.doc_id.0]);
+        let choices: Vec<_> = preview
+            .items
+            .iter()
+            .filter(|item| Some(item.kind.as_str()) != omitted)
+            .map(|item| (item.id, ImportDecision::KeepLocal))
+            .collect();
+        assert_eq!(choices.len(), 2 - usize::from(omitted.is_some()));
+        let job = Uuid::new_v4();
+        super::round_one::apply(&s.dest, &s.package, job, &choices).unwrap();
+        let receipt = s.dest.job_status(job).unwrap().receipt.unwrap();
+        let pending = receipt["unresolved_items"].as_array().unwrap();
+        if omitted == Some("chapter") {
+            let key = format!(
+                "doc_head:{}",
+                json!({"context_id":s.target.context_id.0,"doc_id":s.target.doc_id.0})
+            );
+            assert!(pending.iter().any(|i| i["item_key"] == key), "{pending:?}");
+        } else {
+            assert!(pending.is_empty(), "{pending:?}");
+        }
+    }
+}

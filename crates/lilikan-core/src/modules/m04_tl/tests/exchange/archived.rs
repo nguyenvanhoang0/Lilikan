@@ -564,7 +564,6 @@ fn preview_archive(v: &Vault, p: &Path) -> crate::foundation::n1_vault::import::
 fn preview_archive_directions() {
     let c = Case::new();
     let live = c.package();
-    let dest = c.restore(&live).unwrap();
     shelve_arc(&c);
     shelve_scene(&c, c.scene);
     let archived = c.package();
@@ -572,21 +571,36 @@ fn preview_archive_directions() {
     let new = preview_archive(empty.vault(), &archived);
     assert!(new.items.is_empty());
     assert_eq!(new.same_count, 0);
-    let active = preview_archive(&dest, &archived);
-    assert_eq!(active.items.len(), 2, "{:?}", active.items);
-    let decisions = [
-        (c.arc, ImportDecision::KeepLocal),
-        (c.scene, ImportDecision::KeepLocal),
-    ];
-    for (id, _) in decisions {
-        assert!(active.items.iter().any(|i| i.id == id));
+    for omitted in [None, Some(c.arc), Some(c.scene)] {
+        let dest = c.restore(&live).unwrap();
+        let active = preview_archive(&dest, &archived);
+        assert_eq!(active.items.len(), 2, "{:?}", active.items);
+        for id in [c.arc, c.scene] {
+            assert!(
+                active
+                    .items
+                    .iter()
+                    .any(|i| i.id == id && !i.identity_conflict)
+            );
+        }
+        let decisions = active
+            .items
+            .iter()
+            .filter(|i| Some(i.id) != omitted)
+            .map(|i| (i.id, ImportDecision::KeepLocal))
+            .collect::<Vec<_>>();
+        let job = Uuid::new_v4();
+        apply(&dest, &archived, job, &decisions).unwrap();
+        let report = receipt(&dest, job);
+        let pending = report["unresolved_items"].as_array().unwrap();
+        assert_eq!(pending.len(), usize::from(omitted.is_some()), "{pending:?}");
+        if let Some(id) = omitted {
+            assert_eq!(
+                pending[0]["item_key"],
+                format!("object:{}", serde_json::json!({"object_id":id}))
+            );
+        }
     }
-    let job = Uuid::new_v4();
-    apply(&dest, &archived, job, &decisions).unwrap();
-    assert_eq!(
-        receipt(&dest, job)["unresolved_items"],
-        serde_json::json!([])
-    );
     let reverse = preview_archive(&c.f.vault, &live);
     assert!(reverse.items.is_empty(), "{:?}", reverse.items);
     assert_eq!(reverse.same_count, new.new_count);

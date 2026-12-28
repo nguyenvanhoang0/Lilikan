@@ -801,23 +801,13 @@ mod copy_rules;
 fn preview_counts_and_decisions_agree() {
     let source = Fixture::new();
     let s = story(&source);
-    let target = receiver();
     let codecs = RestoreCodecRegistry::default();
     let capture_story = || capture(&source, s, &CodecRegistry::default());
     let mut chapters = Vec::new();
+    let mut base = None;
     for i in 0..137 {
         if i == 123 {
-            let base = capture_story();
-            let empty = basic_preview(&target, &base).unwrap();
-            assert_eq!(empty.new_count, 124);
-            receive(
-                &target,
-                &base,
-                Uuid::new_v4(),
-                &codecs,
-                &ImportRequest::default(),
-            )
-            .unwrap();
+            base = Some(capture_story());
         }
         let c = lib_chapter_create(
             source.vault(),
@@ -843,18 +833,34 @@ fn preview_counts_and_decisions_agree() {
         chapters.push(c);
     }
     let path = capture_story();
-    target
-        .vault()
-        .write(DbFile::Workspace, |tx| {
-            for c in &chapters[..3] {
-                tx.execute(
-                    "UPDATE chapters SET title='Local' WHERE chapter_id=?1",
-                    [c.chapter_id.0.as_bytes()],
-                )?;
-            }
-            Ok(())
-        })
+    let base = base.unwrap();
+    let empty = basic_preview(&receiver(), &base).unwrap();
+    assert_eq!(empty.new_count, 124);
+    let prepare = || {
+        let target = receiver();
+        receive(
+            &target,
+            &base,
+            Uuid::new_v4(),
+            &codecs,
+            &ImportRequest::default(),
+        )
         .unwrap();
+        target
+            .vault()
+            .write(DbFile::Workspace, |tx| {
+                for c in &chapters[..3] {
+                    tx.execute(
+                        "UPDATE chapters SET title='Local' WHERE chapter_id=?1",
+                        [c.chapter_id.0.as_bytes()],
+                    )?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        target
+    };
+    let mut conflict_revision = None;
     // Giữ nguyên bản máy bất biến. Sửa tải của đúng một revision trong gói thử.
     let header: PackageManifest = serde_json::from_value(manifest(&path)).unwrap();
     for file in header
@@ -866,6 +872,7 @@ fn preview_counts_and_decisions_agree() {
         for line in fs::read_to_string(path.join(&file.path)).unwrap().lines() {
             let mut row: Value = serde_json::from_str(line).unwrap();
             if row["kind"] == "doc_revision" && row["doc_id"] == json!(chapters[3].doc_id.0) {
+                conflict_revision = Some(row["id"].clone());
                 row["saved_utc_ms"] = json!(999);
             }
             serde_json::to_writer(&mut bytes, &row).unwrap();
@@ -873,38 +880,51 @@ fn preview_counts_and_decisions_agree() {
         }
         rewrite(&path, &file.path, "records", &bytes);
     }
-    let preview = basic_preview(&target, &path).unwrap();
-    assert_eq!(
-        (preview.new_count, preview.same_count, preview.items.len()),
-        (14, 120, 4)
+    let revision_key = format!(
+        "doc_revision:{}",
+        json!({"revision_id":conflict_revision.unwrap()})
     );
-    let mut req = ImportRequest::default();
-    for (index, item) in preview.items.iter().enumerate() {
-        assert_eq!(item.id, chapters[index].chapter_id.0);
-        assert_eq!(item.chapter_no, Some(index as i64 + 1));
-        assert!(!item.take_incoming_allowed);
-        assert_eq!(item.identity_conflict, index == 3);
-        if index < 3 {
-            assert_eq!((item.local_utc_ms, item.incoming_utc_ms), (None, None));
-            req.decisions.insert(item.id, ImportDecision::KeepLocal);
-            let receipt = receive(&target, &path, Uuid::new_v4(), &codecs, &req)
-                .unwrap()
-                .status
-                .receipt
-                .unwrap();
-            let pending = receipt["unresolved_items"].as_array().unwrap();
+    let choices = chapters[..3]
+        .iter()
+        .map(|c| c.chapter_id.0)
+        .collect::<Vec<_>>();
+    // Giữ đủ trước. Mỗi lần bỏ đúng một lựa chọn trên bản đích dựng lại từ cùng gói nền.
+    for omitted in std::iter::once(None).chain(choices.iter().copied().map(Some)) {
+        let target = prepare();
+        let preview = basic_preview(&target, &path).unwrap();
+        assert_eq!(
+            (preview.new_count, preview.same_count, preview.items.len()),
+            (14, 120, 4)
+        );
+        let mut req = ImportRequest::default();
+        for (index, item) in preview.items.iter().enumerate() {
+            assert_eq!(item.id, chapters[index].chapter_id.0);
+            assert_eq!(item.chapter_no, Some(index as i64 + 1));
+            assert!(!item.take_incoming_allowed);
+            assert_eq!(item.identity_conflict, index == 3);
+            if !item.identity_conflict {
+                assert_eq!((item.local_utc_ms, item.incoming_utc_ms), (None, None));
+                if Some(item.id) != omitted {
+                    req.decisions.insert(item.id, ImportDecision::KeepLocal);
+                }
+            }
+        }
+        let receipt = receive(&target, &path, Uuid::new_v4(), &codecs, &req)
+            .unwrap()
+            .status
+            .receipt
+            .unwrap();
+        let pending = receipt["unresolved_items"].as_array().unwrap();
+        let (identity, regular): (Vec<_>, Vec<_>) = pending
+            .iter()
+            .partition(|v| v["outcome"]["detail"]["kind"] == "identity");
+        assert_eq!(identity.len(), 1, "{pending:?}");
+        assert_eq!(identity[0]["item_key"], revision_key);
+        assert_eq!(regular.len(), usize::from(omitted.is_some()), "{pending:?}");
+        if let Some(id) = omitted {
             assert_eq!(
-                pending
-                    .iter()
-                    .filter(|v| v["outcome"]["detail"]["kind"] != "identity")
-                    .count(),
-                2 - index,
-                "{pending:?}"
-            );
-            assert!(
-                pending
-                    .iter()
-                    .any(|v| v["outcome"]["detail"]["kind"] == "identity")
+                regular[0]["item_key"],
+                format!("chapter:{}", json!({"chapter_id":id}))
             );
         }
     }
@@ -913,42 +933,56 @@ fn preview_counts_and_decisions_agree() {
 // Nghiệm thu P-A64 ca 13: cấu hình có quyết định theo Truyện.
 #[test]
 fn preview_feature_change() {
-    let f = Fixture::new();
-    f.initialize_vault_id();
-    let s = story(&f);
-    f.vault().write(DbFile::Workspace,|tx|{
+    for keep in [true, false] {
+        let f = Fixture::new();
+        f.initialize_vault_id();
+        let s = story(&f);
+        f.vault().write(DbFile::Workspace,|tx|{
         tx.execute("INSERT INTO feature_overrides (target_id,target_kind,feature_key,enabled,pinned,updated_utc_ms) VALUES (?1,'story','m07.props',0,0,10)",[s.as_bytes()])?;
         Ok(())
     }).unwrap();
-    let path = capture(&f, s, &CodecRegistry::default());
-    f.vault()
-        .write(DbFile::Workspace, |tx| {
-            tx.execute("UPDATE feature_overrides SET enabled=1", [])?;
-            Ok(())
-        })
-        .unwrap();
-    let p = basic_preview(&f, &path).unwrap();
-    assert_eq!(p.items.len(), 1);
-    assert_eq!(p.items[0].id, s);
-    assert!(p.items[0].take_incoming_allowed);
-    let req = ImportRequest {
-        decisions: BTreeMap::from([(s, ImportDecision::KeepLocal)]),
-        allow_partial: false,
-    };
-    assert_eq!(
-        receive(
+        let path = capture(&f, s, &CodecRegistry::default());
+        f.vault()
+            .write(DbFile::Workspace, |tx| {
+                tx.execute("UPDATE feature_overrides SET enabled=1", [])?;
+                Ok(())
+            })
+            .unwrap();
+        let p = basic_preview(&f, &path).unwrap();
+        assert_eq!(p.items.len(), 1);
+        assert_eq!(p.items[0].id, s);
+        assert!(p.items[0].take_incoming_allowed);
+
+        let req = ImportRequest {
+            decisions: keep
+                .then_some((p.items[0].id, ImportDecision::KeepLocal))
+                .into_iter()
+                .collect(),
+            allow_partial: false,
+        };
+        let report = receive(
             &f,
             &path,
             Uuid::new_v4(),
             &RestoreCodecRegistry::default(),
-            &req
+            &req,
         )
         .unwrap()
         .status
         .receipt
-        .unwrap()["unresolved_items"],
-        json!([])
-    );
+        .unwrap();
+        let pending = report["unresolved_items"].as_array().unwrap();
+        assert_eq!(pending.len(), usize::from(!keep));
+        if !keep {
+            assert_eq!(
+                pending[0]["item_key"],
+                format!(
+                    "feature_override:{}",
+                    json!({"target_id":s,"feature_key":"m07.props"})
+                )
+            );
+        }
+    }
 }
 
 // Nghiệm thu P-A64 ca 9: lô không có bộ đọc không làm tăng số mục.

@@ -1286,50 +1286,54 @@ fn restores_custom_type_catalog() {
 // Nghiệm thu P-M34 ca 16: quyết định giữ kho chỉ khi tác giả chọn.
 #[test]
 fn import_conflict_receipt_requires_explicit_keep_local() {
-    let source = Fixture::new();
-    let a = source.story();
-    let b = source.story();
-    let library = source.library();
-    source.write(|tx| {
-        profile(tx, library, H, "Bản kho")?;
-        add_shared_ref(tx, a, H, "wiki_profile", 1)?;
-        add_shared_ref(tx, b, H, "wiki_profile", 1)
-    });
-    let path = source.capture(a, &Wire(vec![base(library, H, "Bản gói")]));
-    let preview = preview(&source, &path);
-    // Nghiệm thu P-A64 ca 5: cả hai Truyện dùng hồ sơ.
-    let item = preview.items.iter().find(|i| i.id == H).unwrap();
-    assert_eq!(item.title.as_deref(), Some("Bản gói"));
-    assert_eq!(item.using_stories.len(), 2);
-    assert!(item.using_stories.iter().any(|s| s.id == a));
-    assert!(item.using_stories.iter().any(|s| s.id == b));
-    assert!(!item.take_incoming_allowed);
-    assert!(
-        preview
-            .matches
-            .iter()
-            .any(|m| m.id == H && m.using_stories.contains(&b))
-    );
-    let unresolved = source.import(&path, None).unwrap();
-    let kept = source
-        .import(&path, Some(ImportDecision::KeepLocal))
-        .unwrap();
-    assert!(
-        unresolved.to_string().contains("conflict.state"),
-        "{unresolved}"
-    );
-    let count = source.read(|db| {
-        db.query_row(
-            "SELECT count(*) FROM op_item_results WHERE item_key=?1 AND result='keep_local'",
-            [format!("m02_wiki:{H}")],
-            |row| row.get::<_, i64>(0),
-        )
-    });
-    assert_eq!(count, 1, "{kept}");
-    assert_eq!(
-        source.count("SELECT count(*) FROM wiki_profiles WHERE title='Bản kho'"),
-        1
-    );
+    for keep in [true, false] {
+        let source = Fixture::new();
+        let a = source.story();
+        let b = source.story();
+        let library = source.library();
+        source.write(|tx| {
+            profile(tx, library, H, "Bản kho")?;
+            add_shared_ref(tx, a, H, "wiki_profile", 1)?;
+            add_shared_ref(tx, b, H, "wiki_profile", 1)
+        });
+        let path = source.capture(a, &Wire(vec![base(library, H, "Bản gói")]));
+        let preview = preview(&source, &path);
+        // Nghiệm thu P-A64 ca 5: cả hai Truyện dùng hồ sơ.
+        let item = preview.items.iter().find(|i| i.id == H).unwrap();
+        assert_eq!(item.title.as_deref(), Some("Bản gói"));
+        assert_eq!(item.using_stories.len(), 2);
+        assert!(item.using_stories.iter().any(|s| s.id == a));
+        assert!(item.using_stories.iter().any(|s| s.id == b));
+        assert!(!item.take_incoming_allowed);
+        assert!(
+            preview
+                .matches
+                .iter()
+                .any(|m| m.id == H && m.using_stories.contains(&b))
+        );
+
+        let kept = source
+            .import(&path, keep.then_some(ImportDecision::KeepLocal))
+            .unwrap();
+        let pending = kept["unresolved_items"].as_array().unwrap();
+        assert_eq!(pending.len(), usize::from(!keep));
+        if !keep {
+            assert_eq!(pending[0]["item_key"], format!("m02_wiki:{H}"));
+            assert_eq!(pending[0]["outcome"]["code"], "conflict.state");
+        }
+        let count = source.read(|db| {
+            db.query_row(
+                "SELECT count(*) FROM op_item_results WHERE item_key=?1 AND result='keep_local'",
+                [format!("m02_wiki:{H}")],
+                |row| row.get::<_, i64>(0),
+            )
+        });
+        assert_eq!(count, i64::from(keep), "{kept}");
+        assert_eq!(
+            source.count("SELECT count(*) FROM wiki_profiles WHERE title='Bản kho'"),
+            1
+        );
+    }
 }
 
 // Nghiệm thu P-M34 theo TL: hồ sơ đứng trước danh mục trong lô nhập.
