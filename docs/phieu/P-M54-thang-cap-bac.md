@@ -66,7 +66,7 @@ Tác giả tạo hệ «Cảnh giới tu luyện» cho Nhân vật với ba bậ
 | 21 | Tra tại Chương đang Lưu trữ hoặc cảnh chưa có bản văn | `notfound.object` |
 | 22 | Giữ bậc ở cảnh dự kiến chưa có bản văn, rồi gắn cảnh vào Chương 5 | Ghi được, ban đầu uncertain, sau khi gắn tra Chương 7 ra bậc đó |
 | 23 | Tạo hệ gửi lại cùng và khác nội dung, đặt danh sách trùng ID hoặc tên trống | Cùng ID hoặc `conflict.state` khi đổi nội dung, danh sách lỗi trả `input.invalid` ở `ranks` |
-| 24 (khi #731 đã gộp) | Gộp hồ sơ chỉ có lần giữ, không có quan hệ nào | Lần giữ sang đích, hoàn tác trả lại |
+| 24 (#731 đã gộp) | Gộp hồ sơ chỉ có lần giữ, không có quan hệ nào | Lần giữ sang đích, hoàn tác trả lại |
 
 ## Phạm vi sửa
 
@@ -94,7 +94,7 @@ MHT-02, MHT-05, MHT-06. Hệ tới 100 bậc, hồ sơ tới 200 lần giữ (m�
 
 ## Nghiệm thu
 
-- [ ] Hai mươi ba ca của Bảng ca đạt, đỏ trước khi sửa. P-M57 đã gộp thì thêm ca gộp ở Hợp đồng.
+- [ ] Hai mươi bốn ca của Bảng ca và ca gộp ở Hợp đồng đạt, đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -103,14 +103,14 @@ Cây kỹ năng (P-M55); codec gói (8A-6); giao diện.
 
 ## Bàn giao
 
-- Đã đọc 6/6 mục bước + 11/11 mục phiếu. Đọc thêm quyết định TL #8024774827, báo cáo vòng 1, trạng thái #731 và #753 để kiểm ca gộp và số migration. Đối chiếu mã và bộ thử M3 với B1.
-- Đã xong đến 027e5aa3. Mốc unknown ở đầu. Chỉ ưu tiên cảnh khi trùng vị trí đã biết. Mốc mất vị trí đứng cuối theo riêng holding_id. Mã bậc mới là UUID do bên gọi cấp, mã chữ cũ vẫn đọc và giữ được. Trùng ID hoặc tên trống báo input.invalid ở ranks. Ca 19–23 kiểm cả hai thứ tự ID, chuyển hướng, mốc không có vị trí, gắn cảnh vào Chương 5 và gửi lại.
-- Kiểm đỏ thực thi tại 2f949354 bằng `cargo test -p lilikan-core --lib direct::ranks`. 26 xanh, 4 đỏ. mixed_unplaced trả 200… trước 100… khi Chương 5 đang Lưu trữ và Timeline tắt. duplicate_id và blank_name trả sai trường, malformed_id nhận mã không phải UUID. Sau sửa 30/30 xanh.
-- Bằng chứng trước vòng 1. Trên 0003, holding_constraints đỏ ở trùng Chương, trùng unknown, rời hệ, khóa ngoại và cột biên (ca 2, 3, 11, 17), upgrades_rank_holdings đỏ vì rank_id NOT NULL. Trên bản triển khai đầu, retry trả input.invalid thay vì conflict.state khi đổi hồ sơ (ca 14), retry_create sinh hai ID. Các ca chỉ lỗi biên dịch vì thiếu API chưa tính đỏ thực thi. Giữ trống ô tương ứng.
-- Đạt fmt, Clippy mọi đích, cargo test (2.125 đạt, 4 bỏ qua), kiem_tra.py, kiem_hop_dong.py, mọi tools/check_*.py và ba lệnh pnpm. Tự kiểm L2 đã rà quyết định, sửa ở khóa sắp xếp và kiểm đầu vào chung, chưa thấy thiếu hành vi đã chốt.
-- Còn mở ca 24 nếu #731 gộp trước. Nếu #753 gộp trước, đổi số migration theo thứ tự trên main. Không đổi hạng phiếu trong lượt sửa.
-- Tiêu hao 2 phiên. Không có số đo hạn mức 5 giờ và ngữ cảnh đỉnh.
+- Đã đọc 5/5 mục bước tiếp tục + 11/11 mục phiếu. Đọc thêm yêu cầu TL 24–28/12, P-M57 bất biến 2–4, 6 và hợp đồng nhật ký, profile_merge.rs, đoạn gọi và hoàn tác điểm nối của M2 trong lifecycle.rs để kiểm cách lưu và trả lỗi. Đọc direct/merge.rs và tests/migration.rs của M3 để sửa sau rebase.
+- Đã xong ở e5d963cb trên main 27f61aea, giữ kết quả duplicates của P-M82. Giữ đủ mô-đun thử hai bên. Migration 0005 nâng từ 0004, giữ hàng cũ, khóa và chỉ mục. Sổ chủ sinh lại không đổi. Khi gộp, chuyển cả lần giữ và lần rời hệ dù không có quan hệ. Trùng đúng mốc thì giữ hàng đích, hàng nguồn ở lại và vào needs_review. Hoàn tác kiểm ảnh sau gộp, giữ hàng mới ở đích và đọc được nhật ký mảng cũ.
+- Kiểm đỏ thực thi ca 24 tại 18ad9f12 trước rebase (nay là 2b997a95) bằng `cargo test -p lilikan-core --lib direct::ranks::merge`. Ba ca đỏ vì đích thiếu hàng, needs_review rỗng và không có nhật ký. Nhật ký cũ xanh. Sau sửa 156/156 ca M3 đạt, gồm cả bốn ca gộp và nâng 0004 → 0005.
+- Bằng chứng đỏ trước đó gồm ràng buộc SQLite (2, 3, 11, 17), gửi lại (14, 23), thứ tự mốc mất vị trí (B1), ID trùng, tên trống và ID sai (23). Giữ trống ô yêu cầu đỏ toàn bảng vì các ca chỉ lỗi biên dịch do thiếu API chưa chứng minh đỏ thực thi.
+- Kiểm trước khi cập nhật P-M82 đạt fmt, Clippy, cargo test (3.031 đạt, 7 bỏ qua) và ba lệnh pnpm. Kiểm sau rebase trên PR. Đạt kiem_tra.py, kiem_hop_dong.py và mọi tools/check_*.py.
+- Còn mở duyệt lại phần gộp và migration theo TL. Tự kiểm đã rà quyết định, sửa ở điểm nối và khóa duy nhất dùng chung, chưa thấy thiếu hành vi đã chốt.
+- Tiêu hao 3 phiên. Không có số đo hạn mức 5 giờ và ngữ cảnh đỉnh.
 
 **Câu hỏi cho chủ dự án**
 
-Không có câu hỏi mới. Các lựa chọn trước đã được chốt ngày 24/12.
+Không có câu hỏi mới.
