@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** bảng câu trả lời, màn Mệnh đề.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 3, 9, 10.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M86](P-M86-codec-goi-menh-de.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
+- **Cần có trước** [P-M92](P-M92-hop-dong-doc-prop-v1.md), [P-M86](P-M86-codec-goi-menh-de.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
 
@@ -41,16 +41,19 @@ Trước Chương 1, Ông Sáu đã biết lá thư ở đâu. Tác giả ghi l�
 | 7 | Kho cũ có mệnh đề, lượt, lượt mất cảnh | migration giữ nguyên |
 | 8 | Sao lưu, phục hồi có lượt Nền | như cũ |
 | 9 | Chuyển điểm bắt đầu về Nền rồi ghi lượt Nền; chuyển từ Chương 1 tới Chương 3 khi có lượt ở Chương 2 | được; `conflict.state` |
+| 10 | Mệnh đề đóng ở Chương 3, dời điểm bắt đầu tới Chương 5 | `conflict.state`, không đổi gì |
+| 11 | Đọc `prop.v1` một mệnh đề Nền: thẻ; lọc «tới Chương 5»; lọc «từ Chương 2» | `before_story`; khớp; chỉ khớp nếu có lượt khác trong khoảng |
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/workspace/m06_prop/` (một migration mới dựng lại tám bảng: `prop_propositions`, `prop_turns` và sáu bảng trỏ tới chúng là `prop_answers`, `prop_participants`, `prop_pins`, `prop_endpoints`, `prop_turn_people`, `prop_closings`), `crates/lilikan-core/src/modules/m06_prop/` gồm codec, bộ thử.
+`docs/phat-trien/sqlite/workspace/m06_prop/` (một migration mới dựng lại tám bảng: `prop_propositions`, `prop_turns` và sáu bảng trỏ tới chúng là `prop_answers`, `prop_participants`, `prop_pins`, `prop_endpoints`, `prop_turn_people`, `prop_closings`), `crates/lilikan-core/src/modules/m06_prop/` gồm codec, bộ thử; `prop.v1` của [P-M92](P-M92-hop-dong-doc-prop-v1.md): `docs/phat-trien/hop-dong/doc/prop.v1.toml`, schema, bản giả, `contracts/prop.rs` (chỉ thêm mã, phiếu cho phép).
 
 ## Hợp đồng
 
 - Chỗ của mệnh đề và lượt có ba dạng: Nền, Chương, cảnh. Nền là không có cả hai ID, phân biệt với lượt mất chỗ bằng một cột riêng.
 - `create_proposition`, `create_turn`, `update_turn` nhận Nền; `answer_table` xếp Nền trước mọi đơn vị kể.
-- `set_proposition_start(op_id, id, seen, place)`: đổi điểm bắt đầu của mệnh đề đã có, từ chối `conflict.state` khi đã có lượt đứng trước chỗ mới. Nhờ vậy mệnh đề đã tạo ở Chương 1 chuyển về Nền được.
+- `set_proposition_start(op_id, id, seen, place)`: đổi điểm bắt đầu của mệnh đề đã có, từ chối `conflict.state` khi đã có lượt (kể cả đang tắt) hoặc chỗ đóng đứng trước chỗ mới. Nhờ vậy mệnh đề đã tạo ở Chương 1 chuyển về Nền được.
+- `prop.v1`: thêm `before_story` vào `start_kind`; lượt Nền khớp bộ lọc khoảng Chương khi khoảng không có đầu dưới; `answers_at` ở mọi chỗ đều tính lượt Nền.
 - Codec [P-M86](P-M86-codec-goi-menh-de.md) mang dạng mới; gói cũ đọc như trước.
 - Không đóng mệnh đề tại Nền. Khóa ngoại của `prop_closings` ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md)) trỏ tới `prop_propositions`: đổi tên bảng cha làm khóa ngoại của mọi bảng con chuyển theo bảng cũ, nên dựng lại đủ sáu bảng con, theo khuôn `0002_luot_va_nguoi.sql`, giữ nguyên từng hàng; `PRAGMA foreign_key_check` rỗng. Người làm dò lại danh sách bảng con ở DDL lúc bắt đầu.
 
@@ -68,7 +71,7 @@ Trước Chương 1, Ông Sáu đã biết lá thư ở đâu. Tác giả ghi l�
 
 ## Nghiệm thu
 
-- [ ] Đủ 8 ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M70](P-M70-luot-menh-de-mat-canh.md), [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
