@@ -53,6 +53,43 @@ impl PackageCodec for WikiPackageCodec {
 }
 
 impl RestoreCodec for WikiPackageCodec {
+    fn preview_metadata(
+        &self,
+        db: &Connection,
+        row: &Value,
+    ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
+        use rusqlite::OptionalExtension;
+        if row["kind"] != PROFILE_KIND {
+            return Ok(crate::foundation::n1_vault::import::ImportMetadata {
+                field_codes: Some(Default::default()),
+                ..Default::default()
+            });
+        }
+        let Some(id) = row["id"]
+            .as_str()
+            .and_then(|id| uuid::Uuid::parse_str(id).ok())
+        else {
+            return Ok(Default::default());
+        };
+        let local = db
+            .prepare_cached("SELECT updated_utc_ms FROM wiki_profiles WHERE profile_id=?1")?
+            .query_row([id.as_bytes()], |r| r.get(0))
+            .optional()?;
+        Ok(crate::foundation::n1_vault::import::ImportMetadata {
+            title: row["title"].as_str().map(str::to_owned),
+            incoming_utc_ms: row["updated_utc_ms"].as_i64(),
+            local_utc_ms: local,
+            field_codes: Some(
+                row["attributes"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|a| a["attribute_code"].as_str().map(str::to_owned))
+                    .collect(),
+            ),
+        })
+    }
+
     fn name(&self) -> &str {
         PackageCodec::name(self)
     }

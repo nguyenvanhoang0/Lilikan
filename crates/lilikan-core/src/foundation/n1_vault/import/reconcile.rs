@@ -68,6 +68,7 @@ pub(super) struct Reconciliation<'a> {
     kit_divergences: BTreeMap<Uuid, KitDivergence>,
     empty_incoming_kit_targets: Vec<(Uuid, &'static str)>,
     blocked_docs: BTreeSet<Uuid>,
+    pub(super) moved_docs: BTreeSet<Uuid>,
     changed_heads: BTreeMap<Uuid, BTreeSet<Uuid>>,
     reused_heads: BTreeMap<(Uuid, Uuid), ReusedHead>,
     working_heads: BTreeMap<(Uuid, Uuid), SourceWorkingHead>,
@@ -225,6 +226,7 @@ impl<'a> Reconciliation<'a> {
             kit_divergences: BTreeMap::new(),
             empty_incoming_kit_targets: Vec::new(),
             blocked_docs: BTreeSet::new(),
+            moved_docs: BTreeSet::new(),
             changed_heads: BTreeMap::new(),
             reused_heads: BTreeMap::new(),
             working_heads: BTreeMap::new(),
@@ -431,6 +433,7 @@ impl<'a> Reconciliation<'a> {
     /// Tính là đầu đã đổi để giữ bản kho; Lấy bản gói là dời ngược nên trả `conflict.state`.
     fn keep_moved_documents(&mut self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
         for doc in moved_documents(db, records, &self.library_aliases)? {
+            self.moved_docs.insert(doc);
             match self.doc_decision(doc) {
                 Some(ImportDecision::Copy) => continue,
                 Some(ImportDecision::TakeIncoming) => return Err(moved_conflict(doc)),

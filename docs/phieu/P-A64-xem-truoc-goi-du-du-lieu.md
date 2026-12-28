@@ -80,9 +80,9 @@ Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Đếm và gộp mục ở lõi
-- [ ] Tên, mốc sửa, lý do; chiếu ở adapter
+- [x] Ca đỏ theo Bảng ca
+- [x] Đếm và gộp mục ở lõi
+- [x] Tên, mốc sửa, lý do; chiếu ở adapter
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu

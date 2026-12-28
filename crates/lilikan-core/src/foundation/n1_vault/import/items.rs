@@ -1,0 +1,434 @@
+//! Mỗi quyết định nhập chỉ xuất hiện một lần trong bản xem trước.
+
+use uuid::Uuid;
+
+/// Truyện ở kho đang dùng một mục chung.
+#[derive(Debug, serde::Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct ImportStory {
+    /// ID ở kho.
+    pub id: Uuid,
+    /// Tên hiện tại.
+    pub title: String,
+}
+
+/// Hạn chế sao chép đầu tiên theo thứ tự của phép nhập.
+#[derive(Debug, serde::Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct ImportCopyBlock {
+    /// Loại cha bắt buộc.
+    pub parent_kind: String,
+    /// ID nguồn của cha.
+    pub parent_id: Uuid,
+    /// Tên cha trong gói nếu có.
+    pub parent_title: Option<String>,
+    /// Khóa lý do của codec hoặc Lưu trữ.
+    pub reason_key: String,
+}
+
+/// Mục cần quyết định hoặc phải giữ vì trùng định danh.
+#[derive(Debug, serde::Serialize, ts_rs::TS)]
+#[ts(export)]
+pub struct ImportItem {
+    /// Khóa gửi cho phép nhập.
+    pub id: Uuid,
+    /// Loại mục ở nguồn.
+    pub kind: String,
+    /// Tên từ gói, không tự đặt nhãn.
+    pub title: Option<String>,
+    /// Số chương đang hiển thị ở kho.
+    #[ts(type = "number | null")]
+    pub chapter_no: Option<i64>,
+    /// Các Truyện tham chiếu tại kho.
+    pub using_stories: Vec<ImportStory>,
+    /// Không được thay phiên bản trùng ID khác nội dung.
+    pub identity_conflict: bool,
+    /// Mốc sửa ở kho nếu biết.
+    #[ts(type = "number | null")]
+    pub local_utc_ms: Option<i64>,
+    /// Mốc sửa ở gói nếu biết.
+    #[ts(type = "number | null")]
+    pub incoming_utc_ms: Option<i64>,
+    /// Cha phải được sao chép cùng.
+    pub copy_blocked: Option<ImportCopyBlock>,
+    /// Mọi dòng lệch đều có thể lấy từ gói.
+    pub take_incoming_allowed: bool,
+    /// Các Doc cần giữ để hết khác biệt.
+    pub settled_by_keeping: Vec<Uuid>,
+}
+
+use super::{
+    ImportComparison, ImportConflict, ImportCopyRestriction, ImportLocalState, ImportMatch,
+    RestoreCodecRegistry,
+    reconcile::{ImportRows, Reconciliation},
+    records::{CompareRows, Match, is_config_kind},
+};
+use crate::{
+    common::error::AppError,
+    foundation::n1_vault::{
+        object_registry::{owner_for_kind, read_object},
+        package::{PackageScope, identity::record_uuid as uuid},
+    },
+};
+use rusqlite::{Connection, OptionalExtension};
+use serde_json::Value;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Dữ liệu hiển thị mà chỉ codec chủ sở hữu mới đọc được.
+#[derive(Default)]
+pub struct ImportMetadata {
+    /// Mã trường của mục, dùng để gắn xung đột. Bỏ trống nếu codec chỉ báo theo lô.
+    pub field_codes: Option<BTreeSet<String>>,
+    /// Tên ở nguồn.
+    pub title: Option<String>,
+    /// Mốc sửa trong kho.
+    pub local_utc_ms: Option<i64>,
+    /// Mốc sửa trong gói.
+    pub incoming_utc_ms: Option<i64>,
+}
+
+#[derive(Default)]
+pub(super) struct Summary {
+    pub(super) story_title: Option<String>,
+    pub(super) new_count: usize,
+    pub(super) same_count: usize,
+    pub(super) items: Vec<ImportItem>,
+}
+
+#[derive(Default)]
+struct Difference {
+    identity: bool,
+    field_conflict: bool,
+    blocked: bool,
+    times: Option<(i64, i64)>,
+}
+
+type Changes = BTreeMap<Uuid, Difference>;
+
+pub(super) struct PreviewRows<'a> {
+    pub(super) rows: ImportRows<'a>,
+    pub(super) scope: PackageScope,
+    pub(super) matches: &'a [ImportMatch],
+    pub(super) restrictions: &'a [ImportCopyRestriction],
+    pub(super) conflicts: &'a [ImportConflict],
+    pub(super) blocked_children: BTreeSet<Uuid>,
+}
+
+fn title(row: &Value) -> Option<String> {
+    row["title"]
+        .as_str()
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+}
+
+// Cùng thứ tự với N2 read_chapters. Đếm trên toàn ngữ cảnh trước khi lọc mục lệch.
+fn chapter_order(db: &Connection, context: Uuid) -> Result<Vec<(Uuid, Option<i64>)>, AppError> {
+    let mut stmt=db.prepare_cached(
+        "SELECT c.chapter_id, CASE k.numbering
+          WHEN 'main_seq' THEN COUNT(*) FILTER (WHERE k.numbering='main_seq') OVER story
+          WHEN 'own_seq' THEN COUNT(*) OVER kind END
+         FROM chapter_placements p JOIN chapters c USING(chapter_id)
+         JOIN chapter_kinds k ON k.story_id=c.story_id AND k.kind_id=c.kind_id
+         JOIN objects o ON o.object_id=c.chapter_id
+         LEFT JOIN volumes v ON v.volume_id=p.volume_id LEFT JOIN objects vo ON vo.object_id=v.volume_id
+         WHERE p.context_id=?1 AND c.detached=0 AND o.lifecycle='active' AND o.presence='present'
+          AND (p.volume_id IS NULL OR (v.detached=0 AND vo.lifecycle='active' AND vo.presence='present'))
+         WINDOW story AS (ORDER BY p.sort_key,c.chapter_id), kind AS (PARTITION BY c.kind_id ORDER BY p.sort_key,c.chapter_id)
+         ORDER BY p.sort_key,c.chapter_id")?;
+    Ok(stmt
+        .query_map([context.as_bytes()], |r| {
+            Ok((Uuid::from_bytes(r.get(0)?), r.get(1)?))
+        })?
+        .collect::<Result<_, _>>()?)
+}
+
+fn working_times(
+    db: &Connection,
+    head: &Value,
+    revisions: &BTreeMap<Uuid, &Value>,
+) -> Result<Option<(i64, i64, bool)>, AppError> {
+    let Some((doc, ctx)) = uuid(head, "doc_id").zip(uuid(head, "context_id")) else {
+        return Ok(None);
+    };
+    let Some(rev) = uuid(head, "working_revision_id").and_then(|id| revisions.get(&id)) else {
+        return Ok(None);
+    };
+    let Some(time) = rev["saved_utc_ms"].as_i64() else {
+        return Ok(None);
+    };
+    Ok(db.prepare_cached("SELECT r.saved_utc_ms,r.content_key FROM doc_heads h JOIN doc_revisions r ON r.revision_id=h.working_revision_id WHERE h.doc_id=?1 AND h.context_id=?2")?
+        .query_row([doc.as_bytes(),ctx.as_bytes()],|r|Ok((r.get(0)?,time,rev["content_key"]!=r.get::<_,String>(1)?))).optional()?)
+}
+
+// Giữ cùng thứ tự với apply_record: dùng lại trước, rồi mới xét đầu Doc
+// và cấu hình. Dòng mới thông thường không tạo câu hỏi cho cha đã có.
+fn core_changes(
+    db: &Connection,
+    plan: &Reconciliation<'_>,
+    probe: &mut CompareRows,
+    rows: &[Value],
+    owner: &impl Fn(Uuid) -> Uuid,
+) -> Result<Changes, AppError> {
+    let revisions = rows
+        .iter()
+        .filter(|r| r["kind"] == "doc_revision")
+        .filter_map(|r| Some((uuid(r, "id")?, r)))
+        .collect();
+    let mut changes = Changes::new();
+    for &(id, _) in plan.empty_incoming_kit_targets() {
+        changes.entry(id).or_default();
+    }
+    for row in rows {
+        let kind = row["kind"].as_str().unwrap_or_default();
+        let doc = plan.document(row);
+        let target = match kind {
+            "object" => uuid(row, "object_id"),
+            "scope" => uuid(row, "scope_id"),
+            "chapter_placement" => uuid(row, "chapter_id"),
+            "story" | "volume" | "chapter" | "asset" => uuid(row, "id"),
+            "provenance" => uuid(row, "dest_object_id"),
+            "scope_shared_ref" => uuid(row, "using_scope_id"),
+            _ if is_config_kind(kind) => plan.config_owner(row).map(|(_, id)| id),
+            _ => doc
+                .or_else(|| uuid(row, "story_id"))
+                .or_else(|| uuid(row, "asset_id")),
+        };
+        let Some(id) = target.map(owner) else {
+            continue;
+        };
+        if plan.is_purged_config_owner(row)
+            || plan.targets_local_library(row)
+            || row["presence"] == "outside_package"
+        {
+            continue;
+        }
+        let mapped = plan.remap(row);
+        let state = probe.compare(db, &mapped)?.state;
+        if state == Match::Same {
+            if plan.kit_divergence(row).is_some_and(|(_, d)| {
+                !d.has_row_change
+                    && (d.incoming_active.is_empty()
+                        || uuid(row, "apply_id").is_some_and(|a| d.incoming_active.contains(&a)))
+            }) {
+                changes.entry(id).or_default();
+            }
+            continue;
+        }
+        if plan.identity_conflict(row) {
+            changes.entry(id).or_default().identity = true;
+            continue;
+        }
+        if plan
+            .reused_working_target(db, probe, row, &mapped)?
+            .is_some()
+        {
+            continue;
+        }
+        if let Some(d) = plan.changed_document(row).filter(|_| kind != "doc") {
+            let diff = changes.entry(id).or_default();
+            diff.blocked |= plan.moved_docs.contains(&d)
+                || matches!(kind, "doc_placement" | "chapter_doc") && state == Match::Different;
+            if kind == "doc_head"
+                && let Some((local, incoming, changed)) = working_times(db, &mapped, &revisions)?
+            {
+                diff.blocked |= !changed;
+                if changed {
+                    diff.times = Some((local, incoming))
+                }
+            }
+        } else if state == Match::New
+            && let Some(d) = plan.missing_reused_revision_dependency(db, row)?
+        {
+            changes.entry(owner(d)).or_default().blocked = true;
+        } else if state == Match::Different || plan.existing_config_owner(row).is_some() {
+            changes.entry(id).or_default().blocked |= !is_config_kind(kind);
+        }
+    }
+    Ok(changes)
+}
+
+impl PreviewRows<'_> {
+    pub(super) fn summarize(
+        self,
+        db: &Connection,
+        plan: &Reconciliation<'_>,
+        probe: &mut CompareRows,
+        codecs: &RestoreCodecRegistry<'_>,
+    ) -> Result<Summary, AppError> {
+        let rows = self.rows.core;
+        let mut summary = Summary::default();
+        let mut owners = BTreeMap::new();
+        let mut order = BTreeMap::new();
+        let mut contexts = BTreeSet::new();
+        for row in rows {
+            if row["kind"] == "chapter_doc"
+                && let Some((doc, chapter)) = uuid(row, "doc_id").zip(uuid(row, "chapter_id"))
+            {
+                owners.insert(doc, chapter);
+            }
+            if row["kind"] == "chapter_placement"
+                && let Some(ctx) = uuid(row, "context_id")
+                && contexts.insert(ctx)
+            {
+                for (rank, (id, no)) in chapter_order(db, ctx)?.into_iter().enumerate() {
+                    order.entry(id).or_insert((rank, no));
+                }
+            }
+        }
+        let owner = |id| owners.get(&id).copied().unwrap_or(id);
+        let mut changes = core_changes(db, plan, probe, rows, &owner)?;
+        let mut roots = BTreeMap::new();
+        for row in rows {
+            let kind = row["kind"].as_str().unwrap_or_default();
+            if matches!(kind, "story" | "volume" | "chapter" | "doc" | "asset")
+                && let Some(id) = uuid(row, "id")
+                && owner(id) == id
+            {
+                if self.scope == PackageScope::Story(id) {
+                    summary.story_title = title(row)
+                }
+                roots.insert(id, (kind, row, None));
+            }
+        }
+        let mut metadata = BTreeMap::new();
+        for (name, records) in self.rows.modules {
+            let fields = self
+                .conflicts
+                .iter()
+                .filter(|f| f.module == *name)
+                .map(|f| f.field_code.as_str())
+                .collect::<BTreeSet<_>>();
+            let Some(codec) = codecs.get(name) else {
+                continue;
+            };
+            for row in records {
+                let Some(id) = uuid(row, "id") else { continue };
+                let kind = row["kind"].as_str().unwrap_or_default();
+                let parent = plan.child_parent(kind, id);
+                let independent = parent.is_none() && owner_for_kind(kind).is_some();
+                if independent {
+                    roots.insert(id, (kind, row, Some(codec)));
+                    if matches!(
+                        plan.module_comparison(id),
+                        Some(ImportComparison::Different | ImportComparison::LegacyDifference)
+                    ) {
+                        changes.entry(id).or_default().blocked |= !codec.supports_incoming(kind);
+                    }
+                }
+                if !fields.is_empty() {
+                    let info = codec.preview_metadata(db, row)?;
+                    let affected = info.field_codes.as_ref().is_none_or(|codes| {
+                        codes.iter().any(|code| fields.contains(code.as_str()))
+                    });
+                    if !affected {
+                        continue;
+                    }
+                    if independent {
+                        metadata.insert(id, info);
+                    }
+                    let target = parent
+                        .map(|(_, id)| id)
+                        .or(independent.then_some(id))
+                        .or_else(|| uuid(row, "owner_scope_id"));
+                    if let Some(target) = target {
+                        changes.entry(owner(target)).or_default().field_conflict = true;
+                    }
+                }
+            }
+        }
+        let mut matched = BTreeMap::new();
+        let mut settled = BTreeMap::<Uuid, BTreeSet<Uuid>>::new();
+        for m in self.matches.iter().filter(|m| m.kind != "doc_revision") {
+            if m.conflict.is_some() {
+                changes.entry(owner(m.id)).or_default().blocked |=
+                    self.blocked_children.contains(&m.id);
+            }
+            if !m.settled_by_keeping.is_empty() {
+                settled
+                    .entry(owner(m.id))
+                    .or_default()
+                    .extend(&m.settled_by_keeping);
+            }
+            matched.insert(m.id, m);
+        }
+        let mut restrictions = BTreeMap::new();
+        for r in self.restrictions {
+            restrictions.entry(owner(r.source_id)).or_insert(r);
+        }
+        let mut story_query = db.prepare_cached("SELECT title FROM stories WHERE story_id=?1")?;
+        for (&id, &(kind, row, codec)) in &roots {
+            let state = read_object(db, id)?.and_then(|obj| obj.import_state());
+            if state == Some(ImportLocalState::Purged) {
+                continue;
+            }
+            let diff = changes.remove(&id);
+            // Một dòng giữ chỗ chưa có thân để so. Chỉ xung đột kiểu trường
+            // hoặc định danh có thể cần báo ngay cả khi đích chưa có mục.
+            if (state != Some(ImportLocalState::Present) || plan.unfinished_object(id))
+                && !diff
+                    .as_ref()
+                    .is_some_and(|d| d.identity || d.field_conflict)
+            {
+                summary.new_count += 1;
+                continue;
+            }
+            let Some(diff) = diff else {
+                summary.same_count += 1;
+                continue;
+            };
+            let meta = if let Some(info) = metadata.remove(&id) {
+                info
+            } else if let Some(codec) = codec {
+                codec.preview_metadata(db, row)?
+            } else {
+                ImportMetadata {
+                    title: title(row),
+                    field_codes: None,
+                    local_utc_ms: diff.times.map(|t| t.0),
+                    incoming_utc_ms: diff.times.map(|t| t.1),
+                }
+            };
+            let mut using_stories = Vec::new();
+            let settled_by_keeping = settled
+                .remove(&id)
+                .unwrap_or_default()
+                .into_iter()
+                .collect();
+            if let Some(m) = matched.get(&id) {
+                for &story in &m.using_stories {
+                    using_stories.push(ImportStory {
+                        id: story,
+                        title: story_query.query_row([story.as_bytes()], |r| r.get(0))?,
+                    });
+                }
+            }
+            let copy_blocked = restrictions.get(&id).map(|r| ImportCopyBlock {
+                parent_id: r.parent_id,
+                parent_kind: r.parent_kind.clone(),
+                reason_key: r.reason_key.clone(),
+                parent_title: roots.get(&r.parent_id).and_then(|(_, r, _)| title(r)),
+            });
+            summary.items.push(ImportItem {
+                id,
+                kind: kind.into(),
+                title: meta.title.filter(|s| !s.is_empty()),
+                chapter_no: order.get(&id).and_then(|t| t.1),
+                local_utc_ms: meta.local_utc_ms,
+                incoming_utc_ms: meta.incoming_utc_ms,
+                using_stories,
+                settled_by_keeping,
+                identity_conflict: diff.identity,
+                take_incoming_allowed: !diff.identity && !diff.blocked && !diff.field_conflict,
+                copy_blocked,
+            });
+        }
+        summary.items.sort_by(|a, b| {
+            let rank = |i: &ImportItem| order.get(&i.id).map_or(usize::MAX, |t| t.0);
+            rank(a)
+                .cmp(&rank(b))
+                .then_with(|| a.kind.cmp(&b.kind))
+                .then_with(|| a.title.cmp(&b.title))
+        });
+        Ok(summary)
+    }
+}

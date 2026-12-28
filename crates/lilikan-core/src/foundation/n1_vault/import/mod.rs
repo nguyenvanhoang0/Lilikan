@@ -4,7 +4,9 @@ mod apply;
 mod archive;
 mod directory;
 mod foreign;
+mod items;
 mod legacy;
+pub use items::{ImportCopyBlock, ImportItem, ImportMetadata, ImportStory};
 mod limits;
 mod parents;
 mod preview;
@@ -64,6 +66,16 @@ pub struct ImportCopyRestriction {
 /// Báo cáo gói đã kiểm, đối chiếu theo một giao dịch đọc của kho hiện có.
 #[derive(Debug)]
 pub struct ImportPreview {
+    /// Tên Truyện nếu xuất riêng một Truyện.
+    pub story_title: Option<String>,
+    /// Giờ tạo gói.
+    pub package_utc_ms: i64,
+    /// Mục chưa có ở kho.
+    pub new_count: usize,
+    /// Mục dùng lại được.
+    pub same_count: usize,
+    /// Mục khác nhau hoặc xung đột định danh.
+    pub items: Vec<ImportItem>,
     /// Giới hạn theo lựa chọn, kể cả đối tượng chưa có tại kho.
     pub copy_restrictions: Vec<ImportCopyRestriction>,
     /// Mọi trường xung đột, theo nhóm mô-đun.
