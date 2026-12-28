@@ -1,0 +1,79 @@
+import { t } from "../../i18n/translate";
+import type { LibReviewItem } from "../../types/gen/LibReviewItem";
+import { kindOf, type Source } from "./kinds";
+import type { ReviewNeed, ReviewState } from "./queue";
+
+export const sourceLabel = (key: Source | "other") =>
+  t(`review_queue.source.${key === "kt" ? "check" : key}`);
+const dates = new Intl.DateTimeFormat("vi-VN", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+const destinations = new Map([
+  ["doc", "review_queue.action.doc"],
+  ["chapter", "review_queue.action.chapter"],
+  ["volume", "review_queue.action.volume"],
+]);
+export function present(
+  row: LibReviewItem,
+  state: ReviewState,
+  unreachable: boolean,
+) {
+  const {
+    item_kind,
+    payload,
+    target_title,
+    target_presence,
+    target_id,
+    target_kind,
+  } = row;
+  const kind = kindOf(item_kind);
+  const source: Source | "other" = kind?.[1] ?? "other";
+  const name = target_title.trim();
+  let title = t(`review_queue.kind.${kind?.[0] ?? "unknown"}`);
+  // M4 gửi mảng các chỗ còn cần gắn. Không suy ra số chỗ từ các mã đối tượng của M2/M7.
+  if (item_kind === "anchor_relink" && Array.isArray(payload)) {
+    const count = payload.filter(
+      (p) =>
+        p &&
+        typeof p === "object" &&
+        !Array.isArray(p) &&
+        typeof p.scene_part_id === "string" &&
+        typeof p.anchor_role === "string",
+    ).length;
+    if (count) title = t("review_queue.row.parts", { title, count });
+  }
+  if (!kind && name) title = t("review_queue.row.named", { title, name });
+  const subject =
+    target_presence === "missing" || target_presence === "archived"
+      ? t(`review_queue.row.${target_presence}`, {
+          title: name || row.story_title,
+        })
+      : (kind && name) || row.story_title;
+  const action =
+    target_presence === "active" && target_id && target_kind && !unreachable
+      ? destinations.get(target_kind)
+      : null;
+  const need: ReviewNeed =
+    source === "gl"
+      ? "relink"
+      : item_kind === "scene_missing_time"
+        ? "time"
+        : "review";
+  return {
+    item_id: row.item_id,
+    title,
+    subject,
+    source_part: source,
+    state,
+    need,
+    action: action ? t(action) : "",
+    place: "",
+    guide: "",
+    source_label: t("review_queue.row.date", {
+      source: sourceLabel(source),
+      date: dates.format(row.created_utc_ms),
+    }),
+  } as const;
+}

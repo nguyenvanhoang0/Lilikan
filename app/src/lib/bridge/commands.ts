@@ -52,6 +52,8 @@ import {
   tlTimelineCreate,
   libShelfList,
   libStoryCreate,
+  libReviewList,
+  libReviewResolve,
   libStoryGet,
   libStoryUpdate,
   libVolumeCreate,
@@ -98,6 +100,8 @@ export interface WritingCommands {
   readonly tlTimelineAllList: typeof tlTimelineAllList;
   readonly tlTimelineCreate: typeof tlTimelineCreate;
   readonly libShelfList: typeof libShelfList;
+  readonly libReviewList: typeof libReviewList;
+  readonly libReviewResolve: typeof libReviewResolve;
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
@@ -166,6 +170,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlTimelineAllList,
   tlTimelineCreate,
   libShelfList,
+  libReviewList,
+  libReviewResolve,
   libStoryGet,
   libStoryCreate,
   libChapterList,

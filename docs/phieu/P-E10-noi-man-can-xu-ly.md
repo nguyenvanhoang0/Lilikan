@@ -78,21 +78,21 @@ Tác giả vừa nhập một gói thiếu hai hồ sơ Dùng chung, và trướ
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
-- [ ] Đọc, phân trang, ánh xạ nguồn và chữ
-- [ ] Ghi, Hoàn tác, lỗi, lối vào
+- [x] Đọc, phân trang, ánh xạ nguồn và chữ
+- [x] Ghi, Hoàn tác, lỗi, lối vào
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi; tải lại trang giữa các bước.
-- [ ] Mỗi `item_kind` của danh mục có một hàng đọc được bằng tiếng Việt; thêm một loại bịa và một loại có `payload` trống.
-- [ ] 60 việc: trang 3 đúng việc, không lặp; bỏ qua việc cuối cùng của trang 3 thì về trang 2.
-- [ ] 450 việc: nhảy thẳng trang cuối gọi đúng ba lượt đọc; có công cụ tắt thì bốn.
-- [ ] Bỏ qua, Hoàn tác, Đánh dấu xong, Mở lại; việc «Nguồn đã đổi» chỉ đóng được.
-- [ ] Bốn nhánh lỗi ở Hợp đồng; hết hạn chờ khi lõi đã ghi.
-- [ ] Tắt Lịch, bật Timeline: chỉ việc của Lịch ẩn; loại bịa vẫn hiện.
-- [ ] Tắt Wiki: việc Wiki ẩn, trang vẫn đủ 24, câu báo đúng số.
-- [ ] Hai Truyện: bộ lọc của Truyện này không áp sang Truyện kia.
+- [x] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi; tải lại trang giữa các bước.
+- [x] Mỗi `item_kind` của danh mục có một hàng đọc được bằng tiếng Việt; thêm một loại bịa và một loại có `payload` trống.
+- [x] 60 việc: trang 3 đúng việc, không lặp; bỏ qua việc cuối cùng của trang 3 thì về trang 2.
+- [x] 450 việc: nhảy thẳng trang cuối gọi đúng ba lượt đọc; có công cụ tắt thì bốn.
+- [x] Bỏ qua, Hoàn tác, Đánh dấu xong, Mở lại; việc «Nguồn đã đổi» chỉ đóng được.
+- [x] Bốn nhánh lỗi ở Hợp đồng; hết hạn chờ khi lõi đã ghi.
+- [x] Tắt Lịch, bật Timeline: chỉ việc của Lịch ẩn; loại bịa vẫn hiện.
+- [x] Tắt Wiki: việc Wiki ẩn, trang vẫn đủ 24, câu báo đúng số.
+- [x] Hai Truyện: bộ lọc của Truyện này không áp sang Truyện kia.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** nhập một gói thiếu hồ sơ Dùng chung trên app Windows, mở Cần xử lý, bỏ qua một việc. (chờ người kiểm)
 

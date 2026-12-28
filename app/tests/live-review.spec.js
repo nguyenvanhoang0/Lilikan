@@ -422,3 +422,237 @@ for (const width of [840, 1280])
       expect(geometry.fits).toBe(true);
     },
   );
+
+test("retries from the beginning, never unfilters a fully hidden selection", async ({
+  page,
+}) => {
+  const ipc = await open(page, ["wiki_candidate"], {
+    off: ["wiki.prof"],
+    faults: [{ command: list, code: "db.busy" }],
+  });
+  await button(page, "Thử lại").click();
+  await expect(page.getByText(/1 việc đang ẩn/)).toBeVisible();
+  await expect(rows(page)).toHaveCount(0);
+  expect((await ipc.requests(list)).map((q) => [q.after, q.limit])).toEqual([
+    [null, 1],
+    [null, 1],
+  ]);
+});
+test("a late list cannot replace another story", async ({ page }) => {
+  const ipc = await open(
+    page,
+    ["note_open", { item_kind: "rule_hit", scope_id: "b" }],
+    { faults: [{ command: list, hold: true }] },
+  );
+  await expect.poll(() => ipc.held(), { timeout: 15000 }).toHaveLength(1);
+  await page.evaluate(() => (location.hash = "#/p/review-queue?story=b"));
+  await expect(rows(page)).toContainText("Đích 1");
+  await ipc.release(list, 1);
+  await expect
+    .poll(async () =>
+      (await ipc.calls()).filter(
+        (c) => c.command === list && c.req.scope_id === "a" && c.done,
+      ),
+    )
+    .toHaveLength(1);
+  await expect(rows(page)).toContainText("Đích 1");
+});
+for (const kind of ["chapter", "doc", "volume"])
+  test(
+    "follows active " + kind + " without showing a sample guide",
+    async ({ page }) => {
+      const ipc = await open(
+        page,
+        [{ item_kind: "note_open", target_kind: kind, target_id: "target" }],
+        {
+          faults: [
+            {
+              command: "libChapterList",
+              patch: {
+                chapters: [{ chapter_id: "target", doc_id: "chapter-doc" }],
+              },
+            },
+          ],
+        },
+      );
+      await expect(rows(page)).toHaveCount(1);
+      expect(await ipc.requests("libChapterList")).toHaveLength(0);
+      await rows(page).locator("[data-follow] button").click();
+      const to =
+        kind === "volume"
+          ? "story/a/volume/target"
+          : kind === "chapter"
+            ? "studio/ctx-a/chapter-doc"
+            : "studio/ctx-a/target";
+      await expect
+        .poll(
+          async () =>
+            (await ipc.calls()).some((c) =>
+              kind === "volume"
+                ? c.command === "libStoryGet" && c.callNumber > 1
+                : c.req?.doc_id === to.split("/").at(-1),
+            ) || page.url().endsWith(to),
+        )
+        .toBe(true);
+      if (kind === "chapter")
+        expect((await ipc.requests("libChapterList"))[0]).toEqual({
+          story_id: "a",
+          scope: "story",
+          context_id: "ctx-a",
+          volume_id: null,
+        });
+      await expect(page.locator("[data-guide]")).toHaveCount(0);
+    },
+  );
+
+test("keeps a resolved row out while reloading, even if undo wins the race", async ({
+  page,
+}) => {
+  const ipc = await open(page, batch(2), {
+    faults: [{ command: list, callNumber: 2, hold: true }],
+  });
+  await run(page, "Bỏ qua");
+  await expect.poll(() => ipc.held()).toHaveLength(1);
+  await expect(undo(page)).toBeVisible();
+  await expect(rows(page)).toHaveCount(1);
+  await undo(page).click();
+  await expect(rows(page)).toHaveCount(2);
+  await ipc.release(list, 2);
+  await expect
+    .poll(async () =>
+      (await ipc.calls()).filter((c) => c.command === list && c.done),
+    )
+    .toHaveLength(3);
+  await expect(rows(page)).toHaveCount(2);
+});
+test("uses the same chapter list for more than one missing chapter", async ({
+  page,
+}) => {
+  const ipc = await open(
+    page,
+    ["one", "two"].map((target_id) => ({
+      target_id,
+      target_kind: "chapter",
+      item_kind: "note_open",
+    })),
+  );
+  for (const row of [rows(page).first(), rows(page).last()]) {
+    await row.locator("[data-follow] button").click();
+    await expect(row.locator("[data-follow]")).toHaveCount(0);
+  }
+  expect(await ipc.requests("libChapterList")).toHaveLength(1);
+});
+test("offers the catalog sources at the 5000 item boundary", async ({
+  page,
+}) => {
+  const ipc = await open(page, batch(5000));
+  await button(page, "209").click();
+  await expect(rows(page)).toHaveCount(8);
+  await expect(rows(page).last()).toHaveAttribute("data-item-id", "item-4999");
+  expect(await ipc.requests(list)).toHaveLength(25);
+  await page.getByRole("combobox", { name: "Nguồn", exact: true }).click();
+  await expect(page.getByRole("option")).toHaveText(["Mọi nguồn", "Ghi chú"]);
+  await page.keyboard.press("Escape");
+  await page.getByRole("combobox", { name: "Tình trạng", exact: true }).click();
+  await expect(page.getByRole("option")).toHaveText([
+    "Đang mở",
+    "Đã xong",
+    "Đã bỏ qua",
+    "Nguồn đã đổi",
+  ]);
+});
+test("a lost reply after commit cannot overwrite an undo", async ({ page }) => {
+  await page.clock.install();
+  const ipc = await open(page, batch(2), {
+    faults: [{ command: resolve, hold: true, after: true }],
+  });
+  const saved = () =>
+    page.evaluate(
+      () => JSON.parse(sessionStorage.getItem("lilikan.sample")).reviews[0],
+    );
+  await run(page, "Bỏ qua");
+  await expect.poll(() => ipc.held()).toHaveLength(1);
+  const committed = await saved();
+  expect(committed.state).toBe("dismissed");
+  await expect(undo(page)).toHaveCount(0);
+  await page.clock.fastForward(PARAMS.luu.cho_ket_qua_toi_da);
+  await expect(undo(page)).toBeVisible();
+  expect(await saved()).toEqual(committed);
+  const writes = await ipc.requests(resolve);
+  expect(writes).toEqual([writes[0], writes[0]]);
+  await undo(page).click();
+  await expect(rows(page)).toHaveCount(2);
+  await ipc.release(resolve, 1);
+  await expect
+    .poll(async () =>
+      (await ipc.calls()).filter(
+        (call) => call.command === resolve && call.done,
+      ),
+    )
+    .toHaveLength(3);
+  expect((await saved()).state).toBe("open");
+  await expect(undo(page)).toHaveCount(0);
+});
+
+// Hồi quy bố cục P-B81 trên màn thật.
+test("A26 keeps its heading, filter gaps and empty card at minimum width", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 840, height: 800 });
+  await open(page, []);
+  const empty = page.locator(".queue .empty-card");
+  await expect(empty).toBeVisible();
+  const measurements = await empty.evaluate((card) => {
+    const root = card.closest(".queue");
+    const box = (sel) => root.querySelector(sel).getBoundingClientRect();
+    const title = root.querySelector("h1");
+    const filters = box(".filters");
+    return {
+      font: getComputedStyle(title).fontSize,
+      filterGap: filters.top - box("header").bottom,
+      cardGap: card.getBoundingClientRect().top - filters.bottom,
+      width: card.getBoundingClientRect().width,
+      inside: root.scrollWidth <= root.clientWidth,
+    };
+  });
+  expect(measurements).toEqual({
+    font: "28px",
+    filterGap: 12,
+    cardGap: 52,
+    width: 620,
+    inside: true,
+  });
+});
+test("does not read a library-wide queue when a story is missing or invalid", async ({
+  page,
+}) => {
+  const ipc = await open(page, [], { url: "/#/p/review-queue" });
+  await expect(page).toHaveURL(/#\/library$/);
+  await page.evaluate(() => (location.hash = "#/p/review-queue?story=absent"));
+  await expect
+    .poll(() => ipc.requests("libStoryGet"))
+    .toContainEqual({ story_id: "absent" });
+  await expect(page).toHaveURL(/#\/library$/);
+  expect(await ipc.requests(list)).toHaveLength(0);
+});
+test("keeps page and source across a trip to the story, and clamps on filter", async ({
+  page,
+}) => {
+  const ipc = await open(page, [...batch(60), "anchor_relink"]);
+  await button(page, "3").click();
+  await expect(rows(page)).toHaveCount(13);
+  await choose(page, "Nguồn", "Ghi chú");
+  await expect(rows(page)).toHaveCount(12);
+  await button(page, "Về Truyện a").click();
+  await page.getByRole("link", { name: "Cần xử lý", exact: true }).click();
+  await expect(rows(page).first()).toHaveAttribute("data-item-id", "item-48");
+  await choose(page, "Nguồn", "Gắn lại");
+  await expect(rows(page)).toHaveCount(1);
+  await expect(page.locator("[aria-current=page]")).toHaveText("1");
+  expect((await ipc.requests(list)).map((q) => q.after)).toEqual([
+    null,
+    null,
+    null,
+    null,
+  ]);
+});
