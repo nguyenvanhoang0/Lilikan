@@ -40,7 +40,15 @@ pub struct ParagraphChange {
     pub after: Option<Value>,
 }
 
-/// Đoạn thêm, bỏ, sửa và đổi chỗ, theo vị trí mới hoặc vị trí cũ nếu bị bỏ.
+/// Cặp vị trí tính từ 0 của đoạn không đổi, không kèm bản sao nội dung.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ParagraphPair {
+    pub before_position: usize,
+    pub after_position: usize,
+}
+
+/// Các nhóm theo vị trí mới hoặc vị trí cũ nếu bị bỏ. Đoạn dời có thể đồng thời được sửa.
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct VerCompareRes {
@@ -48,6 +56,7 @@ pub struct VerCompareRes {
     pub removed: Vec<ParagraphChange>,
     pub changed: Vec<ParagraphChange>,
     pub moved: Vec<ParagraphChange>,
+    pub unchanged: Vec<ParagraphPair>,
 }
 
 /// So sánh các đoạn của hai revision trong cùng ảnh chụp của Kho.
@@ -59,7 +68,18 @@ pub fn ver_compare(vault: &Vault, req: VerCompareReq) -> Result<VerCompareRes, A
         let after = read_source(conn, req.context_id, req.doc_id, req.after_revision_id)?;
         let before_content = read_content(conn, &before.content_key)?;
         if before.content_key == after.content_key {
-            return Ok(VerCompareRes::default());
+            // Cùng blob thì vị trí khớp trực tiếp, kể cả khi ID trống hoặc trùng.
+            let mut nodes = Vec::new();
+            paragraphs(&before_content, &mut nodes);
+            return Ok(VerCompareRes {
+                unchanged: (0..nodes.len())
+                    .map(|position| ParagraphPair {
+                        before_position: position,
+                        after_position: position,
+                    })
+                    .collect(),
+                ..VerCompareRes::default()
+            });
         }
         let after_content = read_content(conn, &after.content_key)?;
         Ok(compare_paragraphs(&before_content, &after_content))
@@ -79,6 +99,22 @@ fn paragraphs<'a>(node: &'a Value, output: &mut Vec<&'a Value>) {
 
 fn paragraph_id(node: &Value) -> Option<&str> {
     node["attrs"]["id"].as_str().filter(|id| !id.is_empty())
+}
+
+// P-A76: chỉ bỏ ID ngay trên đoạn. So nguyên cây con theo Value để giữ cả ID bên trong.
+fn same_paragraph(before: &Value, after: &Value) -> bool {
+    fn same_except(left: &Value, right: &Value, skip: &str) -> bool {
+        let empty = serde_json::Map::new();
+        let left = left.as_object().unwrap_or(&empty);
+        let right = right.as_object().unwrap_or(&empty);
+        left.keys().filter(|key| *key != skip).count()
+            == right.keys().filter(|key| *key != skip).count()
+            && left
+                .iter()
+                .all(|(key, value)| key == skip || right.get(key) == Some(value))
+    }
+
+    same_except(before, after, "attrs") && same_except(&before["attrs"], &after["attrs"], "id")
 }
 
 fn paragraph_change(
@@ -167,11 +203,17 @@ fn compare_paragraphs(before_content: &Value, after_content: &Value) -> VerCompa
         let before = Some((before_position, previous));
         let shared_id =
             paragraph_id(previous).is_some_and(|id| paragraph_id(paragraph) == Some(id));
-        if shared_id && !in_order[position] {
+        let moved = shared_id && !in_order[position];
+        if moved {
             result.moved.push(paragraph_change(before, after));
         }
-        if previous != paragraph {
+        if !same_paragraph(previous, paragraph) {
             result.changed.push(paragraph_change(before, after));
+        } else if !moved {
+            result.unchanged.push(ParagraphPair {
+                before_position,
+                after_position: position,
+            });
         }
     }
     result.removed = before

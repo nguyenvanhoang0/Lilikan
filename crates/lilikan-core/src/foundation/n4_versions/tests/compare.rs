@@ -92,21 +92,30 @@ fn compares_paragraphs_by_id_and_preserves_the_content_schema() {
             assert!(validator.is_valid(node));
         }
     }
+    // Nghiệm thu P-A76 ca 8: cùng mốc và hai mốc khác nhau dùng chung blob.
     assert_ne!(after, copy.revision_id);
-    let counts = [after, copy.revision_id].map(|after_revision_id| {
-        let response = ver_compare(
-            &vault,
-            VerCompareReq {
-                before_revision_id: after,
-                after_revision_id,
-                ..req
-            },
-        )
-        .unwrap();
-        let wire = serde_json::to_value(response).unwrap();
-        wire["unchanged"].as_array().map(Vec::len)
-    });
-    assert_eq!(counts, [Some(3), Some(3)]);
+    for revision_id in [after, copy.revision_id] {
+        assert_eq!(
+            ver_compare(
+                &vault,
+                VerCompareReq {
+                    before_revision_id: after,
+                    after_revision_id: revision_id,
+                    ..req
+                }
+            )
+            .unwrap(),
+            VerCompareRes {
+                unchanged: (0..3)
+                    .map(|position| ParagraphPair {
+                        before_position: position,
+                        after_position: position,
+                    })
+                    .collect(),
+                ..VerCompareRes::default()
+            }
+        );
+    }
     assert_eq!(
         ver_compare(
             &vault,
@@ -121,7 +130,7 @@ fn compares_paragraphs_by_id_and_preserves_the_content_schema() {
     );
 }
 
-// Hồi quy A08-B4: đoạn cũ trong bản mẫu được cấp ID ngay khi nạp vào editor.
+// Nghiệm thu P-A76 ca 3 (hồi quy A08-B4, xanh trên mã cũ về sửa chữ): đoạn cũ trong bản mẫu được cấp ID ngay khi nạp vào editor.
 #[test]
 fn review_a08_b4_matches_a_newly_assigned_paragraph_id_by_position() {
     use crate::foundation::n3_editor::SaveKind;
@@ -165,6 +174,10 @@ fn review_a08_b4_matches_a_newly_assigned_paragraph_id_by_position() {
     assert_eq!(
         compare(after),
         VerCompareRes {
+            unchanged: vec![ParagraphPair {
+                before_position: 0,
+                after_position: 0
+            }],
             changed: vec![ParagraphChange {
                 paragraph_id: new["content"][1]["attrs"]["id"].as_str().map(str::to_owned),
                 before_position: Some(1),
@@ -186,7 +199,7 @@ fn review_a08_b4_matches_a_newly_assigned_paragraph_id_by_position() {
     assert!(diff.changed.is_empty() && diff.moved.is_empty());
 }
 
-// Kiểm A08-Q2: đổi chỗ hai ID giữ nguyên byte đoạn tạo đúng một mục moved.
+// Nghiệm thu P-A76 ca 5–6 (hồi quy A08-Q2, xanh trên mã cũ về dời và sửa): đổi chỗ hai ID giữ nguyên byte đoạn tạo đúng một mục moved.
 #[test]
 fn review_a08_q2_reports_paragraph_moves_without_content_changes() {
     use crate::foundation::n3_editor::SaveKind;

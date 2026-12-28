@@ -19,18 +19,10 @@ fn compare(before: &[Value], after: &[Value]) -> VerCompareRes {
 }
 
 fn unchanged(result: &VerCompareRes) -> Vec<(usize, usize)> {
-    let wire = serde_json::to_value(result).unwrap();
-    wire["unchanged"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .map(|p| {
-            assert_eq!(p.as_object().unwrap().len(), 2);
-            (
-                serde_json::from_value(p["before_position"].clone()).unwrap(),
-                serde_json::from_value(p["after_position"].clone()).unwrap(),
-            )
-        })
+    result
+        .unchanged
+        .iter()
+        .map(|pair| (pair.before_position, pair.after_position))
         .collect()
 }
 
