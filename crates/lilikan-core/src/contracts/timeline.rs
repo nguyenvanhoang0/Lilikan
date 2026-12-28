@@ -147,6 +147,15 @@ pub mod v1 {
     ///
     /// Khi Timeline tắt, trả `contract.provider_off`. Bên đọc dùng thứ tự chương từ N2.
     pub trait TimelineProvider<Tx: ?Sized> {
+        /// Cảnh theo phần bản văn đầu, gồm cả cảnh cắt và lưu trữ. Cổng không hỗ trợ trả contract.provider_off.
+        fn scenes_of_chapters(
+            &self,
+            _tx: &Tx,
+            _context: ContextId,
+            _chapters: &[ChapterId],
+        ) -> Result<Vec<Uuid>, AppError> {
+            Err(AppError::new("contract.provider_off"))
+        }
         /// Đọc cảnh theo vị trí neo của phần đầu; cảnh chưa có bản văn đứng sau theo `plan_sort_key`.
         /// Chương theo `sort_key`; chương chưa chia cảnh là một đơn vị kể.
         fn narrative_units(

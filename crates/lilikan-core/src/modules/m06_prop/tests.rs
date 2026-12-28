@@ -42,6 +42,7 @@ impl WikiProvider<Transaction<'_>> for Fixture {
                 types: vec![],
                 names: vec![],
                 lifecycle: Lifecycle::Active,
+                gender: None,
                 redirected_from: None,
             }],
             missing: vec![],
@@ -245,6 +246,7 @@ impl Fixture {
     fn archive(&self, id: Uuid, archived: bool) -> Result<(), AppError> {
         set_archived(
             &self.vault,
+            self,
             self.context,
             &ArchiveOperation {
                 op_id: OpId::new(),

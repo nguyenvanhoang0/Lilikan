@@ -9,6 +9,6 @@ export type WikiOtherName = {
  */
 text: string, 
 /**
- * Là tên chính của một hồ sơ đã gộp vào hồ sơ này.
+ * Là tên chính hoặc bí danh của một hồ sơ đã gộp vào hồ sơ này.
  */
 merged: boolean, };

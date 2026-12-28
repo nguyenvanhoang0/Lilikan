@@ -4,7 +4,7 @@ import { isAppError } from "../../bridge/gen/commands";
 import { t } from "../../i18n/translate";
 import type { Chapter } from "../../types/gen/Chapter";
 import type { ChapterId } from "../../types/gen/ChapterId";
-import { KIND } from "../../types/gen/codes";
+import { MAIN_CHAPTER_KIND } from "../../bridge/chapter-kind";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { OpId } from "../../types/gen/OpId";
 import type { StoryId } from "../../types/gen/StoryId";
@@ -98,7 +98,7 @@ export function previewNumber(
   if (index < 0) index = chapters.length - 1;
   const numbers = (items: readonly Chapter[]) =>
     items.flatMap(({ kind_id, chapter_no }) =>
-      kind_id === KIND.chapter && chapter_no !== null ? [chapter_no] : [],
+      kind_id === MAIN_CHAPTER_KIND && chapter_no !== null ? [chapter_no] : [],
     );
   const before = numbers(chapters.slice(0, index + 1));
   const after = numbers(chapters.slice(index + 1));

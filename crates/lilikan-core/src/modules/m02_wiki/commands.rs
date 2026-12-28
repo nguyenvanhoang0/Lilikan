@@ -574,3 +574,6 @@ pub fn wiki_profile_restore(
     )?;
     Ok(WikiProfileRestoreRes {})
 }
+
+mod fields;
+pub use fields::*;

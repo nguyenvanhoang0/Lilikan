@@ -4,22 +4,22 @@
 - **Ảnh hưởng đến** giao diện đợt 4 (8A-8 Quan hệ, 8B-8 Lịch, 8C-8 Mệnh đề, 9-7 Wiki × Timeline) dựng trên cầu mẫu; mẫu «Mùa gió chướng» ở `app/src/lib/samples/`; [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) §1, §3 hàng 4-D.
 - **Bản sửa của** Không có. Phiếu 4-D của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37. Khuôn [P-D06](P-D06-du-lieu-mau-dot-3.md). Sửa 24/12 (TL) theo mô phỏng #712, chủ dự án đồng ý 08:26: biên dữ kiện theo Chương, quan hệ Lưu trữ là quan hệ thứ năm, bảy cảnh có giờ, nêu rõ hồ sơ và thuộc tính; phần cấp bậc, kỹ năng, nơi chốn tách sang P-D08.
 
-- **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #712 đã duyệt 24/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M41](P-M41-menh-de-luot.md) (`m06_prop/0002`), [P-M42](P-M42-quan-he-truc-tiep.md) (`m03_rel/0003`, loại mẫu), [P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) (`m07_moc/0002`), [P-M46](P-M46-lich-hu-cau-co-ban.md) (`m05_cal/0002`, quy đổi); **Mở khóa** [P-D08](P-D08-du-lieu-mau-the-gioi-dot-4.md); dựng 8B-8, 8C-8, 9-7 trên cầu mẫu
+- **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #712 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) (`m06_prop/0002`), [P-M42](P-M42-quan-he-truc-tiep.md) (`m03_rel/0003`, loại mẫu), [P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) (`m07_moc/0002`), [P-M46](P-M46-lich-hu-cau-co-ban.md) (`m05_cal/0002`, quy đổi) đều đã gộp); **Mở khóa** [P-D08](P-D08-du-lieu-mau-the-gioi-dot-4.md); dựng 8B-8, 8C-8, 9-7 trên cầu mẫu
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-D07`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-D07`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-D06-du-lieu-mau-dot-3.md` | Hợp đồng | 28–38 | 272 |
 | 2 | `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql` | dòng 48–90 | 48–90 | 284 |
 | 3 | `app/src/lib/samples/workspace-round-three.test.js` | dòng 1–60 | 1–60 | 206 |
-| 4 | `docs/phieu/P-M46-lich-hu-cau-co-ban.md` | Bất biến | 35–48 | 1.098 |
+| 4 | `docs/phieu/P-M46-lich-hu-cau-co-ban.md` | Bất biến | 35–48 | 1.182 |
 | 5 | `docs/phieu/P-M47-trang-thai-theo-moc.md` | Bảng ca | 44–64 | 411 |
 | 6 | `docs/thiet-ke/van-ban/A5-Wiki-x-Timeline.md` | 7 · Ca nghiệm thu dùng dữ liệu mẫu | 141–153 | 371 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 88–101 | 88–101 | 62 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 90–103 | 90–103 | 62 |
 | 8 | `app/src/lib/samples/workspace-round-three.test.js` | dòng 163–178 | 163–178 | 49 |
 | 9 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 6–132 | 6–132 | 481 |
 | 10 | `docs/phieu/P-M41-menh-de-luot.md` | dòng 33–44 | 33–44 | 245 |

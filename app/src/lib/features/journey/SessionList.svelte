@@ -23,19 +23,23 @@
   } from "./labels";
 
   interface Props {
+    onvisible?: (sessions: readonly JourneySession[]) => void;
     data: JourneyData;
     lead: string;
     sessions: readonly JourneySession[];
     gaps: readonly DayRange[];
-    onopen: (link: JourneyLink) => void;
+    onopen?: (link: JourneyLink) => void;
   }
 
-  let { data, lead, sessions, gaps, onopen }: Props = $props();
+  let { onvisible, data, lead, sessions, gaps, onopen }: Props = $props();
 
   let limit = $state(SESSION_BATCH);
   let end = $state<HTMLDivElement>();
   const rows = $derived(sessionRows(sessions, gaps, limit));
 
+  $effect(() => {
+    onvisible?.(sessions.slice(0, limit));
+  });
   // Dựng lại bộ theo dõi sau mỗi lần nạp: cuối danh sách vẫn còn trong khung nhìn thì nạp tiếp ngay.
   $effect(() => {
     if (!end || limit >= sessions.length) return;
@@ -65,27 +69,42 @@
       <li>
         <span class="day">{sessionTime(session, data.today)}</span>
         <span class="text">
-          {#if session.revision.available}
+          {#if onvisible}<b>
+              {docTitle(doc)}
+            </b>{:else if session.revision.available}
             <button
               type="button"
               class="link"
               onclick={() =>
-                onopen({ kind: "revision", session_id: session.session_id })}
+                onopen?.({ kind: "revision", session_id: session.session_id })}
             >
               {docTitle(doc)}
             </button>
           {:else}
             <b>{docTitle(doc)}</b>
           {/if}
-          <small>{sessionDetail(data, session)}</small>
-          {#if !session.revision.available && doc}
-            <Button
-              label={backLabel(doc)}
-              onclick={() => onopen({ kind: "doc", doc_id: doc.doc_id })}
-            />
+          {#if onvisible}
+            {#each session.notes ?? [] as note (note.note_no)}<small>
+                {note.body}
+              </small>{/each}
+            {#if session.targets.some((target) => !target.available)}<small>
+                {t("journey.sessions.no_revision")}
+              </small>{/if}
+          {:else}
+            <small>{sessionDetail(data, session)}</small>
+            {#if !session.revision.available && doc}
+              <Button
+                label={backLabel(doc)}
+                onclick={() => onopen?.({ kind: "doc", doc_id: doc.doc_id })}
+              />
+            {/if}
           {/if}
         </span>
-        <span class="number">{sessionMinutes(session)}</span>
+        <span class="number">
+          {onvisible && session.active_ms === null
+            ? t("journey.unmeasured")
+            : sessionMinutes(session)}
+        </span>
       </li>
     {/if}
   {/each}

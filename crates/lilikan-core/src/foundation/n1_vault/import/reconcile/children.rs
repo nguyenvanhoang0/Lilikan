@@ -191,7 +191,9 @@ impl Reconciliation<'_> {
                 else {
                     continue;
                 };
-                if result(&self.module_receipt_key(name, kind, id)).is_some() {
+                if self.unfinished_group(name, parent)
+                    || result(&self.module_receipt_key(name, kind, id)).is_some()
+                {
                     continue;
                 }
                 let mut mapped = self.remap_module(record, codec);

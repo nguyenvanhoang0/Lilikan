@@ -336,3 +336,33 @@ fn disabling_wiki_and_reinitializing_keeps_every_saved_row() {
         );
     }
 }
+
+// Nghiệm thu P-M81: tên ẩn vẫn giữ chỗ.
+#[test]
+fn m81_hidden_name() {
+    let (_dir, vault) = sample_vault();
+    let child = create_subsection(&vault, HANH, "overview", "Nỗi sợ", 0).unwrap();
+    set_subsection_hidden(&vault, HANH, &child, true).unwrap();
+    assert_eq!(
+        create_subsection(&vault, HANH, "overview", " noi so ", 1)
+            .unwrap_err()
+            .code,
+        "conflict.state"
+    );
+}
+
+// Nghiệm thu P-M81: phát đúng một sự kiện khi thêm mục hai lần.
+#[test]
+fn m81_events() {
+    let (dir, vault) = sample_vault();
+    initialize_scope(&vault, STORY, 2).unwrap();
+    let conn = dir.workspace();
+    let count = || {
+        conn.query_row("SELECT count(*) FROM core_events WHERE event_kind='wiki.profile_changed' AND object_id=?",[HANH.as_bytes()],|r|r.get::<_,i64>(0)).unwrap()
+    };
+    let before = count();
+    for _ in 0..2 {
+        add_catalog_section(&vault, HANH, "personality", 0).unwrap();
+        assert_eq!(count(), before + 1);
+    }
+}

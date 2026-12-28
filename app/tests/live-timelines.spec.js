@@ -1,0 +1,163 @@
+import { test, expect } from "@playwright/test";
+import { sampleIpc } from "./support/sample-ipc.js";
+const list = "tlTimelineAllList",
+  create = "tlTimelineCreate";
+const ipc = (p) => sampleIpc((run, arg) => p.evaluate(run, arg));
+const calls = async (p, c) =>
+  (await ipc(p).calls()).filter((x) => x.command === c).map((x) => x.req);
+const btn = (p, name) => p.getByRole("button", { name, exact: true });
+const dialog = (p) => p.getByRole("dialog");
+const independent = (p) => p.getByRole("radio", { name: "Độc lập" });
+const field = (p) => dialog(p).getByRole("textbox");
+const row = (p) => p.locator("[data-timeline][aria-current]");
+async function open(p, patch = {}, faults = [], query = "") {
+  await p.addInitScript(
+    (f) => {
+      globalThis.lilikanSample = { calls: [], held: [], faults: f };
+    },
+    [{ command: list, callNumber: 1, patch }, ...faults],
+  );
+  await p.goto("/" + query + "#/p/timelines");
+  await expect(btn(p, "+ Timeline")).toBeVisible();
+}
+test("retry after commit, reload and open in place", async ({ page: p }) => {
+  await open(p, {}, [
+    {
+      command: create,
+      callNumber: 1,
+      hold: true,
+      after: true,
+      code: "op.timeout",
+    },
+  ]);
+  await btn(p, "+ Timeline").click();
+  await independent(p).click();
+  await field(p).fill("Sông");
+  expect(
+    await field(p).evaluate((e) =>
+      e.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          isComposing: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      ),
+    ),
+  ).toBe(false);
+  expect(await calls(p, create)).toHaveLength(0);
+  await btn(p, "Tạo").click();
+  await expect(btn(p, "Tạo")).toBeDisabled();
+  await ipc(p).release(create, 1);
+  await expect(dialog(p).getByRole("alert")).toContainText(
+    "quá nhiều thời gian",
+  );
+  await expect(field(p)).toHaveValue("Sông");
+  await btn(p, "Tạo").click();
+  await expect(row(p)).toContainText("Sông");
+  const req = await calls(p, create);
+  expect(req).toHaveLength(2);
+  expect(req[0]).toEqual(req[1]);
+  await expect(p.locator("[data-toast]")).not.toContainText("Hoàn tác");
+  await p.reload();
+  const river = p.locator("[data-timeline]").filter({ hasText: "Sông" });
+  await expect(river).toHaveCount(1);
+  await river.click();
+  await expect(row(p)).toContainText("Sông");
+  await expect(p).toHaveURL(/p\/timelines$/);
+});
+test("library off still permits a story; story off keeps name", async ({
+  page: p,
+}) => {
+  await open(p, { enabled: false }, [
+    { command: create, callNumber: 1, code: "module.off" },
+  ]);
+  await btn(p, "+ Timeline").click();
+  await expect(independent(p)).toBeDisabled();
+  await expect(dialog(p)).toContainText("Tính năng này đang tắt");
+  await field(p).fill("Gió");
+  await btn(p, "Tạo").click();
+  await expect(dialog(p).getByRole("alert")).toContainText(
+    "Tính năng này đang tắt",
+  );
+  await expect(field(p)).toHaveValue("Gió");
+  await btn(p, "Tạo").click();
+  await expect(row(p)).toContainText("Gió");
+});
+test("a concurrent story creation selects the original", async ({
+  page: p,
+}) => {
+  await open(p, { timelines: [] });
+  await btn(p, "+ Timeline").click();
+  await p.locator("[data-timeline-story]").getByRole("combobox").click();
+  await p.getByRole("option", { name: "Mùa gió chướng" }).click();
+  await field(p).fill("Khác");
+  await btn(p, "Tạo").click();
+  await expect(row(p)).toContainText("Mùa gió chướng");
+  await expect(p.locator("[data-toast]")).toContainText("Đã có Timeline");
+});
+test("read only", async ({ page: p }) => {
+  await open(p, {}, [], "?vault=read-only");
+  await expect(btn(p, "+ Timeline")).toBeDisabled();
+  await expect(p.locator("[data-timeline]").first()).toBeVisible();
+});
+test("empty without library context", async ({ page: p }) => {
+  await open(p, { library_context_id: null, timelines: [], stories: [] });
+  await btn(p, "+ Timeline").click();
+  await expect(independent(p)).toBeDisabled();
+  await field(p).fill("A");
+  await expect(btn(p, "Tạo")).toBeDisabled();
+});
+test("one call for 500 stories, 1000 rows fit 840 px", async ({ page: p }) => {
+  await p.setViewportSize({ width: 840, height: 720 });
+  const stories = Array.from({ length: 500 }, (_, i) => ({
+    story_id: String(i),
+    context_id: String(i),
+    title: "",
+  }));
+  const timelines = Array.from({ length: 1000 }, (_, i) => ({
+    timeline_id: String(i),
+    name: "Gió",
+    scene_count: i,
+    story_id: i < 500 ? String(i) : null,
+    story_title: i === 0 ? "Chủ" : null,
+  }));
+  await open(p, { stories, timelines });
+  const rows = p.locator("[data-timeline]");
+  await expect(rows).toHaveCount(1000);
+  await expect(rows.first()).toContainText("Chủ");
+  expect(await calls(p, list)).toHaveLength(1);
+  expect(
+    await rows.evaluateAll((rs) =>
+      rs.every(
+        (r) =>
+          r.scrollWidth <= r.clientWidth &&
+          r.getBoundingClientRect().right <= innerWidth,
+      ),
+    ),
+  ).toBe(true);
+  await btn(p, "+ Timeline").click();
+  const box = await dialog(p).boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(840);
+});
+
+// Nghiệm thu P-E01: tab trong Thư viện không có đích quay lại, lỗi đọc phải thử lại tại chỗ.
+test("the Library tab retries failed reads in place", async ({ page: p }) => {
+  await p.addInitScript((command) => {
+    globalThis.lilikanSample = {
+      calls: [],
+      held: [],
+      faults: [{ command, callNumber: 1, code: "db.busy" }],
+    };
+  }, list);
+  await p.goto("/#/library");
+  await p.getByRole("tab", { name: "Timeline", exact: true }).click();
+  const panel = p.getByRole("tabpanel", { name: "Timeline" });
+  await expect(panel.getByRole("alert")).toBeVisible();
+  await btn(panel, "Thử lại").click();
+  await expect(panel.locator("[data-timeline]")).toContainText([
+    "Mùa gió chướng",
+  ]);
+  expect(await calls(p, list)).toHaveLength(2);
+});

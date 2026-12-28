@@ -21,7 +21,7 @@ export default [
     component: SceneFromTextSample,
   },
   {
-    id: "timelines",
+    id: "timelines-sample",
     place: "library",
     titleKey: "scene_forms.timelines.title",
     order: 70,

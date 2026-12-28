@@ -146,7 +146,7 @@ fn applied_sequence(conn: &Connection) -> i64 {
 }
 
 fn assert_upgraded(conn: &Connection) {
-    assert_eq!(applied_sequence(conn), 3, "m03_rel/0003 was not committed");
+    assert_eq!(applied_sequence(conn), 4, "m03_rel/0004 was not committed");
     let version = rusqlite::version_number();
     assert!(
         version >= 3_035_000,
@@ -337,7 +337,8 @@ fn upgraded_workspace_refuses_m3_0001_opener_without_writing() {
             [
                 [Value::Integer(1)],
                 [Value::Integer(2)],
-                [Value::Integer(3)]
+                [Value::Integer(3)],
+                [Value::Integer(4)]
             ]
         );
         assert_eq!(related_data(&conn), migrated(before_upgrade));
@@ -486,6 +487,6 @@ fn preserves_calendar_rows_and_constraints() {
         rows(&conn, "SELECT max_side FROM rel_types"),
         [[Value::Null]]
     );
-    assert_eq!(applied_sequence(&conn), 3);
+    assert_eq!(applied_sequence(&conn), 4);
     assert!(rows(&conn, "PRAGMA foreign_key_check").is_empty());
 }

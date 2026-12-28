@@ -5,7 +5,7 @@
   import type { Chapter } from "../../types/gen/Chapter";
   import type { DocId } from "../../types/gen/DocId";
   import type { OpId } from "../../types/gen/OpId";
-  import EditableTitle from "../../ui/basic/EditableTitle.svelte";
+  import ChapterName from "./ChapterName.svelte";
 
   interface Props {
     chapters: readonly Chapter[];
@@ -31,20 +31,7 @@
             ? t("library.chapter.unnumbered")
             : t("library.chapter.number", { number: chapter.chapter_no })}
         </span>
-        <EditableTitle
-          value={chapter.title}
-          untitled={t("library.chapter.untitled")}
-          {readOnly}
-          onsave={(opId: OpId, title: string) => onrename(opId, chapter, title)}
-        >
-          {#if chapter.doc_id === null}
-            <span>{chapter.title || t("library.chapter.untitled")}</span>
-          {:else}
-            <a href={docHref(chapter.doc_id)}>
-              {chapter.title || t("library.chapter.untitled")}
-            </a>
-          {/if}
-        </EditableTitle>
+        <ChapterName {chapter} {docHref} {readOnly} {onrename} />
       </li>
     {/each}
   </ol>
@@ -67,15 +54,6 @@
     gap: var(--space-3);
     padding: var(--space-2) 0;
     border-block-end: var(--border-width) solid var(--color-line);
-  }
-
-  a {
-    color: var(--color-accent);
-  }
-
-  a:focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: var(--focus-ring-width);
   }
 
   .number {

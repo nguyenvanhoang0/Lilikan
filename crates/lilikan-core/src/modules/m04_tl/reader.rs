@@ -41,6 +41,35 @@ fn require_reader(tx: &Transaction, context: ContextId) -> Result<(), AppError> 
 }
 
 impl TimelineProvider<Transaction<'_>> for TimelineReadProvider {
+    fn scenes_of_chapters(
+        &self,
+        tx: &Transaction,
+        context: ContextId,
+        chapters: &[ChapterId],
+    ) -> Result<Vec<Uuid>, AppError> {
+        require_reader(tx, context)?;
+        let mut scenes = HashSet::new();
+        for batch in chapters.chunks(500) {
+            let ids = std::iter::repeat_n("?", batch.len())
+                .collect::<Vec<_>>()
+                .join(",");
+            // Lọc Chương sau khi chọn phần đầu, tránh nhận cả cảnh chỉ có phần sau ở đây.
+            let mut stmt=tx.prepare_cached(&format!("WITH prose AS (
+                SELECT scene_id,prose_anchor_id,row_number() OVER (PARTITION BY scene_id ORDER BY part_order,scene_part_id) AS n
+                FROM tl_scene_parts WHERE context_id=?1 AND prose_anchor_id IS NOT NULL)
+                SELECT p.scene_id FROM prose p JOIN text_anchors a ON a.anchor_id=p.prose_anchor_id
+                JOIN chapter_docs d ON d.context_id=?1 AND d.doc_id=a.doc_id AND d.role_code IN ('main','part')
+                WHERE p.n=1 AND d.chapter_id IN ({ids})"))?;
+            let values =
+                std::iter::once(context.to_bytes()).chain(batch.iter().map(|c| c.to_bytes()));
+            for id in stmt.query_map(rusqlite::params_from_iter(values), |r| {
+                r.get(0).map(Uuid::from_bytes)
+            })? {
+                scenes.insert(id?);
+            }
+        }
+        Ok(scenes.into_iter().collect())
+    }
     fn narrative_units(
         &self,
         tx: &Transaction,
@@ -172,12 +201,40 @@ enum Position {
     Located(i64, DocId, usize, i64),
     Lost,
 }
-type OrderedScene = (Position, String, Uuid);
+// Thứ tự này chỉ để so hai ảnh SQL, không phải thứ tự kể.
+#[derive(Eq, PartialEq, Ord, PartialOrd)]
+struct SceneRow {
+    scene: Uuid,
+    key: String,
+    position: i64,
+    doc: DocId,
+    attachment: String,
+    paragraph: String,
+    offset: i64,
+}
+
+#[derive(Default)]
+pub(super) struct NarrativeRows {
+    chapters: Vec<ChapterId>,
+    groups: HashMap<ChapterId, Vec<SceneRow>>,
+    tail: Vec<(String, Uuid)>,
+}
+
+type Groups = HashSet<Option<ChapterId>>;
+type Orders = HashMap<DocId, std::collections::BTreeMap<String, usize>>;
 
 pub(super) fn narrative(
     tx: &Connection,
     q: NarrativeUnitsRequest,
 ) -> Result<Vec<NarrativeUnit>, AppError> {
+    let context = q.context_id;
+    narrative_rows(tx, q)?.units(tx, context, None, &mut Orders::new())
+}
+
+pub(super) fn narrative_rows(
+    tx: &Connection,
+    q: NarrativeUnitsRequest,
+) -> Result<NarrativeRows, AppError> {
     breakpoint!("m4.narrative.read");
     // Giữ cả vị trí bị ẩn để kiểm cận theo tư cách thành viên nhánh.
     let mut stmt = tx.prepare(
@@ -212,16 +269,16 @@ pub(super) fn narrative(
         .transpose()?
         .unwrap_or(chapters.len());
     if start > end {
-        return Ok(Vec::new());
+        return Ok(NarrativeRows::default());
     }
     let visible: Vec<_> = chapters[start..end]
         .iter()
         .filter_map(|&(id, show)| show.then_some(id))
         .collect();
-    let mut grouped: HashMap<_, Vec<OrderedScene>> =
+    let mut grouped: HashMap<_, Vec<SceneRow>> =
         visible.iter().map(|&id| (id, Vec::new())).collect();
     let mut tail = Vec::new();
-    let mut orders = HashMap::new();
+
     // Chọn phần trước khi nối với Chương để không biến cảnh của Chương bị ẩn thành cảnh dự kiến.
     let mut stmt = tx.prepare(
         "WITH prose AS (
@@ -249,52 +306,144 @@ pub(super) fn narrative(
         let Some(list) = grouped.get_mut(&chapter) else {
             continue;
         };
-        let mut position = Position::Lost;
-        if r.get::<_, String>(5)? != "lost" {
-            let doc_id = DocId::from_bytes(r.get(4)?);
-            // Mỗi Doc chỉ giải nén một lần, kể cả khi các neo thuộc nhiều revision.
-            let order = match orders.entry(doc_id) {
-                Entry::Occupied(entry) => entry.into_mut(),
-                Entry::Vacant(entry) => entry.insert(anchor::paragraph_order(
-                    tx,
-                    DocTarget {
-                        doc_id,
-                        context_id: q.context_id,
-                    },
-                )?),
-            };
-            if let Some(&paragraph) = order.get(&r.get::<_, String>(6)?) {
-                position = Position::Located(r.get(3)?, doc_id, paragraph, r.get(7)?);
-            }
-        }
-        list.push((position, key, scene));
-    }
-    let mut units = Vec::new();
-    let mut push = |chapter_id, scene_id: Option<Uuid>| {
-        units.push(NarrativeUnit {
-            index: std::num::NonZeroU64::MIN.saturating_add(units.len() as u64),
-            kind: if scene_id.is_some() {
-                NarrativeUnitKind::Scene
-            } else {
-                NarrativeUnitKind::Chapter
-            },
-            chapter_id,
-            scene_id,
+        list.push(SceneRow {
+            scene,
+            key,
+            position: r.get(3)?,
+            doc: DocId::from_bytes(r.get(4)?),
+            attachment: r.get(5)?,
+            paragraph: r.get(6)?,
+            offset: r.get(7)?,
         });
-    };
-    for c in visible {
-        let mut list = grouped.remove(&c).unwrap_or_default();
-        if list.is_empty() {
-            push(Some(c), None);
-        }
-        list.sort_unstable();
-        for (_, _, s) in list {
-            push(Some(c), Some(s));
-        }
+    }
+    for rows in grouped.values_mut() {
+        rows.sort_unstable();
     }
     tail.sort_unstable();
-    for (_, s) in tail {
-        push(None, Some(s));
+    Ok(NarrativeRows {
+        chapters: visible,
+        groups: grouped,
+        tail,
+    })
+}
+
+impl NarrativeRows {
+    pub(super) fn changed(&self, after: &Self) -> Groups {
+        let mut groups = Groups::new();
+        if self.chapters != after.chapters {
+            groups.extend(
+                self.chapters
+                    .iter()
+                    .chain(&after.chapters)
+                    .copied()
+                    .map(Some),
+            );
+        } else {
+            groups.extend(
+                self.chapters
+                    .iter()
+                    .filter(|id| self.groups[id] != after.groups[id])
+                    .copied()
+                    .map(Some),
+            );
+        }
+        if self.tail != after.tail {
+            groups.insert(None);
+        }
+        groups
     }
-    Ok(units)
+
+    // Khi tách, hàng của cảnh gốc có thể không đổi dù thao tác chạm cảnh đó.
+    pub(super) fn include_scenes(&self, scenes: &[Uuid], groups: &mut Groups) {
+        for (&id, rows) in &self.groups {
+            if rows.iter().any(|row| scenes.contains(&row.scene)) {
+                groups.insert(Some(id));
+            }
+        }
+        if self.tail.iter().any(|(_, scene)| scenes.contains(scene)) {
+            groups.insert(None);
+        }
+    }
+
+    pub(super) fn units(
+        &self,
+        tx: &Connection,
+        context_id: ContextId,
+        selected: Option<&Groups>,
+        orders: &mut Orders,
+    ) -> Result<Vec<NarrativeUnit>, AppError> {
+        let mut units = Vec::new();
+        let mut index = std::num::NonZeroU64::MIN;
+        let mut push = |index, chapter_id, scene_id: Option<Uuid>| {
+            units.push(NarrativeUnit {
+                index,
+                kind: if scene_id.is_some() {
+                    NarrativeUnitKind::Scene
+                } else {
+                    NarrativeUnitKind::Chapter
+                },
+                chapter_id,
+                scene_id,
+            });
+        };
+        for &chapter in &self.chapters {
+            let rows = &self.groups[&chapter];
+            // Chương trống vẫn chiếm một đơn vị, kể cả khi bị lược khỏi lời báo.
+            if selected.is_some_and(|set| !set.contains(&Some(chapter))) {
+                index = index.saturating_add(rows.len().max(1) as u64);
+                continue;
+            }
+            if rows.is_empty() {
+                push(index, Some(chapter), None);
+                index = index.saturating_add(1);
+                continue;
+            }
+            let mut ordered = Vec::with_capacity(rows.len());
+            for row in rows {
+                ordered.push((row.locate(tx, context_id, orders)?, &row.key, row.scene));
+            }
+            ordered.sort_unstable();
+            for (_, _, scene) in ordered {
+                push(index, Some(chapter), Some(scene));
+                index = index.saturating_add(1);
+            }
+        }
+        if selected.is_none_or(|set| set.contains(&None)) {
+            for &(_, scene) in &self.tail {
+                push(index, None, Some(scene));
+                index = index.saturating_add(1);
+            }
+        }
+        Ok(units)
+    }
+}
+
+impl SceneRow {
+    fn locate(
+        &self,
+        tx: &Connection,
+        context_id: ContextId,
+        orders: &mut Orders,
+    ) -> Result<Position, AppError> {
+        if self.attachment == "lost" {
+            return Ok(Position::Lost);
+        }
+        let order = match orders.entry(self.doc) {
+            Entry::Occupied(entry) => entry.into_mut(),
+            Entry::Vacant(entry) => {
+                breakpoint!("m4.narrative.doc");
+                entry.insert(anchor::paragraph_order(
+                    tx,
+                    DocTarget {
+                        doc_id: self.doc,
+                        context_id,
+                    },
+                )?)
+            }
+        };
+        Ok(match order.get(&self.paragraph) {
+            Some(&paragraph) => Position::Located(self.position, self.doc, paragraph, self.offset),
+            None => Position::Lost,
+        })
+    }
 }

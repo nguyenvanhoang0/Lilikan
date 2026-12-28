@@ -1,0 +1,111 @@
+# P-M87 · Hồ sơ Wiki đặt được theo Quyển, danh sách tại Quyển đọc cả nguồn của Truyện
+
+- **Tạo lúc** 2026-12-28 09:09 (UTC+07:00)
+- **Ảnh hưởng đến** sao lưu và nhập gói của Wiki; xóa, Lưu trữ Quyển; phiếu nối Wiki ở trang Quyển (dự kiến); [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md).
+- **Bản sửa của** Không có. Bước 7B của 15 §4 và 17 §2.4 đòi phần này nhưng chưa phiếu nào nhận (báo cáo rà soát #521, PK-08). Ý tưởng đã có ở [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md). Viết theo lệnh chủ dự án 28/12 09:06.
+
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) (cùng codec Wiki), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) (cùng danh sách hồ sơ); ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-B42](P-B42-lenh-tauri-wiki.md) đã gộp); **Mở khóa** phiếu nối Wiki ở trang Quyển (dự kiến)
+
+## Mục lục đọc
+
+**14 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M87`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 72–82 | 72–82 | 286 |
+| 2 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 184–189 | 184–189 | 27 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 22–160 | 22–160 | 514 |
+| 4 | `crates/lilikan-core/src/modules/m01_idea/tests/m17.rs` | dòng 466–600 | 466–600 | 353 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 20–107 | 20–107 | 426 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 60–103 | 60–103 | 173 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 88–130 | 88–130 | 113 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 208–285 | 208–285 | 233 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 374–446 | 374–446 | 309 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 82–130 | 82–130 | 132 |
+| 11 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 63–74 | 63–74 | 39 |
+| 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 230–250 | 230–250 | 82 |
+| 13 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/purge.rs` | dòng 80–95 | 80–95 | 105 |
+| 14 | `src-tauri/src/library.rs` | dòng 62–76 | 62–76 | 23 |
+
+## Mục tiêu
+
+«Mùa gió chướng» có Quyển 1, Quyển 2, đều chưa có Chương. Tác giả tạo hồ sơ «Chợ Nổi» ngay ở Quyển 2. Danh sách hồ sơ tại Quyển 2 có Chợ Nổi (của Quyển), Hạnh (của Truyện, chưa xếp Quyển) và «Gió chướng» (Dùng chung), mỗi dòng ghi nguồn. Danh sách tại Quyển 1 không có Chợ Nổi. Xóa Quyển 2: Chợ Nổi về Truyện; hoàn tác thì trở lại Quyển 2. Sao lưu rồi phục hồi vẫn ở Quyển 2.
+
+Hiện bảng `wiki_placements` có từ migration đầu nhưng không mã nào ghi, codec Wiki cũng không mang và không báo khi bảng có hàng.
+
+## Bất biến
+
+1. **Quyển chỉ là chỗ xếp.** Hồ sơ vẫn thuộc Truyện: phạm vi sở hữu, ID, tên, loại, liên kết không đổi khi đặt hay dời.
+2. **Cùng một Truyện.** Hồ sơ, Quyển và ngữ cảnh chính phải cùng Truyện, Quyển đang dùng. Khác Truyện, Quyển ở Lưu trữ hay đã xóa, hồ sơ Dùng chung: `input.invalid` ở `volume_id`.
+3. **Mỗi hồ sơ một chỗ** trong ngữ cảnh chính. Đặt sang Quyển khác là dời.
+4. **Xóa, Lưu trữ Quyển trả hồ sơ về Truyện** trong cùng giao dịch. Hoàn tác xóa chỉ trả lại hồ sơ chưa được dời tiếp, như Ý tưởng.
+5. **Không mất chỗ khi sao lưu.** Có lệnh ghi thì codec phải mang. Gói cũ không có phần này vẫn đọc được.
+6. **Danh sách của cả Truyện không bớt hồ sơ nào** vì hồ sơ đã xếp Quyển.
+7. **Đọc được khi Wiki tắt**, như danh sách hiện nay.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, mở lại kho giữa các bước | như Mục tiêu |
+| 2 | Tạo hồ sơ ở Quyển, gửi lại cùng `op_id`; gửi lại với Quyển khác | một hồ sơ; `conflict.state` |
+| 3 | Tạo ở Quyển không hợp lệ | `input.invalid`, không có hồ sơ nào được tạo |
+| 4 | Dời Quyển 1 sang Quyển 2; gỡ khỏi Quyển; đặt lại đúng chỗ đang ở | đúng chỗ; lần cuối không ghi, không phát sự kiện |
+| 5 | Quyển của Truyện khác, Quyển ở Lưu trữ, hồ sơ Dùng chung | `input.invalid`, không ghi |
+| 6 | Hồ sơ ở Lưu trữ | đặt, gỡ trả `notfound.archived`; chỗ cũ còn, khôi phục thì vẫn ở Quyển |
+| 7 | Danh sách tại Quyển 2 khi có hồ sơ ở Quyển 1, ở Quyển 2, chưa xếp, Dùng chung | bỏ hồ sơ ở Quyển 1; ba nhóm còn lại đúng nguồn |
+| 8 | 700 hồ sơ lẫn ba nguồn, trang 500 | không sót, không lặp ở ranh giới trang |
+| 9 | Lọc theo loại tại Quyển; Wiki tắt | lọc đúng; vẫn đọc được |
+| 10 | Xóa Quyển, dời Chợ Nổi sang Quyển 1, rồi hoàn tác xóa | Chợ Nổi ở lại Quyển 1; hồ sơ khác về Quyển 2 |
+| 11 | Lưu trữ Quyển | hồ sơ về Truyện; khôi phục Quyển không tự kéo hồ sơ về, như Ý tưởng |
+| 12 | Một bước của lượt xóa Quyển lỗi | mọi chỗ còn nguyên |
+| 13 | Hoàn tác gom nhóm khi Quyển mới đã có hồ sơ | Quyển được giữ (`holds_items`) |
+| 14 | Gộp hồ sơ ở Quyển 2 vào hồ sơ chưa xếp; hoàn tác gộp | hồ sơ giữ lại không đổi chỗ; hoàn tác thì hồ sơ kia vẫn ở Quyển 2 |
+| 15 | Sao lưu, phục hồi; nhập vào kho khác; nhập lại | đúng Quyển; lần hai không báo khác |
+| 16 | Hai máy đặt khác Quyển: lấy bản máy, lấy bản gói | theo bản đã chọn |
+| 17 | Sao chép Truyện | bản sao xếp vào Quyển của bản sao; Truyện gốc không đổi |
+| 18 | Gói cũ không có phần chỗ xếp; gói trỏ Quyển không thuộc Truyện | nhập như nay; `io.unreadable`, không ghi dở |
+| 19 | Xóa vĩnh viễn hồ sơ đang ở Quyển | không còn hàng nào (hồi quy) |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m02_wiki/` (tệp mới `placement.rs`, `commands.rs`, `profile.rs`, `wiki_reader.rs`, `package/`) và bộ thử; `src-tauri/src/wiki.rs`, `main.rs`, mọi chỗ ở `src-tauri/src/` truyền danh sách điểm nối Quyển, và bộ thử adapter; kiểu và lệnh TS sinh lại; `docs/phat-trien/hop-dong/lenh_nen_v0.toml`: **chỉ** một dòng lệnh ở Hợp đồng (phiếu cho phép). Không migration, không sửa N1, N2, giao diện.
+
+## Hợp đồng
+
+- **Đặt chỗ:** `place_profile(vault, op_id, profile_id, volume_id: Option<VolumeId>, now)`; ngữ cảnh chính do lõi tự tìm từ Truyện. `None` là gỡ. Kiểm `wiki.prof` ở Truyện. Có đổi thì gọi `invalidate_volume_undo_placement` và phát `wiki.profile_changed`.
+- **Lệnh mới** `wiki_profile_volume_set` (`mutation`): `Req { op_id, profile_id, volume_id | null }`, `Res { previous_volume_id | null }`, để giao diện Hoàn tác bằng cách đặt lại chỗ cũ.
+- **Tạo ở Quyển:** `WikiProfileCreateReq` thêm `volume_id` tùy chọn; tạo và đặt trong một giao dịch. Vắng thì như nay. Gửi lại cùng `op_id` mà yêu cầu nêu một Quyển khác chỗ hồ sơ đang ở thì `conflict.state`, không tự dời.
+- **Danh sách:** `WikiProfileListReq` thêm `volume_id` tùy chọn, đi cùng `scope_id` của Truyện; Quyển không thuộc Truyện thì `input.invalid`. `WikiProfileListItem` thêm `volume_id` (trống khi chưa xếp); nguồn suy từ `volume_id` và `scope_id` đã có của [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md). Lọc trong câu truy vấn, trước khi cắt trang. `wiki.v1` không đổi.
+- **Điểm nối:** `WikiVolumeLifecycle` theo khuôn `IdeaVolumeLifecycle`, `object_kind` là `wiki_profile`, có `holds_items`. Adapter gom ba điểm nối (Timeline, Ý tưởng, Wiki) vào **một** hằng dùng chung cho mọi lệnh Quyển; [P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) gộp trước thì đổi cả lệnh Lưu trữ của nó.
+- **Codec:** `Details` thêm `placements: [{ context_id, volume_id }]`, `#[serde(default)]`, trống thì không ghi ra, nên gói cũ và gói của kho chưa xếp Quyển giữ nguyên từng byte. Giữ `codec_version` 1. Khi nạp kiểm Quyển và ngữ cảnh thuộc phạm vi sở hữu của hồ sơ, như Ý tưởng. So khác, thay bản gói và Sao chép đều gồm trường này; đổi ID Quyển, ngữ cảnh theo cách [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đang đổi ID trong bản ghi Wiki.
+- Hàng trỏ hồ sơ đã gộp vẫn giữ và vẫn đi theo gói; danh sách không hiện hồ sơ đã gộp như nay.
+
+## Miền hỗ trợ
+
+- Trong miền: 3.000 hồ sơ, 50 Quyển mỗi Truyện; MHT-02, MHT-05, MHT-06.
+- Ngoài miền: nhánh phụ; Truyện tắt Wiki mà Quyển bật; hồ sơ Dùng chung gắn riêng một Quyển; tìm toàn kho lọc theo Quyển.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Đặt chỗ, tạo ở Quyển, danh sách
+- [ ] Điểm nối Quyển, codec
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mười chín ca của Bảng ca đạt; ca 15–18 đi qua đường sao lưu, nhập thật của N1. Ca 6, 14, 19 có thể xanh ngay.
+- [ ] Ca 10–13 chạy cả qua lệnh Tauri, để bắt chỗ quên truyền điểm nối.
+- [ ] Bộ thử của P-M17, P-M34, P-M79, P-B42, P-B47 đạt; chỉ thêm trường mới ở chỗ so cả kiểu.
+- [ ] Số câu SQL của danh sách không tăng theo số hồ sơ, số Quyển.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py` đạt và CI xanh.
+
+## Không làm
+
+Màn Wiki ở trang Quyển, ô chọn Quyển khi tạo hồ sơ (phiếu nối sau); đặt Ý tưởng theo Quyển qua lệnh Tauri; đổi luật sở hữu của hồ sơ.
+
+## Bàn giao
+
+Điền trước khi mở PR.
