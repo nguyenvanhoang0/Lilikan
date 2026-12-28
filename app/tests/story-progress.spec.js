@@ -218,7 +218,7 @@ test("P-E09 · thêm lỗi giữ tên, thử lại, ghi xong đọc lại khi r�
   expect(req.revisions[0].doc_id).toBe("00000000-0000-0000-0000-000000000014");
   expect(req.tz_offset_min).toBe(
     await page.evaluate(
-      (ms) => -new Date(ms).getTimezoneOffset(),
+      (ms) => -new Date(ms).getTimezoneOffset() || 0,
       req.published_utc_ms,
     ),
   );

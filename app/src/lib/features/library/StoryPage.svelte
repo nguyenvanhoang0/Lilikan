@@ -346,13 +346,6 @@
   {:else}
     {@const shown = loaded}
     {@const story = loaded.story}
-    {#each links as link (link.id)}
-      {#await link.feature ? features?.isEnabled({ kind: "story", id: storyId }, link.feature) : true then enabled}
-        {#if enabled}<a href={"#/p/" + link.id + "?story=" + storyId}>
-            {t(link.titleKey)}
-          </a>{/if}
-      {:catch}<!-- Không đưa ra lối ghi khi chưa xác định được quyền. -->{/await}
-    {/each}
     <header class="head">
       <CoverField
         {library}
@@ -391,6 +384,13 @@
           <p class="description">{story.story.description}</p>
         {/if}
         <div class="actions">
+          {#each links as link (link.id)}
+            {#await link.feature ? features?.isEnabled({ kind: "story", id: storyId }, link.feature) : true then enabled}
+              {#if enabled}<a href={"#/p/" + link.id + "?story=" + storyId}>
+                  {t(link.titleKey)}
+                </a>{/if}
+            {:catch}<!-- Không đưa ra lối ghi khi chưa xác định được quyền. -->{/await}
+          {/each}
           <a href={journeyHref}>{t("library.story.journey")}</a>
           <Button
             label={t("library.story.new_chapter")}
