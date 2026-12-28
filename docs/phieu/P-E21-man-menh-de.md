@@ -1,15 +1,15 @@
-# P-E21 · Màn Mệnh đề: danh sách, bảng ai biết gì, thêm mệnh đề, điểm kết thúc
+# P-E21 · Màn Mệnh đề: danh sách, bảng ai biết gì, thêm mệnh đề
 
 - **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
 - **Ảnh hưởng đến** tab Mệnh đề; phiếu nối lệnh 8C-7 về sau.
-- **Bản sửa của** Không có. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); theo A8 và A23 mục 4.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027), vòng 2 [#1035](https://github.com/nguyenvanhoang0/Lilikan/pull/1035); điểm kết thúc và mẫu câu hỏi tách sang [P-E50](P-E50-diem-ket-thuc-menh-de.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); theo A8 và A23 mục 4.
 
-- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** nối màn Mệnh đề (dự kiến)
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1035 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** [P-E50](P-E50-diem-ket-thuc-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 9.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E21`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**12 mục · khoảng 13.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E21`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,10 +18,13 @@
 | 3 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 107–113 | 107–113 | 170 |
 | 4 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1349–1406 | 1349–1406 | 1.640 |
 | 5 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1408–1495 | 1408–1495 | 1.851 |
-| 6 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1496–1580 | 1496–1580 | 1.641 |
-| 7 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–140 | 1–140 | 519 |
-| 8 | `docs/phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md` | dòng 44–80 | 44–80 | 1.089 |
-| 9 | `docs/phieu/P-M91-dong-menh-de-va-goi-y-dong.md` | dòng 37–66 | 37–66 | 598 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–85 | 1–85 | 319 |
+| 7 | `docs/phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md` | dòng 44–80 | 44–80 | 1.089 |
+| 8 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1506–1554 | 1506–1554 | 791 |
+| 9 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1618–1618 | 1618–1618 | 4.275 |
+| 10 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1735–1750 | 1735–1750 | 301 |
+| 11 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1928–1928 | 1928–1928 | 44 |
+| 12 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 178–348 | 178–348 | 580 |
 
 ## Mục tiêu
 
@@ -33,20 +36,22 @@ Mở tab Mệnh đề của «Mùa gió chướng», tác giả thấy «Ai làm
 
 ## Thiết kế
 
-`docs/thiet-ke/bang/A8-Menh-de.dc.html` mục 1–5 là gốc cây khối (dòng 1349–1580, kiểu dáng ở phần `<style>`); A23 mục 4 cho vị trí trong Soạn thảo. Bỏ các điều khiển chỉ của bản thử: «Ví dụ», «Đặt lại ví dụ», «Chủ đề». Mục 6–8 của A8 là luật, không phải màn.
+`docs/thiet-ke/bang/A8-Menh-de.dc.html` mục 1, 2 và 4 là gốc cây khối (dòng 1349–1495, 1506–1554, kiểu dáng ở phần `<style>`); A23 mục 4 cho vị trí trong Soạn thảo. Bỏ các điều khiển chỉ của bản thử: «Ví dụ», «Đặt lại ví dụ», «Chủ đề». Mục 3, 5 ở [P-E50](P-E50-diem-ket-thuc-menh-de.md). Mục 6–8 của A8 là luật, không phải màn.
 
 ## Hợp đồng
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `propositions` (`tab`), nhận `?proposition=<id>` để mở thẳng một mệnh đề. Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `propositions.`.
-- **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm trong `sample.ts`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Không viết luật ở TypeScript.** Bảng câu trả lời, gợi ý đóng là dữ liệu tính sẵn trong `sample.ts`, đúng hình `AnswerTable` của lõi và Hợp đồng của P-M91. Mẫu có đủ mười nhãn, một ô «không biết có câu hỏi», một mâu thuẫn, một thể hiện khác điều tin. Bật tắt lượt thì chọn bảng tính sẵn của trạng thái đó; mẫu chỉ cần cho tắt lượt cuối và lượt trước nó, nút khác mờ và nêu lý do.
-- **Danh sách:** câu lọc «Hiện … mà …» gồm trạng thái, người, vai, khoảng Chương; xếp theo giờ tạo hoặc lượt gần nhất; nhóm theo trạng thái hoặc người. Không khớp: «Không có mệnh đề khớp câu lọc.» kèm Xóa lọc.
-- **Bảng người × lượt:** ký hiệu ngắn luôn kèm chữ cho trình đọc màn hình, không chỉ dựa vào màu. Hàng đầu và cột tên giữ khi cuộn; bảng cuộn hai chiều trong khung của nó. ↑↓ chọn người, Enter mở lịch sử của người đó, Esc về hàng.
-- **Lượt:** hiện được cả tám loại của `turn_kind` với tên theo A8 (nhãn «tin cứng» chỉ sinh từ tuyên truyền); hộp thêm lượt ở phiếu này có ba loại chứng kiến, nói, giả vờ. Loại nói bắt buộc chọn Tin, Nghi hoặc Không tin cho từng người nhận. «Người nói», «Người nhận», «Đáp án» là dropdown hoặc `Picker` có ô lọc; nói thì bắt buộc có người nhận. Ngụ ý là tùy chọn, thu sẵn.
-- **Thêm mệnh đề:** hộp ba tầng của A8 mục 4. Phải điền câu hỏi và ít nhất một đáp án; cảnh bắt đầu và người có mặt đoán sẵn từ mẫu; trùng câu hỏi thì chặn và cho mở cái đã có. Mẫu câu hỏi (mục 5) nằm ở tầng ba.
-- **Điểm kết thúc:** chọn cảnh, xem gợi ý và danh sách người còn thiếu, chọn một trong bốn kiểu đóng; «sáng tỏ», «sáng tỏ một phần» mờ khi chưa đủ. Mệnh đề cần mở lại hiện dải có Mở lại và Giữ đóng. Hai tùy chọn «tính Độc giả», «đúng mà căn cứ sai» theo A8.
-- **Xung đột:** dải «Có đáp án xung đột · Xem lượt 20.4» tô đúng hàng; Quay lại trả focus, vị trí cuộn và bộ lọc.
-- **Timeline tắt** (`?case=no_timeline`): cột ghi theo Chương. **Tình huống** (`?state=`): `first`, `loading`, `no_match`, `read_only`, `off` (Wiki hoặc Mệnh đề tắt), `many` (300 mệnh đề; một mệnh đề 40 người, 60 lượt).
+- **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm trong `sample.ts`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Ví dụ chậu cây theo A8 dòng 1618: đáp án cuối là **Anh thợ** (P-M91 dùng ví dụ khác, đừng chép), bảy người gồm Độc giả, Chương 20–22; bộ mẫu chung chưa có nên dựng trong `sample.ts`. Dựng bảng một lần bằng lõi rồi chép kết quả, không tính tay. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
+- **Không viết luật ở TypeScript.** Bảng câu trả lời là dữ liệu tính sẵn trong `sample.ts`, đúng hình `AnswerTable` của lõi. Mẫu có đủ mười nhãn (tính ba dạng của «nghi»), cộng «không biết có câu hỏi»; cần ít nhất hai mệnh đề, một có và một không có đáp án cuối, vì hai nhãn «chưa xác định» chỉ có khi không có đáp án cuối. Có một thể hiện khác điều tin.
+- **Tắt lượt** theo lõi: chỉ mờ cột đang tắt, các cột sau tính lại (A8 thu cả cột sau: ghi Chỗ lệch). Mẫu cho tắt lượt cuối và lượt trước nó, đủ bốn bảng; nút khác mờ và nêu lý do.
+- **Thêm lượt, đổi đáp án cuối:** `sample.ts` có sẵn bảng cho đúng một lượt thêm, hộp điền sẵn lượt đó («Lan nói với mẹ Dũng là anh thợ», mẹ nghi), và một lần đổi đáp án cuối, từ Anh thợ sang **Dũng** (đổi sang Minh thì không ô nào đổi, trông như nút hỏng). Tắt lượt, thêm lượt, đổi đáp án dùng chồng lên nhau được: đủ 16 bảng, sinh bằng lõi trong một vòng lặp; đối chiếu với bảng ở mục 4 của mô phỏng vòng 2. Lượt khác thì hiện cột mới ghi «Bản mẫu chưa tính lượt này», không đoán kết quả.
+- **Danh sách:** câu lọc «Hiện … mà …» gồm trạng thái, người, vai (bốn vai của A8: bất kỳ, biết đúng, tin sai, người nói; không phải `participant_role`), khoảng Chương; xếp theo giờ tạo hoặc lượt gần nhất; nhóm theo trạng thái hoặc người. Không khớp: «Không có mệnh đề khớp câu lọc.» kèm Xóa lọc.
+- **Bảng người × lượt:** cột là lượt; các cột cùng cảnh nằm dưới một ô cảnh chung; bước không có `turn_id` là cột «Ngụ ý từ mệnh đề khác». Chưa có lượt nào thì vẫn hiện người tham gia và Độc giả với một cột «hiện tại», mỗi ô «chưa rõ». ký hiệu ngắn luôn kèm chữ cho trình đọc màn hình, không chỉ dựa vào màu. Hàng đầu và cột tên giữ khi cuộn; bảng cuộn hai chiều trong khung của nó. ↑↓ chọn người, Enter mở lịch sử của người đó, Esc về hàng.
+- **Lượt:** hiện được cả tám loại của `turn_kind` với tên theo A8 (nhãn «tin cứng» chỉ sinh từ tuyên truyền); hộp thêm lượt ở phiếu này có ba loại chứng kiến, nói, giả vờ. Loại nói bắt buộc chọn Tin, Nghi hoặc Không tin cho từng người nhận. «Người nói», «Người nhận», «Đáp án» là dropdown hoặc `Picker` có ô lọc; cảnh và Chương dùng `Dropdown`, vì `Picker` tự xếp theo chữ nên 20.10 đứng trước 20.4; loại nào cũng bắt buộc có người nhận, như lõi. Ngụ ý là tùy chọn, thu sẵn.
+- **Thêm mệnh đề:** hộp ba tầng của A8 mục 4. Phải điền câu hỏi và ít nhất một đáp án; cảnh bắt đầu và người có mặt đoán sẵn từ mẫu; trùng câu hỏi thì chặn và cho mở cái đã có; so như lõi: không phân biệt hoa thường, bỏ dấu câu cuối và khoảng trắng thừa.
+- **Mệnh đề đã đóng** chỉ hiện nhãn trạng thái; đóng, mở lại ở [P-E50](P-E50-diem-ket-thuc-menh-de.md). Mệnh đề đóng kiểu cũ (`author`, không có chỗ đóng) hiện như đã đóng, không báo cần mở lại.
+- **Xung đột:** là một cờ kèm ID lượt ghi thẳng trong mẫu, không suy ra (định nghĩa chưa chốt); dải «Có đáp án xung đột · Xem lượt 20.4» tô đúng hàng; Quay lại trả focus, vị trí cuộn và bộ lọc.
+- **Timeline tắt** (`?case=no_timeline`): cột ghi theo Chương. **Tình huống** (`?state=`): `first`, `loading`, `no_match`, `read_only`, `off` (Wiki hoặc Mệnh đề tắt), `many` (300 mệnh đề; một mệnh đề 40 người, 60 lượt, sinh bằng hàm lặp chỉ để xem cuộn, không cần đúng luật).
 
 ## Điểm nối
 
@@ -68,7 +73,9 @@ Mở tab Mệnh đề của «Mùa gió chướng», tác giả thấy «Ai làm
 
 - [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
 - [ ] Mười nhãn hiện khác nhau bằng chữ hoặc ký hiệu, đọc đúng bằng trình đọc màn hình.
-- [ ] Đóng, mở lại, giữ đóng mỗi thao tác một lần Hoàn tác, về đúng bản ghi đóng trước đó (hình của `restore_closing`, P-M91).
+- [ ] Hai lượt cùng cảnh 22.2 là hai cột; mệnh đề vừa tạo hiện đủ người, không phải bảng trắng.
+- [ ] Tắt một lượt, thêm lượt điền sẵn, rồi đổi đáp án cuối: bảng theo cả ba, không mất phép nào.
+- [ ] Mở từ dải xung đột rồi Quay lại: đúng bộ lọc, chỗ cuộn, focus.
 - [ ] 40 người × 60 lượt: cuộn trong khung, hàng đầu và cột tên không trôi.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
 - [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
@@ -79,7 +86,7 @@ Mở tab Mệnh đề của «Mùa gió chướng», tác giả thấy «Ai làm
 
 ## Không làm
 
-Lệnh thật; luật suy đáp án ở giao diện; điểm bắt đầu «Nền»; ô Mệnh đề ở cột công cụ Soạn thảo; gộp cách viết (A8 mục 6).
+Điểm kết thúc và mẫu câu hỏi ([P-E50](P-E50-diem-ket-thuc-menh-de.md)); lệnh thật; luật suy đáp án ở giao diện; điểm bắt đầu «Nền»; ô Mệnh đề ở cột công cụ Soạn thảo; gộp cách viết (A8 mục 6).
 
 ## Bàn giao
 

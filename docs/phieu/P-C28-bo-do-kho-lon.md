@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
 - **Ảnh hưởng đến** nghiệm thu ứng viên beta ([P-C30](P-C30-nghiem-thu-ung-vien-beta.md)); nhóm ca biên N7; các phiếu tối ưu về sau.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1023](https://github.com/nguyenvanhoang0/Lilikan/pull/1023) và báo cáo định kỳ 0:30. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phần hiệu năng của N7, đợt 5 ([Nhóm ca biên](../phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)). Mục tiêu đã chốt ở 12 §4 và `[hieu_nang]`, nhưng chưa có kho lớn mẫu hay cách đo nào.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1023](https://github.com/nguyenvanhoang0/Lilikan/pull/1023), vòng 2 [#1038](https://github.com/nguyenvanhoang0/Lilikan/pull/1038) và báo cáo định kỳ 0:30. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phần hiệu năng của N7, đợt 5 ([Nhóm ca biên](../phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)). Mục tiêu đã chốt ở 12 §4 và `[hieu_nang]`, nhưng chưa có kho lớn mẫu hay cách đo nào.
 
-- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1023 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1038 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md), [P-D04](P-D04-bo-truy-van-tim-mau.md) đã gộp); **Mở khóa** phiếu tối ưu theo số đo (dự kiến)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C28`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**10 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C28`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,7 +21,8 @@
 | 6 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 163–390 | 163–390 | 856 |
 | 7 | `crates/lilikan-core/src/foundation/n5_search/tests/counts.rs` | dòng 1–60 | 1–60 | 131 |
 | 8 | `crates/lilikan-core/src/foundation/n5_search/rebuild.rs` | dòng 1–140 | 1–140 | 383 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 180–200 | 180–200 | 121 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 188–224 | 188–224 | 179 |
+| 10 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 238–250 | 238–250 | 40 |
 
 ## Mục tiêu
 
@@ -29,15 +30,15 @@ Một lệnh dựng được kho giả 20.000 bản văn, khoảng 20 triệu t�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n5_search/tests/large_vault/` (mới) và một dòng `mod` ở `n5_search/tests.rs`, chỉ khi `cfg(test)` (kể cả bộ sinh kho), và bộ thử `#[ignore]` của nó; một tệp kết quả đo mới ở `docs/phat-trien/`. Không thêm thư viện, không sửa mã sản phẩm, không thêm bước vào CI. Thấy chỗ chậm thì ghi, **không** sửa trong phiếu này.
+`crates/lilikan-core/tests/large_vault.rs` và thư mục phụ của nó (mới, gồm bộ sinh kho), chỉ dùng hàm công khai của lõi; các ca đo để `#[ignore]`. Đặt ở đây thì đo đúng mã sản phẩm và dựng `--release` nhanh hơn nhiều so với bộ thử của cả lõi; một tệp kết quả đo mới ở `docs/phat-trien/`. Không thêm thư viện, không sửa mã sản phẩm, không thêm bước vào CI. Thấy chỗ chậm thì ghi, **không** sửa trong phiếu này.
 
 ## Hợp đồng
 
 - **Bộ sinh kho** nhận hạt giống, số bản văn và số từ; cùng tham số thì cùng nội dung. Ba cỡ: nhỏ (200 bản, để thử bộ đo), vừa (2.000), lớn (20.000 bản, 20 triệu từ).
   - Từ lấy từ một danh sách tiếng Việt viết trong repo, tần suất không đều (ít từ rất hay gặp, nhiều từ hiếm), có dấu chồng, tên riêng, xen tiếng Anh. Không chép văn bản có bản quyền.
-  - Cỡ lớn có 10 Truyện, một Truyện 3.000 Chương, một Chương 100.000 từ, còn lại quanh 1.000 từ. Cỡ vừa: 300 Chương, Chương dài 10.000 từ. Cỡ nhỏ: 30 Chương, Chương dài 5.000 từ.
+  - Cỡ lớn có 10 Truyện, một Truyện 3.000 Chương, một Chương 100.000 từ, còn lại quanh 1.000 từ. Cỡ vừa: 300 Chương, Chương dài 10.000 từ. Cỡ nhỏ: 30 Chương, Chương dài 5.000 từ. Số Chương là của **Truyện lớn nhất**; các bản còn lại chia cho những Truyện khác. Ở biến thể một Truyện thì cả 20.000 bản là Chương.
   - Thêm một biến thể của cỡ lớn: dồn cả 20.000 bản vào **một** Truyện, để đối chiếu mục tiêu ở 12 §4.
-  - Ghi theo lô trong ít giao dịch, qua hàm nội bộ của lõi, để dựng cỡ lớn không mất hàng giờ. Chỉ mục dựng bằng đường dựng lại thật của N5.
+  - Dùng hàm sẵn có (`lib_chapter_create`, `ed_doc_save`), mỗi Chương một lượt tạo và một lượt lưu; không SQL chèn riêng. Mô phỏng dựng biến thể nặng nhất mất 10 phút. Chỉ mục dựng bằng đường dựng lại thật của N5.
 - **Phép đo**, mỗi phép ghi cỡ kho, số lượt, p50, p95, lớn nhất:
 
   | Phép | Mục tiêu |
@@ -49,12 +50,13 @@ Một lệnh dựng được kho giả 20.000 bản văn, khoảng 20 triệu t�
   | Dựng lại chỉ mục từ đầu; bắt kịp sau 100 lượt lưu | ghi số |
   | Sao lưu cả Thư viện | ghi số, dung lượng gói |
 
-- Đo trọn lệnh `search_query`, gồm cả phần đếm hết đoạn khớp, vì đó là thời gian tác giả chờ. Mỗi nhóm có trần 5 phút: hết giờ thì dừng, ghi số lượt đã chạy; dưới 100 lượt thì không gọi là p95.
-- Tìm đo hai lần: «kho vừa mở» 5 lần mở lại kho trong cùng tiến trình, ghi trung vị và lớn nhất; và sau 20 lượt làm nóng, tính p95. Ghi riêng, không trộn. Trước mỗi lần mở phải bỏ hết đối tượng kho cũ, nếu không sẽ nhận lại kho đang mở. Nói rõ bộ đệm tệp của hệ điều hành không được xóa.
+- Đo trọn lệnh `search_query` với `limit` 100, đúng số app gửi, gồm cả phần đếm hết đoạn khớp, vì đó là thời gian tác giả chờ. Mỗi nhóm có trần 5 phút: hết giờ thì dừng, ghi số lượt đã chạy; dưới 100 lượt thì không gọi là p95.
+- Tìm đo hai lần: «kho vừa mở» 5 lần mở lại kho trong cùng tiến trình, ghi trung vị và lớn nhất; và sau khi làm nóng 20 lượt **hoặc** 1 phút, tùy cái nào tới trước, tính p95. Làm nóng không tính vào trần 5 phút; «kho vừa mở» có trần 5 phút riêng. Ghi riêng, không trộn. Trước mỗi lần mở phải chờ `updating` tắt rồi bỏ hết đối tượng kho cũ (cả `SearchIndex` và `Editor`), nếu không sẽ nhận lại kho đang mở. Nói rõ bộ đệm tệp của hệ điều hành không được xóa.
 - In bằng `eprintln!`, chạy với `--nocapture`. Linux đọc `/proc`, Windows gọi `powershell` một lần; không lấy được thì ghi `unknown`, người chạy tự điền loại ổ.
 - In bảng chữ và một dòng JSON có commit, hệ điều hành, CPU, RAM, loại ổ, chế độ biên dịch. Chạy ở `--release`; chế độ thường thì in cảnh báo.
 - Vượt mục tiêu **không** làm ca thử đỏ. Chỉ đỏ khi kết quả tìm sai hoặc kho dựng hỏng.
 - Kho dựng trong thư mục tạm, xong thì xóa; thiếu chỗ trống thì báo cần bao nhiêu trước khi dựng.
+- **Số tham khảo** của mô phỏng, một Truyện 20.000 bản, máy ảo Linux 4 nhân, một hai lượt: từ có ở gần mọi đoạn 32–37 giây; từ ít gặp 640 ms; cụm hiếm 97 ms; từ không có 56 ms. Số lệch xa các số này thì kiểm lại bộ đo trước.
 - **Tệp kết quả** ghi lệnh chạy, số của máy người làm, và chỗ trống cho máy Windows 8 GB.
 
 ## Miền hỗ trợ

@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
 - **Ảnh hưởng đến** vùng viết (gạch dưới tên, đợt 5); số chỗ dùng ở [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md); gói ngữ cảnh của M10 ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md)).
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020); phần tên lặp trong đoạn tách ra [P-A79](P-A79-neo-khi-chu-trich-lap.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, bước «xác nhận liên kết» ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). `wiki.v1.linked_profiles` đã đọc `wiki_text_links` từ P-M33 nhưng chưa có mã nào ghi bảng này.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), vòng 2 [#1036](https://github.com/nguyenvanhoang0/Lilikan/pull/1036); phần tên lặp trong đoạn tách ra [P-A79](P-A79-neo-khi-chu-trich-lap.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, bước «xác nhận liên kết» ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). `wiki.v1.linked_profiles` đã đọc `wiki_text_links` từ P-M33 nhưng chưa có mã nào ghi bảng này.
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1020 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1036 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A79](P-A79-neo-khi-chu-trich-lap.md) ([P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) đã gộp); **Mở khóa** codec và lệnh liên kết tên Wiki (dự kiến)
 
 ## Mục lục đọc
@@ -33,15 +33,15 @@
 
 1. **Chữ thuộc bản văn, liên kết thuộc Wiki.** Xác nhận không sửa Doc, không tạo revision.
 2. **Mỗi chỗ một neo.** Neo do N3 tạo trên revision đang xem, chủ `m02_wiki`, vai `wiki_name`. Bản văn đã sang revision khác: `conflict.stale`, không ghi; Wiki tự so `expected_rev` với đầu làm việc, vì `anchor::create` nhận cả bản cũ còn đọc được.
-3. **Quyết định theo lần gắn của neo.** Có hai loại: xác nhận, từ chối. Đọc lấy quyết định mới nhất có số lần gắn không vượt lần hiện hành, đúng như `linked_profiles`.
+3. **Quyết định theo lần gắn của neo.** Có hai loại: xác nhận (phải có hồ sơ), từ chối (không gắn hồ sơ nào: «không phải ai trong số này»). Đọc lấy quyết định mới nhất có số lần gắn không vượt lần hiện hành, đúng như `linked_profiles`.
 4. **Đổi quyết định** ở cùng lần gắn thì sửa hàng đang có (bảng chỉ cho một hàng mỗi lần gắn); đã sang lần gắn mới thì thêm hàng. Ví dụ: xác nhận ở lần 1, chữ dời làm neo sang lần 2, đổi đích → hàng mới ở lần 2.
 5. **Đi theo khi sửa chữ.** Lưu bản văn thì neo tìm lại chỗ theo N3. N3 báo mất hay mơ hồ đều ghi neo thành `lost`; khi đó liên kết không tính, chỉ hiện ở phần «mất chỗ» của danh sách. Không tự gắn lại. Neo được gắn lại (qua `relink`) thì quyết định cũ dùng tiếp.
 6. **Không chồng nhau**, chỉ xét neo vai `wiki_name`; hai vùng kề nhau được. Vùng mới giao với một liên kết đang xác nhận: `conflict.state`. Trùng khít với vùng đã từ chối: dùng lại neo đó.
-7. **Vùng hợp lệ** nằm trong một đoạn, có ít nhất một chữ hoặc số sau khi bỏ khoảng trắng hai đầu. Không đòi chữ phải trùng tên hồ sơ: «ông lão chèo đò» trỏ tới Ông Sáu được. Trùng tên hoặc bí danh thì lưu thêm `name_id`, so như phép tìm hồ sơ theo tên sẵn có, tên chính trước bí danh.
+7. **Vùng hợp lệ** nằm trong một đoạn, có ít nhất một chữ hoặc số sau khi bỏ khoảng trắng hai đầu. Không đòi chữ phải trùng tên hồ sơ: «ông lão chèo đò» trỏ tới Ông Sáu được. Trùng tên hoặc bí danh thì lưu thêm `name_id`: đọc `wiki_names` của chính hồ sơ đích, so cùng khóa bỏ dấu, ưu tiên khớp cả dấu, rồi tên chính trước bí danh. Tên chỉ có ở `title` thì để trống.
 8. **Hồ sơ đích** thuộc Truyện đó hoặc Thư viện, đang dùng; lưu ID hiện hành sau gộp. Hồ sơ vào Lưu trữ sau đó: liên kết giữ nguyên.
-9. **Gửi lại** cùng `op_id` được nhận ra trước mọi phép kiểm khác và cho đúng một neo, cùng trạng thái cuối. Lượt tạo hàng mới: khác nội dung `conflict.state`. Lượt sửa tại chỗ không có dấu riêng nên chỉ bảo đảm trạng thái cuối; màn giữ quyết định trước đó từ danh sách để làm Hoàn tác.
+9. **Gửi lại** cùng `op_id` được nhận ra trước mọi phép kiểm khác và cho đúng một neo, cùng trạng thái cuối. Lượt tạo hàng mới: khác nội dung `conflict.state`. Lượt sửa tại chỗ không có dấu riêng nên chỉ bảo đảm trạng thái cuối; màn giữ quyết định trước đó từ danh sách để làm Hoàn tác. Trước đó chưa có quyết định thì Hoàn tác là `clear`: xóa các hàng quyết định của neo, neo ở lại nhưng danh sách bỏ qua. Gửi lại `relink_text_link` khi neo đã gắn đúng vùng, đúng `expected_rev`: thành công, không ghi thêm.
 10. **Chỉ Doc thuộc Truyện.** Bản thảo ở Thư viện: `input.invalid`, trường `target`, vì có liên kết thì N2 không cho đưa bản thảo vào Truyện.
-11. **Hồ sơ Dùng chung** chưa có trong Truyện thì thêm quan hệ dùng chung trong cùng giao dịch.
+11. **Hồ sơ Dùng chung** chưa có trong Truyện thì thêm quan hệ dùng chung trong cùng giao dịch, sau khi đã kiểm hồ sơ theo điều 8.
 
 ## Bảng ca
 
@@ -52,7 +52,7 @@
 | 3 | Gõ thêm trước, sau, ngay trong tên rồi lưu | hai ca đầu theo; ca sau neo thành `lost` |
 | 4 | Xóa cả câu, lưu; gắn lại neo vào câu viết lại | không tính; tính lại, cùng quyết định |
 | 5 | Đổi đích trước và sau khi neo sang lần gắn mới | một hàng được sửa; hai hàng, đọc hàng mới |
-| 6 | Từ chối rồi xác nhận lại cùng vùng | cùng neo, một liên kết |
+| 6 | Từ chối một vùng chưa từng có quyết định; rồi xác nhận lại cùng vùng | một hàng không có hồ sơ; cùng neo, một liên kết |
 | 7 | Vùng giao một phần với liên kết khác | `conflict.state`, không ghi |
 | 8 | Vùng qua hai đoạn; vùng toàn khoảng trắng | `input.invalid` |
 | 9 | Hai chỗ «Sáu» trong một đoạn, tên có dấu chồng dạng NFC và NFD | mỗi chỗ một neo, offset đúng theo N3; gõ thêm «Sáu ơi, » đầu đoạn rồi lưu thì cả hai vẫn ở đúng chữ cũ |
@@ -67,17 +67,22 @@
 | 18 | Đổi quyết định khi neo đang mất | `conflict.state`, không ghi |
 | 19 | Bản thảo ở Thư viện | `input.invalid`, không có neo |
 | 20 | Hồ sơ Dùng chung chưa có trong Truyện; hoàn tác | có quan hệ dùng chung; quan hệ giữ nguyên |
+| 21 | Từ chối, rồi xóa vĩnh viễn hồ sơ từng được gợi ý | vẫn là đã từ chối |
+| 22 | Hoàn tác lần xác nhận đầu tiên | chỗ đó không còn quyết định, được gợi ý lại |
+| 23 | Gửi lại `relink_text_link` cùng `op_id`, cùng vùng | cùng kết quả, một lần gắn mới |
+| 24 | Hồ sơ Dùng chung đang Lưu trữ, chưa có trong Truyện | `notfound.archived`, không có neo hay quan hệ |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` (tệp mới cho liên kết) và bộ thử. Neo chỉ gọi qua API công khai của `n3_editor::anchor`; cần sửa N3 thì dừng, nêu ở kế hoạch. Không migration, không lệnh Tauri.
+`crates/lilikan-core/src/modules/m02_wiki/` (tệp mới cho liên kết) và bộ thử. Neo chỉ gọi qua API công khai của `n3_editor::anchor`; cần sửa N3 thì dừng, nêu ở kế hoạch. Một migration mới ở `docs/phat-trien/sqlite/workspace/m02_wiki/` cùng tệp mẫu, tệp sinh đi kèm; không lệnh Tauri.
 
 ## Hợp đồng
 
-- `decide_text_link(vault, req, now)`: `req { op_id, target, expected_rev, place, decision }`; `place` là vùng mới hoặc `anchor_id` có sẵn; `decision` là `confirm { profile_id }` hoặc `reject`. Trả `anchor_id`, `link_id` và quyết định trước đó để màn làm Hoàn tác.
+- `decide_text_link(vault, req, now)`: `req { op_id, target, expected_rev, place, decision }`; `place` là vùng mới hoặc `anchor_id` có sẵn; `decision` là `confirm { profile_id }`, `reject` hoặc `clear`. Trả `anchor_id`, `link_id` và quyết định trước đó để màn làm Hoàn tác.
 - `list_text_links(tx, target)`: neo, vùng hiện hành, trạng thái gắn, quyết định, hồ sơ hiện hành và tên; xếp theo vị trí trong bản văn. Gồm cả chỗ đã từ chối, để màn không hỏi lại.
 - `relink_text_link(vault, op_id, anchor_id, range, expected_rev, now)`: gắn lại neo đang `lost`, giữ quyết định; `list_text_links` trả neo mất ở phần riêng kèm chữ trích.
 - `WikiAnchorSave` cài `AnchorSaveHook` với chủ `m02_wiki`. Luôn nhận bản văn có neo của Wiki, kể cả khi Wiki tắt, để neo không cũ. Phiếu lệnh đăng ký nó cạnh `TimelineAnchorSave` ở adapter; phiếu này chỉ dùng trong bộ thử. Cả hai loại `NeedsRelink` đều gọi `mark_lost`; `Relinked` thì không ghi gì vào `wiki_text_links`.
+- Migration dựng lại `wiki_text_links` để `profile_id` trống được, kèm `CHECK`: xác nhận thì phải có hồ sơ, từ chối thì để trống. Giữ các ràng buộc và chỉ mục khác, chép hàng cũ nếu có. Bản hiện tại đặt `NOT NULL` nên không ghi được từ chối.
 - `link_id` là `op_id` khi tạo hàng mới.
 - **Sao lưu chưa mang `wiki_text_links`** ([P-M34](P-M34-codec-goi-wiki.md) để lại), nên phiếu lệnh phải chờ phiếu codec.
 

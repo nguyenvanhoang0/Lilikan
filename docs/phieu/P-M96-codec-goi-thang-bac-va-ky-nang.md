@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, nhập gói; [P-E36](P-E36-lenh-tauri-quan-he.md).
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 6. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md), [P-M55](P-M55-cay-ky-nang.md); **Mở khóa** lệnh ghi bậc và kỹ năng ở [P-E36](P-E36-lenh-tauri-quan-he.md)
@@ -24,7 +24,7 @@ Truyện có hệ «Cảnh giới tu luyện», Hạnh giữ Trúc Cơ từ Chư
 ## Bất biến
 
 1. Phục hồi vào kho trống rồi chụp lại ra gói giống từng byte phần `m03_rel`.
-2. «Lấy bản gói» cho một hệ thay các bậc của hệ đó; bậc đang có lần giữ ở kho mà gói không có thì hỏi, không xóa lặng lẽ.
+2. «Lấy bản gói» cho một hệ thay các bậc của hệ đó; bậc, kỹ năng ở kho còn được dùng mà gói không có thì **ở lại**, như ca 13, 14 của [P-M86](P-M86-codec-goi-menh-de.md).
 3. Sao chép cả Truyện cấp ID mới cho hệ, bậc, cây, kỹ năng, lần giữ; mọi tham chiếu trong bản sao trỏ vào bản sao.
 
 ## Bảng ca
@@ -33,11 +33,13 @@ Truyện có hệ «Cảnh giới tu luyện», Hạnh giữ Trúc Cơ từ Chư
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Nhập lại cùng gói | không nhân đôi, không đổi |
-| 3 | Lấy bản gói khi kho có bậc đang dùng mà gói đã bỏ | vào quyết định riêng, không mất lần giữ |
+| 3 | Lấy bản gói khi kho có bậc, kỹ năng đang dùng mà gói đã bỏ | bậc, kỹ năng đó ở lại, không mất lần giữ |
 | 4 | Sao chép cả Truyện | hai bản độc lập: sửa bậc bản sao không đổi bản gốc |
 | 5 | Người giữ là hồ sơ đã gộp | ID hiện hành sau phục hồi như trước |
 | 6 | Hệ, cây đang Lưu trữ | phục hồi vẫn ở Lưu trữ |
 | 7 | Tắt `wiki.stat` rồi sao lưu | vẫn mang đủ |
+| 8 | Lấy bản gói cho Hạnh, giữ hệ ở kho; lần giữ trong gói trỏ bậc kho không có | `conflict.state` nêu hệ, không ghi gì |
+| 9 | Như ca trên với cây kỹ năng, gồm kỹ năng làm điều kiện | như trên, nêu cây |
 
 ## Phạm vi sửa
 
@@ -46,7 +48,7 @@ Truyện có hệ «Cảnh giới tu luyện», Hạnh giữ Trúc Cơ từ Chư
 ## Hợp đồng
 
 - Cài `PackageCodec`, `RestoreCodec` theo khuôn [P-M84](P-M84-codec-goi-quan-he.md), gồm `remap_import_record` cho ID con khi Sao chép cả Truyện ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md)) và hai phương thức xem trước của [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md).
-- Hai loại đối tượng mới: `rel_rank_system` (kèm các bậc), `rel_skill_tree` (kèm kỹ năng, điều kiện). Lần giữ bậc và kỹ năng đã học đi theo Truyện, khóa con của người giữ.
+- Hai loại đối tượng mới: `rel_rank_system` (kèm các bậc), `rel_skill_tree` (kèm kỹ năng, điều kiện). Lần giữ bậc và kỹ năng đã học theo quyết định của **người giữ**, như Bất biến 5 của [P-M85](P-M85-codec-goi-du-kien-theo-moc.md).
 - Bỏ chỗ từ chối của [P-M84](P-M84-codec-goi-quan-he.md); gói cũ không có hai loại này vẫn nhập được.
 - Mã bậc, mã kỹ năng chữ cũ giữ nguyên.
 

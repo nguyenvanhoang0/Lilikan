@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K05`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K05`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A7-Duyet-Wiki-sau-chuong.md` | dòng 1–80 | 1–80 | 1.103 |
 | 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 176–186 | 176–186 | 179 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 70–225 | 70–225 | 541 |
-| 4 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 766 |
+| 4 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 861 |
 
 ## Mục tiêu
 
@@ -43,6 +43,7 @@ Chương 20 nhắc «Lan» bốn lần, «lan can» một lần, «ông hàng x�
 | 7 | Hồ sơ ở Lưu trữ | không trả |
 | 8 | Tên một chữ cái | không tìm |
 | 9 | Để sau một chỗ, chạy lại; sao lưu, phục hồi | không trả tới khi mở lại từ Cần xử lý; dấu còn |
+| 10 | Một lượt đủ bốn loại, mục cuối sai | không có hồ sơ mới, liên kết hay dấu nào |
 
 ## Phạm vi sửa
 
@@ -51,10 +52,10 @@ Chương 20 nhắc «Lan» bốn lần, «lan can» một lần, «ông hàng x�
 ## Hợp đồng
 
 - `find_candidates(doc, revision)`: theo hồ sơ, mỗi chỗ có vùng, mức chắc (`exact`, `ambiguous`), lý do. Không tự xác nhận.
-- `decide_candidates(...)`: xác nhận, từ chối nhiều chỗ trong một giao dịch qua [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md).
+- `decide_candidates(...)`: bốn loại quyết định trong **một** giao dịch: xác nhận, từ chối, để sau, tạo hồ sơ mới rồi xác nhận (vùng chữ do tác giả chọn). Hỏng một mục thì không ghi mục nào. Xác nhận, từ chối đi qua [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md).
 - Lệnh `wiki_candidate_list`, `wiki_candidate_decide`.
 - «Để sau» ghi ở `wiki_suggestion_marks`, Chương đã duyệt tới revision nào ghi ở `wiki_chapter_reviews`; hai bảng đã có, chưa mã nào ghi. Codec M2 phải mang cả hai trước khi có lệnh ghi.
-- Việc `wiki_candidate` ở Cần xử lý chỉ tạo khi tác giả bấm «Để sau», theo khóa gộp sẵn có trong danh mục.
+- Việc `wiki_candidate` ở Cần xử lý chỉ tạo khi lượt ghi có mục «Để sau», theo khóa gộp sẵn có trong danh mục.
 - Tắt Wiki: `module.off`.
 
 ## Miền hỗ trợ
@@ -71,7 +72,7 @@ Chương 20 nhắc «Lan» bốn lần, «lan can» một lần, «ông hàng x�
 
 ## Nghiệm thu
 
-- [ ] Đủ 9 ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Đủ 10 ca của Bảng ca, đỏ trước khi sửa.
 - [ ] 20.000 tiếng × 2.000 tên: dưới một giây ở bản phát hành; ghi số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
