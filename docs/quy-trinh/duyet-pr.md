@@ -8,7 +8,7 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 
 ## 1. Máy kiểm
 
-- [ ] **Khai báo đang duyệt trước khi đọc** (quyết định 19/12 của chủ dự án). Cổng bước 0 (`duyet-ke-hoach`, `duyet-1`, `duyet-2`) đạt thì bình luận một dòng lên PR «Đang duyệt kế hoạch · <tài khoản>» hoặc «Đang duyệt vòng N · <tài khoản>» rồi mới đọc. Đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì dừng, báo chủ dự án, không duyệt trùng.
+- [ ] **Khai báo đang duyệt trước khi đọc** (quyết định 19/12 của chủ dự án). Cổng bước 0 (`duyet-ke-hoach`, `duyet-1`, `duyet-2`) đạt thì bình luận một dòng lên PR «Đang duyệt kế hoạch · <tài khoản>» hoặc «Đang duyệt vòng N · <tài khoản>» rồi mới đọc. Đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì dừng, báo chủ dự án, không duyệt trùng. Lỡ có hai báo cáo cùng vòng, hoặc phiếu có hai PR mở: làm theo mục 9.
 - [ ] CI xanh cả Linux và Windows. Không gộp khi đỏ, kể cả lỗi "không liên quan". Ngoại lệ: PR TL, PR bổ sung tài liệu hoặc quy trình gộp không chờ CI; PR danh mục của TL theo điều kiện riêng (mục 8, "Gộp PR TL, tài liệu và quy trình"); gộp theo đợt và xung đột chỉ ở tài liệu (mục 8, "Gộp nhanh PR đã Đạt").
 - [ ] **CI theo loại thay đổi (23/12).** Job «Phạm vi thay đổi» xếp loại trước, rồi chỉ mở job nặng cần chạy. **Job bị bỏ qua (skipped) tính là đạt.** «CI 5/5» ở phiếu và quy trình cũ nay đọc là: mọi job được chạy đều xanh.
 
@@ -243,3 +243,34 @@ Quy trình (tệp trong `docs/quy-trinh/`, prompt trên trang quản lý phiếu
 
 
 Thay đổi quy ước mã hoặc luật duyệt chỉ áp dụng cho phiếu mở sau thời điểm đổi (ghi ở dòng "Cập nhật" đầu tài liệu). PR đang duyệt giữ quy ước lúc phiếu mở. Ngoại lệ: lỗi an toàn dữ liệu.
+
+## 9. Hai PR cùng một phiếu
+
+Quyết định 28/12 23:04 của chủ dự án: không dùng khóa giữ chỗ; lỡ mở trùng thì **chọn một PR hoặc hợp nhất**. Ai thấy trước (người làm, người duyệt, TL) ghi số PR kia vào cả hai PR. PR `[Mô phỏng]`, PR chỉ để đo và phiếu cho phép nhiều PR (P-T21, P-T22, mẫu thiết kế) không tính là trùng.
+
+| Lúc phát hiện | Làm gì |
+|---|---|
+| Cả hai mới khai báo, chưa có mã | Giữ PR số nhỏ hơn, đóng PR kia |
+| Chỉ một PR có mã | Giữ PR có mã, đóng PR kia |
+| Cả hai có mã, chưa bên nào xin duyệt | Cả hai làm tiếp; bên nào xin duyệt trước thì theo dòng dưới |
+| Một PR đã xin duyệt, một PR còn dở | Duyệt PR đã xong như thường, không chờ. PR còn dở dừng thêm mã, đẩy phần đang có, ghi chỗ nào của mình đáng lấy |
+| Cả hai đã xin duyệt | **So một lượt** (dưới đây) thay cho hai lượt duyệt riêng |
+| Một PR đã gộp | Đóng PR kia; phần còn đáng lấy ghi thành đề xuất phiếu mới |
+
+**So một lượt.** Một người duyệt không làm PR nào trong hai PR đọc cả hai, chạy bộ thử của PR này trên mã của PR kia khi chạy được, rồi xét theo thứ tự:
+
+1. Mất hoặc hỏng dữ liệu, trái Bất biến hay Quyết định TL: PR có lỗi này không được chọn làm nền khi PR kia không có.
+2. Đủ ô Bảng ca và dòng Nghiệm thu; ca thử bắt đúng lỗi.
+3. Ít lỗi Chặn hơn; CI xanh.
+4. Phạm vi sửa gọn hơn, dùng lại thứ có sẵn.
+5. Vẫn ngang nhau: PR số nhỏ hơn.
+
+Đăng cùng một kết luận lên cả hai PR, có bảng so ngắn, commit đã đọc của từng PR và một trong ba:
+
+- **A · Chọn #…:** PR kia không có gì cần lấy.
+- **B · Hợp nhất, nền là #…:** liệt kê từng phần lấy từ PR kia (tệp, hàm hoặc ca thử, vì sao). Chỉ lấy phần sửa được lỗi hoặc phủ thêm ca của phiếu; không lấy vì khác cách viết.
+- **C · Cần TL chọn:** hai PR hiểu phiếu khác nhau và cả hai cách đều hợp lệ. Nêu hai cách và đề xuất; TL trả lời bằng Quyết định TL.
+
+**Sau kết luận.** Lượt so tính là vòng 1 của PR nền, kèm danh sách Chặn của riêng PR đó. Người làm PR nền đưa các phần ở kết luận B vào, ghi nguồn «từ #…» trong commit, rồi xin duyệt lại; vòng kế chỉ xem phần mới lấy và lỗi cũ. Hợp nhất không tính thêm vào giới hạn vòng. PR không được chọn: người làm PR đó hoặc TL đóng, dẫn tới kết luận, **giữ nhánh**. Không so lại lần hai.
+
+**Hai báo cáo cùng một vòng.** Người làm sửa theo gộp của hai danh sách Chặn. Một bên Đạt, một bên Cần sửa thì tính là Cần sửa. Hai góp ý trái nhau thì hỏi TL, không tự chọn.
