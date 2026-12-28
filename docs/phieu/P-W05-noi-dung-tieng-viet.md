@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web.
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 5.
 
 - **Làn** W · **Bước** Web đợt 1 (1a) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-W07](P-W07-trang-chu.md), [P-W09](P-W09-trang-tinh-nang-va-hoi-dap.md), [P-W10](P-W10-trang-tai-va-huong-dan.md), [P-W11](P-W11-trang-du-lieu-lien-he-giay-phep.md)
@@ -33,7 +33,8 @@ Mở một thư mục là có đủ chữ cho mọi trang, đọc lên nghe như
 - `doi-chieu.md`: bảng «câu trên web · tính năng · phiếu đã gộp hoặc tệp mã · Làm được / Đang làm». Câu nào không có dòng ở bảng thì không được dùng.
 - Trang chủ có ba phương án cho câu mở đầu và câu dẫn, để chủ dự án chọn. Lời hứa giữ nguyên.
 - Hỏi đáp: 12–15 câu mà tác giả thật sẽ hỏi: có cần mạng không, truyện lưu ở đâu, mất máy thì sao, chuyển từ Word thế nào, có dùng AI không, có mất phí không. Điều chưa quyết thì ghi «Chưa quyết định», không đoán.
-- Hướng dẫn: cài, mở lần đầu, viết Chương đầu, sao lưu, phục hồi; theo đúng chữ trên nút của app (`app/src/lib/i18n/vi.json`).
+- `cai-dat` chỉ gồm yêu cầu máy và câu «Hướng dẫn cài sẽ có cùng bản thử»: chưa có bộ cài nên các bước cài viết sau [P-C29](P-C29-dong-goi-cai-dat-windows.md).
+- `bat-dau-viet` viết đủ, từ lúc app đã mở: mở lần đầu, viết Chương đầu, sao lưu, phục hồi; theo đúng chữ trên nút của app (`app/src/lib/i18n/vi.json`).
 - Mỗi trang có tiêu đề và mô tả ngắn cho máy tìm kiếm.
 
 ## Miền hỗ trợ

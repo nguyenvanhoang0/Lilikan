@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 03:45 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; Lưu trữ và xóa Quyển ([P-A66](P-A66-xoa-quyen-con-ban-thao.md)).
-- **Bản sửa của** Không có. Tách từ mô phỏng [#1049](https://github.com/nguyenvanhoang0/Lilikan/pull/1049), câu 1 (TL 29/12): lỗi sẵn có của `lib_volume_delete`. Ca bản thảo bỏ theo mô phỏng [#1057](https://github.com/nguyenvanhoang0/Lilikan/pull/1057), câu 2.
+- **Bản sửa của** Không có. Tách từ mô phỏng [#1049](https://github.com/nguyenvanhoang0/Lilikan/pull/1049), câu 1 (TL 29/12): lỗi sẵn có của `lib_volume_delete`. Ca bản thảo bỏ theo mô phỏng [#1057](https://github.com/nguyenvanhoang0/Lilikan/pull/1057), câu 2. Mô phỏng [#1065](https://github.com/nguyenvanhoang0/Lilikan/pull/1065); [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 1.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N4, N6) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N4, N6) · **Mô phỏng** #1065 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A82`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**7 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A82`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,10 +17,13 @@
 | 2 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 203–240 | 203–240 | 112 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 78–125 | 78–125 | 144 |
 | 4 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 256–278 | 256–278 | 59 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 312–338 | 312–338 | 84 |
+| 6 | `crates/lilikan-core/src/foundation/n4_versions/restore.rs` | dòng 95–125 | 95–125 | 117 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 758–793 | 758–793 | 128 |
 
 ## Mục tiêu
 
-Tác giả đang gõ ở Chương 12 trong tab Soạn thảo. Ở cửa sổ trang Truyện, Quyển chứa Chương 12 vào Lưu trữ. Lần tự lưu kế tiếp vẫn vào đúng Chương 12; khôi phục Quyển thì đủ chữ. Hôm nay lần lưu đó trả `notfound.archived`, chữ không vào kho.
+Tác giả đang gõ ở Chương 12, sang trang Truyện đưa Quyển chứa Chương 12 vào Lưu trữ, rồi quay lại gõ tiếp. Lần tự lưu kế tiếp vẫn vào đúng Chương 12; khôi phục Quyển thì đủ chữ. Hôm nay lần lưu đó trả `notfound.archived`, chữ không vào kho.
 
 **Nguyên nhân đã thấy trong mã:** lưu nội dung đọc thiết lập `ver.main_auto` theo Quyển (`read_main_auto`), mà đường đọc thiết lập từ chối phạm vi ở Lưu trữ. Doc của Chương vẫn `active`.
 
@@ -38,10 +41,10 @@ Tác giả đang gõ ở Chương 12 trong tab Soạn thảo. Ở cửa sổ tra
 | 1 | Ca ở Mục tiêu, qua `Editor` và `lib_volume_delete` thật | lưu được; khôi phục Quyển thì đủ chữ |
 | 2 | Bản thảo trong Quyển, lưu sau khi Quyển vào Lưu trữ | `notfound.archived` như nay |
 | 3 | Chương vào Lưu trữ riêng, Quyển còn dùng | như nay |
-| 4 | Quyển có `ver.main_auto = false`; Truyện có `true` | bản lưu theo `false` |
-| 5 | Hủy, xóa, khôi phục phiên bản khi Quyển ở Lưu trữ | mã lỗi như nay, trừ chỗ bị chặn chỉ vì đọc thiết lập này |
+| 4 | Quyển có `ver.main_auto = false`, Truyện có `true`; Doc có hai phiên bản, đang viết bản số 2, bản chính là số 1 | lưu được, bản chính vẫn là số 1 |
+| 5 | Tạo phiên bản, đặt bản chính, khôi phục một mốc khác chữ khi Quyển ở Lưu trữ | khôi phục mốc được; hai việc kia như nay |
 | 6 | Lệnh đọc và đặt thiết lập của Quyển ở Lưu trữ | `notfound.archived` như nay |
-| 7 | Truyện chứa Quyển vào Lưu trữ | như ca 1 |
+| 7 | Doc đã chọn bản chính bằng tay | lưu được như nay |
 
 ## Phạm vi sửa
 
@@ -49,13 +52,13 @@ Tác giả đang gõ ở Chương 12 trong tab Soạn thảo. Ở cửa sổ tra
 
 ## Hợp đồng
 
-- Tìm mọi chỗ gọi `read_scope_setting` trên đường **lưu nội dung**; ghi danh sách vào kế hoạch. Chỗ khác giữ nguyên.
+- Trên đường **lưu nội dung** chỉ có một chỗ gọi `read_scope_setting`: `read_main_auto` ở `n4_versions/storage.rs`. Chỗ khác giữ nguyên.
 - Không bỏ phép kiểm Lưu trữ khỏi `scope_path`; thêm một đường đọc riêng, tên nói rõ là đọc cả phạm vi ở Lưu trữ.
 
 ## Miền hỗ trợ
 
-- Trong miền: MHT-02, MHT-05, MHT-06; một và hai cửa sổ.
-- **Ngoài miền:** bản thảo đi cùng Quyển vào Lưu trữ (Doc `archived`, vẫn từ chối; [P-E33](P-E33-luu-tru-tu-trang-truyen.md) lưu chữ đang chờ trước khi gửi lệnh); hiện cho tác giả biết Chương đang mở nằm trong Quyển ở Lưu trữ; xóa vĩnh viễn.
+- Trong miền: MHT-02, MHT-05, MHT-06.
+- **Ngoài miền:** Truyện vào Lưu trữ (chưa có lệnh); nhật ký viết của các lượt gõ sau khi Quyển vào Lưu trữ (bộ ghi đọc `journal.enabled` của Quyển nên bỏ qua: thiếu số đo, không mất chữ); bản thảo đi cùng Quyển vào Lưu trữ (Doc `archived`, vẫn từ chối; [P-E33](P-E33-luu-tru-tu-trang-truyen.md) lưu chữ đang chờ trước khi gửi lệnh); hiện cho tác giả biết Chương đang mở nằm trong Quyển ở Lưu trữ; xóa vĩnh viễn.
 
 ## Tiến độ
 
@@ -66,7 +69,7 @@ Tác giả đang gõ ở Chương 12 trong tab Soạn thảo. Ở cửa sổ tra
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; ca 1, 4, 7 đỏ trên mã cũ (ca nào không đỏ thì ghi ở Bàn giao).
+- [ ] Mọi ca của Bảng ca đạt; ca 1, 4 và phần khôi phục mốc của ca 5 đỏ trên mã cũ (ca nào không đỏ thì ghi ở Bàn giao).
 - [ ] Bộ thử thiết lập và Lưu trữ sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

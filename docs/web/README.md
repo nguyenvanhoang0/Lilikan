@@ -41,9 +41,9 @@ Không thêm thư viện hoạt họa, thư viện CSS, phông hay mã từ máy
 
 ## 5. Nhận diện
 
-- Dấu «Lili gáy sách»: tệp ở `src-tauri/icons/logo-*.svg`, quy tắc ở [A29](../thiet-ke/van-ban/A29-Logo-Lilikan.md) mục 1.
+- Dấu «Lili gáy sách»: trên web dùng `docs/web/logo-sang.svg`, `docs/web/logo-toi.svg` (không có ô nền; tệp ở `src-tauri/icons/` có ô nền xanh, chỉ cho biểu tượng app), quy tắc ở [A29](../thiet-ke/van-ban/A29-Logo-Lilikan.md) mục 1.
 - Trên web dùng dấu trên **nền kem**, gáy `#233D32`, hai chấm `#A4572F`, kèm chữ «Lilikan». Ô nền xanh chỉ dành cho biểu tượng app. Không dùng bản một màu, không dùng nền xanh chuyển màu.
-- Trên chủ đề Tối: gáy `#F3EFE3`, chấm `#E0AE8A`.
+- Trên chủ đề Tối: gáy `#F3EFE3`, chấm `#E0AE8A`. Không đặt chữ màu ấm (`--color-warm`) trên nền đang chọn (`--color-selected`): chỉ được khoảng 4:1.
 - Phông: Source Serif 4 cho tiêu đề và đoạn truyện, Be Vietnam Pro cho phần còn lại; tệp phông đặt trong kho web, chỉ lấy bộ chữ cần.
 - Tên và logo: chủ dự án đã tra ngày 28/12, không thấy trùng; dấu gần nhất khác ngành. Tra chính thức theo nhóm phần mềm khi đăng ký nhãn hiệu.
 
@@ -59,7 +59,7 @@ Không thêm thư viện hoạt họa, thư viện CSS, phông hay mã từ máy
 | Mức | Trang chủ | Trang khác |
 |---|---|---|
 | JavaScript tải về, đã nén | ≤ 50 KB | ≤ 15 KB |
-| Tổng tải lần đầu, đã nén | ≤ 600 KB | ≤ 300 KB |
+| Tổng tải khi chưa cuộn, đã nén | ≤ 600 KB | ≤ 300 KB |
 | Bề rộng dùng tốt | 360 tới 1.920 px | như nhau |
 | Tương phản chữ | 4,5:1 ở cả năm chủ đề | như nhau |
 | Lighthouse (di động) | ≥ 95 cả bốn mục | ≥ 95 cả bốn mục |
