@@ -403,3 +403,86 @@ for (const changeVault of [true, false]) {
     },
   );
 }
+
+// B1: 500 hồ sơ trong bộ lọc, chỉ 24 hàng của trang giao diện được dựng.
+test("B1 restores a partial list and its retry until the refresh succeeds", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    count: 501,
+    faults: [
+      { command: list, callNumber: 2, code: "db.busy" },
+      { command: list, callNumber: 3, hold: true },
+    ],
+  });
+  const retry = button(page, "Thử lại");
+  await expect(retry).toBeVisible();
+  const first = rows(page).first();
+  const opened = await first.getAttribute("data-profile-id");
+  const top = (await first.boundingBox()).y;
+  await first.click();
+  await expect(page.getByText("Tóm tắt riêng")).toBeVisible();
+  await button(page, "Quay lại").click();
+  await expect
+    .poll(() => ipc.held())
+    .toEqual([{ command: list, callNumber: 3 }]);
+  await expect(page.getByText("500 hồ sơ", { exact: true })).toBeVisible();
+  await expect(rows(page)).toHaveCount(24);
+  await expect(retry).toBeVisible();
+  await expect(page.getByText("Đang đọc hồ sơ…")).toHaveCount(0);
+  await expect(first).toHaveAttribute("data-profile-id", opened);
+  await expect(first).toBeFocused();
+  expect((await first.boundingBox()).y).toBeCloseTo(top, 0);
+  await ipc.release(list, 3);
+  await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
+  await expect(retry).toHaveCount(0);
+  await expect(first).toHaveAttribute("data-profile-id", opened);
+  await expect(first).toBeFocused();
+});
+
+test("B1 retains a complete list after a partial refresh fails", async ({
+  page,
+}) => {
+  await open(page, {
+    count: 501,
+    faults: [{ command: list, callNumber: 4, code: "db.busy" }],
+  });
+  await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
+  await rows(page).first().click();
+  await expect(page.getByText("Tóm tắt riêng")).toBeVisible();
+  await button(page, "Quay lại").click();
+  await expect(button(page, "Thử lại")).toBeVisible();
+  await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
+  await expect(rows(page).first()).toBeFocused();
+});
+
+test("B1 switching vaults clears the partial list and retry", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    url: "/?backup-generations=3#/p/wiki",
+    count: 501,
+    faults: [
+      { command: list, callNumber: 2, code: "db.busy" },
+      { command: list, callNumber: 3, hold: true },
+    ],
+  });
+  await expect(button(page, "Thử lại")).toBeVisible();
+  await expect(page.getByText("500 hồ sơ", { exact: true })).toBeVisible();
+  await page.evaluate(() => (location.hash = "#/settings/data"));
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  for (const name of ["Tiếp", "Phục hồi", "Mở kho mới"])
+    await button(page.getByRole("dialog"), name).click();
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  await page.evaluate(() => (location.hash = "#/p/wiki"));
+  await expect
+    .poll(() => ipc.held())
+    .toEqual([{ command: list, callNumber: 3 }]);
+  await expect(rows(page)).toHaveCount(0);
+  await expect(button(page, "Thử lại")).toHaveCount(0);
+  await expect(page.getByText("Đang đọc hồ sơ…")).toBeVisible();
+  await ipc.release(list, 3);
+  await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
+});
