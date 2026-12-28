@@ -67,7 +67,7 @@ Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của m�
 
 ## Tiến độ
 
-- [ ] Phạm vi trống ở lõi và bộ thử
+- [x] Phạm vi trống ở lõi và bộ thử
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Danh sách, trang hồ sơ
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao

@@ -36,6 +36,10 @@ pub struct WikiAlias {
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct WikiProfileListItem {
+    /// Phạm vi sở hữu.
+    pub scope_id: Uuid,
+    /// Tên Truyện, trống khi Dùng chung.
+    pub story_title: Option<String>,
     /// ID của mục.
     pub id: Uuid,
     /// Tên chính.
@@ -140,6 +144,8 @@ pub struct WikiProfileGetReq {
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct WikiProfileGetRes {
+    /// Bí danh và tên nhận từ hồ sơ đã gộp.
+    pub other_names: Vec<WikiOtherName>,
     /// ID của mục.
     pub id: Uuid,
     /// Phạm vi Truyện hoặc Thư viện.
@@ -198,7 +204,10 @@ pub fn wiki_profile_get(
             updated_utc_ms: overview.updated_utc_ms,
             shared: overview.shared,
             redirected_from: read_redirect(conn, req.profile_id, p.id)?,
-            types: read_type_catalog(conn, p.scope_id)?,
+            types: read_type_catalog(conn, Some(p.scope_id))?,
+            other_names: read_other_names(conn, &[p.id])?
+                .remove(&p.id)
+                .unwrap_or_default(),
             sections: read_page(conn, p.scope_id, p.id)?,
             suggestions: suggest(conn, p.scope_id, p.id)?,
         })
@@ -209,8 +218,9 @@ pub fn wiki_profile_get(
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct WikiProfileListReq {
-    /// Phạm vi Truyện hoặc Thư viện.
-    pub scope_id: Uuid,
+    /// Trống để đọc Thư viện và mọi Truyện đang dùng.
+    #[ts(optional)]
+    pub scope_id: Option<Uuid>,
     /// Nhãn hồ sơ.
     #[ts(optional)]
     pub types: Option<Vec<String>>,
@@ -238,7 +248,7 @@ pub struct WikiProfileListRes {
     pub types: Option<Vec<WikiTypeEntry>>,
 }
 
-/// Liệt kê hồ sơ trong một ảnh chụp. Chuyển nguyên lỗi từ wiki.v1.
+/// Liệt kê hồ sơ trong một ảnh chụp. Đọc cả khi Wiki tắt, sai giới hạn hoặc con trỏ trả `input.invalid`.
 pub fn wiki_profile_list(
     vault: &Vault,
     req: WikiProfileListReq,
@@ -254,15 +264,8 @@ pub(super) fn read_profile_list(
         None => Some(read_type_catalog(conn, req.scope_id)?),
         Some(_) => None,
     };
-    let page = WikiReadProvider.profiles_list(
-        conn,
-        v1::ProfilesListRequest {
-            scope_id: req.scope_id,
-            types: req.types,
-            after: req.after,
-            limit: req.limit,
-        },
-    )?;
+    let page =
+        super::wiki_reader::list_in_scopes(conn, req.scope_id, req.types, req.after, req.limit)?;
     let ids: Vec<_> = page.items.iter().map(|p| p.id).collect();
     let mut overviews = read_overviews(conn, &ids)?;
     let mut other_names = read_other_names(conn, &ids)?;
@@ -275,6 +278,8 @@ pub(super) fn read_profile_list(
             .map(|p| {
                 let overview = overviews.remove(&p.id).unwrap_or_default();
                 WikiProfileListItem {
+                    scope_id: overview.scope_id,
+                    story_title: overview.story_title,
                     other_names: other_names.remove(&p.id).unwrap_or_default(),
                     id: p.id,
                     title: p.title,
@@ -312,7 +317,7 @@ pub struct WikiProfileFindRes {
     pub matches: Vec<WikiNameMatch>,
 }
 
-/// Tìm theo tên và bí danh. Chuyển nguyên lỗi từ wiki.v1.
+/// Tìm theo tên và bí danh. Đọc cả khi Wiki tắt, sai giới hạn hoặc con trỏ trả `input.invalid`.
 pub fn wiki_profile_find(
     vault: &Vault,
     req: WikiProfileFindReq,
