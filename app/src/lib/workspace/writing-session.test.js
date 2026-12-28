@@ -1256,12 +1256,12 @@ test("P-B51 flush saves unsaved edits without ending the session and exposes rev
   assert.equal(recorder.saves.length, 2);
 });
 
-// P-A61: chạy đúng lời gọi IPC của Studio với hai nguồn mở.
+// P-A61: chạy đúng lời gọi IPC của khung viết với hai nguồn mở.
 test("Studio requests continue writing only for startup resume", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
   const source = await readFile(
-    new URL("../../app/StudioPage.svelte", import.meta.url),
+    new URL("../../app/DocPane.svelte", import.meta.url),
     "utf8",
   );
   const call = source.match(/current\.commands\.edDocOpen\(\{[^}]+\}\)/u);

@@ -117,30 +117,27 @@ Cột công cụ ([P-B48](P-B48-noi-timeline-canh.md)); thanh trạng thái và 
 
 ## Bàn giao
 
-**Trạng thái:** đang làm, PR nháp #834. Phiên 2 dừng ở mốc ngữ cảnh (`phien-code.md` §3). **App chưa đổi gì trên màn:** phần dưới đã có bộ thử nhưng chưa nối vào `StudioPage`.
+**Trạng thái:** đang làm, PR nháp #834. Phiên 3 dừng ở mốc ngữ cảnh (`phien-code.md` §3), sau bước 1. **App chưa đổi gì trên màn.**
 
 **Đã có**
 
-- `src-tauri/src/editor.rs`: đọc nội dung lỗi sau khi nhận quyền thì quyền về đích cũ, không có đích cũ thì bỏ quyền (Bất biến 3, ca 3). Hai ca ở `tests/edit_rights.rs` đỏ trên mã cũ.
-- `studio-tabs/tabs.ts`: `Frame.contextId`; `createDocWorkspace`, `placeDoc` (ca 7, 8, 9, 14), `nameFrame`.
-- `workspace/edit-handover.ts`: hàng chuyển quyền sửa cho Bất biến 1–3 và 6, có bộ thử Node với phiên thật và khung giả (thứ tự lệnh của ca 1–4, 8, 10, 18–20). `writing-session.ts` thêm `hasActiveSession()`.
-- `StudioTabs` (phiên 2) không giữ không gian nữa: nhận `space`, `onspace` (đổi ngay), `request` và `close` (chờ được, khớp `EditHandover.request`, `.close`), thân khung qua snippet `body(frame, editing)`. Có `bareSingle` (ẩn đầu khung khi còn một khung Chính), `readOnly` (mờ hai nút, ca 13), `pages` (trang ứng dụng, chỉ bản mẫu truyền). `StudioSample` tự giữ không gian; `SampleDocBody` là thân mẫu. `bareSingle`, `readOnly` chưa có bộ thử vì chưa nơi nào bật.
+- `src-tauri/src/editor.rs`: đọc nội dung lỗi sau khi nhận quyền thì quyền về đích cũ, không có đích cũ thì bỏ quyền (Bất biến 3, ca 3).
+- `studio-tabs/tabs.ts`: `Frame.contextId`, `createDocWorkspace`, `placeDoc`, `nameFrame` (phần mô hình của ca 7, 8, 9, 14).
+- `workspace/edit-handover.ts`: hàng chuyển quyền sửa cho Bất biến 1–3 và 6, có bộ thử Node với khung giả.
+- `StudioTabs` nhận `space`, `onspace`, `request`, `close`, thân khung `body(frame, editing)`, `bareSingle`, `readOnly`. Đã lấy `main` có P-B99: giữ `requestFrame` và hộp «không đủ chỗ»; mở khung phụ không đổi nơi sửa nên không qua `request`.
+- `app/DocPane.svelte` (phiên 3): phần của một Doc tách khỏi `StudioPage`: mở, trình soạn, phiên viết, lỗi, thanh định dạng và tìm, dòng báo mốc cũ. `StudioPage` còn đầu trang, menu ⋯, xuất, hộp đóng, đọc khung qua `DocPaneApi` (`app/doc-pane.ts`). Hành vi một khung giữ nguyên.
 
-**Bước kế**
+**Bước kế:** nối màn, viết ca đỏ trước.
 
-1. Tách phần của một Doc trong `StudioPage` thành thành phần khung cài `EditPane`; hành vi một khung giữ nguyên, kiểm bằng bộ thử cũ.
-2. `App.svelte` giữ `Workspace`, nối `EditHandover`; rồi viết ca đỏ và làm từng ca trên màn. Thiết kế ở thân PR.
+1. `DocPane` cài `EditPane` (`settle`, `open`, `start`, `fail`) thay cho việc tự mở ở `onMount`; thêm đường mở chỉ đọc (`is_main_pane: false`, ID khung) khi khung được thấy lần đầu. Nhận lại quyền mà revision không đổi thì giữ trình soạn.
+2. `App.svelte` giữ `Workspace`, bỏ `{#key routeVersion}` quanh `StudioPage`, nối `EditHandover`. Ba chỗ đang dựa vào `routeVersion` để dựng lại: `show()`, `reopenDoc()`, `openMainFromSnapshot()`.
+3. Mốc cũ từ Tìm kiếm và kho chỉ đọc trả `can_edit: false`: khung không được hiện «đang sửa», `editFrameId` phải về `null` (ca 13, 21).
+4. Vùng viết cuộn trong khung; sửa số 36 ở ca «the bar is one row…» theo Quyết định TL 25/12, cả ba câu hỏi đã có trả lời.
 
-**Còn lại:** mọi ca của Bảng ca trên màn thật, gồm toàn bộ ca 5, 6, 11–13, 15–17, 21.
+**Còn lại:** mọi ca của Bảng ca trên màn thật, ảnh chụp.
 
-**Đọc ngoài mục lục:** các tệp ở Phạm vi sửa, đọc trọn vì phải tách; `DocEditor`, `FindBar`, `FormatBar` (thanh dính), `draft-text`, `sample-commands` (điểm nối).
+**Đọc ngoài mục lục:** `StudioPage`, `App`, `writing-session`, `StudioTabs`, `FrameArea`, `DocFrame`, `tabs.ts` đọc gần trọn, vì phải tách và gỡ xung đột.
 
-**Chỗ cần biết khi nối**
+**Câu hỏi cho TL:** không còn.
 
-- Ca P-B75 ở `editor.spec.js` đòi thanh định dạng dính ở 36 px khi trang cuộn. Khung tự cuộn sẽ làm ca này đỏ.
-- Quay lại Soạn thảo khi bản chính đã đóng thì `placeDoc` mở lại Doc của địa chỉ cũ.
-- Chỉ đọc đủ mã để bắt đầu đã gần chạm mốc 150k token: bước 1 và 2 nên là hai phiên.
-
-**Câu hỏi cho TL:** xem thân PR.
-
-**Tiêu hao:** 2 phiên; không đọc được số % hạn mức và ngữ cảnh, mỗi phiên ước khoảng 150k token.
+**Tiêu hao:** 3 phiên; không đọc được số % hạn mức và ngữ cảnh, mỗi phiên ước khoảng 150k token.

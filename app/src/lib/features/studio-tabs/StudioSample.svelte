@@ -1,6 +1,6 @@
 <!-- Soạn thảo nhiều tab trên dữ liệu mẫu (phiếu P-B63), xem ở `#/p/studio`. -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
   import { featureViews, type FeatureViewProps } from "../../shell/registry";
   import { viewState } from "../../shell/view-state";
   import SampleTimeline from "./SampleTimeline.svelte";
@@ -61,7 +61,8 @@
   const openId = $derived(params.get("open"));
 
   $effect(() => {
-    const doc = documents.find(({ docId }) => docId === openId);
+    // Chữ vừa gõ cũng đổi `documents`: không theo dõi, để khung không mở lại lần nữa.
+    const doc = untrack(() => documents).find(({ docId }) => docId === openId);
     if (!studio || !doc) return;
     const target = studio;
     // Chờ `top` vào CSS để vùng khung có đúng chiều cao.
