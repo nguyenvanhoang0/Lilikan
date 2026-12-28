@@ -5,7 +5,7 @@
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
-import { sampleIdeas } from "./sample-ideas";
+import { sampleIdeas, type SampleUseTarget } from "./sample-ideas";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -677,6 +677,42 @@ export function sampleCommands(
       },
     ));
   }
+  const plannedScenes = (contextId: ContextId) =>
+    SAMPLE_WORKSPACE.tl_scenes.filter(
+      (scene) =>
+        scene.context_id === contextId && scene.planning_code === "planned",
+    );
+  // Đích của nơi dùng Ý tưởng: Chương, bản thảo hoặc cảnh của bản mẫu (P-E06).
+  function useTarget(id: string): SampleUseTarget | undefined {
+    const chapter = state.chapters.find((item) => item.chapter_id === id);
+    const doc = state.docs[id];
+    const scene = SAMPLE_WORKSPACE.tl_scenes.find(
+      (item) => item.scene_id === id,
+    );
+    const home = state.stories.find((item) =>
+      chapter
+        ? item.story.story_id === chapter.story_id
+        : item.context_id === (doc ?? scene)?.context_id,
+    );
+    if (!home || !(chapter ?? doc ?? scene)) return undefined;
+    const archived = (chapter ?? doc)?.archived === true;
+    return {
+      target_kind: chapter ? "chapter" : doc ? "doc" : "tl_scene",
+      target_state: archived ? "archived" : "available",
+      target_title: (chapter ?? doc ?? scene)?.title ?? null,
+      chapter_no: chapter?.chapter_no ?? null,
+      story_id: home.story.story_id,
+      story_title: home.story.title,
+      context_id: home.context_id,
+      open_doc_id: archived
+        ? null
+        : chapter
+          ? chapter.doc_id
+          : doc
+            ? (id as DocId)
+            : null,
+    };
+  }
   const settingKey = (key: string) =>
     JSON.stringify([STORAGE_KEY, backup.folder(), key]);
   // C1: móc thử có thể giữ cả hai lượt tới sau khi đổi kho. Chốt đích lúc gửi,
@@ -715,6 +751,7 @@ export function sampleCommands(
       storage,
       SAMPLE_WORKSPACE.library_id,
       () => state.stories.map((s) => s.story),
+      useTarget,
       fail,
     ),
     cfgLocalGet({ key }) {
@@ -839,6 +876,46 @@ export function sampleCommands(
               byTitle(a.story_title, b.story_title) ||
               a.timeline_id.localeCompare(b.timeline_id),
           ),
+        };
+      }),
+    tlTimelineList: ({ context_id }) =>
+      libraryRead(() => ({
+        timelines: timelines().filter((t) => t.context_id === context_id),
+      })),
+    // Bản mẫu chỉ có cảnh dự kiến, đủ cho hộp chọn đích của Ý tưởng (P-E06).
+    tlViewGet: ({ context_id, timeline_id }) =>
+      libraryRead(() => {
+        const timeline =
+          timelines().find((t) => t.timeline_id === timeline_id) ??
+          fail("notfound.object");
+        const story =
+          state.stories.find((s) => s.context_id === context_id) ??
+          fail("notfound.object");
+        const scenesIn = (volumeId: string | null) =>
+          plannedScenes(context_id)
+            .filter(
+              (scene) =>
+                scene.timeline_id === timeline_id &&
+                scene.volume_id === volumeId,
+            )
+            .map(({ scene_id, title, summary, type_code }) => ({
+              scene_id,
+              title,
+              summary,
+              type_code,
+              arc_ids: [],
+            }));
+        return {
+          timeline,
+          volumes: story.volumes.map(({ volume_id, title }) => ({
+            volume_id,
+            title,
+            planned_scenes: scenesIn(volume_id),
+          })),
+          chapters: [],
+          unallocated: scenesIn(null),
+          arcs: [],
+          scene_types: [],
         };
       }),
     tlTimelineCreate: async ({ op_id, context_id, name }) =>
@@ -1317,7 +1394,8 @@ export function sampleCommands(
             left.doc_id.localeCompare(right.doc_id),
         );
         const offset = req.offset ?? 0;
-        const end = req.limit === null ? undefined : offset + req.limit;
+        // Trống thì một trang theo thiết lập, như lõi (P-E06).
+        const end = offset + (req.limit ?? DEFAULT_SHELF_PAGE_SIZE);
         return { drafts: drafts.slice(offset, end), total: drafts.length };
       }),
     // Dời khỏi Thư viện: Doc giữ ID, chữ và điểm Viết tiếp, chỉ đổi ngữ cảnh và chỗ chứa.

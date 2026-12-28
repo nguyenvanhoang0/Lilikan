@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Ý tưởng; phiếu nối Ghi ý nhanh, Duyệt nhanh (dự kiến).
 - **Bản sửa của** Không có. Phần mà [P-B46](P-B46-noi-trang-y-tuong.md) để lại vì chưa có tên lệnh; bảy tên lệnh đã có ở #871, lõi có từ [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md); chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #892, chủ dự án đồng ý 21:22: cách gọi Timeline trong lệnh đọc, cảnh nào chọn được, thẻ Thư viện khi một Truyện tắt Ý tưởng. Sửa 28/12 (TL) theo báo cáo 28/12 12:30, chủ dự án đồng ý 28/12 14:00: thêm Doc để mở Soạn thảo, nghĩa của `created` khi gửi lại. Sửa 28/12 (TL) theo mô phỏng #1006, chủ dự án đồng ý 28/12 21:11: mở `read_transaction` trong lõi, chọn Doc chính xác định, đọc hết trang bản thảo, `module.off` khi bỏ thẻ, đích ở Lưu trữ không mở được.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1006 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1006 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md) đã gộp #936); **Mở khóa** phiếu nối Ghi ý nhanh, Duyệt nhanh (dự kiến)
 
 ## Mục lục đọc
@@ -69,23 +69,24 @@
 ## Tiến độ
 
 - [x] Hàm lệnh, tên nơi dùng, adapter và bộ thử
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Nơi dùng, quản lý thẻ
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Ca đỏ của giao diện trên cầu mẫu
+- [x] Nơi dùng, quản lý thẻ
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu qua IPC và trên màn; mở lại kho, tải lại trang giữa các bước.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
-- [ ] Ý của Thư viện gắn vào hai Truyện; đích ở Lưu trữ, đích đã xóa vĩnh viễn, cảnh khi Timeline tắt.
-- [ ] Gắn lại đích đang gắn; gỡ, gắn lại, rồi Hoàn tác lượt gỡ cũ.
-- [ ] Truyện có 30 bản thảo ngoài Quyển và 30 trong Quyển 1: hộp chọn đủ 60.
-- [ ] Bỏ thẻ Thư viện đang gắn ở ý của Truyện tắt Ý tưởng: hộp ở lại, báo tính năng đang tắt, thẻ còn.
-- [ ] Hết hạn chờ khi gắn rồi gửi lại: một nơi dùng, màn báo đã gắn chứ không báo «đã gắn sẵn».
+- [x] Ca ở Mục tiêu qua IPC và trên màn; mở lại kho, tải lại trang giữa các bước.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Ý của Thư viện gắn vào hai Truyện; đích ở Lưu trữ, đích đã xóa vĩnh viễn, cảnh khi Timeline tắt.
+- [x] Gắn lại đích đang gắn; gỡ, gắn lại, rồi Hoàn tác lượt gỡ cũ.
+- [x] Truyện có 30 bản thảo ngoài Quyển và 30 trong Quyển 1: hộp chọn đủ 60.
+- [x] Bỏ thẻ Thư viện đang gắn ở ý của Truyện tắt Ý tưởng: hộp ở lại, báo tính năng đang tắt, thẻ còn.
+- [x] Hết hạn chờ khi gắn rồi gửi lại: một nơi dùng, màn báo đã gắn chứ không báo «đã gắn sẵn».
 - [ ] Truyện 3.000 Chương: bấm nơi dùng là Chương 12 mở đúng Chương 12, không gọi danh sách Chương.
-- [ ] Đổi tên thẻ trùng sau khi chuẩn hóa (khoảng trắng, hoa thường; «la» và «lá» là hai thẻ); bỏ thẻ đang gắn ở ý Lưu trữ: số trong hộp tính cả ý đó.
-- [ ] Đang gõ nội dung thì gắn nơi dùng: chữ không mất, lượt tự lưu sau đó không `conflict.stale`.
-- [ ] Ý tưởng tắt; kho chỉ đọc. Không có nút nào bấm mà không làm gì.
+  Ca trên màn dùng Truyện mẫu hai Chương: tuyến mở đúng Doc, không gọi `lib_chapter_list`. Chưa chạy trên Truyện 3.000 Chương.
+- [x] Đổi tên thẻ trùng sau khi chuẩn hóa (khoảng trắng, hoa thường; «la» và «lá» là hai thẻ); bỏ thẻ đang gắn ở ý Lưu trữ: số trong hộp tính cả ý đó.
+- [x] Đang gõ nội dung thì gắn nơi dùng: chữ không mất, lượt tự lưu sau đó không `conflict.stale`.
+- [x] Ý tưởng tắt; kho chỉ đọc. Không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** gắn một ý vào Chương rồi mở từ nơi dùng trên Windows.
 
@@ -95,16 +96,17 @@ Ghi ý nhanh, ý cạnh bản văn, Duyệt nhanh; chia sẻ và chép ý sang T
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước, 24/24 mục phiếu, báo cáo #1006. Đọc thêm: `n2_library/chapter.rs` (điều kiện đánh số Chương để lặp lại trong một câu SQL), phần còn lại của `VaultIdeas.svelte`, `IdeaDetail.svelte`, `TagManager.svelte`, `sample-ideas.ts`, `app/src/app/router.ts` (chuẩn bị phần giao diện).
-- **Đã xong** Bảy lệnh ở lõi và adapter, kiểu TS và cầu sinh lại. `idea_use_list` đọc trong một `read_transaction`: một câu SQL cho mọi lượt, cộng `scene_get` theo lô cho mỗi ngữ cảnh. `open_doc_id` trống khi đích không còn đang dùng, Chương không có Doc chính, hoặc bản thảo đã dời khỏi ngữ cảnh của lượt.
-- **Kiểm** Sáu ca adapter ở `src-tauri/src/tests/idea/uses.rs` đỏ trên mã cũ (lệnh chưa có), nay xanh. Năm ca lõi ở `m01_idea/tests/use_list.rs` viết cùng mã mới, không chạy được trên mã cũ. Kết quả bộ kiểm đầy đủ ở PR #1042.
-- **Còn mở** Toàn bộ giao diện: nơi dùng, quản lý thẻ, cầu mẫu, ca Playwright, ảnh chụp, tệp nợ hình. Phiên dừng ở mốc ngữ cảnh, không vướng lỗi.
-- **Bước kế** `VaultIdeas.svelte` có cột chi tiết riêng, chưa dùng `IdeaDetail.svelte`. Dự kiến:
-  - Tách danh sách nơi dùng của `IdeaDetail` thành một thành phần cho cả hai, chặn mở đích ở Lưu trữ ở dòng và menu.
-  - `AttachDialog`, `TagNameDialog`, `TagManager` nhận kết quả chờ, bản mẫu dùng chung.
-  - Mở nơi dùng bằng `#/studio/<context_id>/<open_doc_id>`.
-  - Thêm bảy lệnh, `tlTimelineList`, `tlViewGet` vào `bridge/commands.ts` và cầu mẫu; cầu mẫu chưa có hai lệnh Timeline này.
-  - Ca `module.off` khi đổi tên, bỏ thẻ Thư viện gắn ở ý của Truyện tắt Ý tưởng chưa có ở adapter.
-- **Môi trường** `setup_env.sh` lỗi ở bước tải Chromium vì mạng chặn. Playwright chạy được với `launchOptions.executablePath` trỏ `/opt/pw-browsers/chromium` trong tệp cấu hình tạm ngoài repo (chưa thử ở phiên này).
-- **Tiêu hao** Một phiên. Không có số đo hạn mức; ngữ cảnh ước lượng quá mốc 150k.
-- **Câu hỏi cho TL** Không có.
+- **Đã đọc** 12/12 mục bước, 24/24 mục phiếu, báo cáo #1006 (phiên đầu); phiên hai đọc 5/5 mục bước tiếp tục, 1/1 mục TypeScript, mọi tệp ở `features/ideas/`, bộ thử của trang và phần cầu mẫu liên quan. Mở thêm `m01_idea/ideas.rs` (cách đếm `total`), `app/router.ts` (vòng import).
+- **Đã xong** Bảy lệnh ở lõi, adapter và trên màn. `UseList` dùng chung cho trang mẫu và kho thật; `VaultUses`, `VaultTagManager` nối lệnh; `PendingOp` giữ `op_id` khi chưa rõ kết quả. Sau mỗi lượt ghi đọc lại ý, nơi dùng, danh sách; chữ đang gõ và mốc tự lưu được giữ.
+- **Kiểm** 14 ca ở `app/tests/ideas-uses.spec.js` đều đỏ trên mã cũ vì chưa có nút hay lệnh, nay xanh. Ca gửi lại bắt được lỗi thật: mất phản hồi sau khi đã ghi thì nút Thử lại bị mờ. Ca adapter mới cho tag Thư viện ở ý của Truyện tắt Ý tưởng xanh ngay từ đầu (hồi quy, lõi đã đúng). Kết quả bộ kiểm đầy đủ ở PR #1042. Ảnh ở `app/tests/screenshots/P-E06/`.
+- **Điểm nối** Màn trong `features/` không import `app/router`: router chờ sổ đăng ký, sổ đăng ký nạp chính màn đó, trang trắng mà không báo lỗi. Đặt `location.hash`.
+- **Còn mở** Ô Người kiểm trên Windows; [nợ hình](../phat-trien/no-hinh/P-E06.md).
+- **Tiêu hao** Hai phiên. Không có số đo hạn mức; ngữ cảnh mỗi phiên ước lượng quá mốc 150k.
+- **Câu hỏi cho TL** Số ý khi bỏ tag của Thư viện: phiếu ghi lọc theo phạm vi, nhưng như vậy sót ý của các Truyện cũng mất tag. Đã đếm ở mọi nơi (không gửi `scope_id`); ý của Truyện đang ở Lưu trữ vẫn chưa được đếm. Giữ cách này không?
+
+### Chỗ lệch bản sao
+
+- Chưa chọn được cảnh đã gắn bản văn, vì `tl_view_get` không trả; nơi dùng là cảnh chưa có nút mở.
+- Hộp gắn có thêm ô chọn Truyện và ô tìm, danh sách vẽ từng 200 đích kèm «Hiện thêm».
+- Hộp «Quản lý tag» trên kho thật liệt kê một phạm vi mỗi lần. Chữ giữ «tag» như trang đã có, phiếu viết «thẻ».
+- «Sao chép để dùng riêng…» của A26 chưa có, ngoài phạm vi phiếu.

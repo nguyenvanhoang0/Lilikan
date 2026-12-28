@@ -1,6 +1,6 @@
 //! Nghiệm thu P-E06 qua IPC trên kho thật: nơi dùng của ý, đổi tên và bỏ thẻ.
 use super::*;
-use lilikan_core::common::id::LibraryId;
+use lilikan_core::{common::id::LibraryId, foundation::n1_vault::storage::DbFile};
 
 struct Uses {
     root: tempfile::TempDir,
@@ -335,4 +335,40 @@ fn passes_core_errors_through() {
     }
     // Tính năng tắt thì nơi dùng vẫn đọc được.
     assert_eq!(f.uses(&idea).len(), 1);
+}
+
+// Nghiệm thu P-E06: tag Thư viện còn ở ý của một Truyện tắt Ý tưởng thì đổi tên và bỏ đều bị từ chối, tag còn nguyên.
+#[test]
+fn keeps_a_library_tag_linked_to_a_story_with_ideas_off() {
+    let f = Uses::new();
+    let tag = f.app.call(
+        "idea_tag_create",
+        json!({"op_id":op(),"scope_id":f.library,"name":"Lá thư"}),
+    )["tag"]["id"]
+        .clone();
+    let idea = create(&f.app, f.story, "Mưa");
+    let id = |value: &Value| serde_json::from_value::<Uuid>(value.clone()).unwrap();
+    // `idea_tag_link` chỉ gắn tag cùng phạm vi, nên dựng thẳng liên kết khác phạm vi.
+    f.app
+        .state()
+        .session()
+        .unwrap()
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO idea_tag_links (idea_id, tag_id) VALUES (?1, ?2)",
+                [id(&idea).as_bytes(), id(&tag).as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    f.story_module("m01_idea", ModuleLevel::Off);
+    let req = json!({"scope_id":f.library,"tag_id":tag,"name":"Thư Hạnh"});
+    for cmd in ["idea_tag_rename", "idea_tag_remove"] {
+        assert_eq!(f.fail(cmd, req.clone()), "module.off", "{cmd}");
+    }
+    assert_eq!(
+        f.app.call("idea_tag_list", json!({"scope_id":f.library}))["tags"],
+        json!([{"id":tag,"name":"Lá thư"}])
+    );
 }
