@@ -69,7 +69,7 @@ impl ParsedMark {
     }
 
     /// Phút thế giới của mốc trong một Truyện. Mốc `at` cần `tl.cal` (`module.off`) và lịch
-    /// của chính Truyện đó (`notfound.object`). Vị trí sai trả lỗi của phép quy đổi.
+    /// của chính Truyện đó (`notfound.object`). Vị trí sai trả `input.invalid` tại `field`.
     pub(super) fn to_minute(
         &self,
         t: &Connection,
@@ -88,10 +88,15 @@ impl ParsedMark {
                     .iter()
                     .map(|(level, &value)| (level.clone(), value.into()))
                     .collect();
-                world_min(
-                    to_world_min(&load_calendar(t, *calendar)?, &position)?,
-                    field,
-                )
+                let calendar = load_calendar(t, *calendar)?;
+                // Phép quy đổi báo trường `position`; đổi sang ô đã gửi mốc, giữ nguyên lý do.
+                let minute = to_world_min(&calendar, &position).map_err(|mut e| {
+                    for wrong in e.fields.iter_mut().flatten() {
+                        wrong.field = field.into();
+                    }
+                    e
+                })?;
+                world_min(minute, field)
             }
         }
     }

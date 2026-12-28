@@ -127,16 +127,15 @@ Sự kiện, mốc gốc và chỗ đặt ngưỡng ([P-M90](P-M90-su-kien-va-mo
 
 ## Bàn giao
 
-- **Đã đọc 17/17 mục phiếu**, bước Bắt đầu 12/12, Rust 1/1. Đọc thêm: `m04_tl/scene_change.rs`, `reader.rs` (đầu tệp), `scene.rs`, `chapter.rs`, `narrative.rs` để gọi đúng điểm nối; phần kiểm `lich.v1` của `kiem_hop_dong.py` vì sửa mẫu làm nó đỏ.
+- **Đã đọc 17/17 mục phiếu**, bước Bắt đầu 12/12, Rust 1/1.
 - **Đã xong** `marks.rs` (đọc, quy đổi mốc, [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) dùng chung được), `scene_times.rs` (ghi, đọc, xem trước giờ cuối, xét lại, hai điểm nối), `sync_scene_time_reviews` ở N2. Luật suy cuối chỉ có một chỗ (`Ends::preview`). Quyết định TL 29/12 trên #1031 đã làm và chép vào Hợp đồng.
 - **Ngoài phạm vi, bắt buộc theo sau mẫu mới:** `kiem_hop_dong.py` giải `line_id` trống ra dòng chính (8B-2 mục c), `gia/lich.v1.json` tên dòng chính trống, `app/src/lib/samples/workspace.test.js` thôi đòi hàng `review_queue` có trong mẫu SQLite.
-- **Kiểm** 25 ca với Timeline giả (`m05_cal/tests/scene_times.rs`), 7 ca với Timeline và Thư viện thật (`tests/scene_times.rs`). Trên bản rỗng 31 ca đỏ; ca «chưa có giờ thì không đọc mạch kể» xanh sẵn. `cargo test` 3.261 đạt; 3 ca `n5_search` `p_c13_round_*` về tệp chỉ đọc đỏ vì máy chạy quyền root, chạy lại bằng người dùng thường thì đạt. Fmt, clippy, SQLite, hợp đồng, `tools/check_*.py`, ba lệnh pnpm đạt.
+- **Kiểm** 27 ca với Timeline giả (`m05_cal/tests/scene_times.rs`), 7 ca với Timeline và Thư viện thật (`tests/scene_times.rs`). Trên bản rỗng 31 ca của lượt đầu đỏ; ca «chưa có giờ thì không đọc mạch kể» xanh sẵn. `cargo test` 3.261 đạt; 3 ca `n5_search` `p_c13_round_*` về tệp chỉ đọc đỏ vì máy chạy quyền root, chạy lại bằng người dùng thường thì đạt. Fmt, clippy, SQLite, hợp đồng, `tools/check_*.py`, ba lệnh pnpm đạt.
 - **Số đo ca 21** (3.000 cảnh, 2.900 có giờ, bản debug, Timeline giả): ghi 19 câu SQL, 8,1 ms; đọc lô 500 cảnh 5 câu, 6,6 ms; xét lại 14 câu, 6,8 ms; mỗi lượt đọc mạch kể một lần. Truyện 129 cảnh cho đúng số câu đó.
 - **Còn mở** CI (ô Nghiệm thu cuối). Chưa đăng ký điểm nối ở adapter (8B-7). Bên gộp sau giữa phiếu này và #1030 lấy `main`; `set_story_origins` gọi `refresh_scene_time_reviews`.
-- **Câu hỏi cho TL** (đã chọn cách hẹp nhất)
-  1. Timeline tắt mà cảnh có đầu, chưa có cuối: danh sách `end_reason` không có giá trị hợp, đang để trống.
-  2. Cảnh ở Lưu trữ hoặc Chương ở Lưu trữ, có đầu, chưa có cuối: đang trả `no_next`.
-  3. `shown_calendar_id` gửi riêng lúc tắt `tl.cal`: đang nhận, chỉ kiểm lịch thuộc Truyện.
-  4. Vị trí sai trả trường `position` của P-M46, không nói là đầu hay cuối.
+- **Câu hỏi cho TL** Không còn. Quyết định TL 29/12 02:37 trên #1031: giữ ba cách đang làm (Timeline tắt thì `end_reason` trống; cảnh, Chương ở Lưu trữ trả `no_next`; nhận `shown_calendar_id` khi tắt `tl.cal`), sửa trường báo lỗi của vị trí sai.
+- **Sửa theo góp ý vòng 1** (báo cáo 29/12 03:45 trên #1031)
+  - Chặn, `marks.rs`: vị trí sai nay báo `start` hoặc `end` đúng ô đã nhập, giữ `reason_key`; hàm quy đổi của [P-M46](P-M46-lich-hu-cau-co-ban.md) vẫn báo `position`. Ca `impossible_dates_name_the_wrong_input` (`cargo test -p lilikan-core --lib m05_cal`) đỏ trên mã cũ, được `position` thay vì `start`.
+  - Nên sửa: thêm `setting_the_start_keeps_the_saved_end`, chiều ngược của ca 23. Mã vốn đúng nên ca xanh sẵn; bỏ phần đọc giờ cuối đã lưu thì ca đỏ với `module.off`.
 - **Câu hỏi cho chủ dự án** Không có.
 - **Tiêu hao** 1 phiên; không có số đo hạn mức.

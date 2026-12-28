@@ -584,14 +584,6 @@ fn refuses_foreign_calendars_and_impossible_dates() {
         assert_eq!(c.fails(s[0], Some(shown)).0, "notfound.object");
     }
     let at = |position: Value| input(json!(["at", calendar, position]), None);
-    assert_eq!(
-        c.fails(s[0], at(json!({"tuan_trang": 1}))),
-        text(("input.invalid", "position", "out_of_range"))
-    );
-    assert_eq!(
-        c.fails(s[0], at(json!({"nam": 1, "thang": 4, "ngay": 31}))),
-        text(("input.invalid", "position", "out_of_range"))
-    );
     for position in [
         json!({}),
         json!({"ngay": 1.5}),
@@ -603,6 +595,40 @@ fn refuses_foreign_calendars_and_impossible_dates() {
             text(("input.invalid", "start", "invalid"))
         );
     }
+}
+
+// Nghiệm thu P-M89: 15, vị trí sai báo đúng ô đầu hay ô cuối (Quyết định TL trên #1031, mục 4).
+#[test]
+fn impossible_dates_name_the_wrong_input() {
+    let c = Case::new(true, true);
+    let s = c.scenes(1);
+    let calendar = c.run(|t| add(t, c.story, "greg"));
+    let at = |position: &Value| json!(["at", calendar, position]);
+    let good = json!({"nam": 1, "thang": 4, "ngay": 30});
+    let refused = |field| text(("input.invalid", field, "out_of_range"));
+    for bad in [
+        json!({"nam": 1, "thang": 4, "ngay": 31}),
+        json!({"nam": 1, "thang": 4, "ngay": 0}),
+        json!({"nam": 1, "thang": 13, "ngay": 1}),
+        json!({"nam": 1, "thang": 4, "ngay": 30, "tuan_trang": 1}),
+        json!({"nam": 9_007_199_254_740_991_i64}),
+    ] {
+        let wrong_start = [None, Some(at(&good)), Some(json!(["w", 1])), Some(at(&bad))];
+        for end in wrong_start {
+            assert_eq!(c.fails(s[0], input(at(&bad), end)), refused("start"));
+        }
+        for start in [at(&good), json!(["w", 1])] {
+            assert_eq!(c.fails(s[0], input(start, Some(at(&bad)))), refused("end"));
+        }
+    }
+    c.set(s[0], at(&good), Some(at(&good)));
+    // Phép quy đổi của P-M46 không biết ô nào gọi nó nên vẫn báo `position`.
+    let e = c.run(|t| to_world_min(&load_calendar(t, calendar).unwrap(), &pos(1, 4, 31)));
+    let field = e.unwrap_err().fields.unwrap().remove(0);
+    assert_eq!(
+        (field.field, field.reason_key),
+        ("position".into(), "out_of_range".into())
+    );
 }
 
 // Nghiệm thu P-M89: 16
@@ -925,6 +951,34 @@ fn setting_the_end_keeps_the_saved_start() {
         (&old.start_mark, old.start_world_min, Some(calendar))
     );
     assert_eq!(new.end_world_min, Some(99_999.));
+}
+
+// Nghiệm thu P-M89: 23, chiều ngược lại (Bất biến 11 áp cho cả giờ cuối)
+#[test]
+fn setting_the_start_keeps_the_saved_end() {
+    let c = Case::new(true, true);
+    let s = c.scenes(1);
+    let calendar = c.run(|t| add(t, c.story, "greg"));
+    let mark = json!(["at", calendar, {"nam": 1, "thang": 2, "ngay": 3}]);
+    c.set(s[0], json!(["w", 1]), Some(mark.clone()));
+    let old = c.view(s[0]);
+    c.run(|t| {
+        edit_basic(t, calendar, BasicEdit::SetAnchor(500.), 5).unwrap();
+        let moved = to_world_min(&load_calendar(t, calendar).unwrap(), &pos(1, 2, 3)).unwrap();
+        assert_ne!(
+            Some(moved),
+            old.end_world_min,
+            "the edit must move this date"
+        );
+    });
+    c.switch("tl.cal", false);
+    c.set(s[0], json!(["w", 2]), Some(mark));
+    let new = c.view(s[0]);
+    assert_eq!(new.start_world_min, Some(2.));
+    assert_eq!(
+        (&new.end_mark, new.end_world_min, new.end_reason),
+        (&old.end_mark, old.end_world_min, Some(EndReason::Set))
+    );
 }
 
 /// Xem trước giờ cuối bằng chính đầu đang lưu trùng kết quả đọc (Quyết định TL trên #1031).
