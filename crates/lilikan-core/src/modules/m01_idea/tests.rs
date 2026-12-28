@@ -958,6 +958,7 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
 mod m17;
 pub(super) mod m26;
 mod package;
+mod use_list;
 
 // Nghiệm thu P-B46: đi qua cùng hợp đồng JSON với adapter.
 fn idea_page(vault: &Vault, mut filters: serde_json::Value) -> serde_json::Value {

@@ -6,8 +6,12 @@ use lilikan_core::{
         self, IdeaArchiveReq, IdeaArchiveRes, IdeaCreateReq, IdeaCreateRes, IdeaGetReq, IdeaGetRes,
         IdeaLifecycleSetReq, IdeaLifecycleSetRes, IdeaListReq, IdeaListRes, IdeaRestoreReq,
         IdeaRestoreRes, IdeaTagCreateReq, IdeaTagCreateRes, IdeaTagLinkReq, IdeaTagLinkRes,
-        IdeaTagListReq, IdeaTagListRes, IdeaUpdateReq, IdeaUpdateRes,
+        IdeaTagListReq, IdeaTagListRes, IdeaTagRemoveReq, IdeaTagRemoveRes, IdeaTagRenameReq,
+        IdeaTagRenameRes, IdeaUpdateReq, IdeaUpdateRes, IdeaUseAttachReq, IdeaUseAttachRes,
+        IdeaUseDetachReq, IdeaUseDetachRes, IdeaUseListReq, IdeaUseListRes, IdeaUseRestoreReq,
+        IdeaUseRestoreRes, IdeaUseSetReq, IdeaUseSetRes,
     },
+    modules::m04_tl::TimelineReadProvider,
 };
 use tauri::State;
 
@@ -89,4 +93,60 @@ pub(crate) fn idea_tag_link(
     req: IdeaTagLinkReq,
 ) -> Result<IdeaTagLinkRes, AppError> {
     commands::idea_tag_link(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_tag_rename(
+    state: State<'_, AppState>,
+    req: IdeaTagRenameReq,
+) -> Result<IdeaTagRenameRes, AppError> {
+    commands::idea_tag_rename(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_tag_remove(
+    state: State<'_, AppState>,
+    req: IdeaTagRemoveReq,
+) -> Result<IdeaTagRemoveRes, AppError> {
+    commands::idea_tag_remove(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_use_attach(
+    state: State<'_, AppState>,
+    req: IdeaUseAttachReq,
+) -> Result<IdeaUseAttachRes, AppError> {
+    commands::idea_use_attach(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_use_set(
+    state: State<'_, AppState>,
+    req: IdeaUseSetReq,
+) -> Result<IdeaUseSetRes, AppError> {
+    commands::idea_use_set(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_use_detach(
+    state: State<'_, AppState>,
+    req: IdeaUseDetachReq,
+) -> Result<IdeaUseDetachRes, AppError> {
+    commands::idea_use_detach(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_use_restore(
+    state: State<'_, AppState>,
+    req: IdeaUseRestoreReq,
+) -> Result<IdeaUseRestoreRes, AppError> {
+    commands::idea_use_restore(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_use_list(
+    state: State<'_, AppState>,
+    req: IdeaUseListReq,
+) -> Result<IdeaUseListRes, AppError> {
+    commands::idea_use_list(&state.session()?.vault, &TimelineReadProvider, req)
 }

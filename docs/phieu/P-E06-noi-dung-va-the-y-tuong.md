@@ -13,16 +13,16 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 12–312 | 12–312 | 1.212 |
+| 1 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 12–312 | 12–312 | 1.221 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 55–112 | 55–112 | 202 |
-| 3 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 225–275 | 225–275 | 152 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 225–275 | 225–275 | 170 |
 | 4 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 28–45 | 28–45 | 79 |
 | 5 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 95–125 | 95–125 | 150 |
 | 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 1–150 | 1–150 | 496 |
 | 7 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 1–75 | 1–75 | 194 |
 | 8 | `app/src/lib/features/ideas/TagManager.svelte` | dòng 1–95 | 1–95 | 319 |
 | 9 | `app/src/lib/features/ideas/actions.ts` | dòng 1–27 | 1–27 | 186 |
-| 10 | `src-tauri/src/idea.rs` | dòng 1–92 | 1–92 | 218 |
+| 10 | `src-tauri/src/idea.rs` | dòng 1–92 | 1–92 | 222 |
 | 11 | `docs/phieu/P-B46-noi-trang-y-tuong.md` | dòng 33–55 | 33–55 | 702 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 213–235 | 213–235 | 81 |
 | 13 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 43–129 | 43–129 | 290 |
@@ -68,7 +68,7 @@
 
 ## Tiến độ
 
-- [ ] Hàm lệnh, tên nơi dùng, adapter và bộ thử
+- [x] Hàm lệnh, tên nơi dùng, adapter và bộ thử
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Nơi dùng, quản lý thẻ
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
@@ -94,3 +94,17 @@
 Ghi ý nhanh, ý cạnh bản văn, Duyệt nhanh; chia sẻ và chép ý sang Truyện khác.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước, 24/24 mục phiếu, báo cáo #1006. Đọc thêm: `n2_library/chapter.rs` (điều kiện đánh số Chương để lặp lại trong một câu SQL), phần còn lại của `VaultIdeas.svelte`, `IdeaDetail.svelte`, `TagManager.svelte`, `sample-ideas.ts`, `app/src/app/router.ts` (chuẩn bị phần giao diện).
+- **Đã xong** Bảy lệnh ở lõi và adapter, kiểu TS và cầu sinh lại. `idea_use_list` đọc trong một `read_transaction`: một câu SQL cho mọi lượt, cộng `scene_get` theo lô cho mỗi ngữ cảnh. `open_doc_id` trống khi đích không còn đang dùng, Chương không có Doc chính, hoặc bản thảo đã dời khỏi ngữ cảnh của lượt.
+- **Kiểm** Sáu ca adapter ở `src-tauri/src/tests/idea/uses.rs` đỏ trên mã cũ (lệnh chưa có), nay xanh. Năm ca lõi ở `m01_idea/tests/use_list.rs` viết cùng mã mới, không chạy được trên mã cũ. Kết quả bộ kiểm đầy đủ ở PR #1042.
+- **Còn mở** Toàn bộ giao diện: nơi dùng, quản lý thẻ, cầu mẫu, ca Playwright, ảnh chụp, tệp nợ hình. Phiên dừng ở mốc ngữ cảnh, không vướng lỗi.
+- **Bước kế** `VaultIdeas.svelte` có cột chi tiết riêng, chưa dùng `IdeaDetail.svelte`. Dự kiến:
+  - Tách danh sách nơi dùng của `IdeaDetail` thành một thành phần cho cả hai, chặn mở đích ở Lưu trữ ở dòng và menu.
+  - `AttachDialog`, `TagNameDialog`, `TagManager` nhận kết quả chờ, bản mẫu dùng chung.
+  - Mở nơi dùng bằng `#/studio/<context_id>/<open_doc_id>`.
+  - Thêm bảy lệnh, `tlTimelineList`, `tlViewGet` vào `bridge/commands.ts` và cầu mẫu; cầu mẫu chưa có hai lệnh Timeline này.
+  - Ca `module.off` khi đổi tên, bỏ thẻ Thư viện gắn ở ý của Truyện tắt Ý tưởng chưa có ở adapter.
+- **Môi trường** `setup_env.sh` lỗi ở bước tải Chromium vì mạng chặn. Playwright chạy được với `launchOptions.executablePath` trỏ `/opt/pw-browsers/chromium` trong tệp cấu hình tạm ngoài repo (chưa thử ở phiên này).
+- **Tiêu hao** Một phiên. Không có số đo hạn mức; ngữ cảnh ước lượng quá mốc 150k.
+- **Câu hỏi cho TL** Không có.

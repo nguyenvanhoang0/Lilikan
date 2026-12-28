@@ -12,6 +12,8 @@ use lilikan_core::{
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+mod uses;
+
 fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
     let root = tempfile::tempdir().unwrap();
     let folder = root.path().join("source");

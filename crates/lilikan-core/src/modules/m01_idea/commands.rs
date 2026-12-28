@@ -12,6 +12,9 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
+mod use_links;
+pub use use_links::*;
+
 /// Thẻ của một phạm vi.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -478,4 +481,64 @@ pub fn idea_tag_link(
 ) -> Result<IdeaTagLinkRes, AppError> {
     super::link_tag(vault, req.op_id, req.idea_id, req.tag_id, req.linked, now)?;
     Ok(IdeaTagLinkRes {})
+}
+
+/// Yêu cầu đổi tên thẻ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagRenameReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Phạm vi Thư viện hoặc Truyện của thẻ.
+    pub scope_id: Uuid,
+    /// ID thẻ.
+    pub tag_id: Uuid,
+    /// Tên mới.
+    pub name: String,
+}
+
+/// Kết quả đổi tên thẻ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagRenameRes {
+    /// Thẻ sau khi đổi tên.
+    pub tag: IdeaTag,
+}
+
+/// Đổi tên thẻ ở mọi ý đang gắn. Trùng thẻ khác cùng phạm vi trả `conflict.state`.
+pub fn idea_tag_rename(
+    vault: &Vault,
+    req: IdeaTagRenameReq,
+    now: UtcMs,
+) -> Result<IdeaTagRenameRes, AppError> {
+    Ok(IdeaTagRenameRes {
+        tag: super::rename_tag(vault, req.op_id, req.scope_id, req.tag_id, &req.name, now)?.into(),
+    })
+}
+
+/// Yêu cầu bỏ thẻ khỏi phạm vi.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagRemoveReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Phạm vi Thư viện hoặc Truyện của thẻ.
+    pub scope_id: Uuid,
+    /// ID thẻ.
+    pub tag_id: Uuid,
+}
+
+/// Kết quả bỏ thẻ khỏi phạm vi.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagRemoveRes {}
+
+/// Bỏ hẳn thẻ và mọi liên kết, không lấy lại được. Giữ nguyên lỗi từ M1.
+pub fn idea_tag_remove(
+    vault: &Vault,
+    req: IdeaTagRemoveReq,
+    now: UtcMs,
+) -> Result<IdeaTagRemoveRes, AppError> {
+    super::remove_tag(vault, req.op_id, req.scope_id, req.tag_id, now)?;
+    Ok(IdeaTagRemoveRes {})
 }
