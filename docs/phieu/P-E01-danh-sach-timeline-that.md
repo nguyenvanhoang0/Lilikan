@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện (nhóm Timeline); [P-B48](P-B48-noi-timeline-canh.md) (cùng thư mục giao diện); phiếu nối tab Timeline và Arc (dự kiến).
 - **Bản sửa của** Không có. Tách từ [P-B48](P-B48-noi-timeline-canh.md) theo mô phỏng #815, chủ dự án đồng ý 25/12 08:26: phần Thư viện không phải chờ khung Soạn thảo mới, và cần một lệnh đọc gộp để 500 Truyện không thành khoảng 1.000 lượt gọi. Sửa 25/12 (TL) theo mô phỏng #830, chủ dự án đồng ý 10:18: mỗi phạm vi tự xét Timeline bật hay tắt, bản mẫu giữ trạng thái tắt như cũ, đếm cảnh theo quy tắc rõ, hộp tạo chờ kết quả.
 
-- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #830 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #830 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
 - **Cần có trước** — ([P-B43](P-B43-lenh-tauri-timeline.md), [P-B71](P-B71-canh-o-noi-viet-va-timeline-doc-lap.md) đã gộp); **Mở khóa** phiếu nối tab Timeline và Arc (dự kiến)
 
 ## Mục lục đọc
