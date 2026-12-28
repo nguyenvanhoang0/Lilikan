@@ -38,6 +38,7 @@ Theo [PR #933](https://github.com/nguyenvanhoang0/Lilikan/pull/933), chủ dự 
 2. Thêm `number` cho Chương, Quyển (trống ở loại khác) và `volume.number`. Vị trí cũ của hồ sơ, ý tưởng, cảnh để phiếu nối màn ghi Chỗ lệch.
 3. Adapter dùng `with_released_rights` cho bản thảo vừa rời khung Chính. Chỉ quyền của khung khác còn chặn. Ca 7 kiểm lõi, thêm ca adapter Lưu trữ sau khi viết rồi đọc đủ chữ.
 4. Ca 11 kiểm thứ tự trong lượt, ca 12 cắt trang giữa lượt.
+5. [Duyệt vòng 1](https://github.com/nguyenvanhoang0/Lilikan/pull/933) chọn cách b. Đếm các vị trí đang dùng đứng trước theo quy tắc đánh số hiện tại, cộng chính mục đang hiển thị. Quyển chứa mục được tính đúng một lần. Ví dụ Quyển 1 có một Chương, Quyển 2 có bốn. Lưu trữ Chương đầu của Quyển 2, cả Quyển 1 rồi Chương cuối của Quyển 2. Hàng cuối vừa lưu ghi Chương 3, Quyển 1. Đổi thứ tự kể thì tính lại, không giữ số lịch sử.
 
 Chủ dự án cho phép sửa tối thiểu `n1_vault/archive.rs` và bộ thử để ghi, kiểm `undo_of_op_id` của biên nhận.
 
@@ -114,14 +115,16 @@ Xóa vĩnh viễn (chờ chủ dự án chốt); Lưu trữ cả Truyện; Lưu 
 
 ## Bàn giao
 
-**Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 12/12 mục phiếu, Rust 1/1, TypeScript 1/1. Đọc thêm phần sở hữu và ghi biên nhận N1, DDL liên quan, cách đánh số ở `chapter.rs`, quyền ở `editor.rs`, mẫu thử P-A66 và N5 để kiểm giao dịch, thứ tự, quyền và tìm kiếm. Đã rà quyết định trên [PR #933](https://github.com/nguyenvanhoang0/Lilikan/pull/933).
+**Đã đọc** 6/6 mục bước sửa góp ý + 12/12 mục phiếu. Đọc thêm mẫu thử P-A66, IPC Wiki và DDL Viết tiếp để kiểm dữ liệu thật. Tra `structure.rs`, `drafts.rs`, N1 và DDL sự kiện để xác định thứ tự dời, chuyển thành Chương và khôi phục. Đối chiếu `chapter.rs` để tính lại số sau khi dời.
 
-**Đã xong** Ba lệnh, adapter, kiểu sinh. Điều kiện 1 dùng biên nhận N1 so loại, gốc và đích hoàn tác kể cả NULL. Mở lại kho rồi gửi lại giữ nguyên dữ liệu, đổi đích hoặc đổi giữa Lưu trữ thường và hoàn tác đều bị từ chối. Điều kiện 2 kiểm đủ dãy 1.000 ID, gốc và tổng trang đầu, số truy vấn bằng nhau cho 1 và 200 hàng. Theo TL 28/12, con trỏ giữ cả lượt và thứ tự gốc, Chương, bản thảo. Có số Chương, số Quyển, nhả quyền Chính và giữ chữ đã lưu.
+**Đã xong** Ba lệnh và adapter. Biên nhận N1 đối chiếu loại, gốc, đích hoàn tác kể cả NULL. Khung Chính nhả quyền khi Lưu trữ. Trang giữ thứ tự trong lượt, số theo quyết định TL 5, đủ 1.000 ID, tổng ở trang đầu và số truy vấn bằng nhau cho 1 và 200 hàng.
 
-**Kiểm** 19 ca lõi và 4 ca IPC đạt, gồm lỗi giữa giao dịch. Hồi quy xanh ở N1 trước sửa gồm 2, 5, 6, 10, 14, 15. Đã thấy lỗi thật khi gửi lại, đặt ngoài, giữ quyền, thiếu lệnh, sai số và cắt trang. Bộ đầy đủ đạt trên `c1c79ada` (3.029 ca Rust đạt, 7 bỏ qua), CI 8/8. Kiểm tích hợp sau đồng bộ main ghi ở PR.
+B1 giữ ba bất biến. Không dời tiếp thì hoàn tác được. Dời sau khôi phục hoặc chuyển thành Chương thì trả `conflict.state` trước khi ghi. Hai lượt trùng giờ phân biệt bằng thứ tự sự kiện khi còn đủ dữ liệu.
 
-**Còn mở** Nối màn và xóa vĩnh viễn thuộc phiếu khác.
+**Kiểm** `cargo test -p lilikan-core --lib volume_drafts_lifecycle::archive_commands` trước sửa đỏ 7 ca, trong đó `undo_after_library_move` trả Ok thay vì từ chối. Sau sửa đạt 27/27, gồm kiểm nguyên trạng thái, vị trí và lịch sử. IPC đạt 4/4, có hồ sơ Wiki thật khi tắt mô-đun. Bộ Rust đầy đủ đạt 3.097, bỏ qua 7. Dùng `--config /tmp/a74-cache.toml` đặt mức tối ưu phụ thuộc 0 tại máy. fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm check, lint, format:check đạt.
 
-**Tiêu hao** 3 lượt phiên kể cả kế hoạch. Máy không cung cấp % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+**Còn mở** Lượt khôi phục tại chỗ chỉ có biên nhận N1, không lưu cờ `outside_volume`. Chỉ từ chối cờ đổi khi có lượt `move` chứng minh đã đặt ngoài. Khi thiếu thứ tự sự kiện, so thời gian và từ chối nếu trùng.
 
-**Câu hỏi cho chủ dự án** Số đang tính theo vị trí còn giữ, gồm cả mục Lưu trữ, theo quy tắc đánh số của loại Chương. Có cần hiển thị số tại thời điểm Lưu trữ nếu thứ tự kể đã đổi sau đó không?
+**Tiêu hao** 4 lượt phiên kể cả kế hoạch. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án** Không còn.
