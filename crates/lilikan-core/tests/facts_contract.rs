@@ -247,8 +247,14 @@ fn a_merged_profile_never_shows_up_again() {
             profile_id: OTHER,
             attribute_code: "dang_o",
         }
-        .record_from("\"Bến Gió\"", facts::Bound::Chapter(CHAPTER), 6)
+        .record_from(
+            OpId::new(),
+            "\"Bến Gió\"",
+            facts::Bound::Chapter(CHAPTER),
+            6,
+        )
         .unwrap()
+        .fact_id
     });
     let found = |vault: &Vault| {
         read(vault, |tx| {

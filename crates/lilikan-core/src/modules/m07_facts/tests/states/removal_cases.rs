@@ -23,7 +23,11 @@ fn with_removed(before: &[Vec<Cell>], id: Uuid, at: Cell) -> Vec<Vec<Cell>> {
 
 // Chương 4 của bộ thử đóng vai Chương 12 trong Mục tiêu của phiếu.
 fn home(f: &Fixture, x: &Facts) -> [Uuid; 2] {
-    [(RIVER, 1), (MARKET, 4)].map(|(value, n)| x.record_from(value, f.c(n), 1).unwrap())
+    [(RIVER, 1), (MARKET, 4)].map(|(value, n)| {
+        x.record_from(OpId::new(), value, f.c(n), 1)
+            .unwrap()
+            .fact_id
+    })
 }
 
 // Nghiệm thu P-M63: 1. Đóng và mở lại kho giữa hai bước.
@@ -58,7 +62,7 @@ fn restoring_over_a_newer_value_needs_review() {
         let x = f.facts(tx);
         let [_, market] = home(f, &x);
         x.remove_fact(market, 2).unwrap();
-        let pier = x.record_from(PIER, f.c(4), 3).unwrap();
+        let pier = x.record_from(OpId::new(), PIER, f.c(4), 3).unwrap().fact_id;
         assert_ne!(pier, market);
         assert_eq!(x.at(f.c(4)), val(PIER));
         x.restore_fact(market, 4).unwrap();
@@ -70,12 +74,15 @@ fn restoring_over_a_newer_value_needs_review() {
         }
         let before = rows(tx);
         assert_eq!(
-            x.record_from(A, f.c(4), 5).unwrap_err(),
+            x.record_from(OpId::new(), A, f.c(4), 5).unwrap_err(),
             invalid("start", "invalid")
         );
         assert_eq!(rows(tx), before);
         x.remove_fact(market, 6).unwrap();
-        assert_eq!(x.record_from(A, f.c(4), 7).unwrap(), pier);
+        assert_eq!(
+            x.record_from(OpId::new(), A, f.c(4), 7).unwrap().fact_id,
+            pier
+        );
         assert_eq!(x.at(f.c(4)), val(A));
     })
 }
@@ -85,10 +92,16 @@ fn restoring_over_a_newer_value_needs_review() {
 fn recording_never_cuts_a_removed_fact() {
     check(|tx, f| {
         let x = f.facts(tx);
-        let river = x.record_from(RIVER, f.c(1), 1).unwrap();
+        let river = x
+            .record_from(OpId::new(), RIVER, f.c(1), 1)
+            .unwrap()
+            .fact_id;
         let before = rows(tx);
         x.remove_fact(river, 2).unwrap();
-        let market = x.record_from(MARKET, f.c(4), 3).unwrap();
+        let market = x
+            .record_from(OpId::new(), MARKET, f.c(4), 3)
+            .unwrap()
+            .fact_id;
         x.restore_fact(river, 4).unwrap();
         x.remove_fact(market, 5).unwrap();
         assert_eq!(live_rows(tx), before);
@@ -102,7 +115,10 @@ fn next_span_ignores_a_removed_start() {
         let x = f.facts(tx);
         let [_, market] = home(f, &x);
         x.remove_fact(market, 2).unwrap();
-        let sister = x.record_from(r#""Nhà chị Tư""#, f.c(3), 3).unwrap();
+        let sister = x
+            .record_from(OpId::new(), r#""Nhà chị Tư""#, f.c(3), 3)
+            .unwrap()
+            .fact_id;
         let items = read(tx, f, false);
         let item = items.iter().find(|i| i.fact_id == sister).unwrap();
         assert_eq!(item.end, Ongoing);
@@ -138,7 +154,10 @@ fn history_shows_removed_facts_only_on_request() {
         let x = f.facts(tx);
         let [river, market] = home(f, &x);
         // Khoảng thứ ba phủ cả hai để dòng đã gỡ có cớ bị đánh dấu nhầm.
-        let pier = x.record_span(PIER, f.c(4), Ongoing, 1).unwrap();
+        let pier = x
+            .record_span(OpId::new(), PIER, f.c(4), Ongoing, 1)
+            .unwrap()
+            .fact_id;
         assert!(read(tx, f, false)[1].conflicting);
         x.remove_fact(pier, 6).unwrap();
         x.remove_fact(market, 7).unwrap();

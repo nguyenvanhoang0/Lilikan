@@ -182,7 +182,7 @@ fn value_schema() -> Option<jsonschema::Validator> {
         .ok()
 }
 
-fn validate(value: &str) -> Result<(), AppError> {
+pub(super) fn validate(value: &str) -> Result<Value, AppError> {
     static SCHEMA: std::sync::LazyLock<Option<jsonschema::Validator>> =
         std::sync::LazyLock::new(value_schema);
     let value: Value = serde_json::from_str(value).map_err(|_| invalid("value", "invalid"))?;
@@ -190,7 +190,7 @@ fn validate(value: &str) -> Result<(), AppError> {
         .as_ref()
         .ok_or_else(|| AppError::new("internal.bug"))?;
     if value.is_null() || validator.is_valid(&value) {
-        Ok(())
+        Ok(value)
     } else {
         Err(invalid("value", "invalid"))
     }
@@ -205,8 +205,14 @@ pub(super) struct Chain<'a, 'db> {
 }
 
 impl Chain<'_, '_> {
-    fn insert(&self, value: &str, start: Bound, end: Bound, now: UtcMs) -> Result<Uuid, AppError> {
-        let id = Uuid::new_v4();
+    fn insert(
+        &self,
+        id: Uuid,
+        value: &str,
+        start: Bound,
+        end: Bound,
+        now: UtcMs,
+    ) -> Result<RowChange, AppError> {
         let s = start.columns()?;
         let e = end.columns()?;
         match self.series {
@@ -255,16 +261,81 @@ impl Chain<'_, '_> {
                 ],
             )?,
         };
-        Ok(id)
+        Ok(RowChange {
+            fact_id: id,
+            before: None,
+            after: FactSnapshot {
+                value: value.into(),
+                start,
+                end,
+            },
+        })
     }
 
+    /// Đặt giá trị và hai biên của một hàng, không kiểm biên.
+    pub(super) fn write(&self, id: Uuid, to: &FactSnapshot) -> Result<(), AppError> {
+        let (table, key) = self.series.table();
+        let s = to.start.columns()?;
+        let e = to.end.columns()?;
+        self.tx.execute(
+            &format!(
+                "UPDATE {table} SET value=?, start_mode=?, start_chapter_id=?, start_scene_id=?,
+                    end_mode=?, end_chapter_id=?, end_scene_id=? WHERE {key}=?"
+            ),
+            params![
+                to.value,
+                s.mode,
+                s.chapter,
+                s.scene,
+                e.mode,
+                e.chapter,
+                e.scene,
+                id.as_bytes()
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Đổi một hàng và trả ảnh trước, sau. `value` trống là giữ nguyên chữ đã lưu.
+    pub(super) fn rewrite(
+        &self,
+        fact: &Fact,
+        value: Option<&str>,
+        start: Bound,
+        end: Bound,
+    ) -> Result<RowChange, AppError> {
+        let (table, key) = self.series.table();
+        let stored: String = self.tx.query_row(
+            &format!("SELECT value FROM {table} WHERE {key}=?"),
+            [fact.id.as_bytes()],
+            |r| r.get(0),
+        )?;
+        let after = FactSnapshot {
+            value: value.map_or_else(|| stored.clone(), Into::into),
+            start,
+            end,
+        };
+        self.write(fact.id, &after)?;
+        Ok(RowChange {
+            fact_id: fact.id,
+            before: Some(FactSnapshot {
+                value: stored,
+                start: fact.start,
+                end: fact.end,
+            }),
+            after,
+        })
+    }
+
+    /// Ghi khoảng độc lập thành hàng mới mang `id`.
     pub(super) fn record_span(
         &self,
+        id: Uuid,
         value: &str,
         start: Bound,
         end: Bound,
         now: UtcMs,
-    ) -> Result<Uuid, AppError> {
+    ) -> Result<RowChange, AppError> {
         let v = self.view;
         validate(value)?;
         let a = match start {
@@ -278,19 +349,21 @@ impl Chain<'_, '_> {
         if matches!((a,b),(Some(i),Some(j)) if i>=j) {
             return Err(invalid("end", "end_not_after_start"));
         }
-        self.insert(value, start, end, now)
+        self.insert(id, value, start, end, now)
     }
 
+    /// Ghi từ mốc trở đi. `id` chỉ dùng khi thêm hàng mới; trùng đầu thì trả ID hàng đang có.
     pub(super) fn record_from(
         &self,
+        id: Uuid,
         value: &str,
         start: Bound,
         now: UtcMs,
-    ) -> Result<Uuid, AppError> {
+    ) -> Result<(Uuid, Vec<RowChange>), AppError> {
         let v = self.view;
-        validate(value)?;
+        let parsed = validate(value)?;
         let i = v.required(start, "start")?;
-        let mut same = None;
+        let mut same: Option<Fact> = None;
         let mut next = None;
         let mut cut = vec![];
         for fact in self.series.load(self.tx, self.context_id)? {
@@ -298,7 +371,7 @@ impl Chain<'_, '_> {
                 continue;
             };
             if j == i {
-                if same.replace(fact.id).is_some() {
+                if same.replace(fact).is_some() {
                     return Err(invalid("start", "invalid"));
                 }
             } else if j > i {
@@ -306,33 +379,27 @@ impl Chain<'_, '_> {
                     next = Some((j, fact.start))
                 }
             } else if matches!(fact.coverage(v, i), Coverage::Certain) {
-                cut.push(fact.id)
+                cut.push(fact)
             }
         }
-        let (table, key) = self.series.table();
-        let e = start.columns()?;
-        for id in cut {
-            self.tx.execute(
-                &format!(
-                    "UPDATE {table} SET end_mode=?, end_chapter_id=?, end_scene_id=? WHERE {key}=?"
-                ),
-                params![e.mode, e.chapter, e.scene, id.as_bytes()],
-            )?;
-        }
-        if let Some(id) = same {
-            self.tx.execute(
-                &format!("UPDATE {table} SET value=? WHERE {key}=?"),
-                params![value, id.as_bytes()],
-            )?;
-            return Ok(id);
+        let mut rows = cut
+            .iter()
+            .map(|fact| self.rewrite(fact, None, fact.start, start))
+            .collect::<Result<Vec<_>, _>>()?;
+        if let Some(fact) = same {
+            if fact.value != parsed {
+                rows.push(self.rewrite(&fact, Some(value), fact.start, fact.end)?);
+            }
+            return Ok((fact.id, rows));
         }
         let end = next.map_or(Bound::Ongoing, |(_, b)| b);
-        self.insert(value, start, end, now)
+        rows.push(self.insert(id, value, start, end, now)?);
+        Ok((id, rows))
     }
 }
 
 impl Facts<'_, '_> {
-    fn chain<'a>(&'a self, view: &'a View) -> Chain<'a, 'a> {
+    pub(super) fn chain<'a>(&'a self, view: &'a View) -> Chain<'a, 'a> {
         Chain {
             tx: self.tx,
             context_id: self.context_id,
@@ -344,27 +411,42 @@ impl Facts<'_, '_> {
         }
     }
 
-    /// Ghi khoảng độc lập. Biên sai thứ tự hoặc ngoài miền trả input.invalid.
+    /// Ghi khoảng độc lập, `op_id` làm ID bản ghi. Biên sai thứ tự hoặc ngoài miền trả input.invalid.
+    /// Gửi lại cùng nội dung trả ID cũ kèm thay đổi trống; khác nội dung trả conflict.state.
     pub fn record_span(
         &self,
+        op_id: OpId,
         value: &str,
         start: Bound,
         end: Bound,
         now: UtcMs,
-    ) -> Result<Uuid, AppError> {
+    ) -> Result<FactChange, AppError> {
         let v = self.view(true)?;
-        let id = self.chain(&v).record_span(value, start, end, now)?;
-        self.refresh(&v, now)?;
-        Ok(id)
+        if let Some(id) = self.replayed(&v, op_id, value, start, Some(end))? {
+            return self.finish(&v, id, vec![], now);
+        }
+        let row = self
+            .chain(&v)
+            .record_span(op_id.0, value, start, end, now)?;
+        self.finish(&v, row.fact_id, vec![row], now)
     }
 
     /// Cắt các khoảng chắc chắn phủ mốc. Nhiều đầu trùng trả input.invalid để giữ căn cứ.
+    /// Gửi lại cùng `op_id` như [`Self::record_span`]. Trùng đầu thì sửa hàng đang có, không dùng `op_id`.
     /// Bên gọi phải hủy giao dịch khi có lỗi.
-    pub fn record_from(&self, value: &str, start: Bound, now: UtcMs) -> Result<Uuid, AppError> {
+    pub fn record_from(
+        &self,
+        op_id: OpId,
+        value: &str,
+        start: Bound,
+        now: UtcMs,
+    ) -> Result<FactChange, AppError> {
         let v = self.view(true)?;
-        let id = self.chain(&v).record_from(value, start, now)?;
-        self.refresh(&v, now)?;
-        Ok(id)
+        if let Some(id) = self.replayed(&v, op_id, value, start, None)? {
+            return self.finish(&v, id, vec![], now);
+        }
+        let (id, rows) = self.chain(&v).record_from(op_id.0, value, start, now)?;
+        self.finish(&v, id, rows, now)
     }
 
     /// Đánh dấu gỡ, không xóa hàng và không kéo dài hàng trước. Gỡ lại giữ giờ của lần đầu.
@@ -381,23 +463,34 @@ impl Facts<'_, '_> {
 
     fn set_removed(&self, id: Uuid, removed: Option<UtcMs>, now: UtcMs) -> Result<(), AppError> {
         let v = self.view(true)?;
-        let fact = Fact::load(
+        let fact = self.find(&v, id)?.ok_or_else(missing)?;
+        if fact.removed_utc_ms.is_some() != removed.is_some() {
+            self.mark_removed(id, removed)?;
+            self.refresh(&v, now)?;
+        }
+        Ok(())
+    }
+
+    pub(super) fn mark_removed(&self, id: Uuid, removed: Option<UtcMs>) -> Result<(), AppError> {
+        self.tx.execute(
+            "UPDATE moc_fact_states SET removed_utc_ms=? WHERE fact_id=?",
+            params![removed, id.as_bytes()],
+        )?;
+        Ok(())
+    }
+
+    /// Mọi bản ghi của phạm vi đang mở, gồm cả bản ghi đã gỡ.
+    pub(super) fn load_all(&self, v: &View) -> Result<Vec<Fact>, AppError> {
+        Fact::load(
             self.tx,
             self.context_id,
             Some(v.profile),
             Some(self.attribute_code),
             true,
-        )?
-        .into_iter()
-        .find(|f| f.id == id)
-        .ok_or_else(missing)?;
-        if fact.removed_utc_ms.is_some() != removed.is_some() {
-            self.tx.execute(
-                "UPDATE moc_fact_states SET removed_utc_ms=? WHERE fact_id=?",
-                params![removed, id.as_bytes()],
-            )?;
-            self.refresh(&v, now)?;
-        }
-        Ok(())
+        )
+    }
+
+    pub(super) fn find(&self, v: &View, id: Uuid) -> Result<Option<Fact>, AppError> {
+        Ok(self.load_all(v)?.into_iter().find(|f| f.id == id))
     }
 }
