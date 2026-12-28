@@ -194,7 +194,7 @@ test("uses lowercase UUIDs and reuses names and IDs from the SQLite fixtures", a
       workspace.review_queue[0].item_id,
       workspace.review_queue[0].item_kind,
     ],
-    ["tl_scenes", workspace.review_queue[0].target_id, "Đêm trước khi đi"],
+    ["tl_scenes", workspace.tl_scenes[0].scene_id, "Đêm trước khi đi"],
   ]) {
     const blob = `X'${id.replaceAll("-", "").toUpperCase()}'`;
     const inserts = sql.matchAll(

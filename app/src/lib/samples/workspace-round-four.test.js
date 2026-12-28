@@ -12,10 +12,6 @@ const workspace = JSON.parse(
 const sqliteDir = new URL("../../../../docs/phat-trien/sqlite/", import.meta.url);
 const catalogUrl = new URL("danh_muc_ma.toml", sqliteDir);
 const workspaceDdlDir = new URL("workspace/", sqliteDir);
-const templatesUrl = new URL(
-  "../../../../crates/lilikan-core/src/modules/m05_cal/templates.json",
-  import.meta.url,
-);
 const schemaDir = new URL("json/", sqliteDir);
 const missingId = "ffffffff-ffff-4fff-8fff-ffffffffffff";
 
@@ -28,8 +24,6 @@ const secondChapter = workspace.chapters.find(
 );
 const profileByTitle = (title) =>
   workspace.wiki_profiles.find((row) => row.title === title);
-const sceneByTitle = (title) =>
-  workspace.tl_scenes.find((row) => row.title === title);
 
 const NEW_TABLES = [
   "archive_ops",
@@ -67,6 +61,73 @@ const MIGRATION_DIRS = [
 // Khoảng 01/12/2026 00:00:00.000 .. 05/12/2026 23:59:59.999 (UTC+07:00).
 const MIN_UTC_MS = Date.parse("2026-12-01T00:00:00+07:00");
 const MAX_UTC_MS = Date.parse("2026-12-05T23:59:59.999+07:00");
+
+// Bản sao phần cần dùng của mẫu `amduong` từ
+// crates/lilikan-core/src/modules/m05_cal/templates.json (app/ không trỏ sang crates/).
+// Neo đầu Truyện (t = 0) lấy theo Mục tiêu và Bất biến 8 của P-M46.
+const AMDUONG_TEMPLATE = {
+  anchor: { t: 0 },
+  world_min_per_unit: 1,
+  levels: [
+    {
+      level_id: "phut",
+      name: "phút",
+      parent_level_id: "gio",
+      count_from: 0,
+      astro_length: null,
+      sort: 0,
+      level_kind: "one",
+      spec: { unit: "flow" },
+    },
+    {
+      level_id: "gio",
+      name: "giờ",
+      parent_level_id: "ngay",
+      count_from: 0,
+      astro_length: null,
+      sort: 1,
+      level_kind: "even",
+      spec: { from: "phut", n: 60, leap: [], phase: 0 },
+    },
+    {
+      level_id: "ngay",
+      name: "ngày",
+      parent_level_id: "thang",
+      count_from: 1,
+      astro_length: null,
+      sort: 2,
+      level_kind: "even",
+      spec: { from: "gio", n: 24, leap: [], phase: 0 },
+    },
+    {
+      level_id: "thang",
+      name: "tháng",
+      parent_level_id: "nam",
+      count_from: 1,
+      astro_length: null,
+      sort: 3,
+      level_kind: "even",
+      spec: { from: "ngay", n: 29.530589, leap: [], phase: 0 },
+    },
+    {
+      level_id: "nam",
+      name: "năm",
+      parent_level_id: null,
+      count_from: 1,
+      astro_length: 12.368267,
+      sort: 4,
+      level_kind: "even",
+      spec: { from: "thang", n: 12.368267, leap: [], phase: 0 },
+    },
+  ],
+  display: {
+    day: "ngày {ngay} {thangten} năm {cannam} · {canchi} · {gio:2}:{phut:2}",
+    ngan: "{ngay} {thangten} {cannam} {gio:2}:{phut:2}",
+    ngay: "{ngay}/{thang} {cannam}",
+    gio: "{gio}h{phut:2}",
+    moc: "{ngay}/{thang} {cannam}",
+  },
+};
 
 function loadCatalog() {
   const result = spawnSync(
@@ -548,7 +609,6 @@ test("P-D07 rejects a 1-minute drift in start_world_min and end_world_min", () =
 
 test("P-D07 uses registered catalog codes, valid timestamps and reused SQLite IDs", () => {
   const codes = loadCatalog();
-  const templates = JSON.parse(readFileSync(templatesUrl, "utf8"));
   const sql = readFileSync(new URL("du_lieu_mau/workspace.sql", sqliteDir), "utf8");
 
   for (const { kind, owner_part } of workspace.objects) {
@@ -560,10 +620,18 @@ test("P-D07 uses registered catalog codes, valid timestamps and reused SQLite ID
   }
   for (const row of workspace.cal_calendars) {
     assert.ok(codes.m05.cal.template_code.includes(row.template_code));
-    assert.deepEqual(
-      JSON.parse(row.display),
-      templates[row.template_code].display,
-    );
+    assert.equal(row.template_code, "amduong");
+    assert.equal(row.world_min_per_unit, AMDUONG_TEMPLATE.world_min_per_unit);
+    assert.deepEqual(JSON.parse(row.anchor), AMDUONG_TEMPLATE.anchor);
+    assert.deepEqual(JSON.parse(row.display), AMDUONG_TEMPLATE.display);
+    const levels = workspace.cal_levels
+      .filter((level) => level.calendar_id === row.calendar_id)
+      .sort((a, b) => a.sort - b.sort)
+      .map(({ calendar_id: _cid, spec, ...rest }) => ({
+        ...rest,
+        spec: JSON.parse(spec),
+      }));
+    assert.deepEqual(levels, AMDUONG_TEMPLATE.levels);
   }
   for (const row of workspace.prop_propositions) {
     if (row.closed_reason !== null) {
@@ -702,17 +770,46 @@ test("P-D07 provides one lunar calendar, seven timed scenes, one end time and a 
   assert.equal(workspace.cal_world_lines.length, 1);
   assert.equal(workspace.cal_world_lines[0].context_id, story.context_id);
   assert.equal(workspace.cal_world_lines[0].line_kind, "main");
+  assert.equal(workspace.cal_world_lines[0].name, null);
 
   assert.equal(workspace.cal_scene_times.length, 7);
-  const missing = workspace.tl_scenes.filter(
-    (scene) =>
-      !workspace.cal_scene_times.some(
-        (time) => time.scene_id === scene.scene_id,
-      ),
+  for (const row of workspace.cal_scene_times) {
+    assert.equal(
+      row.line_id,
+      null,
+      `cal_scene_times.line_id must be null for ${row.scene_id}`,
+    );
+  }
+  const orderedScenes = [...workspace.tl_scenes].sort((a, b) =>
+    a.plan_sort_key.localeCompare(b.plan_sort_key),
+  );
+  const timeBySceneId = new Map(
+    workspace.cal_scene_times.map((row) => [row.scene_id, row]),
+  );
+  const missing = orderedScenes.filter(
+    (scene) => !timeBySceneId.has(scene.scene_id),
   );
   assert.deepEqual(
     missing.map((scene) => scene.title),
-    ["Đêm trước khi đi"],
+    ["Đèn tắt bên sông"],
+  );
+  const firstTimedIdx = orderedScenes.findIndex((scene) =>
+    timeBySceneId.has(scene.scene_id),
+  );
+  const missingIdx = orderedScenes.findIndex(
+    (scene) => scene.scene_id === missing[0].scene_id,
+  );
+  assert.equal(firstTimedIdx, 0);
+  assert.equal(orderedScenes[0].title, "Đêm trước khi đi");
+  assert.ok(
+    missingIdx > firstTimedIdx,
+    "scene_missing_time target must follow the first timed scene by plan_sort_key",
+  );
+  const firstTime = timeBySceneId.get(orderedScenes[0].scene_id);
+  const secondTime = timeBySceneId.get(orderedScenes[1].scene_id);
+  assert.ok(
+    firstTime.start_world_min < secondTime.start_world_min,
+    "first scene must start earlier than the second scene",
   );
   assert.equal(workspace.review_queue[0].item_kind, "scene_missing_time");
   assert.equal(workspace.review_queue[0].target_id, missing[0].scene_id);
@@ -721,12 +818,14 @@ test("P-D07 provides one lunar calendar, seven timed scenes, one end time and a 
     1,
   );
 
-  const timeByScene = (title) =>
-    workspace.cal_scene_times.find(
-      (row) => row.scene_id === sceneByTitle(title).scene_id,
-    );
-  const flashback = timeByScene("Chuyện cũ trong quán");
-  const previous = timeByScene("Tiếng còi ngoài cửa biển");
+  const flashbackIdx = orderedScenes.findIndex(
+    (scene) => scene.title === "Chuyện cũ trong quán",
+  );
+  assert.ok(flashbackIdx > 0);
+  const previousScene = orderedScenes[flashbackIdx - 1];
+  assert.equal(previousScene.title, "Tiếng còi ngoài cửa biển");
+  const flashback = timeBySceneId.get(orderedScenes[flashbackIdx].scene_id);
+  const previous = timeBySceneId.get(previousScene.scene_id);
   assert.ok(
     flashback.start_world_min < previous.start_world_min,
     "flashback must start earlier than the preceding scene",
