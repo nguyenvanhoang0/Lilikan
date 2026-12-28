@@ -341,6 +341,7 @@ fn copies_content_and_tags_with_provenance_without_moving_uses() {
             title: Some("Bản riêng"),
             body: "Nội dung riêng.",
         },
+        &[],
         NOW,
     )
     .unwrap();
