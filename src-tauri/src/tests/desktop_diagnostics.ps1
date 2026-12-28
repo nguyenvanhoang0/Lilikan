@@ -16,15 +16,7 @@ if (@($binary).Count -ne 1 -or -not (Test-Path -LiteralPath $binary -PathType Le
 $hash = (Get-FileHash -LiteralPath $binary).Hash
 Write-Host "B52_BINARY sha256=$hash commit=$env:GITHUB_SHA runner=$env:RUNNER_NAME image=$env:ImageOS/$env:ImageVersion"
 
-# Dùng bộ gỡ lỗi có sẵn. CDB lấy stack không xâm nhập, ưu tiên trước LLVM.
-$candidates = @(
-    (Get-Command cdb.exe -CommandType Application -ErrorAction SilentlyContinue).Source
-    (Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/Debuggers/x64/cdb.exe')
-    (Get-Command lldb.exe -CommandType Application -ErrorAction SilentlyContinue).Source
-    (Join-Path $env:ProgramFiles 'LLVM/bin/lldb.exe')
-)
-$debugger = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_ -PathType Leaf) } |
-    Select-Object -First 1
+$debugger = & (Join-Path $PSScriptRoot 'find_debugger.ps1')
 $env:LILIKAN_MEASURE_TAURI = '1'
 $env:LILIKAN_B52_WRITER_TRACE = '1'
 Remove-Item Env:RUST_TEST_THREADS -ErrorAction SilentlyContinue

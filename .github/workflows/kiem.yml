@@ -234,7 +234,12 @@ jobs:
         if: ${{ !contains(github.event.pull_request.title, '[đo hẹp Windows]') }}
         env:
           LILIKAN_MEASURE_TAURI: '1'
+          LILIKAN_B52_WRITER_TRACE: '1'
         run: |
+          # Có debugger thì A quá hạn được lấy ngăn xếp trước khi dọn tiến trình.
+          $debugger = & ./src-tauri/src/tests/find_debugger.ps1
+          if ($debugger) { $env:LILIKAN_B52_STACK_DEBUGGER = $debugger }
+          Write-Host "B52_STACK_TOOL path=$debugger"
           Write-Host "B52_RUN luot=${{ matrix.luot }} commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
           cargo test --no-fail-fast
       - name: Đo A ban đầu của B34 và B37
