@@ -253,7 +253,7 @@ pub(crate) fn read_scope_features(
 
 /// Đọc một thiết lập nghiệp vụ theo các lớp hiệu lực trong giao dịch của bên gọi.
 /// Kho cũ chưa có phạm vi Thư viện dùng mặc định danh mục. Khóa sai trả `internal.bug`.
-pub(in crate::foundation) fn read_scope_setting(
+pub(crate) fn read_scope_setting(
     conn: &Connection,
     target: Option<ScopeTarget>,
     key: &str,

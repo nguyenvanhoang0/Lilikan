@@ -113,12 +113,22 @@ pub enum ImportComparison {
 /// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.
 #[derive(Default)]
 pub struct ImportLoadContext {
+    module_records: Vec<serde_json::Value>,
+    package_chapters: BTreeSet<Uuid>,
     kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     take_incoming: BTreeSet<Uuid>,
     copy_sources: BTreeMap<Uuid, Uuid>,
 }
 
 impl ImportLoadContext {
+    /// Toàn bộ bản ghi của codec hiện tại sau ánh xạ, kể cả hàng được giữ ở máy.
+    pub fn module_records(&self) -> &[serde_json::Value] {
+        &self.module_records
+    }
+    /// Kiểm Chương có trong gói theo ID đích, độc lập với lựa chọn nhập.
+    pub fn contains_chapter(&self, id: Uuid) -> bool {
+        self.package_chapters.contains(&id)
+    }
     /// Đúng khi N1 giữ đầu khác gói theo lựa chọn Giữ của Doc hoặc Chương.
     /// Tra theo ID đích codec nhận được. Dùng lại đầu giống hệt trả sai.
     pub fn keeps_local_doc(&self, doc: Uuid) -> bool {

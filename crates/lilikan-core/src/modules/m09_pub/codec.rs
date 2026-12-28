@@ -283,6 +283,19 @@ impl RestoreCodec for PubPackageCodec {
     fn reference_targets(&self, v: &Value) -> &'static [(&'static str, &'static str)] {
         references(v)
     }
+    fn import_child_present(&self, db: &Connection, row: &Value) -> Result<Option<bool>, AppError> {
+        let t = table(row)?;
+        let sql = format!(
+            "SELECT EXISTS(SELECT 1 FROM {} WHERE {}=?1)",
+            t.name,
+            t.key()
+        );
+        let id = uuid(&row["id"])?;
+        Ok(Some(
+            db.prepare_cached(&sql)?
+                .query_row([id.as_bytes()], |r| r.get(0))?,
+        ))
+    }
     fn import_parent(&self, r: &Value) -> Option<(&'static str, &'static str)> {
         (r["kind"] != "pub_target").then_some(("target_id", "pub_target"))
     }

@@ -1,0 +1,92 @@
+<!-- Tính trên đoạn mẫu rồi nối mục Kiểm tra với kho mẫu (phiếu P-B98); hai màn mẫu dùng chung. -->
+<script lang="ts">
+  import { t } from "../../i18n/translate";
+  import { showToast } from "../../shell/toast";
+  import type { ViewState } from "../../shell/view-state";
+  import { checkText, type CheckReport } from "./checks";
+  import { checkLanguage, limitsFor } from "./limits";
+  import {
+    SAMPLE_GOAL,
+    SAMPLE_REVIEW_COUNT,
+    type CheckSample,
+    type SampleDoc,
+  } from "./sample";
+  import type { CheckParagraph } from "./tokens";
+  import { namedTexts, type WikiCandidate, type WikiEntry } from "./wiki";
+  import WritingChecks from "./WritingChecks.svelte";
+
+  interface Props {
+    // Null khi editor chưa dựng xong.
+    paragraphs: readonly CheckParagraph[] | null;
+    sample: CheckSample;
+    doc?: SampleDoc;
+    lang?: string;
+    situation: ViewState;
+    showNotice?: boolean;
+    ongo: (key: string, paragraphNos: readonly number[]) => void;
+    // Kết quả đang hiện, để nơi dùng tìm chỗ cần tô.
+    report?: CheckReport | null;
+  }
+
+  let {
+    paragraphs,
+    sample,
+    doc = "chapter",
+    lang = "vi",
+    situation,
+    showNotice = true,
+    ongo,
+    report = $bindable(null),
+  }: Props = $props();
+
+  const language = $derived(checkLanguage(lang));
+  const inStory = $derived(doc !== "draft");
+  const wiki = $derived(sample.wiki);
+  // Wiki tắt thì tên nhân vật vẫn không tính là từ lặp.
+  const names = $derived(inStory ? namedTexts(wiki) : []);
+  const current = $derived(
+    paragraphs &&
+      checkText({
+        paragraphs,
+        language,
+        limits: language && limitsFor(language),
+        names,
+        dismissals: sample.book.dismissed,
+      }),
+  );
+
+  $effect.pre(() => {
+    report = current;
+  });
+
+  function link(candidate: WikiCandidate, entry: WikiEntry): void {
+    const { text } = candidate;
+    sample.link(candidate.id);
+    showToast({
+      message: t("writing_checks.toast.linked", { text, name: entry.name }),
+      onundo: () => {
+        sample.unlink(candidate.id);
+        showToast({ message: t("writing_checks.toast.link_undone", { text }) });
+      },
+    });
+  }
+</script>
+
+<WritingChecks
+  report={current}
+  {language}
+  place={inStory ? "chapter" : "draft"}
+  {situation}
+  book={sample.book}
+  wiki={inStory && situation !== "off" ? wiki : null}
+  goal={doc === "chapter" ? SAMPLE_GOAL : undefined}
+  reviewCount={SAMPLE_REVIEW_COUNT}
+  {showNotice}
+  {ongo}
+  onopen={(entry: WikiEntry) =>
+    showToast({
+      message: t("writing_checks.toast.wiki", { name: entry.name }),
+    })}
+  onlink={link}
+  onreview={() => (globalThis.location.hash = "#/p/review-queue")}
+/>

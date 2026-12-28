@@ -1226,3 +1226,18 @@ fn m82_chain() {
     f.undo(first).unwrap();
     assert_eq!(f.owner(a), x);
 }
+
+// Nghiệm thu P-M83: 2. Hồi quy, xanh trên mã cũ.
+#[test]
+fn independent_merge_destinations_allow_either_order() {
+    for reverse in [false, true] {
+        let f = Case::new();
+        let mut ids = [f.go(), f.merge(2, 3, OpId::new())];
+        if reverse {
+            ids.reverse();
+        }
+        for id in ids {
+            f.undo(id).unwrap();
+        }
+    }
+}

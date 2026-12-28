@@ -262,7 +262,8 @@ pub fn lib_review_list(
 }
 
 /// Chỉ đổi hàng việc. Gửi lại trúng đích giữ nguyên giờ, lệch nguồn trả conflict.stale,
-/// chuyển sai trả input.invalid, việc không còn thấy trả notfound.object.
+/// chuyển sai trả input.invalid. Phạm vi ở Lưu trữ trả notfound.archived trước
+/// khi so trạng thái. Thiếu việc hoặc phạm vi đã xóa trả notfound.object.
 pub fn lib_review_resolve(
     vault: &Vault,
     req: LibReviewResolveReq,
@@ -271,11 +272,23 @@ pub fn lib_review_resolve(
 ) -> Result<LibReviewResolveRes, AppError> {
     use rusqlite::OptionalExtension;
     vault.write(DbFile::Workspace, |tx| {
-        let sql = format!("{FIELDS}{VISIBLE}{NAMES} WHERE q.item_id=?1");
-        let mut item = tx
-            .query_row(&sql, [req.item_id.as_bytes()], row)
+        // Danh sách ẩn phạm vi ở Lưu trữ, nhưng khi đánh dấu cần phân biệt với việc đã mất.
+        let sql = format!(
+            "{FIELDS},scope.lifecycle AS scope_lifecycle FROM review_queue q
+             JOIN objects scope ON scope.object_id=q.scope_id AND scope.presence='present'
+             {NAMES} WHERE q.item_id=?1"
+        );
+        let (mut item, lifecycle) = tx
+            .query_row(&sql, [req.item_id.as_bytes()], |r| {
+                Ok((row(r)?, r.get::<_, String>("scope_lifecycle")?))
+            })
             .optional()?
             .ok_or_else(|| AppError::new("notfound.object"))?;
+        match lifecycle.as_str() {
+            "active" => {}
+            "archived" => return Err(AppError::new("notfound.archived")),
+            _ => return Err(AppError::new("notfound.object")),
+        }
         // Lượt đầu có thể đã commit nhưng mất phản hồi. Kiểm đích trước trạng thái cũ.
         if item.state != req.state {
             if item.state != req.expected_state {

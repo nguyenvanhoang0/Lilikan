@@ -1,5 +1,11 @@
 {
   "journey.back": "Quay lại vùng viết",
+  "journey.return": "Quay lại Truyện",
+  "journey.missing": "Không tìm thấy Truyện.",
+  "journey.library": "Về Thư viện",
+  "journey.failure": "Không đọc được nhật ký viết.",
+  "journey.retry": "Thử lại",
+  "journey.created": "Đã tạo «{name}». Bạn có thể ẩn cột mốc trong menu ⋯.",
   "journey.cancel": "Hủy",
   "journey.crumb": "{story} › Hành trình viết",
   "journey.doc.chapter": "Chương {number} · {title}",

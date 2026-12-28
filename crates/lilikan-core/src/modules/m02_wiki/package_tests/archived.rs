@@ -93,3 +93,21 @@ fn archived_profile_reconnects_its_placeholder() {
         check_restores(&target);
     }
 }
+
+// Nghiệm thu P-A71 ca 2, ngắt sau lô lõi rồi đổi việc.
+#[test]
+fn a71_archived_profile() {
+    let source = Fixture::new();
+    let (op, path) = shelved_package(&source);
+    let target = Fixture::new();
+    let (result, hits) = with_breakpoints(&[(AFTER_BATCH, NonZeroUsize::MIN)], || {
+        target.import(&path, None)
+    })
+    .unwrap();
+    assert!(is_breakpoint(&result.unwrap_err(), AFTER_BATCH));
+    assert_eq!(hits[AFTER_BATCH], 1);
+    assert_eq!(target.count("SELECT count(*) FROM wiki_profiles"), 0);
+    target.import(&path, None).unwrap();
+    check_imported(&target, op);
+    check_restores(&target);
+}

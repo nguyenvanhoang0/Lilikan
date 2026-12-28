@@ -27,7 +27,8 @@ import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
 import type { CfgScopeGetRes } from "../types/gen/CfgScopeGetRes";
 import type { Chapter } from "../types/gen/Chapter";
 import type { ChapterId } from "../types/gen/ChapterId";
-import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
+import { MAIN_CHAPTER_KIND } from "./chapter-kind";
+import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
@@ -51,6 +52,7 @@ import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
+import type { JourMilestone } from "../types/gen/JourMilestone";
 import type { WritingCommands } from "./commands";
 
 type ErrorCode = keyof typeof ERROR_CODE;
@@ -90,6 +92,8 @@ interface SampleDoc {
 }
 
 interface SampleState {
+  milestones?: JourMilestone[];
+  pins?: string[];
   stories: SampleStory[];
   chapters: SampleChapter[];
   // Trống ở bản mẫu đã lưu trước P-B58.
@@ -235,7 +239,7 @@ function seedState(empty: boolean): SampleState {
         story_id: chapter.story_id,
         volume_id: chapter.volume_id,
         title: chapter.title,
-        kind_id: KIND.chapter,
+        kind_id: MAIN_CHAPTER_KIND,
         position_no: chapter.position_no,
         chapter_no: chapter.chapter_no,
         sort_key: sortKey(chapter.position_no),
@@ -641,7 +645,100 @@ export function sampleCommands(
         options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
       ),
     ) as Promise<string | null>;
+  const milestones = (state.milestones ??= []);
+  const pins = (state.pins ??= []);
+  function milestone(id: string): JourMilestone {
+    const item = milestones.find((m) => m.milestone_id === id);
+    if (!item) fail("notfound.object");
+    return item;
+  }
   const commands: WritingCommands = {
+    jourSessionList: ({ from_day, through_day, filter }) =>
+      libraryRead(() => ({
+        sessions: SAMPLE_WORKSPACE.act_sessions
+          .filter(
+            (s) =>
+              !options.empty &&
+              s.session_kind === "writing" &&
+              s.ended_utc_ms !== null &&
+              s.local_day >= from_day &&
+              s.local_day <= through_day &&
+              (filter === "all" ||
+                ("story" in filter
+                  ? filter.story === s.scope_id
+                  : filter.standalone === s.doc_id)),
+          )
+          .map((s) => {
+            const spans = SAMPLE_WORKSPACE.act_spans.filter(
+              (span) => span.session_id === s.session_id,
+            );
+            return {
+              session_id: s.session_id,
+              doc_id: s.doc_id as DocId,
+              scope_id: s.scope_id,
+              local_day: s.local_day,
+              started_utc_ms: s.started_utc_ms,
+              ended_utc_ms: s.ended_utc_ms,
+              end_estimated: false,
+              active_ms: spans.length
+                ? spans.reduce((sum, span) => sum + span.measured_ms, 0)
+                : null,
+              targets: [],
+              note_count: 0,
+            };
+          }),
+      })),
+    jourNoteList: () => libraryRead(() => ({ notes: [] })),
+    jourMilestoneList: ({ filter }) =>
+      libraryRead(() => ({
+        milestones: milestones.filter(
+          (m) =>
+            filter === "all" ||
+            (filter === "personal"
+              ? m.scope === "personal"
+              : m.scope !== "personal" && m.scope.story === filter.story),
+        ),
+      })),
+    jourPinList: () =>
+      libraryRead(() => ({
+        pins: pins
+          .map((id, sort) => ({ milestone: milestone(id), sort }))
+          .filter((p) => !p.milestone.hidden),
+      })),
+    jourMilestoneCreate: ({ op_id, name, scope }) =>
+      once(op_id, () => {
+        milestones.push({
+          milestone_id: op_id,
+          name,
+          scope,
+          hidden: false,
+          reached_day: null,
+          created_utc_ms: Date.now(),
+        });
+        return { milestone_id: op_id };
+      }),
+    jourMilestoneRename: ({ op_id, milestone_id, name }) =>
+      once(op_id, () => {
+        milestone(milestone_id).name = name;
+        return {};
+      }),
+    jourMilestoneHiddenSet: ({ op_id, milestone_id, hidden }) =>
+      once(op_id, () => {
+        milestone(milestone_id).hidden = hidden;
+        return {};
+      }),
+    jourPinAdd: ({ op_id, milestone_id }) =>
+      once(op_id, () => {
+        milestone(milestone_id);
+        if (!pins.includes(milestone_id)) pins.push(milestone_id);
+        return {};
+      }),
+    jourPinRemove: ({ op_id, milestone_id }) =>
+      once(op_id, () => {
+        const i = pins.indexOf(milestone_id);
+        if (i >= 0) pins.splice(i, 1);
+        return {};
+      }),
     vaultLastGet: () =>
       Promise.resolve({
         last_opened: vaultTarget(),
@@ -815,7 +912,7 @@ export function sampleCommands(
               story_id: req.story_id,
               volume_id: req.volume_id,
               title: "",
-              kind_id: KIND.chapter,
+              kind_id: MAIN_CHAPTER_KIND,
               position_no: position,
               chapter_no: position,
               sort_key: sortKey(position),
@@ -849,7 +946,7 @@ export function sampleCommands(
               last &&
               last.volume_id === req.volume_id &&
               last.title === "" &&
-              last.kind_id === KIND.chapter &&
+              last.kind_id === MAIN_CHAPTER_KIND &&
               last.doc_id !== null &&
               state.docs[last.doc_id]?.blank_history === true
             ) {
@@ -1065,7 +1162,7 @@ export function sampleCommands(
             story_id: storyId,
             volume_id: req.volume_id,
             title: place.title,
-            kind_id: KIND.chapter,
+            kind_id: MAIN_CHAPTER_KIND,
             position_no: 0,
             chapter_no: 0,
             sort_key: "",
@@ -1224,6 +1321,7 @@ export function sampleCommands(
         }
         const catalog = { kind: "catalog" as const };
         const enabled = new Set([
+          "jour.goal",
           "lib.core",
           "ed.core",
           "ver.core",

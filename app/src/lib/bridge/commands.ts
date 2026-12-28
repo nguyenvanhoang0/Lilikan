@@ -12,6 +12,15 @@ import {
   edDocSave,
   edResumeGet,
   edResumeSet,
+  jourSessionList,
+  jourNoteList,
+  jourMilestoneList,
+  jourMilestoneCreate,
+  jourMilestoneRename,
+  jourMilestoneHiddenSet,
+  jourPinList,
+  jourPinAdd,
+  jourPinRemove,
   libChapterCreate,
   libChapterList,
   libChapterMove,
@@ -59,6 +68,15 @@ export interface WritingCommands {
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
   readonly libChapterMove: typeof libChapterMove;
+  readonly jourSessionList: typeof jourSessionList;
+  readonly jourNoteList: typeof jourNoteList;
+  readonly jourMilestoneList: typeof jourMilestoneList;
+  readonly jourMilestoneCreate: typeof jourMilestoneCreate;
+  readonly jourMilestoneRename: typeof jourMilestoneRename;
+  readonly jourMilestoneHiddenSet: typeof jourMilestoneHiddenSet;
+  readonly jourPinList: typeof jourPinList;
+  readonly jourPinAdd: typeof jourPinAdd;
+  readonly jourPinRemove: typeof jourPinRemove;
   readonly libChapterCreate: typeof libChapterCreate;
   readonly libStoryUpdate: typeof libStoryUpdate;
   readonly libVolumeCreate: typeof libVolumeCreate;
@@ -98,6 +116,15 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libStoryCreate,
   libChapterList,
   libChapterMove,
+  jourSessionList,
+  jourNoteList,
+  jourMilestoneList,
+  jourMilestoneCreate,
+  jourMilestoneRename,
+  jourMilestoneHiddenSet,
+  jourPinList,
+  jourPinAdd,
+  jourPinRemove,
   libChapterCreate,
   libStoryUpdate,
   libVolumeCreate,

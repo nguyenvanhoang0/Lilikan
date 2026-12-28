@@ -50,6 +50,7 @@ impl WikiProvider<Transaction<'_>> for Fixture {
                     } else {
                         Lifecycle::Active
                     },
+                    gender: None,
                     redirected_from: (id == self.old).then_some(id),
                 })
                 .collect(),

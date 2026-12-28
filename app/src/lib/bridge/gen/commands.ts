@@ -221,6 +221,16 @@ import type { WikiAliasEditReq } from "../../types/gen/WikiAliasEditReq";
 import type { WikiAliasEditRes } from "../../types/gen/WikiAliasEditRes";
 import type { WikiAliasRemoveReq } from "../../types/gen/WikiAliasRemoveReq";
 import type { WikiAliasRemoveRes } from "../../types/gen/WikiAliasRemoveRes";
+import type { WikiAttributeSetReq } from "../../types/gen/WikiAttributeSetReq";
+import type { WikiAttributeSetRes } from "../../types/gen/WikiAttributeSetRes";
+import type { WikiDefinitionCreateReq } from "../../types/gen/WikiDefinitionCreateReq";
+import type { WikiDefinitionCreateRes } from "../../types/gen/WikiDefinitionCreateRes";
+import type { WikiDefinitionListReq } from "../../types/gen/WikiDefinitionListReq";
+import type { WikiDefinitionListRes } from "../../types/gen/WikiDefinitionListRes";
+import type { WikiOptionAddReq } from "../../types/gen/WikiOptionAddReq";
+import type { WikiOptionAddRes } from "../../types/gen/WikiOptionAddRes";
+import type { WikiOptionListReq } from "../../types/gen/WikiOptionListReq";
+import type { WikiOptionListRes } from "../../types/gen/WikiOptionListRes";
 import type { WikiProfileArchiveReq } from "../../types/gen/WikiProfileArchiveReq";
 import type { WikiProfileArchiveRes } from "../../types/gen/WikiProfileArchiveRes";
 import type { WikiProfileCreateReq } from "../../types/gen/WikiProfileCreateReq";
@@ -237,6 +247,16 @@ import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreRe
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
+import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
+import type { WikiSectionAddRes } from "../../types/gen/WikiSectionAddRes";
+import type { WikiSectionCreateReq } from "../../types/gen/WikiSectionCreateReq";
+import type { WikiSectionCreateRes } from "../../types/gen/WikiSectionCreateRes";
+import type { WikiSectionHiddenSetReq } from "../../types/gen/WikiSectionHiddenSetReq";
+import type { WikiSectionHiddenSetRes } from "../../types/gen/WikiSectionHiddenSetRes";
+import type { WikiSectionMoveReq } from "../../types/gen/WikiSectionMoveReq";
+import type { WikiSectionMoveRes } from "../../types/gen/WikiSectionMoveRes";
+import type { WikiSectionRenameReq } from "../../types/gen/WikiSectionRenameReq";
+import type { WikiSectionRenameRes } from "../../types/gen/WikiSectionRenameRes";
 
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -305,30 +325,10 @@ type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAttributeSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAttributeSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiDefinitionCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiDefinitionCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiDefinitionListReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiDefinitionListRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiOptionAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiOptionAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiOptionListReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiOptionListRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionHiddenSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionHiddenSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionMoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionMoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionRenameRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
