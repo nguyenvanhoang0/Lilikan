@@ -83,6 +83,7 @@
 | 24 | Đang đóng ở 22.4, hỏi gợi ý tại 25.1 | tính như chưa đóng: gồm lượt 23.1 |
 | 25 | Đã đóng, Ông lão còn tin sai tại chỗ đóng | `closing_state` nêu Ông lão; sửa lượt cũ thì danh sách đổi theo |
 | 26 | `set_closed(true)` khi đã có bản ghi đóng | giữ nguyên bản ghi |
+| 27 | Đóng «sáng tỏ», đổi đáp án cuối, Mở lại rồi Hoàn tác; Hoàn tác khi đã có lượt đóng khác xen vào | về đúng trạng thái cần mở lại; `conflict.state` |
 
 ## Phạm vi sửa
 
@@ -97,6 +98,8 @@
 - `close_proposition(vault, timeline, ctx, id, at, kind, options, now)`, `reopen_proposition(…)`, `keep_closed(…)`; `closing_state(tx, timeline, ctx, id)` trả chỗ, kiểu, giờ, lượt không tính, người còn tin sai tại chỗ đóng (tính khi đọc, không lưu), lý do cần mở lại (`final_changed`, `place_lost`). `status` cập nhật cùng giao dịch. `set_closed(false)` cũng bỏ bản ghi đóng.
 - `answer_table` cắt lượt theo Bất biến 6; thêm hàm đọc tới một chỗ cho gợi ý, dùng chung phần chạy lượt, không viết luật lần hai.
 - [P-M86](P-M86-codec-goi-menh-de.md) phải mang bảng này: phiếu nào gộp sau thì thêm; ghi vào Bàn giao.
+
+- **Hoàn tác** (TL 29/12): `close_proposition`, `reopen_proposition`, `keep_closed` trả bản ghi đóng trước đó; `restore_closing(…, previous: Option<ClosingRecord>, seen: Option<ClosingRecord>)` đặt lại nguyên bản ghi đó, không kiểm gợi ý; hiện trạng khác `seen` thì `conflict.state`.
 
 ## Miền hỗ trợ
 

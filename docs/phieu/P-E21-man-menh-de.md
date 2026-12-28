@@ -42,7 +42,7 @@ Mở tab Mệnh đề của «Mùa gió chướng», tác giả thấy «Ai làm
 - **Không viết luật ở TypeScript.** Bảng câu trả lời, gợi ý đóng là dữ liệu tính sẵn trong `sample.ts`, đúng hình `AnswerTable` của lõi và Hợp đồng của P-M91. Mẫu có đủ mười nhãn, một ô «không biết có câu hỏi», một mâu thuẫn, một thể hiện khác điều tin. Bật tắt lượt thì chọn bảng tính sẵn của trạng thái đó; mẫu chỉ cần cho tắt lượt cuối và lượt trước nó, nút khác mờ và nêu lý do.
 - **Danh sách:** câu lọc «Hiện … mà …» gồm trạng thái, người, vai, khoảng Chương; xếp theo giờ tạo hoặc lượt gần nhất; nhóm theo trạng thái hoặc người. Không khớp: «Không có mệnh đề khớp câu lọc.» kèm Xóa lọc.
 - **Bảng người × lượt:** ký hiệu ngắn luôn kèm chữ cho trình đọc màn hình, không chỉ dựa vào màu. Hàng đầu và cột tên giữ khi cuộn; bảng cuộn hai chiều trong khung của nó. ↑↓ chọn người, Enter mở lịch sử của người đó, Esc về hàng.
-- **Lượt:** ba loại chứng kiến, nói, giả vờ theo bảng của P-M41. «Người nói», «Người nhận», «Đáp án» là dropdown hoặc `Picker` có ô lọc; nói thì bắt buộc có người nhận. Ngụ ý là tùy chọn, thu sẵn.
+- **Lượt:** hiện được cả tám loại của `turn_kind` với tên theo A8 (nhãn «tin cứng» chỉ sinh từ tuyên truyền); hộp thêm lượt ở phiếu này có ba loại chứng kiến, nói, giả vờ. Loại nói bắt buộc chọn Tin, Nghi hoặc Không tin cho từng người nhận. «Người nói», «Người nhận», «Đáp án» là dropdown hoặc `Picker` có ô lọc; nói thì bắt buộc có người nhận. Ngụ ý là tùy chọn, thu sẵn.
 - **Thêm mệnh đề:** hộp ba tầng của A8 mục 4. Phải điền câu hỏi và ít nhất một đáp án; cảnh bắt đầu và người có mặt đoán sẵn từ mẫu; trùng câu hỏi thì chặn và cho mở cái đã có. Mẫu câu hỏi (mục 5) nằm ở tầng ba.
 - **Điểm kết thúc:** chọn cảnh, xem gợi ý và danh sách người còn thiếu, chọn một trong bốn kiểu đóng; «sáng tỏ», «sáng tỏ một phần» mờ khi chưa đủ. Mệnh đề cần mở lại hiện dải có Mở lại và Giữ đóng. Hai tùy chọn «tính Độc giả», «đúng mà căn cứ sai» theo A8.
 - **Xung đột:** dải «Có đáp án xung đột · Xem lượt 20.4» tô đúng hàng; Quay lại trả focus, vị trí cuộn và bộ lọc.
@@ -68,7 +68,7 @@ Mở tab Mệnh đề của «Mùa gió chướng», tác giả thấy «Ai làm
 
 - [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
 - [ ] Mười nhãn hiện khác nhau bằng chữ hoặc ký hiệu, đọc đúng bằng trình đọc màn hình.
-- [ ] Đóng, mở lại, giữ đóng mỗi thao tác một lần Hoàn tác.
+- [ ] Đóng, mở lại, giữ đóng mỗi thao tác một lần Hoàn tác, về đúng bản ghi đóng trước đó (hình của `restore_closing`, P-M91).
 - [ ] 40 người × 60 lượt: cuộn trong khung, hàng đầu và cột tên không trôi.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
 - [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.

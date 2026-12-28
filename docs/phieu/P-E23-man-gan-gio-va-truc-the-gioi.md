@@ -37,13 +37,13 @@ A25 mục 1–2 cho hộp gọn; A16 mục 3–4 cho các ô nhập và trục (
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `world-time` (`tab`), nhận `?scene=<id>` để mở thẳng hộp của một cảnh. Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `world_time.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm trong `sample.ts`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Hộp Gắn thời gian:** Đầu, Cuối. Mỗi mốc chọn «Thời gian thế giới» (mặc định) hoặc một lịch của Truyện; lịch chỉ có khi `tl.cal` bật, `tl.world` luôn được khi một trong hai bật. Thời gian thế giới nhập bằng ngày, giờ, phút tính từ mốc 0, chữ hiện «ngày 276, 10 giờ», không bắt tác giả đọc số phút. Theo lịch thì mỗi bậc một ô.
-- **Cuối để trống:** nói rõ kết quả: lấy đầu cảnh sau (nêu tên và giờ), hoặc vì sao không lấy được (cảnh sau chưa có giờ, sớm hơn, quá xa). Cuối trước đầu thì cảnh báo, vẫn cho lưu như lõi.
+- **Hộp Gắn thời gian:** Đầu, Cuối. Mỗi mốc chọn «Thời gian thế giới» (mặc định) hoặc một lịch của Truyện; lịch chỉ có khi `tl.cal` bật, `tl.world` luôn được khi một trong hai bật. Thời gian thế giới nhập bằng ngày, giờ, phút tính từ mốc 0, chữ hiện «ngày 276, 10 giờ», không bắt tác giả đọc số phút. Ngày đếm từ 1 như lịch: phút 0 là ngày 1, 0 giờ; phút 1.440 là ngày 2. Trước mốc 0 ghi «trước mốc 0: 3 ngày 2 giờ» và nhập được bằng nút «Trước mốc 0». Theo lịch thì mỗi bậc một ô.
+- **Cuối để trống:** nói rõ kết quả: lấy đầu cảnh sau (nêu tên và giờ), hoặc vì sao không lấy được, theo `end_reason` của P-M89: cảnh sau chưa có giờ, sớm hơn, quá xa, không có cảnh sau. Cảnh dự kiến thì nói «Cảnh chưa có bản văn nên chưa lấy được giờ cuối». Cuối trước đầu thì cảnh báo, vẫn cho lưu như lõi.
 - **Xóa giờ** là một nút trong hộp, có Hoàn tác. Có cuối thì phải có đầu.
 - **Trục thời gian thế giới:** chấm theo giờ đầu, số trong chấm là thứ tự kể; cảnh có cuối thì có thanh; cảnh trùng giờ xếp chồng và đếm được. Hiện theo thời gian thế giới hoặc theo một lịch. Khoảng cách đều hoặc theo tỉ lệ. Cảnh chưa có giờ nằm ở «Chưa đặt được lên trục», bấm là mở hộp.
 - Trục là vùng kéo hai chiều được, có nút phóng to, thu nhỏ; bàn phím ← → đi theo giờ, Enter mở hộp. Cùng dữ liệu có dạng danh sách cho trình đọc màn hình.
-- Quy đổi trong bản mẫu là bảng tính sẵn cho các mốc dùng tới, khớp `start_world_min` của P-D07; không viết lại bộ quy đổi của lõi. Giá trị nhập ngoài bảng thì mẫu báo «Bản mẫu chỉ có lịch Âm dương năm 1–3», ghi vào Bàn giao.
-- **Tình huống** (`?state=`): `first` (chưa cảnh nào có giờ), `loading`, `read_only`, `off` (tắt cả hai công tắc: xem được, không gắn được), `many` (3.000 cảnh). `?case=world_only`: lịch tắt, chỉ còn thời gian thế giới.
+- Quy đổi trong bản mẫu là bảng tính sẵn cho các mốc dùng tới, khớp `start_world_min` của P-D07. Tám cảnh của P-D07 đều là dự kiến, mà lõi chỉ suy cuối giữa các cảnh đã có bản văn: `sample.ts` dựng một mạch kể riêng, đặt các cảnh ở Mục tiêu là đã có bản văn, giữ một cảnh dự kiến, và ghi rõ điều đó; không viết lại bộ quy đổi của lõi. Giá trị nhập ngoài bảng thì mẫu báo «Bản mẫu chỉ có lịch Âm dương năm 1–3», ghi vào Bàn giao.
+- **Tình huống** (`?state=`): `first` (chưa cảnh nào có giờ), `loading`, `read_only`, `off` (tắt cả hai công tắc: xem được, không gắn được), `no_timeline` (Timeline tắt: giờ đã gắn vẫn xem được, không gắn, không suy cuối), `many` (3.000 cảnh). `?case=world_only`: lịch tắt, chỉ còn thời gian thế giới.
 
 ## Điểm nối
 
@@ -64,7 +64,8 @@ A25 mục 1–2 cho hộp gọn; A16 mục 3–4 cho các ô nhập và trục (
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
-- [ ] Bốn câu của «Cuối để trống» và cảnh báo cuối trước đầu hiện đúng cảnh.
+- [ ] Phút 0, phút −1, phút 1.440 hiện đúng chữ.
+- [ ] Mọi câu của «Cuối để trống» và cảnh báo cuối trước đầu hiện đúng cảnh.
 - [ ] `many`: kéo và phóng không giật thấy rõ, chỉ vẽ phần đang thấy; ghi số đo.
 - [ ] `world_only` không có dấu vết của lịch.
 - [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
