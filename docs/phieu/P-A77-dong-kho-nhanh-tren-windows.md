@@ -92,7 +92,7 @@ MHT-02, MHT-04, MHT-05. Ngoài miền: ổ mạng, thư mục đồng bộ đám
 
 ## Tiến độ
 
-- [ ] Bước 1: số đo và kế hoạch, dừng chờ xác nhận
+- [x] Bước 1: số đo và kế hoạch, dừng chờ xác nhận
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Sửa, đo lại trên cùng cách đo
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -110,4 +110,17 @@ Worker Tìm kiếm và hạn chờ của nó ([P-B54](P-B54-vong-doi-worker-tim-
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 5/5 mục bước `tiep-tuc`, cả tệp phiếu, mọi Quyết định TL trên PR #982. Đọc thêm `probe77.rs` và `src-tauri/src/tests/search.rs` ở nhánh đo, để hiểu các cột số.
+- **Đã xong:** Bước 1. Đủ sáu máy Windows, mỗi máy 12 mẫu, không lỗi (nhánh đo #993, run 52272727820 và 52357821693). Bảng số và đề xuất ở bình luận PR #982, mã phiên 281823-25606.
+  - Thời gian thả bản làm việc gần như toàn bộ là một lần ghi bền `workspace.sqlite3`; chép WAL, xóa tệp và CPU chỉ vài ms.
+  - Đã tái hiện lượt chậm: 965 ms ở một mẫu `parked`, trong đó lần ghi bền mất 452 ms.
+  - Đóng song song (hướng 2) không thấy nhanh hơn. Chép WAL sớm (hướng 1) chỉ giúp khi chép xong trước lúc đóng, và làm chậm lượt lưu gặp đúng lúc chép.
+- **Kiểm:** `check_phieu_doc.py` và các `tools/check_*.py` khác. Chưa có mã sản phẩm trên nhánh này nên chưa chạy bộ thử Rust.
+- **Còn mở:** Bước 2 chưa bắt đầu, chờ TL chọn hướng. Đã dùng hết hai chuỗi đo được phép.
+- **Tiêu hao:** không đo được hạn mức trong phiên này.
+
+**Câu hỏi cho TL:**
+
+1. Chọn hướng 3 cho riêng bản làm việc (đề xuất), hướng 1, hay kết hợp?
+2. Nếu có hướng 1: duyệt chép trên luồng `Writer` và tham số `cho_chep_wal_som` = 250 ms (suy ra, chưa đo)?
+3. Nhật ký cũng có lượt thả 530 ms. Xử lý trong phiếu này, hay ca 2 chỉ xét phần bản làm việc?
