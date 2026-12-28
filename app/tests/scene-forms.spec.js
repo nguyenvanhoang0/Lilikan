@@ -366,6 +366,31 @@ test.describe("situations", () => {
     await open(page, "timelines-sample", "state=read_only");
     await expect(page.getByText(READ_ONLY)).toHaveCount(1);
     await expect(button(frame(page), "+ Timeline")).toBeDisabled();
+    // Màn thật mở Timeline này (phiếu P-E19); cầu mẫu không có dòng riêng của danh sách mẫu nên ca tự trả.
+    const timeline = {
+      context_id: "library",
+      timeline_id: "sample-tl-song-nuoc",
+      kind: "standalone",
+      name: "Lịch sử vùng sông nước",
+    };
+    await page.evaluate((item) => {
+      const list = { ...item, story_id: null, story_title: null };
+      const view = { volumes: [], chapters: [], unallocated: [], arcs: [] };
+      globalThis.lilikanSample = {
+        calls: [],
+        held: [],
+        faults: [
+          {
+            command: "tlTimelineAllList",
+            patch: { timelines: [{ ...list, scene_count: 0 }] },
+          },
+          {
+            command: "tlViewGet",
+            replace: { timeline: item, scene_types: [], ...view },
+          },
+        ],
+      };
+    }, timeline);
     await row(page, "Lịch sử vùng sông nước").click();
     await expect(
       page.getByRole("heading", { name: "Lịch sử vùng sông nước", level: 1 }),

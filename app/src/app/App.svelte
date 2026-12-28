@@ -1277,6 +1277,13 @@
         id: "journey",
         params: new URLSearchParams({ story: storyId }),
       })}
+      timelineHref={routeHref({
+        page: "feature",
+        id: "timeline",
+        params: new URLSearchParams({ story: storyId }),
+      })}
+      timelineEnabled={() =>
+        scopeFeatures.isEnabled({ kind: "story", id: storyId }, "tl.lin")}
       {library}
       {storyId}
       {libraryHref}

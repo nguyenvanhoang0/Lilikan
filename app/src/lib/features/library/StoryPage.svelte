@@ -56,6 +56,9 @@
     storyId: StoryId;
     libraryHref: string;
     journeyHref: string;
+    timelineHref: string;
+    // `tl.lin` có bật ở Truyện không; đọc lỗi thì không hiện lối vào.
+    timelineEnabled: () => Promise<boolean>;
     volumeHref: (volumeId: VolumeId) => string;
     docHref: (target: DocTarget) => string;
     openDoc: (target: DocTarget) => void;
@@ -78,6 +81,8 @@
     storyId,
     libraryHref,
     journeyHref,
+    timelineHref,
+    timelineEnabled,
     volumeHref,
     docHref,
     openDoc,
@@ -123,6 +128,21 @@
           focusHeading: () => outsideHeading?.focus(),
         },
   );
+
+  let timelineShown = $state(false);
+  $effect(() => {
+    let current = true;
+    timelineShown = false;
+    void timelineEnabled().then(
+      (enabled) => {
+        if (current) timelineShown = enabled;
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  });
 
   let backLink = $state<HTMLAnchorElement>();
   let outsideHeading = $state<HTMLHeadingElement>();
@@ -379,6 +399,9 @@
         {/if}
         <div class="actions">
           <a href={journeyHref}>{t("library.story.journey")}</a>
+          {#if timelineShown}
+            <a href={timelineHref}>{t("library.story.timeline")}</a>
+          {/if}
           <Button
             label={t("library.story.new_chapter")}
             variant="primary"

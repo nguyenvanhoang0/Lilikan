@@ -242,6 +242,7 @@
   "library.story.open_volume": "Mở trang {title} ›",
   "library.story.outside_volume": "Chương ngoài Quyển",
   "library.story.outside_volume_empty": "Chưa có Chương ngoài Quyển.",
+  "library.story.timeline": "Timeline",
   "library.story.title": "Truyện",
   "library.story.totals": "Tổng",
   "library.story.totals_value": "{volumes} · {chapters} · {words}",
