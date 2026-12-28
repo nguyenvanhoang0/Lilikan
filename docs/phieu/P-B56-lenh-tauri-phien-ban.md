@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** adapter Studio; cột Phiên bản của [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) khi nối (dự kiến).
 - **Bản sửa của** Không có. Năm lệnh `ver_*` có trong danh mục, lõi có từ [P-A05](P-A05-phien-ban-va-lich-su.md), chưa nối. Quyết định TL ở #524: khôi phục mốc phải dò neo Timeline. Chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #868, chủ dự án đồng ý 21:22: phân biệt lượt khôi phục gửi lại, neo đã mất không tự gắn lại, ca sao lưu cho cả ba lệnh ghi. Sửa 28/12 (Quyết định TL #907, chủ dự án đồng ý 09:15): sửa lời Bất biến 4 cho khớp P-A61; giữ nguyên lõi N4.
 
-- **Làn** B · **Bước** Đợt 3 (7) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4) · **Mô phỏng** #868 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (7) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N4) · **Mô phỏng** #868 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A05](P-A05-phien-ban-va-lich-su.md), [P-A08](P-A08-don-lich-su-va-so-sanh.md), [P-A61](P-A61-viet-tiep-mo-ban-dang-viet.md) đã gộp); **Mở khóa** phiếu nối cột Phiên bản (dự kiến)
 
 ## Mục lục đọc
@@ -82,8 +82,11 @@ Chương 12 có cảnh «Đêm trước khi đi» gắn vào đoạn 3. Tác gi�
 ## Nghiệm thu
 
 - [ ] Mười ca của Bảng ca đạt; ca 2 đỏ khi giữ `Editor::new`.
+  Chủ dự án chốt gộp 28/12 15:43: PR #907 đã duyệt Đạt, CI xanh, bằng chứng ở Bàn giao và báo cáo duyệt.
 - [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi.
+  Chủ dự án chốt gộp 28/12 15:43: PR #907 đã duyệt Đạt, CI xanh, bằng chứng ở Bàn giao và báo cáo duyệt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp 28/12 15:43: PR #907 đã duyệt Đạt, CI xanh, bằng chứng ở Bàn giao và báo cáo duyệt.
 
 ## Không làm
 
@@ -113,3 +116,5 @@ Cột Phiên bản và trang so sánh thật; đổi `ver_compare`; ghi chú c�
 **Câu hỏi cho chủ dự án (đã chốt bởi Quyết định TL 28/12 09:15):**
 1. ~~**Bất biến 4 (P-B56) vs Bất biến 7 (P-A61)**~~ → Đã sửa lời Bất biến 4 trong phiếu cho khớp P-A61 và bổ sung assertion hai phía ở ca 6, 7.
 2. ~~**N4 có báo cờ gửi lại hay giữ nguyên**~~ → Giữ nguyên lõi, đã ghi rõ các đường đã thử ở Bàn giao.
+
+**Đóng phiếu (TL, 28/12):** PR #907 đã gộp vào `main`, chủ dự án cho gộp 28/12 15:43.
