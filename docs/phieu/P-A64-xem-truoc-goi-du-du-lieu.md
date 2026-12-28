@@ -105,5 +105,6 @@ Màn nhập gói thật (phiếu nối sau phiếu này); cài «Lấy bản gó
 - **Loại** `story`, `volume`, `chapter`, `doc`, `asset`, `idea`, `wiki_profile`, `tl_scene`, `tl_arc`, `pub_target` và loại độc lập do sổ gói khai. `take_incoming_allowed` luôn sai với `idea`, `wiki_profile`, `asset`, loại chưa hỗ trợ và xung đột định danh. M10 đi theo cha. M3, M6 chưa gộp.
 - **Kiểm** 48/48 ca tập trung. fmt, clippy, cargo test (3.234 đạt, 7 bỏ qua), SQLite, hợp đồng, ba check_*.py, pnpm check, lint và format:check đạt.
 - **Còn mở** Phiếu nối màn cần bổ sung tín hiệu cho `VaultImportPreviewRes::Ready` gồm hồ sơ, mã trường, kiểu máy và kiểu gói. Khi lệch kiểu phải chặn gửi toàn gói vì lõi dừng trước cả Giữ. Không thể suy ra từ nút Lấy bị tắt. P-M88 chỉ phụ trách quyền Lấy.
-- **Tiêu hao** Vòng sửa 1. Không có số đo hạn mức 5 giờ hay đỉnh ngữ cảnh.
+- **Vòng 2** Không đổi mã. Chạy lại một lần job Giao diện (windows-latest, 2/2) trên `ecc808e3`: 744/744 đạt. Ca `progress.spec.js:90` hết giờ chờ ngoài phạm vi.
+- **Tiêu hao** Vòng sửa 1 và 2. Không có số đo.
 - **Câu hỏi cho chủ dự án** Không còn.
