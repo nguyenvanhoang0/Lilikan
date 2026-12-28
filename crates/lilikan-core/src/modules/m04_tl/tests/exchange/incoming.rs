@@ -95,6 +95,13 @@ fn case_04_children() {
         &v,
         "DELETE FROM tl_mentions; UPDATE tl_scene_parts SET scene_part_id=randomblob(16); INSERT INTO tl_scene_parts(context_id,scene_id,scene_part_id,part_order) SELECT context_id,scene_id,randomblob(16),2 FROM tl_scenes",
     );
+    // Nghiệm thu P-A64 ca 6.
+    let mut codecs = CodecRegistry::default();
+    codecs.register(&TimelineCodec).unwrap();
+    let preview = vault_import_preview(&v, &p, &codecs, &readers()).unwrap();
+    assert_eq!(preview.items.len(), 1);
+    assert_eq!(preview.items[0].id, c.scene);
+    assert!(preview.items[0].take_incoming_allowed);
     run(&v, &p, &[(c.scene, Take)]);
     assert_eq!(n(&v, "tl_scene_parts"), 1);
     assert_eq!(n(&v, "tl_mentions"), 1);
@@ -398,4 +405,23 @@ fn case_19_new_arc() {
     }
     run(&v, &c.package(), &[(c.f.story.0, Keep)]);
     assert_eq!(member_count(&v, arc), 2);
+}
+
+// Nghiệm thu P-A64 ca 6: Arc có chủ tự nhận quyết định.
+#[test]
+fn preview_renamed_arc() {
+    let c = Case::new();
+    let p = c.package();
+    let v = c.restore(&p).unwrap();
+    edit(&v, "UPDATE tl_arcs SET title='local'");
+    let mut codecs = CodecRegistry::default();
+    codecs.register(&TimelineCodec).unwrap();
+    let report = vault_import_preview(&v, &p, &codecs, &readers()).unwrap();
+    assert_eq!(report.items.len(), 1);
+    let item = &report.items[0];
+    assert_eq!(item.id, c.arc);
+    assert_eq!(item.kind, "tl_arc");
+    assert!(item.take_incoming_allowed);
+    run(&v, &p, &[(item.id, Keep)]);
+    assert_eq!(n(&v, "tl_arcs WHERE title='local'"), 1);
 }

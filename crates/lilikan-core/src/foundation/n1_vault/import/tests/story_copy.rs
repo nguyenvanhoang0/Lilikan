@@ -631,3 +631,29 @@ fn preview_requires_archive_root_for_each_lone_child() {
         assert_eq!(restrictions.into_iter().collect::<BTreeSet<_>>(), expected);
     }
 }
+
+// Nghiệm thu P-A64 ca 7: Chương khác tên đi theo Quyển trong Lưu trữ.
+#[test]
+fn preview_archived_chapter() {
+    let s = seed(true, false);
+    s.f.vault()
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE chapters SET title='Local' WHERE chapter_id=?1",
+                [s.children[0].as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let p = basic_preview(&s.f, &s.path).unwrap();
+    let block = p
+        .items
+        .iter()
+        .find(|i| i.id == s.children[0])
+        .unwrap()
+        .copy_blocked
+        .as_ref()
+        .unwrap();
+    assert_eq!(block.parent_id, s.root);
+    assert_eq!(block.parent_kind, "volume");
+}

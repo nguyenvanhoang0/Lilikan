@@ -699,7 +699,15 @@ fn rejects_conflicting_definition_without_business_writes() {
                 JobPhase::Failed
             );
         }
-        let conflicts = preview(&target, &path).conflicts;
+        // Nghiệm thu P-A64 ca 10: chỉ hồ sơ chứa trường xung đột.
+        let report = preview(&target, &path);
+        assert!(
+            report
+                .items
+                .iter()
+                .any(|i| i.kind == "wiki_profile" && !i.take_incoming_allowed)
+        );
+        let conflicts = report.conflicts;
         assert_eq!(conflicts.len(), 1);
         let conflict = &conflicts[0];
         assert_eq!(
@@ -1286,6 +1294,13 @@ fn import_conflict_receipt_requires_explicit_keep_local() {
     });
     let path = source.capture(a, &Wire(vec![base(library, H, "Bản gói")]));
     let preview = preview(&source, &path);
+    // Nghiệm thu P-A64 ca 5: cả hai Truyện dùng hồ sơ.
+    let item = preview.items.iter().find(|i| i.id == H).unwrap();
+    assert_eq!(item.title.as_deref(), Some("Bản gói"));
+    assert_eq!(item.using_stories.len(), 2);
+    assert!(item.using_stories.iter().any(|s| s.id == a));
+    assert!(item.using_stories.iter().any(|s| s.id == b));
+    assert!(!item.take_incoming_allowed);
     assert!(
         preview
             .matches

@@ -210,6 +210,8 @@ fn compare_paths(child: bool, flag: bool, fail_read: bool) {
         return;
     }
     let preview = preview.unwrap();
+    // Nghiệm thu P-A64 ca 5, 6: thân hoặc con lệch đều hỏi đúng cha.
+    assert_eq!(preview.items.iter().filter(|i| i.id == Z).count(), 1);
     assert_eq!(preview.child_groups.len(), usize::from(child));
     let item = preview
         .matches

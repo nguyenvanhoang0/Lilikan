@@ -824,6 +824,15 @@ fn case_13_preview_case_1() {
     s.save(&[("p0", "Mở đầu."), ("p1", INSERTED)]);
     let before = snapshot(&s.dest);
     let preview = s.preview();
+    // Nghiệm thu P-A64 ca 12.
+    let scene = preview.items.iter().find(|i| i.id == s.scene).unwrap();
+    assert_eq!(scene.settled_by_keeping, [s.target.doc_id.0]);
+    assert!(
+        preview
+            .items
+            .iter()
+            .any(|i| i.kind == "chapter" && i.take_incoming_allowed)
+    );
     let entry = preview
         .matches
         .iter()
