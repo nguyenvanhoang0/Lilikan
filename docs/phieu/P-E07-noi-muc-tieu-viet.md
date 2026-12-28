@@ -64,22 +64,22 @@ Trong Hành trình viết của «Mùa gió chướng», tác giả bấm «Mụ
 
 - [x] Hàm lệnh, adapter và bộ thử
 - [x] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Hộp, dòng hôm nay, Hoàn tác
+- [x] Hộp, dòng hôm nay, Hoàn tác
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu qua IPC với đồng hồ của bộ thử, và trên màn; mở lại kho giữa các bước.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
-- [ ] Hẹn 1.000 rồi đặt lại 800: màn không hiện lần hẹn. Hẹn 1.000 rồi hẹn 1.200: chỉ còn 1.200.
-- [ ] Hoàn tác từng loại thao tác, kể cả khi đã sang ngày mới.
-- [ ] Mỗi tình trạng đo một ca; tắt theo dõi giữa ngày thì không hiện số.
-- [ ] Hết hạn chờ khi tạo rồi gửi lại: một mục tiêu, một hàng ghim; trong lúc đó ô số khóa.
-- [ ] Chưa có phiên nào mà có mục tiêu: dòng hôm nay vẫn hiện. Đổi bộ lọc sang một Quyển: dòng ẩn.
-- [ ] Bỏ một mục tiêu đang ghim ở giữa, xếp lại ghim, lấy lại: về đúng chỗ.
-- [ ] Đọc mục tiêu lỗi: Phiên và Cột mốc vẫn dùng được.
-- [ ] `1.00`, `0`, chữ: báo tại ô, không gửi lệnh.
-- [ ] Hai mục tiêu ngày: hộp báo, không có dòng hôm nay; mục tiêu của Truyện khác không lẫn vào.
+- [x] Ca ở Mục tiêu qua IPC với đồng hồ của bộ thử, và trên màn; mở lại kho giữa các bước.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Hẹn 1.000 rồi đặt lại 800: màn không hiện lần hẹn. Hẹn 1.000 rồi hẹn 1.200: chỉ còn 1.200.
+- [x] Hoàn tác từng loại thao tác, kể cả khi đã sang ngày mới.
+- [x] Mỗi tình trạng đo một ca; tắt theo dõi giữa ngày thì không hiện số.
+- [x] Hết hạn chờ khi tạo rồi gửi lại: một mục tiêu, một hàng ghim; trong lúc đó ô số khóa.
+- [x] Chưa có phiên nào mà có mục tiêu: dòng hôm nay vẫn hiện. Đổi bộ lọc sang một Quyển: dòng ẩn.
+- [x] Bỏ một mục tiêu đang ghim ở giữa, xếp lại ghim, lấy lại: về đúng chỗ.
+- [x] Đọc mục tiêu lỗi: Phiên và Cột mốc vẫn dùng được.
+- [x] `1.00`, `0`, chữ: báo tại ô, không gửi lệnh.
+- [x] Hai mục tiêu ngày: hộp báo, không có dòng hôm nay; mục tiêu của Truyện khác không lẫn vào.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** đặt mục tiêu, viết vài phút, thấy số hôm nay tăng trên Windows. (chờ người kiểm)
 

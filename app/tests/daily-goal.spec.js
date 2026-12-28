@@ -38,10 +38,11 @@ const submit = async (p, text) => {
   await open(p).click();
   await field(p).fill(text);
   await button(p, "Lưu").click();
-  await expect(p.getByRole("dialog")).toHaveCount(0);
 };
 const save = async (p, text) => {
   await submit(p, text);
+  await expect(p.getByRole("dialog")).toHaveCount(0);
+  await expect(open(p)).toBeEnabled();
   await expect(button(p, "Hoàn tác")).toBeVisible();
 };
 const undo = (p) => button(p, "Hoàn tác").click();
@@ -229,7 +230,7 @@ test("empty sessions, story filter and geometry at 840px", async ({
     empty = await box(p.getByText("Chưa có phiên được ghi.", { exact: true }));
   expect(line.y + line.height).toBeLessThanOrEqual(empty.y);
   const goal = await box(open(p)),
-    back = await box(button(p, "Quay lại Truyện"));
+    back = await box(button(p.locator("header"), "Quay lại Truyện"));
   expect(goal.x + goal.width).toBeLessThanOrEqual(back.x);
   expect(back.x + back.width).toBeLessThanOrEqual(840);
   await open(p).click();
@@ -353,4 +354,33 @@ test("midnight refreshes without window focus", async ({ page: p }) => {
   await expect
     .poll(async () => (await calls(p, "jourGoalList")).at(-1)?.today)
     .toBe("2026-12-02");
+});
+
+test("closing an uncertain creation blocks another create until the list returns", async ({
+  page: p,
+}) => {
+  await p.goto(url);
+  await ipc(p).fail("jourGoalCreate", 1, "op.timeout", { after: true });
+  await submit(p, "800");
+  await expect(field(p)).toBeDisabled();
+  await ipc(p).hold("jourGoalList", 2);
+  await button(p, "Hủy").click();
+  await expect
+    .poll(() => ipc(p).held())
+    .toContainEqual({ command: "jourGoalList", callNumber: 2 });
+  await expect(open(p)).toBeDisabled();
+  await ipc(p).release("jourGoalList", 2);
+  await expect(today(p)).toHaveText("Hôm nay 0 trên 800 tiếng");
+  await open(p).click();
+  await expect(button(p, "Bỏ mục tiêu")).toBeVisible();
+});
+
+test("live dialog points to sessions for today's count", async ({
+  page: p,
+}) => {
+  await p.goto(url);
+  await open(p).click();
+  await expect(p.getByRole("dialog")).toContainText(
+    "Số hôm nay hiện ở mục Phiên",
+  );
 });

@@ -1,3 +1,7 @@
+import type { JourGoal } from "../../types/gen/JourGoal";
+import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
+import { t } from "../../i18n/translate";
+import { dayLabel, formatNumber } from "./labels";
 // Quy tắc của hộp Mục tiêu viết ở mức Cơ bản (phiếu P-B72; A1.2 #118). Tên trường theo bảng `journey_goals`.
 
 export interface JourneyGoal {
@@ -54,3 +58,47 @@ export const scheduleTarget = (
   ...goal,
   scheduled: target === goal.target ? null : { target, start_day },
 });
+
+// Số điền sẵn của bản sao khi chưa có mục tiêu.
+export const SUGGESTED_TARGET = 800;
+
+export function goalMessage({ kind, goal }: GoalChange, today: string): string {
+  if (kind === "archive") return t("journey.goal.archived_done");
+  if (kind === "create")
+    return t("journey.goal.set_done", { count: formatNumber(goal.target) });
+  return goal.scheduled
+    ? t("journey.goal.scheduled_done", {
+        count: formatNumber(goal.scheduled.target),
+        day: dayLabel(goal.scheduled.start_day, today),
+      })
+    : t("journey.goal.kept_done", { count: formatNumber(goal.target) });
+}
+
+export function storyGoals(items: JourGoal[], story: string) {
+  const goals: JourneyGoal[] = [];
+  for (const item of items) {
+    const { scope, waiting } = item;
+    if (scope === "all" || !("story" in scope)) continue;
+    goals.push({
+      ...item,
+      scope_kind: "story",
+      scope_id: scope.story,
+      period_kind: item.period,
+      scheduled: waiting?.target === item.target ? null : waiting,
+    });
+  }
+  return dailyGoals(goals, story);
+}
+
+export function progressLabel(progress: JourGoalProgressGetRes, day: string) {
+  const row = progress.days.find((d) => d.day === day);
+  if (row?.status === "paused") return t("journey.goal.paused");
+  if (row?.status !== "measured" || row.value === null)
+    return t("journey.goal.unmeasured");
+  return t(
+    row.value >= progress.target
+      ? "journey.goal.reached"
+      : "journey.goal.today",
+    { a: formatNumber(row.value), b: formatNumber(progress.target) },
+  );
+}
