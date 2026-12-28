@@ -1,0 +1,60 @@
+# P-W06 · Ảnh màn hình thật của app ở năm chủ đề
+
+- **Tạo lúc** 2026-12-28 22:55 (UTC+07:00)
+- **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web.
+
+- **Làn** W · **Bước** Web đợt 1 (1a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** [P-W07](P-W07-trang-chu.md), [P-W09](P-W09-trang-tinh-nang-va-hoi-dap.md)
+
+## Mục lục đọc
+
+**4 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W06`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/web/README.md` | dòng 36–40 | 36–40 | 106 |
+| 2 | `docs/web/README.md` | dòng 44–48 | 44–48 | 119 |
+| 3 | `docs/phieu/README.md` | dòng 1–12 | 1–12 | 99 |
+| 4 | `app/playwright.config.js` | dòng 1–11 | 1–11 | 28 |
+
+## Mục tiêu
+
+Chạy một lệnh là có bộ ảnh app mới nhất, cùng một truyện mẫu, cùng cỡ, ở năm chủ đề. App đổi giao diện thì chạy lại, không chụp tay.
+
+## Phạm vi sửa
+
+`docs/web/anh/` ở kho `Lilikan` (ảnh, `danh-sach.md`, tập lệnh chụp). Không sửa `app/`.
+
+## Hợp đồng
+
+- Tập lệnh Playwright chạy app ở chế độ phát triển với «Mùa gió chướng», chụp 1.440 × 900, độ nét gấp đôi, xuất WebP.
+- Màn: Thư viện, trang Truyện, Soạn thảo, Tìm kiếm, Ý tưởng, Hành trình viết, Cài đặt chủ đề. **Chỉ màn đã chạy trên kho thật**; màn chỉ có dữ liệu mẫu thì không chụp.
+- `danh-sach.md`: tệp, màn, chủ đề, commit của app, mô tả bằng lời cho người không xem được ảnh.
+- Không để lộ đường dẫn máy, tên tài khoản hay chữ phục vụ thử nghiệm.
+
+## Miền hỗ trợ
+
+- Trong miền: Linux; năm chủ đề.
+- **Ngoài miền:** video; ảnh trong khung cửa sổ Windows; chụp trên máy thật.
+
+## Tiến độ
+
+- [ ] Dàn ý hoặc ca đỏ
+- [ ] Phần chính
+- [ ] Tự kiểm, Bàn giao ở thân PR
+
+## Nghiệm thu
+
+- [ ] Chạy hai lần liên tiếp ra ảnh giống nhau.
+- [ ] Mỗi ảnh dưới 250 KB, chữ đọc rõ ở nửa cỡ.
+- [ ] Mỗi màn có dòng trong `danh-sach.md` kèm phiếu đã gộp chứng minh màn chạy thật.
+- [ ] Kho `Lilikan`: mọi `tools/check_*.py` đạt; PR chỉ chạm `docs/web/`.
+
+## Không làm
+
+Chỉnh sửa ảnh cho đẹp hơn app thật.
+
+## Bàn giao
+
+Điền trước khi mở PR.
