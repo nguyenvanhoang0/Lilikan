@@ -317,10 +317,14 @@ impl PreviewRows<'_> {
                 }
                 if !fields.is_empty() {
                     let info = codec.preview_metadata(db, row)?;
-                    let affected = info.field_codes.as_ref().is_none_or(|codes| {
-                        codes.iter().any(|code| fields.contains(code.as_str()))
-                    });
-                    if !affected {
+                    // Mã trường chỉ duy nhất trong một phạm vi. Để codec ánh xạ
+                    // Thư viện và so đúng định nghĩa của chính bản ghi này.
+                    if let Some(codes) = &info.field_codes
+                        && (!codes.iter().any(|code| fields.contains(code.as_str()))
+                            || codec
+                                .check_conflicts(db, std::slice::from_ref(row))?
+                                .is_empty())
+                    {
                         continue;
                     }
                     if independent {

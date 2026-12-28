@@ -747,6 +747,9 @@ fn checks_field_kind_in_the_destination_library_before_remapping() {
     });
     let before = target.count("SELECT count(*) FROM objects");
     let report = preview(&target, &path);
+    assert_eq!(report.items.len(), 1);
+    assert_eq!(report.items[0].id, H);
+    assert!(!report.items[0].take_incoming_allowed);
     let error = target.import(&path, None).unwrap_err();
     assert_eq!(
         (
@@ -1694,5 +1697,77 @@ fn merge_order_survives_restore_and_import() {
             )
         });
         assert_eq!(target, Y);
+    }
+}
+
+// P-A64 vòng 1 B: cùng mã, chỉ phạm vi có định nghĩa khác kiểu bị chặn.
+#[test]
+fn a64_field_conflict_belongs_to_destination_scope() {
+    let source = Fixture::new();
+    let a = source.story();
+    let b = source.story();
+    let base = source.capture_scope(PackageScope::Library, &Wire(vec![]));
+    let dest = Fixture::restore(&base, &WikiCodec).unwrap();
+    source.write(|tx| {
+        profile(tx, a, H, "Hạnh")?;
+        profile(tx, b, Y, "Yến")
+    });
+    let mut second = field_record(b);
+    second["id"] = json!(Y);
+    second["title"] = json!("Yến");
+    second["attributes"][0]["attribute_id"] = json!(Uuid::new_v4());
+    second["attributes"][0]["value"] = json!(LOCAL_OPTION);
+    second["attributes"][0]["option"]["option_id"] = json!(LOCAL_OPTION);
+    let path = source.capture_scope(PackageScope::Library, &Wire(vec![field_record(a), second]));
+    for (left, right, expected) in [
+        ("text", "option", vec![H]),
+        ("option", "text", vec![Y]),
+        ("text", "text", vec![H, Y]),
+        ("option", "option", vec![]),
+    ] {
+        dest.write(|tx|{
+            for (scope,kind) in [(a,left),(b,right)] {
+                tx.execute("INSERT INTO wiki_attribute_defs (scope_id,attribute_code,name,value_kind,created_utc_ms)
+                    VALUES (?1,?2,'Nhóm máu',?3,1) ON CONFLICT(scope_id,attribute_code) DO UPDATE SET value_kind=excluded.value_kind",params![scope.as_bytes(),CODE,kind])?;
+            }
+            Ok(())
+        });
+        let report = preview(&dest, &path);
+        assert_eq!(report.conflicts.len(), expected.len());
+        assert_eq!(
+            report.items.iter().map(|i| i.id).collect::<Vec<_>>(),
+            expected
+        );
+        assert_eq!(report.new_count, 2 - expected.len());
+        assert!(report.items.iter().all(|i| !i.take_incoming_allowed));
+    }
+}
+
+// P-A64 vòng 1 A: Giữ không vượt qua bước kiểm kiểu trường.
+#[test]
+fn a64_field_conflict_precedes_explicit_keep() {
+    for kind in ["text", "option"] {
+        let (_source, target, _, path) = target_for_field(kind);
+        let report = preview(&target, &path);
+        let result = target.import(&path, Some(ImportDecision::KeepLocal));
+        if kind == "text" {
+            assert_eq!(report.conflicts.len(), 1);
+            assert_eq!(report.conflicts[0].field_code, CODE);
+            assert_eq!(
+                report.items.iter().find(|i| i.id == H).unwrap().kind,
+                "wiki_profile"
+            );
+            let error = result.unwrap_err();
+            assert_eq!(error.code, "conflict.state");
+            assert_eq!(
+                serde_json::from_str::<Value>(&error.detail.unwrap()).unwrap()["field_code"],
+                CODE
+            );
+            assert_eq!(target.count("SELECT count(*) FROM wiki_profiles"), 0);
+        } else {
+            assert!(report.conflicts.is_empty());
+            assert_eq!(result.unwrap()["unresolved_items"], json!([]));
+            assert_eq!(read_blood_group(&target, H).1, "option");
+        }
     }
 }
