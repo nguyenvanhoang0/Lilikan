@@ -77,7 +77,7 @@ Tác giả vừa nhập một gói thiếu hai hồ sơ Dùng chung, và trướ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu trên cầu mẫu
+- [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
 - [ ] Đọc, phân trang, ánh xạ nguồn và chữ
 - [ ] Ghi, Hoàn tác, lỗi, lối vào
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
@@ -94,7 +94,7 @@ Tác giả vừa nhập một gói thiếu hai hồ sơ Dùng chung, và trướ
 - [ ] Tắt Wiki: việc Wiki ẩn, trang vẫn đủ 24, câu báo đúng số.
 - [ ] Hai Truyện: bộ lọc của Truyện này không áp sang Truyện kia.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** nhập một gói thiếu hồ sơ Dùng chung trên app Windows, mở Cần xử lý, bỏ qua một việc.
+- [ ] **Người kiểm:** nhập một gói thiếu hồ sơ Dùng chung trên app Windows, mở Cần xử lý, bỏ qua một việc. (chờ người kiểm)
 
 ## Không làm
 

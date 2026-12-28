@@ -1,0 +1,424 @@
+import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { sampleIpc } from "./support/sample-ipc.js";
+import { PARAMS } from "../src/lib/types/gen/params.ts";
+
+const list = "libReviewList",
+  resolve = "libReviewResolve";
+const path = "/#/p/review-queue?story=a";
+const rows = (page) => page.locator("[data-item-id]");
+const button = (root, name) => root.getByRole("button", { name, exact: true });
+const menu = (row) => row.getByRole("button", { name: /^Lệnh cho việc/ });
+const batch = (n) => Array.from({ length: n }, () => "note_open");
+const keys = [
+  "wiki.prof",
+  "wiki.time",
+  "tl.lin",
+  "wiki.prop",
+  "idea.quick",
+  "tl.world",
+  "tl.cal",
+  "lang.pair",
+];
+async function open(page, kinds, { off = [], faults = [], url = path } = {}) {
+  const stories = ["a", "b"].map((id) => ({
+    story: {
+      story_id: id,
+      title: "Truyện " + id,
+      description: null,
+      cover_asset_id: null,
+      created_utc_ms: 0,
+      updated_utc_ms: 0,
+    },
+    volumes: [],
+    genre: null,
+    word_count: null,
+    context_id: "ctx-" + id,
+  }));
+  const reviews = kinds.map((kind, i) => ({
+    item_id: "item-" + i,
+    item_kind: kind,
+    scope_id: "a",
+    context_id: "ctx-a",
+    story_title: "Truyện a",
+    source_part: "n2",
+    state: "open",
+    target_id: null,
+    target_title: "Đích " + i,
+    target_kind: "wiki_profile",
+    target_presence: "active",
+    payload: null,
+    created_utc_ms: 1700000000000 - i,
+    resolved_utc_ms: null,
+    ...(typeof kind === "string" ? {} : kind),
+  }));
+  const state = {
+    stories,
+    chapters: [],
+    docs: {},
+    ops: {},
+    doc_points: {},
+    space_point: null,
+    diagnostics: [],
+    reviews,
+  };
+  const features = Object.fromEntries(
+    keys.map((key) => [
+      key,
+      { value: !off.includes(key), source: { kind: "catalog" } },
+    ]),
+  );
+  await page.addInitScript(
+    ({ state, faults, features }) => {
+      if (!sessionStorage.getItem("lilikan.sample"))
+        sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+      window.lilikanSample = {
+        calls: [],
+        held: [],
+        faults: [{ command: "cfgScopeGet", patch: { features } }, ...faults],
+      };
+    },
+    { state, features, faults },
+  );
+  await page.goto(url);
+  const ipc = sampleIpc((run, arg) => page.evaluate(run, arg));
+  return {
+    ...ipc,
+    requests: async (command) =>
+      (await ipc.calls())
+        .filter((call) => call.command === command)
+        .map((call) => call.req),
+  };
+}
+async function choose(page, name, option) {
+  await page.getByRole("combobox", { name, exact: true }).click();
+  await page.getByRole("option", { name: option, exact: true }).click();
+}
+async function run(page, label, index = 0) {
+  await menu(rows(page).nth(index)).click();
+  await page.getByRole("menuitem", { name: label, exact: true }).click();
+}
+const undo = (page) => button(page, "Hoàn tác");
+test.describe.configure({ mode: "parallel" });
+test("opens via the story and persists the dismissal across reload", async ({
+  page,
+}) => {
+  const ipc = await open(
+    page,
+    ["shared_ref_missing", "shared_ref_missing", "anchor_relink"],
+    { url: "/#/story/a" },
+  );
+  const link = page.getByRole("link", { name: "Cần xử lý", exact: true });
+  await expect(link).toHaveAttribute("href", path.slice(1));
+  await link.click();
+  await expect(rows(page)).toHaveCount(3);
+  expect(await ipc.requests(list)).toEqual([
+    { scope_id: "a", state: "open", item_kinds: [], after: null, limit: 200 },
+  ]);
+  await choose(page, "Nguồn", "Gắn lại");
+  await expect(rows(page)).toHaveCount(1);
+  expect((await ipc.requests(list)).at(-1).item_kinds.sort()).toEqual([
+    "anchor_relink",
+    "idea_target_relink",
+    "route_merge_broken",
+    "turn_orphaned",
+  ]);
+  await ipc.hold(resolve, 1);
+  await run(page, "Bỏ qua");
+  await expect.poll(() => ipc.held()).toHaveLength(1);
+  await expect(rows(page)).toHaveCount(0);
+  await expect(undo(page)).toHaveCount(0);
+  await ipc.release(resolve, 1);
+  await expect(undo(page)).toBeVisible();
+  expect(await ipc.requests(resolve)).toEqual([
+    {
+      item_id: "item-2",
+      op_id: expect.any(String),
+      expected_state: "open",
+      state: "dismissed",
+    },
+  ]);
+  await page.reload();
+  await expect(rows(page)).toHaveCount(2);
+  await choose(page, "Tình trạng", "Đã bỏ qua");
+  await expect(rows(page)).toHaveAttribute("data-item-id", "item-2");
+});
+test("covers the catalog, unknown kinds, targets and anchor payload", async ({
+  page,
+}) => {
+  const catalog = readFileSync(
+    "../docs/phat-trien/sqlite/danh_muc_ma.toml",
+    "utf8",
+  )
+    .split("[review_item]")[1]
+    .split(/\n\[/)[0];
+  const kinds = Array.from(catalog.matchAll(/^(\w+)\s*=/gm), (m) => m[1]);
+  const need = {
+    scene_id: "s",
+    context_id: "c",
+    scene_part_id: "part",
+    anchor_role: "prose",
+  };
+  await open(page, [
+    ...kinds,
+    { item_kind: "new_kind", target_presence: "missing" },
+    {
+      item_kind: "anchor_relink",
+      payload: [need, { ...need, scene_part_id: "other" }],
+      target_presence: "archived",
+      target_title: "",
+    },
+  ]);
+  await expect(rows(page)).toHaveCount(kinds.length + 2);
+  for (const [i, kind] of kinds.entries()) {
+    const row = rows(page).nth(i);
+    await expect(row).toContainText("Đích " + i);
+    await expect(row.locator("b")).toHaveText(/[À-ỹ]/);
+    await expect(row).not.toContainText(/Việc cần xem lại|«»|undefined/);
+    await expect(row).not.toContainText(kind);
+  }
+  await expect(rows(page).nth(kinds.length)).toContainText("Việc cần xem lại");
+  await expect(rows(page).nth(kinds.length)).toContainText("không còn");
+  await expect(rows(page).last()).toContainText("2 chỗ");
+  await expect(rows(page).last()).toContainText("Lưu trữ");
+  await expect(rows(page).last()).not.toContainText("«»");
+  await expect(page.locator("[data-follow]")).toHaveCount(0);
+});
+test("keeps page three until the last of twelve leaves", async ({ page }) => {
+  await open(page, batch(60));
+  await button(page, "3").click();
+  await expect(rows(page)).toHaveCount(12);
+  expect(
+    await rows(page).evaluateAll((nodes) => nodes.map((n) => n.dataset.itemId)),
+  ).toEqual(batch(12).map((_, i) => "item-" + (48 + i)));
+  for (let i = 11; i >= 0; i--) {
+    await run(page, "Bỏ qua", i);
+    await expect(page.locator("[data-count]")).toHaveText(48 + i + " việc");
+  }
+  await expect(page.locator("[aria-current=page]")).toHaveText("2");
+  await expect(rows(page)).toHaveCount(24);
+});
+for (const off of [[], ["tl.cal"]])
+  test(
+    "reads only required cursors with " + off.length + " disabled",
+    async ({ page }) => {
+      const ipc = await open(page, batch(450), { off });
+      await button(page, "19").click();
+      await expect(rows(page).first()).toHaveAttribute(
+        "data-item-id",
+        "item-432",
+      );
+      await button(page, "1").click();
+      await expect(rows(page).first()).toHaveAttribute(
+        "data-item-id",
+        "item-0",
+      );
+      const calls = await ipc.requests(list);
+      expect(calls.map((r) => r.limit)).toEqual([
+        ...(off.length ? [1] : []),
+        200,
+        200,
+        200,
+      ]);
+      expect(calls.slice(-2).map((r) => r.after.item_id)).toEqual([
+        "item-199",
+        "item-399",
+      ]);
+    },
+  );
+test("undo uses a new operation, focus moves, stale only closes", async ({
+  page,
+}) => {
+  const ipc = await open(page, [
+    "note_open",
+    "rule_hit",
+    { item_kind: "note_open", state: "stale" },
+  ]);
+  await run(page, "Bỏ qua");
+  await expect(menu(rows(page).first())).toBeFocused();
+  await undo(page).click();
+  await expect(rows(page)).toHaveCount(2);
+  const [first, second] = await ipc.requests(resolve);
+  expect(second.op_id).not.toBe(first.op_id);
+  expect(second).toMatchObject({
+    expected_state: "dismissed",
+    state: "open",
+    item_id: first.item_id,
+  });
+  await run(page, "Đánh dấu xong");
+  await expect(rows(page)).toHaveCount(1);
+  await choose(page, "Tình trạng", "Đã xong");
+  await run(page, "Mở lại");
+  await expect(rows(page)).toHaveCount(0);
+  await choose(page, "Tình trạng", "Nguồn đã đổi");
+  await menu(rows(page)).click();
+  await expect(page.getByRole("menuitem")).toHaveText(["Đóng việc"]);
+  await page.getByRole("menuitem").click();
+  await expect(undo(page)).toBeVisible();
+  await undo(page).click();
+  await expect(rows(page)).toHaveCount(1);
+});
+for (const code of [
+  "conflict.stale",
+  "notfound.archived",
+  "notfound.object",
+  "db.busy",
+  "op.timeout",
+])
+  test("resolve handles " + code, async ({ page }) => {
+    const after = code === "op.timeout" || code === "notfound.object";
+    const ipc = await open(page, batch(2), {
+      faults: [{ command: resolve, code, after }],
+    });
+    await run(page, "Bỏ qua");
+    if (code === "op.timeout") {
+      await expect(undo(page)).toBeVisible();
+      const writes = await ipc.requests(resolve);
+      expect(writes).toHaveLength(2);
+      expect(writes[0]).toEqual(writes[1]);
+      await expect(rows(page)).toHaveCount(1);
+      return;
+    }
+    if (code === "notfound.archived") {
+      await expect(page.getByText(/Truyện đang ở Lưu trữ/)).toBeVisible();
+      await expect(button(page, "Về Thư viện")).toBeVisible();
+    }
+    if (code === "db.busy") {
+      await expect(page.getByText(/Không thể cập nhật/)).toBeVisible();
+      await expect(rows(page)).toHaveCount(2);
+    }
+    if (code === "notfound.object" || code === "conflict.stale") {
+      await expect.poll(() => ipc.requests(list)).toHaveLength(2);
+      await expect(rows(page)).toHaveCount(after ? 1 : 2);
+      if (!after)
+        await expect(
+          page.getByText("Việc này vừa đổi ở nơi khác."),
+        ).toBeVisible();
+    }
+    await expect(undo(page)).toHaveCount(0);
+  });
+test("deadline resends the identical request while first response is held", async ({
+  page,
+}) => {
+  await page.clock.install();
+  const ipc = await open(page, batch(2), {
+    faults: [{ command: resolve, hold: true }],
+  });
+  await run(page, "Bỏ qua");
+  await expect.poll(() => ipc.held()).toHaveLength(1);
+  await page.clock.fastForward(PARAMS.luu.cho_ket_qua_toi_da);
+  await expect(undo(page)).toBeVisible();
+  const requests = await ipc.requests(resolve);
+  expect(requests).toHaveLength(2);
+  expect(requests[1]).toEqual(requests[0]);
+  await ipc.release(resolve, 1);
+  await expect(rows(page)).toHaveCount(1);
+});
+test("calendar is independent of timeline, unknown kinds stay visible", async ({
+  page,
+}) => {
+  const ipc = await open(
+    page,
+    ["calendar_link_hidden", "scene_missing_time", "future"],
+    { off: ["tl.cal"] },
+  );
+  await expect(rows(page)).toHaveCount(2);
+  expect((await ipc.requests(list)).at(-1).item_kinds.sort()).toEqual([
+    "future",
+    "scene_missing_time",
+  ]);
+  await choose(page, "Nguồn", "Timeline");
+  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page)).toContainText("Đích 1");
+});
+test("disabled wiki is excluded before paging, hidden count only in open", async ({
+  page,
+}) => {
+  await open(page, ["wiki_duplicate", "wiki_ref_purged", ...batch(24)], {
+    off: ["wiki.prof"],
+  });
+  await expect(rows(page)).toHaveCount(24);
+  await expect(page.getByText(/2 việc đang ẩn/)).toBeVisible();
+  await choose(page, "Tình trạng", "Đã xong");
+  await expect(rows(page)).toHaveCount(0);
+  await expect(page.getByText(/việc đang ẩn/)).toHaveCount(0);
+});
+test("switching stories separates filters and retains an empty source choice", async ({
+  page,
+}) => {
+  await open(page, [
+    "note_open",
+    "anchor_relink",
+    { item_kind: "rule_hit", scope_id: "b" },
+  ]);
+  await choose(page, "Nguồn", "Gắn lại");
+  await run(page, "Bỏ qua");
+  await expect(undo(page)).toBeVisible();
+  await page.evaluate(() => (location.hash = "#/p/review-queue?story=b"));
+  await expect(rows(page)).toContainText("Đích 2");
+  await page.evaluate(() => (location.hash = "#/p/review-queue?story=a"));
+  await expect(
+    page.getByRole("combobox", { name: "Nguồn", exact: true }),
+  ).toContainText("Gắn lại");
+  await expect(rows(page)).toHaveCount(0);
+});
+test("read only disables commands and a missing chapter loses its action", async ({
+  page,
+}) => {
+  const chapter = {
+    item_kind: "note_open",
+    target_id: "missing",
+    target_kind: "chapter",
+  };
+  const ipc = await open(
+    page,
+    [chapter, { ...chapter, target_id: "also-missing" }],
+    { url: "/?vault=read-only" + path.slice(1) },
+  );
+  await menu(rows(page).first()).click();
+  await expect(page.getByRole("menuitem").first()).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await rows(page).first().locator("[data-follow] button").click();
+  await expect(rows(page).first().locator("[data-follow]")).toHaveCount(0);
+  await expect(page.getByText(/Không tìm thấy Chương/)).toBeVisible();
+  expect(await ipc.requests("libChapterList")).toHaveLength(1);
+});
+for (const width of [840, 1280])
+  test(
+    "A26 aligned columns, controls and row height at " + width,
+    async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await open(page, [
+        {
+          item_kind: "wiki_ref_outside_package",
+          target_title: "Tên ".repeat(50),
+          target_kind: "volume",
+          target_id: "v",
+        },
+      ]);
+      await expect(rows(page)).toHaveCount(1);
+      const geometry = await rows(page).evaluate((row) => {
+        const rect = (el) => el.getBoundingClientRect();
+        const cols = [...row.children].map(rect);
+        const headers = [
+          ...document.querySelectorAll(".queue .columns span"),
+        ].map(rect);
+        const filters = rect(document.querySelector(".queue .filters"));
+        const head = rect(document.querySelector(".queue header"));
+        return {
+          height: rect(row).height,
+          offsets: headers.map((r, i) => r.x - cols[i].x),
+          gaps: cols.slice(1).map((r, i) => r.left - cols[i].right),
+          fits:
+            row.scrollWidth <= row.clientWidth &&
+            rect(row).right <= innerWidth &&
+            filters.top >= head.bottom &&
+            rect(row).top >= filters.bottom,
+        };
+      });
+      expect(geometry.height).toBeGreaterThanOrEqual(52);
+      expect(geometry.offsets).toEqual([0, 0, 0]);
+      expect(geometry.gaps).toEqual([12, 12, 12]);
+      expect(geometry.fits).toBe(true);
+    },
+  );
