@@ -75,6 +75,14 @@ fn seed(volume: bool, rich: bool) -> Story {
         )
         .unwrap()
         .volume_id;
+        v.write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE volumes SET title='Quyển đầu' WHERE volume_id=?1",
+                [vol.0.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
         (
             vol.0,
             vec![add(Some(vol)).chapter_id.0, add(Some(vol)).chapter_id.0],
@@ -656,4 +664,6 @@ fn preview_archived_chapter() {
         .unwrap();
     assert_eq!(block.parent_id, s.root);
     assert_eq!(block.parent_kind, "volume");
+    assert_eq!(block.parent_title.as_deref(), Some("Quyển đầu"));
+    assert_eq!(block.reason_key, "conflict.state");
 }

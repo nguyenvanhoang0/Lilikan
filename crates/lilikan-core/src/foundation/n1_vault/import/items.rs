@@ -406,12 +406,23 @@ impl PreviewRows<'_> {
                     });
                 }
             }
-            let copy_blocked = restrictions.get(&id).map(|r| ImportCopyBlock {
-                parent_id: r.parent_id,
-                parent_kind: r.parent_kind.clone(),
-                reason_key: r.reason_key.clone(),
-                parent_title: roots.get(&r.parent_id).and_then(|(_, r, _)| title(r)),
-            });
+            let copy_blocked = if let Some(r) = restrictions.get(&id) {
+                // Cha có thể là chính mục đang xét hoặc không nằm trong danh sách lệch.
+                let parent_title = match roots.get(&r.parent_id) {
+                    _ if r.parent_id == id => meta.title.clone(),
+                    Some((_, parent, Some(codec))) => codec.preview_metadata(db, parent)?.title,
+                    Some((_, parent, None)) => title(parent),
+                    None => None,
+                };
+                Some(ImportCopyBlock {
+                    parent_id: r.parent_id,
+                    parent_kind: r.parent_kind.clone(),
+                    reason_key: r.reason_key.clone(),
+                    parent_title: parent_title.filter(|s| !s.is_empty()),
+                })
+            } else {
+                None
+            };
             summary.items.push(ImportItem {
                 id,
                 kind: kind.into(),

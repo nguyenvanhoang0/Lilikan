@@ -313,3 +313,21 @@ fn target_owner_must_match_story() {
         "io.unreadable"
     );
 }
+
+// P-A64 vòng 1 C: tên cha lấy từ codec, kể cả khi cha chính là mục bị chặn.
+#[test]
+fn a64_readiness_uses_incoming_parent_name() {
+    let (f, t, _out, p) = ready_target();
+    let mut capture = CodecRegistry::default();
+    capture.register(&PubPackageCodec).unwrap();
+    let mut restore = RestoreCodecRegistry::default();
+    restore.register(&PubPackageCodec).unwrap();
+    let preview = vault_import_preview(&f.vault, &p, &capture, &restore).unwrap();
+    let item = preview.items.iter().find(|i| i.id == t).unwrap();
+    assert_eq!(item.title.as_deref(), Some("T1"));
+    let block = item.copy_blocked.as_ref().unwrap();
+    assert_eq!(block.parent_id, t);
+    assert_eq!(block.parent_kind, "pub_target");
+    assert_eq!(block.reason_key, "pub_readiness");
+    assert_eq!(block.parent_title.as_deref(), Some("T1"));
+}
