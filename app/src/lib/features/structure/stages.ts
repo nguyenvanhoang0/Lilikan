@@ -91,7 +91,7 @@ export function applyStage(
     kind: "confirm",
     progress_id: newId(),
     stage_code: stage,
-    ...(revision
+    ...(revision && chapter.doc_id !== null
       ? { doc_id: chapter.doc_id, revision_id: revision.revision_id }
       : {}),
   };

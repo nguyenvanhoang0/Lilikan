@@ -1,0 +1,141 @@
+<!-- Nối màn xuất Markdown với kho đang mở (phiếu P-B97): danh sách từ Thư viện, việc nền ở `ExportSession`. -->
+<script lang="ts">
+  import { onDestroy } from "svelte";
+  import { appCommands } from "../../bridge/app-commands";
+  import { t } from "../../i18n/translate";
+  import type { FeatureViewProps } from "../../shell/registry";
+  import type { ChapterId } from "../../types/gen/ChapterId";
+  import type { Story } from "../../types/gen/Story";
+  import type { StoryId } from "../../types/gen/StoryId";
+  import type { VaultExportScope } from "../../types/gen/VaultExportScope";
+  import type { VolumeId } from "../../types/gen/VolumeId";
+  import Button from "../../ui/basic/Button.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
+  import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import ExportMarkdown from "./ExportMarkdown.svelte";
+  import { exportSession } from "./export-session";
+  import {
+    readEntries,
+    readStories,
+    storyName,
+    type StoryEntries,
+  } from "./export-source";
+  import type { ExportRequest } from "./transfer";
+
+  let { onback }: FeatureViewProps = $props();
+
+  const app = appCommands();
+  const session = exportSession(app);
+  const work = $derived(session.state);
+
+  let shelf = $state.raw<readonly Story[] | null>(null);
+  let shelfError = $state.raw<unknown>(null);
+  let entries = $state.raw<StoryEntries | null>(null);
+  let entriesError = $state.raw<unknown>(null);
+  let entriesRead = 0;
+
+  // Chỉ Truyện đang chọn có Quyển và Chương; Truyện khác đọc khi được chọn.
+  const stories = $derived(
+    shelf?.map((story) => {
+      const read = entries?.storyId === story.story_id ? entries : null;
+      return {
+        id: story.story_id,
+        label: storyName(story),
+        volumes: read?.volumes ?? null,
+        chapters: read?.chapters ?? null,
+      };
+    }),
+  );
+
+  async function loadStories(): Promise<void> {
+    shelfError = null;
+    try {
+      shelf = await readStories(app);
+    } catch (reason) {
+      shelfError = reason;
+    }
+  }
+
+  async function loadEntries(storyId: string): Promise<void> {
+    const read = ++entriesRead;
+    entries = null;
+    entriesError = null;
+    try {
+      const found = await readEntries(app, storyId as StoryId);
+      if (read === entriesRead) entries = found;
+    } catch (reason) {
+      if (read === entriesRead) entriesError = reason;
+    }
+  }
+
+  // Mở lại màn khi còn việc thì hiện đúng lựa chọn của việc đó.
+  function initial(list: readonly { id: string }[]) {
+    const form = work.job === null ? null : work.form;
+    if (form !== null && list.some(({ id }) => id === form.story_id))
+      return form;
+    return {
+      story_id: list[0]?.id ?? "",
+      scope: "story",
+      entry_id: null,
+      include_archived: false,
+    } as const;
+  }
+
+  function scopeOf({ scope, entry_id }: ExportRequest): VaultExportScope {
+    if (scope === "chapter") return { Chapter: entry_id as ChapterId };
+    if (scope === "volume") return { Volume: entry_id as VolumeId };
+    return "Story";
+  }
+
+  function nameOf({ scope, story_id, entry_id }: ExportRequest): string {
+    const story = stories?.find(({ id }) => id === story_id);
+    if (scope === "story") return story?.label ?? "";
+    const list = scope === "volume" ? story?.volumes : story?.chapters;
+    const entry = list?.find(({ id }) => id === entry_id);
+    return entry?.name ?? entry?.label ?? "";
+  }
+
+  function start(form: ExportRequest): void {
+    if (entries?.storyId !== form.story_id) return;
+    session.start(form, nameOf(form), {
+      story_id: entries.storyId as StoryId,
+      context_id: entries.contextId,
+      scope: scopeOf(form),
+      include_archived: form.include_archived,
+      directory: form.directory,
+    });
+  }
+
+  void loadStories();
+  onDestroy(() => session.leave());
+</script>
+
+{#if stories}
+  <ExportMarkdown
+    {stories}
+    initial={initial(stories)}
+    directory={work.directory}
+    situation="normal"
+    job={work.job}
+    result={work.result}
+    mapError={app.backupError}
+    {entriesError}
+    onstory={(id: string) => void loadEntries(id)}
+    onexport={start}
+    onrestart={() => session.retry()}
+    onreplace={() => session.replace()}
+    onpickdirectory={() => void session.pickDirectory()}
+    oncancel={() => void session.cancel()}
+    ondismiss={() => session.dismiss()}
+    onretry={() => undefined}
+    onback={() => {
+      session.finish();
+      onback();
+    }}
+  />
+{:else if shelfError !== null}
+  <ErrorState error={shelfError} onretry={() => void loadStories()} />
+  <Button label={t("settings.common.cancel")} onclick={onback} />
+{:else}
+  <LoadingState />
+{/if}

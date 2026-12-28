@@ -43,9 +43,9 @@
 
   // Mọi đường đóng đều qua sự kiện này. Hộp vừa mở lại thì `close` này thuộc lần trước.
   function onClose(): void {
-    if (dialog?.open) return;
+    if (!dialog || dialog.open) return;
     open = false;
-    focus.restore();
+    focus.restore(dialog);
   }
 
   function onCancel(event: Event): void {

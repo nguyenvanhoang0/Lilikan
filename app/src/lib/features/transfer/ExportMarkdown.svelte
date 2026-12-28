@@ -1,5 +1,5 @@
 <!-- Xuất Markdown (phiếu P-B85; B4 mục 6, 7): chọn phạm vi và thư mục, thẻ việc nền, rồi kết quả. Màn chỉ nhận dữ liệu
-     và hàm xử lý qua props; phiếu nối lệnh thay nguồn, không sửa màn. -->
+     và hàm xử lý qua props: nguồn là `ExportMarkdownView` (kho thật, phiếu P-B97) hoặc `ExportMarkdownSample`. -->
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
@@ -7,6 +7,7 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import Checkbox from "../../ui/basic/Checkbox.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
@@ -16,6 +17,7 @@
   import Pane from "./Pane.svelte";
   import {
     asksToReplace,
+    existingFiles,
     type ExportEntry,
     type ExportRequest,
     type ExportResult,
@@ -30,13 +32,24 @@
   interface Props {
     stories: readonly ExportStory[];
     // Chỗ chọn sẵn khi mở màn; tác giả đổi sau đó.
-    initial: Pick<ExportRequest, "story_id" | "scope" | "entry_id">;
+    initial: Pick<ExportRequest, "story_id" | "scope" | "entry_id"> & {
+      readonly include_archived?: boolean;
+    };
     directory: string | null;
     situation: ViewState;
     job: TransferJob | null;
     result: ExportResult | null;
     mapError: MapTransferError;
+    // Lỗi đọc Quyển và Chương của Truyện đang chọn; `null` là không có lỗi.
+    entriesError?: unknown;
+    // Truyện đang chọn, gọi cả lúc mở màn: nguồn đọc Quyển và Chương của Truyện đó.
+    onstory?: (storyId: string) => void;
+    // Mỗi lần bấm Xuất là một lượt mới.
     onexport: (request: ExportRequest) => void;
+    // Nút «Thử lại», «Chạy lại» của thẻ: chạy lại đúng lượt đã gửi.
+    onrestart: () => void;
+    // Tác giả đồng ý thay các tệp đã có.
+    onreplace: () => void;
     onpickdirectory: () => void;
     oncancel: () => void;
     // Đóng thẻ việc nền; kết quả đã có thì vẫn giữ.
@@ -53,7 +66,11 @@
     job,
     result,
     mapError,
+    entriesError = null,
+    onstory,
     onexport,
+    onrestart,
+    onreplace,
     onpickdirectory,
     oncancel,
     ondismiss,
@@ -62,16 +79,24 @@
   }: Props = $props();
 
   const SHOWN_FILES = 2;
+  // Số tên tệp đã có mà hộp hỏi liệt kê.
+  const SHOWN_CONFLICTS = 8;
 
   let storyId = $state(untrack(() => initial.story_id));
   let scope = $state<ExportScope>(untrack(() => initial.scope));
   let picked = $state(untrack(() => initial.entry_id));
-  let includeArchived = $state(false);
+  let includeArchived = $state(
+    untrack(() => initial.include_archived ?? false),
+  );
   let pane = $state<FocusHandle>();
   let card = $state<FocusHandle>();
+  let submitSlot = $state<HTMLElement>();
 
   const blocked = $derived(situation === "read_only" || situation === "busy");
   const story = $derived(stories.find(({ id }) => id === storyId));
+  const loaded = $derived(
+    story !== undefined && story.volumes !== null && story.chapters !== null,
+  );
   const entries = $derived.by((): readonly ExportEntry[] => {
     if (scope === "volume") return story?.volumes ?? [];
     return scope === "chapter" ? (story?.chapters ?? []) : [];
@@ -81,26 +106,48 @@
     entries.find(({ id }) => id === picked) ?? entries[0] ?? null,
   );
   const ready = $derived(
-    !blocked && directory !== null && (scope === "story" || entry !== null),
+    !blocked &&
+      loaded &&
+      directory !== null &&
+      (scope === "story" || entry !== null),
   );
   const asking = $derived(asksToReplace(job?.error));
+  const conflicts = $derived(existingFiles(job?.error));
   // Đang hỏi thay tệp thì hộp đã chặn trang; nút «Xuất» phải còn nhận lại focus khi đóng hộp.
   const locked = $derived(job !== null && !asking);
   const options = (list: readonly ExportEntry[]) =>
     list.map(({ id, label }) => ({ value: id, label }));
 
-  async function submit(replaceExisting = false): Promise<void> {
+  async function focusCard(): Promise<void> {
+    await tick();
+    card?.focus();
+  }
+
+  function submit(): void {
     if (directory === null) return;
     onexport({
       story_id: storyId,
       scope,
       entry_id: scope === "story" ? null : (entry?.id ?? null),
       include_archived: includeArchived,
-      replace_existing: replaceExisting,
+      replace_existing: false,
       directory,
     });
+    void focusCard();
+  }
+
+  function replace(): void {
+    onreplace();
+    void focusCard();
+  }
+
+  // Hộp hỏi mở sau khi việc đã chạy thì chỗ giữ focus trước đó là thẻ đã mất: đưa về nút «Xuất».
+  async function keepOld(): Promise<void> {
+    ondismiss();
     await tick();
-    card?.focus();
+    const page = submitSlot?.ownerDocument;
+    if (page?.activeElement === page?.body)
+      submitSlot?.querySelector("button")?.focus();
   }
 
   async function dismiss(): Promise<void> {
@@ -112,12 +159,18 @@
   // Bảng lỗi chỉ có một nút cho mỗi mã; ở màn này nút chọn nào cũng là chọn thư mục đích.
   function act(action: TransferError["action"]): void {
     if (action === "retry") {
-      void submit();
+      onrestart();
+      void focusCard();
       return;
     }
-    if (action === "choose") onpickdirectory();
     void dismiss();
+    if (action === "choose") onpickdirectory();
   }
+
+  $effect(() => {
+    const id = storyId;
+    if (id !== "") untrack(() => onstory?.(id));
+  });
 </script>
 
 <div class="view">
@@ -128,16 +181,18 @@
     {#if result}
       <Pane
         bind:this={pane}
-        title={t("transfer.export.done", { count: result.files.length })}
+        title={t("transfer.export.done", { count: result.count })}
       >
         <p title={result.directory}>{middlePath(result.directory)}</p>
-        <p>
-          {#each result.files.slice(0, SHOWN_FILES) as file, index (file)}
-            {#if index > 0}·{/if}
-            <code>{file}</code>
-          {/each}
-          {#if result.files.length > SHOWN_FILES}…{/if}
-        </p>
+        {#if result.files.length > 0}
+          <p>
+            {#each result.files.slice(0, SHOWN_FILES) as file, index (file)}
+              {#if index > 0}·{/if}
+              <code>{file}</code>
+            {/each}
+            {#if result.files.length > SHOWN_FILES}…{/if}
+          </p>
+        {/if}
         {#if result.truncated}
           <p class="note">{t("studio.export.truncated_names")}</p>
         {/if}
@@ -152,14 +207,18 @@
           <p>{t("transfer.export.lead")}</p>
           <div class="field">
             <span class="label">{t("transfer.export.story")}</span>
-            <div class="control dropdown">
-              <Dropdown
-                label={t("transfer.export.story")}
-                options={options(stories)}
-                bind:value={storyId}
-                disabled={locked}
-              />
-            </div>
+            {#if stories.length > 0}
+              <div class="control dropdown">
+                <Dropdown
+                  label={t("transfer.export.story")}
+                  options={options(stories)}
+                  bind:value={storyId}
+                  disabled={locked}
+                />
+              </div>
+            {:else}
+              <span role="status">{t("transfer.export.empty.story")}</span>
+            {/if}
           </div>
           <div class="field">
             <span class="label">{t("transfer.export.scope")}</span>
@@ -172,10 +231,17 @@
               onchange={(value: ExportScope) => (scope = value)}
             />
           </div>
-          {#if scope !== "story"}
+          {#if entriesError !== null}
+            <ErrorState
+              error={entriesError}
+              onretry={() => onstory?.(storyId)}
+            />
+          {:else if scope !== "story" && story}
             <div class="field">
               <span class="label">{t(`transfer.export.${scope}`)}</span>
-              {#if entry}
+              {#if !loaded}
+                <LoadingState />
+              {:else if entry}
                 <div class="control dropdown">
                   <Dropdown
                     label={t(`transfer.export.${scope}`)}
@@ -216,12 +282,14 @@
           </div>
           {#snippet actions()}
             <Button label={t("settings.common.cancel")} onclick={onback} />
-            <Button
-              variant="primary"
-              label={t("transfer.export.submit")}
-              disabled={!ready}
-              onclick={() => void submit()}
-            />
+            <span bind:this={submitSlot}>
+              <Button
+                variant="primary"
+                label={t("transfer.export.submit")}
+                disabled={!ready}
+                onclick={submit}
+              />
+            </span>
           {/snippet}
         </Pane>
       </fieldset>
@@ -245,15 +313,30 @@
 <Dialog
   open={asking}
   title={t("studio.export.replace_title")}
-  oncancel={ondismiss}
+  oncancel={() => void keepOld()}
 >
   <p>{t("studio.export.replace_description")}</p>
+  <ul class="conflicts">
+    {#each conflicts.slice(0, SHOWN_CONFLICTS) as file (file)}
+      <li>{file}</li>
+    {/each}
+    {#if conflicts.length > SHOWN_CONFLICTS}
+      <li>
+        {t("transfer.export.more_files", {
+          count: conflicts.length - SHOWN_CONFLICTS,
+        })}
+      </li>
+    {/if}
+  </ul>
   {#snippet footer()}
-    <Button label={t("studio.export.keep_old")} onclick={ondismiss} />
+    <Button
+      label={t("studio.export.keep_old")}
+      onclick={() => void keepOld()}
+    />
     <Button
       variant="primary"
       label={t("studio.export.replace_confirm")}
-      onclick={() => void submit(true)}
+      onclick={replace}
     />
   {/snippet}
 </Dialog>
@@ -331,6 +414,12 @@
 
   fieldset:disabled :global([role="radiogroup"] label) {
     cursor: default;
+  }
+
+  .conflicts {
+    margin: var(--space-2) 0 0;
+    padding-inline-start: var(--space-5);
+    overflow-wrap: anywhere;
   }
 
   @media (width < 840px) {

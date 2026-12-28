@@ -49,6 +49,12 @@ pub trait VolumeLifecycleHook {
         tx: &Transaction<'_>,
         operation: &VolumeLifecycleOperation<'_>,
     ) -> Result<Vec<VolumePlacement>, AppError>;
+
+    /// Phần này còn giữ mục nào ở Quyển không, kể cả mục đang Lưu trữ. Chỉ hoàn tác dời nhóm
+    /// hỏi, để không bỏ Quyển mới đã có cảnh dự kiến hay ý tưởng.
+    fn holds_items(&self, _tx: &Transaction<'_>, _volume_id: VolumeId) -> Result<bool, AppError> {
+        Ok(false)
+    }
 }
 
 pub(super) fn move_placements(
@@ -89,7 +95,9 @@ pub fn invalidate_volume_undo_placement(
            AND json_type(after, '$.moved_again') IS NULL
            AND op_id IN (
                SELECT op.op_id FROM structure_ops op JOIN archive_ops receipt USING (op_id)
+               JOIN structure_op_items first ON first.op_id = op.op_id AND first.item_no = 0
                WHERE op.op_kind = 'group_move' AND receipt.op_kind = 'purge'
+                 AND op.undo_of_op_id IS NULL AND first.object_kind = 'volume'
                  AND receipt.done_utc_ms IS NOT NULL
                  AND NOT EXISTS (SELECT 1 FROM structure_ops undo WHERE undo.undo_of_op_id = op.op_id)
            )",

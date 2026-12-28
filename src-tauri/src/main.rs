@@ -12,6 +12,7 @@ mod jobs;
 mod journal;
 mod journey;
 mod library;
+mod publishing;
 mod search;
 mod state;
 #[cfg(test)]
@@ -77,6 +78,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         backup::vault_backup_restore,
         configuration::cfg_local_get,
         configuration::cfg_local_set,
+        configuration::cfg_scope_get,
         backup::vault_folder_relink,
         backup::vault_rebuild_folder,
         jobs::vault_job_status,
@@ -100,6 +102,16 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         idea::idea_tag_list,
         idea::idea_tag_create,
         idea::idea_tag_link,
+        wiki::wiki_section_add,
+        wiki::wiki_section_create,
+        wiki::wiki_section_move,
+        wiki::wiki_section_rename,
+        wiki::wiki_section_hidden_set,
+        wiki::wiki_attribute_set,
+        wiki::wiki_definition_create,
+        wiki::wiki_definition_list,
+        wiki::wiki_option_add,
+        wiki::wiki_option_list,
         wiki::wiki_profile_create,
         wiki::wiki_profile_get,
         wiki::wiki_profile_list,
@@ -136,6 +148,16 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         journey::jour_pin_add,
         journey::jour_pin_remove,
         journey::jour_pin_sort,
+        publishing::pub_target_create,
+        publishing::pub_target_rename,
+        publishing::pub_target_default_get,
+        publishing::pub_target_default_set,
+        publishing::pub_readiness_confirm,
+        publishing::pub_readiness_revoke,
+        publishing::pub_record_add,
+        publishing::pub_record_bind,
+        publishing::pub_record_list,
+        publishing::pub_progress_get,
         translation::tr_source_set,
         translation::tr_source_list,
         library::lib_story_get,
@@ -152,6 +174,10 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_chapter_update,
         library::lib_doc_place_get,
         library::lib_draft_list,
+        library::lib_review_list,
+        library::lib_review_resolve,
+        library::lib_draft_move,
+        library::lib_draft_to_chapter,
         editor::ed_doc_create,
         editor::ed_doc_open,
         editor::ed_doc_save,

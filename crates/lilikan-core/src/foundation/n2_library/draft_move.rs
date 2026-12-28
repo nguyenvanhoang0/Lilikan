@@ -11,6 +11,7 @@ use super::{
     storage::{require_active, story_context},
     structure::{Change, publish_draft_move, record_changes},
     update::invalid_field,
+    volume_lifecycle::invalidate_volume_undo_placement,
 };
 use crate::{
     common::{
@@ -94,6 +95,7 @@ fn move_draft(
         "DELETE FROM doc_placements WHERE context_id = ?1 AND doc_id = ?2",
         params![from.to_bytes(), req.doc_id.to_bytes()],
     )?;
+    invalidate_volume_undo_placement(tx, from, req.doc_id.0)?;
     let versions = move_head(tx, from, to, req.doc_id)?;
     for object in versions.into_iter().chain([req.doc_id.0]) {
         reassign_owner_scope(tx, object, library, req.story_id.0, now)?;

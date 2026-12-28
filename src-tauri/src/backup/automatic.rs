@@ -92,6 +92,16 @@ impl AutomaticBackup {
         }
     }
 
+    /// Doc vừa dời sang ngữ cảnh khác: đích cũ không còn chủ, để nguyên thì bị xếp nhầm là mục Thư viện (P-B60).
+    pub(crate) fn note_moved(&self, from: DocTarget, to: DocTarget) {
+        let mut progress = lock(&self.0.progress);
+        let count = progress.written.len();
+        progress.written.retain(|target| *target != from);
+        if progress.written.len() != count && !progress.written.contains(&to) {
+            progress.written.push(to);
+        }
+    }
+
     /// Phiên kho kết thúc: lượt đang chạy dừng ở biên kế, phần còn lại bỏ. Không chờ.
     pub(crate) fn cancel(&self) {
         self.0.cancel.store(true, Ordering::Release);

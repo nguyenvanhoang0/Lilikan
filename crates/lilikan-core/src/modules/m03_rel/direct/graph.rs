@@ -93,7 +93,7 @@ fn check_active(
 }
 
 // Chương theo thứ tự N2. Chuyển hết Chương sang đầu vị trí kế tiếp.
-fn interval(span: &Span, order: &HashMap<Uuid, usize>) -> Option<(bool, f64, f64)> {
+pub(super) fn interval(span: &Span, order: &HashMap<Uuid, usize>) -> Option<(bool, f64, f64)> {
     let (world, start) = match span.start {
         Bound::Chapter(c) => (false, *order.get(&c)? as f64),
         Bound::World(t) => (true, t),

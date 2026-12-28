@@ -1,0 +1,35 @@
+// Đoạn và tiếng mà các phép tính của Kiểm tra dùng chung (phiếu P-B98).
+export interface CheckParagraph {
+  readonly id: string;
+  readonly text: string;
+  // Tiêu đề trong Chương: tính vào số tiếng, không tính câu, đoạn và không báo lặp.
+  readonly heading?: boolean;
+}
+
+export interface TextRange {
+  readonly paragraphId: string;
+  readonly start: number;
+  readonly end: number;
+}
+
+export interface NumberedParagraph extends CheckParagraph {
+  // Số thứ tự đếm từ 1, không đếm tiêu đề; tiêu đề là 0.
+  readonly no: number;
+}
+
+export interface Token {
+  readonly key: string;
+  // Thứ tự của tiếng trong cả bài.
+  readonly index: number;
+  readonly start: number;
+  readonly end: number;
+  readonly paragraph: NumberedParagraph;
+  // Số thứ tự câu trong cả bài; tiêu đề là -1.
+  sentence: number;
+  // Hư từ hoặc tên Wiki: không báo là từ lặp.
+  plain: boolean;
+}
+
+// Khóa so khớp: NFC, chữ thường, giữ dấu, dấu nháy cong như dấu nháy thẳng.
+export const wordKey = (text: string): string =>
+  text.normalize("NFC").toLowerCase().replaceAll("’", "'");

@@ -1,6 +1,7 @@
 // Dữ liệu mẫu của danh sách và trang hồ sơ (phiếu P-B65), dựng từ `SAMPLE_WORKSPACE`. Các kiểu ở đây là phần
 // kiểu sinh từ lõi chưa có; phiếu nối lệnh thay bằng kiểu sinh.
 import { SAMPLE_WORKSPACE } from "../../samples/workspace";
+import type { WikiOtherName } from "../../types/gen/WikiOtherName";
 import type { WikiProfileListItem } from "../../types/gen/WikiProfileListItem";
 
 export interface WikiTypeEntry {
@@ -16,19 +17,13 @@ export interface WikiSectionEntry {
   applies_to: readonly string[];
 }
 
-export interface WikiOtherName {
-  text: string;
-  // Tên của hồ sơ đã gộp vào hồ sơ này.
-  merged: boolean;
-}
+export type { WikiOtherName };
 
 export type WikiSource = { kind: "shared" } | { kind: "story"; title: string };
 
 export interface WikiProfileRow extends WikiProfileListItem {
   summary: string;
-  updated_utc_ms: number;
   source: WikiSource;
-  other_names: readonly WikiOtherName[];
 }
 
 export interface WikiQuote {
@@ -220,6 +215,7 @@ export const SAMPLE_ROWS: readonly WikiProfileRow[] =
       title,
       summary,
       updated_utc_ms,
+      shared: sourceOf(id).kind === "shared",
       types: [
         ...SAMPLE_WORKSPACE.wiki_profile_types
           .filter(({ profile_id }) => profile_id === id)

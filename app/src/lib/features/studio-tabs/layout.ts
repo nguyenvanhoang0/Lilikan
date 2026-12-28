@@ -39,7 +39,7 @@ export interface Grip {
 }
 
 export interface Placement {
-  // Bố cục hiện được ở bề rộng này; hẹp quá thì khác bố cục đã chọn.
+  // Bố cục hiện được ở vùng khung này; hẹp hoặc thấp quá thì khác bố cục đã chọn.
   readonly layout: LayoutId;
   readonly cells: readonly Rect[];
   readonly grips: readonly Grip[];
@@ -48,9 +48,11 @@ export interface Placement {
 // L3 mục 7: ô lớn nhất giữ ít nhất 560 px, mọi ô còn lại 320 px.
 export const LARGE_MIN = 560;
 export const SMALL_MIN = 320;
+// A1.2 #116: khung xếp chồng cao ít nhất 240 px.
+export const STACK_MIN = 240;
 // Mũi tên trên khe đổi 5 %.
 export const GRIP_STEP = 0.05;
-// Quyết định TL ở PR #570: mỗi hàng giữ ít nhất 20 % phần cao còn lại sau lề và khe.
+// Quyết định TL ở PR #570: mỗi hàng giữ ít nhất 20 % phần cao còn lại sau lề và khe, khi mức này cao hơn `STACK_MIN`.
 const ROW_MIN_SHARE = 0.2;
 
 // `gap` bằng `--space-4`; bản sao là 18 px (ghi ở nợ hình).
@@ -133,18 +135,41 @@ function columnsFit(layout: LayoutId, width: number, gap: FrameGap): boolean {
   return availableOf(width, count, gap) >= LARGE_MIN + SMALL_MIN * (count - 1);
 }
 
+function rowsFit(layout: LayoutId, height: number, gap: FrameGap): boolean {
+  const count = INITIAL_RATIOS[layout].rows.length;
+  // Chỉ khung xếp chồng có mức cao tối thiểu.
+  if (count === 1) return true;
+  return availableOf(height, count, gap) >= STACK_MIN * count;
+}
+
+// Mọi khung của bố cục đều đạt mức tối thiểu trong vùng khung này (A1.2 #116).
+export function layoutFits(
+  layout: LayoutId,
+  size: Size,
+  frameGap: FrameGap,
+): boolean {
+  return (
+    columnsFit(layout, size.width, frameGap) &&
+    rowsFit(layout, size.height, frameGap)
+  );
+}
+
 // Thử bố cục đã chọn, rồi Hai cột, rồi Một khung.
 export function effectiveLayout(
   chosen: LayoutId,
-  width: number,
+  size: Size,
   frameGap: FrameGap,
 ): LayoutId {
   return (
     ([chosen, "col2"] as const).find((layout) =>
-      columnsFit(layout, width, frameGap),
+      layoutFits(layout, size, frameGap),
     ) ?? "one"
   );
 }
+
+// Mức thấp nhất của một hàng xếp chồng khi hai hàng chia nhau `height` px.
+const rowMinimum = (height: number) =>
+  Math.max(STACK_MIN, Math.ceil(height * ROW_MIN_SHARE));
 
 type RatiosByLayout = Readonly<Partial<Record<LayoutId, LayoutRatios>>>;
 
@@ -171,7 +196,7 @@ function measure(
     rows: divide(
       rows,
       height,
-      rows.map(() => (rows.length > 1 ? height * ROW_MIN_SHARE : 0)),
+      rows.map(() => (rows.length > 1 ? rowMinimum(height) : 0)),
     ),
   };
 }
@@ -185,7 +210,7 @@ function gripRange(
   const before = sizes[index] ?? 0;
   const pair = before + (sizes[index + 1] ?? 0);
   if (axis === "rows") {
-    const least = Math.ceil(sum(sizes) * ROW_MIN_SHARE);
+    const least = rowMinimum(sum(sizes));
     return [least, pair - least];
   }
   const others = sizes.filter((_, at) => at !== index && at !== index + 1);
@@ -204,7 +229,7 @@ export function placeFrames(
   size: Size,
   frameGap: FrameGap,
 ): Placement {
-  const layout = effectiveLayout(chosen, size.width, frameGap);
+  const layout = effectiveLayout(chosen, size, frameGap);
   const ratios = ratiosByLayout[layout] ?? INITIAL_RATIOS[layout];
   const { columns, rows } = measure(layout, size, frameGap, ratios);
   // Một khung chiếm cả vùng, không lề ở cả hai kiểu khoảng cách.

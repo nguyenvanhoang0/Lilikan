@@ -13,8 +13,9 @@ export interface PaletteCommand {
   shortcut?: string;
   // Lệnh đổi dữ liệu của kho: mờ khi kho chỉ đọc.
   writes: boolean;
-  // Mã `[feature]` của danh_muc_ma.toml; tắt tính năng thì lệnh không hiện. `null` là lệnh luôn có.
-  feature: string | null;
+  // Mã `[feature]` của danh_muc_ma.toml (một hoặc nhiều); tắt một mã bất kỳ thì lệnh không hiện.
+  // `null` là lệnh luôn có.
+  feature: string | readonly string[] | null;
 }
 
 type Entry = readonly [name: string, options?: Partial<Options>];
@@ -106,7 +107,7 @@ export const COMMANDS: readonly PaletteCommand[] = [
     ["close", { shortcut: "Ctrl+W" }],
     ["rename", { writes: true }],
     ["timeline", { feature: "tl.lin" }],
-    ["wiki_timeline", { feature: "tl.lin" }],
+    ["wiki_timeline", { feature: ["wiki.prof", "tl.lin"] }],
     ["propositions", { feature: "wiki.prop" }],
     ["relations", { feature: "wiki.rel" }],
   ]),
@@ -135,7 +136,9 @@ export function availableCommands(
   commands: readonly PaletteCommand[],
   disabledFeatures: readonly string[],
 ): PaletteCommand[] {
-  return commands.filter(
-    ({ feature }) => feature === null || !disabledFeatures.includes(feature),
-  );
+  return commands.filter(({ feature }) => {
+    if (feature === null) return true;
+    const required = typeof feature === "string" ? [feature] : feature;
+    return required.every((code) => !disabledFeatures.includes(code));
+  });
 }

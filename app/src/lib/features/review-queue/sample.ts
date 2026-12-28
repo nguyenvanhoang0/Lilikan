@@ -51,10 +51,10 @@ const FINDINGS: readonly ReviewFinding[] = [
     dedupe_key: "dup:ong-sau",
     title: "Hai hồ sơ cùng tên Ông Sáu",
     subject: "Hồ sơ Wiki · Quyển 2",
-    source_label: "Kiểm tra · Có thể trùng",
+    source_label: "Wiki · Có thể trùng",
     need: "review",
     action: "So hồ sơ",
-    place: "Kiểm tra › Có thể trùng",
+    place: "Wiki › Có thể trùng",
     guide: "Ông Sáu · Mùa gió chướng. Mở lượt so hai hồ sơ đang đề xuất.",
   },
   {
@@ -125,10 +125,10 @@ const STALE_FINDING: ReviewFinding = {
   dedupe_key: "dup:sau-lai-do",
   title: "Hai hồ sơ có thể trùng: Ông Sáu và Sáu lái đò",
   subject: "Hồ sơ Wiki · Quyển 2",
-  source_label: "Kiểm tra · Có thể trùng",
+  source_label: "Wiki · Có thể trùng",
   need: "review",
   action: "So hồ sơ",
-  place: "Kiểm tra › Có thể trùng",
+  place: "Wiki › Có thể trùng",
   guide: "Hồ sơ Sáu lái đò đã được sửa sau khi việc này vào danh sách.",
 };
 

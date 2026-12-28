@@ -4,6 +4,9 @@ fn reconcile(mode: &str) {
     reconcile_choice(mode, false)
 }
 fn reconcile_choice(mode: &str, explicit: bool) {
+    reconcile_choice_with(mode, explicit, false)
+}
+fn reconcile_choice_with(mode: &str, explicit: bool, unkept_edit: bool) {
     let both = mode.starts_with("both");
     let change_source = mode.strip_prefix("both_");
     let edit = mode.strip_prefix("edit_");
@@ -185,9 +188,37 @@ fn reconcile_choice(mode: &str, explicit: bool) {
                 .unwrap()
             };
             let before = snapshot();
-            let err = round_one::apply(&dest, &p, Uuid::new_v4(), &decisions).unwrap_err();
-            assert_eq!(err.code, "conflict.state");
-            assert_eq!(before, snapshot());
+            if matches!(change, "binding" | "part") && !unkept_edit {
+                // Quyết định TL · P-A62: khi Doc được giữ, khác số lần gắn của cùng neo không phải khác nhau.
+                import(&dest, &p, &decisions);
+                assert_eq!(before, snapshot());
+            } else {
+                let target_decisions = if unkept_edit {
+                    [
+                        (
+                            if explicit { t.doc_id.0 } else { chapter.0 },
+                            ImportDecision::TakeIncoming,
+                        ),
+                        (c.f.story.0, ImportDecision::KeepLocal),
+                    ]
+                } else {
+                    decisions
+                };
+                let err =
+                    round_one::apply(&dest, &p, Uuid::new_v4(), &target_decisions).unwrap_err();
+                assert_eq!(err.code, "conflict.state");
+                if unkept_edit {
+                    assert!(
+                        err.detail
+                            .as_deref()
+                            .unwrap_or("")
+                            .contains("Module record differs"),
+                        "unexpected detail: {:?}",
+                        err.detail
+                    );
+                }
+                assert_eq!(before, snapshot());
+            }
             return;
         }
         if i == 1
@@ -221,9 +252,14 @@ fn reconcile_choice(mode: &str, explicit: bool) {
                 .unwrap()
             };
             let before = snapshot();
-            let err = round_one::apply(&dest, &p, Uuid::new_v4(), &decisions).unwrap_err();
-            assert_eq!(err.code, "conflict.state");
-            assert_eq!(before, snapshot());
+            if change == "trace" {
+                import(&dest, &p, &decisions);
+                assert_eq!(before, snapshot());
+            } else {
+                let err = round_one::apply(&dest, &p, Uuid::new_v4(), &decisions).unwrap_err();
+                assert_eq!(err.code, "conflict.state");
+                assert_eq!(before, snapshot());
+            }
             return;
         }
         import(&dest, &p, &decisions);
@@ -417,6 +453,16 @@ fn source_pair_edits() {
     for explicit in [false, true] {
         for mode in ["both_binding", "both_unlink", "both_kind", "both_part"] {
             reconcile_choice(mode, explicit);
+        }
+    }
+}
+
+// Quyết định TL · P-A62: giữ phép kiểm conflict.state cũ cho both_binding và both_part khi không giữ Doc.
+#[test]
+fn source_pair_edits_unkept_doc() {
+    for explicit in [false, true] {
+        for mode in ["both_binding", "both_part"] {
+            reconcile_choice_with(mode, explicit, true);
         }
     }
 }

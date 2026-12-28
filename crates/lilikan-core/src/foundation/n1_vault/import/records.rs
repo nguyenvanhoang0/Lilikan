@@ -138,16 +138,49 @@ tables! {
         "route_flag" => Table::new("route_flags"),
         "route_edge" => Table::new("route_edges"),
         "route_merge" => Table::new("route_merges"),
-        "story_received_default" => Table::new("story_received_defaults"),
-        "scope_setting" => Table::new("scope_settings"),
-        "module_preference" => Table::new("module_preferences"),
-        "feature_override" => Table::new("feature_overrides"),
-        "policy_rule" => Table::new("policy_rules"),
+        "story_received_default" => Table {
+            name: "story_received_defaults",
+            aliases: &[],
+            metadata: &["received_utc_ms"],
+        },
+        "scope_setting" => Table {
+            name: "scope_settings",
+            aliases: &[],
+            metadata: &["updated_utc_ms"],
+        },
+        "module_preference" => Table {
+            name: "module_preferences",
+            aliases: &[],
+            metadata: &["updated_utc_ms"],
+        },
+        "feature_override" => Table {
+            name: "feature_overrides",
+            aliases: &[],
+            metadata: &["updated_utc_ms"],
+        },
+        "policy_rule" => Table {
+            name: "policy_rules",
+            aliases: &[],
+            metadata: &["updated_utc_ms"],
+        },
         "policy_exception" => Table::new("policy_exceptions"),
         "kit_apply" => Table::new("kit_applies"),
         "archive_op" => Table::new("archive_ops"),
         "archive_op_item" => Table::new("archive_op_items"),
         "chapter_note" => Table::id("chapter_notes", &[("id", "note_id")]),
+}
+
+pub(super) fn is_config_kind(kind: &str) -> bool {
+    matches!(
+        kind,
+        "story_received_default"
+            | "scope_setting"
+            | "module_preference"
+            | "feature_override"
+            | "policy_rule"
+            | "policy_exception"
+            | "kit_apply"
+    )
 }
 
 #[derive(Default)]
@@ -193,6 +226,8 @@ impl CompareRows {
         let mut full_values = Vec::new();
         let mut where_primary = Vec::new();
         let mut where_full = Vec::new();
+        let mut json_selects = Vec::new();
+        let mut json_expected = Vec::new();
         for (name, value) in fields {
             if matches!(name.as_str(), "kind" | "codec_version")
                 || table.metadata.contains(&name.as_str())
@@ -208,6 +243,11 @@ impl CompareRows {
             let column = columns
                 .get(name)
                 .ok_or_else(|| unreadable(format!("Unsupported field {}.{name}", table.name)))?;
+            if !column.primary && column.sql_type == "TEXT" && matches!(name, "value" | "kit") {
+                json_selects.push(quote(name));
+                json_expected.push(value);
+                continue;
+            }
             let sql_value = sqlite_value(table.name, name, &column.sql_type, value)?;
             let predicate = format!("{} IS ?", quote(name));
             if column.primary {
@@ -229,8 +269,13 @@ impl CompareRows {
         } else {
             where_full.join(" AND ")
         };
+        let extra = if json_selects.is_empty() {
+            String::new()
+        } else {
+            format!(", {}", json_selects.join(", "))
+        };
         let stmt = format!(
-            "SELECT {exact} FROM {} WHERE {}",
+            "SELECT {exact}{extra} FROM {} WHERE {}",
             quote(table.name),
             where_primary.join(" AND ")
         );
@@ -239,7 +284,20 @@ impl CompareRows {
         let mut rows = query.query(params_from_iter(full_values))?;
         let state = match rows.next()? {
             None => Match::New,
-            Some(row) if row.get::<_, bool>(0)? => Match::Same,
+            Some(row) if row.get::<_, bool>(0)? => {
+                let json_same = json_expected.iter().enumerate().all(|(idx, expected)| {
+                    row.get::<_, Option<String>>(idx + 1)
+                        .ok()
+                        .flatten()
+                        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+                        .is_some_and(|parsed| parsed == **expected)
+                });
+                if json_same {
+                    Match::Same
+                } else {
+                    Match::Different
+                }
+            }
             Some(_) => Match::Different,
         };
         let state = if kind == "asset" && state == Match::Same {
@@ -379,6 +437,24 @@ pub(super) fn load(
         }
     }
     Ok(())
+}
+
+pub(super) fn replace(rows: &mut RestoreRows<'_>, record: &Value) -> Result<(), AppError> {
+    let kind = text(record, "kind")?;
+    if !configuration::replace_record(rows, kind, record)? {
+        return Err(unreadable(format!("Unsupported config record: {kind}")));
+    }
+    Ok(())
+}
+
+pub(super) fn undo_kit_applies(
+    tx: &Transaction<'_>,
+    target_id: Uuid,
+    target_kind: &str,
+    keep_apply_ids: &std::collections::BTreeSet<Uuid>,
+    undone_utc_ms: UtcMs,
+) -> Result<usize, AppError> {
+    configuration::undo_kit_applies(tx, target_id, target_kind, keep_apply_ids, undone_utc_ms)
 }
 
 fn finish_object(

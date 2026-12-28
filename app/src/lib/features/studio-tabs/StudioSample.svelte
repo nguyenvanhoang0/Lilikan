@@ -1,5 +1,6 @@
 <!-- Soạn thảo nhiều tab trên dữ liệu mẫu (phiếu P-B63), xem ở `#/p/studio`. -->
 <script lang="ts">
+  import { tick } from "svelte";
   import { featureViews, type FeatureViewProps } from "../../shell/registry";
   import { viewState } from "../../shell/view-state";
   import SampleTimeline from "./SampleTimeline.svelte";
@@ -8,7 +9,7 @@
   import SampleDocBody from "./SampleDocBody.svelte";
   import type { StudioPageEntry, StudioView } from "./sources";
   import StudioTabs from "./StudioTabs.svelte";
-  import type { Frame, SpaceChange, Workspace } from "./tabs";
+  import type { Frame, NewFrame, SpaceChange, Workspace } from "./tabs";
 
   // Bản mẫu chỉ có tình huống bình thường; mã đang chọn ghi ra thuộc tính để công cụ xem đọc được.
   let { params }: FeatureViewProps = $props();
@@ -53,6 +54,20 @@
   let windowWidth = $state(0);
   let top = $state(0);
 
+  let studio = $state<{
+    requestFrame(doc: NewFrame, from: "address"): void;
+  }>();
+  // `?open=<docId>` gọi cửa vào của khung phụ (phiếu P-B99), một lần mỗi khi giá trị đổi; ID lạ thì bỏ qua.
+  const openId = $derived(params.get("open"));
+
+  $effect(() => {
+    const doc = documents.find(({ docId }) => docId === openId);
+    if (!studio || !doc) return;
+    const target = studio;
+    // Chờ `top` vào CSS để vùng khung có đúng chiều cao.
+    void tick().then(() => target.requestFrame(doc, "address"));
+  });
+
   // Khung xem của vỏ chỉ có chiều cao tối thiểu; Soạn thảo cần chiều cao cố định để từng khung tự cuộn.
   // Thanh chọn tình huống phía trên có thể xuống dòng khi cửa sổ đổi bề rộng.
   $effect(() => {
@@ -71,6 +86,7 @@
   style:--top={`${top}px`}
 >
   <StudioTabs
+    bind:this={studio}
     {space}
     onspace={(next: Workspace) => (space = next)}
     request={apply}

@@ -178,6 +178,7 @@ function positions(request: ExportRequest): number[] {
 export function exportResult(request: ExportRequest): ExportResult {
   return {
     directory: request.directory,
+    count: positions(request).length,
     files: positions(request).map(
       (position) =>
         `${String(position).padStart(3, "0")}-${chapterTitle(position)}.md`,
@@ -192,7 +193,7 @@ export function exportName(request: ExportRequest): string {
     return VOLUMES.find(({ id }) => id === request.entry_id)?.name ?? "";
   if (request.scope === "chapter")
     return (
-      story?.chapters.find(({ id }) => id === request.entry_id)?.label ?? ""
+      story?.chapters?.find(({ id }) => id === request.entry_id)?.label ?? ""
     );
   return story?.label ?? "";
 }

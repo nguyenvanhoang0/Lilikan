@@ -9,6 +9,7 @@ export default [
     place: "page",
     titleKey: "wiki_usage.title",
     order: 22,
+    needsParams: true,
     component: WikiUsageSample,
   },
 ] satisfies readonly FeatureView[];

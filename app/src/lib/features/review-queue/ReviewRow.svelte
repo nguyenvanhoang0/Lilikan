@@ -3,7 +3,12 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
-  import { commandsFor, type ReviewCommand, type ReviewItem } from "./queue";
+  import {
+    commandsFor,
+    mayBeIntended,
+    type ReviewCommand,
+    type ReviewItem,
+  } from "./queue";
 
   interface Props {
     item: ReviewItem;
@@ -29,7 +34,11 @@
   const commands = $derived(
     commandsFor(item.state).map((id) => ({
       id,
-      label: t(`review_queue.command.${id}`),
+      label: t(
+        id === "dismiss" && mayBeIntended(item.source_part)
+          ? "review_queue.command.dismiss_intended"
+          : `review_queue.command.${id}`,
+      ),
       disabled: readOnly,
     })),
   );

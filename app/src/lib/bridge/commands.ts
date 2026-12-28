@@ -5,17 +5,30 @@ import {
   cfgActivityMark,
   cfgDiagMark,
   cfgIncidentGet,
+  cfgScopeGet,
   edDocCreate,
   edDocOpen,
   edDocRename,
   edDocSave,
   edResumeGet,
   edResumeSet,
+  jourSessionList,
+  jourNoteList,
+  jourMilestoneList,
+  jourMilestoneCreate,
+  jourMilestoneRename,
+  jourMilestoneHiddenSet,
+  jourPinList,
+  jourPinAdd,
+  jourPinRemove,
   libChapterCreate,
   libChapterList,
+  libChapterMove,
   libChapterUpdate,
   libDocPlaceGet,
   libDraftList,
+  libDraftMove,
+  libDraftToChapter,
   libImageImport,
   libImageList,
   libImageRead,
@@ -23,6 +36,8 @@ import {
   libStoryCreate,
   libStoryGet,
   libStoryUpdate,
+  libVolumeCreate,
+  libVolumeDelete,
   libVolumeUpdate,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
@@ -52,12 +67,26 @@ export interface WritingCommands {
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
+  readonly libChapterMove: typeof libChapterMove;
+  readonly jourSessionList: typeof jourSessionList;
+  readonly jourNoteList: typeof jourNoteList;
+  readonly jourMilestoneList: typeof jourMilestoneList;
+  readonly jourMilestoneCreate: typeof jourMilestoneCreate;
+  readonly jourMilestoneRename: typeof jourMilestoneRename;
+  readonly jourMilestoneHiddenSet: typeof jourMilestoneHiddenSet;
+  readonly jourPinList: typeof jourPinList;
+  readonly jourPinAdd: typeof jourPinAdd;
+  readonly jourPinRemove: typeof jourPinRemove;
   readonly libChapterCreate: typeof libChapterCreate;
   readonly libStoryUpdate: typeof libStoryUpdate;
+  readonly libVolumeCreate: typeof libVolumeCreate;
+  readonly libVolumeDelete: typeof libVolumeDelete;
   readonly libVolumeUpdate: typeof libVolumeUpdate;
   readonly libChapterUpdate: typeof libChapterUpdate;
   readonly libDocPlaceGet: typeof libDocPlaceGet;
   readonly libDraftList: typeof libDraftList;
+  readonly libDraftMove: typeof libDraftMove;
+  readonly libDraftToChapter: typeof libDraftToChapter;
   readonly libImageImport: typeof libImageImport;
   readonly libImageList: typeof libImageList;
   readonly libImageRead: typeof libImageRead;
@@ -70,6 +99,7 @@ export interface WritingCommands {
   readonly cfgDiagMark: typeof cfgDiagMark;
   readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
+  readonly cfgScopeGet: typeof cfgScopeGet;
 }
 
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
@@ -85,12 +115,26 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libStoryGet,
   libStoryCreate,
   libChapterList,
+  libChapterMove,
+  jourSessionList,
+  jourNoteList,
+  jourMilestoneList,
+  jourMilestoneCreate,
+  jourMilestoneRename,
+  jourMilestoneHiddenSet,
+  jourPinList,
+  jourPinAdd,
+  jourPinRemove,
   libChapterCreate,
   libStoryUpdate,
+  libVolumeCreate,
+  libVolumeDelete,
   libVolumeUpdate,
   libChapterUpdate,
   libDocPlaceGet,
   libDraftList,
+  libDraftMove,
+  libDraftToChapter,
   libImageImport,
   libImageList,
   libImageRead,
@@ -103,4 +147,5 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgDiagMark,
   cfgIncidentGet,
   cfgActivityMark,
+  cfgScopeGet,
 };

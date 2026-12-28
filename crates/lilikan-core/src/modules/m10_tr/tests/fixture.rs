@@ -160,18 +160,52 @@ impl Fixture {
             .unwrap()
     }
 
+    /// Đóng rồi mở lại cùng thư mục kho.
+    pub(super) fn reopen(self) -> Self {
+        let Self {
+            vault,
+            editor,
+            story_id,
+            context_id,
+            chapter_id,
+            vi_doc,
+            en_doc,
+            directory,
+        } = self;
+        drop(editor);
+        drop(vault);
+        let vault = Vault::open(&directory.0).unwrap();
+        Self {
+            editor: Editor::new(vault.clone()),
+            vault,
+            story_id,
+            context_id,
+            chapter_id,
+            vi_doc,
+            en_doc,
+            directory,
+        }
+    }
+
     pub(super) fn save(&self, doc_id: DocId, text: &str) -> Uuid {
+        self.save_as(doc_id, text, SaveKind::Manual)
+    }
+
+    pub(super) fn save_as(&self, doc_id: DocId, text: &str, save_kind: SaveKind) -> Uuid {
         let target = self.target(doc_id);
         let opened = self.open(doc_id);
         let edit_token = self
             .editor
             .acquire_edit_rights(target, "translation-test")
             .unwrap();
-        self.editor.ed_doc_save(EdDocSaveReq {
+        let saved = self.editor.ed_doc_save(EdDocSaveReq {
             op_id: OpId::new(), target, pane_id: "translation-test".into(), edit_token,
-            expected_rev: opened.revision_id, save_kind: SaveKind::Manual,
+            expected_rev: opened.revision_id, save_kind,
             content: json!({"type":"doc","content":[{"type":"paragraph","content":[{"type":"text","text":text}]}]}),
-        }).unwrap().revision_id
+        }).unwrap();
+        // Trả quyền để ca kế sửa được Doc ở phía kia.
+        self.editor.release_edit_rights(edit_token).unwrap();
+        saved.revision_id
     }
 
     fn target(&self, doc_id: DocId) -> DocTarget {

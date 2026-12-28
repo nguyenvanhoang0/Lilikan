@@ -32,16 +32,12 @@
   ];
   const NO_MATCH_QUERY = "đèn kéo quân";
   const OFF_FEATURES = ["tl.lin"];
-  // Màn `page` cần tham số trong tuyến nên không mở trống được. Sổ đăng ký chưa ghi điều này.
-  const NEEDS_PARAMS = ["wiki-profile", "wiki-usage"];
 
   const situation = $derived(viewState(params));
 
   const views = featureViews().filter(
-    ({ id }) =>
-      id !== "command-palette" &&
-      !id.startsWith("demo-") &&
-      !NEEDS_PARAMS.includes(id),
+    ({ id, needsParams }) =>
+      id !== "command-palette" && !id.startsWith("demo-") && !needsParams,
   );
   const commands = $derived(
     availableCommands(

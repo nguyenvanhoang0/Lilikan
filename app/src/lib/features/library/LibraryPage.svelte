@@ -7,6 +7,7 @@
   import { newOpId } from "../../bridge/commands";
   import type { ContextId } from "../../types/gen/ContextId";
   import type { DocTarget } from "../../types/gen/DocTarget";
+  import type { Draft } from "../../types/gen/Draft";
   import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
@@ -17,6 +18,7 @@
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import LoadError from "./LoadError.svelte";
+  import type { DraftRef } from "./draft-moves";
   import DraftList from "./DraftList.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import { serialReader } from "./serial-reader";
@@ -40,6 +42,8 @@
     docHref: (target: DocTarget) => string;
     // Tạo bản thảo độc lập rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
     newDraft: () => void;
+    // Mở hộp «Đưa vào Truyện»; `onchanged` chạy sau khi hộp đóng mà có thay đổi (phiếu P-B60).
+    moveDraft: (draft: DraftRef, onchanged: (moved: boolean) => void) => void;
     creatingDraft: boolean;
     readOnly: boolean;
     // Các nhóm khác của Thư viện, hiện thành dải tab dưới Kệ (phiếu P-B62); rỗng thì không có dải.
@@ -61,6 +65,7 @@
     openStory,
     docHref,
     newDraft,
+    moveDraft,
     creatingDraft,
     readOnly,
     groups,
@@ -79,6 +84,11 @@
   // che Kệ.
   let drafts = $state.raw<LibDraftListRes | null>(null);
   let draftsError = $state.raw<unknown>(null);
+  // Bản thảo vừa dời đi: đọc lại từ lượt đầu, dựng lại danh sách để bỏ các dòng «Hiện thêm», rồi focus về chỗ đó.
+  let draftsStale = false;
+  let draftsRead = $state(0);
+  let draftFocus: number | null = null;
+  let draftList = $state<{ focusRow(index: number): boolean }>();
   // `op_id` của lượt tạo Truyện chưa có kết quả, gửi lại khi bấm lại (MHT-06); xong thì bỏ.
   let storyOp: OpId | null = null;
   let creating = $state(false);
@@ -115,9 +125,14 @@
         const loaded = await readDrafts(result.library_context_id);
         if (!current) return;
         ({ drafts, error: draftsError } = loaded);
+        if (draftsStale) {
+          draftsStale = false;
+          draftsRead += 1;
+        }
         shelf = result;
         onready?.();
         void restore();
+        void returnToDraft();
       },
       (received: unknown) => {
         if (current) {
@@ -134,13 +149,31 @@
   async function readDrafts(
     context_id: ContextId | null,
   ): Promise<{ drafts: LibDraftListRes | null; error: unknown }> {
-    if (drafts !== null || context_id === null) return { drafts, error: null };
+    if ((drafts !== null && !draftsStale) || context_id === null)
+      return { drafts, error: null };
     try {
       const home = { context_id, volume_id: null };
       return { drafts: await library.listDrafts(home, 0), error: null };
     } catch (received) {
       return { drafts: null, error: received };
     }
+  }
+
+  // Có Truyện mới tạo trong hộp thì Kệ cũng phải đọc lại, kể cả khi đã Hủy lượt dời.
+  function draftsChanged(moved: boolean, index: number) {
+    if (moved) {
+      draftsStale = true;
+      draftFocus = index;
+    }
+    attempt += 1;
+  }
+
+  async function returnToDraft() {
+    const index = draftFocus;
+    if (index === null) return;
+    draftFocus = null;
+    await tick();
+    if (!draftList?.focusRow(index)) title?.focus();
   }
 
   // Chạy sau khi danh sách đúng trang đã dựng: trả focus về thẻ vừa mở, đặt thẻ về đúng khoảng cách
@@ -343,13 +376,25 @@
   {@const context_id = shelf?.library_context_id}
   {#if drafts !== null && context_id}
     <p class="muted about">{t("library.draft.about")}</p>
-    <DraftList
-      {library}
-      home={{ context_id, volume_id: null }}
-      first={drafts}
-      {docHref}
-      note={t("library.draft.outside_story")}
-    />
+    {#key draftsRead}
+      <DraftList
+        bind:this={draftList}
+        {library}
+        home={{ context_id, volume_id: null }}
+        first={drafts}
+        {docHref}
+        note={t("library.draft.outside_story")}
+        action={{
+          label: t("library.move.open"),
+          locked: readOnly,
+          run: ({ doc_id, title }: Draft, index: number) =>
+            moveDraft(
+              { target: { context_id, doc_id }, title },
+              (moved: boolean) => draftsChanged(moved, index),
+            ),
+        }}
+      />
+    {/key}
   {/if}
 {/snippet}
 

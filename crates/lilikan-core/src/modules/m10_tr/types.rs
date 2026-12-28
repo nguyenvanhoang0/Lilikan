@@ -4,7 +4,10 @@ use serde::{Deserialize, Deserializer, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
-use crate::common::id::{ContextId, DocId, OpId};
+use crate::common::{
+    UtcMs,
+    id::{ContextId, DocId, OpId},
+};
 
 /// Nguồn ngoài do tác giả ghi lại để tham chiếu.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
@@ -63,7 +66,30 @@ pub struct SourceVersion {
     pub label: Option<String>,
 }
 
+/// Yêu cầu ghi lượt rà theo đúng hai mốc tác giả đang xem. `op_id` thành ID lượt rà.
+#[derive(Debug)]
+pub struct RecordReviewReq {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub translated_version_id: Uuid,
+    pub source_revision_id: Uuid,
+    pub translated_revision_id: Uuid,
+}
+
+/// Lượt rà mới nhất của liên kết đang hiệu lực. `translation_changed` báo riêng việc bản dịch
+/// có mốc mới sau lượt rà, không làm thành `needs_review`.
+#[derive(Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct SourceReview {
+    pub review_id: Uuid,
+    pub source_revision_id: Uuid,
+    pub translated_revision_id: Uuid,
+    pub reviewed_utc_ms: UtcMs,
+    pub translation_changed: bool,
+}
+
 /// Nguồn hiệu lực trong ngữ cảnh đang đọc. Nguồn ngoài để trống phiên bản nguồn và trạng thái.
+/// `status` so với mốc nguồn của lượt rà mới nhất, chưa rà thì với mốc đã liên kết.
 #[derive(Debug, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct ActiveSource {
@@ -71,6 +97,7 @@ pub struct ActiveSource {
     pub reference: SourceReference,
     pub version: Option<SourceVersion>,
     pub status: Option<SourceStatus>,
+    pub review: Option<SourceReview>,
 }
 
 /// Một phiên bản của Doc dịch, kể cả khi chưa được gắn nguồn.

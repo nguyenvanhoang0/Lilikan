@@ -49,11 +49,11 @@ test("minimum_frame_area_matches_contract_table", () => {
     ["line", 881, 1202],
   ]) {
     for (const layout of ["col2", "main2", "top2"]) {
-      assert.equal(m.effectiveLayout(layout, two, gap), layout);
-      assert.equal(m.effectiveLayout(layout, two - 1, gap), "one");
+      assert.equal(m.effectiveLayout(layout, size(two), gap), layout);
+      assert.equal(m.effectiveLayout(layout, size(two - 1), gap), "one");
     }
-    assert.equal(m.effectiveLayout("col3", three, gap), "col3");
-    assert.equal(m.effectiveLayout("col3", three - 1, gap), "col2");
+    assert.equal(m.effectiveLayout("col3", size(three), gap), "col3");
+    assert.equal(m.effectiveLayout("col3", size(three - 1), gap), "col2");
   }
 });
 
@@ -173,24 +173,91 @@ test("grip_reports_percent_and_limits", () => {
   assert.equal(grip.rect.width, 16);
 });
 
-test("stacked_rows_keep_one_fifth_of_divisible_height", () => {
-  // 500 px chia được: vùng cao 548 px trừ hai lề và một khe 16 px.
-  const area = { width: 1344, height: 548 };
-  for (const [change, expected] of [
-    [{ delta: -900 }, 100],
-    [{ delta: 900 }, 400],
-    [{ share: -0.9 }, 100],
+// P-B99: hàng thấp nhất 240 px; mức 20 % chỉ còn tác dụng khi phần chia được cao hơn 1.200 px.
+test("stacked_rows_keep_240_px_or_one_fifth_when_higher", () => {
+  for (const [height, least] of [
+    [548, 240],
+    [528, 240],
+    [1248, 240],
+    [1548, 300],
   ]) {
-    const ratios = m.moveGrip(
-      "main2",
-      {},
-      area,
-      "gap",
-      { axis: "rows", index: 0 },
-      change,
-    );
-    assert.deepEqual(ratios.rows, [expected, 500 - expected]);
-    const placed = m.placeFrames("main2", { main2: ratios }, area, "gap");
-    assert.equal(placed.cells[1].height, expected);
+    const total = height - 48;
+    const area = { width: 1344, height };
+    for (const [change, upper] of [
+      [{ delta: -2000 }, least],
+      [{ delta: 2000 }, total - least],
+      [{ share: -0.9 }, least],
+    ]) {
+      const ratios = m.moveGrip(
+        "main2",
+        {},
+        area,
+        "gap",
+        { axis: "rows", index: 0 },
+        change,
+      );
+      // Cao đúng 528 px thì hai hàng đã ở mức thấp nhất, khe không dời được.
+      if (total === 2 * least) {
+        assert.equal(ratios, null);
+        continue;
+      }
+      assert.deepEqual(ratios.rows, [upper, total - upper]);
+      const placed = m.placeFrames("main2", { main2: ratios }, area, "gap");
+      assert.equal(placed.cells[1].height, upper);
+    }
   }
+});
+
+test("layout_fits_at_exact_width_and_height", () => {
+  for (const [gap, layout, width, height] of [
+    ["gap", "col2", 928, 1],
+    ["gap", "main2", 928, 528],
+    ["gap", "top2", 928, 528],
+    ["gap", "col3", 1264, 1],
+    ["line", "col2", 881, 1],
+    ["line", "main2", 881, 481],
+    ["line", "top2", 881, 481],
+    ["line", "col3", 1202, 1],
+  ]) {
+    const name = `${layout} ${gap}`;
+    assert.equal(m.layoutFits(layout, { width, height }, gap), true, name);
+    assert.equal(
+      m.layoutFits(layout, { width: width - 1, height }, gap),
+      false,
+      name,
+    );
+    if (height > 1) {
+      assert.equal(
+        m.layoutFits(layout, { width, height: height - 1 }, gap),
+        false,
+        name,
+      );
+    }
+  }
+  assert.equal(m.layoutFits("one", { width: 1, height: 1 }, "gap"), true);
+});
+
+test("stacked_layouts_fall_to_two_columns_when_too_low", () => {
+  const cellsAt = (layout, height) =>
+    m.placeFrames(layout, {}, { width: 1344, height }, "gap");
+  for (const layout of ["main2", "top2"]) {
+    assert.equal(cellsAt(layout, 527).layout, "col2");
+    const placed = cellsAt(layout, 528);
+    assert.equal(placed.layout, layout);
+    assert.ok(placed.cells.every((cell) => cell.height >= 240));
+  }
+  // Kéo lệch hàng ở cửa sổ cao rồi hạ thấp: hàng nhỏ vẫn giữ 240 px.
+  const ratios = { main2: { columns: [3, 2], rows: [1, 4] } };
+  const low = m.placeFrames(
+    "main2",
+    ratios,
+    { width: 1344, height: 548 },
+    "gap",
+  );
+  assert.deepEqual(
+    low.cells.slice(1).map((cell) => cell.height),
+    [240, 260],
+  );
+  // Cột không có hàng chồng thì chiều cao không ảnh hưởng.
+  assert.equal(cellsAt("col3", 200).layout, "col3");
 });

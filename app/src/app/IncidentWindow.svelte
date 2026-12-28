@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { t } from "../lib/i18n/translate";
   import Button from "../lib/ui/basic/Button.svelte";
+  import LogoMark from "./LogoMark.svelte";
 
   interface Props {
     kind: "crash" | "unresponsive";
@@ -52,7 +53,7 @@
   aria-describedby="incident-body incident-detail"
 >
   <header class="frame">
-    <span class="mark" aria-hidden="true">L<i></i></span>
+    <span class="mark" aria-hidden="true"><LogoMark size={16} /></span>
     <span>{t("incident.window.title")}</span>
     <button
       class="close"
@@ -136,22 +137,13 @@
   }
 
   .mark {
-    position: relative;
-    inline-size: var(--line-height-body);
-    border-radius: var(--radius-control);
+    box-sizing: border-box;
+    inline-size: 22px;
+    block-size: 22px;
+    border: var(--border-width) solid var(--color-logo-line);
+    border-radius: 7px;
     background: var(--color-logo-bg);
     color: var(--color-logo-text);
-    font: var(--font-size-heading) var(--font-writing);
-  }
-
-  .mark i {
-    position: absolute;
-    inset-inline-end: var(--space-1);
-    inset-block-end: var(--space-1);
-    inline-size: var(--space-1);
-    aspect-ratio: 1;
-    border-radius: var(--radius-pill);
-    background: var(--color-warm);
   }
 
   button {

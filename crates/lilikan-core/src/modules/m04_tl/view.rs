@@ -77,7 +77,7 @@ pub fn read_timeline(vault: &Vault, key: TimelineKey) -> Result<TimelineView, Ap
     })
 }
 
-fn read_member_arcs(
+pub(super) fn read_member_arcs(
     conn: &Connection,
     context: ContextId,
 ) -> Result<HashMap<Uuid, Vec<Uuid>>, AppError> {
@@ -114,7 +114,7 @@ fn read_arcs(conn: &Connection, context: ContextId) -> Result<Vec<Arc>, AppError
         .collect::<Result<_, _>>()?)
 }
 
-fn read_planned(
+pub(super) fn read_planned(
     conn: &Connection,
     timeline: &Timeline,
     member_arcs: &mut HashMap<Uuid, Vec<Uuid>>,

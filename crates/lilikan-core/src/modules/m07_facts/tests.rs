@@ -37,7 +37,11 @@ impl TestWorkspace {
     }
 
     fn open_m7_0001(&self) -> Vault {
-        open_with_workspace_migrations_through(self.path(), "m07_moc", 1).unwrap()
+        self.open_m7_through(1)
+    }
+
+    fn open_m7_through(&self, sequence: i64) -> Vault {
+        open_with_workspace_migrations_through(self.path(), "m07_moc", sequence).unwrap()
     }
 
     fn snapshot(&self) -> Connection {

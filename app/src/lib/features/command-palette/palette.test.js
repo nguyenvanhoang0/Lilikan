@@ -80,7 +80,12 @@ test("every command has a unique code, its texts and a known feature", () => {
   for (const { labelKey, menuKey, feature } of COMMANDS) {
     assert.ok(MESSAGES[labelKey], labelKey);
     assert.ok(MESSAGES[menuKey], menuKey);
-    if (feature !== null) assert.ok(features.includes(`"${feature}"`), feature);
+    if (feature !== null) {
+      const required = Array.isArray(feature) ? feature : [feature];
+      for (const code of required) {
+        assert.ok(features.includes(`"${code}"`), code);
+      }
+    }
   }
 });
 
@@ -184,6 +189,26 @@ test("a disabled feature removes its commands only", () => {
       "tab.wiki_timeline",
     ],
   );
+});
+
+// Nghiệm thu P-B94: tắt wiki.prof thì «Wiki × Timeline» không hiện, «Timeline» vẫn hiện; tắt tl.lin thì cả hai không hiện.
+test("disabling either wiki.prof or tl.lin hides Wiki × Timeline only as required", () => {
+  const { COMMANDS, availableCommands } = commands;
+  const codes = (disabled) =>
+    availableCommands(COMMANDS, disabled).map(({ code }) => code);
+
+  const withoutWiki = codes(["wiki.prof"]);
+  assert.equal(withoutWiki.includes("tab.wiki_timeline"), false);
+  assert.equal(withoutWiki.includes("tab.timeline"), true);
+
+  const withoutTimeline = codes(["tl.lin"]);
+  assert.equal(withoutTimeline.includes("tab.wiki_timeline"), false);
+  assert.equal(withoutTimeline.includes("tab.timeline"), false);
+
+  const withoutBoth = codes(["wiki.prof", "tl.lin"]);
+  assert.equal(withoutBoth.includes("tab.wiki_timeline"), false);
+  assert.equal(withoutBoth.includes("tab.timeline"), false);
+  assert.equal(withoutBoth.includes("help.feature_library"), true);
 });
 
 test("arrows wrap around both ends", () => {

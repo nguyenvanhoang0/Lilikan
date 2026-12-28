@@ -24,14 +24,15 @@
     onclosed: () => void;
     ondone: (
       outcome: MoveDone,
-      change: { count: number; volume: string; created: boolean },
+      change: { count: number; volume: string },
     ) => void;
   }
 
   let { structure, onmove, onclosed, ondone }: Props = $props();
 
-  // Bản tác giả đang xem; chỉ thay khi bấm «Xem trước lại».
-  let seen = $state.raw(untrack(() => structure));
+  // Bản tác giả đang xem. Vị trí kể đổi thì giữ bản cũ tới khi bấm «Xem trước lại».
+  let held = $state.raw(untrack(() => structure));
+  const seen = $derived(held.rev === structure.rev ? structure : held);
   const outside = $derived(
     seen.chapters.filter((item) => item.volume_id === null),
   );
@@ -76,14 +77,13 @@
   primary={t("structure.gather.submit", { count: ids.length })}
   ready={ids.length > 0}
   stale={seen.rev !== structure.rev}
-  onrefresh={() => (seen = structure)}
+  onrefresh={() => (held = structure)}
   onsubmit={() => onmove(plan.request)}
   {onclosed}
   ondone={(outcome: MoveDone) =>
     ondone(outcome, {
       count: ids.length,
       volume: volumeLabel(seen, volume),
-      created: volume === "new",
     })}
 >
   {#snippet first()}
@@ -118,7 +118,12 @@
     <p class="note">{t("structure.gather.hint")}</p>
   {/snippet}
   {#snippet preview()}
-    <MovePreview {plan} kinds={seen.kinds} {destination} />
+    <MovePreview
+      {plan}
+      kinds={seen.kinds}
+      marksRead={seen.marks_read}
+      {destination}
+    />
   {/snippet}
 </MoveSteps>
 

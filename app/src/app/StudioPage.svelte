@@ -27,6 +27,7 @@
     DocContent,
     DocEditor as DocEditorApi,
   } from "../lib/editor/create-editor";
+  import type { DraftRef } from "../lib/features/library/draft-moves";
   import { draftStandIn, firstLine } from "../lib/features/library/draft-text";
   import LoadError from "../lib/features/library/LoadError.svelte";
   import {
@@ -92,6 +93,13 @@
     libraryHref: string;
     // Trang Truyện hoặc Quyển đã mở Doc; `null` là Thư viện.
     docOpener: { href: string; label: string } | null;
+    // Hai lệnh của bản thảo (phiếu P-B60); `oncreated` chạy sau khi bản thảo đang mở thành Chương.
+    moveDraft: (draft: DraftRef) => void;
+    draftToChapter: (
+      draft: DraftRef,
+      independent: boolean,
+      oncreated: () => void,
+    ) => void;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
   }
@@ -125,6 +133,8 @@
     readOnly,
     libraryHref,
     docOpener,
+    moveDraft,
+    draftToChapter,
     notice,
     onacknowledge,
   }: Props = $props();
@@ -189,6 +199,27 @@
     { id: "copy_plain", label: t("studio.menu.copy_plain") },
     ...(canExport
       ? [{ id: "export_markdown", label: t("studio.menu.export_markdown") }]
+      : []),
+    // Lõi chỉ dời bản thảo ở Thư viện, nên bản thảo đã thuộc Truyện không có «Dời vào Truyện…».
+    ...(place?.kind === "draft" && !searchOpening?.snapshot
+      ? [
+          ...(place.story_id === null
+            ? [
+                {
+                  id: "move_draft",
+                  label: t("studio.menu.move_draft"),
+                  disabled: readOnly,
+                  separatorBefore: true,
+                },
+              ]
+            : []),
+          {
+            id: "draft_to_chapter",
+            label: t("library.promote.open"),
+            disabled: readOnly,
+            separatorBefore: place.story_id !== null,
+          },
+        ]
       : []),
   ]);
   const exportPolling = $derived(
@@ -819,6 +850,15 @@
     if (id === "copy_markdown") void copyChapter("markdown");
     else if (id === "copy_plain") void copyChapter("plain");
     else if (id === "export_markdown") void exportChapter();
+    else if (place?.kind === "draft") {
+      const draft = { target: ownTarget, title: place.title };
+      if (id === "move_draft") moveDraft(draft);
+      else if (id === "draft_to_chapter")
+        draftToChapter(draft, place.story_id === null, () => {
+          void loadPlace();
+          void loadChapterMeta();
+        });
+    }
   }
 
   function keepWriting() {

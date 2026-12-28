@@ -107,3 +107,9 @@ export function commandsFor(state: ReviewState): readonly ReviewCommand[] {
   if (state === "stale") return ["close"];
   return ["reopen"];
 }
+
+// Hồ sơ trùng và mâu thuẫn dữ liệu có thể là chủ ý của tác giả (A1.2 #118).
+const INTENDED_SOURCES: readonly ReviewSource[] = ["kt", "wt"];
+
+export const mayBeIntended = (source: ReviewSource): boolean =>
+  INTENDED_SOURCES.includes(source);

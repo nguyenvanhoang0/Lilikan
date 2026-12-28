@@ -14,15 +14,15 @@ export interface WordDelta {
   readonly removed: number;
 }
 
-interface Span {
+export interface WordSpan {
   readonly start: number;
   readonly end: number;
 }
 
 // Các tiếng của `text` trong khoảng [from, to); hai đầu khoảng nằm ở khoảng trắng hoặc biên văn bản, nên
 // không cắt ngang tiếng nào.
-function words(text: string, from: number, to: number): Span[] {
-  const spans: Span[] = [];
+function words(text: string, from: number, to: number): WordSpan[] {
+  const spans: WordSpan[] = [];
   for (const match of text.slice(from, to).matchAll(WORD)) {
     if (!LETTER.test(match[0])) continue;
     const start = from + match.index;
@@ -42,10 +42,14 @@ function touched(text: string, start: number, end: number): number {
   ).length;
 }
 
+// Vị trí từng tiếng trên chính chuỗi được đưa vào, không đổi dạng Unicode (phiếu P-B98).
+export function wordSpans(text: string): WordSpan[] {
+  return words(text, 0, text.length);
+}
+
 // Số tiếng của cả văn bản, trên dạng NFC.
 export function countWords(text: string): number {
-  const normalized = text.normalize("NFC");
-  return words(normalized, 0, normalized.length).length;
+  return wordSpans(text.normalize("NFC")).length;
 }
 
 // Độ dài phần đầu và phần cuối chung của hai văn bản; phần giữa là vùng đổi.
