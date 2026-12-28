@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T22`. Đọc đủ 3/3 mục trước khi làm, ghi "Đã đọc 3/3" vào Bàn giao. Không đọc mã, không đọc diff của các PR cũ.
+**3 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T22`. Đọc đủ 3/3 mục trước khi làm, ghi "Đã đọc 3/3" vào Bàn giao. Không đọc mã, không đọc diff của các PR cũ.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | toàn tệp | 1–58 | 2.063 |
-| 2 | `docs/quy-trinh/phien-code.md` | dòng 34–40 | 34–40 | 426 |
-| 3 | `docs/thiet-ke/README.md` | 22/12 · Gộp bảng T thành A20–A26; A0 thêm Liền khung, tab Tìm kiếm và Cài đặt; quyết định #92–#108 | 66–77 | 583 |
+| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | toàn tệp | 1–86 | 3.848 |
+| 2 | `docs/quy-trinh/phien-code.md` | dòng 34–40 | 34–40 | 446 |
+| 3 | `docs/thiet-ke/README.md` | 22/12 · Gộp bảng T thành A20–A26; A0 thêm Liền khung, tab Tìm kiếm và Cài đặt; quyết định #92–#108 | 83–94 | 583 |
 
 ## Mục tiêu
 
@@ -82,8 +82,8 @@ Không đổi quy tắc duyệt. Lỗi hình không mở lại PR đã gộp và
 ## Tiến độ
 
 - [x] Lô 1 · A19 (23/12)
-- [ ] Lô 2 · Thư viện, thanh và màu (P-B20, P-B38 xong 24/12; P-B40 chờ P-B92)
-- [ ] Lô 3 · Tìm kiếm, Cài đặt
+- [ ] Lô 2 · Thư viện, thanh và màu (P-B20, P-B38 xong 24/12; P-B40 làm được từ khi P-B92 gộp)
+- [x] Lô 3 · Tìm kiếm, Cài đặt (28/12)
 - [ ] Lô 4 · Vùng viết, thành phần chung
 - [ ] Gửi chủ dự án tám bước xem trên Windows; Bàn giao
 
@@ -102,19 +102,22 @@ Sửa hình trong mã; vẽ hay sửa canvas; viết phiếu sửa (TL); duyệt
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu. Đọc thêm: phần chốt và Bàn giao của bảy phiếu gốc ở Lô 1, 2 và P-B92 (bước 4); bảng A19, A0; kiểu của trang Truyện, Kệ, `scrollbars.css`, `tokens.css` để tra số đo.
-- **Đã xong** Lô 1 (canvas `1797993055-4eac`): P-B21 lệch 7, P-B22 lệch 3, P-B36 lệch 1. Lô 2 (canvas `1798042426-8033`, A0 và A19 trùng sha256 bản sao): P-B20 lệch 6, P-B38 Đạt, chờ xem Windows. P-B23 đổi từ Đạt thành lệch 1: Lô 1 chụp bằng Chromium ẩn thanh cuộn nên sót. Mười bảy dòng ở [sổ nợ hình](../phat-trien/Lilikan-No-hinh.md). Ảnh cặp: [Lô 1](https://claude.ai/artifact/DSPvocoQCbsvLmaHcm4L6X), [Lô 2](https://claude.ai/artifact/D7jrzPecQiUPYvfuvm7gQW) (riêng tư).
-- **Kiểm** Lô 2 ở 1.440, 760 và 360 px. Ngón cuộn trùng canvas từng mã màu ở năm chủ đề, cả khi rê và kéo; Tương phản mô phỏng trong Chromium vẫn có thanh 8 px. Bìa giữ 2:3 với tên rất dài. A0 dựng cục bộ từ bản sao bằng bộ dựng tự viết, không phải khung xem của canvas. Chưa kiểm WebView2.
-- **Còn mở** P-B40 chờ P-B92 (TL 23/12); Lô 3, 4; tám bước xem trên Windows. Phiếu giữ `dang_lam`.
+- **Đã đọc** 12/12 mục bước + 3/3 mục phiếu. Đọc thêm: phần chốt của các phiếu gốc, P-B61, P-B85, P-B92; bảng A0, A19, B4, B5.
+- **Đã xong** Lô 1: P-B21 lệch 7, P-B22 lệch 3, P-B36 lệch 1. Lô 2: P-B20 lệch 6, P-B23 lệch 1, P-B38 Đạt, chờ xem Windows. Lô 3 (canvas `1798192084-f62f`, B4 và B5 trùng sha256 bản sao): P-B27 và P-B29 lệch 11 chỗ chung khung, P-B26 lệch 6. Dòng 1–34 ở [sổ nợ hình](../phat-trien/Lilikan-No-hinh.md). Ảnh cặp riêng tư: [Lô 1](https://claude.ai/artifact/DSPvocoQCbsvLmaHcm4L6X), [Lô 2](https://claude.ai/artifact/D7jrzPecQiUPYvfuvm7gQW), [Lô 3](https://claude.ai/artifact/JX47UHJRx5ngrgnZtpZBaa).
+- **Kiểm** Lô 3 ở 1.440 px, sáu chủ đề, Tương phản mô phỏng, rê và focus; 360, 480, 760 px không tràn ngang. Canvas dựng từ bản sao bằng bộ dựng tự viết. Chưa kiểm WebView2.
+- **Còn mở** P-B40; xem bù chủ đề `sang` cho Lô 1, 2; Lô 4; tám bước xem trên Windows. Phiếu giữ `dang_lam`.
 - **Phiếu sửa hình đề xuất**, gom theo tệp; dòng 1 và 5 đã giao [P-B92](P-B92-thay-logo-va-nut-thu-vien.md):
-  - Sự cố: `IncidentWindow.svelte` (3, 6, 7), `IncidentBanner.svelte` (2, 4, 6), màn Chưa mở kho (8, 9, 10 và chữ giải thích 4b tối đa `65ch`, kiểm 1.440 và 360 px), `tokens.css` (4, 6, 9).
-  - Thư viện: `StoryPage.svelte` (11, 12, 13, 14, 16), `LibraryPage.svelte` (15).
-  - Khung, nối tiếp P-B23: `App.svelte` (17), nút khung 46 × 36 px và vùng ghép Windows.
-- **Canvas đổi sau** Nút khung 46 × 36 px (#94). Kệ trống và nút Tạo nháp: P-B59.
-- **Điểm đối chiếu A0/A19 và catalog** Vòng focus (canvas `#1D5FD0`, Tối `#8DB8FF`; app dùng màu nhấn) và nền nút chính ở Sáng (canvas `#233D32`; app `#325F4B`). Giữ token app; đổi thì kiểm riêng ở năm chủ đề và Tương phản cao.
-- **Tiêu hao** Không đọc được % hạn mức; 2 phiên; ngữ cảnh cao nhất ước trên 150k.
+  - Sự cố: `IncidentWindow.svelte` (3, 6, 7), `IncidentBanner.svelte` (2, 4, 6), màn Chưa mở kho (8, 9, 10), `tokens.css` (4, 6, 9).
+  - Thư viện: `StoryPage.svelte` (11–14, 16), `LibraryPage.svelte` (15). Thẻ Kệ: phiếu riêng, dẫn B10-Q3 (TL 24/12).
+  - Khung: `App.svelte` (17), `TitleBar.svelte` (31), nút khung 46 × 36 px.
+  - Tìm kiếm: `features/search/` (18–28), cần token màu tô khớp cho sáu chủ đề.
+  - Cài đặt: `features/settings/` (29, 30, 32, 33), `VaultFolderRecovery.svelte` (34).
+- **Canvas theo app (P-T21)** Tiêu đề trang 40/46 Segoe UI (TL 24/12). Màn 4c: B4 vẽ canh giữa, A19 và app canh trái. Hủy khi phục hồi (B4), giờ chỉ mục (B5): app bỏ theo chốt.
+- **Canvas đổi sau** Nhóm khác của Cài đặt: P-B77. Kệ trống: P-B59.
+- **Điểm đối chiếu catalog** Vòng focus canvas `#1D5FD0`, app màu nhấn; nền nút chính ở Sáng `#233D32`, app `#325F4B`; nút phụ khi rê nền `#E3EAE4`, app không đổi.
+- **Tiêu hao** 3 phiên; không có số % hạn mức.
 
 **Câu hỏi cho chủ dự án**
 
-1. Tiêu đề trang: A0 vẽ 34 px, phông Source Serif; bảng Chữ của He-thiet-ke ghi 40/46 và app theo bảng đó. Bảng nào đúng? Tôi giữ app, không ghi lệch.
-2. Thẻ Kệ kiểu canvas (tên trên bìa, số Chương, tiến độ) chưa có phiếu nhận: B10-Q3 chờ lệnh, P-B58 chỉ thêm ảnh. Có mở phiếu không?
+1. Tiêu đề «Dữ liệu» trong app là 34 px Source Serif theo B4, còn Tìm kiếm và Thư viện là 40/46 Segoe UI. Cài đặt có đổi theo chuẩn chung không?
+2. Ở 360 px, chữ trong thẻ sao lưu bị ép còn khoảng 70 px, xuống tám dòng; canvas không vẽ cỡ này. Có ghi vào phiếu sửa Cài đặt không?
