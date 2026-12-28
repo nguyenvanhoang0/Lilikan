@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Cài đặt của app thật, màu của toàn app; phiếu nối nhóm Soạn thảo và phiếu đổi phím (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md). App thật hiện chỉ có nhóm Dữ liệu và luôn theo màu của Windows. Chủ dự án đồng ý 25/12 09:36. Sửa 25/12 (TL) theo mô phỏng #847, chủ dự án đồng ý 15:37: chốt cách xử lý hàng ghi nối nhau, kho chỉ đọc, chỗ dựng nhóm Dữ liệu.
 
-- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #847 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #847 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** linhLan22
 - **Cần có trước** — ([P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) đã gộp #747; `cfg_local_get`, `cfg_local_set` đã có); **Mở khóa** nối nhóm Soạn thảo (sau [P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md)); đổi phím (dự kiến)
 
 ## Mục lục đọc
