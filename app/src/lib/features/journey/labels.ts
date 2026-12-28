@@ -1,4 +1,6 @@
 // Chữ ghép từ dữ liệu của Hành trình viết (phiếu P-B72).
+import type { GoalChange } from "./goals";
+import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
 import { t } from "../../i18n/translate";
 import {
   scopeVolume,
@@ -98,4 +100,29 @@ export function scopeName(data: JourneyData, scope: string): string {
   if (volume !== null)
     return data.volumes.find((item) => item.volume_id === volume)?.title ?? "";
   return scope === "story" ? data.story_title : t(`journey.scope.${scope}`);
+}
+
+export function goalMessage({ kind, goal }: GoalChange, today: string): string {
+  if (kind === "archive") return t("journey.goal.archived_done");
+  if (kind === "create")
+    return t("journey.goal.set_done", { count: formatNumber(goal.target) });
+  return goal.scheduled
+    ? t("journey.goal.scheduled_done", {
+        count: formatNumber(goal.scheduled.target),
+        day: dayLabel(goal.scheduled.start_day, today),
+      })
+    : t("journey.goal.kept_done", { count: formatNumber(goal.target) });
+}
+
+export function progressLabel(progress: JourGoalProgressGetRes, day: string) {
+  const row = progress.days.find((d) => d.day === day);
+  if (row?.status === "paused") return t("journey.goal.paused");
+  if (row?.status !== "measured" || row.value === null)
+    return t("journey.goal.unmeasured");
+  return t(
+    row.value >= progress.target
+      ? "journey.goal.reached"
+      : "journey.goal.today",
+    { a: formatNumber(row.value), b: formatNumber(progress.target) },
+  );
 }

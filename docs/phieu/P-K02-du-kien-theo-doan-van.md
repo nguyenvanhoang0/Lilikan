@@ -1,0 +1,78 @@
+# P-K02 · Dữ kiện bắt đầu ở một đoạn văn trong Chương
+
+- **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
+- **Ảnh hưởng đến** M7, `timeline.v1`, `moc.v1`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**4 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K02`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 1–110 | 1–110 | 709 |
+| 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 817 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 20–200 | 20–200 | 553 |
+| 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 80–130 | 80–130 | 169 |
+
+## Mục tiêu
+
+Ở đoạn 7 của Chương 12, Ông Sáu mất hai ngón tay. Tra tại cảnh nằm ở đoạn 1–5 ra «đủ ngón»; tại cảnh từ đoạn 8 ra «cụt hai ngón». Chèn ba đoạn phía trên: kết quả không đổi.
+
+## Bất biến
+
+1. So hai chỗ trong cùng Chương bằng vị trí trong bản văn hiện hành, không bằng lúc ghi.
+2. Neo mất: dữ kiện vào Cần gắn lại; trong lúc chờ coi như bắt đầu ở đầu Chương và ghi «không chắc».
+3. Tra ở mức Chương: dữ kiện bắt đầu giữa Chương có hiệu lực ở cuối Chương đó.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, lưu qua đường thật của N3 | như Mục tiêu |
+| 2 | Xóa đoạn 7 | Cần gắn lại; không chắc |
+| 3 | Dời đoạn 7 lên đầu Chương | cả hai cảnh ra «cụt hai ngón» |
+| 4 | Tra tại Chương 12, không nêu cảnh | «cụt hai ngón» |
+| 5 | Đặt phiên bản khác làm bản chính | neo tìm lại theo N3; mất thì như ca 2 |
+| 6 | Dời Chương 12 ra sau Chương 14 | theo thứ tự kể mới |
+| 7 | Timeline tắt | so theo Chương |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m07_facts/` gồm codec; `contracts/timeline.rs` và `m04_tl/reader.rs`: thêm chỗ bắt đầu của cảnh trong Chương (phiếu cho phép); bản giả, tệp hợp đồng, bộ thử.
+
+## Hợp đồng
+
+- Biên `anchor` là neo của N3, chủ `m07_moc`, trên bản chính của Chương.
+- `timeline.v1.narrative_units` trả thêm vị trí bắt đầu của cảnh trong bản văn, trường tùy chọn.
+- M7 có điểm nối khi lưu Doc để neo đi theo chữ.
+- Codec [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) mang neo; chưa mang được thì từ chối sao lưu, nêu lý do.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06, MHT-12.
+- **Ngoài miền:** neo ở bản dịch hoặc phiên bản không phải bản chính.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đủ 7 ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Bộ thử neo của N3, M4 đạt.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Lệnh, giao diện.
+
+## Bàn giao
+
+Điền trước khi mở PR.

@@ -1,0 +1,231 @@
+#!/usr/bin/env python3
+"""Xếp hàng việc cho các phiên tự động (lam-tu-dong.md mục 4 đến 8). Chỉ đọc, không đổi gì.
+
+    python3 docs/quy-trinh/cong-cu/hang_viec.py tiep 0-1       # PR cần sửa hoặc làm tiếp, mã có chữ số cuối 0 hoặc 1
+    python3 docs/quy-trinh/cong-cu/hang_viec.py lam 0-1        # phiếu mới nhận được
+    python3 docs/quy-trinh/cong-cu/hang_viec.py duyet 0-1      # PR đang chờ duyệt
+    python3 docs/quy-trinh/cong-cu/hang_viec.py mo-phong le    # ba phiếu nên mô phỏng (le hoặc chan)
+    python3 docs/quy-trinh/cong-cu/hang_viec.py gop            # PR đã Đạt và ngưỡng gộp
+
+Thứ tự: phiếu mở khóa nhiều phiếu nhất đứng trước, tính cả phiếu mở khóa gián tiếp.
+"""
+import json
+import re
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "tools"))
+import check_phieu_doc as tickets  # noqa: E402
+import phieu_pr_mo as prs  # noqa: E402
+
+PAIRS = ["0-1", "2-3", "4-5", "6-7", "8-9"]
+CODE = re.compile(r"\bP-[A-Z]\d{2}\b")
+APPROVED = re.compile(r"\*\*Mô phỏng\*\* #\d+ đã duyệt")
+AGAIN = re.compile(r"\*\*Mô phỏng\*\* #\d+ cần vòng 2")
+NOT_WORK = re.compile(r"^(TL\b|\[đo\]|\[Mô phỏng\]|.*[Bb]áo cáo|Kết quả kiểm tra)")
+BUSY = timedelta(hours=2)  # lượt duyệt đã khai báo
+ACTIVE = timedelta(hours=1)  # người làm còn dấu hiệu đang làm
+WORKING = re.compile(r"^\**(Đang sửa|Tiếp tục phiên|Còn đang làm)")
+RELEASED = re.compile(r"^\**(Nhả việc|Không có môi trường)")
+DECISION = re.compile(r"^\**Quyết định TL")
+KEY_UNLOCKS = 3
+
+
+def api(path):
+    return json.loads(subprocess.run(["gh", "api", path], check=True, capture_output=True, text=True).stdout)
+
+
+def unlocks(heads):
+    """Mã → số phiếu chưa xong phải chờ nó, trực tiếp hay gián tiếp."""
+    waiting = {}
+    for head in heads:
+        if head["status"] != "xong":
+            for dep in head["deps"]:
+                waiting.setdefault(dep, set()).add(head["code"])
+    result = {}
+    for head in heads:
+        seen, stack = set(), [head["code"]]
+        while stack:
+            for code in waiting.get(stack.pop(), ()):
+                if code not in seen:
+                    seen.add(code)
+                    stack.append(code)
+        result[head["code"]] = len(seen - {head["code"]})
+    return result
+
+
+def pair_of(code):
+    return PAIRS[int(code[-1]) // 2]
+
+
+def pick(items, pair):
+    """Việc của cặp mình; cặp mình hết thì mượn việc đứng cuối của cặp còn từ hai việc trở lên."""
+    mine = [item for item in items if pair_of(item[0]) == pair]
+    if mine:
+        return mine, ""
+    others = [[item for item in items if pair_of(item[0]) == other] for other in PAIRS if other != pair]
+    others = sorted((group for group in others if len(group) >= 2), key=len, reverse=True)
+    # Mỗi cặp hết việc mượn một nhóm khác nhau, theo thứ tự cặp.
+    idle = [p for p in PAIRS if not any(pair_of(item[0]) == p for item in items)]
+    turn = idle.index(pair)
+    return ([others[turn][-1]], " (mượn)") if turn < len(others) else ([], "")
+
+
+def when(text):
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def notes_of(name, number):
+    """Bình luận và báo cáo của PR, cũ trước."""
+    notes = [(when(n["created_at"]), n["body"] or "") for n in prs.gh_pages(f"repos/{name}/issues/{number}/comments?per_page=100")]
+    notes += [(when(n["submitted_at"]), n["body"] or "") for n in prs.gh_pages(f"repos/{name}/pulls/{number}/reviews?per_page=100") if n.get("submitted_at")]
+    return sorted(notes, key=lambda note: note[0])
+
+
+def is_report(body):
+    return bool(
+        re.search(r"Ý chính|Báo cáo duyệt|Kết luận", body[:600]) and re.search(r"Đạt|Cần sửa|Dừng vá", body)
+        and not re.match(r"\**(Quyết định TL|TL\b)", body)
+    )
+
+
+def verdict(body):
+    if re.search(r"^#+ .*Dừng vá", body, re.M):
+        return "dừng vá"
+    found = re.search(r"Cần sửa|Đạt", body)
+    return "cần sửa" if found and found[0] == "Cần sửa" else "đạt"
+
+
+def review_state(name, pr):
+    """Trạng thái duyệt của commit đầu nhánh: (nhãn, ghi chú)."""
+    notes = notes_of(name, pr["number"])
+    reports = [n for n in notes if is_report(n[1])]
+    current = [n for n in reports if pr["head"]["sha"][:8] in n[1]]
+    claims = [n for n in notes if n[1].startswith("Đang duyệt")]
+    if claims and datetime.now(timezone.utc) - claims[-1][0] < BUSY and not any(r[0] > claims[-1][0] for r in reports):
+        return "đang duyệt", ""
+    if not current:
+        return "chờ duyệt", "vòng sau" if reports else "vòng 1"
+    body = current[-1][1]
+    question = "còn câu hỏi cho chủ dự án" if re.search(r"[Cc]ần chủ dự án (trả lời|chọn|quyết)", body[:900]) else ""
+    return verdict(body), question
+
+
+def work_state(name, pr):
+    """Việc còn lại của người làm: SỬA, TIẾP hoặc trống (không có việc, hay đang có người làm)."""
+    now = datetime.now(timezone.utc)
+    pushed = when(api(f"repos/{name}/commits/{pr['head']['sha']}")["commit"]["committer"]["date"])
+    notes = notes_of(name, pr["number"])
+    claims = [n for n in notes if WORKING.match(n[1]) or RELEASED.match(n[1])]
+    working = bool(claims) and WORKING.match(claims[-1][1]) and now - claims[-1][0] < ACTIVE
+    if pr["draft"]:
+        return "" if working or now - pushed < ACTIVE else "TIẾP"
+    asked = [n for n in notes if n[0] > pushed and (is_report(n[1]) or DECISION.match(n[1]))]
+    if not asked or (working and claims[-1][0] > asked[-1][0]):
+        return ""
+    last = asked[-1][1]
+    return "SỬA" if DECISION.match(last) or verdict(last) == "cần sửa" else ""
+
+
+def ci_state(name, pr):
+    runs = api(f"repos/{name}/commits/{pr['head']['sha']}/check-runs?per_page=100")["check_runs"]
+    if not runs or any(run["status"] != "completed" for run in runs):
+        return "CI chưa xong"
+    bad = [run["name"] for run in runs if run["conclusion"] not in ("success", "skipped", "neutral")]
+    return "CI đỏ: " + ", ".join(bad) if bad else "CI xanh"
+
+
+def main(argv):
+    if not argv or argv[0] not in ("tiep", "lam", "duyet", "mo-phong", "gop"):
+        print(__doc__)
+        return 1
+    mode = argv[0]
+    heads = tickets.all_headers()
+    count = unlocks(heads)
+    name = prs.repo()
+    opened = prs.gh_pages(f"repos/{name}/pulls?state=open&per_page=100")
+    taken = {code for pr in opened for code in CODE.findall(pr["title"])}
+    rank = lambda item: (-count.get(item[0], 0), item[0][3:], item[0])
+
+    if mode in ("tiep", "lam", "duyet") and (len(argv) < 2 or argv[1] not in PAIRS):
+        print(f"cần một cặp: {', '.join(PAIRS)}")
+        return 1
+    if mode == "mo-phong" and (len(argv) < 2 or argv[1] not in ("le", "chan")):
+        print("cần le hoặc chan")
+        return 1
+
+    if mode == "lam":
+        ready = [
+            (h["code"], h["title"]) for h in heads
+            if h["status"] == "san_sang" and h["code"] not in taken
+            and h["size"].strip() in ("S", "M") and h["lane"].strip() != "W" and tickets.tier_of(h["text"]) != "TL"
+            and APPROVED.search(h["text"][:3000])
+        ]
+        found, borrowed = pick(sorted(ready, key=rank), argv[1])
+        for code, title in found:
+            print(f"{code} · mở khóa {count[code]}{borrowed} · {title}")
+        print(f"Cặp {argv[1]}: {len(found)} · cả repo còn {len(ready)}" if found else "Không có phiếu")
+        return 0
+
+    if mode == "mo-phong":
+        odd = argv[1] == "le"
+        todo = [
+            (h["code"], h["title"], AGAIN.search(h["text"][:3000]) is not None, h["status"]) for h in heads
+            if h["status"] in ("san_sang", "cho") and h["code"] not in taken and h["lane"].strip() != "W"
+            and tickets.tier_of(h["text"]) != "TL" and not APPROVED.search(h["text"][:3000])
+            and (int(h["code"][-1]) % 2 == 1) == odd
+        ]
+        todo.sort(key=lambda t: (not t[2], t[3] != "san_sang", *rank(t)))
+        for code, title, again, status in todo[:3]:
+            print(f"{code} · {'VÒNG 2' if again else 'vòng 1'} · {status} · mở khóa {count[code]} · {title}")
+        print(f"Còn {len(todo)} phiếu {'lẻ' if odd else 'chẵn'} chưa mô phỏng" if todo else "Không có phiếu")
+        return 0
+
+    work = []
+    owner_seen = {h["code"] for h in heads if tickets.tier_of(h["text"]) == "TL"}  # phiếu TL do chủ dự án xem
+    for pr in opened:
+        found = CODE.search(pr["title"])
+        if found and found[0] not in owner_seen and not NOT_WORK.match(pr["title"]):
+            work.append((found[0], pr["title"], pr))
+    if mode == "tiep":
+        mine = sorted((w for w in work if pair_of(w[0]) == argv[1] and (w[2]["head"]["repo"] or {}).get("full_name") == w[2]["base"]["repo"]["full_name"]), key=rank)
+        todo = [(code, title, pr, work_state(name, pr)) for code, title, pr in mine]
+        for code, title, pr, state in todo:
+            if state:
+                print(f"{state} #{pr['number']} · {code} · mở khóa {count.get(code, 0)} · nhánh {pr['head']['ref']} · {title}")
+        if not any(state for *_, state in todo):
+            print("Không có PR cần làm tiếp")
+        return 0
+    work = [w for w in work if not w[2]["draft"]]
+    if mode == "duyet":
+        waiting = []
+        for code, title, pr in work:
+            state, note = review_state(name, pr)
+            if state == "chờ duyệt" and ci_state(name, pr) != "CI chưa xong":
+                waiting.append((code, title, pr, note))
+        waiting.sort(key=lambda w: (w[3] == "vòng 1", *rank(w)))
+        found, borrowed = pick(waiting, argv[1])
+        for code, title, pr, note in found:
+            print(f"#{pr['number']} · {note}{borrowed} · mở khóa {count.get(code, 0)} · {pr['head']['sha']} · {title}")
+        if not found:
+            print("Không có PR chờ duyệt")
+        return 0
+
+    passed = []
+    for code, title, pr in sorted(work, key=rank):
+        state, note = review_state(name, pr)
+        ci = ci_state(name, pr)
+        ok = state == "đạt" and ci == "CI xanh" and not note
+        passed += [code] if ok else []
+        print(f"{'GỘP ĐƯỢC' if ok else '—       '} #{pr['number']} {code} · mở khóa {count.get(code, 0)} · {state} · {ci}{' · ' + note if note else ''}")
+    key = [code for code in passed if count.get(code, 0) >= KEY_UNLOCKS]
+    go = len(key) >= 2 or len(passed) >= 4
+    print(f"\nGộp được {len(passed)}, trong đó {len(key)} PR mở khóa từ {KEY_UNLOCKS} phiếu. {'ĐỦ NGƯỠNG: gộp một đợt' if go else 'Chưa đủ ngưỡng (2 PR mở khóa nhiều, hoặc 4 PR bất kỳ)'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

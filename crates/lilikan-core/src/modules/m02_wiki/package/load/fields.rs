@@ -160,8 +160,10 @@ impl Options {
         if self.importing {
             let mut occupied =
                 tx.prepare_cached("SELECT 1 FROM wiki_attribute_options WHERE option_id=?1")?;
+            let mut attempt = 0_u64;
             while occupied.exists([id.as_bytes()])? {
-                id = Uuid::new_v4();
+                attempt += 1;
+                id = Uuid::new_v5(&option.option_id, &attempt.to_be_bytes());
             }
         }
         let inserted = tx.execute(

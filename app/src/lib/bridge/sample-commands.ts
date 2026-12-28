@@ -5,6 +5,7 @@
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
+import { sampleIdeas } from "./sample-ideas";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -54,6 +55,7 @@ import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
+import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
 import type { WritingCommands } from "./commands";
 
@@ -95,6 +97,8 @@ interface SampleDoc {
 
 interface SampleState {
   timelines?: TlTimeline[];
+  goals?: JourGoal[];
+  goalPins?: string[];
   milestones?: JourMilestone[];
   pins?: string[];
   stories: SampleStory[];
@@ -673,7 +677,123 @@ export function sampleCommands(
       },
     ));
   }
-  const commands: WritingCommands = {
+  const settingKey = (key: string) =>
+    JSON.stringify([STORAGE_KEY, backup.folder(), key]);
+  // C1: móc thử có thể giữ cả hai lượt tới sau khi đổi kho. Chốt đích lúc gửi,
+  // trước viaHook. Lượt gửi lại dùng cùng op_id, lựa chọn mới thay nó chỉ ở đúng đích.
+  const latestSetting = new Map<string, string>();
+  const cfgLocalSet: WritingCommands["cfgLocalSet"] = (req) => {
+    const destination = settingKey(req.key);
+    latestSetting.set(destination, req.op_id);
+    const apply: WritingCommands["cfgLocalSet"] = ({ op_id, value }) => {
+      if (options.readOnly) return rejectWith(appError("vault.read_only"));
+      return once(op_id, () => {
+        if (latestSetting.get(destination) === op_id)
+          storage.setItem(destination, JSON.stringify(value));
+        return { value };
+      });
+    };
+    return wrapSampleCommands({ cfgLocalSet: apply }).cfgLocalSet(req);
+  };
+  const goals = (state.goals ??= []);
+  const goalPins = (state.goalPins ??= []);
+  function goalById(id: string): JourGoal {
+    const item = goals.find((g) => g.goal_id === id);
+    if (!item) fail("notfound.object");
+    return item;
+  }
+  // Cầu mẫu chỉ phục vụ ô tiếng mỗi ngày. Đọc không chốt đoạn đã hẹn.
+  function goalAt(goal: JourGoal, day: string): JourGoal {
+    return goal.state === "active" &&
+      goal.waiting &&
+      goal.waiting.start_day <= day
+      ? { ...goal, target: goal.waiting.target, waiting: null }
+      : goal;
+  }
+  const commands: Omit<WritingCommands, "cfgLocalSet"> = {
+    ...sampleIdeas(
+      storage,
+      SAMPLE_WORKSPACE.library_id,
+      () => state.stories.map((s) => s.story),
+      fail,
+    ),
+    cfgLocalGet({ key }) {
+      return Promise.resolve({
+        value: JSON.parse(
+          storage.getItem(settingKey(key)) ?? "null",
+        ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"],
+      });
+    },
+    jourGoalList: ({ scope, today, include_archived }) =>
+      libraryRead(() => ({
+        goals: goals
+          .filter(
+            (g) =>
+              (include_archived || g.state !== "archived") &&
+              (!scope ||
+                (g.scope !== "all" &&
+                  "story" in g.scope &&
+                  g.scope.story === scope)),
+          )
+          .map((g) => goalAt(g, today)),
+      })),
+    jourGoalProgressGet: ({ goal_id, day }) =>
+      libraryRead(() => {
+        const { target, state } = goalAt(goalById(goal_id), day);
+        const paused = state === "paused";
+        return {
+          start_day: day,
+          end_day: day,
+          target,
+          days: [
+            {
+              day,
+              segment_target: target,
+              value: paused ? null : 0,
+              status: paused ? ("paused" as const) : ("measured" as const),
+            },
+          ],
+        };
+      }),
+    jourGoalCreate: ({ op_id, measure, period, scope, target, pin }) =>
+      once(op_id, () => {
+        goals.push({
+          goal_id: op_id,
+          measure,
+          period,
+          scope,
+          target,
+          pinned: pin,
+          state: "active",
+          waiting: null,
+          created_utc_ms: Date.now(),
+        });
+        if (pin) goalPins.push(op_id);
+        return { goal_id: op_id };
+      }),
+    jourGoalTargetSet: ({ op_id, goal_id, target, today, effective_day }) =>
+      once(op_id, () => {
+        const goal = goalById(goal_id);
+        const next = new Date(today);
+        next.setUTCDate(next.getUTCDate() + 1);
+        Object.assign(goal, goalAt(goal, today), {
+          waiting: {
+            target,
+            start_day: effective_day ?? next.toISOString().slice(0, 10),
+          },
+        });
+        return {};
+      }),
+    jourGoalArchive: ({ op_id, goal_id }) =>
+      once(op_id, () => {
+        goalById(goal_id).state = "archived";
+        return {};
+      }),
+    jourGoalRestore: ({ op_id, goal_id }) =>
+      once(op_id, () => {
+        goalById(goal_id).state = "active";
+        return {};
+      }),
     tlTimelineAllList: () =>
       libraryRead(() => {
         const stories = state.stories.map(({ story, context_id }) => ({
@@ -1616,6 +1736,7 @@ export function sampleCommands(
   };
   return {
     ...wrapSampleCommands(commands),
+    cfgLocalSet,
     backup: { ...backup, commands: wrapSampleCommands(backup.commands) },
     pickExportFolder,
   };

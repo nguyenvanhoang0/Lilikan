@@ -25,7 +25,7 @@ const dialog = (page, name) => page.getByRole("dialog", { name });
 const combo = (root, name) => root.getByRole("combobox", { name });
 
 async function open(page, state) {
-  await page.goto(`/#/p/ideas${state ? `?state=${state}` : ""}`);
+  await page.goto(`/#/p/ideas-sample${state ? `?state=${state}` : ""}`);
   await expect(page.locator("[data-feature-frame]")).toBeVisible();
   // Phông tới sau lúc đo thì chữ xuống dòng lại, số đo cũ không còn đúng.
   await page.evaluate(() => globalThis.document.fonts.ready);

@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Tách từ phân tích tìm kiếm 14/12 sau quyết định của chủ dự án. Sửa 28/12 (TL) theo báo cáo định kì 27/12 15:30, chủ dự án đồng ý 28/12 08:38: ghi lại đúng thứ còn chờ.
 
 - **Làn** TL · **Bước** Đợt 4 · **Cỡ** M · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas) · **Trạng thái** cho · **Nhận** Claude 1 (tài khoản mở được canvas gốc)
-- **Cần có trước** `lich.v1` trên dữ liệu thật (8B-5) và hợp đồng đọc Mệnh đề (8C-10) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), cả hai chưa viết phiếu; ([P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) `wiki.v1`, [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) `timeline.v1`, [P-M56](P-M56-hop-dong-doc-rel-v1.md) `rel.v1`, [P-M59](P-M59-hop-dong-doc-moc-v1.md) `moc.v1` đã gộp); **Mở khóa** phiếu dựng mức Chuyên sâu
+- **Cần có trước** `lich.v1` trên dữ liệu thật [P-M98](P-M98-lich-v1-tren-du-lieu-that.md) và hợp đồng đọc Mệnh đề [P-M92](P-M92-hop-dong-doc-prop-v1.md) (sẵn sàng) của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), cả hai đã có phiếu; ([P-T06](P-T06-thiet-ke-canvas-tim-toan-kho.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md) `wiki.v1`, [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md) `timeline.v1`, [P-M56](P-M56-hop-dong-doc-rel-v1.md) `rel.v1`, [P-M59](P-M59-hop-dong-doc-moc-v1.md) `moc.v1` đã gộp); **Mở khóa** phiếu dựng mức Chuyên sâu
 
 ## Mục lục đọc
 
@@ -24,7 +24,7 @@ Vẽ mức **Chuyên sâu** của trang Tìm kiếm theo N5 (TK-05, TK-06, TK-07
 ## Việc cần vẽ
 
 - **Tìm cảnh (TK-06):** tiêu đề, tóm tắt, nội dung đã neo, Arc, góc nhìn, nhân vật, vật phẩm, địa điểm, sự kiện liên quan; kết quả gom theo cảnh, một đoạn thuộc hai cảnh vẫn là một kết quả; nhóm «Có liên kết ở cấp chương» khi chỉ khớp ở cấp Chương; Có mặt khác Được nhắc.
-- **Tìm theo quan hệ (TK-05):** nhân vật được nhắc ở Chương nào, vật phẩm thuộc về ai, ý tưởng đã dùng ở đâu (09 N5); nguồn là `rel.v1`. Ý tưởng chưa có hợp đồng đọc và đợt 4 không làm, nên «ý tưởng đã dùng ở đâu» chỉ vẽ chỗ trống, ghi **Cần chốt**; không chặn phiếu.
+- **Tìm theo quan hệ (TK-05):** nhân vật được nhắc ở Chương nào, vật phẩm thuộc về ai, ý tưởng đã dùng ở đâu (09 N5); nguồn là `rel.v1`. «Ý tưởng đã dùng ở đâu» vẽ theo dữ liệu thật của lệnh `idea_use_list` (nơi dùng, loại dùng, Truyện). Tìm ý tưởng xuyên kho qua hợp đồng đọc thì chưa có và đợt 4 không làm: phần đó ghi **Cần chốt**, không chặn phiếu.
 - **Trạng thái theo mốc (TK-07):** bốn cách hỏi (Tại một mốc, Có lúc trong khoảng, Suốt khoảng, Thay đổi trong khoảng); mỗi kết quả ghi hồ sơ, thuộc tính và giá trị, phần khoảng khớp, dòng thời gian, căn cứ. Nói rõ trục (thứ tự kể hay thời gian thế giới) và dòng thời gian đã chọn. `moc.v1` nay chỉ hỏi theo thứ tự kể; trục thời gian thế giới vẽ được nhưng ghi rõ chờ 9-4.
 - **Giới hạn tiết lộ:** áp trước khi đếm; màn ghi rõ khi số kết quả bị giới hạn. Mức tiết lộ của M7 để đợt sau (Kế hoạch đợt 4), nên chỉ vẽ chỗ báo «số kết quả bị giới hạn»; dữ liệu nối khi M7 bước 2 có. Mệnh đề (câu hỏi, đáp án, ngụ ý) tối thiểu tìm được và mở đúng trang Mệnh đề.
 - **Một bảng đối chiếu dữ liệu** với các hợp đồng đọc mới. Chỗ thiếu ghi dòng **Cần chốt**, không dừng chờ.

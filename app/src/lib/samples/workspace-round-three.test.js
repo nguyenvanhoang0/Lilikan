@@ -34,6 +34,7 @@ function checkReferences(data) {
     docs: { context_id: [contexts] },
     objects: {
       owner_scope_id: [scopes, "story_id"],
+      archive_op_id: [data.archive_ops, "op_id"],
     },
     ideas: {
       idea_id: [data.objects, "object_id"],
@@ -166,7 +167,6 @@ function checkReferences(data) {
 
   // Các phần tùy chọn này chưa có thực thể trong mẫu đợt 3.
   for (const [table, fields] of Object.entries({
-    objects: ["archive_op_id"],
     idea_uses: ["anchor_id"],
     tl_scenes: ["lane_id"],
     tl_mentions: ["chapter_id", "scene_part_id", "anchor_id"],

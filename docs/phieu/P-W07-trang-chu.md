@@ -1,0 +1,64 @@
+# P-W07 · Trang chủ theo mẫu được chọn
+
+- **Tạo lúc** 2026-12-28 22:55 (UTC+07:00)
+- **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. **Bản đầu:** TL ghi mẫu được chọn trước khi mở.
+
+- **Làn** W · **Bước** Web đợt 1 (1b) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-W01](P-W01-khung-web.md), [P-W02](P-W02-mau-trang-chu-ke-sach.md), [P-W03](P-W03-mau-trang-chu-trang-viet.md), [P-W04](P-W04-mau-trang-chu-mot-buoi-toi.md), [P-W05](P-W05-noi-dung-tieng-viet.md), [P-W06](P-W06-anh-man-hinh-that.md); **Mở khóa** [P-W12](P-W12-ra-hoan-thien.md)
+
+## Mục lục đọc
+
+**5 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W07`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 81 |
+| 2 | `docs/web/README.md` | dòng 36–40 | 36–40 | 106 |
+| 3 | `docs/web/README.md` | dòng 44–48 | 44–48 | 119 |
+| 4 | `docs/web/README.md` | dòng 52–55 | 52–55 | 84 |
+| 5 | `docs/web/README.md` | dòng 59–67 | 59–67 | 104 |
+
+## Mục tiêu
+
+Người viết truyện mở trang chủ trên điện thoại, trong một phút hiểu Lilikan là gì, thấy app thật, và biết bấm vào đâu để tải hay xem thêm.
+
+## Phạm vi sửa
+
+Kho `Lilikan-web`. Không sửa kho `Lilikan`.
+
+## Hợp đồng
+
+- Theo **mẫu chủ dự án chọn** (ghi ở đây trước khi mở phiếu), kèm phần ghép từ mẫu khác nếu có. Chữ từ [P-W05](P-W05-noi-dung-tieng-viet.md), ảnh từ [P-W06](P-W06-anh-man-hinh-that.md).
+- Dựng thành các thành phần Astro nhỏ; chỉ phần cần bấm mới là Svelte.
+- Ảnh app đổi theo chủ đề đang chọn, tải đúng một chủ đề, có cỡ cho điện thoại, giữ chỗ trước để trang không giật.
+- Nút tải theo trạng thái ở [P-W10](P-W10-trang-tai-va-huong-dan.md): chưa có bộ cài thì ghi «Sắp có bản thử» và dẫn sang trang Tải.
+- Chuyển động làm bằng CSS; trình duyệt không hỗ trợ thì hiện tĩnh.
+
+## Miền hỗ trợ
+
+- Trong miền: Chrome, Edge, Firefox, Safari bản hiện hành; 360–1.920 px; chuột, chạm, bàn phím; năm chủ đề.
+- **Ngoài miền:** thử nghiệm nhiều phiên bản; tiếng Anh.
+
+## Tiến độ
+
+- [ ] Dàn ý hoặc ca đỏ
+- [ ] Phần chính
+- [ ] Tự kiểm, Bàn giao ở thân PR
+
+## Nghiệm thu
+
+- [ ] Đạt quy tắc web §7 ở trang chủ.
+- [ ] Tắt JavaScript, giảm chuyển động, mạng chậm: đọc đủ, bấm được nút tải.
+- [ ] Ca Playwright đo: 360, 768, 1.440 px không cuộn ngang; lời hứa và nút tải thấy ngay.
+- [ ] Ảnh so với mẫu; chỗ khác có lý do ở thân PR.
+- [ ] Bộ kiểm của kho web đạt (`pnpm run check`, `lint`, `build`, `test`) và CI xanh.
+- [ ] **Người kiểm:** chủ dự án xem trên máy và điện thoại thật.
+
+## Không làm
+
+Ô gõ thử ([P-W08](P-W08-doi-chu-de-va-o-go-thu.md)).
+
+## Bàn giao
+
+Điền trước khi mở PR.

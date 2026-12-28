@@ -1,0 +1,77 @@
+# P-M96 · Gói sao lưu mang thang cấp bậc và cây kỹ năng
+
+- **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
+- **Ảnh hưởng đến** sao lưu, nhập gói; [P-E36](P-E36-lenh-tauri-quan-he.md).
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md), [P-M55](P-M55-cay-ky-nang.md); **Mở khóa** lệnh ghi bậc và kỹ năng ở [P-E36](P-E36-lenh-tauri-quan-he.md)
+
+## Mục lục đọc
+
+**3 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M96`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-M84-codec-goi-quan-he.md` | dòng 28–75 | 28–75 | 1.098 |
+| 2 | `docs/phat-trien/sqlite/workspace/m03_rel/0005_rank_holdings.sql` | dòng 1–32 | 1–32 | 184 |
+| 3 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 150–286 | 150–286 | 776 |
+
+## Mục tiêu
+
+Truyện có hệ «Cảnh giới tu luyện», Hạnh giữ Trúc Cơ từ Chương 5, và cây «Kiếm thuật». Sao lưu rồi phục hồi: tra bậc và kỹ năng tại Chương 7 ra như cũ. Nay [P-M84](P-M84-codec-goi-quan-he.md) từ chối sao lưu Truyện này.
+
+## Bất biến
+
+1. Phục hồi vào kho trống rồi chụp lại ra gói giống từng byte phần `m03_rel`.
+2. «Lấy bản gói» cho một hệ thay các bậc của hệ đó; bậc đang có lần giữ ở kho mà gói không có thì hỏi, không xóa lặng lẽ.
+3. Sao chép cả Truyện cấp ID mới cho hệ, bậc, cây, kỹ năng, lần giữ; mọi tham chiếu trong bản sao trỏ vào bản sao.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 2 | Nhập lại cùng gói | không nhân đôi, không đổi |
+| 3 | Lấy bản gói khi kho có bậc đang dùng mà gói đã bỏ | vào quyết định riêng, không mất lần giữ |
+| 4 | Sao chép cả Truyện | hai bản độc lập: sửa bậc bản sao không đổi bản gốc |
+| 5 | Người giữ là hồ sơ đã gộp | ID hiện hành sau phục hồi như trước |
+| 6 | Hệ, cây đang Lưu trữ | phục hồi vẫn ở Lưu trữ |
+| 7 | Tắt `wiki.stat` rồi sao lưu | vẫn mang đủ |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m03_rel/` (codec) và bộ thử; đăng ký codec ở adapter (`src-tauri/src/backup.rs`, `import_export.rs`). Không migration, không lệnh mới.
+
+## Hợp đồng
+
+- Cài `PackageCodec`, `RestoreCodec` theo khuôn [P-M84](P-M84-codec-goi-quan-he.md), gồm `remap_import_record` cho ID con khi Sao chép cả Truyện ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md)) và hai phương thức xem trước của [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md).
+- Hai loại đối tượng mới: `rel_rank_system` (kèm các bậc), `rel_skill_tree` (kèm kỹ năng, điều kiện). Lần giữ bậc và kỹ năng đã học đi theo Truyện, khóa con của người giữ.
+- Bỏ chỗ từ chối của [P-M84](P-M84-codec-goi-quan-he.md); gói cũ không có hai loại này vẫn nhập được.
+- Mã bậc, mã kỹ năng chữ cũ giữ nguyên.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 20 hệ, 300 kỹ năng, 5.000 lần giữ.
+- **Ngoài miền:** gói từ bản app mới hơn.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đủ 7 ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Bộ thử chung của codec (chụp, phục hồi, nhập, Sao chép Truyện) đạt; kho mẫu đợt 4 đi trọn vòng.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Lệnh Tauri; giao diện.
+
+## Bàn giao
+
+Điền trước khi mở PR.
