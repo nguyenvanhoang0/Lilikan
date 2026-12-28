@@ -63,7 +63,7 @@ Trong app thật, tác giả mở Cài đặt, đổi Chủ đề sang Ngà: mà
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
-- [ ] Đọc, ghi, áp ba thiết lập; bản chép lúc khởi động
+- [x] Đọc, ghi, áp ba thiết lập; bản chép lúc khởi động
 - [ ] Khung Cài đặt chung, nhóm Dữ liệu, địa chỉ, Ctrl+,
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 

@@ -1,9 +1,11 @@
+import { startupAppearance } from "../lib/features/settings-general/live";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { mount } from "svelte";
 import "../lib/ui/token/fonts.css";
 import "../lib/ui/token/tokens.css";
 import {
   applyAppearance,
+  applyScrollbar,
   DEFAULT_LAYOUT_STYLE,
   DEFAULT_THEME,
   THEMES,
@@ -25,7 +27,9 @@ import { windowFrame } from "./window-frame";
 const target = document.getElementById("app");
 if (!target) throw new Error("Missing application mount point.");
 
-applyAppearance(DEFAULT_THEME, DEFAULT_LAYOUT_STYLE);
+const initialAppearance = startupAppearance();
+applyAppearance(initialAppearance.theme, DEFAULT_LAYOUT_STYLE);
+applyScrollbar(initialAppearance.scrollbar);
 
 // Catalog UI chỉ có khi chạy dev (`/#/catalog`); bản phát hành không đóng gói trang này.
 const CATALOG_ROUTE = "#/catalog";

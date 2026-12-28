@@ -673,7 +673,21 @@ export function sampleCommands(
       },
     ));
   }
+  const settingKey = (key: string) =>
+    JSON.stringify([STORAGE_KEY, backup.folder(), key]);
   const commands: WritingCommands = {
+    cfgLocalGet({ key }) {
+      return Promise.resolve({
+        value: JSON.parse(
+          storage.getItem(settingKey(key)) ?? "null",
+        ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"],
+      });
+    },
+    cfgLocalSet({ key, value }) {
+      if (options.readOnly) return rejectWith(appError("vault.read_only"));
+      storage.setItem(settingKey(key), JSON.stringify(value));
+      return Promise.resolve({ value });
+    },
     tlTimelineAllList: () =>
       libraryRead(() => {
         const stories = state.stories.map(({ story, context_id }) => ({
