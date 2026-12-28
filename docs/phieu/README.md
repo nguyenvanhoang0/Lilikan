@@ -277,7 +277,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E28](P-E28-noi-man-nhap-goi.md) | Nhập gói có xem trước và chọn cách xử lý trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-A64, P-A75, P-M88, P-B85, P-B24 |
 | [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) | Ghi ý nhanh, Duyệt nhanh và Ý tưởng cạnh bản văn trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-E52, P-E06, P-B95, P-B69, P-B46 |
 | [P-E30](P-E30-noi-gop-ho-so-wiki.md) | Xem trước ảnh hưởng, gộp hồ sơ Wiki và hoàn tác trên kho thật | B | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N0), UI/UX | P-E05, P-B67, P-M82, P-M83 |
-| [P-E31](P-E31-noi-trang-soan-ho-so.md) | Trang soạn hồ sơ Wiki: mục, trường và phần viết trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-K08, P-E05, P-B66, P-M81 |
+| [P-E31](P-E31-noi-trang-soan-ho-so.md) | Trang soạn hồ sơ Wiki: mục, trường và phần viết trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-B95, P-K08, P-E05, P-B66, P-M81 |
 | [P-E32](P-E32-wiki-o-trang-quyen.md) | Wiki ở trang Quyển và chọn Quyển khi tạo hồ sơ | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-M87, P-E05, P-B65 |
 | [P-E33](P-E33-luu-tru-tu-trang-truyen.md) | Lưu trữ Chương, bản thảo và cả Quyển từ trang Truyện | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-A83, P-E11, P-E20, P-A74, P-B80 |
 | [P-E34](P-E34-noi-san-luong.md) | Mục Sản lượng của Hành trình viết trên kho thật | B | Đợt 3 (nối màn) | S | Thường | UI/UX | P-M95, P-B49 |
@@ -426,7 +426,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-W05](P-W05-noi-dung-tieng-viet.md) | Nội dung tiếng Việt cho mọi trang của đợt 1 | W | Web đợt 1 (1a) | M | Thường | — | — |
 | [P-W06](P-W06-anh-man-hinh-that.md) | Ảnh màn hình thật của app ở năm chủ đề | W | Web đợt 1 (1a) | S | Thường | — | — |
 | [P-W07](P-W07-trang-chu.md) | Trang chủ theo mẫu được chọn | W | Web đợt 1 (1b) | M | Thường | — | P-W01, P-W02, P-W03, P-W04, P-W05, P-W06 |
-| [P-W08](P-W08-doi-chu-de-va-o-go-thu.md) | Đổi năm chủ đề và ô gõ thử ngay trên trang | W | Web đợt 1 (1b) | M | Thường | — | P-W01 |
+| [P-W08](P-W08-doi-chu-de-va-o-go-thu.md) | Đổi năm chủ đề và ô gõ thử ngay trên trang | W | Web đợt 1 (1b) | M | Thường | — | P-W01, P-W07 |
 | [P-W09](P-W09-trang-tinh-nang-va-hoi-dap.md) | Trang Tính năng và trang Hỏi đáp | W | Web đợt 1 (1b) | M | Thường | — | P-W01, P-W05, P-W06, P-W07 |
 | [P-W10](P-W10-trang-tai-va-huong-dan.md) | Trang Tải, hướng dẫn cài và bắt đầu viết | W | Web đợt 1 (1b) | M | Thường | — | P-W01, P-W05 |
 | [P-W11](P-W11-trang-du-lieu-lien-he-giay-phep.md) | Trang Dữ liệu của bạn, Liên hệ và Giấy phép | W | Web đợt 1 (1b) | S | Thường | — | P-W01, P-W05 |

@@ -24,7 +24,7 @@ Tác giả chọn Chuẩn bị chương cho Chương 12, ngôn ngữ đích Anh,
 
 ## Phạm vi sửa
 
-`app/src/lib/features/translation/`, `app/src/lib/bridge/`, `app/tests/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`; `src-tauri/src/translation.rs`. Lõi `m10_tr/` có sẵn `suggestions`, `preview`, `export`, `open_export`; phiếu cho phép thêm hàm liệt kê gói đã xuất, `op_id` cho `export`, dòng đầu tệp và phép so ngôn ngữ nêu ở Hợp đồng.
+`app/src/lib/features/translation/`, `app/src/lib/bridge/`, `app/tests/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`; `src-tauri/src/translation.rs`. Lõi `m10_tr/` có sẵn `suggestions`, `preview`, `export`, `open_export`; phiếu cho phép thêm hàm liệt kê gói đã xuất, `op_id` cho `export`, dòng đầu tệp, phép so ngôn ngữ, và đổi mã lỗi của `export` từ `input.invalid` thành `conflict.stale` khi thuật ngữ hay hồ sơ đã chọn đổi.
 
 ## Hợp đồng
 
@@ -35,6 +35,7 @@ Tác giả chọn Chuẩn bị chương cho Chương 12, ngôn ngữ đích Anh,
 - Tác giả tự chọn hồ sơ bằng `wiki_profile_find`: gợi ý đọc `wiki_text_links`, tới đợt 5 mới có dữ liệu, nên danh sách gợi ý trống thì ẩn.
 - So ngôn ngữ theo mã gốc: «en-US» khớp «en».
 - Thứ gì đi vào tệp phải thấy ở xem trước; giao diện không tự thêm. Dữ kiện theo mốc tắt thì chỉ xuất phần tác giả chọn đích danh.
+- Xem trước trả danh sách mục đã chọn mà không còn dùng được (hồ sơ vào Lưu trữ), để màn nêu tên, không bỏ lặng lẽ.
 - Wiki tắt vẫn xuất được bản văn và thuật ngữ.
 - Bản xuất cố định theo mốc đã xem trước; Chương đổi giữa xem trước và xuất thì vẫn xuất đúng mốc đã xem, màn báo đã có bản mới hơn. Thuật ngữ hoặc hồ sơ đã chọn đổi thì `conflict.stale`, xem trước lại.
 - **Cần thiết kế:** bản sao chưa có hộp riêng cho bước chọn; dùng khuôn hộp A11, ghi vào nợ hình.

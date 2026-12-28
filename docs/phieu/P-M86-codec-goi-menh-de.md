@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-26 23:16 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói của Truyện có mệnh đề; lệnh Mệnh đề 8C-7 (dự kiến); điểm kết thúc và «Nền» 8C-3b (dự kiến, thêm cột vào codec này).
-- **Bản sửa của** Không có. Hàng 8C-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Viết theo lệnh chủ dự án 26/12 23:13. Hiện chỉ cần một mệnh đề là sao lưu Truyện báo lỗi thiếu codec `m06_prop`. App chưa có lệnh ghi mệnh đề nên chưa ai gặp; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #947 và báo cáo 27/12 08:30, chủ dự án đồng ý 28/12 07:37: đổi ID lượt qua P-A75, đáp án có ở cả hai bên, nguồn giờ, ca 20, 21.
+- **Bản sửa của** Không có. Hàng 8C-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Viết theo lệnh chủ dự án 26/12 23:13. Hiện chỉ cần một mệnh đề là sao lưu Truyện báo lỗi thiếu codec `m06_prop`. App chưa có lệnh ghi mệnh đề nên chưa ai gặp; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #947 và báo cáo 27/12 08:30, chủ dự án đồng ý 28/12 07:37: đổi ID lượt qua P-A75, đáp án có ở cả hai bên, nguồn giờ, ca 20, 21. TL 29/12: thêm bảng `prop_closings` của [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) theo báo cáo duyệt PR #1039.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #947 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md); ([P-M41](P-M41-menh-de-luot.md), [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md), [P-M70](P-M70-luot-menh-de-mat-canh.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp); **Mở khóa** 8C-7 (Kế hoạch đợt 4)
@@ -75,6 +75,7 @@
 | 19 | Gói cũ không có thư mục `m06_prop` | nhập và phục hồi như nay |
 | 20 | Lấy bản gói của B, giữ A; A ngụ ý đáp án v1 của B, v1 có ở cả hai bên mà `is_final` khác nhau | nhập được, v1 theo gói; nhập lại không báo khác |
 | 21 | Sao chép Truyện có hồ sơ đã gộp, hoàn tác gộp ở bản sao (cần [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md); chưa gộp thì thử thẳng `remap_merge_part`) | người, lượt, đáp án, ghim về hồ sơ cũ của bản sao; Truyện gốc không đổi |
+| 22 | Mệnh đề đóng tại cảnh 22.4, và một mệnh đề đóng kiểu cũ; phục hồi, nhập gộp, Sao chép cả Truyện | trạng thái đóng, chỗ đóng và tập đáp án lúc đóng như cũ; bản sao trỏ cảnh của bản sao; hoàn tác lần đóng vẫn được |
 
 ## Phạm vi sửa
 
@@ -83,7 +84,7 @@
 ## Hợp đồng
 
 - `pub struct PropositionPackageCodec;` cài `PackageCodec`, `RestoreCodec`, tên `m06_prop`, `codec_version` 1.
-- **Một loại bản ghi** `prop_proposition`, `id` là `proposition_id`, tự đủ: mọi cột của `prop_propositions` kèm bốn mảng `answers[]` (mọi phiên bản), `participants[]`, `pins[]`, `turns[]`; mỗi lượt kèm `people[]`. Bản ghi có dòng trong sổ đối tượng nên nhận quyết định riêng, **không** khai cha. Cột chữ cũ `implication` của lượt cũng đi, dù nay không dùng.
+- **Một loại bản ghi** `prop_proposition`, `id` là `proposition_id`, tự đủ: mọi cột của `prop_propositions` kèm bốn mảng `answers[]` (mọi phiên bản), `participants[]`, `pins[]`, `turns[]`; mỗi lượt kèm `people[]`; và `closing` (hàng `prop_closings`, trống được, gồm cả đóng kiểu cũ `Unplaced`), kèm tham chiếu Chương, cảnh của chỗ đóng. Bản ghi có dòng trong sổ đối tượng nên nhận quyết định riêng, **không** khai cha. Cột chữ cũ `implication` của lượt cũng đi, dù nay không dùng.
 - **Thứ tự `turns[]` là thứ tự tạo** (`rowid`), nạp theo đúng thứ tự đó, vì `automatic_sort` suy số từ thứ tự này (ca 18).
 - **Tham chiếu:** `owner_scope_id` → `scope`, `context_id` → `context`, `start_chapter_id`, `turns[].chapter_id` → `chapter`, cảnh → `tl_scene`, hồ sơ ở bốn mảng → `wiki_profile`, `turns[].implied_proposition_id` → `prop_proposition`. Trống thì bỏ qua; chỉ **cảnh và hồ sơ** được ở ngoài gói, dùng tên trường khác theo cách `wire.rs` của M4. Chương và mệnh đề được ngụ ý luôn phải có trong gói, vì mục ở Lưu trữ vẫn đi.
 - **Khi Sao chép**, `turn_id` là khóa toàn kho nên phải đổi, kể cả khi kho chưa có Truyện gốc: dùng `copy_origin`, `verify_import` ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md)) và cách băm của `remap_children` ở M4. Cài `remap_merge_part` cho phần nhật ký gộp của M6. `answer_id` chỉ có nghĩa trong mệnh đề nên giữ nguyên; nhờ vậy ngụ ý chéo chỉ cần đổi ID mệnh đề.

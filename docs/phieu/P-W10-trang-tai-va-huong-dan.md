@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web.
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 5, 14.
 
 - **Làn** W · **Bước** Web đợt 1 (1b) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-W01](P-W01-khung-web.md), [P-W05](P-W05-noi-dung-tieng-viet.md); **Mở khóa** [P-W12](P-W12-ra-hoan-thien.md)
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 15–25 | 15–25 | 112 |
 | 2 | `docs/web/README.md` | dòng 36–40 | 36–40 | 106 |
-| 3 | `docs/web/README.md` | dòng 59–67 | 59–67 | 104 |
+| 3 | `docs/web/README.md` | dòng 59–67 | 59–67 | 105 |
 | 4 | `docs/phieu/P-C29-dong-goi-cai-dat-windows.md` | dòng 30–60 | 30–60 | 203 |
 
 ## Mục tiêu
@@ -32,6 +32,8 @@ Kho `Lilikan-web`. Không sửa kho `Lilikan`.
 - Một tệp dữ liệu bản phát hành: trạng thái (`soon`, `beta`, `stable`), phiên bản, ngày, đường dẫn GitHub Releases, dung lượng, SHA-256, yêu cầu máy, thay đổi. Dựng trang báo lỗi khi `beta` hay `stable` mà thiếu trường.
 - Trạng thái `soon`: không có nút tải giả, không hứa ngày, không xin email.
 - Khách mở bằng điện thoại, macOS hay Linux: nói rõ chỉ có bản Windows, vẫn đọc được hướng dẫn.
+- Trong lúc chưa có bộ cài, `/huong-dan/cai-dat` chỉ có yêu cầu máy và câu của P-W05; các bước cài thêm sau [P-C29](P-C29-dong-goi-cai-dat-windows.md).
+- Kho chứa GitHub Releases phải công khai, nếu không khách không tải được; chủ dự án chọn kho.
 - Chưa ký số thì hướng dẫn nêu đúng cảnh báo Windows sẽ hiện, không dạy tắt bảo vệ của máy.
 
 ## Miền hỗ trợ

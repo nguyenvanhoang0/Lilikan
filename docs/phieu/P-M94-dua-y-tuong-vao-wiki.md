@@ -53,7 +53,7 @@
 | 6 | Chọn thay, giá trị đã xem là cũ; chọn thay một hàng đã bị gỡ | `conflict.stale`, hồ sơ nguyên |
 | 7 | Trường trỏ hồ sơ đang có Hạnh, bổ sung Bến Gió; bổ sung cho trường chữ | giữ Hạnh, thêm Bến Gió; `input.invalid` |
 | 8 | Hồ sơ đích đã gộp; đang Lưu trữ | ghi vào hồ sơ hiện hành; `notfound.archived` |
-| 9 | Vùng chọn trên revision cũ của ý | `conflict.stale`, không có neo mồ côi |
+| 9 | Vùng chọn, hoặc cả ý, trên revision cũ của ý | `conflict.stale`, không có neo mồ côi |
 | 10 | Sửa ý sau khi đưa vào; xóa đúng câu đó | đọc ra vùng mới; đọc ra «mất chỗ», vẫn nêu hồ sơ |
 | 11 | Một ý đưa vào hai hồ sơ; một câu đưa hai lần | hai lượt; hai lượt, không chặn |
 | 12 | Ý ở Thư viện vào hồ sơ của Truyện; ý của Truyện này vào hồ sơ Truyện khác | `input.invalid` |

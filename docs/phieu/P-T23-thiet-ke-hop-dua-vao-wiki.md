@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 741–753 | 741–753 | 569 |
-| 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 32–71 | 32–71 | 835 |
+| 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 32–71 | 32–71 | 838 |
 | 3 | `docs/thiet-ke/van-ban/A11-Cac-dang-cua-so.md` | dòng 1–60 | 1–60 | 652 |
 | 4 | `docs/thiet-ke/van-ban/A3-Form-thiet-ke-lai.md` | dòng 1–60 | 1–60 | 386 |
 
