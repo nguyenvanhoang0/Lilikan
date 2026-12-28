@@ -939,10 +939,13 @@ fn archive_ipc() {
 // Nghiệm thu P-A74, ca 11–13: không bật mô-đun, vẫn đọc tên và gốc qua IPC.
 fn archive_ipc_names() {
     use lilikan_core::{
-        common::id::OpId,
+        common::id::{OpId, StoryId},
         foundation::n1_vault::{
             archive::{ArchiveOperation, archive},
             storage::DbFile,
+        },
+        foundation::n6_framework::configuration::{
+            CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
         },
     };
     let root = tempfile::tempdir().unwrap();
@@ -996,13 +999,50 @@ fn archive_ipc_names() {
             )
         })
         .unwrap();
+    // Tạo bằng lệnh thật, sau đó tắt Wiki trước khi đọc tên từ trang chung.
+    let wiki = |level: ModuleLevel| {
+        cfg_module_set(
+            &app.state().session().unwrap().vault,
+            CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Story(StoryId(serde_json::from_value(s.clone()).unwrap())),
+                change: ModuleChange::Module {
+                    module_code: "m02_wiki".into(),
+                    level: level.into(),
+                },
+            },
+            crate::state::utc_now_ms().unwrap(),
+        )
+        .unwrap();
+    };
+    wiki(ModuleLevel::Basic);
+    let profile = app.call(
+        "wiki_profile_create",
+        json!({"op_id":op(),"scope_id":s,"title":"Thu Hạnh","type_codes":[]}),
+    )["profile_id"]
+        .clone();
+    app.call(
+        "wiki_profile_archive",
+        json!({"op_id":op(),"profile_id":profile,"reason":"test"}),
+    );
+    wiki(ModuleLevel::Off);
+    let page = app.call(
+        "vault_archive_list",
+        json!({"limit":1,"item_kinds":["wiki_profile"]}),
+    );
+    assert_eq!(page["items"][0]["object_id"], profile);
+    assert_eq!(page["items"][0]["title"], "Thu Hạnh");
+    assert_eq!(page["items"][0]["root_id"], profile);
     let mut after = Value::Null;
     expected.push(json!(scene));
     for (i, id) in expected.iter().enumerate() {
-        let page = app.call("vault_archive_list", json!({"limit":1,"after":after}));
+        let page = app.call(
+            "vault_archive_list",
+            json!({"limit":1,"after":after,"item_kinds":["volume","chapter","tl_scene"]}),
+        );
         assert_eq!(
             page["counts"].as_array().unwrap().len(),
-            if i == 0 { 3 } else { 0 }
+            if i == 0 { 4 } else { 0 }
         );
         let item = &page["items"][0];
         if i == 3 {
@@ -1013,7 +1053,7 @@ fn archive_ipc_names() {
         }
         assert_eq!(&item["object_id"], id);
         if i < 3 {
-            assert_eq!(item["number"], json!(i.max(1)));
+            assert_eq!(item["number"], json!(1));
         }
         if i == 1 || i == 2 {
             assert_eq!(item["volume"]["number"], 1);
