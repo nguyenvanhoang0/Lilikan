@@ -139,7 +139,35 @@ fn affected(tx: &Transaction, ctx: ContextId, by: &Affected) -> Result<Vec<Row>,
     Ok(selected)
 }
 
-fn active_chapters(tx: &Transaction, ctx: ContextId) -> Result<HashSet<ChapterId>, AppError> {
+/// Chỗ đóng theo cảnh, để Chương đã lưu đi theo cảnh như ở lượt (P-M91 Bất biến 7).
+/// Đọc riêng vì chỗ đóng có thể ở cảnh không có lượt nào.
+fn affected_closings(
+    tx: &Transaction,
+    ctx: ContextId,
+    by: &Affected,
+) -> Result<Vec<(Uuid, Place)>, AppError> {
+    let mut stmt = tx.prepare_cached(
+        "SELECT proposition_id,chapter_id,scene_id FROM prop_closings
+ WHERE context_id=?1 AND scene_id IS NOT NULL",
+    )?;
+    let rows = stmt.query_map([ctx.to_bytes()], |r| Ok((uuid(r, 0)?, Place::read(r, 1)?)))?;
+    let mut selected = Vec::new();
+    for row in rows {
+        let (id, place) = row?;
+        if match by {
+            Affected::Proposition(target) => target.is_none_or(|target| target == id),
+            _ => place.touched(by),
+        } {
+            selected.push((id, place))
+        }
+    }
+    Ok(selected)
+}
+
+pub(super) fn active_chapters(
+    tx: &Transaction,
+    ctx: ContextId,
+) -> Result<HashSet<ChapterId>, AppError> {
     // Cùng điều kiện với N2 read_chapters, gồm cả vòng đời Quyển.
     let mut stmt = tx.prepare_cached(
         "SELECT p.chapter_id FROM chapter_placements p
@@ -183,12 +211,27 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
         now: UtcMs,
     ) -> Result<(), AppError> {
         let rows = affected(tx, ctx, &by)?;
-        if rows.is_empty() {
+        let closings = affected_closings(tx, ctx, &by)?;
+        if rows.is_empty() && closings.is_empty() {
             return Ok(());
         }
         let order = NarrativeOrder::load(tx, self.timeline, ctx)?;
         if order.scenes.is_none() && matches!(by, Affected::Scenes(_)) {
             return Ok(());
+        }
+        for (proposition, stored) in closings {
+            let chapter = stored.current(&order).chapter;
+            if chapter != stored.chapter {
+                tx.prepare_cached(
+                    "UPDATE prop_closings SET chapter_id=?3
+                     WHERE context_id=?1 AND proposition_id=?2",
+                )?
+                .execute(params![
+                    ctx.to_bytes(),
+                    proposition.as_bytes(),
+                    chapter.map(|c| c.to_bytes())
+                ])?;
+            }
         }
         self.refresh_rows(tx, ctx, rows, &order, now)
     }

@@ -85,6 +85,12 @@ pub use turn_types::{
 };
 mod answers;
 pub use answers::*;
+mod closings;
+pub use closings::{
+    Closing, ClosingKind, ClosingOptions, ClosingPlace, ClosingRecord, ClosingState,
+    ClosingSuggestion, Grade, ReopenReason, close_proposition, closing_state, keep_closed,
+    reopen_proposition, restore_closing, suggest_closing,
+};
 mod turn_read;
 pub use turn_read::list_turns;
 mod places;
@@ -253,23 +259,17 @@ pub fn edit_question(v: &Vault, ctx: ContextId, id: Uuid, q: &str) -> Result<(),
     })
 }
 
-/// Đóng theo ý tác giả hoặc mở lại, giữ nguyên đáp án.
-/// Đặt lại cùng trạng thái giữ nguyên kết quả.
+/// Đóng theo ý tác giả mà không ghi chỗ, hoặc mở lại, giữ nguyên đáp án.
+/// Đã đóng thì giữ nguyên bản ghi đóng, mở lại thì bỏ bản ghi.
 /// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn set_closed(v: &Vault, ctx: ContextId, id: Uuid, closed: bool) -> Result<(), AppError> {
     change(v, ctx, id, |tx, _| {
-        tx.execute(
-            "UPDATE prop_propositions
-             SET status=?3, closed_reason=?4
-             WHERE context_id=?1
-             AND proposition_id=?2",
-            params![
-                ctx.to_bytes(),
-                id.as_bytes(),
-                if closed { "closed" } else { "open" },
-                closed.then_some("author")
-            ],
-        )?;
+        if !closed {
+            return closings::save_record(tx, ctx, id, None);
+        }
+        if closings::stored_record(tx, ctx, id)?.is_none() {
+            closings::save_record(tx, ctx, id, Some(&ClosingRecord::Unplaced))?;
+        }
         Ok(())
     })
 }
