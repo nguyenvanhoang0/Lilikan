@@ -82,10 +82,16 @@ Ngăn xếp chỉ vào mã Lilikan thì dừng, báo TL để tách phiếu sử
 
 ## Bàn giao
 
-- **Đã đọc 5/5 mục Tiếp tục**, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm job Tauri trong `kiem.yml`, `reopen/stack.rs` và đoạn chờ `prepared` ở `reopen/fixture.rs` để kiểm chuỗi có lấy được stack khi A quá hạn.
-- **Đã xong.** Đồng bộ `main` tại `e0234494`. Job lặp nay bật debugger có sẵn và mốc đường giữ bộ ghi, cùng cấu hình đo với bốn lượt đối chứng; trước đó job lặp thiếu biến trỏ tới debugger nên A quá hạn sẽ không có stack. Đoạn tìm debugger tách ra `find_debugger.ps1`, hai job dùng chung. Hạn chờ, tập ca và số luồng giữ nguyên.
-- **Kiểm.** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Hai phép đo sau #974 (stack A, đối chứng số luồng) đạt, số liệu ở [bình luận PR](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8142785341).
-- **Còn mở.** Chuỗi 30 job sau #974 theo [Quyết định TL 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8144246811); kết quả từng lượt ghi ở bình luận PR #380. Chuỗi cũ 21/30 và bốn lượt đối chứng không cộng vào. Nghiệm thu cần ít nhất 29/30 và mọi lượt đỏ thuộc P-B89. Chậm khi thả kết nối bản làm việc thuộc P-A77.
-- **Tiêu hao.** 13 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc 5/5 mục Tiếp tục**, 3/3 mục phiếu và 1/1 mục `ma-rust`. Mở thêm vòng nhận và `write_batch` ở `n6_framework/diagnostics/storage.rs` để đặt hai điểm móc.
+- **Đã xong**, theo [Quyết định TL 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8163543149):
+  - Bộ ghi có mốc riêng cho từng đoạn: thức dậy, lấy mẫu đang xếp hàng, `BEGIN IMMEDIATE` của mẫu, ghi xong mẫu, lấy kết cục, `BEGIN IMMEDIATE` của kết cục, vào chỗ giữ. Khoảng từ «lấy» tới «BEGIN» là lúc dọn WAL.
+  - Ca `b52_release_slot…` dựng lại tối đa ba lần, chỉ khi thiếu mốc vào chỗ giữ và con vẫn thoát đúng theo đường hết hạn. Mỗi lần dựng lại in đủ mốc (`B52_RELEASE_SLOT_REBUILD`).
+  - Job Tauri thường của nhánh này trỏ tới debugger như job lặp.
+  - Chuỗi đo hẹp 10 job: `narrow_probe.ps1`, bật bằng thẻ `[đo hẹp Windows]` ở tiêu đề PR nháp. Hai bước đo hẹp cũ đã bỏ.
+- **Kiểm.** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Ba ca `p_c13_…` của lõi đỏ khi chạy bằng root và đạt bằng người dùng thường. Ca mới đỏ đúng chỗ khi bỏ điểm móc, bỏ dựng lại, hoặc dựng lại vô điều kiện.
+- **Còn mở.** Kết quả chuỗi đo hẹp và job Tauri thường, ghi ở bình luận PR #380. Mục Nghiệm thu nêu cách xử lý từng kết quả.
+- **Tiêu hao.** 14 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho TL.** Bộ ghi vào chỗ giữ nhưng sau hạn 500 ms thì mốc vẫn có, nên ca đỏ ngay theo đúng chữ của Quyết định. Có muốn coi trường hợp này như thiếu mốc không?
 
 **Câu hỏi cho chủ dự án.** Không có câu mới.
