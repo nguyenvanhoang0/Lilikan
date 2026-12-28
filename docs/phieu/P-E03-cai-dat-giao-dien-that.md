@@ -14,14 +14,14 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 22–226 | 22–226 | 555 |
-| 2 | `app/src/lib/features/settings-general/settings.ts` | dòng 1–90 | 1–90 | 326 |
+| 2 | `app/src/lib/features/settings-general/settings.ts` | dòng 1–91 | 1–91 | 332 |
 | 3 | `app/src/lib/features/settings-general/AppearanceGroup.svelte` | dòng 19–163 | 19–163 | 260 |
 | 4 | `app/src/lib/features/settings-general/ShortcutsGroup.svelte` | dòng 22–139 | 22–139 | 339 |
 | 5 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 10–96 | 10–96 | 260 |
 | 6 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 36–76 | 36–76 | 131 |
 | 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 471–519 | 471–519 | 90 |
-| 8 | `app/src/app/App.svelte` | dòng 517–563 | 517–563 | 181 |
-| 9 | `app/src/app/App.svelte` | dòng 899–932 | 899–932 | 103 |
+| 8 | `app/src/app/App.svelte` | dòng 524–570 | 524–570 | 181 |
+| 9 | `app/src/app/App.svelte` | dòng 906–939 | 906–939 | 103 |
 | 10 | `app/src/app/router.ts` | dòng 16–57 | 16–57 | 313 |
 | 11 | `app/src/app/main.ts` | dòng 27–69 | 27–69 | 216 |
 | 12 | `app/src/lib/ui/token/appearance.ts` | dòng 1–38 | 1–38 | 147 |
@@ -88,10 +88,10 @@ Thêm khóa thiết lập (TL); nhóm Soạn thảo; Thống kê sử dụng; da
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước + 16/16 mục phiếu, ma-ts 1/1. Đọc thêm A22, B4 và README thiết kế để đối chiếu khối và phiên bản. Đối chiếu SO_HUU, danh mục, hợp đồng, tham số, mẫu PR và nợ hình. Xem thêm App, router, main, cầu mẫu, Dropdown, LibraryPage, SettingsPage, StudioPage, extensions và bộ thử để nối kho, kiểm phím và truy lỗi. Xem mẫu phiếu và process để cập nhật số dòng. Xem keepOld của ExportMarkdown vì ca focus đỏ.
-- **Đã xong** Ba dòng Giao diện dùng kho đang mở. Hai nơi chọn cỡ trang dùng chung giá trị. Giữ phiên Dữ liệu, lọc tìm kiếm, đọc giấy phép từ gói. Phím đối chiếu trong app và nhấn thật gồm Ctrl+N, Ctrl+phẩy, Ctrl+F, Ctrl+H, Ctrl+B, Ctrl+I, Ctrl+Z, Ctrl+Y.
-- **Kiểm** Rust fmt, clippy, test (2.992 đạt, 7 bỏ qua), SQLite, hợp đồng, ba check_*.py, pnpm check, lint, format:check, Node 410/410 đạt. Playwright chạy 1.421 ca, sau kiểm lại đạt 1.420. Ca đỏ đầu dừng ở Ctrl+phẩy, chưa chạm hàng ghi. Ca giữ lệnh sau khi nối màn xác nhận thứ tự, gửi lại cùng op_id và trả về lần ghi thành công gần nhất. Ca lỗi cỡ trang bắt được nút Thư viện còn giữ 48 thay vì 24.
-- **Chỗ lệch bản sao** A22, B4 phiên bản 1798123671-83e7. Bỏ Soạn thảo, năm dòng chưa chạy và nút đổi phím theo hợp đồng. Dữ liệu dùng chung cột nhóm 272 px. [Ảnh](../../app/tests/screenshots/P-E03) và [nợ hình](../phat-trien/no-hinh/P-E03.md).
-- **Còn mở** export-markdown.spec.js:416 mất focus nút Xuất sau «Giữ tệp cũ» trên Chromium 156, tái hiện cả trên main 61bde896. Chờ kiểm Windows và CI.
-- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh đỉnh.
-- **Câu hỏi cho chủ dự án** Có tách lỗi focus thành phiếu riêng không? Khi gửi lại vẫn hết hạn, hiện xử lý như lỗi ghi sau một lần gửi lại. Có cần chốt thêm ngân sách thử lại không?
+- **Đã đọc** 12/12 mục bước + 16/16 mục phiếu, ma-ts 1/1, sửa góp ý 6/6 (dùng lại 5 mục trùng). Đọc thêm A22, B4, README thiết kế để đối chiếu khối. Tra SO_HUU, danh mục, hợp đồng, tham số, mẫu PR và nợ hình. Xem App, router, main, cầu mẫu, Dropdown, LibraryPage, SettingsPage, StudioPage, extensions và bộ thử để nối kho và kiểm phím. Tra keepOld vì lỗi focus, autosave và writing-session để dùng lại hạn IPC, library-adapter để lấy cỡ trang mặc định.
+- **Đã xong** Ba dòng Giao diện theo kho. Thư viện dùng chung cỡ trang. Giữ phiên Dữ liệu, lọc tìm kiếm, đọc giấy phép từ gói. Phím đã nhấn thật gồm Ctrl+N, Ctrl+phẩy, Ctrl+F, Ctrl+H, Ctrl+B, Ctrl+I, Ctrl+Z, Ctrl+Y.
+- **Kiểm** Rust fmt, clippy, test, SQLite, hợp đồng, ba check_*.py, pnpm check, lint, format:check, Node đạt. Playwright toàn bộ trước vòng sửa đạt 1.420/1.421 sau kiểm lại. Ca đỏ ban đầu dừng ở Ctrl+phẩy. `playwright test settings-recovery` trên e5f5ee43 đỏ 6 ca (B1 lấy giá trị kho A, B2 thiếu gửi lại hoặc kẹt), op.timeout xanh hồi quy. Ca kề hoàn tất muộn đỏ khi cầu mẫu ghi đè Tối bằng Ngà. Sau sửa đạt 9/9 ca của vòng này và 135/135 ca liên quan (gồm 9 ca trên).
+- **Chỗ lệch bản sao** A22, B4 phiên bản 1798123671-83e7. Ẩn Soạn thảo, năm dòng chưa chạy và nút đổi phím theo hợp đồng. Dữ liệu dùng chung cột 272 px. [Ảnh](../../app/tests/screenshots/P-E03) và [nợ hình](../phat-trien/no-hinh/P-E03.md).
+- **Còn mở** Chờ kiểm Windows và CI. export-markdown.spec.js:416 mất focus sau «Giữ tệp cũ» trên Chromium 156, tái hiện trên main 61bde896.
+- **Tiêu hao** 1 phiên, có tiếp tục. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh đỉnh.
+- **Câu hỏi cho chủ dự án** Tách lỗi focus thành phiếu riêng? Khi mất phản hồi, hiện gửi lại một lần cùng op_id rồi đọc lại kho. Có dùng ngân sách ba lần của vòng lưu bản thảo không?
