@@ -40,7 +40,15 @@ pub struct ParagraphChange {
     pub after: Option<Value>,
 }
 
-/// Đoạn thêm, bỏ, sửa và đổi chỗ, theo vị trí mới hoặc vị trí cũ nếu bị bỏ.
+/// Cặp vị trí tính từ 0 của một đoạn không đổi giữa hai mốc.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ParagraphPair {
+    pub before_position: usize,
+    pub after_position: usize,
+}
+
+/// Đoạn thêm, bỏ, sửa, đổi chỗ và không đổi, theo vị trí mới hoặc vị trí cũ nếu bị bỏ.
 #[derive(Debug, Default, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct VerCompareRes {
@@ -48,6 +56,7 @@ pub struct VerCompareRes {
     pub removed: Vec<ParagraphChange>,
     pub changed: Vec<ParagraphChange>,
     pub moved: Vec<ParagraphChange>,
+    pub unchanged: Vec<ParagraphPair>,
 }
 
 /// So sánh các đoạn của hai revision trong cùng ảnh chụp của Kho.
@@ -59,15 +68,40 @@ pub fn ver_compare(vault: &Vault, req: VerCompareReq) -> Result<VerCompareRes, A
         let after = read_source(conn, req.context_id, req.doc_id, req.after_revision_id)?;
         let before_content = read_content(conn, &before.content_key)?;
         if before.content_key == after.content_key {
-            return Ok(VerCompareRes::default());
+            let mut count = 0;
+            count_paragraphs(&before_content, &mut count);
+            return Ok(VerCompareRes {
+                unchanged: (0..count)
+                    .map(|position| ParagraphPair {
+                        before_position: position,
+                        after_position: position,
+                    })
+                    .collect(),
+                ..VerCompareRes::default()
+            });
         }
         let after_content = read_content(conn, &after.content_key)?;
         Ok(compare_paragraphs(&before_content, &after_content))
     })
 }
 
+fn is_paragraph(node: &Value) -> bool {
+    matches!(node["type"].as_str(), Some("paragraph" | "heading"))
+}
+
+fn count_paragraphs(node: &Value, count: &mut usize) {
+    if is_paragraph(node) {
+        *count += 1;
+    }
+    if let Some(children) = node["content"].as_array() {
+        for child in children {
+            count_paragraphs(child, count);
+        }
+    }
+}
+
 fn paragraphs<'a>(node: &'a Value, output: &mut Vec<&'a Value>) {
-    if matches!(node["type"].as_str(), Some("paragraph" | "heading")) {
+    if is_paragraph(node) {
         output.push(node);
     }
     if let Some(children) = node["content"].as_array() {
@@ -79,6 +113,42 @@ fn paragraphs<'a>(node: &'a Value, output: &mut Vec<&'a Value>) {
 
 fn paragraph_id(node: &Value) -> Option<&str> {
     node["attrs"]["id"].as_str().filter(|id| !id.is_empty())
+}
+
+fn same_map_without(
+    left: &serde_json::Map<String, Value>,
+    right: &serde_json::Map<String, Value>,
+    ignored: &str,
+) -> bool {
+    left.iter()
+        .filter(|(key, _)| key.as_str() != ignored)
+        .all(|(key, value)| right.get(key) == Some(value))
+        && right
+            .keys()
+            .filter(|key| key.as_str() != ignored)
+            .all(|key| left.contains_key(key))
+}
+
+fn same_attrs_without_id(before: Option<&Value>, after: Option<&Value>) -> bool {
+    match (before, after) {
+        (None, None) => true,
+        (Some(Value::Object(left)), Some(Value::Object(right))) => {
+            same_map_without(left, right, "id")
+        }
+        (Some(Value::Object(map)), None) | (None, Some(Value::Object(map))) => {
+            map.keys().all(|key| key == "id")
+        }
+        _ => before == after,
+    }
+}
+
+/// So hai đoạn theo mọi trường trừ `attrs.id` của chính đoạn, không chép cây nội dung.
+fn same_without_id(before: &Value, after: &Value) -> bool {
+    let (Some(before_obj), Some(after_obj)) = (before.as_object(), after.as_object()) else {
+        return before == after;
+    };
+    same_map_without(before_obj, after_obj, "attrs")
+        && same_attrs_without_id(before_obj.get("attrs"), after_obj.get("attrs"))
 }
 
 fn paragraph_change(
@@ -121,7 +191,7 @@ fn longest_increasing_subsequence(matches: &[Option<usize>]) -> Vec<bool> {
     in_order
 }
 
-fn compare_paragraphs(before_content: &Value, after_content: &Value) -> VerCompareRes {
+pub(super) fn compare_paragraphs(before_content: &Value, after_content: &Value) -> VerCompareRes {
     let mut before = Vec::new();
     let mut after = Vec::new();
     paragraphs(before_content, &mut before);
@@ -167,11 +237,19 @@ fn compare_paragraphs(before_content: &Value, after_content: &Value) -> VerCompa
         let before = Some((before_position, previous));
         let shared_id =
             paragraph_id(previous).is_some_and(|id| paragraph_id(paragraph) == Some(id));
-        if shared_id && !in_order[position] {
+        let moved = shared_id && !in_order[position];
+        let changed = !same_without_id(previous, paragraph);
+        if moved {
             result.moved.push(paragraph_change(before, after));
         }
-        if previous != paragraph {
+        if changed {
             result.changed.push(paragraph_change(before, after));
+        }
+        if !moved && !changed {
+            result.unchanged.push(ParagraphPair {
+                before_position,
+                after_position: position,
+            });
         }
     }
     result.removed = before

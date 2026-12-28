@@ -18,8 +18,7 @@ const p = (id, text, marks) => ({
   content: [{ type: "text", text, ...(marks && { marks }) }],
 });
 const doc = (...content) => ({ type: "doc", content });
-const placesOf = (before, after) =>
-  buildPlaces(compareContents(before, after), before, after);
+const placesOf = (before, after) => buildPlaces(compareContents(before, after));
 const brief = (before, after) =>
   placesOf(before, after).map((place) => [
     place.before,
@@ -211,3 +210,107 @@ test("text keeps its format when split for drawing", () => {
   const node = p("a", "đậm", [{ type: "bold" }, { type: "italic" }]);
   assert.deepEqual(runsOf(node), [{ text: "đậm", bold: true, italic: true }]);
 });
+
+test("assigning ids keeps untouched paragraphs in unchanged and leaves only real edits", () => {
+  const old = doc(
+    p(null, "một"),
+    { type: "paragraph", attrs: {}, content: [{ type: "text", text: "hai" }] },
+    {
+      type: "paragraph",
+      attrs: { id: null },
+      content: [{ type: "text", text: "ba" }],
+    },
+  );
+  const next = doc(p("a", "một"), p("b", "hai"), p("c", "ba!"));
+  const res = compareContents(old, next);
+  assert.deepEqual(res.changed.map((item) => [item.before_position, item.after_position]), [[2, 2]]);
+  assert.deepEqual(res.unchanged, [
+    { before_position: 0, after_position: 0 },
+    { before_position: 1, after_position: 1 },
+  ]);
+  assert.deepEqual(res.added, []);
+  assert.deepEqual(res.removed, []);
+  assert.deepEqual(res.moved, []);
+});
+
+test("child node id changes stay in changed, while moved pairs stay out of unchanged", () => {
+  const childOld = {
+    type: "paragraph",
+    attrs: { id: "p1" },
+    content: [{ type: "mention", attrs: { id: "c1" } }],
+  };
+  const childNew = {
+    type: "paragraph",
+    attrs: { id: "p1" },
+    content: [{ type: "mention", attrs: { id: "c2" } }],
+  };
+  assert.equal(compareContents(doc(childOld), doc(childNew)).changed.length, 1);
+
+  const moved = compareContents(
+    doc(p("a", "1"), p("b", "2"), p("c", "3")),
+    doc(p("c", "3"), p("a", "1"), p("b", "2")),
+  );
+  assert.deepEqual(
+    moved.moved.map((item) => [item.before_position, item.after_position]),
+    [[2, 0]],
+  );
+  assert.deepEqual(moved.unchanged, [
+    { before_position: 0, after_position: 1 },
+    { before_position: 1, after_position: 2 },
+  ]);
+
+  const inserted = compareContents(
+    doc(p("a", "1"), p("b", "2")),
+    doc(p("x", "0"), p("a", "1"), p("b", "2")),
+  );
+  assert.deepEqual(inserted.unchanged, [
+    { before_position: 0, after_position: 1 },
+    { before_position: 1, after_position: 2 },
+  ]);
+
+  const noIds = compareContents(
+    doc(p(null, "1"), p(null, "2")),
+    doc(p(null, "1"), p(null, "2")),
+  );
+  assert.deepEqual(noIds.unchanged, [
+    { before_position: 0, after_position: 0 },
+    { before_position: 1, after_position: 1 },
+  ]);
+});
+
+test("buildPlaces derives scroll pairs from unchanged, moved, and changed", () => {
+  const places = buildPlaces({
+    added: [
+      {
+        paragraph_id: "x",
+        before_position: null,
+        after_position: 0,
+        before: null,
+        after: p("x", "0"),
+      },
+    ],
+    removed: [
+      {
+        paragraph_id: "c",
+        before_position: 2,
+        after_position: null,
+        before: p("c", "3"),
+        after: null,
+      },
+    ],
+    changed: [],
+    moved: [],
+    unchanged: [
+      { before_position: 0, after_position: 1 },
+      { before_position: 1, after_position: 2 },
+    ],
+  });
+  assert.deepEqual(
+    places.map((place) => [place.kinds[0], place.scrollBefore, place.scrollAfter]),
+    [
+      ["added", null, 0],
+      ["removed", 2, 2],
+    ],
+  );
+});
+

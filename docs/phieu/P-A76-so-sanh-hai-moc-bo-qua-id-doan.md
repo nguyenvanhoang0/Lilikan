@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `ver_compare`; màn so sánh của [P-B82](P-B82-cot-phien-ban-va-so-sanh.md); phiếu nối cột Phiên bản (dự kiến).
 - **Bản sửa của** Không có. [P-A08](P-A08-don-lich-su-va-so-sanh.md). Báo cáo định kì 28/12 03:30 mục 1: việc này được dặn ở Bàn giao [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) và ở 15 §4 nhưng chưa phiếu nào nhận. Chủ dự án đồng ý 28/12 08:38.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A08](P-A08-don-lich-su-va-so-sanh.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) đã gộp); **Mở khóa** phiếu nối cột Phiên bản (dự kiến, cùng P-B56)
 
 ## Mục lục đọc
@@ -70,16 +70,16 @@ Hiện `ver_compare` xếp mọi đoạn vừa được cấp ID vào `changed`,
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Lõi, kiểu TS
-- [ ] Bản mẫu, bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Lõi, kiểu TS
+- [x] Bản mẫu, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười một ca của Bảng ca đạt; ca 1, 2, 5, 7–9, 11 đỏ trước khi sửa.
-- [ ] Bộ thử của P-A08, P-B82 đạt; ca cũ chỉ thêm trường `unchanged`.
-- [ ] Số đo so sánh hai mốc 3.000 đoạn trước và sau khi sửa ghi ở Bàn giao.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, `pnpm` (lint, check), Node và `versions.spec.js` đạt; CI xanh.
+- [x] Mười một ca của Bảng ca đạt; ca 1, 2, 5, 7–9, 11 đỏ trước khi sửa.
+- [x] Bộ thử của P-A08, P-B82 đạt; ca cũ chỉ thêm trường `unchanged`.
+- [x] Số đo so sánh hai mốc 3.000 đoạn trước và sau khi sửa ghi ở Bàn giao.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, `pnpm` (lint, check), Node và `versions.spec.js` đạt; CI xanh. (cục bộ đạt; chờ CI)
 
 ## Không làm
 
@@ -87,4 +87,13 @@ Nối cột Phiên bản và trang so sánh thật; năm lệnh `ver_*` (P-B56);
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** `cho_duyet` (người làm tự động `nguyenvanhoang0`). Đã đọc 12/12 mục bước `bat-dau` và 8/8 mục `P-A76`. Đọc thêm: toàn tệp `compare.rs`, `tests/compare.rs`, `compare.ts`, `versions.test.js`, `VersionCompareSample.svelte`, `noi_dung.schema.json`, `versions.spec.js` (sửa trực tiếp hoặc kiểm hàm gọi/schema).
+- **Đã làm:** Thêm `ParagraphPair { before_position, after_position }` và `VerCompareRes.unchanged`; hàm `same_without_id` (zero-clone) bỏ qua `attrs.id` của chính đoạn, vẫn so mọi thuộc tính khác và ID nút con; nhánh nhanh `before.content_key == after.content_key` trả `unchanged: 0..count` (kể cả khi ID trùng). Sinh lại `ParagraphPair.ts`, `VerCompareRes.ts`. Cập nhật `compareContents`, `changeKind`, `matchedPairs`, `buildPlaces(res)` và 2 nơi gọi (`versions.test.js`, `VersionCompareSample.svelte`). Ngoài làn A: `compare.ts`, `versions.test.js`, `VersionCompareSample.svelte` (do kiểu sinh `VerCompareRes` đổi và bỏ 2 tham số thừa của `buildPlaces`).
+- **Ca đỏ trước khi sửa:** Mã cũ `ver_compare` (3.000 đoạn, ca 1–2): `changed.len() = 3000 != 1`. `versions.test.js` (3 ca mới): thất bại trên `changed` (3 thay vì 1), `unchanged` (`undefined`) và `scrollAfter` (`null`). Ca 5, 7–9, 11 cần `unchanged`/`ParagraphPair`.
+- **Số đo 3.000 đoạn (debug, trung vị 7 lượt, cùng máy VM):**
+  - Cấp ID + sửa 1 đoạn: trước `182,8 ms` / `971.393 B` (`changed=3000`) → sau `183,3 ms` / `139.114 B` (`changed=1, unchanged=2999`, giảm 85,7%).
+  - Có sẵn ID + sửa 1 đoạn: trước `185,7 ms` / `382 B` → sau `214,7 ms` / `139.135 B`.
+  - Cùng `content_key`: trước `87,1 ms` / `49 B` → sau `100,8 ms` / `138.843 B` (`unchanged=3000`).
+- **Kiểm đã chạy:** `cargo fmt --check` đạt; `cargo clippy --all-targets -- -D warnings` đạt; `n4_versions` 67/67 đạt; `export_bindings` 309/309 đạt (chưa chạy toàn bộ 2.531 ca `lilikan-core` trên VM, chờ CI). Python: `kiem_tra.py` 2424/0, `kiem_hop_dong.py` 556/0, `check_boundaries.py` 375/0, `check_generated_ts.py` khớp, `check_phieu_doc.py` 317/0. App: `svelte-check` 0/0, `eslint` 0/0, `prettier --check` đạt, `versions.test.js` 17/17 đạt, `versions.spec.js` 29/29 đạt.
+- **Câu hỏi cho TL:** (1) Khi `before.content_key == after.content_key` nhưng văn bản có ID đoạn trùng, nhánh nhanh trả `unchanged: 0..count` đúng Bất biến 5 & Ca 8 thay vì chạy `compare_paragraphs`; xác nhận giữ nguyên? (2) PR #907 (P-B56) đang mở — bên gộp sau lấy `main` và sinh lại kiểu TS.
+- **Tiêu hao:** Không đo được % hạn mức 5 giờ (Antigravity) · 1 phiên.
