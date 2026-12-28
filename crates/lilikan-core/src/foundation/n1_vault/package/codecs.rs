@@ -117,6 +117,19 @@ pub struct ExternalObject {
 
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
+    /// Tên và hai mốc sửa của mục. Chỉ đọc kho, truyền lỗi SQLite cho bên gọi.
+    fn preview_metadata(
+        &self,
+        _db: &Connection,
+        _record: &Value,
+    ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
+        Ok(Default::default())
+    }
+    /// Codec có thể thay bản ghi loại này khi lấy bản gói.
+    fn supports_incoming(&self, _kind: &str) -> bool {
+        false
+    }
+
     /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
     /// Bộ thiếu hoặc trái nguồn làm gói bị từ chối với `io.unreadable`.
     fn anchor_bindings(

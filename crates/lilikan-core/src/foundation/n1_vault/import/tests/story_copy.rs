@@ -75,6 +75,14 @@ fn seed(volume: bool, rich: bool) -> Story {
         )
         .unwrap()
         .volume_id;
+        v.write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE volumes SET title='Quyển đầu' WHERE volume_id=?1",
+                [vol.0.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
         (
             vol.0,
             vec![add(Some(vol)).chapter_id.0, add(Some(vol)).chapter_id.0],
@@ -629,5 +637,57 @@ fn preview_requires_archive_root_for_each_lone_child() {
         let restrictions = basic_preview(target, &s.path).unwrap().copy_restrictions;
         assert_eq!(restrictions.len(), expected.len());
         assert_eq!(restrictions.into_iter().collect::<BTreeSet<_>>(), expected);
+    }
+}
+
+// Nghiệm thu P-A64 ca 7: Chương khác tên đi theo Quyển trong Lưu trữ.
+#[test]
+fn preview_archived_chapter() {
+    for keep in [true, false] {
+        let s = seed(true, false);
+        s.f.vault()
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "UPDATE chapters SET title='Local' WHERE chapter_id=?1",
+                    [s.children[0].as_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let p = basic_preview(&s.f, &s.path).unwrap();
+        let block = p
+            .items
+            .iter()
+            .find(|i| i.id == s.children[0])
+            .unwrap()
+            .copy_blocked
+            .as_ref()
+            .unwrap();
+        assert_eq!(block.parent_id, s.root);
+        assert_eq!(block.parent_kind, "volume");
+        assert_eq!(block.parent_title.as_deref(), Some("Quyển đầu"));
+        assert_eq!(block.reason_key, "conflict.state");
+        let readers = RestoreCodecRegistry::default();
+        let staged = stage_import_package(s.f.vault(), &s.path, Uuid::new_v4(), &readers).unwrap();
+        let req = ImportRequest {
+            decisions: keep
+                .then_some((s.children[0], ImportDecision::KeepLocal))
+                .into_iter()
+                .collect(),
+            allow_partial: false,
+        };
+        let report = vault_import(s.f.vault(), staged, &readers, &req)
+            .unwrap()
+            .status
+            .receipt
+            .unwrap();
+        let pending = report["unresolved_items"].as_array().unwrap();
+        assert_eq!(pending.len(), usize::from(!keep));
+        if !keep {
+            assert_eq!(
+                pending[0]["item_key"],
+                format!("chapter:{}", json!({"chapter_id":s.children[0]}))
+            );
+        }
     }
 }

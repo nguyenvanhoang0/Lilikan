@@ -34,7 +34,7 @@ struct Outcome {
     original_reference: i64,
 }
 
-fn import_shared_idea(decision: Option<ImportDecision>) -> Outcome {
+fn import_shared_idea(keep_shared: bool, keep_other: bool) -> Outcome {
     let (root, vault, library, story) = fixture();
     let other = exchange_idea(&vault, story.0, Some("Mốc 3"), "Ý tưởng riêng");
     let other_story = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 3)
@@ -83,10 +83,40 @@ fn import_shared_idea(decision: Option<ImportDecision>) -> Outcome {
     let job = Uuid::new_v4();
     let staged = stage_import_package(&vault, &path, job, &codecs).unwrap();
     let request = ImportRequest {
-        decisions: decision.into_iter().map(|value| (shared, value)).collect(),
+        decisions: [(shared, keep_shared), (other, keep_other)]
+            .into_iter()
+            .filter(|(_, keep)| *keep)
+            .map(|(id, _)| (id, ImportDecision::KeepLocal))
+            .collect(),
         ..ImportRequest::default()
     };
-    vault_import(&vault, staged, &codecs, &request).unwrap();
+    assert_eq!(preview.items.len(), 2);
+    for id in [shared, other] {
+        assert!(
+            preview
+                .items
+                .iter()
+                .any(|item| item.id == id && !item.take_incoming_allowed)
+        );
+    }
+    let report = vault_import(&vault, staged, &codecs, &request)
+        .unwrap()
+        .status
+        .receipt
+        .unwrap();
+    let pending = report["unresolved_items"].as_array().unwrap();
+    assert_eq!(
+        pending.len(),
+        usize::from(!keep_shared) + usize::from(!keep_other)
+    );
+    for (id, keep) in [(shared, keep_shared), (other, keep_other)] {
+        assert_eq!(
+            pending
+                .iter()
+                .any(|row| row["item_key"] == format!("m01_idea:{id}")),
+            !keep
+        );
+    }
     let receipt = |id| {
         vault
             .read(DbFile::Workspace, |db| {
@@ -123,22 +153,38 @@ fn kept_shared_idea() -> Outcome {
 // Nghiệm thu P-M32 ca 7: codec M1 kiểm khác dữ liệu, N1 giữ đúng lựa chọn đã đưa vào.
 #[test]
 fn preserves_shared_idea_when_keep_local_is_explicit() {
-    assert_eq!(
-        import_shared_idea(Some(ImportDecision::KeepLocal)),
-        kept_shared_idea()
-    );
+    assert_eq!(import_shared_idea(true, false), kept_shared_idea());
 }
 
 // Nghiệm thu P-M32 ca 7: hồi quy, xanh trên mã N1 cũ. Chưa chọn thì giữ xung đột.
 #[test]
 fn leaves_the_shared_idea_unresolved_without_a_choice() {
     assert_eq!(
-        import_shared_idea(None),
+        import_shared_idea(false, false),
         Outcome {
             shared_receipt: "conflict.state".into(),
             ..kept_shared_idea()
         }
     );
+}
+
+#[test]
+fn a64_independent_ideas() {
+    for shared in [true, false] {
+        assert_eq!(
+            import_shared_idea(shared, true),
+            Outcome {
+                shared_receipt: if shared {
+                    "keep_local"
+                } else {
+                    "conflict.state"
+                }
+                .into(),
+                other_receipt: "keep_local".into(),
+                ..kept_shared_idea()
+            }
+        );
+    }
 }
 
 fn body_doc(vault: &Vault, idea: Uuid) -> Uuid {
