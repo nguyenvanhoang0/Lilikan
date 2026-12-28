@@ -366,3 +366,40 @@ test("returns to the selected Library tab and the same row", async ({
   ).toHaveAttribute("aria-selected", "true");
   await expect(row).toBeFocused();
 });
+
+for (const changeVault of [true, false]) {
+  test(
+    "resets the remembered tab when " +
+      (changeVault ? "the vault changes" : "the tab disappears"),
+    async ({ page }) => {
+      await page.goto("/?backup-generations=3#/library");
+      const tab = page.getByRole("tab", { name: "Wiki", exact: true });
+      const settings = () =>
+        page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+      const library = () =>
+        page.getByRole("link", { name: "Thư viện", exact: true }).click();
+      await tab.click();
+      await settings();
+      await library();
+      await expect(tab).toHaveAttribute("aria-selected", "true");
+      await settings();
+      if (changeVault) {
+        await button(page, "Phục hồi toàn Thư viện…").click();
+        for (const name of ["Tiếp", "Phục hồi", "Mở kho mới"])
+          await button(page.getByRole("dialog"), name).click();
+      } else {
+        // Thay ID đã đăng ký trong trang thử để tab đã nhớ không còn khi vỏ dựng lại Thư viện.
+        await page.evaluate(async () => {
+          const { findFeatureView } =
+            await import("/src/lib/shell/registry.ts");
+          findFeatureView("wiki").id = "probe-replacement";
+        });
+        await library();
+        await expect(tab).toHaveAttribute("id", /-tab-probe-replacement$/);
+      }
+      await expect(
+        page.getByRole("tab", { name: /^Bản thảo/ }),
+      ).toHaveAttribute("aria-selected", "true");
+    },
+  );
+}
