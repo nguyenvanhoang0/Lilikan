@@ -217,6 +217,7 @@ jobs:
           '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30]') }}
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/quiet-windows
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -264,6 +265,37 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failed++ }
           }
           if ($failed -gt 0) { exit 1 }
+
+  do-ngan-xep-tauri:
+    name: Ngăn xếp và luồng Tauri Windows
+    needs: pham-vi
+    if: >-
+      !cancelled() && needs.pham-vi.outputs.rust != 'false' &&
+      github.event_name == 'pull_request' && github.event.pull_request.draft &&
+      startsWith(github.head_ref, 'lam/P-B52-') &&
+      contains(github.event.pull_request.title, '[đo ngăn xếp Tauri]')
+    runs-on: windows-latest
+    env:
+      RUSTUP_TOOLCHAIN: "1.101.0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/quiet-windows
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.101.0"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: tauri-windows
+          save-if: false
+      - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
+        shell: bash
+        run: mkdir -p app/dist
+      - name: Làm ấm Tauri trên Windows
+        shell: pwsh
+        run: ./src-tauri/src/tests/warmup.ps1
+      - name: Kiểm bộ lấy stack rồi đối chứng cùng binary
+        shell: pwsh
+        run: ./src-tauri/src/tests/desktop_diagnostics.ps1
 
   # Soạn sẵn cho P-B01: tự chạy khi app/package.json đã có. app/package.json phải có script `check` (svelte-check), `lint` (ESLint), `format:check` (Prettier) và `build`.
   giao-dien:

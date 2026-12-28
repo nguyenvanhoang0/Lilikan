@@ -126,13 +126,22 @@ fn test_prepared_stage(mode: &str) {
     let data = data.path();
     let child = launch_held(data, mode, "a", "webview");
     let time = Cell::new(clock::now());
-    let failure = await_prepared(
-        data,
-        &child,
-        LIMIT,
-        || time.get(),
-        |step| time.set(time.get() + step),
-    )
+    let failure = if std::env::var_os(stack::STACK_CONTROL).is_some() {
+        let measured = await_prepared(data, &child, LIMIT, clock::now, thread::sleep);
+        assert!(
+            child.try_wait().is_none(),
+            "capturing the stack terminated A"
+        );
+        measured
+    } else {
+        await_prepared(
+            data,
+            &child,
+            LIMIT,
+            || time.get(),
+            |step| time.set(time.get() + step),
+        )
+    }
     .expect_err("the fixture built its WebView while held");
     assert_eq!(failure.category, "cham_khoi_dong");
     let log = failure.to_string();

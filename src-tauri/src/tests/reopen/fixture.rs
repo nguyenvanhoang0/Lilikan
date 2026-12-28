@@ -24,9 +24,9 @@ use super::{
     job::await_enrollment,
     page_error,
     process::{self, TestDirectory, mark_failure_reported, readings},
-    replacement_fixture,
+    replacement_fixture, stack,
     wait::{
-        Failure, LATE_OBSERVATION, LIMIT, RUNNER_LATE_OBSERVATION, Signal, TICK,
+        Failure, LATE_OBSERVATION, LIMIT, RUNNER_LATE_OBSERVATION, Reading, Signal, TICK,
         WINDOWS_WEBVIEW_STARTUP_LIMIT, measure_startup, trace_startup, wait, wait_with_limit,
     },
 };
@@ -139,7 +139,7 @@ fn b17_desktop_child() {
             let a = role == "a";
             let mode_for_page = serde_json::to_string(&mode).unwrap();
             let replacement = replacement_fixture::is_case(&mode);
-            let measure_initial_ipc = a && replacement && measure_startup();
+            let measure_initial_startup = a && replacement && measure_startup();
             let webview_data = flags.join(format!("{role}-webview"));
             let webview_requested = flags.join(format!("{role}-webview-requested"));
             let webview_built = flags.join(format!("{role}-webview-built"));
@@ -282,7 +282,7 @@ fn b17_desktop_child() {
                 .title("Lilikan B17")
                 .data_directory(webview_data)
                 .initialization_script(format!(
-                    "globalThis.testMode = {mode_for_page}; globalThis.measureInitialIpc = {measure_initial_ipc};"
+                    "globalThis.testMode = {mode_for_page}; globalThis.measureInitialStartup = {measure_initial_startup};"
                 ))
                 .on_page_load(move |_, payload| {
                     if payload.event() == PageLoadEvent::Finished && !page_load.is_file() {
@@ -329,6 +329,7 @@ fn b17_desktop_child() {
                             WINDOWS_WEBVIEW_STARTUP_LIMIT,
                             clock::now,
                             thread::sleep,
+                            readings,
                         ),
                     );
                     let prepare = window.clone();
@@ -581,7 +582,7 @@ fn await_vault_stage(
     now: impl Fn() -> Duration,
     pause: impl FnMut(Duration),
 ) -> Result<(), Box<Failure>> {
-    await_startup_marker(&data.join(marker), now(), limit, now, pause)
+    await_startup_marker(&data.join(marker), now(), limit, now, pause, readings)
 }
 
 pub(super) fn test_directory() -> (MutexGuard<'static, ()>, TestDirectory) {
@@ -613,7 +614,32 @@ fn await_prepared(
     now: impl Fn() -> Duration,
     pause: impl FnMut(Duration),
 ) -> Result<(), Box<Failure>> {
-    await_startup_marker(&data.join("prepared"), primary.started(), limit, now, pause)
+    let started = primary.started();
+    let stack_at = started + LIMIT;
+    let mut debugger = std::env::var_os(stack::DEBUGGER);
+    let mut capture = None;
+    let result = await_startup_marker(&data.join("prepared"), started, limit, now, pause, || {
+        let past_stack_threshold = debugger.is_some() && clock::now() >= stack_at;
+        let snapshots = readings();
+        // Chỉ đọc mốc để lấy stack từ giây 15. Hạn chờ prepared vẫn theo từng ca.
+        if past_stack_threshold
+            && let Some(debugger) = debugger.take()
+            && snapshots.iter().any(|reading| {
+                reading.role == "A"
+                    && reading.exit.is_none()
+                    && (reading.prepared.is_none_or(|at| at >= LIMIT)
+                        || clock::read(&data.join("a-ready")).is_none_or(|at| at >= stack_at))
+            })
+        {
+            capture = Some(stack::begin(debugger, primary.id(), started));
+        }
+        snapshots
+    });
+    // Giữ A sống cho tới khi công cụ đã ghi xong hoặc hết thời gian lấy stack.
+    if let Some(capture) = capture {
+        capture.join().unwrap();
+    }
+    result
 }
 
 fn await_startup_marker(
@@ -622,6 +648,7 @@ fn await_startup_marker(
     limit: Duration,
     now: impl Fn() -> Duration,
     mut pause: impl FnMut(Duration),
+    inspect: impl FnMut() -> Vec<Reading>,
 ) -> Result<(), Box<Failure>> {
     let written = || clock::read(marker).map(|mark| mark.saturating_sub(start));
     wait_with_limit(
@@ -633,7 +660,7 @@ fn await_startup_marker(
             let signal = written().map_or(Signal::Unwritten, Signal::Written);
             process::page_error().map_or(signal, Signal::PageError)
         },
-        readings,
+        inspect,
     )
     .map_err(|mut error| {
         let observation = if measure_startup() {

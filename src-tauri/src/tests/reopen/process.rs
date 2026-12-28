@@ -99,6 +99,10 @@ impl Process {
         self.0.borrow().started
     }
 
+    pub(super) fn id(&self) -> u32 {
+        self.0.borrow().child.id()
+    }
+
     pub(super) fn allow_successful_exit(&self) {
         self.0.borrow_mut().allows_successful_exit = true;
     }

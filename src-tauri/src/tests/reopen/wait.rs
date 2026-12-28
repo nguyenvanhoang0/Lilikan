@@ -423,7 +423,10 @@ pub(in crate::tests) fn trace_startup(
                 "adapter_ready_us": us(at.startup.adapter_ready),
                 "page_load_finished_us": us(at.startup.page_load_finished),
                 "ipc_ready_us": us(at.startup.ipc_ready),
+            "vault_open_started_us": us(at.startup.vault_open_started),
+            "vault_open_replied_us": us(at.startup.vault_open_replied),
                 "ready_signal_us": us(at.ready_signal),
+            "prepare_entered_us": us(at.startup.prepare_entered),
                 "prepared_us": us(at.prepared),
             })
         });

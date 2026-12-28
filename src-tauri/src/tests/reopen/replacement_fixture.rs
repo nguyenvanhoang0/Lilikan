@@ -132,6 +132,9 @@ pub(super) fn serve(app: &AppHandle, data: PathBuf) {
     let app = app.clone();
     thread::spawn(move || {
         await_mark(&data, "a-ready");
+        if super::wait::measure_startup() {
+            clock::publish(&data.join("a-prepare-entered"));
+        }
         clock::publish(&data.join("prepared"));
         loop {
             let request = data.join("replacement-request");

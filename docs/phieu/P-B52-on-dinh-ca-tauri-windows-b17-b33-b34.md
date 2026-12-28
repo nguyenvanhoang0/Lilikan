@@ -77,10 +77,10 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 
 ## Bàn giao
 
-- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm job Tauri trong `kiem.yml` để đặt dấu bật đo sau bước làm ấm.
-- **Đã xong.** Đồng bộ `main` tại `bc2d16af`. Bật các mốc đo bằng dấu tạm ở tiêu đề PR cho một lượt toàn bộ Tauri Windows sau làm ấm. Dùng mốc IPC cho A ban đầu của các ca B34/B37 và giữ vệt mở kho B17 riêng. Giữ cổng `pham-vi` và nhãn `giữ-ci`. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8027607351)
-- **Kiểm.** Chuỗi 30 gần nhất đạt 21/30. Đợt chẩn đoán hẹp đạt 3/3 và CI thường đạt 7/7. Nhật ký toàn bộ Tauri và đối chiếu ca đỏ ghi trên PR #380. [Chẩn đoán hẹp](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8015668744)
-- **Còn mở.** Giữ PR nháp và tạm dừng chuỗi 30. Nghiệm thu cần ít nhất 29/30 và mọi lượt đỏ thuộc P-B89. Với đường giữ bộ ghi, mẫu thiếu bằng chứng vào điểm chờ vẫn chưa phân loại.
-- **Tiêu hao.** 11 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+- **Đã đọc 5/5 mục Tiếp tục**, 12/12 mục Bắt đầu, 3/3 mục phiếu và 1/1 mục `ma-rust`. Đọc thêm job Tauri trong `kiem.yml` để đưa bước tắt cập nhật Windows và làm ấm vào lượt đo.
+- **Đã xong.** Đồng bộ `main` tại `660630d1` sau #974. Bổ sung stack A ở mốc 15 giây bằng debugger có sẵn, cùng mốc gọi/trả lời mở kho và `a-prepare-entered` của A ban đầu. Job đo đối chứng chạy mặc định–tuần tự rồi tuần tự–mặc định trên cùng runner và cùng binary. [Quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8137310162)
+- **Kiểm.** Lượt đo toàn bộ trước đây đạt 379 ca, chưa tái hiện đỏ. Vệt đối chứng #954, #938, #484 và kết quả đo sau #974 ghi ở bình luận PR #380. Chuỗi cũ trước #974 đạt 21/30. [Lượt đo trước](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8081421326)
+- **Còn mở.** Giữ PR nháp và tạm dừng chuỗi 30. Nghiệm thu cần ít nhất 29/30 và mọi lượt đỏ thuộc P-B89. Mẫu thiếu bằng chứng vào chờ vẫn chưa phân loại. Chậm khi thả kết nối bản làm việc thuộc P-A77.
+- **Tiêu hao.** 12 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho chủ dự án.** Xem đối chiếu từ lượt toàn bộ Tauri trên PR #380 trước khi xét chuỗi 30. Cửa sổ thay sau lúc cài thuộc P-B89.
+**Câu hỏi cho chủ dự án.** Xem stack và đối chứng hai cách chạy trên PR #380 trước khi xét chuỗi 30. Cửa sổ thay sau lúc cài thuộc P-B89.
