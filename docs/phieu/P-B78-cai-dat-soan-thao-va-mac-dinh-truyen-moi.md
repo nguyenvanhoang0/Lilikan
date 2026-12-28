@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Cài đặt, trang Truyện
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khối Bộ công cụ mặc định giao P-B84. Sửa 23/12 (TL) theo mô phỏng #650, chủ dự án đồng ý 14:01: đo ở khe Cài đặt thật, hai màn chung dữ liệu, thêm Ẩn và Hiện lại, gộp mục đang dùng qua xem trước. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: câu ở đầu khối Mặc định cho Truyện mới. Sửa 24/12 (TL) theo mô phỏng #739, chủ dự án đồng ý 14:18: xem trước khi áp bộ của Thư viện cho Truyện có Bản riêng, ẩn mục đang dùng cũng xem trước, trùng với mục đang ẩn, câu danh sách trống, số dòng HTML. TL giữ đổi màu cho Nhãn loại theo chốt 17/12.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #739 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #739 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -80,7 +80,8 @@ Kho **chưa có cột** cho màu của Nhãn loại (`wiki_type_catalog`) và c�
 - [x] Ca đo hình học: 200 thẻ cuộn trong khối, đầu khối và ô tìm đứng yên; không cuộn ngang trang ở 1.100 px, và không tràn ngang khi gốc màn rộng 595 px (khe thật của trang Cài đặt ở cửa sổ 1.100 px; `#/p` cho tới 883 px); không đích bấm nào dưới 24 px.
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
 - [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  - Duyệt vòng 2 Đạt mã và hình trên `0caa4c5e`, CI xanh; gộp #778 ngày 28/12 theo lệnh chủ dự án 07:18. TL ghép thử bốn PR: Node 410/410, 204 ca Playwright đạt.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
