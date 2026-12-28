@@ -1,0 +1,161 @@
+//! Kiểm toàn bộ lịch ứng viên trước khi ghi bất kỳ thay đổi nào.
+use super::*;
+pub(super) const SCALE: i128 = 1_000_000;
+pub(super) fn units(n: f64) -> i128 {
+    (n * SCALE as f64).round() as i128
+}
+pub(super) fn validate(data: &Template, anchor: f64) -> Result<()> {
+    if !anchor.is_finite() || anchor.abs() > 1e10 {
+        return Err(invalid("anchor.t", "out_of_range"));
+    }
+    for (id, l) in &data.levels {
+        match &l.spec {
+            Spec::Even { n, .. } => {
+                let field = format!("levels.{id}.n");
+                if !n.is_finite() || *n <= 0. || *n > 1e6 {
+                    return Err(invalid(&field, "out_of_range"));
+                }
+                if (*n * 1e6 - units(*n) as f64).abs() > 0.001 {
+                    return Err(invalid(&field, "precision"));
+                }
+                if units(*n) == 0 {
+                    return Err(invalid(&field, "out_of_range"));
+                }
+            }
+            Spec::Sub { divide, .. } if !(1..=1_000_000).contains(divide) => {
+                return Err(invalid(&format!("levels.{id}.divide"), "out_of_range"));
+            }
+            _ => (),
+        }
+    }
+    for (id, l) in &data.levels {
+        if let Spec::Table {
+            lengths,
+            remainder,
+            within,
+            ..
+        } = &l.spec
+        {
+            let field = format!("levels.{id}.lengths");
+            let bad = || invalid(&field, "out_of_range");
+            if lengths.is_empty()
+                || remainder.is_some_and(|i| i >= lengths.len())
+                || lengths.iter().filter(|v| *v == "*").count() > 1
+            {
+                return Err(bad());
+            }
+            let mut total = 0_i128;
+            for v in lengths {
+                if v != "*" {
+                    total += i128::from(
+                        v.as_i64()
+                            .filter(|x| (1..=1_000_000_000).contains(x))
+                            .ok_or_else(bad)?,
+                    );
+                }
+            }
+            let Some(Spec::Even { n, leap, .. }) = data.levels.get(within).map(|l| &l.spec) else {
+                return Err(bad());
+            };
+            // Cả ba chu kỳ 4, 100, 400 đều chia hết một triệu.
+            let mean = units(*n)
+                + leap
+                    .iter()
+                    .map(|[m, _, c]| i128::from(*c) * SCALE / i128::from(*m))
+                    .sum::<i128>();
+            if total * SCALE > mean {
+                return Err(invalid(&field, "exceeds_parent"));
+            }
+        }
+    }
+    Ok(())
+}
+/// Ghi một lượt sửa hợp lệ, không phát sự kiện nếu dữ liệu giữ nguyên. Sai bậc hoặc số trả input.invalid.
+pub fn edit_basic(t: &Transaction, id: Uuid, edit: BasicEdit, now: UtcMs) -> Result<()> {
+    let mut c = load_calendar(t, id)?;
+    let key = match edit {
+        BasicEdit::Rename(name) => {
+            if name == c.name {
+                return Ok(());
+            }
+            t.execute(
+                "UPDATE cal_calendars SET name=? WHERE calendar_id=?",
+                params![name, id.as_bytes()],
+            )?;
+            None
+        }
+        BasicEdit::SetAnchor(anchor) => {
+            if anchor == c.anchor {
+                return Ok(());
+            }
+            validate(&c.data, anchor)?;
+            t.execute(
+                "UPDATE cal_calendars SET anchor=? WHERE calendar_id=?",
+                params![json!({"t":anchor}).to_string(), id.as_bytes()],
+            )?;
+            None
+        }
+        BasicEdit::RenameLevel(k, _)
+        | BasicEdit::SetEvenN(k, _)
+        | BasicEdit::SetTable(k, ..)
+        | BasicEdit::SetLeap(k, _) => Some(k),
+    };
+    if let Some(k) = key {
+        let bad = || invalid("level_id", "unknown_level");
+        let l = c.data.levels.get_mut(k).ok_or_else(bad)?;
+        let before = (l.name.clone(), spec_json(&l.spec)?);
+        match (edit, &mut l.spec) {
+            (BasicEdit::RenameLevel(_, name), _) => l.name = name.into(),
+            (BasicEdit::SetEvenN(_, v), Spec::Even { n, .. }) => *n = v,
+            (BasicEdit::SetLeap(_, v), Spec::Even { leap, .. }) => {
+                *leap = match v {
+                    Leap::None => vec![],
+                    Leap::Four => vec![[4, 0, 1]],
+                    Leap::Gregorian => vec![[4, 0, 1], [100, 0, -1], [400, 0, 1]],
+                }
+            }
+            (
+                BasicEdit::SetTable(_, v, r),
+                Spec::Table {
+                    lengths, remainder, ..
+                },
+            ) => {
+                *lengths = v;
+                *remainder = r;
+            }
+            _ => return Err(bad()),
+        }
+        validate(&c.data, c.anchor)?;
+        let l = &c.data.levels[k];
+        let after = (l.name.clone(), spec_json(&l.spec)?);
+        if before == after {
+            return Ok(());
+        }
+        t.execute(
+            "UPDATE cal_levels SET name=?,spec=? WHERE calendar_id=? AND level_id=?",
+            params![after.0, after.1, id.as_bytes(), k],
+        )?;
+    }
+    event(t, c.scope, id, now)
+}
+/// Thay các phần thuộc mẫu, giữ nguyên neo, vùng và giờ đã ghi. Mẫu sai trả input.invalid.
+pub fn rebuild_from_template(t: &Transaction, id: Uuid, code: &str, now: UtcMs) -> Result<()> {
+    let c = load_calendar(t, id)?;
+    let mut data = template(code)?;
+    validate(&data, c.anchor)?;
+    data.names.sort_by(|a, b| a.id.cmp(&b.id));
+    if c.code == code && c.data == data {
+        return Ok(());
+    }
+    t.execute(
+        "DELETE FROM cal_namings WHERE calendar_id=?",
+        [id.as_bytes()],
+    )?;
+    t.execute(
+        "DELETE FROM cal_levels WHERE calendar_id=?",
+        [id.as_bytes()],
+    )?;
+    t.execute("UPDATE cal_calendars SET template_code=?,world_min_per_unit=?,display=? WHERE calendar_id=?",params![code,data.rate,data.display.to_string(),id.as_bytes()])?;
+    insert_parts(t, id, &data)?;
+    event(t, c.scope, id, now)
+}
