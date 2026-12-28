@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | toàn tệp | 1–92 | 4.158 |
+| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | toàn tệp | 1–92 | 4.196 |
 | 2 | `docs/quy-trinh/phien-code.md` | dòng 34–40 | 34–40 | 446 |
 | 3 | `docs/thiet-ke/README.md` | 22/12 · Gộp bảng T thành A20–A26; A0 thêm Liền khung, tab Tìm kiếm và Cài đặt; quyết định #92–#108 | 83–94 | 583 |
 
@@ -36,7 +36,7 @@ Với mỗi dòng:
 
 1. **Chạy app** (`cd app && pnpm dev`, Chromium) và chụp màn ở 1.440 px, cộng cỡ hẹp mà dòng sổ nêu. Trạng thái không mở được bằng địa chỉ thì dùng ảnh có sẵn ở `app/tests/fixtures/` hoặc chạy ca Playwright của phiếu đó.
 2. **Đặt cạnh bảng trên canvas gốc**, ghi phiên bản canvas lúc xem. Bản sao `docs/thiet-ke/bang/` chỉ để tra số khi phiên bản trùng.
-3. **So năm điểm:** bố cục và thứ tự khối; kích thước và khoảng cách; chữ (phông, cỡ, câu); màu ở năm chủ đề; trạng thái (rê, focus, tắt, lỗi, rỗng). Đổi chủ đề bằng thuộc tính `data-chu-de` trên thẻ `html` (`sys`, `giay_am`, `nga`, `dong_co`, `dark`).
+3. **So năm điểm:** bố cục và thứ tự khối; kích thước và khoảng cách; chữ (phông, cỡ, câu); màu ở sáu chủ đề; trạng thái (rê, focus, tắt, lỗi, rỗng). Đổi chủ đề bằng thuộc tính `data-chu-de` trên thẻ `html` (`sys`, `sang`, `giay_am`, `nga`, `dong_co`, `dark`).
 4. **Đọc mục «Chỗ lệch bản sao» và Quyết định TL** của phiếu gốc trước khi kết luận: chỗ đã chốt thì không báo lại là lỗi.
 5. **Xếp từng chỗ lệch vào một trong bốn loại:**
 
@@ -76,7 +76,7 @@ Không đổi quy tắc duyệt. Lỗi hình không mở lại PR đã gộp và
 
 ## Miền hỗ trợ
 
-- Trong miền: mười bốn dòng có trong sổ lúc mở phiếu; Chromium trên bản dev; năm chủ đề; cửa sổ 1.440 px và cỡ hẹp mà dòng sổ nêu.
+- Trong miền: mười bốn dòng có trong sổ lúc mở phiếu; Chromium trên bản dev; sáu chủ đề; cửa sổ 1.440 px và cỡ hẹp mà dòng sổ nêu.
 - **Ngoài miền:** các dòng thêm sau 22/12 (đợt UI P-B62 đến P-B86 có lô riêng); đúng sai của hành vi, bàn phím và dữ liệu, vì đã duyệt ở từng PR.
 
 ## Tiến độ
@@ -117,8 +117,4 @@ Sửa hình trong mã; vẽ hay sửa canvas; viết phiếu sửa (TL); duyệt
 - **Canvas đổi sau** Tờ giấy, tiêu đề Chương, tab ở Soạn thảo: P-B95. Nhóm khác của Cài đặt: P-B77. Kệ trống: P-B59.
 - **Điểm đối chiếu catalog** Vòng focus canvas `#1D5FD0`, app màu nhấn; nền nút chính ở Sáng `#233D32`, app `#325F4B`; nút phụ khi rê nền `#E3EAE4`, app không đổi.
 - **Tiêu hao** 3 phiên; không có số % hạn mức.
-
-**Câu hỏi cho chủ dự án**
-
-1. Tiêu đề «Dữ liệu» trong app là 34 px Source Serif theo B4, còn Tìm kiếm và Thư viện là 40/46 Segoe UI. Cài đặt có đổi theo chuẩn chung không?
-2. Ở 360 px, chữ trong thẻ sao lưu bị ép còn khoảng 70 px, xuống tám dòng; canvas không vẽ cỡ này. Có ghi vào phiếu sửa Cài đặt không?
+- **TL · 28/12 13:32** (chủ dự án đồng ý). Bốn lô vào main ở #976. Tiêu đề «Dữ liệu» trong Cài đặt đổi theo chuẩn chung; thẻ sao lưu ở 360 px phải sửa: cả hai vào P-E16. Phiếu sửa hình: P-E13 (Tìm kiếm), P-E14 (Sự cố, Chưa mở kho), P-E15 (trang Truyện, Kệ), P-E16 (Cài đặt), P-E17 (Soạn thảo, thành phần chung), P-E18 (khung cửa sổ, chờ P-B95). Còn lại của phiếu này: P-B40, xem bù `sang` cho Lô 1, 2, tám bước trên Windows.
