@@ -111,7 +111,8 @@ fn template(code: &str) -> Result<Template> {
         .remove(code)
         .ok_or_else(|| invalid("template_code", "unknown_template"))
 }
-fn require(t: &Connection, s: Uuid) -> Result<()> {
+/// Chỉ Truyện dùng được Lịch. Phạm vi thiếu trả notfound.object.
+fn require_story(t: &Connection, s: Uuid) -> Result<()> {
     let kind: String = t
         .query_row(
             "SELECT scope_kind FROM scopes WHERE scope_id=?1",
@@ -123,10 +124,29 @@ fn require(t: &Connection, s: Uuid) -> Result<()> {
     if kind != "story" {
         return Err(invalid("scope_id", "scope_not_story"));
     }
-    if !read_scope_features(t, ScopeTarget::Story(StoryId(s)))?
-        .get("tl.cal")
-        .is_some_and(|f| f.value)
-    {
+    Ok(())
+}
+/// Hai công tắc cho phép gắn giờ: phút thế giới dùng được với cả hai, mốc theo lịch cần `tl.cal`.
+struct Switches {
+    world: bool,
+    calendar: bool,
+}
+impl Switches {
+    fn any(&self) -> bool {
+        self.world || self.calendar
+    }
+}
+fn switches(t: &Connection, s: Uuid) -> Result<Switches> {
+    require_story(t, s)?;
+    let features = read_scope_features(t, ScopeTarget::Story(StoryId(s)))?;
+    let on = |key| features.get(key).is_some_and(|f| f.value);
+    Ok(Switches {
+        world: on("tl.world"),
+        calendar: on("tl.cal"),
+    })
+}
+fn require(t: &Connection, s: Uuid) -> Result<()> {
+    if !switches(t, s)?.calendar {
         return Err(AppError::new("module.off").with_detail("tl.cal"));
     }
     Ok(())
@@ -252,5 +272,12 @@ pub use conversion::{from_world_min, to_world_min};
 mod edit;
 use edit::validate;
 pub use edit::{edit_basic, rebuild_from_template};
+mod marks;
+pub use marks::Mark;
+mod scene_times;
+pub use scene_times::{
+    EndReason, SceneEndPreview, SceneTimeInput, SceneTimeReviews, SceneTimeRow, SceneTimeView,
+    preview_scene_end, refresh_scene_time_reviews, scene_times, set_scene_time,
+};
 #[cfg(test)]
 mod tests;
