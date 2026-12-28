@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `m06_prop`; màn Mệnh đề (8C-8), mục Ai biết gì của hồ sơ.
 - **Bản sửa của** Không có. Nửa đầu của hàng 8C-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Điểm kết thúc, «Nền» và kiểm tra mâu thuẫn tách sang phiếu sau (8C-3b). Sửa 25/12 (TL) theo mô phỏng #793, chủ dự án đồng ý 08:26: «năm lời nói», tính ngụ ý theo hai bước, các biên của Bất biến 4, 7, 10. Sửa 28/12 (TL) theo báo cáo 28/12 06:30, chủ dự án đồng ý 28/12 07:37: chỉ biết «Không phải X» mà nói một đáp án khác là nói bừa, không phải nói dối (khác bản chạy thử A8); nêu rõ các lần đọc cho nhãn ngụ ý.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N11) · **Mô phỏng** #793 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N11) · **Mô phỏng** #793 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) đã gộp #605); **Mở khóa** 8C-3b, 8C-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -130,12 +130,12 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch, kèm bảng tay của ca 1, 8, 12)
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần luật thuần, hàm đọc
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [x] Hai mươi ba ca của Bảng ca đạt, ca 20 hồi quy xanh trên mã cũ, còn lại đỏ trước khi sửa.
-- [ ] Mỗi hàng của bảng ở Bất biến 6 và mỗi ô của bảng ở Bất biến 9 có ít nhất một ca chạm tới; ghi bảng đối chiếu vào thân PR.
+- [x] Mỗi hàng của bảng ở Bất biến 6 và mỗi ô của bảng ở Bất biến 9 có ít nhất một ca chạm tới; ghi bảng đối chiếu vào thân PR.
 - [x] Các ca của P-M40, P-M41 vẫn đạt, không sửa kỳ vọng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -144,3 +144,10 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 Điểm kết thúc và gợi ý đóng (R21–R25), điểm bắt đầu «Nền», kiểm tra `prop.answer_conflict` (8C-3b); giao diện (8C-8); lệnh Tauri (8C-7).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 9/9 mục phiếu, 1/1 Rust. Đọc thêm Mục tiêu đến Không làm để lập ca, #964 và quyết định TL #987 để chốt biên, mẫu PR để bàn giao. Tra `SO_HUU.toml`, vai trong danh mục, chỉ mục P-M70, `turns.rs` (lỗi trùng chỗ kể), cuối `list_turns` và truy vấn `read.rs` (thứ tự, Lưu trữ), bộ thử M4/M6 (đo SQL, dựng truyện), incident.rs (chẩn đoán tiến trình con B16).
+- **Đã xong** Hàm đọc và luật thuần hai bước. Giữ ¬X nói ¬Y khác X là đoán. Nghi đúng chưa đủ chủ ý. Bỏ mọi lượt mất cảnh. Đọc trực tiếp được mệnh đề Lưu trữ, bỏ nguồn ngụ ý Lưu trữ. Cùng vị trí ưu tiên lượt gốc rồi xét thứ tự và ID trong nhóm. Xử lý người nói trước người nhận. Đã bỏ bộ chuyển tạm.
+- **Kiểm** 22 ca đỏ và ca 20 hồi quy xanh trên mã cũ, 6 ca bổ sung đỏ. Cả 126 ca M6 đạt. Với Timeline giả, số câu SQL ở 1 lượt/1 đích, 200/1, 200/20 từ 4/203/203 xuống 5/5/5. Đạt fmt, clippy, cargo test, SQLite, hợp đồng, mọi tools/check_*.py, pnpm check, lint và format:check. Dùng môi trường có sẵn vì máy thiếu sudo.
+- **Còn mở** CI trên PR. Điểm kết thúc và kiểm tra mâu thuẫn thuộc 8C-3b.
+- **Tiêu hao** 2 phiên. Hệ thống không cung cấp % hạn mức 5 giờ trước → sau hoặc số đo ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không có.
