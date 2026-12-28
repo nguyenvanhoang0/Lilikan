@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `ver_compare`; màn so sánh của [P-B82](P-B82-cot-phien-ban-va-so-sanh.md); phiếu nối cột Phiên bản (dự kiến).
 - **Bản sửa của** Không có. [P-A08](P-A08-don-lich-su-va-so-sanh.md). Báo cáo định kì 28/12 03:30 mục 1: việc này được dặn ở Bàn giao [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) và ở 15 §4 nhưng chưa phiếu nào nhận. Chủ dự án đồng ý 28/12 08:38.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A08](P-A08-don-lich-su-va-so-sanh.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) đã gộp); **Mở khóa** phiếu nối cột Phiên bản (dự kiến, cùng P-B56)
 
 ## Mục lục đọc
@@ -72,13 +72,13 @@ Hiện `ver_compare` xếp mọi đoạn vừa được cấp ID vào `changed`,
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Lõi, kiểu TS
-- [ ] Bản mẫu, bộ kiểm đầy đủ, Bàn giao
+- [x] Bản mẫu, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười một ca của Bảng ca đạt; ca 1, 2, 5, 7–9, 11 đỏ trước khi sửa.
-- [ ] Bộ thử của P-A08, P-B82 đạt; ca cũ chỉ thêm trường `unchanged`.
-- [ ] Số đo so sánh hai mốc 3.000 đoạn trước và sau khi sửa ghi ở Bàn giao.
+- [x] Mười một ca của Bảng ca đạt; ca 1, 2, 5, 7–9, 11 đỏ trước khi sửa.
+- [x] Bộ thử của P-A08, P-B82 đạt; ca cũ chỉ thêm trường `unchanged`.
+- [x] Số đo so sánh hai mốc 3.000 đoạn trước và sau khi sửa ghi ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `pnpm` (lint, check), Node và `versions.spec.js` đạt; CI xanh.
 
 ## Không làm
@@ -87,4 +87,11 @@ Nối cột Phiên bản và trang so sánh thật; năm lệnh `ver_*` (P-B56);
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 12/12 mục bước + 8/8 mục phiếu**, ma-rust và ma-ts mỗi bước 1/1. Đọc thêm phần việc và nghiệm thu P-A76 để đối chiếu yêu cầu, SO_HUU và bốn danh mục để kiểm phạm vi và lệnh, schema nội dung để kiểm attrs, phieu-viec §Bàn giao, duyet-pr §2–6 và bảng L2 cùng mẫu PR để tự duyệt. Xem thêm phần khớp, so JSON, cuộn và bộ thử trong compare.rs, tests/compare.rs, compare.ts, versions.test.js vì sửa trực tiếp, hàm save_content trong tests.rs để tạo hai mốc đo. Đọc thêm ca M01 tests.rs:749 vì so cả kết quả. Đã đối chiếu mô phỏng #965 theo §1. TL xác nhận #966 giữ phiếu, #965 chưa duyệt.
+- **Đã xong** ở fc193d5f. Lõi và bản mẫu chỉ bỏ qua ID của chính đoạn đã khớp. Nhóm unchanged trả đủ vị trí theo thứ tự mốc sau, kể cả cùng blob. Bản mẫu dùng cặp vị trí trả về để cuộn. Giữ hai tham số nội dung tùy chọn cho màn mẫu hiện tại. Không đổi hình hay thao tác.
+- **Kiểm** 11/11 ca. Trên mã cũ, ca 1, 2, 5, 7–11 đỏ (481/500 cặp thiếu vị trí), ca 3, 4, 6 hồi quy xanh. Bốn ca Node mới đỏ trước. Đo ver_compare trên Linux bản debug, hai mốc 3.000 đoạn cùng Doc, cấp ID toàn bộ và sửa đoạn 3. Trung vị 11 lượt sau một lượt làm nóng, không tính tạo dữ liệu và xuất JSON, 125,52 → 100,67 ms. Số đoạn sửa 3.000 → 1, JSON 887.367 → 139.060 byte.
+- **Kiểm dự án** quick_check 8/10 (Rust quá 900 giây, Node quá ngưỡng). Chạy trực tiếp đạt fmt, Clippy, Python, pnpm, Node 414/414, Playwright 29/29 trên Chromium hệ thống. cargo test đỏ duy nhất M01, đã thêm kỳ vọng unchanged và chạy lại ca đó cùng các bộ còn lại đều đạt. CI xem PR.
+- **Còn mở** P-B56 nối lệnh, phiếu sau nối màn thật.
+- **Tiêu hao** 1 phiên có lượt tiếp tục. Công cụ không hiển thị % hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án** Khi nối màn thật có thể bỏ hai tham số nội dung của buildPlaces không? Phiếu giữ tương thích vì tệp Svelte ngoài phạm vi. Schema chỉ nhận attrs dạng đối tượng, không bổ sung xử lý dữ liệu sai schema.
