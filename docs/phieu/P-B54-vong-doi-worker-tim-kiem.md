@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B54`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B54`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-A41-mo-lai-kho-ngay-sau-khi-dong.md` | Bất biến | 28–34 | 129 |
 | 2 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 490 |
-| 3 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–16 | 428 |
+| 3 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–26 | 766 |
 
 ## Mục tiêu
 
@@ -77,9 +77,9 @@ Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 3/3 mục phiếu, 1/1 Rust và các quyết định #484 đến 25/12. Đọc thêm mẫu PR, SO_HUU.toml để xác định phạm vi, [tim] và loi.toml để tra tham số và lỗi, workflow Kiểm để đo cùng cấu hình. Xem P-B41, bộ thử nhập gói, đường đóng phiên, Writer và khóa để kiểm nguồn, tín hiệu và mốc nhả kho.
-- **Đã xong** Gộp main 4f0754e2. Phiên gắn nguồn Ý tưởng và Wiki một lần. N1 báo commit Workspace có đổi dữ liệu cho cả bản sao Vault. Đóng phiên gỡ bên nhận, hủy ngay, chờ nhả kho. N5 kiểm hủy giữa sự kiện và trước commit. Mốc 500 ms chỉ ghi chẩn đoán.
-- **Kiểm** Bốn ca thêm đỏ trước sửa, xanh sau sửa. Ca 5 giữ 41 qua hai lần đọc rồi bắt kịp 43. Linux đạt fmt, Clippy, cargo test đầy đủ, SQLite, hợp đồng, tools và pnpm. Quick hết 900 giây ở cargo test. Sau chỉnh dọn kho P-B41 đã kiểm lại fmt, Clippy và bốn ca. CI 36ec18cc đạt hai lõi, Tauri Windows đỏ b33. [30 cặp](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8085095241) có hai ca b17 và một ca b33 tăng từ 0 lên 1/30.
-- **Còn mở** Ca 6 chưa đạt. Ca 7 qua trên 36ec18cc nhưng [đo trước đổi điểm báo](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8084613508) nhả khóa ở 1051 ms khi giữ lô, 99 ms khi nghỉ. Bộ adapter còn chẩn đoán lỗi cập nhật chưa phân loại. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
-- **Tiêu hao** 4 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
-- **Câu hỏi cho chủ dự án** TL xử lý ba ca tăng cùng cặp 22 thế nào? Có tách khảo sát Writer N1 khi thả kết nối Workspace mất 440 ms ở mẫu giữ lô và vượt hạn 900 ms không?
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 3/3 mục phiếu, 1/1 Rust và các quyết định #484 đến [TL](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8091875874). Đọc thêm mẫu PR và SO_HUU.toml để xác định phạm vi, [tim] và loi.toml để tra tham số và lỗi, workflow Kiểm để đo như CI. Xem tests/reopen.rs, incident.rs vì lỗi cặp 22, storage/writer.rs và đường đóng phiên để tách thời gian thả kết nối.
+- **Đã xong** Phiên gắn nguồn Ý tưởng và Wiki một lần. N1 báo commit Workspace có đổi dữ liệu cho cả bản sao Vault. Đóng phiên gỡ bên nhận, hủy ngay, chờ nhả kho. N5 kiểm hủy giữa sự kiện và trước commit. Mốc 500 ms chỉ ghi chẩn đoán. Đã đối chiếu cặp 21–23 và đo đủ sáu thứ tự trên nhánh riêng.
+- **Kiểm** Bốn ca bổ sung đỏ trước sửa, xanh sau sửa. Linux đạt fmt, Clippy, cargo test đầy đủ, SQLite, hợp đồng, tools và pnpm. [CI 5e072fdb](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8134495721) đạt hai lõi, Tauri Windows chỉ đỏ ca 7, thử khóa ở 1359 ms.
+- **Còn mở** Ca 6 giữ ba tên tăng ở cặp 22, chưa rõ nguyên nhân. Chỉ lặp 30 cặp sau sửa liên quan. [Ca 7](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8135407462) vượt 900 ms ở 2/6 lượt giữ lô, 1/6 lượt không cập nhật nhưng giữ luồng nghỉ 500 ms, 0/6 lượt nghỉ tự nhiên. Bộ adapter còn chẩn đoán cập nhật chưa phân loại. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
+- **Tiêu hao** 5 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Cần bảo đảm ngân sách thả các kết nối sau join thế nào trong hạn chung 900 ms? Mẫu không cập nhật nhưng giữ luồng nghỉ, riêng Workspace mất 597 ms, có đủ điều kiện [tách N1](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8135411535) không?
