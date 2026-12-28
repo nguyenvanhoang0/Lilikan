@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-23 10:00 (UTC+07:00)
 - **Ảnh hưởng đến** cách xem Cây kỹ năng (8A-8), codec `m03_rel` (8A-6).
-- **Bản sửa của** Không có. Phần cây kỹ năng của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 13:30, chủ dự án đồng ý 14:01: điểm nối gộp hồ sơ. Sửa 24/12 (TL) theo mô phỏng #715, chủ dự án đồng ý 08:26: hình dạng `missing`, nghĩa của mốc `unknown`, người học, gửi lại, cây đang Lưu trữ, điều kiện cùng `mode`, bộ thử migration đúng tệp.
+- **Bản sửa của** Không có. Phần cây kỹ năng của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 13:30, chủ dự án đồng ý 14:01: điểm nối gộp hồ sơ. Sửa 24/12 (TL) theo mô phỏng #715, chủ dự án đồng ý 08:26: hình dạng `missing`, nghĩa của mốc `unknown`, người học, gửi lại, cây đang Lưu trữ, điều kiện cùng `mode`, bộ thử migration đúng tệp. Sửa 28/12 (TL) theo báo cáo 28/12 12:30, chủ dự án đồng ý 28/12 14:00: «cùng mốc» khi gộp hồ sơ gồm cả hai hàng `unknown`.
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #715 đã duyệt 24/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M54](P-M54-thang-cap-bac.md) (cách xếp mốc, dãy migration); **Mở khóa** 8A-7 (Kế hoạch đợt 4)
@@ -59,6 +59,7 @@ Cây «Kiếm thuật» có gốc Cầm kiếm; Kiếm khí cần Cầm kiếm; 
 | 15 | Lưu trữ Chương 4 rồi tra Chương 5 | Kiếm khí chưa học, `uncertain = true` |
 | 16 | Chèn thẳng một hàng điều kiện khác `mode`, đọc cây | `db.integrity` |
 | 17 | Học Kiếm khí ở `unknown`, Cầm kiếm học ở Chương 2 | báo thiếu Cầm kiếm |
+| 18 | Hạnh và Lão Lục đều học Kiếm khí ở `unknown`, gộp Lão Lục vào Hạnh; hoàn tác | hàng của Hạnh ở lại, hàng kia vào `needs_review`; hoàn tác trả đủ |
 
 ## Phạm vi sửa
 
@@ -67,7 +68,7 @@ Cây «Kiếm thuật» có gốc Cầm kiếm; Kiếm khí cần Cầm kiếm; 
 ## Hợp đồng
 
 - Migration dựng lại `rel_skill_learned`: khóa chính `learn_id BLOB` 16 byte (hàng cũ lấy `randomblob(16)`), thêm `lost INTEGER NOT NULL DEFAULT 0 CHECK (lost IN (0, 1))`, `CHECK` khớp `from_mode` với ba cột biên và chỉ mục duy nhất theo biểu thức, cùng kiểu P-M54.
-- **Gộp hồ sơ:** [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp thì thêm `rel_skill_learned` vào điểm nối M3, cùng luật trùng mốc (so đúng Chương hoặc đúng cảnh) và cùng ca như P-M54.
+- **Gộp hồ sơ:** [P-M57](P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md) đã gộp (#731): thêm `rel_skill_learned` vào điểm nối M3, cùng luật trùng mốc: trùng khóa của chỉ mục duy nhất, **gồm cả hai hàng `unknown`**, thì hàng của đích ở lại, hàng kia vào `needs_review`, và cùng ca như P-M54.
 - Cây: `create_skill_tree` (`op_id` là `tree_id`), `rename_skill_tree`, `set_skill_tree_archived`, `upsert_skill` (bên gọi luôn đưa `node_id` là UUID), `remove_skill`, `set_prerequisites(node, mode, ids)`; khép vòng thì `input.invalid`, trường `ids`, lý do `cycle`.
 - `record_skill(op_id, context, node, learner, from, lost) -> { learn_id, missing }`, `op_id` là `learn_id`; `delete_skill_record`. `missing` là `null` khi đủ, hoặc `{ mode, node_ids }`: `all` nêu các kỹ năng còn thiếu, `any` nêu cả nhóm.
 - `skill_tree(tree)` trả kỹ năng, điều kiện, tầng; `skills_at(context, tree, learner, unit)` trả trạng thái và `missing` của từng kỹ năng, kèm `uncertain` chung như `rank_at`.
@@ -85,7 +86,7 @@ MHT-02, MHT-05, MHT-06. Ngoài miền: xem từng nhánh, màu lai, cảnh dùng
 
 ## Nghiệm thu
 
-- [ ] Mười bảy ca của Bảng ca đạt, đỏ trước khi sửa.
+- [ ] Mười tám ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-25 17:50 (UTC+07:00)
 - **Ảnh hưởng đến** trang Ý tưởng; phiếu nối Ghi ý nhanh, Duyệt nhanh (dự kiến).
-- **Bản sửa của** Không có. Phần mà [P-B46](P-B46-noi-trang-y-tuong.md) để lại vì chưa có tên lệnh; bảy tên lệnh đã có ở #871, lõi có từ [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md); chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #892, chủ dự án đồng ý 21:22: cách gọi Timeline trong lệnh đọc, cảnh nào chọn được, thẻ Thư viện khi một Truyện tắt Ý tưởng.
+- **Bản sửa của** Không có. Phần mà [P-B46](P-B46-noi-trang-y-tuong.md) để lại vì chưa có tên lệnh; bảy tên lệnh đã có ở #871, lõi có từ [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md); chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #892, chủ dự án đồng ý 21:22: cách gọi Timeline trong lệnh đọc, cảnh nào chọn được, thẻ Thư viện khi một Truyện tắt Ý tưởng. Sửa 28/12 (TL) theo báo cáo 28/12 12:30, chủ dự án đồng ý 28/12 14:00: thêm Doc để mở Soạn thảo, nghĩa của `created` khi gửi lại.
 
 - **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #892 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B46](P-B46-noi-trang-y-tuong.md); **Mở khóa** phiếu nối Ghi ý nhanh, Duyệt nhanh (dự kiến)
@@ -40,12 +40,12 @@
 ## Hợp đồng
 
 - **Bảy lệnh:** `idea_use_list`, `idea_use_attach`, `idea_use_set`, `idea_use_detach`, `idea_use_restore`, `idea_tag_rename`, `idea_tag_remove`, gọi thẳng ca dùng lõi cùng nghĩa.
-- **`idea_use_list`** trả mỗi lượt **đang gắn**: `use_id`, `target_id`, `target_kind`, `use_code`, `target_state`, `target_title` (trống được), `chapter_no`, `story_id`, `story_title`, `created_utc_ms`; xếp theo lúc gắn. Lượt đã gỡ không trả. Tên Chương, bản thảo, Truyện đọc ở N2; tên cảnh đọc qua `timeline.v1` (`scene_get`), adapter truyền bên cung cấp. Bên cung cấp chỉ chạy trong giao dịch, nên lệnh đọc mở một giao dịch đọc rồi bỏ; **không** dùng `vault.write`. Không đọc được tên cảnh (Timeline tắt, cảnh đã xóa) thì trống, lượt vẫn có. Số câu SQL không tăng theo số lượt, trừ một lượt `scene_get` theo lô (tới 500 ID) cho mỗi ngữ cảnh.
-- **`idea_use_attach`** trả `use_id` và `created` (`false` khi đích đang gắn sẵn); màn khi đó đưa focus tới dòng có sẵn, không báo đã gắn.
+- **`idea_use_list`** trả mỗi lượt **đang gắn**: `use_id`, `target_id`, `target_kind`, `use_code`, `target_state`, `target_title` (trống được), `chapter_no`, `story_id`, `story_title`, `context_id`, `open_doc_id`, `created_utc_ms`; xếp theo lúc gắn. `context_id` là ngữ cảnh đã lưu ở lượt dùng. `open_doc_id` là Doc chính của Chương, hoặc chính Doc của bản thảo; trống với cảnh, đích ở Lưu trữ và đích đã mất. Hai trường đọc trong cùng giao dịch. Lượt đã gỡ không trả. Tên Chương, bản thảo, Truyện đọc ở N2; tên cảnh đọc qua `timeline.v1` (`scene_get`), adapter truyền bên cung cấp. Bên cung cấp chỉ chạy trong giao dịch, nên lệnh đọc mở một giao dịch đọc rồi bỏ; **không** dùng `vault.write`. Không đọc được tên cảnh (Timeline tắt, cảnh đã xóa) thì trống, lượt vẫn có. Số câu SQL không tăng theo số lượt, trừ một lượt `scene_get` theo lô (tới 500 ID) cho mỗi ngữ cảnh.
+- **`idea_use_attach`** trả `use_id` và `created` (`true` khi `use_id` bằng `op_id` của lượt gửi, kể cả gửi lại; `false` khi đích đã gắn từ trước); màn khi đó đưa focus tới dòng có sẵn, không báo đã gắn.
 - **Chọn đích:** hộp hai bước trong một hộp: chọn Truyện (ý thuộc Truyện thì cố định Truyện đó; ý của Thư viện thì chọn), rồi chọn trong danh sách có ô tìm không dấu: Chương (`lib_chapter_list`), bản thảo (`lib_draft_list`, gọi cho từng Quyển và phần ngoài Quyển), cảnh **dự kiến** và cảnh chưa phân bổ (`tl_timeline_list` rồi `tl_view_get`, chỉ khi có Timeline). Lệnh này không trả cảnh đã gắn bản văn: chưa chọn được, ghi Chỗ lệch. Đích đang gắn hiện mờ kèm «Đã gắn». Danh sách dài không làm nút chính ra ngoài hộp.
 - **Trạng thái dùng:** Tham khảo, Dự định dùng, Đã dùng; đổi là ghi ngay.
 - **Gỡ** có Hoàn tác bằng `idea_use_restore`; `conflict.state` thì đọc lại ý và danh sách: ý đã ở Lưu trữ thì hiện trạng thái đó, không thì báo «Nơi này đã được gắn lại».
-- **Mở nơi dùng:** Chương và bản thảo mở Soạn thảo; đích ở Lưu trữ thì hiện «Đang ở Lưu trữ», đích mất thì «Nơi dùng không còn», cả hai không có nút mở nhưng gỡ được. Cảnh chưa có chỗ mở nên không có nút (ghi Chỗ lệch).
+- **Mở nơi dùng:** Chương và bản thảo mở Soạn thảo bằng `context_id`, `open_doc_id`, không đọc thêm `lib_chapter_list`; đích ở Lưu trữ thì hiện «Đang ở Lưu trữ», đích mất thì «Nơi dùng không còn», cả hai không có nút mở nhưng gỡ được. Cảnh chưa có chỗ mở nên không có nút (ghi Chỗ lệch).
 - **Thẻ:** «Quản lý thẻ…» liệt kê theo phạm vi. Đổi tên trùng thẻ khác trong cùng phạm vi (so bằng `normalized_name`, giữ dấu): báo tại ô, giữ hộp. Thẻ của Thư viện đang gắn ở ý của một Truyện tắt Ý tưởng thì lõi trả `module.off`: giữ hộp, hiện `loi.module.off`. Bỏ thẻ hỏi xác nhận kèm số ý đang gắn, **không có Hoàn tác** vì lõi xóa hẳn thẻ và liên kết; hộp nói rõ. Số ý lấy từ `total` của `idea_list` lọc theo phạm vi và thẻ, cộng ý ở Lưu trữ.
 - **Sau mỗi lượt ghi** đọc lại ý đang mở, và số ở danh sách đổi theo. Chữ đang gõ dở trong nội dung không mất.
 - Ý tưởng tắt (đọc bằng `cfg_scope_get` của [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md)): nút ghi mờ; nơi dùng vẫn đọc. Ý ở Lưu trữ: chỉ xem.
@@ -69,7 +69,8 @@
 - [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Ý của Thư viện gắn vào hai Truyện; đích ở Lưu trữ, đích đã xóa vĩnh viễn, cảnh khi Timeline tắt.
 - [ ] Gắn lại đích đang gắn; gỡ, gắn lại, rồi Hoàn tác lượt gỡ cũ.
-- [ ] Hết hạn chờ khi gắn rồi gửi lại: một nơi dùng.
+- [ ] Hết hạn chờ khi gắn rồi gửi lại: một nơi dùng, màn báo đã gắn chứ không báo «đã gắn sẵn».
+- [ ] Truyện 3.000 Chương: bấm nơi dùng là Chương 12 mở đúng Chương 12, không gọi danh sách Chương.
 - [ ] Đổi tên thẻ trùng sau khi chuẩn hóa (khoảng trắng, hoa thường; «la» và «lá» là hai thẻ); bỏ thẻ đang gắn ở ý Lưu trữ: số trong hộp tính cả ý đó.
 - [ ] Đang gõ nội dung thì gắn nơi dùng: chữ không mất, lượt tự lưu sau đó không `conflict.stale`.
 - [ ] Ý tưởng tắt; kho chỉ đọc. Không có nút nào bấm mà không làm gì.
