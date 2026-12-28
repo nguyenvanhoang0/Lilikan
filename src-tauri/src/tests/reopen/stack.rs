@@ -13,8 +13,9 @@ use super::clock;
 pub(in crate::tests) const DEBUGGER: &str = "LILIKAN_B52_STACK_DEBUGGER";
 pub(super) const STACK_CONTROL: &str = "LILIKAN_B52_STACK_CONTROL";
 
-// Ngân sách của công cụ ngoài, độc lập với hạn của fixture.
-const CAPTURE_LIMIT: Duration = Duration::from_secs(10);
+// Ngân sách của công cụ ngoài, độc lập với hạn của fixture. Lúc A đứng tự nhiên (28/12),
+// CDB vẫn đang chờ gắn sau 11,6 giây nên 10 giây không đủ để có ngăn xếp.
+const CAPTURE_LIMIT: Duration = Duration::from_secs(30);
 
 pub(in crate::tests) fn begin(debugger: OsString, pid: u32, started: Duration) -> JoinHandle<()> {
     let test = thread::current().name().map(str::to_owned);

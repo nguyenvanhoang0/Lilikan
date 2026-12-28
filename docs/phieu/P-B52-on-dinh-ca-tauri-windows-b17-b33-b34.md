@@ -89,9 +89,10 @@ Ngăn xếp chỉ vào mã Lilikan thì dừng, báo TL để tách phiếu sử
   - Job Tauri thường của nhánh này trỏ tới debugger như job lặp.
   - Chuỗi đo hẹp 10 job: `narrow_probe.ps1`, bật bằng thẻ `[đo hẹp Windows]` ở tiêu đề PR nháp. Hai bước đo hẹp cũ đã bỏ.
 - **Kiểm.** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Ba ca `p_c13_…` của lõi đỏ khi chạy bằng root và đạt bằng người dùng thường. Ca mới đỏ đúng chỗ khi bỏ điểm móc, bỏ dựng lại, hoặc dựng lại vô điều kiện.
-- **Còn mở.** Kết quả chuỗi đo hẹp và job Tauri thường, ghi ở bình luận PR #380. Mục Nghiệm thu nêu cách xử lý từng kết quả.
+- **Bổ sung sau CI.** Ca `b16` quá hạn `READY` nêu đoạn cuối đã qua và lấy ngăn xếp. Mẫu `saturated` báo qua pipe, vì tệp dấu có lúc còn rỗng khi con thoát. Ngân sách lấy ngăn xếp tăng từ 10 lên 30 giây, vì CDB chưa kịp gắn.
+- **Còn mở.** Chuỗi đo hẹp **không đạt**: 10/202 vòng đỏ, đều ở ca `b52_release_slot…` do ghi đĩa chậm; `b17` 0 đỏ ([số chốt](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8167991950)). Phiếu chờ TL trả lời câu dưới rồi mới sửa ca này.
 - **Tiêu hao.** 14 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho TL.** Bộ ghi vào chỗ giữ nhưng sau hạn 500 ms thì mốc vẫn có, nên ca đỏ ngay theo đúng chữ của Quyết định. Có muốn coi trường hợp này như thiếu mốc không?
+**Câu hỏi cho TL** ([chi tiết](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8167907665)). Bộ ghi vào chỗ giữ nhưng commit không kịp hạn 500 ms: cho dựng lại như khi thiếu mốc, hay bỏ lô mẫu xếp trước? Sau đó có cần chuỗi đo hẹp thứ hai không?
 
 **Câu hỏi cho chủ dự án.** Không có câu mới.

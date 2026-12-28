@@ -53,7 +53,7 @@ const HIDE_CALLED: &str = "b16.hide-called";
 const QUEUE_PAUSED: &str = "b16.queue-paused";
 const CLOSE_TIMINGS: &str = "b16.close-timings ";
 const EXIT_CHECKPOINT: &str = "b35.exit-checkpoint ";
-const RECORDER_TAKEN: &str = "b16.recorder-taken";
+const RECORDER_WAIT_WITNESSED: &str = "b52_recorder_wait_witnessed";
 const LATE_SLOT_MS: u64 = 250;
 #[cfg(windows)]
 const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
@@ -481,17 +481,14 @@ fn observe_close<R: tauri::Runtime>(
             }
             if control.mode == "saturated" {
                 let app = app.clone();
-                let directory = control.directory.clone();
                 let control = Arc::clone(&control);
                 thread::spawn(move || {
                     // Ca 13: cả báo nhận và kết quả đến khi luồng đóng đang chờ chỗ.
                     let cutoff = now + probe_budget;
-                    let mut polls = 0;
                     let entered = loop {
                         if Instant::now() >= cutoff {
                             break false;
                         }
-                        polls += 1;
                         if app.state::<AppState>().lock_recorder().unwrap().is_none() {
                             break true;
                         }
@@ -501,21 +498,18 @@ fn observe_close<R: tauri::Runtime>(
                         );
                     };
                     let witnessed_at = Instant::now();
-                    let probe_ms = (witnessed_at - now).as_millis();
                     if entered {
                         app.emit("lilikan://close-acknowledged", 1_u32).unwrap();
                         app.emit("lilikan://close-finished", json!({"id":1,"discard":false}))
                             .unwrap();
                     }
-                    fs::write(
-                        directory.join(RECORDER_TAKEN),
-                        format!("entered={entered} after_hide_ms={probe_ms} polls={polls}"),
-                    )
-                    .unwrap();
-                    if entered && witnessed_at < cutoff && std::env::var_os(WRITER_TRACE).is_some()
-                    {
-                        control.write_exit_checkpoint("b52_recorder_wait_witnessed", witnessed_at);
-                    }
+                    // Báo qua pipe: ghi tệp có thể chưa xong nội dung khi con thoát ở hạn 500 ms.
+                    let name = if entered {
+                        RECORDER_WAIT_WITNESSED
+                    } else {
+                        "b52_recorder_wait_missed"
+                    };
+                    control.write_exit_checkpoint(name, witnessed_at);
                 });
             }
         })
@@ -2221,12 +2215,9 @@ fn try_exercise_exit_with_return(
         );
     }
     if mode == "saturated" {
-        let probe = fs::read_to_string(directory.path().join(RECORDER_TAKEN)).ok();
         assert!(
-            probe
-                .as_deref()
-                .is_some_and(|probe| probe.starts_with("entered=true ")),
-            "forced close did not enter the real recorder wait at the sample: {probe:?}; {}",
+            checkpoints.contains_key(RECORDER_WAIT_WITNESSED),
+            "forced close did not enter the real recorder wait at the sample; {}",
             detail()
         );
         assert!(wait.pending.is_none(), "{}", detail());
