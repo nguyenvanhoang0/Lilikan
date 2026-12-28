@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E47`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E47`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 9–56 | 9–56 | 543 |
 | 2 | `app/src/lib/editor/DocEditor.svelte` | dòng 1–90 | 1–90 | 272 |
-| 3 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 766 |
+| 3 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 861 |
 
 ## Mục tiêu
 
@@ -31,6 +31,7 @@ Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con t
 - Gạch là lớp hiển thị, không vào nội dung, không vào lịch sử hoàn tác, không ra khi sao chép hay xuất.
 - Giữa hai lượt lưu, gạch dời theo chữ ngay trong khung; sau lưu thì theo lõi.
 - Đã xác nhận và ứng viên khác nhau bằng nét; nhãn đọc rõ cho trình đọc màn hình. Ctrl+K giữ nghĩa Liên kết.
+- **Tên mất chỗ:** danh sách của Chương có phần riêng cho liên kết đã mất chỗ: chữ cũ, hồ sơ, «Gắn lại vào chữ đang chọn» (`wiki_text_link_relink`) và «Bỏ» (`clear`).
 - Wiki tắt: không gạch, không gọi lệnh.
 - Đang ghép Telex, VNI ở trong tên: không vẽ lại giữa chừng.
 
@@ -48,6 +49,7 @@ Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con t
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu; hoàn tác, làm lại quanh tên.
+- [ ] Sửa ngay trong tên rồi lưu: liên kết sang phần mất chỗ; chọn chữ mới, Gắn lại thì có lại đúng hồ sơ.
 - [ ] Sao chép, xuất Markdown không mang dấu vết.
 - [ ] 500 liên kết: độ trễ gõ không tăng thấy rõ; ghi số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

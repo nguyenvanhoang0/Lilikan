@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Quan hệ.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 8, 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M52](P-M52-go-quan-he-va-loai-quan-he.md), [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md), [P-M54](P-M54-thang-cap-bac.md) đã gộp); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
@@ -25,13 +25,15 @@ Cửa sổ thật gọi lệnh thêm «Lão Lục là sư phụ của Hạnh», 
 
 ## Phạm vi sửa
 
-`src-tauri/src/relation.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m03_rel/` chỉ thêm kiểu Req, Res; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+`src-tauri/src/relation.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m03_rel/`: kiểu Req, Res; `list_relations`, `relations_of` đọc theo lô; `seen` cho `edit_relation`, `replace_spans`; hàm liệt kê quan hệ, loại đã gỡ (phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
 
 ## Hợp đồng
 
 - Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`, gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
 - Loại quan hệ: `rel_type_list`, `rel_type_create`, `rel_type_removal_preview`, `rel_type_remove`, `rel_type_restore`.
-- Quan hệ: `rel_list`, `rel_create`, `rel_update`, `rel_spans_set`, `rel_removal_preview`, `rel_remove`, `rel_restore`.
+- Quan hệ: `rel_list`, `rel_create`, `rel_update`, `rel_spans_set`, `rel_removal_preview`, `rel_remove`, `rel_restore`, `rel_removed_list` (theo hồ sơ).
+- `rel_type_list` trả được cả loại đã bỏ khi hỏi.
+- `rel_update`, `rel_spans_set` nhận `seen`; khác hiện trạng thì `conflict.stale`.
 - Đọc dựng sẵn: `rel_family_get`, `rel_kinship_get`, `rel_place_tree`, `rel_occupants_list`.
 - Cấp bậc và kỹ năng: `rel_rank_*`, `rel_skill_*` theo tên hàm của [P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md); TL ghi đủ tên khi mở phiếu.
 - Tên hai đầu trả kèm ID hiện hành sau gộp, để màn không phải gọi thêm.
@@ -51,7 +53,7 @@ Cửa sổ thật gọi lệnh thêm «Lão Lục là sư phụ của Hạnh», 
 
 - [ ] Mỗi lệnh một ca qua IPC thật; ca gửi lại `op_id`; ca tính năng tắt.
 - [ ] Đọc 500 quan hệ: số câu SQL không tăng theo số quan hệ.
-- [ ] Hai lần sửa cùng một quan hệ từ hai màn: lần sau `conflict.stale` hoặc theo luật của lõi, ghi rõ.
+- [ ] Hai lần sửa cùng một quan hệ từ hai màn: lần sau `conflict.stale`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

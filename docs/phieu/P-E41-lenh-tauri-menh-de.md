@@ -24,7 +24,7 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 
 ## Phạm vi sửa
 
-`src-tauri/src/proposition.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m06_prop/` chỉ thêm kiểu Req, Res; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+`src-tauri/src/proposition.rs` (mới), `main.rs`; `library.rs`, `timeline.rs`, `import_export.rs` và tệp chứa lệnh bật tắt công cụ: chỉ để nối điểm nối nêu ở Hợp đồng; bộ thử adapter; `crates/lilikan-core/src/modules/m06_prop/` thêm kiểu Req, Res và hàm tạo trọn bộ ở Hợp đồng; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
 
 ## Hợp đồng
 
@@ -33,7 +33,8 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 - Đáp án và người: `prop_answer_add`, `prop_answer_revise`, `prop_answer_final_set`, `prop_participant_add`, `prop_participant_remove`.
 - Lượt: `prop_turn_list`, `prop_turn_create`, `prop_turn_update`, `prop_turn_hidden_set`, `prop_orphan_hidden_set`.
 - Bảng và điểm đóng: `prop_table_get`, `prop_closing_get`, `prop_close`, `prop_reopen`, `prop_closing_keep`, `prop_closing_restore` (Hoàn tác, theo `restore_closing` của P-M91).
-- Tạo mệnh đề kèm đáp án, người tham gia và lượt đầu trong **một** lệnh, một giao dịch. Trùng câu hỏi trả ID mệnh đề đã có.
+- **Điểm nối của mô-đun:** đăng ký `PropositionPlaces` của [P-M70](P-M70-luot-menh-de-mat-canh.md) ở mọi lệnh dời, Lưu trữ, khôi phục Chương, Quyển, cảnh; gọi hàm xét lại khi bật lại công tắc và sau khi nhập gói. Phiếu lệnh nào của M5, M6, M7 gộp trước thì dựng **một** danh sách điểm nối chung ở adapter, phiếu sau thêm vào đó.
+- Tạo mệnh đề kèm đáp án, người tham gia và lượt đầu trong **một** lệnh, một giao dịch: lõi có thêm một hàm tạo trọn bộ, tách phần làm việc trong giao dịch của `create_proposition` và `create_turn` (nay mỗi hàm tự mở giao dịch); hai hàm cũ giữ chữ ký và hành vi. Trùng câu hỏi: `conflict.state`, ID mệnh đề đã có ở `detail`, để màn mở mệnh đề đó.
 
 ## Miền hỗ trợ
 
@@ -49,7 +50,8 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 ## Nghiệm thu
 
 - [ ] Mỗi lệnh một ca qua IPC thật; gửi lại `op_id`; Wiki tắt, Timeline tắt.
-- [ ] Tạo hỏng giữa chừng: không có mệnh đề thiếu đáp án.
+- [ ] Tạo hỏng giữa chừng: không có mệnh đề thiếu đáp án. Lượt đầu sai: không có mệnh đề nào.
+- [ ] Xóa, Lưu trữ cảnh qua IPC thật: lượt của cảnh thành lượt mất cảnh; khôi phục thì về.
 - [ ] Bảng 100 người, 200 lượt: ghi thời gian và cỡ JSON.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

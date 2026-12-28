@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E44`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E44`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E24-man-wiki-x-timeline.md` | dòng 29–67 | 29–67 | 732 |
+| 1 | `docs/phieu/P-E24-man-wiki-x-timeline.md` | dòng 34–73 | 34–73 | 1.048 |
 | 2 | `docs/thiet-ke/van-ban/A5-Wiki-x-Timeline.md` | dòng 114–140 | 114–140 | 352 |
 
 ## Mục tiêu

@@ -28,10 +28,10 @@ Từ việc «Thiếu giờ» ở Cần xử lý, tác giả mở hộp Gắn th
 ## Hợp đồng
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
-- Bỏ bảng tính sẵn của bản mẫu: mọi quy đổi qua `cal_convert`. Đang gõ thì hoãn gọi, kết quả cũ không đè kết quả mới.
+- Bỏ bảng tính sẵn của bản mẫu: mọi quy đổi qua `cal_convert`. Đang gõ thì hoãn gọi, kết quả cũ không đè kết quả mới. Câu về giờ cuối đọc từ `cal_scene_time_preview`.
 - Hiện theo hai công tắc: chỉ `tl.world` thì không có gì của lịch.
 - ⋯ của Timeline có Lịch…, của cảnh có Gắn thời gian….
-- Bỏ lịch: hộp nêu số cảnh từ `cal_removal_preview`.
+- Bỏ lịch: hộp nêu số cảnh từ `cal_removal_preview`; bỏ xong có Hoàn tác, và Bộ lịch có dòng «Lịch đã bỏ · Khôi phục» (trang Lưu trữ chưa có loại này). Truyện đã có lịch khác thì nút Khôi phục nêu lý do, không gửi.
 
 ## Miền hỗ trợ
 

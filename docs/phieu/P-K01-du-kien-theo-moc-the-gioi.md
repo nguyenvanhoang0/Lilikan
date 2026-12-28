@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** M7, `moc.v1`, codec M7.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M98](P-M98-lich-v1-tren-du-lieu-that.md); **Mở khóa** M7 bước 2 (đợt 6)
@@ -21,15 +21,16 @@
 
 ## Mục tiêu
 
-Trận lụt xảy ra ở phút 397.320, được kể ở Chương 9 (hồi tưởng) và Chương 14. Dữ kiện «con đò thủng mạn từ sau trận lụt» tra tại Chương 4, kể chuyện trước lũ, ra chưa thủng; tại Chương 10 ra đã thủng.
+Trận lụt xảy ra ở phút 397.320, được kể ở Chương 9 (hồi tưởng) và Chương 14. Dữ kiện «con đò thủng mạn từ sau trận lụt» tra tại cảnh 4.1, kể chuyện trước lũ, ra chưa thủng; tại cảnh 10.1 ra đã thủng.
 
 ## Bất biến
 
-1. Tra tại một cảnh thì so bằng giờ của cảnh đó, không bằng thứ tự kể, khi biên là phút hoặc sự kiện.
+1. Tra tại một cảnh thì so bằng giờ của cảnh đó, không bằng thứ tự kể, khi biên là phút hoặc sự kiện. Tra tại một Chương thì lấy giờ đầu của cảnh đầu tiên đã có bản văn trong Chương đó; Chương chưa chia cảnh là «không rõ».
 2. Cảnh chưa có giờ: kết quả là «không rõ», không coi là trước hay sau.
 3. Sự kiện dời giờ thì dữ kiện neo theo nó dời theo, không ghi lại.
 4. Trong một thuộc tính có cả biên theo Chương lẫn theo phút: không so được thì vào Cần đối chiếu, nêu lý do.
-5. Tắt Lịch: các dữ kiện này vẫn còn, đọc ra «không rõ».
+5. **Ghi từ sự kiện E** (hoặc phút P): bản ghi đang phủ E kết thúc ở E, như `record_from` với Chương. Không cắt thì «còn lành» và «đã thủng» cùng phủ, ra Cần đối chiếu.
+6. Tắt Lịch: các dữ kiện này vẫn còn, đọc ra «không rõ».
 
 ## Bảng ca
 
@@ -37,13 +38,15 @@ Trận lụt xảy ra ở phút 397.320, được kể ở Chương 9 (hồi tư
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Tra tại cảnh chưa có giờ | không rõ |
-| 3 | Dời sự kiện muộn hơn Chương 10 | Chương 10 thành chưa thủng |
+| 3 | Dời sự kiện muộn hơn giờ của cảnh 10.1 | cảnh 10.1 thành chưa thủng |
 | 4 | Sự kiện chỉ có thứ tự trước, sau, không có phút | không rõ, nêu lý do |
 | 5 | Sự kiện vào Lưu trữ | dữ kiện vào Cần gắn lại |
 | 6 | Hai dữ kiện, một theo Chương, một theo phút | Cần đối chiếu |
 | 7 | Tắt Lịch; bật lại | không rõ; như cũ |
 | 8 | Sao lưu, phục hồi | như cũ |
 | 9 | Bên đọc cũ của `moc.v1` | không vỡ |
+| 10 | Tra tại Chương 10 có ba cảnh, cảnh đầu chưa có bản văn; Chương chưa chia cảnh | theo cảnh thứ hai; không rõ |
+| 11 | «Còn lành» từ đầu, ghi «đã thủng» từ sự kiện | hai bản ghi nối nhau, không có Cần đối chiếu |
 
 ## Phạm vi sửa
 
@@ -53,7 +56,7 @@ Trận lụt xảy ra ở phút 397.320, được kể ở Chương 9 (hồi tư
 
 - Biên nhận thêm `world` (phút) và `event` (ID sự kiện, trước hoặc sau).
 - Phải xong cùng lúc ba việc: đường đọc nhận hai dạng (`READABLE` nay bỏ qua lặng lẽ), `moc.v1` có dạng biên và lý do mới, codec [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) mang được.
-- Giờ đọc qua `lich.v1`, không đọc bảng M5.
+- Giờ đọc qua `lich.v1` (`events_get` theo ID, `scene_times`), không đọc bảng M5. Sự kiện ở Lưu trữ nhận ra lúc đọc qua `lifecycle`: kết quả «không rõ», lý do riêng; việc Cần gắn lại tạo ở lượt xét lại kế tiếp, không đòi P-M90 báo.
 - **Cần chốt khi mở:** `moc.v1` thêm trường tùy chọn hay lên `v2`; TL quyết theo số bên đọc lúc đó.
 
 ## Miền hỗ trợ
@@ -70,7 +73,7 @@ Trận lụt xảy ra ở phút 397.320, được kể ở Chương 9 (hồi tư
 
 ## Nghiệm thu
 
-- [ ] Đủ 9 ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Đủ 11 ca của Bảng ca, đỏ trước khi sửa.
 - [ ] Bộ thử [P-M47](P-M47-trang-thai-theo-moc.md), [P-M58](P-M58-lich-su-thay-doi-du-kien.md), [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-M69](P-M69-doi-moc-anh-huong-du-kien.md) đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

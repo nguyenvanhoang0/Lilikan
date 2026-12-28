@@ -29,14 +29,14 @@ Tác giả đánh dấu xong Chương 20. Cột Duyệt Wiki có 7 mục nhận 
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Hai bước đầu của A7: tên nhận ra, hồ sơ mới. Bước mệnh đề, giá trị theo mốc, vai trò trong cảnh chỉ hiện khi mô-đun đó bật **và** đã có lệnh; chưa có thì không vẽ, ghi vào «Chỗ lệch bản sao».
-- Chọn giữ trong màn tới lúc ghi; đóng cột thì hỏi nếu đã chọn. Ghi qua `wiki_candidate_decide` một lượt.
+- Chọn giữ trong màn tới lúc ghi; đóng cột thì hỏi nếu đã chọn. Ghi qua `wiki_candidate_decide` một lượt, gồm cả để sau và hồ sơ mới. Ở bước hồ sơ mới, tác giả bôi chữ trong bài rồi đặt tên, nhãn; app không tự đoán tên chưa có hồ sơ.
 - Chương đổi khi đang duyệt: đối chiếu lại, giữ lựa chọn còn đúng chỗ.
 - Mở tự động khi đánh dấu xong là tùy chọn, tắt được.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; Chương 200 ứng viên.
-- **Ngoài miền:** đề xuất bằng AI; duyệt nhiều Chương.
+- **Ngoài miền:** hoàn tác cả lượt duyệt (A7 có vẽ: ghi vào «Chỗ lệch bản sao»; gỡ từng liên kết thì được); đề xuất bằng AI; duyệt nhiều Chương.
 
 ## Tiến độ
 
