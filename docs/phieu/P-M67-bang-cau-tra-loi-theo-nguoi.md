@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-24 21:38 (UTC+07:00)
 - **Ảnh hưởng đến** `m06_prop`; màn Mệnh đề (8C-8), mục Ai biết gì của hồ sơ.
-- **Bản sửa của** Không có. Nửa đầu của hàng 8C-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Điểm kết thúc, «Nền» và kiểm tra mâu thuẫn tách sang phiếu sau (8C-3b). Sửa 25/12 (TL) theo mô phỏng #793, chủ dự án đồng ý 08:26: «năm lời nói», tính ngụ ý theo hai bước, các biên của Bất biến 4, 7, 10.
+- **Bản sửa của** Không có. Nửa đầu của hàng 8C-3, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 24/12 21:31. Điểm kết thúc, «Nền» và kiểm tra mâu thuẫn tách sang phiếu sau (8C-3b). Sửa 25/12 (TL) theo mô phỏng #793, chủ dự án đồng ý 08:26: «năm lời nói», tính ngụ ý theo hai bước, các biên của Bất biến 4, 7, 10. Sửa 28/12 (TL) theo báo cáo 28/12 06:30, chủ dự án đồng ý 28/12 07:37: chỉ biết «Không phải X» mà nói một đáp án khác là nói bừa, không phải nói dối (khác bản chạy thử A8); nêu rõ các lần đọc cho nhãn ngụ ý.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N11) · **Mô phỏng** #793 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) đã gộp #605); **Mở khóa** 8C-3b, 8C-7 (Kế hoạch đợt 4)
@@ -60,7 +60,7 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
    | `pretend` | chỉ đổi thể hiện | không đổi, và không thêm hàng |
 
 7. **Phản ứng.** Tin cứng thì giữ. Tin: điều đang giữ đã nhất quán với lời nói thì không đổi, ngược lại giữ lời nói, mức tin. Nghi: giữ lời nói, mức nghi. Không tin: giữ nguyên; chưa có hàng thì thành chưa rõ. Điều giữ đổi thì thể hiện đổi theo, tới lượt Giả vờ kế tiếp; `witness`, `evidence`, `unmask` luôn đặt lại thể hiện, kể cả khi điều giữ không đổi.
-8. **Nhất quán** (R3): cùng đáp án; hoặc lời là «Không phải X» và người đó giữ một đáp án khác X. Vế sau chỉ áp khi mệnh đề có không quá một đáp án cuối. Luật này một chiều: đang giữ «Không phải X» mà nói Y thì **không** tính là nhất quán; ghi vào chú thích mã.
+8. **Nhất quán** (R3): cùng đáp án; hoặc lời là «Không phải X» và người đó giữ một đáp án khác X. Vế sau chỉ áp khi mệnh đề có không quá một đáp án cuối. Luật này một chiều: đang giữ «Không phải X» mà nói Y thì **không** tính là nhất quán, cũng **không** phải trái (xem Bất biến 9); ghi vào chú thích mã.
 9. **Xếp loại lời nói** (R6, R12), so với tin thật của người nói ngay trước lượt:
 
    | Đang giữ | Lời đúng | Lời sai | Sự thật chưa xác định |
@@ -68,6 +68,8 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
    | chưa rõ | nói bừa mà đúng | nói bừa mà sai | nói không căn cứ |
    | nhất quán với lời | nói thật | hiểu lầm | nói thật |
    | trái với lời | nói dối, vô tình đúng | nói dối | nói dối |
+
+   Đang giữ «Không phải X» mà lời là một đáp án **khác** X: xếp như hàng «chưa rõ», vì người đó chỉ đoán; điều đang giữ không đổi. Lời là X thì là trái.
 
    Người nói đang giữ sự thật (từ Chứng kiến, Bằng chứng) thì lời đúng là nhất quán, lời sai là trái. Khi đó mà sự thật chưa xác định thì lời **chưa xếp được**, người nói không đổi.
 
@@ -100,6 +102,7 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 | 18 | Timeline tắt rồi bật | thứ tự như `list_turns` ở mỗi trạng thái, kết quả theo thứ tự đó |
 | 19 | Sửa chữ của đáp án (thêm phiên bản) sau khi có lượt | nhãn không đổi |
 | 20 | Mệnh đề không có trong ngữ cảnh | `notfound.object` |
+| 21 | Ca 1, thêm lượt sau 22.2: Mẹ (giữ «không phải Dũng») nói với Ông lão «Minh»; một lượt khác Mẹ nói «Dũng» | nói bừa mà sai, Mẹ vẫn giữ «không phải Dũng»; nói dối |
 
 ## Phạm vi sửa
 
@@ -112,6 +115,8 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 - `Cell { verdict, held, level: Option, basis: Option, shown }`; `Statement { speaker, kind, implied }`. Loại lời nói, nhãn ô, mức, căn cứ là enum Rust, tên tiếng Anh; không trả chữ hiện cho tác giả, không thêm mã vào danh mục.
 - Phần luật là hàm thuần nhận danh sách lượt đã đọc, không chạm SQLite, để bộ thử gọi thẳng.
 - Đọc lượt của mệnh đề khác có ngụ ý trỏ tới mệnh đề này bằng **một** câu truy vấn, theo chỉ mục `ix_prop_turns_context_implied`; bỏ mệnh đề Lưu trữ hoặc vắng mặt, lượt đang tắt, và lượt có `orphan_code` khác `none` (cột đã có, nay luôn là `none`).
+
+- Nhãn ngụ ý của Q cần tin thật của người nói ở P: với mỗi P mà lượt đang bật của Q ngụ ý, đọc thêm lượt của P, lượt ngụ ý vào P và đáp án cuối của P. Chỉ một tầng, không đọc tiếp mệnh đề mà P ngụ ý. Số câu SQL không tăng theo số lượt.
 
 ## Miền hỗ trợ
 
@@ -127,7 +132,7 @@ Mệnh đề «Ai làm vỡ chậu cây?», đáp án cuối là Anh thợ. Các
 
 ## Nghiệm thu
 
-- [ ] Hai mươi ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
+- [ ] Hai mươi mốt ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa.
 - [ ] Mỗi hàng của bảng ở Bất biến 6 và mỗi ô của bảng ở Bất biến 9 có ít nhất một ca chạm tới; ghi bảng đối chiếu vào thân PR.
 - [ ] Các ca của P-M40, P-M41 vẫn đạt, không sửa kỳ vọng.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
