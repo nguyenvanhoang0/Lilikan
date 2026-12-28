@@ -394,3 +394,86 @@ test("live dialog points to sessions for today's count", async ({
     "Số hôm nay hiện ở mục Phiên",
   );
 });
+
+// B1: chỉ danh sách mới nhất sau ghi mới được phép mở hộp.
+for (const operation of ["create", "restore", "latest first", "failed read"]) {
+  test("B1 focus during " + operation, async ({ page: p }) => {
+    await p.goto(url);
+    await expect(open(p)).toBeEnabled();
+    if (operation === "restore") {
+      await save(p, "800");
+      await open(p).click();
+      await button(p, "Bỏ mục tiêu").click();
+      await expect(today(p)).toHaveCount(0);
+      await expect(open(p)).toBeEnabled();
+    }
+    const bridge = ipc(p),
+      cmd = "jourGoalList";
+    const first = (await calls(p, cmd)).length + 1;
+    const last = first + 1;
+    await bridge.hold(cmd, first);
+    if (operation === "failed read")
+      await bridge.fail(cmd, last, "db.busy", { hold: true });
+    else await bridge.hold(cmd, last);
+    if (operation === "restore") await undo(p);
+    else await submit(p, "800");
+    const held = (callNumber) =>
+      expect
+        .poll(() => bridge.held())
+        .toContainEqual({ command: cmd, callNumber });
+    await held(first);
+    await focus(p);
+    await held(last);
+    const release = async (n) => {
+      await bridge.release(cmd, n);
+      await expect
+        .poll(
+          async () =>
+            (await bridge.calls()).find(
+              (c) => c.command === cmd && c.callNumber === n,
+            )?.done,
+        )
+        .toBe(true);
+    };
+    if (operation === "latest first") await release(last);
+    await release(first);
+    if (operation !== "latest first") {
+      await expect(open(p)).toBeDisabled();
+      await bridge.release(cmd, last);
+    }
+    if (operation === "failed read") {
+      await expect(button(p, "Thử lại")).toBeVisible();
+      await expect(open(p)).toBeDisabled();
+      await button(p, "Thử lại").click();
+    }
+    await expect(today(p)).toHaveText("Hôm nay 0 trên 800 tiếng");
+    await save(p, "900");
+    expect(await calls(p, "jourGoalCreate")).toHaveLength(1);
+    expect(await calls(p, "jourGoalTargetSet")).toMatchObject([
+      { target: 900, effective_day: null },
+    ]);
+    await open(p).click();
+    await expect(
+      p.getByText("Hôm nay vẫn 800. Đã hẹn 900 từ 02/12."),
+    ).toBeVisible();
+  });
+}
+test("open dialog across midnight confirms the new schedule", async ({
+  page: p,
+}) => {
+  await p.goto(url);
+  await save(p, "800");
+  await save(p, "1000");
+  await open(p).click();
+  await field(p).fill("800");
+  await tomorrow(p);
+  await expect(field(p)).toHaveValue("800");
+  await button(p, "Lưu").click();
+  await expect(p.locator("[data-toast]")).toContainText(
+    "Đã hẹn 800 tiếng mỗi ngày từ 03/12.",
+  );
+  await open(p).click();
+  await expect(
+    p.getByText("Hôm nay vẫn 1.000. Đã hẹn 800 từ 03/12."),
+  ).toBeVisible();
+});
