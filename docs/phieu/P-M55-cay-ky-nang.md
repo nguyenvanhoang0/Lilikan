@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cách xem Cây kỹ năng (8A-8), codec `m03_rel` (8A-6).
 - **Bản sửa của** Không có. Phần cây kỹ năng của hàng 8A-4, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); chủ dự án đồng ý 23/12 09:24. Sửa 23/12 (TL) theo báo cáo định kì 13:30, chủ dự án đồng ý 14:01: điểm nối gộp hồ sơ. Sửa 24/12 (TL) theo mô phỏng #715, chủ dự án đồng ý 08:26: hình dạng `missing`, nghĩa của mốc `unknown`, người học, gửi lại, cây đang Lưu trữ, điều kiện cùng `mode`, bộ thử migration đúng tệp. Sửa 28/12 (TL) theo báo cáo 28/12 12:30, chủ dự án đồng ý 28/12 14:00: «cùng mốc» khi gộp hồ sơ gồm cả hai hàng `unknown`. Sửa 28/12 (TL) theo mô phỏng #1003, chủ dự án đồng ý 28/12 21:11: tắt `wiki.prof` thì đọc báo `contract.provider_off` như `rank_at`, gộp vào hồ sơ không học được, bỏ kỹ năng có điều kiện đi ra, đọc được nhật ký gộp cũ, chữ ký hàm. Bổ sung 28/12 21:55 (TL) theo báo cáo #539: mã chữ cũ (ca 22), ghi mất khi không có (ca 23).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1003 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1003 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M54](P-M54-thang-cap-bac.md) đã gộp #752, migration `m03_rel` mới nhất là 0005); **Mở khóa** 8A-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
