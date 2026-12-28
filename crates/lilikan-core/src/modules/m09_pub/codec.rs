@@ -260,6 +260,21 @@ fn validate(v: &Value) -> Result<(), AppError> {
     Ok(())
 }
 impl RestoreCodec for PubPackageCodec {
+    fn preview_metadata(
+        &self,
+        _: &Connection,
+        row: &Value,
+    ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
+        Ok(crate::foundation::n1_vault::import::ImportMetadata {
+            title: row["name"].as_str().map(str::to_owned),
+            ..Default::default()
+        })
+    }
+
+    fn supports_incoming(&self, kind: &str) -> bool {
+        TABLES.iter().any(|t| t.kind == kind)
+    }
+
     fn parent_copy_block_reason(&self, record: &Value) -> Option<&'static str> {
         // ID con là mốc của N2. M9 không tạo mốc khi sao chép đích.
         (record["kind"] == "pub_readiness").then_some("pub_readiness")

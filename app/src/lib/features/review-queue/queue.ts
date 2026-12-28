@@ -18,7 +18,8 @@ export const REVIEW_SOURCES = [
   "xc",
   "gh",
 ] as const;
-export type ReviewSource = (typeof REVIEW_SOURCES)[number];
+export type ReviewSource =
+  (typeof REVIEW_SOURCES)[number] | import("./kinds").Source | "other";
 
 // Việc đang mở còn thiếu gì; chọn nhãn tình trạng và nút xác nhận.
 export type ReviewNeed = "review" | "relink" | "time";

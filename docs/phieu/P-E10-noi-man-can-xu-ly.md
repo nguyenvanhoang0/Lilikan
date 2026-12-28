@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện; mọi mô-đun gửi việc về Cần xử lý.
 - **Bản sửa của** Không có. Phiếu nối của [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md). Lõi đang ghi việc thật (hồ sơ đã xóa còn chỗ trỏ, cảnh mất chỗ gắn, tham chiếu thiếu sau khi nhập gói, dời mốc) nhưng app thật chưa có chỗ xem. Chủ dự án đồng ý viết 26/12 18:24. Sửa 28/12 (TL) theo mô phỏng #951, chủ dự án đồng ý 28/12 07:37: cột «Ẩn khi tắt», lượt đọc thêm khi có công cụ tắt, `doc_id` của Chương, lúc hiện Hoàn tác.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #951 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #951 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md) #934, [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md), [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-B97](P-B97-xuat-markdown-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -51,7 +51,7 @@ Tác giả vừa nhập một gói thiếu hai hồ sơ Dùng chung, và trướ
 | Kiểm tra (`kt`) | `rule_hit`, `wiki_duplicate` | `rule_hit` luôn hiện; `wiki_duplicate` theo `wiki.prof` |
 | Wiki × Timeline (`wt`) | `moc_shift_impact`, `moc_unresolved` | `wiki.time` |
 | Gắn lại (`gl`) | `anchor_relink`, `turn_orphaned`, `idea_target_relink`, `route_merge_broken` | lần lượt `tl.lin`, `wiki.prop`, `idea.quick`; `route_merge_broken` luôn hiện |
-| Timeline (`tl`) | `scene_missing_time`, `calendar_link_hidden` | `tl.world`; `tl.cal` |
+| Timeline (`tl`) | `scene_missing_time`, `calendar_link_hidden` | Chỉ ẩn `scene_missing_time` khi cả `tl.world` và `tl.cal` cùng tắt. `calendar_link_hidden` theo `tl.cal` (chủ dự án 28/12). |
 | Xóa hồ sơ (`xh`) | `wiki_ref_purged` | `wiki.prof` |
 | Nhập gói (`ng`, mới) | `wiki_ref_outside_package`, `shared_ref_missing`, `asset_missing` | `wiki_ref_outside_package` theo `wiki.prof`; hai loại kia luôn hiện |
 | Gợi ý Wiki (`gy`, mới) | `wiki_candidate`, `wiki_chapter_review` | `wiki.prof` |
@@ -77,24 +77,24 @@ Tác giả vừa nhập một gói thiếu hai hồ sơ Dùng chung, và trướ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu trên cầu mẫu
-- [ ] Đọc, phân trang, ánh xạ nguồn và chữ
-- [ ] Ghi, Hoàn tác, lỗi, lối vào
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
+- [x] Đọc, phân trang, ánh xạ nguồn và chữ
+- [x] Ghi, Hoàn tác, lỗi, lối vào
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi; tải lại trang giữa các bước.
-- [ ] Mỗi `item_kind` của danh mục có một hàng đọc được bằng tiếng Việt; thêm một loại bịa và một loại có `payload` trống.
-- [ ] 60 việc: trang 3 đúng việc, không lặp; bỏ qua việc cuối cùng của trang 3 thì về trang 2.
-- [ ] 450 việc: nhảy thẳng trang cuối gọi đúng ba lượt đọc; có công cụ tắt thì bốn.
-- [ ] Bỏ qua, Hoàn tác, Đánh dấu xong, Mở lại; việc «Nguồn đã đổi» chỉ đóng được.
-- [ ] Bốn nhánh lỗi ở Hợp đồng; hết hạn chờ khi lõi đã ghi.
-- [ ] Tắt Lịch, bật Timeline: chỉ việc của Lịch ẩn; loại bịa vẫn hiện.
-- [ ] Tắt Wiki: việc Wiki ẩn, trang vẫn đủ 24, câu báo đúng số.
-- [ ] Hai Truyện: bộ lọc của Truyện này không áp sang Truyện kia.
+- [x] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi; tải lại trang giữa các bước.
+- [x] Mỗi `item_kind` của danh mục có một hàng đọc được bằng tiếng Việt; thêm một loại bịa và một loại có `payload` trống.
+- [x] 60 việc: trang 3 đúng việc, không lặp; bỏ qua việc cuối cùng của trang 3 thì về trang 2.
+- [x] 450 việc: nhảy thẳng trang cuối gọi đúng ba lượt đọc; có công cụ tắt thì bốn.
+- [x] Bỏ qua, Hoàn tác, Đánh dấu xong, Mở lại; việc «Nguồn đã đổi» chỉ đóng được.
+- [x] Bốn nhánh lỗi ở Hợp đồng; hết hạn chờ khi lõi đã ghi.
+- [x] Tắt Lịch, bật Timeline: chỉ việc của Lịch ẩn; loại bịa vẫn hiện.
+- [x] Tắt Wiki: việc Wiki ẩn, trang vẫn đủ 24, câu báo đúng số.
+- [x] Hai Truyện: bộ lọc của Truyện này không áp sang Truyện kia.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** nhập một gói thiếu hồ sơ Dùng chung trên app Windows, mở Cần xử lý, bỏ qua một việc.
+- [ ] **Người kiểm:** nhập một gói thiếu hồ sơ Dùng chung trên app Windows, mở Cần xử lý, bỏ qua một việc. (chờ người kiểm)
 
 ## Không làm
 
@@ -102,4 +102,11 @@ Gắn lại đoạn, điền giờ cho cảnh, các màn đích của Wiki và T
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 6/6 mục bước + 14/14 mục phiếu**. Xem thêm báo cáo và quyết định trên #971, LiveQueue, QueuePanel, Toast, bảng loại, phần đọc và vẽ hàng, App, hai màn mẫu và ca thử để lần theo tiêu điểm, thứ tự phản hồi và lối mở. Đối chiếu A26 và mẫu nợ hình để bổ sung ảnh.
+- **Đã xong** Từ Truyện mở Cần xử lý, lọc trước phân trang, 18 loại và loại lạ, mở đích, ghi và Hoàn tác. Giữ tiêu điểm Nguồn, về tiêu đề khi Thử lại, tìm hàng khôi phục theo ID. Giữ trang đang yêu cầu khi ghi xong, chờ đọc trước khi báo rỗng. Kho bận hiện đủ hai câu. Việc thiếu giờ chỉ ẩn khi cả hai công cụ Timeline tắt. Hai màn mẫu mở thẳng `review-queue-sample`.
+- **Payload** Đối chiếu nơi ghi và đọc đích ở N2, M4 và Tauri. Chỉ đếm chỗ gắn nhận diện được trong mảng neo cảnh. Wiki có thuộc tính và hồ sơ, mốc có dữ kiện, thuộc tính và lý do, lượt có mã và lý do mất cảnh. Dùng chung có mã và loại. Dịch loại đã biết, dùng câu chung cho loại lạ. Đích mất tên trống hiện «Đích không còn».
+- **Chỗ lệch bản sao** A26. Theo phiếu, liên kết không số, bỏ lọc Quyển, Mọi tình trạng, hướng dẫn và hộp gắn lại. Cột cuối 144/192 thay 150/190 px theo token P-B81. [Ảnh](../../app/tests/screenshots/P-E10/) và [nợ hình](../phat-trien/no-hinh/P-E10.md).
+- **Kiểm** `pnpm exec playwright test live-review -g 'keyboard source|busy retry|pending last|pending page|keyboard undo|missing targets|scene time'` trên Chromium hệ thống. Trước sửa 7 đỏ, ca tắt cả hai đạt. Sau sửa Playwright 72/72, Node 414/414. Đạt pnpm check, lint, format:check, build, Rust fmt, clippy, test (3.215 đạt, 7 bỏ qua), SQLite 2.428, hợp đồng 558 và mọi tools/check_*.py.
+- **Còn mở** Người kiểm Windows, duyệt hình và CI trên #971.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn. Theo TL, nếu cần phân biệt hai đối tượng thiếu cùng loại thì tách phiếu lưu tên.

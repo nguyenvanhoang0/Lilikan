@@ -9,6 +9,8 @@ use super::{
     read_object, require_uuid, text,
 };
 
+type ChildPreview<'a> = (&'a mut BTreeMap<Parent, Vec<Uuid>>, &'a mut BTreeSet<Uuid>);
+
 fn collect_bound_kept_docs(
     record: &Value,
     codec: &dyn RestoreCodec,
@@ -107,7 +109,7 @@ impl Reconciliation<'_> {
         source: ImportRows<'_>,
         codecs: &RestoreCodecRegistry<'_>,
         result: impl Fn(&str) -> Option<&'r str>,
-        settled: Option<&mut BTreeMap<Parent, Vec<Uuid>>>,
+        mut settled: Option<ChildPreview<'_>>,
     ) -> Result<BTreeMap<Parent, bool>, AppError> {
         let mut parents = BTreeSet::new();
         for (&id, &kind) in &self.parent_kinds {
@@ -207,12 +209,15 @@ impl Reconciliation<'_> {
                 let same =
                     codec.matches_existing_import(db, &mapped, &context)? == ImportComparison::Same;
                 *groups.entry(parent).or_insert(true) &= same;
-                if !same && settled.is_some() {
+                if !same && let Some((_, blocked)) = settled.as_mut() {
+                    if !codec.supports_incoming(kind) {
+                        blocked.insert(parent.1);
+                    }
                     different.entry(parent).or_default().push((codec, mapped));
                 }
             }
         }
-        if let (Some(out), Some(hypothetical)) = (settled, &hypothetical)
+        if let (Some((out, _)), Some(hypothetical)) = (settled, &hypothetical)
             && !hypothetical.is_empty()
         {
             for (parent, records) in different {

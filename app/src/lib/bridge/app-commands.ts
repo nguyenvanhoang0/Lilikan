@@ -13,6 +13,7 @@ export interface ErrorAdvice {
 }
 
 export interface AppCommands extends WritingCommands {
+  readonly navigate: (route: import("../../app/router").Route) => void;
   // Hộp chọn thư mục của hệ điều hành; `null` là tác giả bấm Hủy.
   readonly pickFolder: () => Promise<string | null>;
   readonly backupError: (error: AppError) => ErrorAdvice;

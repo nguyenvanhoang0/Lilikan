@@ -2,7 +2,10 @@
 //!
 //! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
 use crate::common::{UtcMs, error::AppError};
-use crate::common::{error::FieldError, id::StoryId};
+use crate::common::{
+    error::FieldError,
+    id::{ContextId, StoryId},
+};
 use crate::foundation::{
     n1_vault::{
         core_events::{NewCoreEvent, append_core_event},
@@ -112,6 +115,20 @@ fn template(code: &str) -> Result<Template> {
         .ok_or_else(|| invalid("template_code", "unknown_template"))
 }
 fn require(t: &Connection, s: Uuid) -> Result<()> {
+    require_feature(t, s, "tl.cal")
+}
+/// Phạm vi phải là Truyện, và Truyện đang bật tính năng `key`.
+fn require_feature(t: &Connection, s: Uuid, key: &str) -> Result<()> {
+    require_story(t, s)?;
+    if !read_scope_features(t, ScopeTarget::Story(StoryId(s)))?
+        .get(key)
+        .is_some_and(|f| f.value)
+    {
+        return Err(AppError::new("module.off").with_detail(key));
+    }
+    Ok(())
+}
+fn require_story(t: &Connection, s: Uuid) -> Result<()> {
     let kind: String = t
         .query_row(
             "SELECT scope_kind FROM scopes WHERE scope_id=?1",
@@ -122,12 +139,6 @@ fn require(t: &Connection, s: Uuid) -> Result<()> {
         .ok_or_else(|| AppError::new("notfound.object"))?;
     if kind != "story" {
         return Err(invalid("scope_id", "scope_not_story"));
-    }
-    if !read_scope_features(t, ScopeTarget::Story(StoryId(s)))?
-        .get("tl.cal")
-        .is_some_and(|f| f.value)
-    {
-        return Err(AppError::new("module.off").with_detail("tl.cal"));
     }
     Ok(())
 }
@@ -193,9 +204,21 @@ pub fn create_calendar(
         "INSERT INTO cal_regions(calendar_id,region_no,region_label,start_mark) VALUES(?,0,'*',?)",
         params![id.as_bytes(), json!(["w", anchor]).to_string()],
     )?;
-    t.execute("INSERT INTO cal_world_lines(context_id,line_id,line_kind) SELECT ?1,?2,'main' WHERE NOT EXISTS(SELECT 1 FROM cal_world_lines WHERE context_id=?1 AND line_kind='main')",params![context,Uuid::new_v4().as_bytes()])?;
+    main_line(t, ContextId::from_bytes(context))?;
     event(t, s, id, now)?;
     Ok(id)
+}
+/// Dòng chính của ngữ cảnh, tạo khi chưa có.
+fn main_line(t: &Transaction, context: ContextId) -> Result<Uuid> {
+    t.execute("INSERT INTO cal_world_lines(context_id,line_id,line_kind) SELECT ?1,?2,'main' WHERE NOT EXISTS(SELECT 1 FROM cal_world_lines WHERE context_id=?1 AND line_kind='main')",params![context.to_bytes(),Uuid::new_v4().as_bytes()])?;
+    Ok(t.query_row(
+        "SELECT line_id FROM cal_world_lines WHERE context_id=? AND line_kind='main'",
+        [context.to_bytes()],
+        |r| uuid(r, 0),
+    )?)
+}
+fn uuid(r: &rusqlite::Row, index: usize) -> rusqlite::Result<Uuid> {
+    r.get(index).map(Uuid::from_bytes)
 }
 /// Đọc lịch Cơ bản, báo notfound.object khi thiếu lịch và module.off khi tắt.
 pub fn load_calendar(t: &Connection, id: Uuid) -> Result<Calendar> {
@@ -252,5 +275,19 @@ pub use conversion::{from_world_min, to_world_min};
 mod edit;
 use edit::validate;
 pub use edit::{edit_basic, rebuild_from_template};
+mod marks;
+pub use marks::Mark;
+mod events;
+pub use events::{
+    archive_event, create_event, link_event_scene, restore_event, unlink_event_scene, update_event,
+};
+mod event_time;
+pub use event_time::{EventTime, set_event_time};
+mod event_order;
+pub use event_order::{EventOrder, set_event_order};
+mod event_list;
+pub use event_list::{EventConflict, EventList, ListedEvent, list_events};
+mod origins;
+pub use origins::{StoryOrigins, set_story_origins};
 #[cfg(test)]
 mod tests;

@@ -2,30 +2,30 @@
 
 - **Tạo lúc** 2026-12-24 21:53 (UTC+07:00)
 - **Ảnh hưởng đến** `n1_vault/import`, `vault_import_preview`; màn nhập gói của [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md).
-- **Bản sửa của** Không có. Tách từ phiếu nối nhập gói: màn cần tên mục, số mục mới và trùng hệt, mốc sửa, lý do không chép riêng được, lệnh chưa trả. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #808, chủ dự án đồng ý 08:26: viết lại theo đúng cách nhập hiện có: phần nền ghi xong rồi mới liệt kê mục chưa xử lý, chỉ mục mô-đun làm dừng; lấy bản gói tính theo từng mục; cho sửa codec để có tên. Sửa 25/12 (TL), chủ dự án đồng ý 09:36: thêm ca gói có mục ở Lưu trữ. Sửa 25/12 (TL) theo mô phỏng #853, chủ dự án đồng ý 15:37: Arc là mục riêng, cách biết mục nào lấy được bản gói, chờ thêm P-M76.
+- **Bản sửa của** Không có. Tách từ phiếu nối nhập gói: màn cần tên mục, số mục mới và trùng hệt, mốc sửa, lý do không chép riêng được, lệnh chưa trả. Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #808, chủ dự án đồng ý 08:26: viết lại theo đúng cách nhập hiện có: phần nền ghi xong rồi mới liệt kê mục chưa xử lý, chỉ mục mô-đun làm dừng; lấy bản gói tính theo từng mục; cho sửa codec để có tên. Sửa 25/12 (TL), chủ dự án đồng ý 09:36: thêm ca gói có mục ở Lưu trữ. Sửa 25/12 (TL) theo mô phỏng #853, chủ dự án đồng ý 15:37: Arc là mục riêng, cách biết mục nào lấy được bản gói, chờ thêm P-M76. [Quyết định TL 28/12, chủ dự án đồng ý 07:37](https://github.com/nguyenvanhoang0/Lilikan/pull/956#issuecomment-8135174574): đếm mọi bản ghi mô-đun nhận quyết định riêng, gồm loại quan hệ, quan hệ và mệnh đề. Loại chưa cài hai phương thức vẫn liệt kê, để trống tên và không cho lấy bản gói. Kiểm bằng codec giả có loại lạ.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #853 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #853 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) #921, [P-A62](P-A62-so-truoc-nhap-biet-doc-giu-ban-may.md) #766, [P-A67](P-A67-nhap-goi-cau-hinh-theo-lua-chon.md) #848, [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) #881 đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A64`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 38–185 | 38–185 | 751 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–157 | 30–157 | 362 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 229–295 | 229–295 | 204 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 38–185 | 38–185 | 728 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 30–157 | 30–157 | 371 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 229–295 | 229–295 | 207 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 58–82 | 58–82 | 103 |
-| 5 | `src-tauri/src/import_export.rs` | dòng 156–244 | 156–244 | 202 |
+| 5 | `src-tauri/src/import_export.rs` | dòng 156–244 | 156–244 | 208 |
 | 6 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–48 | 1–48 | 276 |
 | 7 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 160–202 | 160–202 | 394 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 206–278 | 206–278 | 196 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 468–844 | 468–844 | 1.193 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 789–902 | 789–902 | 313 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–251 | 119–251 | 712 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 36–104 | 36–104 | 233 |
-| 13 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 89–112 | 89–112 | 90 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 789–902 | 789–902 | 318 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–251 | 119–251 | 706 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 36–104 | 36–104 | 230 |
+| 13 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 89–112 | 89–112 | 81 |
 | 14 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/receipts.rs` | dòng 138–175 | 138–175 | 138 |
 
 
@@ -70,7 +70,7 @@ Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống
 - `VaultImportPreviewRes::Ready` thêm: `story_title` (trống khi gói Toàn Thư viện hoặc gói một mục Thư viện), `package_utc_ms`, `new_count`, `same_count`, `items`. Trường cũ giữ nguyên nghĩa.
 - `items` là các mục cần chọn, xếp theo thứ tự kể rồi theo loại, tên: `{ id, kind, title, chapter_no, using_stories: [{ id, title }], identity_conflict, local_utc_ms, incoming_utc_ms, copy_blocked, take_incoming_allowed, settled_by_keeping }`. `chapter_no` lấy ở kho. Người làm liệt kê mọi giá trị của `kind` ở Bàn giao, gồm `tl_arc`, để màn có chữ cho từng loại. `copy_blocked` là `null` hoặc `{ parent_kind, parent_id, parent_title, reason_key }` từ `copy_restrictions`; nhiều hạn chế thì lấy cái đầu theo thứ tự hàm đó trả.
 - **Mốc sửa:** Chương và bản thảo lấy giờ lưu của bản đang viết. Chỉ khác tên hay vị trí thì trống, vì `chapters` không có giờ sửa.
-- `take_incoming_allowed` tính cho **từng mục** từ các dòng khác nhau của nó: `true` chỉ khi chọn «Lấy bản gói» thì không còn dòng nào chưa xử lý, để màn không hiện nút hỏng. Mục mô-đun hỏi codec qua phương thức mới thứ hai, mặc định `false`, theo từng loại bản ghi; với Truyện, một codec có dòng con khác nhau mà chưa hỗ trợ thì cả mục là `false`. Người làm liệt kê loại nào luôn `false` ở Bàn giao.
+- `take_incoming_allowed` tính cho **từng mục** từ các dòng khác nhau của nó: `true` chỉ khi chọn «Lấy bản gói» thì không còn dòng nào chưa xử lý, để màn không hiện nút hỏng. Mục mô-đun hỏi codec qua phương thức mới thứ hai, mặc định `false`, theo từng loại bản ghi; với Truyện, một codec có dòng con khác nhau mà chưa hỗ trợ thì cả mục là `false`. Người làm liệt kê loại nào luôn `false` ở Bàn giao. P-M88 cài phương thức này cho codec Wiki và Ý tưởng.
 - Tên và mốc sửa của mục mô-đun đi qua một phương thức mới có mặc định của codec, để N1 không đọc bảng của mô-đun. Phiếu này cài cho M1, M2, M4 (ca 1, 5, 6 cần tên hồ sơ, tên cảnh); M10 để trống.
 
 ## Miền hỗ trợ
@@ -80,20 +80,31 @@ Gói «Mua-gio-chuong» có 138 mục: 14 mục kho chưa có, 120 mục giống
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Đếm và gộp mục ở lõi
-- [ ] Tên, mốc sửa, lý do; chiếu ở adapter
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Đếm và gộp mục ở lõi
+- [x] Tên, mốc sửa, lý do; chiếu ở adapter
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười bốn ca của Bảng ca đạt.
-- [ ] Ca đối chiếu ở Bất biến 1 chạy trên mọi gói mẫu của bộ thử nhập.
-- [ ] Bộ thử nhập, phục hồi hiện có đạt, không nới kỳ vọng.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Mười bốn ca của Bảng ca đạt.
+- [x] Ca đối chiếu ở Bất biến 1 chạy trên mọi gói mẫu của bộ thử nhập.
+- [x] Bộ thử nhập, phục hồi hiện có đạt, không nới kỳ vọng.
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
 Màn nhập gói thật (phiếu nối sau phiếu này); cài «Lấy bản gói» cho codec chưa có.
 
 ## Bàn giao
+
+- Đã đọc 6/6 mục bước + 14/14 mục phiếu. Đọc thêm mã N1 đối chiếu, khóa biên nhận và hạn chế sao chép, M2 `conflicts.rs`, codec M9, bộ thử nhập N1/M1/M2/M4/M9/M10 và adapter `import_export.rs` để lần theo ID, phạm vi, tên cha và dữ liệu màn nhận.
+- **Bất biến** Giữ hết rồi bỏ riêng từng lựa chọn trên các kho tương đương phải cho đúng ID dừng hoặc khóa chưa xử lý. Tách định danh, lỗi trước lựa chọn và cảnh tự giải quyết khi Giữ Chương. Xung đột trường thuộc đúng phạm vi đích và mã. Tên cha lấy từ gói theo codec.
+- **Đỏ trước sửa** `cargo test -p lilikan-core --lib -- a64_ preview_counts_and_decisions_agree` có 3 ca đỏ. Kiểm tập quyết định đã gửi phát hiện thiếu lượt bỏ riêng Chương, Wiki báo cả hai hồ sơ thay vì một, tên cha trống thay vì T1. Chạy bộ thử lõi với bộ lọc `preview_archive_directions` cũng thiếu lượt bỏ riêng. Hai lỗi lượt bỏ nằm ở bộ thử.
+- **Đã sửa** Gói 138 mục có 14 mới, 120 giống, 3 khác, 1 xung đột định danh. Kiểm riêng Arc, cảnh, các nhóm cha con, Wiki hai Truyện và ánh xạ Thư viện, Giữ tường minh với trường lệch kiểu và đối chứng cùng kiểu, tên và lý do chặn của T1 và Quyển đầu.
+- **Loại** `story`, `volume`, `chapter`, `doc`, `asset`, `idea`, `wiki_profile`, `tl_scene`, `tl_arc`, `pub_target` và loại độc lập do sổ gói khai. `take_incoming_allowed` luôn sai với `idea`, `wiki_profile`, `asset`, loại chưa hỗ trợ và xung đột định danh. M10 đi theo cha. M3, M6 chưa gộp.
+- **Kiểm** 48/48 ca tập trung. fmt, clippy, cargo test (3.234 đạt, 7 bỏ qua), SQLite, hợp đồng, ba check_*.py, pnpm check, lint và format:check đạt.
+- **Còn mở** Phiếu nối màn cần bổ sung tín hiệu cho `VaultImportPreviewRes::Ready` gồm hồ sơ, mã trường, kiểu máy và kiểu gói. Khi lệch kiểu phải chặn gửi toàn gói vì lõi dừng trước cả Giữ. Không thể suy ra từ nút Lấy bị tắt. P-M88 chỉ phụ trách quyền Lấy.
+- **Vòng 2** Không đổi mã. Chạy lại một lần job Giao diện (windows-latest, 2/2) trên `ecc808e3`: 744/744 đạt. Ca `progress.spec.js:90` hết giờ chờ ngoài phạm vi.
+- **Tiêu hao** Vòng sửa 1 và 2. Không có số đo.
+- **Câu hỏi cho chủ dự án** Không còn.
