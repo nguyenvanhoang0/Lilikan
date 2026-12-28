@@ -171,7 +171,7 @@ fn migrated(mut data: [Vec<Vec<Value>>; 6]) -> [Vec<Vec<Value>>; 6] {
 }
 
 fn assert_opened_upgraded(directory: &TestWorkspace) {
-    let vault = directory.open();
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 4).unwrap();
     vault
         .read(DbFile::Workspace, |conn| {
             assert_upgraded(conn);
@@ -480,7 +480,7 @@ fn preserves_calendar_rows_and_constraints() {
             .unwrap();
         *mode = Value::Text("world".into());
     }
-    drop(open_with_workspace_migrations_through(directory.path(), "m03_rel", 3).unwrap());
+    drop(open_with_workspace_migrations_through(directory.path(), "m03_rel", 4).unwrap());
     assert_eq!(snapshot(), expected);
     let conn = directory.snapshot();
     assert_eq!(
@@ -491,14 +491,15 @@ fn preserves_calendar_rows_and_constraints() {
     assert!(rows(&conn, "PRAGMA foreign_key_check").is_empty());
 }
 
-// Nghiệm thu P-M54 ca 11: giữ hàng world, khóa và chỉ mục khi mở từ 0003.
+// Nghiệm thu P-M54 ca 11: giữ hàng world, khóa và chỉ mục khi mở từ 0004 lên 0005.
 #[test]
 fn upgrades_rank_holdings() {
     let directory = TestWorkspace::new();
     legacy_workspace(&directory, 1, true);
-    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 3).unwrap();
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 4).unwrap();
     vault
         .write(DbFile::Workspace, |tx| {
+            assert_eq!(applied_sequence(tx), 4);
             let scope =
                 Uuid::from_bytes(tx.query_row("SELECT scope_id FROM rel_types", [], |r| r.get(0))?);
             let system = Uuid::new_v4();
@@ -539,6 +540,7 @@ fn upgrades_rank_holdings() {
     let before = snapshot();
     assert_eq!(before[0].len(), 1);
     let vault = directory.open();
+    assert_eq!(applied_sequence(&directory.snapshot()), 5);
     let after = snapshot();
     assert_eq!(before[0], after[0]);
     for i in 1..=2 {
