@@ -481,6 +481,35 @@ fn check_save_after_reopen(f: &Fixture, expected_rev: &Value) {
     assert_ne!(saved["revision_id"], *expected_rev);
 }
 
+fn version_tip(list: &Value, version_id: &Value) -> Value {
+    list["versions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|version| version["version_id"] == *version_id)
+        .unwrap()["tip_revision_id"]
+        .clone()
+}
+
+fn assert_paragraph_text_changed(
+    f: &Fixture,
+    before: &Value,
+    after: &Value,
+    paragraph_id: &str,
+    before_text: &str,
+    after_text: &str,
+) {
+    let diff = f.ver_compare(before, after).unwrap();
+    assert!(diff["added"].as_array().unwrap().is_empty(), "{diff}");
+    assert!(diff["removed"].as_array().unwrap().is_empty(), "{diff}");
+    assert!(diff["moved"].as_array().unwrap().is_empty(), "{diff}");
+    let changed = diff["changed"].as_array().unwrap();
+    assert_eq!(changed.len(), 1, "{diff}");
+    assert_eq!(changed[0]["paragraph_id"], paragraph_id);
+    assert_eq!(changed[0]["before"]["content"][0]["text"], before_text);
+    assert_eq!(changed[0]["after"]["content"][0]["text"], after_text);
+}
+
 // Ca 1: khôi phục mốc qua lệnh thật giữ được neo cảnh khi đoạn 3 dời vị trí và lệch offset, mở lại kho giữa các bước.
 #[test]
 fn case_1_restore_relinks_moved_anchor_across_reopen() {
@@ -725,21 +754,20 @@ fn case_6_replays_and_version_switch_keep_new_grant() {
         .try_save_paragraphs(&r0, "auto", &[("p1", "Cũ")])
         .unwrap_err();
     assert_eq!(non_tip_stale["code"], "conflict.stale");
-    // Xác nhận ghi trên `r1` vẫn hợp lệ trên `v1` (khớp P-A61) rồi giữ nguyên `v2` ở `r2`.
+    // Xác nhận ghi trên `r1` vẫn hợp lệ trên `v1` (khớp P-A61): tip `v1` nhận chữ mới, tip `v2` giữ nguyên `r2`.
+    let old_r1 = r1.clone();
     let saved_on_v1 =
-        f.save_paragraphs(&r1, "manual", &[("p1", "Ghi tiếp v1")])["revision_id"].clone();
-    assert_eq!(f.ver_list()["working_revision_id"], saved_on_v1);
-    let r1 = saved_on_v1;
+        f.save_paragraphs(&old_r1, "manual", &[("p1", "Ghi tiếp v1")])["revision_id"].clone();
     let v1_after_save = f.ver_list();
-    assert_eq!(
-        v1_after_save["versions"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|v| v["version_id"] == v2)
-            .unwrap()["tip_revision_id"],
-        r2
-    );
+    assert_eq!(v1_after_save["working_revision_id"], saved_on_v1);
+    assert_eq!(version_tip(&v1_after_save, &v1), saved_on_v1);
+    assert_eq!(version_tip(&v1_after_save, &v2), r2);
+    assert_paragraph_text_changed(&f, &old_r1, &saved_on_v1, "p1", "Bản v1", "Ghi tiếp v1");
+    let old_v1_stale = f
+        .try_save_paragraphs(&old_r1, "auto", &[("p1", "Cũ sau ghi v1")])
+        .unwrap_err();
+    assert_eq!(old_v1_stale["code"], "conflict.stale");
+    let r1 = saved_on_v1;
 
     // Quay về v1 (đầu làm việc hiện tại là `r1`) rồi khôi phục tươi từ `r1` về `r0`; sau đó đổi qua v2, v1 và tự động.
     f.ver_set_main(&r1, Some(&v1));
@@ -786,13 +814,15 @@ fn case_7_create_and_set_main_updates_version_list() {
     let v1 = f.ver_list()["versions"][0]["version_id"].clone();
 
     let v2 = f.ver_create(&op(), &r1, None, Some("Thử nghiệm"));
+    let v2_id = v2["version_id"].clone();
+    let r2_initial = v2["revision_id"].clone();
     let list_after_create = f.ver_list();
     assert_eq!(list_after_create["versions"].as_array().unwrap().len(), 2);
     assert_eq!(list_after_create["main_version_id"], v1);
     assert_eq!(list_after_create["main_auto"], true);
-    assert_eq!(list_after_create["working_revision_id"], v2["revision_id"]);
+    assert_eq!(list_after_create["working_revision_id"], r2_initial);
 
-    let set_manual = f.ver_set_main(&v2["revision_id"], Some(&v1));
+    let set_manual = f.ver_set_main(&r2_initial, Some(&v1));
     assert_eq!(
         set_manual,
         json!({ "main_version_id": v1, "main_auto": false })
@@ -802,23 +832,31 @@ fn case_7_create_and_set_main_updates_version_list() {
     assert_eq!(list_manual["main_auto"], false);
     assert_eq!(list_manual["working_revision_id"], r1);
 
-    // Non-tip ancestor trả `conflict.stale`; tip `v2` vẫn lưu được theo P-A61 (Bất biến 7).
+    // Non-tip ancestor trả `conflict.stale`; tip `v2` vẫn lưu được theo P-A61 (Bất biến 7):
+    // tip `v2` nhận chữ mới, tip `v1` giữ nguyên `r1`.
     let stale = f
         .try_save_paragraphs(&r0, "auto", &[("p1", "Cũ")])
         .unwrap_err();
     assert_eq!(stale["code"], "conflict.stale");
     let v2_tip =
-        f.save_paragraphs(&v2["revision_id"], "manual", &[("p1", "Sửa v2")])["revision_id"].clone();
+        f.save_paragraphs(&r2_initial, "manual", &[("p1", "Sửa v2")])["revision_id"].clone();
     let list_after_v2_save = f.ver_list();
     assert_eq!(list_after_v2_save["main_version_id"], v1);
     assert_eq!(list_after_v2_save["main_auto"], false);
-    assert_ne!(v2_tip, v2["revision_id"]);
+    assert_ne!(v2_tip, r2_initial);
+    assert_eq!(version_tip(&list_after_v2_save, &v2_id), v2_tip);
+    assert_eq!(version_tip(&list_after_v2_save, &v1), r1);
+    assert_paragraph_text_changed(&f, &r2_initial, &v2_tip, "p1", "Bản đầu", "Sửa v2");
+    let old_v2_stale = f
+        .try_save_paragraphs(&r2_initial, "auto", &[("p1", "Cũ sau sửa v2")])
+        .unwrap_err();
+    assert_eq!(old_v2_stale["code"], "conflict.stale");
 
     let set_auto = f.ver_set_main(&v2_tip, None);
     let list_auto = f.ver_list();
     assert_eq!(set_auto["main_auto"], true);
     assert_eq!(list_auto["main_auto"], true);
-    assert_eq!(list_auto["main_version_id"], v2["version_id"]);
+    assert_eq!(list_auto["main_version_id"], v2_id);
     assert_eq!(list_auto["working_revision_id"], v2_tip);
 }
 
