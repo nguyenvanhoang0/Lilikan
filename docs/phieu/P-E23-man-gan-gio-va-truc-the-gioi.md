@@ -84,16 +84,16 @@ Lệnh thật; cách nhập khác hai cách trên; kéo cảnh trên trục; nh�
 
 ## Bàn giao
 
-- **Đã đọc** 12/12 mục bước, 1/1 mục TS, 7/7 mục phiếu, báo cáo mô phỏng #1029. Đọc thêm: CSS `.lh-*` của A16 (kích thước khối); `Dialog`, `Dropdown`, `SegmentedControl`, `TextField` và màn `features/timeline` (dùng lại, theo khuôn); Hợp đồng Đọc của P-M89 (tên `end_reason`).
-- **Đã xong** Màn mẫu `#/p/world-time`: trục, danh sách, hộp Gắn thời gian, đủ tình huống ở Hợp đồng. Trục tự giữ vị trí nhìn thay vì cuộn gốc, vì ở tỉ lệ thật phóng tới từng phút thì dài hơn bề rộng tối đa của trình duyệt.
-- **Kiểm** Bộ kiểm ở AGENTS.md; chạy bằng root nên ba ca `p_c13_*` về tệp chỉ đọc đỏ, chạy lại bằng người dùng thường thì đạt. 11 ca hàm thuần, 24 ca Playwright. Màn mới nên không có mã cũ để chạy đỏ; thay vào đó làm hỏng 14 chỗ của mã, ca tương ứng đều đỏ (danh sách ở PR). Số đo `many`: một lượt kéo với 3.000 cảnh tốn trung vị 0,3 ms, p95 khoảng 6 ms script và bố cục, chưa tính vẽ; dưới 60 chấm và 30 hàng trong DOM.
+- **Đã đọc** 12/12 mục bước, 1/1 mục TS, 7/7 mục phiếu, báo cáo #1029. Đọc thêm CSS `.lh-*` của A16, các thành phần `ui/` và khuôn `features/timeline`, tên `end_reason` ở P-M89.
+- **Đã xong** Màn mẫu `#/p/world-time`: trục, danh sách, hộp Gắn thời gian, đủ tình huống ở Hợp đồng.
+- **Kiểm** Bộ kiểm ở AGENTS.md; ca đỏ do môi trường phiên ghi ở PR. 11 ca hàm thuần, 24 ca Playwright. Không có mã cũ để chạy đỏ, nên làm hỏng 14 chỗ của mã, ca tương ứng đều đỏ (bảng ở PR). Số đo `many`: một lượt kéo với 3.000 cảnh tốn trung vị 0,3 ms, p95 khoảng 6 ms script và bố cục, chưa tính vẽ; dưới 60 chấm và 30 hàng trong DOM.
 - **Dữ liệu mẫu** Bảy cảnh coi như đã viết, «Chờ nước xuống» là dự kiến, thêm «Sáng trên bến» và «Bên kia sông» trùng giờ; ngưỡng 3 ngày. Giờ ngoài bảng báo «Bản mẫu chỉ có lịch Âm dương năm 1–3».
 - **Chỗ lệch bản sao**
   - Hộp (A25 mục 1): Đầu và Cuối nằm cùng lúc thay nút chọn Biên, để thấy ngay giờ cuối và cảnh báo; bỏ Thời lượng, Độ chính xác, Bậc, Phần, các cách nhập khác. Mỗi bậc là ô gõ thay nút − +.
   - Bảng cảnh (A16 mục 3): hộp nổi thay khối mở trong hàng; đứng dưới trục; bỏ «Việc cần làm» và khối đặt ngưỡng.
   - Trục (A16 mục 4): bỏ chọn Trục ngang, mạch cảnh, nhãn khoảng cách xa, khối chi tiết (bấm chấm là mở hộp); thêm Phóng to, Thu nhỏ, chấm gộp vuông. Cảnh dự kiến ghi «–» vì chưa có thứ tự kể.
 - **Còn mở** Nhãn tab là «Thời gian thế giới», tiêu đề trong màn giữ đủ «Timeline theo thời gian thế giới»: menu thêm tab đã có mục «Timeline». Người kiểm xem hình trên Windows; [nợ hình](../phat-trien/no-hinh/P-E23.md). Phiếu nối thay `sample.ts`, `sample-rules.ts`; hai giá trị `planned`, `timeline_off` của `EndReason` là của màn, lõi chưa trả.
-- **Tiêu hao** Hạn mức không hiện. 1 phiên; ngữ cảnh không có số đo, ước lượng đã vượt mốc 150k (riêng phần đọc gần chạm mốc), vẫn làm nốt để khỏi đọc lại từ đầu ở phiên khác.
+- **Tiêu hao** Hạn mức không hiện. 1 phiên; ngữ cảnh không có số đo, ước lượng đã vượt mốc 150k; làm nốt để phiên khác khỏi đọc lại từ đầu.
 
 **Câu hỏi cho TL**
 
