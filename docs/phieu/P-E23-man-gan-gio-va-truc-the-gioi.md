@@ -57,10 +57,10 @@ A25 mục 1–2 cho hộp gọn; A16 mục 3–4 cho các ô nhập và trục (
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
@@ -84,4 +84,18 @@ Lệnh thật; cách nhập khác hai cách trên; kéo cảnh trên trục; nh�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 1/1 mục TS, 7/7 mục phiếu, báo cáo mô phỏng #1029. Đọc thêm: CSS `.lh-*` của A16 (kích thước khối); `Dialog`, `Dropdown`, `SegmentedControl`, `TextField` và màn `features/timeline` (dùng lại, theo khuôn); Hợp đồng Đọc của P-M89 (tên `end_reason`).
+- **Đã xong** Màn mẫu `#/p/world-time`: trục, danh sách, hộp Gắn thời gian, đủ tình huống ở Hợp đồng. Trục tự giữ vị trí nhìn thay vì cuộn gốc, vì ở tỉ lệ thật phóng tới từng phút thì dài hơn bề rộng tối đa của trình duyệt.
+- **Kiểm** 11 ca hàm thuần, 24 ca Playwright. Màn mới nên không có mã cũ để chạy đỏ; thay vào đó làm hỏng 14 chỗ của mã, ca tương ứng đều đỏ (danh sách ở PR). Số đo `many`: một lượt kéo với 3.000 cảnh tốn trung vị 0,3 ms, p95 khoảng 6 ms script và bố cục, chưa tính vẽ; dưới 60 chấm và 30 hàng trong DOM.
+- **Dữ liệu mẫu** Bảy cảnh coi như đã viết, «Chờ nước xuống» là dự kiến, thêm «Sáng trên bến» và «Bên kia sông» trùng giờ; ngưỡng 3 ngày. Giờ ngoài bảng báo «Bản mẫu chỉ có lịch Âm dương năm 1–3».
+- **Chỗ lệch bản sao**
+  - Hộp (A25 mục 1): Đầu và Cuối nằm cùng lúc thay nút chọn Biên, để thấy ngay giờ cuối và cảnh báo; bỏ Thời lượng, Độ chính xác, Bậc, Phần, các cách nhập khác. Mỗi bậc là ô gõ thay nút − +.
+  - Bảng cảnh (A16 mục 3): hộp nổi thay khối mở trong hàng; đứng dưới trục; bỏ «Việc cần làm» và khối đặt ngưỡng.
+  - Trục (A16 mục 4): bỏ chọn Trục ngang, mạch cảnh, nhãn khoảng cách xa, khối chi tiết (bấm chấm là mở hộp); thêm Phóng to, Thu nhỏ, chấm gộp vuông. Cảnh dự kiến ghi «–» vì chưa có thứ tự kể.
+- **Còn mở** Người kiểm xem hình trên Windows; [nợ hình](../phat-trien/no-hinh/P-E23.md). Phiếu nối thay `sample.ts`, `sample-rules.ts`; hai giá trị `planned`, `timeline_off` của `EndReason` là của màn, lõi chưa trả.
+- **Tiêu hao** Hạn mức không hiện. 1 phiên; ngữ cảnh không có số đo, ước lượng đã vượt mốc 150k (riêng phần đọc gần chạm mốc), vẫn làm nốt để khỏi đọc lại từ đầu ở phiên khác.
+
+**Câu hỏi cho TL**
+
+1. Lõi có trả lý do riêng cho cảnh dự kiến và khi Timeline tắt không, hay màn tự suy từ việc cảnh chưa có bản văn và công tắc? Đang chọn: màn tự biết.
+2. Cảnh dự kiến trên trục ghi «–», không đánh số. Muốn hiện thứ tự dự kiến thì cần đổi.
