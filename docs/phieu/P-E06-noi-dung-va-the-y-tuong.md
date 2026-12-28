@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** trang Ý tưởng; phiếu nối Ghi ý nhanh, Duyệt nhanh (dự kiến).
 - **Bản sửa của** Không có. Phần mà [P-B46](P-B46-noi-trang-y-tuong.md) để lại vì chưa có tên lệnh; bảy tên lệnh đã có ở #871, lõi có từ [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md); chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #892, chủ dự án đồng ý 21:22: cách gọi Timeline trong lệnh đọc, cảnh nào chọn được, thẻ Thư viện khi một Truyện tắt Ý tưởng. Sửa 28/12 (TL) theo báo cáo 28/12 12:30, chủ dự án đồng ý 28/12 14:00: thêm Doc để mở Soạn thảo, nghĩa của `created` khi gửi lại.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #892 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B46](P-B46-noi-trang-y-tuong.md); **Mở khóa** phiếu nối Ghi ý nhanh, Duyệt nhanh (dự kiến)
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #892 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md) đã gộp #936); **Mở khóa** phiếu nối Ghi ý nhanh, Duyệt nhanh (dự kiến)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E06`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**17 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E06`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 12–312 | 12–312 | 1.212 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 55–112 | 55–112 | 202 |
-| 3 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 225–275 | 225–275 | 163 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 225–275 | 225–275 | 152 |
 | 4 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 28–45 | 28–45 | 79 |
 | 5 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 95–125 | 95–125 | 150 |
 | 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 1–150 | 1–150 | 496 |
@@ -23,10 +23,13 @@
 | 8 | `app/src/lib/features/ideas/TagManager.svelte` | dòng 1–95 | 1–95 | 319 |
 | 9 | `app/src/lib/features/ideas/actions.ts` | dòng 1–27 | 1–27 | 186 |
 | 10 | `src-tauri/src/idea.rs` | dòng 1–92 | 1–92 | 218 |
-| 11 | `docs/phieu/P-B46-noi-trang-y-tuong.md` | dòng 33–55 | 33–55 | 679 |
+| 11 | `docs/phieu/P-B46-noi-trang-y-tuong.md` | dòng 33–55 | 33–55 | 702 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 213–235 | 213–235 | 81 |
 | 13 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 43–129 | 43–129 | 290 |
 | 14 | `app/src/lib/types/gen/TlViewGetRes.ts` | dòng 1–12 | 1–12 | 69 |
+| 15 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 1–330 | 1–330 | 1.248 |
+| 16 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 1–112 | 1–112 | 404 |
+| 17 | `app/src/lib/features/ideas/leave.ts` | dòng 1–62 | 1–62 | 233 |
 
 
 ## Mục tiêu

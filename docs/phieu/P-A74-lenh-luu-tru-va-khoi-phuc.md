@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Lưu trữ của [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md); phiếu nối màn Lưu trữ (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) chưa viết được: lõi có Lưu trữ, khôi phục Chương và khôi phục Quyển ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md), [P-A63](P-A63-hoan-tac-dat-chuong-ngoai-quyen.md), [P-A66](P-A66-xoa-quyen-con-ban-thao.md)) nhưng chưa có lệnh Tauri, chưa có danh sách mục ở Lưu trữ, và bản thảo chưa Lưu trữ riêng được. Chủ dự án đồng ý viết 26/12 18:24.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md), [P-A63](P-A63-hoan-tac-dat-chuong-ngoai-quyen.md), [P-A66](P-A66-xoa-quyen-con-ban-thao.md), [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đã gộp); **Mở khóa** phiếu nối màn Lưu trữ (dự kiến)
 
 ## Mục lục đọc
@@ -128,3 +128,5 @@ B1 giữ ba bất biến. Không dời tiếp thì hoàn tác được. Dời sa
 **Tiêu hao** 4 lượt phiên kể cả kế hoạch. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án** Không còn.
+
+**Đóng phiếu (TL, 28/12):** PR #933 đã gộp vào `main`, chủ dự án cho gộp 28/12 17:29. Câu còn mở của lượt duyệt vòng 2: lưu trữ cả Quyển thì các Chương đi cùng hiện cùng một số; chờ chủ dự án chốt, phiếu nối màn Lưu trữ làm.
