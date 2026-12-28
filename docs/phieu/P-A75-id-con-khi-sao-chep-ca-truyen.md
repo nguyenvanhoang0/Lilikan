@@ -4,20 +4,20 @@
 - **Ảnh hưởng đến** phần nhập gói của N1; codec `m01_idea`, `m04_tl`; [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md), [P-M84](P-M84-codec-goi-quan-he.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M86](P-M86-codec-goi-menh-de.md) dùng lại; phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Lỗi có sẵn, tìm ra từ mô phỏng #946, #947; TL tái hiện 28/12 trên `61bde89`. Chủ dự án đồng ý 28/12 07:37. P-M79 đã có người làm trước khi phiếu này gộp, nên hai hàm chung ở N1 để P-M79 làm, phiếu này dùng lại. Sửa 28/12 (TL) theo mô phỏng #969, chủ dự án đồng ý 28/12 14:00: chữ ký `remap_merge_part`, siết phép kiểm của M4, thứ tự so ở M1.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #969 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) (#953, đem hai hàm chung ở N1 vào `main`); ([P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), [P-A71](P-A71-nhap-lai-sau-khi-huy-giua-chung.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp); **Mở khóa** [P-M84](P-M84-codec-goi-quan-he.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M86](P-M86-codec-goi-menh-de.md)
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #969 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953, hai hàm chung ở N1 đã có trên `main`; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), [P-A71](P-A71-nhap-lai-sau-khi-huy-giua-chung.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp); **Mở khóa** [P-M84](P-M84-codec-goi-quan-he.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M86](P-M86-codec-goi-menh-de.md)
 
 ## Mục lục đọc
 
-**17 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A75`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A75`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–146 | 113–146 | 181 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 84–204 | 84–204 | 317 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 246–262 | 246–262 | 51 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–146 | 113–146 | 196 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 84–204 | 84–204 | 352 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 246–262 | 246–262 | 43 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 493–513 | 493–513 | 57 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 150–251 | 150–251 | 534 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 150–251 | 150–251 | 533 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 385–410 | 385–410 | 81 |
 | 7 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 532–554 | 532–554 | 88 |
 | 8 | `crates/lilikan-core/src/modules/m04_tl/exchange/incoming.rs` | dòng 89–146 | 89–146 | 169 |

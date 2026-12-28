@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Phần M3 mà [P-D07](P-D07-du-lieu-mau-dot-4.md) chưa có, vì các phiếu nơi chốn, cấp bậc, kỹ năng, giới tính viết sau. Báo cáo định kì 24/12 03:30 mục 1; chủ dự án đồng ý 08:26 tách phiếu riêng để P-D07 không phải chờ thêm. Sửa 24/12 (TL) theo mô phỏng #749, chủ dự án đồng ý 14:18: phạm vi hai tệp bộ thử giao diện, bảy ca phải sửa, loại quan hệ «nằm trong», ba bảng của giới tính. Sửa 28/12 (TL) theo báo cáo định kì 25/12 07:30, 26/12 15:30, chủ dự án đồng ý 28/12 08:38: thêm phần gia đình; TL thêm thử bốn hồ sơ trên `bf62a3e` và đếm lại các ca phải sửa. Khi mở phiếu, thêm vào Mục lục migration `0005`, `0006` của P-M54, P-M55. Sửa 28/12 (TL) theo mô phỏng #984, chủ dự án đồng ý 28/12 14:00: dạng giá trị giới tính, chiều quan hệ, khoảng hôn nhân, mục lục trỏ DDL mới.
 
 - **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #984 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-D07](P-D07-du-lieu-mau-dot-4.md) (loại quan hệ, Lưu trữ trong mẫu), [P-M53](P-M53-cay-noi-chon.md), [P-M55](P-M55-cay-ky-nang.md), [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md); ([P-M54](P-M54-thang-cap-bac.md) đã gộp #752); **Mở khóa** 8A-8 (Kế hoạch đợt 4)
+- **Cần có trước** [P-M55](P-M55-cay-ky-nang.md); ([P-M53](P-M53-cay-noi-chon.md), [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) đã gộp; [P-M54](P-M54-thang-cap-bac.md) đã gộp #752, [P-D07](P-D07-du-lieu-mau-dot-4.md) đã gộp #986); **Mở khóa** 8A-8 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
@@ -19,7 +19,7 @@
 | 4 | `docs/phieu/P-M55-cay-ky-nang.md` | dòng 29–39 | 29–39 | 333 |
 | 5 | `docs/phieu/P-M60-gioi-tinh-cua-nhan-vat.md` | dòng 32–39 | 32–39 | 283 |
 | 6 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 5–118 | 5–118 | 551 |
-| 7 | `app/src/lib/samples/workspace-round-three.test.js` | dòng 32–198 | 32–198 | 473 |
+| 7 | `app/src/lib/samples/workspace-round-three.test.js` | dòng 32–198 | 32–198 | 474 |
 | 8 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 31–52 | 31–52 | 155 |
 | 9 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 54–62 | 54–62 | 45 |
 | 10 | `docs/phat-trien/sqlite/workspace/m02_wiki/0002_dinh_nghia_truong.sql` | dòng 1–47 | 1–47 | 264 |
