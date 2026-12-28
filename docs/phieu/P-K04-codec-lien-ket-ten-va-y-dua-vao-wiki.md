@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K04`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K04`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 766 |
-| 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 34–70 | 34–70 | 708 |
+| 1 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 861 |
+| 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 34–71 | 34–71 | 832 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 1–120 | 1–120 | 300 |
 
 ## Mục tiêu
@@ -25,7 +25,7 @@ Chương 12 có ba tên đã xác nhận, một tên từ chối, và một ý �
 
 1. Phục hồi rồi chụp lại ra giống từng byte.
 2. Liên kết không bao giờ trỏ hồ sơ hay ý của Truyện khác sau khi Sao chép.
-3. Thiếu ý hoặc hồ sơ ở gói chọn phần: bỏ đúng hàng đó, báo số lượng ở xem trước.
+3. Thiếu ý hoặc hồ sơ ở gói chọn phần: bỏ đúng hàng đó, báo số lượng ở xem trước. Hàng **từ chối** vốn không có hồ sơ thì giữ, không tính là thiếu.
 
 ## Bảng ca
 

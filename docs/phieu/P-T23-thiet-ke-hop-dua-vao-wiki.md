@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T23`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T23`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 741–753 | 741–753 | 569 |
-| 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 32–70 | 32–70 | 711 |
+| 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 32–71 | 32–71 | 835 |
 | 3 | `docs/thiet-ke/van-ban/A11-Cac-dang-cua-so.md` | dòng 1–60 | 1–60 | 652 |
 | 4 | `docs/thiet-ke/van-ban/A3-Form-thiet-ke-lai.md` | dòng 1–60 | 1–60 | 386 |
 

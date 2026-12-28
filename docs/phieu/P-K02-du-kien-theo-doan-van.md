@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** M7, `timeline.v1`, `moc.v1`.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 8. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** —
@@ -26,7 +26,7 @@
 
 1. So hai chỗ trong cùng Chương bằng vị trí trong bản văn hiện hành, không bằng lúc ghi.
 2. Neo mất: dữ kiện vào Cần gắn lại; trong lúc chờ coi như bắt đầu ở đầu Chương và ghi «không chắc».
-3. Tra ở mức Chương: dữ kiện bắt đầu giữa Chương có hiệu lực ở cuối Chương đó.
+3. Tra ở mức Chương là tra lúc **bắt đầu** Chương, như [P-M47](P-M47-trang-thai-theo-moc.md): dữ kiện bắt đầu giữa Chương 12 chưa có hiệu lực ở Chương 12, có hiệu lực từ Chương 13.
 
 ## Bảng ca
 
@@ -35,7 +35,7 @@
 | 1 | Ca ở Mục tiêu, lưu qua đường thật của N3 | như Mục tiêu |
 | 2 | Xóa đoạn 7 | Cần gắn lại; không chắc |
 | 3 | Dời đoạn 7 lên đầu Chương | cả hai cảnh ra «cụt hai ngón» |
-| 4 | Tra tại Chương 12, không nêu cảnh | «cụt hai ngón» |
+| 4 | Tra tại Chương 12, không nêu cảnh; tra tại Chương 13 | «đủ ngón»; «cụt hai ngón» |
 | 5 | Đặt phiên bản khác làm bản chính | neo tìm lại theo N3; mất thì như ca 2 |
 | 6 | Dời Chương 12 ra sau Chương 14 | theo thứ tự kể mới |
 | 7 | Timeline tắt | so theo Chương |
@@ -54,7 +54,7 @@
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06, MHT-12.
-- **Ngoài miền:** neo ở bản dịch hoặc phiên bản không phải bản chính.
+- **Ngoài miền:** dấu «đổi giữa Chương» ở lưới (phiếu nối màn thêm sau, vì lưới lấy Chương làm cột); neo ở bản dịch hoặc phiên bản không phải bản chính.
 
 ## Tiến độ
 

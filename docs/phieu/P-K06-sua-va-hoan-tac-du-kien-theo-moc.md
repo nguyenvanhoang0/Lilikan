@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 01:10 (UTC+07:00)
 - **Ảnh hưởng đến** lệnh và màn Wiki × Timeline ([P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-E24](P-E24-man-wiki-x-timeline.md)).
-- **Bản sửa của** Không có. Tách từ [báo cáo định kỳ 29/12 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0030.md), mục 6 (TL 29/12). 
+- **Bản sửa của** Không có. Tách từ [báo cáo định kỳ 29/12 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0030.md), mục 6 (TL 29/12). TL sửa theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 4 và 11. 
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M47](P-M47-trang-thai-theo-moc.md), [P-M63](P-M63-giu-ban-ghi-da-go.md) đã gộp); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
@@ -48,15 +48,20 @@ Hạnh ở «Nhà ven sông» từ Chương 1. Tác giả ghi «Chợ Đêm» t�
 | 12 | Tắt dữ kiện theo mốc | `module.off` |
 | 13 | Lượt sửa làm hết hoặc sinh «Chưa xác định» | việc Cần xử lý đóng, mở theo |
 
+| 14 | Gửi lại `record_span`, `record_from` cùng `op_id`; cùng `op_id` khác nội dung | ID cũ, thay đổi trống, không thêm hàng, không cắt lại; `conflict.state` |
+| 15 | `record_from` trùng đầu và trùng giá trị | không ghi, thay đổi trống |
+| 16 | Hoàn tác rồi Lấy lại bản ghi vừa gỡ | cả hai cùng phủ, Cần đối chiếu, như P-M63 |
+
 ## Phạm vi sửa
 
 `crates/lilikan-core/src/modules/m07_facts/` và bộ thử. Không migration, không lệnh Tauri, không đổi `moc.v1`.
 
 ## Hợp đồng
 
+- `record_span`, `record_from` nhận `op_id` và dùng làm `fact_id` của hàng mới. Gặp lại ID đó thì so nội dung lúc ghi, trả ID cũ kèm thay đổi trống; màn thấy thay đổi trống thì không hiện Hoàn tác. Lượt ghi trùng đầu không tạo hàng nên gửi lại rơi vào ca 15.
 - `record_span`, `record_from` trả thêm một `FactChange`: ID mới hoặc hàng trùng đầu, và các hàng đã đụng với giá trị, biên trước và sau. Kiểu chuyển được qua JSON để màn giữ cho nút Hoàn tác. Chỗ gọi cũ chỉ lấy ID vẫn dùng được, bộ thử chỉ đổi cách gọi.
 - `undo_record(change, now)`; `update_fact(id, seen, value, start, end, now)` trả hàng trước đó, nên hoàn tác một lượt sửa là gọi lại `update_fact` với giá trị cũ.
-- Quan hệ theo mốc dùng chung `Chain`: giữ nguyên hành vi; hoàn tác cho quan hệ không nằm trong phiếu.
+- Quan hệ theo mốc dùng chung `Chain`: vẫn tự sinh ID, giữ nguyên hành vi; hoàn tác cho quan hệ không nằm trong phiếu.
 
 ## Miền hỗ trợ
 
