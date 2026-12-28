@@ -130,7 +130,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 
 | Nhóm màn | Phiếu nối | Lõi phải có trước |
 |---|---|---|
-| Tab và khung, Bảng lệnh, xuất Markdown, Kiểm tra | P-B95, P-B96, P-B97, P-B98 | — |
+| Tab và khung, Bảng lệnh, xuất Markdown, Kiểm tra | P-B95, P-B96, P-B97; nối Kiểm tra (màn P-B98) chưa viết | P-B95; kho chỉ đọc thì «Bỏ qua» mờ như «Gắn» |
 | Tạo Quyển, dời Chương | P-E02, P-E08 (số Chương báo trước, Quyển còn lại) | — |
 | Gom Chương, nhãn Chương | chưa viết | — (P-A70 đã gộp) |
 | Xóa, Lưu trữ, khôi phục | chưa viết | P-A74 (ba lệnh); màn P-B80, P-A66 đã gộp |
@@ -142,10 +142,10 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Ý tưởng | P-B46 (ghi, sửa, thẻ) | P-E06 (nơi dùng, đổi tên và bỏ thẻ); Ghi ý nhanh, Duyệt nhanh chưa viết; ca tìm trong danh sách kiểm sau P-B54, P-B87 |
 | Wiki | P-B47 (đọc), P-E05 (tạo, đổi tên, Lưu trữ) | P-M77 cho bí danh đã gộp; P-M81 cho trang soạn; gộp hồ sơ: phiếu nối chưa viết, chờ P-M82; khi trang Tìm kiếm hiện hồ sơ thì trả lại câu nhắc tìm theo tên |
 | Hành trình viết | P-B49 (Phiên, Cột mốc) | P-E07 (Mục tiêu viết); Sản lượng: lõi trả số tiếng theo ngày |
-| Cần xử lý | P-E10 | P-A73 |
+| Cần xử lý | P-E10 | — |
 | Tiến độ | P-E09 | — |
 | Nhập gói | chưa viết | P-A64, P-A75, P-M79 |
-| Đối chiếu bản dịch | P-B50 (dự kiến) | màn P-B86, lõi P-M74 đã gộp; màn Thuật ngữ chờ P-T21 |
+| Đối chiếu bản dịch | P-B50 (dự kiến) | màn P-B86, lõi P-M74 đã gộp; làm luôn câu «đang gắn đúng bản hiện tại» và cách mở bản dịch vừa tạo để viết (trả lời ở Bàn giao P-B86); màn Thuật ngữ chờ P-T21 |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
 

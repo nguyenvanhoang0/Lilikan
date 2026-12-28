@@ -129,4 +129,6 @@
 **Câu hỏi cho TL**
 
 1. Phiếu chưa cho chữ của ba câu: «Khớp với VI v1», câu chặn cùng ngôn ngữ, và hai câu ở hộp xác nhận. Tôi tự viết; TL duyệt chữ. Cần thêm một câu khi nguồn đã ở mốc hiện tại (ví dụ bản dịch vừa tạo): nay hộp ghi đổi từ một mốc sang chính mốc đó.
+   **Trả lời (chủ dự án, 28/12 08:12):** giữ các câu đã viết. Khi mốc nguồn không đổi, hộp hiện «{name} đang gắn đúng bản hiện tại của {next}. Đánh dấu đã rà?». P-B50 thêm câu này.
 2. Bản dịch vừa tạo mở ra trống mà chỉ đọc, nên chưa viết được ở đây. Có cần một câu chỉ chỗ viết không?
+   **Trả lời (chủ dự án, 28/12 08:12):** không thêm câu. P-B50 lo cách mở bản dịch vừa tạo để viết.

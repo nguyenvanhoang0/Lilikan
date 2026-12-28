@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lib_review_resolve`; phiếu nối màn Cần xử lý (dự kiến).
 - **Bản sửa của** Không có. Câu 1 của lượt duyệt #915 ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md)): Truyện vào Lưu trữ sau khi danh sách đã tải, rồi tác giả đánh dấu việc của nó, thì lõi báo không tìm thấy dù việc vẫn còn. Chủ dự án chọn 26/12 11:01: báo đang ở Lưu trữ, để tác giả biết là khôi phục được. TL đã chạy thử hướng sửa ở Hợp đồng: đạt, 21 ca cũ không đổi.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** cho_duyet · **Nhận** Nam349256
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đã gộp #915); **Mở khóa** [P-E10](P-E10-noi-man-can-xu-ly.md)
 
 ## Mục lục đọc
@@ -60,7 +60,8 @@ Tác giả mở Cần xử lý, thấy một việc của «Mùa gió chướng�
 
 - [x] Sáu ca của Bảng ca đạt; ca 1, 2 đỏ trước khi sửa.
 - [x] Bộ thử của [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) đạt, không sửa kỳ vọng.
-- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  - Gộp #934 (`1f99e706`) 28/12 theo quy tắc tạm Tauri Windows (`duyet-pr.md` §1), chủ dự án cho gộp 08:12: ba lượt chỉ đỏ `b17`, rồi `b33` hai lần; mọi job khác xanh. Lệnh kiểm trên máy đạt.
 
 ## Không làm
 
