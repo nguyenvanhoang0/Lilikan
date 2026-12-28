@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện đợt 4 (8A-8 Quan hệ, 8B-8 Lịch, 8C-8 Mệnh đề, 9-7 Wiki × Timeline) dựng trên cầu mẫu; mẫu «Mùa gió chướng» ở `app/src/lib/samples/`; [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) §1, §3 hàng 4-D.
 - **Bản sửa của** Không có. Phiếu 4-D của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37. Khuôn [P-D06](P-D06-du-lieu-mau-dot-3.md). Sửa 24/12 (TL) theo mô phỏng #712, chủ dự án đồng ý 08:26: biên dữ kiện theo Chương, quan hệ Lưu trữ là quan hệ thứ năm, bảy cảnh có giờ, nêu rõ hồ sơ và thuộc tính; phần cấp bậc, kỹ năng, nơi chốn tách sang P-D08.
 
-- **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #712 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #712 đã duyệt 24/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) (`m06_prop/0002`), [P-M42](P-M42-quan-he-truc-tiep.md) (`m03_rel/0003`, loại mẫu), [P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) (`m07_moc/0002`), [P-M46](P-M46-lich-hu-cau-co-ban.md) (`m05_cal/0002`, quy đổi) đều đã gộp); **Mở khóa** [P-D08](P-D08-du-lieu-mau-the-gioi-dot-4.md); dựng 8B-8, 8C-8, 9-7 trên cầu mẫu
 
 ## Mục lục đọc
