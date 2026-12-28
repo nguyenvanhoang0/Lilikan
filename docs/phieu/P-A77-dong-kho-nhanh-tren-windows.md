@@ -49,16 +49,24 @@ Thời gian mất trong `drop(connection)` ở luồng của `Writer`; từ đó
 
 ## Cách làm
 
-**Bước 1, đo rồi dừng.** Trên nhánh đo riêng, giữ dữ liệu và ba kiểu mẫu của PR #484, tách `drop` của bản làm việc thành: chép WAL, ghi bền, xóa tệp, chờ CPU. Lấy vệt I/O và lập lịch từ ngoài luồng ghi; thêm một đối chứng có WAL rỗng trước khi đóng. Mã đo không vào PR. Ghi bảng số và cách sửa chọn vào PR, chờ xác nhận kế hoạch.
+**Bước 1, đo rồi dừng.** Trên nhánh đo riêng, giữ dữ liệu và ba kiểu mẫu của PR #484, tách `drop` của bản làm việc thành: chép WAL, ghi bền, xóa tệp, chờ CPU. Lấy vệt I/O và lập lịch từ ngoài luồng ghi; thêm một đối chứng có WAL rỗng trước khi đóng. Mã đo không vào PR.
 
-**Bước 2, sửa theo số đo.** Hai hướng để so, không bắt buộc:
+- **Số khung chưa chép:** gọi `PRAGMA main.wal_checkpoint(NOOP)` trên kết nối sẵn có, ngoài giao dịch, ngay trước khi đóng; lấy `log` trừ `checkpointed`, ghi cả trạng thái bận. Số âm hoặc lỗi không tính là WAL rỗng. Không dùng `PASSIVE` để đo vì nó chép thật. Cùng 515 KiB WAL vẫn có thể còn số khung khác nhau.
+- **Thêm hai đối chứng:** không gắn phép đo; một kết nối đọc giữ bản cũ từ giữa loạt ghi.
+- **Đo cả ba kết nối** (bản làm việc, Nhật ký, chỉ mục) ở mọi mẫu. Máy 6 mẫu L quá hạn vì Nhật ký cộng thêm 121 ms.
+- Ghi commit, ảnh runner, bản SQLite. Lượt trước và sau khi CI tắt Windows Update (PR #974) không gộp chung một chuỗi.
+
+Ghi bảng số và cách sửa chọn vào PR, chờ xác nhận kế hoạch.
+
+**Bước 2, sửa theo số đo.** Ba hướng để so, thử theo thứ tự trong bảng, có thể kết hợp:
 
 | Hướng | Được | Phải chứng minh |
 |---|---|---|
-| Chép WAL sớm lúc kho rảnh, bằng kiểu không chặn | lúc đóng còn ít việc | Bất biến 4; không tranh hàng ghi với lưu Doc; sao lưu đang đọc không lỗi |
-| Bản làm việc không chép WAL khi đóng (`SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE`), để lần mở sau làm | bước đóng gần như không ghi | Bất biến 1, 5; lần mở sau không chậm quá phần tiết kiệm được; `check_space` của sao lưu tính đúng khi WAL còn lại |
+| Chép WAL sớm lúc kho rảnh, bằng `PASSIVE` | lúc đóng còn ít việc | chỉ hẹn sau khi bản làm việc có lượt ghi, gộp nhiều tín hiệu, không chạy theo nhịp cố định; số khung còn lại khi có bên đọc giữ bản cũ (thử trên Linux: chép được 64/128); Bất biến 4; không tranh hàng ghi với lưu Doc; sao lưu đang đọc không lỗi |
+| Đóng ba kết nối song song: ngắt cả ba hàng ghi, `join` cả ba, rồi mới nhả khóa | bớt phần Nhật ký cộng dồn | Bất biến 2; ba kết nối cùng ghi đĩa không làm nhau chậm hơn. Theo số đo cũ chỉ cứu 1 trong 3 mẫu quá hạn, nên không đủ một mình |
+| Bản làm việc không chép WAL khi đóng (`SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE`), để lần mở sau làm | bước đóng gần như không ghi | Bất biến 1, 5; lần mở sau không chậm quá phần tiết kiệm được; `check_space` của sao lưu tính đúng khi WAL còn lại; hai lần mở chỉ đọc lúc mở kho chạy được khi còn `-wal`. Chép riêng `workspace.sqlite3` mà bỏ `-wal` thì mất phần chưa chép (đã thử: 0/128 hàng), nên chỉ chọn khi hai hướng trên không đủ, và hỏi TL trước |
 
-Hướng thứ hai **không** áp cho Nhật ký và các tệp phụ: chúng dùng `synchronous = NORMAL`, nên bước chép lúc đóng đang là lần ghi bền cuối. Nếu số đo cho thấy phần lớn là chờ CPU thì không sửa N1, ghi kết luận và trả TL.
+Hướng thứ ba **không** áp cho Nhật ký và các tệp phụ: chúng dùng `synchronous = NORMAL`, nên bước chép lúc đóng đang là lần ghi bền cuối. Nếu số đo cho thấy phần lớn là chờ CPU thì không sửa N1, ghi kết luận và trả TL.
 
 ## Bảng ca
 
@@ -72,10 +80,11 @@ Hướng thứ hai **không** áp cho Nhật ký và các tệp phụ: chúng d�
 | 6 | Đóng khi còn một kết nối đọc | đóng xong, không treo, không mất dữ liệu |
 | 7 | Lưu Doc liên tục trong lúc chép WAL sớm (nếu chọn hướng một) | không lượt nào trả `db.busy`; thời gian lưu không tăng so với trước |
 | 8 | Sao lưu ngay sau khi mở lại kho | đủ dữ liệu; kiểm dung lượng đúng |
+| 9 | Đóng khi một lô Tìm kiếm bị giữ 500 ms (nhận hạn từ ca 7 của P-B54) | nhả khóa trước 900 ms; lô rollback, con trỏ không tiến |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/storage/` và bộ thử; `backup/support.rs` nếu ca 8 đòi. Nếu cần một số mới (nhịp hay ngưỡng chép WAL) thì hỏi TL, không tự đặt. Không sửa adapter, không migration.
+`crates/lilikan-core/src/foundation/n1_vault/storage/` và bộ thử; `backup/support.rs` nếu ca 8 đòi; `src-tauri/src/tests/search.rs` chỉ để bật lại phép kiểm 900 ms của ca 9 khi P-B54 đã gộp. Nếu cần một số mới (nhịp hay ngưỡng chép WAL) thì hỏi TL, không tự đặt. Không sửa mã sản phẩm của adapter, không migration.
 
 ## Miền hỗ trợ
 
@@ -90,8 +99,8 @@ MHT-02, MHT-04, MHT-05. Ngoài miền: ổ mạng, thư mục đồng bộ đám
 
 ## Nghiệm thu
 
-- [ ] Có bảng tách thời gian `drop` theo bốn phần, gồm đối chứng WAL rỗng.
-- [ ] Tám ca của Bảng ca đạt; ca 7 chỉ áp khi chọn hướng một. Ca 3–6 có thể xanh sẵn.
+- [ ] Có bảng tách thời gian `drop` theo bốn phần, gồm ba đối chứng: WAL rỗng, có bên đọc giữ bản cũ, không gắn phép đo.
+- [ ] Chín ca của Bảng ca đạt; ca 7 chỉ áp khi chọn hướng một; ca 9 chờ P-B54 gộp, P-A77 gộp trước thì P-B54 bật. Ca 3–6 có thể xanh sẵn.
 - [ ] Nhóm ca b17, b33, b34, b35 không đỏ thêm so với `main` cùng lúc đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
