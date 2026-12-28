@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Mệnh đề; phiếu nối lệnh 8C-7 về sau.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027), vòng 2 [#1035](https://github.com/nguyenvanhoang0/Lilikan/pull/1035); điểm kết thúc và mẫu câu hỏi tách sang [P-E50](P-E50-diem-ket-thuc-menh-de.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); theo A8 và A23 mục 4.
 
-- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1035 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1035 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** [P-E50](P-E50-diem-ket-thuc-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md)
 
 ## Mục lục đọc
