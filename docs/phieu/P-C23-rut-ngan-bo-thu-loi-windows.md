@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 730–782 | 730–782 | 219 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/storage/migration.rs` | dòng 119–148 | 119–148 | 115 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/storage/migration.rs` | dòng 223–261 | 223–261 | 106 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/tests.rs` | dòng 13–39 | 13–39 | 75 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/tests.rs` | dòng 13–39 | 13–39 | 65 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 102–130 | 102–130 | 65 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 782–830 | 782–830 | 185 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/storage/migration.rs` | dòng 11–24 | 11–24 | 39 |

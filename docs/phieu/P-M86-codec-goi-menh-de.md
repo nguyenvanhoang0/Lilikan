@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**20 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M86`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
+**20 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M86`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -29,10 +29,10 @@
 | 14 | `docs/phat-trien/sqlite/workspace/m06_prop/0003_luot_mat_canh.sql` | dòng 46–56 | 46–56 | 58 |
 | 15 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 346–421 | 346–421 | 301 |
 | 16 | `src-tauri/src/backup.rs` | dòng 34–62 | 34–62 | 99 |
-| 17 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 208–276 | 208–276 | 1 |
-| 18 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 1–130 | 1–130 | 1 |
-| 19 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 100–176 | 100–176 | 1 |
-| 20 | `docs/phat-trien/sqlite/workspace/m06_prop/0003_luot_mat_canh.sql` | dòng 78–90 | 78–90 | 1 |
+| 17 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 208–276 | 208–276 | 185 |
+| 18 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 1–130 | 1–130 | 431 |
+| 19 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 100–176 | 100–176 | 219 |
+| 20 | `docs/phat-trien/sqlite/workspace/m06_prop/0003_luot_mat_canh.sql` | dòng 78–89 | 78–89 | 74 |
 
 ## Mục tiêu
 

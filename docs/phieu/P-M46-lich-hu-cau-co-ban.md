@@ -11,19 +11,19 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M46`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M46`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | 3. Lịch hư cấu và gắn thời gian vào cảnh | 949–960 | 531 |
+| 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | 3. Lịch hư cấu và gắn thời gian vào cảnh | 947–958 | 531 |
 | 2 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 2.1. Sáu khối nền | 89–103 | 350 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 2.6. Lược đồ dữ liệu | 130–165 | 352 |
 | 4 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 1–97 | 1–97 | 719 |
 | 5 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 111–143 | 111–143 | 196 |
 | 6 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1506–1559 | 1506–1559 | 1.185 |
 | 7 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1929–1945 | 1929–1945 | 584 |
-| 8 | `docs/phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md` | 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới) | 93–107 | 417 |
-| 9 | `crates/lilikan-core/src/modules/m09_pub/mod.rs` | dòng 17–34 | 17–34 | 42 |
+| 8 | `docs/phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md` | 8B · M5 Lịch và thời gian thế giới (bước 1: một dòng thế giới) | 78–92 | 361 |
+| 9 | `crates/lilikan-core/src/modules/m09_pub/mod.rs` | dòng 17–34 | 17–34 | 43 |
 | 10 | `docs/phat-trien/sqlite/json/lich.schema.json` | dòng 6–162 | 6–162 | 289 |
 
 Mục 6 là bộ quy đổi của canvas A16 (`ENG`: `S`, `K`, `fromPos`, `toPos`); mục 7 là bốn mẫu (`TPL`, `TPLN`). Canvas là bản phác bằng JavaScript có sai số dấu phẩy động; phiếu này lấy **ý nghĩa** của nó, còn cách tính chính xác theo Bất biến 2–5. Mẫu dùng các mảng `K.MON_G`, `K.MON_GN`, `K.MON_V`, `K.DOW`, `K.CAN`, `K.CHI`, nằm ở dòng 1498 rất dài của tệp; lấy riêng bằng `grep -oE '"(MON_G|MON_GN|MON_V|DOW|CAN|CHI)": \[[^]]*\]' docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html`.

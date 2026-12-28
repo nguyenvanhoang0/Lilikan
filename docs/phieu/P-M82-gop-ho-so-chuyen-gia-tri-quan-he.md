@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M82`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M82`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,14 +18,14 @@
 | 3 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 100–185 | 100–185 | 260 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 186–225 | 186–225 | 143 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 45–276 | 45–276 | 700 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 100–150 | 100–150 | 177 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 100–150 | 100–150 | 139 |
 | 7 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 84–132 | 84–132 | 167 |
 | 8 | `docs/phat-trien/sqlite/workspace/m07_moc/0001_khoi_tao.sql` | dòng 46–67 | 46–67 | 149 |
 | 9 | `docs/phieu/P-M57-gop-ho-so-chuyen-quan-he-va-du-kien.md` | dòng 34–46 | 34–46 | 550 |
 | 10 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 90–118 | 90–118 | 173 |
 | 11 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 440–469 | 440–469 | 93 |
 | 12 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 134–197 | 134–197 | 238 |
-| 13 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 219–275 | 219–275 | 239 |
+| 13 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 219–275 | 219–275 | 177 |
 
 
 ## Mục tiêu
