@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B54`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B54`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-A41-mo-lai-kho-ngay-sau-khi-dong.md` | Bất biến | 28–34 | 129 |
 | 2 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 490 |
-| 3 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–26 | 766 |
+| 3 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–16 | 428 |
 
 ## Mục tiêu
 

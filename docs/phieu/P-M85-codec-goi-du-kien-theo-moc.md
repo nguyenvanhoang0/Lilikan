@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 28–140 | 28–140 | 355 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 207–265 | 207–265 | 152 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–276 | 163–276 | 335 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–276 | 163–276 | 350 |
 | 8 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 10–56 | 10–56 | 299 |
 | 9 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 89–135 | 89–135 | 315 |
 | 10 | `src-tauri/src/backup.rs` | dòng 34–62 | 34–62 | 99 |

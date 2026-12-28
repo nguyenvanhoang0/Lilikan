@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M54`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M54`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,13 +17,13 @@
 | 2 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 104–142 | 104–142 | 230 |
 | 3 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 52–86 | 52–86 | 155 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/mod.rs` | dòng 73–88 | 73–88 | 55 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 52–104 | 52–104 | 163 |
-| 6 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 60–164 | 60–164 | 491 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 80–103 | 80–103 | 79 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 52–104 | 52–104 | 157 |
+| 6 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 60–164 | 60–164 | 523 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 80–103 | 80–103 | 90 |
 | 8 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 20–32 | 20–32 | 93 |
-| 9 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 174–200 | 174–200 | 96 |
-| 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 148–172 | 148–172 | 109 |
-| 11 | `crates/lilikan-core/src/modules/m03_rel/tests/migration.rs` | dòng 400–490 | 400–490 | 260 |
+| 9 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 174–200 | 174–200 | 139 |
+| 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 148–172 | 148–172 | 112 |
+| 11 | `crates/lilikan-core/src/modules/m03_rel/tests/migration.rs` | dòng 400–490 | 400–490 | 262 |
 
 ## Mục tiêu
 

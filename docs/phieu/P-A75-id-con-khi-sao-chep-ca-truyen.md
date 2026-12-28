@@ -26,7 +26,7 @@
 | 11 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 159–272 | 159–272 | 369 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/package/records.rs` | dòng 55–140 | 55–140 | 237 |
 | 13 | `crates/lilikan-core/src/modules/m01_idea/tests/package/reconciliation.rs` | dòng 296–351 | 296–351 | 181 |
-| 14 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 225–318 | 225–318 | 375 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 225–318 | 225–318 | 345 |
 | 15 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 15–46 | 15–46 | 173 |
 
 ## Mục tiêu
