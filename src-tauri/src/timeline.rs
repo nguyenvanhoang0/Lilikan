@@ -7,6 +7,7 @@ use lilikan_core::{
         TlArcMemberRemoveReq, TlArcMemberRemoveRes, TlArcUpdateReq, TlArcUpdateRes,
         TlSceneArchiveReq, TlSceneArchiveRes, TlSceneCreateReq, TlSceneCreateRes, TlSceneMoveReq,
         TlSceneMoveRes, TlSceneRestoreReq, TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes,
+        TlTimelineAllListReq, TlTimelineAllListRes, TlTimelineCreateReq, TlTimelineCreateRes,
         TlTimelineListReq, TlTimelineListRes, TlViewGetReq, TlViewGetRes,
     },
 };
@@ -98,4 +99,20 @@ pub(crate) fn tl_arc_member_remove(
     req: TlArcMemberRemoveReq,
 ) -> Result<TlArcMemberRemoveRes, AppError> {
     commands::tl_arc_member_remove(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn tl_timeline_all_list(
+    state: State<'_, AppState>,
+    req: TlTimelineAllListReq,
+) -> Result<TlTimelineAllListRes, AppError> {
+    commands::tl_timeline_all_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn tl_timeline_create(
+    state: State<'_, AppState>,
+    req: TlTimelineCreateReq,
+) -> Result<TlTimelineCreateRes, AppError> {
+    commands::tl_timeline_create(&state.session()?.vault, req)
 }

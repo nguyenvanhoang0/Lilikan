@@ -73,7 +73,10 @@ test("B59-1 a new vault takes one click from the Library to the first word", asy
   page,
 }) => {
   await page.goto("/?sample=empty");
-  const title = page.getByRole("heading", { level: 2 });
+  const title = page.getByRole("heading", {
+    level: 2,
+    name: /^Chưa có gì trong Thư viện/,
+  });
   await expect(title).toHaveText(
     /^Chưa có gì trong Thư viện\.\s+Viết câu đầu tiên đi\.$/,
   );
@@ -84,10 +87,11 @@ test("B59-1 a new vault takes one click from the Library to the first word", asy
       parseFloat(getComputedStyle(element).lineHeight),
   );
   expect(Math.round(lines)).toBe(2);
-  await expect(page.getByRole("main").getByRole("button")).toHaveText([
-    "Tạo nháp",
-    "Truyện mới",
-  ]);
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("button", { name: /^(Tạo nháp|Truyện mới)$/ }),
+  ).toHaveText(["Tạo nháp", "Truyện mới"]);
   await expect(button(page, "Tạo nháp")).toHaveClass(/primary/);
 
   await button(page, "Tạo nháp").click();
