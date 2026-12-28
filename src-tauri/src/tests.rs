@@ -63,7 +63,19 @@ mod reopen;
 const WORKSPACE_KEY: &str = "main";
 const PANE_ID: &str = "main";
 
+// Tauri có thể còn giữ handle sau khi ca thử kết thúc. Đóng phiên trước khi
+// thả app và trước khi thư mục tạm của kho bị xóa.
+struct CloseVault(tauri::AppHandle<MockRuntime>);
+
+impl Drop for CloseVault {
+    fn drop(&mut self) {
+        self.0.state::<AppState>().close_vault();
+    }
+}
+
 pub(crate) struct Harness {
+    // Thứ tự trường quyết định thứ tự hủy, kể cả khi ca thử tách webview.
+    _close: CloseVault,
     _app: tauri::App<MockRuntime>,
     webview: WebviewWindow<MockRuntime>,
 }
@@ -77,7 +89,11 @@ impl Harness {
         let webview = tauri::WebviewWindowBuilder::new(&app, "main", Default::default())
             .build()
             .unwrap();
-        Self { _app: app, webview }
+        Self {
+            _close: CloseVault(app.handle().clone()),
+            _app: app,
+            webview,
+        }
     }
 
     pub(crate) fn with_picker(workspace: &Path, picked: Option<PathBuf>) -> Self {
@@ -901,4 +917,16 @@ fn review_queue_ipc() {
         app.invoke(resolve, req("dismissed")).unwrap_err()["code"],
         "notfound.archived"
     );
+}
+
+// P-B54: hủy Harness phải dừng worker ngay cả khi Tauri còn giữ handle.
+#[test]
+fn b54_harness_closes_before_app_handles_are_released() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    let handle = app._app.handle().clone();
+    let cancelled = app.state().session().unwrap().search_cancellation();
+    drop(app);
+    assert!(cancelled.load(std::sync::atomic::Ordering::Acquire));
+    assert!(handle.state::<AppState>().session().is_err());
 }

@@ -38,11 +38,13 @@ Tác giả ghi Chương rồi tìm ngay: chỉ mục bắt kịp sau commit nh�
 | 4 | Tiến trình khác mở khi phiên còn | `vault.locked` (hồi quy b17) |
 | 5 | Lượt bắt kịp lỗi một lần | có dòng chẩn đoán; `updating` vẫn true; lần ghi sau đánh thức lại và bắt kịp |
 | 6 | 30 lượt CI Windows nhóm b17, b33 | không đỏ thêm so với main |
-| 7 | Lô giả chậm hơn `cho_dong_worker_tim` (hook chờ trước commit trong bộ thử), đóng phiên khi lô đang chạy | lô rollback, không có commit sau khi đóng, con trỏ chỉ mục không tiến; nhả khóa trong hạn b33 |
+| 7 | Lô giả chậm hơn `cho_dong_worker_tim` (hook chờ trước commit trong bộ thử), đóng phiên khi lô đang chạy | hủy ngay, lô rollback, không commit sau khi bắt đầu đóng, con trỏ đứng yên. `close()` chờ worker nhả `Vault`, mở lại ngay được. In thời gian nhả khóa, [P-A77 ca 9](P-A77-dong-kho-nhanh-tren-windows.md) kiểm hạn 900 ms |
 | 7b | Hủy giữa hai sự kiện trong lô | không xử lý sự kiện tiếp theo, con trỏ không tiến |
 | 8 | `close()` trả rồi mở lại kho ngay trong cùng luồng | mở được, không `vault.locked` |
 
 ## Phạm vi sửa
+
+Theo [quyết định 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8137309926), `src-tauri/src/tests.rs` đóng kho khi hủy Harness để worker dừng trước khi dọn thư mục thử.
 
 Theo [quyết định 23/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7997945922), chỉ thêm nơi báo commit có đổi dữ liệu tại `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs`. Phiên gắn và gỡ bên nhận. Thử thêm Ý tưởng, nhập gói, số vòng khi nghỉ và bản sao Vault ghi sau khi phiên đóng.
 
@@ -68,7 +70,7 @@ MHT-02, MHT-05.
 
 ## Nghiệm thu
 
-- [ ] Tám ca của Bảng ca đạt.
+- [ ] Các ca trong Bảng ca đạt, gồm 7b. Riêng ca 7 chuyển phép so 900 ms sang P-A77 ca 9. Giữ hạn b33 và mốc chẩn đoán 500 ms.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
