@@ -1450,3 +1450,4 @@ fn adjacent_undo_skips_purged_stub_draft_without_failing_volume_restore() {
         Some(None)
     );
 }
+mod archive_commands;

@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 29bab266846b974bd24f119ee469fb4665d7c2262cd4a0f76204638b255ff6ce
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 f5309adb7d171e701e935d94a19a618c81f97e8d260c00151f056dd629be9636
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -179,6 +179,10 @@ import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
 import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
+import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
+import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
+import type { VaultArchiveListReq } from "../../types/gen/VaultArchiveListReq";
+import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
 import type { VaultBackupAutoReq } from "../../types/gen/VaultBackupAutoReq";
 import type { VaultBackupAutoRes } from "../../types/gen/VaultBackupAutoRes";
 import type { VaultBackupListReq } from "../../types/gen/VaultBackupListReq";
@@ -207,6 +211,8 @@ import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
 import type { VaultRebuildFolderReq } from "../../types/gen/VaultRebuildFolderReq";
 import type { VaultRebuildFolderRes } from "../../types/gen/VaultRebuildFolderRes";
+import type { VaultRestoreReq } from "../../types/gen/VaultRestoreReq";
+import type { VaultRestoreRes } from "../../types/gen/VaultRestoreRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
 import type { VerCompareReq } from "../../types/gen/VerCompareReq";
@@ -321,12 +327,8 @@ type TrReviewRecordReq = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewRecordRes = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewUndoReq = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewUndoRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -839,6 +841,10 @@ export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
 
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
+}
+
+export function vaultArchiveList(req: VaultArchiveListReq): Promise<VaultArchiveListRes> {
+  return invoke<VaultArchiveListRes>("vault_archive_list", { req }).catch(throwAppError);
 }
 
 export function vaultBackupAuto(req: VaultBackupAutoReq): Promise<VaultBackupAutoRes> {
