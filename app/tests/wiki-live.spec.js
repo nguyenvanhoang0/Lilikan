@@ -350,3 +350,19 @@ test("unknown profile has a way back", async ({ page }) => {
   await expect(page.getByText("Không tìm thấy hồ sơ này.")).toBeVisible();
   await expect(button(page, "Quay lại")).toBeEnabled();
 });
+
+// Mở trong tab Thư viện thật để kiểm cả đường về qua vỏ.
+test("returns to the selected Library tab and the same row", async ({
+  page,
+}) => {
+  await page.goto("/#/library");
+  await page.getByRole("tab", { name: "Wiki", exact: true }).click();
+  const row = rows(page).filter({ hasText: "Hạnh" });
+  await row.click();
+  await expect(page.getByRole("heading", { name: "Hạnh" })).toBeVisible();
+  await button(page, "Quay lại").click();
+  await expect(
+    page.getByRole("tab", { name: "Wiki", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  await expect(row).toBeFocused();
+});

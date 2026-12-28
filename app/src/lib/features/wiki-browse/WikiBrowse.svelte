@@ -141,11 +141,13 @@
       title={t("wiki_browse.off.title")}
       description={t("wiki_browse.off.description")}
     />
+  {:else if rows.length === 0 && !oncreate}
+    <p role="status">{t("wiki_browse.first.title")}</p>
   {:else if rows.length === 0}
     <EmptyState
       title={t("wiki_browse.first.title")}
-      description={oncreate ? t("wiki_browse.first.description") : undefined}
-      actions={oncreate ? create : undefined}
+      description={t("wiki_browse.first.description")}
+      actions={create}
     />
   {:else}
     <div class="head">
