@@ -62,7 +62,7 @@ Trong app thật, tác giả mở Cài đặt, đổi Chủ đề sang Ngà: mà
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu trên cầu mẫu
+- [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
 - [ ] Đọc, ghi, áp ba thiết lập; bản chép lúc khởi động
 - [ ] Khung Cài đặt chung, nhóm Dữ liệu, địa chỉ, Ctrl+,
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
@@ -80,7 +80,7 @@ Trong app thật, tác giả mở Cài đặt, đổi Chủ đề sang Ngà: mà
 - [ ] Ô tìm không ra dòng nào đang ẩn. Mỗi phím trong danh sách có một ca nhấn thật.
 - [ ] Ctrl+, khi Chương còn chữ chưa lưu: lưu rồi mở; lưu lỗi thì ở lại.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** trên Windows, đặt Tối, đóng, mở lại: không nháy trắng.
+- [ ] **Người kiểm:** trên Windows, đặt Tối, đóng, mở lại: không nháy trắng. (chờ người kiểm)
 
 ## Không làm
 
