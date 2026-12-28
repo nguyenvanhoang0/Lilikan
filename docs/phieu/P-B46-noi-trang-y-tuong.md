@@ -71,9 +71,9 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi, tải lại trang giữa các bước.
+- [x] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi, tải lại trang giữa các bước.
 - [x] Bật `idea.review`, chuyển sang Giữ, tải lại vẫn thấy Giữ.
-- [ ] Lọc «Lá thư» trong Truyện ra cả ý riêng và ý Dùng chung mang thẻ cùng tên.
+- [x] Lọc «Lá thư» trong Truyện ra cả ý riêng và ý Dùng chung mang thẻ cùng tên.
 - [x] Lõi: lọc từng loại và kết hợp; ý Dùng chung chỉ một dòng; 5.000 ý, đếm câu SQL như khi có 50 ý.
 - [x] Gõ rồi đổi ngay sang ý khác, rồi rời màn: không mất chữ, không ghi nhầm ý.
 - [x] Hai lượt lưu nối nhau: lượt sau dùng `revision_id` của lượt trước. `conflict.stale`: chữ còn, không ghi đè.

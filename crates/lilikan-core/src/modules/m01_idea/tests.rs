@@ -1098,3 +1098,37 @@ fn idea_page_query_count() {
     assert!(counts[0] > 0);
     assert_eq!(counts[0], counts[1]);
 }
+
+// Nghiệm thu P-B46: ý còn trong chỉ mục không được làm Truyện Lưu trữ hiện lại.
+#[test]
+fn idea_page_excludes_archived_story() {
+    use crate::foundation::n1_vault::archive;
+    use serde_json::json;
+    let (_dir, vault, library, story) = fixture();
+    let index = bind(&vault);
+    assert_eq!(idea_page(&vault, json!({}))["total"], 0);
+    let free = create(&vault, library, Some("Thuyền"), BODY);
+    create(&vault, story.0, Some("Thuyền"), BODY);
+    catch_up(&index);
+    assert_eq!(idea_page(&vault, json!({"text":"thuyen"}))["total"], 2);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            archive::archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: story.0,
+                    reason: None,
+                    now: NOW,
+                },
+                &[],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    for filters in [json!({}), json!({"text":"thuyen"})] {
+        let result = idea_page(&vault, filters);
+        assert_eq!(result["total"], 1);
+        assert_eq!(result["items"][0]["id"], json!(free));
+    }
+}
