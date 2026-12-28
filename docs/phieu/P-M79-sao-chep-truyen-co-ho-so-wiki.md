@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** codec `m02_wiki`; Sao chép Truyện khi nhập gói; phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Mô phỏng #840 nêu, TL tái hiện 25/12 trên `7e68f20`; chủ dự án đồng ý 25/12 15:37. Lỗi có sẵn, có cả khi hồ sơ đang dùng. Sửa 25/12 (TL) theo mô phỏng #873, chủ dự án đồng ý 21:22: cho sửa hai chỗ ở phần nhập của N1, ID con cho thẻ, lựa chọn, nhật ký gộp, dọn `moved_links`. Sửa 26/12 (TL) theo mô phỏng #902, chủ dự án đồng ý 08:30: loại phạm vi của tham chiếu, `merge_id` khi hồ sơ giữ lại không được chép, ID lựa chọn tất định. Quyết định TL trên PR #953 (chủ dự án đồng ý 28/12 07:37) cho sửa thêm n1_vault/import/mod.rs, giữ copy_source_id, thêm copy_origin và verify_import. M1, M4 và phần nhật ký liên mô-đun dành cho P-A75.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #902 đã duyệt 26/12 · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #902 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** Nam349256
 - **Cần có trước** — ([P-M34](P-M34-codec-goi-wiki.md), [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md) đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
@@ -105,12 +105,12 @@ Codec Wiki không khai `owner_scope_id` ở `reference_targets`, nên N1 đổi 
 - [x] Kế hoạch: bất biến → ca đỏ
 - [x] Ca đỏ theo Bảng ca
 - [x] Khai tham chiếu, đổi ID con, nhật ký gộp
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [x] Mười ba ca của Bảng ca đạt; ca 1–9, 12 đỏ trước khi sửa.
-- [ ] Bộ thử gói của Wiki và `n1_vault` đạt, không sửa kỳ vọng.
+- [x] Bộ thử gói của Wiki và `n1_vault` đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -118,3 +118,10 @@ Codec Wiki không khai `owner_scope_id` ở `reference_targets`, nên N1 đổi 
 Màn nhập gói; tên mục ở bản xem trước ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)).
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 mục tiếp tục, 23/23 mục phiếu, 1/1 mục Rust. Đọc thêm các mục nghiệp vụ của phiếu, mẫu PR, quyết định trên #953. Tra điểm gọi trong N1 import (apply, reconcile, resume), trait codec, archive và jobs để xác định chủ, ID kho và điểm ngắt. Tra bộ thử Wiki, M4 exchange và incoming để dựng gói và kiểm Arc.
+- **Đã xong** N1 giữ nguyên copy_source_id, thêm copy_origin và verify_import theo TL. Wiki đổi phạm vi và ID con, dùng ánh xạ cả lô khi nạp và hậu kiểm. Nhật ký chỉ giữ trường đã chép, chuyển hướng đúng cả khi chỉ chép nguồn gộp. Không đổi định dạng gói.
+- **Kiểm** 16 bài thử phủ 13 ca. Mã cũ đỏ cả 13 ca. Điều kiện 1 đạt trên bản thử tạm M4 trước và sau sửa N1. Mở lại kho, Arc gốc giữ hai Cảnh, Arc theo Truyện trỏ hai Cảnh mới, chép riêng không mang thành viên. Điều kiện 2 đạt. Ca 7 trơn chạm lần ngắt thứ hai trên mã cũ, ca có bí danh bị chặn trước đó. Sau sửa, lô Wiki đã bền khi job chưa xong, ID con kể cả lựa chọn tự đặt giữ nguyên khi tiếp tục và khớp chạy liền cùng kho, gói, job. Ca 8 hai job có ID tách biệt, gốc nguyên. Cargo fmt, Clippy, cargo test (3.008 đạt, 7 bỏ qua), bộ Python và ba lệnh pnpm đạt. Quick check hết 900 giây ở cargo test, lượt đầy đủ riêng đạt.
+- **Còn mở** CI trên #953. P-A75 xử lý M1, M4 và nhật ký liên mô-đun.
+- **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không có.
