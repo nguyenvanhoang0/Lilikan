@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Lỗi có sẵn, tìm ra từ mô phỏng #946, #947; TL tái hiện 28/12 trên `61bde89`. Chủ dự án đồng ý 28/12 07:37. P-M79 đã có người làm trước khi phiếu này gộp, nên hai hàm chung ở N1 để P-M79 làm, phiếu này dùng lại. Sửa 28/12 (TL) theo mô phỏng #969, chủ dự án đồng ý 28/12 14:00: chữ ký `remap_merge_part`, siết phép kiểm của M4, thứ tự so ở M1.
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #969 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953, hai hàm chung ở N1 đã có trên `main`; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), [P-A71](P-A71-nhap-lai-sau-khi-huy-giua-chung.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp); **Mở khóa** [P-M84](P-M84-codec-goi-quan-he.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M86](P-M86-codec-goi-menh-de.md)
+- **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953, hai hàm chung ở N1 đã có trên `main`; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), [P-A71](P-A71-nhap-lai-sau-khi-huy-giua-chung.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp); **Mở khóa** [P-M84](P-M84-codec-goi-quan-he.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M86](P-M86-codec-goi-menh-de.md), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md)
 
 ## Mục lục đọc
 

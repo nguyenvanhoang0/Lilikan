@@ -145,7 +145,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Hành trình viết | P-B49 (Phiên, Cột mốc) | P-E07 (Mục tiêu viết); Sản lượng: lõi trả số tiếng theo ngày |
 | Cần xử lý | P-E10 | — |
 | Tiến độ | P-E09 | — |
-| Nhập gói | chưa viết | P-A64, P-A75; P-M79 đã gộp; P-M88 (Lấy bản gói cho hồ sơ Wiki, ý tưởng; TL đề xuất nhận thêm mục Nên sửa còn lại của P-M79 về hồ sơ đã gộp) |
+| Nhập gói | chưa viết | P-A64, P-A75; P-M79 đã gộp; P-M88 (Lấy bản gói cho hồ sơ Wiki, ý tưởng; sau P-A75; nhận thêm mục Nên sửa còn lại của P-M79 về hồ sơ đã gộp) |
 | Đối chiếu bản dịch | P-B50; P-E12 (Thuật ngữ) | P-B95 (khung thật), P-B56 (`ver_list`); P-E12 không chờ phiếu nào, trừ bước người kiểm (P-E04); Chuẩn bị chương và gói ngữ cảnh chưa viết; ánh xạ cảnh (NDO-05, Nâng cao) để sau đợt 4 |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
