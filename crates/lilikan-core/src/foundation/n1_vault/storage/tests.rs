@@ -82,13 +82,13 @@ fn load_workspace_sample(vault: &Vault) -> Result<(), AppError> {
     })
 }
 
-struct TempDir(PathBuf);
+struct TempDir(PathBuf, #[allow(dead_code)] template::RealOpen);
 
 impl TempDir {
     fn new() -> Self {
         let directory = std::env::temp_dir().join(format!("lilikan-{}", Uuid::new_v4()));
         fs::create_dir(&directory).unwrap();
-        Self(directory)
+        Self(directory, template::RealOpen::enter())
     }
 }
 
