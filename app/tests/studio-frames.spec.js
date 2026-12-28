@@ -442,6 +442,48 @@ test("case 16: hidden frames read their chapter only when shown", async ({
   expect(await opensOf(page, docs["Mười"])).toHaveLength(before + 1);
 });
 
+test("case 16: eight frames in four tabs come back, and only the visible ones read at once", async ({
+  page,
+}) => {
+  test.slow();
+  const titles = [..."ABCDEFGH"].map((letter) => `Bến ${letter}`);
+  const docs = await openStory(page, ...titles);
+  await twoColumns(page);
+  // Ô trống gợi ý Chương liền trước của bản chính: đi lùi từng Chương, mỗi tab hai khung.
+  for (const [step, title] of titles.slice(0, -1).reverse().entries()) {
+    const newTab = step % 2 === 1;
+    if (newTab) await page.keyboard.press("Control+t");
+    await openBeside(page, title);
+    await expect(text(page, title)).toHaveText(`Chữ của ${title}.`);
+    await button(frame(page, title), "Đặt làm chính").click();
+    if (newTab) await button(page.getByRole("dialog"), "Lưu và chuyển").click();
+    await expect(mainTitle(page)).toHaveText(title);
+    await editable(page, title, true);
+  }
+  await expect(page.getByRole("tab")).toHaveCount(4);
+  await expect(page.locator("[data-frame]")).toHaveCount(8);
+
+  await libraryLink(page).click();
+  await expect(mainTitle(page)).toHaveText("Thư viện");
+  const before = (await stream(page)).length;
+  await page.goBack();
+  await editable(page, "Bến A", true);
+  await expect(text(page, "Bến B")).toHaveText("Chữ của Bến B.");
+  await expect(page.getByRole("tab")).toHaveCount(4);
+  await expect(page.locator("[data-frame]")).toHaveCount(8);
+  const opened = (await stream(page))
+    .slice(before)
+    .map(({ req }) => req.doc_id);
+  expect(opened.toSorted()).toEqual(
+    [docs["Bến A"], docs["Bến B"]]
+      .map((hash) => hash.split("/").at(-1))
+      .toSorted(),
+  );
+  await expect(
+    page.locator('.ProseMirror[contenteditable="true"]'),
+  ).toHaveCount(1);
+});
+
 test("case 17: a side frame whose chapter is gone shows the error and can be closed", async ({
   page,
 }) => {

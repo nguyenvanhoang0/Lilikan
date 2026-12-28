@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B48](P-B48-noi-timeline-canh.md); mọi màn `place: "tab"` khi nối lệnh; [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md).
 - **Bản sửa của** Không có. Phiếu nối của [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #790, chủ dự án đồng ý 08:26: cho sửa Rust để trả quyền sửa khi mở bài lỗi, nhớ ngữ cảnh của từng khung, đóng khung Phụ đang sửa, bấm lại khung cũ khi đang chờ.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N0, N6) · **Mô phỏng** #790 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N0, N6) · **Mô phỏng** #790 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) đã gộp #570); **Mở khóa** [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B48](P-B48-noi-timeline-canh.md)
 
 ## Mục lục đọc
@@ -42,7 +42,7 @@ Hiện Soạn thảo thật chỉ mở một Doc, còn tab và khung chỉ chạ
 1. **Một phiên viết trong cả cửa sổ.** Tối đa một khung sửa được, cũng là khung duy nhất có `WritingSession`. Khung khác không gọi `ed_doc_save`.
 2. **Chuyển quyền sửa theo đúng thứ tự:** khóa khung cũ → `session.end()` thành công → mở đích với `is_main_pane: true` → khung mới sửa được. Lưu lỗi thì dừng: khung cũ mở lại, lỗi hiện ở khung cũ, vai trò và bố cục không đổi.
 3. **Đích mở lỗi thì về khung cũ.** Adapter hiện chỉ trả quyền khi **nhận quyền** lỗi; nhận xong mà `ed_doc_open` của lõi lỗi thì quyền ở lại đích mới. Phiếu này sửa chỗ đó trong `src-tauri/src/editor.rs`: đọc lỗi thì trả quyền về đích cũ, không có đích cũ thì bỏ quyền. Giao diện mở lại phiên của khung cũ, không để lúc nào không khung nào viết được mà không báo.
-4. **`pane_id` của khung đang sửa luôn là `MAIN_PANE_ID`.** Khung chỉ đọc mở với `is_main_pane: false` và ID riêng của khung, nên không nhận quyền và không đổi điểm Viết tiếp dự phòng.
+4. **`pane_id` của khung đang sửa luôn là `MAIN_PANE_ID`.** Khung chỉ đọc mở với `is_main_pane: false` và ID riêng của khung, nên không nhận quyền và không đổi điểm Viết tiếp dự phòng. Viết tiếp theo **khung đang sửa**, còn địa chỉ theo bản chính (Bất biến 8); hai nơi được phép khác nhau khi app đang mở (Quyết định TL 28/12, #834).
 5. **Một Doc chỉ ở một khung.** Mở Doc đang có thì tới khung đó.
 6. **Mọi lối rời vẫn qua cổng kết phiên:** đổi tuyến, đóng tab, đóng khung đang sửa, mở Doc khác ở khung đang sửa, tạo bản thảo, đóng cửa sổ. Khung chỉ đọc không có gì để lưu nên không chờ. Đóng khung Phụ đang sửa, hoặc tab chứa nó: lưu xong, đóng, rồi quyền sửa về khung Chính dù ở tab khác (`settleEdit` của P-B63).
 7. **Đổi tab, đổi bố cục, đổi chỗ khung không dựng lại editor.** Hoàn tác, con trỏ, vị trí cuộn giữ nguyên.
@@ -73,6 +73,8 @@ Hiện Soạn thảo thật chỉ mở một Doc, còn tab và khung chỉ chạ
 | 19 | Bấm «Sửa ở đây» ở B, rồi bấm lại ở A khi lượt lưu của A còn chờ | ở lại A, sửa tiếp được, B không được mở quyền |
 | 20 | Đóng cửa sổ khi đang chuyển từ A sang B, rồi chọn «Tiếp tục viết» | khung A giữ quyền sửa |
 | 21 | Khung Chính là kết quả Tìm kiếm ở mốc cũ, bấm «Sửa ở đây» ở khung Phụ; bấm mở bản hiện hành | khung Phụ sửa được; chỉ khung Chính đổi, khung khác giữ nguyên |
+| 22 | Bản chính là Chương 12, bấm «Sửa ở đây» ở Chương 11, gõ, đóng app rồi mở lại (Quyết định TL 28/12) | Viết tiếp mở Chương 11, một tab, một khung, đúng chỗ vừa gõ |
+| 23 | Như ca 22 nhưng đóng khung Chương 11 trước khi đóng app | quyền về Chương 12 (ca 18); Viết tiếp mở theo điểm sửa bền gần nhất, không báo lỗi |
 
 ## Phạm vi sửa
 
@@ -98,16 +100,16 @@ Hiện Soạn thảo thật chỉ mở một Doc, còn tab và khung chỉ chạ
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca trên cầu mẫu
-- [ ] Tách thành phần khung, giữ không gian tab
-- [ ] Chuyển quyền sửa và mọi lối rời
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Kế hoạch (tự động II không nộp kế hoạch, `lam-tu-dong.md` §4)
+- [x] Ca đỏ theo Bảng ca trên cầu mẫu
+- [x] Tách thành phần khung, giữ không gian tab
+- [x] Chuyển quyền sửa và mọi lối rời
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Hai mươi mốt ca của Bảng ca đạt; ca 3 có thêm ca ở bộ thử adapter; ca 1–5, 10, 11, 18–20 đếm đúng lượt gọi lệnh và thứ tự.
-- [ ] Bộ thử cũ của Soạn thảo (`writing-flow`, `rename`, `chapter-export`, `search-b29`, `incident`, `studio-tabs`) đạt, không nới kỳ vọng.
+- [x] Hai mươi mốt ca của Bảng ca đạt; ca 3 có thêm ca ở bộ thử adapter; ca 1–5, 10, 11, 18–20 đếm đúng lượt gọi lệnh và thứ tự.
+- [x] Bộ thử cũ của Soạn thảo (`writing-flow`, `rename`, `chapter-export`, `search-b29`, `incident`, `studio-tabs`) đạt, không nới kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** gõ Telex, chuyển quyền sửa, đóng cửa sổ khi đang gõ, trên app Windows.
 
@@ -117,27 +119,26 @@ Cột công cụ ([P-B48](P-B48-noi-timeline-canh.md)); thanh trạng thái và 
 
 ## Bàn giao
 
-**Trạng thái:** đang làm, PR nháp #834. Phiên 3 dừng ở mốc ngữ cảnh (`phien-code.md` §3), sau bước 1. **App chưa đổi gì trên màn.**
+**Trạng thái:** chờ duyệt, PR #834. Đã đọc 16/16. Bảng ca → bộ thử ở thân PR.
 
 **Đã có**
 
-- `src-tauri/src/editor.rs`: đọc nội dung lỗi sau khi nhận quyền thì quyền về đích cũ, không có đích cũ thì bỏ quyền (Bất biến 3, ca 3).
-- `studio-tabs/tabs.ts`: `Frame.contextId`, `createDocWorkspace`, `placeDoc`, `nameFrame` (phần mô hình của ca 7, 8, 9, 14).
-- `workspace/edit-handover.ts`: hàng chuyển quyền sửa cho Bất biến 1–3 và 6, có bộ thử Node với khung giả.
-- `StudioTabs` nhận `space`, `onspace`, `request`, `close`, thân khung `body(frame, editing)`, `bareSingle`, `readOnly`. Đã lấy `main` có P-B99: giữ `requestFrame` và hộp «không đủ chỗ»; mở khung phụ không đổi nơi sửa nên không qua `request`.
-- `app/DocPane.svelte` (phiên 3): phần của một Doc tách khỏi `StudioPage`: mở, trình soạn, phiên viết, lỗi, thanh định dạng và tìm, dòng báo mốc cũ. `StudioPage` còn đầu trang, menu ⋯, xuất, hộp đóng, đọc khung qua `DocPaneApi` (`app/doc-pane.ts`). Hành vi một khung giữ nguyên.
+- `src-tauri/src/editor.rs`: đọc nội dung lỗi sau khi nhận quyền thì quyền về đích cũ, không có đích cũ thì bỏ quyền (Bất biến 3).
+- `App.svelte` giữ không gian tab suốt lần mở app; đổi kho thì xóa. `StudioPage` không dựng lại khi đổi Doc: `version` tăng là một lượt mở, đi qua `EditHandover`. Bản chính đổi thì `followMain` thay địa chỉ.
+- `DocPane` cài `EditPane`: nhận quyền thì mở với `MAIN_PANE_ID`; không thì tự mở chỉ đọc khi được thấy lần đầu, với ID của khung. Nhận lại quyền trên đúng revision thì giữ trình soạn.
+- Khung chỉ đọc được (mốc cũ, kho chỉ đọc) không giữ quyền; khung vừa sửa trước đó viết tiếp.
+- Bài cuộn trong khung; thanh định dạng, thanh tìm dính ở mép khung. Khe đầu bài nằm trong phần cuộn (`DocFrame`), vì đệm của khung cuộn đẩy thanh dính xuống và để lọt chữ.
 
-**Bước kế:** nối màn, viết ca đỏ trước.
+**Điểm nối:** mở Doc trong Soạn thảo thì đổi địa chỉ hoặc gọi `show()`; mở khung phụ thì `StudioTabs.requestFrame`. Màn `place: "tab"` tự vào menu ＋.
 
-1. `DocPane` cài `EditPane` (`settle`, `open`, `start`, `fail`) thay cho việc tự mở ở `onMount`; thêm đường mở chỉ đọc (`is_main_pane: false`, ID khung) khi khung được thấy lần đầu. Nhận lại quyền mà revision không đổi thì giữ trình soạn.
-2. `App.svelte` giữ `Workspace`, bỏ `{#key routeVersion}` quanh `StudioPage`, nối `EditHandover`. Ba chỗ đang dựa vào `routeVersion` để dựng lại: `show()`, `reopenDoc()`, `openMainFromSnapshot()`.
-3. Mốc cũ từ Tìm kiếm và kho chỉ đọc trả `can_edit: false`: khung không được hiện «đang sửa», `editFrameId` phải về `null` (ca 13, 21).
-4. Vùng viết cuộn trong khung; sửa số 36 ở ca «the bar is one row…» theo Quyết định TL 25/12, cả ba câu hỏi đã có trả lời.
+**Đổi ở bộ thử cũ:** số 36 của ca «the bar is one row…» (Quyết định TL 25/12, thêm kiểm khi cuộn tới cuối); ca «Studio requests continue writing…» đọc mã nguồn nên theo tên biến mới, thêm hai ô.
 
-**Còn lại:** mọi ca của Bảng ca trên màn thật, ảnh chụp.
+**Chọn cách hẹp nhất:** ô trống thiếu Chương liền kề thì điền tiếp bằng bản thảo, đủ ba. Ctrl+H ở khung chỉ đọc khi có nhiều khung: không làm gì.
 
-**Đọc ngoài mục lục:** `StudioPage`, `App`, `writing-session`, `StudioTabs`, `FrameArea`, `DocFrame`, `tabs.ts` đọc gần trọn, vì phải tách và gỡ xung đột.
+**Nợ hình:** [P-B95](../phat-trien/no-hinh/P-B95.md), ảnh ở `app/screenshots/P-B95/`. **Chưa làm:** ô Người kiểm trên Windows (gõ Telex thật, đóng cửa sổ khi đang gõ).
+
+**Đọc ngoài mục lục:** `StudioPage`, `App`, `writing-session`, `StudioTabs`, `FrameArea`, `DocFrame`, `tabs.ts` đọc gần trọn vì phải tách và nối.
 
 **Câu hỏi cho TL:** không còn.
 
-**Tiêu hao:** 3 phiên; không đọc được số % hạn mức và ngữ cảnh, mỗi phiên ước khoảng 150k token.
+**Tiêu hao:** 4 phiên; không đọc được số % hạn mức và ngữ cảnh. Phiên 4 có thể đã quá mốc 150k token: làm nốt vì phần còn lại chỉ là kiểm.
