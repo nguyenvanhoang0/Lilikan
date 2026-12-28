@@ -218,14 +218,6 @@ export function readDraft(
     : { kind: "error", error: result };
 }
 
-export function minuteAt(
-  calendar: CalendarView,
-  position: Position,
-): number | null {
-  const result = calendar.read(position);
-  return typeof result === "number" ? result : null;
-}
-
 export interface TimeChange {
   readonly start: SceneMark;
   readonly end: SceneMark | null;

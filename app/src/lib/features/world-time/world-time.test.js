@@ -6,7 +6,6 @@ import {
   axisStops,
   draftFrom,
   markFrom,
-  minuteAt,
   readDraft,
   spanOf,
   unitAt,
@@ -183,5 +182,5 @@ test("places a minute between two points on the even axis", () => {
     spanOf(timed, axisPoints(timed, true), true, () => 40),
     40,
   );
-  assert.equal(minuteAt(LUNAR_CALENDAR, { nam: 1, thang: 2, ngay: 1 }), 41760);
+  assert.equal(LUNAR_CALENDAR.read({ nam: 1, thang: 2, ngay: 1 }), 41760);
 });
