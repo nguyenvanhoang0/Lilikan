@@ -62,7 +62,7 @@ Trong Hành trình viết của «Mùa gió chướng», tác giả bấm «Mụ
 
 ## Tiến độ
 
-- [ ] Hàm lệnh, adapter và bộ thử
+- [x] Hàm lệnh, adapter và bộ thử
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Hộp, dòng hôm nay, Hoàn tác
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
@@ -81,7 +81,7 @@ Trong Hành trình viết của «Mùa gió chướng», tác giả bấm «Mụ
 - [ ] `1.00`, `0`, chữ: báo tại ô, không gửi lệnh.
 - [ ] Hai mục tiêu ngày: hộp báo, không có dòng hôm nay; mục tiêu của Truyện khác không lẫn vào.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** đặt mục tiêu, viết vài phút, thấy số hôm nay tăng trên Windows.
+- [ ] **Người kiểm:** đặt mục tiêu, viết vài phút, thấy số hôm nay tăng trên Windows. (chờ người kiểm)
 
 ## Không làm
 
