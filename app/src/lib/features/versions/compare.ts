@@ -92,7 +92,22 @@ export function compareContents(
   beforeContent: JsonValue,
   afterContent: JsonValue,
 ): VerCompareRes {
+  const result: VerCompareRes = {
+    added: [],
+    removed: [],
+    changed: [],
+    moved: [],
+    unchanged: [],
+  };
   const before = paragraphsOf(beforeContent);
+  // Cùng nội dung thì ID trùng cũng không làm mất cặp vị trí.
+  if (sameJson(beforeContent, afterContent)) {
+    result.unchanged = before.map((_, position) => ({
+      before_position: position,
+      after_position: position,
+    }));
+    return result;
+  }
   const after = paragraphsOf(afterContent);
   const beforeById = new Map<string, number>();
   before.forEach((node, index) => {
@@ -132,13 +147,6 @@ export function compareContents(
       before: old,
       after: now,
     };
-  };
-  const result: VerCompareRes = {
-    added: [],
-    removed: [],
-    changed: [],
-    moved: [],
-    unchanged: [],
   };
   after.forEach((node, position) => {
     const from = matches[position] ?? null;

@@ -314,3 +314,17 @@ test("buildPlaces derives scroll pairs from unchanged, moved, and changed", () =
   );
 });
 
+test("identical snapshots keep every position even with duplicate ids", () => {
+  const content = doc(p("a", "1"), p("a", "2"), p(null, "3"));
+  assert.deepEqual(compareContents(content, structuredClone(content)), {
+    added: [],
+    removed: [],
+    changed: [],
+    moved: [],
+    unchanged: [
+      { before_position: 0, after_position: 0 },
+      { before_position: 1, after_position: 1 },
+      { before_position: 2, after_position: 2 },
+    ],
+  });
+});
