@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-26 23:16 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói của Truyện có mệnh đề; lệnh Mệnh đề 8C-7 (dự kiến); điểm kết thúc và «Nền» 8C-3b (dự kiến, thêm cột vào codec này).
-- **Bản sửa của** Không có. Hàng 8C-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Viết theo lệnh chủ dự án 26/12 23:13. Hiện chỉ cần một mệnh đề là sao lưu Truyện báo lỗi thiếu codec `m06_prop`. App chưa có lệnh ghi mệnh đề nên chưa ai gặp; phiếu này phải gộp trước lệnh đó.
+- **Bản sửa của** Không có. Hàng 8C-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Viết theo lệnh chủ dự án 26/12 23:13. Hiện chỉ cần một mệnh đề là sao lưu Truyện báo lỗi thiếu codec `m06_prop`. App chưa có lệnh ghi mệnh đề nên chưa ai gặp; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #947 và báo cáo 27/12 08:30, chủ dự án đồng ý 28/12 07:37: đổi ID lượt qua P-A75, đáp án có ở cả hai bên, nguồn giờ, ca 20, 21.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md), [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md), [P-M70](P-M70-luot-menh-de-mat-canh.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp); **Mở khóa** 8C-7 (Kế hoạch đợt 4)
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #947 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md); ([P-M41](P-M41-menh-de-luot.md), [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md), [P-M70](P-M70-luot-menh-de-mat-canh.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp); **Mở khóa** 8C-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**16 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M86`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**20 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M86`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -29,6 +29,10 @@
 | 14 | `docs/phat-trien/sqlite/workspace/m06_prop/0003_luot_mat_canh.sql` | dòng 46–56 | 46–56 | 58 |
 | 15 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 346–421 | 346–421 | 301 |
 | 16 | `src-tauri/src/backup.rs` | dòng 34–62 | 34–62 | 99 |
+| 17 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 208–276 | 208–276 | 1 |
+| 18 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 1–130 | 1–130 | 1 |
+| 19 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 100–176 | 100–176 | 1 |
+| 20 | `docs/phat-trien/sqlite/workspace/m06_prop/0003_luot_mat_canh.sql` | dòng 78–90 | 78–90 | 1 |
 
 ## Mục tiêu
 
@@ -69,6 +73,8 @@
 | 17 | Gộp hồ sơ chạm người, lượt, đáp án, ghim; sao lưu, phục hồi, hoàn tác gộp | mọi hàng về hồ sơ cũ |
 | 18 | Tạo ba lượt với `sort` tự gán, phục hồi, gửi lại lượt thứ hai mà bỏ `sort` | trả ID cũ như ở kho cũ |
 | 19 | Gói cũ không có thư mục `m06_prop` | nhập và phục hồi như nay |
+| 20 | Lấy bản gói của B, giữ A; A ngụ ý đáp án v1 của B, v1 có ở cả hai bên mà `is_final` khác nhau | nhập được, v1 theo gói; nhập lại không báo khác |
+| 21 | Sao chép Truyện có hồ sơ đã gộp, hoàn tác gộp ở bản sao (cần [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md); chưa gộp thì thử thẳng `remap_merge_part`) | người, lượt, đáp án, ghim về hồ sơ cũ của bản sao; Truyện gốc không đổi |
 
 ## Phạm vi sửa
 
@@ -79,14 +85,16 @@
 - `pub struct PropositionPackageCodec;` cài `PackageCodec`, `RestoreCodec`, tên `m06_prop`, `codec_version` 1.
 - **Một loại bản ghi** `prop_proposition`, `id` là `proposition_id`, tự đủ: mọi cột của `prop_propositions` kèm bốn mảng `answers[]` (mọi phiên bản), `participants[]`, `pins[]`, `turns[]`; mỗi lượt kèm `people[]`. Bản ghi có dòng trong sổ đối tượng nên nhận quyết định riêng, **không** khai cha. Cột chữ cũ `implication` của lượt cũng đi, dù nay không dùng.
 - **Thứ tự `turns[]` là thứ tự tạo** (`rowid`), nạp theo đúng thứ tự đó, vì `automatic_sort` suy số từ thứ tự này (ca 18).
-- **Tham chiếu:** `owner_scope_id` → `scope`, `context_id` → `context`, `start_chapter_id`, `turns[].chapter_id` → `chapter`, cảnh → `tl_scene`, hồ sơ ở bốn mảng → `wiki_profile`, `turns[].implied_proposition_id` → `prop_proposition`. Trống thì bỏ qua; đầu ngoài gói dùng tên trường khác, theo cách `wire.rs` của M4, để N1 không đòi nó có trong gói.
-- **Khi Sao chép**, `turn_id` là khóa toàn kho nên phải đổi, theo cách `remap_children` của M4. `answer_id` chỉ có nghĩa trong mệnh đề nên giữ nguyên; nhờ vậy ngụ ý chéo chỉ cần đổi ID mệnh đề.
+- **Tham chiếu:** `owner_scope_id` → `scope`, `context_id` → `context`, `start_chapter_id`, `turns[].chapter_id` → `chapter`, cảnh → `tl_scene`, hồ sơ ở bốn mảng → `wiki_profile`, `turns[].implied_proposition_id` → `prop_proposition`. Trống thì bỏ qua; chỉ **cảnh và hồ sơ** được ở ngoài gói, dùng tên trường khác theo cách `wire.rs` của M4. Chương và mệnh đề được ngụ ý luôn phải có trong gói, vì mục ở Lưu trữ vẫn đi.
+- **Khi Sao chép**, `turn_id` là khóa toàn kho nên phải đổi, kể cả khi kho chưa có Truyện gốc: dùng `copy_origin`, `verify_import` của P-A75 và cách băm của `remap_children` ở M4. Cài `remap_merge_part` cho phần nhật ký gộp của M6. `answer_id` chỉ có nghĩa trong mệnh đề nên giữ nguyên; nhờ vậy ngụ ý chéo chỉ cần đổi ID mệnh đề.
 - **Thứ tự nạp:** mọi mệnh đề và đáp án của cả lô, rồi người và ghim, rồi lượt và người trong lượt. Khóa ngoại của ngụ ý kiểm ngay từng câu lệnh, nên không nạp trọn từng mệnh đề một.
-- **Thay tại chỗ** (`load_import_with_replacements`) không xóa hàng `prop_propositions`. Xóa lượt, người, ghim cũ của mệnh đề; đáp án cũ chỉ xóa khi không còn lượt nào của mệnh đề **khác** trỏ tới. Đáp án phải ở lại (ca 14) thì mệnh đề khác bản gói; lần nhập sau báo khác là đúng.
+- **Thay tại chỗ** (`load_import_with_replacements`) không xóa hàng `prop_propositions`. Xóa lượt, người, ghim cũ của mệnh đề; đáp án cũ có cùng khóa (`answer_id`, `answer_version`) trong gói thì **ghi đè** bằng hàng của gói, không chèn mới; không có trong gói thì xóa, trừ khi còn lượt của mệnh đề **khác** trỏ tới. Đáp án phải ở lại (ca 14) thì mệnh đề khác bản gói; lần nhập sau báo khác là đúng.
 - **Ngụ ý tới đáp án không có ở kho đích** sau khi áp quyết định (ca 13): kiểm trước câu ghi đầu tiên, trả `conflict.state` kèm ID mệnh đề đích ở `detail`. Không thêm đáp án vào mệnh đề mà tác giả đã chọn giữ, không bỏ ngụ ý. Tác giả nhập lại và chọn cùng một bên cho hai mệnh đề.
-- **Việc Cần xử lý:** sau khi ghi lượt, gọi `sync_turn_review` cho từng lượt mất cảnh; lượt cũ không còn thì đóng việc bằng chính hàm này. `enabled` theo công tắc của Truyện, đã có trong kho khi codec chạy.
+- **Việc Cần xử lý:** sau khi ghi lượt, gọi `sync_turn_review` cho từng lượt mất cảnh; lượt cũ không còn thì đóng việc bằng chính hàm này. `enabled` cần cả `wiki.prop` và `wiki.prof`, đã có trong kho khi codec chạy; `visible` chỉ đúng khi mệnh đề đang dùng, không ở Lưu trữ. Giờ lấy bằng `SystemClock` như `load.rs` của M4.
 - `verify`, `matches_existing` so mọi cột và cả bốn mảng; `people[]`, `participants[]`, `pins[]` so không kể thứ tự.
 - Mệnh đề có hàng ở hơn một ngữ cảnh: chụp trả `io.unreadable` (nhánh phụ, ngoài miền; lõi nay không tạo được).
+- [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) đã gộp thì cài hai phương thức của nó: tên lấy từ câu hỏi, và «Lấy bản gói» đúng với những gì `load_import_with_replacements` làm được. Phiếu này gộp trước thì P-A64 cài.
+- `validate` nhận đúng mã của `TurnKind::from_code` và bốn mã mất cảnh ở `turn_read.rs`.
 - 8C-3b thêm bảng, cột nào của M6 thì phải thêm vào codec này trong cùng phiếu.
 
 ## Miền hỗ trợ
@@ -103,7 +111,7 @@
 
 ## Nghiệm thu
 
-- [ ] Mười chín ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1, không gọi thẳng codec.
+- [ ] Hai mươi mốt ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1, không gọi thẳng codec.
 - [ ] Bộ thử codec của M1, M2, M4, M9, M10 đạt, không sửa kỳ vọng.
 - [ ] Số câu SQL lúc chụp không theo số mệnh đề; ghi số đo sao lưu, phục hồi của 500 mệnh đề, 5.000 lượt ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

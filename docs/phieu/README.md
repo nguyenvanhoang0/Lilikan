@@ -102,6 +102,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md) | Cần xử lý: đọc danh sách và đánh dấu xong, bỏ qua, mở lại | A | Đợt 3 (3g) | M | Thường | — | P-B81 |
 | [P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md) | Đánh dấu việc của Truyện ở Lưu trữ thì báo đang ở Lưu trữ | A | Đợt 3 (3g) | S | Thường | — | P-A72 |
 | [P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) | Lệnh đọc trang Lưu trữ, Lưu trữ và khôi phục Chương, Quyển, bản thảo | A | Đợt 3 (3g) | M | Cơ chế | — | P-A60, P-A63, P-A66, P-A72 |
+| [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) | Sao chép cả Truyện: ID con bên trong bản ghi mô-đun cũng đổi | A | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-A46, P-A58, P-A71, P-M76 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -312,14 +313,14 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) | Nhập gói: «Lấy bản gói» và «Giữ» chạy được với Timeline | D | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-A62, P-M35, P-M49 |
 | [P-M77](P-M77-bi-danh-cua-ho-so-da-gop.md) | Tên khác của hồ sơ gồm cả bí danh của hồ sơ đã gộp vào | D | Đợt 3 (7B) | S | Thường | — | P-M73 |
 | [P-M78](P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md) | Lời báo cảnh chỉ đọc chữ của Chương bị động tới | D | Đợt 4 (4-S) | S | Cơ chế | Cơ chế (N0, N10) | P-M66 |
-| [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) | Sao chép Truyện mang theo hồ sơ Wiki, không ghi vào Truyện gốc | D | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-M34, P-M48, P-A58 |
+| [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) | Sao chép Truyện mang theo hồ sơ Wiki, không ghi vào Truyện gốc | D | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N1) | P-A75, P-M34, P-M48, P-A58 |
 | [P-M80](P-M80-lan-dang-ghi-sau-la-moi-nhat.md) | Hai lần đăng cùng ngày: lần ghi sau là mới nhất | D | Đợt 3 (7E) | S | Cơ chế | Cơ chế (N5) | P-M36, P-M39, P-B55 |
 | [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) | Lệnh ghi mục và trường của hồ sơ Wiki | D | Đợt 3 (7B) | M | Thường | — | P-B42, P-M73 |
 | [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md) | Gộp hồ sơ giữ được giá trị theo mốc của quan hệ trùng | D | Đợt 4 (9) | S | Cơ chế | Cơ chế (N1) | P-M57, P-M68 |
 | [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) | Chỉ hoàn tác được lượt gộp mới nhất vào cùng một hồ sơ | D | Đợt 3 (7B) | S | Thường | — | P-M57, P-M65 |
-| [P-M84](P-M84-codec-goi-quan-he.md) | Quan hệ đi qua sao lưu, phục hồi và nhập gói: codec của M3 | D | Đợt 4 (8A) | M | Cơ chế | — | P-M42, P-M52, P-A46, P-A48, P-A54, P-A68 |
+| [P-M84](P-M84-codec-goi-quan-he.md) | Quan hệ đi qua sao lưu, phục hồi và nhập gói: codec của M3 | D | Đợt 4 (8A) | M | Cơ chế | — | P-A75, P-M42, P-M52, P-A46, P-A48, P-A54, P-A68 |
 | [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) | Dữ kiện theo mốc đi qua sao lưu, phục hồi và nhập gói: codec của M7 | D | Đợt 4 (9) | M | Cơ chế | — | P-M84, P-M63, P-M68, P-A46, P-A48 |
-| [P-M86](P-M86-codec-goi-menh-de.md) | Mệnh đề đi qua sao lưu, phục hồi và nhập gói: codec của M6 | D | Đợt 4 (8C) | M | Cơ chế | — | P-M41, P-M65, P-M70, P-A46, P-A48, P-A54, P-A68 |
+| [P-M86](P-M86-codec-goi-menh-de.md) | Mệnh đề đi qua sao lưu, phục hồi và nhập gói: codec của M6 | D | Đợt 4 (8C) | M | Cơ chế | — | P-A75, P-M41, P-M65, P-M70, P-A46, P-A48, P-A54, P-A68 |
 | [P-T01](P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md) | PR tệp dùng chung: mã, tham số, lỗi, lệnh, khóa chữ và khoảng migration cho đợt 2 | TL | Đợt 2 | M | TL | — | — |
 | [P-T02](P-T02-bat-bien-ca-n1-va-n4.md) | Bất biến, bảng ca và dòng MHT cho N1 (nhiều bản sao dữ liệu) và N4 (hệ tệp Windows) | TL | Đợt 2 | M | TL | — | — |
 | [P-T03](P-T03-bat-bien-ca-n3-unicode-viet.md) | Bất biến, bảng ca và dòng MHT cho N3 (văn bản Unicode và tiếng Việt) | TL | Đợt 2 | M | TL | — | — |

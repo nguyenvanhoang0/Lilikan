@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-26 18:32 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện; mọi mô-đun gửi việc về Cần xử lý.
-- **Bản sửa của** Không có. Phiếu nối của [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md). Lõi đang ghi việc thật (hồ sơ đã xóa còn chỗ trỏ, cảnh mất chỗ gắn, tham chiếu thiếu sau khi nhập gói, dời mốc) nhưng app thật chưa có chỗ xem. Chủ dự án đồng ý viết 26/12 18:24.
+- **Bản sửa của** Không có. Phiếu nối của [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md). Lõi đang ghi việc thật (hồ sơ đã xóa còn chỗ trỏ, cảnh mất chỗ gắn, tham chiếu thiếu sau khi nhập gói, dời mốc) nhưng app thật chưa có chỗ xem. Chủ dự án đồng ý viết 26/12 18:24. Sửa 28/12 (TL) theo mô phỏng #951, chủ dự án đồng ý 28/12 07:37: cột «Ẩn khi tắt», lượt đọc thêm khi có công cụ tắt, `doc_id` của Chương, lúc hiện Hoàn tác.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #951 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md); [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md), [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-B97](P-B97-xuat-markdown-that.md) đã gộp; **Mở khóa** —
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E10`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**14 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E10`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@
 | 11 | `app/src/lib/features/transfer/register.ts` | dòng 1–13 | 1–13 | 40 |
 | 12 | `app/src/app/App.svelte` | dòng 1195–1236 | 1195–1236 | 106 |
 | 13 | `app/src/lib/features/library/StoryPage.svelte` | dòng 33–125 | 33–125 | 369 |
+| 14 | `docs/phieu/P-E09-noi-trang-tien-do.md` | dòng 77–83 | 77–83 | 103 |
 
 ## Mục tiêu
 
@@ -45,25 +46,25 @@ Tác giả vừa nhập một gói thiếu hai hồ sơ Dùng chung, và trướ
 - **Phân trang** 24 việc. Tổng số lấy từ `counts` của trang đầu, cộng theo các loại của nguồn đang chọn. Lõi đọc theo con trỏ: nhảy tới trang xa thì đọc nối tiếp các lượt 200 việc, giữ phần đã đọc. Đổi bộ lọc, ghi xong hay bấm Thử lại thì đọc lại từ đầu, giữ trang đang xem; trang đó hết việc thì về trang cuối còn việc.
 - **Nguồn theo `item_kind`**, một bảng ở một chỗ:
 
-| Nguồn | `item_kind` |
-|---|---|
-| Kiểm tra (`kt`) | `rule_hit`, `wiki_duplicate` |
-| Wiki × Timeline (`wt`) | `moc_shift_impact`, `moc_unresolved` |
-| Gắn lại (`gl`) | `anchor_relink`, `turn_orphaned`, `idea_target_relink`, `route_merge_broken` |
-| Timeline (`tl`) | `scene_missing_time`, `calendar_link_hidden` |
-| Xóa hồ sơ (`xh`) | `wiki_ref_purged` |
-| Nhập gói (`ng`, mới) | `wiki_ref_outside_package`, `shared_ref_missing`, `asset_missing` |
-| Gợi ý Wiki (`gy`, mới) | `wiki_candidate`, `wiki_chapter_review` |
-| Bản dịch (`bd`, mới) | `tr_review_needed` |
-| Ghi chú (`gc`, mới) | `note_open` |
+| Nguồn | `item_kind` | Ẩn khi tắt |
+|---|---|---|
+| Kiểm tra (`kt`) | `rule_hit`, `wiki_duplicate` | `rule_hit` luôn hiện; `wiki_duplicate` theo `wiki.prof` |
+| Wiki × Timeline (`wt`) | `moc_shift_impact`, `moc_unresolved` | `wiki.time` |
+| Gắn lại (`gl`) | `anchor_relink`, `turn_orphaned`, `idea_target_relink`, `route_merge_broken` | lần lượt `tl.lin`, `wiki.prop`, `idea.quick`; `route_merge_broken` luôn hiện |
+| Timeline (`tl`) | `scene_missing_time`, `calendar_link_hidden` | `tl.world`; `tl.cal` |
+| Xóa hồ sơ (`xh`) | `wiki_ref_purged` | `wiki.prof` |
+| Nhập gói (`ng`, mới) | `wiki_ref_outside_package`, `shared_ref_missing`, `asset_missing` | `wiki_ref_outside_package` theo `wiki.prof`; hai loại kia luôn hiện |
+| Gợi ý Wiki (`gy`, mới) | `wiki_candidate`, `wiki_chapter_review` | `wiki.prof` |
+| Bản dịch (`bd`, mới) | `tr_review_needed` | `lang.pair` |
+| Ghi chú (`gc`, mới) | `note_open` | luôn hiện |
 
 - Dropdown Nguồn chỉ liệt kê nguồn có việc ở tình trạng đang xem, cùng «Mọi nguồn» và nguồn đang chọn. Ba nguồn mẫu `lq`, `xc`, `gh` chưa có mã nên không có trong app thật. Một ca thử so bảng này với `[review_item]` của `danh_muc_ma.toml`: thêm mã mà quên ánh xạ thì đỏ.
 - **Loại app chưa biết:** vẫn hiện ở «Mọi nguồn», tiêu đề «Việc cần xem lại» kèm tên đích, có đủ Bỏ qua, Đánh dấu xong.
 - **Chữ của hàng** qua khóa dịch theo `item_kind`, điền `target_title`, số chỗ trong `payload` nếu có. Tên trống thì dùng câu không có tên, không hiện «» rỗng, không hiện mã. `target_presence` là `archived` hay `missing` thì hàng ghi rõ. Người làm đọc `payload` ở nơi ghi từng loại, liệt kê ở Bàn giao; trường lạ hay thiếu thì bỏ qua.
-- **Nút làm tiếp** chỉ hiện khi có nơi đến thật: đích là Chương hay bản thảo đang dùng thì mở Doc ở Studio, Quyển thì mở trang Quyển. Còn lại không có nút và không có phần hướng dẫn «Quay lại»; hộp «Gắn lại đoạn» không mở trong app thật vì chưa có lệnh gắn lại. Màn Wiki, Timeline thật có sau thì thêm một dòng ở bảng nơi đến.
-- **Ghi** `lib_review_resolve` với `expected_state` là tình trạng đang thấy. Hiện ngay, gửi ngay; Hoàn tác là một lượt đổi về tình trạng cũ, `op_id` mới. Trong lúc gửi thì nút của hàng đó mờ. Hết hạn chờ: gửi lại cùng `op_id`.
+- **Nút làm tiếp** chỉ hiện khi có nơi đến thật: đích là Chương hay bản thảo đang dùng thì mở Doc ở Studio (Chương không kèm `doc_id`: đọc `lib_chapter_list` của Truyện khi bấm, nhớ trong lần mở màn; không thấy thì báo và bỏ nút), Quyển thì mở trang Quyển. Còn lại không có nút và không có phần hướng dẫn «Quay lại»; hộp «Gắn lại đoạn» không mở trong app thật vì chưa có lệnh gắn lại. Màn Wiki, Timeline thật có sau thì thêm một dòng ở bảng nơi đến.
+- **Ghi** `lib_review_resolve` với `expected_state` là tình trạng đang thấy. Hiện ngay, gửi ngay; thông báo kèm Hoàn tác chỉ hiện **sau khi lõi trả thành công**. Hoàn tác là một lượt đổi về tình trạng cũ, `op_id` mới. Hàng biến khỏi danh sách thì focus sang hàng kế tiếp. Trong lúc gửi thì nút của hàng đó mờ. Hết hạn chờ: gửi lại cùng `op_id`.
 - **Lỗi:** `conflict.stale`: đọc lại, báo «Việc này vừa đổi ở nơi khác». `notfound.archived` ([P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md)): báo Truyện đang ở Lưu trữ, nút về Thư viện. `notfound.object`: bỏ hàng, đọc lại. Lỗi khác: hàng về như cũ, có câu lỗi.
-- **Công cụ tắt:** loại của Wiki, Timeline và mô-đun khác ẩn khi tính năng gốc của phần gửi (`source_part`) tắt ở Truyện, đọc qua `features` của ngữ cảnh; câu «còn N việc của công cụ đang tắt» tính từ `counts`. Lọc bằng `item_kinds` gửi cho lõi, không lọc sau khi đã phân trang. Loại chưa biết thì luôn hiện.
+- **Công cụ tắt:** loại của Wiki, Timeline và mô-đun khác ẩn theo cột «Ẩn khi tắt», đọc qua `features` của ngữ cảnh; câu «còn N việc của công cụ đang tắt» tính từ `counts`. Lọc bằng `item_kinds` gửi cho lõi, không lọc sau khi đã phân trang. Loại chưa biết thì luôn hiện. Lõi chỉ nhận danh sách **lấy**, không nhận danh sách bỏ: không có loại nào cần ẩn thì gửi `item_kinds` trống; có thì đọc trước một lượt `limit: 1` để lấy `counts`, rồi gửi mọi loại có trong `counts` trừ loại cần ẩn. Câu «còn N việc…» chỉ hiện ở «Đang mở».
 - **Lối vào:** `id: "review-queue"`, `place: "story"`, tuyến `#/p/review-queue?story=<story_id>`, liên kết ở trang Truyện qua cơ chế của [P-E09](P-E09-noi-trang-tien-do.md) (chưa có thì phiếu này tạo đúng như Hợp đồng ở đó, bên gộp sau lấy `main`). Không gắn khóa tính năng: việc nền vẫn có khi mọi công cụ tắt. Liên kết chưa ghi số việc.
 - Bộ lọc nhớ trong phiên như P-B81, nhưng **theo từng Truyện**; đổi kho thì quên.
 - Màn `review-source` không đăng ký ở app thật. Bản mẫu còn xem được với ID `review-queue-sample`; ca của P-B81 chỉ đổi đường dẫn.
@@ -86,9 +87,10 @@ Tác giả vừa nhập một gói thiếu hai hồ sơ Dùng chung, và trướ
 - [ ] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi; tải lại trang giữa các bước.
 - [ ] Mỗi `item_kind` của danh mục có một hàng đọc được bằng tiếng Việt; thêm một loại bịa và một loại có `payload` trống.
 - [ ] 60 việc: trang 3 đúng việc, không lặp; bỏ qua việc cuối cùng của trang 3 thì về trang 2.
-- [ ] 450 việc: nhảy thẳng trang cuối gọi đúng ba lượt đọc.
+- [ ] 450 việc: nhảy thẳng trang cuối gọi đúng ba lượt đọc; có công cụ tắt thì bốn.
 - [ ] Bỏ qua, Hoàn tác, Đánh dấu xong, Mở lại; việc «Nguồn đã đổi» chỉ đóng được.
 - [ ] Bốn nhánh lỗi ở Hợp đồng; hết hạn chờ khi lõi đã ghi.
+- [ ] Tắt Lịch, bật Timeline: chỉ việc của Lịch ẩn; loại bịa vẫn hiện.
 - [ ] Tắt Wiki: việc Wiki ẩn, trang vẫn đủ 24, câu báo đúng số.
 - [ ] Hai Truyện: bộ lọc của Truyện này không áp sang Truyện kia.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.

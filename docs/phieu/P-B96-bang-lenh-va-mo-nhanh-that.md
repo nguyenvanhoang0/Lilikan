@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B96`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B96`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 22–50 | 22–50 | 97 |
-| 2 | `app/src/lib/features/command-palette/commands.ts` | dòng 1–141 | 1–141 | 528 |
+| 2 | `app/src/lib/features/command-palette/commands.ts` | dòng 1–141 | 1–141 | 548 |
 | 3 | `app/src/lib/features/command-palette/palette.ts` | dòng 1–75 | 1–75 | 249 |
-| 4 | `app/src/lib/features/command-palette/CommandPaletteSample.svelte` | dòng 25–130 | 25–130 | 386 |
+| 4 | `app/src/lib/features/command-palette/CommandPaletteSample.svelte` | dòng 25–130 | 25–130 | 368 |
 | 5 | `docs/phieu/P-B83-bang-lenh-va-mo-nhanh.md` | dòng 38–54 | 38–54 | 601 |
 | 6 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 285–330 | 285–330 | 82 |
 | 7 | `app/src/lib/features/command-palette/labels.ts` | dòng 1–60 | 1–60 | 184 |
 | 8 | `app/src/lib/editor/format-items.ts` | dòng 5–167 | 5–167 | 447 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 69–105 | 69–105 | 171 |
-| 10 | `app/src/lib/shell/registry.ts` | dòng 16–35 | 16–35 | 89 |
+| 10 | `app/src/lib/shell/registry.ts` | dòng 16–35 | 16–35 | 108 |
 
 TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 

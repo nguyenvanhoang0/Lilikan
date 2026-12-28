@@ -17,7 +17,7 @@
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–71 | 40–71 | 77 |
 | 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 29–43 | 29–43 | 58 |
 | 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 185–232 | 185–232 | 100 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 258 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 252 |
 
 TL điền lại mục lục khi P-B52 gộp.
 
