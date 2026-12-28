@@ -133,7 +133,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Tab và khung, Bảng lệnh, xuất Markdown, Kiểm tra | P-B95, P-B96, P-B97; nối Kiểm tra (màn P-B98) chưa viết | P-B95; kho chỉ đọc thì «Bỏ qua» mờ như «Gắn» |
 | Tạo Quyển, dời Chương | P-E02, P-E08 (số Chương báo trước, Quyển còn lại) | — |
 | Gom Chương, nhãn Chương | P-E11 | — |
-| Xóa, Lưu trữ, khôi phục | chưa viết | P-A74 (ba lệnh); màn P-B80, P-A66 đã gộp |
+| Xóa, Lưu trữ, khôi phục | chưa viết | P-A74 (ba lệnh), màn P-B80, P-A66 đã gộp. Lưu trữ cả Quyển: lõi đang ghi cùng một số cho các Chương đi cùng (ví dụ 4, 5, 6 thành 4, 4, 4); chờ chủ dự án chốt cách đánh số rồi phiếu nối sửa |
 | Cài đặt giao diện | P-E03 | khóa cho sáu thiết lập còn lại và phím (TL) |
 | Cảnh ở nơi viết, danh sách Timeline | P-B48, P-E01 | P-B95 cho P-B48 |
 | Tab Timeline và Arc | P-E19 (trang riêng; vào tab Soạn thảo sau P-B95) | — |

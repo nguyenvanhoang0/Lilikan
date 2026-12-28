@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Ý tưởng của Thư viện; phiếu nối nơi dùng, Ghi ý nhanh và Duyệt nhanh (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B68](P-B68-trang-y-tuong.md). Mười lệnh `idea_*` đã có từ [P-B41](P-B41-lenh-tauri-y-tuong.md), chưa màn nào gọi; chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #885, chủ dự án đồng ý 21:22: cờ tính năng và kho chỉ đọc lấy từ P-C26, tìm trên mọi phạm vi, tên thẻ gộp ở trang đầu, ý cũ không có Doc.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #885 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #885 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) #911, [P-B68](P-B68-trang-y-tuong.md) #774, [P-B41](P-B41-lenh-tauri-y-tuong.md), [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối nơi dùng của ý tưởng (dự kiến)
 
 ## Mục lục đọc
@@ -82,6 +82,7 @@ Trong app thật, tác giả mở Thư viện › Ý tưởng, bấm «Ghi ý»,
 - [x] Ý tưởng tắt; kho chỉ đọc; kho chưa có ý; Truyện ở Lưu trữ.
 - [x] Trong app thật không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp 28/12 17:37: PR #936 đã duyệt, CI xanh, bằng chứng ở Bàn giao và báo cáo duyệt.
 - [ ] **Người kiểm:** ghi, sửa, lưu trữ một ý trên Windows bằng Unikey. (chờ người kiểm)
 - [ ] **Người kiểm:** tìm «mai cheo» trong app thật sau khi P-B87 gộp. (chờ người kiểm)
 
@@ -101,3 +102,5 @@ Nơi dùng, đổi tên và bỏ thẻ (tên lệnh đã có, phiếu nối sau)
 ### Chỗ lệch bản sao
 
 A26 `1798123671-83e7` dùng số trang, bản nối dùng «Hiện thêm» theo con trỏ. Cột chi tiết ngang 360 px theo P-B68. Chỉ hiện số nơi dùng, bỏ lệnh chưa nối, thêm vòng đời và Lưu trữ theo hợp đồng.
+
+**Đóng phiếu (TL, 28/12):** PR #936 đã gộp vào `main`, chủ dự án cho gộp 28/12 17:37. Duyệt vòng 2 xác nhận lỗi vòng 1 đã sửa, chỉ còn chờ CI Windows; CI sau đó xanh. Còn hai ô Người kiểm trên Windows, ô tìm chờ P-B87.

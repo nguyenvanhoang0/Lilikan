@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Hành trình viết; thanh trạng thái khi nối (dự kiến).
 - **Bản sửa của** Không có. Hộp đã vẽ ở [P-B72](P-B72-hanh-trinh-viet.md), lõi có từ [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md); mười một tên lệnh đã có ở #871; chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #893, chủ dự án đồng ý 21:22: mã lỗi ghim khớp lõi, lần hẹn trùng số chỉ ẩn trên màn, dấu của độ lệch múi giờ. Sửa 28/12 (TL) theo mô phỏng #950 và báo cáo 28/12 01:30, chủ dự án đồng ý 28/12 07:37: lượt tạo chưa rõ kết quả, dòng hôm nay theo bộ lọc, nhiều mục tiêu ngày, lỗi đọc riêng.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #950 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #950 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B49](P-B49-noi-hanh-trinh-viet.md) đã gộp #939); **Mở khóa** phiếu Mục tiêu theo kỳ mức Nâng cao (dự kiến)
 
 ## Mục lục đọc
@@ -97,3 +97,5 @@ Mức Nâng cao (Đo theo, Mỗi, Phạm vi); danh sách mục tiêu; số ở t
 - **Tiêu hao** Hạn mức 5 giờ không hiện trước → không hiện sau. 2 phiên, không có số đo đỉnh ngữ cảnh.
 
 **Câu hỏi cho chủ dự án** Không còn. Đã chốt giữ lời dẫn sang Phiên.
+
+**Đóng phiếu (TL, 28/12):** PR #968 đã gộp vào `main`, chủ dự án cho gộp 28/12 17:29. Còn ô Người kiểm trên Windows.

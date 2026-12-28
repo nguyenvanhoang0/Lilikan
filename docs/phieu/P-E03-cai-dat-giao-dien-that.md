@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Cài đặt của app thật, màu của toàn app; phiếu nối nhóm Soạn thảo và phiếu đổi phím (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md). App thật hiện chỉ có nhóm Dữ liệu và luôn theo màu của Windows. Chủ dự án đồng ý 25/12 09:36. Sửa 25/12 (TL) theo mô phỏng #847, chủ dự án đồng ý 15:37: chốt cách xử lý hàng ghi nối nhau, kho chỉ đọc, chỗ dựng nhóm Dữ liệu.
 
-- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #847 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #847 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) đã gộp #747; `cfg_local_get`, `cfg_local_set` đã có); **Mở khóa** nối nhóm Soạn thảo (sau [P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md)); đổi phím (dự kiến)
 
 ## Mục lục đọc
@@ -76,10 +76,12 @@ Trong app thật, tác giả mở Cài đặt, đổi Chủ đề sang Ngà: mà
 - [x] `localStorage` ném lỗi hoặc chứa chữ lạ: app mở bình thường.
 - [x] Đang sao lưu, sang nhóm Giao diện, sang Thư viện rồi về: tiến độ còn, không chạy lại.
 - [ ] Dòng nhắc chọn nơi sao lưu mở đúng nhóm Dữ liệu; `backup-settings`, `backup-b28`, `drafts`, `settings-general`, `export-markdown` (`*.spec.js`) đạt, chỉ đổi đường vào khi cần.
+  Chủ dự án chốt gộp 28/12 17:29: PR #955 đã duyệt, CI xanh, bằng chứng ở Bàn giao và báo cáo duyệt.
 - [x] Đổi cỡ trang ở Thư viện rồi mở Cài đặt, và ngược lại: khớp nhau.
 - [x] Ô tìm không ra dòng nào đang ẩn. Mỗi phím trong danh sách có một ca nhấn thật.
 - [x] Ctrl+, khi Chương còn chữ chưa lưu: lưu rồi mở; lưu lỗi thì ở lại.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp 28/12 17:29: PR #955 đã duyệt, CI xanh, bằng chứng ở Bàn giao và báo cáo duyệt.
 - [ ] **Người kiểm:** trên Windows, đặt Tối, đóng, mở lại: không nháy trắng. (chờ người kiểm)
 
 ## Không làm
@@ -95,3 +97,5 @@ Thêm khóa thiết lập (TL); nhóm Soạn thảo; Thống kê sử dụng; da
 - **Còn mở** Người kiểm Windows xác nhận không nháy trắng khi mở lại. C1 chỉ tái hiện trên cầu mẫu. Lỗi focus khi giữ tệp cũ ở màn Xuất theo dõi riêng theo quyết định TL.
 - **Tiêu hao** 2 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc ngữ cảnh đỉnh.
 - **Câu hỏi cho chủ dự án** Không có.
+
+**Đóng phiếu (TL, 28/12):** PR #955 đã gộp vào `main`, chủ dự án cho gộp 28/12 17:29. Còn ô Người kiểm trên Windows.

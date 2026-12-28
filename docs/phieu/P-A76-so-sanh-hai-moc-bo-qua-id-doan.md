@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `ver_compare`; màn so sánh của [P-B82](P-B82-cot-phien-ban-va-so-sanh.md); phiếu nối cột Phiên bản (dự kiến).
 - **Bản sửa của** Không có. [P-A08](P-A08-don-lich-su-va-so-sanh.md). Báo cáo định kì 28/12 03:30 mục 1: việc này được dặn ở Bàn giao [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) và ở 15 §4 nhưng chưa phiếu nào nhận. Chủ dự án đồng ý 28/12 08:38.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A08](P-A08-don-lich-su-va-so-sanh.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) đã gộp); **Mở khóa** phiếu nối cột Phiên bản (dự kiến, cùng P-B56)
 
 ## Mục lục đọc
@@ -80,6 +80,7 @@ Hiện `ver_compare` xếp mọi đoạn vừa được cấp ID vào `changed`,
 - [x] Bộ thử của P-A08, P-B82 đạt; ca cũ chỉ thêm trường `unchanged`.
 - [x] Số đo so sánh hai mốc 3.000 đoạn trước và sau khi sửa ghi ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `pnpm` (lint, check), Node và `versions.spec.js` đạt; CI xanh. (cục bộ đạt; chờ CI)
+  Chủ dự án chốt gộp 28/12 17:29: PR #967 đã duyệt, CI xanh, bằng chứng ở Bàn giao và báo cáo duyệt.
 
 ## Không làm
 
@@ -95,3 +96,5 @@ Nối cột Phiên bản và trang so sánh thật; năm lệnh `ver_*` (P-B56);
 - **Kiểm:** `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` đạt (không đổi Rust vòng này; `cargo test` trên `c57f7ae` đã xanh 8/8 CI, chạy lại trên CI). `app`: `versions.test.js` 18/18, `check` 0 lỗi, `lint`, `format:check` đạt; `versions.spec.js` 28/29 khi chạy song song clippy, chạy lại riêng ca 1 đạt 1/1. Python: `kiem_tra.py` 2424/0, `kiem_hop_dong.py` 556/0, `check_boundaries.py` 375/0, `check_generated_ts.py` khớp, `check_phieu_doc.py` 317/0.
 - **Câu hỏi mở:** (1) `content_key` đã chốt giữ nguyên. (2) PR #907 (P-B56) mở song song — bên gộp sau lấy `main`, sinh lại kiểu TS. (3) Kết luận C đã đóng #966, giữ #967; chờ chủ dự án giao người duyệt phần đổi thêm sau `c57f7ae`.
 - **Tiêu hao:** Không đo được % (Antigravity) · 3 phiên.
+
+**Đóng phiếu (TL, 28/12):** PR #967 đã gộp vào `main`, chủ dự án cho gộp 28/12 17:29.
