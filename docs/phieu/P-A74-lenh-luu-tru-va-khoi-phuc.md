@@ -129,4 +129,4 @@ B1 giữ ba bất biến. Không dời tiếp thì hoàn tác được. Dời sa
 
 **Câu hỏi cho chủ dự án** Không còn.
 
-**Đóng phiếu (TL, 28/12):** PR #933 đã gộp vào `main`, chủ dự án cho gộp 28/12 17:29. Câu còn mở của lượt duyệt vòng 2: lưu trữ cả Quyển thì các Chương đi cùng hiện cùng một số; chờ chủ dự án chốt, phiếu nối màn Lưu trữ làm.
+**Đóng phiếu (TL, 28/12):** PR #933 đã gộp vào `main`, chủ dự án cho gộp 28/12 17:29. Câu còn mở của lượt duyệt vòng 2: lưu trữ cả Quyển thì các Chương đi cùng hiện cùng một số; chủ dự án chốt 28/12 19:41: hiện đúng số từng Chương, phiếu nối màn Lưu trữ làm.

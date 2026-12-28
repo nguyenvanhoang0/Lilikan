@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** giao diện đợt 4 (8A-8 Quan hệ, 8B-8 Lịch, 8C-8 Mệnh đề, 9-7 Wiki × Timeline) dựng trên cầu mẫu; mẫu «Mùa gió chướng» ở `app/src/lib/samples/`; [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md) §1, §3 hàng 4-D.
 - **Bản sửa của** Không có. Phiếu 4-D của Kế hoạch đợt 4, viết 21/12 theo lệnh chủ dự án 16:37. Khuôn [P-D06](P-D06-du-lieu-mau-dot-3.md). Sửa 24/12 (TL) theo mô phỏng #712, chủ dự án đồng ý 08:26: biên dữ kiện theo Chương, quan hệ Lưu trữ là quan hệ thứ năm, bảy cảnh có giờ, nêu rõ hồ sơ và thuộc tính; phần cấp bậc, kỹ năng, nơi chốn tách sang P-D08.
 
-- **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #712 đã duyệt 24/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #712 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md) (`m06_prop/0002`), [P-M42](P-M42-quan-he-truc-tiep.md) (`m03_rel/0003`, loại mẫu), [P-M43](P-M43-ddl-du-kien-theo-moc-bo-sung.md) (`m07_moc/0002`), [P-M46](P-M46-lich-hu-cau-co-ban.md) (`m05_cal/0002`, quy đổi) đều đã gộp); **Mở khóa** [P-D08](P-D08-du-lieu-mau-the-gioi-dot-4.md); dựng 8B-8, 8C-8, 9-7 trên cầu mẫu
 
 ## Mục lục đọc
@@ -66,6 +66,7 @@ MHT-02.
 - [x] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có, thử ở **từng** bảng mới, và khi sửa `start_world_min` hoặc giờ cuối của một cảnh lệch 1 phút.
 - [x] Bộ thử dữ liệu kiểm: mọi biên dữ kiện là Chương có trong mẫu; hai người giữ Đèn bão cùng phủ một Chương; cảnh hồi tưởng sớm hơn cảnh liền trước; tên cột từng bảng mới khớp DDL sau migration.
 - [ ] `pnpm` lint, check, test và bốn lệnh kiểm ở `AGENTS.md` đạt, CI xanh. (Cục bộ đã đạt phần dưới; chờ CI và Playwright.)
+  Chủ dự án chốt gộp 28/12 19:41: PR #986 đã duyệt, CI xanh, bằng chứng ở Bàn giao và báo cáo duyệt.
 
 ## Không làm
 
@@ -86,3 +87,4 @@ Cầu mẫu cho lệnh (thuộc phiếu giao diện); suy ra quan hệ, gia ph�
 
 **Câu hỏi cho chủ dự án** Không có.
 
+**Đóng phiếu (TL, 28/12):** PR #986 đã gộp vào `main`, chủ dự án cho gộp 28/12 19:41.
