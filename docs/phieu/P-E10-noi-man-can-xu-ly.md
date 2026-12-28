@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện; mọi mô-đun gửi việc về Cần xử lý.
 - **Bản sửa của** Không có. Phiếu nối của [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md). Lõi đang ghi việc thật (hồ sơ đã xóa còn chỗ trỏ, cảnh mất chỗ gắn, tham chiếu thiếu sau khi nhập gói, dời mốc) nhưng app thật chưa có chỗ xem. Chủ dự án đồng ý viết 26/12 18:24. Sửa 28/12 (TL) theo mô phỏng #951, chủ dự án đồng ý 28/12 07:37: cột «Ẩn khi tắt», lượt đọc thêm khi có công cụ tắt, `doc_id` của Chương, lúc hiện Hoàn tác.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #951 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #951 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A73](P-A73-danh-dau-viec-cua-truyen-luu-tru.md) #934, [P-B81](P-B81-can-xu-ly-va-gan-lai-neo.md), [P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-B97](P-B97-xuat-markdown-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -80,7 +80,7 @@ Tác giả vừa nhập một gói thiếu hai hồ sơ Dùng chung, và trướ
 - [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
 - [x] Đọc, phân trang, ánh xạ nguồn và chữ
 - [x] Ghi, Hoàn tác, lỗi, lối vào
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
@@ -102,4 +102,11 @@ Gắn lại đoạn, điền giờ cho cảnh, các màn đích của Wiki và T
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 12/12 mục bước + 14/14 mục phiếu**, ma-ts 1/1. Đọc thêm A26, README thiết kế và mẫu nợ hình để đối chiếu khối, SO_HUU và mẫu PR để bàn giao. Xem #951 và trả lời TL, bảng lệnh/lỗi, tham số lưu. Mở thêm phần vẽ ReviewQueue/Row để dùng chung, App, StoryPage, registry, router, sample-commands, scope-features và autosave để xác định vòng nạp màn, giữ lệnh và hạn chờ.
+- **Đã xong** Lối từ Truyện, lọc trước khi phân trang, 18 loại và loại lạ, đi tới Chương, Doc, Quyển, ghi và Hoàn tác. Bộ lọc riêng từng Truyện, xóa khi đổi kho. Bản mẫu dùng `review-queue-sample`.
+- **Payload** Đối chiếu `n2_library/review.rs`, `m04_tl/exchange/incoming.rs` và SQL đọc đích ở `review_commands.rs`. Neo cảnh trống hoặc mảng chỗ gắn (ngữ cảnh, cảnh, phần cảnh, vai trò). Wiki có thuộc tính và hồ sơ đã xóa/ngoài gói, Dùng chung có đối tượng và loại, mốc có dữ kiện, thuộc tính, lý do, lượt có mã lượt và lý do mất cảnh. Chỉ đếm chỗ gắn nhận diện được. Loại còn lại chưa thấy nơi ghi số chỗ.
+- **Chỗ lệch bản sao** A26 `1798123671-83e7`. Theo phiếu, liên kết không số, bỏ lọc Quyển, Mọi tình trạng, hướng dẫn và hộp gắn lại. Cột cuối 144/192 thay 150/190 px theo token P-B81. [Ảnh](../../app/tests/screenshots/P-E10/) và [nợ hình](../phat-trien/no-hinh/P-E10.md).
+- **Kiểm** Rust fmt, clippy và test (2.996 đạt, 7 bỏ qua), SQLite 2.424, hợp đồng 556, tools/check_*, pnpm check, lint, format:check, build, Node 410 và Playwright P-E10 30 ca. Dùng Chromium hệ thống vì CDN trả 403, bộ công cụ workspace vì thiếu sudo. Ca giữ sau commit kiểm cùng op_id và phản hồi muộn. CI Linux bắt lỗi phép đo thẻ rỗng, đã sửa theo chiều rộng khả dụng, tối đa 620 px.
+- **Còn mở** Người kiểm Windows, duyệt hình và CI trên #971.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức 5 giờ trước → sau hay đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Hai tham chiếu Dùng chung cùng trỏ Truyện có thể trùng chữ vì chỉ có ID và loại. Có cần bổ sung tên đối tượng thiếu ở hợp đồng sau này?
