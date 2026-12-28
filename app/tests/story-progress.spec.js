@@ -64,6 +64,28 @@ test("TL · Cần xử lý đứng trước Tiến độ, mỗi liên kết mộ
     "Hành trình viết",
   ]);
 });
+// Lõi từ chối đọc công cụ khi chưa mở kho; cầu mẫu vẫn trả lời nên ca này kiểm thứ tự gọi.
+test("TL · tải lại ở trang Truyện chỉ đọc công cụ sau khi kho mở", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    globalThis.lilikanSample.faults.push({
+      command: "vaultOpen",
+      callNumber: 1,
+      hold: true,
+    });
+  });
+  await page.goto("/#/story/" + story);
+  await expect.poll(() => ipc(page).held()).toHaveLength(1);
+  const reads = async () =>
+    (await ipc(page).calls()).filter((c) => c.command === "cfgScopeGet");
+  expect(await reads()).toEqual([]);
+  await ipc(page).release("vaultOpen", 1);
+  await expect(
+    page.getByRole("link", { name: "Tiến độ", exact: true }),
+  ).toBeVisible();
+  expect(await reads()).toHaveLength(1);
+});
 for (const [state, fault] of [
   ["tắt", { patch: { features: { "lib.pub": { value: false } } } }],
   ["đọc lỗi", { code: "db.busy" }],

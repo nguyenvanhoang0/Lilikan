@@ -122,7 +122,7 @@ Lịch đăng; đổi tên, đổi mặc định, xóa nơi đăng; nhãn Chươ
 1. Hộp đang lưu giữ tên và ID. Chưa rõ kết quả thì khóa tên. Chỉ đọc lại khi việc ghi đã thành công mà tải lỗi.
 2. Chưa rõ A thì giữ ID A, nêu B chưa gửi, chặn đổi Truyện và kho. Đối chiếu đúng mốc hoặc lần đăng sau xung đột. Đọc lại có hạn chờ. Ghi lỗi thì đóng lần đầu ở lại, lần hai cho đóng.
 
-**Nối `main` sau #1072 (Quyết định TL 28/12 22:45 UTC)** Bỏ cách tính liên kết riêng ở `StoryPage.svelte` và `App.svelte`, dùng `storyLinks` của P-E10; `registry.ts` giữ một trường `feature`. Cần xử lý `order` 30, Tiến độ 40. Ba ca `TL ·` trong `story-progress.spec.js`: thứ tự liên kết, `lib.pub` tắt, đọc công cụ lỗi. Cả ba đỏ khi trả `order` về 30 hoặc bỏ điều kiện lọc ở `App.svelte`.
+**Nối `main` sau #1072 (Quyết định TL 28/12 22:45 UTC)** Bỏ cách tính liên kết riêng ở `StoryPage.svelte` và `App.svelte`, dùng `storyLinks` của P-E10; `registry.ts` giữ một trường `feature`. Cần xử lý `order` 30, Tiến độ 40. Ba ca `TL ·` trong `story-progress.spec.js`: thứ tự liên kết, `lib.pub` tắt, đọc công cụ lỗi. Cả ba đỏ khi trả `order` về 30 hoặc bỏ điều kiện lọc ở `App.svelte`. Sửa thêm một dòng ở `App.svelte`: tải lại tại trang Truyện từng đọc công cụ trước khi kho mở, kho chưa có nơi lưu thì mất liên kết Tiến độ; ca «tải lại ở trang Truyện» đỏ trên mã cũ.
 
 **Kiểm** Trong app, `pnpm exec playwright test tests/story-progress.spec.js -g 'R1 ·|R2 ·'` trên mã cũ mất hộp khi Escape và ×, hai ca giữ đọc quá 18 giây chưa đóng. Sau sửa, 54/54 ca hai màn đạt qua các lượt. Rust fmt, Clippy, cargo test, SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, build và Node đạt qua các lượt. Debug 5 và 3.000 Chương cùng 84 SELECT, 24 ms và 5,49 s.
 

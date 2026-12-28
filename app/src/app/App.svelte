@@ -317,7 +317,8 @@
   const storyViews = realFeatureViews("story");
   let storyLinks = $state.raw<typeof storyViews>([]);
   $effect(() => {
-    if (route.page !== "story") return;
+    // Lõi từ chối đọc khi kho chưa mở, và kho không có nơi lưu thì không có thay đổi nào để đọc lại.
+    if (route.page !== "story" || phase !== "ready") return;
     const id = route.storyId;
     const keys = storyViews.flatMap((v) => (v.feature ? [v.feature] : []));
     storyLinks = storyViews.filter((v) => !v.feature);
