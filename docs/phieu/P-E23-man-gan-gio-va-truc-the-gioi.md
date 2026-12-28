@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
 - **Ảnh hưởng đến** ⋯ › Gắn thời gian… của cảnh; việc Thiếu giờ ở Cần xử lý; phiếu nối lệnh lịch về sau.
-- **Bản sửa của** Không có. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Nửa sau của hàng 8B-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Theo chốt của chủ dự án 28/12 16:34 về giờ của cảnh.
+- **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1029](https://github.com/nguyenvanhoang0/Lilikan/pull/1029). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Nửa sau của hàng 8B-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Theo chốt của chủ dự án 28/12 16:34 về giờ của cảnh.
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1029 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md) đã gộp); **Mở khóa** nối màn Lịch (dự kiến)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 6.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E23`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E23`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,13 +17,13 @@
 | 2 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 63–121 | 63–121 | 434 |
 | 3 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 192–248 | 192–248 | 482 |
 | 4 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1398–1456 | 1398–1456 | 2.345 |
-| 5 | `docs/thiet-ke/bang/A25-Timeline-va-thoi-gian.dc.html` | dòng 456–461 | 456–461 | 1.456 |
-| 6 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 42–84 | 42–84 | 1.130 |
-| 7 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 18–40 | 18–40 | 105 |
+| 5 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 42–84 | 42–84 | 1.130 |
+| 6 | `docs/thiet-ke/bang/A25-Timeline-va-thoi-gian.dc.html` | dòng 446–453 | 446–453 | 214 |
+| 7 | `app/src/lib/shell/view-state.ts` | dòng 1–30 | 1–30 | 100 |
 
 ## Mục tiêu
 
-Ở «Mùa gió chướng», cảnh «Đèn tắt bên sông» chưa có giờ. Tác giả mở Gắn thời gian…, nhập đầu theo lịch Âm dương, để trống cuối và đọc được «Cuối lấy từ đầu cảnh sau». Trên trục thời gian thế giới, cảnh hồi tưởng «Chuyện cũ trong quán» đứng trước cảnh kể liền trước nó, số thứ tự kể vẫn hiện trong chấm.
+Ở «Mùa gió chướng», cảnh «Đèn tắt bên sông» chưa có giờ. Tác giả mở Gắn thời gian…, nhập đầu theo lịch Âm dương, để trống cuối và đọc được «Cuối lấy từ đầu cảnh sau». Ví dụ đầu «ngày 13 tháng 10 năm 1, 22:00» là phút 400.200, cuối lấy 400.620. Trên trục thời gian thế giới, cảnh hồi tưởng «Chuyện cũ trong quán» đứng trước cảnh kể liền trước nó, số thứ tự kể vẫn hiện trong chấm.
 
 ## Phạm vi sửa
 
@@ -37,13 +37,14 @@ A25 mục 1–2 cho hộp gọn; A16 mục 3–4 cho các ô nhập và trục (
 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `world-time` (`tab`), nhận `?scene=<id>` để mở thẳng hộp của một cảnh. Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `world_time.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm trong `sample.ts`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
-- **Hộp Gắn thời gian:** Đầu, Cuối. Mỗi mốc chọn «Thời gian thế giới» (mặc định) hoặc một lịch của Truyện; lịch chỉ có khi `tl.cal` bật, `tl.world` luôn được khi một trong hai bật. Thời gian thế giới nhập bằng ngày, giờ, phút tính từ mốc 0, chữ hiện «ngày 276, 10 giờ», không bắt tác giả đọc số phút. Ngày đếm từ 1 như lịch: phút 0 là ngày 1, 0 giờ; phút 1.440 là ngày 2. Trước mốc 0 ghi «trước mốc 0: 3 ngày 2 giờ» và nhập được bằng nút «Trước mốc 0». Theo lịch thì mỗi bậc một ô.
-- **Cuối để trống:** nói rõ kết quả: lấy đầu cảnh sau (nêu tên và giờ), hoặc vì sao không lấy được, theo `end_reason` của P-M89: cảnh sau chưa có giờ, sớm hơn, quá xa, không có cảnh sau. Cảnh dự kiến thì nói «Cảnh chưa có bản văn nên chưa lấy được giờ cuối». Cuối trước đầu thì cảnh báo, vẫn cho lưu như lõi.
+- **Hộp Gắn thời gian:** Đầu, Cuối. Mỗi mốc chọn «Thời gian thế giới» (mặc định) hoặc một lịch của Truyện; lịch chỉ có khi `tl.cal` bật, `tl.world` luôn được khi một trong hai bật. Thời gian thế giới nhập bằng ngày, giờ, phút tính từ mốc 0, chữ hiện «ngày 276, 22 giờ», không bắt tác giả đọc số phút. Ngày đếm từ 1 như lịch: phút 0 là ngày 1, 0 giờ; phút 1.440 là ngày 2. Trước mốc 0 ghi «trước mốc 0: 3 ngày 2 giờ» và nhập được bằng nút «Trước mốc 0». Theo lịch thì mỗi bậc một ô. Đổi cách ghi giữa hai loại giữ nguyên phút đã nhập.
+- **Cuối để trống:** kết quả hiện ngay khi nhập đầu, chưa cần lưu; app thật hỏi lõi bằng hàm xem trước của P-M89, trong mẫu `sample.ts` giữ phép suy này. Không vẽ khối đặt ngưỡng của A16 mục 3, ghi Chỗ lệch; mẫu đặt sẵn một ngưỡng.
+- Câu hiện ra nói rõ kết quả: lấy đầu cảnh sau (nêu tên và giờ), hoặc vì sao không lấy được, theo `end_reason` của P-M89: cảnh sau chưa có giờ, sớm hơn, quá xa, không có cảnh sau. Cảnh dự kiến thì nói «Cảnh chưa có bản văn nên chưa lấy được giờ cuối». Cuối trước đầu thì cảnh báo, vẫn cho lưu như lõi.
 - **Xóa giờ** là một nút trong hộp, có Hoàn tác. Có cuối thì phải có đầu.
-- **Trục thời gian thế giới:** chấm theo giờ đầu, số trong chấm là thứ tự kể; cảnh có cuối thì có thanh; cảnh trùng giờ xếp chồng và đếm được. Hiện theo thời gian thế giới hoặc theo một lịch. Khoảng cách đều hoặc theo tỉ lệ. Cảnh chưa có giờ nằm ở «Chưa đặt được lên trục», bấm là mở hộp.
+- **Trục thời gian thế giới:** chấm theo giờ đầu, số trong chấm là thứ tự kể; cảnh có cuối thì có thanh; cảnh trùng giờ xếp chồng và đếm được. Hiện theo thời gian thế giới hoặc theo một lịch. Khoảng cách đều (mặc định) hoặc theo tỉ lệ; ở tỉ lệ thật các chấm chạm nhau thì gộp thành một chấm có số đếm, phóng to thì tách. Cảnh chưa có giờ nằm ở «Chưa đặt được lên trục», bấm là mở hộp.
 - Trục là vùng kéo hai chiều được, có nút phóng to, thu nhỏ; bàn phím ← → đi theo giờ, Enter mở hộp. Cùng dữ liệu có dạng danh sách cho trình đọc màn hình.
-- Quy đổi trong bản mẫu là bảng tính sẵn cho các mốc dùng tới, khớp `start_world_min` của P-D07. Tám cảnh của P-D07 đều là dự kiến, mà lõi chỉ suy cuối giữa các cảnh đã có bản văn: `sample.ts` dựng một mạch kể riêng, đặt các cảnh ở Mục tiêu là đã có bản văn, giữ một cảnh dự kiến, và ghi rõ điều đó; không viết lại bộ quy đổi của lõi. Giá trị nhập ngoài bảng thì mẫu báo «Bản mẫu chỉ có lịch Âm dương năm 1–3», ghi vào Bàn giao.
-- **Tình huống** (`?state=`): `first` (chưa cảnh nào có giờ), `loading`, `read_only`, `off` (tắt cả hai công tắc: xem được, không gắn được), `no_timeline` (Timeline tắt: giờ đã gắn vẫn xem được, không gắn, không suy cuối), `many` (3.000 cảnh). `?case=world_only`: lịch tắt, chỉ còn thời gian thế giới.
+- Quy đổi trong bản mẫu là bảng ngày đầu của 37 tháng Âm dương năm 1–3 cộng phép nhân ngày, giờ, phút, khớp `start_world_min` của P-D07. Tám cảnh của P-D07 đều là dự kiến, mà lõi chỉ suy cuối giữa các cảnh đã có bản văn: `sample.ts` dựng một mạch kể riêng, đặt các cảnh ở Mục tiêu là đã có bản văn, giữ một cảnh dự kiến, và ghi rõ điều đó; không viết lại bộ quy đổi của lõi. Ngày không có trong tháng thì báo dưới ô, không tràn sang tháng sau. Mẫu có thêm hai cảnh trùng giờ và một cặp quá ngưỡng. Giá trị nhập ngoài bảng thì mẫu báo «Bản mẫu chỉ có lịch Âm dương năm 1–3», ghi vào Bàn giao.
+- **Tình huống** (`?state=`): `first` (chưa cảnh nào có giờ), `loading`, `read_only`, `off` (tắt cả hai công tắc: xem được, không gắn được), `many` (3.000 cảnh). `?case=world_only`: lịch tắt, chỉ còn thời gian thế giới. `?case=no_timeline`: Timeline tắt, giờ đã gắn vẫn xem được, không gắn, không suy cuối (`VIEW_STATES` không có giá trị này).
 
 ## Điểm nối
 
@@ -64,6 +65,8 @@ A25 mục 1–2 cho hộp gọn; A16 mục 3–4 cho các ô nhập và trục (
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
+- [ ] Gắn giờ cho «Đèn tắt bên sông» xong thì cảnh trước nó («Lời hẹn ở bến») cũng hết báo và lấy cuối 400.200.
+- [ ] Ngày 30 của tháng 29 ngày báo dưới ô; hai cảnh trùng giờ đếm đủ; tỉ lệ thật với bảy cảnh vẫn bấm được từng cảnh sau khi phóng.
 - [ ] Phút 0, phút −1, phút 1.440 hiện đúng chữ.
 - [ ] Mọi câu của «Cuối để trống» và cảnh báo cuối trước đầu hiện đúng cảnh.
 - [ ] `many`: kéo và phóng không giật thấy rõ, chỉ vẽ phần đang thấy; ghi số đo.
