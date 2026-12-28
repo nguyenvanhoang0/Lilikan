@@ -3,27 +3,35 @@
      Bìa Quyển đầu trang xem và đổi được như bìa Truyện (P-B58).
      Quyển không có trong Truyện thì adapter trả `notfound.object`, hiện bằng trạng thái lỗi. -->
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import type { Chapter } from "../../types/gen/Chapter";
+  import type { ChapterId } from "../../types/gen/ChapterId";
   import type { CoverChange } from "../../types/gen/CoverChange";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
+  import type { Volume } from "../../types/gen/Volume";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import Button from "../../ui/basic/Button.svelte";
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import type {
-    DraftHome,
-    LibraryAdapter,
-    StoryDetails,
+  import {
+    objectMissing,
+    type DraftHome,
+    type LibraryAdapter,
   } from "./library-adapter";
+  import type { ChapterBlock } from "./chapter-block";
+  import { StoryReader } from "./story-reader.svelte";
   import type { DraftRef } from "./draft-moves";
   import DraftSection from "./DraftSection.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import CoverField from "./CoverField.svelte";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
+  import ChapterName from "./ChapterName.svelte";
   import { chapterCountText } from "./counts";
 
   interface Props {
@@ -32,6 +40,7 @@
     volumeId: VolumeId;
     storyHref: string;
     docHref: (target: DocTarget) => string;
+    openDoc: (target: DocTarget) => void;
     // Tạo bản thảo trong Quyển rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
     newDraft: (home: DraftHome) => void;
     // Mở hộp «Tạo Chương từ bản thảo»; `oncreated` chạy sau khi hộp đóng mà đã tạo (phiếu P-B60).
@@ -39,6 +48,11 @@
     creatingDraft: boolean;
     // Kho chỉ đọc: không đổi tên, không tạo bản thảo được.
     readOnly: boolean;
+    // Danh sách Chương có menu, Dời và thứ tự kể (phiếu P-E02); không truyền thì vẽ `ChapterList`.
+    chapterList?: Snippet<[ChapterBlock]>;
+    // Tăng khi Truyện vừa đổi từ trang khác, và cách báo ngược lại khi trang này đã gỡ.
+    version?: number;
+    onchanged?: () => void;
   }
 
   let {
@@ -47,100 +61,99 @@
     volumeId,
     storyHref,
     docHref,
+    openDoc,
     newDraft,
     draftToChapter,
     creatingDraft,
     readOnly,
+    chapterList,
+    version = 0,
+    onchanged = () => undefined,
   }: Props = $props();
 
-  interface Loaded {
-    story: StoryDetails;
-    // Số thứ tự của Quyển trong Truyện, tính từ 1.
-    number: number;
-    title: string;
-    cover: string | null;
-    chapters: Chapter[];
-    home: DraftHome;
-  }
+  const reader = new StoryReader({
+    library: () => library,
+    storyId: () => storyId,
+    version: () => version,
+    onchanged: () => onchanged(),
+    openDoc: (target) => openDoc(target),
+  });
+  const MISSING = objectMissing();
+  // Số thứ tự của Quyển trong Truyện tính từ 1; 0 là Quyển không có trong Truyện.
+  const number = $derived(
+    (reader.loaded?.story.volumes.findIndex(
+      (item) => item.volume_id === volumeId,
+    ) ?? -1) + 1,
+  );
+  const loaded = $derived(number > 0 ? reader.loaded : null);
+  const volume = $derived(loaded?.story.volumes[number - 1]);
+  const error = $derived(
+    reader.error ?? (reader.loaded && number === 0 ? MISSING : null),
+  );
+  const chapters = $derived(
+    loaded?.chapters.filter((item) => item.volume_id === volumeId) ?? [],
+  );
+  const chaptersById = $derived(
+    new Map(chapters.map((item) => [item.chapter_id, item])),
+  );
+  // Theo giá trị chứ không theo lượt đọc, để khối Bản thảo không đọc lại sau mỗi lần dời Chương.
+  const contextId = $derived(loaded?.story.context_id);
+  const home = $derived<DraftHome | null>(
+    contextId === undefined
+      ? null
+      : { context_id: contextId, volume_id: volumeId },
+  );
+  const block = $derived.by((): ChapterBlock | null =>
+    loaded === null
+      ? null
+      : {
+          ...loaded,
+          ...reader.readerOf(storyId),
+          volumeId,
+          label: t("library.volume.chapters"),
+          empty: t("library.volume.chapters_empty"),
+          readOnly,
+          name: chapterName,
+          open: (docId) => openChapter(docId),
+          focusHeading: () => chaptersHeading?.focus(),
+        },
+  );
 
-  let loaded = $state<Loaded | null>(null);
-  let error = $state<unknown>(null);
-  let attempt = $state(0);
   let backLink = $state<HTMLAnchorElement>();
+  let chaptersHeading = $state<HTMLHeadingElement>();
   // Lượt đọc lại sau khi một bản thảo thành Chương, và chỗ của dòng đó để trả focus.
   let draftsRead = $state.raw<{ focusAt: number | null }>({ focusAt: null });
 
-  async function load(story_id: StoryId, volume_id: VolumeId): Promise<Loaded> {
-    const [story, chapters] = await Promise.all([
-      library.getStory(story_id),
-      library.listChapters(story_id, { kind: "volume", volume_id }),
-    ]);
-    const index = story.volumes.findIndex(
-      (item) => item.volume_id === volume_id,
-    );
-    const volume = story.volumes[index];
-    const home = { context_id: story.context_id, volume_id };
-    return {
-      story,
-      number: index + 1,
-      title: volume?.title ?? "",
-      cover: volume?.cover_asset_id ?? null,
-      chapters,
-      home,
-    };
-  }
-
-  // Giữ trang đang hiện trong lúc đọc, để Quyển đang thu và chỗ cuộn không đổi.
+  // Giữ trang đang hiện trong lúc đọc, để chỗ cuộn không đổi.
   async function readAgain(index: number) {
-    const ids = [storyId, volumeId] as const;
-    const current = () => ids[0] === storyId && ids[1] === volumeId;
-    try {
-      const result = await load(...ids);
-      if (!current()) return;
-      loaded = result;
-      draftsRead = { focusAt: index };
-    } catch (received) {
-      if (current()) error = received;
-    }
+    await reader.readerOf(storyId).refresh();
+    draftsRead = { focusAt: index };
   }
 
-  $effect(() => {
-    const ids = [storyId, volumeId] as const;
-    void attempt;
-    let current = true;
-    loaded = null;
-    error = null;
-    load(...ids).then(
-      (result) => {
-        if (current) loaded = result;
-      },
-      (received: unknown) => {
-        if (current) error = received;
-      },
-    );
-    return () => {
-      current = false;
-    };
-  });
-
-  async function renameVolume(shown: Loaded, opId: OpId, title: string) {
-    const renamed = await library.renameVolume(
-      opId,
-      shown.story.story.story_id,
-      volumeId,
-      title,
-    );
-    shown.title = renamed.title;
+  function chapterHref(docId: DocId): string {
+    return contextId === undefined
+      ? ""
+      : docHref({ context_id: contextId, doc_id: docId });
   }
 
-  async function changeCover(shown: Loaded, opId: OpId, cover: CoverChange) {
+  function openChapter(docId: DocId) {
+    if (contextId !== undefined)
+      openDoc({ context_id: contextId, doc_id: docId });
+  }
+
+  async function renameVolume(volume: Volume, opId: OpId, title: string) {
+    const renamed = await library.renameVolume(opId, storyId, volumeId, title);
+    volume.title = renamed.title;
+  }
+
+  async function changeCover(volume: Volume, opId: OpId, cover: CoverChange) {
     const changed = await library.changeVolumeCover(
       opId,
-      shown.story.story.story_id,
+      storyId,
       volumeId,
       cover,
     );
-    shown.cover = changed.cover_asset_id;
+    volume.cover_asset_id = changed.cover_asset_id;
   }
 
   async function renameChapter(opId: OpId, chapter: Chapter, title: string) {
@@ -154,6 +167,18 @@
   }
 </script>
 
+{#snippet chapterName(chapterId: ChapterId)}
+  {@const chapter = chaptersById.get(chapterId)}
+  {#if chapter}
+    <ChapterName
+      {chapter}
+      docHref={chapterHref}
+      {readOnly}
+      onrename={renameChapter}
+    />
+  {/if}
+{/snippet}
+
 <article class="volume">
   {#if error !== null}
     <a class="back" href={storyHref} bind:this={backLink}>
@@ -162,14 +187,12 @@
     <h1>{t("library.volume.title")}</h1>
     <LoadError
       {error}
-      onretry={() => (attempt += 1)}
+      onretry={() => reader.retry()}
       focusFallback={backLink}
     />
-  {:else if loaded === null}
+  {:else if volume === undefined || loaded === null}
     <LoadingState />
   {:else}
-    {@const shown = loaded}
-    {@const contextId = loaded.story.context_id}
     <a class="back" href={storyHref}>
       {t("library.volume.back_to", {
         title: loaded.story.story.title || t("library.story.untitled"),
@@ -180,55 +203,74 @@
         {library}
         storyId={loaded.story.story.story_id}
         target={{
-          name: t("library.story.volume_label", { number: loaded.number }),
+          name: t("library.story.volume_label", { number }),
           parent: loaded.story.story.title || t("library.story.untitled"),
-          detail: loaded.title || t("library.story.volume_untitled"),
+          detail: volume.title || t("library.story.volume_untitled"),
         }}
-        assetId={loaded.cover}
+        assetId={volume.cover_asset_id}
         onchange={(opId: OpId, cover: CoverChange) =>
-          changeCover(shown, opId, cover)}
+          changeCover(volume, opId, cover)}
         {readOnly}
       />
       <div class="facts">
         <EditableTitle
           size="page"
-          value={loaded.title}
+          value={volume.title}
           untitled={t("library.story.volume_untitled")}
           {readOnly}
           onsave={(opId: OpId, title: string) =>
-            renameVolume(shown, opId, title)}
+            renameVolume(volume, opId, title)}
         />
-        <p class="muted">{chapterCountText(loaded.chapters.length)}</p>
-        <NewDraftButton
-          label={t("library.draft.new_here")}
-          busy={creatingDraft}
-          locked={readOnly}
-          onclick={() => newDraft(shown.home)}
-        />
+        <p class="muted">{chapterCountText(chapters.length)}</p>
+        <div class="actions">
+          <Button
+            label={t("library.story.new_chapter")}
+            variant="primary"
+            busy={reader.creating !== undefined}
+            disabled={readOnly}
+            onclick={() => void reader.createChapter(volumeId)}
+          />
+          <NewDraftButton
+            label={t("library.draft.new_here")}
+            busy={creatingDraft}
+            locked={readOnly}
+            onclick={() => home && newDraft(home)}
+          />
+        </div>
+        {#if reader.createError}
+          <ErrorState error={reader.createError.error} />
+        {/if}
       </div>
     </header>
     <section aria-labelledby="volume-chapters">
-      <h2 id="volume-chapters">{t("library.volume.chapters")}</h2>
-      <ChapterList
-        chapters={loaded.chapters}
-        empty={t("library.volume.chapters_empty")}
-        docHref={(docId: DocId) =>
-          docHref({ context_id: contextId, doc_id: docId })}
-        {readOnly}
-        onrename={renameChapter}
-      />
+      <h2 id="volume-chapters" tabindex="-1" bind:this={chaptersHeading}>
+        {t("library.volume.chapters")}
+      </h2>
+      {#if chapterList && block}
+        {@render chapterList(block)}
+      {:else}
+        <ChapterList
+          {chapters}
+          empty={t("library.volume.chapters_empty")}
+          docHref={chapterHref}
+          {readOnly}
+          onrename={renameChapter}
+        />
+      {/if}
     </section>
-    {#key draftsRead}
-      <DraftSection
-        {library}
-        home={loaded.home}
-        {docHref}
-        {readOnly}
-        focusAt={draftsRead.focusAt}
-        ontochapter={(draft: DraftRef, index: number) =>
-          draftToChapter(draft, () => void readAgain(index))}
-      />
-    {/key}
+    {#if home}
+      {#key draftsRead}
+        <DraftSection
+          {library}
+          {home}
+          {docHref}
+          {readOnly}
+          focusAt={draftsRead.focusAt}
+          ontochapter={(draft: DraftRef, index: number) =>
+            draftToChapter(draft, () => void readAgain(index))}
+        />
+      {/key}
+    {/if}
   {/if}
 </article>
 
@@ -258,6 +300,13 @@
     min-inline-size: 0;
   }
 
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
   h1 {
     margin: 0;
     font-size: var(--font-size-page-title);
@@ -275,7 +324,8 @@
     color: var(--color-accent);
   }
 
-  a:focus-visible {
+  a:focus-visible,
+  h2:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--focus-ring-width);
   }

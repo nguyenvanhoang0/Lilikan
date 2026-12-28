@@ -5,8 +5,10 @@
   import { onMount, tick, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
-  import type { MoveDone, MoveOutcome } from "./structure";
+  import { showToast } from "../../shell/toast";
+  import type { MoveDone, MoveFailed, MoveOutcome } from "./structure";
 
   interface Props {
     // Chữ dưới đây đều đã qua t().
@@ -22,6 +24,7 @@
     onsubmit: () => Promise<MoveOutcome>;
     // Hộp đã đóng hẳn và focus đã về nơi mở.
     onclosed: () => void;
+    // Chạy đúng một lần cho lượt đã ghi, kể cả khi màn bị gỡ trước lúc hộp đóng xong.
     ondone: (outcome: MoveDone) => void;
     first?: Snippet;
     preview: Snippet;
@@ -47,8 +50,10 @@
   let pending = $state(false);
   let root: HTMLDivElement;
   let previewBox = $state<HTMLDivElement>();
-  let closed = false;
-  let outcome: MoveDone | undefined;
+  let removed = false;
+  let outcome = $state.raw<MoveDone>();
+  let reported = false;
+  let failure = $state.raw<MoveFailed | null>(null);
 
   const second = $derived(previewing || first === undefined);
 
@@ -66,6 +71,7 @@
   }
 
   function refresh(): void {
+    failure = null;
     onrefresh();
     void focusStep();
   }
@@ -73,21 +79,30 @@
   async function submit(): Promise<void> {
     if (!ready || stale || pending) return;
     pending = true;
+    failure = null;
     let result: MoveOutcome;
     try {
       result = await onsubmit();
     } finally {
-      // Ghi hỏng thì nút bấm lại được; câu báo lỗi do phiếu nối lệnh thêm.
       pending = false;
     }
-    if (result.kind === "stale") {
-      void focusStep();
-    } else if (closed) {
-      ondone(result);
-    } else {
+    if (result.kind === "done") {
       outcome = result;
-      open = false;
+      if (removed) report();
+      else open = false;
+    } else if (removed) {
+      showToast({ message: t("structure.toast.unsaved") });
+    } else if (result.kind === "failed") {
+      failure = result;
+    } else {
+      void focusStep();
     }
+  }
+
+  function report(): void {
+    if (!outcome || reported) return;
+    reported = true;
+    ondone(outcome);
   }
 
   onMount(() => {
@@ -95,20 +110,23 @@
     // `Dialog` trả focus về nơi mở trong lượt xử lý `close`. Chờ hết lượt đó rồi mới báo và gỡ hộp, để thông báo
     // và chỗ focus kế tiếp không bị ghi đè.
     const onClose = () => {
-      closed = true;
       globalThis.setTimeout(() => {
-        // Báo trước khi gỡ: nơi dùng còn đọc Chương của hộp này.
-        if (outcome) ondone(outcome);
+        report();
         onclosed();
       });
     };
     root.addEventListener("close", onClose, true);
-    return () => root.removeEventListener("close", onClose, true);
+    const box = root;
+    return () => {
+      box.removeEventListener("close", onClose, true);
+      removed = true;
+      report();
+    };
   });
 </script>
 
 <div bind:this={root}>
-  <Dialog bind:open {title} size="preview">
+  <Dialog bind:open {title} size="preview" busy={pending}>
     <div class="content">
       {#if first}
         <ol class="steps" aria-label={t("structure.dialog.steps")}>
@@ -122,7 +140,7 @@
       {#if first && !second}
         {@render first()}
       {:else}
-        {#if stale}
+        {#if stale && !outcome}
           <div class="band" role="alert">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 4 2.5 20h19L12 4ZM12 10v4M12 17h.01" />
@@ -143,6 +161,12 @@
         >
           {@render preview()}
         </div>
+        {#if failure}
+          <ErrorState error={failure.error} />
+          {#if failure.volume_left}
+            <p class="note">{t("structure.dialog.volume_left")}</p>
+          {/if}
+        {/if}
       {/if}
     </div>
     {#snippet footer()}
@@ -150,12 +174,14 @@
         <span class="back">
           <Button
             label={t("structure.dialog.back")}
+            disabled={pending}
             onclick={() => show("first")}
           />
         </span>
       {/if}
       <Button
         label={t("structure.dialog.cancel")}
+        disabled={pending}
         onclick={() => (open = false)}
       />
       {#if second}

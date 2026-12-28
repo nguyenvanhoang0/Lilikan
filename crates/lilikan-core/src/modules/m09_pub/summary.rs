@@ -18,6 +18,8 @@ use crate::{
 pub struct Publication {
     pub publication_id: Uuid,
     pub published_utc_ms: UtcMs,
+    pub recorded_utc_ms: Option<UtcMs>,
+    pub tz_offset_min: Option<i32>,
     pub published_link: Option<String>,
     pub revisions: Option<Vec<PublishedRevision>>,
 }
@@ -46,17 +48,24 @@ const ACTIVE_CHAPTERS: &str = "
 
 // Giữ cả lần gỡ khi lần chuỗi. Chỉ nối cùng Chương và cùng giờ trong phạm vi này.
 // UNION bỏ cặp đã gặp để chuỗi vòng của gói sửa tay cũng dừng.
-const ORDERED_PUBLICATIONS: &str = "
+// ?3 trống khi N2 chọn trên mọi đích. Tách phần dư trước khi cộng độ lệch
+// để không tràn i64. Dịch phần dư lên hai ngày rồi trừ lại để SQLite chia
+// số không âm, tương đương lấy sàn ngay cả trước 1970.
+pub(super) const ORDERED_PUBLICATIONS: &str = "
     scoped_publications AS (
-        SELECT publication_id, chapter_id, published_utc_ms, published_link, record_kind, unbound, replaces_publication_id
+        SELECT publication_id, chapter_id, target_id, published_utc_ms, published_link,
+               record_kind, unbound, replaces_publication_id, recorded_utc_ms, tz_offset_min,
+               published_utc_ms / 86400000 +
+               (published_utc_ms % 86400000 + coalesce(tz_offset_min, 0) * 60000
+                + 2 * 86400000) / 86400000 - 2 AS local_day
         FROM pub_records
-        WHERE context_id = ?1 AND language_tag = ?2 AND target_id = ?3 AND edition_id IS NULL
+        WHERE context_id = ?1 AND language_tag = ?2 AND (?3 IS NULL OR target_id = ?3) AND edition_id IS NULL
           AND (?4 IS NULL OR chapter_id = ?4)
     ), same_time_replacements AS (
         SELECT child.publication_id AS child_id, parent.publication_id AS parent_id
         FROM scoped_publications child JOIN scoped_publications parent
           ON parent.publication_id = child.replaces_publication_id
-         AND parent.chapter_id = child.chapter_id AND parent.published_utc_ms = child.published_utc_ms
+         AND parent.target_id = child.target_id AND parent.chapter_id = child.chapter_id AND parent.published_utc_ms = child.published_utc_ms
     ), publication_predecessors(publication_id, predecessor_id) AS (
         SELECT child_id, parent_id FROM same_time_replacements
         UNION
@@ -68,7 +77,8 @@ const ORDERED_PUBLICATIONS: &str = "
         GROUP BY publication_id
     ), ordered_publications AS (
         SELECT p.publication_id, p.chapter_id, p.published_utc_ms, p.published_link, p.record_kind, p.unbound,
-               row_number() OVER (ORDER BY p.published_utc_ms DESC,
+               p.recorded_utc_ms, p.tz_offset_min,
+               row_number() OVER (ORDER BY p.local_day DESC, p.recorded_utc_ms DESC, p.published_utc_ms DESC,
                    coalesce(d.depth, 0) DESC, p.publication_id DESC) AS event_order
         FROM scoped_publications p LEFT JOIN publication_depths d USING (publication_id)
     )";
@@ -124,7 +134,8 @@ pub fn list_publications(
         chapter_volume(conn, scope)?;
         let mut query = conn.prepare(&format!(
             "WITH RECURSIVE {ORDERED_PUBLICATIONS}
-             SELECT p.publication_id, p.published_utc_ms, p.unbound, r.doc_id, r.revision_id, p.published_link
+             SELECT p.publication_id, p.published_utc_ms, p.unbound, r.doc_id, r.revision_id, p.published_link,
+                    p.recorded_utc_ms, p.tz_offset_min
              FROM ordered_publications p LEFT JOIN pub_record_revisions r USING (publication_id)
              WHERE p.record_kind IN ('publish', 'republish')
              ORDER BY p.event_order, r.position"
@@ -147,6 +158,8 @@ pub fn list_publications(
                     publication_id,
                     published_utc_ms: row.get(1)?,
                     published_link: row.get(5)?,
+                    recorded_utc_ms: row.get(6)?,
+                    tz_offset_min: row.get(7)?,
                     revisions: (!unbound).then(Vec::new),
                 });
             }

@@ -61,7 +61,7 @@ function vault() {
           : position === 1
             ? ""
             : `Đoạn ${index + 1}`,
-      kind_id: "chapter",
+      kind_id: "main",
       position_no: position + 1,
       chapter_no: position + 1,
       sort_key: String(position).padStart(4, "0"),

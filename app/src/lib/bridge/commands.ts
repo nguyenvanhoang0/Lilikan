@@ -12,8 +12,18 @@ import {
   edDocSave,
   edResumeGet,
   edResumeSet,
+  jourSessionList,
+  jourNoteList,
+  jourMilestoneList,
+  jourMilestoneCreate,
+  jourMilestoneRename,
+  jourMilestoneHiddenSet,
+  jourPinList,
+  jourPinAdd,
+  jourPinRemove,
   libChapterCreate,
   libChapterList,
+  libChapterMove,
   libChapterUpdate,
   libDocPlaceGet,
   libDraftList,
@@ -22,10 +32,14 @@ import {
   libImageImport,
   libImageList,
   libImageRead,
+  tlTimelineAllList,
+  tlTimelineCreate,
   libShelfList,
   libStoryCreate,
   libStoryGet,
   libStoryUpdate,
+  libVolumeCreate,
+  libVolumeDelete,
   libVolumeUpdate,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
@@ -51,12 +65,26 @@ export interface WritingCommands {
   readonly vaultExport: typeof vaultExport;
   readonly vaultJobStatus: typeof vaultJobStatus;
   readonly vaultJobCancel: typeof vaultJobCancel;
+  readonly tlTimelineAllList: typeof tlTimelineAllList;
+  readonly tlTimelineCreate: typeof tlTimelineCreate;
   readonly libShelfList: typeof libShelfList;
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
+  readonly libChapterMove: typeof libChapterMove;
+  readonly jourSessionList: typeof jourSessionList;
+  readonly jourNoteList: typeof jourNoteList;
+  readonly jourMilestoneList: typeof jourMilestoneList;
+  readonly jourMilestoneCreate: typeof jourMilestoneCreate;
+  readonly jourMilestoneRename: typeof jourMilestoneRename;
+  readonly jourMilestoneHiddenSet: typeof jourMilestoneHiddenSet;
+  readonly jourPinList: typeof jourPinList;
+  readonly jourPinAdd: typeof jourPinAdd;
+  readonly jourPinRemove: typeof jourPinRemove;
   readonly libChapterCreate: typeof libChapterCreate;
   readonly libStoryUpdate: typeof libStoryUpdate;
+  readonly libVolumeCreate: typeof libVolumeCreate;
+  readonly libVolumeDelete: typeof libVolumeDelete;
   readonly libVolumeUpdate: typeof libVolumeUpdate;
   readonly libChapterUpdate: typeof libChapterUpdate;
   readonly libDocPlaceGet: typeof libDocPlaceGet;
@@ -87,12 +115,26 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultExport,
   vaultJobStatus,
   vaultJobCancel,
+  tlTimelineAllList,
+  tlTimelineCreate,
   libShelfList,
   libStoryGet,
   libStoryCreate,
   libChapterList,
+  libChapterMove,
+  jourSessionList,
+  jourNoteList,
+  jourMilestoneList,
+  jourMilestoneCreate,
+  jourMilestoneRename,
+  jourMilestoneHiddenSet,
+  jourPinList,
+  jourPinAdd,
+  jourPinRemove,
   libChapterCreate,
   libStoryUpdate,
+  libVolumeCreate,
+  libVolumeDelete,
   libVolumeUpdate,
   libChapterUpdate,
   libDocPlaceGet,

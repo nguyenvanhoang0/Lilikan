@@ -1,5 +1,7 @@
 //! M9 · Tiến độ và đăng kỳ. M9 giữ đích và lần đăng, N2 giữ mốc tiến độ.
 
+const OFFSET_MINUTES: std::ops::RangeInclusive<i32> = -840..=840;
+
 mod codec;
 pub mod commands;
 pub use codec::PubPackageCodec;

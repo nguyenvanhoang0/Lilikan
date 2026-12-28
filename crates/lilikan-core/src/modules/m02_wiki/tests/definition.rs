@@ -265,3 +265,17 @@ fn value_kind_codes_round_trip_the_owning_catalog() {
         "db.integrity"
     );
 }
+
+// Nghiệm thu P-M81: trùng tên ngay trong danh sách đầu vào thì bỏ cả trường.
+#[test]
+fn m81_duplicate_options() {
+    let (_dir, vault) = sample_vault();
+    let d = color(ValueKind::Option);
+    assert_eq!(
+        create_definition(&vault, STORY, &d, &["Đỏ", " do "], 1)
+            .unwrap_err()
+            .code,
+        "conflict.state"
+    );
+    assert!(get_definition(&vault, STORY, d.code).is_err());
+}

@@ -30,6 +30,7 @@ export interface StoryChoice {
 }
 
 export interface TimelineItem {
+  readonly story_title?: string | null;
   readonly timeline_id: string;
   readonly name: string;
   // Null là Timeline độc lập.

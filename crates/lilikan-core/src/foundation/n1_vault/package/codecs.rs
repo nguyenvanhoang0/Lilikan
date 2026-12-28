@@ -154,6 +154,17 @@ pub trait RestoreCodec: Send + Sync {
         None
     }
 
+    /// Kiểm sự hiện diện của con theo khóa đích, độc lập với nội dung.
+    /// Chỉ Some(false) xác nhận vắng. None giữ đường so bình thường khi
+    /// codec không xác định được. Lỗi đọc kho truyền nguyên cho bên gọi.
+    fn import_child_present(
+        &self,
+        _db: &Connection,
+        _record: &Value,
+    ) -> Result<Option<bool>, AppError> {
+        Ok(None)
+    }
+
     /// Cặp tên trường phiên bản làm việc và ngữ cảnh của Doc cha.
     /// Chỉ khai tham chiếu phải đi theo đầu Doc đã nhận ở kho đích. Các tham chiếu
     /// lịch sử hay nguồn độc lập tiếp tục dùng ánh xạ theo loại đã khai.

@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Câu hỏi 1 của mô phỏng P-B41 (#585), chủ dự án đồng ý mở phiếu 22/12 20:03. Hai bộ chiếu `IdeaSearchProjector`, `WikiSearchProjector` đã có ở lõi nhưng app chỉ chốt sổ mặc định, vốn chỉ có bản văn. Sửa 23/12 (TL) theo mô phỏng #700, chủ dự án đồng ý 22:07: ai đánh thức worker, phạm vi N5, ca 4 đủ lớn; cả báo cáo định kì 16:30.
 
 - **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #700 đã duyệt 23/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B54](P-B54-vong-doi-worker-tim-kiem.md) ([P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp); **Mở khóa** P-B46, P-B47 (dự kiến)
+- **Cần có trước** [P-B54](P-B54-vong-doi-worker-tim-kiem.md) ([P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp); **Mở khóa** ca tìm của [P-B46](P-B46-noi-trang-y-tuong.md)
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup.rs` | dòng 30–147 | 30–147 | 359 |
+| 1 | `src-tauri/src/backup.rs` | dòng 30–147 | 30–147 | 361 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 28–70 | 28–70 | 166 |
 | 3 | `crates/lilikan-core/src/foundation/n5_search/projectors.rs` | dòng 74–110 | 74–110 | 123 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 192–300 | 192–300 | 394 |

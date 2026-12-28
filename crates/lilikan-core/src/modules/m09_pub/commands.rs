@@ -37,6 +37,8 @@ pub struct PubRevision {
 pub struct PubRecord {
     pub publication_id: Uuid,
     pub published_utc_ms: UtcMs,
+    pub recorded_utc_ms: Option<UtcMs>,
+    pub tz_offset_min: Option<i32>,
     pub published_link: Option<String>,
     pub revisions: Option<Vec<PubRevision>>,
 }
@@ -141,6 +143,7 @@ pub struct PubReadinessRevokeRes {}
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct PubRecordAddReq {
+    pub tz_offset_min: i32,
     pub op_id: OpId,
     pub context_id: ContextId,
     pub chapter_id: ChapterId,
@@ -224,6 +227,8 @@ impl From<Publication> for PubRecord {
         Self {
             publication_id: publication.publication_id,
             published_utc_ms: publication.published_utc_ms,
+            recorded_utc_ms: publication.recorded_utc_ms,
+            tz_offset_min: publication.tz_offset_min,
             published_link: publication.published_link,
             revisions: publication
                 .revisions
@@ -344,6 +349,7 @@ pub fn pub_record_add(
             },
             revisions: &published_revisions(req.revisions),
             published_utc_ms: req.published_utc_ms,
+            tz_offset_min: req.tz_offset_min,
             published_link: req.published_link.as_deref(),
         },
         now,

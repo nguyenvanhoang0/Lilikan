@@ -147,7 +147,7 @@
   "settings_general.look.scrollbar.hover": "Hiện khi rê",
   "settings_general.look.scrollbar.thin": "Gọn",
   "settings_general.look.status_items": "Mục trên thanh trạng thái",
-  "settings_general.look.status_items.chapter_goal": "Mục tiêu chương",
+  "settings_general.look.status_items.chapter_goal": "Độ dài chương dự kiến",
   "settings_general.look.status_items.chars": "Số ký tự",
   "settings_general.look.status_items.description": "Trạng thái lưu luôn có, lỗi sao lưu luôn hiện.",
   "settings_general.look.status_items.edit_right": "Quyền sửa",

@@ -378,3 +378,5 @@ fn unpinned_library_rows_do_not_change_mix() {
         .unwrap();
     assert_mix(&test.library(), ScopeSource::Catalog);
 }
+
+mod reuse;

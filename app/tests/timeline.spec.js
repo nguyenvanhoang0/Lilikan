@@ -475,7 +475,7 @@ test.describe("standalone timelines", () => {
   test("the library list opens that timeline without chapter parts", async ({
     page,
   }) => {
-    await page.goto("/#/p/timelines");
+    await page.goto("/#/p/timelines-sample");
     await page
       .locator("[data-timeline]")
       .filter({ hasText: "Lịch sử vùng sông nước" })

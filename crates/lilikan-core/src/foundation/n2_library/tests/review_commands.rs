@@ -268,7 +268,7 @@ fn archive(q: &Queue, kind: &str) {
 }
 
 #[test]
-// Nghiệm thu P-A72 ca 7.
+// Nghiệm thu P-A72 ca 7 và P-A73 ca 5, hồi quy, xanh trên mã cũ.
 fn restored_story_visible() {
     let q = Queue::new();
     archive(&q, "story");
@@ -312,9 +312,10 @@ fn unknown_kind_survives_purge() {
 }
 
 #[test]
-// Nghiệm thu P-A72 ca 10.
+// Nghiệm thu P-A72 ca 10 và P-A73 ca 6, hồi quy, xanh trên mã cũ.
 fn disabled_modules_keep_queue() {
     let q = Queue::new();
+    add_wiki(q.db.vault(), q.scope.0);
     for code in ["m04_tl", "m02_wiki"] {
         cfg_module_set(
             q.db.vault(),
@@ -330,7 +331,16 @@ fn disabled_modules_keep_queue() {
         )
         .unwrap();
     }
-    assert_eq!(q.list(json!({}))["items"][0]["item_id"], json!(q.id));
+    let page = q.list(json!({}));
+    let items = page["items"].as_array().unwrap();
+    assert_eq!(items.len(), 2);
+    assert!(items.iter().any(|i| i["item_id"] == json!(q.id)));
+    let wiki = items
+        .iter()
+        .find(|i| i["source_part"] == "m02_wiki")
+        .unwrap();
+    let req = json!({"op_id":Uuid::new_v4(),"item_id":wiki["item_id"],"expected_state":"open","state":"done"});
+    assert_eq!(change(q.db.vault(), req, 5).unwrap()["state"], "done");
     assert_eq!(q.change("open", "done", 5).unwrap()["state"], "done");
 }
 
@@ -427,4 +437,57 @@ fn failed_provider_is_local_to_its_kind() {
     assert_eq!(page.items.len(), 200);
     assert_eq!(page.items[0].target_title, "P");
     assert!(page.items[1..].iter().all(|i| i.target_title.is_empty()));
+}
+
+#[test]
+// Nghiệm thu P-A73 ca 1: danh sách cũ, đóng mở kho giữa các bước.
+fn archived_story_preserves_pending_item_until_restore() {
+    let mut q = Queue::new();
+    let before = q.list(json!({}))["items"][0].clone();
+    assert_eq!(before["item_id"], json!(q.id));
+    archive(&q, "story");
+    q.db.reopen();
+    let error = q.change("open", "dismissed", 3).unwrap_err();
+    q.db.reopen();
+    q.sql("UPDATE objects SET lifecycle='active',archive_op_id=NULL WHERE kind='story'");
+    q.db.reopen();
+    assert_eq!(q.list(json!({}))["items"][0], before);
+    assert_eq!(
+        q.change("open", "dismissed", 4).unwrap()["state"],
+        "dismissed"
+    );
+    assert_eq!(error.code, "notfound.archived");
+}
+
+#[test]
+// Nghiệm thu P-A73 ca 2: kiểm phạm vi trước cả khi đã trúng đích.
+fn archived_story_rejects_matching_state() {
+    let q = Queue::new();
+    q.change("open", "done", 2).unwrap();
+    archive(&q, "story");
+    assert_eq!(
+        q.change("open", "done", 3).unwrap_err().code,
+        "notfound.archived"
+    );
+}
+
+#[test]
+// Nghiệm thu P-A73 ca 3, hồi quy, xanh trên mã cũ.
+fn missing_item_is_not_found() {
+    let mut q = Queue::new();
+    q.id = Uuid::new_v4();
+    assert_eq!(
+        q.change("open", "done", 3).unwrap_err().code,
+        "notfound.object"
+    );
+}
+
+#[test]
+// Nghiệm thu P-A73 ca 4, hồi quy, xanh trên mã cũ.
+fn archived_target_allows_resolution() {
+    let q = Queue::new();
+    archive(&q, "tl_scene");
+    let item = q.change("open", "done", 3).unwrap();
+    assert_eq!(item["target_presence"], "archived");
+    assert_eq!(item["state"], "done");
 }

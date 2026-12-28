@@ -101,6 +101,20 @@ pub fn merge_profiles_with_hooks(
         }
         require_wiki_enabled(tx, scope_id)?;
 
+        // Thứ tự phải theo nhật ký qua phục hồi và nhập gói, kể cả khi đồng hồ lùi.
+        // Giữ cả mốc đã hoàn tác. Giờ sự kiện và điểm nối vẫn dùng now.
+        let latest: Option<UtcMs> = tx.query_row(
+            "SELECT MAX(merged_utc_ms) FROM wiki_merges WHERE kept_profile_id = ?1",
+            [destination.as_bytes()],
+            |row| row.get(0),
+        )?;
+        let merged_at = match latest {
+            Some(last) if last >= now => last
+                .checked_add(1)
+                .ok_or_else(|| state_conflict("Wiki merge timestamp exhausted"))?,
+            _ => now,
+        };
+
         let mut moved = tx.prepare(
             "UPDATE wiki_attribute_refs SET target_id = ?2
              WHERE target_id = ?1 AND target_kind = ?3 RETURNING attribute_id, position",
@@ -151,7 +165,7 @@ pub fn merge_profiles_with_hooks(
                 destination.as_bytes(),
                 source.as_bytes(),
                 moved_links,
-                now
+                merged_at
             ],
         )?;
         tx.execute(
@@ -206,7 +220,8 @@ pub fn undo_merge(vault: &Vault, merge_id: Uuid, now: UtcMs) -> Result<(), AppEr
     undo_merge_with_hooks(vault, merge_id, now, &[])
 }
 
-/// Trả conflict.state khi thiếu điểm nối hoặc có hàng đã đổi sau khi gộp.
+/// Chỉ gỡ lượt mới nhất còn hiệu lực ở đích. Sai thứ tự trả `conflict.state`
+/// kèm ID lượt phải gỡ trước. Thiếu điểm nối hoặc hàng đã đổi cũng trả `conflict.state`.
 pub fn undo_merge_with_hooks(
     vault: &Vault,
     merge_id: Uuid,
@@ -222,6 +237,18 @@ pub fn undo_merge_with_hooks(
         let scope_id = active_scope(tx, log.source)?;
         require_mergeable(tx, log.destination)?;
         require_wiki_enabled(tx, scope_id)?;
+        // Các lượt có thể cùng giữ một hàng trùng. Chỉ gỡ lượt cuối còn hiệu lực.
+        // merge_id phân thứ tự cho nhật ký cũ có mốc trùng nhau.
+        let latest = tx.query_row(
+            "SELECT merge_id FROM wiki_merges
+             WHERE kept_profile_id = ?1 AND undone_utc_ms IS NULL
+             ORDER BY merged_utc_ms DESC, merge_id DESC LIMIT 1",
+            [log.destination.as_bytes()],
+            |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
+        )?;
+        if latest != merge_id {
+            return Err(state_conflict(&latest.to_string()));
+        }
         let mut moved = decode(&log.moved_links)?;
         let op = ProfileMerge {
             op_id: OpId(merge_id),

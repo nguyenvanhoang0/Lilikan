@@ -90,7 +90,7 @@ fn read_turns(
         "SELECT t.turn_id, t.context_id, t.proposition_id, t.turn_kind, t.chapter_id, t.scene_id,
              t.sort, t.leans_answer_id, t.leans_version, a.answer_text, t.answer_negated,
              t.implied_proposition_id, t.implied_answer_id, t.implied_answer_version,
-             i.answer_text, t.hidden
+             i.answer_text, t.hidden, t.orphan_code, t.orphan_hidden
              FROM prop_turns t
              LEFT JOIN prop_answers a ON a.context_id=t.context_id
              AND a.proposition_id=t.proposition_id
@@ -125,6 +125,14 @@ fn read_turns(
         };
         let id = uuid(r, 0)?;
         let implied = recorded(optional(12)?, 13, 14)?;
+        // P-M70 bỏ CHECK liệt kê để tập mã có thể tăng theo danh mục.
+        let orphan: String = r.get(16)?;
+        if !matches!(
+            orphan.as_str(),
+            "none" | "chapter_archived" | "scene_deleted" | "scene_moved"
+        ) {
+            return Err(AppError::new("db.integrity"));
+        }
         let mut turn = Turn {
             id,
             kind: TurnKind::from_code(&r.get::<_, String>(3)?)?,
@@ -137,6 +145,8 @@ fn read_turns(
             answer_negated: r.get(10)?,
             implication: optional(11)?.zip(implied),
             hidden: r.get(15)?,
+            orphan,
+            orphan_hidden: r.get(17)?,
         };
         let mut found = people.query([id.as_bytes()])?;
         while let Some(p) = found.next()? {

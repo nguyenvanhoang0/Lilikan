@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**23 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M79`; không mở cả tệp. Đọc đủ 23/23 mục trước khi sửa, ghi "Đã đọc 23/23" vào Bàn giao.
+**23 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M79`; không mở cả tệp. Đọc đủ 23/23 mục trước khi sửa, ghi "Đã đọc 23/23" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,22 +19,22 @@
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 24–215 | 24–215 | 536 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 76–130 | 76–130 | 143 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 255–340 | 255–340 | 225 |
-| 7 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 340–400 | 340–400 | 195 |
-| 8 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 455–487 | 455–487 | 117 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 150–195 | 150–195 | 116 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 108–136 | 108–136 | 146 |
+| 7 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 367–433 | 367–433 | 212 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 522–554 | 522–554 | 117 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 155–200 | 155–200 | 116 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 108–146 | 108–146 | 202 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 28–48 | 28–48 | 38 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/package_tests.rs` | dòng 262–335 | 262–335 | 218 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 460–507 | 460–507 | 148 |
-| 14 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 667–713 | 667–713 | 172 |
-| 15 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 195–290 | 195–290 | 264 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 466–513 | 466–513 | 148 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 673–719 | 673–719 | 172 |
+| 15 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 200–304 | 200–304 | 281 |
 | 16 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 274–331 | 274–331 | 177 |
 | 17 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 215–318 | 215–318 | 325 |
-| 18 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 205–275 | 205–275 | 239 |
+| 18 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 219–302 | 219–302 | 325 |
 | 19 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 105–150 | 105–150 | 109 |
 | 20 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 18–33 | 18–33 | 50 |
 | 21 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/copies.rs` | dòng 8–30 | 8–30 | 90 |
-| 22 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 403–420 | 403–420 | 75 |
+| 22 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 408–426 | 408–426 | 78 |
 | 23 | `crates/lilikan-core/src/modules/m02_wiki/package_tests/archived.rs` | dòng 1–95 | 1–95 | 261 |
 
 

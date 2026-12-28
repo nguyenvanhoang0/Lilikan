@@ -1017,3 +1017,243 @@ fn tl_rule_4_empty_anchor_with_review_stays_same_when_keeping_doc() {
     assert!(entry.conflict.is_none(), "{entry:?}");
     assert_keep_unchanged(&s, true);
 }
+
+// Nghiệm thu P-M76 ca 5. Hai Phần dùng chung neo, còn một rồi về không.
+#[test]
+fn incoming_shared_anchor() {
+    let s = Setup::new(false, false, false);
+    s.save(&[("p0", "Mở đầu."), ("p1", INSERTED)]);
+    s.dest.write(DbFile::Workspace,|tx|{
+ tx.execute("UPDATE anchor_revisions SET attachment_code='lost' WHERE anchor_id=?1",[s.anchor_a.as_bytes()])?;
+ tx.execute("INSERT INTO tl_scene_parts(context_id,scene_part_id,scene_id,part_order,prose_anchor_id,prose_binding_no)
+ SELECT context_id,randomblob(16),scene_id,2,prose_anchor_id,prose_binding_no FROM tl_scene_parts",[])?;
+ crate::foundation::n2_library::review::enqueue_anchor_relink(tx,s.c.f.story.0,s.c.f.context,s.anchor_a,s.scene,NOW)?;
+ Ok(())
+ }).unwrap();
+    let decisions = [
+        (s.chapter, ImportDecision::KeepLocal),
+        (s.scene, ImportDecision::TakeIncoming),
+    ];
+    import(&s.dest, &s.package, &decisions);
+    assert_eq!(
+        count(
+            &s.dest,
+            "SELECT count(*) FROM tl_scene_parts WHERE prose_anchor_id IS NULL AND description='d'"
+        ),
+        1
+    );
+    assert_eq!(
+        count(
+            &s.dest,
+            "SELECT count(*) FROM review_queue WHERE item_kind='anchor_relink' AND state='open'"
+        ),
+        1
+    );
+    s.c.write(|tx| Ok(tx.execute("DELETE FROM tl_scene_parts", [])?));
+    import(&s.dest, &s.c.package(), &decisions);
+    assert_eq!(count(&s.dest, "SELECT count(*) FROM tl_scene_parts"), 0);
+    assert_eq!(
+        count(
+            &s.dest,
+            "SELECT count(*) FROM review_queue WHERE item_kind='anchor_relink' AND state='done' AND resolved_utc_ms IS NOT NULL"
+        ),
+        1
+    );
+}
+
+// Nghiệm thu P-M76 vòng 1. Mỗi lần xem việc đều mở lại kho từ đĩa.
+struct RelinkCase {
+    s: Setup,
+    root: PathBuf,
+}
+impl RelinkCase {
+    fn new() -> Self {
+        let mut s = Setup::new(false, false, false);
+        let root = s.c.dir.0.join(Uuid::new_v4().to_string());
+        s.dest = s.c.restore_at(&s.package, &root).unwrap();
+        s.dest_editor = make_editor(&s.dest);
+        s.save(&[("p0", "Mở đầu."), ("p1", INSERTED)]);
+        s.dest
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "UPDATE anchor_revisions SET attachment_code='lost' WHERE anchor_id=?1",
+                    [s.anchor_a.as_bytes()],
+                )?;
+                tx.execute("UPDATE tl_scene_parts SET description='local'", [])?;
+                Ok(())
+            })
+            .unwrap();
+        Self { s, root }
+    }
+    fn apply(&mut self, p: &Path, scene: Uuid) {
+        import(
+            &self.s.dest,
+            p,
+            &[
+                (self.s.chapter, ImportDecision::KeepLocal),
+                (scene, ImportDecision::TakeIncoming),
+            ],
+        );
+        // Nhả cả hai tay cầm kho đích trước khi mở lại.
+        let replacement = self.s.c.f.vault.clone();
+        self.s.dest_editor = make_editor(&replacement);
+        self.s.dest = replacement;
+        self.s.dest = Vault::open(self.root.join("workspace")).unwrap();
+        self.s.dest_editor = make_editor(&self.s.dest);
+    }
+    fn check(&self, target: Uuid, state: &str) -> Uuid {
+        let v = &self.s.dest;
+        assert_eq!(
+            count(
+                v,
+                "SELECT count(*) FROM review_queue WHERE item_kind='anchor_relink'"
+            ),
+            1
+        );
+        v.read(DbFile::Workspace, |db| {
+            let (item, scene, status, closed) = db.query_row(
+                "SELECT item_id,target_id,state,resolved_utc_ms IS NOT NULL FROM review_queue
+ WHERE source_part='m04_tl' AND dedupe_key=?1",
+                [format!("anchor:{}", self.s.anchor_a)],
+                |r| {
+                    Ok((
+                        Uuid::from_bytes(r.get(0)?),
+                        Uuid::from_bytes(r.get(1)?),
+                        r.get::<_, String>(2)?,
+                        r.get::<_, bool>(3)?,
+                    ))
+                },
+            )?;
+            assert_eq!(
+                (scene, status.as_str(), closed),
+                (target, state, state == "done")
+            );
+            Ok(item)
+        })
+        .unwrap()
+    }
+    fn remove(&mut self, scene: Uuid) {
+        self.s.c.write(|tx| {
+            Ok(tx.execute(
+                "DELETE FROM tl_scene_parts WHERE scene_id=?1",
+                [scene.as_bytes()],
+            )?)
+        });
+        self.apply(&self.s.c.package(), scene);
+    }
+}
+
+// A. S rồi T mất cùng một neo. T nằm ngoài lô thay S.
+#[test]
+fn review_relink_survivor() {
+    for remove_target in [true, false] {
+        let mut t = RelinkCase::new();
+        let s = t.s.scene;
+        let other = t.s.c.scene;
+        t.apply(&t.s.package.clone(), s);
+        let item = t.check(s, "open");
+        t.s.c.write(|tx| {
+            Ok(tx.execute(
+                "INSERT INTO tl_scene_parts(context_id,scene_id,scene_part_id,part_order,
+             description,prose_anchor_id,prose_binding_no)
+             SELECT context_id,?1,randomblob(16),1,'other',prose_anchor_id,prose_binding_no
+             FROM tl_scene_parts WHERE scene_id=?2",
+                params![other.as_bytes(), s.as_bytes()],
+            )?)
+        });
+        t.apply(&t.s.c.package(), other);
+        assert_eq!(t.check(s, "open"), item);
+        assert_eq!(
+            count(
+                &t.s.dest,
+                "SELECT count(*) FROM tl_scene_parts WHERE prose_anchor_id IS NULL AND prose_binding_no IS NULL"
+            ),
+            2
+        );
+        assert_eq!(count(&t.s.dest, "SELECT count(*) FROM tl_anchor_issues"), 0);
+        let (first, last) = if remove_target {
+            (s, other)
+        } else {
+            (other, s)
+        };
+        t.remove(first);
+        assert_eq!(t.check(last, "open"), item);
+        t.remove(last);
+        assert_eq!(t.check(last, "done"), item);
+    }
+}
+
+// B. Một lần gắn hợp lệ không phải là việc còn vướng.
+#[test]
+fn review_relink_healthy() {
+    let mut t = RelinkCase::new();
+    let scene = t.s.scene;
+    let p = t.s.package.clone();
+    t.apply(&p, scene);
+    let item = t.check(scene, "open");
+    t.s.dest
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE anchor_revisions SET attachment_code='exact'
+             WHERE anchor_id=?1 AND binding_no=1",
+                [t.s.anchor_a.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    // Thay mô tả để N1 thực sự nạp lại Phần thay vì dùng dấu vết của lần trước.
+    t.s.c
+        .write(|tx| Ok(tx.execute("UPDATE tl_scene_parts SET description='fixed'", [])?));
+    t.apply(&t.s.c.package(), scene);
+    assert_eq!(
+        count(
+            &t.s.dest,
+            "SELECT count(*) FROM tl_scene_parts WHERE prose_binding_no=1 AND description='fixed'"
+        ),
+        1
+    );
+    assert_eq!(
+        count(
+            &t.s.dest,
+            "SELECT count(*) FROM tl_anchor_issues WHERE resolved_utc_ms IS NULL"
+        ),
+        0
+    );
+    assert_eq!(t.check(scene, "done"), item);
+}
+
+// C. Gỡ Phần rồi nhập lại bản cũ làm mất neo lần nữa, dùng lại đúng việc.
+#[test]
+fn review_relink_reopen() {
+    let mut t = RelinkCase::new();
+    let scene = t.s.scene;
+    let p = t.s.package.clone();
+    t.apply(&p, scene);
+    let item = t.check(scene, "open");
+    t.remove(scene);
+    assert_eq!(t.check(scene, "done"), item);
+    t.apply(&p, scene);
+    assert_eq!(t.check(scene, "open"), item);
+    t.apply(&p, scene);
+    assert_eq!(t.check(scene, "open"), item);
+
+    // Hậu kiểm đúng dữ liệu vừa nạp, chỉ khác trạng thái việc.
+    let row = read(&p)
+        .unwrap()
+        .records
+        .into_iter()
+        .find(|v| v["kind"] == "tl_scene" && v["id"] == json!(scene))
+        .unwrap();
+    t.s.dest
+        .write(DbFile::Workspace, |tx| {
+            let rows = [row];
+            TimelineCodec.verify(tx, &rows)?;
+            crate::foundation::n2_library::review::close_anchor_relink(tx, t.s.anchor_a, NOW)?;
+            assert_eq!(
+                TimelineCodec.verify(tx, &rows).unwrap_err().code,
+                "io.unreadable"
+            );
+            Ok(())
+        })
+        .unwrap();
+}

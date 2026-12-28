@@ -57,9 +57,9 @@ pub struct Profile {
     pub type_codes: Vec<String>,
 }
 
-struct ProfileHead {
-    id: Uuid,
-    scope: Uuid,
+pub(super) struct ProfileHead {
+    pub(super) id: Uuid,
+    pub(super) scope: Uuid,
     title: String,
     archived: bool,
 }
@@ -213,7 +213,7 @@ fn read_head(conn: &Connection, id: Uuid) -> Result<ProfileHead, AppError> {
     .ok_or_else(|| AppError::new("notfound.object").with_detail("Wiki profile not found"))
 }
 
-fn editable_head(tx: &Transaction<'_>, id: Uuid) -> Result<ProfileHead, AppError> {
+pub(super) fn editable_head(tx: &Transaction<'_>, id: Uuid) -> Result<ProfileHead, AppError> {
     let head = read_head(tx, id)?;
     require_wiki_enabled(tx, head.scope)?;
     if head.archived {
@@ -272,7 +272,7 @@ fn insert_types(tx: &Transaction<'_>, id: Uuid, codes: &BTreeSet<&str>) -> Resul
     Ok(())
 }
 
-fn finish_edit(
+pub(super) fn finish_edit(
     tx: &Transaction<'_>,
     op_id: OpId,
     head: &ProfileHead,

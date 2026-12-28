@@ -85,6 +85,7 @@ fn setup() -> (Fixture, Wiki, Selection) {
         types: vec![],
         names: vec![],
         lifecycle: Lifecycle::Active,
+        gender: None,
         redirected_from: None,
     });
     f.vault

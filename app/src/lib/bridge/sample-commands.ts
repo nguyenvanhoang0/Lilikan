@@ -5,6 +5,8 @@
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
+import type { TlTimeline } from "../types/gen/TlTimeline";
+import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
 import type { LibImageImportRes } from "../types/gen/LibImageImportRes";
 import type { LibraryImage } from "../types/gen/LibraryImage";
@@ -27,7 +29,8 @@ import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
 import type { CfgScopeGetRes } from "../types/gen/CfgScopeGetRes";
 import type { Chapter } from "../types/gen/Chapter";
 import type { ChapterId } from "../types/gen/ChapterId";
-import { ERROR_CODE, ERROR_RETRY, KIND } from "../types/gen/codes";
+import { MAIN_CHAPTER_KIND } from "./chapter-kind";
+import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { DocTarget } from "../types/gen/DocTarget";
@@ -36,18 +39,22 @@ import type { FieldError } from "../types/gen/FieldError";
 import type { LibChapterCreateRes } from "../types/gen/LibChapterCreateRes";
 import type { LibDocPlaceGetRes } from "../types/gen/LibDocPlaceGetRes";
 import type { LibDraftMoveRes } from "../types/gen/LibDraftMoveRes";
+import type { LibChapterMoveRes } from "../types/gen/LibChapterMoveRes";
 import type { LibDraftToChapterRes } from "../types/gen/LibDraftToChapterRes";
 import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
+import type { LibVolumeCreateRes } from "../types/gen/LibVolumeCreateRes";
+import type { LibVolumeDeleteRes } from "../types/gen/LibVolumeDeleteRes";
 import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
 import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
+import type { JourMilestone } from "../types/gen/JourMilestone";
 import type { WritingCommands } from "./commands";
 
 type ErrorCode = keyof typeof ERROR_CODE;
@@ -87,6 +94,9 @@ interface SampleDoc {
 }
 
 interface SampleState {
+  timelines?: TlTimeline[];
+  milestones?: JourMilestone[];
+  pins?: string[];
   stories: SampleStory[];
   chapters: SampleChapter[];
   // Trống ở bản mẫu đã lưu trước P-B58.
@@ -232,7 +242,7 @@ function seedState(empty: boolean): SampleState {
         story_id: chapter.story_id,
         volume_id: chapter.volume_id,
         title: chapter.title,
-        kind_id: KIND.chapter,
+        kind_id: MAIN_CHAPTER_KIND,
         position_no: chapter.position_no,
         chapter_no: chapter.chapter_no,
         sort_key: sortKey(chapter.position_no),
@@ -505,6 +515,26 @@ export function sampleCommands(
     return found;
   }
 
+  function chaptersOf(storyId: StoryId): SampleChapter[] {
+    return state.chapters
+      .filter((item) => item.story_id === storyId)
+      .sort((a, b) => a.sort_key.localeCompare(b.sort_key));
+  }
+
+  // Ghi thứ tự kể mới của cả Truyện và đánh số lại.
+  function placeChapters(storyId: StoryId, inStory: SampleChapter[]): void {
+    let number = 0;
+    inStory.forEach((item, index) => {
+      item.position_no = index + 1;
+      item.sort_key = sortKey(index + 1);
+      if (item.chapter_no !== null) item.chapter_no = ++number;
+    });
+    state.chapters = [
+      ...state.chapters.filter((item) => item.story_id !== storyId),
+      ...inStory,
+    ];
+  }
+
   function findDoc(target: DocTarget): SampleDoc {
     const doc = state.docs[target.doc_id];
     if (!doc || doc.context_id !== target.context_id) {
@@ -618,7 +648,191 @@ export function sampleCommands(
         options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
       ),
     ) as Promise<string | null>;
+  const milestones = (state.milestones ??= []);
+  const pins = (state.pins ??= []);
+  function milestone(id: string): JourMilestone {
+    const item = milestones.find((m) => m.milestone_id === id);
+    if (!item) fail("notfound.object");
+    return item;
+  }
+
+  function timelines(): TlTimeline[] {
+    return (state.timelines ??= SAMPLE_WORKSPACE.tl_timelines.flatMap(
+      ({ context_id, timeline_id, name }) => {
+        const story = state.stories.find((s) => s.context_id === context_id);
+        return story
+          ? [
+              {
+                context_id: story.context_id,
+                timeline_id,
+                name,
+                kind: "story" as const,
+              },
+            ]
+          : [];
+      },
+    ));
+  }
   const commands: WritingCommands = {
+    tlTimelineAllList: () =>
+      libraryRead(() => {
+        const stories = state.stories.map(({ story, context_id }) => ({
+          story_id: story.story_id,
+          title: story.title,
+          context_id,
+        }));
+        const byTitle = (a: string | null, b: string | null) => {
+          if (a === b) return 0;
+          if (a === null || b === "") return -1;
+          if (b === null || a === "") return 1;
+          const left = foldVi(a),
+            right = foldVi(b);
+          return left === right ? 0 : left < right ? -1 : 1;
+        };
+        stories.sort(
+          (a, b) =>
+            byTitle(a.title, b.title) || a.story_id.localeCompare(b.story_id),
+        );
+        const rows = timelines().map((timeline) => {
+          const owner = stories.find(
+            (s) => s.context_id === timeline.context_id,
+          );
+          return {
+            ...timeline,
+            story_id: owner?.story_id ?? null,
+            story_title: owner?.title ?? null,
+            scene_count: SAMPLE_WORKSPACE.tl_scenes.filter(
+              (s) =>
+                s.context_id === timeline.context_id &&
+                (s.timeline_id === timeline.timeline_id ||
+                  (timeline.kind === "story" && s.timeline_id === null)) &&
+                s.planning_code !== "cut",
+            ).length,
+          };
+        });
+        return {
+          enabled: true,
+          library_context_id: SAMPLE_WORKSPACE.library_context_id,
+          stories,
+          timelines: rows.sort(
+            (a, b) =>
+              byTitle(a.story_title, b.story_title) ||
+              a.timeline_id.localeCompare(b.timeline_id),
+          ),
+        };
+      }),
+    tlTimelineCreate: async ({ op_id, context_id, name }) =>
+      once(op_id, () => {
+        if (options.readOnly) fail("vault.read_only");
+        const independent = context_id === SAMPLE_WORKSPACE.library_context_id;
+        if (
+          !independent &&
+          !state.stories.some((s) => s.context_id === context_id)
+        )
+          fail("notfound.object");
+        const rows = timelines();
+        const found = rows.find(
+          (t) =>
+            t.context_id === context_id &&
+            (!independent || t.timeline_id === op_id),
+        );
+        if (found) return { timeline: found };
+        const timeline: TlTimeline = {
+          context_id,
+          timeline_id: op_id,
+          name,
+          kind: independent ? "standalone" : "story",
+        };
+        if (independent) rows.unshift(timeline);
+        else rows.push(timeline);
+        return { timeline };
+      }),
+    jourSessionList: ({ from_day, through_day, filter }) =>
+      libraryRead(() => ({
+        sessions: SAMPLE_WORKSPACE.act_sessions
+          .filter(
+            (s) =>
+              !options.empty &&
+              s.session_kind === "writing" &&
+              s.ended_utc_ms !== null &&
+              s.local_day >= from_day &&
+              s.local_day <= through_day &&
+              (filter === "all" ||
+                ("story" in filter
+                  ? filter.story === s.scope_id
+                  : filter.standalone === s.doc_id)),
+          )
+          .map((s) => {
+            const spans = SAMPLE_WORKSPACE.act_spans.filter(
+              (span) => span.session_id === s.session_id,
+            );
+            return {
+              session_id: s.session_id,
+              doc_id: s.doc_id as DocId,
+              scope_id: s.scope_id,
+              local_day: s.local_day,
+              started_utc_ms: s.started_utc_ms,
+              ended_utc_ms: s.ended_utc_ms,
+              end_estimated: false,
+              active_ms: spans.length
+                ? spans.reduce((sum, span) => sum + span.measured_ms, 0)
+                : null,
+              targets: [],
+              note_count: 0,
+            };
+          }),
+      })),
+    jourNoteList: () => libraryRead(() => ({ notes: [] })),
+    jourMilestoneList: ({ filter }) =>
+      libraryRead(() => ({
+        milestones: milestones.filter(
+          (m) =>
+            filter === "all" ||
+            (filter === "personal"
+              ? m.scope === "personal"
+              : m.scope !== "personal" && m.scope.story === filter.story),
+        ),
+      })),
+    jourPinList: () =>
+      libraryRead(() => ({
+        pins: pins
+          .map((id, sort) => ({ milestone: milestone(id), sort }))
+          .filter((p) => !p.milestone.hidden),
+      })),
+    jourMilestoneCreate: ({ op_id, name, scope }) =>
+      once(op_id, () => {
+        milestones.push({
+          milestone_id: op_id,
+          name,
+          scope,
+          hidden: false,
+          reached_day: null,
+          created_utc_ms: Date.now(),
+        });
+        return { milestone_id: op_id };
+      }),
+    jourMilestoneRename: ({ op_id, milestone_id, name }) =>
+      once(op_id, () => {
+        milestone(milestone_id).name = name;
+        return {};
+      }),
+    jourMilestoneHiddenSet: ({ op_id, milestone_id, hidden }) =>
+      once(op_id, () => {
+        milestone(milestone_id).hidden = hidden;
+        return {};
+      }),
+    jourPinAdd: ({ op_id, milestone_id }) =>
+      once(op_id, () => {
+        milestone(milestone_id);
+        if (!pins.includes(milestone_id)) pins.push(milestone_id);
+        return {};
+      }),
+    jourPinRemove: ({ op_id, milestone_id }) =>
+      once(op_id, () => {
+        const i = pins.indexOf(milestone_id);
+        if (i >= 0) pins.splice(i, 1);
+        return {};
+      }),
     vaultLastGet: () =>
       Promise.resolve({
         last_opened: vaultTarget(),
@@ -792,7 +1006,7 @@ export function sampleCommands(
               story_id: req.story_id,
               volume_id: req.volume_id,
               title: "",
-              kind_id: KIND.chapter,
+              kind_id: MAIN_CHAPTER_KIND,
               position_no: position,
               chapter_no: position,
               sort_key: sortKey(position),
@@ -826,7 +1040,7 @@ export function sampleCommands(
               last &&
               last.volume_id === req.volume_id &&
               last.title === "" &&
-              last.kind_id === KIND.chapter &&
+              last.kind_id === MAIN_CHAPTER_KIND &&
               last.doc_id !== null &&
               state.docs[last.doc_id]?.blank_history === true
             ) {
@@ -858,6 +1072,85 @@ export function sampleCommands(
         persist();
         return volume;
       }),
+    libVolumeCreate: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+        return findStory(req.story_id);
+      }).then(({ context_id }) =>
+        once<LibVolumeCreateRes>(
+          req.op_id,
+          () => {
+            const volume_id = req.op_id as unknown as VolumeId;
+            findStory(req.story_id).volumes.push({
+              volume_id,
+              title: "",
+              cover_asset_id: null,
+            });
+            return { volume_id, reused: false };
+          },
+          () => {
+            const blank = findStory(req.story_id).volumes.find(
+              (volume) =>
+                volume.title === "" &&
+                volume.cover_asset_id === null &&
+                !state.chapters.some(
+                  (item) => item.volume_id === volume.volume_id,
+                ) &&
+                draftsIn(context_id, volume.volume_id).length === 0,
+            );
+            if (blank) return { volume_id: blank.volume_id, reused: true };
+          },
+        ),
+      ),
+    // Chỉ có cách mặc định của lõi: Chương trong Quyển lên cấp Truyện, còn bản thảo thì từ chối.
+    libVolumeDelete: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once<LibVolumeDeleteRes>(req.op_id, () => {
+          const found = findStory(req.story_id);
+          const { volume_id } = req;
+          if (!found.volumes.some((item) => item.volume_id === volume_id))
+            fail("notfound.object");
+          if (draftsIn(found.context_id, volume_id).length > 0)
+            fail("conflict.state");
+          found.volumes = found.volumes.filter(
+            (item) => item.volume_id !== volume_id,
+          );
+          for (const chapter of state.chapters)
+            if (chapter.volume_id === volume_id) chapter.volume_id = null;
+          return { volume_id, archived: false };
+        }),
+      ),
+    libChapterMove: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once<LibChapterMoveRes>(req.op_id, () => {
+          const { volumes } = findStory(req.story_id);
+          if (
+            req.volume_id !== null &&
+            !volumes.some((item) => item.volume_id === req.volume_id)
+          )
+            fail("notfound.object");
+          if (req.before_chapter_id === req.chapter_id) fail("input.invalid");
+          const inStory = chaptersOf(req.story_id);
+          const chapter = inStory.find(
+            (item) => item.chapter_id === req.chapter_id,
+          );
+          if (!chapter) fail("notfound.object");
+          const rest = inStory.filter((item) => item !== chapter);
+          const next = rest.findIndex(
+            (item) => item.chapter_id === req.before_chapter_id,
+          );
+          if (req.before_chapter_id !== null && next < 0)
+            fail("notfound.object");
+          rest.splice(next < 0 ? rest.length : next, 0, chapter);
+          chapter.volume_id = req.volume_id;
+          placeChapters(req.story_id, rest);
+          return { chapter_id: chapter.chapter_id };
+        }),
+      ),
     libImageImport: (req) =>
       once<LibImageImportRes>(req.op_id, () => {
         if (options.images?.cancelPicker === true)
@@ -947,9 +1240,7 @@ export function sampleCommands(
           requireDraftHome(req.context_id, req.volume_id);
           const doc = findDoc(req);
           const storyId = place.story_id;
-          const inStory = state.chapters
-            .filter((item) => item.story_id === storyId)
-            .sort((a, b) => a.sort_key.localeCompare(b.sort_key));
+          const inStory = chaptersOf(storyId);
           const same = inStory.filter(
             (item) => item.volume_id === req.volume_id,
           );
@@ -965,22 +1256,13 @@ export function sampleCommands(
             story_id: storyId,
             volume_id: req.volume_id,
             title: place.title,
-            kind_id: KIND.chapter,
+            kind_id: MAIN_CHAPTER_KIND,
             position_no: 0,
             chapter_no: 0,
             sort_key: "",
             doc_id: req.doc_id,
           });
-          let number = 0;
-          inStory.forEach((item, index) => {
-            item.position_no = index + 1;
-            item.sort_key = sortKey(index + 1);
-            if (item.chapter_no !== null) item.chapter_no = ++number;
-          });
-          state.chapters = [
-            ...state.chapters.filter((item) => item.story_id !== storyId),
-            ...inStory,
-          ];
+          placeChapters(storyId, inStory);
           delete doc.draft;
           doc.title = "";
           return { chapter_id: chapterId };
@@ -1133,6 +1415,7 @@ export function sampleCommands(
         }
         const catalog = { kind: "catalog" as const };
         const enabled = new Set([
+          "jour.goal",
           "lib.core",
           "ed.core",
           "ver.core",

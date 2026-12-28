@@ -75,7 +75,7 @@ impl Case {
             10
         );
         let mut f = Self {
-            timeline: Order(ch[3], Uuid::new_v4()),
+            timeline: Order(ch[3], Uuid::new_v4(), Default::default()),
             v,
             dir,
             s,
@@ -482,13 +482,26 @@ fn identical() {
 }
 
 // Giữ thứ tự thật của M4, đặt cảnh đầu vào đúng đơn vị kể của Chương 3.
-struct Order(ChapterId, Uuid);
+struct Order(ChapterId, Uuid, std::cell::Cell<usize>);
 impl TimelineProvider<Transaction<'_>> for Order {
+    fn scenes_of_chapters(
+        &self,
+        _: &Transaction,
+        _: ContextId,
+        ids: &[ChapterId],
+    ) -> Result<Vec<Uuid>, AppError> {
+        Ok(ids
+            .contains(&self.0)
+            .then_some(self.1)
+            .into_iter()
+            .collect())
+    }
     fn narrative_units(
         &self,
         tx: &Transaction,
         q: NarrativeUnitsRequest,
     ) -> Result<Vec<NarrativeUnit>, AppError> {
+        self.2.set(self.2.get() + 1);
         let mut units = TimelineReadProvider.narrative_units(tx, q)?;
         for u in &mut units {
             if u.chapter_id == Some(self.0) {
@@ -961,4 +974,22 @@ fn restores_while_the_boundary_chapter_is_archived() {
     f.restore(0, a);
     f.row(a, 0, None);
     assert_eq!(f.at(0, 8), Status::Undetermined("boundary_missing"));
+}
+
+#[path = "profile_merge/shift.rs"]
+mod shift;
+
+// Nghiệm thu P-M83: 2. Hồi quy, xanh trên mã cũ.
+#[test]
+fn independent_merge_destinations_allow_either_order() {
+    for reverse in [false, true] {
+        let f = Case::new();
+        let mut ids = [f.go(), f.merge(2, 3, OpId::new())];
+        if reverse {
+            ids.reverse();
+        }
+        for id in ids {
+            f.undo(id).unwrap();
+        }
+    }
 }

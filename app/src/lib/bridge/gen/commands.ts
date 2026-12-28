@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 6197a30978a044dcbf42191c0392df60448fbfa3efe85cd09592dc436a55dbe3
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 29bab266846b974bd24f119ee469fb4665d7c2262cd4a0f76204638b255ff6ce
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -167,6 +167,10 @@ import type { TlSceneRestoreReq } from "../../types/gen/TlSceneRestoreReq";
 import type { TlSceneRestoreRes } from "../../types/gen/TlSceneRestoreRes";
 import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
 import type { TlSceneUpdateRes } from "../../types/gen/TlSceneUpdateRes";
+import type { TlTimelineAllListReq } from "../../types/gen/TlTimelineAllListReq";
+import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
+import type { TlTimelineCreateReq } from "../../types/gen/TlTimelineCreateReq";
+import type { TlTimelineCreateRes } from "../../types/gen/TlTimelineCreateRes";
 import type { TlTimelineListReq } from "../../types/gen/TlTimelineListReq";
 import type { TlTimelineListRes } from "../../types/gen/TlTimelineListRes";
 import type { TlViewGetReq } from "../../types/gen/TlViewGetReq";
@@ -221,6 +225,16 @@ import type { WikiAliasEditReq } from "../../types/gen/WikiAliasEditReq";
 import type { WikiAliasEditRes } from "../../types/gen/WikiAliasEditRes";
 import type { WikiAliasRemoveReq } from "../../types/gen/WikiAliasRemoveReq";
 import type { WikiAliasRemoveRes } from "../../types/gen/WikiAliasRemoveRes";
+import type { WikiAttributeSetReq } from "../../types/gen/WikiAttributeSetReq";
+import type { WikiAttributeSetRes } from "../../types/gen/WikiAttributeSetRes";
+import type { WikiDefinitionCreateReq } from "../../types/gen/WikiDefinitionCreateReq";
+import type { WikiDefinitionCreateRes } from "../../types/gen/WikiDefinitionCreateRes";
+import type { WikiDefinitionListReq } from "../../types/gen/WikiDefinitionListReq";
+import type { WikiDefinitionListRes } from "../../types/gen/WikiDefinitionListRes";
+import type { WikiOptionAddReq } from "../../types/gen/WikiOptionAddReq";
+import type { WikiOptionAddRes } from "../../types/gen/WikiOptionAddRes";
+import type { WikiOptionListReq } from "../../types/gen/WikiOptionListReq";
+import type { WikiOptionListRes } from "../../types/gen/WikiOptionListRes";
 import type { WikiProfileArchiveReq } from "../../types/gen/WikiProfileArchiveReq";
 import type { WikiProfileArchiveRes } from "../../types/gen/WikiProfileArchiveRes";
 import type { WikiProfileCreateReq } from "../../types/gen/WikiProfileCreateReq";
@@ -237,6 +251,16 @@ import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreRe
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
+import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
+import type { WikiSectionAddRes } from "../../types/gen/WikiSectionAddRes";
+import type { WikiSectionCreateReq } from "../../types/gen/WikiSectionCreateReq";
+import type { WikiSectionCreateRes } from "../../types/gen/WikiSectionCreateRes";
+import type { WikiSectionHiddenSetReq } from "../../types/gen/WikiSectionHiddenSetReq";
+import type { WikiSectionHiddenSetRes } from "../../types/gen/WikiSectionHiddenSetRes";
+import type { WikiSectionMoveReq } from "../../types/gen/WikiSectionMoveReq";
+import type { WikiSectionMoveRes } from "../../types/gen/WikiSectionMoveRes";
+import type { WikiSectionRenameReq } from "../../types/gen/WikiSectionRenameReq";
+import type { WikiSectionRenameRes } from "../../types/gen/WikiSectionRenameRes";
 
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -293,8 +317,6 @@ type TlChapterScenesGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlChapterScenesGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlSceneCreateFromTextReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlSceneCreateFromTextRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlTimelineCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlTimelineCreateRes = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewRecordReq = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewRecordRes = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewUndoReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -305,30 +327,10 @@ type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAttributeSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiAttributeSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiDefinitionCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiDefinitionCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiDefinitionListReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiDefinitionListRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiOptionAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiOptionAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiOptionListReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiOptionListRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionHiddenSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionHiddenSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionMoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionMoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiSectionRenameRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
@@ -801,6 +803,10 @@ export function tlSceneRestore(req: TlSceneRestoreReq): Promise<TlSceneRestoreRe
 
 export function tlSceneUpdate(req: TlSceneUpdateReq): Promise<TlSceneUpdateRes> {
   return invoke<TlSceneUpdateRes>("tl_scene_update", { req }).catch(throwAppError);
+}
+
+export function tlTimelineAllList(req: TlTimelineAllListReq): Promise<TlTimelineAllListRes> {
+  return invoke<TlTimelineAllListRes>("tl_timeline_all_list", { req }).catch(throwAppError);
 }
 
 export function tlTimelineCreate(req: TlTimelineCreateReq): Promise<TlTimelineCreateRes> {

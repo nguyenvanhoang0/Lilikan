@@ -4,4 +4,4 @@ import type { PubRevision } from "./PubRevision";
 /**
  * Lần đăng đã ghi. `revisions` là `null` khi chưa gắn bản.
  */
-export type PubRecord = { publication_id: string, published_utc_ms: number, published_link: string | null, revisions: Array<PubRevision> | null, };
+export type PubRecord = { publication_id: string, published_utc_ms: number, recorded_utc_ms: number | null, tz_offset_min: number | null, published_link: string | null, revisions: Array<PubRevision> | null, };
