@@ -1,0 +1,101 @@
+# P-E19 · Timeline của Truyện và Arc trên kho thật
+
+- **Tạo lúc** 2026-12-28 14:31 (UTC+07:00)
+- **Ảnh hưởng đến** trang Truyện (một liên kết), Thư viện › Timeline; [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (tab Timeline trong Soạn thảo, sau này); [P-B48](P-B48-noi-timeline-canh.md) (cùng lệnh Timeline).
+- **Bản sửa của** Không có. Phiếu nối của [P-B70](P-B70-tab-timeline-va-cot-arc.md); lõi [P-M49](P-M49-luu-tru-arc.md), danh sách ở [P-E01](P-E01-danh-sach-timeline-that.md). Viết theo lệnh chủ dự án 28/12 14:26.
+
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B43](P-B43-lenh-tauri-timeline.md), [P-M49](P-M49-luu-tru-arc.md), [P-E01](P-E01-danh-sach-timeline-that.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** —
+
+## Mục lục đọc
+
+**14 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E19`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 30–60 | 30–60 | 114 |
+| 2 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 68–130 | 68–130 | 319 |
+| 3 | `app/src/lib/features/timeline/timeline.ts` | dòng 14–75 | 14–75 | 272 |
+| 4 | `app/src/lib/features/timeline/TimelineSample.svelte` | dòng 1–70 | 1–70 | 237 |
+| 5 | `app/src/lib/features/timeline/register.sample.ts` | dòng 1–13 | 1–13 | 45 |
+| 6 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–73 | 1–73 | 238 |
+| 7 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 25–80 | 25–80 | 236 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 58–212 | 58–212 | 608 |
+| 9 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 443–494 | 443–494 | 167 |
+| 10 | `src-tauri/src/timeline.rs` | dòng 60–105 | 60–105 | 100 |
+| 11 | `app/src/lib/features/journey/register.ts` | dòng 1–11 | 1–11 | 30 |
+| 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 370–390 | 370–390 | 34 |
+| 13 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 215–228 | 215–228 | 186 |
+| 14 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | dòng 35–74 | 35–74 | 631 |
+
+## Mục tiêu
+
+Trong app thật, tác giả mở «Timeline» từ trang «Mùa gió chướng»: thấy các Chương theo Quyển, cảnh dự kiến và số Chương đúng như trang Truyện. Thêm cảnh «Trả lại lá thư», sửa tên, xóa rồi Hoàn tác. Mở cột Arc, tạo «Chờ con nước lớn» từ Chương 12 tới 14: ba Chương được tô. Sửa Arc, bỏ Chương 13. Đóng mở app: mọi thứ còn nguyên. Ở Thư viện › Timeline, bấm một Timeline độc lập thì mở đúng Timeline đó.
+
+## Phạm vi sửa
+
+`app/src/lib/features/timeline/` (màn thật, `register.ts`, `vi.json`), `app/src/lib/features/scene-forms/` (`Timelines.svelte`: mở Timeline, và lỗi còn lại ở Hợp đồng), `app/src/lib/features/library/StoryPage.svelte`, `app/src/app/App.svelte` (một liên kết), `app/src/lib/i18n/vi.json`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `crates/lilikan-core/src/modules/m04_tl/` (`arc.rs`, `commands.rs`) và bộ thử, `src-tauri/src/timeline.rs`, `main.rs`, bộ thử adapter; kiểu và lệnh TS sinh lại; `docs/phat-trien/hop-dong/lenh_nen_v0.toml`: **chỉ** thêm dòng `tl_arc_save` (phiếu cho phép). Không migration.
+
+[P-B48](P-B48-noi-timeline-canh.md) cũng thêm lệnh ở `timeline.rs`; [P-E11](P-E11-gom-chuong-va-nhan-chuong.md), [P-E12](P-E12-thuat-ngu-ban-dich.md) cũng sửa trang Truyện: bên gộp sau lấy `main`.
+
+## Hợp đồng
+
+**Ba lệnh nối thêm**
+
+- `tl_arc_archive`, `tl_arc_restore` (đã có trong danh mục): `Req { op_id, context_id, arc_id }`, gọi `archive_arc`, `restore_arc`, như hai lệnh của cảnh.
+- `tl_arc_save` (`mutation`, mới): `Req { op_id, context_id, arc_id | null, title, color | null, add: [TlArcTarget], remove: [TlArcTarget] }`, `Res { arc_id }`. Một giao dịch cho cả tên, màu, phần thêm và phần gỡ, vì gọi lệnh lẻ cho dãy 200 Chương sẽ là 201 lượt ghi và có thể dở giữa chừng. Tạo mới thì `op_id` là ID Arc; gửi lại cùng nội dung trả ID cũ, khác tên hoặc màu thì `conflict.state`. Thêm thành viên đã có, gỡ thành viên không có: bỏ qua, không lỗi. Một đích lỗi thì không ghi gì. Dùng lại phép kiểm của `create_arc`, `update_arc`, `add_arc_member`; tối đa 3.000 đích một lượt.
+
+**Màn**
+
+- Đăng ký `timeline` ở `register.ts`, `place: "page"`, `needsParams`, `#/p/timeline?story=<ID>` hoặc `?timeline=<ID>`. A25 đặt ở tab Soạn thảo; tab thật chờ [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), nên phiếu này là trang riêng (ghi Chỗ lệch). Bản mẫu đổi ID thành `timeline-sample`; ca của [P-B70](P-B70-tab-timeline-va-cot-arc.md) chỉ đổi đường dẫn, và tab giữ chỗ ở màn khung mẫu vẫn chạy.
+- **Tìm Timeline:** `tl_timeline_all_list` cho biết ngữ cảnh và Timeline của Truyện, hoặc của `?timeline=`. ID lạ thì câu «Không tìm thấy Timeline này.»
+- **Truyện chưa có Timeline:** vẫn hiện Chương theo Quyển, dựng từ `lib_story_get` và `lib_chapter_list`. Thêm cảnh dùng `tl_scene_create` (lõi tự tạo Timeline). Tạo Arc thì gọi `tl_timeline_create` trước, tên theo Truyện, giữ `op_id` qua các lần thử lại.
+- **Bảng:** `tl_view_get`; số Chương ghép từ `lib_chapter_list` theo `chapter_id`, Chương không khớp thì để trống số. Tên trống ghi nhãn như Thư viện. Không truyền `currentChapterId`.
+- **Hàm ghi thành bất đồng bộ.** Hộp ở lại tới khi lõi trả xong; đang gửi thì nút chính mờ; lỗi hiện trong hộp, giữ chữ và lựa chọn. Hết hạn chờ thì gửi lại cùng `op_id`. Màn mẫu dùng chung thành phần, trả lời ngay.
+- **Hoàn tác:** thêm cảnh → `tl_scene_archive`; sửa cảnh → `tl_scene_update` với cả ba trường cũ; xóa cảnh → `tl_scene_restore`; tạo Arc → `tl_arc_archive`; sửa Arc → `tl_arc_save` với tên, màu cũ, thêm lại phần đã gỡ và gỡ phần **thật sự** vừa thêm; xóa Arc → `tl_arc_restore`. Lõi từ chối thì báo một câu và đọc lại.
+- Đọc lại sau mỗi lượt ghi, giữ vị trí cuộn, Quyển đang lọc, Arc đang chọn và focus.
+- **Timeline tắt:** vẫn xem được, lệnh ghi mờ, dải báo của `ViewStateNotice`; không có nút mở công cụ cho tới khi [P-E04](P-E04-noi-bo-cong-cu.md) gộp. Kho chỉ đọc cũng vậy. Đọc trạng thái bằng `scope-features.ts`.
+- **Lối vào:** liên kết «Timeline» ở đầu trang Truyện, cạnh Hành trình viết, chỉ hiện khi `tl.lin` bật; và `onopentimeline` ở Thư viện › Timeline. Nút quay lại về đúng nơi đã mở.
+- **Sửa lỗi còn lại của [P-E01](P-E01-danh-sach-timeline-that.md):** tạo Timeline xong mà lượt đọc lại lỗi thì hộp đóng, danh sách báo lỗi kèm Thử lại; không mời Tạo lần nữa. Thêm ca thứ tự danh sách khi lẫn Timeline độc lập và của Truyện.
+
+## Thiết kế
+
+`docs/thiet-ke/bang/A25-Timeline-va-thoi-gian.dc.html` mục 1, đã dựng ở [P-B70](P-B70-tab-timeline-va-cot-arc.md). Không vẽ mới, trừ liên kết ở trang Truyện (ghi Chỗ lệch).
+
+## Miền hỗ trợ
+
+- Trong miền: Truyện 3.000 Chương, 1.000 cảnh dự kiến, 100 Arc; cửa sổ từ 1.100 px; Telex, VNI; MHT-02, MHT-05, MHT-06.
+- Ngoài miền: nhánh phụ; hai cửa sổ cùng sửa một Arc; lịch và giờ; kiểu xem Ngang, Làn.
+
+## Tiến độ
+
+- [ ] Ba lệnh, bộ thử lõi và adapter
+- [ ] Ca đỏ của giao diện trên cầu mẫu
+- [ ] Màn thật, hộp, Hoàn tác
+- [ ] Lối vào, Truyện chưa có Timeline, lỗi còn lại của P-E01
+- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi, tải lại trang giữa các bước.
+- [ ] Truyện chưa có Timeline: thấy Chương; thêm cảnh trước, tạo Arc trước; hết hạn chờ khi tạo Timeline rồi bấm lại: một Timeline.
+- [ ] Arc 200 Chương: một lượt gọi. Một đích không hợp lệ: không có Arc nào được tạo, hộp ở lại.
+- [ ] Sửa Arc thêm một Chương đã là thành viên rồi Hoàn tác: Chương đó vẫn là thành viên.
+- [ ] Arc có thành viên là cảnh đã viết, cảnh ở Timeline khác, Chương ở Lưu trữ: sửa tên không đụng tới chúng.
+- [ ] Sửa tên cảnh có loại, Arc có màu: loại, màu còn nguyên.
+- [ ] Xóa Arc, Hoàn tác; Hoàn tác sau khi Arc đã được khôi phục ở nơi khác: báo, đọc lại.
+- [ ] Số Chương khớp trang Truyện, kể cả Ngoại truyện và Chương không số.
+- [ ] Timeline độc lập mở từ Thư viện; ID lạ; Timeline tắt; kho chỉ đọc; đọc lỗi rồi Thử lại.
+- [ ] 3.000 Chương: ghi số đo mở màn; mở cột Arc và gõ ở ô tìm không mất ký tự.
+- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Ca của P-B70, P-B71, P-E01, P-M49 đạt.
+- [ ] Enter khi đang ghép Telex không gửi hộp; Esc đóng hộp, focus về nút đã mở.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+- [ ] **Người kiểm:** tạo cảnh, tạo và sửa Arc trên app Windows.
+
+## Không làm
+
+Tab trong Soạn thảo; cột cảnh cạnh bản văn ([P-B48](P-B48-noi-timeline-canh.md)); lịch, giờ, dấu Thiếu giờ; thêm cảnh vào Arc từ màn; dời cảnh giữa các nhóm; Arc theo Quyển ở trang Quyển (`tl_arc_list`); đổi tên, xóa Timeline.
+
+## Bàn giao
+
+Điền trước khi mở PR.
