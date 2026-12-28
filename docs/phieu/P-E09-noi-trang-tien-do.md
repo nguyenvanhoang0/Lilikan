@@ -66,9 +66,9 @@ Truyện đăng kỳ «Mùa gió chướng» chưa ghi nơi đăng nào. Tác gi
 - `newestFirst` xếp theo `local_day`, rồi thứ tự trong mảng (sau đứng trước). Lần vừa ghi được thêm cuối mảng với `local_day` tính tại máy. Bản mẫu và ca của P-B73 cập nhật theo luật này.
 - `stage` trống được: hiện «Chưa có nhãn» theo câu có sẵn. Chưa có thiết lập bật nhãn, nên app thật truyền đủ sáu nhãn.
 - Ô chọn bản chỉ liệt kê bản `pickable`; `versionNo` tra trên cả danh sách.
-- **Đích khi ghi lần đăng:** lõi chỉ nhận đích mặc định. Hộp Ghi lần đăng chỉ cho chọn đích mặc định; mốc Sẵn sàng ở đích khác thì nút Ghi mờ, kèm câu nêu tên đích mặc định. Xác nhận sẵn sàng cho chọn mọi đích.
+- **Đích khi ghi lần đăng:** lõi chỉ nhận đích mặc định. Hộp Ghi lần đăng chỉ cho chọn đích mặc định; mốc Sẵn sàng ở đích khác thì nút Ghi mờ, kèm câu nêu tên đích mặc định. Xác nhận Sẵn sàng cũng chỉ cho chọn nơi mặc định. Vẫn thu hồi được mốc cũ ở mọi nơi (quyết định TL 28/12).
 - **Đăng lại sau khi gỡ:** app chưa có lệnh ghi gỡ, dữ liệu gỡ chỉ có từ gói. Màn thật luôn ghi `publish`, không hiện trước là «Đăng lại».
-- **Chưa có nơi đăng:** thay cho nút mờ, trang có dải «Truyện chưa có nơi đăng» và nút «Thêm nơi đăng» mở hộp một ô tên, gọi `pub_target_create`; nơi đầu tiên tự thành mặc định. Lưu lỗi thì hộp ở lại, giữ tên.
+- **Chưa có nơi đăng:** thay cho nút mờ, trang có dải «Truyện chưa có nơi đăng» và nút «Thêm nơi đăng» mở hộp một ô tên, gọi `pub_target_create`; nơi đầu tiên tự thành mặc định. Lưu lỗi thì hộp ở lại, giữ tên và `op_id`. Khi chưa rõ kết quả, khóa ô tên và Thử lại bằng đúng `op_id` đó.
 - **Ánh xạ việc ghi:** `record` → `pub_record_add` (kèm `tz_offset_min` của ngày được chọn, `doc_id` của Chương), `bind` → `pub_record_bind`, `confirm` → `pub_readiness_confirm`, `revoke` → `pub_readiness_revoke`, `revoke_untargeted` → `lib_progress_revoke`. ID của `record`, `confirm` là `op_id`.
 - **Hàng gửi:** các việc gửi nối nhau theo thứ tự bấm. Hết hạn chờ hoặc lỗi có `retry`: gửi lại một lần cùng `op_id`; vẫn lỗi thì bỏ việc khỏi màn, đọc lại, hiện câu lỗi kèm nút Thử lại giữ `op_id`. Lỗi không thử lại được thì báo và đọc lại. Xong mỗi việc thì đọc lại tại chỗ, giữ trang, bộ lọc, chỗ cuộn.
 - **Đóng cửa sổ:** `workspace/` có thêm một chỗ đăng ký việc phải chờ trước khi đóng, gọi cùng chỗ với `sendPendingMarks`. Màn đăng ký hàm gửi hết việc đang chờ. Gửi lỗi thì **không** đóng, về Tiến độ và hiện lỗi; lần đóng kế tiếp thì cho đóng. `pagehide` giữ làm dự phòng.
@@ -103,7 +103,7 @@ Truyện đăng kỳ «Mùa gió chướng» chưa ghi nơi đăng nào. Tác gi
 - [x] Hết hạn chờ khi lõi **đã** ghi, gửi lại: một lần đăng.
 - [x] Đóng cửa sổ khi còn hai việc: cả hai tới lõi, đúng thứ tự, rồi mới đóng. Gửi lỗi: cửa sổ ở lại.
 - [x] Rời màn, đổi Truyện, đổi kho khi còn việc chờ: ghi vào đúng Truyện, đúng kho.
-- [x] Hai nơi đăng (dữ liệu nhập từ gói): không ghi được vào nơi không mặc định từ giao diện.
+- [x] Hai nơi đăng (dữ liệu nhập từ gói): không ghi lần đăng hay xác nhận Sẵn sàng ở nơi không mặc định từ giao diện. Vẫn thu hồi được mốc cũ ở đó.
 - [x] Kho chỉ đọc: xem được, mọi nút ghi mờ, kể cả «Thêm nơi đăng».
 - [x] 3.000 Chương: ghi số đo lượt đọc ở Bàn giao; số câu SQL như khi có 5 Chương.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
@@ -122,7 +122,9 @@ Lịch đăng; đổi tên, đổi mặc định, xóa nơi đăng; nhãn Chươ
 1. Điều kiện 1 của #938. Mất cả hai phản hồi sau khi A đã ghi thì đọc lại, báo A chưa rõ kết quả và B chưa gửi. Thử lại giữ ID A. B chỉ đi một lần sau A, đúng ngữ cảnh cũ.
 2. Điều kiện 2. Đóng lần đầu ở lại Tiến độ, nêu cả hai việc. Đổi Truyện hay kho bị chặn. Đóng lần hai được phép sau cảnh báo.
 
-**Kiểm** Rust fmt, Clippy, cargo test gồm IPC, SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, build, Node và Playwright hai màn đạt qua các lượt chạy. Đo debug khi máy bận, 5 và 3.000 Chương đều có mốc, cùng 84 SELECT theo authorizer, lần lượt 24 ms và 5,49 s. Sau đồng bộ main, 11 ca UTC đạt. Dùng Chromium hệ thống.
+**Quyết định TL 28/12** Chỉ ghi và xác nhận ở nơi mặc định, vẫn thu hồi mốc cũ. Thêm nơi đăng chưa rõ kết quả thì khóa tên, giữ ID.
+
+**Kiểm** Rust fmt, Clippy, cargo test gồm IPC, SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, build, Node và Playwright hai màn đạt qua các lượt chạy. Đo debug khi máy bận, 5 và 3.000 Chương đều có mốc, cùng 84 SELECT theo authorizer, lần lượt 24 ms và 5,49 s. Sau quyết định TL, 10/10 ca P-E09 đạt ở UTC. Dùng Chromium hệ thống.
 
 **Chỗ lệch bản sao** A26 mục 1 `1798123671-83e7` giữ đầu trang, tab, lọc, bảng, phân trang và hộp ghi. Thêm liên kết cạnh Hành trình, dải và hộp thêm nơi đăng, cảnh báo hai việc theo phiếu. [Nợ hình](../phat-trien/no-hinh/P-E09.md).
 

@@ -175,6 +175,8 @@
     else void start(retryable);
   }
   let creating: Promise<void> | undefined;
+  // Khi chưa biết lõi đã tạo hay chưa, chỉ được gửi lại cùng yêu cầu.
+  let uncertainTarget = $state(false);
   let lastTarget:
     { name: string; op_id: ReturnType<typeof newOpId> } | undefined;
   async function add() {
@@ -182,18 +184,25 @@
     saving = true;
     addError = "";
     warned = false;
-    if (lastTarget?.name !== name.trim())
+    if (!lastTarget || (!uncertainTarget && lastTarget.name !== name.trim()))
       lastTarget = { name: name.trim(), op_id: newOpId() };
     const req = { story_id: story, ...lastTarget };
     const create = () => app.pubTargetCreate(req);
+    const manualRetry = uncertainTarget;
     try {
       try {
         await attempt(create);
       } catch (e) {
         if (!(e as AppError).retry) throw e;
+        uncertainTarget = true;
+        if (manualRetry) throw e;
         await attempt(create);
       }
+      // Lệnh đã tới lõi nhưng đọc lại có thể lỗi. Giữ ID đến khi thấy đích.
+      uncertainTarget = true;
       await read();
+      uncertainTarget = false;
+      lastTarget = undefined;
       adding = false;
       name = "";
     } catch (e) {
@@ -242,7 +251,12 @@
   />
 {:else if !error}<LoadingState />{/if}
 <Dialog bind:open={adding} title={t("progress.add_target")}>
-  <TextField label={t("progress.target_name")} bind:value={name} required />
+  <TextField
+    label={t("progress.target_name")}
+    bind:value={name}
+    disabled={saving || uncertainTarget}
+    required
+  />
   {#if addError}<p role="alert">{addError}</p>{/if}
   {#snippet footer()}
     <Button
@@ -254,7 +268,9 @@
       }}
     />
     <Button
-      label={t("progress.add")}
+      label={uncertainTarget
+        ? t("ui.basic.error_state.retry")
+        : t("progress.add")}
       disabled={saving || !name.trim()}
       onclick={() => {
         creating = add();

@@ -81,7 +81,7 @@
   );
   const targets = $derived(
     data.targets
-      .filter((t) => !data.connected || start.kind !== "record" || t.is_default)
+      .filter((t) => !data.connected || start.kind === "bind" || t.is_default)
       .map(({ target_id, name }) => ({
         value: target_id,
         label: name,

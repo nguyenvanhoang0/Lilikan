@@ -1047,6 +1047,12 @@ export function sampleCommands(
     pubReadinessConfirm: (req) =>
       once(req.op_id, () => {
         const page = publications(req.context_id);
+        if (
+          !page.targets.some(
+            (t) => t.is_default && t.target_id === req.target_id,
+          )
+        )
+          return fail("conflict.state");
         page.readiness = page.readiness.filter(
           (r) => r.chapter_id !== req.chapter_id,
         );

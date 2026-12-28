@@ -179,24 +179,92 @@ test("P-E09 · đổi Truyện và đổi kho đợi cả hai việc", async ({ 
 test("P-E09 · hai đích, một lựa chọn khi ghi", async ({ page }) => {
   await page.goto(route);
   await target(page);
-  await page.reload();
-  const targets = [
-    { name: "Blog", target_id: "first", is_default: true },
-    { name: "Bản tin", target_id: "second", is_default: false },
-  ];
-  await page.addInitScript(
-    (items) =>
-      globalThis.lilikanSample?.faults.push({
-        command: "pubStoryProgressGet",
-        patch: { targets: items },
-      }),
-    targets,
-  );
+  // Gói cũ có mốc Sẵn sàng ở nơi đăng không còn là mặc định.
+  const previous = await page.evaluate(() => {
+    const state = JSON.parse(sessionStorage.getItem("lilikan.sample"));
+    const progress = Object.values(state.publications)[0];
+    const chapter = state.chapters.find((c) => c.title === "Cầu Bến Gió");
+    const mark = {
+      progress_id: crypto.randomUUID(),
+      chapter_id: chapter.chapter_id,
+      target_id: crypto.randomUUID(),
+      revision_id: state.docs[chapter.doc_id].revision_id,
+    };
+    progress.targets.push({
+      target_id: mark.target_id,
+      name: "Bản tin",
+      is_default: false,
+    });
+    progress.readiness.push(mark);
+    sessionStorage.setItem("lilikan.sample", JSON.stringify(state));
+    return { mark, primary: progress.targets[0].target_id };
+  });
   await page.reload();
   await button(page, "Ghi lần đăng…").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("Blog", { exact: true })).toBeVisible();
   await expect(dialog.getByText("Bản tin", { exact: true })).toHaveCount(0);
+  await button(dialog, "Hủy").click();
+  const more = page.getByRole("button", {
+    name: /Thêm lệnh của .*Cầu Bến Gió/,
+  });
+  await more.click();
+  await page.getByRole("menuitem", { name: "Thu hồi sẵn sàng đăng" }).click();
+  await expect(button(page, "Hoàn tác")).toBeVisible();
+  const flush = () =>
+    page.evaluate(async () =>
+      (
+        await import("/src/lib/workspace/pending-progress.ts")
+      ).sendPendingProgress(),
+    );
+  expect(await flush()).toBe(true);
+  const revoke = (await ipc(page).calls()).find(
+    (c) => c.command === "pubReadinessRevoke",
+  );
+  expect(revoke.req.progress_id).toBe(previous.mark.progress_id);
+  await more.click();
+  await page.getByRole("menuitem", { name: "Xác nhận sẵn sàng đăng…" }).click();
+  await expect(dialog.getByText("Blog", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("Bản tin", { exact: true })).toHaveCount(0);
+  await button(dialog, "Xác nhận").click();
+  await expect(button(page, "Hoàn tác")).toBeVisible();
+  expect(await flush()).toBe(true);
+  const sent = (await ipc(page).calls()).filter(
+    (c) => c.command === "pubReadinessConfirm",
+  );
+  expect(sent.map((c) => c.req.target_id)).toEqual([previous.primary]);
+});
+
+test("P-E09 · thêm nơi đăng mất cả hai phản hồi giữ tên và ID", async ({
+  page,
+}) => {
+  await page.goto(route);
+  const hook = ipc(page);
+  for (const n of [1, 2])
+    await hook.fail("pubTargetCreate", n, "op.timeout", { after: true });
+  await button(page, "Thêm nơi đăng").click();
+  const dialog = page.getByRole("dialog");
+  const field = dialog.getByRole("textbox");
+  await field.fill("Blog");
+  await button(dialog, "Thêm").click();
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  await expect(field).toHaveValue("Blog");
+  await expect(field).toBeDisabled();
+  await button(dialog, "Thử lại").click();
+  await expect(dialog).toHaveCount(0);
+  const reqs = (await hook.calls())
+    .filter((c) => c.command === "pubTargetCreate")
+    .map((c) => c.req);
+  expect(reqs).toHaveLength(3);
+  expect(reqs[0].op_id).toBeTruthy();
+  expect(reqs).toEqual([reqs[0], reqs[0], reqs[0]]);
+  expect(
+    await page.evaluate(() =>
+      Object.values(
+        JSON.parse(sessionStorage.getItem("lilikan.sample")).publications,
+      )[0].targets.map((t) => t.name),
+    ),
+  ).toEqual(["Blog"]);
 });
 test("P-E09 · thêm lỗi giữ tên, thử lại, ghi xong đọc lại khi rời trang", async ({
   page,
