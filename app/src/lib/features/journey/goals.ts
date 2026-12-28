@@ -1,3 +1,4 @@
+import type { JourGoal } from "../../types/gen/JourGoal";
 // Quy tắc của hộp Mục tiêu viết ở mức Cơ bản (phiếu P-B72; A1.2 #118). Tên trường theo bảng `journey_goals`.
 
 export interface JourneyGoal {
@@ -54,3 +55,22 @@ export const scheduleTarget = (
   ...goal,
   scheduled: target === goal.target ? null : { target, start_day },
 });
+
+// Số điền sẵn của bản sao khi chưa có mục tiêu.
+export const SUGGESTED_TARGET = 800;
+
+export function storyGoals(items: JourGoal[], story: string) {
+  const goals: JourneyGoal[] = [];
+  for (const item of items) {
+    const { scope, waiting } = item;
+    if (scope === "all" || !("story" in scope)) continue;
+    goals.push({
+      ...item,
+      scope_kind: "story",
+      scope_id: scope.story,
+      period_kind: item.period,
+      scheduled: waiting?.target === item.target ? null : waiting,
+    });
+  }
+  return dailyGoals(goals, story);
+}

@@ -20,6 +20,7 @@ mod tests;
 mod timeline;
 mod translation;
 mod vault;
+mod version;
 mod wiki;
 mod window_recovery;
 
@@ -124,6 +125,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_alias_edit,
         wiki::wiki_alias_remove,
         timeline::tl_view_get,
+        timeline::tl_timeline_all_list,
+        timeline::tl_timeline_create,
         timeline::tl_timeline_list,
         timeline::tl_scene_create,
         timeline::tl_scene_update,
@@ -147,6 +150,17 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         journey::jour_pin_list,
         journey::jour_pin_add,
         journey::jour_pin_remove,
+        journey::jour_goal_list,
+        journey::jour_goal_progress_get,
+        journey::jour_goal_create,
+        journey::jour_goal_target_set,
+        journey::jour_goal_paused_set,
+        journey::jour_goal_archive,
+        journey::jour_goal_restore,
+        journey::jour_goal_pin_list,
+        journey::jour_goal_pin_add,
+        journey::jour_goal_pin_remove,
+        journey::jour_goal_pin_sort,
         journey::jour_pin_sort,
         publishing::pub_target_create,
         publishing::pub_target_rename,
@@ -174,6 +188,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_chapter_update,
         library::lib_doc_place_get,
         library::lib_draft_list,
+        library::vault_archive_list,
+        library::vault_archive,
+        library::vault_restore,
         library::lib_review_list,
         library::lib_review_resolve,
         library::lib_draft_move,
@@ -184,6 +201,11 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_doc_rename,
         editor::ed_resume_get,
         editor::ed_resume_set,
+        version::ver_list,
+        version::ver_create,
+        version::ver_set_main,
+        version::ver_restore,
+        version::ver_compare,
         search::search_query,
         search::search_status,
         search::search_target_resolve,

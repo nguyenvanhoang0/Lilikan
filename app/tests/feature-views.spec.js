@@ -80,6 +80,8 @@ test.describe("a new feature folder", () => {
       "Bản thảo · 1",
       "Nhóm dò",
       "Nhóm dò khác",
+      "Ý tưởng",
+      "Timeline",
     ]);
     await groups(page)
       .getByRole("tab", { name: "Nhóm dò", exact: true })
@@ -237,8 +239,12 @@ test("sample views stay out of the Library", async ({ page }) => {
   await page.goto("/#/library");
   await expect(heading(page)).toHaveText("Thư viện");
   await expect(page.getByRole("region", { name: /^Truyện/ })).toBeVisible();
-  // Chỉ có tab của app thật (P-B59).
-  await expect(groups(page).getByRole("tab")).toHaveText(["Bản thảo · 1"]);
+  // Chỉ có tab của app thật (P-B59, P-B46, P-E01).
+  await expect(groups(page).getByRole("tab")).toHaveText([
+    "Bản thảo · 1",
+    "Ý tưởng",
+    "Timeline",
+  ]);
 });
 
 test("the group strip follows B1 and works from the keyboard", async ({

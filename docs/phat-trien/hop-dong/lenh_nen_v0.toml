@@ -29,8 +29,9 @@ vault_folder_pick = { loai = "query", buoc = 3, mo_ta = "Mở hộp chọn thư 
 vault_last_get = { loai = "query", buoc = 4, mo_ta = "Hai đích kho cho màn Chưa mở kho: last_opened (mục sổ đăng ký kho có open_seq lớn nhất, MHT-05; dùng cho 4a) và last_attempt (thư mục của lượt vault_open gần nhất đã xác định đích, kể cả đích từ hộp chọn; ghi đè mỗi lượt, không xóa; dùng cho 4b, 4c). Mỗi phần trả đường dẫn đã chuẩn hóa và folder_exists kiểm trực tiếp, hoặc none. Chỉ đọc: khóa sổ ngắn, không chạy phục hồi, không ghi (dùng: P-B22; quyết định TL 11/12 chiều, sửa 12/12 theo duyệt #154)" }
 vault_rebuild_folder = { loai = "mutation", buoc = 5, mo_ta = "Dựng thư mục kho mới từ SQLite khi thư mục bị dời" }
 vault_folder_relink = { loai = "mutation", buoc = 5, mo_ta = "Chỉ chỗ mới khi không thấy thư mục kho: kiểm mã kho trong kê khai (khác thì vault.id_mismatch), nối lại, lập lại chỉ mục (17 §7.4 Chỗ kho; P-T01, dùng: A17, P-B22)" }
-vault_archive = { loai = "mutation", buoc = 4, mo_ta = "Đưa đối tượng vào Lưu trữ kèm mục đi cùng" }
-vault_restore = { loai = "mutation", buoc = 4, mo_ta = "Khôi phục từ Lưu trữ" }
+vault_archive_list = { loai = "query", buoc = 4, mo_ta = "Mục đang ở Lưu trữ kèm gốc của lượt, Quyển cũ và số mục đi theo, phân trang (dùng: A74, TL 26/12)" }
+vault_archive = { loai = "mutation", buoc = 4, mo_ta = "Lưu trữ Chương hoặc bản thảo độc lập, kể cả hoàn tác đúng lượt khôi phục" }
+vault_restore = { loai = "mutation", buoc = 4, mo_ta = "Khôi phục Quyển, Chương hoặc bản thảo độc lập từ Lưu trữ" }
 vault_backup_now = { loai = "mutation", buoc = 5, mo_ta = "Sao lưu ngay phạm vi chọn" }
 vault_backup_list = { loai = "query", buoc = 5, mo_ta = "Thế hệ sao lưu đã công bố và độ phủ theo phạm vi, kèm trạng thái [n1.package] backup_state; mỗi thế hệ có published_utc_ms (giờ công bố, TL 18/12, P-A35) (17 §7.3 bước 4–5; P-T01, dùng: A16, C13, B26, B28)" }
 vault_backup_restore = { loai = "mutation", buoc = 5, mo_ta = "Phục hồi Toàn Thư viện từ một thế hệ: dựng kho mới ở vùng tạm, kiểm rồi mới đưa vào danh sách chọn kho; trả job_id (17 §7.4 Phục hồi Toàn Thư viện; P-T01; TL 12/12: A17 sở hữu hàm lõi dựng kho, B24 nối adapter, C13 chỉ lập lại chỉ mục sau khi kho được đăng ký)" }
@@ -110,6 +111,7 @@ wiki_profile_merge = { loai = "mutation", buoc = 7, mo_ta = "Gộp hồ sơ ngu�
 wiki_merge_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác một lượt gộp qua undo_merge_with_hooks; dữ liệu đã đổi sau gộp trả conflict.state, giữ nguyên cả lượt (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 tl_view_get = { loai = "query", buoc = 7, mo_ta = "Bảng Timeline của một Truyện hoặc một Timeline độc lập qua read_timeline (TimelineKey): cảnh dự kiến, Chương, Arc; chưa lọc theo Quyển (dùng: B43, TL 20/12, sửa 21/12)" }
 tl_timeline_list = { loai = "query", buoc = 7, mo_ta = "Các Timeline của một nhánh qua list_timelines (dùng: B43, TL 20/12)" }
+tl_timeline_all_list = { loai = "query", buoc = 7, mo_ta = "Mọi Timeline của Thư viện và của các Truyện đang dùng, kèm số cảnh và danh sách Truyện để tạo; Timeline tắt vẫn đọc được, kèm enabled = false (dùng: E01, TL 25/12)" }
 tl_timeline_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo Timeline độc lập hoặc Timeline của Truyện qua create_timeline (dùng: B48, TL 24/12)" }
 tl_chapter_scenes_get = { loai = "query", buoc = 7, mo_ta = "Cảnh của Chương theo thứ tự đoạn và cảnh dự kiến của Quyển qua read_chapter_scenes; Timeline tắt vẫn đọc được, kèm enabled = false (dùng: B48, lõi P-M72, TL 24/12)" }
 tl_scene_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo cảnh dự kiến qua create_scene; chưa có Timeline thì create_story_scene; op_id là ID cảnh (dùng: B43, TL 20/12)" }

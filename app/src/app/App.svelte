@@ -10,6 +10,14 @@
   import { isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
   import { backupError } from "../lib/features/settings/backup-text";
+  import SettingsGeneral from "../lib/features/settings-general/SettingsGeneral.svelte";
+  import {
+    DEFAULT_APPEARANCE,
+    PAGE_SIZES,
+    type Group,
+  } from "../lib/features/settings-general/settings";
+  import { DEFAULT_BINDINGS } from "../lib/features/settings-general/shortcuts";
+  import { liveSettings } from "../lib/features/settings-general/live";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type {
@@ -263,7 +271,33 @@
   let startupResume = $state<StartupResume | null>(null);
   // Trang và cỡ trang của Thư viện giữ ở vỏ: quay lại từ Truyện về đúng trang (16 §2).
   let shelfPage = $state(1);
-  let shelfPageSize = $state<number | null>(null);
+  let appearance = $state.raw(DEFAULT_APPEARANCE);
+  const preferences = untrack(() =>
+    liveSettings(
+      commands,
+      DEFAULT_APPEARANCE,
+      (next) => {
+        if (next.pageSize !== appearance.pageSize) shelfPage = 1;
+        appearance = next;
+      },
+      (operation) =>
+        showToast({
+          message: t(
+            operation === "read"
+              ? "settings_general.read_failed"
+              : "settings_general.save_failed",
+          ),
+        }),
+    ),
+  );
+  let group = $state<Group>(
+    untrack(() => (route.page === "settings" && route.data ? "data" : "look")),
+  );
+  let settingsQuery = $state("");
+  const dataActive = $derived(
+    route.page === "settings" && group === "data" && !settingsQuery.trim(),
+  );
+
   let shelfReturn = $state<ShelfReturn | null>(null);
   // Tăng khi Hoàn tác vừa đổi Truyện từ một trang đã rời, để trang đang hiện đọc lại (phiếu P-E02).
   let storyVersion = $state(0);
@@ -317,11 +351,7 @@
       : inShell && inSearch
         ? [t("shell.nav.search")]
         : inShell && inSettings
-          ? [
-              t("shell.nav.settings"),
-              t("settings.page.data"),
-              t("settings.backup.tab"),
-            ]
+          ? [t("shell.nav.settings"), t(`settings_general.group.${group}`)]
           : [t("shell.frame.app_name")],
   );
 
@@ -619,6 +649,25 @@
   // Luôn chặn mặc định: WebView2 mở cửa sổ mới khi nhận Ctrl+N.
   function draftKey(event: KeyboardEvent) {
     if (
+      event.ctrlKey &&
+      event.key === "," &&
+      !event.altKey &&
+      !event.metaKey &&
+      !event.shiftKey
+    ) {
+      if (
+        !event.repeat &&
+        !event.isComposing &&
+        workspaceOpened &&
+        inShell &&
+        !globalThis.document.querySelector("dialog[open]")
+      ) {
+        event.preventDefault();
+        navigate({ page: "settings" });
+      }
+      return;
+    }
+    if (
       !event.ctrlKey ||
       event.shiftKey ||
       event.altKey ||
@@ -718,6 +767,8 @@
 
   function show(received: Route) {
     const next = settle(received);
+    settingsQuery = "";
+    if (next.page === "settings" && next.data) group = "data";
     draftDialog = null;
     reopenedBehindDialog = false;
     // Tìm kiếm, Cài đặt đã có trên đường đi thì đây là lượt quay về: nơi trở lại là nơi mở trang đó lúc đầu,
@@ -895,12 +946,14 @@
     vaultLookupError = null;
     workspaceOpened = false;
     try {
+      await preferences.drain();
       const opened = await commands.vaultOpen(req);
       if (activeVaultAction !== action) return;
       if (opened.status === "cancelled") {
         await showVaultGate("closed", action);
         return;
       }
+      await preferences.load();
       workspaceOpened = true;
       studioSpace = null;
       vaultReadOnly = opened.vault_status.read_only;
@@ -1070,8 +1123,25 @@
         </div>
       {/if}
       {#if !inSettings}{@render page()}{/if}
+      {#if inSettings}
+        <SettingsGeneral
+          visibleRows={["theme", "scrollbar", "page_size"]}
+          bind:group
+          bind:query={settingsQuery}
+          backLabel={settingsReturnLabel}
+          state={vaultReadOnly ? "read_only" : "normal"}
+          initialQuery=""
+          {appearance}
+          bindings={DEFAULT_BINDINGS}
+          licenses={[]}
+          onappearance={preferences.change}
+          onbindings={() => undefined}
+          onback={() => navigate(settingsReturn)}
+        />
+      {/if}
       <SettingsPage
-        active={inSettings}
+        grouped
+        active={dataActive}
         sample={settingsBackup}
         {vaultFolder}
         returnLabel={settingsReturnLabel}
@@ -1199,7 +1269,13 @@
     <LibraryPage
       {library}
       bind:page={shelfPage}
-      bind:pageSize={shelfPageSize}
+      pageSize={Number(appearance.pageSize)}
+      onpagesize={(n) =>
+        preferences.change({
+          ...appearance,
+          pageSize:
+            PAGE_SIZES.find((v) => Number(v) === n) ?? appearance.pageSize,
+        })}
       bind:returnTo={shelfReturn}
       {storyHref}
       {openStory}
@@ -1212,7 +1288,7 @@
       groups={libraryGroups}
       onready={libraryReady}
       needsBackup={noDestination && !backupNoticeHidden}
-      onchoosebackup={() => navigate({ page: "settings" })}
+      onchoosebackup={() => navigate({ page: "settings", data: true })}
       onhidebackup={() => (backupNoticeHidden = true)}
     />
   {:else if route.page === "story"}
@@ -1398,6 +1474,10 @@
   }
 
   .content.settings {
+    /* B4 đo cả cột nhóm dù cột này đã chuyển ra khung chung. */
+    container-type: inline-size;
+    display: flex;
+    align-items: stretch;
     max-inline-size: none;
     padding: 0;
   }
@@ -1450,5 +1530,10 @@
   .content.search-content {
     max-inline-size: none;
     padding: 0;
+  }
+  @media (width < 840px) {
+    .content.settings {
+      flex-direction: column;
+    }
   }
 </style>

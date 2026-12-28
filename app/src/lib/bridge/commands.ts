@@ -12,6 +12,12 @@ import {
   edDocSave,
   edResumeGet,
   edResumeSet,
+  jourGoalList,
+  jourGoalProgressGet,
+  jourGoalCreate,
+  jourGoalTargetSet,
+  jourGoalArchive,
+  jourGoalRestore,
   jourSessionList,
   jourNoteList,
   jourMilestoneList,
@@ -32,6 +38,18 @@ import {
   libImageImport,
   libImageList,
   libImageRead,
+  ideaList,
+  ideaGet,
+  ideaCreate,
+  ideaUpdate,
+  ideaTagList,
+  ideaTagCreate,
+  ideaTagLink,
+  ideaLifecycleSet,
+  ideaArchive,
+  ideaRestore,
+  tlTimelineAllList,
+  tlTimelineCreate,
   libShelfList,
   libStoryCreate,
   libStoryGet,
@@ -45,6 +63,8 @@ import {
   vaultJobCancel,
   vaultJobStatus,
   vaultLastGet,
+  cfgLocalGet,
+  cfgLocalSet,
   vaultOpen,
 } from "./gen/commands";
 import { SEARCH_TAURI_COMMANDS } from "./search";
@@ -57,17 +77,37 @@ export function newOpId(): OpId {
 
 export interface WritingCommands {
   readonly vaultLastGet: typeof vaultLastGet;
+  readonly cfgLocalGet: typeof cfgLocalGet;
+  readonly cfgLocalSet: typeof cfgLocalSet;
   readonly vaultOpen: typeof vaultOpen;
   readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
   readonly vaultExport: typeof vaultExport;
   readonly vaultJobStatus: typeof vaultJobStatus;
   readonly vaultJobCancel: typeof vaultJobCancel;
+  readonly ideaList: typeof ideaList;
+  readonly ideaGet: typeof ideaGet;
+  readonly ideaCreate: typeof ideaCreate;
+  readonly ideaUpdate: typeof ideaUpdate;
+  readonly ideaTagList: typeof ideaTagList;
+  readonly ideaTagCreate: typeof ideaTagCreate;
+  readonly ideaTagLink: typeof ideaTagLink;
+  readonly ideaLifecycleSet: typeof ideaLifecycleSet;
+  readonly ideaArchive: typeof ideaArchive;
+  readonly ideaRestore: typeof ideaRestore;
+  readonly tlTimelineAllList: typeof tlTimelineAllList;
+  readonly tlTimelineCreate: typeof tlTimelineCreate;
   readonly libShelfList: typeof libShelfList;
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
   readonly libChapterMove: typeof libChapterMove;
+  readonly jourGoalList: typeof jourGoalList;
+  readonly jourGoalProgressGet: typeof jourGoalProgressGet;
+  readonly jourGoalCreate: typeof jourGoalCreate;
+  readonly jourGoalTargetSet: typeof jourGoalTargetSet;
+  readonly jourGoalArchive: typeof jourGoalArchive;
+  readonly jourGoalRestore: typeof jourGoalRestore;
   readonly jourSessionList: typeof jourSessionList;
   readonly jourNoteList: typeof jourNoteList;
   readonly jourMilestoneList: typeof jourMilestoneList;
@@ -105,17 +145,37 @@ export interface WritingCommands {
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ...SEARCH_TAURI_COMMANDS,
   vaultLastGet,
+  cfgLocalGet,
+  cfgLocalSet,
   vaultOpen,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
   vaultJobStatus,
   vaultJobCancel,
+  ideaList,
+  ideaGet,
+  ideaCreate,
+  ideaUpdate,
+  ideaTagList,
+  ideaTagCreate,
+  ideaTagLink,
+  ideaLifecycleSet,
+  ideaArchive,
+  ideaRestore,
+  tlTimelineAllList,
+  tlTimelineCreate,
   libShelfList,
   libStoryGet,
   libStoryCreate,
   libChapterList,
   libChapterMove,
+  jourGoalList,
+  jourGoalProgressGet,
+  jourGoalCreate,
+  jourGoalTargetSet,
+  jourGoalArchive,
+  jourGoalRestore,
   jourSessionList,
   jourNoteList,
   jourMilestoneList,

@@ -2,6 +2,7 @@
 
 mod capture;
 mod conflicts;
+mod copies;
 mod load;
 mod records;
 
@@ -37,7 +38,12 @@ impl PackageCodec for WikiPackageCodec {
 
     fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
         match record["kind"].as_str() {
-            Some(PROFILE_KIND) => &[("body_doc_id", "doc"), ("cover_asset_id", "asset")],
+            Some(PROFILE_KIND) => &[
+                ("owner_scope_id", "scope"),
+                ("body_doc_id", "doc"),
+                ("cover_asset_id", "asset"),
+            ],
+            Some(records::CATALOG) => &[("owner_scope_id", "scope")],
             Some(MERGE) if !record["kept_stub"].is_null() => &[("merged_profile_id", PROFILE_KIND)],
             Some(MERGE) => &[
                 ("kept_profile_id", PROFILE_KIND),
@@ -63,6 +69,21 @@ impl RestoreCodec for WikiPackageCodec {
 
     fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {
         PackageCodec::reference_targets(self, record)
+    }
+
+    fn optional_reference_targets(
+        &self,
+        record: &Value,
+    ) -> &'static [(&'static str, &'static str)] {
+        match record["kind"].as_str() {
+            Some(PROFILE_KIND) => &[
+                ("attributes[].refs[].target_id", PROFILE_KIND),
+                ("attributes[].refs[].target_scope_id", "story"),
+                ("redirects[].from_profile_id", PROFILE_KIND),
+                ("redirects[].merge_id", MERGE),
+            ],
+            _ => &[],
+        }
     }
 
     fn check_conflicts(
@@ -121,20 +142,29 @@ impl RestoreCodec for WikiPackageCodec {
     }
 
     fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
-        load::load(workspace, records, false)
+        load::load(workspace, records, None)
     }
 
     fn load_import(
         &self,
         workspace: &Transaction<'_>,
         records: &[Value],
-        _: &ImportLoadContext,
+        context: &ImportLoadContext,
     ) -> Result<(), AppError> {
-        load::load(workspace, records, true)
+        load::load(workspace, records, Some(context))
+    }
+
+    fn verify_import(
+        &self,
+        workspace: &Connection,
+        records: &[Value],
+        context: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        load::verify(workspace, records, Some(context))
     }
 
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError> {
-        load::verify(workspace, records)
+        load::verify(workspace, records, None)
     }
 }
 
@@ -171,13 +201,13 @@ impl RestoreCodec for LegacyWikiCodec {
         for record in records {
             RestoreCodec::validate(self, record)?;
         }
-        load::load(workspace, records, false)
+        load::load(workspace, records, None)
     }
 
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError> {
         for record in records {
             RestoreCodec::validate(self, record)?;
         }
-        load::verify(workspace, records)
+        load::verify(workspace, records, None)
     }
 }

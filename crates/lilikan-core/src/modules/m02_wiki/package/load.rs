@@ -25,12 +25,10 @@ use crate::{
 pub(super) fn load(
     tx: &Transaction<'_>,
     values: &[Value],
-    importing: bool,
+    context: Option<&super::ImportLoadContext>,
 ) -> Result<(), AppError> {
-    let records = values
-        .iter()
-        .map(Record::decode)
-        .collect::<Result<Vec<_>, _>>()?;
+    let importing = context.is_some();
+    let records = super::copies::decode(values, context)?;
     let now = SystemClock::default().utc_now_ms()?;
     let mut profile_ids = Vec::new();
     // Dựng các hàng gốc trước để các khóa ngoại không phụ thuộc thứ tự lô.
@@ -49,7 +47,7 @@ pub(super) fn load(
     }
     for record in &records {
         if let Record::Merge(merge) = record {
-            load_merge(tx, merge)?;
+            load_merge(tx, merge, context)?;
         }
     }
     let mut options = fields::Options::new(importing);
@@ -143,7 +141,22 @@ fn resolve_tag(tx: &Transaction<'_>, scope: &[u8; 16], tag: &Tag) -> Result<Uuid
     Ok(tag.tag_id)
 }
 
-fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<(), AppError> {
+// Khi chỉ chép hồ sơ bị gộp, đích được giữ ở máy nên không nạp lại
+// danh sách chuyển hướng của đích. Nhật ký là nơi duy nhất còn cả hai ID.
+fn redirect_from_log(merge: &Merge, context: Option<&super::ImportLoadContext>) -> bool {
+    merge.kept_stub.is_some()
+        || (merge.log.undone_utc_ms.is_none()
+            && context.is_some_and(|ctx| {
+                ctx.copy_origin(merge.log.merged_profile_id).is_some()
+                    && ctx.copy_origin(merge.log.kept_profile_id).is_none()
+            }))
+}
+
+fn load_merge(
+    tx: &Transaction<'_>,
+    merge: &Merge,
+    context: Option<&super::ImportLoadContext>,
+) -> Result<(), AppError> {
     let log = &merge.log;
     if let Some(stub) = &merge.kept_stub {
         // N1 đã giữ ID. M2 chỉ thêm hàng trống cần cho khóa ngoại của gộp và chuyển hướng.
@@ -186,7 +199,7 @@ fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<(), AppError> {
             ],
         )?;
     }
-    if merge.kept_stub.is_some() {
+    if redirect_from_log(merge, context) {
         load_redirect(tx, log)?;
     }
     Ok(())
@@ -271,9 +284,13 @@ fn load_catalog(tx: &Transaction<'_>, catalog: &Catalog) -> Result<(), AppError>
     Ok(())
 }
 
-pub(super) fn verify(db: &Connection, values: &[Value]) -> Result<(), AppError> {
-    for value in values {
-        let same = match Record::decode(value)? {
+pub(super) fn verify(
+    db: &Connection,
+    values: &[Value],
+    context: Option<&super::ImportLoadContext>,
+) -> Result<(), AppError> {
+    for record in super::copies::decode(values, context)? {
+        let same = match record {
             Record::Profile(_, profile) => verify_profile(db, &profile, false)?,
             Record::Catalog(catalog) => {
                 let types = read_types(db, catalog.owner_scope_id)?;
@@ -283,7 +300,7 @@ pub(super) fn verify(db: &Connection, values: &[Value]) -> Result<(), AppError> 
             }
             Record::Merge(merge) => {
                 read_merge(db, merge.log.id)?.as_ref() == Some(&merge.log)
-                    && (merge.kept_stub.is_none() || has_redirect(db, &merge.log)?)
+                    && (!redirect_from_log(&merge, context) || has_redirect(db, &merge.log)?)
             }
         };
         if !same {

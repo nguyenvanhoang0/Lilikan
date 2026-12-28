@@ -38,6 +38,8 @@ use writer::{IndexAccess, Writer};
 #[cfg(test)]
 mod defaults;
 #[cfg(test)]
+mod template;
+#[cfg(test)]
 mod tests;
 #[cfg(test)]
 pub(crate) use migration::open_with_workspace_migrations_through;
@@ -220,7 +222,13 @@ impl Vault {
                 _lease: VaultLease(Arc::clone(&slot)),
             });
         }
+        #[cfg(test)]
+        let empty = directory.read_dir()?.next().is_none();
         let process_lock = ProcessLock(lock_workspace(&directory)?);
+        #[cfg(test)]
+        if empty {
+            template::seed(&directory)?;
+        }
         let workspace = directory.join(DbFile::Workspace.name());
         let policy = if workspace.try_exists()? {
             let conn = open_checked_connection(

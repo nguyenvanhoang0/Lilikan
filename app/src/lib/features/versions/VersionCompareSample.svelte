@@ -29,11 +29,7 @@
   );
   const places = $derived(
     before && after
-      ? buildPlaces(
-          compareContents(before.content, after.content),
-          before.content,
-          after.content,
-        )
+      ? buildPlaces(compareContents(before.content, after.content))
       : [],
   );
 

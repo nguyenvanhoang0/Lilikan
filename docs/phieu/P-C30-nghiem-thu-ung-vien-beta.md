@@ -1,0 +1,59 @@
+# P-C30 · Nghiệm thu ứng viên beta theo luồng viết thật
+
+- **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
+- **Ảnh hưởng đến** phát hành.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-C29](P-C29-dong-goi-cai-dat-windows.md), [P-C28](P-C28-bo-do-kho-lon.md), [P-E25](P-E25-noi-cot-phien-ban.md), [P-E26](P-E26-noi-viet-tiep.md), [P-E28](P-E28-noi-man-nhap-goi.md), [P-E20](P-E20-noi-trang-luu-tru.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**3 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C30`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/hien-hanh/Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md` | dòng 20–60 | 20–60 | 1.633 |
+| 2 | `docs/quy-trinh/mien-ho-tro.md` | dòng 1–48 | 1–48 | 2.650 |
+| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 69–80 | 69–80 | 232 |
+
+## Mục tiêu
+
+Có một danh sách ca đi từ cài app tới viết, đóng, mở lại, sao lưu, phục hồi sang máy khác, và kết quả thật của từng ca trên bản ứng viên.
+
+## Phạm vi sửa
+
+`docs/phat-trien/` (danh sách ca và kết quả); bộ thử đầu cuối ở `app/tests/` hoặc `src-tauri/src/tests/` cho ca tự động được. Không sửa mã sản phẩm: lỗi thành phiếu riêng.
+
+## Hợp đồng
+
+- Ca theo luồng tác giả: viết lần đầu; viết hằng ngày; mất điện giữa chừng; ổ đầy; đổi máy; Truyện dài.
+- Mỗi ca: bước, dữ liệu, kết quả mong đợi, tự động hay người làm.
+- Số đo của [P-C28](P-C28-bo-do-kho-lon.md) đối chiếu với `[hieu_nang]`.
+- **Cần chủ dự án chốt trước `san_sang`:** phạm vi bản đầu (tiếng Anh, nhập tệp rời, tìm mọi Truyện, xóa vĩnh viễn) và mức nào thì dừng phát hành.
+
+## Miền hỗ trợ
+
+- Trong miền: như [P-C29](P-C29-dong-goi-cai-dat-windows.md), thêm máy 8 GB RAM.
+- **Ngoài miền:** thử với tác giả ngoài dự án.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca tự động chạy trên bản đóng gói, không phải bản dev.
+- [ ] Không còn lỗi mất hoặc hỏng dữ liệu nào mở.
+- [ ] **Người kiểm:** đi hết danh sách trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Sửa lỗi tìm ra; kế hoạch bán.
+
+## Bàn giao
+
+Điền trước khi mở PR.

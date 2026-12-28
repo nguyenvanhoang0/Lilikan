@@ -118,6 +118,7 @@ pub struct ImportLoadContext {
     kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     take_incoming: BTreeSet<Uuid>,
     copy_sources: BTreeMap<Uuid, Uuid>,
+    copy_origins: BTreeMap<Uuid, Uuid>,
 }
 
 impl ImportLoadContext {
@@ -137,6 +138,12 @@ impl ImportLoadContext {
     /// ID nguồn của bản ghi được chọn Sao chép trực tiếp trong lô này.
     pub fn copy_source_id(&self, target: Uuid) -> Option<Uuid> {
         self.copy_sources.get(&target).copied()
+    }
+
+    /// ID nguồn của bản ghi không có cha được chép riêng hoặc theo Truyện,
+    /// kể cả phạm vi sở hữu được chép. Tra theo ID đích của lô nhập.
+    pub fn copy_origin(&self, target: Uuid) -> Option<Uuid> {
+        self.copy_origins.get(&target).copied()
     }
 
     /// Cha này có thay nhóm bản ghi đang có ở kho đích trong lượt nạp không.

@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-25 15:50 (UTC+07:00)
 - **Ảnh hưởng đến** codec `m02_wiki`; Sao chép Truyện khi nhập gói; phiếu nối nhập gói (dự kiến).
-- **Bản sửa của** Không có. Mô phỏng #840 nêu, TL tái hiện 25/12 trên `7e68f20`; chủ dự án đồng ý 25/12 15:37. Lỗi có sẵn, có cả khi hồ sơ đang dùng. Sửa 25/12 (TL) theo mô phỏng #873, chủ dự án đồng ý 21:22: cho sửa hai chỗ ở phần nhập của N1, ID con cho thẻ, lựa chọn, nhật ký gộp, dọn `moved_links`. Sửa 26/12 (TL) theo mô phỏng #902, chủ dự án đồng ý 08:30: loại phạm vi của tham chiếu, `merge_id` khi hồ sơ giữ lại không được chép, ID lựa chọn tất định.
+- **Bản sửa của** Không có. Mô phỏng #840 nêu, TL tái hiện 25/12 trên `7e68f20`; chủ dự án đồng ý 25/12 15:37. Lỗi có sẵn, có cả khi hồ sơ đang dùng. Sửa 25/12 (TL) theo mô phỏng #873, chủ dự án đồng ý 21:22: cho sửa hai chỗ ở phần nhập của N1, ID con cho thẻ, lựa chọn, nhật ký gộp, dọn `moved_links`. Sửa 26/12 (TL) theo mô phỏng #902, chủ dự án đồng ý 08:30: loại phạm vi của tham chiếu, `merge_id` khi hồ sơ giữ lại không được chép, ID lựa chọn tất định. Quyết định TL trên PR #953 (chủ dự án đồng ý 28/12 07:37) cho sửa thêm n1_vault/import/mod.rs, giữ copy_source_id, thêm copy_origin và verify_import. M1, M4 và phần nhật ký liên mô-đun dành cho P-A75.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #902 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #902 đã duyệt 26/12 · **Trạng thái** xong · **Nhận** Nam349256
 - **Cần có trước** — ([P-M34](P-M34-codec-goi-wiki.md), [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md) đã gộp); **Mở khóa** phiếu nối nhập gói (dự kiến)
 
 ## Mục lục đọc
@@ -102,19 +102,29 @@ Codec Wiki không khai `owner_scope_id` ở `reference_targets`, nên N1 đổi 
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Khai tham chiếu, đổi ID con, nhật ký gộp
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bất biến → ca đỏ
+- [x] Ca đỏ theo Bảng ca
+- [x] Khai tham chiếu, đổi ID con, nhật ký gộp
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười ba ca của Bảng ca đạt; ca 1–9, 12 đỏ trước khi sửa.
-- [ ] Bộ thử gói của Wiki và `n1_vault` đạt, không sửa kỳ vọng.
+- [x] Mười ba ca của Bảng ca đạt; ca 1–9, 12 đỏ trước khi sửa.
+- [x] Bộ thử gói của Wiki và `n1_vault` đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp 28/12 19:41: PR #953 đã duyệt, CI xanh, bằng chứng ở Bàn giao và báo cáo duyệt.
 
 ## Không làm
 
 Màn nhập gói; tên mục ở bản xem trước ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md)).
 
 ## Bàn giao
+
+- **Đã đọc 6/6 mục bước + 23/23 mục phiếu**. Đọc thêm báo cáo R1 và quyết định trên #953, hai tệp copies.rs của Wiki để lần theo chỗ nạp và hậu kiểm, phần đổi lifecycle.rs trên main để kiểm ảnh hưởng của rebase.
+- **Đã xong** N1 giữ copy_source_id, thêm copy_origin và verify_import. Wiki ánh xạ ID con và nhật ký theo cả lô. Mỗi nguồn gộp chỉ có một đích. Nếu chỉ chép hồ sơ giữ lại, cả nạp và hậu kiểm loại chuyển hướng và nhật ký thuộc nguồn cũ. Chép riêng nguồn vẫn trỏ đích cũ. Chép cả hai tạo chuyển hướng riêng và hoàn tác chỉ đổi bản sao.
+- **Kiểm** R1 chạy `cargo test -p lilikan-core --lib package_tests::copies::review_kept_only` trước sửa, đỏ với `db.integrity` do trùng `wiki_redirects.from_profile_id`. Sau sửa, `cargo test -p lilikan-core --lib package_tests::copies` đạt 17/17, gồm R1 mở lại kho có ba hồ sơ, một đường Ông Sáu → Hạnh gốc, một nhật ký gốc. Đã kiểm đích xóa vĩnh viễn và hoàn tác. Hai điều kiện kế hoạch đạt. Arc theo Truyện giữ hai Cảnh mới, Arc chép riêng không mang thành viên. Ca 7 ngắt sau commit Wiki khi job chưa xong, ID con khớp lượt chạy liền. Ca 8 hai job tách biệt, gốc nguyên. Cargo fmt, Clippy, cargo test (3.073 đạt, 7 bỏ qua), SQLite, hợp đồng, mọi tools/check_*.py và ba lệnh pnpm đạt.
+- **Còn mở** CI và duyệt lại #953. P-A75 phụ trách M1, M4 và nhật ký liên mô-đun.
+- **Tiêu hao** 3 phiên. Không có số đo hạn mức 5 giờ trước → sau và ngữ cảnh cao nhất.
+- **Câu hỏi cho chủ dự án** Không có.
+
+**Đóng phiếu (TL, 28/12):** PR #953 đã gộp vào `main`, chủ dự án cho gộp 28/12 19:41. Còn một Nên sửa của lượt duyệt vòng 2, chưa có phiếu nhận: chép riêng hồ sơ giữ lại (Hạnh) vào kho chưa có hồ sơ đã gộp (Ông Sáu) thì Ông Sáu hiện lại thành hồ sơ rời, mất lượt gộp. Chỉ bỏ chuyển hướng và nhật ký khi lượt gộp gốc đã có trong kho; còn lại giữ Ông Sáu là đã gộp, vào hồ sơ có sẵn hoặc vào bản sao.

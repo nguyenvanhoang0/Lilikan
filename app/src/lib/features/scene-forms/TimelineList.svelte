@@ -10,17 +10,29 @@
   import NewTimelineDialog from "./NewTimelineDialog.svelte";
   import { canWrite, type StoryChoice, type TimelineItem } from "./scenes";
 
+  import type { OpId } from "../../types/gen/OpId";
   interface Props {
+    independentEnabled?: boolean;
     timelines: readonly TimelineItem[];
     stories: readonly StoryChoice[];
     situation: ViewState;
     // Trả false khi chưa có màn Timeline để mở: danh sách tô dòng đó thay cho việc mở.
     onopentimeline: (timelineId: string) => boolean;
-    oncreate: (name: string, storyId: string | null) => void;
+    oncreate: (
+      name: string,
+      storyId: string | null,
+      op: OpId,
+    ) => void | Promise<string | void>;
   }
 
-  let { timelines, stories, situation, onopentimeline, oncreate }: Props =
-    $props();
+  let {
+    independentEnabled = true,
+    timelines,
+    stories,
+    situation,
+    onopentimeline,
+    oncreate,
+  }: Props = $props();
 
   let root = $state<HTMLElement>();
   let header = $state<HTMLElement>();
@@ -30,6 +42,8 @@
   const disabled = $derived(!canWrite(situation) || situation === "loading");
 
   function owner(timeline: TimelineItem): string {
+    if (timeline.story_title !== undefined && timeline.story_id !== null)
+      return timeline.story_title || t("library.story.untitled");
     const story = stories.find(
       ({ story_id }) => story_id === timeline.story_id,
     );
@@ -54,10 +68,14 @@
     view?.requestAnimationFrame(() => target()?.focus());
   }
 
-  function create(name: string, storyId: string | null): void {
+  async function create(name: string, storyId: string | null, op: OpId) {
     const first = timelines.length === 0;
+    const id = await oncreate(name, storyId, op);
+    if (id) {
+      await open(id);
+      return;
+    }
     dialogOpen = false;
-    oncreate(name, storyId);
     // Timeline đầu tiên làm trạng thái rỗng biến mất cùng nút đã mở hộp: focus sang nút ở đầu trang.
     if (first) void focusAfterClose(() => header?.querySelector("button"));
   }
@@ -125,6 +143,7 @@
 {/snippet}
 
 <NewTimelineDialog
+  {independentEnabled}
   bind:open={dialogOpen}
   {timelines}
   {stories}

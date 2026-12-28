@@ -27,9 +27,6 @@ const VOLUME_2 = "00000000-0000-0000-0000-000000000012";
 const BRIDGE_DOC = "00000000-0000-0000-0000-000000000014";
 const MANY_SESSIONS = 500;
 const MINUTE = 60_000;
-// Số điền sẵn của bản sao khi chưa có mục tiêu.
-export const SUGGESTED_TARGET = 800;
-
 const at = (month: number, day: number, hour: number, minute: number) =>
   new Date(2026, month - 1, day, hour, minute).getTime();
 const NOW = at(11, 23, 10, 0);

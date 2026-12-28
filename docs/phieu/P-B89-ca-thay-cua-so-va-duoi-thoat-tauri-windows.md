@@ -2,22 +2,25 @@
 
 - **Tạo lúc** 2026-12-23 08:53 (UTC+07:00)
 - **Ảnh hưởng đến** quy tắc tạm CI Windows ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (gỡ khi phiếu này xong).
-- **Bản sửa của** Không có. Tách phần còn lại của [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380) để phần làm ấm và nới hạn chờ của bộ thử vào `main` trước (chủ dự án đồng ý 23/12 08:51). Sửa 24/12 (TL) theo mô phỏng #707, chủ dự án đồng ý 08:26: thành phiếu Cơ chế có Bảng ca, thu nghiệm thu về hai chặng của phiếu, tách b37 sang P-B93, chỗ gắn mốc WebView2, điều kiện job lặp.
+- **Bản sửa của** Không có. Tách phần còn lại của [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380) để phần làm ấm và nới hạn chờ của bộ thử vào `main` trước (chủ dự án đồng ý 23/12 08:51). Sửa 24/12 (TL) theo mô phỏng #707, chủ dự án đồng ý 08:26: thành phiếu Cơ chế có Bảng ca, thu nghiệm thu về hai chặng của phiếu, tách b37 sang P-B93, chỗ gắn mốc WebView2, điều kiện job lặp. Sửa 28/12 (TL) theo mô phỏng #981, chủ dự án đồng ý 28/12 14:00: chỗ gắn listener trước khi điều hướng, thư mục WebView2 lạnh của cửa sổ thay, số thế hệ ở mốc của trang, job lặp cùng phiên bản Rust.
 
-- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #707 đã duyệt 24/12 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (fixture ghi giai đoạn, bước làm ấm, job lặp 30 lượt); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B89`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**8 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B89`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md` | Bất biến | 24–30 | 118 |
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–71 | 40–71 | 77 |
 | 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 29–43 | 29–43 | 58 |
-| 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 185–232 | 185–232 | 100 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 258 |
+| 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 252 |
+| 6 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
+| 7 | `src-tauri/src/tests/incident.rs` | dòng 1682–1760 | 1682–1760 | 257 |
+| 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–102 | 29–102 | 321 |
 
 TL điền lại mục lục khi P-B52 gộp.
 
@@ -53,15 +56,20 @@ Số đo trên nhánh #380, hai chuỗi 30 job cùng ảnh Windows: 21/12 (`045d
 
 ## Phạm vi sửa
 
-`src-tauri/src/tests/`; `.github/workflows/kiem.yml` chỉ cho job lặp có điều kiện đã có. Cửa sổ thay dựng trong mã sản phẩm (`window_recovery/windows.rs`), bộ thử chỉ được gọi sau khi `build()` xong: đo thì chèn listener ngay sau `build()` ở **nhánh tạm**, ghi cả thời điểm gắn, không gộp.
+`src-tauri/src/tests/`; `.github/workflows/kiem.yml` chỉ cho job lặp có điều kiện đã có. Cửa sổ thay dựng trong mã sản phẩm (`window_recovery/windows.rs`), bộ thử chỉ được gọi sau khi `build()` xong: đo thì chèn listener ở **nhánh tạm**, ghi cả thời điểm gắn, không gộp. Gắn ngay sau `build()` là **muộn**: Wry đã gọi `Navigate` trong lúc dựng (`wry-0.55.1/src/webview2/mod.rs` dòng 531). Trên nhánh tạm được dựng trang trống trước, gắn listener, rồi mới điều hướng tới trang thật; được thêm hàm COM tạm ở `src-tauri/src/webview2/lib.rs` với ngoại lệ `unsafe_code` ghi rõ lý do. Cách này đổi thứ tự khởi động, nên kèm một chuỗi đối chứng dùng cách dựng như sản phẩm.
 
 ## Hợp đồng
 
 - **Bước 1, chẩn đoán b34:** cho mọi ca gọi `install` (5a, 5b, 5c, 5e, 5f, 5g) ghi trên cùng đồng hồ các mốc gắn listener, WebView2 bắt đầu và kết thúc điều hướng kèm trạng thái, `Finished` của Tauri, IPC của trang, lúc cha thấy marker. Chọn cách sửa theo mốc đầu tiên bị thiếu.
+  - Lấy mốc điều hướng từ sự kiện gốc của WebView2: `NavigationStarting`, `NavigationCompleted` kèm `NavigationId`, `IsSuccess`, `WebErrorStatus` và số thế hệ cửa sổ. Không suy từ Tauri: Wry 0.55.1 phát `Started` từ `ContentLoading` và phát `Finished` cả khi điều hướng lỗi (`src/webview2/mod.rs` dòng 647–668).
+  - Khi quá 15 giây, ghi thêm danh sách tiến trình `msedgewebview2.exe` con (số luồng, thời gian CPU) và ngăn xếp luồng giao diện, trước khi dọn tiến trình.
+- **Giả thuyết cần loại trừ, chưa có bằng chứng ở Lilikan:** tiến trình con WebView2 treo khi nối Crashpad trên Windows Server 2025 (WebView2Feedback #5790, báo ở ô Tìm kiếm của Windows; bản đọc được ngày 04/11 chưa có xác nhận của Microsoft hay hạn vá).
+- **Không nâng Tauri trong phiếu này.** Bản sửa `dataDirectory` bị bỏ qua (tauri #16054) nằm ở 2.13.0. Ở 2.11.6 trường này đặt trong `fixture.rs` không có tác dụng, nhưng thư mục WebView2 vẫn tách theo mã ứng dụng riêng của từng ca. Hệ quả: cửa sổ A đầu tiên dùng thư mục `{role}-webview`, còn **cửa sổ thay dùng một thư mục khác, chưa được làm ấm**. Ghi điều này vào bảng đo và đo riêng thời gian tạo controller của cửa sổ thay. Số đo chỉ ra cần nâng thì báo TL.
 - **Bước 2, sửa** kèm một ca hồi quy tập trung cho đúng mốc đó.
-- **Job lặp:** bỏ điều kiện tên nhánh `lam/P-B52-`, chỉ chạy với PR nháp có `[đo Windows]` ở tiêu đề; đi theo job Tauri (windows-latest) đã tách ở P-C22.
+- **Job lặp:** bỏ điều kiện tên nhánh `lam/P-B52-`, chỉ chạy với PR nháp có `[đo Windows]` ở tiêu đề; đi theo job Tauri (windows-latest) đã tách ở P-C22: cùng `RUSTUP_TOOLCHAIN` đã ghim và `cargo test --no-fail-fast -p lilikan`, không dùng bản Rust mới nhất.
+- **Mốc của trang có số thế hệ:** `b17-test://checkpoint` mang thêm `generation`, và `a-replacement-page-ready` chỉ ghi khi khớp thế hệ hiện hành (Bất biến 2, ca 5). Ca cũ không gửi trường này vẫn chạy như trước.
 - **b37** (marker `a-error`) tách sang [P-B93](P-B93-cong-bo-loi-trang-nguyen-tu.md), không chờ phiếu này.
-- **b33:** chỉ sửa khi tái hiện được; không tái hiện trong 30 lượt thì ghi số đo và báo TL.
+- **b33:** hàm phân loại «thiếu `before_exit` thì chưa kết luận» (ca 7) tách riêng, kiểm bằng đầu vào dựng sẵn, luôn phải đạt dù có tái hiện hay không. Lỗi thật thì chỉ sửa khi tái hiện được; không tái hiện trong 30 lượt thì ghi số đo và báo TL.
 
 ## Miền hỗ trợ
 
