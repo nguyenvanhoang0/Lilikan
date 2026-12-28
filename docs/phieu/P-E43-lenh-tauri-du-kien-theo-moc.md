@@ -28,7 +28,7 @@ Cửa sổ thật ghi «nghề của Ông Sáu là giữ đèn từ Chương 12�
 
 ## Hợp đồng
 
-- Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`, gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
+- Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`, gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`; riêng `moc_fact_update` dựa vào giá trị đã xem, khác thì `conflict.stale`. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
 - Ghi: `moc_fact_record`, `moc_fact_update`, `moc_fact_remove`, `moc_fact_restore`, `moc_fact_undo` (hoàn tác lượt ghi). `update` và `undo` theo hàm của [P-K06](P-K06-sua-va-hoan-tac-du-kien-theo-moc.md).
 - **Điểm nối của mô-đun:** đăng ký `FactsShift` của [P-M69](P-M69-doi-moc-anh-huong-du-kien.md) ở mọi lệnh dời, Lưu trữ, khôi phục Chương, Quyển, cảnh; gọi hàm xét lại khi bật lại công tắc và sau khi nhập gói. Phiếu lệnh nào của M5, M6, M7 gộp trước thì dựng **một** danh sách điểm nối chung ở adapter, phiếu sau thêm vào đó.
 - Đọc: `moc_state_get`, `moc_history_list`, `moc_grid_get`.

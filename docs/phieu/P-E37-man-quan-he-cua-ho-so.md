@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 11. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-D08](P-D08-du-lieu-mau-the-gioi-dot-4.md) ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md) đã gộp); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
@@ -21,7 +21,7 @@
 
 ## Mục tiêu
 
-Mở hồ sơ Hạnh › Quan hệ: năm quan hệ, thái độ hai phía với Ông Sáu khác nhau. Xem cây gia đình với xưng hô, xem Hạnh ở bậc nào tại Chương 7, ai đang ở Bến Gió. Thêm một quan hệ bằng cách chọn thẳng loại.
+Mở hồ sơ Hạnh › Quan hệ: năm quan hệ, thái độ hai phía với Ông Sáu khác nhau. Xem cây gia đình với xưng hô, xem Hạnh ở bậc nào tại Chương «Cầu Bến Gió» (Phụ chèo), ai đang ở Bến Gió. Thêm một quan hệ bằng cách chọn thẳng loại.
 
 ## Phạm vi sửa
 
@@ -32,9 +32,10 @@ Mở hồ sơ Hạnh › Quan hệ: năm quan hệ, thái độ hai phía với 
 - **Đăng ký** ở `register.sample.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md): `relations` (`tab`), nhận `?profile=<id>`. Chữ ở `vi.json` của thư mục này, khóa bắt đầu bằng `relations.`.
 - **Dữ liệu** dựng ở `sample.ts` từ `SAMPLE_WORKSPACE`, dùng kiểu sinh từ lõi khi đã có. Thiếu thì thêm trong `sample.ts`. Thành phần nhận dữ liệu và hàm xử lý qua props, không tự đọc bộ mẫu, để phiếu nối lệnh chỉ thay nguồn. Thay đổi giữ trong bộ nhớ, tải lại trang thì về như đầu.
 - **Chỉ mức Cơ bản** của A18 mục 1: quanh một hồ sơ, thái độ hai nửa cạnh, cây gia đình và xưng hô, thang bậc, cây kỹ năng tổng, cây nơi chốn, chọn thẳng loại. Cột Nâng cao không vẽ, ghi vào «Chỗ lệch bản sao».
+- **Ô chọn mốc** theo Chương, cảnh, áp cho danh sách, cây và bậc (A18: có ở cả hai mức). Trục năm chờ Lịch, ghi Chỗ lệch.
 - Xưng hô, bậc tại mốc, kỹ năng còn thiếu là dữ liệu tính sẵn trong mẫu, không viết lại luật.
 - Sơ đồ kéo hai chiều, có nút phóng; cùng dữ liệu có dạng danh sách. Mỗi cạnh có chữ, không chỉ dựa vào màu.
-- Gỡ quan hệ nêu cả hai chiều; Hoàn tác được. Lỗi chắc chắn sai (vòng, quá tối đa) hiện ngay ở hộp.
+- Gỡ quan hệ nêu cả hai chiều; Hoàn tác được. Cuối tab có mục thu gọn «Quan hệ đã gỡ», mỗi dòng có Lấy lại; hộp chọn loại có mục «Loại đã bỏ» tương tự. Lỗi chắc chắn sai (vòng, quá tối đa) hiện ngay ở hộp.
 - Tình huống: `first`, `loading`, `read_only`, `off`, `many` (300 quan hệ, cây 80 người).
 
 ## Miền hỗ trợ

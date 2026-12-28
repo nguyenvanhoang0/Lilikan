@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Cài đặt › Dữ liệu.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) ([P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp); **Mở khóa** —
@@ -25,7 +25,7 @@ Tác giả chọn một gói `.zip` xuất từ máy khác. Xem trước nói g�
 
 ## Phạm vi sửa
 
-`app/src/lib/features/transfer/`, `app/src/lib/bridge/`, `app/tests/transfer.spec.js`. Không sửa lõi.
+`app/src/lib/features/transfer/`, `app/src/lib/bridge/`, `app/tests/transfer.spec.js`; lõi: xem trước trả thêm số **theo loại** `{ kind, new, same, different }` ở `n1_vault/import/`, kèm tệp sinh (phiếu cho phép).
 
 ## Hợp đồng
 
@@ -37,7 +37,7 @@ Tác giả chọn một gói `.zip` xuất từ máy khác. Xem trước nói g�
 
 ## Miền hỗ trợ
 
-- Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; gói 2 GB, 5.000 mục trùng.
+- Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; gói 2 GB, 500 mục khác nhau (mức của P-A64).
 - **Ngoài miền:** nhập `.docx`, `.md`, `.txt`; nhập từ thư mục mạng.
 
 ## Tiến độ
@@ -50,7 +50,7 @@ Tác giả chọn một gói `.zip` xuất từ máy khác. Xem trước nói g�
 
 - [ ] Đi hết Mục tiêu với gói do app xuất; nhập lại lần hai không nhân đôi.
 - [ ] Hủy giữa chừng: kho như trước.
-- [ ] 5.000 mục trùng: danh sách không vẽ hết một lượt.
+- [ ] 500 mục khác nhau: danh sách không vẽ hết một lượt. Số theo loại bằng số thật sau khi nhập.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 

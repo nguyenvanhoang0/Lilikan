@@ -21,7 +21,7 @@
 
 ## Mục tiêu
 
-Tác giả gõ ở khung Chương 11, đóng app. Mở lại, thẻ Viết tiếp mở Chương 11 đúng chỗ. Nếu bản đó đã bị xóa, dải báo nói rõ mất phiên bản nào và đang mở bản nào thay.
+Tác giả gõ ở khung Chương 11, đóng app. Mở lại, thẻ Viết tiếp mở Chương 11 đúng chỗ. Nếu bản đó không còn (bộ thử dựng bằng cách sửa kho), dải báo nói rõ mất phiên bản nào và đang mở bản nào thay.
 
 ## Phạm vi sửa
 

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 01:10 (UTC+07:00)
 - **Ảnh hưởng đến** trang Lưu trữ ([P-E20](P-E20-noi-trang-luu-tru.md)).
-- **Bản sửa của** Không có. Tách từ mô phỏng [#1024](https://github.com/nguyenvanhoang0/Lilikan/pull/1024), câu 1 (TL 29/12). TL sửa theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 2 và 10.  TL sửa tiếp theo mô phỏng [#1049](https://github.com/nguyenvanhoang0/Lilikan/pull/1049); lỗi mất chữ khi Quyển vào Lưu trữ tách sang [P-A82](P-A82-luu-chu-khi-quyen-vao-luu-tru.md).
+- **Bản sửa của** Không có. Tách từ mô phỏng [#1024](https://github.com/nguyenvanhoang0/Lilikan/pull/1024), câu 1 (TL 29/12). TL sửa theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 2 và 10.  TL sửa tiếp theo mô phỏng [#1049](https://github.com/nguyenvanhoang0/Lilikan/pull/1049); lỗi mất chữ khi Quyển vào Lưu trữ tách sang [P-A82](P-A82-luu-chu-khi-quyen-vao-luu-tru.md). Vòng 2 [#1057](https://github.com/nguyenvanhoang0/Lilikan/pull/1057).
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1049 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1057 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp); **Mở khóa** nút Hoàn tác của Quyển ở trang Lưu trữ (dự kiến)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A81`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**9 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A81`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@
 | 6 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 443–506 | 443–506 | 223 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 417–480 | 417–480 | 278 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 11–82 | 11–82 | 319 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 227–257 | 227–257 | 185 |
 
 ## Mục tiêu
 
@@ -30,7 +31,7 @@ Khôi phục Quyển 2 cùng ba Chương từ Lưu trữ, bấm Hoàn tác: Quy�
 
 1. **Hoàn tác không bao giờ xóa.** Không gọi `purge_empty_volume` ở bất cứ nhánh nào.
 2. **Trả đúng tập của lượt khôi phục:** Quyển và các mục lượt đó đã đưa về. Chương **hoặc bản thảo** thêm vào Quyển sau lượt khôi phục làm hoàn tác bị từ chối, không bị kéo theo; cảnh dự kiến và ý tưởng thì không chặn. Mục vẫn thuộc Quyển nhưng đã vào Lưu trữ riêng từ trước thì bỏ qua khi so; tác giả khôi phục riêng nó thì tính là thêm vào.
-3. **Chỉ lượt mới nhất và khi chưa đổi:** lượt được hoàn tác phải là lượt khôi phục mới nhất của Quyển; so thứ tự các mục, không so chuỗi khóa; các mục còn đang dùng, còn ở đúng Quyển, đúng thứ tự với nhau như lúc vừa khôi phục. Lượt khôi phục Quyển nay ghi thêm Quyển và khóa thứ tự của từng mục vào `structure_op_items`; lượt cũ chưa có ảnh này: `conflict.state`. Khác thì `conflict.state`, không ghi.
+3. **Chỉ lượt mới nhất và khi chưa đổi:** lượt được hoàn tác phải là lượt khôi phục mới nhất của Quyển; so thứ tự Chương với Chương, bản thảo với bản thảo, không so chuỗi khóa; các mục còn đang dùng, còn ở đúng Quyển, đúng thứ tự với nhau như lúc vừa khôi phục. Lượt khôi phục Quyển nay ghi thêm Quyển và khóa thứ tự của từng mục vào `structure_op_items`; lượt cũ chưa có ảnh này: `conflict.state`. Khác thì `conflict.state`, không ghi.
 4. **Một giao dịch,** có biên nhận trỏ `undo_of_op_id`, báo mô-đun khác như lượt Lưu trữ thường.
 5. **Gửi lại** cùng `op_id`: kết quả cũ; khác đích hoàn tác: `conflict.state`.
 
@@ -60,6 +61,7 @@ Khôi phục Quyển 2 cùng ba Chương từ Lưu trữ, bấm Hoàn tác: Quy�
 
 - `vault_archive { object_id: <Quyển>, op_id, undo_of_op_id }` nhận thêm loại `volume` **chỉ khi** có `undo_of_op_id`.
 - `apply` trong `narrative.rs` nhận thêm danh sách điểm nối của Quyển (nay chỉ nhận điểm nối mạch kể); gọi `move_placements` với `Archive` cho cảnh, ý tưởng.
+- Lượt mới nhất xét như `require_unchanged_restore` của bản thảo, không nghĩ cách thứ hai. Trong `apply`, nhánh Quyển phải rẽ trước khối kiểm `chapter_placements`.
 - Dùng lại đường ghi nhật ký cấu trúc và mạch kể của `undo_restore_chapter`, không viết đường thứ hai.
 - `vault_archive` nhận thêm danh sách điểm nối của Quyển; adapter truyền `TimelineVolumeLifecycle`, `IdeaVolumeLifecycle` như `lib_volume_delete`. Thiếu hai điểm nối này thì cảnh dự kiến trỏ vào Quyển đang ở Lưu trữ.
 - `lib_volume_delete` giữ nguyên hành vi.
@@ -67,7 +69,7 @@ Khôi phục Quyển 2 cùng ba Chương từ Lưu trữ, bấm Hoàn tác: Quy�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; Quyển 300 Chương.
-- **Ngoài miền:** thao tác khác trong Quyển ngoài các ca đã nêu; đang gõ dở lúc Quyển vào Lưu trữ ([P-A82](P-A82-luu-chu-khi-quyen-vao-luu-tru.md)); giao diện.
+- **Ngoài miền:** bản thảo trong Quyển đang có khung giữ quyền sửa (cho qua như `lib_volume_delete`; màn lưu trước); lượt khôi phục có từ trước bản này; thao tác khác trong Quyển ngoài các ca đã nêu; đang gõ dở lúc Quyển vào Lưu trữ ([P-A82](P-A82-luu-chu-khi-quyen-vao-luu-tru.md)); giao diện.
 
 ## Tiến độ
 
