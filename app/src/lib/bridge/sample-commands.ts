@@ -675,19 +675,28 @@ export function sampleCommands(
   }
   const settingKey = (key: string) =>
     JSON.stringify([STORAGE_KEY, backup.folder(), key]);
-  const commands: WritingCommands = {
+  // C1: móc thử có thể giữ cả hai lượt tới sau khi đổi kho. Chốt đích lúc gửi,
+  // trước viaHook. Lượt gửi lại dùng cùng op_id, lựa chọn mới thay nó chỉ ở đúng đích.
+  const latestSetting = new Map<string, string>();
+  const cfgLocalSet: WritingCommands["cfgLocalSet"] = (req) => {
+    const destination = settingKey(req.key);
+    latestSetting.set(destination, req.op_id);
+    const apply: WritingCommands["cfgLocalSet"] = ({ op_id, value }) => {
+      if (options.readOnly) return rejectWith(appError("vault.read_only"));
+      return once(op_id, () => {
+        if (latestSetting.get(destination) === op_id)
+          storage.setItem(destination, JSON.stringify(value));
+        return { value };
+      });
+    };
+    return wrapSampleCommands({ cfgLocalSet: apply }).cfgLocalSet(req);
+  };
+  const commands: Omit<WritingCommands, "cfgLocalSet"> = {
     cfgLocalGet({ key }) {
       return Promise.resolve({
         value: JSON.parse(
           storage.getItem(settingKey(key)) ?? "null",
         ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"],
-      });
-    },
-    cfgLocalSet({ key, value, op_id }) {
-      if (options.readOnly) return rejectWith(appError("vault.read_only"));
-      return once(op_id, () => {
-        storage.setItem(settingKey(key), JSON.stringify(value));
-        return { value };
       });
     },
     tlTimelineAllList: () =>
@@ -1632,6 +1641,7 @@ export function sampleCommands(
   };
   return {
     ...wrapSampleCommands(commands),
+    cfgLocalSet,
     backup: { ...backup, commands: wrapSampleCommands(backup.commands) },
     pickExportFolder,
   };
