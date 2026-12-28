@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** đưa ý vào Wiki ([P-M94](P-M94-dua-y-tuong-vao-wiki.md)).
 - **Bản sửa của** TL chốt 29/12 theo mô phỏng [#1044](https://github.com/nguyenvanhoang0/Lilikan/pull/1044). Tách từ mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021) (TL 29/12). 
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1044 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1044 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-M94](P-M94-dua-y-tuong-vao-wiki.md)
 
 ## Mục lục đọc
