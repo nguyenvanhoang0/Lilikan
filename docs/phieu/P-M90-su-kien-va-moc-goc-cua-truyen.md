@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lich.v1` thật 8B-5, codec 8B-6, lệnh Lịch 8B-7, mốc theo sự kiện 9-4 (dự kiến); [P-M89](P-M89-gio-cua-canh.md) (ngưỡng nhảy thời gian).
 - **Bản sửa của** Không có. Hàng 8B-3 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #996, chủ dự án đồng ý 16:34: ca 9 và 11, tham số Timeline khi gắn cảnh, chỉ giữ phút, đủ luật «trước truyện» và trái thứ tự.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #996 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #996 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M46](P-M46-lich-hu-cau-co-ban.md) (lịch, dòng chính) #730, [P-M66](P-M66-timeline-bao-canh-doi-cho.md) đã gộp); **Mở khóa** 8B-5, 8B-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -99,17 +99,17 @@ Tác giả «Mùa gió chướng» ghi ba sự kiện: «Vỡ đê» (năm 1, tr
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: cách xét vòng, bảng tay ca 8, 9, 11, 12, 17, 22)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Sự kiện, giờ, cảnh kể
-- [ ] Thứ tự, mốc gốc, danh sách
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp riêng, viết mã ngay theo `lam-tu-dong.md` §4 mục 5
+- [x] Ca đỏ theo Bảng ca
+- [x] Sự kiện, giờ, cảnh kể
+- [x] Thứ tự, mốc gốc, danh sách
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Hai mươi bốn ca của Bảng ca đạt (ca 24 khi P-M89 đã gộp), mỗi ca đỏ trước khi sửa.
-- [ ] Phép xét vòng khớp với cách tính vét cạn trên 200 đồ thị ngẫu nhiên nhỏ, hạt giống cố định.
-- [ ] Bộ thử của P-M46 đạt, không sửa kỳ vọng.
+- [x] Hai mươi bốn ca của Bảng ca đạt (ca 24 khi P-M89 đã gộp), mỗi ca đỏ trước khi sửa.
+- [x] Phép xét vòng khớp với cách tính vét cạn trên 200 đồ thị ngẫu nhiên nhỏ, hạt giống cố định.
+- [x] Bộ thử của P-M46 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -118,4 +118,17 @@ Tác giả «Mùa gió chướng» ghi ba sự kiện: «Vỡ đê» (năm 1, tr
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 16/16. Đọc thêm: `archive.rs` của N1 (thứ tự kiểm gửi lại và hàm kiểm lúc khôi phục), `scene_get` của M4 và bộ thử giả của M6 (kiểm cảnh), P-M89 (phần dùng chung), báo cáo mô phỏng #996.
+- **Đã xong** Ca 1 đến 23 trong `m05_cal/`: `events.rs` (vòng đời, cảnh kể), `event_time.rs`, `event_order.rs` (đồ thị, xét vòng), `event_list.rs`, `origins.rs`, `marks.rs`. Vòng được xét trước khi ghi, trên trạng thái sau khi thay cặp.
+- **Ca 7, phần «có cuối mà không có đầu»** Kiểu `EventTime` của Hợp đồng bắt buộc có đầu nên không gọi được bằng đầu vào đó; không có bộ thử riêng.
+- **Ca đỏ** 26 bộ thử mới đều đỏ trên hàm khung. Hàm khung chỉ trả lỗi, nên cài thêm 24 lỗi riêng lẻ vào mã xong: lỗi nào cũng bị ít nhất một bộ thử đúng ô bắt. Bảng ở thân PR.
+- **Vét cạn** 200 đồ thị, hạt giống cố định: so phép xét vòng ở từng lượt đặt, rồi so cặp trái giờ và `before_story` của danh sách.
+- **Số đo** (bản debug) Danh sách tốn 6 câu SQL ở cả 10 và 1.000 sự kiện. 1.000 sự kiện ngược hẳn thứ tự có 280.875 cặp trái, đọc mất 0,23 giây; các cặp dùng chung đường đi nên `EventConflict` trả đường bằng hàm `path()`.
+- **Kiểm** Mọi lệnh Rust, SQLite, hợp đồng, `tools/check_*.py` đạt, trừ ba ca `p_c13_round_*` của N5 đỏ khi máy chạy bằng root (root ghi được tệp chỉ đọc); cùng tệp chạy đó bằng người dùng thường thì xanh.
+- **Còn mở** Ca 24: P-M89 chưa có trên `main`, bên gộp sau nối `refresh_scene_time_reviews` vào `set_story_origins`. P-M89 dùng lại `Mark` và `world_min` ở `marks.rs`, `main_line` và `require_feature` ở `mod.rs`.
+- **Câu hỏi cho TL** (đã chọn cách hẹp nhất)
+  1. Chỉ đổi ngưỡng, không đổi mốc: đang phát `cal.time_changed`, vì giờ cuối suy ra của cảnh đổi theo.
+  2. `told_in` bỏ cảnh ở Lưu trữ và cảnh đã xóa; hàng kể vẫn giữ, khôi phục cảnh thì hiện lại.
+  3. Khôi phục khép vòng: `fields[]` cũng là `right_event_id` như mục Xét vòng, dù hàm không có tham số đó.
+- **Câu hỏi cho chủ dự án** Không có.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức.
