@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** bảng câu trả lời, màn Mệnh đề.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M86](P-M86-codec-goi-menh-de.md); **Mở khóa** —
+- **Cần có trước** [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M86](P-M86-codec-goi-menh-de.md); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
 
@@ -43,14 +43,14 @@ Trước Chương 1, Ông Sáu đã biết lá thư ở đâu. Tác giả ghi l�
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/workspace/m06_prop/` (một migration mới dựng lại `prop_propositions`, `prop_turns`), `crates/lilikan-core/src/modules/m06_prop/` gồm codec, bộ thử.
+`docs/phat-trien/sqlite/workspace/m06_prop/` (một migration mới dựng lại tám bảng: `prop_propositions`, `prop_turns` và sáu bảng trỏ tới chúng là `prop_answers`, `prop_participants`, `prop_pins`, `prop_endpoints`, `prop_turn_people`, `prop_closings`), `crates/lilikan-core/src/modules/m06_prop/` gồm codec, bộ thử.
 
 ## Hợp đồng
 
 - Chỗ của mệnh đề và lượt có ba dạng: Nền, Chương, cảnh. Nền là không có cả hai ID, phân biệt với lượt mất chỗ bằng một cột riêng.
 - `create_proposition`, `create_turn`, `update_turn` nhận Nền; `answer_table` xếp Nền trước mọi đơn vị kể.
 - Codec [P-M86](P-M86-codec-goi-menh-de.md) mang dạng mới; gói cũ đọc như trước.
-- Không đóng mệnh đề tại Nền. Khóa ngoại của `prop_closings` ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md)) trỏ tới `prop_propositions`: dựng lại bảng cha thì dựng lại cả bảng này, giữ nguyên từng hàng.
+- Không đóng mệnh đề tại Nền. Khóa ngoại của `prop_closings` ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md)) trỏ tới `prop_propositions`: đổi tên bảng cha làm khóa ngoại của mọi bảng con chuyển theo bảng cũ, nên dựng lại đủ sáu bảng con, theo khuôn `0002_luot_va_nguoi.sql`, giữ nguyên từng hàng; `PRAGMA foreign_key_check` rỗng. Người làm dò lại danh sách bảng con ở DDL lúc bắt đầu.
 
 ## Miền hỗ trợ
 

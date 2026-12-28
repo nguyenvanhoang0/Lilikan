@@ -10,7 +10,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-44 phiếu chưa xong.
+45 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -19,6 +19,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-A77](../phieu/P-A77-dong-kho-nhanh-tren-windows.md) | Đóng kho không chậm vì bước thả kết nối bản làm việc trên Windows | — |
 | 0 | [P-A78](../phieu/P-A78-luu-dieu-da-bo-qua-khi-kiem-tra.md) | Lưu điều tác giả đã bỏ qua ở cột Kiểm tra | — |
 | 0 | [P-A81](../phieu/P-A81-hoan-tac-khoi-phuc-quyen.md) | Hoàn tác được lượt khôi phục một Quyển (thêm 29/12) | — |
+| 0 | [P-A82](../phieu/P-A82-luu-chu-khi-quyen-vao-luu-tru.md) | Chữ đang gõ vẫn lưu được khi Quyển vào Lưu trữ (thêm 29/12) | — |
 | 0 | [P-B47](../phieu/P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) | Danh sách và trang hồ sơ Wiki trên kho thật (phần đọc) | — |
 | 0 | [P-B52](../phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | — |
 | 0 | [P-B54](../phieu/P-B54-vong-doi-worker-tim-kiem.md) | Vòng đời worker cập nhật chỉ mục Tìm kiếm của phiên | — |
@@ -93,7 +94,7 @@ graph LR
 
 ## Đợt 4 · Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc
 
-32 phiếu chưa xong.
+33 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -123,6 +124,7 @@ graph LR
 | 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39, P-E22, P-E23, P-E19, P-E10 |
 | 1 | [P-E50](../phieu/P-E50-diem-ket-thuc-menh-de.md) | Điểm kết thúc của mệnh đề và mẫu câu hỏi (thêm 29/12) | P-E21 |
 | 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E21, P-E50 |
+| 4 | [P-E51](../phieu/P-E51-nen-tren-man-menh-de.md) | Ghi và xem lượt «Nền» trên màn Mệnh đề (thêm 29/12) | P-K03, P-E42 |
 | 0 | [P-K06](../phieu/P-K06-sua-va-hoan-tac-du-kien-theo-moc.md) | Sửa một bản ghi theo mốc và hoàn tác đúng một lượt ghi (thêm 29/12) | — |
 | 3 | [P-E43](../phieu/P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | P-K06, P-M85 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85, P-M98 |
@@ -170,6 +172,8 @@ graph LR
   PM90[P-M90] --> PM99[P-M99]
   PM91[P-M91] --> PE41[P-E41]
   PM91[P-M91] --> PK03[P-K03]
+  PK03[P-K03] --> PE51[P-E51]
+  PE42[P-E42] --> PE51[P-E51]
   PM92[P-M92] --> PT07[P-T07]
   PM96[P-M96] --> PE36[P-E36]
   PM97[P-M97] --> PE39[P-E39]

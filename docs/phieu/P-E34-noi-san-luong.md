@@ -29,7 +29,7 @@ Tác giả mở Hành trình viết › Sản lượng, chọn tuần này: 1.25
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Đọc `jour_output_get` ([P-M95](P-M95-so-tieng-theo-ngay.md)); tổng lấy từ lõi, không cộng ở giao diện.
-- Ba nghĩa tách nhau: 0, «Chưa đo», «Đo một phần».
+- Ba nghĩa tách nhau: 0, «Chưa đo», «Đo một phần» (vẫn hiện số đã đo). Phạm vi Quyển chưa có số phút: hiện «Chưa có dữ liệu», không hiện 0.
 - Đổi phạm vi, kỳ thì giữ mục đang mở. Bấm một ngày mở mục Phiên lọc đúng ngày đó.
 
 ## Miền hỗ trợ

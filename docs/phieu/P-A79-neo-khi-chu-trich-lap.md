@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-29 00:45 (UTC+07:00)
 - **Ảnh hưởng đến** liên kết tên Wiki ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md)); neo phần cảnh của Timeline ([P-A47](P-A47-do-neo-khi-luu-doc.md)).
-- **Bản sửa của** Bản 29/12 00:45. TL viết lại Bất biến 29/12 theo mô phỏng [#1037](https://github.com/nguyenvanhoang0/Lilikan/pull/1037) và [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 1. Tách từ mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021) (TL 29/12). 
+- **Bản sửa của** Bản 29/12 00:45. TL viết lại Bất biến 29/12 theo mô phỏng [#1037](https://github.com/nguyenvanhoang0/Lilikan/pull/1037), vòng 2 [#1047](https://github.com/nguyenvanhoang0/Lilikan/pull/1047) đã dựng luật này trên mã thật, và [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 1. Tách từ mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021) (TL 29/12). 
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1037 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1047 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md)
 
 ## Mục lục đọc
@@ -33,7 +33,7 @@ Bản đầu chọn chỗ có chữ hai bên giống nhất. Cách đó làm neo
 2. **Bản để so** là bản làm việc ngay trước lượt lưu, khi ở đó vùng của neo đúng là chữ trích. Không đúng (vừa đổi phiên bản, bản cha không có đoạn đó) thì so với bản neo đang gắn.
 3. **Neo ngoài vùng đã sửa:** nằm trọn trong phần đầu giống thì giữ chỗ; trọn trong phần cuối giống thì dời theo độ lệch. Nằm trong cả hai (thêm hay xóa một khúc lặp chữ, như ca ở Mục tiêu) thì chọn chỗ có nhiều chữ hai bên giống hơn; bằng nhau thì giữ chỗ.
 4. **Chép nguyên đoạn.** Neo dời theo phần cuối mà còn chỗ khác có chữ hai bên giống ít nhất bằng: `Ambiguous`.
-5. **Neo chạm vùng đã sửa:** chỉ tìm trong vùng đã sửa của bản mới. Không thấy: `Lost`. Thấy thì chọn chỗ điểm cao nhất (số chữ giống liền trước cộng liền sau); bằng nhau thì giữ chỗ cũ nếu nó nằm trong số đó. Dời đi thì chỗ mới phải duy nhất và có trọn ít nhất một từ liền kề giống như cũ; không thì `Ambiguous`.
+5. **Neo chạm vùng đã sửa:** chỉ tìm trong vùng đã sửa của bản mới. Không thấy: `Lost`. Thấy thì chọn chỗ điểm cao nhất (số chữ giống liền trước cộng liền sau); bằng nhau thì giữ chỗ cũ nếu nó nằm trong số đó. Dời đi thì chỗ mới phải duy nhất và có trọn ít nhất một từ liền kề giống như cũ; không thì `Ambiguous`. **Từ** là dãy chữ, số liền nhau, tính cả dấu rời của NFD; khoảng trắng và dấu câu giữa neo và từ phải giống; neo đứng giữa một từ thì phần còn lại của từ đó là từ liền kề.
 6. **Chữ trích không lặp** (chỉ có một chỗ ở cả bản trước và bản sau): hành vi như nay.
 7. **Hai neo không tranh một chỗ.** Cùng chủ, cùng chữ trích, vốn ở hai chỗ khác nhau (so đoạn và offset, không so `revision_id`) mà cùng nhắm một chỗ: neo điểm cao hơn được. Bằng điểm thì neo có chỗ cũ đúng ở đó được; không neo nào thì cả hai `Ambiguous`. Neo thua: `Lost`. Hai neo vốn cùng vùng thì cùng dời.
 8. **Đếm theo scalar, so nguyên chữ**, không bỏ dấu, không chuẩn hóa; offset theo quy ước của N3.
@@ -56,7 +56,7 @@ TL đã thử ba luật bằng một chương trình tạm ngoài repo, trên 20
 | 3 | Chép nguyên đoạn nối vào cuối đoạn | hòa điểm, giữ biên cũ (ca sẵn có vẫn đạt) |
 | 4 | Thêm một chữ ở đầu và chép nội dung nối vào cuối | hòa điểm, biên cũ không khớp: `Ambiguous` (ca sẵn có vẫn đạt) |
 | 5 | Xóa chữ «Sáu» thứ nhất cùng câu của nó | neo đầu không được nhận chữ thứ hai khi neo thứ hai đang giữ đúng chữ đó: báo `Lost` |
-| 6 | Neo dài qua hai đoạn, chữ trích lặp | chọn theo chữ hai bên ở đoạn đầu và đoạn cuối |
+| 6 | Neo từ «cd» của đoạn «ABcd» sang đoạn sau; đoạn đầu thành «xABcdABcd» | neo về 7, như nay |
 | 7 | «Sáu» dạng NFC và NFD cùng đoạn | không coi là một; offset đúng |
 | 8 | «nanana», neo «nana» ở đầu; gõ «x» phía trước | dời 1; không bỏ sót chỗ chồng nhau |
 | 9 | Neo ở «Sáu» đầu; lưu «Sáu đứng đó. Sáu cười.», rồi lưu «Sáu đứng đó. Sáu nhìn bến.» | vẫn ở chữ đầu sau cả hai lượt: so với bản trước lượt lưu |
@@ -65,16 +65,17 @@ TL đã thử ba luật bằng một chương trình tạm ngoài repo, trên 20
 | 12 | «Sáu nhìn bến. Sáu cười. Sáu đi.», neo ở hai chữ đầu; xóa câu đầu | neo đầu `Lost`, neo sau về 0 |
 | 13 | «Sáu. Sáu.» hai neo, xóa một câu; tạo neo theo hai thứ tự | neo đầu giữ chỗ, neo sau `Lost`, cả hai thứ tự |
 | 14 | Đổi sang phiên bản không có đoạn của neo, rồi về | so với bản đang gắn (ca B3 sẵn có vẫn đạt) |
-| 15 | 500 neo trong một đoạn 5.000 chữ, gõ ở đầu đoạn | ghi số đo ở bản phát hành, lưu trước và sau; mỗi revision nguồn chỉ đọc nội dung một lần, mỗi đoạn chỉ so một lần |
+| 15 | 500 neo trong một đoạn 5.000 chữ, gõ ở đầu đoạn | dời cả 500 thêm dưới 100 ms ở bản phát hành so với khi không có neo; bản trước lượt lưu chỉ đọc một lần, mỗi đoạn chỉ so một lần; ghi số đo |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs`; `anchor.rs` chỉ để dời nhiều neo mà không đọc lại cả Chương cho từng neo, làm khi số đo ca 15 cho thấy cần; bộ thử của N3; thêm ca ở `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save.rs`, không sửa kỳ vọng sẵn có.
+`crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs`; `anchor.rs` để dời nhiều neo mà không đọc lại cả Chương cho từng neo (phần tốn nhất còn lại); bộ thử của N3; thêm ca ở `crates/lilikan-core/src/modules/m04_tl/tests/anchor_save.rs`, không sửa kỳ vọng sẵn có.
 
 ## Hợp đồng
 
-- Chỉ đọc nội dung nguồn khi chữ trích có từ hai chỗ ở bản mới hoặc bản cũ; giữ lại trong lượt lưu, khóa theo revision, để neo sau dùng chung.
-- Neo dài qua nhiều đoạn: chỗ đầu xét ở đoạn đầu, chỗ cuối xét ở đoạn cuối, cùng luật; ghép lại không ra chữ trích thì `Lost`.
+- Đọc bản trước lượt lưu đúng một lần ở mỗi lượt lưu có neo đang hoạt động; bản đang gắn chỉ đọc khi phải lùi về nó. Giữ lại trong lượt lưu, khóa theo revision.
+- Mỗi neo chấm điểm mỗi chỗ đúng một lần rồi nhớ lại: tính lại mỗi lần so chậm gấp hơn 40 lần.
+- Neo dài qua nhiều đoạn: dò cả chữ trích như nay; từ hai chỗ khớp trở lên thì `Ambiguous`.
 - Bất biến 7: xét cả nhóm neo cùng chủ, cùng đoạn, cùng chữ trích trước khi ghi; kết quả không phụ thuộc thứ tự ID.
 - Không đổi chữ ký công khai của `anchor`.
 

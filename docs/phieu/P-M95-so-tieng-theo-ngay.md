@@ -2,21 +2,24 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** mục Sản lượng của Hành trình viết ([P-B72](P-B72-hanh-trinh-viet.md), [P-B49](P-B49-noi-hanh-trinh-viet.md)).
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15.
 
-- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1048 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md) đã gộp); **Mở khóa** [P-E34](P-E34-noi-san-luong.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M95`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**7 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M95`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 1–60 | 1–60 | 280 |
-| 2 | `crates/lilikan-core/src/modules/m08_journey/sessions.rs` | dòng 60–130 | 60–130 | 310 |
-| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 327–345 | 327–345 | 275 |
-| 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1144–1158 | 1144–1158 | 589 |
+| 1 | `crates/lilikan-core/src/modules/m08_journey/sessions.rs` | dòng 60–130 | 60–130 | 310 |
+| 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 327–345 | 327–345 | 275 |
+| 3 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1144–1158 | 1144–1158 | 589 |
+| 4 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 113–160 | 113–160 | 147 |
+| 5 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 314–472 | 314–472 | 641 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 210–255 | 210–255 | 115 |
+| 7 | `docs/phat-trien/sqlite/journal/nen/0001_n6_bo_ghi_phien.sql` | dòng 65–99 | 65–99 | 202 |
 
 ## Mục tiêu
 
@@ -28,16 +31,17 @@ Tác giả viết từ 23:30 ngày 19 tới 00:30 ngày 20, thêm 150 tiếng. L
 
 ## Hợp đồng
 
-- `Journey::output_by_day(scope, from, to)`: tối đa 366 ngày, ngày sau trước `input.invalid`. Mỗi ngày: `words`, `minutes`, `sessions`, `status`; tổng của khoảng tính ở lõi.
-- Dùng lại cách chia ở nửa đêm và năm trạng thái ngày của `read_goal_progress`; tách hàm chung, không chép truy vấn.
-- Tiếng chỉ tính từ lượt gõ có số; dán, hoàn tác không gộp vào.
-- Phạm vi Truyện, Quyển, cả Thư viện; Quyển lọc ở lõi.
+- `Journey::output_by_day(scope, from, to)`: tối đa 366 ngày; `to` trước `from` hoặc quá 366 ngày: `input.invalid`. Mỗi ngày: `words`, `minutes` (mỗi số tự rỗng được khi thiếu căn cứ), `sessions`, `status`; tổng của khoảng tính ở lõi.
+- Dùng chung với `read_goal_progress` phần khoảng tắt ghi và bản ghi tay (phút có cộng bản ghi tay); tách hàm, không chép. Truy vấn số đo viết theo **khoảng** (`GROUP BY day`), vì truy vấn đang có chạy một lần mỗi ngày.
+- `status` nói về khoảng tắt ghi, có bốn giá trị: đo đủ, đo một phần, chưa đo, chưa tới; không có «tạm dừng» vì Sản lượng không có mục tiêu. Ngày tắt ghi **một phần** vẫn trả số đã đo kèm «đo một phần»; chỉ ngày tắt trọn mới là «chưa đo» và số rỗng.
+- **Tiếng** là `SUM(added)` của `act_counts` với `txn_kind = 'typing'`. Không đọc `act_daily_totals.words_added`: cột đó cộng cả chữ dán (chạy thử gõ 4, dán 10 ra 14).
+- Phạm vi: cả Thư viện, Truyện, Quyển, Bản thảo độc lập (cộng mọi `scope_kind = 'standalone'`). Nhật ký không có số theo Quyển: tiếng tính từ `act_counts` theo Doc **đang** thuộc Quyển (Chương dời đi thì số đi theo), phiên là phiên có ít nhất một lượt gõ ở Quyển, phút trả rỗng «chưa có dữ liệu».
 - Lệnh `jour_output_get` (query). M8 tắt vẫn đọc được phần đã ghi.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 366 ngày, 10.000 phiên.
-- **Ngoài miền:** so giữa hai kỳ; theo tuần, tháng.
+- **Ngoài miền:** phút theo Quyển; Mục tiêu viết đang tính cả chữ dán (chờ chủ dự án); so giữa hai kỳ; theo tuần, tháng.
 
 ## Tiến độ
 
@@ -48,8 +52,10 @@ Tác giả viết từ 23:30 ngày 19 tới 00:30 ngày 20, thêm 150 tiếng. L
 ## Nghiệm thu
 
 - [ ] Ca ở Mục tiêu; phiên thiếu căn cứ thời lượng; khoảng tắt ghi ở phạm vi con.
-- [ ] Tổng của `output_by_day` khớp `read_goal_progress` cùng ngày, cùng phạm vi.
-- [ ] 10.000 phiên: số câu SQL không tăng theo số ngày.
+- [ ] Phút và số phiên khớp `read_goal_progress` cùng ngày, cùng phạm vi (Truyện, cả Thư viện).
+- [ ] Gõ 4, dán 10: `words` là 4. Tắt ghi một phút lúc 9 giờ, viết 1.200 tiếng lúc 20 giờ: 1.200, «đo một phần».
+- [ ] Quyển 1 gõ 100, Quyển 2 gõ 50 trong một phiên: mỗi Quyển đúng số của mình.
+- [ ] 10.000 phiên: số câu SQL không tăng theo số ngày; ghi thời gian đọc 366 ngày (`act_counts` chưa có chỉ mục theo ngày; quá 300 ms ở bản phát hành thì dừng, báo TL).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
