@@ -42,7 +42,9 @@ Ba ngày 16–18/12, job Lõi Rust Windows đỏ trên main và trên ít nhất
 
 ## Phạm vi sửa
 
-`src-tauri/src/tests/` (reopen, incident) và tiện ích thử. `.github/workflows/kiem.yml` nối bước làm ấm vào job Rust Windows và thêm job lặp có điều kiện. Giữ `cargo test --no-fail-fast` khi tích hợp `main`. Phần mã sửa thuộc bộ thử.
+`src-tauri/src/tests/` (reopen, incident) và tiện ích thử. `.github/workflows/kiem.yml` nối bước làm ấm vào job Rust Windows và thêm job lặp có điều kiện. Giữ `cargo test --no-fail-fast` khi tích hợp `main`. Phần mã sửa thuộc bộ thử, trừ hai điểm móc `BatchReceived`, `BeforeBegin` của `RecorderCheckpoint` ở `n6_framework/diagnostics/`: bộ thử không tự thấy được lúc luồng ghi lấy hàng và gọi `BEGIN IMMEDIATE`. [Quyết định TL ngày 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8163543149)
+
+Ca `b52_release_slot…` dựng lại tối đa ba lần, chỉ khi thiếu mốc `b52_writer_hold_entered` và đường hết hạn của con đã qua mọi phép kiểm.
 
 Hạn chờ fixture `prepared` và `READY` của B17, B33, B35 trên Windows là 25.000 ms, gồm tín hiệu trang đã mở kho hoặc nhận `vault.locked` của B17. Hạn `job-ready`, B34 và các hạn sản phẩm áp dụng như trước. Ghi thêm các mốc từ dựng WebView tới `prepared`. [Quyết định TL ngày 19/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7858906271)
 
@@ -68,8 +70,11 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 ## Nghiệm thu
 
 - [ ] Bảy ca của Bảng ca đạt.
-- [ ] Sau khi tích hợp `main`, chạy một chuỗi 30 job Rust Windows và đạt ít nhất 29/30. Mọi lượt đỏ phải có nhật ký giai đoạn và thuộc phần chuyển sang [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md). Thấp hơn 29/30 hoặc đỏ ở chặng khác thì ghi kết quả và báo TL. [Quyết định TL ngày 23/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7975608241)
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] Mười job đo hẹp, mỗi job lặp nhóm `b17` và ca `b52_release_slot…` trên một bản dựng tới khoảng 20 phút, có debugger: không có đỏ nào ngoài phần đã chuyển sang [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md). [Quyết định TL ngày 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8163543149) thay dòng 29/30 của chuỗi 30 job.
+- [ ] CI đầy đủ của commit cuối xanh, hoặc chỉ đỏ ca B17 dạng «đứng» đã có ngăn xếp.
+- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt.
+
+Ngăn xếp chỉ vào mã Lilikan thì dừng, báo TL để tách phiếu sửa sản phẩm. Ngăn xếp chỉ vào WebView2 thì chuyển sang P-B89. Hai lần đo vẫn không có ngăn xếp nào thì ghi số và báo TL.
 
 ## Không làm
 

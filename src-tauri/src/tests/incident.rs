@@ -44,6 +44,7 @@ const MODE: &str = "LILIKAN_TEST_B16_MODE";
 const RETURN_AT_US: &str = "LILIKAN_TEST_B35_RETURN_AT_US";
 const HOLD_CONFIRMED: &str = "LILIKAN_TEST_B52_HOLD_CONFIRMED";
 const WRITER_TRACE: &str = "LILIKAN_B52_WRITER_TRACE";
+const WRITER_HOLD_ENTERED: &str = "b52_writer_hold_entered";
 const HIDE_CALLED: &str = "b16.hide-called";
 const QUEUE_PAUSED: &str = "b16.queue-paused";
 const CLOSE_TIMINGS: &str = "b16.close-timings ";
@@ -156,7 +157,9 @@ impl RecorderControl {
             20
         };
         sleep_until(*self.hide_called_at.wait() + Duration::from_millis(release_ms));
-        self.queue_released_at.set(Instant::now()).unwrap();
+        let released_at = Instant::now();
+        self.queue_released_at.set(released_at).unwrap();
+        self.trace_writer("b52_writer_woke", released_at);
     }
 
     fn pause_before_commit(&self) {
@@ -167,11 +170,7 @@ impl RecorderControl {
         assert!(!self.queue_starts_full() || self.queue_released_at.get().is_some());
         let pending_at = Instant::now();
         self.commit_pending_at.set(pending_at).unwrap();
-        if std::env::var_os(HOLD_CONFIRMED).is_some()
-            || (self.mode == RELEASE_SLOT.0 && std::env::var_os(WRITER_TRACE).is_some())
-        {
-            self.write_exit_checkpoint("b52_writer_hold_entered", pending_at);
-        }
+        self.trace_writer(WRITER_HOLD_ENTERED, pending_at);
         if matches!(
             self.mode.as_str(),
             "late-receipt" | "close-timeout" | "close-busy"
@@ -192,6 +191,18 @@ impl RecorderControl {
                 .max(pending_at + Duration::from_millis(5)),
         );
         self.commit_released_at.set(Instant::now()).unwrap();
+    }
+
+    /// Mốc của luồng ghi ở `release-slot`, chỉ khi ca xin theo dõi. Luồng ghi bị giữ tới
+    /// sau lúc ẩn nên mọi mốc đều có gốc thời gian.
+    fn trace_writer(&self, name: &str, at: Instant) {
+        if self.mode == RELEASE_SLOT.0
+            && [HOLD_CONFIRMED, WRITER_TRACE]
+                .iter()
+                .any(|key| std::env::var_os(key).is_some())
+        {
+            self.write_exit_checkpoint(name, at);
+        }
     }
 
     fn write_close_timings(&self, returned_at: Instant, recorder_taken: bool) {
@@ -272,6 +283,8 @@ fn b16_window_child() {
         } else {
             NonZeroUsize::new(8).unwrap()
         };
+        // Ở `release-slot`, lô đầu là mẫu chiếm chỗ, lô sau là kết cục.
+        let mut batch = "sample";
         Recorder::start_with_checkpoints(
             &directory,
             Instant::now(),
@@ -291,7 +304,16 @@ fn b16_window_child() {
                     // Sau lô kết cục, bộ ghi đã thử gửi xác nhận nếu commit thành công.
                     if control.commit_pending_at.get().is_some() {
                         control.outcome_batch_returned_at.get_or_init(Instant::now);
+                    } else if batch == "sample" {
+                        control.trace_writer("b52_sample_written", Instant::now());
+                        batch = "outcome";
                     }
+                }
+                RecorderCheckpoint::BatchReceived => {
+                    control.trace_writer(&format!("b52_{batch}_received"), Instant::now());
+                }
+                RecorderCheckpoint::BeforeBegin => {
+                    control.trace_writer(&format!("b52_{batch}_begin"), Instant::now());
                 }
             },
         )
@@ -1401,6 +1423,7 @@ fn simulated_exit(elapsed_ms: u128) -> (ExitAttempt, Result<bool, String>) {
             timing: Some(timing),
             detail: exit_detail(&format!("close: exit_after_hide_ms={elapsed_ms}"), stages),
             child_running: false,
+            checkpoints: Default::default(),
         },
         Ok(true),
     )
@@ -1676,6 +1699,8 @@ struct ExitAttempt {
     detail: String,
     /// Con còn sống ở trần cứng: `elapsed_ms` chỉ là cận dưới, báo dạng `≥`.
     child_running: bool,
+    /// Mốc con đã báo, µs từ lúc ẩn.
+    checkpoints: serde_json::Map<String, Value>,
 }
 
 #[derive(Default)]
@@ -1833,6 +1858,7 @@ fn hard_limit_attempt(trace: String, waited_ms: u128) -> (ExitAttempt, Result<bo
             timing: None,
             detail: format!("{trace} exit_after_hide_ms>={waited_ms}"),
             child_running: true,
+            checkpoints: Default::default(),
         },
         Err("hard exit limit reached while waiting for child".into()),
     )
@@ -1894,6 +1920,8 @@ fn try_exercise_exit_with_return(
     let hide_signal = Arc::clone(&hide_observed);
     let last_stage = Arc::new(Mutex::new("armed".to_owned()));
     let stage_signal = Arc::clone(&last_stage);
+    let checkpoints = Arc::new(Mutex::new(serde_json::Map::new()));
+    let checkpoint_signal = Arc::clone(&checkpoints);
     let trace_hold = probe.hold_after_confirmation.is_some();
     let trace_writer =
         matches!(mode, "saturated" | "release-slot") && std::env::var_os(WRITER_TRACE).is_some();
@@ -1906,7 +1934,6 @@ fn try_exercise_exit_with_return(
     let observer = thread::spawn(move || {
         let mut arm_observed_at = None;
         let mut trace = None;
-        let mut checkpoints = serde_json::Map::new();
         for line in BufReader::new(stdout).lines() {
             let line = line.unwrap();
             if line == ARM_OBSERVED {
@@ -1922,7 +1949,9 @@ fn try_exercise_exit_with_return(
                 let (name, micros) = checkpoint.split_once(' ').unwrap();
                 let elapsed: u64 = micros.parse().unwrap();
                 assert!(
-                    checkpoints
+                    checkpoint_signal
+                        .lock()
+                        .unwrap()
                         .insert(name.to_owned(), json!(elapsed))
                         .is_none()
                 );
@@ -1941,7 +1970,7 @@ fn try_exercise_exit_with_return(
                 }
             }
         }
-        (arm_observed_at, trace, checkpoints, Instant::now())
+        (arm_observed_at, trace, Instant::now())
     });
     let start = close_clock();
     let mut startup_progress = close_reading(&label, launched, Duration::ZERO);
@@ -2007,13 +2036,15 @@ fn try_exercise_exit_with_return(
         let hold_evidence = hold_ack.map_or_else(String::new, |observed| {
             format!("; hold_ack_observed={observed}")
         });
-        return hard_limit_attempt(
+        let (mut attempt, result) = hard_limit_attempt(
             format!(
                 "{label}: child still running; last stage {}; start_close_ms={start_close_ms}{hold_evidence}",
                 last_stage.lock().unwrap()
             ),
             waited_ms,
         );
+        attempt.checkpoints = checkpoints.lock().unwrap().clone();
+        return (attempt, result);
     }
     let exit_observed_at = Instant::now();
     if trace_writer {
@@ -2033,7 +2064,8 @@ fn try_exercise_exit_with_return(
             fs::read_to_string(&markers.stderr).unwrap_or_default()
         );
     }
-    let (arm_observed_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();
+    let (arm_observed_at, trace, pipe_closed_at) = observer.join().unwrap();
+    let checkpoints = checkpoints.lock().unwrap().clone();
     let exit_observed_ms = (exit_observed_at - spawned_at).as_millis();
     let pipe_closed_ms = (pipe_closed_at - spawned_at).as_millis();
     let trace = trace.unwrap_or_else(|| {
@@ -2094,6 +2126,7 @@ fn try_exercise_exit_with_return(
                 timing,
                 detail: detail(),
                 child_running: false,
+                checkpoints: checkpoints.clone(),
             },
             coverage,
         )
