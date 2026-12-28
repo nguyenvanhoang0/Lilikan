@@ -26,8 +26,8 @@ export interface FeatureView {
   iconPath?: string;
   shortKey?: string;
   // Mở không kèm tham số trong tuyến thì màn không có gì để hiện, nên Bảng lệnh bỏ qua.
-  feature?: string;
   needsParams?: boolean;
+  feature?: string;
 }
 
 type Register = readonly FeatureView[];

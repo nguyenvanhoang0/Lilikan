@@ -1373,6 +1373,11 @@ fn codes_match_the_catalog() {
     assert_eq!(codes("turn_kind"), TurnKind::ALL.map(TurnKind::code));
     assert_eq!(codes("reaction"), Reaction::ALL.map(Reaction::code));
     assert_eq!(codes("turn_role"), ["from", "to"]);
+    // Nghiệm thu P-M91: kiểu đóng theo danh mục.
+    assert_eq!(
+        codes("closing_kind"),
+        ClosingKind::ALL.map(ClosingKind::code)
+    );
 }
 
 /// Quyết định TL 23/12 mục 2.

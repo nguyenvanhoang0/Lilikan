@@ -1,0 +1,53 @@
+# Lilikan · Kế hoạch đợt 5 và 6: chia phiếu tạm
+
+- **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
+- **Ảnh hưởng đến** [15 §4](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) bước 10, 11 (chia thành phiếu); [Kế hoạch đợt 4](Lilikan-Ke-hoach-dot-4-2026-12-20.md) (phần để lại sau đợt 4); [docs/phieu](../phieu/README.md).
+- **Bản sửa của** Không có. Viết theo lệnh chủ dự án 28/12 21:28 («kiểm các đợt sau của 5-6, mở hết toàn bộ các phiếu có thể mở»).
+
+**Đợt 5** theo tài liệu gồm bước 10 (khung phụ, tính năng kết hợp), hiệu năng N7 và phát hành beta. **Đợt 6 chưa có trong tài liệu nào**: đây là tên TL đề xuất cho phần đã có đặc tả nhưng chưa xếp vào đợt nào. Chủ dự án chưa duyệt cách chia đợt 6, nên chưa phiếu nào của đợt 6 được viết.
+
+Cỡ và số phiếu là ước lượng. Phiếu viết khi hết chặn, sau khi đọc lại mã lúc đó.
+
+## 1. Đợt 5: đã viết, sẵn sàng
+
+| Phiếu | Nội dung |
+|---|---|
+| [P-M93](../phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md) | Lõi: xác nhận tên trong bản văn trỏ tới hồ sơ Wiki (chờ [P-A79](../phieu/P-A79-neo-khi-chu-trich-lap.md)) |
+| [P-M94](../phieu/P-M94-dua-y-tuong-vao-wiki.md) | Lõi: đưa một ý tưởng vào hồ sơ Wiki (chờ [P-A80](../phieu/P-A80-luu-y-tuong-bao-cho-neo.md)) |
+| [P-C28](../phieu/P-C28-bo-do-kho-lon.md) | Bộ kho 20 triệu từ và bộ đo |
+
+## 2. Đợt 5: đã viết, đang chờ phiếu trước
+
+Viết trọn một lượt 28/12 22:40. Thứ tự và phụ thuộc: [Sơ đồ phiếu](Lilikan-So-do-phieu-dot-3-4-5-2026-12-28.md).
+
+| Nhãn cũ | Phiếu | Nội dung |
+|---|---|---|
+| 10-1 | [P-K04](../phieu/P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) | Codec gói cho liên kết tên và ý đã đưa vào Wiki |
+| 10-2 | [P-E45](../phieu/P-E45-lenh-lien-ket-ten-va-dua-y.md) | Lệnh Tauri liên kết tên và đưa ý vào Wiki |
+| 10-3 | [P-T23](../phieu/P-T23-thiet-ke-hop-dua-vao-wiki.md) | Thiết kế hộp «Đưa vào Wiki» |
+| 10-4 | [P-E46](../phieu/P-E46-dua-y-vao-wiki-tren-man.md) | Đưa ý vào Wiki trên màn |
+| 10-5 | [P-E47](../phieu/P-E47-ten-wiki-trong-vung-viet.md) | Tên Wiki trong vùng viết |
+| 10-6 | [P-K05](../phieu/P-K05-ung-vien-ten-wiki-trong-chuong.md) | Tìm ứng viên tên trong Chương |
+| 10-6 | [P-E48](../phieu/P-E48-man-duyet-wiki-sau-chuong.md) | Màn Duyệt Wiki sau Chương |
+| 10-7 | [P-E49](../phieu/P-E49-cong-cu-o-khung-phu.md) | Wiki, Ý tưởng, Timeline ở khung Phụ |
+| PH-1 | [P-C29](../phieu/P-C29-dong-goi-cai-dat-windows.md) | Bộ cài Windows |
+| PH-2 | [P-C30](../phieu/P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta |
+
+Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P-C28.
+
+## 3. Đợt 6 (đề xuất)
+
+| Nhóm | Nội dung | Phiếu ước lượng | Chờ |
+|---|---|---|---|
+| M5 bước 2 | Nhiều lịch, nơi dùng theo khu vực, sự kiện lặp, thời gian đặc biệt; tuổi và ngày theo lịch | 5–7 | P-M89, P-M90 và lệnh lịch (P-E39) |
+| M7 bước 2 | Mốc đang thử và chốt cả nhóm (TM-01, TM-02), nhân vật biết và tiết lộ, xem theo đối tượng (TL-08) | 5–7 | P-M85, P-E43 |
+| M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
+| Bước 11 | Nhánh, vòng lặp, định dạng bổ sung, nền tảng mới, Git hoặc AI | chưa ước lượng | quyết định sản phẩm |
+
+## 4. Chờ chủ dự án chốt
+
+1. Bản đầu có gồm giao diện tiếng Anh, nhập .docx, .md, .txt, tìm trong mọi Truyện hay không.
+2. Cách phát hành: bộ cài có ký số hay không, có tự cập nhật hay không.
+3. Cách chia đợt 6 ở mục 3 và thứ tự các nhóm.
+4. Thế nào là «đáp án mâu thuẫn» trong Mệnh đề (kiểm tra `prop.answer_conflict`).
+5. Xóa vĩnh viễn ở Lưu trữ: có trong bản đầu hay không.

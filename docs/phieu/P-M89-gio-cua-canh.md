@@ -92,7 +92,7 @@
 - **Ghi:** `set_scene_time(tx, timeline, context_id, scene_id, Option<SceneTimeInput>, now) -> Result<Option<SceneTimeRow>, AppError>`, trả hàng cũ để phiếu lệnh làm Hoàn tác. `None` là xóa giờ. `SceneTimeInput { start: Option<Mark>, end: Option<Mark>, shown_calendar_id: Option<Uuid> }`; thay cả hàng, trừ `place_id` giữ như cũ; `calendar_link_hidden` về 0. Cảnh kiểm như `m06_prop/turns.rs`: trạng thái ở sổ đối tượng, rồi `scene_get`.
 - **`Mark`** nhận hai dạng của `moc.schema.json`: `["w", <phút>]` và `["at", <calendar_id>, {<level_id>: <số>}]`. `at` quy đổi bằng `to_world_min`; bậc thiếu lấy giá trị đầu của bậc, và giữ nguyên việc thiếu trong `start_mark` để giao diện biết độ chính xác. Bậc trong mốc là số nguyên như `Position`; rỗng, số lẻ, chuỗi thì `input.invalid`. Phút phải hữu hạn, trong ±(2^53 − 1) (MHT-01) cho cả hai dạng; miền ±10^12 «1» của MHT-14 do `to_world_min` kiểm (với lịch Âm dương, 10^12 ngày đã là 1,44×10^15 phút).
 - `shown_calendar_id` trống thì lấy lịch của mốc `at`; mốc `w` thì để trống.
-- **Đọc:** `scene_times(tx, timeline, context_id, scene_ids) -> Vec<SceneTimeView>`, 1 đến 500 ID, giữ thứ tự hỏi, cảnh không có giờ vẫn có hàng trống. Trường khớp `SceneTime` của `contracts/calendar.rs` (8B-5 nối thẳng), thêm `start_mark`, `end_mark`, `end_before_start`. `line_id` trả trống; 8B-5 giải ra dòng chính.
+- **Đọc:** `scene_times(tx, timeline, context_id, scene_ids) -> Vec<SceneTimeView>`, 1 đến 500 ID, giữ thứ tự hỏi, cảnh không có giờ vẫn có hàng trống. Trường khớp `SceneTime` của `contracts/calendar.rs` (8B-5 nối thẳng), thêm `start_mark`, `end_mark`, `end_before_start`, `next_scene_id` và `end_reason` (`set`, `inferred`, `next_missing`, `next_earlier`, `next_too_far`, `no_next`; trống khi cảnh chưa có đầu), để màn nói được vì sao mà không viết lại luật suy cuối (TL 29/12). `line_id` trả trống; 8B-5 giải ra dòng chính.
 - **Xét lại:** `SceneTimeReviews<'a>(&'a dyn TimelineProvider)` cài `SceneChangeHook` và `NarrativeChangeHook`, theo khuôn `FactsShift`; và `refresh_scene_time_reviews(tx, timeline, context_id, now)` cho lúc bật lại công tắc, khi [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đổi ngưỡng. Mọi lối dùng chung một hàm tính tập việc đúng từ mạch kể và bảng giờ, rồi chỉ ghi phần chênh.
 - Đăng ký điểm nối ở adapter để phiếu lệnh 8B-7, như `FactsShift`: trước đó app chưa có chỗ ghi giờ.
 - Màn Cần xử lý ([P-E10](P-E10-noi-man-can-xu-ly.md)) hiện loại việc này khi một trong hai công tắc bật (Quyết định TL trên #971).
@@ -114,6 +114,7 @@
 
 ## Nghiệm thu
 
+- [ ] Mỗi giá trị của `end_reason` có một ca.
 - [ ] Hai mươi bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa. Ca 2 có thể xanh ngay khi có đường ghi.
 - [ ] Một ca so tập việc sau 200 thao tác ngẫu nhiên (hạt giống cố định: gắn, xóa giờ, dời, Lưu trữ, khôi phục) với tập tính lại từ đầu.
 - [ ] Bộ thử của P-M46, P-M66, P-M70, P-A60 đạt, không sửa kỳ vọng; `kiem_tra.py` đạt với mẫu đã sửa.

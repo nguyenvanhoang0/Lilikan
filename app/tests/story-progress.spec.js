@@ -49,6 +49,55 @@ test("P-E09 · lối vào, tải lại và Hoàn tác", async ({ page }) => {
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(840);
 });
+const storyLinks = (page) =>
+  page.locator('.actions a[href*="?story="]').allTextContents();
+test("TL · Cần xử lý đứng trước Tiến độ, mỗi liên kết một lần", async ({
+  page,
+}) => {
+  await page.goto("/#/story/" + story);
+  await expect(
+    page.getByRole("link", { name: "Tiến độ", exact: true }),
+  ).toBeVisible();
+  expect((await storyLinks(page)).map((text) => text.trim())).toEqual([
+    "Cần xử lý",
+    "Tiến độ",
+    "Hành trình viết",
+  ]);
+});
+for (const [state, fault] of [
+  ["tắt", { patch: { features: { "lib.pub": { value: false } } } }],
+  ["đọc lỗi", { code: "db.busy" }],
+])
+  test(
+    "TL · Đăng kỳ " + state + " thì không có lối vào Tiến độ",
+    async ({ page }) => {
+      await page.addInitScript((extra) => {
+        globalThis.lilikanSample.faults.push({
+          command: "cfgScopeGet",
+          ...extra,
+        });
+      }, fault);
+      await page.goto("/#/story/" + story);
+      await expect(
+        page.getByRole("link", { name: "Cần xử lý", exact: true }),
+      ).toBeVisible();
+      await expect
+        .poll(async () =>
+          (await ipc(page).calls()).some((c) => c.command === "cfgScopeGet"),
+        )
+        .toBe(true);
+      // Hai khung hình đủ cho kết quả đọc đi tới màn, nếu nó làm liên kết hiện ra.
+      await page.evaluate(
+        () =>
+          new Promise((done) =>
+            requestAnimationFrame(() => requestAnimationFrame(done)),
+          ),
+      );
+      await expect(
+        page.getByRole("link", { name: "Tiến độ", exact: true }),
+      ).toHaveCount(0);
+    },
+  );
 test("P-E09 · kho chỉ đọc", async ({ page }) => {
   await page.goto("/?vault=read-only" + route.slice(1));
   await expect(button(page, "Thêm nơi đăng")).toBeDisabled();

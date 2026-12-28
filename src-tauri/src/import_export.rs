@@ -205,6 +205,11 @@ impl From<import::ImportMatch> for VaultImportMatch {
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) enum VaultImportPreviewRes {
     Ready {
+        story_title: Option<String>,
+        package_utc_ms: i64,
+        new_count: usize,
+        same_count: usize,
+        items: Vec<import::ImportItem>,
         job_id: Uuid,
         scope: VaultPackageScope,
         snapshot_commit_seq: i64,
@@ -228,6 +233,11 @@ pub(crate) fn vault_import_preview(
     let preview =
         import::vault_import_preview(&state.session()?.vault, &source, &codecs, &restore)?;
     Ok(VaultImportPreviewRes::Ready {
+        story_title: preview.story_title,
+        package_utc_ms: preview.package_utc_ms,
+        new_count: preview.new_count,
+        same_count: preview.same_count,
+        items: preview.items,
         job_id: req.op_id.0,
         scope: preview.scope.into(),
         snapshot_commit_seq: preview.snapshot_commit_seq,

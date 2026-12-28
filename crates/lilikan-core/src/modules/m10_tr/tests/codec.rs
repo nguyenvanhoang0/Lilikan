@@ -1975,84 +1975,92 @@ fn interrupted_term(local: Option<&str>, broken: bool) {
         HistoryPolicy::Full,
     )
     .unwrap();
-    let root = TempDir::new();
-    let target = root.0.join("target");
-    let v = Vault::open(&target).unwrap();
-    let request = ImportRequest::default();
-    let point = "import.after_batch_commit";
-    let (result, hits) = with_breakpoints(&[(point, std::num::NonZeroUsize::MIN)], || {
-        import_with_m10(&v, &path, &request)
-    })
-    .unwrap();
-    assert!(is_breakpoint(&result.unwrap_err(), point));
-    assert_eq!(hits[point], 1);
-    assert!(terms(&v).is_empty());
-    if let Some(word) = local {
-        insert(&v, word);
-    }
-    if broken {
-        v.write(DbFile::Workspace, |tx| {
-            tx.execute_batch("ALTER TABLE tr_terms RENAME TO unavailable_terms")?;
-            Ok(())
+    let conflict = local == Some("Local");
+    for keep in [true, false] {
+        if keep && !conflict {
+            continue;
+        }
+        let root = TempDir::new();
+        let target = root.0.join("target");
+        let v = Vault::open(&target).unwrap();
+        let request = ImportRequest::default();
+        let point = "import.after_batch_commit";
+        let (result, hits) = with_breakpoints(&[(point, std::num::NonZeroUsize::MIN)], || {
+            import_with_m10(&v, &path, &request)
         })
         .unwrap();
-    }
-    let mut writers = CodecRegistry::default();
-    writers.register(&TrPackageCodec).unwrap();
-    let mut readers = RestoreCodecRegistry::default();
-    readers.register(&TrPackageCodec).unwrap();
-    let preview = vault_import_preview(&v, &path, &writers, &readers);
-    let staged = stage_import_package(&v, &path, Uuid::new_v4(), &readers).unwrap();
-    let result = vault_import(&v, staged, &readers, &request);
-    if broken {
-        let error = preview.unwrap_err();
-        assert!(
-            error
-                .detail
-                .as_deref()
-                .is_some_and(|s| s.contains("tr_terms")),
-            "{error:?}"
-        );
-        assert_eq!(result.unwrap_err().code, error.code);
-        return;
-    }
-    let conflict = local == Some("Local");
-    let preview = preview.unwrap_or_else(|e| panic!("preview {e:?}, import {result:?}"));
-    assert_eq!(
-        preview
-            .matches
-            .iter()
-            .any(|m| m.id == scope && m.conflict.is_some()),
-        conflict
-    );
-    if conflict {
-        assert_eq!(result.unwrap_err().code, "conflict.state");
-        assert_eq!(terms(&v)[0].5, "Local");
-        import_with_m10(
-            &v,
-            &path,
-            &ImportRequest {
-                decisions: [(scope, ImportDecision::KeepLocal)].into(),
-                ..Default::default()
-            },
-        )
-        .unwrap();
-    } else {
+        assert!(is_breakpoint(&result.unwrap_err(), point));
+        assert_eq!(hits[point], 1);
+        assert!(terms(&v).is_empty());
+        if let Some(word) = local {
+            insert(&v, word);
+        }
+        if broken {
+            v.write(DbFile::Workspace, |tx| {
+                tx.execute_batch("ALTER TABLE tr_terms RENAME TO unavailable_terms")?;
+                Ok(())
+            })
+            .unwrap();
+        }
+        let mut writers = CodecRegistry::default();
+        writers.register(&TrPackageCodec).unwrap();
+        let mut readers = RestoreCodecRegistry::default();
+        readers.register(&TrPackageCodec).unwrap();
+        let preview = vault_import_preview(&v, &path, &writers, &readers);
+        let staged = stage_import_package(&v, &path, Uuid::new_v4(), &readers).unwrap();
+        let mut request = request;
+        if keep {
+            request.decisions.insert(scope, ImportDecision::KeepLocal);
+        }
+        let result = vault_import(&v, staged, &readers, &request);
+        if broken {
+            let error = preview.unwrap_err();
+            assert!(
+                error
+                    .detail
+                    .as_deref()
+                    .is_some_and(|s| s.contains("tr_terms")),
+                "{error:?}"
+            );
+            assert_eq!(result.unwrap_err().code, error.code);
+            return;
+        }
+
+        let preview = preview.unwrap_or_else(|e| panic!("preview {e:?}, import {result:?}"));
         assert_eq!(
-            result.unwrap().status.receipt.unwrap()["unresolved_items"],
-            json!([])
+            preview
+                .matches
+                .iter()
+                .any(|m| m.id == scope && m.conflict.is_some()),
+            conflict
         );
-    }
-    drop(v);
-    let rows = terms(&Vault::open(&target).unwrap());
-    assert_eq!(rows.len(), 1);
-    if conflict {
-        assert_eq!(rows[0].5, "Local");
-    } else {
-        let control = Vault::open(root.0.join("control")).unwrap();
-        import_with_m10(&control, &path, &request).unwrap();
-        assert_eq!(rows, terms(&control));
-        assert_eq!(rows, terms(&f.vault));
+        if conflict {
+            assert!(preview.items.iter().any(|i| i.id == scope));
+        }
+        if conflict && !keep {
+            let error = result.unwrap_err();
+            assert_eq!(error.code, "conflict.state");
+            assert_eq!(
+                error.detail,
+                Some(format!("Child records differ for story {scope}"))
+            );
+        } else {
+            assert_eq!(
+                result.unwrap().status.receipt.unwrap()["unresolved_items"],
+                json!([])
+            );
+        }
+        drop(v);
+        let rows = terms(&Vault::open(&target).unwrap());
+        assert_eq!(rows.len(), 1);
+        if conflict {
+            assert_eq!(rows[0].5, "Local");
+        } else {
+            let control = Vault::open(root.0.join("control")).unwrap();
+            import_with_m10(&control, &path, &request).unwrap();
+            assert_eq!(rows, terms(&control));
+            assert_eq!(rows, terms(&f.vault));
+        }
     }
 }
 #[test]
@@ -2196,7 +2204,15 @@ mod interrupted_source {
     fn a71_source_undecided() {
         let c = Case::new(false);
         let local = c.attach();
-        assert_eq!(c.retry(None).unwrap_err().code, "conflict.state");
+        let error = c.retry(None).unwrap_err();
+        assert_eq!(error.code, "conflict.state");
+        assert_eq!(
+            error.detail,
+            Some(format!(
+                "Child records differ for doc {}",
+                c.request.translated_doc_id.0
+            ))
+        );
         assert_eq!(bindings(&c.vault), [(local, 1)]);
     }
 

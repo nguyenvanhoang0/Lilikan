@@ -33,7 +33,7 @@ const toast = (page) => page.locator("[data-toast]");
 const undo = (page) => button(toast(page), "Hoàn tác").click();
 const heading = (page) => page.getByRole("heading", { level: 1 });
 
-async function open(page, query = "", id = "review-queue") {
+async function open(page, query = "", id = "review-queue-sample") {
   await page.goto(`/#/p/${id}${query}`);
   await expect(heading(page)).toBeVisible();
 }
@@ -426,7 +426,7 @@ test("the requested item is opened once, then the filter is kept", async ({
   ).click();
   await expect(guide(page)).toHaveCount(1);
   await expect(button(row(page, TWINS), "So hồ sơ")).toBeFocused();
-  await expect(page).toHaveURL(/#\/p\/review-queue$/);
+  await expect(page).toHaveURL(/#\/p\/review-queue-sample$/);
 
   await choose(page, "Nguồn", "Timeline");
   await expect(count(page)).toHaveText("1 việc");
@@ -478,7 +478,9 @@ test("an empty queue ignores the filter kept from another situation", async ({
   await open(page);
   await choose(page, "Tình trạng", "Nguồn đã đổi");
   await expect(rows(page)).toHaveCount(1);
-  await page.evaluate(() => (location.hash = "#/p/review-queue?state=first"));
+  await page.evaluate(
+    () => (location.hash = "#/p/review-queue-sample?state=first"),
+  );
   await expect(page.getByText("Không còn việc nào cần xử lý.")).toBeVisible();
   await expect(button(page, "Bỏ lọc")).toHaveCount(0);
   await page.goBack();

@@ -22,7 +22,7 @@
 | 7 | `app/src/lib/shell/registry.ts` | dòng 1–50 | 1–50 | 257 |
 | 8 | `src-tauri/src/configuration.rs` | dòng 20–75 | 20–75 | 148 |
 | 9 | `docs/phieu/P-B84-bo-cong-cu-cua-truyen.md` | dòng 94–133 | 94–133 | 658 |
-| 10 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 234 |
+| 10 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 239 |
 | 11 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–60 | 1–60 | 248 |
 | 12 | `tools/gen_ts.py` | dòng 27–44 | 27–44 | 68 |
 | 13 | `app/src/lib/bridge/scope-features.ts` | dòng 1–112 | 1–112 | 403 |

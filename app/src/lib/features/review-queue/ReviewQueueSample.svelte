@@ -16,7 +16,7 @@
     next.delete("item");
     const query = next.toString();
     globalThis.location.replace(
-      `#/p/review-queue${query === "" ? "" : `?${query}`}`,
+      `#/p/review-queue-sample${query === "" ? "" : `?${query}`}`,
     );
   }
 </script>

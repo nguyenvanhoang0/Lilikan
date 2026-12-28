@@ -178,12 +178,22 @@ impl ImportRun<'_> {
                 )
             };
             if loads {
-                // Con đi theo cha cũng đổi ID nhưng không có quyết định riêng.
-                if parent.is_none()
-                    && mapped_id != id
-                    && plan.record_decision(record) == Some(ImportDecision::Copy)
-                {
-                    context.copy_sources.insert(mapped_id, id);
+                // Bản ghi độc lập cũng có thể đi theo phạm vi được chép.
+                // Con có cha khai riêng vẫn dùng quyết định của cha.
+                if parent.is_none() && mapped_id != id {
+                    context.copy_origins.insert(mapped_id, id);
+                    // M4 phân biệt Arc được chọn riêng với Arc đi theo Truyện.
+                    if plan.record_decision(record) == Some(ImportDecision::Copy) {
+                        context.copy_sources.insert(mapped_id, id);
+                    }
+                    if let (Some(source), Some(target)) = (
+                        uuid(record, "owner_scope_id"),
+                        uuid(&mapped, "owner_scope_id"),
+                    ) && source != target
+                        && plan.remap_object(source) == target
+                    {
+                        context.copy_origins.insert(target, source);
+                    }
                 }
                 codec.validate(&mapped)?;
                 to_load.push(mapped);
@@ -250,7 +260,7 @@ impl ImportRun<'_> {
             } else {
                 codec.load_import_with_replacements(tx, &to_load, &replacements, &context)?;
             }
-            codec.verify(tx, &to_load)?;
+            codec.verify_import(tx, &to_load, &context)?;
         }
         let processed = outcomes.len() + ledger_count;
         for (key, result, target, kind) in outcomes {

@@ -6,7 +6,7 @@ export default [
     id: "progress",
     place: "story",
     titleKey: "progress.title",
-    order: 30,
+    order: 40,
     feature: "lib.pub",
     needsParams: true,
     component: StoryProgress,

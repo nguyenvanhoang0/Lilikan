@@ -51,14 +51,11 @@
   import ChapterName from "./ChapterName.svelte";
   import { chapterCountText, volumeCountText, wordCountText } from "./counts";
 
-  import type { FeatureView } from "../../shell/registry";
-  import type { ScopeFeatures } from "../../bridge/scope-features";
   interface Props {
-    links?: readonly FeatureView[];
-    features?: ScopeFeatures;
     library: LibraryAdapter;
     storyId: StoryId;
     libraryHref: string;
+    links: { href: string; titleKey: string }[];
     journeyHref: string;
     volumeHref: (volumeId: VolumeId) => string;
     docHref: (target: DocTarget) => string;
@@ -78,11 +75,10 @@
   }
 
   let {
-    links = [],
-    features,
     library,
     storyId,
     libraryHref,
+    links,
     journeyHref,
     volumeHref,
     docHref,
@@ -384,13 +380,9 @@
           <p class="description">{story.story.description}</p>
         {/if}
         <div class="actions">
-          {#each links as link (link.id)}
-            {#await link.feature ? features?.isEnabled({ kind: "story", id: storyId }, link.feature) : true then enabled}
-              {#if enabled}<a href={"#/p/" + link.id + "?story=" + storyId}>
-                  {t(link.titleKey)}
-                </a>{/if}
-            {:catch}<!-- Không đưa ra lối ghi khi chưa xác định được quyền. -->{/await}
-          {/each}
+          {#each links as link (link.href)}<a href={link.href}>
+              {t(link.titleKey)}
+            </a>{/each}
           <a href={journeyHref}>{t("library.story.journey")}</a>
           <Button
             label={t("library.story.new_chapter")}

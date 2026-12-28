@@ -47,6 +47,8 @@
   import LibraryPage from "../lib/features/library/LibraryPage.svelte";
   import type { ShelfReturn } from "../lib/features/library/page-size";
   import type { ChapterBlock } from "../lib/features/library/chapter-block";
+  import { resetWrites } from "../lib/features/review-queue/resolve";
+  import { remembered as reviewFilters } from "../lib/features/review-queue/queue-state";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
   import VolumePage from "../lib/features/library/VolumePage.svelte";
   import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
@@ -238,6 +240,7 @@
   // Lệnh cho các màn ở `register.ts` (phiếu P-B97).
   untrack(() =>
     provideCommands({
+      navigate,
       ...commands,
       pickFolder: pickExportFolder ?? pickVaultFolder,
       backupError: (error) => backupError(error),
@@ -311,6 +314,30 @@
   // Các nơi đã đi qua để tới trang đang xem, gần nhất trước; trang thường là điểm đầu nên không có.
   let trail = $state.raw<readonly Route[]>([]);
   const inFeature = $derived(route.page === "feature");
+  const storyViews = realFeatureViews("story");
+  let storyLinks = $state.raw<typeof storyViews>([]);
+  $effect(() => {
+    if (route.page !== "story") return;
+    const id = route.storyId;
+    const keys = storyViews.flatMap((v) => (v.feature ? [v.feature] : []));
+    storyLinks = storyViews.filter((v) => !v.feature);
+    let active = true;
+    if (keys.length)
+      void scopeFeatures.read({ kind: "story", id }, keys).then(
+        (enabled) => {
+          if (active)
+            storyLinks = storyViews.filter(
+              (v) => !v.feature || enabled[v.feature],
+            );
+        },
+        () => {
+          /* Khi chưa đọc được, chỉ hiện các màn không cần tính năng. */
+        },
+      );
+    return () => {
+      active = false;
+    };
+  });
   const libraryGroups = realFeatureViews("library");
   const toast = $derived(currentToast());
 
@@ -950,6 +977,8 @@
       backupReport += 1;
       scopeFeatures.invalidate();
       if (vaultFolder !== opened.vault_status.vault_folder) {
+        reviewFilters.clear();
+        resetWrites();
         awayFromStudio = false;
         movedDocs.clear();
       }
@@ -1279,13 +1308,19 @@
   {:else if route.page === "story"}
     {@const storyId = route.storyId}
     <StoryPage
+      links={storyLinks.map(({ id, titleKey }) => ({
+        titleKey,
+        href: routeHref({
+          page: "feature",
+          id,
+          params: new URLSearchParams({ story: storyId }),
+        }),
+      }))}
       journeyHref={routeHref({
         page: "feature",
         id: "journey",
         params: new URLSearchParams({ story: storyId }),
       })}
-      links={realFeatureViews("story")}
-      features={scopeFeatures}
       {library}
       {storyId}
       {libraryHref}

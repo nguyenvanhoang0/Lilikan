@@ -428,7 +428,7 @@ test.describe("situations", () => {
 test("the last line opens the review queue", async ({ page }) => {
   await open(page);
   await button(checks(page), "2 việc của Chương này ở Cần xử lý").click();
-  await expect(page).toHaveURL(/#\/p\/review-queue$/);
+  await expect(page).toHaveURL(/#\/p\/review-queue-sample$/);
 });
 
 test("the tool also sits on the rail", async ({ page }) => {

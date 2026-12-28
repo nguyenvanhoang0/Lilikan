@@ -1,0 +1,59 @@
+# P-E42 · Màn Mệnh đề trên kho thật
+
+- **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
+- **Ảnh hưởng đến** tab Mệnh đề, Soạn thảo.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E21](P-E21-man-menh-de.md), [P-E50](P-E50-diem-ket-thuc-menh-de.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**2 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phieu/P-E21-man-menh-de.md` | dòng 31–75 | 31–75 | 1.158 |
+| 2 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 42–75 | 42–75 | 360 |
+
+## Mục tiêu
+
+Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang viết cảnh 20.4, bấm Thêm mệnh đề: cảnh bắt đầu là 20.4 và người có mặt ở cảnh đã được chọn sẵn.
+
+## Phạm vi sửa
+
+`app/src/lib/features/propositions/`, chỗ gắn tab trong Soạn thảo, `app/src/lib/bridge/`, `app/tests/`; lõi: một phương thức đọc «hồ sơ có mặt ở cảnh» ở `timeline.v1` (phiếu cho phép).
+
+## Hợp đồng
+
+- Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
+- Bỏ bảng tính sẵn: bảng, gợi ý đóng đọc từ lõi sau mỗi lượt ghi. Giữ hàng, cột đang chọn và chỗ cuộn.
+- Bật tắt lượt được ở mọi lượt, qua `prop_turn_hidden_set`.
+- Người có mặt chỉ là gợi ý; cảnh chưa ghi ai thì để trống, không đoán từ bản văn.
+- Lượt mất cảnh hiện ở dải riêng, gắn lại hoặc ẩn.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; 1.000 mệnh đề.
+- **Ngoài miền:** như [P-E21](P-E21-man-menh-de.md).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đi hết Mục tiêu qua lệnh thật.
+- [ ] Dời Chương ở màn khác rồi quay lại: cột theo thứ tự mới.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** thử trên Windows với kho thật.
+
+## Không làm
+
+Ô Mệnh đề ở cột công cụ Soạn thảo.
+
+## Bàn giao
+
+Điền trước khi mở PR.
