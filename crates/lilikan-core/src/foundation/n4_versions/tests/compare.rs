@@ -92,20 +92,21 @@ fn compares_paragraphs_by_id_and_preserves_the_content_schema() {
             assert!(validator.is_valid(node));
         }
     }
-    for revision_id in [after, copy.revision_id] {
-        assert_eq!(
-            ver_compare(
-                &vault,
-                VerCompareReq {
-                    before_revision_id: after,
-                    after_revision_id: revision_id,
-                    ..req
-                }
-            )
-            .unwrap(),
-            VerCompareRes::default()
-        );
-    }
+    assert_ne!(after, copy.revision_id);
+    let counts = [after, copy.revision_id].map(|after_revision_id| {
+        let response = ver_compare(
+            &vault,
+            VerCompareReq {
+                before_revision_id: after,
+                after_revision_id,
+                ..req
+            },
+        )
+        .unwrap();
+        let wire = serde_json::to_value(response).unwrap();
+        wire["unchanged"].as_array().map(Vec::len)
+    });
+    assert_eq!(counts, [Some(3), Some(3)]);
     assert_eq!(
         ver_compare(
             &vault,

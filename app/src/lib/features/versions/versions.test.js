@@ -211,3 +211,68 @@ test("text keeps its format when split for drawing", () => {
   const node = p("a", "đậm", [{ type: "bold" }, { type: "italic" }]);
   assert.deepEqual(runsOf(node), [{ text: "đậm", bold: true, italic: true }]);
 });
+
+// Nghiệm thu P-A76: chính kết quả so phải phân biệt cấp ID với sửa nội dung.
+test("only real edits are changed and unchanged pairs carry positions only", () => {
+  const before = doc(
+    p(null, "Một"),
+    { ...p(null, "Hai"), attrs: {} },
+    { ...p(null, "Ba"), attrs: { id: null } },
+    p(null, "Bốn"),
+  );
+  const after = doc(p("a", "Một"), p("b", "Hai"), p("c", "Ba"), p("d", "Bốn!"));
+  const result = compareContents(before, after);
+  assert.deepEqual(result.changed, [
+    {
+      paragraph_id: "d",
+      before_position: 3,
+      after_position: 3,
+      before: before.content[3],
+      after: after.content[3],
+    },
+  ]);
+  assert.deepEqual(result.unchanged, [
+    { before_position: 0, after_position: 0 },
+    { before_position: 1, after_position: 1 },
+    { before_position: 2, after_position: 2 },
+  ]);
+});
+
+test("a moved edit is separate from shifted unchanged pairs", () => {
+  const before = doc(p("a", "1"), p("b", "2"), p("c", "3"));
+  const after = doc(p("c", "3!"), p("a", "1"), p("b", "2"));
+  const result = compareContents(before, after);
+  assert.equal(result.moved.length, 1);
+  assert.deepEqual(result.changed, result.moved);
+  assert.deepEqual(result.unchanged, [
+    { before_position: 0, after_position: 1 },
+    { before_position: 1, after_position: 2 },
+  ]);
+});
+
+test("scrolling uses the supplied pairs even without the original nodes", () => {
+  const before = doc(p(null, "1"));
+  const after = doc(p("a", "1"), p("b", "2"));
+  const result = {
+    ...compareContents(before, after),
+    changed: [],
+    unchanged: [{ before_position: 0, after_position: 0 }],
+  };
+  const [added] = buildPlaces(result, doc(), doc());
+  assert.equal(added.scrollBefore, 0);
+});
+
+test("identical snapshots keep every position even with duplicate ids", () => {
+  const content = doc(p("a", "1"), p("a", "2"), p(null, "3"));
+  assert.deepEqual(compareContents(content, structuredClone(content)), {
+    added: [],
+    removed: [],
+    changed: [],
+    moved: [],
+    unchanged: [
+      { before_position: 0, after_position: 0 },
+      { before_position: 1, after_position: 1 },
+      { before_position: 2, after_position: 2 },
+    ],
+  });
+});

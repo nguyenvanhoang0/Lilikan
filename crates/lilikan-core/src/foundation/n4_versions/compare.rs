@@ -182,3 +182,6 @@ fn compare_paragraphs(before_content: &Value, after_content: &Value) -> VerCompa
         .collect();
     result
 }
+
+#[cfg(test)]
+mod tests;

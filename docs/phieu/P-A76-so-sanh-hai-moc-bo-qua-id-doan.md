@@ -70,7 +70,7 @@ Hiện `ver_compare` xếp mọi đoạn vừa được cấp ID vào `changed`,
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
+- [x] Ca đỏ theo Bảng ca
 - [ ] Lõi, kiểu TS
 - [ ] Bản mẫu, bộ kiểm đầy đủ, Bàn giao
 
