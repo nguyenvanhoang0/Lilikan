@@ -80,11 +80,11 @@ Hướng thứ ba **không** áp cho Nhật ký và các tệp phụ: chúng dù
 | 6 | Đóng khi còn một kết nối đọc | đóng xong, không treo, không mất dữ liệu |
 | 7 | Lưu Doc liên tục trong lúc chép WAL sớm (nếu chọn hướng một) | không lượt nào trả `db.busy`; thời gian lưu không tăng so với trước |
 | 8 | Sao lưu ngay sau khi mở lại kho | đủ dữ liệu; kiểm dung lượng đúng |
-| 9 | Đóng khi một lô Tìm kiếm bị giữ 500 ms (nhận hạn từ ca 7 của P-B54) | nhả khóa trước 900 ms; lô rollback, con trỏ không tiến |
+| 9 | Đóng khi một lô Tìm kiếm bị giữ lâu hơn `cho_dong_worker_tim` (đọc từ tham số; đang là 500 ms) (nhận hạn từ ca 7 của P-B54) | nhả khóa trước 900 ms; lô rollback, con trỏ không tiến |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/storage/` và bộ thử; `backup/support.rs` nếu ca 8 đòi; `src-tauri/src/tests/search.rs` chỉ để bật lại phép kiểm 900 ms của ca 9 khi P-B54 đã gộp. Nếu cần một số mới (nhịp hay ngưỡng chép WAL) thì hỏi TL, không tự đặt. Không sửa mã sản phẩm của adapter, không migration.
+`crates/lilikan-core/src/foundation/n1_vault/storage/` và bộ thử; `backup/support.rs` nếu ca 8 đòi; `src-tauri/src/tests/search.rs` chỉ để thêm phép kiểm 900 ms của ca 9 khi P-B54 đã gộp. Nếu cần một số mới (nhịp hay ngưỡng chép WAL) thì hỏi TL, không tự đặt. Không sửa mã sản phẩm của adapter, không migration.
 
 ## Miền hỗ trợ
 
