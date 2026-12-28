@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Mệnh đề; phiếu nối lệnh 8C-7 về sau.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027), vòng 2 [#1035](https://github.com/nguyenvanhoang0/Lilikan/pull/1035); điểm kết thúc và mẫu câu hỏi tách sang [P-E50](P-E50-diem-ket-thuc-menh-de.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); theo A8 và A23 mục 4.
 
-- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1035 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1035 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** [P-E50](P-E50-diem-ket-thuc-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md)
 
 ## Mục lục đọc
@@ -64,23 +64,24 @@ Mở tab Mệnh đề của «Mùa gió chướng», tác giả thấy «Ai làm
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
-- [ ] Mười nhãn hiện khác nhau bằng chữ hoặc ký hiệu, đọc đúng bằng trình đọc màn hình.
-- [ ] Hai lượt cùng cảnh 22.2 là hai cột; mệnh đề vừa tạo hiện đủ người, không phải bảng trắng.
-- [ ] Tắt một lượt, thêm lượt điền sẵn, rồi đổi đáp án cuối: bảng theo cả ba, không mất phép nào.
-- [ ] Mở từ dải xung đột rồi Quay lại: đúng bộ lọc, chỗ cuộn, focus.
-- [ ] 40 người × 60 lượt: cuộn trong khung, hàng đầu và cột tên không trôi.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
-- [ ] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
+- [x] Mười nhãn hiện khác nhau bằng chữ hoặc ký hiệu, đọc đúng bằng trình đọc màn hình.
+- [x] Hai lượt cùng cảnh 22.2 là hai cột; mệnh đề vừa tạo hiện đủ người, không phải bảng trắng.
+- [x] Tắt một lượt, thêm lượt điền sẵn, rồi đổi đáp án cuối: bảng theo cả ba, không mất phép nào.
+- [x] Mở từ dải xung đột rồi Quay lại: đúng bộ lọc, chỗ cuộn, focus.
+- [x] 40 người × 60 lượt: cuộn trong khung, hàng đầu và cột tên không trôi.
+- [x] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
+- [x] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR, không commit; Bàn giao có mục «Chỗ lệch bản sao».
+  Bàn giao đã có; ảnh chưa đính được vì phiên làm chỉ có REST, không tải ảnh lên PR được. Người duyệt hoặc Người kiểm chụp ở `#/p/propositions`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -90,4 +91,30 @@ Mở tab Mệnh đề của «Mùa gió chướng», tác giả thấy «Ai làm
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** chờ duyệt vòng 1, PR #1050. Đã đọc 12/12. Đọc thêm: hai báo cáo mô phỏng; A8 dòng 900–1265, 1700–1926, 2040–2075 (kích thước, chữ của ô); `turn_types.rs`, `validation.rs`, `answers/load.rs` (trường bắt buộc, trùng câu, thứ tự); `features/timeline/` (khuôn).
+- **Đã làm:** `#/p/propositions`; tham số `?proposition=`, `?state=`, `?case=no_timeline`.
+- **Bảng mẫu:** ca tạm (không commit) gọi `replay` của `answers.rs` trên các lượt ở `sample-story.ts`, chép vào `sample-tables.ts`. 16 bảng khớp mục 4 của mô phỏng vòng 2. Đổi lượt mẫu thì phải sinh lại; `propositions.test.js` đỏ nếu quên.
+- **Kiểm:** 34 ca Playwright, 5 ca Node. Màn mới nên trên mã cũ đều đỏ; cài thêm 16 lỗi riêng lẻ, ca tương ứng đều đỏ. Ca thử bắt hai lỗi thật khi làm: Enter không gửi hộp, nút cột ở Gọn hẹp hơn 24 px.
+- **Cho P-E42:** bỏ `sample*.ts`; `switchable`, `final_choices`, `draft` chỉ phục vụ bản mẫu.
+- **Còn lại:** chưa đính ảnh ở PR, vì phiên chỉ có REST. `Picker` dùng chung cắt nhãn «Người nói» khi giá trị ngắn, ngoài Phạm vi sửa.
+- **Tiêu hao:** 1 phiên.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Làn mệnh đề × cảnh, dạng Trục, Mật độ, Bộ lọc nâng cao, Loại câu hỏi | Có | Không có | Hợp đồng; A23 mục 4 rút bộ lọc thành một câu |
+| Mệnh đề không khớp | Tô xám | Ẩn, có câu báo và Xóa lọc | Hợp đồng |
+| Cột | Mỗi cảnh một cột | Mỗi lượt một cột dưới ô cảnh chung | Hợp đồng |
+| Tắt lượt | Thu cả cột sau | Chỉ mờ cột đang tắt | Hợp đồng, theo lõi |
+| Ô của bảng | Chỉ tên đáp án, mặc định Gọn | Ký hiệu, nhãn, đáp án; mặc định Chi tiết | Mục tiêu: ô ghi «Tin sai» |
+| Thanh Điểm kết thúc, «Dùng mẫu câu hỏi» | Có | Không có | P-E50 |
+| «+ Ai biết điều này?», mã luật (R7…) | Có | Không có | Ngoài phiếu; mã luật là chữ của bản thử |
+| Người, avatar màu và hình | Có | Chỉ chữ | Bộ mẫu chưa có hình hồ sơ |
+| Hộp thêm mệnh đề | 540 px, dải lượt ngoài hộp | 640 px, dải lượt trong hộp | `Dialog` dùng chung |
+| Khung thêm lượt | Nằm cuối khung Lượt | Hộp mở từ «Thêm lượt» | Hợp đồng gọi là hộp |
+
+**Câu hỏi cho TL**
+
+1. Lượt chưa tính đứng giữa truyện: các cột sau nó cũng ghi «Bản mẫu chưa tính lượt này», vì phụ thuộc lượt đó. Đồng ý không?
+2. Phiếu ghi tô «đúng hàng» của lượt xung đột: tôi tô người nhận. Đúng ý không?
