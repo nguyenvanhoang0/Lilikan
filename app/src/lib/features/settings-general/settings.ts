@@ -1,6 +1,12 @@
 // Giá trị và danh mục thiết lập của ba nhóm Giao diện, Phím tắt, Trợ giúp (phiếu P-B77).
+import { DEFAULT_SHELF_PAGE_SIZE } from "../library/library-adapter";
 import { foldVi } from "../../text/fold-vi";
-import type { SCROLLBARS, Theme } from "../../ui/token/appearance";
+import {
+  DEFAULT_THEME,
+  DEFAULT_SCROLLBAR,
+  type SCROLLBARS,
+  type Theme,
+} from "../../ui/token/appearance";
 
 export const GROUPS = ["look", "write", "keys", "data", "help"] as const;
 export type Group = (typeof GROUPS)[number];
@@ -87,3 +93,26 @@ export interface SoftwareLicense {
   readonly name: string;
   readonly license: string;
 }
+export const DEFAULT_APPEARANCE: AppearanceValues = {
+  theme: DEFAULT_THEME,
+  scrollbar: DEFAULT_SCROLLBAR,
+  navPosition: "left",
+  libraryView: "auto",
+  pageSize: `${DEFAULT_SHELF_PAGE_SIZE}`,
+  pageTarget: "page",
+  frameGap: "gap",
+  statusItems: {
+    words: true,
+    chars: false,
+    paragraph: true,
+    version: true,
+    language: true,
+    review_queue: true,
+    chapter_goal: false,
+    ideas: false,
+    session_time: false,
+    edit_right: true,
+    main_version: true,
+    last_backup: false,
+  },
+};

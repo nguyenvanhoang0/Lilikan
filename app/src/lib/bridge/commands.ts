@@ -12,6 +12,12 @@ import {
   edDocSave,
   edResumeGet,
   edResumeSet,
+  jourGoalList,
+  jourGoalProgressGet,
+  jourGoalCreate,
+  jourGoalTargetSet,
+  jourGoalArchive,
+  jourGoalRestore,
   jourSessionList,
   jourNoteList,
   jourMilestoneList,
@@ -57,6 +63,8 @@ import {
   vaultJobCancel,
   vaultJobStatus,
   vaultLastGet,
+  cfgLocalGet,
+  cfgLocalSet,
   vaultOpen,
 } from "./gen/commands";
 import { SEARCH_TAURI_COMMANDS } from "./search";
@@ -69,6 +77,8 @@ export function newOpId(): OpId {
 
 export interface WritingCommands {
   readonly vaultLastGet: typeof vaultLastGet;
+  readonly cfgLocalGet: typeof cfgLocalGet;
+  readonly cfgLocalSet: typeof cfgLocalSet;
   readonly vaultOpen: typeof vaultOpen;
   readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
@@ -92,6 +102,12 @@ export interface WritingCommands {
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
   readonly libChapterMove: typeof libChapterMove;
+  readonly jourGoalList: typeof jourGoalList;
+  readonly jourGoalProgressGet: typeof jourGoalProgressGet;
+  readonly jourGoalCreate: typeof jourGoalCreate;
+  readonly jourGoalTargetSet: typeof jourGoalTargetSet;
+  readonly jourGoalArchive: typeof jourGoalArchive;
+  readonly jourGoalRestore: typeof jourGoalRestore;
   readonly jourSessionList: typeof jourSessionList;
   readonly jourNoteList: typeof jourNoteList;
   readonly jourMilestoneList: typeof jourMilestoneList;
@@ -129,6 +145,8 @@ export interface WritingCommands {
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ...SEARCH_TAURI_COMMANDS,
   vaultLastGet,
+  cfgLocalGet,
+  cfgLocalSet,
   vaultOpen,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
@@ -152,6 +170,12 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libStoryCreate,
   libChapterList,
   libChapterMove,
+  jourGoalList,
+  jourGoalProgressGet,
+  jourGoalCreate,
+  jourGoalTargetSet,
+  jourGoalArchive,
+  jourGoalRestore,
   jourSessionList,
   jourNoteList,
   jourMilestoneList,

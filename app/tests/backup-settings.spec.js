@@ -35,7 +35,7 @@ test("opens settings from the rail and returns to the original place", async ({
     page.getByRole("link", { name: "Cài đặt", exact: true }),
   ).toBeVisible({ timeout: 2000 });
   await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
-  await expect(page).toHaveURL(/#\/settings\/data$/);
+  await expect(page).toHaveURL(/#\/settings$/);
   await button(page, "Trở lại Thư viện").click();
   await expect(page).toHaveURL(/#\/library$/);
 });
@@ -548,6 +548,10 @@ test.describe("review round 1", () => {
       page.getByRole("heading", { name: "Thư viện", exact: true }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+    await page
+      .locator("[data-settings-general] nav button")
+      .filter({ hasText: "Dữ liệu" })
+      .click();
     const scope = row(page, "Mùa gió chướng");
     await expect(button(scope, "Sao lưu ngay")).toBeDisabled();
     await expect(
@@ -565,6 +569,10 @@ test.describe("review round 1", () => {
     await expect(dialog(page)).toContainText("Đã nối lại thư mục kho");
     await button(dialog(page), "Xong").click();
     await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+    await page
+      .locator("[data-settings-general] nav button")
+      .filter({ hasText: "Dữ liệu" })
+      .click();
     const scope = row(page, "Mùa gió chướng");
     await expect(button(scope, "Sao lưu ngay")).toBeEnabled();
     await expect(scope.getByRole("cell").nth(1)).toContainText("12/12/2026");
@@ -892,6 +900,10 @@ test.describe("review round 2", () => {
     });
     await expect(results).toContainText("14 đoạn");
     await settingsLink.click();
+    await page
+      .locator("[data-settings-general] nav button")
+      .filter({ hasText: "Dữ liệu" })
+      .click();
     await expect(settingsLink).toHaveAttribute("aria-current", "page");
     await expect(table(page)).toBeVisible();
     await button(page, "Trở lại trang trước").click();

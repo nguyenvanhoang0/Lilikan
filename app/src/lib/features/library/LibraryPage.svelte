@@ -34,6 +34,7 @@
     // Trang và cỡ trang giữ ở vỏ, để quay lại từ Truyện khôi phục đúng chỗ (16 §2 Quay lại cấp trang).
     page: number;
     // `null` dùng cỡ mặc định của adapter (`lib.page_size`).
+    onpagesize?: (size: number) => void;
     pageSize: number | null;
     // Giữ ở vỏ cùng trang và cỡ trang; Kệ khôi phục rồi xóa sau khi dựng xong.
     returnTo: ShelfReturn | null;
@@ -59,6 +60,7 @@
   let {
     library,
     page = $bindable(),
+    onpagesize,
     pageSize = $bindable(),
     returnTo = $bindable(),
     storyHref,
@@ -215,7 +217,8 @@
   }
 
   function changePageSize(value: string) {
-    pageSize = Number(value);
+    if (onpagesize) onpagesize(Number(value));
+    else pageSize = Number(value);
     page = 1;
   }
 </script>
@@ -326,7 +329,8 @@
         <Dropdown
           label={t("library.shelf.page_size")}
           options={sizeOptions}
-          value={String(shelf.page_size)}
+          value={String(pageSize ?? shelf.page_size)}
+          disabled={readOnly}
           onchange={changePageSize}
         />
         <span class="pages">

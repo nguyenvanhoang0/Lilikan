@@ -30,6 +30,7 @@ mod journal;
 mod journey;
 mod publishing;
 mod translation;
+mod version;
 
 // Dấu thao tác editor cho nhật ký (P-B14).
 mod activity;
@@ -901,4 +902,219 @@ fn review_queue_ipc() {
         app.invoke(resolve, req("dismissed")).unwrap_err()["code"],
         "notfound.archived"
     );
+}
+
+#[test]
+// Nghiệm thu P-A74: ba lệnh đi qua IPC và giữ mã lỗi.
+fn archive_ipc() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    let story = app.call("lib_story_create", json!({"op_id":op()}));
+    let chapter = app.call(
+        "lib_chapter_create",
+        json!({"op_id":op(),"story_id":story["story_id"]}),
+    );
+    let req = || json!({"op_id":op(),"object_id":chapter["chapter_id"],"outside_volume":false});
+    let list = "vault_archive_list";
+    assert_eq!(
+        app.invoke(list, json!({"limit":0})).unwrap_err()["code"],
+        "input.invalid"
+    );
+    app.call("vault_archive", req());
+    assert_eq!(
+        app.invoke("vault_archive", req()).unwrap_err()["code"],
+        "notfound.archived"
+    );
+    assert_eq!(
+        app.call(list, json!({"limit":1}))["items"][0]["object_id"],
+        chapter["chapter_id"]
+    );
+    app.call("vault_restore", req());
+    assert_eq!(
+        app.invoke("vault_restore", req()).unwrap_err()["code"],
+        "conflict.state"
+    );
+}
+
+#[test]
+// Nghiệm thu P-A74, ca 11–13: không bật mô-đun, vẫn đọc tên và gốc qua IPC.
+fn archive_ipc_names() {
+    use lilikan_core::{
+        common::id::{OpId, StoryId},
+        foundation::n1_vault::{
+            archive::{ArchiveOperation, archive},
+            storage::DbFile,
+        },
+        foundation::n6_framework::configuration::{
+            CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
+        },
+    };
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    let s = app.call("lib_story_create", json!({"op_id":op()}))["story_id"].clone();
+    let b = app.call("lib_volume_create", json!({"op_id":op(),"story_id":s}))["volume_id"].clone();
+    let mut expected = vec![b.clone()];
+    for title in ["Một", "Hai"] {
+        let id = app.call(
+            "lib_chapter_create",
+            json!({"op_id":op(),"story_id":s,"volume_id":b}),
+        )["chapter_id"]
+            .clone();
+        app.call(
+            "lib_chapter_update",
+            json!({"op_id":op(),"story_id":s,"chapter_id":id,"title":title}),
+        );
+        expected.push(id);
+    }
+    assert_ne!(expected[1], expected[2]);
+    app.call(
+        "lib_volume_delete",
+        json!({"op_id":op(),"story_id":s,"volume_id":b,"mode":"archive"}),
+    );
+    let scene = Uuid::new_v4();
+    app.state()
+        .session()
+        .unwrap()
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO objects(object_id,kind,owner_part,
+             owner_scope_id,created_utc_ms,updated_utc_ms)
+             SELECT ?1,'tl_scene','m04_tl',scope_id,1,1 FROM scopes WHERE scope_kind='story'",
+                [scene.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO tl_scenes(context_id,scene_id,title,created_utc_ms)
+             SELECT context_id,?1,'Cảnh',1 FROM contexts WHERE context_kind='main'",
+                [scene.as_bytes()],
+            )?;
+            archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: scene,
+                    reason: None,
+                    now: 1,
+                },
+                &[],
+            )
+        })
+        .unwrap();
+    // Tạo bằng lệnh thật, sau đó tắt Wiki trước khi đọc tên từ trang chung.
+    let wiki = |level: ModuleLevel| {
+        cfg_module_set(
+            &app.state().session().unwrap().vault,
+            CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Story(StoryId(serde_json::from_value(s.clone()).unwrap())),
+                change: ModuleChange::Module {
+                    module_code: "m02_wiki".into(),
+                    level: level.into(),
+                },
+            },
+            crate::state::utc_now_ms().unwrap(),
+        )
+        .unwrap();
+    };
+    wiki(ModuleLevel::Basic);
+    let profile = app.call(
+        "wiki_profile_create",
+        json!({"op_id":op(),"scope_id":s,"title":"Thu Hạnh","type_codes":[]}),
+    )["profile_id"]
+        .clone();
+    app.call(
+        "wiki_profile_archive",
+        json!({"op_id":op(),"profile_id":profile,"reason":"test"}),
+    );
+    wiki(ModuleLevel::Off);
+    let page = app.call(
+        "vault_archive_list",
+        json!({"limit":1,"item_kinds":["wiki_profile"]}),
+    );
+    assert_eq!(page["items"][0]["object_id"], profile);
+    assert_eq!(page["items"][0]["title"], "Thu Hạnh");
+    assert_eq!(page["items"][0]["root_id"], profile);
+    let mut after = Value::Null;
+    expected.push(json!(scene));
+    for (i, id) in expected.iter().enumerate() {
+        let page = app.call(
+            "vault_archive_list",
+            json!({"limit":1,"after":after,"item_kinds":["volume","chapter","tl_scene"]}),
+        );
+        assert_eq!(
+            page["counts"].as_array().unwrap().len(),
+            if i == 0 { 4 } else { 0 }
+        );
+        let item = &page["items"][0];
+        if i == 3 {
+            assert_eq!(item["title"], "Cảnh");
+            assert_eq!(item["root_id"], json!(scene));
+        } else {
+            assert_eq!(item["root_id"], b);
+        }
+        assert_eq!(&item["object_id"], id);
+        if i < 3 {
+            assert_eq!(item["number"], json!(1));
+        }
+        if i == 1 || i == 2 {
+            assert_eq!(item["volume"]["number"], 1);
+        }
+        after = page["next"].clone();
+    }
+    assert!(after.is_null());
+}
+
+#[test]
+// Nghiệm thu P-A74, ca 1: lấy ID từ Chương và bản thảo thật.
+fn archive_ipc_draft() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    let s = app.call("lib_story_create", json!({"op_id":op()}))["story_id"].clone();
+    let c = app.call("lib_story_get", json!({"story_id":s}))["context_id"].clone();
+    let b = app.call("lib_volume_create", json!({"op_id":op(),"story_id":s}))["volume_id"].clone();
+    let h = app.call(
+        "lib_chapter_create",
+        json!({"op_id":op(),"story_id":s,"volume_id":b}),
+    );
+    let d=app.call("ed_doc_create",json!({"op_id":op(),"context_id":c,"volume_id":b,"title":"Cửa sông","doc_kind":"prose","language_tag":"vi"}));
+    for id in [&h["chapter_id"], &d["doc_id"]] {
+        app.call("vault_archive", json!({"op_id":op(),"object_id":id}));
+    }
+    let rows = app.call("vault_archive_list", json!({"limit":24}));
+    assert_eq!(rows["items"].as_array().unwrap().len(), 2);
+    app.call(
+        "vault_restore",
+        json!({"op_id":op(),"object_id":d["doc_id"],"outside_volume":false}),
+    );
+    let drafts = app.call(
+        "lib_draft_list",
+        json!({"context_id":c,"volume_id":b,"offset":0,"limit":10}),
+    );
+    assert_eq!(drafts["drafts"][0]["doc_id"], d["doc_id"]);
+}
+
+#[test]
+// Nghiệm thu P-A74, ca 7: nhả quyền Chính khi rời Soạn thảo, bảo toàn chữ đã lưu.
+fn archive_ipc_after_editing() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = journal::start(root.path());
+    let s = app.call("lib_story_create", json!({"op_id":op()}))["story_id"].clone();
+    let c = app.call("lib_story_get", json!({"story_id":s}))["context_id"].clone();
+    let d = app.call(
+        "ed_doc_create",
+        json!({"op_id":op(),"context_id":c,"title":"Bến","doc_kind":"prose","language_tag":"vi"}),
+    );
+    let target = json!({"context_id":c,"doc_id":d["doc_id"]});
+    let opened = app.open_main(&target);
+    let content = text_content("Còn đủ chữ sau khi rời khung Chính.");
+    app.call("ed_doc_save",json!({"op_id":op(),"context_id":c,"doc_id":d["doc_id"],"pane_id":PANE_ID,"expected_rev":opened["revision_id"],"save_kind":"auto","content":content}));
+    app.call(
+        "vault_archive",
+        json!({"op_id":op(),"object_id":d["doc_id"]}),
+    );
+    app.call(
+        "vault_restore",
+        json!({"op_id":op(),"object_id":d["doc_id"],"outside_volume":false}),
+    );
+    assert_eq!(app.open_main(&target)["content"], content);
 }

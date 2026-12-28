@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 13:37 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, dải trạng thái sao lưu, màn mất thư mục kho.
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976).
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #999, chủ dự án đồng ý 16:34: thêm nhóm «Chung», lý do ngắn, đổi nơi lưu thì bỏ lý do cũ, dấu cách khi tên bị cắt.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #999 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E16`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**19 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E16`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,8 +22,16 @@
 | 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 905–945 | 905–945 | 100 |
 | 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1035–1110 | 1035–1110 | 165 |
 | 9 | `app/src/lib/features/settings/VaultFolderRecovery.svelte` | dòng 134–181 | 134–181 | 82 |
-| 10 | `app/src/lib/features/settings/backup-text.ts` | dòng 1–60 | 1–60 | 181 |
+| 10 | `app/src/lib/features/settings/backup-text.ts` | dòng 112–208 | 112–208 | 282 |
 | 11 | `app/src/app/TitleBar.svelte` | dòng 58–75 | 58–75 | 39 |
+| 12 | `app/src/app/TitleBar.svelte` | dòng 27–33 | 27–33 | 20 |
+| 13 | `app/src/app/TitleBar.svelte` | dòng 184–197 | 184–197 | 21 |
+| 14 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 265–332 | 265–332 | 204 |
+| 15 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 454–515 | 454–515 | 117 |
+| 16 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 744–845 | 744–845 | 194 |
+| 17 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1221–1239 | 1221–1239 | 37 |
+| 18 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 196–212 | 196–212 | 37 |
+| 19 | `app/src/lib/ui/token/tokens.css` | dòng 340–361 | 340–361 | 44 |
 
 ## Mục tiêu
 
@@ -42,10 +50,10 @@ Sửa các dòng 29, 30, 31, 32, 34 của sổ nợ hình, cộng hai câu chủ
 
 | Dòng | Chốt |
 |---|---|
-| 29 | Câu lý do lấy từ `backupError` đang dùng cho thẻ việc nền. Màn giữ lỗi của lượt gần nhất theo từng phạm vi, kể cả khi đã đóng thẻ việc nền, tới lượt sao lưu kế tiếp của phạm vi đó. Mở lại app mà chỉ còn trạng thái `failed` thì không đoán lý do: ghi như nay. Vẫn nêu gói còn giữ. |
-| 30 | Dấu trạng thái vẽ bằng CSS: chấm đặc, chấm rỗng, ô vuông; chữ trạng thái luôn đi kèm nên không chỉ dựa vào màu. Dải ghi thêm lý do ngắn chỉ khi biết lý do. |
-| 31 | Dấu cách trước đoạn cuối phải còn (`white-space: pre` ở phần đầu hoặc cách tương đương). Tên dài vẫn cắt bằng «…». Đây là chỗ duy nhất được sửa ở `TitleBar.svelte`. |
-| 32 | Cột trái dùng `--color-bg-side`. Biểu tượng Dữ liệu hình trụ, cùng nét với các biểu tượng khác. |
+| 29 | Câu lý do lấy từ `backupError` đang dùng cho thẻ việc nền. Màn giữ lỗi của lượt gần nhất theo từng phạm vi, kể cả khi đã đóng thẻ việc nền, tới lượt sao lưu kế tiếp của phạm vi đó, hoặc tới khi tác giả đổi nơi lưu: lý do của ổ cũ không hiện cho ổ mới. Mở lại app mà chỉ còn trạng thái `failed` thì không đoán lý do: ghi như nay. Vẫn nêu gói còn giữ. |
+| 30 | Dấu trạng thái vẽ bằng CSS: chấm đặc, chấm rỗng, ô vuông; chữ trạng thái luôn đi kèm nên không chỉ dựa vào màu. Bỏ ký tự «…», «!», «✓» trong dấu, sửa ba phép so chữ ở `backup-settings.spec.js`; khung 34 × 34 px giữ nguyên. Dải trạng thái là dải của `SettingsPage.svelte`, ghi thêm lý do ngắn chỉ khi biết lý do: «ổ đích đầy», «không thấy nơi lưu», «không có quyền ghi». Lỗi khác chỉ ghi «Sao lưu lỗi». |
+| 31 | Dấu cách trước đoạn cuối phải còn cả khi phần đầu bị cắt: tách « · » cuối thành phần riêng không co, vì `white-space: pre` ở phần đầu vẫn mất dấu cách khi bị cắt. Tên dài vẫn cắt bằng «…». Đây là chỗ duy nhất được sửa ở `TitleBar.svelte`. |
+| 32 | Cột trái dùng `--color-bg-side`. Biểu tượng Dữ liệu hình trụ, cùng nét với các biểu tượng khác. Nút «Trở lại» không viền là nút riêng của màn, không thêm biến thể cho `Button`. |
 | 34 | **Khác canvas:** không điền sẵn thư mục cũ, vì hộp này mở khi thư mục cũ không còn thấy. Chưa chọn thì ghi «Chưa chọn thư mục», nút «Dựng lại» khóa như nay. Bỏ câu «Hỏi khi sao lưu» ở đây. |
 | Tiêu đề «Dữ liệu» | Đổi theo chuẩn chung của app: `--font-size-page-title`, phông giao diện, như Thư viện và Tìm kiếm. Tiêu đề các nhóm Cài đặt khác cùng kiểu thì đổi theo. |
 | 360 px | Thẻ sao lưu xếp dọc: dấu và chữ một hàng, nút xuống hàng dưới; cột chữ rộng ít nhất 200 px. |
@@ -59,11 +67,11 @@ Sửa các dòng 29, 30, 31, 32, 34 của sổ nợ hình, cộng hai câu chủ
 | `--color-error-text` | `#8A2A1D` | `#8A2A1D` | `#8A2A1D` | `#8A2A1D` | `#F4B3A6` |
 ## Phạm vi sửa
 
-`app/src/lib/features/settings/`, `app/src/app/TitleBar.svelte` (dòng 31), `app/src/lib/ui/token/tokens.css`, tệp chữ của Cài đặt, `app/tests/backup-settings.spec.js`, `window-frame.spec.js`. PR #955 cũng sửa `SettingsPage.svelte`: bên gộp sau lấy `main`. Không sửa sổ nợ hình (TL ghi kết quả khi đóng phiếu, tránh xung đột giữa năm phiếu).
+`app/src/lib/features/settings/`, `app/src/lib/features/settings-general/SettingsGeneral.svelte` (chỉ kiểu tiêu đề), `app/src/app/TitleBar.svelte` (dòng 31), `app/src/lib/ui/token/tokens.css`, `app/src/lib/i18n/vi.json` (khối `settings.*`; «Chưa chọn thư mục» là khóa mới, không sửa khóa dùng chung `settings.backup.ask_destination`), `app/tests/backup-settings.spec.js`, `window-frame.spec.js`. PR #955 cũng sửa `SettingsPage.svelte` và ba bộ thử sao lưu: bên gộp sau lấy `main`. Không sửa sổ nợ hình (TL ghi kết quả khi đóng phiếu, tránh xung đột giữa năm phiếu).
 
 ## Hợp đồng
 
-Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới thêm vào tệp chữ của màn đó, chỉ những câu nêu ở «Đã chốt».
+Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới thêm vào `app/src/lib/i18n/vi.json`, chỉ những câu nêu ở «Đã chốt».
 
 ## Miền hỗ trợ
 
@@ -79,7 +87,7 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 ## Nghiệm thu
 
 - [ ] Năm dòng của sổ và hai câu bổ sung đúng theo bảng Đã chốt.
-- [ ] Lỗi ổ đầy, mất ổ đích, không có quyền ghi: thẻ nêu đúng lý do, còn sau khi đóng thẻ việc nền, hết sau lượt sao lưu thành công.
+- [ ] Lỗi ổ đầy, mất ổ đích, không có quyền ghi: thẻ nêu đúng lý do, còn sau khi đóng thẻ việc nền, hết sau lượt sao lưu thành công và sau khi đổi nơi lưu.
 - [ ] Hai phạm vi cùng lỗi khác lý do: thẻ nêu lý do của phạm vi đang hiện, không lẫn.
 - [ ] Trình đọc màn hình đọc lý do một lần, không đọc lại mỗi lần vẽ.
 - [ ] Tiêu đề khung: «Cài đặt · Dữ liệu · Kho và sao lưu» đủ dấu cách, cả khi phần đầu bị cắt.

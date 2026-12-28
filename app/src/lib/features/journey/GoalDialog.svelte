@@ -27,9 +27,16 @@
     suggested: number;
     readonly?: boolean;
     // «Mở Hành trình viết › Mục tiêu».
-    onlist: () => void;
+    onlist?: () => void;
     // Hộp đã đóng hẳn; `null` khi không có gì phải ghi.
-    onclosed: (change: GoalChange | null) => void;
+    retry?: boolean;
+    initial?: string;
+    error?: string;
+    onclosed: (
+      change: GoalChange | null,
+      text: string,
+      resending: boolean,
+    ) => void;
   }
 
   let {
@@ -38,6 +45,9 @@
     today,
     suggested,
     readonly = false,
+    initial,
+    error,
+    retry,
     onlist,
     onclosed,
   }: Props = $props();
@@ -49,12 +59,17 @@
 
   let open = $state(true);
   let value = $state(
-    untrack(() => formatNumber(scheduled?.target ?? goal?.target ?? suggested)),
+    untrack(
+      () =>
+        initial ?? formatNumber(scheduled?.target ?? goal?.target ?? suggested),
+    ),
   );
+  let failure = $state(untrack(() => error));
   let invalid = $state(false);
   let field = $state<HTMLDivElement>();
   let change: GoalChange | null = null;
   let toList = false;
+  let resending = false;
 
   const hint = $derived(
     goal && scheduled
@@ -68,6 +83,11 @@
 
   function submit(): void {
     if (!open || readonly) return;
+    if (retry) {
+      resending = true;
+      open = false;
+      return;
+    }
     const target = parseTarget(value);
     if (target === null) {
       invalid = true;
@@ -110,15 +130,17 @@
   }
 
   function closed(): void {
-    onclosed(change);
-    if (toList) onlist();
+    onclosed(change, value, resending);
+    if (toList) onlist?.();
   }
 </script>
 
 <div use:dialogClosed={closed}>
   <Dialog bind:open title={t("journey.goal.title")} size="medium">
     <p>{t("journey.goal.crumb")}</p>
-    {#if daily.length > 1}
+    {#if daily.length > 1 && !onlist}
+      <p>{t("journey.goal.many", { count: daily.length })}</p>
+    {:else if daily.length > 1}
       <Button
         label={t("journey.goal.open_list")}
         variant="primary"
@@ -134,24 +156,27 @@
           label={t("journey.goal.label")}
           bind:value
           {hint}
-          error={invalid ? t("journey.goal.invalid") : undefined}
-          disabled={readonly}
-          oninput={() => (invalid = false)}
+          error={invalid ? t("journey.goal.invalid") : failure}
+          disabled={readonly || !!retry}
+          oninput={() => {
+            invalid = false;
+            failure = undefined;
+          }}
         />
       </div>
-      <p>{t("journey.goal.note")}</p>
+      <p>{t(onlist ? "journey.goal.note" : "journey.goal.live_note")}</p>
       <div class="actions">
         {#if goal}
           <Button
             label={t("journey.goal.remove")}
-            disabled={readonly}
+            disabled={readonly || !!retry}
             onclick={remove}
           />
         {/if}
         <span class="space"></span>
         <Button label={t("journey.cancel")} onclick={() => (open = false)} />
         <Button
-          label={t("journey.goal.save")}
+          label={t(retry ? "journey.retry" : "journey.goal.save")}
           variant="primary"
           disabled={readonly}
           onclick={submit}
