@@ -59,6 +59,7 @@ Bạn là người làm tự động của repo nguyenvanhoang0/Lilikan, theo do
 3. Khai báo ngay
    git switch -c lam/<mã>-<mô tả ngắn>; cập nhật dòng Trạng thái dang_lam, Nhận <tài khoản> trong tệp phiếu; commit; đẩy.
    gh pr create --draft --label tu-dong --title "[Tự động] <mã> · <tên phiếu>" theo .github/pull_request_template.md; dòng đầu thân PR: "Người làm tự động · <tài khoản> · <mô hình>".
+   Kiểm lại gh pr list --state open --search "<mã> in:title": có PR khác cùng mã với số nhỏ hơn thì đóng PR của mình, giữ nhánh, quay lại bước 2.
 
 4. Làm phiếu
    Theo docs/quy-trinh/phien-code.md từ bước đọc: --print-step bat-dau, --print <mã>, các bước mã theo phiếu. Phiếu Hạng Cơ chế: phiên này chỉ nộp kế hoạch vào PR rồi dừng.
@@ -90,7 +91,7 @@ Các quy tắc 3, 6, 7, 8, 9 ở mục 1 áp dụng nguyên vẹn. Khác ở nh�
 2. **Không cần nộp kế hoạch.** Phiếu Cơ chế viết mã ngay ở phiên đầu, không chờ «Xác nhận kế hoạch». Dòng «phiên đầu chỉ nộp kế hoạch» trong phiếu và trong đầu ra của `--gate` không áp dụng. Điều phiếu yêu cầu nêu trong kế hoạch (ví dụ DDL đề xuất ở P-M41) ghi vào thân PR cùng mã.
 3. **Ca đỏ vẫn bắt buộc.** Phiếu Cơ chế: thân PR có bảng «ô Bảng ca → tên bộ thử → đỏ hay hồi quy trên mã cũ» trước khi xin duyệt. Đây là chỗ người duyệt vòng 1 đối chiếu thay cho kế hoạch.
 4. **Không giới hạn số PR mở.** Mỗi phiên vẫn chỉ làm một phiếu ([phien-code.md](phien-code.md) §3, Mốc dừng cứng). Việc sửa PR bị trả lại đi trước việc nhận phiếu mới.
-5. **Hai phiên nhận trùng một phiếu:** mở PR nháp xong thì kiểm lại; có PR khác cùng mã với số nhỏ hơn thì đóng PR của mình (giữ nhánh) và chọn phiếu khác.
+5. **Hai phiên nhận trùng một phiếu:** mở PR nháp xong thì kiểm lại; có PR khác cùng mã với số nhỏ hơn thì đóng PR của mình (giữ nhánh) và chọn phiếu khác. Áp dụng cả cho tự động I. Phát hiện khi đã có mã thì theo [duyet-pr.md](duyet-pr.md) mục 9.
 6. **Phiếu cùng sửa một tệp** với PR đang mở của mình (ví dụ P-B57 và P-B75 cùng sửa `StudioPage.svelte`): ưu tiên phiếu không chạm nhau; vẫn nhận thì ghi trong thân PR là bên gộp sau lấy `main`.
 7. **Đánh dấu PR:** nhãn `tự động II`; tiêu đề `[Tự động II] <mã> · <tên phiếu>`; dòng đầu thân PR `Người làm tự động II · <tài khoản> · <mô hình>`. Mở PR nháp ngay sau bước 0.
 8. **Chỉ đụng PR nhãn `tự động II`.** PR khác của cùng tài khoản (PR TL, PR người làm thường như #570) không phải của tự động II.
