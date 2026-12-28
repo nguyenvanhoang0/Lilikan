@@ -1,6 +1,8 @@
 //! Nối chuỗi từ ảnh hai phía trước khi ghi, tránh để hàng vừa chuyển tự cắt hàng cùng phía.
 use super::*;
-use crate::contracts::profile_merge::{MergePart, ProfileMerge, ProfileMergeHook};
+use crate::contracts::profile_merge::{
+    MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate,
+};
 use crate::foundation::n2_library::review;
 use rusqlite::Row;
 use serde::{Deserialize, Serialize};
@@ -239,15 +241,100 @@ impl ProfileMergeHook for FactsMerge<'_> {
             serde_json::to_value(log).map_err(|_| AppError::new("internal.bug"))?
         };
         Ok(MergePart {
+            duplicates: vec![],
             log,
             needs_review: vec![],
         })
     }
+    fn merge_relations(
+        &self,
+        tx: &Transaction,
+        op: &ProfileMerge,
+        pairs: &[RelationDuplicate],
+        log: &mut Value,
+    ) -> Result<Vec<Uuid>, AppError> {
+        let mut review = std::collections::BTreeSet::new();
+        let mut current = None;
+        let mut view = View {
+            profile: op.destination,
+            units: vec![],
+        };
+        for pair in pairs {
+            let source = RelationState::load(tx, pair.context, pair.archived)?;
+            if source.is_empty() {
+                continue;
+            }
+            let target = RelationState::load(tx, pair.context, pair.kept)?;
+            if !target.is_empty() && current != Some(pair.context) {
+                view.units = match self.0.narrative_units(
+                    tx,
+                    NarrativeUnitsRequest {
+                        context_id: ContextId(pair.context),
+                        from_chapter_id: None,
+                        to_chapter_id: None,
+                    },
+                ) {
+                    Ok(units) => units,
+                    Err(e) if e.code == "contract.provider_off" => vec![],
+                    Err(e) => return Err(e),
+                };
+                current = Some(pair.context);
+            }
+            let existing = target
+                .iter()
+                .map(|s| s.period(&view))
+                .collect::<Result<Vec<_>, _>>()?;
+            for mut state in source {
+                let period = state.period(&view)?;
+                if existing.iter().any(|other| period.identical(other)) {
+                    continue;
+                }
+                if existing.iter().any(|other| period.conflicts(other)) {
+                    review.insert(pair.kept);
+                }
+                state.relation = pair.kept;
+                state.write(tx)?;
+                if log.is_null() {
+                    *log = Value::Array(vec![]);
+                }
+                let changes = log
+                    .as_array_mut()
+                    .ok_or_else(|| AppError::new("internal.bug"))?;
+                changes.push(
+                    serde_json::to_value(RelationChange {
+                        previous: pair.archived,
+                        relation_after: state,
+                    })
+                    .map_err(|_| AppError::new("internal.bug"))?,
+                );
+            }
+        }
+        Ok(review.into_iter().collect())
+    }
     fn undo(&self, tx: &Transaction, op: &ProfileMerge, log: &Value) -> Result<(), AppError> {
         let conflict = || AppError::new("conflict.state").with_detail("Merged fact changed");
-        let changes: Vec<Change> = serde_json::from_value(log.clone()).map_err(|_| conflict())?;
+        let changes: Vec<LogEntry> = serde_json::from_value(log.clone()).map_err(|_| conflict())?;
         let mut stmt = tx.prepare(&format!("{SELECT} WHERE fact_id=?"))?;
         for change in changes {
+            let change = match change {
+                LogEntry::Fact(change) => change,
+                LogEntry::Relation(change) => {
+                    let mut row = change.relation_after;
+                    let current = tx
+                        .query_row(
+                            &format!("{RELATION_SELECT} WHERE state_id=?"),
+                            [row.id.as_bytes()],
+                            RelationState::read,
+                        )
+                        .optional()?;
+                    if current.as_ref() != Some(&row) {
+                        return Err(conflict());
+                    }
+                    row.relation = change.previous;
+                    row.write(tx)?;
+                    continue;
+                }
+            };
             let mut row = change.after;
             if stmt
                 .query_row([row.id.as_bytes()], State::read)
@@ -272,5 +359,101 @@ impl ProfileMergeHook for FactsMerge<'_> {
             row.write(tx)?;
         }
         Ok(())
+    }
+}
+
+// Nhật ký cũ là mảng Change không có nhãn. Hai dạng có khóa bắt buộc khác nhau.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum LogEntry {
+    Fact(Change),
+    Relation(RelationChange),
+}
+#[derive(Serialize, Deserialize)]
+struct RelationChange {
+    previous: Uuid,
+    relation_after: RelationState,
+}
+
+#[derive(PartialEq, Serialize, Deserialize)]
+struct RelationState {
+    id: Uuid,
+    context: Uuid,
+    relation: Uuid,
+    kind: String,
+    value: String,
+    start: Boundary,
+    end: Boundary,
+    evidence: Option<[u8; 16]>,
+    line: Option<[u8; 16]>,
+}
+
+// Đọc cả dòng phụ và biên chưa xếp được để không bỏ sót khi chuyển hoặc hoàn tác.
+const RELATION_SELECT:&str="SELECT state_id,context_id,relation_id,relation_kind,value,
+start_mode,start_chapter_id,start_scene_id,start_anchor_id,start_binding_no,start_world_min,start_event_id,start_event_edge,
+end_mode,end_chapter_id,end_scene_id,end_anchor_id,end_binding_no,end_world_min,end_event_id,end_event_edge,
+evidence_id,line_id FROM moc_relation_states";
+
+impl RelationState {
+    fn read(r: &Row) -> rusqlite::Result<Self> {
+        Ok(Self {
+            id: Uuid::from_bytes(r.get(0)?),
+            context: Uuid::from_bytes(r.get(1)?),
+            relation: Uuid::from_bytes(r.get(2)?),
+            kind: r.get(3)?,
+            value: r.get(4)?,
+            start: Boundary::read(r, 5)?,
+            end: Boundary::read(r, 13)?,
+            evidence: r.get(21)?,
+            line: r.get(22)?,
+        })
+    }
+    fn load(tx: &Transaction, context: Uuid, relation: Uuid) -> Result<Vec<Self>, AppError> {
+        let mut q = tx.prepare(&format!(
+            "{RELATION_SELECT} WHERE context_id=? AND relation_id=? ORDER BY state_id"
+        ))?;
+        Ok(
+            q.query_map(params![context.as_bytes(), relation.as_bytes()], Self::read)?
+                .collect::<Result<Vec<_>, _>>()?,
+        )
+    }
+    fn write(&self, tx: &Transaction) -> Result<(), AppError> {
+        if tx.execute(
+            "UPDATE moc_relation_states SET relation_id=? WHERE state_id=?",
+            params![self.relation.as_bytes(), self.id.as_bytes()],
+        )? != 1
+        {
+            return Err(AppError::new("conflict.state"));
+        }
+        Ok(())
+    }
+    fn period(&self, view: &View) -> Result<Period<'_>, AppError> {
+        Ok(Period {
+            row: self,
+            value: serde_json::from_str(&self.value).map_err(|_| AppError::new("db.integrity"))?,
+            start: self.start.index(view),
+            end: self.end.index(view),
+        })
+    }
+}
+
+struct Period<'a> {
+    row: &'a RelationState,
+    value: Value,
+    start: Option<u64>,
+    end: Option<u64>,
+}
+impl Period<'_> {
+    fn identical(&self, b: &Self) -> bool {
+        self.row.line == b.row.line
+            && self.value == b.value
+            && (self.row.start == b.row.start || (self.start.is_some() && self.start == b.start))
+            && (self.row.end == b.row.end || (self.end.is_some() && self.end == b.end))
+    }
+    fn conflicts(&self, b: &Self) -> bool {
+        // Hai khoảng nửa mở chỉ chắc chắn rời nhau khi so được ít nhất một cặp cuối–đầu.
+        let before =
+            |a: &Self, b: &Self| a.end.zip(b.start).is_some_and(|(end, start)| end <= start);
+        self.row.line == b.row.line && self.value != b.value && !before(self, b) && !before(b, self)
     }
 }
