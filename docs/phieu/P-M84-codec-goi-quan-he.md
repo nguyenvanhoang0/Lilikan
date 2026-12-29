@@ -88,9 +88,9 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: mẫu JSON hai loại bản ghi, cách làm Bất biến 3 và 6)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Chụp, kiểm, nạp, thay tại chỗ
+- [x] Kế hoạch (bỏ qua theo lam-tu-dong.md mục 4; mẫu JSON hai loại bản ghi, cách làm Bất biến 3 và 6)
+- [x] Ca đỏ theo Bảng ca
+- [x] Chụp, kiểm, nạp, thay tại chỗ (trừ khoảng mốc theo cảnh ở đường nhập, xem Bàn giao)
 - [ ] Đăng ký ở adapter; bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -106,4 +106,17 @@ Lệnh Tauri Quan hệ (8A-7), giao diện (8A-8); dữ kiện theo mốc của 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng, chờ TL:** N1 chặn khoảng mốc theo **cảnh** ở đường nhập. Phiếu giữ `dang_lam`, PR giữ nháp.
+
+- **Đã đọc:** 14/14. Đọc thêm vì Điểm nối không đủ: `import/apply.rs`, `apply/modules.rs`, `reconcile.rs`, `rebuild/payload.rs`, `package/objects.rs` (thứ tự lô, ánh xạ ID); codec của M1, M2, M4 (cách dùng `copy_origin`, `remap_merge_part`).
+- **Đã xong:** `m03_rel/package/` cài `PackageCodec`, `RestoreCodec`; đăng ký ở `backup.rs`. `direct/merge.rs` thêm phép đổi ID nhật ký gộp. Sao lưu, phục hồi, nhập sang kho khác, lấy bản gói, Sao chép Truyện đều chạy với khoảng Chương, phút, chưa rõ, còn tiếp.
+- **Kiểm:** `tests/relation_package.rs` 15 ca và một ca adapter đạt. Ca adapter đỏ trên mã cũ vì `missing_codec`. Ca 15 là hồi quy. Phá sáu chỗ (nhật ký còn hiệu lực, ID khoảng, hạ mã, nhật ký gộp, đầu đã xóa, bảng lạ) thì đúng ca tương ứng đỏ. Bộ kiểm đầy đủ trên Linux đạt; ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt khi chạy bằng người dùng thường.
+- **Chỗ bị chặn:** khoảng bắt đầu ở cảnh, nhập vào kho chưa có Truyện: `io.unreadable`, «Invalid reference from rel_spans to objects». N1 nạp mỗi mô-đun một lô và kiểm khóa ngoại cuối lô; `m03_rel` đứng trước `m04_tl` nên cảnh chưa có dòng sổ. Các lô trước đã ghi. Sao chép Truyện đi cùng đường đó, chưa chạy riêng. Phục hồi không bị, vì nạp trong một giao dịch.
+- **Dựng thẳng trong bộ thử** vì kho chưa có lệnh: xóa vĩnh viễn hồ sơ (ca 7), cấp bậc (ca 8).
+- **Còn mở:** ca gộp hồ sơ có bậc ở Nghiệm thu chờ [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md) và codec cấp bậc.
+- **Tiêu hao:** một phiên, không đo được hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Sửa chỗ bị chặn ở đâu? Đề xuất một phiếu N1: dòng sổ của mọi đối tượng mô-đun trong gói có trước lô mô-đun đầu tiên. Theo mã, `idea_uses` trỏ cảnh cũng có khóa ngoại này, chưa chạy thử. Cách khác là M3 tự tạo dòng sổ cho cảnh, nhưng M3 sẽ ghi thay M4 và lượt bị ngắt giữa chừng có thể đòi quyết định cho cảnh.
+2. Tên quan hệ khi xem trước đang chỉ là tên loại («sư phụ của»). Ghép tên hai đầu cần đọc Wiki, mà codec không có cổng đọc Wiki. Chấp nhận, hay cho codec nhận `WikiProvider`?
