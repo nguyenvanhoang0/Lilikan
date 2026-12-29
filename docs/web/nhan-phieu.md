@@ -23,23 +23,39 @@ Vướng điều phiếu không nói rõ: chọn cách hẹp nhất, ghi vào C�
 
 ## Prompt
 
-Thay mã phiếu rồi dán nguyên khối.
+Trang Phiếu việc, đợt «web đợt 1», chọn phiếu là có sẵn prompt đã điền mã, kho và số PR. Không mở được trang đó thì dùng hai khối dưới, thay mã phiếu ở mọi chỗ.
+
+**Phiếu ở kho Lilikan** (P-W02 đến P-W06):
 
 ```text
 Bạn nhận phiếu P-W02 của dự án Lilikan (trang web giới thiệu ứng dụng viết truyện).
-Repo: nguyenvanhoang0/Lilikan. Lấy main mới nhất.
+Phiếu, tài nguyên và PR đều ở kho nguyenvanhoang0/Lilikan. Lấy main mới nhất.
 Làm đúng docs/web/nhan-phieu.md từ bước 1, đọc docs/web/README.md, docs/web/tai-nguyen/README.md và tệp phiếu docs/phieu/P-W02-*.md trước khi làm.
-Tài nguyên (màu, phông, logo, truyện mẫu, tính năng được nói) đã có sẵn trong docs/web/tai-nguyen/, dùng thẳng, không tự tìm hay tự nghĩ.
+Tài nguyên (màu, phông, logo, truyện mẫu, tính năng được nói) đã có sẵn trong docs/web/ và docs/web/tai-nguyen/, dùng thẳng, không tự tìm hay tự nghĩ.
 Làm trọn phiếu trong phiên này: mở PR nháp, làm, tự kiểm bằng trình duyệt ở 1.440 và 390 px, điền Bàn giao, bỏ nháp và xin duyệt.
 Kết thúc bằng: liên kết PR, ô Nghiệm thu nào chưa đạt, câu hỏi cho TL nếu có.
 ```
 
-Duyệt một PR web: dùng khối dưới, bằng một phiên khác phiên đã làm.
+**Phiếu ở kho web** (P-W01, P-W07 đến P-W13):
 
 ```text
-Bạn duyệt PR của phiếu P-W02 ở repo nguyenvanhoang0/Lilikan. Không phải phiên đã làm PR này.
-Đọc docs/web/README.md, docs/web/tai-nguyen/README.md và tệp phiếu docs/phieu/P-W02-*.md.
+Bạn nhận phiếu P-W01 của dự án Lilikan (trang web giới thiệu ứng dụng viết truyện).
+Hai kho, đừng nhầm:
+- Phiếu, quy tắc, tài nguyên: nguyenvanhoang0/Lilikan, chỉ đọc.
+- Mã web và PR: nguyenvanhoang0/lilikan- (dấu gạch ngang ở cuối là một phần của tên). main đã có commit khởi đầu.
+Lấy main mới nhất của cả hai. Không có quyền đẩy ở kho web thì dừng, báo lại.
+Làm đúng docs/web/nhan-phieu.md từ bước 1, đọc docs/web/README.md, docs/web/tai-nguyen/README.md, tệp phiếu docs/phieu/P-W01-*.md ở kho Lilikan, và AGENTS.md ở kho web.
+Tài nguyên (màu, phông, logo) đã có sẵn trong docs/web/ và docs/web/tai-nguyen/, dùng thẳng, không tự tìm hay tự nghĩ.
+Làm trọn phiếu trong phiên này: mở PR nháp ở kho web, làm, tự kiểm bằng trình duyệt ở 1.440 và 390 px, điền Bàn giao, bỏ nháp và xin duyệt.
+Kết thúc bằng: liên kết PR, ô Nghiệm thu nào chưa đạt, câu hỏi cho TL nếu có.
+```
+
+**Duyệt một PR web,** bằng một phiên khác phiên đã làm:
+
+```text
+Bạn duyệt PR của phiếu P-W02. PR của P-W02 đến P-W06 ở kho nguyenvanhoang0/Lilikan; PR của phiếu web khác ở kho nguyenvanhoang0/lilikan- (dấu gạch ngang ở cuối là một phần của tên). Bạn không phải phiên đã làm PR này.
+Đọc docs/web/README.md, docs/web/tai-nguyen/README.md và tệp phiếu docs/phieu/P-W02-*.md ở kho nguyenvanhoang0/Lilikan.
 Mở sản phẩm bằng trình duyệt thật ở 1.440 và 390 px, năm chủ đề, giảm chuyển động, tắt JavaScript. Kiểm từng ô Nghiệm thu và mục 4 đến 7 của README web, nhất là: không nói điều app chưa làm được, không gọi mạng, đủ tương phản.
-Không sửa mã, không gộp. Đăng một Review: dòng đầu «Đạt» hoặc «Cần sửa», rồi các mục Chặn, Nên sửa kèm cách tái hiện.
+Không sửa mã, không gộp. Đăng một Review: dòng đầu «Đạt» hoặc «Cần sửa» kèm commit đã duyệt, rồi các mục Chặn, Nên sửa kèm cách tái hiện.
 Phần đẹp hay xấu để chủ dự án chọn, chỉ nêu lỗi nhìn thấy được.
 ```
