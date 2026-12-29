@@ -274,6 +274,7 @@
   "studio.close.description": "Phần vừa sửa chưa lưu được vào kho. Đóng bây giờ sẽ bỏ phần chưa lưu.",
   "studio.close.discard": "Đóng và bỏ phần chưa lưu",
   "studio.close.keep": "Tiếp tục viết",
+  "studio.close.stay": "Ở lại",
   "studio.close.title": "Đóng khi chưa lưu?",
   "studio.copy.clipboard_error": "Không sao chép được vào clipboard. Máy hoặc trình duyệt đã từ chối quyền ghi.",
   "studio.copy.markdown_done": "Đã sao chép Markdown",
