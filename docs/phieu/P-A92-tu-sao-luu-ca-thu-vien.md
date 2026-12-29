@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phục hồi ở máy khác ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md)), dung lượng nơi lưu.
 - **Bản sửa của** Không có. TL viết 29/12 khi làm chốt «thư mục kho là nơi sao lưu đầu tiên» (Chủ dự án chốt 29/12 18:17): sao lưu tự động chỉ tạo gói từng Truyện và từng bản thảo độc lập; phục hồi cả Thư viện lại đòi gói Toàn Thư viện, nay chỉ có khi bấm tay. TL sửa theo mô phỏng [#1213](https://github.com/nguyenvanhoang0/Lilikan/pull/1213) 29/12. TL sửa theo mô phỏng [#1234](https://github.com/nguyenvanhoang0/Lilikan/pull/1234) 29/12.
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1234 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1234 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md), [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -94,6 +94,7 @@ Tác giả viết một tuần, không bấm sao lưu lần nào. Ổ máy hỏn
 - [x] Bảng đo ở Bàn giao.
 - [x] Hai mươi ca của P-B61 đạt, chỉ sửa ca đọc danh sách thế hệ hay danh sách chính sách của kho khi có thêm gói Toàn Thư viện.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1273 đã duyệt Đạt.
 
 ## Không làm
 
@@ -133,3 +134,5 @@ Giao diện; đổi định dạng gói.
 **Chạm** #1175, #1184: bên gộp sau lấy `main`.
 
 **Tiêu hao:** một phiên; % hạn mức không đo được.
+
+**Đóng phiếu (TL, 30/12):** PR #1273 đã gộp vào `main` qua PR ghép #1325. TL trả lời: (1) giữ cách hẹp; (2), (3) giao [P-E94](P-E94-bao-loi-sao-luu-dung-truyen.md). Hai mục Nên sửa giao [P-G17](P-G17-don-worker-tim-va-sao-luu.md).

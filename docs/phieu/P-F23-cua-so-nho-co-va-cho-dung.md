@@ -18,7 +18,7 @@
 | 3 | `src-tauri/src/window_recovery/activation.rs` | dòng 330–350 | 330–350 | 76 |
 | 4 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 40–80 | 40–80 | 128 |
 | 5 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 20–45 | 20–45 | 420 |
-| 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 43–50 | 43–50 | 264 |
+| 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 45–52 | 45–52 | 264 |
 
 ## Mục tiêu
 

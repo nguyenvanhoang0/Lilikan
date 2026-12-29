@@ -14,18 +14,18 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/editor/DocEditor.svelte` | dòng 68–105 | 68–105 | 91 |
-| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 140–180 | 140–180 | 92 |
-| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 294–312 | 294–312 | 55 |
+| 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 138–178 | 138–178 | 92 |
+| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 292–310 | 292–310 | 55 |
 | 4 | `app/src/app/DocPane.svelte` | dòng 170–200 | 170–200 | 146 |
 | 5 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 64–64 | 64–64 | 132 |
-| 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 200–262 | 200–262 | 313 |
-| 7 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 160–200 | 160–200 | 81 |
+| 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 209–271 | 209–271 | 313 |
+| 7 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 158–198 | 158–198 | 81 |
 | 8 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 106 |
 | 9 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3940–3946 | 3940–3946 | 58 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4410–4420 | 4410–4420 | 253 |
 | 11 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 77–77 | 77–77 | 97 |
 | 12 | `app/src/lib/ui/token/tokens.css` | dòng 321–414 | 321–414 | 321 |
-| 13 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 160–178 | 160–178 | 36 |
+| 13 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 158–176 | 158–176 | 36 |
 | 14 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 134–134 | 134–134 | 51 |
 | 15 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 130–130 | 130–130 | 78 |
 
@@ -56,7 +56,7 @@ Tạo Chương mới, bấm vào giữa trang giấy, gõ «Hạnh»: chữ vào
 - Khoảng trống cuối bài thuộc vùng cuộn, không vào nội dung, không đổi vị trí cuộn đã lưu. Hàng «Chương sau» của [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md) đứng ngay sau chữ cuối, khoảng trống nằm dưới hàng đó.
 - Bỏ viền ở `.ProseMirror:focus-visible`, trừ trong `forced-colors`.
 - **Thanh trạng thái** chạy hết bề ngang vùng trang, sát mép và sát khung viết: nay hở 32 px hai bên, 16 px phía trên, do lề của `.content` và khe của `.studio` ([đối chiếu 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-74). Cho phép sửa hai chỗ đó.
-- **Mở nhanh không làm khung viết nhảy:** khối đo rỗng của `CommandPalette` ăn một khoảng `gap` của trang, nên mở ra thì vùng khung thấp đi 16 px. Cho phép sửa `CommandPalette.svelte` hoặc chỗ đặt nó ([#1261](https://github.com/nguyenvanhoang0/Lilikan/pull/1261), câu 3). Có một ca đo.
+- **Mở nhanh không làm khung viết nhảy:** khối đo rỗng của `CommandPalette` ăn một khoảng `gap` của trang, nên mở ra thì vùng khung thấp đi 16 px. Cho phép sửa `CommandPalette.svelte` hoặc chỗ đặt nó ([#1261](https://github.com/nguyenvanhoang0/Lilikan/pull/1261), câu 3). Có một ca đo, gồm cả Ctrl+Enter khi vùng khung cao 528 đến 543 px: nay đo lúc bảng chưa rời trang nên hụt 16 px và báo «Không đủ chỗ để mở thêm khung» dù còn đủ.
 
 ## Miền hỗ trợ
 

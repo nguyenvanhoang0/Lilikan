@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo nhiều khung, Mở nhanh.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-07. TL sửa theo mô phỏng [#1218](https://github.com/nguyenvanhoang0/Lilikan/pull/1218) 29/12. TL sửa theo mô phỏng [#1233](https://github.com/nguyenvanhoang0/Lilikan/pull/1233) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1233 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1233 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139); **Mở khóa** [P-E68](P-E68-soan-thao-nho-bo-cuc.md)
 
 ## Mục lục đọc
@@ -70,7 +70,9 @@
 
 - [x] Mọi ca của Bảng ca; ca 1, 2, 7 đỏ trước khi sửa; ca 1 đi được chỉ bằng bàn phím, ở 1.440 px (ở 1.100 px cột công cụ đang mở thì không đủ Hai cột, chỉ kiểm ca 3).
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1261 đã duyệt Đạt.
 
 ## Không làm
 
@@ -91,3 +93,5 @@ Nhớ bố cục qua lần mở app.
 1. Dòng gợi ý «Ctrl+Enter mở ở khung phụ» chỉ hiện ở Mở nhanh như phiếu ghi, không hiện ở Bảng lệnh dù phím cũng chạy ở đó. Giữ vậy không?
 2. Không còn bản chính thì nút vẫn ghi «Chọn Chương khác…», danh sách chỉ có Viết tiếp và Gần đây (luật của P-B96). Giữ vậy không?
 3. Lỗi có sẵn, ngoài phiếu: mở Mở nhanh làm vùng khung thấp đi 16 px, vì khối đo rỗng của `CommandPalette` ăn một khoảng `gap` của trang. Có cần phiếu sửa hình không?
+
+**Đóng phiếu (TL, 30/12):** PR #1261 đã gộp vào `main` qua PR ghép #1325. TL trả lời: câu 3 và ca đo Ctrl+Enter ở vùng cao 528 đến 543 px giao [P-F01](P-F01-bam-giay-trong-la-viet-duoc.md).

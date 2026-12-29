@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B29](P-B29-noi-man-tim-lenh-that.md) (#397), đường đóng phiên trong `src-tauri/src/state.rs`, [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md), nhóm ca b17, b33 (P-B52).
 - **Bản sửa của** [P-B29](P-B29-noi-man-tim-lenh-that.md). Tách theo Dừng vá vòng 3 của #397 (19/12 16:14): worker mới do phiên giữ, khi đóng thì hủy, đóng kênh đánh thức và chờ luồng có thể giữ `Vault`, tức là đổi đường đóng phiên; quy tắc tạm `duyet-pr.md` §1 không áp được. Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#443](https://github.com/nguyenvanhoang0/Lilikan/pull/443), chủ dự án đồng ý 08:46. Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md) gộp 20/12 #466, [P-B29](P-B29-noi-man-tim-lenh-that.md) gộp 20/12 #397); **Mở khóa** [P-C38](P-C38-dong-app-dung-luc-ghi-chi-muc.md)
 
 ## Mục lục đọc
@@ -84,7 +84,9 @@ MHT-02, MHT-05.
 
 - [x] Đo đóng kho ở `release`: sáu trên bảy tình huống dưới 500 ms p95. Đóng giữa lô 200 Chương: 545 ms, phần còn lại ở P-C38.
 - [ ] Các ca trong Bảng ca đạt, gồm 7b. Riêng ca 7 chuyển phép so 900 ms sang P-A77 ca 9. Giữ hạn b33 và mốc chẩn đoán 500 ms.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #484 đã duyệt Đạt).
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #484 đã duyệt Đạt.
 
 ## Không làm
 
@@ -100,3 +102,5 @@ Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi
 - **Lưu ý người duyệt** Phiếu sửa đường đóng phiên trong `state.rs`, nên CI Tauri Windows đỏ ở nhóm b17, b33 không được dùng quy tắc tạm.
 - **Tiêu hao** 10 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 - **Câu hỏi cho TL** Không có.
+
+**Đóng phiếu (TL, 30/12):** PR #484 đã gộp vào `main` qua PR ghép #1325. TL trả lời: các câu đã trả trên PR ngày 29/12. Ba mục Nên sửa của lượt duyệt (chẩn đoán qua N6, mở kho khi worker không chạy được, `Shelf` ở bộ thử) giao [P-G17](P-G17-don-worker-tim-va-sao-luu.md).
