@@ -81,7 +81,7 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 ## Tiến độ
 
 - [x] Bộ phân loại mốc, số thế hệ của mốc trang, ca 7 của b33, job lặp
-- [ ] Chẩn đoán b34 (đã có mốc bị thiếu, chưa rõ nguyên nhân)
+- [ ] Chẩn đoán b34, b17 (đã có mốc bị thiếu và lúc xảy ra; chưa rõ tiến trình nào gây)
 - [ ] Sửa b34
 - [ ] 30 lượt, Bàn giao
 
@@ -99,30 +99,35 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 
 ## Bàn giao
 
-**Trạng thái: đang làm, chờ số đo.** Đã đọc 8/8, thêm `incident.rs`, `fixture.rs`, `process.rs`, `stack.rs`, `wait.rs` (phiếu sửa chính các tệp này).
+**Trạng thái: đang làm, chờ chuỗi đo mới.** Đã đọc 8/8, thêm `incident.rs`, `fixture.rs`, `process.rs`, `stack.rs`, `wait.rs` (phiếu sửa chính các tệp này).
 
 **Đã xong**
 
-- `navigation.rs`: phân loại ca 1–6 theo thế hệ cửa sổ và mã lượt điều hướng, in dòng `B89_NAVIGATION`. Mốc của trang cũ không được tính.
-- Quá 15 giây: in tiến trình con WebView2 (`B89_PROCESSES`) và ngăn xếp trước khi dọn A.
+- `navigation.rs`: phân loại ca 1–6 theo thế hệ cửa sổ, in `B89_NAVIGATION`. Quá hạn thì in tiến trình con WebView2 và ngăn xếp trước khi dọn A.
 - Ca 7: thiếu `before_exit` thì thay mẫu, tối đa ba lần. Cận 900 ms và trần 5.000 ms không đổi.
-- Job lặp theo `[đo Windows]`, ghim Rust 1.101.0. Bỏ `narrow_probe.ps1` vì không còn bước đo hẹp.
+- Job lặp theo `[đo Windows]`: ghim Rust 1.101.0, dùng cache của job `tauri`, ghi tải máy mỗi 5 giây (`host_load.ps1`, dòng `B89_HOST`).
 
-**Số đo đầu tiên** (nhánh tạm `lam/P-B89-do-moc-webview2`, PR #1286, **không gộp**: mở trang trống, gắn listener, rồi mới điều hướng). Bốn job Windows ở `5c7d5542`: ba lượt lặp xanh, job Tauri thường đỏ hai ca. Job Tauri của #1275 (dựng như sản phẩm) xanh.
+**Số đo** (#1286, **không gộp**: mở trang trống, gắn listener, rồi mới điều hướng)
 
-| Mốc, ms từ lúc gọi điều hướng | 5b đỏ, cửa sổ thay | 5c đỏ, A ban đầu | Xanh, cửa sổ thay (27 lượt) | Xanh, A (72 lượt) |
-|---|---|---|---|---|
-| bắt đầu | 2.245 | 75 | chậm nhất 352 | chậm nhất 1.505 |
-| kết thúc | không có tới hạn 15 giây | không có tới hạn 15 giây | chậm nhất 1.538 | chậm nhất 2.672 |
+- Mốc đầu tiên bị thiếu ở cả hai chặng là `NavigationCompleted` (ca 2): 5b ở cửa sổ thay, 5c ở A ban đầu, cùng một job. 726 lượt tải xanh chậm nhất 4,8 giây.
+- Điều hướng **chậm chứ không treo hẳn**: ba job đỏ khác có trang tải xong sau 12,8; 14,5 và 19,7 giây, dù WebView dựng xong trong 0,8 giây.
+- **Chuỗi lặp ở `8734dc1d` xanh 29 trên 29 lượt đã xong, nhưng không tính là đạt** (bảng dưới tính 22 lượt đầu). Job lặp không có cache, biên dịch lại khoảng 11 phút, nên ca nào cũng chạy khi máy ảo đã 12–22 phút tuổi:
 
-- Mốc đầu tiên bị thiếu ở cả hai chặng là `NavigationCompleted`: điều hướng đã bắt đầu rồi treo (ca 2).
-- Ở 5b, luồng giao diện còn mất hơn 5 giây mới chạy lệnh gắn listener sau khi dựng cửa sổ.
-- **Chưa rõ treo ở WebView2 hay ở phía app.** Mốc `page_requested` (WebView2 xin trang từ app) thêm sau lượt này để tách hai khả năng; hai lượt đỏ trên chưa có mốc đó và cũng chưa có ngăn xếp.
+| Tuổi máy ảo khi ca b17, b34 xong | Ca | Đỏ |
+|---|---|---|
+| dưới 5 phút, job thường | 60 | 0 |
+| 5–10 phút, job thường | 2.290 | 48 |
+| trên 10 phút, job thường | 50 | 0 |
+| trên 12 phút, job lặp | 440 | 0 |
+
+  Job thường: 120 lượt ngày 29/12, 30 lượt đỏ ở b17, b34. Ca đỏ hay đi liền hai, ba ca, nghĩa là một đợt chậm vài chục giây.
+- Số liệu nghiêng về việc nền của máy ảo sau khi khởi động. **Chưa chứng minh**, vì chưa biết tiến trình nào chiếm máy.
 
 **Bước kế**
 
-1. Đọc chuỗi 30 lượt ở #1286: lọc `B89_NAVIGATION`, `B89_PROCESSES`, `B52_STACK`, `B52_PHASE`. Lượt treo không có `page_requested` thì nghiêng về WebView2; có mà không kết thúc thì xem ngăn xếp luồng giao diện. Mốc chỉ vào mã Lilikan thì dừng, báo TL.
-2. Chạy đối chứng: thêm `[đo Windows]` vào tiêu đề #1275 trước một lần đẩy có nội dung, rồi bỏ ra ngay sau đó. Ở đây WebView2 không có mốc nên chỉ so tỷ lệ đỏ và thời gian.
-3. Sửa kèm ca hồi quy. b33 không tái hiện thì ghi số đo, báo TL.
+1. Đọc chuỗi mới ở #1286. Kiểm trước là job lặp có `full match: true` và ca chạy ở phút 5–10. Ở lượt đỏ, so giờ của `B89_NAVIGATION` với `B89_HOST`; xem `B89_PROCESSES`, `B52_STACK`, và có `page_requested` không.
+2. Chạy đối chứng: thêm `[đo Windows]` vào tiêu đề #1275 trước một lần đẩy có nội dung, rồi bỏ ra ngay sau đó.
+3. Mốc chỉ vào mã Lilikan thì dừng, báo TL. Chỉ vào máy ảo thì cách sửa (tắt việc nền ở `quiet-windows`, hoặc nới hạn 15 giây theo Bất biến 4) nằm ngoài Phạm vi sửa hay cần TL chốt.
+4. b33 không tái hiện thì ghi số đo, báo TL.
 
 **Câu hỏi cho TL:** chưa có.

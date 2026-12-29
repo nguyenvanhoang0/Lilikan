@@ -224,7 +224,10 @@ jobs:
           toolchain: "1.101.0"
       - uses: Swatinem/rust-cache@v2
         with:
-          key: tauri-windows
+          # Dùng đúng cache của job `tauri`. Khóa mặc định gắn tên job nên lượt lặp phải biên dịch
+          # lại, và bộ thử chạy khi máy ảo đã qua khoảng phút 5 đến 10, lúc các ca đỏ xảy ra.
+          key: tauri-windows-tauri
+          add-job-id-key: "false"
           save-if: false
       - name: Thư mục giao diện tối thiểu cho biên dịch Tauri
         shell: bash
@@ -243,7 +246,16 @@ jobs:
           if ($debugger) { $env:LILIKAN_B52_STACK_DEBUGGER = $debugger }
           Write-Host "B52_STACK_TOOL path=$debugger"
           Write-Host "B89_RUN luot=${{ matrix.luot }} commit=$env:GITHUB_SHA image=$env:ImageOS/$env:ImageVersion"
+          $samples = "$env:RUNNER_TEMP/host-load.jsonl"
+          $sampler = Start-Process pwsh -PassThru -NoNewWindow -RedirectStandardError "$samples.err" -ArgumentList `
+            '-NoProfile', '-NonInteractive', '-File', './src-tauri/src/tests/host_load.ps1', '-Output', $samples
           cargo test --no-fail-fast -p lilikan
+          $outcome = $LASTEXITCODE
+          Stop-Process -Id $sampler.Id -Force -ErrorAction SilentlyContinue
+          foreach ($file in $samples, "$samples.err") {
+            if (Test-Path $file) { Get-Content $file | ForEach-Object { Write-Host "B89_HOST $_" } }
+          }
+          exit $outcome
 
   do-ngan-xep-tauri:
     name: Ngăn xếp và luồng Tauri Windows
