@@ -1,12 +1,12 @@
-# Nhánh đo tạm của P-B54, không gộp. Quyết định TL 29/12 17:24 trên #484.
-name: P-B54 mở và đóng kho, A và B
+# Nhánh đo tạm của P-B54, không gộp. Quyết định TL 29/12 19:55 trên #484.
+name: P-B54 đóng kho sau khi kiểm cờ giữa các đích
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   measure:
-    # `dev` là cấu hình của mọi lượt CI và là số để kết luận; `release` chỉ để tham khảo.
+    # `release` để kết luận (p95 dưới 500 ms); `dev` chỉ cần không quá 2.000 ms.
     name: Đo mở và đóng kho (${{ matrix.profile }})
     strategy:
       fail-fast: false
@@ -17,8 +17,7 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: "1.101.0"
       PYTHONUTF8: "1"
-      SIDE_A: 56b519f5a9aac91a9742a5e814969d6b952505f2
-      SIDE_B: 7ab253dd7f112fe4055d1e8fda99c014bb6fe3ee
+      SIDE_B: __SHA__
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,36 +34,41 @@ jobs:
         with:
           key: tauri-windows
           save-if: false
-      - name: Biên dịch hai bản
+      - name: Biên dịch
         shell: bash
         run: |
           mkdir -p app/dist
           cp .github/b54_open_close.py "$RUNNER_TEMP/summary.py"
-          for side in A B; do
-            if [[ "$side" == A ]]; then sha=$SIDE_A; else sha=$SIDE_B; fi
-            git checkout --force --detach "$sha"
-            cargo test --locked -p lilikan --bin lilikan --profile ${{ matrix.profile == 'dev' && 'test' || 'release' }} --no-run --message-format=json > build.json
-            python "$RUNNER_TEMP/summary.py" copy build.json "$RUNNER_TEMP/$side.exe"
-          done
-      - name: Đo, tám đợt xen kẽ
+          git checkout --force --detach "$SIDE_B"
+          cargo test --locked -p lilikan --bin lilikan --profile ${{ matrix.profile == 'dev' && 'test' || 'release' }} --no-run --message-format=json > build.json
+          python "$RUNNER_TEMP/summary.py" copy build.json "$RUNNER_TEMP/B.exe"
+      - name: Đo, các đợt xen kẽ
         shell: bash
         working-directory: src-tauri
         run: |
           echo "B54_MACHINE image=$ImageOS/$ImageVersion cpus=$NUMBER_OF_PROCESSORS"
+          # tình huống:cỡ lô:pha. Cỡ 100 và 50 chỉ dùng nếu chặng commit ở cỡ 200 còn vượt mốc.
+          if [[ "${{ matrix.profile }}" == release ]]; then
+            blocks="all:200:.5 sweep:100:.1 sweep:50:.1 sweep:50:.35 sweep:100:.35 sweep:200:.1 sweep:200:.35 sweep:100:.6 sweep:50:.6 sweep:50:.85 sweep:100:.85 sweep:200:.85"
+          else
+            blocks="all:200:.5 sweep:200:.1 sweep:200:.35 sweep:200:.85"
+          fi
           block=0
-          for side in A B B A A B B A; do
+          for item in $blocks; do
+            IFS=: read -r cases limit phase <<< "$item"
             block=$((block + 1))
+            log="$RUNNER_TEMP/$block-lo$limit-B.log"
             rc=0
-            B54_ROUNDS=10 "$RUNNER_TEMP/$side.exe" --exact tests::b54_probe::b54_open_close --nocapture > "$RUNNER_TEMP/$block-$side.log" 2>&1 || rc=$?
-            echo "B54_BLOCK $block side=$side rc=$rc end=$(date -u +%H:%M:%S)"
-            if (( rc != 0 )); then tail -40 "$RUNNER_TEMP/$block-$side.log"; fi
+            B54_ROUNDS=10 B54_CASES=$cases B54_LIMIT=$limit B54_PHASE=$phase "$RUNNER_TEMP/B.exe" --exact tests::b54_probe::b54_open_close --nocapture > "$log" 2>&1 || rc=$?
+            echo "B54_BLOCK $block $item rc=$rc end=$(date -u +%H:%M:%S)"
+            if (( rc != 0 )); then tail -40 "$log"; fi
           done
       - name: Tóm tắt
         if: ${{ !cancelled() }}
         shell: bash
-        run: python "$RUNNER_TEMP/summary.py" report ${{ matrix.profile }} "$RUNNER_TEMP"/*-[AB].log
+        run: python "$RUNNER_TEMP/summary.py" report ${{ matrix.profile }} "$RUNNER_TEMP"/*-B.log
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
-          name: b54-${{ matrix.profile }}
-          path: ${{ runner.temp }}/*-[AB].log
+          name: b54-2-${{ matrix.profile }}
+          path: ${{ runner.temp }}/*-B.log

@@ -59,8 +59,11 @@ impl SearchWorker {
                 other?;
             }
         }
-        let limit = u32::try_from(default_parameter("tim", "lo_cap_nhat_chi_muc")?)
+        // Chỉ ở nhánh đo: đổi cỡ lô để so 200, 100 và 50.
+        let limit = std::env::var("B54_LIMIT")
             .ok()
+            .and_then(|value| value.parse().ok())
+            .or(u32::try_from(default_parameter("tim", "lo_cap_nhat_chi_muc")?).ok())
             .and_then(NonZeroU32::new)
             .ok_or_else(|| AppError::new("internal.bug"))?;
         let timeout = Duration::from_millis(

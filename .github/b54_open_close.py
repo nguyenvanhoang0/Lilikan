@@ -36,8 +36,9 @@ def report(profile, *logs):
     samples = []
     for log in logs:
         text = open(log, encoding="utf8", errors="replace").read()
+        batch = re.search(r"-lo(\d+)", log)[1]
         for line in re.findall(r"B54_OPEN_CLOSE (\{.*\})", text):
-            samples.append(json.loads(line))
+            samples.append(json.loads(line) | {"side": f"lo{batch}"})
         for line in re.findall(r"B54_(?:PREPARED|PASS).*", text):
             print(line)
         print("B54_RESULT", log, re.findall(r"^test result: .*", text, re.M) or "missing")
@@ -55,21 +56,21 @@ def report(profile, *logs):
         print(f"{label} close   {stats([s['close_ms'] for s in items])}")
         every[key[2], "open"] += [s["open_ms"] for s in items]
         every[key[2], "close"] += [s["close_ms"] for s in items]
-        if key[2] == "B":
+        if True:
             done = [s["at"]["worker_done"] - s["at"]["begin_close"] for s in items]
             print(f"{label} worker  {stats(done)}")
             print(f"{label} handles {stats([s['close_ms'] - s['at']['worker_joined'] for s in items])}")
             print(f"{label} stage at close {dict(Counter(stage(s['marks'], 0) for s in items))}")
-            every["B", "worker"] += done
+            every[key[2], "worker"] += done
     for (side, what), values in sorted(every.items()):
         limit = {"open": OPEN, "worker": SLOW}.get(what)
         over = f" over{limit}={sum(v >= limit for v in values)}" if limit else ""
         print(f"ALL {side} {what} {stats(values)}{over}")
     print("\n=== worker close >= 500 ms")
     for s in samples:
-        if s["side"] == "B" and s["at"]["worker_done"] - s["at"]["begin_close"] >= SLOW:
+        if s["at"]["worker_done"] - s["at"]["begin_close"] >= SLOW:
             trail = [(n, round(ms)) for n, ms in s["marks"] if ms >= s["at"]["begin_close"] or n == stage(s["marks"], 0)]
-            print(s["case"], s["mode"], f"stage={stage(s['marks'], 0)}", trail)
+            print(s["side"], s["case"], s["mode"], round(s["at"]["worker_done"] - s["at"]["begin_close"]), f"stage={stage(s['marks'], 0)}", trail)
 
 
 if sys.argv[1] == "copy":

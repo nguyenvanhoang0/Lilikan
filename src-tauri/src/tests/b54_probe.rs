@@ -200,15 +200,29 @@ fn b54_open_close() {
     probe.open();
     side::settle(&probe.app);
     probe.app.state().close_vault();
-    for _ in 0..rounds {
-        probe.sample("idle", "settled", Duration::ZERO);
+    // Một đợt đủ bảy tình huống để chắc không lùi; các đợt còn lại chỉ đo hai tình huống TL giao.
+    let all = std::env::var("B54_CASES").as_deref() == Ok("all");
+    if all {
+        for _ in 0..rounds {
+            probe.sample("idle", "settled", Duration::ZERO);
+        }
     }
-    for case in ["pending20", "pending200", "never"] {
+    let cases: &[&str] = if all {
+        &["pending20", "pending200", "never"]
+    } else {
+        &["pending200", "never"]
+    };
+    // Mỗi đợt lệch pha để các đợt cùng cỡ lô rải trên những điểm đóng khác nhau.
+    let phase: f64 = std::env::var("B54_PHASE").unwrap().parse().unwrap();
+    for &case in cases {
         let pass = probe.full_pass(case);
         println!("B54_PASS side={} case={case} {pass:?}", side::NAME);
         for n in 0..rounds {
-            probe.sample(case, "now", Duration::ZERO);
-            probe.sample(case, "sweep", pass * (2 * n + 1) / (2 * rounds));
+            if all {
+                probe.sample(case, "now", Duration::ZERO);
+            }
+            let at = (f64::from(n) + phase) / f64::from(rounds);
+            probe.sample(case, "sweep", pass.mul_f64(at));
         }
     }
 }

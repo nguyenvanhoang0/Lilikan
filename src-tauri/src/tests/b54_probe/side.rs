@@ -1,9 +1,9 @@
-//! Bản B: `main` cùng phiếu P-B54.
+//! Bản B2: phiếu P-B54 có kiểm cờ hủy giữa các đích.
 use super::{Harness, WAIT};
 use lilikan_core::b54_trace;
 use std::time::{Duration, Instant};
 
-pub(super) const NAME: &str = "B";
+pub(super) const NAME: &str = "B2";
 
 pub(super) fn settle(app: &Harness) {
     crate::tests::search::drained(&app.state().session().unwrap());
