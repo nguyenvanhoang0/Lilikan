@@ -32,7 +32,7 @@
 4. **Mục nhỏ mà cả hai có bài** (hai bản sao của một hồ sơ Dùng chung có mã mục nhỏ giống nhau): Wiki chỉ có hai cấp mục, nên mục mới đặt **cùng cấp**, dưới cùng mục lớn, ngay sau mục trùng.
 5. **Mục nhỏ chỉ có ở nguồn:** giữ mã; thiếu mục lớn thì thêm mục lớn trước; trùng tên dưới cùng cha thì thêm số; giữ cờ ẩn.
 6. **Bài rỗng:** một bên rỗng thì dùng bài có chữ, không thêm mục nhỏ.
-7. **Hoàn tác** gỡ mục đã thêm, trả từng bài về đúng hồ sơ, đúng mục, cả bài rỗng của đích. Bài đã sửa sau khi gộp: xem Câu hỏi cho chủ dự án.
+7. **Hoàn tác** gỡ mục đã thêm, trả từng bài về đúng hồ sơ, đúng mục, cả bài rỗng của đích. **Bài đã sửa sau khi gộp vẫn hoàn tác được,** về hồ sơ cũ kèm phần vừa sửa, không mất chữ; luật từ chối của trường (dữ liệu khác đã đổi) giữ như nay.
 
 ## Bảng ca
 
@@ -44,7 +44,7 @@
 | 4 | Dưới mục đó đã có «Từ hồ sơ Sáu lái đò» | tên thêm số |
 | 5 | Bài đích rỗng; bài nguồn rỗng | dùng bài có chữ; hoàn tác trả đúng con trỏ cũ |
 | 6 | Mục nguồn đang ẩn có bài | bài sang, mục vẫn ẩn |
-| 7 | Sửa bài đã chuyển rồi hoàn tác; sửa bài vốn của đích rồi hoàn tác | theo Câu hỏi cho chủ dự án; hoàn tác được |
+| 7 | Thêm 20 tiếng vào bài đã chuyển, sửa cả bài vốn của đích, rồi hoàn tác | bài về hồ sơ nguồn kèm 20 tiếng; bài của đích giữ phần sửa của nó |
 | 8 | Gộp, Sao chép cả Truyện, hoàn tác ở bản sao | như ca 1 trên bản sao, bản gốc không đổi |
 | 9 | Gộp nối tiếp A vào B, B vào C, hoàn tác từ lượt mới nhất | mỗi lượt trả đúng |
 | 10 | Lỗi giữa chừng | kho không đổi |
@@ -56,7 +56,7 @@
 ## Hợp đồng
 
 - Bỏ chỗ từ chối gộp của P-K07.
-- Nhật ký gộp ghi thêm: từng Doc đã chuyển, mục nguồn, mục đích, mục đã thêm, con trỏ bài rỗng của đích, và dấu nội dung (`content_key`) lúc gộp. Không dùng ID revision, vì Sao chép Truyện đổi ID revision.
+- Nhật ký gộp ghi thêm: từng Doc đã chuyển, mục nguồn, mục đích, mục đã thêm, con trỏ bài rỗng của đích, không cần dấu nội dung vì bài đã sửa vẫn hoàn tác được.
 - `copies.rs` dựng lại nhật ký từ một danh sách khóa cố định: phải mang khóa mới, nếu không ca 8 mất bài.
 - Gỡ con trỏ ở nguồn trước khi gán cho đích, vì `body_doc_id` có chỉ mục duy nhất.
 - Lượt gộp cũ không có khóa mới: hoàn tác như nay.
@@ -83,9 +83,9 @@
 
 Giao diện; lệnh xem trước ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
 
-## Câu hỏi cho chủ dự án
+## Chủ dự án đã chốt
 
-1. **Sửa bài đã chuyển sau khi gộp, rồi bấm Hoàn tác?** (a) Từ chối, như luật của trường hiện nay: chỉ thêm một chữ là không tách lại hai hồ sơ được nữa. (b) Vẫn hoàn tác, bài về hồ sơ cũ **kèm phần vừa sửa**, không mất chữ. Đề xuất (b), đúng lời đặc tả «trả lại cả hai hồ sơ».
+29/12 07:07: bài đã sửa sau khi gộp thì **vẫn hoàn tác được**, bài về hồ sơ cũ kèm phần vừa sửa.
 
 ## Bàn giao
 

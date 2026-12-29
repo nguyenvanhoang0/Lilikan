@@ -10,7 +10,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-49 phiếu chưa xong.
+53 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -22,8 +22,12 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-A83](../phieu/P-A83-xem-truoc-khi-luu-tru.md) | Đọc trước số đi cùng khi lưu trữ (thêm 29/12) | — |
 | 0 | [P-E52](../phieu/P-E52-lenh-tauri-duyet-nhanh.md) | Lệnh Tauri của Duyệt nhanh (thêm 29/12) | — |
 | 0 | [P-K07](../phieu/P-K07-bai-viet-cua-muc-wiki.md) | Bài viết của từng mục hồ sơ Wiki, lõi (thêm 29/12) | — |
-| 1 | [P-K08](../phieu/P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục: sao lưu, sao chép, lệnh (thêm 29/12) | P-K07, P-A75, P-M88 |
+| 1 | [P-K08](../phieu/P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục: sao lưu, sao chép, lệnh (thêm 29/12) | P-K07, P-A75, P-M88, P-C32 |
 | 2 | [P-K09](../phieu/P-K09-gop-ho-so-co-bai-viet.md) | Gộp hồ sơ có bài viết (thêm 29/12) | P-K08 |
+| 0 | [P-C31](../phieu/P-C31-muc-tieu-chi-tinh-chu-go.md) | Mục tiêu viết chỉ tính chữ gõ (thêm 29/12) | — |
+| 1 | [P-C32](../phieu/P-C32-nhat-ky-viet-o-ho-so-wiki.md) | Nhật ký ghi riêng chữ ở hồ sơ Wiki (thêm 29/12) | P-K07, P-M95 |
+| 2 | [P-E54](../phieu/P-E54-san-luong-hai-cach-xem.md) | Sản lượng xem hai cách (thêm 29/12) | P-E34, P-C32 |
+| 1 | [P-E55](../phieu/P-E55-vien-nut-phu-du-tuong-phan.md) | Viền nút phụ đủ tương phản (thêm 29/12) | P-E14 |
 | 0 | [P-B47](../phieu/P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) | Danh sách và trang hồ sơ Wiki trên kho thật (phần đọc) | — |
 | 0 | [P-B52](../phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | — |
 | 0 | [P-B54](../phieu/P-B54-vong-doi-worker-tim-kiem.md) | Vòng đời worker cập nhật chỉ mục Tìm kiếm của phiên | — |
@@ -97,7 +101,7 @@ graph LR
 
 ## Đợt 4 · Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc
 
-33 phiếu chưa xong.
+34 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -120,6 +124,7 @@ graph LR
 | 2 | [P-E41](../phieu/P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | P-M86, P-A84 |
 | 1 | [P-A84](../phieu/P-A84-diem-noi-chung-cua-lenh.md) | Điểm nối chung cho lệnh dời, Lưu trữ, khôi phục (thêm 29/12) | P-A81 |
 | 0 | [P-K10](../phieu/P-K10-loc-menh-de-theo-nguoi-biet.md) | Lọc mệnh đề theo người biết đúng, tin sai (thêm 29/12) | — |
+| 0 | [P-T24](../phieu/P-T24-thiet-ke-man-su-kien.md) | Thiết kế màn Sự kiện (thêm 29/12) | P-M90 |
 | 2 | [P-K03](../phieu/P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | P-M86, P-M92 |
 | 2 | [P-M85](../phieu/P-M85-codec-goi-du-kien-theo-moc.md) | Dữ kiện theo mốc đi qua sao lưu, phục hồi và nhập gói: codec của M7 | P-M84, P-A75 |
 | 2 | [P-M96](../phieu/P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | P-M84, P-M55 |

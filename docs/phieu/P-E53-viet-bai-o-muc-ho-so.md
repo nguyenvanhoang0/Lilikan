@@ -55,7 +55,7 @@
 - Đọc bài của các mục bằng `ed_doc_open`, không xin quyền, theo đích `body { context_id, doc_id }` của [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); chỉ dựng trình soạn cho mục có con trỏ, mục khác vẽ chữ tĩnh.
 - Mở để sửa bằng `DocEditor` và phiên viết sẵn có (`startWriting`, `endActiveSession`), không có đường lưu riêng. `leave-guard.ts` không dùng cho bài viết: trình duyệt không cho chặn lần Lùi thứ hai liền nhau.
 - Ca rời trang viết **trước** phần chính và phải đỏ trên mã cũ.
-- Thanh trạng thái không cộng tiếng của hồ sơ vào Truyện.
+- Thanh trạng thái không cộng tiếng của hồ sơ vào Truyện; nhật ký ghi riêng theo [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md).
 
 ## Miền hỗ trợ
 
