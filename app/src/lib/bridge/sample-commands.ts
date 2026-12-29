@@ -567,11 +567,6 @@ export function sampleCommands(
       ? seedState(options.empty, options.chapters)
       : (JSON.parse(stored) as SampleState);
 
-  const wiki = sampleWiki(
-    state.wiki,
-    state.stories.map(({ story }) => story),
-    options.empty,
-  );
   const terms = sampleTerms({
     book: () =>
       (state.termBook ??=
@@ -582,6 +577,15 @@ export function sampleCommands(
     enabled: options.terms !== undefined,
     wikiOff: options.wikiOff === true,
     readOnly: options.readOnly === true,
+    fail,
+  });
+  const wiki = sampleWiki({
+    state,
+    empty: options.empty,
+    wikiOff: options.wikiOff === true,
+    stories: () => state.stories.map(({ story }) => story),
+    read: libraryRead,
+    write: writeOnce,
     fail,
   });
   const images = (state.images ??= seedImages(options.images?.count ?? 0));
@@ -628,6 +632,13 @@ export function sampleCommands(
     } catch (error) {
       return rejectWith(error as AppError);
     }
+  }
+
+  // Kiểm quyền ghi trước, rồi mới xét lượt gửi lại như lõi.
+  function writeOnce<T>(opId: string, run: () => T): Promise<T> {
+    return attempt(() => {
+      if (options.readOnly) fail("vault.read_only");
+    }).then(() => once(opId, run));
   }
 
   function findStory(storyId: StoryId): SampleStory {
@@ -944,16 +955,14 @@ export function sampleCommands(
   const commands: Omit<WritingCommands, "cfgLocalSet"> = {
     ...ideas,
     ...scenes,
+    ...wiki.commands,
     ...sampleArchive({
       state: (state.archive ??= { rows: [], restored: {} }),
       ideas,
       scenes,
       read: libraryRead,
-      // Kiểm quyền ghi trước, rồi mới xét lượt gửi lại như lõi.
-      write: (opId, run) =>
-        attempt(() => {
-          if (options.readOnly) fail("vault.read_only");
-        }).then(() => once(opId, run)),
+      write: writeOnce,
+      wiki: wiki.commands,
       fail,
     }),
     cfgLocalGet({ key }) {
@@ -2069,6 +2078,10 @@ export function sampleCommands(
       options.terms
         ? terms.wikiProfileList(req)
         : libraryRead(() => wiki.list(req)),
+    wikiProfileFind: (req) =>
+      options.terms
+        ? terms.wikiProfileFind(req)
+        : wiki.commands.wikiProfileFind(req),
     wikiProfileGet: (req) =>
       options.terms
         ? terms.wikiProfileGet(req)
@@ -2169,7 +2182,12 @@ export function sampleCommands(
           features: Object.fromEntries(
             featureKeys.map((key) => [
               key,
-              { value: enabled.has(key), source: catalog },
+              {
+                value:
+                  enabled.has(key) &&
+                  !(options.wikiOff && key.startsWith("wiki.")),
+                source: catalog,
+              },
             ]),
           ),
           settings: {},

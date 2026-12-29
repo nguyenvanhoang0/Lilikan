@@ -30,6 +30,10 @@ interface Host {
   readonly state: SampleArchiveState;
   readonly ideas: Pick<WritingCommands, "ideaArchive" | "ideaRestore">;
   readonly scenes: Pick<WritingCommands, "tlSceneArchive" | "tlSceneRestore">;
+  readonly wiki: Pick<
+    WritingCommands,
+    "wikiProfileArchive" | "wikiProfileRestore"
+  >;
   readonly read: <T>(run: () => T) => Promise<T>;
   readonly write: <T>(opId: string, run: () => T) => Promise<T>;
   readonly fail: typeof import("./sample-commands").fail;
@@ -82,7 +86,7 @@ export function archivePage(
 }
 
 export function sampleArchive(host: Host): Commands {
-  const { state, ideas, scenes, read, write, fail } = host;
+  const { state, ideas, scenes, wiki, read, write, fail } = host;
   const find = (id: string) => state.rows.find((row) => row.object_id === id);
 
   function restore(opId: string, id: string, outside: boolean) {
@@ -128,10 +132,15 @@ export function sampleArchive(host: Host): Commands {
       restore(req.op_id, req.object_id, req.outside_volume),
     vaultArchive: (req) =>
       putBack(req.op_id, req.object_id, req.undo_of_op_id ?? undefined),
-    wikiProfileRestore: (req) => restore(req.op_id, req.profile_id, false),
+    // Hồ sơ Wiki, cảnh của Timeline và ý tưởng mẫu ở kho riêng; ở đây chỉ nhận mục có hàng trong Lưu trữ.
+    wikiProfileRestore: (req) =>
+      find(req.profile_id) || state.restored[req.op_id]
+        ? restore(req.op_id, req.profile_id, false)
+        : wiki.wikiProfileRestore(req),
     wikiProfileArchive: (req) =>
-      putBack(req.op_id, req.profile_id, lastRestore(req.profile_id)),
-    // Cảnh của Timeline mẫu và ý tưởng của trang Ý tưởng mẫu ở kho riêng; ở đây chỉ nhận mục có hàng trong Lưu trữ.
+      lastRestore(req.profile_id)
+        ? putBack(req.op_id, req.profile_id, lastRestore(req.profile_id))
+        : wiki.wikiProfileArchive(req),
     tlSceneRestore: (req) =>
       find(req.scene_id) || state.restored[req.op_id]
         ? restore(req.op_id, req.scene_id, false)

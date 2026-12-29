@@ -1,6 +1,10 @@
 // Chiếu kết quả IPC lên các khối đọc của P-B65, không đưa dữ liệu mẫu vào màn thật.
 import type { AppCommands } from "../../bridge/app-commands";
+import { isAppError } from "../../bridge/gen/commands";
 import { t } from "../../i18n/translate";
+import type { LibraryId } from "../../types/gen/LibraryId";
+import type { ScopeTarget } from "../../types/gen/ScopeTarget";
+import type { StoryId } from "../../types/gen/StoryId";
 import type { WikiProfileGetRes } from "../../types/gen/WikiProfileGetRes";
 import type { WikiProfileField } from "../../types/gen/WikiProfileField";
 import type { WikiProfileListItem } from "../../types/gen/WikiProfileListItem";
@@ -36,8 +40,25 @@ export interface ListData {
   rows: WikiProfileRow[];
   types: ReturnType<typeof typesOf>;
 }
+// Hồ sơ vừa đọc cùng tên Truyện của nó, `null` khi dùng chung hoặc không cần tra.
+export interface ReadProfile {
+  readonly profile: WikiProfileGetRes;
+  readonly storyTitle: string | null;
+}
+// Màn đang mở nghe lượt đọc lại sau khi ghi, kể cả khi Hoàn tác bấm lúc đã sang màn khác.
+interface ProfileWatcher {
+  onread(read: ReadProfile): void;
+  onerror?(id: string, error: unknown): void;
+}
 function memory(folder: string | null) {
-  return { folder, view: newState(), data: null as ListData | null };
+  return {
+    folder,
+    view: newState(),
+    data: null as ListData | null,
+    watchers: new Set<ProfileWatcher>(),
+    // Lượt ghi cuối của từng hồ sơ: mỗi lúc một lượt.
+    writes: new Map<string, Promise<unknown>>(),
+  };
 }
 const sessions = new WeakMap<AppCommands, ReturnType<typeof memory>>();
 export function session(commands: AppCommands) {
@@ -48,6 +69,71 @@ export function session(commands: AppCommands) {
     sessions.set(commands, current);
   }
   return current;
+}
+
+export type WikiSession = ReturnType<typeof session>;
+
+export const scopeOf = (scopeId: string, shared: boolean): ScopeTarget =>
+  shared
+    ? { kind: "library", id: scopeId as LibraryId }
+    : { kind: "story", id: scopeId as StoryId };
+
+export const errorText = (error: unknown): string =>
+  t(`loi.${isAppError(error) ? error.code : "internal.bug"}`);
+
+export async function readProfile(
+  commands: AppCommands,
+  id: string,
+): Promise<ReadProfile> {
+  const { data } = session(commands);
+  const profile = await commands.wikiProfileGet({ profile_id: id });
+  const source = data?.rows.find((row) => row.id === profile.id)?.source;
+  if (source?.kind === "story") return { profile, storyTitle: source.title };
+  if (profile.shared || profile.redirected_from)
+    return { profile, storyTitle: null };
+  const { story } = await commands.libStoryGet({
+    story_id: profile.scope_id as StoryId,
+  });
+  return { profile, storyTitle: story.title };
+}
+
+// Danh sách đang nhớ đổi theo hồ sơ vừa đọc lại, để Quay lại thấy ngay hàng mới.
+function remember(
+  current: WikiSession,
+  { profile, storyTitle }: ReadProfile,
+): void {
+  const { data } = current;
+  if (!data) return;
+  const others = data.rows.filter(({ id }) => id !== profile.id);
+  const row = rowOf({
+    ...profile,
+    types: profile.type_codes,
+    story_title: storyTitle,
+  });
+  current.data = {
+    ...data,
+    rows: profile.archived ? others : [...others, row],
+  };
+}
+
+// Đọc lại từ lõi rồi báo cho danh sách đang nhớ và màn đang mở. Đã đổi kho thì bỏ kết quả.
+export async function publishProfile(
+  commands: AppCommands,
+  id: string,
+): Promise<WikiProfileGetRes | undefined> {
+  const current = session(commands);
+  const stale = () => commands.vaultFolder() !== current.folder;
+  try {
+    const read = await readProfile(commands, id);
+    if (stale()) return undefined;
+    remember(current, read);
+    for (const watcher of current.watchers) watcher.onread(read);
+    return read.profile;
+  } catch (error) {
+    if (!stale())
+      for (const watcher of current.watchers) watcher.onerror?.(id, error);
+    return undefined;
+  }
 }
 
 type Field = NonNullable<WikiSectionContent["fields"]>[number];
