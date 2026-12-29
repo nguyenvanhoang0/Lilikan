@@ -90,7 +90,7 @@ Trong app thật, «Mùa gió chướng» có ba Chương ngoài Quyển. Tác g
 
 ## Tiến độ
 
-- [ ] Bốn lệnh, `stamp`, bộ thử lõi và adapter
+- [x] Bốn lệnh, `stamp`, bộ thử lõi và adapter
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Gom, Hoàn tác, số Chương
 - [ ] Nhãn, Hoàn tác nhãn
@@ -117,4 +117,14 @@ Trong app thật, «Mùa gió chướng» có ba Chương ngoài Quyển. Tác g
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng (29/12), phần giao diện chưa viết.** Phiên đầu chạm mốc 150k token sau phần lõi; phiếu giữ `dang_lam`, PR nháp.
+
+- **Đã đọc:** 22/22. Đọc thêm trong `structure/`: `MoveSteps`, `MovePreview`, `labels`, `sample`, `StoryStructure`, `undo-toast`; `library/`: `story-reader`, `chapter-block`, `library-adapter`; `scope-features.ts`, `sample-commands.ts` (nơi sẽ nối).
+- **Đã xong:** `lib_chapters_move`, `lib_chapters_move_undo`, `lib_chapter_stages_get`, `lib_progress_undo` (ở M9, chung phép kiểm với `lib_progress_revoke`); `lib_chapter_list` có `stamp` khi hỏi cả Truyện; `ProgressRow` có `revision_saved_utc_ms`; điểm nối Quyển gom thành `VOLUME_HOOKS`; kiểu và lệnh TS sinh lại. Lệnh mẫu mới chỉ thêm `stamp`; bốn lệnh mới chưa có ở `WritingCommands` và cầu mẫu.
+- **Ca mới:** `src-tauri/src/tests/gather.rs` (mỗi lệnh một ca được, một ca lỗi; Hoàn tác giữ Quyển đã có ý tưởng hoặc cảnh: đỏ khi truyền danh sách điểm nối trống), `b88.rs` của M9, `chapter_moves.rs`, `chapter_stages.rs`.
+- **Kiểm:** `cargo fmt`, `clippy`, `cargo test` xanh, trừ ba ca `p_c13_round_*` chỉ đỏ khi chạy bằng root (root bỏ qua quyền tệp), chạy bằng người dùng thường thì đạt; SQLite, hợp đồng, `tools/check_*.py`; ba lệnh `pnpm`, 373 ca Node, 174 ca Playwright của cấu trúc, Thư viện, bản thảo. Chưa chạy các ca Playwright khác.
+- **Còn mở:** ba ô Tiến độ còn lại, ảnh chụp, tệp nợ hình, số đo mở hộp Gom. Cách nối đã tính sẵn ở bình luận PR #1095.
+- **Môi trường:** mạng của phiên chặn `cdn.playwright.dev` nên `setup_env.sh` dừng ở bước tải Chromium; chạy Playwright bằng Chromium có sẵn `/opt/pw-browsers/chromium`.
+- **Tiêu hao:** 1 phiên; ngữ cảnh ước quá 150k token, không đo được % hạn mức.
+
+**Câu hỏi cho TL:** Ca P-E02 «chapters the core numbers in another way…» đòi Dời bị mờ khi có loại đánh số khác. Phiếu bỏ giới hạn đó nhưng cũng ghi chỉ đổi kỳ vọng ở «r5», «r7». Đề xuất: đổi ca này thành Dời được, và giữ mờ khi đọc nhãn lỗi vì lúc đó không biết cách đánh số.

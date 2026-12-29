@@ -92,6 +92,7 @@ function chapter(
         doc_id: milestone ? doc_id : null,
         revision_id: milestone ? (marked?.revision_id ?? null) : null,
         confirmed_utc_ms: index,
+        revision_saved_utc_ms: null,
       },
     ],
     reader_marks: extra.reader_marks ?? 0,
@@ -341,6 +342,7 @@ export class StructureStore {
         doc_id: command.doc_id ?? null,
         revision_id: command.revision_id ?? null,
         confirmed_utc_ms: this.#clock,
+        revision_saved_utc_ms: null,
       },
     ];
   }

@@ -31,7 +31,7 @@ fn request(
     }
 }
 
-fn shift(v: &Vault, req: &MoveChapters) -> Result<MovedChapters, AppError> {
+fn shift(v: &Vault, req: &MoveChapters) -> Result<LibChaptersMoveRes, AppError> {
     move_chapters(v, req.clone(), 10, &[])
 }
 
@@ -1162,4 +1162,73 @@ fn undo_500_of_3000_occupied_chapters() {
     assert_eq!(rows.len(), 3500);
     assert_unique_keys(&rows);
     eprintln!("undo_500_of_3000_occupied_chapters: {elapsed:?}");
+}
+
+// Nghiệm thu P-E11: dấu đi cùng danh sách cả Truyện, đủ để gọi lệnh dời; danh sách hẹp không có dấu.
+#[test]
+fn story_list_carries_the_stamp_for_the_move_command() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, b, ids) = setup(v);
+    let list = |scope, volume_id| {
+        let req = LibChapterListReq {
+            story_id: s,
+            context_id: None,
+            scope,
+            volume_id,
+        };
+        lib_chapter_list(v, req).unwrap()
+    };
+    assert_eq!(list(ChapterListScope::OutsideVolume, None).stamp, None);
+    assert_eq!(list(ChapterListScope::Volume, Some(b)).stamp, None);
+    let before = list(ChapterListScope::Story, None);
+    let req = LibChaptersMoveReq {
+        op_id: OpId::new(),
+        story_id: s,
+        context_id: context(v, s),
+        stamp: before.stamp.clone().unwrap(),
+        volume: MoveVolume::Existing(b),
+        moves: vec![ChapterMove {
+            chapter_id: ids[3],
+            before_chapter_id: Some(ids[2]),
+        }],
+    };
+    let res = lib_chapters_move(v, req.clone(), 10, &[]).unwrap();
+    assert_eq!((res.volume_id, res.volume_created), (Some(b), false));
+    let after = list(ChapterListScope::Story, None);
+    assert_ne!(after.stamp, before.stamp);
+    let order: Vec<_> = after.chapters.iter().map(|c| c.chapter_id).collect();
+    assert_eq!(order, [ids[0], ids[1], ids[3], ids[2]]);
+
+    let late = LibChaptersMoveReq {
+        op_id: OpId::new(),
+        ..req.clone()
+    };
+    refused(v, "conflict.stale", || lib_chapters_move(v, late, 11, &[]));
+    let undo = LibChaptersMoveUndoReq {
+        op_id: OpId::new(),
+        move_op_id: req.op_id,
+    };
+    lib_chapters_move_undo(v, undo, 20, &[], &[]).unwrap();
+    assert_eq!(list(ChapterListScope::Story, None), before);
+}
+
+// Nghiệm thu P-E11: dạng JSON của Quyển đích mà giao diện gửi.
+#[test]
+fn target_volume_is_tagged_by_kind() {
+    let id = VolumeId::new();
+    for (volume, expected) in [
+        (
+            MoveVolume::Existing(id),
+            json!({ "kind": "existing", "volume_id": id }),
+        ),
+        (MoveVolume::New, json!({ "kind": "new" })),
+        (MoveVolume::None, json!({ "kind": "none" })),
+    ] {
+        assert_eq!(serde_json::to_value(volume).unwrap(), expected);
+        assert_eq!(
+            serde_json::from_value::<MoveVolume>(expected).unwrap(),
+            volume
+        );
+    }
 }

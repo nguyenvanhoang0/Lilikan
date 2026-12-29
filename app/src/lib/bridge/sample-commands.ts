@@ -1090,6 +1090,17 @@ export function sampleCommands(
           .sort((left, right) => left.sort_key.localeCompare(right.sort_key));
         return {
           chapters: chapters.map(toChapter),
+          // Như lõi: chỉ có khi hỏi cả Truyện, đổi theo Quyển và thứ tự, không theo tên.
+          stamp:
+            req.scope === "story"
+              ? JSON.stringify(
+                  chapters.map((item) => [
+                    item.chapter_id,
+                    item.volume_id,
+                    item.sort_key,
+                  ]),
+                )
+              : null,
         };
       }),
     libStoryCreate: (req) =>

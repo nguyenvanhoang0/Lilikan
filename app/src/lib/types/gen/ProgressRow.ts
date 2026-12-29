@@ -4,4 +4,8 @@ import type { DocId } from "./DocId";
 /**
  * Mốc hiện hành cùng revision được xác nhận vào thời điểm ghi nhận.
  */
-export type ProgressRow = { progress_id: string, stage_code: string, doc_id: DocId | null, revision_id: string | null, confirmed_utc_ms: number, };
+export type ProgressRow = { progress_id: string, stage_code: string, doc_id: DocId | null, revision_id: string | null, confirmed_utc_ms: number, 
+/**
+ * Giờ lưu của bản mà mốc gắn vào. Trống khi mốc không gắn bản nào hoặc bản đó không còn.
+ */
+revision_saved_utc_ms: number | null, };

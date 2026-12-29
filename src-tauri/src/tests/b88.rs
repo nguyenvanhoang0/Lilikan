@@ -1,7 +1,7 @@
 //! Kiểm tra mốc qua IPC, mở lại và phục hồi bản sao.
 use super::*;
 
-fn setup(root: &Path) -> (Harness, Value, Value, Value, Value) {
+pub(super) fn setup(root: &Path) -> (Harness, Value, Value, Value, Value) {
     let folder = root.join("vault");
     std::fs::create_dir(&folder).unwrap();
     let app = Harness::with_picker(&root.join("data"), Some(folder));

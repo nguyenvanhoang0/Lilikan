@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use ts_rs::TS;
 
 use super::{
+    chapter_moves::stamp_of,
     empty_items::empty_last_chapter,
     storage::{creation_recorded, require_active, require_volume, sort_key_between, story_context},
     structure::{Change, move_recorded, publish_creation, publish_move, record_changes},
@@ -87,6 +88,8 @@ pub struct LibChapterListReq {
 #[ts(export)]
 pub struct LibChapterListRes {
     pub chapters: Vec<Chapter>,
+    /// Dấu thứ tự kể đọc cùng lượt, để gửi lại cho `lib_chapters_move`. Chỉ có khi hỏi cả Truyện.
+    pub stamp: Option<String>,
 }
 
 /// Dời một Chương trong nhánh, trước Chương làm mốc hoặc xuống cuối khi không có mốc.
@@ -258,8 +261,9 @@ pub fn lib_chapter_list(
     vault.read(DbFile::Workspace, |conn| {
         let context_id = story_context(conn, req.story_id, req.context_id)?;
         let mut chapters = read_chapters(conn, context_id)?;
+        let mut stamp = None;
         match (req.scope, req.volume_id) {
-            (ChapterListScope::Story, None) => {}
+            (ChapterListScope::Story, None) => stamp = Some(stamp_of(&chapters)),
             (ChapterListScope::OutsideVolume, None) => {
                 chapters.retain(|chapter| chapter.volume_id.is_none());
             }
@@ -272,7 +276,7 @@ pub fn lib_chapter_list(
                     .with_detail("Chapter scope and volume_id do not match"));
             }
         }
-        Ok(LibChapterListRes { chapters })
+        Ok(LibChapterListRes { chapters, stamp })
     })
 }
 

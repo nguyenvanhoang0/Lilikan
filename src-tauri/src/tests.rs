@@ -27,6 +27,9 @@ mod recovery;
 // Nối bộ ghi phiên và trạng thái khung qua adapter (P-B12).
 mod b88;
 mod journal;
+
+// Gom Chương, hoàn tác lượt gom và nhãn Chương (P-E11).
+mod gather;
 mod journey;
 mod publishing;
 mod translation;
