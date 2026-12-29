@@ -54,6 +54,8 @@ pub mod v1 {
     #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
     #[serde(rename_all = "snake_case")]
     pub enum StartKind {
+        /// Ở «Nền», trước Chương đầu. Khi đó [`Start`] trống cả hai ID.
+        BeforeStory,
         /// Ở một Chương.
         Chapter,
         /// Ở một cảnh đang có chỗ kể.
@@ -68,9 +70,9 @@ pub mod v1 {
     /// Chỗ bắt đầu theo thứ tự kể hiện hành.
     #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
     pub struct Start {
-        /// Chương đang chứa cảnh, không có thì là Chương đã lưu.
+        /// Chương đang chứa cảnh, không có thì là Chương đã lưu. Trống khi bắt đầu ở «Nền».
         pub chapter_id: Option<ChapterId>,
-        /// Trống khi bắt đầu ở Chương hoặc Timeline tắt.
+        /// Trống khi bắt đầu ở «Nền», ở Chương hoặc Timeline tắt.
         pub scene_id: Option<Uuid>,
     }
 

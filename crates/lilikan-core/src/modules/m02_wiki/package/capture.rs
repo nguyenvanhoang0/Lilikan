@@ -351,6 +351,7 @@ fn read_purged_merges(
             Ok(Merge {
                 log: merge_for_redirect(db, id, &redirect)?,
                 kept_stub: Some(stub.clone()),
+                kept_is_local: false,
             })
         })
         .collect()

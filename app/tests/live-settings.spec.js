@@ -29,7 +29,7 @@ test("opens live settings and filters rows at minimum width", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 840, height: 800 });
-  await expect(page.locator("[data-setting]")).toHaveCount(4);
+  await expect(page.locator("[data-setting]")).toHaveCount(5);
   expect(
     (await page.locator("[data-settings-general] aside").boundingBox()).width,
   ).toBe(272);

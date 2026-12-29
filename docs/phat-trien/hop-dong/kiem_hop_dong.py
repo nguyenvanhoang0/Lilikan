@@ -145,6 +145,21 @@ def wiki_resolve(db, id):
     return U(r[0]) if r else id
 
 
+def wiki_attribute_definitions(db, scope_id, codes):
+    items, missing = [], []
+    for code in codes:
+        row = db.execute('SELECT name, value_kind, unit, hidden FROM wiki_attribute_defs WHERE scope_id = ? AND attribute_code = ?',
+                         (B(scope_id), code)).fetchone()
+        if not row:
+            missing.append(code)
+            continue
+        options = [{'option_id': U(o), 'label': n, 'hidden': bool(h)} for o, n, h in db.execute(
+            'SELECT option_id, name, hidden FROM wiki_attribute_options WHERE scope_id = ? AND attribute_code = ? '
+            'ORDER BY sort, option_id', (B(scope_id), code))] if row[1] == 'option' else []
+        items.append({'code': code, 'label': row[0], 'kind': row[1], 'unit': row[2], 'options': options, 'hidden': bool(row[3])})
+    return {'items': items, 'missing': missing}
+
+
 def _chuong_cua_canh(db, ctx, scene_id):
     r = db.execute('SELECT cd.chapter_id FROM tl_scene_parts sp JOIN anchor_revisions ar ON ar.anchor_id = sp.prose_anchor_id '
                    'AND ar.binding_no = sp.prose_binding_no JOIN chapter_docs cd ON cd.doc_id = ar.doc_id AND cd.context_id = sp.context_id '
@@ -448,7 +463,7 @@ def _prop_answers(db, ctx, pid):
 
 
 def _prop_turns(db, ctx, pid):
-    return db.execute("SELECT turn_id, chapter_id, scene_id FROM prop_turns WHERE context_id = ? AND proposition_id = ? AND hidden = 0 "
+    return db.execute("SELECT turn_id, chapter_id, scene_id, before_story FROM prop_turns WHERE context_id = ? AND proposition_id = ? AND hidden = 0 "
                       "AND orphan_code = 'none'", (ctx, pid)).fetchall()
 
 
@@ -456,13 +471,13 @@ def prop_propositions_get(db, context_id, ids):
     ctx, out, missing = B(context_id), [], []
     for i in dict.fromkeys(ids):
         pid = B(i)
-        r = db.execute('SELECT p.question, p.status, p.start_chapter_id, p.start_scene_id, o.lifecycle FROM prop_propositions p '
+        r = db.execute('SELECT p.question, p.status, p.start_chapter_id, p.start_scene_id, o.lifecycle, p.start_before_story FROM prop_propositions p '
                        'JOIN objects o ON o.object_id = p.proposition_id WHERE p.context_id = ? AND p.proposition_id = ? '
                        "AND o.presence = 'present' AND o.lifecycle <> 'purged_stub'", (ctx, pid)).fetchone()
         if not r:
             missing.append(i)
             continue
-        start_kind = 'chapter' if r[3] is None else 'scene' if _chuong_cua_canh(db, ctx, r[3]) else 'unplaced'
+        start_kind = 'before_story' if r[5] else 'chapter' if r[3] is None else 'scene' if _chuong_cua_canh(db, ctx, r[3]) else 'unplaced'
         out.append({'id': i, 'question': r[0], 'status': r[1], 'start_kind': start_kind,
                     'start': {'chapter_id': U(_prop_chapter(db, ctx, r[2], r[3])), 'scene_id': U(r[3])},
                     'answers': [{'answer_id': U(a), 'text': t, 'is_final': bool(f), 'profile_id': U(p)} for a, t, f, p in _prop_answers(db, ctx, pid)],
@@ -492,7 +507,9 @@ def prop_propositions_query(db, context_id, text, profile_id, status, from_chapt
             people |= {a[3] for a in answers} | {s for turn in turns for (s,) in db.execute('SELECT subject_id FROM prop_turn_people WHERE turn_id = ?', (turn[0],))}
             if subject not in people:
                 continue
-        if (from_chapter_id or to_chapter_id) and not any(_prop_chapter(db, ctx, c, s) in order[first:last + 1] for _, c, s in turns):
+        # Lượt ở Nền đứng trước mọi Chương: chỉ thuộc khoảng không có đầu dưới.
+        if (from_chapter_id or to_chapter_id) and not any(
+                not from_chapter_id if before else _prop_chapter(db, ctx, c, s) in order[first:last + 1] for _, c, s, before in turns):
             continue
         matches = []
         if text is not None:
@@ -513,6 +530,7 @@ THAM_CHIEU = {
     ('moc', 'state_at'): moc_state_at, ('moc', 'fact_history'): moc_fact_history, ('moc', 'states_query'): moc_states_query,
     ('wiki', 'profile_get'): wiki_profile_get, ('wiki', 'find_by_name'): wiki_find_by_name,
     ('wiki', 'profiles_list'): wiki_profiles_list, ('wiki', 'resolve'): wiki_resolve,
+    ('wiki', 'attribute_definitions'): wiki_attribute_definitions,
     ('timeline', 'narrative_units'): tl_narrative_units, ('timeline', 'scene_get'): tl_scene_get, ('timeline', 'presence'): tl_presence,
     ('lich', 'lines'): cal_lines, ('lich', 'scene_times'): cal_scene_times, ('lich', 'events_in_range'): cal_events_in_range,
     ('lich', 'events_get'): cal_events_get,
@@ -593,6 +611,14 @@ def check_prop(kq, db):
         db.execute("UPDATE prop_turns SET hidden = 1")
         kq.kiem(query(from_chapter_id=chapter)[0] == [] and prop_propositions_get(db, context, [letter])['propositions'][0]['turn_count'] == 0,
                 'HD-PROP lượt ẩn không tính')
+        db.execute('UPDATE prop_propositions SET start_before_story = 1, start_chapter_id = NULL, start_scene_id = NULL, start_scene_kind = NULL '
+                   'WHERE proposition_id = ?', (B(letter),))
+        db.execute('UPDATE prop_turns SET hidden = 0, before_story = 1, chapter_id = NULL, scene_id = NULL, scene_kind = NULL')
+        card = prop_propositions_get(db, context, [letter])['propositions'][0]
+        kq.kiem((card['start_kind'], card['start'], card['turn_count']) == ('before_story', {'chapter_id': None, 'scene_id': None}, 1),
+                'HD-PROP thẻ của mệnh đề ở Nền')
+        kq.kiem((query(to_chapter_id=chapter)[0], query(from_chapter_id=chapter)[0]) == ([letter], []),
+                'HD-PROP lượt ở Nền chỉ khớp khoảng không có đầu dưới')
     finally:
         db.execute('ROLLBACK TO prop')
         db.execute('RELEASE prop')
@@ -617,7 +643,8 @@ def main():
     # DDL v0 + dữ liệu mẫu
     td = tempfile.mkdtemp()
     db, _ = kt.dung('workspace', os.path.join(td, 'workspace.sqlite3'))
-    db.executescript(open(os.path.join(SQL, 'du_lieu_mau', 'workspace.sql'), encoding='utf-8').read())
+    for tep in ('workspace.sql', 'wiki_truong.sql'):
+        db.executescript(open(os.path.join(SQL, 'du_lieu_mau', tep), encoding='utf-8').read())
     cot = {}
     for (b,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'"):
         cot[b] = {r[1] for r in db.execute(f'PRAGMA table_info("{b}")')}

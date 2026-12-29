@@ -360,12 +360,11 @@ fn lists_1000_propositions_by_standing() {
                 (people[j % 20], people[(j + 1) % 20])
             };
             let r = TurnContent {
-                scene_id: Some(*scene),
                 answer: Some(SpokenAnswer {
                     answer_id: if last { p.wrong } else { p.right },
                     negated: false,
                 }),
-                ..c.s.say(p.id, from, to)
+                ..c.s.say(p.id, from, to).in_scene(Some(*scene))
             };
             c.s.create(p.id, &r).unwrap();
         }

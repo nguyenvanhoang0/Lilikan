@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Timeline, Hành trình viết, Phiên bản, Thuật ngữ, Tiến độ, Ghi chú, đổi tên.
-- **Bản sửa của** Không có. Danh sách ở Bàn giao của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) (#1235): các chỗ này chưa đăng ký với cổng chờ chung.
+- **Bản sửa của** Không có. Danh sách ở Bàn giao của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) (#1235): các chỗ này chưa đăng ký với cổng chờ chung. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 1. Thêm ca 4b theo câu 1 của [#1313](https://github.com/nguyenvanhoang0/Lilikan/pull/1313) (TL 30/12); làm sau khi P-E29 gộp.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
@@ -26,10 +26,12 @@
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ở từng chỗ trong danh sách dưới: đang có chữ chưa lưu, đóng cửa sổ, đổi màn, Lùi | hỏi một lần; ở lại thì chữ còn nguyên, focus đúng ô |
+| 1 | Ở từng chỗ trong danh sách dưới: đang có chữ chưa lưu, đóng cửa sổ, đổi màn, Lùi | hỏi một lần; ở lại thì chữ còn nguyên, focus đúng ô, địa chỉ như cũ; bỏ thì tới đúng màn đang chờ |
+| 1b | Alt+← khi hộp đang mở | như ca 1 |
 | 2 | Hộp đang mở mà chưa gõ gì, hoặc chữ bằng giá trị đang có | không hỏi |
 | 3 | Ô tự lưu (đổi tên tại chỗ, cột Ghi chú) | lưu rồi đi, không hỏi; lưu lỗi mới hỏi |
 | 4 | Hai chỗ cùng có chữ chưa lưu | một hộp, không hai hộp nối nhau |
+| 4b | Đổi sang kho khác khi hộp «Ghi ý» còn chữ đang nhớ | hỏi như đóng cửa sổ, lưu vào kho **đang mở**; nay chữ giữ lại rồi vào kho mới |
 | 5 | Kho chỉ đọc; màn đã đóng | không đăng ký; không còn hàm chờ sót lại |
 
 ## Danh sách chỗ phải nối
@@ -38,11 +40,11 @@ Tên thẻ ở Ý tưởng; hộp Cảnh, Arc, Timeline mới; mục tiêu, mố
 
 ## Phạm vi sửa
 
-Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` (chỉ chỗ đăng ký), `app/src/lib/i18n/vi.json`, `app/tests/`.
+Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` (chỗ đăng ký, `leaveScreen`), `app/src/lib/workspace/pending-saves.ts`, `app/src/lib/i18n/vi.json`, `app/tests/`.
 
 ## Hợp đồng
 
-- Dùng nguyên cổng của P-E60 (`done`, `blocked`, `ask`), không thêm hộp thứ hai, không đổi thứ tự kết phiên viết.
+- Cổng của P-E60 nay chỉ hỏi khi **đóng cửa sổ**; đổi màn hay Lùi mà gặp `ask` thì đứng yên, không câu nào. Phiếu này cho `ask` trả được cả khi đổi màn, dùng lại **đúng hộp chung** với «Ở lại», «Bỏ phần chưa lưu»; chọn bỏ thì đi tiếp tới màn đang chờ. Hộp không tự lưu trả `ask` ngay lần đầu. Không thêm hộp thứ hai, không đổi thứ tự kết phiên viết.
 - Ý tưởng ở khung bên và Ctrl+N do [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) làm: không chạm.
 - Màn nào đang có PR mở thì chừa lại, ghi ở Bàn giao.
 

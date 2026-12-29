@@ -2952,7 +2952,8 @@
       "start_scene_kind": "tl_scene",
       "status": "open",
       "closed_reason": null,
-      "created_utc_ms": 1796169600000
+      "created_utc_ms": 1796169600000,
+      "start_before_story": 0
     },
     {
       "context_id": "00000000-0000-0000-0000-000000000011",
@@ -2963,7 +2964,8 @@
       "start_scene_kind": "tl_scene",
       "status": "closed",
       "closed_reason": "author",
-      "created_utc_ms": 1796256000000
+      "created_utc_ms": 1796256000000,
+      "start_before_story": 0
     }
   ],
   "prop_answers": [
@@ -3072,7 +3074,8 @@
       "answer_negated": 0,
       "implied_proposition_id": null,
       "implied_answer_id": null,
-      "implied_answer_version": null
+      "implied_answer_version": null,
+      "before_story": 0
     },
     {
       "turn_id": "76249097-71bf-5802-aa69-5666e5f04c56",
@@ -3092,7 +3095,8 @@
       "answer_negated": 0,
       "implied_proposition_id": null,
       "implied_answer_id": null,
-      "implied_answer_version": null
+      "implied_answer_version": null,
+      "before_story": 0
     },
     {
       "turn_id": "74096841-cc76-5f32-be34-6c6afd9f682b",
@@ -3112,7 +3116,8 @@
       "answer_negated": 1,
       "implied_proposition_id": null,
       "implied_answer_id": null,
-      "implied_answer_version": null
+      "implied_answer_version": null,
+      "before_story": 0
     },
     {
       "turn_id": "4e29eb39-6dee-546c-8283-f990e0bff024",
@@ -3132,7 +3137,8 @@
       "answer_negated": 0,
       "implied_proposition_id": null,
       "implied_answer_id": null,
-      "implied_answer_version": null
+      "implied_answer_version": null,
+      "before_story": 0
     }
   ],
   "prop_turn_people": [

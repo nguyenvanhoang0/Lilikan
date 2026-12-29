@@ -55,7 +55,7 @@ Tới Chương 30, đổi «Ông Sáu» thành «Ông Tám». Hộp đổi tên 
 - **Phiên đầu chỉ nộp kế hoạch**, nêu dữ liệu hoàn tác nằm ở đâu; được thêm một migration nếu cần.
 - **Hoàn tác là một lượt ở lõi**, không phải đổi tên ngược: trả tên, chữ, và gỡ tên khác do chính lượt đó thêm.
 - Khung đang mở: Ctrl+Z **không** đi qua lượt thay; chỉ nút Hoàn tác của lượt đó trả lại.
-- Khôi phục phiên bản trước lượt thay: phép gắn lại của [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) thử cả chữ của lần gắn liền trước.
+- Khôi phục phiên bản trước lượt thay: [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) chỉ so chữ của lần gắn vừa mất, nên phiếu này tự làm phần thử chữ của lần gắn liền trước, kèm một ca.
 - Theo đúng hàng «Đổi tên Wiki có tùy chọn thay văn bản» ở 17 §6.9. Mặc định ô thay chữ **không** chọn sẵn.
 - Đổi tên trong cốt truyện (nhân vật lấy tên mới từ một Chương) là thêm tên khác, không dùng phiếu này; hộp có một câu nói vậy.
 

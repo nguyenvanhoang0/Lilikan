@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–121 | 1–121 | 711 |
-| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–397 | 222–397 | 348 |
+| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–397 | 222–397 | 341 |
 | 3 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–175 | 150–175 | 280 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 205–216 | 205–216 | 38 |
 | 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4878–4891 | 4878–4891 | 211 |

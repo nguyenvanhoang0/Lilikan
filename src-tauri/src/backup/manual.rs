@@ -80,6 +80,8 @@ pub(crate) fn vault_backup_now(
             Ok(())
         },
         move |cancel| {
+            // Trước mọi bước vào hàng của lõi, để lượt tự chụp Toàn Thư viện đang chạy dừng ngay.
+            let _turn = automatic.begin_manual();
             let clock = SystemClock::default();
             let backup = Backup::new(&vault, &clock);
             let (codecs, _) = super::package_codecs()?;
@@ -106,7 +108,7 @@ pub(crate) fn vault_backup_now(
                 }
                 backup.run(job_id, request, &codecs, cancel)
             })?;
-            automatic.clear_failure(scope);
+            automatic.manual_succeeded(scope);
             vault.job_status(job_id)
         },
     )?;

@@ -98,6 +98,21 @@ impl IdeaRecord {
         Ok(())
     }
 
+    /// Bỏ lượt thuộc ngữ cảnh mà máy không có, như lúc nạp, nhưng không đòi đích.
+    pub(super) fn keep_known_contexts(&mut self, workspace: &Connection) -> Result<(), AppError> {
+        let mut kept = Vec::with_capacity(self.usages.len());
+        for mut usage in self.usages.drain(..) {
+            if !usage.has_context(workspace)? {
+                continue;
+            }
+            usage.external_context = false;
+            usage.external_target = None;
+            kept.push(usage);
+        }
+        self.usages = kept;
+        Ok(())
+    }
+
     pub(super) fn resolve_usages(
         &mut self,
         workspace: &Connection,
@@ -122,8 +137,6 @@ impl IdeaRecord {
 pub(super) enum UsageRule {
     /// Phục hồi: kho dựng từ chính gói nên thiếu là gói hỏng.
     Restore,
-    /// So ý đã có ở máy: thiếu ngữ cảnh thì bỏ như lúc nạp, thiếu đích là khác nhau.
-    Compare,
     /// Nạp khi nhập: gói đã được kiểm đủ đích, nên nơi dùng thuộc nơi không có ở kho này
     /// (Truyện được Sao chép còn ý thì không) được bỏ.
     Import,
@@ -197,14 +210,15 @@ impl Usage {
             == (other.context_id, other.target_id, &other.target_kind)
     }
 
+    fn has_context(&self, workspace: &Connection) -> Result<bool, AppError> {
+        Ok(workspace
+            .prepare_cached("SELECT 1 FROM contexts WHERE context_id = ?1")?
+            .exists([self.context_id.as_bytes()])?)
+    }
+
     fn has_dependencies(&self, workspace: &Connection, rule: UsageRule) -> Result<bool, AppError> {
-        let has_context: bool = workspace.query_row(
-            "SELECT EXISTS (SELECT 1 FROM contexts WHERE context_id = ?1)",
-            [self.context_id.as_bytes()],
-            |row| row.get(0),
-        )?;
-        if !has_context {
-            return if self.external_context || rule != UsageRule::Restore {
+        if !self.has_context(workspace)? {
+            return if self.external_context || rule == UsageRule::Import {
                 Ok(false)
             } else {
                 Err(unreadable("Missing required Idea usage context"))

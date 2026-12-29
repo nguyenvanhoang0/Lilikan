@@ -115,6 +115,30 @@ pub struct ExternalObject {
     pub purged: bool,
 }
 
+/// Codec trả lời một bản ghi có lấy được bản gói không.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum IncomingSupport {
+    Allowed,
+    /// Codec chưa cài đường thay cho loại này.
+    Unsupported,
+    /// Riêng bản ghi này không lấy được: khóa lý do cho màn nhập, chi tiết để chẩn đoán.
+    Blocked {
+        reason_key: &'static str,
+        detail: String,
+    },
+}
+
+impl IncomingSupport {
+    /// Lấy được khi loại bản ghi thuộc phần codec đã cài.
+    pub fn for_kind(supported: bool) -> Self {
+        if supported {
+            Self::Allowed
+        } else {
+            Self::Unsupported
+        }
+    }
+}
+
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
     /// Tên và hai mốc sửa của mục. Chỉ đọc kho, truyền lỗi SQLite cho bên gọi.
@@ -125,9 +149,16 @@ pub trait RestoreCodec: Send + Sync {
     ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
         Ok(Default::default())
     }
-    /// Codec có thể thay bản ghi loại này khi lấy bản gói.
-    fn supports_incoming(&self, _kind: &str) -> bool {
-        false
+    /// Bản ghi này lấy được bản gói không. `group` là mọi bản ghi cùng codec trong gói;
+    /// cả hai theo ID nguồn. Chỉ đọc. Xem trước dùng để mờ lựa chọn, đường nhập gọi lại
+    /// trước lô đầu nên kết quả chỉ phụ thuộc kho và gói. Lỗi đọc kho truyền nguyên.
+    fn supports_incoming(
+        &self,
+        _db: &Connection,
+        _record: &Value,
+        _group: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::Unsupported)
     }
 
     /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
@@ -217,8 +248,10 @@ pub trait RestoreCodec: Send + Sync {
     /// Nạp liên kết sang mô-đun khác, sau khi mọi mô-đun của gói đã nạp. Dùng cho khóa ngoại
     /// tới đối tượng của mô-đun có thể nạp sau. `load` và `load_import` không ghi phần này.
     /// Khi nhập chỉ nhận bản ghi đã được nhận trong việc này, kể cả ở lượt bị ngắt trước đó;
-    /// phục hồi nhận mọi bản ghi và không có ngữ cảnh. Liên kết đã có thì bỏ qua. Tự hậu kiểm
-    /// rồi trả số liên kết đã thêm.
+    /// phục hồi nhận mọi bản ghi và không có ngữ cảnh. Liên kết đã có thì bỏ qua, trừ bản ghi
+    /// chọn Lấy bản gói (`takes_incoming` theo ID đích): liên kết của nó được sửa theo gói.
+    /// Tự hậu kiểm rồi trả số liên kết đã đổi: thêm, sửa, gỡ đều tính. Số 0 nghĩa là kho
+    /// không đổi, N1 không ghi biên nhận.
     fn load_links(
         &self,
         _workspace: &rusqlite::Transaction<'_>,

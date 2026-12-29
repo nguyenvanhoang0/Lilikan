@@ -4,6 +4,8 @@ mod fields;
 
 pub(super) use fields::local_field_kind;
 
+use std::collections::{BTreeMap, BTreeSet};
+
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::Value;
 use uuid::Uuid;
@@ -12,6 +14,7 @@ use super::super::load_wiki_profile;
 use super::{
     PROFILE_KIND,
     capture::{read_merge, read_profile, read_sections, read_types},
+    incoming,
     records::{Catalog, Details, Merge, MergeLog, Placement, Profile, Record, Tag, unreadable},
 };
 use crate::{
@@ -19,7 +22,7 @@ use crate::{
         clock::{Clock, SystemClock},
         error::AppError,
     },
-    foundation::n2_library::review::close_outside_wiki_ref_reviews,
+    foundation::n2_library::review::{close_outside_wiki_ref_reviews, settle_wiki_ref_reviews},
 };
 
 pub(super) fn load(
@@ -27,18 +30,39 @@ pub(super) fn load(
     values: &[Value],
     context: Option<&super::ImportLoadContext>,
 ) -> Result<(), AppError> {
+    load_replacing(tx, values, context, &BTreeSet::new())
+}
+
+/// Nạp một lô, sửa tại chỗ các hồ sơ trong `replacements`. Hồ sơ không thay được trả
+/// `conflict.state` trước câu ghi đầu tiên.
+pub(super) fn load_replacing(
+    tx: &Transaction<'_>,
+    values: &[Value],
+    context: Option<&super::ImportLoadContext>,
+    replacements: &BTreeSet<Uuid>,
+) -> Result<(), AppError> {
     let importing = context.is_some();
-    let records = super::copies::decode(values, context)?;
+    let records = super::copies::decode(tx, values, context)?;
+    if let Some(context) = context
+        && !replacements.is_empty()
+    {
+        incoming::require_replaceable(tx, &records, replacements, context)?;
+    }
     let now = SystemClock::default().utc_now_ms()?;
     let mut profile_ids = Vec::new();
+    let mut replaced = BTreeMap::new();
     // Dựng các hàng gốc trước để các khóa ngoại không phụ thuộc thứ tự lô.
     for record in &records {
         match record {
             Record::Profile(base, profile) => {
-                load_wiki_profile(tx, base)?;
+                if replacements.contains(&profile.id) {
+                    replaced.insert(profile.id, incoming::prepare(tx, profile, now)?);
+                } else {
+                    load_wiki_profile(tx, base)?;
+                }
                 profile_ids.push(profile.id);
                 if let Some(details) = &profile.details {
-                    load_profile(tx, profile, details)?;
+                    load_profile(tx, profile, details, importing)?;
                 }
             }
             Record::Catalog(catalog) => load_catalog(tx, catalog)?,
@@ -47,25 +71,36 @@ pub(super) fn load(
     }
     for record in &records {
         if let Record::Merge(merge) = record {
-            load_merge(tx, merge, context)?;
+            load_merge(tx, merge)?;
         }
     }
     let mut options = fields::Options::new(importing);
+    let mut returned = Vec::new();
     for record in &records {
         if let Record::Profile(_, profile) = record
             && let Some(details) = &profile.details
         {
             for field in &details.attributes {
-                fields::load(tx, profile, field, now, &mut options)?;
+                let missing = fields::load(tx, profile, field, now, &mut options)?;
+                // Tham chiếu có sẵn ở máy thì việc của nó theo cách tác giả đã xử lý.
+                if let Some(local) = replaced.get(&profile.id) {
+                    returned.extend(
+                        missing
+                            .into_iter()
+                            .map(|target| (field.attribute_id, target))
+                            .filter(|link| !local.contains(link)),
+                    );
+                }
             }
             load_redirects(tx, profile, details)?;
         }
     }
+    settle_wiki_ref_reviews(tx, &returned, true, now)?;
     if !importing {
         // Dựng kho mới phải giữ định danh nguồn, kể cả hai tùy chọn trùng nhãn.
         for record in &records {
             if let Record::Profile(_, profile) = record
-                && !verify_profile(tx, profile, true)?
+                && !verify_profile(tx, profile, Check::Identical)?
             {
                 return Err(unreadable("Restored Wiki profile differs from package"));
             }
@@ -78,6 +113,7 @@ fn load_profile(
     tx: &Transaction<'_>,
     profile: &Profile,
     details: &Details,
+    importing: bool,
 ) -> Result<(), AppError> {
     let id = profile.id.as_bytes();
     let scope = profile.owner_scope_id.as_bytes();
@@ -99,16 +135,23 @@ fn load_profile(
         }
     }
     for name in &details.names {
-        tx.execute(
+        let written = tx.execute(
             "INSERT INTO wiki_names (name_id,profile_id,language_tag,name_text,name_role,review_code)
-             VALUES (?1,?2,?3,?4,?5,?6)",
+             VALUES (?1,?2,?3,?4,?5,?6)
+             ON CONFLICT(name_id) DO UPDATE SET language_tag=excluded.language_tag,
+                name_text=excluded.name_text,name_role=excluded.name_role,review_code=excluded.review_code
+             WHERE profile_id=excluded.profile_id",
             params![name.name_id.as_bytes(),id,name.language_tag,name.name_text,name.name_role,name.review_code],
         )?;
+        require_written(written, "name", name.name_id)?;
     }
     for section in &details.sections {
         tx.execute(
             "INSERT INTO wiki_sections (profile_id,section_code,position,collapsed,name,parent_section_code,hidden)
-             VALUES (?1,?2,?3,?4,?5,?6,?7)",
+             VALUES (?1,?2,?3,?4,?5,?6,?7)
+             ON CONFLICT(profile_id,section_code) DO UPDATE SET position=excluded.position,
+                collapsed=excluded.collapsed,name=excluded.name,
+                parent_section_code=excluded.parent_section_code,hidden=excluded.hidden",
             params![id,section.section_code,section.position,section.collapsed,section.name,
                 section.parent_section_code,section.hidden],
         )?;
@@ -131,9 +174,10 @@ fn load_profile(
         }
     }
     for tag in &details.tags {
-        let target = resolve_tag(tx, scope, tag)?;
+        let target = resolve_tag(tx, scope, tag, importing)?;
+        // Hai thẻ của gói có thể cùng về một thẻ ở máy: một theo ID, một theo tên.
         tx.execute(
-            "INSERT INTO wiki_tag_links (profile_id,tag_id) VALUES (?1,?2)",
+            "INSERT INTO wiki_tag_links (profile_id,tag_id) VALUES (?1,?2) ON CONFLICT DO NOTHING",
             params![id, target.as_bytes()],
         )?;
     }
@@ -142,7 +186,7 @@ fn load_profile(
 
 /// Chỗ xếp kho nhận được. Quyển của chính Truyện mà máy đã xóa thì hồ sơ về Truyện như lượt xóa đó,
 /// nếu không một Quyển đã xóa sẽ chặn cả gói.
-fn stored_placements(
+pub(super) fn stored_placements(
     db: &Connection,
     scope: &[u8; 16],
     details: &Details,
@@ -160,15 +204,42 @@ fn stored_placements(
     Ok(kept)
 }
 
-fn resolve_tag(tx: &Transaction<'_>, scope: &[u8; 16], tag: &Tag) -> Result<Uuid, AppError> {
-    if let Some(id) = tx
+/// Hàng cùng ID đang thuộc hồ sơ khác thì không được ghi đè.
+pub(super) fn require_written(rows: usize, what: &str, id: Uuid) -> Result<(), AppError> {
+    if rows == 0 {
+        return Err(AppError::new("db.integrity")
+            .with_detail(format!("Wiki {what} {id} belongs to another profile")));
+    }
+    Ok(())
+}
+
+/// Thẻ ở máy ứng với thẻ của gói. Khi nhập, thẻ cùng ID đứng trước thẻ cùng tên và
+/// tên ở máy được giữ. Phục hồi chỉ khớp theo tên. Nạp và so dùng chung hàm này.
+fn local_tag(
+    db: &Connection,
+    scope: &[u8; 16],
+    tag: &Tag,
+    importing: bool,
+) -> Result<Option<Uuid>, AppError> {
+    Ok(db
+        .prepare_cached(
+            "SELECT tag_id FROM wiki_tags WHERE scope_id=?1 AND (name=?2 OR tag_id=?3)
+             ORDER BY tag_id=?3 DESC LIMIT 1",
+        )?
         .query_row(
-            "SELECT tag_id FROM wiki_tags WHERE scope_id=?1 AND name=?2",
-            params![scope, tag.name],
-            |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
+            params![scope, tag.name, importing.then_some(tag.tag_id.as_bytes())],
+            |row| row.get(0).map(Uuid::from_bytes),
         )
-        .optional()?
-    {
+        .optional()?)
+}
+
+fn resolve_tag(
+    tx: &Transaction<'_>,
+    scope: &[u8; 16],
+    tag: &Tag,
+    importing: bool,
+) -> Result<Uuid, AppError> {
+    if let Some(id) = local_tag(tx, scope, tag, importing)? {
         return Ok(id);
     }
     tx.execute(
@@ -178,22 +249,11 @@ fn resolve_tag(tx: &Transaction<'_>, scope: &[u8; 16], tag: &Tag) -> Result<Uuid
     Ok(tag.tag_id)
 }
 
-// Khi chỉ chép hồ sơ bị gộp, đích được giữ ở máy nên không nạp lại
-// danh sách chuyển hướng của đích. Nhật ký là nơi duy nhất còn cả hai ID.
-fn redirect_from_log(merge: &Merge, context: Option<&super::ImportLoadContext>) -> bool {
-    merge.kept_stub.is_some()
-        || (merge.log.undone_utc_ms.is_none()
-            && context.is_some_and(|ctx| {
-                ctx.copy_origin(merge.log.merged_profile_id).is_some()
-                    && ctx.copy_origin(merge.log.kept_profile_id).is_none()
-            }))
+fn redirect_from_log(merge: &Merge) -> bool {
+    merge.kept_stub.is_some() || merge.kept_is_local
 }
 
-fn load_merge(
-    tx: &Transaction<'_>,
-    merge: &Merge,
-    context: Option<&super::ImportLoadContext>,
-) -> Result<(), AppError> {
+fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<(), AppError> {
     let log = &merge.log;
     if let Some(stub) = &merge.kept_stub {
         // N1 đã giữ ID. M2 chỉ thêm hàng trống cần cho khóa ngoại của gộp và chuyển hướng.
@@ -216,7 +276,7 @@ fn load_merge(
         ));
     }
     if let Some(existing) = read_merge(tx, log.id)? {
-        if existing != *log {
+        if !existing.same_merge(log) {
             return Err(AppError::new("conflict.state")
                 .with_detail("Wiki merge already has different data"));
         }
@@ -236,7 +296,7 @@ fn load_merge(
             ],
         )?;
     }
-    if redirect_from_log(merge, context) {
+    if redirect_from_log(merge) {
         load_redirect(tx, log)?;
     }
     Ok(())
@@ -326,18 +386,37 @@ pub(super) fn verify(
     values: &[Value],
     context: Option<&super::ImportLoadContext>,
 ) -> Result<(), AppError> {
-    for record in super::copies::decode(values, context)? {
+    for record in super::copies::decode(db, values, context)? {
         let same = match record {
-            Record::Profile(_, profile) => verify_profile(db, &profile, false)?,
+            Record::Profile(_, profile) => {
+                verify_profile(db, &profile, Check::for_context(context))?
+            }
             Record::Catalog(catalog) => {
                 let types = read_types(db, catalog.owner_scope_id)?;
                 let sections = read_sections(db, catalog.owner_scope_id)?;
-                catalog.types.iter().all(|item| types.contains(item))
-                    && catalog.sections.iter().all(|item| sections.contains(item))
+                if context.is_some() {
+                    // Nhập chỉ thêm loại và mục còn thiếu. Tên ở máy được giữ.
+                    let kinds: BTreeSet<_> = types.iter().map(|item| &item.type_code).collect();
+                    let codes: BTreeSet<_> =
+                        sections.iter().map(|item| &item.section_code).collect();
+                    catalog
+                        .types
+                        .iter()
+                        .all(|item| kinds.contains(&item.type_code))
+                        && catalog
+                            .sections
+                            .iter()
+                            .all(|item| codes.contains(&item.section_code))
+                } else {
+                    catalog.types.iter().all(|item| types.contains(item))
+                        && catalog.sections.iter().all(|item| sections.contains(item))
+                }
             }
             Record::Merge(merge) => {
-                read_merge(db, merge.log.id)?.as_ref() == Some(&merge.log)
-                    && (!redirect_from_log(&merge, context) || has_redirect(db, &merge.log)?)
+                read_merge(db, merge.log.id)?.is_some_and(|local| {
+                    // Dựng kho mới giữ cả dấu «đã thay». Nhập thì dấu đó là của máy.
+                    local == merge.log || (context.is_some() && local.same_merge(&merge.log))
+                }) && (!redirect_from_log(&merge) || has_redirect(db, &merge.log)?)
             }
         };
         if !same {
@@ -347,11 +426,40 @@ pub(super) fn verify(
     Ok(())
 }
 
-fn verify_profile(
-    db: &Connection,
-    expected: &Profile,
-    preserve_ids: bool,
-) -> Result<bool, AppError> {
+/// So trước khi nhập bằng đúng luật của bước nạp: thẻ và lựa chọn có thể mang ID ở máy.
+/// Chiều gộp đi ra không có trong bản ghi nên không so ở đây.
+pub(super) fn is_stored(db: &Connection, value: &Value) -> Result<bool, AppError> {
+    match Record::decode(value)? {
+        Record::Profile(_, profile) => verify_profile(db, &profile, Check::Incoming),
+        // N1 chỉ so bản ghi có đối tượng ở sổ. Danh mục và nhật ký gộp luôn nạp thêm cái thiếu.
+        _ => Ok(false),
+    }
+}
+
+/// Mức so một hồ sơ với kho.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Check {
+    /// Dựng kho mới: giữ cả ID lựa chọn.
+    Identical,
+    /// Hậu kiểm phục hồi: thẻ và lựa chọn theo tên.
+    Restored,
+    /// So trước khi nhập: thẻ theo thẻ ở máy mà bước nạp sẽ chọn.
+    Incoming,
+    /// Hậu kiểm nhập: như trên, thêm được chuyển hướng dựng từ nhật ký gộp.
+    Imported,
+}
+
+impl Check {
+    fn for_context(context: Option<&super::ImportLoadContext>) -> Self {
+        if context.is_some() {
+            Self::Imported
+        } else {
+            Self::Restored
+        }
+    }
+}
+
+fn verify_profile(db: &Connection, expected: &Profile, check: Check) -> Result<bool, AppError> {
     let Some(actual) = read_profile(db, expected.id)? else {
         return Ok(false);
     };
@@ -370,18 +478,39 @@ fn verify_profile(
     let Some(expected) = &expected.details else {
         return Ok(true);
     };
+    let same_redirects = if check == Check::Imported {
+        expected
+            .redirects
+            .iter()
+            .all(|link| details.redirects.contains(link))
+    } else {
+        expected.redirects == details.redirects
+    };
+    let same_tags = if matches!(check, Check::Incoming | Check::Imported) {
+        let mut tags = BTreeSet::new();
+        for tag in &expected.tags {
+            tags.insert(local_tag(db, scope.as_bytes(), tag, true)?);
+        }
+        tags == details.tags.iter().map(|tag| Some(tag.tag_id)).collect()
+    } else {
+        expected
+            .tags
+            .iter()
+            .map(|tag| &tag.name)
+            .eq(details.tags.iter().map(|tag| &tag.name))
+    };
     Ok(expected.summary == details.summary
         && expected.body_doc_id == details.body_doc_id
         && expected.cover_asset_id == details.cover_asset_id
         && expected.types == details.types
         && expected.names == details.names
         && expected.sections == details.sections
-        && expected.redirects == details.redirects
+        && same_redirects
+        && same_tags
         && stored_placements(db, scope.as_bytes(), expected)? == details.placements
-        && expected
-            .tags
-            .iter()
-            .map(|r| &r.name)
-            .eq(details.tags.iter().map(|r| &r.name))
-        && fields::equivalent(&expected.attributes, &details.attributes, preserve_ids))
+        && fields::equivalent(
+            &expected.attributes,
+            &details.attributes,
+            check == Check::Identical,
+        ))
 }

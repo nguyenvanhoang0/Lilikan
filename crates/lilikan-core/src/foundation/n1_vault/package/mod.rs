@@ -29,8 +29,8 @@ mod snapshot;
 mod staging_io;
 
 pub use codecs::{
-    CodecRegistry, ExternalObject, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec,
-    RestoreCodecRegistry,
+    CodecRegistry, ExternalObject, IncomingSupport, ModuleRecords, PackageCodec, PackageSelection,
+    RestoreCodec, RestoreCodecRegistry,
 };
 pub use holds::{with_content_cleanup, with_unheld_asset};
 pub use manifest::{
@@ -73,6 +73,8 @@ pub(crate) enum Phase<'a> {
     BeforeSnapshot,
     AfterScope(Uuid),
     AfterBatch(&'a Path),
+    /// Một lô vừa đo xong, chưa ghi gì ra đích. Phần đo dài gần bằng phần chép nên cũng phải dừng được.
+    AfterMeasuredBatch,
     BeforeAsset(&'a Path),
     AssetChunk(&'a str),
     AfterAsset,
@@ -205,7 +207,7 @@ fn capture_inner(
     // Đo bằng cùng bộ cắt lô và mã hóa. Các khóa bất biến vẫn có lượt giữ
     // trong cả lượt đo lẫn lượt chép, nên có thể đọc theo khóa mà không giữ WAL.
     let encoded = if let Some(prepare) = prepare {
-        manifest.files = measure_files(vault, &snapshot, limits)?;
+        manifest.files = measure_files(vault, &snapshot, limits, observe)?;
         let bytes = encode_manifest(&manifest)?;
         let size = manifest
             .files
@@ -312,6 +314,7 @@ fn measure_files(
     vault: &Vault,
     snapshot: &Snapshot,
     limits: Limits,
+    observe: &mut Observer<'_>,
 ) -> Result<Vec<PackageFile>, AppError> {
     let mut files = Vec::new();
     for (directory, values) in &snapshot.groups {
@@ -321,6 +324,7 @@ fn measure_files(
             PackageFileKind::Records,
             values.iter().cloned().map(Ok),
             limits,
+            observe,
         )?);
     }
     files.extend(measure_batches(
@@ -332,6 +336,7 @@ fn measure_files(
             .iter()
             .map(|key| content_record(vault, key)),
         limits,
+        observe,
     )?);
     for (hash, size) in &snapshot.assets {
         files.push(asset_description(hash, *size)?);

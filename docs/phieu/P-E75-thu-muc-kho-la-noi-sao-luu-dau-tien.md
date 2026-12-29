@@ -9,33 +9,33 @@
 
 ## Mục lục đọc
 
-**25 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E75`; không mở cả tệp. Đọc đủ 25/25 mục trước khi sửa, ghi "Đã đọc 25/25" vào Bàn giao.
+**25 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E75`; không mở cả tệp. Đọc đủ 25/25 mục trước khi sửa, ghi "Đã đọc 25/25" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup/manual.rs` | dòng 200–278 | 200–278 | 260 |
-| 2 | `src-tauri/src/backup/automatic.rs` | dòng 185–330 | 185–330 | 520 |
+| 1 | `src-tauri/src/backup/manual.rs` | dòng 202–280 | 202–280 | 260 |
+| 2 | `src-tauri/src/backup/automatic.rs` | dòng 239–476 | 239–476 | 864 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 60–125 | 60–125 | 200 |
 | 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 245–261 | 245–261 | 23 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 284–286 | 284–286 | 70 |
-| 6 | `app/src/app/App.svelte` | dòng 194–232 | 194–232 | 182 |
-| 7 | `app/src/app/App.svelte` | dòng 993–1010 | 993–1010 | 58 |
+| 6 | `app/src/app/App.svelte` | dòng 195–233 | 195–233 | 205 |
+| 7 | `app/src/app/App.svelte` | dòng 997–1014 | 997–1014 | 62 |
 | 8 | `app/src/lib/bridge/tauri-backup.ts` | dòng 77–108 | 77–108 | 148 |
 | 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 175–232 | 175–232 | 210 |
 | 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 568–611 | 568–611 | 86 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/opening.rs` | dòng 281–301 | 281–301 | 57 |
-| 12 | `src-tauri/src/tests/package_jobs/automatic.rs` | dòng 366–384 | 366–384 | 57 |
-| 13 | `src-tauri/src/tests/package_jobs/automatic.rs` | dòng 565–600 | 565–600 | 108 |
+| 12 | `src-tauri/src/tests/package_jobs/automatic.rs` | dòng 415–433 | 415–433 | 57 |
+| 13 | `src-tauri/src/tests/package_jobs/automatic.rs` | dòng 614–649 | 614–649 | 108 |
 | 14 | `app/tests/backup-b28.spec.js` | dòng 331–370 | 331–370 | 148 |
 | 15 | `app/tests/backup-auto.spec.js` | dòng 198–255 | 198–255 | 227 |
 | 16 | `app/src/lib/i18n/vi.json` | dòng 44–75 | 44–75 | 247 |
-| 17 | `app/src/lib/i18n/vi.json` | dòng 746–771 | 746–771 | 177 |
-| 18 | `app/src/lib/i18n/vi.json` | dòng 854–865 | 854–865 | 68 |
+| 17 | `app/src/lib/i18n/vi.json` | dòng 747–772 | 747–772 | 176 |
+| 18 | `app/src/lib/i18n/vi.json` | dòng 855–866 | 855–866 | 74 |
 | 19 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 95–106 | 95–106 | 300 |
-| 20 | `src-tauri/src/backup/manual.rs` | dòng 28–111 | 28–111 | 225 |
+| 20 | `src-tauri/src/backup/manual.rs` | dòng 28–113 | 28–113 | 248 |
 | 21 | `app/src/lib/bridge/sample-backup.ts` | dòng 80–90 | 80–90 | 52 |
 | 22 | `app/src/lib/bridge/sample-backup.ts` | dòng 155–250 | 155–250 | 326 |
-| 23 | `app/src/lib/bridge/sample-commands.ts` | dòng 1321–1327 | 1321–1327 | 29 |
+| 23 | `app/src/lib/bridge/sample-commands.ts` | dòng 1321–1327 | 1321–1327 | 18 |
 | 24 | `app/tests/backup-settings.spec.js` | dòng 296–330 | 296–330 | 122 |
 | 25 | `app/tests/backup-settings.spec.js` | dòng 764–880 | 764–880 | 385 |
 

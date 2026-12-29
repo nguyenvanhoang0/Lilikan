@@ -267,6 +267,47 @@ fn definition_row(row: &Row<'_>) -> rusqlite::Result<Definition> {
     })
 }
 
+/// Đọc các định nghĩa có mã trong lô, chỉ ở từ điển của `scope_id`, gồm cả trường ẩn.
+/// Một câu SQL cho mọi cỡ lô. Mã không có được bỏ qua.
+pub(super) fn read_definitions_in(
+    conn: &Connection,
+    scope_id: Uuid,
+    codes: &[String],
+) -> Result<Vec<Definition>, AppError> {
+    let sql = format!(
+        "{DEFINITION_COLUMNS}
+         WHERE scope_id = ?1 AND attribute_code IN (SELECT value FROM json_each(?2))"
+    );
+    let mut stmt = conn.prepare(&sql)?;
+    Ok(stmt
+        .query_map(
+            params![scope_id.as_bytes(), serde_json::json!(codes).to_string()],
+            definition_row,
+        )?
+        .collect::<Result<_, _>>()?)
+}
+
+/// Đọc tùy chọn của các mã trong lô kèm mã trường, gồm cả tùy chọn ẩn, xếp theo `sort` rồi ID.
+/// Một câu SQL cho mọi cỡ lô.
+pub(super) fn read_options_in(
+    conn: &Connection,
+    scope_id: Uuid,
+    codes: &[String],
+) -> Result<Vec<(String, FieldOption)>, AppError> {
+    let mut stmt = conn.prepare(
+        "SELECT option_id, name, sort, hidden, builtin, attribute_code
+         FROM wiki_attribute_options
+         WHERE scope_id = ?1 AND attribute_code IN (SELECT value FROM json_each(?2))
+         ORDER BY sort, option_id",
+    )?;
+    Ok(stmt
+        .query_map(
+            params![scope_id.as_bytes(), serde_json::json!(codes).to_string()],
+            |row| Ok((row.get(5)?, option_row(row)?)),
+        )?
+        .collect::<Result<_, _>>()?)
+}
+
 /// Liệt kê định nghĩa theo thứ tự lưu, có thể bao gồm trường ẩn.
 /// Phạm vi chưa tồn tại trả `notfound.object`.
 pub fn list_definitions(

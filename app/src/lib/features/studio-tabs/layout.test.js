@@ -261,3 +261,14 @@ test("stacked_layouts_fall_to_two_columns_when_too_low", () => {
   // Cột không có hàng chồng thì chiều cao không ảnh hưởng.
   assert.equal(cellsAt("col3", 200).layout, "col3");
 });
+
+test("shortage_names_the_missing_direction", () => {
+  const at = (layout, width, height, gap = "gap") =>
+    m.layoutShortage(layout, { width, height }, gap);
+  assert.equal(at("one", 100, 100), null);
+  assert.equal(at("col2", 900, 200), "width");
+  assert.equal(at("main2", 1400, 400), "height");
+  assert.equal(at("main2", 700, 400), "both");
+  // Liền khung bỏ khe và lề nên cùng bề rộng lại vừa.
+  assert.equal(at("col2", 900, 700, "line"), null);
+});

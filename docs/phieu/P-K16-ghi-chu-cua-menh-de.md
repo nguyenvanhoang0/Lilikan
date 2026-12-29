@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 19:30 (UTC+07:00)
 - **Ảnh hưởng đến** [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú» ở hộp Thêm mệnh đề, câu 9 của mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203). Kho chưa có cột nào giữ. TL sửa 30/12 theo mô phỏng [#1290](https://github.com/nguyenvanhoang0/Lilikan/pull/1290).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú» ở hộp Thêm mệnh đề, câu 9 của mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203). Kho chưa có cột nào giữ. TL sửa 30/12 theo mô phỏng [#1290](https://github.com/nguyenvanhoang0/Lilikan/pull/1290). Vòng 2 [#1300](https://github.com/nguyenvanhoang0/Lilikan/pull/1300): TL chốt nốt; TL dời số dòng khi P-K03 gộp.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1290 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K03](P-K03-menh-de-bat-dau-o-nen.md) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1300 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-K03](P-K03-menh-de-bat-dau-o-nen.md) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183); **Mở khóa** [P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md)
 
 ## Mục lục đọc
 
@@ -13,15 +13,15 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–55 | 22–55 | 169 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 153–235 | 153–235 | 310 |
+| 1 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–55 | 22–55 | 176 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 153–235 | 153–235 | 311 |
 | 3 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 6–23 | 6–23 | 99 |
 | 4 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 104–115 | 104–115 | 127 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 239–285 | 239–285 | 204 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 8–31 | 8–31 | 64 |
-| 7 | `crates/lilikan-core/src/modules/m06_prop/package/record.rs` | dòng 145–171 | 145–171 | 108 |
-| 8 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 97–122 | 97–122 | 90 |
-| 9 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 380–402 | 380–402 | 62 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 239–285 | 239–285 | 143 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 8–31 | 8–31 | 65 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/package/record.rs` | dòng 145–171 | 145–171 | 96 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 97–122 | 97–122 | 92 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 380–402 | 380–402 | 65 |
 
 ## Mục tiêu
 
@@ -47,7 +47,8 @@ Tác giả thêm mệnh đề «Ai đốt ghe của ông Sáu?» và ghi chú «
 | 7 | Nhập gói, hai bên chỉ khác ghi chú | tính là khác; Giữ thì giữ máy, Lấy thì theo gói, Sao chép thì mang theo |
 | 8 | Gói cũ thiếu trường; gói có `note` là `null` hay sai kiểu | nhập được, ghi chú trống; `io.unreadable` trước khi ghi |
 | 9 | Kho ở số migration trước, mở bằng bản mới; bản cũ mở kho mới | lên đúng; `vault.format_newer`, không ghi |
-| 10 | Chụp kho không có ghi chú nào | gói giống từng byte gói của bản trước |
+| 10 | Chụp kho không có ghi chú nào | các tệp bản ghi giống từng byte bản trước, không tệp nào có khóa `note`; `manifest.json` luôn khác vì mang mã gói và giờ chụp |
+| 11 | Máy có ghi chú, gói không có trường, chọn Lấy | ghi chú trên máy thành trống: Lấy là theo trọn gói |
 
 ## Phạm vi sửa
 

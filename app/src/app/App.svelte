@@ -58,6 +58,8 @@
   import { remembered as reviewFilters } from "../lib/features/review-queue/queue-state";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
   import VolumePage from "../lib/features/library/VolumePage.svelte";
+  import LiveArchive from "../lib/features/archive/LiveArchive.svelte";
+  import type { ArchiveRequest } from "../lib/bridge/archive-request";
   import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { ContextId } from "../lib/types/gen/ContextId";
@@ -121,6 +123,7 @@
     loadSampleViews,
     realFeatureViews,
   } from "../lib/shell/registry";
+  import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
   import { focusPane, releasePane } from "../lib/shell/scroll-pane";
   import Toast from "../lib/shell/Toast.svelte";
@@ -243,6 +246,8 @@
   } | null>(null);
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
+  // Hộp chọn hỏng khi đang ở màn lỗi chung; VaultGate tự giữ lỗi của các màn 4a–4c.
+  let vaultPickError = $state<unknown>(null);
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
@@ -309,6 +314,7 @@
               : "settings_general.save_failed",
           ),
         }),
+      () => vaultReadOnly,
     ),
   );
   let group = $state<Group>(
@@ -322,6 +328,9 @@
   let shelfReturn = $state<ShelfReturn | null>(null);
   // Tăng khi Hoàn tác vừa đổi Truyện từ một trang đã rời, để trang đang hiện đọc lại (phiếu P-E02).
   let storyVersion = $state(0);
+  // Luồng Lưu trữ của trang Truyện hay trang Quyển đang hiện (phiếu P-E33).
+  let archiver = $state<{ archive: (request: ArchiveRequest) => void }>();
+  const archiveItem = (request: ArchiveRequest) => archiver?.archive(request);
 
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
@@ -1083,6 +1092,7 @@
     startError = null;
     vaultTargets = null;
     vaultLookupError = null;
+    vaultPickError = null;
     workspaceOpened = false;
     try {
       await preferences.drain();
@@ -1161,6 +1171,15 @@
         landing,
       );
     });
+  }
+
+  async function chooseAfterFailure() {
+    vaultPickError = null;
+    try {
+      await chooseVaultFolder();
+    } catch (received) {
+      vaultPickError = received;
+    }
   }
 
   function reopen(folder: string) {
@@ -1322,7 +1341,13 @@
         {#if !inSettings}{@render page()}{/if}
         {#if inSettings}
           <SettingsGeneral
-            visibleRows={["theme", "scrollbar", "page_size", "status_items"]}
+            visibleRows={[
+              "theme",
+              "scrollbar",
+              "page_size",
+              "status_items",
+              "frame_gap",
+            ]}
             statusItems={LIVE_STATUS_ITEMS}
             bind:group
             bind:query={settingsQuery}
@@ -1456,20 +1481,32 @@
     <main class="gate">
       <h1>{t("shell.startup.closed_title")}</h1>
       <ErrorState error={startError} />
-      <div>
+      <div class="gate-actions">
+        <Button
+          label={t("shell.vault.choose_other")}
+          busy={activeVaultAction !== null}
+          onclick={() => void chooseAfterFailure()}
+        />
         <Button
           variant="primary"
           label={t("shell.startup.open_vault")}
+          busy={activeVaultAction !== null}
           onclick={() => void start(lastOpen?.request, lastOpen?.landing)}
         />
       </div>
+      {#if vaultPickError !== null}<ErrorState error={vaultPickError} />{/if}
     </main>
   {/if}
 {/snippet}
 
 <!-- Trang Truyện và trang Quyển thuộc Thư viện, danh sách dời được thuộc cấu trúc: hai thư mục chỉ gặp nhau ở đây. -->
 {#snippet chapterList(block: ChapterBlock)}
-  <LiveChapters {library} features={scopeFeatures} {...block} />
+  <LiveChapters
+    {library}
+    features={scopeFeatures}
+    onarchive={archiveItem}
+    {...block}
+  />
 {/snippet}
 
 {#snippet page()}
@@ -1556,7 +1593,11 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onarchive={archiveItem}
     />
+    {#key storyId}
+      <LiveArchive bind:this={archiver} />
+    {/key}
   {:else if route.page === "volume"}
     <VolumePage
       {library}
@@ -1573,7 +1614,11 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onarchive={archiveItem}
     />
+    {#key route.volumeId}
+      <LiveArchive bind:this={archiver} />
+    {/key}
   {:else if route.page === "search"}
     <SearchPage
       commands={searchCommands}
@@ -1587,6 +1632,9 @@
       version={routeVersion}
       space={studioSpace}
       onspace={(next: Workspace) => (studioSpace = next)}
+      frameGap={appearance.frameGap}
+      onframegap={(frameGap: FrameGap) =>
+        preferences.change({ ...appearance, frameGap })}
       onmain={followMain}
       onopenview={(id: string) =>
         navigate({ page: "feature", id, params: new URLSearchParams() })}
@@ -1720,6 +1768,12 @@
 
   .gate p {
     margin: 0;
+  }
+
+  .gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   .draft-error {

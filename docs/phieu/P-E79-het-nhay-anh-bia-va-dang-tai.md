@@ -16,13 +16,13 @@
 | 1 | `app/src/lib/features/library/StoredImage.svelte` | dòng 1–82 | 1–82 | 281 |
 | 2 | `app/src/lib/features/library/CoverField.svelte` | dòng 30–96 | 30–96 | 206 |
 | 3 | `app/src/lib/ui/basic/LoadingState.svelte` | dòng 1–31 | 1–31 | 101 |
-| 4 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 283–325 | 283–325 | 138 |
+| 4 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 283–325 | 283–325 | 133 |
 | 5 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 40–120 | 40–120 | 322 |
-| 6 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–95 | 1–95 | 340 |
+| 6 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–95 | 1–95 | 358 |
 | 7 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 30–80 | 30–80 | 230 |
 | 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 244 |
 | 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–66 | 1–66 | 292 |
-| 10 | `app/src/app/App.svelte` | dòng 335–365 | 335–365 | 146 |
+| 10 | `app/src/app/App.svelte` | dòng 339–369 | 339–369 | 172 |
 | 11 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 162–174 | 162–174 | 252 |
 
 ## Mục tiêu
