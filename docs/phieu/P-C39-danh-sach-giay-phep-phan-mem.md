@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Trợ giúp, bộ cài.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-106. P-B77, P-E03 để danh sách này cho phiếu riêng. TL sửa 30/12 theo mô phỏng [#1320](https://github.com/nguyenvanhoang0/Lilikan/pull/1320).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-106. P-B77, P-E03 để danh sách này cho phiếu riêng. TL sửa 30/12 theo mô phỏng [#1320](https://github.com/nguyenvanhoang0/Lilikan/pull/1320). TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 2.
 
 - **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1320 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -33,7 +33,7 @@ Tác giả mở Trợ giúp, «Giấy phép phần mềm», thấy Tauri, Svelte
 
 - **Lệnh sinh** (`tools/gen_licenses.py`, chạy trên máy người làm, cần mạng lần đầu): `cargo metadata --locked --filter-platform x86_64-pc-windows-msvc` đi theo phụ thuộc thường từ gói `lilikan`, và `pnpm licenses list --prod`. Tệp khóa không ghi giấy phép và không tách được phần đi trong bộ cài. Macro và phần trình dịch của Svelte cứ để vào danh sách. Mỗi mục: tên, phiên bản, mã giấy phép, toàn văn; cùng một văn bản thì gộp.
 - Tệp sinh `app/public/licenses.json` được commit. **Phép kiểm** (`tools/check_licenses.py`, chỉ Python, không mạng) so dấu vết của hai tệp khóa, của mục phụ thuộc trong `Cargo.toml`, `package.json`, và của chính danh sách; không so byte xuống dòng. Câu báo lỗi ghi sẵn lệnh cần chạy.
-- Cho phép: MIT, MIT-0, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, Zlib, Unlicense, CC0-1.0, Unicode-3.0, MPL-2.0 (mục MPL kèm liên kết mã nguồn). «MIT/Apache-2.0» đọc là «hoặc». Giấy phép kép thì hiện đủ mã, kèm một toàn văn, ưu tiên MIT. Ngoài danh sách, hoặc không khai: lệnh sinh dừng và nêu tên.
+- Cho phép (TL nhận MPL-2.0 vì Lilikan chỉ dùng, không sửa các gói đó): MIT, MIT-0, ISC, OFL-1.1, Apache-2.0, BSD-2-Clause, BSD-3-Clause, 0BSD, Zlib, Unlicense, CC0-1.0, Unicode-3.0, MPL-2.0 (mục MPL kèm liên kết mã nguồn). «MIT/Apache-2.0» đọc là «hoặc». Giấy phép kép thì hiện đủ mã, kèm một toàn văn, ưu tiên MIT. Ngoài danh sách, hoặc không khai: lệnh sinh dừng và nêu tên.
 - Gói không kèm tệp giấy phép (mô phỏng thấy 19 gói Rust, 2 gói JS): dùng văn bản chuẩn của mã đó kèm tên tác giả khai trong gói, đánh dấu «gói không kèm văn bản».
 - Tệp có thể dài hàng trăm nghìn chữ: hộp hiện danh sách gọn, bấm một mục mới mở toàn văn; giữ riêng dòng giấy phép phông.
 - Ghi tay có nguồn: SQLite (câu tuyên bố phạm vi công cộng), WebView2, thư viện chuẩn của Rust, NSIS, và mã C đi kèm trong gói như `zstd`.

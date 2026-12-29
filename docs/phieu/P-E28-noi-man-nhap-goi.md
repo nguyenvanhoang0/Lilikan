@@ -37,7 +37,7 @@ Tác giả chọn một gói `.zip` xuất từ máy khác. Xem trước nói g�
 
 ## Hợp đồng
 
-- Thêm câu dịch cho hai khóa lõi trả ở P-M88: `in_use` (mục đang được chỗ khác dùng nên không lấy được) và `merge_state` (hồ sơ đã gộp khác nhau ở hai bên).
+- Thêm câu dịch cho hai khóa lõi trả ở P-M88: `in_use` (mục đang được chỗ khác dùng nên không lấy được) và `merge_state` (hồ sơ đã gộp khác nhau ở hai bên); khóa `body_unlinked` của [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) thêm khi phiếu đó gộp.
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); bản mẫu đổi ID có đuôi `-sample`, giữ bộ thử trên dữ liệu mẫu. Giữ cách hiện; các hàm ghi đổi sang chờ lõi trả lời, hộp ở lại khi lỗi. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - **Hộp chọn mở đúng một lần:** `Ready` trả `package_path`; Nhập gửi lại đúng đường dẫn đó, tên tệp trên màn lấy từ đó. **Hai nút** «Chọn tệp .zip…», «Chọn thư mục gói…»: một hộp của Windows không chọn được cả hai. `VaultImportPreviewReq` thêm `source: "zip" | "folder"`, dùng hai hộp có sẵn ở `state.rs`. Nút thứ hai chưa có ở bản thiết kế, ghi Chỗ lệch.
 - **`op_id`:** Chạy lại sau khi hủy hay hết hạn chờ thì cùng `op_id`; đổi lựa chọn hoặc xem trước lại thì `op_id` mới, vì lõi gắn `op_id` với bộ quyết định. Đổi kho khi đang xem trước thì bỏ kết quả.

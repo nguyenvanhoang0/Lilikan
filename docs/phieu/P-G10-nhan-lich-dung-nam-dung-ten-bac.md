@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, giờ của cảnh.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310). Nguồn: [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 5, 7.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310). Nguồn: [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 5, 7. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 6, 12.
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
@@ -38,6 +38,7 @@ Tác giả ghi cảnh ở «năm 812» thì đọc lại đúng «năm 812», kh
 |---|---|---|
 | 1 | Gregory, chỉ năm; năm và tháng; đủ ngày, không giờ | «năm 812»; «tháng 3 năm 812»; ngày, không có giờ |
 | 2 | Thời gian thế giới, chỉ có ngày 278 | «ngày 278» |
+| 2b | Biết tới giờ, chưa biết phút; mẫu có mùa, tuần mà chưa biết ngày | «ngày 278 · 4 giờ»; không ghi mùa, tuần |
 | 3 | Âm dương: 15 tháng Tám năm 1, năm 61, năm 121 | «ngày 15 tháng Tám năm 61 (Giáp Tý)»; can chi của ngày chỉ ở dạng đầy đủ |
 | 4 | Đổi tên bậc «tháng» thành «trăng», «năm» thành «mùa lúa» | tên **còn đúng bằng tên của mẫu** ở vị trí đó thì thay phần đầu: «trăng Tám»; tên tác giả tự đặt («tháng Cô Hồn») giữ nguyên |
 | 5 | Âm dương đổi thành 13, rồi 16 tháng một năm (số nguyên) | không có «tháng nhuận»; «tháng 13», «tháng 14» |
@@ -53,7 +54,8 @@ Tác giả ghi cảnh ở «năm 812» thì đọc lại đúng «năm 812», kh
 
 - Yêu cầu dựng nhãn thêm hai trường tùy chọn: bậc nhỏ nhất cần hiện và dạng (`day`: đầy đủ, hoặc ngắn). Thiếu cả hai thì như nay.
 - Nút «Trước năm 1» của [P-E40](P-E40-noi-man-lich.md) dùng cùng phép đổi số năm ở ca 7: để thành một hàm.
-- [P-E39](P-E39-lenh-tauri-lich.md) thêm lệnh đọc nhãn: lệnh đó chuyển tiếp hai trường mới.
+- Nhãn tới màn qua `cal_convert` của [P-E39](P-E39-lenh-tauri-lich.md) (không có lệnh riêng): lệnh đó nhận bậc nhỏ nhất và dạng cho từng mốc. Cho phép sửa `src-tauri/src/calendar.rs`, bộ thử của nó và mô tả ở `lenh_nen_v0.toml`.
+- **Dạng ngắn:** bỏ năm khi hai mốc cạnh nhau cùng năm, bỏ thứ và can chi: «15 tháng Tám», «ngày 278 · 4 giờ». Kế hoạch nêu dạng ngắn cho từng mẫu lịch.
 
 ## Miền hỗ trợ
 

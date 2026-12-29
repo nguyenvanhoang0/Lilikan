@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, sao lưu.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 4:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0410-cai-dat-du-lieu.md), HD-112 (đỏ, TL đã đọc `SettingsPage.svelte` xác nhận) đến HD-121. Thay chốt (e) của P-B26: thẻ thu gọn vẫn hỏi tiến độ.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 4:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0410-cai-dat-du-lieu.md), HD-112 (đỏ, TL đã đọc `SettingsPage.svelte` xác nhận) đến HD-121. Thay chốt (e) của P-B26: thẻ thu gọn vẫn hỏi tiến độ. Công tắc mờ kèm lý do dùng phần sửa của [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md) (HD-124).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —

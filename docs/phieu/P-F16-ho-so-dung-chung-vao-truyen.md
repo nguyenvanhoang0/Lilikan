@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/scope.rs` | dòng 1–119 | 1–119 | 515 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 1–120 | 1–120 | 422 |
-| 3 | `docs/phieu/P-F12-dung-y-cua-thu-vien-trong-truyen.md` | dòng 24–50 | 24–50 | 424 |
+| 3 | `docs/phieu/P-F12-dung-y-cua-thu-vien-trong-truyen.md` | dòng 24–50 | 24–50 | 421 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 735–739 | 735–739 | 385 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 64–74 | 64–74 | 95 |
 
