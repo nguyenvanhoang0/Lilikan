@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; Lưu trữ và xóa Quyển ([P-A66](P-A66-xoa-quyen-con-ban-thao.md)).
 - **Bản sửa của** Không có. Tách từ mô phỏng [#1049](https://github.com/nguyenvanhoang0/Lilikan/pull/1049), câu 1 (TL 29/12): lỗi sẵn có của `lib_volume_delete`. Ca bản thảo bỏ theo mô phỏng [#1057](https://github.com/nguyenvanhoang0/Lilikan/pull/1057), câu 2. Mô phỏng [#1065](https://github.com/nguyenvanhoang0/Lilikan/pull/1065); [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 1.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N4, N6) · **Mô phỏng** #1065 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N4, N6) · **Mô phỏng** #1065 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
