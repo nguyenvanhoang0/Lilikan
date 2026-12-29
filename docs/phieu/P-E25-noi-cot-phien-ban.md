@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 1–60 | 1–60 | 263 |
-| 2 | `app/src/lib/features/versions/compare.ts` | dòng 178–285 | 178–285 | 552 |
+| 2 | `app/src/lib/features/versions/compare.ts` | dòng 49–143 | 49–143 | 552 |
 | 3 | `src-tauri/src/version.rs` | dòng 1–101 | 1–101 | 319 |
 | 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 63–67 | 63–67 | 89 |
 | 5 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 28–65 | 28–65 | 286 |
@@ -96,16 +96,15 @@
 - [x] Kế hoạch: bỏ, theo [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4
 - [x] Lệnh đọc một mốc `ver_revision_get`
 - [x] Hàm chung khép, ghi, mở lại, Thử lại, Hoàn tác (`version-writer.ts`), thử trên kho giả
-- [ ] Nối vào màn: cầu lệnh, cột ở ray, khung mốc và khung So sánh
-- [ ] Ca đỏ theo Bảng ca trên màn
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Nối vào màn: cầu lệnh, cột ở ray, khung mốc và khung So sánh
+- [x] Ca theo Bảng ca trên màn, phá thử bốn chỗ
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
-- [ ] Đi hết Mục tiêu qua lệnh thật. So hai mốc giống nhau; chỉ có một phiên bản.
-- [ ] Mốc đã bị dọn (dựng bằng cách sửa kho trong bộ thử, vì chưa có lệnh xóa): `notfound.object` thì đọc lại danh sách.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
+- [x] Đi hết Mục tiêu qua lệnh thật. So hai mốc giống nhau; chỉ có một phiên bản.
+- [x] Mốc đã bị dọn (dựng bằng cách sửa kho trong bộ thử, vì chưa có lệnh xóa): `notfound.object` thì đọc lại danh sách.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
@@ -115,21 +114,17 @@
 
 ## Bàn giao
 
-**Dừng giữa chừng vì gần mốc ngữ cảnh, chưa có gì đổi trên màn.** PR giữ nháp, làm tiếp bằng bước `tiep-tuc`.
+- **Đã đọc:** 18/18. Đọc thêm trọn `DocPane.svelte`, `StudioPage.svelte`, `StudioTabs.svelte`, `ToolRail.svelte`, `autosave.ts`: phần nối nằm ở đó.
+- **Kết quả:** cột Phiên bản, khung mốc và khung So sánh chạy trên lệnh thật; dòng «Bạn đang viết v2» có nút mở; mục phiên bản trên thanh trạng thái mở cột (lời TL 29/12).
+- **Điểm nối:** `live-versions.svelte.ts` giữ danh sách và lượt ghi; `StudioPage.runExclusive` giữ mọi thao tác xin quyền sửa tới khi ghi xong; `DocPane.claim` mở bản đang viết sau khi ghi; `Frame.snapshot` là khóa mốc của khung.
+- **Lỗi tìm ra khi thử trên màn:** chữ tự lưu xong rồi mới Khôi phục thì phiên khép không gửi `session_end`, nên bản cũ không có trong «Các mốc». Đã sửa: Khôi phục thêm mốc cho bản đó trước (`DocPane.markSaved`).
+- **Ca:** `versions-live.spec.js` (1–5, 6, 7, 8, 9, 10, 12, chỉ đọc, 1.440 và 1.100 px), `version-writer.test.js` (1–9, 11, 12), `tabs.test.js` (10, dời Doc), `tests/version.rs` (Mục tiêu qua lệnh thật). Màn cũ chưa có cột nên độ đỏ kiểm bằng phá thử: mở lại bằng khóa không gian, bỏ thêm mốc, bỏ giữ trình soạn, bỏ `runExclusive`; bốn lần đều đỏ đúng ca.
+- **Kiểm:** xem thân PR. Bộ Playwright chạy trên bộ lệnh mẫu, chưa chạy trong cửa sổ Tauri.
+- **Chỗ lệch bản sao:** khung một mốc có thêm nút «Khôi phục…» và hộp hỏi (Hợp đồng); cột có thêm dòng «Các mốc». Hộp bản chính bỏ hàng «Dò lại» (Hợp đồng).
+- **Chưa làm:** trạng thái «công cụ tắt», vì `ver.core` là tính năng lõi, không tắt được. Lệnh «Phiên bản» ở Bảng lệnh vẫn mờ, ngoài phạm vi.
+- **Tiêu hao:** phiên thứ hai, ngữ cảnh vượt mốc 150k token; không đọc được % hạn mức.
 
-- **Đã đọc:** 18/18. Đọc thêm báo cáo mô phỏng #1133, trọn `DocPane.svelte` và nửa đầu `StudioPage.svelte` vì phần nối nằm ở đó.
-- **Đã xong:**
-  - `ver_revision_get` đọc nguyên nội dung một mốc. Không nhận quyền sửa, không tính là mở Doc. Lỗi trùng với năm lệnh `ver_*` kia.
-  - `features/versions/version-writer.ts`: `VersionWriter.run(action)` làm đúng năm bước ở Hợp đồng và trả danh sách mới cùng việc Hoàn tác. `retry()` chỉ có khi chưa biết lệnh đã tới lõi chưa, và gửi đúng yêu cầu đầu.
-- **Kiểm:** `cargo fmt`, `clippy`, `cargo test`, `kiem_tra.py`, `kiem_hop_dong.py`, `check_*.py`, `pnpm check`, `lint`, `format:check` đạt. Ba ca `p_c13_…` đỏ khi chạy bằng root, đạt khi chạy lại bằng người dùng thường. `version-writer.test.js` 13/13; năm lần phá thử đều làm ca đỏ đúng chỗ. Chưa chạy Playwright vì chưa đổi màn; máy này không tải được Chromium đúng bản của gói.
-- **Ca đã có:** 1, 3, 4 qua lệnh thật ở adapter; 1 đến 9, 11, 12 ở `version-writer.test.js` trên kho giả. Chưa ca nào thử trên màn; ca 10 chưa làm.
-- **Còn lại, theo thứ tự nên làm:**
-  1. `DocPane`: thêm cách mở `workspace_key: null` cho lượt mở lại, giữ con trỏ cũ. `show()` đã giữ trình soạn khi trùng revision, nhưng tạo v2 thì revision khác mà nội dung giống: cần thêm nhánh đó.
-  2. `StudioPage`: dựng `VersionWriter` cho khung đang giữ quyền. `endSession` là `settle()` rồi `endActiveSession()`; `reopen` là `handover.resume()`. Doc ở cột không phải Doc của khung đang sửa thì báo, không ghi.
-  3. `register.ts` cho màn thật, đổi `id` bản mẫu, chuyển `compareContents` sang tệp của bản mẫu; thêm `ver_*` vào `bridge/commands.ts`.
-  4. `studio-tabs/tabs.ts`: khóa mốc ở `Frame`; sửa `findDoc`, `holdsDoc`, `planFrame`, `rehomeDoc`. Khung mốc, khung So sánh.
-  5. Dòng «Bạn đang viết v2», `versions.spec.js`, nợ hình.
-- **Chạm #1235** ở `StudioPage.svelte` và `lib/workspace/`: bên gộp sau lấy `main`.
-- **Tiêu hao:** một phiên, ngữ cảnh khoảng 150k token; không đọc được % hạn mức.
+**Câu hỏi cho TL:**
 
-**Câu hỏi cho TL:** phiên bản trên màn không còn là bản chính, cũng không phải bản đang viết (bản chính vừa đổi ở nơi khác) thì Hợp đồng chưa nói. Đã chọn: không ghi, báo `conflict.stale`, mở lại cho thấy bản đang viết.
+1. Phiên bản trên màn không còn là bản chính, cũng không phải bản đang viết: đã chọn không ghi, báo `conflict.stale`, mở lại bản đang viết. Giữ?
+2. Mọi phiên đã tự lưu xong trước khi khép đều không có mốc cuối phiên (`Autosave.flush` không gửi gì khi hết chữ mới), trái A13 «cuối mỗi phiên có sửa». Phiếu này chỉ sửa ở Khôi phục. Mở phiếu sửa cho mọi lượt khép phiên?

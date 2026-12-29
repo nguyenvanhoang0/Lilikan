@@ -1154,3 +1154,63 @@ fn realigning_moves_writing_to_the_shown_main_version() {
     assert_eq!(reopened["content"], paragraphs_content(&[("p1", "Hai")]));
     assert_eq!(version_tip(&f.ver_list(), &v2), tip2);
 }
+
+/// Đi hết Mục tiêu của P-E25 qua lệnh thật, kể cả mốc thêm cho bản đã tự lưu xong trước khi khôi phục.
+#[test]
+fn the_goal_runs_through_real_commands_and_survives_a_reopen() {
+    let mut f = Fixture::new();
+    let opened = f.open_doc();
+    let v1 = opened["version_id"].clone();
+    let r1 = f.save_paragraphs(
+        &opened["revision_id"],
+        "session_end",
+        &[("p1", "Một"), ("p2", "Hai"), ("p3", "Ba"), ("p4", "Bốn")],
+    )["revision_id"]
+        .clone();
+    let v2 = f.ver_create(&op(), &r1, None, None)["version_id"].clone();
+    let written = [
+        ("p1", "Một mới"),
+        ("p2", "Hai mới"),
+        ("p3", "Ba mới"),
+        ("p4", "Bốn"),
+    ];
+    let tip2 =
+        f.save_paragraphs(&f.reopen_working()["revision_id"], "auto", &written)["revision_id"]
+            .clone();
+    let compared = f.ver_compare(&r1, &tip2).unwrap();
+    assert_eq!(compared["changed"].as_array().unwrap().len(), 3);
+    assert_eq!(compared["unchanged"].as_array().unwrap().len(), 1);
+
+    f.ver_set_main(&tip2, Some(&v2));
+    f.reopen_working();
+    let marks = |list: &Value| {
+        list["checkpoints"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|mark| mark["revision_id"] == tip2)
+            .count()
+    };
+    assert_eq!(marks(&f.ver_list()), 0);
+    let revisions = f.revisions();
+    let marked = f.save_paragraphs(&tip2, "session_end", &written);
+    assert_eq!(marked["revision_id"], tip2);
+    assert_eq!(f.revisions(), revisions);
+    assert_eq!(marks(&f.ver_list()), 1);
+
+    f.ver_restore(&op(), &tip2, &r1);
+    f.reopen();
+    let list = f.ver_list();
+    assert_eq!(list["main_version_id"], v2);
+    assert_eq!(version_tip(&list, &v1), r1);
+    assert_eq!(marks(&list), 1);
+    let restored = f.reopen_working();
+    assert_eq!(restored["version_id"], v2);
+    assert_eq!(
+        restored["content"],
+        paragraphs_content(&[("p1", "Một"), ("p2", "Hai"), ("p3", "Ba"), ("p4", "Bốn")])
+    );
+    // Khôi phục lại được bản ngay trước lúc khôi phục.
+    f.ver_restore(&op(), &restored["revision_id"], &tip2);
+    assert_eq!(f.reopen_working()["content"], paragraphs_content(&written));
+}

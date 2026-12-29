@@ -720,7 +720,8 @@
     commands: untrack(() => commands),
     readOnly: () => readOnly,
     pane(doc) {
-      const pane = editingPane(doc);
+      // Quyền sửa đang chuyển sang khung khác thì chưa ghi: hai việc cùng khép và mở phiên.
+      const pane = moving === null ? editingPane(doc) : undefined;
       return pane?.openedDoc()?.can_edit ? versionPane(pane, doc) : null;
     },
     exclusive: runExclusive,
@@ -793,7 +794,7 @@
 
   function openWorking() {
     const pane = editPane;
-    if (!pane || exclusive !== null) return;
+    if (!pane || exclusive !== null || moving !== null) return;
     const steps = versionPane(pane, near);
     void runExclusive(async () => {
       if (await steps.endSession(false)) await steps.reopen();

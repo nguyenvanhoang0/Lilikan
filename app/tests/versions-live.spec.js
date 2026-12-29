@@ -30,11 +30,12 @@ const revision = (page) => page.locator("[data-pane-text]");
 const callsOf = async (page, name) =>
   (await ipcOf(page).calls()).filter(({ command }) => command === name);
 
-// Chữ ở đầu mỗi phiên bản, theo số phiên bản, đọc thẳng từ kho.
+// Chữ ở đầu mỗi phiên bản của Doc có nhiều phiên bản nhất, theo số phiên bản, đọc thẳng từ kho.
 const stored = (page) =>
   page.evaluate((key) => {
     const { docs } = JSON.parse(sessionStorage.getItem(key));
-    const doc = Object.values(docs).find((item) => item.versions);
+    const count = (item) => item.versions?.list.versions.length ?? 0;
+    const doc = Object.values(docs).sort((a, b) => count(b) - count(a))[0];
     const textOf = (node) =>
       node.text ?? (node.content ?? []).map(textOf).join("");
     const { list, contents } = doc.versions;
@@ -283,9 +284,8 @@ test("comparing shows the last typed words, and two equal versions say so", asyn
   await expect(page.getByText("1 / 1", { exact: true })).toBeVisible();
 });
 
-test("no frame takes the edit right while a version is being written", async ({
-  page,
-}) => {
+// Chương sau ở khung Chính, đang sửa; Chương đầu ở khung bên.
+async function openTwoChapters(page) {
   await openColumn(page);
   await page.getByRole("link", { name: /^← / }).click();
   await button(page, "Chương mới").click();
@@ -299,6 +299,12 @@ test("no frame takes the edit right while a version is being written", async ({
   if ((await column(page).count()) === 0)
     await page.locator('[data-tool-button="versions"]').click();
   await writing(page).click();
+}
+
+test("no frame takes the edit right while a version is being written", async ({
+  page,
+}) => {
+  await openTwoChapters(page);
   await ipcOf(page).hold("verCreate");
   await create(page);
   await expect.poll(async () => (await ipcOf(page).held()).length).toBe(1);
@@ -310,6 +316,22 @@ test("no frame takes the edit right while a version is being written", async ({
   await ipcOf(page).release(held.command, held.callNumber);
   await expect(writing(page)).toHaveText("Một.");
   await expectStored(page, { v1: "Chương sau.", v2: "Chương sau." });
+});
+
+test("no version is written while the edit right is moving", async ({
+  page,
+}) => {
+  await openTwoChapters(page);
+  await page.keyboard.press("Control+End");
+  await page.keyboard.type(" Thêm.");
+  await ipcOf(page).hold("edDocSave", undefined, { save_kind: "session_end" });
+  await button(page, "Sửa ở đây").last().click();
+  await expect.poll(async () => (await ipcOf(page).held()).length).toBe(1);
+  await expect(button(column(page), "Tạo phiên bản…")).toBeDisabled();
+  const [held] = await ipcOf(page).held();
+  await ipcOf(page).release(held.command, held.callNumber);
+  await expect(writing(page)).toHaveText("Một.");
+  await expect(button(column(page), "Tạo phiên bản…")).toBeEnabled();
 });
 
 test("a read-only vault still reads and compares, and writes nothing", async ({
