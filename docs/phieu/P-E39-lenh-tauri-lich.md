@@ -86,11 +86,13 @@ Giao diện.
   - `saved` của `cal_scene_time_list` là `previous`; `saved` của `cal_scene_time_set` là `seen`; sau `cal_scene_time_clear` thì `seen` là `null`.
   - `cal_convert` trả mỗi mốc `world`, `position` kèm `label`, hoặc `error` kèm `reason_key`.
   - `cal_scene_time_preview` nhận phút thế giới; mốc theo lịch thì đổi bằng `cal_convert` trước.
+  - Lỗi từng mốc của `cal_convert`: dựa vào `reason_key`. Phút thế giới ngoài khoảng được báo với `field` là `position`.
 - **Đã chọn:**
   - Cờ ẩn khi Hoàn tác giờ lấy theo trạng thái hiện tại của lịch, như lượt nhập gói. Lịch bị bỏ hay khôi phục giữa chừng không làm Hoàn tác báo `conflict.stale`.
   - `cal_template_list` trả trọn từng mẫu; tên mẫu là chữ giao diện theo `template_code`.
 - **Kiểm:** `fmt`, `clippy`, `svelte-check`, `lint`, `format:check`, bộ kiểm SQLite, hợp đồng và mọi `tools/check_*.py` đạt. `cargo test`: `src-tauri` 449 ca đạt, lõi 3.430 ca đạt, tích hợp 250 ca đạt. Ba ca `p_c13_round_*` về chỉ mục chỉ đọc đỏ vì phiên chạy bằng root; chạy lại bằng tài khoản thường thì đạt. Chưa chạy Playwright: không đổi giao diện.
-- **Còn mở:** không có. Phiếu kế: P-E40, P-E63.
+- **Sửa sau duyệt vòng 1:** commit đầu thiếu dòng `import` của `JsonValue` ở hai tệp sinh `CalSceneTimeRow.ts`, `CalSceneTimeSetReq.ts`, nên `svelte-check` lúc đó đỏ 4 lỗi, trái với dòng Kiểm. Đã sinh lại: 0 lỗi, `cargo test` xong cây vẫn sạch. Chạy lại đủ bộ kiểm, số ca như trên. Không đổi mã Rust.
+- **Còn mở:** `place_id` của cảnh chưa nằm trong hàng Hoàn tác, vì chưa lệnh nào ghi nó. TL đồng ý 29/12: phiếu nào bắt đầu ghi nơi của cảnh thì thêm trường này vào `CalSceneTimeRow`. Phiếu kế: P-E40, P-E63.
 - **Tiêu hao:** 1 phiên; không đo được hạn mức.
 
-**Câu hỏi cho TL:** `place_id` của cảnh không nằm trong hàng Hoàn tác, vì chưa lệnh nào ghi nó. Xóa giờ rồi Hoàn tác sẽ mất nơi; phiếu nào bắt đầu ghi nơi của cảnh thì thêm trường này vào `CalSceneTimeRow`. Đồng ý không?
+**Câu hỏi cho TL:** không còn. Câu về `place_id` đã trả lời 29/12, ghi ở «Còn mở».
