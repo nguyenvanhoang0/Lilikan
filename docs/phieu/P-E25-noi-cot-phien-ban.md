@@ -93,8 +93,11 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
+- [x] Kế hoạch: bỏ, theo [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4
+- [x] Lệnh đọc một mốc `ver_revision_get`
+- [x] Hàm chung khép, ghi, mở lại, Thử lại, Hoàn tác (`version-writer.ts`), thử trên kho giả
+- [ ] Nối vào màn: cầu lệnh, cột ở ray, khung mốc và khung So sánh
+- [ ] Ca đỏ theo Bảng ca trên màn
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
@@ -112,4 +115,21 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng vì gần mốc ngữ cảnh, chưa có gì đổi trên màn.** PR giữ nháp, làm tiếp bằng bước `tiep-tuc`.
+
+- **Đã đọc:** 18/18. Đọc thêm báo cáo mô phỏng #1133, trọn `DocPane.svelte` và nửa đầu `StudioPage.svelte` vì phần nối nằm ở đó.
+- **Đã xong:**
+  - `ver_revision_get` đọc nguyên nội dung một mốc. Không nhận quyền sửa, không tính là mở Doc. Lỗi trùng với năm lệnh `ver_*` kia.
+  - `features/versions/version-writer.ts`: `VersionWriter.run(action)` làm đúng năm bước ở Hợp đồng và trả danh sách mới cùng việc Hoàn tác. `retry()` chỉ có khi chưa biết lệnh đã tới lõi chưa, và gửi đúng yêu cầu đầu.
+- **Kiểm:** `version-writer.test.js` 13/13, năm lần phá thử đều làm ca đỏ đúng chỗ; `pnpm check`, `lint`, `format:check`, `kiem_tra.py`, `kiem_hop_dong.py` đạt. **Chưa chạy xong:** `cargo clippy`, `cargo test`, kiểu TS sinh cho `ver_revision_get`.
+- **Ca đã có:** 1, 3, 4 qua lệnh thật ở adapter; 1 đến 9, 11, 12 ở `version-writer.test.js` trên kho giả. Chưa ca nào thử trên màn; ca 10 chưa làm.
+- **Còn lại, theo thứ tự nên làm:**
+  1. `DocPane`: thêm cách mở `workspace_key: null` cho lượt mở lại, giữ con trỏ cũ. `show()` đã giữ trình soạn khi trùng revision, nhưng tạo v2 thì revision khác mà nội dung giống: cần thêm nhánh đó.
+  2. `StudioPage`: dựng `VersionWriter` cho khung đang giữ quyền. `endSession` là `settle()` rồi `endActiveSession()`; `reopen` là `handover.resume()`. Doc ở cột không phải Doc của khung đang sửa thì báo, không ghi.
+  3. `register.ts` cho màn thật, đổi `id` bản mẫu, chuyển `compareContents` sang tệp của bản mẫu; thêm `ver_*` vào `bridge/commands.ts`.
+  4. `studio-tabs/tabs.ts`: khóa mốc ở `Frame`; sửa `findDoc`, `holdsDoc`, `planFrame`, `rehomeDoc`. Khung mốc, khung So sánh.
+  5. Dòng «Bạn đang viết v2», `versions.spec.js`, nợ hình.
+- **Chạm #1235** ở `StudioPage.svelte` và `lib/workspace/`: bên gộp sau lấy `main`.
+- **Tiêu hao:** một phiên, ngữ cảnh khoảng 150k token; không đọc được % hạn mức.
+
+**Câu hỏi cho TL:** phiên bản trên màn không còn là bản chính, cũng không phải bản đang viết (bản chính vừa đổi ở nơi khác) thì Hợp đồng chưa nói. Đã chọn: không ghi, báo `conflict.stale`, mở lại cho thấy bản đang viết.

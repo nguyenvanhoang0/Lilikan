@@ -395,9 +395,9 @@ export class WritingSession {
   }
 }
 
-// Ghi một điểm và chờ kết quả (dữ liệu tiện ích, xem `sendWithResends`).
-function setResumePoint(
-  commands: SessionCommands,
+// Ghi một điểm và chờ kết quả (dữ liệu tiện ích, xem `sendWithResends`). Lượt ghi phiên bản cũng dùng (P-E25).
+export function setResumePoint(
+  commands: Pick<SessionCommands, "edResumeSet">,
   req: EdResumeSetReq,
 ): Promise<void> {
   return sendWithResends(() => commands.edResumeSet(req));

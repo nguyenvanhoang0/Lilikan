@@ -240,6 +240,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         version::ver_set_main,
         version::ver_restore,
         version::ver_compare,
+        version::ver_revision_get,
         search::search_query,
         search::search_status,
         search::search_target_resolve,
