@@ -20,6 +20,9 @@ struct Participant {
 
 #[derive(Serialize, Deserialize)]
 struct TurnPerson {
+    /// Trống ở nhật ký ghi trước P-M86. ID lượt của bản sao suy từ ID mệnh đề nên cần trường này.
+    #[serde(default)]
+    proposition: Option<Uuid>,
     turn: Uuid,
     role: String,
     reaction: Option<String>,
@@ -145,15 +148,13 @@ fn merge_turn_people(
                 } else {
                     None
                 };
-                Ok((
-                    TurnPerson {
-                        turn: uuid(r, 0)?,
-                        role: r.get(1)?,
-                        reaction: r.get(2)?,
-                        kept,
-                    },
-                    uuid(r, 5)?,
-                ))
+                Ok(TurnPerson {
+                    proposition: Some(uuid(r, 5)?),
+                    turn: uuid(r, 0)?,
+                    role: r.get(1)?,
+                    reaction: r.get(2)?,
+                    kept,
+                })
             },
         )?
         .collect::<Result<Vec<_>, _>>()?;
@@ -163,10 +164,10 @@ fn merge_turn_people(
              AND role_code=?2
              AND subject_id=?3",
     )?;
-    for (row, proposition) in &rows {
+    for row in &rows {
         if let Some(kept) = &row.kept {
             if kept.reaction != row.reaction {
-                review.insert(*proposition);
+                review.extend(row.proposition);
             }
             delete.execute(params![row.turn.as_bytes(), row.role, op.source.as_bytes()])?;
         }
@@ -177,7 +178,7 @@ fn merge_turn_people(
              WHERE subject_id=?1",
         params![op.source.as_bytes(), op.destination.as_bytes()],
     )?;
-    Ok(rows.into_iter().map(|(row, _)| row).collect())
+    Ok(rows)
 }
 
 fn merge_answers(
@@ -437,6 +438,59 @@ fn undo_pins(tx: &Transaction, op: &ProfileMerge, rows: &[Pin]) -> Result<(), Ap
     Ok(())
 }
 
+/// Đổi ID trong nhật ký cho bản sao. Hàng của mệnh đề không được chép ở lại nhật ký gốc.
+/// `None` khi không còn hàng nào, hoặc khi nhật ký cũ không ghi mệnh đề của lượt.
+pub(super) fn remap_log(
+    log: &Value,
+    ids: &dyn Fn(Uuid) -> Option<Uuid>,
+) -> Result<Option<Value>, AppError> {
+    if log.is_null() {
+        return Ok(None);
+    }
+    let mut log = Log::deserialize(log)
+        .map_err(|e| AppError::new("io.unreadable").with_detail(e.to_string()))?;
+    if log.turn_people.iter().any(|row| row.proposition.is_none()) {
+        return Ok(None);
+    }
+    let place = |context: &mut ContextId, proposition: &mut Uuid| {
+        let Some(id) = ids(*proposition) else {
+            return false;
+        };
+        *proposition = id;
+        context.0 = ids(context.0).unwrap_or(context.0);
+        true
+    };
+    log.participants
+        .retain_mut(|row| place(&mut row.context, &mut row.proposition));
+    log.answers
+        .retain_mut(|row| place(&mut row.context, &mut row.proposition));
+    log.pins
+        .retain_mut(|row| place(&mut row.context, &mut row.proposition));
+    log.turn_people.retain_mut(|row| {
+        let Some(id) = row.proposition.and_then(ids) else {
+            return false;
+        };
+        row.turn = package::copied_turn(id, row.turn);
+        row.proposition = Some(id);
+        true
+    });
+    if log.is_empty() {
+        return Ok(None);
+    }
+    serde_json::to_value(log)
+        .map(Some)
+        .map_err(|e| AppError::new("internal.bug").with_detail(e.to_string()))
+}
+
+impl Log {
+    fn is_empty(&self) -> bool {
+        self.participants.is_empty()
+            && self.turn_people.is_empty()
+            && self.answers.is_empty()
+            && self.pins.is_empty()
+    }
+}
+
 impl ProfileMergeHook for PropositionMerge {
     fn part(&self) -> &'static str {
         "m06_prop"
@@ -450,11 +504,7 @@ impl ProfileMergeHook for PropositionMerge {
             answers: merge_answers(tx, op, &mut review)?,
             pins: merge_pins(tx, op)?,
         };
-        let empty = log.participants.is_empty()
-            && log.turn_people.is_empty()
-            && log.answers.is_empty()
-            && log.pins.is_empty();
-        let log = if empty {
+        let log = if log.is_empty() {
             Value::Null
         } else {
             serde_json::to_value(log)
