@@ -80,6 +80,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         configuration::cfg_local_get,
         configuration::cfg_local_set,
         configuration::cfg_scope_get,
+        configuration::cfg_tools_change,
+        configuration::cfg_tools_get,
         backup::vault_folder_relink,
         backup::vault_rebuild_folder,
         jobs::vault_job_status,

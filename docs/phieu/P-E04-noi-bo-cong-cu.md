@@ -68,7 +68,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ cô
 
 ## Tiến độ
 
-- [ ] Hai lệnh và bộ thử adapter
+- [x] Hai lệnh và bộ thử adapter, bản sinh danh mục, tệp ca chung cho Rust
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Nối màn, nút ở trang Truyện
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
@@ -85,7 +85,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ cô
 - [ ] Đổi ở Quyển, «Theo Truyện»; đổi mặc định cho Truyện mới rồi tạo Truyện: Truyện mới theo, Truyện cũ không.
 - [ ] Cấu hình đổi ở nơi khác khi hộp đang mở; hết hạn chờ rồi gửi lại; hoàn tác khi đã đổi tiếp.
 - [ ] Bản sinh của danh mục khớp `danh_muc_ma.toml` (cổng sinh mã của CI).
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** bật, tắt và hoàn tác Timeline trên Windows.
 
@@ -94,3 +94,33 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ cô
 Nhóm Soạn thảo ở Cài đặt; danh mục đủ chức năng (F9).
 
 ## Bàn giao
+
+**Trạng thái:** đang làm. Phần lõi và adapter xong; **chưa viết dòng nào ở `app/`** ngoài tệp sinh. Dừng ở mốc ngữ cảnh khoảng 150k (ước chừng, không đo được). Đã đọc 17/17.
+
+**Đã có**
+
+- `cfg_tools_get`, `cfg_tools_change`: bốn ca ở `src-tauri/src/tests/configuration.rs`, gồm gửi lại `op_id`, hoàn tác hai lần, bốn mã lỗi, và Quyển thiếu Wiki khi Truyện về Viết tự do.
+- `TOOL_CATALOG` sinh ở `types/gen/tool-catalog.ts`, không ở `codes.ts` như phiếu: thêm khối vào `codes.ts` làm `tools/test_generated_ts.py` đỏ, tệp đó ngoài phạm vi.
+- `mau-cong-cu/cfg_tools_cases.json`: 22 ca, `tools_cases.rs` đọc. Đáp án lấy từ lõi rồi rà từng ca.
+
+**Việc còn lại, theo thứ tự**
+
+1. *Phép tính mẫu:* dời `resolve`, `applyEdit` sang tệp chỉ cho cầu mẫu và bản mẫu, sửa tới khi khớp 22 ca. Khác hiện nay: mô-đun gốc bật kèm có dấu tự chỉnh; Quyển bật lại Wiki không kéo Quan hệ về.
+2. *Cầu:* thêm hai lệnh vào `WritingCommands`, `TAURI_COMMANDS`, `sample-commands.ts`. `cfgScopeGet` mẫu đang trả tập cứng, phải đọc cùng trạng thái.
+3. *`ToolsetPage`:* nhận trạng thái và bản xem trước từ ngoài thay cho `statesOf`, `previewEdit`. Thứ tự hàng theo A22 (`MODULE_IDS` ở `sample.ts`), không theo bản sinh.
+4. *Nối:* `register.ts`, đổi ID bản mẫu thành `toolset-sample`, nút ở `LibraryPage` (cả khi Kệ trống), `features.invalidate()`. `PendingOp` ở `ideas/pending-op.ts` có sẵn cách giữ `op_id`, nhưng coi `internal.bug` là chưa rõ kết quả.
+5. Ca đỏ Node và Playwright, ảnh, nợ hình.
+
+**Bẫy đã gặp:** ở Quyển, `configuration.missing_dependencies` của `cfg_tools_get` **không** nêu Wiki thiếu khi Quyển ghim Quan hệ và Truyện về Viết tự do (ca `volume_keeps_relations_when_the_story_goes_free`); chỉ kết quả của `cfg_tools_change` nêu.
+
+**Còn mở:** gọi hàm xét lại của P-A84 (#1226 chưa gộp); bên gộp sau nối, chỗ nối có chú thích ở `cfg_tools_change`.
+
+**Câu hỏi cho TL**
+
+1. Quyết định 25/12 ở P-B84 ghi Quyển tắt Quan hệ thì Wiki ở Quyển cũng tắt, và Quyển bật lại Wiki thì Quan hệ bật Cơ bản. Lõi sau P-C25 cho kết quả **ngược** ở cả hai (ca `volume_turns_off_relations_the_story_chose`, `volume_turns_wiki_back_on`). Đã theo lõi. Giữ vậy?
+2. Ở phạm vi Quyển, hàng Quan hệ có cần ghi «còn thiếu Wiki» khi chỉ mở xem không? Đề xuất suy từ `requires` của `TOOL_CATALOG`.
+3. Giữ `tool-catalog.ts` riêng, hay dời vào `codes.ts` và sửa bộ thử công cụ?
+
+**Máy phiên này:** Chromium chỉ có ở `/opt/pw-browsers/chromium`; `setup_env.sh` tải bản khác bị chặn.
+
+**Tiêu hao:** 1 phiên; không đọc được % hạn mức.

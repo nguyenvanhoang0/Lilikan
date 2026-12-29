@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 04ce51ac5e9772815b67103b80978e469748f993acd717e9b4c04ff75c18ddf0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4f974bc3a50061aff46c1a7007680fbcdb80fe876d0f4ab636fc3b794db227e3
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -18,6 +18,10 @@ import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
 import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
 import type { CfgScopeGetReq } from "../../types/gen/CfgScopeGetReq";
 import type { CfgScopeGetRes } from "../../types/gen/CfgScopeGetRes";
+import type { CfgToolsChangeReq } from "../../types/gen/CfgToolsChangeReq";
+import type { CfgToolsChangeRes } from "../../types/gen/CfgToolsChangeRes";
+import type { CfgToolsGetReq } from "../../types/gen/CfgToolsGetReq";
+import type { CfgToolsGetRes } from "../../types/gen/CfgToolsGetRes";
 import type { EdCheckDismissalAddReq } from "../../types/gen/EdCheckDismissalAddReq";
 import type { EdCheckDismissalAddRes } from "../../types/gen/EdCheckDismissalAddRes";
 import type { EdCheckDismissalListReq } from "../../types/gen/EdCheckDismissalListReq";
@@ -451,6 +455,14 @@ export function cfgModuleSet(req: CfgModuleSetReq): Promise<CfgModuleSetRes> {
 
 export function cfgScopeGet(req: CfgScopeGetReq): Promise<CfgScopeGetRes> {
   return invoke<CfgScopeGetRes>("cfg_scope_get", { req }).catch(throwAppError);
+}
+
+export function cfgToolsChange(req: CfgToolsChangeReq): Promise<CfgToolsChangeRes> {
+  return invoke<CfgToolsChangeRes>("cfg_tools_change", { req }).catch(throwAppError);
+}
+
+export function cfgToolsGet(req: CfgToolsGetReq): Promise<CfgToolsGetRes> {
+  return invoke<CfgToolsGetRes>("cfg_tools_get", { req }).catch(throwAppError);
 }
 
 export function edCheckDismissalAdd(req: EdCheckDismissalAddReq): Promise<EdCheckDismissalAddRes> {
