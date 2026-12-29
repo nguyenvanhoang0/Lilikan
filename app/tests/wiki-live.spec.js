@@ -405,6 +405,16 @@ for (const changeVault of [true, false]) {
   );
 }
 
+// Hàng của danh sách cũng mang tóm tắt này: chờ tiêu đề trang hồ sơ rồi mới tìm, và chỉ tìm trong trang đó.
+async function profileShown(page, title) {
+  await expect(
+    page.getByRole("heading", { level: 1, name: title, exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Tổng quan" }).getByText("Tóm tắt riêng"),
+  ).toBeVisible();
+}
+
 // B1: 500 hồ sơ trong bộ lọc, chỉ 24 hàng của trang giao diện được dựng.
 test("B1 restores a partial list and its retry until the refresh succeeds", async ({
   page,
@@ -421,8 +431,9 @@ test("B1 restores a partial list and its retry until the refresh succeeds", asyn
   const first = rows(page).first();
   const opened = await first.getAttribute("data-profile-id");
   const top = (await first.boundingBox()).y;
+  const title = await first.locator("[data-profile-name]").innerText();
   await first.click();
-  await expect(page.getByText("Tóm tắt riêng")).toBeVisible();
+  await profileShown(page, title);
   await button(page, "Quay lại").click();
   await expect
     .poll(() => ipc.held())
@@ -449,8 +460,10 @@ test("B1 retains a complete list after a partial refresh fails", async ({
     faults: [{ command: list, callNumber: 4, code: "db.busy" }],
   });
   await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();
-  await rows(page).first().click();
-  await expect(page.getByText("Tóm tắt riêng")).toBeVisible();
+  const first = rows(page).first();
+  const title = await first.locator("[data-profile-name]").innerText();
+  await first.click();
+  await profileShown(page, title);
   await button(page, "Quay lại").click();
   await expect(button(page, "Thử lại")).toBeVisible();
   await expect(page.getByText("501 hồ sơ", { exact: true })).toBeVisible();

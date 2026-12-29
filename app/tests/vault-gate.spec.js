@@ -16,6 +16,9 @@ const folder = (vault_folder, folder_exists = true) => ({
 });
 const error = (code, retry) => ({ code, retry, detail: null, fields: null });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
+// Tab Wiki đứng trước nên phải chọn Ý tưởng thì màn đó mới đọc bộ lọc Truyện.
+const openIdeas = (page) =>
+  page.getByRole("tab", { name: "Ý tưởng", exact: true }).click();
 
 async function start(
   page,
@@ -51,6 +54,17 @@ async function start(
       const incident = { reloaded: 0, previous_outcome: "clean" };
       let mostRecentAttempt = lastAttempt;
       let workspaceFolder = null;
+      // Lõi luôn trả thư mục của kho vừa mở; thiếu trường này thì dải tab của Thư viện không dựng được.
+      const withFolder = (result) =>
+        result.status === "opened"
+          ? {
+              ...result,
+              vault_status: {
+                ...result.vault_status,
+                vault_folder: mostRecentAttempt?.vault_folder ?? null,
+              },
+            }
+          : result;
       window.isTauri = true;
       window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
       window.__TAURI_INTERNALS__ = {
@@ -77,7 +91,7 @@ async function start(
                   vault_folder: picked,
                   folder_exists: true,
                 };
-                return results[1];
+                return withFolder(results[1]);
               }
               const result = results[index];
               if (!result) throw new Error("Unexpected vault open");
@@ -94,7 +108,7 @@ async function start(
               if (result.status === "opened") {
                 workspaceFolder = mostRecentAttempt?.vault_folder ?? null;
               }
-              return result;
+              return withFolder(result);
             }
             case "vault_folder_pick":
               window.folderRequests.push("pick");
@@ -567,6 +581,7 @@ test("B36 4c owns the open attempt while the picker is pending", async ({
   await expect
     .poll(() => page.evaluate(() => window.libraryFolders))
     .toEqual([other]);
+  await openIdeas(page);
   await expect
     .poll(() => page.evaluate(() => window.ideaScopeReads))
     .toEqual([other]);
@@ -651,6 +666,7 @@ test("B36 4c keeps writing in the open workspace (regression)", async ({
   await expect
     .poll(() => page.evaluate(() => window.libraryFolders))
     .toEqual([attempted]);
+  await openIdeas(page);
   await expect
     .poll(() => page.evaluate(() => window.ideaScopeReads))
     .toEqual([attempted]);
