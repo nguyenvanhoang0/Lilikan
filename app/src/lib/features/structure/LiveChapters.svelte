@@ -1,20 +1,32 @@
 <!-- Danh sách Chương của trang Truyện và trang Quyển trên kho thật (phiếu P-E02). `App.svelte` đưa thành phần này vào
      hai trang của Thư viện; trang giữ dữ liệu, ô tên và liên kết, ở đây chỉ dời Chương. -->
 <script lang="ts">
-  import { onMount, untrack, type Snippet } from "svelte";
+  import { onMount, tick, untrack, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { navigate } from "../../../app/router";
   import { currentToast, showToast } from "../../shell/toast";
   import { t } from "../../i18n/translate";
+  import type { ScopeFeatures } from "../../bridge/scope-features";
+  import Button from "../../ui/basic/Button.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { ContextId } from "../../types/gen/ContextId";
   import type { DocId } from "../../types/gen/DocId";
+  import type { LibChaptersMoveReq } from "../../types/gen/LibChaptersMoveReq";
+  import type { LibChaptersMoveRes } from "../../types/gen/LibChaptersMoveRes";
+  import type { LibProgressConfirmReq } from "../../types/gen/LibProgressConfirmReq";
   import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import ChapterPanel from "./ChapterPanel.svelte";
+  import GatherDialog from "./GatherDialog.svelte";
+  import { volumeLabel } from "./labels";
+  import { gatherSession } from "./live-gather";
+  import { stageFields, stageSession } from "./live-stages";
+  import type { StageCommand } from "./stages";
+  import { offerUndo } from "./undo-toast";
   import {
     moveSession,
     samePlaces,
@@ -24,6 +36,7 @@
   } from "./live-moves";
   import type {
     ChapterKind,
+    MoveDone,
     MoveOutcome,
     MoveRequest,
     Structure,
@@ -52,12 +65,21 @@
       chapterId: ChapterId,
       to: ChapterSpot,
     ): Promise<unknown>;
+    moveChapters(req: LibChaptersMoveReq): Promise<LibChaptersMoveRes>;
+    undoMoveChapters(opId: OpId, moveOpId: OpId): Promise<unknown>;
+    confirmStage(req: LibProgressConfirmReq): Promise<unknown>;
+    undoStage(progressId: string): Promise<unknown>;
   }
 
   interface Props {
     story: StoryRead["story"];
     chapters: Chapter[];
+    stamp: string | null;
+    stages: StoryRead["stages"];
+    stages_error: unknown;
     library: LibraryCommands;
+    // Đọc `lib.pub` theo Quyển hoặc Truyện của danh sách.
+    features: Pick<ScopeFeatures, "isEnabled">;
     // `null`: Chương ngoài Quyển ở trang Truyện, chỉ có Mở và Dời.
     volumeId: VolumeId | null;
     label: string;
@@ -69,12 +91,18 @@
     show: (read: StoryRead) => void;
     refresh: () => Promise<void>;
     focusHeading: () => void;
+    // Tiêu đề khối Chương ngoài Quyển, để nút Gom nằm cùng hàng (A21 mục 2).
+    heading?: Snippet;
   }
 
   let {
     library,
+    features,
     story,
     chapters,
+    stamp,
+    stages,
+    stages_error,
     volumeId,
     label,
     empty,
@@ -85,37 +113,51 @@
     show,
     refresh,
     focusHeading,
+    heading,
   }: Props = $props();
 
-  // Lệnh chưa trả cách đánh số của loại Chương. Chỉ tính trước được khi mọi Chương cùng loại và số của lõi là một
-  // dãy liền; không thì không cho dời, để bước xem trước không ghi số sai.
+  // Có cách đánh số của các loại thì tính trước được mọi Chương. Đọc nhãn lỗi thì chỉ tính được khi mọi Chương cùng
+  // loại và số của lõi là một dãy liền; không thì không cho dời, để bước xem trước không ghi số sai.
   const predictable = $derived(
-    chapters.every(
-      (item, index) =>
-        item.kind_id === chapters[0]?.kind_id && item.chapter_no === index + 1,
-    ),
+    stages !== null ||
+      chapters.every(
+        (item, index) =>
+          item.kind_id === chapters[0]?.kind_id &&
+          item.chapter_no === index + 1,
+      ),
   );
-  const kinds = $derived<ChapterKind[]>([
-    {
-      kind_id: chapters[0]?.kind_id ?? "",
-      name: t("structure.chapter.kind"),
-      counts_in_order: true,
-      numbering: "main_seq",
-    },
-  ]);
+  const kinds = $derived<ChapterKind[]>(
+    stages?.kinds.map((kind) => ({
+      ...kind,
+      numbering: kind.numbering as ChapterKind["numbering"],
+    })) ?? [
+      {
+        kind_id: chapters[0]?.kind_id ?? "",
+        name: t("structure.chapter.kind"),
+        counts_in_order: true,
+        numbering: "main_seq",
+      },
+    ],
+  );
+  const stagesOf = $derived(
+    new Map(stages?.chapters.map((item) => [item.chapter_id, item])),
+  );
   const numbers = $derived(
     new Map(chapters.map((item) => [item.chapter_id, item.chapter_no])),
   );
 
   // Đổi mỗi khi vị trí kể đổi, không đổi khi chỉ sửa tên.
   let places: readonly Placed[] = [];
+  let placesStamp: string | null = null;
   let placesRev = 0;
   const rev = $derived.by(() => {
     const next = chapters.map(({ chapter_id, volume_id }) => ({
       chapter_id,
       volume_id,
     }));
-    if (!samePlaces(places, next)) placesRev += 1;
+    // Dấu của lõi còn đổi khi Chương rời đi rồi về đúng chỗ.
+    if (stamp !== placesStamp || !samePlaces(places, next)) placesRev += 1;
+    placesStamp = stamp;
     places = next;
     return placesRev;
   });
@@ -145,12 +187,12 @@
       doc_id: item.doc_id,
       word_count: null,
       note: "",
-      revisions: [],
-      progress: [],
+      ...stageFields(stagesOf.get(item.chapter_id)),
       reader_marks: 0,
     })),
     kinds,
-    marks_read: false,
+    progress_read: stages !== null,
+    reader_marks_read: false,
     empty_volume_id:
       blankVolumes.find((item) => !withDrafts.has(item.volume_id))?.volume_id ??
       null,
@@ -218,6 +260,138 @@
     });
   }
 
+  function newGather() {
+    const home = {
+      story_id: story.story.story_id,
+      context_id: story.context_id,
+    };
+    const commands = library;
+    return gatherSession({
+      read,
+      show,
+      refresh,
+      moveChapters: (batch) =>
+        commands.moveChapters({ ...home, ...batch, moves: [...batch.moves] }),
+      undoMoveChapters: (opId, moveOpId) =>
+        commands.undoMoveChapters(opId, moveOpId),
+    });
+  }
+
+  // Theo giá trị, để lượt đọc lại Truyện không đọc lại tính năng. Chưa biết thì coi là bật: hai nhãn đăng mờ.
+  const storyId = $derived(story.story.story_id);
+  let pubEnabled = $state(true);
+  $effect(() => {
+    let active = true;
+    pubEnabled = true;
+    features
+      .isEnabled(
+        volumeId === null
+          ? { kind: "story", id: storyId }
+          : { kind: "volume", id: volumeId },
+        "lib.pub",
+      )
+      .then(
+        (enabled) => {
+          if (active) pubEnabled = enabled;
+        },
+        () => undefined,
+      );
+    return () => (active = false);
+  });
+
+  function stageCommands() {
+    const commands = library;
+    return stageSession(
+      {
+        read,
+        show,
+        refresh,
+        confirmStage: (req) => commands.confirmStage(req),
+        undoStage: (progressId) => commands.undoStage(progressId),
+      },
+      story.context_id,
+    );
+  }
+
+  async function setStage(
+    id: ChapterId,
+    commands: readonly StageCommand[],
+  ): Promise<void> {
+    const { confirm } = stageCommands();
+    const language = stagesOf.get(id)?.language_tag;
+    for (const command of commands)
+      if (command.kind === "confirm" && language)
+        await confirm(id, language, command);
+  }
+
+  let gathering = $state(false);
+  let gatherSlot = $state<HTMLSpanElement>();
+  let gather = untrack(newGather);
+  let gatherResult: MoveOutcome["kind"] | null = null;
+
+  async function openGather(): Promise<void> {
+    gather = newGather();
+    gatherResult = null;
+    withDrafts.clear();
+    gathering = true;
+    await tick();
+    void readDrafts();
+  }
+
+  async function moveGathered(request: MoveRequest): Promise<MoveOutcome> {
+    if (request.expected_rev !== rev || stamp === null)
+      return { kind: "stale" };
+    const readAgain = refresh;
+    const outcome = await gather(request, stamp);
+    gatherResult = outcome.kind;
+    if (outcome.kind === "stale") void readDrafts();
+    if (outcome.kind === "failed" && !mounted) void readAgain();
+    return outcome;
+  }
+
+  // Lượt gom lỗi có thể đã ghi, nên đóng hộp thì đọc lại.
+  function gatherClosed(): void {
+    gathering = false;
+    if (gatherResult === "failed") void refresh();
+  }
+
+  // Còn gom tiếp được thì về nút Gom, không thì về tiêu đề khối.
+  async function focusGather(): Promise<void> {
+    await tick();
+    if (!mounted) return;
+    const button = gatherSlot?.querySelector("button");
+    if (button && !button.disabled) button.focus();
+    else focusHeading();
+  }
+
+  function gathered(
+    outcome: MoveDone,
+    { count, volume: chosen }: { count: number; volume: string },
+  ): void {
+    const reused = outcome.reused_volume_id;
+    const known =
+      reused !== undefined &&
+      story.volumes.some((item) => item.volume_id === reused);
+    const volume =
+      reused === undefined
+        ? chosen
+        : known
+          ? volumeLabel(structure, reused)
+          : t("structure.volume.reused");
+    void focusGather();
+    offerUndo(
+      outcome,
+      t("structure.toast.gathered", { count, volume }),
+      (undone) =>
+        undone === "volume_removed"
+          ? t("structure.toast.gather_undone_new", { volume })
+          : undone === "volume_kept"
+            ? t("structure.toast.gather_undone_kept", { volume })
+            : t("structure.toast.gather_undone"),
+      focusGather,
+    );
+  }
+
   let session = untrack(newSession);
   let result: MoveOutcome["kind"] | null = null;
   let mounted = true;
@@ -242,6 +416,31 @@
   }
 </script>
 
+{#if heading}
+  <div class="head">
+    {@render heading()}
+    {#if chapters.some((item) => item.volume_id === null)}
+      <span bind:this={gatherSlot}>
+        <Button
+          label={t("structure.page.gather")}
+          disabled={readOnly || !predictable}
+          onclick={() => void openGather()}
+        />
+      </span>
+    {/if}
+  </div>
+{/if}
+
+{#if stages === null && chapters.some((item) => item.volume_id === volumeId)}
+  <div class="unread">
+    <ErrorState error={stages_error} message={t("structure.stage.unread")} />
+    <Button
+      label={t("ui.basic.error_state.retry")}
+      onclick={() => void refresh()}
+    />
+  </div>
+{/if}
+
 <ChapterPanel
   {structure}
   {volumeId}
@@ -257,8 +456,45 @@
   onmove={move}
   onclosed={() => void closed()}
   onleft={focusHeading}
+  {pubEnabled}
+  onstage={stages === null ? undefined : setStage}
+  onundostage={(before: StructureChapter, progressId: string) =>
+    stageCommands().undo(before, progressId)}
 >
   {#snippet name({ chapter_id }: StructureChapter)}
     {@render title(chapter_id)}
   {/snippet}
 </ChapterPanel>
+
+{#if gathering}
+  <GatherDialog
+    {structure}
+    onmove={moveGathered}
+    onclosed={gatherClosed}
+    ondone={gathered}
+  />
+{/if}
+
+<style>
+  .head,
+  .unread {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .head {
+    margin-block-end: var(--space-3);
+  }
+
+  .head :global(h2) {
+    margin: 0;
+  }
+
+  .unread {
+    justify-content: flex-start;
+    margin-block-end: var(--space-2);
+  }
+</style>

@@ -1259,7 +1259,7 @@
 
 <!-- Trang Truyện và trang Quyển thuộc Thư viện, danh sách dời được thuộc cấu trúc: hai thư mục chỉ gặp nhau ở đây. -->
 {#snippet chapterList(block: ChapterBlock)}
-  <LiveChapters {library} {...block} />
+  <LiveChapters {library} features={scopeFeatures} {...block} />
 {/snippet}
 
 {#snippet page()}

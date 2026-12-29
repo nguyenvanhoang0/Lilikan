@@ -4,6 +4,7 @@ import { newOpId } from "../../bridge/commands";
 import { isAppError } from "../../bridge/gen/commands";
 import type { Chapter } from "../../types/gen/Chapter";
 import type { ChapterId } from "../../types/gen/ChapterId";
+import type { LibChapterStagesGetRes } from "../../types/gen/LibChapterStagesGetRes";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { OpId } from "../../types/gen/OpId";
@@ -14,6 +15,11 @@ export interface StoryRead {
   readonly story: LibStoryGetRes;
   // Mọi Chương của Truyện theo thứ tự kể.
   readonly chapters: Chapter[];
+  // Dấu thứ tự kể đọc cùng lượt; đổi đúng khi vị trí kể đổi.
+  readonly stamp: string | null;
+  // Trống khi chưa đọc được, kèm lỗi (phiếu P-E11).
+  readonly stages: LibChapterStagesGetRes | null;
+  readonly stages_error: unknown;
 }
 
 // `before_chapter_id`: Chương đứng ngay sau, `null` là cuối Truyện.
@@ -69,7 +75,7 @@ const sameSpot = (left: ChapterSpot | null, right: ChapterSpot): boolean =>
   left.before_chapter_id === right.before_chapter_id;
 
 // Lõi từ chối trước khi ghi. Lỗi khác, kể cả hết hạn chờ, thì chưa biết đã ghi hay chưa.
-const surelyUnwritten = (error: unknown): boolean =>
+export const surelyUnwritten = (error: unknown): boolean =>
   isAppError(error) &&
   !error.retry &&
   /^(?:input|notfound|conflict)\./u.test(error.code);

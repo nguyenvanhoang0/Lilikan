@@ -72,7 +72,8 @@ function chapter(
   const doc_id = extra.doc_id ?? (sampleId(3, index) as DocId);
   const revisions = Array.from({ length: extra.latest ?? 0 }, (_, no) => ({
     revision_id: sampleId(4, index * 100 + no + 1),
-    revision_no: no + 1,
+    // Mỗi bản cách nhau một ngày.
+    saved_utc_ms: Date.UTC(2026, 9, 1 + no, 5),
   }));
   const marked = revisions[(extra.marked ?? extra.latest ?? 0) - 1];
   const milestone = stage !== "planned" && stage !== "writing";
@@ -205,7 +206,8 @@ function initial(situation: ViewState): Structure {
     story_title: STORY?.title ?? "",
     branch_title: "nhánh chính",
     kinds: KINDS,
-    marks_read: true,
+    progress_read: true,
+    reader_marks_read: true,
     empty_volume_id: null,
   };
   if (situation === "first")

@@ -77,6 +77,11 @@
   ondone={(outcome: MoveDone) => ondone(outcome, sent)}
 >
   {#snippet preview()}
-    <MovePreview {plan} kinds={seen.kinds} marksRead={seen.marks_read} />
+    <MovePreview
+      {plan}
+      kinds={seen.kinds}
+      progressRead={seen.progress_read}
+      readerMarksRead={seen.reader_marks_read}
+    />
   {/snippet}
 </MoveSteps>

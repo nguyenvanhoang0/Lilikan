@@ -123,6 +123,7 @@
           name: chapterName,
           open: (docId) => openChapter(docId),
           focusHeading: () => outsideHeading?.focus(),
+          heading: outsideTitle,
         },
   );
 
@@ -325,6 +326,12 @@
   {/if}
 {/snippet}
 
+{#snippet outsideTitle()}
+  <h2 id="story-outside" tabindex="-1" bind:this={outsideHeading}>
+    {t("library.story.outside_volume")}
+  </h2>
+{/snippet}
+
 <article class="story">
   <a class="back" href={libraryHref} bind:this={backLink}>
     {t("library.story.back")}
@@ -405,12 +412,10 @@
     </header>
 
     <section aria-labelledby="story-outside">
-      <h2 id="story-outside" tabindex="-1" bind:this={outsideHeading}>
-        {t("library.story.outside_volume")}
-      </h2>
       {#if chapterList && block}
         {@render chapterList(block)}
       {:else}
+        {@render outsideTitle()}
         <ChapterList
           chapters={groups.get(null) ?? []}
           empty={t("library.story.outside_volume_empty")}

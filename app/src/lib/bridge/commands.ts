@@ -30,7 +30,12 @@ import {
   libChapterCreate,
   libChapterList,
   libChapterMove,
+  libChapterStagesGet,
   libChapterUpdate,
+  libProgressUndo,
+  libProgressConfirm,
+  libChaptersMove,
+  libChaptersMoveUndo,
   libDocPlaceGet,
   libDraftList,
   libDraftMove,
@@ -106,6 +111,11 @@ export interface WritingCommands {
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
   readonly libChapterMove: typeof libChapterMove;
+  readonly libChapterStagesGet: typeof libChapterStagesGet;
+  readonly libChaptersMove: typeof libChaptersMove;
+  readonly libChaptersMoveUndo: typeof libChaptersMoveUndo;
+  readonly libProgressConfirm: typeof libProgressConfirm;
+  readonly libProgressUndo: typeof libProgressUndo;
   readonly jourGoalList: typeof jourGoalList;
   readonly jourGoalProgressGet: typeof jourGoalProgressGet;
   readonly jourGoalCreate: typeof jourGoalCreate;
@@ -176,6 +186,11 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libStoryCreate,
   libChapterList,
   libChapterMove,
+  libChapterStagesGet,
+  libChaptersMove,
+  libChaptersMoveUndo,
+  libProgressConfirm,
+  libProgressUndo,
   jourGoalList,
   jourGoalProgressGet,
   jourGoalCreate,
