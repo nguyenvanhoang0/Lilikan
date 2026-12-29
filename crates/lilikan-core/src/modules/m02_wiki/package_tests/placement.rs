@@ -11,10 +11,11 @@ use crate::{
     foundation::n2_library::{
         LibVolumeCreateReq, LibVolumeDeleteReq, LibVolumeUpdateReq, VolumeDeleteMode,
         VolumeLifecycleHook, lib_volume_create, lib_volume_delete_with_hooks, lib_volume_update,
+        undo_volume_delete,
     },
     modules::m02_wiki::WikiVolumeLifecycle,
 };
-use ImportDecision::{Copy, KeepLocal};
+use ImportDecision::{Copy, KeepLocal, TakeIncoming};
 
 const HOOKS: &[&dyn VolumeLifecycleHook] = &[&WikiVolumeLifecycle];
 
@@ -66,15 +67,17 @@ fn place(f: &Fixture, id: Uuid, at: Option<VolumeId>) {
     place_profile(&f.vault, OpId::new(), id, at, 3).unwrap();
 }
 
-fn delete(f: &Fixture, s: Uuid, volume_id: VolumeId, mode: VolumeDeleteMode) {
+fn delete(f: &Fixture, s: Uuid, volume_id: VolumeId, mode: VolumeDeleteMode) -> OpId {
+    let op_id = OpId::new();
     let request = LibVolumeDeleteReq {
-        op_id: OpId::new(),
+        op_id,
         story_id: StoryId(s),
         volume_id,
         context_id: None,
         mode: Some(mode),
     };
     lib_volume_delete_with_hooks(&f.vault, request, 4, HOOKS).unwrap();
+    op_id
 }
 
 fn volume_of(f: &Fixture, story: Uuid, title: &str) -> Option<VolumeId> {
@@ -127,7 +130,7 @@ fn backup_and_import_keep_the_volume() {
 
 #[test]
 fn another_volume_on_this_machine_is_a_difference() {
-    // Ca 16: hai máy đặt khác Quyển. Vế «Lấy bản gói» thuộc P-M88.
+    // Ca 16: hai máy đặt khác Quyển. Rồi giữ hoặc lấy.
     let (source, s, [one, two]) = market();
     let path = source.capture(s, &WikiCodec);
     let here = Fixture::restore(&path, &WikiCodec).unwrap();
@@ -140,6 +143,43 @@ fn another_volume_on_this_machine_is_a_difference() {
     }
     place(&here, H, Some(two));
     assert!(!differs(&here, &path));
+
+    // Vế «Lấy bản gói» (P-M88): chỗ xếp theo gói, kể cả khi gói không xếp Quyển nào.
+    for local in [Some(one), None] {
+        place(&here, H, local);
+        here.import(&path, Some(TakeIncoming)).unwrap();
+        assert_eq!(volume_of(&here, s, "Chợ Nổi"), Some(two));
+        assert!(!differs(&here, &path));
+    }
+    place(&source, H, None);
+    let path = source.capture(s, &WikiCodec);
+    assert!(differs(&here, &path));
+    here.import(&path, Some(TakeIncoming)).unwrap();
+    assert_eq!(volume_of(&here, s, "Chợ Nổi"), None);
+    assert!(!differs(&here, &path));
+}
+
+// P-M88: lấy bản gói cũng là một lượt dời, nên hoàn tác xóa Quyển không kéo hồ sơ về nữa.
+#[test]
+fn undoing_a_volume_deletion_respects_a_taken_place() {
+    let (source, s, [one, two]) = market();
+    let in_two = source.capture(s, &WikiCodec);
+    place(&source, H, Some(one));
+    let in_one = source.capture(s, &WikiCodec);
+    place(&source, H, None);
+    let unplaced = source.capture(s, &WikiCodec);
+    for moved in [true, false] {
+        let here = Fixture::restore(&in_two, &WikiCodec).unwrap();
+        let deletion = delete(&here, s, two, VolumeDeleteMode::MoveToStory);
+        if moved {
+            here.import(&in_one, Some(TakeIncoming)).unwrap();
+        }
+        here.import(&unplaced, Some(TakeIncoming)).unwrap();
+        assert_eq!(volume_of(&here, s, "Chợ Nổi"), None);
+        undo_volume_delete(&here.vault, OpId::new(), deletion, 5, HOOKS).unwrap();
+        let expected = if moved { None } else { Some(two) };
+        assert_eq!(volume_of(&here, s, "Chợ Nổi"), expected);
+    }
 }
 
 #[test]

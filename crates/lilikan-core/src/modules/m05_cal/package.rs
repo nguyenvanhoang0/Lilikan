@@ -17,7 +17,7 @@ use uuid::Uuid;
 use super::{CALENDAR_KIND, Result, events::EVENT_KIND};
 use crate::foundation::n1_vault::{
     import::{ImportComparison, ImportLoadContext, ImportMetadata},
-    package::{ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
+    package::{IncomingSupport, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
 };
 use records::{LINE, ORDER, ORIGIN, Record, SCENE_TIME};
 
@@ -98,8 +98,15 @@ impl RestoreCodec for CalendarPackageCodec {
         })
     }
 
-    fn supports_incoming(&self, kind: &str) -> bool {
-        KINDS.contains(&kind)
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        record: &Value,
+        _: &[Value],
+    ) -> Result<IncomingSupport> {
+        Ok(IncomingSupport::for_kind(
+            KINDS.iter().any(|kind| record["kind"] == *kind),
+        ))
     }
 
     fn reference_targets(&self, record: &Value) -> &'static [(&'static str, &'static str)] {

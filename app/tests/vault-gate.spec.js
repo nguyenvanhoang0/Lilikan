@@ -32,6 +32,7 @@ async function start(
     revealRace = false,
     holdIncident = false,
     lookupError = null,
+    pickerErrors = [],
     resumePoint = null,
   } = {},
 ) {
@@ -45,6 +46,7 @@ async function start(
       revealRace,
       holdIncident,
       lookupError,
+      pickerErrors,
       resumePoint,
     }) => {
       window.vaultRequests = [];
@@ -113,6 +115,7 @@ async function start(
             }
             case "vault_folder_pick":
               window.folderRequests.push("pick");
+              if (pickerErrors.length > 0) throw pickerErrors.shift();
               if (holdPicker) {
                 return new Promise((resolve) => {
                   window.finishVaultPicker = () => resolve(picked);
@@ -171,6 +174,7 @@ async function start(
       revealRace,
       holdIncident,
       lookupError,
+      pickerErrors,
       resumePoint,
     },
   );
@@ -659,7 +663,6 @@ test("B36 4c keeps writing in the open workspace (regression)", async ({
 }) => {
   await start(page, [opened(false)], folder(recent), folder(attempted, false));
   await expect(missingHeading(page)).toBeVisible();
-  await expect(button(page, "Mở kho khác…")).toHaveCount(0);
   await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(libraryHeading(page)).toBeVisible();
@@ -672,6 +675,220 @@ test("B36 4c keeps writing in the open workspace (regression)", async ({
     .toEqual([attempted]);
   expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
 });
+
+// Phiếu P-E76, ca 4: nút Thử lại ở 4c gửi lại cùng op_id và giữ nơi đến; ca 3: 4c hiện đúng một lần.
+test("P-E76 4c retries with the original operation and lands on the resume point", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [opened(false), opened(false), opened(true)],
+    folder(attempted, false),
+    folder(attempted, false),
+  );
+  const retry = button(page, "Thử lại");
+  await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(retry).toBeFocused();
+  // Ổ vẫn vắng thì ở lại 4c, đường dẫn không đổi.
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(() => page.evaluate(() => window.vaultRequests.length))
+    .toBe(2);
+  await expect(missingHeading(page)).toBeVisible();
+  await expect(page.getByText(attempted, { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => window.resumeReads)).toBe(0);
+
+  await retry.click();
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect(missingHeading(page)).toHaveCount(0);
+  const [startup, ...retries] = await page.evaluate(() => window.vaultRequests);
+  expect(startup.vault_folder).toBeNull();
+  const again = { op_id: startup.op_id, vault_folder: attempted };
+  expect(retries).toEqual([again, again]);
+  // Một lượt khởi động đọc điểm Viết tiếp, một lượt của thẻ ở Thư viện (P-E26).
+  await expect.poll(() => page.evaluate(() => window.resumeReads)).toBe(2);
+});
+
+test("P-E76 4c offers retry only when the workspace is open", async ({
+  page,
+}) => {
+  await start(page, [missing], folder(recent), folder(attempted, false));
+  await expect(missingHeading(page)).toBeVisible();
+  await expect(button(page, "Thử lại")).toHaveCount(0);
+});
+
+test("P-E76 4c shows once per launch while the folder stays away", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [opened(false)],
+    folder(attempted, false),
+    folder(attempted, false),
+  );
+  for (let launch = 0; launch < 2; launch += 1) {
+    await button(page, "Để sau, vẫn viết").click();
+    await expect(libraryHeading(page)).toBeVisible();
+    await openIdeas(page);
+    await expect(missingHeading(page)).toHaveCount(0);
+    expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
+    await page.reload();
+  }
+  await expect(missingHeading(page)).toBeVisible();
+});
+
+// Phiếu P-E76, Quyết định TL 29/12 22:00: có hai kho, kho gần nhất vắng thư mục vẫn sang được kho kia.
+test("P-E76 4c opens another vault from the secondary link", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [opened(false), opened(true)],
+    folder(attempted, false),
+    folder(attempted, false),
+    other,
+    { resumePoint: savedResume },
+  );
+  await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Mở kho khác…")).toBeFocused();
+  expect(await page.evaluate(() => window.folderRequests)).toEqual([]);
+  await page.keyboard.press("Enter");
+  // Chọn kho khác từ 4c thì vào Thư viện của kho đó (P-B36).
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.libraryFolders))
+    .toEqual([other]);
+  const [startup, chosen, ...rest] = await page.evaluate(
+    () => window.vaultRequests,
+  );
+  expect(rest).toEqual([]);
+  expect(chosen.vault_folder).toBe(other);
+  expect(chosen.op_id).not.toBe(startup.op_id);
+});
+
+test("P-E76 4c keeps writing after the picker fails or is cancelled", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [opened(false)],
+    folder(attempted, false),
+    folder(attempted, false),
+    null,
+    { pickerErrors: [error("io.permission", false)] },
+  );
+  const pick = button(page, "Mở kho khác…");
+  await pick.press("Enter");
+  await expect(page.getByRole("alert")).toHaveCount(1);
+  await expect(pick).toBeFocused();
+  await pick.press("Enter");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(pick).toBeFocused();
+  await expect(missingHeading(page)).toBeVisible();
+  await expect(page.getByText(attempted, { exact: true })).toBeVisible();
+  await button(page, "Để sau, vẫn viết").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.libraryFolders))
+    .toEqual([attempted]);
+  expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
+});
+
+// Phiếu P-E76, ca 5: màn lỗi chung nêu đúng mã, chỉ mở hộp chọn khi tác giả bấm.
+for (const [code, message] of [
+  [
+    "io.unreadable",
+    "Không đọc được tệp này. Tệp có thể bị hỏng hoặc không phải của Lilikan.",
+  ],
+  [
+    "vault.format_newer",
+    "Gói hoặc kho này do bản Lilikan mới hơn tạo. Cập nhật Lilikan để dùng.",
+  ],
+]) {
+  test(`P-E76 ${code} names the error and offers another vault`, async ({
+    page,
+  }) => {
+    await start(
+      page,
+      [error(code, false), opened(true)],
+      folder(recent),
+      folder(recent),
+      other,
+      { holdPicker: true },
+    );
+    await expect(page.getByRole("alert")).toContainText(message);
+    expect(await page.evaluate(() => window.folderRequests)).toEqual([]);
+    const pick = button(page, "Mở kho khác…");
+    const open = button(page, "Mở kho");
+    await pick.click();
+    await expect
+      .poll(() => page.evaluate(() => window.folderRequests))
+      .toEqual(["pick"]);
+    await expect(open).toHaveAttribute("aria-busy", "true");
+    await page.evaluate(() => window.finishVaultPicker());
+    await expect(libraryHeading(page)).toBeVisible();
+    const [startup, chosen] = await page.evaluate(() => window.vaultRequests);
+    expect(chosen.vault_folder).toBe(other);
+    expect(chosen.op_id).not.toBe(startup.op_id);
+  });
+}
+
+test("P-E76 the generic failure screen reports a picker error and keeps focus", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [error("io.unreadable", false)],
+    folder(recent),
+    folder(recent),
+    null,
+    { pickerErrors: [error("io.permission", false)] },
+  );
+  const alerts = page.getByRole("alert");
+  await expect(alerts).toHaveCount(1);
+  const pick = button(page, "Mở kho khác…");
+  await pick.press("Enter");
+  await expect(alerts).toHaveCount(2);
+  await expect(alerts.nth(1)).toContainText(
+    "Máy không cho phép đọc hoặc ghi tệp này.",
+  );
+  await expect(pick).toBeFocused();
+  // Lượt sau tác giả bấm Hủy: lỗi cũ của hộp chọn không còn, màn giữ nguyên.
+  await pick.press("Enter");
+  await expect(alerts).toHaveCount(1);
+  await expect(alerts).toContainText(
+    "Không đọc được tệp này. Tệp có thể bị hỏng hoặc không phải của Lilikan.",
+  );
+  await expect(pick).toBeFocused();
+  expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
+});
+
+for (const width of [1000, 360]) {
+  test(`P-E76 the generic failure actions fit at ${width} px`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize({ width, height: 600 });
+    await start(page, [error("io.unreadable", false)]);
+    const [first, second, title] = await Promise.all(
+      [
+        button(page, "Mở kho khác…"),
+        button(page, "Mở kho"),
+        page.getByRole("heading", { name: "Chưa mở kho" }),
+      ].map((locator) => locator.boundingBox()),
+    );
+    expect(first).toMatchObject({ x: title.x, height: 32 });
+    expect(second).toMatchObject({ y: first.y, height: 32 });
+    expect(second.x - first.x - first.width).toBe(8);
+    expect(second.x + second.width).toBeLessThanOrEqual(width - 32);
+    expect(await pageWidth(page)).toBe(width);
+    const path = info.outputPath(`vault-failed-${width}.png`);
+    await page.screenshot({ path });
+    await info.attach(`failed-${width}`, { path, contentType: "image/png" });
+  });
+}
 
 for (const [name, result, primary] of [
   ["closed-workspace", missing, "Mở kho khác…"],
@@ -719,6 +936,13 @@ for (const [name, result, primary] of [
         }
       }
       expect(footer.x).toBe(row.x);
+      if (result.status === "opened") {
+        // Liên kết phụ «Mở kho khác…» nối cùng dòng, không tràn ở cửa sổ hẹp.
+        const other = await button(page, "Mở kho khác…").boundingBox();
+        expect(other.y).toBe(footer.y);
+        expect(other.x).toBeGreaterThan(footer.x + footer.width);
+        expect(other.x + other.width).toBeLessThanOrEqual(width - 32);
+      }
       expect(footer.y - row.y - row.height).toBe(18);
       expect(await pageWidth(page)).toBe(width);
       const path = info.outputPath(`vault-missing-${name}-${width}.png`);
