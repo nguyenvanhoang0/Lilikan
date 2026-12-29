@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi Chương đang mở, mọi màn dùng Picker và thẻ việc nền.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #1000, chủ dự án đồng ý 16:34: câu chữ menu ⋯, viền menu của Picker, ba nơi đặt thẻ việc nền.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1000 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1000 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B25](P-B25-editor-go-dinh-dang-dan-hoan-tac.md), [P-B39](P-B39-bo-chon-co-o-loc-nhom-va-chon-nhieu.md), [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md), [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
