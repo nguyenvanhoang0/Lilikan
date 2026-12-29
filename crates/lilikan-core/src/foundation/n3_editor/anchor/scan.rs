@@ -43,6 +43,12 @@ pub struct AnchorSaveNotice<'a> {
     pub now: UtcMs,
 }
 
+/// Neo đã mất trước lượt lưu, có chữ trích vừa trở về đúng vùng của lần gắn `lost`.
+pub struct ReturningAnchor {
+    pub anchor_id: Uuid,
+    pub lost: AnchorBinding,
+}
+
 /// Phần sở hữu neo nhận kết quả trong giao dịch Workspace của lượt lưu.
 pub trait AnchorSaveHook: Send + Sync {
     /// Mã phần sở hữu neo theo danh mục.
@@ -50,6 +56,23 @@ pub trait AnchorSaveHook: Send + Sync {
 
     /// Xét điểm nối có hoạt động ở đích này. Lỗi làm quay lui lượt lưu.
     fn accepts(&self, tx: &Transaction<'_>, target: DocTarget) -> Result<bool, AppError>;
+
+    /// Vai của neo được thử gắn lại khi lượt lưu đưa chữ đã mất về đúng chỗ cũ (P-G03).
+    /// Mặc định không có vai nào: neo đã mất đứng yên tới khi phần sở hữu tự gắn lại.
+    fn returning_roles(&self) -> &'static [&'static str] {
+        &[]
+    }
+
+    /// Chọn neo được gắn trong các neo có chữ vừa trở về. N3 gọi sau khi neo còn chỗ đã dời xong,
+    /// nên vị trí đọc được là vị trí trong bản vừa lưu. Lỗi làm quay lui lượt lưu.
+    fn choose_returning(
+        &self,
+        _tx: &Transaction<'_>,
+        _target: DocTarget,
+        _returning: Vec<ReturningAnchor>,
+    ) -> Result<Vec<ReturningAnchor>, AppError> {
+        Ok(Vec::new())
+    }
 
     /// Cập nhật tham chiếu hoặc ghi dấu mất qua ca dùng của phần sở hữu.
     /// Lỗi làm quay lui cả revision vừa lưu.
@@ -67,25 +90,40 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
     if hooks.is_empty() {
         return Ok(());
     }
-    let anchors = tx
+    let mut anchors = tx
         .prepare(
-            "SELECT a.anchor_id, a.owner_part FROM text_anchors a
+            "SELECT a.anchor_id, a.owner_part, a.anchor_role, b.attachment_code = 'lost'
+             FROM text_anchors a
              JOIN anchor_revisions b ON b.anchor_id = a.anchor_id
                  AND b.binding_no = a.current_binding_no
-             WHERE a.doc_id = ?1 AND a.context_id = ?2 AND b.attachment_code <> 'lost'
+             WHERE a.doc_id = ?1 AND a.context_id = ?2
              ORDER BY a.anchor_id",
         )?
         .query_map(
             params![target.doc_id.to_bytes(), target.context_id.to_bytes()],
-            |row| Ok((Uuid::from_bytes(row.get(0)?), row.get::<_, String>(1)?)),
+            |row| {
+                Ok(Candidate {
+                    anchor_id: Uuid::from_bytes(row.get(0)?),
+                    owner: row.get(1)?,
+                    role: row.get(2)?,
+                    is_lost: row.get(3)?,
+                })
+            },
         )?
         .collect::<Result<Vec<_>, _>>()?;
+    anchors.retain(|anchor| {
+        !anchor.is_lost
+            || hooks.iter().any(|hook| {
+                hook.owner_part() == anchor.owner
+                    && hook.returning_roles().contains(&anchor.role.as_str())
+            })
+    });
 
     let mut active = BTreeMap::new();
     for &hook in hooks {
         let owner = hook.owner_part();
         if !active.contains_key(owner)
-            && anchors.iter().any(|(_, part)| part == owner)
+            && anchors.iter().any(|anchor| anchor.owner == owner)
             && hook.accepts(tx, target)?
         {
             active.insert(owner, hook);
@@ -108,10 +146,26 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
     };
 
     let mut scanned = Vec::new();
-    for (anchor_id, owner) in anchors {
-        if let Some(&hook) = active.get(owner.as_str())
+    let mut returning: BTreeMap<_, Vec<ReturningAnchor>> = BTreeMap::new();
+    for Candidate {
+        anchor_id,
+        owner,
+        is_lost,
+        ..
+    } in anchors
+    {
+        if let Some((&owner, &hook)) = active.get_key_value(owner.as_str())
             && let Some(original) = read_current(tx, anchor_id)?
         {
+            if is_lost {
+                if sources.brings_back(&original)? {
+                    returning.entry(owner).or_default().push(ReturningAnchor {
+                        anchor_id,
+                        lost: original,
+                    });
+                }
+                continue;
+            }
             let outcome = sources.scan(&original)?;
             scanned.push(Scanned {
                 anchor_id,
@@ -154,7 +208,35 @@ pub(in crate::foundation::n3_editor) fn scan_saved_doc(
             },
         )?;
     }
+
+    for (owner, found) in returning {
+        let Some(&hook) = active.get(owner) else {
+            continue;
+        };
+        for ReturningAnchor { anchor_id, lost } in hook.choose_returning(tx, target, found)? {
+            let mut range = lost.range.clone();
+            range.revision_id = revision_id;
+            let binding_no = relink_found(tx, anchor_id, &lost, &range, now)?;
+            hook.apply(
+                tx,
+                &AnchorSaveNotice {
+                    anchor_id,
+                    original: &lost,
+                    change: AnchorSaveChange::Relinked(binding_no),
+                    now,
+                },
+            )?;
+        }
+    }
     Ok(())
+}
+
+/// Neo của Doc cần xét: neo còn chỗ, và neo đã mất thuộc vai được thử lại.
+struct Candidate {
+    anchor_id: Uuid,
+    owner: String,
+    role: String,
+    is_lost: bool,
 }
 
 struct Scanned<'a> {
@@ -286,7 +368,27 @@ impl Sources<'_> {
         })
     }
 
-    /// Đoạn ở bản cũ so với bản vừa lưu; `None` khi một trong hai bản không có đoạn đó.
+    /// Chữ trích của neo đã mất vừa trở về đúng đoạn, đúng vị trí cũ so với bản ngay trước lượt lưu.
+    fn brings_back(&mut self, lost: &AnchorBinding) -> Result<bool, AppError> {
+        let AnchorRange { start, end, .. } = &lost.range;
+        let (Some(parent), Some(excerpt), Ok(offset)) = (
+            self.parent,
+            lost.boundary_excerpt.as_deref(),
+            usize::try_from(start.offset),
+        ) else {
+            return Ok(false);
+        };
+        if excerpt.is_empty() || start.paragraph_id != end.paragraph_id {
+            return Ok(false);
+        }
+        let excerpt: Vec<_> = excerpt.chars().collect();
+        Ok(self
+            .edit(parent, &start.paragraph_id)?
+            .is_some_and(|edit| edit.brings_back(offset, &excerpt)))
+    }
+
+    /// Đoạn ở bản cũ so với bản vừa lưu. Bản cũ chưa có đoạn đó thì so với đoạn rỗng; `None` khi
+    /// không đọc được bản cũ hoặc bản vừa lưu không có đoạn.
     fn edit(
         &mut self,
         revision_id: Uuid,
@@ -301,14 +403,10 @@ impl Sources<'_> {
                         slot.insert(read_text(self.tx, self.target, revision_id)?)
                     }
                 };
-                let edit = match (
-                    source
-                        .as_ref()
-                        .and_then(|text| text.paragraph(paragraph_id)),
-                    self.next.paragraph(paragraph_id),
-                ) {
-                    (Some(before), Some(after)) => {
+                let edit = match (source, self.next.paragraph(paragraph_id)) {
+                    (Some(source), Some(after)) => {
                         breakpoint!("n3.anchor.compare_paragraph");
+                        let before = source.paragraph(paragraph_id).unwrap_or_default();
                         Some(ParagraphEdit::new(before, after))
                     }
                     _ => None,

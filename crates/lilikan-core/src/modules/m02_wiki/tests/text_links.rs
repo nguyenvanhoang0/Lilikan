@@ -417,7 +417,8 @@ fn typing_inside_the_name_loses_the_link() {
 
 #[test]
 fn relinking_a_lost_place_keeps_its_decision() {
-    // Nghiệm thu P-M93 ca 4, 17, 18, 23: chữ hiện lại không tự gắn; gắn lại dùng quyết định cũ.
+    // Nghiệm thu P-M93 ca 4, 17, 18, 23: gắn lại dùng quyết định cũ. Chữ hiện lại lệch chỗ cũ thì
+    // không tự gắn; đúng chỗ cũ thì theo P-G03.
     let mut case = Case::new();
     let (sau, tu) = (case.profile("Ông Sáu"), case.profile("Bà Tư"));
     let link = case.decide(&word(BODY, "Ông Sáu"), confirm(sau)).unwrap();
@@ -427,8 +428,10 @@ fn relinking_a_lost_place_keeps_its_decision() {
     );
     case.save(&["Bà Tư nhóm bếp."]);
     assert_eq!(case.linked(), []);
-    case.save(&[BODY]);
-    assert_eq!((case.places(), case.list().lost.len()), (vec![], 1));
+    for body in [&format!(" {BODY}"), BODY] {
+        case.save(&[body]);
+        assert_eq!((case.places(), case.list().lost.len()), (vec![], 1));
+    }
 
     // Đang mất thì không đổi được quyết định, kể cả hoàn tác.
     let rows = case.count("wiki_text_links");
@@ -1056,3 +1059,5 @@ fn saves_and_reads_500_links() {
     }
     std::fs::write(std::env::temp_dir().join("p-m93-timing.txt"), report).unwrap();
 }
+
+mod returning;
