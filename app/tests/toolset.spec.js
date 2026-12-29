@@ -81,7 +81,7 @@ test("choose a way of writing, back out of turning Wiki off, then set volume 2 a
   await expect(lines(page)).toHaveText([
     /^Tắt\s*Wiki\.$/,
     /^Tắt\s*Quan hệ và thế giới, vì cần Wiki\.$/,
-    /^Giữ\s*5 hồ sơ Wiki và dữ liệu đã ghi vẫn ở trong Kho/,
+    /^Giữ\s*9 hồ sơ Wiki và dữ liệu đã ghi vẫn ở trong Kho/,
   ]);
   await inDialog(page, "Hủy").click();
   await expect(dialog(page)).toHaveCount(0);
@@ -222,7 +222,7 @@ test("a volume loses its own tool when the story turns the root off", async ({
   await expect(lines(page)).toContainText([
     "Wiki.",
     "Quan hệ và thế giới ở Quyển 2, vì cần Wiki.",
-    "5 hồ sơ Wiki",
+    "9 hồ sơ Wiki",
   ]);
   await apply(page);
   await scope(page, "Quyển 2").click();

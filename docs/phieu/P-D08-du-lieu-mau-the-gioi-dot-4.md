@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mẫu «Mùa gió chướng» ở `app/src/lib/samples/`, giao diện tab Quan hệ (8A-8 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md)).
 - **Bản sửa của** Không có. Phần M3 mà [P-D07](P-D07-du-lieu-mau-dot-4.md) chưa có, vì các phiếu nơi chốn, cấp bậc, kỹ năng, giới tính viết sau. Báo cáo định kì 24/12 03:30 mục 1; chủ dự án đồng ý 08:26 tách phiếu riêng để P-D07 không phải chờ thêm. Sửa 24/12 (TL) theo mô phỏng #749, chủ dự án đồng ý 14:18: phạm vi hai tệp bộ thử giao diện, bảy ca phải sửa, loại quan hệ «nằm trong», ba bảng của giới tính. Sửa 28/12 (TL) theo báo cáo định kì 25/12 07:30, 26/12 15:30, chủ dự án đồng ý 28/12 08:38: thêm phần gia đình; TL thêm thử bốn hồ sơ trên `bf62a3e` và đếm lại các ca phải sửa. Khi mở phiếu, thêm vào Mục lục migration `0005`, `0006` của P-M54, P-M55. Sửa 28/12 (TL) theo mô phỏng #984, chủ dự án đồng ý 28/12 14:00: dạng giá trị giới tính, chiều quan hệ, khoảng hôn nhân, mục lục trỏ DDL mới. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
 
-- **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #984 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #984 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M53](P-M53-cay-noi-chon.md), [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) đã gộp; [P-M54](P-M54-thang-cap-bac.md) đã gộp #752, [P-D07](P-D07-du-lieu-mau-dot-4.md) đã gộp #986) ([P-M55](P-M55-cay-ky-nang.md) đã gộp #1071); **Mở khóa** 8A-8 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -56,14 +56,14 @@ MHT-02. Ngoài miền: nhiều hệ, luật nối hệ, nhánh ngữ cảnh.
 
 ## Tiến độ
 
-- [ ] Dữ liệu năm phần
-- [ ] Bộ thử dữ liệu, Bàn giao
+- [x] Dữ liệu năm phần
+- [x] Bộ thử dữ liệu, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đủ các mục ở Mục tiêu, tên hồ sơ, hệ, bậc, kỹ năng đúng như ghi.
-- [ ] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có, thử ở từng bảng mới; khi hai lần giữ bậc, hoặc hai hàng đã học cùng người và kỹ năng, trùng mốc; khi điều kiện của một kỹ năng trộn «tất cả» với «một trong»; khi điều kiện học khép vòng qua ba kỹ năng; khi «nằm trong» hay cha mẹ khép vòng; khi `rank_id` thuộc hệ khác; khi giá trị `gender` là chữ thay vì ID lựa chọn.
-- [ ] Tên cột từng bảng mới khớp DDL sau migration, kiểm bằng cách **chạy các migration** trong SQLite của Node, không tách câu `CREATE TABLE` (cách đó bỏ sót cột thêm sau).
+- [x] Đủ các mục ở Mục tiêu, tên hồ sơ, hệ, bậc, kỹ năng đúng như ghi.
+- [x] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có, thử ở từng bảng mới; khi hai lần giữ bậc, hoặc hai hàng đã học cùng người và kỹ năng, trùng mốc; khi điều kiện của một kỹ năng trộn «tất cả» với «một trong»; khi điều kiện học khép vòng qua ba kỹ năng; khi «nằm trong» hay cha mẹ khép vòng; khi `rank_id` thuộc hệ khác; khi giá trị `gender` là chữ thay vì ID lựa chọn.
+- [x] Tên cột từng bảng mới khớp DDL sau migration, kiểm bằng cách **chạy các migration** trong SQLite của Node, không tách câu `CREATE TABLE` (cách đó bỏ sót cột thêm sau).
 - [ ] `pnpm` lint, check, test và các lệnh kiểm ở `AGENTS.md` đạt, CI xanh.
 
 ## Không làm
@@ -71,3 +71,17 @@ MHT-02. Ngoài miền: nhiều hệ, luật nối hệ, nhánh ngữ cảnh.
 Lưu sẵn kết quả xưng hô; cầu mẫu cho lệnh; giao diện.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục `bat-dau`, 11/11 mục của phiếu, mô phỏng #984. Đọc thêm ngoài mục lục để khớp cột và giá trị của loại có sẵn: `m03_rel/0001` (phần bậc, kỹ năng), `0004`–`0006`, `m02_wiki/0003`, `m03_rel/catalog.rs` (cờ của loại mẫu), `m02_wiki/catalog.rs` (tên trường và ba lựa chọn giới tính).
+- **Đã xong** `workspace.json` chỉ nối thêm, không đổi dòng cũ: 4 hồ sơ, 3 loại quan hệ (`inside`, `parent`, `spouse`), 6 quan hệ, 1 khoảng (hôn nhân), và mười bảng mới của giới tính, cấp bậc, kỹ năng. Bậc và kỹ năng dùng UUID.
+- **Bộ thử** `workspace-world.test.js`: chạy mọi migration trong SQLite của Node rồi **nạp nguyên văn** các hàng, nên tên cột, kiểu, `CHECK` và chỉ mục duy nhất theo mốc do schema thật kiểm. Tham chiếu, vòng, điều kiện trộn, bậc khác hệ, giới tính ghi bằng chữ kiểm riêng; mỗi ca phá một chỗ và so đúng thông báo lỗi. Cả tệp đỏ khi chưa có dữ liệu.
+- **Ca cũ phải sửa** Đúng mười ca phiếu nêu (hai ca node, tám ca Playwright, đã thấy đỏ trước khi sửa). Thêm **một ca ngoài danh sách**: «P-D07 provides five M3 relations…» đếm cả bảng quan hệ, nên 5 thành 11 quan hệ, 5 thành 6 khoảng, 4 thành 10 quan hệ đang dùng; bỏ chữ «five» ở tên ca. Ca «Enter while composing…» sửa hai chỗ: 3 thành 7, và tìm «Ông» ra thêm «Châu Hải Đông» vì ô tìm bỏ dấu và khớp giữa chữ.
+- **Kiểm** node 518/518; Playwright cả bộ 1.684 ca, lượt đầu đỏ 9: một ca `wiki-edit` đã sửa (dưới), tám ca `scrollbar` vì máy thiếu đúng bản Chromium, chạy lại đều đạt. `check`, `lint`, `format:check`, `clippy`, `kiem_tra.py`, `kiem_hop_dong.py`, ba `check_*.py` đạt. `cargo test`: ba ca `p_c13_round_*` đỏ vì máy chạy bằng root nên tệp chỉ đọc vẫn ghi được; chạy bằng tài khoản thường thì đạt. PR không đổi Rust.
+- **Chỗ lệch bản sao** Không có: phiếu không đổi giao diện, không có phần nợ hình.
+- **Còn mở** Chạm #937 và đợt #1143 ở `app/tests/wiki-browse.spec.js`: bên gộp sau lấy `main`.
+- **Tiêu hao** 1 phiên tự động; không đo được hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Cha Hạnh, Mẹ Hạnh là `parent` của Hạnh: phiếu không nêu biến thể, đã để trống thay vì tự ghi «ruột». Có cần ghi «ruột» không?
+2. Bốn câu tóm tắt của hồ sơ mới do người làm viết, phiếu không cho sẵn. TL xem có hợp truyện mẫu không.
