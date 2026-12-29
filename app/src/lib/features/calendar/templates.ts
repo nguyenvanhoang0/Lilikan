@@ -1,4 +1,5 @@
-// Bốn mẫu lịch của lõi (phiếu P-E22). Chép `m05_cal/templates.json`; `calendar.test.js` so lại hai bên.
+// Bốn mẫu lịch của lõi (phiếu P-E22). Chép `m05_cal/templates.json`; `calendar.test.js` giữ số cố định,
+// phiếu nối lệnh so với lõi thật.
 import type {
   CalendarLevel,
   LeapRule,

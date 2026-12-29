@@ -87,13 +87,14 @@ Nâng cao, khu vực, nơi dùng, sự kiện lặp (đợt sau, xem [Kế hoạ
 
 ## Bàn giao
 
-- **Trạng thái:** chờ duyệt vòng 1, PR #1040. Đã đọc 10/10. Đọc thêm: #1028, `templates.json`, `scene-forms/` (khuôn).
+- **Trạng thái:** đã sửa vòng 1, chờ duyệt vòng 2, PR #1040. Đã đọc 10/10, bước sửa 6/6. Đọc thêm: #1028, `templates.json`, `scene-forms/` (khuôn).
 - **Đã làm:** `#/p/calendar`, `?case=greg`, `?state=`. `calendar.ts` giữ kiểu, việc sửa và phép kiểm chép từ `edit.rs`; `CalendarPage` nhận dữ liệu và hàm qua props, `onedit` trả `FieldError[]` như lõi.
 - **Số đọc:** chạy `from_world_min` của lõi bằng bộ thử tạm, bảy vị trí, bảy lịch.
-- **Kiểm:** `calendar.test.js` 5 ca, so cả bốn mẫu với `templates.json`; `calendar.spec.js` 33 ca. Màn mới nên mã cũ chưa có gì để đỏ; đã làm hỏng mã theo 12 cách, ca tương ứng đều đỏ đúng chỗ (bảng ở thân PR).
-- **Cho phiếu nối lệnh:** thay `sample.ts` và `CalendarSample.svelte`. Lõi chưa có lệnh hoàn tác; mẫu đặt lại cả lịch cũ. Dựng lại từ mẫu cũng cần khôi phục được các bậc cũ.
+- **Sửa vòng 1:** bộ thử ghi sẵn dữ liệu bốn mẫu, không đọc `crates/`. Chữ bị từ chối còn nguyên khi sửa chỗ khác, câu lỗi tính lại theo lịch mới; áp cho cả ô neo. Vị trí có giây đọc như không có. Năm số lẻ còn nhuận thì vẫn hiện hàng nhuận kèm câu (Quyết định TL).
+- **Kiểm:** `calendar.test.js` 6 ca, `calendar.spec.js` 36 ca. Ca đỏ của vòng 1 ở bình luận trên PR.
+- **Cho phiếu nối lệnh:** thay `sample.ts` và `CalendarSample.svelte`. **Phải so `templates.ts` với lõi thật:** bộ thử giao diện giờ chỉ giữ số cố định, `templates.json` đổi thì nó không báo. Lõi chưa có lệnh hoàn tác; mẫu đặt lại cả lịch cũ. Dựng lại từ mẫu cũng cần khôi phục được các bậc cũ.
 - **Ảnh chụp:** đã chụp Sáng, Tối, lỗi, chưa có lịch. API không đính được ảnh vào PR nên ảnh gửi trong phiên làm; ô đó để trống.
-- **Tiêu hao:** 1 phiên, không đo được.
+- **Tiêu hao:** 2 phiên, không đo được.
 
 **Chỗ lệch bản sao**
 
@@ -105,8 +106,10 @@ Nâng cao, khu vực, nơi dùng, sự kiện lặp (đợt sau, xem [Kế hoạ
 | Làn | Chấm ranh giới năm, tháng theo tỉ lệ | Ngày đọc được tại bảy cảnh, cách đều | Không quy đổi trong mẫu; sáu cảnh nằm trong ba ngày sẽ chồng nhau |
 | Con trỏ | Thêm « » | Chỉ ‹ › | Phiếu |
 | Con số | Chữ giữa − và + | Ô gõ được giữa − và + | Phiếu cần lỗi nhập |
+| «Số 1» | Hàng riêng, kèm «Đổi “1” ở Nâng cao» | Gộp vào «Các bậc»: «1 = phút, bậc gốc của lịch» | Mức Cơ bản không đổi được «1»; tên bậc gốc vẫn sửa ngay trên hàng đó |
+| «Đặt lại lịch này» | Có, khi lịch đã chỉnh | Không vẽ | Không thuộc bảy việc của phiếu; «Dựng lại từ mẫu» đưa số về mẫu |
 
 **Câu hỏi cho TL**
 
-1. Đổi năm Gregory thành số lẻ thì hàng nhuận ẩn theo phiếu, nhưng quy tắc nhuận cũ vẫn còn trong lịch và vẫn được tính. Có nên vẫn hiện hàng đó khi lịch đang có nhuận?
-2. Bốn thẻ mẫu là nút bấm là tạo ngay, theo «chọn mẫu là có lịch ngay», nên không dùng `SelectionCards` (ô chọn). Giữ vậy?
+1. Năm 300 ngày bị từ chối, rồi tác giả rút ngắn các tháng cho vừa: ô năm còn «300», hết lỗi, nhưng chỉ lưu khi bấm Enter hoặc rời ô. Giữ vậy, hay tự lưu?
+2. Câu TL chốt ghi «Chọn Không để bỏ», nút trên màn là «Không nhuận». Có đổi câu cho khớp nút?

@@ -33,11 +33,13 @@
     };
   }
 
-  const saved = $derived(textOf(anchor));
+  // Giữ riêng con số, để đổi phần khác của lịch (ví dụ tên) không xóa chữ đang gõ ở đây.
+  const current = $derived(anchor);
+  const saved = $derived(textOf(current));
   // Neo đổi (lưu xong, hoàn tác) thì ô theo giá trị mới.
   let draft = $derived(saved);
   let messages = $derived.by<Partial<Record<Part, string>>>(() => {
-    void anchor;
+    void current;
     return {};
   });
 

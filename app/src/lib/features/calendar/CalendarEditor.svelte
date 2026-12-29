@@ -1,13 +1,15 @@
 <!-- Bảng sửa lịch ở mức Cơ bản (A16 mục 2). Mỗi bậc chỉ có việc lõi nhận: bậc gom đều sửa con số, bậc bảng sửa độ
      dài đoạn và ô nhận phần dư, bậc chia nhỏ và bậc gốc chỉ đọc. -->
 <script lang="ts">
-  import { untrack } from "svelte";
+  import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { FieldError } from "../../types/gen/FieldError";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import AnchorField from "./AnchorField.svelte";
   import {
     allowsLeap,
+    applyEdit,
+    calendarErrors,
     findLevel,
     leapChoice,
     readNumber,
@@ -41,6 +43,8 @@
   interface Draft {
     text: string;
     problem?: Problem;
+    // Việc sửa đã bị từ chối, dựng lại được trên lịch hiện tại.
+    edit?: () => BasicEdit;
   }
 
   const LEAPS: readonly LeapChoice[] = ["none", "four", "gregorian"];
@@ -52,17 +56,23 @@
   let rebuilding = $state<TemplateCode | null>(null);
 
   // Đổi mẫu thì các bậc là bậc khác, chữ gõ dở của bậc cũ không còn chỗ.
+  // Qua `$derived` để chỉ chạy khi mã mẫu đổi, không phải mỗi lần lịch đổi.
+  const template = $derived(calendar.template_code);
   $effect(() => {
-    void calendar.template_code;
+    void template;
     untrack(() => (drafts = {}));
   });
 
-  // Lỗi trỏ sang bậc khác tính trên lịch lúc đó. Lịch đổi thì con số trong câu đã cũ, nên bỏ cả lỗi và chữ gõ dở.
+  // Lỗi tính trên lịch lúc đó. Lịch đổi thì con số trong câu đã cũ, nên tính lại; chữ vừa gõ còn nguyên.
   $effect(() => {
     void calendar;
     untrack(() => {
-      for (const [key, draft] of Object.entries(drafts))
-        if (draft?.problem?.elsewhere) drafts[key] = undefined;
+      for (const draft of Object.values(drafts)) {
+        if (!draft?.edit) continue;
+        const edit = draft.edit();
+        const [error] = calendarErrors(applyEdit(calendar, edit));
+        draft.problem = error && explain(calendar, edit, error);
+      }
     });
   });
 
@@ -83,11 +93,11 @@
   }
 
   // Lưu được thì bỏ chữ gõ dở; bị từ chối thì giữ chữ và nói lý do.
-  function save(key: string, text: string, edit: BasicEdit): void {
-    const before = calendar;
-    const [error] = onedit(edit);
+  function save(key: string, text: string, edit: () => BasicEdit): void {
+    const tried = edit();
+    const [error] = onedit(tried);
     drafts[key] = error
-      ? { text, problem: explain(before, edit, error) }
+      ? { text, problem: explain(calendar, tried, error), edit }
       : undefined;
   }
 
@@ -114,7 +124,7 @@
     if (text === null) return;
     const name = text.trim();
     if (name === "") reject(key, text, blankKey);
-    else save(key, text, edit(name));
+    else save(key, text, () => edit(name));
   }
 
   function commitNumber(
@@ -127,7 +137,7 @@
     const next = readNumber(text);
     if (next === null) reject(key, text, "calendar.error.not_number");
     else if (next === value) drafts[key] = undefined;
-    else save(key, text, edit(next));
+    else save(key, text, () => edit(next));
   }
 
   // Bước từ số đang thấy trong ô, kể cả số vừa bị từ chối.
@@ -139,21 +149,37 @@
   ): void {
     const next = stepNumber(readNumber(drafts[key]?.text ?? "") ?? value, by);
     if (next === value) drafts[key] = undefined;
-    else save(key, showNumber(next), edit(next));
+    else save(key, showNumber(next), () => edit(next));
   }
 
   const setEven =
     (level_id: string) =>
     (n: number): BasicEdit => ({ kind: "set_even", level_id, n });
 
+  // Đọc các đoạn lúc gọi, vì đoạn khác có thể đã đổi sau khi số này bị từ chối.
   const setLength =
-    ({ level_id, spec }: CalendarLevel, index: number) =>
-    (length: number): BasicEdit => ({
-      kind: "set_table",
-      level_id,
-      lengths: spec.kind === "table" ? spec.lengths.with(index, length) : [],
-      remainder: spec.kind === "table" ? spec.remainder : null,
-    });
+    (level_id: string, index: number) =>
+    (length: number): BasicEdit => {
+      const spec = findLevel(calendar, level_id)?.spec;
+      return {
+        kind: "set_table",
+        level_id,
+        lengths: spec?.kind === "table" ? spec.lengths.with(index, length) : [],
+        remainder: spec?.kind === "table" ? spec.remainder : null,
+      };
+    };
+
+  // Bỏ nhuận ở năm lẻ thì cả hàng nhuận biến mất: đưa focus về ô số của bậc đó.
+  async function setLeap(level_id: string, leap: LeapChoice): Promise<void> {
+    save(`leap.${level_id}`, "", () => ({ kind: "set_leap", level_id, leap }));
+    await tick();
+    if (!leapLevels.some((level) => level.level_id === level_id))
+      panel
+        ?.querySelector<HTMLElement>(
+          `[data-level="${level_id}"] input[inputmode="decimal"]`,
+        )
+        ?.focus();
+  }
 
   function rebuild(code: TemplateCode): void {
     rebuilding = null;
@@ -365,7 +391,7 @@
                     unit: levelName(spec.from),
                   }),
                   length,
-                  setLength(level, index),
+                  setLength(level_id, index),
                 )}
               </div>
             {/each}
@@ -397,13 +423,11 @@
               disabled: !writable,
             }))}
             value={leapChoice(spec.leap)}
-            onchange={(leap: LeapChoice) =>
-              save(`leap.${level_id}`, "", {
-                kind: "set_leap",
-                level_id,
-                leap,
-              })}
+            onchange={(leap: LeapChoice) => void setLeap(level_id, leap)}
           />
+          {#if !Number.isInteger(spec.n)}
+            <small>{t("calendar.edit.leap_fraction")}</small>
+          {/if}
           {#if drafts[`leap.${level_id}`]?.problem}
             <p class="error" role="alert">
               {drafts[`leap.${level_id}`]?.problem?.message}

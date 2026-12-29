@@ -1,25 +1,65 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
+  allowsLeap,
   applyEdit,
   calendarErrors,
   fromDayTime,
+  LEAP_RULES,
   readNumber,
   stepNumber,
   toDayTime,
 } from "./calendar.ts";
 import { TEMPLATES } from "./templates.ts";
 
-const core = JSON.parse(
-  readFileSync(
-    new URL(
-      "../../../../../crates/lilikan-core/src/modules/m05_cal/templates.json",
-      import.meta.url,
+// Dữ liệu bậc của bốn mẫu, ghi cố định: tệp trong `app/` không đọc `crates/`. Phiếu nối lệnh so với lõi thật.
+const count = (from, n, leap = []) => ({ from, n, leap, phase: 0 });
+const row = (id, name, parent, spec, astro = null) => [
+  id,
+  { name, parent, astro, spec },
+];
+const BASE = { unit: "flow" };
+const HOURS = { divide: 24, input: true };
+const EXPECTED = {
+  greg: [
+    row("giay", "giây", "phut", BASE),
+    row("phut", "phút", "gio", count("giay", 60)),
+    row("gio", "giờ", "ngay", count("phut", 60)),
+    row("ngay", "ngày", "thang", count("gio", 24)),
+    row("thang", "tháng", "nam", {
+      from: "ngay",
+      within: "nam",
+      lengths: [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+      remainder: 1,
+    }),
+    row(
+      "nam",
+      "năm",
+      null,
+      count("ngay", 365, [
+        [4, 0, 1],
+        [100, 0, -1],
+        [400, 0, 1],
+      ]),
+      365.2422,
     ),
-    "utf8",
-  ),
-);
+    row("tuan", "tuần", null, count("ngay", 7)),
+  ],
+  amduong: [
+    row("phut", "phút", "gio", BASE),
+    row("gio", "giờ", "ngay", count("phut", 60)),
+    row("ngay", "ngày", "thang", count("gio", 24)),
+    row("thang", "tháng", "nam", count("ngay", 29.530589)),
+    row("nam", "năm", null, count("thang", 12.368267), 12.368267),
+  ],
+  ngay: [row("ngay", "ngày", null, BASE), row("gio", "giờ", null, HOURS)],
+  chuky: [
+    row("ngay", "ngày", null, BASE),
+    row("tuan", "tuần", null, count("ngay", 7)),
+    row("mua", "mùa", null, count("ngay", 91.31)),
+    row("gio", "giờ", null, HOURS),
+  ],
+};
 
 const calendar = (code) => ({
   calendar_id: "c",
@@ -45,7 +85,7 @@ const setMonths = (change) => {
   );
 };
 
-// Bậc mẫu theo dạng của `templates.json`.
+// Bậc mẫu theo dạng `cal_levels.spec` của lõi.
 function coreLevel({ name, parent, astro, spec }) {
   const shape = {
     one: () => ({ unit: "flow" }),
@@ -61,21 +101,27 @@ function coreLevel({ name, parent, astro, spec }) {
   return { name, parent, astro, spec: shape[spec.kind]() };
 }
 
-test("the four templates equal the ones in the core", () => {
-  assert.deepEqual(Object.keys(TEMPLATES).sort(), Object.keys(core).sort());
-  for (const [code, levels] of Object.entries(TEMPLATES)) {
-    const expected = Object.entries(core[code].levels)
-      .sort(([, a], [, b]) => a.sort - b.sort)
-      .map(([id, { name, parent, astro, spec }]) => [
-        id,
-        { name, parent, astro, spec },
-      ]);
+test("the four templates carry the level data of the core", () => {
+  assert.deepEqual(Object.keys(TEMPLATES).sort(), Object.keys(EXPECTED).sort());
+  for (const [code, levels] of Object.entries(TEMPLATES))
     assert.deepEqual(
       levels.map((level) => [level.level_id, coreLevel(level)]),
-      expected,
+      EXPECTED[code],
       code,
     );
-  }
+});
+
+test("leap years stay open while the count is whole or a rule still applies", () => {
+  const year = (code, n, leap) => {
+    const level = TEMPLATES[code].find(({ level_id }) => level_id === "nam");
+    return allowsLeap({ ...level, spec: { ...level.spec, n, leap } });
+  };
+  const { none, four } = LEAP_RULES;
+  assert.equal(year("greg", 365, none), true);
+  assert.equal(year("greg", 365, four), true);
+  assert.equal(year("greg", 365.5, four), true);
+  assert.equal(year("greg", 365.5, none), false);
+  assert.equal(year("amduong", 12.368267, none), false);
 });
 
 test("numbers are read the Vietnamese way and never guessed", () => {

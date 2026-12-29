@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 // Màn Bộ lịch trên dữ liệu mẫu (phiếu P-E22).
@@ -11,16 +10,6 @@ const MONTHS_TOO_LONG = "Tổng 12 tháng là 365 ngày, dài hơn năm 300 ngà
 const DAY_HOURS = "Một ngày bằng bao nhiêu giờ";
 const YEAR_DAYS = "Một năm bằng bao nhiêu ngày";
 const FEBRUARY = "Độ dài tháng 2, tính bằng ngày";
-
-const templates = JSON.parse(
-  readFileSync(
-    new URL(
-      "../../crates/lilikan-core/src/modules/m05_cal/templates.json",
-      import.meta.url,
-    ),
-    "utf8",
-  ),
-);
 
 const root = (page) => page.locator("[data-calendar]");
 const editor = (page) => page.locator("[data-calendar-editor]");
@@ -104,6 +93,27 @@ test.describe("reading at the cursor", () => {
     await expect(reading(page)).toHaveText(UNKNOWN);
     await expect(lane(page)).toHaveText(UNKNOWN);
     await expect(field(page, DAY_HOURS)).toHaveValue("21");
+  });
+
+  test("a position with seconds reads the same as one without", async ({
+    page,
+  }) => {
+    await open(page, "case=greg");
+    // Bảng mẫu không có giây; vị trí đầy đủ của lõi thì có.
+    const texts = await page.evaluate(async () => {
+      const { readingText, shortReading } =
+        await import("/src/lib/features/calendar/labels.ts");
+      const { TEMPLATES } =
+        await import("/src/lib/features/calendar/templates.ts");
+      const calendar = { levels: TEMPLATES.greg };
+      const position = { nam: 1, thang: 10, ngay: 3, gio: 22, phut: 0 };
+      return [position, { ...position, giay: 0 }].map((value) => [
+        readingText(calendar, value),
+        shortReading(calendar, value),
+      ]);
+    });
+    const expected = ["ngày 3 tháng 10 năm 1, 22:00", "3/10/1"];
+    expect(texts).toEqual([expected, expected]);
   });
 
   test("the cursor walks the seven scenes by button and by key", async ({
@@ -204,6 +214,30 @@ test.describe("seven edits, each with undo", () => {
     await expect(option("4 · bỏ 100 · giữ 400")).toBeChecked();
   });
 
+  test("a leap rule still in force shows on a fractional year until removed", async ({
+    page,
+  }) => {
+    await open(page, "case=greg");
+    const leap = page.getByRole("radiogroup", { name: "Nhuận của năm" });
+    const note = editor(page).getByText(
+      "Quy tắc nhuận vẫn đang được tính. Chọn Không để bỏ.",
+    );
+    await expect(leap).toBeVisible();
+    await expect(note).toHaveCount(0);
+    await enter(page, YEAR_DAYS, "365,5");
+    await expect(leap).toBeVisible();
+    await expect(note).toBeVisible();
+
+    // Hàng biến mất ngay nên `check()` không còn ô để đọc lại.
+    await leap.getByRole("radio", { name: "Không nhuận" }).click();
+    await expect(leap).toHaveCount(0);
+    await expect(note).toHaveCount(0);
+    // Hàng vừa bấm biến mất thì focus về ô số của bậc đó, không rơi ra đầu trang.
+    await expect(field(page, YEAR_DAYS)).toBeFocused();
+    await undo(page);
+    await expect(note).toBeVisible();
+  });
+
   test("the anchor takes a day, a time before zero and the cursor", async ({
     page,
   }) => {
@@ -217,6 +251,10 @@ test.describe("seven edits, each with undo", () => {
 
     await enter(page, "Giờ", "24");
     await expectRefused(page, "Giờ", "24", "Giờ là số nguyên từ 0 đến 23.");
+    // Lưu ở ô khác không xóa chữ và lỗi của ô neo.
+    await enter(page, "Tên lịch", "Lịch bãi bồi");
+    await expect(field(page, "Giờ")).toHaveValue("24");
+    await expect(field(page, "Giờ")).toHaveAttribute("aria-invalid", "true");
     await field(page, "Giờ").fill("2");
     await field(page, "Ngày").fill("3");
     await page.getByRole("checkbox", { name: "Trước mốc 0" }).check();
@@ -272,6 +310,10 @@ test.describe("refused numbers", () => {
       "Độ dài là số nguyên từ 1 đến 1.000.000.000.",
     );
     await expect(reading(page)).toHaveText("ngày 3 tháng 10 năm 1, 22:00");
+    // Lưu ở ô khác không xóa chữ và lỗi của ô này.
+    await enter(page, "Tên lịch", "Lịch bãi bồi");
+    await expect(field(page, FEBRUARY)).toHaveValue("0");
+    await expect(field(page, FEBRUARY)).toHaveAttribute("aria-invalid", "true");
     await enter(page, FEBRUARY, "20");
     await expect(field(page, FEBRUARY)).not.toHaveAttribute("aria-invalid");
     await expect(field(page, FEBRUARY)).toHaveValue("20");
@@ -319,12 +361,40 @@ test.describe("refused numbers", () => {
     await expect(field(page, YEAR_DAYS)).toHaveValue("365");
     await expect(editor(page).getByText(MONTHS_TOO_LONG)).toHaveCount(0);
 
-    // Sửa tháng xong thì tổng đã khác, câu cũ không được đứng lại.
+    // Sửa chỗ khác thì chữ vừa gõ còn nguyên, câu lỗi tính lại theo lịch mới.
     await enter(page, YEAR_DAYS, "300");
+    await enter(page, "Tên lịch", "Lịch bãi bồi");
+    await expect(field(page, YEAR_DAYS)).toHaveValue("300");
+    await expect(field(page, YEAR_DAYS)).toHaveAccessibleDescription(TOO_SHORT);
     await enter(page, FEBRUARY, "27");
+    await expect(field(page, YEAR_DAYS)).toHaveValue("300");
+    await expect(field(page, YEAR_DAYS)).toHaveAccessibleDescription(TOO_SHORT);
     await expect(editor(page).getByText(MONTHS_TOO_LONG)).toHaveCount(0);
-    await expect(editor(page).getByText(TOO_SHORT)).toHaveCount(0);
-    await expect(field(page, YEAR_DAYS)).toHaveValue("365");
+    await expect(
+      page.getByRole("group", { name: "Độ dài từng tháng" }),
+    ).toHaveAccessibleDescription(
+      "Tổng 12 tháng là 364 ngày, dài hơn năm 300 ngày.",
+    );
+  });
+
+  test("a refused number loses its message once the calendar can take it", async ({
+    page,
+  }) => {
+    await open(page, "case=greg");
+    await enter(page, FEBRUARY, "29");
+    await expectRefused(
+      page,
+      FEBRUARY,
+      "29",
+      "Tổng 12 tháng là 366 ngày, dài hơn năm 365 ngày.",
+    );
+    // Tháng 3 đổi thì tổng thử lại phải dùng số tháng 3 mới, không dùng số lúc bị từ chối.
+    await enter(page, "Độ dài tháng 3, tính bằng ngày", "30");
+    await expect(field(page, FEBRUARY)).toHaveValue("29");
+    await expect(field(page, FEBRUARY)).not.toHaveAttribute("aria-invalid");
+    await enter(page, FEBRUARY, "29");
+    await expect(toast(page)).toContainText("Đã đổi các đoạn của bậc tháng.");
+    await expect(editor(page)).toContainText("Tổng 12 tháng: 365 ngày.");
   });
 
   test("the steppers start from the number in the field", async ({ page }) => {
@@ -403,11 +473,16 @@ test.describe("templates", () => {
     await expect(levels.getByRole("button")).toHaveCount(0);
   });
 
-  for (const [code, name] of [
-    ["greg", "Gregory"],
-    ["amduong", "Âm dương"],
-    ["ngay", "Chỉ đếm ngày"],
-    ["chuky", "Không năm"],
+  // Tên bậc của lõi, ghi cố định: tệp trong `app/` không đọc `crates/`.
+  for (const [code, name, levels] of [
+    [
+      "greg",
+      "Gregory",
+      ["giây", "phút", "giờ", "ngày", "tháng", "năm", "tuần"],
+    ],
+    ["amduong", "Âm dương", ["phút", "giờ", "ngày", "tháng", "năm"]],
+    ["ngay", "Chỉ đếm ngày", ["ngày", "giờ"]],
+    ["chuky", "Không năm", ["ngày", "tuần", "mùa", "giờ"]],
   ])
     test(`the ${code} template shows the level names of the core`, async ({
       page,
@@ -415,10 +490,7 @@ test.describe("templates", () => {
       await open(page, "state=first");
       await card(page, new RegExp(`^${name}`)).click();
       await expect(field(page, "Tên lịch")).toHaveValue(name);
-      const expected = Object.values(templates[code].levels).map(
-        (level) => level.name,
-      );
-      expect((await levelNames(page)).sort()).toEqual(expected.sort());
+      expect((await levelNames(page)).sort()).toEqual([...levels].sort());
     });
 });
 

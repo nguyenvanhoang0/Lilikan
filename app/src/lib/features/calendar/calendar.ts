@@ -117,8 +117,13 @@ export function leapChoice(rules: readonly LeapRule[]): LeapChoice {
 }
 
 // Nhuận chỉ có nghĩa ở bậc có độ dài thật và gom chẵn; năm Âm dương đã mang phần lẻ trong chính con số.
+// Số lẻ mà đang có nhuận thì vẫn hiện, vì quy tắc đó vẫn được tính.
 export function allowsLeap({ astro, spec }: CalendarLevel): boolean {
-  return astro !== null && spec.kind === "even" && Number.isInteger(spec.n);
+  return (
+    astro !== null &&
+    spec.kind === "even" &&
+    (Number.isInteger(spec.n) || spec.leap.length > 0)
+  );
 }
 
 export function applyEdit(calendar: CalendarItem, edit: BasicEdit) {

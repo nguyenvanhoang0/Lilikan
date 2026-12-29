@@ -28,6 +28,7 @@
   "calendar.edit.label": "Sửa lịch",
   "calendar.edit.lead": "Sửa lịch chỉ đổi cách đọc ngày giờ, không dời cảnh nào.",
   "calendar.edit.leap": "Nhuận của {level}",
+  "calendar.edit.leap_fraction": "Quy tắc nhuận vẫn đang được tính. Chọn Không để bỏ.",
   "calendar.edit.level_name": "Tên bậc {level}",
   "calendar.edit.levels": "Các bậc",
   "calendar.edit.name": "Tên lịch",

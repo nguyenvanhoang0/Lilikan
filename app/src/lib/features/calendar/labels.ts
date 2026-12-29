@@ -51,8 +51,11 @@ export function worldTime(worldMin: number): string {
 
 const pad = (value: number): string => String(value).padStart(2, "0");
 
+// Bậc của đồng hồ, không thuộc phần ngày. Vị trí đầy đủ của lõi ở lịch Gregory có cả giây.
+const CLOCK_LEVELS: readonly string[] = ["gio", "phut", "giay"];
+
 const isDate = ({ level_id }: CalendarLevel, position: Position): boolean =>
-  level_id !== "gio" && level_id !== "phut" && level_id in position;
+  !CLOCK_LEVELS.includes(level_id) && level_id in position;
 
 // Bậc nhỏ đứng trước, mỗi bậc kèm tên tác giả đặt: «ngày 11 tháng 10 năm 1, 22:00».
 export function readingText(
