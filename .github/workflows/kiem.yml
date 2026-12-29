@@ -17,7 +17,7 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: "1.101.0"
       PYTHONUTF8: "1"
-      SIDE_B: __SHA__
+      SIDE_B: 2962cd6080e82ed6ac4bd1929988602ad503346b
     steps:
       - uses: actions/checkout@v4
         with:
