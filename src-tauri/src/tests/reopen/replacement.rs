@@ -4,7 +4,7 @@ use std::{fs, path::Path};
 
 use super::{
     fixture::{expect_secondary_exit, launch, started, wait_for},
-    replacement_fixture::{await_mark, mark, request},
+    replacement_fixture::{await_mark, await_replacement, mark, request},
 };
 
 struct Observation {
@@ -65,9 +65,8 @@ fn advance(data: &Path, millis: u32) -> bool {
 
 fn install(data: &Path, millis: u32) {
     assert!(!advance(data, millis));
-    mark(data, "release-replacement");
-    await_mark(data, "replacement-installed");
-    await_mark(data, "a-replacement-page-ready");
+    super::clock::publish(&data.join("release-replacement"));
+    await_replacement(data);
 }
 
 fn dialog_count(data: &Path) -> usize {
@@ -85,7 +84,7 @@ fn close_ack(data: &Path) {
 #[test]
 fn b34_5a_replacement_focuses_and_pings_after_ready() {
     let mode = "replacement-success";
-    let (_desktop, data, _a) = started(mode);
+    let (_desktop, data, _a) = started(mode, super::wait::LIMIT);
     let data = data.path();
     begin_replacement(data, mode);
     install(data, 500);
@@ -107,7 +106,7 @@ fn b34_5a_replacement_focuses_and_pings_after_ready() {
 }
 
 fn expires_at_first_receipt(mode: &str) {
-    let (_desktop, data, _a) = started(mode);
+    let (_desktop, data, _a) = started(mode, super::wait::LIMIT);
     let data = data.path();
     begin_replacement(data, mode);
     install(data, 500);
@@ -139,7 +138,7 @@ fn b34_5b_replacement_keeps_the_original_deadline() {
 #[test]
 fn b34_5c_replacement_can_be_installed_after_the_deadline() {
     let mode = "replacement-success";
-    let (_desktop, data, _a) = started(mode);
+    let (_desktop, data, _a) = started(mode, super::wait::LIMIT);
     let data = data.path();
     begin_replacement(data, mode);
     install(data, 3_100);
@@ -159,7 +158,7 @@ fn b34_5c_replacement_can_be_installed_after_the_deadline() {
 #[test]
 fn b34_5d_replacement_failure_releases_the_held_probe() {
     let mode = "replacement-fails";
-    let (_desktop, data, _a) = started(mode);
+    let (_desktop, data, _a) = started(mode, super::wait::LIMIT);
     let data = data.path();
     begin_replacement(data, mode);
     assert!(!advance(data, 1_000));
@@ -183,7 +182,7 @@ fn b34_5e_two_launches_share_the_first_deadline() {
 #[test]
 fn b34_5f_old_ready_cannot_unlock_a_ping_to_the_replacement() {
     let mode = "replacement-stale-ready";
-    let (_desktop, data, _a) = started(mode);
+    let (_desktop, data, _a) = started(mode, super::wait::LIMIT);
     let data = data.path();
     request(data, "ready");
     await_mark(data, "old-ready-held");
@@ -217,7 +216,7 @@ fn b34_5f_old_ready_cannot_unlock_a_ping_to_the_replacement() {
 #[test]
 fn b34_5g_close_ack_cancels_the_replacement_probe() {
     let mode = "replacement-success";
-    let (_desktop, data, _a) = started(mode);
+    let (_desktop, data, _a) = started(mode, super::wait::LIMIT);
     let data = data.path();
     begin_replacement(data, mode);
     install(data, 500);
@@ -239,7 +238,7 @@ fn b34_5g_close_ack_cancels_the_replacement_probe() {
 fn b34_5g_close_ack_invalidates_the_actual_queued_presenter() {
     let mode = "replacement-presenter";
     for acknowledged in [true, false] {
-        let (_desktop, data, _a) = started(mode);
+        let (_desktop, data, _a) = started(mode, super::wait::LIMIT);
         let data = data.path();
         begin_replacement(data, mode);
         install(data, 500);
@@ -262,7 +261,7 @@ fn b34_5g_close_ack_invalidates_the_actual_queued_presenter() {
 #[test]
 fn b37_reports_missing_b_task_after_c_runs_first() {
     let mode = "replacement-reordered";
-    let (_desktop, data, _a) = started(mode);
+    let (_desktop, data, _a) = started(mode, super::wait::LIMIT);
     let data = data.path();
     mark(data, "withhold-forwarded-1");
     let failure = std::panic::catch_unwind(|| begin_replacement(data, mode)).unwrap_err();

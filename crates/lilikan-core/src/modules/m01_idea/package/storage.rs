@@ -3,11 +3,14 @@
 use std::collections::BTreeSet;
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use serde_json::Value;
 use uuid::Uuid;
 
 use crate::{
     common::error::AppError,
-    foundation::n1_vault::{object_registry::create_object, package::PackageSelection},
+    foundation::n1_vault::{
+        import::ImportLoadContext, object_registry::create_object, package::PackageSelection,
+    },
 };
 
 use super::records::{IDEA_KIND, IdeaRecord, Placement, Tag, Usage, VERSION, unreadable};
@@ -160,6 +163,27 @@ pub(super) fn require_doc(db: &Connection, id: Uuid) -> Result<(), AppError> {
     )?;
     if !exists {
         return Err(unreadable(format!("Missing Idea body document {id}")));
+    }
+    Ok(())
+}
+
+/// Từ chối bản sao trỏ Doc nội dung của ý khác: sửa một ý sẽ đổi cả ý kia (P-K11).
+pub(super) fn require_own_docs(
+    db: &Connection,
+    records: &[Value],
+    context: &ImportLoadContext,
+) -> Result<(), AppError> {
+    let mut shared = db.prepare_cached(
+        "SELECT EXISTS (SELECT 1 FROM ideas own JOIN ideas other USING (body_doc_id)
+                        WHERE own.idea_id = ?1 AND other.idea_id <> own.idea_id)",
+    )?;
+    for value in records {
+        let id = IdeaRecord::parse(value)?.id;
+        if context.copy_origin(id).is_some() && shared.query_row([id.as_bytes()], |r| r.get(0))? {
+            return Err(unreadable(format!(
+                "Copied Idea {id} shares its body document with another Idea"
+            )));
+        }
     }
     Ok(())
 }

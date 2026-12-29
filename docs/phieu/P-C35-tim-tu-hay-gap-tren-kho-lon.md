@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** Tìm kiếm trong Truyện, ô tìm ở trang Ý tưởng, [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
 - **Bản sửa của** Không có. Từ số đo của [P-C28](P-C28-bo-do-kho-lon.md); [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 3 (TL 29/12).
 
-- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1269 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-G02](P-G02-tim-y-bang-vai-tu-roi.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C35`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**11 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C35`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,12 +17,17 @@
 | 2 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 70–130 | 70–130 | 267 |
 | 3 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 163–316 | 163–316 | 553 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 338–440 | 338–440 | 447 |
-| 5 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 165–290 | 165–290 | 421 |
-| 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 74–79 | 74–79 | 94 |
+| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 74–79 | 74–79 | 94 |
+| 6 | `crates/lilikan-core/src/foundation/n5_search/doc.rs` | dòng 21–46 | 21–46 | 49 |
+| 7 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 610–622 | 610–622 | 61 |
+| 8 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 107–134 | 107–134 | 87 |
+| 9 | `crates/lilikan-core/src/foundation/n5_search/tests/counts.rs` | dòng 390–440 | 390–440 | 191 |
+| 10 | `app/src/lib/features/search/SearchPage.svelte` | dòng 830–842 | 830–842 | 26 |
+| 11 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 168–313 | 168–313 | 503 |
 
 ## Mục tiêu
 
-Ở kho 20 triệu từ, tác giả tìm «và» trong Truyện 3.000 Chương: nhóm kết quả đầu hiện trong 200 ms, số đếm hiện sau. Hôm nay mất khoảng 7,5 giây; ở kho 2 triệu từ cũng đã nửa giây.
+Ở kho 20 triệu từ, tác giả tìm «và» trong Truyện 3.000 Chương: nhóm kết quả đầu và số đếm (dừng ở trần) hiện trong 200 ms. Hôm nay mất khoảng 7,5 giây; ở kho 2 triệu từ cũng đã nửa giây.
 
 ## Bất biến
 
@@ -35,27 +40,28 @@
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | «và», «va» ở cỡ vừa, lớn mười Truyện, lớn một Truyện | nhóm đầu p95 ≤ 200 ms trên máy đo; ghi cả ba |
+| 1 | «và», «va» ở cỡ vừa và cỡ lớn mười Truyện | p95 ≤ 200 ms trên máy đo |
 | 2 | Từ có 4.000 chỗ khớp | 100 kết quả đầu giống từng byte cách cũ |
-| 3 | Ô tìm ở trang Ý tưởng với «và» | chỉ duyệt nội dung ý; không lấy mọi kết quả của bản văn |
-| 4 | Lọc theo Quyển, theo loại Doc, có và không phân biệt dấu | như cách cũ |
+| 3 | Ô tìm ở trang Ý tưởng với «và», 200 ý, cỡ vừa và mười Truyện | p95 ≤ 200 ms; ý chỉ khớp trong **thân** vẫn ra; ý vừa sửa mà chỉ mục chưa kịp thì như nay |
+| 4 | Cỡ vừa và mười Truyện: lọc theo Quyển (cả Quyển nhỏ trong Truyện lớn), theo loại Doc, có và không phân biệt dấu; lọc Nháp khi mọi đoạn khớp nằm ở Chương | như cách cũ, p95 ≤ 200 ms |
 | 5 | Lưu một Chương trong lúc đang tìm | theo luật sẵn có khi chỉ mục đổi |
-| 6 | Truyện 20.000 Chương | nhóm đầu đạt, hoặc nêu số đo và lý do chưa đạt |
+| 6 | Một Truyện 20.000 Chương | dưới 1 giây, giữ nguyên thứ tự kết quả |
+| 7 | 999, 1.000, 1.001 đoạn khớp trong phạm vi đang lọc | số đủ, số đủ, «hơn 1.000 đoạn» |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n5_search/`, `crates/lilikan-core/src/modules/m01_idea/search.rs` và bộ thử; `src-tauri/src/search/` và `app/src/lib/bridge/tauri-search.ts` chỉ khi dạng số đếm đổi (nêu ở kế hoạch); `docs/phat-trien/Lilikan-Do-kho-lon-2026-12-29.md` (thêm số sau khi sửa). Không migration.
+`crates/lilikan-core/src/foundation/n5_search/`, `crates/lilikan-core/src/modules/m01_idea/search.rs` và bộ thử; `src-tauri/src/search/`, `app/src/lib/features/search/SearchPage.svelte`, `app/src/lib/i18n/vi.json`, `app/src/lib/bridge/` (`search.ts`, `tauri-search.ts`, `sample-search.ts`), `app/tests/search.spec.js`, `search-b29.spec.js`, `tests/large_vault/measure.rs`, kiểu sinh; chờ PR #1178 gộp rồi mới sửa câu; `docs/phat-trien/Lilikan-Do-kho-lon-2026-12-29.md` (thêm số sau khi sửa). Không migration.
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch**, kèm số đo tách phần: lấy hàng khớp, đối chiếu, đếm, xếp hạng. Câu truy vấn nay xếp hạng **mọi** đoạn khớp trước khi trả hàng đầu: đo riêng bước này; phải đổi thứ tự kết quả mới đạt thì dừng, báo TL. TL nghiêng về: trả nhóm đầu ngay khi đủ `limit`, phần đếm dừng ở một mức trần; không chạy đếm ở nền trong bản đầu.
-- Ô tìm Ý tưởng nay gọi với `limit` lớn nhất rồi mới lọc ra ý: đưa điều kiện nguồn vào câu truy vấn. [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) thêm `source_parts` cho đúng việc này: phiếu đó gộp trước thì dùng, chưa thì thêm phần lọc ở đây, bên gộp sau lấy `main`.
-- Mức trần là tham số mới ở `tham_so_mac_dinh.toml`: đề xuất ở kế hoạch, TL chốt số.
+- **Phiên đầu chỉ nộp kế hoạch**, kèm số đo tách **trong** bước đối chiếu. Mô phỏng đã đo: chậm vì đối chiếu từng đoạn (8,6 giây), xếp hạng chỉ khoảng 0,25 giây. Cách làm: xét từng **Doc** một lần trước, rồi mới duyệt đoạn; dừng khi đủ `limit`. Bộ lọc hẹp (Quyển, loại Doc, thân ý) thì lập danh sách Doc hợp lệ rồi lọc **trong** câu truy vấn: mô phỏng đo 47–72 ms thay cho 213–220 ms. Không đổi thứ tự kết quả, không đếm ở nền.
+- Ô tìm Ý tưởng nay gọi với `limit` lớn nhất rồi mới lọc ra ý: thêm ở N5 một trường lọc nhận nguồn Ý tưởng **cộng** danh sách Doc là thân ý trong phạm vi. Không dùng `source_parts` một mình: thân ý nằm chung nguồn `n3` với bản văn, lọc theo nguồn thì mất kết quả. [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) cùng sửa: chỉ một kiểu lọc gồm nguồn và danh sách Doc, bên gộp trước đặt kiểu, bên sau dùng lại.
+- Mức trần 1.000 đoạn, đếm theo Doc, là tham số mới `tim_tran_dem = 1000`, nhóm `[hieu_nang]` của `tham_so_mac_dinh.toml`. Chạm trần thì chỉ ghi «Bản thảo · hơn 1.000 đoạn (trong N Chương của phạm vi)», bỏ số Chương và số nháp khớp. Chủ dự án đồng ý câu này 29/12 22:00. Dưới trần thì câu như nay.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-08; tới 20 triệu từ, 20.000 Chương.
-- **Ngoài miền:** tải thêm quá 100 kết quả (lệnh chưa có trang); tìm mọi Truyện một lượt; đổi cách xếp hạng; câu đọc của điểm nối Timeline khi lưu Chương có 500 neo (81–92 ms, [P-A79](P-A79-neo-khi-chu-trich-lap.md)).
+- **Ngoài miền:** tìm ý bằng nhiều từ rời ([P-G02](P-G02-tim-y-bang-vai-tu-roi.md)); tải thêm quá 100 kết quả (lệnh chưa có trang); tìm mọi Truyện một lượt; đổi cách xếp hạng; câu đọc của điểm nối Timeline khi lưu Chương có 500 neo (81–92 ms, [P-A79](P-A79-neo-khi-chu-trich-lap.md)).
 
 ## Tiến độ
 
@@ -67,7 +73,7 @@
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 3 đỏ (vượt mức) trước khi sửa.
-- [ ] Bộ thử tìm kiếm sẵn có đạt, không sửa kỳ vọng ngoài dạng số đếm.
+- [ ] Bộ thử tìm kiếm sẵn có đạt, không sửa kỳ vọng ngoài dạng số đếm; giữ nguyên `does_not_count_changed_text_before_the_index_catches_up` và `counts_the_whole_scope_when_only_one_hit_is_returned`.
 - [ ] Bảng số đo trước, sau từ cùng một máy, đúng lệnh ở P-C28.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** đo trên một máy Windows 8 GB.

@@ -3,6 +3,7 @@
 
 use lilikan_core::{
     common::{error::AppError, id::*},
+    contracts::profile_merge::{ReviewItem, ReviewKind},
     foundation::{
         n1_vault::{
             archive::ArchiveOperation,
@@ -25,6 +26,11 @@ use uuid::Uuid;
 const FERRYMAN: usize = 0;
 const LUC: usize = 1;
 const HANH: usize = 2;
+
+fn propositions(ids: &[Uuid]) -> Vec<ReviewItem> {
+    let kind = ReviewKind::Proposition;
+    ids.iter().map(|&id| ReviewItem { kind, id }).collect()
+}
 
 struct Dir(std::path::PathBuf);
 impl Drop for Dir {
@@ -430,7 +436,7 @@ fn shared_turn_keeps_destination_reaction() {
                 reaction: destination,
             }]
         );
-        let expected = if review { vec![id] } else { vec![] };
+        let expected = if review { propositions(&[id]) } else { vec![] };
         assert_eq!(merged.needs_review, expected, "{source:?} {destination:?}");
         f.undo(merged.merge_id).unwrap();
         assert_eq!(f.snapshot(), before);
@@ -481,7 +487,7 @@ fn both_answers_stay_and_need_review_once() {
     assert!(from_profile.iter().all(|a| a.profile == Some(f.p[LUC])));
     assert_eq!(from_profile.iter().filter(|a| a.is_final).count(), 1);
     ids.sort();
-    assert_eq!(merged.needs_review, ids);
+    assert_eq!(merged.needs_review, propositions(&ids));
     f.undo(merged.merge_id).unwrap();
     assert_eq!(f.snapshot(), before);
 }

@@ -24,8 +24,8 @@
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 120 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 324–356 | 324–356 | 149 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 409–427 | 409–427 | 73 |
-| 12 | `src-tauri/src/main.rs` | dòng 312–332 | 312–332 | 67 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 39–100 | 39–100 | 324 |
+| 12 | `src-tauri/src/main.rs` | dòng 313–333 | 313–333 | 67 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 324 |
 
 ## Mục tiêu
 
@@ -53,7 +53,7 @@ Tác giả chọn một gói `.zip` xuất từ máy khác. Xem trước nói g�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; gói 2 GB, 500 mục khác nhau (mức của P-A64).
-- **Ngoài miền:** xuất một Truyện thành một tệp `.zip` ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), [P-E69](P-E69-nut-xuat-goi-mot-truyen.md)); phục hồi từ `.zip`; nhập `.docx`, `.md`, `.txt`; nhập từ thư mục mạng.
+- **Ngoài miền:** xuất một Truyện thành một tệp `.zip` ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md)); phục hồi từ `.zip`; nhập `.docx`, `.md`, `.txt`; nhập từ thư mục mạng.
 
 ## Tiến độ
 

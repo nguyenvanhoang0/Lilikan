@@ -51,6 +51,8 @@ pub(super) struct ImportRows<'a> {
 
 pub(super) struct Reconciliation<'a> {
     archive_children: BTreeMap<Uuid, Vec<Uuid>>,
+    /// Loại và ID bản ghi mô-đun, rồi Doc mà nó sở hữu.
+    owned_docs: Vec<(&'a str, Uuid, Uuid)>,
     copy_blocks: BTreeSet<(Parent, &'static str)>,
     decisions: BTreeMap<RecordKey<'a>, ImportDecision>,
     copies: BTreeMap<RecordKey<'a>, Uuid>,
@@ -152,9 +154,13 @@ impl<'a> Reconciliation<'a> {
         let mut copy_blocks = BTreeSet::new();
         let mut child_parents = BTreeMap::new();
         let mut parent_kinds = BTreeMap::new();
+        let mut owned_docs = Vec::new();
         for (name, rows) in source.modules {
             let codec = codecs.get(name);
             for row in rows {
+                if let Some(codec) = codec {
+                    copies::owned_docs(codec, row, &mut owned_docs)?;
+                }
                 if let Some(codec) = codec
                     && let Some((kind, parent)) =
                         parents::declared_parent(codec, row, &source_kinds)?
@@ -209,6 +215,7 @@ impl<'a> Reconciliation<'a> {
             .collect();
         let mut plan = Self {
             archive_children: copies::archive_children(records),
+            owned_docs,
             copy_blocks,
             decisions: typed_decisions,
             copies,
@@ -466,6 +473,13 @@ impl<'a> Reconciliation<'a> {
                 .entry((OBJECTS, root))
                 .or_default()
                 .extend(members.iter().map(|&id| (OBJECTS, id)));
+        }
+        // Bản sao phải có Doc riêng. Cạnh này đè lựa chọn Giữ của Doc như mọi cạnh chép khác.
+        for &(kind, id, doc) in &self.owned_docs {
+            children
+                .entry((self.namespace(kind, id), id))
+                .or_default()
+                .push((OBJECTS, doc));
         }
         for record in records {
             let Some(child) = record_key(record, &self.ledger_kinds, &self.child_parents) else {

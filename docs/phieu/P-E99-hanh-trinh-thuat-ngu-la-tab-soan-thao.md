@@ -48,7 +48,7 @@
 - Hai màn đổi `place` sang `tab`; tab nhận Truyện qua ngữ cảnh Soạn thảo, dùng chung cách nhớ khung vừa viết với P-E42: phiếu nào gộp trước thì làm phần đó.
 - Bỏ tiêu đề lớn và nút quay lại; Esc ở gốc màn trả focus về nút đã mở.
 - Mục tiêu viết nằm trong tab Hành trình viết như nay, không tách tab riêng: ghi Chỗ lệch.
-- Timeline của Truyện là tab ở trang Truyện ([P-E83](P-E83-trang-truyen-co-tab-va-menu.md)); mở trong Soạn thảo do [P-E49](P-E49-cong-cu-o-khung-phu.md) nhận.
+- Timeline của Truyện là tab ở trang Truyện ([P-E82](P-E82-sap-lai-trang-truyen.md)); mở trong Soạn thảo do [P-E49](P-E49-cong-cu-o-khung-phu.md) nhận.
 
 ## Miền hỗ trợ
 

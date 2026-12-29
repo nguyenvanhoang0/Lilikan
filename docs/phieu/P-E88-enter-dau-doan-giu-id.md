@@ -9,13 +9,14 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E88`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**4 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E88`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/editor/extensions.ts` | dòng 120–200 | 120–200 | 355 |
 | 2 | `app/tests/editor.spec.js` | dòng 378–399 | 378–399 | 115 |
 | 3 | `docs/phieu/P-B04-editor-toi-thieu.md` | dòng 30–60 | 30–60 | 344 |
+| 4 | `app/tests/studio-palette.spec.js` | dòng 180–215 | 180–215 | 120 |
 
 ## Mục tiêu
 
@@ -44,7 +45,7 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 ## Phạm vi sửa
 
-`app/src/lib/editor/extensions.ts` và bộ thử của nó, `app/tests/editor.spec.js`, một ca ở bộ thử cột Cảnh. Không Rust.
+`app/src/lib/editor/extensions.ts` và bộ thử của nó, `app/tests/editor.spec.js`, một ca ở bộ thử cột Cảnh. Không Rust. `app/tests/studio-palette.spec.js`.
 
 ## Hợp đồng
 
@@ -64,6 +65,7 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 ## Nghiệm thu
 
+- [ ] Ca `studio-palette.spec.js:199` (chờ `strong` quá 5 giây; đỏ ở #380, #1184, #1225 dù PR không chạm `app/`): tìm nguyên nhân, sửa cách chờ hoặc sửa mã, chạy 100 lượt có tải không đỏ. Không tăng hạn chờ để che lỗi.
 - [ ] Mọi ca của Bảng ca; ca 1, 3, 4, 9 đỏ trước khi sửa.
 - [ ] Ca cũ đã sửa chạy lặp 120 lượt khi máy tải nặng: 0 đỏ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

@@ -1,0 +1,77 @@
+# P-F15 · Đang viết, gõ «@ông sáu» là ra hồ sơ, đọc ngay ở khung bên
+
+- **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo, Bảng lệnh, Wiki.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-30. Phần đọc hồ sơ ở khung phụ tách từ [P-E49](P-E49-cong-cu-o-khung-phu.md). **Làm sớm:** nay app báo «Không có kết quả khớp» với hồ sơ có thật. Thêm ca 11 theo câu 1 của báo cáo đó, chủ dự án đồng ý 29/12 23:05.
+
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp); **Mở khóa** —
+
+## Mục lục đọc
+
+**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F15`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/features/command-palette/live.ts` | dòng 120–249 | 120–249 | 398 |
+| 2 | `app/src/lib/features/command-palette/palette.ts` | dòng 100–200 | 100–200 | 421 |
+| 3 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–107 | 1–107 | 457 |
+| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–120 | 1–120 | 566 |
+| 5 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 20–34 | 20–34 | 198 |
+| 6 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 112–124 | 112–124 | 321 |
+
+## Mục tiêu
+
+Viết tới Chương 40, quên mắt Ông Sáu màu gì. Ctrl+P, gõ «@ông sáu», Ctrl+Enter: hồ sơ mở ở khung bên, đọc được ngay, con trỏ ở bài không đổi chỗ.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, cả «@ong sau», tên khác «Sáu Đò» | như Mục tiêu |
+| 2 | Enter | mở trang hồ sơ; Quay lại về đúng Chương, đúng con trỏ |
+| 3 | Gõ tên không có «@» | hồ sơ xếp nhóm riêng sau Chương và bản thảo |
+| 4 | Hai hồ sơ cùng tên | hàng ghi loại và Truyện hoặc Dùng chung |
+| 5 | Truyện tắt Wiki | không có nhóm hồ sơ; gõ «@» thì nói Wiki đang tắt |
+| 6 | Hồ sơ đã gộp; ở Lưu trữ | mở hồ sơ đích; không hiện |
+| 7 | Cửa sổ hẹp không đủ chỗ cho khung bên | hỏi như luật 25/12 |
+| 8 | Bấm liên kết sang hồ sơ khác trong khung bên | đổi trong khung đó, không đổi trang |
+| 9 | Đổi tên hồ sơ ở trang Wiki rồi quay lại khung | khung đọc lại |
+| 10 | 5.000 hồ sơ | gợi ý hiện dưới 200 ms, gõ không khựng |
+| 11 | Truyện chưa bật Dữ kiện theo mốc | nhóm ở trang hồ sơ và khung bên ghi «Tình trạng»; bật thì «Tình trạng tại mốc» |
+
+## Phạm vi sửa
+
+`app/src/lib/features/command-palette/`, `app/src/lib/features/studio-tabs/` (loại khung chứa một màn chỉ đọc), `app/src/lib/features/wiki-browse/`, `app/src/app/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Gợi ý đọc bằng `wiki_profile_list` hoặc `wiki_profile_find`, theo Truyện đang viết cộng hồ sơ Dùng chung đã dùng ở Truyện.
+- Khung bên chỉ **đọc**; «Soạn» mở trang Wiki như nay. Khung giữ loại màn và tham số để [P-E68](P-E68-soan-thao-nho-bo-cuc.md) lưu và [P-E49](P-E49-cong-cu-o-khung-phu.md) mở rộng, không đổi dạng.
+- **Tên nhóm (ca 11)** theo cờ `wiki.time` của Truyện chứa hồ sơ, đọc bằng `cfg_scope_get`; hồ sơ Dùng chung lấy theo Truyện đang viết khi mở ở khung bên, theo Thư viện khi mở từ Thư viện. Chưa đọc được cờ thì ghi «Tình trạng». Khác A1.2 #40: ghi Chỗ lệch. Nay khóa `wiki_browse.group.status` ghi cứng.
+- Chưa làm xong phần gợi ý thì không được để nhãn «Chỉ hồ sơ Wiki».
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** soạn hồ sơ ở khung bên; Timeline ở khung bên (P-E49); chèn liên kết vào bài ([P-E47](P-E47-ten-wiki-trong-vung-viet.md)).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa; đi hết bằng bàn phím.
+- [ ] **Người kiểm:** Telex ở ô tìm trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi cách xếp hạng Chương và bản thảo.
+
+## Bàn giao
+
+Điền trước khi mở PR.

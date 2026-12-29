@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): không hỏi chỗ đặt kho ở lần đầu.
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md), [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md), [P-E77](P-E77-man-chuyen-kho.md); **Mở khóa** —
+- **Cần có trước** [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md), [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md), [P-A93](P-A93-chuyen-thu-muc-kho.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -49,7 +49,7 @@ Cài xong, mở Lilikan lần đầu: thấy ngay «Viết câu đầu tiên đi
 ## Hợp đồng
 
 - Nằm trong `vault_open` không kèm thư mục, không thêm lệnh. Kiểm nơi đồng bộ bằng đúng hàm đang dùng cho nơi sao lưu.
-- Dòng về chỗ đặt kho hiện ở Thư viện tới khi tác giả ẩn; «Đổi chỗ…» mở [P-E77](P-E77-man-chuyen-kho.md).
+- Dòng về chỗ đặt kho hiện ở Thư viện tới khi tác giả ẩn; «Đổi chỗ…» mở [P-A93](P-A93-chuyen-thu-muc-kho.md).
 - «Đã có truyện ở máy khác?» chỉ hiện khi kho chưa có Truyện, bản thảo nào. Mở kho khác từ đây thì kho trống vừa tạo ở lại, không bị xóa.
 - Chưa có trong bản thiết kế: ghi Chỗ lệch.
 

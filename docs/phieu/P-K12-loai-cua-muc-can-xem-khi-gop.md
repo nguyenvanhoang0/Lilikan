@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** hộp gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)), Cần đối chiếu.
 - **Bản sửa của** Không có. Viết 29/12 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539): danh sách `needs_review` nay trộn ID quan hệ, mệnh đề, bậc và kỹ năng, bên đọc không biết mỗi ID là gì. Chủ dự án đồng ý 29/12 08:09. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 5. TL sửa theo mô phỏng [#1160](https://github.com/nguyenvanhoang0/Lilikan/pull/1160) 29/12.
 
-- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1160 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1160 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M55](P-M55-cay-ky-nang.md) đã gộp #1071); **Mở khóa** [P-E30](P-E30-noi-gop-ho-so-wiki.md)
 
 ## Mục lục đọc
@@ -60,15 +60,16 @@ Tác giả gộp «Sáu lái đò» vào «Ông Sáu». Kết quả nói đượ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; ca 1, 2 đỏ trước khi sửa, ca 3, 5 dùng nhật ký cũ ghi cố định.
-- [ ] Bộ thử gộp của M2, M3, M6, M7 đạt; chỉ sửa kiểu của kỳ vọng, không sửa giá trị.
+- [x] Mọi ca của Bảng ca đạt; ca 1, 2 đỏ trước khi sửa, ca 3, 5 dùng nhật ký cũ ghi cố định.
+- [x] Bộ thử gộp của M2, M3, M6, M7 đạt; chỉ sửa kiểu của kỳ vọng, không sửa giá trị.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1196 đã duyệt Đạt.
 
 ## Không làm
 
@@ -76,4 +77,15 @@ Giao diện; đổi luật gộp.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 7/7. Đọc thêm: `package/records.rs`, `package/copies.rs` (nơi đọc và dựng lại nhật ký), `m03_rel/ranks/`, `m03_rel/skills/` (dựng dữ liệu cho bộ thử), báo cáo mô phỏng #1160.
+- **Đã xong** Kết quả gộp và nhật ký ghi `{ kind, id }` cho từng mục. Gửi lại sau khi mở lại kho trả đúng loại như lần đầu, kể cả khi hàng đã bị xóa. Nhật ký cũ chỉ có ID vẫn đọc và hoàn tác được: M3, M6 trả lời loại, không ai nhận thì `unknown`, nhật ký giữ nguyên. Thứ tự và cách bỏ ID trùng như cũ.
+- **Kiểm** Bộ đầy đủ đạt trên cây đã lấy `main`, trừ ba ca `p_c13` về tệp chỉ đọc do chạy bằng root; người dùng thường thì đạt 21/21. Gài lỗi xếp danh sách theo loại: ca 1 và ca 4 đỏ. Không có ca Người kiểm.
+- **Đỏ trước** Năm ca trong `tests/profile_merge/review_kinds.rs` và ca gói `review_list_survives_restore_in_both_forms` đều đỏ trên mã cũ. Danh sách mã cũ in ra khớp với nhật ký cũ ghi cố định ở ca 3. Phần nhật ký cũ của ca 3, ca 5 (lưu, hoàn tác) là hồi quy, chỉ đỏ ở chỗ thiếu loại.
+- **Sửa bộ thử cũ** Chỉ đổi kiểu của kỳ vọng ở M3, M6, M7; không đổi giá trị. `Case::edge` tách thêm `edge_as` để đặt ID cố định.
+- **Cần biết khi gộp** #1156, #1175 cũng sửa `lenh_nen_v0.toml`: bên gộp sau lấy main và chạy lại `tools/gen_ts.py`.
+- **Còn mở** [P-E30](P-E30-noi-gop-ho-so-wiki.md) dùng `kind` để đếm theo loại. Bản sao riêng khi nhập gói vẫn có danh sách rỗng, như trước.
+- **Tiêu hao** Một phiên, không đo được % hạn mức.
+
+**Câu hỏi cho TL:** không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1196 đã gộp vào `main` qua PR ghép #1238. Không có câu hỏi.
