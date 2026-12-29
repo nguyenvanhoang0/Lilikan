@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 81 |
-| 2 | `docs/web/README.md` | dòng 36–40 | 36–40 | 106 |
-| 3 | `docs/web/README.md` | dòng 44–48 | 44–48 | 152 |
-| 4 | `docs/web/README.md` | dòng 52–55 | 52–55 | 84 |
-| 5 | `docs/web/README.md` | dòng 59–67 | 59–67 | 105 |
+| 2 | `docs/web/README.md` | dòng 37–41 | 37–41 | 106 |
+| 3 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
+| 4 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
+| 5 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
 
 ## Mục tiêu
 
@@ -25,7 +25,7 @@ Người viết truyện mở trang chủ trên điện thoại, trong một ph�
 
 ## Phạm vi sửa
 
-Kho `Lilikan-web`. Không sửa kho `Lilikan`.
+Kho web `lilikan-`. Không sửa kho `Lilikan`.
 
 ## Hợp đồng
 

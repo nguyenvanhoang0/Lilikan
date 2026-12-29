@@ -14,8 +14,8 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 81 |
-| 2 | `docs/web/README.md` | dòng 36–40 | 36–40 | 106 |
-| 3 | `docs/web/README.md` | dòng 71–85 | 71–85 | 185 |
+| 2 | `docs/web/README.md` | dòng 37–41 | 37–41 | 106 |
+| 3 | `docs/web/README.md` | dòng 72–86 | 72–86 | 192 |
 | 4 | `docs/hien-hanh/Lilikan-00-Muc-luc-va-dinh-huong.md` | dòng 1–30 | 1–30 | 626 |
 | 5 | `docs/hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md` | dòng 126–150 | 126–150 | 700 |
 
@@ -30,6 +30,7 @@ Mở một thư mục là có đủ chữ cho mọi trang, đọc lên nghe như
 ## Hợp đồng
 
 - Tệp: `trang-chu`, `tinh-nang`, `hoi-dap`, `tai`, `cai-dat`, `bat-dau-viet`, `du-lieu-cua-ban`, `lien-he`, `giay-phep`.
+- Bắt đầu từ `docs/web/tai-nguyen/tinh-nang.md`, chạy app kiểm lại từng dòng; dòng nào sai thì nêu ở Câu hỏi cho TL.
 - `doi-chieu.md`: bảng «câu trên web · tính năng · phiếu đã gộp hoặc tệp mã · Làm được / Đang làm». Câu nào không có dòng ở bảng thì không được dùng.
 - Trang chủ có ba phương án cho câu mở đầu và câu dẫn, để chủ dự án chọn. Lời hứa giữ nguyên.
 - Hỏi đáp: 12–15 câu mà tác giả thật sẽ hỏi: có cần mạng không, truyện lưu ở đâu, mất máy thì sao, chuyển từ Word thế nào, có dùng AI không, có mất phí không. Điều chưa quyết thì ghi «Chưa quyết định», không đoán.

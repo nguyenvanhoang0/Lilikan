@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 15–25 | 15–25 | 112 |
-| 2 | `docs/web/README.md` | dòng 29–32 | 29–32 | 106 |
+| 2 | `docs/web/README.md` | dòng 29–33 | 29–33 | 133 |
 
 ## Mục tiêu
 
@@ -22,7 +22,7 @@ Gộp một PR vào nhánh chính của kho web thì trang thật đổi theo tr
 
 ## Phạm vi sửa
 
-Kho `Lilikan-web`. Không sửa kho `Lilikan`. Tài khoản và tên miền do **chủ dự án** giữ.
+Kho web `lilikan-`. Không sửa kho `Lilikan`. Tài khoản và tên miền do **chủ dự án** giữ.
 
 ## Hợp đồng
 
