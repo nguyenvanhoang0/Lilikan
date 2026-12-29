@@ -18,7 +18,7 @@ use std::collections::{HashMap, HashSet};
 
 /// Giờ của cảnh dùng được khi Truyện bật một trong hai: phút thế giới dùng với cả hai, mốc theo
 /// lịch cần `tl.cal`.
-const SWITCHES: [&str; 2] = ["tl.world", "tl.cal"];
+pub(super) const SWITCHES: [&str; 2] = ["tl.world", "tl.cal"];
 
 /// Giờ tác giả gắn cho cảnh. Có giờ cuối thì phải có giờ đầu.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -41,6 +41,8 @@ pub struct SceneTimeRow {
     pub shown_calendar_id: Option<Uuid>,
     pub calendar_link_hidden: bool,
     pub place_id: Option<Uuid>,
+    /// Trống là dòng chính. Lượt ghi luôn để trống.
+    pub line_id: Option<Uuid>,
     pub updated_utc_ms: UtcMs,
 }
 
@@ -76,12 +78,14 @@ pub struct SceneEndPreview {
 #[derive(Clone, Debug, PartialEq)]
 pub struct SceneTimeView {
     pub scene_id: Uuid,
-    /// Luôn trống ở đây: `lich.v1` thật giải ra dòng chính.
+    /// Như trong kho, trống là dòng chính. `CalendarReader` giải ra ID.
     pub line_id: Option<Uuid>,
     pub start_world_min: Option<f64>,
     pub end_world_min: Option<f64>,
     pub end_inferred: bool,
     pub calendar_id: Option<Uuid>,
+    /// Lịch của cảnh đã bỏ, khác với cảnh chưa từng theo lịch nào.
+    pub calendar_link_hidden: bool,
     pub start_mark: Option<MarkJson>,
     pub end_mark: Option<MarkJson>,
     pub end_before_start: bool,
@@ -122,7 +126,12 @@ pub fn set_scene_time<'db>(
     // Đọc mạch kể trước khi ghi để lỗi đọc không để lại hàng dở.
     let order = read_order(tx, timeline, context_id)?;
     match &new {
-        Some(row) => store(tx, context_id, row)?,
+        Some(row) => {
+            // Truyện chỉ bật `tl.world` không qua `create_calendar`, nên dòng chính tạo ở đây để
+            // `lich.v1` giải ra được ID.
+            main_line(tx, context_id)?;
+            store(tx, context_id, row)?;
+        }
         None => {
             tx.execute(
                 "DELETE FROM cal_scene_times WHERE context_id=?1 AND scene_id=?2",
@@ -196,13 +205,14 @@ pub fn scene_times<'db>(
             };
             SceneTimeView {
                 scene_id: *id,
-                line_id: None,
+                line_id: row.and_then(|row| row.line_id),
                 start_world_min: start,
                 end_world_min: end,
                 end_inferred: end_reason == Some(EndReason::Inferred),
                 calendar_id: row
                     .filter(|row| !row.calendar_link_hidden)
                     .and_then(|row| row.shown_calendar_id),
+                calendar_link_hidden: row.is_some_and(|row| row.calendar_link_hidden),
                 start_mark: row.map(|row| row.start_mark.clone()),
                 end_mark: row.and_then(|row| row.end_mark.clone()),
                 end_before_start: matches!((start, end), (Some(start), Some(end)) if end < start),
@@ -373,6 +383,7 @@ fn resolve(
             .or_else(|| end.as_ref().and_then(Mark::calendar)),
         calendar_link_hidden: false,
         place_id: old.and_then(|row| row.place_id),
+        line_id: None,
         updated_utc_ms: now,
     })
 }
@@ -421,7 +432,7 @@ fn load_rows(
     let list = vec!["?"; ids.len()].join(",");
     let mut q = t.prepare_cached(&format!(
         "SELECT scene_id,start_mark,end_mark,start_world_min,end_world_min,shown_calendar_id,
-                calendar_link_hidden,place_id,updated_utc_ms
+                calendar_link_hidden,place_id,updated_utc_ms,line_id
          FROM cal_scene_times WHERE context_id=? AND scene_id IN ({list})"
     ))?;
     let args = std::iter::once(context_id.to_bytes()).chain(ids.iter().map(|id| id.into_bytes()));
@@ -442,6 +453,7 @@ fn load_rows(
                 calendar_link_hidden: r.get(6)?,
                 place_id: uuid(r.get(7)?),
                 updated_utc_ms: r.get(8)?,
+                line_id: uuid(r.get(9)?),
             },
         );
     }

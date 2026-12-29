@@ -198,7 +198,12 @@ def cal_lines(db, context_id):
 
 def cal_scene_times(db, context_id, scene_ids):
     ctx = B(context_id)
-    thu_tu = [u['scene_id'] for u in tl_narrative_units(db, context_id, None, None) if u['kind'] == 'scene']
+    # Cảnh chưa có bản văn (không có Chương) chưa có vị trí để tìm cảnh liền sau.
+    thu_tu = [u['scene_id'] for u in tl_narrative_units(db, context_id, None, None) if u['kind'] == 'scene' and u['chapter_id']]
+    gap = db.execute('SELECT o.gap_threshold_min FROM cal_story_origins o JOIN contexts c ON c.scope_id = o.story_id '
+                     'WHERE c.context_id = ?', (ctx,)).fetchone()
+    gap = gap[0] if gap else None
+
     def gio(sid):
         # line_id trống nghĩa là dòng chính; hợp đồng trả ID đã giải (Kế hoạch đợt 4, hàng 8B-2 mục c).
         return db.execute("SELECT coalesce(t.line_id, (SELECT w.line_id FROM cal_world_lines w WHERE w.context_id = t.context_id "
@@ -208,39 +213,58 @@ def cal_scene_times(db, context_id, scene_ids):
     for sid in scene_ids:
         r = gio(sid)
         if not r:
-            out.append({'scene_id': sid, 'line_id': None, 'start_world_min': None, 'end_world_min': None, 'end_inferred': False, 'calendar_id': None})
+            out.append({'scene_id': sid, 'line_id': None, 'start_world_min': None, 'end_world_min': None, 'end_inferred': False,
+                        'calendar_id': None, 'calendar_link_hidden': False})
             continue
         end, inferred = r[2], False
-        if end is None and sid in thu_tu and thu_tu.index(sid) + 1 < len(thu_tu):
+        if end is None and r[1] is not None and sid in thu_tu and thu_tu.index(sid) + 1 < len(thu_tu):
             nx = gio(thu_tu[thu_tu.index(sid) + 1])
-            if nx and nx[1] is not None and nx[0] == r[0]:
+            if nx and nx[1] is not None and nx[0] == r[0] and nx[1] >= r[1] and (gap is None or nx[1] - r[1] <= gap):
                 end, inferred = nx[1], True
         out.append({'scene_id': sid, 'line_id': U(r[0]), 'start_world_min': r[1], 'end_world_min': end, 'end_inferred': inferred,
-                    'calendar_id': None if r[4] else U(r[3])})
+                    'calendar_id': None if r[4] else U(r[3]), 'calendar_link_hidden': bool(r[4])})
     return out
+
+
+CAL_PLACEMENT = ("cal_event_placements p ON p.context_id = e.context_id AND p.event_id = e.event_id AND p.line_id = l.line_id "
+                 "AND p.placement_code = 'confirmed' "
+                 'LEFT JOIN cal_world_points s ON s.context_id = p.context_id AND s.line_id = p.line_id AND s.point_id = p.start_point_id '
+                 'LEFT JOIN cal_world_points f ON f.context_id = p.context_id AND f.line_id = p.line_id AND f.point_id = p.end_point_id')
 
 
 def cal_events_in_range(db, context_id, line_id, from_world_min, to_world_min):
     ctx, line = B(context_id), B(line_id)
     out = []
-    for ev, title, code, sp, ep in db.execute(
-            "SELECT e.event_id, e.title, p.placement_code, p.start_point_id, p.end_point_id FROM cal_event_placements p "
-            "JOIN cal_events e ON e.context_id = p.context_id AND e.event_id = p.event_id "
-            "WHERE p.context_id = ? AND p.line_id = ? AND p.placement_code <> 'superseded'", (ctx, line)):
-        def wm(pt):
-            if pt is None:
-                return None
-            r = db.execute('SELECT world_min FROM cal_world_points WHERE context_id = ? AND line_id = ? AND point_id = ?', (ctx, line, pt)).fetchone()
-            return r[0] if r else None
-        s, e = wm(sp), wm(ep)
-        if from_world_min is not None and (e if e is not None else s) is not None and (e if e is not None else s) < from_world_min:
+    for ev, title, s, e in db.execute(
+            "SELECT e.event_id, e.title, s.world_min, f.world_min FROM cal_events e "
+            "JOIN objects o ON o.object_id = e.event_id AND o.lifecycle = 'active' AND o.presence = 'present' "
+            f'JOIN cal_world_lines l ON l.context_id = e.context_id AND l.line_id = ? JOIN {CAL_PLACEMENT} '
+            'WHERE e.context_id = ? AND s.world_min IS NOT NULL ORDER BY s.world_min, e.event_id', (line, ctx)):
+        if from_world_min is not None and (s if e is None else e) < from_world_min:
             continue
-        if to_world_min is not None and s is not None and s > to_world_min:
+        if to_world_min is not None and s > to_world_min:
             continue
-        told = [U(x) for (x,) in db.execute('SELECT scene_id FROM cal_tellings WHERE context_id = ? AND event_id = ? ORDER BY telling_id', (ctx, ev))]
-        out.append({'event_id': U(ev), 'title': title, 'line_id': line_id, 'start_world_min': s, 'end_world_min': e, 'placement': code, 'told_in': told})
-    out.sort(key=lambda x: (x['start_world_min'] is None, x['start_world_min'] or 0, x['event_id']))
+        told = [U(x) for (x,) in db.execute(
+            "SELECT c.scene_id FROM cal_tellings c JOIN objects o ON o.object_id = c.scene_id AND o.lifecycle = 'active' "
+            "AND o.presence = 'present' WHERE c.context_id = ? AND c.event_id = ? ORDER BY c.rowid", (ctx, ev))]
+        out.append({'event_id': U(ev), 'title': title, 'line_id': line_id, 'start_world_min': s, 'end_world_min': e,
+                    'placement': 'confirmed', 'told_in': told})
     return out
+
+
+def cal_events_get(db, context_id, event_ids):
+    events, missing = [], []
+    for eid in dict.fromkeys(event_ids):
+        r = db.execute(
+            'SELECT o.lifecycle, s.world_min, f.world_min FROM cal_events e '
+            "JOIN objects o ON o.object_id = e.event_id AND o.lifecycle IN ('active', 'archived') AND o.presence = 'present' "
+            "LEFT JOIN cal_world_lines l ON l.context_id = e.context_id AND l.line_kind = 'main' "
+            f'LEFT JOIN {CAL_PLACEMENT} WHERE e.context_id = ? AND e.event_id = ?', (B(context_id), B(eid))).fetchone()
+        if r:
+            events.append({'event_id': eid, 'lifecycle': r[0], 'start_world_min': r[1], 'end_world_min': r[2]})
+        else:
+            missing.append(eid)
+    return {'events': events, 'missing': missing}
 
 
 REL_BIEN = '{0}_mode, {0}_chapter_id, {0}_scene_id, {0}_world_min'
@@ -418,6 +442,7 @@ THAM_CHIEU = {
     ('wiki', 'profiles_list'): wiki_profiles_list, ('wiki', 'resolve'): wiki_resolve,
     ('timeline', 'narrative_units'): tl_narrative_units, ('timeline', 'scene_get'): tl_scene_get, ('timeline', 'presence'): tl_presence,
     ('lich', 'lines'): cal_lines, ('lich', 'scene_times'): cal_scene_times, ('lich', 'events_in_range'): cal_events_in_range,
+    ('lich', 'events_get'): cal_events_get,
 }
 
 

@@ -22,7 +22,7 @@ pub mod timeline;
 pub mod wiki;
 
 /// Cận số nguyên dùng chung cho hợp đồng đọc (Hợp đồng giao tiếp §3, MHT-01).
-const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
+pub(crate) const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
 
 fn as_safe_integer(number: &serde_json::Number) -> Option<i64> {
     let value = number.as_i64()?;
