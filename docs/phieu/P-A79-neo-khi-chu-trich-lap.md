@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** liên kết tên Wiki ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md)); neo phần cảnh của Timeline ([P-A47](P-A47-do-neo-khi-luu-doc.md)).
 - **Bản sửa của** Bản 29/12 00:45. TL viết lại Bất biến 29/12 theo mô phỏng [#1037](https://github.com/nguyenvanhoang0/Lilikan/pull/1037), vòng 2 [#1047](https://github.com/nguyenvanhoang0/Lilikan/pull/1047) đã dựng luật này trên mã thật, và [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 1. Tách từ mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021) (TL 29/12). 
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1047 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1047 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md)
 
 ## Mục lục đọc
