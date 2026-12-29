@@ -35,6 +35,9 @@ mod version;
 // Dấu thao tác editor cho nhật ký (P-B14).
 mod activity;
 
+// Hỏi trước khi lưu trữ, hoàn tác xóa Quyển trống (P-A83).
+mod archive_preview;
+
 // Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
 mod configuration;
 

@@ -401,8 +401,8 @@ impl Vault {
         self.read_transaction(file, |tx| read(tx))
     }
 
-    /// Dùng giao dịch đọc của kho cho thao tác nội bộ cần kiểu `Transaction`.
-    pub(super) fn read_transaction<T>(
+    /// Dùng giao dịch đọc của kho cho phần nền cần kiểu `Transaction`, ví dụ điểm nối Quyển của N2.
+    pub(in crate::foundation) fn read_transaction<T>(
         &self,
         file: DbFile,
         read: impl FnOnce(&Transaction<'_>) -> Result<T, AppError>,

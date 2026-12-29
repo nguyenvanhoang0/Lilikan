@@ -1,8 +1,9 @@
 //! Hoàn tác xóa Quyển từ lịch sử cấu trúc, tách khỏi khôi phục Lưu trữ.
 
 use rusqlite::{OptionalExtension, Transaction, params};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
@@ -32,6 +33,31 @@ struct VolumeSnapshot {
     sort_key: String,
     cover_asset_id: Option<Uuid>,
     created_utc_ms: UtcMs,
+}
+
+/// Hoàn tác đúng lượt `lib_volume_delete` đã xóa hẳn Quyển.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibVolumeDeleteUndoReq {
+    pub op_id: OpId,
+    pub undo_of_op_id: OpId,
+}
+/// Quyển đã trở lại, cùng ID như trước khi xóa.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibVolumeDeleteUndoRes {
+    pub volume_id: VolumeId,
+}
+
+/// Lệnh hoàn tác xóa Quyển; `hooks` là cùng danh sách điểm nối với lượt xóa.
+pub fn lib_volume_delete_undo(
+    vault: &Vault,
+    req: LibVolumeDeleteUndoReq,
+    now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
+) -> Result<LibVolumeDeleteUndoRes, AppError> {
+    let volume_id = undo_volume_delete(vault, req.op_id, req.undo_of_op_id, now, hooks)?;
+    Ok(LibVolumeDeleteUndoRes { volume_id })
 }
 
 /// Hoàn tác lượt xóa Quyển trên nhánh chính bằng `op_id` của lượt xóa gốc.

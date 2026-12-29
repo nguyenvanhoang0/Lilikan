@@ -10,9 +10,10 @@ use lilikan_core::{
             LibDraftMoveReq, LibDraftMoveRes, LibDraftToChapterReq, LibDraftToChapterRes,
             LibShelfListReq, LibShelfListRes, LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq,
             LibStoryGetRes, LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq,
-            LibVolumeCreateRes, LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeUpdateReq,
-            LibVolumeUpdateRes, VaultArchiveListReq, VaultArchiveListRes, VaultArchiveReq,
-            VaultArchiveRes, VaultRestoreReq, VaultRestoreRes,
+            LibVolumeCreateRes, LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq,
+            LibVolumeDeleteUndoRes, LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveListReq,
+            VaultArchiveListRes, VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq,
+            VaultArchiveRes, VaultRestoreReq, VaultRestoreRes, VolumeLifecycleHook,
         },
         n3_editor::DocTarget,
     },
@@ -25,6 +26,9 @@ use crate::{
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
+
+/// Phần giữ cảnh dự kiến và ý tưởng trong Quyển. Mọi lệnh xóa, lưu trữ, hoàn tác và xem trước Quyển dùng chung.
+const VOLUME_HOOKS: &[&dyn VolumeLifecycleHook] = &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle];
 
 #[tauri::command]
 pub(crate) fn lib_shelf_list(
@@ -71,8 +75,16 @@ pub(crate) fn lib_volume_delete(
         &state.session()?.vault,
         req,
         utc_now_ms()?,
-        &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle],
+        VOLUME_HOOKS,
     )
+}
+
+#[tauri::command]
+pub(crate) fn lib_volume_delete_undo(
+    state: State<'_, AppState>,
+    req: LibVolumeDeleteUndoReq,
+) -> Result<LibVolumeDeleteUndoRes, AppError> {
+    n2_library::lib_volume_delete_undo(&state.session()?.vault, req, utc_now_ms()?, VOLUME_HOOKS)
 }
 
 #[tauri::command]
@@ -447,6 +459,13 @@ pub(crate) fn vault_archive_list(
     req: VaultArchiveListReq,
 ) -> Result<VaultArchiveListRes, AppError> {
     n2_library::vault_archive_list(&state.session()?.vault, req, REVIEW_NAMES)
+}
+#[tauri::command]
+pub(crate) fn vault_archive_preview(
+    state: State<'_, AppState>,
+    req: VaultArchivePreviewReq,
+) -> Result<VaultArchivePreviewRes, AppError> {
+    n2_library::vault_archive_preview(&state.session()?.vault, req, VOLUME_HOOKS)
 }
 #[tauri::command]
 pub(crate) fn vault_archive(
