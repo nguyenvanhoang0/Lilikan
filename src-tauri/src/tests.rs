@@ -63,6 +63,9 @@ mod idea;
 mod image;
 // Điểm nối chung và lượt xét lại (P-A84).
 pub(crate) mod module_hooks;
+
+// Thư mục kho vắng lúc khởi động (P-E76).
+mod missing_folder;
 mod package_jobs;
 mod search;
 mod timeline;
@@ -604,16 +607,16 @@ fn counting_picker(
 }
 
 #[test]
-// Bất biến B5 (duyệt vòng 2, C3): kho gần nhất đang bị tiến trình khác khóa thì hiện hộp chọn, mở kho rảnh.
-fn locked_vault_does_not_block_the_startup_picker() {
+// Phiếu P-E76, bất biến 3, 4 (thay B5): kho gần nhất đang bị giữ thì báo đúng lỗi, không bật hộp chọn.
+fn locked_recent_vault_is_reported_without_the_picker() {
     let root = tempfile::tempdir().unwrap();
     let data = root.path().join("data");
     let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
     let _lock = hold_vault_lock(&data, &registered[1].0);
     let (state, picks) = counting_picker(&data, Some(registered[0].1.clone()));
-    let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
-    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
-    assert_eq!(opened_id(opened), registered[0].0);
+    let error = crate::vault::open_vault(&state, open_request(None)).unwrap_err();
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
+    assert_eq!(error.code, "vault.locked");
 }
 
 #[test]
@@ -646,16 +649,16 @@ fn opening_a_free_vault_ignores_locks_on_other_vaults() {
 }
 
 #[test]
-// Bất biến B6 (duyệt vòng 4, C4): kho gần nhất mất thư mục thì hiện hộp chọn, không trả `opened`.
-fn startup_shows_the_picker_when_the_recent_vault_folder_is_gone() {
+// Phiếu P-E76, ca 2 (thay B6): kho gần nhất mất thư mục vẫn mở được, không nhảy sang kho kia.
+fn startup_opens_the_recent_vault_when_its_folder_is_gone() {
     let root = tempfile::tempdir().unwrap();
     let data = root.path().join("data");
     let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
     std::fs::rename(&registered[1].1, root.path().join("Kho B đã dời")).unwrap();
     let (state, picks) = counting_picker(&data, Some(registered[0].1.clone()));
     let opened = crate::vault::open_vault(&state, open_request(None)).unwrap();
-    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
-    assert_eq!(opened_id(opened), registered[0].0);
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
+    assert_eq!(opened_id(opened), registered[1].0);
 }
 
 #[test]
@@ -754,53 +757,38 @@ fn b22_last_vault_reads_registry_without_recovery() {
 }
 
 #[test]
-// Nghiệm thu P-B22: B mất thư mục, hộp chọn trả A đang bị khóa; mở được A vẫn giữ đích.
-fn b22_last_attempt_tracks_picker_instead_of_the_recent_vault() {
+// Nghiệm thu P-B22, đổi theo P-E76: tự mở B mất thư mục rồi tác giả chọn A đang bị khóa; đích của lượt mở
+// theo kho vừa chọn, mở được A vẫn giữ đích.
+fn b22_last_attempt_tracks_the_chosen_vault_instead_of_the_recent_one() {
     let root = tempfile::tempdir().unwrap();
     let data = root.path().join("data");
     let registered = register_vaults(root.path(), &data, &["Kho A", "Kho B"]);
-    let registry = data.join("vaults.json");
-    let mut contents: Value = serde_json::from_slice(&std::fs::read(&registry).unwrap()).unwrap();
-    contents["open_seq"] = json!(7);
-    for entry in contents["vaults"].as_array_mut().unwrap() {
-        entry["open_seq"] = if entry["vault_id"] == json!(registered[0].0) {
-            json!(5)
-        } else {
-            json!(7)
-        };
-    }
-    std::fs::write(registry, serde_json::to_vec(&contents).unwrap()).unwrap();
     std::fs::rename(&registered[1].1, root.path().join("Kho B đã dời")).unwrap();
     let lock = hold_vault_lock(&data, &registered[0].0);
     let (state, picks) = counting_picker(&data, Some(registered[0].1.clone()));
     let app = Harness::start(state);
-    let op_id = op();
-    let error = app
-        .invoke(
-            "vault_open",
-            json!({ "op_id": op_id, "vault_folder": null }),
-        )
-        .unwrap_err();
+    app.open_vault();
+    let recent = json!({ "vault_folder": registered[1].1, "folder_exists": false });
+    assert_eq!(
+        app.call("vault_last_get", json!({})),
+        json!({ "last_opened": recent, "last_attempt": recent })
+    );
+    let chosen = json!({ "op_id": op(), "vault_folder": registered[0].1 });
+    let error = app.invoke("vault_open", chosen.clone()).unwrap_err();
     assert_eq!(error["code"], json!("vault.locked"));
-    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 1);
     let target = json!({ "vault_folder": registered[0].1, "folder_exists": true });
     assert_eq!(
         app.call("vault_last_get", json!({})),
-        json!({
-            "last_opened": { "vault_folder": registered[1].1, "folder_exists": false },
-            "last_attempt": target
-        })
+        json!({ "last_opened": recent, "last_attempt": target })
     );
     drop(lock);
-    let opened = app.call(
-        "vault_open",
-        json!({ "op_id": op_id, "vault_folder": registered[0].1 }),
-    );
+    let opened = app.call("vault_open", chosen);
     assert_eq!(opened["status"], json!("opened"));
     assert_eq!(
         app.call("vault_last_get", json!({})),
         json!({ "last_opened": target, "last_attempt": target })
     );
+    assert_eq!(picks.load(std::sync::atomic::Ordering::SeqCst), 0);
 }
 
 #[test]

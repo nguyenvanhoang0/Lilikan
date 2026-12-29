@@ -243,6 +243,8 @@
   } | null>(null);
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
+  // Hộp chọn hỏng khi đang ở màn lỗi chung; VaultGate tự giữ lỗi của các màn 4a–4c.
+  let vaultPickError = $state<unknown>(null);
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
@@ -1083,6 +1085,7 @@
     startError = null;
     vaultTargets = null;
     vaultLookupError = null;
+    vaultPickError = null;
     workspaceOpened = false;
     try {
       await preferences.drain();
@@ -1161,6 +1164,15 @@
         landing,
       );
     });
+  }
+
+  async function chooseAfterFailure() {
+    vaultPickError = null;
+    try {
+      await chooseVaultFolder();
+    } catch (received) {
+      vaultPickError = received;
+    }
   }
 
   function reopen(folder: string) {
@@ -1456,13 +1468,20 @@
     <main class="gate">
       <h1>{t("shell.startup.closed_title")}</h1>
       <ErrorState error={startError} />
-      <div>
+      <div class="gate-actions">
+        <Button
+          label={t("shell.vault.choose_other")}
+          busy={activeVaultAction !== null}
+          onclick={() => void chooseAfterFailure()}
+        />
         <Button
           variant="primary"
           label={t("shell.startup.open_vault")}
+          busy={activeVaultAction !== null}
           onclick={() => void start(lastOpen?.request, lastOpen?.landing)}
         />
       </div>
+      {#if vaultPickError !== null}<ErrorState error={vaultPickError} />{/if}
     </main>
   {/if}
 {/snippet}
@@ -1720,6 +1739,12 @@
 
   .gate p {
     margin: 0;
+  }
+
+  .gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   .draft-error {
