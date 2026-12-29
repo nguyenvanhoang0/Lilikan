@@ -90,3 +90,25 @@ Trong app thật, ở Thư viện › Wiki tác giả bấm «+ Tạo hồ sơ»
 Trang soạn hồ sơ; gộp hồ sơ; số chỗ dùng.
 
 ## Bàn giao
+
+**Dừng theo mốc ngữ cảnh (29/12), chưa có mã.** Phiên đọc hết mục lục và phần mã liên quan thì đã tới khoảng 218k token, quá mốc 150k. Chưa có ca thử nào được viết hay chạy. Đã đọc 13/13.
+
+**Điều đã thấy trong mã, để phiên sau khỏi đọc lại**
+
+- `bridge/commands.ts` và cầu mẫu chưa có sáu lệnh `wikiProfileCreate`, `wikiProfileRename`, `wikiProfileTypesSet`, `wikiAliasAdd`, `wikiAliasEdit`, `wikiAliasRemove`; `bridge/gen/commands.ts` đã có.
+- Cầu mẫu, `sampleWiki`: dữ liệu khởi đầu không ghi vào `state.wiki`, nên thay đổi mất khi tải lại trang. Cần giữ vào `state.wiki` và gọi `persist`.
+- `wikiProfileFind` mẫu nằm ở `sample-terms.ts`, chỉ tra sổ thuật ngữ. `wikiProfileArchive` mẫu ở `sample-archive.ts` trả `conflict.state` với hồ sơ chưa từng vào Lưu trữ. `cfgScopeGet` mẫu không theo `?wiki=off`.
+- Giả «lõi đã ghi, hết hạn chờ»: `ipc.fail(<lệnh>, <lần>, "op.timeout", { after: true })`.
+- `features/ideas/pending-op.ts` đã giữ `op_id` khi chưa rõ kết quả. `RG-06` cấm import, nên chép.
+- `WikiProfileView` xóa `page` mỗi lần đọc, nên đọc lại sau khi ghi sẽ gỡ trang và mất focus. Giữ trang cũ tới khi có bản mới. Ghi theo `id` lõi trả, không theo `id` ở địa chỉ (hồ sơ đã gộp).
+- Lõi so tên khi đổi tên bằng đúng chữ, không bỏ dấu; Hoàn tác phải so như vậy.
+- `trailTo` ở `App.svelte` đưa `wiki-new` vào đường về, nên chỉ đổi địa chỉ thì Quay lại vẫn về trang trống. Khi địa chỉ mới có sẵn `trail` trong `history.state` thì `trailTo` dùng nó. Hướng dự kiến, chưa thử: `history.replaceState` giữ `trail` rồi phát `hashchange`, không phải sửa `App.svelte`.
+- Ba ca ở `wiki-live.spec.js` đòi không có «+ Tạo hồ sơ» và «Lệnh của hồ sơ»; phiếu này đổi điều đó.
+
+**Bước kế:** cầu mẫu và sáu lệnh, ca đỏ, tạo hồ sơ, rồi đổi tên, tên khác, nhãn, Lưu trữ. Không in cả `sample-commands.ts`, `WikiProfile.svelte`, `phien-code.md`; đọc theo tên hàm.
+
+**Môi trường:** `setup_env.sh` cài xong thư viện, Rust, pnpm, rồi thoát 1 vì mạng chặn `cdn.playwright.dev`. Máy có sẵn `/opt/pw-browsers/chromium`; dùng qua `executablePath` ở cấu hình ngoài repo, chưa thử.
+
+**Câu hỏi cho TL:** ngữ cảnh gốc của phiên đã khoảng 47k. Có nên tách phiếu: «Tạo hồ sơ» và «Đổi tên, tên khác, nhãn, Lưu trữ»?
+
+**Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 218k; không đo được % hạn mức.
