@@ -63,16 +63,23 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-53 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Mở Quan hệ từ Chương đang viết vẫn vào «Mọi lúc» | TL nhận: P-E38 |
 | MD-54 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được vì sao có quan hệ đó; lõi có cột ghi chú, màn không có ô | TL nhận: P-E38 |
 | MD-55 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Phần Nâng cao của Quan hệ (sư môn, bậc con) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6 |
-| MD-56 | 🔴 | Cảnh, Arc, thứ tự kể và xảy ra | Trên kho thật, cảnh đã viết hiện là «Dự kiến», dồn xuống cuối Quyển theo thứ tự tạo, không nằm ở Chương của nó | mở |
-| MD-57 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cảnh dự kiến không xếp lại, không đưa vào Quyển được; lập ở Timeline thì không hiện cạnh Chương đang viết | mở |
-| MD-58 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Viết xong cảnh đã lập kế hoạch thì không gắn đoạn vào được, phải tạo cảnh thứ hai; chưa có phiếu | mở |
-| MD-59 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cột Timeline cạnh bản văn chỉ có tên cảnh dự kiến, không có tóm tắt | mở |
-| MD-60 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Từ Timeline không mở được Chương hay đoạn văn | mở |
-| MD-61 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Không thêm cảnh vào Arc được; Truyện chưa có Chương thì Arc luôn trống | mở |
-| MD-62 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chỉ biết cảnh xảy ra trước hay sau cảnh khác thì không ghi được, phải bịa ngày giờ | mở |
-| MD-63 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Chọn một Arc chỉ tô màu, không lọc và không cuộn tới chỗ | mở |
-| MD-64 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Timeline độc lập ghi «1 sự kiện» nhưng bên trong là «Cảnh dự kiến · Chưa phân bổ» | mở |
-| MD-65 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Làn góc nhìn (TL-06) không có trong bảng đợt 6 | mở |
+| MD-56 | 🔴 | Cảnh, Arc, thứ tự kể và xảy ra | Trên kho thật, cảnh đã viết hiện là «Dự kiến», dồn xuống cuối Quyển theo thứ tự tạo, không nằm ở Chương của nó | TL nhận: P-F26 |
+| MD-57 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cảnh dự kiến không xếp lại, không đưa vào Quyển được; lập ở Timeline thì không hiện cạnh Chương đang viết | TL nhận: P-F27, cột ở P-F14 |
+| MD-58 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Viết xong cảnh đã lập kế hoạch thì không gắn đoạn vào được, phải tạo cảnh thứ hai; chưa có phiếu | chờ chủ dự án (câu 30/12 0115) |
+| MD-59 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cột Timeline cạnh bản văn chỉ có tên cảnh dự kiến, không có tóm tắt | TL nhận: P-F14 |
+| MD-60 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Từ Timeline không mở được Chương hay đoạn văn | TL nhận: P-F26 |
+| MD-61 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Không thêm cảnh vào Arc được; Truyện chưa có Chương thì Arc luôn trống | TL nhận: P-F27 |
+| MD-62 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chỉ biết cảnh xảy ra trước hay sau cảnh khác thì không ghi được, phải bịa ngày giờ | chờ chủ dự án (câu 30/12 0115) |
+| MD-63 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Chọn một Arc chỉ tô màu, không lọc và không cuộn tới chỗ | TL nhận: P-F27 |
+| MD-64 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Timeline độc lập ghi «1 sự kiện» nhưng bên trong là «Cảnh dự kiến · Chưa phân bổ» | TL nhận: P-F27, P-T24 |
+| MD-65 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Làn góc nhìn (TL-06) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6 |
+| MD-66 | 🔴 | Lịch hư cấu, thời gian thế giới | Không ghi giờ thì app coi là 0:00 và xếp cảnh sai thứ tự, báo đỏ cảnh đúng; chỉ biết năm thì không ghi được | mở |
+| MD-67 | 🟠 | Lịch hư cấu, thời gian thế giới | Lịch Âm dương chỉ đọc năm bằng can chi: năm 1 và năm 61 giống hệt nhau | mở |
+| MD-68 | 🟠 | Lịch hư cấu, thời gian thế giới | Tên tháng, mùa, thứ của mẫu không đổi được; đổi tên bậc thì nhãn ngày giờ vẫn như cũ; chưa có phiếu | mở |
+| MD-69 | 🟠 | Lịch hư cấu, thời gian thế giới | Năm 13 tháng thì năm nào cũng có «tháng Tư nhuận»; lịch kiểu Gregory không thêm, bớt tháng được | mở |
+| MD-70 | 🟠 | Lịch hư cấu, thời gian thế giới | Cạnh bản văn không thấy giờ của cảnh, không gắn giờ được; việc này rơi giữa P-B71, P-F14, P-E40 | mở |
+| MD-71 | 🟡 | Lịch hư cấu, thời gian thế giới | Đã có lịch mà trục vẫn mở theo «ngày 276»; hộp bắt chọn lịch lại cho giờ cuối và từng cảnh | mở |
+| MD-72 | 🟡 | Lịch hư cấu, thời gian thế giới | Không ghi được năm trước năm 1 của lịch | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -97,3 +104,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0020 | Có cho ghi «con thứ mấy» để app chọn đúng anh hay em, bác hay chú không | Có, xếp thứ tự các con, không cần năm sinh | chưa |
 | 30/12 0115 | Gắn đoạn vừa viết vào một cảnh dự kiến có sẵn có để ở mức Cơ bản không | Có; chia một cảnh ra nhiều phần vẫn ở Nâng cao | chưa |
 | 30/12 0115 | Bản đầu có ghi được «cảnh này xảy ra trước cảnh kia» mà không cần ngày giờ không | Có | chưa |
+| 30/12 0214 | Gắn giờ cho một cảnh thì mọi cảnh phía sau có thành việc «thiếu giờ» không | Không; một dòng gộp, có «Không nhắc ở Truyện này» | chưa |
+| 30/12 0214 | Sửa lịch sau khi đã ghi ngày: có cho chọn «giữ ngày đã ghi» không | Có, mặc định vẫn là cảnh không dời | chưa |
+| 30/12 0214 | Có ngưỡng nhảy thời gian mặc định không | Có, 3 ngày như A16 | chưa |
