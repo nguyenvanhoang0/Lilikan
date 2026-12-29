@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, giờ của cảnh.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310). Nguồn: [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-67, MD-68 phần 1, MD-69 phần nhãn.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310). Nguồn: [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 5, 7.
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
@@ -39,10 +39,10 @@ Tác giả ghi cảnh ở «năm 812» thì đọc lại đúng «năm 812», kh
 | 1 | Gregory, chỉ năm; năm và tháng; đủ ngày, không giờ | «năm 812»; «tháng 3 năm 812»; ngày, không có giờ |
 | 2 | Thời gian thế giới, chỉ có ngày 278 | «ngày 278» |
 | 3 | Âm dương: 15 tháng Tám năm 1, năm 61, năm 121 | «ngày 15 tháng Tám năm 61 (Giáp Tý)»; can chi của ngày chỉ ở dạng đầy đủ |
-| 4 | Đổi tên bậc «tháng» thành «trăng», «năm» thành «mùa lúa» | tên trong danh sách mở đầu bằng tên gốc của bậc thì thay phần đầu: «trăng Tám» |
+| 4 | Đổi tên bậc «tháng» thành «trăng», «năm» thành «mùa lúa» | tên **còn đúng bằng tên của mẫu** ở vị trí đó thì thay phần đầu: «trăng Tám»; tên tác giả tự đặt («tháng Cô Hồn») giữ nguyên |
 | 5 | Âm dương đổi thành 13, rồi 16 tháng một năm (số nguyên) | không có «tháng nhuận»; «tháng 13», «tháng 14» |
 | 6 | Năm nhuận thật (12 rồi 13 tháng theo luật) | như nay |
-| 7 | Năm 0; năm −299 | «năm 1 trước mốc»; «năm 300 trước mốc» |
+| 7 | Năm 0; năm −299; khứ hồi cho năm 1 và năm 300 trước mốc | «năm 1 trước mốc»; «năm 300 trước mốc»; nhập lại ra đúng số. Năm n trước mốc là số 1 − n; không bao giờ hiện «năm 0» |
 | 8 | Lịch đã tạo trong kho và trong gói cũ | nhãn mới, kho không đổi byte nào |
 
 ## Phạm vi sửa
