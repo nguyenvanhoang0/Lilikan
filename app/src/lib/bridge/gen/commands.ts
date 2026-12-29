@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 1ef25a2ce36fecf83ead9b5551b50bfd8a3d6784d419c68b458750c06b8a826a
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 eb1c341cc4388af8d44a616dd3bdf49926e3f2eb19793ef0908c211410aca375
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -171,6 +171,8 @@ import type { PubRecordBindReq } from "../../types/gen/PubRecordBindReq";
 import type { PubRecordBindRes } from "../../types/gen/PubRecordBindRes";
 import type { PubRecordListReq } from "../../types/gen/PubRecordListReq";
 import type { PubRecordListRes } from "../../types/gen/PubRecordListRes";
+import type { PubStoryProgressGetReq } from "../../types/gen/PubStoryProgressGetReq";
+import type { PubStoryProgressGetRes } from "../../types/gen/PubStoryProgressGetRes";
 import type { PubTargetCreateReq } from "../../types/gen/PubTargetCreateReq";
 import type { PubTargetCreateRes } from "../../types/gen/PubTargetCreateRes";
 import type { PubTargetDefaultGetReq } from "../../types/gen/PubTargetDefaultGetReq";
@@ -719,6 +721,10 @@ export function pubRecordBind(req: PubRecordBindReq): Promise<PubRecordBindRes> 
 
 export function pubRecordList(req: PubRecordListReq): Promise<PubRecordListRes> {
   return invoke<PubRecordListRes>("pub_record_list", { req }).catch(throwAppError);
+}
+
+export function pubStoryProgressGet(req: PubStoryProgressGetReq): Promise<PubStoryProgressGetRes> {
+  return invoke<PubStoryProgressGetRes>("pub_story_progress_get", { req }).catch(throwAppError);
 }
 
 export function pubTargetCreate(req: PubTargetCreateReq): Promise<PubTargetCreateRes> {
