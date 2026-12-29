@@ -66,6 +66,7 @@ mod search;
 mod timeline;
 mod wiki;
 mod wiki_defaults;
+mod wiki_volumes;
 pub(crate) use package_jobs::finish;
 
 #[cfg(windows)]

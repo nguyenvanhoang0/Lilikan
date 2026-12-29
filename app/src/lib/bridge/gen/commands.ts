@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 cb60a4553d67b42580b845f08a14dc553b0c2d1445f2719ec4d9847917d65131
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 282c6217bf5e07659838ab112c706fbb39e82fbd4c1726a022123efa602fce92
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -369,6 +369,8 @@ type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiProfileVolumeSetReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiProfileVolumeSetRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
@@ -1113,6 +1115,10 @@ export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProf
 
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
   return invoke<WikiProfileTypesSetRes>("wiki_profile_types_set", { req }).catch(throwAppError);
+}
+
+export function wikiProfileVolumeSet(req: WikiProfileVolumeSetReq): Promise<WikiProfileVolumeSetRes> {
+  return invoke<WikiProfileVolumeSetRes>("wiki_profile_volume_set", { req }).catch(throwAppError);
 }
 
 export function wikiSectionAdd(req: WikiSectionAddReq): Promise<WikiSectionAddRes> {

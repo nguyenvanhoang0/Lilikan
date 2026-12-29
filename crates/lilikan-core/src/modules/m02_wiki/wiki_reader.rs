@@ -9,7 +9,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
 use crate::{
-    common::error::AppError,
+    common::{error::AppError, id::VolumeId},
     contracts::wiki::v1::{
         FindByNameRequest, Gender, IdeaAdoption, IdeaAdoptionsRequest, Lifecycle, LinkedProfile,
         LinkedProfilesRequest, Name, NameMatch, NameRole, ProfileCard, ProfileGetRequest,
@@ -20,8 +20,14 @@ use crate::{
 };
 
 use super::{
-    PROFILE_KIND, adoption::read_idea_adoptions, invalid, lifecycle::resolve_profile_in,
-    profile::read_types, read_model::read_types_of, require_wiki_enabled,
+    PROFILE_KIND,
+    adoption::read_idea_adoptions,
+    invalid,
+    lifecycle::resolve_profile_in,
+    placement::{LIVE_PLACEMENTS, require_story_volume},
+    profile::read_types,
+    read_model::read_types_of,
+    require_wiki_enabled,
 };
 
 // Giá trị của hợp đồng đọc wiki.v1.
@@ -398,6 +404,7 @@ pub fn list_profiles(
     list_in_scopes(
         conn,
         Some(request.scope_id),
+        None,
         request.types,
         request.after,
         request.limit,
@@ -413,6 +420,7 @@ pub(super) const ACTIVE_SCOPES: &str = "SELECT s.scope_id FROM scopes s
 pub(super) fn list_in_scopes(
     conn: &Connection,
     scope_id: Option<Uuid>,
+    volume_id: Option<VolumeId>,
     types: Option<Vec<String>>,
     after: Option<String>,
     limit: Option<u32>,
@@ -422,6 +430,9 @@ pub(super) fn list_in_scopes(
         return Err(invalid("limit"));
     }
     let limit = limit as usize;
+    if let Some(volume) = volume_id {
+        require_story_volume(conn, scope_id.ok_or_else(|| invalid("scope_id"))?, volume)?;
+    }
     let after: Option<ProfileSortKey> = after
         .as_deref()
         .map(|after| serde_json::from_str(after).map_err(|_| invalid("after")))
@@ -449,10 +460,17 @@ pub(super) fn list_in_scopes(
                AND (?2 IS NULL OR EXISTS (
                  SELECT 1 FROM wiki_profile_types t JOIN json_each(?2) f ON f.value = t.type_code
                  WHERE t.profile_id = p.profile_id
+               ))
+               AND (?3 IS NULL OR NOT EXISTS (
+                 {LIVE_PLACEMENTS} AND wp.profile_id = p.profile_id AND wp.volume_id <> ?3
                ))"),
         )?;
     let rows = query.query_map(
-        params![scope_id.as_ref().map(Uuid::as_bytes), types],
+        params![
+            scope_id.as_ref().map(Uuid::as_bytes),
+            types,
+            volume_id.map(|id| id.to_bytes())
+        ],
         |row| {
             let id = Uuid::from_bytes(row.get(0)?);
             let title = row.get::<_, String>(1)?;

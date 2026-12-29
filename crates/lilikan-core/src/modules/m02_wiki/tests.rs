@@ -19,6 +19,7 @@ mod catalog;
 mod definition;
 mod lifecycle;
 mod migration;
+mod placement;
 mod profile;
 mod read_model;
 mod section;

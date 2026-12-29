@@ -36,6 +36,7 @@ impl Record {
                         "attributes",
                         "tags",
                         "redirects",
+                        "placements",
                         "summary",
                         "body_doc_id",
                         "cover_asset_id",
@@ -113,6 +114,9 @@ pub(super) struct Details {
     pub attributes: Vec<Attribute>,
     pub tags: Vec<Tag>,
     pub redirects: Vec<Redirect>,
+    /// Vắng ở gói cũ và khi chưa xếp Quyển, nên gói không có chỗ xếp giữ nguyên từng byte.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub placements: Vec<Placement>,
 }
 
 impl Details {
@@ -127,6 +131,7 @@ impl Details {
         }
         self.tags.sort_by(|left, right| left.name.cmp(&right.name));
         self.redirects.sort_by_key(|item| item.from_profile_id);
+        self.placements.sort_by_key(|item| item.context_id);
     }
 
     /// Không nhãn chính thì danh sách phải rỗng; có nhãn chính thì danh sách phải chứa nó.
@@ -144,6 +149,7 @@ impl Details {
         unique(self.attributes.iter().map(|item| item.attribute_id))?;
         unique(self.tags.iter().map(|item| &item.name))?;
         unique(self.redirects.iter().map(|item| item.from_profile_id))?;
+        unique(self.placements.iter().map(|item| item.context_id))?;
         if !self.matches_primary_type(primary_type)
             || self.names.iter().any(|name| {
                 !matches!(
@@ -166,6 +172,12 @@ impl Details {
         }
         Ok(())
     }
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub(super) struct Placement {
+    pub context_id: Uuid,
+    pub volume_id: Uuid,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]
