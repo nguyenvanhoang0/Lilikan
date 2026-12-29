@@ -7,7 +7,10 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
-use super::{PROFILE_KIND, invalid, profile::emit_profile_changed, require_wiki_enabled};
+use super::{
+    PROFILE_KIND, invalid, profile::emit_profile_changed, require_wiki_enabled,
+    section::require_no_bodies,
+};
 use crate::{
     common::{UtcMs, breakpoint::breakpoint, error::AppError, id::OpId},
     foundation::n1_vault::{
@@ -48,6 +51,7 @@ struct MergeLog {
 
 /// Gộp đích `ref` trong một giao dịch và dùng `op_id` làm ID nhật ký chống lặp.
 /// Tự gộp trả `input.invalid`; hồ sơ đã gộp hoặc khác phạm vi trả `conflict.state`.
+/// Nguồn có bài viết cũng trả `conflict.state` tới khi có P-K08.
 pub fn merge_profiles(
     vault: &Vault,
     op_id: OpId,
@@ -100,6 +104,7 @@ pub fn merge_profiles_with_hooks(
             return Err(state_conflict("Wiki profiles belong to different scopes"));
         }
         require_wiki_enabled(tx, scope_id)?;
+        require_no_bodies(tx, source)?;
 
         // Thứ tự phải theo nhật ký qua phục hồi và nhập gói, kể cả khi đồng hồ lùi.
         // Giữ cả mốc đã hoàn tác. Giờ sự kiện và điểm nối vẫn dùng now.
