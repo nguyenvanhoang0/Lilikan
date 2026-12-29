@@ -996,6 +996,7 @@ fn split_includes_unchanged_source_group() {
                 )
             ]
         );
-        assert_eq!(count, if other { 2 } else { 1 });
+        // P-E65: Chương một cảnh không đọc bản văn, chỉ lượt sau khi tách cùng Chương phải so hai cảnh.
+        assert_eq!(count, if other { 0 } else { 1 });
     }
 }

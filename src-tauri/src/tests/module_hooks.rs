@@ -196,14 +196,34 @@ impl Case {
     }
 
     fn scene_at(&self, doc: &Value, revision: &Value) -> Uuid {
-        let made = self.app.call(
-            "tl_scene_create_from_text",
-            json!({"op_id":op(),"context_id":self.context,"doc_id":doc,"revision_id":revision,
-                "start":{"paragraph_id":"p-mo-dau","offset":0},
-                "end":{"paragraph_id":"p-viet","offset":3},
-                "timeline_name":"Mạch","fields":{"title":"Cảnh"}}),
-        );
+        let made = self
+            .app
+            .call("tl_scene_create_from_text", self.from_text(doc, revision));
         id(&made["scene_id"])
+    }
+
+    fn from_text(&self, doc: &Value, revision: &Value) -> Value {
+        json!({"op_id":op(),"context_id":self.context,"doc_id":doc,"revision_id":revision,
+            "start":{"paragraph_id":"p-mo-dau","offset":0},
+            "end":{"paragraph_id":"p-viet","offset":3},
+            "timeline_name":"Mạch","fields":{"title":"Cảnh"}})
+    }
+
+    /// Doc chính của Chương.
+    fn doc(&self, chapter: Uuid) -> Value {
+        json!(Uuid::from_bytes(self.write(|tx| {
+            Ok(tx.query_row(
+                "SELECT doc_id FROM chapter_docs WHERE chapter_id=?1 AND role_code='main'",
+                [chapter.as_bytes()],
+                |row| row.get(0),
+            )?)
+        })))
+    }
+
+    fn revision(&self, doc: &Value) -> Value {
+        let place = json!({"context_id":self.context,"doc_id":doc,"pane_id":PANE_ID,
+            "is_main_pane":true,"workspace_key":WORKSPACE_KEY});
+        self.app.call("ed_doc_open", place)["revision_id"].clone()
     }
 
     fn modules(&mut self) {
@@ -453,6 +473,22 @@ fn every_archive_and_restore_is_reported_once() {
     );
 }
 
+// Nghiệm thu P-E65: cảnh tạo từ vùng chọn cũng báo mô-đun, nên có ngay việc «thiếu giờ».
+#[test]
+fn a_scene_from_text_is_reported_once_and_misses_its_time() {
+    let c = Case::new();
+    let doc = c.doc(c.chapters[2]);
+    let revision = c.revision(&doc);
+    let before = c.open_in("m05_cal");
+    let request = c.from_text(&doc, &revision);
+    let scene = id(&request["op_id"]);
+    assert_eq!(
+        c.twice("tl_scene_create_from_text", request),
+        [format!("scene {:?}", [scene])]
+    );
+    assert_eq!(c.open_in("m05_cal"), before + 1);
+}
+
 // Nghiệm thu P-A84: ca 2.
 #[test]
 fn moves_are_reported_only_when_the_order_changes() {
@@ -494,17 +530,8 @@ fn moves_are_reported_only_when_the_order_changes() {
 
 /// Hai cảnh cùng đoạn ở Chương 2: cảnh có sẵn và cảnh mới. Lượt ở cảnh mới, mệnh đề bắt đầu ở cảnh có sẵn.
 fn twin_scenes(c: &Case) -> (Uuid, Uuid) {
-    let doc = Uuid::from_bytes(c.write(|tx| {
-        Ok(tx.query_row(
-            "SELECT doc_id FROM chapter_docs WHERE chapter_id=?1 AND role_code='main'",
-            [c.chapters[1].as_bytes()],
-            |row| row.get(0),
-        )?)
-    }));
-    let place = json!({"context_id":c.context,"doc_id":doc,"pane_id":PANE_ID,
-        "is_main_pane":true,"workspace_key":WORKSPACE_KEY});
-    let revision = c.app.call("ed_doc_open", place)["revision_id"].clone();
-    let second = c.scene_at(&json!(doc), &revision);
+    let doc = c.doc(c.chapters[1]);
+    let second = c.scene_at(&doc, &c.revision(&doc));
     let proposition = c.proposition(c.chapters[1], Some(c.scenes[0]));
     let content = TurnContent {
         kind: TurnKind::Witness,

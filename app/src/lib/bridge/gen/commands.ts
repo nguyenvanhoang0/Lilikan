@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8661ebf20582c9dfc605e81233f07af9c143f1602a2019bc0ebeb5f2056cd97d
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 2429d5c2f4bf3ae2c3c6cdc1ebd901b2f2ff77e7bb12963d282cc1b4b1a84875
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -233,6 +233,8 @@ import type { TlArcUpdateReq } from "../../types/gen/TlArcUpdateReq";
 import type { TlArcUpdateRes } from "../../types/gen/TlArcUpdateRes";
 import type { TlChapterScenesGetReq } from "../../types/gen/TlChapterScenesGetReq";
 import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
+import type { TlNarrativeListReq } from "../../types/gen/TlNarrativeListReq";
+import type { TlNarrativeListRes } from "../../types/gen/TlNarrativeListRes";
 import type { TlSceneArchiveReq } from "../../types/gen/TlSceneArchiveReq";
 import type { TlSceneArchiveRes } from "../../types/gen/TlSceneArchiveRes";
 import type { TlSceneCreateReq } from "../../types/gen/TlSceneCreateReq";
@@ -897,6 +899,10 @@ export function tlArcUpdate(req: TlArcUpdateReq): Promise<TlArcUpdateRes> {
 
 export function tlChapterScenesGet(req: TlChapterScenesGetReq): Promise<TlChapterScenesGetRes> {
   return invoke<TlChapterScenesGetRes>("tl_chapter_scenes_get", { req }).catch(throwAppError);
+}
+
+export function tlNarrativeList(req: TlNarrativeListReq): Promise<TlNarrativeListRes> {
+  return invoke<TlNarrativeListRes>("tl_narrative_list", { req }).catch(throwAppError);
 }
 
 export function tlSceneArchive(req: TlSceneArchiveReq): Promise<TlSceneArchiveRes> {
