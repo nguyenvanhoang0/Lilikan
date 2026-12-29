@@ -351,6 +351,147 @@ for (const place of ["body", "rail"]) {
   });
 }
 
+// Cài đặt và Tìm kiếm cuộn trong vùng con, vùng trang không tràn: phím phải tới đúng vùng con đó.
+const openDataSettings = async (page) => {
+  await page.goto("/");
+  const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
+  await rail.getByRole("link", { name: "Cài đặt" }).click();
+  await page.locator("aside nav button").nth(2).click();
+};
+const openSearchResults = async (page) => {
+  await page.goto("/#/search");
+  await page.getByRole("searchbox", { name: "Truy vấn" }).fill("ông Sáu");
+  await expect(page.locator("[data-search-result]").first()).toBeVisible();
+};
+const areaTop = (area) => area.evaluate((node) => Math.round(node.scrollTop));
+const areaEnd = (area) =>
+  area.evaluate((node) => node.scrollHeight - node.clientHeight);
+// Bấm mép trong của vùng, nơi không có điều khiển nào, nên focus về `body`.
+async function pressBlank(page, area, position) {
+  await area.click({ position });
+  expect(await page.evaluate(() => document.activeElement.tagName)).toBe(
+    "BODY",
+  );
+}
+
+for (const [name, link, open, selector, blank, sizes] of [
+  [
+    "settings",
+    "Cài đặt",
+    openDataSettings,
+    ".settings-content",
+    { x: 20, y: 20 },
+    [
+      [1100, 700],
+      [1440, 900],
+    ],
+  ],
+  [
+    "search",
+    "Tìm kiếm",
+    openSearchResults,
+    ".results",
+    { x: 1, y: 100 },
+    [
+      // Khung Xem nhanh cũng tràn.
+      [1100, 500],
+      [1100, 700],
+      [1440, 900],
+    ],
+  ],
+])
+  for (const [width, height] of sizes)
+    for (const place of ["body", "rail"])
+      test(`P-E70 scroll keys move the ${name} area at ${width} × ${height} with the focus on the ${place}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height });
+        await open(page);
+        const area = page.locator(selector);
+        await expect.poll(() => areaEnd(area)).toBeGreaterThan(100);
+        expect(await pageOverflow(page)).toBe(0);
+        if (place === "body") await pressBlank(page, area, blank);
+        else
+          await page
+            .getByRole("navigation", { name: "Điều hướng chính" })
+            .getByRole("link", { name: link })
+            .focus();
+        const end = await areaEnd(area);
+        for (const [key, reached] of [
+          ["PageDown", (top) => top > 100],
+          ["PageUp", (top) => top === 0],
+          ["Space", (top) => top > 100],
+          ["Shift+Space", (top) => top === 0],
+          ["End", (top) => Math.abs(top - end) <= 1],
+          ["Home", (top) => top === 0],
+        ]) {
+          await page.keyboard.press(key);
+          await expect
+            .poll(async () => reached(await areaTop(area)), key)
+            .toBe(true);
+        }
+      });
+
+// Trang cuộn được mà bên trong còn vùng cuộn nhỏ: bấm chỗ trống ở đâu thì phím cuộn chỗ đó, như trình duyệt.
+test("P-E70 scroll keys follow the last press into a smaller area", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 400 });
+  await openLibrary(page);
+  await page.evaluate(() => {
+    const box = document.createElement("div");
+    box.dataset.box = "";
+    box.style.cssText = "block-size: 120px; overflow: auto";
+    box.innerHTML = '<div style="block-size: 300px"></div>';
+    document.querySelector("main").prepend(box);
+  });
+  const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
+  const box = page.locator("[data-box]");
+  await rail.getByRole("link", { name: "Thư viện" }).focus();
+  await pressBlank(page, box, { x: 20, y: 20 });
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => areaTop(box)).toBeGreaterThan(80);
+  expect(await pageTop(page)).toBe(0);
+  await page.keyboard.press("End");
+  await expect.poll(() => areaTop(box)).toBe(180);
+  expect(await pageTop(page)).toBe(0);
+  // Vùng nhỏ hết đường thì tới trang.
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => pageTop(page)).toBeGreaterThan(100);
+  expect(await areaTop(box)).toBe(180);
+  await page.keyboard.press("Home");
+  await expect.poll(() => areaTop(box)).toBe(0);
+  await page.keyboard.press("Home");
+  await expect.poll(() => pageTop(page)).toBe(0);
+  // Focus ở thanh điều hướng thì chỗ bấm trước đó không còn tính.
+  await rail.getByRole("link", { name: "Thư viện" }).focus();
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => pageTop(page)).toBeGreaterThan(100);
+  expect(await areaTop(box)).toBe(0);
+  // Vùng đã bấm bị gỡ khỏi trang.
+  await page.keyboard.press("Home");
+  await expect.poll(() => pageTop(page)).toBe(0);
+  await pressBlank(page, box, { x: 20, y: 20 });
+  await box.evaluate((node) => node.remove());
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => pageTop(page)).toBeGreaterThan(100);
+});
+
+test("P-E70 scroll keys pass through when nothing can scroll", async ({
+  page,
+}) => {
+  await page.goto("/#/khong-co");
+  await expect(heading(page)).toHaveText("Không có trang này");
+  await page.evaluate(() => {
+    document.activeElement.blur();
+    window.addEventListener("keydown", (event) => {
+      document.body.dataset.taken = String(event.defaultPrevented);
+    });
+  });
+  await page.keyboard.press("PageDown");
+  await expect(page.locator("body")).toHaveAttribute("data-taken", "false");
+});
+
 // Trình duyệt bỏ phím tới lúc hiệu ứng cuộn của phím trước còn chạy: bấm liền nhau để chạm đúng lúc đó.
 test("P-E70 a scroll key pressed right after another is not lost", async ({
   page,

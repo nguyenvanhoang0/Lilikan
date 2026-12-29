@@ -32,22 +32,69 @@ export function focusPane(pane: HTMLElement): void {
 
 // Một trang màn hình trừ phần gối đầu, theo cách trình duyệt cuộn khi bấm Page Down.
 const PAGE_STEP = 0.875;
+// `scrollHeight`, `clientHeight` làm tròn nên có thể lệch một điểm ảnh dù không tràn.
+const ROUNDING = 1;
 
-function scrollTarget(event: KeyboardEvent, pane: HTMLElement): number | null {
-  // Tròn điểm ảnh để lên rồi xuống về đúng chỗ cũ.
-  const step = Math.round(pane.clientHeight * PAGE_STEP);
-  if (event.key === " ")
-    return pane.scrollTop + (event.shiftKey ? -step : step);
-  if (event.shiftKey) return null;
-  if (event.key === "PageDown") return pane.scrollTop + step;
-  if (event.key === "PageUp") return pane.scrollTop - step;
-  if (event.key === "Home") return 0;
-  return event.key === "End" ? pane.scrollHeight : null;
+const overflowOf = (area: Element) => area.scrollHeight - area.clientHeight;
+
+function canScroll(area: Element): boolean {
+  if (overflowOf(area) <= ROUNDING || area.clientHeight === 0) return false;
+  return ["auto", "scroll"].includes(getComputedStyle(area).overflowY);
 }
 
-// Phím cuộn khi không điều khiển nào giữ focus, hoặc focus ở thanh điều hướng (P-E70). Ở `body` và thanh điều hướng thì
-// trình duyệt không biết phải cuộn vùng nào. Ở chính vùng cuộn thì trình duyệt cuộn được, nhưng nó bỏ phím bấm tới khi
-// hiệu ứng cuộn của phím trước còn chạy, nên cũng đặt thẳng vị trí.
+// Quãng cuộn của phím: âm là lên, dương là xuống, `null` là không phải phím cuộn.
+function scrollStep(event: KeyboardEvent): ((area: Element) => number) | null {
+  // Tròn điểm ảnh để lên rồi xuống về đúng chỗ cũ.
+  const page = (area: Element) => Math.round(area.clientHeight * PAGE_STEP);
+  if (event.key === " ") return event.shiftKey ? (area) => -page(area) : page;
+  if (event.shiftKey) return null;
+  if (event.key === "PageDown") return page;
+  if (event.key === "PageUp") return (area) => -page(area);
+  if (event.key === "Home") return (area) => -area.scrollHeight;
+  return event.key === "End" ? (area) => area.scrollHeight : null;
+}
+
+// Chỗ bấm chuột gần nhất. Không điều khiển nào giữ focus thì trình duyệt cuộn vùng chứa chỗ này.
+let pressed: Element | null = null;
+
+export function rememberPress({ target }: Event): void {
+  pressed = target instanceof Element ? target : null;
+}
+
+function areasAround(start: Element, pane: Element): Element[] {
+  const areas = [];
+  for (
+    let node: Element | null = start;
+    node && node !== pane;
+    node = node.parentElement
+  )
+    if (canScroll(node)) areas.push(node);
+  return areas;
+}
+
+// Cài đặt, Tìm kiếm không tràn vùng trang mà cuộn trong một vùng con: lấy vùng đầu tiên theo thứ tự đọc, nên ở Tìm kiếm
+// là danh sách kết quả chứ không phải khung Xem nhanh.
+function mainArea(pane: Element): Element | null {
+  if (canScroll(pane)) return pane;
+  return [...pane.querySelectorAll("*")].find(canScroll) ?? null;
+}
+
+// Vùng phải cuộn: từ chỗ vừa bấm trở ra, vùng đầu tiên còn đường đi; chưa bấm vào vùng nào thì vùng chính của trang.
+function areaFor(pane: HTMLElement, down: boolean): Element | null {
+  const { activeElement, body } = pane.ownerDocument;
+  const idle = activeElement === null || activeElement === body;
+  const around =
+    idle && pressed && pane.contains(pressed) ? areasAround(pressed, pane) : [];
+  if (around.length === 0) return mainArea(pane);
+  const open = around.find((area) =>
+    down ? overflowOf(area) - area.scrollTop > ROUNDING : area.scrollTop > 0,
+  );
+  return open ?? (canScroll(pane) ? pane : null);
+}
+
+// Phím cuộn khi không điều khiển nào giữ focus, hoặc focus ở thanh điều hướng (P-E70). Ở thanh điều hướng, hay ở `body`
+// mà chưa bấm vào trang, trình duyệt không biết phải cuộn vùng nào. Chỗ khác thì trình duyệt cuộn được, nhưng nó bỏ phím
+// bấm tới khi hiệu ứng cuộn của phím trước còn chạy, nên cũng đặt thẳng vị trí.
 export function scrollByKey(event: KeyboardEvent, pane: HTMLElement): void {
   if (event.defaultPrevented || event.isComposing) return;
   if (event.ctrlKey || event.altKey || event.metaKey) return;
@@ -57,10 +104,12 @@ export function scrollByKey(event: KeyboardEvent, pane: HTMLElement): void {
   if (event.key === " " && activeElement?.closest("button, [role='button']"))
     return;
   if (pane.ownerDocument.querySelector("dialog[open]")) return;
-  const top = scrollTarget(event, pane);
-  if (top === null) return;
+  const step = scrollStep(event);
+  if (step === null) return;
+  const area = areaFor(pane, step(pane) > 0);
+  if (area === null) return;
   event.preventDefault();
-  pane.scrollTo({ top });
+  area.scrollTop += step(area);
 }
 
 // Đổi sang cửa sổ khác cũng phát `blur` nhưng vùng cuộn vẫn là phần tử đang chọn của trang.

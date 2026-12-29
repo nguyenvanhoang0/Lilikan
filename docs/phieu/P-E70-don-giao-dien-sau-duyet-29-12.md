@@ -102,29 +102,32 @@ Mã lõi.
 
 ## Bàn giao
 
-**Trạng thái:** chờ duyệt, PR #1259. Đủ 14 hàng. Đã đọc 18/18.
+**Trạng thái:** chờ duyệt vòng 2, PR #1259. Đủ 14 hàng. Đã đọc 18/18.
+
+**Sửa vòng 1 · phím cuộn (phần 2, hàng 5)**
+
+- Bất biến: vừa bấm vào chỗ trống thì phím cuộn đúng vùng trình duyệt vốn cuộn; chưa bấm, hay focus ở thanh điều hướng, thì vùng chính của trang; không có gì để cuộn thì không chặn phím.
+- `scroll-pane.ts` nhớ chỗ bấm chuột gần nhất rồi tìm từ đó trở ra. Vùng trang không tràn thì vùng chính là vùng cuộn đầu tiên theo thứ tự đọc: `.settings-content`, `.results`.
+- Vùng nhỏ trong trang cuộn được cũng bị như người duyệt đoán, sửa cùng chỗ; ca dùng một vùng dựng thử ở Thư viện, chưa thử riêng từng màn `AnswerBoard`, `FactsGrid`, Ý tưởng.
+- 12 ca mới ở `page-scroll.spec.js`, cả 12 đỏ trên `82dbc016`. Tắt `scrollByKey` (như mã trước PR) thì các ca focus ở `body` xanh, các ca ở thanh điều hướng đỏ.
 
 **Ca và mã cũ**
 
 - Đỏ trên mã cũ, phần chính: hàng 1, 2 (hai câu mới), 3, 5, 7, 8. Phần 2: hàng 1, 2, 3, 5, 6.
-- Hồi quy, xanh trên mã cũ: hàng 4 (dấu gửi một lần, thanh theo khung Phụ), hàng 6, cột Cảnh của Chương khi danh sách lỗi, điểm mất phiên bản, mục thuật ngữ đã gỡ, bấm Thay bằng chuột, phím cuộn nhường nút, hộp thoại, dải tab.
-- Phần 2 hàng 4: ca cũ đặt chủ đề trước khi trang danh mục áp chủ đề của nó, nên có thể đo «sys» cho mọi dòng. Nay chờ trang dựng xong và kiểm chủ đề cả sau khi đo.
+- Hồi quy, xanh trên mã cũ: hàng 4, hàng 6, cột Cảnh của Chương khi danh sách lỗi, điểm mất phiên bản, mục thuật ngữ đã gỡ, bấm Thay bằng chuột, phím cuộn nhường nút, hộp thoại, dải tab.
+- Phần 2 hàng 4: nay chờ trang danh mục dựng xong mới đặt chủ đề, và kiểm chủ đề cả sau khi đo.
 
 **Điểm đáng xem**
 
-- `E18-6` còn chập chờn vì trình duyệt bỏ phím bấm khi hiệu ứng cuộn của phím trước đang chạy, kể cả lúc focus ở vùng cuộn. Vì vậy các phím này đặt thẳng vị trí, không còn hiệu ứng trượt; con lăn, phím mũi tên như cũ. Đạt 50/50 khi tải máy khoảng 16; trước đó 32/50. Phím giữ không cuộn trong Soạn thảo.
+- Phím cuộn đặt thẳng vị trí, không còn hiệu ứng trượt, vì trình duyệt bỏ phím bấm khi hiệu ứng của phím trước đang chạy. TL đã chấp nhận (29/12, trên PR).
 - Giữ Enter ở hộp «Thay tất cả» cũng chèn đoạn vào bài, sửa cùng một chỗ.
 - Hoàn tác bỏ gắn: lõi trả `notfound.object` cho cả hồ sơ mất và mục đã gỡ, nên gửi lại không kèm hồ sơ; chỉ mục đã gỡ mới lỗi lần nữa.
 - Đọc dòng đầu của bản thảo lỗi thì thẻ Viết tiếp vẫn hiện, ghi «Bản thảo chưa đặt tên».
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL:** không còn.
 
-1. Phím cuộn không còn hiệu ứng trượt, có được không? Muốn giữ hiệu ứng thì cần theo dõi đích cuộn riêng.
-
-**Ngoài mục lục:** `scene-book.svelte.ts` (cách mở Doc chỉ đọc), `CatalogPage`, `main.ts` (lúc áp chủ đề), `sample-terms.ts`, `sample-commands.ts` (lỗi giả).
-
-**Chạm** #1235 ở `App.svelte`, `StudioPage.svelte`; #1248 ở `App.svelte`: bên gộp sau lấy main. Không thêm khóa vào `app/src/lib/i18n/vi.json`; hai nút thẻ xuất dùng lại khóa `settings.backup.*`.
+**Chạm** #1235 ở `App.svelte`, `StudioPage.svelte`; #1248 ở `App.svelte`: bên gộp sau lấy main. Không thêm khóa vào `app/src/lib/i18n/vi.json`.
 
 **Phần hình:** [nợ hình](../phat-trien/no-hinh/P-E70.md).
 
-**Tiêu hao:** một phiên; % hạn mức không đo được; ngữ cảnh ước vượt mốc 150k ở cuối phiên, vẫn làm nốt vì chỉ còn chạy kiểm.
+**Tiêu hao:** hai phiên; % hạn mức không đo được.

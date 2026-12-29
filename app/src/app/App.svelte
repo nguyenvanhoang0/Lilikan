@@ -118,6 +118,7 @@
   import {
     focusPane,
     releasePane,
+    rememberPress,
     scrollByKey,
   } from "../lib/shell/scroll-pane";
   import Toast from "../lib/shell/Toast.svelte";
@@ -1211,7 +1212,11 @@
   });
 </script>
 
-<svelte:window onhashchange={followHash} onkeydown={windowKeys} />
+<svelte:window
+  onhashchange={followHash}
+  onkeydown={windowKeys}
+  onmousedowncapture={rememberPress}
+/>
 
 {#if !inShell}
   <div class="window">
