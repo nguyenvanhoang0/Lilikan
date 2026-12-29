@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói của mọi Truyện có Wiki, Ý tưởng; màn nhập gói thật (dự kiến); [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) (cho phép chọn), [P-M87](P-M87-ho-so-wiki-theo-quyen.md) (thêm trường chỗ xếp).
 - **Bản sửa của** Không có. [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) và [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã ghi thiếu, chưa phiếu nào nhận; mô phỏng #985 gặp lại. Chủ dự án đồng ý 28/12 14:00. Sửa 28/12 (TL) theo báo cáo định kì 14:30, chủ dự án đồng ý 16:34: chỗ xếp Quyển của ý Thư viện ngoài phạm vi gói, bỏ một bảng không bao giờ bị trỏ. Sửa 28/12 (TL) theo mô phỏng #1005, chủ dự án đồng ý 28/12 21:11: bỏ ca 21 cũ vì ý Thư viện không xếp Quyển được, kiểm gộp hai chiều, phép kiểm riêng cho đường nhập, dọn hàng tham chiếu; nhận mục còn lại của P-M79 (ca 21 mới); xếp sau P-A75. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2. Kiểm trước lô đầu: TL thêm 29/12 theo mô phỏng [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087), câu 2.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1005 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1005 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** màn nhập gói thật (dự kiến)
 
 ## Mục lục đọc
@@ -98,7 +98,7 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 - **So bằng đúng luật đã nạp:** lựa chọn so theo nhãn như `fields::equivalent`; thẻ so theo ID, không có thì theo tên; lượt dùng của ý chỉ đòi mọi lượt **trong gói** khớp ở máy, và coi hai lượt đang gắn cùng ngữ cảnh, cùng đích là một. Nạp, so và hậu kiểm dùng chung một hàm cho từng luật.
 - **Chiều đi ra** không có trong bản ghi của hồ sơ: ở máy đọc `wiki_redirects.from_profile_id`; ở gói tìm trong `module_records()` hồ sơ có `redirects` hoặc bản ghi gộp mang nó. Phép so trước khi nhập không thấy cả lô, nên chỉ so chiều đi vào; chiều đi ra kiểm ở đầu đường thay, trước câu ghi đầu tiên.
 - **Hậu kiểm:** luật hòa giải (thẻ của máy, lượt dùng chỉ ở máy, không xếp Quyển ở ca 16) nằm ở `verify_import`; `verify` dùng cho phục hồi giữ độ chặt như nay.
-- **Ca 21:** sửa chỗ lọc nhật ký và chuyển hướng ở `copies.rs`. Chỉ bỏ khi lượt gộp gốc đã có trong kho; nạp và hậu kiểm dùng chung một quyết định.
+- **Ca 21:** sửa chỗ lọc nhật ký và chuyển hướng ở `copies.rs`. Chỉ bỏ khi lượt gộp gốc đã có trong kho; nạp và hậu kiểm dùng chung một quyết định. Theo Bất biến 6: hồ sơ còn riêng ở máy thì giữ riêng (TL 29/12).
 - **Chuyển hướng gộp** (`redirects`) có trong phép so: khác thì mục vẫn hiện là khác, Giữ được, Lấy thì theo Bất biến 6.
 - Thẻ của ý: tìm theo ID, rồi theo (phạm vi, tên), rồi mới thêm. Hiện chỉ tìm theo ID, nên cả ý **mới** cũng hỏng khi trùng tên thẻ (ca 11).
 - Bản ghi danh mục và nhật ký gộp của Wiki vẫn nạp như nay: thêm cái thiếu, không sửa cái có.
@@ -126,6 +126,7 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 - [x] Hai mươi mốt ca của Bảng ca đạt, đi qua đường nhập thật của N1; ca 1–4, 10–15, 21 đỏ trước khi sửa. Ca 5, 20 xanh sẵn.
 - [x] Bộ thử gói của M1, M2 và `n1_vault` đạt. Chỉ đổi kỳ vọng ở ca đang ghi hồ sơ, ý khác nhau là «chưa xử lý», nêu từng ca trong PR.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1184 đã duyệt Đạt.
 
 ## Không làm
 
@@ -159,3 +160,5 @@ Màn nhập gói; quan hệ, dữ kiện, mệnh đề ([P-M84](P-M84-codec-goi-
 **Câu hỏi cho TL**
 1. Hàm được phép ở `review.rs` nay vừa đóng vừa mở lại việc; hai hàm ghi việc sẵn có không đổi. Có đúng ý phiếu không?
 2. Gói cũ không có phần chỗ xếp thì đọc như hồ sơ chưa xếp Quyển, nên Lấy sẽ gỡ chỗ xếp ở máy. Giữ vậy được không?
+
+**Đóng phiếu (TL, 30/12):** PR #1184 đã gộp vào `main` qua PR ghép #1298. TL trả lời: các câu đã trả trên PR ngày 29 và 30/12. Bất biến 6 thắng câu ở ca 21: Ông Sáu còn riêng ở máy thì giữ riêng. Gói cũ không có phần chỗ xếp đọc như chưa xếp Quyển: chưa có bản nào phát hành nên giữ. Lỗi có sẵn khi nhập lại gói có lượt gộp hồ sơ ở [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) Phần 2.

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), mô-đun nào ghi giá trị theo trường của Wiki.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1174](https://github.com/nguyenvanhoang0/Lilikan/pull/1174). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 2 (TL 29/12). TL sửa theo mô phỏng [#1220](https://github.com/nguyenvanhoang0/Lilikan/pull/1220) 29/12. TL sửa theo mô phỏng [#1230](https://github.com/nguyenvanhoang0/Lilikan/pull/1230) 29/12.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Hợp đồng · **Mô phỏng** #1230 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Hợp đồng · **Mô phỏng** #1230 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
@@ -84,6 +84,7 @@ M7 ghi «tuổi của Hạnh là mười bảy» (chữ) cho một trường ki�
 - [x] Mọi ca của Bảng ca đạt.
 - [x] Bộ thử hợp đồng của `wiki.v1`, M3, M6, M7, M10 đạt; hai bộ thử đang `panic!` với phương thức lạ được thêm nhánh, kỳ vọng khác giữ nguyên.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1260 đã duyệt Đạt.
 
 ## Không làm
 
@@ -100,3 +101,5 @@ Kiểm kiểu ở M7 (P-E43); giao diện.
 - **Tiêu hao** Một phiên, không đo được % hạn mức.
 
 **Câu hỏi cho TL:** Trường đổi từ kiểu `option` sang kiểu khác vẫn giữ tùy chọn trong kho. Phiếu không nói hợp đồng có trả chúng không. Đã chọn trả danh sách trống, như danh sách chọn của M2, và ghi điều này vào mô tả hợp đồng. Có đúng ý không?
+
+**Đóng phiếu (TL, 30/12):** PR #1260 đã gộp vào `main` qua PR ghép #1298. TL trả lời: đúng ý, trả danh sách trống khi trường không còn là kiểu `option`.

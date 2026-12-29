@@ -26,7 +26,7 @@
 | 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–37 | 34–37 | 97 |
 | 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 45–61 | 45–61 | 45 |
 | 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 343–353 | 343–353 | 26 |
-| 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 108–120 | 108–120 | 39 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 121–133 | 121–133 | 39 |
 
 ## Mục tiêu
 

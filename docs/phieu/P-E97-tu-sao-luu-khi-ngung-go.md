@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–250 | 1–250 | 940 |
 | 2 | `app/src/app/App.svelte` | dòng 197–223 | 197–223 | 131 |
-| 3 | `app/src/app/App.svelte` | dòng 839–857 | 839–857 | 72 |
+| 3 | `app/src/app/App.svelte` | dòng 841–859 | 841–859 | 72 |
 | 4 | `docs/phieu/P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md` | dòng 36–60 | 36–60 | 748 |
 | 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 26–42 | 26–42 | 532 |
 

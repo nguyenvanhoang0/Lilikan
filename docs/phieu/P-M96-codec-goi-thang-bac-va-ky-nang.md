@@ -20,7 +20,7 @@
 | 5 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 119–157 | 119–157 | 102 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 206–215 | 206–215 | 37 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/skills/learned.rs` | dòng 240–248 | 240–248 | 25 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 280–290 | 280–290 | 40 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 281–291 | 281–291 | 40 |
 | 9 | `docs/phieu/P-M84-codec-goi-quan-he.md` | dòng 31–87 | 31–87 | 1.324 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 183–215 | 183–215 | 117 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1291–1299 | 1291–1299 | 51 |
