@@ -79,4 +79,4 @@ Màn ([P-E34](P-E34-noi-san-luong.md)); mục tiêu theo kỳ.
   1. **Ngày tắt ghi thật hầu như không ra «chưa đo».** N6 khép khoảng tắt khi đóng kho: tắt ghi cả ngày, chỉ mở ứng dụng 21–22 giờ thì khoảng tắt dài một giờ, nên theo «phủ hết ngày» ra «đo một phần», 0 tiếng. P-E34 lại chờ «Chưa đo». Đã làm đúng câu chữ của phiếu. Đề xuất: ngày có khoảng tắt ở phạm vi đang đọc hoặc phạm vi cha **và** không có số nào là «chưa đo». Cần chốt trước P-E34.
   2. Một ngày thiếu căn cứ phút làm tổng phút rỗng, theo luật ghi ở P-C32. Giữ vậy, hay hiện tổng phần đã biết?
 
-**Đóng phiếu (TL, 29/12):** PR #1125 đã gộp vào `main` qua PR ghép #1177. TL trả lời: câu 1 chủ dự án chốt «Chưa đo», làm ở [P-K15](P-K15-ngay-tat-ghi-la-chua-do.md); câu 2 giữ, một ngày thiếu căn cứ phút thì tổng phút trống.
+**Đóng phiếu (TL, 29/12):** PR #1125 đã gộp vào `main` qua PR ghép #1177. TL trả lời: câu 1 chủ dự án chốt «Chưa đo», làm ở [P-E34](P-E34-noi-san-luong.md); câu 2 giữ, một ngày thiếu căn cứ phút thì tổng phút trống.

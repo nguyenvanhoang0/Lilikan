@@ -1,15 +1,15 @@
-# P-A94 · Nơi sao lưu có bản Markdown đọc được của mỗi Truyện
+# P-A94 · Nơi sao lưu tự nói được: tệp «Đọc trước» và bản Markdown của mỗi Truyện
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** nơi sao lưu.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể».
+- **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể».
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E96](P-E96-tep-doc-truoc-trong-ban-sao-luu.md); **Mở khóa** —
+- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A94`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**8 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A94`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,9 @@
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 57–240 | 57–240 | 637 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–235 | 92–235 | 392 |
 | 5 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 600–620 | 600–620 | 597 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 60–160 | 60–160 | 329 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 599–641 | 599–641 | 124 |
+| 8 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 605–620 | 605–620 | 592 |
 
 ## Mục tiêu
 
@@ -47,11 +50,11 @@ Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/backup/`, `export/` (dùng lại phần đổi Markdown và đặt tên) và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` nếu cần công tắc; 17 §7.2, §7.3. Không lệnh mới, không đổi định dạng gói.
+`crates/lilikan-core/src/foundation/n1_vault/backup/`, `export/` (dùng lại phần đổi Markdown và đặt tên) và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` nếu cần công tắc; 17 §7.2, §7.3. Không lệnh mới, không đổi định dạng gói. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
-- Nằm **ngoài** thư mục thế hệ, cạnh «Đọc trước.txt» của [P-E96](P-E96-tep-doc-truoc-trong-ban-sao-luu.md), trong một thư mục tên «Đọc bằng Markdown»; không vào băm kiểm của gói.
+- Nằm **ngoài** thư mục thế hệ, cạnh «Đọc trước.txt» (Phần 2), trong một thư mục tên «Đọc bằng Markdown»; không vào băm kiểm của gói.
 - Kèm một tệp kê các tệp do Lilikan ghi và tổng kiểm của chúng: nhờ đó biết tệp nào được đổi hay xóa.
 - Chạy sau khi thế hệ đã công bố, trong cùng lượt nền, hủy được.
 - Chỉ phiên bản chính của mỗi Doc; ảnh không kèm.
@@ -62,16 +65,57 @@ Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao 
 - Trong miền: MHT-04, MHT-07, MHT-10; 3.000 Chương.
 - **Ngoài miền:** công tắc ở Cài đặt; Wiki, Timeline, ý tưởng; định dạng Word.
 
+## Phần 2 · Thư mục sao lưu có tệp «Đọc trước» nói đây là gì và Truyện nào ở đâu (từ P-E96 cũ)
+
+### Mục tiêu
+
+Máy hỏng, tác giả mở thư mục sao lưu ở máy mượn: thấy «Đọc trước.txt» ghi đây là bản sao lưu của Lilikan, cách phục hồi, và «Mùa gió chướng · bản lúc 21:04 ngày 29/12 · thư mục story\\…». Nay chỉ thấy tên thư mục toàn mã.
+
+### Bất biến
+
+1. Tệp này chỉ để người đọc: app không đọc lại, hỏng hay mất không ảnh hưởng phục hồi.
+2. Ghi tệp lỗi thì bản sao lưu vẫn tính là thành công.
+3. Không đè hay xóa tệp trùng tên không phải do Lilikan ghi.
+4. Không chứa chữ của bản thảo; tên Truyện thì có.
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Sao lưu xong một Truyện, một bản thảo độc lập, cả Thư viện | mỗi mục một dòng: tên, giờ theo lịch máy, đường dẫn tương đối của thế hệ mới nhất |
+| 2 | Đổi tên Truyện rồi sao lưu | tên mới |
+| 3 | Tên có dấu, ký tự lạ, rất dài, bản thảo chưa đặt tên | đọc được bằng Notepad trên Windows |
+| 4 | Hai kho dùng chung một nơi lưu | mỗi kho một tệp trong thư mục của kho đó |
+| 5 | Tác giả có sẵn tệp trùng tên; ghi lỗi | giữ tệp của tác giả, ghi tên khác; sao lưu vẫn thành công |
+| 6 | Hai lượt sao lưu xong gần nhau | tệp không bị ghi dở |
+
+### Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n1_vault/backup/` và bộ thử; 17 §7.3 (một dòng). Không lệnh mới, không đổi định dạng gói.
+
+### Hợp đồng
+
+- UTF-8 có BOM, xuống dòng kiểu Windows, tiếng Việt; ghi qua tệp tạm rồi đổi tên.
+- Nằm ngoài thư mục thế hệ, nên không vào băm kiểm của gói và không bị lượt dọn thế hệ xóa.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-07, MHT-10; 500 Truyện.
+- **Ngoài miền:** ngôn ngữ khác.
+
 ## Tiến độ
 
 - [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
+
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; bộ thử sao lưu, phục hồi, dọn thế hệ và Xuất Markdown sẵn có đạt, không sửa kỳ vọng.
 - [ ] **Người kiểm:** mở cây thư mục trên Windows và đọc vài Chương.
+- [ ] Phần 2: Mọi ca của Bảng ca; bộ thử sao lưu, phục hồi, dọn thế hệ sẵn có đạt.
+- [ ] Phần 2: **Người kiểm:** mở bằng Notepad trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B89`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B89`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–71 | 40–71 | 77 |
 | 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 29–43 | 29–43 | 58 |
 | 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 115 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 140–144 | 140–144 | 241 |
 | 6 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
 | 7 | `src-tauri/src/tests/incident.rs` | dòng 1682–1760 | 1682–1760 | 257 |
 | 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–102 | 29–102 | 321 |

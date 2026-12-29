@@ -53,7 +53,7 @@ Tác giả chọn một gói `.zip` xuất từ máy khác. Xem trước nói g�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; gói 2 GB, 500 mục khác nhau (mức của P-A64).
-- **Ngoài miền:** xuất một Truyện thành một tệp `.zip` ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), [P-E69](P-E69-nut-xuat-goi-mot-truyen.md)); phục hồi từ `.zip`; nhập `.docx`, `.md`, `.txt`; nhập từ thư mục mạng.
+- **Ngoài miền:** xuất một Truyện thành một tệp `.zip` ([P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md)); phục hồi từ `.zip`; nhập `.docx`, `.md`, `.txt`; nhập từ thư mục mạng.
 
 ## Tiến độ
 
