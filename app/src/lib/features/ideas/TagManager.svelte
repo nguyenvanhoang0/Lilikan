@@ -5,54 +5,72 @@
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import type { TagActions } from "./actions";
-  import {
-    tagsByScope,
-    type Idea,
-    type IdeaScope,
-    type ScopedTag,
-  } from "./ideas";
+  import type { TagManagerActions } from "./actions";
+  import { message } from "./idea-editor.svelte";
+  import { tagsByScope, type IdeaScope, type ScopedTag } from "./ideas";
   import { scopeLabel } from "./labels";
   import TagNameDialog from "./TagNameDialog.svelte";
 
-  interface Props extends TagActions {
+  interface Props extends TagManagerActions {
     open: boolean;
-    ideas: readonly Idea[];
     tags: readonly ScopedTag[];
     scopes: readonly IdeaScope[];
     writable: boolean;
+    // Phạm vi của tag mới. Có `onscope` thì danh sách cũng chỉ gồm phạm vi này.
+    scope?: string;
+    onscope?: (scopeId: string) => void;
+    loading?: boolean;
+    // Câu nói vì sao không đọc hoặc không ghi được ở phạm vi này.
+    problem?: string;
+    onretry?: () => void;
   }
 
   let {
     open = $bindable(),
-    ideas,
     tags,
     scopes,
     writable,
-    oncreatetag,
-    onrenametag,
-    onremovetag,
+    scope = $bindable(""),
+    onscope,
+    loading = false,
+    problem,
+    onretry,
+    oncreate,
+    onrename,
+    onremove,
+    oncount,
   }: Props = $props();
 
   let list = $state<HTMLElement>();
-  let chosenScope = $state("");
   let naming = $state(false);
   let removing = $state(false);
+  let sending = $state(false);
+  let usedBy = $state<number>();
+  let error = $state<string>();
+  let counting = 0;
   // Tag đang đổi tên hoặc đang hỏi bỏ; `undefined` khi tạo mới.
   let target = $state.raw<ScopedTag>();
 
   const rows = $derived(tagsByScope(tags, scopes));
-  const scopeId = $derived(chosenScope || (scopes[0]?.id ?? ""));
+  const scopeId = $derived(scope || (scopes[0]?.id ?? ""));
   const targetScope = $derived(scopeLabel(scopes, target?.scope_id ?? scopeId));
-  // Lõi xóa liên kết của mọi ý, kể cả ý Lưu trữ, nên đếm hết.
-  const usedBy = $derived(
-    ideas.filter((idea) => idea.tags.some((tag) => tag.id === target?.id))
-      .length,
-  );
+
+  // Phải biết số ý bị ảnh hưởng rồi mới cho bỏ.
+  async function count(tag: ScopedTag): Promise<void> {
+    const current = ++counting;
+    usedBy = error = undefined;
+    try {
+      const result = await oncount(tag);
+      if (current === counting) usedBy = result;
+    } catch (failure) {
+      if (current === counting) error = message(failure);
+    }
+  }
 
   function ask(tag: ScopedTag): void {
     target = tag;
     removing = true;
+    void count(tag);
   }
 
   function name(tag?: ScopedTag): void {
@@ -60,26 +78,53 @@
     naming = true;
   }
 
-  function submitName(value: string): boolean {
-    if (target) return onrenametag(target.id, value);
-    // Trả về tag đã có nghĩa là tên trùng, không có gì được tạo.
-    const known = tags;
-    const { id } = oncreatetag(scopeId, value);
-    return !known.some((tag) => tag.id === id);
-  }
+  const submitName = (value: string) =>
+    target ? onrename(target, value) : oncreate(scopeId, value);
 
   // Hàng của tag vừa bỏ không còn để nhận lại focus.
   async function remove(): Promise<void> {
-    if (target) onremovetag(target.id);
+    if (!target || sending) return;
+    if (usedBy === undefined) {
+      await count(target);
+      return;
+    }
+    sending = true;
+    error = await onremove(target);
+    sending = false;
+    if (error !== undefined) return;
     removing = false;
     await tick();
     list?.focus();
   }
 </script>
 
+{#snippet picker(label: string, disabled: boolean)}
+  <Dropdown
+    {label}
+    options={scopes.map(({ id, label }) => ({ value: id, label }))}
+    value={scopeId}
+    {disabled}
+    onchange={(value: string) => {
+      scope = value;
+      onscope?.(value);
+    }}
+  />
+{/snippet}
+
 <Dialog bind:open title={t("ideas.tags.title")} size="medium">
   <div class="body">
     <p>{t("ideas.tags.hint")}</p>
+    {#if onscope}
+      <div>{@render picker(t("ideas.filter.scope"), false)}</div>
+    {/if}
+    {#if problem}
+      <div role="alert">
+        {problem}
+        {#if onretry}
+          <Button label={t("ideas.live.retry")} onclick={onretry} />
+        {/if}
+      </div>
+    {/if}
     <div
       class="list"
       role="group"
@@ -87,7 +132,9 @@
       aria-label={t("ideas.tags.list")}
       bind:this={list}
     >
-      {#if rows.length === 0}
+      {#if loading}
+        <p role="status">{t("ideas.tags.loading")}</p>
+      {:else if rows.length === 0 && !onretry}
         <p>{t("ideas.tags.empty")}</p>
       {/if}
       {#each rows as { tag, scope } (tag.id)}
@@ -115,13 +162,9 @@
       {/each}
     </div>
     <div class="add">
-      <Dropdown
-        label={t("ideas.tags.scope")}
-        options={scopes.map(({ id, label }) => ({ value: id, label }))}
-        value={scopeId}
-        disabled={!writable}
-        onchange={(value: string) => (chosenScope = value)}
-      />
+      {#if !onscope}
+        {@render picker(t("ideas.tags.scope"), !writable)}
+      {/if}
       <Button
         label={t("ideas.tags.add")}
         disabled={!writable}
@@ -137,7 +180,6 @@
     ? t("ideas.tag_name.rename_title", { name: target.name })
     : t("ideas.tag_name.create_title", { scope: targetScope })}
   submitLabel={t(target ? "ideas.tag_name.rename" : "ideas.tag_name.create")}
-  scope={targetScope}
   initial={target?.name}
   onsubmit={submitName}
 />
@@ -145,18 +187,31 @@
 <Dialog
   bind:open={removing}
   title={t("ideas.tags.remove_title", { name: target?.name ?? "" })}
+  busy={sending}
 >
-  <p>
-    {usedBy > 0
-      ? t("ideas.tags.remove_count", { count: usedBy, scope: targetScope })
-      : t("ideas.tags.remove_unused", { scope: targetScope })}
-  </p>
+  {#if usedBy === undefined}
+    {#if !error}<p role="status">{t("ideas.tags.counting")}</p>{/if}
+  {:else}
+    <p>
+      {usedBy > 0
+        ? t("ideas.tags.remove_count", { count: usedBy, scope: targetScope })
+        : t("ideas.tags.remove_unused", { scope: targetScope })}
+    </p>
+  {/if}
+  {#if error}<p role="alert">{error}</p>{/if}
   {#snippet footer()}
     <Button
       label={t("ideas.tag_name.cancel")}
+      disabled={sending}
       onclick={() => (removing = false)}
     />
-    <Button variant="primary" label={t("ideas.tags.remove")} onclick={remove} />
+    <Button
+      variant="primary"
+      label={t(error ? "ideas.live.retry" : "ideas.tags.remove")}
+      disabled={usedBy === undefined && !error}
+      busy={sending}
+      onclick={() => void remove()}
+    />
   {/snippet}
 </Dialog>
 

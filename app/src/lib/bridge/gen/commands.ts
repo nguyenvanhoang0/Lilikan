@@ -48,8 +48,22 @@ import type { IdeaTagLinkReq } from "../../types/gen/IdeaTagLinkReq";
 import type { IdeaTagLinkRes } from "../../types/gen/IdeaTagLinkRes";
 import type { IdeaTagListReq } from "../../types/gen/IdeaTagListReq";
 import type { IdeaTagListRes } from "../../types/gen/IdeaTagListRes";
+import type { IdeaTagRemoveReq } from "../../types/gen/IdeaTagRemoveReq";
+import type { IdeaTagRemoveRes } from "../../types/gen/IdeaTagRemoveRes";
+import type { IdeaTagRenameReq } from "../../types/gen/IdeaTagRenameReq";
+import type { IdeaTagRenameRes } from "../../types/gen/IdeaTagRenameRes";
 import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
 import type { IdeaUpdateRes } from "../../types/gen/IdeaUpdateRes";
+import type { IdeaUseAttachReq } from "../../types/gen/IdeaUseAttachReq";
+import type { IdeaUseAttachRes } from "../../types/gen/IdeaUseAttachRes";
+import type { IdeaUseDetachReq } from "../../types/gen/IdeaUseDetachReq";
+import type { IdeaUseDetachRes } from "../../types/gen/IdeaUseDetachRes";
+import type { IdeaUseListReq } from "../../types/gen/IdeaUseListReq";
+import type { IdeaUseListRes } from "../../types/gen/IdeaUseListRes";
+import type { IdeaUseRestoreReq } from "../../types/gen/IdeaUseRestoreReq";
+import type { IdeaUseRestoreRes } from "../../types/gen/IdeaUseRestoreRes";
+import type { IdeaUseSetReq } from "../../types/gen/IdeaUseSetReq";
+import type { IdeaUseSetRes } from "../../types/gen/IdeaUseSetRes";
 import type { JourGoalArchiveReq } from "../../types/gen/JourGoalArchiveReq";
 import type { JourGoalArchiveRes } from "../../types/gen/JourGoalArchiveRes";
 import type { JourGoalCreateReq } from "../../types/gen/JourGoalCreateReq";
@@ -302,20 +316,6 @@ type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagRenameRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseAttachReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseAttachRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseDetachReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseDetachRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseListReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseListRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
