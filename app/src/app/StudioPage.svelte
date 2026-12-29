@@ -15,6 +15,10 @@
     backupError,
   } from "../lib/features/settings/backup-text";
   import { t } from "../lib/i18n/translate";
+  import {
+    provideSceneBook,
+    SceneBook,
+  } from "../lib/features/scene-forms/scene-book.svelte";
   import StudioTabs from "../lib/features/studio-tabs/StudioTabs.svelte";
   import {
     createDocWorkspace,
@@ -22,12 +26,15 @@
     nameFrame,
     placeDoc,
     returnToDoc,
+    activateTab,
+    findFrame,
     takeEdit,
     type Frame,
     type NewFrame,
     type SpaceChange,
     type Workspace,
   } from "../lib/features/studio-tabs/tabs";
+  import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
   import { realFeatureViews } from "../lib/shell/registry";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { Chapter } from "../lib/types/gen/Chapter";
@@ -38,6 +45,7 @@
   import { PARAMS } from "../lib/types/gen/params";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultChapterMarkdownGetRes } from "../lib/types/gen/VaultChapterMarkdownGetRes";
+  import type { Volume } from "../lib/types/gen/Volume";
   import type { VaultJobStatusRes } from "../lib/types/gen/VaultJobStatusRes";
   import BackgroundJob from "../lib/ui/basic/BackgroundJob.svelte";
   import Button from "../lib/ui/basic/Button.svelte";
@@ -51,6 +59,7 @@
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import { EditHandover } from "../lib/workspace/edit-handover";
+  import { provideStudio } from "../lib/workspace/studio-context";
   import type { IncidentNotice } from "../lib/workspace/incident";
   import type { DocPaneApi } from "./doc-pane";
   import DocPane from "./DocPane.svelte";
@@ -268,6 +277,7 @@
   });
   // Chương của các Truyện đang có khung, theo ngữ cảnh và Truyện.
   let chapters = $state.raw<ReadonlyMap<string, readonly Chapter[]>>(new Map());
+  let volumes = $state.raw<ReadonlyMap<string, readonly Volume[]>>(new Map());
   let drafts = $state.raw<readonly Draft[]>([]);
   const chapterKey = (context: string, story: string) =>
     JSON.stringify([context, story]);
@@ -278,7 +288,8 @@
         ...new Set(
           frames.flatMap((frame) => {
             const home = places.get(docKey(targetOf(frame)));
-            return home?.kind === "chapter"
+            // Bản thảo trong Truyện cũng cần: cột Timeline phải biết Truyện đã có Chương chưa.
+            return home && home.story_id !== null
               ? [chapterKey(targetOf(frame).context_id, home.story_id)]
               : [];
           }),
@@ -299,18 +310,23 @@
           DocTarget["context_id"],
           StoryId,
         ];
-        const res = await commands
-          .libChapterList({
-            story_id,
-            context_id,
-            scope: "story",
-            volume_id: null,
-          })
-          .catch(() => null);
-        return [key, res?.chapters ?? []] as const;
+        const [listed, story] = await Promise.all([
+          commands
+            .libChapterList({
+              story_id,
+              context_id,
+              scope: "story",
+              volume_id: null,
+            })
+            .catch(() => null),
+          commands.libStoryGet({ story_id }).catch(() => null),
+        ]);
+        return [key, listed?.chapters ?? [], story?.volumes ?? []] as const;
       }),
     ).then((lists) => {
-      if (!stopped) chapters = new Map(lists);
+      if (stopped) return;
+      chapters = new Map(lists.map(([key, list]) => [key, list]));
+      volumes = new Map(lists.map(([key, , list]) => [key, list]));
     });
     return () => {
       stopped = true;
@@ -441,6 +457,85 @@
     );
     if (named !== current) untrack(() => onspace(named));
   });
+
+  // ---------- nơi đang viết, cho ray công cụ và thanh nổi (phiếu P-B48) ----------
+
+  const tools = realFeatureViews("tool");
+  const NO_PARAMS = new URLSearchParams();
+  // Khung nhận focus sau cùng.
+  let focusedId = $state<string | null>(null);
+  const seen = (id: string | null | undefined) =>
+    id && panes.get(id)?.isShown() ? id : undefined;
+  const nearId = $derived(
+    seen(focusedId) ?? seen(current.editFrameId) ?? mainFrame?.id,
+  );
+  // Không còn khung nào thì về Doc của địa chỉ.
+  const near = $derived.by(() => {
+    const frame = frames.find(({ id }) => id === nearId);
+    return frame ? targetOf(frame) : target;
+  });
+
+  // Bấm vào bài chỉ đọc không đưa focus vào khung đó, nên cú bấm cũng tính.
+  function noteFocus(event: Event) {
+    const id =
+      event.target instanceof Element
+        ? event.target.closest<HTMLElement>("[data-frame]")?.dataset.frame
+        : undefined;
+    if (id !== undefined) focusedId = id;
+  }
+
+  // Đang mở trên màn thì thôi; đang ở tab khác thì tới tab đó; chưa mở thì mở như một Doc mới.
+  async function showDoc(doc: DocTarget): Promise<boolean> {
+    const open = frames.find(
+      (frame) => docKey(targetOf(frame)) === docKey(doc),
+    );
+    if (open && panes.get(open.id)?.isShown()) return true;
+    const tab = open && findFrame(current, open.id)?.tab;
+    if (tab && tab.id !== current.activeId) {
+      setSpace(activateTab(current, tab.id));
+      return true;
+    }
+    return handover.request((now) => placeDoc(now, docFrame(doc)));
+  }
+
+  provideStudio({
+    get target() {
+      return near;
+    },
+    get editor() {
+      return nearId === undefined
+        ? null
+        : (panes.get(nearId)?.editor() ?? null);
+    },
+    homeOf(doc) {
+      const place = places.get(docKey(doc)) ?? null;
+      const key =
+        place !== null && place.story_id !== null
+          ? chapterKey(doc.context_id, place.story_id)
+          : null;
+      return {
+        place,
+        error: placeErrors.get(docKey(doc)) ?? null,
+        // Tên vừa đổi ở đầu trang có trong chỗ của Doc trước khi danh sách được đọc lại.
+        chapters:
+          (key !== null &&
+            chapters.get(key)?.map((chapter) => {
+              const { context_id } = doc;
+              const named =
+                chapter.doc_id &&
+                places.get(docKey({ context_id, doc_id: chapter.doc_id }));
+              return named ? { ...chapter, title: named.title } : chapter;
+            })) ||
+          null,
+        volumes: (key !== null && volumes.get(key)) || [],
+      };
+    },
+    retryHome: (doc) => void loadPlace(doc),
+    save: () =>
+      editPane?.save() ?? Promise.reject(new Error("No frame is being edited")),
+    show: showDoc,
+  });
+  provideSceneBook(new SceneBook(untrack(() => commands)));
 
   // ---------- đầu trang ----------
 
@@ -957,79 +1052,88 @@
     <p class="copy-error" role="alert">{copyError}</p>
   {/if}
 
-  <div class="frames">
-    <StudioTabs
-      space={current}
-      onspace={setSpace}
-      request={(change: SpaceChange) => handover.request(change)}
-      close={(change: SpaceChange) => handover.close(change)}
-      {moving}
-      {documents}
-      views={realFeatureViews("tab")}
-      bareSingle
-      {readOnly}
+  <div class="work">
+    <div
+      class="frames"
+      role="presentation"
+      onfocusin={noteFocus}
+      onpointerdown={noteFocus}
     >
-      {#snippet toolbar()}
-        <FormatBar
-          docEditor={() => formatEditor}
-          onsearch={() => void editPane?.find(false)}
-        />
-      {/snippet}
-      {#snippet foot(frame: Frame)}
-        {@const paper = paperOf(frame)}
-        {#if paper}
-          <footer class="foot">
-            <span>{paper.foot}</span>
-            <span>{paper.position}</span>
-          </footer>
-        {/if}
-      {/snippet}
-      {#snippet body(frame: Frame, editing: boolean, shown: boolean)}
-        {@const doc = targetOf(frame)}
-        {@const key = docKey(doc)}
-        {@const isMain = frame.role === "main"}
-        {#key key}
-          <DocPane
-            {commands}
-            frameId={frame.id}
-            target={doc}
-            owner={editing}
-            claimed={current.editFrameId === frame.id ||
-              moving === frame.id ||
-              requested !== version}
-            {shown}
-            {register}
-            resume={!resumed && resume && docKey(resume.target) === key
-              ? resume
-              : null}
-            searchOpening={searchOpening && docKey(searchOpening.target) === key
-              ? searchOpening
-              : null}
-            notice={isMain ? notice : null}
-            namesError={placeErrors.get(key) ?? (isMain ? metaError : null)}
-            head={paperOf(frame)?.head ?? null}
-            findTarget={places.get(key)?.title || t("studio.find.target")}
-            focusFallback={backLink}
-            {oneditable}
-            {onopenmain}
-            {onacknowledge}
-            onretrynames={() => readNamesAgain(doc)}
-            onretryedit={() =>
-              void handover.request((now) => takeEdit(now, frame.id))}
-            onresumed={() => (resumed = true)}
-            onopened={(revisionId: string) => {
-              void loadPlace(doc);
-              if (key === mainKey) void loadChapterMeta(revisionId);
-            }}
-            onedited={() => (copyNotice = null)}
-            oncloseblocked={() => {
-              if (confirmClose) focusCloseDialog();
-              else confirmClose = true;
-            }}
+      <StudioTabs
+        space={current}
+        onspace={setSpace}
+        request={(change: SpaceChange) => handover.request(change)}
+        close={(change: SpaceChange) => handover.close(change)}
+        {moving}
+        {documents}
+        views={realFeatureViews("tab")}
+        bareSingle
+        {readOnly}
+      >
+        {#snippet toolbar()}
+          <FormatBar
+            docEditor={() => formatEditor}
+            onsearch={() => void editPane?.find(false)}
           />
-        {/key}
-      {/snippet}
-    </StudioTabs>
+        {/snippet}
+        {#snippet foot(frame: Frame)}
+          {@const paper = paperOf(frame)}
+          {#if paper}
+            <footer class="foot">
+              <span>{paper.foot}</span>
+              <span>{paper.position}</span>
+            </footer>
+          {/if}
+        {/snippet}
+        {#snippet body(frame: Frame, editing: boolean, shown: boolean)}
+          {@const doc = targetOf(frame)}
+          {@const key = docKey(doc)}
+          {@const isMain = frame.role === "main"}
+          {#key key}
+            <DocPane
+              {commands}
+              frameId={frame.id}
+              target={doc}
+              owner={editing}
+              claimed={current.editFrameId === frame.id ||
+                moving === frame.id ||
+                requested !== version}
+              {shown}
+              {register}
+              resume={!resumed && resume && docKey(resume.target) === key
+                ? resume
+                : null}
+              searchOpening={searchOpening &&
+              docKey(searchOpening.target) === key
+                ? searchOpening
+                : null}
+              notice={isMain ? notice : null}
+              namesError={placeErrors.get(key) ?? (isMain ? metaError : null)}
+              head={paperOf(frame)?.head ?? null}
+              findTarget={places.get(key)?.title || t("studio.find.target")}
+              focusFallback={backLink}
+              {oneditable}
+              {onopenmain}
+              {onacknowledge}
+              onretrynames={() => readNamesAgain(doc)}
+              onretryedit={() =>
+                void handover.request((now) => takeEdit(now, frame.id))}
+              onresumed={() => (resumed = true)}
+              onopened={(revisionId: string) => {
+                void loadPlace(doc);
+                if (key === mainKey) void loadChapterMeta(revisionId);
+              }}
+              onedited={() => (copyNotice = null)}
+              oncloseblocked={() => {
+                if (confirmClose) focusCloseDialog();
+                else confirmClose = true;
+              }}
+            />
+          {/key}
+        {/snippet}
+      </StudioTabs>
+    </div>
+    {#if tools.length > 0}<ToolRail {tools} params={NO_PARAMS} />{/if}
   </div>
 </article>
 
@@ -1141,8 +1245,15 @@
     gap: var(--space-4);
   }
 
+  .work {
+    display: flex;
+    flex: 1;
+    min-block-size: 0;
+  }
+
   .frames {
     flex: 1;
+    min-inline-size: 0;
     min-block-size: 0;
   }
 

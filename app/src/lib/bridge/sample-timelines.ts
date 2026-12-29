@@ -2,12 +2,36 @@
 // Chỉ giữ phần hành vi của lõi mà màn dựa vào; bất biến đầy đủ có bộ thử ở lõi.
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { ContextId } from "../types/gen/ContextId";
+import type { ChapterId } from "../types/gen/ChapterId";
+import type { DocId } from "../types/gen/DocId";
 import type { TlArcTarget } from "../types/gen/TlArcTarget";
 import type { TlChapter } from "../types/gen/TlChapter";
 import type { TlPlannedScene } from "../types/gen/TlPlannedScene";
+import type { TlSceneType } from "../types/gen/TlSceneType";
+import type { TlTextBoundary } from "../types/gen/TlTextBoundary";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import type { VolumeId } from "../types/gen/VolumeId";
 import type { WritingCommands } from "./commands";
+
+// Đoạn của Doc theo thứ tự, kèm chữ.
+export interface SampleParagraph {
+  readonly id: string;
+  readonly text: string;
+}
+
+export interface SampleChapterDoc {
+  readonly doc_id: DocId;
+  readonly revision_id: string;
+  readonly volume_id: VolumeId | null;
+  readonly paragraphs: readonly SampleParagraph[];
+}
+
+interface SamplePart {
+  readonly part_id: string;
+  readonly doc_id: DocId;
+  readonly start: TlTextBoundary;
+  readonly end: TlTextBoundary;
+}
 
 interface SampleScene {
   readonly scene_id: string;
@@ -18,6 +42,8 @@ interface SampleScene {
   summary: string | null;
   type_code: string | null;
   archived: boolean;
+  // Thiếu là cảnh dự kiến.
+  parts?: SamplePart[];
 }
 
 interface SampleArc {
@@ -33,6 +59,8 @@ export interface TimelineBook {
   arcs: SampleArc[];
   // `op_id` là lượt đã thêm, để lượt gửi lại nhận ra hàng của mình như ID dẫn xuất ở lõi.
   members: { arc_id: string; target_id: string; op_id: string }[];
+  // Loại tác giả tự đặt, thêm vào các loại có sẵn.
+  types?: TlSceneType[];
 }
 
 interface TimelineSource {
@@ -46,6 +74,12 @@ interface TimelineSource {
     readonly volumes: readonly { volume_id: VolumeId; title: string }[];
     readonly chapters: readonly Omit<TlChapter, "arc_ids">[];
   } | null;
+  // Null khi Chương thiếu hoặc đang Lưu trữ.
+  readonly chapterDoc: (
+    contextId: ContextId,
+    chapter: { chapter_id: ChapterId } | { doc_id: DocId },
+  ) => SampleChapterDoc | null;
+  readonly enabled: boolean;
   readonly ensureStoryTimeline: (
     contextId: ContextId,
     name: string,
@@ -57,7 +91,9 @@ interface TimelineSource {
 type Commands = Pick<
   WritingCommands,
   | "tlViewGet"
+  | "tlChapterScenesGet"
   | "tlSceneCreate"
+  | "tlSceneCreateFromText"
   | "tlSceneUpdate"
   | "tlSceneArchive"
   | "tlSceneRestore"
@@ -96,6 +132,21 @@ export function seedTimelineBook(): TimelineBook {
     ),
   };
 }
+
+// Loại có sẵn theo `[tl_scene_type]` của `danh_muc_ma.toml`.
+const BUILTIN_TYPES: readonly TlSceneType[] = [
+  ["action", "Hành động", "#C2410C"],
+  ["dialogue", "Đối thoại", "#2563EB"],
+  ["rest", "Lắng, nghỉ", "#16A34A"],
+  ["info", "Thông tin", "#7C3AED"],
+  ["flashback", "Hồi tưởng", "#A16207"],
+  ["transition", "Chuyển cảnh", "#64748B"],
+].map(([type_code, name, color]) => ({
+  type_code,
+  name,
+  color,
+  builtin: true,
+}));
 
 const targetId = (target: TlArcTarget): string =>
   "scene" in target ? target.scene : target.chapter;
@@ -157,6 +208,7 @@ export function sampleTimelines(source: TimelineSource): Commands {
           (scene) =>
             scene.timeline_id === timelineId &&
             scene.volume_id === volumeId &&
+            !scene.parts &&
             !scene.archived,
         )
         .map(({ scene_id, title, summary, type_code }) => ({
@@ -187,7 +239,126 @@ export function sampleTimelines(source: TimelineSource): Commands {
     };
   }
 
+  function chapterScenes(contextId: ContextId, chapterId: ChapterId) {
+    const chapter =
+      source.chapterDoc(contextId, { chapter_id: chapterId }) ??
+      fail("notfound.object");
+    const timeline =
+      source.timelines().find(({ context_id }) => context_id === contextId) ??
+      null;
+    const at = (id: string) =>
+      chapter.paragraphs.findIndex((paragraph) => paragraph.id === id);
+    const active = book().scenes.filter(
+      (scene) =>
+        timeline !== null &&
+        scene.timeline_id === timeline.timeline_id &&
+        !scene.archived,
+    );
+    return {
+      enabled: source.enabled,
+      timeline,
+      scene_types: [...BUILTIN_TYPES, ...(book().types ?? [])],
+      scenes: active.flatMap(
+        ({ scene_id, title, summary, type_code, parts = [] }) => {
+          const here = parts.filter(({ doc_id }) => doc_id === chapter.doc_id);
+          if (here.length === 0) return [];
+          return [
+            {
+              scene_id,
+              title,
+              summary,
+              type_code,
+              parts: here.map(({ part_id, doc_id, start, end }) => ({
+                part_id,
+                doc_id,
+                place:
+                  at(start.paragraph_id) >= 0 && at(end.paragraph_id) >= 0
+                    ? {
+                        first_paragraph: start.paragraph_id,
+                        last_paragraph: end.paragraph_id,
+                      }
+                    : null,
+              })),
+            },
+          ];
+        },
+      ),
+      planned: active
+        .filter(
+          (scene) => !scene.parts && scene.volume_id === chapter.volume_id,
+        )
+        .map(({ scene_id, title, summary, type_code }) => ({
+          scene_id,
+          title,
+          summary,
+          type_code,
+          arc_ids: [],
+        })),
+    };
+  }
+
   return {
+    tlChapterScenesGet: ({ context_id, chapter_id }) =>
+      source.read(() => chapterScenes(context_id, chapter_id)),
+    // Như lõi: nhận ra lượt gửi lại trước khi so bản, rồi mới kiểm bản và hai biên.
+    tlSceneCreateFromText: async (req) =>
+      source
+        .read(() => {
+          const known = book().scenes.some(
+            ({ scene_id }) => scene_id === req.op_id,
+          );
+          if (known) return;
+          writable();
+          if (!source.enabled) fail("module.off");
+          const chapter =
+            source.chapterDoc(req.context_id, { doc_id: req.doc_id }) ??
+            fail("notfound.object");
+          if (chapter.revision_id !== req.revision_id) fail("conflict.stale");
+          const [from, to] = [req.start, req.end].map((boundary) => {
+            const index = chapter.paragraphs.findIndex(
+              ({ id }) => id === boundary.paragraph_id,
+            );
+            const length = [...(chapter.paragraphs[index]?.text ?? "")].length;
+            if (index < 0 || boundary.offset > length) fail("input.invalid");
+            return { index, offset: boundary.offset };
+          });
+          if (
+            !from ||
+            !to ||
+            from.index > to.index ||
+            (from.index === to.index && from.offset >= to.offset)
+          )
+            fail("input.invalid");
+        })
+        .then(() =>
+          once(req.op_id, () => {
+            const chapter = source.chapterDoc(req.context_id, {
+              doc_id: req.doc_id,
+            });
+            book().scenes.push({
+              scene_id: req.op_id,
+              context_id: req.context_id,
+              timeline_id: source.ensureStoryTimeline(
+                req.context_id,
+                req.timeline_name,
+              ).timeline_id,
+              volume_id: chapter?.volume_id ?? null,
+              title: req.fields.title,
+              summary: req.fields.summary ?? null,
+              type_code: req.fields.type_code ?? null,
+              archived: false,
+              parts: [
+                {
+                  part_id: req.op_id,
+                  doc_id: req.doc_id,
+                  start: req.start,
+                  end: req.end,
+                },
+              ],
+            });
+            return { scene_id: req.op_id };
+          }),
+        ),
     tlViewGet: ({ context_id, timeline_id }) =>
       source.read(() => view(context_id, timeline_id)),
     tlSceneCreate: async (req) =>
