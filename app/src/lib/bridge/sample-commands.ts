@@ -5,6 +5,7 @@
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
+import { sampleArchive, type SampleArchiveState } from "./sample-archive";
 import { sampleIdeas } from "./sample-ideas";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
@@ -102,6 +103,8 @@ interface SampleState {
   goals?: JourGoal[];
   goalPins?: string[];
   reviews?: LibReviewItem[];
+  // Trống ở bản mẫu đã lưu trước P-E20.
+  archive?: SampleArchiveState;
   milestones?: JourMilestone[];
   pins?: string[];
   stories: SampleStory[];
@@ -718,13 +721,25 @@ export function sampleCommands(
       ? { ...goal, target: goal.waiting.target, waiting: null }
       : goal;
   }
+  const ideas = sampleIdeas(
+    storage,
+    SAMPLE_WORKSPACE.library_id,
+    () => state.stories.map((s) => s.story),
+    fail,
+  );
   const commands: Omit<WritingCommands, "cfgLocalSet"> = {
-    ...sampleIdeas(
-      storage,
-      SAMPLE_WORKSPACE.library_id,
-      () => state.stories.map((s) => s.story),
+    ...ideas,
+    ...sampleArchive({
+      state: (state.archive ??= { rows: [], restored: {} }),
+      ideas,
+      read: libraryRead,
+      // Kiểm quyền ghi trước, rồi mới xét lượt gửi lại như lõi.
+      write: (opId, run) =>
+        attempt(() => {
+          if (options.readOnly) fail("vault.read_only");
+        }).then(() => once(opId, run)),
       fail,
-    ),
+    }),
     cfgLocalGet({ key }) {
       return Promise.resolve({
         value: JSON.parse(

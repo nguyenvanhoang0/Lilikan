@@ -80,7 +80,9 @@ const SOURCE:&str=" FROM objects o JOIN archive_ops a ON a.op_id=o.archive_op_id
 const FILTER: &str =
     " WHERE o.lifecycle='archived' AND a.op_kind='archive' AND a.done_utc_ms IS NOT NULL
  AND (?1 IS NULL OR o.owner_scope_id=?1) AND o.kind IN (SELECT value FROM json_each(?2)) ";
-// Mỗi hàng tính chính nó đúng một lần, cộng các vị trí đang dùng đứng trước.
+// Số của một mục là số nó mang nếu cả lượt của nó được khôi phục (P-E20): chính nó, cộng các vị trí đang dùng
+// đứng trước, cộng các mục cùng lượt đứng trước. Mục cùng lượt không tính theo `visible` vì Quyển của chúng cũng
+// đang ở Lưu trữ; lượt khác thì không đếm.
 // Tính trên cả ngữ cảnh trước lọc loại và phân trang để số đổi theo thứ tự kể.
 const NUMBERS: &str = "WITH volume_numbers AS (
  SELECT v.volume_id,1+count(*) FILTER (WHERE o.lifecycle='active' AND o.presence='present')
@@ -88,7 +90,8 @@ const NUMBERS: &str = "WITH volume_numbers AS (
          ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS num
  FROM volumes v JOIN objects o ON o.object_id=v.volume_id WHERE v.detached=0
 ), placements AS (
- SELECT cp.context_id,c.chapter_id,cp.sort_key,c.kind_id,k.numbering,
+ SELECT cp.context_id,c.chapter_id,cp.sort_key,c.kind_id,k.numbering,o.archive_op_id,
+        o.lifecycle='archived' AND o.presence='present' AS stored,
         o.lifecycle='active' AND o.presence='present' AND
         (cp.volume_id IS NULL OR (v.detached=0 AND vo.lifecycle='active' AND vo.presence='present')) AS visible
  FROM chapter_placements cp JOIN chapters c USING(chapter_id)
@@ -100,12 +103,18 @@ const NUMBERS: &str = "WITH volume_numbers AS (
 ), chapter_numbers AS (
  SELECT context_id,chapter_id,CASE numbering
    WHEN 'main_seq' THEN 1+count(*) FILTER (WHERE visible AND numbering='main_seq') OVER story
-   WHEN 'own_seq' THEN 1+count(*) FILTER (WHERE visible) OVER kind END AS num
+                         +count(*) FILTER (WHERE stored AND numbering='main_seq') OVER batch
+   WHEN 'own_seq' THEN 1+count(*) FILTER (WHERE visible) OVER kind
+                        +count(*) FILTER (WHERE stored) OVER batch_kind END AS num
  FROM placements
  WINDOW story AS (PARTITION BY context_id ORDER BY sort_key,chapter_id
                   ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING),
         kind AS (PARTITION BY context_id,kind_id ORDER BY sort_key,chapter_id
-                 ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)
+                 ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING),
+        batch AS (PARTITION BY context_id,archive_op_id ORDER BY sort_key,chapter_id
+                  ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING),
+        batch_kind AS (PARTITION BY context_id,archive_op_id,kind_id ORDER BY sort_key,chapter_id
+                       ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING)
 )";
 const FIELDS: &str = "SELECT o.object_id,o.kind,coalesce(v.title,c.title,d.title,''),
  o.owner_scope_id,s.story_id,s.title,a.done_utc_ms,a.root_object_id,

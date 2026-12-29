@@ -13,8 +13,11 @@ import { ICONS } from "./icons";
 export const volumeShort = (number: number): string =>
   t("archive.volume_short", { number });
 
+// Quyển chưa đặt tên thì chỉ ghi số.
 export const volumeName = (volume: VolumeRef): string =>
-  t("archive.volume_name", { number: volume.number, title: volume.title });
+  volume.title === ""
+    ? volumeShort(volume.number)
+    : t("archive.volume_name", { number: volume.number, title: volume.title });
 
 const GROUP_KEYS: Partial<Record<GroupCode, string>> = {
   anchor: "archive.group.anchor",

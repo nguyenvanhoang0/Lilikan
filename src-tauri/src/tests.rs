@@ -1054,7 +1054,8 @@ fn archive_ipc_names() {
         }
         assert_eq!(&item["object_id"], id);
         if i < 3 {
-            assert_eq!(item["number"], json!(1));
+            // Quyển 1, rồi Chương 1 và 2 của cùng lượt (P-E20).
+            assert_eq!(item["number"], json!([1, 1, 2][i]));
         }
         if i == 1 || i == 2 {
             assert_eq!(item["volume"]["number"], 1);
