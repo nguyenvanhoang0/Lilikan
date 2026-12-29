@@ -2,11 +2,14 @@
 use super::super::turn_read::NarrativeOrder;
 use super::*;
 
+// INDEXED BY và CROSS JOIN ở các câu của tệp này buộc đi từ mệnh đề được hỏi ra. Để SQLite tự
+// chọn thì mỗi bảng duyệt mọi lượt và đáp án của ngữ cảnh, lọc 1.000 mệnh đề mất vài giây (P-K10).
 // Mệnh đề được hỏi có thể đã lưu trữ. Các đích để xét chủ ý thì phải còn hoạt động.
 const TARGETS: &str = "WITH targets(id) AS (
  SELECT ?2
  UNION
- SELECT t.implied_proposition_id FROM prop_turns t
+ SELECT t.implied_proposition_id
+ FROM prop_turns t INDEXED BY ix_prop_turns_context_proposition_leans_answer_leans_version
  JOIN objects o ON o.object_id=t.implied_proposition_id
  JOIN prop_propositions p ON p.context_id=t.context_id AND p.proposition_id=o.object_id
  WHERE t.context_id=?1 AND t.proposition_id=?2 AND t.hidden=0 AND t.orphan_code='none'
@@ -39,7 +42,7 @@ pub(super) fn read(
     let mut scripts = HashMap::<Uuid, Script>::new();
     let mut finals=tx.prepare_cached(&format!("{TARGETS}
  SELECT a.proposition_id,a.answer_id FROM targets x
- JOIN prop_answers a ON a.proposition_id=x.id AND a.context_id=?1
+ CROSS JOIN prop_answers a ON a.proposition_id=x.id AND a.context_id=?1
  WHERE a.is_final=1 AND a.answer_version=(SELECT max(b.answer_version) FROM prop_answers b
  WHERE b.context_id=a.context_id AND b.proposition_id=a.proposition_id AND b.answer_id=a.answer_id)"))?;
     let mut rows = finals.query(args)?;
@@ -55,11 +58,11 @@ pub(super) fn read(
     // chỉ để tra chủ ý trước lượt, không đưa họ vào danh sách người của đích.
     let mut stmt = tx.prepare_cached(&format!(
         "{TARGETS}, selected(board,incoming,id) AS (
- SELECT x.id,0,t.turn_id FROM targets x JOIN prop_turns t
+ SELECT x.id,0,t.turn_id FROM targets x CROSS JOIN prop_turns t
  ON t.context_id=?1 AND t.proposition_id=x.id
  UNION ALL
  SELECT x.id,1,t.turn_id FROM targets x
- JOIN prop_turns t INDEXED BY ix_prop_turns_context_implied
+ CROSS JOIN prop_turns t INDEXED BY ix_prop_turns_context_implied
  ON t.context_id=?1 AND t.implied_proposition_id=x.id
  JOIN prop_propositions q ON q.context_id=t.context_id AND q.proposition_id=t.proposition_id
  JOIN objects o ON o.object_id=q.proposition_id
@@ -68,8 +71,8 @@ pub(super) fn read(
  SELECT s.board,s.incoming,t.turn_id,t.chapter_id,t.scene_id,t.sort,t.turn_kind,
  CASE WHEN s.incoming THEN t.implied_answer_id ELSE t.leans_answer_id END,
  t.answer_negated,p.role_code,p.subject_id,p.reaction_code,t.proposition_id
- FROM selected s JOIN prop_turns t ON t.turn_id=s.id
- JOIN prop_turn_people p ON p.turn_id=t.turn_id
+ FROM selected s CROSS JOIN prop_turns t ON t.turn_id=s.id
+ CROSS JOIN prop_turn_people p ON p.turn_id=t.turn_id
  WHERE t.hidden=0 AND t.orphan_code='none'
  ORDER BY s.board,t.turn_id,p.subject_id IS NULL,p.subject_id"
     ))?;

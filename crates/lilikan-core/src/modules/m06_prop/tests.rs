@@ -288,7 +288,7 @@ fn author_workflow() {
         f.list(Filter {
             closed: Some(false),
             subject: Some(f.dung),
-            chapter: None
+            ..Default::default()
         }),
         [id]
     );
