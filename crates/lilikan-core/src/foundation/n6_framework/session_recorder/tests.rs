@@ -127,7 +127,9 @@ fn batches_aggregate_and_replay_without_double_counting() {
     );
     assert_eq!(
         journal.scalar::<i64>(
-            "SELECT count(*) FROM act_daily_totals WHERE sessions = 1 AND words_added = 3",
+            // P-C31, ca 5: gửi lại lô cũng không cộng tiếng gõ hai lần.
+            "SELECT count(*) FROM act_daily_totals
+             WHERE sessions = 1 AND words_added = 3 AND words_typed = 3",
         ),
         2
     );
