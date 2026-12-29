@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Sản lượng của Hành trình viết; bài viết ở hồ sơ ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E53](P-E53-viet-bai-o-muc-ho-so.md)).
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: «mục 6 có thể có hai cách xem, xem sản lượng truyện thuần và xem cả khi thêm wiki». TL sửa theo mô phỏng [#1106](https://github.com/nguyenvanhoang0/Lilikan/pull/1106). [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 10.
 
-- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1106 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1106 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113) ([P-M95](P-M95-so-tieng-theo-ngay.md) đã gộp #1125); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E54](P-E54-san-luong-hai-cach-xem.md)
 
 ## Mục lục đọc
