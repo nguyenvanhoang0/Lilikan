@@ -18,8 +18,8 @@
 | 3 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–120 | 1–120 | 473 |
 | 4 | `app/src/lib/features/library/ChapterName.svelte` | dòng 1–44 | 1–44 | 143 |
 | 5 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 429 |
-| 6 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 360–372 | 360–372 | 478 |
-| 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5464–5484 | 5464–5484 | 728 |
+| 6 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 370–382 | 370–382 | 478 |
+| 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5472–5492 | 5472–5492 | 728 |
 
 ## Mục tiêu
 

@@ -4,22 +4,22 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển (bìa).
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E80](P-E80-mo-man-mot-nhip.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E15](P-E15-sua-hinh-trang-truyen-va-ke.md) ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1185); **Mở khóa** [P-E83](P-E83-trang-truyen-co-tab-va-menu.md)
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1185) ([P-E15](P-E15-sua-hinh-trang-truyen-va-ke.md) đã gộp #1167); **Mở khóa** [P-E83](P-E83-trang-truyen-co-tab-va-menu.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E82`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E82`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/library/StoryPage.svelte` | dòng 375–503 | 375–503 | 231 |
-| 2 | `app/src/lib/features/library/StoryPage.svelte` | dòng 623–683 | 623–683 | 124 |
+| 2 | `app/src/lib/features/library/StoryPage.svelte` | dòng 623–683 | 623–683 | 141 |
 | 3 | `app/src/lib/features/library/CoverField.svelte` | dòng 62–150 | 62–150 | 175 |
 | 4 | `app/src/lib/features/library/library-adapter.ts` | dòng 376–392 | 376–392 | 95 |
 | 5 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 420 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 155–166 | 155–166 | 191 |
-| 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5430–5436 | 5430–5436 | 322 |
+| 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5438–5444 | 5438–5444 | 258 |
 
 ## Mục tiêu
 
@@ -38,6 +38,7 @@ Mở trang Truyện «Mùa gió chướng»: nút chính là «Viết tiếp · 
 | 7 | Chưa có Quyển | danh sách Chương lên đầu |
 | 8 | Kho chỉ đọc | một dải ở đầu trang, mọi nút ghi mờ, không câu nhỏ cạnh nút |
 | 9 | Dời, gom, Hoàn tác một Chương đang nằm sau «Hiện thêm» | focus tới được đúng Chương đó |
+| 10 | Đổi tên Quyển ở cửa sổ 360 px, tên dài | ô nhập dùng hết bề ngang còn lại, thấy được chữ đang gõ (sửa thêm sau duyệt #1167) |
 
 ## Phạm vi sửa
 

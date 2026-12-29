@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E66`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E66`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/archive/UngroupDialog.svelte` | dòng 1–90 | 1–90 | 279 |
-| 2 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 74–89 | 74–89 | 194 |
+| 2 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 77–92 | 77–92 | 246 |
 | 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 45–54 | 45–54 | 275 |
 
 ## Mục tiêu
@@ -30,7 +30,7 @@
 - Lệnh `lib_volume_delete`, chế độ dời lên Truyện ở nút chính, `archive` ở nút phụ; Hoàn tác bằng `lib_volume_delete_undo`, riêng nhánh lưu trữ thì `vault_restore` như bảng của [P-E33](P-E33-luu-tru-tu-trang-truyen.md).
 - Hộp theo `UngroupDialog`; số Chương đọc bằng `vault_archive_preview`. Quyển trống: xóa ngay, không hộp, có Hoàn tác.
 - Chọn lưu trữ thì mở hộp Lưu trữ; Hủy ở hộp đó thì **đóng hẳn** (chốt 25/12).
-- Bản thảo của Quyển đi theo như chốt 24/12. Hai ô chọn của [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) (PR #849) chưa làm.
+- Bản thảo của Quyển đi theo như chốt 24/12. Hai ô chọn của A20 làm ở [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md).
 - Xóa xong về trang Truyện, tiêu điểm vào khối vừa nhận Chương.
 
 ## Miền hỗ trợ

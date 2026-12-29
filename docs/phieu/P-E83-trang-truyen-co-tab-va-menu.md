@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng, Timeline.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-14, HD-15. P-B20 và P-B79 ghi «phiếu khác», chưa ai nhận. Sửa 29/12 19:35 theo A1.2 #119 (đồng bộ thiết kế ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)): TL kiểm lại số dòng bản sao A0, B2, A27 khi PR đó gộp.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-14, HD-15. P-B20 và P-B79 ghi «phiếu khác», chưa ai nhận. Sửa 29/12 19:35 theo A1.2 #119 (đồng bộ thiết kế ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)): đã gộp 29/12, số dòng đã tính lại.
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E82](P-E82-sap-lai-trang-truyen.md) ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md), [P-B46](P-B46-noi-trang-y-tuong.md), [P-E19](P-E19-timeline-va-arc-that.md) đã gộp); **Mở khóa** —
@@ -34,7 +34,7 @@
 - **Tab trong trang** (A1.2 #119, chủ dự án chốt 29/12): «Quyển và Chương», Wiki, Timeline, Ý tưởng, Cần xử lý, Tiến độ. Dùng lại dải tab của Thư viện và cách đăng ký của P-B62: trang Truyện không gọi tên mô-đun nào.
 - Wiki, Ý tưởng ở đây là **đúng màn của Thư viện với phạm vi khóa ở Truyện này**, không dựng màn thứ hai; bộ lọc phạm vi ẩn đi, có «Xem cả Thư viện».
 - **Cần xử lý, Tiến độ, Timeline** của Truyện hết là trang riêng: hiện ngay dưới hàng tab, bỏ tiêu đề lớn và nút «Về <tên Truyện>». Địa chỉ cũ của ba màn mở đúng tab tương ứng, kể cả liên kết từ nơi khác trong app. Công cụ tắt thì không có tab.
-- **Hành trình viết, Thuật ngữ bản dịch** theo #119 sẽ là tab trong Soạn thảo, thuộc phiếu khác: ở đây giữ liên kết như nay. Cài đặt của Truyện (hộp từ ⋯), Lịch sử cấu trúc (bảng bên phải) cũng chưa làm.
+- **Hành trình viết, Thuật ngữ bản dịch** là tab trong Soạn thảo ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md)): ở đây giữ liên kết. Cài đặt của Truyện (hộp từ ⋯), Lịch sử cấu trúc (bảng bên phải) cũng chưa làm.
 - Trang Tiến độ còn chữ hay lượt ghi chưa xong mà đổi tab: qua đúng cổng chờ như khi đổi trang nay.
 - Số cạnh tab chỉ hiện khi lệnh sẵn có trả tổng; không đọc thêm chỉ để đếm.
 - Nhớ tab đang xem của từng Truyện trong phiên; tab nằm ở địa chỉ để Lùi, Tiến chạy đúng.
