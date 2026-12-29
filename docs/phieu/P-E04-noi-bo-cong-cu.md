@@ -111,7 +111,7 @@ Nhóm Soạn thảo ở Cài đặt; danh mục đủ chức năng (F9).
 - «Mặc định cho Truyện mới» nằm ở ô Phạm vi, chờ nhóm Soạn thảo trong Cài đặt.
 - `TOOL_CATALOG` ở `tool-catalog.ts` (TL đồng ý). Tên cho tác giả ở `vi.json`, một ca Node so với danh mục.
 - Bỏ câu «vì không còn công cụ nào cần»: lõi ghim mô-đun gốc bật kèm nên không còn lúc nào xảy ra.
-- 15 tệp Playwright chỉ thêm `exact: true` cho nút «Truyện mới», vì nhãn nút mới chứa chữ đó.
+- 14 tệp Playwright chỉ thêm `exact: true` cho nút «Truyện mới», vì nhãn nút mới chứa chữ đó.
 - Cầu mẫu mở sẵn mục tiêu, tiến độ cho Truyện chưa chỉnh công cụ, để ca của các màn đó còn chạy.
 
 **Câu hỏi cho TL**
