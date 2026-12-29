@@ -4,8 +4,8 @@ use crate::{
     foundation::n1_vault::{
         import::{ImportCompareContext, ImportComparison, ImportLoadContext},
         package::{
-            ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
-            RestoreCodec,
+            ExternalEndpoint, ExternalObject, IncomingSupport, ModuleRecords, PackageCodec,
+            PackageSelection, RestoreCodec,
         },
     },
 };
@@ -79,8 +79,17 @@ impl RestoreCodec for TimelineCodec {
             ..Default::default()
         })
     }
-    fn supports_incoming(&self, kind: &str) -> bool {
-        wire::RECORDS.iter().any(|shape| shape.kind == kind)
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        record: &Value,
+        _: &[Value],
+    ) -> Result<IncomingSupport> {
+        Ok(IncomingSupport::for_kind(
+            wire::RECORDS
+                .iter()
+                .any(|shape| record["kind"] == shape.kind),
+        ))
     }
 
     fn anchor_bindings(

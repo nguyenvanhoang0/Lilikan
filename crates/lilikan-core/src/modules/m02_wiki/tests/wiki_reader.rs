@@ -26,6 +26,7 @@ use crate::{
     },
 };
 
+mod attribute_definitions;
 mod linked_profiles;
 
 fn provider() -> impl for<'a> WikiProvider<Transaction<'a>> {
@@ -129,8 +130,9 @@ fn matches_wiki_fixture_and_reads_the_callers_transaction() {
                         json!({"$ref":"#/$defs/Id"}),
                     ),
                     // Ca liên kết dùng kho mẫu có neo và revision riêng trong linked_profiles;
-                    // ca đưa ý vào Wiki cần ý và bản ghi nguồn, so ở tests/adoption.rs.
-                    "linked_profiles" | "idea_adoptions" => continue,
+                    // ca đưa ý vào Wiki cần ý và bản ghi nguồn, so ở tests/adoption.rs;
+                    // ca định nghĩa trường cần từ điển mẫu, so ở attribute_definitions.
+                    "linked_profiles" | "idea_adoptions" | "attribute_definitions" => continue,
                     method => panic!("Unknown Wiki fixture method: {method}"),
                 };
                 validate_output(result_schema, &actual);

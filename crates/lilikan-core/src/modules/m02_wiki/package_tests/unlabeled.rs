@@ -156,7 +156,9 @@ fn importing_an_unlabeled_profile_keeps_the_local_label() {
         (Some(ImportDecision::KeepLocal), "keep_local"),
     ] {
         let decision = decision.map(|choice| (bridge, choice));
-        target.import_job(&path, decision, Uuid::new_v4()).unwrap();
+        target
+            .import_with(&path, decision, Uuid::new_v4(), true)
+            .unwrap();
         assert_eq!(target.import_results(bridge).last().unwrap(), result);
         assert_eq!(target.types(bridge), ["place"]);
     }

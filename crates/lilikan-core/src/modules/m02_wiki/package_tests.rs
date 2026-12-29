@@ -50,6 +50,7 @@ use super::{
 mod archived;
 mod bodies;
 mod copies;
+mod incoming;
 mod placement;
 mod unlabeled;
 
@@ -275,6 +276,17 @@ impl Fixture {
         decision: Option<(Uuid, ImportDecision)>,
         job: Uuid,
     ) -> Result<Value, AppError> {
+        self.import_with(path, decision, job, false)
+    }
+
+    /// `allow_partial` cho nhập phần còn lại khi có mục khác nhau mà chưa chọn.
+    fn import_with(
+        &self,
+        path: &Path,
+        decision: Option<(Uuid, ImportDecision)>,
+        job: Uuid,
+        allow_partial: bool,
+    ) -> Result<Value, AppError> {
         let mut codecs = RestoreCodecRegistry::default();
         codecs.register(&WikiCodec)?;
         let staged = stage_import_package(&self.vault, path, job, &codecs)?;
@@ -284,7 +296,7 @@ impl Fixture {
             &codecs,
             &ImportRequest {
                 decisions: decision.into_iter().collect(),
-                allow_partial: false,
+                allow_partial,
             },
         )?;
         Ok(result.status.receipt.unwrap())
@@ -1307,7 +1319,7 @@ fn import_conflict_receipt_requires_explicit_keep_local() {
         assert_eq!(item.using_stories.len(), 2);
         assert!(item.using_stories.iter().any(|s| s.id == a));
         assert!(item.using_stories.iter().any(|s| s.id == b));
-        assert!(!item.take_incoming_allowed);
+        assert!(item.take_incoming_allowed);
         assert!(
             preview
                 .matches
@@ -1315,8 +1327,9 @@ fn import_conflict_receipt_requires_explicit_keep_local() {
                 .any(|m| m.id == H && m.using_stories.contains(&b))
         );
 
+        let choice = keep.then_some((H, ImportDecision::KeepLocal));
         let kept = source
-            .import(&path, keep.then_some(ImportDecision::KeepLocal))
+            .import_with(&path, choice, Uuid::new_v4(), true)
             .unwrap();
         let pending = kept["unresolved_items"].as_array().unwrap();
         assert_eq!(pending.len(), usize::from(!keep));

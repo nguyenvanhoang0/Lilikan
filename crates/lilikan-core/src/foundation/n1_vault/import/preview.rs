@@ -98,7 +98,7 @@ pub(super) fn compare(
         matches.retain(|item| !plan.unfinished_object(item.id));
         let copy_restrictions = plan.copy_restrictions(db, source)?;
         let mut settled_modules = BTreeMap::new();
-        let mut blocked_children = BTreeSet::new();
+        let mut blocked_children = BTreeMap::new();
         let mut settled_groups = BTreeMap::new();
         plan.compare_modules(
             db,

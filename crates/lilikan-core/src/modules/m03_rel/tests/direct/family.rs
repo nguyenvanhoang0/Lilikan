@@ -682,4 +682,11 @@ impl WikiProvider<Transaction<'_>> for Family {
     ) -> Result<Vec<IdeaAdoption>, AppError> {
         unreachable!()
     }
+    fn attribute_definitions(
+        &self,
+        _: &Transaction,
+        _: AttributeDefinitionsRequest,
+    ) -> Result<AttributeDefinitionsResult, AppError> {
+        unreachable!()
+    }
 }
