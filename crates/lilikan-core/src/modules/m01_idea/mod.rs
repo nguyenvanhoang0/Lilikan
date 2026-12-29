@@ -29,8 +29,8 @@ mod placement;
 mod review;
 mod search;
 pub use review::{
-    ReviewFilter, ReviewOutcome, ReviewSession, begin_review, close_review, next_card, open_review,
-    rate_card, undo_review,
+    ReviewFilter, ReviewOutcome, ReviewSession, ReviewStep, ReviewView, begin_review,
+    card_position, close_review, next_card, open_review, rate_card, undo_review, view_review,
 };
 mod tags;
 mod use_targets;

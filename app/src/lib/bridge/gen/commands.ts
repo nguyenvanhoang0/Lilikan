@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 0941cb900c1430de813c0c2cf8c02e84e0d05adb7e344916fdc582262eeb5a1c
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 72a62ab2ca2b60ff88879400b1d19f6c17f516259a5871083cf15df4cf442610
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -48,6 +48,18 @@ import type { IdeaListReq } from "../../types/gen/IdeaListReq";
 import type { IdeaListRes } from "../../types/gen/IdeaListRes";
 import type { IdeaRestoreReq } from "../../types/gen/IdeaRestoreReq";
 import type { IdeaRestoreRes } from "../../types/gen/IdeaRestoreRes";
+import type { IdeaReviewBeginReq } from "../../types/gen/IdeaReviewBeginReq";
+import type { IdeaReviewBeginRes } from "../../types/gen/IdeaReviewBeginRes";
+import type { IdeaReviewCloseReq } from "../../types/gen/IdeaReviewCloseReq";
+import type { IdeaReviewCloseRes } from "../../types/gen/IdeaReviewCloseRes";
+import type { IdeaReviewNextReq } from "../../types/gen/IdeaReviewNextReq";
+import type { IdeaReviewNextRes } from "../../types/gen/IdeaReviewNextRes";
+import type { IdeaReviewOpenReq } from "../../types/gen/IdeaReviewOpenReq";
+import type { IdeaReviewOpenRes } from "../../types/gen/IdeaReviewOpenRes";
+import type { IdeaReviewRateReq } from "../../types/gen/IdeaReviewRateReq";
+import type { IdeaReviewRateRes } from "../../types/gen/IdeaReviewRateRes";
+import type { IdeaReviewUndoReq } from "../../types/gen/IdeaReviewUndoReq";
+import type { IdeaReviewUndoRes } from "../../types/gen/IdeaReviewUndoRes";
 import type { IdeaTagCreateReq } from "../../types/gen/IdeaTagCreateReq";
 import type { IdeaTagCreateRes } from "../../types/gen/IdeaTagCreateRes";
 import type { IdeaTagLinkReq } from "../../types/gen/IdeaTagLinkReq";
@@ -485,6 +497,30 @@ export function ideaList(req: IdeaListReq): Promise<IdeaListRes> {
 
 export function ideaRestore(req: IdeaRestoreReq): Promise<IdeaRestoreRes> {
   return invoke<IdeaRestoreRes>("idea_restore", { req }).catch(throwAppError);
+}
+
+export function ideaReviewBegin(req: IdeaReviewBeginReq): Promise<IdeaReviewBeginRes> {
+  return invoke<IdeaReviewBeginRes>("idea_review_begin", { req }).catch(throwAppError);
+}
+
+export function ideaReviewClose(req: IdeaReviewCloseReq): Promise<IdeaReviewCloseRes> {
+  return invoke<IdeaReviewCloseRes>("idea_review_close", { req }).catch(throwAppError);
+}
+
+export function ideaReviewNext(req: IdeaReviewNextReq): Promise<IdeaReviewNextRes> {
+  return invoke<IdeaReviewNextRes>("idea_review_next", { req }).catch(throwAppError);
+}
+
+export function ideaReviewOpen(req: IdeaReviewOpenReq): Promise<IdeaReviewOpenRes> {
+  return invoke<IdeaReviewOpenRes>("idea_review_open", { req }).catch(throwAppError);
+}
+
+export function ideaReviewRate(req: IdeaReviewRateReq): Promise<IdeaReviewRateRes> {
+  return invoke<IdeaReviewRateRes>("idea_review_rate", { req }).catch(throwAppError);
+}
+
+export function ideaReviewUndo(req: IdeaReviewUndoReq): Promise<IdeaReviewUndoRes> {
+  return invoke<IdeaReviewUndoRes>("idea_review_undo", { req }).catch(throwAppError);
 }
 
 export function ideaTagCreate(req: IdeaTagCreateReq): Promise<IdeaTagCreateRes> {

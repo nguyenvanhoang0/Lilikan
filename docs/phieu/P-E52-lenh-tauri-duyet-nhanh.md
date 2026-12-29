@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Duyệt nhanh ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)).
 - **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 2 (TL 29/12): lõi có từ P-M26, chưa có lệnh. TL sửa theo mô phỏng [#1064](https://github.com/nguyenvanhoang0/Lilikan/pull/1064) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 8, 9, 11. Vòng 2 [#1074](https://github.com/nguyenvanhoang0/Lilikan/pull/1074).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1074 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1074 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M26](P-M26-y-tuong-duyet-the.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp); **Mở khóa** [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)
 
 ## Mục lục đọc
@@ -48,17 +48,17 @@ Cửa sổ thật mở lượt duyệt 12 ý «Mới» của «Mùa gió chướ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] `idea_review_open` ở lượt lọc chữ khi chỉ mục chưa kịp, kho chỉ đọc; khi thẻ đang dừng vừa ra khỏi bộ lọc: `position` khớp `card`; bước cuối là Bỏ qua: `returns_to` trống.
-- [ ] Hoàn tác khi hết bước; lượt lọc chữ mà chỉ mục chưa kịp; kho chỉ đọc có lượt dở; tắt `idea.review` giữa lượt rồi hoàn tác; Lưu trữ trong lượt, khôi phục và đổi vòng đời ở nơi khác, `force`: `returns_to` đúng điều xảy ra.
-- [ ] Ca ở Mục tiêu qua IPC thật, gồm đóng và mở lại kho.
-- [ ] Mỗi lệnh một ca; gửi lại `op_id`; hoàn tác thường và `force`; ý bị xóa giữa lượt; tính năng tắt.
-- [ ] Các ca của P-M26 đạt, không sửa kỳ vọng.
+- [x] `idea_review_open` ở lượt lọc chữ khi chỉ mục chưa kịp, kho chỉ đọc; khi thẻ đang dừng vừa ra khỏi bộ lọc: `position` khớp `card`; bước cuối là Bỏ qua: `returns_to` trống.
+- [x] Hoàn tác khi hết bước; lượt lọc chữ mà chỉ mục chưa kịp; kho chỉ đọc có lượt dở; tắt `idea.review` giữa lượt rồi hoàn tác; Lưu trữ trong lượt, khôi phục và đổi vòng đời ở nơi khác, `force`: `returns_to` đúng điều xảy ra.
+- [x] Ca ở Mục tiêu qua IPC thật, gồm đóng và mở lại kho.
+- [x] Mỗi lệnh một ca; gửi lại `op_id`; hoàn tác thường và `force`; ý bị xóa giữa lượt; tính năng tắt.
+- [x] Các ca của P-M26 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -67,4 +67,13 @@ Giao diện; đổi cách chốt danh sách.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 6/6. Đọc thêm báo cáo mô phỏng #1074, `n5_search/query.rs` (`search_status`) và `ideas.rs` (`read_record`) để biết lượt đọc nào lồng được.
+- **Đã xong:** sáu lệnh `idea_review_*` chạy qua IPC. Ca ở Mục tiêu đạt: 12 ý, hoàn tác về thẻ 3, chấm lại, đóng app ở thẻ 4, mở lại tiếp từ thẻ 4.
+  - Hàm đọc ở `m01_idea/review/view.rs`, kiểu lệnh ở `m01_idea/commands/review.rs` (tệp con vì hai tệp gốc đã trên 400 dòng). Không đổi hàm ghi nào; `verify`, `current` nhận `&Connection` như phiếu cho phép.
+  - Kết quả phân biệt bằng `kind`: `card`, `done`, `index_pending` cho `open`, `next`; `ready`, `index_pending` cho `begin`, `rate`.
+- **P-E29 cần biết:** sau `idea_review_open` phải gọi `idea_review_next` rồi mới chấm. `open` không ghi vị trí, nên nếu thẻ đang dừng đã nhảy qua ý mất hoặc ra khỏi bộ lọc thì chấm ngay nhận `conflict.state` (luật sẵn có của P-M26, có ca giữ).
+- **Kiểm:** `cargo fmt`, `clippy`, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py`, `pnpm` check, lint, format:check đạt. `cargo test`: adapter 356 đạt; lõi 2.924 đạt, 3 ca `p_c13_…` đỏ vì máy chạy bằng root, chạy lại bằng người dùng thường thì đạt. Ô cuối Nghiệm thu chờ CI.
+- **Còn mở:** #1042 thêm lệnh ở cùng `commands.rs`, `mod.rs`, `idea.rs`, `main.rs`; bên gộp sau lấy `main` và chạy lại `gen_ts.py`.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:** `last_step.title` là tiêu đề lưu trong kho như `idea_get`, nên ý không đặt tiêu đề cho chuỗi rỗng. Màn cần dòng đầu nội dung (như `display_title` của danh sách) thì đổi ở đây hay để P-E29 đọc thêm `idea_get`? Đang chọn giữ tiêu đề lưu.
