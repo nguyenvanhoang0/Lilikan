@@ -65,6 +65,8 @@
   /* A0 `--line2`: nền ray đã sẫm nên màu mục chọn không đủ tách. */
   button:hover {
     background: color-mix(in srgb, var(--color-text) 9%, transparent);
+    /* Chữ phụ trên nền rê chỉ còn 3,9:1 ở chủ đề Ngà. */
+    color: var(--color-text);
   }
 
   button[aria-pressed="true"] {

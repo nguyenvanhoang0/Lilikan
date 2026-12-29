@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageWidth } from "./support/page-scroll.js";
 import { sampleIpc } from "./support/sample-ipc.js";
 
 // Thuật ngữ bản dịch trên cầu lệnh (phiếu P-E12) và mười một ca kiểm của A28.
@@ -661,12 +662,8 @@ test("columns stay inside the window from 840 px and never overlap", async ({
       if (no > 0) expect(cell.left).toBeGreaterThanOrEqual(cells[no - 1].right);
     });
     expect(cells.at(-1).right).toBeLessThanOrEqual(width);
-    expect(
-      await page.evaluate(
-        () =>
-          globalThis.document.documentElement.scrollWidth -
-          globalThis.innerWidth,
-      ),
-    ).toBeLessThanOrEqual(0);
+    expect(await pageWidth(page)).toBe(
+      await page.evaluate(() => globalThis.innerWidth),
+    );
   }
 });

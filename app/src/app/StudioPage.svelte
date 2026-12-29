@@ -17,6 +17,11 @@
     asAppError,
     backupError,
   } from "../lib/features/settings/backup-text";
+  import {
+    jobTrouble,
+    readsAgain,
+    type JobTrouble,
+  } from "../lib/features/transfer/transfer";
   import { t } from "../lib/i18n/translate";
   import {
     provideSceneBook,
@@ -127,7 +132,7 @@
     readonly directory: string;
   }
 
-  interface ExportJob {
+  interface ExportJob extends JobTrouble {
     readonly intent: ExportIntent;
     readonly jobId: string | null;
     readonly status: VaultJobStatusRes;
@@ -181,6 +186,9 @@
   let exportCancelling = $state(false);
   let exportSubmitting = $state(false);
   let exportToggle = $state<HTMLButtonElement>();
+  let exportSlot = $state<HTMLDivElement>();
+  // Tăng lên để hỏi tiếp tiến độ sau khi lượt hỏi đã dừng vì lỗi.
+  let exportChecks = $state(0);
   let replacePrompt = $state.raw<ReplacePrompt | null>(null);
   let replaceOpen = $state(false);
   let alive = true;
@@ -711,8 +719,10 @@
       ? backupError(exportJob.status.error)
       : null,
   );
+  const exportTrouble = $derived(exportJob && jobTrouble(exportJob));
   const exportMessage = $derived.by(() => {
     if (!exportJob) return undefined;
+    if (exportTrouble) return backupError(exportTrouble).message;
     if (exportError) return exportError.message;
     const fileName =
       exportJob.status.phase === "done"
@@ -737,34 +747,38 @@
     };
   });
 
-  // Hỏi tiến độ việc xuất nền theo chu kỳ `[goi] chu_ky_hoi_tien_do`.
+  // Hỏi tiến độ việc xuất nền theo chu kỳ `[goi] chu_ky_hoi_tien_do`. Lượt hỏi lỗi không nói gì về việc: bận thì hỏi
+  // lại, còn lại thì dừng hỏi và để tác giả bấm «Kiểm tra lại» (phiếu P-E56).
   $effect(() => {
+    void exportChecks;
     const jobId = exportPolling;
     const currentCommands = commands;
     if (jobId === null || exportMinimized) return;
     let stopped = false;
     let timeout: ReturnType<typeof globalThis.setTimeout> | undefined;
+    let busyReads = 0;
+    function pollLater(id: string) {
+      timeout = globalThis.setTimeout(
+        () => void poll(id),
+        PARAMS.goi.chu_ky_hoi_tien_do,
+      );
+    }
     async function poll(id: string) {
-      const current = exportJob;
-      if (!current || current.jobId !== id) return;
       let status: VaultJobStatusRes;
       try {
         status = await currentCommands.vaultJobStatus({ job_id: id });
+        busyReads = 0;
       } catch (reason) {
-        if (!stopped && exportJob?.jobId === id) {
-          exportJob = {
-            ...current,
-            status: {
-              phase: "failed",
-              item_count: current.status.item_count,
-              receipt: null,
-              error: asAppError(reason),
-            },
-          };
-        }
+        if (stopped || exportJob?.jobId !== id) return;
+        const checkError = asAppError(reason);
+        busyReads += 1;
+        if (readsAgain(checkError, busyReads)) pollLater(id);
+        else exportJob = { ...exportJob, checkError };
         return;
       }
-      if (stopped || exportJob?.jobId !== id) return;
+      // Đọc sau khi chờ: lệnh hủy có thể vừa ghi lỗi của nó vào thẻ.
+      const current = exportJob;
+      if (stopped || current?.jobId !== id) return;
       const conflicts = conflictingFiles(status.error);
       if (status.phase === "failed" && conflicts.length > 0) {
         replacePrompt = { ...current.intent, files: conflicts };
@@ -772,13 +786,14 @@
         exportJob = null;
         return;
       }
-      exportJob = { ...current, status };
-      if (status.phase === "queued" || status.phase === "running") {
-        timeout = globalThis.setTimeout(
-          () => void poll(id),
-          PARAMS.goi.chu_ky_hoi_tien_do,
-        );
-      }
+      const active = status.phase === "queued" || status.phase === "running";
+      exportJob = {
+        ...current,
+        status,
+        checkError: null,
+        cancelError: active ? current.cancelError : null,
+      };
+      if (active) pollLater(id);
     }
     untrack(() => void poll(jobId));
     return () => {
@@ -1136,25 +1151,26 @@
     }
   }
 
+  // Chỉ đọc lại việc cũ, không gửi lượt xuất mới.
+  function checkExportAgain() {
+    if (!exportJob?.checkError) return;
+    exportJob = { ...exportJob, checkError: null };
+    exportChecks += 1;
+  }
+
   async function cancelExportJob() {
-    if (!exportPolling || exportCancelling) return;
+    const jobId = exportPolling;
+    if (!exportJob || !jobId || exportCancelling) return;
     exportCancelling = true;
+    exportJob = { ...exportJob, cancelError: null };
     try {
-      await commands.vaultJobCancel({
-        job_id: exportPolling,
-        op_id: newOpId(),
-      });
+      await commands.vaultJobCancel({ job_id: jobId, op_id: newOpId() });
+      // Đang thôi hỏi tiến độ thì phải hỏi tiếp mới biết việc đã dừng.
+      if (alive && exportPolling === jobId) checkExportAgain();
     } catch (reason) {
-      if (alive && exportJob) {
-        exportJob = {
-          ...exportJob,
-          status: {
-            ...exportJob.status,
-            phase: "failed",
-            error: asAppError(reason),
-          },
-        };
-      }
+      // Việc còn chạy: chỉ báo lỗi của lệnh hủy, tác giả bấm Hủy lại được.
+      if (alive && exportPolling === jobId)
+        exportJob = { ...exportJob, cancelError: asAppError(reason) };
     } finally {
       exportCancelling = false;
     }
@@ -1393,7 +1409,7 @@
 </article>
 
 {#if exportJob && !exportMinimized}
-  <div class="job-slot">
+  <div class="job-slot" bind:this={exportSlot} tabindex="-1">
     <BackgroundJob
       title={exportTitle}
       status={exportJob.status.phase === "done"
@@ -1402,12 +1418,22 @@
             count: exportJob.status.item_count,
           })}
       running={exportJob.status.phase === "running"}
-      failed={exportJob.status.phase === "failed"}
+      failed={exportJob.status.phase === "failed" || exportTrouble !== null}
       message={exportMessage}
       onminimize={() => void minimizeExportJob()}
     >
       {#snippet actions()}
         {#if exportPolling}
+          {#if exportJob?.checkError}
+            <Button
+              label={t("settings.job.check_again")}
+              onclick={() => {
+                checkExportAgain();
+                // Nút vừa bấm biến mất: giữ tiêu điểm ở thẻ.
+                exportSlot?.focus();
+              }}
+            />
+          {/if}
           <Button
             label={t("settings.common.cancel")}
             busy={exportCancelling}
@@ -1560,6 +1586,11 @@
     padding-inline-start: var(--space-5);
     font-size: var(--font-size-secondary);
     overflow-wrap: anywhere;
+  }
+
+  .job-slot:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
   }
 
   .job-slot {

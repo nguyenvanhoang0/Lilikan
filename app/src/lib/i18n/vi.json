@@ -771,6 +771,7 @@
   "settings.common.next": "Tiếp",
   "settings.job.backup": "Sao lưu · {scope}",
   "settings.job.cancelled": "Đã dừng",
+  "settings.job.check_again": "Kiểm tra lại",
   "settings.job.done": "Xong",
   "settings.job.failed": "Lỗi",
   "settings.job.keep_writing": "Bạn vẫn viết được trong lúc chạy.",

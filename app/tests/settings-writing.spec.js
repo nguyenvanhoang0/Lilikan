@@ -641,3 +641,40 @@ test("the dialog color targets are at least 24 px", async ({ page }) => {
   expect(sizes).toHaveLength(6);
   expect(Math.min(...sizes)).toBeGreaterThanOrEqual(24);
 });
+
+test("P-E56 case 11 converting previews the items that share a library name", async ({
+  page,
+}) => {
+  await open(page);
+  await goStory(page, OWN_STORY);
+  await applyButton(page).click();
+  await dialog(page)
+    .getByRole("radio", { name: /^Tham chiếu/ })
+    .check({ force: true });
+  await inDialog(page, "Tiếp").click();
+  await inDialog(page, "Áp bộ").click();
+  await dialogGone(page);
+  await goLibrary(page);
+  await addItem(page, "do ngang");
+  await goStory(page, OWN_STORY);
+
+  await convertButton(page).click();
+  await expect(
+    dialog(page).locator("section").filter({ hasText: "Nối với mục cùng tên" }),
+  ).toContainText("do ngang · Thẻ Wiki");
+  await expect(dialog(page).getByRole("radio")).toHaveCount(0);
+  // «Quay lại» khi mở thẳng bước xem trước là thôi, không đổi gì.
+  await inDialog(page, "Quay lại").click();
+  await dialogGone(page);
+  await expect(mode(page)).toHaveText("Tham chiếu Thư viện");
+  await expect(row(page, "Đò ngang")).toContainText("Chỉ có ở Truyện này");
+
+  await convertButton(page).click();
+  await inDialog(page, "Áp bộ").click();
+  await dialogGone(page);
+  await expect(mode(page)).toHaveText("Bản riêng");
+  await expect(row(page, "Đò ngang")).toHaveCount(0);
+  await expect(row(page, "do ngang")).toContainText("2 hồ sơ");
+  // Nút vừa bấm không còn: tiêu điểm sang nút áp bộ.
+  await expect(applyButton(page)).toBeFocused();
+});

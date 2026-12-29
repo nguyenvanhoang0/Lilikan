@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageWidth } from "./support/page-scroll.js";
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 import {
   freezePageClock,
@@ -973,8 +974,6 @@ test.describe("the real studio and library", () => {
       expect(Math.round(box.height)).toBe(34);
       expect(box.y + box.height).toBeLessThanOrEqual(900);
       expect(frames.y + frames.height).toBeLessThanOrEqual(box.y + 0.5);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBe(width);
+      expect(await pageWidth(page)).toBe(width);
     });
 });

@@ -3211,3 +3211,77 @@ test("P-E17 typing at an indented start, selecting across paragraphs and copying
   expect(copied.plain).toMatch(/^Gió bấc về\.\n+Nghe t/);
   expect(copied.html).not.toMatch(/style=|text-indent|&nbsp;/);
 });
+
+const ONE_WORD = docOf(block("a", "Ông Sáu ra bến."));
+
+async function openReplace(page, content, query, text) {
+  await openChapter(page, content);
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill(query);
+  await replaceInput(page).fill(text);
+}
+
+for (const redo of ["Control+y", "Control+Shift+z"])
+  test(`P-E56 case 4 ${redo} on the replace button redoes the replacement`, async ({
+    page,
+  }) => {
+    await openReplace(page, GOAL, "ông sáu", "ông Bảy");
+    await barButton(page, "Thay").click();
+    const replaced = await writingContent(page);
+    await page.keyboard.press("Control+z");
+    expect(await writingContent(page)).toEqual(GOAL);
+    await expect(barButton(page, "Thay")).toBeFocused();
+    await page.keyboard.press(redo);
+    expect(await writingContent(page)).toEqual(replaced);
+
+    // Trong ô chữ thì phím làm lại là của ô.
+    await page.keyboard.press("Control+z");
+    await replaceInput(page).focus();
+    await page.keyboard.press(redo);
+    expect(await writingContent(page)).toEqual(GOAL);
+  });
+
+test("P-E56 case 5 replacing is off without a match", async ({ page }) => {
+  await openReplace(page, ONE_WORD, "Bà Tư", "Bà Năm");
+  await expect(findCount(page)).toHaveText(/^Không/);
+  await expect(barButton(page, "Thay")).toBeDisabled();
+  await expect(barButton(page, "Thay tất cả…")).toBeDisabled();
+  await findInput(page).fill("Sáu");
+  await expect(barButton(page, "Thay")).toBeEnabled();
+  await expect(barButton(page, "Thay tất cả…")).toBeEnabled();
+});
+
+test("P-E56 case 5 undo and redo still work after replacing the last match", async ({
+  page,
+}) => {
+  await openReplace(page, ONE_WORD, "Sáu", "Bảy");
+  await barButton(page, "Thay").focus();
+  await page.keyboard.press("Enter");
+  expect(await writingText(page)).toBe("Ông Bảy ra bến.");
+  await expect(barButton(page, "Thay")).toBeDisabled();
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.press("Control+z");
+  expect(await writingText(page)).toBe("Ông Sáu ra bến.");
+  await page.keyboard.press("Control+y");
+  expect(await writingText(page)).toBe("Ông Bảy ra bến.");
+});
+
+test("P-E56 case 6 selecting a one-paragraph chapter seeds the query", async ({
+  page,
+}) => {
+  await openChapter(page, ONE_WORD);
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+f");
+  await expect(findInput(page)).toHaveValue("Ông Sáu ra bến.");
+  await expect(findCount(page)).toHaveText(/^1 \/ 1 /);
+});
+
+// Hồi quy, xanh trên mã cũ: nhiều đoạn thì ô tìm trống.
+test("P-E56 case 6 selecting several paragraphs leaves the query empty", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+f");
+  await expect(findInput(page)).toHaveValue("");
+});
