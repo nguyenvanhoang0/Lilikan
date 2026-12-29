@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** quy tắc tạm CI Windows ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (gỡ khi phiếu này xong).
 - **Bản sửa của** Không có. Tách phần còn lại của [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380) để phần làm ấm và nới hạn chờ của bộ thử vào `main` trước (chủ dự án đồng ý 23/12 08:51). Sửa 24/12 (TL) theo mô phỏng #707, chủ dự án đồng ý 08:26: thành phiếu Cơ chế có Bảng ca, thu nghiệm thu về hai chặng của phiếu, tách b37 sang P-B93, chỗ gắn mốc WebView2, điều kiện job lặp. Sửa 28/12 (TL) theo mô phỏng #981, chủ dự án đồng ý 28/12 14:00: chỗ gắn listener trước khi điều hướng, thư mục WebView2 lạnh của cửa sổ thay, số thế hệ ở mốc của trang, job lặp cùng phiên bản Rust. Nhận thêm đoạn tải trang của cửa sổ A ban đầu, chủ dự án đồng ý 29/12 17:24.
 
-- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) đã gộp #380); **Mở khóa** —
 
 ## Mục lục đọc
