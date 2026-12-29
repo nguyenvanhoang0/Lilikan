@@ -16,7 +16,7 @@
 | 1 | `src-tauri/src/vault.rs` | dòng 107–196 | 107–196 | 458 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 190–212 | 190–212 | 152 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 225–290 | 225–290 | 198 |
-| 4 | `src-tauri/src/backup.rs` | dòng 66–145 | 66–145 | 239 |
+| 4 | `src-tauri/src/backup.rs` | dòng 70–149 | 70–149 | 239 |
 | 5 | `app/src/app/VaultGate.svelte` | dòng 40–200 | 40–200 | 353 |
 | 6 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 146–172 | 146–172 | 259 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 338–463 | 338–463 | 377 |
@@ -24,9 +24,9 @@
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 59–67 | 59–67 | 22 |
 | 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 291–441 | 291–441 | 515 |
 | 11 | `src-tauri/src/vault/restore.rs` | dòng 110–135 | 110–135 | 67 |
-| 12 | `src-tauri/src/tests.rs` | dòng 133–138 | 133–138 | 15 |
-| 13 | `src-tauri/src/tests.rs` | dòng 443–445 | 443–445 | 13 |
-| 14 | `src-tauri/src/tests.rs` | dòng 549–562 | 549–562 | 38 |
+| 12 | `src-tauri/src/tests.rs` | dòng 134–139 | 134–139 | 15 |
+| 13 | `src-tauri/src/tests.rs` | dòng 444–446 | 444–446 | 13 |
+| 14 | `src-tauri/src/tests.rs` | dòng 550–563 | 550–563 | 38 |
 
 ## Mục tiêu
 

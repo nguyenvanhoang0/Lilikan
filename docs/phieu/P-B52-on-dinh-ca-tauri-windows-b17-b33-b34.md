@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** job Lõi Rust (windows-latest) của mọi PR; quy tắc tạm ở `duyet-pr.md` §1 (18/12).
 - **Bản sửa của** [P-B37](P-B37-on-dinh-ca-hai-tien-trinh-reopen-tren-windows.md), [P-B35](P-B35-duong-thoat-sau-het-han-ghi-ket-cuc-cham-tren-windows.md); issue #232.
 
-- **Làn** B · **Bước** Đợt 2 (ổn định CI) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 2 (ổn định CI) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** gỡ quy tắc tạm ở `duyet-pr.md` §1
 
 ## Mục lục đọc
@@ -70,8 +70,10 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 ## Nghiệm thu
 
 - [ ] Bảy ca của Bảng ca đạt.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #380 đã duyệt Đạt).
 - [x] Dựng lại ca `b52_release_slot…` theo mục 1 của [Quyết định TL ngày 29/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8182357523): thiếu `recorder_confirmed` với từng đường thoát, có xác nhận nhưng sai, hết ba lần. Không cần thêm chuỗi đo; chuỗi 10 job đã đủ cho nhóm `b17`.
 - [ ] CI đầy đủ của commit cuối xanh, hoặc chỉ đỏ ca có mốc cho thấy A đứng ở đoạn «dựng xong WebView → trang tải xong», đã chuyển sang [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md).
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #380 đã duyệt Đạt).
 - [x] Bốn lệnh kiểm ở `AGENTS.md` đạt.
 
 Ngăn xếp hay mốc chỉ vào mã Lilikan thì dừng, báo TL để tách phiếu sửa sản phẩm.
@@ -96,3 +98,5 @@ Ngăn xếp hay mốc chỉ vào mã Lilikan thì dừng, báo TL để tách ph
 **Câu hỏi cho TL.** Không có câu mới.
 
 **Câu hỏi cho chủ dự án.** Không có câu mới.
+
+**Đóng phiếu (TL, 29/12):** PR #380 đã gộp vào `main` qua PR ghép #1238. Không có câu hỏi. Quy tắc tạm ở `duyet-pr.md` §1 giữ tới khi [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) xong; từ đợt #1238 các ca b17, b33, b34, b35 đã xanh.

@@ -62,6 +62,10 @@ Mỗi bảng nguồn ghi khác gì so với màn đã dựng, để TL viết ph
 
 Duyệt nhanh và vòng đời của Ý tưởng bật sẵn ở cả ba cách viết (chủ dự án chốt 29/12 22:00). Sửa cột tương ứng ở bảng A10; mức Nâng cao đổi thành Cơ bản cho khớp đặc tả 09.
 
+## Sửa kèm: cột Timeline ở A0
+
+Bảng Timeline ở A0 (dòng 2183–2196) vẽ khối cao theo số đoạn; A25 mục 2 và app là danh sách gọn. TL chọn danh sách gọn, thêm dòng «Chưa gắn cảnh»: sửa A0 theo.
+
 ## Tiến độ
 
 - [ ] Hai chỗ còn thiếu vẽ ở bảng nháp

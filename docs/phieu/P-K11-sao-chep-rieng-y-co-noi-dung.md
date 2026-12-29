@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói ([P-E28](P-E28-noi-man-nhap-goi.md)).
 - **Bản sửa của** Không có. Lỗi sẵn có trên `main`, mô phỏng [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087) chạy thử thấy (TL 29/12): hai ý trỏ chung một Doc, sửa bản sao thì bản gốc đổi theo. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 4. TL sửa theo mô phỏng [#1135](https://github.com/nguyenvanhoang0/Lilikan/pull/1135): đổi cách làm, N1 kéo Doc đi theo ý thay cho codec tự chép chữ.
 
-- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1135 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1135 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md)
 
 ## Mục lục đọc
@@ -71,6 +71,7 @@ Kho đã có ý «Lá thư gấp tư» 200 chữ. Tác giả nhập một gói c
 - [x] Mọi ca của Bảng ca đạt; ca 1, 5, 6 đỏ trước khi sửa.
 - [x] Bộ thử gói của M1, bộ thử nhập của N1 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1195 đã duyệt Đạt.
 
 ## Không làm
 
@@ -96,3 +97,5 @@ Giao diện.
 
 1. Ý chọn Sao chép, Doc của chính ý đó chọn **Lấy bản gói**: hiện Sao chép thắng, Doc ở máy giữ nguyên, giống khi chọn Giữ. Phiếu chỉ nói tới Giữ. Giữ vậy được không?
 2. Hậu kiểm áp cả khi Sao chép cả Truyện. Vì vậy gói chụp từ kho đã lỡ có hai ý chung Doc nay bị từ chối, trước đây vẫn chép được. Lô lõi đã ghi trước đó nên Truyện chép dở còn trong kho. Giữ vậy, hay chỉ áp cho ý được chọn riêng?
+
+**Đóng phiếu (TL, 29/12):** PR #1195 đã gộp vào `main` qua PR ghép #1238. TL trả lời: câu 1 giữ, Sao chép thắng; câu 2 giữ, áp cả khi chép cả Truyện, và từ chối trước lô đầu ở Phần 2 của [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) hàng 3.

@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 4 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M87](P-M87-ho-so-wiki-theo-quyen.md), [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) ([P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) đã gộp); **Mở khóa** —
+- **Cần có trước** [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) ([P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) đã gộp) ([P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp #1197); **Mở khóa** —
 
 ## Mục lục đọc
 

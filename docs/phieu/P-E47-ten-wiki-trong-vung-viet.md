@@ -35,6 +35,8 @@ Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con t
 - **Tên mất chỗ:** danh sách của Chương có phần riêng cho liên kết đã mất chỗ: chữ cũ, hồ sơ, «Gắn lại vào chữ đang chọn» (`wiki_text_link_relink`) và «Bỏ» (`clear`).
 - Wiki tắt: không gạch, không gọi lệnh.
 - Đang ghép Telex, VNI ở trong tên: không vẽ lại giữa chừng.
+- Thẻ tóm tắt lấy chữ từ tóm tắt của hồ sơ, trống thì dòng đầu của bài ở Tổng quan ([P-K18](P-K18-tom-tat-va-truong-goi-y.md)).
+- «+ Tạo hồ sơ» từ chữ đang bôi thì nhớ đoạn đó làm nguồn của hồ sơ, khi [P-K20](P-K20-nguon-cua-ho-so.md) đã gộp.
 
 ## Miền hỗ trợ
 
