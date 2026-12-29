@@ -11,6 +11,12 @@ import {
   seedTimelineBook,
   type TimelineBook,
 } from "./sample-timelines";
+import {
+  designTermBook,
+  emptyTermBook,
+  sampleTerms,
+  type TermBook,
+} from "./sample-terms";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -105,6 +111,7 @@ interface SampleDoc {
 interface SampleState {
   timelines?: TlTimeline[];
   timelineBook?: TimelineBook;
+  termBook?: TermBook;
   goals?: JourGoal[];
   goalPins?: string[];
   reviews?: LibReviewItem[];
@@ -133,6 +140,9 @@ export interface SampleOptions {
   readonly readOnly?: boolean;
   // Số Chương có số của Truyện đầu, khi cần nhiều hơn bộ mẫu.
   readonly chapters?: number;
+  // Đối chiếu bản dịch ở mức Nâng cao (`lang.term`); "design" kèm bảng thuật ngữ của A28 (P-E12).
+  readonly terms?: "on" | "design";
+  readonly wikiOff?: boolean;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -315,6 +325,13 @@ export function sampleOptionsFor(search: string): SampleOptions {
     exportConflict: params.get("export-conflict") === "1",
     readOnly: params.get("vault") === "read-only",
     chapters: Number(params.get("chapters") ?? 0),
+    terms:
+      params.get("terms") === "design"
+        ? "design"
+        : params.has("terms")
+          ? "on"
+          : undefined,
+    wikiOff: params.get("wiki") === "off",
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -923,6 +940,19 @@ export function sampleCommands(
       },
       ensureStoryTimeline: (contextId, name) =>
         ensureTimeline(newOpId(), contextId, name),
+      readOnly: options.readOnly === true,
+      fail,
+    }),
+    ...sampleTerms({
+      book: () =>
+        (state.termBook ??=
+          options.terms === "design" ? designTermBook() : emptyTermBook()),
+      persist,
+      read: libraryRead,
+      hasStory: (id) =>
+        state.stories.some(({ story }) => story.story_id === id),
+      enabled: options.terms !== undefined,
+      wikiOff: options.wikiOff === true,
       readOnly: options.readOnly === true,
       fail,
     }),
@@ -1630,6 +1660,7 @@ export function sampleCommands(
           "wiki.prof",
           "wiki.rel",
           "tl.lin",
+          ...(options.terms === undefined ? [] : ["lang.term"]),
         ]);
         const featureKeys = [
           "lib.core",

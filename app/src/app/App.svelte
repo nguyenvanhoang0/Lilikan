@@ -1343,6 +1343,13 @@
       })}
       timelineEnabled={() =>
         scopeFeatures.isEnabled({ kind: "story", id: storyId }, "tl.lin")}
+      termsHref={routeHref({
+        page: "feature",
+        id: "translation-terms",
+        params: new URLSearchParams({ story: storyId }),
+      })}
+      termsEnabled={() =>
+        scopeFeatures.isEnabled({ kind: "story", id: storyId }, "lang.term")}
       {library}
       {storyId}
       {libraryHref}
