@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mở app, Thư viện, thanh trạng thái Soạn thảo.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Thanh trạng thái tách hai mục theo chủ dự án chốt 29/12 08:09. TL soát và mở 29/12 08:45: phiếu trước đã gộp, số dòng tính lại; chưa mô phỏng. TL sửa theo mô phỏng [#1119](https://github.com/nguyenvanhoang0/Lilikan/pull/1119). TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 6. Vòng 2 [#1128](https://github.com/nguyenvanhoang0/Lilikan/pull/1128), [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md) mục 2: TL chốt nốt.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1128 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1128 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md), [P-E07](P-E07-noi-muc-tieu-viet.md) đã gộp); **Mở khóa** [P-E57](P-E57-cai-dat-soan-thao-that.md)
 
 ## Mục lục đọc
