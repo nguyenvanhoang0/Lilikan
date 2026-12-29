@@ -1,5 +1,5 @@
 <!--
-  Thanh định dạng của một Doc (phiếu P-B75; A0, khối «Thanh định dạng»). Chỉ có lệnh mà lược đồ lưu được.
+  Thanh định dạng của Doc đang sửa (phiếu P-B75; A0, khối «Thanh định dạng»). Chỉ có lệnh mà lược đồ lưu được.
   Tab vào một lần, ←→ Home End đi giữa các nút, Esc về vùng viết. Bấm bằng chuột thì focus ở lại vùng viết; bấm bằng
   bàn phím thì focus ở lại nút, trừ lệnh chèn. Chỗ chứa hẹp thì các nút cuối dồn vào ⋯.
 -->
@@ -24,6 +24,7 @@
   import FormatMenu from "./FormatMenu.svelte";
 
   interface Props {
+    // Trình soạn mà thanh tác động; `null` khi không Doc nào sửa được.
     docEditor: () => DocEditor | null;
     // Mở thanh tìm như Ctrl+F.
     onsearch: () => void;
@@ -128,19 +129,11 @@
     return () => observer.disconnect();
   });
 
-  // Vùng viết chừa chỗ cho thanh dính khi cuộn tới chỗ khớp (DocEditor.svelte).
-  let height = $state(0);
-  $effect(() => {
-    docEditor()?.editor.view.dom.parentElement?.style.setProperty(
-      "--format-bar-height",
-      `${height}px`,
-    );
-  });
-
   const isMenu = (slot: Slot) =>
     slot === "style" || slot === "insert" || slot === "more";
+  // Không có Doc để sửa thì mọi nút mờ mà thanh vẫn đứng yên, kể cả Tìm và ⋯ (Quyết định TL 28/12, #834).
   const isDisabled = (slot: Slot) =>
-    slot !== "more" && isToolDisabled(slot, snapshot);
+    docEditor() === null || (slot !== "more" && isToolDisabled(slot, snapshot));
 
   function labelOf(slot: Slot): string {
     if (slot === "style")
@@ -226,7 +219,6 @@
 
 <div
   bind:this={bar}
-  bind:offsetHeight={height}
   class="format-bar"
   role="toolbar"
   tabindex="-1"

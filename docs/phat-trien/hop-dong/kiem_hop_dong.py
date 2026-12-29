@@ -200,8 +200,10 @@ def cal_scene_times(db, context_id, scene_ids):
     ctx = B(context_id)
     thu_tu = [u['scene_id'] for u in tl_narrative_units(db, context_id, None, None) if u['kind'] == 'scene']
     def gio(sid):
-        return db.execute('SELECT line_id, start_world_min, end_world_min, shown_calendar_id, calendar_link_hidden '
-                          'FROM cal_scene_times WHERE context_id = ? AND scene_id = ?', (ctx, B(sid))).fetchone()
+        # line_id trống nghĩa là dòng chính; hợp đồng trả ID đã giải (Kế hoạch đợt 4, hàng 8B-2 mục c).
+        return db.execute("SELECT coalesce(t.line_id, (SELECT w.line_id FROM cal_world_lines w WHERE w.context_id = t.context_id "
+                          "AND w.line_kind = 'main')), start_world_min, end_world_min, shown_calendar_id, calendar_link_hidden "
+                          'FROM cal_scene_times t WHERE context_id = ? AND scene_id = ?', (ctx, B(sid))).fetchone()
     out = []
     for sid in scene_ids:
         r = gio(sid)

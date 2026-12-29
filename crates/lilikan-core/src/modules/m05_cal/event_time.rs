@@ -61,9 +61,9 @@ pub fn set_event_time(
     let minutes = match &time {
         None => None,
         Some(time) => {
-            let start = world_min(t, story, &time.start, "start")?;
+            let start = world_min(t, story.0, &time.start, "start")?;
             let end = match &time.end {
-                Some(end) => Some(world_min(t, story, end, "end")?),
+                Some(end) => Some(world_min(t, story.0, end, "end")?),
                 None => None,
             };
             if end.is_some_and(|end| end < start) {

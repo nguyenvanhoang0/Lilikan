@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Cần xử lý.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E39](P-E39-lenh-tauri-lich.md), [P-E22](P-E22-man-bo-lich.md), [P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md), [P-E19](P-E19-timeline-va-arc-that.md) ([P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp); **Mở khóa** —
@@ -31,6 +31,7 @@ Từ việc «Thiếu giờ» ở Cần xử lý, tác giả mở hộp Gắn th
 - Bỏ bảng tính sẵn của bản mẫu: mọi quy đổi qua `cal_convert`. Đang gõ thì hoãn gọi, kết quả cũ không đè kết quả mới. Câu về giờ cuối đọc từ `cal_scene_time_preview`.
 - Hiện theo hai công tắc: chỉ `tl.world` thì không có gì của lịch.
 - ⋯ của Timeline có Lịch…, của cảnh có Gắn thời gian….
+- **Truyện có hai lịch** chỉ khi nhập gói từ máy khác: Bộ lịch hiện cả hai, có câu mời bỏ bớt một, và cảnh ghi theo lịch của nó. Không vẽ gì thêm khi chỉ có một.
 - Bỏ lịch: hộp nêu số cảnh từ `cal_removal_preview`; bỏ xong có Hoàn tác, và Bộ lịch có dòng «Lịch đã bỏ · Khôi phục» (trang Lưu trữ chưa có loại này). Truyện đã có lịch khác thì nút Khôi phục nêu lý do, không gửi.
 
 ## Miền hỗ trợ
