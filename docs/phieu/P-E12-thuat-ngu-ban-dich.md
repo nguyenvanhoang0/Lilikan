@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (một lối vào); phiếu nối Chuẩn bị chương và gói ngữ cảnh (dự kiến); [P-B50](P-B50-noi-doi-chieu-ban-dich.md) dùng lại danh sách ngôn ngữ.
 - **Bản sửa của** Không có. Lõi có từ [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), màn vẽ ở A28 từ 22/12, nhưng chưa có lệnh và giao diện (báo cáo định kì 26/12 16:30). Viết theo lệnh chủ dự án 28/12 09:06; sáu dòng «Cần chốt» của A28 trả lời ở Hợp đồng. Sửa 28/12 (TL) theo mô phỏng #978 và báo cáo 28/12 09:30, chủ dự án đồng ý 28/12 14:00: cách đọc hồ sơ theo lô, `op_id`, mã ngôn ngữ gốc, hồ sơ đã xóa vĩnh viễn. **Người kiểm** chờ [P-E04](P-E04-noi-bo-cong-cu.md) gộp; phần còn lại không chờ.
 
-- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #978 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #978 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), [P-B97](P-B97-xuat-markdown-that.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** phiếu nối Chuẩn bị chương và gói ngữ cảnh (dự kiến)
 
 ## Mục lục đọc
