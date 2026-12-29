@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Sản lượng của Hành trình viết; bài viết ở hồ sơ ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E53](P-E53-viet-bai-o-muc-ho-so.md)).
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: «mục 6 có thể có hai cách xem, xem sản lượng truyện thuần và xem cả khi thêm wiki». TL sửa theo mô phỏng [#1106](https://github.com/nguyenvanhoang0/Lilikan/pull/1106). [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 10.
 
-- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1106 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1106 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113) ([P-M95](P-M95-so-tieng-theo-ngay.md) đã gộp #1125); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E54](P-E54-san-luong-hai-cach-xem.md)
 
 ## Mục lục đọc
@@ -81,16 +81,16 @@ Sáng nay tác giả gõ 1.000 tiếng ở Chương 12 trong 40 phút, rồi 300
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: viết mã ngay theo `lam-tu-dong.md` mục 4, bảng ca ở thân PR
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; phần `op_id` của ca 9 và ca 10 là hồi quy.
-- [ ] Bộ thử của bộ ghi phiên, M8 sẵn có đạt, không sửa kỳ vọng.
-- [ ] Số câu SQL của `output_by_day` không tăng theo số ngày khi bật cách gồm Wiki.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; phần `op_id` của ca 9 và ca 10 là hồi quy.
+- [x] Bộ thử của bộ ghi phiên, M8 sẵn có đạt, không sửa kỳ vọng.
+- [x] Số câu SQL của `output_by_day` không tăng theo số ngày khi bật cách gồm Wiki.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -99,4 +99,17 @@ Giao diện ([P-E54](P-E54-san-luong-hai-cach-xem.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 13/13 mục phiếu, 12/12 bước bắt đầu, 1/1 Rust, báo cáo mô phỏng #1106. Ngoài mục lục: phần còn lại của `session_recorder/`, `m08_journey/output.rs`, `journal/worker.rs` (đều là chỗ sửa hoặc bên gọi), `m02_wiki/section/body.rs` (chủ của bài).
+- **Đã xong** Migration `0007` thêm `act_wiki_counts`, `act_wiki_day_totals`. Bộ ghi tách ở `Edit.place` (`EditPlace::Text`, `EditPlace::Wiki`). `DocScope.is_wiki_body` đọc theo chủ của Doc. `output_by_day` nhận `OutputQuery` có `include_wiki`; `jour_output_get` nhận `include_wiki`, trả thêm `wiki_words`, `wiki_minutes`.
+- **Điều cần biết khi dùng (P-E54)** Vắng `include_wiki` thì kết quả y như cũ, không có hai trường Wiki. Có mà thiếu căn cứ phút thì vắng `wiki_minutes`, còn 0 là chưa viết hoặc phiên chưa khép. Quyển và bản thảo độc lập trả `input.invalid`, trường `include_wiki`.
+- **Phiên sử dụng dài hơn 4 giờ được**, nên hai bảng mới có chỉ mục theo ngày và Sản lượng đọc thẳng theo ngày, không đi từ phiên gần đó như bảng của bản văn.
+- **Kiểm** 24 ca mới (8 ở N6, 13 ở M8, 3 qua adapter) và một đoạn thêm ở ca IPC của Sản lượng. Cài 19 lỗi, bật từng lỗi: lỗi nào cũng đỏ đúng ca (bảng ở PR). Bộ kiểm đầy đủ đạt trên Linux; ba ca `p_c13_…` về chỉ mục chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường.
+- **Bộ thử cũ** chỉ đổi cách gọi (`place`, `OutputQuery`), không đổi kỳ vọng. Số bảng nhật ký ở `n1_vault/storage/tests.rs` tăng hai.
+- **Còn mở** Màn ở P-E54. Chưa chạy trên Windows, chờ CI.
+- **Tiêu hao** Một phiên tự động, không đo được % hạn mức.
+
+**Câu hỏi cho TL**
+
+1. **Ca 14** ghi 40 phút khi đang viết ở hồ sơ. Bất biến 8 giữ phiên viết mở, mà phiên mở thì chưa có phút (luật của P-M95). Vậy chuyển **liền** từ Chương sang hồ sơ thì phút là 0 cho tới khi khép, không phải 40; không trống. Ca 14 được kiểm khi phiên viết đã khép trước. Muốn thấy 40 ngay thì phải ghi phút của phiên đang mở, là đổi luật chung của hai cách xem. Giữ như vậy không?
+2. N3 đọc thẳng `wiki_sections`, `wiki_profiles` để biết chủ của Doc, vì phiếu đặt cờ ở `DocScope`. Chỉ đọc, như N1 đang đọc `tr_sources` khi sao lưu. Chấp nhận không?
+3. `mo_ta` của `jour_output_get` ở `lenh_nen_v0.toml` chưa nhắc `include_wiki`; tệp này ngoài phạm vi phiếu.

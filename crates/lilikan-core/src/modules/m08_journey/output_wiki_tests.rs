@@ -280,6 +280,20 @@ fn an_open_profile_session_is_not_missing_data() {
 }
 
 #[test]
+fn moving_straight_to_a_profile_leaves_both_times_pending() {
+    // Bất biến 7, 8: chuyển liền sang hồ sơ thì phiên viết chưa khép, nên phút hai bên cùng chờ, không trống.
+    let (_dir, vault) = open_vault();
+    let mut recorder = SessionRecorder::open(&vault).unwrap();
+    write(&mut recorder, CHAPTER, MORNING, 40, 1_000);
+    write(&mut recorder, PROFILE, MORNING + 41 * MINUTE_MS, 15, 300);
+    recorder.flush().unwrap();
+    assert_eq!(
+        read(&vault, STORY_OUTPUT, true).total,
+        both(1_300, Some(0.0), 0, 300, Some(0.0))
+    );
+}
+
+#[test]
 fn a_journal_from_before_this_table_reads_the_same_both_ways() {
     // Ca 10, hồi quy: gỡ migration để dựng lại nhật ký cũ, rồi mở kho để nâng cấp.
     let (dir, vault) = open_vault();
