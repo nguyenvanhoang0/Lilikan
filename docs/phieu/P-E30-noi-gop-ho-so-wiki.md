@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki, Cần đối chiếu.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 4. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 5.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 4. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 5. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 5. Loại của mục cần xem lấy từ [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md), [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) đã gộp); **Mở khóa** —
+- **Cần có trước** [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md), [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md) ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md), [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -27,7 +27,7 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 ## Bất biến
 
 1. Xem trước không ghi gì. Số ở xem trước bằng số thật khi hai hồ sơ chưa đổi.
-2. Từ lúc xem trước tới lúc gộp mà hai hồ sơ hoặc chỗ dùng đã đổi: `conflict.stale`, không gộp, xem trước lại.
+2. Từ lúc xem trước tới lúc gộp mà hai hồ sơ hoặc chỗ dùng đã đổi: `conflict.stale`, không gộp, xem trước lại. Chữ trong bài viết không tính vào dấu này; mục nào có bài thì tính.
 3. Hoàn tác theo thứ tự lượt mới nhất trước ([P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md)); lượt cũ hơn bị chặn thì nêu lượt đang chặn.
 4. Mô-đun đang tắt vẫn được tính và vẫn chuyển; hộp ghi rõ công cụ đang tắt.
 
@@ -38,10 +38,12 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 | 1 | Ca ở Mục tiêu, mở lại kho rồi hoàn tác | như Mục tiêu, trả đủ |
 | 2 | Thêm một quan hệ sau khi xem trước | `conflict.stale` |
 | 3 | Gộp A vào B, B vào C, hoàn tác lượt đầu | nêu lượt B vào C đang chặn |
-| 4 | Sửa hồ sơ đích sau khi gộp rồi hoàn tác | `conflict.state`, không đổi gì |
+| 4 | Sửa **trường** đã chuyển sang hồ sơ đích rồi hoàn tác | `conflict.state`, không đổi gì |
 | 5 | Tắt Mệnh đề, Quan hệ rồi gộp; bật lại | đã chuyển; số ở xem trước có tính |
 | 6 | Gửi lại cùng `op_id` | một lượt gộp |
 | 7 | Hồ sơ có 2.000 chỗ dùng | số câu SQL xem trước không tăng theo số chỗ |
+| 8 | Sửa **bài viết** ở hồ sơ đích rồi hoàn tác (sau P-K09) | được, theo Bất biến 7 của P-K09 |
+| 9 | Bấm Gộp khi chưa đếm xong chỗ dùng | nút mờ, không gửi lệnh |
 
 ## Phạm vi sửa
 
@@ -49,10 +51,13 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 
 ## Hợp đồng
 
-- Lệnh mới `wiki_merge_preview` (query): số chỗ chuyển theo mô-đun, danh sách mục sẽ vào Cần đối chiếu, số bài viết sẽ chuyển và số bài thành mục nhỏ ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), khi đã gộp), và một **dấu trạng thái** của hai hồ sơ. `wiki_profile_merge`, `wiki_merge_undo` mới có tên trong danh mục: phiếu này làm cả kiểu `Req`, `Res`, adapter, với đủ điểm nối của M3, M6, M7. Hàm gộp của lõi nhận thêm dấu đã xem và so **trong cùng giao dịch ghi**; gửi lại cùng `op_id` trả kết quả cũ trước khi so dấu.
+- Lệnh mới `wiki_merge_preview` (query): số chỗ chuyển theo mô-đun, danh sách mục sẽ vào Cần đối chiếu, số bài viết sẽ chuyển và số bài thành mục nhỏ ([P-K09](P-K09-gop-ho-so-co-bai-viet.md), khi đã gộp), và một **dấu trạng thái** của hai hồ sơ. `wiki_profile_merge`, `wiki_merge_undo` mới có tên trong danh mục: phiếu này làm cả kiểu `Req`, `Res`, adapter, với đủ điểm nối của M3, M6, M7. Hàm gộp của lõi nhận thêm dấu đã xem và so **trong cùng giao dịch ghi**; gửi lại cùng `op_id` trả kết quả cũ trước khi so dấu.
 - Xem trước và gộp thật dùng chung luật; bộ thử so hai bên.
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
-- Chưa có tên cho `needs_review` thì ghi loại và số lượng, không hiện ID.
+- `needs_review` mang loại (P-K12): quan hệ, mệnh đề, bậc, kỹ năng. Ghi loại và số lượng, không hiện ID.
+- Hồ sơ nguồn có bài mà [P-K09](P-K09-gop-ho-so-co-bai-viet.md) chưa gộp: `wiki_merge_preview` trả lý do không gộp được, nút Gộp mờ ngay từ xem trước.
+- **Đang đếm chỗ dùng thì chưa gộp được:** ở màn mẫu, `MergeDialog` vẫn sáng nút khi `seen.usage` còn trống (duyệt PR #653). Khóa nút, hiện `wiki_usage.checking`.
+- Dải «đã đổi», «đang bận» nằm cuối phần cuộn nên cửa sổ thấp không thấy: đặt ngoài phần cuộn hoặc cuộn tới.
 
 ## Miền hỗ trợ
 
@@ -68,7 +73,7 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 
 ## Nghiệm thu
 
-- [ ] Đủ 7 ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử gộp sẵn có của M2, M3, M6, M7 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.

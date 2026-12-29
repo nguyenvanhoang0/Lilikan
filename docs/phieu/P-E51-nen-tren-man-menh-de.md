@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**1 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E51`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
+**1 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E51`; không mở cả tệp. Đọc đủ 1/1 mục trước khi sửa, ghi "Đã đọc 1/1" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 25–61 | 25–61 | 416 |
+| 1 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 25–64 | 25–64 | 516 |
 
 ## Mục tiêu
 

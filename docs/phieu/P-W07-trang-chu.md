@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 81 |
-| 2 | `docs/web/README.md` | dòng 36–40 | 36–40 | 106 |
-| 3 | `docs/web/README.md` | dòng 44–48 | 44–48 | 152 |
-| 4 | `docs/web/README.md` | dòng 52–55 | 52–55 | 84 |
-| 5 | `docs/web/README.md` | dòng 59–67 | 59–67 | 105 |
+| 2 | `docs/web/README.md` | dòng 37–41 | 37–41 | 106 |
+| 3 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
+| 4 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
+| 5 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
 
 ## Mục tiêu
 
@@ -25,11 +25,11 @@ Người viết truyện mở trang chủ trên điện thoại, trong một ph�
 
 ## Phạm vi sửa
 
-Kho `Lilikan-web`. Không sửa kho `Lilikan`.
+Kho web `lilikan-`. Không sửa kho `Lilikan`.
 
 ## Hợp đồng
 
-- Theo **mẫu chủ dự án chọn** (ghi ở đây trước khi mở phiếu), kèm phần ghép từ mẫu khác nếu có. Chữ từ [P-W05](P-W05-noi-dung-tieng-viet.md), ảnh từ [P-W06](P-W06-anh-man-hinh-that.md).
+- Theo **mẫu chủ dự án chọn** (ghi ở đây trước khi mở phiếu), ở đợt 1 hoặc [đợt 2 theo thể loại](https://github.com/nguyenvanhoang0/lilikan-/tree/main/thiet-ke), kèm phần ghép từ mẫu khác nếu có. Chữ từ [P-W05](P-W05-noi-dung-tieng-viet.md), ảnh từ [P-W06](P-W06-anh-man-hinh-that.md).
 - Dựng thành các thành phần Astro nhỏ; chỉ phần cần bấm mới là Svelte.
 - Ảnh app đổi theo chủ đề đang chọn, tải đúng một chủ đề, có cỡ cho điện thoại, giữ chỗ trước để trang không giật.
 - Chừa đúng khung cho ô gõ thử của [P-W08](P-W08-doi-chu-de-va-o-go-thu.md), có hình tĩnh trong lúc chờ.

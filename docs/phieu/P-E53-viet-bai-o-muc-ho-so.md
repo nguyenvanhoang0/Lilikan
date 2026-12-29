@@ -1,0 +1,87 @@
+# P-E53 · Viết bài ở từng mục của hồ sơ Wiki trên kho thật
+
+- **Tạo lúc** 2026-12-29 07:00 (UTC+07:00)
+- **Ảnh hưởng đến** trang soạn hồ sơ, đường rời trang của cả app.
+- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E31](P-E31-noi-trang-soan-ho-so.md) theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). **Bản đầu**: TL kiểm lại số dòng, tên hàm khi P-B95 đã vào `main`. Nhận ca đóng cửa sổ theo mô phỏng [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089).
+
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E31](P-E31-noi-trang-soan-ho-so.md), [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/app/App.svelte` | dòng 861–895 | 861–895 | 168 |
+| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 60–185 | 60–185 | 881 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 627–627 | 627–627 | 0 |
+| 4 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
+| 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.160 |
+
+## Mục tiêu
+
+Ở trang soạn hồ sơ Ông Sáu, tác giả viết hai đoạn ở «Tổng quan», bấm sang mục «Bí mật» còn trống, gõ Telex ngay, rồi bấm Lùi về trang hồ sơ. Đóng app mở lại: đủ chữ ở cả hai mục.
+
+## Bất biến
+
+1. **Không đường rời trang nào làm mất chữ.** Nay `followHash` chỉ chờ lưu khi rời Soạn thảo, màn khác thì đổi ngay. Đổi thành: còn phiên viết đang mở thì chờ kết phiên, bất kể đang ở màn nào.
+2. **Cả cửa sổ một quyền sửa.** Chỉ mục đang có con trỏ sửa được, mục khác chỉ đọc. Sang mục khác thì lưu xong mới chuyển quyền, theo thứ tự ở Bất biến 2 của [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), kể cả khi Chương đang mở ở Soạn thảo.
+3. **Mục trống gõ được ngay.** Tạo Doc khi con trỏ vào ô, giữ chữ trong ô tới khi Doc mở xong; không dựng lại trình soạn khi đang ghép từ. Rời đi mà chưa gõ thì để Doc rỗng, lần sau dùng lại.
+4. **Mỗi mục một Doc,** kể cả khi lệnh tạo hết hạn chờ rồi gửi lại.
+5. **Lưu lỗi thì ở lại** đúng mục, giữ chữ, nêu lý do; địa chỉ trả về trang đang đứng.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 2 | Giữ `ed_doc_save` chờ, rồi đổi địa chỉ, bấm Lùi, bấm menu | màn chỉ đổi sau khi lưu xong; đúng một lượt lưu |
+| 3 | Như ca 2 nhưng lưu lỗi | ở lại mục, đủ chữ, báo lỗi |
+| 4 | Gõ «đường» bằng Telex ở mục trống khi lệnh tạo chậm 2 giây | đủ chữ, đúng dấu |
+| 5 | Lệnh tạo hết hạn chờ rồi gửi lại; lệnh tạo lỗi | một Doc; chữ còn trong ô, có Thử lại |
+| 6 | Bấm mục B rồi về A khi A đang lưu | chỉ một mục sửa được, hai bài đủ chữ |
+| 7 | Chương 12 đang mở ở Soạn thảo, sang trang hồ sơ gõ, quay lại | cả hai đủ chữ, quyền về Chương |
+| 8 | Đóng cửa sổ khi mục còn chữ chưa lưu; khi một ô trường còn chữ chưa lưu | cả hai: lưu xong mới đóng |
+| 9 | Mở hồ sơ 18 mục có bài | mở trang không chờ cả 18 bài; ghi số đo |
+| 10 | Kho chỉ đọc; hồ sơ ở Lưu trữ | đọc được, không sửa |
+
+## Phạm vi sửa
+
+`app/src/lib/features/wiki-edit/`, `app/src/app/App.svelte` (chỉ cổng kết phiên ở `followHash`), `app/src/lib/workspace/`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`. Không sửa lõi, adapter.
+
+## Hợp đồng
+
+- Đọc bài của các mục bằng `ed_doc_open`, không xin quyền, theo đích `body { context_id, doc_id }` của [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); chỉ dựng trình soạn cho mục có con trỏ, mục khác vẽ chữ tĩnh.
+- Mở để sửa bằng `DocEditor` và phiên viết sẵn có (`startWriting`, `endActiveSession`), không có đường lưu riêng. `leave-guard.ts` không dùng cho bài viết: trình duyệt không cho chặn lần Lùi thứ hai liền nhau.
+- Ca rời trang viết **trước** phần chính và phải đỏ trên mã cũ.
+- «Cách soạn» của trang hồ sơ mặc định về Bản thảo (P-E31 để tạm Điền trường).
+- Cổng đóng cửa sổ chờ cả ô trường đang gõ của trang hồ sơ, không chỉ phiên viết bài.
+- Thanh trạng thái không cộng tiếng của hồ sơ vào Truyện; nhật ký ghi riêng theo [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md).
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; hồ sơ 18 mục, bài 20.000 tiếng.
+- **Ngoài miền:** hai khung cùng một hồ sơ ([P-E49](P-E49-cong-cu-o-khung-phu.md)); gán chữ vào trường; trích dẫn; ảnh trong bài.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca đạt; ca 2, 3 đỏ trước khi sửa.
+- [ ] Bộ thử Soạn thảo, đóng cửa sổ sẵn có đạt, không sửa kỳ vọng.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+- [ ] **Người kiểm:** gõ Telex ở mục trống trên Windows với kho thật.
+
+## Không làm
+
+Mục, trường ([P-E31](P-E31-noi-trang-soan-ho-so.md)).
+
+## Bàn giao
+
+Điền trước khi mở PR.

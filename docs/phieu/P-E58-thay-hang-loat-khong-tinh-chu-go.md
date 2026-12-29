@@ -1,0 +1,71 @@
+# P-E58 · Thay hàng loạt không tính là chữ gõ
+
+- **Tạo lúc** 2026-12-29 10:20 (UTC+07:00)
+- **Ảnh hưởng đến** Mục tiêu viết, Sản lượng, nhật ký viết.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 4 của mô phỏng [#1101](https://github.com/nguyenvanhoang0/Lilikan/pull/1101). [P-B74](P-B74-tim-va-thay-trong-chuong.md) ghi lượt thay là `typing`; 17 §6.6 tách thay thế khỏi gõ trực tiếp.
+
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B74](P-B74-tim-va-thay-trong-chuong.md) đã gộp); **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E58`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/editor/find-replace.ts` | dòng 228–280 | 228–280 | 238 |
+| 2 | `app/src/lib/editor/activity-marks.ts` | dòng 1–34 | 1–34 | 288 |
+| 3 | `app/src/lib/editor/activity-marks.ts` | dòng 96–114 | 96–114 | 168 |
+| 4 | `app/src/lib/editor/word-count.ts` | dòng 50–79 | 50–79 | 195 |
+| 5 | `docs/phieu/P-B74-tim-va-thay-trong-chuong.md` | dòng 64–68 | 64–68 | 132 |
+
+## Mục tiêu
+
+Tác giả đổi «Hạnh» thành «Bé Hạnh» ở 300 chỗ rồi gõ thêm 50 tiếng. Lượng viết hôm nay tăng 50, không phải 350.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Thay tất cả 300 chỗ «Hạnh» thành «Bé Hạnh» | một dấu `paste`, thêm 300, bỏ 0; không có dấu `typing` |
+| 2 | Thay từng chỗ bằng nút «Thay» | mỗi lần một dấu `paste` |
+| 3 | «Hạnh» thành «Liên» ở 300 chỗ | dấu `paste`, thêm 0, bỏ 0 |
+| 4 | Thay bằng ô trống | dấu `delete`, như nay |
+| 5 | Vừa Backspace rồi Thay; thay rồi gõ tiếp ngay | lượt thay là `paste`, chữ gõ tiếp là `typing`, không dính nhau |
+| 6 | Ctrl+Z, Ctrl+Y sau khi thay | dấu `undo`, như nay |
+
+## Phạm vi sửa
+
+`app/src/lib/editor/find-replace.ts`, `app/src/lib/editor/activity-marks.ts` và bộ thử, `app/tests/editor.spec.js`. Không sửa lõi, không migration.
+
+## Hợp đồng
+
+- Dùng loại `paste` có sẵn, không thêm loại mới: cột `txn_kind` chỉ nhận năm loại, và mọi số «chữ gõ» đều lọc theo `typing`. Luật ghi ở 17 §6.6, bất biến 2.
+- `REPLACE_META` nay mang `InputIntent`; đổi sang mang đúng loại dấu, không đổi nghĩa của `InputIntent` ở chỗ khác.
+- Ngày đã ghi không tính lại.
+- Ca 19 của P-B74 đang đòi `typing`: sửa kỳ vọng đó, nêu ở PR.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-04, MHT-05; Chương 20.000 tiếng.
+- **Ngoài miền:** thống kê riêng cho lượt thay; đổi tên hồ sơ có thay chữ trong bản văn (chưa có màn).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca đạt; ca 1, 2, 3 đỏ trước khi sửa.
+- [ ] Qua cầu thật hoặc cầu mẫu: lô gửi đi có đúng `kind`.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi cách đếm tiếng.
+
+## Bàn giao
+
+Điền trước khi mở PR.

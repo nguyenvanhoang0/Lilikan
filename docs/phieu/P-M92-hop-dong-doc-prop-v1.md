@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm Chuyên sâu ([P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md)), mục «Ai biết gì» của hồ sơ, lớp Người biết của Wiki × Timeline (về sau).
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1059](https://github.com/nguyenvanhoang0/Lilikan/pull/1059). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-10, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Khuôn [P-M59](P-M59-hop-dong-doc-moc-v1.md); khác P-M59 ở chỗ người làm viết luôn tệp hợp đồng theo phần Hợp đồng dưới đây. Vòng 2 [#1063](https://github.com/nguyenvanhoang0/Lilikan/pull/1063): Số dòng của `m06_prop` tính lại 29/12 trên `main` đã có P-M91.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1059](https://github.com/nguyenvanhoang0/Lilikan/pull/1059). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-10, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Khuôn [P-M59](P-M59-hop-dong-doc-moc-v1.md); khác P-M59 ở chỗ người làm viết luôn tệp hợp đồng theo phần Hợp đồng dưới đây. Vòng 2 [#1063](https://github.com/nguyenvanhoang0/Lilikan/pull/1063): Số dòng của `m06_prop` tính lại 29/12 trên `main` đã có P-M91. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 3.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1063 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) #1039, [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M59](P-M59-hop-dong-doc-moc-v1.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (phần Mệnh đề)
@@ -36,7 +36,7 @@ Mô-đun khác hỏi được: «Mùa gió chướng» có mệnh đề nào nh�
 ## Hợp đồng
 
 - **Mã** `prop`, phiên bản 1, chủ `m06_prop`. Tắt `wiki.prop` hoặc Wiki của Truyện: `contract.provider_off`. Timeline tắt thì vẫn đọc được, chỗ kể trả theo Chương.
-- **`propositions_get`** `{ context_id, ids (1–500) }` → `{ propositions, missing }`. Mỗi thẻ: `id`, `question`, `status`, `start` (`chapter_id`, `scene_id`), `answers` (phiên bản hiện hành: `answer_id`, `text`, `is_final`, `profile_id`), `participants` (`profile_id`, `role`), `turn_count` (lượt đang bật và không mất cảnh), `lifecycle`. ID hồ sơ trả ID hiện hành sau gộp.
+- **`propositions_get`** `{ context_id, ids (1–500) }` → `{ propositions, missing }`. Mỗi thẻ: `id`, `question`, `status`, `start_kind` (`chapter`, `scene`, `unplaced`; [P-K03](P-K03-menh-de-bat-dau-o-nen.md) sẽ thêm `before_story`, nên bên đọc phải chịu được mã lạ), `start` (`chapter_id`, `scene_id`), `answers` (phiên bản hiện hành: `answer_id`, `text`, `is_final`, `profile_id`), `participants` (`profile_id`, `role`), `turn_count` (lượt đang bật và không mất cảnh), `lifecycle`. ID hồ sơ trả ID hiện hành sau gộp.
 - **`propositions_query`** `{ context_id, text?, profile_id?, status?, from_chapter_id?, to_chapter_id?, after?, limit }`, `limit` 1–500 → `{ hits, next }`. Chỉ mệnh đề đang dùng.
   - `text` khớp câu hỏi hoặc chữ của đáp án hiện hành, so bằng `bo_dau` phiên bản 1 ở cả hai vế rồi tìm chuỗi con; mỗi hit nêu khớp ở đâu và `exact` (khớp cả dấu). Trống sau khi cắt khoảng trắng: `input.invalid`.
   - `profile_id` khớp người tham gia, người trong lượt đang bật, hoặc đáp án lấy từ hồ sơ. ID đã gộp thì đi theo chuyển hướng.
@@ -63,6 +63,7 @@ Mô-đun khác hỏi được: «Mùa gió chướng» có mệnh đề nào nh�
 
 ## Nghiệm thu
 
+- [ ] `start_kind` của mệnh đề có cảnh bắt đầu chưa thuộc Chương nào là `unplaced`.
 - [ ] Mệnh đề đóng ở 22.4 có lượt ở 23.1: hỏi ở 22.3, ở 25.1 và ở cuối truyện; rồi Lưu trữ Chương chứa chỗ đóng. Hỏi chỉ bằng cảnh; Timeline tắt có `scene_id`.
 - [ ] Ca ở Mục tiêu trên kho thật có Wiki, Timeline.
 - [ ] Tìm có dấu, không dấu; khớp câu hỏi, khớp đáp án; đáp án có phiên bản cũ chứa chữ đó mà bản hiện hành không: không khớp.

@@ -105,6 +105,11 @@ function endSession(): Promise<boolean> {
   return activeSession?.end() ?? Promise.resolve(true);
 }
 
+// Có khung đang giữ phiên viết (P-B95: bộ chuyển quyền sửa biết phiên đã khép từ nơi khác hay chưa).
+export function hasActiveSession(): boolean {
+  return activeSession !== null;
+}
+
 // Tác giả chọn Tiếp tục viết ở hộp xác nhận đóng: hủy thao tác đóng, mở lại điều hướng và vùng viết.
 export function cancelWindowClose(): void {
   cancelClose();

@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 256–278 | 256–278 | 59 |
 | 5 | `crates/lilikan-core/src/foundation/n6_framework/configuration/scope.rs` | dòng 312–338 | 312–338 | 84 |
 | 6 | `crates/lilikan-core/src/foundation/n4_versions/restore.rs` | dòng 95–125 | 95–125 | 117 |
-| 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 758–793 | 758–793 | 128 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 759–794 | 759–794 | 128 |
 
 ## Mục tiêu
 

@@ -2,22 +2,28 @@
 
 - **Tạo lúc** 2026-12-29 01:45 (UTC+07:00)
 - **Ảnh hưởng đến** màn Mệnh đề ([P-E21](P-E21-man-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md)).
-- **Bản sửa của** Không có. Tách từ P-E21 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027) (TL 29/12). 
+- **Bản sửa của** Không có. Tách từ P-E21 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027) (TL 29/12). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 6. TL sửa theo mô phỏng [#1104](https://github.com/nguyenvanhoang0/Lilikan/pull/1104).
 
-- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E21](P-E21-man-menh-de.md); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1104 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E21](P-E21-man-menh-de.md) đã gộp #1050); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E50`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**11 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E50`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1496–1505 | 1496–1505 | 325 |
 | 2 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1555–1571 | 1555–1571 | 402 |
 | 3 | `docs/phieu/P-M91-dong-menh-de-va-goi-y-dong.md` | dòng 33–91 | 33–91 | 1.187 |
-| 4 | `docs/phieu/P-M91-dong-menh-de-va-goi-y-dong.md` | dòng 92–103 | 92–103 | 312 |
-| 5 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 42–75 | 42–75 | 360 |
+| 4 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 1–120 | 1–120 | 404 |
+| 5 | `app/src/lib/features/propositions/sample.ts` | dòng 1–368 | 1–368 | 1.253 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 77–137 | 77–137 | 321 |
+| 7 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 99–181 | 99–181 | 342 |
+| 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 181–215 | 181–215 | 148 |
+| 9 | `app/src/lib/features/propositions/sample-tables.ts` | dòng 1–3 | 1–3 | 57 |
+| 10 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 2108–2125 | 2108–2125 | 492 |
+| 11 | `app/tests/propositions.spec.js` | dòng 251–270 | 251–270 | 80 |
 
 ## Mục tiêu
 
@@ -25,7 +31,7 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/features/propositions/`, `app/tests/propositions.spec.js`, tệp nợ hình của phiếu. Chỉ dữ liệu mẫu; không chạm `App.svelte`, `crates/`, `src-tauri/`, `workspace.json`.
+`app/src/lib/features/propositions/`, `app/tests/propositions.spec.js`, `docs/phat-trien/no-hinh/P-E50.md`. Chỉ dữ liệu mẫu; không chạm `App.svelte`, `crates/`, `src-tauri/`, `workspace.json`.
 
 ## Thiết kế
 
@@ -33,11 +39,18 @@ A8 mục 3 (dòng 1496–1505) và mục 5 (dòng 1555–1571) ở `docs/thiet-k
 
 ## Hợp đồng
 
-- **Điểm kết thúc:** chọn cảnh, xem gợi ý và danh sách người còn thiếu, chọn một trong bốn kiểu đóng; «sáng tỏ», «sáng tỏ một phần» mờ khi chưa đủ. Mệnh đề cần mở lại hiện dải có Mở lại và Giữ đóng. Hai tùy chọn «tính Độc giả», «đúng mà căn cứ sai» theo A8.
-- Gợi ý, danh sách người còn thiếu, lượt không tính, người còn tin sai là dữ liệu tính sẵn ở `sample.ts`, đúng hình `suggest_closing` và `closing_state` của P-M91; không viết luật ở TypeScript. Mẫu đủ bốn trạng thái: chưa đủ, đủ sáng tỏ, đủ một phần, cần mở lại; cho hai giá trị của mỗi tùy chọn ở một cảnh.
+- **Điểm kết thúc:** chọn cảnh, xem gợi ý và danh sách người còn thiếu, chọn một trong bốn kiểu đóng; «sáng tỏ», «sáng tỏ một phần» mờ khi chưa đủ. Mệnh đề cần mở lại hiện dải, nút theo lý do: **đáp án cuối đã đổi** thì Mở lại và Giữ đóng; **chỗ đóng mất vị trí** (Lưu trữ Chương, xóa cảnh) thì Mở lại và «Chọn chỗ đóng khác», không có Giữ đóng vì nút đó chỉ cập nhật tập đáp án, bấm xong dải vẫn còn; có cả hai lý do thì theo trường hợp sau. «Chọn chỗ đóng khác» giữ kiểu đóng cũ nếu còn hợp gợi ý ở chỗ mới, không thì chọn lại kiểu. Hai tùy chọn «tính Độc giả», «đúng mà căn cứ sai» theo A8.
+- **Lượt sau điểm kết thúc** mờ đi, ghi «Sau điểm kết thúc, không tính», khác với lượt đang tắt và lượt bản mẫu chưa tính.
+- Gợi ý, danh sách người còn thiếu, lượt không tính, người còn tin sai là dữ liệu tính sẵn ở `sample-tables.ts`, đúng hình `suggest_closing` và `closing_state` của P-M91; không viết luật ở TypeScript. Mẫu đủ bốn trạng thái: chưa đủ, đủ sáng tỏ, đủ một phần, cần mở lại (đủ cả hai lý do); cho hai giá trị của mỗi tùy chọn ở một cảnh. Bảng sinh bằng một ca tạm gọi lõi (không commit), không tính tay.
+- **Mệnh đề mẫu mới ở `?case=closing`:** không mệnh đề mẫu nào hôm nay từng đạt «sáng tỏ» hay chỉ thiếu mỗi Độc giả. Danh sách thường giữ 8 mệnh đề, ca sẵn có không sửa kỳ vọng.
+- **Đóng được trên bản mẫu:** «Ai làm vỡ chậu cây?» và các mệnh đề mẫu mới. Mệnh đề khác hiện khung mờ kèm «Bản mẫu chưa tính phần này.», vì đóng chúng còn đổi bảng của mệnh đề khác qua ngụ ý. Trạng thái chưa tính sẵn thì chỉ cho «Bỏ ngỏ», «Hết liên quan», như lõi.
 - **Hoàn tác** đặt lại nguyên bản ghi đóng trước đó, như `restore_closing`: đúng kiểu đóng, chỗ đóng, tập đáp án cuối lúc đóng.
-- **Mẫu câu hỏi** nằm ở tầng ba của hộp thêm mệnh đề. Chọn mẫu thì điền câu hỏi và đáp án gợi ý; ô tác giả đã gõ thì không ghi đè, hỏi trước.
+- **Mẫu câu hỏi** nằm ở tầng ba của hộp thêm mệnh đề. Chọn mẫu thì điền câu hỏi và đáp án gợi ý; ô tác giả đã gõ thì không ghi đè, hỏi trước. Làm bốn mẫu đủ dữ liệu: «Ai gây ra…?» (đáp án là người có mặt), «… thật ra là ai?», «… có xảy ra không?» (Có, Không), «Khác»; ba mẫu còn lại ghi Chỗ lệch. Đối tượng lấy từ hồ sơ đầu tiên ở ô Gắn hồ sơ; chưa chọn hồ sơ thì mẫu mờ, nêu lý do. Nhận trùng vẫn so theo câu hỏi như P-E21.
 - Cảnh dùng `Dropdown`, giữ thứ tự kể.
+- **Dọn ba mục Nên sửa của P-E21** (duyệt PR #1050):
+  - Hoàn tác chỉ trả lại đúng việc nêu trong câu báo. Nay `#apply` ở `sample.ts` đặt lại cả trạng thái cũ: thêm lượt, tắt lượt 7, bấm Hoàn tác thì lượt 7 bật lại.
+  - Chọn từ Wiki so không phân biệt hoa thường như khi gõ: gõ «lan» rồi chọn «Lan» thì không thành hai đáp án (`pickWiki`, `wikiAnswers`).
+  - Bàn giao ghi lý do từng phần của A8 mục 1, 2 chưa vẽ: khung «Kiểm lỗi bằng luật», «Tiêu đề / Chi tiết» của Lượt, «Xem tại cảnh này», thẻ «Đang lọc».
 
 ## Miền hỗ trợ
 
@@ -53,6 +66,9 @@ A8 mục 3 (dòng 1496–1505) và mục 5 (dòng 1555–1571) ở `docs/thiet-k
 
 ## Nghiệm thu
 
+- [ ] Timeline tắt: đóng ở cả Chương 22, lượt ở mọi cảnh của Chương vẫn tính.
+- [ ] Gõ «lan», chọn «Lan», rồi bỏ chọn «Lan»: đáp án gỡ được.
+- [ ] Hoàn tác sau hai việc liên tiếp chỉ trả lại việc nêu ở câu báo; «lan» và «Lan» là một đáp án.
 - [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
 - [ ] Đóng, mở lại, giữ đóng mỗi thao tác một lần Hoàn tác, về đúng bản ghi trước.
 - [ ] Tắt «tính Độc giả» khi chỉ Độc giả còn thiếu: «sáng tỏ» bật lên.

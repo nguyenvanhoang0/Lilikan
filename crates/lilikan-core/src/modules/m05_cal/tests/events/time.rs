@@ -236,10 +236,42 @@ fn story_origins() {
     assert_eq!(
         code(c.write(|t| set_story_origins(
             t,
+            &c.line,
             StoryId(Uuid::new_v4()),
             StoryOrigins::default(),
             1
         ))),
         "notfound.object"
+    );
+}
+
+/// Vị trí sai trong mốc theo lịch báo đúng ô đã nhập (Quyết định TL trên #1031, mục 4).
+#[test]
+fn impossible_dates_name_the_wrong_input() {
+    let c = Case::new();
+    let calendar = c.calendar();
+    let event = c.event("Vỡ đê");
+    let bad = || month(calendar, 1, 13);
+    let time = |start, end| Some(EventTime { start, end });
+    assert_eq!(
+        reason(c.time(event, time(bad(), None))),
+        field("start", "out_of_range")
+    );
+    assert_eq!(
+        reason(c.time(event, time(month(calendar, 1, 12), Some(bad())))),
+        field("end", "out_of_range")
+    );
+    let origins = |world_start, narrator| StoryOrigins {
+        world_start,
+        narrator,
+        gap_threshold_min: None,
+    };
+    assert_eq!(
+        reason(c.origins(origins(Some(bad()), None))),
+        field("world_start", "out_of_range")
+    );
+    assert_eq!(
+        reason(c.origins(origins(None, Some(bad())))),
+        field("narrator", "out_of_range")
     );
 }

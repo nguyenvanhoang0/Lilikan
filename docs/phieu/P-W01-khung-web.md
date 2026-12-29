@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 7, 8, 12.
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 7, 8, 12. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 9.
 
 - **Làn** W · **Bước** Web đợt 1 (1a) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-W07](P-W07-trang-chu.md), [P-W08](P-W08-doi-chu-de-va-o-go-thu.md), [P-W09](P-W09-trang-tinh-nang-va-hoi-dap.md), [P-W10](P-W10-trang-tai-va-huong-dan.md), [P-W11](P-W11-trang-du-lieu-lien-he-giay-phep.md)
@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 81 |
 | 2 | `docs/web/README.md` | dòng 15–25 | 15–25 | 112 |
-| 3 | `docs/web/README.md` | dòng 29–32 | 29–32 | 106 |
-| 4 | `docs/web/README.md` | dòng 44–48 | 44–48 | 152 |
-| 5 | `docs/web/README.md` | dòng 52–55 | 52–55 | 84 |
-| 6 | `docs/web/README.md` | dòng 59–67 | 59–67 | 105 |
+| 3 | `docs/web/README.md` | dòng 29–33 | 29–33 | 133 |
+| 4 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
+| 5 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
+| 6 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
 | 7 | `app/src/lib/ui/token/tokens.css` | dòng 82–230 | 82–230 | 425 |
 
 ## Mục tiêu
@@ -27,17 +27,19 @@ Người mới tải kho web về, chạy hai lệnh là mở được trang v�
 
 ## Phạm vi sửa
 
-Kho `Lilikan-web`. Không sửa kho `Lilikan`. **Cần chủ dự án tạo kho này trước**; chưa có kho thì dừng và báo.
+Kho web `nguyenvanhoang0/lilikan-` (đã tạo 29/12). Không sửa kho `Lilikan`. Không có quyền ghi thì dừng và báo.
+
+`main` đã có commit khởi đầu (`4fb09d5`, chép từ `docs/web/khoi-dau/`). Dấu gạch ngang ở cuối là một phần của tên kho. Mọi thay đổi đi qua PR.
 
 ## Hợp đồng
 
 - Astro 7, Svelte 5, TypeScript, pnpm; phiên bản khóa trong tệp khóa. Cấu hình cho Cloudflare Workers dạng tệp tĩnh, chưa đưa lên.
 - Bố cục: `src/pages/`, `src/components/`, `src/content/` (Markdown), `src/styles/`, `public/`. Đường tiếng Việt ở `/`, chừa `/en/`.
-- `scripts/sync-tokens`: đọc `tokens.css` của app ở một commit ghi rõ, sinh tệp biến màu cho năm chủ đề. CI báo khi tệp sinh bị sửa tay.
+- `scripts/sync-tokens`: đọc `tokens.css` của app ở một commit ghi rõ, sinh tệp biến màu cho năm chủ đề. CI báo khi tệp sinh bị sửa tay. App chưa có `--color-control-line` (viền nút, ô nhập): lấy năm giá trị ở `docs/web/tai-nguyen/mau-sac.css`. Tập lệnh giữ danh sách biến bắt buộc, thiếu biến nào thì báo lỗi.
 - Khung trang: đầu trang (dấu, Tính năng, Tải, Hỏi đáp, đổi chủ đề), chân trang, liên kết nhảy tới nội dung, 404. Chủ đề áp trước khi vẽ, không nháy trắng.
 - **Bộ đổi chủ đề làm trọn ở đây** bằng mã thường, không Svelte, tối đa 2 KB, có nhớ lựa chọn; P-W08 dùng lại.
 - **Chính sách bảo mật nội dung** đặt ngay từ phiếu này: chỉ tài nguyên cùng tên miền, đoạn mã chèn sẵn (áp chủ đề, phần của Astro) cho bằng mã băm. Bộ thử chạy với chính sách đó.
-- Phông tự đặt: Source Serif 4, Be Vietnam Pro; chỉ bộ chữ Latin và tiếng Việt, kèm giấy phép.
+- Phông tự đặt: chép `docs/web/tai-nguyen/phong/` và `phong.css`, kèm hai giấy phép. Bảng màu đối chiếu với `docs/web/tai-nguyen/mau-sac.css`.
 - Bộ kiểm: `check`, `lint`, `build`, `test` (Playwright), kiểm dung lượng theo quy tắc web §7, kiểm liên kết chết. CI chạy trên mỗi PR.
 - `AGENTS.md` của kho web dẫn về quy tắc web và ghi các lệnh.
 
@@ -54,6 +56,7 @@ Kho `Lilikan-web`. Không sửa kho `Lilikan`. **Cần chủ dự án tạo kho 
 
 ## Nghiệm thu
 
+- [ ] Tệp màu sinh ra đủ mọi biến của `mau-sac.css`; bỏ thử một biến thì tập lệnh báo lỗi.
 - [ ] Tải kho mới, cài và dựng thành công trên máy sạch.
 - [ ] Năm chủ đề đúng màu của app, so bằng bộ thử; theo máy khách khi chưa chọn; tắt JavaScript vẫn đọc được.
 - [ ] Dấu tiếng Việt chồng («ộ», «ữ», «ẵ») hiện đúng ở cả hai phông.

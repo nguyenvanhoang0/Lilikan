@@ -1,87 +1,74 @@
-<!-- Studio (phiếu P-B10): mở một Doc ở khung chính bằng `DocEditor`, đặt lại vị trí Viết tiếp, nối vòng tự lưu
-     qua `WritingSession`. Đổi Chương, rời trang và đóng cửa sổ đi qua cổng kết phiên của `WritingSession`
-     (17 §5.2); Studio khóa, mở lại vùng viết theo cổng và hiện hộp xác nhận đóng khi lưu vẫn lỗi. Tải lại trang
-     không chờ được: chỉ gửi lượt chốt. Mở từ điểm của không gian lúc khởi động thì đối chiếu kết quả SD-02 và báo
-     mốc `resume_editable`. Đầu trang là tên Chương hoặc Bản thảo, đổi tại chỗ (P-B57); bản thảo chưa đặt tên thì
-     hiện mờ chữ đầu của bài. Nút quay lại về đúng nơi đã mở Doc (P-B59). -->
+<!-- Studio (phiếu P-B10): đầu trang, menu ⋯ (sao chép, xuất, bản thảo) và hộp xác nhận đóng quanh các tab và khung
+     của `StudioTabs`; mỗi khung là một `DocPane`. Đầu trang theo bản chính: tên Chương hoặc Bản thảo, đổi tại chỗ
+     (P-B57); bản thảo chưa đặt tên thì hiện mờ chữ đầu của bài. Nút quay lại về đúng nơi đã mở Doc (P-B59).
+     Quyền sửa đổi khung qua `EditHandover`, lưu xong mới đổi (P-B95). -->
 <script lang="ts">
-  import {
-    getText,
-    getTextSerializersFromSchema,
-    type Editor,
-  } from "@tiptap/core";
   import { onMount, tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
-  import {
-    destroyWindow,
-    onPageHide,
-    pageLanguage,
-  } from "../lib/bridge/runtime";
-  import type { EditMark } from "../lib/editor/activity-marks";
-  import DocEditor from "../lib/editor/DocEditor.svelte";
-  import FindBar from "../lib/editor/FindBar.svelte";
-  import FormatBar from "../lib/editor/FormatBar.svelte";
-  import type {
-    DocContent,
-    DocEditor as DocEditorApi,
-  } from "../lib/editor/create-editor";
+  import { destroyWindow } from "../lib/bridge/runtime";
   import type { DraftRef } from "../lib/features/library/draft-moves";
-  import { draftStandIn, firstLine } from "../lib/features/library/draft-text";
-  import LoadError from "../lib/features/library/LoadError.svelte";
+  import { draftStandIn } from "../lib/features/library/draft-text";
   import {
     asAppError,
     backupError,
   } from "../lib/features/settings/backup-text";
   import { t } from "../lib/i18n/translate";
+  import StudioTabs from "../lib/features/studio-tabs/StudioTabs.svelte";
+  import {
+    createDocWorkspace,
+    findMain,
+    nameFrame,
+    placeDoc,
+    returnToDoc,
+    takeEdit,
+    type Frame,
+    type NewFrame,
+    type SpaceChange,
+    type Workspace,
+  } from "../lib/features/studio-tabs/tabs";
+  import { realFeatureViews } from "../lib/shell/registry";
   import type { AppError } from "../lib/types/gen/AppError";
-  import { ERROR_RETRY } from "../lib/types/gen/codes";
+  import type { Chapter } from "../lib/types/gen/Chapter";
   import type { ChapterId } from "../lib/types/gen/ChapterId";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
-  import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
+  import type { Draft } from "../lib/types/gen/Draft";
   import type { LibDocPlaceGetRes } from "../lib/types/gen/LibDocPlaceGetRes";
-  import type { OpId } from "../lib/types/gen/OpId";
   import { PARAMS } from "../lib/types/gen/params";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultChapterMarkdownGetRes } from "../lib/types/gen/VaultChapterMarkdownGetRes";
   import type { VaultJobStatusRes } from "../lib/types/gen/VaultJobStatusRes";
   import BackgroundJob from "../lib/ui/basic/BackgroundJob.svelte";
   import Button from "../lib/ui/basic/Button.svelte";
-  import EditableTitle from "../lib/ui/basic/EditableTitle.svelte";
-  import ErrorState from "../lib/ui/basic/ErrorState.svelte";
-  import LoadingState from "../lib/ui/basic/LoadingState.svelte";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
   import { tabbables } from "../lib/ui/overlay/keyboard";
   import type { MenuItem } from "../lib/ui/overlay/menu";
   import MenuButton from "../lib/ui/overlay/MenuButton.svelte";
   import {
-    asCaret,
-    caretOf,
-    placeCaret,
-    type CaretPlacement,
-  } from "../lib/workspace/caret";
-  import { markReady } from "../lib/workspace/diagnostics";
-  import {
     cancelWindowClose,
     discardAndClose,
-    isWindowClosing,
-    MAIN_PANE_ID,
-    resumeResult,
-    startWriting,
-    WORKSPACE_KEY,
     type StartupResume,
-    type WritingSession,
   } from "../lib/workspace/writing-session";
+  import { EditHandover } from "../lib/workspace/edit-handover";
   import type { IncidentNotice } from "../lib/workspace/incident";
-  import IncidentBanner from "./IncidentBanner.svelte";
-  import IncidentOpening from "./IncidentOpening.svelte";
+  import type { DocPaneApi } from "./doc-pane";
+  import DocPane from "./DocPane.svelte";
+  import DocTitle from "./DocTitle.svelte";
+  import FormatBar from "../lib/editor/FormatBar.svelte";
   import { WINDOW_ACTIVATION } from "./window-activation";
 
   interface Props {
     commands: WritingCommands;
     pickExportFolder: () => Promise<string | null>;
+    // Doc của địa chỉ; `version` tăng ở mỗi lượt mở, kể cả mở lại đúng Doc đó.
     target: DocTarget;
+    version: number;
+    // Không gian tab do vỏ giữ, trống ở lần đầu mở Doc.
+    space: Workspace | null;
+    onspace: (space: Workspace) => void;
+    // Bản chính đổi: địa chỉ đi theo.
+    onmain: (target: DocTarget) => void;
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
@@ -105,6 +92,7 @@
   }
 
   interface ExportIntent {
+    readonly contextId: DocTarget["context_id"];
     readonly storyId: StoryId;
     readonly chapterId: ChapterId;
     readonly title: string;
@@ -126,6 +114,10 @@
     commands,
     pickExportFolder,
     target,
+    version,
+    space,
+    onspace,
+    onmain,
     resume,
     searchOpening,
     oneditable,
@@ -139,27 +131,14 @@
     onacknowledge,
   }: Props = $props();
 
-  let editor = $state<{ docEditor(): DocEditorApi | null }>();
-  let tools = $state<HTMLDivElement>();
-  let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
-  let opened = $state<EdDocOpenRes | null>(null);
-  let error = $state<unknown>(null);
-  let unsaved = $state(false);
-  let saveError = $state<AppError | null>(null);
-  let openingMain = $state(false);
-  let openMainError = $state<unknown>(null);
-  let openMainUnavailable = $state(false);
   let backLink = $state<HTMLAnchorElement>();
   // Hộp xác nhận đóng cửa sổ và bỏ phần chưa lưu (17 §5.2, bất biến 2).
   let confirmClose = $state(false);
   // Đoạn mô tả trong hộp xác nhận đóng; dùng để tìm lại hộp khi đưa focus về (P-B13).
   let closeDescription = $state<HTMLParagraphElement>();
-  // Doc là Chương hay Bản thảo, và tên hiện hành: nguồn chung cho đầu trang, ô tìm và tên lúc xuất.
-  let place = $state.raw<LibDocPlaceGetRes | null>(null);
-  let placeError = $state.raw<AppError | null>(null);
-  // Chữ đầu của bài đang soạn, đứng thay tên bản thảo còn trống.
-  let openingLine = $state("");
-  let renaming = $state(false);
+  // Doc là Chương hay Bản thảo, và tên hiện hành, theo từng Doc: nguồn chung cho đầu trang, nhãn khung và tên lúc xuất.
+  const places = new SvelteMap<string, LibDocPlaceGetRes>();
+  const placeErrors = new SvelteMap<string, AppError>();
   // Trạng thái sao chép và xuất Chương từ menu ⋯ (P-B51).
   let chapterMeta = $state.raw<VaultChapterMarkdownGetRes | null>(null);
   let metaError = $state.raw<AppError | null>(null);
@@ -174,15 +153,299 @@
   let exportToggle = $state<HTMLButtonElement>();
   let replacePrompt = $state.raw<ReplacePrompt | null>(null);
   let replaceOpen = $state(false);
-  let session: WritingSession | null = null;
-  let prepared = false;
   let alive = true;
-  // Giữ bản nội dung đã lưu theo revision để sao chép thuần khớp đúng revision vừa chốt.
-  let latestSaved: { revisionId: string; content: DocContent } | null = null;
-  const savedByRev = new SvelteMap<string, DocContent>();
-  // Ngôn ngữ Doc chưa có trong `EdDocOpenRes`; tạm dùng ngôn ngữ giao diện (câu hỏi ở Bàn giao P-B10).
-  const lang = pageLanguage();
 
+  // ---------- tab, khung và quyền sửa ----------
+
+  // Khung đã dựng, theo ID khung.
+  const panes = new SvelteMap<string, DocPaneApi>();
+  // Khung đang chờ nhận quyền sửa.
+  let moving = $state<string | null>(null);
+  // Điểm Viết tiếp lúc khởi động chỉ đặt con trỏ một lần, kể cả khi khung được dựng lại.
+  let resumed = $state(false);
+  // Lượt mở của vỏ đã giao cho bộ chuyển quyền; còn lệch thì chưa khung nào được tự mở.
+  let requested = $state<number | null>(null);
+
+  const docKey = (doc: DocTarget) =>
+    JSON.stringify([doc.context_id, doc.doc_id]);
+  // Mọi khung của app thật đều có ngữ cảnh; bản mẫu thì không.
+  const targetOf = (frame: Frame) =>
+    ({
+      context_id: frame.contextId ?? target.context_id,
+      doc_id: frame.docId,
+    }) as DocTarget;
+
+  function docFrame(doc: DocTarget): NewFrame {
+    return {
+      docId: doc.doc_id,
+      contextId: doc.context_id,
+      // Tên đọc được sau khi khung mở xong.
+      title: t("studio.page.title"),
+      label: t("studio.page.title"),
+      role: "side",
+    };
+  }
+
+  // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của bản chính thì về nơi đang viết.
+  const openTarget: SpaceChange = (now) =>
+    (searchOpening ? placeDoc : returnToDoc)(now, docFrame(target));
+  // Đặt Doc của địa chỉ vào không gian ngay lúc dựng, khi chưa có phiên nào, để khung không mở hai lần.
+  const initial = untrack(() =>
+    space ? openTarget(space) : createDocWorkspace(docFrame(target)),
+  );
+  untrack(() => onspace(initial));
+
+  const current = $derived(space ?? initial);
+  const mainFrame = $derived(findMain(current)?.frame ?? null);
+  const mainTarget = $derived(mainFrame ? targetOf(mainFrame) : null);
+  const mainKey = $derived(mainTarget ? docKey(mainTarget) : "");
+  const pane = $derived(mainFrame ? panes.get(mainFrame.id) : undefined);
+  const editPane = $derived(
+    current.editFrameId === null ? undefined : panes.get(current.editFrameId),
+  );
+  const formatEditor = $derived(
+    moving === null ? (editPane?.formatEditor() ?? null) : null,
+  );
+  const editOpened = $derived(editPane?.openedDoc() ?? null);
+  const frames = $derived(current.tabs.flatMap((tab) => tab.frames));
+
+  function setSpace(next: Workspace) {
+    const before = mainKey;
+    onspace(next);
+    const main = findMain(next)?.frame;
+    if (!main) return;
+    const doc = targetOf(main);
+    if (docKey(doc) === before) return;
+    copyNotice = null;
+    copyError = null;
+    metaError = null;
+    chapterMeta = null;
+    chapterMetaSeq += 1;
+    onmain(doc);
+    // Khung Phụ đã mở sẵn thành bản chính: không có lượt mở nào nữa để đọc số liệu.
+    void tick().then(() => {
+      if (alive && docKey(doc) === mainKey) void loadChapterMeta();
+    });
+  }
+
+  const handover = new EditHandover({
+    space: () => current,
+    setSpace,
+    pane: async (frameId) => {
+      await tick();
+      return panes.get(frameId) ?? null;
+    },
+    onmoving: (frameId) => (moving = frameId),
+  });
+
+  $effect(() => {
+    const opening = version;
+    untrack(() => {
+      void handover.request(openTarget);
+      requested = opening;
+    });
+  });
+
+  function register(frameId: string, api: DocPaneApi): () => void {
+    panes.set(frameId, api);
+    return () => {
+      if (panes.get(frameId) === api) panes.delete(frameId);
+    };
+  }
+
+  // Gợi ý bản thảo ở ô trống chỉ cần khi có hơn một khung hoặc còn ô trống.
+  const crowded = $derived(
+    current.tabs.length > 1 ||
+      frames.length > 1 ||
+      current.tabs[0]?.layout !== "one",
+  );
+  const mainHome = $derived.by(() => {
+    if (!mainTarget) return null;
+    const home = places.get(mainKey);
+    return home
+      ? { context_id: mainTarget.context_id, volume_id: home.volume_id }
+      : null;
+  });
+  // Chương của các Truyện đang có khung, theo ngữ cảnh và Truyện.
+  let chapters = $state.raw<ReadonlyMap<string, readonly Chapter[]>>(new Map());
+  let drafts = $state.raw<readonly Draft[]>([]);
+  const chapterKey = (context: string, story: string) =>
+    JSON.stringify([context, story]);
+  // Chuỗi để lượt đọc chỉ chạy lại khi tập Truyện đổi thật.
+  const storyKeys = $derived(
+    JSON.stringify(
+      [
+        ...new Set(
+          frames.flatMap((frame) => {
+            const home = places.get(docKey(targetOf(frame)));
+            return home?.kind === "chapter"
+              ? [chapterKey(targetOf(frame).context_id, home.story_id)]
+              : [];
+          }),
+        ),
+      ].sort(),
+    ),
+  );
+  const homeKey = $derived(JSON.stringify(mainHome));
+
+  // Đọc lỗi thì khung chỉ thiếu số Chương và gợi ý; lỗi mở Doc đã có chỗ hiện riêng.
+  $effect(() => {
+    void version;
+    const keys = JSON.parse(storyKeys) as string[];
+    let stopped = false;
+    void Promise.all(
+      keys.map(async (key) => {
+        const [context_id, story_id] = JSON.parse(key) as [
+          DocTarget["context_id"],
+          StoryId,
+        ];
+        const res = await commands
+          .libChapterList({
+            story_id,
+            context_id,
+            scope: "story",
+            volume_id: null,
+          })
+          .catch(() => null);
+        return [key, res?.chapters ?? []] as const;
+      }),
+    ).then((lists) => {
+      if (!stopped) chapters = new Map(lists);
+    });
+    return () => {
+      stopped = true;
+    };
+  });
+
+  $effect(() => {
+    void version;
+    const home = JSON.parse(homeKey) as typeof mainHome;
+    if (!crowded || home === null) return;
+    let stopped = false;
+    void commands
+      .libDraftList({ ...home, offset: 0, limit: null })
+      .catch(() => null)
+      .then((res) => {
+        if (!stopped) drafts = res?.drafts ?? [];
+      });
+    return () => {
+      stopped = true;
+    };
+  });
+
+  function chapterNames(chapter: Pick<Chapter, "title" | "chapter_no">) {
+    const title = chapter.title || t("library.chapter.untitled");
+    return {
+      title,
+      label:
+        chapter.chapter_no === null
+          ? title
+          : `${t("library.chapter.number", { number: chapter.chapter_no })} · ${title}`,
+    };
+  }
+
+  // Doc gợi ý ở ô trống: Chương liền trước, liền sau của bản chính, rồi bản thảo cùng chỗ chứa, mới sửa trước.
+  const documents = $derived.by<NewFrame[]>(() => {
+    if (!mainTarget) return [];
+    const { context_id, doc_id } = mainTarget;
+    const home = places.get(mainKey);
+    const list =
+      home?.kind === "chapter"
+        ? (chapters.get(chapterKey(context_id, home.story_id)) ?? [])
+        : [];
+    const at = list.findIndex((chapter) => chapter.doc_id === doc_id);
+    const beside = at < 0 ? [] : [list[at - 1], list[at + 1]];
+    return [
+      ...beside.flatMap((chapter) =>
+        chapter?.doc_id
+          ? [{ docId: chapter.doc_id, ...chapterNames(chapter) }]
+          : [],
+      ),
+      ...drafts
+        .toSorted((a, b) => b.updated_utc_ms - a.updated_utc_ms)
+        .map((draft) => {
+          const name = draft.title || draftStandIn(draft.first_line);
+          return { docId: draft.doc_id, title: name, label: name };
+        }),
+    ].map((doc) => ({ ...doc, contextId: context_id, role: "side" as const }));
+  });
+
+  function namesOf(frame: Frame): Pick<Frame, "title" | "label"> {
+    const doc = targetOf(frame);
+    const home = places.get(docKey(doc));
+    if (!home) return frame;
+    if (home.kind === "chapter") {
+      const listed = chapters
+        .get(chapterKey(doc.context_id, home.story_id))
+        ?.find((chapter) => chapter.doc_id === doc.doc_id);
+      return chapterNames({
+        title: home.title,
+        chapter_no: listed?.chapter_no ?? null,
+      });
+    }
+    const name =
+      home.title || draftStandIn(panes.get(frame.id)?.openingLine() ?? "");
+    return { title: name, label: name };
+  }
+
+  // Dòng nhỏ và tên bài ở đầu giấy, chân khung (A0 `.pk`, `.ff`); chưa đọc được chỗ của Doc thì chưa hiện.
+  function paperOf(frame: Frame) {
+    const doc = targetOf(frame);
+    const home = places.get(docKey(doc));
+    if (!home) return null;
+    const { title } = namesOf(frame);
+    const list =
+      home.kind === "chapter"
+        ? (chapters.get(chapterKey(doc.context_id, home.story_id)) ?? [])
+        : [];
+    const number = list.find(({ doc_id }) => doc_id === doc.doc_id)?.chapter_no;
+    const chapter =
+      home.kind === "draft"
+        ? t("studio.paper.draft")
+        : typeof number === "number"
+          ? t("library.chapter.number", { number })
+          : null;
+    const story = home.story_title || t("library.story.untitled");
+    const place =
+      home.volume_title === null
+        ? story
+        : t("library.cover.crumb", {
+            parent: story,
+            name: home.volume_title || t("library.story.volume_untitled"),
+          });
+    return {
+      head: {
+        kicker:
+          home.story_id === null
+            ? t("studio.paper.independent")
+            : [place, chapter].filter((part) => part !== null).join(" · "),
+        title,
+        standIn: home.title === "",
+      },
+      foot: t("studio.paper.foot", { doc: chapter ?? title }),
+      position:
+        typeof number === "number"
+          ? t("studio.paper.position", {
+              number,
+              count: list.filter(({ chapter_no }) => chapter_no !== null)
+                .length,
+            })
+          : "",
+    };
+  }
+
+  $effect(() => {
+    const named = frames.reduce(
+      (now, frame) => nameFrame(now, frame.id, namesOf(frame)),
+      current,
+    );
+    if (named !== current) untrack(() => onspace(named));
+  });
+
+  // ---------- đầu trang ----------
+
+  const opened = $derived(pane?.openedDoc() ?? null);
+  const place = $derived(places.get(mainKey) ?? null);
   const docTitle = $derived(place?.title ?? chapterMeta?.title ?? "");
   const back = $derived(
     docOpener ?? {
@@ -259,65 +522,12 @@
   });
 
   onMount(() => {
-    const current = untrack(() => ({
-      target,
-      resume,
-      searchOpening,
-      commands,
-    }));
-    alive = true;
-    const snapshot = current.searchOpening?.snapshot;
-    const loading = snapshot
-      ? Promise.resolve(snapshot)
-      : current.commands.edDocOpen({
-          pane_id: MAIN_PANE_ID,
-          is_main_pane: true,
-          workspace_key: WORKSPACE_KEY,
-          continue_writing: current.resume !== null,
-          ...current.target,
-        });
-    void loading.then(
-      (res) => {
-        if (!alive) return;
-        if (
-          current.searchOpening &&
-          current.searchOpening.revision !== res.revision_id
-        ) {
-          invalidSearchPosition("Revision changed before Studio opened");
-          return;
-        }
-        opened = res;
-        openingLine = firstLine(res.content);
-        void loadPlace();
-        void loadChapterMeta(res.revision_id);
-      },
-      (received: unknown) => {
-        if (!alive) return;
-        error = received;
-        current.resume?.measure.settle("open_failed", false);
-      },
-    );
-    const leave = () => void session?.end();
-    const stopWatching = onPageHide(leave);
     globalThis.addEventListener(WINDOW_ACTIVATION, focusCloseDialog);
     return () => {
       alive = false;
-      stopWatching();
+      handover.dispose();
       globalThis.removeEventListener(WINDOW_ACTIVATION, focusCloseDialog);
-      void current.resume?.measure.send();
-      leave();
     };
-  });
-
-  // Editor đã dựng với nội dung vừa mở: quyền sửa, vị trí, rồi mới nhận chữ gõ.
-  $effect(() => {
-    const instance = editor?.docEditor();
-    const res = opened;
-    if (!instance || res === null || prepared) return;
-    prepared = true;
-    untrack(() => {
-      prepare(instance.editor, res);
-    });
   });
 
   // Hỏi tiến độ việc xuất nền theo chu kỳ `[goi] chu_ky_hoi_tien_do`.
@@ -377,59 +587,34 @@
       .map((entry) => entry.field);
   }
 
-  async function loadPlace() {
-    placeError = null;
+  async function loadPlace(doc: DocTarget) {
+    const key = docKey(doc);
+    placeErrors.delete(key);
     try {
       const res = await commands.libDocPlaceGet({
-        context_id: target.context_id,
-        doc_id: target.doc_id,
+        context_id: doc.context_id,
+        doc_id: doc.doc_id,
       });
-      if (alive) place = res;
+      if (alive) places.set(key, res);
     } catch (reason) {
-      if (alive) placeError = asAppError(reason);
+      if (alive) placeErrors.set(key, asAppError(reason));
     }
   }
 
-  // Ô tên bị gỡ khi rời trang vẫn chốt, lúc đó `target` đã là Doc kế: đổi tên theo Doc của trang này.
-  const ownTarget = untrack(() => target);
-
-  // Tên Chương ở Chương, tên Bản thảo ở Doc. Không mở lại Doc: vùng viết và quyền sửa giữ nguyên.
-  async function renameDoc(
-    current: LibDocPlaceGetRes,
-    op_id: OpId,
-    title: string,
-  ) {
-    const renamed =
-      current.kind === "chapter"
-        ? await commands.libChapterUpdate({
-            op_id,
-            story_id: current.story_id,
-            chapter_id: current.chapter_id,
-            title,
-          })
-        : await commands.edDocRename({
-            op_id,
-            ...ownTarget,
-            title,
-          });
-    place = { ...current, title: renamed.title };
-  }
-
-  function readNamesAgain() {
-    if (placeError !== null) void loadPlace();
-    if (metaError !== null) void loadChapterMeta();
+  function readNamesAgain(doc: DocTarget) {
+    if (placeErrors.has(docKey(doc))) void loadPlace(doc);
+    if (docKey(doc) === mainKey && metaError !== null) void loadChapterMeta();
   }
 
   async function loadChapterMeta(revisionId?: string) {
-    const currentRevision =
-      revisionId ?? session?.revisionId ?? opened?.revision_id;
-    if (!currentRevision) return;
+    const currentRevision = revisionId ?? pane?.revisionId();
+    const doc = mainTarget;
+    if (!currentRevision || !doc) return;
     const seq = ++chapterMetaSeq;
     metaError = null;
     try {
       const meta = await commands.vaultChapterMarkdownGet({
-        context_id: target.context_id,
-        doc_id: target.doc_id,
+        ...doc,
         revision_id: currentRevision,
       });
       if (!alive || seq !== chapterMetaSeq) return;
@@ -440,180 +625,29 @@
     }
   }
 
-  async function openMain() {
-    openingMain = true;
-    openMainError = null;
-    openMainUnavailable = false;
-    try {
-      const status = await onopenmain();
-      openMainUnavailable = status === "bi_xoa";
-    } catch (error) {
-      openMainError = error;
-    } finally {
-      openingMain = false;
-    }
-  }
-
-  function invalidSearchPosition(detail: string) {
-    error = {
-      code: "notfound.object",
-      retry: ERROR_RETRY["notfound.object"],
-      fields: null,
-      detail,
-    } satisfies AppError;
-    opened = null;
-  }
-
-  function placeSearchCaret(
-    tiptap: Editor,
-    opening: SearchOpenTarget,
-  ): boolean {
-    const position = opening.position;
-    if (position.kind === "start") return true;
-    // P-C15 dùng con trỏ JSON tới nút chữ. Cây editor giữ nguyên thứ tự các
-    // nút của revision và ProseMirror đếm offset chữ theo UTF-16.
-    const key = position.segment_key;
-    if (!/^(?:\/content\/(?:0|[1-9]\d*))+$/u.test(key)) return false;
-    let node = tiptap.state.doc;
-    for (const index of key.split("/content/").slice(1)) {
-      const child = node.maybeChild(Number(index));
-      if (!child) return false;
-      node = child;
-    }
-    const id: unknown = node.attrs.id;
-    return (
-      node.isTextblock &&
-      typeof id === "string" &&
-      Number.isSafeInteger(position.offset_utf16) &&
-      position.offset_utf16 >= 0 &&
-      position.offset_utf16 <= node.content.size &&
-      placeCaret(tiptap, {
-        paragraph_id: id,
-        offset: position.offset_utf16,
-      }) === "exact"
-    );
-  }
-
-  function prepare(tiptap: Editor, res: EdDocOpenRes) {
-    latestSaved = {
-      revisionId: res.revision_id,
-      content: res.content as DocContent,
-    };
-    savedByRev.set(res.revision_id, res.content as DocContent);
-    // Cửa sổ đang đóng (bất biến 7): không mở phiên viết mới, vùng viết khóa.
-    const writable = res.can_edit && !isWindowClosing();
-    if (searchOpening && !placeSearchCaret(tiptap, searchOpening)) {
-      invalidSearchPosition("Search segment is missing in the opened revision");
-      return;
-    }
-    tiptap.setEditable(writable);
-    // Lúc khởi động đặt theo điểm của không gian; mở thường dùng điểm của Doc do lõi trả kèm.
-    const caret = resume ? resume.caret : asCaret(res.resume?.caret ?? null);
-    const placement: CaretPlacement | null =
-      searchOpening || caret === null ? null : placeCaret(tiptap, caret);
-    tiptap.on("selectionUpdate", ({ transaction }) => {
-      // Chỉ đổi vùng chọn, không đang soạn: báo phiên vị trí mới. Đang soạn thì không, vì từ đang soạn chưa giao
-      // cho phiên (phiếu P-B18).
-      if (!transaction.docChanged && !tiptap.view.composing) {
-        session?.moveCaret(caretOf(tiptap));
-      }
-    });
-    if (writable) {
-      const sessionCommands: WritingCommands = {
-        ...commands,
-        async edDocSave(req) {
-          const result = await commands.edDocSave(req);
-          if (!savedByRev.has(result.revision_id)) {
-            savedByRev.set(result.revision_id, req.content as DocContent);
-          }
-          return result;
-        },
-      };
-      session = startWriting({
-        commands: sessionCommands,
-        target,
-        opened: res,
-        // Đọc thẳng trạng thái editor lúc gọi: `selectionUpdate` vắng khi vị trí tuyệt đối giữ nguyên mà đoạn
-        // đã đổi (xóa đoạn trống), nên không dùng bản sao cập nhật theo sự kiện (duyệt vòng 1 #106, C1).
-        readCaret: () => caretOf(tiptap),
-        setEditable: (editable) => {
-          tiptap.setEditable(editable);
-          if (editable) tiptap.commands.focus();
-        },
-        onCloseBlocked: () => {
-          if (confirmClose) focusCloseDialog();
-          else confirmClose = true;
-        },
-        onSaved: () => {
-          saveError = null;
-          unsaved = session?.hasUnsaved ?? false;
-          const currentRev = session?.revisionId;
-          if (currentRev !== undefined) {
-            const content = savedByRev.get(currentRev);
-            if (content !== undefined) {
-              latestSaved = { revisionId: currentRev, content };
-            }
-            if (!copyBusy) {
-              for (const rev of savedByRev.keys()) {
-                if (rev !== currentRev) savedByRev.delete(rev);
-              }
-            }
-          }
-        },
-        onError: (received) => {
-          saveError = received;
-          unsaved = session?.hasUnsaved ?? true;
-        },
-      });
-      tiptap.commands.focus();
-    }
-    if (resume) {
-      resume.measure.settle(resumeResult(resume, placement), res.can_edit);
-      if (res.can_edit) markReady(commands, "resume_editable");
-    }
-    if (res.can_edit) oneditable?.();
-  }
-
   // Ctrl+F, Ctrl+H của Chương thay cho tìm trong trang của WebView2, dù focus đang ở đâu trong màn (P-B74).
+  // Tìm ở khung có focus, không có thì khung đang sửa rồi bản chính; thay chỉ chạy ở khung đang sửa (P-B95).
   function findKeys(event: KeyboardEvent) {
     const key = event.key.toLowerCase();
+    const focused =
+      globalThis.document.activeElement?.closest<HTMLElement>("[data-frame]")
+        ?.dataset.frame;
+    const found =
+      (focused === undefined ? undefined : panes.get(focused)) ??
+      editPane ??
+      pane;
     if (
       !event.ctrlKey ||
       event.shiftKey ||
       event.altKey ||
       (key !== "f" && key !== "h") ||
-      findBar === undefined
+      !found?.canFind()
     )
       return;
     event.preventDefault();
+    if (key === "h" && frames.length > 1 && found !== editPane) return;
     if (globalThis.document.querySelector("dialog[open]") === null)
-      void findBar.show(key === "h");
-  }
-
-  // Phần mép trên cửa sổ bị dải khung và cụm thanh dính che, để vùng viết cuộn con trỏ ra dưới phần đó.
-  function coveredTop(): number {
-    const view = tools?.ownerDocument.defaultView;
-    if (!tools || !view) return 0;
-    const top = Number.parseFloat(view.getComputedStyle(tools).top) || 0;
-    return top + tools.offsetHeight;
-  }
-
-  function changed(content: DocContent, marks: EditMark[]) {
-    if (session === null) return;
-    session.change(content, marks);
-    openingLine = firstLine(content);
-    unsaved = true;
-    copyNotice = null;
-    resume?.measure.useful();
-  }
-
-  function plainTextOf(tiptap: Editor, content: DocContent): string {
-    const { schema } = tiptap.state;
-    const node = schema.nodeFromJSON(content);
-    return getText(node, {
-      blockSeparator: "\n",
-      textSerializers: getTextSerializersFromSchema(schema),
-    });
+      void found.find(key === "h");
   }
 
   async function writeClipboard(text: string): Promise<boolean> {
@@ -631,31 +665,26 @@
   }
 
   async function copyChapter(format: "markdown" | "plain") {
-    const instance = editor?.docEditor();
-    if (!opened || !instance || copyBusy) return;
+    const doc = mainTarget;
+    if (!pane || !doc || opened === null || copyBusy) return;
     copyBusy = true;
     copyError = null;
-    copyNotice = session?.hasUnsaved ? t("studio.copy.saving") : null;
+    copyNotice = pane.hasUnsaved() ? t("studio.copy.saving") : null;
     try {
-      let revisionId: string;
-      try {
-        revisionId = session ? await session.flush() : opened.revision_id;
-      } catch (reason) {
-        if (!alive) return;
+      const saved = await pane.savedBody();
+      if (!alive || docKey(doc) !== mainKey) return;
+      if (saved === null) {
         copyNotice = null;
-        saveError = asAppError(reason);
         return;
       }
-      if (!alive) return;
       if (format === "markdown") {
         metaError = null;
         const seq = ++chapterMetaSeq;
         let res: VaultChapterMarkdownGetRes;
         try {
           res = await commands.vaultChapterMarkdownGet({
-            context_id: target.context_id,
-            doc_id: target.doc_id,
-            revision_id: revisionId,
+            ...doc,
+            revision_id: saved.revisionId,
           });
         } catch (reason) {
           if (!alive) return;
@@ -671,13 +700,7 @@
           copyNotice = null;
         }
       } else {
-        const content =
-          savedByRev.get(revisionId) ??
-          (latestSaved?.revisionId === revisionId
-            ? latestSaved.content
-            : (opened.content as DocContent));
-        const text = plainTextOf(instance.editor, content);
-        if (await writeClipboard(text)) {
+        if (await writeClipboard(saved.plainText())) {
           copyNotice = t("studio.copy.plain_done");
         } else {
           copyNotice = null;
@@ -685,12 +708,6 @@
       }
     } finally {
       copyBusy = false;
-      const currentRev = session?.revisionId;
-      if (currentRev !== undefined) {
-        for (const rev of savedByRev.keys()) {
-          if (rev !== currentRev) savedByRev.delete(rev);
-        }
-      }
     }
   }
 
@@ -714,9 +731,11 @@
     directory: string,
     reason: unknown,
   ) {
-    if (!meta.story_id || !meta.chapter_id) return;
+    const contextId = mainTarget?.context_id;
+    if (!meta.story_id || !meta.chapter_id || !contextId) return;
     exportJob = {
       intent: {
+        contextId,
         storyId: meta.story_id,
         chapterId: meta.chapter_id,
         title: docTitle,
@@ -736,7 +755,10 @@
 
   async function exportChapter() {
     const meta = chapterMeta;
+    const contextId = mainTarget?.context_id;
+    const title = docTitle;
     if (
+      !contextId ||
       !meta?.story_id ||
       !meta.chapter_id ||
       exportSubmitting ||
@@ -754,9 +776,10 @@
     if (!alive || directory === null) return;
     await startExport(
       {
+        contextId,
         storyId: meta.story_id,
         chapterId: meta.chapter_id,
-        title: docTitle,
+        title,
         includeArchived: meta.include_archived ?? false,
         directory,
       },
@@ -771,7 +794,7 @@
       const submission = await commands.vaultExport({
         op_id: newOpId(),
         story_id: intent.storyId,
-        context_id: target.context_id,
+        context_id: intent.contextId,
         scope: { Chapter: intent.chapterId },
         include_archived: intent.includeArchived,
         replace_existing: replaceExisting,
@@ -850,12 +873,13 @@
     if (id === "copy_markdown") void copyChapter("markdown");
     else if (id === "copy_plain") void copyChapter("plain");
     else if (id === "export_markdown") void exportChapter();
-    else if (place?.kind === "draft") {
-      const draft = { target: ownTarget, title: place.title };
+    else if (place?.kind === "draft" && mainTarget) {
+      const doc = mainTarget;
+      const draft = { target: doc, title: place.title };
       if (id === "move_draft") moveDraft(draft);
       else if (id === "draft_to_chapter")
         draftToChapter(draft, place.story_id === null, () => {
-          void loadPlace();
+          void loadPlace(doc);
           void loadChapterMeta();
         });
     }
@@ -864,6 +888,8 @@
   function keepWriting() {
     confirmClose = false;
     cancelWindowClose();
+    // Cửa sổ có thể được yêu cầu đóng giữa lượt chuyển quyền: khung đang giữ quyền viết tiếp.
+    void handover.resume();
   }
 
   // Yêu cầu đóng khi hộp xác nhận đang mở: chỉ đưa focus về hộp (P-B13, bất biến 3). Focus còn trong hộp thì
@@ -889,33 +915,26 @@
 <article class="studio" aria-labelledby="studio-title">
   <header class="bar">
     <a class="back" href={back.href} bind:this={backLink}>{back.label}</a>
-    {#if place === null}
+    {#if place === null || mainTarget === null}
       <h1 id="studio-title">{t("studio.page.title")}</h1>
     {:else}
-      {@const current = place}
-      <div
-        class="doc-title"
-        class:stand-in={current.kind === "draft" &&
-          current.title === "" &&
-          !renaming}
-      >
-        <EditableTitle
-          id="studio-title"
-          size="heading"
-          bind:editing={renaming}
-          value={current.title}
-          untitled={current.kind === "chapter"
-            ? t("library.chapter.untitled")
-            : draftStandIn(openingLine)}
+      {#key mainKey}
+        <DocTitle
+          {commands}
+          target={mainTarget}
+          {place}
+          standIn={draftStandIn(pane?.openingLine() ?? "")}
           {readOnly}
-          onsave={(opId: OpId, title: string) =>
-            renameDoc(current, opId, title)}
+          onrenamed={(doc: DocTarget, named: LibDocPlaceGetRes) =>
+            places.set(docKey(doc), named)}
         />
-      </div>
+      {/key}
     {/if}
-    {#if opened !== null && opened.can_edit}
+    {#if editOpened !== null && editOpened.can_edit}
       <span class="status" role="status">
-        {unsaved ? t("studio.save.unsaved") : t("studio.save.saved")}
+        {editPane?.isUnsaved()
+          ? t("studio.save.unsaved")
+          : t("studio.save.saved")}
       </span>
     {/if}
     {#if opened !== null}
@@ -938,76 +957,80 @@
     <p class="copy-error" role="alert">{copyError}</p>
   {/if}
 
-  {#if error !== null}
-    <LoadError {error} focusFallback={backLink} />
-  {:else if opened === null}
-    {#if notice === "reloaded"}
-      <IncidentOpening />
-    {:else}
-      <LoadingState />
-    {/if}
-  {:else}
-    {#if notice}
-      <IncidentBanner
-        kind={notice}
-        resumedWriting={resume !== null}
-        onacknowledge={() => {
-          onacknowledge();
-          const instance = editor?.docEditor();
-          if (instance?.editor.isEditable) instance.editor.commands.focus();
-          else backLink?.focus();
-        }}
-      />
-    {/if}
-    {#if searchOpening?.snapshot}
-      <p class="notice" role="status">{t("search.target.old")}</p>
-      <Button
-        label={t("search.target.open_tip")}
-        busy={openingMain}
-        onclick={() => void openMain()}
-      />
-      {#if openMainError}
-        <ErrorState error={openMainError} />
-      {:else if openMainUnavailable}
-        <p class="notice" role="status">{t("search.target.deleted")}</p>
-      {/if}
-    {:else if searchOpening?.status === "da_doi"}
-      <div class="notice" role="status">
-        <strong>{t("search.target.changed")}</strong>
-        <p>{t("search.target.changed_detail")}</p>
-      </div>
-    {/if}
-    {#if !searchOpening?.snapshot && !opened.can_edit}
-      <p class="notice">{t("studio.read_only")}</p>
-    {/if}
-    {#if saveError !== null}
-      <ErrorState error={saveError} />
-    {/if}
-    {#if placeError !== null || metaError !== null}
-      <ErrorState error={placeError ?? metaError} onretry={readNamesAgain} />
-    {/if}
-    <div class="tools" class:pinned={opened.can_edit} bind:this={tools}>
-      {#if opened.can_edit}
+  <div class="frames">
+    <StudioTabs
+      space={current}
+      onspace={setSpace}
+      request={(change: SpaceChange) => handover.request(change)}
+      close={(change: SpaceChange) => handover.close(change)}
+      {moving}
+      {documents}
+      views={realFeatureViews("tab")}
+      bareSingle
+      {readOnly}
+    >
+      {#snippet toolbar()}
         <FormatBar
-          docEditor={() => editor?.docEditor() ?? null}
-          onsearch={() => void findBar?.show(false)}
+          docEditor={() => formatEditor}
+          onsearch={() => void editPane?.find(false)}
         />
-      {/if}
-      <FindBar
-        bind:this={findBar}
-        docEditor={() => editor?.docEditor() ?? null}
-        target={docTitle || t("studio.find.target")}
-      />
-    </div>
-    <DocEditor
-      bind:this={editor}
-      content={opened.content as DocContent}
-      label={t("studio.editor.label")}
-      {lang}
-      onChange={changed}
-      topInset={coveredTop}
-    />
-  {/if}
+      {/snippet}
+      {#snippet foot(frame: Frame)}
+        {@const paper = paperOf(frame)}
+        {#if paper}
+          <footer class="foot">
+            <span>{paper.foot}</span>
+            <span>{paper.position}</span>
+          </footer>
+        {/if}
+      {/snippet}
+      {#snippet body(frame: Frame, editing: boolean, shown: boolean)}
+        {@const doc = targetOf(frame)}
+        {@const key = docKey(doc)}
+        {@const isMain = frame.role === "main"}
+        {#key key}
+          <DocPane
+            {commands}
+            frameId={frame.id}
+            target={doc}
+            owner={editing}
+            claimed={current.editFrameId === frame.id ||
+              moving === frame.id ||
+              requested !== version}
+            {shown}
+            {register}
+            resume={!resumed && resume && docKey(resume.target) === key
+              ? resume
+              : null}
+            searchOpening={searchOpening && docKey(searchOpening.target) === key
+              ? searchOpening
+              : null}
+            notice={isMain ? notice : null}
+            namesError={placeErrors.get(key) ?? (isMain ? metaError : null)}
+            head={paperOf(frame)?.head ?? null}
+            findTarget={places.get(key)?.title || t("studio.find.target")}
+            focusFallback={backLink}
+            {oneditable}
+            {onopenmain}
+            {onacknowledge}
+            onretrynames={() => readNamesAgain(doc)}
+            onretryedit={() =>
+              void handover.request((now) => takeEdit(now, frame.id))}
+            onresumed={() => (resumed = true)}
+            onopened={(revisionId: string) => {
+              void loadPlace(doc);
+              if (key === mainKey) void loadChapterMeta(revisionId);
+            }}
+            onedited={() => (copyNotice = null)}
+            oncloseblocked={() => {
+              if (confirmClose) focusCloseDialog();
+              else confirmClose = true;
+            }}
+          />
+        {/key}
+      {/snippet}
+    </StudioTabs>
+  </div>
 </article>
 
 {#if exportJob && !exportMinimized}
@@ -1104,7 +1127,9 @@
   .studio {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
+    gap: var(--space-4);
+    flex: 1;
+    min-block-size: 0;
     font-family: var(--font-ui);
     color: var(--color-text);
   }
@@ -1116,13 +1141,24 @@
     gap: var(--space-4);
   }
 
-  /* Chỉ mang màu cho tên; ô sửa vẫn là mục trực tiếp của hàng đầu trang. */
-  .doc-title {
-    display: contents;
+  .frames {
+    flex: 1;
+    min-block-size: 0;
   }
 
-  .stand-in {
+  .foot {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-inline: var(--space-5);
+    padding-block: var(--space-2) var(--space-3);
+    border-block-start: var(--border-width) solid var(--color-line);
     color: var(--color-text-muted);
+    font-family: var(--font-writing);
+    font-size: var(--font-size-label);
+    font-style: italic;
+    line-height: var(--line-height-label);
   }
 
   .bar-actions {
@@ -1150,19 +1186,6 @@
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     color: var(--color-text-muted);
-  }
-
-  /* Doc chỉ đọc không có thanh định dạng: thanh tìm tự dính như trước. */
-  .tools {
-    display: contents;
-  }
-
-  /* Thanh định dạng và thanh tìm dính chung ngay dưới dải khung cửa sổ, theo thứ tự của A0. */
-  .tools.pinned {
-    display: block;
-    position: sticky;
-    z-index: 1;
-    inset-block-start: var(--frame-height, 0);
   }
 
   .copy-error {

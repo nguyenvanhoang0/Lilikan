@@ -16,7 +16,7 @@
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 72–82 | 72–82 | 286 |
 | 2 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 184–189 | 184–189 | 27 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 22–160 | 22–160 | 514 |
-| 4 | `crates/lilikan-core/src/modules/m01_idea/tests/m17.rs` | dòng 466–600 | 466–600 | 353 |
+| 4 | `crates/lilikan-core/src/modules/m01_idea/tests/m17.rs` | dòng 467–601 | 467–601 | 353 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 20–107 | 20–107 | 437 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 60–103 | 60–103 | 173 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 88–130 | 88–130 | 113 |

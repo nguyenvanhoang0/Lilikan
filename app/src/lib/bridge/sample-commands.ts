@@ -1484,7 +1484,8 @@ export function sampleCommands(
         return {
           revision_id: doc.revision_id,
           version_id: doc.version_id,
-          can_edit: options.readOnly !== true,
+          // Như adapter: chỉ khung chính nhận quyền sửa (P-B95).
+          can_edit: options.readOnly !== true && req.is_main_pane,
           content: doc.content,
           resume:
             req.workspace_key === null
