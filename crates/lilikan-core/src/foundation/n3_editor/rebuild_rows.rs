@@ -17,6 +17,7 @@ pub(in crate::foundation) fn restore_record(
         "text_anchor" => ("text_anchors", &[], &[]),
         "anchor_revision" => ("anchor_revisions", &[], &[]),
         "doc_note" => ("doc_notes", &[], &[]),
+        "check_dismissal" => ("check_dismissals", &[], &[]),
         "relation_evidence" => ("relation_evidence", &[], &[]),
         _ => return Ok(false),
     };

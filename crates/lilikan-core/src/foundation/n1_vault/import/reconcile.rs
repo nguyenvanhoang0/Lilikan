@@ -1215,6 +1215,8 @@ pub(super) fn copy_rule(kind: &str) -> Option<CopyRule> {
         "context" | "format_role_set" => Parents(&["scope_id"]),
         "work_progress" | "chapter_note" => Parents(&["chapter_id"]),
         "relation_evidence" => Parents(&["anchor_id"]),
+        // Dòng của cả Truyện không có Doc nên tìm cha theo cả ngữ cảnh.
+        "check_dismissal" => Parents(&["context_id", "doc_id"]),
         "policy_exception" => Parents(&["context_id", "object_id"]),
         "asset_use" | "kit_apply" => Parents(&["target_id"]),
         "archive_op" => Parents(&["root_object_id"]),

@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 f5309adb7d171e701e935d94a19a618c81f97e8d260c00151f056dd629be9636
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 45d010a19ee8e561ae2c588fa7efa9a5412281053b152f651976dd7606422550
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -18,6 +18,12 @@ import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
 import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
 import type { CfgScopeGetReq } from "../../types/gen/CfgScopeGetReq";
 import type { CfgScopeGetRes } from "../../types/gen/CfgScopeGetRes";
+import type { EdCheckDismissalAddReq } from "../../types/gen/EdCheckDismissalAddReq";
+import type { EdCheckDismissalAddRes } from "../../types/gen/EdCheckDismissalAddRes";
+import type { EdCheckDismissalListReq } from "../../types/gen/EdCheckDismissalListReq";
+import type { EdCheckDismissalListRes } from "../../types/gen/EdCheckDismissalListRes";
+import type { EdCheckDismissalRemoveReq } from "../../types/gen/EdCheckDismissalRemoveReq";
+import type { EdCheckDismissalRemoveRes } from "../../types/gen/EdCheckDismissalRemoveRes";
 import type { EdDocCreateReq } from "../../types/gen/EdDocCreateReq";
 import type { EdDocCreateRes } from "../../types/gen/EdDocCreateRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
@@ -405,6 +411,18 @@ export function cfgModuleSet(req: CfgModuleSetReq): Promise<CfgModuleSetRes> {
 
 export function cfgScopeGet(req: CfgScopeGetReq): Promise<CfgScopeGetRes> {
   return invoke<CfgScopeGetRes>("cfg_scope_get", { req }).catch(throwAppError);
+}
+
+export function edCheckDismissalAdd(req: EdCheckDismissalAddReq): Promise<EdCheckDismissalAddRes> {
+  return invoke<EdCheckDismissalAddRes>("ed_check_dismissal_add", { req }).catch(throwAppError);
+}
+
+export function edCheckDismissalList(req: EdCheckDismissalListReq): Promise<EdCheckDismissalListRes> {
+  return invoke<EdCheckDismissalListRes>("ed_check_dismissal_list", { req }).catch(throwAppError);
+}
+
+export function edCheckDismissalRemove(req: EdCheckDismissalRemoveReq): Promise<EdCheckDismissalRemoveRes> {
+  return invoke<EdCheckDismissalRemoveRes>("ed_check_dismissal_remove", { req }).catch(throwAppError);
 }
 
 export function edDocCreate(req: EdDocCreateReq): Promise<EdDocCreateRes> {

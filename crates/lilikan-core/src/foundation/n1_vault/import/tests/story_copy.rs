@@ -126,6 +126,10 @@ fn extras(f: &Fixture, s: Uuid) {
              FROM text_anchors a JOIN work_progress p USING(doc_id);
              INSERT INTO doc_notes
              SELECT randomblob(16), doc_id, context_id, anchor_id, 'doc', 0, 5, 5 FROM text_anchors;
+             INSERT INTO check_dismissals
+             SELECT randomblob(16), context_id, 'here', doc_id, 'repeat:gió', json_array('p'), 'gió', '', 5 FROM work_progress
+             UNION ALL
+             SELECT randomblob(16), context_id, 'story', NULL, 'repeat:bỗng', '[]', 'bỗng', '', 5 FROM work_progress;
              INSERT INTO policy_exceptions
              SELECT randomblob(16), 'ed.repeat_words', 1, context_id, chapter_id, 'chapter', 'stamp', NULL, 5, NULL
              FROM work_progress;
@@ -194,6 +198,7 @@ const TABLES: &[&str] = &[
     "work_progress",
     "chapter_notes",
     "doc_notes",
+    "check_dismissals",
     "text_anchors",
     "anchor_revisions",
     "relation_evidence",

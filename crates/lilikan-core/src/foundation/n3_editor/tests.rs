@@ -17,6 +17,7 @@ use crate::foundation::n1_vault::{
 };
 
 mod anchor;
+mod check_dismissals;
 mod empty_drafts;
 mod resume;
 

@@ -41,6 +41,9 @@ mod configuration;
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
 
+// Điều đã bỏ qua ở cột Kiểm tra (P-A78).
+mod check_dismissals;
+
 // Đổi tên Truyện, Quyển, Chương và Bản thảo (P-B57).
 mod rename;
 

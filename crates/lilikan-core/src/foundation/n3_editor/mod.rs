@@ -13,11 +13,18 @@ use uuid::Uuid;
 
 pub mod anchor;
 pub(crate) mod body;
+mod check_dismissals;
 mod empty_drafts;
 pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
 mod resume;
+pub(super) use check_dismissals::same_dismissal;
+pub use check_dismissals::{
+    CheckDismissal, CheckDismissalScope, EdCheckDismissalAddReq, EdCheckDismissalAddRes,
+    EdCheckDismissalListReq, EdCheckDismissalListRes, EdCheckDismissalRemoveReq,
+    EdCheckDismissalRemoveRes,
+};
 pub(super) use empty_drafts::is_empty_doc;
 pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;
