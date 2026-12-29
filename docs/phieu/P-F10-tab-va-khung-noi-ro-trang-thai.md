@@ -84,6 +84,8 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa.
   - Hàng 3: chỗ đọc ghi lại mỗi khi chữ trong khung cao lên hay thấp đi.
   - Hàng 4: giá trị nằm ở thiết lập `ui.frame_gap`; `Workspace.frameGap` chỉ còn bản mẫu tự giữ.
   - Hàng 7: số nằm ở `StudioTab.number`, P-E68 cần lưu cùng tab. Tab mở ra đã có tài liệu ở lần đầu vào Soạn thảo không giữ số; thành tab trống thì mới cấp.
+- **Kiểm** 14 ca mới: 12 ca đỏ trên mã cũ, hai ca hồi quy (con trỏ gần đáy, Liền khung ở kho chỉ đọc). Bộ kiểm ở `AGENTS.md` xanh; ba ca `p_c13_*` về tệp chỉ đọc chỉ đỏ khi chạy bằng root. Playwright chạy các tệp liên quan, chưa chạy cả bộ.
 - **Chỗ lệch bản sao** A0 đếm tab mới đầu tiên là «Tab mới 2»; mã theo phiếu, bắt đầu từ «Tab mới». Nút ⇥ và mục «Tách cửa sổ» có ở bản sao, ẩn theo hàng 5.
 - **Còn mở** ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-F10.md). Kho chỉ đọc: dòng ở Cài đặt vẫn khóa như mọi dòng khác, đổi được ở menu Bố cục.
+- **Tiêu hao** một phiên; không đo được hạn mức.
 - **Câu hỏi cho TL** #1261 thêm «Chọn Chương khác…» vào cùng ô trống. Khi cả hai đã gộp mà không còn bản chính, ô trống sẽ có hai nút chọn Chương; đề xuất lúc đó chỉ hiện nút của phiếu này, vì nút kia mở khung chỉ đọc.
