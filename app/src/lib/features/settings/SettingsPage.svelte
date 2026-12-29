@@ -80,6 +80,7 @@
     state: "pending",
     generations: [],
     coverage: null,
+    failure: null,
   };
 
   let heading = $state<HTMLElement>();
@@ -129,7 +130,9 @@
   const failure = $derived.by(() => {
     if (backupState !== "failed") return undefined;
     const last = failures.get(scopeKey(statusRow.scope));
-    return last?.destination === destination ? last.error : undefined;
+    return last?.destination === destination
+      ? last.error
+      : ownFailure(statusRow);
   });
   const stateLabel = $derived(
     backupState === "failed"
@@ -152,6 +155,16 @@
       ? t("settings.job.backup", { scope: job.intent.row.title })
       : t("settings.restore.title"),
   );
+
+  // Lõi trả lỗi đầu tiên của mọi phạm vi, nên chỉ nhận khi đúng dòng này. Bản thảo độc lập thuộc dòng Toàn Thư viện.
+  function ownFailure({ scope, listing }: ScopeRow): AppError | undefined {
+    if (!listing.failure) return undefined;
+    const failed = listing.failure.scope;
+    const own =
+      scopeKey(failed) === scopeKey(scope) ||
+      (scope.kind === "library" && failed.kind === "library_item");
+    return own ? listing.failure.error : undefined;
+  }
 
   const backupPaused = $derived(sample?.folderAvailable() === false);
   const backupDisabled = $derived(
@@ -218,9 +231,10 @@
       );
       if (id === refreshId) {
         rows = listings;
-        // Kho không còn báo lỗi thì đã có lượt sao lưu khác (cuối phiên): bỏ lý do cũ.
-        for (const { scope, listing } of listings)
-          if (listing.state !== "failed") failures.delete(scopeKey(scope));
+        // Kho không còn báo lỗi, hoặc báo lý do mới hơn của chính dòng này: bỏ lý do cũ.
+        for (const row of listings)
+          if (row.listing.state !== "failed" || ownFailure(row))
+            failures.delete(scopeKey(row.scope));
       }
     } catch (reason) {
       if (id === refreshId) showSettingsError(reason);

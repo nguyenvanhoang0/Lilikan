@@ -293,18 +293,17 @@ pub(super) fn read_committed(
     source: Source,
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
-) -> Result<BackupStatus, AppError> {
-    let empty = || Inventory::default().status(source, BackupState::Running);
+) -> Result<Inventory, AppError> {
     let root_exists = io.run(|| match root.symlink_metadata() {
         Ok(metadata) => Ok(metadata.is_dir()),
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(false),
         Err(error) => Err(error),
     })?;
     if !root_exists {
-        return Ok(empty());
+        return Ok(Inventory::default());
     }
     let Some(current) = read_json::<Generation>(io, &root.join(CURRENT))? else {
-        return Ok(empty());
+        return Ok(Inventory::default());
     };
     let mut inventory = scan(root, source, codecs, io, Scan::CommittedThrough(current))?;
     if !inventory
@@ -312,7 +311,7 @@ pub(super) fn read_committed(
         .iter()
         .any(|item| item.info.generation == current)
     {
-        return Ok(empty());
+        return Ok(Inventory::default());
     }
     inventory.verified = vault.read(DbFile::Workspace, |conn| {
         let mut confirmed = Vec::new();
@@ -326,7 +325,7 @@ pub(super) fn read_committed(
     if let Some(item) = inventory.verified.last_mut() {
         item.load_marker(vault, io, root)?;
     }
-    Ok(inventory.status(source, BackupState::Running))
+    Ok(inventory)
 }
 
 #[derive(Clone, Copy)]

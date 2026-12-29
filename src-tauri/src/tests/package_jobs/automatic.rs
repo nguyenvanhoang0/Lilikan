@@ -31,6 +31,8 @@ use serde_json::Value;
 use super::*;
 use crate::tests::{PANE_ID, WORKSPACE_KEY, text_content};
 
+mod failure;
+
 const WAIT: Duration = Duration::from_secs(15);
 
 type Gate = (mpsc::Sender<()>, mpsc::Receiver<()>);

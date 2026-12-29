@@ -332,7 +332,8 @@ test("shows the default items in order and nothing the context lacks", async ({
   await status(page, "?writing=0&items=all");
   await expect.poll(() => items(page)).toEqual(["last_backup"]);
   await status(page, "?writing=0&items=all&backup=error");
-  await expect.poll(() => items(page)).toEqual([]);
+  // Câu lỗi đứng cạnh giờ của tài liệu đang viết (phiếu P-E94, ca 2).
+  await expect.poll(() => items(page)).toEqual(["last_backup"]);
   await expect(button(page, BACKUP_ERROR)).toBeVisible();
 });
 
@@ -466,7 +467,7 @@ test("both errors stay outside the overflow at 480 px", async ({ page }) => {
   await expect(button(page, BACKUP_ERROR)).toBeVisible();
   await button(page, "Mục chưa đủ chỗ").click();
   await expect(
-    page.getByRole("menuitem", { name: /Sao lưu|Đã lưu/ }),
+    page.getByRole("menuitem", { name: /Sao lưu lỗi|Đã lưu/ }),
   ).toHaveCount(0);
   await page.keyboard.press("Escape");
 

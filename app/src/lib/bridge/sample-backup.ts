@@ -1,10 +1,12 @@
 import { scopeKey } from "./backup-commands";
 import type {
   BackupCommands,
+  BackupFailure,
   BackupGeneration,
   BackupJobStatus,
   BackupListing,
   BackupSample,
+  BackupScope,
   BackupSettings,
   BackupStory,
   JobSubmission,
@@ -63,7 +65,18 @@ const MISSING_BACKUP: BackupListing = {
   state: "pending",
   generations: [],
   coverage: null,
+  failure: null,
 };
+
+export interface SampleBackupRun {
+  readonly scope: BackupScope;
+  readonly title?: string;
+  // Giờ công bố của gói; chỉ dùng khi lượt thành công.
+  readonly at?: number;
+  readonly error?: AppError | null;
+  // Nơi lưu không còn đọc được: mất cả danh sách gói của mọi phạm vi.
+  readonly unreadable?: boolean;
+}
 
 interface SampleJob {
   status: BackupJobStatus;
@@ -88,6 +101,9 @@ export function sampleBackup(
   const jobs = new Map<string, SampleJob>();
   const submissions = new Map<OpId, JobSubmission>();
   const vaultBackups = new Map<string, VaultListings>();
+  // Như adapter: nhớ lỗi của lượt gần nhất theo phạm vi, ở nơi lưu đang dùng.
+  let failures: (BackupFailure & { destination: string })[] = [];
+  const watchers = new Set<() => void>();
   let activeFolder = INITIAL_VAULT;
   let folderAvailable = options.missing === undefined;
   vaultBackups.set(activeFolder, destinations);
@@ -151,7 +167,18 @@ export function sampleBackup(
       coverage: first
         ? { generation_id: first.id, commit_seq: first.commit_seq }
         : null,
+      failure: null,
     };
+  }
+
+  // Kết thúc một lượt: nhớ hoặc bỏ lỗi của phạm vi rồi báo.
+  function record(scope: BackupScope, title: string, failed: AppError | null) {
+    const destination = settings["backup.destination"];
+    failures = failures.filter(
+      (item) => scopeKey(item.scope) !== scopeKey(scope),
+    );
+    if (failed) failures.push({ scope, title, error: failed, destination });
+    for (const watcher of watchers) watcher();
   }
 
   const initialListings = new Map<string, BackupListing>();
@@ -234,7 +261,17 @@ export function sampleBackup(
     },
     vaultBackupList({ scope, destination }) {
       const listings = destinations.get(destination || DEFAULT_DESTINATION);
-      return Promise.resolve(listings?.get(scopeKey(scope)) ?? MISSING_BACKUP);
+      const failure = folderAvailable
+        ? failures.find(
+            (item) => item.destination === settings["backup.destination"],
+          )
+        : undefined;
+      return Promise.resolve({
+        ...(listings?.get(scopeKey(scope)) ?? MISSING_BACKUP),
+        failure: failure
+          ? { scope: failure.scope, title: failure.title, error: failure.error }
+          : null,
+      });
     },
     async vaultBackupNow({ scope, destination, op_id }) {
       const prior = submissions.get(op_id);
@@ -258,6 +295,8 @@ export function sampleBackup(
       }
       const original = listings.get(key) ?? MISSING_BACKUP;
       listings.set(key, { ...original, state: "running" });
+      const title =
+        stories().find((item) => item.id === scopeKey(scope))?.title ?? "";
       const failure =
         key === failingStory && !failedOnce
           ? error("op.timeout", "share_violation")
@@ -268,6 +307,7 @@ export function sampleBackup(
         () => {
           if (failure) {
             listings.set(key, { ...original, state: "failed" });
+            record(scope, title, failure);
             return { error: failure };
           }
           const next = generation(
@@ -286,6 +326,7 @@ export function sampleBackup(
               "up_to_date",
             ),
           );
+          record(scope, title, null);
         },
         () => listings.set(key, { ...original, state: "pending" }),
       );
@@ -363,6 +404,48 @@ export function sampleBackup(
     folder: () => activeFolder,
     folderAvailable: () => folderAvailable,
     stories,
+    onchanged(handler: () => void) {
+      watchers.add(handler);
+      return () => void watchers.delete(handler);
+    },
+    // Cho bộ thử: kết thúc một lượt tự động ở nơi lưu đang dùng, vì cầu mẫu không tự sao lưu.
+    settle({
+      scope,
+      title = "",
+      at = Date.now(),
+      error: failed = null,
+      unreadable = false,
+    }: SampleBackupRun) {
+      const path = settings["backup.destination"];
+      const listings =
+        destinations.get(path) ?? new Map<string, BackupListing>();
+      const key = scopeKey(scope);
+      const original = listings.get(key) ?? MISSING_BACKUP;
+      if (unreadable) listings.clear();
+      if (failed)
+        listings.set(key, {
+          ...MISSING_BACKUP,
+          ...(unreadable ? {} : original),
+          state: "failed",
+        });
+      else
+        listings.set(
+          key,
+          covered(
+            [
+              generation(
+                (original.coverage?.commit_seq ?? 0) + 1,
+                at,
+                `automatic-${key}-${at}`,
+              ),
+              ...original.generations,
+            ],
+            "up_to_date",
+          ),
+        );
+      destinations.set(path, listings);
+      record(scope, title, failed);
+    },
     open(folder: string | null) {
       if (folder === null) return;
       const registered = vaultBackups.get(folder);

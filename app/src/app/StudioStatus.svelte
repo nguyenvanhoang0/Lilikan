@@ -2,6 +2,7 @@
      Lượt đọc lỗi thì mục đó vắng, lần lưu, đổi Doc hoặc trở lại cửa sổ kế tiếp đọc lại. -->
 <script lang="ts">
   import type { WritingCommands } from "../lib/bridge/commands";
+  import type { BackupScope } from "../lib/bridge/backup-commands";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import { readTodayGoal } from "./today-goal";
   import StatusBar from "../lib/features/resume/StatusBar.svelte";
@@ -51,6 +52,7 @@
     enabled,
     ontoggle,
     readBackup,
+    backupChanges,
     onreview,
     onbackup,
     onleave,
@@ -159,9 +161,23 @@
     );
   });
 
+  // Chuỗi như `docKey`. Bản thảo độc lập là một phạm vi sao lưu riêng.
+  const backupKey = $derived.by(() => {
+    if (story === undefined || !target) return null;
+    const scope: BackupScope = story
+      ? { kind: "story", id: story }
+      : { kind: "library_item", id: target.doc_id };
+    return JSON.stringify(scope);
+  });
+
   $effect(() => {
     void visit;
-    return load(readBackup, (value) => (backup = value));
+    void backupChanges;
+    const key = backupKey;
+    return load(
+      () => readBackup(key === null ? null : (JSON.parse(key) as BackupScope)),
+      (value) => (backup = value),
+    );
   });
 
   const version = $derived(

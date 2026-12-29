@@ -71,9 +71,7 @@
 
   const visible = $derived(!hidden || save === "error" || backupError);
   const items = $derived(
-    visibleItems(enabled, values, backupError).filter((id) =>
-      offered.includes(id),
-    ),
+    visibleItems(enabled, values).filter((id) => offered.includes(id)),
   );
   const overflow = $derived(items.slice(shown));
   const saveText = $derived(

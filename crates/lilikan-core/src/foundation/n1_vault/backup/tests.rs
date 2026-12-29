@@ -36,6 +36,7 @@ mod catch_up;
 mod failures;
 mod interruption;
 mod publication_time;
+mod reading;
 mod workflow;
 
 struct Fixture {

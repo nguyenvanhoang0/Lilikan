@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** thanh trạng thái, dòng nhắc ở Thư viện.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-12 (mức đỏ). **Làm sớm:** sao lưu hỏng nhiều ngày mà app không nói. TL thêm ca 15, 16 ngày 30/12 từ Bàn giao của [#1273](https://github.com/nguyenvanhoang0/Lilikan/pull/1273).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1265 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1265 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1185); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -74,9 +74,9 @@ Nơi lưu là ổ USB đã hỏng. Rời trang viết, sao lưu Truyện lỗi: 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -90,4 +90,29 @@ Nơi lưu là ổ USB đã hỏng. Rời trang viết, sao lưu Truyện lỗi: 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** chờ duyệt. Đã đọc 14/14. Kết quả kiểm và bảng ca → bộ thử ở thân PR #1322.
+
+**Cách làm**
+
+- Lõi: `status` không chờ lượt chụp đang chạy, của phạm vi nào cũng vậy; đọc kết quả đã chốt trên đĩa. Lượt đọc đang xếp sau một lượt chụp cũng được thả ra.
+- Adapter: `settle` là chỗ duy nhất ghi kết quả một lượt, tay hay tự động. `failure` đọc sau `status`; phạm vi không còn thì bỏ lỗi của nó ngay lúc đọc.
+- Giao diện: `studio-status.ts` đọc giờ và lỗi; `App.svelte` đếm sự kiện, thanh và Thư viện đọc lại theo số đó.
+
+**Ngoài Phạm vi sửa:** `crates/lilikan-core/src/foundation/n1_vault/backup/` (ca 15, theo TL trả lời ở #1273; thêm `Backup::scope_title` để lấy tên qua lõi). Không sửa migration, danh mục.
+
+**Kỳ vọng cũ đã đổi:** thanh từng ẩn «Lần sao lưu» khi có lỗi, trái ca 2; nay hiện cả hai. Sửa `resume.test.js`, hai chỗ ở `resume.spec.js`.
+
+**Chưa làm:** ca 16 phần Toàn Thư viện, vì P-A92 (#1273) chưa gộp nên số gói của nó chưa có trên `main`; dòng «5 gói mỗi Truyện» đang đúng. #1273 gộp trước thì thêm vào đây, gộp sau thì cần một dòng ở `SettingsPage`.
+
+**Câu hỏi cho TL**
+
+1. Phiếu ghi `failure` là lỗi **tự động**, nhưng ca 13 đòi lượt bấm tay lỗi cũng đổi thanh. Đã nhớ cả lỗi bấm tay, chỉ khi ở nơi lưu đang dùng. Giữ vậy không?
+2. Mở app khi ổ sao lưu đã hỏng mà không còn gì phải sao lưu thì chưa có lượt nào lỗi, nên thanh chưa báo cho tới lượt kế tiếp. Có cần báo ngay không?
+
+**Chỗ lệch bản sao:** A1.1 có mẫu «Sao lưu lỗi · ổ đích đầy» trên thanh; phiếu chốt thanh chỉ ghi «Sao lưu lỗi».
+
+**Chưa kiểm:** «không thấy nơi lưu» chỉ có mã trên Windows (P-A23), bộ thử adapter kiểm nhánh đó ở CI Windows. Ô Người kiểm còn chờ.
+
+**Chạm:** #1273, #1283, #1175 (`backup/`); #1259, #1262, #1284, #1313, #1247 (`App.svelte`, `StatusBar`, `StudioStatus`, `LibraryPage`); #1296, #1297, #1314, #1246 (tệp sinh, `lenh_nen_v0.toml`): bên gộp sau lấy `main`.
+
+**Tiêu hao:** một phiên; % hạn mức không đo được.

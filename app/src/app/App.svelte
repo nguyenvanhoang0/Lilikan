@@ -10,7 +10,11 @@
   } from "../lib/workspace/pending-saves";
   import { provideCommands } from "../lib/bridge/app-commands";
   import { createScopeFeatures } from "../lib/bridge/scope-features";
-  import type { BackupSample } from "../lib/bridge/backup-commands";
+  import type {
+    BackupFailure,
+    BackupSample,
+    BackupScope,
+  } from "../lib/bridge/backup-commands";
   import { destroyWindow, isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
   import { backupError } from "../lib/features/settings/backup-text";
@@ -108,7 +112,12 @@
     type Route,
   } from "./router";
   import LiveResumeCard from "./LiveResumeCard.svelte";
-  import type { LastBackup, StudioStatusOptions } from "./studio-status";
+  import {
+    failedName,
+    readBackupFailure,
+    readLastBackup,
+    type StudioStatusOptions,
+  } from "./studio-status";
   import StudioPage from "./StudioPage.svelte";
   import TitleBar from "./TitleBar.svelte";
   import VaultGate from "./VaultGate.svelte";
@@ -281,6 +290,25 @@
           })
         : undefined),
   );
+  // Số lượt sao lưu đã kết thúc, để thanh trạng thái và Thư viện đọc lại đúng lúc (phiếu P-E94).
+  let backupChanges = $state(0);
+  let backupFailure = $state.raw<BackupFailure | null>(null);
+  $effect(() => settingsBackup?.onchanged(() => (backupChanges += 1)));
+  $effect(() => {
+    void backupChanges;
+    void vaultFolder;
+    const backup = settingsBackup?.commands;
+    if (!backup || phase !== "ready" || route.page !== "library") return;
+    let stopped = false;
+    void readBackupFailure(backup)
+      .catch(() => null)
+      .then((failure) => {
+        if (!stopped) backupFailure = failure;
+      });
+    return () => {
+      stopped = true;
+    };
+  });
   let settingsReturn = $state.raw<Route>({ page: "library" });
   let settingsReturnLabel = $state(t("settings.page.return_library"));
   const vaultGate = $derived(
@@ -991,26 +1019,6 @@
     return true;
   }
 
-  async function readLastBackup(): Promise<LastBackup | null> {
-    const backup = settingsBackup?.commands;
-    if (!backup) return null;
-    const { value: destination } = await backup.cfgLocalGet({
-      key: "backup.destination",
-      target: null,
-    });
-    if (destination === "") return null;
-    const { state, generations } = await backup.vaultBackupList({
-      scope: { kind: "library" },
-      destination,
-    });
-    return {
-      at: generations.length
-        ? Math.max(...generations.map((entry) => entry.published_utc_ms))
-        : null,
-      failed: state === "failed",
-    };
-  }
-
   const studioStatus = $derived<StudioStatusOptions>({
     enabled: appearance.statusItems,
     ontoggle: (id: StatusItemId) =>
@@ -1021,7 +1029,9 @@
           [id]: !appearance.statusItems[id],
         },
       }),
-    readBackup: readLastBackup,
+    readBackup: async (scope: BackupScope | null) =>
+      settingsBackup ? readLastBackup(settingsBackup.commands, scope) : null,
+    backupChanges,
     onreview: (story: StoryId) =>
       navigate({
         page: "feature",
@@ -1115,6 +1125,7 @@
       openingReported = false;
       noDestination = false;
       backupNoticeHidden = false;
+      backupFailure = null;
       if (!folderAvailable) {
         gateHasDestination = await readGateDestination();
         if (activeVaultAction !== action) return;
@@ -1524,6 +1535,7 @@
       groups={libraryGroups}
       onready={libraryReady}
       needsBackup={noDestination && !backupNoticeHidden}
+      failedBackup={backupFailure && failedName(backupFailure)}
       onchoosebackup={() => navigate({ page: "settings", data: true })}
       onhidebackup={() => (backupNoticeHidden = true)}
     >
