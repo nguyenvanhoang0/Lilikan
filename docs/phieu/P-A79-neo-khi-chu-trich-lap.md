@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** liên kết tên Wiki ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md)); neo phần cảnh của Timeline ([P-A47](P-A47-do-neo-khi-luu-doc.md)).
 - **Bản sửa của** Bản 29/12 00:45. TL viết lại Bất biến 29/12 theo mô phỏng [#1037](https://github.com/nguyenvanhoang0/Lilikan/pull/1037), vòng 2 [#1047](https://github.com/nguyenvanhoang0/Lilikan/pull/1047) đã dựng luật này trên mã thật, và [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 1. Tách từ mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021) (TL 29/12). 
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1047 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1047 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md)
 
 ## Mục lục đọc
@@ -86,14 +86,14 @@ TL đã thử ba luật bằng một chương trình tạm ngoài repo, trên 20
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Tìm vùng đã sửa và chọn chỗ
-- [ ] Số đo, bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Tìm vùng đã sửa và chọn chỗ
+- [x] Số đo, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; ca 1, 5, 11, 12 đỏ trên mã cũ (ca nào không đỏ thì ghi ở Bàn giao).
-- [ ] Mọi ca neo của Timeline vẫn đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt; ca 1, 5, 11, 12 đỏ trên mã cũ (ca nào không đỏ thì ghi ở Bàn giao).
+- [x] Mọi ca neo của Timeline vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -102,4 +102,15 @@ Dò mờ (`fuzzy`); đổi cách lưu chữ trích; giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 7/7. Đọc thêm: `n3_editor/mod.rs` và `n4_versions/restore.rs` (bản cha của lượt lưu và lượt khôi phục), `m04_tl/parts/anchor_save.rs` (điểm nối nhận kết quả), báo cáo mô phỏng #1047.
+- **Đã xong:** neo một đoạn chọn chỗ theo vùng đã sửa; cả nhóm được xét tranh chỗ rồi mới ghi. Neo nhiều đoạn, neo rỗng và dòng cũ thiếu chữ trích giữ đường cũ. Phần chọn chỗ nằm ở tệp mới `anchor/scan/edit.rs`, tách từ `scan.rs` cho khỏi quá 400 dòng. `anchor.rs`: dời neo không đọc lại Chương, câu SQL dùng lại bản đã biên dịch. Không đổi chữ ký công khai, không migration.
+- **Ca đỏ trên `main`** (chạy bộ thử mới trên mã cũ): 1, 2, 5, 8, 11, 12, 13, 14, 15 (phần đếm lượt đọc). Hồi quy, xanh trên mã cũ: 3, 4, 6, 7, 9, 10. Ca 9 có thêm ca kề đỏ. Bất biến 7 có hai ca đỏ riêng (hòa điểm không ai vốn ở đó; neo cùng vùng).
+- **Số đo ca 15**, bản phát hành, Chương 20.000 chữ, 500 neo: lượt lưu 81–92 ms, không neo 1,3–7 ms. Chạy lại: `cargo test -p lilikan-core --lib --release moves_500_repeated -- --ignored --nocapture`. Đo lúc máy đang biên dịch thì lên tới 127 ms (bản chưa dùng lại câu SQL). Ước khoảng nửa thời gian nằm ở câu đọc của điểm nối Timeline (`m04_tl/parts/anchor_save.rs`): SQLite duyệt mọi phần cảnh của Truyện cho từng neo, nên tăng theo số neo nhân số phần cảnh. Ngoài Phạm vi sửa, chưa động tới.
+- **Kiểm:** fmt, clippy, bộ thử tích hợp và doc xanh; `cargo test` lõi 2.841 đạt, 3 đỏ `p_c13_round_*` (chỉ mục chỉ đọc) vì máy này chạy bằng root: `main` đỏ y hệt, chạy bằng người dùng thường thì cả ba xanh. `kiem_tra.py` 2441, `kiem_hop_dong.py` 558, `check_boundaries.py` 385, đều Lỗi 0. Windows chờ CI.
+- **Còn mở:** P-M93 dùng được luật này.
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Gõ «Sáu ơi, » ngay **trước chữ «Sáu» thứ hai** của «Sáu nhìn bến. Sáu cười.»: theo Bất biến 3, neo sau ở lại 14 (điểm 15) thay vì dời tới 22 (điểm 7), tức nhận chữ vừa gõ. Chữ sau lượt lưu giống hệt khi gõ « ơi, Sáu» ngay sau chữ cũ, nên chỉ nhìn chữ thì không phân biệt được. Đã làm đúng phiếu. Có muốn báo `Ambiguous` cho trường hợp này không?
+2. Có mở phiếu cho câu đọc của điểm nối Timeline ở trên không?
