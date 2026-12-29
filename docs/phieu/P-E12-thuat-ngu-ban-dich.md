@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (một lối vào); phiếu nối Chuẩn bị chương và gói ngữ cảnh (dự kiến); [P-B50](P-B50-noi-doi-chieu-ban-dich.md) dùng lại danh sách ngôn ngữ.
 - **Bản sửa của** Không có. Lõi có từ [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), màn vẽ ở A28 từ 22/12, nhưng chưa có lệnh và giao diện (báo cáo định kì 26/12 16:30). Viết theo lệnh chủ dự án 28/12 09:06; sáu dòng «Cần chốt» của A28 trả lời ở Hợp đồng. Sửa 28/12 (TL) theo mô phỏng #978 và báo cáo 28/12 09:30, chủ dự án đồng ý 28/12 14:00: cách đọc hồ sơ theo lô, `op_id`, mã ngôn ngữ gốc, hồ sơ đã xóa vĩnh viễn. **Người kiểm** chờ [P-E04](P-E04-noi-bo-cong-cu.md) gộp; phần còn lại không chờ.
 
-- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #978 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #978 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), [P-B97](P-B97-xuat-markdown-that.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** phiếu nối Chuẩn bị chương và gói ngữ cảnh (dự kiến)
 
 ## Mục lục đọc
@@ -107,16 +107,16 @@ Người dịch «Mùa gió chướng» mở Thuật ngữ bản dịch từ tra
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; mở lại kho vẫn còn.
-- [ ] Mười một ca ở mục Ca kiểm của A28, trừ chỗ bảng trên trả lời khác.
-- [ ] Hết hạn chờ khi thêm rồi gửi lại: một mục. Lưu lỗi: hộp còn đủ chữ đã gõ.
-- [ ] Hoàn tác thêm, duyệt, từ chối, sửa; Hoàn tác thêm sau khi mục đã được duyệt: từ chối, mục còn nguyên.
-- [ ] Truyện chưa có thuật ngữ nhưng có một bản dịch VI → EN: có sẵn cặp đó. Không có gì: hộp Thêm cho chọn ngôn ngữ, lưu xong bảng mở đúng cặp mới.
-- [ ] Hồ sơ đã gộp, ở Lưu trữ, đã xóa vĩnh viễn (sửa cách dịch vẫn lưu được); Wiki tắt; `lang.term` tắt; kho chỉ đọc.
-- [ ] 2.000 thuật ngữ: một lượt gọi lệnh, gõ ở ô tìm không mất ký tự; số câu SQL **của `m10_tr`** như khi có 20, `profile_get` gọi tối đa bốn lần. Ghi thời gian đo của lệnh với 2.000 thuật ngữ gắn 2.000 hồ sơ; quá 500 ms thì báo TL để mở phiếu đọc lô ở Wiki.
-- [ ] Doc gốc «vi-VN», bản dịch «en-US», thuật ngữ thêm bằng «vi», «en»: một cặp, một bảng.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Bộ thử của [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) đạt, không sửa kỳ vọng.
-- [ ] Enter khi đang ghép Telex không gửi hộp; Esc đóng hộp, focus về nút đã mở.
+- [x] Ca ở Mục tiêu; mở lại kho vẫn còn.
+- [x] Mười một ca ở mục Ca kiểm của A28, trừ chỗ bảng trên trả lời khác.
+- [x] Hết hạn chờ khi thêm rồi gửi lại: một mục. Lưu lỗi: hộp còn đủ chữ đã gõ.
+- [x] Hoàn tác thêm, duyệt, từ chối, sửa; Hoàn tác thêm sau khi mục đã được duyệt: từ chối, mục còn nguyên.
+- [x] Truyện chưa có thuật ngữ nhưng có một bản dịch VI → EN: có sẵn cặp đó. Không có gì: hộp Thêm cho chọn ngôn ngữ, lưu xong bảng mở đúng cặp mới.
+- [x] Hồ sơ đã gộp, ở Lưu trữ, đã xóa vĩnh viễn (sửa cách dịch vẫn lưu được); Wiki tắt; `lang.term` tắt; kho chỉ đọc.
+- [x] 2.000 thuật ngữ: một lượt gọi lệnh, gõ ở ô tìm không mất ký tự; số câu SQL **của `m10_tr`** như khi có 20, `profile_get` gọi tối đa bốn lần. Ghi thời gian đo của lệnh với 2.000 thuật ngữ gắn 2.000 hồ sơ; quá 500 ms thì báo TL để mở phiếu đọc lô ở Wiki.
+- [x] Doc gốc «vi-VN», bản dịch «en-US», thuật ngữ thêm bằng «vi», «en»: một cặp, một bảng.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Bộ thử của [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) đạt, không sửa kỳ vọng.
+- [x] Enter khi đang ghép Telex không gửi hộp; Esc đóng hộp, focus về nút đã mở.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** thêm, duyệt, sửa một thuật ngữ trên app Windows. Cần Truyện bật mức Nâng cao của Đối chiếu bản dịch; app có chỗ bật từ [P-E04](P-E04-noi-bo-cong-cu.md).
 
@@ -128,7 +128,7 @@ Chuẩn bị chương, gói ngữ cảnh; tab trong Soạn thảo, mục ở men
 
 - **Đã đọc:** 16/16. Đọc thêm: bảng A28 (HTML), `Dropdown`, `Dialog`, `ContextMenu`, `LiveTimeline` (mẫu Hoàn tác, `op_id`), `commands.rs` của Wiki.
 - **Đã xong:** năm lệnh `tr_term_*`; màn `translation-terms`, bản mẫu `translation-terms-sample`, hộp Thêm và Sửa, Hoàn tác, liên kết ở trang Truyện; danh sách ngôn ngữ dời sang `app/src/lib/text/languages.ts`.
-- **Kiểm:** @@KIEM@@ Tám chỗ sửa sai tạm (không commit) đều làm ca tương ứng đỏ. Cầu mẫu không phải lõi: đường từ màn tới kho thật chờ Người kiểm.
+- **Kiểm:** trên mã đã lấy main: Rust 3.063 ca lõi cùng các gói khác đạt (ba ca `p_c13_…` đỏ bằng root, đạt bằng người dùng thường), Node 496, Playwright 1.810 (30 ca của màn), fmt, Clippy, lệnh Python, pnpm check, lint, format, build. Playwright chạy bằng Chromium có sẵn của máy; sáu ca `progress` và tám ca `scrollbar` đỏ ở lượt đầu vì máy chủ dev cũ và đường dẫn trình duyệt, chạy lại đạt. Tám chỗ sửa sai tạm (không commit) đều làm ca tương ứng đỏ. Cầu mẫu không phải lõi: đường từ màn tới kho thật chờ Người kiểm.
 - **Số đo** (debug, Linux, 3.000 hồ sơ): `tr_term_list` với 2.000 thuật ngữ gắn 2.000 hồ sơ khoảng 155 ms, bốn lượt `profile_get`; `tr_term_missing_list` khoảng 390 ms. Dưới 500 ms.
 
 **Khác chữ của phiếu**
