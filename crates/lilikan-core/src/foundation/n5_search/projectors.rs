@@ -1,6 +1,10 @@
 //! Sổ bộ chiếu và giao dịch công bố kết quả N5.
 
-use std::{collections::BTreeSet, num::NonZeroU32};
+use std::{
+    collections::BTreeSet,
+    num::NonZeroU32,
+    sync::atomic::{AtomicBool, Ordering},
+};
 
 use rusqlite::{Connection, Transaction, params};
 use uuid::Uuid;
@@ -112,7 +116,7 @@ impl SearchProjectors {
         source: &Connection,
         events: &[CoreEvent],
         meta: &IndexMeta,
-        cancel: &std::sync::atomic::AtomicBool,
+        cancel: &AtomicBool,
     ) -> Result<(), AppError> {
         let updates = project_events(
             source,
@@ -132,14 +136,11 @@ impl SearchProjectors {
                     AppError::new("conflict.state").with_detail("Search generation changed")
                 );
             }
-            write_updates(index, meta.generation, updates)?;
+            write_updates(index, meta.generation, updates, cancel)?;
             #[cfg(test)]
             super::tests::before_commit();
             // Trả lỗi khi giao dịch còn mở để N1 bỏ cả dòng nguồn và FTS.
-            if cancel.load(std::sync::atomic::Ordering::Acquire) {
-                return Err(AppError::new("op.cancelled"));
-            }
-            Ok(())
+            stop_if_cancelled(cancel)
         })
     }
 
@@ -162,12 +163,15 @@ impl SearchProjectors {
                 check_cancel()?;
                 let tx = index.transaction()?;
                 for &target in batch {
+                    check_cancel()?;
                     let projection = projector
                         .project(source, target)
                         .map_err(|error| projector_error(projector, error))?;
                     if let Some(projection) = projection {
                         insert_projection(&tx, projector, target, generation, projection)?;
                     }
+                    #[cfg(test)]
+                    super::tests::after_target("snapshot");
                 }
                 tx.commit()?;
                 completed += batch.len() as i64;
@@ -184,15 +188,13 @@ fn project_events<'a>(
     source: &Connection,
     projectors: impl Iterator<Item = &'a dyn SearchProjector>,
     events: &[CoreEvent],
-    cancel: &std::sync::atomic::AtomicBool,
+    cancel: &AtomicBool,
 ) -> Result<Vec<ProjectionUpdate<'a>>, AppError> {
     let mut updates = Vec::new();
     for projector in projectors {
         let mut targets = BTreeSet::new();
         for event in events {
-            if cancel.load(std::sync::atomic::Ordering::Acquire) {
-                return Err(AppError::new("op.cancelled"));
-            }
+            stop_if_cancelled(cancel)?;
             if !projector.event_kinds().contains(&event.event_kind.as_str()) {
                 continue;
             }
@@ -204,6 +206,7 @@ fn project_events<'a>(
             super::tests::after_event();
         }
         for target in targets {
+            stop_if_cancelled(cancel)?;
             let projection = projector
                 .project(source, target)
                 .map_err(|error| projector_error(projector, error))?;
@@ -212,6 +215,8 @@ fn project_events<'a>(
                 target,
                 projection,
             });
+            #[cfg(test)]
+            super::tests::after_target("project");
         }
     }
     Ok(updates)
@@ -221,6 +226,7 @@ pub(super) fn write_updates(
     index: &Transaction<'_>,
     generation: i64,
     updates: Vec<ProjectionUpdate<'_>>,
+    cancel: &AtomicBool,
 ) -> Result<(), AppError> {
     for ProjectionUpdate {
         projector,
@@ -228,10 +234,20 @@ pub(super) fn write_updates(
         projection,
     } in updates
     {
+        stop_if_cancelled(cancel)?;
         remove_projection(index, projector, target)?;
         if let Some(projection) = projection {
             insert_projection(index, projector, target, generation, projection)?;
         }
+        #[cfg(test)]
+        super::tests::after_target("write");
+    }
+    Ok(())
+}
+
+fn stop_if_cancelled(cancel: &AtomicBool) -> Result<(), AppError> {
+    if cancel.load(Ordering::Acquire) {
+        return Err(AppError::new("op.cancelled"));
     }
     Ok(())
 }
