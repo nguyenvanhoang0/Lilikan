@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Thư viện.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-03 đến HD-07, HD-10; mục HD-04 ghép với thẻ Viết tiếp của [P-E26](P-E26-noi-viet-tiep.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E18](P-E18-sua-hinh-khung-cua-so.md) (đổi vùng cuộn); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1176); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 225–300 | 225–300 | 142 |
+| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–297 | 222–297 | 142 |
 | 2 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 420 |
 | 3 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
 | 4 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–166 | 150–166 | 184 |

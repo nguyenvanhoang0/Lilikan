@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/editor/find-replace.ts` | dòng 228–280 | 228–280 | 238 |
+| 1 | `app/src/lib/editor/find-replace.ts` | dòng 228–284 | 228–284 | 271 |
 | 2 | `app/src/lib/editor/activity-marks.ts` | dòng 1–34 | 1–34 | 288 |
 | 3 | `app/src/lib/editor/activity-marks.ts` | dòng 96–114 | 96–114 | 168 |
 | 4 | `app/src/lib/editor/word-count.ts` | dòng 50–79 | 50–79 | 195 |
 | 5 | `docs/phieu/P-B74-tim-va-thay-trong-chuong.md` | dòng 64–68 | 64–68 | 133 |
-| 6 | `app/tests/editor.spec.js` | dòng 1926–1945 | 1926–1945 | 76 |
+| 6 | `app/tests/editor.spec.js` | dòng 1927–1946 | 1927–1946 | 76 |
 
 ## Mục tiêu
 

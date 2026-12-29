@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi trang của app (chỗ cuộn), dải khung.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #1007, chủ dự án đồng ý 28/12 21:11: vùng cuộn riêng chiếm hết bề rộng, danh sách chỗ dính, màn chưa vào vỏ, bàn phím, token 46 px. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 11; câu 3 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1007 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1007 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) (đang sửa lưới vỏ và Soạn thảo); ([P-B23](P-B23-khung-cua-so-rieng.md), [P-B38](P-B38-thanh-cuon-gon-va-che-do-thanh-cuon.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -79,9 +79,12 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 - [x] Gõ ở cuối Chương dài: dòng đang viết không chui dưới dải khung hay thanh định dạng.
 - [x] Bộ thử của P-B23, P-B38 và `editor.spec.js` đạt; số 44 px trong ca cũ đổi thành 46 px.
 - [ ] Ảnh trước và sau ở 1.440 px của mỗi dòng trong bảng đặt ở thân PR, chủ đề Sáng; ba dòng Rõ nhất thêm chủ đề Tối. Không commit ảnh.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1176 đã duyệt Đạt).
 - [x] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
 - [ ] `pnpm` (check, lint, format:check, build), Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1176 đã duyệt Đạt.
 - [ ] **Người kiểm:** xem trên app Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -111,3 +114,5 @@ Vùng ghép của Windows; đổi màu, logo, chữ trên dải; dòng 31 (P-E16
   2. Vừa mở trang, Tab đầu tiên vào nội dung thay vì thanh điều hướng, vì vùng cuộn nhận focus. Có giữ vậy không?
 - **Kiểm** Ca mới ở `page-scroll.spec.js`; E18-4, E18-5, E18-6 là hồi quy. Ảnh chưa đính được: API GitHub không nhận ảnh.
 - **Tiêu hao** không đọc được hạn mức; 1 phiên.
+
+**Đóng phiếu (TL, 29/12):** PR #1176 đã gộp vào `main` qua PR ghép #1201. TL trả lời: câu 1 giữ, con lăn trên thanh điều hướng không cuộn trang; câu 2 giữ, Tab đầu vào nội dung. Phím cuộn khi focus ở `body` và ca chập chờn làm ở [P-E70](P-E70-don-giao-dien-sau-duyet-29-12.md) hàng 14.

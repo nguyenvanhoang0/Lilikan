@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** xuất Markdown, Timeline, Tìm và thay, Hành trình viết, Cần xử lý, Cài đặt soạn thảo, thành phần chung.
 - **Bản sửa của** Không có. Gom các mục Nên sửa còn lại sau khi gộp (duyệt PR #572, #607, #672, #719, #777, #778, #831, #833, #954, #971), TL đối chiếu mã trên `main` 29/12; chủ dự án đồng ý 29/12 08:09. Chưa chạy lại từng lỗi: mục nào không tái hiện được thì ghi vào Bàn giao và bỏ qua. TL sửa theo mô phỏng [#1120](https://github.com/nguyenvanhoang0/Lilikan/pull/1120) (mười ca đã tái hiện trên trình duyệt) và [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 1, 2.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1120 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1120 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B97](P-B97-xuat-markdown-that.md), [P-E01](P-E01-danh-sach-timeline-that.md), [P-B74](P-B74-tim-va-thay-trong-chuong.md), [P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -79,7 +79,9 @@ Mười tệp ở Mục lục đọc, `app/src/lib/features/resume/status.ts` v�
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca không tái hiện được có ghi cách đã thử.
 - [x] Ca 14 ghi số đo ở từng chủ đề.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1166 đã duyệt Đạt.
 - [ ] **Người kiểm:** xuất một Quyển thật và tìm, thay một Chương trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -101,3 +103,5 @@ Mười tệp ở Mục lục đọc, `app/src/lib/features/resume/status.ts` v�
 
 - Nút «Kiểm tra lại» trên thẻ việc nền chưa có ở bản sao B4; đặt trước «Hủy».
 - Hộp xem trước mở từ «Chuyển thành bản riêng…» không có bước chọn cách áp; «Quay lại» đóng hộp.
+
+**Đóng phiếu (TL, 29/12):** PR #1166 đã gộp vào `main` qua PR ghép #1201. TL trả lời: giữ màu thẻ như nay khi hỏi tiến độ lỗi. Giữ Enter ở thanh Tìm và thay làm ở [P-E70](P-E70-don-giao-dien-sau-duyet-29-12.md) hàng 15.

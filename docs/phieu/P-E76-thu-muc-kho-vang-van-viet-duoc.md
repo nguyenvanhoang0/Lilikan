@@ -17,8 +17,8 @@
 | 2 | `src-tauri/src/vault.rs` | dòng 228–262 | 228–262 | 156 |
 | 3 | `src-tauri/src/backup.rs` | dòng 178–290 | 178–290 | 271 |
 | 4 | `src-tauri/src/vault/relink.rs` | dòng 1–96 | 1–96 | 277 |
-| 5 | `app/src/app/App.svelte` | dòng 256–276 | 256–276 | 90 |
-| 6 | `app/src/app/App.svelte` | dòng 1036–1125 | 1036–1125 | 299 |
+| 5 | `app/src/app/App.svelte` | dòng 258–278 | 258–278 | 90 |
+| 6 | `app/src/app/App.svelte` | dòng 1043–1132 | 1043–1132 | 299 |
 | 7 | `app/src/app/VaultGate.svelte` | dòng 120–228 | 120–228 | 178 |
 | 8 | `app/src/lib/features/settings/VaultFolderRecovery.svelte` | dòng 1–258 | 1–258 | 646 |
 | 9 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 163–175 | 163–175 | 247 |

@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 876–915 | 876–915 | 186 |
+| 1 | `app/src/app/App.svelte` | dòng 883–922 | 883–922 | 186 |
 | 2 | `app/src/lib/workspace/writing-session.ts` | dòng 62–203 | 62–203 | 907 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 819–819 | 819–819 | 0 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 849–849 | 849–849 | 0 |
 | 4 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
 | 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.164 |
 | 6 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 901 |
