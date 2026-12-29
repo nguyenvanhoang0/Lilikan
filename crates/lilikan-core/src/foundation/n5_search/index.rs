@@ -189,6 +189,7 @@ pub(super) fn update_batch(
         let (task, _) = search.rebuild.queue(vault)?;
         return super::rebuild::drive(index, &task, limit, now, cancel);
     };
+    crate::b54_trace::mark("batch_read");
     // Lấy lô trước snapshot đọc Doc để không xác nhận sự kiện mới hơn dữ liệu đã đọc.
     let batch = vault.read_core_events(CONSUMER, limit)?;
     if consumer.as_ref() != Some(&(batch.state, batch.last_seq)) {
@@ -204,12 +205,15 @@ pub(super) fn update_batch(
         }
         Ok(())
     };
-    vault.read_event_snapshot(|source| {
-        confirm_workspace(source)?;
-        search
-            .projectors
-            .apply_events(vault, source, &batch.events, meta, cancel)
-    })?;
+    vault
+        .read_event_snapshot(|source| {
+            confirm_workspace(source)?;
+            search
+                .projectors
+                .apply_events(vault, source, &batch.events, meta, cancel)
+        })
+        .inspect_err(|_| crate::b54_trace::mark("batch_failed"))?;
+    crate::b54_trace::mark("cursor_write");
 
     crate::common::breakpoint::breakpoint!("search.after_index_commit");
     vault.write(DbFile::Workspace, |workspace| {

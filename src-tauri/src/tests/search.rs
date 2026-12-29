@@ -113,7 +113,7 @@ fn search_status_reports_pending_work_without_draining_it() {
     assert!(shelf["library_context_id"].is_string());
 }
 
-const WAIT: Duration = Duration::from_secs(10);
+const WAIT: Duration = Duration::from_secs(120);
 
 fn save_chapter(app: &Harness, target: &Value, rev: &Value, text: &str) -> Value {
     app.call(

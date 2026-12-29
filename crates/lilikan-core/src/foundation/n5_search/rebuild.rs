@@ -187,6 +187,7 @@ pub(super) fn drive(
         return Ok(());
     }
     let _claim = RebuildClaim(&state.rebuild, task);
+    crate::b54_trace::mark("rebuild");
     let check_cancel = || {
         if runner_cancel.load(Ordering::Relaxed) || task.cancel.load(Ordering::Relaxed) {
             return Err(AppError::new("op.cancelled"));
@@ -194,7 +195,9 @@ pub(super) fn drive(
         Ok(())
     };
     index.vault().run_job_with_progress(task.id, |report| {
-        rebuild(index, limit, now, report, check_cancel)
+        let result = rebuild(index, limit, now, report, check_cancel);
+        crate::b54_trace::mark("rebuild_end");
+        result
     })?;
     Ok(())
 }
@@ -247,6 +250,7 @@ fn rebuild(
         // Tiến trình con của bộ thử sẽ thoát khi ứng viên còn trên đĩa.
         std::mem::forget(staged);
     });
+    crate::b54_trace::mark("rebuild_publish");
     vault.publish_index(staged, |conn| {
         let current = conn.map(read_index_meta).transpose()?.flatten();
         if current != previous {

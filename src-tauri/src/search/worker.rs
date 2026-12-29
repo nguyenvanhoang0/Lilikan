@@ -88,8 +88,11 @@ impl SearchWorker {
                     if stopped.load(Ordering::Acquire) {
                         break;
                     }
+                    lilikan_core::b54_trace::mark("wake");
                     let result = catch_up(&vault, &stopped, limit);
+                    lilikan_core::b54_trace::mark("catch_up_end");
                     drop(vault);
+                    lilikan_core::b54_trace::mark("vault_released");
                     if let Err(error) = result
                         && error.code != "op.cancelled"
                     {
@@ -103,6 +106,7 @@ impl SearchWorker {
                     observed.completed.fetch_add(1, Ordering::Release);
                 }
                 drop(pending);
+                lilikan_core::b54_trace::mark("worker_done");
                 let _ = done.send(Instant::now());
             })
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
@@ -159,6 +163,7 @@ impl SearchWorker {
     /// Hủy ngay để nhật ký có thể khép phiên trong lúc lô Index dừng.
     pub(crate) fn begin_close(&mut self) -> Instant {
         let start = Instant::now();
+        lilikan_core::b54_trace::mark("begin_close");
         self.cancel.store(true, Ordering::Release);
         drop(self.wake.take());
         #[cfg(test)]
@@ -170,6 +175,7 @@ impl SearchWorker {
 
     pub(crate) fn close(&mut self, start: Instant) {
         let Some(task) = self.task.take() else { return };
+        lilikan_core::b54_trace::mark("journal_closed");
         // Phiên vừa đóng xong nhật ký. Ghi mốc này riêng với lúc join và nhả khóa N1.
         #[cfg(test)]
         if let Some(notify) = &self.closing {
@@ -188,6 +194,7 @@ impl SearchWorker {
             let _ = writeln!(std::io::stderr().lock(), "Search worker close slow");
         }
         let _ = task.join();
+        lilikan_core::b54_trace::mark("worker_joined");
         #[cfg(test)]
         if let Some(notify) = self.closing.take() {
             let _ = notify.send(Instant::now());

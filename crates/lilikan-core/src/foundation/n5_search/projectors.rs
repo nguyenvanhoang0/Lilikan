@@ -114,12 +114,14 @@ impl SearchProjectors {
         meta: &IndexMeta,
         cancel: &std::sync::atomic::AtomicBool,
     ) -> Result<(), AppError> {
+        crate::b54_trace::mark("project");
         let updates = project_events(
             source,
             self.registered.iter().map(Box::as_ref),
             events,
             cancel,
         )?;
+        crate::b54_trace::mark("index_wait");
         if updates.is_empty() {
             return Ok(());
         }
@@ -132,13 +134,17 @@ impl SearchProjectors {
                     AppError::new("conflict.state").with_detail("Search generation changed")
                 );
             }
+            crate::b54_trace::mark("index_write");
             write_updates(index, meta.generation, updates)?;
+            crate::b54_trace::mark("index_written");
             #[cfg(test)]
             super::tests::before_commit();
             // Trả lỗi khi giao dịch còn mở để N1 bỏ cả dòng nguồn và FTS.
             if cancel.load(std::sync::atomic::Ordering::Acquire) {
+                crate::b54_trace::mark("rollback");
                 return Err(AppError::new("op.cancelled"));
             }
+            crate::b54_trace::mark("index_commit");
             Ok(())
         })
     }
