@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** trang soạn hồ sơ ([P-E31](P-E31-noi-trang-soan-ho-so.md)); sao lưu.
 - **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). A15 §4 đã chốt «một Doc nhỏ cho mỗi mục lớn của hồ sơ, có revision như bản thảo», nhưng kho chưa có chỗ lưu. TL sửa theo mô phỏng [#1067](https://github.com/nguyenvanhoang0/Lilikan/pull/1067) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 3, 4, 10. Vòng 2 [#1077](https://github.com/nguyenvanhoang0/Lilikan/pull/1077): TL chốt nốt, không cần vòng nữa. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 7.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1077 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1077 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K07`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K07`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,15 +17,15 @@
 | 2 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 144–158 | 144–158 | 325 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 103–201 | 103–201 | 320 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 1–60 | 1–60 | 262 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 149–300 | 149–300 | 467 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 149–300 | 149–300 | 523 |
 | 6 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 131–131 | 131–131 | 94 |
 | 7 | `crates/lilikan-core/src/modules/m01_idea/lifecycle.rs` | dòng 19–47 | 19–47 | 142 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 153–169 | 153–169 | 77 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 463–520 | 463–520 | 252 |
-| 10 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 152–196 | 152–196 | 172 |
-| 11 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 665–712 | 665–712 | 200 |
-| 12 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 73–82 | 73–82 | 64 |
-| 13 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 192–215 | 192–215 | 71 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 153–169 | 153–169 | 92 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 463–520 | 463–520 | 293 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 152–196 | 152–196 | 197 |
+| 11 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 665–712 | 665–712 | 223 |
+| 12 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 73–82 | 73–82 | 70 |
+| 13 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 192–215 | 192–215 | 72 |
 
 ## Mục tiêu
 
@@ -83,15 +83,15 @@ Hồ sơ Ông Sáu có mục «Tổng quan», «Tính cách và động cơ» v�
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (phiên tự động viết mã ngay, bảng ca ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
-- [ ] Bộ thử M1, M2, N3 sẵn có đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa (ca 9, 11 là hồi quy, xanh trên mã cũ).
+- [x] Bộ thử M1, M2, N3 sẵn có đạt, không sửa kỳ vọng (trừ số migration mới nhất của M2, 3 thành 4).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -100,4 +100,17 @@ Giao diện; lệnh; codec.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 13/13. Đọc thêm: `profile.rs`, `lifecycle.rs`, `lifecycle/purge.rs`, `copy.rs`, `shared_stamp.rs`, `package/capture.rs` (đều là chỗ sửa), `n1_vault/archive.rs` (tập của lượt Lưu trữ), `n3_editor/mod.rs` `create_doc` (cách nhận lại `op_id`), `n5_search/query.rs` (bài có lọt vào kết quả tìm không).
+- **Đã xong** 16 ca. Mỗi mục có tối đa một bài, giữ nguyên qua bỏ, thêm lại, dời và mở lại kho. Mục lớn ẩn, hiện, dời được. Lưu trữ, khôi phục, xóa vĩnh viễn mang theo mọi bài, kể cả bài của mục đang ẩn. Trang Lưu trữ còn một hàng cho mỗi hồ sơ, mỗi ý tưởng. Mở bài không làm mất Chương đang viết.
+- **Thêm ngoài Bảng ca** Lượt thêm mục gửi lại muộn, sau khi tác giả đã bỏ mục, không hiện mục trở lại.
+- **Kiểm** Bộ đầy đủ đạt trên cây đã lấy `main`, trừ ba ca `p_c13` về tệp chỉ đọc do chạy bằng root; người dùng thường thì đạt 8/8. Bảng ca, bộ thử và lỗi gài ở thân PR #1113. Không có ca Người kiểm.
+- **Chạm ngoài phạm vi** `m01_idea/tests/m17.rs`: chỉ thêm bộ thử ca 15.
+- **Cần biết khi gộp** Kho có bài thì **mọi lượt sao lưu của Truyện hay Thư viện chứa hồ sơ đó bị từ chối** tới khi có [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md). Chưa có lệnh nào tạo bài nên tác giả chưa gặp. Dấu thay đổi của hồ sơ Dùng chung đổi công thức, nên Truyện dùng hồ sơ đó sao lưu lại một lần. [P-M94](P-M94-dua-y-tuong-vao-wiki.md) cũng thêm migration: PR này dùng `0004`, bên gộp sau đổi số.
+- **Còn mở** P-K08 mở sao lưu và sao chép, [P-K09](P-K09-gop-ho-so-co-bai-viet.md) mở gộp.
+- **Tiêu hao** Một phiên tự động, không đo được % hạn mức.
+
+**Câu hỏi cho TL**
+
+1. N5 đưa mọi Doc vào chỉ mục, nên chữ trong bài có thể ra ở tìm trong bản văn dưới dạng Doc không tên (đọc mã, chưa chạy thử). Đã tra: Miền hỗ trợ của phiếu để việc tìm chữ trong bài ra ngoài; P-K08 không nói. Có cần phiếu N5 bỏ Doc `body` khỏi tìm trong bản văn không?
+2. Mục đang ẩn vẫn tạo được bài, vì phiếu chỉ cấm mục chưa thêm. Đúng ý không?
+3. Dời mục lớn đếm vị trí cả mục đang ẩn, giống mục nhỏ hiện nay. Màn chỉ hiện mục không ẩn thì phải tự đổi vị trí.

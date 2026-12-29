@@ -101,7 +101,7 @@ pub(in crate::modules::m02_wiki) fn section_bodies(
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-/// Chặn thao tác chưa mang được bài theo hồ sơ (P-K08). Còn bài thì trả `conflict.state`.
+/// Chặn thao tác chưa mang được bài theo hồ sơ: sao chép (P-K08), gộp (P-K09). Còn bài thì trả `conflict.state`.
 pub(in crate::modules::m02_wiki) fn require_no_bodies(
     conn: &Connection,
     profile_id: Uuid,

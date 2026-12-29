@@ -51,7 +51,7 @@ struct MergeLog {
 
 /// Gộp đích `ref` trong một giao dịch và dùng `op_id` làm ID nhật ký chống lặp.
 /// Tự gộp trả `input.invalid`; hồ sơ đã gộp hoặc khác phạm vi trả `conflict.state`.
-/// Nguồn có bài viết cũng trả `conflict.state` tới khi có P-K08.
+/// Nguồn có bài viết cũng trả `conflict.state` tới khi có P-K09.
 pub fn merge_profiles(
     vault: &Vault,
     op_id: OpId,
