@@ -4,17 +4,17 @@
 - **Ảnh hưởng đến** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md), [P-E44](P-E44-noi-wiki-x-timeline.md): ô chọn mốc theo cảnh.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 7 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md) (đường đọc có giao dịch); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md)
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E65`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E65`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/timeline.rs` | dòng 1–139 | 1–139 | 320 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 125–143 | 125–143 | 606 |
+| 1 | `src-tauri/src/timeline.rs` | dòng 1–142 | 1–142 | 327 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 126–144 | 126–144 | 606 |
 | 3 | `docs/phat-trien/hop-dong/doc/timeline.v1.toml` | dòng 1–29 | 1–29 | 220 |
 
 ## Mục tiêu

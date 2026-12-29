@@ -23,6 +23,8 @@
     value: string;
     onchange?: (value: string) => void;
     disabled?: boolean;
+    // `field`: nhãn nằm ngoài nút, nút chỉ hiện giá trị và mang viền điều khiển (B5 «Trong», phiếu P-E13).
+    variant?: "labelled" | "field";
   }
 
   let {
@@ -31,6 +33,7 @@
     value = $bindable(),
     onchange,
     disabled = false,
+    variant = "labelled",
   }: Props = $props();
 
   const id = $props.id();
@@ -161,6 +164,7 @@
   bind:this={trigger}
   type="button"
   class="trigger"
+  class:field={variant === "field"}
   role="combobox"
   aria-label={label}
   aria-haspopup="listbox"
@@ -173,7 +177,9 @@
   onclick={() => (open ? close() : void show())}
   onkeydown={onTriggerKeydown}
 >
-  <span class="label">{t("ui.overlay.dropdown.label", { label })}</span>
+  {#if variant === "labelled"}
+    <span class="label">{t("ui.overlay.dropdown.label", { label })}</span>
+  {/if}
   <span class="value">
     {selected ? selected.label : t("ui.overlay.dropdown.none")}
   </span>
@@ -243,11 +249,19 @@
     padding: 0 var(--space-3);
     background: var(--color-paper);
     color: var(--color-text);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     font: inherit;
     font-size: var(--font-size-secondary);
     cursor: pointer;
+  }
+
+  .field {
+    border-color: var(--color-control-line);
+  }
+
+  .field .value {
+    font-weight: var(--font-weight-regular);
   }
 
   .trigger:focus-visible {
@@ -257,6 +271,7 @@
 
   .trigger:disabled {
     color: var(--color-text-muted);
+    border-color: var(--color-line);
     cursor: default;
   }
 

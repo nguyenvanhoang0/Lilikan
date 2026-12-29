@@ -5,11 +5,11 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh».
 
 - **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md), [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md); **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
+- **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A99`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A99`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 155–245 | 155–245 | 307 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 28–75 | 28–75 | 177 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/parts/splitting.rs` | dòng 1–75 | 1–75 | 287 |
-| 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–46 | 1–46 | 224 |
+| 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–76 | 1–76 | 362 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–85 | 34–85 | 287 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 103–126 | 103–126 | 133 |
 | 9 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 851–851 | 851–851 | 81 |

@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: có ở bản đầu, một mức; trả lời câu 2 của [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-08. ED-06 xếp P0.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1201); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1258 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1201); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E87`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**13 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E87`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,10 +17,15 @@
 | 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 58–62 | 58–62 | 140 |
 | 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | dòng 14–22 | 14–22 | 100 |
 | 4 | `docs/thiet-ke/van-ban/Ke-thua-Altair.md` | dòng 80–88 | 80–88 | 107 |
-| 5 | `app/src/app/App.svelte` | dòng 1250–1290 | 1250–1290 | 63 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1236–1318 | 1236–1318 | 159 |
+| 5 | `app/src/app/App.svelte` | dòng 1285–1325 | 1285–1325 | 63 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1239–1321 | 1239–1321 | 159 |
 | 7 | `app/src/app/StudioStatus.svelte` | dòng 185–227 | 185–227 | 102 |
 | 8 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–118 | 1–118 | 433 |
+| 9 | `app/src/app/App.svelte` | dòng 1654–1788 | 1654–1788 | 366 |
+| 10 | `app/src/app/DocPane.svelte` | dòng 588–611 | 588–611 | 55 |
+| 11 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 171–275 | 171–275 | 208 |
+| 12 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 197–245 | 197–245 | 120 |
+| 13 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 411–460 | 411–460 | 235 |
 
 ## Mục tiêu
 
@@ -28,7 +33,7 @@
 
 ## Bất biến
 
-1. **Vào, ra không đụng bản văn:** con trỏ, vùng chọn, chữ đang ghép, Hoàn tác, chữ chưa lưu còn nguyên; dòng có con trỏ đứng yên trên màn hình, lệch không quá một dòng.
+1. **Vào, ra không đụng bản văn:** con trỏ, vùng chọn, chữ đang ghép, Hoàn tác, chữ chưa lưu còn nguyên; dòng có con trỏ đứng yên trên màn hình, lệch không quá một dòng. Ở đầu Chương không bù được bằng cuộn (đo: lệch 126 px): chừa khoảng trống tạm ở đầu trang giấy, bỏ khi tác giả cuộn qua hoặc thoát.
 2. **Trạng thái lưu và lỗi lưu luôn thấy** (Hệ thiết kế). Lỗi hiện ở đầu vùng viết, có «Thử lại».
 3. **Luôn có lối ra** bằng chuột và bằng phím, thấy được trên màn hình.
 4. Tab, bố cục, khung, cột công cụ chỉ bị cất, không bị gỡ: ra là về đúng như trước.
@@ -37,11 +42,11 @@
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu, vào bằng F11, bằng Bảng lệnh, bằng ⋯ tài liệu | như Mục tiêu |
+| 1 | Ca ở Mục tiêu, vào bằng F11, bằng Bảng lệnh, bằng ⋯ tài liệu | như Mục tiêu; vào bằng ⋯ xong gõ được ngay |
 | 2 | Đang hai khung, khung phụ đang sửa | chỉ còn khung đang sửa; ra thì đủ hai khung, đúng tỷ lệ |
 | 3 | Đang ghép Telex «tieens» rồi nhấn F11; nhấn Esc khi đang ghép | chữ không mất; Esc phục vụ bộ gõ trước |
 | 4 | Esc khi đang mở menu, thanh Tìm, hộp | đóng thứ đó trước; Esc lần nữa mới ra |
-| 5 | Lưu lỗi khi đang Tập trung | dải lỗi hiện, gõ tiếp được; Thử lại xong focus về vùng viết |
+| 5 | Lưu lỗi khi đang Tập trung, kể cả đứng ở cuối Chương dài | dải lỗi hiện, gõ tiếp được; Thử lại xong focus về vùng viết |
 | 6 | Đưa chuột lên mép trên 4 px, hoặc nhấn Alt | dải khung trượt xuống đè lên giấy, dùng được ba nút cửa sổ; rời 1,2 giây thì ẩn. Bài không nhảy |
 | 7 | Mở Tìm kiếm, Mở nhanh sang Chương khác, đổi trang, Alt+F4 | mở Chương khác vẫn Tập trung; rời Soạn thảo thì ra; đóng cửa sổ qua cổng như nay |
 | 8 | Thông báo Hoàn tác, thẻ việc nền, hộp hỏi | hiện như thường, không bị cất |
@@ -50,11 +55,18 @@
 
 ## Phạm vi sửa
 
-`app/src/app/` (`App.svelte`, `TitleBar.svelte`, `StudioPage.svelte`, `StudioStatus.svelte`), `app/src/lib/features/command-palette/`, `studio-tabs/`, `tool-rail/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/app/` (`App.svelte`, `TitleBar.svelte`, `StudioPage.svelte`, `StudioStatus.svelte`, `DocPane.svelte`), `app/src/lib/features/resume/StatusBar.svelte`, `app/src/lib/features/command-palette/`, `studio-tabs/`, `tool-rail/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 
-- Một cờ ở vỏ app; các phần cần cất tự ẩn bằng CSS, không gỡ khỏi trang, và không nhận focus khi đang ẩn (`inert`).
+- Một cờ ở vỏ app; các phần cần cất tự ẩn bằng CSS, không gỡ khỏi trang, và không nhận focus khi đang ẩn (`inert`). Cất thanh điều hướng thì đổi cả cột lưới của vỏ: để nguyên lưới thì vùng viết còn 0 px.
+- **Giữ dòng** tính theo tọa độ con trỏ sau khi bố cục ổn định, không cộng trừ chiều cao thanh. Kho chỉ đọc không có con trỏ thì giữ dòng đầu tiên đang thấy.
+- **Dòng lỗi lưu** do [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) ghim ở đầu vùng viết; phiếu này dùng lại và thêm «Thử lại».
+- **Phím của tab:** đổi tab và mở Chương vẫn chạy, giữ Tập trung; Ctrl+T, Ctrl+\ thoát Tập trung rồi mới chạy; Ctrl+W như nay. F6 bỏ qua vùng `inert`.
+- Tab đang mở là một màn (Timeline, Wiki): F11 không làm gì, lệnh ẩn.
+- **Dòng ở chân** luôn có số tiếng, trạng thái lưu, lỗi sao lưu nếu có, nút Thoát; các mục khác và nút chọn mục ẩn; không đổi lựa chọn đã lưu.
+- **Esc:** thanh nổi, rồi thanh Tìm, rồi mới thoát; xét trạng thái đang mở, không dựa vào thứ tự gắn bộ nghe.
+- Bảng lệnh: «Tập trung» chỉ hiện khi chưa Tập trung, «Bình thường» chỉ hiện khi đang.
 - **Một mức:** Bảng lệnh nối `writing_mode.focus_1` thành «Tập trung» và `writing_mode.normal`; «Đơn giản», «Tập trung 2» chưa nối nên không hiện. Phím lấy từ `focus_mode` ở bảng phím tắt.
 - Trang giấy giữ bề rộng cột chữ như thường, canh giữa. Thanh định dạng giữ như thường.
 - Cửa sổ giữ nguyên cỡ: không chuyển toàn màn hình của hệ điều hành.

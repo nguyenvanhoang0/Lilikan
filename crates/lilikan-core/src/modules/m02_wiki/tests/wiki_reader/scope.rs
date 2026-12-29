@@ -196,7 +196,7 @@ fn unlink_uses() {
     }
     visible(&c, "Hà", H, true);
     c.execute(
-        "UPDATE wiki_text_links SET confirm_code='rejected' WHERE profile_id=?1",
+        "UPDATE wiki_text_links SET confirm_code='rejected', profile_id=NULL WHERE profile_id=?1",
         [X.as_bytes()],
     )
     .unwrap();

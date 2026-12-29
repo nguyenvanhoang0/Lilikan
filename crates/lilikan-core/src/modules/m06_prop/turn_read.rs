@@ -2,6 +2,10 @@
 use super::*;
 use std::collections::HashMap;
 
+/// Mã mất chỗ đứng theo `[m06.prop] orphan_code`.
+pub(super) const ORPHAN_CODES: [&str; 4] =
+    ["none", "scene_deleted", "scene_moved", "chapter_archived"];
+
 /// Thứ hạng Chương rồi chỉ số đơn vị kể.
 pub(super) type Position = (usize, u64);
 
@@ -130,10 +134,7 @@ fn read_turns(
         let implied = recorded(optional(12)?, 13, 14)?;
         // P-M70 bỏ CHECK liệt kê để tập mã có thể tăng theo danh mục.
         let orphan: String = r.get(16)?;
-        if !matches!(
-            orphan.as_str(),
-            "none" | "chapter_archived" | "scene_deleted" | "scene_moved"
-        ) {
+        if !ORPHAN_CODES.contains(&orphan.as_str()) {
             return Err(AppError::new("db.integrity"));
         }
         let mut turn = Turn {

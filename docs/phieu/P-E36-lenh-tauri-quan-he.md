@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Quan hệ.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 8, 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Mã lý do `not_learned` nhận từ PR #1071 (TL 29/12). TL sửa theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171) 29/12. TL sửa theo mô phỏng [#1191](https://github.com/nguyenvanhoang0/Lilikan/pull/1191) 29/12.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 8, 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Mã lý do `not_learned` nhận từ PR #1071 (TL 29/12). TL sửa theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171) 29/12. TL sửa theo mô phỏng [#1191](https://github.com/nguyenvanhoang0/Lilikan/pull/1191) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-48.
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1191 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md) ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M52](P-M52-go-quan-he-va-loai-quan-he.md), [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md), [P-M54](P-M54-thang-cap-bac.md) đã gộp); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md)
+- **Cần có trước** [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md), [P-M84](P-M84-codec-goi-quan-he.md) ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M52](P-M52-go-quan-he-va-loai-quan-he.md), [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md), [P-M54](P-M54-thang-cap-bac.md) đã gộp); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md)
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/wiki.rs` | dòng 1–90 | 1–90 | 211 |
+| 1 | `src-tauri/src/wiki.rs` | dòng 1–99 | 1–99 | 231 |
 | 2 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 55–110 | 55–110 | 234 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/mod.rs` | dòng 17–104 | 17–104 | 312 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 16–56 | 16–56 | 143 |
@@ -24,9 +24,9 @@
 | 9 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 176–258 | 176–258 | 263 |
 | 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 19–319 | 19–319 | 998 |
 | 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–37 | 34–37 | 97 |
-| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 42–58 | 42–58 | 45 |
-| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 340–350 | 340–350 | 26 |
-| 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 102–114 | 102–114 | 39 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 45–61 | 45–61 | 45 |
+| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 343–353 | 343–353 | 26 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 108–120 | 108–120 | 39 |
 
 ## Mục tiêu
 
@@ -48,7 +48,7 @@ Cửa sổ thật gọi lệnh thêm «Lão Lục là sư phụ của Hạnh», 
 - Tắt Quan hệ: lệnh đọc quan hệ và loại vẫn đọc; `contract.provider_off` chỉ khi Wiki tắt. Không đổi `relations_of`: hợp đồng đọc vẫn báo `contract.provider_off` khi tắt Quan hệ.
 - `rel_update` nhận `seen` gồm biến thể, ghi chú, quan trọng; `rel_spans_set` nhận `seen` là tập khoảng. Hiện trạng đã bằng giá trị gửi lên: thành công; khác `seen`: `conflict.stale`.
 - Đọc dựng sẵn: `rel_family_get`, `rel_kinship_get`, `rel_place_tree`, `rel_occupants_list`.
-- Nơi chốn và người ở đó nhận mốc là Chương hoặc trống; **gia đình và xưng hô không theo mốc** (ngoài miền của [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md)). Mọi lệnh trả kèm **tên** hồ sơ. `rel_family_get` trả mỗi cạnh kèm hai đầu hiện hành, là cha mẹ hay vợ chồng, nuôi, đã kết thúc, để màn vẽ được cây; xưng hô truyền «chưa biết» thứ bậc tuổi tới khi có Lịch.
+- Nơi chốn, người ở đó, **gia đình và xưng hô** nhận mốc là Chương hoặc trống ([P-G05](P-G05-quan-he-gia-dinh-theo-moc.md)). Mọi lệnh trả kèm **tên** hồ sơ. `rel_family_get` trả mỗi cạnh kèm hai đầu hiện hành, là cha mẹ hay vợ chồng, nuôi, đã kết thúc, để màn vẽ được cây; xưng hô truyền «chưa biết» thứ bậc tuổi tới khi có Lịch.
 - `docs/phat-trien/hop-dong/loi.toml`: mô tả `conflict.stale` thêm «quan hệ đã đổi» (phiếu cho phép).
 - Cấp bậc và kỹ năng ở [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md).
 - Tên hai đầu trả kèm ID hiện hành sau gộp, để màn không phải gọi thêm.

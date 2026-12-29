@@ -4,11 +4,14 @@
      trang (tải lại một tuyến) thì giữ trang đó. Vỏ giữ lượt tạo bản thảo của mọi màn và phím Ctrl+N (P-B59). -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
-  import { sendPendingProgress } from "../lib/workspace/pending-progress";
+  import {
+    hasPendingSaves,
+    sendPendingSaves,
+  } from "../lib/workspace/pending-saves";
   import { provideCommands } from "../lib/bridge/app-commands";
   import { createScopeFeatures } from "../lib/bridge/scope-features";
   import type { BackupSample } from "../lib/bridge/backup-commands";
-  import { isTauri } from "../lib/bridge/runtime";
+  import { destroyWindow, isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
   import { backupError } from "../lib/features/settings/backup-text";
   import {
@@ -73,15 +76,19 @@
   import LoadingState from "../lib/ui/basic/LoadingState.svelte";
   import { finishTitleEdits } from "../lib/ui/basic/title-edits";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
+  import { tabbables } from "../lib/ui/overlay/keyboard";
   import {
     isStartupLibrary,
     markReady,
     type StartupScreen,
   } from "../lib/workspace/diagnostics";
   import {
+    cancelWindowClose,
+    discardScreensAndClose,
     endActiveSession,
     findStartupResume,
     isWindowClosing,
+    onScreensAsked,
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import IncidentBanner from "./IncidentBanner.svelte";
@@ -887,7 +894,15 @@
     draftError = null;
   }
 
-  // Rời Studio đi qua cổng kết phiên: lưu xong mới đổi tuyến; lưu lỗi thì ở lại Doc và trả địa chỉ cũ.
+  // Các màn đã đăng ký lưu trước, phiên viết khép sau cùng (P-E60, bất biến 4).
+  async function leaveScreen(): Promise<boolean> {
+    if (hasPendingSaves() && (await sendPendingSaves()) !== "done")
+      return false;
+    return route.page === "studio" ? endActiveSession() : true;
+  }
+
+  // Rời Studio đi qua cổng kết phiên, rời màn khác đi qua cổng lưu chung: lưu xong mới đổi tuyến; lưu lỗi thì ở lại và
+  // trả địa chỉ cũ. Không màn nào đăng ký thì đổi ngay trong cùng lượt.
   // Cửa sổ đang đóng thì không nhận điều hướng nào (17 §5.2, bất biến 7).
   function followHash(event: HashChangeEvent) {
     const { hash } = new URL(event.newURL);
@@ -902,24 +917,43 @@
       replaceRoute(route, trail);
       return;
     }
-    if (
-      route.page !== "studio" &&
-      !(route.page === "feature" && route.id === "progress")
-    ) {
+    if (route.page !== "studio" && !hasPendingSaves()) {
       show(next);
       return;
     }
     const waiting = leavingTo !== null;
     leavingTo = next;
     if (waiting) return;
-    void (
-      route.page === "feature" ? sendPendingProgress() : endActiveSession()
-    ).then((ended) => {
+    void leaveScreen().then((ended) => {
       const target = leavingTo;
       leavingTo = null;
       if (ended && target !== null && !isWindowClosing()) show(target);
       else replaceRoute(route, trail);
     });
+  }
+
+  // Hộp hỏi chung khi đóng cửa sổ mà một màn ngoài Soạn thảo vẫn chưa lưu được (P-E60, bất biến 3).
+  // Hộp chỉ dựng từ lần hỏi đầu; sau đó giữ lại để khi đóng còn trả focus về ô đang gõ.
+  let dropDialogNeeded = $state(false);
+  let askingToDrop = $state(false);
+  let dropDescription = $state<HTMLParagraphElement>();
+
+  // Hộp đang mở thì yêu cầu đóng mới chỉ đưa focus về hộp, như hộp của Soạn thảo.
+  function askToDrop() {
+    const dialog = dropDescription?.closest("dialog");
+    if (!askingToDrop) dropDialogNeeded = askingToDrop = true;
+    else if (dialog && !dialog.contains(dialog.ownerDocument.activeElement))
+      (tabbables(dialog)[0] ?? dialog).focus();
+  }
+
+  function stayOpen() {
+    askingToDrop = false;
+    cancelWindowClose();
+  }
+
+  async function dropAndClose() {
+    askingToDrop = false;
+    if (await discardScreensAndClose()) await destroyWindow();
   }
 
   // Điểm Viết tiếp cấp không gian: có điểm thì vào Studio, đọc được mà không có điểm thì ở Thư viện, đọc lỗi thì
@@ -1048,7 +1082,7 @@
     action: symbol,
     landing: VaultLanding,
   ) {
-    if (!(await sendPendingProgress())) return;
+    if ((await sendPendingSaves()) !== "done") return;
     lastOpen = { request: req, landing };
     phase = "opening";
     startError = null;
@@ -1203,6 +1237,7 @@
       () => undefined,
     );
     void start();
+    return onScreensAsked(askToDrop);
   });
 </script>
 
@@ -1372,6 +1407,24 @@
         variant="primary"
         label={t("library.move.ask_now")}
         onclick={() => askAnswered(true)}
+      />
+    {/snippet}
+  </Dialog>
+{/if}
+
+{#if dropDialogNeeded}
+  <Dialog
+    bind:open={askingToDrop}
+    title={t("studio.close.title")}
+    oncancel={stayOpen}
+  >
+    <p bind:this={dropDescription}>{t("studio.close.description")}</p>
+    {#snippet footer()}
+      <!-- Ở lại đứng trước để focus đầu tiên không rơi vào nút bỏ chữ (A11 §3). -->
+      <Button label={t("studio.close.stay")} onclick={stayOpen} />
+      <Button
+        label={t("studio.close.discard")}
+        onclick={() => void dropAndClose()}
       />
     {/snippet}
   </Dialog>

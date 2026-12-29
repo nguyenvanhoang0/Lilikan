@@ -33,7 +33,7 @@ impl ClosingKind {
         }
     }
 
-    fn from_code(code: &str) -> Result<Self, AppError> {
+    pub(super) fn from_code(code: &str) -> Result<Self, AppError> {
         Self::ALL
             .into_iter()
             .find(|kind| kind.code() == code)

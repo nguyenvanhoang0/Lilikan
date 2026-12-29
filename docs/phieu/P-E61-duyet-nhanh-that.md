@@ -10,13 +10,13 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E61`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E61`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/idea-capture/IdeaTriage.svelte` | dòng 1–165 | 1–165 | 474 |
 | 2 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–60 | 1–60 | 264 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 21–85 | 21–85 | 241 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 21–95 | 21–95 | 297 |
 | 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 147–176 | 147–176 | 249 |
 | 5 | `docs/phieu/P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md` | dòng 44–56 | 44–56 | 384 |
 

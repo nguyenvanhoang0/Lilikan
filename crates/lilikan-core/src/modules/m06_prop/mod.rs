@@ -93,6 +93,9 @@ pub use reader::PropositionReader;
 mod merge;
 pub use merge::PropositionMerge;
 
+mod package;
+pub use package::PropositionPackageCodec;
+
 mod turn_types;
 use turn_types::ReactionRule;
 pub use turn_types::{

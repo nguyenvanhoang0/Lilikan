@@ -104,7 +104,7 @@
   .details {
     min-block-size: var(--control-height);
     padding-inline: var(--space-4);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: transparent;
     color: inherit;
