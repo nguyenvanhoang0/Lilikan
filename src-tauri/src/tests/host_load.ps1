@@ -14,6 +14,20 @@ function Read-Processes {
     $rows
 }
 
+# Tên `svchost` không cho biết dịch vụ nào đang chạy, nên ghép thêm tên dịch vụ theo mã tiến trình.
+$services = @{}
+function Get-Label($row) {
+    if ($row.name -notlike 'svchost*') { return $row.name }
+    if (-not $services.ContainsKey($row.pid)) {
+        foreach ($group in Get-CimInstance Win32_Service -Filter 'ProcessId > 0' | Group-Object ProcessId) {
+            $services[[int]$group.Name] = $group.Group.Name -join ','
+        }
+        # Dịch vụ đã dừng trước khi hỏi thì không còn tên; ghi trống để không hỏi lại mỗi mẫu.
+        if (-not $services.ContainsKey($row.pid)) { $services[$row.pid] = '' }
+    }
+    "svchost($($row.pid):$($services[$row.pid]))"
+}
+
 $before = Read-Processes
 while ($true) {
     Start-Sleep -Seconds $IntervalSeconds
@@ -24,6 +38,7 @@ while ($true) {
             if (-not $old) { continue }
             [pscustomobject]@{
                 name   = $now[$key].Name
+                pid    = [int]$now[$key].IDProcess
                 cpu_ms = [math]::Round(($now[$key].PercentProcessorTime - $old.PercentProcessorTime) / 1e4)
                 io_kb  = [math]::Round(($now[$key].IODataBytesPersec - $old.IODataBytesPersec) / 1kb)
             }
@@ -38,8 +53,8 @@ while ($true) {
             idle_ms      = ($deltas | Where-Object name -eq 'Idle').cpu_ms
             disk_queue   = $disk.CurrentDiskQueueLength
             available_mb = $memory.AvailableMBytes
-            top_cpu      = @($busy | Sort-Object cpu_ms -Descending | Select-Object -First 6 name, cpu_ms)
-            top_io       = @($busy | Sort-Object io_kb -Descending | Select-Object -First 4 name, io_kb)
+            top_cpu      = @($busy | Sort-Object cpu_ms -Descending | Select-Object -First 6 @{ n = 'name'; e = { Get-Label $_ } }, cpu_ms)
+            top_io       = @($busy | Sort-Object io_kb -Descending | Select-Object -First 4 @{ n = 'name'; e = { Get-Label $_ } }, io_kb)
         } | ConvertTo-Json -Compress -Depth 4 | Add-Content -Path $Output
     }
     catch {
