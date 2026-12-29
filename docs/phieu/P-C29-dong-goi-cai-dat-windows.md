@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** phát hành.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1145](https://github.com/nguyenvanhoang0/Lilikan/pull/1145) 29/12.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1145](https://github.com/nguyenvanhoang0/Lilikan/pull/1145) 29/12. Chủ dự án chốt 29/12 16:04: bản thử chưa ký số, chưa tự cập nhật.
 
 - **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1145 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-E67](P-E67-phien-ban-o-tro-giup.md)
@@ -50,7 +50,7 @@ Người thử tải một tệp cài, cài trên Windows chưa có WebView2 và
 - Cài theo người dùng, không đòi quyền quản trị; **kèm sẵn trình cài WebView2 ngoại tuyến** (quyết định 11/12, thay `downloadBootstrapper` ở 12; bộ cài nặng thêm khoảng 127 MB).
 - Phiên bản lấy từ một chỗ, commit đưa vào bản dựng. Phần hiện ở Trợ giúp: [P-E67](P-E67-phien-ban-o-tro-giup.md). Tài liệu cài chỉ thư mục dữ liệu cho người muốn xóa sạch.
 - Cài đè bản mới giữ kho và cấu hình; bản cũ mở kho đã nâng cấp thì báo đúng, không ghi.
-- **Bản thử chưa ký số, chưa tự cập nhật** (TL đề xuất 29/12, chờ chủ dự án): trang tải nói rõ cảnh báo của Windows; ký trước khi phát hành công khai (12).
+- **Bản thử chưa ký số, chưa tự cập nhật** (chủ dự án chốt 29/12 16:04): trang tải nói rõ cảnh báo của Windows; ký trước khi phát hành công khai (12).
 
 ## Miền hỗ trợ
 
