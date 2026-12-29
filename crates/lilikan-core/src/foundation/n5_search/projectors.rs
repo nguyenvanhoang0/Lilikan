@@ -112,8 +112,14 @@ impl SearchProjectors {
         source: &Connection,
         events: &[CoreEvent],
         meta: &IndexMeta,
+        cancel: &std::sync::atomic::AtomicBool,
     ) -> Result<(), AppError> {
-        let updates = project_events(source, self.registered.iter().map(Box::as_ref), events)?;
+        let updates = project_events(
+            source,
+            self.registered.iter().map(Box::as_ref),
+            events,
+            cancel,
+        )?;
         if updates.is_empty() {
             return Ok(());
         }
@@ -126,7 +132,14 @@ impl SearchProjectors {
                     AppError::new("conflict.state").with_detail("Search generation changed")
                 );
             }
-            write_updates(index, meta.generation, updates)
+            write_updates(index, meta.generation, updates)?;
+            #[cfg(test)]
+            super::tests::before_commit();
+            // Trả lỗi khi giao dịch còn mở để N1 bỏ cả dòng nguồn và FTS.
+            if cancel.load(std::sync::atomic::Ordering::Acquire) {
+                return Err(AppError::new("op.cancelled"));
+            }
+            Ok(())
         })
     }
 
@@ -171,18 +184,24 @@ fn project_events<'a>(
     source: &Connection,
     projectors: impl Iterator<Item = &'a dyn SearchProjector>,
     events: &[CoreEvent],
+    cancel: &std::sync::atomic::AtomicBool,
 ) -> Result<Vec<ProjectionUpdate<'a>>, AppError> {
     let mut updates = Vec::new();
     for projector in projectors {
         let mut targets = BTreeSet::new();
-        for event in events
-            .iter()
-            .filter(|event| projector.event_kinds().contains(&event.event_kind.as_str()))
-        {
+        for event in events {
+            if cancel.load(std::sync::atomic::Ordering::Acquire) {
+                return Err(AppError::new("op.cancelled"));
+            }
+            if !projector.event_kinds().contains(&event.event_kind.as_str()) {
+                continue;
+            }
             let affected = projector
                 .targets(source, event)
                 .map_err(|error| projector_error(projector, error))?;
             targets.extend(affected);
+            #[cfg(test)]
+            super::tests::after_event();
         }
         for target in targets {
             let projection = projector

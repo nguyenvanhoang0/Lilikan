@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** [P-B29](P-B29-noi-man-tim-lenh-that.md) (#397), đường đóng phiên trong `src-tauri/src/state.rs`, [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md), nhóm ca b17, b33 (P-B52).
 - **Bản sửa của** [P-B29](P-B29-noi-man-tim-lenh-that.md). Tách theo Dừng vá vòng 3 của #397 (19/12 16:14): worker mới do phiên giữ, khi đóng thì hủy, đóng kênh đánh thức và chờ luồng có thể giữ `Vault`, tức là đổi đường đóng phiên; quy tắc tạm `duyet-pr.md` §1 không áp được. Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#443](https://github.com/nguyenvanhoang0/Lilikan/pull/443), chủ dự án đồng ý 08:46. Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md) gộp 20/12 #466, [P-B29](P-B29-noi-man-tim-lenh-that.md) gộp 20/12 #397); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B54`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B54`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-A41-mo-lai-kho-ngay-sau-khi-dong.md` | Bất biến | 28–34 | 129 |
 | 2 | `docs/phieu/P-C11-cap-nhat-fts5-sau-khi-ghi.md` | Bất biến | 25–37 | 490 |
-| 3 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–16 | 428 |
+| 3 | `docs/quy-trinh/duyet-pr.md` | 1. Máy kiểm | 9–26 | 766 |
 
 ## Mục tiêu
 
@@ -23,7 +23,7 @@ Tác giả ghi Chương rồi tìm ngay: chỉ mục bắt kịp sau commit nh�
 
 ## Bất biến
 
-1. Worker là của phiên; mỗi lượt bắt kịp giữ `Vault` chỉ trong lượt đó. Đóng phiên: đặt cờ hủy, đóng kênh, chờ luồng có hạn; không ghi vào kho sau khi phiên đã đóng. Mỗi lô kiểm cờ hủy ngay trước commit; thấy cờ thì rollback lô đó. `close()` của worker không trả trước khi luồng đã nhả `Vault`, kể cả khi vượt `cho_dong_worker_tim` (hạn này chỉ là lúc dừng nhận lô mới; hạn cứng vẫn là hạn đóng phiên của ca b33; sửa 20/12 19:26).
+1. Worker là của phiên; mỗi lượt bắt kịp giữ `Vault` chỉ trong lượt đó. Đóng kênh đánh thức và không ghi sau khi đóng. Kiểm cờ cả giữa các sự kiện trong lô. Đóng phiên đặt cờ hủy ngay; lô đang chạy rollback ở lần kiểm cờ trước commit. `cho_dong_worker_tim` chỉ là mốc ghi chẩn đoán «worker đóng chậm»; `close()` vẫn chờ tới khi luồng nhả `Vault`, trong hạn đóng của ca b33.
 2. Hạn đóng phiên và hạn mở lại giữ nguyên như các ca b17, b33 (hạn sản phẩm không đổi); worker không làm hai nhóm ca này đỏ thêm.
 3. `search_status` vẫn là lệnh đọc, không làm tiến con trỏ. Lỗi lượt ghi vào chẩn đoán; `updating` vẫn true tới khi bắt kịp (không đổi lệnh, không sửa lõi N5; chủ dự án chọn 19/12 20:38).
 4. Phối hợp P-A41: khi drop handle cuối phải nhả khóa như P-A41 chốt.
@@ -32,22 +32,29 @@ Tác giả ghi Chương rồi tìm ngay: chỉ mục bắt kịp sau commit nh�
 
 | # | Ca | Được |
 |---|---|---|
-| 1 | Ghi rồi tìm ngay | kết quả có nội dung mới sau khi worker bắt kịp. Người kiểm: tìm có dấu và không dấu trên Chương thật (chuyển từ P-B29) |
+| 1 | Ghi rồi tìm ngay | kết quả có nội dung mới sau khi worker bắt kịp. Người kiểm: tìm có dấu và không dấu trên Chương thật (chờ người kiểm) (chuyển từ P-B29) |
 | 2 | Đóng kho khi worker đang chạy | kết thúc hoặc hủy, nhả khóa trong hạn b33 |
 | 3 | Đóng rồi mở lại ngay cùng tiến trình | mở được |
 | 4 | Tiến trình khác mở khi phiên còn | `vault.locked` (hồi quy b17) |
 | 5 | Lượt bắt kịp lỗi một lần | có dòng chẩn đoán; `updating` vẫn true; lần ghi sau đánh thức lại và bắt kịp |
 | 6 | 30 lượt CI Windows nhóm b17, b33 | không đỏ thêm so với main |
-| 7 | Lô giả chậm hơn `cho_dong_worker_tim` (hook chờ trước commit trong bộ thử), đóng phiên khi lô đang chạy | lô rollback, không có commit sau khi đóng, con trỏ chỉ mục không tiến; nhả khóa trong hạn b33 |
+| 7 | Lô giả chậm hơn `cho_dong_worker_tim` (hook chờ trước commit trong bộ thử), đóng phiên khi lô đang chạy | hủy ngay, lô rollback, không commit sau khi bắt đầu đóng, con trỏ đứng yên. `close()` chờ worker nhả `Vault`, mở lại ngay được. In thời gian nhả khóa, [P-A77 ca 9](P-A77-dong-kho-nhanh-tren-windows.md) kiểm hạn 900 ms |
+| 7b | Hủy giữa hai sự kiện trong lô | không xử lý sự kiện tiếp theo, con trỏ không tiến |
 | 8 | `close()` trả rồi mở lại kho ngay trong cùng luồng | mở được, không `vault.locked` |
 
 ## Phạm vi sửa
 
-`src-tauri/src/search/` (worker), `src-tauri/src/state.rs` (chỗ phiên giữ và đóng worker; được nhả mutex phiên trước khi gọi `close()` của journal và worker), điểm đánh thức sau commit (`src-tauri/src/editor.rs`, một dòng ở `vault.rs`, `library.rs`), bộ thử adapter. Mã worker cũ ở commit `4e2537a` (`src-tauri/src/search/worker.rs`, Nam gỡ khỏi #397) dùng làm điểm xuất phát.
+Theo [quyết định 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8137309926), `src-tauri/src/tests.rs` đóng kho khi hủy Harness để worker dừng trước khi dọn thư mục thử.
+
+Theo [quyết định 23/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7997945922), chỉ thêm nơi báo commit có đổi dữ liệu tại `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs`. Phiên gắn và gỡ bên nhận. Thử thêm Ý tưởng, nhập gói, số vòng khi nghỉ và bản sao Vault ghi sau khi phiên đóng.
+
+Ngoại lệ [xác nhận kế hoạch #484](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7887937005): trong `crates/lilikan-core/src/foundation/n5_search/` chỉ truyền cờ hủy từ `update_batch` đến `apply_events`, kiểm giữa các sự kiện theo [quyết định 21/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7898005384) và sau khi ghi ngay trước commit Index tăng dần, thêm điểm ngắt và bộ thử tại biên đó. Giữ nguyên API công khai.
+
+`src-tauri/src/search/` (worker), `src-tauri/src/state.rs` (chỗ phiên giữ và đóng worker; được nhả mutex phiên trước khi gọi `close()` của journal và worker), đánh thức khi mở kho ở `vault.rs`, bộ thử adapter. Mã worker cũ ở commit `4e2537a` (`src-tauri/src/search/worker.rs`, Nam gỡ khỏi #397) dùng làm điểm xuất phát.
 
 ## Hợp đồng
 
-Không đổi lệnh. Không SQL, không nghiệp vụ ở adapter. Cỡ lô và hạn chờ đóng worker lấy từ `[tim]` (`lo_cap_nhat_chi_muc`, `cho_dong_worker_tim`, TL thêm 20/12); chạm hạn thì chỉ dừng ở biên lô. Lỗi lượt ghi qua nhật ký chẩn đoán của adapter, có hook đọc trong bộ thử cho ca 5; không chạm N6.
+Không đổi lệnh. Không SQL, không nghiệp vụ ở adapter. Cỡ lô và mốc chẩn đoán đóng chậm lấy từ `[tim]` (`lo_cap_nhat_chi_muc`, `cho_dong_worker_tim`, TL thêm 20/12). Đóng phiên đặt cờ hủy ngay; lô đang chạy rollback ở lần kiểm cờ trước commit. `cho_dong_worker_tim` chỉ là mốc ghi chẩn đoán «worker đóng chậm»; `close()` vẫn chờ tới khi luồng nhả `Vault`, trong hạn đóng của ca b33. Lỗi lượt ghi qua nhật ký chẩn đoán của adapter, có hook đọc trong bộ thử cho ca 5; không chạm N6.
 
 ## Miền hỗ trợ
 
@@ -55,18 +62,31 @@ MHT-02, MHT-05.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Worker và đường đóng phiên
-- [ ] 30 lượt Windows, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Ca đỏ theo Bảng ca
+- [x] Worker và đường đóng phiên, điểm đánh thức chung và bốn ca bổ sung
+- [x] Đo đối chứng trên nhánh riêng theo [quyết định 22/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7935780233)
+- [x] Đã đo lại 30 cặp Windows sau khi sửa Harness, ca 6 đạt và đã ghi Bàn giao
+- [x] Lấy `main` tại `59142f21`, giữ `TimelineAnchorSave` của #907 cùng worker
+- [ ] Đo `close-busy` theo [quyết định 28/12 16:21](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8145612256): sáu máy Windows, cả bộ Tauri, `main` + #380 so với thêm phiếu này
 
 ## Nghiệm thu
 
-- [ ] Tám ca của Bảng ca đạt.
+- [x] Ca 6 đạt trên 30 cặp sau #974. Giữ kết quả 30 cặp đầu tại bình luận PR.
+- [x] Ca 7 hủy ngay, rollback, con trỏ đứng yên, không commit sau khi đóng, chờ nhả kho và mở lại ngay.
+
+- [ ] Các ca trong Bảng ca đạt, gồm 7b. Riêng ca 7 chuyển phép so 900 ms sang P-A77 ca 9. Giữ hạn b33 và mốc chẩn đoán 500 ms.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
-Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi N1, N5.
+Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi N1, N5 ngoài hai ngoại lệ trên.
 
 ## Bàn giao
+
+- **Đã đọc** 12/12 mục bước bắt đầu, 5/5 tiếp tục, 3/3 phiếu, 1/1 Rust và quyết định #484 đến [TL 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8137309926). Đọc thêm mẫu PR, SO_HUU.toml để xác định phạm vi, [tim] và loi.toml để tra tham số và lỗi, workflow Kiểm và quiet-windows để đo. Xem tests/reopen.rs, incident.rs và storage/writer.rs vì ca 6–7, tests/publishing.rs, timeline.rs, wiki_defaults.rs và n5_search/index.rs để phân loại chẩn đoán.
+- **Đã xong** Phiên đăng ký nguồn một lần, nhận báo commit Workspace có đổi dữ liệu kể cả từ bản sao Vault. Đóng phiên hủy ngay, chờ worker nhả kho. Ca 7 giữ rollback, con trỏ, không commit sau khi đóng và mở lại ngay. Chuyển riêng phép so 900 ms sang P-A77 ca 9. Harness đóng kho trước khi thả app và xóa thư mục, gồm cả bộ thử phiên bản mới lấy từ main. Giữ nhánh đo cho P-A77.
+- **Kiểm** Ca giữ AppHandle đỏ trước sửa, xanh sau sửa. 39 ca tập trung, quick 6/6, fmt, Clippy, cargo test, SQLite, hợp đồng, mọi tools/check_*.py và pnpm đạt. [Chẩn đoán](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8138200278) không còn io.unreadable trong bộ đầy đủ. [Ca 6](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8138960385) đạt, từng ca 0/30 đỏ cả main 203a81c0 và nhánh 255979ed sau #974. Bộ Tauri cùng máy đạt 383 và 389 ca. Sau khi lấy main `59142f21` trên Linux, Tauri 348 ca và các bộ thử lõi đạt. Ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt khi chạy bằng người dùng thường.
+- **Còn mở** Phép đo `close-busy` đang chạy ở nhánh tạm `do/P-B54-close-busy` ([lượt 52371958940](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/52371958940)), dòng `B54_RESULT`, `B54_FAILED`, `B54_MARKS` ở bước Tóm tắt của từng job. Hai bản như nhau thì đăng số, chờ #380 vào main rồi chạy CI chính thức. Bản có phiếu này chậm hoặc đỏ hơn thì dừng, báo TL chặng bị chậm, chưa sửa mã. Không áp dụng ngoại lệ đường đóng phiên. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
+- **Tiêu hao** 7 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không có. Câu về mẫu `close-busy` TL đã trả lời 28/12 16:21.
