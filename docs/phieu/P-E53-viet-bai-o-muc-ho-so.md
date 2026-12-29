@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 07:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang soạn hồ sơ, đường rời trang của cả app.
-- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E31](P-E31-noi-trang-soan-ho-so.md) theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). **Bản đầu**: TL kiểm lại số dòng, tên hàm khi P-B95 đã vào `main`.
+- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E31](P-E31-noi-trang-soan-ho-so.md) theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). **Bản đầu**: TL kiểm lại số dòng, tên hàm khi P-B95 đã vào `main`. Nhận ca đóng cửa sổ theo mô phỏng [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E31](P-E31-noi-trang-soan-ho-so.md), [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); **Mở khóa** —
@@ -42,7 +42,7 @@
 | 5 | Lệnh tạo hết hạn chờ rồi gửi lại; lệnh tạo lỗi | một Doc; chữ còn trong ô, có Thử lại |
 | 6 | Bấm mục B rồi về A khi A đang lưu | chỉ một mục sửa được, hai bài đủ chữ |
 | 7 | Chương 12 đang mở ở Soạn thảo, sang trang hồ sơ gõ, quay lại | cả hai đủ chữ, quyền về Chương |
-| 8 | Đóng cửa sổ khi mục còn chữ chưa lưu | lưu xong mới đóng |
+| 8 | Đóng cửa sổ khi mục còn chữ chưa lưu; khi một ô trường còn chữ chưa lưu | cả hai: lưu xong mới đóng |
 | 9 | Mở hồ sơ 18 mục có bài | mở trang không chờ cả 18 bài; ghi số đo |
 | 10 | Kho chỉ đọc; hồ sơ ở Lưu trữ | đọc được, không sửa |
 
@@ -55,6 +55,8 @@
 - Đọc bài của các mục bằng `ed_doc_open`, không xin quyền, theo đích `body { context_id, doc_id }` của [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); chỉ dựng trình soạn cho mục có con trỏ, mục khác vẽ chữ tĩnh.
 - Mở để sửa bằng `DocEditor` và phiên viết sẵn có (`startWriting`, `endActiveSession`), không có đường lưu riêng. `leave-guard.ts` không dùng cho bài viết: trình duyệt không cho chặn lần Lùi thứ hai liền nhau.
 - Ca rời trang viết **trước** phần chính và phải đỏ trên mã cũ.
+- «Cách soạn» của trang hồ sơ mặc định về Bản thảo (P-E31 để tạm Điền trường).
+- Cổng đóng cửa sổ chờ cả ô trường đang gõ của trang hồ sơ, không chỉ phiên viết bài.
 - Thanh trạng thái không cộng tiếng của hồ sơ vào Truyện; nhật ký ghi riêng theo [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md).
 
 ## Miền hỗ trợ

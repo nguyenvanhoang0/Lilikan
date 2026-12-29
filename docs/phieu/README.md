@@ -315,6 +315,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục Wiki đi qua sao lưu, nhập gói, sao chép; lệnh cho màn | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N1, N10) | P-K07, P-A75, P-M88, P-C32 |
 | [P-K09](P-K09-gop-ho-so-co-bai-viet.md) | Gộp hai hồ sơ Wiki đều có bài viết, và hoàn tác | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N0) | P-K08 |
 | [P-K10](P-K10-loc-menh-de-theo-nguoi-biet.md) | Lọc danh sách mệnh đề theo người biết đúng, tin sai | D | Đợt 4 (8C) | S | Thường | — | P-M91, P-M67 |
+| [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) | Nhập gói, chọn Sao chép riêng một ý: bản sao có nội dung riêng | D | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N1) | P-A75 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |
