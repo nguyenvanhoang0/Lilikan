@@ -81,8 +81,8 @@ test.describe("a new feature folder", () => {
       "Nhóm dò",
       "Nhóm dò khác",
       "Ý tưởng",
-      "Timeline",
       "Lưu trữ",
+      "Timeline",
     ]);
     await groups(page)
       .getByRole("tab", { name: "Nhóm dò", exact: true })
@@ -244,8 +244,8 @@ test("sample views stay out of the Library", async ({ page }) => {
   await expect(groups(page).getByRole("tab")).toHaveText([
     "Bản thảo · 1",
     "Ý tưởng",
-    "Timeline",
     "Lưu trữ",
+    "Timeline",
   ]);
 });
 
