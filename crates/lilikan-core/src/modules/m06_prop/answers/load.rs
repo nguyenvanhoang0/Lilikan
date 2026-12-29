@@ -68,7 +68,7 @@ pub(super) fn read(
  JOIN objects o ON o.object_id=q.proposition_id
  WHERE o.lifecycle='active' AND o.presence='present'
  )
- SELECT s.board,s.incoming,t.turn_id,t.chapter_id,t.scene_id,t.sort,t.turn_kind,
+ SELECT s.board,s.incoming,t.turn_id,t.before_story,t.chapter_id,t.scene_id,t.sort,t.turn_kind,
  CASE WHEN s.incoming THEN t.implied_answer_id ELSE t.leans_answer_id END,
  t.answer_negated,p.role_code,p.subject_id,p.reaction_code,t.proposition_id
  FROM selected s CROSS JOIN prop_turns t ON t.turn_id=s.id
@@ -89,19 +89,19 @@ pub(super) fn read(
             let kind = if incoming {
                 TurnKind::Say
             } else {
-                TurnKind::from_code(&r.get::<_, String>(6)?)?
+                TurnKind::from_code(&r.get::<_, String>(7)?)?
             };
-            let negated = !incoming && r.get(8)?;
-            let spoken = match optional(7)? {
+            let negated = !incoming && r.get(9)?;
+            let spoken = match optional(8)? {
                 Some(answer_id) => Held::Answer(SpokenAnswer { answer_id, negated }),
                 None if matches!(kind, TurnKind::Witness | TurnKind::Evidence) => Held::Truth,
                 None => return Err(AppError::new("db.integrity")),
             };
             events.push(Event {
                 id,
-                source: uuid(r, 12)?,
-                position: order.position(optional(3)?.map(ChapterId), optional(4)?),
-                sort: r.get(5)?,
+                source: uuid(r, 13)?,
+                position: order.position_of(NarrativePlace::read(r, 3)?),
+                sort: r.get(6)?,
                 incoming,
                 kind,
                 spoken,
@@ -112,13 +112,13 @@ pub(super) fn read(
         let event = events
             .last_mut()
             .ok_or_else(|| AppError::new("db.integrity"))?;
-        let subject = optional(10)?.map_or(TurnSubject::Reader, TurnSubject::Profile);
-        match r.get::<_, String>(9)?.as_str() {
+        let subject = optional(11)?.map_or(TurnSubject::Reader, TurnSubject::Profile);
+        match r.get::<_, String>(10)?.as_str() {
             "from" => event.from.push(subject),
             "to" => event.to.push(Recipient {
                 subject,
                 reaction: r
-                    .get::<_, Option<String>>(11)?
+                    .get::<_, Option<String>>(12)?
                     .as_deref()
                     .map(Reaction::from_code)
                     .transpose()?,

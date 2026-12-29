@@ -1,6 +1,6 @@
 //! Nghiệm thu P-M41 trên kho thật với hai cổng đọc giả.
 use super::super::*;
-use super::{TempDir, feature};
+use super::{TempDir, feature, place};
 use crate::foundation::n1_vault::storage::open_with_workspace_migrations_through;
 use crate::foundation::n2_library::*;
 use std::{
@@ -294,14 +294,67 @@ impl Story {
                 op_id: OpId::new(),
                 context_id: self.context,
                 question: question.into(),
-                start_chapter_id: Some(self.chapters[0]),
-                start_scene_id: scene,
                 answers: answers.iter().map(|text| (*text).into()).collect(),
                 participants: vec![],
+                start: place(Some(self.chapters[0]), scene),
             },
             2,
         )
         .unwrap()
+    }
+    /// Ghi thẳng theo cột có từ migration 0001, vì lệnh hiện hành cần lược đồ hiện hành.
+    fn old_proposition(&self, question: &str, scene: Option<Uuid>, answers: &[&str]) -> Uuid {
+        let id = object(&self.vault, "prop_proposition", self.story.0);
+        self.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO prop_propositions(context_id, proposition_id, question,
+                         start_chapter_id, start_scene_id, start_scene_kind, created_utc_ms)
+                     VALUES(?1, ?2, ?3, ?4, ?5, ?6, 2)",
+                    params![
+                        self.context.to_bytes(),
+                        id.as_bytes(),
+                        question,
+                        self.chapters[0].to_bytes(),
+                        scene.map(Uuid::into_bytes),
+                        scene.map(|_| "tl_scene")
+                    ],
+                )?;
+                for text in answers {
+                    insert_answer(tx, self.context, id, Uuid::new_v4(), text, 2)?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        id
+    }
+    /// Như [`Self::evidence`] ở cảnh 22.2, ghi thẳng theo cột có từ migration 0002.
+    fn old_evidence(&self, proposition: Uuid, sort: i64, to: Uuid) -> Uuid {
+        let id = Uuid::new_v4();
+        self.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO prop_turns(turn_id, context_id, proposition_id, turn_kind,
+                         chapter_id, scene_id, scene_kind, sort)
+                     VALUES(?1, ?2, ?3, 'evidence', ?4, ?5, 'tl_scene', ?6)",
+                    params![
+                        id.as_bytes(),
+                        self.context.to_bytes(),
+                        proposition.as_bytes(),
+                        self.chapters[2].to_bytes(),
+                        self.s22_2.as_bytes(),
+                        sort
+                    ],
+                )?;
+                tx.execute(
+                    "INSERT INTO prop_turn_people(turn_id, subject_id, subject_kind, role_code)
+                     VALUES(?1, ?2, 'wiki_profile', 'to')",
+                    params![id.as_bytes(), to.as_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        id
     }
     /// Mệnh đề của Mục tiêu, bắt đầu ở cảnh 20.1.
     fn pot(&self) -> Uuid {
@@ -329,13 +382,12 @@ impl Story {
     fn witness(&self, to: TurnSubject) -> TurnContent {
         TurnContent {
             kind: TurnKind::Witness,
-            chapter_id: self.chapters[0],
-            scene_id: Some(self.s20_1),
             sort: None,
             from: vec![],
             to: vec![silent(to)],
             answer: None,
             implication: None,
+            place: place(Some(self.chapters[0]), Some(self.s20_1)),
         }
     }
     /// Thêm một cảnh ở cuối danh sách của Chương, hoặc cảnh chưa có vị trí.
@@ -348,22 +400,22 @@ impl Story {
     fn say(&self, proposition: Uuid, from: Uuid, to: Uuid) -> TurnContent {
         TurnContent {
             kind: TurnKind::Say,
-            scene_id: Some(self.s20_3),
             from: vec![person(from)],
             to: vec![hears(to, Reaction::Believe)],
             answer: Some(SpokenAnswer {
                 answer_id: self.answer(proposition, "Dũng"),
                 negated: false,
             }),
-            ..self.witness(TurnSubject::Reader)
+            ..self.witness(TurnSubject::Reader).in_scene(Some(self.s20_3))
         }
     }
     fn evidence(&self, to: TurnSubject) -> TurnContent {
         TurnContent {
             kind: TurnKind::Evidence,
-            chapter_id: self.chapters[2],
-            scene_id: Some(self.s22_2),
-            ..self.witness(to)
+            ..self
+                .witness(to)
+                .in_chapter(self.chapters[2])
+                .in_scene(Some(self.s22_2))
         }
     }
     fn create(&self, proposition: Uuid, r: &TurnContent) -> Result<Uuid, AppError> {
@@ -560,8 +612,7 @@ fn every_kind_follows_the_field_table() {
         f.create(
             pot,
             &TurnContent {
-                scene_id: Some(f.scene(Some(f.chapters[0]))),
-                ..r.clone()
+                ..r.clone().in_scene(Some(f.scene(Some(f.chapters[0]))))
             },
         )
         .unwrap();
@@ -635,8 +686,7 @@ fn turns_cannot_precede_the_start() {
         f.refuses(
             late,
             &TurnContent {
-                scene_id: Some(scene),
-                ..f.witness(reader)
+                ..f.witness(reader).in_scene(Some(scene))
             },
             "scene_id",
         );
@@ -644,15 +694,13 @@ fn turns_cannot_precede_the_start() {
     f.create(
         late,
         &TurnContent {
-            scene_id: Some(f.s20_3),
-            ..f.witness(reader)
+            ..f.witness(reader).in_scene(Some(f.s20_3))
         },
     )
     .unwrap();
     // Lượt gắn Chương 20 đứng trước cảnh đầu của Chương 20, tức trước 20.3.
     let whole_chapter = TurnContent {
-        scene_id: None,
-        ..f.witness(reader)
+        ..f.witness(reader).in_scene(None)
     };
     f.refuses(late, &whole_chapter, "chapter_id");
     // Timeline tắt chỉ so theo Chương.
@@ -668,10 +716,9 @@ fn turns_cannot_precede_the_start() {
             op_id: OpId::new(),
             context_id: f.context,
             question: "Ai dọn sân?".into(),
-            start_chapter_id: Some(f.chapters[1]),
-            start_scene_id: None,
             answers: vec!["Lan".into()],
             participants: vec![],
+            start: place(Some(f.chapters[1]), None),
         },
         2,
     )
@@ -753,7 +800,7 @@ fn turn_keeps_the_answer_version_it_recorded() {
     f.update(pot, old, &r).unwrap();
     assert_eq!(recorded(old), first);
     // Lượt mới lấy phiên bản hiện hành.
-    r.scene_id = Some(f.s20_2);
+    r = r.in_scene(Some(f.s20_2));
     let new = f.create(pot, &r).unwrap();
     assert_eq!(
         recorded(new),
@@ -837,8 +884,7 @@ fn chapter_turns_come_before_the_first_scene() {
         .create(
             open,
             &TurnContent {
-                scene_id: None,
-                ..f.witness(reader)
+                ..f.witness(reader).in_scene(None)
             },
         )
         .unwrap();
@@ -846,9 +892,8 @@ fn chapter_turns_come_before_the_first_scene() {
         f.create(
             open,
             &TurnContent {
-                scene_id: Some(f.scene(None)),
                 sort,
-                ..f.witness(reader)
+                ..f.witness(reader).in_scene(Some(f.scene(None)))
             },
         )
         .unwrap()
@@ -1048,7 +1093,7 @@ fn update_follows_the_scene_to_its_new_chapter() {
     let rows = f.rows();
     rejects(f.update(pot, id, &r), "chapter_id");
     assert_eq!(f.rows(), rows);
-    r.chapter_id = f.chapters[1];
+    r = r.in_chapter(f.chapters[1]);
     for _ in 0..2 {
         f.update(pot, id, &r).unwrap();
         let turn = f.turn(pot, id);
@@ -1058,16 +1103,9 @@ fn update_follows_the_scene_to_its_new_chapter() {
     *f.timeline_off.borrow_mut() = true;
     assert_eq!(f.turn(pot, id).chapter, Some(f.chapters[1]));
     assert_eq!(
-        f.update(
-            pot,
-            Uuid::new_v4(),
-            &TurnContent {
-                scene_id: None,
-                ..r
-            }
-        )
-        .unwrap_err()
-        .code,
+        f.update(pot, Uuid::new_v4(), &TurnContent { ..r.in_scene(None) })
+            .unwrap_err()
+            .code,
         "notfound.object"
     );
 }
@@ -1147,9 +1185,9 @@ fn scene_must_be_active_and_in_its_chapter() {
     let f = Story::new();
     let pot = f.pot();
     let at = |scene, chapter_id| TurnContent {
-        scene_id: Some(scene),
-        chapter_id,
         ..f.witness(TurnSubject::Reader)
+            .in_chapter(chapter_id)
+            .in_scene(Some(scene))
     };
     f.refuses(pot, &at(f.s20_3, f.chapters[1]), "chapter_id");
     f.refuses(pot, &at(Uuid::new_v4(), f.chapters[0]), "scene_id");
@@ -1212,8 +1250,7 @@ fn timeline_off_accepts_only_chapter_turns() {
             pot,
             placed,
             &TurnContent {
-                scene_id: Some(f.s20_2),
-                ..r.clone()
+                ..r.clone().in_scene(Some(f.s20_2))
             },
         )
         .unwrap_err(),
@@ -1224,10 +1261,7 @@ fn timeline_off_accepts_only_chapter_turns() {
         );
     }
     assert_eq!(f.rows(), rows);
-    let by_chapter = TurnContent {
-        scene_id: None,
-        ..r
-    };
+    let by_chapter = TurnContent { ..r.in_scene(None) };
     let chapter = f.create(pot, &by_chapter).unwrap();
     // Sửa trong cùng Chương không làm mất cảnh đã lưu.
     f.update(pot, placed, &by_chapter).unwrap();
@@ -1236,8 +1270,7 @@ fn timeline_off_accepts_only_chapter_turns() {
         pot,
         chapter,
         &TurnContent {
-            chapter_id: f.chapters[1],
-            ..by_chapter.clone()
+            ..by_chapter.clone().in_chapter(f.chapters[1])
         },
     )
     .unwrap();
@@ -1248,8 +1281,7 @@ fn timeline_off_accepts_only_chapter_turns() {
         pot,
         placed,
         &TurnContent {
-            chapter_id: f.chapters[2],
-            ..by_chapter
+            ..by_chapter.in_chapter(f.chapters[2])
         },
     )
     .unwrap();
@@ -1291,7 +1323,7 @@ fn retry_returns_the_same_turn() {
     let mut changed = vec![r.clone(); 5];
     changed[0].to.pop();
     changed[1].answer.as_mut().unwrap().negated = true;
-    changed[2].scene_id = Some(f.s20_2);
+    changed[2] = changed[2].clone().in_scene(Some(f.s20_2));
     changed[3].sort = Some(9);
     changed[4].kind = TurnKind::Rebut;
     for r in &changed {
@@ -1412,8 +1444,7 @@ fn timeline_off_accepts_the_stored_scene() {
             pot,
             turn,
             &TurnContent {
-                scene_id,
-                ..doubted.clone()
+                ..doubted.clone().in_scene(scene_id)
             },
         )
         .unwrap();
@@ -1432,8 +1463,7 @@ fn timeline_off_accepts_the_stored_scene() {
         pot,
         turn,
         &TurnContent {
-            chapter_id: f.chapters[1],
-            ..said.clone()
+            ..said.clone().in_chapter(f.chapters[1])
         },
     )
     .unwrap();
@@ -1447,9 +1477,7 @@ fn timeline_off_accepts_the_stored_scene() {
     assert_eq!(f.rows(), rows);
     // Để trống cảnh khi đổi Chương thì gửi lại cho cùng kết quả (Quyết định TL 23/12 19:47).
     let blank = TurnContent {
-        chapter_id: f.chapters[1],
-        scene_id: None,
-        ..said.clone()
+        ..said.clone().in_chapter(f.chapters[1]).in_scene(None)
     };
     for _ in 0..2 {
         f.update(pot, turn, &blank).unwrap();
@@ -1477,18 +1505,17 @@ fn timeline_off_compares_the_start_by_chapter() {
             op_id: OpId::new(),
             context_id: f.context,
             question: "Ai giấu mảnh vỡ?".into(),
-            start_chapter_id: Some(f.chapters[1]),
-            start_scene_id: Some(s21_1),
             answers: vec!["Dũng".into()],
             participants: vec![],
+            start: place(Some(f.chapters[1]), Some(s21_1)),
         },
         2,
     )
     .unwrap();
     let whole = |chapter_id| TurnContent {
-        chapter_id,
-        scene_id: None,
         ..f.witness(TurnSubject::Reader)
+            .in_chapter(chapter_id)
+            .in_scene(None)
     };
     let [before, same, after] = f.chapters.map(whole);
     f.refuses(late, &before, "chapter_id");
@@ -1524,8 +1551,7 @@ fn a_scene_holds_one_turn_per_proposition() {
     let pot = f.pot();
     let reader = TurnSubject::Reader;
     let at = |scene| TurnContent {
-        scene_id: Some(scene),
-        ..f.witness(reader)
+        ..f.witness(reader).in_scene(Some(scene))
     };
     let first = f.create(pot, &at(f.s20_1)).unwrap();
     // Khác loại lượt vẫn là cùng một cột của bảng.
@@ -1553,8 +1579,7 @@ fn a_scene_holds_one_turn_per_proposition() {
     f.refuses(
         pot,
         &TurnContent {
-            chapter_id: f.chapters[1],
-            ..at(f.s20_3)
+            ..at(f.s20_3).in_chapter(f.chapters[1])
         },
         "scene_id",
     );
@@ -1570,9 +1595,7 @@ fn a_chapter_holds_one_turn_per_proposition() {
     let pot = f.pot();
     let reader = TurnSubject::Reader;
     let whole = |chapter_id| TurnContent {
-        chapter_id,
-        scene_id: None,
-        ..f.witness(reader)
+        ..f.witness(reader).in_chapter(chapter_id).in_scene(None)
     };
     // Hai cảnh khác nhau của Chương 20 còn là hai lượt khi Timeline tắt che cảnh.
     let first = f.create(pot, &f.witness(reader)).unwrap();
@@ -1580,8 +1603,7 @@ fn a_chapter_holds_one_turn_per_proposition() {
         .create(
             pot,
             &TurnContent {
-                scene_id: Some(f.s20_3),
-                ..f.witness(reader)
+                ..f.witness(reader).in_scene(Some(f.s20_3))
             },
         )
         .unwrap();
@@ -1617,9 +1639,8 @@ fn retry_without_sort_matches_only_the_automatic_order() {
     let f = Story::new();
     let pot = f.pot();
     let at = |scene, sort| TurnContent {
-        scene_id: Some(scene),
         sort,
-        ..f.witness(TurnSubject::Reader)
+        ..f.witness(TurnSubject::Reader).in_scene(Some(scene))
     };
     // Lượt đầu tiên, số gửi rõ là 9 trong khi số tự gán là 1.
     let explicit = OpId::new();
@@ -1658,9 +1679,8 @@ fn retry_without_sort_conflicts_after_an_earlier_turn_moves() {
     let f = Story::new();
     let pot = f.pot();
     let at = |scene, sort| TurnContent {
-        scene_id: Some(scene),
         sort,
-        ..f.witness(TurnSubject::Reader)
+        ..f.witness(TurnSubject::Reader).in_scene(Some(scene))
     };
     let first = f.create(pot, &at(f.s20_1, Some(9))).unwrap();
     let automatic = OpId::new();
@@ -1749,16 +1769,14 @@ fn sample_proposition_without_a_start_chapter_works() {
 
     // Ghi cũng không cần Chương bắt đầu: cảnh bắt đầu vẫn là mốc khi Timeline bật.
     let whole = TurnContent {
-        scene_id: None,
-        ..f.witness(TurnSubject::Reader)
+        ..f.witness(TurnSubject::Reader).in_scene(None)
     };
     f.refuses(question, &whole, "chapter_id");
     let later = f.scene(Some(chapter));
     f.create(
         question,
         &TurnContent {
-            scene_id: Some(later),
-            ..whole.clone()
+            ..whole.clone().in_scene(Some(later))
         },
     )
     .unwrap();
@@ -1807,5 +1825,6 @@ fn proposition_without_a_start_chapter_reads() {
 }
 
 mod answers;
+mod before_story;
 mod orphans;
 mod start_chapter;

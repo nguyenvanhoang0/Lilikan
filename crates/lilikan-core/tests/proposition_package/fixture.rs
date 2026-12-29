@@ -366,10 +366,34 @@ impl Case {
                 op_id: OpId::new(),
                 context_id: self.id.ctx,
                 question: question.into(),
-                start_chapter_id: Some(self.id.ch[0]),
-                start_scene_id: scene,
                 answers: answers.iter().map(|a| a.to_string()).collect(),
                 participants: roles.iter().map(|&(who, r)| (who, r.into())).collect(),
+                start: match scene {
+                    Some(scene_id) => NarrativePlace::Scene {
+                        chapter_id: Some(self.id.ch[0]),
+                        scene_id,
+                    },
+                    None => NarrativePlace::Chapter(self.id.ch[0]),
+                },
+            },
+            3,
+        )
+        .unwrap()
+    }
+
+    /// Mệnh đề có một đáp án, bắt đầu ở `start`.
+    pub fn ask_at(&self, question: &str, start: NarrativePlace) -> Uuid {
+        create_proposition(
+            &self.v,
+            &WikiReadProvider,
+            &TimelineReadProvider,
+            &CreateProposition {
+                op_id: OpId::new(),
+                context_id: self.id.ctx,
+                question: question.into(),
+                start,
+                answers: vec!["Trong rương".into()],
+                participants: vec![],
             },
             3,
         )
@@ -392,8 +416,6 @@ impl Case {
     ) -> TurnContent {
         TurnContent {
             kind: TurnKind::Say,
-            chapter_id: self.id.ch[at * 2],
-            scene_id: Some(self.id.scene[at]),
             sort: None,
             from: vec![Profile(from)],
             to: to
@@ -408,6 +430,10 @@ impl Case {
                 proposition_id,
                 answer_id,
             }),
+            place: NarrativePlace::Scene {
+                chapter_id: Some(self.id.ch[at * 2]),
+                scene_id: self.id.scene[at],
+            },
         }
     }
 
@@ -415,10 +441,9 @@ impl Case {
     pub fn witness(&self, chapter: usize) -> TurnContent {
         TurnContent {
             kind: TurnKind::Witness,
-            chapter_id: self.id.ch[chapter],
-            scene_id: None,
             from: vec![],
             answer: None,
+            place: NarrativePlace::Chapter(self.id.ch[chapter]),
             ..self.say(0, self.id.hanh, &[(Reader, None)], self.id.tu, None)
         }
     }

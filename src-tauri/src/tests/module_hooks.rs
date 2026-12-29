@@ -26,8 +26,8 @@ use lilikan_core::{
         m04_tl::TimelineReadProvider,
         m05_cal::{MarkJson, SceneTimeInput, set_scene_time},
         m06_prop::{
-            CreateProposition, Recipient, TurnContent, TurnKind, TurnSubject, create_proposition,
-            create_turn,
+            CreateProposition, NarrativePlace, Recipient, TurnContent, TurnKind, TurnSubject,
+            create_proposition, create_turn,
         },
         m07_facts::{Bound, Facts},
     },
@@ -115,6 +115,17 @@ const FEATURES: [&str; 6] = [
     "tl.world",
     "tl.cal",
 ];
+
+/// Chỗ của mệnh đề và lượt: cảnh nếu có, không thì cả Chương.
+fn narrative_place(chapter: Uuid, scene: Option<Uuid>) -> NarrativePlace {
+    let chapter = ChapterId(chapter);
+    scene.map_or(NarrativePlace::Chapter(chapter), |scene_id| {
+        NarrativePlace::Scene {
+            chapter_id: Some(chapter),
+            scene_id,
+        }
+    })
+}
 
 /// Năm Chương, ba Chương sau ở Quyển. Chương 2 và 3 mỗi Chương một cảnh có bản văn.
 /// Mệnh đề bắt đầu ở Chương 1, có lượt ở cảnh của Chương 3 và ở Chương 2.
@@ -209,8 +220,7 @@ impl Case {
     fn modules(&mut self) {
         let turn = |chapter: usize, scene| TurnContent {
             kind: TurnKind::Witness,
-            chapter_id: ChapterId(self.chapters[chapter]),
-            scene_id: scene,
+            place: narrative_place(self.chapters[chapter], scene),
             sort: None,
             from: vec![],
             to: vec![Recipient {
@@ -248,8 +258,7 @@ impl Case {
             op_id: OpId::new(),
             context_id: self.context,
             question: format!("Ai đốt nhà {}?", op()),
-            start_chapter_id: Some(ChapterId(chapter)),
-            start_scene_id: scene,
+            start: narrative_place(chapter, scene),
             answers: vec!["Lão Lục".into()],
             participants: vec![],
         };
@@ -508,8 +517,7 @@ fn twin_scenes(c: &Case) -> (Uuid, Uuid) {
     let proposition = c.proposition(c.chapters[1], Some(c.scenes[0]));
     let content = TurnContent {
         kind: TurnKind::Witness,
-        chapter_id: ChapterId(c.chapters[1]),
-        scene_id: Some(second),
+        place: narrative_place(c.chapters[1], Some(second)),
         sort: None,
         from: vec![],
         to: vec![Recipient {
