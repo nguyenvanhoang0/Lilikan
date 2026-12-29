@@ -137,12 +137,21 @@ impl Harness {
             .unwrap_or_else(|error| panic!("{cmd} failed: {error}"))
     }
 
-    /// Mở thư mục lấy từ hộp chọn giả, dựng kho nếu chưa có. Không có thư mục thì mở kho gần nhất.
+    /// Mở kho gần nhất như lúc khởi động. Chưa từng có kho thì lấy thư mục từ hộp chọn giả và dựng kho.
     fn open_vault(&self) -> Value {
-        let folder = self._app.state::<AppState>().pick_folder();
+        let recent = self.call(
+            "vault_open",
+            json!({ "op_id": Uuid::new_v4(), "vault_folder": null }),
+        );
+        if recent["status"] != "cancelled" {
+            return recent;
+        }
+        let Some(folder) = self._app.state::<AppState>().pick_folder() else {
+            return recent;
+        };
         self.call(
             "vault_open",
-            json!({ "op_id": Uuid::new_v4(), "vault_folder": folder, "create_new": folder.is_some() }),
+            json!({ "op_id": Uuid::new_v4(), "vault_folder": folder, "create_new": true }),
         )
     }
 }
