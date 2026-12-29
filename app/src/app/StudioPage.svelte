@@ -27,8 +27,10 @@
     provideSceneBook,
     SceneBook,
   } from "../lib/features/scene-forms/scene-book.svelte";
+  import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import type {
     DocPicker,
+    MainReopener,
     TabCommand,
   } from "../lib/features/studio-tabs/sources";
   import StudioTabs from "../lib/features/studio-tabs/StudioTabs.svelte";
@@ -77,6 +79,7 @@
     cancelWindowClose,
     onCloseCancelled,
     discardAndClose,
+    WORKSPACE_KEY,
     type StartupResume,
   } from "../lib/workspace/writing-session";
   import { EditHandover } from "../lib/workspace/edit-handover";
@@ -101,6 +104,9 @@
     onspace: (space: Workspace) => void;
     // Bản chính đổi: địa chỉ đi theo.
     onmain: (target: DocTarget) => void;
+    // Khoảng cách khung là thiết lập `ui.frame_gap`; giá trị trong `space` không dùng.
+    frameGap: FrameGap;
+    onframegap: (frameGap: FrameGap) => void;
     // Rời Soạn thảo sang một màn, như bấm liên kết của màn đó.
     onopenview: (viewId: string) => void;
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
@@ -153,6 +159,8 @@
     version,
     space,
     onspace,
+    frameGap,
+    onframegap,
     onmain,
     onopenview,
     resume,
@@ -243,7 +251,7 @@
   );
   untrack(() => onspace(initial));
 
-  const current = $derived(space ?? initial);
+  const current = $derived<Workspace>({ ...(space ?? initial), frameGap });
   const mainFrame = $derived(findMain(current)?.frame ?? null);
   const mainTarget = $derived(mainFrame ? targetOf(mainFrame) : null);
   const mainKey = $derived(mainTarget ? docKey(mainTarget) : "");
@@ -323,11 +331,59 @@
     };
   });
 
+  // ---------- không còn bản chính (phiếu P-F10) ----------
+
+  let closedMain = $state.raw<DocTarget | null>(null);
+  // Điểm Viết tiếp đã lưu, đọc lại mỗi lần bản chính vừa đóng.
+  let savedPoint = $state.raw<{ target: DocTarget; name: string } | null>(null);
+  const noMain = $derived(mainTarget === null);
+
+  $effect(() => {
+    if (!noMain) return;
+    let stopped = false;
+    savedPoint = null;
+    // Đọc lỗi hay Doc của điểm không còn thì vẫn có «Chọn Chương…».
+    void (async () => {
+      const { point } = await commands.edResumeGet({
+        workspace_key: WORKSPACE_KEY,
+        scope: { kind: "space" },
+      });
+      if (!point) return;
+      const home = await commands.libDocPlaceGet(point.target);
+      const untitled =
+        home.kind === "chapter"
+          ? t("library.chapter.untitled")
+          : draftStandIn("");
+      if (!stopped)
+        savedPoint = { target: point.target, name: home.title || untitled };
+    })().catch(() => undefined);
+    return () => {
+      stopped = true;
+    };
+  });
+
+  // Mở làm bản chính qua `placeDoc`, không qua `requestFrame`: lối đó ra khung chỉ đọc.
+  const reopen = $derived.by<MainReopener | undefined>(() => {
+    if (!noMain) return undefined;
+    const point = savedPoint;
+    return {
+      resume: point && {
+        name: point.name,
+        open: () => openFromPalette(point.target),
+      },
+      pick: () => openPalette("quick"),
+    };
+  });
+
   function setSpace(next: Workspace) {
     const before = mainKey;
+    const leaving = mainTarget;
     onspace(next);
     const main = findMain(next)?.frame;
-    if (!main) return;
+    if (!main) {
+      closedMain = leaving ?? closedMain;
+      return;
+    }
     const doc = targetOf(main);
     if (docKey(doc) === before) return;
     copyNotice = null;
@@ -1261,7 +1317,9 @@
   <header class="bar">
     <a class="back" href={back.href} bind:this={backLink}>{back.label}</a>
     {#if place === null || mainTarget === null}
-      <h1 id="studio-title">{t("studio.page.title")}</h1>
+      <h1 id="studio-title">
+        {t(noMain ? "studio.page.no_main" : "studio.page.title")}
+      </h1>
     {:else}
       {#key mainKey}
         <DocTitle
@@ -1317,6 +1375,8 @@
         {moving}
         {documents}
         {picker}
+        {reopen}
+        {onframegap}
         views={realFeatureViews("tab")}
         bareSingle
         {readOnly}
@@ -1409,7 +1469,7 @@
     <StudioPalette
       mode={paletteMode}
       {commands}
-      main={mainTarget}
+      main={mainTarget ?? savedPoint?.target ?? closedMain}
       {views}
       situation={{
         canRename: place !== null,
