@@ -50,6 +50,7 @@ use super::{
 mod archived;
 mod bodies;
 mod copies;
+mod placement;
 mod unlabeled;
 
 const H: Uuid = Uuid::from_u128(21);

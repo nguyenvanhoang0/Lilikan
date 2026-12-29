@@ -7,11 +7,20 @@ use serde_json::json;
 use uuid::Uuid;
 
 use super::{
-    PROFILE_KIND, catalog::is_builtin_type, invalid, lifecycle::resolve_profile_in,
-    require_wiki_enabled, scope_target, section::section_bodies,
+    PROFILE_KIND,
+    catalog::is_builtin_type,
+    invalid,
+    lifecycle::resolve_profile_in,
+    placement::{live_volume, place_created},
+    require_wiki_enabled, scope_target,
+    section::section_bodies,
 };
 use crate::{
-    common::{UtcMs, error::AppError, id::OpId},
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{OpId, VolumeId},
+    },
     foundation::{
         n1_vault::{
             archive::{self, ArchiveOperation},
@@ -68,6 +77,18 @@ pub(super) struct ProfileHead {
 /// Tạo hồ sơ không có Doc thân. Gửi lại cùng lượt tạo trả cùng ID.
 /// Nhãn lạ trả `input.invalid`, phạm vi thiếu trả `notfound.object`, tính năng tắt trả `module.off`.
 pub fn create_profile(vault: &Vault, req: &NewProfile<'_>, now: UtcMs) -> Result<Uuid, AppError> {
+    create_profile_in(vault, req, None, now)
+}
+
+/// Như [`create_profile`], xếp hồ sơ vào Quyển trong cùng giao dịch. Quyển không hợp lệ trả
+/// `input.invalid` ở `volume_id`, Quyển tắt Wiki trả `module.off`, đều không tạo hồ sơ.
+/// Gửi lại với Quyển khác chỗ hồ sơ đang ở trả `conflict.state`, không tự dời.
+pub fn create_profile_in(
+    vault: &Vault,
+    req: &NewProfile<'_>,
+    volume_id: Option<VolumeId>,
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         require_wiki_enabled(tx, req.scope_id)?;
         let id = req.op_id.0;
@@ -81,7 +102,7 @@ pub fn create_profile(vault: &Vault, req: &NewProfile<'_>, now: UtcMs) -> Result
             )
             .optional()?
         {
-            return if matches {
+            return if matches && live_volume(tx, id)? == volume_id {
                 Ok(id)
             } else {
                 Err(AppError::new("conflict.state")
@@ -89,6 +110,9 @@ pub fn create_profile(vault: &Vault, req: &NewProfile<'_>, now: UtcMs) -> Result
             };
         }
         insert_profile(vault, tx, req, None, now)?;
+        if let Some(volume) = volume_id {
+            place_created(tx, req.scope_id, id, volume)?;
+        }
         emit_profile_changed(tx, req.op_id, req.scope_id, id, now)?;
         Ok(id)
     })
