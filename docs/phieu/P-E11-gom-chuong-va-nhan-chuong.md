@@ -117,12 +117,12 @@ Trong app thật, «Mùa gió chướng» có ba Chương ngoài Quyển. Tác g
 
 ## Bàn giao
 
-- **Đã đọc:** 22/22. Đọc thêm: các hộp và hàm còn lại của `structure/`, `story-reader`, `chapter-block`, `library-adapter`, `scope-features.ts`, `sample-commands.ts` (nơi nối trực tiếp).
+- **Đã đọc:** 22/22. Đọc thêm phần nối ở `structure/`, `library/`, `scope-features.ts`, `sample-commands.ts`.
 - **Đã xong:** trang Truyện gom Chương bằng một lượt `lib_chapters_move`, Hoàn tác bằng `lib_chapters_move_undo`. Hai trang có nhãn Chương; Hoàn tác nhãn bằng `lib_progress_undo`. Số xem trước tính theo cách đánh số lõi trả, nên Truyện nhiều loại Chương dời được. Mất phản hồi thì gửi lại nguyên lượt, hoặc đọc lại để biết đã ghi chưa.
-- **Ca mới:** `app/tests/live-gather.spec.js`; lõi và adapter ở `src-tauri/src/tests/gather.rs`, `b88.rs`, `chapter_moves.rs`, `chapter_stages.rs`. Trên mã cũ các ca giao diện không chạy được vì chưa có nút Gom, nút nhãn; không chạy riêng lượt đỏ. Cầu mẫu chỉ có một nguồn dữ liệu, nên «nơi khác vừa đổi» giả bằng lỗi và kết quả đọc; luật thật kiểm ở bộ thử lõi.
-- **Đổi kỳ vọng ca cũ:** `structure.spec.js` ở «r5», «r7». `live-structure.spec.js`: ca loại đánh số khác nay Dời được, còn mờ khi đọc nhãn lỗi; ca «không có nút nhãn» nay có một nút.
-- **Kiểm:** @@KIEM@@
-- **Số đo:** @@DO@@
+- **Ca mới:** `app/tests/live-gather.spec.js`; lõi và adapter ở `src-tauri/src/tests/gather.rs`, `b88.rs`, `chapter_moves.rs`, `chapter_stages.rs`. Không chạy riêng lượt đỏ trên mã cũ vì chưa có nút Gom, nút nhãn; thay vào đó làm hỏng mã mới năm chỗ (gửi lại, so dấu, đọc lại nhãn, đọc lại Hoàn tác, cách đánh số), mỗi chỗ đỏ đúng ca. Cầu mẫu chỉ có một nguồn dữ liệu, nên «nơi khác vừa đổi» giả bằng lỗi và kết quả đọc; luật thật kiểm ở bộ thử lõi.
+- **Đổi kỳ vọng ca cũ:** `structure.spec.js` ở «r5», «r7». `live-structure.spec.js`: ca loại đánh số khác nay Dời được, còn mờ khi đọc nhãn lỗi; ca «không có nút nhãn» nay có một nút. `rename.spec.js`: khoảng cách từ bút đo tới nút nhãn.
+- **Kiểm:** `cargo fmt`, `clippy`; `cargo test` đạt, trừ ba ca `p_c13_*` chỉ đỏ khi chạy bằng root, chạy bằng người dùng thường đạt. SQLite, hợp đồng, `tools/check_*.py`, ba lệnh `pnpm`, 474 ca Node đạt. Playwright 1.621 ca: 1.612 đạt; tám ca thanh cuộn đạt khi chỉ đúng Chromium có sẵn; ca `rename` đạt sau khi đổi kỳ vọng.
+- **Số đo:** 3.000 Chương, 500 ngoài Quyển, cầu mẫu, Chromium: mở hộp Gom 0,65–0,67 giây; mở trang gọi một lượt đọc nhãn.
 - **Chỗ lệch bản sao** A21 `1798123671-83e7`: «r5», «r7» thành giờ lưu vì kho không có số bản; dòng «Giữ» chỉ hiện khi có Chương đã đăng đổi số, dòng «Cần xem» ẩn, vì chưa đọc mốc «độc giả biết»; thêm dòng lỗi đọc nhãn. [Ảnh](../../app/tests/screenshots/P-E11) · [Nợ hình](../phat-trien/no-hinh/P-E11.md).
 - **Còn mở:** Người kiểm trên Windows.
 - **Tiêu hao:** 2 phiên, mỗi phiên quá mốc 150k token; không đo được % hạn mức.
