@@ -5,7 +5,8 @@
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import { passageLabel } from "./labels";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
+  import { anchorLabel, chapterLabel } from "./labels";
   import { hasText, type ChapterItem, type Passage } from "./scenes";
 
   interface Props {
@@ -15,6 +16,10 @@
     timeline: string;
     // Tên lấy sẵn từ vùng chọn.
     name: string;
+    // Đang lưu và tạo: hộp giữ nguyên tới khi có kết quả.
+    busy?: boolean;
+    // Lỗi của lượt vừa gửi; hộp ở lại để tác giả thử lại.
+    error?: unknown;
     oncancel: () => void;
     oncreate: (name: string) => void;
   }
@@ -25,6 +30,8 @@
     passage,
     timeline,
     name = $bindable(),
+    busy = false,
+    error = null,
     oncancel,
     oncreate,
   }: Props = $props();
@@ -33,7 +40,7 @@
 
   function submit(event?: Event): void {
     event?.preventDefault();
-    if (ready) oncreate(name.trim());
+    if (ready && !busy) oncreate(name.trim());
   }
 
   // Enter khi đang ghép chữ thuộc bộ gõ, không gửi hộp.
@@ -46,15 +53,18 @@
   bind:open
   title={t("scene_forms.create.title")}
   size="medium"
+  {busy}
   {oncancel}
 >
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <form onsubmit={submit} {onkeydown}>
     <p class="crumb">
-      {t("scene_forms.create.chapter", {
-        chapter: chapter.chapter_no,
-        title: chapter.title,
-      })}
+      {chapter.chapter_no === null
+        ? chapter.title
+        : t("scene_forms.create.chapter", {
+            chapter: chapterLabel(chapter),
+            title: chapter.title,
+          })}
     </p>
     <TextField
       label={t("scene_forms.create.name")}
@@ -64,18 +74,17 @@
     <dl>
       <dt>{t("scene_forms.create.anchor")}</dt>
       <dd data-scene-anchor>
-        {t("scene_forms.anchor", {
-          chapter: chapter.chapter_no,
-          passage: passageLabel(passage),
-        })}
+        {anchorLabel(chapter, passage)}
       </dd>
       <dt>{t("scene_forms.create.timeline")}</dt>
       <dd>{timeline}</dd>
     </dl>
+    {#if error !== null}<ErrorState {error} />{/if}
   </form>
   {#snippet footer()}
     <Button
       label={t("scene_forms.create.cancel")}
+      disabled={busy}
       onclick={() => {
         open = false;
         oncancel();
@@ -84,6 +93,7 @@
     <Button
       label={t("scene_forms.create.confirm")}
       variant="primary"
+      {busy}
       disabled={!ready}
       onclick={() => submit()}
     />
