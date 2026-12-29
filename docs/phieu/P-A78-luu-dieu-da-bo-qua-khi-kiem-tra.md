@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cột Kiểm tra của Soạn thảo; sao lưu.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1022](https://github.com/nguyenvanhoang0/Lilikan/pull/1022), vòng 2 [#1033](https://github.com/nguyenvanhoang0/Lilikan/pull/1033). PR #956 (P-A64) đang sửa `reconcile.rs`, `story_copy.rs`: ai gộp sau lấy `main`. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15.
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1033 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1033 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B98](P-B98-kiem-tra-trong-luc-viet.md) đã gộp); **Mở khóa** [P-E27](P-E27-noi-kiem-tra-khi-viet.md)
 
 ## Mục lục đọc
