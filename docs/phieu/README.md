@@ -112,6 +112,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A82](P-A82-luu-chu-khi-quyen-vao-luu-tru.md) | Chữ đang gõ vẫn lưu được khi Quyển chứa nó vào Lưu trữ | A | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N4, N6) | — |
 | [P-A83](P-A83-xem-truoc-khi-luu-tru.md) | Đọc trước số bản thảo, ghi chú đi cùng khi lưu trữ Chương, Quyển | A | Đợt 3 (nối màn) | S | Thường | — | P-A74 |
 | [P-A84](P-A84-diem-noi-chung-cua-lenh.md) | Điểm nối chung: lệnh dời, Lưu trữ, khôi phục báo cho mọi mô-đun | A | Đợt 4 (lệnh) | M | Cơ chế | Cơ chế (N1, N2) | P-A81 |
+| [P-A85](P-A85-ten-viec-la-va-ban-moi-nhat-sau-khi-don.md) | Cần xử lý ẩn tên của việc loại lạ; bản mới nhất không lùi về chữ cũ | A | Đợt 3 (dọn lỗi) | S | Thường | — | P-A72, P-A69 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -242,6 +243,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | C | Đợt 5 (phát hành) | M | Thường | — | P-C29, P-C28, P-E25, P-E26, P-E28, P-E20, P-E33 |
 | [P-C31](P-C31-muc-tieu-chi-tinh-chu-go.md) | Mục tiêu viết chỉ tính chữ gõ, không tính chữ dán | C | Đợt 3 (7D) | S | Cơ chế | Cơ chế (N6), Schema | P-C17, P-M29 |
 | [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) | Nhật ký viết ghi riêng chữ gõ ở hồ sơ Wiki, Sản lượng đọc được hai cách | C | Đợt 3 (7D) | M | Cơ chế | Cơ chế (N6), Schema | P-K07, P-M95 |
+| [P-C33](P-C33-ca-thu-con-thieu-sau-khi-gop.md) | Bổ sung ca thử còn thiếu sau các lượt duyệt | C | Đợt 3 (dọn bộ thử) | M | Thẳng | — | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
@@ -279,7 +281,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E27](P-E27-noi-kiem-tra-khi-viet.md) | Kiểm tra trong lúc viết chạy trên bản văn thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-B95, P-A78, P-B98, P-C26 |
 | [P-E28](P-E28-noi-man-nhap-goi.md) | Nhập gói có xem trước và chọn cách xử lý trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-A75, P-M88, P-A64, P-B85, P-B24 |
 | [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) | Ghi ý nhanh, Duyệt nhanh và Ý tưởng cạnh bản văn trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-E52, P-E06, P-B95, P-B69, P-B46 |
-| [P-E30](P-E30-noi-gop-ho-so-wiki.md) | Xem trước ảnh hưởng, gộp hồ sơ Wiki và hoàn tác trên kho thật | B | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N0), UI/UX | P-E05, P-B67, P-M82, P-M83 |
+| [P-E30](P-E30-noi-gop-ho-so-wiki.md) | Xem trước ảnh hưởng, gộp hồ sơ Wiki và hoàn tác trên kho thật | B | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N0), UI/UX | P-E05, P-K12, P-B67, P-M82, P-M83 |
 | [P-E31](P-E31-noi-trang-soan-ho-so.md) | Trang soạn hồ sơ Wiki: mục và trường trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-K07, P-E05, P-B66, P-M81 |
 | [P-E32](P-E32-wiki-o-trang-quyen.md) | Wiki ở trang Quyển và chọn Quyển khi tạo hồ sơ | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-M87, P-E05, P-B65 |
 | [P-E33](P-E33-luu-tru-tu-trang-truyen.md) | Lưu trữ Chương, bản thảo và cả Quyển từ trang Truyện | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-A83, P-E11, P-E20, P-A74, P-B80 |
@@ -305,6 +307,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E53](P-E53-viet-bai-o-muc-ho-so.md) | Viết bài ở từng mục của hồ sơ Wiki trên kho thật | B | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N3), UI/UX | P-E31, P-B95, P-K08 |
 | [P-E54](P-E54-san-luong-hai-cach-xem.md) | Sản lượng xem hai cách: Truyện, hoặc Truyện và Wiki | B | Đợt 3 (nối màn) | S | Thường | UI/UX | P-E34, P-C32 |
 | [P-E55](P-E55-vien-nut-phu-du-tuong-phan.md) | Viền nút phụ đủ tương phản ở sáu chủ đề | B | Đợt 3 (sửa hình) | S | Thường | UI/UX | P-E14 |
+| [P-E56](P-E56-don-loi-nho-tren-man.md) | Dọn các lỗi nhỏ trên màn đã nối kho thật | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-B97, P-E01, P-B74, P-E10 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N0), Schema | P-M85, P-M98 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở một đoạn văn trong Chương | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3) | P-M85 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M92, P-M86, P-M91 |
@@ -316,6 +319,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-K09](P-K09-gop-ho-so-co-bai-viet.md) | Gộp hai hồ sơ Wiki đều có bài viết, và hoàn tác | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N0) | P-K08 |
 | [P-K10](P-K10-loc-menh-de-theo-nguoi-biet.md) | Lọc danh sách mệnh đề theo người biết đúng, tin sai | D | Đợt 4 (8C) | S | Thường | — | P-M91, P-M67 |
 | [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) | Nhập gói, chọn Sao chép riêng một ý: bản sao có nội dung riêng | D | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N1) | P-A75 |
+| [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md) | Gộp hồ sơ: mỗi mục cần xem lại ghi rõ là loại gì | D | Đợt 3 (dọn lỗi) | S | Thường | Hợp đồng | P-M55 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |

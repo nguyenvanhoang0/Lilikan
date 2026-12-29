@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 04:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang soạn hồ sơ ([P-E31](P-E31-noi-trang-soan-ho-so.md)); sao lưu.
-- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). A15 §4 đã chốt «một Doc nhỏ cho mỗi mục lớn của hồ sơ, có revision như bản thảo», nhưng kho chưa có chỗ lưu. TL sửa theo mô phỏng [#1067](https://github.com/nguyenvanhoang0/Lilikan/pull/1067) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 3, 4, 10. Vòng 2 [#1077](https://github.com/nguyenvanhoang0/Lilikan/pull/1077): TL chốt nốt, không cần vòng nữa.
+- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). A15 §4 đã chốt «một Doc nhỏ cho mỗi mục lớn của hồ sơ, có revision như bản thảo», nhưng kho chưa có chỗ lưu. TL sửa theo mô phỏng [#1067](https://github.com/nguyenvanhoang0/Lilikan/pull/1067) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 3, 4, 10. Vòng 2 [#1077](https://github.com/nguyenvanhoang0/Lilikan/pull/1077): TL chốt nốt, không cần vòng nữa. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 7.
 
 - **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1077 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md)
@@ -65,7 +65,7 @@ Hồ sơ Ông Sáu có mục «Tổng quan», «Tính cách và động cơ» v�
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/workspace/m02_wiki/` (một migration mới) và tệp sinh, tệp mẫu đi kèm; `crates/lilikan-core/src/modules/m02_wiki/` (gồm `section.rs`, `profile.rs`, `lifecycle/`, `copy.rs`, `shared_stamp.rs`) và bộ thử; `n3_editor/resume.rs` chỉ để bỏ qua Doc `body`; `n2_library/archive_list.rs` chỉ để bỏ Doc loại `body` khỏi danh sách **và** số đếm, chữa luôn lỗi sẵn có của Ý tưởng (phiếu cho phép cả hai). Phần khác của N3 chỉ gọi qua API công khai. Không lệnh Tauri.
+`docs/phat-trien/sqlite/workspace/m02_wiki/` (một migration mới; [P-M94](P-M94-dua-y-tuong-vao-wiki.md) cũng thêm ở đây, bên gộp sau lấy `main` và đổi sang số kế tiếp) và tệp sinh, tệp mẫu đi kèm; `crates/lilikan-core/src/modules/m02_wiki/` (gồm `section.rs`, `profile.rs`, `lifecycle/`, `copy.rs`, `shared_stamp.rs`) và bộ thử; `n3_editor/resume.rs` chỉ để bỏ qua Doc `body`; `n2_library/archive_list.rs` chỉ để bỏ Doc loại `body` khỏi danh sách **và** số đếm, chữa luôn lỗi sẵn có của Ý tưởng (phiếu cho phép cả hai). Phần khác của N3 chỉ gọi qua API công khai. Không lệnh Tauri.
 
 ## Hợp đồng
 

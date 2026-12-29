@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-25 10:39 (UTC+07:00)
 - **Ảnh hưởng đến** `n6_framework/configuration`; màn Bộ công cụ.
-- **Bản sửa của** Không có. Bàn giao của [P-B84](P-B84-bo-cong-cu-cua-truyen.md) ghi «hoàn tác một lượt đổi mức còn chờ chốt», và quyết định TL 25/12 08:47: kết quả lấy từ lõi, bỏ phép tính ở giao diện. Lõi mới xem trước và hoàn tác được **bộ**, chưa có cho từng công cụ; lệnh đọc chưa trả bộ đang áp. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #857, chủ dự án đồng ý 15:37: cách viết áp ở Truyện thay hẳn phần nhận lúc tạo, giữ mục tự chỉnh; mô-đun gốc không bị rỗng; hàm đọc riêng. Sửa 26/12 (TL) theo mô phỏng #908, chủ dự án đồng ý 08:30: một nguồn để biết lượt sau đã chạm dòng nào, dấu cấu hình, đặt lại trong bộ, kiểu trả về.
+- **Bản sửa của** Không có. Bàn giao của [P-B84](P-B84-bo-cong-cu-cua-truyen.md) ghi «hoàn tác một lượt đổi mức còn chờ chốt», và quyết định TL 25/12 08:47: kết quả lấy từ lõi, bỏ phép tính ở giao diện. Lõi mới xem trước và hoàn tác được **bộ**, chưa có cho từng công cụ; lệnh đọc chưa trả bộ đang áp. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #857, chủ dự án đồng ý 15:37: cách viết áp ở Truyện thay hẳn phần nhận lúc tạo, giữ mục tự chỉnh; mô-đun gốc không bị rỗng; hàm đọc riêng. Sửa 26/12 (TL) theo mô phỏng #908, chủ dự án đồng ý 08:30: một nguồn để biết lượt sau đã chạm dòng nào, dấu cấu hình, đặt lại trong bộ, kiểu trả về. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
 
 - **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #908 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) đã gộp #866); **Mở khóa** [P-E04](P-E04-noi-bo-cong-cu.md)
@@ -46,9 +46,9 @@
 3. **Kết quả của từng thao tác** (theo Hợp đồng của P-B84):
    - *Bật* từ tắt: bật mọi tính năng Cơ bản của mô-đun. *Lên Nâng cao*: thêm mọi tính năng Nâng cao. *Về Cơ bản*: tắt mọi tính năng Nâng cao, giữ tính năng Cơ bản đang bật; không còn cái nào thì bật đủ phần Cơ bản.
    - *Tắt*: mô-đun và mọi mô-đun cần nó tắt theo; lựa chọn riêng của các mô-đun đó còn nguyên để tự về khi mô-đun gốc bật lại.
-   - *Bật thứ cần mô-đun gốc đang tắt*: mô-đun gốc bật theo ở phần Cơ bản, **kể cả tính năng của nó**, không chỉ mức; nếu chính tác giả đã tắt mô-đun gốc thì bỏ dấu tắt đó. Điều này giữ đúng sau **mọi** thao tác, gồm đổi cách viết và đặt lại: thao tác tự ghi bù dòng cho mô-đun gốc ở đúng phạm vi. Mô-đun gốc bật kèm vì vậy có lựa chọn riêng.
+   - *Bật thứ cần mô-đun gốc đang tắt*: mô-đun gốc bật theo ở phần Cơ bản, **kể cả tính năng của nó**, không chỉ mức; nếu chính tác giả đã tắt mô-đun gốc thì bỏ dấu tắt đó, **chỉ khi dấu nằm ở đúng phạm vi đang đổi**; tắt do phạm vi trên (Thư viện, bản chụp, bộ đang áp) thì ghi bật ở phạm vi đang đổi, không sửa dòng của phạm vi khác. Điều này giữ đúng sau **mọi** thao tác, gồm đổi cách viết và đặt lại: thao tác tự ghi bù dòng cho mô-đun gốc ở đúng phạm vi. Mô-đun gốc bật kèm vì vậy có lựa chọn riêng.
    - *Đặt lại*: bỏ mọi lựa chọn riêng của mô-đun ở phạm vi này, gồm cả phần tự chỉnh nằm trong bộ đang áp.
-4. **Hoàn tác đúng hàng:** trả từng dòng của lượt về giá trị cũ, dòng trước đó không có thì bỏ. Có lượt sau đã chạm một dòng của lượt đó (dù giá trị nay giống nhau), hoặc hoàn tác sẽ để lại mô-đun gốc không có tính năng nào: `conflict.state`, không đổi gì.
+4. **Hoàn tác đúng hàng:** trả từng dòng của lượt về giá trị cũ, dòng trước đó không có thì bỏ. Có lượt sau đã chạm một dòng của lượt đó (dù giá trị nay giống nhau), hoặc hoàn tác sẽ để lại mô-đun gốc không có tính năng nào: `conflict.state`, không đổi gì. Lượt đã hoàn tác rồi mà yêu cầu hoàn tác tới lần nữa: thành công, không ghi, kể cả khi `op_id` của yêu cầu mới; xét trước phép kiểm «lượt sau đã chạm».
 5. **Không ghi trên bản xem trước đã cũ:** bên gọi gửi dấu cấu hình đã xem; khác hiện trạng thì `conflict.stale`. Chỉ `apply` kiểm; `preview` trả dấu mới, `undo` không cần dấu.
 6. **Quyển giữ lựa chọn riêng.** Đổi ở Truyện không sửa dòng nào của Quyển; kết quả nêu những Quyển có lựa chọn riêng, trước và sau.
 7. **Cách viết áp ở Truyện thay hẳn phần tính năng và mức đã nhận lúc tạo** (chủ dự án chốt 25/12 15:37); mục tác giả tự chỉnh và các thiết lập khác giữ nguyên. Mức kiểm tra theo cách viết mới như `set_rule_levels` hiện nay. Truyện cũ chưa có bản chụp thì phần tính năng và mức kế thừa từ Thư viện cũng bị thay như vậy. Hiện nay Truyện tạo với Kết hợp rồi đổi sang «Viết tự do» không tắt được công cụ nào. Ngoài điều này, phép giải (`resolve_scope`) không đổi: Quyển chỉ bật Wiki thì Quan hệ ở Quyển vẫn tắt tới khi Quyển bật; mô-đun không có tính năng nào bật thì kết quả ghi là tắt.
@@ -77,7 +77,8 @@
 | 18 | `kit` ở Quyển; `level` bằng `off` | `input.invalid` |
 | 19 | Ca 16 (đổi cách viết ghi bù Wiki), rồi tắt Wiki, rồi hoàn tác lượt đổi cách viết. Đặt lại Quan hệ khi nó nằm trong phần tự chỉnh của bộ, rồi hoàn tác | `conflict.state`; phần tự chỉnh về như trước |
 | 20 | Đổi mặc định Thư viện giữa lúc xem trước và lúc áp ở Truyện đã có bản chụp; ở Truyện cũ chưa có | áp được; `conflict.stale` |
-| 21 | Gửi lại lượt hoàn tác đã thành công | thành công, không ghi |
+| 21 | Gửi lại lượt hoàn tác đã thành công, cùng `op_id` và khác `op_id` | thành công, không ghi |
+| 22 | Wiki tắt ở Thư viện, bật Quan hệ ở một Truyện | dòng của Thư viện nguyên; Truyện khác không đổi |
 
 ## Phạm vi sửa
 
@@ -110,7 +111,7 @@
 
 ## Nghiệm thu
 
-- [ ] Hai mươi mốt ca của Bảng ca đạt.
+- [ ] Mọi ca của Bảng ca đạt.
 - [ ] Ca ngẫu nhiên: 200 chuỗi thao tác, mỗi thao tác xem trước bằng đúng kết quả áp; hoàn tác ngược cả chuỗi về trạng thái đầu (không so bộ đếm mặc định, giờ và lịch sử bộ).
 - [ ] Bộ thử cấu hình hiện có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

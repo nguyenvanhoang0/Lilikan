@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-22 16:13 (UTC+07:00)
 - **Ảnh hưởng đến** [sổ nợ hình](../phat-trien/Lilikan-No-hinh.md); các phiếu sửa hình TL viết sau; canvas gốc (chỉ khi canvas phải theo app, sửa ở [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md)).
-- **Bản sửa của** Không có. Chủ dự án yêu cầu 22/12 16:12.
+- **Bản sửa của** Không có. Chủ dự án yêu cầu 22/12 16:12. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
 
 - **Làn** TL · **Bước** Duyệt hình theo lô · **Cỡ** M · **Hạng** TL · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0 (đã mở được canvas gốc `1797993055-4eac`; **chỉ** tài khoản đó; không mở được thì dừng, khung tạm không áp cho phiếu này)
 - **Cần có trước** —; **Mở khóa** phiếu sửa hình (TL viết từ kết quả)
@@ -53,7 +53,7 @@ Không chắc thuộc loại nào thì ghi vào Câu hỏi cho chủ dự án, k
 
 ## Phần xem trên Windows (chủ dự án)
 
-Chromium không cho biết chữ và màu thật trên WebView2, nên phần này chủ dự án xem một lượt, khoảng tám bước, trả lời «đạt» hoặc ghi chỗ thấy sai. Bản app Windows chưa có chỗ chọn chủ đề, chỉ theo Sáng hoặc Tối của Windows; ba chủ đề Giấy ấm, Ngà, Đồng cỏ trên WebView2 để lại tới khi phần Cài đặt giao diện (P-B77) nối vào app thật.
+Chromium không cho biết chữ và màu thật trên WebView2, nên phần này chủ dự án xem một lượt, khoảng tám bước, trả lời «đạt» hoặc ghi chỗ thấy sai. Từ 28/12 app thật chọn được chủ đề ở Cài đặt ([P-E03](P-E03-cai-dat-giao-dien-that.md) đã gộp), nên xem cả sáu chủ đề trên WebView2 trong cùng lượt.
 
 1. Windows Sáng rồi Tối: thanh điều hướng, dải tiêu đề, Thư viện dễ đọc, không có mảng trắng lạc.
 2. Bật Tương phản cao của Windows: chữ, viền focus, thanh cuộn đều thấy rõ.

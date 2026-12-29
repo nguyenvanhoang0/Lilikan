@@ -10,7 +10,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-54 phiếu chưa xong.
+58 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -25,6 +25,10 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-K08](../phieu/P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục: sao lưu, sao chép, lệnh (thêm 29/12) | P-K07, P-A75, P-M88, P-C32 |
 | 2 | [P-K09](../phieu/P-K09-gop-ho-so-co-bai-viet.md) | Gộp hồ sơ có bài viết (thêm 29/12) | P-K08 |
 | 1 | [P-K11](../phieu/P-K11-sao-chep-rieng-y-co-noi-dung.md) | Sao chép riêng một ý có nội dung riêng (thêm 29/12) | P-A75 |
+| 0 | [P-E56](../phieu/P-E56-don-loi-nho-tren-man.md) | Dọn lỗi nhỏ trên màn (thêm 29/12) | — |
+| 0 | [P-A85](../phieu/P-A85-ten-viec-la-va-ban-moi-nhat-sau-khi-don.md) | Tên việc loại lạ, bản mới nhất sau khi dọn (thêm 29/12) | — |
+| 0 | [P-C33](../phieu/P-C33-ca-thu-con-thieu-sau-khi-gop.md) | Bổ sung ca thử còn thiếu (thêm 29/12) | — |
+| 1 | [P-K12](../phieu/P-K12-loai-cua-muc-can-xem-khi-gop.md) | Loại của mục cần xem khi gộp hồ sơ (thêm 29/12) | P-M55 |
 | 0 | [P-C31](../phieu/P-C31-muc-tieu-chi-tinh-chu-go.md) | Mục tiêu viết chỉ tính chữ gõ (thêm 29/12) | — |
 | 1 | [P-C32](../phieu/P-C32-nhat-ky-viet-o-ho-so-wiki.md) | Nhật ký ghi riêng chữ ở hồ sơ Wiki (thêm 29/12) | P-K07, P-M95 |
 | 2 | [P-E54](../phieu/P-E54-san-luong-hai-cach-xem.md) | Sản lượng xem hai cách (thêm 29/12) | P-E34, P-C32 |
@@ -63,7 +67,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-M87](../phieu/P-M87-ho-so-wiki-theo-quyen.md) | Hồ sơ Wiki đặt được theo Quyển, danh sách tại Quyển đọc cả nguồn của Truyện | P-B47 |
 | 1 | [P-M88](../phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) | Nhập gói: «Lấy bản gói» chạy được với hồ sơ Wiki và ý tưởng | P-A75 |
 | 2 | [P-E28](../phieu/P-E28-noi-man-nhap-goi.md) | Nhập gói có xem trước và chọn cách xử lý trên kho thật | P-A75, P-M88 |
-| 2 | [P-E30](../phieu/P-E30-noi-gop-ho-so-wiki.md) | Xem trước ảnh hưởng, gộp hồ sơ Wiki và hoàn tác trên kho thật | P-E05 |
+| 2 | [P-E30](../phieu/P-E30-noi-gop-ho-so-wiki.md) | Xem trước ảnh hưởng, gộp hồ sơ Wiki và hoàn tác trên kho thật | P-E05, P-K12 |
 | 2 | [P-E31](../phieu/P-E31-noi-trang-soan-ho-so.md) | Trang soạn hồ sơ Wiki: mục và trường trên kho thật | P-E05, P-K07 |
 | 3 | [P-E53](../phieu/P-E53-viet-bai-o-muc-ho-so.md) | Viết bài ở từng mục hồ sơ (thêm 29/12) | P-E31, P-B95, P-K08 |
 | 2 | [P-E32](../phieu/P-E32-wiki-o-trang-quyen.md) | Wiki ở trang Quyển và chọn Quyển khi tạo hồ sơ | P-M87, P-E05 |
