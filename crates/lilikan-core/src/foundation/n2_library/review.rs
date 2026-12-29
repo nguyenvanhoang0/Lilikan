@@ -5,6 +5,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::common::{UtcMs, error::AppError, id::ContextId};
+use std::collections::HashMap;
 
 /// Ghi hoặc mở lại việc gắn neo cảnh của M4, giữ một ID việc cho mỗi neo.
 /// Trả lỗi ghi cho giao dịch bên gọi quay lui.
@@ -402,6 +403,80 @@ pub(crate) fn sync_turn_review(
         now,
         item.code
     ])?;
+    Ok(())
+}
+
+/// Phần giờ còn thiếu của một cảnh có vị trí trong mạch kể. `missing` là `start` hoặc `end`,
+/// trống khi cảnh đủ giờ hoặc chưa cần giờ.
+pub(crate) struct SceneTimeReview {
+    pub scene: Uuid,
+    pub missing: Option<&'static str>,
+}
+
+/// Đồng bộ mọi việc thiếu giờ của một ngữ cảnh theo khuôn `sync_turn_review`, chỉ ghi hàng thật
+/// sự đổi. Cảnh vắng trong `reviews` (Lưu trữ, mất vị trí) thì việc mở tự đóng, việc đã bỏ qua
+/// giữ nguyên để lần khôi phục không nhắc lại.
+pub(crate) fn sync_scene_time_reviews(
+    tx: &Transaction<'_>,
+    scope: Uuid,
+    context: ContextId,
+    reviews: &[SceneTimeReview],
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let mut saved = tx
+        .prepare_cached(
+            "SELECT target_id, state, json_extract(payload,'$.missing') FROM review_queue
+             WHERE source_part='m05_cal' AND item_kind='scene_missing_time' AND context_id=?1
+               AND target_id IS NOT NULL",
+        )?
+        .query_map([context.to_bytes()], |r| {
+            Ok((
+                Uuid::from_bytes(r.get(0)?),
+                (r.get::<_, String>(1)?, r.get::<_, Option<String>>(2)?),
+            ))
+        })?
+        .collect::<Result<HashMap<_, _>, _>>()?;
+    let close = |scene: Uuid| {
+        tx.prepare_cached(
+            "UPDATE review_queue SET state='done', resolved_utc_ms=?2
+             WHERE source_part='m05_cal' AND dedupe_key=?1",
+        )?
+        .execute(params![format!("scene:{scene}"), now])
+    };
+    for item in reviews {
+        let old = saved.remove(&item.scene);
+        let Some(missing) = item.missing else {
+            // Đủ giờ thì lần bỏ qua cũng hết hiệu lực, thiếu lại sau này là việc mới.
+            if old.is_some_and(|(state, _)| state == "open" || state == "dismissed") {
+                close(item.scene)?;
+            }
+            continue;
+        };
+        if old.is_some_and(|(state, code)| state != "done" && code.as_deref() == Some(missing)) {
+            continue;
+        }
+        tx.prepare_cached(
+            "INSERT INTO review_queue(item_id, scope_id, context_id, source_part, item_kind,
+                                      dedupe_key, target_id, target_kind, payload, created_utc_ms)
+             VALUES(?1, ?2, ?3, 'm05_cal', 'scene_missing_time', ?4, ?5, 'tl_scene', ?6, ?7)
+             ON CONFLICT(source_part,dedupe_key) DO UPDATE
+             SET state='open', resolved_utc_ms=NULL, payload=excluded.payload",
+        )?
+        .execute(params![
+            Uuid::new_v4().as_bytes(),
+            scope.as_bytes(),
+            context.to_bytes(),
+            format!("scene:{}", item.scene),
+            item.scene.as_bytes(),
+            json!({"missing": missing}).to_string(),
+            now,
+        ])?;
+    }
+    for (scene, (state, _)) in saved {
+        if state == "open" {
+            close(scene)?;
+        }
+    }
     Ok(())
 }
 
