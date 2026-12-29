@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi trang của app (chỗ cuộn), dải khung.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #1007, chủ dự án đồng ý 28/12 21:11: vùng cuộn riêng chiếm hết bề rộng, danh sách chỗ dính, màn chưa vào vỏ, bàn phím, token 46 px. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 11; câu 3 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1007 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1007 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) (đang sửa lưới vỏ và Soạn thảo); ([P-B23](P-B23-khung-cua-so-rieng.md), [P-B38](P-B38-thanh-cuon-gon-va-che-do-thanh-cuon.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
