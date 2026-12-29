@@ -458,10 +458,25 @@
       chapterMeta?.chapter_id !== undefined,
   );
   const docMenuItems = $derived<MenuItem[]>([
-    { id: "copy_markdown", label: t("studio.menu.copy_markdown") },
-    { id: "copy_plain", label: t("studio.menu.copy_plain") },
+    {
+      id: "copy_markdown",
+      label: t("studio.menu.copy_markdown"),
+      detail: t("studio.menu.copy_markdown.detail"),
+      heading: t("studio.menu.heading.take_out"),
+    },
+    {
+      id: "copy_plain",
+      label: t("studio.menu.copy_plain"),
+      detail: t("studio.menu.copy_plain.detail"),
+    },
     ...(canExport
-      ? [{ id: "export_markdown", label: t("studio.menu.export_markdown") }]
+      ? [
+          {
+            id: "export_markdown",
+            label: t("studio.menu.export_markdown"),
+            detail: t("studio.menu.export_markdown.detail"),
+          },
+        ]
       : []),
     // Lõi chỉ dời bản thảo ở Thư viện, nên bản thảo đã thuộc Truyện không có «Dời vào Truyện…».
     ...(place?.kind === "draft" && !searchOpening?.snapshot
@@ -471,16 +486,20 @@
                 {
                   id: "move_draft",
                   label: t("studio.menu.move_draft"),
+                  detail: t("studio.menu.move_draft.detail"),
                   disabled: readOnly,
-                  separatorBefore: true,
+                  heading: t("studio.menu.heading.draft"),
                 },
               ]
             : []),
           {
             id: "draft_to_chapter",
             label: t("library.promote.open"),
+            detail: t("studio.menu.draft_to_chapter.detail"),
             disabled: readOnly,
-            separatorBefore: place.story_id !== null,
+            ...(place.story_id !== null
+              ? { heading: t("studio.menu.heading.draft") }
+              : {}),
           },
         ]
       : []),
@@ -942,6 +961,7 @@
         <MenuButton
           items={docMenuItems}
           label={t("studio.menu.label")}
+          variant="quiet"
           onselect={handleDocMenu}
         >
           ⋯
@@ -1046,11 +1066,6 @@
       failed={exportJob.status.phase === "failed"}
       message={exportMessage}
       onminimize={() => void minimizeExportJob()}
-      ondismiss={!exportPolling
-        ? () => {
-            exportJob = null;
-          }
-        : undefined}
     >
       {#snippet actions()}
         {#if exportPolling}
@@ -1205,18 +1220,16 @@
   .job-slot {
     position: fixed;
     z-index: 2;
-    inset-inline-end: calc(var(--space-4) + var(--space-1));
+    inset-inline-end: var(--job-inset-end);
     inset-block-end: calc(var(--space-6) + var(--space-3));
-    inline-size: min(
-      calc(4 * var(--space-8) + var(--space-7) + var(--space-1)),
-      calc(100vw - 2 * var(--space-5))
-    );
+    inline-size: var(--job-width);
   }
 
   .outside-status {
     position: fixed;
-    inset-inline-end: calc(var(--space-4) + var(--space-1));
+    inset-inline-end: var(--job-inset-end);
     inset-block-end: 0;
+    max-inline-size: var(--job-max-width);
     z-index: 2;
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control) var(--radius-control) 0 0;

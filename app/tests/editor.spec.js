@@ -1585,15 +1585,13 @@ for (const width of [760, 1200]) {
         alignment: getComputedStyle(separator, "::after").textAlign,
         beforeGap: line.top - before.getBoundingClientRect().bottom,
         afterGap: after.getBoundingClientRect().top - line.bottom,
-        expectedGap: parseFloat(
-          getComputedStyle(separator).getPropertyValue("--space-6"),
-        ),
       };
     });
     expect(geometry.centerOffset).toBeCloseTo(0);
     expect(geometry.alignment).toBe("center");
-    expect(geometry.beforeGap).toBeCloseTo(geometry.expectedGap);
-    expect(geometry.afterGap).toBeCloseTo(geometry.expectedGap);
+    // 14 px mỗi phía theo T1 (phiếu P-E17).
+    expect(geometry.beforeGap).toBeCloseTo(14);
+    expect(geometry.afterGap).toBeCloseTo(14);
   });
 }
 
@@ -3089,3 +3087,116 @@ for (const theme of ["sys", "giay_am", "nga", "dong_co", "dark"]) {
       expect(ratio, selector).toBeGreaterThanOrEqual(4.5);
   });
 }
+
+// Phiếu P-E17: hình của đoạn thường và dấu phân cảnh trên màn Soạn thảo thật (sổ nợ hình, dòng 35 và 36).
+const WITH_BREAK = docOf(
+  block("a", "Gió bấc về."),
+  block("b", "Nghe tiếng tre."),
+  { type: "sceneBreak" },
+  block("c", "Đêm xuống."),
+);
+
+test("P-E17 paragraphs indent 1.4em and sit 8 px apart, headings stay flush", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  const paragraphs = writing(page).locator("p");
+  const first = await paragraphs.first().evaluate((node) => {
+    const style = getComputedStyle(node);
+    const range = document.createRange();
+    range.setStart(node.firstChild, 0);
+    range.setEnd(node.firstChild, 1);
+    return {
+      indent: parseFloat(style.textIndent) / parseFloat(style.fontSize),
+      shift:
+        range.getBoundingClientRect().left - node.getBoundingClientRect().left,
+      size: parseFloat(style.fontSize),
+    };
+  });
+  expect(first.indent).toBeCloseTo(1.4, 2);
+  expect(first.shift).toBeCloseTo(1.4 * first.size, 0);
+  const [a, b] = await paragraphs.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().toJSON()),
+  );
+  expect(b.top - a.bottom).toBeCloseTo(8, 1);
+
+  await setStyle(page, "Tiêu đề 1");
+  await expect(writing(page).locator("h2")).toHaveCSS("text-indent", "0px");
+});
+
+test("P-E17 the scene break sits 14 px from the text with three spread, centred marks", async ({
+  page,
+}) => {
+  await openChapter(page, WITH_BREAK);
+  const rule = writing(page).locator("hr");
+  const measured = await rule.evaluate((node) => {
+    const mark = getComputedStyle(node, "::after");
+    const box = node.getBoundingClientRect();
+    return {
+      content: mark.content,
+      tracking: parseFloat(mark.letterSpacing) / parseFloat(mark.fontSize),
+      lead: parseFloat(mark.marginInlineStart) / parseFloat(mark.fontSize),
+      align: getComputedStyle(node).textAlign,
+      above:
+        box.top - node.previousElementSibling.getBoundingClientRect().bottom,
+      below: node.nextElementSibling.getBoundingClientRect().top - box.bottom,
+    };
+  });
+  expect(measured.content).toBe('"✦✦✦"');
+  expect(measured.tracking).toBeCloseTo(0.6, 2);
+  // Phần giãn thừa sau dấu cuối được bù ở đầu, nên ba dấu vẫn ở giữa.
+  expect(measured.lead).toBeCloseTo(measured.tracking, 2);
+  expect(measured.align).toBe("center");
+  expect(measured.above).toBeCloseTo(14, 1);
+  expect(measured.below).toBeCloseTo(14, 1);
+});
+
+// Hồi quy, xanh trên mã cũ: thụt đầu dòng chỉ là kiểu hiện, không đổi chữ, con trỏ, vùng chọn hay bản chép.
+test("P-E17 typing at an indented start, selecting across paragraphs and copying stay exact", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await select(page, 1);
+  const client = await page.context().newCDPSession(page);
+  // Telex rồi VNI, ngay tại đầu đoạn thụt.
+  await compose(client, ["d", "dd", "đ", "đê", "đêm"], "đêm");
+  await page.keyboard.insertText(" ");
+  await compose(client, ["n", "nu", "nuo", "nươ", "nước"], "nước");
+  await page.keyboard.insertText(" ");
+  const caret = await writing(page).evaluate((dom) => {
+    const { view, state } = dom.editor;
+    const range = document.createRange();
+    const text = dom.querySelector("p").firstChild;
+    range.setStart(text, 9);
+    range.setEnd(text, 10);
+    return {
+      head: state.selection.head,
+      gap: Math.abs(
+        view.coordsAtPos(state.selection.head).left -
+          range.getBoundingClientRect().left,
+      ),
+      text: dom.querySelector("p").textContent,
+    };
+  });
+  expect(caret.text).toBe("đêm nước Gió bấc về.");
+  expect(caret.head).toBe(10);
+  expect(caret.gap).toBeLessThan(1);
+
+  await select(page, 10, 29);
+  const copied = await writing(page).evaluate((dom) => {
+    const transfer = new DataTransfer();
+    dom.dispatchEvent(
+      new ClipboardEvent("copy", {
+        clipboardData: transfer,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    return {
+      plain: transfer.getData("text/plain"),
+      html: transfer.getData("text/html"),
+    };
+  });
+  expect(copied.plain).toMatch(/^Gió bấc về\.\n+Nghe t/);
+  expect(copied.html).not.toMatch(/style=|text-indent|&nbsp;/);
+});

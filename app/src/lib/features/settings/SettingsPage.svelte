@@ -882,34 +882,31 @@
             )
           : undefined)}
       onminimize={() => void minimize()}
-      ondismiss={!polling && jobError && jobError.action !== "close"
-        ? () => {
-            job = null;
-          }
-        : undefined}
     >
       {#snippet actions()}
-        {#if jobError}
-          <Button
-            label={jobError.label}
-            busy={submitBusy}
-            disabled={jobError.action === "retry" &&
-              job?.intent.kind === "backup" &&
-              backupPaused}
-            onclick={() => jobAction(jobError.action)}
-          />
-        {:else if polling && job?.intent.kind === "backup"}
-          <Button
-            label={t("settings.common.cancel")}
-            busy={cancelling}
-            onclick={() => void cancelJob()}
-          />
-        {:else if !polling}
+        {#if !polling}
           <Button
             label={t("settings.common.close")}
             onclick={() => {
               job = null;
             }}
+          />
+          {#if jobError && jobError.action !== "close"}
+            <Button
+              variant="primary"
+              label={jobError.label}
+              busy={submitBusy}
+              disabled={jobError.action === "retry" &&
+                job?.intent.kind === "backup" &&
+                backupPaused}
+              onclick={() => jobAction(jobError.action)}
+            />
+          {/if}
+        {:else if job?.intent.kind === "backup"}
+          <Button
+            label={t("settings.common.cancel")}
+            busy={cancelling}
+            onclick={() => void cancelJob()}
           />
         {/if}
       {/snippet}
@@ -1244,12 +1241,9 @@
   .job-slot {
     position: fixed;
     z-index: 2;
-    inset-inline-end: calc(var(--space-4) + var(--space-1));
+    inset-inline-end: var(--job-inset-end);
     inset-block-end: calc(var(--space-6) + var(--space-3));
-    inline-size: min(
-      calc(4 * var(--space-8) + var(--space-7) + var(--space-1)),
-      calc(100vw - 2 * var(--space-5))
-    );
+    inline-size: var(--job-width);
   }
 
   .statusbar {
@@ -1267,8 +1261,9 @@
 
   .outside-status {
     position: fixed;
-    inset-inline-end: calc(var(--space-4) + var(--space-1));
+    inset-inline-end: var(--job-inset-end);
     inset-block-end: 0;
+    max-inline-size: var(--job-max-width);
     z-index: 2;
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control) var(--radius-control) 0 0;
