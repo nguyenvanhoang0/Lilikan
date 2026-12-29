@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 07:50 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói ([P-E28](P-E28-noi-man-nhap-goi.md)).
-- **Bản sửa của** Không có. Lỗi sẵn có trên `main`, mô phỏng [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087) chạy thử thấy (TL 29/12): hai ý trỏ chung một Doc, sửa bản sao thì bản gốc đổi theo.
+- **Bản sửa của** Không có. Lỗi sẵn có trên `main`, mô phỏng [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087) chạy thử thấy (TL 29/12): hai ý trỏ chung một Doc, sửa bản sao thì bản gốc đổi theo. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 4.
 
 - **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) (cùng codec Ý tưởng); **Mở khóa** —
+- **Cần có trước** [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) (cùng codec Ý tưởng); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md)
 
 ## Mục lục đọc
 
@@ -43,11 +43,11 @@ Kho đã có ý «Lá thư gấp tư» 200 chữ. Tác giả nhập một gói c
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m01_idea/` (codec, `copy.rs`) và bộ thử; bộ thử nhập của N1. Cần sửa mã N1 thì dừng, nêu ở kế hoạch.
+`crates/lilikan-core/src/modules/m01_idea/` (codec, `copy.rs`) và bộ thử; bộ thử nhập của N1. Ở N1 chỉ thêm **một hàm đọc** vào `ImportLoadContext`: trả nội dung đầu của một Doc trong gói (phiếu cho phép). Cần sửa N1 hơn thế thì dừng, nêu ở kế hoạch.
 
 ## Hợp đồng
 
-- Codec Ý tưởng tạo Doc mới cho bản sao, dùng lại khuôn chép Doc của `copy.rs`; ID suy cố định từ ID ý mới.
+- Codec Ý tưởng tạo Doc mới cho bản sao, dùng lại khuôn chép Doc của `copy.rs`; ID suy cố định từ ID ý mới. **Chữ lấy từ gói** qua hàm đọc mới, không đọc từ kho: chọn Giữ thì N1 không ghi revision của gói, `copy.rs` sẽ chép nhầm chữ của máy (ca 5).
 - Hậu kiểm: từ chối nếu Doc nội dung của bản sao đang thuộc ý khác.
 - Kho đã lỡ có hai ý chung Doc: không tự tách ở phiếu này; ghi cách nhận ra vào Còn mở. App chưa có màn nhập gói thật nên trường hợp này chỉ có ở kho thử.
 

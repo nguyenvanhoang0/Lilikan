@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, Dữ kiện theo mốc, Timeline, Tìm kiếm.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 2, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). TL soát và mở 29/12 08:45: phiếu trước đã gộp, số dòng tính lại; chưa mô phỏng.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 2, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). TL soát và mở 29/12 08:45: phiếu trước đã gộp, số dòng tính lại; chưa mô phỏng. TL sửa theo mô phỏng [#1118](https://github.com/nguyenvanhoang0/Lilikan/pull/1118).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1118 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md) đã gộp #1031) ([P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (phần Lịch), [P-K01](P-K01-du-kien-theo-moc-the-gioi.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M98`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**14 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M98`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,6 +17,16 @@
 | 2 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 1–191 | 1–191 | 882 |
 | 3 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 1–120 | 1–120 | 320 |
 | 4 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 90–101 | 90–101 | 459 |
+| 5 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 168–175 | 168–175 | 25 |
+| 6 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 169–215 | 169–215 | 140 |
+| 7 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 61–125 | 61–125 | 255 |
+| 8 | `crates/lilikan-core/src/modules/m05_cal/conversion.rs` | dòng 268–284 | 268–284 | 84 |
+| 9 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 230–278 | 230–278 | 133 |
+| 10 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1540–1548 | 1540–1548 | 241 |
+| 11 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1616–1626 | 1616–1626 | 270 |
+| 12 | `docs/phat-trien/hop-dong/kiem_hop_dong.py` | dòng 199–245 | 199–245 | 353 |
+| 13 | `docs/phat-trien/sqlite/du_lieu_mau/workspace.sql` | dòng 102–118 | 102–118 | 160 |
+| 14 | `crates/lilikan-core/tests/facts_contract.rs` | dòng 1–80 | 1–80 | 248 |
 
 ## Mục tiêu
 
@@ -24,7 +34,7 @@ Mô-đun khác hỏi giờ của ba cảnh, nhận đầu, cuối (cuối suy ra
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m05_cal/` (bên cung cấp), `contracts/calendar.rs`, `contracts/fixture.rs`, `docs/phat-trien/hop-dong/doc/lich.v1.toml` và schema khi phải chỉnh cho khớp dữ liệu thật (phiếu cho phép), bộ thử.
+`crates/lilikan-core/src/modules/m05_cal/` (bên cung cấp), `contracts/calendar.rs`, `contracts/fixture.rs`, `docs/phat-trien/hop-dong/doc/lich.v1.toml` và schema khi phải chỉnh cho khớp dữ liệu thật, `hop-dong/gia/lich.v1.json`, `hop-dong/kiem_hop_dong.py`, `docs/phat-trien/Lilikan-Hop-dong-giao-tiep-v0-2026-12-03.md` §6, lịch «Lịch bến» trong `docs/phat-trien/sqlite/du_lieu_mau/workspace.sql` (phiếu cho phép), bộ thử.
 
 ## Hợp đồng
 
@@ -32,10 +42,17 @@ Mô-đun khác hỏi giờ của ba cảnh, nhận đầu, cuối (cuối suy ra
 - Khuôn [P-M59](P-M59-hop-dong-doc-moc-v1.md): bên thật và bản giả cùng đạt một bộ ca.
 - `scene_times` dùng đúng luật suy cuối của [P-M89](P-M89-gio-cua-canh.md), không viết lần hai. `line_id` trống trong kho được trả là ID dòng chính.
 - **Viết lại câu suy cuối ở `lich.v1.toml`** và ở Hợp đồng giao tiếp v0 §6 theo P-M89: cuối trống lấy đầu của cảnh liền sau theo thứ tự kể, chỉ khi cảnh đó đã gắn đầu, cùng dòng, không sớm hơn và cách không quá `gap_threshold_min`; không thì `null`. Hai chỗ nay thiếu ca hồi tưởng và ca quá ngưỡng.
-- `SceneTime` thêm trường tùy chọn `calendar_link_hidden`, vẫn là v1: bên đọc phân biệt lịch đã bỏ với cảnh chưa từng theo lịch nào.
+- `SceneTime` thêm trường tùy chọn `calendar_link_hidden`, vẫn là v1: bên đọc phân biệt lịch đã bỏ với cảnh chưa từng theo lịch nào. Lõi luôn trả trường này, schema để tùy chọn; không suy từ `calendar_id`, vì cả hai trường hợp đều trống.
 - Giờ sự kiện và mốc gốc chỉ có phút ([P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md)). Lịch ở Lưu trữ: `format` trả `notfound.archived`.
-- **Thêm `events_get`** `{ context_id, event_ids (1–500) }`: mỗi sự kiện trả hai phút (trống được), `lifecycle`; ID lạ trả ở `missing`. [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) dùng để hỏi giờ theo ID, không quét cả Truyện.
-- `events_in_range` khớp khi hai khoảng chạm nhau, tính cả hai đầu, nên trả cả sự kiện bắt đầu trước khoảng hỏi; không trả sự kiện ở Lưu trữ.
+- **Dựng nhãn** (lõi chưa có hàm nào: `from_world_min` chỉ trả số theo bậc). Hàm thuần nhận `Calendar` và phút, theo bản thử A16 (`X.render`, `goiName`):
+  - `format` trả mẫu `day`, thiếu thì `ngan`. Cần mẫu khác thì phiếu sau thêm trường tùy chọn, vẫn là v1.
+  - Thẻ `{bậc}` là số trong bậc cha; `{bậc:2}` thêm số không cho đủ độ rộng; `{bậc.g}` là số đếm từ đầu lịch; `{tên gọi}` lấy từ `cal_namings`, kiểu ghép thì nối hai danh sách (can chi).
+  - Tháng nhuận: tháng ngay sau tháng nhuận gốc lấy tên gốc thêm « nhuận», các tháng sau đó lùi một.
+  - Dọn: gộp khoảng trắng, bỏ « · » thừa ở hai đầu.
+- **Dòng chính cho Truyện chỉ bật `tl.world`:** `set_scene_time` tạo dòng chính như `set_event_time`. Dữ liệu nhập từ nơi khác chưa có dòng chính thì `line_id` trống.
+- **Kho mẫu:** «Lịch bến» nay sai khuôn, `load_calendar` trả `internal.bug`; sửa thành khuôn lõi đọc được mà `format(4320)` vẫn ra «4/1».
+- **Thêm `events_get`** `{ context_id, event_ids (1–500) }`: trả `{ events, missing }`; mỗi sự kiện có hai phút (trống được), `lifecycle`, chỉ lấy chỗ đặt `confirmed` trên dòng chính; ID trùng trả một lần; ID lạ trả ở `missing`. Thêm ít nhất một ca vào `gia/lich.v1.json`, vì bộ kiểm đòi mỗi phương thức một ca. [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) dùng để hỏi giờ theo ID, không quét cả Truyện.
+- `events_in_range` khớp khi hai khoảng chạm nhau, tính cả hai đầu, nên trả cả sự kiện bắt đầu trước khoảng hỏi; không trả sự kiện ở Lưu trữ. `told_in` chỉ gồm cảnh đang dùng, sửa bản tham chiếu Python theo lõi. `line_id` lạ: `notfound.object`; cận đầu lớn hơn cận cuối: `input.invalid`.
 - `format` cần `tl.cal`: tắt thì `contract.provider_off`, không để lọt `module.off`. Tắt cả hai công tắc: mọi phương thức `contract.provider_off`.
 
 ## Miền hỗ trợ
@@ -51,6 +68,9 @@ Mô-đun khác hỏi giờ của ba cảnh, nhận đầu, cuối (cuối suy ra
 
 ## Nghiệm thu
 
+- [ ] Nhãn Âm dương ở tháng thường, tháng nhuận, tháng ngay sau tháng nhuận; can chi; «Không năm» với `{ngay.g}`. Giá trị chuẩn lấy từ bản thử A16, ghi cố định.
+- [ ] Truyện chỉ bật `tl.world`, gắn phút cho một cảnh: `line_id` có giá trị.
+- [ ] Tắt cả hai công tắc mà gọi `scene_times`: `contract.provider_off`, dù hàm của M5 vẫn đọc được.
 - [ ] `scene_times`: cảnh sau là hồi tưởng, cảnh sau quá ngưỡng thì cuối `null`; cảnh theo lịch đã bỏ có `calendar_link_hidden`, cảnh chỉ gắn phút thì không.
 - [ ] `events_get` với sự kiện có giờ, chỉ có thứ tự, ở Lưu trữ, ID lạ; sự kiện kéo dài chạm khoảng hỏi; chỉ bật `tl.world` mà gọi `format`.
 - [ ] Ca ở Mục tiêu trên kho thật có Timeline.

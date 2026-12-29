@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 04:45 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, nhập gói, trang soạn hồ sơ.
-- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 5. TL viết lại theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076): phần gộp tách sang [P-K09](P-K09-gop-ho-so-co-bai-viet.md). Nhật ký viết chuyển sang [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) (chủ dự án chốt 29/12 07:07). Vòng 2 [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087): TL chốt nốt.
+- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 5. TL viết lại theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076): phần gộp tách sang [P-K09](P-K09-gop-ho-so-co-bai-viet.md). Nhật ký viết chuyển sang [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) (chủ dự án chốt 29/12 07:07). Vòng 2 [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087): TL chốt nốt. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 4.
 
 - **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1087 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K07](P-K07-bai-viet-cua-muc-wiki.md), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md), [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-K09](P-K09-gop-ho-so-co-bai-viet.md)
+- **Cần có trước** [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) (hàm đọc nội dung Doc trong gói), [P-K07](P-K07-bai-viet-cua-muc-wiki.md), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md), [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-K09](P-K09-gop-ho-so-co-bai-viet.md)
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 34–83 | 34–83 | 1.133 |
+| 1 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 34–83 | 34–83 | 1.149 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 15–75 | 15–75 | 234 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 140–250 | 140–250 | 305 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 290–348 | 290–348 | 176 |
@@ -51,7 +51,7 @@ Hồ sơ Ông Sáu có bài 300 và 500 tiếng ở hai mục. Phục hồi vào
 | 8 | Gõ 1.000 tiếng ở hồ sơ của Truyện và ở hồ sơ Dùng chung, ngay sau khi rời Chương 12 | sản lượng, phút của Truyện, của Chương 12 và của Bản thảo độc lập không đổi; phần Wiki có 1.000 tiếng mỗi nơi |
 | 9 | Sao chép một hồ sơ có bài vào Truyện, từ Thư viện và từ Truyện khác | bài mới, đủ chữ |
 | 10 | Tạo bài qua IPC: hai lần cùng `op_id`; hồ sơ Dùng chung; kho chỉ đọc | cùng Doc; ngữ cảnh Thư viện; `vault.read_only` |
-| 11 | Kho đã có Ông Sáu, nhập gói, chọn Sao chép riêng Ông Sáu; ngắt giữa chừng rồi chạy tiếp | hai hồ sơ, bốn bài riêng; sửa bản sao không đổi bản gốc |
+| 11 | Kho đã có Ông Sáu, bài ở máy **khác chữ** bài trong gói; nhập gói, chọn Sao chép riêng Ông Sáu; ngắt giữa chừng rồi chạy tiếp | hai hồ sơ, bốn bài riêng; bản sao theo chữ của gói, bản gốc theo máy; sửa bản sao không đổi bản gốc |
 
 ## Phạm vi sửa
 
@@ -62,7 +62,7 @@ Hồ sơ Ông Sáu có bài 300 và 500 tiếng ở hai mục. Phục hồi vào
 ## Hợp đồng
 
 - Codec theo khuôn nội dung ý tưởng (`m01_idea/package.rs`), nhưng con trỏ nằm trong mảng: `sections[].body_doc_id` là tham chiếu Doc. Thêm vào `document_ids`, câu đọc mục, câu chèn mục, phép so và hậu kiểm.
-- Sao chép riêng một hồ sơ lúc nhập: codec tạo Doc mới cho từng bài, theo khuôn `m01_idea/copy.rs`; ID suy cố định từ ID hồ sơ mới và mã mục, để ngắt rồi chạy tiếp vẫn cùng ID. Không làm thì hai hồ sơ trỏ chung một Doc và vướng chỉ mục duy nhất.
+- Sao chép riêng một hồ sơ lúc nhập: codec tạo Doc mới cho từng bài, theo khuôn `m01_idea/copy.rs`; chữ lấy từ gói bằng hàm đọc của P-K11, không đọc từ kho; ID suy cố định từ ID hồ sơ mới và mã mục, để ngắt rồi chạy tiếp vẫn cùng ID. Không làm thì hai hồ sơ trỏ chung một Doc và vướng chỉ mục duy nhất.
 - Thêm lý do «bài ở máy sẽ mất chỗ trỏ» vào phép lấy được hay không của [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md).
 - Bỏ hai chỗ từ chối của P-K07: sao lưu, sao chép một hồ sơ. Chỗ từ chối **gộp** giữ tới [P-K09](P-K09-gop-ho-so-co-bai-viet.md).
 - Lệnh `wiki_section_body_create` (mutation, `op_id`). Lệnh đó và lệnh đọc hồ sơ sẵn có trả đích mở được ngay, từng mục: `body { context_id, doc_id }`, trống khi chưa viết. Hồ sơ Dùng chung dùng ngữ cảnh Thư viện, không phải ngữ cảnh Truyện đang mở.

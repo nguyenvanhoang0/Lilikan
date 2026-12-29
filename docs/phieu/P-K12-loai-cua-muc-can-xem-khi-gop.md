@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 08:15 (UTC+07:00)
 - **Ảnh hưởng đến** hộp gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)), Cần đối chiếu.
-- **Bản sửa của** Không có. Viết 29/12 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539): danh sách `needs_review` nay trộn ID quan hệ, mệnh đề, bậc và kỹ năng, bên đọc không biết mỗi ID là gì. Chủ dự án đồng ý 29/12 08:09.
+- **Bản sửa của** Không có. Viết 29/12 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539): danh sách `needs_review` nay trộn ID quan hệ, mệnh đề, bậc và kỹ năng, bên đọc không biết mỗi ID là gì. Chủ dự án đồng ý 29/12 08:09. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 5.
 
 - **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M55](P-M55-cay-ky-nang.md) (cùng sửa `m03_rel/direct/merge.rs`); **Mở khóa** [P-E30](P-E30-noi-gop-ho-so-wiki.md)
@@ -24,7 +24,7 @@ Tác giả gộp «Sáu lái đò» vào «Ông Sáu». Kết quả nói đượ
 
 ## Bất biến
 
-1. Mỗi mục có đúng một loại: `relation`, `proposition`, `rank_holding`, `skill_learned`.
+1. Mỗi mục có đúng một loại: `relation`, `proposition`, `rank_holding`, `skill_learned`. `unknown` chỉ dành cho nhật ký cũ không dò ra.
 2. Nhật ký gộp **cũ**, chỉ có ID, vẫn đọc được và vẫn hoàn tác được.
 3. Gửi lại cùng `op_id` trả đúng danh sách như lần đầu, kể cả loại.
 4. Không đổi mục nào vào danh sách, không đổi luật gộp.
@@ -35,7 +35,7 @@ Tác giả gộp «Sáu lái đò» vào «Ông Sáu». Kết quả nói đượ
 |---|---|---|
 | 1 | Ca ở Mục tiêu | bốn mục, đủ loại |
 | 2 | Gộp làm hai quan hệ trùng nhau (P-M82) | mục có loại `relation` |
-| 3 | Kho có nhật ký dạng cũ; đọc lại, hoàn tác | được; loại dò theo bảng của chủ, không dò ra thì bỏ khỏi danh sách trả về, nhật ký giữ nguyên |
+| 3 | Kho có nhật ký dạng cũ; đọc lại, hoàn tác | được, đủ mọi mục như lần đầu; loại do chủ của ID trả lời, không ai nhận thì `unknown`; nhật ký giữ nguyên |
 | 4 | Gửi lại cùng `op_id` sau khi mở lại kho | như lần đầu |
 | 5 | Sao lưu, phục hồi, rồi hoàn tác lượt gộp cũ và mới | được cả hai |
 
@@ -47,6 +47,7 @@ Tác giả gộp «Sáu lái đò» vào «Ông Sáu». Kết quả nói đượ
 
 - `needs_review` đổi từ `Vec<Uuid>` sang danh sách `{ kind, id }` ở `MergePart`, ở `merge_relations` và ở `MergeOutcome`.
 - JSON của `moved_links.needs_review` nhận cả hai dạng khi đọc: chuỗi (cũ) và `{ kind, id }` (mới); ghi dạng mới.
+- **Dò loại cho nhật ký cũ:** M2 không đọc bảng của mô-đun khác. `ProfileMergeHook` thêm `review_kind(tx, id)`, mặc định trống; M3, M6, M7 cài cho bảng của mình. Không ai nhận thì loại là `unknown`, màn ghi «mục khác».
 - `package/copies.rs` của M2 dựng nhật ký rỗng: vẫn đúng ở dạng mới.
 
 ## Miền hỗ trợ

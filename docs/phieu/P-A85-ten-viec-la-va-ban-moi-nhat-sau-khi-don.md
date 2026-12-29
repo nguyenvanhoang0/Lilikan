@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 08:15 (UTC+07:00)
 - **Ảnh hưởng đến** Cần xử lý; nhãn tiến độ và ngày sửa của Chương.
-- **Bản sửa của** Không có. Hai mục Nên sửa còn lại của duyệt PR #915 và #865, TL đối chiếu mã trên `main` 29/12; chủ dự án đồng ý 29/12 08:09.
+- **Bản sửa của** Không có. Hai mục Nên sửa còn lại của duyệt PR #915 và #865, TL đối chiếu mã trên `main` 29/12; chủ dự án đồng ý 29/12 08:09. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 3.
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md) đã gộp); **Mở khóa** —
@@ -33,9 +33,10 @@ Chương 12 lưu lần cuối với 2.400 tiếng. Sau khi lượt dọn lịch 
 |---|---|---|
 | 1 | Lưu tay A, tự lưu B, khôi phục B (không đổi gì), đặt v1 làm bản chính, tạo v2 và viết ở v2, rồi dọn lịch sử | lần ghi gần nhất của v1 có nội dung B |
 | 2 | Như ca 1, chưa dọn | như nay |
-| 3 | Bản chưa có lần ghi nào | như nay |
+| 3 | Bản chưa từng có lần ghi nào (Chương trắng, v2 mới tạo) | như nay |
 | 4 | Việc loại lạ trỏ một cảnh, một Truyện, một hồ sơ; đọc danh sách | tên đích trống ở cả ba |
 | 5 | Việc loại đã biết | tên như nay |
+| 6 | Như ca 1 nhưng A cũng là tự lưu, lượt dọn bỏ cả A lẫn B | trả đầu của v1, có nội dung B; ngày sửa và số tiếng còn |
 
 ## Phạm vi sửa
 
@@ -43,8 +44,8 @@ Chương 12 lưu lần cuối với 2.400 tiếng. Sau khi lượt dọn lịch 
 
 ## Hợp đồng
 
-- Không còn lần ghi nào cùng nội dung với đầu thì trả **chính đầu đó**, không trả lần ghi cũ khác nội dung.
-- Loại đã biết lấy từ danh mục trong mã sinh, không chép tay danh sách thứ hai.
+- Không còn lần ghi nào cùng nội dung với đầu thì trả **chính đầu đó**, không trả lần ghi cũ khác nội dung. Không còn lần ghi nào cả: đầu có `save_kind = 'restore'` thì trả đầu; bản trắng và bản mới tạo thì như nay.
+- Loại đã biết đọc từ mục `[review_item]` của `danh_muc_ma.toml` bằng `include_str!`, như `m01_idea/mod.rs` đang làm; chưa có mã sinh cho loại việc, không chép tay danh sách thứ hai.
 - `prune_history` hiện chưa có chỗ gọi trong app: phiếu này không nối nó.
 
 ## Miền hỗ trợ
