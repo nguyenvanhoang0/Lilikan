@@ -883,6 +883,18 @@ fn a_shared_profile_is_referenced_once_and_stays_after_undo() {
 }
 
 #[test]
+fn only_the_storys_wiki_switch_matters_for_a_shared_profile() {
+    // Liên kết thuộc Truyện, nên Thư viện tắt Wiki không chặn hồ sơ Dùng chung.
+    let case = Case::new();
+    let shared = case.profile_in(case.library, "Ông Sáu");
+    let library = ScopeTarget::Library(LibraryId(case.library));
+    set_wiki_level(&case.vault, library, ModuleLevel::Off);
+    case.decide(&word(BODY, "Ông Sáu"), confirm(shared))
+        .unwrap();
+    assert_eq!(case.linked(), [(shared, 1)]);
+}
+
+#[test]
 fn a_failed_decision_leaves_the_callers_transaction_clean() {
     // P-K05 ghi nhiều quyết định trong một giao dịch và đi tiếp sau một lượt lỗi.
     let case = Case::new();
