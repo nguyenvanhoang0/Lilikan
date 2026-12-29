@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-// Tab Mệnh đề trên dữ liệu mẫu (phiếu P-E21).
+// Tab Mệnh đề trên dữ liệu mẫu (phiếu P-E21); điểm kết thúc và mẫu câu hỏi (phiếu P-E50).
 
 const POT = "sample-proposition-pot";
 const FENCE = "sample-proposition-fence";
@@ -82,6 +82,17 @@ async function addPrefilledTurn(page) {
   await expect(dialog(page)).toBeHidden();
 }
 
+async function addPrefilledTurnAgain(page) {
+  await button(detail(page), "Thêm lượt").click();
+  await choose(page, dialog(page), "Cảnh", "22.3");
+  await pick(page, "Người nói", ["Lan"]);
+  await pick(page, "Người nhận", ["Dũng"]);
+  await dialog(page).getByRole("radio", { name: "Tin", exact: true }).check();
+  await choose(page, dialog(page), "Đáp án", "Dũng");
+  await button(dialog(page), "Thêm lượt").click();
+  await expect(dialog(page)).toBeHidden();
+}
+
 async function create(page, question, answer) {
   await button(screen(page), "Thêm mệnh đề").click();
   await dialog(page).getByRole("textbox", { name: "Câu hỏi" }).fill(question);
@@ -90,6 +101,29 @@ async function create(page, question, answer) {
   await field.press("Enter");
   await button(dialog(page), "Tạo mệnh đề").click();
 }
+
+const closing = (page) => page.locator("[data-closing]");
+const suggestion = (page) => closing(page).locator("[data-suggestion]");
+const notice = (page) => closing(page).locator("[data-reopen-notice]");
+const closeAs = (page, kind) => button(closing(page), `Đóng · ${kind}`);
+const undo = (page) => button(toast(page), "Hoàn tác").click();
+const placeAt = (page, scene) =>
+  choose(page, closing(page), "Đóng tại cảnh", scene);
+const openClosing = (page, id, query = "") =>
+  open(page, `case=closing&proposition=sample-proposition-${id}${query}`);
+const AFTER = "Sau điểm kết thúc, không tính";
+const CHANGED = "Cần mở lại: đáp án cuối đã đổi sau khi đóng.";
+const LOST =
+  "Cần mở lại: chỗ đóng không còn trong truyện, nên mọi lượt lại được tính.";
+
+const subjectPicker = (page) =>
+  dialog(page).getByRole("button", { name: /^Gắn hồ sơ:/ });
+const template = (page) =>
+  dialog(page).getByRole("combobox", { name: "Mẫu câu hỏi", exact: true });
+const questionBox = (page) =>
+  dialog(page).getByRole("textbox", { name: "Câu hỏi" });
+const answerTexts = (page) =>
+  page.locator("[data-answers] li:not(.unknown) > span");
 
 const composingEnter = (locator) =>
   locator.evaluate((element) =>
@@ -561,6 +595,522 @@ test.describe("adding a proposition", () => {
   });
 });
 
+test.describe("closing", () => {
+  test("closes the pot at 22.1, drops later turns, reopens and undoes", async ({
+    page,
+  }) => {
+    await openPot(page);
+    await placeAt(page, "22.1");
+    await expect(suggestion(page)).toContainText(
+      "Còn 1 người chưa biết đáp án cuối:",
+    );
+    await expect(suggestion(page).getByRole("listitem")).toHaveText([
+      "Ông lão: tin sai",
+    ]);
+    await expect(closeAs(page, "Sáng tỏ")).toBeDisabled();
+    await expect(closeAs(page, "Sáng tỏ một phần")).toBeDisabled();
+    await expect(closeAs(page, "Hết liên quan")).toBeEnabled();
+    await closeAs(page, "Bỏ ngỏ").click();
+    await expect(toast(page)).toContainText("Đã đóng ở 22.1 · Bỏ ngỏ");
+    await expect(button(closing(page), "Mở lại")).toBeFocused();
+    await expect(closing(page).locator("[data-still-wrong]")).toHaveText(
+      "Còn tin sai đến hết: Ông lão",
+    );
+    await expect(detail(page).locator(".badge")).toHaveText("Đã đóng");
+    for (const turn of ["sample-turn-pot-6", "sample-turn-pot-7"]) {
+      await expect(cell(page, "Ông lão", turn)).toHaveText(AFTER);
+      await expect(page.locator(`[data-turn="${turn}"]`)).toContainText(AFTER);
+      await expect(page.locator(`[data-column="${turn}"]`)).toBeDisabled();
+    }
+    await expect(cell(page, "Ông lão", "sample-turn-pot-5")).toContainText(
+      "Tin sai",
+    );
+    await expect(now(page, "Ông lão")).toContainText("Tin sai");
+    await expect(page.locator("[data-turns]")).toContainText(
+      "5 trong 7 lượt đang tính",
+    );
+    await button(closing(page), "Mở lại").click();
+    await expect(
+      closing(page).getByRole("combobox", { name: "Đóng tại cảnh" }),
+    ).toBeFocused();
+    await expect(now(page, "Ông lão")).toContainText("Biết");
+    // Hoàn tác Mở lại trả đúng bản ghi đóng trước đó.
+    await undo(page);
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng ở 22.1 · Bỏ ngỏ",
+    );
+    await expect(cell(page, "Ông lão", "sample-turn-pot-6")).toHaveText(AFTER);
+  });
+
+  test("the same path works with the keyboard alone", async ({ page }) => {
+    await openPot(page);
+    const place = closing(page).getByRole("combobox", {
+      name: "Đóng tại cảnh",
+    });
+    await place.focus();
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("22.1");
+    await page.keyboard.press("Enter");
+    await expect(place).toContainText("22.1");
+    await expect(place).toBeFocused();
+    await expect(suggestion(page)).toContainText("Ông lão: tin sai");
+    // Escape đóng menu, focus ở lại nút đã mở.
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    await expect(place).toBeFocused();
+    // Hai nhóm lựa chọn, rồi nút đóng đầu tiên còn bấm được là «Bỏ ngỏ».
+    for (let step = 0; step < 3; step += 1) await page.keyboard.press("Tab");
+    await expect(closeAs(page, "Bỏ ngỏ")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(button(closing(page), "Mở lại")).toBeFocused();
+    await expect(cell(page, "Ông lão", "sample-turn-pot-6")).toHaveText(AFTER);
+    await page.keyboard.press("Enter");
+    await expect(place).toBeFocused();
+    await expect(cell(page, "Ông lão", "sample-turn-pot-6")).toContainText(
+      "Tin sai",
+    );
+    await button(toast(page), "Hoàn tác").focus();
+    await page.keyboard.press("Enter");
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng ở 22.1 · Bỏ ngỏ",
+    );
+  });
+
+  test("turns in the closing scene still count, off stays off", async ({
+    page,
+  }) => {
+    await openPot(page);
+    await placeAt(page, "22.2");
+    await expect(suggestion(page)).toContainText("«Sáng tỏ một phần»");
+    await expect(closeAs(page, "Sáng tỏ")).toBeDisabled();
+    await closeAs(page, "Sáng tỏ một phần").click();
+    await expect(closing(page).locator("[data-ignored]")).toHaveCount(0);
+    await expect(now(page, "Ông lão")).toContainText("Biết");
+    await button(closing(page), "Mở lại").click();
+    await turnSwitch(page, 6).uncheck();
+    await placeAt(page, "20.6");
+    await closeAs(page, "Bỏ ngỏ").click();
+    // Lượt đang tắt giữ nhãn riêng, không nằm trong số lượt bị bỏ.
+    await expect(cell(page, "Ông lão", "sample-turn-pot-6")).toHaveText(
+      "Đang tắt",
+    );
+    await expect(cell(page, "Ông lão", "sample-turn-pot-7")).toHaveText(AFTER);
+    await expect(closing(page).locator("[data-ignored]")).toContainText(
+      "2 lượt",
+    );
+  });
+
+  test("the reader option turns on resolved when only the reader lacks", async ({
+    page,
+  }) => {
+    await openClosing(page, "bike");
+    await placeAt(page, "20.5");
+    await expect(suggestion(page).getByRole("listitem")).toHaveText([
+      "Lan: chưa rõ",
+      "Độc giả: chưa rõ",
+    ]);
+    await placeAt(page, "21.2");
+    await expect(suggestion(page).getByRole("listitem")).toHaveText([
+      "Độc giả: chưa rõ",
+    ]);
+    await expect(closeAs(page, "Sáng tỏ")).toBeDisabled();
+    await closing(page)
+      .getByRole("radiogroup", { name: "Tính Độc giả" })
+      .getByRole("radio", { name: "Không tính" })
+      .check();
+    await expect(suggestion(page)).toContainText("Có thể đóng «Sáng tỏ»");
+    await expect(closeAs(page, "Sáng tỏ")).toBeEnabled();
+    await expect(closeAs(page, "Sáng tỏ một phần")).toBeDisabled();
+    await closeAs(page, "Sáng tỏ").click();
+    await expect(closing(page).locator("[data-ignored]")).toContainText(
+      "2 lượt",
+    );
+  });
+
+  test("right for the wrong reason counts or not, and partial is its own", async ({
+    page,
+  }) => {
+    await openClosing(page, "umbrella");
+    await placeAt(page, "22.1");
+    await expect(closeAs(page, "Sáng tỏ")).toBeEnabled();
+    await closing(page).getByRole("radio", { name: "Chưa tính" }).check();
+    await expect(suggestion(page).getByRole("listitem")).toHaveText([
+      "Ông lão: chưa rõ",
+    ]);
+    await expect(closeAs(page, "Sáng tỏ")).toBeDisabled();
+    await openClosing(page, "sapling");
+    await placeAt(page, "22.1");
+    await expect(closeAs(page, "Sáng tỏ một phần")).toBeEnabled();
+    await expect(closeAs(page, "Sáng tỏ")).toBeDisabled();
+    await placeAt(page, "22.2");
+    await expect(closeAs(page, "Sáng tỏ")).toBeEnabled();
+  });
+
+  test("a changed final answer offers reopen and keep, each with one undo", async ({
+    page,
+  }) => {
+    await openPot(page);
+    await placeAt(page, "22.1");
+    await closeAs(page, "Bỏ ngỏ").click();
+    await expect(notice(page)).toHaveCount(0);
+    await finalChoice(page, "Dũng").check();
+    await expect(notice(page)).toHaveText(CHANGED);
+    // Hoàn tác lần đổi đáp án không gỡ lần đóng.
+    await undo(page);
+    await expect(notice(page)).toHaveCount(0);
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng ở 22.1 · Bỏ ngỏ",
+    );
+    await finalChoice(page, "Dũng").check();
+    await expect(button(closing(page), "Chọn chỗ đóng khác")).toHaveCount(0);
+    await button(closing(page), "Giữ đóng").click();
+    await expect(notice(page)).toHaveCount(0);
+    await expect(button(closing(page), "Mở lại")).toBeFocused();
+    await undo(page);
+    await expect(notice(page)).toHaveText(CHANGED);
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng ở 22.1 · Bỏ ngỏ",
+    );
+    await button(closing(page), "Mở lại").click();
+    await undo(page);
+    await expect(notice(page)).toHaveText(CHANGED);
+  });
+
+  test("a sample closed as resolved asks to reopen after the answer changed", async ({
+    page,
+  }) => {
+    await openClosing(page, "football");
+    await expect(notice(page)).toHaveText(CHANGED);
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng ở 21.2 · Sáng tỏ",
+    );
+    await expect(closing(page).locator("[data-still-wrong]")).toContainText(
+      "Minh",
+    );
+    // Đổi về đáp án lúc đóng thì hết báo.
+    await finalChoice(page, "Dũng").check();
+    await expect(notice(page)).toHaveCount(0);
+    await expect(now(page, "Minh")).toContainText("Biết");
+  });
+
+  test("a lost place counts every turn and can move elsewhere", async ({
+    page,
+  }) => {
+    await openClosing(page, "watering");
+    await expect(notice(page)).toHaveText(LOST);
+    await expect(board(page)).not.toContainText(AFTER);
+    await expect(button(closing(page), "Giữ đóng")).toHaveCount(0);
+    // Có cả hai lý do thì vẫn không có Giữ đóng.
+    await finalChoice(page, "Dũng").check();
+    await expect(notice(page).locator("p")).toHaveText([CHANGED, LOST]);
+    await expect(button(closing(page), "Giữ đóng")).toHaveCount(0);
+    await finalChoice(page, "Mẹ Dũng").check();
+    await button(closing(page), "Chọn chỗ đóng khác").click();
+    await expect(
+      closing(page).getByRole("combobox", { name: "Đóng tại cảnh" }),
+    ).toBeFocused();
+    // Kiểu cũ không hợp ở 20.5, hợp lại ở 21.2.
+    await placeAt(page, "20.5");
+    await expect(closing(page).locator("[data-old-kind]")).toContainText(
+      "Chọn kiểu khác",
+    );
+    await expect(closeAs(page, "Sáng tỏ")).toBeDisabled();
+    await button(closing(page), "Hủy").click();
+    await expect(button(closing(page), "Chọn chỗ đóng khác")).toBeFocused();
+    await button(closing(page), "Chọn chỗ đóng khác").click();
+    await placeAt(page, "21.2");
+    await expect(closing(page).locator("[data-old-kind]")).toContainText(
+      "vẫn dùng được",
+    );
+    await closeAs(page, "Sáng tỏ").click();
+    await expect(notice(page)).toHaveCount(0);
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng ở 21.2 · Sáng tỏ",
+    );
+    await expect(cell(page, "Lan", "sample-turn-watering-3")).toHaveText(AFTER);
+    await undo(page);
+    await expect(notice(page)).toHaveText(LOST);
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng · Sáng tỏ",
+    );
+  });
+
+  test("closed without a place counts every turn and never asks to reopen", async ({
+    page,
+  }) => {
+    await openClosing(page, "knock");
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng, không ghi chỗ đóng. Mọi lượt vẫn được tính.",
+    );
+    await expect(notice(page)).toHaveCount(0);
+    await expect(board(page)).not.toContainText(AFTER);
+    await button(closing(page), "Mở lại").click();
+    await expect(closeAs(page, "Bỏ ngỏ")).toBeEnabled();
+    await undo(page);
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng, không ghi chỗ đóng. Mọi lượt vẫn được tính.",
+    );
+  });
+
+  test("without Timeline a whole chapter closes, its scenes still count", async ({
+    page,
+  }) => {
+    await openPot(page, "case=no_timeline");
+    const place = closing(page).getByRole("combobox", {
+      name: "Đóng ở hết Chương",
+    });
+    await place.click();
+    // Chỗ trước điểm bắt đầu không đóng được.
+    await expect(page.getByRole("option")).toHaveText([
+      "Chương 20",
+      "Chương 21",
+      "Chương 22",
+    ]);
+    await page.getByRole("option", { name: "Chương 22" }).click();
+    await closeAs(page, "Sáng tỏ một phần").click();
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng ở Chương 22 · Sáng tỏ một phần",
+    );
+    await expect(board(page)).not.toContainText(AFTER);
+    await expect(now(page, "Ông lão")).toContainText("Biết");
+    await button(closing(page), "Mở lại").click();
+    await choose(page, closing(page), "Đóng ở hết Chương", "Chương 20");
+    await closeAs(page, "Hết liên quan").click();
+    await expect(cell(page, "Ông lão", "sample-turn-pot-4")).toContainText(
+      "Tin sai",
+    );
+    await expect(cell(page, "Ông lão", "sample-turn-pot-5")).toHaveText(AFTER);
+  });
+
+  test("a scene closing reads by its chapter once Timeline is off", async ({
+    page,
+  }) => {
+    await openPot(page);
+    await placeAt(page, "22.1");
+    await closeAs(page, "Bỏ ngỏ").click();
+    await expect(board(page)).toContainText(AFTER);
+    await page.evaluate((id) => {
+      window.location.hash = `#/p/propositions?proposition=${id}&case=no_timeline`;
+    }, POT);
+    await expect(closing(page).locator("[data-closed]")).toHaveText(
+      "Đã đóng ở Chương 22 · Bỏ ngỏ",
+    );
+    await expect(board(page)).not.toContainText(AFTER);
+  });
+
+  test("states without a stored result only allow the two free kinds", async ({
+    page,
+  }) => {
+    await openPot(page);
+    await button(detail(page), "Thêm lượt").click();
+    await choose(page, dialog(page), "Cảnh", "20.10");
+    await button(dialog(page), "Thêm lượt").click();
+    await placeAt(page, "22.2");
+    await expect(suggestion(page)).toHaveText("Bản mẫu chưa tính phần này.");
+    await expect(closeAs(page, "Sáng tỏ")).toBeDisabled();
+    await expect(closeAs(page, "Sáng tỏ một phần")).toBeDisabled();
+    // Chỗ đứng trước lượt chưa tính thì vẫn có gợi ý.
+    await placeAt(page, "20.6");
+    await expect(suggestion(page)).toContainText("Ông lão: tin sai");
+    await closeAs(page, "Hết liên quan").click();
+    await expect(board(page)).not.toContainText(PENDING);
+    await expect(closing(page).locator("[data-ignored]")).toContainText(
+      "4 lượt",
+    );
+  });
+
+  test("other samples show a dimmed frame that says why", async ({ page }) => {
+    for (const id of [
+      FENCE,
+      "sample-proposition-pay",
+      "00000000-0000-0000-0000-00000000002a",
+    ]) {
+      await open(page, `proposition=${id}`);
+      await expect(closing(page)).toHaveClass(/dim/);
+      await expect(closing(page)).toContainText("Bản mẫu chưa tính phần này.");
+      await expect(closing(page).getByRole("button")).toHaveCount(0);
+    }
+  });
+
+  test("the closing samples stay out of the normal list", async ({ page }) => {
+    await open(page);
+    await expect(rows(page)).toHaveCount(8);
+    await open(page, "case=closing");
+    await expect(rows(page)).toHaveCount(14);
+    await choose(page, screen(page), "Trạng thái", "đã đóng");
+    await expect(rows(page)).toHaveCount(4);
+  });
+
+  test("read only shows the suggestion but writes nothing", async ({
+    page,
+  }) => {
+    await openClosing(page, "sapling", "&state=read_only");
+    await placeAt(page, "22.2");
+    await expect(suggestion(page)).toContainText("Có thể đóng «Sáng tỏ»");
+    for (const kind of [
+      "Sáng tỏ",
+      "Sáng tỏ một phần",
+      "Bỏ ngỏ",
+      "Hết liên quan",
+    ]) {
+      await expect(closeAs(page, kind)).toBeDisabled();
+    }
+    await openClosing(page, "football", "&state=read_only");
+    await expect(button(closing(page), "Mở lại")).toBeDisabled();
+    await expect(button(closing(page), "Giữ đóng")).toBeDisabled();
+    await openClosing(page, "watering", "&state=read_only");
+    await expect(button(closing(page), "Chọn chỗ đóng khác")).toBeDisabled();
+    await expect(notice(page)).toHaveText(LOST);
+  });
+});
+
+test.describe("undo", () => {
+  test("only takes back what the toast names", async ({ page }) => {
+    await openPot(page);
+    await addPrefilledTurn(page);
+    await turnSwitch(page, 7).uncheck();
+    await undo(page);
+    await expect(turns(page)).toHaveCount(7);
+    await expect(turnSwitch(page, 7)).not.toBeChecked();
+    // Đáp án cuối: việc tắt lượt sau đó cũng ở lại.
+    await finalChoice(page, "Dũng").check();
+    await turnSwitch(page, 6).uncheck();
+    await undo(page);
+    await expect(page.locator("[data-truth] b")).toHaveText("Anh thợ");
+    await expect(turnSwitch(page, 6)).not.toBeChecked();
+  });
+
+  test("a removed turn returns to its own place", async ({ page }) => {
+    await openPot(page);
+    await addPrefilledTurn(page);
+    await addPrefilledTurnAgain(page);
+    await expect(turns(page)).toHaveCount(9);
+    const texts = await turns(page).allInnerTexts();
+    await button(turns(page).nth(7), "Xóa lượt 8").click();
+    await expect(turns(page)).toHaveCount(8);
+    await turnSwitch(page, 7).uncheck();
+    await undo(page);
+    await turnSwitch(page, 7).check();
+    expect(await turns(page).allInnerTexts()).toEqual(texts);
+  });
+
+  test("a created proposition goes away without touching another one", async ({
+    page,
+  }) => {
+    await open(page);
+    await create(page, "Ai cất chìa khóa cổng?", "Mẹ Dũng");
+    await button(screen(page), "Danh sách mệnh đề").click();
+    await questions(page).filter({ hasText: "chậu cây?" }).first().click();
+    await turnSwitch(page, 7).uncheck();
+    await undo(page);
+    await expect(turnSwitch(page, 7)).not.toBeChecked();
+    await button(screen(page), "Danh sách mệnh đề").click();
+    await expect(rows(page)).toHaveCount(8);
+  });
+});
+
+test.describe("question templates and Wiki answers", () => {
+  test("typing a name in lower case and picking it is one answer", async ({
+    page,
+  }) => {
+    await open(page);
+    await button(screen(page), "Thêm mệnh đề").click();
+    const field = dialog(page).getByRole("textbox", { name: "Thêm đáp án" });
+    // Gõ xong rồi Enter: hồ sơ Lan đã được đánh dấu, bỏ dấu thì gỡ đáp án.
+    await field.fill("lan");
+    await field.press("Enter");
+    await expect(
+      dialog(page).getByRole("button", { name: /^Từ Wiki:.*Lan/ }),
+    ).toBeVisible();
+    await pick(page, "Từ Wiki", ["Lan"]);
+    await expect(answerTexts(page)).toHaveCount(0);
+    // Gõ dở rồi chọn từ Wiki, sau đó bỏ chọn.
+    await field.fill("lan");
+    await pick(page, "Từ Wiki", ["Lan"]);
+    await expect(answerTexts(page)).toHaveText(["Lan"]);
+    await expect(field).toHaveValue("");
+    await pick(page, "Từ Wiki", ["Lan"]);
+    await expect(answerTexts(page)).toHaveCount(0);
+  });
+
+  test("a template needs a profile, then fills the question and answers", async ({
+    page,
+  }) => {
+    await open(page);
+    await button(screen(page), "Thêm mệnh đề").click();
+    await expect(template(page)).toBeDisabled();
+    await expect(dialog(page).locator("[data-template-hint]")).toContainText(
+      "Chọn hồ sơ",
+    );
+    await pick(page, "Gắn hồ sơ", ["Hàng rào công trình"]);
+    await choose(page, dialog(page), "Mẫu câu hỏi", "Ai gây ra");
+    await expect(questionBox(page)).toHaveValue(
+      "Ai gây ra: Hàng rào công trình?",
+    );
+    await expect(answerTexts(page)).toHaveText(["Lan", "Minh", "Ông lão"]);
+    // Chưa ai sửa phần mẫu đã điền thì đổi mẫu, đổi người có mặt đều theo.
+    await pick(page, "Người có mặt", ["Minh"]);
+    await expect(answerTexts(page)).toHaveText(["Lan", "Ông lão"]);
+    await choose(page, dialog(page), "Mẫu câu hỏi", "có xảy ra không");
+    await expect(questionBox(page)).toHaveValue(
+      "Hàng rào công trình có xảy ra không?",
+    );
+    await expect(answerTexts(page)).toHaveText(["Có", "Không"]);
+    await button(dialog(page), "Tạo mệnh đề").click();
+    await expect(detail(page).getByRole("heading", { level: 1 })).toHaveText(
+      "Hàng rào công trình có xảy ra không?",
+    );
+  });
+
+  test("who someone really is leaves that person out, free only asks to type", async ({
+    page,
+  }) => {
+    await open(page);
+    await button(screen(page), "Thêm mệnh đề").click();
+    await pick(page, "Gắn hồ sơ", ["Lan"]);
+    await choose(page, dialog(page), "Mẫu câu hỏi", "thật ra là ai");
+    await expect(questionBox(page)).toHaveValue("Lan thật ra là ai?");
+    await expect(answerTexts(page)).toHaveText(["Minh", "Ông lão"]);
+    await choose(page, dialog(page), "Mẫu câu hỏi", "Khác");
+    await expect(questionBox(page)).toHaveValue("");
+    await expect(answerTexts(page)).toHaveCount(0);
+    await expect(questionBox(page)).toBeFocused();
+    // Bỏ hồ sơ thì mẫu lại mờ.
+    await pick(page, "Gắn hồ sơ", ["Lan"]);
+    await expect(template(page)).toBeDisabled();
+    await expect(subjectPicker(page)).toBeVisible();
+  });
+
+  test("typed text is never replaced without asking", async ({ page }) => {
+    await open(page);
+    await button(screen(page), "Thêm mệnh đề").click();
+    await questionBox(page).fill("Ai xô hàng rào?");
+    await pick(page, "Gắn hồ sơ", ["Hàng rào công trình"]);
+    await choose(page, dialog(page), "Mẫu câu hỏi", "có xảy ra không");
+    await expect(questionBox(page)).toHaveValue("Ai xô hàng rào?");
+    await expect(answerTexts(page)).toHaveCount(0);
+    await button(dialog(page), "Giữ chữ đã gõ").click();
+    await expect(template(page)).toBeFocused();
+    await expect(questionBox(page)).toHaveValue("Ai xô hàng rào?");
+    await expect(answerTexts(page)).toHaveText(["Có", "Không"]);
+    await choose(page, dialog(page), "Mẫu câu hỏi", "Ai gây ra");
+    await button(dialog(page), "Thay bằng mẫu").click();
+    await expect(questionBox(page)).toHaveValue(
+      "Ai gây ra: Hàng rào công trình?",
+    );
+    await expect(answerTexts(page)).toHaveText(["Lan", "Minh", "Ông lão"]);
+    // Đánh dấu đáp án cuối cũng là việc của tác giả.
+    await dialog(page)
+      .getByRole("checkbox", { name: "Đáp án cuối: Lan" })
+      .check();
+    await choose(page, dialog(page), "Mẫu câu hỏi", "thật ra là ai");
+    await expect(button(dialog(page), "Thay bằng mẫu")).toBeVisible();
+    await expect(
+      dialog(page).getByRole("checkbox", { name: "Đáp án cuối: Lan" }),
+    ).toBeChecked();
+  });
+});
+
 test.describe("list", () => {
   test("the conflict strip opens the right row and comes back", async ({
     page,
@@ -796,7 +1346,16 @@ test.describe("geometry", () => {
         ),
       );
       expect(overflow).toBe(false);
+      await pick(page, "Gắn hồ sơ", ["Lan"]);
+      await questionBox(page).fill("Ai?");
+      await choose(page, dialog(page), "Mẫu câu hỏi", "thật ra là ai");
+      await measure();
       await page.keyboard.press("Escape");
+      for (const id of ["watering", "football", "sapling"]) {
+        await openClosing(page, id);
+        await measure();
+      }
+      await open(page);
       await questions(page).first().click();
       await measure();
       await detail(page).getByRole("radio", { name: "Gọn" }).check();
