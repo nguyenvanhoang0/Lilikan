@@ -291,3 +291,103 @@ fn review_a08_b6_prunes_expired_autosaves_that_only_share_the_restore_blob() {
         "conflict.state"
     );
 }
+
+/// Lần ghi gần nhất của bản chính: ID, giờ lưu và chữ của nó.
+fn latest_write(vault: &super::Vault, target: DocTarget) -> Option<(Uuid, i64, String)> {
+    vault
+        .read(DbFile::Workspace, |conn| {
+            let mut latest = super::latest_main_writes(conn, target.context_id)?;
+            let Some(write) = latest.remove(&target.doc_id) else {
+                return Ok(None);
+            };
+            let revision = find_revision(conn, write.revision_id)?.unwrap();
+            let content = super::read_content(conn, &revision.content_key)?;
+            let text = content["content"][0]["content"][0]["text"].as_str();
+            Ok(Some((
+                write.revision_id,
+                write.saved_utc_ms,
+                text.unwrap_or_default().to_owned(),
+            )))
+        })
+        .unwrap()
+}
+
+// Nghiệm thu P-A85 ca 1, 2, 6: dọn bỏ lần ghi mang chữ đang có thì trả chính đầu, không lùi về A.
+#[test]
+fn pruning_never_moves_the_latest_write_back_to_older_text() {
+    use super::{main_req, prune_history, ver_set_main, write_text_as};
+    use crate::foundation::n3_editor::SaveKind;
+
+    // Lưu tay A thì A sống qua lượt dọn (ca 1), tự lưu A thì cả A lẫn B bị dọn (ca 6).
+    for (kind_a, a_survives) in [(SaveKind::Manual, true), (SaveKind::Auto, false)] {
+        for restores in 1..=2 {
+            let dir = TestDirectory::new();
+            let vault = dir.open();
+            let editor = Editor::new(dir.open());
+            let target = doc(&editor, context(&vault));
+            let v1 = history(&vault, target).main_version_id;
+            let a = write_text_as(&editor, target, "Bản A", kind_a);
+            let b = write_text_as(&editor, target, "Bản B", SaveKind::Auto);
+            let saved_b = latest_write(&vault, target).unwrap().1;
+            let mut tip = b;
+            for turn in 1..=restores {
+                let req = restore_req(target, tip, b);
+                tip = ver_restore(&editor, req, saved_b + turn)
+                    .unwrap()
+                    .revision_id;
+            }
+            ver_set_main(&vault, main_req(&editor, target, Some(v1)), saved_b + 3).unwrap();
+            ver_create(&vault, create_req(&editor, target), saved_b + 4).unwrap();
+            write_text_as(&editor, target, "Chữ của v2", SaveKind::Auto);
+            assert_eq!(
+                latest_write(&vault, target),
+                Some((b, saved_b, "Bản B".to_owned())),
+                "case 2: the surviving write keeps its own time"
+            );
+
+            prune_history(&vault, saved_b + 25 * 60 * 60 * 1_000).unwrap();
+            let kept = |id| {
+                let revisions = history(&vault, target).revisions;
+                revisions.iter().any(|revision| revision.revision_id == id)
+            };
+            assert!(!kept(b), "cleanup must have removed B");
+            assert_eq!(kept(a), a_survives);
+            assert_eq!(
+                latest_write(&vault, target),
+                Some((tip, saved_b + restores, "Bản B".to_owned()))
+            );
+        }
+    }
+}
+
+// Nghiệm thu P-A85 ca 3 (hồi quy, xanh trên mã cũ) và ca 7: bản chưa có lần ghi nào thì trống,
+// khôi phục chính chữ đang có thì trả đầu.
+#[test]
+fn a_version_without_writes_has_a_latest_only_after_a_restore() {
+    let dir = TestDirectory::new();
+    let vault = dir.open();
+    let editor = Editor::new(dir.open());
+    let context_id = context(&vault);
+
+    let blank = doc(&editor, context_id);
+    assert_eq!(latest_write(&vault, blank), None);
+    let initial = history(&vault, blank).working_revision_id;
+    let restored = ver_restore(&editor, restore_req(blank, initial, initial), 5).unwrap();
+    assert_eq!(
+        latest_write(&vault, blank),
+        Some((restored.revision_id, 5, String::new()))
+    );
+
+    let target = doc(&editor, context_id);
+    write_text(&editor, target, "Bản một");
+    let v2 = ver_create(&vault, create_req(&editor, target), 6).unwrap();
+    let main = super::main_req(&editor, target, Some(v2.version_id));
+    super::ver_set_main(&vault, main, 7).unwrap();
+    assert_eq!(latest_write(&vault, target), None);
+    let req = restore_req(target, v2.revision_id, v2.revision_id);
+    let restored = ver_restore(&editor, req, 8).unwrap();
+    assert_eq!(
+        latest_write(&vault, target),
+        Some((restored.revision_id, 8, "Bản một".to_owned()))
+    );
+}
