@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73 (đỏ, TL đã đọc `vacant` ở `turns.rs` xác nhận), MD-79 phần 2.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73 (đỏ, TL đã đọc `vacant` ở `turns.rs` xác nhận), MD-79 phần 2. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 8.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K16](P-K16-ghi-chu-cua-menh-de.md); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
@@ -40,7 +40,7 @@ Chương 5 chưa chia cảnh: Lan thấy hung thủ, về nhà nói dối mẹ, 
 | 3 | Đổi thứ tự hai việc trong một cảnh | bảng tính lại; hai lượt đặt cùng `sort` thì vẫn ổn định |
 | 4 | Thêm một việc vào cảnh đã có ba việc | đứng cuối cảnh |
 | 5 | Một việc đang ẩn ở cùng cảnh | không cản việc khác |
-| 6 | Dời, xóa, khôi phục cảnh có ba việc; gắn lại việc mất cảnh vào cảnh đã có việc | cả ba đi theo; gắn được |
+| 6 | Dời, xóa, khôi phục cảnh có ba việc; gắn lại việc mất cảnh vào cảnh đã có việc | cả ba đi theo; gắn được, đứng cuối cảnh |
 | 7 | Đóng mệnh đề ở một cảnh có ba việc | cả ba đều tính trước chỗ đóng |
 | 8 | Gộp hồ sơ, nhập gói có hai việc cùng cảnh | giữ cả hai (như nay ở phần gói) |
 | 9 | Việc có câu «Thằng nhỏ đá bóng làm bể đó bác», sao lưu, phục hồi; gói cũ không có trường | còn nguyên; trống |
@@ -54,7 +54,8 @@ Chương 5 chưa chia cảnh: Lan thấy hung thủ, về nhà nói dối mẹ, 
 
 - Bỏ phép cấm `vacant` ở Chương và cảnh, như [P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã bỏ cho «Nền». Kho không có chỉ mục duy nhất nên không cần dựng lại bảng.
 - Cột `quote TEXT NOT NULL DEFAULT ''` ở `prop_turns`, thêm bằng `ALTER TABLE`; trong gói chỉ ghi khi khác rỗng, `codec_version` giữ 1, đúng khuôn của [P-K16](P-K16-ghi-chu-cua-menh-de.md).
-- Hàm đặt thứ tự: nhận **cả danh sách** ID việc của một chỗ theo thứ tự mới, ghi trong một giao dịch; danh sách lệch với kho thì `conflict.state`.
+- Đổi sang chỗ khác, hay gắn lại, mà không gửi `sort` thì việc đứng **cuối** chỗ mới; giữ nguyên chỗ thì giữ `sort` (nay `update_turn` giữ số cũ, nên việc chuyển vào sẽ chen lên đầu cảnh).
+- Hàm đặt thứ tự: nhận **cả danh sách** ID việc của một chỗ, gồm việc đang ẩn, theo thứ tự mới, ghi số mới cho cả danh sách, ghi trong một giao dịch; danh sách lệch với kho thì `conflict.state`.
 - Hai ca `a_scene_holds_one_turn_per_proposition`, `a_chapter_holds_one_turn_per_proposition` và ca `occupied` của việc mất cảnh đổi kỳ vọng theo Bất biến 1.
 
 ## Miền hỗ trợ
