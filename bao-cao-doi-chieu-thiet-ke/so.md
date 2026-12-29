@@ -129,11 +129,21 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-119 | 🟡 | Cài đặt › Dữ liệu | Bấm sao lưu, thử lại, đóng thẻ, phục hồi xong thì focus về `body` | TL nhận: P-F35 |
 | HD-120 | 🟡 | Cài đặt › Dữ liệu | Hoạt động trên máy, Chỉ mục tìm kiếm, Thống kê sử dụng, Mở thư mục kho: chưa phiếu nào nhận; cột trái đã ghi «hoạt động» | TL nhận: P-F35 (dòng chữ ở cột trái); bốn việc còn lại bỏ: không thuộc bản đầu |
 | HD-121 | 🟡 | Cài đặt › Dữ liệu | Chữ và số đo: thanh dưới không ghi giờ sao lưu, công tắc thiếu «Bật», «Tắt», tab thấp hơn 6 px | TL nhận: P-F35 (phần chữ); ba dòng số đo bỏ: giữ thành phần chung |
-| HD-122 | 🟠 | Cài đặt soạn thảo (mẫu) | Màu thẻ không đúng tên: «Tím» ra cam nhạt, «Xanh lam» gần trùng Xanh lá hoặc trùng nền; chưa có phiếu cho token màu thẻ | mở |
-| HD-123 | 🟠 | Cài đặt soạn thảo (mẫu) | Bộ danh sách, Cài đặt của Truyện (phải là hộp), bộ định dạng vai trò: chưa phiếu nào nhận phần nối | mở |
-| HD-124 | 🟠 | Cài đặt soạn thảo (mẫu) | Kho chỉ đọc: công tắc đã khóa trông y như bấm được; thành phần chung `Switch`, P-F35 hàng 4 cần | mở |
-| HD-125 | 🟠 | Cài đặt soạn thảo (mẫu) | Tương phản cao: công tắc bật và tắt giống hệt (cả ở app thật), sáu ô màu không phân biệt được | mở |
-| HD-126 | 🟡 | Cài đặt soạn thảo (mẫu) | Viền ô «Tìm trong danh sách» và `TextField` chỉ 1,28 đến 1,60 : 1; chữ gợi ý ở Tối 3,02 : 1 | mở |
-| HD-127 | 🟡 | Cài đặt soạn thảo (mẫu) | Dải trùng tên và dải kho chỉ đọc nền hồng; token hổ phách đã có, 14 tệp chưa đổi | mở |
-| HD-128 | 🟡 | Cài đặt soạn thảo (mẫu) | Tên mục đã ẩn chỉ 2,92 : 1; nên sửa thiết kế A22 trước | mở |
-| HD-129 | 🟡 | Cài đặt soạn thảo (mẫu) | Tiêu đề nhóm 34 px có chân, khác bảng (30) và các nhóm đang chạy (40 px phông giao diện); P-E57 chưa nói | mở |
+| HD-122 | 🟠 | Cài đặt soạn thảo (mẫu) | Màu thẻ không đúng tên: «Tím» ra cam nhạt, «Xanh lam» gần trùng Xanh lá hoặc trùng nền; chưa có phiếu cho token màu thẻ | TL nhận: P-F42 |
+| HD-123 | 🟠 | Cài đặt soạn thảo (mẫu) | Bộ danh sách, Cài đặt của Truyện (phải là hộp), bộ định dạng vai trò: chưa phiếu nào nhận phần nối | mở, chờ chủ dự án (Kế hoạch đợt 5, 6) |
+| HD-124 | 🟠 | Cài đặt soạn thảo (mẫu) | Kho chỉ đọc: công tắc đã khóa trông y như bấm được; thành phần chung `Switch`, P-F35 hàng 4 cần | TL nhận: P-F42 |
+| HD-125 | 🟠 | Cài đặt soạn thảo (mẫu) | Tương phản cao: công tắc bật và tắt giống hệt (cả ở app thật), sáu ô màu không phân biệt được | TL nhận: P-F42 |
+| HD-126 | 🟡 | Cài đặt soạn thảo (mẫu) | Viền ô «Tìm trong danh sách» và `TextField` chỉ 1,28 đến 1,60 : 1; chữ gợi ý ở Tối 3,02 : 1 | TL nhận: P-F42 |
+| HD-127 | 🟡 | Cài đặt soạn thảo (mẫu) | Dải trùng tên và dải kho chỉ đọc nền hồng; token hổ phách đã có, 14 tệp chưa đổi | TL nhận: P-F42 |
+| HD-128 | 🟡 | Cài đặt soạn thảo (mẫu) | Tên mục đã ẩn chỉ 2,92 : 1; nên sửa thiết kế A22 trước | TL nhận: P-F42 |
+| HD-129 | 🟡 | Cài đặt soạn thảo (mẫu) | Tiêu đề nhóm 34 px có chân, khác bảng (30) và các nhóm đang chạy (40 px phông giao diện); P-E57 chưa nói | TL nhận: làm khi nối Bộ danh sách, theo các nhóm đang có |
+| HD-130 | 🔴 | Ý tưởng | Đổi vòng đời mà lưu lỗi: cột vẫn hiện giá trị chưa lưu, mọi nút khóa, trong cột không nói vì sao | mở |
+| HD-131 | 🟠 | Ý tưởng | Câu báo lỗi vẽ ở đầu trang: đang ở giữa danh sách thì nằm ngoài khung nhìn 571 đến 1.819 px | mở |
+| HD-132 | 🟠 | Ý tưởng | Đổi bộ lọc hay gõ tìm: danh sách nhảy 66 px, hàng cũ vẫn rõ dưới bộ lọc mới, không `aria-busy`; nên vào P-E79 | mở |
+| HD-133 | 🟠 | Ý tưởng | Mỗi tag một dòng kèm nút dài «Bỏ tag … khỏi ý»; bản mẫu P-B68 là thẻ nhỏ có «×» | mở |
+| HD-134 | 🟠 | Ý tưởng | Ý ghi bằng «Ghi ý» hiện cùng một câu hai lần ở hàng danh sách | mở |
+| HD-135 | 🟡 | Ý tưởng | Lưu trữ, Hoàn tác, đóng cột khi hàng đã mất, «Thử lại»: focus về `body` | mở |
+| HD-136 | 🟡 | Ý tưởng | Trống lần đầu vẫn hiện bộ lọc; lỗi đọc là chữ trần; Ý tưởng tắt không chỉ chỗ bật lại | mở |
+| HD-137 | 🟡 | Ý tưởng | Ô «Nội dung» viền 1,28 đến 1,61 : 1, trong hộp «Ghi ý» trông như bị khóa; P-F42 chỉ sửa `TextField` | mở |
+| HD-138 | 🟡 | Ý tưởng | Số đo cột chi tiết: «Đóng chi tiết» 118 px thay «×», tiêu đề «Tag», «Nơi dùng» khác cỡ, «Lưu trữ» rộng 335 px | mở |
+| HD-139 | 🟡 | Ý tưởng | Gợi ý tên Wiki trong ý, «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên: chưa phiếu nào nhận | mở |
