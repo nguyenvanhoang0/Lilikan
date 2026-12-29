@@ -71,6 +71,7 @@ const EXTRA_USES: Readonly<Record<string, readonly IdeaUse[]>> = {
       target_label: "Chương 13 · Bến đợi",
       target_presence: "active",
       use_code: "reference",
+      openable: true,
     },
     {
       use_id: "sample-use-2",
@@ -78,6 +79,7 @@ const EXTRA_USES: Readonly<Record<string, readonly IdeaUse[]>> = {
       target_label: "Hồi ức của ông Sáu",
       target_presence: "active",
       use_code: "planned",
+      openable: true,
     },
     {
       use_id: "sample-use-3",
@@ -85,6 +87,7 @@ const EXTRA_USES: Readonly<Record<string, readonly IdeaUse[]>> = {
       target_label: `Chương 12 · ${chapter?.title ?? ""}`,
       target_presence: "active",
       use_code: "used",
+      openable: true,
     },
   ],
   "Lời hẹn sau mùa chướng": [
@@ -94,6 +97,7 @@ const EXTRA_USES: Readonly<Record<string, readonly IdeaUse[]>> = {
       target_label: "Chương 4 · Mùa nước cũ",
       target_presence: "archived",
       use_code: "planned",
+      openable: false,
     },
     {
       use_id: "sample-use-5",
@@ -101,6 +105,7 @@ const EXTRA_USES: Readonly<Record<string, readonly IdeaUse[]>> = {
       target_label: "Cảnh ở chợ nổi",
       target_presence: "missing",
       use_code: "reference",
+      openable: false,
     },
   ],
 };
@@ -130,6 +135,7 @@ function workspaceUses(ideaId: string): IdeaUse[] {
           SAMPLE_TARGETS.find((item) => item.id === target_id)?.label ?? "",
         target_presence: "active",
         use_code: use.use_code as UseCode,
+        openable: true,
       };
     });
 }
@@ -309,6 +315,7 @@ export class IdeasStore {
       target_label: target.label,
       target_presence: "active",
       use_code: "reference",
+      openable: true,
     };
     this.#edit(ideaId, (item) => ({ ...item, uses: [...item.uses, use] }));
     return use.use_id;

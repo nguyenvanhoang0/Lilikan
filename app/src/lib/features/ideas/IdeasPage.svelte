@@ -27,7 +27,7 @@
     type OpenPlace,
     type ScopedTag,
   } from "./ideas";
-  import { lifecycleLabel, tagLine, useLine } from "./labels";
+  import { lifecycleLabel, scopeLabel, tagLine, useLine } from "./labels";
   import TagManager from "./TagManager.svelte";
 
   interface Props extends DetailActions, TagActions {
@@ -127,6 +127,16 @@
     filterBy(NO_FILTER);
     await tick();
     focusSearch();
+  }
+
+  const taken = (scopeId: string): string =>
+    t("ideas.tag_name.taken", { scope: scopeLabel(scopes, scopeId) });
+
+  // Trả về tag đã có nghĩa là tên trùng, không có gì được tạo.
+  function createTag(scopeId: string, name: string): string | undefined {
+    const known = tags;
+    const { id } = detailActions.oncreatetag(scopeId, name);
+    return known.some((item) => item.id === id) ? taken(scopeId) : undefined;
   }
 
   // Trả focus về nút của hàng đang đứng; hàng đã ra khỏi danh sách thì về ô tìm.
@@ -317,13 +327,18 @@
 
 <TagManager
   bind:open={managing}
-  {ideas}
   {tags}
   {scopes}
   {writable}
-  oncreatetag={detailActions.oncreatetag}
-  {onrenametag}
-  {onremovetag}
+  oncreate={createTag}
+  onrename={(tag: ScopedTag, name: string) =>
+    onrenametag(tag.id, name) ? undefined : taken(tag.scope_id)}
+  onremove={(tag: ScopedTag) => {
+    onremovetag(tag.id);
+    return undefined;
+  }}
+  oncount={(tag: ScopedTag) =>
+    ideas.filter((idea) => idea.tags.some((item) => item.id === tag.id)).length}
 />
 
 <style>

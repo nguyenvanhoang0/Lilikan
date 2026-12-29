@@ -124,16 +124,24 @@ pub enum ImportComparison {
 
 /// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.
 #[derive(Default)]
-pub struct ImportLoadContext {
+pub struct ImportLoadContext<'a> {
     module_records: Vec<serde_json::Value>,
     package_chapters: BTreeSet<Uuid>,
     kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     take_incoming: BTreeSet<Uuid>,
     copy_sources: BTreeMap<Uuid, Uuid>,
     copy_origins: BTreeMap<Uuid, Uuid>,
+    // Trống ở bộ thử dựng ngữ cảnh rời: khi đó không có gì đổi ID.
+    remapped: Option<Remapped<'a>>,
 }
 
-impl ImportLoadContext {
+/// Ánh xạ ID của cả lượt cùng các codec có thể nhận phần nhật ký của mình.
+struct Remapped<'a> {
+    plan: &'a reconcile::Reconciliation<'a>,
+    codecs: &'a RestoreCodecRegistry<'a>,
+}
+
+impl ImportLoadContext<'_> {
     /// Toàn bộ bản ghi của codec hiện tại sau ánh xạ, kể cả hàng được giữ ở máy.
     pub fn module_records(&self) -> &[serde_json::Value] {
         &self.module_records
@@ -156,6 +164,30 @@ impl ImportLoadContext {
     /// kể cả phạm vi sở hữu được chép. Tra theo ID đích của lô nhập.
     pub fn copy_origin(&self, target: Uuid) -> Option<Uuid> {
         self.copy_origins.get(&target).copied()
+    }
+
+    /// ID ở kho đích của một đối tượng trong gói, chỉ khi ID đã đổi trong lượt này.
+    /// Dùng cho tham chiếu lồng mà codec chỉ được đổi ở chính bản sao: khai qua
+    /// `optional_reference_targets` thì bản ghi không được chép cũng đổi theo.
+    pub fn remapped_id(&self, kind: &str, source: Uuid) -> Option<Uuid> {
+        self.remapped.as_ref()?.plan.remapped_id(kind, source)
+    }
+
+    /// Đổi ID trong phần nhật ký gộp do codec tên `part` sở hữu. `None` nghĩa là phần
+    /// đó không đi theo bản sao, kể cả khi lượt này không có codec mang tên ấy.
+    /// Gọi được ở cả `load_import` lẫn `verify_import`. Truyền nguyên lỗi của codec.
+    pub fn remap_merge_part(
+        &self,
+        part: &str,
+        log: &serde_json::Value,
+    ) -> Result<Option<serde_json::Value>, AppError> {
+        let Some(Remapped { plan, codecs }) = &self.remapped else {
+            return Ok(None);
+        };
+        match codecs.get(part) {
+            Some(codec) => codec.remap_merge_part(log, &|id| plan.remapped_any(id)),
+            None => Ok(None),
+        }
     }
 
     /// Cha này có thay nhóm bản ghi đang có ở kho đích trong lượt nạp không.

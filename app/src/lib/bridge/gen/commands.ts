@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 7746b7c296cbbde3d4ea7c51abc5cb9fecb64ee8dcc7b5e3ff6364863b1b6a86
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 332a97294e0d1fe2d0cfbef5e2f5aa42a6b1cb460f1a489c0d4b32486d5a9337
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -48,8 +48,22 @@ import type { IdeaTagLinkReq } from "../../types/gen/IdeaTagLinkReq";
 import type { IdeaTagLinkRes } from "../../types/gen/IdeaTagLinkRes";
 import type { IdeaTagListReq } from "../../types/gen/IdeaTagListReq";
 import type { IdeaTagListRes } from "../../types/gen/IdeaTagListRes";
+import type { IdeaTagRemoveReq } from "../../types/gen/IdeaTagRemoveReq";
+import type { IdeaTagRemoveRes } from "../../types/gen/IdeaTagRemoveRes";
+import type { IdeaTagRenameReq } from "../../types/gen/IdeaTagRenameReq";
+import type { IdeaTagRenameRes } from "../../types/gen/IdeaTagRenameRes";
 import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
 import type { IdeaUpdateRes } from "../../types/gen/IdeaUpdateRes";
+import type { IdeaUseAttachReq } from "../../types/gen/IdeaUseAttachReq";
+import type { IdeaUseAttachRes } from "../../types/gen/IdeaUseAttachRes";
+import type { IdeaUseDetachReq } from "../../types/gen/IdeaUseDetachReq";
+import type { IdeaUseDetachRes } from "../../types/gen/IdeaUseDetachRes";
+import type { IdeaUseListReq } from "../../types/gen/IdeaUseListReq";
+import type { IdeaUseListRes } from "../../types/gen/IdeaUseListRes";
+import type { IdeaUseRestoreReq } from "../../types/gen/IdeaUseRestoreReq";
+import type { IdeaUseRestoreRes } from "../../types/gen/IdeaUseRestoreRes";
+import type { IdeaUseSetReq } from "../../types/gen/IdeaUseSetReq";
+import type { IdeaUseSetRes } from "../../types/gen/IdeaUseSetRes";
 import type { JourGoalArchiveReq } from "../../types/gen/JourGoalArchiveReq";
 import type { JourGoalArchiveRes } from "../../types/gen/JourGoalArchiveRes";
 import type { JourGoalCreateReq } from "../../types/gen/JourGoalCreateReq";
@@ -157,6 +171,8 @@ import type { PubRecordBindReq } from "../../types/gen/PubRecordBindReq";
 import type { PubRecordBindRes } from "../../types/gen/PubRecordBindRes";
 import type { PubRecordListReq } from "../../types/gen/PubRecordListReq";
 import type { PubRecordListRes } from "../../types/gen/PubRecordListRes";
+import type { PubStoryProgressGetReq } from "../../types/gen/PubStoryProgressGetReq";
+import type { PubStoryProgressGetRes } from "../../types/gen/PubStoryProgressGetRes";
 import type { PubTargetCreateReq } from "../../types/gen/PubTargetCreateReq";
 import type { PubTargetCreateRes } from "../../types/gen/PubTargetCreateRes";
 import type { PubTargetDefaultGetReq } from "../../types/gen/PubTargetDefaultGetReq";
@@ -312,20 +328,6 @@ type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaTagRenameRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseAttachReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseAttachRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseDetachReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseDetachRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseListReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseListRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaUseSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -725,6 +727,10 @@ export function pubRecordBind(req: PubRecordBindReq): Promise<PubRecordBindRes> 
 
 export function pubRecordList(req: PubRecordListReq): Promise<PubRecordListRes> {
   return invoke<PubRecordListRes>("pub_record_list", { req }).catch(throwAppError);
+}
+
+export function pubStoryProgressGet(req: PubStoryProgressGetReq): Promise<PubStoryProgressGetRes> {
+  return invoke<PubStoryProgressGetRes>("pub_story_progress_get", { req }).catch(throwAppError);
 }
 
 export function pubTargetCreate(req: PubTargetCreateReq): Promise<PubTargetCreateRes> {

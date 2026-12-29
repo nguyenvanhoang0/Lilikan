@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** danh sách Mệnh đề ([P-E42](P-E42-noi-man-menh-de.md)).
 - **Bản sửa của** Không có. Viết theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080), câu 8 (TL 29/12). Câu lọc của A8 có bốn vai; hai vai này cần bảng câu trả lời của từng mệnh đề. TL sửa theo mô phỏng [#1088](https://github.com/nguyenvanhoang0/Lilikan/pull/1088): dùng đúng luật của A8.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1088 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1088 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -47,20 +47,21 @@ Truyện có 40 mệnh đề. Lọc «mệnh đề đang mở mà ông lão tin 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; kết quả bằng cách đọc `answer_table` từng mệnh đề rồi lọc tay, trên truyện mẫu «Ai làm vỡ chậu cây?» ở `tests/turns/answers.rs`, dựng thêm cho đủ 40 mệnh đề.
-- [ ] Mệnh đề đã đóng mà lượt sau chỗ đóng đổi ô: lọc theo ô tại chỗ đóng.
-- [ ] Người giả vờ: theo điều người đó thật sự tin, không theo điều nói ra.
-- [ ] Độc giả là người được lọc.
-- [ ] Hai người chỉ biết «Không phải Dũng», một nghe từ lời thật, một từ lời dối: cùng thuộc «biết đúng».
-- [ ] Người nghi đúng, nghi sai: khớp `still_wrong` của điểm đóng.
-- [ ] 1.000 mệnh đề: ghi thời gian ở bản phát hành và số lượt đọc thứ tự kể (một, đếm bằng `units_calls` sẵn có).
+- [x] Ca ở Mục tiêu; kết quả bằng cách đọc `answer_table` từng mệnh đề rồi lọc tay, trên truyện mẫu «Ai làm vỡ chậu cây?» ở `tests/turns/answers.rs`, dựng thêm cho đủ 40 mệnh đề.
+- [x] Mệnh đề đã đóng mà lượt sau chỗ đóng đổi ô: lọc theo ô tại chỗ đóng.
+- [x] Người giả vờ: theo điều người đó thật sự tin, không theo điều nói ra.
+- [x] Độc giả là người được lọc.
+- [x] Hai người chỉ biết «Không phải Dũng», một nghe từ lời thật, một từ lời dối: cùng thuộc «biết đúng».
+- [x] Người nghi đúng, nghi sai: khớp `still_wrong` của điểm đóng.
+- [x] 1.000 mệnh đề: ghi thời gian ở bản phát hành và số lượt đọc thứ tự kể (một, đếm bằng `units_calls` sẵn có).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Lệnh kiểm tại máy đạt; CI xem trên PR.
 
 ## Không làm
 
@@ -68,4 +69,12 @@ Giao diện; lệnh.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9. Đọc thêm: phần còn lại của `answers/load.rs`, để tìm chỗ đọc chậm; `replay` trong `answers.rs`, để viết ca thử; báo cáo mô phỏng #1088.
+- **Đã xong** `Filter::standing` lọc theo một người hoặc Độc giả, biết đúng hay tin sai, xét ở ô cuối còn được tính. Đúng, sai lấy từ `Board::grades` với tùy chọn mặc định. Thứ tự kể và chỗ đóng đọc một lần. Không bật lọc thì đường đọc danh sách như cũ.
+- **Sửa thêm trong phạm vi:** hai câu đọc ở `answers/load.rs` để SQLite tự chọn thứ tự nên mỗi bảng duyệt mọi lượt và đáp án của ngữ cảnh. Nay cố định thứ tự, số câu SQL không đổi. `answer_table` và các hàm đóng cũng dùng câu này.
+- **Đo** (bản phát hành, Linux, 1.000 mệnh đề, 20 mệnh đề có 200 lượt): không lọc 10 ms; có lọc 46 ms, trước khi cố định thứ tự là 3,7 giây. Thứ tự kể đọc 1 lần. Chạy lại: `cargo test --release -p lilikan-core lists_1000_propositions -- --ignored --nocapture`.
+- **Kiểm** Tám ca mới ở `tests/turns/answers/standing.rs` đều đỏ khi có trường lọc mà chưa lọc. Chín lỗi cố ý khác (đọc điều thể hiện, quên chỗ đóng, bỏ Độc giả, bỏ biết một phần, bỏ đúng nhờ lời dối, bỏ người nghi, đọc ô đầu, tính chưa biết là sai, đọc thứ tự kể hai lần) đều bị ít nhất một ca bắt. Bộ thử Rust: 3.331 ca đạt, 3 ca `p_c13_…read_only…` và `…denies_effective_index_write…` của N5 đỏ chỉ vì máy chạy bằng quyền root; chạy lại bằng người dùng thường thì đạt. fmt, Clippy, bộ kiểm Python, `pnpm check`, `lint`, `format:check` đạt. Chromium của Playwright không tải được ở môi trường này; phiếu không chạm giao diện nên không chạy e2e.
+- **Còn mở** `prop_list` chưa có trên `main`: P-E41 gộp sau thì thêm `standing` vào `Req`.
+- **Tiêu hao** một phiên; không đo được phần trăm hạn mức.
+
+**Câu hỏi cho chủ dự án:** không có.

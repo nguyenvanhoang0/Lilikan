@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, đóng cửa sổ; Tiến độ của Truyện đang đăng.
 - **Bản sửa của** Không có. Phiếu nối của [P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md). Màn mẫu và mười lệnh `pub_*` đã có, app thật chưa có lối vào. Chủ dự án đồng ý viết 26/12 18:24.
 
-- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7E) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
 - **Cần có trước** — ([P-B73](P-B73-trang-tien-do-va-ghi-lan-dang.md), [P-B55](P-B55-lenh-tauri-tien-do.md), [P-M62](P-M62-thu-hoi-moc-khong-dich.md), [P-M80](P-M80-lan-dang-ghi-sau-la-moi-nhat.md), [P-B97](P-B97-xuat-markdown-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -66,9 +66,9 @@ Truyện đăng kỳ «Mùa gió chướng» chưa ghi nơi đăng nào. Tác gi
 - `newestFirst` xếp theo `local_day`, rồi thứ tự trong mảng (sau đứng trước). Lần vừa ghi được thêm cuối mảng với `local_day` tính tại máy. Bản mẫu và ca của P-B73 cập nhật theo luật này.
 - `stage` trống được: hiện «Chưa có nhãn» theo câu có sẵn. Chưa có thiết lập bật nhãn, nên app thật truyền đủ sáu nhãn.
 - Ô chọn bản chỉ liệt kê bản `pickable`; `versionNo` tra trên cả danh sách.
-- **Đích khi ghi lần đăng:** lõi chỉ nhận đích mặc định. Hộp Ghi lần đăng chỉ cho chọn đích mặc định; mốc Sẵn sàng ở đích khác thì nút Ghi mờ, kèm câu nêu tên đích mặc định. Xác nhận sẵn sàng cho chọn mọi đích.
+- **Đích khi ghi lần đăng:** lõi chỉ nhận đích mặc định. Hộp Ghi lần đăng chỉ cho chọn đích mặc định; mốc Sẵn sàng ở đích khác thì nút Ghi mờ, kèm câu nêu tên đích mặc định. Xác nhận Sẵn sàng cũng chỉ cho chọn nơi mặc định. Vẫn thu hồi được mốc cũ ở mọi nơi (quyết định TL 28/12).
 - **Đăng lại sau khi gỡ:** app chưa có lệnh ghi gỡ, dữ liệu gỡ chỉ có từ gói. Màn thật luôn ghi `publish`, không hiện trước là «Đăng lại».
-- **Chưa có nơi đăng:** thay cho nút mờ, trang có dải «Truyện chưa có nơi đăng» và nút «Thêm nơi đăng» mở hộp một ô tên, gọi `pub_target_create`; nơi đầu tiên tự thành mặc định. Lưu lỗi thì hộp ở lại, giữ tên.
+- **Chưa có nơi đăng:** thay cho nút mờ, trang có dải «Truyện chưa có nơi đăng» và nút «Thêm nơi đăng» mở hộp một ô tên, gọi `pub_target_create`; nơi đầu tiên tự thành mặc định. Lưu lỗi thì hộp ở lại, giữ tên và `op_id`. Khi chưa rõ kết quả, khóa ô tên và Thử lại bằng đúng `op_id` đó.
 - **Ánh xạ việc ghi:** `record` → `pub_record_add` (kèm `tz_offset_min` của ngày được chọn, `doc_id` của Chương), `bind` → `pub_record_bind`, `confirm` → `pub_readiness_confirm`, `revoke` → `pub_readiness_revoke`, `revoke_untargeted` → `lib_progress_revoke`. ID của `record`, `confirm` là `op_id`.
 - **Hàng gửi:** các việc gửi nối nhau theo thứ tự bấm. Hết hạn chờ hoặc lỗi có `retry`: gửi lại một lần cùng `op_id`; vẫn lỗi thì bỏ việc khỏi màn, đọc lại, hiện câu lỗi kèm nút Thử lại giữ `op_id`. Lỗi không thử lại được thì báo và đọc lại. Xong mỗi việc thì đọc lại tại chỗ, giữ trang, bộ lọc, chỗ cuộn.
 - **Đóng cửa sổ:** `workspace/` có thêm một chỗ đăng ký việc phải chờ trước khi đóng, gọi cùng chỗ với `sendPendingMarks`. Màn đăng ký hàm gửi hết việc đang chờ. Gửi lỗi thì **không** đóng, về Tiến độ và hiện lỗi; lần đóng kế tiếp thì cho đóng. `pagehide` giữ làm dự phòng.
@@ -88,26 +88,26 @@ Truyện đăng kỳ «Mùa gió chướng» chưa ghi nơi đăng nào. Tác gi
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: luồng gửi, đóng cửa sổ, đổi kho)
-- [ ] Lệnh đọc và bộ thử
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Nối màn, hàng gửi, cổng đóng, lối vào
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch: luồng gửi, đóng cửa sổ, đổi kho)
+- [x] Lệnh đọc và bộ thử
+- [x] Ca đỏ của giao diện trên cầu mẫu
+- [x] Nối màn, hàng gửi, cổng đóng, lối vào
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi; tải lại trang giữa các bước.
-- [ ] Lõi: Chương không có Doc, Doc trống, Doc chính khác ngôn ngữ, Chương ở Lưu trữ; hai lần đăng cùng ngày; đăng rồi viết tiếp thì bản cũ vẫn có số; `readiness` khớp `summarize_progress`.
-- [ ] Ghi hai lần đăng cùng ngày: hàng trên cùng trước và sau khi đọc lại là một.
-- [ ] Hoàn tác khi thông báo còn hiện: không có lệnh nào được gửi.
-- [ ] Hết hạn chờ khi lõi **đã** ghi, gửi lại: một lần đăng.
-- [ ] Đóng cửa sổ khi còn hai việc: cả hai tới lõi, đúng thứ tự, rồi mới đóng. Gửi lỗi: cửa sổ ở lại.
-- [ ] Rời màn, đổi Truyện, đổi kho khi còn việc chờ: ghi vào đúng Truyện, đúng kho.
-- [ ] Hai nơi đăng (dữ liệu nhập từ gói): không ghi được vào nơi không mặc định từ giao diện.
-- [ ] Kho chỉ đọc: xem được, mọi nút ghi mờ, kể cả «Thêm nơi đăng».
-- [ ] 3.000 Chương: ghi số đo lượt đọc ở Bàn giao; số câu SQL như khi có 5 Chương.
+- [x] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi; tải lại trang giữa các bước.
+- [x] Lõi: Chương không có Doc, Doc trống, Doc chính khác ngôn ngữ, Chương ở Lưu trữ; hai lần đăng cùng ngày; đăng rồi viết tiếp thì bản cũ vẫn có số; `readiness` khớp `summarize_progress`.
+- [x] Ghi hai lần đăng cùng ngày: hàng trên cùng trước và sau khi đọc lại là một.
+- [x] Hoàn tác khi thông báo còn hiện: không có lệnh nào được gửi.
+- [x] Hết hạn chờ khi lõi **đã** ghi, gửi lại: một lần đăng.
+- [x] Đóng cửa sổ khi còn hai việc: cả hai tới lõi, đúng thứ tự, rồi mới đóng. Gửi lỗi: cửa sổ ở lại.
+- [x] Rời màn, đổi Truyện, đổi kho khi còn việc chờ: ghi vào đúng Truyện, đúng kho.
+- [x] Hai nơi đăng (dữ liệu nhập từ gói): không ghi lần đăng hay xác nhận Sẵn sàng ở nơi không mặc định từ giao diện. Vẫn thu hồi được mốc cũ ở đó.
+- [x] Kho chỉ đọc: xem được, mọi nút ghi mờ, kể cả «Thêm nơi đăng».
+- [x] 3.000 Chương: ghi số đo lượt đọc ở Bàn giao; số câu SQL như khi có 5 Chương.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `python3 docs/phat-trien/hop-dong/kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** trên app Windows, ghi một lần đăng rồi đóng app ngay, mở lại.
+- [ ] **Người kiểm:** trên app Windows, ghi một lần đăng rồi đóng app ngay, mở lại. (chờ người kiểm)
 
 ## Không làm
 
@@ -115,4 +115,21 @@ Lịch đăng; đổi tên, đổi mặc định, xóa nơi đăng; nhãn Chươ
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đã đọc 6/6 mục bước + 15/15 mục phiếu**.  Đọc thêm A26 mục 1 và README thiết kế để so bố cục, mẫu nợ hình, latest.rs và relocation.rs để giữ quy tắc bản lưu, bộ thử N2 để đếm SQL và rename.spec.js để kiểm hàng Chương.
+
+**Đã xong** Truyện mở Tiến độ theo lib.pub, đọc trong một giao dịch. Chỉ ghi và xác nhận ở đích mặc định. Bản đang đăng ở đó không thể xác nhận lại. Vẫn thu hồi được mốc cũ. Không gắn bản khác ngôn ngữ.
+
+1. Hộp đang lưu giữ tên và ID. Chưa rõ kết quả thì khóa tên. Chỉ đọc lại khi việc ghi đã thành công mà tải lỗi.
+2. Chưa rõ A thì giữ ID A, nêu B chưa gửi, chặn đổi Truyện và kho. Đối chiếu đúng mốc hoặc lần đăng sau xung đột. Đọc lại có hạn chờ. Ghi lỗi thì đóng lần đầu ở lại, lần hai cho đóng.
+
+**Nối `main` sau #1072 (Quyết định TL 28/12)** Dùng `storyLinks` của P-E10, bỏ cách tính liên kết riêng. Cần xử lý `order` 30, Tiến độ 40. `App.svelte` chỉ đọc công cụ khi kho đã mở: trước đó tải lại ở trang Truyện, kho chưa có nơi lưu thì mất liên kết Tiến độ. Bốn ca `TL ·` về liên kết đều đã thấy đỏ.
+
+**Kiểm** Trong app, `pnpm exec playwright test tests/story-progress.spec.js -g 'R1 ·|R2 ·'` trên mã cũ mất hộp khi Escape và ×, hai ca giữ đọc quá 18 giây chưa đóng. Sau sửa, 54/54 ca hai màn đạt qua các lượt. Rust fmt, Clippy, cargo test, SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, build và Node đạt qua các lượt. Debug 5 và 3.000 Chương cùng 84 SELECT, 24 ms và 5,49 s.
+
+**Chỗ lệch bản sao** A26 mục 1. Thêm lối vào cạnh Hành trình, hộp thêm nơi đăng và tên việc chờ theo phiếu. Hai dải dưới tab, nút sát phải. [Nợ hình](../phat-trien/no-hinh/P-E09.md).
+
+**Còn mở** Người kiểm Windows, hai kho vật lý và đối chiếu các chủ đề còn lại.
+
+**Tiêu hao** 4 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+
+**Câu hỏi cho chủ dự án** Không có thêm.

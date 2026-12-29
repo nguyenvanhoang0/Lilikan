@@ -431,6 +431,7 @@ fn reselects_the_last_content_write_even_when_the_clock_moves_back() {
 
 mod restore;
 
+mod archived_volume;
 mod compare;
 mod resume;
 
