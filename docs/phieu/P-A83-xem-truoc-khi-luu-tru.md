@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** hộp Lưu trữ ở trang Truyện ([P-E33](P-E33-luu-tru-tu-trang-truyen.md)).
 - **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 5 (TL 29/12). TL chốt theo mô phỏng [#1068](https://github.com/nguyenvanhoang0/Lilikan/pull/1068) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 6, 7. 
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1068 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1068 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp); **Mở khóa** [P-E33](P-E33-luu-tru-tu-trang-truyen.md)
 
 ## Mục lục đọc
