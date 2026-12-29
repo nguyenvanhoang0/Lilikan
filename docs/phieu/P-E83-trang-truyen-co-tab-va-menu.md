@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng, Timeline.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-14, HD-15. P-B20 và P-B79 ghi «phiếu khác», chưa ai nhận.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-14, HD-15. P-B20 và P-B79 ghi «phiếu khác», chưa ai nhận. Sửa 29/12 19:35 theo A1.2 #119 (đồng bộ thiết kế ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)): đã gộp 29/12, số dòng đã tính lại.
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E82](P-E82-sap-lai-trang-truyen.md) ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md), [P-B46](P-B46-noi-trang-y-tuong.md), [P-E19](P-E19-timeline-va-arc-that.md) đã gộp); **Mở khóa** —
@@ -31,9 +31,11 @@
 
 ## Hợp đồng
 
-- **Tab:** «Quyển và Chương», Wiki, Timeline, Ý tưởng, rồi các màn đang là liên kết (Tiến độ, Cần xử lý, Thuật ngữ, Hành trình viết). Dùng lại dải tab của Thư viện và cách đăng ký của P-B62: trang Truyện không gọi tên mô-đun nào.
-- Wiki, Ý tưởng, Timeline ở đây là **đúng màn của Thư viện với phạm vi khóa ở Truyện này**, không dựng màn thứ hai; bộ lọc phạm vi ẩn đi, có «Xem cả Thư viện».
-- Màn đang là trang riêng (Tiến độ, Cần xử lý, Hành trình viết, Thuật ngữ) giữ trang riêng: bấm tab là sang trang đó, quay lại đúng tab cũ. Công cụ tắt thì không có tab.
+- **Tab trong trang** (A1.2 #119, chủ dự án chốt 29/12): «Quyển và Chương», Wiki, Timeline, Ý tưởng, Cần xử lý, Tiến độ. Dùng lại dải tab của Thư viện và cách đăng ký của P-B62: trang Truyện không gọi tên mô-đun nào.
+- Wiki, Ý tưởng ở đây là **đúng màn của Thư viện với phạm vi khóa ở Truyện này**, không dựng màn thứ hai; bộ lọc phạm vi ẩn đi, có «Xem cả Thư viện».
+- **Cần xử lý, Tiến độ, Timeline** của Truyện hết là trang riêng: hiện ngay dưới hàng tab, bỏ tiêu đề lớn và nút «Về <tên Truyện>». Địa chỉ cũ của ba màn mở đúng tab tương ứng, kể cả liên kết từ nơi khác trong app. Công cụ tắt thì không có tab.
+- **Hành trình viết, Thuật ngữ bản dịch** là tab trong Soạn thảo ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md)): ở đây giữ liên kết. Cài đặt của Truyện (hộp từ ⋯), Lịch sử cấu trúc (bảng bên phải) cũng chưa làm.
+- Trang Tiến độ còn chữ hay lượt ghi chưa xong mà đổi tab: qua đúng cổng chờ như khi đổi trang nay.
 - Số cạnh tab chỉ hiện khi lệnh sẵn có trả tổng; không đọc thêm chỉ để đếm.
 - Nhớ tab đang xem của từng Truyện trong phiên; tab nằm ở địa chỉ để Lùi, Tiến chạy đúng.
 - **Menu ⋯** cạnh nút chính: Đổi tên, Đổi ảnh bìa…, Xuất Markdown… (mở thẻ xuất với Truyện chọn sẵn). Bộ công cụ… và gói Truyện chỉ hiện khi [P-E04](P-E04-noi-bo-cong-cu.md), [P-E69](P-E69-nut-xuat-goi-mot-truyen.md) đã gộp. «Lưu trữ Truyện» chưa có lệnh ở lõi: không hiện.
@@ -54,6 +56,7 @@
 
 - [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím; hai Truyện khác nhau không thấy hồ sơ, ý của nhau.
 - [ ] Mở hồ sơ từ tab Wiki rồi quay lại: về đúng tab, đúng chỗ cuộn.
+- [ ] Mở bằng địa chỉ cũ của Cần xử lý, Tiến độ, Timeline: đúng tab. Đang ghi ở Tiến độ rồi đổi tab: không mất lượt ghi.
 - [ ] Tắt Timeline cho Truyện: tab mất, đang đứng ở tab đó thì về «Quyển và Chương».
 - [ ] Kho chỉ đọc: mục ghi ở ⋯ mờ kèm lý do.
 - [ ] **Người kiểm:** xem hình trên Windows.
@@ -61,7 +64,7 @@
 
 ## Không làm
 
-Lệnh lõi mới; đổi nội dung bốn màn trang riêng.
+Lệnh lõi mới; đổi nội dung các màn được đưa vào tab.
 
 ## Bàn giao
 

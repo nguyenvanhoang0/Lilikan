@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-No-hinh.md` | toàn tệp | 1–95 | 4.235 |
 | 2 | `docs/quy-trinh/phien-code.md` | dòng 34–40 | 34–40 | 446 |
-| 3 | `docs/thiet-ke/README.md` | 22/12 · Gộp bảng T thành A20–A26; A0 thêm Liền khung, tab Tìm kiếm và Cài đặt; quyết định #92–#108 | 84–95 | 583 |
+| 3 | `docs/thiet-ke/README.md` | 22/12 · Gộp bảng T thành A20–A26; A0 thêm Liền khung, tab Tìm kiếm và Cài đặt; quyết định #92–#108 | 104–115 | 583 |
 
 ## Mục tiêu
 

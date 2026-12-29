@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): tạo sẵn kho ở lần đầu thì phải đổi chỗ được về sau. KHO-03, [đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) (cùng sửa sổ kho và `vault_info`); **Mở khóa** [P-E77](P-E77-man-chuyen-kho.md)
+- **Cần có trước** [P-E90](P-E90-noi-lai-thu-muc-kho.md) (cùng sửa sổ kho và `vault_info`); **Mở khóa** [P-E77](P-E77-man-chuyen-kho.md)
 
 ## Mục lục đọc
 

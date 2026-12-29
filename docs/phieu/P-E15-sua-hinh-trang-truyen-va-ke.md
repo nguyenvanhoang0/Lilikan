@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (kiểu Cột, Lưới), Kệ ở Thư viện.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #992, chủ dự án đồng ý 16:34: tên đọc của «Mở trang Quyển ›», cỡ chữ dưới bìa, tệp chữ thật.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #992 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #992 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B20](P-B20-thu-vien-va-trang-truyen-theo-canvas-0912.md), [P-B57](P-B57-doi-ten-tai-cho.md), [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -83,9 +83,12 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 - [x] 1.440 px kiểu Lưới: «Quyển 1 · Mùa nước nổi» không bị cắt. 360 px không cuộn ngang.
 - [x] Bộ thử của P-B20, P-B57, P-B58, P-E02 đạt.
 - [ ] Ảnh trước và sau ở 1.440 px của mỗi dòng trong bảng đặt ở thân PR, chủ đề Sáng; ba dòng Rõ nhất thêm chủ đề Tối. Không commit ảnh.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1167 đã duyệt Đạt).
 - [x] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
 - [ ] `pnpm` (check, lint, format:check, build), Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1167 đã duyệt Đạt.
 - [ ] **Người kiểm:** xem trên app Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -114,3 +117,5 @@ Tên, số Chương, tiến độ trên thẻ Kệ; kéo thả Chương; trang Q
 - **Còn mở** Ảnh trước và sau chưa đặt được ở thân PR: phiên chỉ có REST và phiếu không cho commit ảnh. Chưa đo bằng Segoe UI (máy Linux không có phông này). Ô Người kiểm. Nợ hình: [P-E15](../phat-trien/no-hinh/P-E15.md).
 - **Tiêu hao** 2 phiên; không có số đo hạn mức.
 - **Câu hỏi cho TL** Không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1167 đã gộp vào `main` gộp thẳng, chủ dự án cho gộp 29/12 19:11 theo quy tắc tạm CI Windows (đỏ b34, rồi b17, b33 ở lượt chạy lại), không chờ ảnh. Dòng «ảnh trước và sau» thay bằng bảng đo ở Bàn giao và lượt duyệt nợ hình. Ô đổi tên Quyển hẹp ở 360 px làm ở [P-E82](P-E82-sap-lai-trang-truyen.md).

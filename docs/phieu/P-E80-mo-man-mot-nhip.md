@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md), [P-E15](P-E15-sua-hinh-trang-truyen-va-ke.md); **Mở khóa** —
+- **Cần có trước** [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md) ([P-E15](P-E15-sua-hinh-trang-truyen-va-ke.md) đã gộp #1167); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 244 |
 | 5 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–66 | 1–66 | 292 |
 | 6 | `app/src/app/App.svelte` | dòng 328–358 | 328–358 | 146 |
-| 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–172 | 160–172 | 273 |
+| 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 162–174 | 162–174 | 252 |
 
 ## Mục tiêu
 
