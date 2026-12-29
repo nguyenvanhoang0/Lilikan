@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bộ thử của lõi; không đổi hành vi app. Chạm nhiều phần nhưng không tách nữa: chỉ thêm ca thử, tách theo phần thì mỗi phiếu còn một hai ca.
 - **Bản sửa của** Không có. Gom các mục Nên sửa về bộ thử ở lượt duyệt cuối của 183 PR đã gộp từ 18/12; chủ dự án đồng ý 29/12 08:09. TL sửa theo mô phỏng [#1121](https://github.com/nguyenvanhoang0/Lilikan/pull/1121) (đã chạy thử dòng 2, 22): bỏ các dòng `main` đã có ca, phần adapter và app tách sang [P-C34](P-C34-ca-thu-con-thieu-o-adapter-va-app.md). Số dòng giữ như cũ để đối chiếu báo cáo.
 
-- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -73,14 +73,14 @@ Các tệp thử ở Bảng ca (mọi làn, phiếu cho phép). Mã chạy thậ
 
 ## Tiến độ
 
-- [ ] N1, N2, N5
-- [ ] M1 đến M10
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] N1, N2, N5
+- [x] M1 đến M10, trừ dòng 23 chờ #1095
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi dòng của Bảng ca có ca thử hoặc lý do; có bằng chứng đỏ khi mã sai.
-- [ ] Ghi thời gian bộ thử trước và sau.
+- [x] Mỗi dòng của Bảng ca có ca thử hoặc lý do; có bằng chứng đỏ khi mã sai.
+- [x] Ghi thời gian bộ thử trước và sau.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -89,4 +89,16 @@ Các tệp thử ở Bảng ca (mọi làn, phiếu cho phép). Mã chạy thậ
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 6/6. Đọc thêm: báo cáo mô phỏng #1121; ở mỗi dòng, bộ thử sẵn có và đúng hàm mà ca canh, để sửa sai tạm.
+- **Đã xong:** 29 ca mới cho 22 trên 23 dòng. Mỗi ca đã thấy đỏ khi sửa sai tạm đúng chỗ nó canh; bảng từng ca ở thân PR #1165. Không thấy mã sai thật. `SceneRow` của `m04_tl/reader.rs` đã đổi tên ở commit riêng.
+- **Mã chạy thật ngoài việc đổi tên:** `import/apply/children.rs` thêm khai báo mô-đun thử, vì dòng 4 gọi thẳng `ParentEffects::action` là hàm `pub(super)`. Ca vì thế nằm ở `import/apply/children/tests.rs`.
+- **Chỗ ca giữ hẹp hơn chữ trong bảng:**
+  - Dòng 4: hai lối Replace, Add đã có ca cũ bắt; ca mới giữ thêm thứ tự ưu tiên khi nhóm con dùng lại được.
+  - Dòng 5: bản ghi chép nguyên byte từ mẫu D03, kê khai viết tay theo dạng D03; không phải gói do bản app cũ xuất ra.
+  - Dòng 17, ca đọc: có hai lớp chặn nên ca giữ mã lỗi, không bắt được việc mất riêng một lớp.
+- **Kiểm:** bộ đầy đủ ở `AGENTS.md` đạt trên Linux. Lõi 2.959 ca, 5 bỏ qua, 0 đỏ (ba ca `p_c13_…` cần quyền tệp nên chạy bằng người dùng thường, không phải root). Tích hợp 168, Tauri 349. CI chưa có kết quả khi ghi dòng này.
+- **Thời gian bộ thử:** lõi 113 và 122 giây trước, 123 và 131 giây sau; hai lượt giống nhau đã lệch 9 giây nên không kết luận được từ đây. Riêng 29 ca mới: 3,7 đến 4,1 giây ở 1 luồng, 6,7 giây ở 4 luồng.
+- **Còn mở:** dòng 23 chờ #1095 gộp. Tách phần lưu bản ghi của `m06_prop/closings.rs` bỏ theo Hợp đồng, vì #1110, #1122, #1143 đang sửa tệp đó.
+- **Tiêu hao:** một phiên, không đo được % hạn mức.
+
+**Câu hỏi cho TL:** hạn «chậm thêm không quá 5 giây» tính theo cách nào? Ca mới đạt khi chạy 1 luồng, vượt 1,7 giây ở 4 luồng vì các ca dựng kho tranh nhau. Đã giữ đủ ca, không bớt để đạt số.
