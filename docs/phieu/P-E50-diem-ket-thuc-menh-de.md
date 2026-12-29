@@ -86,4 +86,26 @@ Lệnh thật ([P-E42](P-E42-noi-man-menh-de.md)); luật suy đáp án; định
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** dừng ở mốc ngữ cảnh 150k (phien-code.md §3) khi mới đọc xong. **Chưa có mã, chưa có ca đỏ, chưa chạy bộ kiểm app.** PR giữ nháp, phiên sau làm bước `tiep-tuc`.
+
+**Đã đọc 9/11** (chưa đọc mục 7 `NewPropositionDialog.svelte`, mục 11 `propositions.spec.js`), cộng báo cáo mô phỏng #1104.
+
+**Chỗ vướng:** 47k token đã dùng trước lệnh đầu tiên, phần đọc thêm khoảng 107k. Nặng nhất là in trọn `sample.ts`, `sample-tables.ts`, `propositions.ts`, `sample-story.ts` cùng lúc với mục lục bước. Phiên sau nên:
+
+- không in trọn `sample-tables.ts`: chỉ cần dòng 1–3, một bảng làm mẫu và hàm `storedTable`;
+- không in `phien-code.md` riêng, vì `--print-step` đã in gần hết;
+- cắt dòng dài khi xem A8 (`cut -c1-1500`).
+
+**Hướng làm đề xuất (chưa thử):**
+
+1. `propositions.ts`: thêm kiểu gợi ý, bản ghi đóng, trạng thái đóng theo hình `closings.rs` 77–137; `Column.state` thêm một giá trị cho lượt sau điểm kết thúc, tách khỏi `off` và `pending`.
+2. `sample.ts`: `#apply` đang trả `() => set(previous)`, nên Hoàn tác đặt lại cả trạng thái. Đổi để mỗi việc trả phép gỡ của riêng nó trên trạng thái hiện tại: trả `hidden` cũ của đúng lượt, trả đáp án cuối cũ, bỏ hoặc chèn lại đúng lượt, bỏ đúng mệnh đề vừa tạo, trả nguyên bản ghi đóng trước.
+3. Bảng gợi ý sinh bằng ca tạm trong lõi (không commit). Chậu cây có 16 tổ hợp, chép theo lượt cuối được tính, không theo cảnh.
+4. Mệnh đề mẫu mới chỉ ở `?case=closing`; `START` trong `sample.ts` là chỗ thêm tình huống.
+5. Làm ba mục dọn của P-E21 trước: nhỏ, độc lập, có ca đỏ rõ.
+
+**Môi trường:** `setup_env.sh --no-ui` và `pnpm install` chạy được; Playwright 1.65.2, máy có sẵn Chromium ở `/opt/pw-browsers`. Chưa chạy ca Playwright nào.
+
+**Câu hỏi cho TL:** phiên đám mây tốn sẵn 47k token trước lệnh đầu. Mốc 150k tính cả phần này hay chỉ tính phần làm việc?
+
+**Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 155k; không có số đo hạn mức 5 giờ.
