@@ -69,6 +69,11 @@ tr_source_set = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc đổi ngu�
 tr_source_list = { loai = "query", buoc = 7, mo_ta = "Danh sách phiên bản của một Doc dịch kèm nguồn hiện hành và trạng thái current, needs_review, source_missing qua list_sources (P-M25; dùng: P-B45, TL 19/12)" }
 tr_review_record = { loai = "mutation", buoc = 7, mo_ta = "Ghi một lượt rà bản dịch với mốc của bản gốc và bản dịch qua record_review (P-M74); op_id là ID lượt rà (dùng: phiếu nối Đối chiếu bản dịch, dự kiến; TL 25/12)" }
 tr_review_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác lượt rà mới nhất qua undo_review (dùng: phiếu nối Đối chiếu bản dịch, dự kiến; TL 25/12)" }
+tr_term_list = { loai = "query", buoc = 7, mo_ta = "Bảng thuật ngữ của một cặp ngôn ngữ trong Truyện, kèm mọi cặp có thuật ngữ hoặc bản dịch đang liên kết và số mục theo trạng thái; đọc được khi lang.term hoặc Wiki tắt (P-M30; dùng: P-E12)" }
+tr_term_save = { loai = "mutation", buoc = 7, mo_ta = "Thêm hoặc sửa một thuật ngữ ở Đề xuất qua save_term (P-M30); thêm mới thì op_id là ID thuật ngữ, gửi lại khác nội dung trả conflict.state (dùng: P-E12)" }
+tr_term_status_set = { loai = "mutation", buoc = 7, mo_ta = "Đặt trạng thái pending, approved hoặc rejected của một thuật ngữ; đặt lại cùng trạng thái là thành công (dùng: P-E12)" }
+tr_term_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ thuật ngữ còn ở Đề xuất, chỉ cho Hoàn tác ngay sau khi thêm; mục đã duyệt hoặc từ chối trả conflict.state (dùng: P-E12)" }
+tr_term_missing_list = { loai = "query", buoc = 7, mo_ta = "Hồ sơ đang dùng của Truyện chưa có thuật ngữ ở cặp này và chưa có tên bản dịch ở ngôn ngữ đích, tối đa 200 dòng kèm tổng số (dùng: P-E12)" }
 idea_create = { loai = "mutation", buoc = 7, mo_ta = "Ghi nhanh ý tưởng qua create_idea (P-M16); op_id là ID ý mới, gửi lại trả cùng ID (dùng: B41, TL 20/12)" }
 idea_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tiêu đề, nội dung ý qua edit_idea theo expected_rev, expected_title; trả revision_id mới, revision cũ trả conflict.stale (dùng: B41, TL 20/12, sửa 21/12)" }
 idea_get = { loai = "query", buoc = 7, mo_ta = "Một ý: read_idea kèm thẻ (tags_for_idea) và tóm tắt lượt dùng (summarize_idea_uses) (dùng: B41, TL 20/12)" }

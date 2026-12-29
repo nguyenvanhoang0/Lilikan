@@ -100,7 +100,7 @@ Người dịch «Mùa gió chướng» mở Thuật ngữ bản dịch từ tra
 
 ## Tiến độ
 
-- [ ] Lõi, năm lệnh, bộ thử lõi và adapter
+- [x] Lõi, năm lệnh, bộ thử lõi và adapter
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Màn, hộp, Hoàn tác, lối vào
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
@@ -126,4 +126,31 @@ Chuẩn bị chương, gói ngữ cảnh; tab trong Soạn thảo, mục ở men
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Dừng giữa chừng ở mốc ngữ cảnh 150k (phien-code.md §3). **Phần giao diện chưa bắt đầu**, chưa ô Nghiệm thu nào được tick.
+
+- **Đã đọc:** 16/16. Đọc thêm: DDL `m10_tr/0001`, `list_profiles` của `wiki_reader.rs` (thứ tự trang), bộ thử M10 (đồ gá), báo cáo mô phỏng #978.
+- **Đã xong:** năm lệnh `tr_term_*` ở `terms.rs`, `translation.rs`, `main.rs`, `lenh_nen_v0.toml`; kiểu và lệnh TS đã sinh.
+- **Kiểm:** 10 ca lõi (`m10_tr/tests/terms.rs`, Wiki giả), 3 ca adapter trên Wiki thật (`tests/translation/terms.rs`) và 1 ca đo tay. Bộ thử P-M30 đạt, không sửa kỳ vọng. Bộ đầy đủ đạt trên Linux; ba ca `p_c13_…` đỏ khi chạy bằng root, đạt bằng người dùng thường. **Playwright chưa chạy tại máy.**
+- **Số đo** (bản debug, Linux, 3.000 hồ sơ): `tr_term_list` với 2.000 thuật ngữ gắn 2.000 hồ sơ khoảng 155 ms, bốn lượt `profile_get`, số câu SQL của M10 bằng khi có 20. `tr_term_missing_list` khoảng 390 ms. Dưới 500 ms nên chưa cần phiếu đọc lô ở Wiki.
+
+**Cách làm khác chữ của phiếu**
+
+- `terms[]` có thêm `profile_id`: ID **đang lưu**. `profile` trống khi Wiki tắt hoặc hồ sơ đã xóa, và mang ID mới khi đã gộp; thiếu trường này thì hộp Sửa gửi lại sẽ làm mất liên kết. Giao diện gửi lại đúng `profile_id` khi tác giả không đổi hồ sơ.
+- `tr_term_list` không gọi `resolve`: `redirected_from` của `profile_get` đã cho biết ID cũ gộp vào đâu. `tr_term_missing_list` có gọi, chỉ với ID Wiki không còn liệt kê. Sổ đối tượng vẫn ghi hồ sơ đã gộp là `active`, nên không suy từ đó.
+- `tr_term_status_set`, `tr_term_remove` trả `{ term_id }`, vì phiếu không ghi `Res`.
+
+**Còn mở, theo thứ tự làm tiếp**
+
+1. Dời danh sách ngôn ngữ khỏi `features/translation/sample.ts`; cầu mẫu cho năm lệnh.
+2. Màn `translation-terms` theo A28 (khung tạm), hộp Thêm và Sửa, Hoàn tác, lối vào ở trang Truyện.
+3. Playwright, ảnh, `no-hinh/P-E12.md`, mục Chỗ lệch bản sao.
+4. `preview` của gói còn so đúng cả mã ngôn ngữ: phiếu nối gói ngữ cảnh.
+
+`setup_env.sh` không tải được Chromium ở phiên này (mạng chặn `cdn.playwright.dev`); `playwright test` vì thế dừng ở bước làm ấm. Phiên sau trỏ `launchOptions.executablePath` tới `/opt/pw-browsers/chromium` bằng cấu hình tạm, không commit.
+
+- **Tiêu hao:** 1 phiên, dừng ở mốc ngữ cảnh 150k; không đo được % hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Thuật ngữ có ngôn ngữ gốc trùng ngôn ngữ đích (VI → VI): lõi hiện vẫn nhận. Chặn ở lõi hay chỉ ở hộp Thêm? Đề xuất: chỉ ở hộp Thêm.
+2. Gắn mới vào hồ sơ đang ở Lưu trữ: lõi nhận như P-M30, để Hoàn tác trả lại được liên kết cũ. Giữ vậy?
