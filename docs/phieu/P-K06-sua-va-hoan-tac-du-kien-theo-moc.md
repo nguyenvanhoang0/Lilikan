@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh và màn Wiki × Timeline ([P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-E24](P-E24-man-wiki-x-timeline.md)).
 - **Bản sửa của** Không có. Tách từ [báo cáo định kỳ 29/12 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0030.md), mục 6 (TL 29/12). TL sửa theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 4 và 11.  TL sửa tiếp theo mô phỏng [#1045](https://github.com/nguyenvanhoang0/Lilikan/pull/1045). Vòng 2 [#1054](https://github.com/nguyenvanhoang0/Lilikan/pull/1054).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1054 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1054 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M47](P-M47-trang-thai-theo-moc.md), [P-M63](P-M63-giu-ban-ghi-da-go.md) đã gộp); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
@@ -88,6 +88,7 @@ Hạnh ở «Nhà ven sông» từ Chương 1. Tác giả ghi «Chợ Đêm» t�
 
 - [x] Mọi ca của Bảng ca đạt; bộ thử P-M47, P-M58, P-M63, P-M69 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1070 đã duyệt Đạt, PR ghép #1126 CI xanh.
 
 ## Không làm
 
@@ -104,3 +105,5 @@ Lệnh Tauri ([P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)); giao diện.
 - **Tiêu hao** — 1 phiên. Hạn mức và ngữ cảnh cao nhất không có số đo.
 
 **Câu hỏi cho chủ dự án:** Không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1070 đã gộp vào `main` qua PR ghép #1126.

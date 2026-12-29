@@ -23,11 +23,11 @@
 | 8 | `crates/lilikan-core/src/modules/m09_pub/summary.rs` | dòng 177–283 | 177–283 | 584 |
 | 9 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 150–242 | 150–242 | 349 |
 | 10 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 42–109 | 42–109 | 256 |
-| 11 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 234 |
+| 11 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 239 |
 | 12 | `app/src/lib/features/transfer/register.ts` | dòng 1–13 | 1–13 | 40 |
-| 13 | `app/src/lib/workspace/writing-session.ts` | dòng 95–163 | 95–163 | 390 |
-| 14 | `app/src/app/App.svelte` | dòng 1195–1231 | 1195–1231 | 94 |
-| 15 | `app/src/lib/features/library/StoryPage.svelte` | dòng 33–123 | 33–123 | 366 |
+| 13 | `app/src/lib/workspace/writing-session.ts` | dòng 95–163 | 95–163 | 408 |
+| 14 | `app/src/app/App.svelte` | dòng 1195–1231 | 1195–1231 | 77 |
+| 15 | `app/src/lib/features/library/StoryPage.svelte` | dòng 33–123 | 33–123 | 380 |
 
 ## Mục tiêu
 

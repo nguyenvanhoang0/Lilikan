@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W01`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W01`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@
 | 4 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
 | 5 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
 | 6 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
-| 7 | `app/src/lib/ui/token/tokens.css` | dòng 82–230 | 82–230 | 425 |
+| 7 | `app/src/lib/ui/token/tokens.css` | dòng 82–257 | 82–257 | 479 |
 
 ## Mục tiêu
 
