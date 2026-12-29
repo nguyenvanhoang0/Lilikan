@@ -320,6 +320,111 @@ test("E18-6 scroll keys and the wheel work as soon as a page opens", async ({
   await expect.poll(() => pageTop(page)).toBe(0);
 });
 
+// Phiếu P-E70, phần 2, hàng 5: focus ở `body` hay ở thanh điều hướng thì phím vẫn cuộn trang.
+for (const place of ["body", "rail"]) {
+  test(`P-E70 scroll keys work with the focus on the ${place}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 400 });
+    await openLibrary(page);
+    await expect.poll(() => pageOverflow(page)).toBeGreaterThan(600);
+    const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
+    const hold = () =>
+      place === "rail"
+        ? rail.getByRole("link", { name: "Thư viện" }).focus()
+        : page.evaluate(() => document.activeElement.blur());
+    const end = await pageOverflow(page);
+    for (const [key, reached] of [
+      ["PageDown", (top) => top > 100 && top < 400],
+      ["PageUp", (top) => top === 0],
+      ["Space", (top) => top > 100 && top < 400],
+      ["Shift+Space", (top) => top === 0],
+      ["End", (top) => Math.abs(top - end) <= 1],
+      ["Home", (top) => top === 0],
+    ]) {
+      await hold();
+      await page.keyboard.press(key);
+      await expect
+        .poll(async () => reached(await pageTop(page)), key)
+        .toBe(true);
+    }
+  });
+}
+
+// Trình duyệt bỏ phím tới lúc hiệu ứng cuộn của phím trước còn chạy: bấm liền nhau để chạm đúng lúc đó.
+test("P-E70 a scroll key pressed right after another is not lost", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 400 });
+  await openLibrary(page);
+  await expect(page.locator("[data-scroll-pane]")).toBeFocused();
+  for (let round = 0; round < 5; round += 1) {
+    await page.keyboard.press("PageDown");
+    await expect.poll(() => pageTop(page)).toBeGreaterThan(0);
+    await page.keyboard.press("PageUp");
+    await expect.poll(() => pageTop(page)).toBe(0);
+  }
+});
+
+test("P-E70 scroll keys leave buttons, dialogs and tabs alone", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 400 });
+  await openLibrary(page);
+  await expect.poll(() => pageOverflow(page)).toBeGreaterThan(600);
+  const still = async (key) => {
+    await page.keyboard.press(key);
+    await page.evaluate(
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        ),
+    );
+    expect(await pageTop(page), key).toBe(0);
+  };
+  // Phím cách trên nút của thanh điều hướng là bấm nút.
+  await page.evaluate(() => {
+    const nav = document.querySelector("nav[data-position]");
+    const added = document.createElement("button");
+    added.dataset.probe = "";
+    added.addEventListener("click", () => (added.dataset.probe = "pressed"));
+    nav.append(added);
+    added.focus();
+  });
+  await still("Space");
+  await expect(page.locator("[data-probe]")).toHaveAttribute(
+    "data-probe",
+    "pressed",
+  );
+  // Nơi khác đã xử lý phím.
+  await page.evaluate(() => {
+    document.activeElement.blur();
+    document.addEventListener("keydown", (event) => event.preventDefault(), {
+      once: true,
+    });
+  });
+  await still("End");
+  // Dải tab trong trang giữ Home, End cho mình.
+  await page.evaluate(() => {
+    const list = document.createElement("div");
+    list.setAttribute("role", "tablist");
+    list.innerHTML = '<button role="tab" data-tab-probe>A</button>';
+    document.querySelector("[data-scroll-pane]").parentElement.append(list);
+    list.addEventListener("keydown", (event) => event.preventDefault());
+    list.firstChild.focus();
+  });
+  await still("End");
+  await still("Home");
+  // Có hộp thoại thì trang phía sau đứng yên, kể cả khi focus đang ở `body`.
+  await page.evaluate(() => {
+    const box = document.createElement("dialog");
+    document.body.append(box);
+    box.show();
+    document.activeElement.blur();
+  });
+  await still("End");
+});
+
 test("E18-6 the pane leaves the focus a page or the writing area takes", async ({
   page,
 }) => {

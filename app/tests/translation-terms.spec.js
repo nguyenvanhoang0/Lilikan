@@ -569,6 +569,88 @@ test("unlinking a profile can be undone", async ({ page }) => {
   ).toBeVisible();
 });
 
+// Phiếu P-E70, phần 2, hàng 1. Kho mẫu không xóa hồ sơ được nên lỗi của lõi được đặt sẵn.
+test("P-E70 undoing an unlink after the profile is gone restores the rest", async ({
+  page,
+}) => {
+  await open(page);
+  await menu(page, "Bến Gió", "Bỏ gắn hồ sơ");
+  await expect(toast(page)).toContainText("Mục về Đề xuất để duyệt lại.");
+  await ipc(page).fail("trTermSave", 2, "notfound.object");
+  await undo(page).click();
+  await expect(toast(page)).toContainText(
+    "Đã hoàn tác. Hồ sơ Wiki không còn nên mục này không gắn lại.",
+  );
+  await expect(row(page, "Bến Gió")).toBeVisible();
+  await expect(row(page, "Bến Gió").locator("[data-profile-chip]")).toHaveCount(
+    0,
+  );
+  const saves = await calls(page, "trTermSave");
+  expect(saves).toHaveLength(3);
+  expect(saves[1].profile_id).toBe(`${PROFILE}23`);
+  expect(saves[2]).toEqual({
+    ...saves[1],
+    op_id: saves[2].op_id,
+    profile_id: null,
+  });
+  expect((await calls(page, "trTermStatusSet")).at(-1).status).toBe("approved");
+});
+
+test("P-E70 undoing an unlink of a removed term reports the error", async ({
+  page,
+}) => {
+  await open(page);
+  await menu(page, "Bến Gió", "Bỏ gắn hồ sơ");
+  await expect(toast(page)).toContainText("Mục về Đề xuất để duyệt lại.");
+  await ipc(page).fail("trTermSave", 2, "notfound.object");
+  await ipc(page).fail("trTermSave", 3, "notfound.object");
+  await undo(page).click();
+  await expect(toast(page)).not.toContainText("Đã bỏ gắn");
+  await expect(toast(page)).not.toContainText("Đã hoàn tác");
+  expect(await calls(page, "trTermStatusSet")).toHaveLength(0);
+});
+
+// Phiếu P-E70, phần 2, hàng 2.
+test("P-E70 a pair that cannot be read shows only the error", async ({
+  page,
+}) => {
+  await open(page);
+  const reads = (await calls(page, "trTermList")).length;
+  await ipc(page).fail("trTermList", reads + 1, "db.busy");
+  await pairDropdown(page).click();
+  await page.getByRole("option").nth(1).click();
+  const failed = page.getByRole("alert");
+  await expect(failed).toBeVisible();
+  await expect(page.getByText(/^Chưa có thuật ngữ/)).toHaveCount(0);
+  await button(failed, "Thử lại").click();
+  await expect(failed).toHaveCount(0);
+  await expect(page.locator("[data-term]").first()).toBeVisible();
+});
+
+// Phiếu P-E70, phần 2, hàng 3.
+test("P-E70 a search that ends before the first page lists each profile once", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await open(page, { faults: [{ command: "wikiProfileList", hold: true }] });
+  await menu(page, "ghe", "Gắn hồ sơ…");
+  await dialog(page)
+    .getByRole("combobox", { name: "Lọc Hồ sơ Wiki" })
+    .fill("ba tu");
+  const found = page.getByRole("option", { name: "Bà Tư" });
+  await expect(found).toHaveCount(1);
+  await ipc(page).release("wikiProfileList", 1);
+  await page.waitForFunction(() =>
+    globalThis.lilikanSample.calls
+      .filter(({ command }) => command === "wikiProfileList")
+      .every(({ done }) => done),
+  );
+  await expect(found).toHaveCount(1);
+  await expect(found).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test("composing Enter does not send and Escape returns focus", async ({
   page,
 }) => {

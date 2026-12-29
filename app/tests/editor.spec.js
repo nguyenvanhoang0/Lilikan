@@ -2064,6 +2064,62 @@ test("P-B74 case 9 the Enter that commits a composed query does not step", async
   await expect(findCount(page)).toHaveText(/^2 \/ 3 /);
 });
 
+// Phiếu P-E70, phần 2, hàng 6: Enter còn giữ khi nút vừa mờ không được chèn đoạn vào bài.
+test("P-E70 holding Enter on the last replacement never reaches the text", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "sau đó")));
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("sau");
+  await replaceInput(page).fill("x");
+  await barButton(page, "Thay").focus();
+  await page.keyboard.down("Enter");
+  await expect(barButton(page, "Thay")).toBeDisabled();
+  await page.waitForTimeout(100);
+  for (let i = 0; i < 3; i += 1) await page.keyboard.down("Enter");
+  expect(await writingText(page)).toBe("x đó");
+  await expect(writing(page)).not.toBeFocused();
+  await page.keyboard.up("Enter");
+  await expect(writing(page)).toBeFocused();
+  expect(await writingText(page)).toBe("x đó");
+  await page.keyboard.press("Control+z");
+  await expect.poll(() => writingText(page)).toBe("sau đó");
+});
+
+test("P-E70 holding Enter to confirm replacing all never reaches the text", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "sau sau")));
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("sau");
+  // Chữ thay còn chứa chữ tìm: nút mở hộp vẫn sáng sau khi thay.
+  await replaceInput(page).fill("sau x");
+  await barButton(page, "Thay tất cả…").click();
+  const dialog = page.getByRole("dialog", { name: "Thay tất cả?" });
+  await dialog.getByRole("button", { name: "Thay tất cả" }).focus();
+  await page.keyboard.down("Enter");
+  await expect(dialog).toBeHidden();
+  await page.waitForTimeout(100);
+  for (let i = 0; i < 3; i += 1) await page.keyboard.down("Enter");
+  await expect(dialog).toBeHidden();
+  expect(await writingText(page)).toBe("sau x sau x");
+  await page.keyboard.up("Enter");
+  await expect(writing(page)).toBeFocused();
+  expect(await writingText(page)).toBe("sau x sau x");
+});
+
+test("P-E70 replacing the last match with the mouse focuses the text at once", async ({
+  page,
+}) => {
+  await openChapter(page, docOf(block("a", "sau đó")));
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill("sau");
+  await replaceInput(page).fill("x");
+  await barButton(page, "Thay").click();
+  await expect(writing(page)).toBeFocused();
+  expect(await writingText(page)).toBe("x đó");
+});
+
 for (const name of ["Tìm trong tài liệu", "Thay bằng"]) {
   test(`P-B74 case 9 nothing is replaced while composing in «${name}»`, async ({
     page,
