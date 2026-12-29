@@ -100,12 +100,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-90 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Viết xong Chương không có chỗ ghi «ai vừa đổi gì»; bước 3 của A7 chưa phiếu nào nhận | TL nhận: Kế hoạch đợt 5 và 6 |
 | MD-91 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Bản ghi theo Chương không có nguồn, và khung Tại mốc không mở được Chương | TL nhận: P-E44, P-K20 |
 | MD-92 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Không có trường gợi ý «Ngày sinh», «Tuổi»; đợt 6 tính tuổi sẽ không biết đọc ở đâu | TL nhận: P-K18 |
-| MD-93 | 🟠 | Tìm lại một chi tiết | Tìm bản văn chỉ khớp cụm liền nhau: «mắt Hạnh» không ra «Đôi mắt nâu của Hạnh»; P-G02, P-K19 chỉ sửa Ý tưởng, Wiki | mở |
-| MD-94 | 🟠 | Tìm lại một chi tiết | Tìm theo tên Chương không bao giờ ra: chỉ mục đọc tên Doc, mà tên Chương nằm chỗ khác | mở |
-| MD-95 | 🟠 | Tìm lại một chi tiết | «Hòa» và «Hoà» bị coi là hai chữ: kết quả thiếu mà số đếm vẫn ghi như đủ | mở |
-| MD-96 | 🟠 | Tìm lại một chi tiết | Mở Tìm kiếm từ Thư viện: app lấy Truyện đầu kệ, gọi là «Truyện đang mở», không cho chọn Truyện khác | mở |
-| MD-97 | 🟠 | Tìm lại một chi tiết | Xem nhanh xếp các đoạn khớp cách xa nhau thành ba đoạn liền nhau, không cho đọc đoạn thật ở trước và sau | mở |
-| MD-98 | 🟡 | Tìm lại một chi tiết | Không có kết quả thì không nói là chưa tìm trong Ý tưởng, Wiki | mở |
+| MD-93 | 🟠 | Tìm lại một chi tiết | Tìm bản văn chỉ khớp cụm liền nhau: «mắt Hạnh» không ra «Đôi mắt nâu của Hạnh»; P-G02, P-K19 chỉ sửa Ý tưởng, Wiki | chờ chủ dự án (câu 30/12 0515) |
+| MD-94 | 🟠 | Tìm lại một chi tiết | Tìm theo tên Chương không bao giờ ra: chỉ mục đọc tên Doc, mà tên Chương nằm chỗ khác | TL nhận: P-G16 |
+| MD-95 | 🟠 | Tìm lại một chi tiết | «Hòa» và «Hoà» bị coi là hai chữ: kết quả thiếu mà số đếm vẫn ghi như đủ | TL nhận: P-G16 |
+| MD-96 | 🟠 | Tìm lại một chi tiết | Mở Tìm kiếm từ Thư viện: app lấy Truyện đầu kệ, gọi là «Truyện đang mở», không cho chọn Truyện khác | TL nhận: P-F43 |
+| MD-97 | 🟠 | Tìm lại một chi tiết | Xem nhanh xếp các đoạn khớp cách xa nhau thành ba đoạn liền nhau, không cho đọc đoạn thật ở trước và sau | TL nhận: P-F43 |
+| MD-98 | 🟡 | Tìm lại một chi tiết | Không có kết quả thì không nói là chưa tìm trong Ý tưởng, Wiki | TL nhận: P-F43 |
+| MD-99 | 🟠 | Viết lại, bản cũ, bản gửi đi | Dán bản biên tập về rồi So sánh: sửa 2 câu trong 6 đoạn mà báo 12 chỗ khác, vì lõi chỉ ghép đoạn theo ID | mở |
+| MD-100 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Mở bản v1» ở Tiến độ chỉ hiện một câu và nút «Quay lại»; không màn nào mở được bản đã đăng | mở |
+| MD-101 | 🟠 | Viết lại, bản cũ, bản gửi đi | Không ghi được đã gửi bản nào cho ai; kho có bảng, chưa phiếu nào nhận | mở |
+| MD-102 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đứng ở bản cũ chỉ có «Khôi phục…»: không viết bản mới từ đó, không so được một mốc (PB-03) | mở |
+| MD-103 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Bản chính» trên thanh trạng thái là tab, ở cột Phiên bản là phiên bản: viết v2 mà thấy «★ Bản chính» | mở |
+| MD-104 | 🟠 | Viết lại, bản cũ, bản gửi đi | Phiên bản không đổi tên được, v1 không bao giờ có tên, tạo nhầm không bỏ được; chưa có phiếu | mở |
+| MD-105 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ở 1440 px, đóng So sánh hay bản cũ thì ra tab trống, Chương đang viết khuất đi; sửa được ở #1262 | mở |
+| MD-106 | 🟡 | Viết lại, bản cũ, bản gửi đi | So sánh tô cả đoạn, không chỉ ra chữ nào đổi | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -141,3 +149,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0415 | Sức khỏe và Đồ mang theo có giữ nhiều điều cùng lúc không | Có, bật sẵn ở hai trường này | chưa |
 | 30/12 0515 | Tên không có dấu như Lan, An, Mai: có cho tìm đúng chữ đó không (nay «Lan» khớp cả lần, lân, lăn) | Có, một nút «Chỉ đúng «Lan»» và lựa chọn phân biệt hoa thường; mặc định như nay | chưa |
 | 30/12 0515 | Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không | Có, cụm liền nhau vẫn đứng trước; nháy kép thì đúng nguyên cụm | chưa |
+| 30/12 0615 | Đang viết lại dở v2 thì xuất, tìm, đếm chữ theo bản nào (nay theo v2 ngay khi gõ vài chữ) | Giữ Q-06; hộp «Tạo phiên bản…» có ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» | chưa |
+| 30/12 0615 | Có tạo phiên bản cho cả Truyện hay Quyển một lượt không | Có, sau bản đầu, một tên chung cho mọi Chương | chưa |
