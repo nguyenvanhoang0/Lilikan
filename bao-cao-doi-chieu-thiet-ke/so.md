@@ -92,10 +92,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-82 | 🟡 | Khung app | Biểu tượng trên thanh 15 px, thiết kế 20–22 px; logo to gần gấp đôi | TL nhận: P-F22 |
 | HD-83 | 🟡 | Khung app | Cỡ Gọn: đi bằng Tab không hiện chú giải | TL nhận: P-F22 |
 | HD-84 | 🟡 | Khung app | Chú giải nút Cài đặt không ghi Ctrl+, | TL nhận: P-F22 |
-| HD-85 | 🟠 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: không có nút chính, con trỏ ở nút × tên «Đóng»; nút bỏ chữ không có màu cảnh báo | mở |
-| HD-86 | 🟠 | Sự cố và Chưa mở kho | Giao diện sập khi ở hồ sơ Wiki, Timeline, Lưu trữ, Cài đặt: mở lại mà không báo gì | mở |
-| HD-87 | 🟠 | Sự cố và Chưa mở kho | «Mở thư mục nhật ký» mở gốc dữ liệu của app, nơi có bản làm việc; «gửi gói chẩn đoán» không có chỗ làm, chưa có phiếu | mở |
-| HD-88 | 🟠 | Sự cố và Chưa mở kho | Màn lỗi chung khi mở kho: không nêu kho nào, không thanh, con trỏ không ở nút; P-E76 chỉ thêm «Mở kho khác…» | mở |
-| HD-89 | 🟡 | Sự cố và Chưa mở kho | Cửa sổ Sự cố không theo chủ đề tác giả đã chọn | mở |
-| HD-90 | 🟡 | Sự cố và Chưa mở kho | Không kéo được cửa sổ Sự cố | mở |
-| HD-91 | 🟡 | Sự cố và Chưa mở kho | Màn Chưa mở kho: khung lỗi và liên kết cách nút 2 px; Tương phản cao mất vòng quanh dấu «!» | mở |
+| HD-85 | 🟠 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: không có nút chính, con trỏ ở nút × tên «Đóng»; nút bỏ chữ không có màu cảnh báo | TL nhận: P-F28 |
+| HD-86 | 🟠 | Sự cố và Chưa mở kho | Giao diện sập khi ở hồ sơ Wiki, Timeline, Lưu trữ, Cài đặt: mở lại mà không báo gì | TL nhận: P-F28 |
+| HD-87 | 🟠 | Sự cố và Chưa mở kho | «Mở thư mục nhật ký» mở gốc dữ liệu của app, nơi có bản làm việc; «gửi gói chẩn đoán» không có chỗ làm, chưa có phiếu | TL nhận: P-F28; gói chẩn đoán vào Kế hoạch đợt 6 |
+| HD-88 | 🟠 | Sự cố và Chưa mở kho | Màn lỗi chung khi mở kho: không nêu kho nào, không thanh, con trỏ không ở nút; P-E76 chỉ thêm «Mở kho khác…» | TL nhận: P-F28 |
+| HD-89 | 🟡 | Sự cố và Chưa mở kho | Cửa sổ Sự cố không theo chủ đề tác giả đã chọn | TL nhận: P-F28 |
+| HD-90 | 🟡 | Sự cố và Chưa mở kho | Không kéo được cửa sổ Sự cố | TL nhận: P-F28 |
+| HD-91 | 🟡 | Sự cố và Chưa mở kho | Màn Chưa mở kho: khung lỗi và liên kết cách nút 2 px; Tương phản cao mất vòng quanh dấu «!» | TL nhận: P-F28 |
+| HD-92 | 🔴 | Tìm kiếm | Quá 100 đoạn khớp: danh sách thiếu Chương, số đoạn từng Chương sai, không báo; P-C35 để ngoài miền, chưa có phiếu | mở |
+| HD-93 | 🟠 | Tìm kiếm | Đang tìm: kết quả của câu cũ nằm dưới câu mới, không có dấu đang tìm; chưa có phiếu | mở |
+| HD-94 | 🟠 | Tìm kiếm | Lần dựng chỉ mục đầu: báo «Chưa có chỉ mục», bảo «Dựng chỉ mục» nhưng không có nút; chưa có phiếu | mở |
+| HD-95 | 🟠 | Tìm kiếm | Dải mật độ: mỗi Chương một nút rộng 4–6 px, thiếu Chương không khớp; thiết kế là một vùng bấm | mở |
+| HD-96 | 🟠 | Tìm kiếm | Ctrl+Shift+F không mở Tìm kiếm; mở màn rồi vẫn phải bấm vào ô tìm; chưa có phiếu | mở |
+| HD-97 | 🟡 | Tìm kiếm | Mười nút bấm xong thì focus về `body` | mở |
+| HD-98 | 🟡 | Tìm kiếm | Kết quả theo Đoạn: xem nhanh luôn «Đoạn 1 / 1», ← → không chạy | mở |
+| HD-99 | 🟡 | Tìm kiếm | Nút ↑ ↓ ở đầu, cuối danh sách không mờ, bấm không có gì | mở |
+| HD-100 | 🟡 | Tìm kiếm | Cửa sổ 1.100 px: nút › ở Xem nhanh và phân trang rơi xuống hàng riêng | mở |
+| HD-101 | 🟡 | Tìm kiếm | Chữ: «0 điều kiện», «Tìm không dấu» thiếu câu sẽ tìm, lặp tên Quyển ở từng dòng | mở |
