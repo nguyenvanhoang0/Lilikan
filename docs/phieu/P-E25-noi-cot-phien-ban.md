@@ -9,28 +9,28 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E25`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E25`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 1–60 | 1–60 | 263 |
-| 2 | `app/src/lib/features/versions/compare.ts` | dòng 49–143 | 49–143 | 552 |
-| 3 | `src-tauri/src/version.rs` | dòng 1–101 | 1–101 | 319 |
+| 1 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 1–60 | 1–60 | 272 |
+| 2 | `app/src/lib/features/versions/compare.ts` | dòng 49–143 | 49–143 | 478 |
+| 3 | `src-tauri/src/version.rs` | dòng 1–101 | 1–101 | 318 |
 | 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 63–67 | 63–67 | 89 |
 | 5 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 28–65 | 28–65 | 286 |
 | 6 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 13–24 | 13–24 | 101 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/create.rs` | dòng 46–140 | 46–140 | 303 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 46–107 | 46–107 | 224 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 478–559 | 478–559 | 244 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 478–559 | 478–559 | 240 |
 | 10 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–130 | 1–130 | 665 |
-| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 385–400 | 385–400 | 127 |
-| 12 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 539–560 | 539–560 | 111 |
-| 13 | `app/src/app/DocPane.svelte` | dòng 299–372 | 299–372 | 330 |
-| 14 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 245–298 | 245–298 | 144 |
+| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 385–400 | 385–400 | 63 |
+| 12 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 539–560 | 539–560 | 109 |
+| 13 | `app/src/app/DocPane.svelte` | dòng 299–372 | 299–372 | 316 |
+| 14 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 245–298 | 245–298 | 171 |
 | 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 334–368 | 334–368 | 124 |
-| 16 | `src-tauri/src/journal.rs` | dòng 195–211 | 195–211 | 48 |
+| 16 | `src-tauri/src/journal.rs` | dòng 195–211 | 195–211 | 81 |
 | 17 | `app/src/lib/features/versions/VersionsSample.svelte` | dòng 55–75 | 55–75 | 74 |
-| 18 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 435–450 | 435–450 | 65 |
+| 18 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 435–450 | 435–450 | 109 |
 
 ## Mục tiêu
 

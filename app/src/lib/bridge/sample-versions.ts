@@ -24,39 +24,42 @@ export interface VersionedDoc {
 
 type Fail = (code: "conflict.stale" | "notfound.object") => never;
 
+// Đầu làm việc luôn đọc ở Doc, để sửa thẳng Doc mẫu (bộ thử dựng kho) không để lại nội dung cũ trong sổ.
 function bookOf(doc: VersionedDoc): VersionBook {
+  const { version_id, revision_id, content } = doc;
+  const book = doc.versions;
+  if (book?.list.working_revision_id === revision_id)
+    return { ...book, contents: { ...book.contents, [revision_id]: content } };
   const now = doc.updated_utc_ms ?? Date.now();
-  return (
-    doc.versions ?? {
-      list: {
-        main_version_id: doc.version_id,
-        main_auto: true,
-        working_revision_id: doc.revision_id,
-        versions: [
-          {
-            version_id: doc.version_id,
-            version_no: 1,
-            label: null,
-            source_revision_id: null,
-            tip_revision_id: doc.revision_id,
-            created_utc_ms: now,
-          },
-        ],
-        revisions: [
-          {
-            revision_id: doc.revision_id,
-            version_id: doc.version_id,
-            parent_revision_id: null,
-            save_kind: "auto",
-            is_content_write: true,
-            saved_utc_ms: now,
-          },
-        ],
-        checkpoints: [],
-      },
-      contents: { [doc.revision_id]: doc.content },
-    }
-  );
+  return {
+    list: {
+      main_version_id: version_id,
+      main_auto: true,
+      working_revision_id: revision_id,
+      versions: [
+        {
+          version_id,
+          version_no: 1,
+          label: null,
+          source_revision_id: null,
+          tip_revision_id: revision_id,
+          created_utc_ms: now,
+        },
+      ],
+      revisions: [
+        {
+          revision_id,
+          version_id,
+          parent_revision_id: null,
+          save_kind: "auto",
+          is_content_write: true,
+          saved_utc_ms: now,
+        },
+      ],
+      checkpoints: [],
+    },
+    contents: { [revision_id]: content },
+  };
 }
 
 // Bản tự lưu đã qua mà không mốc, nguồn hay đầu phiên bản nào trỏ tới thì bỏ, để kho mẫu trong tab không phình.
