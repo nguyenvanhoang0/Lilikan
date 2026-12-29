@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo (đầu khung, menu ⋯ của bản chính); màn mẫu của [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md); phiếu nối Thuật ngữ và gói ngữ cảnh của [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), lõi [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M74](P-M74-luot-ra-ban-dich.md). Viết theo lệnh chủ dự án 28/12 08:21; nhận hai câu trả lời 28/12 08:12 ghi ở Bàn giao P-B86. Sửa 28/12 (TL) theo mô phỏng #979 và báo cáo 28/12 08:30, chủ dự án đồng ý 28/12 14:00: cho thêm một hàm đọc theo lô ở N4, thứ tự kiểm khi gửi lại, cách mở cạnh nhau, đầu khung khi bản dịch mở một mình, hoàn tác đổi nguồn. **Người kiểm** chờ [P-E04](P-E04-noi-bo-cong-cu.md) gộp.
 
-- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Mô phỏng** #979 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Mô phỏng** #979 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) (khung thật, «Sửa ở đây»); ([P-B56](P-B56-lenh-tauri-phien-ban.md) (lệnh `ver_list`), [P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), [P-M74](P-M74-luot-ra-ban-dich.md) đã gộp); **Mở khóa** phiếu nối Thuật ngữ và gói ngữ cảnh (dự kiến)
 
 ## Mục lục đọc
