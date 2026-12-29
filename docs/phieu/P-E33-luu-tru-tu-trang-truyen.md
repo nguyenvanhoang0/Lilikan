@@ -80,7 +80,7 @@ Xóa vĩnh viễn (chờ chủ dự án chốt).
 - **Đã xong:** «Lưu trữ» ở ⋯ của hàng Chương (trang Quyển, khối ngoài Quyển), ở dòng bản thảo; «Lưu trữ cả Quyển…» ở ⋯ mới đầu trang Quyển. Luồng ở `archive/LiveArchive.svelte`, vỏ nối với hai trang qua `bridge/archive-request.ts` (RG-06).
 - **Lỗi:** đọc số lỗi hay ghi lỗi thì mở hộp có Thử lại; lượt chưa rõ kết quả giữ `op_id` tới khi rời trang. Lõi từ chối thì báo và đọc lại trang. Hoàn tác lỗi thì báo, giữ Hoàn tác và đọc lại trang, vì lượt đó có thể đã tới kho.
 - **Kiểm:** `archive-story.spec.js` 24 ca. Sau duyệt vòng 1: hai ca hoàn tác mất câu trả lời (Chương, Quyển) đỏ trên mã cũ; ca «dời Chương khác» chờ thông báo dời rồi mới nhả lệnh, nhả sớm thì đỏ 2/2 đúng câu của CI. Phá thử bốn chỗ (chặn bấm đúp, giữ `op_id`, `conflict.state` khi hoàn tác, theo `archived`): ca tương ứng đỏ. Ca «chữ gõ dở còn đủ» là hồi quy trên bộ lệnh mẫu. Kết quả bộ đầy đủ ở thân PR.
-- **Ngoài Phạm vi sửa:** khóa chữ `library.draft.archive` ở `i18n/vi.json`; `live-structure.spec.js` thêm «Lưu trữ» vào danh sách menu. Bộ lệnh mẫu nay dời Chương, bản thảo, Quyển thật (`sample-removal.ts`).
+- **Ngoài Phạm vi sửa:** một ca nối thật ở `src-tauri/src/tests/timeline/chapter_scenes.rs`, theo trả lời của TL; khóa chữ `library.draft.archive` ở `i18n/vi.json`; `live-structure.spec.js` thêm «Lưu trữ» vào danh sách menu. Bộ lệnh mẫu nay dời Chương, bản thảo, Quyển thật (`sample-removal.ts`).
 - **Chỗ lệch bản sao** (A20 `1798520565-0dc5`):
   - ⋯ của Quyển chỉ có «Lưu trữ cả Quyển…»; Xóa Quyển ở [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md), ô chọn dữ liệu riêng của Quyển cần lõi (#849).
   - Câu cuối hộp Quyển giữ câu của P-B80 (hồ sơ, ý tưởng, cảnh dự kiến chuyển lên Truyện) vì đúng với lõi; bản sao ghi «không đổi».
@@ -89,7 +89,8 @@ Xóa vĩnh viễn (chờ chủ dự án chốt).
 - **Còn mở:** Người kiểm trên Windows. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-E33.md).
 - **Tiêu hao:** một phiên; không đo được % hạn mức.
 
+**TL đã trả lời (29/12 17:41):** giữ câu «Neo cần gắn lại» ở hộp Chương; tab Soạn thảo đang mở Chương vừa lưu trữ để P-E81 lo.
+
 **Câu hỏi cho TL:**
 
-1. Hộp Chương ghi «Cảnh trên Timeline … chuyển sang Neo cần gắn lại» (chữ của P-B80). Lệnh lưu trữ Chương nay chưa báo cho Timeline; [P-A84](P-A84-diem-noi-chung-cua-lenh.md) (#1226) mới thêm. Gộp #1226 trước, hay bỏ câu này tới lúc đó?
-2. Tab Soạn thảo đang mở Chương vừa lưu trữ thì xử lý thế nào? Phiếu để Soạn thảo ngoài miền nên chưa làm.
+1. Trên `main` đã có #1226, lưu trữ Chương qua lệnh thật vẫn không mở việc `anchor_relink` nào: `NARRATIVE` ở `module_hooks.rs` không có Timeline. Cảnh được giữ lại, khôi phục thì về đúng đoạn (ca nối thật ở `src-tauri/src/tests/timeline/chapter_scenes.rs`, hồi quy). Nửa sau của câu trong hộp vì vậy chưa đúng với lõi. Mở phiếu cho Timeline nghe lưu trữ Chương, hay đổi câu?
