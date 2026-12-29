@@ -13,6 +13,10 @@
     confirm: string;
     // Số Chương thuộc Arc; null thì không hiện dòng này.
     chapterCount: number | null;
+    // Đang chờ lõi: hộp ở lại và không gửi thêm.
+    busy: boolean;
+    // Câu báo của lượt gửi vừa lỗi, đã qua t(); rỗng khi không có.
+    error: string;
     onconfirm: () => void;
   }
 
@@ -22,6 +26,8 @@
     lead,
     confirm,
     chapterCount,
+    busy,
+    error,
     onconfirm,
   }: Props = $props();
 
@@ -34,17 +40,27 @@
   });
 </script>
 
-<Dialog bind:open {title}>
+<Dialog {busy} bind:open {title}>
   <p>{lead}</p>
   {#if chapterCount !== null}
     <p>{t("timeline.archive.chapters", { count: chapterCount })}</p>
   {/if}
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#snippet footer()}
     <span bind:this={cancelSlot}>
-      <Button label={t("timeline.cancel")} onclick={() => (open = false)} />
+      <Button
+        label={t("timeline.cancel")}
+        disabled={busy}
+        onclick={() => (open = false)}
+      />
     </span>
     <span class="danger">
-      <Button label={confirm} variant="primary" onclick={onconfirm} />
+      <Button
+        label={confirm}
+        variant="primary"
+        disabled={busy}
+        onclick={onconfirm}
+      />
     </span>
   {/snippet}
 </Dialog>
@@ -59,5 +75,12 @@
     border-color: var(--color-error);
     background: var(--color-error);
     color: var(--color-paper);
+  }
+
+  .error {
+    margin: 0;
+    color: var(--color-error);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
   }
 </style>

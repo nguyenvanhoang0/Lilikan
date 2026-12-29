@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 07:20 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 8.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 8. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 10.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E34](P-E34-noi-san-luong.md), [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md); **Mở khóa** —
@@ -27,6 +27,7 @@ Tác giả mở Sản lượng tuần này: 5.200 tiếng, 210 phút. Bấm «Tr
 
 ## Hợp đồng
 
+- Phần giải thích ghi thêm: phiên viết ở Wiki đang mở thì phút của nó được cộng sau khi khép.
 - Nút đoạn hai mục **«Truyện»** (mặc định) và **«Truyện và Wiki»**, cùng hàng với Kỳ, chỉ ở mục Sản lượng. Dùng nút đoạn sẵn có của Kỳ. A26 chưa vẽ nút này: ghi Chỗ lệch.
 - Số lấy từ `jour_output_get` với `include_wiki`; giao diện không tự cộng.
 - Dòng «Trong đó … ở hồ sơ Wiki» chỉ hiện ở cách thứ hai; bằng 0 thì ghi «Chưa viết ở hồ sơ Wiki trong kỳ này».

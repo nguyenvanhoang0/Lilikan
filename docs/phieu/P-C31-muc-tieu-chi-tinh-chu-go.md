@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 07:20 (UTC+07:00)
 - **Ảnh hưởng đến** Mục tiêu viết ở Hành trình viết ([P-B49](P-B49-noi-hanh-trinh-viet.md)).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: từ nay chỉ tính chữ gõ, ngày cũ giữ nguyên. Lỗi sẵn có tìm ra ở mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048): gõ 4, dán 10 thì mục tiêu ghi 14. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 6. TL sửa theo mô phỏng [#1101](https://github.com/nguyenvanhoang0/Lilikan/pull/1101); bản thử của mô phỏng đã chạy đúng cách TL chốt nên không cần vòng 2. Chủ dự án chốt 29/12 09:48: «Thay hết» không tính là chữ gõ, [P-E58](P-E58-thay-hang-loat-khong-tinh-chu-go.md) làm.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: từ nay chỉ tính chữ gõ, ngày cũ giữ nguyên. Lỗi sẵn có tìm ra ở mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048): gõ 4, dán 10 thì mục tiêu ghi 14. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 6. TL sửa theo mô phỏng [#1101](https://github.com/nguyenvanhoang0/Lilikan/pull/1101); bản thử của mô phỏng đã chạy đúng cách TL chốt nên không cần vòng 2. Chủ dự án chốt 29/12 09:48: «Thay hết» không tính là chữ gõ, [P-E58](P-E58-thay-hang-loat-khong-tinh-chu-go.md) làm. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 9.
 
 - **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1101 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-C17](P-C17-tong-phien-da-chot-va-do-phu.md), [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) đã gộp); **Mở khóa** —
@@ -58,7 +58,7 @@ Mục tiêu 1.000 tiếng mỗi ngày. Hôm nay tác giả gõ 400 tiếng rồi
 
 - Không làm song song với [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md): cùng thêm migration ở `journal/nen/`, cùng sửa `storage.rs`. Phiếu này đi trước.
 - Migration thêm `words_typed INTEGER` (trống được, `>= 0`) vào `act_daily_totals`. Trống nghĩa là hàng của cách cũ.
-- `add_counts` nhận thêm tiếng gõ; hàng mới ghi số, hàng đang trống thì **giữ trống**; hàng mới của ngày mà hàng `all` đang trống thì cũng **để trống** (Bất biến 2). Chỗ khác tạo hàng mới (`DailyTime::write`; `write_session` khi phiên viết được ghi lần đầu) phải ghi 0, không để trống.
+- `add_counts` nhận thêm tiếng gõ; hàng mới ghi số, hàng đang trống thì **giữ trống**; hàng mới của ngày mà hàng `all` đang trống thì cũng **để trống** (Bất biến 2). Chỗ khác tạo hàng mới (`DailyTime::write`; `write_session` khi phiên viết được ghi lần đầu) ghi 0, **trừ khi hàng `all` của ngày đó đã có và đang trống thì để trống** (ca 10); áp cho mọi chỗ tạo hàng, vì `write_session` chạy trước phần đếm chữ.
 - Đọc mục tiêu: `coalesce(words_typed, words_added)` theo từng ngày.
 - Bộ thử cũ nào đang đòi mục tiêu tính cả chữ dán thì được sửa kỳ vọng; nêu từng ca ở PR.
 

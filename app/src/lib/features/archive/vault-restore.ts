@@ -52,10 +52,22 @@ export class RestoreCommands {
   }
 }
 
+// Cảnh trên Timeline độc lập không thuộc Truyện nào: dùng ngữ cảnh của Thư viện.
 async function sceneContext(
   app: AppCommands,
   row: ArchiveRow,
 ): Promise<ContextId> {
+  if (row.story_id === null) {
+    const { library_context_id } = await app.libShelfList({
+      offset: 0,
+      limit: 1,
+      title_filter: null,
+      sort: null,
+    });
+    if (library_context_id === null)
+      throw new Error("library context is missing");
+    return library_context_id;
+  }
   const { context_id } = await app.libStoryGet({
     story_id: row.story_id as StoryId,
   });

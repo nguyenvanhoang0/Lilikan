@@ -8,6 +8,7 @@ use crate::{
 };
 use Bound::*;
 mod cases;
+mod change_cases;
 mod history_cases;
 mod query_cases;
 mod removal_cases;
@@ -22,12 +23,14 @@ struct Fixture {
     off: bool,
     deleted: bool,
     archived: bool,
+    // Hồ sơ `old` chưa gộp vào `profile`.
+    apart: bool,
     extra: usize,
 }
 
 impl WikiProvider<Transaction<'_>> for Fixture {
     fn resolve(&self, _: &Transaction, r: ResolveRequest) -> Result<Uuid, AppError> {
-        Ok(if r.id == self.old { self.profile } else { r.id })
+        Ok(self.target(r.id))
     }
     fn profile_get(
         &self,
@@ -40,7 +43,7 @@ impl WikiProvider<Transaction<'_>> for Fixture {
                 .ids
                 .into_iter()
                 .map(|id| ProfileCard {
-                    id: if id == self.old { self.profile } else { id },
+                    id: self.target(id),
                     title: "Cha Hạnh".into(),
                     summary: None,
                     types: vec![],
@@ -51,7 +54,7 @@ impl WikiProvider<Transaction<'_>> for Fixture {
                         Lifecycle::Active
                     },
                     gender: None,
-                    redirected_from: (id == self.old).then_some(id),
+                    redirected_from: (id != self.target(id)).then_some(id),
                 })
                 .collect(),
             missing: vec![],
@@ -81,6 +84,18 @@ impl WikiProvider<Transaction<'_>> for Fixture {
 }
 
 impl TimelineProvider<Transaction<'_>> for Fixture {
+    fn scenes_of_chapters(
+        &self,
+        _: &Transaction,
+        _: ContextId,
+        chapters: &[ChapterId],
+    ) -> Result<Vec<Uuid>, AppError> {
+        Ok(if chapters.contains(&self.chapters[1]) {
+            self.scenes.to_vec()
+        } else {
+            vec![]
+        })
+    }
     fn scene_get(&self, _: &Transaction, _: SceneGetRequest) -> Result<SceneGetResult, AppError> {
         unreachable!()
     }
@@ -98,7 +113,8 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
         }
         let mut units = vec![];
         let mut stmt = tx.prepare(
-            "SELECT chapter_id FROM chapter_placements WHERE context_id=? ORDER BY sort_key",
+            "SELECT chapter_id FROM chapter_placements JOIN objects ON object_id=chapter_id
+             WHERE context_id=? AND lifecycle='active' ORDER BY sort_key",
         )?;
         for row in stmt.query_map([self.context.to_bytes()], |row| row.get::<_, [u8; 16]>(0))? {
             let ch = ChapterId::from_bytes(row?);
@@ -138,6 +154,13 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
 }
 
 impl Fixture {
+    fn target(&self, id: Uuid) -> Uuid {
+        if id == self.old && !self.apart {
+            self.profile
+        } else {
+            id
+        }
+    }
     fn facts<'a, 'db>(&'a self, tx: &'a Transaction<'db>) -> Facts<'a, 'db> {
         Facts {
             tx,
@@ -236,6 +259,7 @@ fn story_fixture() -> (
             off: false,
             deleted: false,
             archived: false,
+            apart: false,
             extra: 0,
         };
         Ok(f)

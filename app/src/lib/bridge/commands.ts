@@ -48,10 +48,16 @@ import {
   ideaLifecycleSet,
   ideaArchive,
   ideaRestore,
-  tlSceneArchive,
-  tlSceneRestore,
   tlTimelineAllList,
   tlTimelineCreate,
+  tlViewGet,
+  tlSceneCreate,
+  tlSceneUpdate,
+  tlSceneArchive,
+  tlSceneRestore,
+  tlArcSave,
+  tlArcArchive,
+  tlArcRestore,
   libShelfList,
   libStoryCreate,
   libReviewList,
@@ -109,10 +115,16 @@ export interface WritingCommands {
   readonly ideaLifecycleSet: typeof ideaLifecycleSet;
   readonly ideaArchive: typeof ideaArchive;
   readonly ideaRestore: typeof ideaRestore;
-  readonly tlSceneArchive: typeof tlSceneArchive;
-  readonly tlSceneRestore: typeof tlSceneRestore;
   readonly tlTimelineAllList: typeof tlTimelineAllList;
   readonly tlTimelineCreate: typeof tlTimelineCreate;
+  readonly tlViewGet: typeof tlViewGet;
+  readonly tlSceneCreate: typeof tlSceneCreate;
+  readonly tlSceneUpdate: typeof tlSceneUpdate;
+  readonly tlSceneArchive: typeof tlSceneArchive;
+  readonly tlSceneRestore: typeof tlSceneRestore;
+  readonly tlArcSave: typeof tlArcSave;
+  readonly tlArcArchive: typeof tlArcArchive;
+  readonly tlArcRestore: typeof tlArcRestore;
   readonly libShelfList: typeof libShelfList;
   readonly libReviewList: typeof libReviewList;
   readonly libReviewResolve: typeof libReviewResolve;
@@ -186,10 +198,16 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ideaLifecycleSet,
   ideaArchive,
   ideaRestore,
-  tlSceneArchive,
-  tlSceneRestore,
   tlTimelineAllList,
   tlTimelineCreate,
+  tlViewGet,
+  tlSceneCreate,
+  tlSceneUpdate,
+  tlSceneArchive,
+  tlSceneRestore,
+  tlArcSave,
+  tlArcArchive,
+  tlArcRestore,
   libShelfList,
   libReviewList,
   libReviewResolve,

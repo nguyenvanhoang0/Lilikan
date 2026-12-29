@@ -1,7 +1,7 @@
 //! M3 · Ghi lần giữ sau khi kiểm phạm vi, loại hồ sơ và mốc.
 use super::*;
 
-fn constraint(error: rusqlite::Error) -> AppError {
+pub(in super::super) fn constraint(error: rusqlite::Error) -> AppError {
     if matches!(&error,rusqlite::Error::SqliteFailure(e,_) if e.extended_code==rusqlite::ffi::SQLITE_CONSTRAINT_UNIQUE)
     {
         conflict()
@@ -9,10 +9,10 @@ fn constraint(error: rusqlite::Error) -> AppError {
         error.into()
     }
 }
-struct Start {
-    mode: &'static str,
-    chapter: Option<[u8; 16]>,
-    scene: Option<[u8; 16]>,
+pub(in super::super) struct Start {
+    pub(in super::super) mode: &'static str,
+    pub(in super::super) chapter: Option<[u8; 16]>,
+    pub(in super::super) scene: Option<[u8; 16]>,
 }
 impl Ranks<'_, '_> {
     fn active(&self, scope: Uuid, object: Uuid, kind: &str, field: &str) -> Result<(), AppError> {
@@ -33,7 +33,12 @@ impl Ranks<'_, '_> {
             _ => Err(missing().with_detail(field)),
         }
     }
-    fn start(&self, scope: Uuid, context: Uuid, from: Bound) -> Result<Start, AppError> {
+    pub(in super::super) fn start(
+        &self,
+        scope: Uuid,
+        context: Uuid,
+        from: Bound,
+    ) -> Result<Start, AppError> {
         let mut start = Start {
             mode: "unknown",
             chapter: None,
@@ -64,10 +69,17 @@ impl Ranks<'_, '_> {
         }
         Ok(start)
     }
-    fn holder(&self, scope: Uuid, holder: Uuid, kind: &str) -> Result<Uuid, AppError> {
-        self.active(scope, holder, "wiki_profile", "holder_id")?;
+    /// Trả ID hiện hành của hồ sơ đang dùng, mang ít nhất một trong các nhãn `kinds`.
+    pub(in super::super) fn holder(
+        &self,
+        scope: Uuid,
+        holder: Uuid,
+        kinds: &[&str],
+        field: &str,
+    ) -> Result<Uuid, AppError> {
+        self.active(scope, holder, "wiki_profile", field)?;
         let current = self.wiki.resolve(self.tx, ResolveRequest { id: holder })?;
-        self.active(scope, current, "wiki_profile", "holder_id")?;
+        self.active(scope, current, "wiki_profile", field)?;
         let card = self
             .wiki
             .profile_get(self.tx, ProfileGetRequest { ids: vec![current] })?
@@ -75,10 +87,31 @@ impl Ranks<'_, '_> {
             .into_iter()
             .find(|p| p.id == current && p.lifecycle == Lifecycle::Active)
             .ok_or_else(missing)?;
-        if !card.types.iter().any(|t| t == kind) {
-            return Err(invalid_fields([("holder_id", "profile_type_mismatch")]));
+        if !card.types.iter().any(|t| kinds.contains(&t.as_str())) {
+            return Err(invalid_fields([(field, "profile_type_mismatch")]));
         }
         Ok(current)
+    }
+    /// MHT-06: lượt gửi lại có thể nêu ID trước khi gộp. Hồ sơ khác trả conflict.state.
+    pub(in super::super) fn same_profile(
+        &self,
+        scope: Uuid,
+        given: Uuid,
+        stored: Uuid,
+        field: &str,
+    ) -> Result<(), AppError> {
+        if given == stored {
+            return Ok(());
+        }
+        self.active(scope, given, "wiki_profile", field)
+            .map_err(|e| match e.code.as_str() {
+                "notfound.object" | "notfound.archived" => conflict(),
+                _ => e,
+            })?;
+        if self.wiki.resolve(self.tx, ResolveRequest { id: given })? != stored {
+            return Err(conflict());
+        }
+        Ok(())
     }
     fn target(&self, h: Uuid) -> Result<Option<(Uuid, Uuid, Uuid)>, AppError> {
         Ok(self
@@ -113,16 +146,7 @@ impl Ranks<'_, '_> {
         }
         // MHT-06: so ý định đã lưu trước khi kiểm loại của một lượt ghi mới.
         if let Some((_, _, stored_holder)) = old {
-            if holder != stored_holder {
-                self.active(scope, holder, "wiki_profile", "holder_id")
-                    .map_err(|e| match e.code.as_str() {
-                        "notfound.object" | "notfound.archived" => conflict(),
-                        _ => e,
-                    })?;
-                if self.wiki.resolve(self.tx, ResolveRequest { id: holder })? != stored_holder {
-                    return Err(conflict());
-                }
-            }
+            self.same_profile(scope, holder, stored_holder, "holder_id")?;
             let (stored, bound) = self.tx.query_row(
                 "SELECT rank_id,from_mode,from_chapter_id,from_scene_id,from_world_min FROM
             rel_rank_holdings WHERE holding_id=?",
@@ -135,7 +159,7 @@ impl Ranks<'_, '_> {
                 Err(conflict())
             };
         }
-        let holder = self.holder(scope, holder, &kind)?;
+        let holder = self.holder(scope, holder, &[&kind], "holder_id")?;
         if let Some(rank) = rank {
             self.sort(s, rank)?;
         }
@@ -164,7 +188,7 @@ impl Ranks<'_, '_> {
     pub fn edit_holding(&self, h: Uuid, rank: Option<&str>, from: Bound) -> Result<(), AppError> {
         let (context, s, holder) = self.target(h)?.ok_or_else(missing)?;
         let (scope, kind) = self.system(s, true)?;
-        self.holder(scope, holder, &kind)?;
+        self.holder(scope, holder, &[&kind], "holder_id")?;
         if let Some(rank) = rank {
             self.sort(s, rank)?;
         }

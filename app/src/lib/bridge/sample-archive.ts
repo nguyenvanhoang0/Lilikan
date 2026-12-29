@@ -29,6 +29,7 @@ type Commands = Pick<
 interface Host {
   readonly state: SampleArchiveState;
   readonly ideas: Pick<WritingCommands, "ideaArchive" | "ideaRestore">;
+  readonly scenes: Pick<WritingCommands, "tlSceneArchive" | "tlSceneRestore">;
   readonly read: <T>(run: () => T) => Promise<T>;
   readonly write: <T>(opId: string, run: () => T) => Promise<T>;
   readonly fail: typeof import("./sample-commands").fail;
@@ -81,7 +82,7 @@ export function archivePage(
 }
 
 export function sampleArchive(host: Host): Commands {
-  const { state, ideas, read, write, fail } = host;
+  const { state, ideas, scenes, read, write, fail } = host;
   const find = (id: string) => state.rows.find((row) => row.object_id === id);
 
   function restore(opId: string, id: string, outside: boolean) {
@@ -130,10 +131,15 @@ export function sampleArchive(host: Host): Commands {
     wikiProfileRestore: (req) => restore(req.op_id, req.profile_id, false),
     wikiProfileArchive: (req) =>
       putBack(req.op_id, req.profile_id, lastRestore(req.profile_id)),
-    tlSceneRestore: (req) => restore(req.op_id, req.scene_id, false),
+    // Cảnh của Timeline mẫu và ý tưởng của trang Ý tưởng mẫu ở kho riêng; ở đây chỉ nhận mục có hàng trong Lưu trữ.
+    tlSceneRestore: (req) =>
+      find(req.scene_id) || state.restored[req.op_id]
+        ? restore(req.op_id, req.scene_id, false)
+        : scenes.tlSceneRestore(req),
     tlSceneArchive: (req) =>
-      putBack(req.op_id, req.scene_id, lastRestore(req.scene_id)),
-    // Ý tưởng của trang Ý tưởng mẫu ở kho riêng; ở đây chỉ nhận ý có hàng trong Lưu trữ.
+      lastRestore(req.scene_id)
+        ? putBack(req.op_id, req.scene_id, lastRestore(req.scene_id))
+        : scenes.tlSceneArchive(req),
     ideaRestore: (req) =>
       find(req.idea_id) || state.restored[req.op_id]
         ? restore(req.op_id, req.idea_id, false)

@@ -1,9 +1,16 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
 
 // Trang Lưu trữ trên kho thật, qua cầu mẫu cùng kiểu với lõi (phiếu P-E20).
 
 const LIBRARY = "library-1";
+const { library_context_id: LIBRARY_CONTEXT } = JSON.parse(
+  await readFile(
+    new URL("../src/lib/samples/workspace.json", import.meta.url),
+    "utf8",
+  ),
+);
 const LIST = "vaultArchiveList";
 const RESTORE = "vaultRestore";
 const NOW = Date.UTC(2026, 11, 20, 5);
@@ -431,6 +438,33 @@ test.describe("kinds", () => {
     await button(page, "Khôi phục Nháp").click();
     await expect(toast(page)).toContainText("Mùa gió chướng › Bản thảo");
     expect(await ipc.requests(RESTORE)).toHaveLength(1);
+  });
+
+  // Timeline độc lập không thuộc Truyện nào (duyệt vòng 1 #1081).
+  test("a scene on a Library timeline goes back through the Library", async ({
+    page,
+  }) => {
+    const ipc = await open(page, [
+      item("s", "tl_scene", {
+        title: "Đêm",
+        scope_id: LIBRARY,
+        story_id: null,
+        story_title: null,
+      }),
+      item("d", "doc", { title: "Nháp", archived_utc_ms: NOW - 1 }),
+    ]);
+    await button(page, "Khôi phục Đêm").click();
+    await expect(toast(page)).toContainText("Đã khôi phục «Đêm» về Thư viện.");
+    await undoButton(page).click();
+    await expect(rows(page)).toHaveCount(2);
+    const target = {
+      op_id: expect.any(String),
+      scene_id: "s",
+      context_id: LIBRARY_CONTEXT,
+    };
+    expect(await ipc.requests("tlSceneRestore")).toEqual([target]);
+    expect(await ipc.requests("tlSceneArchive")).toEqual([target]);
+    expect(await ipc.requests("libStoryGet")).toEqual([]);
   });
 
   test("wiki off: the core skips profiles, so page 1 is still full", async ({

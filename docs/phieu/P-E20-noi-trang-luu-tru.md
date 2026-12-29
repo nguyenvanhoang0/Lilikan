@@ -90,8 +90,8 @@ Lưu trữ Chương hoặc bản thảo từ trang Truyện (chờ menu của [P
   - Hộp hỏi nơi đặt bỏ số mục đi kèm, «sau Quyển N» và số Chương: Quyển về trước thì số có thể đổi.
   - Vị trí cũ của hồ sơ, ý tưởng, cảnh chỉ ghi Truyện hoặc «Thư viện».
 - **Đã chọn cách hẹp:** «Khôi phục Quyển trước» không có Hoàn tác, vì lượt đó gồm cả Quyển. Dòng «Đang tắt: …» chỉ hiện khi thật có mục bị giấu. Tìm theo tên đọc 200 mục mỗi lượt (trần của lệnh), trang thường 24.
-- **Vòng 1:** thứ tự tab trong `feature-views.spec.js` ghi sai, 2 ca đỏ trên `ee3ac220`; «Lưu trữ» (`order` 60) đứng trước Timeline (70). Đã sửa kỳ vọng, chạy cả tệp thì xanh.
-- **Còn mở:** [P-A81](P-A81-hoan-tac-khoi-phuc-quyen.md) gộp thì bật Hoàn tác cho Quyển. Người kiểm trên Windows. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-E20.md). Cảnh trên Timeline độc lập của Thư viện (`story_id` trống) chưa khôi phục được từ trang này; chưa màn nào tạo cảnh đó, phiếu thêm nó sẽ xử lý.
+- **Vòng 1:** sửa thứ tự tab ở `feature-views.spec.js` (2 ca đỏ trên `ee3ac220`). Cảnh trên Timeline độc lập khôi phục bằng ngữ cảnh Thư viện, ca đỏ trước. Lấy `main`: bỏ khai báo trùng `tlSceneArchive`, `tlSceneRestore`.
+- **Còn mở:** [P-A81](P-A81-hoan-tac-khoi-phuc-quyen.md) gộp thì bật Hoàn tác cho Quyển. Người kiểm trên Windows. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-E20.md).
 - **Tiêu hao:** một phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL:** Danh sách của lõi không trả loại Chương, nên Ngoại truyện số 1 hiện «Chương 1» như Chương thường (giống danh sách Chương của trang Truyện). Có thêm tên loại vào `VaultArchiveItem` không?

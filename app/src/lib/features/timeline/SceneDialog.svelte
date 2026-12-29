@@ -13,16 +13,20 @@
     open: boolean;
     // null là cảnh mới.
     scene: TlPlannedScene | null;
+    // Đang chờ lõi: hộp ở lại và không gửi thêm.
+    busy: boolean;
+    // Câu báo của lượt gửi vừa lỗi, đã qua t(); rỗng khi không có.
+    error: string;
     onsave: (fields: SceneFields) => void;
   }
 
-  let { open = $bindable(), scene, onsave }: Props = $props();
+  let { open = $bindable(), scene, busy, error, onsave }: Props = $props();
 
   const id = $props.id();
   let title = $state(untrack(() => scene?.title ?? ""));
   let summary = $state(untrack(() => scene?.summary ?? ""));
 
-  const ready = $derived(hasText(title));
+  const ready = $derived(!busy && hasText(title));
 
   function submit(event?: Event): void {
     event?.preventDefault();
@@ -41,20 +45,26 @@
 </script>
 
 <Dialog
+  {busy}
   bind:open
   title={t(scene ? "timeline.scene.edit_title" : "timeline.scene.new_title")}
   size="medium"
 >
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <form onsubmit={submit} {onkeydown}>
+  <form inert={busy} onsubmit={submit} {onkeydown}>
     <TextField label={t("timeline.scene.name")} bind:value={title} required />
     <div>
       <label for={`${id}-summary`}>{t("timeline.scene.summary")}</label>
       <textarea id={`${id}-summary`} rows="3" bind:value={summary}></textarea>
     </div>
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
   </form>
   {#snippet footer()}
-    <Button label={t("timeline.cancel")} onclick={() => (open = false)} />
+    <Button
+      label={t("timeline.cancel")}
+      disabled={busy}
+      onclick={() => (open = false)}
+    />
     <Button
       label={t(scene ? "timeline.scene.save" : "timeline.scene.create")}
       variant="primary"
@@ -96,5 +106,12 @@
 
   textarea:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
+  .error {
+    margin: 0;
+    color: var(--color-error);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
   }
 </style>

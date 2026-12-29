@@ -1,10 +1,10 @@
-// Tab Timeline trên dữ liệu mẫu (phiếu P-B70). Phiếu nối lệnh chuyển sang `register.ts`.
+// Tab Timeline trên dữ liệu mẫu (phiếu P-B70). Màn thật ở `register.ts`.
 import type { FeatureView } from "../../shell/registry";
 import TimelineSample from "./TimelineSample.svelte";
 
 export default [
   {
-    id: "timeline",
+    id: "timeline-sample",
     place: "tab",
     titleKey: "timeline.title",
     order: 72,

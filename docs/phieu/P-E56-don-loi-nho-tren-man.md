@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/transfer/export-session.ts` | dòng 90–258 | 90–258 | 597 |
-| 2 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–73 | 1–73 | 238 |
+| 2 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–83 | 1–83 | 291 |
 | 3 | `app/src/lib/editor/FindBar.svelte` | dòng 110–250 | 110–250 | 368 |
 | 4 | `app/src/lib/editor/find-replace.ts` | dòng 264–280 | 264–280 | 68 |
 | 5 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 110–256 | 110–256 | 383 |

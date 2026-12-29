@@ -3,6 +3,7 @@
   import { t } from "../../i18n/translate";
   import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
   import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
+  import { shownName } from "./labels";
   import MoreButton from "./MoreButton.svelte";
 
   interface Props {
@@ -18,7 +19,9 @@
 
   let row = $state<HTMLElement>();
 
-  const label = $derived(t("timeline.scene.menu", { name: scene.title }));
+  const label = $derived(
+    t("timeline.scene.menu", { name: shownName(scene.title) }),
+  );
   const items = $derived([
     { id: "edit", label: t("timeline.scene.edit") },
     {
@@ -43,7 +46,7 @@
 >
   <span class="dot" aria-hidden="true"></span>
   <span class="name">
-    <b>{scene.title}</b>
+    <b>{shownName(scene.title)}</b>
     {#if scene.summary}<small>{scene.summary}</small>{/if}
   </span>
   {#if mark}<span class="mark" data-arc-mark>{mark}</span>{/if}
