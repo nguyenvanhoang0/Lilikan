@@ -1,0 +1,89 @@
+# P-F17 · Hồ sơ Wiki gắn được tag, danh sách lọc theo tag
+
+- **Tạo lúc** 2026-12-29 23:10 (UTC+07:00)
+- **Ảnh hưởng đến** Wiki, Thư viện.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-35; chủ dự án đồng ý 29/12 23:05: bản đầu có gắn và lọc, màu và trang quản lý để sau. Bảng `wiki_tags`, `wiki_tag_links` có từ migration đầu; sao chép hồ sơ và gói sao lưu đã mang theo tag. Còn thiếu ca dùng, lệnh và màn.
+
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**11 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 37–58 | 37–58 | 103 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 113–151 | 113–151 | 155 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 188–214 | 188–214 | 65 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 162–191 | 162–191 | 116 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 205–245 | 205–245 | 203 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 231–310 | 231–310 | 261 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 182–219 | 182–219 | 173 |
+| 8 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 50–190 | 50–190 | 377 |
+| 9 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 50–100 | 50–100 | 224 |
+| 10 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 190–235 | 190–235 | 80 |
+| 11 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 714–718 | 714–718 | 79 |
+
+## Mục tiêu
+
+Truyện có 200 nhân vật thuộc bốn phe. Mở hồ sơ Ông Sáu, bấm «Thêm tag…», gõ «Bến Gió», Enter. Ở hồ sơ kế tiếp, «Bến Gió» đã có trong gợi ý. Về danh sách, chọn Tag «Bến Gió»: chỉ còn người của phe đó.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu; đóng app mở lại | như Mục tiêu |
+| 2 | Gõ «bến  gió» khi đã có «Bến Gió» | dùng lại tag cũ, giữ cách viết cũ |
+| 3 | Tag trùng tên ở Truyện và ở Dùng chung | bộ lọc một mục, ra hồ sơ của cả hai nơi |
+| 4 | Lọc Tag cùng lúc với Loại, Nguồn, ô tìm | giao của các điều kiện; quay lại từ hồ sơ thì bộ lọc còn |
+| 5 | Bỏ tag khỏi hồ sơ cuối cùng đang mang nó | tag rời bộ lọc và gợi ý; đang lọc tag đó thì về «Mọi tag» |
+| 6 | Vừa bỏ tag, bấm Hoàn tác | gắn lại |
+| 7 | Gộp hồ sơ có tag | hồ sơ giữ lại hiện cả tag của hồ sơ đã gộp, mờ, ghi «từ hồ sơ đã gộp», lọc ra được; hoàn tác gộp thì về chỗ cũ |
+| 8 | Hồ sơ ở Lưu trữ | xem được tag, không sửa; tag chỉ còn ở hồ sơ Lưu trữ thì không vào bộ lọc |
+| 9 | Tên trống; có ký tự điều khiển | báo ở ô, chữ còn nguyên |
+| 10 | Kho chỉ đọc; Wiki tắt | nút ghi mờ kèm lý do; vẫn xem và lọc |
+| 11 | Hết hạn chờ rồi gửi lại cùng `op_id`; gắn hai lần | một tag, một liên kết, một sự kiện |
+| 12 | Enter khi đang ghép Telex | không gửi |
+| 13 | Truyện 5.000 hồ sơ, 100 tag | số câu SQL không tăng theo số hồ sơ; đổi bộ lọc không khựng |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m02_wiki/` (tệp mới `tags.rs`, `read_model.rs`, `commands.rs`) và bộ thử; `src-tauri/src/wiki.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh mới và mô tả hai lệnh đọc, phiếu cho phép); `app/src/lib/bridge/`; `app/src/lib/features/wiki-browse/`; `app/tests/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+
+## Hợp đồng
+
+- `wiki_profile_tag_set` { `op_id`, `profile_id`, `name`, `linked` }: gắn thì tìm tag cùng tên trong phạm vi của **hồ sơ**, chưa có thì tạo với ID là `op_id`, rồi liên kết trong cùng giao dịch; gỡ thì bỏ liên kết. So tên bằng `normalized_name` ở `common/tag_name.rs`. Kiểm quyền sửa và phát sự kiện như `set_profile_types`; không đổi gì thì không phát.
+- `wiki_tag_list` { `scope_id` }: các tag đang có hồ sơ dùng trong phạm vi đó, xếp theo tên bỏ dấu.
+- `wiki_profile_get` trả thêm `tags` (tên, có phải từ hồ sơ đã gộp không); mỗi hàng `wiki_profile_list` trả thêm tên các tag. Tag của hồ sơ đã gộp đọc theo lối của `read_other_names`, không ghi gì khi gộp.
+- Danh sách lọc ở giao diện trên các hàng đã đọc, như Loại và Nguồn. Chưa có tag nào thì **không** hiện bộ lọc Tag.
+- Trang hồ sơ: hàng «Tag» ngay dưới tên và loại; mỗi tag một chip có nút bỏ, tên nút «Bỏ tag …». Chưa có tag thì chỉ hiện «Thêm tag…». Bấm chữ trên chip thì về danh sách đã lọc theo tag đó.
+- Màn ghi chữ **«Tag»** như ở Ý tưởng. Chép cách làm và chữ của Ý tưởng, không import chéo thư mục (`RG-06`), không dùng chung tag với Ý tưởng.
+- Tag không còn ai dùng thì để yên trong kho, chỉ không hiện.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; 5.000 hồ sơ, 100 tag, 20 tag một hồ sơ.
+- **Ngoài miền:** màu tag; đổi tên hay bỏ tag một lượt cho mọi hồ sơ; gắn cho nhiều hồ sơ cùng lúc; lọc nhiều tag; tìm theo tag ở màn Tìm kiếm; bộ tag mặc định của Thư viện.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Lõi và lệnh
+- [ ] Trang hồ sơ và bộ lọc
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 7, 11 qua lệnh thật.
+- [ ] Sao lưu, phục hồi và Sao chép Truyện giữ đủ tag vừa gắn (một ca, dùng codec sẵn có).
+- [ ] **Người kiểm:** gắn, bỏ, lọc tag trên Windows bằng Unikey.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Trang quản lý tag; đổi nhãn Loại của hồ sơ ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md)).
+
+## Bàn giao
+
+Điền trước khi mở PR.

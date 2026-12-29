@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** sao lưu, phục hồi, nhập gói; [P-E28](P-E28-noi-man-nhap-goi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
 - **Bản sửa của** Không có. Lỗi sẵn có trên `main`, người làm và người duyệt PR [#1082](https://github.com/nguyenvanhoang0/Lilikan/pull/1082) chạy thử thấy (TL 29/12). **Làm sớm:** bản sao lưu của Truyện có ý gắn vào cảnh không phục hồi được. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 4: TL chốt cách làm 29/12. TL sửa theo mô phỏng [#1219](https://github.com/nguyenvanhoang0/Lilikan/pull/1219) 29/12. TL sửa theo mô phỏng [#1229](https://github.com/nguyenvanhoang0/Lilikan/pull/1229) 29/12.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1229 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1229 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) đã gộp #1195); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 109–237 | 109–237 | 327 |
+| 1 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 109–242 | 109–242 | 341 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/package/records.rs` | dòng 151–231 | 151–231 | 239 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 80–104 | 80–104 | 88 |
 | 4 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 30–60 | 30–60 | 174 |
@@ -25,8 +25,8 @@
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 120 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/tests/package/reconciliation.rs` | dòng 456–497 | 456–497 | 149 |
 | 12 | `docs/phat-trien/sqlite/workspace/m01_idea/0002_vong_doi_va_luot_dung.sql` | dòng 6–14 | 6–14 | 78 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 280–320 | 280–320 | 106 |
-| 14 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 236–249 | 236–249 | 62 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 303–343 | 303–343 | 106 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 244–257 | 244–257 | 62 |
 
 ## Mục tiêu
 

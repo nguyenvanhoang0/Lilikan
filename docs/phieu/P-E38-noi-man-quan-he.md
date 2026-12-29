@@ -5,7 +5,7 @@
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E36](P-E36-lenh-tauri-quan-he.md), [P-E37](P-E37-man-quan-he-cua-ho-so.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md), [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** —
+- **Cần có trước** [P-E36](P-E36-lenh-tauri-quan-he.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md), [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -30,6 +30,7 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 - Lệnh `rel_*` của [P-E36](P-E36-lenh-tauri-quan-he.md). Đọc lại đúng phần vừa đổi, giữ chỗ cuộn và mức phóng.
 - Loại quan hệ bị xóa ở nơi khác: đọc lại danh sách loại, giữ điều đã nhập.
 - `wiki.rel` hoặc `wiki.stat` tắt: ẩn đúng phần, phần còn lại chạy.
+- Trả lời ở [#1211](https://github.com/nguyenvanhoang0/Lilikan/pull/1211) (TL 29/12): được đổi `onadd` để **chờ kết quả**, chỉ đóng hộp khi `rel_create` xong; lỗi «đã đủ», «vòng» hiện ngay trong hộp, điều đã nhập còn nguyên. Thêm trùng cặp thì mở quan hệ đã có. Biên «Chưa rõ» vẫn hiện dòng kèm nhãn. Thái độ ở hộp gỡ mặc định không chọn.
 
 ## Miền hỗ trợ
 

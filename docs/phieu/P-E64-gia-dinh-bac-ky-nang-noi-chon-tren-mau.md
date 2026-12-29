@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169).
 
-- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E37](P-E37-man-quan-he-cua-ho-so.md) ([P-M71](P-M71-cay-gia-dinh-va-xung-ho.md) đã gộp); **Mở khóa** phần gia đình, bậc, nơi chốn của [P-E38](P-E38-noi-man-quan-he.md)
+- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M71](P-M71-cay-gia-dinh-va-xung-ho.md) đã gộp) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211); **Mở khóa** phần gia đình, bậc, nơi chốn của [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
 
@@ -17,7 +17,7 @@
 | 2 | `docs/thiet-ke/bang/A18-Quan-he-Wiki.dc.html` | dòng 1595–1597 | 1595–1597 | 33 |
 | 3 | `docs/thiet-ke/van-ban/A18-Quan-he-Wiki.md` | dòng 22–59 | 22–59 | 585 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–137 | 1–137 | 393 |
-| 5 | `docs/phieu/P-E37-man-quan-he-cua-ho-so.md` | dòng 28–60 | 28–60 | 786 |
+| 5 | `docs/phieu/P-E37-man-quan-he-cua-ho-so.md` | dòng 28–60 | 28–60 | 782 |
 
 ## Mục tiêu
 
@@ -35,6 +35,11 @@
 - Thêm quan hệ cha mẹ ở phần của P-E37 thì cây thêm người, xưng hô ghi «chưa tính ở bản mẫu».
 - Sơ đồ kéo hai chiều, có nút phóng; cùng dữ liệu có dạng danh sách. Mỗi cạnh có chữ.
 - Tình huống: `first`, `loading`, `read_only`, `off`, `many` (cây 80 người, 300 kỹ năng).
+- **Sửa kèm bốn chỗ của P-E37** (duyệt [#1211](https://github.com/nguyenvanhoang0/Lilikan/pull/1211)), mỗi chỗ một ca đỏ trước:
+  - sơ đồ có dấu chiều cho loại không có tên ngược («đang giữ», «bảo hộ»);
+  - thái độ «Chưa rõ ở mốc này» không vẽ như chắc chắn có, dùng dấu khác đường đứt đang mang nghĩa «không có thái độ»;
+  - chia hai phía thái độ theo `relation.source_id`, không theo `incoming`;
+  - thêm chú giải dưới sơ đồ, tiêu đề tầng và họ ở danh sách; mở sơ đồ ở «Vừa khung»; «Phóng to» lần đầu không lệch tâm.
 
 ## Miền hỗ trợ
 

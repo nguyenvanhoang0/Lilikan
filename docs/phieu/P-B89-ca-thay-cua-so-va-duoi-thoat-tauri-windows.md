@@ -4,23 +4,23 @@
 - **Ảnh hưởng đến** quy tắc tạm CI Windows ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (gỡ khi phiếu này xong).
 - **Bản sửa của** Không có. Tách phần còn lại của [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380) để phần làm ấm và nới hạn chờ của bộ thử vào `main` trước (chủ dự án đồng ý 23/12 08:51). Sửa 24/12 (TL) theo mô phỏng #707, chủ dự án đồng ý 08:26: thành phiếu Cơ chế có Bảng ca, thu nghiệm thu về hai chặng của phiếu, tách b37 sang P-B93, chỗ gắn mốc WebView2, điều kiện job lặp. Sửa 28/12 (TL) theo mô phỏng #981, chủ dự án đồng ý 28/12 14:00: chỗ gắn listener trước khi điều hướng, thư mục WebView2 lạnh của cửa sổ thay, số thế hệ ở mốc của trang, job lặp cùng phiên bản Rust. Nhận thêm đoạn tải trang của cửa sổ A ban đầu, chủ dự án đồng ý 29/12 17:24.
 
-- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (fixture ghi giai đoạn, bước làm ấm, job lặp 30 lượt); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) đã gộp #380); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B89`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B89`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md` | Bất biến | 24–30 | 118 |
-| 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–71 | 40–71 | 77 |
-| 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 29–43 | 29–43 | 58 |
+| 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–70 | 40–70 | 73 |
+| 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 51–68 | 51–68 | 62 |
 | 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 115 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 140–144 | 140–144 | 258 |
 | 6 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
-| 7 | `src-tauri/src/tests/incident.rs` | dòng 1682–1760 | 1682–1760 | 257 |
-| 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–102 | 29–102 | 321 |
+| 7 | `src-tauri/src/tests/incident.rs` | dòng 2123–2203 | 2123–2203 | 262 |
+| 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–108 | 29–108 | 357 |
 
 TL điền lại mục lục khi P-B52 gộp.
 

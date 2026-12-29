@@ -55,6 +55,7 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 - Dạng lưu có số phiên bản và **chỗ cho khung không phải Doc** (loại màn, tham số), để P-E49 thêm mà không đổi dạng. Khung lạ ở bản này thì bỏ khung.
 - Khóa `ed.restore_tabs` («Khôi phục tab khi mở lại», mặc định bật) đã có trong danh mục: tắt thì mở như hôm nay.
 - Sửa ca 22 của P-B95 («mở lại app: một tab, một khung») theo phiếu này, nêu ở PR.
+- Cùng tệp này nhớ **cột công cụ** theo máy: thứ tự và ẩn hiện trên ray, bề rộng, bảng đang mở của từng tab ([HD-61](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md)). Trong phiên thì [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) đã giữ.
 
 ## Miền hỗ trợ
 
