@@ -84,11 +84,18 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-74 | 🟡 | Viết tiếp và thanh trạng thái | Thanh hở 32 px hai bên, 16 px phía trên | TL nhận: P-F01 |
 | HD-75 | 🟡 | Viết tiếp và thanh trạng thái | Thẻ lỗi đọc: «Thử lại» xong focus về `body` | TL nhận: P-F20 |
 | HD-76 | 🟡 | Viết tiếp và thanh trạng thái | Cài đặt không có cỡ và chỗ đứng của thanh; chưa có phiếu | mở, chờ chủ dự án |
-| HD-77 | 🟠 | Khung app | Vòng focus trên thanh điều hướng ở chủ đề Sáng chỉ đạt 1,61 : 1, gần như không thấy | mở |
-| HD-78 | 🟠 | Khung app | Đang viết mà nút «Trở lại vùng viết» mờ, ghi «Chưa mở tài liệu nào»; P-E81 chưa kể Soạn thảo | mở |
-| HD-79 | 🟠 | Khung app | Hồ sơ Wiki, Lưu trữ: không mục nào trên thanh được đánh dấu đang ở | mở |
-| HD-80 | 🟠 | Khung app | Chưa mở kho: Cài đặt và Trợ giúp trên thanh đều mờ, không nêu lý do, nút 22 px | mở |
-| HD-81 | 🟡 | Khung app | Không đổi được vị trí và cỡ thanh điều hướng; chưa có phiếu, nên quyết cùng HD-76 | mở |
-| HD-82 | 🟡 | Khung app | Biểu tượng trên thanh 15 px, thiết kế 20–22 px; logo to gần gấp đôi | mở |
-| HD-83 | 🟡 | Khung app | Cỡ Gọn: đi bằng Tab không hiện chú giải | mở |
-| HD-84 | 🟡 | Khung app | Chú giải nút Cài đặt không ghi Ctrl+, | mở |
+| HD-77 | 🟠 | Khung app | Vòng focus trên thanh điều hướng ở chủ đề Sáng chỉ đạt 1,61 : 1, gần như không thấy | TL nhận: P-F22 |
+| HD-78 | 🟠 | Khung app | Đang viết mà nút «Trở lại vùng viết» mờ, ghi «Chưa mở tài liệu nào»; P-E81 chưa kể Soạn thảo | TL nhận: P-E81 |
+| HD-79 | 🟠 | Khung app | Hồ sơ Wiki, Lưu trữ: không mục nào trên thanh được đánh dấu đang ở | TL nhận: P-F22 |
+| HD-80 | 🟠 | Khung app | Chưa mở kho: Cài đặt và Trợ giúp trên thanh đều mờ, không nêu lý do, nút 22 px | TL nhận: P-F22 |
+| HD-81 | 🟡 | Khung app | Không đổi được vị trí và cỡ thanh điều hướng; chưa có phiếu, nên quyết cùng HD-76 | mở, chờ chủ dự án |
+| HD-82 | 🟡 | Khung app | Biểu tượng trên thanh 15 px, thiết kế 20–22 px; logo to gần gấp đôi | TL nhận: P-F22 |
+| HD-83 | 🟡 | Khung app | Cỡ Gọn: đi bằng Tab không hiện chú giải | TL nhận: P-F22 |
+| HD-84 | 🟡 | Khung app | Chú giải nút Cài đặt không ghi Ctrl+, | TL nhận: P-F22 |
+| HD-85 | 🟠 | Sự cố và Chưa mở kho | Hộp đóng khi lưu lỗi: không có nút chính, con trỏ ở nút × tên «Đóng»; nút bỏ chữ không có màu cảnh báo | mở |
+| HD-86 | 🟠 | Sự cố và Chưa mở kho | Giao diện sập khi ở hồ sơ Wiki, Timeline, Lưu trữ, Cài đặt: mở lại mà không báo gì | mở |
+| HD-87 | 🟠 | Sự cố và Chưa mở kho | «Mở thư mục nhật ký» mở gốc dữ liệu của app, nơi có bản làm việc; «gửi gói chẩn đoán» không có chỗ làm, chưa có phiếu | mở |
+| HD-88 | 🟠 | Sự cố và Chưa mở kho | Màn lỗi chung khi mở kho: không nêu kho nào, không thanh, con trỏ không ở nút; P-E76 chỉ thêm «Mở kho khác…» | mở |
+| HD-89 | 🟡 | Sự cố và Chưa mở kho | Cửa sổ Sự cố không theo chủ đề tác giả đã chọn | mở |
+| HD-90 | 🟡 | Sự cố và Chưa mở kho | Không kéo được cửa sổ Sự cố | mở |
+| HD-91 | 🟡 | Sự cố và Chưa mở kho | Màn Chưa mở kho: khung lỗi và liên kết cách nút 2 px; Tương phản cao mất vòng quanh dấu «!» | mở |
