@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-29 19:30 (UTC+07:00)
 - **Ảnh hưởng đến** [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú» ở hộp Thêm mệnh đề, câu 9 của mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203). Kho chưa có cột nào giữ. TL sửa 30/12 theo mô phỏng [#1290](https://github.com/nguyenvanhoang0/Lilikan/pull/1290).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú» ở hộp Thêm mệnh đề, câu 9 của mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203). Kho chưa có cột nào giữ. TL sửa 30/12 theo mô phỏng [#1290](https://github.com/nguyenvanhoang0/Lilikan/pull/1290). Vòng 2 [#1300](https://github.com/nguyenvanhoang0/Lilikan/pull/1300): TL chốt nốt; TL dời số dòng khi P-K03 gộp.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1290 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1300 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K03](P-K03-menh-de-bat-dau-o-nen.md) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
 
 ## Mục lục đọc
@@ -47,7 +47,8 @@ Tác giả thêm mệnh đề «Ai đốt ghe của ông Sáu?» và ghi chú «
 | 7 | Nhập gói, hai bên chỉ khác ghi chú | tính là khác; Giữ thì giữ máy, Lấy thì theo gói, Sao chép thì mang theo |
 | 8 | Gói cũ thiếu trường; gói có `note` là `null` hay sai kiểu | nhập được, ghi chú trống; `io.unreadable` trước khi ghi |
 | 9 | Kho ở số migration trước, mở bằng bản mới; bản cũ mở kho mới | lên đúng; `vault.format_newer`, không ghi |
-| 10 | Chụp kho không có ghi chú nào | gói giống từng byte gói của bản trước |
+| 10 | Chụp kho không có ghi chú nào | các tệp bản ghi giống từng byte bản trước, không tệp nào có khóa `note`; `manifest.json` luôn khác vì mang mã gói và giờ chụp |
+| 11 | Máy có ghi chú, gói không có trường, chọn Lấy | ghi chú trên máy thành trống: Lấy là theo trọn gói |
 
 ## Phạm vi sửa
 

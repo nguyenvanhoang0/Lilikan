@@ -1,0 +1,71 @@
+# P-F31 · Lịch: đổi tên từng tháng, mùa, thứ; thêm bớt tháng
+
+- **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
+- **Ảnh hưởng đến** Bộ lịch.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-68 phần 2, MD-69 phần hai nút.
+
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E40](P-E40-noi-man-lich.md), [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F31`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 1–140 | 1–140 | 524 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 20–70 | 20–70 | 169 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 75–125 | 75–125 | 230 |
+| 4 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 40–80 | 40–80 | 282 |
+| 5 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 25–60 | 25–60 | 969 |
+
+## Mục tiêu
+
+Tác giả dựng thế giới có mười ba trăng, đặt tên «Trăng Gió», «Trăng Lúa»… cho từng trăng. Timeline ghi «ngày 11 Trăng Lúa năm 3». Nay chỉ đổi được chữ «tháng», còn «tháng Tám» thì giữ của mẫu.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 2 | Để trống một tên | đọc bằng số, «tháng 5» |
+| 3 | Tên mùa, tên thứ | sửa được như tên tháng; mẫu «Không năm» đổi được bốn mùa |
+| 4 | «Thêm tháng», «Bớt tháng» ở lịch kiểu Gregory | cảnh giữ nguyên phút, con số đổi theo luật của P-M46; hộp nêu số cảnh đổi ngày |
+| 5 | Bớt tháng cuối đang có tên | tên giữ để thêm lại thì có |
+| 6 | Hoàn tác từng việc sửa | như bảy việc sẵn có |
+| 7 | Tên dài, trùng nhau, có dấu, Telex | nhận; trùng thì nhắc, không chặn |
+| 8 | Sao lưu, nhập gói; kho chỉ đọc | giữ nguyên; mờ kèm lý do |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m05_cal/` (một việc sửa mới) và bộ thử; `src-tauri/src/` (tệp lệnh Lịch) nếu kiểu việc sửa đi qua đó; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả, phiếu cho phép); `app/src/lib/features/calendar/`, `app/src/lib/bridge/`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+
+## Hợp đồng
+
+- Một việc sửa mới «danh sách tên của bậc», cùng khuôn lịch sử và Hoàn tác với bảy việc đang có.
+- Giao diện: mỗi tên một ô, Enter sang ô kế, dán nhiều dòng thì điền lần lượt.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. Tối đa 100 tháng.
+- **Ngoài miền:** can chi tự đặt; tháng nhuận tự đặt luật.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [ ] **Người kiểm:** dựng lịch mười ba trăng trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Nhiều lịch theo khu vực (đợt 6).
+
+## Bàn giao
+
+Điền trước khi mở PR.
