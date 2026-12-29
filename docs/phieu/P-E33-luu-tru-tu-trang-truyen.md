@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E33`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E33`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,9 +18,9 @@
 | 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 32–35 | 32–35 | 154 |
 | 4 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 9–43 | 9–43 | 227 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 77–92 | 77–92 | 246 |
-| 6 | `app/src/lib/features/library/StoryPage.svelte` | dòng 588–668 | 588–668 | 201 |
-| 7 | `app/src/lib/features/library/VolumePage.svelte` | dòng 195–290 | 195–290 | 177 |
-| 8 | `app/src/lib/features/library/DraftList.svelte` | dòng 75–105 | 75–105 | 56 |
+| 6 | `app/src/lib/features/library/StoryPage.svelte` | dòng 588–668 | 588–668 | 199 |
+| 7 | `app/src/lib/features/library/VolumePage.svelte` | dòng 195–290 | 195–290 | 245 |
+| 8 | `app/src/lib/features/library/DraftList.svelte` | dòng 75–105 | 75–105 | 59 |
 | 9 | `app/src/lib/features/archive/VolumePage.svelte` | dòng 130–160 | 130–160 | 108 |
 
 ## Mục tiêu

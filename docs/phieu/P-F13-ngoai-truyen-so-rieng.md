@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 484–537 | 484–537 | 262 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 28–60 | 28–60 | 152 |
 | 4 | `app/src/lib/features/structure/labels.ts` | dòng 15–99 | 15–99 | 335 |
-| 5 | `app/src/lib/features/archive/vault-rows.ts` | dòng 28–50 | 28–50 | 85 |
+| 5 | `app/src/lib/features/archive/vault-rows.ts` | dòng 28–50 | 28–50 | 95 |
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 75–78 | 75–78 | 154 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 55–125 | 55–125 | 491 |
 | 8 | `app/src/app/StudioPage.svelte` | dòng 510–610 | 510–610 | 395 |

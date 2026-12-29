@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/command-palette/live.ts` | dòng 120–249 | 120–249 | 398 |
 | 2 | `app/src/lib/features/command-palette/palette.ts` | dòng 100–200 | 100–200 | 421 |
 | 3 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–107 | 1–107 | 457 |
-| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–120 | 1–120 | 566 |
+| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–120 | 1–120 | 580 |
 | 5 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 20–34 | 20–34 | 198 |
 | 6 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 112–124 | 112–124 | 321 |
 

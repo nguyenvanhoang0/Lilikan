@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/bridge/tauri-search.ts` | dòng 60–170 | 60–170 | 351 |
-| 2 | `app/src/app/App.svelte` | dòng 862–889 | 862–889 | 123 |
+| 2 | `app/src/app/App.svelte` | dòng 862–889 | 862–889 | 139 |
 | 3 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 240–300 | 240–300 | 129 |
 | 4 | `app/src/lib/features/search/results.ts` | dòng 100–215 | 100–215 | 424 |
 | 5 | `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` | dòng 780–792 | 780–792 | 278 |

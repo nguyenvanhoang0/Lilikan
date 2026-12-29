@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 6.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–266 | 42–266 | 1.209 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–266 | 42–266 | 1.301 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 111–217 | 111–217 | 610 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 99–262 | 99–262 | 499 |
 | 4 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |

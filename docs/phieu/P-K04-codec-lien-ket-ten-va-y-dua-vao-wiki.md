@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K04`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K04`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 861 |
 | 2 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 34–71 | 34–71 | 835 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 1–135 | 1–135 | 349 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 114–300 | 114–300 | 981 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 114–300 | 114–300 | 1.084 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 13–166 | 13–166 | 558 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 22–81 | 22–81 | 146 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 683–697 | 683–697 | 52 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 683–697 | 683–697 | 48 |
 | 8 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 209–235 | 209–235 | 96 |
 | 9 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 188–195 | 188–195 | 32 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1198–1231 | 1198–1231 | 105 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 184–201 | 184–201 | 83 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 184–201 | 184–201 | 40 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 396–414 | 396–414 | 54 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 35–56 | 35–56 | 77 |
 | 14 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 79–88 | 79–88 | 259 |

@@ -15,15 +15,15 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 85–122 | 85–122 | 378 |
 | 2 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 1–60 | 1–60 | 365 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 14–75 | 14–75 | 179 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 14–75 | 14–75 | 156 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–140 | 1–140 | 580 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 119–245 | 119–245 | 479 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 72–82 | 72–82 | 59 |
-| 7 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 245–254 | 245–254 | 35 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 119–245 | 119–245 | 510 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 72–82 | 72–82 | 58 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 245–254 | 245–254 | 70 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/answers/load.rs` | dòng 100–148 | 100–148 | 152 |
 | 9 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 45–49 | 45–49 | 16 |
-| 10 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 189–227 | 189–227 | 121 |
-| 11 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 173–220 | 173–220 | 163 |
+| 10 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 189–227 | 189–227 | 132 |
+| 11 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 173–220 | 173–220 | 181 |
 | 12 | `docs/phat-trien/sqlite/workspace/m06_prop/0003_luot_mat_canh.sql` | dòng 36–61 | 36–61 | 126 |
 
 ## Mục tiêu

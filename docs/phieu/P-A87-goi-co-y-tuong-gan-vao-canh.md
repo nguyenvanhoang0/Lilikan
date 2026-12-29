@@ -9,24 +9,24 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A87`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A87`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 109–242 | 109–242 | 341 |
-| 2 | `crates/lilikan-core/src/modules/m01_idea/package/records.rs` | dòng 151–231 | 151–231 | 239 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 80–104 | 80–104 | 88 |
+| 1 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 109–242 | 109–242 | 357 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/package/records.rs` | dòng 151–231 | 151–231 | 234 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 80–104 | 80–104 | 108 |
 | 4 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 30–60 | 30–60 | 174 |
 | 5 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 281–305 | 281–305 | 84 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 130–153 | 130–153 | 73 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 178–330 | 178–330 | 423 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 104–200 | 104–200 | 271 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 130–153 | 130–153 | 74 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 178–330 | 178–330 | 436 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 104–200 | 104–200 | 294 |
 | 9 | `crates/lilikan-core/src/modules/m01_idea/package/copies.rs` | dòng 16–46 | 16–46 | 131 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 120 |
-| 11 | `crates/lilikan-core/src/modules/m01_idea/tests/package/reconciliation.rs` | dòng 456–497 | 456–497 | 149 |
+| 11 | `crates/lilikan-core/src/modules/m01_idea/tests/package/reconciliation.rs` | dòng 456–497 | 456–497 | 160 |
 | 12 | `docs/phat-trien/sqlite/workspace/m01_idea/0002_vong_doi_va_luot_dung.sql` | dòng 6–14 | 6–14 | 78 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 303–343 | 303–343 | 106 |
-| 14 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 244–257 | 244–257 | 62 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 303–343 | 303–343 | 170 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 244–257 | 244–257 | 138 |
 
 ## Mục tiêu
 

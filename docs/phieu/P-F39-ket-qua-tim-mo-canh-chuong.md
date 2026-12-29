@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 427–455 | 427–455 | 82 |
-| 2 | `app/src/app/DocPane.svelte` | dòng 298–372 | 298–372 | 336 |
-| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 396–450 | 396–450 | 313 |
-| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 500–601 | 500–601 | 504 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 326–360 | 326–360 | 175 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 928–959 | 928–959 | 164 |
+| 1 | `app/src/app/App.svelte` | dòng 427–455 | 427–455 | 86 |
+| 2 | `app/src/app/DocPane.svelte` | dòng 298–372 | 298–372 | 327 |
+| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 396–450 | 396–450 | 324 |
+| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 500–601 | 500–601 | 533 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 326–360 | 326–360 | 164 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 928–959 | 928–959 | 216 |
 
 ## Mục tiêu
 

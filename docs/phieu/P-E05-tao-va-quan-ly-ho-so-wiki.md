@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 92–137 | 92–137 | 123 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 305–445 | 305–445 | 403 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 446–581 | 446–581 | 372 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 92–137 | 92–137 | 144 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 305–445 | 305–445 | 423 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 446–581 | 446–581 | 392 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 24–184 | 24–184 | 658 |
 | 5 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 45–130 | 45–130 | 328 |
 | 6 | `app/src/lib/features/wiki-edit/profile.ts` | dòng 90–222 | 90–222 | 494 |
@@ -24,8 +24,8 @@
 | 9 | `app/src/lib/features/wiki-usage/UsageDialog.svelte` | dòng 1–110 | 1–110 | 395 |
 | 10 | `docs/phieu/P-B66-wiki-tao-va-soan-ho-so.md` | dòng 42–60 | 42–60 | 702 |
 | 11 | `docs/phieu/P-B47-noi-danh-sach-va-trang-ho-so-wiki.md` | dòng 33–55 | 33–55 | 623 |
-| 12 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 138–305 | 138–305 | 591 |
-| 13 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 118–279 | 118–279 | 602 |
+| 12 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 138–305 | 138–305 | 590 |
+| 13 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 118–279 | 118–279 | 607 |
 
 
 ## Mục tiêu

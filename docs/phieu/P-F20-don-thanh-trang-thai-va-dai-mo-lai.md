@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 256–291 | 256–291 | 223 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1275–1287 | 1275–1287 | 37 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 256–291 | 256–291 | 195 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1275–1287 | 1275–1287 | 64 |
 | 3 | `app/src/lib/features/resume/StatusItem.svelte` | dòng 1–78 | 1–78 | 205 |
 | 4 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 105 |
 | 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 205–310 | 205–310 | 228 |

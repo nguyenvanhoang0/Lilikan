@@ -18,8 +18,8 @@
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 60–125 | 60–125 | 200 |
 | 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 245–261 | 245–261 | 23 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 284–286 | 284–286 | 70 |
-| 6 | `app/src/app/App.svelte` | dòng 195–233 | 195–233 | 182 |
-| 7 | `app/src/app/App.svelte` | dòng 997–1014 | 997–1014 | 58 |
+| 6 | `app/src/app/App.svelte` | dòng 195–233 | 195–233 | 205 |
+| 7 | `app/src/app/App.svelte` | dòng 997–1014 | 997–1014 | 62 |
 | 8 | `app/src/lib/bridge/tauri-backup.ts` | dòng 77–108 | 77–108 | 148 |
 | 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 175–232 | 175–232 | 210 |
 | 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 568–611 | 568–611 | 86 |
@@ -29,13 +29,13 @@
 | 14 | `app/tests/backup-b28.spec.js` | dòng 331–370 | 331–370 | 148 |
 | 15 | `app/tests/backup-auto.spec.js` | dòng 198–255 | 198–255 | 227 |
 | 16 | `app/src/lib/i18n/vi.json` | dòng 44–75 | 44–75 | 247 |
-| 17 | `app/src/lib/i18n/vi.json` | dòng 747–772 | 747–772 | 177 |
-| 18 | `app/src/lib/i18n/vi.json` | dòng 855–866 | 855–866 | 68 |
+| 17 | `app/src/lib/i18n/vi.json` | dòng 747–772 | 747–772 | 176 |
+| 18 | `app/src/lib/i18n/vi.json` | dòng 855–866 | 855–866 | 74 |
 | 19 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 95–106 | 95–106 | 300 |
 | 20 | `src-tauri/src/backup/manual.rs` | dòng 28–113 | 28–113 | 248 |
 | 21 | `app/src/lib/bridge/sample-backup.ts` | dòng 80–90 | 80–90 | 52 |
 | 22 | `app/src/lib/bridge/sample-backup.ts` | dòng 155–250 | 155–250 | 326 |
-| 23 | `app/src/lib/bridge/sample-commands.ts` | dòng 1321–1327 | 1321–1327 | 29 |
+| 23 | `app/src/lib/bridge/sample-commands.ts` | dòng 1321–1327 | 1321–1327 | 18 |
 | 24 | `app/tests/backup-settings.spec.js` | dòng 296–330 | 296–330 | 122 |
 | 25 | `app/tests/backup-settings.spec.js` | dòng 764–880 | 764–880 | 385 |
 
