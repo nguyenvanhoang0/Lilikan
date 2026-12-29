@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Wiki của Thư viện, trang hồ sơ; phiếu nối tạo, sửa, gộp hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md). Lõi đọc đã đủ dữ liệu từ [P-M73](P-M73-lenh-doc-wiki-day-du.md); chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #875, chủ dự án đồng ý 21:22: trang hồ sơ nhận tên từ hồ sơ đã gộp, luật gộp danh mục loại, mục ngoài trang, tên trống. Sửa 26/12 (TL) theo mô phỏng #904, chủ dự án đồng ý 08:30: loại gộp chỉ từ phạm vi đang dùng, mục con khi mục cha ẩn, cầu lệnh.
 
-- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #904 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #904 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
 - **Cần có trước** — ([P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) #624, [P-M73](P-M73-lenh-doc-wiki-day-du.md) #835, [P-B91](P-B91-muc-mac-dinh-cua-wiki.md) #762, [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối ghi hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -67,25 +67,38 @@ Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của m�
 
 ## Tiến độ
 
-- [ ] Phạm vi trống ở lõi và bộ thử
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Danh sách, trang hồ sơ
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Phạm vi trống ở lõi và bộ thử
+- [x] Ca đỏ của giao diện trên cầu mẫu
+- [x] Danh sách, trang hồ sơ
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; tải lại trang ở giữa.
-- [ ] Hồ sơ Dùng chung có hai Truyện dùng: một hàng. Truyện ở Lưu trữ: hồ sơ của nó không có trong danh sách.
-- [ ] 5.000 hồ sơ: đủ hàng, số lượt gọi bằng số trang 500; ghi thời gian tới khi lọc được ở Bàn giao.
-- [ ] Mỗi kiểu giá trị một ca; một trường hỏng không che trường khác; tham chiếu tới hồ sơ đã gộp mở hồ sơ giữ lại.
-- [ ] Đang đọc thì đổi kho, đang đọc thì rời màn: không hiện dữ liệu cũ.
-- [ ] Trang thứ hai lỗi rồi Thử lại; kho chỉ đọc; kho chưa có hồ sơ; Wiki tắt ở Truyện và ở Thư viện, hỏi có và không có `scope_id`.
-- [ ] Trong app thật không có nút nào bấm mà không làm gì.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** xem trên app Windows với kho có sẵn hồ sơ (nhập từ bản sao lưu), vì app chưa có chỗ tạo hồ sơ.
+- [x] Ca ở Mục tiêu; tải lại trang ở giữa.
+- [x] Hồ sơ Dùng chung có hai Truyện dùng: một hàng. Truyện ở Lưu trữ: hồ sơ của nó không có trong danh sách.
+- [x] 5.000 hồ sơ: đủ hàng, số lượt gọi bằng số trang 500; ghi thời gian tới khi lọc được ở Bàn giao.
+- [x] Mỗi kiểu giá trị một ca; một trường hỏng không che trường khác; tham chiếu tới hồ sơ đã gộp mở hồ sơ giữ lại.
+- [x] Đang đọc thì đổi kho, đang đọc thì rời màn: không hiện dữ liệu cũ.
+- [x] Trang thứ hai lỗi rồi Thử lại; kho chỉ đọc; kho chưa có hồ sơ; Wiki tắt ở Truyện và ở Thư viện, hỏi có và không có `scope_id`.
+- [x] Trong app thật không có nút nào bấm mà không làm gì.
+- [x] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+- [ ] **Người kiểm:** xem trên app Windows với kho có sẵn hồ sơ (nhập từ bản sao lưu), vì app chưa có chỗ tạo hồ sơ. (chờ người kiểm)
 
 ## Không làm
 
 Tạo, sửa, đổi tên, gộp, lưu trữ hồ sơ; tìm hồ sơ ở trang Tìm kiếm ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md)).
 
 ## Bàn giao
+
+- **Đã đọc 6/6 mục bước + 21/21 mục phiếu** (lượt mở lại chỉ đọc 6/6 mục bước, báo cáo vòng 2 và quyết định TL; mở `LibraryGroups.svelte`, `opening.rs` vì ca đỏ trỏ vào đó). Đọc thêm quyết định PR #937, WikiBrowseView.svelte, live.ts và wiki-live.spec.js để nối bộ nhớ theo kho với ca B1, commands.rs để đối chiếu wiki.v1. Khi rebase đối chiếu sample-commands.ts, register.ts và feature-views.spec.js để giữ dữ liệu cùng thứ tự tab của main.
+- **Đã xong** Đọc một tập theo chủ sở hữu trước khi cắt trang, một khóa xuyên kho, giữ wiki.v1. Danh mục bỏ Truyện lưu trữ. Danh sách và trang đọc được khi Wiki tắt. Theo TL, sửa M2, bổ sung đúng hai trường ở UNUSED_FIELDS của Bảng lệnh và nhớ tab trong LibraryGroups theo kho. Tab mất thì về Bản thảo. Không đổi API vỏ.
+- **Bất biến B1** Quay lại hiện ngay phần đã đọc, Thử lại, đúng hàng và vị trí cuộn. Đọc lỗi không thay bản đầy đủ bằng phần thiếu. Đổi kho bỏ cả dữ liệu lẫn lỗi. Khi Wiki tắt, danh sách vẫn đọc được, tìm tên trả `contract.provider_off`.
+- **Lượt mở lại (quyết định TL 29/12 07:07)** Chỉ sửa bộ thử, không đổi mã của màn. Lấy `main` `a1b02117`; xung đột một chỗ ở `sample-commands.ts`, giữ cả `wiki` và `reviews`.
+  - **C1** Hai ca B1 chờ `h1` đúng tên hồ sơ rồi tìm tóm tắt trong vùng Tổng quan. Giữ `hashchange` 400 ms: ca cũ đỏ 2/2, khớp 24 phần tử như CI, ca mới xanh 2/2.
+  - **C2** Bốn ca của hai tệp chọn tab Ý tưởng trước khi chờ lượt đọc. Riêng `vault-gate` còn một nguyên nhân khác: IPC giả thiếu `vault_folder`, trường lõi luôn trả, nên `LibraryGroups` ném lỗi và không có tab nào. Đã bổ sung trường này vào IPC giả.
+  - **10 lượt liên tiếp**, `Emulation.setCPUThrottlingRate` 4: C1 20/20, C2 40/40.
+- **Kiểm** Lượt mở lại: Rust 3.327 đạt, 7 bỏ qua (ba ca chỉ đọc `p_c13` phải bỏ quyền root mới đạt); Node 444; Playwright 1.591 trên Chromium hệ thống (tám ca `scrollbar` chạy riêng với đường dẫn trình duyệt của máy). fmt, Clippy, lệnh Python, pnpm check/lint/format:check đạt. Cầu mẫu 500 Truyện, 5.000 hồ sơ, 10 lượt, 1.387 ms tới ô lọc.
+- **Chỗ lệch bản sao** B1/A9/A23 bản 1798123671-83e7. Giữ token P-B65, thêm cột nguồn, nhãn 216 thay 200 px, thẻ đệm 12 × 16 và bo 8 thay 10 × 14 và bo 10 px. Không vẽ trích dẫn, thao tác ghi, trạng thái tắt vì hợp đồng đọc. [Nợ hình](../phat-trien/no-hinh/P-B47.md).
+- **Còn mở** Người kiểm Windows và duyệt hình. Kết quả CI xem trên PR.
+- **Tiêu hao** 5 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không còn.

@@ -402,7 +402,7 @@ impl Vault {
     }
 
     /// Dùng giao dịch đọc của kho cho thao tác nội bộ cần kiểu `Transaction`.
-    pub(super) fn read_transaction<T>(
+    pub(crate) fn read_transaction<T>(
         &self,
         file: DbFile,
         read: impl FnOnce(&Transaction<'_>) -> Result<T, AppError>,

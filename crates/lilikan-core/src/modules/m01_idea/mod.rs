@@ -33,6 +33,7 @@ pub use review::{
     rate_card, undo_review,
 };
 mod tags;
+mod use_targets;
 mod uses;
 
 pub use copy::{copy_idea, share_idea, unshare_idea};

@@ -47,6 +47,8 @@ const TYPE_NAMES: Readonly<Record<string, string>> = {
 
 // Phần của dòng danh sách mà Bảng lệnh không hiện.
 const UNUSED_FIELDS = {
+  scope_id: SAMPLE_WORKSPACE.stories[0].story_id,
+  story_title: SAMPLE_WORKSPACE.stories[0].title,
   summary: null,
   updated_utc_ms: 0,
   shared: false,

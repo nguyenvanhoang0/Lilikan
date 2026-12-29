@@ -1,4 +1,6 @@
 {
+  "progress.add": "Thêm",
+  "progress.add_target": "Thêm nơi đăng",
   "progress.back": "Quay lại",
   "progress.bind_command": "Bổ sung bản…",
   "progress.chapter": "Chương {number} · {title}",
@@ -9,10 +11,12 @@
   "progress.column.stock": "Sẵn sàng",
   "progress.column.target": "Đích · ngôn ngữ",
   "progress.confirm_command": "Xác nhận sẵn sàng đăng…",
+  "progress.continue": "Tiếp tục",
   "progress.count.chapters": "{count} Chương",
   "progress.count.page": "{count} mục · {size} mục một trang",
   "progress.count.stage": "{count} {stage}",
   "progress.crumb": "Thư viện › {story}",
+  "progress.default_only": "Chỉ ghi lần đăng ở «{name}».",
   "progress.detail.crumb_chapter": "{name} › Phiên bản và tiến độ",
   "progress.detail.crumb_record": "{name} · {label}",
   "progress.detail.crumb_stock": "Kho sẵn sàng › {name} · bản v{number}",
@@ -49,6 +53,8 @@
   "progress.dialog.title_record": "Ghi lần đăng",
   "progress.empty.records": "Chưa có lần đăng nào.",
   "progress.empty.stock": "Chưa có Chương nào sẵn sàng đăng.",
+  "progress.failed": "Chưa xác nhận được lần ghi của «{name}».",
+  "progress.job": "{name} · {link}",
   "progress.filter.any_stage": "Mọi nhãn",
   "progress.filter.any_target": "Tất cả",
   "progress.filter.any_volume": "Mọi Quyển",
@@ -62,6 +68,8 @@
   "progress.no_match.action": "Bỏ lọc",
   "progress.no_match.text": "Bỏ bớt điều kiện để xem thêm mục.",
   "progress.no_match.title": "Không có mục khớp bộ lọc.",
+  "progress.no_stage": "Chưa có nhãn",
+  "progress.no_target": "Truyện chưa có nơi đăng",
   "progress.no_volume": "Ngoài Quyển",
   "progress.off": "Đăng kỳ đang tắt. Bạn vẫn xem được nhãn tiến độ của Chương.",
   "progress.open": "Mở tiến độ",
@@ -94,6 +102,7 @@
   "progress.tab.chapters": "Theo Chương",
   "progress.tab.records": "Lần đăng",
   "progress.tab.stock": "Kho sẵn sàng",
+  "progress.target_name": "Tên nơi đăng",
   "progress.title": "Tiến độ",
   "progress.to_story": "Về {story}",
   "progress.toast.bind": "Đã bổ sung bản v{number} cho lần đăng {name}.",
@@ -102,5 +111,6 @@
   "progress.toast.revoke": "Đã thu hồi sẵn sàng đăng của {name}.",
   "progress.toast.revoke_untargeted": "Đã thu hồi nhãn không đích của {name}.",
   "progress.version": "Bản v{number}",
-  "progress.views": "Xem"
+  "progress.views": "Xem",
+  "progress.waiting": "Việc tiếp theo của «{name}» chưa gửi. Đóng lần nữa sẽ bỏ việc đang chờ."
 }

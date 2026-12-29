@@ -4,6 +4,7 @@
      trang (tải lại một tuyến) thì giữ trang đó. Vỏ giữ lượt tạo bản thảo của mọi màn và phím Ctrl+N (P-B59). -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
+  import { sendPendingProgress } from "../lib/workspace/pending-progress";
   import { provideCommands } from "../lib/bridge/app-commands";
   import { createScopeFeatures } from "../lib/bridge/scope-features";
   import type { BackupSample } from "../lib/bridge/backup-commands";
@@ -319,7 +320,8 @@
   const storyViews = realFeatureViews("story");
   let storyLinks = $state.raw<typeof storyViews>([]);
   $effect(() => {
-    if (route.page !== "story") return;
+    // Lõi từ chối đọc khi kho chưa mở, và kho không có nơi lưu thì không có thay đổi nào để đọc lại.
+    if (route.page !== "story" || phase !== "ready") return;
     const id = route.storyId;
     const keys = storyViews.flatMap((v) => (v.feature ? [v.feature] : []));
     storyLinks = storyViews.filter((v) => !v.feature);
@@ -875,14 +877,19 @@
       replaceRoute(route, trail);
       return;
     }
-    if (route.page !== "studio") {
+    if (
+      route.page !== "studio" &&
+      !(route.page === "feature" && route.id === "progress")
+    ) {
       show(next);
       return;
     }
     const waiting = leavingTo !== null;
     leavingTo = next;
     if (waiting) return;
-    void endActiveSession().then((ended) => {
+    void (
+      route.page === "feature" ? sendPendingProgress() : endActiveSession()
+    ).then((ended) => {
       const target = leavingTo;
       leavingTo = null;
       if (ended && target !== null && !isWindowClosing()) show(target);
@@ -966,6 +973,7 @@
     action: symbol,
     landing: VaultLanding,
   ) {
+    if (!(await sendPendingProgress())) return;
     lastOpen = { request: req, landing };
     phase = "opening";
     startError = null;
@@ -1423,7 +1431,7 @@
     {@const { id, params } = route}
     {@const view = findFeatureView(id)}
     {#if view}
-      {#key id}
+      {#key id === "progress" ? params.toString() + id : id}
         <FeatureFrame
           {view}
           {params}

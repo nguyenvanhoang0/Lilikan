@@ -77,9 +77,11 @@ pub struct VaultArchiveListRes {
 const SOURCE:&str=" FROM objects o JOIN archive_ops a ON a.op_id=o.archive_op_id
  JOIN objects scope ON scope.object_id=o.owner_scope_id AND scope.lifecycle='active' AND scope.presence='present'
  JOIN contexts ctx ON ctx.scope_id=scope.object_id AND ctx.context_kind IN ('main','library') ";
+// Doc `body` là nội dung của ý tưởng hay hồ sơ đã có hàng riêng, không phải bản thảo.
 const FILTER: &str =
     " WHERE o.lifecycle='archived' AND a.op_kind='archive' AND a.done_utc_ms IS NOT NULL
- AND (?1 IS NULL OR o.owner_scope_id=?1) AND o.kind IN (SELECT value FROM json_each(?2)) ";
+ AND (?1 IS NULL OR o.owner_scope_id=?1) AND o.kind IN (SELECT value FROM json_each(?2))
+ AND NOT EXISTS (SELECT 1 FROM docs body WHERE body.doc_id=o.object_id AND body.doc_kind='body') ";
 // Mỗi hàng tính chính nó đúng một lần, cộng các vị trí đang dùng đứng trước.
 // Tính trên cả ngữ cảnh trước lọc loại và phân trang để số đổi theo thứ tự kể.
 const NUMBERS: &str = "WITH volume_numbers AS (

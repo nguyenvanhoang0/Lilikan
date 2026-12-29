@@ -32,6 +32,7 @@ mod structure;
 pub(super) mod update;
 mod volume;
 mod volume_lifecycle;
+mod volume_restore_items;
 mod volume_undo;
 
 pub use chapter::*;

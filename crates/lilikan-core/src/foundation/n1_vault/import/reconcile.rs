@@ -785,6 +785,22 @@ impl<'a> Reconciliation<'a> {
             .unwrap_or(id)
     }
 
+    /// ID mới của đúng loại này. Trả `None` khi ID không đổi trong lượt.
+    pub(super) fn remapped_id(&self, kind: &str, id: Uuid) -> Option<Uuid> {
+        let key = (self.namespace(kind, id), id);
+        self.library_aliases
+            .get(&key)
+            .or_else(|| self.copies.get(&key))
+            .copied()
+    }
+
+    /// Như `remapped_id` khi bên gọi không biết loại. ID trong sổ đi trước; ngoài sổ
+    /// thì chỉ nhận khi ID có đúng một loại, để không đoán giữa hai bản ghi trùng UUID.
+    pub(super) fn remapped_any(&self, id: Uuid) -> Option<Uuid> {
+        self.remapped_id(OBJECTS, id)
+            .or_else(|| self.remapped_id(only_namespace(self.namespaces.get(&id)?)?, id))
+    }
+
     pub(super) fn is_copy(&self, record: &Value) -> bool {
         record.as_object().is_some_and(|fields| {
             fields.keys().any(|field| {

@@ -247,7 +247,22 @@ fn grade(cell: &Cell, count_lucky: bool) -> Option<Grade> {
     })
 }
 
+impl Standing {
+    fn includes(self, grade: Grade) -> bool {
+        match self {
+            Self::Correct => matches!(grade, Grade::Full | Grade::Partial),
+            Self::Wrong => grade == Grade::Wrong,
+        }
+    }
+}
+
 impl Board {
+    /// Người đó có thuộc nhóm sau lượt cuối còn được tính, theo tùy chọn mặc định của điểm đóng.
+    pub(super) fn stands(&self, who: TurnSubject, standing: Standing) -> bool {
+        self.grades(ClosingOptions::default())
+            .any(|(person, grade)| person == who && standing.includes(grade))
+    }
+
     fn grades(&self, options: ClosingOptions) -> impl Iterator<Item = (TurnSubject, Grade)> {
         self.table
             .people
