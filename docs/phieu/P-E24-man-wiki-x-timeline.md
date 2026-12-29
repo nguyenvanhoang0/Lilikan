@@ -92,6 +92,7 @@ Lệnh thật; các phần của A5 nêu ở Thiết kế; sửa hồ sơ Wiki.
 - **Đã đọc:** 13/13. Đọc thêm `m07_facts/mod.rs` (`coverage_at`, `StateAt::pick`), `storage.rs` (`record_from`): mẫu phải cho cùng kết quả với lõi ở biên mất và nhiều bản ghi cùng đầu. P-K06 Bất biến 1–6.
 - **Đã xong:** tab `facts-timeline`, xem ở `#/p/facts-timeline`. Hàm dựng băng nằm ở `sample-bands.ts`, tách khỏi `sample.ts` để `node --test` chạy được; P-E44 bỏ cả hai.
 - **Kiểm:** 8 ca Node, 16 ca Playwright. Cài 8 lỗi vào hàm dựng băng, lỗi nào cũng bị bắt. Chromium 1243 có sẵn trên máy, không phải bản 1255 của gói; CI chạy đúng bản.
+- **Ngoài Phạm vi sửa:** `app/tests/studio-tabs.spec.js`, năm chỗ tìm mục menu «Timeline» đổi sang khớp đúng cả tên, vì tab «Wiki × Timeline» mới cũng chứa chữ đó.
 - **Còn mở:** P-E44 nối lệnh. Ảnh chụp chưa đính được vào PR. Người kiểm xem hình trên Windows.
 - **Tiêu hao:** 1 phiên, vượt mốc 150k token (không đo được số chính xác).
 
