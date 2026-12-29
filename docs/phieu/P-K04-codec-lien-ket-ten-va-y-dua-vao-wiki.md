@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, nhập gói.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). Vòng 2 [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): TL chốt nốt.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). Vòng 2 [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): TL chốt nốt. Chủ dự án chốt 29/12 09:48: làm như phiếu, thêm báo số tên phải xác nhận lại; giữ đủ các tên thì [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) làm sau.
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1086 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md), [P-M94](P-M94-dua-y-tuong-vao-wiki.md), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md); **Mở khóa** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md)
+- **Cần có trước** [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md), [P-M94](P-M94-dua-y-tuong-vao-wiki.md), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md); **Mở khóa** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md)
 
 ## Mục lục đọc
 
@@ -38,7 +38,7 @@ Chương 12 có ba tên đã xác nhận, một tên từ chối, và một ý �
 1. Phục hồi rồi chụp lại ra giống từng byte.
 2. Sau khi Sao chép cả Truyện, liên kết trỏ hồ sơ, ý của **bản sao**; hồ sơ Dùng chung giữ nguyên ID, kể cả khi Truyện **chỉ** dùng hồ sơ Dùng chung. Không bao giờ trỏ hồ sơ hay ý của Truyện khác.
 3. Thiếu ý hoặc hồ sơ ở gói chọn phần: bỏ đúng hàng đó, báo số ý, số hồ sơ thiếu ở xem trước qua `external_endpoints` sẵn có. Hàng **từ chối** vốn không có hồ sơ thì giữ, không tính là thiếu.
-4. **Liên kết đi theo Doc.** Mỗi liên kết là bản ghi con của Doc chứa nó; giữ Doc của máy thì giữ luôn liên kết của máy, không nạp liên kết của gói, đúng như N1 làm với neo và ghi chú. **Lấy bản gói** cho Doc đã đổi thì N1 không đưa neo của gói vào kho, nên chỉ nạp liên kết có đúng cặp (neo, lần gắn) ở máy, bỏ phần còn lại; liên kết của máy giữ nguyên. Tác giả xác nhận lại các tên đó. Lượt đưa ý là bản ghi con của ý.
+4. **Liên kết đi theo Doc.** Mỗi liên kết là bản ghi con của Doc chứa nó; giữ Doc của máy thì giữ luôn liên kết của máy, không nạp liên kết của gói, đúng như N1 làm với neo và ghi chú. **Lấy bản gói** cho Doc đã đổi thì N1 không đưa neo của gói vào kho, nên chỉ nạp liên kết có đúng cặp (neo, lần gắn) ở máy, bỏ phần còn lại; liên kết của máy giữ nguyên. Tác giả xác nhận lại các tên đó, và được báo **bao nhiêu tên**: codec đánh dấu ID bản ghi không nạp, N1 ghi `keep_local` vào biên nhận từng mục, dùng hàm mà [P-M99](P-M99-codec-goi-lich.md) thêm vào `ImportLoadContext` (phiếu nào gộp trước thì thêm hàm đó). Lượt đưa ý là bản ghi con của ý.
 
 ## Bảng ca
 
@@ -53,13 +53,13 @@ Chương 12 có ba tên đã xác nhận, một tên từ chối, và một ý �
 | 7 | Giữ rồi Lấy Doc nội dung của ý, kèm lượt đưa ý | hàng còn; phần nguồn, neo không có ở máy thì trống |
 | 8 | Giữ hồ sơ của máy, máy đã gỡ bí danh mà liên kết đang ghi | liên kết còn, `name_id` trống |
 | 9 | Hồ sơ Dùng chung đã gộp vào hồ sơ mà Truyện chưa dùng; xuất một Truyện | nhập được, liên kết theo chuyển hướng |
-| 10 | Máy đã sửa Chương 12, gói có liên kết ở Chương 12; Lấy cho Chương 12 | nhập được, không vỡ khóa ngoại; chỉ nạp liên kết có neo ở máy |
+| 10 | Máy đã sửa Chương 12, gói có ba liên kết ở Chương 12, một liên kết có neo ở máy; Lấy cho Chương 12 | nhập được, không vỡ khóa ngoại; nạp một liên kết, hai liên kết kia có `keep_local` ở biên nhận |
 | 11 | Cùng Chương, cùng revision, gói đổi đích một liên kết; Lấy | hàng ở máy đổi đích, không thêm hàng |
 | 12 | Sao chép Truyện chỉ dùng hồ sơ Dùng chung, có một lượt đưa ý | được, `operation_id` mới |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` (codec) và bộ thử. Không migration, không lệnh mới, không sửa N1, N3 hay adapter.
+`crates/lilikan-core/src/modules/m02_wiki/` (codec) và bộ thử. Không migration, không lệnh mới, không sửa N3 hay adapter; N1 chỉ được thêm hàm đánh dấu nói ở Bất biến 4, nếu chưa có.
 
 [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) cũng sửa `m02_wiki/package/`: không làm song song.
 
@@ -79,7 +79,7 @@ Chương 12 có ba tên đã xác nhận, một tên từ chối, và một ý �
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 20.000 liên kết.
-- **Ngoài miền:** dò lại neo ở máy sau khi Lấy chữ mới ([P-A80](P-A80-luu-y-tuong-bao-cho-neo.md) chỉ sang đây, để phiếu sau); mang neo của gói khi Lấy (cần sửa N1); ý Thư viện đã gỡ khỏi Truyện mà còn lượt dùng (bỏ hàng, báo thiếu ý); gói từ bản app mới hơn.
+- **Ngoài miền:** dò lại neo ở máy sau khi Lấy chữ mới ([P-A80](P-A80-luu-y-tuong-bao-cho-neo.md) chỉ sang đây, [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) nhận); mang neo của gói khi Lấy ([P-A86](P-A86-lay-ban-goi-mang-neo-theo.md)); ý Thư viện đã gỡ khỏi Truyện mà còn lượt dùng (bỏ hàng, báo thiếu ý); gói từ bản app mới hơn.
 
 ## Tiến độ
 

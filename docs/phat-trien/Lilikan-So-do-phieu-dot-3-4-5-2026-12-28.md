@@ -10,7 +10,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-59 phiếu chưa xong.
+61 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -61,6 +61,8 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-E25](../phieu/P-E25-noi-cot-phien-ban.md) | Cột Phiên bản, so sánh và khôi phục trên kho thật | P-B48 |
 | 0 | [P-E26](../phieu/P-E26-noi-viet-tiep.md) | Viết tiếp và thanh trạng thái trong Soạn thảo thật | — |
 | 1 | [P-E57](../phieu/P-E57-cai-dat-soan-thao-that.md) | Cài đặt soạn thảo chạy thật (thêm 29/12) | P-E26 |
+| 0 | [P-E58](../phieu/P-E58-thay-hang-loat-khong-tinh-chu-go.md) | Thay hàng loạt không tính là chữ gõ (thêm 29/12) | — |
+| 1 | [P-E59](../phieu/P-E59-don-loi-y-tuong-va-timeline-that.md) | Dọn lỗi nhỏ ở thẻ ý tưởng, Arc và cảnh (thêm 29/12) | P-E06, P-E19 |
 | 1 | [P-E27](../phieu/P-E27-noi-kiem-tra-khi-viet.md) | Kiểm tra trong lúc viết chạy trên bản văn thật | P-A78 |
 | 1 | [P-E29](../phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) | Ghi ý nhanh, Duyệt nhanh và Ý tưởng cạnh bản văn trên kho thật | P-E06 |
 | 1 | [P-E33](../phieu/P-E33-luu-tru-tu-trang-truyen.md) | Lưu trữ Chương, bản thảo và cả Quyển từ trang Truyện | P-E11, P-E20 |
@@ -177,7 +179,7 @@ graph LR
 
 ## Đợt 5 · tính năng kết hợp và phát hành
 
-14 phiếu chưa xong.
+15 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -188,6 +190,7 @@ graph LR
 | 1 | [P-C29](../phieu/P-C29-dong-goi-cai-dat-windows.md) | Bộ cài Windows chạy được trên máy sạch | P-B52, P-B54 |
 | 1 | [P-K04](../phieu/P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) | Gói sao lưu mang liên kết tên trong bản văn và ý đã đưa vào Wiki | P-M93, P-M94, P-A75 |
 | 1 | [P-T23](../phieu/P-T23-thiet-ke-hop-dua-vao-wiki.md) | Thiết kế hộp «Đưa vào Wiki» trên canvas | P-M94 |
+| 2 | [P-A86](../phieu/P-A86-lay-ban-goi-mang-neo-theo.md) | Lấy bản gói thì chỗ nối đi theo Chương (thêm 29/12) | P-K04, P-A79 |
 | 2 | [P-E45](../phieu/P-E45-lenh-lien-ket-ten-va-dua-y.md) | Lệnh Tauri xác nhận tên trong bản văn và đưa ý vào Wiki | P-K04 |
 | 2 | [P-E49](../phieu/P-E49-cong-cu-o-khung-phu.md) | Mở Wiki, Ý tưởng, Timeline ở khung Phụ cạnh bản văn | P-B96, P-B47, P-E19 |
 | 2 | [P-K05](../phieu/P-K05-ung-vien-ten-wiki-trong-chuong.md) | Tìm tên hồ sơ có thể có trong một Chương để tác giả duyệt | P-M93, P-K04 |
@@ -219,6 +222,7 @@ graph LR
   PE45[P-E45] --> PE47[P-E47]
   PE47[P-E47] --> PE48[P-E48]
   PK04[P-K04] --> PE45[P-E45]
+  PK04[P-K04] --> PA86[P-A86]
   PK04[P-K04] --> PK05[P-K05]
   PK05[P-K05] --> PE48[P-E48]
   PA79[P-A79] --> PM93[P-M93]

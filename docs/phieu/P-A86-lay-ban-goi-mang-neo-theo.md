@@ -1,0 +1,86 @@
+# P-A86 · Lấy bản gói cho một Chương thì các chỗ nối trong gói đi theo
+
+- **Tạo lúc** 2026-12-29 10:20 (UTC+07:00)
+- **Ảnh hưởng đến** tên đã nối hồ sơ Wiki, cảnh, ghi chú khi nhập gói.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 7 của mô phỏng [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): hiện chọn Lấy cho Chương đã sửa ở máy thì N1 chỉ nhận chữ, còn neo của gói bị bỏ. **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`.
+
+- **Làn** A · **Bước** Đợt 5 (nhập gói) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md), [P-A79](P-A79-neo-khi-chu-trich-lap.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**8 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A86`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 681–701 | 681–701 | 67 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1168–1207 | 1168–1207 | 115 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 124–190 | 124–190 | 341 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 129–138 | 129–138 | 56 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–62 | 45–62 | 142 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–175 | 60–175 | 333 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 54–140 | 54–140 | 243 |
+| 8 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 33–63 | 33–63 | 169 |
+
+## Mục tiêu
+
+Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác giả đã nối tám tên với hồ sơ Wiki. Nhập gói, chọn **Lấy bản gói** cho Chương 12: chữ theo gói, và cả tám tên vẫn nối đúng, không phải xác nhận lại.
+
+## Bất biến
+
+1. **Neo của gói trỏ đúng chữ của gói.** Sau khi Lấy, mỗi neo của gói nằm ở revision vừa tạo, cùng vị trí như trong gói.
+2. **Neo chỉ có ở máy không mất.** Dò lại trên chữ mới đúng luật của lượt lưu (17 §6.1): còn chắc chắn thì gắn lại; mơ hồ hay mất thì giữ lần gắn cũ và mở việc «Cần gắn lại».
+3. **Neo có ở cả hai bên** thì theo gói, thêm lần gắn mới; lần gắn cũ của máy còn nguyên vì là lịch sử.
+4. **Bản ghi của mô-đun trỏ đúng lần gắn.** Số lần gắn trong gói khác ở máy thì N1 đổi số theo chỗ codec khai ở `anchor_bindings`, trước khi đưa cho codec. Codec không phải sửa.
+5. Giữ, Sao chép, phục hồi, nhập vào kho trống không đổi hành vi.
+6. Cả lượt trong giao dịch của N1; ngắt rồi chạy tiếp không thêm lần gắn hay việc thừa.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | tám liên kết nạp đủ, không có `keep_local` |
+| 2 | Máy có ba tên nối mà gói không có; chữ của hai tên còn trong bản gói, một tên đã bị xóa | hai neo gắn lại, một việc «Cần gắn lại» |
+| 3 | Cùng neo ở hai bên, máy ở lần gắn 3, gói ở lần gắn 2 | lần gắn 4 theo gói; bản ghi của gói trỏ 4; lần 1 đến 3 của máy còn |
+| 4 | Cảnh neo vào Chương 12: Lấy cả cảnh lẫn Chương; Lấy Chương, Giữ cảnh | cảnh theo gói, đúng chỗ; cảnh của máy được dò lại |
+| 5 | Ghi chú của gói gắn vào Chương 12 | ghi chú vào kho, đúng chỗ |
+| 6 | Giữ Chương 12 (hồi quy) | như nay |
+| 7 | Chữ trích lặp hai lần trong một đoạn | theo luật của P-A79 |
+| 8 | Ngắt sau lô của Chương rồi chạy tiếp; nhập lại cùng gói lần nữa | không thêm lần gắn, không thêm việc |
+| 9 | Bản ghi trong gói trỏ một lần gắn cũ, không phải lần hiện hành | nêu cách xử lý ở kế hoạch; không vỡ khóa ngoại |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n1_vault/import/` và bộ thử; `crates/lilikan-core/src/foundation/n3_editor/anchor/` chỉ để N1 gọi được phép dò sẵn có (phiếu cho phép). Không migration, không sửa codec của mô-đun; thấy phải sửa thì dừng, nêu ở kế hoạch.
+
+## Hợp đồng
+
+- **Phiên đầu chỉ nộp kế hoạch**: cách nhập neo vào revision do `apply_head` tạo, cách đổi số lần gắn, thứ tự với lô mô-đun, ca 9.
+- Dùng lại phép dò của lượt lưu, không viết luật thứ hai. Chủ của neo (M2, M4…) được báo qua cùng điểm nối như khi lưu.
+- Neo chủ là phần đã tắt tính năng: vẫn mang theo.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; một Chương 500 neo, gói 3.000 Chương.
+- **Ngoài miền:** trộn chữ của hai bản; gói từ bản app mới hơn.
+
+## Tiến độ
+
+- [ ] Kế hoạch
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa trừ ca 6.
+- [ ] Bộ thử nhập gói của N1 và codec của M1, M2, M4 đạt; ca nào của P-K04 đang chờ `keep_local` khi Lấy thì sửa kỳ vọng, nêu ở PR.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi luật dò neo; màn nhập gói.
+
+## Bàn giao
+
+Điền trước khi mở PR.
