@@ -101,7 +101,7 @@
     aria-hidden="true"
   >
     {#if screen === "closed"}
-      <LogoMark size={40} />
+      <LogoMark size={28} />
     {:else}
       !
     {/if}

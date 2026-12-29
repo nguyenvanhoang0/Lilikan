@@ -768,7 +768,7 @@ test("P-E14 replaces the 4a L badge with LogoMark and styles body and link acros
   const badgeBox = await badge.boundingBox();
   const svgBox = await svg.boundingBox();
   expect([badgeBox.width, badgeBox.height]).toEqual([40, 40]);
-  expect([svgBox.width, svgBox.height]).toEqual([40, 40]);
+  expect([svgBox.width, svgBox.height]).toEqual([28, 28]);
 
   for (const { name, theme, colorScheme, soft } of PE14_VAULT_THEMES) {
     await page.emulateMedia({ colorScheme, forcedColors: "none" });

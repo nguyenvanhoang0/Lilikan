@@ -105,14 +105,16 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 | 4 | Sáng `#FBF1DC` / dấu `#8F5409` chữ `#FFF`; Tối `#3A3020` / dấu `#E8C27A` chữ `#19231F`; viền 30 % `--color-warning`; `forced-colors` `1px solid` |
 | 6 | thân `#3A4A42` (Tối `#CBD6CE`); tiêu đề `#20302A`; `.detail` `#58655E` |
 | 7 | đậm `600`, `underline` |
-| 8 | `LogoMark` `40×40` trong ô `40×40`, nền `#233D32`, nét `#F3EFE3` |
+| 8 | `LogoMark` `28×28` trong ô `40×40` (Quyết định TL 29/12), nền `#233D32`, nét `#F3EFE3` |
 | 9 | thân `#3A4A42`; `.secondary` `#58655E` |
 | 10 | đậm `600`, `underline` |
 
 - Kiểm: `pnpm` (`check` 0/0, `lint`, `format:check`, `build` 2,36s); Node 343/343; Playwright `incident`+`catalog`+`basic`+`rail-theme` 67/67, `vault-gate` 38/38; `kiem_tra.py` 2428/0, `kiem_hop_dong.py` 558/0, `check_boundaries.py` 382/0, `check_generated_ts.py` khớp, `check_phieu_doc.py` 331/0, `cargo fmt --check` đạt. Chờ CI xanh và **Người kiểm** Windows.
-- Còn mở: ảnh trước/sau 1.440 px đã chụp, xem cục bộ (không commit theo phiếu; `gh` không đính ảnh nhị phân trực tiếp). Chờ TL cập nhật sổ nợ hình.
-- Tiêu hao: 1 phiên (môi trường tự động không hiện % hạn mức).
-**Câu hỏi cho TL / chủ dự án:**
-1. Viền nút phụ dòng 2–3 dùng `--color-line` (`rgba(32,48,42,0.16)`, tương phản ~1,3:1 trên trắng) theo đúng dòng 2 sổ nợ hình và `Button.svelte`; giữ nguyên hay tách phiếu tăng tương phản?
-2. Dòng 3 dùng `--font-size-secondary` (`12.5px`) và `--space-4` (`16px`, vừa một dòng ở 520×240); dòng 8 giữ ô `40×40` quanh `LogoMark` `40×40` (khớp `vault-gate.spec.js:389,685`). Chốt giữ hay chỉnh?
-
+- **Sửa sau duyệt vòng 1** (Quyết định TL 29/12):
+  1. Logo màn 4a 28 px, ô giữ 40 px. Ca `P-E14 replaces the 4a L badge…` đỏ trên mã cũ (40 thay vì 28), xanh sau sửa.
+  2. Ca 360 × 240: đi bằng Tab, mỗi nút cuối nhận tiêu điểm phải nằm trọn trong 240 px. Là ca hồi quy, mã cũ đã đạt; cố ý ghim trang không cho cuộn thì đỏ 2/2 (250 và 254 px).
+  3. Viền nút phụ giữ `--color-line`; tăng tương phản ở P-E55.
+  4. Kiểm đủ trên Linux: Playwright 1501/1501, Node 414/414, `pnpm` bốn lệnh, `fmt`, `clippy`, SQLite, hợp đồng, `tools/check_*.py` đạt. `cargo test` 3.212 đạt; ba ca `p_c13_*` chỉ đọc đỏ vì chạy bằng root, đạt khi chạy bằng người dùng thường.
+- Còn mở: **Người kiểm** Windows. TL sửa số «40 px» ở Đã chốt và sổ nợ hình khi đóng. Ảnh trước, sau: TL miễn.
+- Tiêu hao: 2 phiên (môi trường tự động không hiện % hạn mức).
+- Câu hỏi: không còn.

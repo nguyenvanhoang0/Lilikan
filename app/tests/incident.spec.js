@@ -737,5 +737,20 @@ for (const [kind, query, secondaryLabel, hasLogs] of [
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(360);
     }
+
+    // Trang cao hơn 240 px: đi bằng Tab như tác giả, nút nhận tiêu điểm phải cuộn hẳn vào khung nhìn.
+    await page.evaluate(() => {
+      document.activeElement?.blur();
+      globalThis.scrollTo(0, 0);
+    });
+    await page.locator(".frame .close").focus();
+    for (const button of await page.locator("footer button").all()) {
+      await page.keyboard.press("Tab");
+      await expect(button).toBeFocused();
+      const box = await button.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(240);
+    }
   });
 }
