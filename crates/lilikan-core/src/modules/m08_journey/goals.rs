@@ -450,7 +450,7 @@ fn validate_target(target: f64) -> Result<(), AppError> {
     Ok(())
 }
 
-fn invalid(field: &str) -> AppError {
+pub(super) fn invalid(field: &str) -> AppError {
     let mut error = AppError::new("input.invalid");
     error.fields = Some(vec![FieldError {
         field: field.to_owned(),

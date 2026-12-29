@@ -245,3 +245,16 @@ pub(crate) fn jour_goal_pin_sort(
     let session = state.session()?;
     commands::jour_goal_pin_sort(&Journey::new(&session.vault, session.library_id()?), req)
 }
+
+#[tauri::command]
+pub(crate) fn jour_output_get(
+    state: State<'_, AppState>,
+    req: JourOutputGetReq,
+) -> Result<JourOutputGetRes, AppError> {
+    let session = state.session()?;
+    commands::jour_output_get(
+        &Journey::new(&session.vault, session.library_id()?),
+        req,
+        utc_now_ms()?,
+    )
+}

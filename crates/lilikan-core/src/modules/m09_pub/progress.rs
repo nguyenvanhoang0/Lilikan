@@ -10,7 +10,8 @@ use crate::{
         n1_vault::storage::{DbFile, Vault},
         n2_library::{
             LibProgressConfirmReq, LibProgressConfirmRes, LibProgressRevokeReq,
-            LibProgressRevokeRes, confirm_once, progress_scope, revoke_progress,
+            LibProgressRevokeRes, LibProgressUndoReq, LibProgressUndoRes, confirm_once,
+            progress_scope, revoke_progress, undo_progress,
         },
     },
 };
@@ -45,20 +46,40 @@ pub fn lib_progress_revoke(
     now: UtcMs,
 ) -> Result<LibProgressRevokeRes, AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        let (scope, stage) = progress_scope(tx, req.progress_id)?;
-        if matches!(stage.as_str(), "ready" | "published") {
-            check_untargeted(
-                tx,
-                scope.context_id,
-                scope.chapter_id,
-                &scope.language_tag,
-                &stage,
-                Some(req.progress_id),
-            )?;
-        }
+        check_withdrawal(tx, req.progress_id)?;
         revoke_progress(tx, req.progress_id, now)?;
         Ok(LibProgressRevokeRes {})
     })
+}
+
+/// Hoàn tác một lần xác nhận và trả hiệu lực cho đúng hàng nó đã thay. Cùng phép kiểm, cùng thứ tự
+/// với [`lib_progress_revoke`]; đã có lần xác nhận mới hơn hoặc đã thu hồi trả `conflict.state`.
+pub fn lib_progress_undo(
+    vault: &Vault,
+    req: LibProgressUndoReq,
+    now: UtcMs,
+) -> Result<LibProgressUndoRes, AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        check_withdrawal(tx, req.progress_id)?;
+        undo_progress(tx, req.progress_id, now)?;
+        Ok(LibProgressUndoRes {})
+    })
+}
+
+/// Mốc đăng chỉ rút lại được khi chưa có dữ liệu đăng dựa vào nó.
+fn check_withdrawal(conn: &Connection, progress_id: Uuid) -> Result<(), AppError> {
+    let (scope, stage) = progress_scope(conn, progress_id)?;
+    if !matches!(stage.as_str(), "ready" | "published") {
+        return Ok(());
+    }
+    check_untargeted(
+        conn,
+        scope.context_id,
+        scope.chapter_id,
+        &scope.language_tag,
+        &stage,
+        Some(progress_id),
+    )
 }
 
 fn check_untargeted(

@@ -69,6 +69,13 @@ impl WikiProvider<Transaction<'_>> for Fixture {
     ) -> Result<Vec<LinkedProfile>, AppError> {
         unreachable!()
     }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
 }
 impl TimelineProvider<Transaction<'_>> for Fixture {
     fn scene_get(&self, _: &Transaction, r: SceneGetRequest) -> Result<SceneGetResult, AppError> {
@@ -288,7 +295,7 @@ fn author_workflow() {
         f.list(Filter {
             closed: Some(false),
             subject: Some(f.dung),
-            chapter: None
+            ..Default::default()
         }),
         [id]
     );

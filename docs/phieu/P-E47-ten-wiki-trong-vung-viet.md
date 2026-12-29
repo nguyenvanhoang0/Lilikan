@@ -2,20 +2,20 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 8 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)
+- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E47`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E47`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 9–56 | 9–56 | 543 |
 | 2 | `app/src/lib/editor/DocEditor.svelte` | dòng 1–90 | 1–90 | 272 |
-| 3 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 766 |
+| 3 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 861 |
 
 ## Mục tiêu
 
@@ -30,7 +30,9 @@ Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con t
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Gạch là lớp hiển thị, không vào nội dung, không vào lịch sử hoàn tác, không ra khi sao chép hay xuất.
 - Giữa hai lượt lưu, gạch dời theo chữ ngay trong khung; sau lưu thì theo lõi.
-- Đã xác nhận và ứng viên khác nhau bằng nét; nhãn đọc rõ cho trình đọc màn hình. Ctrl+K giữ nghĩa Liên kết.
+- Phiếu này chỉ vẽ nét **đã xác nhận**, để sẵn lớp cho nét thứ hai; gạch chấm cho ứng viên ở [P-E48](P-E48-man-duyet-wiki-sau-chuong.md). Hộp Ctrl+K có «+ Tạo hồ sơ», mở trang tạo của [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) với tên là chữ đang bôi; P-E05 chưa gộp thì ẩn, ghi Chỗ lệch.
+- Hai nét khác nhau rõ; nhãn đọc rõ cho trình đọc màn hình. Ctrl+K giữ nghĩa Liên kết.
+- **Tên mất chỗ:** danh sách của Chương có phần riêng cho liên kết đã mất chỗ: chữ cũ, hồ sơ, «Gắn lại vào chữ đang chọn» (`wiki_text_link_relink`) và «Bỏ» (`clear`).
 - Wiki tắt: không gạch, không gọi lệnh.
 - Đang ghép Telex, VNI ở trong tên: không vẽ lại giữa chừng.
 
@@ -48,6 +50,7 @@ Trong Chương 12, «Ông Sáu» đã xác nhận có gạch liền; đưa con t
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu; hoàn tác, làm lại quanh tên.
+- [ ] Sửa ngay trong tên rồi lưu: liên kết sang phần mất chỗ; chọn chữ mới, Gắn lại thì có lại đúng hồ sơ.
 - [ ] Sao chép, xuất Markdown không mang dấu vết.
 - [ ] 500 liên kết: độ trễ gõ không tăng thấy rõ; ghi số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

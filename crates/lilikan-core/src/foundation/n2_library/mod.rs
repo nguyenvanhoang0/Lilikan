@@ -9,6 +9,8 @@ mod archive_commands;
 pub use archive_commands::*;
 mod archive_list;
 pub use archive_list::*;
+mod archive_preview;
+pub use archive_preview::*;
 mod narrative;
 pub use narrative::*;
 mod draft_move;
@@ -32,6 +34,7 @@ mod structure;
 pub(super) mod update;
 mod volume;
 mod volume_lifecycle;
+mod volume_restore_items;
 mod volume_undo;
 
 pub use chapter::*;
@@ -49,7 +52,9 @@ pub use volume_lifecycle::{
     PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation,
     VolumePlacement, invalidate_volume_undo_placement,
 };
-pub use volume_undo::undo_volume_delete;
+pub use volume_undo::{
+    LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes, lib_volume_delete_undo, undo_volume_delete,
+};
 
 #[cfg(test)]
 mod tests;

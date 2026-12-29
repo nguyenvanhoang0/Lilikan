@@ -7,9 +7,10 @@
 use std::collections::{HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sha2::{Digest, Sha256};
+use ts_rs::TS;
 
 use super::{
     Chapter, NarrativeChange, NarrativeChangeHook, NarrativeKind, VolumeLifecycleHook,
@@ -32,7 +33,9 @@ use crate::{
 };
 
 /// Quyển nhận các Chương. `New` mở lại Quyển trống nếu Truyện đã có, `None` đưa ra ngoài Quyển.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "kind", content = "volume_id", rename_all = "snake_case")]
+#[ts(export)]
 pub enum MoveVolume {
     Existing(VolumeId),
     New,
@@ -51,11 +54,78 @@ pub struct MoveChapters {
     pub moves: Vec<(ChapterId, Option<ChapterId>)>,
 }
 
+/// Một bước dời: Chương và Chương đứng ngay sau nó, rỗng thì về cuối mạch.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ChapterMove {
+    pub chapter_id: ChapterId,
+    pub before_chapter_id: Option<ChapterId>,
+}
+
+/// Lệnh dời nhiều Chương trong một lượt. `stamp` là dấu đọc từ `lib_chapter_list` cả Truyện.
+#[derive(Clone, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChaptersMoveReq {
+    pub op_id: OpId,
+    pub story_id: StoryId,
+    pub context_id: ContextId,
+    pub stamp: String,
+    pub volume: MoveVolume,
+    pub moves: Vec<ChapterMove>,
+}
+
 /// Quyển đích và việc lượt này có tạo ra nó không.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct MovedChapters {
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChaptersMoveRes {
     pub volume_id: Option<VolumeId>,
     pub volume_created: bool,
+}
+
+/// Hoàn tác lượt `lib_chapters_move` mang mã `move_op_id`.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChaptersMoveUndoReq {
+    pub op_id: OpId,
+    pub move_op_id: OpId,
+}
+
+/// Mọi Chương của lượt đã về chỗ cũ.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChaptersMoveUndoRes {}
+
+/// Lệnh của [`move_chapters`], cùng lỗi.
+pub fn lib_chapters_move(
+    vault: &Vault,
+    req: LibChaptersMoveReq,
+    now: UtcMs,
+    hooks: &[&dyn NarrativeChangeHook],
+) -> Result<LibChaptersMoveRes, AppError> {
+    let moves = req.moves.iter();
+    let request = MoveChapters {
+        op_id: req.op_id,
+        story_id: req.story_id,
+        context_id: req.context_id,
+        stamp: req.stamp,
+        volume: req.volume,
+        moves: moves
+            .map(|step| (step.chapter_id, step.before_chapter_id))
+            .collect(),
+    };
+    move_chapters(vault, request, now, hooks)
+}
+
+/// Lệnh của [`undo_move_chapters`], cùng lỗi.
+pub fn lib_chapters_move_undo(
+    vault: &Vault,
+    req: LibChaptersMoveUndoReq,
+    now: UtcMs,
+    hooks: &[&dyn NarrativeChangeHook],
+    volume_hooks: &[&dyn VolumeLifecycleHook],
+) -> Result<LibChaptersMoveUndoRes, AppError> {
+    undo_move_chapters(vault, req.op_id, req.move_op_id, now, hooks, volume_hooks)?;
+    Ok(LibChaptersMoveUndoRes {})
 }
 
 /// Dấu thứ tự kể của nhánh. Đổi khi có Chương đổi Quyển, đổi chỗ, thêm hoặc bớt, không đổi
@@ -73,7 +143,7 @@ pub fn move_chapters(
     req: MoveChapters,
     now: UtcMs,
     hooks: &[&dyn NarrativeChangeHook],
-) -> Result<MovedChapters, AppError> {
+) -> Result<LibChaptersMoveRes, AppError> {
     let moved: Vec<_> = req.moves.iter().map(|(chapter, _)| *chapter).collect();
     let unique: HashSet<_> = moved.iter().collect();
     if moved.is_empty() || unique.len() != moved.len() {
@@ -143,7 +213,7 @@ pub fn move_chapters(
             &moved,
             hooks,
         )?;
-        Ok(MovedChapters {
+        Ok(LibChaptersMoveRes {
             volume_id,
             volume_created,
         })
@@ -409,7 +479,7 @@ fn previous_move(
     tx: &Transaction<'_>,
     op_id: OpId,
     fingerprint: &str,
-) -> Result<Option<MovedChapters>, AppError> {
+) -> Result<Option<LibChaptersMoveRes>, AppError> {
     // Chỉ hàng đầu của lượt dời mang `request`, nên mọi lượt loại khác đều cho kết quả sai.
     let previous = tx
         .query_row(
@@ -438,7 +508,7 @@ fn previous_move(
         .map(|id| id.parse().map(VolumeId))
         .transpose()
         .map_err(|_| AppError::new("db.integrity").with_detail("Invalid volume ID in history"))?;
-    Ok(Some(MovedChapters {
+    Ok(Some(LibChaptersMoveRes {
         volume_id,
         volume_created,
     }))
@@ -482,7 +552,7 @@ fn occupied_keys(
     Ok(keys)
 }
 
-fn stamp_of(chapters: &[Chapter]) -> String {
+pub(super) fn stamp_of(chapters: &[Chapter]) -> String {
     let mut hash = Sha256::new();
     for chapter in chapters {
         update_field(&mut hash, &chapter.chapter_id.to_bytes());

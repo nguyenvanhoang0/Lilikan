@@ -20,7 +20,7 @@
   import { toastUndo } from "./labels";
   import {
     addPassageHighlight,
-    highlightPassage,
+    highlightPassages,
     readSelection,
     type TextSelectionInfo,
   } from "./passage-editor";
@@ -37,6 +37,7 @@
   import {
     canWrite,
     neighbourChapter,
+    placedParts,
     sceneName,
     type SceneItem,
   } from "./scenes";
@@ -62,7 +63,7 @@
           ...(place.kind === "chapter"
             ? [
                 t("scene_forms.panel.chapter", {
-                  chapter: place.chapter.chapter_no,
+                  chapter: place.chapter.chapter_no ?? "",
                 }),
               ]
             : []),
@@ -137,13 +138,13 @@
   // Tô lại khi đổi cảnh, và khi editor của Chương khác vừa dựng xong.
   $effect(() => {
     const current = editor();
-    const passage =
+    const passages =
       pickedScene && pickedScene.chapter_id === docKey
-        ? pickedScene.passage
-        : null;
+        ? placedParts(pickedScene)
+        : [];
     if (!current) return;
-    highlightPassage(current, passage);
-    if (passage)
+    highlightPassages(current, passages);
+    if (passages.length > 0)
       current.view.dom
         .querySelector("[data-scene-passage]")
         ?.scrollIntoView({ block: "nearest" });

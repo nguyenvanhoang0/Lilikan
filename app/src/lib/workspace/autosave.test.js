@@ -75,6 +75,62 @@ test("stops after a non-retryable error and keeps the unsaved content", async ()
   assert.equal(autosave.hasUnsaved, true);
 });
 
+// Phiếu P-E26: «Thử lại» trên thanh trạng thái, sau khi vòng lưu đã dừng.
+test("retry sends the failed save again with its op_id, then what was typed since", async () => {
+  const { calls, save } = recordingSave([
+    appError("vault.read_only", false),
+    appError("vault.read_only", false),
+    { revision_id: "r1" },
+    { revision_id: "r2" },
+  ]);
+  const errors = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save,
+    onError: (error) => errors.push(error.code),
+  });
+  autosave.change({ type: "doc", n: 1 });
+  await assert.rejects(autosave.flush("auto"));
+  // Vẫn lỗi: báo lại, chữ còn nguyên, bấm tiếp được.
+  await assert.rejects(autosave.retry());
+  assert.equal(errors.length, 2);
+  assert.equal(autosave.hasUnsaved, true);
+  autosave.change({ type: "doc", n: 2 });
+  assert.equal(await autosave.retry(), "r2");
+  autosave.dispose();
+  assert.equal(calls.length, 4);
+  assert.deepEqual(calls[1], calls[0]);
+  assert.deepEqual(calls[2], calls[0]);
+  assert.notEqual(calls[3].op_id, calls[0].op_id);
+  assert.deepEqual(calls[3].content, { type: "doc", n: 2 });
+  assert.equal(calls[3].expected_rev, "r1");
+  assert.equal(autosave.hasUnsaved, false);
+});
+
+test("retry without new typing saves once, marks included once", async () => {
+  const { calls, save } = recordingSave([
+    appError("vault.read_only", false),
+    { revision_id: "r1" },
+  ]);
+  const sent = [];
+  const autosave = new Autosave({
+    target,
+    paneId: "main",
+    revision: "r0",
+    save,
+    onMarks: (revision, marks) => sent.push([revision, marks.length]),
+  });
+  autosave.change({ type: "doc" }, [mark("insert", 1)]);
+  await assert.rejects(autosave.flush("auto"));
+  assert.equal(await autosave.retry(), "r1");
+  autosave.dispose();
+  assert.equal(calls.length, 2);
+  assert.deepEqual(sent, [["r1", 1]]);
+  assert.equal(autosave.hasUnsaved, false);
+});
+
 test("stops after resending the same op_id gui_lai_toi_da times", async () => {
   // Bridge đổi lỗi IPC thành `internal.bug` (B05-Q8).
   const lost = () => appError("internal.bug", false);

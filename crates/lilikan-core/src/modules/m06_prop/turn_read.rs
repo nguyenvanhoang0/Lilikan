@@ -2,6 +2,9 @@
 use super::*;
 use std::collections::HashMap;
 
+/// Thứ hạng Chương rồi chỉ số đơn vị kể.
+pub(super) type Position = (usize, u64);
+
 /// Thứ tự kể dùng chung cho đọc và cho phép kiểm điểm bắt đầu.
 pub(super) struct NarrativeOrder {
     chapters: HashMap<ChapterId, usize>,
@@ -47,7 +50,7 @@ impl NarrativeOrder {
 
     /// Chương và chỉ số đơn vị kể của cảnh. Trống khi Timeline tắt, cảnh không có trong thứ tự
     /// kể hoặc chưa nằm trong Chương nào.
-    fn placed(&self, scene: Option<Uuid>) -> Option<(ChapterId, u64)> {
+    pub(super) fn placed(&self, scene: Option<Uuid>) -> Option<(ChapterId, u64)> {
         let &(chapter, index) = self.scenes.as_ref()?.get(&scene?)?;
         Some((chapter?, index))
     }
@@ -68,7 +71,7 @@ impl NarrativeOrder {
         &self,
         chapter: Option<ChapterId>,
         scene: Option<Uuid>,
-    ) -> Option<(usize, u64)> {
+    ) -> Option<Position> {
         let (chapter, index) = self.placed(scene).or_else(|| Some((chapter?, 0)))?;
         self.chapters.get(&chapter).map(|&rank| (rank, index))
     }

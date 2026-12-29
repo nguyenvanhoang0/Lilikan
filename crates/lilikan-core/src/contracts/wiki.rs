@@ -5,7 +5,7 @@ pub mod v1 {
     use serde::{Deserialize, Serialize};
     use uuid::Uuid;
 
-    use crate::common::error::AppError;
+    use crate::common::{UtcMs, error::AppError};
 
     /// ID hồ sơ cần đọc, từ 1 đến 500 ID mỗi lô.
     #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -203,6 +203,85 @@ pub mod v1 {
             tx: &Tx,
             request: LinkedProfilesRequest,
         ) -> Result<Vec<LinkedProfile>, AppError>;
+
+        /// Đọc mọi lượt đã đưa một lô ý vào Wiki, hồ sơ đi theo chuyển hướng gộp. Xếp theo ý, giờ
+        /// đưa vào rồi ID lượt. **Không** xét công tắc Wiki: khi tắt, bên đọc vẫn cần biết ý đã
+        /// được đưa vào (09 M2 §2), còn tên hồ sơ thì `profile_get` trả `contract.provider_off`.
+        /// Bên cung cấp kiểm lô 1 đến 500 ID, mọi ý cùng một phạm vi. Sai trả `input.invalid`.
+        /// ID không phải ý và hồ sơ đã xóa vĩnh viễn được bỏ qua.
+        fn idea_adoptions(
+            &self,
+            tx: &Tx,
+            request: IdeaAdoptionsRequest,
+        ) -> Result<Vec<IdeaAdoption>, AppError>;
+    }
+
+    /// Lô ý cần đọc, cùng một phạm vi.
+    #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct IdeaAdoptionsRequest {
+        /// Từ 1 đến 500 ID ý tưởng.
+        pub idea_ids: Vec<Uuid>,
+    }
+
+    /// Một lượt đã đưa ý vào hồ sơ.
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    pub struct IdeaAdoption {
+        /// Ý nguồn.
+        pub idea_id: Uuid,
+        /// ID bản ghi nguồn. Một ý có thể có nhiều lượt vào cùng hồ sơ.
+        pub adoption_id: Uuid,
+        /// ID hồ sơ hiện hành sau khi đi theo chuyển hướng gộp.
+        pub profile_id: Uuid,
+        /// Giờ đưa vào.
+        pub adopted_utc_ms: UtcMs,
+        /// Phần của ý đã đưa vào. Trống là cả ý.
+        pub anchor: Option<AdoptionAnchor>,
+    }
+
+    /// Neo trên bản văn nội dung của ý.
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    pub struct AdoptionAnchor {
+        /// ID neo do N3 giữ.
+        pub anchor_id: Uuid,
+        /// Trạng thái của lần gắn hiện hành.
+        pub attachment: AnchorAttachment,
+        /// Vùng chữ hiện hành. Trống khi neo đã mất chỗ.
+        pub span: Option<AnchorSpan>,
+    }
+
+    /// Trạng thái gắn của neo theo DDL N3.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    #[serde(rename_all = "snake_case")]
+    pub enum AnchorAttachment {
+        /// Đúng chỗ lúc tạo.
+        Exact,
+        /// Đã dời theo chữ.
+        Relinked,
+        /// Gắn lại gần đúng.
+        Fuzzy,
+        /// Mất chỗ.
+        Lost,
+    }
+
+    /// Vùng chữ gồm biên đầu và loại trừ biên cuối.
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    pub struct AnchorSpan {
+        /// Revision có vùng chữ này.
+        pub revision_id: Uuid,
+        /// Biên đầu.
+        pub start: AnchorPoint,
+        /// Biên cuối.
+        pub end: AnchorPoint,
+    }
+
+    /// Một biên trong bản văn.
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    pub struct AnchorPoint {
+        /// ID đoạn.
+        pub paragraph_id: String,
+        /// Số Unicode scalar tính từ đầu đoạn.
+        pub offset: i64,
     }
 
     /// Doc cần đọc trong ảnh chụp dữ liệu của bên gọi.

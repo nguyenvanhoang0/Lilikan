@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** trang Truyện (một liên kết), Thư viện › Timeline; [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (tab Timeline trong Soạn thảo, sau này); [P-B48](P-B48-noi-timeline-canh.md) (cùng lệnh Timeline).
 - **Bản sửa của** Không có. Phiếu nối của [P-B70](P-B70-tab-timeline-va-cot-arc.md); lõi [P-M49](P-M49-luu-tru-arc.md), danh sách ở [P-E01](P-E01-danh-sach-timeline-that.md). Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #1001, chủ dự án đồng ý 16:34: `tl_arc_save` trả phần thật sự thêm và gỡ, ID thành viên khi gửi lại, tên trống, PR cùng tệp.
 
-- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1001 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1001 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B43](P-B43-lenh-tauri-timeline.md), [P-M49](P-M49-luu-tru-arc.md), [P-E01](P-E01-danh-sach-timeline-that.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**20 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E19`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
+**20 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E19`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,16 +20,16 @@
 | 5 | `app/src/lib/features/timeline/register.sample.ts` | dòng 1–13 | 1–13 | 45 |
 | 6 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–73 | 1–73 | 238 |
 | 7 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 25–80 | 25–80 | 236 |
-| 8 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 58–212 | 58–212 | 608 |
-| 9 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 443–494 | 443–494 | 167 |
-| 10 | `src-tauri/src/timeline.rs` | dòng 60–105 | 60–105 | 100 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 58–212 | 58–212 | 589 |
+| 9 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 443–494 | 443–494 | 173 |
+| 10 | `src-tauri/src/timeline.rs` | dòng 60–105 | 60–105 | 99 |
 | 11 | `app/src/lib/features/journey/register.ts` | dòng 1–11 | 1–11 | 30 |
 | 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 370–390 | 370–390 | 34 |
 | 13 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 215–228 | 215–228 | 186 |
 | 14 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | dòng 35–74 | 35–74 | 631 |
 | 15 | `docs/phat-trien/sqlite/workspace/m04_tl/0001_khoi_tao.sql` | dòng 74–97 | 74–97 | 127 |
-| 16 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 368–399 | 368–399 | 123 |
-| 17 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 515–565 | 515–565 | 147 |
+| 16 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 368–399 | 368–399 | 197 |
+| 17 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 515–565 | 515–565 | 143 |
 | 18 | `app/src/lib/features/timeline/ArcDialog.svelte` | dòng 23–120 | 23–120 | 341 |
 | 19 | `app/src/lib/features/timeline/timeline.ts` | dòng 187–209 | 187–209 | 87 |
 | 20 | `app/src/lib/features/scene-forms/TimelineList.svelte` | dòng 43–81 | 43–81 | 163 |
@@ -76,29 +76,31 @@ Trong app thật, tác giả mở «Timeline» từ trang «Mùa gió chướng�
 
 ## Tiến độ
 
-- [ ] Ba lệnh, bộ thử lõi và adapter
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Màn thật, hộp, Hoàn tác
-- [ ] Lối vào, Truyện chưa có Timeline, lỗi còn lại của P-E01
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Ba lệnh, bộ thử lõi và adapter
+- [x] Ca đỏ của giao diện trên cầu mẫu
+- [x] Màn thật, hộp, Hoàn tác
+- [x] Lối vào, Truyện chưa có Timeline, lỗi còn lại của P-E01
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi, tải lại trang giữa các bước.
-- [ ] Truyện chưa có Timeline: thấy Chương; thêm cảnh trước, tạo Arc trước; hết hạn chờ khi tạo Timeline rồi bấm lại: một Timeline.
-- [ ] Arc 200 Chương: một lượt gọi. Một đích không hợp lệ: không có Arc nào được tạo, hộp ở lại.
-- [ ] Tạo Arc 200 Chương hết hạn chờ khi lõi **đã** ghi, gửi lại: một Arc, `added` đủ 200, Hoàn tác đúng. Cùng `op_id` khác tên: `conflict.state`.
-- [ ] Sửa Arc thêm một Chương đã là thành viên rồi Hoàn tác: Chương đó vẫn là thành viên.
-- [ ] Arc có thành viên là cảnh đã viết, cảnh ở Timeline khác, Chương ở Lưu trữ: sửa tên không đụng tới chúng.
-- [ ] Sửa tên cảnh có loại, Arc có màu: loại, màu còn nguyên.
-- [ ] Xóa Arc, Hoàn tác; Hoàn tác sau khi Arc đã được khôi phục ở nơi khác: báo, đọc lại.
-- [ ] Số Chương khớp trang Truyện, kể cả Ngoại truyện và Chương không số.
-- [ ] Timeline độc lập mở từ Thư viện; ID lạ; Timeline tắt; kho chỉ đọc; đọc lỗi rồi Thử lại.
-- [ ] 3.000 Chương: ghi số đo mở màn; mở cột Arc và gõ ở ô tìm không mất ký tự.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Ca của P-B70, P-B71, P-E01, P-M49 đạt; `timeline.spec.js` đổi đường dẫn sang `timeline-sample`, `scene-forms.spec.js` ca mở Timeline nay vào màn thật nên thêm lệnh đọc vào cầu mẫu của ca.
-- [ ] Enter khi đang ghép Telex không gửi hộp; Esc đóng hộp, focus về nút đã mở.
+- [x] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi, tải lại trang giữa các bước.
+- [x] Truyện chưa có Timeline: thấy Chương; thêm cảnh trước, tạo Arc trước; hết hạn chờ khi tạo Timeline rồi bấm lại: một Timeline.
+- [x] Arc 200 Chương: một lượt gọi. Một đích không hợp lệ: không có Arc nào được tạo, hộp ở lại.
+- [x] Tạo Arc 200 Chương hết hạn chờ khi lõi **đã** ghi, gửi lại: một Arc, `added` đủ 200, Hoàn tác đúng. Cùng `op_id` khác tên: `conflict.state`.
+- [x] Sửa Arc thêm một Chương đã là thành viên rồi Hoàn tác: Chương đó vẫn là thành viên.
+- [x] Arc có thành viên là cảnh đã viết, cảnh ở Timeline khác, Chương ở Lưu trữ: sửa tên không đụng tới chúng.
+- [x] Sửa tên cảnh có loại, Arc có màu: loại, màu còn nguyên.
+- [x] Xóa Arc, Hoàn tác; Hoàn tác sau khi Arc đã được khôi phục ở nơi khác: báo, đọc lại.
+- [x] Số Chương khớp trang Truyện, kể cả Ngoại truyện và Chương không số.
+- [x] Timeline độc lập mở từ Thư viện; ID lạ; Timeline tắt; kho chỉ đọc; đọc lỗi rồi Thử lại.
+- [x] 3.000 Chương: ghi số đo mở màn; mở cột Arc và gõ ở ô tìm không mất ký tự.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Ca của P-B70, P-B71, P-E01, P-M49 đạt; `timeline.spec.js` đổi đường dẫn sang `timeline-sample`, `scene-forms.spec.js` ca mở Timeline nay vào màn thật nên thêm lệnh đọc vào cầu mẫu của ca.
+- [x] Enter khi đang ghép Telex không gửi hộp; Esc đóng hộp, focus về nút đã mở.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1041 đã duyệt Đạt, PR ghép #1126 CI xanh.
 - [ ] **Người kiểm:** tạo cảnh, tạo và sửa Arc trên app Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -106,4 +108,36 @@ Tab trong Soạn thảo; cột cảnh cạnh bản văn ([P-B48](P-B48-noi-timel
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đã đọc 20/20** (phiên đầu; phiên này đọc lại các mục giao diện). Đọc thêm: `scene.rs`, `timeline.rs`, `arc.rs` ở `m04_tl` để cầu mẫu trả đúng như lõi; `sample-commands.ts`, `FeatureFrame.svelte`.
+
+**Đã làm.** Màn thật ở `LiveTimeline.svelte`, phần đọc ở `live.ts`, cầu mẫu ở `sample-timelines.ts`. Hàm ghi chờ lõi, hộp ở lại khi lỗi, gửi lại cùng `op_id`; Hoàn tác bằng lệnh ngược. Lối vào ở trang Truyện và Thư viện › Timeline, có nút Quay lại. Lỗi còn lại của P-E01 đã sửa.
+
+**Ca đỏ.** Trên `Timelines.svelte` cũ, ca «a failed reread after creating…» đỏ vì hộp Tạo còn mở. Các ca của màn mới không có mã cũ để chạy đỏ. Hai ca P-B70 về focus sau khi sửa Arc đã đỏ khi hàm ghi thành bất đồng bộ, nay xanh.
+
+**Bộ kiểm.** Đạt fmt, clippy, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py`, ba lệnh `pnpm`, adapter 346, Node 439 (một lượt có một ca đỏ khi máy nặng tải, ba lượt sau đạt; chưa rõ ca nào). Lõi 2.737 đạt, 3 ca `rebuild_faults` đỏ vì chạy bằng root; bằng tài khoản thường đạt 8/8. Playwright 1.507 đạt, 8 ca `scrollbar` đỏ vì config tạm mất đường dẫn Chromium; thêm đường dẫn thì đạt 8/8. Sau khi gộp main (có #971): 457 ca Playwright liên quan đạt, trong đó một ca `structure` đỏ vì Vite chạy từ trước lúc gộp, khởi động lại thì đạt 12/12.
+
+**Số đo** (cầu mẫu, máy đám mây): 3.000 Chương mở màn khoảng 1,4 giây; gõ 17 phím ở ô tìm Arc 0,18 giây, không mất ký tự. Chưa đo trên lõi thật ở Windows.
+
+**Chỗ lệch bản sao**
+
+- Timeline: A25 đặt ở tab Soạn thảo, mã mở thành trang riêng có nút Quay lại, chờ P-B95.
+- Timeline tắt: A25 ẩn lệnh và có nút mở công cụ; mã theo phiếu, vẫn hiện bảng, lệnh ghi mờ, không có nút.
+- Liên kết Timeline ở trang Truyện không có trong bản sao.
+
+**Đổi ở bộ thử có sẵn**
+
+- `live-timelines.spec.js`: tạo xong thì mở màn Timeline, nên ba ca không còn kiểm dòng được tô ở danh sách.
+- `timeline.spec.js`: ca Timeline độc lập mở thẳng `timeline-sample`, không đi qua danh sách.
+- Móc thử của cầu mẫu thêm `replace` (thay hẳn kết quả) và `?chapters=<số>`.
+
+**Câu hỏi cho TL**
+
+- `MAX_SAVE_TARGETS` (3.000) là hằng ở `arc.rs`, vì Phạm vi sửa không có `tham_so_mac_dinh.toml`. Có chuyển vào tham số không?
+- Dải báo Timeline tắt do màn tự vẽ, vì `ViewStateNotice` ngoài Phạm vi sửa. Có gộp vào đó không?
+- Arc vốn trống tên, sửa thành có tên rồi Hoàn tác: lõi từ chối tên trống nên chỉ báo lỗi và đọc lại. Chấp nhận không?
+
+**Còn mở.** Ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-E19.md).
+
+**Tiêu hao.** Hai phiên; phần trăm hạn mức và ngữ cảnh phiên này không đọc được.
+
+**Đóng phiếu (TL, 29/12):** PR #1041 đã gộp vào `main` qua PR ghép #1126. TL trả lời: `MAX_SAVE_TARGETS` để ở `arc.rs`; dải báo tự vẽ giữ nguyên; Arc vốn trống tên mà Hoàn tác bị từ chối thì báo lỗi và đọc lại là được.

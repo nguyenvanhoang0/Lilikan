@@ -80,7 +80,9 @@ test.describe("a new feature folder", () => {
       "Bản thảo · 1",
       "Nhóm dò",
       "Nhóm dò khác",
+      "Wiki",
       "Ý tưởng",
+      "Lưu trữ",
       "Timeline",
     ]);
     await groups(page)
@@ -239,10 +241,12 @@ test("sample views stay out of the Library", async ({ page }) => {
   await page.goto("/#/library");
   await expect(heading(page)).toHaveText("Thư viện");
   await expect(page.getByRole("region", { name: /^Truyện/ })).toBeVisible();
-  // Chỉ có tab của app thật (P-B59, P-B46, P-E01).
+  // Chỉ có tab của app thật (P-B59, P-B47, P-B46, P-E01, P-E20).
   await expect(groups(page).getByRole("tab")).toHaveText([
     "Bản thảo · 1",
+    "Wiki",
     "Ý tưởng",
+    "Lưu trữ",
     "Timeline",
   ]);
 });

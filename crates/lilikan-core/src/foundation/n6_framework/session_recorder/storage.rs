@@ -239,14 +239,18 @@ pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> 
                 scope_id,
             ])?;
             if inserted != 0 {
+                let typed = match key.kind {
+                    TransactionKind::Typing => count.added,
+                    _ => 0,
+                };
                 add_counts(
                     tx,
                     key.day,
                     key.scope,
                     count.added,
                     count.removed,
+                    typed,
                     0,
-                    RULE_VERSION,
                 )?;
             }
         }
@@ -288,7 +292,7 @@ fn write_session(tx: &Transaction<'_>, session: &Session) -> Result<(), AppError
                 .map(|doc| doc.to_bytes()),
         ])?;
     if inserted != 0 && session.usage_id.is_some() {
-        add_counts(tx, session.start.local_day(), scope, 0, 0, 1, RULE_VERSION)?;
+        add_counts(tx, session.start.local_day(), scope, 0, 0, 0, 1)?;
     }
     if let Some(reason) = session.end_reason {
         let changed = tx
@@ -417,22 +421,40 @@ impl Scope {
     }
 }
 
+/// Ngày có hàng `all` trống `words_typed` là ngày đã có số trước migration 0006.
+/// Hàng mới của ngày đó cũng để trống, để mọi phạm vi đếm cùng một cách trọn ngày.
+/// Nơi ghi nhiều phạm vi phải ghi hàng `all` trước.
+fn is_legacy_day(tx: &Transaction<'_>, day: i64) -> Result<bool, AppError> {
+    Ok(tx
+        .prepare_cached(
+            "SELECT EXISTS (
+                 SELECT 1 FROM act_daily_totals
+                 WHERE day = date(?1, 'unixepoch') AND scope_kind = 'all' AND words_typed IS NULL
+             )",
+        )?
+        .query_row([day_seconds(day)], |row| row.get(0))?)
+}
+
 fn add_counts(
     tx: &Transaction<'_>,
     day: i64,
     scope: Scope,
     added: i64,
     removed: i64,
+    typed: i64,
     sessions: i64,
-    rule_version: i64,
 ) -> Result<(), AppError> {
+    let typed = (!is_legacy_day(tx, day)?).then_some(typed);
+    // Hàng đang trống cộng thêm vẫn trống, nên ngày cũ không đổi cách đếm.
     let mut insert = tx.prepare_cached(
         "INSERT INTO act_daily_totals (
-             day, scope_kind, scope_id, words_added, words_removed, sessions, rule_version
-         ) VALUES (date(?1, 'unixepoch'), ?2, ifnull(?3, x''), ?4, ?5, ?6, ?7)
+             day, scope_kind, scope_id, words_added, words_removed, words_typed, sessions,
+             rule_version
+         ) VALUES (date(?1, 'unixepoch'), ?2, ifnull(?3, x''), ?4, ?5, ?6, ?7, ?8)
          ON CONFLICT(day, scope_kind, scope_id) DO UPDATE SET
              words_added = act_daily_totals.words_added + excluded.words_added,
              words_removed = act_daily_totals.words_removed + excluded.words_removed,
+             words_typed = act_daily_totals.words_typed + excluded.words_typed,
              sessions = act_daily_totals.sessions + excluded.sessions",
     )?;
     for scope in scope.with_all() {
@@ -443,8 +465,9 @@ fn add_counts(
             id,
             added,
             removed,
+            typed,
             sessions,
-            rule_version
+            RULE_VERSION
         ])?;
     }
     Ok(())
@@ -503,10 +526,11 @@ impl DailyTime {
         }
         let hist = serde_json::to_string(&hours)
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+        let typed = (!is_legacy_day(tx, day)?).then_some(0_i64);
         tx.prepare_cached(
             "INSERT INTO act_daily_totals (
-                 day, scope_kind, scope_id, active_min, hour_hist, rule_version
-             ) VALUES (date(?1, 'unixepoch'), ?2, ifnull(?3, x''), ?4, ?5, ?6)
+                 day, scope_kind, scope_id, active_min, hour_hist, rule_version, words_typed
+             ) VALUES (date(?1, 'unixepoch'), ?2, ifnull(?3, x''), ?4, ?5, ?6, ?7)
              ON CONFLICT(day, scope_kind, scope_id) DO UPDATE SET
                  active_min = act_daily_totals.active_min + excluded.active_min,
                  hour_hist = excluded.hour_hist",
@@ -517,7 +541,8 @@ impl DailyTime {
             id,
             active_min,
             hist,
-            self.rule_version
+            self.rule_version,
+            typed
         ])?;
         Ok(())
     }

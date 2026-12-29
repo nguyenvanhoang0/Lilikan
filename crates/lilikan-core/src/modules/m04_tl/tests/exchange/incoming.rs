@@ -85,26 +85,86 @@ fn case_03_independent() {
     }
 }
 #[test]
+fn a64_independent_timeline_choices() {
+    let c = Case::new();
+    let p = c.package();
+    let story = c.f.story.0;
+    let mut codecs = CodecRegistry::default();
+    codecs.register(&TimelineCodec).unwrap();
+    for omitted in [None, Some(c.arc), Some(c.scene), Some(story)] {
+        let v = c.restore(&p).unwrap();
+        edit(&v, CHANGE);
+        let preview = vault_import_preview(&v, &p, &codecs, &readers()).unwrap();
+        assert_eq!(preview.items.len(), 3);
+        for id in [c.arc, c.scene, story] {
+            assert!(preview.items.iter().any(|item| item.id == id));
+        }
+        let choices: Vec<_> = preview
+            .items
+            .iter()
+            .filter(|item| Some(item.id) != omitted)
+            .map(|item| (item.id, Keep))
+            .collect();
+        if let Some(id) = omitted {
+            let error = super::round_one::apply(&v, &p, Uuid::new_v4(), &choices).unwrap_err();
+            assert_eq!(error.code, "conflict.state");
+            let detail = if id == story {
+                format!("Child records differ for story {id}")
+            } else {
+                format!("Module record differs for {id}")
+            };
+            assert_eq!(error.detail, Some(detail));
+        } else {
+            run(&v, &p, &choices);
+        }
+    }
+}
+#[test]
 fn case_04_children() {
     let c = Case::new();
     let (part, ..) = c.anchors();
     c.mention(None, None);
     let p = c.package();
-    let v = c.restore(&p).unwrap();
-    edit(
-        &v,
-        "DELETE FROM tl_mentions; UPDATE tl_scene_parts SET scene_part_id=randomblob(16); INSERT INTO tl_scene_parts(context_id,scene_id,scene_part_id,part_order) SELECT context_id,scene_id,randomblob(16),2 FROM tl_scenes",
-    );
-    run(&v, &p, &[(c.scene, Take)]);
-    assert_eq!(n(&v, "tl_scene_parts"), 1);
-    assert_eq!(n(&v, "tl_mentions"), 1);
-    assert_eq!(
-        n(
+    for choice in [Some(Keep), None, Some(Take)] {
+        let v = c.restore(&p).unwrap();
+        edit(
             &v,
-            &format!("tl_scene_parts WHERE scene_part_id=x'{}'", part.simple())
-        ),
-        1
-    );
+            "DELETE FROM tl_mentions; UPDATE tl_scene_parts SET scene_part_id=randomblob(16); INSERT INTO tl_scene_parts(context_id,scene_id,scene_part_id,part_order) SELECT context_id,scene_id,randomblob(16),2 FROM tl_scenes",
+        );
+        // Nghiệm thu P-A64 ca 6.
+        let mut codecs = CodecRegistry::default();
+        codecs.register(&TimelineCodec).unwrap();
+        let preview = vault_import_preview(&v, &p, &codecs, &readers()).unwrap();
+        assert_eq!(preview.items.len(), 1);
+        assert_eq!(preview.items[0].id, c.scene);
+        assert!(preview.items[0].take_incoming_allowed);
+        match choice {
+            None => {
+                let error = super::round_one::apply(&v, &p, Uuid::new_v4(), &[]).unwrap_err();
+                assert_eq!(error.code, "conflict.state");
+                assert_eq!(
+                    error.detail,
+                    Some(format!("Module record differs for {}", c.scene))
+                );
+                continue;
+            }
+            Some(Keep) => {
+                run(&v, &p, &[(c.scene, Keep)]);
+                continue;
+            }
+            _ => {}
+        }
+        run(&v, &p, &[(c.scene, Take)]);
+        assert_eq!(n(&v, "tl_scene_parts"), 1);
+        assert_eq!(n(&v, "tl_mentions"), 1);
+        assert_eq!(
+            n(
+                &v,
+                &format!("tl_scene_parts WHERE scene_part_id=x'{}'", part.simple())
+            ),
+            1
+        );
+    }
 }
 fn link(c: &Case, scene: Uuid) {
     add_arc_member(
@@ -398,4 +458,23 @@ fn case_19_new_arc() {
     }
     run(&v, &c.package(), &[(c.f.story.0, Keep)]);
     assert_eq!(member_count(&v, arc), 2);
+}
+
+// Nghiệm thu P-A64 ca 6: Arc có chủ tự nhận quyết định.
+#[test]
+fn preview_renamed_arc() {
+    let c = Case::new();
+    let p = c.package();
+    let v = c.restore(&p).unwrap();
+    edit(&v, "UPDATE tl_arcs SET title='local'");
+    let mut codecs = CodecRegistry::default();
+    codecs.register(&TimelineCodec).unwrap();
+    let report = vault_import_preview(&v, &p, &codecs, &readers()).unwrap();
+    assert_eq!(report.items.len(), 1);
+    let item = &report.items[0];
+    assert_eq!(item.id, c.arc);
+    assert_eq!(item.kind, "tl_arc");
+    assert!(item.take_incoming_allowed);
+    run(&v, &p, &[(item.id, Keep)]);
+    assert_eq!(n(&v, "tl_arcs WHERE title='local'"), 1);
 }

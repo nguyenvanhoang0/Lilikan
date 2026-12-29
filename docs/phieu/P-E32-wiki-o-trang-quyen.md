@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** trang Quyển, danh sách hồ sơ.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 4 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M87](P-M87-ho-so-wiki-theo-quyen.md), [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) ([P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) đã gộp); **Mở khóa** —
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M87-ho-so-wiki-theo-quyen.md` | dòng 28–60 | 28–60 | 493 |
-| 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–80 | 1–80 | 300 |
+| 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–88 | 1–88 | 315 |
 | 3 | `app/src/lib/features/library/VolumePage.svelte` | dòng 1–60 | 1–60 | 354 |
 | 4 | `docs/thiet-ke/van-ban/B3-Chi-tiet-quyen.md` | dòng 1–37 | 1–37 | 169 |
 
@@ -24,13 +24,14 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/features/wiki-browse/`, `features/wiki-edit/` (ô chọn Quyển), `features/library/VolumePage.svelte` (một lối vào), `app/src/lib/bridge/`, `app/tests/`. Không sửa lõi.
+`app/src/lib/features/wiki-browse/` (danh sách, ô chọn Quyển ở trang `wiki-new` của [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md)), `features/library/VolumePage.svelte` (một lối vào), `app/src/lib/bridge/`, `app/tests/`. Không sửa lõi.
 
 ## Hợp đồng
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Danh sách theo Quyển và nhãn nguồn theo đúng hợp đồng của [P-M87](P-M87-ho-so-wiki-theo-quyen.md); không tự lọc ở giao diện.
-- Ô chọn Quyển mặc định theo nơi mở; đổi Quyển của hồ sơ có sẵn khi lõi có hàm, chưa có thì không hiện.
+- Ô chọn Quyển mặc định theo nơi mở. ⋯ của hồ sơ có «Đổi Quyển…» gọi `wiki_profile_volume_set`; Hoàn tác bằng `previous_volume_id` mà lệnh trả.
+- Quyển tắt Wiki: ẩn lối vào ở trang Quyển, không cho chọn Quyển đó; lõi trả `module.off` thì báo.
 - Quyển vào Lưu trữ: hồ sơ của nó theo luật của [P-M87](P-M87-ho-so-wiki-theo-quyen.md), câu báo nêu rõ.
 
 ## Miền hỗ trợ
@@ -46,6 +47,7 @@
 
 ## Nghiệm thu
 
+- [ ] Đổi Quyển rồi Hoàn tác. Quyển 2 tắt Wiki: không có lối vào, không chọn được.
 - [ ] Đi hết Mục tiêu qua lệnh thật.
 - [ ] Mở từ trang Truyện: thấy đủ hồ sơ mọi Quyển, có nhãn.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

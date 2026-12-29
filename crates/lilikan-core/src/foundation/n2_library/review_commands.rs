@@ -9,8 +9,8 @@ use crate::{
     foundation::n1_vault::storage::{DbFile, Vault},
 };
 use rusqlite::{Connection, params};
-use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use serde::{Deserialize, Serialize, de::IgnoredAny};
+use std::{collections::HashMap, sync::OnceLock};
 use ts_rs::TS;
 use uuid::Uuid;
 
@@ -123,9 +123,44 @@ pub(crate) fn review_titles(
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-fn fill_titles(conn: &Connection, items: &mut [LibReviewItem], sources: &[&dyn ReviewTargetNames]) {
+/// Loại việc bản app này biết, theo mục `[review_item]` của danh mục mã.
+fn is_known_kind(item_kind: &str) -> Result<bool, AppError> {
+    #[derive(Deserialize)]
+    struct Catalog {
+        review_item: HashMap<String, IgnoredAny>,
+    }
+
+    static CATALOG: OnceLock<Result<Catalog, AppError>> = OnceLock::new();
+    let catalog = CATALOG
+        .get_or_init(|| {
+            toml::from_str(include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../docs/phat-trien/sqlite/danh_muc_ma.toml"
+            )))
+            .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))
+        })
+        .as_ref()
+        .map_err(Clone::clone)?;
+    Ok(catalog.review_item.contains_key(item_kind))
+}
+
+/// Chốt tên đích của các việc trước khi trả ra, dùng chung cho đọc danh sách và đánh dấu.
+/// Việc loại lạ để trống tên, kể cả tên N2 đã đọc trong câu lệnh của hàng việc.
+fn fill_titles(
+    conn: &Connection,
+    items: &mut [LibReviewItem],
+    sources: &[&dyn ReviewTargetNames],
+) -> Result<(), AppError> {
+    let mut known = Vec::with_capacity(items.len());
+    for item in items {
+        if is_known_kind(&item.item_kind)? {
+            known.push(item);
+        } else {
+            item.target_title.clear();
+        }
+    }
     for source in sources {
-        let targets: Vec<_> = items
+        let targets: Vec<_> = known
             .iter()
             .filter(|i| {
                 i.target_kind.as_deref() == Some(source.kind()) && i.target_presence != "missing"
@@ -138,7 +173,7 @@ fn fill_titles(conn: &Connection, items: &mut [LibReviewItem], sources: &[&dyn R
         let Ok(names) = source.titles(conn, &targets) else {
             continue;
         };
-        for item in items.iter_mut() {
+        for item in &mut known {
             if item.target_kind.as_deref() == Some(source.kind())
                 && let Some(id) = item.target_id
                 && let Some(title) = names.get(&(item.context_id, id))
@@ -147,6 +182,7 @@ fn fill_titles(conn: &Connection, items: &mut [LibReviewItem], sources: &[&dyn R
             }
         }
     }
+    Ok(())
 }
 
 const VISIBLE: &str = " FROM review_queue q
@@ -252,7 +288,7 @@ pub fn lib_review_list(
         } else {
             None
         };
-        fill_titles(conn, &mut items, sources);
+        fill_titles(conn, &mut items, sources)?;
         Ok(LibReviewListRes {
             items,
             next,
@@ -306,7 +342,7 @@ pub fn lib_review_resolve(
             item.state = req.state;
             item.resolved_utc_ms = resolved;
         }
-        fill_titles(tx, std::slice::from_mut(&mut item), sources);
+        fill_titles(tx, std::slice::from_mut(&mut item), sources)?;
         Ok(LibReviewResolveRes { item })
     })
 }

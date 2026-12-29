@@ -209,6 +209,10 @@
     font-size: var(--font-size-heading);
   }
 
+  #incident-body {
+    color: var(--color-text-soft);
+  }
+
   .detail {
     margin-block-start: var(--space-2);
     color: var(--color-text-muted);
@@ -243,11 +247,14 @@
 
   footer .logs {
     color: var(--color-accent);
+    font-weight: var(--font-weight-strong);
     text-decoration: underline;
   }
 
-  footer .secondary:hover {
+  footer .secondary {
+    padding-inline: var(--space-4);
     border-color: var(--color-line);
+    font-weight: var(--font-weight-strong);
   }
 
   @media (forced-colors: active) {

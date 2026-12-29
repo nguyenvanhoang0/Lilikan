@@ -802,6 +802,20 @@ fn undo_wrong_target() {
         rejected(v, || undo_restore_chapter(v, request(s, r.id), id, 15, &[]));
     }
 }
+// Nghiệm thu P-C33 dòng 8 (P-A63 ca 7): lượt khôi phục có trỏ về lượt lưu trữ của cùng Chương,
+// nên nhận nhầm lượt gốc là hoàn tác được. Ca trên chỉ thử lượt của Chương khác.
+#[test]
+fn undo_refuses_the_original_archive_of_the_same_chapter() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, _, c, _) = setup(v);
+    let archived = request(s, c);
+    archive_chapter(v, archived, 10, &[]).unwrap();
+    restore_chapter(v, request(s, c), false, 11, &[]).unwrap();
+    rejected(v, || {
+        undo_restore_chapter(v, request(s, c), archived.op_id, 12, &[])
+    });
+}
 // Nghiệm thu P-A63 ca 8.
 #[test]
 fn undo_hook() {

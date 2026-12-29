@@ -1,0 +1,190 @@
+//! Danh sách sự kiện kèm thứ tự, vị trí so với truyện, và chỗ giờ trái thứ tự.
+use super::event_order::{OrderGraph, Trail, active_edges};
+use super::events::context_story;
+use super::*;
+use std::collections::{HashMap, HashSet};
+use std::sync::Arc;
+
+/// Một sự kiện đang dùng trong danh sách.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ListedEvent {
+    pub event_id: Uuid,
+    pub title: String,
+    pub summary: Option<String>,
+    /// Phút đầu, trống khi chưa biết giờ.
+    pub start_world_min: Option<f64>,
+    /// Phút cuối, trống khi chưa biết.
+    pub end_world_min: Option<f64>,
+    /// Các cảnh đang dùng kể sự kiện này, theo thứ tự gắn.
+    pub told_in: Vec<Uuid>,
+    /// Quan hệ trực tiếp nhìn từ sự kiện này: `(Before, x)` là sự kiện này trước `x`.
+    pub relations: Vec<(EventOrder, Uuid)>,
+    /// Xảy ra trước mốc truyện bắt đầu hay không, trống khi chưa biết.
+    pub before_story: Option<bool>,
+}
+
+/// Hai sự kiện có giờ trái với thứ tự bắc cầu giữa chúng.
+#[derive(Clone, Debug)]
+pub struct EventConflict {
+    pub left: Uuid,
+    pub right: Uuid,
+    /// `Before`: bên trái phải đứng trước mà giờ đầu không sớm hơn. `Same`: hai bên phải đồng
+    /// thời mà hai khoảng không chạm nhau.
+    pub order: EventOrder,
+    // Các cặp cùng bên trái dùng chung một bộ đường đi: chép riêng từng đường thì danh sách
+    // 1.000 sự kiện ngược thứ tự tốn hàng GB.
+    trail: Arc<Trail>,
+    at: usize,
+}
+
+impl EventConflict {
+    /// Các sự kiện nối hai bên theo thứ tự, kể cả hai đầu.
+    pub fn path(&self) -> Vec<Uuid> {
+        self.trail.path(self.at)
+    }
+}
+
+/// Sự kiện của một ngữ cảnh, không gồm sự kiện ở Lưu trữ.
+#[derive(Clone, Debug)]
+pub struct EventList {
+    /// Có giờ, xếp theo phút đầu.
+    pub timed: Vec<ListedEvent>,
+    /// Chưa có giờ, xếp theo lúc tạo.
+    pub untimed: Vec<ListedEvent>,
+    /// Mọi cặp có giờ trái với thứ tự.
+    pub conflicts: Vec<EventConflict>,
+}
+
+/// Đọc danh sách sự kiện, kể cả khi `tl.world` tắt. Đường bắc cầu bỏ qua sự kiện ở Lưu trữ.
+/// Số câu SQL không phụ thuộc số sự kiện. Trả `notfound.object` khi thiếu ngữ cảnh,
+/// `input.invalid` khi ngữ cảnh không phải ngữ cảnh chính của Truyện.
+pub fn list_events(t: &Connection, context_id: ContextId) -> Result<EventList> {
+    let story = context_story(t, context_id)?;
+    let mut told = scenes(t, context_id)?;
+    let graph = OrderGraph::new(&active_edges(t, context_id, None)?);
+    let mut stmt = t.prepare(
+        "SELECT e.event_id,e.title,e.summary,s.world_min,f.world_min
+         FROM cal_events e
+         JOIN objects o ON o.object_id=e.event_id AND o.lifecycle='active'
+           AND o.presence='present'
+         LEFT JOIN cal_world_lines l ON l.context_id=e.context_id AND l.line_kind='main'
+         LEFT JOIN cal_event_placements p ON p.context_id=e.context_id AND p.event_id=e.event_id
+           AND p.line_id=l.line_id AND p.placement_code='confirmed'
+         LEFT JOIN cal_world_points s ON s.context_id=p.context_id AND s.line_id=p.line_id
+           AND s.point_id=p.start_point_id
+         LEFT JOIN cal_world_points f ON f.context_id=p.context_id AND f.line_id=p.line_id
+           AND f.point_id=p.end_point_id
+         WHERE e.context_id=?
+         ORDER BY s.world_min,o.created_utc_ms,e.event_id",
+    )?;
+    let events = stmt
+        .query_map([context_id.to_bytes()], |r| {
+            let event_id = uuid(r, 0)?;
+            Ok(ListedEvent {
+                event_id,
+                title: r.get(1)?,
+                summary: r.get(2)?,
+                start_world_min: r.get(3)?,
+                end_world_min: r.get(4)?,
+                told_in: told.remove(&event_id).unwrap_or_default(),
+                relations: graph.relations(event_id),
+                before_story: None,
+            })
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    let (mut timed, mut untimed): (Vec<_>, Vec<_>) = events
+        .into_iter()
+        .partition(|e| e.start_world_min.is_some());
+    if let Some(narrator) = origins::narrator(t, story)? {
+        place_in_story(&graph, narrator, &mut timed, &mut untimed);
+    }
+    let conflicts = conflicts(&graph, &timed);
+    Ok(EventList {
+        timed,
+        untimed,
+        conflicts,
+    })
+}
+
+/// Cảnh đang dùng kể từng sự kiện, theo thứ tự gắn.
+pub(super) fn scenes(t: &Connection, context: ContextId) -> Result<HashMap<Uuid, Vec<Uuid>>> {
+    let mut stmt = t.prepare(
+        "SELECT c.event_id,c.scene_id FROM cal_tellings c
+         JOIN objects o ON o.object_id=c.scene_id AND o.lifecycle='active'
+           AND o.presence='present'
+         WHERE c.context_id=? ORDER BY c.rowid",
+    )?;
+    let mut rows = stmt.query([context.to_bytes()])?;
+    let mut told: HashMap<_, Vec<_>> = HashMap::new();
+    while let Some(row) = rows.next()? {
+        told.entry(uuid(row, 0)?).or_default().push(uuid(row, 1)?);
+    }
+    Ok(told)
+}
+
+/// Có giờ thì so giờ đầu của chính nó. Không giờ thì suy theo bắc cầu từ các sự kiện có giờ;
+/// suy ra cả hai chiều hoặc không suy được thì để trống.
+fn place_in_story(
+    graph: &OrderGraph,
+    narrator: f64,
+    timed: &mut [ListedEvent],
+    untimed: &mut [ListedEvent],
+) {
+    for event in timed.iter_mut() {
+        event.before_story = event.start_world_min.map(|start| start < narrator);
+    }
+    let known = |before: bool| {
+        timed
+            .iter()
+            .filter(move |e| e.before_story == Some(before))
+            .map(|e| e.event_id)
+    };
+    let early: HashSet<_> = graph.not_after(known(true)).into_iter().collect();
+    let late: HashSet<_> = graph.not_before(known(false)).into_iter().collect();
+    for event in untimed {
+        let id = &event.event_id;
+        event.before_story = match (early.contains(id), late.contains(id)) {
+            (true, false) => Some(true),
+            (false, true) => Some(false),
+            _ => None,
+        };
+    }
+}
+
+fn conflicts(graph: &OrderGraph, timed: &[ListedEvent]) -> Vec<EventConflict> {
+    let spans: HashMap<_, _> = timed
+        .iter()
+        .filter_map(|e| {
+            let start = e.start_world_min?;
+            Some((e.event_id, (start, e.end_world_min.unwrap_or(start))))
+        })
+        .collect();
+    let mut found = vec![];
+    for left in timed.iter().map(|e| e.event_id) {
+        let trail = Arc::new(graph.trail(left));
+        for (at, visit) in trail.0.iter().enumerate().skip(1) {
+            let right = visit.event;
+            let (Some(a), Some(b)) = (spans.get(&left), spans.get(&right)) else {
+                continue;
+            };
+            let (order, clash) = if visit.ordered {
+                // «Trước» chỉ so giờ đầu: sự kiện dài có thể trùm qua đầu của sự kiện sau.
+                (EventOrder::Before, a.0 >= b.0)
+            } else {
+                // Cặp đồng thời gặp hai lần, mỗi bên một lần.
+                let apart = a.1 < b.0 || b.1 < a.0;
+                (EventOrder::Same, left < right && apart)
+            };
+            if clash {
+                found.push(EventConflict {
+                    left,
+                    right,
+                    order,
+                    trail: Arc::clone(&trail),
+                    at,
+                });
+            }
+        }
+    }
+    found
+}

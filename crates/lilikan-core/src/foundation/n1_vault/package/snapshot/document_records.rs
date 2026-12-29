@@ -52,6 +52,9 @@ pub(super) fn collect_documents(
         ("anchor_revision", "SELECT r.* FROM anchor_revisions r JOIN text_anchors a USING(anchor_id)
                              WHERE a.doc_id IN ids AND a.context_id IN visible ORDER BY anchor_id,binding_no"),
         ("doc_note", "SELECT * FROM doc_notes WHERE doc_id IN ids AND context_id IN visible ORDER BY note_id"),
+        // Dòng của cả Truyện không có Doc, chỉ đi theo ngữ cảnh.
+        ("check_dismissal", "SELECT * FROM check_dismissals WHERE context_id IN visible
+                             AND (doc_id IS NULL OR doc_id IN ids) ORDER BY dismissal_id"),
         ("relation_evidence", "SELECT e.* FROM relation_evidence e JOIN text_anchors a USING(anchor_id)
                                WHERE a.doc_id IN ids AND a.context_id IN visible AND e.context_id IN visible
                                ORDER BY evidence_id"),

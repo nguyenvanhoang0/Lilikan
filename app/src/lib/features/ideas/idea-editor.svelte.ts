@@ -34,6 +34,20 @@ export class IdeaEditor {
       this.composing || !!this.pending || this.text !== this.data.idea.body
     );
   }
+  // Nhận bản vừa đọc lại sau khi ghi nơi dùng hoặc tag. `base` là bản đang mở lúc bắt đầu đọc: đang gõ dở, hoặc
+  // chữ đã tự lưu trong lúc đọc, thì giữ nội dung và mốc của mình để lượt lưu sau không bị `conflict.stale`.
+  adopt(fresh: IdeaGetRes, base: string | null) {
+    const { title, body, revision_id } = this.data.idea;
+    if (this.dirty || revision_id !== base) {
+      this.data = {
+        ...fresh,
+        idea: { ...fresh.idea, title, body, revision_id },
+      };
+      return;
+    }
+    this.data = fresh;
+    this.text = fresh.idea.body;
+  }
   begin() {
     clearTimeout(this.timer);
     this.composing = true;
@@ -93,7 +107,7 @@ export class IdeaEditor {
         this.pending = undefined;
         this.data = {
           ...this.data,
-          idea: { ...idea, body: req.body, revision_id },
+          idea: { ...this.data.idea, body: req.body, revision_id },
         };
         this.refresh();
       } catch (error) {

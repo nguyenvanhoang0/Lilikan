@@ -17,6 +17,7 @@ mod goal_list;
 mod goal_progress;
 mod goals;
 mod milestones;
+mod output;
 mod pins;
 mod sessions;
 
@@ -24,6 +25,7 @@ pub use goal_list::{GoalItem, GoalPin, WaitingTarget};
 pub use goal_progress::{GoalDayProgress, GoalDayStatus, GoalProgress};
 pub use goals::{CreateGoal, GoalMeasure, GoalPeriod, GoalScope, GoalState};
 pub use milestones::{Milestone, MilestonePin, MilestoneScope};
+pub use output::{OutputAmounts, OutputDay, OutputDayStatus, OutputReport, OutputScope};
 pub use sessions::{SessionFilter, SessionNote, SessionTarget, WritingSession};
 
 #[cfg(test)]

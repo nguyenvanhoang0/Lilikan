@@ -2,35 +2,35 @@
 
 - **Tạo lúc** 2026-12-28 09:09 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói của Wiki; xóa, Lưu trữ Quyển; phiếu nối Wiki ở trang Quyển (dự kiến); [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md).
-- **Bản sửa của** Không có. Bước 7B của 15 §4 và 17 §2.4 đòi phần này nhưng chưa phiếu nào nhận (báo cáo rà soát #521, PK-08). Ý tưởng đã có ở [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md). Viết theo lệnh chủ dự án 28/12 09:06. Sửa 28/12 (TL) theo mô phỏng #985 và báo cáo 28/12 09:30, chủ dự án đồng ý 28/12 14:00: tách «Lấy bản gói» sang [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md); ca nào chạy qua lệnh Tauri; mã lỗi khi gói trỏ sai Quyển; các biên của `place_profile`.
+- **Bản sửa của** Không có. Bước 7B của 15 §4 và 17 §2.4 đòi phần này nhưng chưa phiếu nào nhận (báo cáo rà soát #521, PK-08). Ý tưởng đã có ở [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md). Viết theo lệnh chủ dự án 28/12 09:06. Sửa 28/12 (TL) theo mô phỏng #985 và báo cáo 28/12 09:30, chủ dự án đồng ý 28/12 14:00: tách «Lấy bản gói» sang [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md); ca nào chạy qua lệnh Tauri; mã lỗi khi gói trỏ sai Quyển; các biên của `place_profile`. [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 6; [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 4 (TL 29/12).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #985 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) (cùng danh sách hồ sơ); ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-B42](P-B42-lenh-tauri-wiki.md) đã gộp); **Mở khóa** phiếu nối Wiki ở trang Quyển (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #985 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-B42](P-B42-lenh-tauri-wiki.md) đã gộp) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** phiếu nối Wiki ở trang Quyển (dự kiến)
 
 ## Mục lục đọc
 
-**18 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M87`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M87`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 72–82 | 72–82 | 286 |
 | 2 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 184–189 | 184–189 | 27 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 22–160 | 22–160 | 514 |
-| 4 | `crates/lilikan-core/src/modules/m01_idea/tests/m17.rs` | dòng 466–600 | 466–600 | 353 |
+| 4 | `crates/lilikan-core/src/modules/m01_idea/tests/m17.rs` | dòng 467–601 | 467–601 | 353 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 20–107 | 20–107 | 437 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 60–103 | 60–103 | 173 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 88–130 | 88–130 | 113 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 208–285 | 208–285 | 233 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 374–446 | 374–446 | 309 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 61–117 | 61–117 | 243 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 92–134 | 92–134 | 113 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 217–290 | 217–290 | 241 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 391–496 | 391–496 | 421 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 28–169 | 28–169 | 365 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 63–74 | 63–74 | 39 |
-| 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 230–250 | 230–250 | 82 |
+| 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 238–258 | 238–258 | 82 |
 | 13 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/purge.rs` | dòng 80–95 | 80–95 | 105 |
-| 14 | `src-tauri/src/library.rs` | dòng 62–76 | 62–76 | 26 |
-| 15 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 231–271 | 231–271 | 164 |
+| 14 | `src-tauri/src/library.rs` | dòng 68–93 | 68–93 | 64 |
+| 15 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 239–279 | 239–279 | 164 |
 | 16 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 79–126 | 79–126 | 119 |
 | 17 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 296–331 | 296–331 | 99 |
-| 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 195–223 | 195–223 | 95 |
+| 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 225–253 | 225–253 | 95 |
 
 ## Mục tiêu
 
@@ -71,6 +71,8 @@ Hiện bảng `wiki_placements` có từ migration đầu nhưng không mã nào
 | 17 | Sao chép Truyện | bản sao xếp vào Quyển của bản sao; Truyện gốc không đổi |
 | 18 | Gói cũ không có phần chỗ xếp; gói trỏ Quyển không thuộc Truyện | nhập như nay; `io.unreadable`, không ghi dở |
 | 19 | Xóa vĩnh viễn hồ sơ đang ở Quyển | không còn hàng nào (hồi quy) |
+| 20 | Khôi phục Quyển, xếp Chợ Nổi vào, rồi Hoàn tác lượt khôi phục (`vault_archive` với `undo_of_op_id`) | Chợ Nổi về Truyện |
+| 21 | Truyện bật Wiki, Quyển 2 tắt: tạo, đặt vào Quyển 2; gỡ khỏi Quyển 2 | `module.off`, không ghi; gỡ được |
 
 ## Phạm vi sửa
 
@@ -82,14 +84,15 @@ Hiện bảng `wiki_placements` có từ migration đầu nhưng không mã nào
 - **Lệnh mới** `wiki_profile_volume_set` (`mutation`): `Req { op_id, profile_id, volume_id | null }`, `Res { previous_volume_id | null }`, để giao diện Hoàn tác bằng cách đặt lại chỗ cũ.
 - **Tạo ở Quyển:** `WikiProfileCreateReq` thêm `volume_id` tùy chọn; tạo và đặt trong một giao dịch. Vắng thì như nay. Gửi lại cùng `op_id` mà `volume_id` khác chỗ hồ sơ đang ở (kể cả yêu cầu bỏ trống) thì `conflict.state`, không tự dời.
 - **Danh sách:** `WikiProfileListReq` thêm `volume_id` tùy chọn, đi cùng `scope_id` của Truyện; thiếu `scope_id`, Quyển không thuộc Truyện, ở Lưu trữ hay đã xóa thì `input.invalid`. `WikiProfileListItem` thêm `volume_id` (trống khi chưa xếp); nguồn suy từ `volume_id` và `scope_id` đã có của [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md). Lọc trong câu truy vấn, trước khi cắt trang. `wiki.v1` không đổi.
-- **Điểm nối:** `WikiVolumeLifecycle` theo khuôn `IdeaVolumeLifecycle`, `object_kind` là `wiki_profile`, có `holds_items`. Adapter gom ba điểm nối (Timeline, Ý tưởng, Wiki) vào **một** hằng dùng chung cho mọi lệnh Quyển. [P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) không lưu trữ Quyển nên không cần nối.
+- **Điểm nối:** `WikiVolumeLifecycle` theo khuôn `IdeaVolumeLifecycle`, `object_kind` là `wiki_profile`, có `holds_items`. Adapter đã có hằng chung `VOLUME_HOOKS` ở `src-tauri/src/library.rs` ([P-A81](P-A81-hoan-tac-khoi-phuc-quyen.md)), dùng cho cả `lib_volume_delete` lẫn `vault_archive`: thêm `WikiVolumeLifecycle` vào đó. [P-A84](P-A84-diem-noi-chung-cua-lenh.md) sẽ chuyển hằng này sang `module_hooks.rs`, bên gộp sau lấy `main`.
+- **Quyển tắt Wiki** (09 M2 §2 xét công cụ tại nơi đang làm): đặt hồ sơ vào, hoặc tạo hồ sơ ở, một Quyển tắt `wiki.prof` thì `module.off`; gỡ khỏi Quyển đó thì được; danh sách vẫn đọc được.
 - **Codec:** `Details` thêm `placements: [{ context_id, volume_id }]`, `#[serde(default)]`, trống thì không ghi ra, nên gói cũ và gói của kho chưa xếp Quyển giữ nguyên từng byte. Giữ `codec_version` 1. Khi nạp kiểm Quyển và ngữ cảnh thuộc phạm vi sở hữu của hồ sơ như Ý tưởng, nhưng trả `io.unreadable` vì lỗi nằm ở gói (Ý tưởng trả `db.integrity`, không đổi ở phiếu này); không kiểm `context_kind`. So khác và Sao chép đều gồm trường này; đổi ID Quyển, ngữ cảnh theo cách [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đang đổi ID trong bản ghi Wiki.
 - Hàng trỏ hồ sơ đã gộp vẫn giữ và vẫn đi theo gói; danh sách không hiện hồ sơ đã gộp như nay.
 
 ## Miền hỗ trợ
 
 - Trong miền: 3.000 hồ sơ, 50 Quyển mỗi Truyện; MHT-02, MHT-05, MHT-06.
-- Ngoài miền: nhánh phụ; Truyện tắt Wiki mà Quyển bật; hồ sơ Dùng chung gắn riêng một Quyển; tìm toàn kho lọc theo Quyển.
+- Ngoài miền: nhánh phụ; hồ sơ Dùng chung gắn riêng một Quyển; tìm toàn kho lọc theo Quyển.
 
 ## Tiến độ
 
@@ -100,7 +103,7 @@ Hiện bảng `wiki_placements` có từ migration đầu nhưng không mã nào
 
 ## Nghiệm thu
 
-- [ ] Mười chín ca của Bảng ca đạt; ca 15–18 đi qua đường sao lưu, nhập thật của N1. Ca 6, 14, 19 có thể xanh ngay.
+- [ ] Mọi ca của Bảng ca đạt; ca 15–18 đi qua đường sao lưu, nhập thật của N1. Ca 6, 14, 19 có thể xanh ngay.
 - [ ] Ca 11, 12 chạy cả qua `lib_volume_delete`. Ca 10, 13 chạy ở lõi với **cùng** hằng điểm nối mà adapter dùng, vì chưa có lệnh Tauri cho hoàn tác xóa Quyển và hoàn tác gom nhóm.
 - [ ] Bộ thử của P-M17, P-M34, P-M79, P-B42, P-B47 đạt; chỉ thêm trường mới ở chỗ so cả kiểu.
 - [ ] Số câu SQL của danh sách không tăng theo số hồ sơ, số Quyển.

@@ -27,7 +27,7 @@
     const sampleCase = params.get("case");
     if (sampleCase !== null) query.set("case", sampleCase);
     if (focusId !== null) query.set("focus", focusId);
-    open("archive", query);
+    open("archive-sample", query);
   }
 
   function failedChapterId(): string | null {

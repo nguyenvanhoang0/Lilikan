@@ -6,15 +6,26 @@
   import type { DocEditor as DocEditorApi } from "../../editor/create-editor";
   import DocEditor from "../../editor/DocEditor.svelte";
   import { t } from "../../i18n/translate";
-  import type { FeatureViewProps } from "../../shell/registry";
+  import {
+    featureViews,
+    realFeatureViews,
+    type FeatureViewProps,
+  } from "../../shell/registry";
   import { viewState } from "../../shell/view-state";
   import { provideNotesHost } from "./context";
   import { NoteBook } from "./note-book";
   import { keepReadingPlace } from "./reading-place";
+  import { railTools } from "./rail";
   import { SAMPLE_CONTENT, sampleNotes } from "./sample";
   import ToolRail from "./ToolRail.svelte";
 
   let { params }: FeatureViewProps = $props();
+
+  // Màn thật cần nơi đang viết của Soạn thảo, nên ray mẫu chỉ có màn mẫu.
+  const real = realFeatureViews("tool");
+  const tools = railTools(featureViews("tool")).filter(
+    (view) => !real.includes(view),
+  );
 
   const situation = $derived(viewState(params));
   const book = $derived(new NoteBook(sampleNotes(situation)));
@@ -120,6 +131,7 @@
     />
   </div>
   <ToolRail
+    {tools}
     {navSide}
     {params}
     onfootprint={(value: number) => (footprint = value)}

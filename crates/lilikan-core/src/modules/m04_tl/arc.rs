@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use uuid::Uuid;
 
@@ -36,7 +38,7 @@ pub struct Arc {
 }
 
 /// Thành viên Arc chỉ có một đích.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum ArcTarget {
     Scene(Uuid),
     Chapter(ChapterId),
@@ -49,6 +51,37 @@ impl ArcTarget {
             Self::Chapter(id) => (None, Some(id.to_bytes())),
         }
     }
+
+    /// ID thành viên dẫn xuất từ lượt lưu, để lượt gửi lại nhận ra hàng do lượt đầu thêm.
+    fn member_id(self, op_id: OpId) -> Uuid {
+        let id = match self {
+            Self::Scene(id) => id,
+            Self::Chapter(id) => id.0,
+        };
+        Uuid::new_v5(&op_id.0, id.as_bytes())
+    }
+}
+
+/// Số đích tối đa một lượt lưu Arc, tính cả phần thêm và phần gỡ (phiếu P-E19).
+const MAX_SAVE_TARGETS: usize = 3000;
+
+/// Nội dung một lượt lưu Arc: cả tên, màu, phần thêm và phần gỡ.
+#[derive(Clone, Copy, Debug)]
+pub struct ArcChange<'a> {
+    /// Trống là tạo mới, khi đó `op_id` là ID Arc.
+    pub arc_id: Option<Uuid>,
+    pub title: &'a str,
+    pub color: Option<&'a str>,
+    pub add: &'a [ArcTarget],
+    pub remove: &'a [ArcTarget],
+}
+
+/// Phần thật sự đã ghi của một lượt lưu Arc.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ArcSaved {
+    pub arc_id: Uuid,
+    pub added: Vec<ArcTarget>,
+    pub removed: Vec<ArcTarget>,
 }
 
 /// Arc có mặt trong một Quyển, kèm đúng các thành viên thuộc Quyển đó.
@@ -70,16 +103,30 @@ pub fn create_arc(
 ) -> Result<Uuid, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let scope = write_scope(tx, context_id)?;
-        let created = tx.execute(
-            "INSERT INTO tl_arcs (context_id, arc_id, title, color)
-             VALUES (?1, ?2, ?3, ?4) ON CONFLICT(context_id, arc_id) DO NOTHING",
-            params![context_id.to_bytes(), op_id.to_bytes(), title, color],
-        )?;
-        if created == 1 {
-            create_object(tx, op_id.0, ARC_KIND, Some(scope_id(scope)), now)?;
-        }
+        insert_arc(tx, scope, context_id, op_id, title, color, now)?;
         Ok(op_id.0)
     })
+}
+
+/// Trả `false` khi ID đã có trong ngữ cảnh, không ghi gì.
+fn insert_arc(
+    tx: &Transaction<'_>,
+    scope: ScopeTarget,
+    context_id: ContextId,
+    op_id: OpId,
+    title: &str,
+    color: Option<&str>,
+    now: UtcMs,
+) -> Result<bool, AppError> {
+    let created = tx.execute(
+        "INSERT INTO tl_arcs (context_id, arc_id, title, color)
+         VALUES (?1, ?2, ?3, ?4) ON CONFLICT(context_id, arc_id) DO NOTHING",
+        params![context_id.to_bytes(), op_id.to_bytes(), title, color],
+    )? == 1;
+    if created {
+        create_object(tx, op_id.0, ARC_KIND, Some(scope_id(scope)), now)?;
+    }
+    Ok(created)
 }
 
 /// Đổi tên và màu Arc trong ngữ cảnh. Trả `notfound.object` khi thiếu Arc,
@@ -94,12 +141,22 @@ pub fn update_arc(
     vault.write(DbFile::Workspace, |tx| {
         let scope = write_scope(tx, context_id)?;
         require_active_arc(tx, scope, context_id, arc_id)?;
-        tx.execute(
-            "UPDATE tl_arcs SET title = ?3, color = ?4 WHERE context_id = ?1 AND arc_id = ?2",
-            params![context_id.to_bytes(), arc_id.as_bytes(), title, color],
-        )?;
-        Ok(())
+        write_arc(tx, context_id, arc_id, title, color)
     })
+}
+
+fn write_arc(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    arc_id: Uuid,
+    title: &str,
+    color: Option<&str>,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE tl_arcs SET title = ?3, color = ?4 WHERE context_id = ?1 AND arc_id = ?2",
+        params![context_id.to_bytes(), arc_id.as_bytes(), title, color],
+    )?;
+    Ok(())
 }
 
 /// Gắn cảnh hoặc Chương cùng ngữ cảnh, bỏ qua cặp đã có.
@@ -116,34 +173,46 @@ pub fn add_arc_member(
     vault.write(DbFile::Workspace, |tx| {
         let scope = write_scope(tx, context_id)?;
         require_active_arc(tx, scope, context_id, arc_id)?;
-        let (scene, chapter) = target.columns();
-        if !tx
-            .prepare(
-                "SELECT 1 FROM tl_arc_members WHERE context_id = ?1 AND arc_id = ?2
-             AND scene_id IS ?3 AND chapter_id IS ?4",
-            )?
-            .exists(params![
-                context_id.to_bytes(),
-                arc_id.as_bytes(),
-                scene,
-                chapter
-            ])?
-        {
-            require_member_target(tx, context_id, target)?;
-            tx.execute(
-                "INSERT INTO tl_arc_members (member_id, context_id, arc_id, scene_id, chapter_id)
-                 VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![
-                    op_id.to_bytes(),
-                    context_id.to_bytes(),
-                    arc_id.as_bytes(),
-                    scene,
-                    chapter
-                ],
-            )?;
-        }
+        insert_member(tx, context_id, arc_id, op_id.0, target)?;
         Ok(())
     })
+}
+
+/// Trả ID hàng thành viên đang giữ đích. Đích đã là thành viên thì không kiểm lại, vì nó có thể đang ở Lưu trữ.
+fn insert_member(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    arc_id: Uuid,
+    member_id: Uuid,
+    target: ArcTarget,
+) -> Result<Uuid, AppError> {
+    let (scene, chapter) = target.columns();
+    let current = tx
+        .prepare_cached(
+            "SELECT member_id FROM tl_arc_members WHERE context_id = ?1 AND arc_id = ?2
+             AND scene_id IS ?3 AND chapter_id IS ?4",
+        )?
+        .query_row(
+            params![context_id.to_bytes(), arc_id.as_bytes(), scene, chapter],
+            |row| row.get(0),
+        )
+        .optional()?;
+    if let Some(current) = current {
+        return Ok(Uuid::from_bytes(current));
+    }
+    require_member_target(tx, context_id, target)?;
+    tx.prepare_cached(
+        "INSERT INTO tl_arc_members (member_id, context_id, arc_id, scene_id, chapter_id)
+         VALUES (?1, ?2, ?3, ?4, ?5)",
+    )?
+    .execute(params![
+        member_id.as_bytes(),
+        context_id.to_bytes(),
+        arc_id.as_bytes(),
+        scene,
+        chapter
+    ])?;
+    Ok(member_id)
 }
 
 /// Gỡ cặp thành viên khỏi Arc, kể cả sau khi đích vào Lưu trữ.
@@ -158,13 +227,106 @@ pub fn remove_arc_member(
     vault.write(DbFile::Workspace, |tx| {
         let scope = write_scope(tx, context_id)?;
         require_active_arc(tx, scope, context_id, arc_id)?;
-        let (scene, chapter) = target.columns();
-        tx.execute(
+        delete_member(tx, context_id, arc_id, target)?;
+        Ok(())
+    })
+}
+
+/// Trả `false` khi đích không phải thành viên.
+fn delete_member(
+    tx: &Transaction<'_>,
+    context_id: ContextId,
+    arc_id: Uuid,
+    target: ArcTarget,
+) -> Result<bool, AppError> {
+    let (scene, chapter) = target.columns();
+    let deleted = tx
+        .prepare_cached(
             "DELETE FROM tl_arc_members WHERE context_id = ?1 AND arc_id = ?2
              AND scene_id IS ?3 AND chapter_id IS ?4",
-            params![context_id.to_bytes(), arc_id.as_bytes(), scene, chapter],
-        )?;
-        Ok(())
+        )?
+        .execute(params![
+            context_id.to_bytes(),
+            arc_id.as_bytes(),
+            scene,
+            chapter
+        ])?;
+    Ok(deleted > 0)
+}
+
+/// Lưu cả tên, màu, phần thêm và phần gỡ của Arc trong một giao dịch; một đích lỗi thì không ghi gì.
+/// Tạo mới thì `op_id` là ID Arc, gửi lại cùng nội dung trả lại đúng phần đã thêm. Thêm thành viên đã có
+/// và gỡ thành viên không có thì bỏ qua. Trả `input.invalid` khi tên trống, quá số đích, một đích ở cả hai
+/// danh sách hoặc đích không dùng được; `conflict.state` khi gửi lại lượt tạo với tên hoặc màu khác;
+/// `notfound.object` khi thiếu Arc, `notfound.archived` khi Arc ở Lưu trữ, `module.off` khi `tl.lin` tắt.
+pub fn save_arc(
+    vault: &Vault,
+    context_id: ContextId,
+    op_id: OpId,
+    change: ArcChange<'_>,
+    now: UtcMs,
+) -> Result<ArcSaved, AppError> {
+    let ArcChange {
+        title,
+        color,
+        add,
+        remove,
+        ..
+    } = change;
+    if add.len() + remove.len() > MAX_SAVE_TARGETS {
+        return Err(invalid("add"));
+    }
+    let dropped: HashSet<_> = remove.iter().collect();
+    if add.iter().any(|target| dropped.contains(target)) {
+        return Err(invalid("remove"));
+    }
+    let blank = title.trim().is_empty();
+    vault.write(DbFile::Workspace, |tx| {
+        let scope = write_scope(tx, context_id)?;
+        let arc_id = change.arc_id.unwrap_or(op_id.0);
+        let created = change.arc_id.is_none()
+            && !blank
+            && insert_arc(tx, scope, context_id, op_id, title, color, now)?;
+        if !created {
+            if change.arc_id.is_none() && blank {
+                return Err(invalid("title"));
+            }
+            require_active_arc(tx, scope, context_id, arc_id)?;
+            let (old_title, old_color): (String, Option<String>) = tx.query_row(
+                "SELECT title, color FROM tl_arcs WHERE context_id = ?1 AND arc_id = ?2",
+                params![context_id.to_bytes(), arc_id.as_bytes()],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?;
+            if change.arc_id.is_none() {
+                if old_title != title || old_color.as_deref() != color {
+                    return Err(AppError::new("conflict.state"));
+                }
+            } else if blank && !old_title.trim().is_empty() {
+                return Err(invalid("title"));
+            } else {
+                write_arc(tx, context_id, arc_id, title, color)?;
+            }
+        }
+        let mut saved = ArcSaved {
+            arc_id,
+            added: Vec::new(),
+            removed: Vec::new(),
+        };
+        let mut seen = HashSet::new();
+        for &target in add {
+            let member_id = target.member_id(op_id);
+            if seen.insert(target)
+                && insert_member(tx, context_id, arc_id, member_id, target)? == member_id
+            {
+                saved.added.push(target);
+            }
+        }
+        for &target in remove {
+            if delete_member(tx, context_id, arc_id, target)? {
+                saved.removed.push(target);
+            }
+        }
+        Ok(saved)
     })
 }
 
@@ -373,7 +535,7 @@ fn require_member_target(
     let (field, exists) = match target {
         ArcTarget::Scene(scene_id) => (
             "scene_id",
-            conn.prepare(
+            conn.prepare_cached(
                 "SELECT 1 FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
              JOIN contexts c ON c.context_id = s.context_id AND c.scope_id = o.owner_scope_id
              WHERE s.context_id = ?1 AND s.scene_id = ?2 AND o.kind = ?3
@@ -387,7 +549,7 @@ fn require_member_target(
         ),
         ArcTarget::Chapter(chapter_id) => (
             "chapter_id",
-            conn.prepare(
+            conn.prepare_cached(
                 "SELECT 1 FROM chapter_placements p JOIN objects o ON o.object_id = p.chapter_id
              WHERE p.context_id = ?1 AND p.chapter_id = ?2
                AND o.lifecycle = 'active' AND o.presence = 'present'",

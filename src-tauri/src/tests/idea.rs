@@ -2,13 +2,21 @@
 use super::{Harness, op, package_jobs::finish};
 use crate::state::utc_now_ms;
 use lilikan_core::{
-    common::id::{OpId, StoryId},
+    common::id::{ContextId, DocId, OpId, StoryId},
+    foundation::n1_vault::storage::DbFile,
+    foundation::n3_editor::{
+        DocTarget, EdDocOpenReq,
+        anchor::{self, AnchorRange, Attachment, Boundary},
+    },
     foundation::n6_framework::configuration::{
         CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
     },
 };
 use serde_json::{Value, json};
 use uuid::Uuid;
+
+mod review;
+mod uses;
 
 fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
     let root = tempfile::tempdir().unwrap();
@@ -123,6 +131,81 @@ fn update_uses_stored_title_and_latest_revision() {
         "conflict.state"
     );
     assert_eq!(get(&a, &id)["idea"]["body"], "Hai");
+}
+
+// Nghiệm thu P-A80 ca 8: lệnh sửa ý dùng danh sách điểm nối của phiên Soạn thảo đang mở.
+#[test]
+fn update_relinks_anchors_through_the_registered_hooks() {
+    const QUOTE: &str = "Sáu giấu thư.";
+    let (_root, a, s) = setup(ModuleLevel::Adv);
+    let id = create(&a, s, "Lá thư");
+    let update = |body: &str| {
+        let idea = &get(&a, &id)["idea"];
+        a.call(
+            "idea_update",
+            json!({"idea_id":id,"op_id":op(),"expected_rev":idea["revision_id"],
+                "expected_title":idea["title"],"title":idea["title"],"body":body}),
+        )
+    };
+    update(QUOTE);
+    let idea_id: Uuid = serde_json::from_value(id.clone()).unwrap();
+    let session = a.state().session().unwrap();
+    let target = session
+        .vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT c.context_id, i.body_doc_id FROM ideas i, contexts c
+                 WHERE i.idea_id = ?1 AND c.scope_id = ?2 AND c.context_kind = 'main'",
+                [idea_id.as_bytes(), s.as_bytes()],
+                |row| {
+                    Ok(DocTarget {
+                        context_id: ContextId::from_bytes(row.get(0)?),
+                        doc_id: DocId::from_bytes(row.get(1)?),
+                    })
+                },
+            )?)
+        })
+        .unwrap();
+    let opened = session
+        .editor
+        .ed_doc_open(EdDocOpenReq {
+            continue_writing: false,
+            target,
+            pane_id: "main".into(),
+            is_main_pane: false,
+            workspace_key: None,
+        })
+        .unwrap();
+    let paragraph = opened.content["content"][0]["attrs"]["id"]
+        .as_str()
+        .unwrap();
+    let anchor_id = session
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            let boundary = |offset| Boundary {
+                paragraph_id: paragraph.into(),
+                offset,
+            };
+            let range = AnchorRange {
+                revision_id: opened.revision_id,
+                start: boundary(0),
+                end: boundary(QUOTE.chars().count() as i64),
+            };
+            let now = utc_now_ms().unwrap();
+            anchor::create(tx, target, "scene_prose", "m04_tl", &range, now)
+        })
+        .unwrap();
+
+    let saved = update(&format!("Mưa. {QUOTE}"));
+    let moved = session
+        .vault
+        .read(DbFile::Workspace, |db| anchor::read_current(db, anchor_id))
+        .unwrap()
+        .unwrap();
+    assert_eq!(moved.binding_no, 2);
+    assert_eq!(moved.attachment, Attachment::Relinked);
+    assert_eq!(json!(moved.range.revision_id), saved["revision_id"]);
+    assert_eq!((moved.range.start.offset, moved.range.end.offset), (5, 18));
 }
 
 // Nghiệm thu P-B41: dùng sổ bộ chiếu đã gắn lúc mở kho.

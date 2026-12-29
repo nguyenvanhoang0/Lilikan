@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Đối chiếu bản dịch, trang Truyện.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 6, 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E12](P-E12-thuat-ngu-ban-dich.md), [P-B50](P-B50-noi-doi-chieu-ban-dich.md) ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), [P-M74](P-M74-luot-ra-ban-dich.md) đã gộp); **Mở khóa** —
@@ -24,15 +24,20 @@ Tác giả chọn Chuẩn bị chương cho Chương 12, ngôn ngữ đích Anh,
 
 ## Phạm vi sửa
 
-`app/src/lib/features/translation/`, `app/src/lib/bridge/`, `app/tests/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`; `src-tauri/src/translation.rs`. Lõi có sẵn `suggestions`, `preview`, `export`, `open_export`; chỉ sửa khi thiếu dữ liệu cho màn, nêu ở kế hoạch.
+`app/src/lib/features/translation/`, `app/src/lib/bridge/`, `app/tests/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`; `src-tauri/src/translation.rs`. Lõi `m10_tr/` có sẵn `suggestions`, `preview`, `export`, `open_export`; phiếu cho phép thêm hàm liệt kê gói đã xuất, `op_id` cho `export`, dòng đầu tệp, phép so ngôn ngữ, và đổi mã lỗi của `export` từ `input.invalid` thành `conflict.stale` khi thuật ngữ hay hồ sơ đã chọn đổi.
 
 ## Hợp đồng
 
 - Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`, gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
-- Lệnh mới: `tr_context_suggest`, `tr_context_preview`, `tr_context_export`, `tr_context_open`.
+- Lệnh mới: `tr_context_suggest`, `tr_context_preview`, `tr_context_export`, `tr_context_open`, `tr_context_list` (lịch sử theo Chương). `export` nhận `op_id` làm ID gói.
+- Ghi tệp theo đường của `vault_export` (adapter mở hộp chọn chỗ). Ghi lỗi thì gói vẫn ở lịch sử và xuất lại được.
+- Dòng đầu tệp cho người đọc: «Mùa gió chướng · Chương 12 · v2 · ngày xuất»; ID để cuối tệp.
+- Tác giả tự chọn hồ sơ bằng `wiki_profile_find`: gợi ý đọc `wiki_text_links`, tới đợt 5 mới có dữ liệu, nên danh sách gợi ý trống thì ẩn.
+- So ngôn ngữ theo mã gốc: «en-US» khớp «en».
 - Thứ gì đi vào tệp phải thấy ở xem trước; giao diện không tự thêm. Dữ kiện theo mốc tắt thì chỉ xuất phần tác giả chọn đích danh.
+- Xem trước trả danh sách mục đã chọn mà không còn dùng được (hồ sơ vào Lưu trữ), để màn nêu tên, không bỏ lặng lẽ.
 - Wiki tắt vẫn xuất được bản văn và thuật ngữ.
-- Bản xuất cố định theo mốc đã xem trước; Chương đổi sau đó thì lịch sử vẫn mở mốc cũ.
+- Bản xuất cố định theo mốc đã xem trước; Chương đổi giữa xem trước và xuất thì vẫn xuất đúng mốc đã xem, màn báo đã có bản mới hơn. Thuật ngữ hoặc hồ sơ đã chọn đổi thì `conflict.stale`, xem trước lại.
 - **Cần thiết kế:** bản sao chưa có hộp riêng cho bước chọn; dùng khuôn hộp A11, ghi vào nợ hình.
 
 ## Miền hỗ trợ
@@ -49,8 +54,9 @@ Tác giả chọn Chuẩn bị chương cho Chương 12, ngôn ngữ đích Anh,
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu; nội dung tệp khớp từng dòng với xem trước.
-- [ ] Chương đổi giữa xem trước và xuất: `conflict.stale`, xem trước lại.
-- [ ] Hồ sơ đã bỏ không để lại tên hay bí danh trong tệp.
+- [ ] Chương đổi giữa xem trước và xuất: tệp đúng mốc đã xem. Đổi tên một hồ sơ đã chọn: `conflict.stale`.
+- [ ] Hồ sơ đã bỏ không có trong **phần ngữ cảnh** của tệp; tên còn nằm trong chữ của Chương thì màn báo.
+- [ ] Gửi lại lượt xuất: một gói. Ghi tệp lỗi rồi xuất lại từ lịch sử.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 

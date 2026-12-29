@@ -275,7 +275,7 @@ Chung cho mọi cách xem: trục năm và mốc có ở cả hai mức. Ở Cơ
 - Một hệ có thể có **tên gọi theo bối cảnh**: cùng phẩm cấp đan, tông môn gọi “Đan dược n phẩm”, dân gian gọi “Thuốc cấp n”.
 - **Bậc theo mốc**: hồ sơ ở bậc nào từ lúc nào. Chỉ so trong cùng hệ.
 - **Luật nối hai hệ** (họ 12) phải viết ra, ví dụ “Luyện đan sư n phẩm chỉ chế tác được đan tới n phẩm”, “Ngự kiếm cần cảnh giới Trúc Cơ”. Hệ thống không tự suy hai hệ bằng nhau.
-- **Cây kỹ năng**: một gốc chung và các nhánh; kỹ năng thuộc nhánh nào là suy ra từ đường đi từ gốc nhánh. Điều kiện học là quan hệ họ 12 (tất cả / một trong).
+- **Cây kỹ năng**: một hay nhiều gốc; tầng là đường dài nhất từ gốc. Điều kiện học (tất cả / một trong) lưu ở cây, không là loại quan hệ (TL 22/12, [P-M55](../phieu/P-M55-cay-ky-nang.md)). Một kỹ năng đi tới được từ nhiều gốc; cách chia nhánh khi xem thuộc giao diện Nâng cao.
 
 ### 4.6. Suy ra và gợi ý (Nâng cao)
 

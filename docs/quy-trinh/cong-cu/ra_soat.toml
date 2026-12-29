@@ -1,0 +1,416 @@
+# Danh mục cho hai lượt đối chiếu định kỳ (ra-soat-dinh-ky.md). `chon_ra_soat.py` đọc tệp này.
+# [[hinh]]: màn đã dựng của app và bảng thiết kế của nó. Đường dẫn bảng là docs/thiet-ke/bang/<tên>.dc.html, bản chữ ở van-ban/<tên>.md.
+# [[muc_dich]]: việc của tác giả, tài liệu nói mong muốn, bảng thiết kế và mã liên quan.
+
+[[hinh]]
+ma = "thu-vien"
+ten = "Thư viện: kệ Truyện"
+mo = "#/library"
+ma_nguon = ["app/src/lib/features/library"]
+bang = ["B1-Thu-vien", "A0-Trang-tong", "A26-Theo-doi-quanh-Truyen"]
+
+[[hinh]]
+ma = "truyen"
+ten = "Trang Truyện"
+mo = "#/story/00000000-0000-0000-0000-000000000010"
+ma_nguon = ["app/src/lib/features/library", "app/src/lib/features/structure"]
+bang = ["B2-Chi-tiet-truyen", "A21-Cau-truc-Truyen"]
+
+[[hinh]]
+ma = "quyen"
+ten = "Trang Quyển"
+mo = "bấm một Quyển ở trang Truyện"
+ma_nguon = ["app/src/lib/features/library", "app/src/lib/features/structure"]
+bang = ["B3-Chi-tiet-quyen", "A21-Cau-truc-Truyen"]
+
+[[hinh]]
+ma = "soan-thao"
+ten = "Soạn thảo: vùng viết, thanh công cụ, menu"
+mo = "bấm một Chương ở trang Truyện"
+ma_nguon = ["app/src/app/StudioPage.svelte", "app/src/app/DocPane.svelte", "app/src/lib/editor"]
+bang = ["A0-Trang-tong", "T2-Quy-tac-bo-cong-cu", "He-thiet-ke"]
+
+[[hinh]]
+ma = "soan-thao-tab"
+ten = "Soạn thảo: tab và khung"
+mo = "bấm một Chương ở trang Truyện, rồi ＋ tab"
+ma_nguon = ["app/src/lib/features/studio-tabs"]
+bang = ["L3-Quy-tac-bo-cuc", "L2-Studio-nhieu-tab", "A24-Lenh-cua-so-phien-ban"]
+
+[[hinh]]
+ma = "cot-cong-cu"
+ten = "Ray và cột công cụ, cột Timeline"
+mo = "ở Soạn thảo"
+ma_nguon = ["app/src/lib/features/tool-rail", "app/src/lib/features/scene-forms"]
+bang = ["T4-Quy-tac-cot-cong-cu", "T3-Cot-cong-cu", "A25-Timeline-va-thoi-gian"]
+
+[[hinh]]
+ma = "viet-tiep"
+ten = "Viết tiếp và thanh trạng thái"
+mo = "#/library và Soạn thảo"
+ma_nguon = ["app/src/lib/features/resume"]
+bang = ["A24-Lenh-cua-so-phien-ban", "A0-Trang-tong", "A1-1-Nen-tang-chung"]
+
+[[hinh]]
+ma = "khung-app"
+ten = "Thanh điều hướng, dải tiêu đề, khung cửa sổ"
+mo = "#/library"
+ma_nguon = ["app/src/app/Navbar.svelte", "app/src/app/App.svelte"]
+bang = ["A1-1-Nen-tang-chung", "A19-Khung-cua-so-va-su-co", "A29-Logo-Lilikan"]
+
+[[hinh]]
+ma = "su-co"
+ten = "Màn Sự cố và Chưa mở kho"
+mo = "xem app/tests/incident.spec.js, vault-gate.spec.js"
+ma_nguon = ["app/src/app/IncidentWindow.svelte", "app/src/app/IncidentBanner.svelte", "app/src/app/VaultGate.svelte"]
+bang = ["A19-Khung-cua-so-va-su-co"]
+
+[[hinh]]
+ma = "tim-kiem"
+ten = "Tìm kiếm"
+mo = "#/search"
+ma_nguon = ["app/src/lib/features/search"]
+bang = ["B5-Tim-toan-kho", "M06-Tim-kiem"]
+
+[[hinh]]
+ma = "cai-dat"
+ten = "Cài đặt chung"
+mo = "#/settings"
+ma_nguon = ["app/src/lib/features/settings", "app/src/lib/features/settings-general"]
+bang = ["A22-Cong-cu-va-Cai-dat", "P10b-Danh-muc-cai-dat"]
+
+[[hinh]]
+ma = "cai-dat-du-lieu"
+ten = "Cài đặt › Dữ liệu"
+mo = "#/settings/data"
+ma_nguon = ["app/src/lib/features/settings"]
+bang = ["B4-Cai-dat", "P10b-Danh-muc-cai-dat"]
+
+[[hinh]]
+ma = "cai-dat-soan-thao"
+ten = "Cài đặt soạn thảo (mẫu)"
+mo = "#/p/settings-writing"
+ma_nguon = ["app/src/lib/features/settings-writing"]
+bang = ["A22-Cong-cu-va-Cai-dat", "P10b-Danh-muc-cai-dat"]
+
+[[hinh]]
+ma = "y-tuong"
+ten = "Ý tưởng"
+mo = "#/p/ideas"
+ma_nguon = ["app/src/lib/features/ideas"]
+bang = ["A26-Theo-doi-quanh-Truyen", "M03-Y-tuong"]
+
+[[hinh]]
+ma = "ghi-duyet-y"
+ten = "Ghi ý nhanh, Duyệt nhanh (mẫu)"
+mo = "#/p/idea-triage, #/p/idea-quick, #/p/idea-panel"
+ma_nguon = ["app/src/lib/features/idea-capture"]
+bang = ["A26-Theo-doi-quanh-Truyen", "M03b-Duyet-nhanh"]
+
+[[hinh]]
+ma = "wiki-danh-sach"
+ten = "Wiki: danh sách và trang hồ sơ"
+mo = "#/p/wiki"
+ma_nguon = ["app/src/lib/features/wiki-browse"]
+bang = ["A9-Ho-so-Wiki", "A23-Wiki-va-Menh-de"]
+
+[[hinh]]
+ma = "wiki-soan"
+ten = "Wiki: tạo và soạn hồ sơ (mẫu)"
+mo = "#/p/wiki-new, #/p/wiki-edit"
+ma_nguon = ["app/src/lib/features/wiki-edit"]
+bang = ["A15-Soan-Wiki", "A23-Wiki-va-Menh-de"]
+
+[[hinh]]
+ma = "wiki-dung"
+ten = "Wiki: đổi tên, gộp, nơi dùng (mẫu)"
+mo = "#/p/wiki-usage"
+ma_nguon = ["app/src/lib/features/wiki-usage"]
+bang = ["A20-Luu-tru-xoa-khoi-phuc", "F7-Xoa-Quyen-gop-ho-so"]
+
+[[hinh]]
+ma = "timeline"
+ten = "Timeline của Truyện và Arc"
+mo = "#/p/timelines, rồi mở một Timeline"
+ma_nguon = ["app/src/lib/features/timeline", "app/src/lib/features/scene-forms"]
+bang = ["A25-Timeline-va-thoi-gian"]
+
+[[hinh]]
+ma = "lich"
+ten = "Bộ lịch (mẫu)"
+mo = "#/p/calendar"
+ma_nguon = ["app/src/lib/features/calendar"]
+bang = ["A25-Timeline-va-thoi-gian", "A16-Lich-hu-cau"]
+
+[[hinh]]
+ma = "gio-the-gioi"
+ten = "Gắn thời gian, trục thế giới (mẫu)"
+mo = "#/p/world-time"
+ma_nguon = ["app/src/lib/features/world-time"]
+bang = ["A25-Timeline-va-thoi-gian", "A16-Lich-hu-cau", "A17-Thoi-gian-dac-biet"]
+
+[[hinh]]
+ma = "menh-de"
+ten = "Mệnh đề (mẫu)"
+mo = "#/p/propositions"
+ma_nguon = ["app/src/lib/features/propositions"]
+bang = ["A8-Menh-de", "A23-Wiki-va-Menh-de"]
+
+[[hinh]]
+ma = "du-kien-moc"
+ten = "Wiki × Timeline (mẫu)"
+mo = "#/p/facts-timeline"
+ma_nguon = ["app/src/lib/features/facts-timeline"]
+bang = ["A5-Wiki-x-Timeline", "A25-Timeline-va-thoi-gian"]
+
+[[hinh]]
+ma = "phien-ban"
+ten = "Phiên bản và so sánh (mẫu)"
+mo = "#/p/versions, #/p/version-compare"
+ma_nguon = ["app/src/lib/features/versions"]
+bang = ["A24-Lenh-cua-so-phien-ban", "A13-Phien-ban-va-luong-mo"]
+
+[[hinh]]
+ma = "hanh-trinh"
+ten = "Hành trình viết và Mục tiêu"
+mo = "#/p/journey"
+ma_nguon = ["app/src/lib/features/journey"]
+bang = ["A26-Theo-doi-quanh-Truyen", "A27-Muc-tieu-theo-ky", "M08-Hanh-trinh-viet"]
+
+[[hinh]]
+ma = "tien-do"
+ten = "Tiến độ và Ghi lần đăng"
+mo = "#/p/progress-sample"
+ma_nguon = ["app/src/lib/features/progress"]
+bang = ["A26-Theo-doi-quanh-Truyen"]
+
+[[hinh]]
+ma = "can-xu-ly"
+ten = "Cần xử lý"
+mo = "#/p/review-queue-sample"
+ma_nguon = ["app/src/lib/features/review-queue"]
+bang = ["A26-Theo-doi-quanh-Truyen", "A20-Luu-tru-xoa-khoi-phuc"]
+
+[[hinh]]
+ma = "luu-tru"
+ten = "Lưu trữ"
+mo = "#/p/archive"
+ma_nguon = ["app/src/lib/features/archive"]
+bang = ["A20-Luu-tru-xoa-khoi-phuc", "F7-Xoa-Quyen-gop-ho-so"]
+
+[[hinh]]
+ma = "nhap-xuat"
+ten = "Nhập gói, Xuất Markdown"
+mo = "#/p/export-markdown, #/p/import-package"
+ma_nguon = ["app/src/lib/features/transfer"]
+bang = ["B4-Cai-dat", "A11-Cac-dang-cua-so"]
+
+[[hinh]]
+ma = "bo-cong-cu"
+ten = "Bộ công cụ (mẫu)"
+mo = "#/p/toolset"
+ma_nguon = ["app/src/lib/features/toolset"]
+bang = ["A22-Cong-cu-va-Cai-dat", "A10-Bo-cong-cu", "T2-Quy-tac-bo-cong-cu"]
+
+[[hinh]]
+ma = "bang-lenh"
+ten = "Bảng lệnh và Mở nhanh (mẫu)"
+mo = "#/p/command-palette"
+ma_nguon = ["app/src/lib/features/command-palette"]
+bang = ["A24-Lenh-cua-so-phien-ban", "A11-Cac-dang-cua-so"]
+
+[[hinh]]
+ma = "kiem-tra"
+ten = "Kiểm tra trong lúc viết (mẫu)"
+mo = "#/p/writing-checks-page"
+ma_nguon = ["app/src/lib/features/writing-checks"]
+bang = ["A0-Trang-tong", "A22-Cong-cu-va-Cai-dat"]
+
+[[hinh]]
+ma = "doi-chieu"
+ten = "Đối chiếu bản dịch (mẫu)"
+mo = "#/p/translation"
+ma_nguon = ["app/src/lib/features/translation"]
+bang = ["A26-Theo-doi-quanh-Truyen", "M07-Ngon-ngu-doi-chieu", "A28-Thuat-ngu-ban-dich"]
+
+[[hinh]]
+ma = "thanh-phan"
+ten = "Thành phần chung: nút, ô, menu, hộp, bộ chọn"
+mo = "qua các màn trên và app/tests/basic.spec.js"
+ma_nguon = ["app/src/lib/ui"]
+bang = ["He-thiet-ke", "A12-Mau-bo-chon", "A3-Form-thiet-ke-lai", "A11-Cac-dang-cua-so", "Trang-thai"]
+
+[[muc_dich]]
+ma = "bat-dau-viet"
+ten = "Từ lúc mở app tới khi gõ được chữ đầu tiên, kể cả lần đầu dùng"
+tai_lieu = ["docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md", "docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md", "docs/hien-hanh/Lilikan-05-Chi-so-su-dung-va-hieu-nang.md"]
+bang = ["F2-Luong-thao-tac", "B1-Thu-vien", "A19-Khung-cua-so-va-su-co"]
+ma_nguon = ["app/src/lib/features/library", "app/src/app"]
+
+[[muc_dich]]
+ma = "viet-hang-ngay"
+ten = "Mở lại đúng chỗ, viết liền mạch, nhiều tab và khung"
+tai_lieu = ["docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md", "docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-05-Chi-so-su-dung-va-hieu-nang.md"]
+bang = ["A0-Trang-tong", "L3-Quy-tac-bo-cuc", "A24-Lenh-cua-so-phien-ban"]
+ma_nguon = ["app/src/app", "app/src/lib/editor", "app/src/lib/features/studio-tabs", "app/src/lib/features/resume"]
+
+[[muc_dich]]
+ma = "giu-ban-thao"
+ten = "Không mất chữ: tự lưu, sự cố, sao lưu, phục hồi"
+tai_lieu = ["docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md", "docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md", "docs/hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md"]
+bang = ["A19-Khung-cua-so-va-su-co", "B4-Cai-dat"]
+ma_nguon = ["app/src/lib/workspace", "app/src/lib/features/settings", "crates/lilikan-core/src/foundation/n1_vault"]
+
+[[muc_dich]]
+ma = "cau-truc"
+ten = "Truyện, Quyển, Chương, bản thảo: tạo, dời, gom, đánh số"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md", "docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md"]
+bang = ["A21-Cau-truc-Truyen", "F7-Xoa-Quyen-gop-ho-so"]
+ma_nguon = ["app/src/lib/features/structure", "crates/lilikan-core/src/foundation/n2_library"]
+
+[[muc_dich]]
+ma = "y-tuong"
+ten = "Ghi ý không cắt mạch viết, tìm lại và dùng được ý"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md"]
+bang = ["A26-Theo-doi-quanh-Truyen", "M03-Y-tuong", "M03b-Duyet-nhanh"]
+ma_nguon = ["app/src/lib/features/ideas", "app/src/lib/features/idea-capture", "crates/lilikan-core/src/modules/m01_idea"]
+
+[[muc_dich]]
+ma = "ho-so-wiki"
+ten = "Hồ sơ nhân vật, nơi chốn: tra nhanh khi viết, không thành việc nhập liệu"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md", "docs/hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md"]
+bang = ["A9-Ho-so-Wiki", "A15-Soan-Wiki"]
+ma_nguon = ["app/src/lib/features/wiki-browse", "app/src/lib/features/wiki-edit", "crates/lilikan-core/src/modules/m02_wiki"]
+
+[[muc_dich]]
+ma = "ten-trong-ban-van"
+ten = "Nối tên trong bản văn với hồ sơ, duyệt Wiki sau Chương"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md"]
+bang = ["A7-Duyet-Wiki-sau-chuong", "A23-Wiki-va-Menh-de", "A6-Mo-phong-goi-y"]
+ma_nguon = ["crates/lilikan-core/src/modules/m02_wiki"]
+
+[[muc_dich]]
+ma = "quan-he"
+ten = "Quan hệ, gia đình, cấp bậc, kỹ năng"
+tai_lieu = ["docs/hien-hanh/Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md", "docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md"]
+bang = ["A18-Quan-he-Wiki"]
+ma_nguon = ["crates/lilikan-core/src/modules/m03_rel"]
+
+[[muc_dich]]
+ma = "timeline"
+ten = "Cảnh, Arc, thứ tự kể và thứ tự xảy ra"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md"]
+bang = ["A25-Timeline-va-thoi-gian"]
+ma_nguon = ["app/src/lib/features/timeline", "crates/lilikan-core/src/modules/m04_tl"]
+
+[[muc_dich]]
+ma = "lich"
+ten = "Lịch hư cấu và thời gian của thế giới truyện"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md"]
+bang = ["A16-Lich-hu-cau", "A17-Thoi-gian-dac-biet"]
+ma_nguon = ["app/src/lib/features/calendar", "app/src/lib/features/world-time", "crates/lilikan-core/src/modules/m05_cal"]
+
+[[muc_dich]]
+ma = "menh-de"
+ten = "Ai biết gì, ai nói dối, chỗ lộ bí mật"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md"]
+bang = ["A8-Menh-de"]
+ma_nguon = ["app/src/lib/features/propositions", "crates/lilikan-core/src/modules/m06_prop"]
+
+[[muc_dich]]
+ma = "du-kien-theo-moc"
+ten = "Trạng thái đổi theo mốc: tuổi, thương tật, đồ vật"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-02-Thuoc-tinh-va-quan-he-trong-truyen.md"]
+bang = ["A5-Wiki-x-Timeline"]
+ma_nguon = ["app/src/lib/features/facts-timeline", "crates/lilikan-core/src/modules/m07_facts"]
+
+[[muc_dich]]
+ma = "tim-kiem"
+ten = "Tìm lại một chi tiết trong cả bộ truyện"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-05-Chi-so-su-dung-va-hieu-nang.md", "docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md"]
+bang = ["B5-Tim-toan-kho", "M06-Tim-kiem"]
+ma_nguon = ["app/src/lib/features/search", "crates/lilikan-core/src/foundation/n5_search"]
+
+[[muc_dich]]
+ma = "phien-ban"
+ten = "Viết lại mà không sợ mất bản cũ, bản gửi đi và bản đang sửa"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md"]
+bang = ["A13-Phien-ban-va-luong-mo", "A24-Lenh-cua-so-phien-ban"]
+ma_nguon = ["app/src/lib/features/versions", "crates/lilikan-core/src/foundation/n4_versions"]
+
+[[muc_dich]]
+ma = "muc-tieu-hanh-trinh"
+ten = "Mục tiêu, phiên viết, sản lượng: giúp viết đều, không gây áp lực sai"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-05-Chi-so-su-dung-va-hieu-nang.md", "docs/hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md"]
+bang = ["A27-Muc-tieu-theo-ky", "A26-Theo-doi-quanh-Truyen"]
+ma_nguon = ["app/src/lib/features/journey", "crates/lilikan-core/src/modules/m08_journey"]
+
+[[muc_dich]]
+ma = "tien-do-dang"
+ten = "Đăng kỳ, tiến độ từng Chương, bản nào đã đăng ở đâu"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md"]
+bang = ["A26-Theo-doi-quanh-Truyen", "A13-Phien-ban-va-luong-mo"]
+ma_nguon = ["app/src/lib/features/progress"]
+
+[[muc_dich]]
+ma = "ban-dich"
+ten = "Dịch và đối chiếu, thuật ngữ, nhiều ngôn ngữ"
+tai_lieu = ["docs/hien-hanh/Lilikan-04-Da-ngon-ngu-va-doi-chieu-ban-dich.md", "docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md"]
+bang = ["A28-Thuat-ngu-ban-dich", "M07-Ngon-ngu-doi-chieu"]
+ma_nguon = ["app/src/lib/features/translation", "crates/lilikan-core/src/modules/m10_tr"]
+
+[[muc_dich]]
+ma = "bo-cong-cu"
+ten = "Cách viết, gói công cụ, mức Cơ bản và Nâng cao: đúng thứ cần, không ngợp"
+tai_lieu = ["docs/hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md", "docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md"]
+bang = ["A10-Bo-cong-cu", "T2-Quy-tac-bo-cong-cu", "A22-Cong-cu-va-Cai-dat"]
+ma_nguon = ["app/src/lib/features/toolset", "docs/phat-trien/sqlite/danh_muc_ma.toml"]
+
+[[muc_dich]]
+ma = "cai-dat"
+ten = "Cài đặt và mặc định: ít phải chỉnh, chỉnh đúng nơi"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md"]
+bang = ["P10b-Danh-muc-cai-dat", "A22-Cong-cu-va-Cai-dat"]
+ma_nguon = ["app/src/lib/features/settings", "app/src/lib/features/settings-general", "app/src/lib/features/settings-writing"]
+
+[[muc_dich]]
+ma = "nhap-xuat"
+ten = "Đưa truyện vào, mang truyện ra, đổi máy"
+tai_lieu = ["docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md", "docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md", "docs/hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md"]
+bang = ["B4-Cai-dat", "A11-Cac-dang-cua-so"]
+ma_nguon = ["app/src/lib/features/transfer", "crates/lilikan-core/src/foundation/n1_vault"]
+
+[[muc_dich]]
+ma = "luu-tru-xoa"
+ten = "Lưu trữ, xóa, khôi phục: dọn được mà không sợ"
+tai_lieu = ["docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md", "docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md"]
+bang = ["A20-Luu-tru-xoa-khoi-phuc", "F7-Xoa-Quyen-gop-ho-so", "F8-Ca-du-lieu-con-lai"]
+ma_nguon = ["app/src/lib/features/archive"]
+
+[[muc_dich]]
+ma = "can-xu-ly"
+ten = "Cần xử lý: nhắc đúng việc, không thành danh sách nợ"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md"]
+bang = ["A26-Theo-doi-quanh-Truyen"]
+ma_nguon = ["app/src/lib/features/review-queue"]
+
+[[muc_dich]]
+ma = "kiem-tra"
+ten = "Kiểm tra trong lúc viết: giúp mà không chê văn, không ngắt mạch"
+tai_lieu = ["docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md", "docs/hien-hanh/Lilikan-03-Yeu-cau-soan-thao-va-nghiem-thu.md"]
+bang = ["A0-Trang-tong"]
+ma_nguon = ["app/src/lib/features/writing-checks"]
+
+[[muc_dich]]
+ma = "hoc-cach-dung"
+ten = "Tự hiểu app: màn trống, trợ giúp, tên gọi, chỗ tìm chức năng"
+tai_lieu = ["docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md", "docs/hien-hanh/Lilikan-05-Chi-so-su-dung-va-hieu-nang.md", "docs/hien-hanh/Lilikan-Ho-so-sang-tac-va-cau-hinh-chuc-nang-theo-giai-doan.md"]
+bang = ["Trang-thai", "F1-So-do-dieu-huong", "F5-Nhom-viec"]
+ma_nguon = ["app/src/lib/i18n", "app/src/lib/features/settings-general"]
+
+[[muc_dich]]
+ma = "rieng-tu"
+ten = "Chạy ngoại tuyến, dữ liệu ở máy, số đo và chẩn đoán"
+tai_lieu = ["docs/hien-hanh/Lilikan-05-Chi-so-su-dung-va-hieu-nang.md", "docs/hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md", "docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md"]
+bang = ["F9-Thu-vien-chuc-nang", "P10b-Danh-muc-cai-dat"]
+ma_nguon = ["src-tauri/src", "app/src/lib/workspace"]

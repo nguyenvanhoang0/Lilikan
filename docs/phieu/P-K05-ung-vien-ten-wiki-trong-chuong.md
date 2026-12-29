@@ -2,21 +2,24 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Cần xử lý, Duyệt Wiki sau Chương.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144) 29/12. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 7: TL giữ «để sau cả tên trong Chương», không migration.
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1144 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-K14](P-K14-codec-dau-goi-y-va-chuong-da-duyet.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K05`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**7 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K05`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A7-Duyet-Wiki-sau-chuong.md` | dòng 1–80 | 1–80 | 1.103 |
 | 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 176–186 | 176–186 | 179 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 70–225 | 70–225 | 541 |
-| 4 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 766 |
+| 3 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 861 |
+| 4 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 128–148 | 128–148 | 116 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 118–159 | 118–159 | 235 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 342–404 | 342–404 | 247 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 70–117 | 70–117 | 197 |
 
 ## Mục tiêu
 
@@ -27,14 +30,16 @@ Chương 20 nhắc «Lan» bốn lần, «lan can» một lần, «ông hàng x�
 1. Chỉ đọc: tìm không ghi gì.
 2. So tên theo tiếng có dấu, không phân biệt hoa thường; khác dấu không khớp. Ví dụ «Lan» không khớp «Làn».
 3. Tên dài thắng tên ngắn nằm trong nó: «Ông Sáu Đò» không báo thêm «Ông Sáu».
-4. Khớp là một phần của cụm khác (viết thường giữa câu, hoặc liền chữ khác) thì `ambiguous`.
+4. **`ambiguous`** khi: tên có chữ hoa mà bài viết thường («lan can»); tiếng liền sau cũng viết hoa mà không thuộc tên («Lan Anh»); tên một tiếng đứng đầu câu («Lan can đã gỉ»). Tên vốn viết thường («ông hàng xóm») không xét chữ hoa.
 5. Một tên trỏ hai hồ sơ: trả cả hai, không chọn thay.
+6. Chỗ giao với liên kết đã xác nhận thì không trả ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) sẽ từ chối bằng `conflict.state`).
+7. **Không giấu điều đã để sau:** `wiki_candidate_list` luôn trả các mục đó ở phần riêng.
 
 ## Bảng ca
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 1 | Ca ở Mục tiêu; thêm «Lan can đã gỉ.», «Lan Anh» | như Mục tiêu; hai chỗ thêm là `ambiguous` |
 | 2 | Chạy lại sau khi xác nhận hai chỗ | chỉ trả hai chỗ còn lại |
 | 3 | Sửa chữ quanh chỗ đã từ chối, lưu, chạy lại | không hỏi lại |
 | 4 | Hai hồ sơ cùng tên «Sáu» | trả cả hai cho mỗi chỗ |
@@ -42,25 +47,30 @@ Chương 20 nhắc «Lan» bốn lần, «lan can» một lần, «ông hàng x�
 | 6 | Quyết định trên revision cũ | `conflict.stale`, không ghi |
 | 7 | Hồ sơ ở Lưu trữ | không trả |
 | 8 | Tên một chữ cái | không tìm |
-| 9 | Để sau một chỗ, chạy lại; sao lưu, phục hồi | không trả tới khi mở lại từ Cần xử lý; dấu còn |
+| 9 | Để «Lan» lại sau, chạy lại; sau đó xác nhận một chỗ của Lan | Lan ở phần để sau, một việc ở Cần xử lý; dấu gỡ, việc đóng |
+| 10 | Một lượt đủ bốn loại, mục cuối sai | không có hồ sơ mới, liên kết hay dấu nào |
+| 11 | Gửi lại cùng `op_id` có hồ sơ mới trỏ ba chỗ | một hồ sơ, ba liên kết |
+| 12 | Hồ sơ đang để sau vào Lưu trữ; hồ sơ đó bị gộp | việc đóng; việc chuyển sang hồ sơ giữ lại, không nhân đôi |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử; hai lệnh ở `src-tauri/src/wiki.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`. Không migration.
+`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử; hai lệnh ở `src-tauri/src/wiki.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`. `n2_library/review.rs` (một hàm đồng bộ việc `wiki_candidate`, vì chỉ N2 được ghi hàng đợi), `src-tauri/src/main.rs` (phiếu cho phép). Không migration.
 
 ## Hợp đồng
 
+- **Tập tên:** hồ sơ của Truyện và hồ sơ Dùng chung đã có trong Truyện, đúng luật `find_by_name`; chỉ tên `confirmed`; đọc một lượt.
 - `find_candidates(doc, revision)`: theo hồ sơ, mỗi chỗ có vùng, mức chắc (`exact`, `ambiguous`), lý do. Không tự xác nhận.
-- `decide_candidates(...)`: xác nhận, từ chối nhiều chỗ trong một giao dịch qua [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md).
+- `decide_candidates`: `Req` gồm `op_id`, Doc, `expected_rev`, danh sách mục; hồ sơ mới khai một lần, nhiều vùng cùng trỏ tới. ID của từng mục suy bằng UUID v5 từ `op_id` và thứ tự mục; gửi lại giữ nguyên thứ tự. Bốn loại quyết định trong **một** giao dịch: xác nhận, từ chối, để sau, tạo hồ sơ mới rồi xác nhận (vùng chữ do tác giả chọn). Hỏng một mục thì không ghi mục nào. Xác nhận, từ chối đi qua [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md).
 - Lệnh `wiki_candidate_list`, `wiki_candidate_decide`.
-- «Để sau» ghi ở `wiki_suggestion_marks`, Chương đã duyệt tới revision nào ghi ở `wiki_chapter_reviews`; hai bảng đã có, chưa mã nào ghi. Codec M2 phải mang cả hai trước khi có lệnh ghi.
-- Việc `wiki_candidate` ở Cần xử lý chỉ tạo khi tác giả bấm «Để sau», theo khóa gộp sẵn có trong danh mục.
+- **«Để sau» áp cho một hồ sơ trong một Chương,** khóa `cand:<profile_id>` ở `wiki_suggestion_marks`: bảng không giữ neo nên không đánh dấu từng chỗ được. Quyết định mới cho hồ sơ đó gỡ dấu và đóng việc trong cùng giao dịch; «Mở lại» ở Cần xử lý chỉ dẫn tới Chương.
+- Mỗi lượt `decide_candidates` thành công ghi revision vừa duyệt ở `wiki_chapter_reviews`; Doc không phải Chương thì bỏ qua. Hai bảng đi theo gói nhờ [P-K14](P-K14-codec-dau-goi-y-va-chuong-da-duyet.md).
+- Việc `wiki_candidate` ở Cần xử lý chỉ tạo khi lượt ghi có mục «Để sau», theo khóa gộp sẵn có trong danh mục.
 - Tắt Wiki: `module.off`.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-12; Chương 20.000 tiếng, 2.000 tên.
-- **Ngoài miền:** đoán tên chưa có hồ sơ; đại từ; AI.
+- **Ngoài miền:** dấu thanh kiểu cũ và mới («Hoà», «Hòa»): tác giả thêm tên khác; chỉ duyệt lại cảnh đã đổi; đoán tên chưa có hồ sơ; đại từ; AI.
 
 ## Tiến độ
 
@@ -71,7 +81,7 @@ Chương 20 nhắc «Lan» bốn lần, «lan can» một lần, «ông hàng x�
 
 ## Nghiệm thu
 
-- [ ] Đủ 9 ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca, đỏ trước khi sửa.
 - [ ] 20.000 tiếng × 2.000 tên: dưới một giây ở bản phát hành; ghi số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

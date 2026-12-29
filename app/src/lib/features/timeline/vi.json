@@ -43,6 +43,7 @@
   "timeline.archive.scene_confirm": "Xóa cảnh",
   "timeline.archive.scene_lead": "Cảnh vào Lưu trữ, khôi phục được.",
   "timeline.archive.scene_title": "Xóa cảnh «{name}»?",
+  "timeline.back": "Quay lại",
   "timeline.cancel": "Hủy",
   "timeline.chapter": "Chương {chapter} · {title}",
   "timeline.crumb": "Soạn thảo › {story}",

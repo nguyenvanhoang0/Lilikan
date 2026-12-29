@@ -90,6 +90,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 /// Đọc trong cùng giao dịch, kể cả khi mệnh đề đang lưu trữ.
 /// Trả `notfound.object` nếu không có mệnh đề trong ngữ cảnh.
+/// Lượt sau chỗ đóng của mệnh đề nguồn hoặc của mệnh đề đang đọc không tính (P-M91).
 /// Không lưu kết quả, không đi tiếp qua tầng ngụ ý thứ hai.
 pub fn answer_table<'a>(
     tx: &Transaction<'a>,
@@ -97,8 +98,41 @@ pub fn answer_table<'a>(
     ctx: ContextId,
     proposition: Uuid,
 ) -> Result<AnswerTable, AppError> {
-    let (main, others, participants) = load::read(tx, timeline, ctx, proposition)?;
-    Ok(replay(&main, &others, participants))
+    turn_read::start_of(tx, ctx, proposition)?;
+    let map = closings::ClosingMap::load(tx, timeline, ctx)?;
+    let limits = map.limits(tx, ctx)?;
+    Ok(board(tx, ctx, proposition, &map.order, &limits)?.table)
+}
+
+/// Vị trí cuối còn được tính của từng mệnh đề đã đóng (P-M91 Bất biến 6).
+pub(super) type Limits = HashMap<Uuid, turn_read::Position>;
+
+/// Bảng đã cắt theo chỗ đóng, kèm phần mà P-M91 cần để gợi ý và báo trạng thái.
+pub(super) struct Board {
+    pub table: AnswerTable,
+    /// Ô của từng cột sau lượt cuối, có cả khi chưa có lượt nào.
+    pub standing: Vec<Cell>,
+    pub truth: HashSet<Uuid>,
+    /// Lượt của chính mệnh đề đứng sau chỗ đóng, theo thứ tự kể.
+    pub late: Vec<Uuid>,
+}
+
+/// Đọc và chạy lượt một lần. Bên gọi đưa thứ tự kể và chỗ cắt của mọi mệnh đề.
+pub(super) fn board(
+    tx: &Transaction,
+    ctx: ContextId,
+    proposition: Uuid,
+    order: &turn_read::NarrativeOrder,
+    limits: &Limits,
+) -> Result<Board, AppError> {
+    let inputs = load::read(tx, order, limits, ctx, proposition)?;
+    let (table, standing) = replay(&inputs.main, &inputs.others, inputs.people);
+    Ok(Board {
+        table,
+        standing,
+        truth: inputs.main.truth,
+        late: inputs.late,
+    })
 }
 
 type Truth = HashSet<Uuid>;
@@ -109,7 +143,9 @@ struct Script {
 }
 struct Event {
     id: Uuid,
-    position: Option<(usize, u64)>,
+    /// Mệnh đề sở hữu lượt, khác mệnh đề của bảng khi là lượt ngụ ý.
+    source: Uuid,
+    position: Option<turn_read::Position>,
     sort: i64,
     incoming: bool,
     kind: TurnKind,
@@ -286,7 +322,7 @@ fn replay(
     main: &Script,
     others: &HashMap<Uuid, Script>,
     mut people: Vec<TurnSubject>,
-) -> AnswerTable {
+) -> (AnswerTable, Vec<Cell>) {
     // Lượt ngụ ý vào P mang cùng ID với lời gốc ở Q. Đọc ngay trước khi áp dụng
     // lượt đó để lời sau không thể thay đổi chủ ý của lời trước, kể cả vòng Q ↔ P.
     let mut labels = Intent::new();
@@ -320,13 +356,8 @@ fn replay(
         }
     }
     people.push(TurnSubject::Reader);
-    let mut steps = vec![];
-    for (i, e) in main.events.iter().enumerate() {
-        let statements = apply(e, &main.truth, &mut state, Some(&labels));
-        if e.incoming && i + 1 < main.events.len() {
-            continue;
-        }
-        let cells = people
+    let snapshot = |state: &State| -> Vec<Cell> {
+        people
             .iter()
             .map(|who| {
                 state.get(who).map_or(
@@ -337,12 +368,21 @@ fn replay(
                     |x| x.snapshot(&main.truth),
                 )
             })
-            .collect();
+            .collect()
+    };
+    let mut steps = vec![];
+    for (i, e) in main.events.iter().enumerate() {
+        let statements = apply(e, &main.truth, &mut state, Some(&labels));
+        if e.incoming && i + 1 < main.events.len() {
+            continue;
+        }
+        let cells = snapshot(&state);
         steps.push(Step {
             turn_id: (!e.incoming).then_some(e.id),
             statements,
             cells,
         });
     }
-    AnswerTable { people, steps }
+    let standing = snapshot(&state);
+    (AnswerTable { people, steps }, standing)
 }

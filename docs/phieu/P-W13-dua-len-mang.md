@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. **Bản đầu:** chờ tài khoản Cloudflare và tên miền.
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. **Bản đầu:** chờ tài khoản Cloudflare và tên miền. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 7.
 
 - **Làn** W · **Bước** Web đợt 1 (1c) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-W12](P-W12-ra-hoan-thien.md); **Mở khóa** —
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 15–25 | 15–25 | 112 |
-| 2 | `docs/web/README.md` | dòng 29–32 | 29–32 | 106 |
+| 2 | `docs/web/README.md` | dòng 29–33 | 29–33 | 133 |
 
 ## Mục tiêu
 
@@ -22,13 +22,13 @@ Gộp một PR vào nhánh chính của kho web thì trang thật đổi theo tr
 
 ## Phạm vi sửa
 
-Kho `Lilikan-web`. Không sửa kho `Lilikan`. Tài khoản và tên miền do **chủ dự án** giữ.
+Kho web `lilikan-`. Không sửa kho `Lilikan`. Tài khoản và tên miền do **chủ dự án** giữ.
 
 ## Hợp đồng
 
 - Cloudflare Workers dạng tệp tĩnh; mỗi PR có địa chỉ xem thử, không cho máy tìm kiếm lập chỉ mục.
 - Khóa triển khai là bí mật của kho, quyền hẹp nhất; không ghi vào mã hay nhật ký.
-- Đầu trả lời bảo mật: chỉ cho tài nguyên cùng tên miền, chặn nhúng khung, HTTPS bắt buộc.
+- Đầu trả lời bảo mật: chính sách nội dung lấy nguyên của P-W01, thêm chặn nhúng khung và HTTPS bắt buộc; kiểm lại trên địa chỉ xem thử.
 - Tài liệu một trang: cập nhật chữ, mở bản tải mới, quay về bản trước, đổi tên miền.
 - **Đưa lên công khai chỉ khi chủ dự án nói rõ.** Trước đó để ở địa chỉ xem thử.
 

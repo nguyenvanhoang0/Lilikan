@@ -29,7 +29,7 @@ pub struct RanksAt {
     pub uncertain: bool,
 }
 
-pub(super) fn bound(r: &Row, i: usize) -> rusqlite::Result<Bound> {
+pub(in super::super) fn bound(r: &Row, i: usize) -> rusqlite::Result<Bound> {
     Ok(match r.get::<_, String>(i)?.as_str() {
         "chapter" => Bound::Chapter(id(r, i + 1)?),
         "scene" => Bound::Scene(id(r, i + 2)?),
@@ -38,20 +38,20 @@ pub(super) fn bound(r: &Row, i: usize) -> rusqlite::Result<Bound> {
     })
 }
 #[derive(Default)]
-struct Positions {
+pub(in super::super) struct Positions {
     chapters: HashMap<Uuid, u64>,
     scenes: HashMap<Uuid, u64>,
     off: bool,
 }
 impl Positions {
-    fn index(&self, b: &Bound) -> Option<u64> {
+    pub(in super::super) fn index(&self, b: &Bound) -> Option<u64> {
         match b {
             Bound::Chapter(c) => self.chapters.get(c).copied(),
             Bound::Scene(s) => self.scenes.get(s).copied(),
             _ => None,
         }
     }
-    fn at(&self, b: Bound) -> Result<u64, AppError> {
+    pub(in super::super) fn at(&self, b: Bound) -> Result<u64, AppError> {
         match b {
             Bound::Scene(_) if self.off => Err(AppError::new("module.off").with_detail("tl.lin")),
             Bound::Unknown => Err(invalid("unit")),
@@ -60,29 +60,38 @@ impl Positions {
         }
     }
 }
-impl Holding {
-    // Unknown có hiệu lực trước đơn vị 1. Mốc mất vị trí xếp cuối và không có hiệu lực.
-    fn order(&self) -> (u8, u64, bool, Uuid) {
-        // Chỉ phân biệt cảnh và Chương khi cùng có vị trí kể.
-        match (&self.from, self.position) {
-            (Bound::Unknown, _) => (0, 0, false, self.holding_id),
-            (bound, Some(pos)) => (1, pos, matches!(bound, Bound::Scene(_)), self.holding_id),
-            (_, None) => (2, 0, false, self.holding_id),
-        }
+// Unknown có hiệu lực trước đơn vị 1. Mốc mất vị trí xếp cuối và không có hiệu lực.
+// Chỉ phân biệt cảnh và Chương khi cùng có vị trí kể.
+pub(in super::super) fn moment_order(from: &Bound, position: Option<u64>) -> (u8, u64, bool) {
+    match (from, position) {
+        (Bound::Unknown, _) => (0, 0, false),
+        (bound, Some(pos)) => (1, pos, matches!(bound, Bound::Scene(_))),
+        (_, None) => (2, 0, false),
+    }
+}
+/// Hàng đã có hiệu lực ở `limit` chưa. Mốc đã biết mà mất vị trí thì trả None.
+pub(in super::super) fn in_effect(from: &Bound, position: Option<u64>, limit: u64) -> Option<bool> {
+    match position {
+        None if !matches!(from, Bound::Unknown) => None,
+        position => Some(position.is_none_or(|p| p <= limit)),
     }
 }
 fn apply(value: &mut RankAt, row: Holding, limit: u64) {
-    match row.position {
-        None if !matches!(row.from, Bound::Unknown) => value.uncertain = true,
-        Some(p) if p > limit => {}
-        _ => {
+    match in_effect(&row.from, row.position, limit) {
+        None => value.uncertain = true,
+        Some(false) => {}
+        Some(true) => {
             value.holding_id = Some(row.holding_id);
             value.rank_id = row.rank_id;
         }
     }
 }
 impl Ranks<'_, '_> {
-    fn positions(&self, context: Uuid, scope: Uuid) -> Result<Positions, AppError> {
+    pub(in super::super) fn positions(
+        &self,
+        context: Uuid,
+        scope: Uuid,
+    ) -> Result<Positions, AppError> {
         let mut p = Positions::default();
         if self.enabled(scope, false)? {
             let q = NarrativeUnitsRequest {
@@ -155,7 +164,7 @@ ORDER BY p.sort_key,p.chapter_id",
                 },
             )?
             .collect::<Result<Vec<_>, _>>()?;
-        rows.sort_by_key(Holding::order);
+        rows.sort_by_key(|h: &Holding| (moment_order(&h.from, h.position), h.holding_id));
         Ok(rows)
     }
     /// Đọc mọi hệ theo thứ tự kể. Nhánh thiếu trả notfound.object.

@@ -135,6 +135,28 @@ pub fn relink(
     })
 }
 
+/// Ghi lần `relinked` tại vùng mà lượt dò đã thấy đúng chữ trích trong bản vừa lưu.
+/// Không đọc lại Chương để kiểm vùng, vì một lượt lưu có thể dời hàng trăm neo.
+fn relink_found(
+    tx: &Transaction<'_>,
+    anchor_id: Uuid,
+    previous: &AnchorBinding,
+    range: &AnchorRange,
+    now: UtcMs,
+) -> Result<i64, AppError> {
+    with_anchor_write(tx, || {
+        append_binding(
+            tx,
+            anchor_id,
+            previous.target,
+            range,
+            Attachment::Relinked,
+            previous.boundary_excerpt.as_deref(),
+            now,
+        )
+    })
+}
+
 /// Thêm lần `lost` bằng cách giữ nguyên revision, biên và trích đoạn hiện hành.
 /// Khác chủ trả `conflict.state`, neo thiếu trả `notfound.object`.
 pub fn mark_lost(
@@ -176,8 +198,9 @@ fn read(
     anchor_id: Uuid,
     binding_no: Option<i64>,
 ) -> Result<Option<AnchorBinding>, AppError> {
+    // Một lượt lưu đọc và ghi hàng trăm neo bằng cùng câu lệnh, nên giữ câu đã biên dịch.
     let binding = conn
-        .query_row(
+        .prepare_cached(
             "SELECT b.binding_no, a.context_id, a.doc_id, a.anchor_role, a.owner_part,
                     b.revision_id, b.start_paragraph_id, b.start_offset,
                     b.end_paragraph_id, b.end_offset, b.attachment_code, b.boundary_excerpt
@@ -185,44 +208,43 @@ fn read(
              JOIN anchor_revisions b ON b.anchor_id = a.anchor_id
                  AND b.binding_no = COALESCE(?2, a.current_binding_no)
              WHERE a.anchor_id = ?1",
-            params![anchor_id.as_bytes(), binding_no],
-            |row| {
-                let code: String = row.get(10)?;
-                let attachment = match code.as_str() {
-                    "exact" => Attachment::Exact,
-                    "relinked" => Attachment::Relinked,
-                    "fuzzy" => Attachment::Fuzzy,
-                    "lost" => Attachment::Lost,
-                    _ => {
-                        return Ok(Err(
-                            AppError::new("db.integrity").with_detail("Invalid attachment code")
-                        ));
-                    }
-                };
-                Ok(Ok(AnchorBinding {
-                    binding_no: row.get(0)?,
-                    target: DocTarget {
-                        context_id: ContextId(Uuid::from_bytes(row.get(1)?)),
-                        doc_id: DocId(Uuid::from_bytes(row.get(2)?)),
+        )?
+        .query_row(params![anchor_id.as_bytes(), binding_no], |row| {
+            let code: String = row.get(10)?;
+            let attachment = match code.as_str() {
+                "exact" => Attachment::Exact,
+                "relinked" => Attachment::Relinked,
+                "fuzzy" => Attachment::Fuzzy,
+                "lost" => Attachment::Lost,
+                _ => {
+                    return Ok(Err(
+                        AppError::new("db.integrity").with_detail("Invalid attachment code")
+                    ));
+                }
+            };
+            Ok(Ok(AnchorBinding {
+                binding_no: row.get(0)?,
+                target: DocTarget {
+                    context_id: ContextId(Uuid::from_bytes(row.get(1)?)),
+                    doc_id: DocId(Uuid::from_bytes(row.get(2)?)),
+                },
+                anchor_role: row.get(3)?,
+                owner_part: row.get(4)?,
+                range: AnchorRange {
+                    revision_id: Uuid::from_bytes(row.get(5)?),
+                    start: Boundary {
+                        paragraph_id: row.get(6)?,
+                        offset: row.get(7)?,
                     },
-                    anchor_role: row.get(3)?,
-                    owner_part: row.get(4)?,
-                    range: AnchorRange {
-                        revision_id: Uuid::from_bytes(row.get(5)?),
-                        start: Boundary {
-                            paragraph_id: row.get(6)?,
-                            offset: row.get(7)?,
-                        },
-                        end: Boundary {
-                            paragraph_id: row.get(8)?,
-                            offset: row.get(9)?,
-                        },
+                    end: Boundary {
+                        paragraph_id: row.get(8)?,
+                        offset: row.get(9)?,
                     },
-                    attachment,
-                    boundary_excerpt: row.get(11)?,
-                }))
-            },
-        )
+                },
+                attachment,
+                boundary_excerpt: row.get(11)?,
+            }))
+        })
         .optional()?;
     binding.transpose()
 }
@@ -274,38 +296,36 @@ fn append_binding(
     excerpt: Option<&str>,
     now: UtcMs,
 ) -> Result<i64, AppError> {
-    let previous: i64 = tx.query_row(
-        "SELECT COALESCE(MAX(binding_no), 0) FROM anchor_revisions WHERE anchor_id = ?1",
-        [anchor_id.as_bytes()],
-        |row| row.get(0),
-    )?;
+    let previous: i64 = tx
+        .prepare_cached(
+            "SELECT COALESCE(MAX(binding_no), 0) FROM anchor_revisions WHERE anchor_id = ?1",
+        )?
+        .query_row([anchor_id.as_bytes()], |row| row.get(0))?;
     let next = previous.checked_add(1).ok_or_else(|| {
         AppError::new("db.integrity").with_detail("Anchor binding number overflow")
     })?;
-    tx.execute(
+    tx.prepare_cached(
         "INSERT INTO anchor_revisions
             (anchor_id, binding_no, doc_id, revision_id, start_paragraph_id, start_offset,
              end_paragraph_id, end_offset, boundary_excerpt, attachment_code, bound_utc_ms)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
-        params![
-            anchor_id.as_bytes(),
-            next,
-            target.doc_id.to_bytes(),
-            range.revision_id.as_bytes(),
-            range.start.paragraph_id,
-            range.start.offset,
-            range.end.paragraph_id,
-            range.end.offset,
-            excerpt,
-            attachment.code(),
-            now,
-        ],
-    )?;
+    )?
+    .execute(params![
+        anchor_id.as_bytes(),
+        next,
+        target.doc_id.to_bytes(),
+        range.revision_id.as_bytes(),
+        range.start.paragraph_id,
+        range.start.offset,
+        range.end.paragraph_id,
+        range.end.offset,
+        excerpt,
+        attachment.code(),
+        now,
+    ])?;
     breakpoint!("n3.anchor.before_current_binding");
-    tx.execute(
-        "UPDATE text_anchors SET current_binding_no = ?2 WHERE anchor_id = ?1",
-        params![anchor_id.as_bytes(), next],
-    )?;
+    tx.prepare_cached("UPDATE text_anchors SET current_binding_no = ?2 WHERE anchor_id = ?1")?
+        .execute(params![anchor_id.as_bytes(), next])?;
     Ok(next)
 }
 

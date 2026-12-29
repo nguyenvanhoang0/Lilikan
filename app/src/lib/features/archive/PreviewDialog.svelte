@@ -47,6 +47,7 @@
   let open = $state(true);
   let pending = $state(false);
   let busy = $state(false);
+  let failure = $state<string | null>(null);
   let root: HTMLDivElement;
   let cancelSlot = $state<HTMLSpanElement>();
   // Việc chạy sau khi hộp đóng: báo kết quả, hoặc lệnh phụ.
@@ -70,6 +71,7 @@
     const outcome = await onsubmit();
     pending = false;
     busy = outcome.kind === "busy";
+    failure = outcome.kind === "busy" ? (outcome.message ?? null) : null;
     if (outcome.kind !== "done") return;
     after = () => ondone(outcome);
     // Rời màn trong lúc đang ghi: không còn sự kiện `close` nào để chờ.
@@ -113,6 +115,14 @@
         <div class="stale" role="alert">
           <span>{staleMessage}</span>
           <Button label={t("archive.dialog.review_again")} onclick={refresh} />
+        </div>
+      {:else if failure !== null}
+        <div class="stale" role="alert">
+          <span>{failure}</span>
+          <Button
+            label={t("shell.vault.retry")}
+            onclick={() => void submit()}
+          />
         </div>
       {:else if busy}
         <ViewStateNotice state="busy" onretry={() => void submit()} />
