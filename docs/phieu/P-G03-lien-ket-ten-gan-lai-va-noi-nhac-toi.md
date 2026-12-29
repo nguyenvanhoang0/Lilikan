@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-40, MD-41 (phần 1). [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) để việc tự gắn lại ngoài phạm vi; đo trên lõi thật: thay hết «Ông Sáu» rồi Hoàn tác thì 4 trên 4 liên kết vẫn mất. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa và tách 30/12 theo mô phỏng [#1303](https://github.com/nguyenvanhoang0/Lilikan/pull/1303). Vòng 2 [#1312](https://github.com/nguyenvanhoang0/Lilikan/pull/1312): TL chốt nốt.
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1312 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1312 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1238); **Mở khóa** [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-F21](P-F21-doi-ten-ho-so-thay-chu-trong-bai.md)
 
 ## Mục lục đọc
