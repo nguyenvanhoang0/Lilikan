@@ -114,6 +114,7 @@
 
 ## Nghiệm thu
 
+- [ ] Gộp hồ sơ có mệnh đề; sao lưu, phục hồi: danh sách cần xem lại giữ đúng loại ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md); chưa gộp thì bên gộp sau thêm ca).
 - [ ] Nhập gói có lượt mất cảnh vào Truyện đã đổi mạch kể: hàm xét lại của [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đưa lượt về đúng chỗ, gọi lần hai không ghi.
 - [ ] Mọi ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1, không gọi thẳng codec.
 - [ ] Bộ thử codec của M1, M2, M4, M9, M10 đạt, không sửa kỳ vọng.
