@@ -127,6 +127,103 @@ fn demotes_builtin_types_seeded_on_both_machines() {
     assert_eq!(relation_rows(&v), rows);
 }
 
+fn package_of(f: &Case, v: &Vault) -> PathBuf {
+    let scope = PackageScope::Story(f.story.0);
+    capture(v, &f.dir, scope, &RelationPackageCodec).unwrap()
+}
+
+/// Các loại bị báo khác khi xem trước gói.
+fn differing_types(v: &Vault, path: &Path) -> Vec<Uuid> {
+    let readers = capture_codecs(&RelationPackageCodec);
+    vault_import_preview(v, path, &readers, &restore_codecs())
+        .unwrap()
+        .items
+        .into_iter()
+        .filter(|item| item.kind == "rel_type")
+        .map(|item| item.id)
+        .collect()
+}
+
+/// Quan hệ đọc được vào cây gia đình của người thứ nhất.
+fn family(f: &Case, v: &Vault) -> Vec<Uuid> {
+    v.write(DbFile::Workspace, |tx| {
+        Ok(family_tree(tx, &WikiReadProvider, f.context.0, f.p[0])?.edges)
+    })
+    .unwrap()
+}
+
+const CODES: &str = "SELECT type_id,builtin_code FROM rel_types WHERE builtin=1 ORDER BY type_id";
+
+/// Quyết định «Lấy bản gói» cho mọi loại đang có ở máy.
+fn take_every_type(v: &Vault) -> Vec<(Uuid, ImportDecision)> {
+    dump(v, "SELECT type_id FROM rel_types")
+        .iter()
+        .map(|row| match row.as_slice() {
+            [Sql::Blob(id)] => (Uuid::from_slice(id).unwrap(), ImportDecision::TakeIncoming),
+            _ => unreachable!(),
+        })
+        .collect()
+}
+
+// Nghiệm thu P-M84: ca 17, gói đi một vòng A, B, A mà hai máy tự gieo riêng.
+#[test]
+fn round_trip_reports_no_builtin_type_and_keeps_their_codes() {
+    let (f, v, _dir) = two_machines();
+    let edge = f.edge(f.ty("cha/mẹ của"), 0, 1, vec![]);
+    let codes = dump(&f.v, CODES);
+    assert_eq!(codes.len(), 32);
+    assert_eq!(family(&f, &f.v), [edge]);
+    import(&v, &f.package(), &[]).unwrap();
+    let back = package_of(&f, &v);
+    assert!(differing_types(&f.v, &back).is_empty());
+    import(&f.v, &back, &[]).unwrap();
+    let rows = relation_rows(&f.v);
+    assert!(differing_types(&f.v, &back).is_empty());
+    import(&f.v, &back, &take_every_type(&f.v)).unwrap();
+    assert_eq!(relation_rows(&f.v), rows);
+    assert_eq!(dump(&f.v, CODES), codes);
+    assert_eq!(family(&f, &f.v), [edge]);
+}
+
+// Nghiệm thu P-M84: ca 18, máy kia đổi tên loại mẫu. Lấy tên theo gói, giữ mã của máy.
+#[test]
+fn taking_a_renamed_builtin_type_keeps_its_code() {
+    let (f, v, _dir) = two_machines();
+    let parent = f.ty("cha/mẹ của");
+    let edge = f.edge(parent, 0, 1, vec![]);
+    let codes = dump(&f.v, CODES);
+    import(&v, &f.package(), &[]).unwrap();
+    exec(
+        &v,
+        "UPDATE rel_types SET name='đấng sinh thành của' WHERE type_id=?1",
+        [parent.as_bytes()],
+    );
+    let back = package_of(&f, &v);
+    assert_eq!(differing_types(&f.v, &back), [parent]);
+    import(&f.v, &back, &[(parent, ImportDecision::KeepLocal)]).unwrap();
+    assert_eq!(f.ty("cha/mẹ của"), parent);
+    let count = dump(&f.v, "SELECT 1 FROM rel_types").len();
+    for _ in 0..2 {
+        import(&f.v, &back, &take_every_type(&f.v)).unwrap();
+        assert_eq!(f.ty("đấng sinh thành của"), parent);
+        assert_eq!(dump(&f.v, CODES), codes);
+        assert_eq!(dump(&f.v, "SELECT 1 FROM rel_types").len(), count);
+        assert!(differing_types(&f.v, &back).is_empty());
+        assert_eq!(family(&f, &f.v), [edge]);
+    }
+    // Chiều kia: loại đã hạ mã ở B không nhận lại mã khi lấy bản của A.
+    let demoted = dump(&v, CODES);
+    let again = f.package();
+    exec(
+        &v,
+        "UPDATE rel_types SET name='khác' WHERE type_id=?1",
+        [parent.as_bytes()],
+    );
+    import(&v, &again, &take_every_type(&v)).unwrap();
+    assert_eq!(type_id(&v, f.story, "đấng sinh thành của"), parent);
+    assert_eq!(dump(&v, CODES), demoted);
+}
+
 // Bất biến 6: phục hồi vào kho trống mà trùng mã loại mẫu là gói hỏng.
 #[test]
 fn refuses_a_backup_with_two_types_of_one_code() {

@@ -119,6 +119,9 @@ fn code_taken(db: &Connection, record: &Value) -> Result<bool, AppError> {
         ])?)
 }
 
+// Dấu loại mẫu là của từng máy (Bất biến 6).
+const BUILTIN_COLUMNS: [&str; 2] = ["builtin", "builtin_code"];
+
 fn demote(record: &mut Value) {
     record["builtin"] = json!(0);
     record["builtin_code"] = Value::Null;
@@ -172,20 +175,24 @@ fn write_type(
     replace: bool,
     importing: bool,
 ) -> Result<(), AppError> {
-    let mut row = record.clone();
-    if importing && code_taken(tx, &row)? {
-        demote(&mut row);
-    }
-    let key = id(&row, "id")?;
+    let key = id(record, "id")?;
     if replace {
-        let scope = id(&row, "scope_id")?;
+        // Giữ dấu loại mẫu của máy, vì gói đi một vòng qua máy khác về đã mất mã.
+        let fields: Vec<_> = TYPE_COLUMNS
+            .into_iter()
+            .filter(|name| !BUILTIN_COLUMNS.contains(name))
+            .collect();
         return update(
             tx,
             "rel_types",
-            [("type_id", key), ("scope_id", scope)],
-            &TYPE_COLUMNS,
-            &row,
+            [("type_id", key), ("scope_id", id(record, "scope_id")?)],
+            &fields,
+            record,
         );
+    }
+    let mut row = record.clone();
+    if importing && code_taken(tx, &row)? {
+        demote(&mut row);
     }
     register(tx, &row, TYPE_KIND)?;
     insert(tx, "rel_types", &[("type_id", key)], &TYPE_COLUMNS, &row)
@@ -321,32 +328,22 @@ fn read_stored(db: &Connection, row: &Value) -> Result<Option<Value>, AppError> 
     }
 }
 
-fn same(
-    db: &Connection,
-    mut row: Value,
-    mut stored: Value,
-    demotable: bool,
-) -> Result<bool, AppError> {
-    // Giờ sửa nằm ở sổ của N1, không thuộc nội dung quan hệ.
-    row["updated_utc_ms"] = Value::Null;
-    stored["updated_utc_ms"] = Value::Null;
-    if row == stored {
-        return Ok(true);
+/// `importing` bỏ qua dấu loại mẫu; phục hồi thì so đủ mọi cột.
+fn same(mut row: Value, mut stored: Value, importing: bool) -> bool {
+    for value in [&mut row, &mut stored] {
+        // Giờ sửa nằm ở sổ của N1, không thuộc nội dung quan hệ.
+        value["updated_utc_ms"] = Value::Null;
+        if importing && value["kind"] == TYPE_KIND {
+            demote(value);
+        }
     }
-    if demotable && row["kind"] == TYPE_KIND && code_taken(db, &row)? {
-        demote(&mut row);
-        return Ok(row == stored);
-    }
-    Ok(false)
+    row == stored
 }
 
 /// So bản ghi đã ánh xạ với kho, cả khoảng và nhật ký.
 pub(super) fn matches(db: &Connection, record: &Value) -> Result<bool, AppError> {
     let row = expected(db, record, None)?;
-    match read_stored(db, &row)? {
-        Some(stored) => same(db, row, stored, true),
-        None => Ok(false),
-    }
+    Ok(read_stored(db, &row)?.is_some_and(|stored| same(row, stored, true)))
 }
 
 /// Ở đường nhập, khoảng ở cảnh chưa nạp nên không so; `write_scene_spans` tự hậu kiểm.
@@ -362,7 +359,7 @@ pub(super) fn verify(
             drop_scene_spans(&mut row);
             drop_scene_spans(&mut stored);
         }
-        if !same(db, row, stored, context.is_some())? {
+        if !same(row, stored, context.is_some()) {
             return Err(differs(record));
         }
     }

@@ -10,7 +10,10 @@ use crate::{
     common::error::{AppError, FieldError},
     foundation::n1_vault::{
         import::{ImportComparison, ImportLoadContext, ImportMetadata},
-        package::{ExternalObject, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
+        package::{
+            ExternalObject, IncomingSupport, ModuleRecords, PackageCodec, PackageSelection,
+            RestoreCodec,
+        },
     },
 };
 
@@ -99,8 +102,15 @@ impl RestoreCodec for RelationPackageCodec {
         })
     }
 
-    fn supports_incoming(&self, kind: &str) -> bool {
-        matches!(kind, TYPE_KIND | RELATION_KIND)
+    fn supports_incoming(
+        &self,
+        _db: &Connection,
+        record: &Value,
+        _group: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::for_kind(
+            record["kind"] == TYPE_KIND || record["kind"] == RELATION_KIND,
+        ))
     }
 
     fn name(&self) -> &str {
