@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lilikan · Trình tạo bản đồ bằng hình học</title>
+  <link rel="stylesheet" href="tao-ban-do/style.css" />
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <header class="brand">
+        <div class="brand-mark">◈</div>
+        <div>
+          <h1>Trình tạo bản đồ</h1>
+          <p>Dựng bản đồ từ hình học · ảnh trong repo</p>
+        </div>
+        <button id="btnCloseSidebar" class="icon-btn only-mobile" title="Đóng bảng">✕</button>
+      </header>
+      <nav id="tabs">
+        <button data-tab="regions">Vùng</button>
+        <button data-tab="groups">Nhóm</button>
+        <button data-tab="borders">Biên</button>
+        <button data-tab="map">Bản đồ</button>
+        <button data-tab="display">Hiển thị</button>
+      </nav>
+      <div id="panel"></div>
+    </aside>
+
+    <main id="stage">
+      <canvas id="map"></canvas>
+
+      <div id="topbar">
+        <div class="seg" id="modeSeg">
+          <button data-mode="natural" title="Biên tự nhiên, nền và họa tiết">Tự nhiên</button>
+          <button data-mode="overlay" title="Tự nhiên, phủ thêm hình gốc">Kết hợp</button>
+          <button data-mode="geometric" title="Chỉ hình gốc">Hình học</button>
+        </div>
+        <div class="seg">
+          <button id="tgLabels" title="Ẩn hoặc hiện tên vùng">Tên</button>
+          <button id="tgBorders" title="Ẩn hoặc hiện ranh giới thường">Biên</button>
+          <button id="tgDecor" title="Ẩn hoặc hiện họa tiết">Họa tiết</button>
+          <button id="tgElev" title="Tô màu theo độ cao">Độ cao</button>
+        </div>
+        <button id="btnPhysics" class="pill" title="Bật hoặc tắt tự xếp chỗ"></button>
+        <select id="selPreset" class="pill" title="Nạp bản đồ mẫu">
+          <option value="">Bản đồ mẫu…</option>
+          <option value="continent">Lục địa Lilikan</option>
+          <option value="archipelago">Quần đảo</option>
+          <option value="random">Ngẫu nhiên</option>
+          <option value="blank">Trang trắng</option>
+        </select>
+        <button id="btnUndo" class="pill" title="Hoàn tác (Ctrl+Z)">↶</button>
+        <button id="btnExport" class="pill primary" title="Xuất toàn bộ bản đồ ra PNG">Xuất PNG</button>
+      </div>
+
+      <button id="btnOpenSidebar" class="pill only-mobile">☰ Bảng điều khiển</button>
+
+      <div id="status"></div>
+      <div id="zoombox">
+        <button id="btnZoomOut" title="Thu nhỏ">−</button>
+        <span id="zoomPct">100%</span>
+        <button id="btnZoomIn" title="Phóng to">+</button>
+        <button id="btnFit" title="Vừa khung nhìn">⤢</button>
+      </div>
+      <div id="hint">Kéo vùng để dời · Kéo nền để lia · Lăn chuột để phóng · Shift + bấm để nối tiếp giáp hoặc gộp hai phần kề nhau</div>
+      <div id="toast"></div>
+      <input id="fileInput" type="file" accept="application/json,.json" hidden />
+    </main>
+  </div>
+
+  <script src="tao-ban-do/assets.js"></script>
+  <script src="tao-ban-do/geometry.js"></script>
+  <script src="tao-ban-do/model.js"></script>
+  <script src="tao-ban-do/physics.js"></script>
+  <script src="tao-ban-do/territory.js"></script>
+  <script src="tao-ban-do/decor.js"></script>
+  <script src="tao-ban-do/render.js"></script>
+  <script src="tao-ban-do/presets.js"></script>
+  <script src="tao-ban-do/ui.js"></script>
+  <script src="tao-ban-do/main.js"></script>
+</body>
+</html>
