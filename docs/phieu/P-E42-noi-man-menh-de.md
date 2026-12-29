@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** tab Mệnh đề, Soạn thảo.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hoàn tác và bộ lọc sửa 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5, 6. Hai câu cuối theo mô phỏng [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090). Hai mục Nên sửa còn lại của [#1050](https://github.com/nguyenvanhoang0/Lilikan/pull/1050) (TL 29/12 08:15). TL sửa theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172) 29/12. TL sửa theo mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203) 29/12. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú».
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hoàn tác và bộ lọc sửa 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5, 6. Hai câu cuối theo mô phỏng [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090). Hai mục Nên sửa còn lại của [#1050](https://github.com/nguyenvanhoang0/Lilikan/pull/1050) (TL 29/12 08:15). TL sửa theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172) 29/12. TL sửa theo mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203) 29/12. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú». TL sửa 30/12 theo [đối chiếu mục đích 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73, MD-75; MD-76 đến MD-79, MD-81 ở P-F34. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 9, 11.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1203 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md), [P-E41](P-E41-lenh-tauri-menh-de.md) ([P-E21](P-E21-man-menh-de.md) đã gộp) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137) ([P-E50](P-E50-diem-ket-thuc-menh-de.md) đã gộp #1149); **Mở khóa** —
+- **Cần có trước** [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md), [P-E41](P-E41-lenh-tauri-menh-de.md) ([P-E21](P-E21-man-menh-de.md) đã gộp) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137) ([P-E50](P-E50-diem-ket-thuc-menh-de.md) đã gộp #1149); **Mở khóa** [P-F34](P-F34-menh-de-sua-sau-khi-tao.md), [P-G12](P-G12-doi-chuong-lam-doi-ai-biet.md)
 
 ## Mục lục đọc
 
@@ -59,10 +59,12 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 - **Hộp Thêm mệnh đề không chọn sẵn ai:** chưa có chỗ nào để tác giả ghi ai có mặt ở cảnh. Làm sau khi có phiếu «Có mặt, được nhắc ở cảnh» (TL 29/12).
 - **Trùng câu hỏi:** mọi `conflict.state` của M6 đều mang một ID ở `detail`. Chỉ mở mệnh đề ở `detail` khi ID đó khác `op_id` và khác ID lượt vừa gửi.
 - **Hộp Thêm mệnh đề** gửi «Người có mặt» là vai `witness`, «Gắn hồ sơ» là `subject`, đáp án cuối theo `is_final`. **Giữ ô «Ghi chú»** (chủ dự án chốt 29/12 19:11): gửi cùng `prop_create`; ở trang chi tiết sửa được qua `prop_note_set`, lưu lỗi thì chữ còn nguyên, có Thử lại. Rời trang hay đóng app khi còn chữ chưa lưu: đăng ký với cổng của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) nếu đã gộp, chưa thì chặn rời trang như ô đáp án.
-- **Chỗ đã có lượt** (mỗi cảnh, hoặc cả Chương khi không gắn cảnh, chỉ một lượt, kể cả lượt đang tắt): hộp Thêm lượt làm mờ chỗ đó, nêu lý do và có lối mở lượt đang có.
+- **Một cảnh có nhiều việc** ([P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md)): bảng gom các cột cùng cảnh dưới một ô như màn mẫu; hộp Thêm việc nhận cảnh đã có việc, việc mới đứng cuối cảnh.
+- **Danh sách và bộ lọc tính tới một chỗ,** có ô «Tính tới» cạnh câu lọc: mở từ Soạn thảo thì mặc định Chương đang viết, mở từ nơi khác thì «cuối truyện». Đổi ô này thì dấu và kết quả lọc đổi theo (A1.2 #50).
 - Công cụ tắt: dải báo ở trên, danh sách và trang chi tiết chỉ đọc.
 - Loại `prop_proposition` thêm vào `VAULT_KINDS`, `KIND_FEATURES` ở `archive/vault-rows.ts`, nhánh khôi phục và hoàn tác ở `vault-restore.ts`.
 - Mệnh đề ở trang Lưu trữ có nút Khôi phục, gọi `prop_restore` (`vault_restore` không nhận loại này).
+- **Mở từ Cần xử lý:** `live-row.ts` nay chỉ mở được bản văn, Chương, Quyển; thêm loại `prop_proposition`, mở đúng mệnh đề, dùng cho việc «lượt mất cảnh» đang có và việc của [P-G12](P-G12-doi-chuong-lam-doi-ai-biet.md). Cho phép sửa `features/review-queue/live-row.ts`.
 - Lượt mất cảnh hiện ở dải riêng, gắn lại hoặc ẩn.
 
 ## Miền hỗ trợ
@@ -80,7 +82,8 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 
 - [ ] Bản chính ở Truyện A, khung phụ đang sửa ở Truyện B, mở tab Mệnh đề: đọc và ghi vào Truyện B. Viết ca này trước.
 - [ ] Xóa lượt đang tắt rồi Hoàn tác: vẫn tắt. Sửa chữ đáp án sau khi có lượt nói, xóa lượt, Hoàn tác: lượt giữ câu đã nói.
-- [ ] Tạo với hai đáp án, một là đáp án cuối: mệnh đề có đúng đáp án cuối. Thêm lượt vào cảnh đã có lượt (kể cả lượt tắt), và ở mức Chương khi Timeline tắt: nói rõ vì sao.
+- [ ] Tạo với hai đáp án, một là đáp án cuối: mệnh đề có đúng đáp án cuối.
+- [ ] Thêm việc vào cảnh đã có việc, kể cả việc đang tắt, và ở mức Chương khi Timeline tắt: ghi được, việc mới đứng cuối.
 - [ ] Người chỉ nhận tin vẫn lọc ra được.
 - [ ] Tạo kèm ghi chú ba dòng, mở lại app còn đủ; sửa rồi Hoàn tác.
 - [ ] Hai Truyện, mở tab ở Truyện thứ hai: đọc đúng Truyện. Bấm nhanh hai công tắc lượt: bảng theo lần cuối.

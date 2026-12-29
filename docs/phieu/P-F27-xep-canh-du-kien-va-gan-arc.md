@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 01:55 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline của Truyện, Timeline độc lập.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-61, MD-63, MD-64. Lõi và lệnh đã có đủ, chưa màn nào gọi.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-61, MD-63, MD-64. Lõi và lệnh đã có đủ, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 5 đến 7.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-F26](P-F26-timeline-canh-nam-dung-chuong.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -37,23 +37,24 @@ Chưa viết chữ nào, tác giả lập 30 cảnh, dời cảnh 30 lên thứ 
 | 6 | Cảnh đã viết | có «Thuộc Arc…», không có dời |
 | 7 | Chọn Arc rải ở Chương 8, 40, 210 | cuộn tới thành viên đầu tiên; công tắc «Chỉ hiện Arc này» giữ thứ tự kể |
 | 8 | Timeline độc lập | không có nhãn «Dự kiến», tiêu đề «Chưa phân bổ» hay câu mời bôi đoạn văn; danh sách Timeline đếm «mục», không gọi «sự kiện» |
-| 9 | Hai cửa sổ cùng dời; mất phản hồi, gửi lại cùng `op_id`; kho chỉ đọc | `conflict.stale` thì đọc lại; không dời hai lần; mục mờ kèm lý do |
+| 9 | Hai cửa sổ cùng dời; mất phản hồi; kho chỉ đọc | cảnh mốc không còn trong nhóm (`input.invalid`) hoặc `conflict.state` thì đọc lại nhóm và báo một câu; chưa rõ kết quả lượt trước thì đọc lại rồi mới gửi lượt sau; mục mờ kèm lý do |
+| 9b | Cột Timeline trong Soạn thảo không có cảnh lập ở trang Timeline («Chưa phân bổ») | cột có thêm nhóm đó, thu sẵn, khi nhóm có cảnh, đọc phần `unallocated` của `tl_view_get`; ⋯ có «Chuyển vào Quyển này». Chương ngoài Quyển thì không có nhóm thứ hai, không có «Quyển này» |
 | 10 | Mười thao tác «Xuống» liền nhau, bấm nhanh | đúng thứ tự cuối, không nhảy chỗ |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/timeline/`, `app/src/lib/features/scene-forms/Timelines.svelte` và chỗ đếm mục, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi: `tl_scene_move`, `tl_arc_member_add`, `tl_arc_member_remove`, `tl_arc_create` đã có.
+`app/src/lib/features/timeline/`, `app/src/lib/features/scene-forms/Timelines.svelte` và chỗ đếm mục, `app/src/lib/features/tool-rail/` (nhóm «Chưa phân bổ»), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi: `tl_scene_move`, `tl_arc_member_add`, `tl_arc_member_remove`, `tl_arc_create` đã có.
 
 ## Hợp đồng
 
-- Mỗi thao tác một `op_id`; ghi xong đọc lại đúng nhóm vừa đổi, giữ chỗ cuộn.
+- `tl_scene_move` không trả `conflict.stale` và không dùng `op_id` để nhận lượt gửi lại: màn gửi **lần lượt**, một lượt một lúc. Ghi xong đọc lại đúng nhóm vừa đổi, giữ chỗ cuộn.
 - [P-E59](P-E59-don-loi-y-tuong-va-timeline-that.md) cũng sửa hai thư mục này: bên gộp sau lấy `main`.
 - A25 chưa vẽ các lối này: ghi Chỗ lệch bản sao.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. 500 cảnh dự kiến.
-- **Ngoài miền:** kéo thả; dời cảnh đã viết; nhóm trong cột cạnh bản văn ([P-F14](P-F14-cot-cong-cu-va-cot-timeline.md)).
+- **Ngoài miền:** kéo thả; dời cảnh đã viết.
 
 ## Tiến độ
 

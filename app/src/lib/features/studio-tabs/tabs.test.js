@@ -544,3 +544,23 @@ test("replace_never_takes_main_or_edited_frame", () => {
   const editing = m.takeEdit(space, frameOf(space, "b").id);
   assert.equal(m.replaceableFrame(editing, "t1"), null);
 });
+
+test("untitled_numbers_take_the_smallest_free_one_and_stay", () => {
+  const numbers = (space) => space.tabs.map((tab) => tab.number);
+  // Tab mang tên tài liệu không giữ số; tab đầu tiên tác giả mở là «Tab mới».
+  let space = m.createDocWorkspace(draft("a"));
+  for (let count = 0; count < 3; count += 1) space = m.openTab(space);
+  assert.deepEqual(numbers(space), [null, 1, 2, 3]);
+  space = m.closeTab(space, space.tabs[2].id);
+  assert.deepEqual(numbers(space), [null, 1, 3]);
+  space = m.openView(space, "timeline");
+  assert.deepEqual(numbers(space), [null, 1, 3, null]);
+  // Tab tài liệu mất khung cuối thành tab trống: nhận số còn trống, không trùng tab nào.
+  space = m.closeFrame(space, m.findMain(space).frame.id);
+  assert.deepEqual(numbers(space), [2, 1, 3, null]);
+  // Có tài liệu rồi lại trống thì vẫn số cũ.
+  space = m.openFrame(space, space.tabs[1].id, draft("b"));
+  space = m.openTab(space);
+  space = m.closeFrame(space, m.findDoc(space, "b").frame.id);
+  assert.deepEqual(numbers(space), [2, 1, 3, null, 4]);
+});

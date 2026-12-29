@@ -229,6 +229,8 @@ for (const [place, url] of [
     const row = page.getByRole("listitem").filter({ has: link });
     const button = pencil(page, CHAPTER.title);
     await expect.poll(() => opacity(button)).toBe("0");
+    // Rê chuột không được tự cuộn trang giữa hai lần đo.
+    await row.scrollIntoViewIfNeeded();
     const before = await box(row);
     await link.hover();
     await expect.poll(() => opacity(button)).toBe("1");

@@ -3,8 +3,9 @@ use super::*;
 use lilikan_core::{common::id::LibraryId, foundation::n1_vault::storage::DbFile};
 
 struct Uses {
-    root: tempfile::TempDir,
+    // Hủy Harness và đóng kho trước khi TempDir xóa dữ liệu.
     app: Harness,
+    root: tempfile::TempDir,
     library: Uuid,
     story: Uuid,
     context: Value,

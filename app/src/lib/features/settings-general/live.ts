@@ -10,6 +10,7 @@ import { applyTheme } from "./theme";
 import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
 import {
   DEFAULT_APPEARANCE,
+  FRAME_GAPS,
   PAGE_SIZES,
   readStatusItems,
   writeStatusItems,
@@ -22,6 +23,7 @@ const keys = {
   scrollbar: "ui.scrollbar",
   pageSize: "lib.page_size",
   statusItems: "ui.status_items",
+  frameGap: "ui.frame_gap",
 } as const;
 type Field = keyof typeof keys;
 const fields = Object.keys(keys) as Field[];
@@ -30,6 +32,7 @@ function parse({
   scrollbar,
   pageSize,
   statusItems,
+  frameGap,
 }: Partial<Record<Field, unknown>>) {
   return {
     theme: THEMES.find((v) => v === theme) ?? DEFAULT_THEME,
@@ -38,6 +41,8 @@ function parse({
       PAGE_SIZES.find((v) => Number(v) === pageSize) ??
       DEFAULT_APPEARANCE.pageSize,
     statusItems: readStatusItems(statusItems) ?? DEFAULT_APPEARANCE.statusItems,
+    frameGap:
+      FRAME_GAPS.find((v) => v === frameGap) ?? DEFAULT_APPEARANCE.frameGap,
   };
 }
 const stored = (field: Field, values: AppearanceValues) =>
@@ -69,6 +74,8 @@ export function liveSettings(
   defaults: AppearanceValues,
   render: (next: AppearanceValues) => void,
   report: (operation: "read" | "write") => void,
+  // Kho chỉ đọc: Liền khung vẫn đổi được trong lần mở này, không ghi và không báo lỗi (P-F10).
+  readOnly: () => boolean = () => false,
 ) {
   let saved = defaults;
   let current = defaults;
@@ -99,19 +106,20 @@ export function liveSettings(
   async function load() {
     unread.clear();
     let failed = false;
-    const [theme, scrollbar, pageSize, statusItems] = await Promise.all(
-      fields.map(async (field) => {
-        const value = await read(field);
-        if (value !== undefined) return value;
-        failed = true;
-        const recovered = await read(field);
-        if (recovered === undefined) unread.add(field);
-        return recovered;
-      }),
-    );
+    const [theme, scrollbar, pageSize, statusItems, frameGap] =
+      await Promise.all(
+        fields.map(async (field) => {
+          const value = await read(field);
+          if (value !== undefined) return value;
+          failed = true;
+          const recovered = await read(field);
+          if (recovered === undefined) unread.add(field);
+          return recovered;
+        }),
+      );
     saved = {
       ...defaults,
-      ...parse({ theme, scrollbar, pageSize, statusItems }),
+      ...parse({ theme, scrollbar, pageSize, statusItems, frameGap }),
     };
     display(saved);
     remember();
@@ -141,6 +149,7 @@ export function liveSettings(
     const changed = fields.filter((field) => next[field] !== current[field]);
     display(next);
     for (const field of changed) {
+      if (field === "frameGap" && readOnly()) continue;
       const op_id = newOpId();
       latest.set(field, op_id);
       const request = {

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-31, MD-32. TL sửa 30/12 theo mô phỏng [#1282](https://github.com/nguyenvanhoang0/Lilikan/pull/1282). Vòng 2 [#1289](https://github.com/nguyenvanhoang0/Lilikan/pull/1289): TL chốt nốt.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-31, MD-32. TL sửa 30/12 theo mô phỏng [#1282](https://github.com/nguyenvanhoang0/Lilikan/pull/1282). Vòng 2 [#1289](https://github.com/nguyenvanhoang0/Lilikan/pull/1289): TL chốt nốt. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-92.
 
 - **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, Schema · **Mô phỏng** #1289 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** [P-E31](P-E31-noi-trang-soan-ho-so.md)
@@ -35,7 +35,7 @@ Lập 60 hồ sơ, danh sách phân biệt được hai người cùng tên Sáu
 | 1 | Ghi, sửa, xóa tóm tắt; tới 200 ký tự nhìn thấy, một dòng; dài hơn hoặc có xuống dòng | đọc lại đúng ở danh sách, trang hồ sơ và `wiki.v1`; xóa thì trống; `input.invalid` |
 | 2 | Chưa ghi tóm tắt, mục Tổng quan có bài | `wiki_profile_list` và `wiki_profile_get` trả dòng đầu của bài, có dấu cho biết là lấy từ bài; `wiki.v1` giữ trống; bài rỗng thì không có dấu. Bỏ qua khối trống ở đầu bài, lấy khối đầu tiên có chữ. **Bài hỏng, không đọc được:** hồ sơ đó như không có bài, cả danh sách vẫn trả |
 | 3 | Sửa từ bản cũ (`expected` lệch) | `conflict.stale`, không ghi |
-| 4 | Đọc trường gợi ý | đúng 27 trường ở bảng dưới, theo mã mục; mục có tính năng đang tắt thì không có gợi ý |
+| 4 | Đọc trường gợi ý | đúng 29 trường ở bảng dưới, theo mã mục; mục có tính năng đang tắt thì không có gợi ý |
 | 5 | Chọn một gợi ý | tạo định nghĩa ở phạm vi sở hữu hồ sơ (Truyện hoặc Thư viện) rồi đặt giá trị; chọn lần hai dùng lại định nghĩa đó |
 | 6 | Tác giả đã tự tạo trường cùng tên | dùng lại trường đó, kể cả khác dấu («Giong noi») hoặc khác kiểu; gợi ý không hiện hai lần; trường đó đang ẩn thì không gợi ý, không tự hiện lại; vẫn gửi lệnh thì `conflict.state` kèm mã trường |
 | 7 | Truyện cũ, Truyện nhập từ gói | có gợi ý như Truyện mới; không ghi gì khi chỉ mở |
@@ -52,6 +52,7 @@ Lập 60 hồ sơ, danh sách phân biệt được hai người cùng tên Sáu
 
 | Mục | Trường gợi ý (mã, tên) |
 |---|---|
+| `overview` Tổng quan | `birth_date` Ngày sinh, `age` Tuổi (kiểu Chữ, chưa tính gì; đợt 6 đọc theo mã này) |
 | `sources` Nguồn và ghi chú | `open_question` Vấn đề mở |
 | `status` Tình trạng | `appearance` Ngoại hình, `health` Sức khỏe, `existence` Tồn tại |
 | `abilities` Chỉ số và năng lực | `occupation` Nghề, `limits` Giới hạn, `skills` Năng lực và kỹ năng, `belongings` Đồ mang theo |

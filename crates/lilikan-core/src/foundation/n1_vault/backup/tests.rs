@@ -36,6 +36,7 @@ mod catch_up;
 mod discovery;
 mod failures;
 mod interruption;
+mod library;
 mod publication_time;
 mod workflow;
 

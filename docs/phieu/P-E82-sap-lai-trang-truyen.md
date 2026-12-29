@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển (bìa).
-- **Bản sửa của** Không có. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md).
+- **Bản sửa của** Không có. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md). Vòng 2 lần nữa [#1307](https://github.com/nguyenvanhoang0/Lilikan/pull/1307): TL sửa phần không chờ P-T25; viết lại xong thì TL tự chốt, không mô phỏng thêm.
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1266 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) (P-E15 đã gộp #1167); **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
@@ -29,7 +29,7 @@
 
 ## Mục tiêu
 
-Mở trang Truyện «Mùa gió chướng»: nút chính là «Viết tiếp · Chương 12», bấm là vào đúng con trỏ. Bấm dòng «Thêm mô tả» thì gõ được. Mục Quyển đứng ngay dưới đầu trang; Quyển 25 Chương hiện 10 Chương và «Hiện thêm 15 chương».
+Mở trang Truyện «Mùa gió chướng»: nút chính là «Viết tiếp · Chương 12», bấm là vào đúng con trỏ. Bấm dòng «Thêm mô tả» thì gõ được. Mục Quyển đứng ngay dưới đầu trang.
 
 ## Bảng ca
 
@@ -38,17 +38,17 @@ Mở trang Truyện «Mùa gió chướng»: nút chính là «Viết tiếp · 
 | 1 | Điểm Viết tiếp thuộc Truyện này | «Viết tiếp · Chương 12», mở như thẻ ở Thư viện |
 | 2 | Điểm thuộc Truyện khác hoặc chưa có | «Viết tiếp» mở Chương sửa gần nhất của Truyện này |
 | 3 | Truyện trống | một khối: câu của A0, «+ Chương 1» là nút chính, «+ Quyển»; không ba câu «chưa có» |
-| 4 | Mô tả: bấm sửa, Esc, Enter, xóa trống, lỗi lưu | như ô tên; trống thì hiện «Thêm mô tả» |
-| 5 | Quyển có 10, 11, 25 Chương; Truyện chưa chia Quyển có 40 Chương | tối đa 10 rồi «Hiện thêm N chương»; mở thêm rồi đọc lại Truyện thì vẫn mở |
+| 4 | Mô tả: bấm sửa, Esc, Enter, xóa trống, lỗi lưu | như ô tên; trống thì gửi chuỗi rỗng (`null` nghĩa là giữ mô tả cũ), hiện «Thêm mô tả», mở lại vẫn trống |
+| 5 | Điểm Viết tiếp ở một bản thảo của Truyện; có Quyển mà chưa có Chương | «Viết tiếp · <tên hoặc dòng đầu>»; đầu trang không có «Viết tiếp» |
 | 6 | Có Quyển và có Chương ngoài Quyển | Quyển, rồi Chương ngoài Quyển, rồi Bản thảo; xếp lại và xen đúng chỗ do [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) |
 | 7 | Chưa có Quyển | danh sách Chương lên đầu |
 | 8 | Kho chỉ đọc | một dải ở đầu trang, mọi nút ghi mờ, không câu nhỏ cạnh nút |
-| 9 | Dời, gom, Hoàn tác một Chương đang nằm sau «Hiện thêm» | focus tới được đúng Chương đó |
+| 9 | Dời, gom, Hoàn tác một Chương đang khuất | cuộn tới và focus đúng Chương đó |
 | 10 | Đổi tên Quyển ở cửa sổ 360 px, tên dài | ô nhập dùng hết bề ngang còn lại, thấy được chữ đang gõ (sửa thêm sau duyệt #1167) |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/library/` (`StoryPage`, `CoverField`, `ChapterList`, `DraftSection`, `library-adapter`), `app/src/app/App.svelte` (điểm Viết tiếp), `app/src/lib/features/structure/` (chỉ thứ tự khối và «Hiện thêm»), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi: `lib_story_update` đã nhận `description`.
+`app/src/lib/features/library/` (`StoryPage`, `CoverField`, `ChapterList`, `DraftSection`, `NewDraftButton`, `library-adapter`), `app/src/lib/features/transfer/ExportMarkdownView.svelte` (đọc Truyện từ địa chỉ), `app/src/lib/ui/basic/EditableTitle.svelte`, `app/src/lib/bridge/sample-commands.ts`, `app/src/app/LiveResumeCard.svelte`, `app/src/app/App.svelte` (điểm Viết tiếp), `app/src/lib/features/structure/` (chỉ thứ tự khối), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi: `lib_story_update` đã nhận `description`.
 
 ## Hợp đồng
 
@@ -71,8 +71,8 @@ TL đưa vào Hợp đồng khi viết lại theo P-T25:
 - `resumeFromCard` không mở gì khi gọi ngoài Thư viện. Điểm ở một **bản thảo** của Truyện: «Viết tiếp · <tên hoặc dòng đầu>». Không có giờ sửa thì mở Chương cuối có Doc.
 - Mô tả: mở rộng `ui/basic/EditableTitle.svelte` (nhãn riêng, nhiều dòng; Enter lưu, Shift+Enter xuống dòng). Cầu mẫu `sample-commands.ts` đang bỏ qua `description`.
 - «Truyện trống» là chưa có Chương và chưa có Quyển; bản thảo nếu có vẫn hiện. Chưa có Chương thì đầu trang không có «Viết tiếp».
-- **Không còn «Hiện thêm»** ([#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266)): P-T25 chốt cuộn liền, không phân trang. Khi viết lại thì bỏ ca 5, nửa sau Mục tiêu; ca 9 thành «Chương đang khuất thì cuộn tới và focus»; Truyện 520 Chương chỉ vẽ dòng trong khung nhìn.
-- Phạm vi sửa thêm `ui/basic/EditableTitle.svelte`, `bridge/sample-commands.ts`, `app/LiveResumeCard.svelte`, `library/NewDraftButton.svelte`; thêm ca «điểm ở bản thảo», «có Quyển mà chưa có Chương». Câu nhỏ cạnh nút khi kho chỉ đọc tắt bằng một thuộc tính riêng.
+- **Không còn «Hiện thêm»** ([#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266)): P-T25 chốt cuộn liền, không phân trang. Truyện 520 Chương chỉ vẽ dòng trong khung nhìn.
+- Xuất Markdown với Truyện chọn sẵn: `ExportMarkdown.svelte` đã nhận `initial.story_id`, chỉ thiếu chỗ nối ở `ExportMarkdownView`; thêm một ca. Câu nhỏ cạnh nút khi kho chỉ đọc tắt bằng một thuộc tính riêng.
 - Bìa 184 × 276 px cần thêm biến kích thước. Đoạn đúng của A0 là quanh `.shd` của trang Truyện, không phải đoạn Wiki và Timeline mà mục lục cũ trỏ.
 
 ## Tiến độ

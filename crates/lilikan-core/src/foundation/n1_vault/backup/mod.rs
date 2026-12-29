@@ -25,6 +25,7 @@ use queue::{Queue, lock};
 
 mod candidates;
 mod discovery;
+mod library;
 mod publications;
 mod queue;
 mod runner;
@@ -259,7 +260,10 @@ impl<'a> Backup<'a> {
         let publication = self.queue.publication(root);
         let mut cached = publication.write().unwrap_or_else(PoisonError::into_inner);
         let writable = !self.vault.is_read_only();
-        let mut inventory = publications::read_generations(root, source, codecs, io, writable)?;
+        let mut inventory =
+            publications::read_generations(root, source, codecs, io, writable, &mut || {
+                observe(Boundary::BeforeVerify)
+            })?;
         if let Some(current) = inventory.verified.last_mut() {
             current.load_marker(self.vault, io, root)?;
         }
@@ -286,10 +290,10 @@ impl<'a> Backup<'a> {
         if let Some(newest) = inventory.verified.last() {
             publications::update_pointer(root, io, newest.info.generation)?;
             publications::reconcile(self.vault, source, &inventory.verified)?;
-            let retain = support::limits()?.retain;
-            if inventory.managed.len() > retain {
+            let stale = publications::stale(io, root, source, inventory)?;
+            if !stale.is_empty() {
                 observe(Boundary::BeforePrune)?;
-                publications::prune(io, root, inventory, retain)?;
+                publications::prune(io, root, inventory, &stale)?;
             }
         }
         *cached = Some(inventory.status(source, BackupState::Running));
@@ -325,6 +329,7 @@ fn dependency_stamp(
 
 #[cfg_attr(not(test), allow(dead_code))]
 enum Boundary<'a> {
+    BeforeVerify,
     Capture(Phase<'a>),
     Comparing,
     BeforeCoverage,
