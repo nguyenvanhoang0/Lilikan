@@ -1,5 +1,5 @@
 <!-- Hộp thêm mệnh đề ba tầng (phiếu P-E21; F27 ở A8 mục 4): câu hỏi và đáp án phải điền, chỗ bắt đầu và người có mặt
-     đoán sẵn, hồ sơ và ghi chú tùy chọn. Mẫu câu hỏi ở P-E50. -->
+     đoán sẵn, hồ sơ, mẫu câu hỏi (P-E50) và ghi chú tùy chọn. -->
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
@@ -18,6 +18,7 @@
     placeTitle,
   } from "./labels";
   import {
+    answerKey,
     findDuplicate,
     type Board,
     type PropositionFields,
@@ -43,6 +44,9 @@
 
   // Số chỗ kể vẽ ở dải lượt, phần sau gộp thành một dòng.
   const STRIP = 6;
+  // Bốn mẫu đủ dữ liệu trong bảy mẫu của A8 mục 5.
+  const TEMPLATES = ["who", "ident", "happen", "free"] as const;
+  type Template = (typeof TEMPLATES)[number];
 
   const id = $props.id();
   const places = untrack(() => placeOptions(board.scenes, byChapter, "first"));
@@ -59,6 +63,13 @@
   let subjects = $state<string[]>([]);
   let noteOpen = $state(false);
   let note = $state("");
+  let template = $state<Template | "">("");
+  // Nội dung mẫu đã điền, để biết ô nào tác giả đã sửa.
+  let filled = $state<{ question: string; answers: readonly string[] }>({
+    question: "",
+    answers: [],
+  });
+  let asking = $state(false);
 
   const scene = $derived(
     board.scenes.find(({ scene_id }) => scene_id === sceneId),
@@ -99,8 +110,21 @@
   // Hồ sơ đã thành đáp án thì đánh dấu; bấm lại để bỏ.
   const wikiAnswers = $derived(
     board.profiles
-      .filter(({ name }) => answers.some(({ text }) => text === name))
+      .filter(({ name }) => hasAnswer(answers, name))
       .map((profile) => profile.id),
+  );
+  const subject = $derived(
+    board.profiles.find((profile) => profile.id === subjects[0]),
+  );
+  const ownQuestion = $derived(
+    question.trim() !== "" && question !== filled.question,
+  );
+  const ownAnswers = $derived(
+    pending !== "" ||
+      answers.some(({ is_final }) => is_final) ||
+      (answers.length > 0 &&
+        answers.map(({ text }) => text).join("\n") !==
+          filled.answers.join("\n")),
   );
   const missing = $derived(
     question.trim() === ""
@@ -115,15 +139,84 @@
     if (open) form?.querySelector("input")?.focus();
   });
 
+  function hasAnswer(
+    list: readonly { readonly text: string }[],
+    name: string,
+  ): boolean {
+    return list.some(({ text }) => answerKey(text) === answerKey(name));
+  }
+
+  function templateContent(kind: Template | "") {
+    if (!subject || kind === "" || kind === "free") {
+      return { question: "", answers: [] };
+    }
+    const { id: about, name } = subject;
+    const suggestions =
+      kind === "happen"
+        ? [
+            t("propositions.add.template_yes"),
+            t("propositions.add.template_no"),
+          ]
+        : board.people
+            .filter((person) => people.includes(person.id))
+            .filter((person) => person.id !== about)
+            .map((person) => person.name);
+    return {
+      question: t(`propositions.add.template_question.${kind}`, { name }),
+      answers: suggestions.filter(
+        (text, index) =>
+          suggestions.findIndex(
+            (other) => answerKey(other) === answerKey(text),
+          ) === index,
+      ),
+    };
+  }
+
+  // Ô tác giả đã gõ chỉ bị thay khi `replace`.
+  function fillTemplate(replace: boolean): void {
+    const next = templateContent(template);
+    const keepQuestion = ownQuestion && !replace;
+    const keepAnswers = ownAnswers && !replace;
+    if (!keepQuestion) question = next.question;
+    if (!keepAnswers) {
+      answers = next.answers.map((text) => ({ text, is_final: false }));
+      typed = "";
+    }
+    filled = next;
+    asking = false;
+  }
+
+  async function pickTemplate(kind: Template | ""): Promise<void> {
+    template = kind;
+    if (kind !== "" && kind !== "free" && (ownQuestion || ownAnswers)) {
+      asking = true;
+      return;
+    }
+    fillTemplate(false);
+    if (kind !== "free") return;
+    // Menu vừa đóng trả focus về nút của nó trước.
+    await tick();
+    form?.querySelector("input")?.focus();
+  }
+
+  // Đổi hồ sơ hay người có mặt thì phần mẫu đã điền mà chưa ai sửa đổi theo.
+  function refreshTemplate(): void {
+    if (!subject) template = "";
+    if (!asking || !subject) fillTemplate(false);
+  }
+
+  async function answerAsk(replace: boolean): Promise<void> {
+    fillTemplate(replace);
+    await tick();
+    form?.querySelector<HTMLElement>("[data-template] button")?.focus();
+  }
+
   // «Chưa rõ» là trạng thái luôn có, lõi không nhận làm đáp án.
   function answerError(text: string): string {
     if (foldVi(text) === foldVi("chưa rõ")) {
       return t("propositions.add.answer_reserved");
     }
-    const key = text.toLowerCase();
-    return answers.some((item) => item.text.toLowerCase() === key)
-      ? t("propositions.add.answer_dup")
-      : "";
+    return hasAnswer(answers, text) ? t("propositions.add.answer_dup") : "";
   }
 
   function addTyped(): void {
@@ -133,19 +226,24 @@
   }
 
   function pickWiki(ids: string[]): void {
-    const names = new Set(
+    // Hồ sơ trùng tên là một đáp án, nên bấm hồ sơ nào trong số đó cũng tính cho cả tên.
+    const before = new Set(wikiAnswers);
+    const toggled = new Set(
       board.profiles
-        .filter(({ id: profile }) => ids.includes(profile))
-        .map(({ name }) => name),
+        .filter(
+          ({ id: profile }) => before.has(profile) !== ids.includes(profile),
+        )
+        .map(({ name }) => answerKey(name)),
     );
-    const every = new Set(board.profiles.map(({ name }) => name));
-    const kept = answers.filter(
-      ({ text }) => !every.has(text) || names.has(text),
-    );
-    const added = [...names]
-      .filter((name) => !kept.some(({ text }) => text === name))
-      .map((text) => ({ text, is_final: false }));
+    const kept = answers.filter(({ text }) => !toggled.has(answerKey(text)));
+    const added = board.profiles
+      .filter(
+        ({ id: profile }) => ids.includes(profile) && !before.has(profile),
+      )
+      .map(({ name }) => ({ text: name, is_final: false }));
     answers = [...kept, ...added];
+    // Chữ đang gõ dở trùng tên vừa chọn thì đã thành đáp án.
+    if (hasAnswer(added, pending)) typed = "";
   }
 
   // Chip biến mất cùng nút ×, nên đưa focus về ô gõ đáp án.
@@ -308,6 +406,7 @@
           )}
           options={places}
           bind:value={sceneId}
+          onchange={refreshTemplate}
         />
         <Picker
           label={t("propositions.add.people")}
@@ -315,7 +414,10 @@
           groups={peopleGroups(board, scene, false)}
           multiple
           value={people}
-          onchange={(value: string[]) => (chosen = value)}
+          onchange={(value: string[]) => {
+            chosen = value;
+            refreshTemplate();
+          }}
         />
         <p>{t("propositions.add.people_hint")}</p>
       </section>
@@ -326,8 +428,53 @@
           unit={t("propositions.add.unit_profile")}
           groups={profiles}
           multiple
-          bind:value={subjects}
+          value={subjects}
+          onchange={(value: string[]) => {
+            subjects = value;
+            refreshTemplate();
+          }}
         />
+        <div data-template>
+          <Dropdown
+            label={t("propositions.add.template")}
+            options={[
+              { value: "", label: t("propositions.add.template_none") },
+              ...TEMPLATES.map((kind) => ({
+                value: kind,
+                label: t(`propositions.add.template.${kind}`),
+              })),
+            ]}
+            value={template}
+            disabled={!subject}
+            onchange={(value: string) =>
+              void pickTemplate(value as Template | "")}
+          />
+        </div>
+        <p data-template-hint>
+          {subject
+            ? t(
+                template === "free"
+                  ? "propositions.add.template_free_hint"
+                  : "propositions.add.template_hint",
+                { name: subject.name },
+              )
+            : t("propositions.add.template_no_subject")}
+        </p>
+        {#if asking}
+          <div class="ask" role="group" aria-labelledby={`${id}-ask`}>
+            <p id={`${id}-ask`} role="status">
+              {t("propositions.add.template_ask")}
+            </p>
+            <Button
+              label={t("propositions.add.template_replace")}
+              onclick={() => void answerAsk(true)}
+            />
+            <Button
+              label={t("propositions.add.template_keep")}
+              onclick={() => void answerAsk(false)}
+            />
+          </div>
+        {/if}
         {#if noteOpen}
           <label for={`${id}-note`}>{t("propositions.add.note")}</label>
           <textarea id={`${id}-note`} rows="3" bind:value={note}></textarea>
@@ -517,6 +664,7 @@
     line-height: 1;
   }
 
+  .ask,
   .line {
     display: flex;
     flex-wrap: wrap;
