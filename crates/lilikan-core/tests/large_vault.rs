@@ -118,9 +118,6 @@ fn tiny_vault_matches_counts_and_runs_every_measurement() {
     assert_eq!(audit, written(&TINY));
     // Bốn truy vấn đo hai kiểu, cộng bốn tổng mọi Truyện và tám phép còn lại.
     assert_eq!(groups.as_slice().len(), 20);
-    // P-A92: gói tự động, lưu khi đang chụp, hủy.
-    let automatic = measure::automatic_library(&large, 2, &[Duration::ZERO]);
-    assert_eq!(automatic.as_slice().len(), 3);
     let [common, rare, unaccented, absent] = large.stories[0].expected[..] else {
         panic!("one tally per query");
     };
@@ -131,6 +128,10 @@ fn tiny_vault_matches_counts_and_runs_every_measurement() {
     check_reopen_waits_for_the_last_holder(&mut large);
     let (_, counts) = large.query("và", &large.stories[0]);
     assert_eq!(counts.segments, common.segments);
+    // P-A92: gói tự động, lưu khi đang chụp, hủy. Chạy sau cùng vì để lại chữ chưa vào chỉ mục, mà mở lại
+    // kho thì chờ chỉ mục bắt kịp.
+    let automatic = measure::automatic_library(&large, 2, &[Duration::ZERO]);
+    assert_eq!(automatic.as_slice().len(), 3);
     check_folder_is_removed_after_a_failure(large);
 }
 
