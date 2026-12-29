@@ -4,27 +4,27 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, số Chương.
 - **Bản sửa của** Không có. Gộp P-A98 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-16; TL đã đọc mã, đúng. **Làm sớm:** Chương mới đang nằm sau cả Quyển 2. TL sửa 30/12 theo mô phỏng vòng 2 [#1281](https://github.com/nguyenvanhoang0/Lilikan/pull/1281), chốt nốt.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1281 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1281 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md), [P-E91](P-E91-sap-lai-trang-quyen.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 120–200 | 120–200 | 247 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 120–239 | 120–239 | 502 |
 | 2 | `docs/phieu/P-A29-tao-hoac-mo-lai-muc-trong.md` | dòng 28–70 | 28–70 | 1.397 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 80–150 | 80–150 | 219 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 300–420 | 300–420 | 301 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 270–289 | 270–289 | 92 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 50–135 | 50–135 | 397 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 203–217 | 203–217 | 44 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 80–160 | 80–160 | 301 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 294–420 | 294–420 | 376 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 270–282 | 270–282 | 52 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/empty_items.rs` | dòng 50–155 | 50–155 | 502 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 203–217 | 203–217 | 36 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 44–58 | 44–58 | 96 |
-| 9 | `app/src/lib/bridge/sample-commands.ts` | dòng 1474–1537 | 1474–1537 | 194 |
-| 10 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 558–558 | 558–558 | 185 |
-| 11 | `app/src/lib/features/structure/volume-options.ts` | dòng 15–47 | 15–47 | 93 |
-| 12 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 162–196 | 162–196 | 100 |
+| 9 | `app/src/lib/bridge/sample-commands.ts` | dòng 1495–1589 | 1495–1589 | 298 |
+| 10 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 558–558 | 558–558 | 219 |
+| 11 | `app/src/lib/features/structure/volume-options.ts` | dòng 15–45 | 15–45 | 110 |
+| 12 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 157–177 | 157–177 | 45 |
 
 ## Mục tiêu
 
@@ -112,14 +112,14 @@ Truyện 12 Chương. Gom Chương 7–12 thành Quyển trước, rồi gom 1�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 5, 6, 7 đỏ trước khi sửa.
-- [ ] Phần 2: Mọi ca của Bảng ca, ca 6 và 8 thử cả từ hộp trên app; ca 1, 6, 8 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 5, 6, 7 đỏ trước khi sửa.
+- [x] Phần 2: Mọi ca của Bảng ca, ca 6 và 8 thử cả từ hộp trên app; ca 1, 6, 8 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -128,4 +128,18 @@ Truyện 12 Chương. Gom Chương 7–12 thành Quyển trước, rồi gom 1�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12. Đọc thêm vì phải nối: `structure.rs`, `storage.rs`, `live-moves.ts`, `live-gather.ts`, `renumber.ts`, `src-tauri/src/module_hooks.rs`.
+- **Phần 1:** khóa «ngay sau Chương X» là `key_after` (`chapter.rs`), `lib_chapter_create` và «Tạo Chương từ bản thảo» cùng gọi, mỗi lệnh tự chọn X. Res thêm `chapter_no`, `renumbered_count`. Ba câu ở 17 §6.10 đã sửa.
+- **Phần 2:** thứ tự Quyển ở `volume_order.rs`: `lib_volume_move`, chỗ của Quyển nhận nhóm, Hoàn tác. «+ Quyển mới…» luôn có trong hộp Dời, hộp Gom; bỏ phần app tự đoán Quyển trống (`empty_volume_id`). Số Quyển mới ở xem trước và thông báo gom theo chỗ thật.
+- **Ca đỏ:** Phần 1 chạy trên cách đặt cũ, 7 ca đỏ. Phần 2 phá từng luật (đặt chỗ, điểm hỏi mô-đun, tính trước khi dời, trả chỗ, khóa bị chiếm) thì đúng ca của nó đỏ. Ca 2, 3, 4 của Phần 1 và ca 5 của Phần 2 là hồi quy.
+- **Kỳ vọng cũ đã đổi:** `numbers_interleaved…`, ca hộp Dời ở `live-structure.spec.js` như phiếu ghi. Thêm `story-volumes.spec.js` «P-A29 B2» của bộ lệnh mẫu: Chương trống cuối Quyển đầu nay được mở lại, theo ca 5.
+- **Ngoài Phạm vi:** `src-tauri/src/tests/gather.rs` (ca 6 qua IPC với ý tưởng và cảnh thật), nợ hình, ảnh chụp.
+- **Còn đỏ, cần TL:** `check_phieu_doc.py` báo [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) mục 5 «dòng 402–472» vượt tệp, vì `LiveChapters.svelte` ngắn còn 458 dòng. Phiên này không được sửa phiếu khác; đổi thành «dòng 352–419» (cùng đoạn cũ) là hết.
+- **Chạm #1285** ở `features/structure/`: bên gộp sau lấy `main`.
+- **Bộ kiểm:** xem thân PR #1296.
+- **Tiêu hao:** một phiên, không đo được hạn mức; ngữ cảnh có thể đã quá mốc 150k.
+
+**Câu hỏi cho TL**
+
+1. Nhóm gom xen kẽ (Chương 1 và 5, Quyển khác giữ 3, 4): đang so Chương đầu của hai Quyển, nên nhóm đứng trước. Đúng ý «kể sau nhóm» không?
+2. Hộp Dời một Chương vào Quyển mới đi đường `lib_volume_create` rồi `lib_chapter_move`, nên Quyển mới ở cuối danh sách, không theo chỗ kể. Phiếu chỉ nói lượt gom. Chuyển sang `lib_chapters_move`?
