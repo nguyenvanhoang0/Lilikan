@@ -33,8 +33,9 @@
     views: readonly FeatureView[];
     situation: StudioSituation;
     readOnly: boolean;
-    // Khung có focus lúc mở đang giữ quyền sửa.
+    // Tab có khung sửa được; khung đó có phải khung có focus lúc mở không.
     paneEditable: boolean;
+    focusEditable: boolean;
     actions: StudioActions;
     onopendoc: (target: DocTarget) => void;
     onclose: () => void;
@@ -48,6 +49,7 @@
     situation,
     readOnly,
     paneEditable,
+    focusEditable,
     actions,
     onopendoc,
     onclose,
@@ -102,6 +104,7 @@
   {loading}
   {readOnly}
   {paneEditable}
+  {focusEditable}
   wikiPrefixes={false}
   error={quick.error}
   onretry={() => void load()}

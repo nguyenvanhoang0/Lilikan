@@ -14,8 +14,9 @@ export interface PaletteCommand {
   shortcut?: string;
   // Lệnh đổi dữ liệu của kho: mờ khi kho chỉ đọc.
   writes: boolean;
-  // `pane` (mặc định) ghi vào khung đang có focus nên còn cần khung đó giữ quyền sửa; `vault` chỉ cần kho ghi được.
-  writeScope?: "pane" | "vault";
+  // `pane` (mặc định) ghi vào khung đang sửa của tab, dù focus ở khung khác, như nút định dạng; `focus` ghi vào đúng
+  // khung có focus, như Ctrl+H; `vault` chỉ cần kho ghi được.
+  writeScope?: "pane" | "focus" | "vault";
   // Mã `[feature]` của danh_muc_ma.toml (một hoặc nhiều); tắt một mã bất kỳ thì lệnh không hiện.
   // `null` là lệnh luôn có.
   feature: string | readonly string[] | null;
@@ -64,7 +65,7 @@ export const COMMANDS: readonly PaletteCommand[] = [
   ]),
   ...menu("more", { feature: "ed.core" }, [
     ["outline", { shortcut: "Ctrl+Shift+O" }],
-    ["find_replace", { shortcut: "Ctrl+H", writes: true }],
+    ["find_replace", { shortcut: "Ctrl+H", writes: true, writeScope: "focus" }],
   ]),
   ...menu("format", EDITING, [["strike"], ["clear"]]),
   ...menu("view", { feature: "ed.core" }, [["page_display"]]),
@@ -166,8 +167,10 @@ export function availableCommands(
 
 export interface WriteAccess {
   readonly readOnlyVault: boolean;
-  // Khung có focus đang giữ quyền sửa.
+  // Tab đang xem có khung sửa được.
   readonly paneEditable: boolean;
+  // Khung sửa được đó là khung có focus.
+  readonly focusEditable: boolean;
 }
 
 export type WriteBlock = "read_only" | "view_only";
@@ -175,9 +178,10 @@ export type WriteBlock = "read_only" | "view_only";
 // Vì sao lệnh mờ; `null` là chạy được. Kho chỉ đọc thì mọi khung đều chỉ xem, nên nó là lý do đứng trước.
 export function writeBlock(
   { writes, writeScope = "pane" }: PaletteCommand,
-  { readOnlyVault, paneEditable }: WriteAccess,
+  { readOnlyVault, paneEditable, focusEditable }: WriteAccess,
 ): WriteBlock | null {
   if (!writes) return null;
   if (readOnlyVault) return "read_only";
-  return writeScope === "pane" && !paneEditable ? "view_only" : null;
+  const allowed = { pane: paneEditable, focus: focusEditable, vault: true };
+  return allowed[writeScope] ? null : "view_only";
 }

@@ -3,6 +3,7 @@
 import type { FormatCommand } from "../../editor/format";
 import type { FeatureView } from "../../shell/registry";
 import type { LayoutId } from "../studio-tabs/layout";
+import type { TabCommand } from "../studio-tabs/sources";
 import {
   COMMANDS,
   SYMBOL_COMMANDS,
@@ -13,13 +14,7 @@ import {
 export interface StudioActions {
   format(command: FormatCommand): void;
   findReplace(): void;
-  chooseLayout(layout: LayoutId): void;
-  nextLayout(): void;
-  newTab(): void;
-  closeTab(): void;
-  renameTab(): void;
-  makeMain(): void;
-  swapPlaces(): void;
+  tabs(command: TabCommand): void;
   quickOpen(): void;
   renameDocument(): void;
   copyDocument(format: "markdown" | "plain"): void;
@@ -44,9 +39,11 @@ interface Wire {
 const format = (command: FormatCommand): Wire => ({
   run: (actions) => actions.format(command),
 });
-const layout = (id: LayoutId): Wire => ({
-  run: (actions) => actions.chooseLayout(id),
+const tabs = (command: TabCommand, needs?: keyof StudioSituation): Wire => ({
+  run: (actions) => actions.tabs(command),
+  needs,
 });
+const layout = (id: LayoutId): Wire => tabs({ layout: id });
 
 const WIRES: Readonly<Record<string, Wire>> = {
   "toolbar.undo": format({ type: "undo" }),
@@ -69,18 +66,12 @@ const WIRES: Readonly<Record<string, Wire>> = {
   "layout.three_columns": layout("col3"),
   "layout.main_and_two": layout("main2"),
   "layout.two_over_one": layout("top2"),
-  "layout.next": { run: (actions) => actions.nextLayout() },
-  "tab.new_editor": { run: (actions) => actions.newTab() },
-  "tab.close": { run: (actions) => actions.closeTab() },
-  "tab.rename": { run: (actions) => actions.renameTab() },
-  "side_frame.make_main": {
-    run: (actions) => actions.makeMain(),
-    needs: "canMakeMain",
-  },
-  "side_frame.swap": {
-    run: (actions) => actions.swapPlaces(),
-    needs: "canSwap",
-  },
+  "layout.next": tabs("next_layout"),
+  "tab.new_editor": tabs("new_tab"),
+  "tab.close": tabs("close_tab"),
+  "tab.rename": tabs("rename_tab"),
+  "side_frame.make_main": tabs("make_main", "canMakeMain"),
+  "side_frame.swap": tabs("swap", "canSwap"),
   "document.quick_open": { run: (actions) => actions.quickOpen() },
   "document.rename": {
     run: (actions) => actions.renameDocument(),

@@ -18,13 +18,15 @@
     backupError,
   } from "../lib/features/settings/backup-text";
   import { t } from "../lib/i18n/translate";
-  import type { LayoutId } from "../lib/features/studio-tabs/layout";
+  import type { TabCommand } from "../lib/features/studio-tabs/sources";
   import StudioTabs from "../lib/features/studio-tabs/StudioTabs.svelte";
   import {
     createDocWorkspace,
+    findDoc,
     findFrame,
     findMain,
     nameFrame,
+    openView as openTabView,
     placeDoc,
     returnToDoc,
     takeEdit,
@@ -665,36 +667,31 @@
   // ---------- Bảng lệnh và Mở nhanh (phiếu P-B96) ----------
 
   const views = realFeatureViews();
-  // Phần của hai thành phần mà lệnh gọi; tệp `.svelte` không cho eslint biết kiểu của hàm xuất.
-  interface TabActions {
-    chooseLayout(layout: LayoutId): void;
-    cycleLayout(): void;
-    newTab(): void;
-    showView(viewId: string): void;
-    closeCurrentTab(): void;
-    renameCurrentTab(): void;
-    makeMain(frameId: string): void;
-    canSwap(frameId: string): boolean;
-    swapPlaces(frameId: string): void;
-    openDoc(doc: NewFrame): void;
-  }
-  let studioTabs = $state<TabActions>();
+  // Hàm mà lệnh gọi của hai thành phần; tệp `.svelte` không cho eslint biết kiểu của hàm xuất.
+  let studioTabs = $state<{
+    runCommand(command: TabCommand, frameId: string | null): void;
+  }>();
   let title = $state<{ edit(): void }>();
   let paletteMode = $state<PaletteMode | null>(null);
   // Khung mà lệnh tác động, ghi lúc mở vì khung lệnh giữ focus: khung có focus, rồi khung đang sửa, rồi bản chính.
   let paletteFrame = $state<string | null>(null);
-  const paletteRole = $derived(
-    paletteFrame === null
-      ? undefined
-      : findFrame(current, paletteFrame)?.frame.role,
+  const palettePlace = $derived(
+    paletteFrame === null ? null : findFrame(current, paletteFrame),
   );
+  const paletteFrames = $derived(palettePlace?.tab.frames.length ?? 0);
+  // Số ô đang thấy lúc mở: cửa sổ hẹp có thể gộp các ô của bố cục đã chọn.
+  let paletteCells = $state(0);
 
   function openPalette(mode: PaletteMode) {
     const focused =
       globalThis.document.activeElement?.closest<HTMLElement>("[data-frame]")
         ?.dataset.frame;
-    if (paletteMode === null)
+    if (paletteMode === null) {
       paletteFrame = focused ?? current.editFrameId ?? mainFrame?.id ?? null;
+      paletteCells = globalThis.document.querySelectorAll(
+        "[data-panel]:not([inert]) [data-cell]",
+      ).length;
+    }
     paletteMode = mode;
   }
 
@@ -714,22 +711,31 @@
     openPalette(event.shiftKey ? "commands" : "quick");
   }
 
+  // Đang mở thì tới khung đó, chưa mở thì vào khung Chính, như mở từ Thư viện (P-B95).
   function openFromPalette(doc: DocTarget) {
     if (search && [docKey(doc), mainKey].includes(docKey(search.target)))
       leftSearch = search;
-    studioTabs?.openDoc(docFrame(doc));
+    void handover
+      .request((now) => placeDoc(now, docFrame(doc)))
+      .then(async (done) => {
+        if (!done) return;
+        await tick();
+        const frameId = findDoc(current, doc.doc_id)?.frame.id;
+        const cell = globalThis.document.querySelector(
+          `[data-frame="${frameId}"]`,
+        );
+        (
+          cell?.querySelector<HTMLElement>(
+            '.ProseMirror[contenteditable="true"]',
+          ) ?? cell?.querySelector<HTMLElement>("[data-frame-body]")
+        )?.focus({ preventScroll: true });
+      });
   }
 
   const paletteActions: StudioActions = {
     format: (command) => formatEditor?.format.run(command, true),
     findReplace: () => void editPane?.find(true),
-    chooseLayout: (layout) => studioTabs?.chooseLayout(layout),
-    nextLayout: () => studioTabs?.cycleLayout(),
-    newTab: () => studioTabs?.newTab(),
-    closeTab: () => studioTabs?.closeCurrentTab(),
-    renameTab: () => studioTabs?.renameCurrentTab(),
-    makeMain: () => paletteFrame && studioTabs?.makeMain(paletteFrame),
-    swapPlaces: () => paletteFrame && studioTabs?.swapPlaces(paletteFrame),
+    tabs: (command) => studioTabs?.runCommand(command, paletteFrame),
     // Khung cũ gỡ xong mới dựng khung mới, để nó nhớ đúng chỗ trả focus.
     quickOpen: () => void tick().then(() => openPalette("quick")),
     renameDocument: () => title?.edit(),
@@ -737,7 +743,7 @@
     exportMarkdown: () => void exportChapter(),
     openView: (view: FeatureView) =>
       view.place === "tab"
-        ? studioTabs?.showView(view.id)
+        ? setSpace(openTabView(current, view.id))
         : onopenview(view.id),
   };
 
@@ -1133,13 +1139,13 @@
           canRename: place !== null,
           canCopy: opened !== null,
           canExport,
-          canMakeMain: paletteRole === "side",
+          canMakeMain: palettePlace?.frame.role === "side",
           canSwap:
-            paletteFrame !== null &&
-            (studioTabs?.canSwap(paletteFrame) ?? false),
+            paletteFrame !== null && paletteCells > 1 && paletteFrames > 1,
         }}
         {readOnly}
-        paneEditable={formatEditor !== null &&
+        paneEditable={formatEditor !== null}
+        focusEditable={formatEditor !== null &&
           paletteFrame === current.editFrameId}
         actions={paletteActions}
         onopendoc={openFromPalette}

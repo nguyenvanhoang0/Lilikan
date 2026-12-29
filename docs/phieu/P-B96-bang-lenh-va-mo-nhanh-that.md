@@ -71,7 +71,7 @@ TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 - [x] Lưu lỗi khi mở Doc khác từ khung: ở lại, chữ còn nguyên, lỗi hiện như bấm từ Thư viện.
 - [x] Ca duyệt bảng nối: mọi mã hiện trong app thật đều có hàm; mọi mã không có hàm đều vắng.
 - [x] Bôi chữ, mở khung, chạy In đậm: đúng vùng đã bôi; Hoàn tác một lần là hết.
-- [x] Khung chỉ đọc đang có focus: lệnh ghi mờ, có lý do; lệnh bố cục vẫn chạy.
+- [x] Khung chỉ đọc đang có focus: lệnh ghi mờ, có lý do; lệnh bố cục vẫn chạy. (Hiểu theo Quyết định TL 29/12: chỉ Tìm và thay mờ; định dạng mờ khi tab không có khung sửa được.)
 - [x] Focus ở khung chỉ đọc: Đổi tên tài liệu vẫn đổi bản chính. Kho chỉ đọc: Đổi tên tài liệu mờ, Đổi tên tab vẫn chạy.
 - [x] 3.000 Chương: gõ liên tục không mất ký tự.
 - [x] Vừa đổi tên Chương rồi mở Mở nhanh: thấy tên mới.
@@ -91,15 +91,15 @@ TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 - `studio-commands.ts`: bảng nối mã lệnh với `StudioActions`; mã không có trong bảng thì app không hiện. Lệnh có nút chỉ hiện ở một số tình huống (Đặt làm chính, Đổi chỗ, Xuất Markdown) cũng chỉ hiện khi đó.
 - `live.ts`: đọc Chương, bản thảo mọi trang ngoài và trong Quyển, Viết tiếp, Gần đây. Mỗi nguồn lỗi riêng; Doc đã mất thì bỏ, không báo lỗi.
 - `StudioPalette.svelte`: khung của app thật, đọc lại mỗi lần mở, chờ tên đang sửa lưu xong rồi mới đọc.
-- `writeBlock` cho lý do mờ. `make_main` thành lệnh ghi cấp kho, vì nút của nó mờ khi kho chỉ đọc.
+- `writeBlock` cho lý do mờ. Lệnh định dạng, chèn, Hoàn tác theo khung đang sửa như nút; Tìm và thay theo khung có tiêu điểm (Quyết định TL 29/12, #1139). `make_main` thành lệnh ghi cấp kho, vì nút của nó mờ khi kho chỉ đọc.
 - Mở nhanh rời kết quả Tìm kiếm thì bỏ kết quả đó, như khi đi qua địa chỉ. Nếu giữ, quay lại Chương ấy sẽ mở mốc cũ hoặc báo không tìm thấy (hai ca đỏ ở `search-b29.spec.js`).
 - Hai dòng phím trong Cài đặt.
 
-**Điểm nối:** thêm lệnh thì thêm mã vào `WIRES`; mở Doc từ Soạn thảo gọi `StudioTabs.openDoc`. Khi màn Wiki có đích cho `@`, `#`: bỏ `wikiPrefixes={false}` và đưa `profiles`, `tags` vào nguồn.
+**Điểm nối:** thêm lệnh thì thêm mã vào `WIRES`; lệnh của tab, khung đi qua `StudioTabs.runCommand`. Khi màn Wiki có đích cho `@`, `#`: bỏ `wikiPrefixes={false}` và đưa `profiles`, `tags` vào nguồn.
 
 **Ngoài Phạm vi sửa**
 
-- `studio-tabs/StudioTabs.svelte`, `TabStrip.svelte`: xuất hàm mà nút đang gọi, để lệnh đi qua đúng hộp hỏi và cổng kết phiên.
+- `studio-tabs/`: `StudioTabs` xuất một hàm `runCommand`, `TabStrip` xuất hàm bắt đầu đổi tên (Quyết định TL 29/12 mở thêm phạm vi).
 - `editor/format-items.ts`: xuất `SYMBOLS`, để không chép danh sách ký hiệu.
 - `bridge/sample-commands.ts`: bản mẫu trả `recent`, trước đó luôn rỗng.
 

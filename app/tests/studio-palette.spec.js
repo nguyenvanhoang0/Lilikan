@@ -213,25 +213,27 @@ test("bold applies to the selected text and one undo takes it back", async ({
   await expect(writing(page)).toHaveText("Chữ của Chương 1.✦");
 });
 
-test("a read-only frame dims writing commands but not layouts or the document name", async ({
+test("with the focus in a read-only frame, inserts go to the edited frame and only replacing is dimmed", async ({
   page,
 }) => {
   await openStory(page, 2, 2);
   await besideChapter(page, "Tên 1");
   await frame(page, "Tên 1").locator("[data-frame-body]").focus();
   await page.keyboard.press("Control+Shift+P");
-  await page.keyboard.type(">dam");
-  await expect(row(page, "Đậm", "Thanh định dạng")).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
-  await expect(row(page, "Đậm", "Thanh định dạng")).toContainText(
-    "Khung chỉ xem",
-  );
+  await page.keyboard.type(">tim va thay");
+  await expect(rows(page).first()).toHaveAttribute("aria-disabled", "true");
+  await expect(rows(page).first()).toContainText("Khung chỉ xem");
   await page.keyboard.press("Enter");
   await expect(anyPalette(page)).toBeVisible();
-  await anyPalette(page).fill(">tim va thay");
-  await expect(rows(page).first()).toContainText("Khung chỉ xem");
+  // Lệnh chèn vào khung đang sửa, như nút trên thanh.
+  await anyPalette(page).fill(">dau sao");
+  await page.keyboard.press("Enter");
+  await expect(frame(page, "Tên 2").locator(".ProseMirror")).toContainText("✦");
+  await expect(frame(page, "Tên 1").locator(".ProseMirror")).not.toContainText(
+    "✦",
+  );
+  await frame(page, "Tên 1").locator("[data-frame-body]").focus();
+  await page.keyboard.press("Control+Shift+P");
   await anyPalette(page).fill(">mot khung");
   await page.keyboard.press("Enter");
   await expect(page.locator("[data-cell]")).toHaveCount(1);
@@ -268,7 +270,9 @@ test("a read-only vault dims the document name with its reason, not the tab name
 }) => {
   await openStory(page, 2, 2, { query: "?vault=read-only" });
   await page.keyboard.press("Control+Shift+P");
-  await page.keyboard.type(">doi ten");
+  await page.keyboard.type(">dam");
+  await expect(rows(page).first()).toContainText("Kho chỉ đọc");
+  await anyPalette(page).fill(">doi ten");
   await expect(row(page, "Đổi tên", "⋯ tài liệu")).toContainText("Kho chỉ đọc");
   await expect(row(page, "Đổi tên", "⋯ tài liệu")).toHaveAttribute(
     "aria-disabled",
@@ -400,4 +404,14 @@ test("the palette stays inside a narrow window and does not move the page", asyn
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(840);
   expect(await writing(page).boundingBox()).toEqual(before);
+});
+
+test("a tab without an edited frame dims formatting", async ({ page }) => {
+  await openStory(page, 2, 2);
+  await runCommand(page, "tab soan thao moi");
+  await expect(page.getByRole("tab")).toHaveCount(2);
+  await page.keyboard.press("Control+Shift+P");
+  await page.keyboard.type(">dam");
+  await expect(rows(page).first()).toHaveAttribute("aria-disabled", "true");
+  await expect(rows(page).first()).toContainText("Khung chỉ xem");
 });

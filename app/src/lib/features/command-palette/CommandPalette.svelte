@@ -27,6 +27,7 @@
     // Lệnh ghi không chạy được thì mờ đi và có lý do.
     readOnly?: boolean;
     paneEditable?: boolean;
+    focusEditable?: boolean;
     // Màn đích của `@` và `#` đã có: dòng gợi ý mới nhắc tới chúng.
     wikiPrefixes?: boolean;
     // Lỗi đọc danh sách; phần đã đọc được và lệnh vẫn dùng được.
@@ -45,6 +46,7 @@
     loading = false,
     readOnly = false,
     paneEditable = true,
+    focusEditable = true,
     wikiPrefixes = true,
     error = null,
     onretry,
@@ -170,7 +172,11 @@
 
   const blocked = (row: PaletteRow) =>
     row.kind === "command"
-      ? writeBlock(row.command, { readOnlyVault: readOnly, paneEditable })
+      ? writeBlock(row.command, {
+          readOnlyVault: readOnly,
+          paneEditable,
+          focusEditable,
+        })
       : null;
 
   function choose(row: PaletteRow | undefined): void {

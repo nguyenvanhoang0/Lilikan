@@ -300,15 +300,22 @@ test("a command follows the button that is only there in some situations", () =>
 });
 
 test("a dimmed command says which of the two reasons applies", () => {
-  const block = (code, readOnlyVault, paneEditable) =>
+  const block = (
+    code,
+    readOnlyVault,
+    paneEditable,
+    focusEditable = paneEditable,
+  ) =>
     commands.writeBlock(
       commands.COMMANDS.find((command) => command.code === code),
-      { readOnlyVault, paneEditable },
+      { readOnlyVault, paneEditable, focusEditable },
     );
   assert.equal(block("toolbar.bold", false, true), null);
   assert.equal(block("toolbar.bold", false, false), "view_only");
   assert.equal(block("toolbar.bold", true, false), "read_only");
-  assert.equal(block("more.find_replace", false, false), "view_only");
+  // Focus ở khung chỉ xem mà tab có khung đang sửa: định dạng theo khung đang sửa, Tìm và thay theo focus.
+  assert.equal(block("toolbar.bold", false, true, false), null);
+  assert.equal(block("more.find_replace", false, true, false), "view_only");
   assert.equal(block("document.rename", false, false), null);
   assert.equal(block("document.rename", true, false), "read_only");
   assert.equal(block("tab.rename", true, false), null);
@@ -371,14 +378,12 @@ function library(more = {}) {
       const all = drafts[volume_id];
       return Promise.resolve({
         total: all.length,
-        drafts: all
-          .slice(offset, offset + 2)
-          .map((id) => ({
-            doc_id: id,
-            title: "",
-            first_line: `Đầu ${id}`,
-            updated_utc_ms: 0,
-          })),
+        drafts: all.slice(offset, offset + 2).map((id) => ({
+          doc_id: id,
+          title: "",
+          first_line: `Đầu ${id}`,
+          updated_utc_ms: 0,
+        })),
       });
     },
     edResumeGet: () =>

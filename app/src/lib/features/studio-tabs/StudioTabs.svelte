@@ -14,7 +14,7 @@
   import FrameArea from "./FrameArea.svelte";
   import type { LayoutId, LayoutRatios, Size } from "./layout";
   import PagePlaceholder from "./PagePlaceholder.svelte";
-  import type { StudioPageEntry, StudioView } from "./sources";
+  import type { StudioPageEntry, StudioView, TabCommand } from "./sources";
   import {
     activateTab,
     activeTab,
@@ -30,7 +30,6 @@
     openFrameInNewTab,
     openTab,
     openView,
-    placeDoc,
     planFrame,
     renameTab,
     replaceableFrame,
@@ -368,59 +367,38 @@
     });
   }
 
-  // ---------- cửa vào của Bảng lệnh (phiếu P-B96) ----------
-
-  // Mỗi hàm là đúng việc của nút hay phím cùng tên, kể cả hộp hỏi.
-  export function cycleLayout(): void {
+  function cycleLayout(): void {
     arrange(nextLayout(space, current.id));
   }
 
-  export function chooseLayout(layout: LayoutId): void {
-    arrange(setLayout(space, current.id, layout));
-  }
-
-  export function newTab(): void {
-    openPage(NEW_TAB);
-  }
-
-  export function showView(viewId: string): void {
-    openPage(viewId);
-  }
-
-  export function closeCurrentTab(): void {
-    requestCloseTab(current.id);
-  }
-
-  export function renameCurrentTab(): void {
-    strip?.rename(current.id);
-  }
-
-  export function makeMain(frameId: string): void {
-    requestMain(frameId);
-  }
-
-  const cellCount = () =>
-    new Set(visibleCells().map((cell) => cell.dataset.cell)).size;
-
-  export function canSwap(frameId: string): boolean {
-    return (
-      cellCount() > 1 && (findFrame(space, frameId)?.tab.frames.length ?? 0) > 1
-    );
-  }
-
-  export function swapPlaces(frameId: string): void {
-    if (canSwap(frameId)) swap(frameId, cellCount());
-  }
-
-  // Mở Doc như từ ngoài Soạn thảo: đang mở thì tới khung đó, chưa mở thì vào khung Chính.
-  export function openDoc(doc: NewFrame): void {
-    settled(
-      request((now) => placeDoc(now, doc)),
-      () => {
-        const frameId = findDoc(space, doc.docId)?.frame.id;
-        if (frameId) focusFrame(frameId);
-      },
-    );
+  // Lệnh của Bảng lệnh (phiếu P-B96): đúng việc của nút hay phím cùng tên, kể cả hộp hỏi. `frameId` là khung có tiêu
+  // điểm lúc mở Bảng lệnh.
+  export function runCommand(
+    command: TabCommand,
+    frameId: string | null,
+  ): void {
+    if (typeof command === "object") {
+      arrange(setLayout(space, current.id, command.layout));
+      return;
+    }
+    switch (command) {
+      case "next_layout":
+        return cycleLayout();
+      case "new_tab":
+        return openPage(NEW_TAB);
+      case "close_tab":
+        return requestCloseTab(current.id);
+      case "rename_tab":
+        return strip?.rename(current.id);
+      case "make_main":
+        if (frameId) requestMain(frameId);
+        return;
+      case "swap": {
+        const cells = visibleCells().length;
+        if (frameId && cells > 1) swap(frameId, cells);
+        return;
+      }
+    }
   }
 
   // ---------- phím tắt (L3 mục 10) ----------
