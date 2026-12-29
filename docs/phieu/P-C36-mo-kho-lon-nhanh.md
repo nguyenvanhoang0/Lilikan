@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** mở app, [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
-- **Bản sửa của** Không có. Từ số đo của [P-C28](P-C28-bo-do-kho-lon.md); [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5.
+- **Bản sửa của** Không có. Từ số đo của [P-C28](P-C28-bo-do-kho-lon.md); [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 4 (TL 29/12).
 
-- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-B54](P-B54-vong-doi-worker-tim-kiem.md) ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
@@ -39,7 +39,7 @@ Kho 20 triệu từ mở tới Chương gần nhất dưới 2 giây trên máy 
 | 3 | Lưu Chương trong lúc đang kiểm | lưu được; chỉ mục bắt kịp sau đó |
 | 4 | Đóng kho trong lúc đang kiểm; mở lại | không treo, không lỗi |
 | 5 | Tệp kho hỏng (hồi quy) | báo như nay, không mở |
-| 6 | Kho chỉ đọc | như nay: không dựng lại, tìm báo đúng trạng thái |
+| 6 | Kho chỉ đọc; kho thường mở ra không gõ gì | cả hai kiểm xong thì tìm được; kho chỉ đọc mà tệp hỏng thì báo, không dựng lại |
 
 ## Phạm vi sửa
 
@@ -48,7 +48,7 @@ Kho 20 triệu từ mở tới Chương gần nhất dưới 2 giây trên máy 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch**, kèm số đo riêng của phép kiểm tệp chỉ mục. **Không phải nó thì dừng, báo TL:** nguyên nhân hôm nay mới chỉ đọc mã.
-- [P-B54](P-B54-vong-doi-worker-tim-kiem.md) đang sửa vòng đời worker chỉ mục: chạy phép kiểm trong worker đó nếu đã gộp; chưa thì nêu cách ghép ở kế hoạch.
+- [P-B54](P-B54-vong-doi-worker-tim-kiem.md) đang sửa vòng đời worker chỉ mục: phiếu này chờ phiếu đó và chạy phép kiểm trong worker đó. **Kiểm ngay khi phiên mở xong, không chờ lần ghi đầu:** worker chỉ được đánh thức sau mỗi lần ghi, nên mở app chỉ để tìm thì Tìm kiếm báo «đang cập nhật» mãi.
 - Sau `quick_check` ở `writer.rs` lúc dựng xong chỉ mục thì giữ.
 
 ## Miền hỗ trợ

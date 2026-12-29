@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** hộp Lưu trữ ở trang Truyện ([P-E33](P-E33-luu-tru-tu-trang-truyen.md)).
 - **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 5 (TL 29/12). TL chốt theo mô phỏng [#1068](https://github.com/nguyenvanhoang0/Lilikan/pull/1068) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 6, 7. 
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1068 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1068 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp); **Mở khóa** [P-E33](P-E33-luu-tru-tu-trang-truyen.md)
 
 ## Mục lục đọc
@@ -57,6 +57,7 @@ Cửa sổ thật hỏi trước khi lưu trữ Chương 12: «2 bản thảo c�
 - [x] Doc của ý tưởng, bản thảo thuộc Chương: `input.invalid`.
 - [x] Số câu SQL không tăng theo số Chương.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1151 đã duyệt Đạt.
 
 ## Không làm
 
@@ -86,3 +87,5 @@ Giao diện; đổi đường lưu trữ.
 **Tiêu hao** 1 phiên; không có số đo hạn mức.
 
 **Câu hỏi cho TL** Chương còn đặt ở nhánh khác thì `vault_archive` trả `conflict.state`, nhưng phiếu chỉ yêu cầu báo trước lỗi này cho Quyển. Xem trước Chương hiện vẫn trả số. Có cần báo lỗi như Quyển không?
+
+**Đóng phiếu (TL, 29/12):** PR #1151 đã gộp vào `main` qua PR ghép #1177. TL trả lời: giữ, xem trước Chương vẫn trả số; app chưa tạo được nhánh khác, lúc ghi vẫn báo `conflict.state`.

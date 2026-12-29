@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/transfer/ImportPackage.svelte` | dòng 1–90 | 1–90 | 328 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 38–42 | 38–42 | 344 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–43 | 39–43 | 344 |
 | 3 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–41 | 1–41 | 243 |
 | 4 | `app/src/lib/features/transfer/transfer.ts` | dòng 89–150 | 89–150 | 274 |
 | 5 | `src-tauri/src/import_export.rs` | dòng 156–340 | 156–340 | 447 |

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện › Lưu trữ; danh sách Lưu trữ của lõi.
 - **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1024](https://github.com/nguyenvanhoang0/Lilikan/pull/1024). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng «Xóa, Lưu trữ, khôi phục» của 15 §4; chủ dự án chốt 28/12 19:41 cách hiện số Chương.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1024 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1024 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md), [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp); **Mở khóa** «Lưu trữ» từ trang Truyện (dự kiến, chờ thêm P-E11)
 
 ## Mục lục đọc
@@ -72,7 +72,9 @@ Truyện có Quyển 2 gồm Chương 4, 5, 6. Tác giả xóa Quyển 2 và ch�
 - [x] Mất kết nối giữa lượt rồi Thử lại: một lần ghi. Rời màn khi lệnh đang chạy: báo đúng một lần.
 - [x] App thật có mục Lưu trữ trong Thư viện, không có nút Xóa vĩnh viễn, không có dữ liệu mẫu.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1081 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -95,3 +97,5 @@ Lưu trữ Chương hoặc bản thảo từ trang Truyện (chờ menu của [P
 - **Tiêu hao:** một phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL:** Danh sách của lõi không trả loại Chương, nên Ngoại truyện số 1 hiện «Chương 1» như Chương thường (giống danh sách Chương của trang Truyện). Có thêm tên loại vào `VaultArchiveItem` không?
+
+**Đóng phiếu (TL, 29/12):** PR #1081 đã gộp vào `main` qua PR ghép #1177. TL trả lời: chưa thêm loại Chương, làm cùng lúc với danh sách Chương ở trang Truyện khi có phiếu loại Chương.

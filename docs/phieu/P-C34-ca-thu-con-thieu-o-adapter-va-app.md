@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 09:50 (UTC+07:00)
 - **Ảnh hưởng đến** bộ thử của adapter và app; không đổi hành vi app.
-- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-C33](P-C33-ca-thu-con-thieu-sau-khi-gop.md) theo mô phỏng [#1121](https://github.com/nguyenvanhoang0/Lilikan/pull/1121), báo cáo đó đã xét các dòng dưới đây.
+- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-C33](P-C33-ca-thu-con-thieu-sau-khi-gop.md) theo mô phỏng [#1121](https://github.com/nguyenvanhoang0/Lilikan/pull/1121), báo cáo đó đã xét các dòng dưới đây. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 10: hàng 2 đã có trên `main`, bỏ.
 
 - **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042); **Mở khóa** —
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/tests/idea.rs` | dòng 1–82 | 1–82 | 178 |
+| 1 | `src-tauri/src/tests/idea.rs` | dòng 1–83 | 1–83 | 180 |
 | 2 | `src-tauri/src/tests/wiki.rs` | dòng 1–80 | 1–80 | 219 |
 | 3 | `app/tests/overlay.spec.js` | dòng 1–60 | 1–60 | 235 |
 
@@ -26,7 +26,6 @@ Mỗi dòng dưới đây là một chỗ mà mã đang đúng nhưng không b�
 | # | Tệp | Ca cần thêm |
 |---|---|---|
 | 1 | `src-tauri/src/tests/idea.rs` | P-B41: `idea_list` với `tag_id` và con trỏ, `limit` 1 |
-| 2 | `src-tauri/src/tests/wiki.rs` | P-B42: trang đầu **bỏ hẳn khóa** `after` (ca sẵn có gửi `after: null`) |
 | 3 | `app/tests/editor.spec.js` | P-B74: Thay tất cả, gõ thêm, hoàn tác hai lần |
 | 4 | `app/tests/overlay.spec.js` | P-B94: đóng `ImageViewer` khi ảnh lớn chưa tải xong |
 | 5 | tệp thử giao diện của P-C26 | P-C26: `readOnly()` đổi theo kho đang mở |
@@ -43,7 +42,7 @@ Mỗi dòng dưới đây là một chỗ mà mã đang đúng nhưng không b�
 
 ## Miền hỗ trợ
 
-- Trong miền: năm ca ở bảng.
+- Trong miền: bốn ca ở bảng.
 - **Ngoài miền:** lõi ([P-C33](P-C33-ca-thu-con-thieu-sau-khi-gop.md)).
 
 ## Tiến độ

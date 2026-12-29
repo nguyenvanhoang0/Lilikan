@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Cần xử lý, Duyệt Wiki sau Chương.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144) 29/12.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144) 29/12. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 7: TL giữ «để sau cả tên trong Chương», không migration.
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1144 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K14](P-K14-codec-dau-goi-y-va-chuong-da-duyet.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)

@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 7. Chặn lịch thứ hai theo mô phỏng [#1091](https://github.com/nguyenvanhoang0/Lilikan/pull/1091), câu 2. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 8. TL sửa theo mô phỏng [#1173](https://github.com/nguyenvanhoang0/Lilikan/pull/1173) 29/12.
 
 - **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1173 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md), [P-M99](P-M99-codec-goi-lich.md), [P-M97](P-M97-bo-lich-dang-dung.md) ([P-M46](P-M46-lich-hu-cau-co-ban.md) đã gộp); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-E63](P-E63-lenh-tauri-su-kien-va-moc-goc.md)
+- **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md), [P-M99](P-M99-codec-goi-lich.md) ([P-M46](P-M46-lich-hu-cau-co-ban.md) đã gộp) ([P-M97](P-M97-bo-lich-dang-dung.md) đã gộp #1124); **Mở khóa** [P-E40](P-E40-noi-man-lich.md), [P-E63](P-E63-lenh-tauri-su-kien-va-moc-goc.md)
 
 ## Mục lục đọc
 
@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/timeline.rs` | dòng 1–119 | 1–119 | 278 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 18–110 | 18–110 | 275 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 18–112 | 18–112 | 290 |
 | 3 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 86–101 | 86–101 | 537 |
-| 4 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 189–300 | 189–300 | 351 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 73–161 | 73–161 | 340 |
+| 4 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 191–302 | 191–302 | 351 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 74–166 | 74–166 | 360 |
 | 6 | `docs/quy-trinh/mien-ho-tro.md` | dòng 30–36 | 30–36 | 1.143 |
 | 7 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 43–62 | 43–62 | 357 |
 

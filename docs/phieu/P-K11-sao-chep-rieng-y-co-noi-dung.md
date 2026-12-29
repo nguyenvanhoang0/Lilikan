@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 19–79 | 19–79 | 234 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 184–268 | 184–268 | 258 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1221–1246 | 1221–1246 | 88 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1221–1248 | 1221–1248 | 107 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 178–209 | 178–209 | 108 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 682–732 | 682–732 | 176 |
 

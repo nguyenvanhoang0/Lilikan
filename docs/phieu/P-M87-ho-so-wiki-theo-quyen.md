@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M87`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M87`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@
 | 11 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 63–74 | 63–74 | 39 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 238–258 | 238–258 | 82 |
 | 13 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/purge.rs` | dòng 80–95 | 80–95 | 105 |
-| 14 | `src-tauri/src/library.rs` | dòng 65–79 | 65–79 | 25 |
+| 14 | `src-tauri/src/library.rs` | dòng 68–93 | 68–93 | 64 |
 | 15 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 239–279 | 239–279 | 164 |
 | 16 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 79–126 | 79–126 | 119 |
 | 17 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 296–331 | 296–331 | 99 |

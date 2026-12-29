@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Ý tưởng, Tiến độ, trang hồ sơ Wiki, đóng app.
-- **Bản sửa của** Không có. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 1 (mức đỏ) và [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 3. **Làm sớm:** đang mất chữ thật ở trang Ý tưởng.
+- **Bản sửa của** Không có. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 1 (mức đỏ) và [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 3. **Làm sớm:** đang mất chữ thật ở trang Ý tưởng. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 1 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E09](P-E09-noi-trang-tien-do.md) đã gộp); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)
@@ -29,9 +29,10 @@ Tác giả gõ thêm một câu vào ý «Lá thư trong mái chèo» rồi bấ
 
 1. **Đóng cửa sổ không làm mất chữ của màn nào** (17 §5.2, bất biến kết phiên 2).
 2. **Một cổng, nhiều màn.** Mỗi màn đăng ký một hàm; hàm sau không thay hàm trước. Gỡ màn chỉ gỡ đúng hàm của nó.
-3. **Một hàm báo chưa xong thì ở lại:** cửa sổ không đóng, màn không đổi, địa chỉ trả về chỗ đang đứng, chữ còn nguyên và có câu lỗi. Lần đóng sau mới hỏi «Bỏ phần chưa lưu?», đúng cách của Soạn thảo.
-4. Mỗi lượt đóng gọi mỗi hàm một lần; bấm đóng nhiều lần liền không tạo lượt lưu thừa.
-5. Hành vi của Soạn thảo và Tiến độ không đổi.
+3. **Một hàm báo chưa xong thì ở lại:** cửa sổ không đóng, màn không đổi, địa chỉ trả về chỗ đang đứng, chữ còn nguyên và có câu lỗi. Lần đóng sau mới hỏi «Bỏ phần chưa lưu?», bằng một hộp ở vỏ app dùng chung cho mọi màn.
+4. **Hỏi các màn khác trước, khép hoặc bỏ phiên viết của Soạn thảo sau cùng.** Nay `discardAndClose` bỏ phiên viết trước rồi mới hỏi màn khác: màn khác lỗi thì cửa sổ ở lại mà chữ đã mất, vùng viết bị khóa.
+5. Mỗi lượt đóng gọi mỗi hàm một lần; bấm đóng nhiều lần liền không tạo lượt lưu thừa.
+6. Điều tác giả thấy ở Soạn thảo và Tiến độ không đổi: Tiến độ vẫn không hỏi, lần đóng thứ hai thì đóng.
 
 ## Bảng ca
 
@@ -45,6 +46,8 @@ Tác giả gõ thêm một câu vào ý «Lá thư trong mái chèo» rồi bấ
 | 6 | Đổi màn bằng menu, Lùi, phím tắt khi ý còn chữ chưa lưu | như nay: lưu xong mới đổi, một lượt lưu |
 | 7 | Đổi màn, đóng cửa sổ khi trang Tiến độ đang ghi (hồi quy) | như nay |
 | 8 | Màn đã gỡ rồi mới đóng cửa sổ | hàm cũ không được gọi |
+| 9 | Ý vẫn lưu lỗi, đóng lần hai | có hộp hỏi; chọn ở lại thì chữ còn nguyên |
+| 10 | Soạn thảo lưu lỗi, tác giả chọn bỏ, nhưng màn khác lưu lỗi | cửa sổ ở lại, bản văn còn nguyên và gõ tiếp được |
 
 ## Phạm vi sửa
 
@@ -52,7 +55,7 @@ Tác giả gõ thêm một câu vào ý «Lá thư trong mái chèo» rồi bấ
 
 ## Hợp đồng
 
-- `registerPendingSave(drain)`, `sendPendingSaves(closing)` thay hai hàm cũ; bên trong là một danh sách. `drain(closing)` trả đã xong hay chưa, như nay.
+- `registerPendingSave(drain)`, `sendPendingSaves(closing)` thay hai hàm cũ; bên trong là một danh sách. `drain(closing)` trả một trong ba: xong, chưa xong, cần hỏi. Chép nguyên khuôn hai giá trị của Tiến độ thì lần đóng thứ hai ở trang Ý tưởng vẫn mất chữ mà không có câu nào.
 - `followHash` hỏi mọi hàm đang đăng ký, bỏ điều kiện ghi cứng `route.id === "progress"`; không hàm nào đăng ký thì đổi màn ngay như nay.
 - Trang Ý tưởng đăng ký `IdeaEditor` và hộp «Ghi ý». `guardIdeas` ở `leave.ts` đang chặn sớm hơn cho việc đổi màn và đổi tab: giữ, hai lớp không được lưu hai lần.
 - Đổi tên hàm kéo theo ba ca ở `app/tests/story-progress.spec.js` đang nạp thẳng tệp cũ: sửa đường dẫn, giữ kỳ vọng.

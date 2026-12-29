@@ -22,7 +22,7 @@
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 46–320 | 46–320 | 806 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/reference_path.rs` | dòng 38–60 | 38–60 | 80 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 1–134 | 1–134 | 498 |
-| 10 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 189–225 | 189–225 | 126 |
+| 10 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 191–227 | 191–227 | 126 |
 | 11 | `crates/lilikan-core/src/modules/m05_cal/event_order.rs` | dòng 10–281 | 10–281 | 1.013 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 62–66 | 62–66 | 36 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot.rs` | dòng 199–222 | 199–222 | 57 |

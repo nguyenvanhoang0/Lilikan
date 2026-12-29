@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, trang Lưu trữ.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 6, 7. TL sửa theo mô phỏng [#1163](https://github.com/nguyenvanhoang0/Lilikan/pull/1163) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1163 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A83](P-A83-xem-truoc-khi-luu-tru.md), [P-E11](P-E11-gom-chuong-va-nhan-chuong.md), [P-E20](P-E20-noi-trang-luu-tru.md) ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) đã gộp); **Mở khóa** [P-E66](P-E66-xoa-quyen-tren-kho-that.md)
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1163 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) đã gộp) ([P-A83](P-A83-xem-truoc-khi-luu-tru.md) đã gộp #1151) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-E11](P-E11-gom-chuong-va-nhan-chuong.md) đã gộp #1095); **Mở khóa** [P-E66](P-E66-xoa-quyen-tren-kho-that.md)
 
 ## Mục lục đọc
 
@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/archive/ArchiveDialog.svelte` | dòng 1–60 | 1–60 | 265 |
 | 2 | `app/src/lib/features/archive/undo-toast.ts` | dòng 1–15 | 1–15 | 97 |
-| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 32–34 | 32–34 | 86 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 32–35 | 32–35 | 154 |
 | 4 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 9–41 | 9–41 | 219 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 72–86 | 72–86 | 194 |
-| 6 | `app/src/lib/features/library/StoryPage.svelte` | dòng 560–640 | 560–640 | 177 |
+| 6 | `app/src/lib/features/library/StoryPage.svelte` | dòng 565–645 | 565–645 | 177 |
 | 7 | `app/src/lib/features/library/VolumePage.svelte` | dòng 195–290 | 195–290 | 177 |
 | 8 | `app/src/lib/features/library/DraftList.svelte` | dòng 75–105 | 75–105 | 56 |
 | 9 | `app/src/lib/features/archive/VolumePage.svelte` | dòng 130–160 | 130–160 | 108 |

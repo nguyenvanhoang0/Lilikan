@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** phát hành.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1145](https://github.com/nguyenvanhoang0/Lilikan/pull/1145) 29/12. Chủ dự án chốt 29/12 16:04: bản thử chưa ký số, chưa tự cập nhật.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1145](https://github.com/nguyenvanhoang0/Lilikan/pull/1145) 29/12. Chủ dự án chốt 29/12 16:04: bản thử chưa ký số, chưa tự cập nhật. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 1, 2.
 
 - **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1145 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-E67](P-E67-phien-ban-o-tro-giup.md)
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/tauri.conf.json` | dòng 1–18 | 1–18 | 41 |
-| 2 | `src-tauri/src/main.rs` | dòng 263–308 | 263–308 | 139 |
+| 2 | `src-tauri/src/main.rs` | dòng 279–324 | 279–324 | 139 |
 | 3 | `src-tauri/src/vault.rs` | dòng 195–255 | 195–255 | 288 |
 | 4 | `docs/hien-hanh/Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md` | dòng 17–41 | 17–41 | 695 |
 
@@ -25,9 +25,9 @@ Người thử tải một tệp cài, cài trên Windows chưa có WebView2 và
 ## Bất biến
 
 1. **Cài đè, lên bản mới, gỡ cài không xóa bản thảo.** Bản làm việc nằm ở `%LOCALAPPDATA%\<identifier>` (`vaults/`, `vaults.json`), không nằm ở thư mục kho tác giả chọn: thư mục đó chỉ giữ bộ tệp sao lưu.
-2. **Bộ gỡ không có ô «Xóa dữ liệu ứng dụng».** Bộ gỡ mặc định của Tauri có ô này; tick vào là xóa cả thư mục trên. Cài đè cũng đi qua trang đó, vì «gỡ bản cũ trước khi cài» được chọn sẵn.
+2. **Bộ gỡ không có ô «Xóa dữ liệu ứng dụng».** Bộ gỡ mặc định của Tauri có ô này; tick vào là xóa cả thư mục trên. Dùng mẫu NSIS riêng: bỏ ô, bỏ tham số `/DELETEAPPDATA` nếu bản Tauri đang dùng có, bỏ hai lệnh xóa thư mục. Cài đè cũng đi qua trang đó, vì «gỡ bản cũ trước khi cài» được chọn sẵn.
 3. **`identifier` không đổi** sau bản đầu tiên phát hành: đổi là app không thấy dữ liệu cũ.
-4. **Bộ cài không tắt ngang app đang mở:** đòi tác giả tự đóng Lilikan.
+4. **Bộ cài không tắt ngang app đang mở:** đòi tác giả tự đóng Lilikan rồi bấm Thử lại, kể cả khi cài im lặng (mẫu mặc định tắt hẳn tiến trình).
 5. Một số phiên bản cho mọi nơi: app, lõi, bộ cài, tệp chẩn đoán.
 
 ## Bảng ca
@@ -36,8 +36,8 @@ Người thử tải một tệp cài, cài trên Windows chưa có WebView2 và
 |---|---|---|
 | 1 | Cài trên Windows sạch, tài khoản thường, máy đang mất mạng | cài được, mở được, viết được |
 | 2 | Viết 1.000 tiếng, cài đè cùng số, cài đè bản mới hơn, giữ mọi lựa chọn mặc định | `vaults/`, `vaults.json`, cấu hình và thư mục kho nguyên tổng kiểm |
-| 3 | Gỡ cài, giữ mọi lựa chọn mặc định; cài lại | như ca 2; mở lại thấy đủ truyện |
-| 4 | Cài đè, gỡ khi app đang mở | nhắc đóng app; không tắt tiến trình |
+| 3 | Gỡ cài với **mọi** lựa chọn bộ gỡ đưa ra; cài lại | như ca 2; mở lại thấy đủ truyện |
+| 4 | Gõ xong rồi chạy bộ cài, bộ gỡ ngay khi app đang mở; cài im lặng | nhắc đóng app, không tắt tiến trình; chữ còn đủ |
 | 5 | Bản cũ mở kho đã nâng cấp | `vault.format_newer`, không ghi |
 | 6 | Máy đã có WebView2 | bỏ qua bước cài WebView2 |
 
