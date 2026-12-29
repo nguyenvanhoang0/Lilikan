@@ -32,10 +32,18 @@ fn set_state(tx: &Transaction, state: &str) {
 }
 fn chapter_state(tx: &Transaction, f: &Fixture, n: usize, lifecycle: &str) {
     let id = f.chapters[n - 1].to_bytes();
+    let op = (lifecycle == "archived").then(|| OpId::new().to_bytes());
+    if let Some(op) = op {
+        tx.execute(
+            "INSERT INTO archive_ops (op_id,op_kind,root_object_id,requested_utc_ms)
+             VALUES (?,'archive',?,1)",
+            params![op, id],
+        )
+        .unwrap();
+    }
     tx.execute(
-        "UPDATE objects SET lifecycle=?1,
-             archive_op_id=CASE ?1 WHEN 'archived' THEN randomblob(16) END WHERE object_id=?2",
-        params![lifecycle, id],
+        "UPDATE objects SET lifecycle=?,archive_op_id=? WHERE object_id=?",
+        params![lifecycle, op, id],
     )
     .unwrap();
 }
