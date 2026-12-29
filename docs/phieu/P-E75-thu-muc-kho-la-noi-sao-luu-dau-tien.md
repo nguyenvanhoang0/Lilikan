@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 245–261 | 245–261 | 23 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 284–286 | 284–286 | 70 |
 | 6 | `app/src/app/App.svelte` | dòng 194–232 | 194–232 | 182 |
-| 7 | `app/src/app/App.svelte` | dòng 993–1010 | 993–1010 | 58 |
+| 7 | `app/src/app/App.svelte` | dòng 995–1012 | 995–1012 | 58 |
 | 8 | `app/src/lib/bridge/tauri-backup.ts` | dòng 77–108 | 77–108 | 148 |
 | 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 175–232 | 175–232 | 210 |
 | 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 568–611 | 568–611 | 86 |

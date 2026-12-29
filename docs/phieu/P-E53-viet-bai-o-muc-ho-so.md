@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 890–956 | 890–956 | 348 |
+| 1 | `app/src/app/App.svelte` | dòng 892–958 | 892–958 | 348 |
 | 2 | `app/src/lib/workspace/writing-session.ts` | dòng 62–276 | 62–276 | 1.345 |
 | 3 | `app/src/app/StudioPage.svelte` | dòng 853–853 | 853–853 | 0 |
 | 4 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
