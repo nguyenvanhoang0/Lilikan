@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** ⋯ › Lịch… của tab Timeline; phiếu nối lệnh lịch về sau.
 - **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1028](https://github.com/nguyenvanhoang0/Lilikan/pull/1028). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Nửa đầu của hàng 8B-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); nửa sau là [P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md).
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1028 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1028 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-M46](P-M46-lich-hu-cau-co-ban.md) đã gộp); **Mở khóa** nối màn Lịch (dự kiến)
 
 ## Mục lục đọc
@@ -78,8 +78,11 @@ A25 mục 1 (khung «Bộ lịch của Truyện») là khung trang; A16 mục 1�
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
 - [x] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR, không commit; Bàn giao có mục «Chỗ lệch bản sao».
+  Hình và mục còn lại vào nợ hình của phiếu, không chặn gộp (khung tạm; PR #1040 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1040 đã duyệt Đạt, PR ghép #1126 CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -113,3 +116,5 @@ Nâng cao, khu vực, nơi dùng, sự kiện lặp (đợt sau, xem [Kế hoạ
 
 1. Năm 300 ngày bị từ chối, rồi tác giả rút ngắn các tháng cho vừa: ô năm còn «300», hết lỗi, nhưng chỉ lưu khi bấm Enter hoặc rời ô. Giữ vậy, hay tự lưu?
 2. Câu TL chốt ghi «Chọn Không để bỏ», nút trên màn là «Không nhuận». Có đổi câu cho khớp nút?
+
+**Đóng phiếu (TL, 29/12):** PR #1040 đã gộp vào `main` qua PR ghép #1126. TL trả lời: giữ như nay, số từng bị từ chối chỉ lưu khi bấm Enter hoặc rời ô. Câu «Chọn Không để bỏ» sửa ở [P-E40](P-E40-noi-man-lich.md) cho khớp nút «Không nhuận».

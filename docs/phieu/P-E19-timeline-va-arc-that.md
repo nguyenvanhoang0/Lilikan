@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (một liên kết), Thư viện › Timeline; [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (tab Timeline trong Soạn thảo, sau này); [P-B48](P-B48-noi-timeline-canh.md) (cùng lệnh Timeline).
 - **Bản sửa của** Không có. Phiếu nối của [P-B70](P-B70-tab-timeline-va-cot-arc.md); lõi [P-M49](P-M49-luu-tru-arc.md), danh sách ở [P-E01](P-E01-danh-sach-timeline-that.md). Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #1001, chủ dự án đồng ý 16:34: `tl_arc_save` trả phần thật sự thêm và gỡ, ID thành viên khi gửi lại, tên trống, PR cùng tệp.
 
-- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1001 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (7C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1001 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B70](P-B70-tab-timeline-va-cot-arc.md), [P-B43](P-B43-lenh-tauri-timeline.md), [P-M49](P-M49-luu-tru-arc.md), [P-E01](P-E01-danh-sach-timeline-that.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -98,7 +98,9 @@ Trong app thật, tác giả mở «Timeline» từ trang «Mùa gió chướng�
 - [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Ca của P-B70, P-B71, P-E01, P-M49 đạt; `timeline.spec.js` đổi đường dẫn sang `timeline-sample`, `scene-forms.spec.js` ca mở Timeline nay vào màn thật nên thêm lệnh đọc vào cầu mẫu của ca.
 - [x] Enter khi đang ghép Telex không gửi hộp; Esc đóng hộp, focus về nút đã mở.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1041 đã duyệt Đạt, PR ghép #1126 CI xanh.
 - [ ] **Người kiểm:** tạo cảnh, tạo và sửa Arc trên app Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -137,3 +139,5 @@ Tab trong Soạn thảo; cột cảnh cạnh bản văn ([P-B48](P-B48-noi-timel
 **Còn mở.** Ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-E19.md).
 
 **Tiêu hao.** Hai phiên; phần trăm hạn mức và ngữ cảnh phiên này không đọc được.
+
+**Đóng phiếu (TL, 29/12):** PR #1041 đã gộp vào `main` qua PR ghép #1126. TL trả lời: `MAX_SAVE_TARGETS` để ở `arc.rs`; dải báo tự vẽ giữ nguyên; Arc vốn trống tên mà Hoàn tác bị từ chối thì báo lỗi và đọc lại là được.

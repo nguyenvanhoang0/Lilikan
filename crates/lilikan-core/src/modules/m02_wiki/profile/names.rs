@@ -88,19 +88,33 @@ pub fn add_alias(
 ) -> Result<Option<Uuid>, AppError> {
     vault.write(DbFile::Workspace, |tx| {
         let head = editable_head(tx, id)?;
-        let key = alias_key(text)?;
-        if key == fold_accents(&head.title) {
-            return Ok(None);
+        let (name_id, added) = add_alias_in(vault, tx, &head, text)?;
+        if added {
+            finish_edit(tx, op_id, &head, now)?;
         }
-        if let Some(alias) = matching_alias(&read_aliases(tx, head.id)?, &key) {
-            return Ok(Some(alias.id));
-        }
-        let language = alias_language(vault, tx, &head)?;
-        let name_id = Uuid::new_v4();
-        insert_name(tx, head.id, name_id, text, &language, "alias")?;
-        finish_edit(tx, op_id, &head, now)?;
-        Ok(Some(name_id))
+        Ok(name_id)
     })
+}
+
+/// Như `add_alias` trong giao dịch và hồ sơ đã kiểm của bên gọi. Phần thứ hai là `true` khi có
+/// hàng mới; bên gọi phát sự kiện.
+pub(in crate::modules::m02_wiki) fn add_alias_in(
+    vault: &Vault,
+    tx: &Transaction<'_>,
+    head: &ProfileHead,
+    text: &str,
+) -> Result<(Option<Uuid>, bool), AppError> {
+    let key = alias_key(text)?;
+    if key == fold_accents(&head.title) {
+        return Ok((None, false));
+    }
+    if let Some(alias) = matching_alias(&read_aliases(tx, head.id)?, &key) {
+        return Ok((Some(alias.id), false));
+    }
+    let language = alias_language(vault, tx, head)?;
+    let name_id = Uuid::new_v4();
+    insert_name(tx, head.id, name_id, text, &language, "alias")?;
+    Ok((Some(name_id), true))
 }
 
 /// Sửa bí danh thuộc hồ sơ đích, giữ ID và ngôn ngữ.

@@ -11,16 +11,17 @@ use uuid::Uuid;
 use crate::{
     common::error::AppError,
     contracts::wiki::v1::{
-        FindByNameRequest, Gender, Lifecycle, LinkedProfile, LinkedProfilesRequest, Name,
-        NameMatch, NameRole, ProfileCard, ProfileGetRequest, ProfileGetResult, ProfileListItem,
-        ProfilePage, ProfilesListRequest, ResolveRequest, WikiProvider,
+        FindByNameRequest, Gender, IdeaAdoption, IdeaAdoptionsRequest, Lifecycle, LinkedProfile,
+        LinkedProfilesRequest, Name, NameMatch, NameRole, ProfileCard, ProfileGetRequest,
+        ProfileGetResult, ProfileListItem, ProfilePage, ProfilesListRequest, ResolveRequest,
+        WikiProvider,
     },
     foundation::n5_search::{fold_accents, keep_accents},
 };
 
 use super::{
-    PROFILE_KIND, invalid, lifecycle::resolve_profile_in, profile::read_types,
-    read_model::read_types_of, require_wiki_enabled,
+    PROFILE_KIND, adoption::read_idea_adoptions, invalid, lifecycle::resolve_profile_in,
+    profile::read_types, read_model::read_types_of, require_wiki_enabled,
 };
 
 // Giá trị của hợp đồng đọc wiki.v1.
@@ -33,7 +34,7 @@ const MAX_LIST_LIMIT: u32 = 500;
 type ProfileSortKey = (String, String, Uuid);
 
 /// Đọc Wiki từ kho thật, trong ảnh chụp dữ liệu do bên gọi giữ.
-/// Khi Wiki tắt ở phạm vi của hồ sơ hoặc yêu cầu, trả `contract.provider_off`.
+/// Khi Wiki tắt ở phạm vi của hồ sơ hoặc yêu cầu, trả `contract.provider_off`, trừ `idea_adoptions`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct WikiReadProvider;
 
@@ -72,6 +73,14 @@ impl WikiProvider<Transaction<'_>> for WikiReadProvider {
         request: LinkedProfilesRequest,
     ) -> Result<Vec<LinkedProfile>, AppError> {
         <Self as WikiProvider<Connection>>::linked_profiles(self, tx, request)
+    }
+
+    fn idea_adoptions(
+        &self,
+        tx: &Transaction<'_>,
+        request: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        <Self as WikiProvider<Connection>>::idea_adoptions(self, tx, request)
     }
 }
 
@@ -248,6 +257,14 @@ impl WikiProvider<Connection> for WikiReadProvider {
         }
         result.sort_unstable_by_key(|profile| (Reverse(profile.link_count), profile.profile_id));
         Ok(result)
+    }
+
+    fn idea_adoptions(
+        &self,
+        conn: &Connection,
+        request: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        read_idea_adoptions(conn, &request)
     }
 }
 

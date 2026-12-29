@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 5.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,7 +18,7 @@
 | 3 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 99–262 | 99–262 | 499 |
 | 4 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 28–140 | 28–140 | 355 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 207–265 | 207–265 | 152 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 207–336 | 207–336 | 328 |
 | 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–459 | 163–459 | 873 |
 | 8 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 10–56 | 10–56 | 299 |
 | 9 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 89–135 | 89–135 | 315 |

@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** hộp gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)), Cần đối chiếu.
 - **Bản sửa của** Không có. Viết 29/12 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539): danh sách `needs_review` nay trộn ID quan hệ, mệnh đề, bậc và kỹ năng, bên đọc không biết mỗi ID là gì. Chủ dự án đồng ý 29/12 08:09. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 5.
 
-- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M55](P-M55-cay-ky-nang.md) (cùng sửa `m03_rel/direct/merge.rs`); **Mở khóa** [P-E30](P-E30-noi-gop-ho-so-wiki.md)
+- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M55](P-M55-cay-ky-nang.md) đã gộp #1071); **Mở khóa** [P-E30](P-E30-noi-gop-ho-so-wiki.md)
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–47 | 1–47 | 225 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 24–215 | 24–215 | 586 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 270–371 | 270–371 | 316 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 349–463 | 349–463 | 358 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 430–478 | 430–478 | 138 |
 
 ## Mục tiêu

@@ -81,6 +81,13 @@ impl WikiProvider<Transaction<'_>> for Profiles {
     ) -> Result<Vec<LinkedProfile>, AppError> {
         unreachable!()
     }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
 }
 struct Case<'a, 'b> {
     tx: &'a Transaction<'b>,

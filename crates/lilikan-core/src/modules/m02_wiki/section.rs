@@ -3,7 +3,7 @@
 use rusqlite::{Connection, params};
 use uuid::Uuid;
 
-use super::{available_wiki_features, invalid, profile_scope};
+use super::{available_wiki_features, invalid, profile::ProfileHead, profile_scope};
 use crate::{
     common::error::AppError,
     foundation::n1_vault::storage::{DbFile, Vault},
@@ -106,6 +106,45 @@ fn place(
     })
 }
 
+fn in_catalog(tx: &Connection, scope: Uuid, code: &str) -> Result<bool, AppError> {
+    Ok(tx
+        .prepare("SELECT 1 FROM wiki_section_catalog WHERE scope_id=? AND section_code=?")?
+        .exists(params![scope.as_bytes(), code])?)
+}
+
+fn insert_root(
+    tx: &Connection,
+    profile: Uuid,
+    code: &str,
+    position: Option<i64>,
+) -> Result<(), AppError> {
+    tx.execute(
+        "INSERT INTO wiki_sections(profile_id,section_code,position) VALUES(?,?,0)",
+        params![profile.as_bytes(), code],
+    )?;
+    place(tx, profile, None, code, position, false)?;
+    Ok(())
+}
+
+/// Bảo đảm hồ sơ có mục trong giao dịch của bên gọi: mục chưa có thì thêm từ danh mục vào cuối.
+/// Mục không có ở hồ sơ lẫn danh mục trả `input.invalid`. Bên gọi phát sự kiện.
+pub(super) fn ensure_section(
+    tx: &Connection,
+    profile: &ProfileHead,
+    code: &str,
+) -> Result<(), AppError> {
+    let present = tx
+        .prepare("SELECT 1 FROM wiki_sections WHERE profile_id=? AND section_code=?")?
+        .exists(params![profile.id.as_bytes(), code])?;
+    if present {
+        return Ok(());
+    }
+    if !in_catalog(tx, profile.scope, code)? {
+        return Err(invalid("section_code"));
+    }
+    insert_root(tx, profile.id, code, None)
+}
+
 // MHT-05/06: một kết nối ghi cho mỗi kho. Chỉ cần nhớ lượt thêm gần nhất
 // của từng hồ sơ trong phiên, kể cả khi mục đã có. DDL tạm cùng giao dịch
 // nên lỗi hoặc ngắt trước commit sẽ trả lại lượt cũ. CREATE AS không tăng
@@ -171,10 +210,7 @@ pub(super) fn change(
             }
             Ok(())
         };
-        let catalog = || {
-            tx.prepare("SELECT 1 FROM wiki_section_catalog WHERE scope_id=? AND section_code=?")?
-                .exists(params![h.scope.as_bytes(), code])
-        };
+        let catalog = || in_catalog(tx, h.scope, code);
         match action {
             Change::Add => {
                 bind_add(tx, id, op, code, position)?;
@@ -184,11 +220,7 @@ pub(super) fn change(
                 if old.is_some() {
                     return Ok(false);
                 }
-                tx.execute(
-                    "INSERT INTO wiki_sections(profile_id,section_code,position) VALUES(?,?,0)",
-                    params![id.as_bytes(), code],
-                )?;
-                place(tx, id, None, code, position, false)?;
+                insert_root(tx, id, code, position)?;
             }
             Change::Create(parent, name, exact) => {
                 key(name)?;

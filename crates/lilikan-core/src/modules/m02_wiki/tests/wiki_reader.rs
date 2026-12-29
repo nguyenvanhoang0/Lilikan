@@ -128,8 +128,9 @@ fn matches_wiki_fixture_and_reads_the_callers_transaction() {
                         json!(reader.resolve(tx, serde_json::from_value(request).unwrap())?),
                         json!({"$ref":"#/$defs/Id"}),
                     ),
-                    // Ca liên kết dùng kho mẫu có neo và revision riêng trong linked_profiles.
-                    "linked_profiles" => continue,
+                    // Ca liên kết dùng kho mẫu có neo và revision riêng trong linked_profiles;
+                    // ca đưa ý vào Wiki cần ý và bản ghi nguồn, so ở tests/adoption.rs.
+                    "linked_profiles" | "idea_adoptions" => continue,
                     method => panic!("Unknown Wiki fixture method: {method}"),
                 };
                 validate_output(result_schema, &actual);

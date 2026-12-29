@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 07:20 (UTC+07:00)
 - **Ảnh hưởng đến** Sản lượng của Hành trình viết; bài viết ở hồ sơ ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E53](P-E53-viet-bai-o-muc-ho-so.md)).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: «mục 6 có thể có hai cách xem, xem sản lượng truyện thuần và xem cả khi thêm wiki». TL sửa theo mô phỏng [#1106](https://github.com/nguyenvanhoang0/Lilikan/pull/1106).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: «mục 6 có thể có hai cách xem, xem sản lượng truyện thuần và xem cả khi thêm wiki». TL sửa theo mô phỏng [#1106](https://github.com/nguyenvanhoang0/Lilikan/pull/1106). [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 10.
 
 - **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1106 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K07](P-K07-bai-viet-cua-muc-wiki.md), [P-M95](P-M95-so-tieng-theo-ngay.md); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E54](P-E54-san-luong-hai-cach-xem.md)
@@ -39,7 +39,7 @@ Sáng nay tác giả gõ 1.000 tiếng ở Chương 12 trong 40 phút, rồi 300
 4. **Hồ sơ của Truyện tính cho Truyện đó và cho cả Thư viện. Hồ sơ Dùng chung chỉ tính cho cả Thư viện,** dù mở từ Truyện nào.
 5. **Tắt ghi được tôn trọng:** hồ sơ của Truyện theo cờ của Truyện, hồ sơ Dùng chung theo cờ của Thư viện.
 6. **Ghi một lần:** gửi lại cùng `op_id` hay cùng lô không cộng hai lần.
-7. **Phút ở hồ sơ ghi khi khép phiên sử dụng,** như phiên viết: đang mở phiên thì có tiếng, chưa có phút.
+7. **Phút ở hồ sơ ghi khi khép phiên sử dụng,** như phiên viết: đang mở phiên thì có tiếng, chưa có phút. **Phiên đang mở không phải là thiếu căn cứ:** phần Wiki chưa cộng, tổng vẫn có số; chỉ hàng `NULL` do dừng ngang mới làm trống.
 8. **Viết hồ sơ xen giữa không cắt phiên viết:** Chương 40 phút, hồ sơ một giờ, Chương 10 phút vẫn là một phiên viết 50 phút, kết thúc ở lượt sửa Chương cuối. Luật rảnh của N6 không đổi.
 
 ## Bảng ca
@@ -59,6 +59,7 @@ Sáng nay tác giả gõ 1.000 tiếng ở Chương 12 trong 40 phút, rồi 300
 | 11 | Đọc phạm vi Quyển, Bản thảo độc lập với cách gồm Wiki | `input.invalid`, vì hồ sơ không thuộc hai phạm vi đó |
 | 12 | Chương 40 phút, hồ sơ một giờ, Chương 10 phút | một phiên viết 50 phút; hồ sơ 60 phút |
 | 13 | Sửa nội dung một ý tưởng (hồi quy) | không vào phần Wiki |
+| 14 | Viết Chương 12 bốn mươi phút, rồi đang viết ở hồ sơ, đọc số phút hôm nay | 40 phút, không trống |
 
 ## Phạm vi sửa
 

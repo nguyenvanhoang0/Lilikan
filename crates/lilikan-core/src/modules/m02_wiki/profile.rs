@@ -24,6 +24,7 @@ use crate::{
 };
 
 mod names;
+pub(super) use names::add_alias_in;
 pub use names::{ProfileAlias, add_alias, edit_alias, remove_alias, rename_profile};
 
 pub(super) const PROFILE_CHANGED: &str = "wiki.profile_changed";
@@ -87,19 +88,32 @@ pub fn create_profile(vault: &Vault, req: &NewProfile<'_>, now: UtcMs) -> Result
                     .with_detail("Profile creation operation already used"))
             };
         }
-        let types = validated_types(tx, req.scope_id, req.type_codes)?;
-        let language = scope_language(vault, tx, req.scope_id)?;
-        create_object(tx, id, PROFILE_KIND, Some(req.scope_id), now)?;
-        tx.execute(
-            "INSERT INTO wiki_profiles (profile_id, title, created_utc_ms, updated_utc_ms)
-             VALUES (?1, ?2, ?3, ?3)",
-            params![id.as_bytes(), req.title, now],
-        )?;
-        names::insert_name(tx, id, Uuid::new_v4(), req.title, &language, "primary")?;
-        insert_types(tx, id, &types)?;
+        insert_profile(vault, tx, req, None, now)?;
         emit_profile_changed(tx, req.op_id, req.scope_id, id, now)?;
         Ok(id)
     })
+}
+
+/// Ghi hồ sơ mới trong giao dịch của bên gọi, sau khi bên gọi đã kiểm công tắc Wiki và lượt gửi lại.
+/// Bên gọi phát sự kiện. Nhãn lạ trả `input.invalid`, phạm vi thiếu trả `notfound.object`.
+pub(super) fn insert_profile(
+    vault: &Vault,
+    tx: &Transaction<'_>,
+    req: &NewProfile<'_>,
+    summary: Option<&str>,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let id = req.op_id.0;
+    let types = validated_types(tx, req.scope_id, req.type_codes)?;
+    let language = scope_language(vault, tx, req.scope_id)?;
+    create_object(tx, id, PROFILE_KIND, Some(req.scope_id), now)?;
+    tx.execute(
+        "INSERT INTO wiki_profiles (profile_id, title, summary, created_utc_ms, updated_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?4)",
+        params![id.as_bytes(), req.title, summary, now],
+    )?;
+    names::insert_name(tx, id, Uuid::new_v4(), req.title, &language, "primary")?;
+    insert_types(tx, id, &types)
 }
 
 /// Đọc hồ sơ hiện hành, kể cả khi Wiki tắt hoặc hồ sơ đã Lưu trữ.
