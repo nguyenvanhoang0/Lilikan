@@ -5,13 +5,15 @@ use lilikan_core::{
     foundation::{
         n2_library::{
             self, LibChapterCreateReq, LibChapterCreateRes, LibChapterListReq, LibChapterListRes,
-            LibChapterMoveReq, LibChapterMoveRes, LibChapterUpdateReq, LibChapterUpdateRes,
-            LibDocPlaceGetReq, LibDocPlaceGetRes, LibDraftListReq, LibDraftListRes,
-            LibDraftMoveReq, LibDraftMoveRes, LibDraftToChapterReq, LibDraftToChapterRes,
-            LibShelfListReq, LibShelfListRes, LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq,
-            LibStoryGetRes, LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq,
-            LibVolumeCreateRes, LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq,
-            LibVolumeDeleteUndoRes, LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveListReq,
+            LibChapterMoveReq, LibChapterMoveRes, LibChapterStagesGetReq, LibChapterStagesGetRes,
+            LibChapterUpdateReq, LibChapterUpdateRes, LibChaptersMoveReq, LibChaptersMoveRes,
+            LibChaptersMoveUndoReq, LibChaptersMoveUndoRes, LibDocPlaceGetReq, LibDocPlaceGetRes,
+            LibDraftListReq, LibDraftListRes, LibDraftMoveReq, LibDraftMoveRes,
+            LibDraftToChapterReq, LibDraftToChapterRes, LibShelfListReq, LibShelfListRes,
+            LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
+            LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
+            LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes,
+            LibVolumeUpdateReq, LibVolumeUpdateRes, NarrativeChangeHook, VaultArchiveListReq,
             VaultArchiveListRes, VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq,
             VaultArchiveRes, VaultRestoreReq, VaultRestoreRes, VolumeLifecycleHook,
         },
@@ -66,6 +68,12 @@ pub(crate) fn lib_volume_create(
     n2_library::lib_volume_create(&state.session()?.vault, req, utc_now_ms()?)
 }
 
+/// Mô-đun có mục đặt trong Quyển, hỏi trước khi bỏ một Quyển.
+const VOLUME_HOOKS: &[&dyn VolumeLifecycleHook] = &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle];
+
+/// Mô-đun nghe thứ tự kể đổi. Như `lib_chapter_move`, chưa có mô-đun nào nối.
+const NARRATIVE_HOOKS: &[&dyn NarrativeChangeHook] = &[];
+
 #[tauri::command]
 pub(crate) fn lib_volume_delete(
     state: State<'_, AppState>,
@@ -109,6 +117,36 @@ pub(crate) fn lib_chapter_move(
     req: LibChapterMoveReq,
 ) -> Result<LibChapterMoveRes, AppError> {
     n2_library::lib_chapter_move(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_chapters_move(
+    state: State<'_, AppState>,
+    req: LibChaptersMoveReq,
+) -> Result<LibChaptersMoveRes, AppError> {
+    n2_library::lib_chapters_move(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE_HOOKS)
+}
+
+#[tauri::command]
+pub(crate) fn lib_chapters_move_undo(
+    state: State<'_, AppState>,
+    req: LibChaptersMoveUndoReq,
+) -> Result<LibChaptersMoveUndoRes, AppError> {
+    n2_library::lib_chapters_move_undo(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        NARRATIVE_HOOKS,
+        VOLUME_HOOKS,
+    )
+}
+
+#[tauri::command]
+pub(crate) fn lib_chapter_stages_get(
+    state: State<'_, AppState>,
+    req: LibChapterStagesGetReq,
+) -> Result<LibChapterStagesGetRes, AppError> {
+    n2_library::story_chapter_stages(&state.session()?.vault, req)
 }
 
 #[tauri::command]
@@ -419,7 +457,7 @@ mod tests {
 use lilikan_core::{
     foundation::n2_library::{
         LibProgressConfirmReq, LibProgressConfirmRes, LibProgressGetReq, LibProgressGetRes,
-        LibProgressRevokeReq, LibProgressRevokeRes,
+        LibProgressRevokeReq, LibProgressRevokeRes, LibProgressUndoReq, LibProgressUndoRes,
     },
     modules::m09_pub,
 };
@@ -451,6 +489,14 @@ pub(crate) fn lib_progress_revoke(
     req: LibProgressRevokeReq,
 ) -> Result<LibProgressRevokeRes, AppError> {
     m09_pub::lib_progress_revoke(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_progress_undo(
+    state: State<'_, AppState>,
+    req: LibProgressUndoReq,
+) -> Result<LibProgressUndoRes, AppError> {
+    m09_pub::lib_progress_undo(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]

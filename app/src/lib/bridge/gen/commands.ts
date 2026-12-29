@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 72a62ab2ca2b60ff88879400b1d19f6c17f516259a5871083cf15df4cf442610
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 cb60a4553d67b42580b845f08a14dc553b0c2d1445f2719ec4d9847917d65131
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -140,8 +140,14 @@ import type { LibChapterListReq } from "../../types/gen/LibChapterListReq";
 import type { LibChapterListRes } from "../../types/gen/LibChapterListRes";
 import type { LibChapterMoveReq } from "../../types/gen/LibChapterMoveReq";
 import type { LibChapterMoveRes } from "../../types/gen/LibChapterMoveRes";
+import type { LibChapterStagesGetReq } from "../../types/gen/LibChapterStagesGetReq";
+import type { LibChapterStagesGetRes } from "../../types/gen/LibChapterStagesGetRes";
 import type { LibChapterUpdateReq } from "../../types/gen/LibChapterUpdateReq";
 import type { LibChapterUpdateRes } from "../../types/gen/LibChapterUpdateRes";
+import type { LibChaptersMoveReq } from "../../types/gen/LibChaptersMoveReq";
+import type { LibChaptersMoveRes } from "../../types/gen/LibChaptersMoveRes";
+import type { LibChaptersMoveUndoReq } from "../../types/gen/LibChaptersMoveUndoReq";
+import type { LibChaptersMoveUndoRes } from "../../types/gen/LibChaptersMoveUndoRes";
 import type { LibDocPlaceGetReq } from "../../types/gen/LibDocPlaceGetReq";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
 import type { LibDraftListReq } from "../../types/gen/LibDraftListReq";
@@ -161,6 +167,8 @@ import type { LibProgressGetReq } from "../../types/gen/LibProgressGetReq";
 import type { LibProgressGetRes } from "../../types/gen/LibProgressGetRes";
 import type { LibProgressRevokeReq } from "../../types/gen/LibProgressRevokeReq";
 import type { LibProgressRevokeRes } from "../../types/gen/LibProgressRevokeRes";
+import type { LibProgressUndoReq } from "../../types/gen/LibProgressUndoReq";
+import type { LibProgressUndoRes } from "../../types/gen/LibProgressUndoRes";
 import type { LibReviewListReq } from "../../types/gen/LibReviewListReq";
 import type { LibReviewListRes } from "../../types/gen/LibReviewListRes";
 import type { LibReviewResolveReq } from "../../types/gen/LibReviewResolveReq";
@@ -683,8 +691,20 @@ export function libChapterMove(req: LibChapterMoveReq): Promise<LibChapterMoveRe
   return invoke<LibChapterMoveRes>("lib_chapter_move", { req }).catch(throwAppError);
 }
 
+export function libChapterStagesGet(req: LibChapterStagesGetReq): Promise<LibChapterStagesGetRes> {
+  return invoke<LibChapterStagesGetRes>("lib_chapter_stages_get", { req }).catch(throwAppError);
+}
+
 export function libChapterUpdate(req: LibChapterUpdateReq): Promise<LibChapterUpdateRes> {
   return invoke<LibChapterUpdateRes>("lib_chapter_update", { req }).catch(throwAppError);
+}
+
+export function libChaptersMove(req: LibChaptersMoveReq): Promise<LibChaptersMoveRes> {
+  return invoke<LibChaptersMoveRes>("lib_chapters_move", { req }).catch(throwAppError);
+}
+
+export function libChaptersMoveUndo(req: LibChaptersMoveUndoReq): Promise<LibChaptersMoveUndoRes> {
+  return invoke<LibChaptersMoveUndoRes>("lib_chapters_move_undo", { req }).catch(throwAppError);
 }
 
 export function libDocPlaceGet(req: LibDocPlaceGetReq): Promise<LibDocPlaceGetRes> {
@@ -725,6 +745,10 @@ export function libProgressGet(req: LibProgressGetReq): Promise<LibProgressGetRe
 
 export function libProgressRevoke(req: LibProgressRevokeReq): Promise<LibProgressRevokeRes> {
   return invoke<LibProgressRevokeRes>("lib_progress_revoke", { req }).catch(throwAppError);
+}
+
+export function libProgressUndo(req: LibProgressUndoReq): Promise<LibProgressUndoRes> {
+  return invoke<LibProgressUndoRes>("lib_progress_undo", { req }).catch(throwAppError);
 }
 
 export function libReviewList(req: LibReviewListReq): Promise<LibReviewListRes> {

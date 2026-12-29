@@ -21,7 +21,7 @@ const chapter = (saved, ...progress) => ({
   doc_id: "doc",
   revisions: Array.from({ length: saved }, (_, index) => ({
     revision_id: `r${index + 1}`,
-    revision_no: index + 1,
+    saved_utc_ms: index + 1,
   })),
   progress,
 });
@@ -68,7 +68,7 @@ test("undoing a first milestone revokes it", () => {
 
 test("undoing r7 confirms r5 again instead of only revoking", () => {
   const before = chapter(7, mark("draft_done", "r5", 1));
-  assert.equal(outdatedRevision(before).revision_no, 5);
+  assert.equal(outdatedRevision(before).saved_utc_ms, 5);
   const command = applyStage(before, "draft_done", id);
   assert.equal(command.revision_id, "r7");
   assert.deepEqual(undoStage(before, command, id), [
