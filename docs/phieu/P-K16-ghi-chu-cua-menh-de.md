@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md).
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú» ở hộp Thêm mệnh đề, câu 9 của mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203). Kho chưa có cột nào giữ.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M86](P-M86-codec-goi-menh-de.md) (thêm vào codec của phiếu đó); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
 
 ## Mục lục đọc
 
@@ -14,8 +14,8 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–55 | 22–55 | 169 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 150–232 | 150–232 | 310 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 262–282 | 262–282 | 131 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 153–235 | 153–235 | 310 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 265–285 | 265–285 | 131 |
 | 4 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 6–23 | 6–23 | 99 |
 | 5 | `docs/phieu/P-M86-codec-goi-menh-de.md` | dòng 48–60 | 48–60 | 219 |
 | 6 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 104–115 | 104–115 | 127 |

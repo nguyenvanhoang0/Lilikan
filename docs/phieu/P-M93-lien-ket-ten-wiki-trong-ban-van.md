@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** vùng viết (gạch dưới tên, đợt 5); số chỗ dùng ở [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md); gói ngữ cảnh của M10 ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md)).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), vòng 2 [#1036](https://github.com/nguyenvanhoang0/Lilikan/pull/1036); phần tên lặp trong đoạn tách ra [P-A79](P-A79-neo-khi-chu-trich-lap.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, bước «xác nhận liên kết» ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). `wiki.v1.linked_profiles` đã đọc `wiki_text_links` từ P-M33 nhưng chưa có mã nào ghi bảng này. Mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144), câu 6 (TL 29/12).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1036 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1036 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) đã gộp) ([P-A79](P-A79-neo-khi-chu-trich-lap.md) đã gộp #1112); **Mở khóa** codec và lệnh liên kết tên Wiki (dự kiến)
 
 ## Mục lục đọc
@@ -104,6 +104,7 @@
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca 3, 4, 9 đi qua đường lưu thật của N3.
 - [x] Các ca `linked_profiles` của P-M33 và ca neo của Timeline vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1182 đã duyệt Đạt.
 
 ## Không làm
 
@@ -122,3 +123,5 @@ Codec và lệnh Tauri; vẽ gạch dưới trong vùng viết; ứng viên tên
   2. Hồ sơ Dùng chung khi Thư viện tắt Wiki mà Truyện bật: vẫn xác nhận được, chỉ xét công tắc của Truyện.
   3. `clear` với một vùng mới: `input.invalid`, trường `decision`.
 - **Tiêu hao** 1 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 29/12):** PR #1182 đã gộp vào `main` qua PR ghép #1238. TL trả lời: giữ cả ba. Chặn ghi ở Chương Lưu trữ làm ở [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md).

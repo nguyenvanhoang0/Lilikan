@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** bảng câu trả lời, màn Mệnh đề.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 3, 9, 10. TL sửa theo mô phỏng [#1142](https://github.com/nguyenvanhoang0/Lilikan/pull/1142) 29/12.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1142 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M86](P-M86-codec-goi-menh-de.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp) ([P-M92](P-M92-hop-dong-doc-prop-v1.md) đã gộp #1122); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1142 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp) ([P-M92](P-M92-hop-dong-doc-prop-v1.md) đã gộp #1122) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
 
@@ -18,8 +18,8 @@
 | 3 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 14–75 | 14–75 | 179 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 1–140 | 1–140 | 580 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 119–245 | 119–245 | 479 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 68–78 | 68–78 | 59 |
-| 7 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 244–253 | 244–253 | 35 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 72–82 | 72–82 | 59 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 245–254 | 245–254 | 35 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/answers/load.rs` | dòng 100–148 | 100–148 | 152 |
 | 9 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 45–49 | 45–49 | 16 |
 | 10 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 189–227 | 189–227 | 121 |
