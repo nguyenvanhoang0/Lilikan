@@ -122,6 +122,7 @@ fn b17_desktop_child() {
             .on_page_load(move |webview, payload| {
                 if webview.label() == "main"
                     && payload.event() == PageLoadEvent::Finished
+                    && payload.url().scheme() != "about"
                     && replacement_build.is_file()
                     && !replacement_page.is_file()
                 {
@@ -299,14 +300,24 @@ fn b17_desktop_child() {
                 );
             }
             clock::publish(&webview_requested);
-            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
+            // Nhánh đo P-B89: A mở trang trống trước để gắn listener rồi mới điều hướng.
+            let url = if a {
+                WebviewUrl::External("about:blank".parse().unwrap())
+            } else {
+                WebviewUrl::default()
+            };
+            let trace = replacement_fixture::navigation_trace(&flags);
+            let window = WebviewWindowBuilder::new(app, "main", url)
                 .title("Lilikan B17")
                 .data_directory(webview_data)
                 .initialization_script(format!(
                     "globalThis.testMode = {mode_for_page}; globalThis.measureInitialStartup = {measure_initial_startup};"
                 ))
                 .on_page_load(move |_, payload| {
-                    if payload.event() == PageLoadEvent::Finished && !page_load.is_file() {
+                    if payload.event() == PageLoadEvent::Finished
+                        && payload.url().scheme() != "about"
+                        && !page_load.is_file()
+                    {
                         clock::publish(&page_load);
                         if a {
                             navigation::record(
@@ -322,6 +333,9 @@ fn b17_desktop_child() {
                 .fullscreen(a && mode == "foreground")
                 .build()?;
             clock::publish(&webview_built);
+            if a {
+                window_recovery::navigate_traced(&window, 0, &trace);
+            }
             fs::write(&stage, "WebView built").unwrap();
             setup_desktop(
                 app,

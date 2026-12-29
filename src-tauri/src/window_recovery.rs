@@ -39,7 +39,8 @@ pub(crate) use activation::{
 };
 #[cfg(all(test, windows))]
 pub(crate) use windows::{
-    ReplacementControl, simulate_browser_failure, simulate_renderer_failure, unresponsive_visible,
+    NavigationMark, NavigationTrace, ReplacementControl, navigate_traced, simulate_browser_failure,
+    simulate_renderer_failure, unresponsive_visible,
 };
 
 const MAIN_WINDOW: &str = "main";
