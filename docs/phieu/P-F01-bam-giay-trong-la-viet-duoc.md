@@ -55,6 +55,7 @@ Tạo Chương mới, bấm vào giữa trang giấy, gõ «Hạnh»: chữ vào
 
 - Khoảng trống cuối bài thuộc vùng cuộn, không vào nội dung, không đổi vị trí cuộn đã lưu. Hàng «Chương sau» của [P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.md) đứng ngay sau chữ cuối, khoảng trống nằm dưới hàng đó.
 - Bỏ viền ở `.ProseMirror:focus-visible`, trừ trong `forced-colors`.
+- **Thanh trạng thái** chạy hết bề ngang vùng trang, sát mép và sát khung viết: nay hở 32 px hai bên, 16 px phía trên, do lề của `.content` và khe của `.studio` ([đối chiếu 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-74). Cho phép sửa hai chỗ đó.
 
 ## Miền hỗ trợ
 

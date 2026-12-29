@@ -1,5 +1,8 @@
 //! Lệnh Timeline trên kho của phiên hiện tại.
-use crate::state::{AppState, utc_now_ms};
+use crate::{
+    module_hooks::SCENE,
+    state::{AppState, utc_now_ms},
+};
 use lilikan_core::modules::m04_tl::commands::{
     TlChapterScenesGetReq, TlChapterScenesGetRes, TlSceneCreateFromTextReq,
     TlSceneCreateFromTextRes,
@@ -71,7 +74,7 @@ pub(crate) fn tl_scene_move(
     state: State<'_, AppState>,
     req: TlSceneMoveReq,
 ) -> Result<TlSceneMoveRes, AppError> {
-    commands::tl_scene_move(&state.session()?.vault, req)
+    commands::tl_scene_move(&state.session()?.vault, req, utc_now_ms()?, SCENE)
 }
 
 #[tauri::command]
@@ -79,7 +82,7 @@ pub(crate) fn tl_scene_archive(
     state: State<'_, AppState>,
     req: TlSceneArchiveReq,
 ) -> Result<TlSceneArchiveRes, AppError> {
-    commands::tl_scene_archive(&state.session()?.vault, req, utc_now_ms()?)
+    commands::tl_scene_archive(&state.session()?.vault, req, utc_now_ms()?, SCENE)
 }
 
 #[tauri::command]
@@ -87,7 +90,7 @@ pub(crate) fn tl_scene_restore(
     state: State<'_, AppState>,
     req: TlSceneRestoreReq,
 ) -> Result<TlSceneRestoreRes, AppError> {
-    commands::tl_scene_restore(&state.session()?.vault, req, utc_now_ms()?)
+    commands::tl_scene_restore(&state.session()?.vault, req, utc_now_ms()?, SCENE)
 }
 
 #[tauri::command]

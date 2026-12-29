@@ -25,6 +25,7 @@ mod progress_commands;
 pub use progress_commands::*;
 pub(super) mod rebuild_rows;
 pub(crate) mod review;
+pub use review::keep_settled_reviews;
 mod review_commands;
 pub use review_commands::*;
 pub mod shared_refs;
