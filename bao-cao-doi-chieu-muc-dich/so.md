@@ -23,13 +23,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-13 | 🟠 | Giữ bản thảo | Lỡ xóa một cảnh trong phiên đang viết: qua khoảng 100 nhịp gõ là không còn lối lấy lại | TL nhận: P-E95 |
 | MD-14 | 🟠 | Giữ bản thảo | Lúc lưu lỗi, «Sao chép» không chép gì và không báo; hộp đóng chỉ có lối bỏ chữ | TL nhận: P-E93 |
 | MD-15 | 🟡 | Giữ bản thảo | Bộ tệp sao lưu toàn mã và JSON; không có Lilikan thì khó tìm, khó đọc truyện | TL nhận: P-E96 |
-| MD-16 | 🔴 | Cấu trúc Truyện | «+ Chương cuối Quyển 1» và «Chương mới» ở trang Quyển đặt Chương ở cuối Truyện, sau cả Quyển 2 | mở |
-| MD-17 | 🔴 | Cấu trúc Truyện | Chương ngoài Quyển không xếp được thứ tự; Truyện chưa chia Quyển thì mọi Chương đều như vậy | mở |
-| MD-18 | 🟠 | Cấu trúc Truyện | Đưa bản thảo vào nhầm Truyện hay Quyển thì không dời ra, không hoàn tác được; chưa có phiếu | mở |
-| MD-19 | 🟠 | Cấu trúc Truyện | Nhiều nháp phải đưa từng cái, 5 đến 8 lần bấm; bản thảo không sắp thứ tự được | mở |
-| MD-20 | 🟠 | Cấu trúc Truyện | Quyển xếp theo lúc tạo, không đổi chỗ được: «Quyển 1» có thể là Chương 7–12 | mở |
+| MD-16 | 🔴 | Cấu trúc Truyện | «+ Chương cuối Quyển 1» và «Chương mới» ở trang Quyển đặt Chương ở cuối Truyện, sau cả Quyển 2 | TL nhận: P-A96 |
+| MD-17 | 🔴 | Cấu trúc Truyện | Chương ngoài Quyển không xếp được thứ tự; Truyện chưa chia Quyển thì mọi Chương đều như vậy | TL nhận: P-F06 |
+| MD-18 | 🟠 | Cấu trúc Truyện | Đưa bản thảo vào nhầm Truyện hay Quyển thì không dời ra, không hoàn tác được; chưa có phiếu | TL nhận: P-A97, P-F08 |
+| MD-19 | 🟠 | Cấu trúc Truyện | Nhiều nháp phải đưa từng cái, 5 đến 8 lần bấm; bản thảo không sắp thứ tự được | TL nhận: P-A97, P-F08 |
+| MD-20 | 🟠 | Cấu trúc Truyện | Quyển xếp theo lúc tạo, không đổi chỗ được: «Quyển 1» có thể là Chương 7–12 | TL nhận: P-A98, menu ở P-E92 |
 | MD-21 | 🟠 | Cấu trúc Truyện | Không đánh dấu được ngoại truyện nên số Chương chính bị nhảy; chưa có phiếu | mở, chờ chủ dự án (câu 1, lượt 2012) |
-| MD-22 | 🟠 | Cấu trúc Truyện | Chia, gộp Chương và dời nhiều Chương chưa phiếu nào nhận | mở; chia, gộp chờ chủ dự án (câu 2, lượt 2012) |
+| MD-22 | 🟠 | Cấu trúc Truyện | Chia, gộp Chương và dời nhiều Chương chưa phiếu nào nhận | TL nhận: P-F09 (dời nhiều Chương); chia, gộp chờ chủ dự án (câu 2, lượt 2012) |
+| MD-23 | 🔴 | Ghi ý, tìm lại, dùng ý | Lỡ bấm Esc hay × ở hộp «Ghi ý» thì mất cả đoạn đang ghi, không lấy lại được | mở |
+| MD-24 | 🟠 | Ghi ý, tìm lại, dùng ý | Mở «Ghi ý» rồi gõ ngay: con trỏ ở nút ×, chữ đầu mất, dấu cách đóng luôn hộp; mọi hộp có ô nhập đều dễ gặp | mở |
+| MD-25 | 🟠 | Ghi ý, tìm lại, dùng ý | Tìm ý chỉ khớp một cụm liền nhau: «thư ông Sáu» không ra ý có cả hai chữ đó | mở |
+| MD-26 | 🟠 | Ghi ý, tìm lại, dùng ý | Ý ghi ở Thư viện không đưa vào Truyện được; lõi có sẵn chép, dùng chung nhưng chưa phiếu nào nối | mở |
+| MD-27 | 🟠 | Ghi ý, tìm lại, dùng ý | Trang Ý tưởng không gắn được ý vào nháp rời ở Thư viện | mở |
+| MD-28 | 🟠 | Ghi ý, tìm lại, dùng ý | Ghi ý nhanh chỉ có trong Soạn thảo; ở Wiki, Timeline phải bấm 7 lần | mở |
+| MD-29 | 🟡 | Ghi ý, tìm lại, dùng ý | Ô «Vòng đời» luôn mờ ở Truyện mới, câu báo không chỉ chỗ bật | mở, sau câu 1, lượt 2112 |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -44,3 +51,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 29/12 1918 | Bản sao lưu có kèm mỗi Chương một tệp Markdown không | Có, chỉ gói mới nhất | Có, chỉ của bản mới nhất, 29/12 19:55: P-A94 |
 | 29/12 2012 | Bản đầu có đánh dấu được «Ngoại truyện» với số riêng không | Có, một loại dựng sẵn | chưa |
 | 29/12 2012 | Bản đầu có chia và gộp Chương không | Có chia tại con trỏ; gộp để sau | chưa |
+| 29/12 2112 | Truyện mới có bật sẵn «Duyệt nhanh, vòng đời» của Ý tưởng không | Có, ở cả ba cách viết | chưa |
+| 29/12 2112 | Có nút «Viết từ ý này» trong bản đầu không | Có, tạo nháp có sẵn nội dung ý và gắn ý vào đó | chưa |
