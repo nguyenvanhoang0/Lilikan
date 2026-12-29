@@ -24,6 +24,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-F22](../phieu/P-F22-thanh-dieu-huong-ro-dang-o-dau.md) | Thanh điều hướng rõ đang ở đâu (thêm 30/12) | — |
 | 1 | [P-F23](../phieu/P-F23-cua-so-nho-co-va-cho-dung.md) | Cửa sổ nhớ cỡ và chỗ đứng (thêm 30/12) | — |
 | 1 | [P-F25](../phieu/P-F25-hop-nhap-con-lai-qua-cong-cho.md) | Các hộp nhập còn lại qua cổng chờ (thêm 30/12) | — |
+| 1 | [P-F32](../phieu/P-F32-man-tim-kiem-noi-dung-phan-da-doc.md) | Màn Tìm kiếm nói đúng phần đã đọc (thêm 30/12) | — |
 | 2 | [P-F26](../phieu/P-F26-timeline-canh-nam-dung-chuong.md) | Timeline: cảnh đã viết nằm dưới Chương của nó (thêm 30/12) | P-E65 |
 | 1 | [P-F27](../phieu/P-F27-xep-canh-du-kien-va-gan-arc.md) | Xếp cảnh dự kiến, gắn Arc (thêm 30/12) | — |
 | 2 | [P-F28](../phieu/P-F28-man-su-co-va-hop-dong-noi-dung.md) | Hộp đóng, màn sự cố và lỗi mở kho (thêm 30/12) | P-E76 |
@@ -119,6 +120,7 @@ graph LR
 | 2 | [P-A89](../phieu/P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) | Nhập gói: lựa chọn chéo bị từ chối trước khi ghi (thêm 29/12) | P-M88 |
 | 2 | [P-E64](../phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) | Tab Quan hệ: gia đình, bậc, kỹ năng, nơi chốn (mẫu) (thêm 29/12) | — |
 | 1 | [P-G05](../phieu/P-G05-quan-he-gia-dinh-theo-moc.md) | Cha mẹ nuôi, gia đình theo mốc, thêm hai loại (lõi) (thêm 30/12) | — |
+| 1 | [P-G07](../phieu/P-G07-lich-chi-ghi-toi-bac-da-biet.md) | Lịch chỉ ghi tới bậc đã biết (lõi) (thêm 30/12) | — |
 | 2 | [P-G06](../phieu/P-G06-quan-he-ket-thuc-truoc-truyen.md) | Quan hệ kết thúc trước truyện (lõi) (thêm 30/12) | P-M84, P-G05 |
 | 1 | [P-E65](../phieu/P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) | Lệnh đọc mọi cảnh theo thứ tự kể (thêm 29/12) | P-A84 |
 | 3 | [P-E62](../phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md) | Lệnh Tauri của Cấp bậc và Cây kỹ năng (thêm 29/12) | P-E36, P-M96 |
@@ -132,8 +134,9 @@ graph LR
 | 2 | [P-K03](../phieu/P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | — |
 | 2 | [P-M85](../phieu/P-M85-codec-goi-du-kien-theo-moc.md) | Dữ kiện theo mốc đi qua sao lưu, phục hồi và nhập gói: codec của M7 | P-M84 |
 | 2 | [P-M96](../phieu/P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | P-M84 |
-| 3 | [P-E36](../phieu/P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình, nơi chốn và cấp bậc | P-M84, P-A84 |
-| 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39 |
+| 3 | [P-E36](../phieu/P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình, nơi chốn và cấp bậc | P-M84, P-A84, P-G05, P-G06 |
+| 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39, P-G07 |
+| 5 | [P-F31](../phieu/P-F31-doi-ten-thang-them-bot-thang.md) | Đổi tên tháng, thêm bớt tháng (thêm 30/12) | P-E40, P-G07 |
 | 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E65 |
 | 4 | [P-E51](../phieu/P-E51-nen-tren-man-menh-de.md) | Ghi và xem lượt «Nền» trên màn Mệnh đề (thêm 29/12) | P-K03, P-E42 |
 | 3 | [P-E43](../phieu/P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | P-M85, P-K13 |
@@ -141,6 +144,7 @@ graph LR
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở một đoạn văn trong Chương | P-M85 |
 | 4 | [P-E38](../phieu/P-E38-noi-man-quan-he.md) | Quan hệ, cây gia đình và cấp bậc chạy trên kho thật | P-E36, P-E62, P-E64, P-E65, P-G06 |
 | 5 | [P-F24](../phieu/P-F24-nhap-he-bac-va-ky-nang.md) | Nhập hệ bậc và kỹ năng (thêm 30/12) | P-E62, P-E38 |
+| 6 | [P-F30](../phieu/P-F30-nhap-cay-ky-nang.md) | Nhập cây kỹ năng (thêm 30/12) | P-F24 |
 | 4 | [P-E44](../phieu/P-E44-noi-wiki-x-timeline.md) | Wiki × Timeline trên kho thật | P-E43 |
 
 ```mermaid
@@ -169,6 +173,8 @@ graph LR
 | 0 | [P-K20](../phieu/P-K20-nguon-cua-ho-so.md) | Nguồn của hồ sơ (thêm 29/12) | — |
 | 0 | [P-G03](../phieu/P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) | Tên đã xác nhận: gắn lại, nhắc tới ở đâu (thêm 29/12) | — |
 | 2 | [P-G04](../phieu/P-G04-goi-y-ten-chua-co-ho-so.md) | Gợi ý tên chưa có hồ sơ (thêm 29/12) | P-K05 |
+| 3 | [P-F29](../phieu/P-F29-ho-so-nhac-toi-o-chuong-nao.md) | Hồ sơ nhắc tới ở Chương nào (thêm 30/12) | P-E45, P-F26 |
+| 2 | [P-G08](../phieu/P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) | Tìm kiếm đếm đủ, tải trang kế (thêm 30/12) | P-C35, P-F32 |
 | 2 | [P-F21](../phieu/P-F21-doi-ten-ho-so-thay-chu-trong-bai.md) | Đổi tên hồ sơ, thay chữ trong bài (thêm 29/12) | P-E45, P-E05, P-G03 |
 | 1 | [P-C38](../phieu/P-C38-dong-app-dung-luc-ghi-chi-muc.md) | Đóng app lúc đang ghi chỉ mục (thêm 29/12) | P-B54 |
 | 0 | [P-E97](../phieu/P-E97-tu-sao-luu-khi-ngung-go.md) | Tự sao lưu khi ngừng gõ 10 phút (thêm 29/12) | — |

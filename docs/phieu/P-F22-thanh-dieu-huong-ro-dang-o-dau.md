@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** thanh điều hướng ở mọi trang.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), HD-77, HD-79, HD-80, HD-82, HD-83, HD-84.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), HD-77, HD-79, HD-80, HD-82, HD-83, HD-84. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 11.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -28,7 +28,7 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa. K
 
 | # | Nay | Sau khi sửa |
 |---|---|---|
-| 1 | Chủ đề Sáng: vòng focus của mục trên thanh tương phản 1,61 | trên 3 : 1 ở sáu chủ đề, có ca đo; `--color-focus` chung không đổi |
+| 1 | Chủ đề Sáng: vòng focus của mục trên thanh tương phản 1,61 | trên 3 : 1 ở sáu chủ đề, có ca đo **cả ở nút mờ lúc chưa mở kho**: chỉ làm mờ biểu tượng và nhãn, không đặt `opacity` lên cả nút; `--color-focus` chung không đổi |
 | 2 | Mở hồ sơ Wiki, Lưu trữ, Cần xử lý, Tiến độ, Timeline, Hành trình viết từ Thư viện: không mục nào là mục đang ở | «Thư viện» là mục đang ở; tiêu đề dải khung giữ «Lilikan» như nay |
 | 3 | Chưa mở kho, không thấy thư mục kho: Cài đặt và Trợ giúp mờ, chú giải chỉ lặp tên, ô 22 px | chú giải và tên cho trình đọc màn hình thêm «Mở kho trước»; ô 40 px |
 | 4 | Biểu tượng 15 px cạnh logo 28 px | 20 px, ô bấm 40 px, cột nhãn vẫn thẳng ([P-B92](P-B92-thay-logo-va-nut-thu-vien.md)) |
