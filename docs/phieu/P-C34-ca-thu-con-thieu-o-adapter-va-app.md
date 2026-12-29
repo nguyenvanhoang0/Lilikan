@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bộ thử của adapter và app; không đổi hành vi app.
 - **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-C33](P-C33-ca-thu-con-thieu-sau-khi-gop.md) theo mô phỏng [#1121](https://github.com/nguyenvanhoang0/Lilikan/pull/1121), báo cáo đó đã xét các dòng dưới đây. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 10: hàng 2 đã có trên `main`, bỏ.
 
-- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042); **Mở khóa** —
 
 ## Mục lục đọc
@@ -55,6 +55,7 @@ Mỗi dòng dưới đây là một chỗ mà mã đang đúng nhưng không b�
 
 - [x] Mỗi ca có bộ thử hoặc lý do; có bằng chứng đỏ khi mã sai.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1222 đã duyệt Đạt.
 
 ## Không làm
 
@@ -87,3 +88,5 @@ Mỗi dòng dưới đây là một chỗ mà mã đang đúng nhưng không b�
 **Câu hỏi cho TL:** Có bỏ ca «typing right after a replaced match…» ở `editor.spec.js` không? Nó không giữ được lượt khép nhóm. Phiếu cấm sửa kỳ vọng sẵn có nên để nguyên.
 
 **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1222 đã gộp vào `main` qua PR ghép #1263.

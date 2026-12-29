@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Tìm kiếm thật và bản mẫu.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #990, chủ dự án đồng ý 16:34: cho sửa thành phần dùng chung ở ba dòng, cỡ gần nhất, tệp chữ thật.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #990 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #990 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md), [P-B29](P-B29-noi-man-tim-lenh-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -97,9 +97,12 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 - [x] 360 px: đầu Xem nhanh có khoảng đệm, không cuộn ngang.
 - [x] Bộ thử của P-B27, P-B29 đạt.
 - [ ] Ảnh trước và sau ở 1.440 px của mỗi dòng trong bảng đặt ở thân PR, chủ đề Sáng; ba dòng Rõ nhất thêm chủ đề Tối. Không commit ảnh.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1178 đã duyệt Đạt).
 - [x] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
 - [ ] `pnpm` (check, lint, format:check, build), Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1178 đã duyệt Đạt.
 - [ ] **Người kiểm:** xem trên app Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -141,3 +144,5 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 **Câu hỏi cho TL:** dòng phụ của ô «Trong» lấy chữ của bản sao B5 («Truyện đang mở», «Chương và nháp của Quyển», «Chỉ Chương này», «Bản thảo ngoài Truyện»), vì sổ dòng 20 đòi có dòng phụ mà «Đã chốt» không nêu chữ. Giữ hay đổi chữ?
 
 **Câu hỏi cho chủ dự án:** không có.
+
+**Đóng phiếu (TL, 30/12):** PR #1178 đã gộp vào `main` qua PR ghép #1263. TL trả lời: giữ chữ của B5 ở dòng phụ. Dòng kết quả cấp Quyển đếm thiếu khi quá 100 đoạn để phiếu dọn sau.

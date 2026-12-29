@@ -34,7 +34,7 @@ Tác giả đánh dấu xong Chương 20. Cột Duyệt Wiki có 7 mục nhận 
 - **Gom chỗ mơ hồ:** trong thẻ của hồ sơ có một dòng «6 chỗ ở đầu câu», đề xuất Nhận, mở ra xem từng câu; và một dòng gập «12 chỗ viết thường, có thể không phải tên», không cần trả lời.
 - **Nhận một lần cho một hồ sơ:** nút «Nhận 8 chỗ» gồm chỗ chắc và chỗ đầu câu của đúng Chương đang mở, xem được từng câu trước khi ghi. 17 §6.9 ghi «v0 không có xác nhận hàng loạt»: **chờ chủ dự án**; chưa có trả lời thì để từng chỗ. Tên trùng hai hồ sơ luôn hỏi riêng.
 - **Đầu cột** ghi «Chưa duyệt», «Đã duyệt 29/12» hoặc «Đã sửa sau khi duyệt», và nút «Chương chưa duyệt kế tiếp» (`wiki_review_next`).
-- **Hoàn tác cả lượt:** thông báo sau khi ghi có «Hoàn tác», gửi một lượt đưa mọi chỗ về quyết định trước; hồ sơ vừa tạo trong lượt đó vào Lưu trữ, không xóa.
+- **Hoàn tác cả lượt:** thông báo sau khi ghi có «Hoàn tác», gửi một lượt đưa mọi chỗ về quyết định trước, kèm dấu «để sau» và trạng thái duyệt cũ; màn giữ quyết định cũ từ danh sách đã đọc; hồ sơ vừa tạo trong lượt đó vào Lưu trữ, không xóa.
 - Đưa con trỏ vào tên gạch chấm khớp chắc với một hồ sơ: thẻ tóm tắt như tên đã xác nhận, kèm «Đúng là người này».
 - «Để sau» áp cho cả hồ sơ trong Chương đó ([P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md)); mục để sau nằm ở phần riêng của cột, không biến mất.
 - Chương đổi khi đang duyệt: đối chiếu lại, giữ lựa chọn còn đúng chỗ.

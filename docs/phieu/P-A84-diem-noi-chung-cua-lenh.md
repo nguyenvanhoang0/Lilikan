@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh Tauri của Lịch, Mệnh đề, Dữ kiện theo mốc ([P-E39](P-E39-lenh-tauri-lich.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)); [P-E04](P-E04-noi-bo-cong-cu.md).
 - **Bản sửa của** Không có. Viết theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080), câu 1 đến 3 (TL 29/12): ba phiếu lệnh cùng cần, làm riêng thì sửa trùng tệp. **Bản đầu**: TL kiểm lại số dòng khi P-A81 đã vào `main`. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 2, 3. TL sửa theo mô phỏng [#1105](https://github.com/nguyenvanhoang0/Lilikan/pull/1105). Vòng 2 [#1131](https://github.com/nguyenvanhoang0/Lilikan/pull/1131): TL chốt nốt. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 3; [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 1: TL chốt 29/12.
 
-- **Làn** A · **Bước** Đợt 4 (lệnh) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1131 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 4 (lệnh) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1131 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A81](P-A81-hoan-tac-khoi-phuc-quyen.md) đã gộp #1069); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
@@ -96,6 +96,7 @@ Cửa sổ thật đưa cảnh 20.4, Chương 12, rồi cả Quyển 2 vào Lưu
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca 9 hồi quy.
 - [x] Bộ thử Lưu trữ, khôi phục, dời sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1226 đã duyệt Đạt.
 
 ## Không làm
 
@@ -117,3 +118,5 @@ Giao diện; lệnh mới.
 1. Giữ trigger tạm, hay mở phạm vi để `recalculate` của M6 và `refresh_scene_time_reviews` của M5 nhận cờ «giữ việc đã xong»?
 2. `tl_scene_create_from_text` vẫn tạo cảnh mà không báo mô-đun nào, nên cảnh mới chưa có việc thiếu giờ. Phiếu chỉ nêu ba lệnh cảnh. Mở phiếu nối?
 3. Cho `ImportResult` trả ID Truyện đích để bỏ hai giới hạn khi nhập?
+
+**Đóng phiếu (TL, 30/12):** PR #1226 đã gộp vào `main` qua PR ghép #1263. TL trả lời: câu 1 giữ trigger tạm; câu 2 làm ở [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md); câu 3 làm ở [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md).

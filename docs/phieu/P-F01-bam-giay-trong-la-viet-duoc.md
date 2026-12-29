@@ -24,7 +24,7 @@
 | 9 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3940–3946 | 3940–3946 | 58 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4410–4420 | 4410–4420 | 253 |
 | 11 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 77–77 | 77–77 | 97 |
-| 12 | `app/src/lib/ui/token/tokens.css` | dòng 312–405 | 312–405 | 321 |
+| 12 | `app/src/lib/ui/token/tokens.css` | dòng 321–414 | 321–414 | 321 |
 | 13 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 160–178 | 160–178 | 36 |
 | 14 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 134–134 | 134–134 | 51 |
 | 15 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 130–130 | 130–130 | 78 |
