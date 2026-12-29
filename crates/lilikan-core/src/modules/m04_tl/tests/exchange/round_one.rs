@@ -89,7 +89,7 @@ fn identical() {
 }
 
 // B. Lấy ID từ hai phép nối, không chỉ đếm số hàng trong mỗi bảng.
-fn children(v: &Vault, scene: Uuid) -> [Uuid; 3] {
+pub(super) fn children(v: &Vault, scene: Uuid) -> [Uuid; 3] {
     v.write(DbFile::Workspace, |tx| {
         Ok(tx.query_row(
             "SELECT p.scene_part_id,m.mention_id,i.issue_id FROM tl_scene_parts p
