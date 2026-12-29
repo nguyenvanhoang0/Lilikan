@@ -451,7 +451,7 @@ test("a chapter whose volume went to the archive says so and offers no command",
   await expect(addPlan(page)).toBeEnabled();
 });
 
-test("with Timeline off the scenes stay and every command is dim", async ({
+test("with Timeline off the scenes stay, the column is dim and the bar has no scene command", async ({
   page,
 }) => {
   await openChapter(page);
@@ -463,10 +463,13 @@ test("with Timeline off the scenes stay and every command is dim", async ({
   await expect(scenes(page)).toHaveCount(1);
   await expect(addPlan(page)).toBeDisabled();
   await select(page, [1, 0], [1, null]);
-  await expect(openBar(page)).toBeDisabled();
+  await expect(button(bar(page), "Đậm")).toBeVisible();
+  await expect(openBar(page)).toHaveCount(0);
 });
 
-test("a read-only vault shows scenes and has no bar", async ({ page }) => {
+test("a read-only vault shows scenes and has no command that writes", async ({
+  page,
+}) => {
   await openChapter(page);
   await makeScene(page);
   const { hash } = new URL(page.url());
@@ -482,7 +485,7 @@ test("a read-only vault shows scenes and has no bar", async ({ page }) => {
   await text(page).evaluate((root) => {
     document.getSelection().selectAllChildren(root);
   });
-  await expect(bar(page)).toHaveCount(0);
+  await expect(bar(page).getByRole("button")).toHaveText(["Chép"]);
 });
 
 test("drafts explain why they have no scenes", async ({ page }) => {

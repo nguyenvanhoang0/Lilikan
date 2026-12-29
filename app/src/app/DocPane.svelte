@@ -16,6 +16,8 @@
   import type { EditMark } from "../lib/editor/activity-marks";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import FindBar from "../lib/editor/FindBar.svelte";
+  import type { SelectionCommand } from "../lib/editor/selection";
+  import SelectionLayer from "../lib/editor/SelectionLayer.svelte";
   import type {
     DocContent,
     DocEditor as DocEditorApi,
@@ -28,6 +30,7 @@
   import { asAppError } from "../lib/features/settings/backup-text";
   import { keepReadingPlace } from "../lib/features/tool-rail/reading-place";
   import { t } from "../lib/i18n/translate";
+  import { showToast } from "../lib/shell/toast";
   import type { AppError } from "../lib/types/gen/AppError";
   import { ERROR_RETRY } from "../lib/types/gen/codes";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
@@ -65,6 +68,8 @@
     owner: boolean;
     // Bộ chuyển quyền sẽ mở Doc cho khung này: khung không tự mở chỉ đọc.
     claimed: boolean;
+    // Cả kho chỉ đọc: trang đã có dải báo chung.
+    vaultReadOnly: boolean;
     // Khung đang thấy trên màn.
     shown: boolean;
     register: (frameId: string, pane: DocPaneApi) => () => void;
@@ -100,6 +105,7 @@
     target,
     owner,
     claimed,
+    vaultReadOnly,
     shown,
     register,
     resume,
@@ -123,6 +129,8 @@
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
   let tools = $state<HTMLDivElement>();
   let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
+  let finding = $state(false);
+  let sceneCommand = $state.raw<SelectionCommand | null>(null);
   let opened = $state<EdDocOpenRes | null>(null);
   let error = $state<unknown>(null);
   // Xin quyền sửa lỗi khi bài đang đọc được: bài còn trên màn, lỗi hiện phía trên.
@@ -172,7 +180,8 @@
     savedParagraphs = contentParagraphs(content).join();
   }
 
-  const shownEditor = $derived(editor?.docEditor()?.editor ?? null);
+  const shownDocEditor = $derived(editor?.docEditor() ?? null);
+  const shownEditor = $derived(shownDocEditor?.editor ?? null);
 
   // Mở, kéo cột công cụ hay đổi bố cục làm chữ xuống dòng lại: giữ chỗ đang đọc. Trình duyệt cùng neo thì bị dời
   // hai lần.
@@ -588,7 +597,7 @@
         <p>{t("search.target.changed_detail")}</p>
       </div>
     {/if}
-    {#if !searchOpening?.snapshot && denied}
+    {#if !searchOpening?.snapshot && denied && !vaultReadOnly}
       <p class="notice">{t("studio.read_only")}</p>
     {/if}
     {#if claimError !== null}
@@ -603,6 +612,7 @@
     <div class="tools" bind:this={tools}>
       <FindBar
         bind:this={findBar}
+        bind:open={finding}
         docEditor={() => editor?.docEditor() ?? null}
         target={findTarget}
       />
@@ -622,15 +632,27 @@
         />
       {/key}
     </div>
-    {#if shownEditor && !searchOpening?.snapshot}
-      {#key shownEditor}
-        <SceneLayer
-          editor={shownEditor}
-          {target}
+    {#if shownDocEditor}
+      {@const writable = owner && shown && opened.can_edit}
+      {#key shownDocEditor}
+        <SelectionLayer
+          docEditor={shownDocEditor}
           area={root}
-          editable={owner && shown && opened.can_edit}
-          {savedParagraphs}
+          editable={writable}
+          {finding}
+          commands={sceneCommand ? [sceneCommand] : []}
+          onrefused={(action: "copy" | "paste") =>
+            showToast({ message: t(`studio.selection.${action}_failed`) })}
         />
+        {#if !searchOpening?.snapshot}
+          <SceneLayer
+            editor={shownDocEditor.editor}
+            {target}
+            editable={writable}
+            {savedParagraphs}
+            bind:command={sceneCommand}
+          />
+        {/if}
       {/key}
     {/if}
   {/if}

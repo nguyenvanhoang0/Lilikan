@@ -28,6 +28,7 @@
     SceneBook,
   } from "../lib/features/scene-forms/scene-book.svelte";
   import type { TabCommand } from "../lib/features/studio-tabs/sources";
+  import type { FocusRegion } from "../lib/features/studio-tabs/focus-region";
   import StudioTabs from "../lib/features/studio-tabs/StudioTabs.svelte";
   import {
     createDocWorkspace,
@@ -53,6 +54,7 @@
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
   import { realFeatureViews, type FeatureView } from "../lib/shell/registry";
+  import ViewStateNotice from "../lib/shell/ViewStateNotice.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { Chapter } from "../lib/types/gen/Chapter";
   import type { ChapterId } from "../lib/types/gen/ChapterId";
@@ -85,6 +87,7 @@
   import StudioStatus from "./StudioStatus.svelte";
   import type { StudioStatusOptions } from "./studio-status";
   import FormatBar from "../lib/editor/FormatBar.svelte";
+  import { settleSelection } from "../lib/editor/selection";
   import { WINDOW_ACTIVATION } from "./window-activation";
 
   interface Props {
@@ -250,6 +253,14 @@
   );
   const formatEditor = $derived(
     moving === null ? (editPane?.formatEditor() ?? null) : null,
+  );
+  // Vì sao thanh định dạng mờ; đang chờ mở hay đang chuyển quyền thì không nêu lý do.
+  const formatLock = $derived(
+    readOnly
+      ? "vault"
+      : moving === null && editPane?.isShown() === false
+        ? "other_frame"
+        : null,
   );
   const frames = $derived(current.tabs.flatMap((tab) => tab.frames));
 
@@ -586,6 +597,36 @@
     if (id !== undefined) focusedId = id;
   }
 
+  // ---------- vùng ngoài các khung cho F6 (phiếu P-F03) ----------
+
+  let work = $state<HTMLElement>();
+  const firstSeen = (region: HTMLElement, selector: string) =>
+    Array.from(region.querySelectorAll<HTMLElement>(selector)).find((item) =>
+      item.checkVisibility({ visibilityProperty: true }),
+    );
+  // Thanh điều hướng thuộc vỏ của app nên tìm trên trang.
+  const regionsBefore: readonly FocusRegion[] = [
+    {
+      root: () =>
+        globalThis.document.querySelector<HTMLElement>("nav[data-position]"),
+      stop: (region) =>
+        firstSeen(region, "[aria-current]") ?? firstSeen(region, "a[href]"),
+    },
+  ];
+  const regionsAfter: readonly FocusRegion[] = [
+    {
+      root: () => work?.querySelector<HTMLElement>(":scope > aside"),
+      stop: (region) =>
+        firstSeen(region, '[data-tool-button][aria-pressed="true"]') ??
+        firstSeen(region, "nav button"),
+    },
+    {
+      root: () =>
+        globalThis.document.querySelector<HTMLElement>("[data-status-bar]"),
+      stop: (region) => firstSeen(region, "button:not(:disabled)"),
+    },
+  ];
+
   // Đang mở trên màn thì thôi; đang ở tab khác thì tới tab đó; chưa mở thì mở như một Doc mới.
   async function showDoc(doc: DocTarget): Promise<boolean> {
     const open = frames.find(
@@ -882,6 +923,7 @@
   // Hàm mà lệnh gọi của hai thành phần; tệp `.svelte` không cho eslint biết kiểu của hàm xuất.
   let studioTabs = $state<{
     runCommand(command: TabCommand, frameId: string | null): void;
+    focusWriting(viewedId: string | null): void;
   }>();
   let title = $state<{ edit(): void }>();
   let paletteMode = $state<PaletteMode | null>(null);
@@ -903,6 +945,7 @@
       globalThis.document.activeElement?.closest<HTMLElement>("[data-frame]")
         ?.dataset.frame;
     if (paletteMode === null) {
+      settleSelection(globalThis.document);
       paletteFrame = focused ?? current.editFrameId ?? mainFrame?.id ?? null;
       paletteCells = globalThis.document.querySelectorAll(
         "[data-panel]:not([inert]) [data-cell]",
@@ -1273,6 +1316,7 @@
     {/if}
   </header>
 
+  {#if readOnly}<ViewStateNotice state="read_only" />{/if}
   {#if copyNotice !== null}
     <p class="notice" role="status">{copyNotice}</p>
   {/if}
@@ -1284,7 +1328,7 @@
     <ResumeNotice name={resumeCase} labels={resumeLabels} />
   {/if}
 
-  <div class="work">
+  <div class="work" bind:this={work}>
     <div
       class="frames"
       role="presentation"
@@ -1302,11 +1346,14 @@
         views={realFeatureViews("tab")}
         bareSingle
         {readOnly}
+        {regionsBefore}
+        {regionsAfter}
       >
         {#snippet toolbar()}
           <FormatBar
             docEditor={() => formatEditor}
             onsearch={() => void editPane?.find(false)}
+            locked={formatLock}
           />
         {/snippet}
         {#snippet foot(frame: Frame)}
@@ -1332,6 +1379,7 @@
                 moving === frame.id ||
                 reopeningKey === key ||
                 requested !== version}
+              vaultReadOnly={readOnly}
               {shown}
               {register}
               resume={!resumed && resume && docKey(resume.target) === key
@@ -1366,7 +1414,11 @@
         {/snippet}
       </StudioTabs>
     </div>
-    {#if tools.length > 0}<ToolRail {tools} params={NO_PARAMS} />{/if}
+    {#if tools.length > 0}<ToolRail
+        {tools}
+        params={NO_PARAMS}
+        onleave={() => studioTabs?.focusWriting(focusedId)}
+      />{/if}
   </div>
 
   <StudioStatus
@@ -1563,6 +1615,8 @@
 
   .back {
     color: var(--color-accent);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
   }
 
   .back:focus-visible {

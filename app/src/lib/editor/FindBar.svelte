@@ -17,11 +17,12 @@
     docEditor: () => DocEditor | null;
     // Tên tài liệu đang tìm, hiện ở ô đếm.
     target: string;
+    // Thanh đang mở.
+    open?: boolean;
   }
 
-  let { docEditor, target }: Props = $props();
+  let { docEditor, target, open = $bindable(false) }: Props = $props();
 
-  let open = $state(false);
   let replacing = $state(false);
   let query = $state("");
   let replacement = $state("");
@@ -364,7 +365,7 @@
     inline-size: 100%;
     block-size: var(--control-height);
     padding: 0 var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-bg);
     color: var(--color-text);

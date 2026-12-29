@@ -4,33 +4,33 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. Gộp P-F04 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-38, HD-41 (tên nút), HD-42, HD-43, HD-45, HD-46. TL sửa 30/12 theo mô phỏng vòng 2 [#1278](https://github.com/nguyenvanhoang0/Lilikan/pull/1278), chốt nốt.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1278 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1278 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md), [P-F07](P-F07-gach-chan-gach-ngang-lien-ket.md)
 
 ## Mục lục đọc
 
-**21 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F03`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
+**21 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F03`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 180–240 | 180–240 | 209 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1548–1588 | 1548–1588 | 65 |
+| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 180–240 | 180–240 | 232 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1548–1588 | 1548–1588 | 86 |
 | 3 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 57–66 | 57–66 | 164 |
-| 4 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 60–376 | 60–376 | 1.082 |
-| 5 | `app/src/lib/editor/FormatBar.svelte` | dòng 1–165 | 1–165 | 824 |
-| 6 | `app/src/lib/ui/overlay/ContextMenu.svelte` | dòng 1–80 | 1–80 | 340 |
+| 4 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 60–338 | 60–338 | 976 |
+| 5 | `app/src/lib/editor/FormatBar.svelte` | dòng 1–165 | 1–165 | 804 |
+| 6 | `app/src/lib/ui/overlay/ContextMenu.svelte` | dòng 1–80 | 1–80 | 378 |
 | 7 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 50–56 | 50–56 | 117 |
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3975–3985 | 3975–3985 | 206 |
-| 9 | `app/src/app/DocPane.svelte` | dòng 575–635 | 575–635 | 121 |
-| 10 | `app/src/lib/ui/overlay/placement.ts` | dòng 30–55 | 30–55 | 198 |
-| 11 | `app/src/lib/features/scene-forms/SelectionBar.svelte` | dòng 1–72 | 1–72 | 245 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 575–635 | 575–635 | 125 |
+| 10 | `app/src/lib/ui/overlay/placement.ts` | dòng 30–55 | 30–55 | 174 |
+| 11 | `app/src/lib/editor/SelectionBar.svelte` | dòng 1–103 | 1–103 | 391 |
 | 12 | `app/src/lib/editor/create-editor.ts` | dòng 105–125 | 105–125 | 77 |
-| 13 | `app/src/lib/editor/format.ts` | dòng 100–150 | 100–150 | 147 |
+| 13 | `app/src/lib/editor/format.ts` | dòng 100–150 | 100–150 | 139 |
 | 14 | `app/src/lib/shell/ViewStateNotice.svelte` | dòng 1–45 | 1–45 | 175 |
-| 15 | `app/tests/live-scenes.spec.js` | dòng 454–486 | 454–486 | 112 |
-| 16 | `app/tests/studio-frames.spec.js` | dòng 730–752 | 730–752 | 62 |
-| 17 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 202–225 | 202–225 | 59 |
-| 18 | `app/src/app/StudioPage.svelte` | dòng 1289–1408 | 1289–1408 | 269 |
+| 15 | `app/tests/live-scenes.spec.js` | dòng 454–486 | 454–486 | 119 |
+| 16 | `app/tests/studio-frames.spec.js` | dòng 730–752 | 730–752 | 66 |
+| 17 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 202–225 | 202–225 | 63 |
+| 18 | `app/src/app/StudioPage.svelte` | dòng 1289–1408 | 1289–1408 | 270 |
 | 19 | `app/src/app/App.svelte` | dòng 362–373 | 362–373 | 64 |
 | 20 | `app/tests/live-scenes.spec.js` | dòng 191–214 | 191–214 | 86 |
 | 21 | `app/tests/studio-palette.spec.js` | dòng 199–217 | 199–217 | 87 |
@@ -105,15 +105,15 @@ Bôi «gió chướng»: thanh nổi có Đậm, Nghiêng, Ngoặc, rồi «Tạ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Chín hàng đạt; hàng 1, 2, 3, 4, 8 có ca đỏ trước khi sửa. Hàng 9: ca ở `studio-palette.spec.js` lặp 100 lần không đỏ.
+- [x] Chín hàng đạt; hàng 1, 2, 3, 4, 8 có ca đỏ trước khi sửa. Hàng 9: ca ở `studio-palette.spec.js` lặp 100 lần không đỏ.
 - [ ] **Người kiểm:** xem hình trên Windows.
-- [ ] Phần 2: Mọi ca của Bảng ca; bộ thử của P-B48, P-B71, P-B75 đạt. Chỉ đổi kỳ vọng ở ba ca: «with Timeline off the scenes stay and every command is dim» (thanh nổi ẩn lệnh Cảnh, nút trong cột giữ mờ), «a read-only vault shows scenes and has no bar» (thành «không có lệnh ghi»), «F6 goes from the tab strip…». Sáu chỗ gọi tên «Thao tác Chương» ở `chapter-export`, `draft-move`, `rename` đổi tên.
+- [x] Phần 2: Mọi ca của Bảng ca; bộ thử của P-B48, P-B71, P-B75 đạt. Chỉ đổi kỳ vọng ở ba ca: «with Timeline off the scenes stay and every command is dim» (thanh nổi ẩn lệnh Cảnh, nút trong cột giữ mờ), «a read-only vault shows scenes and has no bar» (thành «không có lệnh ghi»), «F6 goes from the tab strip…». Sáu chỗ gọi tên «Thao tác Chương» ở `chapter-export`, `draft-move`, `rename` đổi tên.
 - [ ] Phần 2: **Người kiểm:** chuột phải và Dán trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -123,4 +123,15 @@ Bôi «gió chướng»: thanh nổi có Đậm, Nghiêng, Ngoặc, rồi «Tạ
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 21/21.** Đọc thêm: `ArrangeTools`, `StatusBar`, `FormatMenu`, `scene-book` (chỗ nối); `prosemirror-view` (nguyên nhân hàng 9).
+- **Đã làm:** chín hàng và 11 hàng của Phần 2. Thanh nổi và menu chuột phải ở `lib/editor/SelectionLayer.svelte`, dùng lại lệnh và điều kiện của thanh định dạng; lệnh Cảnh cắm vào qua `SelectionCommand`, Wiki và Ghi chú cắm sau cùng cách.
+- **Hàng 9 có hai nguyên nhân.** (a) Trình duyệt báo đổi vùng chọn trễ một nhịp, Bảng lệnh lấy mất focus trước đó. (b) Trong 200 ms sau khi nhận focus, ProseMirror trả con trỏ vừa về đầu bài lại chỗ cũ, nên nuốt phím Home; sửa (a) xong vẫn đỏ 6/100. Sửa cả hai: 100/100. Phần (b) đặt `view.input.lastFocus`, thuộc tính không công khai.
+- **Ca:** `app/tests/studio-selection.spec.js`, tên «1.n», «2.n» theo hai Bảng ca; đều đỏ trên `main` cũ.
+- **Lỗi có sẵn, cần phiếu riêng:** Enter ở **đầu** đoạn đưa ID cũ sang đoạn rỗng mới, đoạn chữ nhận ID mới; neo cảnh và chỗ Viết tiếp có thể theo nhầm đoạn rỗng. Ca `editor.spec.js:381` xanh chỉ vì phím Home bị nuốt theo (b); chờ 400 ms rồi bấm thì đỏ trên `main`, và lặp 80 lần đã đỏ 4. Phiếu này không sửa; vì vậy (b) chỉ áp trong Soạn thảo.
+- **Chỗ lệch bản sao:** khung chỉ đọc không có «Tìm», «Mở khóa» của T2 (theo phiếu); thanh dùng nền lớp nổi chung, A0 nền tối; bỏ chữ «Đoạn đang chọn» của A25; menu bày năm loại ngoặc thành nhóm vì chưa có menu con.
+- **Ngoài Phạm vi sửa:** `studio-tabs/focus-region.ts` (kiểu chung của `StudioPage`, `StudioTabs`).
+- **Câu hỏi cho TL:**
+  1. Dấu ngoặc lấy định dạng của chữ kề nó trong vùng bôi. Giữ không?
+  2. Chưa biết Timeline bật hay tắt thì chưa hiện «Tạo cảnh». Giữ không?
+- **Người kiểm xem kỹ:** Dán bằng menu trên WebView2 có hỏi quyền clipboard không; phím Menu có mở thêm menu gốc không.
+- **Tiêu hao:** một phiên; không đo được % hạn mức.

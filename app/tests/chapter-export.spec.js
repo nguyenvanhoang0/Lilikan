@@ -51,7 +51,7 @@ const sampleState = (page) =>
   page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), SAMPLE_KEY);
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
 const menuButton = (page) =>
-  page.getByRole("button", { name: "Thao tác Chương" });
+  page.getByRole("button", { name: "Lệnh của tài liệu" });
 
 async function openNewChapter(page, search = "") {
   await page.goto(`/${search}`);
