@@ -20,6 +20,10 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-K18](../phieu/P-K18-tom-tat-va-truong-goi-y.md) | Tóm tắt và trường gợi ý của hồ sơ (thêm 29/12) | — |
 | 1 | [P-F16](../phieu/P-F16-ho-so-dung-chung-vao-truyen.md) | Hồ sơ Dùng chung vào Truyện (thêm 29/12) | P-E05 |
 | 1 | [P-F17](../phieu/P-F17-tag-cua-ho-so-wiki.md) | Hồ sơ Wiki gắn tag và lọc theo tag (thêm 29/12) | P-E05 |
+| 1 | [P-F18](../phieu/P-F18-trang-truyen-co-tab.md) | Trang Truyện có tab (thêm 29/12) | P-E60 |
+| 1 | [P-F19](../phieu/P-F19-trang-ung-dung-thanh-tab.md) | Tìm kiếm, Cài đặt thành tab (thêm 29/12) | P-F10, P-E81 |
+| 1 | [P-F20](../phieu/P-F20-don-thanh-trang-thai-va-dai-mo-lai.md) | Dọn thanh trạng thái, dải mở lại (thêm 29/12) | P-E60 |
+| 1 | [P-G02](../phieu/P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý bằng vài từ rời (thêm 29/12) | P-C35, P-A88 |
 | 2 | [P-K19](../phieu/P-K19-tim-ho-so-theo-noi-dung.md) | Tìm hồ sơ theo nội dung (thêm 29/12) | P-B87, P-K08, P-C35 |
 | 0 | [P-F13](../phieu/P-F13-ngoai-truyen-so-rieng.md) | Ngoại truyện có số riêng (thêm 29/12) | — |
 | 1 | [P-A99](../phieu/P-A99-chia-chuong-loi.md) | Chia Chương: lõi (thêm 29/12) | P-A84, P-A96 |
@@ -154,6 +158,9 @@ graph LR
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
 | 0 | [P-K20](../phieu/P-K20-nguon-cua-ho-so.md) | Nguồn của hồ sơ (thêm 29/12) | — |
+| 0 | [P-G03](../phieu/P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) | Tên đã xác nhận: gắn lại, nhắc tới ở đâu (thêm 29/12) | — |
+| 2 | [P-G04](../phieu/P-G04-goi-y-ten-chua-co-ho-so.md) | Gợi ý tên chưa có hồ sơ (thêm 29/12) | P-K05 |
+| 2 | [P-F21](../phieu/P-F21-doi-ten-ho-so-thay-chu-trong-bai.md) | Đổi tên hồ sơ, thay chữ trong bài (thêm 29/12) | P-E45, P-E05, P-G03 |
 | 1 | [P-C38](../phieu/P-C38-dong-app-dung-luc-ghi-chi-muc.md) | Đóng app lúc đang ghi chỉ mục (thêm 29/12) | P-B54 |
 | 0 | [P-E97](../phieu/P-E97-tu-sao-luu-khi-ngung-go.md) | Tự sao lưu khi ngừng gõ 10 phút (thêm 29/12) | — |
 | 2 | [P-A94](../phieu/P-A94-markdown-trong-noi-sao-luu.md) | Nơi sao lưu tự nói được: tệp «Đọc trước» và bản Markdown của mỗi Truyện | P-E75 |
@@ -181,8 +188,8 @@ graph LR
 | 2 | [P-K05](../phieu/P-K05-ung-vien-ten-wiki-trong-chuong.md) | Tìm tên hồ sơ có thể có trong một Chương để tác giả duyệt | P-K04 |
 | 3 | [P-C30](../phieu/P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | P-E71, P-A92, P-E75, P-E76, P-C29, P-A87, P-A90, P-C35, P-C36, P-E25, P-E28, P-E33 |
 | 3 | [P-E46](../phieu/P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | P-E45, P-T23, P-E29, P-E31 |
-| 3 | [P-E47](../phieu/P-E47-ten-wiki-trong-vung-viet.md) | Tên Wiki trong vùng viết: gạch dưới, xem nhanh, đổi hồ sơ | P-E45 |
-| 4 | [P-E48](../phieu/P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau khi viết xong một Chương | P-K05, P-E47, P-E31 |
+| 3 | [P-E47](../phieu/P-E47-ten-wiki-trong-vung-viet.md) | Tên Wiki trong vùng viết: gạch dưới, xem nhanh, đổi hồ sơ | P-E45, P-G03 |
+| 4 | [P-E48](../phieu/P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau khi viết xong một Chương | P-K05, P-E47, P-E31, P-G04 |
 
 ```mermaid
 graph LR

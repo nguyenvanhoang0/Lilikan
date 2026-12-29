@@ -1,0 +1,72 @@
+# P-G02 · Tìm ý tưởng bằng vài từ rời nhau
+
+- **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
+- **Ảnh hưởng đến** Ý tưởng.
+- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) theo mô phỏng [#1269](https://github.com/nguyenvanhoang0/Lilikan/pull/1269): khác chủ mã, và con trỏ trang không đổi thứ tự được. Nguồn: đối chiếu mục đích 29/12 21:12, MD-25.
+
+- **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md), [P-A88](P-A88-loc-y-theo-dich.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G02`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 587–781 | 587–781 | 611 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 290–330 | 290–330 | 154 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 19–165 | 19–165 | 421 |
+| 4 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 107–134 | 107–134 | 87 |
+| 5 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | dòng 1–35 | 1–35 | 143 |
+
+## Mục tiêu
+
+Ý ghi «Hạnh giấu lá thư trong mái chèo, định đưa cho ông Sáu.» Gõ «thư ông Sáu» thì ra ý đó. Nay chỉ ra khi gõ đúng một cụm liền nhau.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | «lá thư», «thư mái chèo», «thư ông Sáu», «la thu ong sau» | ra ý ở Mục tiêu |
+| 2 | Một từ ở tiêu đề, một từ ở thẻ, một từ ở thân | ra: đủ từ tính trên **cả ý** |
+| 3 | «"mái chèo"» trong dấu nháy kép; dấu nháy thiếu một bên | tìm nguyên cụm; coi như chữ thường |
+| 4 | «thư ong» | xét dấu theo cả ô như nay: «ong» không khớp «ông» |
+| 5 | Từ trùng; 50 từ hay gặp ở kho mười Truyện | bỏ từ trùng, dừng khi không còn ý nào; dưới 1 giây |
+| 6 | Trang thứ hai của kết quả; vừa sửa một ý khi đang xem | không sót, không lặp: thứ tự vẫn theo giờ sửa |
+| 7 | Lọc thẻ, vòng đời, Chương cùng lúc; mọi Truyện; lượt duyệt ý | cùng một luật, cùng tập kết quả |
+| 8 | Chỉ mục đang cập nhật | màn ghi «Đang cập nhật tìm kiếm…», không ghi «Không có mục khớp» |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m01_idea/` (`search`, `ideas`, `commands`, `review`) và bộ thử; mô tả `idea_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); `app/src/lib/bridge/sample-ideas.ts`, `app/src/lib/features/ideas/` (một câu), `app/tests/`; tệp sinh.
+
+## Hợp đồng
+
+- Tách ô tìm bằng bộ tách từ sẵn có của N5; lấy giao theo **ID ý**, không dùng `AND` của FTS vì tiêu đề, thẻ và từng đoạn là các hàng riêng.
+- **Giữ thứ tự theo giờ sửa.** Cụm khớp nguyên không lên đầu: con trỏ trang chỉ giữ giờ sửa và ID, và danh sách ý thường ngắn.
+- `IdeaListRes` thêm trạng thái chỉ mục. Khóa bỏ dấu đúng `bo_dau.py` phiên bản 1.
+- Dùng kiểu lọc theo danh sách Doc của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md).
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-08; 5.475 ý; Telex, VNI.
+- **Ngoài miền:** màn Tìm kiếm toàn kho (giữ «cả cụm»); xếp hạng theo độ khớp.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 2, 6, 7 đỏ khi bỏ riêng phần đó; ca 5 ghi số đo.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi cách lập chỉ mục.
+
+## Bàn giao
+
+Điền trước khi mở PR.
