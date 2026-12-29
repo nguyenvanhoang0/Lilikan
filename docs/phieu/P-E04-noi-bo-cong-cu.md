@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** trang Truyện; mọi màn có mô-đun bật tắt được.
 - **Bản sửa của** Không có. Phiếu nối của [P-B84](P-B84-bo-cong-cu-cua-truyen.md). Mô phỏng #830 thấy app không có chỗ nào bật mô-đun. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #858, chủ dự án đồng ý 15:37: cách viết của Truyện mới, đường lấy lệnh, trạng thái chờ của bản xem trước. Sửa 26/12 (TL) theo mô phỏng #909, chủ dự án đồng ý 08:30: lệnh đọc riêng `cfg_tools_get`, bỏ tính năng đã nhớ sau khi áp hoặc hoàn tác, chỗ đặt ca chung. Xét lại sau khi bật công cụ thêm 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 3 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #909 đã duyệt 26/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md) ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp #911, [P-B84](P-B84-bo-cong-cu-cua-truyen.md) đã gộp #822); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #909 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp #911, [P-B84](P-B84-bo-cong-cu-cua-truyen.md) đã gộp #822) ([P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md) đã gộp #1157); **Mở khóa** —
 
 ## Mục lục đọc
 
-**16 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E04`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**17 mục · khoảng 5.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E04`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -29,9 +29,8 @@
 | 14 | `app/src/lib/features/toolset/ToolsetPage.svelte` | dòng 190–265 | 190–265 | 170 |
 | 15 | `app/src/lib/features/toolset/PreviewDialog.svelte` | dòng 1–90 | 1–90 | 245 |
 | 16 | `app/src/lib/features/toolset/register.sample.ts` | dòng 1–12 | 1–12 | 46 |
+| 17 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 30–160 | 30–160 | 645 |
 
-
-TL tính lại Mục lục khi P-C25 gộp.
 
 ## Mục tiêu
 
@@ -76,6 +75,7 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ cô
 
 ## Nghiệm thu
 
+- [ ] Quyển bật riêng Quan hệ, Truyện đổi sang Viết tự do: áp được, và dòng Quyển nêu «còn thiếu Wiki» từ `missing_dependencies` (TL 29/12, P-C25 câu 1).
 - [ ] Thư viện chưa có Truyện: bấm «Bộ công cụ cho Truyện mới», đổi sang Viết tự do, tạo Truyện: Truyện mới theo.
 - [ ] Hoàn tác hết hạn chờ khi lõi đã làm, bấm lại: báo đã hoàn tác, không báo «đã đổi tiếp».
 - [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.

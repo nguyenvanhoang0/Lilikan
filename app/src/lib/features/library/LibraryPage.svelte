@@ -3,7 +3,7 @@
      tab đầu của dải dưới Kệ (P-B59); chưa có Truyện lẫn bản thảo thì hiện màn kho trống.
      Nút Truyện mới tạo Truyện trống rồi mở trang Truyện; mở Truyện bằng liên kết tuyến. -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { newOpId } from "../../bridge/commands";
   import type { ContextId } from "../../types/gen/ContextId";
   import type { DocTarget } from "../../types/gen/DocTarget";
@@ -47,6 +47,8 @@
     moveDraft: (draft: DraftRef, onchanged: (moved: boolean) => void) => void;
     creatingDraft: boolean;
     readOnly: boolean;
+    // Thẻ Viết tiếp, trên Kệ (phiếu P-E26).
+    resumeCard?: Snippet;
     // Các nhóm khác của Thư viện, hiện thành dải tab dưới Kệ (phiếu P-B62); rỗng thì không có dải.
     groups: readonly FeatureView[];
     // Kệ đã dựng xong lần đầu và thao tác được (mốc `library_ready` của HP-01).
@@ -70,6 +72,7 @@
     moveDraft,
     creatingDraft,
     readOnly,
+    resumeCard,
     groups,
     onready,
     needsBackup = false,
@@ -282,6 +285,7 @@
       </EmptyState>
     </div>
   {:else}
+    {@render resumeCard?.()}
     <section class="group" aria-labelledby="library-stories">
       <h2 id="library-stories">
         {t("library.shelf.stories", { count: shelf.total_stories })}

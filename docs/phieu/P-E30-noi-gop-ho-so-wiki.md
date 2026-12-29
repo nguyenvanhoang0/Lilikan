@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/wiki-usage/WikiUsage.svelte` | dòng 1–70 | 1–70 | 277 |
 | 2 | `app/src/lib/features/wiki-usage/usage.ts` | dòng 1–60 | 1–60 | 261 |
 | 3 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–47 | 1–47 | 225 |
-| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 110–111 | 110–111 | 84 |
+| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 118–119 | 118–119 | 84 |
 | 5 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 57–106 | 57–106 | 337 |
 | 6 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 87–130 | 87–130 | 345 |
 

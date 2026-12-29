@@ -13,17 +13,26 @@
     PAGE_SIZES,
     PAGE_TARGETS,
     STATUS_ITEMS,
+    type StatusItem,
     type AppearanceValues,
   } from "./settings";
 
   interface Props {
     visibleRows?: readonly string[];
+    // Mục của thanh trạng thái có nguồn số liệu; vắng là cả bộ.
+    statusItems?: readonly StatusItem[];
     values: AppearanceValues;
     disabled: boolean;
     onchange: (values: AppearanceValues) => void;
   }
 
-  let { visibleRows, values, disabled, onchange }: Props = $props();
+  let {
+    statusItems = STATUS_ITEMS,
+    visibleRows,
+    values,
+    disabled,
+    onchange,
+  }: Props = $props();
 
   const shown = (id: string) => !visibleRows || visibleRows.includes(id);
   type Choice =
@@ -130,7 +139,7 @@
         stacked
       >
         <div class="checks" role="group" aria-label={text("status_items")}>
-          {#each STATUS_ITEMS as item (item)}
+          {#each statusItems as item (item)}
             <Checkbox
               label={text(`status_items.${item}`)}
               checked={values.statusItems[item]}

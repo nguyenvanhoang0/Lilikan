@@ -86,7 +86,7 @@
       }}
       onitem={(id) => tell(`resume.status.tip.${id}`)}
       onretry={() => (retried = true)}
-      onbackup={() => tell("resume.status.tip.backup")}
+      onbackup={() => tell("resume.status.tip.last_backup")}
       onleave={() => heading?.focus()}
     />
   </div>

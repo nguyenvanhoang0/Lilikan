@@ -6,18 +6,26 @@
     tone?: "plain" | "ok" | "warn" | "error";
     // Chấm màu trước chữ; màu không đứng một mình vì chữ đã nói đủ.
     dot?: boolean;
-    onclick: () => void;
+    // Vắng thì mục chỉ là chữ.
+    onclick?: () => void;
   }
 
   let { text, tip, tone = "plain", dot = false, onclick }: Props = $props();
 </script>
 
-<button type="button" class={tone} title={tip} {onclick}>
-  {#if dot}<i aria-hidden="true"></i>{/if}{text}
-</button>
+{#if onclick}
+  <button type="button" class={tone} title={tip} {onclick}>
+    {#if dot}<i aria-hidden="true"></i>{/if}{text}
+  </button>
+{:else}
+  <span class={tone} title={tip}>
+    {#if dot}<i aria-hidden="true"></i>{/if}{text}
+  </span>
+{/if}
 
 <style>
-  button {
+  button,
+  span {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
@@ -32,6 +40,9 @@
     font: inherit;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  button {
     cursor: pointer;
   }
 

@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 3, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL soát và mở 29/12 08:45: phiếu trước đã gộp, số dòng tính lại; chưa mô phỏng. TL sửa theo mô phỏng [#1117](https://github.com/nguyenvanhoang0/Lilikan/pull/1117). Vòng 2 [#1133](https://github.com/nguyenvanhoang0/Lilikan/pull/1133), [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md) mục 2 đến 4, [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md) mục 5: TL chốt nốt. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 1, 2 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Mô phỏng** #1133 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B48](P-B48-noi-timeline-canh.md) (gắn ray công cụ vào Soạn thảo thật) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B82](P-B82-cot-phien-ban-va-so-sanh.md), [P-B56](P-B56-lenh-tauri-phien-ban.md), [P-A76](P-A76-so-sanh-hai-moc-bo-qua-id-doan.md) đã gộp); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Mô phỏng** #1133 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B82](P-B82-cot-phien-ban-va-so-sanh.md), [P-B56](P-B56-lenh-tauri-phien-ban.md), [P-A76](P-A76-so-sanh-hai-moc-bo-qua-id-doan.md) đã gộp) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -16,17 +16,17 @@
 | 1 | `app/src/lib/features/versions/VersionsPanel.svelte` | dòng 1–60 | 1–60 | 263 |
 | 2 | `app/src/lib/features/versions/compare.ts` | dòng 178–285 | 178–285 | 552 |
 | 3 | `src-tauri/src/version.rs` | dòng 1–101 | 1–101 | 319 |
-| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 61–65 | 61–65 | 89 |
+| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 63–67 | 63–67 | 89 |
 | 5 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 28–65 | 28–65 | 286 |
 | 6 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 13–24 | 13–24 | 101 |
 | 7 | `crates/lilikan-core/src/foundation/n4_versions/create.rs` | dòng 46–140 | 46–140 | 303 |
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 46–107 | 46–107 | 224 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 471–552 | 471–552 | 244 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 478–559 | 478–559 | 244 |
 | 10 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–130 | 1–130 | 665 |
 | 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 385–400 | 385–400 | 127 |
 | 12 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 539–560 | 539–560 | 111 |
-| 13 | `app/src/app/DocPane.svelte` | dòng 246–315 | 246–315 | 306 |
-| 14 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 238–291 | 238–291 | 144 |
+| 13 | `app/src/app/DocPane.svelte` | dòng 299–368 | 299–368 | 306 |
+| 14 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 245–298 | 245–298 | 144 |
 | 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 334–368 | 334–368 | 124 |
 | 16 | `src-tauri/src/journal.rs` | dòng 195–211 | 195–211 | 48 |
 | 17 | `app/src/lib/features/versions/VersionsSample.svelte` | dòng 55–75 | 55–75 | 74 |

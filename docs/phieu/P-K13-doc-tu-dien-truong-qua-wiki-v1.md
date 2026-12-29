@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), mô-đun nào ghi giá trị theo trường của Wiki.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1174](https://github.com/nguyenvanhoang0/Lilikan/pull/1174).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1174](https://github.com/nguyenvanhoang0/Lilikan/pull/1174). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 2 (TL 29/12).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
@@ -35,7 +35,7 @@ M7 ghi «tuổi của Hạnh là mười bảy» (chữ) cho một trường ki�
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Trường chữ, số có đơn vị, ngày, tùy chọn, tham chiếu một và nhiều | đủ kiểu, đơn vị, danh sách tùy chọn (ID, tên, đang ẩn), nhận nhiều hay một |
+| 1 | Trường chữ, số có đơn vị, ngày, tùy chọn, tham chiếu | đủ kiểu, đơn vị, danh sách tùy chọn (ID, tên, đang ẩn) |
 | 2 | Mã lạ lẫn trong lô mười mã | chín mục và một mã ở `missing` |
 | 3 | Trường, tùy chọn đang ẩn | vẫn trả, có cờ ẩn |
 | 4 | Hai Truyện có trường tự tạo trùng tên | đúng trường của phạm vi hỏi |
@@ -48,7 +48,7 @@ M7 ghi «tuổi của Hạnh là mười bảy» (chữ) cho một trường ki�
 
 ## Hợp đồng
 
-- Phương thức mới `attribute_definitions(tx, scope_id, codes)`: tối đa 200 mã, trả `items` theo thứ tự hỏi và `missing`. Mỗi mục: `code`, `label`, `kind`, `unit`, `options`, `multiple`, `hidden`.
+- Phương thức mới `attribute_definitions(tx, scope_id, codes)`: tối đa 200 mã, trả `items` theo thứ tự hỏi và `missing`. Mỗi mục: `code`, `label`, `kind`, `unit`, `options`, `hidden`. Kho không ghi trường tham chiếu nhận một hay nhiều hồ sơ, nên hợp đồng không trả điều đó.
 - Thêm phương thức vào hợp đồng cùng phiên bản `wiki.v1`: chỉ thêm, không đổi cái cũ.
 - Mô tả ở hợp đồng ghi: bên ghi chịu trách nhiệm từ chối; hợp đồng này chỉ đọc.
 

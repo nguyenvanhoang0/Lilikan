@@ -9,27 +9,27 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A84`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A84`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 393–415 | 393–415 | 100 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 84–175 | 84–175 | 352 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 439–499 | 439–499 | 202 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 88–179 | 88–179 | 352 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 442–502 | 442–502 | 202 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 45–73 | 45–73 | 109 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 180–196 | 180–196 | 57 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–60 | 1–60 | 214 |
-| 7 | `src-tauri/src/library.rs` | dòng 58–113 | 58–113 | 112 |
+| 7 | `src-tauri/src/library.rs` | dòng 61–157 | 61–157 | 209 |
 | 8 | `src-tauri/src/vault.rs` | dòng 250–290 | 250–290 | 205 |
 | 9 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 61–131 | 61–131 | 208 |
-| 10 | `src-tauri/src/library.rs` | dòng 454–486 | 454–486 | 91 |
-| 11 | `src-tauri/src/timeline.rs` | dòng 49–71 | 49–71 | 53 |
+| 10 | `src-tauri/src/library.rs` | dòng 513–545 | 513–545 | 91 |
+| 11 | `src-tauri/src/timeline.rs` | dòng 69–91 | 69–91 | 53 |
 | 12 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 159–195 | 159–195 | 134 |
-| 13 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 282–338 | 282–338 | 182 |
+| 13 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 286–342 | 286–342 | 182 |
 | 14 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 244–277 | 244–277 | 146 |
 | 15 | `src-tauri/src/import_export.rs` | dòng 320–340 | 320–340 | 74 |
 | 16 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 240–279 | 240–279 | 135 |
-| 17 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 214–265 | 214–265 | 229 |
+| 17 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 225–276 | 225–276 | 229 |
 
 ## Mục tiêu
 

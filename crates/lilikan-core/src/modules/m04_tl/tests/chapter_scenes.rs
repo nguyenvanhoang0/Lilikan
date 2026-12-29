@@ -8,6 +8,7 @@ use crate::{
     common::id::DocId,
     contracts::timeline::v1::NarrativeUnit,
     foundation::{
+        n1_vault::archive::{ArchiveOperation, archive},
         n2_library::{LifecycleReq, archive_chapter},
         n3_editor::{
             DocTarget,
@@ -634,6 +635,55 @@ fn archived_chapter_is_closed_for_reading_and_writing() {
         read_chapter_scenes(&f.vault, f.context, ChapterId::new()),
         "notfound.object",
     );
+}
+
+/// Chương còn đang dùng, chỉ Quyển chứa nó ở Lưu trữ.
+fn chapter_in_archived_volume() -> (Fixture, ChapterId, DocTarget, Uuid) {
+    let f = Fixture::new();
+    let volume = f.volume();
+    let (chapter, target, rev) = f.chapter_with(Some(volume));
+    // Ca dùng xóa Quyển lưu trữ luôn Chương. Lưu trữ riêng Quyển để chỉ hàng của Quyển chặn.
+    f.run(|tx| {
+        archive(
+            tx,
+            &ArchiveOperation {
+                op_id: OpId::new(),
+                root_object_id: volume.0,
+                reason: None,
+                now: NOW,
+            },
+            &[],
+        )
+        .unwrap()
+    });
+    (f, chapter, target, rev)
+}
+
+// Nghiệm thu P-C33 dòng 17 (P-M72 ca 11): mạch kể bỏ Chương này nên đọc cảnh cũng phải từ chối.
+#[test]
+fn chapter_in_an_archived_volume_is_closed_for_reading() {
+    let (f, chapter, ..) = chapter_in_archived_volume();
+    code(
+        read_chapter_scenes(&f.vault, f.context, chapter),
+        "notfound.archived",
+    );
+}
+
+// Nghiệm thu P-C33 dòng 17 (P-M72 ca 11): cảnh tạo ở đây sẽ không hiện ở đâu, nên không ghi hàng nào.
+#[test]
+fn chapter_in_an_archived_volume_is_closed_for_writing() {
+    let (f, _, target, rev) = chapter_in_archived_volume();
+    let rows = f.rows();
+    code(
+        f.create(
+            OpId::new(),
+            ON_BRIDGE,
+            target,
+            range(rev, ("p2", 0), ("p2", 4)),
+        ),
+        "notfound.archived",
+    );
+    assert_eq!(f.rows(), rows);
 }
 
 // Nghiệm thu P-M72 ca 12, bất biến 8: công tắc xét ở Quyển của Chương, ngoài Quyển xét ở Truyện.

@@ -2,6 +2,8 @@
 // Chương 20–22 nên ghi ở đây. `sample-tables.ts` sinh từ chính các lượt này bằng lõi: đổi lượt thì phải sinh lại.
 import type { SAMPLE_WORKSPACE } from "../../samples/workspace";
 import type {
+  Closing,
+  ClosingRecord,
   Person,
   Proposition,
   Reaction,
@@ -112,16 +114,21 @@ const HOUR = 3_600_000;
 type Seed = Pick<
   Proposition,
   "question" | "participants" | "subjects" | "answers" | "turns"
-> & { readonly start: string; readonly conflict?: string };
+> & {
+  readonly start: string;
+  readonly conflict?: string;
+  readonly record?: ClosingRecord | null;
+};
 
 const seed = (
   id: string,
   index: number,
-  { start, conflict, ...fields }: Seed,
+  { start, conflict, record = null, ...fields }: Seed,
 ): Proposition => ({
   ...fields,
   proposition_id: `sample-proposition-${id}`,
-  status: "open",
+  status: record ? "closed" : "open",
+  record,
   created_utc_ms: FIRST_CREATED + index * HOUR,
   start_scene_id: at(start),
   note: null,
@@ -353,6 +360,154 @@ export const PROPOSITIONS: readonly Proposition[] = [
   }),
 ];
 
+const closedAt = (
+  label: string,
+  kind: Closing["kind"],
+  final_answers: readonly string[],
+): Closing => ({
+  place: { chapter_no: Number(label.split(".")[0]), scene_id: at(label) },
+  kind,
+  final_answers,
+  closed_utc_ms: FIRST_CREATED,
+});
+
+// Một người chứng kiến ở 20.5, kể thật ở 21.2, người nghe nhắc lại ở 22.2.
+const toldLater = (
+  id: string,
+  [witness, listener]: readonly [string, string],
+  answer: string,
+): readonly Turn[] => [
+  turn(`${id}-1`, "20.5", "witness", [], seen(witness, DOC), null),
+  turn(
+    `${id}-2`,
+    "21.2",
+    "say",
+    [witness],
+    heard("believe", listener),
+    is(answer),
+  ),
+  turn(
+    `${id}-3`,
+    "22.2",
+    "say",
+    [listener],
+    heard("believe", witness),
+    is(answer),
+  ),
+];
+
+// Mệnh đề chỉ có ở `?case=closing` (P-E50): các trạng thái của điểm kết thúc mà danh sách thường không có.
+export const CLOSING_PROPOSITIONS: readonly Proposition[] = [
+  seed("bike", 12, {
+    question: "Ai mượn xe đạp của Lan?",
+    start: "20.5",
+    participants: [LAN, MINH],
+    subjects: [],
+    answers: answers({ "bike-minh": "Minh", "bike-dung": "Dũng" }, "bike-minh"),
+    turns: [
+      turn("bike-1", "20.5", "witness", [], seen(MINH), null),
+      turn(
+        "bike-2",
+        "21.2",
+        "say",
+        [MINH],
+        heard("believe", LAN),
+        is("bike-minh"),
+      ),
+      turn("bike-3", "22.1", "evidence", [], seen(DOC), null),
+      turn(
+        "bike-4",
+        "22.3",
+        "say",
+        [LAN],
+        heard("believe", MINH),
+        is("bike-minh"),
+      ),
+    ],
+  }),
+  seed("sapling", 11, {
+    question: "Ai để cây con trước cửa nhà ông lão?",
+    start: "20.5",
+    participants: [LAN, OLD_MAN],
+    subjects: [],
+    answers: answers(
+      { "sapling-lan": "Lan", "sapling-dung": "Dũng" },
+      "sapling-lan",
+    ),
+    turns: [
+      turn("sapling-1", "20.5", "witness", [], seen(LAN, DOC), null),
+      turn(
+        "sapling-2",
+        "22.1",
+        "rebut",
+        [LAN],
+        heard("believe", OLD_MAN),
+        isNot("sapling-dung"),
+      ),
+      turn("sapling-3", "22.2", "evidence", [], seen(OLD_MAN), null),
+    ],
+  }),
+  // Minh đoán bừa mà đúng: người nghe đúng nhờ căn cứ sai.
+  seed("umbrella", 10, {
+    question: "Cây dù bị quên ở đâu?",
+    start: "21.2",
+    participants: [LAN, MINH, OLD_MAN],
+    subjects: [],
+    answers: answers(
+      { "umbrella-shop": "Quán nước", "umbrella-school": "Sân trường" },
+      "umbrella-shop",
+    ),
+    turns: [
+      turn("umbrella-1", "21.2", "witness", [], seen(LAN, DOC), null),
+      turn(
+        "umbrella-2",
+        "22.1",
+        "say",
+        [MINH],
+        heard("believe", OLD_MAN),
+        is("umbrella-shop"),
+      ),
+    ],
+  }),
+  seed("football", 9, {
+    question: "Ai giấu quả bóng?",
+    start: "20.5",
+    participants: [LAN, MINH],
+    subjects: [],
+    answers: answers(
+      { "football-dung": "Dũng", "football-worker": "Anh thợ" },
+      "football-worker",
+    ),
+    turns: toldLater("football", [LAN, MINH], "football-dung"),
+    record: closedAt("21.2", "resolved", ["football-dung"]),
+  }),
+  // Chỗ đóng nằm ở Chương 23 đã Lưu trữ, không còn trong các cảnh của bản mẫu.
+  seed("watering", 8, {
+    question: "Ai tưới cây giúp ông lão?",
+    start: "20.5",
+    participants: [OLD_MAN, LAN],
+    subjects: [],
+    answers: answers(
+      { "watering-mother": "Mẹ Dũng", "watering-dung": "Dũng" },
+      "watering-mother",
+    ),
+    turns: toldLater("watering", [OLD_MAN, LAN], "watering-mother"),
+    record: closedAt("23.1", "resolved", ["watering-mother"]),
+  }),
+  seed("knock", 7, {
+    question: "Ai gõ cửa nhà ông lão đêm qua?",
+    start: "20.5",
+    participants: [OLD_MAN, MOTHER],
+    subjects: [],
+    answers: answers(
+      { "knock-minh": "Minh", "knock-dung": "Dũng" },
+      "knock-minh",
+    ),
+    turns: toldLater("knock", [OLD_MAN, MOTHER], "knock-minh"),
+    record: "unplaced",
+  }),
+];
+
 type Workspace = Pick<
   typeof SAMPLE_WORKSPACE,
   | "chapters"
@@ -403,6 +558,8 @@ export function workspaceStory(workspace: Workspace) {
       proposition_id,
       question,
       status: status === "closed" ? "closed" : "open",
+      // Bộ mẫu chung chưa có chỗ đóng.
+      record: status === "closed" ? "unplaced" : null,
       created_utc_ms,
       start_scene_id,
       participants: [

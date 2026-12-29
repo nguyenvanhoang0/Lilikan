@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Mục tiêu viết ở Hành trình viết ([P-B49](P-B49-noi-hanh-trinh-viet.md)).
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: từ nay chỉ tính chữ gõ, ngày cũ giữ nguyên. Lỗi sẵn có tìm ra ở mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048): gõ 4, dán 10 thì mục tiêu ghi 14. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 6. TL sửa theo mô phỏng [#1101](https://github.com/nguyenvanhoang0/Lilikan/pull/1101); bản thử của mô phỏng đã chạy đúng cách TL chốt nên không cần vòng 2. Chủ dự án chốt 29/12 09:48: «Thay hết» không tính là chữ gõ, [P-E58](P-E58-thay-hang-loat-khong-tinh-chu-go.md) làm. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 9.
 
-- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1101 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1101 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C17](P-C17-tong-phien-da-chot-va-do-phu.md), [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -69,15 +69,16 @@ Mục tiêu 1.000 tiếng mỗi ngày. Hôm nay tác giả gõ 400 tiếng rồi
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: viết mã ngay theo lam-tu-dong.md mục 4, bảng ca ở thân PR
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; ca 1, 4, 7, 8 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca đạt; ca 1, 4, 7, 8 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1155 đã duyệt Đạt.
 
 ## Không làm
 
@@ -85,4 +86,13 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9 mục phiếu, 12/12 bước bắt đầu, 1/1 Rust, báo cáo mô phỏng #1101. Ngoài mục lục: phần còn lại của `session_recorder/storage.rs` (phiếu sửa mọi chỗ tạo hàng tổng ngày), bộ thử của N6 và M8.
+- **Đã xong** `0006_n6_tieng_go_theo_ngay.sql` thêm `words_typed` vào `act_daily_totals`, trống nghĩa là cách cũ. N6 ghi tiếng gõ ở `add_counts`; dọn quãng và lần ghi phiên đầu tạo hàng với 0. Ngày có hàng `all` đang trống thì hàng mới cũng để trống. Mục tiêu đọc `coalesce(words_typed, words_added)` theo từng ngày. `words_added`, phút, phiên không đổi.
+- **Điều cần biết** Nơi nào thêm cách tạo hàng `act_daily_totals` (ví dụ P-C32) phải ghi hàng `all` trước rồi mới tới phạm vi con, và hỏi `is_legacy_day` như hai chỗ đang có. Ở ngày cũ và ngày nâng cấp, Mục tiêu còn gồm chữ dán nên có thể lớn hơn Sản lượng của P-M95 (Mục tiêu 1.400, Sản lượng 400): đúng Bất biến 2.
+- **Kiểm** Tám ca ở `goal_words_tests.rs`, ca 5 ở bộ thử gửi lại lô của N6. Trên mã cũ sáu ca đỏ (1, 3, 4, 6, 7, 8); ca 2, 10 là hồi quy, ca 5 được kiểm bằng lỗi cài thử (bảng ở PR). Không bộ thử cũ nào phải sửa kỳ vọng mục tiêu. Bộ kiểm đầy đủ đạt trên Linux; ba ca `p_c13_…` về chỉ mục chỉ đọc đỏ khi chạy bằng root, đạt bằng người dùng thường. Chưa chạy trên Windows, chờ CI.
+- **Còn mở** Chạm #1125 ở `goal_progress.rs`, khác đoạn, gộp thử không xung đột ở tệp này. P-C32 lấy migration số kế tiếp sau 0006.
+- **Tiêu hao** 1 phiên, không có số đo hạn mức.
+
+**Câu hỏi cho TL, chủ dự án:** không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1155 đã gộp vào `main` qua PR ghép #1185.

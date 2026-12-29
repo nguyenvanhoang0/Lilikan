@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh Lịch [P-E39](P-E39-lenh-tauri-lich.md).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 8, 10, 11. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 10. TL sửa theo mô phỏng [#1091](https://github.com/nguyenvanhoang0/Lilikan/pull/1091). Vòng 2 [#1107](https://github.com/nguyenvanhoang0/Lilikan/pull/1107).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1107 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1107 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md) đã gộp #1031); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md)
 
 ## Mục lục đọc
@@ -85,6 +85,7 @@ Mười cảnh của Truyện ghi giờ theo lịch Âm dương. Tác giả xem 
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [x] Bộ thử [P-M46](P-M46-lich-hu-cau-co-ban.md), [P-M89](P-M89-gio-cua-canh.md) đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1124 đã duyệt Đạt.
 
 ## Không làm
 
@@ -103,3 +104,5 @@ Lệnh, giao diện; xóa vĩnh viễn lịch.
   1. `seen` theo đúng Hợp đồng chỉ gồm cặp (cảnh, lúc sửa giờ). Đưa một cảnh vào Lưu trữ sau khi xem trước làm số đếm đổi mà lượt bỏ vẫn chạy. Giữ vậy có được không?
 - **Câu hỏi cho chủ dự án** Không có.
 - **Tiêu hao** 1 phiên. Không có số đo hạn mức.
+
+**Đóng phiếu (TL, 29/12):** PR #1124 đã gộp vào `main` qua PR ghép #1177. TL trả lời: giữ `seen` như Hợp đồng.

@@ -164,7 +164,7 @@ test("ca 15, 18: a resumed chapter reports opened once it is editable, and a sec
   let ipc = await start(page);
   await openStory(page);
   await newChapter(page, "Viết tiếp");
-  await expect(page.getByRole("status")).toHaveText("Đã lưu", {
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i, {
     timeout: 10_000,
   });
   await page.goto("about:blank");

@@ -4,11 +4,13 @@
 // gửi lại cùng `op_id` trả lại kết quả cũ (MHT-06), lưu sai `expected_rev` trả `conflict.stale`.
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
+// `?timeline=off` tắt Timeline ở mọi Truyện (P-B48).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
 import { sampleArchive, type SampleArchiveState } from "./sample-archive";
 import { sampleIdeas, type SampleUseTarget } from "./sample-ideas";
 import {
   sampleTimelines,
+  type SampleParagraph,
   seedTimelineBook,
   type TimelineBook,
 } from "./sample-timelines";
@@ -158,6 +160,7 @@ export interface SampleOptions {
   readonly failLibraryWith: ErrorCode | null;
   readonly exportConflict?: boolean;
   readonly readOnly?: boolean;
+  readonly timelineOff?: boolean;
   // Số Chương có số của Truyện đầu, khi cần nhiều hơn bộ mẫu.
   readonly chapters?: number;
 }
@@ -331,6 +334,23 @@ function seedState(empty: boolean, chapterCount = 0): SampleState {
   };
 }
 
+// Đoạn và tiêu đề của bài, đếm như lõi.
+function paragraphsOf(content: JsonValue): SampleParagraph[] {
+  interface Block {
+    type?: string;
+    text?: string;
+    attrs?: { id?: string };
+    content?: Block[];
+  }
+  const textOf = (block: Block): string =>
+    block.text ?? (block.content ?? []).map(textOf).join("");
+  const read = (block: Block): SampleParagraph[] =>
+    block.type === "paragraph" || block.type === "heading"
+      ? [{ id: block.attrs?.id ?? "", text: textOf(block) }]
+      : (block.content ?? []).flatMap(read);
+  return read(content as Block);
+}
+
 export function sampleOptionsFor(search: string): SampleOptions {
   if (!import.meta.env.DEV) return { empty: false, failLibraryWith: null };
   const params = new URLSearchParams(search);
@@ -341,6 +361,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
     images: imageSampleOptions(params),
     exportConflict: params.get("export-conflict") === "1",
     readOnly: params.get("vault") === "read-only",
+    timelineOff: params.get("timeline") === "off",
     chapters: Number(params.get("chapters") ?? 0),
     failLibraryWith:
       params.get("sample") === "error"
@@ -866,6 +887,23 @@ export function sampleCommands(
           })),
       };
     },
+    chapterDoc(contextId, wanted) {
+      const chapter = state.chapters.find((item) =>
+        "chapter_id" in wanted
+          ? item.chapter_id === wanted.chapter_id
+          : item.doc_id === wanted.doc_id,
+      );
+      const doc_id = chapter?.doc_id;
+      if (!chapter || chapter.archived || !doc_id) return null;
+      const doc = findDoc({ context_id: contextId, doc_id });
+      return {
+        doc_id,
+        revision_id: doc.revision_id,
+        volume_id: chapter.volume_id,
+        paragraphs: paragraphsOf(doc.content),
+      };
+    },
+    enabled: options.timelineOff !== true,
     ensureStoryTimeline: (contextId, name) =>
       ensureTimeline(newOpId(), contextId, name),
     readOnly: options.readOnly === true,
@@ -887,10 +925,12 @@ export function sampleCommands(
       fail,
     }),
     cfgLocalGet({ key }) {
+      const stored = JSON.parse(
+        storage.getItem(settingKey(key)) ?? "null",
+      ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"];
+      // Như lõi: chưa đặt thì trả mặc định của danh mục.
       return Promise.resolve({
-        value: JSON.parse(
-          storage.getItem(settingKey(key)) ?? "null",
-        ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"],
+        value: stored ?? (key === "ed.chapter_length" ? 2000 : null),
       });
     },
     jourGoalList: ({ scope, today, include_archived }) =>
@@ -905,6 +945,12 @@ export function sampleCommands(
                   g.scope.story === scope)),
           )
           .map((g) => goalAt(g, today)),
+      })),
+    jourGoalPinList: ({ today }) =>
+      libraryRead(() => ({
+        pins: goals
+          .filter((g) => g.pinned && g.state !== "archived")
+          .map((g, sort) => ({ goal: goalAt(g, today), sort })),
       })),
     jourGoalProgressGet: ({ goal_id, day }) =>
       libraryRead(() => {
@@ -996,7 +1042,7 @@ export function sampleCommands(
           };
         });
         return {
-          enabled: true,
+          enabled: options.timelineOff !== true,
           library_context_id: SAMPLE_WORKSPACE.library_context_id,
           stories,
           timelines: rows.sort(
@@ -1896,6 +1942,28 @@ export function sampleCommands(
             }),
       );
     },
+    // Bản mẫu mỗi Doc có đúng một phiên bản, là bản chính.
+    verList: (req) =>
+      attempt(() => {
+        const doc = findDoc(req);
+        return {
+          main_version_id: doc.version_id,
+          main_auto: true,
+          working_revision_id: doc.revision_id,
+          versions: [
+            {
+              version_id: doc.version_id,
+              version_no: 1,
+              label: null,
+              source_revision_id: null,
+              tip_revision_id: doc.revision_id,
+              created_utc_ms: doc.updated_utc_ms ?? 0,
+            },
+          ],
+          revisions: [],
+          checkpoints: [],
+        };
+      }),
     edResumeGet: (req) =>
       attempt(() => {
         const saved =
