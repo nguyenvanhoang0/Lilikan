@@ -9,26 +9,26 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A84`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A84`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 393–415 | 393–415 | 100 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 88–179 | 88–179 | 352 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 442–502 | 442–502 | 202 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 88–179 | 88–179 | 378 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 442–502 | 442–502 | 191 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 45–73 | 45–73 | 109 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 180–196 | 180–196 | 57 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–60 | 1–60 | 214 |
-| 7 | `src-tauri/src/library.rs` | dòng 61–157 | 61–157 | 209 |
-| 8 | `src-tauri/src/vault.rs` | dòng 250–290 | 250–290 | 205 |
-| 9 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 61–131 | 61–131 | 208 |
-| 10 | `src-tauri/src/library.rs` | dòng 508–541 | 508–541 | 91 |
-| 11 | `src-tauri/src/timeline.rs` | dòng 69–91 | 69–91 | 53 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–60 | 1–60 | 278 |
+| 7 | `src-tauri/src/library.rs` | dòng 61–157 | 61–157 | 205 |
+| 8 | `src-tauri/src/vault.rs` | dòng 250–290 | 250–290 | 210 |
+| 9 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 61–131 | 61–131 | 268 |
+| 10 | `src-tauri/src/library.rs` | dòng 508–541 | 508–541 | 93 |
+| 11 | `src-tauri/src/timeline.rs` | dòng 69–91 | 69–91 | 50 |
 | 12 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 159–195 | 159–195 | 134 |
 | 13 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 286–342 | 286–342 | 182 |
 | 14 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 244–277 | 244–277 | 146 |
-| 15 | `src-tauri/src/import_export.rs` | dòng 320–340 | 320–340 | 74 |
-| 16 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 240–279 | 240–279 | 135 |
+| 15 | `src-tauri/src/import_export.rs` | dòng 320–340 | 320–340 | 76 |
+| 16 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 240–279 | 240–279 | 165 |
 | 17 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 225–276 | 225–276 | 229 |
 
 ## Mục tiêu
@@ -106,7 +106,7 @@ Giao diện; lệnh mới.
 - **Đã đọc** 17/17. Đọc thêm vì Điểm nối không đủ: phần còn lại của `n2_library/review.rs` (luật mở lại của M5, M6), `narrative.rs`, `import/apply.rs` (gói trả về gì).
 - **Đã xong:** `src-tauri/src/module_hooks.rs` giữ ba danh sách (`VOLUME`, `NARRATIVE`, `SCENE`) và `recheck`; mọi lệnh dời, Lưu trữ, khôi phục, xóa lấy từ đó. `vault.rs` có `recheck_stories(vault, &[StoryId])`, gọi sau khi nhập gói; [P-E04](P-E04-noi-bo-cong-cu.md) gọi cùng hàm. M7 có `FactsShift::recalculate`. `read_transaction` đã được P-E06 nới.
 - **Ngoài dòng Phạm vi:** `keep_settled_reviews` ở `n2_library/review.rs` (và một dòng ở `mod.rs`). M5, M6 mở lại việc đã xong ở mọi lượt, trái Bất biến 6. Hàm này đặt một trigger tạm trong giao dịch để việc đã xong mà nội dung như cũ thì không mở lại, không sửa luật hai mô-đun.
-- **Kiểm:** ca ở `src-tauri/src/tests/module_hooks*`, `m07_facts/tests/states/recheck_cases.rs`, thêm một ca đọc ở M5, M6. Phá mười chỗ thì đúng ca tương ứng đỏ. Bộ kiểm đầy đủ: xem thân PR.
+- **Kiểm:** ca ở `src-tauri/src/tests/module_hooks*`, `m07_facts/tests/states/recheck_cases.rs`, thêm một ca đọc ở M5, M6. Phá mười chỗ (từng luật mới, từng lệnh về hành vi cũ) thì đúng ca tương ứng đỏ. Bộ kiểm đầy đủ: xem thân PR.
 - **Giới hạn:** việc do app tự đóng rồi lý do cũ trở lại lúc không ai báo (mô-đun đang tắt) thì lượt xét lại không mở, vì `review_queue` không phân biệt app đóng hay tác giả đóng. Lượt dời sau vẫn mở.
 - **Giới hạn khi nhập:** N1 không trả ID Truyện đích. Adapter so Kệ trước và sau. Lượt Sao chép bị ngắt rồi chạy tiếp có thể bỏ sót Truyện mới; gói cả Thư viện thì xét mọi Truyện trên Kệ.
 - **Chạm PR khác:** [P-M87](P-M87-ho-so-wiki-theo-quyen.md) (#1197) thêm vào `VOLUME_HOOKS` ở `library.rs`, nay là `VOLUME` ở `module_hooks.rs`; #1184 sửa `review.rs`. Bên gộp sau lấy `main`.
