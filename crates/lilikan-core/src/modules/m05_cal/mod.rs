@@ -302,6 +302,8 @@ mod event_list;
 pub use event_list::{EventConflict, EventList, ListedEvent, list_events};
 mod origins;
 pub use origins::{StoryOrigins, set_story_origins};
+mod package;
+pub use package::CalendarPackageCodec;
 mod removal;
 pub use removal::{
     CalendarRemovalPreview, preview_calendar_removal, remove_calendar, restore_calendar,

@@ -214,7 +214,7 @@ impl ImportRun<'_> {
                     target,
                 });
             }
-            outcomes.push((key, result, target, kind));
+            outcomes.push((key, result, target, kind, parent.is_some()));
         }
         // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
         let mut ledger_count = 0;
@@ -264,10 +264,33 @@ impl ImportRun<'_> {
             } else {
                 codec.load_import_with_replacements(tx, &to_load, &replacements, &context)?;
             }
+            let skipped = context.skipped.take();
+            if !skipped.is_empty() {
+                let mut kept = Vec::with_capacity(to_load.len());
+                for record in to_load {
+                    let key = (
+                        text(&record, "kind")?.to_owned(),
+                        require_uuid(&record, "id")?,
+                    );
+                    if !skipped.contains(&key) {
+                        kept.push(record);
+                    }
+                }
+                to_load = kept;
+                for (key, result, target, kind, child) in &mut outcomes {
+                    if target.is_some_and(|id| skipped.contains(&((*kind).to_owned(), id))) {
+                        if *child {
+                            return Err(AppError::new("internal.bug")
+                                .with_detail(format!("Codec skipped a child record: {key}")));
+                        }
+                        (*result, *target) = ("keep_local", None);
+                    }
+                }
+            }
             codec.verify_import(tx, &to_load, &context)?;
         }
         let processed = outcomes.len() + ledger_count;
-        for (key, result, target, kind) in outcomes {
+        for (key, result, target, kind, _) in outcomes {
             receipt_item(tx, self.staged.job_id, &key, result, target, Some(kind))?;
         }
         if !to_load.is_empty() || refreshed {
