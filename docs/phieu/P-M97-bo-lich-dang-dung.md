@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh Lịch [P-E39](P-E39-lenh-tauri-lich.md).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 8, 10, 11. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 10. TL sửa theo mô phỏng [#1091](https://github.com/nguyenvanhoang0/Lilikan/pull/1091). Vòng 2 [#1107](https://github.com/nguyenvanhoang0/Lilikan/pull/1107).
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1107 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1107 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md) đã gộp #1031); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md)
 
 ## Mục lục đọc
@@ -75,15 +75,15 @@ Mười cảnh của Truyện ghi giờ theo lịch Âm dương. Tác giả xem 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ qua theo lam-tu-dong.md mục 4, ý 5)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
-- [ ] Bộ thử [P-M46](P-M46-lich-hu-cau-co-ban.md), [P-M89](P-M89-gio-cua-canh.md) đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
+- [x] Bộ thử [P-M46](P-M46-lich-hu-cau-co-ban.md), [P-M89](P-M89-gio-cua-canh.md) đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -92,4 +92,14 @@ Lệnh, giao diện; xóa vĩnh viễn lịch.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9. Đọc thêm: hai báo cáo mô phỏng #1091, #1107; bộ thử giả của P-M89 để dùng lại.
+- **Đã xong** Ca 1 đến 14. `removal.rs` (mới): `preview_calendar_removal`, `remove_calendar`, `restore_calendar`. `marks.rs`: `calendar_in_use` thay `calendar_in_story`, chặn lịch ở Lưu trữ cho mốc của cảnh, sự kiện, mốc gốc; hai hàm ở `edit.rs` gọi cùng hàm này. `scene_times.rs`: `default_calendar` chọn lịch để hiện và cờ ẩn, `store` ghi đúng cờ.
+- **Luật chọn lịch khi bên gọi không chọn** Hai mốc giữ nguyên thì giữ liên kết ẩn. Có mốc đổi thì lấy lịch đang dùng đầu tiên trong mốc đầu, mốc cuối. Không có thì giữ liên kết ẩn cũ nếu mốc đầu không đổi, rồi mới tới lịch ở Lưu trữ nằm trong mốc (ẩn).
+- **Ca đỏ** 14 ca đỏ khi bỏ, khôi phục mới chỉ gọi N1 và các đường ghi còn như cũ; một ca kề của ô 11 xanh trên mã cũ. Cài thêm 8 lỗi riêng lẻ vào mã xong: lỗi nào cũng bị đúng ca của ô đó bắt. Bảng ở thân PR.
+- **Số đo** Xem trước, bỏ, khôi phục tốn số câu SQL như nhau ở 3 và 3.000 cảnh.
+- **Bên gọi cần biết (P-E39)** `remove_calendar` so `seen` sau lời gọi N1, vì chỉ khi đó mới biết có phải lượt gửi lại không. Nhận lỗi thì phải quay lui giao dịch; `Vault::write` đã làm vậy.
+- **Kiểm** `cargo fmt`, clippy, SQLite, hợp đồng, `tools/check_*.py` đạt. `cargo test`: 3.376 ca đạt, ba ca `p_c13_round_*` của N5 đỏ vì máy chạy bằng root; chạy lại cùng tệp thử bằng người dùng thường thì xanh.
+- **Câu hỏi cho TL** (đã chọn cách hẹp nhất)
+  1. `seen` theo đúng Hợp đồng chỉ gồm cặp (cảnh, lúc sửa giờ). Đưa một cảnh vào Lưu trữ sau khi xem trước làm số đếm đổi mà lượt bỏ vẫn chạy. Giữ vậy có được không?
+- **Câu hỏi cho chủ dự án** Không có.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức.
