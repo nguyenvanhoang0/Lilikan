@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.5. Hệ cấp bậc và cây kỹ năng | 272–279 | 197 |
+| 1 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | 4.5. Hệ cấp bậc và cây kỹ năng | 272–279 | 181 |
 | 2 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 153–198 | 153–198 | 242 |
 | 3 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 88–118 | 88–118 | 141 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 47–94 | 47–94 | 154 |
@@ -26,7 +26,7 @@
 | 11 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 131–371 | 131–371 | 743 |
 | 12 | `crates/lilikan-core/src/modules/m03_rel/ranks/mod.rs` | dòng 55–122 | 55–122 | 255 |
 | 13 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 1–162 | 1–162 | 508 |
-| 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 187–193 | 187–193 | 16 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 187–193 | 187–193 | 28 |
 
 ## Mục tiêu
 

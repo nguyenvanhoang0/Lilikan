@@ -18,7 +18,7 @@
 | 3 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 22–153 | 22–153 | 880 |
 | 4 | `docs/thiet-ke/bang/A16-Lich-hu-cau.dc.html` | dòng 1329–1376 | 1329–1376 | 1.222 |
 | 5 | `docs/thiet-ke/bang/A25-Timeline-va-thoi-gian.dc.html` | dòng 396–455 | 396–455 | 2.275 |
-| 6 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 18–110 | 18–110 | 275 |
+| 6 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 18–110 | 18–110 | 276 |
 | 7 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 9–75 | 9–75 | 253 |
 | 8 | `docs/phieu/P-M46-lich-hu-cau-co-ban.md` | dòng 35–48 | 35–48 | 1.182 |
 | 9 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 75–161 | 75–161 | 305 |

@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E12`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E12`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m10_tr/terms.rs` | dòng 1–139 | 1–139 | 430 |
 | 2 | `crates/lilikan-core/src/modules/m10_tr/context.rs` | dòng 84–130 | 84–130 | 146 |
 | 3 | `crates/lilikan-core/src/modules/m10_tr/context.rs` | dòng 181–185 | 181–185 | 17 |
-| 4 | `crates/lilikan-core/src/modules/m10_tr/tests/context.rs` | dòng 120–180 | 120–180 | 197 |
+| 4 | `crates/lilikan-core/src/modules/m10_tr/tests/context.rs` | dòng 120–180 | 120–180 | 204 |
 | 5 | `src-tauri/src/translation.rs` | dòng 1–60 | 1–60 | 169 |
 | 6 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 9–49 | 9–49 | 386 |
 | 7 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 50–70 | 50–70 | 349 |
@@ -27,7 +27,7 @@
 | 12 | `app/src/lib/bridge/scope-features.ts` | dòng 1–30 | 1–30 | 168 |
 | 13 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | dòng 35–74 | 35–74 | 631 |
 | 14 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 118–200 | 118–200 | 504 |
-| 15 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 79–130 | 79–130 | 149 |
+| 15 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 79–130 | 79–130 | 196 |
 | 16 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 129–169 | 129–169 | 170 |
 
 ## Mục tiêu

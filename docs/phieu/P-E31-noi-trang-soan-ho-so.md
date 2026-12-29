@@ -19,7 +19,7 @@
 | 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 100–109 | 100–109 | 374 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 125–159 | 125–159 | 1.525 |
 | 6 | `app/src/lib/features/wiki-edit/profile.ts` | dòng 21–49 | 21–49 | 119 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 127–190 | 127–190 | 231 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 127–190 | 127–190 | 245 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 10–40 | 10–40 | 127 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 42–73 | 42–73 | 121 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 320–385 | 320–385 | 174 |

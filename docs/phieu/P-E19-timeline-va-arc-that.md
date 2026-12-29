@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 443–494 | 443–494 | 167 |
 | 10 | `src-tauri/src/timeline.rs` | dòng 60–105 | 60–105 | 100 |
 | 11 | `app/src/lib/features/journey/register.ts` | dòng 1–11 | 1–11 | 30 |
-| 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 370–390 | 370–390 | 36 |
+| 12 | `app/src/lib/features/library/StoryPage.svelte` | dòng 370–390 | 370–390 | 34 |
 | 13 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 215–228 | 215–228 | 186 |
 | 14 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | dòng 35–74 | 35–74 | 631 |
 | 15 | `docs/phat-trien/sqlite/workspace/m04_tl/0001_khoi_tao.sql` | dòng 74–97 | 74–97 | 127 |

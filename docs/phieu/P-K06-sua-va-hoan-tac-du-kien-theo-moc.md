@@ -18,7 +18,7 @@
 | 3 | `docs/phieu/P-M63-giu-ban-ghi-da-go.md` | dòng 37–42 | 37–42 | 228 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 161–185 | 161–185 | 79 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 220–252 | 220–252 | 92 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 239–278 | 239–278 | 134 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 239–278 | 239–278 | 135 |
 | 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 48–64 | 48–64 | 44 |
 | 8 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 314–367 | 314–367 | 167 |
 | 9 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 143–170 | 143–170 | 89 |

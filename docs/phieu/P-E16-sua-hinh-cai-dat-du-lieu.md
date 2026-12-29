@@ -16,21 +16,21 @@
 | 1 | `docs/phat-trien/Lilikan-No-hinh.md` | dòng 82–87 | 82–87 | 382 |
 | 2 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 70–86 | 70–86 | 162 |
 | 3 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 149–158 | 149–158 | 73 |
-| 4 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 100–140 | 100–140 | 144 |
-| 5 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 334–372 | 334–372 | 166 |
-| 6 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 545–605 | 545–605 | 104 |
-| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 905–945 | 905–945 | 97 |
-| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1035–1110 | 1035–1110 | 160 |
+| 4 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 100–140 | 100–140 | 137 |
+| 5 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 334–372 | 334–372 | 169 |
+| 6 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 545–605 | 545–605 | 103 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 905–945 | 905–945 | 100 |
+| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1035–1110 | 1035–1110 | 165 |
 | 9 | `app/src/lib/features/settings/VaultFolderRecovery.svelte` | dòng 134–181 | 134–181 | 82 |
 | 10 | `app/src/lib/features/settings/backup-text.ts` | dòng 112–208 | 112–208 | 282 |
 | 11 | `app/src/app/TitleBar.svelte` | dòng 58–75 | 58–75 | 39 |
 | 12 | `app/src/app/TitleBar.svelte` | dòng 27–33 | 27–33 | 20 |
 | 13 | `app/src/app/TitleBar.svelte` | dòng 184–197 | 184–197 | 21 |
-| 14 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 265–332 | 265–332 | 206 |
-| 15 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 454–515 | 454–515 | 110 |
-| 16 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 744–845 | 744–845 | 196 |
-| 17 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1221–1239 | 1221–1239 | 39 |
-| 18 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 196–212 | 196–212 | 36 |
+| 14 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 265–332 | 265–332 | 204 |
+| 15 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 454–515 | 454–515 | 117 |
+| 16 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 744–845 | 744–845 | 194 |
+| 17 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1221–1239 | 1221–1239 | 37 |
+| 18 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 196–212 | 196–212 | 37 |
 | 19 | `app/src/lib/ui/token/tokens.css` | dòng 340–361 | 340–361 | 44 |
 
 ## Mục tiêu

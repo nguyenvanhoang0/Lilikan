@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A7-Duyet-Wiki-sau-chuong.md` | dòng 1–80 | 1–80 | 1.103 |
 | 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 176–186 | 176–186 | 179 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 70–225 | 70–225 | 555 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 70–225 | 70–225 | 541 |
 | 4 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–64 | 32–64 | 861 |
 
 ## Mục tiêu

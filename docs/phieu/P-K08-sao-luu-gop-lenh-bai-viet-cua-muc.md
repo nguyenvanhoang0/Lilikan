@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 34–83 | 34–83 | 1.149 |
+| 1 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 34–83 | 34–83 | 1.133 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 15–75 | 15–75 | 234 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 140–250 | 140–250 | 305 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 290–348 | 290–348 | 176 |
