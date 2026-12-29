@@ -17,9 +17,9 @@
 | 2 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 420 |
 | 3 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
 | 4 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–166 | 150–166 | 184 |
-| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4972–4976 | 4972–4976 | 246 |
-| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–172 | 160–172 | 273 |
-| 7 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 318–330 | 318–330 | 230 |
+| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4980–4984 | 4980–4984 | 246 |
+| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 161–173 | 161–173 | 273 |
+| 7 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 363–375 | 363–375 | 230 |
 
 ## Mục tiêu
 

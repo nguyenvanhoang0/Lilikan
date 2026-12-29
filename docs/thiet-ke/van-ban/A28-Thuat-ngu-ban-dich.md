@@ -15,9 +15,6 @@ Tình huống
 (logo)
 Cầu Bến Gió
 ＋
-Mùa gió chướng › Đối chiếu bản dịch
-## Thuật ngữ bản dịch
-Quay lại vùng viết
 Thuật ngữ bản dịch thuộc Đối chiếu bản dịch Nâng cao.
 Ở mức Cơ bản, Thêm công cụ không có lối vào này. Thuật ngữ đã ghi vẫn giữ trong kho và vẫn vào các gói đã xuất.
 Xem trước khi bật…
@@ -73,9 +70,9 @@ Chín phần theo thiet-ke-man §8.2; bảng đối chiếu dữ liệu ngay dư
 1 · Màn
 Thuật ngữ bản dịch: tab Soạn thảo của một Truyện, một bảng cho mỗi cặp ngôn ngữ. Mức Nâng cao (lang.term).
 2 · Lối vào, lối ra
-Bảng ở mục 5. Lối ra: Quay lại vùng viết hoặc Esc ở gốc trang về nút gọi; hộp đóng trả focus về nút đã mở hoặc hàng vừa sửa.
+Bảng ở mục 5. Lối ra: chuyển hoặc đóng tab như mọi tab của Soạn thảo; Esc ở gốc về nút gọi; hộp đóng trả focus về nút đã mở hoặc hàng vừa sửa.
 3 · Bố cục
-Dòng vị trí, tiêu đề, Quay lại; hàng Cặp ngôn ngữ, Trạng thái, ô tìm, Thêm thuật ngữ…; bảng năm cột (Gốc, Đích, Hồ sơ Wiki, Ghi chú, lệnh); khối gập «Hồ sơ chưa có tên ở EN»; câu nhắc không chép về Wiki. Hộp Thêm, Sửa là cửa sổ vừa (A11).
+Không có tiêu đề lớn hay nút Quay lại vì tên đã ở thanh tab (A1.2 #119); hàng Cặp ngôn ngữ, Trạng thái, ô tìm, Thêm thuật ngữ…; bảng năm cột (Gốc, Đích, Hồ sơ Wiki, Ghi chú, lệnh); khối gập «Hồ sơ chưa có tên ở EN»; câu nhắc không chép về Wiki. Hộp Thêm, Sửa là cửa sổ vừa (A11).
 4 · Thành phần tái dùng
 Tab Soạn thảo, dropdown và nút đoạn A12, dropdown có ô lọc cho hồ sơ, ô tìm, menu ⋯ hiện khi rê, cửa sổ vừa, trường A3, khối Trống, dải cảnh báo, toast có Hoàn tác. Mới: bảng thuật ngữ theo cặp ngôn ngữ (đăng ký tra cứu §D).
 5 · Bảng tương tác
@@ -131,7 +128,7 @@ Một lần bấm hoặc phím là một thao tác; tính từ vùng viết.
 
 | Việc | Thiết kế đã có | Lối vào từ A0 | Hiện ở đâu | Thao tác | Lối ra, focus | Chỗ lệch |
 |---|---|---|---|---|---|---|
-| Thuật ngữ bản dịch | A28 mục 1 | Thêm công cụ › Thuật ngữ bản dịch (khi lang.term bật) | Tab Soạn thảo | 2 | Quay lại vùng viết | Thêm mục vào menu Thêm công cụ của A0 |
+| Thuật ngữ bản dịch | A28 mục 1 | Thêm công cụ › Thuật ngữ bản dịch (khi lang.term bật) | Tab Soạn thảo | 2 | Đóng tab | Thêm mục vào menu Thêm công cụ của A0 |
 | Thêm vào thuật ngữ… | A28 hộp Thêm | Chuột phải vùng chọn trong bản gốc | Cửa sổ vừa | 2 | Trả vùng chọn | Thêm mục vào menu chuột phải của A0 |
 | Sửa thuật ngữ… từ gói | A26 mục 2 (Chuẩn bị chương) | Khung Phụ › Chuẩn bị chương | Tab Thuật ngữ | 1 | Về khung Phụ | A26 đã có «Mở Thuật ngữ»; tab lọc theo tên dùng trong Chương |
 | Từ hồ sơ | A9, A15 (Tên theo ngôn ngữ) | Hồ sơ › Tên theo ngôn ngữ | Tab Thuật ngữ, lọc theo hồ sơ | 1 | Về hồ sơ | Cần chốt: lọc theo hồ sơ ở tab |
