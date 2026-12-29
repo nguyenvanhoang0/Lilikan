@@ -16,7 +16,7 @@
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1277–1291 | 1277–1291 | 414 |
 | 2 | `crates/lilikan-core/src/modules/m10_tr/context.rs` | dòng 95–343 | 95–343 | 756 |
 | 3 | `docs/thiet-ke/van-ban/M07-Ngon-ngu-doi-chieu.md` | dòng 1–33 | 1–33 | 255 |
-| 4 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 1–57 | 1–57 | 675 |
+| 4 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 1–54 | 1–54 | 629 |
 
 ## Mục tiêu
 

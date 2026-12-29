@@ -10,10 +10,12 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-59 phiếu chưa xong.
+61 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 0 | [P-E98](../phieu/P-E98-bo-do-bong-giay-va-khung.md) | Bỏ đổ bóng trang giấy và khung (thêm 29/12) | — |
+| 0 | [P-E99](../phieu/P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) | Hành trình viết, Thuật ngữ là tab Soạn thảo (thêm 29/12) | — |
 | 0 | [P-E88](../phieu/P-E88-enter-dau-doan-giu-id.md) | Enter ở đầu đoạn giữ ID, cảnh không nhảy (thêm 29/12, làm sớm) | — |
 | 0 | [P-E93](../phieu/P-E93-tu-thu-lai-khi-luu-loi.md) | Lưu lỗi thoáng qua thì tự thử lại (thêm 29/12, làm sớm) | — |
 | 0 | [P-E94](../phieu/P-E94-bao-loi-sao-luu-dung-truyen.md) | Báo đúng lỗi sao lưu của Truyện đang viết (thêm 29/12, làm sớm) | — |
@@ -150,10 +152,13 @@ graph LR
 
 ## Đợt 5 · tính năng kết hợp và phát hành
 
-30 phiếu chưa xong.
+33 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 0 | [P-E97](../phieu/P-E97-tu-sao-luu-khi-ngung-go.md) | Tự sao lưu khi ngừng gõ 10 phút (thêm 29/12) | — |
+| 2 | [P-A94](../phieu/P-A94-markdown-trong-noi-sao-luu.md) | Bản Markdown ở nơi sao lưu (thêm 29/12) | P-E96 |
+| 2 | [P-A95](../phieu/P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md) | Hai lựa chọn khi xóa, lưu trữ Quyển (thêm 29/12) | P-E33, P-E66, P-M87 |
 | 1 | [P-E90](../phieu/P-E90-noi-lai-thu-muc-kho.md) | Nối lại, dựng lại thư mục kho (thêm 29/12) | P-E76, P-E75 |
 | 1 | [P-E95](../phieu/P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) | Lấy lại đoạn lỡ xóa trong ngày (thêm 29/12) | P-E25 |
 | 1 | [P-E96](../phieu/P-E96-tep-doc-truoc-trong-ban-sao-luu.md) | Tệp «Đọc trước» ở nơi sao lưu (thêm 29/12) | P-E75 |

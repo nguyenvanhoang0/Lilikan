@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E74`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E74`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,9 +17,9 @@
 | 2 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 420 |
 | 3 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
 | 4 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–166 | 150–166 | 184 |
-| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4980–4984 | 4980–4984 | 246 |
-| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 161–173 | 161–173 | 273 |
-| 7 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 363–375 | 363–375 | 230 |
+| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4988–4992 | 4988–4992 | 69 |
+| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 162–174 | 162–174 | 252 |
+| 7 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 408–421 | 408–421 | 413 |
 
 ## Mục tiêu
 

@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/library/VolumePage.svelte` | dòng 190–337 | 190–337 | 271 |
 | 2 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
-| 3 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 360–364 | 360–364 | 187 |
-| 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5464–5488 | 5464–5488 | 905 |
+| 3 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 370–374 | 370–374 | 187 |
+| 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5472–5496 | 5472–5496 | 905 |
 
 ## Mục tiêu
 

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** nơi sao lưu.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-15. Kèm mỗi Chương một tệp Markdown hay không: chờ chủ dự án.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-15. Kèm Markdown làm ở [P-A94](P-A94-markdown-trong-noi-sao-luu.md) (chủ dự án chốt 29/12 19:55).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thường · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md); **Mở khóa** —
+- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md); **Mở khóa** [P-A94](P-A94-markdown-trong-noi-sao-luu.md)
 
 ## Mục lục đọc
 
@@ -51,7 +51,7 @@ Máy hỏng, tác giả mở thư mục sao lưu ở máy mượn: thấy «Đ�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-07, MHT-10; 500 Truyện.
-- **Ngoài miền:** kèm Markdown; ngôn ngữ khác.
+- **Ngoài miền:** kèm Markdown ([P-A94](P-A94-markdown-trong-noi-sao-luu.md)); ngôn ngữ khác.
 
 ## Tiến độ
 
