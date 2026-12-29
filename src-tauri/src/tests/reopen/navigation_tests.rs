@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use super::{Event, Mark, Verdict, accept_checkpoint, classify, record, report};
+use super::{Event, Mark, Verdict, accept_checkpoint, classify, classify_at, record, report};
 
 const CUTOFF: Duration = Duration::from_secs(15);
 const REPLACEMENT: u32 = 1;
@@ -173,6 +173,33 @@ fn b89_loaded_page_must_also_answer() {
     assert_eq!(verdict(&events), Verdict::Loaded);
 }
 
+// Lượt chờ đã đạt trong khi trang đang tải lại: chưa tới hạn thì không gọi là treo.
+#[test]
+fn b89_unfinished_navigation_before_the_deadline_is_pending() {
+    let marks = marks(REPLACEMENT, &[ATTACHED, CALLED, STARTED]);
+    let before = CUTOFF - Duration::from_millis(1);
+    assert_eq!(
+        classify_at(&marks, REPLACEMENT, CUTOFF, before),
+        Verdict::Pending
+    );
+    assert!(matches!(
+        classify_at(&marks, REPLACEMENT, CUTOFF, CUTOFF),
+        Verdict::Hung { .. }
+    ));
+}
+
+// Mốc cuối cho biết lượt treo trước hay sau lúc WebView2 xin trang từ app.
+#[test]
+fn b89_hung_navigation_names_the_page_request() {
+    let requested = (140, Event::PageRequested);
+    assert_eq!(
+        verdict(&[ATTACHED, CALLED, STARTED, requested]),
+        Verdict::Hung {
+            last: marks(REPLACEMENT, &[requested])[0]
+        }
+    );
+}
+
 #[test]
 fn b89_report_reads_back_recorded_marks() {
     let data = tempfile::tempdir().unwrap();
@@ -190,7 +217,7 @@ fn b89_report_reads_back_recorded_marks() {
         record(data.path(), mark.generation, at, mark.event);
     }
     let mut output = Vec::new();
-    report(&mut output, data.path(), REPLACEMENT, CUTOFF).unwrap();
+    report(&mut output, data.path(), REPLACEMENT, CUTOFF, CUTOFF).unwrap();
     let output = String::from_utf8(output).unwrap();
     let trace: serde_json::Value =
         serde_json::from_str(output.strip_prefix("B89_NAVIGATION ").unwrap()).unwrap();

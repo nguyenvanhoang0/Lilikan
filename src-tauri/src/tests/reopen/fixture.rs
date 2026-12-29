@@ -55,10 +55,21 @@ fn hold_stage(data: &Path, stage: &str) {
     }
 }
 
-struct FixtureAssets;
+/// Trang của bộ thử. Thư mục chỉ có ở A, nơi ghi mốc WebView2 xin trang.
+struct FixtureAssets(Option<PathBuf>);
 
 impl Assets<Wry> for FixtureAssets {
     fn get(&self, key: &AssetKey) -> Option<Cow<'_, [u8]>> {
+        if key.as_ref() == "/index.html"
+            && let Some(data) = &self.0
+        {
+            navigation::record(
+                data,
+                replacement_fixture::current_generation(data),
+                clock::now(),
+                navigation::Event::PageRequested,
+            );
+        }
         (key.as_ref() == "/index.html")
             .then_some(Cow::Borrowed(include_bytes!("page.html").as_slice()))
     }
@@ -108,7 +119,9 @@ fn b17_desktop_child() {
     } else {
         context.config_mut().app.windows.clear();
     }
-    context.set_assets(Box::new(FixtureAssets));
+    context.set_assets(Box::new(FixtureAssets(
+        (role == "a").then(|| directory.clone()),
+    )));
     let before_plugin = directory.join(format!("{role}-before-single-instance"));
     let replacement_build = directory.join("replacement-build-started");
     let replacement_page = directory.join("a-replacement-page-load-finished");
@@ -673,7 +686,7 @@ fn await_prepared(
     }
     if measure_startup() || result.is_err() {
         let cutoff = started + limit;
-        navigation::report(&mut io::stderr().lock(), data, 0, cutoff).unwrap();
+        navigation::report(&mut io::stderr().lock(), data, 0, cutoff, clock::now()).unwrap();
     }
     result
 }
