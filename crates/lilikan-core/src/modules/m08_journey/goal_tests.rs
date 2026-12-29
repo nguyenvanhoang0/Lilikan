@@ -71,7 +71,13 @@ pub(super) fn daily(journey: &Journey<'_>, goal: Uuid, day: &str) -> GoalDayProg
     report.days.remove(0)
 }
 
-fn seed_gap(vault: &Vault, kind: &str, scope: Uuid, start: i64, end: Option<i64>) -> Uuid {
+pub(super) fn seed_gap(
+    vault: &Vault,
+    kind: &str,
+    scope: Uuid,
+    start: i64,
+    end: Option<i64>,
+) -> Uuid {
     let id = Uuid::new_v4();
     vault
         .write(DbFile::Journal, |tx| {

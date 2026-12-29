@@ -1054,6 +1054,8 @@ fn journey_sort_rolls_back_second_failure() {
 mod goal_archive_tests;
 #[path = "goal_tests.rs"]
 mod goal_tests;
+#[path = "output_tests.rs"]
+mod output_tests;
 
 // Nghiệm thu P-B44: biên số IPC không được làm mất số hoặc để lại ghim không đọc được.
 #[test]

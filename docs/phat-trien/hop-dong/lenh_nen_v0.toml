@@ -152,6 +152,7 @@ jour_goal_pin_list = { loai = "query", buoc = 7, mo_ta = "Mục tiêu đã ghim 
 jour_goal_pin_add = { loai = "mutation", buoc = 7, mo_ta = "Ghim mục tiêu qua pin_goal (dùng: phiếu nối Mục tiêu viết, dự kiến; TL 25/12)" }
 jour_goal_pin_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ ghim mục tiêu qua unpin_goal (dùng: phiếu nối Mục tiêu viết, dự kiến; TL 25/12)" }
 jour_goal_pin_sort = { loai = "mutation", buoc = 7, mo_ta = "Đổi thứ tự ghim: nhận toàn bộ danh sách ghim theo thứ tự mới, ghi qua set_goal_pin_sort trong một giao dịch (dùng: phiếu nối Mục tiêu viết, dự kiến; TL 25/12)" }
+jour_output_get = { loai = "query", buoc = 7, mo_ta = "Sản lượng từng ngày (tiếng gõ, phút, phiên, độ phủ) và tổng của khoảng tối đa 366 ngày theo cả Thư viện, Truyện, Quyển hoặc bản thảo độc lập, qua output_by_day (dùng: E34, TL 29/12)" }
 pub_target_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo đích đăng qua create_target; op_id là ID đích (dùng: B55, TL 20/12)" }
 pub_target_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên đích qua rename_target (dùng: B55, TL 20/12)" }
 pub_target_default_get = { loai = "query", buoc = 7, mo_ta = "Đích mặc định của Truyện qua default_target, null nếu chưa có (dùng: B55, TL 20/12)" }

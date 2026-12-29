@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mục Sản lượng của Hành trình viết ([P-B72](P-B72-hanh-trinh-viet.md), [P-B49](P-B49-noi-hanh-trinh-viet.md)).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. Vòng 2 [#1056](https://github.com/nguyenvanhoang0/Lilikan/pull/1056). TL sửa tiếp theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 2. Hai cách xem Sản lượng: chủ dự án chốt 29/12 07:07.
 
-- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1056 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1056 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md) đã gộp); **Mở khóa** [P-E34](P-E34-noi-san-luong.md)
 
 ## Mục lục đọc
@@ -47,19 +47,19 @@ Tác giả viết từ 23:30 ngày 19 tới 00:30 ngày 20, thêm 150 tiếng. L
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; phiên thiếu căn cứ thời lượng; khoảng tắt ghi ở phạm vi con.
-- [ ] Ở ngày không có khoảng tắt ghi: phút khớp `read_goal_progress` cùng ngày, cùng phạm vi (Truyện, cả Thư viện). Bắt đầu ở Truyện A rồi sang gõ ở Truyện B: B có một phiên.
-- [ ] Gõ 4, dán 10: `words` là 4. Tắt ghi một phút lúc 9 giờ, viết 1.200 tiếng lúc 20 giờ: 1.200, «đo một phần».
-- [ ] Quyển 1 gõ 100, Quyển 2 gõ 50 trong một phiên: mỗi Quyển đúng số của mình.
-- [ ] 10.000 phiên: số câu SQL không tăng theo số ngày; kỳ 7 ngày dưới 300 ms ở bản phát hành; 366 ngày chỉ ghi số đo. Gợi ý: lọc phiên qua `ix_act_sessions_day` từ hai ngày trước `from` rồi nối `act_counts`.
-- [ ] Tắt ghi từ 0 giờ hôm nay, hỏi lúc 15 giờ: «chưa đo». Hai khoảng tắt nối nhau phủ trọn ngày: «chưa đo». Bản thảo đặt trực tiếp trong Quyển được tính.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu; phiên thiếu căn cứ thời lượng; khoảng tắt ghi ở phạm vi con.
+- [x] Ở ngày không có khoảng tắt ghi: phút khớp `read_goal_progress` cùng ngày, cùng phạm vi (Truyện, cả Thư viện). Bắt đầu ở Truyện A rồi sang gõ ở Truyện B: B có một phiên.
+- [x] Gõ 4, dán 10: `words` là 4. Tắt ghi một phút lúc 9 giờ, viết 1.200 tiếng lúc 20 giờ: 1.200, «đo một phần».
+- [x] Quyển 1 gõ 100, Quyển 2 gõ 50 trong một phiên: mỗi Quyển đúng số của mình.
+- [x] 10.000 phiên: số câu SQL không tăng theo số ngày; kỳ 7 ngày dưới 300 ms ở bản phát hành; 366 ngày chỉ ghi số đo. Gợi ý: lọc phiên qua `ix_act_sessions_day` từ hai ngày trước `from` rồi nối `act_counts`.
+- [x] Tắt ghi từ 0 giờ hôm nay, hỏi lúc 15 giờ: «chưa đo». Hai khoảng tắt nối nhau phủ trọn ngày: «chưa đo». Bản thảo đặt trực tiếp trong Quyển được tính.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt (đã đạt tại máy) và CI xanh (chờ lượt CI của PR).
 
 ## Không làm
 
@@ -67,4 +67,13 @@ Màn ([P-E34](P-E34-noi-san-luong.md)); mục tiêu theo kỳ.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước bắt đầu, 1/1 Rust, 8/8 phiếu, hai báo cáo mô phỏng. Ngoài mục lục: `session_recorder/mod.rs` và phần còn lại của `storage.rs` (khoảng tắt khép lúc nào), `0003`–`0005` của `journal/nen`, P-E34, P-C32 (bên dùng).
+- **Đã xong** `Journey::output_by_day` ở `m08_journey/output.rs`, lệnh `jour_output_get`: bốn phạm vi, bốn trạng thái, tổng tính ở lõi. Phần khoảng tắt và bản ghi tay dùng chung với Mục tiêu viết; bộ thử cũ đạt, không sửa kỳ vọng.
+- **Điều cần biết khi dùng** Phiên đang mở đã có tiếng, chưa có phút, chưa tính là phiên. Tổng bỏ qua ngày «chưa đo», «chưa tới». Khoảng đang tắt kéo tới lúc hỏi, không dừng ở mốc N6 ghi bền. Doc nằm ở hai Quyển của hai nhánh thì tính cho cả hai.
+- **Kiểm** 14 ca ở `output_tests.rs`, một ca IPC. `main` chưa có hàm nên cài 24 lỗi, bật từng lỗi: lỗi nào cũng đỏ (bảng ở PR). Bộ kiểm đầy đủ đạt trên Linux; ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt bằng người dùng thường.
+- **Số đo** bản phát hành, Linux, 10.000 phiên, phạm vi chậm nhất: 30 dòng mỗi phiên, 7 ngày 10 ms, 366 ngày 0,21 giây; 120 dòng, 31 ms và 0,83 giây; 360 dòng, 87 ms và 2,3 giây. Từ 6 đến 8 câu SQL trên nhật ký, không theo số ngày.
+- **Còn mở** Màn ở P-E34. Chưa đo trên Windows.
+- **Tiêu hao** 1 phiên, không có số đo hạn mức.
+- **Câu hỏi cho TL**
+  1. **Ngày tắt ghi thật hầu như không ra «chưa đo».** N6 khép khoảng tắt khi đóng kho: tắt ghi cả ngày, chỉ mở ứng dụng 21–22 giờ thì khoảng tắt dài một giờ, nên theo «phủ hết ngày» ra «đo một phần», 0 tiếng. P-E34 lại chờ «Chưa đo». Đã làm đúng câu chữ của phiếu. Đề xuất: ngày có khoảng tắt ở phạm vi đang đọc hoặc phạm vi cha **và** không có số nào là «chưa đo». Cần chốt trước P-E34.
+  2. Một ngày thiếu căn cứ phút làm tổng phút rỗng, theo luật ghi ở P-C32. Giữ vậy, hay hiện tổng phần đã biết?
