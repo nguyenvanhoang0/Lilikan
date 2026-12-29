@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Ý tưởng; phiếu nối Ghi ý nhanh, Duyệt nhanh (dự kiến).
 - **Bản sửa của** Không có. Phần mà [P-B46](P-B46-noi-trang-y-tuong.md) để lại vì chưa có tên lệnh; bảy tên lệnh đã có ở #871, lõi có từ [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M61](P-M61-khoi-phuc-noi-dung-da-go.md); chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #892, chủ dự án đồng ý 21:22: cách gọi Timeline trong lệnh đọc, cảnh nào chọn được, thẻ Thư viện khi một Truyện tắt Ý tưởng. Sửa 28/12 (TL) theo báo cáo 28/12 12:30, chủ dự án đồng ý 28/12 14:00: thêm Doc để mở Soạn thảo, nghĩa của `created` khi gửi lại. Sửa 28/12 (TL) theo mô phỏng #1006, chủ dự án đồng ý 28/12 21:11: mở `read_transaction` trong lõi, chọn Doc chính xác định, đọc hết trang bản thảo, `module.off` khi bỏ thẻ, đích ở Lưu trữ không mở được.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1006 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1006 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md) đã gộp #936); **Mở khóa** phiếu nối Ghi ý nhanh, Duyệt nhanh (dự kiến)
 
 ## Mục lục đọc
@@ -83,12 +83,15 @@
 - [x] Bỏ thẻ Thư viện đang gắn ở ý của Truyện tắt Ý tưởng: hộp ở lại, báo tính năng đang tắt, thẻ còn.
 - [x] Hết hạn chờ khi gắn rồi gửi lại: một nơi dùng, màn báo đã gắn chứ không báo «đã gắn sẵn».
 - [ ] Truyện 3.000 Chương: bấm nơi dùng là Chương 12 mở đúng Chương 12, không gọi danh sách Chương.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1042 đã duyệt Đạt).
   Ca trên màn dùng Truyện mẫu hai Chương: tuyến mở đúng Doc, không gọi `lib_chapter_list`. Chưa chạy trên Truyện 3.000 Chương.
 - [x] Đổi tên thẻ trùng sau khi chuẩn hóa (khoảng trắng, hoa thường; «la» và «lá» là hai thẻ); bỏ thẻ đang gắn ở ý Lưu trữ: số trong hộp tính cả ý đó.
 - [x] Đang gõ nội dung thì gắn nơi dùng: chữ không mất, lượt tự lưu sau đó không `conflict.stale`.
 - [x] Ý tưởng tắt; kho chỉ đọc. Không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1042 đã duyệt Đạt.
 - [ ] **Người kiểm:** gắn một ý vào Chương rồi mở từ nơi dùng trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -110,3 +113,5 @@ Ghi ý nhanh, ý cạnh bản văn, Duyệt nhanh; chia sẻ và chép ý sang T
 - Hộp gắn có thêm ô chọn Truyện và ô tìm, danh sách vẽ từng 200 đích kèm «Hiện thêm».
 - Hộp «Quản lý tag» trên kho thật liệt kê một phạm vi mỗi lần. Chữ giữ «tag» như trang đã có, phiếu viết «thẻ».
 - «Sao chép để dùng riêng…» của A26 chưa có, ngoài phạm vi phiếu.
+
+**Đóng phiếu (TL, 29/12):** PR #1042 đã gộp vào `main` qua PR ghép #1143. Giữ cách đếm mọi ý mang thẻ (chủ dự án chốt 29/12 09:48). Cảnh đã gắn chưa có nút mở: [P-E59](P-E59-don-loi-y-tuong-va-timeline-that.md) thêm lối «Mở Timeline».

@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–47 | 1–47 | 225 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 24–215 | 24–215 | 586 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 27–220 | 27–220 | 600 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 349–463 | 349–463 | 358 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 430–478 | 430–478 | 138 |
 

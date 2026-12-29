@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** danh sách Mệnh đề ([P-E42](P-E42-noi-man-menh-de.md)).
 - **Bản sửa của** Không có. Viết theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080), câu 8 (TL 29/12). Câu lọc của A8 có bốn vai; hai vai này cần bảng câu trả lời của từng mệnh đề. TL sửa theo mô phỏng [#1088](https://github.com/nguyenvanhoang0/Lilikan/pull/1088): dùng đúng luật của A8.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1088 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1088 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -61,6 +61,7 @@ Truyện có 40 mệnh đề. Lọc «mệnh đề đang mở mà ông lão tin 
 - [x] Người nghi đúng, nghi sai: khớp `still_wrong` của điểm đóng.
 - [x] 1.000 mệnh đề: ghi thời gian ở bản phát hành và số lượt đọc thứ tự kể (một, đếm bằng `units_calls` sẵn có).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1110 đã duyệt Đạt.
   Lệnh kiểm tại máy đạt; CI xem trên PR.
 
 ## Không làm
@@ -78,3 +79,5 @@ Giao diện; lệnh.
 - **Tiêu hao** một phiên; không đo được phần trăm hạn mức.
 
 **Câu hỏi cho chủ dự án:** không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1110 đã gộp vào `main` qua PR ghép #1143.

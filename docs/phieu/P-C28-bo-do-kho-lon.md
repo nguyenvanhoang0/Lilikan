@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nghiệm thu ứng viên beta ([P-C30](P-C30-nghiem-thu-ung-vien-beta.md)); nhóm ca biên N7; các phiếu tối ưu về sau.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1023](https://github.com/nguyenvanhoang0/Lilikan/pull/1023), vòng 2 [#1038](https://github.com/nguyenvanhoang0/Lilikan/pull/1038) và báo cáo định kỳ 0:30. Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phần hiệu năng của N7, đợt 5 ([Nhóm ca biên](../phat-trien/Lilikan-Nhom-ca-bien-2026-12-08.md)). Mục tiêu đã chốt ở 12 §4 và `[hieu_nang]`, nhưng chưa có kho lớn mẫu hay cách đo nào.
 
-- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1038 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1038 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C13](P-C13-khoi-phuc-va-dung-lai-chi-muc.md), [P-D04](P-D04-bo-truy-van-tim-mau.md) đã gộp); **Mở khóa** phiếu tối ưu theo số đo (dự kiến)
 
 ## Mục lục đọc
@@ -80,6 +80,7 @@ Một lệnh dựng được kho giả 20.000 bản văn, khoảng 20 triệu t�
 - [x] Bộ thử thường ngày không chậm thêm quá 5 giây; CI không chạy cỡ vừa và lớn.
 - [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** chạy cỡ lớn trên máy Windows 8 GB, gửi dòng JSON để TL ghi vào tệp kết quả.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -102,3 +103,5 @@ Tối ưu mã; đổi mục tiêu; đo giao diện; đưa phép đo vào CI.
   3. Tệp kết quả chưa có dòng ở `docs/phat-trien/README.md` vì ngoài Phạm vi sửa; nhờ TL thêm.
 - **Câu hỏi cho chủ dự án** Không có.
 - **Tiêu hao** 2 phiên; không có số đo hạn mức.
+
+**Đóng phiếu (TL, 29/12):** PR #1051 đã gộp vào `main` qua PR ghép #1143. TL trả lời: viết hai phiếu tối ưu, [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) và [P-C36](P-C36-mo-kho-lon-nhanh.md); sao lưu chưa đặt mục tiêu ở bản đầu, chỉ công bố số đo.

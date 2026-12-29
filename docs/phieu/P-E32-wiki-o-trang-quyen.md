@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M87-ho-so-wiki-theo-quyen.md` | dòng 28–60 | 28–60 | 493 |
-| 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–80 | 1–80 | 300 |
+| 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 1–88 | 1–88 | 315 |
 | 3 | `app/src/lib/features/library/VolumePage.svelte` | dòng 1–60 | 1–60 | 354 |
 | 4 | `docs/thiet-ke/van-ban/B3-Chi-tiet-quyen.md` | dòng 1–37 | 1–37 | 169 |
 

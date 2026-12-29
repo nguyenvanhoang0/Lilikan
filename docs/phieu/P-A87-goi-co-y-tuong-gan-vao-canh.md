@@ -2,23 +2,23 @@
 
 - **Tạo lúc** 2026-12-29 11:25 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, phục hồi, nhập gói; [P-E28](P-E28-noi-man-nhap-goi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
-- **Bản sửa của** Không có. Không có. Lỗi sẵn có trên `main`, người làm và người duyệt PR [#1082](https://github.com/nguyenvanhoang0/Lilikan/pull/1082) chạy thử thấy (TL 29/12). **Làm sớm:** bản sao lưu của Truyện có ý gắn vào cảnh không phục hồi được.
+- **Bản sửa của** Không có. Không có. Lỗi sẵn có trên `main`, người làm và người duyệt PR [#1082](https://github.com/nguyenvanhoang0/Lilikan/pull/1082) chạy thử thấy (TL 29/12). **Làm sớm:** bản sao lưu của Truyện có ý gắn vào cảnh không phục hồi được. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 4: TL chốt cách làm 29/12.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) (cùng `m01_idea/package/`); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A87`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A87`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 105–188 | 105–188 | 211 |
-| 2 | `crates/lilikan-core/src/modules/m01_idea/package/records.rs` | dòng 146–226 | 146–226 | 239 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 276–300 | 276–300 | 80 |
+| 1 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 109–237 | 109–237 | 327 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/package/records.rs` | dòng 151–231 | 151–231 | 239 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 276–297 | 276–297 | 70 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 80–104 | 80–104 | 88 |
 | 5 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 30–60 | 30–60 | 174 |
-| 6 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 266–290 | 266–290 | 84 |
+| 6 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 281–305 | 281–305 | 84 |
 
 ## Mục tiêu
 
@@ -27,7 +27,7 @@
 ## Bất biến
 
 1. Mọi gói mà app chụp được từ một kho lành thì phục hồi và nhập được.
-2. **Đích của nơi dùng được kiểm sau khi mọi mô-đun đã nạp,** không phụ thuộc thứ tự tên mô-đun. Nay lô nạp theo tên: `m01_idea` trước `m04_tl`, nên cảnh chưa có trong sổ đối tượng, và `idea_uses` có khóa ngoại tới sổ đó.
+2. **Nơi dùng được nạp sau khi mọi mô-đun đã nạp,** không phụ thuộc thứ tự tên mô-đun. Nay lô nạp theo tên: `m01_idea` trước `m04_tl`, nên cảnh chưa có trong sổ đối tượng, và `idea_uses` có khóa ngoại tới sổ đó.
 3. Gói thiếu đích thật sự thì vẫn bị từ chối, không ghi nửa chừng.
 4. Ngắt giữa lô rồi chạy tiếp ra cùng kết quả.
 5. Nơi dùng ở Chương, bản thảo không đổi hành vi.
@@ -41,7 +41,7 @@
 | 3 | Sao chép cả Truyện có ý đó; Sao chép riêng ý, Giữ Truyện | nơi dùng trỏ cảnh mới; trỏ cảnh ở máy |
 | 4 | Cảnh đang ở Lưu trữ; cảnh đã xóa vĩnh viễn | nơi dùng còn, đúng trạng thái đích |
 | 5 | Mốc gieo, thu hoạch trỏ cảnh (bộ thử dựng) | nạp được |
-| 6 | Ngắt sau lô `m01_idea`, chạy tiếp | như ca 1, không hàng thừa |
+| 6 | Ngắt sau lô `m01_idea`, và ngắt giữa bước nạp nơi dùng, rồi chạy tiếp | như ca 1, đủ nơi dùng, không hàng thừa |
 | 7 | Gói bị sửa tay: nơi dùng trỏ một cảnh không có trong gói lẫn trong kho | `io.unreadable`, kho không đổi một byte |
 | 8 | Ý của Thư viện dùng ở Truyện, Truyện được Sao chép vào kho **chưa có** Truyện đó | nhập được, ý không có nơi dùng ấy vì ngữ cảnh gốc không tồn tại ở kho này; phục hồi vẫn kiểm chặt |
 | 9 | Nơi dùng ở Chương, bản thảo (hồi quy) | như nay |
@@ -52,7 +52,12 @@
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch**, chọn một trong hai cách và nêu vì sao: (a) codec khai mô-đun nó phụ thuộc, N1 nạp theo thứ tự đó; (b) codec có thêm bước nạp sau, chạy khi mọi lô đã xong, để ghi phần trỏ sang mô-đun khác. TL nghiêng về (b): không phải lo vòng phụ thuộc khi hai mô-đun trỏ lẫn nhau.
+- **Kiểm đích trước, nạp nơi dùng sau** (TL 29/12). Đường nhập chốt riêng từng lô, nên kiểm ở cuối thì chữ, ý, cảnh đã nằm trong kho.
+  - Lúc đọc gói, trước lô đầu: nơi dùng không khai `external_target` thì đích phải có bản ghi đúng loại trong gói; thiếu thì dừng, kho chưa đổi gì.
+  - Nơi dùng nạp ở một **bước riêng sau khi mọi lô mô-đun đã xong**, có biên nhận riêng, duyệt mọi ý của gói, kể cả ý đã có biên nhận từ lượt trước bị ngắt.
+  - `verify_import` của M1 chạy ngay trong lô của M1, lúc nơi dùng chưa có: phần nơi dùng chuyển sang kiểm ở bước sau.
+- **Phiên đầu chỉ nộp kế hoạch:** chỗ đặt bước sau ở đường nhập và đường phục hồi, biên nhận của nó.
+- [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) và [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) cũng sửa codec Ý tưởng: **phiếu này gộp trước**, hai phiếu kia lấy `main`.
 - Rà các codec khác có cùng lỗi (khóa ngoại tới bản ghi của mô-đun nạp sau): liệt kê ở kế hoạch, chỉ sửa ở đây nếu cùng một cách là đủ.
 - Đường nhập và đường phục hồi dùng chung cách làm. Phục hồi thử của sao lưu cũng đi qua đường này.
 

@@ -27,7 +27,7 @@
 | 12 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 539–560 | 539–560 | 111 |
 | 13 | `app/src/app/DocPane.svelte` | dòng 246–315 | 246–315 | 306 |
 | 14 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 238–291 | 238–291 | 144 |
-| 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 330–364 | 330–364 | 124 |
+| 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 334–368 | 334–368 | 124 |
 | 16 | `src-tauri/src/journal.rs` | dòng 195–211 | 195–211 | 48 |
 | 17 | `app/src/lib/features/versions/VersionsSample.svelte` | dòng 55–75 | 55–75 | 74 |
 | 18 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 435–450 | 435–450 | 65 |
