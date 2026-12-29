@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, trang Ý tưởng.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 2. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 8, 9, 13. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 4. TL sửa theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161) 29/12. Chủ dự án chốt 29/12 16:04: gắn sẵn vào Chương đang viết. TL sửa theo mô phỏng [#1207](https://github.com/nguyenvanhoang0/Lilikan/pull/1207) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1207 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1207 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137) ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235) ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237); **Mở khóa** —
 
 ## Mục lục đọc
@@ -80,7 +80,7 @@
   - `capture.svelte.ts`: chữ và lượt ghi sống ngoài màn; ô con trỏ và ô ở cột giữ chữ riêng. Chỉ đăng ký ở cổng lưu khi còn việc.
   - `LiveQuickIdea` (phím tắt, ⋯ tài liệu, Bảng lệnh) neo vào khung đang sửa; `LiveIdeaPanel` theo khung có focus. Ngữ cảnh Soạn thảo thêm `writing`.
   - `AttachDialog` thêm `initial`; trang Ý tưởng nhận `?id=`; `newDraft` hỏi cổng lưu trước khi khép phiên.
-- **Ngoài Phạm vi sửa** `App.svelte` (một chỗ ở `newDraft`, Hợp đồng yêu cầu); `sample-commands.ts` (`?ideas=off`, gắn bản thảo độc lập như lõi); `live-scenes.spec.js` (ray có hai công cụ).
+- **Ngoài Phạm vi sửa** `App.svelte` (một chỗ ở `newDraft`, Hợp đồng yêu cầu); `sample-commands.ts` (`?ideas=off`, gắn bản thảo độc lập như lõi); `live-scenes.spec.js` (ray có hai công cụ), `draft-move.spec.js` (menu ⋯ thêm một mục).
 - **Kiểm** `idea-capture-live.spec.js` 20 ca mới. Phần ghi, cột và lệnh chưa có trên mã cũ nên không chạy đỏ riêng từng ca; ca Ctrl+N đã chạy đỏ trên `App.svelte` cũ (bản thảo mới được tạo khi ý còn đang gửi).
 - **Chưa có ca** đổi kho khi còn chữ đang nhớ.
 - **Chỗ lệch bản sao**
