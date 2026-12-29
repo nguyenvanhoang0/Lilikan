@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, Dữ kiện theo mốc, Timeline, Tìm kiếm.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 2, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). TL soát và mở 29/12 08:45: phiếu trước đã gộp, số dòng tính lại; chưa mô phỏng. TL sửa theo mô phỏng [#1118](https://github.com/nguyenvanhoang0/Lilikan/pull/1118). Vòng 2 [#1129](https://github.com/nguyenvanhoang0/Lilikan/pull/1129), [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md) mục 7, 8, [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md) mục 9: TL chốt nốt.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1129 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1129 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md) đã gộp #1031) ([P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (phần Lịch), [P-K01](P-K01-du-kien-theo-moc-the-gioi.md)
 
 ## Mục lục đọc
