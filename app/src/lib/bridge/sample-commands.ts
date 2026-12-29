@@ -14,6 +14,12 @@ import {
   seedTimelineBook,
   type TimelineBook,
 } from "./sample-timelines";
+import {
+  designTermBook,
+  emptyTermBook,
+  sampleTerms,
+  type TermBook,
+} from "./sample-terms";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -131,6 +137,7 @@ interface SampleState {
   timelineBook?: TimelineBook;
   marks?: SampleMark[];
   gathers?: Record<string, SampleGather>;
+  termBook?: TermBook;
   goals?: JourGoal[];
   goalPins?: string[];
   wiki?: WikiProfileGetRes[];
@@ -166,6 +173,9 @@ export interface SampleOptions {
   readonly timelineOff?: boolean;
   // Số Chương có số của Truyện đầu, khi cần nhiều hơn bộ mẫu.
   readonly chapters?: number;
+  // Đối chiếu bản dịch ở mức Nâng cao (`lang.term`); "design" kèm bảng thuật ngữ của A28 (P-E12).
+  readonly terms?: "on" | "design";
+  readonly wikiOff?: boolean;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -366,6 +376,13 @@ export function sampleOptionsFor(search: string): SampleOptions {
     readOnly: params.get("vault") === "read-only",
     timelineOff: params.get("timeline") === "off",
     chapters: Number(params.get("chapters") ?? 0),
+    terms:
+      params.get("terms") === "design"
+        ? "design"
+        : params.has("terms")
+          ? "on"
+          : undefined,
+    wikiOff: params.get("wiki") === "off",
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -555,6 +572,18 @@ export function sampleCommands(
     state.stories.map(({ story }) => story),
     options.empty,
   );
+  const terms = sampleTerms({
+    book: () =>
+      (state.termBook ??=
+        options.terms === "design" ? designTermBook() : emptyTermBook()),
+    persist,
+    read: libraryRead,
+    hasStory: (id) => state.stories.some(({ story }) => story.story_id === id),
+    enabled: options.terms !== undefined,
+    wikiOff: options.wikiOff === true,
+    readOnly: options.readOnly === true,
+    fail,
+  });
   const images = (state.images ??= seedImages(options.images?.count ?? 0));
 
   // Bìa phải là ảnh có trong kho, như ràng buộc ở lõi.
@@ -1063,6 +1092,7 @@ export function sampleCommands(
       once(op_id, () => ({
         timeline: ensureTimeline(op_id, context_id, name),
       })),
+    ...terms,
     jourSessionList: ({ from_day, through_day, filter }) =>
       libraryRead(() => ({
         sessions: SAMPLE_WORKSPACE.act_sessions
@@ -2034,9 +2064,17 @@ export function sampleCommands(
     // Bản mẫu không có nhật ký: nhận dấu rồi bỏ (P-B14).
     cfgActivityMark: (req) => once(req.op_id, () => ({ accepted: true })),
     // Bản mẫu trả cấu hình hiệu lực theo mặc định `mix` của danh mục (P-C26).
-    wikiProfileList: (req) => libraryRead(() => wiki.list(req)),
-    wikiProfileGet: ({ profile_id }) =>
-      libraryRead(() => wiki.get(profile_id) ?? fail("notfound.object")),
+    // Khi xem Thuật ngữ bản dịch thì hồ sơ lấy cùng một bộ với bảng thuật ngữ (P-E12).
+    wikiProfileList: (req) =>
+      options.terms
+        ? terms.wikiProfileList(req)
+        : libraryRead(() => wiki.list(req)),
+    wikiProfileGet: (req) =>
+      options.terms
+        ? terms.wikiProfileGet(req)
+        : libraryRead(
+            () => wiki.get(req.profile_id) ?? fail("notfound.object"),
+          ),
     cfgScopeGet: (req) =>
       libraryRead(() => {
         if (req.target.kind === "library") {
@@ -2062,6 +2100,7 @@ export function sampleCommands(
           "wiki.prof",
           "wiki.rel",
           "tl.lin",
+          ...(options.terms === undefined ? [] : ["lang.term"]),
         ]);
         const featureKeys = [
           "lib.core",
