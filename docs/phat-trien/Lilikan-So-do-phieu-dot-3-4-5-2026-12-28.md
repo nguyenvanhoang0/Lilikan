@@ -10,14 +10,21 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-49 phiếu chưa xong.
+52 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 0 | [P-E79](../phieu/P-E79-het-nhay-anh-bia-va-dang-tai.md) | Hết nháy: ảnh bìa, «Đang tải…» (thêm 29/12, làm sớm) | — |
+| 1 | [P-E80](../phieu/P-E80-mo-man-mot-nhip.md) | Mở màn nào cũng hiện một nhịp (thêm 29/12) | P-E79, P-E15 |
+| 0 | [P-E81](../phieu/P-E81-tro-lai-dung-cho-dang-viet.md) | «Trở lại vùng viết» về đúng Chương đang viết (thêm 29/12) | — |
+| 1 | [P-E82](../phieu/P-E82-sap-lai-trang-truyen.md) | Sắp lại trang Truyện theo thiết kế (thêm 29/12) | P-E15 |
+| 2 | [P-E83](../phieu/P-E83-trang-truyen-co-tab-va-menu.md) | Trang Truyện có tab và menu ⋯ (thêm 29/12) | P-E82 |
+| 0 | [P-E84](../phieu/P-E84-mo-chuong-bat-ky-canh-ban-van.md) | Đặt Chương bất kỳ cạnh Chương đang viết (thêm 29/12) | — |
+| 0 | [P-E85](../phieu/P-E85-chuong-truoc-sau-trong-soan-thao.md) | Chương trước, Chương sau trong Soạn thảo (thêm 29/12) | — |
 | 0 | [P-A91](../phieu/P-A91-ke-truyen-du-thong-tin.md) | Kệ trả số Quyển, Chương, lần sửa cuối (thêm 29/12) | — |
 | 1 | [P-E73](../phieu/P-E73-ke-tim-sap-xep-the-du-thong-tin.md) | Kệ: tìm, sắp xếp, thẻ đủ thông tin (thêm 29/12) | P-A91, P-E15 |
-| 1 | [P-E74](../phieu/P-E74-dau-trang-thu-vien-va-menu.md) | Đầu trang Thư viện, menu ⋯, chỉ đọc (thêm 29/12) | P-E18 |
-| 1 | [P-E70](../phieu/P-E70-don-giao-dien-sau-duyet-29-12.md) | Dọn mười ba lỗi nhỏ sau duyệt (thêm 29/12) | P-E12 |
+| 1 | [P-E74](../phieu/P-E74-dau-trang-thu-vien-va-menu.md) | Đầu trang Thư viện, menu ⋯, chỉ đọc (thêm 29/12) | — |
+| 1 | [P-E70](../phieu/P-E70-don-giao-dien-sau-duyet-29-12.md) | Dọn mười lăm lỗi nhỏ sau duyệt (thêm 29/12) | — |
 | 0 | [P-C37](../phieu/P-C37-hoan-tac-cong-cu-hai-ca-bien.md) | Hoàn tác đổi công cụ: hai ca biên (thêm 29/12) | — |
 | 1 | [P-K15](../phieu/P-K15-ngay-tat-ghi-la-chua-do.md) | Ngày tắt ghi mà không có số là «Chưa đo» (thêm 29/12) | — |
 | 0 | [P-A88](../phieu/P-A88-loc-y-theo-dich.md) | Lọc ý tưởng theo Chương đang mở (thêm 29/12) | — |
@@ -28,7 +35,6 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 2 | [P-K08](../phieu/P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục: sao lưu, sao chép, lệnh (thêm 29/12) | P-M88, P-C32, P-K11 |
 | 3 | [P-K09](../phieu/P-K09-gop-ho-so-co-bai-viet.md) | Gộp hồ sơ có bài viết (thêm 29/12) | P-K08 |
 | 1 | [P-K11](../phieu/P-K11-sao-chep-rieng-y-co-noi-dung.md) | Sao chép riêng một ý có nội dung riêng (thêm 29/12) | — |
-| 0 | [P-E56](../phieu/P-E56-don-loi-nho-tren-man.md) | Dọn lỗi nhỏ trên màn (thêm 29/12) | — |
 | 1 | [P-C34](../phieu/P-C34-ca-thu-con-thieu-o-adapter-va-app.md) | Bổ sung ca thử còn thiếu ở adapter và app (thêm 29/12) | — |
 | 1 | [P-K12](../phieu/P-K12-loai-cua-muc-can-xem-khi-gop.md) | Loại của mục cần xem khi gộp hồ sơ (thêm 29/12) | — |
 | 1 | [P-C32](../phieu/P-C32-nhat-ky-viet-o-ho-so-wiki.md) | Nhật ký ghi riêng chữ ở hồ sơ Wiki (thêm 29/12) | — |
@@ -36,16 +42,13 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-E55](../phieu/P-E55-vien-nut-phu-du-tuong-phan.md) | Viền nút phụ đủ tương phản (thêm 29/12) | — |
 | 0 | [P-B52](../phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | — |
 | 0 | [P-B54](../phieu/P-B54-vong-doi-worker-tim-kiem.md) | Vòng đời worker cập nhật chỉ mục Tìm kiếm của phiên | — |
-| 0 | [P-E12](../phieu/P-E12-thuat-ngu-ban-dich.md) | Thuật ngữ bản dịch: bảng theo cặp ngôn ngữ trên kho thật | — |
 | 0 | [P-E13](../phieu/P-E13-sua-hinh-tim-kiem.md) | Sửa hình màn Tìm kiếm: chỗ khớp thấy rõ, focus, ô «Trong», dải mật độ | — |
 | 0 | [P-E15](../phieu/P-E15-sua-hinh-trang-truyen-va-ke.md) | Sửa hình trang Truyện và thẻ Kệ | — |
 | 0 | [P-B50](../phieu/P-B50-noi-doi-chieu-ban-dich.md) | Đối chiếu bản dịch trên kho thật | — |
 | 1 | [P-B87](../phieu/P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) | Đăng ký nguồn tìm của Ý tưởng và Wiki vào chỉ mục của app | P-B54 |
 | 1 | [P-B89](../phieu/P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) | Tauri Windows: hết đỏ chập chờn ở lúc thay cửa sổ (b34) và đuôi thoát (b33) | P-B52 |
-| 0 | [P-B96](../phieu/P-B96-bang-lenh-va-mo-nhanh-that.md) | Bảng lệnh và Mở nhanh chạy thật trong Soạn thảo | — |
 | 1 | [P-E04](../phieu/P-E04-noi-bo-cong-cu.md) | Bộ công cụ chạy thật: bật tắt Wiki, Timeline và các mô-đun khác | — |
 | 1 | [P-E05](../phieu/P-E05-tao-va-quan-ly-ho-so-wiki.md) | Tạo hồ sơ Wiki, đổi tên, tên khác, nhãn và Lưu trữ trên kho thật | — |
-| 0 | [P-E18](../phieu/P-E18-sua-hinh-khung-cua-so.md) | Khung cửa sổ: thanh cuộn nằm dưới dải khung, ba nút 46 × 36 px | — |
 | 1 | [P-E25](../phieu/P-E25-noi-cot-phien-ban.md) | Cột Phiên bản, so sánh và khôi phục trên kho thật | — |
 | 1 | [P-E57](../phieu/P-E57-cai-dat-soan-thao-that.md) | Cài đặt soạn thảo chạy thật (thêm 29/12) | — |
 | 0 | [P-E58](../phieu/P-E58-thay-hang-loat-khong-tinh-chu-go.md) | Thay hàng loạt không tính là chữ gõ (thêm 29/12) | — |
@@ -62,17 +65,20 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 2 | [P-E31](../phieu/P-E31-noi-trang-soan-ho-so.md) | Trang soạn hồ sơ Wiki: mục và trường trên kho thật | P-E05 |
 | 3 | [P-E53](../phieu/P-E53-viet-bai-o-muc-ho-so.md) | Viết bài ở từng mục hồ sơ (thêm 29/12) | P-E31, P-K08, P-E60 |
 | 2 | [P-E32](../phieu/P-E32-wiki-o-trang-quyen.md) | Wiki ở trang Quyển và chọn Quyển khi tạo hồ sơ | P-M87, P-E05 |
-| 2 | [P-E35](../phieu/P-E35-chuan-bi-chuong-va-goi-ngu-canh.md) | Chuẩn bị chương: gói bản gốc kèm ngữ cảnh cho người dịch, biên tập | P-E12, P-B50 |
+| 2 | [P-E35](../phieu/P-E35-chuan-bi-chuong-va-goi-ngu-canh.md) | Chuẩn bị chương: gói bản gốc kèm ngữ cảnh cho người dịch, biên tập | P-B50 |
 
 ```mermaid
 graph LR
   PB50[P-B50] --> PE35[P-E35]
   PB52[P-B52] --> PB89[P-B89]
   PB54[P-B54] --> PB87[P-B87]
+  PE79[P-E79] --> PE80[P-E80]
+  PE15[P-E15] --> PE80[P-E80]
+  PE15[P-E15] --> PE82[P-E82]
+  PE82[P-E82] --> PE83[P-E83]
   PE05[P-E05] --> PE30[P-E30]
   PE05[P-E05] --> PE31[P-E31]
   PE05[P-E05] --> PE32[P-E32]
-  PE12[P-E12] --> PE35[P-E35]
   PM87[P-M87] --> PE32[P-E32]
   PM88[P-M88] --> PE28[P-E28]
 ```
@@ -150,7 +156,7 @@ graph LR
 | 2 | [P-E69](../phieu/P-E69-nut-xuat-goi-mot-truyen.md) | Nút xuất một Truyện thành tệp gói (thêm 29/12) | P-A90 |
 | 2 | [P-K14](../phieu/P-K14-codec-dau-goi-y-va-chuong-da-duyet.md) | Codec dấu «Để sau» và Chương đã duyệt (thêm 29/12) | P-K04 |
 | 1 | [P-E67](../phieu/P-E67-phien-ban-o-tro-giup.md) | Trợ giúp hiện phiên bản và mã bản dựng (thêm 29/12) | P-C29 |
-| 1 | [P-E68](../phieu/P-E68-soan-thao-nho-bo-cuc.md) | Soạn thảo nhớ bố cục (thêm 29/12) | P-B96 |
+| 1 | [P-E68](../phieu/P-E68-soan-thao-nho-bo-cuc.md) | Soạn thảo nhớ bố cục (thêm 29/12) | P-E84 |
 | 0 | [P-C35](../phieu/P-C35-tim-tu-hay-gap-tren-kho-lon.md) | Tìm từ hay gặp ra nhóm đầu trong 200 ms ở kho lớn (thêm 29/12) | — |
 | 0 | [P-C36](../phieu/P-C36-mo-kho-lon-nhanh.md) | Mở kho 20 triệu từ không chờ kiểm tệp chỉ mục (thêm 29/12) | P-B54 |
 | 0 | [P-M93](../phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md) | Xác nhận tên trong bản văn trỏ tới hồ sơ Wiki, liên kết đi theo khi sửa chữ | — |
@@ -159,7 +165,7 @@ graph LR
 | 1 | [P-T23](../phieu/P-T23-thiet-ke-hop-dua-vao-wiki.md) | Thiết kế hộp «Đưa vào Wiki» trên canvas | — |
 | 2 | [P-A86](../phieu/P-A86-lay-ban-goi-mang-neo-theo.md) | Lấy bản gói thì chỗ nối đi theo Chương (thêm 29/12) | P-K04 |
 | 2 | [P-E45](../phieu/P-E45-lenh-lien-ket-ten-va-dua-y.md) | Lệnh Tauri xác nhận tên trong bản văn và đưa ý vào Wiki | P-K04 |
-| 2 | [P-E49](../phieu/P-E49-cong-cu-o-khung-phu.md) | Mở Wiki, Ý tưởng, Timeline ở khung Phụ cạnh bản văn | P-B96 |
+| 2 | [P-E49](../phieu/P-E49-cong-cu-o-khung-phu.md) | Mở Wiki, Ý tưởng, Timeline ở khung Phụ cạnh bản văn | — |
 | 2 | [P-K05](../phieu/P-K05-ung-vien-ten-wiki-trong-chuong.md) | Tìm tên hồ sơ có thể có trong một Chương để tác giả duyệt | P-M93, P-K04 |
 | 3 | [P-C30](../phieu/P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | P-E71, P-A92, P-E75, P-E76, P-C29, P-A87, P-A90, P-E69, P-C35, P-C36, P-E25, P-E28, P-E33 |
 | 3 | [P-E46](../phieu/P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | P-E45, P-T23, P-E29, P-E31 |
@@ -170,7 +176,6 @@ graph LR
 graph LR
   PB52[P-B52] --> PC29[P-C29]
   PB54[P-B54] --> PC29[P-C29]
-  PB96[P-B96] --> PE49[P-E49]
   PA92[P-A92] --> PC30[P-C30]
   PE75[P-E75] --> PC30[P-C30]
   PE76[P-E76] --> PC30[P-C30]

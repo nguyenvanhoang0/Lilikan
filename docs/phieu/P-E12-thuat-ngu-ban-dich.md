@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (một lối vào); phiếu nối Chuẩn bị chương và gói ngữ cảnh (dự kiến); [P-B50](P-B50-noi-doi-chieu-ban-dich.md) dùng lại danh sách ngôn ngữ.
 - **Bản sửa của** Không có. Lõi có từ [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), màn vẽ ở A28 từ 22/12, nhưng chưa có lệnh và giao diện (báo cáo định kì 26/12 16:30). Viết theo lệnh chủ dự án 28/12 09:06; sáu dòng «Cần chốt» của A28 trả lời ở Hợp đồng. Sửa 28/12 (TL) theo mô phỏng #978 và báo cáo 28/12 09:30, chủ dự án đồng ý 28/12 14:00: cách đọc hồ sơ theo lô, `op_id`, mã ngôn ngữ gốc, hồ sơ đã xóa vĩnh viễn. **Người kiểm** chờ [P-E04](P-E04-noi-bo-cong-cu.md) gộp; phần còn lại không chờ.
 
-- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #978 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #978 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), [P-B97](P-B97-xuat-markdown-that.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** phiếu nối Chuẩn bị chương và gói ngữ cảnh (dự kiến)
 
 ## Mục lục đọc
@@ -118,7 +118,9 @@ Người dịch «Mùa gió chướng» mở Thuật ngữ bản dịch từ tra
 - [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Bộ thử của [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) đạt, không sửa kỳ vọng.
 - [x] Enter khi đang ghép Telex không gửi hộp; Esc đóng hộp, focus về nút đã mở.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1156 đã duyệt Đạt.
 - [ ] **Người kiểm:** thêm, duyệt, sửa một thuật ngữ trên app Windows. Cần Truyện bật mức Nâng cao của Đối chiếu bản dịch; app có chỗ bật từ [P-E04](P-E04-noi-bo-cong-cu.md).
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -156,3 +158,5 @@ Chuẩn bị chương, gói ngữ cảnh; tab trong Soạn thảo, mục ở men
 1. Cặp cùng ngôn ngữ (VI → VI): hộp Thêm đã chặn, lõi vẫn nhận. Giữ vậy?
 2. Gắn mới vào hồ sơ ở Lưu trữ: lõi nhận, để Hoàn tác trả lại được liên kết cũ. Giữ vậy?
 3. Truyện đã có một cặp thì hộp Thêm không cho chọn cặp khác, đúng dòng «Cặp khi chưa có thuật ngữ». Muốn thêm cặp thứ hai phải liên kết bản dịch trước. Có cần lối thêm cặp không?
+
+**Đóng phiếu (TL, 29/12):** PR #1156 đã gộp vào `main` qua PR ghép #1201. TL trả lời: câu 1 giữ (hộp chặn, lõi vẫn nhận); câu 2 giữ, để Hoàn tác trả lại được liên kết; câu 3 giữ, muốn cặp khác thì liên kết bản dịch trước. Ba mục Nên sửa làm ở [P-E70](P-E70-don-giao-dien-sau-duyet-29-12.md).

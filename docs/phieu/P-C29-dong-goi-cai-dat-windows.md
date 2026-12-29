@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/tauri.conf.json` | dòng 1–18 | 1–18 | 41 |
-| 2 | `src-tauri/src/main.rs` | dòng 281–326 | 281–326 | 139 |
+| 2 | `src-tauri/src/main.rs` | dòng 286–331 | 286–331 | 139 |
 | 3 | `src-tauri/src/vault.rs` | dòng 195–255 | 195–255 | 288 |
 | 4 | `docs/hien-hanh/Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md` | dòng 17–41 | 17–41 | 695 |
 
