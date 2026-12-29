@@ -83,7 +83,7 @@ fn uses(vault: &Vault, idea: Uuid) -> Vec<IdeaUseItem> {
 }
 
 // Chương trống được dùng lại ở lượt thêm kế tiếp, nên đặt tên để có các Chương khác nhau.
-fn chapter(vault: &Vault, story: StoryId, volume_id: Option<VolumeId>) -> Uuid {
+pub(super) fn chapter(vault: &Vault, story: StoryId, volume_id: Option<VolumeId>) -> Uuid {
     let chapter_id = lib_chapter_create(
         vault,
         LibChapterCreateReq {
@@ -110,7 +110,7 @@ fn chapter(vault: &Vault, story: StoryId, volume_id: Option<VolumeId>) -> Uuid {
     chapter_id.0
 }
 
-fn scene(vault: &Vault, story: StoryId) -> Uuid {
+pub(super) fn scene(vault: &Vault, story: StoryId) -> Uuid {
     let id = Uuid::new_v4();
     vault
         .write(DbFile::Workspace, |tx| {

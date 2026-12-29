@@ -14,6 +14,10 @@
     open?: boolean;
     compact?: boolean;
     searchable?: boolean;
+    // Chữ thay cho danh sách tên khi mọi lựa chọn đang được chọn, đã qua t() (phiếu P-E13).
+    allLabel?: string;
+    // `mark`: mục đang chọn chỉ có dấu ✓, không có dải nền (B5, phiếu P-E13).
+    selectedStyle?: "fill" | "mark";
   }
 
   type Props = SharedProps &
@@ -34,6 +38,8 @@
     open = $bindable(false),
     compact = false,
     searchable = true,
+    allLabel,
+    selectedStyle = "fill",
     value = $bindable(),
     ...mode
   }: Props = $props();
@@ -113,6 +119,8 @@
       (name) => name !== undefined,
     );
     if (!names.length && compact) return t("ui.overlay.picker.none");
+    if (allLabel && names.length && names.length === optionLabels.size)
+      return allLabel;
     if (!names.length)
       return t(
         mode.multiple
@@ -287,6 +295,7 @@
           {@const checked = selected.has(option.value)}
           <button
             class="row"
+            class:plain={selectedStyle === "mark"}
             type="button"
             role={compact ? "checkbox" : "option"}
             aria-selected={compact ? undefined : checked}
@@ -393,6 +402,7 @@
   }
 
   .compact .label {
+    max-width: none;
     color: var(--color-text);
     font-weight: var(--font-weight-strong);
   }
@@ -515,8 +525,8 @@
   }
 
   .row:hover,
-  .row[aria-selected="true"],
-  .row[aria-checked="true"] {
+  .row:not(.plain)[aria-selected="true"],
+  .row:not(.plain)[aria-checked="true"] {
     background: var(--color-selected);
   }
 

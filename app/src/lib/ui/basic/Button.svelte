@@ -76,7 +76,7 @@
     min-block-size: var(--control-height);
     max-inline-size: 100%;
     padding: 0 var(--space-4);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-paper);
     color: var(--color-text);

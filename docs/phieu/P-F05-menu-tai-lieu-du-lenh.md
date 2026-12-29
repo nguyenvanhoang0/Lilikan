@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 656–760 | 656–760 | 303 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 657–764 | 657–764 | 330 |
 | 2 | `app/src/lib/features/structure/live-moves.ts` | dòng 1–80 | 1–80 | 382 |
 | 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–60 | 1–60 | 261 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1934–1935 | 1934–1935 | 83 |

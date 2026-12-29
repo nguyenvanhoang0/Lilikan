@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 07:20 (UTC+07:00)
 - **Ảnh hưởng đến** canvas; `docs/thiet-ke/`; phiếu làm màn Sự kiện (viết sau phiếu này).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: thiết kế trước, làm màn sau. Lõi đã có ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md), lệnh ở [P-E39](P-E39-lenh-tauri-lich.md), A25 mới có Bộ lịch và Sự kiện lặp. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 4.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: thiết kế trước, làm màn sau. Lõi đã có ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md), lệnh ở [P-E39](P-E39-lenh-tauri-lich.md), A25 mới có Bộ lịch và Sự kiện lặp. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 4. TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-64.
 
 - **Làn** TL · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** TL · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) (đã gộp #1030); **Mở khóa** phiếu làm màn Sự kiện (đợt 4, dự kiến)
@@ -36,6 +36,7 @@ Canvas gốc và bản sao ở `docs/thiet-ke/` (thêm một mục vào A25, kh�
 - **Trái giờ và thứ tự:** hiện cặp nào trái, vì sao (đường nối qua các sự kiện khác), và ba lối ra: sửa giờ, bỏ thứ tự, để sau. Có khi rất nhiều cặp: vẽ cả trường hợp «hơn 200 cặp».
 - **Đặt thứ tự tạo vòng** bị từ chối: nêu vòng đi qua những sự kiện nào.
 - **Mốc gốc:** «Thế giới bắt đầu», «Truyện bắt đầu kể» và ngưỡng nhảy thời gian. Đặt ở đâu, giải thích bằng ví dụ nào.
+- **Timeline độc lập** (lịch sử thế giới, không gắn Truyện): sự kiện có dùng được ở đó không, và mục ở đó gọi là gì; nay danh sách ghi «1 sự kiện» còn bên trong là «Cảnh dự kiến».
 - **Lưu trữ** một sự kiện, và chỗ lấy lại sau khi hết Hoàn tác.
 - **Tình huống:** lần đầu, đang tải, kho chỉ đọc, `tl.world` tắt, Lịch tắt (chỉ có phút), chưa có cảnh nào, 300 sự kiện.
 - Cần tài khoản mở được canvas gốc.

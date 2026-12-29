@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/workspace/autosave.ts` | dòng 125–286 | 125–286 | 708 |
 | 2 | `app/src/app/DocPane.svelte` | dòng 194–224 | 194–224 | 103 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 985–1045 | 985–1045 | 190 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 1200–1240 | 1200–1240 | 190 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 989–1049 | 989–1049 | 190 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 1204–1243 | 1204–1243 | 195 |
 | 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 120–200 | 120–200 | 279 |
 | 6 | `docs/phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-4-2026-12-06.md` | dòng 81–81 | 81–81 | 45 |
 | 7 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 6–13 | 6–13 | 203 |
