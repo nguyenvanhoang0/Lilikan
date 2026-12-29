@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, sao lưu và nhập gói.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 6, 7, 10.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Schema, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md), [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md), [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E36](P-E36-lenh-tauri-quan-he.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G06`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**7 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G06`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,8 @@
 | 3 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 84–110 | 84–110 | 98 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 30–110 | 30–110 | 247 |
 | 5 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 24–75 | 24–75 | 918 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 65–122 | 65–122 | 206 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 250–385 | 250–385 | 449 |
 
 ## Mục tiêu
 
@@ -26,7 +28,7 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 ## Bất biến
 
 1. Quan hệ «Trước truyện» không có hiệu lực ở mọi Chương, mọi cảnh.
-2. Không tính vào tối đa của loại, không tính là đang cùng tồn tại; vẫn tính khi xét vòng.
+2. Không tính vào tối đa của loại, không tính là đang cùng tồn tại. Xét vòng thì chỉ tính với loại **cha mẹ**; loại khác (chỉ huy, sư phụ, nằm trong) nay chỉ xét quan hệ cùng lúc, nên «Trước truyện» không tính.
 3. Kho và gói cũ đọc như trước, không khoảng nào đổi nghĩa.
 
 ## Bảng ca
@@ -39,6 +41,9 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 | 4 | Vừa «Trước truyện» vừa có Chương hay cảnh ở cùng khoảng; hai khoảng của một quan hệ, một «Trước truyện», một từ Chương 40 | `input.invalid`; hợp lệ, chỉ có hiệu lực từ Chương 40 |
 | 5 | Đổi «Chưa rõ» thành «Trước truyện» rồi đổi lại; `seen` lệch | theo luật của `replace_spans`; `conflict.stale` ở lệnh |
 | 6 | Sao lưu, phục hồi, nhập gói vào kho có và không có quan hệ đó; gói cũ | giữ nguyên; gói cũ đọc được |
+| 6b | Lão Lục chỉ huy Hạnh trước truyện, nay Hạnh chỉ huy Lão Lục; con làm cha mẹ của người từng là cha mẹ mình trước truyện | ghi được; báo vòng |
+| 6c | «Đang ở» Bến Gió trước truyện | không hiện ở cây nơi chốn, kể cả khi không chọn mốc |
+| 6d | Gộp hai hồ sơ, một quan hệ «Trước truyện», một «Chưa rõ» | giữ cả hai (`same_periods` nay chỉ so hai đầu) |
 | 7 | Dữ kiện theo mốc (M7) hỏi quan hệ ở Chương 1 | không có hiệu lực, không báo «quá số lượng» |
 
 ## Phạm vi sửa
@@ -66,7 +71,7 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M42, P-M71, P-M84, P-G05 đạt, không đổi kỳ vọng.
+- [ ] Bộ thử của P-M42, P-M53, P-M71, P-M84, P-G05 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
