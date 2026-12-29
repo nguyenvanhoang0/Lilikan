@@ -1152,7 +1152,7 @@ fn hook_is_free_without_times() {
 // Nghiệm thu P-A84: ca 7. Đọc giờ bằng giao dịch chỉ đọc, không mượn đường ghi.
 #[test]
 fn scene_times_are_read_in_a_read_transaction() {
-    let mut c = Case::new(true, false);
+    let c = Case::new(true, false);
     let scenes = c.scenes(2);
     let before = c.snapshot();
     c.vault()

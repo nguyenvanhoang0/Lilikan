@@ -193,3 +193,29 @@ fn an_import_rechecks_only_the_story_it_brought() {
     assert_eq!(c.open_in("m07_moc"), 0);
     assert_eq!(c.rows(elsewhere), other);
 }
+
+// Nghiệm thu P-A84: Bất biến 5, chỉ Truyện mà gói vừa ghi.
+#[test]
+fn only_stories_written_by_the_package_are_chosen() {
+    use crate::import_export::imported_stories;
+    use lilikan_core::foundation::n1_vault::import::{ImportDecision, ImportRequest};
+
+    let [original, copy, other] = [(); 3].map(|()| StoryId(Uuid::new_v4()));
+    let known = [original, other];
+    let shelf = vec![original, copy, other];
+    let choose = |scope, decision: Option<ImportDecision>| {
+        let request = ImportRequest {
+            decisions: decision
+                .map(|kind| (original.0, kind))
+                .into_iter()
+                .collect(),
+            allow_partial: false,
+        };
+        imported_stories(&known, shelf.clone(), scope, &request)
+    };
+    let story = PackageScope::Story(original.0);
+    assert_eq!(choose(story, Some(ImportDecision::Copy)), [copy]);
+    assert_eq!(choose(story, None), [original, copy]);
+    assert_eq!(choose(PackageScope::LibraryItem(other.0), None), [copy]);
+    assert_eq!(choose(PackageScope::Library, None), shelf);
+}

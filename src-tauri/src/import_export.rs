@@ -367,7 +367,7 @@ fn shelf_stories(vault: &Vault) -> Result<Vec<StoryId>, AppError> {
 
 /// Truyện mà lượt nhập vừa ghi: Truyện của gói, trừ khi tác giả chọn sao chép, và Truyện mới có
 /// trên Kệ. Gói cả Thư viện chỉ nhập được vào đúng kho của nó nên lấy mọi Truyện.
-fn imported_stories(
+pub(crate) fn imported_stories(
     known: &[StoryId],
     shelf: Vec<StoryId>,
     scope: PackageScope,

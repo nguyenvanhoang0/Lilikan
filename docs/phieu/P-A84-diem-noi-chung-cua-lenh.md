@@ -22,7 +22,7 @@
 | 7 | `src-tauri/src/library.rs` | dòng 61–157 | 61–157 | 209 |
 | 8 | `src-tauri/src/vault.rs` | dòng 250–290 | 250–290 | 205 |
 | 9 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 61–131 | 61–131 | 208 |
-| 10 | `src-tauri/src/library.rs` | dòng 513–545 | 513–545 | 91 |
+| 10 | `src-tauri/src/library.rs` | dòng 508–541 | 508–541 | 91 |
 | 11 | `src-tauri/src/timeline.rs` | dòng 69–91 | 69–91 | 53 |
 | 12 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 159–195 | 159–195 | 134 |
 | 13 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 286–342 | 286–342 | 182 |
@@ -86,15 +86,15 @@ Cửa sổ thật đưa cảnh 20.4, Chương 12, rồi cả Quyển 2 vào Lưu
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ qua theo [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4.5, bảng ca → bộ thử ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca 9 hồi quy.
-- [ ] Bộ thử Lưu trữ, khôi phục, dời sẵn có đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca 9 hồi quy.
+- [x] Bộ thử Lưu trữ, khôi phục, dời sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -103,4 +103,17 @@ Giao diện; lệnh mới.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 17/17. Đọc thêm vì Điểm nối không đủ: phần còn lại của `n2_library/review.rs` (luật mở lại của M5, M6), `narrative.rs`, `import/apply.rs` (gói trả về gì).
+- **Đã xong:** `src-tauri/src/module_hooks.rs` giữ ba danh sách (`VOLUME`, `NARRATIVE`, `SCENE`) và `recheck`; mọi lệnh dời, Lưu trữ, khôi phục, xóa lấy từ đó. `vault.rs` có `recheck_stories(vault, &[StoryId])`, gọi sau khi nhập gói; [P-E04](P-E04-noi-bo-cong-cu.md) gọi cùng hàm. M7 có `FactsShift::recalculate`. `read_transaction` đã được P-E06 nới.
+- **Ngoài dòng Phạm vi:** `keep_settled_reviews` ở `n2_library/review.rs` (và một dòng ở `mod.rs`). M5, M6 mở lại việc đã xong ở mọi lượt, trái Bất biến 6. Hàm này đặt một trigger tạm trong giao dịch để việc đã xong mà nội dung như cũ thì không mở lại, không sửa luật hai mô-đun.
+- **Kiểm:** ca ở `src-tauri/src/tests/module_hooks*`, `m07_facts/tests/states/recheck_cases.rs`, thêm một ca đọc ở M5, M6. Phá mười chỗ thì đúng ca tương ứng đỏ. Bộ kiểm đầy đủ: xem thân PR.
+- **Giới hạn:** việc do app tự đóng rồi lý do cũ trở lại lúc không ai báo (mô-đun đang tắt) thì lượt xét lại không mở, vì `review_queue` không phân biệt app đóng hay tác giả đóng. Lượt dời sau vẫn mở.
+- **Giới hạn khi nhập:** N1 không trả ID Truyện đích. Adapter so Kệ trước và sau. Lượt Sao chép bị ngắt rồi chạy tiếp có thể bỏ sót Truyện mới; gói cả Thư viện thì xét mọi Truyện trên Kệ.
+- **Chạm PR khác:** [P-M87](P-M87-ho-so-wiki-theo-quyen.md) (#1197) thêm vào `VOLUME_HOOKS` ở `library.rs`, nay là `VOLUME` ở `module_hooks.rs`; #1184 sửa `review.rs`. Bên gộp sau lấy `main`.
+- **Tiêu hao:** một phiên, không đo được hạn mức; ngữ cảnh có thể đã quá mốc 150k.
+
+**Câu hỏi cho TL**
+
+1. Giữ trigger tạm, hay mở phạm vi để `recalculate` của M6 và `refresh_scene_time_reviews` của M5 nhận cờ «giữ việc đã xong»?
+2. `tl_scene_create_from_text` vẫn tạo cảnh mà không báo mô-đun nào, nên cảnh mới chưa có việc thiếu giờ. Phiếu chỉ nêu ba lệnh cảnh. Mở phiếu nối?
+3. Cho `ImportResult` trả ID Truyện đích để bỏ hai giới hạn khi nhập?
