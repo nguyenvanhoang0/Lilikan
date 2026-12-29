@@ -13,7 +13,7 @@ use super::{
     ImportDecision, ImportRun, Reconciliation,
     children::{Action, ChildResult},
     conflict, item_count,
-    receipts::{UNRESOLVED, receipt_item, signal_index},
+    receipts::{ItemReceipt, UNRESOLVED, committed_items, receipt_item, signal_index},
 };
 use crate::{
     common::{UtcMs, error::AppError},
@@ -44,6 +44,33 @@ impl ModuleAction {
             Self::Refresh | Self::Replace => "take_incoming",
         }
     }
+}
+
+// Suy lại được từ ánh xạ của lượt nhập, nên bước nạp liên kết dựng lại được khi chạy tiếp.
+fn note_copy(
+    context: &mut ImportLoadContext<'_>,
+    plan: &Reconciliation<'_>,
+    record: &Value,
+    mapped: &Value,
+) -> Result<(), AppError> {
+    let (id, mapped_id) = (require_uuid(record, "id")?, require_uuid(mapped, "id")?);
+    if mapped_id == id {
+        return Ok(());
+    }
+    context.copy_origins.insert(mapped_id, id);
+    // M4 phân biệt Arc được chọn riêng với Arc đi theo Truyện.
+    if plan.record_decision(record) == Some(ImportDecision::Copy) {
+        context.copy_sources.insert(mapped_id, id);
+    }
+    if let (Some(source), Some(target)) = (
+        uuid(record, "owner_scope_id"),
+        uuid(mapped, "owner_scope_id"),
+    ) && source != target
+        && plan.remap_object(source) == target
+    {
+        context.copy_origins.insert(target, source);
+    }
+    Ok(())
 }
 
 impl ImportRun<'_> {
@@ -184,20 +211,8 @@ impl ImportRun<'_> {
             if loads {
                 // Bản ghi độc lập cũng có thể đi theo phạm vi được chép.
                 // Con có cha khai riêng vẫn dùng quyết định của cha.
-                if parent.is_none() && mapped_id != id {
-                    context.copy_origins.insert(mapped_id, id);
-                    // M4 phân biệt Arc được chọn riêng với Arc đi theo Truyện.
-                    if plan.record_decision(record) == Some(ImportDecision::Copy) {
-                        context.copy_sources.insert(mapped_id, id);
-                    }
-                    if let (Some(source), Some(target)) = (
-                        uuid(record, "owner_scope_id"),
-                        uuid(&mapped, "owner_scope_id"),
-                    ) && source != target
-                        && plan.remap_object(source) == target
-                    {
-                        context.copy_origins.insert(target, source);
-                    }
+                if parent.is_none() {
+                    note_copy(&mut context, plan, record, &mapped)?;
                 }
                 codec.validate(&mapped)?;
                 to_load.push(mapped);
@@ -298,6 +313,67 @@ impl ImportRun<'_> {
             self.changed = true;
         }
         item_count(processed)
+    }
+
+    /// Bước sau mọi lô mô-đun: nạp liên kết cho bản ghi đã nhận trong việc này. Đọc lại biên
+    /// nhận trong kho để gồm cả bản ghi của lượt bị ngắt. Không thêm gì thì không ghi biên nhận,
+    /// vì `take_incoming` mà kho không đổi là bằng chứng nhập sai (`ImportProof::finish`).
+    pub(super) fn links(
+        &mut self,
+        tx: &Transaction<'_>,
+        codecs: &RestoreCodecRegistry<'_>,
+        now: UtcMs,
+    ) -> Result<u32, AppError> {
+        let plan = self
+            .reconciliation
+            .as_ref()
+            .ok_or_else(|| conflict("Missing import reconciliation"))?;
+        let mut receipts = None;
+        let mut count = 0;
+        for (name, records) in &self.source.module_records {
+            let codec = codecs
+                .get(name)
+                .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
+            let Some(key) = codec.links_receipt_key() else {
+                continue;
+            };
+            let receipts = match &mut receipts {
+                Some(receipts) => receipts,
+                empty => empty.insert(committed_items(tx, self.staged.job_id)?),
+            };
+            if receipts.contains_key(key) {
+                continue;
+            }
+            let mut context = ImportLoadContext {
+                kept_docs: self.kept_docs.clone(),
+                remapped: Some(Remapped { plan, codecs }),
+                ..Default::default()
+            };
+            let mut accepted = Vec::new();
+            for record in records {
+                let id = require_uuid(record, "id")?;
+                let kind = text(record, "kind")?;
+                let mapped = plan.remap_module(record, codec);
+                context.module_records.push(mapped.clone());
+                if receipts
+                    .get(&plan.module_receipt_key(name, kind, id))
+                    .is_some_and(ItemReceipt::changed)
+                {
+                    if plan.child_parent(kind, id).is_none() {
+                        note_copy(&mut context, plan, record, &mapped)?;
+                    }
+                    accepted.push(mapped);
+                }
+            }
+            if accepted.is_empty() || codec.load_links(tx, &accepted, Some(&context))? == 0 {
+                continue;
+            }
+            receipt_item(tx, self.staged.job_id, key, "take_incoming", None, None)?;
+            signal_index(tx, now)?;
+            self.changed = true;
+            count += 1;
+        }
+        Ok(count)
     }
 
     fn standalone_module_action(
