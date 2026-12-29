@@ -37,13 +37,22 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-27 | 🟠 | Ghi ý, tìm lại, dùng ý | Trang Ý tưởng không gắn được ý vào nháp rời ở Thư viện | TL nhận: P-F12 |
 | MD-28 | 🟠 | Ghi ý, tìm lại, dùng ý | Ghi ý nhanh chỉ có trong Soạn thảo; ở Wiki, Timeline phải bấm 7 lần | TL nhận: P-F11 |
 | MD-29 | 🟡 | Ghi ý, tìm lại, dùng ý | Ô «Vòng đời» luôn mờ ở Truyện mới, câu báo không chỉ chỗ bật | TL nhận: P-F11 Phần 2, P-E61 |
-| MD-30 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đang viết không gọi thẳng được một hồ sơ; gõ «@ông sáu» bị báo «Không có kết quả khớp» dù hồ sơ có thật | mở |
-| MD-31 | 🟠 | Hồ sơ nhân vật, nơi chốn | Dòng tóm tắt hiện ở danh sách, trang hồ sơ và thẻ, nhưng không lệnh nào ghi được | mở |
-| MD-32 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ chỉ có sẵn hai trường; Tính cách, Giọng nói, Ngoại hình… phải tự tạo lại ở mỗi Truyện | mở |
-| MD-33 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ Dùng chung không đưa vào Truyện được; chọn nhầm nơi chứa thì không sửa được; lõi có sẵn, chưa phiếu nào nối | mở |
-| MD-34 | 🟠 | Hồ sơ nhân vật, nơi chốn | Tìm hồ sơ chỉ theo tên, không theo nội dung đã ghi (TK-02); chưa có phiếu | mở |
-| MD-35 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ không gắn thẻ được, chỉ lọc được theo loại; chưa có phiếu | mở, sau câu 2, lượt 2212 |
-| MD-36 | 🟠 | Hồ sơ nhân vật, nơi chốn | Chi tiết trong hồ sơ không ghi được là lấy từ Chương, đoạn nào; chưa có phiếu | mở |
+| MD-30 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đang viết không gọi thẳng được một hồ sơ; gõ «@ông sáu» bị báo «Không có kết quả khớp» dù hồ sơ có thật | TL nhận: P-F15 |
+| MD-31 | 🟠 | Hồ sơ nhân vật, nơi chốn | Dòng tóm tắt hiện ở danh sách, trang hồ sơ và thẻ, nhưng không lệnh nào ghi được | TL nhận: P-K18, màn ở P-E31 |
+| MD-32 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ chỉ có sẵn hai trường; Tính cách, Giọng nói, Ngoại hình… phải tự tạo lại ở mỗi Truyện | TL nhận: P-K18, màn ở P-E31 |
+| MD-33 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ Dùng chung không đưa vào Truyện được; chọn nhầm nơi chứa thì không sửa được; lõi có sẵn, chưa phiếu nào nối | TL nhận: P-F16 |
+| MD-34 | 🟠 | Hồ sơ nhân vật, nơi chốn | Tìm hồ sơ chỉ theo tên, không theo nội dung đã ghi (TK-02); chưa có phiếu | TL nhận: P-K19 |
+| MD-35 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ không gắn thẻ được, chỉ lọc được theo loại; chưa có phiếu | TL nhận: P-F17 |
+| MD-36 | 🟠 | Hồ sơ nhân vật, nơi chốn | Chi tiết trong hồ sơ không ghi được là lấy từ Chương, đoạn nào; chưa có phiếu | TL nhận: P-K20 |
+| MD-37 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên một tiếng ở đầu câu bị coi là mơ hồ: 6 trong 8 chỗ «Hạnh» ở Chương mẫu; đề xuất mặc định là bỏ | mở |
+| MD-38 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên trùng từ thường (Mai, Sáu): mỗi «ngày mai» có gạch chấm và một lượt hỏi, Chương nào cũng hỏi lại | mở |
+| MD-39 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Mục Kiểm tra đếm «ngày mai» là nhân vật Mai («Mai × 4»); nên sửa ở P-E27 trước khi có người nhận | mở |
+| MD-40 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Xác nhận tên xong vẫn không xem được hồ sơ ở Chương nào; Có mặt, Được nhắc chưa phiếu nào nhận | mở |
+| MD-41 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Thay hết tên nhân vật trong bài thì mọi liên kết mất, Hoàn tác không lấy lại; đổi tên kèm thay chữ chưa có phiếu | mở |
+| MD-42 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa có hồ sơ không được gợi ý; chưa lập hồ sơ nào thì Duyệt Wiki trống dù Chương đủ nhân vật | mở |
+| MD-43 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Không biết Chương nào chưa duyệt Wiki hay đã sửa sau khi duyệt; việc «Cần duyệt Wiki sau Chương» không ai tạo | mở |
+| MD-44 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Ghi nhầm cả lượt duyệt thì phải gỡ từng chỗ; A7 đòi hoàn tác một bước | mở |
+| MD-45 | 🟡 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa xác nhận thì không xem được hồ sơ ngay tại chữ | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -60,5 +69,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 29/12 2012 | Bản đầu có chia và gộp Chương không | Có chia tại con trỏ; gộp để sau | Có chia tại con trỏ, gộp để sau, 29/12 22:00: P-A99, P-F05 Phần 2 |
 | 29/12 2112 | Truyện mới có bật sẵn «Duyệt nhanh, vòng đời» của Ý tưởng không | Có, ở cả ba cách viết | Có, ở cả ba cách viết, 29/12 22:00: P-F11 Phần 2 |
 | 29/12 2112 | Có nút «Viết từ ý này» trong bản đầu không | Có, tạo nháp có sẵn nội dung ý và gắn ý vào đó | Có, 29/12 22:00: P-F12 Phần 2 |
-| 29/12 2212 | Khi chưa bật «Dữ kiện theo mốc», nhóm «Tình trạng tại mốc» có đổi thành «Tình trạng» không | Có | chưa |
-| 29/12 2212 | Thẻ của hồ sơ Wiki có vào bản đầu không | Có, chỉ gắn và lọc | chưa |
+| 29/12 2212 | Khi chưa bật «Dữ kiện theo mốc», nhóm «Tình trạng tại mốc» có đổi thành «Tình trạng» không | Có | Có, 29/12 23:05: P-F15 ca 11, P-E31 |
+| 29/12 2212 | Thẻ của hồ sơ Wiki có vào bản đầu không | Có, chỉ gắn và lọc | Có, chỉ gắn và lọc, 29/12 23:05: P-F17 |
+| 29/12 2315 | Một lần bấm có nhận mọi chỗ khớp chắc của một hồ sơ trong một Chương không | Có, mỗi hồ sơ một nút, chỉ chỗ khớp chắc, chỉ Chương đang mở | chưa |
+| 29/12 2315 | «Có mặt», «Được nhắc» theo Chương, cảnh có vào bản đầu không | Chưa; bản đầu chỉ có «Nhắc tới ở Chương nào» từ tên đã xác nhận, phần kia ghi vào đợt 6 | chưa |
