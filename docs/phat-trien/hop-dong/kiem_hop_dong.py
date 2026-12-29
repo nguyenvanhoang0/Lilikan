@@ -11,7 +11,7 @@ Ca kiểm
   HD-SO    json/*.schema.json: mọi trường integer có minimum và maximum trong ±(2^53 - 1); cận nhận, vượt cận bị từ chối;
            kiểu integer chặt: dạng 1.0 bị từ chối, bản giả (HD-GIA) phải viết số nguyên dạng chính tắc (không -0)
   HD-THAM  truy vấn tham chiếu trên dữ liệu mẫu của DDL v0 cho ra đúng bản giả (trừ phương thức cần lõi: narrative order
-           theo vị trí chữ, quy đổi lịch)
+           theo vị trí chữ, quy đổi lịch, ai giữ điều gì của Mệnh đề)
 Bản giả là đầu vào của bên đọc khi bên cung cấp chưa làm xong; lõi thật phải trả đúng các ca này trên dữ liệu mẫu.
 """
 import glob, json, os, re, sqlite3, sys, tempfile, tomllib, uuid
@@ -411,7 +411,80 @@ def moc_states_query(db, context_id, attribute_code, value, from_chapter_id, fro
     return {'hits': hits, 'unresolved': unresolved}
 
 
+# Mệnh đề (P-M92). answers_at là cả bộ luật của P-M67 nên không tính lại ở đây; bộ thử Rust so với bên thật.
+def _prop_chapter(db, ctx, chapter, scene):
+    """Chương hiện hành: Chương đang chứa cảnh, không có thì Chương đã lưu (P-M64)."""
+    return (_chuong_cua_canh(db, ctx, scene) if scene else None) or chapter
+
+
+def _prop_answers(db, ctx, pid):
+    return db.execute('SELECT answer_id, answer_text, is_final, answer_profile_id FROM prop_answers a WHERE context_id = ?1 AND proposition_id = ?2 '
+                      'AND answer_version = (SELECT max(answer_version) FROM prop_answers WHERE context_id = ?1 AND proposition_id = ?2 '
+                      'AND answer_id = a.answer_id) ORDER BY created_utc_ms, answer_id', (ctx, pid)).fetchall()
+
+
+def _prop_turns(db, ctx, pid):
+    return db.execute("SELECT turn_id, chapter_id, scene_id FROM prop_turns WHERE context_id = ? AND proposition_id = ? AND hidden = 0 "
+                      "AND orphan_code = 'none'", (ctx, pid)).fetchall()
+
+
+def prop_propositions_get(db, context_id, ids):
+    ctx, out, missing = B(context_id), [], []
+    for i in dict.fromkeys(ids):
+        pid = B(i)
+        r = db.execute('SELECT p.question, p.status, p.start_chapter_id, p.start_scene_id, o.lifecycle FROM prop_propositions p '
+                       'JOIN objects o ON o.object_id = p.proposition_id WHERE p.context_id = ? AND p.proposition_id = ? '
+                       "AND o.presence = 'present' AND o.lifecycle <> 'purged_stub'", (ctx, pid)).fetchone()
+        if not r:
+            missing.append(i)
+            continue
+        start_kind = 'chapter' if r[3] is None else 'scene' if _chuong_cua_canh(db, ctx, r[3]) else 'unplaced'
+        out.append({'id': i, 'question': r[0], 'status': r[1], 'start_kind': start_kind,
+                    'start': {'chapter_id': U(_prop_chapter(db, ctx, r[2], r[3])), 'scene_id': U(r[3])},
+                    'answers': [{'answer_id': U(a), 'text': t, 'is_final': bool(f), 'profile_id': U(p)} for a, t, f, p in _prop_answers(db, ctx, pid)],
+                    'participants': [{'profile_id': U(s), 'role': v} for s, v in db.execute(
+                        'SELECT subject_id, role_code FROM prop_participants WHERE context_id = ? AND proposition_id = ? '
+                        'ORDER BY subject_id, role_code', (ctx, pid))],
+                    'turn_count': len(_prop_turns(db, ctx, pid)), 'lifecycle': r[4]})
+    return {'propositions': out, 'missing': missing}
+
+
+def prop_propositions_query(db, context_id, text, profile_id, status, from_chapter_id, to_chapter_id, after, limit):
+    ctx, subject = B(context_id), B(wiki_resolve(db, profile_id)) if profile_id else None
+    order = [c for (c,) in db.execute('SELECT chapter_id FROM chapter_placements WHERE context_id = ? ORDER BY sort_key, chapter_id', (ctx,))]
+    first = order.index(B(from_chapter_id)) if from_chapter_id else 0
+    last = order.index(B(to_chapter_id)) if to_chapter_id else len(order) - 1
+    keep = lambda s: bo_dau.giu_dau(s).lower()  # noqa: E731
+    hits = []
+    for pid, question, created in db.execute(
+            'SELECT p.proposition_id, p.question, p.created_utc_ms FROM prop_propositions p JOIN objects o ON o.object_id = p.proposition_id '
+            "WHERE p.context_id = ?1 AND o.lifecycle = 'active' AND o.presence = 'present' AND (?2 IS NULL OR p.status = ?2) "
+            'ORDER BY p.created_utc_ms, p.proposition_id', (ctx, status)).fetchall():
+        if after and [created, U(pid)] <= json.loads(after):
+            continue
+        answers, turns = _prop_answers(db, ctx, pid), _prop_turns(db, ctx, pid)
+        if subject:
+            people = {s for (s,) in db.execute('SELECT subject_id FROM prop_participants WHERE context_id = ? AND proposition_id = ?', (ctx, pid))}
+            people |= {a[3] for a in answers} | {s for turn in turns for (s,) in db.execute('SELECT subject_id FROM prop_turn_people WHERE turn_id = ?', (turn[0],))}
+            if subject not in people:
+                continue
+        if (from_chapter_id or to_chapter_id) and not any(_prop_chapter(db, ctx, c, s) in order[first:last + 1] for _, c, s in turns):
+            continue
+        matches = []
+        if text is not None:
+            needle = text.strip()
+            matches = [{'field': f, 'answer_id': a, 'text': t, 'exact': keep(needle) in keep(t)}
+                    for f, a, t in [('question', None, question)] + [('answer', U(a[0]), a[1]) for a in answers] if bo_dau.bo_dau(needle) in bo_dau.bo_dau(t)]
+            if not matches:
+                continue
+        hits.append((created, {'id': U(pid), 'question': question, 'matches': matches}))
+    page = hits[:limit]
+    next_cursor = json.dumps([page[-1][0], page[-1][1]['id']], separators=(',', ':')) if len(hits) > limit else None
+    return {'hits': [h for _, h in page], 'next': next_cursor}
+
+
 THAM_CHIEU = {
+    ('prop', 'propositions_get'): prop_propositions_get, ('prop', 'propositions_query'): prop_propositions_query,
     ('rel', 'relations_of'): rel_relations_of, ('rel', 'relation_get'): rel_relation_get, ('rel', 'types_list'): rel_types_list,
     ('moc', 'state_at'): moc_state_at, ('moc', 'fact_history'): moc_fact_history, ('moc', 'states_query'): moc_states_query,
     ('wiki', 'profile_get'): wiki_profile_get, ('wiki', 'find_by_name'): wiki_find_by_name,
@@ -465,6 +538,41 @@ def kiem_moc(kq, db):
         globals()['tl_narrative_units'], globals()['_moc_ban_ghi'] = goc
 
 
+def check_prop(kq, db):
+    """Ca của propositions_get, propositions_query mà dữ liệu mẫu (một mệnh đề, một phiên bản đáp án) không thử được (P-M92)."""
+    context, chapter, merged, hanh, letter = (f'00000000-0000-0000-0000-0000000000{x}' for x in ('11', '13', '22', '21', '2a'))
+    ferry, answer = (f'00000000-0000-0000-0000-0000000003{x}' for x in ('01', '02'))
+
+    def query(**k):
+        r = prop_propositions_query(db, context, **({'text': None, 'profile_id': None, 'status': None, 'from_chapter_id': None,
+                                                      'to_chapter_id': None, 'after': None, 'limit': 24} | k))
+        return [h['id'] for h in r['hits']], r['next']
+    try:
+        db.execute('SAVEPOINT prop')
+        db.execute('PRAGMA defer_foreign_keys = ON')
+        db.execute("INSERT INTO objects (object_id, kind, owner_part, owner_scope_id, created_utc_ms, updated_utc_ms) "
+                   "SELECT ?, kind, owner_part, owner_scope_id, 2, 2 FROM objects WHERE object_id = ?", (B(ferry), B(letter)))
+        db.execute("INSERT INTO prop_propositions (context_id, proposition_id, question, start_chapter_id, created_utc_ms) "
+                   "VALUES (?, ?, 'Ai chèo đò?', ?, 2)", (B(context), B(ferry), B(chapter)))
+        for version, text in ((1, 'Người đưa lá thư'), (2, 'Hạnh')):
+            db.execute("INSERT INTO prop_answers (context_id, proposition_id, answer_id, answer_version, answer_text, created_utc_ms, answer_profile_id, "
+                       "answer_profile_kind) VALUES (?, ?, ?, ?, ?, 2, ?, 'wiki_profile')", (B(context), B(ferry), B(answer), version, text, B(hanh)))
+        kq.kiem(query(text='la thu')[0] == [letter], 'HD-PROP chữ của phiên bản đáp án cũ không khớp')
+        kq.kiem([a['text'] for a in prop_propositions_get(db, context, [ferry])['propositions'][0]['answers']] == ['Hạnh'], 'HD-PROP thẻ chỉ có phiên bản hiện hành')
+        page, cursor = query(limit=1)
+        kq.kiem((page, query(limit=1, after=cursor)) == ([letter], ([ferry], None)), 'HD-PROP cùng giờ tạo thì con trỏ phân biệt theo ID')
+        kq.kiem(query(from_chapter_id=chapter)[0] == [letter], 'HD-PROP khoảng Chương cần có lượt')
+        db.execute('DELETE FROM wiki_redirects WHERE from_profile_id = ?', (B(merged),))
+        db.execute('INSERT INTO wiki_redirects VALUES (?, ?, randomblob(16))', (B(merged), B(hanh)))
+        kq.kiem(query(profile_id=merged)[0] == query(profile_id=hanh)[0] == [ferry], 'HD-PROP ID đã gộp đi theo chuyển hướng')
+        db.execute("UPDATE prop_turns SET hidden = 1")
+        kq.kiem(query(from_chapter_id=chapter)[0] == [] and prop_propositions_get(db, context, [letter])['propositions'][0]['turn_count'] == 0,
+                'HD-PROP lượt ẩn không tính')
+    finally:
+        db.execute('ROLLBACK TO prop')
+        db.execute('RELEASE prop')
+
+
 def main():
     kq = KQ()
     dm = tomllib.load(open(os.path.join(SQL, 'danh_muc_ma.toml'), 'rb'))
@@ -494,7 +602,7 @@ def main():
         hd = d['hop_dong']
         ten_hd = f"{hd['ma']}.v{hd['phien_ban']}"
         kq.kiem(hd['chu'] in phan, f'HD-DOC {ten_hd} chủ')
-        tien_to = {'wiki': 'wiki.', 'timeline': 'tl.', 'lich': 'cal.', 'rel': 'rel.', 'moc': 'moc.'}[hd['ma']]
+        tien_to = {'wiki': 'wiki.', 'timeline': 'tl.', 'lich': 'cal.', 'rel': 'rel.', 'moc': 'moc.', 'prop': 'prop.'}[hd['ma']]
         for sk in hd['su_kien']:
             kq.kiem(sk in dm['event_kind'] and sk.startswith(tien_to), f'HD-DOC {ten_hd} sự kiện {sk}')
         sch = json.load(open(os.path.join(GOC, 'json', f'{ten_hd}.schema.json'), encoding='utf-8'))
@@ -543,6 +651,7 @@ def main():
         kq.kiem(da_co == set(d['phuong_thuc']), f'HD-GIA {ten_hd} mọi phương thức có ít nhất một ca')
 
     kiem_moc(kq, db)
+    check_prop(kq, db)
 
     print(f'Đạt {kq.dat} · Lỗi {len(kq.loi)}')
     for l in kq.loi:

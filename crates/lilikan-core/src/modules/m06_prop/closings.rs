@@ -398,6 +398,65 @@ fn board_at(
     board(tx, ctx, id, &map.order, &limits)
 }
 
+/// Vị trí cuối còn tính khi bên đọc hỏi ở một chỗ kể (P-M92). Trống cả hai là cuối truyện.
+/// Khác [`ClosingMap::locate`]: hỏi được chỉ bằng cảnh, và lỗi nêu trường của yêu cầu đọc.
+fn asked_position(
+    tx: &Transaction,
+    map: &ClosingMap,
+    story: StoryId,
+    start: (Option<ChapterId>, Option<Uuid>),
+    (chapter, scene): (Option<ChapterId>, Option<Uuid>),
+) -> Result<Option<Position>, AppError> {
+    if scene.is_some() && map.order.scenes.is_none() {
+        return Err(AppError::new("module.off").with_detail("tl.lin"));
+    }
+    if let Some(chapter) = chapter {
+        chapter_in_story(tx, story, chapter, "chapter_id")?;
+    }
+    let (at, field) = match (chapter, scene) {
+        (None, None) => return Ok(None),
+        (Some(chapter), None) => (chapter, "chapter_id"),
+        (_, Some(scene)) => {
+            active(tx, story, scene, "tl_scene", "scene_id")?;
+            let (current, _) = map
+                .order
+                .placed(Some(scene))
+                .filter(|(current, _)| chapter.is_none_or(|chapter| chapter == *current))
+                .ok_or_else(|| invalid("scene_id"))?;
+            (current, "scene_id")
+        }
+    };
+    map.limit(Some(at), scene)
+        .filter(|limit| {
+            map.order
+                .position(start.0, start.1)
+                .is_none_or(|start| start <= *limit)
+        })
+        .map(Some)
+        .ok_or_else(|| invalid(field))
+}
+
+/// Bảng tới chỗ sớm hơn giữa chỗ hỏi và chỗ đóng của chính mệnh đề. Không dùng [`board_at`],
+/// hàm đó cố ý bỏ qua chỗ đóng để gợi ý đóng lại.
+pub(super) fn board_until<'a>(
+    tx: &Transaction<'a>,
+    timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
+    story: StoryId,
+    (ctx, id): (ContextId, Uuid),
+    at: (Option<ChapterId>, Option<Uuid>),
+) -> Result<Board, AppError> {
+    let start = start_of(tx, ctx, id)?;
+    let map = ClosingMap::load(tx, timeline, ctx)?;
+    let mut limits = map.limits(tx, ctx)?;
+    if let Some(asked) = asked_position(tx, &map, story, start, at)? {
+        limits
+            .entry(id)
+            .and_modify(|closed| *closed = asked.min(*closed))
+            .or_insert(asked);
+    }
+    board(tx, ctx, id, &map.order, &limits)
+}
+
 /// Gợi ý đóng tại một chỗ, không ghi gì. Đọc được cả khi tắt Mệnh đề hay mệnh đề đã Lưu trữ.
 /// Chỗ không có thật hoặc trước điểm bắt đầu trả `input.invalid`, trường `at`. Timeline tắt mà
 /// đưa cảnh khác cảnh đang lưu trả `module.off`. Thiếu mệnh đề trả `notfound.object`.

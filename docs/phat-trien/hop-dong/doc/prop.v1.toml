@@ -1,0 +1,61 @@
+# Hợp đồng đọc Mệnh đề v1 · bên cung cấp m06_prop (P-M92)
+# Bên đọc: n5 (TK-07, P-T07), mục «Ai biết gì» của hồ sơ, lớp Người biết của Wiki × Timeline
+# Mọi phương thức chạy trong giao dịch của bên gọi. ID hồ sơ trả ra là ID hiện hành sau gộp.
+# Ngữ cảnh không thuộc một Truyện: input.invalid, trường context_id.
+
+[hop_dong]
+ma = "prop"
+phien_ban = 1
+chu = "m06_prop"
+su_kien = []
+khi_tat = "contract.provider_off khi wiki.prop hoặc wiki.prof tắt ở Truyện; bên đọc ẩn phần mệnh đề, dữ liệu giữ. Timeline tắt thì vẫn đọc được, chỗ kể trả theo Chương"
+
+[phuong_thuc.propositions_get]
+mo_ta = """
+Thẻ mệnh đề theo danh sách ID, kể cả mệnh đề ở Lưu trữ. ID trùng trả một lần, theo thứ tự gặp đầu. ID không có trong ngữ cảnh nằm ở missing.
+start_kind: chapter là bắt đầu ở Chương; scene là bắt đầu ở một cảnh đang có chỗ kể, chapter_id là Chương hiện hành của cảnh; unplaced là cảnh bắt đầu chưa thuộc Chương nào, chapter_id là Chương đã lưu, trống khi chưa lưu. Tập mã còn tăng (P-K03 thêm before_story): bên đọc gặp mã lạ thì coi như chưa có chỗ kể, không báo lỗi.
+Timeline tắt: scene_id trống, start_kind là chapter; mệnh đề chỉ lưu cảnh, không lưu Chương thì là unplaced.
+answers là phiên bản hiện hành theo giờ tạo rồi answer_id; profile_id là hồ sơ mà đáp án lấy tên. participants xếp theo profile_id rồi role; role theo [m06.prop] participant_role.
+turn_count đếm lượt của mệnh đề đang bật và không mất cảnh, cùng tập với bộ lọc khoảng Chương của propositions_query.
+"""
+tham_so = { context_id = "Id", ids = "Id[] (1–500)" }
+ket_qua = "PropositionsGetResult"
+nguon = [
+    "prop_propositions.proposition_id", "prop_propositions.question", "prop_propositions.status", "prop_propositions.start_chapter_id", "prop_propositions.start_scene_id",
+    "prop_answers.answer_id", "prop_answers.answer_version", "prop_answers.answer_text", "prop_answers.is_final", "prop_answers.answer_profile_id", "prop_answers.created_utc_ms",
+    "prop_participants.subject_id", "prop_participants.role_code", "prop_turns.hidden", "prop_turns.orphan_code",
+    "objects.lifecycle", "objects.presence", "chapter_placements.sort_key",
+]
+
+[phuong_thuc.propositions_query]
+mo_ta = """
+Tìm mệnh đề đang dùng, các điều kiện cùng phải đúng. Xếp theo giờ tạo rồi ID; next là con trỏ của mệnh đề cuối trang, trống khi hết; after sai dạng thì input.invalid.
+text: cắt khoảng trắng hai đầu, so bằng bo_dau phiên bản 1 ở cả hai vế rồi tìm chuỗi con trong câu hỏi và chữ của đáp án hiện hành. Không còn chữ nào thì input.invalid. matches nêu mọi chỗ khớp, câu hỏi trước rồi tới đáp án; exact là khớp cả dấu, không phân biệt hoa thường. Không đưa text thì matches trống.
+profile_id khớp người tham gia, người trong lượt đang bật của mệnh đề, hoặc hồ sơ của đáp án hiện hành; ID đã gộp đi theo chuyển hướng.
+Khoảng Chương tính cả hai đầu, khớp khi mệnh đề có lượt đang bật, không mất cảnh, ở Chương hiện hành trong khoảng. Thiếu một đầu thì khoảng mở về phía đó. to_chapter_id đứng trước from_chapter_id theo thứ tự kể: input.invalid, trường to_chapter_id. Chương ở Lưu trữ hoặc không có trong ngữ cảnh: notfound.object.
+"""
+tham_so = { context_id = "Id", text = "string?", profile_id = "Id?", status = "open | closed | null", from_chapter_id = "Id?", to_chapter_id = "Id?", after = "string?", limit = "int (1–500)" }
+ket_qua = "PropositionPage"
+nguon = [
+    "prop_propositions.proposition_id", "prop_propositions.question", "prop_propositions.status", "prop_propositions.created_utc_ms",
+    "prop_answers.answer_id", "prop_answers.answer_version", "prop_answers.answer_text", "prop_answers.answer_profile_id",
+    "prop_participants.subject_id", "prop_turns.chapter_id", "prop_turns.scene_id", "prop_turns.hidden", "prop_turns.orphan_code", "prop_turn_people.subject_id",
+    "objects.lifecycle", "objects.presence", "chapter_placements.sort_key", "wiki_redirects.to_profile_id",
+]
+
+[phuong_thuc.answers_at]
+mo_ta = """
+Mỗi người biết có câu hỏi đang giữ điều gì, tính tới hết chỗ kể được hỏi: người tham gia theo ID, người xuất hiện thêm theo lượt, cuối cùng là Độc giả (profile_id trống). Người chưa biết có câu hỏi thì KHÔNG CÓ DÒNG. Chưa có lượt nào thì vẫn trả người tham gia và Độc giả, nhãn unknown.
+Chỗ kể: trống cả hai là cuối truyện; chỉ có chapter_id thì tới hết Chương; có scene_id thì tới hết cảnh; có cả hai thì cảnh phải thuộc Chương. Mệnh đề đã đóng: lấy chỗ sớm hơn giữa chỗ hỏi và chỗ đóng; chỗ đóng không còn vị trí thì không cắt.
+Chỗ không có vị trí, hoặc trước điểm bắt đầu của mệnh đề: input.invalid, nêu chapter_id hoặc scene_id. Timeline tắt mà có scene_id: module.off, detail tl.lin. Không có mệnh đề trong ngữ cảnh: notfound.object.
+label theo thứ tự ưu tiên của Bất biến 11, P-M67; là kết quả tính, không lưu nên không có trong danh_muc_ma.toml:
+unknown chưa rõ; doubt_right, doubt_wrong, doubt_undetermined nghi đúng, nghi sai, nghi khi chưa có đáp án cuối; undetermined giữ một điều khi chưa có đáp án cuối; right_for_wrong_reason đúng nhờ căn cứ sai; partial chỉ biết đáp án nào không phải; known biết; hard_wrong tin sai cứng; wrong tin sai.
+held: none chưa giữ điều gì; answer giữ một đáp án, answer_id và negated (không phải đáp án đó) có giá trị; truth giữ sự thật, là người chứng kiến. held khác answer thì answer_id và negated trống.
+"""
+tham_so = { context_id = "Id", proposition_id = "Id", chapter_id = "Id?", scene_id = "Id?" }
+ket_qua = "AnswerAt[]"
+nguon = [
+    "prop_participants.subject_id", "prop_answers.is_final", "prop_turns.turn_kind", "prop_turns.chapter_id", "prop_turns.scene_id", "prop_turns.sort",
+    "prop_turns.leans_answer_id", "prop_turns.answer_negated", "prop_turns.implied_proposition_id", "prop_turns.implied_answer_id", "prop_turns.hidden", "prop_turns.orphan_code",
+    "prop_turn_people.subject_id", "prop_turn_people.role_code", "prop_turn_people.reaction_code", "prop_closings.chapter_id", "prop_closings.scene_id",
+]
