@@ -118,6 +118,8 @@ impl RestoreCodec for WikiPackageCodec {
                 ("attributes[].refs[].target_scope_id", "story"),
                 ("redirects[].from_profile_id", PROFILE_KIND),
                 ("redirects[].merge_id", MERGE),
+                ("placements[].context_id", "context"),
+                ("placements[].volume_id", "volume"),
             ],
             _ => &[],
         }

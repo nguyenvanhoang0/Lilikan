@@ -2,9 +2,9 @@
 use super::super::ImportCopyRestriction;
 use super::{
     AppError, BTreeMap, BTreeSet, Connection, ImportLocalState, ImportRows, OBJECTS,
-    Reconciliation, Uuid, read_object, uuid,
+    Reconciliation, Uuid, read_object, require_uuid, text, uuid,
 };
-use crate::common::error::FieldError;
+use crate::{common::error::FieldError, foundation::n1_vault::package::RestoreCodec};
 use serde_json::Value;
 
 // Bộ đọc đã kiểm mỗi lượt có đúng một gốc. Tra theo ID lượt, không dựa vào thứ tự dòng.
@@ -27,6 +27,24 @@ pub(super) fn archive_children(rows: &[Value]) -> BTreeMap<Uuid, Vec<Uuid>> {
         }
     }
     groups
+}
+
+/// Thêm các Doc mà codec khai bản ghi này sở hữu.
+pub(super) fn owned_docs<'a>(
+    codec: &dyn RestoreCodec,
+    row: &'a Value,
+    owned: &mut Vec<(&'a str, Uuid, Uuid)>,
+) -> Result<(), AppError> {
+    for path in codec.owned_documents(row) {
+        super::super::reference_path::visit(row, path, &mut |leaf: &Value| {
+            // Trường trống là bản ghi chưa có nội dung. ID hỏng đã bị bước kiểm gói từ chối.
+            if let Some(doc) = leaf.as_str().and_then(|id| Uuid::parse_str(id).ok()) {
+                owned.push((text(row, "kind")?, require_uuid(row, "id")?, doc));
+            }
+            Ok::<_, AppError>(())
+        })?;
+    }
+    Ok(())
 }
 
 // Các lựa chọn trực tiếp hoặc gián tiếp làm phát sinh bản sao của đối tượng.

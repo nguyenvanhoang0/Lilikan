@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói của Truyện có mệnh đề; lệnh Mệnh đề 8C-7 (dự kiến); điểm kết thúc và «Nền» 8C-3b (dự kiến, thêm cột vào codec này).
 - **Bản sửa của** Không có. Hàng 8C-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Viết theo lệnh chủ dự án 26/12 23:13. Hiện chỉ cần một mệnh đề là sao lưu Truyện báo lỗi thiếu codec `m06_prop`. App chưa có lệnh ghi mệnh đề nên chưa ai gặp; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #947 và báo cáo 27/12 08:30, chủ dự án đồng ý 28/12 07:37: đổi ID lượt qua P-A75, đáp án có ở cả hai bên, nguồn giờ, ca 20, 21. TL 29/12: thêm bảng `prop_closings` của [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) theo báo cáo duyệt PR #1039. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 4, 10. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). Ca nhập gói rồi xét lại nhận từ P-A84 theo mô phỏng [#1105](https://github.com/nguyenvanhoang0/Lilikan/pull/1105). [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 4 (TL 29/12).
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #947 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #947 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M41](P-M41-menh-de-luot.md), [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md), [P-M70](P-M70-luot-menh-de-mat-canh.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** 8C-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -107,18 +107,18 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: mẫu JSON, cách làm ca 13, 14, 16)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Chụp, kiểm, nạp, thay tại chỗ
-- [ ] Đăng ký ở adapter; bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ theo lam-tu-dong.md mục 4; phiếu ghi: phiên đầu chỉ nộp kế hoạch: mẫu JSON, cách làm ca 13, 14, 16)
+- [x] Ca đỏ theo Bảng ca
+- [x] Chụp, kiểm, nạp, thay tại chỗ
+- [x] Đăng ký ở adapter; bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Gộp hồ sơ có mệnh đề; sao lưu, phục hồi: danh sách cần xem lại giữ đúng loại ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md); chưa gộp thì bên gộp sau thêm ca).
-- [ ] Nhập gói có lượt mất cảnh vào Truyện đã đổi mạch kể: hàm xét lại của [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đưa lượt về đúng chỗ, gọi lần hai không ghi.
-- [ ] Mọi ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1, không gọi thẳng codec.
-- [ ] Bộ thử codec của M1, M2, M4, M9, M10 đạt, không sửa kỳ vọng.
-- [ ] Số câu SQL lúc chụp không theo số mệnh đề; ghi số đo sao lưu, phục hồi của 500 mệnh đề, 5.000 lượt ở Bàn giao.
+- [x] Nhập gói có lượt mất cảnh vào Truyện đã đổi mạch kể: hàm xét lại của [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đưa lượt về đúng chỗ, gọi lần hai không ghi.
+- [x] Mọi ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1, không gọi thẳng codec.
+- [x] Bộ thử codec của M1, M2, M4, M9, M10 đạt, không sửa kỳ vọng.
+- [x] Số câu SQL lúc chụp không theo số mệnh đề; ghi số đo sao lưu, phục hồi của 500 mệnh đề, 5.000 lượt ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -127,4 +127,15 @@ Lệnh Tauri Mệnh đề (8C-7), giao diện (8C-8); `prop_endpoints`; «Nền�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** đủ 24 ca, qua đường chụp, dựng kho và nhập thật của N1. Đã đọc 20/20. Bộ thử ở `crates/lilikan-core/tests/proposition_package/` vì kho thử phải ghép M2, M4, M6; ca đăng ký ở `src-tauri/src/backup/tests.rs`.
+- **Cách làm:** `package/record.rs` là bản ghi và phép kiểm, `package/storage.rs` đọc và ghi. Cảnh, hồ sơ là đối tượng `{"id"}`, ngoài gói thì `{"outside_id","external"}`. Lượt của bản sao lấy ID bằng `copied_turn`; nạp, hậu kiểm và `remap_log` dùng chung hàm này.
+- **Khác lời phiếu:** thêm trường `archived` vào bản ghi, vì lúc nhập N1 ghi lượt Lưu trữ sau codec; trường này chỉ quyết định việc Cần xử lý, không đem so. Các cột `*_kind` không ghi vào gói (luôn là `tl_scene`, `wiki_profile`), giá trị lạ thì chụp báo lỗi.
+- **Ca đỏ:** mã cũ đỏ mọi ca vì thiếu codec, nên từng ca 3, 5, 7, 12, 13, 14, 16, 18, 20, 21, 23, 24 được kiểm bằng cách phá đúng dòng liên quan rồi khôi phục.
+- **Số đo** (release, 4 nhân, 500 mệnh đề, 5.000 lượt): sao lưu 178–206 ms, phục hồi 622–630 ms; Truyện không có mệnh đề là 38 ms và 292–313 ms. Số câu SQL lúc chụp ở 1 và 41 mệnh đề bằng nhau.
+- **Còn mở:**
+  - P-K12 chưa gộp: bên gộp sau thêm ca «danh sách cần xem lại».
+  - P-A84 chưa gộp: ca xét lại gọi thẳng `PropositionPlaces::recalculate`.
+  - Nhật ký gộp ghi trước phiếu này không có ID mệnh đề của lượt, nên bản sao không mang phần M6; hoàn tác ở Truyện gốc không đổi.
+  - Ca 13 không ghi hàng nào của M6, nhưng các lô N1 đã chạy trước M6 trong cùng lần nhập thì đã ghi.
+- **Câu hỏi cho TL:** Sao chép riêng một mệnh đề mà mệnh đề khác đang ngụ ý thì N1 báo `conflict.state` nêu mệnh đề kia, trừ khi chọn Giữ bản máy cho nó. Đọc mã thì màn xem trước có thể không liệt kê mệnh đề kia (chưa thử). Có cần phiếu N1 không?
+- **Tiêu hao:** một phiên; phần bộ thử do một tác tử phụ viết. Ngữ cảnh ước quá mốc 150k do phần đọc lớn; không đo được % hạn mức.

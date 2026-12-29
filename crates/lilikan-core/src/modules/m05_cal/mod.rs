@@ -305,6 +305,8 @@ mod reader;
 pub use reader::CalendarReader;
 mod origins;
 pub use origins::{StoryOrigins, set_story_origins};
+mod package;
+pub use package::CalendarPackageCodec;
 mod removal;
 pub use removal::{
     CalendarRemovalPreview, preview_calendar_removal, remove_calendar, restore_calendar,

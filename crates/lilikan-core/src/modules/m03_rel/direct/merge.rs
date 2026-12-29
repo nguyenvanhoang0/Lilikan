@@ -1,16 +1,19 @@
 //! M3 chuyển đầu trước, rồi kiểm trên đồ thị cuối cùng, không phụ thuộc wiki.rel.
 use super::*;
 use crate::contracts::profile_merge::{
-    MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate,
+    MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem, ReviewKind,
 };
 use crate::modules::m03_rel::skills::can_learn;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Đọc nhãn hồ sơ qua Wiki ngay trong giao dịch của bên gọi.
 pub struct RelationMerge<'a>(pub &'a dyn for<'db> WikiProvider<Transaction<'db>>);
+
+/// Xếp theo ID, không gom theo loại.
+type Reviews = BTreeMap<Uuid, ReviewKind>;
 
 #[derive(Serialize, Deserialize)]
 struct Change {
@@ -228,7 +231,7 @@ fn move_row(tx: &Transaction, sql: &str, id: Uuid, from: Uuid, to: Uuid) -> Resu
 fn merge_holdings(
     tx: &Transaction,
     op: &ProfileMerge,
-    review: &mut BTreeSet<Uuid>,
+    review: &mut Reviews,
 ) -> Result<Vec<HoldingImage>, AppError> {
     let ids = tx.prepare(
         "SELECT holding_id FROM rel_rank_holdings WHERE holder_id=? AND holder_kind='wiki_profile'
@@ -239,7 +242,7 @@ fn merge_holdings(
         if move_row(tx, MOVE_HOLDING, id, op.source, op.destination)? {
             moved.push(holding_image(tx, id)?);
         } else {
-            review.insert(id);
+            review.insert(id, ReviewKind::RankHolding);
         }
     }
     Ok(moved)
@@ -261,7 +264,7 @@ fn merge_learned(
     op: &ProfileMerge,
     ids: Vec<Uuid>,
     types: &[String],
-    review: &mut BTreeSet<Uuid>,
+    review: &mut Reviews,
 ) -> Result<Vec<LearnedImage>, AppError> {
     let allowed = can_learn(types);
     let mut moved = Vec::new();
@@ -269,7 +272,7 @@ fn merge_learned(
         if allowed && move_row(tx, MOVE_LEARNED, id, op.source, op.destination)? {
             moved.push(learned_image(tx, id)?);
         } else {
-            review.insert(id);
+            review.insert(id, ReviewKind::SkillLearned);
         }
     }
     Ok(moved)
@@ -290,7 +293,7 @@ impl ProfileMergeHook for RelationMerge<'_> {
                 Ok((uuid(row, 0)?, uuid(row, 1)?, row.get::<_, bool>(2)?))
             })?
             .collect::<Result<Vec<_>, _>>()?;
-        let mut review = BTreeSet::new();
+        let mut review = Reviews::new();
         let holdings = merge_holdings(tx, op, &mut review)?;
         let learned = learned_ids(tx, op.source)?;
         let types = if keys.is_empty() && learned.is_empty() {
@@ -373,7 +376,7 @@ impl ProfileMergeHook for RelationMerge<'_> {
                 Ok(None) if !mismatch => continue,
                 Err(e) if e.code != "input.invalid" => return Err(e),
                 _ => {
-                    review.insert(r.id);
+                    review.insert(r.id, ReviewKind::Relation);
                 }
             }
         }
@@ -393,8 +396,32 @@ impl ProfileMergeHook for RelationMerge<'_> {
         Ok(MergePart {
             duplicates,
             log,
-            needs_review: review.into_iter().collect(),
+            needs_review: review
+                .into_iter()
+                .map(|(id, kind)| ReviewItem { kind, id })
+                .collect(),
         })
+    }
+    fn review_kind(&self, tx: &Transaction, id: Uuid) -> Result<Option<ReviewKind>, AppError> {
+        for (kind, sql) in [
+            (
+                ReviewKind::Relation,
+                "SELECT 1 FROM rel_relations WHERE relation_id=?",
+            ),
+            (
+                ReviewKind::RankHolding,
+                "SELECT 1 FROM rel_rank_holdings WHERE holding_id=?",
+            ),
+            (
+                ReviewKind::SkillLearned,
+                "SELECT 1 FROM rel_skill_learned WHERE learn_id=?",
+            ),
+        ] {
+            if tx.prepare(sql)?.exists([id.as_bytes()])? {
+                return Ok(Some(kind));
+            }
+        }
+        Ok(None)
     }
     fn undo(&self, tx: &Transaction, op: &ProfileMerge, log: &Value) -> Result<(), AppError> {
         let MergeLog {

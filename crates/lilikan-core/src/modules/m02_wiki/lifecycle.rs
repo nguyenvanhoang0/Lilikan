@@ -1,6 +1,6 @@
 //! Gộp đích `ref` của Wiki và hoàn tác theo các vị trí đã ghi bền.
 
-use crate::contracts::profile_merge::{ProfileMerge, ProfileMergeHook};
+use crate::contracts::profile_merge::{ProfileMerge, ProfileMergeHook, ReviewItem, ReviewKind};
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -36,10 +36,18 @@ pub(super) struct MovedLinks {
     #[serde(default)]
     order: Vec<String>,
     #[serde(default)]
-    needs_review: Vec<Uuid>,
+    needs_review: Vec<LoggedReview>,
     wiki_attribute_refs: Vec<(Uuid, i64)>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     replaced_attribute: Option<Uuid>,
+}
+
+/// Nhật ký trước P-K12 chỉ ghi ID. Dạng đó chỉ để đọc, lượt gộp mới luôn ghi kèm loại.
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+enum LoggedReview {
+    Item(ReviewItem),
+    Id(Uuid),
 }
 
 struct MergeLog {
@@ -66,11 +74,38 @@ pub fn merge_profiles(
 #[derive(Debug, PartialEq, Eq)]
 pub struct MergeOutcome {
     pub merge_id: Uuid,
-    pub needs_review: Vec<Uuid>,
+    pub needs_review: Vec<ReviewItem>,
 }
 
 fn decode(raw: &str) -> Result<MovedLinks, AppError> {
     serde_json::from_str(raw).map_err(|e| AppError::new("db.integrity").with_detail(e.to_string()))
+}
+
+/// M2 không đọc bảng của mô-đun khác, nên hỏi từng chủ về các ID chưa có loại.
+fn name_reviews(
+    tx: &Transaction<'_>,
+    logged: Vec<LoggedReview>,
+    hooks: &[&dyn ProfileMergeHook],
+) -> Result<Vec<ReviewItem>, AppError> {
+    let mut items = Vec::with_capacity(logged.len());
+    for entry in logged {
+        let id = match entry {
+            LoggedReview::Item(item) => {
+                items.push(item);
+                continue;
+            }
+            LoggedReview::Id(id) => id,
+        };
+        let mut kind = ReviewKind::Unknown;
+        for hook in hooks {
+            if let Some(found) = hook.review_kind(tx, id)? {
+                kind = found;
+                break;
+            }
+        }
+        items.push(ReviewItem { kind, id });
+    }
+    Ok(items)
 }
 
 /// Gộp trong một giao dịch. Lỗi điểm nối hủy cả thay đổi tham chiếu và Lưu trữ.
@@ -94,7 +129,11 @@ pub fn merge_profiles_with_hooks(
             {
                 return Ok(MergeOutcome {
                     merge_id,
-                    needs_review: decode(&previous.moved_links)?.needs_review,
+                    needs_review: name_reviews(
+                        tx,
+                        decode(&previous.moved_links)?.needs_review,
+                        hooks,
+                    )?,
                 });
             }
             return Err(state_conflict("Merge operation already used"));
@@ -167,12 +206,16 @@ pub fn merge_profiles_with_hooks(
                 }
             }
             let mut seen = std::collections::BTreeSet::new();
-            needs_review.retain(|id| seen.insert(*id));
+            needs_review.retain(|item: &ReviewItem| seen.insert(item.id));
         }
         let moved_links = serde_json::to_string(&MovedLinks {
             parts,
             order,
-            needs_review: needs_review.clone(),
+            needs_review: needs_review
+                .iter()
+                .copied()
+                .map(LoggedReview::Item)
+                .collect(),
             wiki_attribute_refs: positions,
             replaced_attribute: None,
         })
