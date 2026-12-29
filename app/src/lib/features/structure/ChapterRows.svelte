@@ -1,4 +1,4 @@
-<!-- Các dòng Chương của một Quyển: nhãn, menu ⋯, chuột phải và kéo thả (phiếu P-B79; A21 `.chr2`).
+<!-- Các dòng Chương của một Quyển hay ngoài Quyển: nhãn, menu ⋯, chuột phải và kéo thả (phiếu P-B79, P-F06; A21 `.chr2`).
      Kéo bằng sự kiện con trỏ vì Tauri giữ kéo thả HTML5 của cửa sổ cho việc thả tệp. -->
 <script lang="ts">
   import type { Snippet } from "svelte";
@@ -9,6 +9,7 @@
   import type { MenuItem } from "../../ui/overlay/menu";
   import { chapterLabel, wordsText, savedText } from "./labels";
   import type { ChapterNumbers } from "./renumber";
+  import { dropSpot, type ChapterEntry, type DropSpot } from "./story-order";
   import StageButton from "./StageButton.svelte";
   import { currentStage, outdatedRevision, type Stage } from "./stages";
   import type { ChapterKind, StructureChapter } from "./structure";
@@ -18,36 +19,42 @@
   interface Props {
     // Tên danh sách, đã qua t().
     label: string;
-    chapters: readonly StructureChapter[];
+    entries: readonly ChapterEntry<StructureChapter>[];
     numbers: ChapterNumbers;
     kinds: readonly ChapterKind[];
     pubEnabled: boolean;
     readOnly: boolean;
+    // Dòng phụ của lệnh mờ: vì chỉ đọc, và vì đã ở đầu hay cuối.
+    lockReason: string;
+    edgeReasons?: { start: string; end: string } | undefined;
+    // Dòng chữ đứng trên mỗi nhóm. Không truyền thì không ghi.
+    groupText?: ((after: StructureChapter | null) => string) | undefined;
     // Ô tên thay cho chữ thường, ví dụ liên kết kèm bút sửa.
     name?: Snippet<[StructureChapter]> | undefined;
     onopen: (chapter: StructureChapter) => void;
     // Không truyền thì menu không có «Mở ở khung Phụ».
     onopenaside?: ((chapter: StructureChapter) => void) | undefined;
     onmove: (chapter: StructureChapter) => void;
-    // Đặt `chapter` trước hoặc sau `other`; nơi dùng mở xem trước. Không truyền thì không có Lên, Xuống và kéo thả.
-    onorder?:
-      | ((
-          chapter: StructureChapter,
-          side: Side,
-          other: StructureChapter,
-        ) => void)
-      | undefined;
+    // Đặt `chapter` trước hoặc sau `other`; nơi dùng mở xem trước.
+    onorder: (
+      chapter: StructureChapter,
+      side: Side,
+      other: StructureChapter,
+    ) => void;
     // Không truyền thì không có nút nhãn.
     onstage?: ((chapter: StructureChapter, stage: Stage) => void) | undefined;
   }
 
   let {
     label,
-    chapters,
+    entries,
     numbers,
     kinds,
     pubEnabled,
     readOnly,
+    lockReason,
+    edgeReasons,
+    groupText,
     name,
     onopen,
     onopenaside,
@@ -67,10 +74,21 @@
     y: number;
     started: boolean;
   } | null>(null);
-  // Chèn trước dòng thứ `drop`; bằng số dòng là sau dòng cuối. `null` là không có chỗ thả.
-  let drop = $state<number | null>(null);
+  // `null` là không có chỗ thả.
+  let drop = $state.raw<DropSpot | null>(null);
 
-  const showWords = $derived(chapters.some((item) => item.word_count !== null));
+  const showWords = $derived(
+    entries.some((item) => !item.between && item.chapter.word_count !== null),
+  );
+  // Vạch chèn của chỗ «sau dòng trên» vẽ ở mép trên dòng kề dưới, trừ khi dòng đó thuộc nhóm khác hay không có.
+  const mark = $derived.by(() => {
+    if (!drop) return null;
+    const below = drop.index + 1;
+    if (drop.side === "before") return { index: drop.index, end: false };
+    return below < entries.length && !entries[below]?.group
+      ? { index: below, end: false }
+      : { index: drop.index, end: true };
+  });
 
   const nameOf = (chapter: StructureChapter) =>
     chapterLabel(kinds, chapter, numbers.get(chapter.chapter_id) ?? null);
@@ -90,10 +108,21 @@
 
   // Theo mã: danh sách có thể vừa đọc lại trong lúc menu đang mở.
   const indexOf = (chapter: StructureChapter | undefined) =>
-    chapters.findIndex((item) => item.chapter_id === chapter?.chapter_id);
+    entries.findIndex(
+      (item) => item.chapter.chapter_id === chapter?.chapter_id,
+    );
 
-  function commands(index: number): MenuItem[] {
-    const unopenable = chapters[index]?.doc_id === null;
+  // Lệnh mờ kèm lý do khi có.
+  const greyed = (reason: string | undefined) => ({
+    disabled: true,
+    ...(reason === undefined ? {} : { detail: reason }),
+  });
+
+  function commands(
+    entry: ChapterEntry<StructureChapter> | undefined,
+  ): MenuItem[] {
+    const unopenable = entry?.chapter.doc_id === null;
+    const locked = readOnly ? greyed(lockReason) : {};
     return [
       { id: "open", label: t("structure.row.open"), disabled: unopenable },
       ...(onopenaside
@@ -108,44 +137,40 @@
       {
         id: "move",
         label: t("structure.row.move"),
-        disabled: readOnly,
         separatorBefore: true,
+        ...locked,
       },
-      ...(onorder
-        ? [
-            {
-              id: "up",
-              label: t("structure.row.up"),
-              disabled: readOnly || index <= 0,
-            },
-            {
-              id: "down",
-              label: t("structure.row.down"),
-              disabled: readOnly || index < 0 || index === chapters.length - 1,
-            },
-          ]
-        : []),
+      {
+        id: "up",
+        label: t("structure.row.up"),
+        ...(entry?.previous ? {} : greyed(edgeReasons?.start)),
+        ...locked,
+      },
+      {
+        id: "down",
+        label: t("structure.row.down"),
+        ...(entry?.next ? {} : greyed(edgeReasons?.end)),
+        ...locked,
+      },
     ];
   }
 
   function run(command: string, chapter: StructureChapter): void {
-    const index = indexOf(chapter);
-    if (index < 0) return;
-    const previous = chapters[index - 1];
-    const next = chapters[index + 1];
+    const entry = entries[indexOf(chapter)];
+    if (!entry) return;
+    const { previous, next } = entry;
     if (command === "open") onopen(chapter);
     else if (command === "open_aside") onopenaside?.(chapter);
     else if (command === "move") onmove(chapter);
-    else if (command === "up" && previous)
-      onorder?.(chapter, "before", previous);
-    else if (command === "down" && next) onorder?.(chapter, "after", next);
+    else if (command === "up" && previous) onorder(chapter, "before", previous);
+    else if (command === "down" && next) onorder(chapter, "after", next);
   }
 
   function rowOf(target: EventTarget | null): StructureChapter | undefined {
     const row =
       target instanceof Element ? target.closest("[data-chapter]") : null;
     const id = row?.getAttribute("data-chapter");
-    return chapters.find((item) => item.chapter_id === id);
+    return entries.find((item) => item.chapter.chapter_id === id)?.chapter;
   }
 
   // Chạy trước `ContextMenu`: biết menu thuộc dòng nào, và đưa focus vào ⋯ của dòng để đóng menu có chỗ về.
@@ -173,24 +198,25 @@
   }
 
   function rows(): HTMLElement[] {
-    return [...(list?.querySelectorAll<HTMLElement>("[data-chapter]") ?? [])];
+    return [
+      ...(list?.querySelectorAll<HTMLElement>(
+        "[data-chapter], [data-between]",
+      ) ?? []),
+    ];
   }
 
-  function dropIndex(x: number, y: number, index: number): number | null {
+  function dropAt(x: number, y: number, index: number): DropSpot | null {
     const box = list?.getBoundingClientRect();
     if (!box) return null;
     if (x < box.left || x > box.right || y < box.top || y > box.bottom)
       return null;
-    const at = rows().filter((row) => {
-      const { top, height } = row.getBoundingClientRect();
-      return top + height / 2 < y;
-    }).length;
-    // Ngay trước hoặc ngay sau chính nó là chỗ cũ.
-    return at === index || at === index + 1 ? null : at;
+    const boxes = rows().map((row) => row.getBoundingClientRect());
+    const at = boxes.filter(({ top, height }) => top + height / 2 < y).length;
+    return dropSpot(entries, index, at, y > (boxes[at - 1]?.bottom ?? 0));
   }
 
   function onpointerdown(event: PointerEvent, index: number): void {
-    if (readOnly || !onorder || event.button !== 0) return;
+    if (readOnly || event.button !== 0) return;
     if ((event.target as Element).closest("a, button, input, [role=menu]"))
       return;
     drag = {
@@ -208,26 +234,25 @@
       list?.setPointerCapture(event.pointerId);
       drag = { ...drag, started: true };
     }
-    drop = dropIndex(event.clientX, event.clientY, drag.index);
+    drop = dropAt(event.clientX, event.clientY, drag.index);
     // Kéo tới mép thì cuộn để thấy dòng kề chỗ thả.
     if (drop === null) return;
     const all = rows();
-    all[drop - 1]?.scrollIntoView({ block: "nearest" });
-    all[drop]?.scrollIntoView({ block: "nearest" });
+    const other = drop.side === "before" ? drop.index - 1 : drop.index + 1;
+    all[other]?.scrollIntoView({ block: "nearest" });
+    all[drop.index]?.scrollIntoView({ block: "nearest" });
   }
 
   function onpointerup(event: PointerEvent): void {
     if (drag?.pointer !== event.pointerId) return;
-    const chapter = chapters[drag.index];
-    const at = drag.started ? drop : null;
+    const chapter = entries[drag.index]?.chapter;
+    const spot = drag.started ? drop : null;
     stopDrag();
-    if (!chapter || at === null) return;
-    const above = chapters[at - 1];
-    const first = chapters[0];
+    const other = spot && entries[spot.index]?.chapter;
+    if (!chapter || !spot || !other) return;
     // Hộp mở từ kéo thả: focus vào dòng trước để Hủy có chỗ về.
     focusChapter(chapter.chapter_id);
-    if (above) onorder?.(chapter, "after", above);
-    else if (first) onorder?.(chapter, "before", first);
+    onorder(chapter, spot.side, other);
   }
 
   function stopDrag(): void {
@@ -241,22 +266,22 @@
     stopDrag();
   }
 
-  function dropText(at: number): string {
-    const above = chapters[at - 1];
-    const first = chapters[0];
-    if (above) return t("structure.drop.after", { chapter: fullName(above) });
-    return first
-      ? t("structure.drop.before", { chapter: fullName(first) })
+  function dropText({ index, side }: DropSpot): string {
+    const other = entries[index]?.chapter;
+    return other
+      ? t(`structure.drop.${side}`, { chapter: fullName(other) })
       : "";
   }
 </script>
 
 <svelte:window {onkeydown} {onpointerup} onpointercancel={stopDrag} />
 
-{#snippet insertion(at: number, end: boolean)}
-  <span class="insertion" class:end data-insertion>
-    <span>{dropText(at)}</span>
-  </span>
+{#snippet insertion(index: number)}
+  {#if drop && mark?.index === index}
+    <span class="insertion" class:end={mark.end} data-insertion>
+      <span>{dropText(drop)}</span>
+    </span>
+  {/if}
 {/snippet}
 
 <ul
@@ -267,75 +292,91 @@
   onkeydowncapture={beforeContextMenu}
   {onpointermove}
 >
-  {#each chapters as chapter, index (chapter.chapter_id)}
+  {#each entries as entry, index (entry.chapter.chapter_id)}
+    {@const { chapter } = entry}
     {@const outdated = outdatedRevision(chapter)}
     {@const number = numbers.get(chapter.chapter_id) ?? null}
-    <li
-      data-chapter={chapter.chapter_id}
-      class:held={drag?.started && drag.index === index}
-      class:fixed={readOnly || !onorder}
-      onpointerdown={(event) => onpointerdown(event, index)}
-    >
-      {#if drop === index}{@render insertion(index, false)}{/if}
-      <span class="number">{number ?? "–"}</span>
-      <span class="name">
-        {#if name}{@render name(chapter)}{:else}<b>{chapter.title}</b>{/if}
-        {#if chapter.note || outdated}
-          <small>
-            {chapter.note}
-            {#if outdated}
-              {@const latest = chapter.revisions.at(-1)}
-              {chapter.note ? "· " : ""}{t(
-                outdated.saved_utc_ms === null || !latest
-                  ? "structure.row.outdated_older"
-                  : "structure.row.outdated",
-                {
-                  stage: t(`structure.stage.${currentStage(chapter)}`),
-                  marked: savedText(outdated),
-                  latest: latest ? savedText(latest) : "",
-                },
-              )}
-            {/if}
-          </small>
-        {/if}
-      </span>
-      {#if onstage}
-        <span data-stage>
-          <StageButton
-            {chapter}
-            name={nameOf(chapter)}
-            {pubEnabled}
-            readOnly={readOnly || chapter.doc_id === null}
-            onselect={(stage: Stage) => onstage(chapter, stage)}
-          />
-        </span>
-      {/if}
-      {#if showWords}
-        <span class="words">
-          {chapter.word_count === null ? "" : wordsText(chapter.word_count)}
-        </span>
-      {/if}
-      <span data-more>
-        <MenuButton
-          items={commands(index)}
-          label={t("structure.row.menu", { chapter: fullName(chapter) })}
-          onselect={(id: string) => run(id, chapter)}
+    {#if groupText && entry.group}
+      <li class="group" data-group>{groupText(entry.group.after)}</li>
+    {/if}
+    {#if entry.between}
+      <li class="between fixed" data-between>
+        {@render insertion(index)}
+        <span class="number">{number ?? "–"}</span>
+        <button
+          type="button"
+          disabled={chapter.doc_id === null}
+          onclick={() => onopen(chapter)}
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6 12h.01M12 12h.01M18 12h.01" />
-          </svg>
-        </MenuButton>
-      </span>
-      {#if index === chapters.length - 1 && drop === chapters.length}
-        {@render insertion(chapters.length, true)}
-      {/if}
-    </li>
+          {chapter.title}
+        </button>
+        <small>{t("structure.row.between")}</small>
+      </li>
+    {:else}
+      <li
+        data-chapter={chapter.chapter_id}
+        class:held={drag?.started && drag.index === index}
+        class:fixed={readOnly}
+        onpointerdown={(event) => onpointerdown(event, index)}
+      >
+        {@render insertion(index)}
+        <span class="number">{number ?? "–"}</span>
+        <span class="name">
+          {#if name}{@render name(chapter)}{:else}<b>{chapter.title}</b>{/if}
+          {#if chapter.note || outdated}
+            <small>
+              {chapter.note}
+              {#if outdated}
+                {@const latest = chapter.revisions.at(-1)}
+                {chapter.note ? "· " : ""}{t(
+                  outdated.saved_utc_ms === null || !latest
+                    ? "structure.row.outdated_older"
+                    : "structure.row.outdated",
+                  {
+                    stage: t(`structure.stage.${currentStage(chapter)}`),
+                    marked: savedText(outdated),
+                    latest: latest ? savedText(latest) : "",
+                  },
+                )}
+              {/if}
+            </small>
+          {/if}
+        </span>
+        {#if onstage}
+          <span data-stage>
+            <StageButton
+              {chapter}
+              name={nameOf(chapter)}
+              {pubEnabled}
+              readOnly={readOnly || chapter.doc_id === null}
+              onselect={(stage: Stage) => onstage(chapter, stage)}
+            />
+          </span>
+        {/if}
+        {#if showWords}
+          <span class="words">
+            {chapter.word_count === null ? "" : wordsText(chapter.word_count)}
+          </span>
+        {/if}
+        <span data-more>
+          <MenuButton
+            items={commands(entry)}
+            label={t("structure.row.menu", { chapter: fullName(chapter) })}
+            onselect={(id: string) => run(id, chapter)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 12h.01M12 12h.01M18 12h.01" />
+            </svg>
+          </MenuButton>
+        </span>
+      </li>
+    {/if}
   {/each}
 </ul>
 
 <ContextMenu
   target={list}
-  items={commands(indexOf(contextRow))}
+  items={commands(entries[indexOf(contextRow)])}
   label={contextRow
     ? t("structure.row.menu", { chapter: fullName(contextRow) })
     : label}
@@ -375,6 +416,56 @@
 
   .fixed {
     cursor: default;
+  }
+
+  /* Dòng chữ của nhóm không phải một Chương: thấp hơn dòng thường, không sáng khi rê chuột. */
+  .group {
+    min-block-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    cursor: default;
+  }
+
+  .group:hover {
+    background: none;
+  }
+
+  .between .number {
+    background: none;
+    font-weight: var(--font-weight-regular);
+  }
+
+  .between,
+  .between button {
+    color: var(--color-text-muted);
+  }
+
+  .between button {
+    justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+
+  .between button:disabled {
+    cursor: default;
+  }
+
+  .between button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+
+  .between small {
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
   }
 
   .dragging,
