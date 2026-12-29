@@ -41,16 +41,26 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-31 | 🟡 | Trang Quyển | Tên Chương 16 px gạch chân, dòng cao 53 px; thiết kế 13,5 px và 46 px | TL nhận: P-E91 |
 | HD-32 | 🟡 | Trang Quyển | Chỉ chữ tên mở được Chương, bấm chỗ khác trên dòng không có gì | TL nhận: P-E91 |
 | HD-33 | 🟡 | Trang Quyển | Lỗi đọc trang: bấm «Thử lại» xong focus rơi về `body`; trang Truyện cũng vậy | TL nhận: P-E91 |
-| HD-34 | 🟠 | Soạn thảo: vùng viết | Bấm chỗ trống trên trang giấy thì mất con trỏ, chữ gõ sau đó không vào bài; chưa có phiếu | mở |
-| HD-35 | 🟠 | Soạn thảo: vùng viết | Khung viền 2 px bao quanh chữ suốt lúc viết | mở |
-| HD-36 | 🟠 | Soạn thảo: vùng viết | Viết ở cuối Chương dài: dòng đang gõ cách mép dưới 5 px | mở |
-| HD-37 | 🟠 | Soạn thảo: vùng viết | Một khung thì không có trang giấy: mặt trắng tràn 1.159 px, không viền, không nền bàn | mở |
-| HD-38 | 🟠 | Soạn thảo: vùng viết | Kho chỉ đọc: câu «ở khung này» sai chỗ, nút mờ không nêu lý do | mở |
-| HD-39 | 🟠 | Soạn thảo: vùng viết | Gạch chân, danh sách, trích dẫn, liên kết, menu «Thêm» mới chỉ có issue #383, chưa có phiếu | mở |
-| HD-40 | 🟠 | Soạn thảo: vùng viết | Thanh nổi và chuột phải không có lệnh định dạng; chưa có phiếu | mở |
-| HD-41 | 🟠 | Soạn thảo: vùng viết | Menu ⋯ của tài liệu thiếu lệnh quản lý; bản thảo cũng ghi «Thao tác Chương» | mở |
-| HD-42 | 🟠 | Soạn thảo: vùng viết | F6 bỏ qua thanh điều hướng, cột công cụ, thanh trạng thái | mở |
-| HD-43 | 🟡 | Soạn thảo: vùng viết | Mở Tìm từ chữ đang bôi: thanh nổi «Tạo cảnh…» vẫn che bài | mở |
-| HD-44 | 🟡 | Soạn thảo: vùng viết | Tiêu đề trong bài và đầu giấy lệch độ đậm, khoảng cách | mở |
-| HD-45 | 🟡 | Soạn thảo: vùng viết | Viền «Kiểu đoạn» và ô Tìm dùng màu đường kẻ, không dùng màu viền điều khiển | mở |
-| HD-46 | 🟡 | Soạn thảo: vùng viết | «← Thư viện» 16 px, to hơn tên Chương 15 px | mở |
+| HD-34 | 🟠 | Soạn thảo: vùng viết | Bấm chỗ trống trên trang giấy thì mất con trỏ, chữ gõ sau đó không vào bài; chưa có phiếu | TL nhận: P-F01 |
+| HD-35 | 🟠 | Soạn thảo: vùng viết | Khung viền 2 px bao quanh chữ suốt lúc viết | TL nhận: P-F01 |
+| HD-36 | 🟠 | Soạn thảo: vùng viết | Viết ở cuối Chương dài: dòng đang gõ cách mép dưới 5 px | TL nhận: P-F01 |
+| HD-37 | 🟠 | Soạn thảo: vùng viết | Một khung thì không có trang giấy: mặt trắng tràn 1.159 px, không viền, không nền bàn | TL nhận: P-F02 |
+| HD-38 | 🟠 | Soạn thảo: vùng viết | Kho chỉ đọc: câu «ở khung này» sai chỗ, nút mờ không nêu lý do | TL nhận: P-F03 |
+| HD-39 | 🟠 | Soạn thảo: vùng viết | Gạch chân, danh sách, trích dẫn, liên kết, menu «Thêm» mới chỉ có issue #383, chưa có phiếu | TL nhận: P-F07 |
+| HD-40 | 🟠 | Soạn thảo: vùng viết | Thanh nổi và chuột phải không có lệnh định dạng; chưa có phiếu | TL nhận: P-F04 |
+| HD-41 | 🟠 | Soạn thảo: vùng viết | Menu ⋯ của tài liệu thiếu lệnh quản lý; bản thảo cũng ghi «Thao tác Chương» | TL nhận: P-F05, P-F03 |
+| HD-42 | 🟠 | Soạn thảo: vùng viết | F6 bỏ qua thanh điều hướng, cột công cụ, thanh trạng thái | TL nhận: P-F03 |
+| HD-43 | 🟡 | Soạn thảo: vùng viết | Mở Tìm từ chữ đang bôi: thanh nổi «Tạo cảnh…» vẫn che bài | TL nhận: P-F03 |
+| HD-44 | 🟡 | Soạn thảo: vùng viết | Tiêu đề trong bài và đầu giấy lệch độ đậm, khoảng cách | TL nhận: P-F02 |
+| HD-45 | 🟡 | Soạn thảo: vùng viết | Viền «Kiểu đoạn» và ô Tìm dùng màu đường kẻ, không dùng màu viền điều khiển | TL nhận: P-F03 |
+| HD-46 | 🟡 | Soạn thảo: vùng viết | «← Thư viện» 16 px, to hơn tên Chương 15 px | TL nhận: P-F03 |
+| HD-47 | 🟠 | Soạn thảo: tab và khung | Chọn bố cục ở cửa sổ hẹp: màn không đổi, không nói vì sao | mở |
+| HD-48 | 🟠 | Soạn thảo: tab và khung | Đóng bản chính xong chỉ còn ô trống không nút, không có «Viết tiếp» | mở |
+| HD-49 | 🟠 | Soạn thảo: tab và khung | Đổi bố cục hay kéo khe: khung bên tự cuộn 77 px, mất tên bài | mở |
+| HD-50 | 🟠 | Soạn thảo: tab và khung | Liền khung mất khi mở lại app, không có trong Cài đặt | mở |
+| HD-51 | 🟠 | Soạn thảo: tab và khung | Menu ＋ không có Tìm kiếm, Cài đặt (A1.2 #99); chưa có phiếu | mở |
+| HD-52 | 🟠 | Soạn thảo: tab và khung | ⇥ và «Tách cửa sổ» luôn mờ, không nêu lý do; chưa có phiếu | mở |
+| HD-53 | 🟡 | Soạn thảo: tab và khung | Tab mới nào cũng tên «Tab mới», danh sách tab thừa không phân biệt được | mở |
+| HD-54 | 🟡 | Soạn thảo: tab và khung | Khe kéo, viền ô trống, nút «Mở Chương…» nhạt: 1,28 đến 1,62 thay vì 3 : 1 | mở |
+| HD-55 | 🟡 | Soạn thảo: tab và khung | Khung bên lỗi mở: «Thử lại» xong focus về `body` | mở |
+| HD-56 | 🟡 | Soạn thảo: tab và khung | Chú giải của tab và nút Bố cục không ghi phím | mở |
