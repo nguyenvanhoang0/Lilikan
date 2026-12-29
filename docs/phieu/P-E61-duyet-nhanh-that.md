@@ -45,6 +45,10 @@ Tối đến, ở trang Ý tưởng tác giả bấm «Duyệt nhanh» với b�
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; 1.000 ý.
 - **Ngoài miền:** gắn thẻ ngay trên thẻ duyệt; duyệt cạnh bản văn.
 
+## Việc thêm khi viết lại
+
+- Tính năng duyệt ý tắt thì ẩn cả ô «Vòng đời» lẫn câu báo, không để một ô mờ ở mọi ý (MD-29, [đối chiếu 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md)). Chủ dự án chọn bật sẵn thì mục này tự hết.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Nghiệm thu
