@@ -2,6 +2,7 @@
 // thành phần khác nhau, và chữ phải còn khi cả ba đã gỡ.
 import { untrack } from "svelte";
 import type { AppCommands } from "../../bridge/app-commands";
+import type { LibraryId } from "../../types/gen/LibraryId";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { DocHome, StudioContext } from "../../workspace/studio-context";
 import { IdeaCapture, libraryOf } from "./capture.svelte";
@@ -82,7 +83,7 @@ export class PlaceWatch {
       const library = await libraryOf(this.#api);
       const enabled = await this.#api.features.isEnabled(
         story === null
-          ? { kind: "library", id: library as never }
+          ? { kind: "library", id: library as LibraryId }
           : { kind: "story", id: story },
         "idea.quick",
       );

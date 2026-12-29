@@ -665,16 +665,6 @@
       chapterMeta?.chapter_id !== undefined,
   );
   const docMenuItems = $derived<MenuItem[]>([
-    // Tính năng tắt, kho chỉ đọc hay không khung nào sửa được thì không có lệnh này (phiếu P-E29).
-    ...(canQuickIdea
-      ? [
-          {
-            id: "quick_idea",
-            label: t("idea_capture.quick.title"),
-            shortcut: t("idea_capture.quick.shortcut"),
-          },
-        ]
-      : []),
     {
       id: "copy_markdown",
       label: t("studio.menu.copy_markdown"),
@@ -717,6 +707,17 @@
             ...(place.story_id !== null
               ? { heading: t("studio.menu.heading.draft") }
               : {}),
+          },
+        ]
+      : []),
+    // Tính năng tắt, kho chỉ đọc hay không khung nào sửa được thì không có lệnh này (phiếu P-E29).
+    ...(canQuickIdea
+      ? [
+          {
+            id: "quick_idea",
+            label: t("idea_capture.quick.title"),
+            separatorBefore: true,
+            shortcut: t("idea_capture.quick.shortcut"),
           },
         ]
       : []),
