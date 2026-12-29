@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** ⋯ › Lịch… của tab Timeline; phiếu nối lệnh lịch về sau.
 - **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1028](https://github.com/nguyenvanhoang0/Lilikan/pull/1028). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Nửa đầu của hàng 8B-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); nửa sau là [P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md).
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1028 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1028 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-M46](P-M46-lich-hu-cau-co-ban.md) đã gộp); **Mở khóa** nối màn Lịch (dự kiến)
 
 ## Mục lục đọc
@@ -61,22 +61,22 @@ A25 mục 1 (khung «Bộ lịch của Truyện») là khung trang; A16 mục 1�
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
-- [ ] Bảy việc sửa đều có Hoàn tác; ba loại lỗi nhập hiện đúng ô, trình đọc màn hình đọc được.
-- [ ] «Đêm trước khi đi» (phút 397.320): ngày 24 giờ đọc «ngày 11 tháng 10 năm 1, 22:00»; ngày 20 giờ đọc «ngày 8 tháng 12 năm 1, 02:00»; dòng thời gian thế giới không đổi.
-- [ ] Gregory, năm 300 ngày: lỗi hiện dưới ô năm và ở bảng tháng.
-- [ ] «Chỉ đếm ngày»: không có ô số nào bấm được mà lõi không nhận.
-- [ ] Bốn mẫu hiện đúng tên bậc của `templates.json`.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
-- [ ] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
+- [x] Bảy việc sửa đều có Hoàn tác; ba loại lỗi nhập hiện đúng ô, trình đọc màn hình đọc được.
+- [x] «Đêm trước khi đi» (phút 397.320): ngày 24 giờ đọc «ngày 11 tháng 10 năm 1, 22:00»; ngày 20 giờ đọc «ngày 8 tháng 12 năm 1, 02:00»; dòng thời gian thế giới không đổi.
+- [x] Gregory, năm 300 ngày: lỗi hiện dưới ô năm và ở bảng tháng.
+- [x] «Chỉ đếm ngày»: không có ô số nào bấm được mà lõi không nhận.
+- [x] Bốn mẫu hiện đúng tên bậc của `templates.json`.
+- [x] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
+- [x] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR, không commit; Bàn giao có mục «Chỗ lệch bản sao».
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
@@ -87,4 +87,29 @@ Nâng cao, khu vực, nơi dùng, sự kiện lặp (đợt sau, xem [Kế hoạ
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Trạng thái:** đã sửa vòng 1, chờ duyệt vòng 2, PR #1040. Đã đọc 10/10, bước sửa 6/6. Đọc thêm: #1028, `templates.json`, `scene-forms/` (khuôn).
+- **Đã làm:** `#/p/calendar`, `?case=greg`, `?state=`. `calendar.ts` giữ kiểu, việc sửa và phép kiểm chép từ `edit.rs`; `CalendarPage` nhận dữ liệu và hàm qua props, `onedit` trả `FieldError[]` như lõi.
+- **Số đọc:** chạy `from_world_min` của lõi bằng bộ thử tạm, bảy vị trí, bảy lịch.
+- **Sửa vòng 1:** bộ thử ghi sẵn dữ liệu bốn mẫu, không đọc `crates/`. Chữ bị từ chối còn nguyên khi sửa chỗ khác, câu lỗi tính lại theo lịch mới; áp cho cả ô neo. Vị trí có giây đọc như không có. Năm số lẻ còn nhuận thì vẫn hiện hàng nhuận kèm câu (Quyết định TL).
+- **Kiểm:** `calendar.test.js` 6 ca, `calendar.spec.js` 36 ca. Ca đỏ của vòng 1 ở bình luận trên PR.
+- **Cho phiếu nối lệnh:** thay `sample.ts` và `CalendarSample.svelte`. **Phải so `templates.ts` với lõi thật:** bộ thử giao diện giờ chỉ giữ số cố định, `templates.json` đổi thì nó không báo. Lõi chưa có lệnh hoàn tác; mẫu đặt lại cả lịch cũ. Dựng lại từ mẫu cũng cần khôi phục được các bậc cũ.
+- **Ảnh chụp:** đã chụp Sáng, Tối, lỗi, chưa có lịch. API không đính được ảnh vào PR nên ảnh gửi trong phiên làm; ô đó để trống.
+- **Tiêu hao:** 2 phiên, không đo được.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Khu vực, Thêm lịch, Thời gian đặc biệt, Sự kiện lặp, nơi dùng, Bỏ lịch, chế độ Nâng cao | Có | Không vẽ | Phiếu |
+| «Số đầu», tên đoạn, thêm và bớt ô | Có | Không vẽ | Lõi chưa sửa được |
+| Tên bậc, neo | Ở Nâng cao | Trên hàng của bậc; hàng cuối bảng | Phiếu |
+| Làn | Chấm ranh giới năm, tháng theo tỉ lệ | Ngày đọc được tại bảy cảnh, cách đều | Không quy đổi trong mẫu; sáu cảnh nằm trong ba ngày sẽ chồng nhau |
+| Con trỏ | Thêm « » | Chỉ ‹ › | Phiếu |
+| Con số | Chữ giữa − và + | Ô gõ được giữa − và + | Phiếu cần lỗi nhập |
+| «Số 1» | Hàng riêng, kèm «Đổi “1” ở Nâng cao» | Gộp vào «Các bậc»: «1 = phút, bậc gốc của lịch» | Mức Cơ bản không đổi được «1»; tên bậc gốc vẫn sửa ngay trên hàng đó |
+| «Đặt lại lịch này» | Có, khi lịch đã chỉnh | Không vẽ | Không thuộc bảy việc của phiếu; «Dựng lại từ mẫu» đưa số về mẫu |
+
+**Câu hỏi cho TL**
+
+1. Năm 300 ngày bị từ chối, rồi tác giả rút ngắn các tháng cho vừa: ô năm còn «300», hết lỗi, nhưng chỉ lưu khi bấm Enter hoặc rời ô. Giữ vậy, hay tự lưu?
+2. Câu TL chốt ghi «Chọn Không để bỏ», nút trên màn là «Không nhuận». Có đổi câu cho khớp nút?
