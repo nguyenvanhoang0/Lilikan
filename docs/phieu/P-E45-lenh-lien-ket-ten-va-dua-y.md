@@ -39,6 +39,7 @@ Cửa sổ thật xác nhận «Ông Sáu» ở Chương 12, gõ thêm phía tr�
 - **Một danh sách điểm nối:** `WikiAnchorSave` thêm vào danh sách của `Editor` ở `state.rs`; `editor.rs` gọi `ed_doc_save` của lõi, bỏ danh sách thứ hai đang chép tay. Có hai danh sách thì tự lưu hoặc khôi phục phiên bản sẽ bỏ sót Wiki.
 - Điểm nối lưu chạy cho mọi Doc, kể cả khi Wiki tắt; lỗi ở điểm nối làm hỏng lượt lưu thì tác giả thấy lỗi lưu như thường, chữ còn trong khung.
 - Thêm điểm nối không làm chậm lưu: ghi số đo trước, sau với Chương 20.000 tiếng, hai điểm nối.
+- Quyết định và gắn lại ở Chương đang **Lưu trữ** phải trả `notfound.archived`; lõi hiện vẫn ghi (duyệt [#1182](https://github.com/nguyenvanhoang0/Lilikan/pull/1182)): sửa một dòng ở `text_links.rs`, kèm ca. Hoàn tác về hồ sơ vừa vào Lưu trữ trả cùng mã: có câu báo.
 
 ## Miền hỗ trợ
 

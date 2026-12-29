@@ -10,10 +10,13 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-59 phiếu chưa xong.
+62 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 0 | [P-F10](../phieu/P-F10-tab-va-khung-noi-ro-trang-thai.md) | Tab và khung nói rõ trạng thái; Tìm kiếm, Cài đặt thành tab (thêm 29/12) | — |
+| 0 | [P-F11](../phieu/P-F11-ghi-y-khong-mat-chu.md) | Ghi ý không mất chữ (thêm 29/12), làm sớm | — |
+| 0 | [P-F12](../phieu/P-F12-dung-y-cua-thu-vien-trong-truyen.md) | Ý ở Thư viện đưa vào Truyện (thêm 29/12) | — |
 | 0 | [P-T25](../phieu/P-T25-danh-sach-va-trang-doc.md) | Thiết kế: áp kiểu danh sách mới (thêm 29/12) | — |
 | 0 | [P-A96](../phieu/P-A96-chuong-moi-dung-cuoi-quyen.md) | Chương mới đứng đúng cuối Quyển, và Quyển đổi chỗ được trong danh sách | — |
 | 0 | [P-A97](../phieu/P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) | Bản thảo dời được, giữ thứ tự (lõi) (thêm 29/12) | — |
@@ -93,10 +96,11 @@ graph LR
 
 ## Đợt 4 · Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc
 
-28 phiếu chưa xong.
+29 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 1 | [P-K17](../phieu/P-K17-codec-lich-nhanh.md) | Codec lịch nhanh (thêm 29/12) | P-M99 |
 | 2 | [P-K16](../phieu/P-K16-ghi-chu-cua-menh-de.md) | Ghi chú của mệnh đề (thêm 29/12) | P-M86 |
 | 0 | [P-K13](../phieu/P-K13-doc-tu-dien-truong-qua-wiki-v1.md) | `wiki.v1` trả định nghĩa trường (thêm 29/12) | — |
 | 2 | [P-A89](../phieu/P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) | Nhập gói: lựa chọn chéo bị từ chối trước khi ghi (thêm 29/12) | P-M88 |
@@ -149,10 +153,11 @@ graph LR
 
 ## Đợt 5 · tính năng kết hợp và phát hành
 
-29 phiếu chưa xong.
+30 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 1 | [P-C38](../phieu/P-C38-dong-app-dung-luc-ghi-chi-muc.md) | Đóng app lúc đang ghi chỉ mục (thêm 29/12) | P-B54 |
 | 0 | [P-E97](../phieu/P-E97-tu-sao-luu-khi-ngung-go.md) | Tự sao lưu khi ngừng gõ 10 phút (thêm 29/12) | — |
 | 2 | [P-A94](../phieu/P-A94-markdown-trong-noi-sao-luu.md) | Nơi sao lưu tự nói được: tệp «Đọc trước» và bản Markdown của mỗi Truyện | P-E75 |
 | 2 | [P-A95](../phieu/P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md) | Xóa Quyển trên kho thật; xóa, lưu trữ Quyển có hai lựa chọn: nâng mức công cụ, cho hồ sơ và ý tưởng đi theo | P-E33, P-M87 |

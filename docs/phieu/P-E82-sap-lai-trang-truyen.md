@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển (bìa).
 - **Bản sửa của** Không có. Gộp P-E83 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 18:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1810-truyen.md), HD-13, HD-16 đến HD-20, HD-22, HD-23. HD-21 đã nằm ở [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1241 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) (P-E15 đã gộp #1167); **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
 - **Tạm giữ** (chủ dự án 29/12 21:23): chờ [P-T25](P-T25-danh-sach-va-trang-doc.md) áp kiểu danh sách mới. TL viết lại phần danh sách theo bảng mới rồi mới mở.
 
@@ -90,6 +90,17 @@ Mở trang Truyện «Mùa gió chướng»: nút chính là «Viết tiếp · 
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
 - **Ngoài miền:** trang Quyển ([P-E32](P-E32-wiki-o-trang-quyen.md)); nhiều tab cùng lúc.
+
+## Đã biết từ mô phỏng [#1241](https://github.com/nguyenvanhoang0/Lilikan/pull/1241)
+
+TL đưa vào Hợp đồng khi viết lại theo P-T25:
+
+- «Sửa lần cuối» lấy số lớn nhất giữa `updated_utc_ms` và `latest_saved_utc_ms` của các Chương; `updated_utc_ms` không đổi khi viết. Đọc nhãn lỗi thì ẩn dòng.
+- `resumeFromCard` không mở gì khi gọi ngoài Thư viện. Điểm ở một **bản thảo** của Truyện: «Viết tiếp · <tên hoặc dòng đầu>». Không có giờ sửa thì mở Chương cuối có Doc.
+- Mô tả: mở rộng `ui/basic/EditableTitle.svelte` (nhãn riêng, nhiều dòng; Enter lưu, Shift+Enter xuống dòng). Cầu mẫu `sample-commands.ts` đang bỏ qua `description`.
+- «Truyện trống» là chưa có Chương và chưa có Quyển; bản thảo nếu có vẫn hiện. Chưa có Chương thì đầu trang không có «Viết tiếp».
+- «Hiện thêm» chỉ ở trang Truyện. Câu nhỏ cạnh nút khi kho chỉ đọc tắt bằng một thuộc tính riêng.
+- Bìa 184 × 276 px cần thêm biến kích thước. Đoạn đúng của A0 là quanh `.shd` của trang Truyện, không phải đoạn Wiki và Timeline mà mục lục cũ trỏ.
 
 ## Tiến độ
 

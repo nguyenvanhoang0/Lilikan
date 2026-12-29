@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** Hành trình viết.
 - **Bản sửa của** Không có. Gộp P-K15, P-E54 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai cách xem tách sang [P-E34](P-E34-noi-san-luong.md) (chủ dự án chốt 29/12 07:07). TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 8. TL sửa theo mô phỏng [#1170](https://github.com/nguyenvanhoang0/Lilikan/pull/1170) 29/12. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 3. Chủ dự án chốt 29/12 16:04: ngày tắt ghi mà không có số là «Chưa đo», lõi làm ở [P-E34](P-E34-noi-san-luong.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1170 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1244 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**13 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E34`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**16 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E34`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -26,6 +26,9 @@
 | 11 | `app/src/lib/features/journey/OutputView.svelte` | dòng 1–75 | 1–75 | 223 |
 | 12 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 1–80 | 1–80 | 258 |
 | 13 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 309–326 | 309–326 | 406 |
+| 14 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 378–413 | 378–413 | 234 |
+| 15 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 470–490 | 470–490 | 62 |
+| 16 | `crates/lilikan-core/src/modules/m08_journey/output_tests.rs` | dòng 254–279 | 254–279 | 99 |
 
 ## Mục tiêu
 
@@ -68,6 +71,7 @@ Tác giả tắt ghi nhật ký cả ngày 19/11, tối chỉ mở app từ 21 �
 | 6 | Hôm nay, tắt ghi từ 9 giờ, chưa có số | chưa đo |
 | 7 | Tổng của bảy ngày có ngày ca 1 | bỏ qua ngày đó, tổng không trống vì nó |
 | 8 | Tắt ghi **trọn** ngày, ghi tay 60 phút | đo một phần, 60 phút, tổng có cộng |
+| 9 | Ngày có khoảng tắt, chỉ dán chữ | chưa đo |
 
 ### Phạm vi sửa
 
@@ -75,15 +79,16 @@ Tác giả tắt ghi nhật ký cả ngày 19/11, tối chỉ mở app từ 21 �
 
 ### Hợp đồng
 
-- Ngày có khoảng tắt ở phạm vi đang đọc hoặc phạm vi cha **và** không có tiếng, phút, phiên, bản ghi tay nào: `Unmeasured`, mọi số trống. Có bất kỳ số nào: `PartiallyMeasured`.
+- Ngày có khoảng tắt ở phạm vi đang đọc hoặc phạm vi cha **và** không có số nào: `Unmeasured`, mọi số trống. Có số: `PartiallyMeasured`, tiếng và phiên không có thì là 0.
+- **«Có số»** là tiếng, phút hoặc phiên **lớn hơn 0**, hoặc phút thiếu căn cứ. Phiên chỉ dán chữ có dòng phút bằng 0: không phải có số. Xét theo số mà phạm vi đang xem trả về: xem Quyển thì bản ghi tay không tính, như nay. Khi xem gồm cả Wiki thì số Wiki cũng tính.
+- Hệ quả đã nhận: tắt ghi một phút rồi bật lại, cả ngày không viết, cũng là «Chưa đo».
 - Câu này **thay** câu của P-M95 «chỉ ngày tắt trọn mới là chưa đo và số rỗng»: ngày tắt trọn mà có bản ghi tay thì vẫn là đo một phần.
-- Phút trống vì thiếu căn cứ mà có tiếng thì vẫn là có số.
 - Mục tiêu viết không đổi (`tracking_status` giữ nguyên).
 
 ### Miền hỗ trợ
 
 - Trong miền: MHT-02; 366 ngày.
-- **Ngoài miền:** đổi cách ghi khoảng tắt ở N6.
+- **Ngoài miền:** đổi cách ghi khoảng tắt ở N6; ngày đang tắt ghi mà **cả ngày không mở app** vẫn là 0 tiếng (chờ chủ dự án).
 
 ## Phần 3 · Sản lượng xem hai cách: Truyện, hoặc Truyện và Wiki (từ P-E54 cũ)
 
@@ -125,8 +130,8 @@ Tác giả mở Sản lượng tuần này: 5.200 tiếng, 210 phút. Bấm «Tr
 - [ ] Xem tuần này vào thứ Ba: năm ngày sau để trống. Phiên 23:30 tới 0:30, bấm ngày sau: có câu báo. Quyển có tiếng, phút trống: không hiện 0. «Đo một phần» có số và bằng 0.
 - [ ] Sản lượng đọc lỗi: mục Phiên vẫn đọc được; Thử lại vẫn ở Sản lượng.
 - [ ] Phần 2: Ca 8 đỏ trước khi sửa: mã hiện xóa mọi số của ngày tắt trọn.
-- [ ] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 6, 7 đỏ trước khi sửa.
-- [ ] Phần 2: Bộ thử của P-M95 đạt; chỉ sửa ca nào đang đòi «đo một phần» cho ngày không có số, nêu ở PR.
+- [ ] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 6, 8 đỏ trước khi sửa; ca 7 là hồi quy.
+- [ ] Phần 2: Bộ thử của P-M95 đạt; chỉ sửa `adjoining_gaps_cover_the_whole_day`: hai khoảng nối nhau hay hở một phút, không có số thì đều «Chưa đo».
 - [ ] Phần 3: Ngày có 300 tiếng ở hồ sơ và không có phiên: bấm cột, thấy câu trên.
 - [ ] Phần 3: Đi hết Mục tiêu bằng chuột và bằng bàn phím.
 - [ ] Phần 3: Đổi cách xem nhanh khi lệnh trước chưa về: chỉ kết quả của lần cuối hiện.

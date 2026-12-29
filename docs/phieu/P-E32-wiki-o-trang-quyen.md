@@ -33,6 +33,7 @@
 - Ô chọn Quyển mặc định theo nơi mở. ⋯ của hồ sơ có «Đổi Quyển…» gọi `wiki_profile_volume_set`; Hoàn tác bằng `previous_volume_id` mà lệnh trả.
 - Quyển tắt Wiki: ẩn lối vào ở trang Quyển, không cho chọn Quyển đó; lõi trả `module.off` thì báo.
 - Quyển vào Lưu trữ: hồ sơ của nó theo luật của [P-M87](P-M87-ho-so-wiki-theo-quyen.md), câu báo nêu rõ.
+- Gửi lại `wiki_profile_volume_set` trả `previous_volume_id` là chỗ **mới**: màn tự giữ chỗ cũ, nếu không nút Hoàn tác sau lượt gửi lại không làm gì (duyệt [#1197](https://github.com/nguyenvanhoang0/Lilikan/pull/1197)).
 
 ## Miền hỗ trợ
 
