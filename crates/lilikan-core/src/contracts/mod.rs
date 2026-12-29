@@ -1,4 +1,5 @@
-//! Hợp đồng đọc có phiên bản giữa các mô-đun (wiki.v1, timeline.v1, lich.v1, rel.v1, moc.v1).
+//! Hợp đồng đọc có phiên bản giữa các mô-đun (wiki.v1, timeline.v1, lich.v1, rel.v1, moc.v1,
+//! prop.v1).
 //!
 //! Định nghĩa của TL ở `docs/phat-trien/hop-dong/`. Bên đọc chỉ dùng các kiểu của hợp đồng,
 //! không đọc bảng của bên cung cấp.
@@ -12,6 +13,8 @@ pub mod facts;
 pub mod fixture;
 /// Điểm nối ghi trong giao dịch gộp Wiki.
 pub mod profile_merge;
+/// Hợp đồng đọc Mệnh đề.
+pub mod prop;
 /// Hợp đồng đọc Quan hệ.
 pub mod rel;
 /// Điểm nối nhận báo khi cảnh đổi chỗ trong mạch kể.

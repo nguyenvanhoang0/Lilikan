@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm Chuyên sâu ([P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md)), mục «Ai biết gì» của hồ sơ, lớp Người biết của Wiki × Timeline (về sau).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1059](https://github.com/nguyenvanhoang0/Lilikan/pull/1059). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-10, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Khuôn [P-M59](P-M59-hop-dong-doc-moc-v1.md); khác P-M59 ở chỗ người làm viết luôn tệp hợp đồng theo phần Hợp đồng dưới đây. Vòng 2 [#1063](https://github.com/nguyenvanhoang0/Lilikan/pull/1063): Số dòng của `m06_prop` tính lại 29/12 trên `main` đã có P-M91. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 3.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1063 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1063 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) #1039, [P-M64](P-M64-loc-menh-de-theo-chuong-dang-chua-canh.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M59](P-M59-hop-dong-doc-moc-v1.md) đã gộp); **Mở khóa** [P-T07](P-T07-thiet-ke-canvas-tim-chuyen-sau.md) (phần Mệnh đề)
 
 ## Mục lục đọc
@@ -56,24 +56,24 @@ Mô-đun khác hỏi được: «Mùa gió chướng» có mệnh đề nào nh�
 
 ## Tiến độ
 
-- [ ] Tệp hợp đồng, schema, bản giả; bộ kiểm hợp đồng đạt
-- [ ] Ca đỏ ở bên cung cấp
-- [ ] Bên cung cấp thật
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Tệp hợp đồng, schema, bản giả; bộ kiểm hợp đồng đạt
+- [x] Ca đỏ ở bên cung cấp
+- [x] Bên cung cấp thật
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] `start_kind` của mệnh đề có cảnh bắt đầu chưa thuộc Chương nào là `unplaced`.
-- [ ] Mệnh đề đóng ở 22.4 có lượt ở 23.1: hỏi ở 22.3, ở 25.1 và ở cuối truyện; rồi Lưu trữ Chương chứa chỗ đóng. Hỏi chỉ bằng cảnh; Timeline tắt có `scene_id`.
-- [ ] Ca ở Mục tiêu trên kho thật có Wiki, Timeline.
-- [ ] Tìm có dấu, không dấu; khớp câu hỏi, khớp đáp án; đáp án có phiên bản cũ chứa chữ đó mà bản hiện hành không: không khớp.
-- [ ] Hồ sơ đã gộp ở người tham gia, người trong lượt, đáp án; hỏi bằng ID cũ và ID mới cho cùng kết quả, không trùng hit.
-- [ ] Mệnh đề ở Lưu trữ: `propositions_get` trả, `propositions_query` không. ID lạ vào `missing`.
-- [ ] Lượt ẩn, lượt mất cảnh không làm khớp. Khoảng Chương qua hai Quyển; Timeline tắt.
-- [ ] `answers_at` ở 20.3 khi có lượt ngụ ý ở đó và lượt gốc phía sau; khi chưa có lượt; theo cả Chương; người chứng kiến.
-- [ ] Phân trang 1.000 mệnh đề, `limit` 24: không sót, không trùng; số câu SQL một trang không tăng theo số mệnh đề; ghi thời gian một trang ở cỡ của Miền hỗ trợ.
-- [ ] Tắt `wiki.prop`: `contract.provider_off` ở cả ba phương thức.
-- [ ] Bản giả và bên thật đạt cùng một bộ ca hợp đồng.
+- [x] `start_kind` của mệnh đề có cảnh bắt đầu chưa thuộc Chương nào là `unplaced`.
+- [x] Mệnh đề đóng ở 22.4 có lượt ở 23.1: hỏi ở 22.3, ở 25.1 và ở cuối truyện; rồi Lưu trữ Chương chứa chỗ đóng. Hỏi chỉ bằng cảnh; Timeline tắt có `scene_id`.
+- [x] Ca ở Mục tiêu trên kho thật có Wiki, Timeline.
+- [x] Tìm có dấu, không dấu; khớp câu hỏi, khớp đáp án; đáp án có phiên bản cũ chứa chữ đó mà bản hiện hành không: không khớp.
+- [x] Hồ sơ đã gộp ở người tham gia, người trong lượt, đáp án; hỏi bằng ID cũ và ID mới cho cùng kết quả, không trùng hit.
+- [x] Mệnh đề ở Lưu trữ: `propositions_get` trả, `propositions_query` không. ID lạ vào `missing`.
+- [x] Lượt ẩn, lượt mất cảnh không làm khớp. Khoảng Chương qua hai Quyển; Timeline tắt.
+- [x] `answers_at` ở 20.3 khi có lượt ngụ ý ở đó và lượt gốc phía sau; khi chưa có lượt; theo cả Chương; người chứng kiến.
+- [x] Phân trang 1.000 mệnh đề, `limit` 24: không sót, không trùng; số câu SQL một trang không tăng theo số mệnh đề; ghi thời gian một trang ở cỡ của Miền hỗ trợ.
+- [x] Tắt `wiki.prop`: `contract.provider_off` ở cả ba phương thức.
+- [x] Bản giả và bên thật đạt cùng một bộ ca hợp đồng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -82,4 +82,14 @@ Nối vào Tìm kiếm (`n5_search`); lớp «Ai biết gì» ở hồ sơ; ai b
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 11/11 mục phiếu, 12/12 mục bước, Rust 1/1. Đọc thêm: báo cáo mô phỏng hai vòng; `answers.rs`, `answers/load.rs`, `closings.rs`, `places.rs` (phần tính bảng mà `answers_at` dùng); `m02_wiki/wiki_reader.rs` (khuôn con trỏ, tìm bỏ dấu); `turns.rs` 125–215 (ca kho thật bị từ chối chỗ).
+- **Đã xong**: `prop.v1` (TOML, schema, bản giả, truy vấn Python), kiểu và trait ở `contracts/prop.rs`, `PropositionReader` ở `m06_prop/reader.rs`, hàm lấy chỗ sớm hơn `board_until` ở `closings.rs`. `board_at` giữ nguyên.
+- **Hình dạng tự chọn**, phiếu chưa nói: mỗi hit là `id`, `question`, `matches`; mỗi chỗ khớp có `field`, `answer_id`, `text`, `exact`. `next` là chuỗi JSON `[giờ tạo, ID]`.
+- **Bộ thử**: 15 ca trong mô-đun, 4 ca kho thật (`tests/propositions_contract.rs`), 3 ca bản giả, 6 phép kiểm Python. Mọi hàm đều mới nên thay cho ca đỏ trên mã cũ, tôi sửa sai mã 36 chỗ có chủ ý: 35 chỗ có ca đúng ô đó đỏ. Chỗ còn lại là nhánh `Unaware`, không tới được vì bảng đã cắt chỉ có người đã xuất hiện; giữ để `match` đủ nhánh.
+- **Đo** (debug, Linux, Wiki và Timeline giả; 1.000 mệnh đề, mỗi mệnh đề 200 lượt): một trang 24 theo chữ và khoảng Chương khoảng 130 ms, chỉ theo chữ 80 ms, theo hồ sơ 2,4 ms, đọc 500 thẻ 31 ms. Số câu SQL của 30 và 1.000 mệnh đề bằng nhau. Chạy lại: `cargo test -p lilikan-core --lib measure_the_supported -- --ignored --nocapture`. Chưa đo `answers_at` ở cỡ này.
+- **Kiểm**: fmt, clippy, bộ kiểm SQLite, hợp đồng, mọi `tools/check_*.py` và ba lệnh pnpm đạt. `cargo test` trên Linux: Tauri và mọi bộ thử tích hợp đạt; lõi chỉ đỏ 3 ca `n5_search::rebuild_faults` về tệp chỉ đọc vì máy chạy bằng root, chạy lại bằng người dùng thường thì đạt. Chưa chạy trên Windows.
+- **Còn mở**: Không có. Phiếu kế: P-T07 (phần Mệnh đề).
+- **Tiêu hao**: 1 phiên; không đo được % hạn mức.
+- **Câu hỏi cho TL**
+  1. Mệnh đề `unplaced` trả `start.chapter_id` là Chương đã lưu, giống bộ lọc Chương của P-M64. Có muốn để trống không?
+  2. `wiki.prof` tắt cũng trả `contract.provider_off`, vì M6 cần cả hai công tắc. Đúng ý không?

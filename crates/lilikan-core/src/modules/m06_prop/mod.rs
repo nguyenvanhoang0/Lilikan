@@ -74,6 +74,9 @@ mod read;
 use read::read_one;
 pub use read::{get_proposition, list_propositions};
 
+mod reader;
+pub use reader::PropositionReader;
+
 mod merge;
 pub use merge::PropositionMerge;
 
