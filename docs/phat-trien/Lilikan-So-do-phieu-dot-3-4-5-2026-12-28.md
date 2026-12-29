@@ -10,10 +10,12 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-62 phiếu chưa xong.
+64 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 0 | [P-F13](../phieu/P-F13-ngoai-truyen-so-rieng.md) | Ngoại truyện có số riêng (thêm 29/12) | — |
+| 1 | [P-A99](../phieu/P-A99-chia-chuong-loi.md) | Chia Chương: lõi (thêm 29/12) | P-A84, P-A96 |
 | 0 | [P-F10](../phieu/P-F10-tab-va-khung-noi-ro-trang-thai.md) | Tab và khung nói rõ trạng thái; Tìm kiếm, Cài đặt thành tab (thêm 29/12) | — |
 | 0 | [P-F11](../phieu/P-F11-ghi-y-khong-mat-chu.md) | Ghi ý không mất chữ (thêm 29/12), làm sớm | — |
 | 0 | [P-F12](../phieu/P-F12-dung-y-cua-thu-vien-trong-truyen.md) | Ý ở Thư viện đưa vào Truyện (thêm 29/12) | — |
@@ -22,7 +24,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-A97](../phieu/P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) | Bản thảo dời được, giữ thứ tự (lõi) (thêm 29/12) | — |
 | 0 | [P-F01](../phieu/P-F01-bam-giay-trong-la-viet-duoc.md) | Tờ giấy trong Soạn thảo: bấm chỗ trống là viết được, đứng giữa, chỉ có viền, cuối bài có khoảng trống | — |
 | 0 | [P-F03](../phieu/P-F03-don-soan-thao-sau-doi-chieu.md) | Dọn Soạn thảo và thêm định dạng ở thanh nổi, menu chuột phải | — |
-| 2 | [P-F05](../phieu/P-F05-menu-tai-lieu-du-lenh.md) | ⋯ của tài liệu đủ lệnh (thêm 29/12) | P-F03, P-E25, P-E33 |
+| 2 | [P-F05](../phieu/P-F05-menu-tai-lieu-du-lenh.md) | ⋯ của tài liệu đủ lệnh (thêm 29/12) | P-F03, P-E25, P-E33, P-A99, P-F13 |
 | 0 | [P-F06](../phieu/P-F06-xep-thu-tu-chuong-ngoai-quyen.md) | Truyện chưa chia Quyển cũng xếp lại được Chương; Chương ngoài Quyển đặt được vào giữa mạch | — |
 | 1 | [P-F07](../phieu/P-F07-gach-chan-gach-ngang-lien-ket.md) | Soạn thảo có gạch chân, gạch ngang, liên kết và xóa định dạng | P-F03 |
 | 1 | [P-F08](../phieu/P-F08-xep-va-doi-nhieu-ban-thao.md) | Chọn nhiều bản thảo, xếp thứ tự (thêm 29/12) | P-A97, P-T25 |

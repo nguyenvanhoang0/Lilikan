@@ -88,7 +88,7 @@ Tác giả tắt ghi nhật ký cả ngày 19/11, tối chỉ mở app từ 21 �
 ### Miền hỗ trợ
 
 - Trong miền: MHT-02; 366 ngày.
-- **Ngoài miền:** đổi cách ghi khoảng tắt ở N6; ngày đang tắt ghi mà **cả ngày không mở app** vẫn là 0 tiếng (chờ chủ dự án).
+- **Ngoài miền:** đổi cách ghi khoảng tắt ở N6; ngày đang tắt ghi mà **cả ngày không mở app** vẫn ghi 0 tiếng (chủ dự án chốt 29/12 22:00).
 
 ## Phần 3 · Sản lượng xem hai cách: Truyện, hoặc Truyện và Wiki (từ P-E54 cũ)
 

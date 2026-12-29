@@ -47,7 +47,7 @@ Tối đến, ở trang Ý tưởng tác giả bấm «Duyệt nhanh» với b�
 
 ## Việc thêm khi viết lại
 
-- Tính năng duyệt ý tắt thì ẩn cả ô «Vòng đời» lẫn câu báo, không để một ô mờ ở mọi ý (MD-29, [đối chiếu 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md)). Chủ dự án chọn bật sẵn thì mục này tự hết.
+- Tính năng duyệt ý tắt thì ẩn cả ô «Vòng đời» lẫn câu báo, không để một ô mờ ở mọi ý (MD-29, [đối chiếu 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md)). Truyện mới bật sẵn tính năng này (chủ dự án chốt 29/12 22:00, Phần 2 của [P-F11](P-F11-ghi-y-khong-mat-chu.md)); mục này vẫn cần cho Truyện mà tác giả đã tắt.
 
 ## Tiến độ
 
