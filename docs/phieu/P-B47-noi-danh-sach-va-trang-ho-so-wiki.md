@@ -90,11 +90,15 @@ Tạo, sửa, đổi tên, gộp, lưu trữ hồ sơ; tìm hồ sơ ở trang T
 
 ## Bàn giao
 
-- **Đã đọc 6/6 mục bước + 21/21 mục phiếu**. Đọc thêm quyết định PR #937, WikiBrowseView.svelte, live.ts và wiki-live.spec.js để nối bộ nhớ theo kho với ca B1, commands.rs để đối chiếu wiki.v1. Khi rebase đối chiếu sample-commands.ts, register.ts và feature-views.spec.js để giữ dữ liệu cùng thứ tự tab của main.
+- **Đã đọc 6/6 mục bước + 21/21 mục phiếu** (lượt mở lại chỉ đọc 6/6 mục bước, báo cáo vòng 2 và quyết định TL; mở `LibraryGroups.svelte`, `opening.rs` vì ca đỏ trỏ vào đó). Đọc thêm quyết định PR #937, WikiBrowseView.svelte, live.ts và wiki-live.spec.js để nối bộ nhớ theo kho với ca B1, commands.rs để đối chiếu wiki.v1. Khi rebase đối chiếu sample-commands.ts, register.ts và feature-views.spec.js để giữ dữ liệu cùng thứ tự tab của main.
 - **Đã xong** Đọc một tập theo chủ sở hữu trước khi cắt trang, một khóa xuyên kho, giữ wiki.v1. Danh mục bỏ Truyện lưu trữ. Danh sách và trang đọc được khi Wiki tắt. Theo TL, sửa M2, bổ sung đúng hai trường ở UNUSED_FIELDS của Bảng lệnh và nhớ tab trong LibraryGroups theo kho. Tab mất thì về Bản thảo. Không đổi API vỏ.
 - **Bất biến B1** Quay lại hiện ngay phần đã đọc, Thử lại, đúng hàng và vị trí cuộn. Đọc lỗi không thay bản đầy đủ bằng phần thiếu. Đổi kho bỏ cả dữ liệu lẫn lỗi. Khi Wiki tắt, danh sách vẫn đọc được, tìm tên trả `contract.provider_off`.
-- **Kiểm** Trong app chạy `pnpm exec playwright test -c /tmp/wiki.config.mjs wiki-live -g 'B1 '` với Vite cục bộ. Trước sửa, giữ lượt 3 không thấy “500 hồ sơ”, hai ca kề xanh. Sau sửa, 3/3 xanh, hàng giữ tiêu điểm cả sau khi đủ 501. Rust 3.216 đạt, 7 bỏ qua. fmt, Clippy, năm lệnh Python, pnpm check/lint/format:check, 414 ca Node và 89 ca Playwright liên quan đều đạt, gồm Bảng lệnh thường và 300 hồ sơ. Cầu mẫu 500 Truyện, 5.000 hồ sơ, 10 lượt, 1.387 ms tới ô lọc.
+- **Lượt mở lại (quyết định TL 29/12 07:07)** Chỉ sửa bộ thử, không đổi mã của màn. Lấy `main` `a1b02117`; xung đột một chỗ ở `sample-commands.ts`, giữ cả `wiki` và `reviews`.
+  - **C1** Hai ca B1 chờ `h1` đúng tên hồ sơ rồi tìm tóm tắt trong vùng Tổng quan. Giữ `hashchange` 400 ms: ca cũ đỏ 2/2, khớp 24 phần tử như CI, ca mới xanh 2/2.
+  - **C2** Bốn ca của hai tệp chọn tab Ý tưởng trước khi chờ lượt đọc. Riêng `vault-gate` còn một nguyên nhân khác: IPC giả thiếu `vault_folder`, trường lõi luôn trả, nên `LibraryGroups` ném lỗi và không có tab nào. Đã bổ sung trường này vào IPC giả.
+  - **10 lượt liên tiếp**, `Emulation.setCPUThrottlingRate` 4: C1 20/20, C2 40/40.
+- **Kiểm** Lượt mở lại: Rust 3.327 đạt, 7 bỏ qua (ba ca chỉ đọc `p_c13` phải bỏ quyền root mới đạt); Node 444; Playwright 1.591 trên Chromium hệ thống (tám ca `scrollbar` chạy riêng với đường dẫn trình duyệt của máy). fmt, Clippy, lệnh Python, pnpm check/lint/format:check đạt. Cầu mẫu 500 Truyện, 5.000 hồ sơ, 10 lượt, 1.387 ms tới ô lọc.
 - **Chỗ lệch bản sao** B1/A9/A23 bản 1798123671-83e7. Giữ token P-B65, thêm cột nguồn, nhãn 216 thay 200 px, thẻ đệm 12 × 16 và bo 8 thay 10 × 14 và bo 10 px. Không vẽ trích dẫn, thao tác ghi, trạng thái tắt vì hợp đồng đọc. [Nợ hình](../phat-trien/no-hinh/P-B47.md).
 - **Còn mở** Người kiểm Windows và duyệt hình. Kết quả CI xem trên PR.
-- **Tiêu hao** 4 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Tiêu hao** 5 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Không còn.
