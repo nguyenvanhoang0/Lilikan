@@ -2,25 +2,31 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, Dữ kiện theo mốc.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-50.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-50. TL sửa 30/12 theo mô phỏng [#1292](https://github.com/nguyenvanhoang0/Lilikan/pull/1292).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1292 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-E36](P-E36-lenh-tauri-quan-he.md), [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G05`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**14 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G05`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 60–130 | 60–130 | 269 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 1–110 | 1–110 | 364 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 146–260 | 146–260 | 410 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 30–125 | 30–125 | 302 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 170–258 | 170–258 | 298 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/relations.rs` | dòng 195–250 | 195–250 | 140 |
-| 7 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 232–270 | 232–270 | 855 |
-| 8 | `docs/phieu/P-M71-cay-gia-dinh-va-xung-ho.md` | dòng 30–102 | 30–102 | 1.505 |
+| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 146–260 | 146–260 | 410 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 30–125 | 30–125 | 302 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 170–258 | 170–258 | 298 |
+| 4 | `docs/phieu/P-M71-cay-gia-dinh-va-xung-ho.md` | dòng 30–102 | 30–102 | 1.505 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 1–130 | 1–130 | 501 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 1–234 | 1–234 | 852 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/relations.rs` | dòng 73–250 | 73–250 | 618 |
+| 8 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 232–256 | 232–256 | 569 |
+| 9 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 65–122 | 65–122 | 206 |
+| 10 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/batch.rs` | dòng 28–125 | 28–125 | 365 |
+| 11 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 78–110 | 78–110 | 87 |
+| 12 | `crates/lilikan-core/src/contracts/rel.rs` | dòng 75–120 | 75–120 | 165 |
+| 13 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 90–133 | 90–133 | 157 |
+| 14 | `crates/lilikan-core/src/modules/m03_rel/tests/direct/types.rs` | dòng 7–111 | 7–111 | 264 |
 
 ## Mục tiêu
 
@@ -34,21 +40,24 @@ Hạnh đã có cha mẹ ruột. Từ Chương 18, Ông Sáu nhận nuôi Hạnh
 | 2 | Đủ hai cha mẹ ruột, đổi cha nuôi thành ruột | `max_count_exceeded`, không ghi |
 | 3 | Hạnh nhận nuôi chính Ông Sáu, đang là cha nuôi của mình | vẫn báo vòng |
 | 4 | Hai anh em cùng cha khác mẹ, một người có thêm cha nuôi | vẫn là cùng cha khác mẹ: chỉ xét cha mẹ ruột |
-| 5 | Gỡ rồi lấy lại, gộp hồ sơ, nhập gói có hai ruột và một nuôi | không báo quá số; cờ «quá số lượng» ở M7 cũng vậy |
-| 6 | Gia đình, xưng hô ở Chương 5, Chương 30, và không gửi mốc | theo khoảng: chưa cưới thì không có cạnh vợ chồng và không suy ra «bác, thím»; ly hôn trước mốc thì «đã kết thúc»; không gửi mốc thì như nay |
-| 7 | Nhận nuôi từ Chương 18, hỏi ở Chương 5; khoảng «Chưa rõ» | chưa là cha nuôi; «Chưa rõ» vẫn trả, kèm dấu chưa rõ |
+| 5 | Gỡ rồi lấy lại, gộp hồ sơ, khi có hai ruột và một nuôi | không báo quá số; cờ «quá số lượng» ở M7 cũng vậy |
+| 5b | Quan hệ đang vượt số sẵn sau khi gộp hồ sơ: sửa ghi chú | ghi được |
+| 5c | Chuyển loại tự đặt «cha nuôi của» sang «cha/mẹ của» | biến thể trống, tức ruột, như nay: có thể báo quá số |
+| 6 | Gia đình, xưng hô ở Chương 5, Chương 30, và không gửi mốc | theo khoảng: chưa cưới thì không có cạnh vợ chồng và không suy ra «bác, thím»; ly hôn trước mốc thì «đã kết thúc»; không gửi mốc thì như nay; cả khi khoảng theo cảnh, hai khoảng rời nhau (cưới Chương 1–10, cưới lại từ 40, hỏi 20: «đã kết thúc»), Timeline tắt |
+| 7 | Nhận nuôi Chương 18–25, hỏi ở Chương 5, ở Chương 30; khoảng «Chưa rõ» | chưa là cha nuôi; «đã kết thúc», không suy tiếp qua đường đó, giống vợ chồng cũ (TL chọn, chờ chủ dự án xác nhận); «Chưa rõ» vẫn trả, kèm dấu chưa rõ |
 | 8 | Thêm «bạn của», «anh chị em của» | hai loại mẫu không hướng; «anh chị em của» **không** vào cây gia đình, không suy xưng hô |
 | 9 | Truyện đã gieo loại mẫu từ trước, gọi `seed_types` lần nữa | có thêm đúng hai loại; tác giả đã tự tạo loại cùng tên sau bỏ dấu thì không thêm |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m03_rel/` và bộ thử; `crates/lilikan-core/src/modules/m07_facts/relations.rs` (chỉ phép đếm quá số, phiếu cho phép); bảng loại ở đặc tả 30/11 §4.3 (hai dòng và một câu). Không migration, không lệnh Tauri.
+`crates/lilikan-core/src/modules/m03_rel/` và bộ thử; `crates/lilikan-core/src/modules/m07_facts/relations.rs` (chỉ phép đếm quá số, phiếu cho phép); `crates/lilikan-core/src/contracts/rel.rs` (một hàm thuần, không đổi kiểu); bảng loại ở đặc tả 30/11 §4.3 (hai dòng và một câu). Không migration, không lệnh Tauri.
 
 ## Hợp đồng
 
-- Với loại dựng sẵn `parent`, tối đa 2 chỉ đếm biến thể **không phải** nuôi. Một chỗ quyết định «cạnh này có tính vào tối đa không», cả ghi, sửa biến thể, lấy lại, đọc và M7 cùng dùng. Luật không vòng giữ cho cả hai biến thể.
-- `kinship`, `family_tree` nhận thêm mốc là Chương, có thể trống. Xét khoảng bằng đúng hàm mà đọc quan hệ theo mốc đang dùng, không viết phép so thứ hai. Cha mẹ ruột không xét khoảng.
-- Hai loại mới ở họ 17: `friend` «bạn của», `sibling` «anh chị em của»; hai đầu là Nhân vật hoặc Sinh vật, không giới hạn số.
+- Với loại dựng sẵn `parent`, tối đa 2 chỉ đếm biến thể **không phải** nuôi. Một hàm thuần ở `contracts/rel.rs` quyết định «cạnh này có tính vào tối đa không» từ mã loại và biến thể; ghi, sửa biến thể, lấy lại, **chuyển loại** (`removal/batch.rs`), gộp và M7 cùng dùng. `edit_relation` đọc quan hệ trong kho, chỉ kiểm khi cạnh đổi từ «không tính» sang «có tính» và đang dùng; đang gỡ thì để lượt lấy lại kiểm. Luật không vòng giữ cho cả hai biến thể.
+- `kinship`, `family_tree` nhận thêm mốc là Chương, có thể trống. Tách phép xét khoảng của `direct/places.rs` thành hàm chung của M3, nhận dãy đơn vị kể để hiểu biên theo cảnh (cách đọc ở `ranks/read.rs`, chạy cả khi Timeline tắt), trả **bốn** kết quả: chưa tới, chắc chắn, chưa rõ, đã qua. Hàm của M7 giữ nguyên vì M3 không import được; thêm một ca so hai hàm trên cùng bộ khoảng. Có hiệu lực ở bất kỳ cảnh nào của Chương thì tính là có. Nhiều khoảng: có khoảng phủ mốc thì đang có; hết thảy chưa tới thì không có cạnh; còn lại là đã qua. Cha mẹ ruột không xét khoảng.
+- Dấu «chưa rõ» nằm ở mỗi người và mỗi cạnh trả về; người có một đường chắc chắn thì là chắc chắn.
+- Hai loại mới ở họ 17: `friend` «bạn của», `sibling` «anh chị em của»; hai đầu là Nhân vật hoặc Sinh vật, không giới hạn số. Chỉ hai loại này so tên bỏ dấu khi gieo; loại cũ giữ phép so nay, để loại «Yếu» của tác giả không chặn mất «yêu».
 - Không đổi `rel.v1` ngoài tập loại.
 - [P-M84](P-M84-codec-goi-quan-he.md) (#1199) đang sửa `m03_rel/` để thêm codec: bên gộp sau lấy `main`.
 
@@ -66,7 +75,7 @@ Hạnh đã có cha mẹ ruột. Từ Chương 18, Ông Sáu nhận nuôi Hạnh
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 6 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M42, P-M52, P-M71 đạt; chỉ đổi kỳ vọng ở ca nói tối đa hai cha mẹ gồm cả nuôi, kể tên ở Bàn giao.
+- [ ] Bộ thử của P-M42, P-M52, P-M71 đạt; chỉ đổi kỳ vọng ở ca nói tối đa hai cha mẹ gồm cả nuôi và ở `seeds_once` (thêm hai loại), kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
