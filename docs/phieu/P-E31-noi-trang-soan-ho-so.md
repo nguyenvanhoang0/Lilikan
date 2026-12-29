@@ -46,6 +46,7 @@ Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», chọn Gi�
 - **Dời mục:** ⋯ › Lên trên, Xuống dưới (A15 §3).
 - Phần bài viết của mục chỉ hiện chữ «Chưa viết bài ở đây» tới khi có [P-E53](P-E53-viet-bai-o-muc-ho-so.md).
 - **Tóm tắt và trường gợi ý** của [P-K18](P-K18-tom-tat-va-truong-goi-y.md): ô «Tóm tắt» một dòng ở đầu trang, không bắt buộc; menu «+ Trường» xếp gợi ý của đúng mục lên đầu, rồi trường đã có, rồi «Tạo trường mới».
+- **Tên nhóm Tình trạng** theo cùng luật với trang đọc, ca 11 của [P-F15](P-F15-goi-ho-so-khi-dang-viet.md).
 
 ## Miền hỗ trợ
 

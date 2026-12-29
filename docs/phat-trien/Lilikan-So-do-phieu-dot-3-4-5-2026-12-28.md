@@ -19,6 +19,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-G01](../phieu/P-G01-ghi-chu-gan-doan.md) | Ghi chú gắn đoạn (thêm 29/12) | — |
 | 0 | [P-K18](../phieu/P-K18-tom-tat-va-truong-goi-y.md) | Tóm tắt và trường gợi ý của hồ sơ (thêm 29/12) | — |
 | 1 | [P-F16](../phieu/P-F16-ho-so-dung-chung-vao-truyen.md) | Hồ sơ Dùng chung vào Truyện (thêm 29/12) | P-E05 |
+| 1 | [P-F17](../phieu/P-F17-tag-cua-ho-so-wiki.md) | Hồ sơ Wiki gắn tag và lọc theo tag (thêm 29/12) | P-E05 |
 | 2 | [P-K19](../phieu/P-K19-tim-ho-so-theo-noi-dung.md) | Tìm hồ sơ theo nội dung (thêm 29/12) | P-B87, P-K08, P-C35 |
 | 0 | [P-F13](../phieu/P-F13-ngoai-truyen-so-rieng.md) | Ngoại truyện có số riêng (thêm 29/12) | — |
 | 1 | [P-A99](../phieu/P-A99-chia-chuong-loi.md) | Chia Chương: lõi (thêm 29/12) | P-A84, P-A96 |

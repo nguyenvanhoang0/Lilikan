@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Bảng lệnh, Wiki.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-30. Phần đọc hồ sơ ở khung phụ tách từ [P-E49](P-E49-cong-cu-o-khung-phu.md). **Làm sớm:** nay app báo «Không có kết quả khớp» với hồ sơ có thật.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-30. Phần đọc hồ sơ ở khung phụ tách từ [P-E49](P-E49-cong-cu-o-khung-phu.md). **Làm sớm:** nay app báo «Không có kết quả khớp» với hồ sơ có thật. Thêm ca 11 theo câu 1 của báo cáo đó, chủ dự án đồng ý 29/12 23:05.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp); **Mở khóa** —
@@ -38,6 +38,7 @@ Viết tới Chương 40, quên mắt Ông Sáu màu gì. Ctrl+P, gõ «@ông s�
 | 8 | Bấm liên kết sang hồ sơ khác trong khung bên | đổi trong khung đó, không đổi trang |
 | 9 | Đổi tên hồ sơ ở trang Wiki rồi quay lại khung | khung đọc lại |
 | 10 | 5.000 hồ sơ | gợi ý hiện dưới 200 ms, gõ không khựng |
+| 11 | Truyện chưa bật Dữ kiện theo mốc | nhóm ở trang hồ sơ và khung bên ghi «Tình trạng»; bật thì «Tình trạng tại mốc» |
 
 ## Phạm vi sửa
 
@@ -47,6 +48,7 @@ Viết tới Chương 40, quên mắt Ông Sáu màu gì. Ctrl+P, gõ «@ông s�
 
 - Gợi ý đọc bằng `wiki_profile_list` hoặc `wiki_profile_find`, theo Truyện đang viết cộng hồ sơ Dùng chung đã dùng ở Truyện.
 - Khung bên chỉ **đọc**; «Soạn» mở trang Wiki như nay. Khung giữ loại màn và tham số để [P-E68](P-E68-soan-thao-nho-bo-cuc.md) lưu và [P-E49](P-E49-cong-cu-o-khung-phu.md) mở rộng, không đổi dạng.
+- **Tên nhóm (ca 11)** theo cờ `wiki.time` của Truyện chứa hồ sơ, đọc bằng `cfg_scope_get`; hồ sơ Dùng chung lấy theo Truyện đang viết khi mở ở khung bên, theo Thư viện khi mở từ Thư viện. Chưa đọc được cờ thì ghi «Tình trạng». Khác A1.2 #40: ghi Chỗ lệch. Nay khóa `wiki_browse.group.status` ghi cứng.
 - Chưa làm xong phần gợi ý thì không được để nhãn «Chỉ hồ sơ Wiki».
 
 ## Miền hỗ trợ
