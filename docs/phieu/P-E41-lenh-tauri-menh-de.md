@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5. Vòng 2 [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090): TL chốt nốt. Mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172), câu 2 đến 5 (TL 29/12). Mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203), câu 2, 3, 5 (TL 29/12). Chủ dự án chốt 29/12 19:11: giữ ghi chú của mệnh đề ([P-K16](P-K16-ghi-chu-cua-menh-de.md)).
 
 - **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1090 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K16](P-K16-ghi-chu-cua-menh-de.md), [P-A84](P-A84-diem-noi-chung-cua-lenh.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
+- **Cần có trước** [P-K16](P-K16-ghi-chu-cua-menh-de.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
 
 ## Mục lục đọc
 
@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–158 | 1–158 | 602 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 387–628 | 387–628 | 1.047 |
 | 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 318–395 | 318–395 | 192 |
-| 7 | `src-tauri/src/library.rs` | dòng 224–259 | 224–259 | 77 |
+| 7 | `src-tauri/src/library.rs` | dòng 212–247 | 212–247 | 77 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 1–75 | 1–75 | 223 |
 | 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 221–256 | 221–256 | 146 |
 

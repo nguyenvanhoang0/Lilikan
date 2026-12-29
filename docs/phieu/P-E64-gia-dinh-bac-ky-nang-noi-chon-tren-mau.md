@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169). TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-52.
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M71](P-M71-cay-gia-dinh-va-xung-ho.md) đã gộp) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211); **Mở khóa** phần gia đình, bậc, nơi chốn của [P-E38](P-E38-noi-man-quan-he.md)
@@ -30,6 +30,8 @@
 ## Hợp đồng
 
 - Dùng khung, ô chọn mốc, dữ liệu và cách nhận hàm xử lý qua props của [P-E37](P-E37-man-quan-he-cua-ho-so.md).
+- **Gia đình theo cùng ô chọn mốc** với danh sách: chọn Chương trước đám cưới thì chưa có cạnh vợ chồng; mỗi cạnh ghi khoảng. Xưng hô có hai từ («bác hoặc chú») thì ghi vì sao: «chưa biết ai lớn hơn».
+- Lỗi mẫu «đã đủ số» của P-E37 đổi sang ca cha **ruột** thứ ba; cha nuôi thêm được ([P-G05](P-G05-quan-he-gia-dinh-theo-moc.md)).
 - Bốn cách xem: cây gia đình, thang bậc, cây kỹ năng, cây nơi chốn (kèm ai đang ở đó).
 - Xưng hô, bậc tại mốc, kỹ năng còn thiếu là dữ liệu tính sẵn trong mẫu, **mang mã** như `Term`, `Role`, chữ để ở `vi.json`; không viết lại luật.
 - Thêm quan hệ cha mẹ ở phần của P-E37 thì cây thêm người, xưng hô ghi «chưa tính ở bản mẫu».
