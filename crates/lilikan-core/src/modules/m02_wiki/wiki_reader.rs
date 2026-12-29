@@ -268,7 +268,7 @@ impl WikiProvider<Connection> for WikiReadProvider {
     }
 }
 
-fn require_provider(conn: &Connection, scope: Uuid) -> Result<(), AppError> {
+pub(super) fn require_provider(conn: &Connection, scope: Uuid) -> Result<(), AppError> {
     require_wiki_enabled(conn, scope).map_err(|error| {
         if error.code == "module.off" {
             AppError::new("contract.provider_off").with_detail(super::WIKI_FEATURE)

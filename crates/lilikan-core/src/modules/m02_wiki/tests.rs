@@ -23,6 +23,7 @@ mod profile;
 mod read_model;
 mod section;
 mod section_body;
+mod text_links;
 mod value;
 mod wiki_reader;
 
