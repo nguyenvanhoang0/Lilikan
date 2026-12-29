@@ -1,7 +1,7 @@
 //! Giờ đầu, giờ cuối của cảnh. Phút thế giới là gốc, mốc chỉ nhớ cách nhập.
 //! Giờ cuối suy ra tính lúc đọc, không ghi vào kho (phiếu P-M89).
 use super::{
-    marks::{Mark, MarkJson, calendar_in_story, in_range, world_min},
+    marks::{Mark, MarkJson, calendar_in_use, in_range, is_calendar_active, world_min},
     *,
 };
 use crate::{
@@ -25,7 +25,8 @@ const SWITCHES: [&str; 2] = ["tl.world", "tl.cal"];
 pub struct SceneTimeInput {
     pub start: Option<MarkJson>,
     pub end: Option<MarkJson>,
-    /// Lịch dùng để hiện. Trống thì lấy lịch của mốc `at`.
+    /// Lịch dùng để hiện, phải đang dùng. Trống thì lấy lịch của mốc `at`; lịch đó ở Lưu trữ
+    /// thì cảnh giữ liên kết ẩn.
     pub shown_calendar_id: Option<Uuid>,
 }
 
@@ -93,7 +94,7 @@ pub struct SceneTimeView {
 /// Phút đầu và phút cuối đã gắn.
 type Minutes = (Option<f64>, Option<f64>);
 
-/// Ghi, thay hoặc xóa (`None`) giờ của cảnh, trả hàng cũ. Giữ `place_id`, bỏ dấu ẩn lịch.
+/// Ghi, thay hoặc xóa (`None`) giờ của cảnh, trả hàng cũ. Giữ `place_id`.
 /// Mốc gửi lên đúng như mốc đang lưu thì giữ cả phút cũ và không đòi `tl.cal`.
 ///
 /// Trả `module.off` khi tắt cả hai công tắc hoặc dùng mốc `at` lúc tắt `tl.cal`,
@@ -358,23 +359,57 @@ fn resolve(
             minute(end, "end", saved)
         })
         .transpose()?;
-    if let Some(calendar) = input.shown_calendar_id {
-        calendar_in_story(tx, scope, calendar)?;
-    }
+    let (shown_calendar_id, calendar_link_hidden) = match input.shown_calendar_id {
+        Some(calendar) => {
+            calendar_in_use(tx, scope, calendar)?;
+            (Some(calendar), false)
+        }
+        None => default_calendar(tx, scope, &start, end.as_ref(), old)?,
+    };
     Ok(SceneTimeRow {
         scene_id,
         start_mark: start.to_json("start")?,
         end_mark: end.as_ref().map(|end| end.to_json("end")).transpose()?,
         start_world_min: Some(start_world_min),
         end_world_min,
-        shown_calendar_id: input
-            .shown_calendar_id
-            .or_else(|| start.calendar())
-            .or_else(|| end.as_ref().and_then(Mark::calendar)),
-        calendar_link_hidden: false,
+        shown_calendar_id,
+        calendar_link_hidden,
         place_id: old.and_then(|row| row.place_id),
         updated_utc_ms: now,
     })
+}
+
+/// Lịch để hiện khi bên gọi không chọn, kèm cờ ẩn liên kết. Lấy lịch đang dùng của mốc đầu,
+/// rồi của mốc cuối. Lịch ở Lưu trữ chỉ giữ được dưới dạng liên kết ẩn, để khôi phục hiện lại.
+fn default_calendar(
+    t: &Connection,
+    scope: Uuid,
+    start: &Mark,
+    end: Option<&Mark>,
+    old: Option<&SceneTimeRow>,
+) -> Result<(Option<Uuid>, bool)> {
+    let same = |saved: &MarkJson, mark: &Mark| saved.parse("").is_ok_and(|saved| saved == *mark);
+    // Giờ đầu giữ nguyên thì liên kết đang ẩn còn hiệu lực, kể cả khi cảnh nhập bằng phút.
+    let hidden = old.filter(|row| row.calendar_link_hidden && same(&row.start_mark, start));
+    let same_end = |row: &SceneTimeRow| match (&row.end_mark, end) {
+        (Some(saved), Some(end)) => same(saved, end),
+        (None, None) => true,
+        _ => false,
+    };
+    if let Some(row) = hidden.filter(|row| same_end(row)) {
+        return Ok((row.shown_calendar_id, true));
+    }
+    let calendars = [start.calendar(), end.and_then(Mark::calendar)];
+    for calendar in calendars.into_iter().flatten() {
+        if is_calendar_active(t, scope, calendar)? {
+            return Ok((Some(calendar), false));
+        }
+    }
+    let archived = match hidden {
+        Some(row) => row.shown_calendar_id,
+        None => calendars.into_iter().flatten().next(),
+    };
+    Ok((archived, archived.is_some()))
 }
 
 /// Hai hàng cùng giờ, bỏ qua lúc sửa. Mốc so sau khi kiểm dạng nên không phụ thuộc thứ tự khóa.
@@ -392,12 +427,14 @@ fn store(tx: &Transaction<'_>, context_id: ContextId, row: &SceneTimeRow) -> Res
     // Hàng mới không có nơi; hàng cũ giữ nguyên nơi đã gắn. Dòng thời gian luôn để trống.
     tx.execute(
         "INSERT INTO cal_scene_times(context_id,scene_id,start_mark,end_mark,start_world_min,
-                                     end_world_min,shown_calendar_id,updated_utc_ms)
-         VALUES(?1,?2,?3,?4,?5,?6,?7,?8)
+                                     end_world_min,shown_calendar_id,calendar_link_hidden,
+                                     updated_utc_ms)
+         VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)
          ON CONFLICT(context_id,scene_id) DO UPDATE
          SET line_id=NULL, start_mark=excluded.start_mark, end_mark=excluded.end_mark,
              start_world_min=excluded.start_world_min, end_world_min=excluded.end_world_min,
-             shown_calendar_id=excluded.shown_calendar_id, calendar_link_hidden=0,
+             shown_calendar_id=excluded.shown_calendar_id,
+             calendar_link_hidden=excluded.calendar_link_hidden,
              updated_utc_ms=excluded.updated_utc_ms",
         params![
             context_id.to_bytes(),
@@ -407,6 +444,7 @@ fn store(tx: &Transaction<'_>, context_id: ContextId, row: &SceneTimeRow) -> Res
             row.start_world_min,
             row.end_world_min,
             row.shown_calendar_id.map(Uuid::into_bytes),
+            row.calendar_link_hidden,
             row.updated_utc_ms,
         ],
     )?;
