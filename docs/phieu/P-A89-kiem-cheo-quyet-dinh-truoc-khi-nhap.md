@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói; [P-M86](P-M86-codec-goi-menh-de.md), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md).
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162). TL thêm Phần 2 ngày 30/12 từ báo cáo duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184).
 
 - **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) đã gộp #1195) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** —
@@ -69,6 +69,18 @@ Gom từ duyệt [#1183](https://github.com/nguyenvanhoang0/Lilikan/pull/1183), 
 - Mỗi hàng một ca đỏ trước khi sửa. Hàng 2, 5 có ca ở từng codec liên quan (M5, M6).
 - Phạm vi thêm: `n1_vault/import/`, `n1_vault/package/codecs.rs`, `m05_cal/package/`, `m06_prop/package/`, `m02_wiki/package/`; `src-tauri/src/import_export.rs`, `module_hooks.rs`; bộ thử.
 
+## Phần 2 · Nhập lại gói có lượt gộp hồ sơ mà máy đã có
+
+Người duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184) chạy lại trên `main` và thấy lỗi có sẵn: gói có một lượt gộp hồ sơ mà máy đã có; nhập lại đúng gói đó, hoặc chọn Giữ cho mọi mục khác nhau, thì lượt nhập báo `db.integrity` «Invalid import commit evidence» (`import/resume.rs`), dù dữ liệu không sai.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 7 | Nhập gói có lượt gộp, rồi nhập lại đúng gói đó | xong, không thêm gì |
+| 8 | Như trên, chọn Giữ cho mọi mục khác nhau | xong, máy giữ nguyên |
+| 9 | Lượt nhập thật sự không ghi được gì mà biên nhận nói có | vẫn `db.integrity` |
+
+Biên nhận chỉ ghi `take_incoming` khi thật sự có đổi; không nới phép kiểm ở `resume.rs`. Phạm vi thêm `n1_vault/import/apply/` và bộ thử `tests/import_package/`.
+
 ## Tiến độ
 
 - [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
@@ -78,6 +90,7 @@ Gom từ duyệt [#1183](https://github.com/nguyenvanhoang0/Lilikan/pull/1183), 
 
 ## Nghiệm thu
 
+- [ ] Phần 2: ca 7, 8 đỏ trước khi sửa.
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 5 đỏ trước khi sửa.
 - [ ] Bộ thử nhập gói sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

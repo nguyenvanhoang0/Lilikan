@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-40, MD-41 (phần 1). [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) để việc tự gắn lại ngoài phạm vi; đo trên lõi thật: thay hết «Ông Sáu» rồi Hoàn tác thì 4 trên 4 liên kết vẫn mất.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-40, MD-41 (phần 1). [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) để việc tự gắn lại ngoài phạm vi; đo trên lõi thật: thay hết «Ông Sáu» rồi Hoàn tác thì 4 trên 4 liên kết vẫn mất. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1.
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1238); **Mở khóa** [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-F21](P-F21-doi-ten-ho-so-thay-chu-trong-bai.md)
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G03`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**9 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G03`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,6 +21,7 @@
 | 6 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 68–125 | 68–125 | 193 |
 | 7 | `app/src/lib/features/wiki-usage/PlaceGroups.svelte` | dòng 1–60 | 1–60 | 254 |
 | 8 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–60 | 32–60 | 780 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 55–110 | 55–110 | 166 |
 
 ## Mục tiêu
 
@@ -50,11 +51,12 @@ Chương 12 có bốn chỗ «Ông Sáu» đã xác nhận. Thay hết thành «
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` (`text_links`, `anchor_save`, `wiki_reader`, `commands`) và bộ thử; `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` nếu thiếu chỗ đọc vị trí cũ (phiếu cho phép); `src-tauri/src/wiki.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh đọc, phiếu cho phép); `app/src/lib/bridge/`; `app/src/lib/features/wiki-browse/` (một dòng và danh sách); `app/tests/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/modules/m02_wiki/` (`text_links`, `anchor_save`, `wiki_reader`, `commands`) và bộ thử; `crates/lilikan-core/src/foundation/n3_editor/anchor.rs`, `anchor/scan.rs` và bộ thử (phiếu cho phép); `src-tauri/src/wiki.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh đọc, phiếu cho phép); `app/src/lib/bridge/`; `app/src/lib/features/wiki-browse/` (một dòng và danh sách); `app/tests/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch**, nêu vị trí và chữ cũ lấy từ đâu khi neo đã mất.
+- **`scan.rs` nay bỏ qua neo đã mất**, nên điểm nối lúc lưu không bao giờ được gọi cho chúng. Phép thử lại chỉ bật cho chủ **và vai neo** đăng ký; vai khác giữ như nay. [P-G01](P-G01-ghi-chu-gan-doan.md), [P-K20](P-K20-nguon-cua-ho-so.md) dùng lại cơ chế này cho vai của mình, theo cùng luật.
 - Lệnh đọc `wiki_profile_mentions`: từng Chương, số chỗ, và chỗ đầu tiên để mở; mới nhất theo **thứ tự kể**.
 - Màn chép khuôn `PlaceGroups.svelte`, không import chéo thư mục. Wiki tắt: không hiện.
 - Không gọi là «có mặt»: chữ trên màn là «Nhắc tới ở … Chương».

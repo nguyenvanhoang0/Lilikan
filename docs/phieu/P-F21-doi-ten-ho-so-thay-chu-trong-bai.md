@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-41 (phần 2). Chủ dự án chốt chức năng này 14/12 (17 §6.9, «Đổi tên Wiki có tùy chọn thay văn bản»), tới nay chưa phiếu nào nhận.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-41 (phần 2). Chủ dự án chốt chức năng này 14/12 (17 §6.9, «Đổi tên Wiki có tùy chọn thay văn bản»), tới nay chưa phiếu nào nhận. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 6.
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md), [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md); **Mở khóa** —
@@ -42,7 +42,7 @@ Tới Chương 30, đổi «Ông Sáu» thành «Ông Tám». Hộp đổi tên 
 | 5 | Một Chương đang mở, có chữ chưa lưu | lưu trước rồi thay; con trỏ không nhảy |
 | 6 | Neo lỗi thời, mất chỗ | không thay, liệt kê riêng |
 | 7 | Chương ở Lưu trữ, bản thảo đã gộp | không thay, có nêu |
-| 8 | Bỏ chọn «Giữ tên cũ làm tên khác» | theo luật sẵn có của lõi; lõi luôn giữ thì ẩn ô này |
+| 8 | Bỏ chọn «Giữ tên cũ làm tên khác» (mặc định chọn sẵn) | tên cũ không nằm ở Tên khác, đúng 17 §6.9; lõi nay luôn giữ nên lượt này gỡ trong cùng giao dịch |
 | 9 | Mất phản hồi, gửi lại cùng `op_id`; kho bận; kho chỉ đọc | một lượt; Thử lại; mờ kèm lý do |
 | 10 | 3.000 Chương, 5.000 chỗ | có tiến độ, không treo màn; ghi số đo |
 
@@ -52,7 +52,10 @@ Tới Chương 30, đổi «Ông Sáu» thành «Ông Tám». Hộp đổi tên 
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch.**
+- **Phiên đầu chỉ nộp kế hoạch**, nêu dữ liệu hoàn tác nằm ở đâu; được thêm một migration nếu cần.
+- **Hoàn tác là một lượt ở lõi**, không phải đổi tên ngược: trả tên, chữ, và gỡ tên khác do chính lượt đó thêm.
+- Khung đang mở: Ctrl+Z **không** đi qua lượt thay; chỉ nút Hoàn tác của lượt đó trả lại.
+- Khôi phục phiên bản trước lượt thay: phép gắn lại của [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) thử cả chữ của lần gắn liền trước.
 - Theo đúng hàng «Đổi tên Wiki có tùy chọn thay văn bản» ở 17 §6.9. Mặc định ô thay chữ **không** chọn sẵn.
 - Đổi tên trong cốt truyện (nhân vật lấy tên mới từ một Chương) là thêm tên khác, không dùng phiếu này; hộp có một câu nói vậy.
 

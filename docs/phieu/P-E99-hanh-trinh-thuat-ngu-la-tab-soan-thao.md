@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Hành trình viết, Thuật ngữ bản dịch.
-- **Bản sửa của** Không có. TL viết 29/12 theo A1.2 #119 (chủ dự án chốt 29/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)).
+- **Bản sửa của** Không có. TL viết 29/12 theo A1.2 #119 (chủ dự án chốt 29/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 8.
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E12](P-E12-thuat-ngu-ban-dich.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1201); **Mở khóa** —
@@ -48,7 +48,7 @@
 - Hai màn đổi `place` sang `tab`; tab nhận Truyện qua ngữ cảnh Soạn thảo, dùng chung cách nhớ khung vừa viết với P-E42: phiếu nào gộp trước thì làm phần đó.
 - Bỏ tiêu đề lớn và nút quay lại; Esc ở gốc màn trả focus về nút đã mở.
 - Mục tiêu viết nằm trong tab Hành trình viết như nay, không tách tab riêng: ghi Chỗ lệch.
-- Timeline của Truyện là tab ở trang Truyện ([P-E82](P-E82-sap-lai-trang-truyen.md)); mở trong Soạn thảo do [P-E49](P-E49-cong-cu-o-khung-phu.md) nhận.
+- Timeline có ở trang Truyện hay không: xem [P-F18](P-F18-trang-truyen-co-tab.md), đang chờ chủ dự án; mở trong Soạn thảo do [P-E49](P-E49-cong-cu-o-khung-phu.md) nhận.
 
 ## Miền hỗ trợ
 
