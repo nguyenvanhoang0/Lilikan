@@ -30,16 +30,16 @@ export interface VaultRow extends ArchiveRow {
 const knownKind = (kind: string): ItemKind =>
   VAULT_KINDS.find((item) => item === kind) ?? "unknown";
 
+export function chapterName(number: number | null, title: string): string {
+  if (number === null) return title || t("library.chapter.untitled");
+  const chapter = t("library.chapter.number", { number });
+  return title ? t("archive.chapter_name", { chapter, title }) : chapter;
+}
+
 function nameOf(kind: ItemKind, item: VaultArchiveItem): string {
   const title = item.title.trim();
   if (kind === "volume") return title;
-  if (kind === "chapter") {
-    if (item.number === null) return title || t("library.chapter.untitled");
-    const number = t("library.chapter.number", { number: item.number });
-    return title
-      ? t("archive.chapter_name", { chapter: number, title })
-      : number;
-  }
+  if (kind === "chapter") return chapterName(item.number, title);
   return title || t("archive.untitled");
 }
 

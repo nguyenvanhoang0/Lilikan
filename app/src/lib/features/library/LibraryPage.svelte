@@ -389,15 +389,17 @@
         first={drafts}
         {docHref}
         note={t("library.draft.outside_story")}
-        action={{
-          label: t("library.move.open"),
-          locked: readOnly,
-          run: ({ doc_id, title }: Draft, index: number) =>
-            moveDraft(
-              { target: { context_id, doc_id }, title },
-              (moved: boolean) => draftsChanged(moved, index),
-            ),
-        }}
+        actions={[
+          {
+            label: t("library.move.open"),
+            locked: readOnly,
+            run: ({ doc_id, title }: Draft, index: number) =>
+              moveDraft(
+                { target: { context_id, doc_id }, title },
+                (moved: boolean) => draftsChanged(moved, index),
+              ),
+          },
+        ]}
       />
     {/key}
   {/if}

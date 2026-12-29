@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, trang Lưu trữ.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 6, 7. TL sửa theo mô phỏng [#1163](https://github.com/nguyenvanhoang0/Lilikan/pull/1163) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1163 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) đã gộp) ([P-A83](P-A83-xem-truoc-khi-luu-tru.md) đã gộp #1151) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-E11](P-E11-gom-chuong-va-nhan-chuong.md) đã gộp #1095); **Mở khóa** [P-E66](P-E66-xoa-quyen-tren-kho-that.md)
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1163 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) đã gộp) ([P-A83](P-A83-xem-truoc-khi-luu-tru.md) đã gộp #1151) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-E11](P-E11-gom-chuong-va-nhan-chuong.md) đã gộp #1095); **Mở khóa** [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md)
 
 ## Mục lục đọc
 
@@ -52,21 +52,21 @@
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; Truyện 3.000 Chương.
-- **Ngoài miền:** Xóa Quyển, Xóa Chương ([P-E66](P-E66-xoa-quyen-tren-kho-that.md)); xóa vĩnh viễn; lưu trữ nhiều Chương một lượt; lưu trữ từ Soạn thảo.
+- **Ngoài miền:** Xóa Quyển, Xóa Chương ([P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md)); xóa vĩnh viễn; lưu trữ nhiều Chương một lượt; lưu trữ từ Soạn thảo.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đi hết Mục tiêu. Gõ dở ở Chương đó, về trang Quyển, lưu trữ, khôi phục: chữ còn đủ.
-- [ ] Lưu trữ Chương 12 rồi cả Quyển 2, bấm Hoàn tác của Chương 12: có câu báo. Bấm Lưu trữ hai lần nhanh: một lượt ghi. Hết hạn chờ rồi bấm lại: thành công.
-- [ ] Số ở hộp bằng số ở trang Lưu trữ sau đó.
-- [ ] Hoàn tác sau khi đã dời Chương khác.
-- [ ] Lưu trữ Chương cuối cùng của Truyện: trang hiện trạng thái trống.
+- [x] Đi hết Mục tiêu. Gõ dở ở Chương đó, về trang Quyển, lưu trữ, khôi phục: chữ còn đủ.
+- [x] Lưu trữ Chương 12 rồi cả Quyển 2, bấm Hoàn tác của Chương 12: có câu báo. Bấm Lưu trữ hai lần nhanh: một lượt ghi. Hết hạn chờ rồi bấm lại: thành công.
+- [x] Số ở hộp bằng số ở trang Lưu trữ sau đó.
+- [x] Hoàn tác sau khi đã dời Chương khác.
+- [x] Lưu trữ Chương cuối cùng của Truyện: trang hiện trạng thái trống.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
@@ -76,4 +76,21 @@ Xóa vĩnh viễn (chờ chủ dự án chốt).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9. Đọc thêm: mô phỏng #1163; `LiveChapters`, `live-moves.ts` (khuôn Hoàn tác, gửi lại); `VaultArchive`, `vault-restore.ts`, `vault-rows.ts` (mã lỗi, `?focus=`); `archive_preview.rs`, `archive_commands.rs` (mã lỗi, số đếm); bộ lệnh mẫu.
+- **Đã xong:** «Lưu trữ» ở ⋯ của hàng Chương (trang Quyển, khối ngoài Quyển), ở dòng bản thảo; «Lưu trữ cả Quyển…» ở ⋯ mới đầu trang Quyển. Luồng ở `archive/LiveArchive.svelte`, vỏ nối với hai trang qua `bridge/archive-request.ts` (RG-06).
+- **Lỗi:** đọc số lỗi hay ghi lỗi thì mở hộp có Thử lại; lượt chưa rõ kết quả giữ `op_id` tới khi rời trang. Lõi từ chối thì báo và đọc lại trang. Hoàn tác lỗi thì báo, giữ Hoàn tác và đọc lại trang, vì lượt đó có thể đã tới kho.
+- **Kiểm:** `archive-story.spec.js` 24 ca. Sau duyệt vòng 1: hai ca hoàn tác mất câu trả lời (Chương, Quyển) đỏ trên mã cũ; ca «dời Chương khác» chờ thông báo dời rồi mới nhả lệnh, nhả sớm thì đỏ 2/2 đúng câu của CI. Phá thử bốn chỗ (chặn bấm đúp, giữ `op_id`, `conflict.state` khi hoàn tác, theo `archived`): ca tương ứng đỏ. Ca «chữ gõ dở còn đủ» là hồi quy trên bộ lệnh mẫu. Kết quả bộ đầy đủ ở thân PR.
+- **Ngoài Phạm vi sửa:** một ca nối thật ở `src-tauri/src/tests/timeline/chapter_scenes.rs`, theo trả lời của TL; khóa chữ `library.draft.archive` ở `i18n/vi.json`; `live-structure.spec.js` thêm «Lưu trữ» vào danh sách menu. Bộ lệnh mẫu nay dời Chương, bản thảo, Quyển thật (`sample-removal.ts`).
+- **Chỗ lệch bản sao** (A20 `1798520565-0dc5`):
+  - ⋯ của Quyển chỉ có «Lưu trữ cả Quyển…»; Xóa Quyển ở [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md), ô chọn dữ liệu riêng của Quyển cần lõi (#849).
+  - Câu cuối hộp Quyển giữ câu của P-B80 (hồ sơ, ý tưởng, cảnh dự kiến chuyển lên Truyện) vì đúng với lõi; bản sao ghi «không đổi».
+  - Hộp Quyển đếm Chương và bản thảo, bằng số hàng ở trang Lưu trữ; ba số theo Chương ở dòng phụ.
+  - Bản thảo dùng nút chữ cạnh «Tạo Chương từ bản thảo…», không phải ⋯.
+- **Còn mở:** Người kiểm trên Windows. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-E33.md).
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**TL đã trả lời (29/12 17:41):** giữ câu «Neo cần gắn lại» ở hộp Chương; tab Soạn thảo đang mở Chương vừa lưu trữ để P-E81 lo.
+
+**Câu hỏi cho TL:**
+
+1. Trên `main` đã có #1226, lưu trữ Chương qua lệnh thật vẫn không mở việc `anchor_relink` nào: `NARRATIVE` ở `module_hooks.rs` không có Timeline. Cảnh được giữ lại, khôi phục thì về đúng đoạn (ca nối thật ở `src-tauri/src/tests/timeline/chapter_scenes.rs`, hồi quy). Nửa sau của câu trong hộp vì vậy chưa đúng với lõi. Mở phiếu cho Timeline nghe lưu trữ Chương, hay đổi câu?

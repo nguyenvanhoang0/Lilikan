@@ -1,21 +1,25 @@
 // Lưu trữ của cầu mẫu (phiếu P-E20): cùng thứ tự, con trỏ, phép đếm và mã lỗi với `vault_archive_list`,
-// `vault_archive`, `vault_restore` của lõi. Chỉ giữ hàng của Lưu trữ, không dời Chương trên trang Truyện mẫu.
+// `vault_archive`, `vault_restore` của lõi. Hàng ở đây; nội dung của Truyện mẫu rời đi và trở lại qua `removal`.
 import type { ArchiveCursor } from "../types/gen/ArchiveCursor";
 import type { VaultArchiveItem } from "../types/gen/VaultArchiveItem";
 import type { VaultArchiveListReq } from "../types/gen/VaultArchiveListReq";
 import type { VaultArchiveListRes } from "../types/gen/VaultArchiveListRes";
 import type { WritingCommands } from "./commands";
+import type { sampleRemoval, SampleRemoved } from "./sample-removal";
 
 // Hàng xếp sẵn theo thứ tự trong lượt; lõi suy thứ tự đó từ `sort_key`.
 export interface SampleArchiveState {
   rows: VaultArchiveItem[];
   // Hàng đã rời Lưu trữ theo `op_id` của lượt khôi phục, để hoàn tác trả lại đúng chỗ.
   restored: Record<string, VaultArchiveItem[]>;
+  // Nội dung Truyện mẫu đang nằm trong Lưu trữ (phiếu P-E33). Trống ở bản mẫu đã lưu trước đó.
+  removed?: Record<string, SampleRemoved>;
 }
 
 type Commands = Pick<
   WritingCommands,
   | "vaultArchiveList"
+  | "vaultArchivePreview"
   | "vaultArchive"
   | "vaultRestore"
   | "wikiProfileArchive"
@@ -28,6 +32,7 @@ type Commands = Pick<
 
 interface Host {
   readonly state: SampleArchiveState;
+  readonly removal: ReturnType<typeof sampleRemoval>;
   readonly ideas: Pick<WritingCommands, "ideaArchive" | "ideaRestore">;
   readonly scenes: Pick<WritingCommands, "tlSceneArchive" | "tlSceneRestore">;
   readonly read: <T>(run: () => T) => Promise<T>;
@@ -82,7 +87,7 @@ export function archivePage(
 }
 
 export function sampleArchive(host: Host): Commands {
-  const { state, ideas, scenes, read, write, fail } = host;
+  const { state, removal, ideas, scenes, read, write, fail } = host;
   const find = (id: string) => state.rows.find((row) => row.object_id === id);
 
   function restore(opId: string, id: string, outside: boolean) {
@@ -99,6 +104,7 @@ export function sampleArchive(host: Host): Commands {
             : item,
         );
       state.restored[opId] = back;
+      removal.putBack(id, outside);
       return {};
     });
   }
@@ -107,11 +113,21 @@ export function sampleArchive(host: Host): Commands {
     return write(opId, () => {
       const back = restoredBy ? state.restored[restoredBy] : undefined;
       if (!back || find(id)) return fail("conflict.state");
+      removal.remove(id);
       const archived_utc_ms = Date.now();
       state.rows = [
         ...state.rows,
         ...back.map((row) => ({ ...row, archived_utc_ms })),
       ];
+      return {};
+    });
+  }
+
+  function archive(opId: string, id: string) {
+    return write(opId, () => {
+      const kind = removal.preview(id).item_kind;
+      if (kind === "volume") return fail("input.invalid");
+      state.rows = [...state.rows, ...(removal.remove(id) ?? [])];
       return {};
     });
   }
@@ -126,8 +142,11 @@ export function sampleArchive(host: Host): Commands {
     vaultArchiveList: (req) => read(() => archivePage(state.rows, req)),
     vaultRestore: (req) =>
       restore(req.op_id, req.object_id, req.outside_volume),
+    vaultArchivePreview: (req) => read(() => removal.preview(req.object_id)),
     vaultArchive: (req) =>
-      putBack(req.op_id, req.object_id, req.undo_of_op_id ?? undefined),
+      req.undo_of_op_id === null
+        ? archive(req.op_id, req.object_id)
+        : putBack(req.op_id, req.object_id, req.undo_of_op_id),
     wikiProfileRestore: (req) => restore(req.op_id, req.profile_id, false),
     wikiProfileArchive: (req) =>
       putBack(req.op_id, req.profile_id, lastRestore(req.profile_id)),
