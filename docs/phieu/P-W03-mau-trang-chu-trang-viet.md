@@ -19,7 +19,7 @@
 | 4 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
 | 5 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
 | 6 | `docs/thiet-ke/van-ban/A29-Logo-Lilikan.md` | dòng 9–28 | 9–28 | 238 |
-| 7 | `app/src/lib/ui/token/tokens.css` | dòng 82–230 | 82–230 | 380 |
+| 7 | `app/src/lib/ui/token/tokens.css` | dòng 82–230 | 82–230 | 425 |
 
 ## Mục tiêu
 

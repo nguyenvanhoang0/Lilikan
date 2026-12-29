@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**22 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E11`; không mở cả tệp. Đọc đủ 22/22 mục trước khi sửa, ghi "Đã đọc 22/22" vào Bàn giao.
+**22 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E11`; không mở cả tệp. Đọc đủ 22/22 mục trước khi sửa, ghi "Đã đọc 22/22" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@
 | 13 | `src-tauri/src/library.rs` | dòng 60–100 | 60–100 | 86 |
 | 14 | `src-tauri/src/library.rs` | dòng 412–441 | 412–441 | 75 |
 | 15 | `docs/phieu/P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md` | dòng 38–52 | 38–52 | 373 |
-| 16 | `app/src/lib/features/library/StoryPage.svelte` | dòng 98–140 | 98–140 | 158 |
+| 16 | `app/src/lib/features/library/StoryPage.svelte` | dòng 98–140 | 98–140 | 220 |
 | 17 | `crates/lilikan-core/src/modules/m09_pub/progress.rs` | dòng 42–130 | 42–130 | 293 |
 | 18 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 84–92 | 84–92 | 42 |
 | 19 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 254–288 | 254–288 | 135 |

@@ -15,14 +15,14 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 12–312 | 12–312 | 1.212 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 55–112 | 55–112 | 202 |
-| 3 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 225–275 | 225–275 | 161 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 225–275 | 225–275 | 152 |
 | 4 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 28–45 | 28–45 | 79 |
 | 5 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 95–125 | 95–125 | 150 |
 | 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 1–150 | 1–150 | 496 |
 | 7 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 1–75 | 1–75 | 194 |
 | 8 | `app/src/lib/features/ideas/TagManager.svelte` | dòng 1–95 | 1–95 | 319 |
 | 9 | `app/src/lib/features/ideas/actions.ts` | dòng 1–27 | 1–27 | 186 |
-| 10 | `src-tauri/src/idea.rs` | dòng 1–92 | 1–92 | 240 |
+| 10 | `src-tauri/src/idea.rs` | dòng 1–92 | 1–92 | 218 |
 | 11 | `docs/phieu/P-B46-noi-trang-y-tuong.md` | dòng 33–55 | 33–55 | 702 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/tags.rs` | dòng 213–235 | 213–235 | 81 |
 | 13 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 43–129 | 43–129 | 290 |
