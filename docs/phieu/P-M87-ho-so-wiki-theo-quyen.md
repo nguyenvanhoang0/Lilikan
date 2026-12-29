@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói của Wiki; xóa, Lưu trữ Quyển; phiếu nối Wiki ở trang Quyển (dự kiến); [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md).
 - **Bản sửa của** Không có. Bước 7B của 15 §4 và 17 §2.4 đòi phần này nhưng chưa phiếu nào nhận (báo cáo rà soát #521, PK-08). Ý tưởng đã có ở [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md). Viết theo lệnh chủ dự án 28/12 09:06. Sửa 28/12 (TL) theo mô phỏng #985 và báo cáo 28/12 09:30, chủ dự án đồng ý 28/12 14:00: tách «Lấy bản gói» sang [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md); ca nào chạy qua lệnh Tauri; mã lỗi khi gói trỏ sai Quyển; các biên của `place_profile`. [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 6; [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 4 (TL 29/12).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #985 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #985 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-B42](P-B42-lenh-tauri-wiki.md) đã gộp) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** phiếu nối Wiki ở trang Quyển (dự kiến)
 
 ## Mục lục đọc
