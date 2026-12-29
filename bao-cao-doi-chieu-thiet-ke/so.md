@@ -75,12 +75,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-65 | 🟡 | Ray và cột công cụ | Lề cột tính hai lần, «Cảnh dự kiến» rơi xuống hàng hai ở 280 px | TL nhận: P-F14 |
 | HD-66 | 🟡 | Ray và cột công cụ | Bấm lại cảnh đang tô thì không bỏ tô | TL nhận: P-F14 |
 | HD-67 | 🟡 | Ray và cột công cụ | Cột không có lối sang Timeline đầy đủ | TL nhận: P-E49 |
-| HD-68 | 🟠 | Viết tiếp và thanh trạng thái | Dải báo khi mở lại ở mãi dù đã viết tiếp và lưu; không có nút đóng | mở |
-| HD-69 | 🟠 | Viết tiếp và thanh trạng thái | Dải nói «đang ở Lưu trữ» nhưng không có «Xem trong Lưu trữ»; P-E20 xong mà chưa ai nối | mở |
-| HD-70 | 🟠 | Viết tiếp và thanh trạng thái | Tên Chương dài, lại ghi hai lần, đẩy số tiếng, đoạn, phiên bản vào ⋯ | mở |
-| HD-71 | 🟠 | Viết tiếp và thanh trạng thái | Thanh trạng thái chỉ có ở Soạn thảo; TL chọn sửa app hay thiết kế | mở |
-| HD-72 | 🟡 | Viết tiếp và thanh trạng thái | Số tiếng, đoạn, phiên bản không mở cột nào; trong ⋯ trông như bấm được | mở |
-| HD-73 | 🟡 | Viết tiếp và thanh trạng thái | Ổn, đang chờ, lỗi chỉ khác màu chấm; thiết kế khác cả hình, lỗi chữ đậm | mở |
-| HD-74 | 🟡 | Viết tiếp và thanh trạng thái | Thanh hở 32 px hai bên, 16 px phía trên | mở |
-| HD-75 | 🟡 | Viết tiếp và thanh trạng thái | Thẻ lỗi đọc: «Thử lại» xong focus về `body` | mở |
-| HD-76 | 🟡 | Viết tiếp và thanh trạng thái | Cài đặt không có cỡ và chỗ đứng của thanh; chưa có phiếu | mở |
+| HD-68 | 🟠 | Viết tiếp và thanh trạng thái | Dải báo khi mở lại ở mãi dù đã viết tiếp và lưu; không có nút đóng | TL nhận: P-F20 |
+| HD-69 | 🟠 | Viết tiếp và thanh trạng thái | Dải nói «đang ở Lưu trữ» nhưng không có «Xem trong Lưu trữ»; P-E20 xong mà chưa ai nối | TL nhận: P-F20 |
+| HD-70 | 🟠 | Viết tiếp và thanh trạng thái | Tên Chương dài, lại ghi hai lần, đẩy số tiếng, đoạn, phiên bản vào ⋯ | TL nhận: P-F20 |
+| HD-71 | 🟠 | Viết tiếp và thanh trạng thái | Thanh trạng thái chỉ có ở Soạn thảo; TL chọn sửa app hay thiết kế | mở, chờ chủ dự án |
+| HD-72 | 🟡 | Viết tiếp và thanh trạng thái | Số tiếng, đoạn, phiên bản không mở cột nào; trong ⋯ trông như bấm được | TL nhận: P-F20 (dòng trong ⋯), P-E27 (nối Số tiếng); P-E25 TL nhắc ở #1262 |
+| HD-73 | 🟡 | Viết tiếp và thanh trạng thái | Ổn, đang chờ, lỗi chỉ khác màu chấm; thiết kế khác cả hình, lỗi chữ đậm | TL nhận: P-F20 |
+| HD-74 | 🟡 | Viết tiếp và thanh trạng thái | Thanh hở 32 px hai bên, 16 px phía trên | TL nhận: P-F01 |
+| HD-75 | 🟡 | Viết tiếp và thanh trạng thái | Thẻ lỗi đọc: «Thử lại» xong focus về `body` | TL nhận: P-F20 |
+| HD-76 | 🟡 | Viết tiếp và thanh trạng thái | Cài đặt không có cỡ và chỗ đứng của thanh; chưa có phiếu | mở, chờ chủ dự án |
+| HD-77 | 🟠 | Khung app | Vòng focus trên thanh điều hướng ở chủ đề Sáng chỉ đạt 1,61 : 1, gần như không thấy | mở |
+| HD-78 | 🟠 | Khung app | Đang viết mà nút «Trở lại vùng viết» mờ, ghi «Chưa mở tài liệu nào»; P-E81 chưa kể Soạn thảo | mở |
+| HD-79 | 🟠 | Khung app | Hồ sơ Wiki, Lưu trữ: không mục nào trên thanh được đánh dấu đang ở | mở |
+| HD-80 | 🟠 | Khung app | Chưa mở kho: Cài đặt và Trợ giúp trên thanh đều mờ, không nêu lý do, nút 22 px | mở |
+| HD-81 | 🟡 | Khung app | Không đổi được vị trí và cỡ thanh điều hướng; chưa có phiếu, nên quyết cùng HD-76 | mở |
+| HD-82 | 🟡 | Khung app | Biểu tượng trên thanh 15 px, thiết kế 20–22 px; logo to gần gấp đôi | mở |
+| HD-83 | 🟡 | Khung app | Cỡ Gọn: đi bằng Tab không hiện chú giải | mở |
+| HD-84 | 🟡 | Khung app | Chú giải nút Cài đặt không ghi Ctrl+, | mở |
