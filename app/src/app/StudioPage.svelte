@@ -76,6 +76,7 @@
   import MenuButton from "../lib/ui/overlay/MenuButton.svelte";
   import {
     cancelWindowClose,
+    onCloseCancelled,
     discardAndClose,
     WORKSPACE_KEY,
     type StartupResume,
@@ -798,8 +799,11 @@
 
   onMount(() => {
     globalThis.addEventListener(WINDOW_ACTIVATION, focusCloseDialog);
+    // Cửa sổ có thể được yêu cầu đóng giữa lượt chuyển quyền: khung đang giữ quyền viết tiếp.
+    const release = onCloseCancelled(() => void handover.resume());
     return () => {
       alive = false;
+      release();
       handover.dispose();
       globalThis.removeEventListener(WINDOW_ACTIVATION, focusCloseDialog);
     };
@@ -1271,8 +1275,6 @@
   function keepWriting() {
     confirmClose = false;
     cancelWindowClose();
-    // Cửa sổ có thể được yêu cầu đóng giữa lượt chuyển quyền: khung đang giữ quyền viết tiếp.
-    void handover.resume();
   }
 
   // Yêu cầu đóng khi hộp xác nhận đang mở: chỉ đưa focus về hộp (P-B13, bất biến 3). Focus còn trong hộp thì
@@ -1286,7 +1288,8 @@
     else dialog.focus();
   }
 
-  // Tác giả chọn đóng và bỏ phần chưa lưu: chốt mẫu SD-02 đang chờ rồi hủy cửa sổ khi yêu cầu còn hiệu lực.
+  // Tác giả chọn đóng và bỏ phần chưa lưu: các màn khác lưu trước, bỏ phiên sau cùng (P-E60), chốt mẫu SD-02 đang chờ
+  // rồi hủy cửa sổ khi yêu cầu còn hiệu lực. Màn khác chưa lưu được thì bản văn còn nguyên và vùng viết mở lại.
   async function discard() {
     confirmClose = false;
     if (await discardAndClose()) await destroyWindow();

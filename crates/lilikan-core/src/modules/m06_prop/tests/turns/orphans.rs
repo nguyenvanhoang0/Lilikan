@@ -660,3 +660,18 @@ fn review_edit_reads_order_once() {
     assert_eq!(f.task(a), "done");
     assert_eq!(f.units_calls.get(), 1);
 }
+
+// Nghiệm thu P-A84: ca 7. Đọc bằng giao dịch chỉ đọc, không mượn đường ghi.
+#[test]
+fn propositions_are_read_in_a_read_transaction() {
+    let (f, p, a, b) = sample();
+    f.vault
+        .read_transaction(DbFile::Workspace, |tx| {
+            assert_eq!(get_proposition(tx, &f, f.context, p)?.id, p);
+            let turns = list_turns(tx, &f, f.context, p)?;
+            assert!([a, b].iter().all(|id| turns.iter().any(|t| t.id == *id)));
+            assert!(tx.execute("DELETE FROM prop_turns", []).is_err());
+            Ok(())
+        })
+        .unwrap();
+}

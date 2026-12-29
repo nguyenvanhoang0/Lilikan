@@ -40,7 +40,7 @@ Sổ `schema_migrations` khóa theo `(owner, seq)`, với `owner` là tên thư 
 | `workspace/nen/` | N4 | | 0040–0049 |
 | `workspace/nen/` | N6 | | 0050–0059 |
 | `workspace/m01_idea/` … `workspace/m10_tr/` (9 thư mục) | mô-đun cùng tên | 0001 (`m02_wiki`, `m03_rel`: 0001–0002) | tiếp theo số đã có, tới 0099 |
-| `journal/nen/` | N6 | 0001–0003 | 0004–0099 |
+| `journal/nen/` | N6 | 0001–0007 | 0008–0099 |
 | `journal/m08_journey/` | M8 | 0001 | 0002–0099 |
 | `index/` | N5 | 0001 | 0002–0099 |
 | `usage/`, `diagnostics/` | N6 | 0001 | 0002–0099 |

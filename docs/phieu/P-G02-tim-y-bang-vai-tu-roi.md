@@ -5,16 +5,16 @@
 - **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) theo mô phỏng [#1269](https://github.com/nguyenvanhoang0/Lilikan/pull/1269): khác chủ mã, và con trỏ trang không đổi thứ tự được. Nguồn: đối chiếu mục đích 29/12 21:12, MD-25.
 
 - **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md), [P-A88](P-A88-loc-y-theo-dich.md); **Mở khóa** —
+- **Cần có trước** [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G02`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G02`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 587–781 | 587–781 | 611 |
-| 2 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 290–330 | 290–330 | 154 |
+| 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 587–787 | 587–787 | 663 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 293–333 | 293–333 | 154 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 19–165 | 19–165 | 421 |
 | 4 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 107–134 | 107–134 | 87 |
 | 5 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | dòng 1–35 | 1–35 | 143 |

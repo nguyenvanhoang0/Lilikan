@@ -628,6 +628,20 @@ fn output_ipc_reads_every_scope() {
             })
         );
     }
+    // P-C32: vắng `include_wiki` thì kết quả như trên. Có thì kèm phần Wiki, `standalone` bị từ chối.
+    let with_wiki = |scope| {
+        let mut req = request(scope, "2025-03-01", "2025-03-01");
+        req["include_wiki"] = json!(true);
+        app.invoke("jour_output_get", req)
+    };
+    assert_eq!(
+        with_wiki(json!("all")).unwrap()["total"],
+        json!({"words":320,"minutes":1.5,"sessions":1,"wiki_words":0,"wiki_minutes":0.0})
+    );
+    assert_eq!(
+        with_wiki(json!("standalone")).unwrap_err()["code"],
+        "input.invalid"
+    );
     let future = app.call(
         "jour_output_get",
         request(json!("all"), "9000-01-01", "9000-01-01"),

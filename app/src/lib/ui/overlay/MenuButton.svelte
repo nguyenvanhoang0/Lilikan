@@ -15,8 +15,9 @@
     // Chú giải khi nó nói nhiều hơn tên, ví dụ kèm phím tắt; bỏ trống thì là `label`.
     hint?: string;
     onselect: (id: string) => void;
+    // `ghost`: nút chữ không viền, không nền (B5 «＋ Thêm điều kiện», phiếu P-E13).
     // `quiet`: nút biểu tượng không viền 34 × 30 px (A0 `.ibtn`, phiếu P-E17).
-    variant?: "outlined" | "quiet";
+    variant?: "outlined" | "ghost" | "quiet";
     // Nội dung nút; bỏ trống thì hiện `label`.
     children?: Snippet;
   }
@@ -61,6 +62,7 @@
   bind:this={trigger}
   type="button"
   class="trigger"
+  class:ghost={variant === "ghost"}
   class:quiet={variant === "quiet"}
   aria-haspopup="menu"
   aria-expanded={open}
@@ -105,11 +107,20 @@
     padding: 0 var(--space-3);
     background: var(--color-paper);
     color: var(--color-text);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     font: inherit;
     font-size: var(--font-size-secondary);
     cursor: pointer;
+  }
+
+  .ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .ghost:hover {
+    background: var(--color-selected);
   }
 
   .quiet {

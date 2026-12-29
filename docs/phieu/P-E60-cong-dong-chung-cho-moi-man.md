@@ -4,30 +4,30 @@
 - **Ảnh hưởng đến** trang Ý tưởng, Tiến độ, đóng app; trang hồ sơ Wiki qua [P-E53](P-E53-viet-bai-o-muc-ho-so.md).
 - **Bản sửa của** Không có. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 1 (mức đỏ) và [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 3. **Làm sớm:** đang mất chữ thật ở trang Ý tưởng. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 1 (TL 29/12). TL sửa theo mô phỏng [#1204](https://github.com/nguyenvanhoang0/Lilikan/pull/1204) 29/12. TL sửa theo mô phỏng [#1216](https://github.com/nguyenvanhoang0/Lilikan/pull/1216) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1216 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1216 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E09](P-E09-noi-trang-tien-do.md) đã gộp); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)
 
 ## Mục lục đọc
 
-**15 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E60`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E60`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/workspace/pending-progress.ts` | dòng 1–12 | 1–12 | 62 |
+| 1 | `app/src/lib/workspace/pending-saves.ts` | dòng 1–38 | 1–38 | 243 |
 | 2 | `app/src/lib/features/ideas/leave.ts` | dòng 1–62 | 1–62 | 233 |
-| 3 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 1–126 | 1–126 | 496 |
-| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 119–193 | 119–193 | 374 |
-| 5 | `app/src/app/App.svelte` | dòng 885–918 | 885–918 | 140 |
-| 6 | `app/src/app/App.svelte` | dòng 1041–1054 | 1041–1054 | 41 |
-| 7 | `app/src/app/App.svelte` | dòng 735–740 | 735–740 | 42 |
-| 8 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 168–178 | 168–178 | 51 |
-| 9 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 226–234 | 226–234 | 20 |
-| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 276–314 | 276–314 | 136 |
-| 11 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 384–407 | 384–407 | 48 |
-| 12 | `app/src/app/StudioPage.svelte` | dòng 1213–1235 | 1213–1235 | 130 |
-| 13 | `app/src/app/StudioPage.svelte` | dòng 1493–1508 | 1493–1508 | 45 |
+| 3 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 1–149 | 1–149 | 656 |
+| 4 | `app/src/lib/workspace/writing-session.ts` | dòng 145–259 | 145–259 | 575 |
+| 5 | `app/src/app/App.svelte` | dòng 892–930 | 892–930 | 205 |
+| 6 | `app/src/app/App.svelte` | dòng 1075–1088 | 1075–1088 | 43 |
+| 7 | `app/src/app/App.svelte` | dòng 742–747 | 742–747 | 42 |
+| 8 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 171–181 | 171–181 | 52 |
+| 9 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 230–238 | 230–238 | 20 |
+| 10 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 286–359 | 286–359 | 313 |
+| 11 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 429–454 | 429–454 | 53 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 1217–1239 | 1217–1239 | 136 |
+| 13 | `app/src/app/StudioPage.svelte` | dòng 1496–1511 | 1496–1511 | 45 |
 | 14 | `app/src/lib/bridge/runtime.ts` | dòng 22–58 | 22–58 | 154 |
-| 15 | `app/src/lib/workspace/writing-session.test.js` | dòng 440–490 | 440–490 | 250 |
+| 15 | `app/src/lib/workspace/writing-session.test.js` | dòng 443–491 | 443–491 | 213 |
 
 ## Mục tiêu
 
@@ -85,16 +85,20 @@ Tác giả gõ thêm một câu vào ý «Lá thư trong mái chèo» rồi bấ
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt; ca 1 đến 5, 9, 10, 11 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1235 đã duyệt Đạt).
 - [ ] Bộ thử Soạn thảo, Tiến độ, đóng cửa sổ sẵn có đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1235 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1235 đã duyệt Đạt.
 - [ ] **Người kiểm:** gõ ở một ý rồi Alt+F4 ngay trên Windows, mở lại xem đủ chữ.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -102,4 +106,21 @@ Tác giả gõ thêm một câu vào ý «Lá thư trong mái chèo» rồi bấ
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 15/15, `ma-ts` 1/1, báo cáo mô phỏng #1216. Đọc thêm `edit-handover.ts` (`request` không mở lại Doc khi phiên còn), `VaultIdeas.svelte` cả tệp, `newDraft` ở `App.svelte`.
+- **Đã xong**
+  - `pending-saves.ts`: danh sách hàm chờ, kết quả `done`, `blocked`, `ask`. Hàm ném lỗi: `blocked`, khi đóng thì `ask`, để cửa sổ không bị giữ mãi.
+  - Đóng cửa sổ và đổi màn: hỏi các màn, hỏi tác giả nếu cần, rồi mới tới phiên viết. Mọi đường ở lại đi qua `cancelWindowClose()`; Soạn thảo đăng ký `handover.resume()` ở đó.
+  - Trang Ý tưởng: lưu ý đang mở và chữ ở «Ghi ý», mỗi lần đóng một lượt gửi.
+  - Hộp chung ở `App.svelte`, chỉ thêm khóa `studio.close.stay`.
+- **Khác hôm nay ngoài lúc đóng** Hạn chờ đặt ngay ở lượt gửi ý, nên tự lưu và nút «Ghi ý» không có câu trả lời sau 15 giây cũng báo lỗi và có Thử lại (trước đó chờ mãi).
+- **Kiểm** `pending-saves.spec.js` 11 ca, `writing-session.test.js` thêm 9 ca. Trên mã cũ (cổng cũ bọc tên mới) cả 20 đỏ; riêng ca 8 là hồi quy, nằm chung ca Node với ca 5; ca 7 là `story-progress.spec.js`, chỉ đổi tên hàm. Kết quả bộ kiểm ở thân PR.
+- **Hộp nhập khác chưa qua cổng** (cho TL viết phiếu): tên tag ở Ý tưởng; Cảnh, Arc, Timeline mới; mục tiêu, mốc và tên ở Hành trình; tên phiên bản; thuật ngữ bản dịch; hộp ghi lần đăng và thêm nơi đăng đang gõ dở ở Tiến độ; cột Ghi chú; tên đang sửa ở trang Truyện và Soạn thảo (Ctrl+N có chờ, đóng cửa sổ thì không).
+- **Còn mở** Ô Người kiểm. Phần hình: [P-E60](../phat-trien/no-hinh/P-E60.md).
+- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Lõi im lặng: lần đóng thứ hai gửi lại cùng `op_id` rồi chờ thêm 15 giây mới hỏi, đúng câu «có lỗi thì `flush(true)`». Có muốn hỏi ngay không?
+2. Ctrl+N trong Soạn thảo khép phiên viết trước khi hỏi các màn khác (`newDraft`, ngoài Phạm vi sửa). Hôm nay vô hại vì Soạn thảo chưa có màn đăng ký; [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) thêm màn đầu tiên. Xử lý ở phiếu đó? Cùng lúc đó cần xét: đường ở lại đưa focus về vùng viết, không về ô của khung bên.
+
+**Đóng phiếu (TL, 30/12):** PR #1235 đã gộp vào `main` qua PR ghép #1263. TL trả lời: câu 1 giữ, chờ thêm một lượt rồi mới hỏi; câu 2 làm ở [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md). Các hộp nhập còn lại ở [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md).

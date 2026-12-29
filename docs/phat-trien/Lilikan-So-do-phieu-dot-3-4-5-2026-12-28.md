@@ -21,6 +21,9 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-F16](../phieu/P-F16-ho-so-dung-chung-vao-truyen.md) | Hồ sơ Dùng chung vào Truyện (thêm 29/12) | P-E05 |
 | 1 | [P-F17](../phieu/P-F17-tag-cua-ho-so-wiki.md) | Hồ sơ Wiki gắn tag và lọc theo tag (thêm 29/12) | P-E05 |
 | 1 | [P-F18](../phieu/P-F18-trang-truyen-co-tab.md) | Trang Truyện có tab (thêm 29/12) | P-E60 |
+| 1 | [P-F22](../phieu/P-F22-thanh-dieu-huong-ro-dang-o-dau.md) | Thanh điều hướng rõ đang ở đâu (thêm 30/12) | — |
+| 1 | [P-F23](../phieu/P-F23-cua-so-nho-co-va-cho-dung.md) | Cửa sổ nhớ cỡ và chỗ đứng (thêm 30/12) | — |
+| 1 | [P-F25](../phieu/P-F25-hop-nhap-con-lai-qua-cong-cho.md) | Các hộp nhập còn lại qua cổng chờ (thêm 30/12) | — |
 | 1 | [P-F19](../phieu/P-F19-trang-ung-dung-thanh-tab.md) | Tìm kiếm, Cài đặt thành tab (thêm 29/12) | P-F10, P-E81 |
 | 1 | [P-F20](../phieu/P-F20-don-thanh-trang-thai-va-dai-mo-lai.md) | Dọn thanh trạng thái, dải mở lại (thêm 29/12) | P-E60 |
 | 1 | [P-G02](../phieu/P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý bằng vài từ rời (thêm 29/12) | P-C35, P-A88 |
@@ -112,6 +115,8 @@ graph LR
 | 0 | [P-K13](../phieu/P-K13-doc-tu-dien-truong-qua-wiki-v1.md) | `wiki.v1` trả định nghĩa trường (thêm 29/12) | — |
 | 2 | [P-A89](../phieu/P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) | Nhập gói: lựa chọn chéo bị từ chối trước khi ghi (thêm 29/12) | P-M88 |
 | 2 | [P-E64](../phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) | Tab Quan hệ: gia đình, bậc, kỹ năng, nơi chốn (mẫu) (thêm 29/12) | — |
+| 1 | [P-G05](../phieu/P-G05-quan-he-gia-dinh-theo-moc.md) | Cha mẹ nuôi, gia đình theo mốc, thêm hai loại (lõi) (thêm 30/12) | — |
+| 2 | [P-G06](../phieu/P-G06-quan-he-ket-thuc-truoc-truyen.md) | Quan hệ kết thúc trước truyện (lõi) (thêm 30/12) | P-M84, P-G05 |
 | 1 | [P-E65](../phieu/P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) | Lệnh đọc mọi cảnh theo thứ tự kể (thêm 29/12) | P-A84 |
 | 3 | [P-E62](../phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md) | Lệnh Tauri của Cấp bậc và Cây kỹ năng (thêm 29/12) | P-E36, P-M96 |
 | 3 | [P-E63](../phieu/P-E63-lenh-tauri-su-kien-va-moc-goc.md) | Lệnh Tauri của Sự kiện và mốc gốc (thêm 29/12) | P-E39 |
@@ -131,7 +136,8 @@ graph LR
 | 3 | [P-E43](../phieu/P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | P-M85, P-K13 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
 | 3 | [P-K02](../phieu/P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở một đoạn văn trong Chương | P-M85 |
-| 4 | [P-E38](../phieu/P-E38-noi-man-quan-he.md) | Quan hệ, cây gia đình và cấp bậc chạy trên kho thật | P-E36, P-E62, P-E64, P-E65 |
+| 4 | [P-E38](../phieu/P-E38-noi-man-quan-he.md) | Quan hệ, cây gia đình và cấp bậc chạy trên kho thật | P-E36, P-E62, P-E64, P-E65, P-G06 |
+| 5 | [P-F24](../phieu/P-F24-nhap-he-bac-va-ky-nang.md) | Nhập hệ bậc và kỹ năng (thêm 30/12) | P-E62, P-E38 |
 | 4 | [P-E44](../phieu/P-E44-noi-wiki-x-timeline.md) | Wiki × Timeline trên kho thật | P-E43 |
 
 ```mermaid

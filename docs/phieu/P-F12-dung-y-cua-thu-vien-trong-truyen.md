@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m01_idea/copy.rs` | dòng 1–118 | 1–118 | 389 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 275–310 | 275–310 | 106 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 620–720 | 620–720 | 230 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 667–768 | 667–768 | 231 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 578–620 | 578–620 | 909 |
 | 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 112–126 | 112–126 | 48 |
-| 6 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 604–660 | 604–660 | 229 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 609–665 | 609–665 | 229 |
 | 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 372–376 | 372–376 | 63 |
 
 ## Mục tiêu

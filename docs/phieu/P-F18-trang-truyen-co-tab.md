@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng, Cần xử lý, Tiến độ.
 - **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-E82](P-E82-sap-lai-trang-truyen.md) theo mô phỏng [#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266): phần này không phụ thuộc kiểu danh sách mới nên không phải chờ P-T25. Nguồn: đối chiếu thiết kế 29/12 18:10; A1.2 #119.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E60](P-E60-cong-dong-chung-cho-moi-man.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -17,10 +17,10 @@
 | 2 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
 | 3 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 243 |
 | 4 | `app/src/app/router.ts` | dòng 60–125 | 60–125 | 359 |
-| 5 | `app/src/app/App.svelte` | dòng 898–917 | 898–917 | 64 |
+| 5 | `app/src/app/App.svelte` | dòng 913–927 | 913–927 | 48 |
 | 6 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–75 | 1–75 | 305 |
-| 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 36–50 | 36–50 | 59 |
-| 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 468–478 | 468–478 | 26 |
+| 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 40–54 | 40–54 | 59 |
+| 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 515–525 | 515–525 | 26 |
 | 9 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 10 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–129 | 129–129 | 132 |
 | 11 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 68–90 | 68–90 | 135 |
