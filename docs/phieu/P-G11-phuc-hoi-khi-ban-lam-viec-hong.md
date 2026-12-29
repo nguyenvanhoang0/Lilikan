@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Kho, sao lưu, màn Chưa mở kho.
-- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.**
+- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10.
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md), [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -26,7 +26,7 @@
 1. **Không xóa gì.** Bản làm việc cũ dời sang chỗ riêng trong thư mục dữ liệu, ghi rõ giờ; tác giả tự bỏ sau.
 2. **Chỉ dời khi bản dựng mới đã kiểm đạt.** Gói hỏng, hết chỗ, bấm hủy: kho cũ còn đúng chỗ cũ.
 3. Ngắt ở bất kỳ bước nào rồi mở lại: hoặc kho cũ như trước, hoặc kho mới dùng được; không bao giờ thiếu cả hai.
-4. Kho mở được bình thường thì vẫn từ chối như nay (`conflict.state`): đường này không phải cách quay về bản cũ.
+4. Kho mở được và phép kiểm không thấy hỏng thì vẫn từ chối như nay (`conflict.state`): đường này không phải cách quay về bản cũ.
 5. Giữ mã kho, tên, thư mục kho và chỗ trong sổ; bản sao lưu nguồn chỉ đọc.
 
 ## Bảng ca
@@ -39,6 +39,8 @@
 | 4 | Thư mục kho (nơi để bản sao lưu) cũng mất | chọn gói ở chỗ khác; sau đó như kho vắng thư mục (P-E76) |
 | 5 | Ngắt lúc đang dựng; lúc vừa dời bản cũ; trước khi ghi sổ | theo Bất biến 3, mở lại thì làm nốt hoặc trả về |
 | 6 | Tệp của bản làm việc cũ đang bị phần mềm diệt virus giữ | thử lại như các chỗ dời tệp khác, không được thì báo, kho cũ còn nguyên |
+| 6b | Tệp bản làm việc bị chương trình khác giữ lúc mở kho | thử lại, báo chưa mở được; không coi là hỏng, không mời phục hồi |
+| 6c | Kho mở được mà đọc một Chương thì báo hỏng | chạy phép kiểm; hỏng thật thì cho phục hồi, hộp nói phần nào còn đọc được |
 | 7 | Gói của kho khác; gói một Truyện | báo khác kho, không phục hồi đè; dẫn sang tạo kho rồi Nhập gói |
 | 8 | Phục hồi lần hai sau khi bản mới lại hỏng | hai bản cũ cùng còn, không đè nhau |
 | 9 | Bản cũ còn đọc được một phần, có chữ mới hơn bản sao lưu | hộp nói rõ bản sao lưu lúc nào, chữ viết sau giờ đó nằm ở bản cũ đã cất |
@@ -49,7 +51,8 @@
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch,** nêu: thế nào là «hỏng» (dựa vào mã lỗi mở kho, không đoán), chỗ cất bản cũ, thứ tự các bước và cách làm nốt sau khi ngắt.
+- **Phiên đầu chỉ nộp kế hoạch,** nêu: chỗ gọi phép kiểm hỏng, chỗ cất bản cũ, thứ tự các bước và cách làm nốt sau khi ngắt.
+- **Thế nào là hỏng:** mã `io.unreadable` chưa đủ (tệp hỏng và tệp đang bị phần mềm khác giữ cùng một mã). Mở lỗi mã đó thì thử lại, rồi chạy một phép kiểm chỉ đọc như `index_is_corrupt` đang làm cho chỉ mục; chỉ kết quả «hỏng» mới mở đường này.
 - `check_restore`, `reserve` nay từ chối khi sổ có mã kho của gói hoặc thư mục bản làm việc còn đó: chỉ nới cho đúng ca hỏng hoặc mất.
 - Dùng lại hộp phục hồi và phần chạy việc của [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md); lối vào ở màn kho hỏng của [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md), hàng 6. Với kho hỏng thì **không** hiện «Mở kho đang có».
 - Dòng nói nơi cất bản cũ có nút mở thư mục.

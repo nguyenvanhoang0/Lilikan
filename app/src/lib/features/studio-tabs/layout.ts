@@ -142,17 +142,26 @@ function rowsFit(layout: LayoutId, height: number, gap: FrameGap): boolean {
   return availableOf(height, count, gap) >= STACK_MIN * count;
 }
 
-// Mọi khung của bố cục đều đạt mức tối thiểu trong vùng khung này (A1.2 #116).
-export function layoutFits(
+// Chiều mà vùng khung còn thiếu để hiện được bố cục.
+export type Shortage = "width" | "height" | "both";
+
+export function layoutShortage(
   layout: LayoutId,
   size: Size,
   frameGap: FrameGap,
-): boolean {
-  return (
-    columnsFit(layout, size.width, frameGap) &&
-    rowsFit(layout, size.height, frameGap)
-  );
+): Shortage | null {
+  const wide = columnsFit(layout, size.width, frameGap);
+  const tall = rowsFit(layout, size.height, frameGap);
+  if (wide) return tall ? null : "height";
+  return tall ? "width" : "both";
 }
+
+// Mọi khung của bố cục đều đạt mức tối thiểu trong vùng khung này (A1.2 #116).
+export const layoutFits = (
+  layout: LayoutId,
+  size: Size,
+  frameGap: FrameGap,
+): boolean => layoutShortage(layout, size, frameGap) === null;
 
 // Thử bố cục đã chọn, rồi Hai cột, rồi Một khung.
 export function effectiveLayout(

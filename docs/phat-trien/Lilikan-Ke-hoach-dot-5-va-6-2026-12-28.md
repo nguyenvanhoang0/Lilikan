@@ -54,3 +54,4 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 3. Cách chia đợt 6 ở mục 3 và thứ tự các nhóm.
 4. Thế nào là «đáp án mâu thuẫn» trong Mệnh đề (kiểm tra `prop.answer_conflict`).
 5. Xóa vĩnh viễn ở Lưu trữ: có trong bản đầu hay không.
+6. Bộ danh sách của Thư viện, Cài đặt của Truyện, màu theo vai trò (P-B78, mới có bản mẫu; HD-123): có trong bản đầu hay không. TL đề xuất để đợt 6; có thì cần phiếu lõi (cột màu của nhãn loại, cờ ẩn của loại cảnh, chỗ ghi Truyện đang tham chiếu) rồi phiếu nối.

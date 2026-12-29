@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, cột Timeline.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-59 đến HD-66. HD-58 (phím trên ray) ở [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md). TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-59. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 7.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-59 đến HD-66. HD-58 (phím trên ray) ở [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md). TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-59. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 7. TL sửa 30/12 theo mô phỏng [#1326](https://github.com/nguyenvanhoang0/Lilikan/pull/1326).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1326 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B48](P-B48-noi-timeline-canh.md), [P-E19](P-E19-timeline-va-arc-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F14`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F14`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,6 +20,11 @@
 | 5 | `docs/thiet-ke/van-ban/T4-Quy-tac-cot-cong-cu.md` | dòng 8–46 | 8–46 | 1.164 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 2183–2196 | 2183–2196 | 202 |
 | 7 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 250–270 | 250–270 | 264 |
+| 8 | `app/src/lib/features/scene-forms/scenes.ts` | dòng 100–155 | 100–155 | 243 |
+| 9 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 105–170 | 105–170 | 226 |
+| 10 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–46 | 1–46 | 213 |
+| 11 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 92–215 | 92–215 | 413 |
+| 12 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 176–300 | 176–300 | 489 |
 
 ## Mục tiêu
 
@@ -30,12 +35,12 @@ Mở cột Timeline cạnh Chương 12, kéo rộng, sang Thư viện rồi quay
 | # | Nay | Sau khi sửa |
 |---|---|---|
 | 1 | Rời Soạn thảo rồi quay lại: cột đóng, bề rộng và nút đã ẩn trở về mặc định | giữ trong lần mở app, bảng đang mở nhớ theo tab; lưu theo máy ở [P-E68](P-E68-soan-thao-nho-bo-cuc.md) |
-| 2 | Cửa sổ 1.100 px, cột 420 px: vùng viết còn 399 px | vùng viết sắp dưới 560 px thì bảng thành lớp phủ, bản văn không xuống dòng lại; Esc đóng, focus về nút trên ray |
-| 3 | Cảnh trong cột không có lệnh | ⋯, chuột phải, Shift+F10: Sửa cảnh…, Xóa cảnh… (hộp và lệnh sẵn có của tab Timeline); «Gắn thời gian…» để [P-E40](P-E40-noi-man-lich.md) |
-| 4 | Bấm «Cảnh dự kiến» là có ngay «Cảnh dự kiến 1», không đặt tên được | tên mở sẵn để gõ, Enter lưu, Esc giữ tên tạm |
-| 5 | Cảnh tạo từ vùng chọn luôn ra loại «Hành động» | loại đang chọn nêu ở hộp Sửa; hộp tạo cảnh có ô loại, mặc định như nay |
+| 2 | Cửa sổ 1.100 px, cột 420 px: vùng viết còn 399 px | vùng viết sắp dưới 560 px thì bảng thành lớp phủ, bản văn không xuống dòng lại; Esc đóng, focus về nút trên ray. Ở 1.100 px mở cột mặc định là lớp phủ (còn 539 px) |
+| 3 | Cảnh trong cột không có lệnh | ⋯, chuột phải, Shift+F10: Sửa cảnh…, Xóa cảnh… (hộp và lệnh sẵn có của tab Timeline); **chỉ đổi tên thì tóm tắt và loại còn nguyên** (`tl_scene_update` ghi đè cả ba, mà `sceneItems` đang bỏ tóm tắt: làm hàng 11 trước); «Gắn thời gian…» để [P-E40](P-E40-noi-man-lich.md) |
+| 4 | Bấm «Cảnh dự kiến» là có ngay «Cảnh dự kiến 1», không đặt tên được | tên mở sẵn để gõ, Enter hay bấm ra ngoài thì lưu, Esc giữ tên tạm; Hoàn tác ở thông báo luôn bỏ cảnh |
+| 5 | Cảnh tạo từ vùng chọn luôn ra loại «Hành động» | loại đang chọn nêu ở hộp Sửa (cùng hộp với tab Timeline nên hiện ở cả hai); hộp tạo cảnh có ô loại, mặc định như nay |
 | 6 | Xem Chương khác không có dấu gì | dòng «Đang xem cột Chương N · khung viết vẫn ở Chương M.» và nút «Về chương đang viết»; đầu cột có tên Chương, «n cảnh · n đoạn» |
-| 7 | Không biết đoạn nào chưa thuộc cảnh | dòng «Chưa gắn cảnh · đoạn 21–24» đúng chỗ, bấm thì tô các đoạn đó, có «Tạo cảnh từ các đoạn này» |
+| 7 | Không biết đoạn nào chưa thuộc cảnh | dòng «Chưa gắn cảnh · đoạn 21–24» đúng chỗ, bấm thì tô các đoạn đó, có «Tạo cảnh từ các đoạn này» khi Chương của cột đang ở khung giữ quyền sửa; dải chỉ gồm đoạn trống thì không hiện |
 | 8 | «Thử lại» xong mất focus | focus về đầu bảng |
 | 9 | Lề tính hai lần, nút rơi xuống hàng hai ở 280 px | một lề 16 px, đầu cột một hàng |
 | 10 | Bấm lại cảnh đang tô không bỏ tô | bấm lại thì bỏ tô; thanh «Đang tô đoạn 2–3 · Hiên nhà» kèm «Bỏ tô» nằm trên danh sách |
@@ -43,12 +48,16 @@ Mở cột Timeline cạnh Chương 12, kéo rộng, sang Thư viện rồi quay
 
 ## Phạm vi sửa
 
-`app/src/lib/features/tool-rail/`, `app/src/lib/features/scene-forms/`, `app/src/app/` (`StudioPage`, `DocPane`), dùng lại hộp ở `features/timeline/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust, trừ khi thiếu lệnh đọc số đoạn: nêu ở PR.
+`app/src/lib/features/tool-rail/`, `app/src/lib/features/scene-forms/`, `app/src/app/` (`StudioPage`, `DocPane`), `features/timeline/SceneDialog.svelte` và phần gửi của `LiveTimeline.svelte`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust, trừ khi thiếu lệnh đọc số đoạn: nêu ở PR.
 
 ## Hợp đồng
 
 - **Hình của khối:** giữ danh sách gọn như A25 mục 2, không vẽ khối cao theo số đoạn như A0. TL chốt; [P-T25](P-T25-danh-sach-va-trang-doc.md) sửa A0 theo.
-- Lớp phủ tính theo bề rộng còn lại của khung chính, không theo bề rộng cửa sổ.
+- Lớp phủ tính theo bề rộng vùng khung sau khi trừ cột, so với `LARGE_MIN` (`studio-tabs/layout.ts`), không theo bề rộng cửa sổ; tab hai cột vẫn xếp chồng theo luật cũ trước. `StudioPage` bật lớp phủ qua một prop, màn mẫu của P-B64 giữ như nay.
+- Chỗ nhớ của hàng 1 là một sổ trong `features/tool-rail/`, theo khuôn `wiki-browse/live.ts`: khóa theo ID tab, bỏ khi đổi kho.
+- **Cho phép** `scene-forms` import thẳng `features/timeline/` ở đúng hai hộp và phần gửi (ngoại lệ RG-06, TL 30/12): dời tệp sẽ đụng P-F27, P-E40.
+- «n cảnh» đếm cảnh có bản văn trong Chương, không đếm cảnh dự kiến.
+- Nên nhận sau khi #1294 (P-F03) gộp.
 - Hàng 7 lấy từ vị trí cảnh sẵn có trong kết quả đọc của cột.
 
 ## Miền hỗ trợ
@@ -64,7 +73,7 @@ Mở cột Timeline cạnh Chương 12, kéo rộng, sang Thư viện rồi quay
 
 ## Nghiệm thu
 
-- [ ] Mười hai hàng đạt; hàng 1, 2, 3, 6, 8, 11, 12 có ca đỏ trước khi sửa.
+- [ ] Mười một hàng đạt; hàng 1, 2, 3, 6, 8, 11 có ca đỏ trước khi sửa.
 - [ ] Bộ thử của P-B48, P-B64, P-B71 đạt.
 - [ ] **Người kiểm:** xem hình trên Windows ở 1.100 và 1.440 px.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

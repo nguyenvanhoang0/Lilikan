@@ -12,9 +12,15 @@
   import { isComposing } from "../../ui/overlay/keyboard";
   import type { MenuItem } from "../../ui/overlay/menu";
   import FrameArea from "./FrameArea.svelte";
-  import type { LayoutId, LayoutRatios, Size } from "./layout";
+  import type { FrameGap, LayoutId, LayoutRatios, Size } from "./layout";
   import PagePlaceholder from "./PagePlaceholder.svelte";
-  import type { StudioPageEntry, StudioView, TabCommand } from "./sources";
+  import type {
+    DocPicker,
+    MainReopener,
+    StudioPageEntry,
+    StudioView,
+    TabCommand,
+  } from "./sources";
   import {
     activateTab,
     activeTab,
@@ -69,6 +75,12 @@
     moving?: string | null;
     // Tài liệu mở được vào ô trống.
     documents: readonly NewFrame[];
+    // Nút chọn tài liệu khác ở ô trống; không có thì ô trống chỉ có `documents`.
+    picker?: DocPicker;
+    // Có khi không gian không còn bản chính: ô trống mở lại bản chính thay cho `documents`.
+    reopen?: MainReopener;
+    // Nơi dùng giữ khoảng cách khung ngoài không gian (P-F10); không có thì đổi thẳng trong không gian.
+    onframegap?: (frameGap: FrameGap) => void;
     // Màn mở được thành tab, theo thứ tự hiện ở ＋.
     views: readonly StudioView[];
     pages?: readonly StudioPageEntry[];
@@ -86,6 +98,9 @@
     foot,
     moving = null,
     documents,
+    picker,
+    reopen,
+    onframegap,
     views,
     pages = [],
     bareSingle = false,
@@ -108,6 +123,8 @@
   let root = $state<HTMLElement>();
   let strip = $state<{ rename(tabId: string): void }>();
   let panels = $state<HTMLElement>();
+  let areaWidth = $state(0);
+  let areaHeight = $state(0);
   // Tiêu điểm chờ hộp hỏi đóng hẳn, vì `Dialog` trả tiêu điểm về chỗ cũ ở bước cuối.
   let afterPrompt: (() => void) | null = null;
 
@@ -138,7 +155,17 @@
     if (tab.customName !== null) return tab.customName;
     const page = [...views, ...pages].find(({ id }) => id === tab.viewId);
     if (page) return t(page.titleKey);
-    return documentName(tab) ?? t("studio_tabs.tab.untitled");
+    const name = documentName(tab);
+    if (name !== null) return name;
+    return tab.number === null || tab.number === 1
+      ? t("studio_tabs.tab.untitled")
+      : t("studio_tabs.tab.untitled_number", { number: tab.number });
+  }
+
+  function toggleGap(): void {
+    const next = space.frameGap === "gap" ? "line" : "gap";
+    if (onframegap) onframegap(next);
+    else update(setFrameGap(space, next));
   }
 
   // ---------- tiêu điểm ----------
@@ -334,7 +361,7 @@
     settle(revealFrame(next, opened, areaSize()), () => focusFrame(opened));
   }
 
-  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99); `doc` phải có trong `documents`. Không đủ chỗ thì hỏi.
+  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99). Không đủ chỗ thì hỏi.
   // Hủy hộp hỏi thì tiêu điểm về phần tử đã gọi; `address` không có phần tử gọi nên về khung đang sửa.
   export function requestFrame(
     doc: NewFrame,
@@ -523,6 +550,7 @@
   <TabStrip
     bind:this={strip}
     {space}
+    area={{ width: areaWidth, height: areaHeight }}
     {openItems}
     {tabName}
     {panelId}
@@ -534,15 +562,19 @@
       update(renameTab(space, tabId, name))}
     onlayout={(layout: LayoutId) =>
       update(setLayout(space, current.id, layout))}
-    ongap={() =>
-      update(setFrameGap(space, space.frameGap === "gap" ? "line" : "gap"))}
+    ongap={toggleGap}
   />
 
   {#if toolbar && current.viewId === null}
     <div class="toolbar" data-toolbar>{@render toolbar()}</div>
   {/if}
 
-  <div class="panels" bind:this={panels}>
+  <div
+    class="panels"
+    bind:this={panels}
+    bind:clientWidth={areaWidth}
+    bind:clientHeight={areaHeight}
+  >
     {#each space.tabs as tab (tab.id)}
       {@const shown = tab.id === space.activeId}
       <div
@@ -559,6 +591,8 @@
             {space}
             {tab}
             {documents}
+            {picker}
+            {reopen}
             {body}
             {foot}
             {moving}

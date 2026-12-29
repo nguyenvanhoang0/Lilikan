@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, giờ của cảnh, trục thế giới.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66 (đỏ), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa và tách 30/12 theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310): phần nhãn sang P-G10. Vòng 2 [#1319](https://github.com/nguyenvanhoang0/Lilikan/pull/1319): TL chốt nốt; dời số dòng khi P-E39 gộp. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 1 đến 4.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66 (đỏ), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa và tách 30/12 theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310): phần nhãn sang P-G10. Vòng 2 [#1319](https://github.com/nguyenvanhoang0/Lilikan/pull/1319): TL chốt nốt; dời số dòng khi P-E39 gộp. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 1 đến 4. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 4 đến 6.
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1319 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E39](P-E39-lenh-tauri-lich.md); **Mở khóa** [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-E40](P-E40-noi-man-lich.md)
@@ -40,6 +40,7 @@ Cảnh 4 lúc 4:40 ngày 278. Tác giả gắn cho cảnh 5 cùng ngày, chưa q
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Thứ tự kể 4, 5, 6: cảnh 4 lúc 4:40, cảnh 5 cùng ngày không giờ, cảnh 6 cùng ngày 3:00 | 4 với 5, 5 với 6 không trái nhau; trục là 6, 4, 5. Chỉ xét hai cảnh kề nhau như nay |
+| 2b | Giữa cảnh 4 (4:40 ngày 278) và cảnh 5 (chỉ ngày 278) có một cảnh hồi tưởng ở ngày 10 | trục: hồi tưởng, 4, 5 |
 | 3 | Đầu có giờ, cảnh kế chỉ biết cùng ngày; cảnh kế chỉ biết ngày hôm sau | giờ cuối trống, lý do mới `next_unclear`, không mở việc thiếu giờ; cuối lấy đầu ngày hôm sau, cùng độ chính xác |
 | 4 | Ghi bằng «Thời gian thế giới» chỉ có ngày; nhập đúng 0:00 | nhớ là không nhập giờ; là 0:00 thật |
 | 5 | Hai cảnh ghi hai cách: một theo lịch, một theo Thời gian thế giới | so được |
@@ -56,12 +57,12 @@ Cảnh 4 lúc 4:40 ngày 278. Tác giả gắn cho cảnh 5 cùng ngày, chưa q
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m05_cal/` và bộ thử, gồm phần gói (`package/records.rs`, `package/load.rs`) và hàng Hoàn tác của [P-E39](P-E39-lenh-tauri-lich.md); `contracts/calendar.rs`, `contracts/fixture.rs`, `docs/phat-trien/hop-dong/` (mô tả đọc, JSON Schema, bản giả của `lich.v1`, phiếu cho phép); **một** migration ở `docs/phat-trien/sqlite/workspace/m05_cal/`; `package/storage.rs`; `src-tauri/src/tests/module_hooks.rs`; được đổi hai `Req` của P-E39; tệp sinh. Không lệnh mới.
+`crates/lilikan-core/src/modules/m05_cal/` và bộ thử, gồm phần gói (`package/records.rs`, `package/load.rs`) và hàng Hoàn tác của [P-E39](P-E39-lenh-tauri-lich.md); `contracts/calendar.rs`, `contracts/fixture.rs`, `docs/phat-trien/hop-dong/` (mô tả đọc, JSON Schema, bản giả của `lich.v1`, phiếu cho phép); **một** migration ở `docs/phat-trien/sqlite/workspace/m05_cal/`; `package/storage.rs`; `src-tauri/src/calendar.rs` và bộ thử, `src-tauri/src/tests/module_hooks.rs`, `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả `cal_scene_time_set`, `_preview`, lệnh đọc và Hoàn tác); được đổi các `Req`, `Res` đó của P-E39; tệp sinh. Không lệnh mới.
 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch.** Hai cột mới cho đầu và cuối, dùng chung cho mốc phút và mốc theo lịch; không đổi `moc.schema.json`. Cột phải đi đủ bốn nơi: kho, gói, Hoàn tác, hợp đồng đọc.
-- **Xếp trên trục:** đi theo thứ tự kể; mốc chưa đủ bậc đứng ngay tại điểm của cảnh có giờ liền trước nếu điểm đó nằm trong khoảng của nó, không thì ở đầu khoảng. Lõi trả sẵn điểm xếp để màn không tính lại; phép so không bắc cầu nên không đưa thẳng vào `sort`.
+- **Xếp trên trục:** đi theo thứ tự kể; mốc chưa đủ bậc đứng ngay sau cảnh **gần nhất đã kể trước nó** mà điểm nằm trong khoảng của nó; không có cảnh nào như vậy mới ở đầu khoảng. Lõi trả sẵn điểm xếp để màn không tính lại; phép so không bắc cầu nên không đưa thẳng vào `sort`.
 - **Đường gửi vào:** `SceneTimeInput`, `CalSceneTimeSetReq` và `CalSceneTimePreviewReq` thêm trường tùy chọn: độ dài của đầu, của cuối. Mốc `w` thì màn gửi (một ngày là 1.440 phút; phải dương, không vượt trần phút). Mốc theo lịch thì lõi tự tính, gửi kèm là `input.invalid`.
 - **Kết quả đọc** trả độ dài của đầu, của cuối và điểm xếp trên trục; không trả tên bậc, vì suy ra bậc phải đọc lịch. Màn đã có mốc gốc nên tự biết bậc.
 - Đã nhập tới bậc nhỏ nhất của lịch (mẫu không có phút thì là giờ), hoặc từ phút trở xuống: coi là chính xác, độ dài trống.

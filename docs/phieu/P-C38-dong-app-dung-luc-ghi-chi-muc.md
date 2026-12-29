@@ -4,17 +4,17 @@
 - **Ảnh hưởng đến** đóng app, chỉ mục tìm kiếm.
 - **Bản sửa của** Không có. TL viết 29/12, tách từ [P-B54](P-B54-vong-doi-worker-tim-kiem.md) theo số đo [#484](https://github.com/nguyenvanhoang0/Lilikan/pull/484) 21:00: sáu trên bảy tình huống đạt; đóng giữa lô 200 Chương còn 545 ms vì lệnh commit của tệp chỉ mục mất 0,5 đến 1,1 giây ở mọi cỡ lô.
 
-- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B54](P-B54-vong-doi-worker-tim-kiem.md); **Mở khóa** —
+- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã gộp #484); **Mở khóa** —
 
 ## Mục lục đọc
 
-**2 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C38`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**2 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C38`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 1–215 | 1–215 | 721 |
-| 2 | `docs/phieu/P-B54-vong-doi-worker-tim-kiem.md` | dòng 30–71 | 30–71 | 401 |
+| 1 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 1–215 | 1–215 | 722 |
+| 2 | `docs/phieu/P-B54-vong-doi-worker-tim-kiem.md` | dòng 30–71 | 30–71 | 614 |
 
 ## Mục tiêu
 
