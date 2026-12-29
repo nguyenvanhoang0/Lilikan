@@ -1,5 +1,6 @@
 //! Nghiệm thu P-M84: nhập gói vào kho có sẵn, Sao chép Truyện và nhật ký gộp hồ sơ.
 use super::*;
+use lilikan_core::contracts::profile_merge::{ProfileMergeHook, ReviewKind};
 
 pub fn import(
     v: &Vault,
@@ -320,5 +321,228 @@ fn undoes_a_profile_merge_after_restore_and_after_copy() {
     let after = relation_rows(&f.v);
     for (old, new) in before.iter().zip(&after) {
         assert!(old.iter().all(|row| new.contains(row)));
+    }
+}
+
+/// Quan hệ có khoảng ở cảnh nằm giữa các khoảng khác, để kiểm cả thứ tự.
+fn scene_edge(f: &Case) -> (Uuid, Uuid) {
+    let scene = f.scene();
+    let spans = vec![
+        span(Bound::Scene(scene), Bound::Ongoing),
+        f.chapters(0, 1),
+        span(Bound::Unknown, Bound::Scene(scene)),
+        span(Bound::World(1.5), Bound::Unknown),
+    ];
+    (f.edge(f.ty("kính trọng"), 0, 1, spans), scene)
+}
+
+const LINKS: &str = "SELECT 1 FROM op_item_results WHERE item_key='rel_spans'";
+
+// Nghiệm thu P-M84: ca 3 qua đường nhập, M3 nạp trước M4. Nhập lần hai không đổi gì.
+#[test]
+fn imports_spans_at_scenes_in_order_and_repeats_quietly() {
+    let f = Case::new();
+    let (edge, _) = scene_edge(&f);
+    let path = f.package();
+    let dir = new_dir();
+    let v = empty_vault(&dir);
+    for _ in 0..2 {
+        import(&v, &path, &[]).unwrap();
+        assert_eq!(f.read(&v, edge), f.read(&f.v, edge));
+        assert_eq!(relation_rows(&v), relation_rows(&f.v));
+        assert_eq!(dump(&v, LINKS).len(), 1);
+    }
+}
+
+// Nghiệm thu P-M84: ca 10 với khoảng ở cảnh.
+#[test]
+fn replaces_a_relation_that_has_spans_at_scenes() {
+    let f = Case::new();
+    let (edge, scene) = scene_edge(&f);
+    let path = f.package();
+    let before = f.read(&f.v, edge);
+    let mut local = before.clone();
+    local.spans = vec![span(Bound::Scene(scene), Bound::Unknown), f.chapters(1, 2)];
+    replace_spans(&f.v, f.context.0, edge, &local.spans).unwrap();
+    import(&f.v, &path, &[(edge, ImportDecision::KeepLocal)]).unwrap();
+    assert_eq!(f.read(&f.v, edge), local);
+    assert!(dump(&f.v, LINKS).is_empty());
+    import(&f.v, &path, &[(edge, ImportDecision::TakeIncoming)]).unwrap();
+    assert_eq!(f.read(&f.v, edge), before);
+}
+
+fn assert_copied_spans(f: &Case, v: &Vault, edge: Uuid, scene: Uuid) {
+    let source = f.read(&f.v, edge);
+    let (story, context) = story_copy(v, f.story);
+    let copy = only(v, context, type_id(v, story, "kính trọng"));
+    let rows = dump(
+        v,
+        &format!(
+            "SELECT scene_id FROM tl_scenes WHERE scene_id<>x'{}'",
+            scene.simple()
+        ),
+    );
+    let [Sql::Blob(id)] = rows.last().unwrap().as_slice() else {
+        unreachable!()
+    };
+    let copied = Uuid::from_slice(id).unwrap();
+    let at = |bound: &Bound, scene: Uuid| matches!(bound, Bound::Scene(id) if *id == scene);
+    assert_eq!(copy.spans.len(), source.spans.len());
+    for (new, old) in copy.spans.iter().zip(&source.spans) {
+        assert_ne!(new.id, old.id);
+        assert_eq!(at(&new.start, copied), at(&old.start, scene));
+        assert_eq!(at(&new.end, copied), at(&old.end, scene));
+    }
+}
+
+// Nghiệm thu P-M84: ca 13 với khoảng ở cảnh, vào chính kho nguồn và vào kho trống.
+#[test]
+fn copies_spans_that_point_at_the_copied_scene() {
+    let f = Case::new();
+    let (edge, scene) = scene_edge(&f);
+    let path = f.package();
+    let before = f.read(&f.v, edge);
+    let copy = [(f.story.0, ImportDecision::Copy)];
+    let dir = new_dir();
+    let v = empty_vault(&dir);
+    for v in [&v, &f.v] {
+        import(v, &path, &copy).unwrap();
+        assert_copied_spans(&f, v, edge, scene);
+    }
+    assert_eq!(f.read(&f.v, edge), before);
+}
+
+/// Nhập, dừng ở lô M4 khi lô M3 đã chốt, gọi `stopped`, rồi chạy tiếp cùng mã việc.
+fn resume(v: &Vault, path: &Path, copy: Option<Uuid>, stopped: impl FnOnce()) {
+    let codecs = restore_codecs();
+    let job = Uuid::new_v4();
+    let run = || {
+        let staged = stage_import_package(v, path, job, &codecs)?;
+        let decisions = copy.map(|id| (id, ImportDecision::Copy));
+        vault_import(
+            v,
+            staged,
+            &codecs,
+            &ImportRequest {
+                decisions: decisions.into_iter().collect(),
+                allow_partial: false,
+            },
+        )
+    };
+    exec(
+        v,
+        "CREATE TRIGGER stop_scenes BEFORE INSERT ON tl_scenes BEGIN SELECT RAISE(ABORT,'stop'); END",
+        [],
+    );
+    let error = run().unwrap_err();
+    assert!(error.detail.unwrap().contains("stop"));
+    exec(v, "DROP TRIGGER stop_scenes", []);
+    // Hai khoảng không mốc cảnh đã vào cùng lô M3.
+    assert_eq!(dump(v, "SELECT 1 FROM rel_spans").len(), 2);
+    stopped();
+    run().unwrap();
+    assert_eq!(dump(v, LINKS).len(), 1);
+}
+
+// Quyết định TL ở #1199: ngắt sau lô M3 rồi chạy tiếp, nhập thường và Sao chép.
+#[test]
+fn resumes_after_the_relation_batch() {
+    let f = Case::new();
+    let (edge, scene) = scene_edge(&f);
+    let path = f.package();
+    let dir = new_dir();
+    let v = empty_vault(&dir);
+    resume(&v, &path, None, || {});
+    assert_eq!(relation_rows(&v), relation_rows(&f.v));
+
+    let dir = new_dir();
+    let v = empty_vault(&dir);
+    resume(&v, &path, Some(f.story.0), || {});
+    assert_copied_spans(&f, &v, edge, scene);
+}
+
+// Tác giả sửa khoảng trong lúc việc nhập bị ngắt: phần đã sửa còn nguyên, khoảng ở cảnh vẫn vào.
+#[test]
+fn keeps_spans_edited_while_the_import_was_stopped() {
+    let f = Case::new();
+    let (edge, _) = scene_edge(&f);
+    let source = f.read(&f.v, edge).spans;
+    let path = f.package();
+    let dir = new_dir();
+    let v = empty_vault(&dir);
+    let mut edited = source[1].clone();
+    edited.note = Some("sửa lúc dừng".into());
+    let added = f.chapters(2, 2);
+    resume(&v, &path, None, || {
+        replace_spans(&v, f.context.0, edge, &[edited.clone(), added.clone()]).unwrap();
+    });
+    assert_eq!(
+        f.read(&v, edge).spans,
+        [source[0].clone(), edited, source[2].clone(), added]
+    );
+}
+
+// Quyết định TL ở #1199: gói sửa tay trỏ cảnh không có trong gói thì kho không đổi.
+#[test]
+fn refuses_a_span_at_a_scene_missing_from_the_package() {
+    let f = Case::new();
+    let (edge, _) = scene_edge(&f);
+    let path = f
+        .capture_with(
+            PackageScope::Story(f.story.0),
+            &Altered(move |record: &mut Value| {
+                if record["id"] == json!(edge) {
+                    record["spans"][0]["start_scene_id"] = json!(Uuid::from_u128(7));
+                }
+            }),
+        )
+        .unwrap();
+    assert_eq!(restore(&path).err().unwrap().code, "io.unreadable");
+    let dir = new_dir();
+    let empty = empty_vault(&dir);
+    for v in [&empty, &f.v] {
+        let marks = || {
+            let mut rows = relation_rows(v);
+            for table in ["workspace_marks", "op_jobs", "op_item_results", "objects"] {
+                rows.push(dump(v, &format!("SELECT * FROM {table}")));
+            }
+            rows
+        };
+        let before = marks();
+        assert_eq!(import(v, &path, &[]).unwrap_err().code, "io.unreadable");
+        assert_eq!(marks(), before);
+    }
+}
+
+// Nghiệm thu P-M84: gộp hồ sơ có quan hệ trùng, danh sách cần xem lại còn đúng loại (P-K12).
+// Phần cấp bậc chờ codec ở P-M96. Hồi quy của hai codec đi cùng nhau.
+#[test]
+fn keeps_the_review_list_of_a_merge() {
+    let f = Case::new();
+    let mentor = f.ty("sư phụ của");
+    f.edge(f.ty("kính trọng"), 0, 2, vec![]);
+    f.edge(f.ty("kính trọng"), 1, 2, vec![]);
+    f.edge(mentor, 2, 1, vec![]);
+    // Sau khi gộp, hai quan hệ sư phụ thành một vòng.
+    f.edge(mentor, 0, 2, vec![]);
+    let op = OpId::new();
+    let merge = |v: &Vault| {
+        let hooks: &[&dyn ProfileMergeHook] = &[&RelationMerge(&WikiReadProvider)];
+        merge_profiles_with_hooks(v, op, f.p[0], f.p[1], 5, hooks)
+            .unwrap()
+            .needs_review
+    };
+    let review = merge(&f.v);
+    assert!(!review.is_empty());
+    assert!(review.iter().all(|item| item.kind == ReviewKind::Relation));
+    let path = f.package();
+    let (restored, _dir) = restore(&path).unwrap();
+    let dir = new_dir();
+    let imported = empty_vault(&dir);
+    import(&imported, &path, &[]).unwrap();
+    for v in [&restored, &imported] {
+        assert_eq!(relation_rows(v), relation_rows(&f.v));
+        // Gọi lại cùng mã việc thì đọc kết quả từ nhật ký.
+        assert_eq!(merge(v), review);
     }
 }

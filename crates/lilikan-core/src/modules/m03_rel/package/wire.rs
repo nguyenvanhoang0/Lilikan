@@ -60,6 +60,13 @@ pub(super) const CHANGE_COLUMNS: [&str; 5] = [
     "old_variant",
 ];
 
+pub(super) const SCENE_FIELDS: [&str; 2] = ["start_scene_id", "end_scene_id"];
+
+/// Khoảng có biên ở cảnh nạp sau mọi mô-đun, vì M4 đứng sau M3.
+pub(super) fn at_scene(span: &Value) -> bool {
+    SCENE_FIELDS.iter().any(|field| !span[*field].is_null())
+}
+
 /// Trường của một đầu quan hệ. N1 buộc mọi lá đã khai phải có trong gói, nên đầu ở ngoài
 /// gói nằm ở trường riêng và trường chính để trống.
 pub(super) struct End {
@@ -95,8 +102,8 @@ pub(super) fn targets(record: &Value) -> &'static [(&'static str, &'static str)]
         ("target_id", PROFILE_KIND),
         ("spans[].start_chapter_id", "chapter"),
         ("spans[].end_chapter_id", "chapter"),
-        ("spans[].start_scene_id", "tl_scene"),
-        ("spans[].end_scene_id", "tl_scene"),
+        ("spans[].start_scene_id", SCENE_KIND),
+        ("spans[].end_scene_id", SCENE_KIND),
         ("type_changes[].op_id", "archive_op"),
         ("type_changes[].from_type_id", TYPE_KIND),
         ("type_changes[].to_type_id", TYPE_KIND),

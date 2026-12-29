@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói của Truyện có quan hệ; [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); lệnh Quan hệ 8A-7 (dự kiến); [P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md) (thêm bảng của M3).
 - **Bản sửa của** Không có. Hàng 8A-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Chủ dự án đồng ý viết 26/12 18:24. Hiện chỉ cần một loại quan hệ là sao lưu Truyện báo lỗi thiếu codec `m03_rel`. Sửa 28/12 (TL) theo mô phỏng #946, chủ dự án đồng ý 28/12 07:37: thêm ba migration vào Mục lục, đổi ID khoảng qua P-A75, giới hạn của loại mẫu, điều kiện nhật ký, ca 16.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #946 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #946 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M52](P-M52-go-quan-he-va-loai-quan-he.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); 8A-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -90,14 +90,15 @@
 
 - [x] Kế hoạch (bỏ qua theo lam-tu-dong.md mục 4; mẫu JSON hai loại bản ghi, cách làm Bất biến 3 và 6)
 - [x] Ca đỏ theo Bảng ca
-- [x] Chụp, kiểm, nạp, thay tại chỗ (trừ khoảng mốc theo cảnh ở đường nhập, xem Bàn giao)
-- [ ] Đăng ký ở adapter; bộ kiểm đầy đủ, Bàn giao
+- [x] Chụp, kiểm, nạp, thay tại chỗ; khoảng ở cảnh nạp sau mọi mô-đun (Quyết định TL ở #1199)
+- [x] Đăng ký ở adapter; bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Gộp hồ sơ có quan hệ trùng, có bậc; sao lưu, phục hồi: danh sách cần xem lại giữ đúng loại ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md); chưa gộp thì bên gộp sau thêm ca).
-- [ ] Mười sáu ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1, không gọi thẳng codec.
-- [ ] Bộ thử codec của M1, M2, M4, M9, M10 đạt, không sửa kỳ vọng.
+  Đã có ca cho phần quan hệ. Phần bậc chờ [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md), vì đến lúc đó sao lưu mới nhận bảng bậc.
+- [x] Mười sáu ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1, không gọi thẳng codec.
+- [x] Bộ thử codec của M1, M2, M4, M9, M10 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -106,17 +107,18 @@ Lệnh Tauri Quan hệ (8A-7), giao diện (8A-8); dữ kiện theo mốc của 
 
 ## Bàn giao
 
-**Dừng, chờ TL:** N1 chặn khoảng mốc theo **cảnh** ở đường nhập. Phiếu giữ `dang_lam`, PR giữ nháp.
+**Gộp sau [P-A87](P-A87-goi-co-y-tuong-gan-vao-canh.md) (#1276):** nhánh này đã lấy mã của #1276. #1276 đổi sau duyệt thì lấy lại.
 
-- **Đã đọc:** 14/14. Đọc thêm vì Điểm nối không đủ: `import/apply.rs`, `apply/modules.rs`, `reconcile.rs`, `rebuild/payload.rs`, `package/objects.rs` (thứ tự lô, ánh xạ ID); codec của M1, M2, M4 (cách dùng `copy_origin`, `remap_merge_part`).
-- **Đã xong:** `m03_rel/package/` cài `PackageCodec`, `RestoreCodec`; đăng ký ở `backup.rs`. `direct/merge.rs` thêm phép đổi ID nhật ký gộp. Sao lưu, phục hồi, nhập sang kho khác, lấy bản gói, Sao chép Truyện đều chạy với khoảng Chương, phút, chưa rõ, còn tiếp.
-- **Kiểm:** `tests/relation_package.rs` 15 ca và một ca adapter đạt. Ca adapter đỏ trên mã cũ vì `missing_codec`. Ca 15 là hồi quy. Phá sáu chỗ (nhật ký còn hiệu lực, ID khoảng, hạ mã, nhật ký gộp, đầu đã xóa, bảng lạ) thì đúng ca tương ứng đỏ. Bộ kiểm đầy đủ trên Linux đạt; ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt khi chạy bằng người dùng thường.
-- **Chỗ bị chặn:** khoảng bắt đầu ở cảnh, nhập vào kho chưa có Truyện: `io.unreadable`, «Invalid reference from rel_spans to objects». N1 nạp mỗi mô-đun một lô và kiểm khóa ngoại cuối lô; `m03_rel` đứng trước `m04_tl` nên cảnh chưa có dòng sổ. Các lô trước đã ghi. Sao chép Truyện đi cùng đường đó, chưa chạy riêng. Phục hồi không bị, vì nạp trong một giao dịch.
+- **Đã đọc:** 14/14. Đọc thêm vì Điểm nối không đủ: `import/apply.rs`, `apply/modules.rs`, `reconcile.rs`, `rebuild/payload.rs`, `package/objects.rs` (thứ tự lô, ánh xạ ID); codec của M1, M2, M4 (cách dùng `load_links`, `copy_origin`, `remap_merge_part`); `direct/merge.rs` (điều kiện «cần xem lại»).
+- **Kết quả:** Truyện có quan hệ sao lưu, phục hồi, nhập sang kho khác, lấy bản gói và Sao chép được, với mọi dạng khoảng.
+- **Khoảng ở cảnh:** M4 nạp sau M3, nên M3 để khoảng có biên ở cảnh lại cho `load_links`. Chèn vào giữa thì ghi lại các khoảng của quan hệ đó, để thứ tự đúng như trong gói. Khoảng đang có trong kho giữ nguyên, kể cả khoảng tác giả sửa lúc việc nhập bị ngắt.
+- **Ca:** `tests/relation_package.rs` 22 ca và một ca adapter. Bốn ca nhập, Sao chép, ngắt rồi chạy tiếp, sửa lúc dừng đỏ trước khi sửa vì «Invalid reference from rel_spans to objects». Hồi quy, xanh trên mã cũ: ca 15, lấy bản gói có khoảng ở cảnh, gói thiếu cảnh, danh sách cần xem lại. Phá thử chín chỗ thì đúng ca tương ứng đỏ.
 - **Dựng thẳng trong bộ thử** vì kho chưa có lệnh: xóa vĩnh viễn hồ sơ (ca 7), cấp bậc (ca 8).
-- **Còn mở:** ca gộp hồ sơ có bậc ở Nghiệm thu chờ [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md) và codec cấp bậc.
-- **Tiêu hao:** một phiên, không đo được hạn mức.
+- **Kiểm:** bộ kiểm đầy đủ trên Linux đạt; ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt khi chạy bằng người dùng thường. Chưa chạy trên Windows, chờ CI.
+- **Tiêu hao:** hai phiên, không đo được hạn mức.
 
-**Câu hỏi cho TL**
+**Còn mở**
 
-1. Sửa chỗ bị chặn ở đâu? Đề xuất một phiếu N1: dòng sổ của mọi đối tượng mô-đun trong gói có trước lô mô-đun đầu tiên. Theo mã, `idea_uses` trỏ cảnh cũng có khóa ngoại này, chưa chạy thử. Cách khác là M3 tự tạo dòng sổ cho cảnh, nhưng M3 sẽ ghi thay M4 và lượt bị ngắt giữa chừng có thể đòi quyết định cho cảnh.
-2. Tên quan hệ khi xem trước đang chỉ là tên loại («sư phụ của»). Ghép tên hai đầu cần đọc Wiki, mà codec không có cổng đọc Wiki. Chấp nhận, hay cho codec nhận `WikiProvider`?
+- Tên quan hệ khi xem trước chỉ là tên loại («sư phụ của»); TL chấp nhận 30/12.
+- Ca gộp hồ sơ **có bậc** chờ [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md).
+- Khoảng trỏ cảnh đã **xóa vĩnh viễn**: sao lưu báo `io.unreadable` (thiếu `tl_scene`). Tìm trong mã chưa thấy lệnh nào xóa vĩnh viễn cảnh, nên tác giả chưa gặp. Phiếu thêm lệnh đó cần cho biên khoảng một chỗ ghi đích ngoài gói, như đầu quan hệ.

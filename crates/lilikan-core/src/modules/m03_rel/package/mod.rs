@@ -22,6 +22,9 @@ const NAME: &str = "m03_rel";
 const TYPE_KIND: &str = "rel_type";
 const RELATION_KIND: &str = "rel_relation";
 const PROFILE_KIND: &str = "wiki_profile";
+const SCENE_KIND: &str = "tl_scene";
+// Một dòng cho cả bước nạp khoảng ở cảnh của lượt nhập.
+const SPANS_RECEIPT: &str = "rel_spans";
 
 /// Chụp và nạp loại quan hệ, quan hệ kèm khoảng và nhật ký chuyển loại, kể cả khi tính năng tắt.
 /// Bản ghi sai hoặc kho có bảng M3 mà codec chưa mang thì trả `io.unreadable`.
@@ -82,7 +85,7 @@ impl RestoreCodec for RelationPackageCodec {
         db: &Connection,
         record: &Value,
     ) -> Result<ImportMetadata, AppError> {
-        // Tên hai đầu thuộc Wiki, codec không có cổng đọc Wiki nên chỉ gọi tên loại (P-M84, câu hỏi TL).
+        // Tên hai đầu thuộc Wiki, codec không có cổng đọc Wiki nên chỉ gọi tên loại.
         let title = if record["kind"] == TYPE_KIND {
             record["name"].as_str().map(str::to_owned)
         } else {
@@ -130,6 +133,35 @@ impl RestoreCodec for RelationPackageCodec {
         Ok(result)
     }
 
+    fn required_targets(&self, record: &Value) -> Result<Vec<(String, Uuid)>, AppError> {
+        if record["kind"] != RELATION_KIND {
+            return Ok(Vec::new());
+        }
+        let mut result = Vec::new();
+        for span in items(record, "spans")? {
+            for field in wire::SCENE_FIELDS {
+                if !span[field].is_null() {
+                    result.push((SCENE_KIND.to_owned(), id(span, field)?));
+                }
+            }
+        }
+        Ok(result)
+    }
+
+    fn links_receipt_key(&self) -> Option<&'static str> {
+        Some(SPANS_RECEIPT)
+    }
+
+    /// Khoảng trỏ được sang cảnh của M4, mà M4 nạp sau M3.
+    fn load_links(
+        &self,
+        tx: &Transaction<'_>,
+        records: &[Value],
+        context: Option<&ImportLoadContext>,
+    ) -> Result<usize, AppError> {
+        load::write_scene_spans(tx, records, context)
+    }
+
     fn load(&self, tx: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
         load::write(tx, records, &BTreeSet::new(), None)
     }
@@ -158,7 +190,7 @@ impl RestoreCodec for RelationPackageCodec {
         db: &Connection,
         record: &Value,
     ) -> Result<ImportComparison, AppError> {
-        Ok(if load::matches(db, record, true)? {
+        Ok(if load::matches(db, record)? {
             ImportComparison::Same
         } else {
             ImportComparison::Different

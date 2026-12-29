@@ -70,6 +70,15 @@ fn update(
     Ok(())
 }
 
+fn clear(tx: &Transaction<'_>, table: &str, keys: [(&str, Uuid); 2]) -> Result<(), AppError> {
+    let [(first, _), (second, _)] = keys;
+    tx.prepare_cached(&format!(
+        "DELETE FROM {table} WHERE {first}=?1 AND {second}=?2"
+    ))?
+    .execute(keys.map(|(_, key)| key.into_bytes()))?;
+    Ok(())
+}
+
 fn register(tx: &Transaction<'_>, record: &Value, kind: &str) -> Result<(), AppError> {
     let object = id(record, "id")?;
     let scope = id(record, "owner_scope_id")?;
@@ -182,6 +191,7 @@ fn write_type(
     insert(tx, "rel_types", &[("type_id", key)], &TYPE_COLUMNS, &row)
 }
 
+// Khoảng ở cảnh để lại cho `write_scene_spans`.
 fn write_relation(tx: &Transaction<'_>, row: &Value, replace: bool) -> Result<(), AppError> {
     let relation = id(row, "id")?;
     let context = id(row, "context_id")?;
@@ -198,16 +208,13 @@ fn write_relation(tx: &Transaction<'_>, row: &Value, replace: bool) -> Result<()
     if replace {
         update(tx, "rel_relations", keys, &RELATION_COLUMNS, row)?;
         for table in ["rel_spans", "rel_type_changes"] {
-            tx.execute(
-                &format!("DELETE FROM {table} WHERE relation_id=?1 AND context_id=?2"),
-                params![relation.as_bytes(), context.as_bytes()],
-            )?;
+            clear(tx, table, keys)?;
         }
     } else {
         register(tx, row, RELATION_KIND)?;
         insert(tx, "rel_relations", &keys[..1], &RELATION_COLUMNS, row)?;
     }
-    for span in items(row, "spans")? {
+    for span in items(row, "spans")?.iter().filter(|span| !at_scene(span)) {
         insert(tx, "rel_spans", &keys, &SPAN_COLUMNS, span)?;
     }
     for change in items(row, "type_changes")? {
@@ -240,16 +247,86 @@ pub(super) fn write(
     Ok(())
 }
 
-fn same(db: &Connection, mut row: Value, demotable: bool) -> Result<bool, AppError> {
-    let key = id(&row, "id")?;
-    let stored = if row["kind"] == TYPE_KIND {
-        capture::read_type(db, key)?
+/// Thêm khoảng ở cảnh còn thiếu, đúng chỗ của nó trong gói, và trả số khoảng đã thêm. Khoảng
+/// đang có trong kho giữ nguyên, vì tác giả có thể đã sửa quan hệ khi lượt nhập trước bị ngắt.
+pub(super) fn write_scene_spans(
+    tx: &Transaction<'_>,
+    records: &[Value],
+    context: Option<&ImportLoadContext>,
+) -> Result<usize, AppError> {
+    let mut added = 0;
+    for record in records.iter().filter(|row| row["kind"] == RELATION_KIND) {
+        if !items(record, "spans")?.iter().any(at_scene) {
+            continue;
+        }
+        let relation = id(record, "id")?;
+        // Quan hệ nhận ở lượt trước có thể đã bị xóa vĩnh viễn trước khi chạy tiếp.
+        let Some(stored) = capture::read_relation(tx, relation)? else {
+            continue;
+        };
+        let row = expected(tx, record, context)?;
+        let mut present = items(&stored, "spans")?.to_vec();
+        let mut spans = Vec::new();
+        let mut missing = 0;
+        for span in items(&row, "spans")? {
+            if let Some(at) = present
+                .iter()
+                .position(|old| old["span_id"] == span["span_id"])
+            {
+                spans.push(present.remove(at));
+            } else if at_scene(span) {
+                spans.push(span.clone());
+                missing += 1;
+            }
+        }
+        if missing == 0 {
+            continue;
+        }
+        spans.append(&mut present);
+        // Thứ tự khoảng là thứ tự ghi, nên chèn giữa phải ghi lại cả quan hệ.
+        let keys = [
+            ("relation_id", relation),
+            ("context_id", id(&stored, "context_id")?),
+        ];
+        clear(tx, "rel_spans", keys)?;
+        for span in &spans {
+            insert(tx, "rel_spans", &keys, &SPAN_COLUMNS, span)?;
+        }
+        let written = capture::read_relation(tx, relation)?;
+        if written.is_none_or(|written| written["spans"] != Value::Array(spans)) {
+            return Err(differs(record));
+        }
+        added += missing;
+    }
+    Ok(added)
+}
+
+fn differs(record: &Value) -> AppError {
+    AppError::new("io.unreadable")
+        .with_detail(format!("Stored relation data differs: {}", record["id"]))
+}
+
+fn drop_scene_spans(row: &mut Value) {
+    if let Some(spans) = row["spans"].as_array_mut() {
+        spans.retain(|span| !at_scene(span));
+    }
+}
+
+fn read_stored(db: &Connection, row: &Value) -> Result<Option<Value>, AppError> {
+    let key = id(row, "id")?;
+    if row["kind"] == TYPE_KIND {
+        capture::read_type(db, key)
     } else {
-        capture::read_relation(db, key)?
-    };
-    let Some(mut stored) = stored else {
-        return Ok(false);
-    };
+        capture::read_relation(db, key)
+    }
+}
+
+fn same(
+    db: &Connection,
+    mut row: Value,
+    mut stored: Value,
+    demotable: bool,
+) -> Result<bool, AppError> {
     // Giờ sửa nằm ở sổ của N1, không thuộc nội dung quan hệ.
     row["updated_utc_ms"] = Value::Null;
     stored["updated_utc_ms"] = Value::Null;
@@ -264,19 +341,29 @@ fn same(db: &Connection, mut row: Value, demotable: bool) -> Result<bool, AppErr
 }
 
 /// So bản ghi đã ánh xạ với kho, cả khoảng và nhật ký.
-pub(super) fn matches(db: &Connection, record: &Value, demotable: bool) -> Result<bool, AppError> {
-    same(db, expected(db, record, None)?, demotable)
+pub(super) fn matches(db: &Connection, record: &Value) -> Result<bool, AppError> {
+    let row = expected(db, record, None)?;
+    match read_stored(db, &row)? {
+        Some(stored) => same(db, row, stored, true),
+        None => Ok(false),
+    }
 }
 
+/// Ở đường nhập, khoảng ở cảnh chưa nạp nên không so; `write_scene_spans` tự hậu kiểm.
 pub(super) fn verify(
     db: &Connection,
     records: &[Value],
     context: Option<&ImportLoadContext>,
 ) -> Result<(), AppError> {
     for record in records {
-        if !same(db, expected(db, record, context)?, context.is_some())? {
-            return Err(AppError::new("io.unreadable")
-                .with_detail(format!("Stored relation data differs: {}", record["id"])));
+        let mut row = expected(db, record, context)?;
+        let mut stored = read_stored(db, &row)?.ok_or_else(|| differs(record))?;
+        if context.is_some() {
+            drop_scene_spans(&mut row);
+            drop_scene_spans(&mut stored);
+        }
+        if !same(db, row, stored, context.is_some())? {
+            return Err(differs(record));
         }
     }
     Ok(())
