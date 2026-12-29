@@ -24,11 +24,13 @@
     type StudioTab,
     type Workspace,
   } from "./tabs";
+  import type { DocPicker } from "./sources";
 
   interface Props {
     space: Workspace;
     tab: StudioTab;
     documents: readonly NewFrame[];
+    picker?: DocPicker;
     body: Snippet<[Frame, boolean, boolean]>;
     foot?: Snippet<[Frame]>;
     moving: string | null;
@@ -50,6 +52,7 @@
     space,
     tab,
     documents,
+    picker,
     body,
     foot,
     moving,
@@ -239,6 +242,11 @@
               {t("studio_tabs.empty.open", { doc: doc.label })}
             </button>
           {/each}
+          {#if picker}
+            <button type="button" aria-haspopup="dialog" onclick={picker.open}>
+              {t(`studio_tabs.empty.pick_${picker.kind}`)}
+            </button>
+          {/if}
         </div>
       </div>
     {/if}

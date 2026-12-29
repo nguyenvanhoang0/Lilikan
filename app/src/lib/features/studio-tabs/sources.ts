@@ -18,3 +18,9 @@ export type TabCommand =
   | "make_main"
   | "swap"
   | { readonly layout: LayoutId };
+
+// Nút mở danh sách đầy đủ ở ô trống (phiếu P-E84); `kind` cho biết danh sách đó gọi mục của nó là Chương hay bài.
+export interface DocPicker {
+  readonly kind: "chapter" | "draft";
+  readonly open: () => void;
+}

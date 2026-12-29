@@ -14,7 +14,12 @@
   import FrameArea from "./FrameArea.svelte";
   import type { LayoutId, LayoutRatios, Size } from "./layout";
   import PagePlaceholder from "./PagePlaceholder.svelte";
-  import type { StudioPageEntry, StudioView, TabCommand } from "./sources";
+  import type {
+    DocPicker,
+    StudioPageEntry,
+    StudioView,
+    TabCommand,
+  } from "./sources";
   import {
     activateTab,
     activeTab,
@@ -69,6 +74,8 @@
     moving?: string | null;
     // Tài liệu mở được vào ô trống.
     documents: readonly NewFrame[];
+    // Nút chọn tài liệu khác ở ô trống; không có thì ô trống chỉ có `documents`.
+    picker?: DocPicker;
     // Màn mở được thành tab, theo thứ tự hiện ở ＋.
     views: readonly StudioView[];
     pages?: readonly StudioPageEntry[];
@@ -86,6 +93,7 @@
     foot,
     moving = null,
     documents,
+    picker,
     views,
     pages = [],
     bareSingle = false,
@@ -334,7 +342,7 @@
     settle(revealFrame(next, opened, areaSize()), () => focusFrame(opened));
   }
 
-  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99); `doc` phải có trong `documents`. Không đủ chỗ thì hỏi.
+  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99). Không đủ chỗ thì hỏi.
   // Hủy hộp hỏi thì tiêu điểm về phần tử đã gọi; `address` không có phần tử gọi nên về khung đang sửa.
   export function requestFrame(
     doc: NewFrame,
@@ -559,6 +567,7 @@
             {space}
             {tab}
             {documents}
+            {picker}
             {body}
             {foot}
             {moving}
