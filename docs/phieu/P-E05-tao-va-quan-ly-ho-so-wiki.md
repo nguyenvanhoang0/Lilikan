@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-25 17:50 (UTC+07:00)
 - **Ảnh hưởng đến** danh sách và trang hồ sơ Wiki; phiếu nối trang soạn hồ sơ (dự kiến).
-- **Bản sửa của** Không có. Phiếu nối đầu tiên có ghi của Wiki: dùng chín lệnh đã có từ [P-B42](P-B42-lenh-tauri-wiki.md), nên không phải chờ lõi. Mục và trường ở [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md); chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #890, chủ dự án đồng ý 21:22: nguồn mã Thư viện và cờ Wiki, tên từ hồ sơ đã gộp, ca hoàn tác đổi tên, không import chéo thư mục.
+- **Bản sửa của** Không có. Phiếu nối đầu tiên có ghi của Wiki: dùng chín lệnh đã có từ [P-B42](P-B42-lenh-tauri-wiki.md), nên không phải chờ lõi. Mục và trường ở [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md); chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #890, chủ dự án đồng ý 21:22: nguồn mã Thư viện và cờ Wiki, tên từ hồ sơ đã gộp, ca hoàn tác đổi tên, không import chéo thư mục. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). Nhận hai mục Nên sửa của [#624](https://github.com/nguyenvanhoang0/Lilikan/pull/624), [#653](https://github.com/nguyenvanhoang0/Lilikan/pull/653).
 
 - **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #890 đã duyệt 25/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) (cùng thư mục, cùng trang hồ sơ) ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp #911); **Mở khóa** phiếu nối trang soạn hồ sơ (dự kiến)
@@ -46,10 +46,12 @@ Trong app thật, ở Thư viện › Wiki tác giả bấm «+ Tạo hồ sơ»
 - **`op_id`** cấp một lần cho mỗi lượt tạo; hết hạn chờ thì gửi lại cùng `op_id` nên chỉ có một hồ sơ. Đang gửi thì ô tên khóa.
 - **Trùng tên:** `wiki_profile_find` trong đúng phạm vi đã chọn, sau 200 ms ngưng gõ và một lần nữa ngay trước khi tạo; kết quả về trễ của tên cũ bị bỏ. Chỉ báo khi **cả tên** khớp sau `foldVi`, khớp đủ dấu xếp trước. Không tự gộp.
 - **Danh sách và trang hồ sơ** nhận lại «+ Tạo hồ sơ», «⋯» mà P-B47 đã ẩn: Đổi tên…, Nhãn…, Tên khác…, Lưu trữ… (Khôi phục khi đang ở Lưu trữ). «Gộp với hồ sơ khác…», «Đổi biểu tượng…», «Soạn» **không** hiện vì chưa nối được.
-- **Đổi tên:** lõi luôn giữ tên cũ làm tên khác, nên không có ô chọn «Giữ tên cũ»; hộp ghi câu «Tên cũ vẫn tìm được, nằm ở Tên khác.». «Thay chữ trong bản văn» không hiện vì lõi chưa có (ghi Chỗ lệch). Hoàn tác: đổi về tên cũ rồi gỡ đúng tên khác mà lượt đổi vừa sinh ra; tên khác có từ trước thì giữ. Tên mới vốn đã là một tên khác thì lõi nâng nó lên tên chính; Hoàn tác đưa nó về lại tên khác, không gỡ.
+- **Đổi tên:** lõi luôn giữ tên cũ làm tên khác, nên không có ô chọn «Giữ tên cũ»; hộp ghi câu «Tên cũ vẫn tìm được, nằm ở Tên khác.». «Thay chữ trong bản văn» không hiện vì lõi chưa có (ghi Chỗ lệch). Hoàn tác: gọi đổi về tên cũ (lõi nâng tên cũ lại thành tên chính và hạ **tên mới** thành tên khác), rồi gỡ tên khác có chữ bằng tên mới. Tên khác có từ trước thì giữ. Bước gỡ lỗi thì báo «Đã đổi lại tên; tên «…» còn ở Tên khác» và đọc lại hồ sơ. Tên mới vốn đã là một tên khác thì lõi nâng nó lên tên chính; Hoàn tác đưa nó về lại tên khác, không gỡ.
 - **Tên khác…:** hộp danh sách có thêm, sửa, gỡ. Chỉ sửa, gỡ được tên của chính hồ sơ (`aliases`); tên đến từ hồ sơ đã gộp (`other_names` của `wiki_profile_get`, có `merged`) hiện mờ, ghi «từ hồ sơ đã gộp». Thêm mà lõi trả trống thì báo «Trùng tên chính», trả ID có sẵn thì báo «Đã có tên này»; `conflict.state` khi sửa thì báo tại ô.
 - **Nhãn…:** chọn nhiều trong danh mục của phạm vi hồ sơ; nhãn đang ẩn chỉ hiện khi hồ sơ đang mang. Bỏ hết nhãn được.
 - **Lưu trữ…:** hộp hỏi xác nhận ghi «Hồ sơ rời danh sách. Chỗ đang trỏ tới vẫn giữ và hiện tên cũ.»; **không** ghi số chỗ dùng, vì lõi chưa trả. Có Hoàn tác bằng `wiki_profile_restore`, `op_id` mới.
+- **Lưu trữ mà kho bận hoặc hồ sơ vừa đổi:** phải có thông báo kèm Thử lại; `WikiUsage.svelte` của bản mẫu im lặng ở đường lưu trữ thẳng, chép sang thì sửa luôn.
+- **Mở hồ sơ bằng Enter hay liên kết:** tiêu điểm vào tiêu đề hồ sơ, không rơi về `body`.
 - **Sau mỗi lượt ghi** đọc lại hồ sơ từ lõi rồi mới vẽ, và báo cho danh sách đang nhớ để hàng đó đổi theo.
 - **Wiki tắt, kho chỉ đọc:** nút ghi mờ kèm câu giải thích, cờ `wiki.prof` đọc bằng `cfg_scope_get` của [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md). Khi Wiki tắt, `wiki_profile_find` trả `contract.provider_off`: hiện cùng câu `loi.module.off`. Tra trùng chỉ thấy hồ sơ đang dùng, không thấy hồ sơ ở Lưu trữ. Tạo ở Truyện có Wiki tắt thì lõi trả `module.off`: hiện `loi.module.off`, chữ đang gõ còn nguyên.
 - `op_id` mới cho mỗi thao tác; mỗi lúc một lượt ghi cho mỗi hồ sơ.
@@ -68,6 +70,8 @@ Trong app thật, ở Thư viện › Wiki tác giả bấm «+ Tạo hồ sơ»
 
 ## Nghiệm thu
 
+- [ ] Đổi tên, Hoàn tác, bước gỡ lỗi: tên cũ trở lại, câu báo nêu tên còn sót.
+- [ ] Lưu trữ khi `db.busy`: có thông báo; Thử lại thì xong.
 - [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
 - [ ] Trùng tên: khớp tên chính, khớp tên khác, khớp không dấu; đổi «Thuộc về» thì tra lại; hồ sơ trùng ở Truyện khác không báo.
 - [ ] Hết hạn chờ khi tạo rồi gửi lại: một hồ sơ. Enter khi đang ghép Telex không tạo.

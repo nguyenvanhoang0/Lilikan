@@ -2,26 +2,26 @@
 
 - **Tạo lúc** 2026-12-29 07:20 (UTC+07:00)
 - **Ảnh hưởng đến** canvas; `docs/thiet-ke/`; phiếu làm màn Sự kiện (viết sau phiếu này).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: thiết kế trước, làm màn sau. Lõi đã có ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md), lệnh ở [P-E39](P-E39-lenh-tauri-lich.md), A25 mới có Bộ lịch và Sự kiện lặp.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: thiết kế trước, làm màn sau. Lõi đã có ở [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md), lệnh ở [P-E39](P-E39-lenh-tauri-lich.md), A25 mới có Bộ lịch và Sự kiện lặp. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 4.
 
-- **Làn** TL · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** TL · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) (mã đã gộp #1030; tệp phiếu đóng cùng #1031); **Mở khóa** phiếu làm màn Sự kiện (đợt 4, dự kiến)
+- **Làn** TL · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** TL · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) (đã gộp #1030); **Mở khóa** phiếu làm màn Sự kiện (đợt 4, dự kiến)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T24`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T24`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M90-su-kien-va-moc-goc-cua-truyen.md` | dòng 30–110 | 30–110 | 1.767 |
 | 2 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 190–240 | 190–240 | 775 |
 | 3 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 8–58 | 8–58 | 292 |
-| 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 7–30 | 7–30 | 154 |
+| 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 8–33 | 8–33 | 183 |
 | 5 | `docs/quy-trinh/thiet-ke-man.md` | dòng 11–75 | 11–75 | 1.441 |
 
 ## Mục tiêu
 
-Có bảng thiết kế để tác giả làm được chuyện này: ghi «Cha Hạnh mất tích» là sự kiện xảy ra trước truyện, chưa rõ ngày; đặt nó **trước** «Còi báo bão»; gắn cảnh 12.3 là nơi nhắc lại. Sau đó đặt «Truyện bắt đầu kể» vào đầu mùa gió, và thấy ngay sự kiện nào nằm trước mốc đó.
+Có bảng thiết kế để tác giả làm được chuyện này: ghi «Cha Hạnh mất tích» là sự kiện xảy ra trước truyện, chưa rõ ngày; đặt nó **trước** «Hạnh rời bến», một sự kiện có ngày sớm hơn mốc «Truyện bắt đầu kể»; gắn cảnh 12.3 là nơi nhắc lại. Danh sách ghi «Trước truyện» cho cả hai.
 
 ## Phạm vi sửa
 
@@ -31,7 +31,8 @@ Canvas gốc và bản sao ở `docs/thiet-ke/` (thêm một mục vào A25, kh�
 
 - **Nhãn [Vẽ mới]:** màn danh sách Sự kiện và hộp thêm, sửa. **[Luồng]:** đặt giờ dùng lại hộp Gắn thời gian của A25 mục 1; chọn cảnh, sự kiện dùng bộ chọn A12.
 - **Lối vào** từ ⋯ của Timeline, tối đa ba thao tác. Nói rõ quan hệ với «Lịch…» và «Sự kiện lặp», để không có hai chỗ cùng tên Sự kiện.
-- **Danh sách** đủ những gì lõi trả: có giờ xếp theo giờ; chưa có giờ để riêng; trước truyện, sau truyện hay chưa biết; các cảnh kể lại; quan hệ trước, sau, đồng thời.
+- **Danh sách** đủ những gì lõi trả: có giờ xếp theo giờ; chưa có giờ để riêng; «Trước truyện», «Từ lúc truyện bắt đầu» hoặc «Chưa biết»; các cảnh kể lại; quan hệ trước, sau, đồng thời.
+- **«Chưa biết»:** lõi chỉ suy ra «Trước truyện» khi sự kiện đứng trước hoặc đồng thời với một sự kiện sớm hơn mốc. Đặt trước một sự kiện nằm trong truyện thì vẫn chưa biết. Vẽ câu giải thích và lối ra: đặt giờ, hoặc đặt thứ tự với một sự kiện đã biết.
 - **Trái giờ và thứ tự:** hiện cặp nào trái, vì sao (đường nối qua các sự kiện khác), và ba lối ra: sửa giờ, bỏ thứ tự, để sau. Có khi rất nhiều cặp: vẽ cả trường hợp «hơn 200 cặp».
 - **Đặt thứ tự tạo vòng** bị từ chối: nêu vòng đi qua những sự kiện nào.
 - **Mốc gốc:** «Thế giới bắt đầu», «Truyện bắt đầu kể» và ngưỡng nhảy thời gian. Đặt ở đâu, giải thích bằng ví dụ nào.
@@ -42,7 +43,7 @@ Canvas gốc và bản sao ở `docs/thiet-ke/` (thêm một mục vào A25, kh�
 ## Miền hỗ trợ
 
 - Trong miền: 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím.
-- **Ngoài miền:** người tham gia sự kiện, góc nhìn từng lần kể, quan hệ nhân quả (lõi chưa có); sự kiện lặp (A25, đợt 6).
+- **Ngoài miền:** tác giả tự đánh dấu «trước truyện» cho sự kiện chưa rõ ngày (lõi chưa có chỗ ghi); người tham gia sự kiện, góc nhìn từng lần kể, quan hệ nhân quả (lõi chưa có); sự kiện lặp (A25, đợt 6).
 
 ## Tiến độ
 

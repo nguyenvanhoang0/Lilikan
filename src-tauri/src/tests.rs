@@ -49,6 +49,7 @@ mod rename;
 
 // Tạo và liệt kê Bản thảo (P-B59).
 mod drafts;
+mod edit_rights;
 
 mod idea;
 

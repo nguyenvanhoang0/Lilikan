@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, nhãn Chương.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Ca duyệt lại lấy từ nghiệm thu bước 10 của [15 §4](../hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md) (mục PK-03, TL 29/12).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-E31](P-E31-noi-trang-soan-ho-so.md); **Mở khóa** —
@@ -46,6 +46,7 @@ Tác giả đánh dấu xong Chương 20. Cột Duyệt Wiki có 7 mục nhận 
 
 ## Nghiệm thu
 
+- [ ] Duyệt lại một Chương đã duyệt, và gửi lại một thao tác duyệt cũ: kết quả như lần đầu, không có liên kết hay hồ sơ trùng.
 - [ ] Đi hết Mục tiêu bằng chuột và bàn phím.
 - [ ] Ghi lỗi giữa chừng: không có chỗ nào được ghi dở.
 - [ ] Không có gì để duyệt: câu theo A23.

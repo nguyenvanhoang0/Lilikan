@@ -122,7 +122,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | **8A · M3 Quan hệ và thế giới** | Quan hệ trực tiếp, gia phả, thang bậc, nơi chốn, năm sơ đồ, phần suy ra, gỡ quan hệ hai chiều | Relations, migration và dữ liệu mẫu | Hợp đồng đọc hồ sơ của 7B | Ca thử WIKI-11–14 theo đặc tả 30/11 §4. Tắt Wiki rồi bật lại giữ quan hệ. Gộp hai hồ sơ chuyển đúng quan hệ |
 | **8B · M5 Lịch và thời gian thế giới** | Lịch từ mẫu, giờ đầu và cuối cảnh, trục thế giới, sự kiện; nhiều lịch, sự kiện lặp, thời gian đặc biệt, du hành ở Nâng cao | Calendar/world time, migration và dữ liệu mẫu | Hợp đồng đọc cảnh của 7C | Đợt 4 (bước 1): sửa con số của lịch, cảnh không dời; tắt Timeline rồi bật lại không lệch mốc. Bước 2, sau đợt 4: đổi lịch của một khu vực giữa truyện, cảnh không dời; ca 220 → 160 cho thứ tự lịch và thứ tự trải nghiệm riêng |
 | **8C · M6 Mệnh đề** | Mệnh đề, lượt theo cảnh hoặc Chương, đáp án, người tham gia, điểm kết thúc, làm nổi lượt mất cảnh | Propositions, migration và dữ liệu mẫu | Hợp đồng đọc hồ sơ của 7B. Cảnh của 7C nếu có | Tạo mệnh đề khi chưa có Timeline, lượt theo Chương; bật Timeline thì lượt về cảnh. Xóa cảnh làm nổi đúng lượt |
-| **9 · M7 Dữ kiện theo mốc** | Mốc đang thử/đã chốt (dòng thế giới đơn ở 8B), Wiki theo khoảng hiệu lực, nhận thức/tiết lộ và tra theo mốc | Timeline/Wiki, truy vấn ngữ cảnh, search projector và tích hợp gói | Hợp đồng đọc của 7B, 7C; mốc thế giới của 8B nếu có | Dời mốc nhiều lần rồi chốt một lần. Giữ đúng Sở hữu/Đang giữ. Bước 2, sau đợt 4: giới hạn tiết lộ áp dụng trước đoạn trích, bí danh và số kết quả |
+| **9 · M7 Dữ kiện theo mốc** | Mốc đang thử/đã chốt (dòng thế giới đơn ở 8B), Wiki theo khoảng hiệu lực, nhận thức/tiết lộ và tra theo mốc | Timeline/Wiki, truy vấn ngữ cảnh, search projector và tích hợp gói | Hợp đồng đọc của 7B, 7C; mốc thế giới của 8B nếu có | Đợt 4 (bước 1): giữ đúng Sở hữu/Đang giữ. Bước 2, sau đợt 4: dời mốc nhiều lần rồi chốt một lần; giới hạn tiết lộ áp dụng trước đoạn trích, bí danh và số kết quả |
 | **10 · Khung phụ và tính năng kết hợp** | Một khung phụ trước, sau đó khung thứ ba khi có nhu cầu. Đăng ký giao diện Wiki/Ý tưởng/Timeline. Duyệt Ý tưởng vào Wiki và xác nhận liên kết | Workspace, giao diện công khai của các bên, integrations và ca thử liên kết | Bước 4 và mô-đun tham gia ở 7 | Một quyền sửa qua nhiều cửa sổ, đúng đích undo/tìm–thay/lưu. Lưu lỗi giữ khung. Duyệt lại thao tác cũ giữ một kết quả nhất quán |
 | **11 · Mở rộng** | Nhánh/vòng lặp, định dạng bổ sung, nền tảng mới, Git/remote hoặc AI theo quyết định sản phẩm | Mô-đun/chặng tích hợp đã chọn | Luồng nguồn có hợp đồng và bộ thử | Giữ ca cũ, thêm migration và ca tương thích của phạm vi mới. AI ghi qua lệnh đã có, xem trước và xác nhận theo 09 |
 
@@ -130,15 +130,15 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 
 | Nhóm màn | Phiếu nối | Lõi phải có trước |
 |---|---|---|
-| Tab và khung, Bảng lệnh, xuất Markdown, Kiểm tra | P-B95, P-B96, P-B97; nối Kiểm tra P-E27 (lõi P-A78) | P-B95; kho chỉ đọc thì «Bỏ qua» mờ như «Gắn» |
+| Tab và khung, Bảng lệnh, xuất Markdown, Kiểm tra | P-B95, P-B96, P-B97; nối Kiểm tra P-E27 (lõi P-A78) | P-B95 đã gộp; kho chỉ đọc thì «Bỏ qua» mờ như «Gắn» |
 | Tạo Quyển, dời Chương | P-E02, P-E08 (số Chương báo trước, Quyển còn lại) | — |
 | Gom Chương, nhãn Chương | P-E11 | — |
 | Xóa, Lưu trữ, khôi phục | P-E20 (trang Lưu trữ); lưu trữ từ trang Truyện P-E33 | P-A74 (ba lệnh), màn P-B80, P-A66 đã gộp. Lưu trữ cả Quyển: lõi đang ghi cùng một số cho các Chương đi cùng (ví dụ 4, 5, 6 thành 4, 4, 4); chủ dự án chốt 28/12 19:41: hiện đúng số từng Chương (4, 5, 6); phiếu nối sửa phần tính số ở lõi |
 | Cài đặt giao diện | P-E03 | khóa cho sáu thiết lập còn lại và phím (TL) |
-| Cảnh ở nơi viết, danh sách Timeline | P-B48, P-E01 | P-B95 cho P-B48 |
+| Cảnh ở nơi viết, danh sách Timeline | P-B48, P-E01 | — |
 | Tab Timeline và Arc | P-E19 (trang riêng; vào tab Soạn thảo sau P-B95) | — |
 | Cột Phiên bản | P-E25 | P-B56 (năm lệnh), P-A76 (`ver_compare` bỏ qua việc cấp ID đoạn, trả vị trí đoạn không đổi) |
-| Viết tiếp (dải báo, thanh trạng thái; màn P-B76) | P-E26 | P-B95. Viết tiếp theo khung đang sửa, không theo bản chính. Sửa cách chọn câu: có `lost_version_id` thì là mất phiên bản, kể cả khi mở từ khung dự phòng; `notfound.object` không nói «đang ở Lưu trữ», không có «Xem trong Lưu trữ»; không có gì để mở thì không hiện dải |
+| Viết tiếp (dải báo, thanh trạng thái; màn P-B76) | P-E26 | P-B95 đã gộp. Viết tiếp theo khung đang sửa, không theo bản chính. Sửa cách chọn câu: có `lost_version_id` thì là mất phiên bản, kể cả khi mở từ khung dự phòng; `notfound.object` không nói «đang ở Lưu trữ», không có «Xem trong Lưu trữ»; không có gì để mở thì không hiện dải |
 | Bộ công cụ (bật tắt mô-đun) | P-E04 | P-C25 (P-C24, P-C26, P-C27 đã gộp) |
 | Ý tưởng | P-B46 (ghi, sửa, thẻ) | P-E06 (nơi dùng, đổi tên và bỏ thẻ); Ghi ý nhanh, Duyệt nhanh P-E29; ca tìm trong danh sách kiểm sau P-B54, P-B87 |
 | Wiki | P-B47 (đọc), P-E05 (tạo, đổi tên, Lưu trữ) | P-M77 cho bí danh đã gộp; P-M81 cho trang soạn; trang soạn P-E31; gộp hồ sơ P-E30 (lõi P-M82 đã gộp); khi trang Tìm kiếm hiện hồ sơ thì trả lại câu nhắc tìm theo tên; Wiki ở trang Quyển P-E32, chờ P-M87 |
@@ -146,7 +146,7 @@ Mỗi bước có thể chia thành nhiều phiên nhỏ. Chia theo kết quả 
 | Cần xử lý | P-E10 | — |
 | Tiến độ | P-E09 | — |
 | Nhập gói | P-E28 | P-A64, P-A75; P-M79 đã gộp; P-M88 (Lấy bản gói cho hồ sơ Wiki, ý tưởng; sau P-A75; nhận thêm mục Nên sửa còn lại của P-M79 về hồ sơ đã gộp) |
-| Đối chiếu bản dịch | P-B50; P-E12 (Thuật ngữ) | P-B95 (khung thật), P-B56 (`ver_list`); P-E12 không chờ phiếu nào, trừ bước người kiểm (P-E04); Chuẩn bị chương và gói ngữ cảnh P-E35; ánh xạ cảnh (NDO-05, Nâng cao) để sau đợt 4 |
+| Đối chiếu bản dịch | P-B50; P-E12 (Thuật ngữ) | P-B95 (khung thật), P-B56 đã gộp (`ver_list`); P-E12 không chờ phiếu nào, trừ bước người kiểm (P-E04); Chuẩn bị chương và gói ngữ cảnh P-E35; ánh xạ cảnh (NDO-05, Nâng cao) để sau đợt 4 |
 
 **Mốc giao sản phẩm** — Chưa chia. Bước 0–6 dựng phần nền; bước 7–9 dựng mô-đun theo đồ thị phụ thuộc ở 09; mỗi mô-đun nghiệm thu ở ba bộ thử: chạy một mình, phụ thuộc tắt, kết hợp. Bản nào gồm mô-đun nào sẽ chia sau.
 

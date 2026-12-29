@@ -1,10 +1,11 @@
 <!--
   Soạn thảo nhiều tab (phiếu P-B63): nối mô hình `tabs.ts` với dải tab, vùng khung, hộp hỏi và phím tắt.
   Mọi tab cùng sống; tab không mở chỉ bị ẩn, nên quay lại thì hoàn tác và vị trí cuộn còn nguyên.
+  Không gian do nơi dùng giữ. Thao tác đổi nơi sửa đi qua `request`, đóng khung và tab qua `close`, để app thật
+  lưu xong mới đổi (P-B95); thao tác khác đổi ngay.
 -->
 <script lang="ts">
-  import { tick, untrack } from "svelte";
-  import type { DocContent } from "../../editor/create-editor";
+  import { tick, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
@@ -13,7 +14,7 @@
   import FrameArea from "./FrameArea.svelte";
   import type { LayoutId, LayoutRatios, Size } from "./layout";
   import PagePlaceholder from "./PagePlaceholder.svelte";
-  import type { StudioDoc, StudioView } from "./sources";
+  import type { StudioPageEntry, StudioView } from "./sources";
   import {
     activateTab,
     activeTab,
@@ -43,28 +44,54 @@
     swapFrame,
     tabHoldsMain,
     takeEdit,
+    type Frame,
     type NewFrame,
     type NoRoomReason,
     type StudioTab,
+    type SpaceChange,
     type Workspace,
   } from "./tabs";
   import TabStrip from "./TabStrip.svelte";
 
   interface Props {
-    initial: Workspace;
+    space: Workspace;
+    onspace: (next: Workspace) => void;
+    // `change` có thể được tính lại trên không gian mới hơn. Trả `false` khi thao tác không thành.
+    request: (change: SpaceChange) => Promise<boolean>;
+    close: (change: SpaceChange) => Promise<boolean>;
+    // Thân khung; hai tham số sau: khung đang sửa được, khung đang thấy trên màn.
+    body: Snippet<[Frame, boolean, boolean]>;
+    // Thanh chung trên mọi khung, chỉ có ở tab chứa khung (A0 `.fbar`).
+    toolbar?: Snippet;
+    // Chân khung (A0 `.ff`).
+    foot?: Snippet<[Frame]>;
+    // Khung đang chờ nhận quyền sửa; trong lúc đó khung cũ hiện chỉ đọc để tác giả còn đổi ý.
+    moving?: string | null;
     // Tài liệu mở được vào ô trống.
-    documents: readonly StudioDoc[];
+    documents: readonly NewFrame[];
     // Màn mở được thành tab, theo thứ tự hiện ở ＋.
     views: readonly StudioView[];
+    pages?: readonly StudioPageEntry[];
+    bareSingle?: boolean;
+    readOnly?: boolean;
   }
 
-  let { initial, documents, views }: Props = $props();
+  let {
+    space,
+    onspace,
+    request,
+    close,
+    body,
+    toolbar,
+    foot,
+    moving = null,
+    documents,
+    views,
+    pages = [],
+    bareSingle = false,
+    readOnly = false,
+  }: Props = $props();
 
-  // Trang ứng dụng có tiền tố riêng để không trùng `id` của màn do vỏ gom. Nội dung thật: P-B77.
-  const APP_PAGES = [
-    { id: "app:search", titleKey: "studio_tabs.page.search" },
-    { id: "app:settings", titleKey: "studio_tabs.page.settings" },
-  ] as const;
   const NEW_TAB = "new";
 
   type Prompt =
@@ -77,7 +104,6 @@
         readonly reason: NoRoomReason;
       };
 
-  let space = $state.raw(untrack(() => initial));
   let prompt = $state.raw<Prompt | null>(null);
   let root = $state<HTMLElement>();
   let panels = $state<HTMLElement>();
@@ -86,9 +112,6 @@
 
   const uid = $props.id();
   const panelId = (tabId: string) => `${uid}-${tabId}`;
-
-  // Bản đang có của từng Doc mẫu: đóng khung rồi mở lại không mất chữ vừa gõ.
-  let docs = $state.raw(untrack(() => documents));
 
   const current = $derived(activeTab(space));
 
@@ -103,7 +126,7 @@
       label: t(view.titleKey),
       heading: index === 0 ? t("studio_tabs.menu.full_space") : undefined,
     })),
-    ...APP_PAGES.map((page, index) => ({
+    ...pages.map((page, index) => ({
       id: page.id,
       label: t(page.titleKey),
       heading: index === 0 ? t("studio_tabs.menu.app_pages") : undefined,
@@ -112,7 +135,7 @@
 
   function tabName(tab: StudioTab): string {
     if (tab.customName !== null) return tab.customName;
-    const page = [...views, ...APP_PAGES].find(({ id }) => id === tab.viewId);
+    const page = [...views, ...pages].find(({ id }) => id === tab.viewId);
     if (page) return t(page.titleKey);
     return documentName(tab) ?? t("studio_tabs.tab.untitled");
   }
@@ -159,26 +182,61 @@
     )?.dataset.frame;
   }
 
-  // F6: dải tab → từng khung. Còn lại: thanh điều hướng, cột công cụ và thanh trạng thái thuộc phiếu của chúng.
+  // F6: dải tab → thanh định dạng → từng khung (T2, L3 §10). Còn lại: thanh điều hướng, cột công cụ và thanh trạng thái thuộc phiếu của chúng.
   function stepRegion(step: 1 | -1): void {
     const focused = root?.ownerDocument.activeElement ?? null;
     const cells = visibleCells();
-    const at = cells.findIndex((cell) => cell.contains(focused)) + 1;
-    const count = cells.length + 1;
+    const bar = root?.querySelector<HTMLElement>("[data-toolbar]");
+    const heads = [
+      {
+        holds: false,
+        stop: '[data-tab-strip] [aria-selected="true"]',
+      },
+      ...(bar
+        ? [
+            {
+              holds: bar.contains(focused),
+              stop: '[data-toolbar] [tabindex="0"]',
+            },
+          ]
+        : []),
+    ];
+    const cell = cells.findIndex((item) => item.contains(focused));
+    const at =
+      cell < 0
+        ? Math.max(
+            heads.findIndex(({ holds }) => holds),
+            0,
+          )
+        : heads.length + cell;
+    const count = heads.length + cells.length;
     const next = (at + step + count) % count;
-    if (next === 0) {
-      root
-        ?.querySelector<HTMLElement>('[data-tab-strip] [aria-selected="true"]')
-        ?.focus();
-    } else {
-      focusCell(cells[next - 1]);
-    }
+    const head = heads[next];
+    if (head) root?.querySelector<HTMLElement>(head.stop)?.focus();
+    else focusCell(cells[next - heads.length]);
   }
 
   function update(next: Workspace, focus?: () => void): void {
-    space = next;
+    onspace(next);
     if (focus) void tick().then(focus);
   }
+
+  // Thao tác chờ lưu: chỉ đưa tiêu điểm khi đã thành.
+  function settled(done: Promise<boolean>, focus: () => void): void {
+    void done.then(async (changed) => {
+      if (!changed) return;
+      await tick();
+      focus();
+    });
+  }
+
+  const requestEdit = (frameId: string) => {
+    if (readOnly) return;
+    settled(
+      request((now) => takeEdit(now, frameId)),
+      () => focusFrame(frameId),
+    );
+  };
 
   function ask(next: Prompt, onleave: (() => void) | null = null): void {
     prompt = next;
@@ -202,24 +260,39 @@
     const tab = space.tabs.find((item) => item.id === tabId);
     if (!tab) return;
     if (tabHoldsMain(tab)) ask({ kind: "close_tab", tabId });
-    else update(closeTab(space, tabId), focusContent);
+    else {
+      settled(
+        close((now) => closeTab(now, tabId)),
+        focusContent,
+      );
+    }
   }
 
   function requestMain(frameId: string): void {
-    if (findFrame(space, frameId)?.frame.role !== "side") return;
+    if (readOnly || findFrame(space, frameId)?.frame.role !== "side") return;
     if (mainInOtherTab(space, frameId)) ask({ kind: "set_main", frameId });
-    else update(setMain(space, frameId), () => focusFrame(frameId));
+    else {
+      settled(
+        request((now) => setMain(now, frameId)),
+        () => focusFrame(frameId),
+      );
+    }
   }
 
   function confirmPrompt(): void {
-    if (!prompt) return;
-    if (prompt.kind === "close_tab") {
-      settle(closeTab(space, prompt.tabId), focusContent);
-    } else if (prompt.kind === "set_main") {
-      const { frameId } = prompt;
-      settle(setMain(space, frameId), () => focusFrame(frameId));
+    const asked = prompt;
+    if (!asked) return;
+    if (asked.kind === "no_room") {
+      showDoc(openFrameInNewTab(space, asked.frame), asked.frame.docId);
+      return;
+    }
+    prompt = null;
+    if (asked.kind === "close_tab") {
+      const done = close((now) => closeTab(now, asked.tabId));
+      afterPrompt = () => settled(done, focusContent);
     } else {
-      showDoc(openFrameInNewTab(space, prompt.frame), prompt.frame.docId);
+      const done = request((now) => setMain(now, asked.frameId));
+      afterPrompt = () => settled(done, () => focusFrame(asked.frameId));
     }
   }
 
@@ -263,23 +336,22 @@
   // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99); `doc` phải có trong `documents`. Không đủ chỗ thì hỏi.
   // Hủy hộp hỏi thì tiêu điểm về phần tử đã gọi; `address` không có phần tử gọi nên về khung đang sửa.
   export function requestFrame(
-    doc: StudioDoc,
+    doc: NewFrame,
     from: "control" | "address" = "control",
   ): void {
-    const { docId, title, label, role } = doc;
-    const frame: NewFrame = { docId, title, label, role };
+    const { docId } = doc;
     const plan = planFrame(space, docId, areaSize());
     if (plan.kind === "ask") {
       const { tabId, reason } = plan;
       ask(
-        { kind: "no_room", tabId, frame, reason },
+        { kind: "no_room", tabId, frame: doc, reason },
         from === "address" ? focusContent : null,
       );
     } else if (plan.kind === "open") {
       const { tabId, layout } = plan;
-      showDoc(openFrame(setLayout(space, tabId, layout), tabId, frame), docId);
+      showDoc(openFrame(setLayout(space, tabId, layout), tabId, doc), docId);
     } else if (plan.kind === "new_tab") {
-      showDoc(openFrameInNewTab(space, frame), docId);
+      showDoc(openFrameInNewTab(space, doc), docId);
     } else {
       showDoc(space, docId);
     }
@@ -318,9 +390,7 @@
       const frameId = focusedFrameId();
       if (key === "m") return () => frameId && requestMain(frameId);
       if (key === "e") {
-        return () =>
-          frameId &&
-          update(takeEdit(space, frameId), () => focusFrame(frameId));
+        return () => frameId && requestEdit(frameId);
       }
       return null;
     }
@@ -432,6 +502,10 @@
       update(setFrameGap(space, space.frameGap === "gap" ? "line" : "gap"))}
   />
 
+  {#if toolbar && current.viewId === null}
+    <div class="toolbar" data-toolbar>{@render toolbar()}</div>
+  {/if}
+
   <div class="panels" bind:this={panels}>
     {#each space.tabs as tab (tab.id)}
       {@const shown = tab.id === space.activeId}
@@ -448,27 +522,30 @@
           <FrameArea
             {space}
             {tab}
-            documents={docs}
+            {documents}
+            {body}
+            {foot}
+            {moving}
+            active={shown}
+            {bareSingle}
+            {readOnly}
             onratios={(layout: LayoutId, ratios: LayoutRatios | null) =>
               update(setRatios(space, tab.id, layout, ratios))}
             onchild={(frameId: string, cellCount: number) =>
               update(selectChild(space, frameId, cellCount))}
-            onopen={(doc: StudioDoc) => requestFrame(doc)}
+            onopen={(doc: NewFrame) => requestFrame(doc)}
             onmain={requestMain}
-            onedit={(frameId: string) =>
-              update(takeEdit(space, frameId), () => focusFrame(frameId))}
+            onedit={requestEdit}
             onswap={swap}
             onclose={(frameId: string) =>
-              update(closeFrame(space, frameId), focusContent)}
-            oncontent={(docId: string, content: DocContent) => {
-              docs = docs.map((doc) =>
-                doc.docId === docId ? { ...doc, content } : doc,
-              );
-            }}
+              settled(
+                close((now) => closeFrame(now, frameId)),
+                focusContent,
+              )}
           />
         {:else}
           {@const view = views.find(({ id }) => id === tab.viewId)}
-          {@const page = APP_PAGES.find(({ id }) => id === tab.viewId)}
+          {@const page = pages.find(({ id }) => id === tab.viewId)}
           <div class="view" tabindex="-1" data-cell="0" role="group">
             {#if view}
               <view.component
@@ -536,6 +613,10 @@
     height: 100%;
     min-height: 0;
     background: var(--color-bg);
+  }
+
+  .toolbar {
+    flex: none;
   }
 
   .panels {

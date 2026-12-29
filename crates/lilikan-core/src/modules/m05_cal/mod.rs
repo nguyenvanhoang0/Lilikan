@@ -114,20 +114,26 @@ fn template(code: &str) -> Result<Template> {
         .remove(code)
         .ok_or_else(|| invalid("template_code", "unknown_template"))
 }
+/// Phạm vi phải là Truyện, và Truyện đang bật Lịch.
 fn require(t: &Connection, s: Uuid) -> Result<()> {
     require_feature(t, s, "tl.cal")
 }
 /// Phạm vi phải là Truyện, và Truyện đang bật tính năng `key`.
 fn require_feature(t: &Connection, s: Uuid, key: &str) -> Result<()> {
-    require_story(t, s)?;
-    if !read_scope_features(t, ScopeTarget::Story(StoryId(s)))?
-        .get(key)
-        .is_some_and(|f| f.value)
-    {
+    if !any_feature(t, s, &[key])? {
         return Err(AppError::new("module.off").with_detail(key));
     }
     Ok(())
 }
+/// Phạm vi phải là Truyện. Trả Truyện có bật ít nhất một tính năng trong `keys` hay không.
+fn any_feature(t: &Connection, s: Uuid, keys: &[&str]) -> Result<bool> {
+    require_story(t, s)?;
+    let features = read_scope_features(t, ScopeTarget::Story(StoryId(s)))?;
+    Ok(keys
+        .iter()
+        .any(|&key| features.get(key).is_some_and(|f| f.value)))
+}
+/// Chỉ Truyện dùng được Lịch. Phạm vi thiếu trả notfound.object.
 fn require_story(t: &Connection, s: Uuid) -> Result<()> {
     let kind: String = t
         .query_row(
@@ -276,7 +282,12 @@ mod edit;
 use edit::validate;
 pub use edit::{edit_basic, rebuild_from_template};
 mod marks;
-pub use marks::Mark;
+pub use marks::{Mark, MarkJson};
+mod scene_times;
+pub use scene_times::{
+    EndReason, SceneEndPreview, SceneTimeInput, SceneTimeReviews, SceneTimeRow, SceneTimeView,
+    preview_scene_end, refresh_scene_time_reviews, scene_times, set_scene_time,
+};
 mod events;
 pub use events::{
     archive_event, create_event, link_event_scene, restore_event, unlink_event_scene, update_event,
