@@ -1605,6 +1605,8 @@
   }
 
   .content {
+    /* Vùng trang mà thẻ việc nền neo vào (`--job-inset-end` ở tokens.css). */
+    anchor-name: --page-area;
     box-sizing: border-box;
     inline-size: 100%;
     max-inline-size: var(--content-max-width);

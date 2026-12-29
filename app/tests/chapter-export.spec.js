@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectClearOfRail } from "./support/job-card";
 
 // Nghiệm thu P-B51: sao chép Markdown / văn bản thuần và xuất Markdown từ menu ⋯ của Soạn thảo.
 const FAULTS_KEY = "lilikan.sample.faults";
@@ -586,4 +587,127 @@ test("B51-12 sends include_archived true for archived main doc inside active cha
   const exports = await calls(page, "vaultExport");
   expect(exports.at(-1).include_archived).toBe(true);
   expect((await calls(page, "libChapterList")).length).toBe(listCallsBefore);
+});
+
+// Phiếu P-E17, dòng 38 sổ nợ hình: nút ⋯ không viền và menu chia nhóm có dòng phụ.
+test("P-E17 the borderless ⋯ button measures 34 × 30 px and still takes 32 px of clicks", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  const button = menuButton(page);
+  const box = await button.boundingBox();
+  expect([box.width, box.height]).toEqual([34, 30]);
+  await expect(button).toHaveCSS("border-top-width", "0px");
+  const hit = await button.evaluate((node) => {
+    const { left, top, bottom, width } = node.getBoundingClientRect();
+    const at = (y) =>
+      node.contains(document.elementFromPoint(left + width / 2, y));
+    return [at(top - 0.5), at(bottom + 0.5)];
+  });
+  expect(hit).toEqual([true, true]);
+});
+
+test("P-E17 the ⋯ menu groups its commands and describes each one", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  await menuButton(page).focus();
+  await page.keyboard.press("Enter");
+  const menu = page.getByRole("menu");
+  await expect(menu.locator(".heading")).toHaveText(["Mang ra ngoài"]);
+  const details = [
+    ["Sao chép Markdown", "giữ đoạn và nhấn mạnh"],
+    ["Sao chép văn bản thuần", "chỉ chữ, bỏ định dạng"],
+    ["Xuất Markdown…", "lưu thành tệp .md"],
+  ];
+  for (const [name, detail] of details) {
+    // Mũi tên đi từng mục, bỏ qua tiêu đề nhóm; tên mục không gồm dòng phụ.
+    const item = menu.getByRole("menuitem", { name, exact: true });
+    await expect(item).toBeFocused();
+    await expect(item).toHaveAccessibleDescription(detail);
+    await expect(item.getByText(detail)).toBeVisible();
+    await page.keyboard.press("ArrowDown");
+  }
+});
+
+test("P-E17 menu details keep 4.5:1 on the focused item in every theme", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  await menuButton(page).focus();
+  await page.keyboard.press("Enter");
+  const detail = page.getByText("giữ đoạn và nhấn mạnh");
+  for (const theme of ["sys", "sang", "giay_am", "nga", "dong_co", "dark"]) {
+    const ratio = await detail.evaluate((node, chuDe) => {
+      document.documentElement.dataset.chuDe = chuDe;
+      const luminance = (color) => {
+        const [r, g, b] = color.match(/[\d.]+/g).map((value) => {
+          const channel = Number(value) / 255;
+          return channel <= 0.04045
+            ? channel / 12.92
+            : ((channel + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const text = luminance(getComputedStyle(node).color);
+      const row = luminance(
+        getComputedStyle(node.closest('[role="menuitem"]')).backgroundColor,
+      );
+      return (Math.max(text, row) + 0.05) / (Math.min(text, row) + 0.05);
+    }, theme);
+    expect(ratio, theme).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+// Phiếu P-E17, dòng 39 sổ nợ hình: một chỗ đóng, tên dài cắt hai dòng, thẻ nằm trong vùng trang ở 390 px.
+test("P-E17 the finished export card has one way to close and clears the rail at 390 px", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  const studioHash = new URL(page.url()).hash;
+  const docId = decodeURIComponent(studioHash.split("/")[3]);
+  const title = "Bến đợi mùa nước nổi ".repeat(10).slice(0, 200);
+  await page.getByRole("link", { name: "Thư viện", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
+  await page.evaluate(
+    ([key, id, name]) => {
+      const state = JSON.parse(sessionStorage.getItem(key));
+      state.chapters.find((item) => item.doc_id === id).title = name;
+      sessionStorage.setItem(key, JSON.stringify(state));
+    },
+    [SAMPLE_KEY, docId, title],
+  );
+  await page.goto(`/?reloaded=1${studioHash}`);
+  await expect(editor(page)).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 720 });
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job).toContainText("Xong");
+  await expect(job.getByRole("button")).toHaveCount(2);
+  await expect(
+    job.getByRole("button", { name: "Đóng", exact: true }),
+  ).toHaveCount(1);
+  const heading = job.locator("strong");
+  const lines = await heading.evaluate(
+    (node) =>
+      node.getBoundingClientRect().height /
+      parseFloat(getComputedStyle(node).lineHeight),
+  );
+  expect(lines).toBeCloseTo(2, 1);
+  await expect(heading).toHaveAttribute("title", new RegExp(title.trim()));
+  await expectClearOfRail(page, job);
+
+  // Thu gọn: ô thay thẻ cũng không chạm thanh điều hướng.
+  await job.getByRole("button", { name: "Thu gọn thẻ việc nền" }).click();
+  const chip = page.getByRole("button", { name: /^Xuất Markdown · / });
+  await expect(chip).toBeFocused();
+  await expectClearOfRail(page, chip);
+  await chip.click();
+  await job.getByRole("button", { name: "Đóng", exact: true }).click();
+  await expect(job).toHaveCount(0);
 });

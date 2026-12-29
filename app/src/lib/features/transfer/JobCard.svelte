@@ -121,14 +121,11 @@
   .slot {
     position: fixed;
     z-index: 2;
-    inset-inline-end: calc(var(--space-4) + var(--space-1));
+    inset-inline-end: var(--job-inset-end);
     inset-block-end: calc(var(--space-6) + var(--space-3));
     display: flex;
     justify-content: flex-end;
-    inline-size: min(
-      calc(4 * var(--space-8) + var(--space-7) + var(--space-1)),
-      calc(100vw - 2 * var(--space-5))
-    );
+    inline-size: var(--job-width);
     border-radius: var(--radius-control);
   }
 
