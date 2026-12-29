@@ -102,12 +102,12 @@
   .doc-editor :global(.find-hit) {
     border-radius: var(--border-width);
     background: var(--color-find);
-    /* Chừa chỗ cho dải khung và thanh tìm dính ở mép trên khi cuộn tới; thanh tìm tự đặt chiều cao thật của mình.
+    /* Chừa chỗ cho thanh tìm dính ở mép trên khi cuộn tới; thanh tìm tự đặt chiều cao thật của mình.
+       Bài cuộn trong khung nằm dưới dải khung cửa sổ, nên không cộng chiều cao dải vào đây
+       (phiếu P-E18).
        Thanh định dạng đứng trên mọi khung, ngoài phần cuộn, nên không che chỗ khớp và không tính ở đây
        (Quyết định TL 28/12, #834). */
-    scroll-margin-block: calc(
-        var(--frame-height, 0px) + var(--find-bar-height, 0px) + var(--space-4)
-      )
+    scroll-margin-block: calc(var(--find-bar-height, 0px) + var(--space-4))
       var(--space-4);
   }
 

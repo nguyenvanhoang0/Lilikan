@@ -68,6 +68,8 @@
   --color-on-find-current: #26382c;
   --color-logo-dot: #e0ae8a;
   --color-rail-logo-dot: #c4764c;
+  /* Bề rộng một nút khung cửa sổ (A19 mục 1, Kích thước). */
+  --frame-button-width: 46px;
   --frame-close: #b13a2b;
   --frame-close-pressed: #962f22;
   --color-on-frame-close: #fff;

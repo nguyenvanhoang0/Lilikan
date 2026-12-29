@@ -704,8 +704,8 @@ test("B57-2 the Studio field stays usable when the name is empty", async ({
     .poll(() =>
       page.evaluate(
         () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       ),
     )
     .toBeLessThanOrEqual(0);

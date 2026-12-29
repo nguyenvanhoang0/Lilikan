@@ -406,8 +406,8 @@ test("lists at most eight existing files before replacing them", async ({
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(size.height);
     const { scroll, client } = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
+      scroll: document.querySelector("[data-scroll-pane]").scrollWidth,
+      client: document.querySelector("[data-scroll-pane]").clientWidth,
     }));
     expect(scroll).toBe(client);
   }
@@ -505,8 +505,8 @@ test("fits a window of 840 px", async ({ page }) => {
   const overflow = () =>
     page.evaluate(
       () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth -
+        document.querySelector("[data-scroll-pane]").clientWidth,
     );
   expect(await overflow()).toBe(0);
   await go(page, "#/settings/data");

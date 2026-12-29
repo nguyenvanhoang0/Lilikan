@@ -16,7 +16,7 @@
 | 1 | `docs/phat-trien/Lilikan-No-hinh.md` | dòng 70–70 | 70–70 | 64 |
 | 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 9–63 | 9–63 | 872 |
 | 3 | `app/src/app/App.svelte` | dòng 1322–1451 | 1322–1451 | 337 |
-| 4 | `app/src/app/TitleBar.svelte` | dòng 233–336 | 233–336 | 224 |
+| 4 | `app/src/app/TitleBar.svelte` | dòng 233–334 | 233–334 | 224 |
 | 5 | `app/src/lib/ui/token/scrollbars.css` | dòng 1–78 | 1–78 | 178 |
 | 6 | `app/tests/window-frame.spec.js` | dòng 222–250 | 222–250 | 100 |
 

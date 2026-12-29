@@ -562,8 +562,8 @@ test("a double click on next does not accept the preview", async ({ page }) => {
 const overflow = (page) =>
   page.evaluate(
     () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
+      document.querySelector("[data-scroll-pane]").scrollWidth -
+      document.querySelector("[data-scroll-pane]").clientWidth,
   );
 
 test("two hundred tags scroll inside the block under a still search box", async ({

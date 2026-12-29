@@ -492,7 +492,7 @@ test("no horizontal page scroll at 1100 px in any view", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 900 });
   const wide = () =>
     page.evaluate(() => {
-      const root = globalThis.document.documentElement;
+      const root = document.querySelector("[data-scroll-pane]");
       return root.scrollWidth - root.clientWidth;
     });
   await status(page, "?items=all&backup=error&save=error");

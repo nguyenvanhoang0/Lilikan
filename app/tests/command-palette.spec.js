@@ -397,8 +397,8 @@ for (const width of [1440, 1100, 840]) {
           .filter(([node]) => node.closest("[data-feature-frame]"))
           .map(([node]) => node.outerHTML),
         overflow:
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       };
     });
     expect(sizes.frame.width).toBe(620);

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop } from "./support/page-scroll.js";
 import {
   applyToAll,
   choiceOf,
@@ -618,13 +619,13 @@ test.describe("geometry", () => {
       const rows = table(page).getByRole("row");
       await expect(rows).toHaveCount(502);
       const before = await box(rows.first());
-      const pageTop = await page.evaluate(() => window.scrollY);
+      const pageTopBefore = await pageTop(page);
       await table(page).hover();
       await page.mouse.wheel(0, 4000);
       await expect
         .poll(() => table(page).evaluate((node) => node.scrollTop))
         .toBeGreaterThan(1000);
-      expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
+      expect(await pageTop(page)).toBe(pageTopBefore);
       expect(await box(rows.first())).toEqual(before);
       await expect(rows.first()).toBeInViewport({ ratio: 1 });
       await expect(button(page, "Nhập")).toBeInViewport({ ratio: 1 });
@@ -642,8 +643,8 @@ test.describe("geometry", () => {
     const measure = async (root) => {
       const overflow = await page.evaluate(
         () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       );
       expect(overflow).toBe(0);
       const targets = root.locator("button, input, [role=combobox]");
@@ -696,8 +697,8 @@ test.describe("geometry", () => {
     expect(choices.x + choices.width).toBeLessThanOrEqual(cell.x + cell.width);
     const overflow = await page.evaluate(
       () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth -
+        document.querySelector("[data-scroll-pane]").clientWidth,
     );
     expect(overflow).toBe(0);
   });

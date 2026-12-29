@@ -4,6 +4,7 @@
   import { onMount } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
+  import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
@@ -105,7 +106,7 @@
   }
 
   // Vỏ không đổi chỗ cuộn khi đổi màn: mở từ hàng cuối danh sách thì hồ sơ vẫn phải bắt đầu từ đầu trang.
-  onMount(() => root?.ownerDocument.defaultView?.scrollTo({ top: 0 }));
+  onMount(() => root && pageScroller(root).scrollTo({ top: 0 }));
 </script>
 
 <div class="profile" bind:this={root}>
@@ -280,7 +281,7 @@
 
   .bar {
     position: sticky;
-    inset-block-start: var(--frame-height);
+    inset-block-start: 0;
     z-index: 1;
     display: flex;
     align-items: center;

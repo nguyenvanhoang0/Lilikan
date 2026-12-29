@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { scrollPageTo } from "./support/page-scroll.js";
 import Ajv2020 from "ajv/dist/2020.js";
 import { readFile } from "node:fs/promises";
 
@@ -2910,7 +2911,7 @@ for (const width of [760, 1100, 1440]) {
       block(`p${index}`, "Gió chướng về."),
     );
     await openChapter(page, docOf(...lines));
-    await page.evaluate(() => globalThis.scrollTo(0, 0));
+    await scrollPageTo(page, 0);
     const boxes = await formatBar(page)
       .locator("button:visible")
       .evaluateAll((nodes) =>

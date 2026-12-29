@@ -59,7 +59,8 @@ async function detach(page, target) {
 const sidewaysScroll = (page) =>
   page.evaluate(
     () =>
-      globalThis.document.documentElement.scrollWidth - globalThis.innerWidth,
+      document.querySelector("[data-scroll-pane]").scrollWidth -
+      document.querySelector("[data-scroll-pane]").clientWidth,
   );
 
 test("filters, attaches, detaches and restores a use with its state", async ({

@@ -1,5 +1,6 @@
 // Đối chiếu bản dịch trên dữ liệu mẫu (phiếu P-B86): hai khung, trạng thái nguồn, các hộp và tình huống.
 import { expect, test } from "@playwright/test";
+import { pageTop } from "./support/page-scroll.js";
 
 const VIEW = "/#/p/translation";
 const VI = "VI v2 · Sửa đoạn kết";
@@ -332,7 +333,8 @@ test("frames keep the measured widths and fold into tabs", async ({ page }) => {
   expect(right.x - (left.x + left.width)).toBeCloseTo(16, 0);
   const overflow = () =>
     page.evaluate(() => {
-      const { scrollWidth, clientWidth } = document.documentElement;
+      const { scrollWidth, clientWidth } =
+        document.querySelector("[data-scroll-pane]");
       return scrollWidth - clientWidth;
     });
   expect(await overflow()).toBeLessThanOrEqual(0);
@@ -422,7 +424,7 @@ test("folding and unfolding keeps text, undo history and scroll", async ({
     )
     .toBeLessThanOrEqual(1);
   expect(await top(sideBody)).toBe(0);
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(await pageTop(page)).toBe(0);
 
   await mainBody.evaluate((node) => (node.scrollTop = 150));
   await sideBody.evaluate((node) => (node.scrollTop = 200));

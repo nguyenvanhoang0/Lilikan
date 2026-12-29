@@ -214,8 +214,8 @@ test("geometry: column 280 by default and 240 to 420, rail 64, buttons at least 
   expect(
     await page.evaluate(
       () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth -
+        document.querySelector("[data-scroll-pane]").clientWidth,
     ),
   ).toBe(0);
 });

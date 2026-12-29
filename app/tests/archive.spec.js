@@ -904,8 +904,8 @@ test.describe("geometry", () => {
   const overflow = (page) =>
     page.evaluate(
       () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth -
+        document.querySelector("[data-scroll-pane]").clientWidth,
     );
 
   async function expectBox(page, primary) {

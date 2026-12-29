@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageWidth } from "./support/page-scroll.js";
 import { readFileSync } from "node:fs";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc";
 const row = (page, id) => page.locator(`[data-setting="${id}"]`);
@@ -22,9 +23,7 @@ test("opens live settings and filters rows at minimum width", async ({
   expect(
     (await page.locator("[data-settings-general] aside").boundingBox()).width,
   ).toBe(272);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    840,
-  );
+  expect(await pageWidth(page)).toBe(840);
   const search = page.getByLabel("Tìm trong Cài đặt");
   await search.fill("thanh trạng thái");
   await expect(page.locator(".results button")).toHaveCount(0);

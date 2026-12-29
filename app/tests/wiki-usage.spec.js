@@ -516,8 +516,8 @@ for (const viewport of [
     const overflow = () =>
       page.evaluate(
         () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       );
     for (const name of GROUPS) await group(usage(page), name).click();
     expect(await overflow()).toBe(0);

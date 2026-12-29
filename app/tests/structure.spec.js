@@ -844,8 +844,8 @@ for (const width of [1440, 1100]) {
     const overflow = () =>
       page.evaluate(
         () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       );
     const smallTargets = (root) =>
       root.evaluate((node) =>
