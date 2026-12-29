@@ -60,6 +60,7 @@
   import type { Draft } from "../lib/types/gen/Draft";
   import type { LibDocPlaceGetRes } from "../lib/types/gen/LibDocPlaceGetRes";
   import { PARAMS } from "../lib/types/gen/params";
+  import type { OpId } from "../lib/types/gen/OpId";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultChapterMarkdownGetRes } from "../lib/types/gen/VaultChapterMarkdownGetRes";
   import type { Volume } from "../lib/types/gen/Volume";
@@ -132,8 +133,17 @@
     readonly directory: string;
   }
 
+  interface ExportRun {
+    readonly opId: OpId;
+    readonly replaceExisting: boolean;
+    // Chưa biết lượt gửi tới đâu: gửi lại phải dùng `op_id` cũ (MHT-06).
+    readonly unanswered: boolean;
+  }
+
   interface ExportJob extends JobTrouble {
     readonly intent: ExportIntent;
+    // Vắng khi hộp chọn thư mục lỗi nên chưa gửi gì.
+    readonly run: ExportRun | null;
     readonly jobId: string | null;
     readonly status: VaultJobStatusRes;
   }
@@ -185,6 +195,7 @@
   let exportMinimized = $state(false);
   let exportCancelling = $state(false);
   let exportSubmitting = $state(false);
+  let exportPicking = $state(false);
   let exportToggle = $state<HTMLButtonElement>();
   let exportSlot = $state<HTMLDivElement>();
   // Tăng lên để hỏi tiếp tiến độ sau khi lượt hỏi đã dừng vì lỗi.
@@ -378,6 +389,9 @@
   });
   // Chương của các Truyện đang có khung, theo ngữ cảnh và Truyện.
   let chapters = $state.raw<ReadonlyMap<string, readonly Chapter[]>>(new Map());
+  let chapterErrors = $state.raw<ReadonlyMap<string, AppError>>(new Map());
+  // Tăng thì đọc lại danh sách Chương, dù tập Truyện không đổi.
+  let chapterReads = $state(0);
   let volumes = $state.raw<ReadonlyMap<string, readonly Volume[]>>(new Map());
   let drafts = $state.raw<readonly Draft[]>([]);
   const chapterKey = (context: string, story: string) =>
@@ -400,9 +414,10 @@
   );
   const homeKey = $derived(JSON.stringify(mainHome));
 
-  // Đọc lỗi thì khung chỉ thiếu số Chương và gợi ý; lỗi mở Doc đã có chỗ hiện riêng.
+  // Đọc lỗi thì khung chỉ thiếu số Chương và gợi ý; cột Cảnh của bản thảo báo lỗi đó, lỗi mở Doc đã có chỗ hiện riêng.
   $effect(() => {
     void version;
+    void chapterReads;
     const keys = JSON.parse(storyKeys) as string[];
     let stopped = false;
     void Promise.all(
@@ -411,6 +426,7 @@
           DocTarget["context_id"],
           StoryId,
         ];
+        let error: AppError | null = null;
         const [listed, story] = await Promise.all([
           commands
             .libChapterList({
@@ -419,15 +435,26 @@
               scope: "story",
               volume_id: null,
             })
-            .catch(() => null),
+            .catch((reason: unknown) => {
+              error = asAppError(reason);
+              return null;
+            }),
           commands.libStoryGet({ story_id }).catch(() => null),
         ]);
-        return [key, listed?.chapters ?? [], story?.volumes ?? []] as const;
+        return {
+          key,
+          error: error as AppError | null,
+          chapters: listed?.chapters ?? [],
+          volumes: story?.volumes ?? [],
+        };
       }),
     ).then((lists) => {
       if (stopped) return;
-      chapters = new Map(lists.map(([key, list]) => [key, list]));
-      volumes = new Map(lists.map(([key, , list]) => [key, list]));
+      chapters = new Map(lists.map((list) => [list.key, list.chapters]));
+      volumes = new Map(lists.map((list) => [list.key, list.volumes]));
+      chapterErrors = new Map(
+        lists.flatMap(({ key, error }) => (error ? [[key, error]] : [])),
+      );
     });
     return () => {
       stopped = true;
@@ -628,10 +655,14 @@
               return named ? { ...chapter, title: named.title } : chapter;
             })) ||
           null,
+        chaptersError: (key !== null && chapterErrors.get(key)) || null,
         volumes: (key !== null && volumes.get(key)) || [],
       };
     },
-    retryHome: (doc) => void loadPlace(doc),
+    retryHome(doc) {
+      if (placeErrors.has(docKey(doc))) void loadPlace(doc);
+      else chapterReads += 1;
+    },
     save: () =>
       editPane?.save() ?? Promise.reject(new Error("No frame is being edited")),
     show: showDoc,
@@ -1051,21 +1082,13 @@
   }
 
   function failExport(
-    meta: VaultChapterMarkdownGetRes,
-    directory: string,
+    intent: ExportIntent,
+    run: ExportRun | null,
     reason: unknown,
   ) {
-    const contextId = mainTarget?.context_id;
-    if (!meta.story_id || !meta.chapter_id || !contextId) return;
     exportJob = {
-      intent: {
-        contextId,
-        storyId: meta.story_id,
-        chapterId: meta.chapter_id,
-        title: docTitle,
-        includeArchived: meta.include_archived ?? false,
-        directory,
-      },
+      intent,
+      run,
       jobId: null,
       status: {
         phase: "failed",
@@ -1080,43 +1103,59 @@
   async function exportChapter() {
     const meta = chapterMeta;
     const contextId = mainTarget?.context_id;
-    const title = docTitle;
-    if (
-      !contextId ||
-      !meta?.story_id ||
-      !meta.chapter_id ||
-      exportSubmitting ||
-      exportPolling
-    )
-      return;
+    if (!contextId || !meta?.story_id || !meta.chapter_id) return;
+    await chooseExportFolder({
+      contextId,
+      storyId: meta.story_id,
+      chapterId: meta.chapter_id,
+      title: docTitle,
+      includeArchived: meta.include_archived ?? false,
+      directory: "",
+    });
+  }
+
+  // Chọn nơi lưu rồi xuất thành lượt mới; bỏ hộp chọn thì thẻ đang hiện giữ nguyên.
+  async function chooseExportFolder(intent: ExportIntent) {
+    if (exportPicking || exportSubmitting || exportPolling) return;
+    exportPicking = true;
     let directory: string | null;
     try {
       directory = await pickExportFolder();
     } catch (reason) {
-      if (!alive) return;
-      failExport(meta, "", reason);
+      if (alive) failExport(intent, null, reason);
       return;
+    } finally {
+      exportPicking = false;
     }
     if (!alive || directory === null) return;
-    await startExport(
-      {
-        contextId,
-        storyId: meta.story_id,
-        chapterId: meta.chapter_id,
-        title,
-        includeArchived: meta.include_archived ?? false,
-        directory,
-      },
-      false,
-    );
+    await startExport({ ...intent, directory }, false);
   }
 
-  async function startExport(intent: ExportIntent, replaceExisting: boolean) {
+  // Như `ExportSession.retry`: chưa có trả lời thì gửi lại đúng lượt đó, việc đã hỏng thì là lượt mới để xuất chữ hiện
+  // tại, chưa chọn được nơi lưu thì mở lại hộp chọn.
+  function retryExport() {
+    if (!exportJob || exportSubmitting || exportPolling) return;
+    const { intent, run } = exportJob;
+    if (run === null) void chooseExportFolder(intent);
+    else
+      void startExport(
+        intent,
+        run.replaceExisting,
+        run.unanswered ? run.opId : newOpId(),
+      );
+  }
+
+  async function startExport(
+    intent: ExportIntent,
+    replaceExisting: boolean,
+    opId = newOpId(),
+  ) {
+    const run = { opId, replaceExisting, unanswered: false };
     exportSubmitting = true;
     exportMinimized = false;
     try {
       const submission = await commands.vaultExport({
-        op_id: newOpId(),
+        op_id: opId,
         story_id: intent.storyId,
         context_id: intent.contextId,
         scope: { Chapter: intent.chapterId },
@@ -1131,21 +1170,14 @@
       }
       exportJob = {
         intent,
+        run,
         jobId: submission.job_id,
         status: { phase: "queued", item_count: 0, receipt: null, error: null },
       };
     } catch (reason) {
       if (!alive) return;
-      exportJob = {
-        intent,
-        jobId: null,
-        status: {
-          phase: "failed",
-          item_count: 0,
-          receipt: null,
-          error: asAppError(reason),
-        },
-      };
+      const unanswered = asAppError(reason).code === "op.timeout";
+      failExport(intent, { ...run, unanswered }, reason);
     } finally {
       exportSubmitting = false;
     }
@@ -1440,8 +1472,29 @@
             onclick={() => void cancelExportJob()}
           />
         {:else}
+          {#if exportJob?.status.phase === "failed"}
+            {@const { intent } = exportJob}
+            <!-- Gửi được thì hai nút này biến mất: giữ tiêu điểm ở thẻ. -->
+            <Button
+              label={t("settings.backup.change_destination")}
+              disabled={exportSubmitting || exportPicking}
+              onclick={() => {
+                exportSlot?.focus();
+                void chooseExportFolder(intent);
+              }}
+            />
+            <Button
+              label={t("settings.backup.retry")}
+              disabled={exportSubmitting || exportPicking}
+              onclick={() => {
+                exportSlot?.focus();
+                retryExport();
+              }}
+            />
+          {/if}
           <Button
             label={t("settings.common.close")}
+            disabled={exportSubmitting}
             onclick={() => {
               exportJob = null;
             }}
