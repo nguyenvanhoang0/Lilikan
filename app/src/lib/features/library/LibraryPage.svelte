@@ -508,7 +508,8 @@
   }
 
   .card:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-control-line);
+    box-shadow: var(--shadow-card-hover);
   }
 
   .card:focus-visible {

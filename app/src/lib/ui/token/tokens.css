@@ -300,6 +300,11 @@
   --shadow-overlay:
     0 18px 50px rgb(var(--shadow-rgb) / 0.18),
     0 2px 6px rgb(var(--shadow-rgb) / 0.08);
+  /* Bìa Quyển ở kiểu Cột và Lưới, bìa khi rê, thẻ Kệ khi rê (sổ nợ hình dòng 14, 15; P-E15). */
+  --shadow-thumb: 0 3px 8px rgb(var(--shadow-rgb) / 0.18);
+  --shadow-cover: 0 8px 20px rgb(var(--shadow-rgb) / 0.18);
+  --shadow-cover-hover: 0 6px 14px rgb(var(--shadow-rgb) / 0.26);
+  --shadow-card-hover: 0 8px 20px rgb(var(--shadow-rgb) / 0.1);
 }
 
 /*
@@ -375,6 +380,10 @@
     --shadow-paper: none;
     --shadow-chrome: none;
     --shadow-overlay: none;
+    --shadow-thumb: none;
+    --shadow-cover: none;
+    --shadow-cover-hover: none;
+    --shadow-card-hover: none;
     --color-focus: Highlight;
     --color-bg-side: Canvas;
     --color-control-line: ButtonBorder;
