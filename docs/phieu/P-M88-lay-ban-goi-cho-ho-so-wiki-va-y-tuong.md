@@ -114,9 +114,10 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: bảng từng bảng con, sửa hay bỏ, ai còn trỏ tới)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Wiki, rồi Ý tưởng
+- [x] Kế hoạch: bỏ, theo lam-tu-dong.md mục 4.5
+- [x] Ý tưởng: ca 10–16; phần ý của ca 1, 2, 18
+- [ ] Wiki: ca 1–9, 17, 18, 21
+- [ ] N1: chữ ký `supports_incoming`, mã lý do, kiểm trước lô đầu; ca 19
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -132,4 +133,26 @@ Màn nhập gói; quan hệ, dữ kiện, mệnh đề ([P-M84](P-M84-codec-goi-
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng vì mốc 150k token** (phien-code.md §3). Đã đọc 24/24. Tiêu hao: một phiên, ngữ cảnh ước khoảng 200k, không đo được chính xác.
+
+**Đã xong: codec Ý tưởng.** `package/settle.rs` giữ luật thẻ, lượt dùng, chỗ xếp; nạp, so và hậu kiểm nhập cùng gọi. Phục hồi giữ độ chặt cũ. Bộ thử `tests/package/incoming.rs`: hai bản sao của một kho, xuất ở máy này, nhập ở máy kia.
+
+**Đỏ trên mã cũ:** cả chín ca. Ca 16 đỏ vì `db.integrity`. Ca 1, 10–15 đỏ ngay ở bước xem trước (chưa cho Lấy, hoặc ca 15 báo khác), nên chưa chứng minh riêng từng luật thẻ, lượt dùng.
+
+**Bộ kiểm:** đạt, trừ ba ca `n5_search` `rebuild_faults` về chỉ mục chỉ đọc: đỏ khi chạy bằng root ở máy đám mây, đạt 8/8 khi chạy cùng bản dựng bằng người dùng thường.
+
+**Đổi kỳ vọng ở bộ thử cũ:** `reconciliation.rs`, `import_shared_idea`: mục khác nay cho Lấy; chưa chọn thì chặn cả lượt, nên bộ thử bật `allow_partial` để vẫn xem được biên nhận `conflict.state`.
+
+**Bước kế**
+1. N1: `supports_incoming` nhận thêm kết nối đọc, bản ghi, nhóm bản ghi cùng codec; trả được hoặc mã lý do. Chỗ gọi: `import/items.rs`, `import/reconcile/children.rs`; gọi thêm ở `import/apply.rs`, sau `check_conflicts` và trước `import.core`, bỏ mục đã có biên nhận để ca 19 chạy tiếp được. M1 trả «được» cho loại `idea`.
+2. `ImportItem` nay chỉ có `take_incoming_allowed`: cần thêm trường chứa mã lý do, sinh lại kiểu TS.
+3. Wiki: tách đường thay khỏi `load_profile`; so bằng `verify_profile(.., false)`; hàm đóng việc theo trường ở `n2_library/review.rs`; ca 21 ở `keep_merge` của `copies.rs`.
+4. `import_conflict_receipt_requires_explicit_keep_local` (Wiki) sẽ cần `allow_partial` như trên.
+
+**Đọc ngoài mục lục:** `import/apply.rs`, `items.rs`, `preview.rs`, `package/records.rs`, `copies.rs` của hai mô-đun, để biết chỗ gọi và luật so.
+
+**Câu hỏi cho TL**
+1. Ca 16: N1 vẫn nạp Quyển mới dù Truyện chọn Giữ, nên không dựng được đúng ca như phiếu ghi. Bộ thử dùng Quyển máy đã xóa vĩnh viễn. Có đúng ý không?
+2. Vẫn ca đó, nhập lại thì ý còn bị hỏi, vì lúc so chưa biết Quyển có vào hay không. Đã chọn hỏi lại thay vì bỏ qua.
+3. Máy gỡ một lượt dùng rồi gắn lại bằng ID khác, gói còn lượt cũ đang gắn: đã chọn giữ một lượt đang gắn theo ID mới của máy, lượt cũ vẫn là đã gỡ.
+4. Mã lý do cho ca 8, 9 chưa có trong danh mục. Xin TL chốt tên.

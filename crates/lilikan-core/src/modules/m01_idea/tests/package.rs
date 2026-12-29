@@ -380,5 +380,6 @@ fn external_usage_keeps_its_document_placeholder_until_import() {
 }
 
 mod capture;
+mod incoming;
 mod load;
 mod reconciliation;
