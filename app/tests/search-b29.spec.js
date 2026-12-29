@@ -1061,6 +1061,42 @@ for (const [name, titles, storyTitle] of [
     });
 }
 
+// Cấp Đoạn: dải vẫn cho biết Chương đang xem (duyệt vòng 1 #1178).
+test("P-E13 density strip follows the chapter of the selected segment", async ({
+  page,
+}) => {
+  await startVolumes(page, ["Quyển 1", "Quyển 2"], "Truyện thử", 1);
+  await page.getByRole("radio", { name: "Đoạn", exact: true }).check();
+  const density = page.locator("[data-search-density]");
+  const pressed = density.locator('.density-bar[aria-pressed="true"]');
+  const results = page.locator("[data-search-result]");
+  await expect(results).toHaveCount(7);
+  for (const chapter of [1, 5, 6]) {
+    await results.filter({ hasText: `Chương ${chapter}` }).click();
+    await expect(
+      preview(page).getByRole("heading", { name: `Chương ${chapter}` }),
+    ).toBeVisible();
+    await expect(density.locator(".viewed")).toHaveText(
+      `Đang xem: Chương ${chapter}`,
+    );
+    await expect(pressed).toHaveCount(1);
+    await expect(pressed).toHaveAccessibleName(
+      new RegExp(`^Chương ${chapter} `),
+    );
+    await expect(pressed).toHaveAttribute("tabindex", "0");
+  }
+  // Nháp không có cột trên dải.
+  await results.filter({ hasText: "Nháp 1" }).click();
+  await expect(density.locator(".viewed")).toBeEmpty();
+  await expect(pressed).toHaveCount(0);
+  // Từ Chương 5, mũi tên phải sang Chương 6 chứ không về đầu dải.
+  await results.filter({ hasText: "Chương 5" }).click();
+  await pressed.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(density.locator(".viewed")).toHaveText("Đang xem: Chương 6");
+  await expect(pressed).toBeFocused();
+});
+
 test("P-E13 omits totals that only cover the hits read so far", async ({
   page,
 }) => {
@@ -1077,6 +1113,19 @@ test("P-E13 omits totals that only cover the hits read so far", async ({
   await expect(
     list.getByRole("button", { name: "Quyển 1", exact: true }),
   ).not.toContainText("mục");
+  // Xem nhanh của Quyển cũng không ghi số tính từ phần đã đọc.
+  await page.getByRole("radio", { name: "Quyển", exact: true }).check();
+  await page
+    .locator("[data-search-result]")
+    .filter({ hasText: "Quyển 1" })
+    .click();
+  await expect(
+    preview(page).getByRole("heading", { name: "Quyển 1" }),
+  ).toBeVisible();
+  await expect(
+    preview(page).getByRole("button", { name: "Xem các Chương" }),
+  ).toBeVisible();
+  await expect(preview(page).locator("dt")).toHaveCount(0);
 });
 
 test("P-E13 counts drafts apart from chapters outside volumes", async ({
@@ -1101,4 +1150,36 @@ test("P-E13 counts drafts apart from chapters outside volumes", async ({
   ]);
   await expect(facts.locator("dd").first()).toHaveText("3 / 3");
   await expect(facts.locator("dd").last()).toHaveText("2");
+});
+
+test("P-E13 volume preview leaves out the chapter ratio when only drafts match", async ({
+  page,
+}) => {
+  await startVolumes(page, [], "Truyện thử", 2);
+  await page.getByRole("radio", { name: "Quyển", exact: true }).check();
+  await page.locator("[data-search-result]").click();
+  await expect(preview(page).locator("dt")).toHaveText([
+    "Đoạn khớp",
+    "Nhiều nhất",
+    "Nháp",
+  ]);
+});
+
+test("P-E13 volume note stays on one line beside a 200 character name", async ({
+  page,
+}) => {
+  await startVolumes(page, [longTitle]);
+  const note = page
+    .getByRole("region", { name: "Kết quả tìm", exact: true })
+    .locator(".volume small");
+  await expect(note).toHaveText("3 mục · 3 đoạn");
+  expect(
+    await note.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return new Set(
+        Array.from(range.getClientRects(), ({ top }) => Math.round(top)),
+      ).size;
+    }),
+  ).toBe(1);
 });

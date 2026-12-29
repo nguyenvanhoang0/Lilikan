@@ -207,6 +207,10 @@
   const selected = $derived(
     rows.find((row) => row.key === selectedKey) ?? visibleRows[0] ?? wiki[0],
   );
+  // Khóa của dòng cấp Đoạn có thêm mã đoạn, nên Chương đang xem lấy từ chính chỗ khớp.
+  const viewedChapter = $derived(
+    selected && "hits" in selected ? selected.hits[0].hit.source_id : undefined,
+  );
   const emptyState = $derived(
     !commands
       ? "unavailable"
@@ -900,9 +904,9 @@
         {#if advanced && density.length}
           {@const current = Math.max(
             0,
-            density.findIndex(({ key }) => key === selected?.key),
+            density.findIndex(({ key }) => key === viewedChapter),
           )}
-          {@const viewed = density.find(({ key }) => key === selected?.key)}
+          {@const viewed = density.find(({ key }) => key === viewedChapter)}
           <div class="density" data-search-density>
             <p class="density-head">
               {#if storyTitle}<strong title={storyTitle}>
@@ -948,7 +952,7 @@
                           count: chapter.hits.length,
                         })}
                         tabindex={index === current ? 0 : -1}
-                        aria-pressed={selected?.key === chapter.key}
+                        aria-pressed={chapter.key === viewedChapter}
                         onkeydown={(event) => densityKey(event, index)}
                         onclick={() => showChapter(chapter.key)}
                       ></button>
@@ -1050,6 +1054,7 @@
         row={selected}
         {segment}
         {chapterCounts}
+        {complete}
         {storyTitle}
         onsegment={stepSegment}
         onresult={stepResult}

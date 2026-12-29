@@ -22,6 +22,8 @@
     row: ResultRow | undefined;
     segment: number;
     chapterCounts: boolean;
+    // Đã đọc hết đoạn khớp; chưa hết thì số liệu Quyển sẽ thiếu nên không ghi.
+    complete: boolean;
     // Tên Truyện của phạm vi đang tìm; trống khi phạm vi không thuộc Truyện nào.
     storyTitle: string | undefined;
     onsegment: (delta: number) => void;
@@ -36,6 +38,7 @@
     row,
     segment,
     chapterCounts,
+    complete,
     storyTitle,
     onsegment,
     onresult,
@@ -74,13 +77,14 @@
       .join(" · ");
   });
   const volumeFacts = $derived.by(() => {
-    if (row?.kind !== "volume") return [];
+    if (row?.kind !== "volume" || !complete) return [];
     const drafts = row.chapters.filter(({ hits }) => hits[0].kind === "draft");
     const most = row.chapters.reduce((top, chapter) =>
       chapter.hits.length > top.hits.length ? chapter : top,
     );
     return [
-      ...(chapterCounts
+      // Nhóm chỉ có nháp thì không có Chương nào để đếm.
+      ...(chapterCounts && row.chaptersInScope
         ? [
             {
               label: t("search.preview.volume_matched"),
@@ -296,12 +300,14 @@
     {:else if row?.kind === "volume"}
       <h2>{row.title || t("search.results.no_volume")}</h2>
       {#if storyTitle}<p class="path">{storyTitle}</p>{/if}
-      <dl>
-        {#each volumeFacts as { label, value } (label)}
-          <dt>{label}</dt>
-          <dd>{value}</dd>
-        {/each}
-      </dl>
+      {#if volumeFacts.length}
+        <dl>
+          {#each volumeFacts as { label, value } (label)}
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          {/each}
+        </dl>
+      {/if}
     {:else}
       <p class="path">{t("search.preview.choose")}</p>
     {/if}

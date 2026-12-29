@@ -360,6 +360,9 @@
     letter-spacing: 0;
     text-transform: none;
   }
+  .volume small {
+    flex: none;
+  }
   .volume {
     padding: var(--space-1);
     overflow-wrap: anywhere;
