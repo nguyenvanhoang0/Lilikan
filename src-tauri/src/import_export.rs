@@ -7,10 +7,14 @@ use lilikan_core::{
         error::AppError,
         id::{ChapterId, ContextId, DocId, OpId, StoryId, VolumeId},
     },
-    foundation::n1_vault::{
-        export::{ChapterMarkdown, ExportScope, MarkdownExportRequest},
-        import::{self, ImportDecision, ImportRequest},
-        package::ExternalEndpoint,
+    foundation::{
+        n1_vault::{
+            export::{ChapterMarkdown, ExportScope, MarkdownExportRequest},
+            import::{self, ImportDecision, ImportRequest},
+            package::{ExternalEndpoint, PackageScope},
+            storage::Vault,
+        },
+        n2_library::{LibShelfListReq, lib_shelf_list},
     },
 };
 use serde::{Deserialize, Serialize};
@@ -21,7 +25,7 @@ use uuid::Uuid;
 use crate::{
     jobs::JobSubmission,
     state::AppState,
-    vault::{fill_wiki_defaults, package_scope::VaultPackageScope},
+    vault::{fill_wiki_defaults, package_scope::VaultPackageScope, recheck_stories},
 };
 
 #[derive(Deserialize)]
@@ -321,10 +325,17 @@ pub(crate) fn vault_import(
             let (_, codecs) = crate::backup::package_codecs()?;
             let staged =
                 import::stage_import_package_with_cancel(&vault, &source, job_id, &codecs, cancel)?;
+            let known = shelf_stories(&vault)?;
             let result =
                 import::vault_import_with_cancel(&vault, staged, &codecs, &request, cancel)?;
             // Bù trước khi việc báo xong, để Truyện nhập từ bản cũ đủ mặc định ngay.
             fill_wiki_defaults(&vault);
+            if let Ok(shelf) = shelf_stories(&vault) {
+                recheck_stories(
+                    &vault,
+                    &imported_stories(&known, shelf, result.scope, &request),
+                );
+            }
             let mut status = result.status;
             if let Some(diagnostic) = result.diagnostic {
                 let receipt = status.receipt.get_or_insert_with(|| json!({}));
@@ -340,6 +351,41 @@ pub(crate) fn vault_import(
         },
     )?;
     Ok(VaultImportRes(JobSubmission::Accepted { job_id }))
+}
+
+/// Truyện đang trên Kệ.
+fn shelf_stories(vault: &Vault) -> Result<Vec<StoryId>, AppError> {
+    let everything = LibShelfListReq {
+        offset: None,
+        limit: Some(i64::from(u32::MAX)),
+        title_filter: None,
+        sort: None,
+    };
+    let shelf = lib_shelf_list(vault, everything)?;
+    Ok(shelf.stories.iter().map(|story| story.story_id).collect())
+}
+
+/// Truyện mà lượt nhập vừa ghi: Truyện của gói, trừ khi tác giả chọn sao chép, và Truyện mới có
+/// trên Kệ. Gói cả Thư viện chỉ nhập được vào đúng kho của nó nên lấy mọi Truyện.
+pub(crate) fn imported_stories(
+    known: &[StoryId],
+    shelf: Vec<StoryId>,
+    scope: PackageScope,
+    request: &ImportRequest,
+) -> Vec<StoryId> {
+    let merged = match scope {
+        PackageScope::Library => return shelf,
+        PackageScope::Story(id)
+            if !matches!(request.decisions.get(&id), Some(ImportDecision::Copy)) =>
+        {
+            Some(StoryId(id))
+        }
+        _ => None,
+    };
+    shelf
+        .into_iter()
+        .filter(|story| merged == Some(*story) || !known.contains(story))
+        .collect()
 }
 
 /// Thiếu đường dẫn thì dùng hộp chọn. Hủy hộp chọn kết thúc trước khi nhận việc.

@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** Hành trình viết.
 - **Bản sửa của** Không có. Gộp P-K15, P-E54 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai cách xem tách sang [P-E34](P-E34-noi-san-luong.md) (chủ dự án chốt 29/12 07:07). TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 8. TL sửa theo mô phỏng [#1170](https://github.com/nguyenvanhoang0/Lilikan/pull/1170) 29/12. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 3. Chủ dự án chốt 29/12 16:04: ngày tắt ghi mà không có số là «Chưa đo», lõi làm ở [P-E34](P-E34-noi-san-luong.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1253 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1253 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) đã gộp #1236); **Mở khóa** —
 
 ## Mục lục đọc
 
-**14 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E34`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E34`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,13 +19,13 @@
 | 4 | `app/src/lib/features/journey/journey.ts` | dòng 143–272 | 143–272 | 550 |
 | 5 | `app/src/lib/features/journey/Stats.svelte` | dòng 1–19 | 1–19 | 55 |
 | 6 | `docs/phieu/P-M95-so-tieng-theo-ngay.md` | dòng 28–70 | 28–70 | 697 |
-| 7 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 44–56 | 44–56 | 76 |
-| 8 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 110–178 | 110–178 | 191 |
-| 9 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 415–468 | 415–468 | 204 |
+| 7 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 59–72 | 59–72 | 97 |
+| 8 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 127–219 | 127–219 | 286 |
+| 9 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 456–557 | 456–557 | 408 |
 | 10 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 1–80 | 1–80 | 258 |
-| 11 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 378–413 | 378–413 | 234 |
-| 12 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 470–490 | 470–490 | 62 |
-| 13 | `crates/lilikan-core/src/modules/m08_journey/output_tests.rs` | dòng 254–279 | 254–279 | 99 |
+| 11 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 419–454 | 419–454 | 234 |
+| 12 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 559–581 | 559–581 | 68 |
+| 13 | `crates/lilikan-core/src/modules/m08_journey/output_tests.rs` | dòng 273–298 | 273–298 | 99 |
 | 14 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 309–331 | 309–331 | 460 |
 
 ## Mục tiêu

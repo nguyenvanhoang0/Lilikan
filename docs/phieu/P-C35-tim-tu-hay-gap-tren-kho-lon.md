@@ -22,7 +22,7 @@
 | 7 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 610–622 | 610–622 | 61 |
 | 8 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 107–134 | 107–134 | 87 |
 | 9 | `crates/lilikan-core/src/foundation/n5_search/tests/counts.rs` | dòng 390–440 | 390–440 | 191 |
-| 10 | `app/src/lib/features/search/SearchPage.svelte` | dòng 830–842 | 830–842 | 26 |
+| 10 | `app/src/lib/features/search/SearchPage.svelte` | dòng 882–890 | 882–890 | 24 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 168–313 | 168–313 | 503 |
 
 ## Mục tiêu

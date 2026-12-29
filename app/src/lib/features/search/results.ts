@@ -187,3 +187,29 @@ function bestRank(row: DocRow) {
     Infinity,
   );
 }
+
+// Các Chương liền nhau của cùng một Quyển trên dải mật độ; `start` là vị trí của Chương đầu trong cả dải.
+export interface DensityVolume {
+  title: string;
+  start: number;
+  chapters: DocRow[];
+}
+
+export function densityVolumes(chapters: DocRow[]): DensityVolume[] {
+  const groups: DensityVolume[] = [];
+  let previous: string | null | undefined;
+  for (const [start, chapter] of chapters.entries()) {
+    const { volumeId, hit } = chapter.hits[0];
+    if (volumeId !== previous || !groups.length)
+      groups.push({ title: hit.volume_title ?? "", start, chapters: [] });
+    groups[groups.length - 1].chapters.push(chapter);
+    previous = volumeId;
+  }
+  return groups;
+}
+
+// Chỗ khớp trong tên hồ sơ; khớp bằng bí danh thì không tô tên.
+export function nameRange({ title, name }: WikiRow): [number, number] | null {
+  const start = name.role === "primary" ? title.indexOf(name.matched_text) : -1;
+  return start < 0 ? null : [start, start + name.matched_text.length];
+}

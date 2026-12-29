@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–45 | 1–45 | 286 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 268–330 | 268–330 | 204 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 278–375 | 278–375 | 381 |
 | 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 383–398 | 383–398 | 377 |
-| 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 869 |
+| 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 923 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–224 | 213–224 | 121 |
 
 ## Mục tiêu

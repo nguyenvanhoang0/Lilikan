@@ -246,6 +246,70 @@ fn finds_title_and_tag_then_archives_and_restores() {
     a.state().close_vault();
 }
 
+// Nghiệm thu P-C34 ca 1: lọc theo `tag_id`, mỗi trang một dòng, đi tiếp bằng con trỏ.
+#[test]
+fn list_pages_one_tagged_idea_at_a_time() {
+    let (_root, a, s) = setup(ModuleLevel::Adv);
+    let tag = a.call(
+        "idea_tag_create",
+        json!({"scope_id":s,"op_id":op(),"name":"Biển"}),
+    )["tag"]["id"]
+        .clone();
+    // Ý không mang thẻ nằm trước, giữa và sau các ý mang thẻ.
+    let mut tagged = Vec::new();
+    for (title, linked) in [
+        ("Cây xanh", false),
+        ("Hải đăng", true),
+        ("Mái chèo", false),
+        ("Lá thư", true),
+        ("Bến cũ", true),
+        ("Gió chướng", false),
+    ] {
+        let id = create(&a, s, title);
+        if linked {
+            a.call(
+                "idea_tag_link",
+                json!({"op_id":op(),"idea_id":id,"tag_id":tag,"linked":true}),
+            );
+            tagged.push(id);
+        }
+    }
+    let page = |cursor: &Value, limit: u32| {
+        let mut req = json!({"scope_id":s,"archived":false,"tag_id":tag,"limit":limit});
+        if !cursor.is_null() {
+            req["cursor"] = cursor.clone();
+        }
+        a.call("idea_list", req)
+    };
+    let ids = |res: &Value| -> Vec<Value> {
+        let items = res["items"].as_array().unwrap();
+        items.iter().map(|item| item["id"].clone()).collect()
+    };
+
+    let whole = page(&Value::Null, 10);
+    let mut paged = Vec::new();
+    let mut cursor = Value::Null;
+    for left in (0..tagged.len()).rev() {
+        let res = page(&cursor, 1);
+        // Chỉ trang đầu mang tổng; tổng đếm theo thẻ, không theo mọi ý.
+        let total = if paged.is_empty() {
+            json!(3)
+        } else {
+            json!(null)
+        };
+        assert_eq!(res["total"], total);
+        assert_eq!(ids(&res).len(), 1, "{res}");
+        paged.extend(ids(&res));
+        cursor = res["next"].clone();
+        // Sau ý mang thẻ cuối cùng thì hết trang, dù còn ý không mang thẻ.
+        assert_eq!(cursor.is_null(), left == 0, "{res}");
+    }
+    assert_eq!(paged, ids(&whole));
+    for id in &tagged {
+        assert!(paged.contains(id), "{id}");
+    }
+}
+
 // Nghiệm thu P-B41: mỗi lệnh nhận riêng một đích không tồn tại.
 macro_rules! missing_target {
     ($($cmd:ident),+ $(,)?) => {$(

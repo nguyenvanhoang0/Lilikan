@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Soạn thảo, Thư viện, Ý tưởng.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-68, HD-69, HD-70, HD-72, HD-73, HD-75, và mục Nên sửa của duyệt [#1235](https://github.com/nguyenvanhoang0/Lilikan/pull/1235).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E60](P-E60-cong-dong-chung-cho-moi-man.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 255–290 | 255–290 | 223 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1272–1284 | 1272–1284 | 37 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 256–291 | 256–291 | 223 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1275–1287 | 1275–1287 | 37 |
 | 3 | `app/src/lib/features/resume/ResumeNotice.svelte` | dòng 1–67 | 1–67 | 201 |
 | 4 | `app/src/lib/features/resume/StatusItem.svelte` | dòng 1–78 | 1–78 | 205 |
 | 5 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 105 |

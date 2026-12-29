@@ -944,6 +944,16 @@ chu = "n6"
 dong_goi = "tep_nhat_ky"
 migration = "journal/nen/0002_n6_khoang_chua_do.sql"
 
+[journal.act_wiki_counts]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0007_n6_chu_o_ho_so_wiki.sql"
+
+[journal.act_wiki_day_totals]
+chu = "n6"
+dong_goi = "tep_nhat_ky"
+migration = "journal/nen/0007_n6_chu_o_ho_so_wiki.sql"
+
 [journal.journal_info]
 chu = "n6"
 dong_goi = "tep_nhat_ky"

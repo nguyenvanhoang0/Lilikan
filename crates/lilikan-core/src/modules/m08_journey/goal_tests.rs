@@ -811,7 +811,7 @@ fn counts_minutes_in_each_story_when_one_session_touches_two_stories() {
 // Nghiệm thu P-M29 vòng 1: M8 giữ ngày N6 đã ghi khi độ lệch lúc đọc đổi.
 #[test]
 fn keeps_one_closed_session_with_each_offset_on_its_own_day() {
-    use crate::foundation::n6_framework::session_recorder::{Edit, TransactionKind};
+    use crate::foundation::n6_framework::session_recorder::{Edit, EditPlace, TransactionKind};
 
     let (_dir, vault) = open_vault();
     let journey = Journey::new(&vault, LIBRARY);
@@ -832,7 +832,7 @@ fn keeps_one_closed_session_with_each_offset_on_its_own_day() {
             at,
             Edit {
                 doc: DOC,
-                scope: Scope::Story(STORY),
+                place: EditPlace::Text(Scope::Story(STORY)),
                 version_id: None,
                 kind: TransactionKind::Typing,
                 added,
