@@ -55,6 +55,16 @@ pub struct Proposition {
     pub participants: Vec<(Uuid, String)>,
 }
 
+/// Một người đang biết đúng hay tin sai so với đáp án cuối, theo tin thật và luật của A8.
+/// Người chưa biết, hoặc mệnh đề chưa có đáp án cuối, không thuộc nhóm nào.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Standing {
+    /// Biết đủ hoặc biết một phần.
+    Correct,
+    /// Tin sai, tin cứng sai hoặc nghi sai, cùng nghĩa với `ClosingState::still_wrong`.
+    Wrong,
+}
+
 /// Điều kiện kết hợp cho danh sách trong một ngữ cảnh.
 #[derive(Default)]
 pub struct Filter {
@@ -62,6 +72,9 @@ pub struct Filter {
     pub subject: Option<Uuid>,
     /// So với Chương hiện hành, cùng giá trị với `Proposition::chapter`.
     pub chapter: Option<ChapterId>,
+    /// Xét ở ô sau lượt cuối còn được tính: lượt sau chỗ đóng không tính. Người chưa có hàng
+    /// ở bảng câu trả lời của mệnh đề thì không khớp.
+    pub standing: Option<(TurnSubject, Standing)>,
 }
 mod validation;
 use validation::*;
