@@ -109,7 +109,7 @@ Mô-đun có bên phụ thuộc công bố hợp đồng đọc (09 · Hợp đ�
 |---|---|---|---|
 | `wiki.v1` | M2 | `profile_get`, `find_by_name`, `profiles_list`, `resolve` | M3, M6, M7, M10, M4, N5, N3 |
 | `timeline.v1` | M4 | `narrative_units`, `scene_get`, `presence` | M5, M6, M7, M1, N5, M2 |
-| `lich.v1` | M5 | `lines`, `scene_times`, `events_in_range`, `format` | M3, M7, M4, N5 |
+| `lich.v1` | M5 | `lines`, `scene_times`, `events_in_range`, `events_get`, `format` | M3, M7, M4, N5 |
 
 Quy tắc chung:
 
@@ -123,7 +123,7 @@ Hành vi chốt trong v1:
 
 - `find_by_name` so khớp toàn chuỗi bằng `bo_dau` (không dấu), `exact` cho biết khớp đúng dấu; tiêu đề hồ sơ tính là tên vai `primary`; chỉ tên đã xác nhận.
 - `narrative_units`: Chương theo `sort_key` trong nhánh; cảnh theo vị trí chữ của neo Bản văn phần đầu; Chương chưa chia cảnh là một đơn vị; cảnh chưa có bản văn đứng sau, theo `plan_sort_key` (quyết định 26/11).
-- `scene_times`: giờ cuối trống lấy giờ đầu của cảnh kế tiếp trên cùng dòng (`end_inferred = true`); vẫn trống thì `null` và Lịch gửi việc `scene_missing_time`. Lịch đã bỏ thì `calendar_id = null`, giá trị gốc giữ.
+- `scene_times`: giờ cuối trống lấy giờ đầu của cảnh liền sau theo thứ tự kể (`end_inferred = true`), chỉ khi cảnh đó đã gắn giờ đầu, cùng dòng, không sớm hơn (hồi tưởng) và cách không quá `gap_threshold_min` của Truyện; không thì `null` và Lịch gửi việc `scene_missing_time`. Lịch đã bỏ thì `calendar_id = null`, `calendar_link_hidden = true`, giá trị gốc giữ.
 
 ## 7. Bộ kiểm `kiem_hop_dong.py`
 

@@ -239,6 +239,15 @@ impl<Tx: ?Sized> calendar::CalendarProvider<Tx> for FixtureProvider {
         self.calendar.find("events_in_range", &request)
     }
 
+    fn events_get(
+        &self,
+        _tx: &Tx,
+        request: calendar::EventsGetRequest,
+    ) -> Result<calendar::EventsGetResult, AppError> {
+        validate_id_batch("event_ids", request.event_ids.len())?;
+        self.calendar.find("events_get", &request)
+    }
+
     fn format(
         &self,
         _tx: &Tx,
