@@ -53,19 +53,19 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ghi ý ở ô con trỏ và ở đầu bảng: gắn sẵn vào Chương 12, hiện ngay trong bảng; bỏ dòng gắn thì ý lưu tự do.
-- [ ] Đi hết Mục tiêu chỉ bằng bàn phím.
-- [ ] Ghi ý khi lõi lỗi, khi hết hạn chờ rồi sửa chữ: không mất chữ, không tạo hai ý.
-- [ ] Ghi xong mà gắn lỗi: chỉ thử lại phần gắn.
-- [ ] Đổi sang khung khác khi bảng đang đọc: hiện ý của Chương mới.
-- [ ] Chữ đang nhớ, sang Thư viện rồi quay lại: còn nguyên, chưa có ý nào. Đóng cửa sổ khi còn chữ: có một ý, đã gắn. Mở ô bằng chuột.
-- [ ] `idea.quick` tắt; bản thảo không thuộc Truyện.
+- [x] Ghi ý ở ô con trỏ và ở đầu bảng: gắn sẵn vào Chương 12, hiện ngay trong bảng; bỏ dòng gắn thì ý lưu tự do.
+- [x] Đi hết Mục tiêu chỉ bằng bàn phím.
+- [x] Ghi ý khi lõi lỗi, khi hết hạn chờ rồi sửa chữ: không mất chữ, không tạo hai ý.
+- [x] Ghi xong mà gắn lỗi: chỉ thử lại phần gắn.
+- [x] Đổi sang khung khác khi bảng đang đọc: hiện ý của Chương mới.
+- [x] Chữ đang nhớ, sang Thư viện rồi quay lại: còn nguyên, chưa có ý nào. Đóng cửa sổ khi còn chữ: có một ý, đã gắn. Mở ô bằng chuột.
+- [x] `idea.quick` tắt; bản thảo không thuộc Truyện.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
@@ -75,4 +75,24 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9, `ma-ts` 1/1, báo cáo mô phỏng #1207. Đọc thêm `StudioPage`, `ToolRail`, `VaultIdeas`, `VaultUses` (điểm nối của cột và hộp gắn), `uses.rs` (luật gắn của lõi).
+- **Đã xong**
+  - `capture.svelte.ts`: chữ và lượt ghi sống ngoài màn; ô con trỏ và ô ở cột giữ chữ riêng. Chỉ đăng ký ở cổng lưu khi còn việc.
+  - `LiveQuickIdea` (phím tắt, ⋯ tài liệu, Bảng lệnh) neo vào khung đang sửa; `LiveIdeaPanel` theo khung có focus. Ngữ cảnh Soạn thảo thêm `writing`.
+  - `AttachDialog` thêm `initial`; trang Ý tưởng nhận `?id=`; `newDraft` hỏi cổng lưu trước khi khép phiên.
+- **Ngoài Phạm vi sửa** `App.svelte` (một chỗ ở `newDraft`, Hợp đồng yêu cầu); `sample-commands.ts` (`?ideas=off`, gắn bản thảo độc lập như lõi); `live-scenes.spec.js` (ray có hai công cụ).
+- **Kiểm** `idea-capture-live.spec.js` 20 ca mới. Phần ghi, cột và lệnh chưa có trên mã cũ nên không chạy đỏ riêng từng ca; ca Ctrl+N đã chạy đỏ trên `App.svelte` cũ (bản thảo mới được tạo khi ý còn đang gửi).
+- **Chưa có ca** đổi kho khi còn chữ đang nhớ.
+- **Chỗ lệch bản sao**
+  - Dòng «Gắn vào …» ở ô ghi ý và đầu cột: bản sao không có, chủ dự án chốt 29/12.
+  - Dòng phụ của thẻ ghi tổng số lượt dùng, không ghi loại dùng ở nơi đang viết: `idea_list` chỉ trả tổng.
+  - Ý gắn vào cảnh của Chương chưa hiện ở «Gắn với bản thảo này».
+  - Bản thảo không thuộc Truyện: bỏ lựa chọn «Trong Truyện này».
+- **Còn mở** Ô Người kiểm. Phần hình: [P-E29](../phat-trien/no-hinh/P-E29.md).
+- **Tiêu hao** 1 phiên, ngữ cảnh vượt mốc 150k ở lượt kiểm cuối; không có số đo hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Còn chữ đang nhớ mà đổi sang kho khác: đang giữ chữ, bỏ đích cũ; đóng cửa sổ lúc đó thì chữ vào Thư viện của kho mới. Có muốn lưu vào kho cũ trước khi đổi không?
+2. Esc ở ô đang báo «chưa gắn được»: ý đã ghi được giữ, thôi thử gắn. Đúng ý không?
+3. Lượt ghi hết hạn chờ, rồi mở lại ô ở Chương khác cùng Truyện: ý gắn theo dòng đang hiện; khác Truyện thì giữ đích cũ vì ý đã nằm ở Truyện cũ.

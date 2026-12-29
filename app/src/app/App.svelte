@@ -488,7 +488,8 @@
     try {
       if (!(await finishTitleEdits()) || moved()) return;
       if (route.page === "studio") {
-        if (!(await endActiveSession()) || moved()) return;
+        // Các màn còn chữ chưa lưu được hỏi trước khi khép phiên viết (P-E29).
+        if (!(await leaveScreen()) || moved()) return;
         gated = true;
       }
       const target = await library.createDraft(requestDraft(home), home);

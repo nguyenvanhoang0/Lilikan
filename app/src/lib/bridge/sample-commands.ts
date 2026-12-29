@@ -171,6 +171,8 @@ export interface SampleOptions {
   readonly exportConflict?: boolean;
   readonly readOnly?: boolean;
   readonly timelineOff?: boolean;
+  // `idea.quick` tắt (phiếu P-E29).
+  readonly ideasOff?: boolean;
   // Số Chương có số của Truyện đầu, khi cần nhiều hơn bộ mẫu.
   readonly chapters?: number;
   // Đối chiếu bản dịch ở mức Nâng cao (`lang.term`); "design" kèm bảng thuật ngữ của A28 (P-E12).
@@ -375,6 +377,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
     exportConflict: params.get("export-conflict") === "1",
     readOnly: params.get("vault") === "read-only",
     timelineOff: params.get("timeline") === "off",
+    ideasOff: params.get("ideas") === "off",
     chapters: Number(params.get("chapters") ?? 0),
     terms:
       params.get("terms") === "design"
@@ -838,16 +841,19 @@ export function sampleCommands(
         ? item.story.story_id === chapter.story_id
         : item.context_id === (doc ?? scene)?.context_id,
     );
-    if (!home || !(chapter ?? doc ?? scene)) return undefined;
+    // Bản thảo không thuộc Truyện cũng gắn được, như lõi.
+    if (!home && doc?.context_id !== SAMPLE_WORKSPACE.library_context_id)
+      return undefined;
+    if (!(chapter ?? doc ?? scene)) return undefined;
     const archived = (chapter ?? doc ?? scene)?.archived === true;
     return {
       target_kind: chapter ? "chapter" : doc ? "doc" : "tl_scene",
       target_state: archived ? "archived" : "available",
       target_title: (chapter ?? doc ?? scene)?.title ?? null,
       chapter_no: chapter?.chapter_no ?? null,
-      story_id: home.story.story_id,
-      story_title: home.story.title,
-      context_id: home.context_id,
+      story_id: home?.story.story_id ?? null,
+      story_title: home?.story.title ?? null,
+      context_id: home?.context_id ?? SAMPLE_WORKSPACE.library_context_id,
       open_doc_id: archived
         ? null
         : chapter
@@ -2096,7 +2102,7 @@ export function sampleCommands(
           "ed.core",
           "ver.core",
           "search.all",
-          "idea.quick",
+          ...(options.ideasOff === true ? [] : ["idea.quick"]),
           "wiki.prof",
           "wiki.rel",
           "tl.lin",

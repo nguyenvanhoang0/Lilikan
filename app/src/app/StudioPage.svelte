@@ -46,6 +46,7 @@
     type SpaceChange,
     type Workspace,
   } from "../lib/features/studio-tabs/tabs";
+  import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
   import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
   import { resumeNotice } from "../lib/features/resume/resume";
   import ResumeNotice from "../lib/features/resume/ResumeNotice.svelte";
@@ -609,6 +610,12 @@
         ? null
         : (panes.get(nearId)?.editor() ?? null);
     },
+    get writing() {
+      const frame = frames.find(({ id }) => id === current.editFrameId);
+      return frame && formatEditor
+        ? { target: targetOf(frame), editor: formatEditor.editor }
+        : null;
+    },
     homeOf(doc) {
       const place = places.get(docKey(doc)) ?? null;
       const key =
@@ -639,6 +646,9 @@
   });
   provideSceneBook(new SceneBook(untrack(() => commands)));
 
+  let quickIdea = $state<{ show(): Promise<void> }>();
+  let canQuickIdea = $state(false);
+
   // ---------- đầu trang ----------
 
   const opened = $derived(pane?.openedDoc() ?? null);
@@ -655,6 +665,16 @@
       chapterMeta?.chapter_id !== undefined,
   );
   const docMenuItems = $derived<MenuItem[]>([
+    // Tính năng tắt, kho chỉ đọc hay không khung nào sửa được thì không có lệnh này (phiếu P-E29).
+    ...(canQuickIdea
+      ? [
+          {
+            id: "quick_idea",
+            label: t("idea_capture.quick.title"),
+            shortcut: t("idea_capture.quick.shortcut"),
+          },
+        ]
+      : []),
     {
       id: "copy_markdown",
       label: t("studio.menu.copy_markdown"),
@@ -969,6 +989,7 @@
     tabs: (command) => studioTabs?.runCommand(command, paletteFrame),
     // Khung cũ gỡ xong mới dựng khung mới, để nó nhớ đúng chỗ trả focus.
     quickOpen: () => void tick().then(() => openPalette("quick")),
+    quickIdea: () => void tick().then(() => quickIdea?.show()),
     renameDocument: () => title?.edit(),
     copyDocument: (format) => void copyChapter(format),
     exportMarkdown: () => void exportChapter(),
@@ -1199,7 +1220,9 @@
   }
 
   function handleDocMenu(id: string) {
-    if (id === "copy_markdown") void copyChapter("markdown");
+    // Menu trả focus về nút ⋯ trước, ô ghi ý nhận sau.
+    if (id === "quick_idea") void tick().then(() => quickIdea?.show());
+    else if (id === "copy_markdown") void copyChapter("markdown");
     else if (id === "copy_plain") void copyChapter("plain");
     else if (id === "export_markdown") void exportChapter();
     else if (place?.kind === "draft" && mainTarget) {
@@ -1369,6 +1392,8 @@
     {#if tools.length > 0}<ToolRail {tools} params={NO_PARAMS} />{/if}
   </div>
 
+  <LiveQuickIdea bind:this={quickIdea} bind:available={canQuickIdea} />
+
   <StudioStatus
     {commands}
     {features}
@@ -1396,6 +1421,7 @@
       situation={{
         canRename: place !== null,
         canCopy: opened !== null,
+        canQuickIdea,
         canExport,
         canMakeMain: paletteOnScreen && palettePlace?.frame.role === "side",
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,

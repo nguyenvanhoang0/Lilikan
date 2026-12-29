@@ -23,6 +23,8 @@
     // Trả câu lỗi thì hộp ở lại. Trả hàm là đã xong: hàm chạy sau khi hộp đóng và trả focus, vì `Toast` nhớ phần
     // tử đang có focus lúc hiện.
     onsubmit: (target: AttachTarget) => AttachOutcome | Promise<AttachOutcome>;
+    // Đích chọn sẵn lúc mở (phiếu P-E29); thiếu, hoặc đích đã gắn, thì chưa chọn gì.
+    initial?: { readonly storyId: string; readonly targetId: string };
   }
 
   let {
@@ -32,6 +34,7 @@
     attached,
     load,
     onsubmit,
+    initial,
   }: Props = $props();
 
   // Truyện dài có hàng nghìn Chương: vẽ từng đợt, ô tìm vẫn xét đủ.
@@ -81,7 +84,12 @@
     }
     // Chỉ đọc khi hộp vừa mở; ý đổi trong lúc hộp mở không được xóa lựa chọn.
     untrack(
-      () => void read(stories.length === 1 ? (stories[0]?.id ?? "") : ""),
+      () =>
+        void read(
+          stories.length === 1
+            ? (stories[0]?.id ?? "")
+            : (initial?.storyId ?? ""),
+        ),
     );
   });
 
@@ -95,7 +103,18 @@
     if (!id) return;
     try {
       const result = await load(id);
-      if (current === generation) targets = result;
+      if (current !== generation) return;
+      targets = result;
+      const at = result.findIndex(({ id }) => id === initial?.targetId);
+      const preset = result[at];
+      if (preset && !taken.has(preset.id)) {
+        chosen = preset.id;
+        shown = Math.max(STEP, at + 1);
+        await tick();
+        list
+          ?.querySelector('[aria-selected="true"]')
+          ?.scrollIntoView({ block: "nearest" });
+      }
     } catch (problem) {
       if (current === generation) loadError = message(problem);
     } finally {
