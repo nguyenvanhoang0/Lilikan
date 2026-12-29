@@ -68,9 +68,6 @@ pub(crate) fn lib_volume_create(
     n2_library::lib_volume_create(&state.session()?.vault, req, utc_now_ms()?)
 }
 
-/// Mô-đun có mục đặt trong Quyển, hỏi trước khi bỏ một Quyển.
-const VOLUME_HOOKS: &[&dyn VolumeLifecycleHook] = &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle];
-
 /// Mô-đun nghe thứ tự kể đổi. Như `lib_chapter_move`, chưa có mô-đun nào nối.
 const NARRATIVE_HOOKS: &[&dyn NarrativeChangeHook] = &[];
 

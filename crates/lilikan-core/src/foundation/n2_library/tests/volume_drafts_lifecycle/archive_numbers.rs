@@ -27,7 +27,7 @@ fn archive_one(v: &Vault, id: ChapterId) {
         op_id: OpId::new(),
         undo_of_op_id: None,
     };
-    vault_archive(v, &Editor::new(v.clone()), req, NOW).unwrap();
+    vault_archive(v, &Editor::new(v.clone()), req, NOW, &[]).unwrap();
 }
 
 fn restore_one(v: &Vault, id: Uuid) {
