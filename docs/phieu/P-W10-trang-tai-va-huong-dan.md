@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W10`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W10`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 15–25 | 15–25 | 112 |
 | 2 | `docs/web/README.md` | dòng 37–41 | 37–41 | 106 |
 | 3 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
-| 4 | `docs/phieu/P-C29-dong-goi-cai-dat-windows.md` | dòng 30–60 | 30–60 | 397 |
+| 4 | `docs/phieu/P-C29-dong-goi-cai-dat-windows.md` | dòng 30–60 | 30–60 | 561 |
 
 ## Mục tiêu
 

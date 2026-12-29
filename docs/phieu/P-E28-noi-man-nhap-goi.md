@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Cài đặt › Dữ liệu.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 8. TL sửa theo mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164) 29/12.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 8. TL sửa theo mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164) 29/12. TL sửa theo mô phỏng [#1193](https://github.com/nguyenvanhoang0/Lilikan/pull/1193) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1164 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) #956, [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E28`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**13 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E28`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,6 +22,10 @@
 | 7 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 230–274 | 230–274 | 514 |
 | 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–90 | 1–90 | 388 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 120 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 324–356 | 324–356 | 149 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 409–427 | 409–427 | 73 |
+| 12 | `src-tauri/src/main.rs` | dòng 307–327 | 307–327 | 67 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 39–100 | 39–100 | 324 |
 
 ## Mục tiêu
 
@@ -29,20 +33,21 @@ Tác giả chọn một gói `.zip` xuất từ máy khác. Xem trước nói g�
 
 ## Phạm vi sửa
 
-`app/src/lib/features/transfer/`, `app/src/lib/bridge/`, `app/tests/transfer.spec.js`; lõi: xem trước trả thêm số **theo loại** `{ kind, new, same, different, collides }` ở `n1_vault/import/items.rs`, và danh sách trường lệch kiểu ở `m02_wiki/package/conflicts.rs`; `src-tauri/src/import_export.rs` và bộ thử (`Ready` thêm trường, hộp chọn); bộ thử ở `crates/lilikan-core/tests/import_package/`; tệp sinh (phiếu cho phép).
+`app/src/lib/features/transfer/`, `app/src/lib/bridge/`, `app/tests/transfer.spec.js`; lõi: xem trước trả thêm số **theo loại** `{ kind, new, same, different, collides }` ở `n1_vault/import/items.rs`, và danh sách trường lệch kiểu ở `m02_wiki/package/conflicts.rs`, `package/load/fields.rs`; `n1_vault/import/mod.rs` (`ImportConflict`, `ImportPreview`), `preview.rs`, bộ thử `import/tests/`; `src-tauri/src/import_export.rs` và bộ thử (`Ready` thêm trường, hộp chọn); bộ thử ở `crates/lilikan-core/tests/import_package/`; tệp sinh (phiếu cho phép).
 
 ## Hợp đồng
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); bản mẫu đổi ID có đuôi `-sample`, giữ bộ thử trên dữ liệu mẫu. Giữ cách hiện; các hàm ghi đổi sang chờ lõi trả lời, hộp ở lại khi lỗi. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
-- **Hộp chọn mở đúng một lần:** `Ready` trả `package_path`; Nhập gửi lại đúng đường dẫn đó, tên tệp trên màn lấy từ đó. Hộp chọn nhận tệp `.zip` **và thư mục gói**: app nay chỉ xuất ra thư mục, lõi đã đọc được cả hai.
+- **Hộp chọn mở đúng một lần:** `Ready` trả `package_path`; Nhập gửi lại đúng đường dẫn đó, tên tệp trên màn lấy từ đó. **Hai nút** «Chọn tệp .zip…», «Chọn thư mục gói…»: một hộp của Windows không chọn được cả hai. `VaultImportPreviewReq` thêm `source: "zip" | "folder"`, dùng hai hộp có sẵn ở `state.rs`. Nút thứ hai chưa có ở bản thiết kế, ghi Chỗ lệch.
 - **`op_id`:** Chạy lại sau khi hủy hay hết hạn chờ thì cùng `op_id`; đổi lựa chọn hoặc xem trước lại thì `op_id` mới, vì lõi gắn `op_id` với bộ quyết định. Đổi kho khi đang xem trước thì bỏ kết quả.
 - Lệnh: `vault_import_preview`, `vault_import`, `vault_job_status`, `vault_job_cancel`. Xem trước đủ số, tên, mốc sửa theo [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md).
 - Ba lựa chọn cho từng mục và cho cả nhóm; lựa chọn lõi không cho thì mờ kèm lý do (`copy_blocked`, và lý do không lấy được của [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md)). Sao chép cả Truyện theo [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md).
-- **Trường lệch kiểu** (P-A64): hồ sơ ở máy và ở gói cùng một trường nhưng khác kiểu thì lõi dừng cả lượt nhập, kể cả khi chọn Giữ. Lõi đã có danh sách `conflicts` ([P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md)) nhưng chưa đưa ra kết quả của lệnh: `VaultImportPreviewRes::Ready` trả thêm danh sách đó, dạng `{ module, field_code, field_label, local_kind, incoming_kind, reason_key }`, tên trường lấy ở máy. Màn nêu tên từng trường, khóa nút Nhập, và khuyên: đổi kiểu trường ở một máy cho khớp rồi xuất gói lại. («Phục hồi thành kho riêng» chưa dùng được: lệnh phục hồi không đọc `.zip`.) Không suy từ nút Lấy bị tắt.
+- **Trường lệch kiểu** (P-A64): hồ sơ ở máy và ở gói cùng một trường nhưng khác kiểu thì lõi dừng cả lượt nhập, kể cả khi chọn Giữ. Lõi đã có danh sách `conflicts` ([P-A42](P-A42-nhap-goi-nap-ca-nhom-ban-ghi-mo-dun.md)) nhưng chưa đưa ra kết quả của lệnh: `VaultImportPreviewRes::Ready` trả thêm danh sách đó, dạng `{ module, field_code, field_label, local_kind, incoming_kind, reason_key }`, tên trường lấy ở máy. Màn nêu tên từng trường, khóa nút Nhập, và khuyên: «Xóa giá trị của trường này ở các hồ sơ trên máy kia, kể cả hồ sơ đang Lưu trữ, rồi xuất gói lại», kèm câu nói giá trị đó không đi theo gói nên chép ra chỗ khác trước nếu cần. Không khuyên đổi kiểu: lõi từ chối khi trường đã có giá trị. («Phục hồi thành kho riêng» chưa dùng được: lệnh phục hồi không đọc `.zip`.) Không suy từ nút Lấy bị tắt.
 - Đóng thẻ việc nền không hủy việc; hủy là nút riêng. **Hủy giữa chừng giữ phần đã ghi,** như lõi, bản thiết kế và [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md): thẻ nói «Mục đã nhập xong vẫn giữ» và có Chạy lại.
-- **Kho đổi sau khi xem trước:** lõi chỉ dừng với mục mô-đun mới khác; Chương, Truyện thì ghi phần còn lại và liệt kê ở `unresolved_items` của biên nhận. Xong việc thì đọc danh sách đó, trừ mục xung đột định danh đã báo trước; còn mục nào thì nêu số và mời xem trước lại.
+- **Kho đổi sau khi xem trước:** lõi chỉ dừng với mục mô-đun mới khác; Chương, Truyện thì ghi phần còn lại và liệt kê ở `unresolved_items` của biên nhận. Xong việc thì đọc danh sách đó, trừ mục xung đột định danh đã báo trước, gom theo mục rồi mới đếm; còn mục nào thì nêu số và mời xem trước lại.
 - Số ở thẻ khi xong tính từ xem trước và lựa chọn; không dùng `item_count` (đếm từng bản ghi).
-- «Tạo bản sao cả Truyện» là một nút ở bước xem trước, có cả khi «Không có gì mới»: bản thiết kế chưa vẽ, ghi Chỗ lệch.
+- «Tạo bản sao cả Truyện» là một nút ở bước xem trước, chỉ khi gói là một Truyện, có cả khi «Không có gì mới»: bản thiết kế chưa vẽ, ghi Chỗ lệch. `Ready` trả thêm lý do chặn của chính Truyện từ `copy_restrictions` (có đích xuất bản đã Sẵn sàng thì lõi chặn): nút mờ kèm lý do. Gửi cả lựa chọn của mọi mục đang hiện: hồ sơ Dùng chung vẫn cần lựa chọn riêng.
+- Lý do không lấy được của P-M88 đi tới màn bằng một trường ở `ImportItem`; P-M88 chưa thêm thì phiếu này thêm.
 - Gói hỏng, gói mới hơn app, thiếu chỗ trống: mỗi loại một câu theo `loi.toml`.
 
 ## Miền hỗ trợ
@@ -58,6 +63,7 @@ Tác giả chọn một gói `.zip` xuất từ máy khác. Xem trước nói g�
 
 ## Nghiệm thu
 
+- [ ] Chọn thư mục gói rồi nhập. Trường «Tuổi» là số ở máy, là chữ ở gói: làm theo lời khuyên trên màn rồi nhập được. Truyện giống hệt có đích đã Sẵn sàng: nút sao chép mờ kèm lý do. Sao chép cả Truyện khi có hồ sơ Dùng chung khác nhau: có hỏi hồ sơ đó.
 - [ ] Đi hết Mục tiêu với thư mục gói do app xuất và với chính thư mục đó nén lại; nhập lại lần hai không nhân đôi. Hộp chọn mở đúng một lần.
 - [ ] Hủy sau lô đầu, Chạy lại: xong đủ, không nhập lại từ đầu. Hủy, đổi một lựa chọn rồi Nhập: được.
 - [ ] Sửa một Chương sau khi xem trước rồi Nhập: màn nói Chương đó chưa xử lý. Áp «Nhận từ gói» cho tất cả khi có mục bị chặn: mục bị chặn giữ nguyên.

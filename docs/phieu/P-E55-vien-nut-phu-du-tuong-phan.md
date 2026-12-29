@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/basic/Button.svelte` | dòng 60–120 | 60–120 | 104 |
-| 2 | `app/src/lib/ui/token/tokens.css` | dòng 82–257 | 82–257 | 479 |
+| 2 | `app/src/lib/ui/token/tokens.css` | dòng 97–272 | 97–272 | 479 |
 | 3 | `app/src/app/IncidentWindow.svelte` | dòng 104–266 | 104–266 | 283 |
 | 4 | `app/src/app/IncidentBanner.svelte` | dòng 98–128 | 98–128 | 74 |
 | 5 | `app/tests/incident.spec.js` | dòng 451–489 | 451–489 | 167 |

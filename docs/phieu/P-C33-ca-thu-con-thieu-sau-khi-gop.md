@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bộ thử của lõi; không đổi hành vi app. Chạm nhiều phần nhưng không tách nữa: chỉ thêm ca thử, tách theo phần thì mỗi phiếu còn một hai ca.
 - **Bản sửa của** Không có. Gom các mục Nên sửa về bộ thử ở lượt duyệt cuối của 183 PR đã gộp từ 18/12; chủ dự án đồng ý 29/12 08:09. TL sửa theo mô phỏng [#1121](https://github.com/nguyenvanhoang0/Lilikan/pull/1121) (đã chạy thử dòng 2, 22): bỏ các dòng `main` đã có ca, phần adapter và app tách sang [P-C34](P-C34-ca-thu-con-thieu-o-adapter-va-app.md). Số dòng giữ như cũ để đối chiếu báo cáo.
 
-- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -82,6 +82,7 @@ Các tệp thử ở Bảng ca (mọi làn, phiếu cho phép). Mã chạy thậ
 - [x] Mỗi dòng của Bảng ca có ca thử hoặc lý do; có bằng chứng đỏ khi mã sai.
 - [x] Ghi thời gian bộ thử trước và sau.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1165 đã duyệt Đạt.
 
 ## Không làm
 
@@ -102,3 +103,5 @@ Các tệp thử ở Bảng ca (mọi làn, phiếu cho phép). Mã chạy thậ
 - **Tiêu hao:** một phiên, không đo được % hạn mức.
 
 **Câu hỏi cho TL:** hạn «chậm thêm không quá 5 giây» tính theo cách nào? Ca mới đạt khi chạy 1 luồng, vượt 1,7 giây ở 4 luồng vì các ca dựng kho tranh nhau. Đã giữ đủ ca, không bớt để đạt số.
+
+**Đóng phiếu (TL, 29/12):** PR #1165 đã gộp vào `main` qua PR ghép #1185. TL trả lời: hạn 5 giây tính khi chạy một luồng; giữ đủ ca.

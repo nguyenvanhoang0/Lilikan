@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 46–82 | 46–82 | 201 |
 | 3 | `crates/lilikan-core/src/modules/m05_cal/event_order.rs` | dòng 214–275 | 214–275 | 230 |
 | 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 18–96 | 18–96 | 303 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 7–110 | 7–110 | 495 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 7–111 | 7–111 | 508 |
 | 6 | `docs/quy-trinh/mien-ho-tro.md` | dòng 30–36 | 30–36 | 1.143 |
 
 ## Mục tiêu

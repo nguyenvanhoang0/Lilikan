@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mở app, Thư viện, thanh trạng thái Soạn thảo.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Thanh trạng thái tách hai mục theo chủ dự án chốt 29/12 08:09. TL soát và mở 29/12 08:45: phiếu trước đã gộp, số dòng tính lại; chưa mô phỏng. TL sửa theo mô phỏng [#1119](https://github.com/nguyenvanhoang0/Lilikan/pull/1119). TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 6. Vòng 2 [#1128](https://github.com/nguyenvanhoang0/Lilikan/pull/1128), [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md) mục 2: TL chốt nốt.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1128 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1128 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md), [P-E07](P-E07-noi-muc-tieu-viet.md) đã gộp); **Mở khóa** [P-E57](P-E57-cai-dat-soan-thao-that.md)
 
 ## Mục lục đọc
@@ -76,7 +76,9 @@ Tác giả gõ ở khung Chương 11, đóng app. Mở lại, app vào thẳng C
 - [x] Kho có mục tiêu của Truyện khác, không có mục tiêu Thư viện: không hiện nhầm.
 - [x] Bản mẫu và bản thật cùng một bộ câu.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1153 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -103,3 +105,5 @@ Tác giả gõ ở khung Chương 11, đóng app. Mở lại, app vào thẳng C
 1. Cần xử lý là trang của một Truyện, nên Bản thảo độc lập không có mục này trên thanh. Giữ vậy không?
 2. Sao lưu gần nhất không phải hôm nay thì ghi «Sao lưu 28/12/2026». Câu này chưa có ở A0; giữ không?
 3. Lỗi lưu hiện ở cả thanh (câu chung, có Thử lại) và trong khung (nguyên nhân cụ thể). Phiếu chỉ bảo bỏ dòng ở đầu trang, nên giữ lỗi trong khung. Có bỏ không?
+
+**Đóng phiếu (TL, 29/12):** PR #1153 đã gộp vào `main` qua PR ghép #1185. TL trả lời: Bản thảo độc lập không có mục Cần xử lý; giữ «Sao lưu 28/12/2026»; giữ lỗi cụ thể trong khung. Bốn mục Nên sửa làm ở [P-E70](P-E70-don-giao-dien-sau-duyet-29-12.md).

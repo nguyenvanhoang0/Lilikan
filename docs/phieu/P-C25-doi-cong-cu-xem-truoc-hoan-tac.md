@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n6_framework/configuration`; màn Bộ công cụ.
 - **Bản sửa của** Không có. Bàn giao của [P-B84](P-B84-bo-cong-cu-cua-truyen.md) ghi «hoàn tác một lượt đổi mức còn chờ chốt», và quyết định TL 25/12 08:47: kết quả lấy từ lõi, bỏ phép tính ở giao diện. Lõi mới xem trước và hoàn tác được **bộ**, chưa có cho từng công cụ; lệnh đọc chưa trả bộ đang áp. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #857, chủ dự án đồng ý 15:37: cách viết áp ở Truyện thay hẳn phần nhận lúc tạo, giữ mục tự chỉnh; mô-đun gốc không bị rỗng; hàm đọc riêng. Sửa 26/12 (TL) theo mô phỏng #908, chủ dự án đồng ý 08:30: một nguồn để biết lượt sau đã chạm dòng nào, dấu cấu hình, đặt lại trong bộ, kiểu trả về. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
 
-- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #908 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #908 đã duyệt 26/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) đã gộp #866); **Mở khóa** [P-E04](P-E04-noi-bo-cong-cu.md)
 
 ## Mục lục đọc
@@ -114,7 +114,9 @@
 - [x] Mọi ca của Bảng ca đạt.
 - [x] Ca ngẫu nhiên: 200 chuỗi thao tác, mỗi thao tác xem trước bằng đúng kết quả áp; hoàn tác ngược cả chuỗi về trạng thái đầu (không so bộ đếm mặc định, giờ và lịch sử bộ).
 - [ ] Bộ thử cấu hình hiện có đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1157 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1157 đã duyệt Đạt.
 
 ## Không làm
 
@@ -135,3 +137,5 @@ Lệnh Tauri và giao diện ([P-E04](P-E04-noi-bo-cong-cu.md)).
 1. Đổi hay hoàn tác ở Truyện làm một **Quyển** có lựa chọn riêng thiếu mô-đun gốc (Quyển bật riêng Quan hệ, Truyện đổi sang Viết tự do): không chặn và không ghi dòng nào ở Quyển, chỉ nêu ở `missing_dependencies` của Quyển đó. Có cần chặn không?
 2. Bật mô-đun khi tác giả đã tắt mô-đun gốc: bỏ dấu tắt trước; mô-đun gốc bật lại được nhờ bộ thì không ghim thêm phần Cơ bản (như màn mẫu). Đúng ý không?
 3. Truyện cũ chưa có bản chụp nhưng đã áp bộ: dấu vẫn tính dòng Thư viện theo đúng chữ của Hợp đồng, nên đổi mặc định Thư viện buộc xem trước lại dù kết quả không đổi. Giữ vậy không?
+
+**Đóng phiếu (TL, 29/12):** PR #1157 đã gộp vào `main` qua PR ghép #1185. TL trả lời: câu 1 không chặn, [P-E04](P-E04-noi-bo-cong-cu.md) nêu công cụ còn thiếu ở đúng Quyển đó; câu 2 đúng ý; câu 3 giữ. Hai mục Nên sửa làm ở [P-C37](P-C37-hoan-tac-cong-cu-hai-ca-bien.md).

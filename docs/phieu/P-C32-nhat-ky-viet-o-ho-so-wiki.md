@@ -16,14 +16,14 @@
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 60–75 | 60–75 | 83 |
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 134–150 | 134–150 | 88 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 505–616 | 505–616 | 384 |
-| 4 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 147–258 | 147–258 | 305 |
-| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 339–383 | 339–383 | 173 |
+| 4 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 147–262 | 147–262 | 318 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 343–387 | 343–387 | 173 |
 | 6 | `src-tauri/src/journal.rs` | dòng 205–285 | 205–285 | 375 |
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 52–67 | 52–67 | 76 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 303–335 | 303–335 | 140 |
 | 9 | `docs/phat-trien/sqlite/journal/nen/0005_n6_tong_phien_theo_pham_vi.sql` | dòng 1–13 | 1–13 | 102 |
 | 10 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 22–72 | 22–72 | 269 |
-| 11 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 260–316 | 260–316 | 163 |
+| 11 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 264–320 | 264–320 | 163 |
 | 12 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 304–406 | 304–406 | 313 |
 | 13 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 165–180 | 165–180 | 29 |
 
