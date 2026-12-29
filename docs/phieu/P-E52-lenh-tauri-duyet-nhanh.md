@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Duyệt nhanh ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)).
 - **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 2 (TL 29/12): lõi có từ P-M26, chưa có lệnh. TL sửa theo mô phỏng [#1064](https://github.com/nguyenvanhoang0/Lilikan/pull/1064) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 8, 9, 11. Vòng 2 [#1074](https://github.com/nguyenvanhoang0/Lilikan/pull/1074).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1074 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1074 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-M26](P-M26-y-tuong-duyet-the.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp); **Mở khóa** [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)
 
 ## Mục lục đọc
