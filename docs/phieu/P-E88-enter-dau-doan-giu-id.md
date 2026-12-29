@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/editor/extensions.ts` | dòng 120–200 | 120–200 | 355 |
-| 2 | `app/tests/editor.spec.js` | dòng 378–399 | 378–399 | 115 |
+| 2 | `app/tests/editor.spec.js` | dòng 379–400 | 379–400 | 115 |
 | 3 | `docs/phieu/P-B04-editor-toi-thieu.md` | dòng 30–60 | 30–60 | 344 |
 | 4 | `app/tests/studio-palette.spec.js` | dòng 180–215 | 180–215 | 120 |
 

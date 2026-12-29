@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Ý tưởng, Tiến độ, đóng app; trang hồ sơ Wiki qua [P-E53](P-E53-viet-bai-o-muc-ho-so.md).
 - **Bản sửa của** Không có. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 1 (mức đỏ) và [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 3. **Làm sớm:** đang mất chữ thật ở trang Ý tưởng. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 1 (TL 29/12). TL sửa theo mô phỏng [#1204](https://github.com/nguyenvanhoang0/Lilikan/pull/1204) 29/12. TL sửa theo mô phỏng [#1216](https://github.com/nguyenvanhoang0/Lilikan/pull/1216) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1216 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1216 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E09](P-E09-noi-trang-tien-do.md) đã gộp); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)
 
 ## Mục lục đọc
@@ -92,9 +92,13 @@ Tác giả gõ thêm một câu vào ý «Lá thư trong mái chèo» rồi bấ
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt; ca 1 đến 5, 9, 10, 11 đỏ trước khi sửa.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1235 đã duyệt Đạt).
 - [ ] Bộ thử Soạn thảo, Tiến độ, đóng cửa sổ sẵn có đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1235 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1235 đã duyệt Đạt.
 - [ ] **Người kiểm:** gõ ở một ý rồi Alt+F4 ngay trên Windows, mở lại xem đủ chữ.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -118,3 +122,5 @@ Tác giả gõ thêm một câu vào ý «Lá thư trong mái chèo» rồi bấ
 
 1. Lõi im lặng: lần đóng thứ hai gửi lại cùng `op_id` rồi chờ thêm 15 giây mới hỏi, đúng câu «có lỗi thì `flush(true)`». Có muốn hỏi ngay không?
 2. Ctrl+N trong Soạn thảo khép phiên viết trước khi hỏi các màn khác (`newDraft`, ngoài Phạm vi sửa). Hôm nay vô hại vì Soạn thảo chưa có màn đăng ký; [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) thêm màn đầu tiên. Xử lý ở phiếu đó? Cùng lúc đó cần xét: đường ở lại đưa focus về vùng viết, không về ô của khung bên.
+
+**Đóng phiếu (TL, 30/12):** PR #1235 đã gộp vào `main` qua PR ghép #1263. TL trả lời: câu 1 giữ, chờ thêm một lượt rồi mới hỏi; câu 2 làm ở [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md). Các hộp nhập còn lại ở [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md).

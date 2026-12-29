@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 955–1000 | 955–1000 | 125 |
+| 1 | `app/src/app/App.svelte` | dòng 989–1034 | 989–1034 | 125 |
 | 2 | `src-tauri/src/backup/automatic.rs` | dòng 49–150 | 49–150 | 478 |
 | 3 | `src-tauri/src/backup/automatic.rs` | dòng 300–362 | 300–362 | 262 |
 | 4 | `app/src/app/StudioStatus.svelte` | dòng 150–227 | 150–227 | 220 |

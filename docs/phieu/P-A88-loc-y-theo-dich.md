@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bảng Ý tưởng cạnh bản văn ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 10 (TL 29/12). TL sửa theo mô phỏng [#1205](https://github.com/nguyenvanhoang0/Lilikan/pull/1205) 29/12.
 
-- **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1205 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1205 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042); **Mở khóa** [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)
 
 ## Mục lục đọc
@@ -62,6 +62,7 @@
 - [x] Mọi ca của Bảng ca đạt; ca 1, 2, 3, 5 đỏ trước khi sửa.
 - [x] Bộ thử M1 sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1237 đã duyệt Đạt.
 
 ## Không làm
 
@@ -76,3 +77,5 @@ Giao diện.
 - **Còn mở** Không có.
 - **Tiêu hao** Một phiên. Không có số đo hạn mức và ngữ cảnh.
 - **Câu hỏi cho TL** Khi lọc đích cùng loại dùng, `tag_names` chỉ còn thẻ của ý có loại dùng đó ở đích (phiếu ghi xét loại dùng ngay trong điều kiện đích); không gửi đích thì loại dùng không làm hẹp danh sách thẻ, như trước. Giữ cách này không?
+
+**Đóng phiếu (TL, 30/12):** PR #1237 đã gộp vào `main` qua PR ghép #1263. TL trả lời: giữ, danh sách thẻ co theo loại dùng; ghi vào [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md).

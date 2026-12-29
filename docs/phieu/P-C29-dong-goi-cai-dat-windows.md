@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phát hành.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1145](https://github.com/nguyenvanhoang0/Lilikan/pull/1145) 29/12. Chủ dự án chốt 29/12 16:04: bản thử chưa ký số, chưa tự cập nhật. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 1, 2. TL sửa theo mô phỏng [#1187](https://github.com/nguyenvanhoang0/Lilikan/pull/1187) 29/12.
 
-- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1187 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1187 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-E67](P-E67-phien-ban-o-tro-giup.md)
 
 ## Mục lục đọc
@@ -69,9 +69,12 @@ Người thử tải một tệp cài, cài trên Windows chưa có WebView2 và
 ## Nghiệm thu
 
 - [ ] Workflow dựng hai số phiên bản, đặt dữ liệu mẫu, chạy im lặng: cài đè, gỡ rồi cài bản mới, gỡ rồi cài lại, cài bản cũ đè bản mới; tổng kiểm vùng dữ liệu không đổi.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1225 đã duyệt Đạt).
 - [x] Ca tĩnh trên mẫu (không có `DeleteAppData`, không có `RmDir /r` chạm thư mục dữ liệu) đỏ với mẫu gốc của Tauri. Chế độ im lặng không hiện ô xóa, nên bộ gỡ mặc định vẫn qua ca 2, 3 của workflow; ca tĩnh mới là ca bắt lỗi.
 - [ ] **Người kiểm:** ca 1, 4, 6 và phần giao diện của ca 2, 3 trên hai máy thật, một máy chưa có WebView2. Một lượt đối chứng: bản dựng bằng mẫu gốc, tick ô, thấy `vaults/` mất.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1225 đã duyệt Đạt.
 
 ## Không làm
 
@@ -95,3 +98,5 @@ Trang tải; thu thập số liệu.
 - **Tiêu hao:** 1 phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL:** gọi `uninstall.exe /S` khi app đang mở thì không đổi gì, nhưng mã thoát là 0: NSIS chép bộ gỡ ra chỗ tạm rồi tiến trình đầu thoát ngay. Mã 2 chỉ đọc được khi thêm `_?=<thư mục cài>`. Đã ghi vào tài liệu cài và kiểm cả hai cách. Có chấp nhận không?
+
+**Đóng phiếu (TL, 30/12):** PR #1225 đã gộp vào `main` qua PR ghép #1263. TL trả lời: chấp nhận. **Ngoại lệ của Bất biến 4:** `uninstall.exe /S` gọi thẳng khi app đang mở không đổi tệp nào nhưng trả mã 0, vì NSIS chép bộ gỡ ra chỗ tạm; muốn đọc mã thật thì thêm `_?=<thư mục cài>`.

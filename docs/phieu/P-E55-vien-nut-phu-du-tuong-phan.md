@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi màn dùng `Button`.
 - **Bản sửa của** Không có. Tách từ lượt duyệt [P-E14](P-E14-sua-hinh-su-co-va-chua-mo-kho.md) (https://github.com/nguyenvanhoang0/Lilikan/pull/1009), câu 2; chủ dự án chốt 29/12 07:07. TL sửa theo mô phỏng [#1159](https://github.com/nguyenvanhoang0/Lilikan/pull/1159) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1159 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1159 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E14](P-E14-sua-hinh-su-co-va-chua-mo-kho.md) đã gộp #1009); **Mở khóa** —
 
 ## Mục lục đọc
@@ -55,8 +55,11 @@
 - [x] Nút mờ vẫn phân biệt được với nút thường.
 - [x] Không đổi kích thước nút nào (`getBoundingClientRect` trước và sau).
 - [ ] Ảnh trước, sau ở thân PR: một hộp, màn Sự cố, màn Chưa mở kho; Sáng và Tối. Không commit ảnh.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1210 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1210 đã duyệt Đạt.
 - [ ] **Người kiểm:** xem trên app Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -82,3 +85,5 @@
 - Còn mở: ảnh trước, sau chưa đính được vào thân PR (phiên tự động chỉ có REST, không tải ảnh lên được); **Người kiểm** Windows. Chạm #1178 ở `Dropdown.svelte`, `MenuButton.svelte`: bên gộp sau lấy main; `.field` của #1178 khi đó thừa dòng `border-color`.
 - Tiêu hao: 1 phiên (không hiện % hạn mức).
 - Câu hỏi cho TL: miễn ảnh như P-E14, hay để người duyệt chụp?
+
+**Đóng phiếu (TL, 30/12):** PR #1210 đã gộp vào `main` qua PR ghép #1263. TL trả lời: miễn ảnh như P-E14, phần hình ở nợ hình.

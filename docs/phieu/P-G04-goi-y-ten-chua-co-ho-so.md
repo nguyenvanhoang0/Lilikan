@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G04`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G04`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A7-Duyet-Wiki-sau-chuong.md` | dòng 40–80 | 40–80 | 627 |
-| 2 | `docs/phieu/P-K05-ung-vien-ten-wiki-trong-chuong.md` | dòng 28–80 | 28–80 | 1.314 |
+| 2 | `docs/phieu/P-K05-ung-vien-ten-wiki-trong-chuong.md` | dòng 28–80 | 28–80 | 1.404 |
 | 3 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 128–148 | 128–148 | 116 |
 | 4 | `app/src/lib/features/writing-checks/sample.ts` | dòng 1–60 | 1–60 | 879 |
 

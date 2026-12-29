@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Mục tiêu viết, Sản lượng, nhật ký viết.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 4 của mô phỏng [#1101](https://github.com/nguyenvanhoang0/Lilikan/pull/1101). [P-B74](P-B74-tim-va-thay-trong-chuong.md) ghi lượt thay là `typing`; 17 §6.6 tách thay thế khỏi gõ trực tiếp. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 1, 8. TL sửa theo mô phỏng [#1147](https://github.com/nguyenvanhoang0/Lilikan/pull/1147) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Mô phỏng** #1147 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Mô phỏng** #1147 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B74](P-B74-tim-va-thay-trong-chuong.md) đã gộp) ([P-C31](P-C31-muc-tieu-chi-tinh-chu-go.md) đã gộp #1155); **Mở khóa** —
 
 ## Mục lục đọc
@@ -63,9 +63,11 @@ Sản lượng đúng ngay; Mục tiêu viết đúng nhờ [P-C31](P-C31-muc-ti
 ## Nghiệm thu
 
 - [ ] Đi hết đường: thay 300 chỗ, gõ 50, đọc Mục tiêu viết ra 50; mười phút chỉ bấm Thay không thêm phút.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1224 đã duyệt Đạt).
 - [x] Mọi ca của Bảng ca đạt; ca 1, 2, 3, 5 đỏ trước khi sửa.
 - [x] Qua cầu thật hoặc cầu mẫu: lô gửi đi có đúng `kind`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1224 đã duyệt Đạt.
 
 ## Không làm
 
@@ -82,3 +84,5 @@ Sản lượng đúng ngay; Mục tiêu viết đúng nhờ [P-C31](P-C31-muc-ti
 - **Tiêu hao** 1 phiên, không có số đo hạn mức.
 
 **Câu hỏi cho TL, chủ dự án:** không có.
+
+**Đóng phiếu (TL, 30/12):** PR #1224 đã gộp vào `main` qua PR ghép #1263.
