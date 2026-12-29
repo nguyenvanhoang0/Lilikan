@@ -23,6 +23,7 @@
 
   let { items, label, start, onselect, onclose }: Props = $props();
 
+  const uid = $props.id();
   let list = $state<HTMLUListElement>();
   let active = $state(-1);
 
@@ -112,6 +113,7 @@
       tabindex={index === active ? 0 : -1}
       data-overlay-active={index === active ? "" : undefined}
       aria-disabled={item.disabled ? "true" : undefined}
+      aria-describedby={item.detail ? `${uid}-detail-${index}` : undefined}
       class:danger={item.danger}
       onclick={() => activate(item)}
       onkeydown={(event) => onKeydown(event, index)}
@@ -123,7 +125,15 @@
       {#if checkable}
         <span class="check" aria-hidden="true">{item.checked ? "✓" : ""}</span>
       {/if}
-      <span class="label">{item.label}</span>
+      <span class="label">
+        {item.label}
+        {#if item.detail}
+          <!-- Ẩn khỏi tên mục; `aria-describedby` vẫn đọc được phần tử ẩn. -->
+          <span id={`${uid}-detail-${index}`} class="detail" aria-hidden="true">
+            {item.detail}
+          </span>
+        {/if}
+      </span>
       {#if item.shortcut}
         <kbd>{item.shortcut}</kbd>
       {/if}
@@ -191,6 +201,13 @@
 
   .label {
     flex: 1;
+  }
+
+  .detail {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
   }
 
   kbd {

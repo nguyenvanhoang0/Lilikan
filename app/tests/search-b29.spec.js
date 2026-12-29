@@ -60,6 +60,8 @@ async function start(page, scenario = "khop", beside = false) {
         transformCallback: () => 1,
         async invoke(command, args) {
           window.searchIpc.push({ command, req: args?.req });
+          const replaced = window.searchReply?.(command, args?.req);
+          if (replaced) return replaced;
           const story = { story_id: storyId, title: "Truyện thử" };
           const volume = { volume_id: volumeId, title: "Quyển 1" };
           switch (command) {
@@ -332,6 +334,15 @@ const search = async (page) => {
   await queryBox(page).fill("ông Sáu");
 };
 
+// Ô «Trong» là Dropdown từ P-E13: mở bằng nút, chọn theo phần đầu của tên mục.
+async function pickScope(page, name) {
+  await page.getByRole("combobox", { name: "Trong", exact: true }).click();
+  await page
+    .getByRole("listbox", { name: "Trong" })
+    .getByRole("option", { name })
+    .click();
+}
+
 test("P-B29 reads the real index status through Tauri", async ({ page }) => {
   await start(page);
   await expect
@@ -586,7 +597,7 @@ test("R1 finds independent Library drafts without a Chapter denominator", async 
 }) => {
   await start(page);
   await search(page);
-  await page.getByRole("combobox", { name: "Trong" }).selectOption("library");
+  await pickScope(page, /^Thư viện ·/);
   await expect(
     page.getByText("Bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
   ).toBeVisible();
@@ -607,7 +618,7 @@ test("R2 searches the current independent draft before offering the Library scop
   await search(page);
   const scope = page.getByRole("combobox", { name: "Trong" });
   const drafts = page.locator("[data-search-result]");
-  await scope.selectOption("library");
+  await pickScope(page, /^Thư viện ·/);
   await expect(drafts).toHaveText([/Nháp Thư viện/, /Nháp thứ hai/]);
   await preview(page)
     .getByRole("button", { name: "Mở ở đoạn này", exact: true })
@@ -631,7 +642,7 @@ test("R2 searches the current independent draft before offering the Library scop
         (await calls(page, "search_query")).slice(queryCount)[0]?.req.scope,
     )
     .toEqual(currentScope);
-  await expect(scope.locator("option:checked")).toHaveText("Nháp");
+  await expect(scope).toHaveText("Nháp");
   await expect(drafts).toHaveText([/Nháp Thư viện/]);
   await expect(
     page.getByText("Bản thảo · 1 đoạn trong 1 nháp", { exact: true }),
@@ -639,13 +650,13 @@ test("R2 searches the current independent draft before offering the Library scop
   expect(await calls(page, "lib_story_get")).toHaveLength(storyCalls);
   expect(await calls(page, "lib_chapter_list")).toHaveLength(chapterCalls);
 
-  await scope.selectOption("library");
+  await pickScope(page, /^Thư viện ·/);
   await expect(drafts).toHaveText([/Nháp Thư viện/, /Nháp thứ hai/]);
   expect((await calls(page, "search_query")).at(-1)?.req.scope).toEqual({
     kind: "context",
     context_id: libraryContext,
   });
-  await scope.selectOption({ label: "Nháp" });
+  await pickScope(page, /^Nháp$/);
   await expect(drafts).toHaveText([/Nháp Thư viện/]);
   expect((await calls(page, "search_query")).at(-1)?.req.scope).toEqual(
     currentScope,
@@ -660,14 +671,18 @@ test("R1 finds the active Story, Volume and Chapter beyond the first shelf page"
   await page.getByRole("link", { name: "Tìm kiếm", exact: true }).click();
   await search(page);
   const scope = page.getByRole("combobox", { name: "Trong" });
-  await expect(scope).toHaveValue("story");
-  await expect(scope.locator("option")).toHaveText([
-    "Truyện · Truyện thử",
-    "Quyển · Quyển 1",
-    "Chương · Chương 1",
-    "Thư viện · Bản thảo độc lập",
+  await expect(scope).toHaveText("Truyện · Truyện thử");
+  await scope.click();
+  await expect(
+    page.getByRole("listbox", { name: "Trong" }).getByRole("option"),
+  ).toHaveText([
+    /^\s*Truyện · Truyện thử/,
+    /^\s*Quyển · Quyển 1/,
+    /^\s*Chương · Chương 1/,
+    /^\s*Thư viện · Bản thảo độc lập/,
   ]);
-  await scope.selectOption("doc");
+  await scope.press("Escape");
+  await pickScope(page, /^Chương ·/);
   await expect
     .poll(() => calls(page, "search_query"))
     .toContainEqual({
@@ -749,4 +764,189 @@ test("R1 searches the published index while updating and refreshes when caught u
   await expect
     .poll(async () => (await calls(page, "search_query")).length)
     .toBeGreaterThan(before);
+});
+
+// Kết quả nhiều Quyển, tên tùy ý; Quyển không có tên là Chương ngoài Quyển (phiếu P-E13).
+async function startVolumes(
+  page,
+  titles,
+  storyTitle = "Truyện thử",
+  drafts = 0,
+) {
+  await page.addInitScript(
+    ({
+      hit,
+      titles,
+      storyTitle,
+      storyId,
+      contextId,
+      libraryContext,
+      drafts,
+    }) => {
+      const chapters = titles.flatMap((title, volume) =>
+        [0, 1, 2].map((offset) => ({
+          doc_id: `10000000-0000-0000-0000-${String(volume * 3 + offset).padStart(12, "0")}`,
+          title: `Chương ${volume * 3 + offset + 1}`,
+          chapter_no: volume * 3 + offset + 1,
+          position_no: volume * 3 + offset + 1,
+          volume_id: title === null ? null : `volume-${volume}`,
+          volume_title: title,
+        })),
+      );
+      window.searchReply = (command) => {
+        const story = { story_id: storyId, title: storyTitle };
+        if (command === "lib_shelf_list")
+          return {
+            stories: [story],
+            total_stories: 1,
+            library_context_id: libraryContext,
+          };
+        if (command === "lib_story_get")
+          return {
+            story,
+            context_id: contextId,
+            volumes: titles.flatMap((title, volume) =>
+              title === null ? [] : [{ volume_id: `volume-${volume}`, title }],
+            ),
+            chapter_count: chapters.length,
+          };
+        if (command === "lib_chapter_list") return { chapters };
+        if (command === "search_query")
+          return {
+            hits: [
+              ...chapters.map((chapter) => ({
+                ...hit,
+                source_id: chapter.doc_id,
+                chapter_title: chapter.title,
+                volume_title: chapter.volume_title,
+              })),
+              ...Array.from({ length: drafts }, (_, index) => ({
+                ...hit,
+                source_id: `20000000-0000-0000-0000-${String(index).padStart(12, "0")}`,
+                title: `Nháp ${index + 1}`,
+                chapter_title: null,
+                volume_title: null,
+              })),
+            ],
+            counts: {
+              segments: chapters.length + drafts,
+              chapters_matched: chapters.length,
+              chapters_in_scope: chapters.length,
+              drafts_matched: drafts,
+            },
+          };
+        return undefined;
+      };
+    },
+    {
+      hit,
+      titles,
+      storyTitle,
+      storyId,
+      contextId,
+      libraryContext,
+      drafts,
+    },
+  );
+  await start(page);
+  await search(page);
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+}
+
+const longTitle = "Quyển rất dài ".repeat(15).slice(0, 200);
+for (const [name, titles, storyTitle] of [
+  ["one volume", ["Quyển 1"]],
+  ["twelve volumes", Array.from({ length: 12 }, (_, i) => `Quyển ${i + 1}`)],
+  ["chapters outside volumes", [null, "Quyển 1", null]],
+  ["200 character names", [longTitle, `${longTitle}2`], longTitle],
+]) {
+  for (const width of [1440, 840, 360])
+    test(`P-E13 density strip fits ${name} at ${width} pixels`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await startVolumes(page, titles, storyTitle);
+      const density = page.locator("[data-search-density]");
+      const labels = density.locator(".volume-label");
+      await expect(labels).toHaveText(
+        titles.map((title) => (title ?? "Ngoài Quyển").trim()),
+      );
+      await expect(labels.last()).toHaveAttribute(
+        "title",
+        titles.at(-1) ?? "Ngoài Quyển",
+      );
+      const outer = await density.boundingBox();
+      const groups = density.locator(".density-volume");
+      const boxes = await groups.evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { left, right } = node.getBoundingClientRect();
+          return { left, right };
+        }),
+      );
+      expect(boxes[0].left).toBeGreaterThanOrEqual(outer.x);
+      expect(boxes.at(-1).right).toBeLessThanOrEqual(outer.x + outer.width);
+      // Khe 4 px giữa hai Quyển; mọi nhãn nằm gọn dưới các cột của Quyển mình.
+      for (let index = 1; index < boxes.length; index += 1)
+        expect(boxes[index].left - boxes[index - 1].right).toBeCloseTo(4, 1);
+      expect(
+        await labels.evaluateAll((nodes) =>
+          nodes.every(
+            (node) =>
+              node.getBoundingClientRect().right <=
+                node.parentElement.getBoundingClientRect().right + 0.1 &&
+              getComputedStyle(node).textOverflow === "ellipsis",
+          ),
+        ),
+      ).toBe(true);
+      expect(
+        await page.locator("html").evaluate((node) => node.scrollWidth),
+      ).toBe(width);
+      expect(
+        await page
+          .locator("[data-search-page]")
+          .evaluate((node) => node.scrollWidth - node.clientWidth),
+      ).toBe(0);
+    });
+}
+
+test("P-E13 omits totals that only cover the hits read so far", async ({
+  page,
+}) => {
+  await start(page);
+  await search(page);
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+  const density = page.locator("[data-search-density]");
+  await expect(density).toContainText("7 / 40 Chương có khớp");
+  await expect(density).not.toContainText("nhiều nhất");
+  const list = page.getByRole("region", { name: "Kết quả tìm", exact: true });
+  await expect(
+    list.getByRole("button", { name: "Bản thảo", exact: true }),
+  ).toContainText("120 đoạn");
+  await expect(
+    list.getByRole("button", { name: "Quyển 1", exact: true }),
+  ).not.toContainText("mục");
+});
+
+test("P-E13 counts drafts apart from chapters outside volumes", async ({
+  page,
+}) => {
+  await startVolumes(page, [null], "Truyện thử", 2);
+  const list = page.getByRole("region", { name: "Kết quả tìm", exact: true });
+  await expect(
+    list.getByRole("button", { name: "Ngoài Quyển", exact: true }),
+  ).toContainText("3 mục · 3 đoạn");
+  await page.getByRole("radio", { name: "Quyển", exact: true }).check();
+  await list
+    .locator("[data-search-result]")
+    .filter({ hasText: "Ngoài Quyển" })
+    .click();
+  const facts = preview(page);
+  await expect(facts.locator("dt")).toHaveText([
+    "Chương có khớp",
+    "Đoạn khớp",
+    "Nhiều nhất",
+    "Nháp",
+  ]);
+  await expect(facts.locator("dd").first()).toHaveText("3 / 3");
+  await expect(facts.locator("dd").last()).toHaveText("2");
 });

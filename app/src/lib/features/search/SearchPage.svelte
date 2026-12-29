@@ -15,6 +15,7 @@
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import Pagination from "../../ui/basic/Pagination.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
+  import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import { isComposing, stepIndex } from "../../ui/overlay/keyboard";
   import ConditionChip from "./ConditionChip.svelte";
@@ -28,6 +29,7 @@
     SORTS,
     SOURCES,
     UNITS,
+    densityVolumes,
     draftRows,
     groupChapters,
     groupWiki,
@@ -173,6 +175,26 @@
       ? groupChapters(data.rows).filter((row) => row.hits[0].kind === "chapter")
       : [],
   );
+  const densityGroups = $derived(densityVolumes(density));
+  // Lõi chỉ trả về một phần đoạn khớp khi quá nhiều; lúc đó không ghi số tính từ phần đã đọc.
+  const complete = $derived(
+    data !== null && data.rows.length >= data.counts.segments,
+  );
+  const volumeTotals = $derived(
+    data && complete
+      ? // Nháp có nhóm riêng trong danh sách, không tính vào «Ngoài Quyển».
+        draftRows(
+          { ...data, rows: data.rows.filter(({ kind }) => kind === "chapter") },
+          "volume",
+          "story",
+        ).filter((row) => row.kind === "volume")
+      : [],
+  );
+  const storyTitle = $derived(
+    scope?.kind === "library" || scope?.kind === "draft"
+      ? undefined
+      : scopes.find((option) => option.kind === "story")?.title,
+  );
   const maxDensity = $derived(
     Math.max(1, ...density.map((row) => row.hits.length)),
   );
@@ -217,6 +239,26 @@
       types.find((item) => item.code === code)?.title ??
       t(`search.wiki_type.${code}`)
     );
+  }
+
+  // Số nằm giữa hai dấu ngăn để riêng phần số được in đậm; câu vẫn là một khóa dịch.
+  const NUMBER_MARK = "\u001f";
+  function countParts({ counts }: DraftResults) {
+    const bold = (value: number) => `${NUMBER_MARK}${value}${NUMBER_MARK}`;
+    const text = t(
+      !chapterCounts
+        ? "search.results.counts_drafts"
+        : counts.drafts_matched
+          ? "search.results.counts_with_drafts"
+          : "search.results.counts",
+      {
+        segments: bold(counts.segments),
+        chapters_matched: bold(counts.chapters_matched),
+        chapters_in_scope: counts.chapters_in_scope,
+        drafts_matched: bold(counts.drafts_matched),
+      },
+    );
+    return text.split(NUMBER_MARK);
   }
 
   function scopeTitle(option: ScopeOption) {
@@ -471,7 +513,9 @@
     event.preventDefault();
     const next = stepIndex(density.length, index, key);
     showChapter(density[next].key, false);
-    const bars = event.currentTarget.parentElement?.querySelectorAll("button");
+    const bars = event.currentTarget
+      .closest("[data-density-strip]")
+      ?.querySelectorAll("button");
     bars?.[next]?.focus();
   }
 
@@ -560,6 +604,7 @@
         value,
         label: t(`search.level.${value}`),
       }))}
+      variant="joined"
       onchange={(value: SearchPreferences["level"]) => {
         preferences.level = value;
         editing = undefined;
@@ -567,7 +612,7 @@
       }}
     />
     {#if !embedded}
-      <button type="button" class="link back" onclick={onback}>
+      <button type="button" class="back" onclick={onback}>
         ← {t("search.back")}
       </button>
     {/if}
@@ -614,14 +659,22 @@
     {/if}
   </div>
   <div class="controls">
-    <label class="control">
+    <div class="control">
       <span>{t("search.scope.label")}</span>
-      <select
-        aria-label={t("search.scope.label")}
-        value={scope?.kind}
+      <Dropdown
+        label={t("search.scope.label")}
+        variant="field"
+        value={scope?.kind ?? ""}
         disabled={!scopes.length}
-        onchange={(event) => {
-          const { value } = event.currentTarget;
+        options={scopes.map((option) => ({
+          value: option.kind,
+          label: scopeTitle(option),
+          description:
+            option.kind === "draft"
+              ? undefined
+              : t(`search.scope.${option.kind}_detail`),
+        }))}
+        onchange={(value) => {
           const next = scopes.find((option) => option.kind === value);
           if (next) {
             preferences.scope = next.kind;
@@ -630,12 +683,8 @@
           editing = undefined;
           resetPosition();
         }}
-      >
-        {#each scopes as option (option.kind)}<option value={option.kind}>
-            {scopeTitle(option)}
-          </option>{/each}
-      </select>
-    </label>
+      />
+    </div>
     <div class="control">
       <span class="mode">
         {preferences.aliasProfile
@@ -676,9 +725,21 @@
       {/each}
       <MenuButton
         label={t("search.filters.add")}
+        variant="ghost"
         items={visibleConditions.map((key) => ({
           id: key,
           label: t(`search.filters.${key}`),
+          // Hai nhóm của B5: điều kiện của Bản thảo, rồi điều kiện của Hồ sơ Wiki.
+          heading:
+            key === "source"
+              ? t("search.source.drafts")
+              : key === "wiki_type"
+                ? t("search.source.wiki")
+                : undefined,
+          detail:
+            key === "wiki_type"
+              ? t("search.filters.wiki_type_detail")
+              : options[key].map(({ label }) => label).join(", "),
           disabled: key in preferences.filters,
           shortcut:
             key in preferences.filters ? t("search.filters.added") : undefined,
@@ -711,6 +772,7 @@
             value,
             label: t(`search.unit.${value}`),
           }))}
+          variant="joined"
           onchange={(value: Unit) => {
             preferences.unit = value;
             resetPosition();
@@ -726,23 +788,9 @@
             value,
             label: t(`search.sort.${value}`),
           }))}
+          variant="joined"
           onchange={(value: Sort) => {
             preferences.sort = value;
-            resetPosition();
-          }}
-        />
-      </div>
-      <div class="control">
-        <span>{t("search.size")}</span>
-        <SegmentedControl
-          label={t("search.size")}
-          value={String(size)}
-          options={PAGE_SIZES.map((value) => ({
-            value: String(value),
-            label: String(value),
-          }))}
-          onchange={(value) => {
-            preferences.size = Number(value);
             resetPosition();
           }}
         />
@@ -831,16 +879,11 @@
         </dl>
         {#if data || wiki.length || !searchesDrafts}
           <p class="counts">
-            {#if data}<strong>
-                {t(
-                  !chapterCounts
-                    ? "search.results.counts_drafts"
-                    : data.counts.drafts_matched
-                      ? "search.results.counts_with_drafts"
-                      : "search.results.counts",
-                  { ...data.counts },
-                )}
-              </strong>{/if}
+            {#if data}<span>
+                {#each countParts(data) as part, index (index)}{#if index % 2}<strong>
+                      {part}
+                    </strong>{:else}{part}{/if}{/each}
+              </span>{/if}
             {#if wantsWiki && !storyId}
               <span>
                 {t("search.results.wiki_not_applicable", {
@@ -859,29 +902,68 @@
             0,
             density.findIndex(({ key }) => key === selected?.key),
           )}
+          {@const viewed = density.find(({ key }) => key === selected?.key)}
           <div class="density" data-search-density>
-            <span>{t("search.results.density")}</span>
-            <div class="bars">
-              {#each density as chapter, index (chapter.key)}
-                <button
-                  type="button"
-                  class="density-bar"
-                  style:--share={chapter.hits.length / maxDensity}
-                  aria-label={t("search.results.density_chapter", {
-                    chapter: chapter.title,
-                    count: chapter.hits.length,
-                  })}
-                  title={t("search.results.density_chapter", {
-                    chapter: chapter.title,
-                    count: chapter.hits.length,
-                  })}
-                  tabindex={index === current ? 0 : -1}
-                  aria-pressed={selected?.key === chapter.key}
-                  onkeydown={(event) => densityKey(event, index)}
-                  onclick={() => showChapter(chapter.key)}
-                ></button>
+            <p class="density-head">
+              {#if storyTitle}<strong title={storyTitle}>
+                  {storyTitle}
+                </strong>{/if}
+              <span>
+                {[
+                  t("search.results.density"),
+                  ...(data
+                    ? [
+                        t("search.results.density_matched", {
+                          matched: data.counts.chapters_matched,
+                          total: data.counts.chapters_in_scope,
+                        }),
+                      ]
+                    : []),
+                  ...(complete
+                    ? [t("search.results.density_most", { count: maxDensity })]
+                    : []),
+                ].join(" · ")}
+              </span>
+            </p>
+            <div class="strip" data-density-strip>
+              {#each densityGroups as volume (volume.start)}
+                {@const title = volume.title || t("search.results.no_volume")}
+                <div
+                  class="density-volume"
+                  style:flex-grow={volume.chapters.length}
+                >
+                  <div class="bars">
+                    {#each volume.chapters as chapter, offset (chapter.key)}
+                      {@const index = volume.start + offset}
+                      <button
+                        type="button"
+                        class="density-bar"
+                        style:--share={chapter.hits.length / maxDensity}
+                        aria-label={t("search.results.density_chapter", {
+                          chapter: chapter.title,
+                          count: chapter.hits.length,
+                        })}
+                        title={t("search.results.density_chapter", {
+                          chapter: chapter.title,
+                          count: chapter.hits.length,
+                        })}
+                        tabindex={index === current ? 0 : -1}
+                        aria-pressed={selected?.key === chapter.key}
+                        onkeydown={(event) => densityKey(event, index)}
+                        onclick={() => showChapter(chapter.key)}
+                      ></button>
+                    {/each}
+                  </div>
+                  <span class="volume-label" {title}>{title}</span>
+                </div>
               {/each}
             </div>
+            <!-- Dòng luôn có chỗ, để danh sách không nhảy khi chuyển sang hồ sơ hay Quyển. -->
+            <p class="viewed" title={viewed?.title}>
+              {viewed
+                ? t("search.results.density_current", { chapter: viewed.title })
+                : ""}
+            </p>
           </div>
         {/if}
         <section
@@ -898,6 +980,8 @@
               {segment}
               groupByVolume={unit === "chapter" && sort === "story"}
               {chapterCounts}
+              segments={data?.counts.segments}
+              {volumeTotals}
               onselect={select}
               onchapter={showChapter}
               {typeTitle}
@@ -925,18 +1009,40 @@
             </div>
           {/if}
         </section>
-        {#if pages > 1}
-          <Pagination
-            label={t("search.results.pagination")}
-            summary={t("search.results.page_range", {
-              first: (currentPage - 1) * size + 1,
-              last: Math.min(currentPage * size, pageRows.length),
-              total: pageRows.length,
-            })}
-            page={currentPage}
-            {pages}
-            onchange={goToPage}
-          />
+        {#if pages > 1 || (advanced && pageRows.length > PAGE_SIZES[0])}
+          <div class="pager">
+            {#if pages > 1}
+              <Pagination
+                label={t("search.results.pagination")}
+                summary={t("search.results.page_range", {
+                  first: (currentPage - 1) * size + 1,
+                  last: Math.min(currentPage * size, pageRows.length),
+                  total: pageRows.length,
+                })}
+                page={currentPage}
+                {pages}
+                onchange={goToPage}
+              />
+            {/if}
+            {#if advanced}
+              <div class="control size">
+                <span>{t("search.size")}</span>
+                <SegmentedControl
+                  label={t("search.size")}
+                  value={String(size)}
+                  options={PAGE_SIZES.map((value) => ({
+                    value: String(value),
+                    label: String(value),
+                  }))}
+                  variant="joined"
+                  onchange={(value) => {
+                    preferences.size = Number(value);
+                    resetPosition();
+                  }}
+                />
+              </div>
+            {/if}
+          </div>
         {/if}
       </div>
       <SearchPreview
@@ -944,6 +1050,7 @@
         row={selected}
         {segment}
         {chapterCounts}
+        {storyTitle}
         onsegment={stepSegment}
         onresult={stepResult}
         onmentions={useAliases}
@@ -960,21 +1067,23 @@
         scope: scope ? scopeTitle(scope) : t("search.title"),
       })}
     </span>
-    <span>{t(`search.index.${indexState}`)}</span>
+    <span class="index-state" data-state={indexState}>
+      <i aria-hidden="true"></i>{t(`search.index.${indexState}`)}
+    </span>
   </footer>
 </section>
 
 <style>
   .search-page {
     --search-gap: calc(var(--space-4) + var(--space-1) / 2);
+    --search-inset: calc(var(--space-5) + var(--space-1));
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
     min-inline-size: 0;
     block-size: calc(100dvh - var(--frame-height));
     overflow: auto;
-    padding: calc(var(--space-4) + var(--space-1))
-      calc(var(--space-5) + var(--space-1)) 0;
+    padding: calc(var(--space-4) + var(--space-1)) var(--search-inset) 0;
     color: var(--color-text);
     font-family: var(--font-ui);
     font-size: var(--font-size-body);
@@ -1020,11 +1129,12 @@
     inline-size: 100%;
     block-size: calc(var(--space-6) + var(--space-3) + var(--space-1) / 2);
     padding: 0 var(--space-7) 0 calc(var(--space-6) + var(--space-3));
-    border: var(--selected-ring-width) solid var(--color-line);
-    border-radius: var(--radius-panel);
+    border: var(--selected-ring-width) solid var(--color-control-line);
+    border-radius: var(--space-3);
     background: var(--color-paper);
     color: var(--color-text);
     font: inherit;
+    font-size: calc(var(--font-size-body) + var(--space-1) / 2);
   }
   .query input::-webkit-search-cancel-button {
     display: none;
@@ -1049,9 +1159,37 @@
   .mode {
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-pill);
-    background: var(--color-selected);
-    color: var(--color-text);
+    background: var(--color-chip);
+    color: var(--color-accent);
     font-weight: var(--font-weight-strong);
+  }
+  .mode {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: calc(var(--control-height) - var(--space-1));
+  }
+  .query input:focus-visible,
+  .clear:focus-visible,
+  .link:focus-visible,
+  .back:focus-visible,
+  .density-bar:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+  .back {
+    min-block-size: var(--control-height);
+    padding-inline: var(--space-3);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    font-size: var(--font-size-secondary);
+    cursor: pointer;
+  }
+  .back:hover {
+    background: var(--color-selected);
   }
   .clear {
     position: absolute;
@@ -1075,17 +1213,7 @@
   }
   .control {
     min-inline-size: 0;
-  }
-  select {
-    min-inline-size: 0;
     max-inline-size: 100%;
-    min-block-size: var(--control-height);
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-control);
-    padding-inline: var(--space-2);
-    background: var(--color-paper);
-    color: var(--color-text);
-    font: inherit;
   }
   .link {
     min-block-size: var(--space-5);
@@ -1109,13 +1237,22 @@
     border-radius: var(--radius-pill);
     background: var(--color-paper);
   }
-  .index i {
+  .index-state {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .index i,
+  .index-state i {
+    box-sizing: border-box;
+    flex: none;
     inline-size: var(--space-2);
     block-size: var(--space-2);
     border: var(--border-width) solid var(--color-accent);
     border-radius: var(--radius-pill);
   }
-  .index[data-state="ready"] i {
+  .index[data-state="ready"] i,
+  .index-state[data-state="ready"] i {
     background: var(--color-accent);
   }
   .filters,
@@ -1179,6 +1316,10 @@
     display: inline;
     margin: 0;
   }
+  .counts strong {
+    color: var(--color-text);
+    font-weight: var(--font-weight-strong);
+  }
   .counts {
     display: flex;
     flex-wrap: wrap;
@@ -1196,6 +1337,42 @@
     background: var(--color-paper);
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
+  }
+  .density-head,
+  .viewed {
+    margin: 0;
+  }
+  .density-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-2);
+  }
+  .density-head strong {
+    color: var(--color-text-soft);
+    font-weight: var(--font-weight-strong);
+  }
+  .density-head strong,
+  .volume-label,
+  .viewed {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .viewed {
+    min-block-size: var(--line-height-label);
+    line-height: var(--line-height-label);
+    color: var(--color-text-soft);
+  }
+  .strip {
+    display: flex;
+    gap: var(--space-1);
+  }
+  .density-volume {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+  .volume-label {
+    display: block;
   }
   .bars {
     display: flex;
@@ -1220,10 +1397,39 @@
     block-size: max(var(--space-1), calc(var(--share) * 100%));
     border-radius: var(--space-1) var(--space-1) 0 0;
     background: var(--color-accent);
+    opacity: 0.55;
   }
   .density-bar:hover::after,
   .density-bar[aria-pressed="true"]::after {
-    background: var(--color-warm);
+    opacity: 1;
+  }
+  .density-bar[aria-pressed="true"]::after {
+    background: var(--color-find-current);
+  }
+  @media (forced-colors: active) {
+    .density-bar::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+      opacity: 1;
+    }
+    .density-bar[aria-pressed="true"]::after {
+      background: Highlight;
+    }
+  }
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: flex-end;
+    gap: var(--space-1) var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+  }
+  .pager > :global(nav) {
+    flex: 1;
+  }
+  .size {
+    padding-block-start: var(--space-2);
   }
   .results {
     flex: 1;
@@ -1235,7 +1441,7 @@
   .empty,
   .no-hits {
     box-sizing: border-box;
-    border: var(--border-width) dashed var(--color-line);
+    border: var(--border-width) dashed var(--color-control-line);
     border-radius: var(--radius-panel);
     color: var(--color-text-muted);
     overflow-wrap: anywhere;
@@ -1279,9 +1485,15 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: center;
     gap: var(--space-1) var(--space-2);
-    padding-block: var(--space-1);
+    box-sizing: border-box;
+    min-block-size: var(--status-bar-height);
+    margin-inline: calc(-1 * var(--search-inset));
+    padding: var(--space-1) var(--space-3);
     border-block-start: var(--border-width) solid var(--color-line);
+    background: var(--color-bg-side);
+    overflow-wrap: anywhere;
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
   }
@@ -1290,7 +1502,7 @@
     .search-page {
       block-size: auto;
       min-block-size: calc(100dvh - var(--frame-height));
-      padding-inline: var(--space-3);
+      --search-inset: var(--space-3);
     }
     .grid {
       grid-template-columns: minmax(0, 1fr);

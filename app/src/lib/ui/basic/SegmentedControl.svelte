@@ -5,12 +5,25 @@
     options: readonly { value: Value; label: string; disabled?: boolean }[];
     value: Value;
     onchange: (value: Value) => void;
+    // `joined`: các đoạn liền nhau, có vạch ngăn, đoạn đang chọn tô kín (A0 `.seg`, phiếu P-E13).
+    variant?: "rounded" | "joined";
   }
-  let { label, options, value, onchange }: Props = $props();
+  let {
+    label,
+    options,
+    value,
+    onchange,
+    variant = "rounded",
+  }: Props = $props();
   const name = $props.id();
 </script>
 
-<div class="segments" role="radiogroup" aria-label={label}>
+<div
+  class="segments"
+  class:joined={variant === "joined"}
+  role="radiogroup"
+  aria-label={label}
+>
   {#each options as option (option.value)}
     <label class:unavailable={option.disabled}>
       <input
@@ -69,6 +82,33 @@
   input:focus-visible + span {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: calc(-1 * var(--focus-ring-width));
+  }
+  .joined {
+    border-color: var(--color-control-line);
+  }
+  .joined label + label {
+    border-inline-start: var(--border-width) solid var(--color-line);
+  }
+  .joined span {
+    min-block-size: calc(var(--control-height) - 2 * var(--border-width));
+    padding-inline: var(--space-3);
+    border-radius: 0;
+  }
+  .joined label:first-child span {
+    border-start-start-radius: calc(
+      var(--radius-control) - var(--border-width)
+    );
+    border-end-start-radius: calc(var(--radius-control) - var(--border-width));
+  }
+  .joined label:last-child span {
+    border-start-end-radius: calc(var(--radius-control) - var(--border-width));
+    border-end-end-radius: calc(var(--radius-control) - var(--border-width));
+  }
+  /* Đoạn đang chọn tô cùng màu với vòng focus, nên vòng nằm ngoài đoạn và đè lên đoạn bên cạnh. */
+  .joined input:focus-visible + span {
+    position: relative;
+    z-index: 1;
+    outline-offset: var(--focus-ring-width);
   }
   @media (forced-colors: active) {
     input:checked + span {
