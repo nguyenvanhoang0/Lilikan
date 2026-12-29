@@ -89,6 +89,13 @@ impl WikiProvider<Transaction<'_>> for Story {
     ) -> Result<Vec<IdeaAdoption>, AppError> {
         unreachable!()
     }
+    fn attribute_definitions(
+        &self,
+        _: &Transaction,
+        _: AttributeDefinitionsRequest,
+    ) -> Result<AttributeDefinitionsResult, AppError> {
+        unreachable!()
+    }
 }
 
 impl TimelineProvider<Transaction<'_>> for Story {

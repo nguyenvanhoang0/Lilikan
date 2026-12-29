@@ -43,6 +43,14 @@ fn id(row: &Value, key: &str) -> Uuid {
     serde_json::from_value(row[key].clone()).unwrap()
 }
 impl RestoreCodec for Wire {
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        _: &Value,
+        _: &[Value],
+    ) -> Result<crate::foundation::n1_vault::package::IncomingSupport, AppError> {
+        Ok(crate::foundation::n1_vault::package::IncomingSupport::Allowed)
+    }
     fn name(&self) -> &str {
         "wiki"
     }
