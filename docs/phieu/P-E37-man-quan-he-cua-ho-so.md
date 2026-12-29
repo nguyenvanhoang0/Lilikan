@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 11. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169) 29/12. TL sửa theo mô phỏng [#1188](https://github.com/nguyenvanhoang0/Lilikan/pull/1188) 29/12.
 
-- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1188 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1188 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp) ([P-D08](P-D08-du-lieu-mau-the-gioi-dot-4.md) đã gộp #1152); **Mở khóa** [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md), [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
@@ -51,16 +51,16 @@ Mở hồ sơ Hạnh › Quan hệ. Ở «Mọi lúc»: năm quan hệ, mỗi d�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Hai ca lỗi: hộp ở lại, điều đã nhập còn nguyên. Gỡ «kính trọng» mà không gỡ kèm «nghi ngờ»: phía kia còn. Mở hồ sơ Đèn bão, thêm «đang giữ»: đúng đầu.
-- [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
-- [ ] 300 quan hệ: kéo, phóng không giật thấy rõ.
-- [ ] Không cuộn ngang trang ở 1.100 px.
+- [x] Hai ca lỗi: hộp ở lại, điều đã nhập còn nguyên. Gỡ «kính trọng» mà không gỡ kèm «nghi ngờ»: phía kia còn. Mở hồ sơ Đèn bão, thêm «đang giữ»: đúng đầu.
+- [x] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
+- [x] 300 quan hệ: kéo, phóng không giật thấy rõ.
+- [x] Không cuộn ngang trang ở 1.100 px.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
@@ -70,4 +70,27 @@ Lệnh thật ([P-E38](P-E38-noi-man-quan-he.md)); mạng quan hệ toàn Truy�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9. Đọc thêm `m03_rel/direct/graph.rs` 140–205: quan hệ không có khoảng là luôn có, nên ô «Từ» để trống ghi «luôn có».
+- **Đã xong:** tab `relations`, xem ở `#/p/relations?id=<id hồ sơ>`. P-E38 thay `sample.ts`, `sample-types.ts` và `RelationsSample.svelte`; `RelationsTab.svelte` nhận mọi thứ qua props (`oncheck`, `onadd`, `onspans`, `onremove`, `onrestore`, `onrestoretype`). P-E64 thêm cách xem vào `VIEWS`.
+- **Mẫu:** Hạnh có đúng năm quan hệ; «Hạnh nghi ngờ Ông Sáu» đang Lưu trữ nên nằm sẵn ở «Quan hệ đã gỡ». Hai cảnh đầu gắn vào Chương thứ nhất, hai cảnh sau vào Chương thứ hai, chỉ trong `sample.ts`.
+- **Kiểm:** 9 ca Node, 16 ca Playwright. Màn mới nên mọi ca đỏ trên mã cũ vì chưa có màn; để chắc từng ca bắt đúng lỗi, đã cài 9 lỗi vào mã, lỗi nào cũng làm ca của nó đỏ. Hai lỗi tự tìm ra (tên hồ sơ che nhãn cạnh, hộp còn mở khi đổi tình huống) có ca đỏ trước khi sửa. Dùng Chromium cài sẵn trên máy, không phải bản của gói; CI chạy đúng bản.
+- **Còn mở:** P-E38, P-E64. Người kiểm xem hình trên Windows.
+- **Tiêu hao:** 1 phiên, vượt mốc 150k token (không đo được số chính xác).
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Cột Nâng cao, nút chuyển mức, góc nhìn | có | không vẽ | phiếu chốt |
+| Trục năm, chip Mốc | trục và nút lùi, tới | dropdown Mốc: Mọi lúc, Chương, cảnh | trục năm chờ Lịch |
+| Danh sách | chỉ ở khung phải | thêm cách xem Danh sách; ở Mạng vẫn có khung phải | phiếu đòi dạng danh sách |
+| Thêm quan hệ | biểu mẫu trong khung phải | hộp riêng | phiếu gọi là hộp; dùng chung cho hai cách xem |
+| Màu thái độ | mỗi loại một màu | một màu cho mỗi phía, kèm chữ | chưa có token màu theo loại |
+| Mở nhanh hồ sơ | có | không vẽ | tên ở mỗi dòng đã là liên kết |
+| Tên ở nửa trên sơ đồ | dưới vòng tròn | trên vòng tròn | để không che nhãn cạnh |
+
+**Câu hỏi cho TL**
+
+1. Khoảng có một biên «Chưa rõ»: ở mốc không kết luận được, dòng vẫn hiện kèm «Chưa rõ ở mốc này». Giữ, hay ẩn dòng?
+2. Thái độ ở hộp gỡ mặc định **không** chọn. Đúng ý không?
+3. Thêm trùng cặp đã có: lõi trả `existing` hoặc báo lỗi, bản mẫu chưa chặn vì phiếu chỉ nêu hai ca lỗi. Để P-E38 xử lý?
