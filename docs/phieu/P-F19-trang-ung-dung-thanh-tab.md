@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Tìm kiếm, Cài đặt.
-- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-F10](P-F10-tab-va-khung-noi-ro-trang-thai.md) theo mô phỏng [#1267](https://github.com/nguyenvanhoang0/Lilikan/pull/1267): kiểu `embedded` sẵn có không phủ màn Cài đặt thật. Nguồn: A1.2 #99. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 7.
+- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-F10](P-F10-tab-va-khung-noi-ro-trang-thai.md) theo mô phỏng [#1267](https://github.com/nguyenvanhoang0/Lilikan/pull/1267): kiểu `embedded` sẵn có không phủ màn Cài đặt thật. Nguồn: A1.2 #99. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 7. Thêm ca 4b theo mô phỏng [#1321](https://github.com/nguyenvanhoang0/Lilikan/pull/1321).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F10](P-F10-tab-va-khung-noi-ro-trang-thai.md), [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md); **Mở khóa** —
@@ -32,6 +32,7 @@
 | 2 | Mở lại Tìm kiếm khi đã có tab đó | tới tab đó; mỗi trang nhiều nhất một tab |
 | 3 | Đóng tab Tìm kiếm rồi mở lại | câu tìm và kết quả còn như khi rời trang nay |
 | 4 | Đổi chủ đề trong tab Cài đặt | thấy ngay ở tab viết |
+| 4b | Đổi phông, cỡ chữ trong tab Cài đặt khi Chương đang mở | đổi ngay, con trỏ và Hoàn tác còn nguyên |
 | 5 | Việc sao lưu đang chạy mà đóng tab Cài đặt | thẻ việc không mất |
 | 6 | Kho chỉ đọc | đọc được, nút ghi mờ kèm lý do |
 
