@@ -378,37 +378,70 @@ pub fn list_profiles(
     conn: &Connection,
     request: ProfilesListRequest,
 ) -> Result<ProfilePage, AppError> {
-    let limit = request.limit.unwrap_or(DEFAULT_LIST_LIMIT);
+    list_in_scopes(
+        conn,
+        Some(request.scope_id),
+        request.types,
+        request.after,
+        request.limit,
+    )
+}
+
+// Chỉ duyệt theo chủ sở hữu, không nối các lần dùng chung vào tập toàn kho.
+// Cả danh mục lẫn danh sách phải loại cùng một tập Truyện.
+pub(super) const ACTIVE_SCOPES: &str = "SELECT s.scope_id FROM scopes s
+ JOIN objects root ON root.object_id = s.scope_id
+ WHERE root.lifecycle = 'active' AND root.presence = 'present'";
+
+pub(super) fn list_in_scopes(
+    conn: &Connection,
+    scope_id: Option<Uuid>,
+    types: Option<Vec<String>>,
+    after: Option<String>,
+    limit: Option<u32>,
+) -> Result<ProfilePage, AppError> {
+    let limit = limit.unwrap_or(DEFAULT_LIST_LIMIT);
     if !(1..=MAX_LIST_LIMIT).contains(&limit) {
         return Err(invalid("limit"));
     }
     let limit = limit as usize;
-    let after: Option<ProfileSortKey> = request
-        .after
+    let after: Option<ProfileSortKey> = after
         .as_deref()
         .map(|after| serde_json::from_str(after).map_err(|_| invalid("after")))
         .transpose()?;
-    let types = request
-        .types
+    let types = types
         .filter(|types| !types.is_empty())
         .map(|types| serde_json::json!(types).to_string());
 
     // Tính khóa bỏ dấu bằng cùng bộ phân tích với tìm tên, trên số hồ sơ trong phạm vi.
-    let mut query = conn.prepare(
-            &format!("{VISIBLE} SELECT p.profile_id, p.title
-             FROM wiki_profiles p JOIN objects o ON o.object_id = p.profile_id
-             WHERE (o.owner_scope_id = ?1 OR o.object_id IN shared) AND o.lifecycle = 'active' AND o.presence = 'present'
+    let visibility = if scope_id.is_some() {
+        format!(
+            "{VISIBLE} SELECT p.profile_id, p.title FROM wiki_profiles p
+          JOIN objects o ON o.object_id = p.profile_id
+          WHERE (o.owner_scope_id = ?1 OR o.object_id IN shared)"
+        )
+    } else {
+        format!(
+            "SELECT p.profile_id, p.title FROM wiki_profiles p
+          JOIN objects o ON o.object_id = p.profile_id
+          WHERE o.owner_scope_id IN ({ACTIVE_SCOPES})"
+        )
+    };
+    let mut query = conn.prepare(&format!("{visibility} AND o.lifecycle = 'active' AND o.presence = 'present'
                AND NOT EXISTS (SELECT 1 FROM wiki_redirects r WHERE r.from_profile_id = p.profile_id)
                AND (?2 IS NULL OR EXISTS (
                  SELECT 1 FROM wiki_profile_types t JOIN json_each(?2) f ON f.value = t.type_code
                  WHERE t.profile_id = p.profile_id
                ))"),
         )?;
-    let rows = query.query_map(params![request.scope_id.as_bytes(), types], |row| {
-        let id = Uuid::from_bytes(row.get(0)?);
-        let title = row.get::<_, String>(1)?;
-        Ok((fold_accents(&title), title, id))
-    })?;
+    let rows = query.query_map(
+        params![scope_id.as_ref().map(Uuid::as_bytes), types],
+        |row| {
+            let id = Uuid::from_bytes(row.get(0)?);
+            let title = row.get::<_, String>(1)?;
+            Ok((fold_accents(&title), title, id))
+        },
+    )?;
     let mut keys = rows.collect::<Result<Vec<_>, _>>()?;
     if let Some(after) = after {
         keys.retain(|key| key > &after);

@@ -6,6 +6,14 @@ import type { WikiOtherName } from "./WikiOtherName";
  */
 export type WikiProfileListItem = { 
 /**
+ * Phạm vi sở hữu.
+ */
+scope_id: string, 
+/**
+ * Tên Truyện, trống khi Dùng chung.
+ */
+story_title: string | null, 
+/**
  * ID của mục.
  */
 id: string, 

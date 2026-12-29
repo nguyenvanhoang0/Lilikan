@@ -97,7 +97,7 @@ fn text(value: &str) -> AttributeValue {
 
 fn request(scope_id: Uuid) -> WikiProfileListReq {
     WikiProfileListReq {
-        scope_id,
+        scope_id: Some(scope_id),
         types: None,
         after: None,
         limit: None,
@@ -188,6 +188,7 @@ fn list_and_page_carry_everything_the_author_sees() {
     assert_eq!(
         row(&vault, STORY, ELDER),
         json!({
+            "scope_id": STORY,"story_title":"Mùa gió chướng",
             "id": ELDER, "title": "Ông Sáu bến cũ", "types": ["character"],
             "summary": "Người lái đò ở Bến Gió", "updated_utc_ms": 40, "shared": false,
             "other_names": [
@@ -197,6 +198,10 @@ fn list_and_page_carry_everything_the_author_sees() {
         })
     );
     let profile = get(&vault, FERRYMAN);
+    assert_eq!(
+        profile["other_names"],
+        row(&vault, STORY, ELDER)["other_names"]
+    );
     assert_eq!(profile["id"], json!(ELDER));
     assert_eq!(
         profile["redirected_from"],
@@ -676,11 +681,15 @@ fn large_page_does_not_query_per_profile() {
 
 #[test]
 fn page_is_readable_while_wiki_is_off() {
-    // Nghiệm thu P-M73, Bất biến 8: danh sách lỗi như cũ, một hồ sơ vẫn đọc được.
+    // Nghiệm thu P-M73, Bất biến 8: cả danh sách và hồ sơ vẫn đọc được (P-B47).
     let (_directory, vault) = vault();
     set_wiki_level(&vault, ScopeTarget::Story(StoryId(STORY)), ModuleLevel::Off);
-    let error = wiki_profile_list(&vault, request(STORY)).err().unwrap();
-    assert_eq!(error.code, "contract.provider_off");
+    assert!(
+        !wiki_profile_list(&vault, request(STORY))
+            .unwrap()
+            .items
+            .is_empty()
+    );
     let profile = get(&vault, HANH);
     assert_eq!(profile["suggestions"], json!([]));
     assert_eq!(
@@ -848,5 +857,103 @@ fn m77_two_sources_share_one_alias() {
             {"text": "B", "merged": true}, {"text": "Sáu lái đò", "merged": true},
             {"text": "Tư Đò", "merged": true}
         ])
+    );
+}
+
+// Nghiệm thu P-B47: một khóa toàn kho, hồ sơ dùng chung đúng cuối trang đầu.
+#[test]
+fn shared_at_page_boundary_and_active_catalog() {
+    let (directory, vault) = vault();
+    let conn = directory.workspace();
+    let second = Uuid::new_v4();
+    conn.execute_batch("BEGIN").unwrap();
+    conn.execute("INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms) VALUES(?1,'story','n2',?1,1,1)",[second.as_bytes()]).unwrap();
+    conn.execute(
+        "INSERT INTO scopes VALUES(?1,'story',1)",
+        [second.as_bytes()],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO stories(story_id,title,created_utc_ms,updated_utc_ms) VALUES(?1,'Hai',1,1)",
+        [second.as_bytes()],
+    )
+    .unwrap();
+    conn.execute_batch("COMMIT").unwrap();
+    set_wiki_level(
+        &vault,
+        ScopeTarget::Story(StoryId(second)),
+        ModuleLevel::Basic,
+    );
+    create(&vault, LIBRARY, ELDER, "A");
+    for scope in [STORY, second] {
+        reference_profile(&vault, scope, ELDER, 11).unwrap();
+    }
+    create(&vault, second, FERRYMAN, "Á");
+    conn.execute("DELETE FROM wiki_type_catalog", []).unwrap();
+    conn.execute("INSERT INTO wiki_type_catalog(scope_id,type_code,name,builtin,hidden) VALUES(?1,'place','Ẩn',1,1),(?1,'wind','Gió',0,1),(?2,'wind','Khác',0,0),(?2,'rain','Mưa',0,0)",params![STORY.as_bytes(),second.as_bytes()]).unwrap();
+    let page = |after: Option<String>| {
+        wiki_profile_list(
+            &vault,
+            serde_json::from_value(json!({"limit":1,"after":after})).unwrap(),
+        )
+        .unwrap()
+    };
+    let first = page(None);
+    assert_eq!(first.items[0].id, ELDER);
+    let types = json!(first.types);
+    assert_eq!(
+        find(&types, "code", "place"),
+        json!({"code":"place","name":"Địa điểm","hidden":false,"builtin":true})
+    );
+    let wind = find(&types, "code", "wind");
+    assert_eq!(wind["hidden"], false);
+    assert_eq!(wind["name"], if STORY < second { "Gió" } else { "Khác" });
+    let mut next = first.next;
+    let mut ids = vec![ELDER];
+    while next.is_some() {
+        let p = page(next);
+        assert!(p.types.is_none());
+        assert!(!ids.contains(&p.items[0].id));
+        ids.push(p.items[0].id);
+        next = p.next;
+    }
+    assert_eq!(ids[1], FERRYMAN);
+    assert!(ids.contains(&HANH) && ids.contains(&PLACE) && ids.contains(&OTHER_PROFILE));
+    conn.execute(
+        "INSERT INTO archive_ops VALUES(?1,'archive',?1,NULL,NULL,1,1)",
+        [second.as_bytes()],
+    )
+    .unwrap();
+    conn.execute(
+        "UPDATE objects SET lifecycle='archived',archive_op_id=?1 WHERE object_id=?1",
+        [second.as_bytes()],
+    )
+    .unwrap();
+    for target in [
+        ScopeTarget::Library(super::LibraryId(LIBRARY)),
+        ScopeTarget::Story(StoryId(STORY)),
+    ] {
+        set_wiki_level(&vault, target, ModuleLevel::Off);
+    }
+    assert!(
+        !list(&vault, LIBRARY)["items"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    let all = json!(wiki_profile_list(&vault, serde_json::from_value(json!({})).unwrap()).unwrap());
+    assert_eq!(find(&all["types"], "code", "rain"), Value::Null);
+    assert_eq!(find(&all["types"], "code", "wind")["hidden"], true);
+    assert_eq!(
+        find(&all["items"], "id", &FERRYMAN.to_string()),
+        Value::Null
+    );
+    assert_eq!(
+        find(&all["items"], "id", &ELDER.to_string())["scope_id"],
+        json!(LIBRARY)
+    );
+    assert_eq!(
+        find(&all["items"], "id", &HANH.to_string())["story_title"],
+        "Mùa gió chướng"
     );
 }

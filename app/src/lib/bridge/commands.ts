@@ -6,6 +6,8 @@ import {
   cfgDiagMark,
   cfgIncidentGet,
   cfgScopeGet,
+  wikiProfileGet,
+  wikiProfileList,
   edDocCreate,
   edDocOpen,
   edDocRename,
@@ -160,6 +162,8 @@ export interface WritingCommands {
   readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
   readonly cfgScopeGet: typeof cfgScopeGet;
+  readonly wikiProfileGet: typeof wikiProfileGet;
+  readonly wikiProfileList: typeof wikiProfileList;
 }
 
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
@@ -238,4 +242,6 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgIncidentGet,
   cfgActivityMark,
   cfgScopeGet,
+  wikiProfileGet,
+  wikiProfileList,
 };

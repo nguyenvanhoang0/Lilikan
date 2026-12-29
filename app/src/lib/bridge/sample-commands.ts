@@ -61,6 +61,8 @@ import { reviewPage } from "./sample-review";
 import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
+import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
+import { sampleWiki } from "./sample-wiki";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
@@ -107,6 +109,7 @@ interface SampleState {
   timelineBook?: TimelineBook;
   goals?: JourGoal[];
   goalPins?: string[];
+  wiki?: WikiProfileGetRes[];
   reviews?: LibReviewItem[];
   milestones?: JourMilestone[];
   pins?: string[];
@@ -499,6 +502,11 @@ export function sampleCommands(
       ? seedState(options.empty, options.chapters)
       : (JSON.parse(stored) as SampleState);
 
+  const wiki = sampleWiki(
+    state.wiki,
+    state.stories.map(({ story }) => story),
+    options.empty,
+  );
   const images = (state.images ??= seedImages(options.images?.count ?? 0));
 
   // Bìa phải là ảnh có trong kho, như ràng buộc ở lõi.
@@ -1606,6 +1614,9 @@ export function sampleCommands(
     // Bản mẫu không có nhật ký: nhận dấu rồi bỏ (P-B14).
     cfgActivityMark: (req) => once(req.op_id, () => ({ accepted: true })),
     // Bản mẫu trả cấu hình hiệu lực theo mặc định `mix` của danh mục (P-C26).
+    wikiProfileList: (req) => libraryRead(() => wiki.list(req)),
+    wikiProfileGet: ({ profile_id }) =>
+      libraryRead(() => wiki.get(profile_id) ?? fail("notfound.object")),
     cfgScopeGet: (req) =>
       libraryRead(() => {
         if (req.target.kind === "library") {
