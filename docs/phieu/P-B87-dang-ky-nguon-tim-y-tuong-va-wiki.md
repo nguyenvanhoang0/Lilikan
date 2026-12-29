@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** `src-tauri/src/backup.rs`, worker chỉ mục của [P-B54](P-B54-vong-doi-worker-tim-kiem.md) (#484), [P-B41](P-B41-lenh-tauri-y-tuong.md), [P-B42](P-B42-lenh-tauri-wiki.md), màn Tìm kiếm ([P-B29](P-B29-noi-man-tim-lenh-that.md)).
 - **Bản sửa của** Không có. Câu hỏi 1 của mô phỏng P-B41 (#585), chủ dự án đồng ý mở phiếu 22/12 20:03. Hai bộ chiếu `IdeaSearchProjector`, `WikiSearchProjector` đã có ở lõi nhưng app chỉ chốt sổ mặc định, vốn chỉ có bản văn. Sửa 23/12 (TL) theo mô phỏng #700, chủ dự án đồng ý 22:07: ai đánh thức worker, phạm vi N5, ca 4 đủ lớn; cả báo cáo định kì 16:30. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 2; câu 1 của [P-K07](P-K07-bai-viet-cua-muc-wiki.md) (TL 29/12). Phạm vi rộng thêm nên cần mô phỏng vòng 2. TL sửa theo mô phỏng [#1217](https://github.com/nguyenvanhoang0/Lilikan/pull/1217) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1217 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B54](P-B54-vong-doi-worker-tim-kiem.md) ([P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp); **Mở khóa** ca tìm của [P-B46](P-B46-noi-trang-y-tuong.md)
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1217 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp) ([P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã gộp #484); **Mở khóa** ca tìm của [P-B46](P-B46-noi-trang-y-tuong.md)
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `src-tauri/src/backup.rs` | dòng 30–151 | 30–151 | 375 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 28–70 | 28–70 | 166 |
-| 3 | `crates/lilikan-core/src/foundation/n5_search/projectors.rs` | dòng 74–110 | 74–110 | 123 |
+| 3 | `crates/lilikan-core/src/foundation/n5_search/projectors.rs` | dòng 78–114 | 78–114 | 123 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 192–300 | 192–300 | 394 |
 | 5 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 165–225 | 165–225 | 207 |
 | 6 | `app/src/lib/bridge/tauri-search.ts` | dòng 16–40 | 16–40 | 66 |
@@ -27,7 +27,7 @@
 | 12 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 210–250 | 210–250 | 102 |
 | 13 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 410–454 | 410–454 | 203 |
 | 14 | `docs/phat-trien/sqlite/index/0001_n5_tim_kiem.sql` | dòng 1–40 | 1–40 | 226 |
-| 15 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 152–215 | 152–215 | 218 |
+| 15 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 152–215 | 152–215 | 219 |
 
 ## Mục tiêu
 

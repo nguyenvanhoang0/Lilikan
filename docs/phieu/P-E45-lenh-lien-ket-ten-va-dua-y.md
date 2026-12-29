@@ -16,7 +16,7 @@
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–41 | 1–41 | 100 |
 | 2 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 62–89 | 62–89 | 570 |
 | 3 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 69–89 | 69–89 | 468 |
-| 4 | `src-tauri/src/state.rs` | dòng 215–222 | 215–222 | 33 |
+| 4 | `src-tauri/src/state.rs` | dòng 267–267 | 267–267 | 2 |
 | 5 | `src-tauri/src/editor.rs` | dòng 213–262 | 213–262 | 223 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 103–112 | 103–112 | 29 |
 | 7 | `crates/lilikan-core/src/modules/m01_idea/mod.rs` | dòng 60–82 | 60–82 | 68 |

@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/app/Navbar.svelte` | dòng 1–150 | 1–150 | 422 |
 | 2 | `app/src/app/Navbar.svelte` | dòng 200–307 | 200–307 | 253 |
-| 3 | `app/src/app/App.svelte` | dòng 364–407 | 364–407 | 241 |
+| 3 | `app/src/app/App.svelte` | dòng 366–409 | 366–409 | 241 |
 | 4 | `app/src/lib/ui/token/tokens.css` | dòng 305–325 | 305–325 | 77 |
 | 5 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 10–40 | 10–40 | 438 |
 | 6 | `app/tests/vault-gate.spec.js` | dòng 389–414 | 389–414 | 102 |
