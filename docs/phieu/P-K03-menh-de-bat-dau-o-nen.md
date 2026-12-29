@@ -96,9 +96,10 @@ Lệnh, giao diện.
 - **Đã đọc:** 12/12. Đọc thêm phần còn lại của `m06_prop/` và `contracts/prop.rs`, vì phiếu đổi kiểu chỗ mà mọi tệp ở đó dùng.
 - **Đã xong:** kiểu `NarrativePlace` (Nền, Chương, cảnh) cho `create_proposition`, `create_turn`, `update_turn`; `set_proposition_start`; migration `0005` dựng lại tám bảng; bảng câu trả lời, `prop.v1` và gói nhận Nền. Bên đọc có cờ `before_story` ở `Proposition`, `Turn`.
 - **Gói:** cờ Nền chỉ ghi khi bật, `codec_version` giữ 1. Gói không có Nền không đổi chữ nào; app cũ gặp gói có Nền thì báo không đọc được.
-- **Kiểm:** clippy, DDL (2457), hợp đồng (750), `tools/check_*` đạt. `cargo test`: ba ca `p_c13_round_*` của N5 đỏ khi chạy bằng root, xanh khi chạy bằng người dùng thường. Không chạy bộ kiểm `app/` vì không đổi tệp nào ở đó.
+- **Kiểm:** clippy, DDL (2457), hợp đồng (750), `tools/check_*` đạt. `cargo test`: ba ca `p_c13_round_*` của N5 đỏ khi chạy bằng root, xanh khi chạy bằng người dùng thường. Bộ kiểm `app/`: xem vòng 1.
 - **Bộ thử cũ:** chỉ đổi cách dựng dữ liệu sang kiểu mới, không đổi kỳ vọng của P-M41, P-M67, P-M70, P-M91. Hai ca nâng cấp (`upgrade`, `closed_before_this_version`) ghi thẳng hàng cũ, vì lệnh hiện hành cần lược đồ hiện hành. Một ca P-M92 lấy `before_story` làm ví dụ mã lạ, đổi sang `after_story`.
 - **Ngoài phạm vi:** `contracts/fixture/tests.rs` (ca P-M92 ở trên), hai từ ở bảng từ `quy-uoc-ma.md`. Bản giả `gia/prop.v1.json` không đổi: mẫu tính từ `du_lieu_mau`, ngoài phạm vi; ca Nền nằm ở `check_prop`.
+- **Sửa vòng 1:** đã lấy `main`. (A) `workspace.json` thêm hai cột mới cho 2 mệnh đề, 4 lượt mẫu; ca `P-D07 round-four tables match the SQLite columns…` đỏ trước, xanh sau. (B) `src-tauri/src/tests/module_hooks.rs` dựng chỗ bằng `NarrativePlace`; sáu lỗi E0560 trước, biên dịch được sau. Cả hai tệp ngoài Phạm vi sửa: chúng dùng cột và kiểu mà phiếu đổi. Thêm hai ca kề bên theo Gợi ý (chỗ đóng ở cảnh; Timeline tắt mà dời cảnh về Nền), xanh ngay vì mã đã đúng.
 - **Còn mở:** [P-E51](P-E51-nen-tren-man-menh-de.md) nối lệnh và màn.
 - **Tiêu hao:** một phiên; không đo được phần trăm hạn mức và ngữ cảnh, ước đã quá mốc 150k token.
 

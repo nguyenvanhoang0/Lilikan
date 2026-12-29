@@ -68,6 +68,9 @@ impl Story {
         assert_eq!((self.started(p), self.rows()), before);
     }
     fn close_in(&self, p: Uuid, chapter_id: ChapterId) {
+        self.close_at(p, chapter_id, None);
+    }
+    fn close_at(&self, p: Uuid, chapter_id: ChapterId, scene_id: Option<Uuid>) {
         close_proposition(
             &self.vault,
             self,
@@ -75,7 +78,7 @@ impl Story {
             p,
             ClosingPlace {
                 chapter_id,
-                scene_id: None,
+                scene_id,
             },
             ClosingKind::LeftOpen,
             ClosingOptions::default(),
@@ -469,6 +472,23 @@ fn scenes_are_compared_by_their_narrative_place() {
     f.move_start(p, scene(f.s20_1), three).unwrap();
 }
 
+// Ca 9, kề bên: Timeline tắt, chỗ mà `get_proposition` trả về dùng được làm `seen` để về Nền.
+#[test]
+fn a_scene_start_moves_before_the_story_while_the_timeline_is_off() {
+    let f = Story::new();
+    let p = f.begun("Ai?", place(Some(f.chapters[0]), Some(f.s20_2)));
+    *f.timeline_off.borrow_mut() = true;
+    let shown = f.get(p).unwrap();
+    f.move_start(p, place(shown.chapter, shown.scene), BeforeStory)
+        .unwrap();
+    assert_eq!(f.started(p), BeforeStory);
+    let shown = f.get(p).unwrap();
+    assert_eq!(
+        (shown.before_story, shown.chapter, shown.scene),
+        (true, None, None)
+    );
+}
+
 #[test]
 fn a_bad_start_writes_nothing() {
     let f = Story::new();
@@ -500,6 +520,18 @@ fn the_start_cannot_pass_the_closing() {
     // Chỗ đóng mất vị trí kể thì không chặn.
     f.chapter_change(1, true);
     f.move_start(p, two, three).unwrap();
+}
+
+// Ca 10, kề bên: chỗ đóng ở cảnh so theo cảnh, không chỉ theo Chương.
+#[test]
+fn the_start_cannot_pass_a_closing_scene_in_its_chapter() {
+    let f = Story::new();
+    let first = f.chapters[0];
+    let p = f.begun("Ai?", Chapter(first));
+    f.close_at(p, first, Some(f.s20_2));
+    f.stays(p, place(Some(first), Some(f.s20_3)), "conflict.state");
+    f.move_start(p, Chapter(first), place(Some(first), Some(f.s20_2)))
+        .unwrap();
 }
 
 // Ca 11.
