@@ -284,7 +284,21 @@ fn moved_to_another_volume_blocks() {
 #[test]
 fn swapped_drafts_block() {
     let f = Volumes::new();
-    create_draft(f.v(), f.context, Some(f.second), "Bản nháp thứ hai");
+    let other = create_draft(f.v(), f.context, Some(f.second), "Bản nháp thứ hai");
+    // Đọc thẳng khóa thứ tự: `lib_draft_list` xếp theo giờ sửa, không theo vị trí.
+    let order = || {
+        f.v()
+            .read(DbFile::Workspace, |db| {
+                Ok(db
+                    .prepare(
+                        "SELECT doc_id FROM doc_placements WHERE volume_id=?1 ORDER BY sort_key",
+                    )?
+                    .query_map([f.second.to_bytes()], |r| r.get(0).map(DocId::from_bytes))?
+                    .collect::<Result<Vec<_>, _>>()?)
+            })
+            .unwrap()
+    };
+    assert_eq!(order(), [f.draft, other]);
     let r = f.restored();
     // Chưa lệnh nào đổi thứ tự bản thảo trong Quyển, nên đưa bản đầu xuống cuối ngay trong kho.
     f.v()
@@ -298,8 +312,7 @@ fn swapped_drafts_block() {
             Ok(())
         })
         .unwrap();
-    let drafts = list_drafts(f.v(), f.context, Some(f.second));
-    assert_eq!(drafts[1].doc_id, f.draft);
+    assert_eq!(order(), [other, f.draft]);
     f.refused(r);
 }
 
