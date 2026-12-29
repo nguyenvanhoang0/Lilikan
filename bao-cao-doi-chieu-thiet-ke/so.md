@@ -119,13 +119,21 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-109 | 🟡 | Cài đặt chung | Cửa sổ thấp: cột nhóm và «Trở lại» cuộn mất theo trang, khác nhóm Dữ liệu | TL nhận: P-F33 |
 | HD-110 | 🟡 | Cài đặt chung | Chữ 16 px, đen tuyền thay vì 13,5–14 px và màu chữ của chủ đề; lề phải và cột phím lệch | TL nhận: P-F33 |
 | HD-111 | 🟡 | Cài đặt chung | Ngôn ngữ, định dạng ngày, múi giờ, chuyển động, kiểu xem Thư viện: chưa phiếu nào nhận | bỏ: V1 chỉ có tiếng Việt, ngày giờ và chuyển động theo Windows; kiểu xem Thư viện để sau P-E73 |
-| HD-112 | 🔴 | Cài đặt › Dữ liệu | Thu gọn thẻ việc nền thì ghi «Đang sao lưu» mãi, kể cả khi lượt đó đã lỗi; P-B26 (e) và hai ca thử đang giữ cách này | mở |
-| HD-113 | 🟠 | Cài đặt › Dữ liệu | Thẻ sao lưu không nêu tên Truyện; thử lại xong thì nhảy sang Truyện khác, trông như chưa được | mở |
-| HD-114 | 🟠 | Cài đặt › Dữ liệu | Kho chỉ đọc: không có dải báo, mọi nút vẫn bấm được; chưa có phiếu | mở |
-| HD-115 | 🟠 | Cài đặt › Dữ liệu | Đọc trạng thái sao lưu lỗi: đóng hộp thì mất cả thẻ và bảng, không có «Thử lại» | mở |
-| HD-116 | 🟠 | Cài đặt › Dữ liệu | Đang đọc: không có dấu đang tải, đọc xong trang nhảy xuống 1.273 px | mở |
-| HD-117 | 🟠 | Cài đặt › Dữ liệu | Bảng liệt kê mọi Truyện, đẩy Nơi lưu, Phục hồi, Xuất xuống cuối; nên sửa thiết kế B4 trước | mở |
-| HD-118 | 🟠 | Cài đặt › Dữ liệu | Cửa sổ 1.100 px: tiêu đề cột của bảng lệch dữ liệu 45 và 83 px | mở |
-| HD-119 | 🟡 | Cài đặt › Dữ liệu | Bấm sao lưu, thử lại, đóng thẻ, phục hồi xong thì focus về `body` | mở |
-| HD-120 | 🟡 | Cài đặt › Dữ liệu | Hoạt động trên máy, Chỉ mục tìm kiếm, Thống kê sử dụng, Mở thư mục kho: chưa phiếu nào nhận; cột trái đã ghi «hoạt động» | mở |
-| HD-121 | 🟡 | Cài đặt › Dữ liệu | Chữ và số đo: thanh dưới không ghi giờ sao lưu, công tắc thiếu «Bật», «Tắt», tab thấp hơn 6 px | mở |
+| HD-112 | 🔴 | Cài đặt › Dữ liệu | Thu gọn thẻ việc nền thì ghi «Đang sao lưu» mãi, kể cả khi lượt đó đã lỗi; P-B26 (e) và hai ca thử đang giữ cách này | TL nhận: P-F35 |
+| HD-113 | 🟠 | Cài đặt › Dữ liệu | Thẻ sao lưu không nêu tên Truyện; thử lại xong thì nhảy sang Truyện khác, trông như chưa được | TL nhận: P-F35 |
+| HD-114 | 🟠 | Cài đặt › Dữ liệu | Kho chỉ đọc: không có dải báo, mọi nút vẫn bấm được; chưa có phiếu | TL nhận: P-F35 |
+| HD-115 | 🟠 | Cài đặt › Dữ liệu | Đọc trạng thái sao lưu lỗi: đóng hộp thì mất cả thẻ và bảng, không có «Thử lại» | TL nhận: P-F35 |
+| HD-116 | 🟠 | Cài đặt › Dữ liệu | Đang đọc: không có dấu đang tải, đọc xong trang nhảy xuống 1.273 px | TL nhận: P-F35 |
+| HD-117 | 🟠 | Cài đặt › Dữ liệu | Bảng liệt kê mọi Truyện, đẩy Nơi lưu, Phục hồi, Xuất xuống cuối; nên sửa thiết kế B4 trước | TL nhận: P-F35 |
+| HD-118 | 🟠 | Cài đặt › Dữ liệu | Cửa sổ 1.100 px: tiêu đề cột của bảng lệch dữ liệu 45 và 83 px | TL nhận: P-F35 |
+| HD-119 | 🟡 | Cài đặt › Dữ liệu | Bấm sao lưu, thử lại, đóng thẻ, phục hồi xong thì focus về `body` | TL nhận: P-F35 |
+| HD-120 | 🟡 | Cài đặt › Dữ liệu | Hoạt động trên máy, Chỉ mục tìm kiếm, Thống kê sử dụng, Mở thư mục kho: chưa phiếu nào nhận; cột trái đã ghi «hoạt động» | TL nhận: P-F35 (dòng chữ ở cột trái); bốn việc còn lại bỏ: không thuộc bản đầu |
+| HD-121 | 🟡 | Cài đặt › Dữ liệu | Chữ và số đo: thanh dưới không ghi giờ sao lưu, công tắc thiếu «Bật», «Tắt», tab thấp hơn 6 px | TL nhận: P-F35 (phần chữ); ba dòng số đo bỏ: giữ thành phần chung |
+| HD-122 | 🟠 | Cài đặt soạn thảo (mẫu) | Màu thẻ không đúng tên: «Tím» ra cam nhạt, «Xanh lam» gần trùng Xanh lá hoặc trùng nền; chưa có phiếu cho token màu thẻ | mở |
+| HD-123 | 🟠 | Cài đặt soạn thảo (mẫu) | Bộ danh sách, Cài đặt của Truyện (phải là hộp), bộ định dạng vai trò: chưa phiếu nào nhận phần nối | mở |
+| HD-124 | 🟠 | Cài đặt soạn thảo (mẫu) | Kho chỉ đọc: công tắc đã khóa trông y như bấm được; thành phần chung `Switch`, P-F35 hàng 4 cần | mở |
+| HD-125 | 🟠 | Cài đặt soạn thảo (mẫu) | Tương phản cao: công tắc bật và tắt giống hệt (cả ở app thật), sáu ô màu không phân biệt được | mở |
+| HD-126 | 🟡 | Cài đặt soạn thảo (mẫu) | Viền ô «Tìm trong danh sách» và `TextField` chỉ 1,28 đến 1,60 : 1; chữ gợi ý ở Tối 3,02 : 1 | mở |
+| HD-127 | 🟡 | Cài đặt soạn thảo (mẫu) | Dải trùng tên và dải kho chỉ đọc nền hồng; token hổ phách đã có, 14 tệp chưa đổi | mở |
+| HD-128 | 🟡 | Cài đặt soạn thảo (mẫu) | Tên mục đã ẩn chỉ 2,92 : 1; nên sửa thiết kế A22 trước | mở |
+| HD-129 | 🟡 | Cài đặt soạn thảo (mẫu) | Tiêu đề nhóm 34 px có chân, khác bảng (30) và các nhóm đang chạy (40 px phông giao diện); P-E57 chưa nói | mở |
