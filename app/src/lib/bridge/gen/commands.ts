@@ -1,11 +1,43 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8661ebf20582c9dfc605e81233f07af9c143f1602a2019bc0ebeb5f2056cd97d
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d45d1ab3618961093f73de9940ff7a1eb69b7a8c8d82920a59288ba3f26048eb
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
 import type { FieldError } from "../../types/gen/FieldError";
 import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
+import type { CalConvertReq } from "../../types/gen/CalConvertReq";
+import type { CalConvertRes } from "../../types/gen/CalConvertRes";
+import type { CalCreateReq } from "../../types/gen/CalCreateReq";
+import type { CalCreateRes } from "../../types/gen/CalCreateRes";
+import type { CalGetReq } from "../../types/gen/CalGetReq";
+import type { CalGetRes } from "../../types/gen/CalGetRes";
+import type { CalListReq } from "../../types/gen/CalListReq";
+import type { CalListRes } from "../../types/gen/CalListRes";
+import type { CalRebuildReq } from "../../types/gen/CalRebuildReq";
+import type { CalRebuildRes } from "../../types/gen/CalRebuildRes";
+import type { CalRebuildUndoReq } from "../../types/gen/CalRebuildUndoReq";
+import type { CalRebuildUndoRes } from "../../types/gen/CalRebuildUndoRes";
+import type { CalRemovalPreviewReq } from "../../types/gen/CalRemovalPreviewReq";
+import type { CalRemovalPreviewRes } from "../../types/gen/CalRemovalPreviewRes";
+import type { CalRemoveReq } from "../../types/gen/CalRemoveReq";
+import type { CalRemoveRes } from "../../types/gen/CalRemoveRes";
+import type { CalRestoreReq } from "../../types/gen/CalRestoreReq";
+import type { CalRestoreRes } from "../../types/gen/CalRestoreRes";
+import type { CalSceneTimeClearReq } from "../../types/gen/CalSceneTimeClearReq";
+import type { CalSceneTimeClearRes } from "../../types/gen/CalSceneTimeClearRes";
+import type { CalSceneTimeListReq } from "../../types/gen/CalSceneTimeListReq";
+import type { CalSceneTimeListRes } from "../../types/gen/CalSceneTimeListRes";
+import type { CalSceneTimePreviewReq } from "../../types/gen/CalSceneTimePreviewReq";
+import type { CalSceneTimePreviewRes } from "../../types/gen/CalSceneTimePreviewRes";
+import type { CalSceneTimeRestoreReq } from "../../types/gen/CalSceneTimeRestoreReq";
+import type { CalSceneTimeRestoreRes } from "../../types/gen/CalSceneTimeRestoreRes";
+import type { CalSceneTimeSetReq } from "../../types/gen/CalSceneTimeSetReq";
+import type { CalSceneTimeSetRes } from "../../types/gen/CalSceneTimeSetRes";
+import type { CalTemplateListReq } from "../../types/gen/CalTemplateListReq";
+import type { CalTemplateListRes } from "../../types/gen/CalTemplateListRes";
+import type { CalUpdateReq } from "../../types/gen/CalUpdateReq";
+import type { CalUpdateRes } from "../../types/gen/CalUpdateRes";
 import type { CfgActivityMarkReq } from "../../types/gen/CfgActivityMarkReq";
 import type { CfgActivityMarkRes } from "../../types/gen/CfgActivityMarkRes";
 import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
@@ -421,6 +453,70 @@ function throwAppError(error: unknown): never {
     detail: error instanceof Error ? error.message : typeof error === "string" ? error : null,
     fields: null,
   } satisfies AppError;
+}
+
+export function calConvert(req: CalConvertReq): Promise<CalConvertRes> {
+  return invoke<CalConvertRes>("cal_convert", { req }).catch(throwAppError);
+}
+
+export function calCreate(req: CalCreateReq): Promise<CalCreateRes> {
+  return invoke<CalCreateRes>("cal_create", { req }).catch(throwAppError);
+}
+
+export function calGet(req: CalGetReq): Promise<CalGetRes> {
+  return invoke<CalGetRes>("cal_get", { req }).catch(throwAppError);
+}
+
+export function calList(req: CalListReq): Promise<CalListRes> {
+  return invoke<CalListRes>("cal_list", { req }).catch(throwAppError);
+}
+
+export function calRebuild(req: CalRebuildReq): Promise<CalRebuildRes> {
+  return invoke<CalRebuildRes>("cal_rebuild", { req }).catch(throwAppError);
+}
+
+export function calRebuildUndo(req: CalRebuildUndoReq): Promise<CalRebuildUndoRes> {
+  return invoke<CalRebuildUndoRes>("cal_rebuild_undo", { req }).catch(throwAppError);
+}
+
+export function calRemovalPreview(req: CalRemovalPreviewReq): Promise<CalRemovalPreviewRes> {
+  return invoke<CalRemovalPreviewRes>("cal_removal_preview", { req }).catch(throwAppError);
+}
+
+export function calRemove(req: CalRemoveReq): Promise<CalRemoveRes> {
+  return invoke<CalRemoveRes>("cal_remove", { req }).catch(throwAppError);
+}
+
+export function calRestore(req: CalRestoreReq): Promise<CalRestoreRes> {
+  return invoke<CalRestoreRes>("cal_restore", { req }).catch(throwAppError);
+}
+
+export function calSceneTimeClear(req: CalSceneTimeClearReq): Promise<CalSceneTimeClearRes> {
+  return invoke<CalSceneTimeClearRes>("cal_scene_time_clear", { req }).catch(throwAppError);
+}
+
+export function calSceneTimeList(req: CalSceneTimeListReq): Promise<CalSceneTimeListRes> {
+  return invoke<CalSceneTimeListRes>("cal_scene_time_list", { req }).catch(throwAppError);
+}
+
+export function calSceneTimePreview(req: CalSceneTimePreviewReq): Promise<CalSceneTimePreviewRes> {
+  return invoke<CalSceneTimePreviewRes>("cal_scene_time_preview", { req }).catch(throwAppError);
+}
+
+export function calSceneTimeRestore(req: CalSceneTimeRestoreReq): Promise<CalSceneTimeRestoreRes> {
+  return invoke<CalSceneTimeRestoreRes>("cal_scene_time_restore", { req }).catch(throwAppError);
+}
+
+export function calSceneTimeSet(req: CalSceneTimeSetReq): Promise<CalSceneTimeSetRes> {
+  return invoke<CalSceneTimeSetRes>("cal_scene_time_set", { req }).catch(throwAppError);
+}
+
+export function calTemplateList(req: CalTemplateListReq): Promise<CalTemplateListRes> {
+  return invoke<CalTemplateListRes>("cal_template_list", { req }).catch(throwAppError);
+}
+
+export function calUpdate(req: CalUpdateReq): Promise<CalUpdateRes> {
+  return invoke<CalUpdateRes>("cal_update", { req }).catch(throwAppError);
 }
 
 export function cfgActivityMark(req: CfgActivityMarkReq): Promise<CfgActivityMarkRes> {
