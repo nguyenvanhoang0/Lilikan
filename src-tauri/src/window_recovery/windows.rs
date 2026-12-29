@@ -123,8 +123,9 @@ pub(crate) fn navigate_traced<R: Runtime>(
             let _ = attached.send(());
         })
         .unwrap();
-    // Gọi điều hướng chỉ sau khi luồng UI đã gắn xong; quá hạn thì mốc thiếu ra «chưa kết luận».
-    let _ = wait.recv_timeout(std::time::Duration::from_secs(5));
+    // Chỉ gọi điều hướng sau khi luồng UI đã gắn xong. Luồng UI kẹt thì ca tự quá hạn và thiếu
+    // mốc `navigate_called`, ra «chưa kết luận».
+    let _ = wait.recv();
     trace(generation, NavigationMark::Called);
     window
         .navigate("http://tauri.localhost/index.html".parse().unwrap())
