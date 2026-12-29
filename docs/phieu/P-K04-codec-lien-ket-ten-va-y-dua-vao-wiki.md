@@ -26,7 +26,7 @@
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 184–201 | 184–201 | 83 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 396–414 | 396–414 | 54 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 35–56 | 35–56 | 77 |
-| 14 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 79–88 | 79–88 | 232 |
+| 14 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 79–88 | 79–88 | 259 |
 | 15 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 74–86 | 74–86 | 355 |
 
 ## Mục tiêu

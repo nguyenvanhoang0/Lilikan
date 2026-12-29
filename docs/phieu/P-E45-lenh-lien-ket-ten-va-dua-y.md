@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–40 | 1–40 | 98 |
-| 2 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 62–89 | 62–89 | 547 |
+| 2 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 62–89 | 62–89 | 570 |
 | 3 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 69–89 | 69–89 | 468 |
 | 4 | `src-tauri/src/state.rs` | dòng 215–222 | 215–222 | 33 |
 | 5 | `src-tauri/src/editor.rs` | dòng 211–260 | 211–260 | 223 |
