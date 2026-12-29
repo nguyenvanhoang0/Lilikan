@@ -44,15 +44,25 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-34 | 🟠 | Hồ sơ nhân vật, nơi chốn | Tìm hồ sơ chỉ theo tên, không theo nội dung đã ghi (TK-02); chưa có phiếu | TL nhận: P-K19 |
 | MD-35 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ không gắn thẻ được, chỉ lọc được theo loại; chưa có phiếu | TL nhận: P-F17 |
 | MD-36 | 🟠 | Hồ sơ nhân vật, nơi chốn | Chi tiết trong hồ sơ không ghi được là lấy từ Chương, đoạn nào; chưa có phiếu | TL nhận: P-K20 |
-| MD-37 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên một tiếng ở đầu câu bị coi là mơ hồ: 6 trong 8 chỗ «Hạnh» ở Chương mẫu; đề xuất mặc định là bỏ | mở |
-| MD-38 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên trùng từ thường (Mai, Sáu): mỗi «ngày mai» có gạch chấm và một lượt hỏi, Chương nào cũng hỏi lại | mở |
-| MD-39 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Mục Kiểm tra đếm «ngày mai» là nhân vật Mai («Mai × 4»); nên sửa ở P-E27 trước khi có người nhận | mở |
-| MD-40 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Xác nhận tên xong vẫn không xem được hồ sơ ở Chương nào; Có mặt, Được nhắc chưa phiếu nào nhận | mở |
-| MD-41 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Thay hết tên nhân vật trong bài thì mọi liên kết mất, Hoàn tác không lấy lại; đổi tên kèm thay chữ chưa có phiếu | mở |
-| MD-42 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa có hồ sơ không được gợi ý; chưa lập hồ sơ nào thì Duyệt Wiki trống dù Chương đủ nhân vật | mở |
-| MD-43 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Không biết Chương nào chưa duyệt Wiki hay đã sửa sau khi duyệt; việc «Cần duyệt Wiki sau Chương» không ai tạo | mở |
-| MD-44 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Ghi nhầm cả lượt duyệt thì phải gỡ từng chỗ; A7 đòi hoàn tác một bước | mở |
-| MD-45 | 🟡 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa xác nhận thì không xem được hồ sơ ngay tại chữ | mở |
+| MD-37 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên một tiếng ở đầu câu bị coi là mơ hồ: 6 trong 8 chỗ «Hạnh» ở Chương mẫu; đề xuất mặc định là bỏ | TL nhận: P-K05, màn ở P-E48 |
+| MD-38 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên trùng từ thường (Mai, Sáu): mỗi «ngày mai» có gạch chấm và một lượt hỏi, Chương nào cũng hỏi lại | TL nhận: P-K05, màn ở P-E48 |
+| MD-39 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Mục Kiểm tra đếm «ngày mai» là nhân vật Mai («Mai × 4»); nên sửa ở P-E27 trước khi có người nhận | TL nhận: P-E27 |
+| MD-40 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Xác nhận tên xong vẫn không xem được hồ sơ ở Chương nào; Có mặt, Được nhắc chưa phiếu nào nhận | TL nhận: P-G03 |
+| MD-41 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Thay hết tên nhân vật trong bài thì mọi liên kết mất, Hoàn tác không lấy lại; đổi tên kèm thay chữ chưa có phiếu | TL nhận: P-G03 (tự gắn lại), P-F21 (thay chữ) |
+| MD-42 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa có hồ sơ không được gợi ý; chưa lập hồ sơ nào thì Duyệt Wiki trống dù Chương đủ nhân vật | TL nhận: P-G04 |
+| MD-43 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Không biết Chương nào chưa duyệt Wiki hay đã sửa sau khi duyệt; việc «Cần duyệt Wiki sau Chương» không ai tạo | TL nhận: P-K05, màn ở P-E48 |
+| MD-44 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Ghi nhầm cả lượt duyệt thì phải gỡ từng chỗ; A7 đòi hoàn tác một bước | TL nhận: P-K05, màn ở P-E48 |
+| MD-45 | 🟡 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa xác nhận thì không xem được hồ sơ ngay tại chữ | TL nhận: P-E48 |
+| MD-46 | 🔴 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đã có cha mẹ ruột thì không ghi được cha mẹ nuôi; app khuyên gỡ bớt cha hoặc mẹ | mở |
+| MD-47 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không màn nào cho tạo thang bậc, cây kỹ năng, hay ghi ai lên bậc; chưa có phiếu | mở |
+| MD-48 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Cây gia đình và xưng hô không theo mốc đang chọn: cưới ở Chương 30 mà Chương 5 đã là vợ | mở |
+| MD-49 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được quan hệ đã kết thúc trước truyện; vợ trước đã mất vẫn hiện là vợ | mở |
+| MD-50 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không có «bạn», «anh em», và không có chỗ tạo loại quan hệ riêng | mở |
+| MD-51 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đầu kia chưa có hồ sơ thì phải bỏ dở hộp thêm quan hệ để đi tạo | mở |
+| MD-52 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Xưng hô luôn ra «anh hoặc em», «bác hoặc chú», không có chỗ nói ai lớn hơn | mở |
+| MD-53 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Mở Quan hệ từ Chương đang viết vẫn vào «Mọi lúc» | mở |
+| MD-54 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được vì sao có quan hệ đó; lõi có cột ghi chú, màn không có ô | mở |
+| MD-55 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Phần Nâng cao của Quan hệ (sư môn, bậc con) không có trong bảng đợt 6 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -73,3 +83,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 29/12 2212 | Thẻ của hồ sơ Wiki có vào bản đầu không | Có, chỉ gắn và lọc | Có, chỉ gắn và lọc, 29/12 23:05: P-F17 |
 | 29/12 2315 | Một lần bấm có nhận mọi chỗ khớp chắc của một hồ sơ trong một Chương không | Có, mỗi hồ sơ một nút, chỉ chỗ khớp chắc, chỉ Chương đang mở | chưa |
 | 29/12 2315 | «Có mặt», «Được nhắc» theo Chương, cảnh có vào bản đầu không | Chưa; bản đầu chỉ có «Nhắc tới ở Chương nào» từ tên đã xác nhận, phần kia ghi vào đợt 6 | chưa |
+| 30/12 0020 | «Vợ chồng», «sư phụ» quá một người cùng lúc thì chặn hay chỉ nhắc | Chỉ nhắc, có nút «Vẫn thêm»; vòng lặp vẫn chặn | chưa |
+| 30/12 0020 | Có cho ghi «con thứ mấy» để app chọn đúng anh hay em, bác hay chú không | Có, xếp thứ tự các con, không cần năm sinh | chưa |
