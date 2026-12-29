@@ -1924,6 +1924,23 @@ test("P-B74 typing right after a replaced match is its own undo step", async ({
   expect(await getText(page)).toBe("a-a-a");
 });
 
+// Nghiệm thu P-C34 ca 3: gõ sát chỗ khớp ĐẦU. Lượt thay ghi từ cuối lên, nên lịch sử chỉ coi chữ gõ sát chỗ đầu là
+// liền với lượt thay; gõ sát chỗ khớp cuối (ca trên) thì tự tách nhóm dù mã không khép nhóm.
+test("P-B74 typing after Replace all takes two undos to get back", async ({
+  page,
+}) => {
+  await mountEditor(page, docOf(block("a", "a-a-a")));
+  await search(page, "a");
+  await placeCaret(page, 2);
+  expect(await finder(page, "replaceAll", "aa")).toBe(3);
+  await page.keyboard.insertText("?");
+  expect(await getText(page)).toBe("aa?-aa-aa");
+  await page.keyboard.press("Control+z");
+  expect(await getText(page)).toBe("aa-aa-aa");
+  await page.keyboard.press("Control+z");
+  expect(await getText(page)).toBe("a-a-a");
+});
+
 test("P-B74 case 19 the activity mark follows the replacement, not the last key", async ({
   page,
 }) => {
