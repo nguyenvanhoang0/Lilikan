@@ -186,7 +186,11 @@ Từ đợt 2 (quyết định 09/12), vì tài khoản Claude có hạn mức:
 
 ## Quy tắc
 
-- **Nhỏ:** sửa dự kiến dưới khoảng 600 dòng mã (không tính kiểu sinh, dữ liệu mẫu). **Cỡ** S dưới khoảng 250 dòng, M đến 600; ước lớn hơn là L và phải tách trước khi giao. Dấu hiệu cần tách: quá 5 lệnh, hoặc gom hai cơ chế độc lập (ví dụ chạy migration và hàng ghi).
+- **Nhỏ:** sửa dự kiến dưới khoảng 600 dòng mã (không tính kiểu sinh, dữ liệu mẫu). **Cỡ** S dưới khoảng 250 dòng, M đến 600; ước lớn hơn là L và phải tách trước khi giao, trừ phiếu gộp ở mục dưới. Dấu hiệu cần tách: quá 5 lệnh, hoặc gom hai cơ chế độc lập (ví dụ chạy migration và hàng ghi).
+- **Gộp phiếu nhỏ gần nhau** (chủ dự án 29/12 21:23, để giảm số lượt CI): trước khi viết phiếu mới, TL tìm phiếu chưa ai nhận cùng màn hoặc cùng thư mục; có thì thêm một **Phần** vào phiếu đó. Lõi và màn của cùng một việc nhỏ đi chung một phiếu. Phiếu gộp tới khoảng 1.200 dòng mã, Cỡ L, không phải tách.
+  - **Không gộp:** phiếu đã có PR; phiếu đã duyệt mô phỏng với phần chưa mô phỏng, trừ khi mô phỏng lại; việc gấp với việc dài; hai cơ chế ở hai phần nền khác nhau.
+  - Người làm xong từng Phần theo thứ tự, mỗi Phần một commit, chạy kiểm nhanh tại chỗ, **đẩy lên một lần** khi cả phiếu xong. Một Phần bị chặn thì nêu ở PR, TL tách Phần đó ra; các Phần khác vẫn gộp.
+  - Mã của phiếu đã nhập vào phiếu khác không dùng lại; bảng ở [sơ đồ phiếu](../phat-trien/Lilikan-So-do-phieu-dot-3-4-5-2026-12-28.md).
 - **Tách mà vẫn song song:** phiếu đầu đặt API hoặc quy ước (chữ ký hàm, thư mục, cách gom) trong mục Hợp đồng; phiếu sau giữ nguyên để các phiếu khác không phải chờ.
 - **Một làn:** phiếu chạm hai làn tách thành hai phiếu nối nhau, hoặc ghi rõ phần của làn kia là gọi API có sẵn.
 - **Không đổi hợp đồng ngầm:** cần đổi DDL, danh mục, lệnh, lỗi, hợp đồng đọc thì mở phiếu `TL` riêng hoặc ghi mục **Hợp đồng** là "đổi", liệt kê bên dùng bị ảnh hưởng; người duyệt quyết.

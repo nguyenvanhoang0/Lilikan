@@ -1,15 +1,15 @@
-# P-E70 · Dọn các lỗi nhỏ sau duyệt ngày 29/12: Viết tiếp, cảnh, thẻ xuất
+# P-E70 · Dọn các lỗi nhỏ sau duyệt ngày 29/12: Viết tiếp, cảnh, thẻ xuất, thuật ngữ, phím cuộn, Tìm và thay
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** các màn nêu ở Hợp đồng.
-- **Bản sửa của** Không có. TL gom 29/12 từ mục Nên sửa của duyệt [#1153](https://github.com/nguyenvanhoang0/Lilikan/pull/1153), [#1137](https://github.com/nguyenvanhoang0/Lilikan/pull/1137), [#1156](https://github.com/nguyenvanhoang0/Lilikan/pull/1156), câu hỏi của [#1158](https://github.com/nguyenvanhoang0/Lilikan/pull/1158), ca chập chờn ở [#1139](https://github.com/nguyenvanhoang0/Lilikan/pull/1139) và MD-04 của [đối chiếu 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md). Hàng 14, 15 từ duyệt [#1176](https://github.com/nguyenvanhoang0/Lilikan/pull/1176), [#1166](https://github.com/nguyenvanhoang0/Lilikan/pull/1166). Tách 29/12 19:50 theo mô phỏng [#1221](https://github.com/nguyenvanhoang0/Lilikan/pull/1221): hàng thuật ngữ, phím cuộn, Tìm và thay sang [P-E89](P-E89-don-thuat-ngu-phim-cuon-tim-thay.md); lỗi Enter ở đầu đoạn sang [P-E88](P-E88-enter-dau-doan-giu-id.md).
+- **Bản sửa của** Không có. Gộp P-E89 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL gom 29/12 từ mục Nên sửa của duyệt [#1153](https://github.com/nguyenvanhoang0/Lilikan/pull/1153), [#1137](https://github.com/nguyenvanhoang0/Lilikan/pull/1137), [#1156](https://github.com/nguyenvanhoang0/Lilikan/pull/1156), câu hỏi của [#1158](https://github.com/nguyenvanhoang0/Lilikan/pull/1158), ca chập chờn ở [#1139](https://github.com/nguyenvanhoang0/Lilikan/pull/1139) và MD-04 của [đối chiếu 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md). Hàng 14, 15 từ duyệt [#1176](https://github.com/nguyenvanhoang0/Lilikan/pull/1176), [#1166](https://github.com/nguyenvanhoang0/Lilikan/pull/1166). Tách 29/12 19:50 theo mô phỏng [#1221](https://github.com/nguyenvanhoang0/Lilikan/pull/1221): hàng thuật ngữ, phím cuộn, Tìm và thay sang [P-E70](P-E70-don-giao-dien-sau-duyet-29-12.md); lỗi Enter ở đầu đoạn sang [P-E88](P-E88-enter-dau-doan-giu-id.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1221 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E26](P-E26-noi-viet-tiep.md), [P-B48](P-B48-noi-timeline-canh.md), [P-E17](P-E17-sua-hinh-vung-viet-va-thanh-phan-chung.md) đã gộp #1185) ([P-E12](P-E12-thuat-ngu-ban-dich.md) đã gộp #1156) ([P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1176) ([P-E56](P-E56-don-loi-nho-tren-man.md) đã gộp #1166); **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E70`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**16 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E70`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -24,6 +24,11 @@
 | 9 | `app/src/app/StudioPage.svelte` | dòng 1411–1445 | 1411–1445 | 82 |
 | 10 | `app/src/lib/features/transfer/export-session.ts` | dòng 84–97 | 84–97 | 70 |
 | 11 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 460–500 | 460–500 | 184 |
+| 12 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 253–274 | 253–274 | 87 |
+| 13 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 363–396 | 363–396 | 81 |
+| 14 | `app/src/lib/features/translation-terms/ProfileCombo.svelte` | dòng 46–120 | 46–120 | 269 |
+| 15 | `app/src/app/App.svelte` | dòng 1170–1184 | 1170–1184 | 57 |
+| 16 | `app/src/lib/editor/FindBar.svelte` | dòng 98–111 | 98–111 | 64 |
 
 ## Mục tiêu
 
@@ -44,11 +49,37 @@ Mỗi hàng ở bảng dưới hết lỗi, kèm một ca đỏ trước khi s�
 
 ## Phạm vi sửa
 
-`app/src/lib/features/{resume,scene-forms,timeline}/`, `app/src/app/` (`StudioStatus`, `LiveResumeCard`, `StudioPage` gồm cả đọc danh sách Chương), `app/src/lib/workspace/autosave.test.js`, `app/src/lib/bridge/` (chỉ cầu mẫu), `app/src/lib/i18n/vi.json`, bộ thử tương ứng ở `app/tests/`.
+`app/src/lib/features/{resume,scene-forms,timeline}/`, `app/src/app/` (`StudioStatus`, `LiveResumeCard`, `StudioPage` gồm cả đọc danh sách Chương), `app/src/lib/workspace/autosave.test.js`, `app/src/lib/bridge/` (chỉ cầu mẫu), `app/src/lib/i18n/vi.json`, bộ thử tương ứng ở `app/tests/`. Cộng Phạm vi sửa của các phần sau.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** đổi hình.
+
+## Phần 2 · Dọn lỗi nhỏ sau duyệt 29/12: thuật ngữ, phím cuộn, Tìm và thay (từ P-E89 cũ)
+
+### Mục tiêu
+
+Mỗi hàng ở bảng dưới hết lỗi, kèm một ca đỏ trước khi sửa. Không đổi hành vi nào khác.
+
+### Bảng ca
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Thuật ngữ: bỏ gắn hồ sơ đã xóa vĩnh viễn rồi Hoàn tác thì dừng ở bước đầu | trả nội dung và trạng thái, không gắn lại, câu báo «Đã hoàn tác. Hồ sơ Wiki không còn nên mục này không gắn lại.»; mục đã bị gỡ hẳn cũng trả `notfound.object`: phải phân biệt |
+| 2 | Thuật ngữ: đổi cặp mà đọc lỗi thì hiện cả lỗi lẫn «Chưa có thuật ngữ» | chỉ hiện lỗi |
+| 3 | Ô chọn hồ sơ của thuật ngữ: tìm xong trước khi trang đầu về thì trùng hàng, màn hỏng | mỗi hồ sơ một hàng |
+| 4 | Ca `keeps row height and readable labels` ở `picker.spec.js` có thể đo chủ đề mặc định | đặt chủ đề sau khi app đã áp chủ đề đã lưu; ca kiểm đúng chủ đề đang đo |
+| 5 | Vừa mở trang, focus ở `body` hoặc ở thanh điều hướng: Page Down, Space, End không cuộn trang; ca `E18-6 scroll keys` ở `page-scroll.spec.js` chập chờn khi máy tải nặng | Page Up, Page Down, Home, End, Space cuộn vùng chính khi focus ở `body` hoặc thanh điều hướng (Space trên nút thì bấm nút); bỏ qua khi phím đã được xử lý, có hộp thoại, hoặc ở Soạn thảo; ca `E18-6` đạt 50/50 lượt có tải |
+| 6 | Tìm và thay: thay chỗ khớp cuối cùng rồi giữ Enter thì chèn đoạn trống vào bài (`FindBar.svelte`) | Enter bị giữ không tới vùng viết; focus chỉ về bài sau khi nhả phím |
+
+### Phạm vi sửa
+
+`app/src/lib/features/translation-terms/`, `app/src/app/App.svelte`, `app/src/lib/shell/scroll-pane.ts`, `app/src/lib/editor/FindBar.svelte`, `app/src/lib/i18n/vi.json`, bộ thử tương ứng ở `app/tests/`.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
 - **Ngoài miền:** đổi hình.
 
 ## Tiến độ
@@ -60,6 +91,7 @@ Mỗi hàng ở bảng dưới hết lỗi, kèm một ca đỏ trước khi s�
 ## Nghiệm thu
 
 - [ ] Tám hàng đạt; hàng 1, 2, 3, 5, 7, 8 có ca đỏ trước khi sửa.
+- [ ] Phần 2: Sáu hàng đạt; hàng 1, 2, 3, 5, 6 có ca đỏ trước khi sửa. Bấm Thay bằng chuột thì focus vẫn về bài ngay. Home, End ở dải tab không cuộn trang.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

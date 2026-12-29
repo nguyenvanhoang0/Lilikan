@@ -1,7 +1,7 @@
 # P-E71 · Mở kho: nhận ra thư mục có bản sao lưu, lần đầu không bật hộp chọn
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
-- **Ảnh hưởng đến** màn Chưa mở kho; ca «đổi máy» của [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); [P-E72](P-E72-chu-ve-noi-giu-truyen.md) sửa chữ của cùng màn.
+- **Ảnh hưởng đến** màn Chưa mở kho; ca «đổi máy» của [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) sửa chữ của cùng màn.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md), MD-02, MD-03; TL đã kiểm lại trong mã.
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
@@ -80,7 +80,7 @@ Tác giả thay máy, chép thư mục kho sang, bấm «Mở kho…» và chọ
 
 ## Không làm
 
-Chữ giải thích kho là gì ([P-E72](P-E72-chu-ve-noi-giu-truyen.md)).
+Chữ giải thích kho là gì ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md)).
 
 ## Bàn giao
 

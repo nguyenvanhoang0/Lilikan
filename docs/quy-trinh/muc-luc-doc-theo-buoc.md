@@ -201,13 +201,13 @@ Thay bước `bat-dau` cho phiếu có dấu «UI/UX (thiết kế trên canvas)
 
 ## viet-phieu · Viết phiếu mới (chủ dự án hoặc điều phối)
 
-**8 mục · khoảng 3.500 chữ.**
+**8 mục · khoảng 3.600 chữ.**
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/phieu-viec.md` | Mẫu | 41–101 | 631 |
 | 2 | `docs/quy-trinh/phieu-viec.md` | Mục lục đọc | 173–186 | 250 |
-| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 187–195 | 248 |
+| 3 | `docs/quy-trinh/phieu-viec.md` | Quy tắc | 187–199 | 416 |
 | 4 | `docs/quy-trinh/phieu-viec.md` | Phiếu Cơ chế | 127–147 | 674 |
 | 5 | `docs/quy-trinh/phieu-viec.md` | Phiếu UI/UX | 152–162 | 330 |
 | 6 | `docs/quy-trinh/phieu-viec.md` | Quyết định của TL | 163–172 | 210 |
