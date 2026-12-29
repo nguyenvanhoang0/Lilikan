@@ -4,7 +4,7 @@ use crate::{
     common::error::AppError,
     foundation::n1_vault::{
         import::{ImportComparison, ImportLoadContext},
-        package::{ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
+        package::{IncomingSupport, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
     },
 };
 use rusqlite::{Connection, Transaction, types::ValueRef};
@@ -271,8 +271,15 @@ impl RestoreCodec for PubPackageCodec {
         })
     }
 
-    fn supports_incoming(&self, kind: &str) -> bool {
-        TABLES.iter().any(|t| t.kind == kind)
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        record: &Value,
+        _: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::for_kind(
+            TABLES.iter().any(|t| record["kind"] == t.kind),
+        ))
     }
 
     fn parent_copy_block_reason(&self, record: &Value) -> Option<&'static str> {

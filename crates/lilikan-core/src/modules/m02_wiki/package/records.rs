@@ -306,6 +306,10 @@ pub(super) struct Merge {
     pub log: MergeLog,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kept_stub: Option<KeptStub>,
+    /// Đích là hồ sơ ở máy, không nạp cùng lô. Danh sách chuyển hướng của đích không được
+    /// nạp lại nên phải dựng chuyển hướng từ nhật ký.
+    #[serde(skip)]
+    pub kept_is_local: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]

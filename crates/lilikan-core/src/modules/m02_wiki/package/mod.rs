@@ -3,17 +3,24 @@
 mod capture;
 mod conflicts;
 mod copies;
+mod incoming;
 mod load;
 mod records;
 
+use std::collections::BTreeSet;
+
 use rusqlite::{Connection, Transaction};
 use serde_json::Value;
+use uuid::Uuid;
 
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        import::{ImportConflict, ImportLoadContext},
-        package::{ExternalObject, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec},
+        import::{ImportComparison, ImportConflict, ImportLoadContext},
+        package::{
+            ExternalObject, IncomingSupport, ModuleRecords, PackageCodec, PackageSelection,
+            RestoreCodec,
+        },
     },
 };
 
@@ -59,6 +66,15 @@ impl PackageCodec for WikiPackageCodec {
 }
 
 impl RestoreCodec for WikiPackageCodec {
+    fn supports_incoming(
+        &self,
+        db: &Connection,
+        record: &Value,
+        group: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        incoming::support(db, record, group)
+    }
+
     fn preview_metadata(
         &self,
         db: &Connection,
@@ -113,12 +129,9 @@ impl RestoreCodec for WikiPackageCodec {
         record: &Value,
     ) -> &'static [(&'static str, &'static str)] {
         match record["kind"].as_str() {
-            Some(PROFILE_KIND) => &[
-                ("attributes[].refs[].target_id", PROFILE_KIND),
-                ("attributes[].refs[].target_scope_id", "story"),
-                ("redirects[].from_profile_id", PROFILE_KIND),
-                ("redirects[].merge_id", MERGE),
-            ],
+            // Đích của trường và nguồn chuyển hướng đổi ở `copies`: khai ở đây thì hồ sơ
+            // không được chép cũng đổi theo và bị coi là khác bản ở máy.
+            Some(PROFILE_KIND) => &[("attributes[].refs[].target_scope_id", "story")],
             _ => &[],
         }
     }
@@ -189,6 +202,28 @@ impl RestoreCodec for WikiPackageCodec {
         context: &ImportLoadContext,
     ) -> Result<(), AppError> {
         load::load(workspace, records, Some(context))
+    }
+
+    fn load_import_with_replacements(
+        &self,
+        workspace: &Transaction<'_>,
+        records: &[Value],
+        replacements: &BTreeSet<Uuid>,
+        context: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        load::load_replacing(workspace, records, Some(context), replacements)
+    }
+
+    fn matches_existing(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<ImportComparison, AppError> {
+        Ok(if load::is_stored(db, record)? {
+            ImportComparison::Same
+        } else {
+            ImportComparison::Different
+        })
     }
 
     fn verify_import(

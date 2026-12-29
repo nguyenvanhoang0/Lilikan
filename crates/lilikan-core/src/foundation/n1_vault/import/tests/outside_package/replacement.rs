@@ -14,6 +14,14 @@ struct Codec {
 }
 
 impl RestoreCodec for Codec {
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        _: &Value,
+        _: &[Value],
+    ) -> Result<crate::foundation::n1_vault::package::IncomingSupport, AppError> {
+        Ok(crate::foundation::n1_vault::package::IncomingSupport::Allowed)
+    }
     fn name(&self) -> &str {
         "wiki"
     }

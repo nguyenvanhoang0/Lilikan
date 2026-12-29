@@ -85,7 +85,9 @@ fn importing_into_a_vault_with_bodies_keeps_them() {
         let (f, _) = with_profile(true);
         let package = try_capture(&f, PackageScope::Library).unwrap();
         let doc = body(&f);
-        f.import(&package, decision).unwrap();
+        let choice = decision.map(|choice| (H, choice));
+        f.import_with(&package, choice, Uuid::new_v4(), true)
+            .unwrap();
         let sections = list_sections(&f.vault, H, true).unwrap();
         let kept = sections.iter().find(|s| s.code == "personality").unwrap();
         assert_eq!(kept.body_doc_id, Some(doc), "{decision:?}");

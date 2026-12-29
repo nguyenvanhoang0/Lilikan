@@ -16,8 +16,8 @@ use crate::{
     foundation::n1_vault::{
         import::{ImportComparison, ImportLoadContext},
         package::{
-            ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
-            RestoreCodec,
+            ExternalEndpoint, ExternalObject, IncomingSupport, ModuleRecords, PackageCodec,
+            PackageSelection, RestoreCodec,
         },
     },
 };
@@ -110,8 +110,13 @@ impl PackageCodec for IdeaPackageCodec {
 }
 
 impl RestoreCodec for IdeaPackageCodec {
-    fn supports_incoming(&self, kind: &str) -> bool {
-        kind == IDEA_KIND
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        record: &Value,
+        _: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::for_kind(record["kind"] == IDEA_KIND))
     }
 
     fn preview_metadata(

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** nhập gói của mọi Truyện có Wiki, Ý tưởng; màn nhập gói thật (dự kiến); [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) (cho phép chọn), [P-M87](P-M87-ho-so-wiki-theo-quyen.md) (thêm trường chỗ xếp).
 - **Bản sửa của** Không có. [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) và [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã ghi thiếu, chưa phiếu nào nhận; mô phỏng #985 gặp lại. Chủ dự án đồng ý 28/12 14:00. Sửa 28/12 (TL) theo báo cáo định kì 14:30, chủ dự án đồng ý 16:34: chỗ xếp Quyển của ý Thư viện ngoài phạm vi gói, bỏ một bảng không bao giờ bị trỏ. Sửa 28/12 (TL) theo mô phỏng #1005, chủ dự án đồng ý 28/12 21:11: bỏ ca 21 cũ vì ý Thư viện không xếp Quyển được, kiểm gộp hai chiều, phép kiểm riêng cho đường nhập, dọn hàng tham chiếu; nhận mục còn lại của P-M79 (ca 21 mới); xếp sau P-A75. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2. Kiểm trước lô đầu: TL thêm 29/12 theo mô phỏng [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087), câu 2.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1005 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1005 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** màn nhập gói thật (dự kiến)
 
 ## Mục lục đọc
@@ -116,15 +116,15 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 
 - [x] Kế hoạch: bỏ, theo lam-tu-dong.md mục 4.5
 - [x] Ý tưởng: ca 10–16; phần ý của ca 1, 2, 18
-- [ ] Wiki: ca 1–9, 17, 18, 21
-- [ ] N1: chữ ký `supports_incoming`, mã lý do, kiểm trước lô đầu; ca 19
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Wiki: ca 1–9, 17, 18, 21
+- [x] N1: chữ ký `supports_incoming`, mã lý do, kiểm trước lô đầu; ca 19
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Xem trước ca 8, 9: mục không lấy được, có mã lý do; các hồ sơ khác vẫn lấy được.
-- [ ] Hai mươi mốt ca của Bảng ca đạt, đi qua đường nhập thật của N1; ca 1–4, 10–15, 21 đỏ trước khi sửa. Ca 5, 20 xanh sẵn.
-- [ ] Bộ thử gói của M1, M2 và `n1_vault` đạt. Chỉ đổi kỳ vọng ở ca đang ghi hồ sơ, ý khác nhau là «chưa xử lý», nêu từng ca trong PR.
+- [x] Xem trước ca 8, 9: mục không lấy được, có mã lý do; các hồ sơ khác vẫn lấy được.
+- [x] Hai mươi mốt ca của Bảng ca đạt, đi qua đường nhập thật của N1; ca 1–4, 10–15, 21 đỏ trước khi sửa. Ca 5, 20 xanh sẵn.
+- [x] Bộ thử gói của M1, M2 và `n1_vault` đạt. Chỉ đổi kỳ vọng ở ca đang ghi hồ sơ, ý khác nhau là «chưa xử lý», nêu từng ca trong PR.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -133,26 +133,28 @@ Màn nhập gói; quan hệ, dữ kiện, mệnh đề ([P-M84](P-M84-codec-goi-
 
 ## Bàn giao
 
-**Dừng giữa chừng vì mốc 150k token** (phien-code.md §3). Đã đọc 24/24. Tiêu hao: một phiên, ngữ cảnh ước khoảng 200k, không đo được chính xác.
+**Trạng thái:** đủ 21 ca, chờ duyệt. Đã đọc 24/24. Tiêu hao: hai phiên, ngữ cảnh mỗi phiên khoảng 200k (ước).
 
-**Đã xong: codec Ý tưởng.** `package/settle.rs` giữ luật thẻ, lượt dùng, chỗ xếp; nạp, so và hậu kiểm nhập cùng gọi. Phục hồi giữ độ chặt cũ. Bộ thử `tests/package/incoming.rs`: hai bản sao của một kho, xuất ở máy này, nhập ở máy kia.
+**Điểm nối**
+- N1: `supports_incoming(db, record, group)` trả `IncomingSupport`: `Allowed`, `Unsupported`, hoặc `Blocked` kèm khóa lý do. `ImportItem.take_incoming_blocked` mang khóa đó cho màn nhập. `Reconciliation::check_incoming` gọi lại ngay trước lô đầu; [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) nối vào đây.
+- Wiki: `package/incoming.rs` giữ điều kiện thay và phần dọn. [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) sửa `table_in_use`.
+- N2: `close_dropped_wiki_ref_reviews`.
 
-**Đỏ trên mã cũ:** cả chín ca. Ca 16 đỏ vì `db.integrity`. Ca 1, 10–15 đỏ ngay ở bước xem trước (chưa cho Lấy, hoặc ca 15 báo khác), nên chưa chứng minh riêng từng luật thẻ, lượt dùng.
+**Cách làm đáng chú ý**
+- Bỏ mục còn bài viết ở máy cũng bị chặn, vì bỏ là mất bài.
+- Đích của trường và nguồn chuyển hướng nay đổi ID ở `copies.rs`, không khai cho N1. Khai ở N1 thì chỉ sao chép Lão Lục đã làm Hạnh bị coi là khác và chặn cả lượt.
+- Loại, mục dùng chung bị đổi tên ở máy không còn làm lượt nhập dừng ở hậu kiểm.
 
-**Bộ kiểm:** đạt, trừ ba ca `n5_search` `rebuild_faults` về chỉ mục chỉ đọc: đỏ khi chạy bằng root ở máy đám mây, đạt 8/8 khi chạy cùng bản dựng bằng người dùng thường.
+**Đỏ trên mã cũ:** xem bảng ở thân PR. Phần lớn ca Lấy đỏ ngay ở xem trước, nên chưa chứng minh riêng từng luật con.
 
-**Đổi kỳ vọng ở bộ thử cũ:** `reconciliation.rs`, `import_shared_idea`: mục khác nay cho Lấy; chưa chọn thì chặn cả lượt, nên bộ thử bật `allow_partial` để vẫn xem được biên nhận `conflict.state`.
+**Đổi kỳ vọng ở bộ thử cũ:** bốn ca ghi hồ sơ, ý khác nhau là «chưa xử lý» nay bật `allow_partial`; năm codec giả ở bộ thử N1, M9 khai thêm `supports_incoming`. Từng ca ở thân PR.
 
-**Bước kế**
-1. N1: `supports_incoming` nhận thêm kết nối đọc, bản ghi, nhóm bản ghi cùng codec; trả được hoặc mã lý do. Chỗ gọi: `import/items.rs`, `import/reconcile/children.rs`; gọi thêm ở `import/apply.rs`, sau `check_conflicts` và trước `import.core`, bỏ mục đã có biên nhận để ca 19 chạy tiếp được. M1 trả «được» cho loại `idea`.
-2. `ImportItem` nay chỉ có `take_incoming_allowed`: cần thêm trường chứa mã lý do, sinh lại kiểu TS.
-3. Wiki: tách đường thay khỏi `load_profile`; so bằng `verify_profile(.., false)`; hàm đóng việc theo trường ở `n2_library/review.rs`; ca 21 ở `keep_merge` của `copies.rs`.
-4. `import_conflict_receipt_requires_explicit_keep_local` (Wiki) sẽ cần `allow_partial` như trên.
-
-**Đọc ngoài mục lục:** `import/apply.rs`, `items.rs`, `preview.rs`, `package/records.rs`, `copies.rs` của hai mô-đun, để biết chỗ gọi và luật so.
+**Còn mở**
+- Nhập lại một gói có lượt gộp mà không có gì mới: dữ liệu đúng nhưng N1 báo `db.integrity` «Invalid import commit evidence», vì nhật ký gộp luôn được ghi là đã nhận. Sửa ở N1, ngoài phạm vi phiếu. Xem trước không bị.
+- Bài thân cũ ở máy không còn hồ sơ trỏ tới thì ở lại, theo Hợp đồng.
 
 **Câu hỏi cho TL**
-1. Ca 16: N1 vẫn nạp Quyển mới dù Truyện chọn Giữ, nên không dựng được đúng ca như phiếu ghi. Bộ thử dùng Quyển máy đã xóa vĩnh viễn. Có đúng ý không?
-2. Vẫn ca đó, nhập lại thì ý còn bị hỏi, vì lúc so chưa biết Quyển có vào hay không. Đã chọn hỏi lại thay vì bỏ qua.
-3. Máy gỡ một lượt dùng rồi gắn lại bằng ID khác, gói còn lượt cũ đang gắn: đã chọn giữ một lượt đang gắn theo ID mới của máy, lượt cũ vẫn là đã gỡ.
-4. Mã lý do cho ca 8, 9 chưa có trong danh mục. Xin TL chốt tên.
+1. Khóa lý do: `in_use` là khóa sẵn có; `merge_state` là tên tạm, chưa có danh mục nào cho khóa loại này. Chốt giữ hay đổi?
+2. Ca 21, máy đã có Ông Sáu còn riêng: đã giữ riêng (Bất biến 6), dù Hợp đồng ghi «chỉ bỏ khi lượt gộp gốc đã có trong kho».
+3. Ca 16: N1 vẫn nạp Quyển mới dù Truyện chọn Giữ, nên bộ thử dùng Quyển máy đã xóa vĩnh viễn. Nhập lại thì ý còn bị hỏi. Có đúng ý không?
+4. Máy gỡ một lượt dùng rồi gắn lại bằng ID khác: đã giữ một lượt đang gắn theo ID mới của máy.
