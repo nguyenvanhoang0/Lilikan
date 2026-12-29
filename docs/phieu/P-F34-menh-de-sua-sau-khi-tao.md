@@ -2,21 +2,21 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-76 đến MD-79, MD-81. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 1, 7.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F34`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F34`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/propositions/TurnDialog.svelte` | dòng 30–110 | 30–110 | 247 |
 | 2 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 200–290 | 200–290 | 162 |
 | 3 | `app/src/lib/features/propositions/TurnList.svelte` | dòng 80–130 | 80–130 | 127 |
-| 4 | `docs/phieu/P-E42-noi-man-menh-de.md` | dòng 36–68 | 36–68 | 799 |
+| 4 | `docs/phieu/P-E42-noi-man-menh-de.md` | dòng 36–68 | 36–68 | 837 |
 
 ## Mục tiêu
 
@@ -31,6 +31,7 @@ Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 ng
 | 3 | Không sửa được câu hỏi | bút sửa ở câu hỏi; trùng câu khác thì báo tại chỗ, chữ còn nguyên |
 | 4 | Hộp Thêm việc chỉ có ba loại | ba loại hay dùng như nay, «Loại khác» mở năm loại còn lại của lõi, mỗi loại một dòng giải thích |
 | 5 | Độc giả không được chọn sẵn, nên cả truyện vẫn «Chưa rõ» | Độc giả chọn sẵn ở mọi việc gắn cảnh hay Chương, có ô «Giấu với độc giả» (luật R5 của A8); đã chọn giấu thì hộp kế không nhớ |
+| 5b | Độc giả đã chứng kiến, rồi nhân vật nói dối | phản ứng chọn sẵn của Độc giả là «Không tin», bảng vẫn «Biết»; đang chưa rõ thì chọn sẵn «Tin» |
 | 6 | Không mở được cảnh từ lượt, từ cột | tên cảnh ở lượt và ở đầu cột bấm được, mở ở khung viết, tô đoạn; có lối về |
 | 7 | Câu đã nói mất khi lên kho thật | ô «Câu hoặc chi tiết» không bắt buộc, hiện dưới lượt |
 | 8 | Hai việc cùng cảnh đứng theo thứ tự tạo | «Lên», «Xuống» trong cùng cảnh, có Hoàn tác |
@@ -43,8 +44,8 @@ Chương 3 tạo «Ai giết ông Bảy?» với hai nghi phạm. Chương 14 ng
 ## Hợp đồng
 
 - Mọi lệnh đã có ở [P-E41](P-E41-lenh-tauri-menh-de.md): `prop_answer_add`, `prop_participant_add`, `prop_participant_remove`, `prop_question_set`, `prop_turn_order_set`, `quote` ở lệnh tạo và sửa lượt.
-- Mỗi việc ghi có Hoàn tác đúng một thao tác, theo bảng ở [P-E42](P-E42-noi-man-menh-de.md). Đáp án chưa có lượt nào dùng thì Hoàn tác là bỏ; đã dùng thì theo lõi.
-- Mức tin của Độc giả mặc định như lõi (tin điều được nghe); đổi bằng một lần bấm.
+- Mỗi việc ghi có Hoàn tác đúng một thao tác, theo bảng ở [P-E42](P-E42-noi-man-menh-de.md). Đáp án chưa có lượt nào dùng thì Hoàn tác là `prop_answer_remove`; đã dùng thì nút Hoàn tác mờ kèm lý do. Hàng 2 gửi vai `knower`.
+- **Phản ứng chọn sẵn của Độc giả tùy điều Độc giả đang giữ ngay trước chỗ đó** (đọc từ `prop_table_get`): đang «Biết» mà lời trái với điều đó thì «Không tin», còn lại «Tin». Để mặc định «Tin» thì lõi đổi «Biết» thành «Tin sai». Đổi bằng một lần bấm.
 - «Tạo hồ sơ» dùng chung phần của [P-E38](P-E38-noi-man-quan-he.md), không viết bản thứ hai.
 - A8 vẽ «+ Ai biết điều này?» và đủ loại; chỗ nào chưa vẽ thì ghi Chỗ lệch bản sao.
 

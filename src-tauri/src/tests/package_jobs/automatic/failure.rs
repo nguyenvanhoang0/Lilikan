@@ -99,7 +99,8 @@ fn a_lost_drive_names_the_story_and_the_reason_on_every_listing() {
     assert_ne!(desk.list_story(&chapter.story)["failure"], Value::Null);
     desk.save(&chapter.target, "Chữ nữa", "session_end");
     desk.leave();
-    assert_eq!(changes.load(Ordering::Acquire), 2);
+    // Hai phạm vi: Truyện, rồi gói Toàn Thư viện đầu tiên (P-A92).
+    assert_eq!(changes.load(Ordering::Acquire), 3);
     let listed = desk.list_story(&chapter.story);
     assert_eq!(listed["failure"], Value::Null);
     assert_eq!(listed["generations"].as_array().unwrap().len(), 1);
@@ -242,24 +243,40 @@ fn a_full_disk_stays_reported_after_the_drive_is_pulled() {
 
 #[test]
 fn a_story_listing_does_not_wait_for_the_library_capture() {
-    // Ca 15: lượt Toàn Thư viện bị giữ giữa chừng, thẻ của Truyện vẫn mở được.
+    // Ca 15: app đang tự chụp Toàn Thư viện, thẻ của Truyện vẫn mở được.
     let (root, destination) = root_with_backup();
     let desk = Desk::open(root.path(), "vault");
     desk.choose(&destination);
     let chapter = desk.chapter();
     desk.save(&chapter.target, "Chữ", "session_end");
-    desk.leave();
-    let held = desk.codec.hold_next();
-    let job = Uuid::new_v4();
-    desk.app.call(
-        "vault_backup_now",
-        json!({"op_id": job, "scope": {"kind": "library"}}),
-    );
+    let held = desk.codec.hold_next_library();
+    desk.report("left_studio");
     held.entered();
-    // Lượt bị giữ tự hỏng sau `WAIT`: lệnh này mà chờ nó thì `finish` bên dưới không còn «done».
+    // Lượt bị giữ tự hỏng sau `WAIT`: lệnh này mà chờ nó thì Toàn Thư viện bên dưới không còn «up_to_date».
     let listed = desk.list_story(&chapter.story);
     held.release();
-    assert_eq!(finish(&desk.app, job)["phase"], "done");
+    desk.wait_idle();
+    assert_eq!(desk.list_library()["state"], "up_to_date");
     assert_eq!(listed["state"], "up_to_date");
     assert_eq!(listed["generations"].as_array().unwrap().len(), 1);
+}
+
+#[test]
+fn a_library_failure_has_no_title_and_is_announced() {
+    // Lỗi của gói Toàn Thư viện tự động (P-A92) đi cùng đường; gói của Truyện vẫn xong.
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    desk.choose(&destination);
+    let chapter = desk.chapter();
+    desk.save(&chapter.target, "Chữ", "session_end");
+    *desk.codec.library_error.lock().unwrap() = Some("io.disk_full");
+    let changes = desk.changes();
+    desk.leave();
+    assert_eq!(changes.load(Ordering::Acquire), 2);
+    let listed = desk.list_story(&chapter.story);
+    assert_eq!(listed["state"], "up_to_date");
+    let failure = &listed["failure"];
+    assert_eq!(failure["scope"]["kind"], "library");
+    assert_eq!(failure["title"], "");
+    assert_eq!(failure["error"]["code"], "io.disk_full");
 }

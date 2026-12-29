@@ -170,6 +170,9 @@ pub(super) fn root(io: StagingIo<'_>, base: &Path, source: Source) -> Result<Pat
 #[derive(Clone, Copy)]
 pub(super) struct Limits {
     pub retain: usize,
+    /// Gói Toàn Thư viện do lượt tự động tạo; gói tạo tay vẫn theo `retain`.
+    pub retain_automatic_library: usize,
+    pub library_interval_ms: i64,
     pub automatic_concurrency: usize,
 }
 
@@ -182,6 +185,10 @@ pub(super) fn limits() -> Result<Limits, AppError> {
     struct PackageDefaults {
         #[serde(rename = "the_he_sao_luu")]
         retention: Value,
+        #[serde(rename = "the_he_toan_thu_vien")]
+        automatic_library_retention: Value,
+        #[serde(rename = "nhip_sao_luu_toan_thu_vien")]
+        library_interval_hours: Value,
         #[serde(rename = "sao_luu_tu_dong_dong_thoi")]
         automatic_concurrency: Value,
     }
@@ -200,6 +207,13 @@ pub(super) fn limits() -> Result<Limits, AppError> {
             .goi;
         Ok(Limits {
             retain: config.retention.value.max(2),
+            retain_automatic_library: config.automatic_library_retention.value.max(2),
+            library_interval_ms: i64::try_from(config.library_interval_hours.value)
+                .ok()
+                .and_then(|hours| hours.checked_mul(60 * 60 * 1_000))
+                .ok_or_else(|| {
+                    AppError::new("internal.bug").with_detail("Invalid library backup interval")
+                })?,
             automatic_concurrency: config.automatic_concurrency.value,
         })
     });

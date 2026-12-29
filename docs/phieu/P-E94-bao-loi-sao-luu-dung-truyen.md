@@ -102,17 +102,17 @@ Nơi lưu là ổ USB đã hỏng. Rời trang viết, sao lưu Truyện lỗi: 
 
 **Kỳ vọng cũ đã đổi:** thanh từng ẩn «Lần sao lưu» khi có lỗi, trái ca 2; nay hiện cả hai. Sửa `resume.test.js`, hai chỗ ở `resume.spec.js`.
 
-**Chưa làm:** ca 16 phần Toàn Thư viện, vì P-A92 (#1273) chưa gộp nên số gói của nó chưa có trên `main`; dòng «5 gói mỗi Truyện» đang đúng. #1273 gộp trước thì thêm vào đây, gộp sau thì cần một dòng ở `SettingsPage`.
+**Ghép với P-A92** (vào `main` khi phiếu này gần xong): lượt Toàn Thư viện tự động cũng đi qua `settle` và phát sự kiện; ca 15 thử trên chính lượt đó. Ca 16 thêm dòng «Toàn Thư viện: 2 gói tự động, 5 gói tạo tay» ở Cài đặt, số lấy từ danh mục.
 
 **Câu hỏi cho TL**
 
 1. Phiếu ghi `failure` là lỗi **tự động**, nhưng ca 13 đòi lượt bấm tay lỗi cũng đổi thanh. Đã nhớ cả lỗi bấm tay, chỉ khi ở nơi lưu đang dùng. Giữ vậy không?
 2. Mở app khi ổ sao lưu đã hỏng mà không còn gì phải sao lưu thì chưa có lượt nào lỗi, nên thanh chưa báo cho tới lượt kế tiếp. Có cần báo ngay không?
 
-**Chỗ lệch bản sao:** A1.1 có mẫu «Sao lưu lỗi · ổ đích đầy» trên thanh; phiếu chốt thanh chỉ ghi «Sao lưu lỗi».
+**Chỗ lệch bản sao:** A1.1 có mẫu «Sao lưu lỗi · ổ đích đầy» trên thanh, phiếu chốt chỉ ghi «Sao lưu lỗi». B4 chỉ có «5 gói mỗi Truyện».
 
 **Chưa kiểm:** «không thấy nơi lưu» chỉ có mã trên Windows (P-A23), bộ thử adapter kiểm nhánh đó ở CI Windows. Ô Người kiểm còn chờ.
 
-**Chạm:** #1273, #1283, #1175 (`backup/`); #1259, #1262, #1284, #1313, #1247 (`App.svelte`, `StatusBar`, `StudioStatus`, `LibraryPage`); #1296, #1297, #1314, #1246 (tệp sinh, `lenh_nen_v0.toml`): bên gộp sau lấy `main`.
+**Chạm:** nhiều nhất là #1283 (cả ba tầng); rồi #1175 (`automatic.rs`), #1324, #1259, #1262, #1247, #1246, #1313 (thanh trạng thái, Thư viện, vỏ app), #1294, #1295, #1296, #1297, #1314, #1249 (tệp chung): bên gộp sau lấy `main`.
 
 **Tiêu hao:** một phiên; % hạn mức không đo được.

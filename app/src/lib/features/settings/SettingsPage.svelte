@@ -752,6 +752,11 @@
                     {t("settings.backup.retention_count", {
                       count: PARAMS.goi.the_he_sao_luu,
                     })}
+                    <br />
+                    {t("settings.backup.retention_library", {
+                      automatic: PARAMS.goi.the_he_toan_thu_vien,
+                      manual: PARAMS.goi.the_he_sao_luu,
+                    })}
                   </strong>
                 {/snippet}
                 {@render settingRow(

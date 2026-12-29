@@ -4,28 +4,28 @@
 - **Ảnh hưởng đến** phục hồi ở máy khác ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md)), dung lượng nơi lưu.
 - **Bản sửa của** Không có. TL viết 29/12 khi làm chốt «thư mục kho là nơi sao lưu đầu tiên» (Chủ dự án chốt 29/12 18:17): sao lưu tự động chỉ tạo gói từng Truyện và từng bản thảo độc lập; phục hồi cả Thư viện lại đòi gói Toàn Thư viện, nay chỉ có khi bấm tay. TL sửa theo mô phỏng [#1213](https://github.com/nguyenvanhoang0/Lilikan/pull/1213) 29/12. TL sửa theo mô phỏng [#1234](https://github.com/nguyenvanhoang0/Lilikan/pull/1234) 29/12.
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1234 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1234 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md), [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A92`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A92`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/backup/candidates.rs` | dòng 10–61 | 10–61 | 240 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 60–330 | 60–330 | 1.120 |
-| 3 | `src-tauri/src/backup/automatic.rs` | dòng 150–362 | 150–362 | 752 |
-| 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 630–643 | 630–643 | 663 |
-| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 26–42 | 26–42 | 532 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–235 | 92–235 | 392 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 225–265 | 225–265 | 113 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 599–641 | 599–641 | 124 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 60–330 | 60–330 | 1.132 |
+| 3 | `src-tauri/src/backup/automatic.rs` | dòng 150–362 | 150–362 | 814 |
+| 4 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 630–643 | 630–643 | 747 |
+| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 26–42 | 26–42 | 571 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/backup/runner.rs` | dòng 92–235 | 92–235 | 423 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 225–265 | 225–265 | 125 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 599–641 | 599–641 | 167 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications/coverage.rs` | dòng 90–113 | 90–113 | 86 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/package/mod.rs` | dòng 200–215 | 200–215 | 78 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/mod.rs` | dòng 311–340 | 311–340 | 57 |
-| 12 | `src-tauri/src/backup/manual.rs` | dòng 70–110 | 70–110 | 103 |
-| 13 | `src-tauri/src/backup/automatic.rs` | dòng 70–85 | 70–85 | 80 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/package/mod.rs` | dòng 200–215 | 200–215 | 74 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/mod.rs` | dòng 311–340 | 311–340 | 50 |
+| 12 | `src-tauri/src/backup/manual.rs` | dòng 70–110 | 70–110 | 124 |
+| 13 | `src-tauri/src/backup/automatic.rs` | dòng 70–85 | 70–85 | 105 |
 
 ## Mục tiêu
 
@@ -83,16 +83,16 @@ Tác giả viết một tuần, không bấm sao lưu lần nào. Ổ máy hỏn
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ, theo lam-tu-dong.md mục 4: viết mã ngay)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; ca 1, 2, 6 đỏ trước khi sửa.
-- [ ] Bảng đo ở Bàn giao.
-- [ ] Hai mươi ca của P-B61 đạt, chỉ sửa ca đọc danh sách thế hệ hay danh sách chính sách của kho khi có thêm gói Toàn Thư viện.
+- [x] Mọi ca của Bảng ca đạt; ca 1, 2, 6 đỏ trước khi sửa.
+- [x] Bảng đo ở Bàn giao.
+- [x] Hai mươi ca của P-B61 đạt, chỉ sửa ca đọc danh sách thế hệ hay danh sách chính sách của kho khi có thêm gói Toàn Thư viện.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -101,4 +101,35 @@ Giao diện; đổi định dạng gói.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** chờ duyệt. Đã đọc 13/13.
+
+**Cách làm**
+
+- Lõi: `Backup::library_is_due` đọc `current.json` và `publication.json`, không đọc kiểm gói. Gói Toàn Thư viện luôn chụp mức `full`. `measure_files` và bước đọc kiểm gói cũ xét cờ hủy ở mỗi lô, mỗi gói.
+- Dọn thế hệ đếm riêng 2 gói tự động và 5 gói tạo tay. Truyện và bản thảo như cũ.
+- Luồng nền hỏi nhịp khi hàng rỗng, ngoài khóa `progress`. Lần báo nào cũng mở luồng, kể cả khi hàng rỗng: nếu không thì lượt bị lượt tay hủy sẽ không có dịp làm lại.
+- Đang có lượt tay thì không bắt đầu lượt Thư viện, để lượt tay bấm đúng lúc lượt đó sắp chạy không phải chờ hết cả gói.
+
+**Đo** (2 triệu từ, `--release`, [bảng đủ](../phat-trien/Lilikan-Do-kho-lon-2026-12-29.md))
+
+| Phép | Kết quả |
+|---|---|
+| Một gói | 21,3 giây, 22,7 MB |
+| Lưu khi đang chụp | p95 3,2 ms |
+| Hủy, bảy thời điểm | lâu nhất 1,34 giây |
+
+**Bộ thử đã có phải sửa:** ở bộ P-B61 chỉ hàm đọc danh sách thế hệ, để tách gói Thư viện tự động. Ca `checks_each_volume_before_starting_to_copy` (P-A16) nhận thêm hai biên mới, cả hai đều trước khi ghi. Ngoài Phạm vi: `src-tauri/src/tests/version.rs` ca 9 chỉ đếm gói của Truyện, vì nay có thêm gói Thư viện.
+
+**Đọc ngoài mục lục:** `backup/queue.rs`, `support.rs`, `package/batches.rs`, phần quét của `publications.rs`, để đặt chỗ xét cờ hủy.
+
+**Câu hỏi cho TL**
+
+1. Chụp để so mà không ra gói mới thì phiên đó chỉ so lại sau khi có Doc được lưu. Đổi riêng ý tưởng hay Wiki sau lượt so phải chờ lần mở app sau. Đã chọn cách hẹp theo Bất biến 3; có cần nới không?
+2. Khi đang chụp Thư viện, thẻ sao lưu của một **Truyện** chờ tới khi chụp xong mới hiện (21 giây ở 2 triệu từ, vài phút ở 20 triệu), vì `status` xếp chung hàng với lượt chụp. Lượt tay Toàn Thư viện vốn đã vậy, nay xảy ra tự động. Nên có phiếu cho `status` đọc kết quả đã chốt như khi cùng phạm vi.
+3. Dòng số bản giữ ở Cài đặt ghi 5; gói Toàn Thư viện nay tối đa 2 cộng 5. Phiếu không cho sửa giao diện.
+
+**Chưa kiểm:** Windows chỉ qua CI; chưa đo 20 triệu từ.
+
+**Chạm** #1175, #1184: bên gộp sau lấy `main`.
+
+**Tiêu hao:** một phiên; % hạn mức không đo được.

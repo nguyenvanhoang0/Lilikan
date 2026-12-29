@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 // Phiếu P-E94, phần giao diện của Bảng ca. Cầu mẫu không tự sao lưu: `settleBackup` kết thúc một lượt như adapter
 // (nhớ lỗi, báo sự kiện). Phần adapter ở `src-tauri/src/tests/package_jobs/automatic/failure.rs`.
+// Số gói giữ lấy từ danh mục, không chép số vào bộ thử.
+const { the_he_sao_luu: KEPT, the_he_toan_thu_vien: KEPT_LIBRARY } = PARAMS.goi;
 const SETTINGS_KEY = "lilikan.backup-sample";
 const LOST = {
   code: "io.unreadable",
@@ -252,5 +255,17 @@ test("Settings gives the reason only to the scope it belongs to", async ({
   await expect(reason(page)).toBeVisible();
   await expect(
     page.getByText("Sao lưu lỗi · ổ đích đầy", { exact: true }),
+  ).toBeVisible();
+});
+
+test("ca 16: Settings states how many packages each kind keeps", async ({
+  page,
+}) => {
+  await start(page, { query: "#/settings/data" });
+  await expect(page.getByText(`${KEPT} gói mỗi Truyện`)).toBeVisible();
+  await expect(
+    page.getByText(
+      `Toàn Thư viện: ${KEPT_LIBRARY} gói tự động, ${KEPT} gói tạo tay`,
+    ),
   ).toBeVisible();
 });

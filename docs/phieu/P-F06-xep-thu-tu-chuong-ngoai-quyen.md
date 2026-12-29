@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-17; chủ dự án đã chốt 02/12 (đặc tả §3.3). **Làm sớm:** Truyện mới không chia Quyển hiện không có lệnh nào để đổi thứ tự Chương.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1255 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1255 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
 
 ## Mục lục đọc
@@ -64,13 +64,13 @@ Truyện 20 Chương chưa chia Quyển: kéo hồi tưởng ở Chương 9 lên
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3 đỏ trước khi sửa. Bộ thử của P-B79, P-E02 đạt; chỉ đổi kỳ vọng menu trang Truyện ở ca «up, down and dragging change the order…» của `live-structure.spec.js`.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 3 đỏ trước khi sửa. Bộ thử của P-B79, P-E02 đạt; chỉ đổi kỳ vọng menu trang Truyện ở ca «up, down and dragging change the order…» của `live-structure.spec.js`.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -80,4 +80,16 @@ Truyện 20 Chương chưa chia Quyển: kéo hồi tưởng ở Chương 9 lên
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 11/11. Đọc thêm: phần còn lại của `ChapterRows.svelte`, `labels.ts`, `volume-options.ts`, `LiveChapters.svelte` 20–200 (chính là mã phải sửa); `Dropdown.svelte` (đo danh sách 3.000 Chương).
+- **Đã xong** Khối Chương ngoài Quyển có Lên, Xuống, kéo thả theo thứ tự kể của cả Truyện. Hộp Dời đặt được Chương cạnh Chương bất kỳ mà vẫn ở ngoài Quyển. Trang Quyển có dòng mờ «Ngoài Quyển» đúng chỗ. Phần tính thứ tự là hàm thuần ở `structure/story-order.ts`, P-T25 dùng lại được.
+- **Kiểm** Ca 1 đến 8 đỏ trên mã cũ, nay xanh. Toàn bộ Playwright, `node --test`, check, lint, format, fmt, clippy, bộ kiểm tài liệu và `tools/check_*.py` đạt. `cargo test`: ba ca `rebuild_faults` về quyền chỉ đọc đỏ vì phiên chạy bằng root, chạy lại bằng người dùng thường thì đạt. Sửa một ca cũ ngoài danh sách phiếu: `rename.spec.js` B57-2 cuộn hàng vào khung nhìn trước khi đo, vì dòng chữ nhóm làm trang dài thêm. Còn chờ: Người kiểm xem hình trên Windows.
+- **Đo** Mở ô Vị trí ở Truyện 3.000 Chương: 172, 150, 149 ms trên máy đám mây, dưới 300 ms, nên giữ nguyên khung chọn. Ca này đặt hạn 300 ms cho lần nhanh nhất trong ba lần.
+- **Chỗ lệch bản sao** A21 chưa vẽ hai khối này. (1) Trang Truyện: dòng chữ nhỏ trên mỗi nhóm, «Đầu Truyện» hay «Sau Chương N · tên (Quyển K)». (2) Trang Quyển: dòng mờ gồm số, tên bấm mở được, nhãn «Ngoài Quyển»; không có nhãn trạng thái, menu hay bút đổi tên.
+- **Còn mở** Chạm #1247 ở `ChapterPanel`, `ChapterRows`, `LiveChapters`, `structure/vi.json`, `live-structure.spec.js`: bên gộp sau lấy `main`. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-F06.md).
+- **Tiêu hao** 1 phiên; không đọc được % hạn mức trong phiên tự động.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp nhất):
+
+1. Ranh giới hai nhóm ở trang Truyện có hai chỗ thả khác nhau. Đã chọn: thả dưới dòng cuối nhóm trên thì ngay sau dòng đó; thả từ dòng chữ của nhóm dưới trở xuống thì ngay trước dòng đầu nhóm dưới.
+2. Trang Quyển: Lên, Xuống đi qua một dòng **đang hiện**, kể cả dòng mờ, và mờ ở đầu, cuối Quyển như cũ. Ở đó chưa ghi lý do mờ, vì ca cũ của P-E02 đòi đúng chữ «Lên»; chỉ ghi lý do khi kho chỉ đọc. Có cần thêm không?
+3. Chương của Quyển khác nằm xen trong Quyển đang xem không hiện dòng mờ (phiếu chỉ nói Chương ngoài Quyển).

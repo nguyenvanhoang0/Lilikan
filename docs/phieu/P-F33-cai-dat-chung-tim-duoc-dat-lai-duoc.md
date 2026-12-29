@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-102 đến HD-105, HD-107 đến HD-110.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-102 đến HD-105, HD-107 đến HD-110. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 3, 13.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md); **Mở khóa** —
@@ -30,16 +30,16 @@ Bấm Ctrl+, rồi gõ «sao lưu», Enter: tới đúng chỗ sao lưu trong nh
 |---|---|---|
 | 1 | Tìm không ra «sao lưu», «phục hồi», «xuất markdown», «nhập», «kho», «in đậm», «ctrl+b», «tối», «màu» | ra từng việc của nhóm Dữ liệu, từng lệnh ở Phím tắt; so cả mô tả, tên lựa chọn và phím; bấm thì tới đúng dòng |
 | 2 | Mở trang thì con trỏ ở vùng trang; Enter, ↓ trong ô tìm không làm gì | con trỏ vào ô tìm; Enter mở kết quả đầu và focus vào điều khiển; ↓ xuống danh sách; đang ghép chữ thì Enter thuộc bộ gõ |
-| 3 | Danh sách Phím tắt ghi cứng 10 lệnh, thiếu mười phím đang chạy | đủ mọi phím app nhận; một ca thử so danh sách với phím app đăng ký, thêm phím mà quên thì đỏ |
+| 3 | Danh sách Phím tắt ghi cứng 10 lệnh, thiếu mười phím đang chạy | đủ mọi phím app nhận. Mỗi nơi nhận phím lấy tổ hợp từ `COMMANDS` ở `shortcuts.ts` theo mã lệnh; lệnh đang chạy có dấu «đã nối». Ca thử bấm từng phím «đã nối», và đỏ khi có tệp tự so `event.key` với Ctrl ngoài hàm chung |
 | 4 | Nút đoạn: vòng focus trùng màu nền; viền 1,28 đến 1,60 : 1 | vòng focus ngoài ô, viền và vạch ngăn từ 3 : 1 ở sáu chủ đề, sửa ngay ở **kiểu mặc định** của `SegmentedControl` để mọi màn cùng hết |
 | 5 | Đổi rồi không biết mặc định là gì, không có đường về | dòng khác mặc định có nút ↺, tên «Đặt lại Chủ đề», chú giải «Mặc định: Theo hệ thống»; bấm xong focus ở lại dòng |
-| 6 | Esc không quay lại | Esc quay lại nơi mở khi không có hộp, menu, chú giải đang mở và ô tìm trống; ô tìm có chữ thì Esc xóa chữ như nay |
+| 6 | Esc không quay lại | Esc quay lại nơi mở khi không có hộp, menu, chú giải đang mở và ô tìm trống; ô tìm có chữ thì Esc xóa chữ như nay; đang ghép chữ thì Esc thuộc bộ gõ |
 | 7 | Cửa sổ thấp: cột nhóm và «Trở lại» cuộn mất | cột nhóm đứng yên, chỉ nội dung cuộn, như nhóm Dữ liệu |
 | 8 | Chữ 16 px, đen tuyền; lề phải và cột phím lệch | cỡ và màu theo A22 (bảng ở HD-110) |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-general/`, `app/src/lib/features/settings/` (chỉ chỗ nhận «tới dòng nào»), `app/src/lib/ui/basic/SegmentedControl.svelte`, `app/src/app/` (Esc, nơi mở), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi, không thêm khóa.
+`app/src/lib/features/settings-general/`, `app/src/lib/features/settings/` (chỉ chỗ nhận «tới dòng nào»), `app/src/lib/features/settings-writing/` (↺), `app/src/lib/ui/basic/SegmentedControl.svelte`, chỗ nhận phím ở `app/src/lib/features/studio-tabs/`, `features/tool-rail/`, `app/src/lib/editor/`, `app/src/app/` (Esc, nơi mở, phím), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi, không thêm khóa.
 
 ## Hợp đồng
 

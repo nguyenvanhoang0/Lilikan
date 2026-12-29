@@ -82,6 +82,8 @@ pub(crate) fn vault_backup_now<R: Runtime>(
             Ok(())
         },
         move |cancel| {
+            // Trước mọi bước vào hàng của lõi, để lượt tự chụp Toàn Thư viện đang chạy dừng ngay.
+            let _turn = automatic.begin_manual();
             let clock = SystemClock::default();
             let backup = Backup::new(&vault, &clock);
             let (codecs, _) = super::package_codecs()?;
@@ -113,6 +115,9 @@ pub(crate) fn vault_backup_now<R: Runtime>(
             if let Ok(Some(saved)) = saved_destination(&vault)
                 && Path::new(&saved) == destination
             {
+                if result.is_ok() {
+                    automatic.manual_succeeded();
+                }
                 automatic.settle(scope, &saved, &result);
             }
             notify_changed(&app);

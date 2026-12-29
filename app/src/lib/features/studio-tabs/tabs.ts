@@ -43,6 +43,9 @@ export interface StudioTab {
   readonly id: string;
   // Tên tác giả đặt; null thì theo tên tài liệu.
   readonly customName: string | null;
+  // Số trong tên «Tab mới 2» của tab trống, cấp một lần và giữ suốt đời tab (phiếu P-F10); null khi tab chưa từng
+  // trống.
+  readonly number: number | null;
   // Màn chiếm cả tab (Timeline, Tìm kiếm…); null là tab chứa khung.
   readonly viewId: string | null;
   readonly layout: LayoutId;
@@ -73,10 +76,11 @@ export interface FramePlace {
 // L3 mục 4: mỗi tab tối đa ba khung.
 export const MAX_FRAMES = 3;
 
-function emptyTab(id: string): StudioTab {
+function emptyTab(id: string, number: number | null): StudioTab {
   return {
     id,
     customName: null,
+    number,
     viewId: null,
     layout: "col2",
     frames: [],
@@ -85,9 +89,17 @@ function emptyTab(id: string): StudioTab {
   };
 }
 
+// Số nhỏ nhất chưa tab nào giữ.
+function freeNumber(tabs: readonly StudioTab[]): number {
+  const taken = new Set(tabs.map((tab) => tab.number));
+  let number = 1;
+  while (taken.has(number)) number += 1;
+  return number;
+}
+
 export function createWorkspace(): Workspace {
   return {
-    tabs: [emptyTab("t1")],
+    tabs: [emptyTab("t1", 1)],
     activeId: "t1",
     editFrameId: null,
     frameGap: "gap",
@@ -154,7 +166,7 @@ export function openTab(space: Workspace): Workspace {
   const id = `t${space.seq}`;
   return {
     ...space,
-    tabs: [...space.tabs, emptyTab(id)],
+    tabs: [...space.tabs, emptyTab(id, freeNumber(space.tabs))],
     activeId: id,
     seq: space.seq + 1,
   };
@@ -165,7 +177,7 @@ export function openView(space: Workspace, viewId: string): Workspace {
   const opened = space.tabs.find((tab) => tab.viewId === viewId);
   if (opened) return { ...space, activeId: opened.id };
   const next = openTab(space);
-  return patchTab(next, next.activeId, { viewId, layout: "one" });
+  return patchTab(next, next.activeId, { viewId, layout: "one", number: null });
 }
 
 export function activateTab(space: Workspace, tabId: string): Workspace {
@@ -289,12 +301,11 @@ export function openFrame(
 export function closeFrame(space: Workspace, frameId: string): Workspace {
   const place = findFrame(space, frameId);
   if (!place) return space;
-  return settleEdit(
-    space,
-    patchTab(space, place.tab.id, {
-      frames: place.tab.frames.filter((frame) => frame.id !== frameId),
-    }),
-  );
+  const frames = place.tab.frames.filter((frame) => frame.id !== frameId);
+  // Tab mang tên tài liệu từ lúc mở vừa thành tab trống: lúc này mới cần số.
+  const number =
+    place.tab.number ?? (frames.length === 0 ? freeNumber(space.tabs) : null);
+  return settleEdit(space, patchTab(space, place.tab.id, { frames, number }));
 }
 
 // Đổi chỗ với khung đang thấy đứng trước, khung đầu đổi với khung thấy cuối (A0). Vai trò và quyền sửa không đổi.
@@ -390,7 +401,10 @@ const holdsDoc = (frame: Frame, doc: NewFrame) =>
 // Không gian của lần đầu mở Doc: một tab, bố cục Một khung.
 export function createDocWorkspace(doc: NewFrame): Workspace {
   const space = createWorkspace();
-  return placeDoc(setLayout(space, space.activeId, "one"), doc);
+  return placeDoc(
+    patchTab(space, space.activeId, { layout: "one", number: null }),
+    doc,
+  );
 }
 
 // Tới Doc: đang mở thì tới khung đó và đặt làm chính; chưa mở thì thay Doc của khung Chính; không còn bản chính
