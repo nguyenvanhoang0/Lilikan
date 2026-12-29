@@ -8,6 +8,8 @@ use lilikan_core::{
     },
 };
 
+mod chapter_scenes;
+
 struct Fixture {
     root: tempfile::TempDir,
     app: Harness,
@@ -370,6 +372,9 @@ error_cases!(
     tl_arc_update => "notfound.object",
     tl_arc_member_add => "notfound.object",
     tl_arc_member_remove => "notfound.object",
+    tl_arc_save => "module.off",
+    tl_arc_archive => "notfound.object",
+    tl_arc_restore => "notfound.object",
 );
 
 fn check_error(cmd: &str, code: &str) {
@@ -383,7 +388,8 @@ fn check_error(cmd: &str, code: &str) {
         "op_id":op(), "context_id":f.context, "scene_id":op(), "arc_id":op(),
         "title":"Trả kiếm", "summary":null, "type_code":null, "color":null,
         "target":{"scene":op()}, "timeline_name":"Timeline chính",
-        "fields":{"title":"Trả kiếm"}, "position":{"volume_id":null,"before_scene_id":null}
+        "fields":{"title":"Trả kiếm"}, "position":{"volume_id":null,"before_scene_id":null},
+        "add":[], "remove":[]
     });
     match cmd {
         "tl_view_get" => req["timeline_id"] = json!(op()),
@@ -446,4 +452,87 @@ fn backup_keeps_scenes_and_arcs() {
     target.open_vault();
     let timeline = &before["timeline"]["timeline_id"];
     assert_eq!(view_of(&target, &f.context, timeline), before);
+}
+
+// Nghiệm thu P-E01: gửi lại, tranh tạo, số cảnh và lỗi ghi.
+#[test]
+fn timeline_shelf() {
+    let f = Fixture::new(ModuleLevel::Basic);
+    let id = op();
+    let req = json!({"op_id":id,"name":"Gió"});
+    let created = f.change("tl_timeline_create", req.clone());
+    assert_eq!(created["timeline"]["timeline_id"], json!(id));
+    assert_eq!(f.change("tl_timeline_create", req), created);
+    assert_eq!(
+        f.change("tl_timeline_create", json!({"name":"Khác"})),
+        created
+    );
+    let scene = f.scene("Một");
+    f.scene("Hai");
+    let list = || f.app.call("tl_timeline_all_list", json!({}));
+    assert_eq!(list()["timelines"][0]["scene_count"], 2);
+    f.change("tl_scene_archive", json!({"scene_id":scene}));
+    let data = list();
+    assert_eq!(data["timelines"][0]["scene_count"], 1);
+    assert_eq!(data["stories"][0]["story_id"], f.story);
+    f.level(ModuleLevel::Off);
+    assert_eq!(
+        f.fail("tl_timeline_create", json!({"name":"Tắt"}))["code"],
+        "module.off"
+    );
+    assert_eq!(list()["timelines"][0]["name"], "Gió");
+}
+
+// Nghiệm thu P-E01: lỗi đọc qua adapter khi chưa có kho.
+#[test]
+fn timeline_shelf_without_session() {
+    let root = tempfile::tempdir().unwrap();
+    let app = Harness::with_picker(root.path(), None);
+    assert_eq!(
+        app.invoke("tl_timeline_all_list", json!({})).unwrap_err()["code"],
+        "conflict.state"
+    );
+}
+
+// Nghiệm thu P-E19: tạo, sửa, xóa và Hoàn tác Arc qua IPC; lỗi giữ nguyên mã lõi.
+#[test]
+fn arc_save_archive_and_restore() {
+    let f = Fixture::new(ModuleLevel::Basic);
+    let scene = f.scene("Trả lại lá thư");
+    let target = json!({"scene":scene});
+    let arc = op();
+    let create = json!({"op_id":arc,"arc_id":null,"title":"Chờ con nước lớn","color":"#336699","add":[target],"remove":[]});
+    for _ in 0..2 {
+        assert_eq!(
+            f.change("tl_arc_save", create.clone()),
+            json!({"arc_id":arc,"added":[target],"removed":[]})
+        );
+    }
+    let mut other = create.clone();
+    other["title"] = json!("Khác");
+    assert_eq!(f.fail("tl_arc_save", other)["code"], "conflict.state");
+    for field in ["arc_id", "color"] {
+        let mut req = create.clone();
+        req.as_object_mut().unwrap().remove(field);
+        assert_missing_field(&f.fail("tl_arc_save", req), field);
+    }
+    let created = f.view();
+    f.change("tl_arc_archive", json!({"arc_id":arc}));
+    assert_eq!(f.view()["arcs"], json!([]));
+    let restore = json!({"arc_id":arc});
+    assert_eq!(f.change("tl_arc_restore", restore.clone()), json!({}));
+    assert_eq!(f.view(), created);
+    assert_eq!(f.fail("tl_arc_restore", restore)["code"], "conflict.state");
+
+    assert_eq!(
+        f.change(
+            "tl_arc_save",
+            json!({"arc_id":arc,"title":"Nước lớn","color":null,"add":[],"remove":[target]})
+        ),
+        json!({"arc_id":arc,"added":[],"removed":[target]})
+    );
+    assert_eq!(
+        f.view()["arcs"],
+        json!([{"arc_id":arc,"title":"Nước lớn","color":null}])
+    );
 }

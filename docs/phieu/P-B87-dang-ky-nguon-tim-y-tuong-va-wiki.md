@@ -2,22 +2,22 @@
 
 - **Tạo lúc** 2026-12-22 20:20 (UTC+07:00)
 - **Ảnh hưởng đến** `src-tauri/src/backup.rs`, worker chỉ mục của [P-B54](P-B54-vong-doi-worker-tim-kiem.md) (#484), [P-B41](P-B41-lenh-tauri-y-tuong.md), [P-B42](P-B42-lenh-tauri-wiki.md), màn Tìm kiếm ([P-B29](P-B29-noi-man-tim-lenh-that.md)).
-- **Bản sửa của** Không có. Câu hỏi 1 của mô phỏng P-B41 (#585), chủ dự án đồng ý mở phiếu 22/12 20:03. Hai bộ chiếu `IdeaSearchProjector`, `WikiSearchProjector` đã có ở lõi nhưng app chỉ chốt sổ mặc định, vốn chỉ có bản văn. Sửa 23/12 (TL) theo mô phỏng #700, chủ dự án đồng ý 22:07: ai đánh thức worker, phạm vi N5, ca 4 đủ lớn; cả báo cáo định kì 16:30.
+- **Bản sửa của** Không có. Câu hỏi 1 của mô phỏng P-B41 (#585), chủ dự án đồng ý mở phiếu 22/12 20:03. Hai bộ chiếu `IdeaSearchProjector`, `WikiSearchProjector` đã có ở lõi nhưng app chỉ chốt sổ mặc định, vốn chỉ có bản văn. Sửa 23/12 (TL) theo mô phỏng #700, chủ dự án đồng ý 22:07: ai đánh thức worker, phạm vi N5, ca 4 đủ lớn; cả báo cáo định kì 16:30. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 2; câu 1 của [P-K07](P-K07-bai-viet-cua-muc-wiki.md) (TL 29/12). Phạm vi rộng thêm nên cần mô phỏng vòng 2.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #700 đã duyệt 23/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B54](P-B54-vong-doi-worker-tim-kiem.md) ([P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp); **Mở khóa** P-B46, P-B47 (dự kiến)
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #700 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-B54](P-B54-vong-doi-worker-tim-kiem.md) ([P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp); **Mở khóa** ca tìm của [P-B46](P-B46-noi-trang-y-tuong.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B87`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B87`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup.rs` | dòng 30–147 | 30–147 | 359 |
+| 1 | `src-tauri/src/backup.rs` | dòng 30–147 | 30–147 | 361 |
 | 2 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 28–70 | 28–70 | 166 |
 | 3 | `crates/lilikan-core/src/foundation/n5_search/projectors.rs` | dòng 74–110 | 74–110 | 123 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 192–300 | 192–300 | 394 |
-| 5 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 165–225 | 165–225 | 253 |
+| 5 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 165–225 | 165–225 | 207 |
 | 6 | `app/src/lib/bridge/tauri-search.ts` | dòng 16–40 | 16–40 | 66 |
 | 7 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 72–86 | 72–86 | 70 |
 | 8 | `src-tauri/src/search/wire.rs` | dòng 51–71 | 51–71 | 60 |
@@ -38,12 +38,14 @@ Tác giả ghi ý «Trả kiếm bên cầu», gắn thẻ «Kết truyện», t
 
 ## Phạm vi sửa
 
-`src-tauri/src/` (một hàm dựng sổ dùng chung, các chỗ chốt sổ, bộ thử), `app/src/lib/bridge/tauri-search.ts` và bộ thử của nó nếu ca 4 cần. `crates/lilikan-core/src/foundation/n5_search/query.rs` (trường `source_parts`), `src-tauri/src/search/wire.rs` và kiểu sinh lại. Kiểu không có `Default`, nên các chỗ dựng `SearchQueryReq` khác ở lõi (`m01_idea/search.rs`, bộ thử của `m01_idea`, `m02_wiki`, `n2_library`, `n5_search`) chỉ thêm `source_parts: None`, không đổi nghiệp vụ. Ca đỏ vì phần khác của lõi thì dừng, báo TL.
+`src-tauri/src/` (một hàm dựng sổ dùng chung, các chỗ chốt sổ, bộ thử), `app/src/lib/bridge/tauri-search.ts` và bộ thử của nó nếu ca 4 cần. `crates/lilikan-core/src/foundation/n5_search/query.rs` (trường `source_parts`), `src-tauri/src/search/wire.rs` và kiểu sinh lại. `n5_search/index.rs`, `rebuild.rs` và phần chiếu bản văn, chỉ cho hai điều cuối của Hợp đồng (phiếu cho phép). Kiểu không có `Default`, nên các chỗ dựng `SearchQueryReq` khác ở lõi (`m01_idea/search.rs`, bộ thử của `m01_idea`, `m02_wiki`, `n2_library`, `n5_search`) chỉ thêm `source_parts: None`, không đổi nghiệp vụ. Ca đỏ vì phần khác của lõi thì dừng, báo TL.
 
 ## Hợp đồng
 
 - Một hàm `search_projectors()` cạnh `package_codecs()`, đăng ký bản văn, `IdeaSearchProjector`, `WikiSearchProjector`. Hàm trả sổ còn thêm được, vì hai bộ thử thêm bộ chiếu riêng. **Mọi** chỗ chốt sổ trong `src-tauri`, kể cả bộ thử, dùng hàm này; không còn `SearchProjectors::default()` ở nơi khác.
 - Mô-đun sau thêm nguồn tìm bằng một dòng ở hàm này.
+- **Kho đã có chỉ mục cũ:** app thật nay tạo được ý và thẻ ([P-B46](P-B46-noi-trang-y-tuong.md)). Chỉ mục nhớ danh sách nguồn đã chiếu; khác danh sách đang đăng ký thì tự dựng lại **một** lần ở nền, trong lúc đó tìm báo đang cập nhật như luật sẵn có. Chỗ lưu danh sách nêu ở kế hoạch, trong tệp chỉ mục, không migration ở kho.
+- **Bài của mục Wiki** (Doc loại `body`) không vào nguồn bản văn `n3`: tìm trong Truyện không ra một «bản nháp» không tên. Tìm chữ trong bài để phiếu sau.
 - Kết quả nhìn thấy ở màn Tìm kiếm không đổi: hit mô-đun không hiện thành Chương hay bản nháp, số đếm giữ nguyên.
 - **Lọc ở lõi, không lọc sau:** được thêm trường tùy chọn `source_parts: Option<Vec<String>>` vào `SearchQueryReq` (N5). Có thì câu truy vấn, `limit` và số đếm chỉ tính các nguồn đó; vắng thì như cũ; danh sách rỗng trả không kết quả; mã lạ không khớp gì, không báo lỗi. Màn Tìm kiếm gửi `source_parts: ["n3"]`. Thêm 23/12 (TL, chủ dự án đồng ý 09:08), chạm N5 ngoài làn B nên ghi lý do trong PR.
 - Không đổi tên lệnh, mã lỗi hay schema.
@@ -51,7 +53,8 @@ Tác giả ghi ý «Trả kiếm bên cầu», gắn thẻ «Kết truyện», t
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; mở kho thường, mở sau phục hồi, nhập gói vào kho đang mở.
-- Ngoài miền: chỉ mục dựng trước phiếu này của kho đã có ý hoặc hồ sơ (chưa bản nào có giao diện tạo hai loại này); người thử dựng lại chỉ mục.
+- Trong miền: MHT-02, MHT-08; kho có chỉ mục dựng trước phiếu này.
+- **Ngoài miền:** nút dựng lại chỉ mục.
 
 ## Tiến độ
 
@@ -61,6 +64,8 @@ Tác giả ghi ý «Trả kiếm bên cầu», gắn thẻ «Kết truyện», t
 
 ## Nghiệm thu
 
+- [ ] Ca 0 · Kho có ý gắn thẻ, chỉ mục dựng bằng bản cũ; mở bằng bản mới: tìm theo thẻ ra đúng ý, mở lần hai không dựng lại.
+- [ ] Ca 0b · Hồ sơ có bài viết: tìm một câu trong bài ở màn Tìm kiếm không ra hàng nào.
 - [ ] Ca 1 · Phiên thường: tạo ý, gắn thẻ, **không lưu Chương nào**, chờ worker bắt kịp; tìm theo tiêu đề và theo thẻ đều ra.
 - [ ] Ca 2 · Tạo hồ sơ «Hạnh» có bí danh «Cô Ba», phục hồi kho từ bản sao lưu: chỉ mục có nguồn `m02_wiki`, tìm «co ba» ở lõi ra hồ sơ.
 - [ ] Ca 3 · Lưu trữ ý: tìm không còn ra; khôi phục thì ra lại.

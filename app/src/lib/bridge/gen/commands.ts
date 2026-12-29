@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d6c6fe11775072e4996e54a14ca58283b22026d6f8b297987e2a78d029814fd1
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 b82d61d64c801fbdaf80506d1570319b55d906455074400e846a5652bc479b46
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 04ce51ac5e9772815b67103b80978e469748f993acd717e9b4c04ff75c18ddf0
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -16,6 +16,14 @@ import type { CfgLocalGetReq } from "../../types/gen/CfgLocalGetReq";
 import type { CfgLocalGetRes } from "../../types/gen/CfgLocalGetRes";
 import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
 import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
+import type { CfgScopeGetReq } from "../../types/gen/CfgScopeGetReq";
+import type { CfgScopeGetRes } from "../../types/gen/CfgScopeGetRes";
+import type { EdCheckDismissalAddReq } from "../../types/gen/EdCheckDismissalAddReq";
+import type { EdCheckDismissalAddRes } from "../../types/gen/EdCheckDismissalAddRes";
+import type { EdCheckDismissalListReq } from "../../types/gen/EdCheckDismissalListReq";
+import type { EdCheckDismissalListRes } from "../../types/gen/EdCheckDismissalListRes";
+import type { EdCheckDismissalRemoveReq } from "../../types/gen/EdCheckDismissalRemoveReq";
+import type { EdCheckDismissalRemoveRes } from "../../types/gen/EdCheckDismissalRemoveRes";
 import type { EdDocCreateReq } from "../../types/gen/EdDocCreateReq";
 import type { EdDocCreateRes } from "../../types/gen/EdDocCreateRes";
 import type { EdDocOpenReq } from "../../types/gen/EdDocOpenReq";
@@ -40,14 +48,62 @@ import type { IdeaListReq } from "../../types/gen/IdeaListReq";
 import type { IdeaListRes } from "../../types/gen/IdeaListRes";
 import type { IdeaRestoreReq } from "../../types/gen/IdeaRestoreReq";
 import type { IdeaRestoreRes } from "../../types/gen/IdeaRestoreRes";
+import type { IdeaReviewBeginReq } from "../../types/gen/IdeaReviewBeginReq";
+import type { IdeaReviewBeginRes } from "../../types/gen/IdeaReviewBeginRes";
+import type { IdeaReviewCloseReq } from "../../types/gen/IdeaReviewCloseReq";
+import type { IdeaReviewCloseRes } from "../../types/gen/IdeaReviewCloseRes";
+import type { IdeaReviewNextReq } from "../../types/gen/IdeaReviewNextReq";
+import type { IdeaReviewNextRes } from "../../types/gen/IdeaReviewNextRes";
+import type { IdeaReviewOpenReq } from "../../types/gen/IdeaReviewOpenReq";
+import type { IdeaReviewOpenRes } from "../../types/gen/IdeaReviewOpenRes";
+import type { IdeaReviewRateReq } from "../../types/gen/IdeaReviewRateReq";
+import type { IdeaReviewRateRes } from "../../types/gen/IdeaReviewRateRes";
+import type { IdeaReviewUndoReq } from "../../types/gen/IdeaReviewUndoReq";
+import type { IdeaReviewUndoRes } from "../../types/gen/IdeaReviewUndoRes";
 import type { IdeaTagCreateReq } from "../../types/gen/IdeaTagCreateReq";
 import type { IdeaTagCreateRes } from "../../types/gen/IdeaTagCreateRes";
 import type { IdeaTagLinkReq } from "../../types/gen/IdeaTagLinkReq";
 import type { IdeaTagLinkRes } from "../../types/gen/IdeaTagLinkRes";
 import type { IdeaTagListReq } from "../../types/gen/IdeaTagListReq";
 import type { IdeaTagListRes } from "../../types/gen/IdeaTagListRes";
+import type { IdeaTagRemoveReq } from "../../types/gen/IdeaTagRemoveReq";
+import type { IdeaTagRemoveRes } from "../../types/gen/IdeaTagRemoveRes";
+import type { IdeaTagRenameReq } from "../../types/gen/IdeaTagRenameReq";
+import type { IdeaTagRenameRes } from "../../types/gen/IdeaTagRenameRes";
 import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
 import type { IdeaUpdateRes } from "../../types/gen/IdeaUpdateRes";
+import type { IdeaUseAttachReq } from "../../types/gen/IdeaUseAttachReq";
+import type { IdeaUseAttachRes } from "../../types/gen/IdeaUseAttachRes";
+import type { IdeaUseDetachReq } from "../../types/gen/IdeaUseDetachReq";
+import type { IdeaUseDetachRes } from "../../types/gen/IdeaUseDetachRes";
+import type { IdeaUseListReq } from "../../types/gen/IdeaUseListReq";
+import type { IdeaUseListRes } from "../../types/gen/IdeaUseListRes";
+import type { IdeaUseRestoreReq } from "../../types/gen/IdeaUseRestoreReq";
+import type { IdeaUseRestoreRes } from "../../types/gen/IdeaUseRestoreRes";
+import type { IdeaUseSetReq } from "../../types/gen/IdeaUseSetReq";
+import type { IdeaUseSetRes } from "../../types/gen/IdeaUseSetRes";
+import type { JourGoalArchiveReq } from "../../types/gen/JourGoalArchiveReq";
+import type { JourGoalArchiveRes } from "../../types/gen/JourGoalArchiveRes";
+import type { JourGoalCreateReq } from "../../types/gen/JourGoalCreateReq";
+import type { JourGoalCreateRes } from "../../types/gen/JourGoalCreateRes";
+import type { JourGoalListReq } from "../../types/gen/JourGoalListReq";
+import type { JourGoalListRes } from "../../types/gen/JourGoalListRes";
+import type { JourGoalPausedSetReq } from "../../types/gen/JourGoalPausedSetReq";
+import type { JourGoalPausedSetRes } from "../../types/gen/JourGoalPausedSetRes";
+import type { JourGoalPinAddReq } from "../../types/gen/JourGoalPinAddReq";
+import type { JourGoalPinAddRes } from "../../types/gen/JourGoalPinAddRes";
+import type { JourGoalPinListReq } from "../../types/gen/JourGoalPinListReq";
+import type { JourGoalPinListRes } from "../../types/gen/JourGoalPinListRes";
+import type { JourGoalPinRemoveReq } from "../../types/gen/JourGoalPinRemoveReq";
+import type { JourGoalPinRemoveRes } from "../../types/gen/JourGoalPinRemoveRes";
+import type { JourGoalPinSortReq } from "../../types/gen/JourGoalPinSortReq";
+import type { JourGoalPinSortRes } from "../../types/gen/JourGoalPinSortRes";
+import type { JourGoalProgressGetReq } from "../../types/gen/JourGoalProgressGetReq";
+import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
+import type { JourGoalRestoreReq } from "../../types/gen/JourGoalRestoreReq";
+import type { JourGoalRestoreRes } from "../../types/gen/JourGoalRestoreRes";
+import type { JourGoalTargetSetReq } from "../../types/gen/JourGoalTargetSetReq";
+import type { JourGoalTargetSetRes } from "../../types/gen/JourGoalTargetSetRes";
 import type { JourMilestoneCreateReq } from "../../types/gen/JourMilestoneCreateReq";
 import type { JourMilestoneCreateRes } from "../../types/gen/JourMilestoneCreateRes";
 import type { JourMilestoneHiddenSetReq } from "../../types/gen/JourMilestoneHiddenSetReq";
@@ -66,6 +122,8 @@ import type { JourNoteEditReq } from "../../types/gen/JourNoteEditReq";
 import type { JourNoteEditRes } from "../../types/gen/JourNoteEditRes";
 import type { JourNoteListReq } from "../../types/gen/JourNoteListReq";
 import type { JourNoteListRes } from "../../types/gen/JourNoteListRes";
+import type { JourOutputGetReq } from "../../types/gen/JourOutputGetReq";
+import type { JourOutputGetRes } from "../../types/gen/JourOutputGetRes";
 import type { JourPinAddReq } from "../../types/gen/JourPinAddReq";
 import type { JourPinAddRes } from "../../types/gen/JourPinAddRes";
 import type { JourPinListReq } from "../../types/gen/JourPinListReq";
@@ -82,8 +140,14 @@ import type { LibChapterListReq } from "../../types/gen/LibChapterListReq";
 import type { LibChapterListRes } from "../../types/gen/LibChapterListRes";
 import type { LibChapterMoveReq } from "../../types/gen/LibChapterMoveReq";
 import type { LibChapterMoveRes } from "../../types/gen/LibChapterMoveRes";
+import type { LibChapterStagesGetReq } from "../../types/gen/LibChapterStagesGetReq";
+import type { LibChapterStagesGetRes } from "../../types/gen/LibChapterStagesGetRes";
 import type { LibChapterUpdateReq } from "../../types/gen/LibChapterUpdateReq";
 import type { LibChapterUpdateRes } from "../../types/gen/LibChapterUpdateRes";
+import type { LibChaptersMoveReq } from "../../types/gen/LibChaptersMoveReq";
+import type { LibChaptersMoveRes } from "../../types/gen/LibChaptersMoveRes";
+import type { LibChaptersMoveUndoReq } from "../../types/gen/LibChaptersMoveUndoReq";
+import type { LibChaptersMoveUndoRes } from "../../types/gen/LibChaptersMoveUndoRes";
 import type { LibDocPlaceGetReq } from "../../types/gen/LibDocPlaceGetReq";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
 import type { LibDraftListReq } from "../../types/gen/LibDraftListReq";
@@ -103,6 +167,12 @@ import type { LibProgressGetReq } from "../../types/gen/LibProgressGetReq";
 import type { LibProgressGetRes } from "../../types/gen/LibProgressGetRes";
 import type { LibProgressRevokeReq } from "../../types/gen/LibProgressRevokeReq";
 import type { LibProgressRevokeRes } from "../../types/gen/LibProgressRevokeRes";
+import type { LibProgressUndoReq } from "../../types/gen/LibProgressUndoReq";
+import type { LibProgressUndoRes } from "../../types/gen/LibProgressUndoRes";
+import type { LibReviewListReq } from "../../types/gen/LibReviewListReq";
+import type { LibReviewListRes } from "../../types/gen/LibReviewListRes";
+import type { LibReviewResolveReq } from "../../types/gen/LibReviewResolveReq";
+import type { LibReviewResolveRes } from "../../types/gen/LibReviewResolveRes";
 import type { LibShelfListReq } from "../../types/gen/LibShelfListReq";
 import type { LibShelfListRes } from "../../types/gen/LibShelfListRes";
 import type { LibStoryCreateReq } from "../../types/gen/LibStoryCreateReq";
@@ -115,32 +185,70 @@ import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
+import type { LibVolumeDeleteUndoReq } from "../../types/gen/LibVolumeDeleteUndoReq";
+import type { LibVolumeDeleteUndoRes } from "../../types/gen/LibVolumeDeleteUndoRes";
 import type { LibVolumeUpdateReq } from "../../types/gen/LibVolumeUpdateReq";
 import type { LibVolumeUpdateRes } from "../../types/gen/LibVolumeUpdateRes";
+import type { PubProgressGetReq } from "../../types/gen/PubProgressGetReq";
+import type { PubProgressGetRes } from "../../types/gen/PubProgressGetRes";
+import type { PubReadinessConfirmReq } from "../../types/gen/PubReadinessConfirmReq";
+import type { PubReadinessConfirmRes } from "../../types/gen/PubReadinessConfirmRes";
+import type { PubReadinessRevokeReq } from "../../types/gen/PubReadinessRevokeReq";
+import type { PubReadinessRevokeRes } from "../../types/gen/PubReadinessRevokeRes";
+import type { PubRecordAddReq } from "../../types/gen/PubRecordAddReq";
+import type { PubRecordAddRes } from "../../types/gen/PubRecordAddRes";
+import type { PubRecordBindReq } from "../../types/gen/PubRecordBindReq";
+import type { PubRecordBindRes } from "../../types/gen/PubRecordBindRes";
+import type { PubRecordListReq } from "../../types/gen/PubRecordListReq";
+import type { PubRecordListRes } from "../../types/gen/PubRecordListRes";
+import type { PubStoryProgressGetReq } from "../../types/gen/PubStoryProgressGetReq";
+import type { PubStoryProgressGetRes } from "../../types/gen/PubStoryProgressGetRes";
+import type { PubTargetCreateReq } from "../../types/gen/PubTargetCreateReq";
+import type { PubTargetCreateRes } from "../../types/gen/PubTargetCreateRes";
+import type { PubTargetDefaultGetReq } from "../../types/gen/PubTargetDefaultGetReq";
+import type { PubTargetDefaultGetRes } from "../../types/gen/PubTargetDefaultGetRes";
+import type { PubTargetDefaultSetReq } from "../../types/gen/PubTargetDefaultSetReq";
+import type { PubTargetDefaultSetRes } from "../../types/gen/PubTargetDefaultSetRes";
+import type { PubTargetRenameReq } from "../../types/gen/PubTargetRenameReq";
+import type { PubTargetRenameRes } from "../../types/gen/PubTargetRenameRes";
 import type { SearchQueryReq } from "../../types/gen/SearchQueryReq";
 import type { SearchQueryRes } from "../../types/gen/SearchQueryRes";
 import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
 import type { SearchStatusRes } from "../../types/gen/SearchStatusRes";
 import type { SearchTargetResolveReq } from "../../types/gen/SearchTargetResolveReq";
 import type { SearchTargetResolveRes } from "../../types/gen/SearchTargetResolveRes";
+import type { TlArcArchiveReq } from "../../types/gen/TlArcArchiveReq";
+import type { TlArcArchiveRes } from "../../types/gen/TlArcArchiveRes";
 import type { TlArcCreateReq } from "../../types/gen/TlArcCreateReq";
 import type { TlArcCreateRes } from "../../types/gen/TlArcCreateRes";
 import type { TlArcMemberAddReq } from "../../types/gen/TlArcMemberAddReq";
 import type { TlArcMemberAddRes } from "../../types/gen/TlArcMemberAddRes";
 import type { TlArcMemberRemoveReq } from "../../types/gen/TlArcMemberRemoveReq";
 import type { TlArcMemberRemoveRes } from "../../types/gen/TlArcMemberRemoveRes";
+import type { TlArcRestoreReq } from "../../types/gen/TlArcRestoreReq";
+import type { TlArcRestoreRes } from "../../types/gen/TlArcRestoreRes";
+import type { TlArcSaveReq } from "../../types/gen/TlArcSaveReq";
+import type { TlArcSaveRes } from "../../types/gen/TlArcSaveRes";
 import type { TlArcUpdateReq } from "../../types/gen/TlArcUpdateReq";
 import type { TlArcUpdateRes } from "../../types/gen/TlArcUpdateRes";
+import type { TlChapterScenesGetReq } from "../../types/gen/TlChapterScenesGetReq";
+import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
 import type { TlSceneArchiveReq } from "../../types/gen/TlSceneArchiveReq";
 import type { TlSceneArchiveRes } from "../../types/gen/TlSceneArchiveRes";
 import type { TlSceneCreateReq } from "../../types/gen/TlSceneCreateReq";
 import type { TlSceneCreateRes } from "../../types/gen/TlSceneCreateRes";
+import type { TlSceneCreateFromTextReq } from "../../types/gen/TlSceneCreateFromTextReq";
+import type { TlSceneCreateFromTextRes } from "../../types/gen/TlSceneCreateFromTextRes";
 import type { TlSceneMoveReq } from "../../types/gen/TlSceneMoveReq";
 import type { TlSceneMoveRes } from "../../types/gen/TlSceneMoveRes";
 import type { TlSceneRestoreReq } from "../../types/gen/TlSceneRestoreReq";
 import type { TlSceneRestoreRes } from "../../types/gen/TlSceneRestoreRes";
 import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
 import type { TlSceneUpdateRes } from "../../types/gen/TlSceneUpdateRes";
+import type { TlTimelineAllListReq } from "../../types/gen/TlTimelineAllListReq";
+import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
+import type { TlTimelineCreateReq } from "../../types/gen/TlTimelineCreateReq";
+import type { TlTimelineCreateRes } from "../../types/gen/TlTimelineCreateRes";
 import type { TlTimelineListReq } from "../../types/gen/TlTimelineListReq";
 import type { TlTimelineListRes } from "../../types/gen/TlTimelineListRes";
 import type { TlViewGetReq } from "../../types/gen/TlViewGetReq";
@@ -149,6 +257,22 @@ import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
 import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
+import type { TrTermListReq } from "../../types/gen/TrTermListReq";
+import type { TrTermListRes } from "../../types/gen/TrTermListRes";
+import type { TrTermMissingListReq } from "../../types/gen/TrTermMissingListReq";
+import type { TrTermMissingListRes } from "../../types/gen/TrTermMissingListRes";
+import type { TrTermRemoveReq } from "../../types/gen/TrTermRemoveReq";
+import type { TrTermRemoveRes } from "../../types/gen/TrTermRemoveRes";
+import type { TrTermSaveReq } from "../../types/gen/TrTermSaveReq";
+import type { TrTermSaveRes } from "../../types/gen/TrTermSaveRes";
+import type { TrTermStatusSetReq } from "../../types/gen/TrTermStatusSetReq";
+import type { TrTermStatusSetRes } from "../../types/gen/TrTermStatusSetRes";
+import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
+import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
+import type { VaultArchiveListReq } from "../../types/gen/VaultArchiveListReq";
+import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
+import type { VaultArchivePreviewReq } from "../../types/gen/VaultArchivePreviewReq";
+import type { VaultArchivePreviewRes } from "../../types/gen/VaultArchivePreviewRes";
 import type { VaultBackupAutoReq } from "../../types/gen/VaultBackupAutoReq";
 import type { VaultBackupAutoRes } from "../../types/gen/VaultBackupAutoRes";
 import type { VaultBackupListReq } from "../../types/gen/VaultBackupListReq";
@@ -177,6 +301,8 @@ import type { VaultOpenReq } from "../../types/gen/VaultOpenReq";
 import type { VaultOpenRes } from "../../types/gen/VaultOpenRes";
 import type { VaultRebuildFolderReq } from "../../types/gen/VaultRebuildFolderReq";
 import type { VaultRebuildFolderRes } from "../../types/gen/VaultRebuildFolderRes";
+import type { VaultRestoreReq } from "../../types/gen/VaultRestoreReq";
+import type { VaultRestoreRes } from "../../types/gen/VaultRestoreRes";
 import type { VaultStatusReq } from "../../types/gen/VaultStatusReq";
 import type { VaultStatusRes } from "../../types/gen/VaultStatusRes";
 import type { VerCompareReq } from "../../types/gen/VerCompareReq";
@@ -195,6 +321,16 @@ import type { WikiAliasEditReq } from "../../types/gen/WikiAliasEditReq";
 import type { WikiAliasEditRes } from "../../types/gen/WikiAliasEditRes";
 import type { WikiAliasRemoveReq } from "../../types/gen/WikiAliasRemoveReq";
 import type { WikiAliasRemoveRes } from "../../types/gen/WikiAliasRemoveRes";
+import type { WikiAttributeSetReq } from "../../types/gen/WikiAttributeSetReq";
+import type { WikiAttributeSetRes } from "../../types/gen/WikiAttributeSetRes";
+import type { WikiDefinitionCreateReq } from "../../types/gen/WikiDefinitionCreateReq";
+import type { WikiDefinitionCreateRes } from "../../types/gen/WikiDefinitionCreateRes";
+import type { WikiDefinitionListReq } from "../../types/gen/WikiDefinitionListReq";
+import type { WikiDefinitionListRes } from "../../types/gen/WikiDefinitionListRes";
+import type { WikiOptionAddReq } from "../../types/gen/WikiOptionAddReq";
+import type { WikiOptionAddRes } from "../../types/gen/WikiOptionAddRes";
+import type { WikiOptionListReq } from "../../types/gen/WikiOptionListReq";
+import type { WikiOptionListRes } from "../../types/gen/WikiOptionListRes";
 import type { WikiProfileArchiveReq } from "../../types/gen/WikiProfileArchiveReq";
 import type { WikiProfileArchiveRes } from "../../types/gen/WikiProfileArchiveRes";
 import type { WikiProfileCreateReq } from "../../types/gen/WikiProfileCreateReq";
@@ -211,54 +347,38 @@ import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreRe
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
+import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
+import type { WikiSectionAddRes } from "../../types/gen/WikiSectionAddRes";
+import type { WikiSectionCreateReq } from "../../types/gen/WikiSectionCreateReq";
+import type { WikiSectionCreateRes } from "../../types/gen/WikiSectionCreateRes";
+import type { WikiSectionHiddenSetReq } from "../../types/gen/WikiSectionHiddenSetReq";
+import type { WikiSectionHiddenSetRes } from "../../types/gen/WikiSectionHiddenSetRes";
+import type { WikiSectionMoveReq } from "../../types/gen/WikiSectionMoveReq";
+import type { WikiSectionMoveRes } from "../../types/gen/WikiSectionMoveRes";
+import type { WikiSectionRenameReq } from "../../types/gen/WikiSectionRenameReq";
+import type { WikiSectionRenameRes } from "../../types/gen/WikiSectionRenameRes";
 
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type CfgScopeGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type CfgScopeGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibReviewListReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibReviewListRes = unknown; // Chờ ts-rs sinh kiểu.
-type LibReviewResolveReq = unknown; // Chờ ts-rs sinh kiểu.
-type LibReviewResolveRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubProgressGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubProgressGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessConfirmReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessConfirmRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessRevokeReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubReadinessRevokeRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordAddReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordBindReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordBindRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordListReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubRecordListRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultSetReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetDefaultSetRes = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetRenameReq = unknown; // Chờ ts-rs sinh kiểu.
-type PubTargetRenameRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlChapterScenesGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlChapterScenesGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneCreateFromTextReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneCreateFromTextRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlTimelineCreateReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlTimelineCreateRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
+type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
+type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
+type TrReviewRecordReq = unknown; // Chờ ts-rs sinh kiểu.
+type TrReviewRecordRes = unknown; // Chờ ts-rs sinh kiểu.
+type TrReviewUndoReq = unknown; // Chờ ts-rs sinh kiểu.
+type TrReviewUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiProfileMergeRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
@@ -333,6 +453,18 @@ export function cfgScopeGet(req: CfgScopeGetReq): Promise<CfgScopeGetRes> {
   return invoke<CfgScopeGetRes>("cfg_scope_get", { req }).catch(throwAppError);
 }
 
+export function edCheckDismissalAdd(req: EdCheckDismissalAddReq): Promise<EdCheckDismissalAddRes> {
+  return invoke<EdCheckDismissalAddRes>("ed_check_dismissal_add", { req }).catch(throwAppError);
+}
+
+export function edCheckDismissalList(req: EdCheckDismissalListReq): Promise<EdCheckDismissalListRes> {
+  return invoke<EdCheckDismissalListRes>("ed_check_dismissal_list", { req }).catch(throwAppError);
+}
+
+export function edCheckDismissalRemove(req: EdCheckDismissalRemoveReq): Promise<EdCheckDismissalRemoveRes> {
+  return invoke<EdCheckDismissalRemoveRes>("ed_check_dismissal_remove", { req }).catch(throwAppError);
+}
+
 export function edDocCreate(req: EdDocCreateReq): Promise<EdDocCreateRes> {
   return invoke<EdDocCreateRes>("ed_doc_create", { req }).catch(throwAppError);
 }
@@ -385,6 +517,30 @@ export function ideaRestore(req: IdeaRestoreReq): Promise<IdeaRestoreRes> {
   return invoke<IdeaRestoreRes>("idea_restore", { req }).catch(throwAppError);
 }
 
+export function ideaReviewBegin(req: IdeaReviewBeginReq): Promise<IdeaReviewBeginRes> {
+  return invoke<IdeaReviewBeginRes>("idea_review_begin", { req }).catch(throwAppError);
+}
+
+export function ideaReviewClose(req: IdeaReviewCloseReq): Promise<IdeaReviewCloseRes> {
+  return invoke<IdeaReviewCloseRes>("idea_review_close", { req }).catch(throwAppError);
+}
+
+export function ideaReviewNext(req: IdeaReviewNextReq): Promise<IdeaReviewNextRes> {
+  return invoke<IdeaReviewNextRes>("idea_review_next", { req }).catch(throwAppError);
+}
+
+export function ideaReviewOpen(req: IdeaReviewOpenReq): Promise<IdeaReviewOpenRes> {
+  return invoke<IdeaReviewOpenRes>("idea_review_open", { req }).catch(throwAppError);
+}
+
+export function ideaReviewRate(req: IdeaReviewRateReq): Promise<IdeaReviewRateRes> {
+  return invoke<IdeaReviewRateRes>("idea_review_rate", { req }).catch(throwAppError);
+}
+
+export function ideaReviewUndo(req: IdeaReviewUndoReq): Promise<IdeaReviewUndoRes> {
+  return invoke<IdeaReviewUndoRes>("idea_review_undo", { req }).catch(throwAppError);
+}
+
 export function ideaTagCreate(req: IdeaTagCreateReq): Promise<IdeaTagCreateRes> {
   return invoke<IdeaTagCreateRes>("idea_tag_create", { req }).catch(throwAppError);
 }
@@ -397,8 +553,80 @@ export function ideaTagList(req: IdeaTagListReq): Promise<IdeaTagListRes> {
   return invoke<IdeaTagListRes>("idea_tag_list", { req }).catch(throwAppError);
 }
 
+export function ideaTagRemove(req: IdeaTagRemoveReq): Promise<IdeaTagRemoveRes> {
+  return invoke<IdeaTagRemoveRes>("idea_tag_remove", { req }).catch(throwAppError);
+}
+
+export function ideaTagRename(req: IdeaTagRenameReq): Promise<IdeaTagRenameRes> {
+  return invoke<IdeaTagRenameRes>("idea_tag_rename", { req }).catch(throwAppError);
+}
+
 export function ideaUpdate(req: IdeaUpdateReq): Promise<IdeaUpdateRes> {
   return invoke<IdeaUpdateRes>("idea_update", { req }).catch(throwAppError);
+}
+
+export function ideaUseAttach(req: IdeaUseAttachReq): Promise<IdeaUseAttachRes> {
+  return invoke<IdeaUseAttachRes>("idea_use_attach", { req }).catch(throwAppError);
+}
+
+export function ideaUseDetach(req: IdeaUseDetachReq): Promise<IdeaUseDetachRes> {
+  return invoke<IdeaUseDetachRes>("idea_use_detach", { req }).catch(throwAppError);
+}
+
+export function ideaUseList(req: IdeaUseListReq): Promise<IdeaUseListRes> {
+  return invoke<IdeaUseListRes>("idea_use_list", { req }).catch(throwAppError);
+}
+
+export function ideaUseRestore(req: IdeaUseRestoreReq): Promise<IdeaUseRestoreRes> {
+  return invoke<IdeaUseRestoreRes>("idea_use_restore", { req }).catch(throwAppError);
+}
+
+export function ideaUseSet(req: IdeaUseSetReq): Promise<IdeaUseSetRes> {
+  return invoke<IdeaUseSetRes>("idea_use_set", { req }).catch(throwAppError);
+}
+
+export function jourGoalArchive(req: JourGoalArchiveReq): Promise<JourGoalArchiveRes> {
+  return invoke<JourGoalArchiveRes>("jour_goal_archive", { req }).catch(throwAppError);
+}
+
+export function jourGoalCreate(req: JourGoalCreateReq): Promise<JourGoalCreateRes> {
+  return invoke<JourGoalCreateRes>("jour_goal_create", { req }).catch(throwAppError);
+}
+
+export function jourGoalList(req: JourGoalListReq): Promise<JourGoalListRes> {
+  return invoke<JourGoalListRes>("jour_goal_list", { req }).catch(throwAppError);
+}
+
+export function jourGoalPausedSet(req: JourGoalPausedSetReq): Promise<JourGoalPausedSetRes> {
+  return invoke<JourGoalPausedSetRes>("jour_goal_paused_set", { req }).catch(throwAppError);
+}
+
+export function jourGoalPinAdd(req: JourGoalPinAddReq): Promise<JourGoalPinAddRes> {
+  return invoke<JourGoalPinAddRes>("jour_goal_pin_add", { req }).catch(throwAppError);
+}
+
+export function jourGoalPinList(req: JourGoalPinListReq): Promise<JourGoalPinListRes> {
+  return invoke<JourGoalPinListRes>("jour_goal_pin_list", { req }).catch(throwAppError);
+}
+
+export function jourGoalPinRemove(req: JourGoalPinRemoveReq): Promise<JourGoalPinRemoveRes> {
+  return invoke<JourGoalPinRemoveRes>("jour_goal_pin_remove", { req }).catch(throwAppError);
+}
+
+export function jourGoalPinSort(req: JourGoalPinSortReq): Promise<JourGoalPinSortRes> {
+  return invoke<JourGoalPinSortRes>("jour_goal_pin_sort", { req }).catch(throwAppError);
+}
+
+export function jourGoalProgressGet(req: JourGoalProgressGetReq): Promise<JourGoalProgressGetRes> {
+  return invoke<JourGoalProgressGetRes>("jour_goal_progress_get", { req }).catch(throwAppError);
+}
+
+export function jourGoalRestore(req: JourGoalRestoreReq): Promise<JourGoalRestoreRes> {
+  return invoke<JourGoalRestoreRes>("jour_goal_restore", { req }).catch(throwAppError);
+}
+
+export function jourGoalTargetSet(req: JourGoalTargetSetReq): Promise<JourGoalTargetSetRes> {
+  return invoke<JourGoalTargetSetRes>("jour_goal_target_set", { req }).catch(throwAppError);
 }
 
 export function jourMilestoneCreate(req: JourMilestoneCreateReq): Promise<JourMilestoneCreateRes> {
@@ -437,6 +665,10 @@ export function jourNoteList(req: JourNoteListReq): Promise<JourNoteListRes> {
   return invoke<JourNoteListRes>("jour_note_list", { req }).catch(throwAppError);
 }
 
+export function jourOutputGet(req: JourOutputGetReq): Promise<JourOutputGetRes> {
+  return invoke<JourOutputGetRes>("jour_output_get", { req }).catch(throwAppError);
+}
+
 export function jourPinAdd(req: JourPinAddReq): Promise<JourPinAddRes> {
   return invoke<JourPinAddRes>("jour_pin_add", { req }).catch(throwAppError);
 }
@@ -469,8 +701,20 @@ export function libChapterMove(req: LibChapterMoveReq): Promise<LibChapterMoveRe
   return invoke<LibChapterMoveRes>("lib_chapter_move", { req }).catch(throwAppError);
 }
 
+export function libChapterStagesGet(req: LibChapterStagesGetReq): Promise<LibChapterStagesGetRes> {
+  return invoke<LibChapterStagesGetRes>("lib_chapter_stages_get", { req }).catch(throwAppError);
+}
+
 export function libChapterUpdate(req: LibChapterUpdateReq): Promise<LibChapterUpdateRes> {
   return invoke<LibChapterUpdateRes>("lib_chapter_update", { req }).catch(throwAppError);
+}
+
+export function libChaptersMove(req: LibChaptersMoveReq): Promise<LibChaptersMoveRes> {
+  return invoke<LibChaptersMoveRes>("lib_chapters_move", { req }).catch(throwAppError);
+}
+
+export function libChaptersMoveUndo(req: LibChaptersMoveUndoReq): Promise<LibChaptersMoveUndoRes> {
+  return invoke<LibChaptersMoveUndoRes>("lib_chapters_move_undo", { req }).catch(throwAppError);
 }
 
 export function libDocPlaceGet(req: LibDocPlaceGetReq): Promise<LibDocPlaceGetRes> {
@@ -513,6 +757,10 @@ export function libProgressRevoke(req: LibProgressRevokeReq): Promise<LibProgres
   return invoke<LibProgressRevokeRes>("lib_progress_revoke", { req }).catch(throwAppError);
 }
 
+export function libProgressUndo(req: LibProgressUndoReq): Promise<LibProgressUndoRes> {
+  return invoke<LibProgressUndoRes>("lib_progress_undo", { req }).catch(throwAppError);
+}
+
 export function libReviewList(req: LibReviewListReq): Promise<LibReviewListRes> {
   return invoke<LibReviewListRes>("lib_review_list", { req }).catch(throwAppError);
 }
@@ -545,6 +793,10 @@ export function libVolumeDelete(req: LibVolumeDeleteReq): Promise<LibVolumeDelet
   return invoke<LibVolumeDeleteRes>("lib_volume_delete", { req }).catch(throwAppError);
 }
 
+export function libVolumeDeleteUndo(req: LibVolumeDeleteUndoReq): Promise<LibVolumeDeleteUndoRes> {
+  return invoke<LibVolumeDeleteUndoRes>("lib_volume_delete_undo", { req }).catch(throwAppError);
+}
+
 export function libVolumeUpdate(req: LibVolumeUpdateReq): Promise<LibVolumeUpdateRes> {
   return invoke<LibVolumeUpdateRes>("lib_volume_update", { req }).catch(throwAppError);
 }
@@ -571,6 +823,10 @@ export function pubRecordBind(req: PubRecordBindReq): Promise<PubRecordBindRes> 
 
 export function pubRecordList(req: PubRecordListReq): Promise<PubRecordListRes> {
   return invoke<PubRecordListRes>("pub_record_list", { req }).catch(throwAppError);
+}
+
+export function pubStoryProgressGet(req: PubStoryProgressGetReq): Promise<PubStoryProgressGetRes> {
+  return invoke<PubStoryProgressGetRes>("pub_story_progress_get", { req }).catch(throwAppError);
 }
 
 export function pubTargetCreate(req: PubTargetCreateReq): Promise<PubTargetCreateRes> {
@@ -605,8 +861,16 @@ export function searchTargetResolve(req: SearchTargetResolveReq): Promise<Search
   return invoke<SearchTargetResolveRes>("search_target_resolve", { req }).catch(throwAppError);
 }
 
+export function tlArcArchive(req: TlArcArchiveReq): Promise<TlArcArchiveRes> {
+  return invoke<TlArcArchiveRes>("tl_arc_archive", { req }).catch(throwAppError);
+}
+
 export function tlArcCreate(req: TlArcCreateReq): Promise<TlArcCreateRes> {
   return invoke<TlArcCreateRes>("tl_arc_create", { req }).catch(throwAppError);
+}
+
+export function tlArcList(req: TlArcListReq): Promise<TlArcListRes> {
+  return invoke<TlArcListRes>("tl_arc_list", { req }).catch(throwAppError);
 }
 
 export function tlArcMemberAdd(req: TlArcMemberAddReq): Promise<TlArcMemberAddRes> {
@@ -615,6 +879,14 @@ export function tlArcMemberAdd(req: TlArcMemberAddReq): Promise<TlArcMemberAddRe
 
 export function tlArcMemberRemove(req: TlArcMemberRemoveReq): Promise<TlArcMemberRemoveRes> {
   return invoke<TlArcMemberRemoveRes>("tl_arc_member_remove", { req }).catch(throwAppError);
+}
+
+export function tlArcRestore(req: TlArcRestoreReq): Promise<TlArcRestoreRes> {
+  return invoke<TlArcRestoreRes>("tl_arc_restore", { req }).catch(throwAppError);
+}
+
+export function tlArcSave(req: TlArcSaveReq): Promise<TlArcSaveRes> {
+  return invoke<TlArcSaveRes>("tl_arc_save", { req }).catch(throwAppError);
 }
 
 export function tlArcUpdate(req: TlArcUpdateReq): Promise<TlArcUpdateRes> {
@@ -649,6 +921,10 @@ export function tlSceneUpdate(req: TlSceneUpdateReq): Promise<TlSceneUpdateRes> 
   return invoke<TlSceneUpdateRes>("tl_scene_update", { req }).catch(throwAppError);
 }
 
+export function tlTimelineAllList(req: TlTimelineAllListReq): Promise<TlTimelineAllListRes> {
+  return invoke<TlTimelineAllListRes>("tl_timeline_all_list", { req }).catch(throwAppError);
+}
+
 export function tlTimelineCreate(req: TlTimelineCreateReq): Promise<TlTimelineCreateRes> {
   return invoke<TlTimelineCreateRes>("tl_timeline_create", { req }).catch(throwAppError);
 }
@@ -661,6 +937,14 @@ export function tlViewGet(req: TlViewGetReq): Promise<TlViewGetRes> {
   return invoke<TlViewGetRes>("tl_view_get", { req }).catch(throwAppError);
 }
 
+export function trReviewRecord(req: TrReviewRecordReq): Promise<TrReviewRecordRes> {
+  return invoke<TrReviewRecordRes>("tr_review_record", { req }).catch(throwAppError);
+}
+
+export function trReviewUndo(req: TrReviewUndoReq): Promise<TrReviewUndoRes> {
+  return invoke<TrReviewUndoRes>("tr_review_undo", { req }).catch(throwAppError);
+}
+
 export function trSourceList(req: TrSourceListReq): Promise<TrSourceListRes> {
   return invoke<TrSourceListRes>("tr_source_list", { req }).catch(throwAppError);
 }
@@ -669,8 +953,36 @@ export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
   return invoke<TrSourceSetRes>("tr_source_set", { req }).catch(throwAppError);
 }
 
+export function trTermList(req: TrTermListReq): Promise<TrTermListRes> {
+  return invoke<TrTermListRes>("tr_term_list", { req }).catch(throwAppError);
+}
+
+export function trTermMissingList(req: TrTermMissingListReq): Promise<TrTermMissingListRes> {
+  return invoke<TrTermMissingListRes>("tr_term_missing_list", { req }).catch(throwAppError);
+}
+
+export function trTermRemove(req: TrTermRemoveReq): Promise<TrTermRemoveRes> {
+  return invoke<TrTermRemoveRes>("tr_term_remove", { req }).catch(throwAppError);
+}
+
+export function trTermSave(req: TrTermSaveReq): Promise<TrTermSaveRes> {
+  return invoke<TrTermSaveRes>("tr_term_save", { req }).catch(throwAppError);
+}
+
+export function trTermStatusSet(req: TrTermStatusSetReq): Promise<TrTermStatusSetRes> {
+  return invoke<TrTermStatusSetRes>("tr_term_status_set", { req }).catch(throwAppError);
+}
+
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
+}
+
+export function vaultArchiveList(req: VaultArchiveListReq): Promise<VaultArchiveListRes> {
+  return invoke<VaultArchiveListRes>("vault_archive_list", { req }).catch(throwAppError);
+}
+
+export function vaultArchivePreview(req: VaultArchivePreviewReq): Promise<VaultArchivePreviewRes> {
+  return invoke<VaultArchivePreviewRes>("vault_archive_preview", { req }).catch(throwAppError);
 }
 
 export function vaultBackupAuto(req: VaultBackupAutoReq): Promise<VaultBackupAutoRes> {
@@ -773,6 +1085,30 @@ export function wikiAliasRemove(req: WikiAliasRemoveReq): Promise<WikiAliasRemov
   return invoke<WikiAliasRemoveRes>("wiki_alias_remove", { req }).catch(throwAppError);
 }
 
+export function wikiAttributeSet(req: WikiAttributeSetReq): Promise<WikiAttributeSetRes> {
+  return invoke<WikiAttributeSetRes>("wiki_attribute_set", { req }).catch(throwAppError);
+}
+
+export function wikiDefinitionCreate(req: WikiDefinitionCreateReq): Promise<WikiDefinitionCreateRes> {
+  return invoke<WikiDefinitionCreateRes>("wiki_definition_create", { req }).catch(throwAppError);
+}
+
+export function wikiDefinitionList(req: WikiDefinitionListReq): Promise<WikiDefinitionListRes> {
+  return invoke<WikiDefinitionListRes>("wiki_definition_list", { req }).catch(throwAppError);
+}
+
+export function wikiMergeUndo(req: WikiMergeUndoReq): Promise<WikiMergeUndoRes> {
+  return invoke<WikiMergeUndoRes>("wiki_merge_undo", { req }).catch(throwAppError);
+}
+
+export function wikiOptionAdd(req: WikiOptionAddReq): Promise<WikiOptionAddRes> {
+  return invoke<WikiOptionAddRes>("wiki_option_add", { req }).catch(throwAppError);
+}
+
+export function wikiOptionList(req: WikiOptionListReq): Promise<WikiOptionListRes> {
+  return invoke<WikiOptionListRes>("wiki_option_list", { req }).catch(throwAppError);
+}
+
 export function wikiProfileArchive(req: WikiProfileArchiveReq): Promise<WikiProfileArchiveRes> {
   return invoke<WikiProfileArchiveRes>("wiki_profile_archive", { req }).catch(throwAppError);
 }
@@ -793,6 +1129,10 @@ export function wikiProfileList(req: WikiProfileListReq): Promise<WikiProfileLis
   return invoke<WikiProfileListRes>("wiki_profile_list", { req }).catch(throwAppError);
 }
 
+export function wikiProfileMerge(req: WikiProfileMergeReq): Promise<WikiProfileMergeRes> {
+  return invoke<WikiProfileMergeRes>("wiki_profile_merge", { req }).catch(throwAppError);
+}
+
 export function wikiProfileRename(req: WikiProfileRenameReq): Promise<WikiProfileRenameRes> {
   return invoke<WikiProfileRenameRes>("wiki_profile_rename", { req }).catch(throwAppError);
 }
@@ -803,4 +1143,24 @@ export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProf
 
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
   return invoke<WikiProfileTypesSetRes>("wiki_profile_types_set", { req }).catch(throwAppError);
+}
+
+export function wikiSectionAdd(req: WikiSectionAddReq): Promise<WikiSectionAddRes> {
+  return invoke<WikiSectionAddRes>("wiki_section_add", { req }).catch(throwAppError);
+}
+
+export function wikiSectionCreate(req: WikiSectionCreateReq): Promise<WikiSectionCreateRes> {
+  return invoke<WikiSectionCreateRes>("wiki_section_create", { req }).catch(throwAppError);
+}
+
+export function wikiSectionHiddenSet(req: WikiSectionHiddenSetReq): Promise<WikiSectionHiddenSetRes> {
+  return invoke<WikiSectionHiddenSetRes>("wiki_section_hidden_set", { req }).catch(throwAppError);
+}
+
+export function wikiSectionMove(req: WikiSectionMoveReq): Promise<WikiSectionMoveRes> {
+  return invoke<WikiSectionMoveRes>("wiki_section_move", { req }).catch(throwAppError);
+}
+
+export function wikiSectionRename(req: WikiSectionRenameReq): Promise<WikiSectionRenameRes> {
+  return invoke<WikiSectionRenameRes>("wiki_section_rename", { req }).catch(throwAppError);
 }

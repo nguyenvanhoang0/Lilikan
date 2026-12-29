@@ -75,6 +75,14 @@ fn seed(volume: bool, rich: bool) -> Story {
         )
         .unwrap()
         .volume_id;
+        v.write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE volumes SET title='Quyển đầu' WHERE volume_id=?1",
+                [vol.0.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
         (
             vol.0,
             vec![add(Some(vol)).chapter_id.0, add(Some(vol)).chapter_id.0],
@@ -118,6 +126,10 @@ fn extras(f: &Fixture, s: Uuid) {
              FROM text_anchors a JOIN work_progress p USING(doc_id);
              INSERT INTO doc_notes
              SELECT randomblob(16), doc_id, context_id, anchor_id, 'doc', 0, 5, 5 FROM text_anchors;
+             INSERT INTO check_dismissals
+             SELECT randomblob(16), context_id, 'here', doc_id, 'repeat:gió', json_array('p'), 'gió', '', 5 FROM work_progress
+             UNION ALL
+             SELECT randomblob(16), context_id, 'story', NULL, 'repeat:bỗng', '[]', 'bỗng', '', 5 FROM work_progress;
              INSERT INTO policy_exceptions
              SELECT randomblob(16), 'ed.repeat_words', 1, context_id, chapter_id, 'chapter', 'stamp', NULL, 5, NULL
              FROM work_progress;
@@ -186,6 +198,7 @@ const TABLES: &[&str] = &[
     "work_progress",
     "chapter_notes",
     "doc_notes",
+    "check_dismissals",
     "text_anchors",
     "anchor_revisions",
     "relation_evidence",
@@ -543,6 +556,42 @@ fn non_copy() {
     }
 }
 
+// Nghiệm thu P-C33 dòng 2 (P-A58 ca 12): gói không ghi đè tên Truyện ở máy. Chọn Lấy thì
+// Truyện phải còn ở mục chờ, để báo cáo không coi tên của gói là đã nhận.
+#[test]
+fn renamed_story_keeps_local_title() {
+    for take in [false, true] {
+        let s = seed(false, false);
+        let v = s.f.vault();
+        v.write(DbFile::Workspace, |tx| {
+            tx.execute("UPDATE stories SET title='Local'", [])?;
+            Ok(())
+        })
+        .unwrap();
+        let codecs = RestoreCodecRegistry::default();
+        let staged = stage_import_package(v, &s.path, Uuid::new_v4(), &codecs).unwrap();
+        let (choice, pending) = if take {
+            let key = format!("story:{}", json!({"story_id":s.story}));
+            (ImportDecision::TakeIncoming, vec![json!(key)])
+        } else {
+            (ImportDecision::KeepLocal, vec![])
+        };
+        let req = ImportRequest {
+            decisions: [(s.story, choice)].into(),
+            ..Default::default()
+        };
+        let result = vault_import(v, staged, &codecs, &req).unwrap();
+        assert_eq!(
+            one(v, "SELECT title FROM stories"),
+            Cell::Text("Local".into())
+        );
+        let report = result.status.receipt.unwrap();
+        let items = report["unresolved_items"].as_array().unwrap();
+        let keys: Vec<_> = items.iter().map(|i| i["item_key"].clone()).collect();
+        assert_eq!(keys, pending);
+    }
+}
+
 // Nghiệm thu P-A58 ca 13. Lấy khóa từ chính lược đồ đã di trú.
 #[test]
 fn rules_cover_uuid_keys() {
@@ -629,5 +678,57 @@ fn preview_requires_archive_root_for_each_lone_child() {
         let restrictions = basic_preview(target, &s.path).unwrap().copy_restrictions;
         assert_eq!(restrictions.len(), expected.len());
         assert_eq!(restrictions.into_iter().collect::<BTreeSet<_>>(), expected);
+    }
+}
+
+// Nghiệm thu P-A64 ca 7: Chương khác tên đi theo Quyển trong Lưu trữ.
+#[test]
+fn preview_archived_chapter() {
+    for keep in [true, false] {
+        let s = seed(true, false);
+        s.f.vault()
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "UPDATE chapters SET title='Local' WHERE chapter_id=?1",
+                    [s.children[0].as_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let p = basic_preview(&s.f, &s.path).unwrap();
+        let block = p
+            .items
+            .iter()
+            .find(|i| i.id == s.children[0])
+            .unwrap()
+            .copy_blocked
+            .as_ref()
+            .unwrap();
+        assert_eq!(block.parent_id, s.root);
+        assert_eq!(block.parent_kind, "volume");
+        assert_eq!(block.parent_title.as_deref(), Some("Quyển đầu"));
+        assert_eq!(block.reason_key, "conflict.state");
+        let readers = RestoreCodecRegistry::default();
+        let staged = stage_import_package(s.f.vault(), &s.path, Uuid::new_v4(), &readers).unwrap();
+        let req = ImportRequest {
+            decisions: keep
+                .then_some((s.children[0], ImportDecision::KeepLocal))
+                .into_iter()
+                .collect(),
+            allow_partial: false,
+        };
+        let report = vault_import(s.f.vault(), staged, &readers, &req)
+            .unwrap()
+            .status
+            .receipt
+            .unwrap();
+        let pending = report["unresolved_items"].as_array().unwrap();
+        assert_eq!(pending.len(), usize::from(!keep));
+        if !keep {
+            assert_eq!(
+                pending[0]["item_key"],
+                format!("chapter:{}", json!({"chapter_id":s.children[0]}))
+            );
+        }
     }
 }

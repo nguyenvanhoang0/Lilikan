@@ -25,7 +25,7 @@ const dialog = (page, name) => page.getByRole("dialog", { name });
 const combo = (root, name) => root.getByRole("combobox", { name });
 
 async function open(page, state) {
-  await page.goto(`/#/p/ideas${state ? `?state=${state}` : ""}`);
+  await page.goto(`/#/p/ideas-sample${state ? `?state=${state}` : ""}`);
   await expect(page.locator("[data-feature-frame]")).toBeVisible();
   // Phông tới sau lúc đo thì chữ xuống dòng lại, số đo cũ không còn đúng.
   await page.evaluate(() => globalThis.document.fonts.ready);
@@ -46,7 +46,7 @@ async function openIdea(page, title) {
 async function attach(page, target) {
   await button(detail(page), "Gắn nơi dùng…").click();
   const box = dialog(page, "Gắn nơi dùng");
-  await pick(page, box, "Đích", target);
+  await box.getByRole("option", { name: target }).click();
   await button(box, "Gắn").click();
   await expect(box).toBeHidden();
 }
@@ -59,7 +59,8 @@ async function detach(page, target) {
 const sidewaysScroll = (page) =>
   page.evaluate(
     () =>
-      globalThis.document.documentElement.scrollWidth - globalThis.innerWidth,
+      document.querySelector("[data-scroll-pane]").scrollWidth -
+      document.querySelector("[data-scroll-pane]").clientWidth,
   );
 
 test("filters, attaches, detaches and restores a use with its state", async ({
@@ -183,29 +184,32 @@ test("refuses a late undo once the same target is attached again", async ({
   await expect(useState(page, SCENE, "Tham khảo")).toBeChecked();
 });
 
-test("attaching the same target again adds nothing and offers no undo", async ({
+test("a target already attached is dimmed and cannot be chosen", async ({
   page,
 }) => {
   await open(page);
   await openIdea(page, LAMP);
-  await attach(page, SCENE);
-  await expect(toast(page)).toContainText("giữ nguyên trạng thái");
-  await expect(button(toast(page), "Hoàn tác")).toHaveCount(0);
+  await button(detail(page), "Gắn nơi dùng…").click();
+  const box = dialog(page, "Gắn nơi dùng");
+  const taken = box.getByRole("option", { name: SCENE });
+  await expect(taken).toBeDisabled();
+  await expect(taken).toContainText("Đã gắn");
+  await taken.click({ force: true });
+  await expect(button(box, "Gắn")).toBeDisabled();
+  await expect(box.getByRole("option", { name: "Quyển" })).toHaveCount(0);
+  await button(box, "Hủy").click();
   await expect(detail(page).locator("[data-use]")).toHaveCount(1);
   await expect(useState(page, SCENE, "Đã dùng")).toBeChecked();
-  await button(detail(page), "Gắn nơi dùng…").click();
-  await combo(dialog(page, "Gắn nơi dùng"), "Đích").click();
-  await expect(page.getByRole("option", { name: "Quyển" })).toHaveCount(0);
 });
 
 test("keeps uses whose target is archived or gone", async ({ page }) => {
   await open(page);
   await openIdea(page, PLACES_LOST);
   const archived = use(page, "Chương 4 · Mùa nước cũ");
-  await expect(archived).toContainText("Đích đang ở Lưu trữ.");
-  await expect(button(archived, "Chương 4 · Mùa nước cũ")).toBeVisible();
+  await expect(archived).toContainText("Đang ở Lưu trữ");
+  await expect(button(archived, "Chương 4 · Mùa nước cũ")).toHaveCount(0);
   const gone = use(page, "Cảnh ở chợ nổi");
-  await expect(gone).toContainText("Đích không còn trong kho.");
+  await expect(gone).toContainText("Nơi dùng không còn");
   await expect(button(gone, "Cảnh ở chợ nổi")).toHaveCount(0);
   await button(gone, "Lệnh cho nơi dùng Cảnh ở chợ nổi").click();
   await expect(page.getByRole("menuitem")).toHaveText(["Gỡ nơi dùng này"]);

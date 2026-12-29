@@ -1,0 +1,76 @@
+# P-E31 · Trang soạn hồ sơ Wiki: mục và trường trên kho thật
+
+- **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
+- **Ảnh hưởng đến** trang hồ sơ Wiki.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 2, 3. TL tách 29/12 theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079): phần viết bài sang [P-E53](P-E53-viet-bai-o-muc-ho-so.md), để phiếu này không phải chờ [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md). Vòng 2 [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089): TL chốt nốt.
+
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1089 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md)
+
+## Mục lục đọc
+
+**10 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E31`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–330 | 1–330 | 1.322 |
+| 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 60–260 | 60–260 | 489 |
+| 3 | `app/src/lib/features/wiki-edit/leave-guard.ts` | dòng 1–32 | 1–32 | 183 |
+| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 113–122 | 113–122 | 374 |
+| 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 125–159 | 125–159 | 1.525 |
+| 6 | `app/src/lib/features/wiki-edit/profile.ts` | dòng 21–49 | 21–49 | 119 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 148–204 | 148–204 | 195 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 10–40 | 10–40 | 127 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 48–79 | 48–79 | 121 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 320–385 | 320–385 | 174 |
+
+## Mục tiêu
+
+Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», chọn Giới tính, thêm trường tự đặt «Tên con đò» rồi điền «Mùa Nước», bỏ mục «Tình trạng» rồi thêm lại. Đóng app mở lại đủ cả.
+
+## Phạm vi sửa
+
+`app/src/lib/features/wiki-edit/`, `features/wiki-browse/` (lối vào), `app/src/lib/bridge/`, `app/tests/wiki-edit.spec.js`. Không sửa lõi.
+
+## Hợp đồng
+
+- Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
+- Lệnh: `wiki_profile_get`; `wiki_section_*`; `wiki_attribute_set`; `wiki_definition_list`, `wiki_definition_create` (chỉ có hai); `wiki_option_list`, `wiki_option_add` ([P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md)). ID trường lấy từ lõi, không từ `sample.ts`.
+- **Màn thật là `page`** lấy ID gốc; bản mẫu đổi thành `wiki-edit-sample`. A15 mở hồ sơ thành tab của Soạn thảo: ghi Chỗ lệch, [P-E49](P-E49-cong-cu-o-khung-phu.md) đưa vào khung sau. Lối vào là nút «Soạn» ở trang hồ sơ.
+- **Ô nhập theo năm kiểu:** chữ, số, ngày, lựa chọn, tham chiếu hồ sơ. Màn mẫu mới có ô chữ, nên prop của phần bị ẩn thành tùy chọn. Ô ngày là ô chữ tự do («mồng 3 Trăng Lá, năm 12»), không phải lịch chọn ngày. Tham chiếu tìm bằng `wiki_profile_list`. Chỗ bấm «+ Mục nhỏ» ở cuối mỗi mục lớn, «+ Trường» ở cuối danh sách trường.
+- Trường lưu từng cái khi rời ô; mỗi hàng giữ một `attribute_id` từ lần rời ô đầu, gửi lại không sinh hàng thứ hai. Lỗi hiện dưới ô, giữ chữ vừa gõ. Đọc lại hồ sơ không ghi đè ô còn chữ chưa lưu.
+- Rời trang: lưu ô đang gõ rồi đi, như Soạn thảo; chỉ hỏi khi lưu lỗi.
+- **Ẩn, không để nút chết, ghi Chỗ lệch:** Trích dẫn, mục viết tại chỗ và Tách thành hồ sơ, Ẩn trường, trường «từ Quan hệ», trường tự tính, và nhóm «Nhãn khác» khi thêm mục. Lõi chưa ghi được những thứ này.
+- **«Cách soạn»** mở ở **Điền trường**: ở Bản thảo không có ô nhập nào mà phần bài chưa có. [P-E53](P-E53-viet-bai-o-muc-ho-so.md) đổi lại mặc định. Nhớ trong lần mở app, chưa thêm thiết lập.
+- **Trường vừa thêm mà chưa điền:** kho không nhớ nó thuộc mục nào. Ô trống giữ trong lần mở trang đó, qua cả các lượt đọc lại. «+ Trường» liệt kê trường đã có trong phạm vi, rồi mới tới «Tạo trường mới».
+- **Dời mục:** ⋯ › Lên trên, Xuống dưới (A15 §3).
+- Phần bài viết của mục chỉ hiện chữ «Chưa viết bài ở đây» tới khi có [P-E53](P-E53-viet-bai-o-muc-ho-so.md).
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; hồ sơ 18 mục, 40 trường.
+- **Ngoài miền:** đóng cửa sổ khi ô trường còn chữ chưa lưu (P-E53); viết bài ở mục ([P-E53](P-E53-viet-bai-o-muc-ho-so.md)); hai khung cùng một hồ sơ ([P-E49](P-E49-cong-cu-o-khung-phu.md)); trường theo mốc ([P-E44](P-E44-noi-wiki-x-timeline.md)); ảnh trong mục.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đi hết Mục tiêu; ẩn mục rồi hiện lại còn dữ liệu.
+- [ ] Lưu một trường lỗi không làm mất trường khác; hai trường ghi liền, một trường lỗi: ô kia giữ chữ.
+- [ ] Trường số nhận chữ: báo dưới ô, chữ vừa gõ còn.
+- [ ] Hết hạn chờ rồi gửi lại: một hàng giá trị, một mục nhỏ.
+- [ ] Dời, bỏ, thêm lại mục lớn có mục nhỏ bên trong.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** thử trên Windows với kho thật.
+
+## Không làm
+
+Gợi ý trường từ bản văn; đổi tên, bí danh ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md)).
+
+## Bàn giao
+
+Điền trước khi mở PR.

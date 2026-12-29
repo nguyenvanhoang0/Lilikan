@@ -2,11 +2,11 @@
 use super::load::placed;
 use super::*;
 
-pub(super) fn has_review(db: &Connection, anchor: Uuid) -> Result<bool> {
+pub(super) fn has_review(db: &Connection, anchor: Uuid, history: bool) -> Result<bool> {
     Ok(db.query_row(
         "SELECT EXISTS(SELECT 1 FROM review_queue
-         WHERE source_part='m04_tl' AND item_kind='anchor_relink' AND dedupe_key=?1)",
-        [format!("anchor:{anchor}")],
+         WHERE source_part='m04_tl' AND item_kind='anchor_relink' AND dedupe_key=?1 AND (?2 OR state='open'))",
+        params![format!("anchor:{anchor}"),history],
         |r| r.get(0),
     )?)
 }
@@ -18,6 +18,7 @@ pub(super) fn verify_link(
     p: &Value,
     part: Uuid,
     role: &str,
+    history: bool,
 ) -> Result<()> {
     let field = format!("{role}_anchor_id");
     if p[&field].is_null() {
@@ -46,8 +47,15 @@ pub(super) fn verify_link(
     if actual == (Some(anchor.into_bytes()), Some(binding)) {
         return Ok(());
     }
-    if actual.0.is_none() && has_review(db, anchor)? {
-        return Ok(());
+    // So lượt cũ chấp nhận dấu vết đã xử lý. Sau khi vừa nạp một cặp
+    // bị xóa vì mất neo, việc của lần mất mới phải đang mở.
+    if actual.0.is_none() {
+        if has_review(db, anchor, history)? {
+            return Ok(());
+        }
+        if !history {
+            return Err(bad(&field));
+        }
     }
     let tracked: bool = db.query_row(
         "SELECT EXISTS(SELECT 1 FROM tl_anchor_issues
@@ -69,7 +77,11 @@ pub(super) fn verify_link(
     Ok(())
 }
 
-pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
+pub(super) fn verify(
+    db: &Connection,
+    rows: &[Value],
+    import: Option<&ImportLoadContext>,
+) -> Result<()> {
     for v in rows {
         let shape = RECORDS
             .iter()
@@ -86,7 +98,14 @@ pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
             continue;
         }
         let ctx = id(v, "context_id")?;
-        let key = id(v, "id")?;
+        if incoming::purged_member(db, v)? {
+            continue;
+        }
+        let key = if shape.kind == "tl_timeline" {
+            incoming::timeline(db, v)?
+        } else {
+            id(v, "id")?
+        };
         if let Some(ch) = chapter(v)?
             && !placed(db, ctx, ch)?
         {
@@ -114,6 +133,18 @@ pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
         if shape.kind == "tl_scene" {
             let scope = id(v, "owner_scope_id")?;
             if !db.query_row(
+                "SELECT EXISTS(SELECT 1 FROM tl_scenes WHERE context_id=?1 AND scene_id=?2 AND
+                 timeline_id=?3)",
+                params![
+                    ctx.as_bytes(),
+                    key.as_bytes(),
+                    incoming::timeline(db, v)?.as_bytes()
+                ],
+                |r| r.get::<_, bool>(0),
+            )? {
+                return Err(bad("timeline_id"));
+            }
+            if !db.query_row(
                 "SELECT EXISTS(SELECT 1 FROM tl_scenes s JOIN objects o ON
                  o.object_id=s.scene_id WHERE s.scene_id=?1 AND context_id=?2 AND
                  o.owner_scope_id=?3 AND o.kind='tl_scene' AND (volume_id IS NULL OR volume_id
@@ -123,18 +154,30 @@ pub(super) fn verify(db: &Connection, rows: &[Value]) -> Result<()> {
             )? {
                 return Err(bad("owner_scope_id"));
             }
+            // N1 hậu kiểm bằng bản ghi đầu vào, trước khi M4 cấp ID con cho bản sao.
+            let copied = import.is_some_and(|ctx| ctx.copy_origin(key).is_some());
             for p in items(v, "parts")? {
-                // N1 hậu kiểm bằng bản ghi đầu vào, trước khi M4 cấp ID con cho bản sao.
                 let original = id(p, "scene_part_id")?;
-                let copied = load::copy_id(key, "scene_part_id", original);
-                let part=db.query_row(
-                    "SELECT scene_part_id FROM tl_scene_parts WHERE context_id=?1 AND scene_id=?2
-                     AND scene_part_id IN (?3,?4) AND description IS ?5",
-                    params![ctx.as_bytes(),key.as_bytes(),original.as_bytes(),copied.as_bytes(),p["description"].as_str()],
-                    |r|r.get(0).map(Uuid::from_bytes)
-                ).optional()?.ok_or_else(||bad("description"))?;
+                let part = if copied {
+                    load::copy_id(key, "scene_part_id", original)
+                } else {
+                    original
+                };
+                if !db.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM tl_scene_parts WHERE context_id=?1 AND
+                     scene_id=?2 AND scene_part_id=?3 AND description IS ?4)",
+                    params![
+                        ctx.as_bytes(),
+                        key.as_bytes(),
+                        part.as_bytes(),
+                        p["description"].as_str()
+                    ],
+                    |r| r.get::<_, bool>(0),
+                )? {
+                    return Err(bad("description"));
+                }
                 for role in ["outline", "prose"] {
-                    verify_link(db, ctx, key, p, part, role)?;
+                    verify_link(db, ctx, key, p, part, role, false)?;
                 }
             }
         }

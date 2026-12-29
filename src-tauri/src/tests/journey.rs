@@ -398,3 +398,249 @@ fn journey_ipc_hidden_slots() {
         }
     }
 }
+
+const TODAY: &str = "2026-12-28";
+const TOMORROW: &str = "2026-12-29";
+
+fn goal_create(id: &str) -> serde_json::Value {
+    json!({"op_id":id,"start_day":TODAY,"measure":"words","scope":"all","period":"day","target":800,"pin":true})
+}
+
+// Nghiệm thu P-E07: mỗi lệnh đi qua IPC tới lỗi lõi, kể cả gỡ ghim vốn chấp nhận ID thiếu.
+#[test]
+fn goal_ipc_errors() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    set_enabled(&app, false);
+    let id = op();
+    let write = json!({"op_id":op(),"goal_id":id,"today":TODAY});
+    let mut errors = Vec::new();
+    for (cmd, req, code) in [
+        (
+            "jour_goal_list",
+            json!({"today":"bad","include_archived":false}),
+            "input.invalid",
+        ),
+        (
+            "jour_goal_pin_list",
+            json!({"today":"bad"}),
+            "input.invalid",
+        ),
+        (
+            "jour_goal_progress_get",
+            json!({"goal_id":id,"day":TODAY,"tz_offset_min":420}),
+            "notfound.object",
+        ),
+        ("jour_goal_create", goal_create(&id), "module.off"),
+        (
+            "jour_goal_target_set",
+            json!({"op_id":op(),"goal_id":id,"today":TODAY,"target":1000}),
+            "module.off",
+        ),
+        (
+            "jour_goal_paused_set",
+            json!({"op_id":op(),"goal_id":id,"today":TODAY,"paused":true}),
+            "module.off",
+        ),
+        ("jour_goal_archive", write.clone(), "module.off"),
+        ("jour_goal_restore", write.clone(), "module.off"),
+        ("jour_goal_pin_add", write.clone(), "module.off"),
+        ("jour_goal_pin_remove", write, "module.off"),
+        (
+            "jour_goal_pin_sort",
+            json!({"op_id":op(),"goal_ids":[]}),
+            "module.off",
+        ),
+    ] {
+        let error = app.invoke(cmd, req).unwrap_err();
+        if error["code"] != code {
+            errors.push((cmd, error));
+        }
+    }
+    assert!(errors.is_empty(), "{errors:?}");
+}
+
+// Nghiệm thu P-E07: đồng hồ bên gọi qua nửa đêm, mở lại kho sau mỗi thao tác.
+#[test]
+fn goal_ipc_reopens_with_daily_progress() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, vault) = start(root.path());
+    let reopen = || {
+        let next = Harness::with_picker(&root.path().join("data"), None);
+        assert_eq!(next.open_vault()["vault_id"], vault);
+        next
+    };
+    set_enabled(&app, true);
+    let story = app.create_story(1).id;
+    let id = op();
+    let mut create = goal_create(&id);
+    create["scope"] = json!({"story":story});
+    let story_id: Uuid = serde_json::from_value(json!(story)).unwrap();
+    app.state().session().unwrap().vault.write(DbFile::Journal,|tx|{
+        tx.execute("INSERT INTO act_daily_totals (day,scope_kind,scope_id,words_added,rule_version) VALUES (?1,'story',?2,320,1)",(TODAY,story_id.as_bytes()))?;
+        Ok(())
+    }).unwrap();
+    assert_eq!(app.call("jour_goal_create", create.clone())["goal_id"], id);
+    drop(app);
+    let app = reopen();
+    assert_eq!(app.call("jour_goal_create", create)["goal_id"], id);
+    let list = |app: &Harness, today: &str| {
+        app.call(
+            "jour_goal_list",
+            json!({"scope":story,"today":today,"include_archived":false}),
+        )["goals"]
+            .clone()
+    };
+    assert_eq!(list(&app, TODAY).as_array().unwrap().len(), 1);
+    assert_eq!(
+        app.call("jour_goal_pin_list", json!({"today":TODAY}))["pins"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    let progress = json!({"goal_id":id,"day":TODAY,"tz_offset_min":420});
+    let before = app.call("jour_goal_progress_get", progress.clone());
+    assert_eq!(before["target"], 800.0);
+    assert_eq!(before["days"][0]["value"], 320.0);
+    assert_eq!(before["days"][0]["status"], "measured");
+    app.call(
+        "jour_goal_target_set",
+        json!({"op_id":op(),"today":TODAY,"goal_id":id,"target":1000,"effective_day":null}),
+    );
+    drop(app);
+    let app = reopen();
+    let goals = list(&app, TODAY);
+    assert_eq!(goals[0]["target"], 800.0);
+    assert_eq!(
+        goals[0]["waiting"],
+        json!({"start_day":TOMORROW,"target":1000.0})
+    );
+    assert_eq!(list(&app, TOMORROW)[0]["target"], 1000.0);
+    let action = || json!({"op_id":op(),"today":TOMORROW,"goal_id":id});
+    app.call("jour_goal_archive", action());
+    drop(app);
+    let app = reopen();
+    assert_eq!(list(&app, TOMORROW), json!([]));
+    app.call("jour_goal_restore", action());
+    drop(app);
+    let app = reopen();
+    assert_eq!(list(&app, TOMORROW)[0]["target"], 1000.0);
+    assert_eq!(app.call("jour_goal_progress_get", progress), before);
+    app.call(
+        "jour_goal_paused_set",
+        json!({"op_id":op(),"goal_id":id,"today":TOMORROW,"paused":true}),
+    );
+    assert_eq!(list(&app, TOMORROW)[0]["state"], "paused");
+}
+
+// Nghiệm thu P-E07: không dịch ô đã bỏ và không ghi nửa danh sách.
+#[test]
+fn goal_ipc_preserves_archived_slot() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    set_enabled(&app, true);
+    let [a, b, c] = [op(), op(), op()];
+    for id in [&a, &b, &c] {
+        app.call("jour_goal_create", goal_create(id));
+    }
+    let pins = || {
+        app.call("jour_goal_pin_list", json!({"today":TODAY}))["pins"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["goal"]["goal_id"].as_str().unwrap().to_owned())
+            .collect::<Vec<_>>()
+    };
+    let action = || json!({"op_id":op(),"goal_id":b,"today":TODAY});
+    app.call("jour_goal_archive", action());
+    let sort = |ids| json!({"op_id":op(),"goal_ids":ids});
+    for ids in [json!([a]), json!([c, c]), json!([c, a, b]), json!([c, b])] {
+        assert_eq!(
+            app.invoke("jour_goal_pin_sort", sort(ids)).unwrap_err()["code"],
+            "conflict.state"
+        );
+        assert_eq!(pins(), [a.as_str(), c.as_str()]);
+    }
+    app.call("jour_goal_pin_sort", sort(json!([c, a])));
+    app.call("jour_goal_restore", action());
+    assert_eq!(pins(), [c.as_str(), b.as_str(), a.as_str()]);
+    app.call("jour_goal_pin_remove", action());
+    assert_eq!(pins(), [c.as_str(), a.as_str()]);
+    app.call("jour_goal_pin_add", action());
+    assert_eq!(pins(), [c.as_str(), a.as_str(), b.as_str()]);
+}
+
+// Nghiệm thu P-M95: bốn phạm vi qua IPC; hôm nay lấy từ đồng hồ của adapter, lỗi lõi giữ nguyên.
+#[test]
+fn output_ipc_reads_every_scope() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    set_enabled(&app, false);
+    let story = app.create_story(1).id;
+    let story_id: Uuid = serde_json::from_value(json!(story)).unwrap();
+    let session = Uuid::new_v4();
+    app.state()
+        .session()
+        .unwrap()
+        .vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute(
+                "INSERT INTO act_sessions (session_id, session_kind, source_code, started_utc_ms,
+                     ended_utc_ms, local_day, tz_offset_min, rule_version, scope_id)
+                 VALUES (?1, 'writing', 'auto', 1, 2, '2025-03-01', 420, 1, ?2)",
+                (session.as_bytes(), story_id.as_bytes()),
+            )?;
+            tx.execute(
+                "INSERT INTO act_counts (session_id, batch_seq, item_no, day, txn_kind, added,
+                     rule_version, scope_kind, scope_id)
+                 VALUES (?1, 1, 0, '2025-03-01', 'typing', 320, 1, 'story', ?2)",
+                (session.as_bytes(), story_id.as_bytes()),
+            )?;
+            tx.execute(
+                "INSERT INTO act_session_day_totals VALUES (?1, '2025-03-01', 90000)",
+                [session.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let request = |scope: serde_json::Value, from: &str, to: &str| json!({"scope":scope,"from":from,"to":to,"tz_offset_min":420});
+    let written = json!({"words":320,"minutes":1.5,"sessions":1});
+    let none = json!({"words":0,"minutes":0.0,"sessions":0});
+
+    for (scope, expected) in [
+        (json!("all"), &written),
+        (json!({"story":story}), &written),
+        (json!("standalone"), &none),
+    ] {
+        let output = app.call(
+            "jour_output_get",
+            request(scope, "2025-03-01", "2025-03-02"),
+        );
+        assert_eq!(
+            output,
+            json!({
+                "days":[
+                    {"day":"2025-03-01","amounts":expected,"status":"measured"},
+                    {"day":"2025-03-02","amounts":none,"status":"measured"}
+                ],
+                "total":expected
+            })
+        );
+    }
+    let future = app.call(
+        "jour_output_get",
+        request(json!("all"), "9000-01-01", "9000-01-01"),
+    );
+    assert_eq!(future["days"][0]["status"], "upcoming");
+    assert_eq!(future["total"]["words"], json!(null));
+    for (scope, to, code) in [
+        (json!("all"), "2025-02-28", "input.invalid"),
+        (json!({"volume":op()}), "2025-03-01", "notfound.object"),
+    ] {
+        let error = app
+            .invoke("jour_output_get", request(scope, "2025-03-01", to))
+            .unwrap_err();
+        assert_eq!(error["code"], code);
+    }
+}

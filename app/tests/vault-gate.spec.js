@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop, pageWidth } from "./support/page-scroll.js";
 
 const recent = "D:\\Viết\\Kho gần nhất";
 const attempted = "E:\\Đĩa viết\\Kho vừa chọn";
@@ -16,6 +17,9 @@ const folder = (vault_folder, folder_exists = true) => ({
 });
 const error = (code, retry) => ({ code, retry, detail: null, fields: null });
 const button = (page, name) => page.getByRole("button", { name, exact: true });
+// Tab Wiki đứng trước nên phải chọn Ý tưởng thì màn đó mới đọc bộ lọc Truyện.
+const openIdeas = (page) =>
+  page.getByRole("tab", { name: "Ý tưởng", exact: true }).click();
 
 async function start(
   page,
@@ -46,10 +50,22 @@ async function start(
       window.vaultRequests = [];
       window.folderRequests = [];
       window.libraryFolders = [];
+      window.ideaScopeReads = [];
       window.resumeReads = 0;
       const incident = { reloaded: 0, previous_outcome: "clean" };
       let mostRecentAttempt = lastAttempt;
       let workspaceFolder = null;
+      // Lõi luôn trả thư mục của kho vừa mở; thiếu trường này thì dải tab của Thư viện không dựng được.
+      const withFolder = (result) =>
+        result.status === "opened"
+          ? {
+              ...result,
+              vault_status: {
+                ...result.vault_status,
+                vault_folder: mostRecentAttempt?.vault_folder ?? null,
+              },
+            }
+          : result;
       window.isTauri = true;
       window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
       window.__TAURI_INTERNALS__ = {
@@ -76,7 +92,7 @@ async function start(
                   vault_folder: picked,
                   folder_exists: true,
                 };
-                return results[1];
+                return withFolder(results[1]);
               }
               const result = results[index];
               if (!result) throw new Error("Unexpected vault open");
@@ -93,7 +109,7 @@ async function start(
               if (result.status === "opened") {
                 workspaceFolder = mostRecentAttempt?.vault_folder ?? null;
               }
-              return result;
+              return withFolder(result);
             }
             case "vault_folder_pick":
               window.folderRequests.push("pick");
@@ -124,7 +140,20 @@ async function start(
             case "ed_resume_get":
               window.resumeReads += 1;
               return { point: resumePoint };
+            case "idea_list":
+              return {
+                items: [],
+                next: null,
+                total: 0,
+                tag_names: [],
+                library_id: null,
+              };
             case "lib_shelf_list":
+              // Bộ lọc Truyện của Ý tưởng đọc theo tên, độc lập với lần mở Kệ.
+              if (args.req.sort === "title_asc") {
+                window.ideaScopeReads.push(workspaceFolder);
+                return { stories: [], total_stories: 0, library_id: null };
+              }
               window.libraryFolders.push(workspaceFolder);
               return { stories: [], total_stories: 0 };
             default:
@@ -331,7 +360,8 @@ for (const result of [error("vault.not_found", false), opened(false)]) {
       await expect(
         page.getByRole("heading", { name: "Thư viện", exact: true }),
       ).toBeVisible();
-      expect(await page.evaluate(() => window.resumeReads)).toBe(1);
+      // Một lượt lúc khởi động, một lượt của thẻ Viết tiếp ở Thư viện (P-E26).
+      await expect.poll(() => page.evaluate(() => window.resumeReads)).toBe(2);
     }
   });
 }
@@ -376,9 +406,7 @@ for (const [name, result] of [
       expect(buttons.x).toBe(mark.x);
       expect(buttons.y).toBeGreaterThan(mark.y + mark.height);
       expect(buttons.x + buttons.width).toBeLessThanOrEqual(width - 32);
-      expect(
-        await page.locator("body").evaluate((body) => body.scrollWidth),
-      ).toBe(width);
+      expect(await pageWidth(page)).toBe(width);
       const path = info.outputPath(`vault-${name}-${width}.png`);
       await page.screenshot({ path });
       await info.attach(`${name}-${width}`, { path, contentType: "image/png" });
@@ -404,15 +432,13 @@ test("B22 a long Vietnamese directory wraps in the narrow 4b screen", async ({
   const path = page.getByText(longPath, { exact: true });
   await expect(path).toBeVisible();
   await expect(button(page, "Thử lại")).toBeFocused();
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(await pageTop(page)).toBeGreaterThan(0);
   for (const label of ["Cài đặt", "Trợ giúp"]) {
     await expect(button(page, label)).toBeInViewport({ ratio: 1 });
   }
   const rect = await path.boundingBox();
   expect(rect.x + rect.width).toBeLessThanOrEqual(360 - 32);
-  expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(
-    360,
-  );
+  expect(await pageWidth(page)).toBe(360);
 });
 
 for (const [label, first] of [
@@ -553,11 +579,17 @@ test("B36 4c owns the open attempt while the picker is pending", async ({
   await expect
     .poll(() => page.evaluate(() => window.libraryFolders))
     .toEqual([other]);
+  await openIdeas(page);
+  await expect
+    .poll(() => page.evaluate(() => window.ideaScopeReads))
+    .toEqual([other]);
   const requests = await page.evaluate(() => window.vaultRequests);
   expect(requests).toHaveLength(2);
   expect(requests[1].vault_folder).toBe(other);
   expect(requests[1].op_id).not.toBe(requests[0].op_id);
-  expect(await page.evaluate(() => window.resumeReads)).toBe(0);
+  // Chỉ thẻ Viết tiếp đọc điểm (P-E26): đổi kho thì ở lại Thư viện, không tự vào Soạn thảo.
+  await expect.poll(() => page.evaluate(() => window.resumeReads)).toBe(1);
+  await expect(libraryHeading(page)).toBeVisible();
 });
 
 for (const [result, heading] of [
@@ -634,6 +666,10 @@ test("B36 4c keeps writing in the open workspace (regression)", async ({
   await expect
     .poll(() => page.evaluate(() => window.libraryFolders))
     .toEqual([attempted]);
+  await openIdeas(page);
+  await expect
+    .poll(() => page.evaluate(() => window.ideaScopeReads))
+    .toEqual([attempted]);
   expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
 });
 
@@ -684,9 +720,7 @@ for (const [name, result, primary] of [
       }
       expect(footer.x).toBe(row.x);
       expect(footer.y - row.y - row.height).toBe(18);
-      expect(
-        await page.locator("body").evaluate((body) => body.scrollWidth),
-      ).toBe(width);
+      expect(await pageWidth(page)).toBe(width);
       const path = info.outputPath(`vault-missing-${name}-${width}.png`);
       await page.screenshot({ path });
       await info.attach(`${name}-${width}`, { path, contentType: "image/png" });
@@ -711,7 +745,143 @@ test("B36 4c keeps both navigation controls visible with a long path at 360×600
   await expect(button(page, "Trợ giúp")).toBeInViewport({ ratio: 1 });
   const rect = await path.boundingBox();
   expect(rect.x + rect.width).toBeLessThanOrEqual(360 - 32);
-  expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(
-    360,
-  );
+  expect(await pageWidth(page)).toBe(360);
 });
+
+const PE14_VAULT_THEMES = [
+  { name: "sys-light", theme: "sys", colorScheme: "light", soft: "#3a4a42" },
+  { name: "sang", theme: "sang", colorScheme: "dark", soft: "#3a4a42" },
+  { name: "giay_am", theme: "giay_am", colorScheme: "light", soft: "#3d453a" },
+  { name: "nga", theme: "nga", colorScheme: "light", soft: "#3d4f43" },
+  { name: "dong_co", theme: "dong_co", colorScheme: "light", soft: "#3a4a41" },
+  { name: "dark", theme: "dark", colorScheme: "light", soft: "#cbd6ce" },
+  { name: "sys-dark", theme: "sys", colorScheme: "dark", soft: "#cbd6ce" },
+];
+
+async function resolveVaultColor(page, value) {
+  return page.evaluate((input) => {
+    const probe = document.createElement("span");
+    probe.style.color = input;
+    document.body.append(probe);
+    const computed = getComputedStyle(probe).color;
+    probe.remove();
+    return computed;
+  }, value);
+}
+
+test("P-E14 replaces the 4a L badge with LogoMark and styles body and link across six themes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await start(page, [cancelled], folder(recent));
+  const badge = page.locator("[data-vault-badge]");
+  const svg = badge.locator("svg");
+  await expect(svg).toHaveAttribute("viewBox", "0 0 64 64");
+  const badgeBox = await badge.boundingBox();
+  const svgBox = await svg.boundingBox();
+  expect([badgeBox.width, badgeBox.height]).toEqual([40, 40]);
+  expect([svgBox.width, svgBox.height]).toEqual([28, 28]);
+
+  for (const { name, theme, colorScheme, soft } of PE14_VAULT_THEMES) {
+    await page.emulateMedia({ colorScheme, forcedColors: "none" });
+    await page.locator("html").evaluate((root, value) => {
+      root.dataset.chuDe = value;
+    }, theme);
+    const [
+      expectedTile,
+      expectedInk,
+      expectedSoft,
+      expectedText,
+      expectedMuted,
+    ] = await Promise.all([
+      resolveVaultColor(page, "var(--color-logo-tile)"),
+      resolveVaultColor(page, "var(--color-logo-text)"),
+      resolveVaultColor(page, soft),
+      resolveVaultColor(page, "var(--color-text)"),
+      resolveVaultColor(page, "var(--color-text-muted)"),
+    ]);
+    const actual = await page.evaluate(() => {
+      const badgeEl = document.querySelector("[data-vault-badge]");
+      const spines = badgeEl.querySelector("svg path.spines");
+      const body = document.querySelector(
+        "main.vault-gate > p:not(.secondary)",
+      );
+      const footerEl = document.querySelector("main.vault-gate > p.secondary");
+      const heading = document.querySelector("#vault-gate-title");
+      const link = document.querySelector("main.vault-gate button.link");
+      return {
+        tileBg: getComputedStyle(badgeEl).backgroundColor,
+        spineFill: getComputedStyle(spines).fill,
+        bodyColor: getComputedStyle(body).color,
+        footerColor: getComputedStyle(footerEl).color,
+        headingColor: getComputedStyle(heading).color,
+        linkWeight: getComputedStyle(link).fontWeight,
+        linkDecoration: getComputedStyle(link).textDecorationLine,
+      };
+    });
+    expect(actual.tileBg, `${name} badge tile`).toBe(expectedTile);
+    expect(actual.spineFill, `${name} logo ink`).toBe(expectedInk);
+    expect(actual.bodyColor, `${name} body color`).toBe(expectedSoft);
+    expect(actual.footerColor, `${name} footer color`).toBe(expectedMuted);
+    expect(actual.headingColor, `${name} heading color`).toBe(expectedText);
+    expect(actual.linkWeight, `${name} link weight`).toBe("600");
+    expect(actual.linkDecoration, `${name} link underline`).toContain(
+      "underline",
+    );
+  }
+
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  const forced = await svg.evaluate((node) => ({
+    spines: getComputedStyle(node.querySelector("path.spines")).fill,
+    dots: getComputedStyle(node.querySelector("path.dots")).fill,
+  }));
+  expect(forced.dots).toBe(forced.spines);
+});
+
+for (const [name, result, hasLink] of [
+  ["locked", error("vault.locked", true), true],
+  ["missing", opened(false), false],
+]) {
+  test(`P-E14 keeps error badge and styles body text and link on 4b/4c (${name})`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await start(
+      page,
+      [result],
+      folder(recent),
+      folder(attempted, name === "locked"),
+    );
+    await page.emulateMedia({ colorScheme: "light", forcedColors: "none" });
+    await page.locator("html").evaluate((root) => {
+      root.dataset.chuDe = "sang";
+    });
+    const badge = page.locator("[data-vault-badge]");
+    await expect(badge).toHaveText("!");
+    await expect(badge.locator("svg")).toHaveCount(0);
+
+    const [expectedSoft, expectedMuted] = await Promise.all([
+      resolveVaultColor(page, "#3a4a42"),
+      resolveVaultColor(page, "var(--color-text-muted)"),
+    ]);
+    const actual = await page.evaluate(() => {
+      const body = document.querySelector(
+        "main.vault-gate > p:not(.secondary)",
+      );
+      const sub = document.querySelector("main.vault-gate > p.secondary");
+      const link = document.querySelector("main.vault-gate button.link");
+      return {
+        bodyColor: getComputedStyle(body).color,
+        subColor: getComputedStyle(sub).color,
+        linkWeight: link ? getComputedStyle(link).fontWeight : null,
+        linkDecoration: link ? getComputedStyle(link).textDecorationLine : null,
+      };
+    });
+    expect(actual.bodyColor).toBe(expectedSoft);
+    expect(actual.subColor).toBe(expectedMuted);
+    if (hasLink) {
+      expect(actual.linkWeight).toBe("600");
+      expect(actual.linkDecoration).toContain("underline");
+    }
+  });
+}

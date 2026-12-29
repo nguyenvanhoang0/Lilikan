@@ -89,7 +89,12 @@
   }
 
   .doc-editor :global(p) {
-    margin: 0 0 var(--space-4);
+    margin: 0 0 var(--space-2);
+  }
+
+  /* Đọc như trang sách (A0). Chỉ là kiểu hiện của đoạn nằm trực tiếp trong tài liệu, không vào nội dung. */
+  .doc-editor :global(.ProseMirror > p) {
+    text-indent: var(--writing-indent);
   }
 
   .doc-editor :global(h2),
@@ -102,12 +107,12 @@
   .doc-editor :global(.find-hit) {
     border-radius: var(--border-width);
     background: var(--color-find);
-    /* Chừa chỗ cho dải khung, thanh định dạng và thanh tìm dính ở mép trên khi cuộn tới; mỗi thanh tự đặt chiều cao
-       thật của mình. */
-    scroll-margin-block: calc(
-        var(--frame-height, 0px) + var(--format-bar-height, 0px) +
-          var(--find-bar-height, 0px) + var(--space-4)
-      )
+    /* Chừa chỗ cho thanh tìm dính ở mép trên khi cuộn tới; thanh tìm tự đặt chiều cao thật của mình.
+       Bài cuộn trong khung nằm dưới dải khung cửa sổ, nên không cộng chiều cao dải vào đây
+       (phiếu P-E18).
+       Thanh định dạng đứng trên mọi khung, ngoài phần cuộn, nên không che chỗ khớp và không tính ở đây
+       (Quyết định TL 28/12, #834). */
+    scroll-margin-block: calc(var(--find-bar-height, 0px) + var(--space-4))
       var(--space-4);
   }
 
@@ -133,14 +138,17 @@
 
   /* Dấu phân cảnh hiện ba dấu sao như T1; ký hiệu chỉ để trang trí, không vào nội dung. */
   .doc-editor :global(hr) {
-    margin: var(--space-6) 0;
+    margin: calc(var(--space-3) + var(--space-1) / 2) 0;
     border: 0;
     color: var(--color-warm);
     text-align: center;
   }
 
   .doc-editor :global(hr)::after {
-    content: "✦ ✦ ✦";
+    content: "✦✦✦";
+    letter-spacing: var(--scene-break-tracking);
+    /* Bù phần giãn thừa sau dấu cuối để ba dấu vẫn ở giữa. */
+    margin-inline-start: var(--scene-break-tracking);
   }
 
   .doc-editor :global(hr.ProseMirror-selectednode) {

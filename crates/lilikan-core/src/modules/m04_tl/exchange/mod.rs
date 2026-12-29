@@ -2,7 +2,7 @@
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        import::{ImportComparison, ImportLoadContext},
+        import::{ImportCompareContext, ImportComparison, ImportLoadContext},
         package::{
             ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
             RestoreCodec,
@@ -13,6 +13,7 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::{Value, json};
 use uuid::Uuid;
 mod capture;
+mod incoming;
 mod load;
 mod matching;
 mod verify;
@@ -68,6 +69,20 @@ impl PackageCodec for TimelineCodec {
     }
 }
 impl RestoreCodec for TimelineCodec {
+    fn preview_metadata(
+        &self,
+        _: &Connection,
+        row: &Value,
+    ) -> Result<crate::foundation::n1_vault::import::ImportMetadata> {
+        Ok(crate::foundation::n1_vault::import::ImportMetadata {
+            title: row["title"].as_str().map(str::to_owned),
+            ..Default::default()
+        })
+    }
+    fn supports_incoming(&self, kind: &str) -> bool {
+        wire::RECORDS.iter().any(|shape| shape.kind == kind)
+    }
+
     fn anchor_bindings(
         &self,
         record: &Value,
@@ -85,6 +100,17 @@ impl RestoreCodec for TimelineCodec {
     }
     fn matches_existing(&self, db: &Connection, record: &Value) -> Result<ImportComparison> {
         matching::compare(db, record)
+    }
+    fn matches_existing_import(
+        &self,
+        db: &Connection,
+        record: &Value,
+        context: &ImportCompareContext,
+    ) -> Result<ImportComparison> {
+        matching::compare_import(db, record, context)
+    }
+    fn import_child_present(&self, db: &Connection, record: &Value) -> Result<Option<bool>> {
+        matching::present(db, record).map(Some)
     }
     fn import_parent(&self, v: &Value) -> Option<(&'static str, &'static str)> {
         // N1 không cho đối tượng trong sổ nhận quyết định của cha. Arc có chủ tự đứng
@@ -122,7 +148,24 @@ impl RestoreCodec for TimelineCodec {
     ) -> Result<()> {
         load::apply(tx, rows, Some(context))
     }
+    fn load_import_with_replacements(
+        &self,
+        tx: &Transaction,
+        rows: &[Value],
+        replace: &std::collections::BTreeSet<Uuid>,
+        context: &ImportLoadContext,
+    ) -> Result<()> {
+        load::batch(tx, rows, Some(context), replace)
+    }
     fn verify(&self, db: &Connection, rows: &[Value]) -> Result<()> {
-        verify::verify(db, rows)
+        verify::verify(db, rows, None)
+    }
+    fn verify_import(
+        &self,
+        db: &Connection,
+        rows: &[Value],
+        context: &ImportLoadContext,
+    ) -> Result<()> {
+        verify::verify(db, rows, Some(context))
     }
 }

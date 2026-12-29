@@ -8,7 +8,7 @@ use Status::{Conflict, Empty, Undetermined};
 fn first_change() {
     check(|tx, f| {
         let x = f.facts(tx);
-        let id = x.record_from(A, f.c(1), 1).unwrap();
+        let id = x.record_from(OpId::new(), A, f.c(1), 1).unwrap().fact_id;
         let state = x.state_at(f.c(3), During).unwrap();
         assert_eq!(
             state,
@@ -33,7 +33,7 @@ fn split_scene() {
     check(|tx, f| {
         let x = f.facts(tx);
         let old = x.seed(A, f.c(1), Ongoing);
-        x.record_from(B, f.s(2), 2).unwrap();
+        x.record_from(OpId::new(), B, f.s(2), 2).unwrap();
         let got = [
             x.at(f.s(1)),
             x.at(f.s(2)),
@@ -61,7 +61,7 @@ fn replace_same_start() {
         let id = x.seed(A, f.c(1), f.s(2));
         x.seed(B, f.s(2), Ongoing);
         let v = r#""lái đò""#;
-        let new = x.record_from(v, f.c(1), 3).unwrap();
+        let new = x.record_from(OpId::new(), v, f.c(1), 3).unwrap().fact_id;
         assert_eq!(x.at(f.s(1)), val(v));
         assert_eq!(new, id);
         assert_eq!(rows(tx).len(), 2);
@@ -75,7 +75,10 @@ fn author_undecided() {
         let x = f.facts(tx);
         x.seed(A, f.c(1), f.s(2));
         x.seed(B, f.s(2), Ongoing);
-        let id = x.record_from("null", f.c(4), 3).unwrap();
+        let id = x
+            .record_from(OpId::new(), "null", f.c(4), 3)
+            .unwrap()
+            .fact_id;
         let state = x.state_at(f.c(4), During).unwrap();
         let prior = x.at(f.c(3));
         assert_eq!(
@@ -97,8 +100,12 @@ fn conflicting_holders() {
         x.attribute_code = "nguoi_giu";
         let v = r#""Bà ngoại""#;
         let mut ids = [
-            x.record_span(r#""Ông Sáu""#, f.c(3), f.c(5), 1).unwrap(),
-            x.record_span(v, f.s(2), Ongoing, 2).unwrap(),
+            x.record_span(OpId::new(), r#""Ông Sáu""#, f.c(3), f.c(5), 1)
+                .unwrap()
+                .fact_id,
+            x.record_span(OpId::new(), v, f.s(2), Ongoing, 2)
+                .unwrap()
+                .fact_id,
         ];
         ids.sort();
         let state = x.state_at(f.c(4), During).unwrap();
@@ -116,9 +123,18 @@ fn equivalent_json() {
         let x = f.facts(tx);
         let v = r#"{"t":"text","v":"buôn ghe"}"#;
         let mut ids = vec![
-            x.record_span(v, f.c(1), Ongoing, 1).unwrap(),
-            x.record_span(r#"{"v":"buôn ghe", "t":"text"}"#, f.s(2), Ongoing, 2)
-                .unwrap(),
+            x.record_span(OpId::new(), v, f.c(1), Ongoing, 1)
+                .unwrap()
+                .fact_id,
+            x.record_span(
+                OpId::new(),
+                r#"{"v":"buôn ghe", "t":"text"}"#,
+                f.s(2),
+                Ongoing,
+                2,
+            )
+            .unwrap()
+            .fact_id,
         ];
         ids.sort();
         assert_eq!(
@@ -216,7 +232,7 @@ fn merged() {
         x.seed(A, f.c(1), Ongoing);
         x.profile_id = f.old;
         let prior = x.at(f.c(3));
-        x.record_from(B, f.c(4), 2).unwrap();
+        x.record_from(OpId::new(), B, f.c(4), 2).unwrap();
         assert_eq!(prior, val(A));
         assert_eq!(
             tx.query_row(
@@ -237,12 +253,12 @@ fn invalid() {
         let mut x = f.facts(tx);
         let c = f.c(3);
         let mut results = vec![
-            x.record_span(A, c, c, 1),
-            x.record_span(A, Anchor, c, 1),
-            x.record_span("{", c, Ongoing, 1),
+            x.record_span(OpId::new(), A, c, c, 1),
+            x.record_span(OpId::new(), A, Anchor, c, 1),
+            x.record_span(OpId::new(), "{", c, Ongoing, 1),
         ];
         x.attribute_code = "Nghề";
-        results.push(x.record_span(A, c, Ongoing, 1));
+        results.push(x.record_span(OpId::new(), A, c, Ongoing, 1));
         for (result, (field, key)) in results.into_iter().zip([
             ("end", "end_not_after_start"),
             ("start", "mode_not_supported"),
@@ -265,16 +281,16 @@ fn disabled() {
     check(|tx, f| {
         let mut x = f.facts(tx);
         x.profile_id = Uuid::new_v4();
-        let missing = x.record_from(A, f.c(1), 1);
+        let missing = x.record_from(OpId::new(), A, f.c(1), 1);
         f.off = true;
-        let tl = f.facts(tx).record_from(A, f.c(1), 1);
+        let tl = f.facts(tx).record_from(OpId::new(), A, f.c(1), 1);
         f.off = false;
         tx.execute(
             "UPDATE feature_overrides SET enabled=0 WHERE feature_key='wiki.time'",
             [],
         )
         .unwrap();
-        let wiki = f.facts(tx).record_from(A, f.c(1), 1);
+        let wiki = f.facts(tx).record_from(OpId::new(), A, f.c(1), 1);
         let read = f.facts(tx).state_at(f.c(1), During);
         assert_eq!(missing.unwrap_err().code, "notfound.object");
         for (e, key) in [
@@ -312,9 +328,9 @@ fn insert_delete() {
         let x = f.facts(tx);
         x.seed(A, f.c(1), f.c(4));
         x.seed(A, f.c(4), Ongoing);
-        let id = x.record_from(B, f.c(2), 1).unwrap();
+        let id = x.record_from(OpId::new(), B, f.c(2), 1).unwrap().fact_id;
         let before = [x.at(f.s(1)), x.at(f.c(4))];
-        x.delete_fact(id).unwrap();
+        x.remove_fact(id, 3).unwrap();
         assert_eq!(before, [val(B), val(A)]);
         assert_eq!(x.at(f.c(2)), Empty)
     })
@@ -341,7 +357,7 @@ fn uncertain_split() {
     check(|tx, f| {
         let x = f.facts(tx);
         x.seed(A, f.c(1), Unknown);
-        x.record_from(B, f.c(3), 2).unwrap();
+        x.record_from(OpId::new(), B, f.c(3), 2).unwrap();
         assert_eq!(x.at(f.c(3)), Undetermined("uncertain_boundary"));
     })
 }
@@ -356,7 +372,7 @@ fn ambiguous_start() {
         x.seed(B, f.s(1), Ongoing);
         let before = rows(tx);
         assert_eq!(
-            x.record_from(A, f.s(1), 2).unwrap_err().code,
+            x.record_from(OpId::new(), A, f.s(1), 2).unwrap_err().code,
             "input.invalid"
         );
         assert_eq!(rows(tx), before)
@@ -368,8 +384,14 @@ fn ambiguous_start() {
 fn removed_end_after_last() {
     check(|tx, f| {
         let x = f.facts(tx);
-        let a = x.record_span(A, f.c(1), f.s(2), 100).unwrap();
-        let b = x.record_span(B, f.c(3), Ongoing, 1).unwrap();
+        let a = x
+            .record_span(OpId::new(), A, f.c(1), f.s(2), 100)
+            .unwrap()
+            .fact_id;
+        let b = x
+            .record_span(OpId::new(), B, f.c(3), Ongoing, 1)
+            .unwrap()
+            .fact_id;
         f.deleted = true;
         let x = f.facts(tx);
         let mut ids = vec![a, b];
@@ -384,7 +406,10 @@ fn removed_end_after_last() {
             );
         }
         let after = x.state_at(f.c(5), After).unwrap();
-        let c = x.record_span(A, f.c(3), Unknown, 2).unwrap();
+        let c = x
+            .record_span(OpId::new(), A, f.c(3), Unknown, 2)
+            .unwrap()
+            .fact_id;
         let uncertain = x.state_at(f.c(5), After).unwrap();
         assert_eq!(
             after,
@@ -414,7 +439,10 @@ fn replace_and_cut() {
         x.seed(A, f.s(1), f.c(5));
         let id = x.seed(B, f.c(3), f.c(4));
         let c = r#""lái đò""#;
-        assert_eq!(x.record_from(c, f.c(3), 3).unwrap(), id);
+        assert_eq!(
+            x.record_from(OpId::new(), c, f.c(3), 3).unwrap().fact_id,
+            id
+        );
         assert_eq!(
             x.state_at(f.c(3), During).unwrap(),
             StateAt {
@@ -438,9 +466,12 @@ fn preserve_uncertain_ends() {
         let id = x.seed(B, f.c(3), Ongoing);
         f.deleted = true;
         let x = f.facts(tx);
-        assert_eq!(x.record_from(A, f.c(3), 2).unwrap(), id);
-        x.delete_fact(id).unwrap();
-        assert_eq!(rows(tx), before)
+        assert_eq!(
+            x.record_from(OpId::new(), A, f.c(3), 2).unwrap().fact_id,
+            id
+        );
+        x.remove_fact(id, 3).unwrap();
+        assert_eq!(live_rows(tx), before)
     })
 }
 
@@ -453,11 +484,12 @@ fn reject_invalid_shapes() {
         let before = rows(tx);
         for v in [r#"{"a":1,"b":2}"#, "[]", r#"{"t":"number","v":"2"}"#] {
             assert_eq!(
-                x.record_from(v, f.c(3), 2).unwrap_err(),
+                x.record_from(OpId::new(), v, f.c(3), 2).unwrap_err(),
                 super::invalid("value", "invalid")
             );
             assert_eq!(
-                x.record_span(v, f.c(3), Ongoing, 2).unwrap_err(),
+                x.record_span(OpId::new(), v, f.c(3), Ongoing, 2)
+                    .unwrap_err(),
                 super::invalid("value", "invalid")
             );
         }

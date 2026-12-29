@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Cài đặt, trang Truyện
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): khối Bộ công cụ mặc định giao P-B84. Sửa 23/12 (TL) theo mô phỏng #650, chủ dự án đồng ý 14:01: đo ở khe Cài đặt thật, hai màn chung dữ liệu, thêm Ẩn và Hiện lại, gộp mục đang dùng qua xem trước. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: câu ở đầu khối Mặc định cho Truyện mới. Sửa 24/12 (TL) theo mô phỏng #739, chủ dự án đồng ý 14:18: xem trước khi áp bộ của Thư viện cho Truyện có Bản riêng, ẩn mục đang dùng cũng xem trước, trùng với mục đang ẩn, câu danh sách trống, số dòng HTML. TL giữ đổi màu cho Nhãn loại theo chốt 17/12.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #739 đã duyệt 24/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #739 đã duyệt 24/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -61,26 +61,27 @@ Kho **chưa có cột** cho màu của Nhãn loại (`wiki_type_catalog`) và c�
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, đủ bốn lựa chọn khi trùng tên.
-- [ ] «ben song» trùng với «Bến sông», «do ngang» trùng với «Đò ngang»; «Bến sông 2» không trùng.
-- [ ] Ẩn một thẻ: rời danh sách chọn, chỗ đang dùng giữ nguyên; Hiện lại thì về như cũ.
-- [ ] Sửa bộ ở Thư viện: Truyện Tham chiếu đổi theo, Truyện Bản riêng giữ nguyên.
-- [ ] Áp bộ rồi Hoàn tác: nhãn nguồn và danh sách về như cũ.
-- [ ] Truyện Bản riêng có một thẻ riêng đang dùng và một thẻ riêng chưa dùng, áp Tham chiếu: xem trước nêu cả hai; thẻ đang dùng ở lại với «Chỉ có ở Truyện này»; Hoàn tác thì cả hai trở lại.
-- [ ] Thêm tên trùng với mục đang ẩn rồi Gộp: mục đó hiện lại.
-- [ ] Gộp hai thẻ cùng gắn trên một hồ sơ: hồ sơ đó đếm một lần.
-- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: 200 thẻ cuộn trong khối, đầu khối và ô tìm đứng yên; không cuộn ngang trang ở 1.100 px, và không tràn ngang khi gốc màn rộng 595 px (khe thật của trang Cài đặt ở cửa sổ 1.100 px; `#/p` cho tới 883 px); không đích bấm nào dưới 24 px.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu, đủ bốn lựa chọn khi trùng tên.
+- [x] «ben song» trùng với «Bến sông», «do ngang» trùng với «Đò ngang»; «Bến sông 2» không trùng.
+- [x] Ẩn một thẻ: rời danh sách chọn, chỗ đang dùng giữ nguyên; Hiện lại thì về như cũ.
+- [x] Sửa bộ ở Thư viện: Truyện Tham chiếu đổi theo, Truyện Bản riêng giữ nguyên.
+- [x] Áp bộ rồi Hoàn tác: nhãn nguồn và danh sách về như cũ.
+- [x] Truyện Bản riêng có một thẻ riêng đang dùng và một thẻ riêng chưa dùng, áp Tham chiếu: xem trước nêu cả hai; thẻ đang dùng ở lại với «Chỉ có ở Truyện này»; Hoàn tác thì cả hai trở lại.
+- [x] Thêm tên trùng với mục đang ẩn rồi Gộp: mục đó hiện lại.
+- [x] Gộp hai thẻ cùng gắn trên một hồ sơ: hồ sơ đó đếm một lần.
+- [x] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: 200 thẻ cuộn trong khối, đầu khối và ô tìm đứng yên; không cuộn ngang trang ở 1.100 px, và không tràn ngang khi gốc màn rộng 595 px (khe thật của trang Cài đặt ở cửa sổ 1.100 px; `#/p` cho tới 883 px); không đích bấm nào dưới 24 px.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  - Duyệt vòng 2 Đạt mã và hình trên `0caa4c5e`, CI xanh; gộp #778 ngày 28/12 theo lệnh chủ dự án 07:18. TL ghép thử bốn PR: Node 410/410, 204 ca Playwright đạt.
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
@@ -88,3 +89,39 @@ Kho **chưa có cột** cho màu của Nhãn loại (`wiki_type_catalog`) và c�
 Bộ định dạng vai trò (A14, còn chờ chốt mô hình), khối Vai trò ở Cài đặt của Truyện; menu ⋯ của thẻ trên hồ sơ; token màu thẻ; màn Bộ công cụ mặc định (P-B84); nhãn Chương. Nối lệnh thật (phiếu nối dây, dự kiến; lệnh mặc định phạm vi Thư viện còn chờ chốt).
 
 ## Bàn giao
+
+- **Đã đọc:** 7/7. Đọc thêm khối mục 2, 3 của A22 bản HTML (cây khối, câu), và `wiki-usage/UsageDialog.svelte` để lấy cách trả focus khi hộp đóng.
+- **Đã xong:** hai màn mẫu `#/p/settings-writing` và `#/p/story-settings` chung một chỗ giữ dữ liệu. Có đủ bốn lựa chọn khi trùng tên, xem trước khi đổi, ẩn, gộp mục đang dùng, áp bộ và chuyển bản riêng; mọi thay đổi danh sách đều Hoàn tác được.
+- **Kiểm:** `lists.test.js` 8 ca, `settings-writing.spec.js` 28 ca. Màn mới nên vòng 1 chưa có mã cũ để chạy ca đỏ. Kết quả cả bộ ở thân PR.
+- **Khác phiếu:** chỗ giữ chung là `sample-store.ts` dùng `createSubscriber` (như P-B66), không phải `sample.svelte.ts`: ESLint của app chưa đọc được `.svelte.ts`, và sửa cấu hình nằm ngoài phạm vi.
+- **Còn mở:** Người kiểm xem hình trên Windows. Trước khi nối lệnh, lõi cần cột màu của Nhãn loại (`wiki_type_catalog`), cờ ẩn của Loại cảnh (`tl_scene_types`), chỗ ghi Truyện đang Tham chiếu, và khóa thiết lập cho phông, cỡ, Tô vai trò.
+- **Sửa sau vòng 1 (26/12):** theo Quyết định TL 25/12 và mục Nên sửa.
+  - Truyện đang Tham chiếu có mục riêng trùng tên với Thư viện: vẫn hiện hai dòng, không tự nối; «Áp bộ của Thư viện…» mở hộp xem trước, mục đó ở nhóm «Nối với mục cùng tên của Thư viện». Không trùng thì «Áp bộ» vẫn mờ.
+  - «Giữ cả hai» ra đúng tên và màu đang có thì đóng hộp, không báo; chỉ khác màu thì là đổi màu.
+  - Hai ca mới «a following story links a kept item…» và «keeping both closes quietly…» đỏ trên mã `467b2184` đã lấy `main`, xanh sau khi sửa (`playwright test settings-writing`).
+  - Ghi bốn chỗ lệch hình của vòng 1 ở bảng dưới, màu Xanh lam ở nợ hình.
+- **Tiêu hao:** 2 phiên; phiên tự động không xem được % hạn mức.
+
+**Chỗ lệch bản sao** (A22 `1798042426-8033`)
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Câu dẫn Mặc định cho Truyện mới | «Điểm bắt đầu cho Truyện tạo từ bây giờ…» | Câu mới ở Hợp đồng | Phiếu |
+| Bộ công cụ | Ba dòng | Chỉ «Tinh chỉnh từng công cụ», bỏ mã A10 trong câu | P-B84 làm màn |
+| Màu của Nhãn loại | Mọi nhãn «Màu mặc định» | Đổi được như Thẻ | Chốt 17/12 |
+| Màu | Mã màu riêng | Mượn token, thêm viền | Chưa có token màu thẻ |
+| Gộp mục đang dùng | Gộp ngay, cộng hai số | Xem trước, hồ sơ trùng đếm một lần | Phiếu |
+| Ẩn mục đang dùng | Ẩn ngay | Xem trước | Phiếu |
+| Danh sách của Truyện | Một dòng tóm tắt, «Theo bộ của Thư viện» | Hiện chính bộ danh sách, «Tham chiếu Thư viện» | Phiếu |
+| Áp bộ khi có Bản riêng | Áp ngay | Xem trước ba nhóm mục | Phiếu |
+| Thẻ trên hồ sơ, Vai trò | Có | Không dựng | Phiếu |
+| Áp lại bộ khi đang Tham chiếu | Không có ca này | Có mục riêng trùng tên với Thư viện thì qua xem trước rồi nối | Quyết định TL 25/12 |
+| Thông báo sau «Áp thay đổi» | «Đã cập nhật … ở Thư viện và 2 Truyện tham chiếu.» | «Đã sửa ….» | Số Truyện đã nêu ở bước xem trước; câu dùng chung cho mục chưa dùng và Bản riêng |
+| Công tắc Tô vai trò | Có chữ «Tắt» hoặc «Bật» bên cạnh | Không có chữ | Dùng công tắc chung của app; để lô duyệt hình quyết |
+| Các hộp | Dòng đường dẫn trên tiêu đề, rộng 520 px | Dưới tiêu đề, rộng 480 px | Dùng khung `Dialog` chung, cỡ vừa; để lô duyệt hình quyết |
+| Thông báo sau khi gộp | «3 chỗ dùng chuyển sang» | «3 hồ sơ chuyển sang» (Loại cảnh: «cảnh») | Cùng đơn vị với danh sách và bước xem trước |
+
+**Câu hỏi cho TL** (đã trả lời 25/12: giữ câu chữ, đồng ý câu danh sách trống):
+
+1. Các câu mới ở hộp xem trước áp bộ (ba nhóm «Nối với mục cùng tên của Thư viện», «Ở lại Truyện này…», «Bỏ, vì chưa dùng ở đâu») và câu gộp do tôi viết, bản sao chưa có. TL duyệt câu chữ.
+2. Truyện Tham chiếu mà danh sách của Thư viện trống thì không có nút Thêm mục, nên tôi không dùng câu «Chọn Thêm mục để bắt đầu» mà ghi «Thư viện chưa có mục trong danh sách này.» Có đúng ý không?

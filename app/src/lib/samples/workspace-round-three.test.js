@@ -34,6 +34,7 @@ function checkReferences(data) {
     docs: { context_id: [contexts] },
     objects: {
       owner_scope_id: [scopes, "story_id"],
+      archive_op_id: [data.archive_ops, "op_id"],
     },
     ideas: {
       idea_id: [data.objects, "object_id"],
@@ -166,7 +167,6 @@ function checkReferences(data) {
 
   // Các phần tùy chọn này chưa có thực thể trong mẫu đợt 3.
   for (const [table, fields] of Object.entries({
-    objects: ["archive_op_id"],
     idea_uses: ["anchor_id"],
     tl_scenes: ["lane_id"],
     tl_mentions: ["chapter_id", "scene_part_id", "anchor_id"],
@@ -343,8 +343,8 @@ test("P-D06 provides tagged private and shared ideas with three used ideas", () 
   );
 });
 
-test("P-D06 provides six wiki profiles with shared ownership, aliases and a merge", () => {
-  assert.equal(workspace.wiki_profiles?.length, 6);
+test("P-D06 provides ten wiki profiles with shared ownership, aliases and a merge", () => {
+  assert.equal(workspace.wiki_profiles?.length, 10);
   assert.equal(
     workspace.wiki_profiles.filter(
       ({ profile_id }) =>

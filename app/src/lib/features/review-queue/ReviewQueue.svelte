@@ -2,20 +2,14 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
+  import { isFocusIdle } from "../../shell/scroll-pane";
   import { showToast } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
-  import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
-  import Button from "../../ui/basic/Button.svelte";
-  import EmptyState from "../../ui/basic/EmptyState.svelte";
-  import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import Pagination from "../../ui/basic/Pagination.svelte";
-  import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import Band from "./Band.svelte";
+  import QueuePanel from "./QueuePanel.svelte";
   import {
     DEFAULT_FILTER,
     DEFAULT_PAGE_SIZE,
     filterItems,
-    isDefaultFilter,
     REVIEW_SOURCES,
     type RelinkResult,
     type ReviewCommand,
@@ -63,7 +57,6 @@
   }: Props = $props();
 
   const readOnly = $derived(situation === "read_only");
-  const unread = $derived(situation === "busy" || situation === "locked");
   const shown = $derived(
     items.filter((item) => !hiddenSources.includes(item.source_part)),
   );
@@ -82,8 +75,8 @@
   let view = $state(untrack(startingView));
   let currentId = $state<string | null>(null);
   let relinkId = $state<string | null>(null);
-  let root: HTMLDivElement;
-  let heading: HTMLHeadingElement;
+  let root = $state<HTMLDivElement>()!;
+  let heading = $state<HTMLHeadingElement>()!;
 
   const matches = $derived(filterItems(shown, view));
   const pages = $derived(
@@ -93,7 +86,6 @@
   const visible = $derived(
     matches.slice((page - 1) * DEFAULT_PAGE_SIZE, page * DEFAULT_PAGE_SIZE),
   );
-  const filtered = $derived(!isDefaultFilter(view));
   const relinking = $derived(items.find((item) => item.item_id === relinkId));
 
   const sourceChoices = [
@@ -263,9 +255,7 @@
     lastVisible = visible;
     if (id === undefined) return;
     void tick().then(() => {
-      const { activeElement, body } = root.ownerDocument;
-      if (activeElement === null || activeElement === body)
-        void focusRow(id, removed);
+      if (isFocusIdle(root.ownerDocument)) void focusRow(id, removed);
     });
   });
 
@@ -295,124 +285,44 @@
   onclickcapture={guardRepeatedPress}
 />
 
-<div class="queue" bind:this={root}>
-  <header>
-    <div>
-      <p class="crumb">{t("review_queue.crumb", { story })}</p>
-      <h1 tabindex="-1" bind:this={heading}>{t("review_queue.title")}</h1>
-    </div>
-    <Button
-      label={t("review_queue.back_to_story", { story })}
-      onclick={onback}
+<QueuePanel
+  {story}
+  bind:root
+  bind:heading
+  {situation}
+  showHidden={hiddenSources.length > 0}
+  {hiddenCount}
+  {view}
+  {sourceChoices}
+  {stateChoices}
+  {filterBy}
+  {clearFilter}
+  {openPage}
+  {onback}
+  {onlibrary}
+  {retry}
+  {page}
+  {pages}
+  total={matches.length}
+  hasRows={visible.length > 0}
+>
+  {#each visible as item (item.item_id)}
+    <ReviewRow
+      {item}
+      current={currentId === item.item_id}
+      {readOnly}
+      onfollow={() => follow(item)}
+      onleave={() => leaveGuide(item)}
+      onconfirm={() =>
+        changeState(
+          item,
+          "done",
+          t("review_queue.toast.confirmed", { title: item.title }),
+        )}
+      oncommand={(command: ReviewCommand) => runCommand(item, command)}
     />
-  </header>
-
-  <ViewStateNotice state={situation} onretry={retry} onreopen={retry} />
-  {#if situation === "loading"}
-    <LoadingState />
-  {:else if !unread}
-    {#if hiddenSources.length > 0}
-      <Band tone="info">
-        <p>{t("review_queue.off.text")}</p>
-        {#if hiddenCount > 0}
-          <p>{t("review_queue.off.hidden", { count: hiddenCount })}</p>
-        {/if}
-      </Band>
-    {/if}
-    <div class="filters">
-      <Dropdown
-        label={t("review_queue.column.source")}
-        options={sourceChoices}
-        value={view.source}
-        onchange={(source: string) =>
-          filterBy({ source: source as ReviewFilter["source"] })}
-      />
-      <Dropdown
-        label={t("review_queue.column.state")}
-        options={stateChoices}
-        value={view.state}
-        onchange={(state: string) =>
-          filterBy({ state: state as ReviewFilter["state"] })}
-      />
-      {#if filtered}
-        <Button
-          label={t("review_queue.action.clear_filter")}
-          onclick={clearFilter}
-        />
-      {/if}
-      <span class="count" role="status" data-count>
-        {t("review_queue.count", { count: matches.length })}
-      </span>
-    </div>
-
-    {#if visible.length > 0}
-      <div class="table">
-        <div class="columns" aria-hidden="true">
-          <span>{t("review_queue.column.item")}</span>
-          <span>{t("review_queue.column.source")}</span>
-          <span>{t("review_queue.column.state")}</span>
-        </div>
-        <ul aria-label={t("review_queue.list")}>
-          {#each visible as item (item.item_id)}
-            <ReviewRow
-              {item}
-              current={currentId === item.item_id}
-              {readOnly}
-              onfollow={() => follow(item)}
-              onleave={() => leaveGuide(item)}
-              onconfirm={() =>
-                changeState(
-                  item,
-                  "done",
-                  t("review_queue.toast.confirmed", { title: item.title }),
-                )}
-              oncommand={(command: ReviewCommand) => runCommand(item, command)}
-            />
-          {/each}
-        </ul>
-      </div>
-      <Pagination
-        label={t("review_queue.pagination")}
-        summary={t("review_queue.page_summary", {
-          count: matches.length,
-          size: DEFAULT_PAGE_SIZE,
-        })}
-        {page}
-        {pages}
-        onchange={openPage}
-      />
-    {:else}
-      <div class="empty-card">
-        {#if filtered}
-          <EmptyState
-            title={t("review_queue.no_match.title")}
-            description={t("review_queue.no_match.description")}
-          >
-            {#snippet actions()}
-              <Button
-                label={t("review_queue.action.clear_filter")}
-                onclick={clearFilter}
-              />
-            {/snippet}
-          </EmptyState>
-        {:else}
-          <EmptyState
-            title={t("review_queue.first.title")}
-            description={t("review_queue.first.description")}
-          >
-            {#snippet actions()}
-              <Button
-                label={t("review_queue.action.library")}
-                onclick={onlibrary}
-              />
-            {/snippet}
-          </EmptyState>
-        {/if}
-      </div>
-    {/if}
-  {/if}
-</div>
-
+  {/each}
+</QueuePanel>
 {#if relinking?.relink}
   {@const { item_id, relink: target } = relinking}
   {#key item_id}
@@ -424,90 +334,3 @@
     />
   {/key}
 {/if}
-
-<style>
-  .queue {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    font-family: var(--font-ui);
-    color: var(--color-text);
-  }
-
-  header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-4);
-  }
-
-  .crumb {
-    margin: 0;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-secondary);
-    line-height: var(--line-height-secondary);
-  }
-
-  /* Tiêu đề 28 px của bản sao, gấp đôi cỡ chữ thường. */
-  h1 {
-    margin: 0;
-    font-size: calc(var(--font-size-body) * 2);
-    font-weight: var(--font-weight-strong);
-    line-height: 1.2;
-  }
-
-  h1:focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: var(--focus-ring-width);
-  }
-
-  /* `.empty` của A26: thẻ viền đứt, rộng nhất 620 px, cách phần trên 40 px. */
-  .empty-card {
-    box-sizing: border-box;
-    inline-size: 100%;
-    max-inline-size: 620px;
-    margin-block-start: calc(var(--space-6) + var(--space-2));
-    padding-inline: var(--space-6);
-    border: var(--border-width) dashed var(--color-line);
-    border-radius: var(--radius-panel);
-  }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
-  .count {
-    margin-inline-start: auto;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-secondary);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* Bốn cột của `th4`, `tr4` ở A26: 1,6 / 1 phần, 150 px và 190 px. Cột cuối nới cho nút dài nhất cùng ⋯. */
-  .table {
-    --review-columns: minmax(0, 1.6fr) minmax(0, 1fr) calc(var(--space-8) * 2)
-      calc(var(--space-8) * 2 + var(--space-7));
-  }
-
-  .columns {
-    display: grid;
-    grid-template-columns: var(--review-columns);
-    align-items: center;
-    gap: var(--space-3);
-    min-block-size: var(--space-6);
-    padding-inline: var(--space-3);
-    border-block-end: var(--border-width) solid var(--color-line);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-label);
-    font-weight: var(--font-weight-strong);
-  }
-
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-</style>

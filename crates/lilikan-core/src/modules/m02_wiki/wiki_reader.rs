@@ -11,15 +11,17 @@ use uuid::Uuid;
 use crate::{
     common::error::AppError,
     contracts::wiki::v1::{
-        FindByNameRequest, Lifecycle, LinkedProfile, LinkedProfilesRequest, Name, NameMatch,
-        NameRole, ProfileCard, ProfileGetRequest, ProfileGetResult, ProfileListItem, ProfilePage,
-        ProfilesListRequest, ResolveRequest, WikiProvider,
+        FindByNameRequest, Gender, IdeaAdoption, IdeaAdoptionsRequest, Lifecycle, LinkedProfile,
+        LinkedProfilesRequest, Name, NameMatch, NameRole, ProfileCard, ProfileGetRequest,
+        ProfileGetResult, ProfileListItem, ProfilePage, ProfilesListRequest, ResolveRequest,
+        WikiProvider,
     },
     foundation::n5_search::{fold_accents, keep_accents},
 };
 
 use super::{
-    PROFILE_KIND, invalid, lifecycle::resolve_profile_in, profile::read_types, require_wiki_enabled,
+    PROFILE_KIND, adoption::read_idea_adoptions, invalid, lifecycle::resolve_profile_in,
+    profile::read_types, read_model::read_types_of, require_wiki_enabled,
 };
 
 // Giá trị của hợp đồng đọc wiki.v1.
@@ -32,7 +34,7 @@ const MAX_LIST_LIMIT: u32 = 500;
 type ProfileSortKey = (String, String, Uuid);
 
 /// Đọc Wiki từ kho thật, trong ảnh chụp dữ liệu do bên gọi giữ.
-/// Khi Wiki tắt ở phạm vi của hồ sơ hoặc yêu cầu, trả `contract.provider_off`.
+/// Khi Wiki tắt ở phạm vi của hồ sơ hoặc yêu cầu, trả `contract.provider_off`, trừ `idea_adoptions`.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct WikiReadProvider;
 
@@ -72,6 +74,14 @@ impl WikiProvider<Transaction<'_>> for WikiReadProvider {
     ) -> Result<Vec<LinkedProfile>, AppError> {
         <Self as WikiProvider<Connection>>::linked_profiles(self, tx, request)
     }
+
+    fn idea_adoptions(
+        &self,
+        tx: &Transaction<'_>,
+        request: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        <Self as WikiProvider<Connection>>::idea_adoptions(self, tx, request)
+    }
 }
 
 impl WikiProvider<Connection> for WikiReadProvider {
@@ -101,6 +111,7 @@ impl WikiProvider<Connection> for WikiReadProvider {
                 None => result.missing.push(id),
             }
         }
+        read_genders(conn, &mut result.profiles)?;
         Ok(result)
     }
 
@@ -247,6 +258,14 @@ impl WikiProvider<Connection> for WikiReadProvider {
         result.sort_unstable_by_key(|profile| (Reverse(profile.link_count), profile.profile_id));
         Ok(result)
     }
+
+    fn idea_adoptions(
+        &self,
+        conn: &Connection,
+        request: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        read_idea_adoptions(conn, &request)
+    }
 }
 
 fn require_provider(conn: &Connection, scope: Uuid) -> Result<(), AppError> {
@@ -268,6 +287,41 @@ fn owner_scope(conn: &Connection, id: Uuid, kind: &str) -> Result<Option<Uuid>, 
         )
         .optional()?;
     Ok(scope.flatten().map(Uuid::from_bytes))
+}
+
+// Dùng ID hiện hành để các thẻ cùng đích nhận cùng mã trong một lượt đọc.
+fn read_genders(conn: &Connection, cards: &mut [ProfileCard]) -> Result<(), AppError> {
+    if cards.is_empty() {
+        return Ok(());
+    }
+    let marks = std::iter::repeat_n("?", cards.len())
+        .collect::<Vec<_>>()
+        .join(",");
+    let mut stmt=conn.prepare(&format!("SELECT a.profile_id,min(op.builtin_code)
+ FROM wiki_attributes a JOIN objects o ON o.object_id=a.profile_id
+ JOIN wiki_attribute_defs d ON d.scope_id=o.owner_scope_id AND d.attribute_code=a.attribute_code
+ LEFT JOIN wiki_attribute_options op ON op.scope_id=d.scope_id AND op.attribute_code=d.attribute_code
+ AND op.option_id=unhex(replace(json_extract(a.value,'$'),'-',''))
+ WHERE a.profile_id IN ({marks}) AND a.attribute_code='gender' AND d.builtin=1 AND d.value_kind='option'
+ GROUP BY a.profile_id HAVING count(DISTINCT op.builtin_code)=1 AND count(*)=count(op.builtin_code)"))?;
+    let codes = stmt
+        .query_map(
+            rusqlite::params_from_iter(cards.iter().map(|c| c.id.as_bytes())),
+            |r| Ok((Uuid::from_bytes(r.get(0)?), r.get::<_, String>(1)?)),
+        )?
+        .collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
+    use super::catalog::{Gender as CatalogGender, gender_from_code};
+    for card in cards {
+        card.gender = codes
+            .get(&card.id)
+            .and_then(|code| gender_from_code(code))
+            .map(|gender| match gender {
+                CatalogGender::Male => Gender::Male,
+                CatalogGender::Female => Gender::Female,
+                CatalogGender::Other => Gender::Other,
+            });
+    }
+    Ok(())
 }
 
 fn read_card(
@@ -316,6 +370,7 @@ fn read_card(
         } else {
             Lifecycle::Active
         },
+        gender: None,
         redirected_from: (requested != id).then_some(requested),
     }))
 }
@@ -340,37 +395,70 @@ pub fn list_profiles(
     conn: &Connection,
     request: ProfilesListRequest,
 ) -> Result<ProfilePage, AppError> {
-    let limit = request.limit.unwrap_or(DEFAULT_LIST_LIMIT);
+    list_in_scopes(
+        conn,
+        Some(request.scope_id),
+        request.types,
+        request.after,
+        request.limit,
+    )
+}
+
+// Chỉ duyệt theo chủ sở hữu, không nối các lần dùng chung vào tập toàn kho.
+// Cả danh mục lẫn danh sách phải loại cùng một tập Truyện.
+pub(super) const ACTIVE_SCOPES: &str = "SELECT s.scope_id FROM scopes s
+ JOIN objects root ON root.object_id = s.scope_id
+ WHERE root.lifecycle = 'active' AND root.presence = 'present'";
+
+pub(super) fn list_in_scopes(
+    conn: &Connection,
+    scope_id: Option<Uuid>,
+    types: Option<Vec<String>>,
+    after: Option<String>,
+    limit: Option<u32>,
+) -> Result<ProfilePage, AppError> {
+    let limit = limit.unwrap_or(DEFAULT_LIST_LIMIT);
     if !(1..=MAX_LIST_LIMIT).contains(&limit) {
         return Err(invalid("limit"));
     }
     let limit = limit as usize;
-    let after: Option<ProfileSortKey> = request
-        .after
+    let after: Option<ProfileSortKey> = after
         .as_deref()
         .map(|after| serde_json::from_str(after).map_err(|_| invalid("after")))
         .transpose()?;
-    let types = request
-        .types
+    let types = types
         .filter(|types| !types.is_empty())
         .map(|types| serde_json::json!(types).to_string());
 
     // Tính khóa bỏ dấu bằng cùng bộ phân tích với tìm tên, trên số hồ sơ trong phạm vi.
-    let mut query = conn.prepare(
-            &format!("{VISIBLE} SELECT p.profile_id, p.title
-             FROM wiki_profiles p JOIN objects o ON o.object_id = p.profile_id
-             WHERE (o.owner_scope_id = ?1 OR o.object_id IN shared) AND o.lifecycle = 'active' AND o.presence = 'present'
+    let visibility = if scope_id.is_some() {
+        format!(
+            "{VISIBLE} SELECT p.profile_id, p.title FROM wiki_profiles p
+          JOIN objects o ON o.object_id = p.profile_id
+          WHERE (o.owner_scope_id = ?1 OR o.object_id IN shared)"
+        )
+    } else {
+        format!(
+            "SELECT p.profile_id, p.title FROM wiki_profiles p
+          JOIN objects o ON o.object_id = p.profile_id
+          WHERE o.owner_scope_id IN ({ACTIVE_SCOPES})"
+        )
+    };
+    let mut query = conn.prepare(&format!("{visibility} AND o.lifecycle = 'active' AND o.presence = 'present'
                AND NOT EXISTS (SELECT 1 FROM wiki_redirects r WHERE r.from_profile_id = p.profile_id)
                AND (?2 IS NULL OR EXISTS (
                  SELECT 1 FROM wiki_profile_types t JOIN json_each(?2) f ON f.value = t.type_code
                  WHERE t.profile_id = p.profile_id
                ))"),
         )?;
-    let rows = query.query_map(params![request.scope_id.as_bytes(), types], |row| {
-        let id = Uuid::from_bytes(row.get(0)?);
-        let title = row.get::<_, String>(1)?;
-        Ok((fold_accents(&title), title, id))
-    })?;
+    let rows = query.query_map(
+        params![scope_id.as_ref().map(Uuid::as_bytes), types],
+        |row| {
+            let id = Uuid::from_bytes(row.get(0)?);
+            let title = row.get::<_, String>(1)?;
+            Ok((fold_accents(&title), title, id))
+        },
+    )?;
     let mut keys = rows.collect::<Result<Vec<_>, _>>()?;
     if let Some(after) = after {
         keys.retain(|key| key > &after);
@@ -383,16 +471,16 @@ pub fn list_profiles(
     } else {
         None
     };
+    let ids: Vec<_> = keys.iter().map(|(_, _, id)| *id).collect();
+    let mut types = read_types_of(conn, &ids)?;
     let items = keys
         .into_iter()
-        .map(|(_, title, id)| {
-            Ok(ProfileListItem {
-                id,
-                title,
-                types: read_types(conn, id)?,
-            })
+        .map(|(_, title, id)| ProfileListItem {
+            id,
+            title,
+            types: types.remove(&id).unwrap_or_default(),
         })
-        .collect::<Result<_, AppError>>()?;
+        .collect();
     Ok(ProfilePage { items, next })
 }
 
@@ -425,5 +513,93 @@ mod tests {
             methods["profiles_list"]["tham_so"]["limit"].as_str(),
             Some(format!("int (mặc định {DEFAULT_LIST_LIMIT}, tối đa {MAX_LIST_LIMIT})").as_str()),
         );
+    }
+
+    #[test]
+    fn family_card_gender() {
+        // Nghiệm thu P-M71: đọc theo mã, kể cả sau đổi tên và gộp.
+        use super::super::{
+            catalog::initialize_scope,
+            definition::*,
+            lifecycle::merge_profiles,
+            profile::{NewProfile, create_profile},
+            tests::set_wiki_level,
+            value::*,
+        };
+        use crate::{
+            common::{file_ops::TempDir, id::OpId},
+            foundation::{
+                n1_vault::storage::{DbFile, Vault},
+                n2_library::{LibStoryCreateReq, lib_story_create},
+                n6_framework::configuration::{ModuleLevel, ScopeTarget},
+            },
+        };
+        use serde_json::json;
+        let dir = TempDir::new();
+        let v = Vault::open(&dir.0).unwrap();
+        let story = lib_story_create(&v, LibStoryCreateReq { op_id: OpId::new() }, 1)
+            .unwrap()
+            .story_id;
+        set_wiki_level(&v, ScopeTarget::Story(story), ModuleLevel::Basic);
+        initialize_scope(&v, story.0, 2).unwrap();
+        let ids = ["A", "B", "C", "D", "E"].map(|title| {
+            create_profile(
+                &v,
+                &NewProfile {
+                    op_id: OpId::new(),
+                    scope_id: story.0,
+                    title,
+                    type_codes: &["character"],
+                },
+                3,
+            )
+            .unwrap()
+        });
+        let opts = list_selectable_options(&v, story.0, "gender").unwrap();
+        let extra = add_option(&v, story.0, "gender", "Custom", 4).unwrap();
+        for (&profile_id, option) in ids.iter().zip([opts[1].id, opts[0].id, extra, opts[2].id]) {
+            v.write(DbFile::Workspace,|tx|{tx.execute("INSERT OR IGNORE INTO wiki_sections(profile_id,section_code) VALUES(?,'overview')",[profile_id.as_bytes()])?;Ok(())}).unwrap();
+            set_attribute(
+                &v,
+                &SetAttribute {
+                    id: Uuid::new_v4(),
+                    profile_id,
+                    section_code: "overview",
+                    attribute_code: "gender",
+                    position: 0,
+                    value: &AttributeValue::Option(option),
+                },
+                5,
+            )
+            .unwrap();
+        }
+        rename_option(&v, opts[0].id, "Renamed").unwrap();
+        merge_profiles(&v, OpId::new(), ids[4], ids[0], 6).unwrap();
+        let result = v
+            .read(DbFile::Workspace, |c| {
+                WikiReadProvider.profile_get(c, ProfileGetRequest { ids: ids.into() })
+            })
+            .unwrap();
+        let mut schema: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../../docs/phat-trien/hop-dong/json/wiki.v1.schema.json"
+        ))
+        .unwrap();
+        let check = json!({"$defs":schema["$defs"].take(),"$ref":"#/$defs/ProfileGetResult"});
+        jsonschema::validator_for(&check)
+            .unwrap()
+            .validate(&json!(result))
+            .unwrap();
+        assert_eq!(result.profiles.len(), 5);
+        assert!(json!(result.profiles[2]).get("gender").is_none());
+        assert_eq!(result.profiles[3].gender, Some(Gender::Other));
+        for (card, want) in result.profiles.iter().zip([
+            json!("female"),
+            json!("male"),
+            json!(null),
+            json!("other"),
+            json!("female"),
+        ]) {
+            assert_eq!(json!(card)["gender"], want);
+        }
     }
 }

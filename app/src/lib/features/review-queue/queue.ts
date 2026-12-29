@@ -18,7 +18,8 @@ export const REVIEW_SOURCES = [
   "xc",
   "gh",
 ] as const;
-export type ReviewSource = (typeof REVIEW_SOURCES)[number];
+export type ReviewSource =
+  (typeof REVIEW_SOURCES)[number] | import("./kinds").Source | "other";
 
 // Việc đang mở còn thiếu gì; chọn nhãn tình trạng và nút xác nhận.
 export type ReviewNeed = "review" | "relink" | "time";
@@ -107,3 +108,9 @@ export function commandsFor(state: ReviewState): readonly ReviewCommand[] {
   if (state === "stale") return ["close"];
   return ["reopen"];
 }
+
+// Hồ sơ trùng và mâu thuẫn dữ liệu có thể là chủ ý của tác giả (A1.2 #118).
+const INTENDED_SOURCES: readonly ReviewSource[] = ["kt", "wt"];
+
+export const mayBeIntended = (source: ReviewSource): boolean =>
+  INTENDED_SOURCES.includes(source);

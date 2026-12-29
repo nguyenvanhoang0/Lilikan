@@ -20,7 +20,7 @@ use crate::{
         },
         n2_library::{LibStoryCreateReq, lib_story_create},
         n3_editor::{DocTarget, body},
-        n4_versions::{VerCompareReq, ver_compare},
+        n4_versions::{ParagraphPair, VerCompareReq, VerCompareRes, ver_compare},
         n5_search::{
             SearchIndex, SearchProjection, SearchProjector, SearchProjectors, SearchQueryReq,
             SearchScope, SearchTarget, run_search_index, search_query, search_status,
@@ -492,16 +492,16 @@ fn edits_through_doc_and_rejects_stale_edits_atomically() {
         title: Some("Mới"),
         body: "Đã đổi\nChữ gốc ắ và 👩‍👩‍👧.",
     };
-    let revision = edit_idea(&vault, change, NOW + 1).unwrap();
+    let revision = edit_idea(&vault, change, &[], NOW + 1).unwrap();
     assert_ne!(Some(revision), original.revision_id);
-    assert_eq!(edit_idea(&vault, change, NOW + 1).unwrap(), revision);
+    assert_eq!(edit_idea(&vault, change, &[], NOW + 1).unwrap(), revision);
     let stale = EditIdea {
         op_id: OpId::new(),
         title: Some("Cũ"),
         ..change
     };
     assert_eq!(
-        edit_idea(&vault, stale, NOW + 2).unwrap_err().code,
+        edit_idea(&vault, stale, &[], NOW + 2).unwrap_err().code,
         "conflict.stale"
     );
     let stored = read_idea(&vault, id).unwrap();
@@ -516,9 +516,9 @@ fn edits_through_doc_and_rejects_stale_edits_atomically() {
         body: "Nội dung hiện hành",
         ..change
     };
-    edit_idea(&vault, later, NOW + 3).unwrap();
+    edit_idea(&vault, later, &[], NOW + 3).unwrap();
     assert_eq!(
-        edit_idea(&vault, change, NOW + 4).unwrap_err().code,
+        edit_idea(&vault, change, &[], NOW + 4).unwrap_err().code,
         "conflict.stale"
     );
     let stored = read_idea(&vault, id).unwrap();
@@ -711,8 +711,8 @@ fn preserves_paragraph_ids_when_inserting_and_deleting_lines() {
         title: None,
         body: "Dòng mới\nDòng A\nDòng B",
     };
-    let inserted = edit_idea(&vault, insert, NOW + 1).unwrap();
-    assert_eq!(edit_idea(&vault, insert, NOW + 1).unwrap(), inserted);
+    let inserted = edit_idea(&vault, insert, &[], NOW + 1).unwrap();
+    assert_eq!(edit_idea(&vault, insert, &[], NOW + 1).unwrap(), inserted);
     let compare = |before_revision_id, after_revision_id| {
         ver_compare(
             &vault,
@@ -736,7 +736,7 @@ fn preserves_paragraph_ids_when_inserting_and_deleting_lines() {
         body: original,
         ..insert
     };
-    let deleted = edit_idea(&vault, delete, NOW + 2).unwrap();
+    let deleted = edit_idea(&vault, delete, &[], NOW + 2).unwrap();
     let deletion = compare(inserted, deleted);
     assert_eq!(deletion.removed.len(), 1);
     assert_eq!(deletion.removed[0].before_position, Some(0));
@@ -746,14 +746,29 @@ fn preserves_paragraph_ids_when_inserting_and_deleting_lines() {
     );
     assert!(deletion.added.is_empty());
     assert!(deletion.changed.is_empty());
-    assert_eq!(compare(initial, deleted), Default::default());
+    assert_eq!(
+        compare(initial, deleted),
+        VerCompareRes {
+            unchanged: vec![
+                ParagraphPair {
+                    before_position: 0,
+                    after_position: 0,
+                },
+                ParagraphPair {
+                    before_position: 1,
+                    after_position: 1,
+                },
+            ],
+            ..VerCompareRes::default()
+        }
+    );
     let substitute = EditIdea {
         op_id: OpId::new(),
         expected_rev: deleted,
         body: "Dòng đã sửa\nDòng B",
         ..insert
     };
-    let substituted = edit_idea(&vault, substitute, NOW + 3).unwrap();
+    let substituted = edit_idea(&vault, substitute, &[], NOW + 3).unwrap();
     let difference = compare(deleted, substituted);
     assert_eq!(difference.changed.len(), 1);
     assert!(difference.added.is_empty());
@@ -834,8 +849,11 @@ fn preserves_ordered_paragraph_ids_when_text_repeats() {
             title: None,
             body: edited,
         };
-        let after_revision_id = edit_idea(&vault, edit, NOW + 1).unwrap();
-        assert_eq!(edit_idea(&vault, edit, NOW + 1).unwrap(), after_revision_id);
+        let after_revision_id = edit_idea(&vault, edit, &[], NOW + 1).unwrap();
+        assert_eq!(
+            edit_idea(&vault, edit, &[], NOW + 1).unwrap(),
+            after_revision_id
+        );
         let difference = ver_compare(
             &vault,
             VerCompareReq {
@@ -905,8 +923,8 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
         title: Some("B"),
         body: BODY,
     };
-    assert_eq!(edit_idea(&vault, first, NOW + 1).unwrap(), initial);
-    assert_eq!(edit_idea(&vault, first, NOW + 1).unwrap(), initial);
+    assert_eq!(edit_idea(&vault, first, &[], NOW + 1).unwrap(), initial);
+    assert_eq!(edit_idea(&vault, first, &[], NOW + 1).unwrap(), initial);
     let stale = EditIdea {
         op_id: OpId::new(),
         title: Some("C"),
@@ -914,7 +932,7 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
         ..first
     };
     assert_eq!(
-        edit_idea(&vault, stale, NOW + 2).unwrap_err().code,
+        edit_idea(&vault, stale, &[], NOW + 2).unwrap_err().code,
         "conflict.state"
     );
     let agreeing_title = EditIdea {
@@ -923,7 +941,9 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
         ..first
     };
     assert_eq!(
-        edit_idea(&vault, agreeing_title, NOW + 2).unwrap_err().code,
+        edit_idea(&vault, agreeing_title, &[], NOW + 2)
+            .unwrap_err()
+            .code,
         "conflict.state",
     );
     let record = read_idea(&vault, id).unwrap();
@@ -934,12 +954,203 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
         expected_title: &record.title,
         ..stale
     };
-    assert_ne!(edit_idea(&vault, current, NOW + 3).unwrap(), initial);
+    assert_ne!(edit_idea(&vault, current, &[], NOW + 3).unwrap(), initial);
     let updated = read_idea(&vault, id).unwrap();
     assert_eq!(updated.title, "C");
     assert_eq!(updated.body, stale.body);
 }
 
+mod anchor_save;
 mod m17;
 pub(super) mod m26;
 mod package;
+mod use_list;
+
+// Nghiệm thu P-B46: đi qua cùng hợp đồng JSON với adapter.
+fn idea_page(vault: &Vault, mut filters: serde_json::Value) -> serde_json::Value {
+    filters["archived"] = false.into();
+    if filters.get("limit").is_none() {
+        filters["limit"] = 24.into();
+    }
+    let request = serde_json::from_value(filters).unwrap();
+    serde_json::to_value(commands::idea_list(vault, request).unwrap()).unwrap()
+}
+
+// Nghiệm thu P-B46: lọc riêng và kết hợp, phân trang trùng giờ, giữ dấu thẻ.
+#[test]
+fn idea_page_filters() {
+    use serde_json::json;
+    let (_dir, vault, library, story) = fixture();
+    let index = bind(&vault);
+    let id = create(
+        &vault,
+        story.0,
+        None,
+        &format!("Mái chèo {}", "a\u{301}".repeat(200)),
+    );
+    create(&vault, library, None, "Khác");
+    let tag = create_tag(&vault, OpId::new(), story.0, "Lá thư").unwrap();
+    link_tag(&vault, OpId::new(), id, tag.id, true, NOW).unwrap();
+    set_quick(&vault, ScopeTarget::Story(story), false);
+    catch_up(&index);
+    let first = idea_page(&vault, json!({"limit":1}));
+    assert_eq!(first["total"], 2);
+    assert_eq!(first["library_id"], json!(library));
+    assert_eq!(first["tag_names"], json!(["Lá thư"]));
+    let second = idea_page(&vault, json!({"cursor":first["next"]}));
+    assert_ne!(first["items"][0]["id"], second["items"][0]["id"]);
+    assert!(second["total"].is_null() && second["next"].is_null());
+    for (filters, count) in [
+        (json!({"lifecycle_code":"keep"}), 0),
+        (json!({"use_code":"used"}), 0),
+        (json!({"use_code":"none"}), 2),
+        (json!({"tag_name":"la thu"}), 0),
+        (json!({"tag_name":" LÁ  THƯ "}), 1),
+        (json!({"text":"la thu"}), 1),
+        (
+            json!({"tag_name":"Lá thư","lifecycle_code":"new","use_code":"none","text":"mai cheo"}),
+            1,
+        ),
+    ] {
+        let result = idea_page(&vault, filters.clone());
+        assert_eq!(result["total"], count, "{filters}");
+        if count == 1 {
+            let row = &result["items"][0];
+            assert_eq!(row["id"], json!(id));
+            assert_eq!(row["scope_id"], json!(story.0));
+            assert_eq!(row["tags"][0]["name"], "Lá thư");
+            assert_eq!(row["use_summary"]["used"], 0);
+            assert_eq!(
+                row["excerpt"],
+                format!("Mái chèo {}", "a\u{301}".repeat(191))
+            );
+        }
+    }
+}
+
+// Nghiệm thu P-B46: không được bỏ qua bộ lọc tên khi đã gửi ID.
+#[test]
+fn idea_page_rejects_both_tags() {
+    let (_dir, vault, library, _) = fixture();
+    let req = serde_json::from_value(serde_json::json!({
+        "scope_id":library,"limit":24,"archived":false,"tag_id":Uuid::new_v4(),"tag_name":"An"
+    }))
+    .unwrap();
+    assert_eq!(
+        commands::idea_list(&vault, req).err().unwrap().code,
+        "input.invalid"
+    );
+}
+
+// Nghiệm thu P-B46: cùng một ý Dùng chung chỉ có một dòng ở Mọi nơi.
+#[test]
+fn idea_page_shared() {
+    use serde_json::json;
+    let (_dir, vault, library, story) = fixture();
+    let id = create(&vault, library, Some("Chung"), BODY);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO scope_shared_refs VALUES (?1,?2,'idea',1)",
+                rusqlite::params![story.0.as_bytes(), id.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let scoped = idea_page(&vault, json!({"scope_id":story.0}));
+    assert_eq!(scoped["items"][0]["source"], "shared");
+    assert_eq!(scoped["items"][0]["scope_id"], json!(library));
+    assert_eq!(idea_page(&vault, json!({}))["total"], 1);
+
+    // TL 28/12: thẻ cùng tên nhưng thuộc hai danh mục có hai ID khác nhau.
+    let owned = create(&vault, story.0, Some("Riêng"), BODY);
+    create(&vault, story.0, Some("Không thẻ"), BODY);
+    for (scope, idea) in [(library, id), (story.0, owned)] {
+        let tag = create_tag(&vault, OpId::new(), scope, "Lá thư").unwrap();
+        link_tag(&vault, OpId::new(), idea, tag.id, true, NOW).unwrap();
+    }
+    let result = idea_page(&vault, json!({"scope_id":story.0,"tag_name":"Lá thư"}));
+    assert_eq!(result["tag_names"], json!(["Lá thư"]));
+    assert_eq!(result["total"], 2);
+    let rows = result["items"].as_array().unwrap();
+    for expected in [id, owned] {
+        assert!(rows.iter().any(|row| row["id"] == json!(expected)));
+    }
+}
+
+// Nghiệm thu P-B46: đếm SELECT khi chuẩn bị câu lệnh, không tính số hàng đọc.
+// Không gắn Doc để tách chi phí đọc nội dung khỏi chi phí của danh sách.
+#[test]
+fn idea_page_query_count() {
+    use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    let (_dir, vault, library, _) = fixture();
+    let mut counts = Vec::new();
+    for (added, total) in [(50, 50), (4950, 5000)] {
+        vault
+            .write(DbFile::Workspace, |tx| {
+                for _ in 0..added {
+                    ideas::insert_idea(tx, Uuid::new_v4(), library, "An", None, NOW)?;
+                }
+                Ok(())
+            })
+            .unwrap();
+        let count = Arc::new(AtomicUsize::new(0));
+        let counter = count.clone();
+        let result = vault
+            .read(DbFile::Workspace, |conn| {
+                conn.authorizer(Some(move |ctx: AuthContext<'_>| {
+                    if matches!(ctx.action, AuthAction::Select) {
+                        counter.fetch_add(1, Ordering::Relaxed);
+                    }
+                    Authorization::Allow
+                }))?;
+                let req = serde_json::from_value(serde_json::json!({"archived":false,"limit":24}))
+                    .unwrap();
+                let rows = ideas::read_page(&vault, conn, &req)?;
+                Ok(serde_json::to_value(rows).unwrap())
+            })
+            .unwrap();
+        counts.push(count.load(Ordering::Relaxed));
+        assert_eq!(result["total"], total);
+    }
+    assert!(counts[0] > 0);
+    assert_eq!(counts[0], counts[1]);
+}
+
+// Nghiệm thu P-B46: ý còn trong chỉ mục không được làm Truyện Lưu trữ hiện lại.
+#[test]
+fn idea_page_excludes_archived_story() {
+    use crate::foundation::n1_vault::archive;
+    use serde_json::json;
+    let (_dir, vault, library, story) = fixture();
+    let index = bind(&vault);
+    assert_eq!(idea_page(&vault, json!({}))["total"], 0);
+    let free = create(&vault, library, Some("Thuyền"), BODY);
+    create(&vault, story.0, Some("Thuyền"), BODY);
+    catch_up(&index);
+    assert_eq!(idea_page(&vault, json!({"text":"thuyen"}))["total"], 2);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            archive::archive(
+                tx,
+                &ArchiveOperation {
+                    op_id: OpId::new(),
+                    root_object_id: story.0,
+                    reason: None,
+                    now: NOW,
+                },
+                &[],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    for filters in [json!({}), json!({"text":"thuyen"})] {
+        let result = idea_page(&vault, filters);
+        assert_eq!(result["total"], 1);
+        assert_eq!(result["items"][0]["id"], json!(free));
+    }
+}

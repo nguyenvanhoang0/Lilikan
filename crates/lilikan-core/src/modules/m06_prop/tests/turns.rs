@@ -54,6 +54,7 @@ impl WikiProvider<Transaction<'_>> for Story {
                     types: vec![],
                     names: vec![],
                     lifecycle: Lifecycle::Active,
+                    gender: None,
                     redirected_from: None,
                 })
                 .collect(),
@@ -79,6 +80,13 @@ impl WikiProvider<Transaction<'_>> for Story {
         _: &Transaction,
         _: LinkedProfilesRequest,
     ) -> Result<Vec<LinkedProfile>, AppError> {
+        unreachable!()
+    }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
         unreachable!()
     }
 }
@@ -358,10 +366,19 @@ impl Story {
         create_turn(&self.vault, self, self, self.context, proposition, op, r)
     }
     fn update(&self, proposition: Uuid, turn: Uuid, r: &TurnContent) -> Result<(), AppError> {
-        update_turn(&self.vault, self, self, self.context, proposition, turn, r)
+        update_turn(
+            &self.vault,
+            self,
+            self,
+            self.context,
+            proposition,
+            turn,
+            r,
+            10,
+        )
     }
     fn hide(&self, proposition: Uuid, turn: Uuid, hidden: bool) -> Result<(), AppError> {
-        set_turn_hidden(&self.vault, self.context, proposition, turn, hidden)
+        set_turn_hidden(&self.vault, self.context, proposition, turn, hidden, 10)
     }
     fn turns(&self, proposition: Uuid) -> Vec<Turn> {
         self.vault
@@ -1363,6 +1380,11 @@ fn codes_match_the_catalog() {
     assert_eq!(codes("turn_kind"), TurnKind::ALL.map(TurnKind::code));
     assert_eq!(codes("reaction"), Reaction::ALL.map(Reaction::code));
     assert_eq!(codes("turn_role"), ["from", "to"]);
+    // Nghiệm thu P-M91: kiểu đóng theo danh mục.
+    assert_eq!(
+        codes("closing_kind"),
+        ClosingKind::ALL.map(ClosingKind::code)
+    );
 }
 
 /// Quyết định TL 23/12 mục 2.
@@ -1767,7 +1789,7 @@ fn proposition_without_a_start_chapter_reads() {
             reason: None,
             now: 5,
         };
-        set_archived(&f.vault, f.context, &op, archived).unwrap();
+        set_archived(&f.vault, &f, f.context, &op, archived).unwrap();
         assert_eq!(f.list(Filter::default()).unwrap().len(), shown);
     }
     let by_chapter = Filter {
@@ -1777,4 +1799,6 @@ fn proposition_without_a_start_chapter_reads() {
     assert_eq!(f.list(by_chapter).unwrap().len(), 1);
 }
 
+mod answers;
+mod orphans;
 mod start_chapter;

@@ -5,9 +5,12 @@ import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
-const MESSAGES = JSON.parse(
-  readFileSync(new URL("./vi.json", import.meta.url), "utf8"),
-);
+const readMessages = (path) =>
+  JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const MESSAGES = {
+  ...readMessages("../../i18n/vi.json"),
+  ...readMessages("./vi.json"),
+};
 const CATALOG = readFileSync(
   new URL(
     "../../../../../docs/phat-trien/sqlite/danh_muc_ma.toml",
@@ -19,6 +22,8 @@ const CATALOG = readFileSync(
 let server;
 let commands;
 let palette;
+let studio;
+let live;
 
 before(async () => {
   server = await createServer({
@@ -34,6 +39,8 @@ before(async () => {
     server.ssrLoadModule(`/src/lib/features/command-palette/${name}.ts`);
   commands = await load("commands");
   palette = await load("palette");
+  studio = await load("studio-commands");
+  live = await load("live");
 });
 
 after(() => server.close());
@@ -80,7 +87,12 @@ test("every command has a unique code, its texts and a known feature", () => {
   for (const { labelKey, menuKey, feature } of COMMANDS) {
     assert.ok(MESSAGES[labelKey], labelKey);
     assert.ok(MESSAGES[menuKey], menuKey);
-    if (feature !== null) assert.ok(features.includes(`"${feature}"`), feature);
+    if (feature !== null) {
+      const required = Array.isArray(feature) ? feature : [feature];
+      for (const code of required) {
+        assert.ok(features.includes(`"${code}"`), code);
+      }
+    }
   }
 });
 
@@ -95,6 +107,7 @@ test("the writing commands of the ticket are the ones marked as writes", () => {
       "toolbar.bold",
       "toolbar.italic",
       "toolbar.cut",
+      "more.find_replace",
       "format.strike",
       "format.clear",
       "paragraph.body",
@@ -107,12 +120,22 @@ test("the writing commands of the ticket are the ones marked as writes", () => {
       "insert.table",
       "insert.image",
       "insert.wiki_reference",
-      "insert.symbol",
+      "insert.scene_break",
+      "insert.symbol.star",
+      "insert.symbol.ellipsis",
+      "insert.symbol.arrow",
+      "insert.symbol.dash",
+      "insert.symbol.guillemet_open",
+      "insert.symbol.guillemet_close",
+      "insert.symbol.double_open",
+      "insert.symbol.double_close",
+      "insert.symbol.single_open",
+      "insert.symbol.single_close",
       "timeline.plan_scene",
       "timeline.attach_scene",
       "wiki.create_profile",
       "document.rename",
-      "tab.rename",
+      "side_frame.make_main",
     ],
   );
 });
@@ -126,12 +149,15 @@ test("a source menu finds all of its commands, named matches first", () => {
     "Một lớn hai chồng",
     "Hai trên một dưới",
   ]);
-  assert.deepEqual(labels(find(">chen")[0]), [
+  assert.deepEqual(labels(find(">chen")[0]).slice(0, 5), [
     "Bảng",
     "Ảnh từ tệp",
     "Tham chiếu Wiki",
-    "Ký hiệu",
+    "Dấu phân cảnh",
+    "Dấu sao ✦",
   ]);
+  assert.equal(find(">ky hieu")[0].total, 10);
+  assert.deepEqual(labels(find(">dau sao")[0]), ["Dấu sao ✦"]);
 });
 
 test("a number finds that chapter, then longer numbers, then titles", () => {
@@ -186,8 +212,255 @@ test("a disabled feature removes its commands only", () => {
   );
 });
 
+// Nghiệm thu P-B94: tắt wiki.prof thì «Wiki × Timeline» không hiện, «Timeline» vẫn hiện; tắt tl.lin thì cả hai không hiện.
+test("disabling either wiki.prof or tl.lin hides Wiki × Timeline only as required", () => {
+  const { COMMANDS, availableCommands } = commands;
+  const codes = (disabled) =>
+    availableCommands(COMMANDS, disabled).map(({ code }) => code);
+
+  const withoutWiki = codes(["wiki.prof"]);
+  assert.equal(withoutWiki.includes("tab.wiki_timeline"), false);
+  assert.equal(withoutWiki.includes("tab.timeline"), true);
+
+  const withoutTimeline = codes(["tl.lin"]);
+  assert.equal(withoutTimeline.includes("tab.wiki_timeline"), false);
+  assert.equal(withoutTimeline.includes("tab.timeline"), false);
+
+  const withoutBoth = codes(["wiki.prof", "tl.lin"]);
+  assert.equal(withoutBoth.includes("tab.wiki_timeline"), false);
+  assert.equal(withoutBoth.includes("tab.timeline"), false);
+  assert.equal(withoutBoth.includes("help.feature_library"), true);
+});
+
 test("arrows wrap around both ends", () => {
   assert.equal(palette.stepRow(3, 2, 1), 0);
   assert.equal(palette.stepRow(3, 0, -1), 2);
   assert.equal(palette.stepRow(0, 0, 1), 0);
+});
+
+test("a chapter without a number sorts last and is found by its title only", () => {
+  const chapters = [chapter(null, "Mở đầu"), chapter(3), chapter(1)];
+  const [byTitle] = find("mo dau", { mode: "quick", chapters });
+  assert.deepEqual(numbers(byTitle), [null]);
+  assert.deepEqual(find("0", { mode: "quick", chapters }), []);
+  const [all] = find("a", { mode: "quick", chapters });
+  assert.deepEqual(numbers(all), [1, 3, null]);
+});
+
+// ---------- app thật (P-B96) ----------
+
+const view = (id, more = {}) => ({
+  id,
+  place: "page",
+  titleKey: "command_palette.view_title",
+  order: 1,
+  ...more,
+});
+const EVERYTHING = {
+  canRename: true,
+  canCopy: true,
+  canExport: true,
+  canMakeMain: true,
+  canSwap: true,
+};
+
+test("the app lists exactly the commands that have something to run", () => {
+  const views = [view("journey"), view("review", { needsParams: true })];
+  const listed = studio.studioCommands(views, EVERYTHING);
+  const codes = listed.map(({ code }) => code);
+  assert.deepEqual(
+    codes.toSorted(),
+    [...studio.WIRED_CODES, "views.journey"].toSorted(),
+  );
+  for (const absent of ["toolbar.cut", "toolbar.link", "insert.table"])
+    assert.ok(!codes.includes(absent), absent);
+  // Mỗi mã gọi đúng một việc.
+  for (const code of codes) {
+    const calls = [];
+    const actions = new Proxy(
+      {},
+      { get: (_, name) => (value) => calls.push([name, value]) },
+    );
+    studio.runStudioCommand(code, views, actions);
+    assert.equal(calls.length, 1, code);
+  }
+});
+
+test("a command follows the button that is only there in some situations", () => {
+  for (const [need, code] of [
+    ["canRename", "document.rename"],
+    ["canCopy", "document.copy_plain"],
+    ["canExport", "document.export_markdown"],
+    ["canMakeMain", "side_frame.make_main"],
+    ["canSwap", "side_frame.swap"],
+  ]) {
+    const listed = studio.studioCommands([], { ...EVERYTHING, [need]: false });
+    assert.ok(!listed.some((command) => command.code === code), code);
+  }
+});
+
+test("a dimmed command says which of the two reasons applies", () => {
+  const block = (
+    code,
+    readOnlyVault,
+    paneEditable,
+    focusEditable = paneEditable,
+  ) =>
+    commands.writeBlock(
+      commands.COMMANDS.find((command) => command.code === code),
+      { readOnlyVault, paneEditable, focusEditable },
+    );
+  assert.equal(block("toolbar.bold", false, true), null);
+  assert.equal(block("toolbar.bold", false, false), "view_only");
+  assert.equal(block("toolbar.bold", true, false), "read_only");
+  // Focus ở khung chỉ xem mà tab có khung đang sửa: định dạng theo khung đang sửa, Tìm và thay theo focus.
+  assert.equal(block("toolbar.bold", false, true, false), null);
+  assert.equal(block("more.find_replace", false, true, false), "view_only");
+  assert.equal(block("document.rename", false, false), null);
+  assert.equal(block("document.rename", true, false), "read_only");
+  assert.equal(block("tab.rename", true, false), null);
+  assert.equal(block("layout.two_columns", true, false), null);
+});
+
+// Kho giả: một Truyện, một Quyển; mỗi trang bản thảo tối đa hai mục.
+function library(more = {}) {
+  const drafts = {
+    null: ["n1", "n2", "n3"],
+    v1: ["q1"],
+  };
+  return {
+    libDocPlaceGet: ({ context_id, doc_id }) =>
+      doc_id === "gone"
+        ? Promise.reject({
+            code: "notfound.object",
+            retry: false,
+            fields: null,
+            detail: "",
+          })
+        : Promise.resolve({
+            kind: "chapter",
+            story_id: context_id === "ctx" ? "s1" : "s2",
+            story_title: context_id === "ctx" ? "Bến" : "Truyện khác",
+            volume_id: null,
+            volume_title: null,
+            chapter_id: `c-${doc_id}`,
+            title: `Tên ${doc_id}`,
+          }),
+    libStoryGet: () =>
+      Promise.resolve({ volumes: [{ volume_id: "v1", title: "Quyển 1" }] }),
+    libChapterList: () =>
+      Promise.resolve({
+        chapters: [
+          {
+            chapter_id: "c1",
+            volume_id: "v1",
+            title: "Bến cũ",
+            chapter_no: 1,
+            doc_id: "d1",
+          },
+          {
+            chapter_id: "c2",
+            volume_id: null,
+            title: "",
+            chapter_no: null,
+            doc_id: "d2",
+          },
+          {
+            chapter_id: "c3",
+            volume_id: null,
+            title: "Chưa có bài",
+            chapter_no: 2,
+            doc_id: null,
+          },
+        ],
+      }),
+    libDraftList: ({ volume_id, offset }) => {
+      const all = drafts[volume_id];
+      return Promise.resolve({
+        total: all.length,
+        drafts: all.slice(offset, offset + 2).map((id) => ({
+          doc_id: id,
+          title: "",
+          first_line: `Đầu ${id}`,
+          updated_utc_ms: 0,
+        })),
+      });
+    },
+    edResumeGet: () =>
+      Promise.resolve({
+        point: { target: { context_id: "other", doc_id: "x" } },
+        recent: ["d1", "gone", "q1"].map((doc_id, index) => ({
+          target: { context_id: "ctx", doc_id },
+          last_opened_utc_ms: 100 - index,
+          open_count: 1,
+        })),
+      }),
+    ...more,
+  };
+}
+const MAIN = { context_id: "ctx", doc_id: "d1" };
+const failing = () =>
+  Promise.reject({ code: "db.busy", retry: true, fields: null, detail: "" });
+
+test("quick open reads the chapters and every page of drafts in and out of volumes", async () => {
+  const read = await live.loadQuickSource(library(), MAIN);
+  assert.equal(read.error, null);
+  assert.deepEqual(
+    read.chapters.map(({ id, chapter_no, title, volume_title }) => [
+      id,
+      chapter_no,
+      title,
+      volume_title,
+    ]),
+    [
+      ["c1", 1, "Bến cũ", "Quyển 1"],
+      ["c2", null, "Chương chưa đặt tên", "Ngoài Quyển"],
+    ],
+  );
+  assert.deepEqual(
+    read.docs.map(({ id, title }) => [id, title]),
+    ["n1", "n2", "n3", "q1"].map((id) => [id, `Đầu ${id}`]),
+  );
+  // Điểm ở Truyện khác chỉ có tên; Doc đã mất bị bỏ mà không thành lỗi.
+  assert.equal(read.resume.target.title, "Tên x");
+  assert.equal(read.resume.target.chapter_no, null);
+  assert.deepEqual(
+    read.recent.map(({ row }) => row.id),
+    ["c1", "q1"],
+  );
+});
+
+test("one failing list keeps the others and reports its error", async () => {
+  const noChapters = await live.loadQuickSource(
+    library({ libChapterList: failing }),
+    MAIN,
+  );
+  assert.equal(noChapters.error.code, "db.busy");
+  assert.equal(noChapters.docs.length, 4);
+  assert.ok(noChapters.resume);
+  const noResume = await live.loadQuickSource(
+    library({ edResumeGet: failing }),
+    MAIN,
+  );
+  assert.equal(noResume.error.code, "db.busy");
+  assert.equal(noResume.chapters.length, 2);
+  assert.equal(noResume.resume, null);
+});
+
+test("recent documents and commands mix by last use, eight at most", () => {
+  const rows = Array.from({ length: 7 }, (_, index) => ({
+    row: { kind: "doc", id: `d${index}` },
+    at: 10 * (index + 1),
+  }));
+  live.rememberCommand("layout.one", 45);
+  live.rememberCommand("tab.close", 100);
+  const labeled = ["layout.one", "tab.close", "tab.rename"].map((code) => ({
+    kind: "command",
+    command: { code },
+  }));
+  const latest = live.latestFirst([...rows, ...live.recentCommands(labeled)]);
+  assert.deepEqual(
+    latest.map((row) => row.command?.code ?? row.id),
+    ["tab.close", "d6", "d5", "d4", "layout.one", "d3", "d2", "d1"],
+  );
 });

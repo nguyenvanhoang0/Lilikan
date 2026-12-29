@@ -171,6 +171,22 @@ pub fn update_scene_type(
     })
 }
 
+/// Timeline duy nhất của Truyện, cùng cách chọn với `ensure_timeline`.
+pub(super) fn find_story_timeline(
+    conn: &Connection,
+    context_id: ContextId,
+) -> Result<Option<Timeline>, AppError> {
+    Ok(conn
+        .query_row(
+            "SELECT timeline_id, timeline_kind, name FROM tl_timelines
+             WHERE context_id = ?1 AND timeline_kind = 'story'
+             ORDER BY timeline_id LIMIT 1",
+            [context_id.to_bytes()],
+            |row| timeline_at(row, context_id),
+        )
+        .optional()?)
+}
+
 pub(super) fn read_timeline_row(conn: &Connection, key: TimelineKey) -> Result<Timeline, AppError> {
     conn.query_row(
         "SELECT timeline_id, timeline_kind, name FROM tl_timelines

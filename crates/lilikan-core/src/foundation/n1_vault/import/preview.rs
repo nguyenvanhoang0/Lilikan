@@ -79,51 +79,79 @@ pub(super) fn compare(
             }
         }
         let child_groups = child_groups.finish();
-        let mut copy_restrictions = Vec::new();
-        if !modules.is_empty()
-            || package
-                .records
+        package.records.retain(|record| !record.is_null());
+        let source = ImportRows {
+            core: &package.records,
+            modules: &modules,
+        };
+        let mut probe = CompareRows::default();
+        let accepted = accepted_heads(db, package.manifest.package_id, manifest_digest)?;
+        let mut plan = Reconciliation::inspect(
+            db,
+            source,
+            &BTreeMap::new(),
+            &mut probe,
+            &accepted,
+            restore,
+            &|id, _| id,
+        )?;
+        matches.retain(|item| !plan.unfinished_object(item.id));
+        let copy_restrictions = plan.copy_restrictions(db, source)?;
+        let mut settled_modules = BTreeMap::new();
+        let mut blocked_children = BTreeSet::new();
+        let mut settled_groups = BTreeMap::new();
+        plan.compare_modules(
+            db,
+            source,
+            restore,
+            |_, _| false,
+            Some(&mut settled_modules),
+        )?;
+        let groups = plan.compare_child_groups(
+            db,
+            &mut probe,
+            source,
+            restore,
+            |_| None,
+            Some((&mut settled_groups, &mut blocked_children)),
+        )?;
+        for item in &mut matches {
+            if item.local_state == Some(ImportLocalState::Present)
+                && plan.module_comparison(item.id) == Some(super::ImportComparison::Different)
+            {
+                item.can_reuse = false;
+                item.conflict = Some(parents::module_conflict(item.id));
+                item.settled_by_keeping = settled_modules.remove(&item.id).unwrap_or_default();
+                continue;
+            }
+            let Some((&parent, &same)) = groups
                 .iter()
-                .any(|row| row["kind"] == "archive_op_item" && row["item_role"] == "child")
-        {
-            package.records.retain(|record| !record.is_null());
-            let source = ImportRows {
-                core: &package.records,
-                modules: &modules,
+                .find(|((kind, id), _)| *kind == item.kind.as_str() && *id == item.id)
+            else {
+                continue;
             };
-            let mut probe = CompareRows::default();
-            let accepted = accepted_heads(db, package.manifest.package_id, manifest_digest)?;
-            let mut plan = Reconciliation::inspect(
-                db,
-                source,
-                &BTreeMap::new(),
-                &mut probe,
-                &accepted,
-                restore,
-                &|id, _| id,
-            )?;
-            copy_restrictions = plan.copy_restrictions(db, source)?;
-            plan.compare_modules(db, source, restore, |_, _| false)?;
-            let groups = plan.compare_child_groups(db, &mut probe, source, restore, |_| None)?;
-            for item in &mut matches {
-                if item.local_state == Some(ImportLocalState::Present)
-                    && plan.module_comparison(item.id) == Some(super::ImportComparison::Different)
-                {
-                    item.can_reuse = false;
-                    item.conflict = Some(parents::module_conflict(item.id));
-                    continue;
-                }
-                let Some((&parent, &same)) = groups.get_key_value(&(item.kind.as_str(), item.id))
-                else {
-                    continue;
-                };
-                if !same {
-                    item.can_reuse = false;
-                    item.conflict = Some(child_conflict(parent));
-                }
+            if !same {
+                item.can_reuse = false;
+                item.conflict = Some(child_conflict(parent));
+                item.settled_by_keeping = settled_groups.remove(&parent).unwrap_or_default();
             }
         }
+
+        let summary = super::items::PreviewRows {
+            rows: source,
+            scope: package.manifest.scope,
+            matches: &matches,
+            restrictions: &copy_restrictions,
+            conflicts: &conflicts,
+            blocked_children,
+        }
+        .summarize(db, &plan, &mut probe, restore)?;
         Ok(ImportPreview {
+            story_title: summary.story_title,
+            package_utc_ms: package.manifest.created_utc_ms,
+            new_count: summary.new_count,
+            same_count: summary.same_count,
+            items: summary.items,
             copy_restrictions,
             conflicts,
             scope: package.manifest.scope,
@@ -248,6 +276,7 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
                     }),
                     using_stories: Vec::new(),
                     local_state: Some(ImportLocalState::Present),
+                    settled_by_keeping: Vec::new(),
                 });
             }
         } else if namespace(kind, &ledger_kinds) == OBJECTS {
@@ -267,6 +296,7 @@ fn matches(db: &Connection, records: &[Value]) -> Result<Vec<ImportMatch>, AppEr
                 conflict: None,
                 using_stories,
                 local_state: local.import_state(),
+                settled_by_keeping: Vec::new(),
             });
         }
     }

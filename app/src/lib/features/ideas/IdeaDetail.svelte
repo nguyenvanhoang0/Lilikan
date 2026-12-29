@@ -4,12 +4,10 @@
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
   import Button from "../../ui/basic/Button.svelte";
-  import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import type { DetailActions } from "./actions";
   import AttachDialog from "./AttachDialog.svelte";
   import {
-    USE_CODES,
     type AttachTarget,
     type Idea,
     type IdeaScope,
@@ -17,8 +15,9 @@
     type ScopedTag,
     type UseCode,
   } from "./ideas";
-  import { lifecycleLabel, scopeLabel, tagLine, useLabel } from "./labels";
+  import { lifecycleLabel, scopeLabel, tagLine } from "./labels";
   import TagNameDialog from "./TagNameDialog.svelte";
+  import UseList from "./UseList.svelte";
 
   interface Props extends DetailActions {
     idea: Idea;
@@ -67,14 +66,6 @@
     ),
   );
   const suggested = $derived(postponed ? undefined : idea.suggested_name);
-  const useOptions = $derived(
-    USE_CODES.map((value) => ({
-      value,
-      label: useLabel(value),
-      disabled: !writable,
-    })),
-  );
-
   // Cột đứng sau cả danh sách trong thứ tự Tab nên phải nhận focus khi mở.
   onMount(() => heading?.focus());
 
@@ -96,9 +87,8 @@
     else onlinktag(idea.id, itemId, true);
   }
 
-  function createTag(name: string): boolean {
+  function createTag(name: string): undefined {
     onlinktag(idea.id, oncreatetag(idea.scope_id, name).id, true);
-    return true;
   }
 
   function unlinkTag(tagId: string): void {
@@ -106,20 +96,19 @@
     void focusAfter(tagsHeading);
   }
 
-  function attach(target: AttachTarget): void {
+  function attach(target: AttachTarget): () => void {
     const ideaId = idea.id;
     const useId = onattach(ideaId, target);
-    if (useId === null) {
-      // Không có Hoàn tác: nó sẽ gỡ mất nơi dùng đã gắn từ trước.
-      showToast({
-        message: t("ideas.attach.exists", { target: target.label }),
-      });
-      return;
-    }
-    showToast({
-      message: t("ideas.attach.done", { target: target.label }),
-      onundo: () => ondetach(ideaId, useId),
-    });
+    return () =>
+      showToast(
+        useId === null
+          ? // Không có Hoàn tác: nó sẽ gỡ mất nơi dùng đã gắn từ trước.
+            { message: t("ideas.attach.exists", { target: target.label }) }
+          : {
+              message: t("ideas.attach.done", { target: target.label }),
+              onundo: () => ondetach(ideaId, useId),
+            },
+      );
   }
 
   async function detach(use: IdeaUse): Promise<void> {
@@ -243,70 +232,14 @@
     </div>
   {/if}
 
-  <h3 class="group" tabindex="-1" bind:this={usesHeading}>
-    {t("ideas.detail.uses")}
-    {#if idea.uses.length > 0}
-      <small>
-        {t("ideas.detail.use_count", { count: idea.uses.length })}
-      </small>
-    {/if}
-  </h3>
-  {#if idea.uses.length === 0}
-    <p class="note">{t("ideas.detail.no_use")}</p>
-  {:else}
-    <ul class="uses">
-      {#each idea.uses as use (use.use_id)}
-        {@const missing = use.target_presence === "missing"}
-        <li data-use={use.use_id}>
-          <div class="use">
-            {#if missing}
-              <span class="target">{use.target_label}</span>
-            {:else}
-              <button
-                type="button"
-                class="target link"
-                onclick={() => onopenuse(use)}
-              >
-                {use.target_label}
-              </button>
-            {/if}
-            {#if use.target_presence !== "active"}
-              <span class="note">
-                {t(`ideas.detail.use_${use.target_presence}`)}
-              </span>
-            {/if}
-            <SegmentedControl
-              label={t("ideas.detail.use_state", { target: use.target_label })}
-              options={useOptions}
-              value={use.use_code}
-              onchange={(code: UseCode) => onuse(idea.id, use.use_id, code)}
-            />
-          </div>
-          <MenuButton
-            label={t("ideas.detail.use_menu", { target: use.target_label })}
-            items={[
-              ...(missing
-                ? []
-                : [{ id: "open", label: t("ideas.detail.use_open") }]),
-              {
-                id: "detach",
-                label: t("ideas.detail.use_detach"),
-                danger: true,
-                disabled: !writable,
-                separatorBefore: !missing,
-              },
-            ]}
-            onselect={(item: string) =>
-              item === "open" ? onopenuse(use) : detach(use)}
-          >
-            <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 12h.01M12 12h.01M18 12h.01" />
-            </svg>
-          </MenuButton>
-        </li>
-      {/each}
-    </ul>
-  {/if}
+  <UseList
+    uses={idea.uses}
+    {writable}
+    bind:heading={usesHeading}
+    onuse={(use: IdeaUse, code: UseCode) => onuse(idea.id, use.use_id, code)}
+    onopen={onopenuse}
+    ondetach={detach}
+  />
   <div class="foot">
     <Button
       variant="primary"
@@ -326,7 +259,9 @@
 <AttachDialog
   bind:open={attaching}
   title={idea.title}
-  {targets}
+  stories={[{ id: idea.scope_id, label: scopeLabel(scopes, idea.scope_id) }]}
+  attached={idea.uses}
+  load={() => Promise.resolve(targets)}
   onsubmit={attach}
 />
 <TagNameDialog
@@ -335,7 +270,6 @@
     scope: scopeLabel(scopes, idea.scope_id),
   })}
   submitLabel={t("ideas.tag_name.create")}
-  scope={scopeLabel(scopes, idea.scope_id)}
   onsubmit={createTag}
 />
 
@@ -343,7 +277,7 @@
   /* 360 px theo đặc tả của A26; cột đứng yên khi cuộn danh sách. */
   aside {
     position: sticky;
-    inset-block-start: calc(var(--frame-height) + var(--space-2));
+    inset-block-start: var(--space-2);
     display: flex;
     flex: none;
     flex-direction: column;
@@ -400,7 +334,6 @@
   h2:focus-visible,
   h3:focus-visible,
   textarea:focus-visible,
-  .link:focus-visible,
   .tags button:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--border-width);
@@ -481,51 +414,6 @@
     cursor: pointer;
   }
 
-  .uses {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-  }
-
-  .uses li {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-1);
-    padding: var(--space-2);
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-control);
-    background: var(--color-paper);
-  }
-
-  .use {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-1);
-    min-inline-size: 0;
-  }
-
-  .target {
-    font-size: var(--font-size-secondary);
-    font-weight: var(--font-weight-strong);
-    line-height: var(--line-height-secondary);
-  }
-
-  .link {
-    min-block-size: var(--space-5);
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--color-accent);
-    font-family: inherit;
-    text-align: start;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    cursor: pointer;
-  }
-
-  .dots,
   .plus {
     display: block;
     inline-size: var(--space-4);
@@ -533,13 +421,6 @@
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
-  }
-
-  .dots {
-    stroke-width: 2.4;
-  }
-
-  .plus {
     stroke-width: 1.7;
   }
 

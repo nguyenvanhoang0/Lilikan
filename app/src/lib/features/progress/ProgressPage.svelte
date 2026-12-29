@@ -2,7 +2,7 @@
      và hàm gửi qua props. Việc ghi hiện ngay với dấu «Đang ghi» và chỉ gửi khi thông báo có Hoàn tác đóng lại, vì
      lõi chỉ ghi thêm lần đăng. -->
 <script lang="ts">
-  import { flushSync, onDestroy, untrack } from "svelte";
+  import { type Snippet, flushSync, onDestroy, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import {
     dismissToast,
@@ -22,6 +22,7 @@
   import { chapterName, languageName, recordLabel } from "./labels";
   import {
     ALL,
+    canConfirm,
     applyAction,
     chapterMatches,
     chapterOfAction,
@@ -58,20 +59,29 @@
   };
 
   interface Props {
+    warning?: Snippet;
+    blocked?: boolean;
+    onadd?: () => void;
     data: ProgressData;
     situation: ViewState;
     initialFilter?: ProgressFilter;
     // Gửi một việc ghi; xong khi `data` đã có việc đó.
-    onsend: (action: ProgressAction) => Promise<void>;
+    // Chụp yêu cầu trước khoảng Hoàn tác. Màn mẫu chỉ cần onsend.
+    capture?: (action: ProgressAction) => () => Promise<void>;
+    onsend?: (action: ProgressAction) => Promise<void>;
     onretry: () => void;
     // Về trang Truyện.
     onstory: () => void;
   }
 
   let {
+    warning,
+    blocked = false,
+    onadd,
     data,
     situation,
     initialFilter = NO_FILTER,
+    capture,
     onsend,
     onretry,
     onstory,
@@ -100,7 +110,11 @@
     situation !== "loading" && situation !== "busy" && situation !== "locked",
   );
   const canRecord = $derived(
-    listed && !readOnly && view.chapters.length > 0 && view.targets.length > 0,
+    listed &&
+      !blocked &&
+      !readOnly &&
+      view.chapters.length > 0 &&
+      view.targets.length > 0,
   );
 
   const volumeOptions = $derived([
@@ -176,7 +190,9 @@
           filter.target,
         );
         const label = shownStage(stage, view.enabled_stages);
-        const newest = chapter.revisions.at(-1)?.revision_id ?? null;
+        const newest =
+          chapter.revisions.findLast((r) => r.pickable !== false)
+            ?.revision_id ?? null;
         const number = versionNo(
           chapter,
           live
@@ -232,7 +248,11 @@
             volume: volumeName(chapter),
             where: languageName(view.language_tag),
           }),
-          label: label ? t(`progress.stage.${label}`) : null,
+          label: label
+            ? t(`progress.stage.${label}`)
+            : data.connected
+              ? t("progress.no_stage")
+              : null,
           tone: label === "published" || label === "ready" ? "accent" : "plain",
           pending: waiting.has(chapter.chapter_id),
           action: t("progress.open"),
@@ -254,7 +274,10 @@
                 {
                   id: "confirm",
                   label: t("progress.confirm_command"),
-                  disabled: !canRecord || newest === null,
+                  disabled:
+                    !canRecord ||
+                    newest === null ||
+                    !canConfirm(view, chapter.chapter_id, newest),
                 },
                 {
                   id: "revoke",
@@ -315,9 +338,27 @@
                 target,
                 language: languageName(view.language_tag),
               }),
+              ...(data.connected &&
+              !view.targets.some(
+                (t) => t.target_id === ready.target_id && t.is_default,
+              )
+                ? [
+                    t("progress.default_only", {
+                      name: view.targets.find((t) => t.is_default)?.name ?? "",
+                    }),
+                  ]
+                : []),
             ],
             ...(publishing
-              ? { action: t("progress.record_command"), disabled: !canRecord }
+              ? {
+                  action: t("progress.record_command"),
+                  disabled:
+                    !canRecord ||
+                    (data.connected === true &&
+                      !view.targets.some(
+                        (t) => t.is_default && t.target_id === ready.target_id,
+                      )),
+                }
               : {}),
           },
           opens: {
@@ -406,7 +447,10 @@
             : t("progress.open_record"),
       actionDisabled:
         unbound &&
-        (!canRecord || !publishing || chapter.revisions.length === 0),
+        (!canRecord ||
+          !publishing ||
+          record.language_tag !== data.language_tag ||
+          !chapter.revisions.some((r) => r.pickable !== false)),
       detail: unbound
         ? null
         : {
@@ -464,7 +508,8 @@
   // Hiện ngay, gửi khi thông báo đóng. Thông báo sau thay thông báo trước nên việc trước tự gửi đi, đúng thứ tự.
   function write(action: ProgressAction): void {
     // Giữ hàm gửi lúc ghi: thông báo có thể đóng sau khi màn đã gỡ.
-    const send = onsend;
+    const fallback = onsend;
+    const send = capture?.(action) ?? (() => fallback!(action));
     const drop = () => {
       pending = pending.filter((item) => item !== action);
     };
@@ -485,7 +530,7 @@
         if (!opener?.isConnected) heading?.focus();
       },
       onclose: () => {
-        if (!undone) void send(action).finally(drop);
+        if (!undone) void send().finally(drop);
       },
     });
   }
@@ -501,7 +546,7 @@
     return doc.activeElement;
   }
 
-  function flush(): void {
+  export function flush(): void {
     if (toast) dismissToast(toast);
   }
 
@@ -634,7 +679,7 @@
         label={t("progress.to_story", { story: data.story_title })}
         onclick={onstory}
       />
-      {#if publishing}
+      {#if publishing && (!onadd || data.targets.length)}
         <Button
           label={t("progress.record_command")}
           variant="primary"
@@ -655,6 +700,17 @@
   >
     {#snippet panel()}
       <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
+      {@render warning?.()}
+      {#if publishing && onadd && !data.targets.length}
+        <div class="off empty-target" role="status">
+          <span>{t("progress.no_target")}</span>
+          <Button
+            label={t("progress.add_target")}
+            disabled={readOnly || blocked}
+            onclick={onadd}
+          />
+        </div>
+      {/if}
       {#if situation === "off"}
         <div class="off" role="status">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -750,6 +806,14 @@
     line-height: var(--line-height-secondary);
   }
 
+  .empty-target {
+    padding: calc(var(--space-2) + var(--space-1) / 2)
+      calc(var(--space-3) + var(--space-1) / 2);
+    background: var(--color-paper);
+  }
+  .empty-target span {
+    flex: 1;
+  }
   .off svg {
     flex: none;
     inline-size: var(--space-4);

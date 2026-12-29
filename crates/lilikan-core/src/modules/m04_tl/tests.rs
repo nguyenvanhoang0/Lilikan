@@ -3,8 +3,11 @@ use uuid::Uuid;
 
 mod anchor_save;
 mod arc_archive;
+mod arc_save;
+mod chapter_scenes;
 mod parts;
 mod reader;
+mod scene_change;
 mod volume_lifecycle;
 
 use super::*;
@@ -1152,4 +1155,113 @@ fn review_r2_restore_checks_saved_placement() {
     restore_scene(&fixture.vault, fixture.context, scene, op, NOW).unwrap();
     restore_scene(&fixture.vault, fixture.context, scene, op, NOW).unwrap();
     assert_eq!(fixture.view(key), before);
+}
+
+// Nghiệm thu P-E01: đo câu SQL thực chạy trong cùng giao dịch.
+#[test]
+fn timeline_shelf_query_count() {
+    use rusqlite::trace::TraceEventCodes;
+    use std::cell::Cell;
+    thread_local! {static COUNT:Cell<usize>=const { Cell::new(0) };}
+    let f = Fixture::new();
+    let measure = |size| {
+        f.vault
+            .read(DbFile::Workspace, |conn| {
+                COUNT.set(0);
+                conn.trace_v2(
+                    TraceEventCodes::SQLITE_TRACE_STMT,
+                    Some(|_| COUNT.set(COUNT.get() + 1)),
+                );
+                let shelf = commands::read_shelf(conn)?;
+                conn.trace_v2(TraceEventCodes::empty(), None);
+                assert_eq!(shelf.stories.len(), size);
+                Ok(COUNT.get())
+            })
+            .unwrap()
+    };
+    for _ in 1..5 {
+        create_story(&f.vault);
+    }
+    let small = measure(5);
+    assert!(small > 0);
+    for _ in 5..500 {
+        create_story(&f.vault);
+    }
+    assert_eq!(small, measure(500));
+}
+
+// Nghiệm thu P-E01: cảnh không gắn ID, đã viết, cắt, Truyện lưu trữ.
+#[test]
+fn timeline_shelf_filters() {
+    let f = Fixture::new();
+    let key = f.timeline();
+    let a = f.scene(key, "Một");
+    let b = f.scene(key, "Hai");
+    let list =
+        || commands::tl_timeline_all_list(&f.vault, commands::TlTimelineAllListReq {}).unwrap();
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE tl_scenes SET timeline_id=NULL,planning_code='written' WHERE scene_id=?1",
+                [a.as_bytes()],
+            )?;
+            tx.execute(
+                "UPDATE tl_scenes SET planning_code='cut' WHERE scene_id=?1",
+                [b.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(list().timelines[0].scene_count, 1);
+
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO archive_ops(op_id,op_kind,root_object_id,requested_utc_ms)
+                 VALUES(?1,'archive',?1,1)",
+                [f.story.to_bytes()],
+            )?;
+            tx.execute(
+                "UPDATE objects SET lifecycle='archived', archive_op_id=?1 WHERE object_id=?1",
+                [f.story.to_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let shelf = list();
+    assert!(shelf.timelines.is_empty() && shelf.stories.is_empty());
+}
+
+// Nghiệm thu P-E01: đóng mở kho, cùng ý định độc lập chỉ tạo một dòng.
+#[test]
+fn timeline_shelf_reopens() {
+    let Fixture {
+        vault, _directory, ..
+    } = Fixture::new();
+    let (library, context) = vault
+        .read(DbFile::Workspace, |conn| {
+            Ok(conn.query_row(
+                "SELECT scope_id, context_id FROM contexts WHERE context_kind='library'",
+                [],
+                |r| {
+                    Ok((
+                        LibraryId::from_bytes(r.get(0)?),
+                        ContextId::from_bytes(r.get(1)?),
+                    ))
+                },
+            )?)
+        })
+        .unwrap();
+    enable(&vault, ScopeTarget::Library(library));
+    let op = OpId::new();
+    for _ in 0..2 {
+        create_timeline(&vault, context, op, "Sông").unwrap();
+    }
+    drop(vault);
+    let vault = Vault::open(&_directory.0).unwrap();
+    let data = commands::tl_timeline_all_list(&vault, commands::TlTimelineAllListReq {}).unwrap();
+    assert!(data.enabled);
+    assert_eq!(data.timelines.len(), 1);
+    assert_eq!(data.timelines[0].name, "Sông");
+    assert_eq!(data.timelines[0].scene_count, 0);
 }

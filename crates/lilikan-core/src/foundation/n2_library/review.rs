@@ -5,6 +5,7 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::common::{UtcMs, error::AppError, id::ContextId};
+use std::collections::HashMap;
 
 /// Ghi hoặc mở lại việc gắn neo cảnh của M4, giữ một ID việc cho mỗi neo.
 /// Trả lỗi ghi cho giao dịch bên gọi quay lui.
@@ -223,6 +224,273 @@ pub(in crate::foundation) fn resolve_shared_ref_missing(
            AND state = 'open'
            AND json_extract(payload, '$.object_id') = ?1",
         params![object_id.to_string(), now],
+    )?;
+    Ok(())
+}
+
+/// Một việc M7 giữ ID suốt các lần mở lại. Chỉ lượt dời được tạo việc mới.
+pub(crate) struct ShiftReview<'a> {
+    pub scope: Uuid,
+    pub context: ContextId,
+    pub profile: Uuid,
+    pub attribute: &'a str,
+    pub fact: Uuid,
+}
+
+impl ShiftReview<'_> {
+    /// Đồng bộ trong giao dịch của bên gọi. Giữ bỏ qua nếu lý do chưa đổi.
+    pub(crate) fn sync(
+        &self,
+        tx: &Transaction,
+        reason: Option<&str>,
+        now: UtcMs,
+        shift: bool,
+    ) -> Result<(), AppError> {
+        let key = format!("shift:{}", self.fact);
+        let Some(reason) = reason else {
+            tx.execute(
+                "UPDATE review_queue SET state='done',resolved_utc_ms=?
+                 WHERE source_part='m07_moc' AND dedupe_key=? AND state IN ('open','dismissed')",
+                params![now, key],
+            )?;
+            return Ok(());
+        };
+        let payload = json!({"fact_id":self.fact,"attribute_code":self.attribute,"reason":reason})
+            .to_string();
+        let changed = tx.execute(
+            "UPDATE review_queue SET state='open',resolved_utc_ms=NULL,payload=?,target_id=?
+            WHERE source_part='m07_moc' AND dedupe_key=? AND (state IN ('open','dismissed') OR ?)
+            AND NOT (state='dismissed' AND json_extract(payload,'$.reason') IS ?)",
+            params![payload, self.profile.as_bytes(), key, shift, reason],
+        )?;
+        if shift && changed == 0 {
+            tx.execute(
+                "INSERT INTO review_queue(item_id,scope_id,context_id,source_part,
+                    item_kind,dedupe_key,target_id,target_kind,payload,created_utc_ms)
+                SELECT ?,?,?,'m07_moc','moc_shift_impact',?,?,'wiki_profile',?,?
+                WHERE NOT EXISTS(SELECT 1 FROM review_queue WHERE source_part='m07_moc' AND dedupe_key=?)",
+                params![
+                    Uuid::new_v4().as_bytes(),self.scope.as_bytes(),self.context.to_bytes(),
+                    key,self.profile.as_bytes(),payload,now,key
+                ],
+            )?;
+        }
+        Ok(())
+    }
+}
+
+/// Trả ID để hoàn tác đúng việc đã chuyển, kể cả khi tác giả đã đóng.
+pub(crate) fn move_shift_review(
+    tx: &Transaction,
+    fact: Uuid,
+    from: Uuid,
+    to: Uuid,
+) -> Result<Option<Uuid>, AppError> {
+    use rusqlite::OptionalExtension;
+    Ok(tx
+        .query_row(
+            "UPDATE review_queue SET target_id=?
+         WHERE source_part='m07_moc' AND dedupe_key=? AND target_id=?
+           AND state IN ('open','dismissed') RETURNING item_id",
+            params![to.as_bytes(), format!("shift:{fact}"), from.as_bytes()],
+            |r| r.get(0).map(Uuid::from_bytes),
+        )
+        .optional()?)
+}
+pub(crate) fn restore_shift_review(
+    tx: &Transaction,
+    item: Uuid,
+    profile: Uuid,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE review_queue SET target_id=? WHERE item_id=? AND source_part='m07_moc'",
+        params![profile.as_bytes(), item.as_bytes()],
+    )?;
+    Ok(())
+}
+
+/// Đóng việc gắn lại sau khi M4 đã kiểm hết các Phần chung neo trong lô.
+/// Giữ ID và lịch sử. Lỗi ghi trả về giao dịch nhập để quay lui.
+pub(crate) fn close_anchor_relink(
+    tx: &Transaction<'_>,
+    anchor: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE review_queue SET state='done',resolved_utc_ms=?2,payload=NULL WHERE source_part='m04_tl'
+         AND item_kind='anchor_relink' AND dedupe_key=?1 AND state='open'",
+        params![format!("anchor:{anchor}"), now],
+    )?;
+    Ok(())
+}
+
+/// Giữ một việc mở cho neo, chỉ đổi đích và căn cứ sau khi M4 hòa giải
+/// toàn bộ Phần. Trả lỗi ghi để giao dịch nhập quay lui.
+pub(crate) fn retain_anchor_relink(
+    tx: &Transaction<'_>,
+    anchor: Uuid,
+    scene: Uuid,
+    parts: &serde_json::Value,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE review_queue SET target_id=?2,payload=?3
+         WHERE source_part='m04_tl' AND item_kind='anchor_relink' AND dedupe_key=?1 AND state='open'",
+        params![
+            format!("anchor:{anchor}"),
+            scene.as_bytes(),
+            parts.to_string()
+        ],
+    )?;
+    Ok(())
+}
+
+/// Đồng bộ một việc của M6 trong giao dịch đã đổi lượt. Chỉ N2 ghi hàng đợi.
+pub(crate) struct TurnReview<'a> {
+    pub scope: Uuid,
+    pub context: ContextId,
+    pub proposition: Uuid,
+    pub turn: Uuid,
+    pub code: &'a str,
+    pub visible: bool,
+    pub enabled: bool,
+}
+
+/// Giữ ID qua các lần mở. Bỏ qua có hiệu lực đến khi mã đổi, kể cả qua none.
+pub(crate) fn sync_turn_review(
+    tx: &Transaction<'_>,
+    item: TurnReview<'_>,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let key = format!("turn:{}", item.turn);
+    let close = !item.visible || item.code == "none";
+    // Khi M6 tắt, việc mở vẫn phải mang đúng lý do để lần bỏ qua sau đó
+    // chỉ có hiệu lực với mã hiện tại. Không tạo hay mở lại việc.
+    if !item.enabled && !close {
+        tx.prepare_cached(
+            "UPDATE review_queue SET payload=json_set(payload,'$.orphan_code',?2)
+             WHERE source_part='m06_prop' AND item_kind='turn_orphaned' AND dedupe_key=?1
+               AND state='open' AND json_extract(payload,'$.orphan_code') IS NOT ?2",
+        )?
+        .execute(params![&key, item.code])?;
+    }
+    if close || !item.enabled {
+        tx.prepare_cached(
+            "UPDATE review_queue SET state='done', resolved_utc_ms=?2
+             WHERE source_part='m06_prop' AND item_kind='turn_orphaned' AND dedupe_key=?1
+             AND ((state='open' AND ?3)
+                  OR (state='dismissed' AND json_extract(payload,'$.orphan_code') IS NOT ?4))",
+        )?
+        .execute(params![key, now, close, item.code])?;
+        return Ok(());
+    }
+    let payload = json!({"turn_id": item.turn, "orphan_code": item.code});
+    tx.prepare_cached(
+        "INSERT INTO review_queue(item_id, scope_id, context_id, source_part, item_kind,
+                                  dedupe_key, target_id, target_kind, payload, created_utc_ms)
+         VALUES(?1, ?2, ?3, 'm06_prop', 'turn_orphaned', ?4, ?5, 'prop_proposition', ?6, ?7)
+         ON CONFLICT(source_part,dedupe_key) DO UPDATE
+         SET state='open', resolved_utc_ms=NULL, payload=excluded.payload
+         WHERE review_queue.state='done'
+            OR json_extract(review_queue.payload,'$.orphan_code') IS NOT ?8",
+    )?
+    .execute(params![
+        Uuid::new_v4().as_bytes(),
+        item.scope.as_bytes(),
+        item.context.to_bytes(),
+        key,
+        item.proposition.as_bytes(),
+        payload.to_string(),
+        now,
+        item.code
+    ])?;
+    Ok(())
+}
+
+/// Phần giờ còn thiếu của một cảnh có vị trí trong mạch kể. `missing` là `start` hoặc `end`,
+/// trống khi cảnh đủ giờ hoặc chưa cần giờ.
+pub(crate) struct SceneTimeReview {
+    pub scene: Uuid,
+    pub missing: Option<&'static str>,
+}
+
+/// Đồng bộ mọi việc thiếu giờ của một ngữ cảnh theo khuôn `sync_turn_review`, chỉ ghi hàng thật
+/// sự đổi. Cảnh vắng trong `reviews` (Lưu trữ, mất vị trí) thì việc mở tự đóng, việc đã bỏ qua
+/// giữ nguyên để lần khôi phục không nhắc lại.
+pub(crate) fn sync_scene_time_reviews(
+    tx: &Transaction<'_>,
+    scope: Uuid,
+    context: ContextId,
+    reviews: &[SceneTimeReview],
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let mut saved = tx
+        .prepare_cached(
+            "SELECT target_id, state, json_extract(payload,'$.missing') FROM review_queue
+             WHERE source_part='m05_cal' AND item_kind='scene_missing_time' AND context_id=?1
+               AND target_id IS NOT NULL",
+        )?
+        .query_map([context.to_bytes()], |r| {
+            Ok((
+                Uuid::from_bytes(r.get(0)?),
+                (r.get::<_, String>(1)?, r.get::<_, Option<String>>(2)?),
+            ))
+        })?
+        .collect::<Result<HashMap<_, _>, _>>()?;
+    let close = |scene: Uuid| {
+        tx.prepare_cached(
+            "UPDATE review_queue SET state='done', resolved_utc_ms=?2
+             WHERE source_part='m05_cal' AND dedupe_key=?1",
+        )?
+        .execute(params![format!("scene:{scene}"), now])
+    };
+    for item in reviews {
+        let old = saved.remove(&item.scene);
+        let Some(missing) = item.missing else {
+            // Đủ giờ thì lần bỏ qua cũng hết hiệu lực, thiếu lại sau này là việc mới.
+            if old.is_some_and(|(state, _)| state == "open" || state == "dismissed") {
+                close(item.scene)?;
+            }
+            continue;
+        };
+        if old.is_some_and(|(state, code)| state != "done" && code.as_deref() == Some(missing)) {
+            continue;
+        }
+        tx.prepare_cached(
+            "INSERT INTO review_queue(item_id, scope_id, context_id, source_part, item_kind,
+                                      dedupe_key, target_id, target_kind, payload, created_utc_ms)
+             VALUES(?1, ?2, ?3, 'm05_cal', 'scene_missing_time', ?4, ?5, 'tl_scene', ?6, ?7)
+             ON CONFLICT(source_part,dedupe_key) DO UPDATE
+             SET state='open', resolved_utc_ms=NULL, payload=excluded.payload",
+        )?
+        .execute(params![
+            Uuid::new_v4().as_bytes(),
+            scope.as_bytes(),
+            context.to_bytes(),
+            format!("scene:{}", item.scene),
+            item.scene.as_bytes(),
+            json!({"missing": missing}).to_string(),
+            now,
+        ])?;
+    }
+    for (scene, (state, _)) in saved {
+        if state == "open" {
+            close(scene)?;
+        }
+    }
+    Ok(())
+}
+
+/// Đóng các việc đang mở khi Lưu trữ mệnh đề, giữ các việc đã bỏ qua.
+pub(crate) fn close_turn_reviews(
+    tx: &Transaction<'_>,
+    ctx: ContextId,
+    id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE review_queue SET state='done', resolved_utc_ms=?3 WHERE source_part='m06_prop'
+ AND item_kind='turn_orphaned' AND context_id=?1 AND target_id=?2 AND state='open'",
+        params![ctx.to_bytes(), id.as_bytes(), now],
     )?;
     Ok(())
 }

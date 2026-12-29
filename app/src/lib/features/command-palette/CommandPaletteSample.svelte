@@ -14,7 +14,7 @@
     viewCommands,
     type PaletteCommand,
   } from "./commands";
-  import { chapterLabel, labelCommand } from "./labels";
+  import { chapterLabel, labelCommand, targetLabel } from "./labels";
   import type { PaletteItem, PaletteMode } from "./palette";
   import { sampleSource } from "./sample";
   import {
@@ -32,16 +32,15 @@
   ];
   const NO_MATCH_QUERY = "đèn kéo quân";
   const OFF_FEATURES = ["tl.lin"];
-  // Màn `page` cần tham số trong tuyến nên không mở trống được. Sổ đăng ký chưa ghi điều này.
-  const NEEDS_PARAMS = ["wiki-profile", "wiki-usage"];
 
   const situation = $derived(viewState(params));
 
   const views = featureViews().filter(
-    ({ id }) =>
+    ({ id, needsParams }) =>
+      id !== "wiki-sample" &&
       id !== "command-palette" &&
       !id.startsWith("demo-") &&
-      !NEEDS_PARAMS.includes(id),
+      !needsParams,
   );
   const commands = $derived(
     availableCommands(
@@ -93,9 +92,7 @@
       case "resume":
         return report(
           t("command_palette.done.resume", {
-            number: item.chapter.chapter_no,
-            version: item.version,
-            paragraph: item.paragraph_no,
+            target: targetLabel(item.target),
           }),
         );
       case "chapter":

@@ -4,9 +4,11 @@
   import { onMount } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
+  import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
@@ -21,19 +23,21 @@
 
   interface Props {
     result: WikiProfileResult;
+    error?: unknown;
     types: readonly WikiTypeEntry[];
     sections: readonly WikiSectionEntry[];
     situation: ViewState;
     profileHref: (id: string) => string;
     onback: () => void;
     // `edit`, `rename`, `merge`, `archive`.
-    oncommand: (command: string) => void;
-    onadd: (group: WikiGroupCode) => void;
+    oncommand?: (command: string) => void;
+    onadd?: (group: WikiGroupCode) => void;
     onretry: () => void;
   }
 
   let {
     result,
+    error,
     types,
     sections,
     situation,
@@ -85,10 +89,24 @@
     return applicableGroups(sections, row.types).map((group) => ({
       code: group.code,
       name: t(`wiki_browse.group.${group.code}`),
-      shown: group.sections.flatMap(({ section_code, name }): ShownSection[] =>
-        [overview, ...contents]
-          .filter((content) => content.section_code === section_code)
-          .map((content) => ({ ...content, name })),
+      shown: group.sections.flatMap(
+        ({ section_code, name }): ShownSection[] => {
+          const content = contents.find(
+            (item) => item.section_code === section_code,
+          );
+          if (section_code === "overview")
+            return [
+              {
+                ...overview,
+                name,
+                fields: [
+                  ...(overview.fields ?? []),
+                  ...(content?.fields ?? []),
+                ],
+              },
+            ];
+          return content ? [{ ...content, name }] : [];
+        },
       ),
     }));
   });
@@ -105,7 +123,7 @@
   }
 
   // Vỏ không đổi chỗ cuộn khi đổi màn: mở từ hàng cuối danh sách thì hồ sơ vẫn phải bắt đầu từ đầu trang.
-  onMount(() => root?.ownerDocument.defaultView?.scrollTo({ top: 0 }));
+  onMount(() => root && pageScroller(root).scrollTo({ top: 0 }));
 </script>
 
 <div class="profile" bind:this={root}>
@@ -118,7 +136,8 @@
     </button>
     <ViewStateNotice state={situation} {onretry} />
   </div>
-  {#if situation === "loading"}
+  {#if error}<ErrorState {error} {onretry} />
+  {:else if situation === "loading"}
     <LoadingState label={t("wiki_browse.loading")} />
   {:else if situation === "off"}
     <EmptyState
@@ -139,23 +158,26 @@
     {/snippet}
     <EmptyState
       title={t("wiki_browse.merged.title", { name: into.title })}
-      description={t("wiki_browse.merged.description", { name: title })}
+      description={title
+        ? t("wiki_browse.merged.description", { name: title })
+        : undefined}
       actions={openKept}
     />
   {:else}
     <header class="bar">
       <h1>{result.row.title}</h1>
       <span class="types">{typeNames(types, result.row.types)}</span>
-      <MenuButton
-        items={commands}
-        label={t("wiki_browse.command.label")}
-        onselect={oncommand}
-      >
-        <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 12h.01M12 12h.01M18 12h.01" />
-        </svg>
-      </MenuButton>
+      {#if oncommand}<MenuButton
+          items={commands}
+          label={t("wiki_browse.command.label")}
+          onselect={oncommand}
+        >
+          <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 12h.01M12 12h.01M18 12h.01" />
+          </svg>
+        </MenuButton>{/if}
     </header>
+    {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
     {#each filled as group (group.code)}
       <section class="card" aria-labelledby={`${uid}-${group.code}`}>
         <h2 id={`${uid}-${group.code}`}>{group.name}</h2>
@@ -164,10 +186,26 @@
           {#if section.text}<p>{section.text}</p>{/if}
           {#if section.fields}
             <dl>
-              {#each section.fields as field (field.name)}
+              {#each section.fields as field (field)}
                 <div class="field">
                   <dt>{field.name}</dt>
-                  <dd>{field.value}</dd>
+                  <dd>
+                    {#if field.targets}
+                      {#each field.targets as target (target)}
+                        <div>
+                          {#if target.purged || !target.title?.trim()}<span>
+                              {t("wiki_browse.deleted")}
+                            </span>
+                          {:else}<a href={profileHref(target.id)}>
+                              {target.title}
+                            </a>
+                            {#if target.archived}<span>
+                                {t("wiki_browse.archived")}
+                              </span>{/if}{/if}
+                        </div>
+                      {/each}
+                    {:else}{field.value}{/if}
+                  </dd>
                 </div>
               {/each}
             </dl>
@@ -201,7 +239,7 @@
         {/each}
       </section>
     {/each}
-    {#if empty.length > 0}
+    {#if onadd && empty.length > 0}
       <div
         class="add"
         role="group"
@@ -209,7 +247,13 @@
       >
         <span aria-hidden="true">{t("wiki_browse.profile.add_prefix")}</span>
         {#each empty as { code, name } (code)}
-          <button type="button" disabled={readOnly} onclick={() => onadd(code)}>
+          <button
+            type="button"
+            disabled={readOnly}
+            onclick={() => {
+              if (code !== "other") onadd?.(code);
+            }}
+          >
             {t("wiki_browse.profile.add", { group: name })}
           </button>
         {/each}
@@ -271,6 +315,7 @@
   }
 
   .back:focus-visible,
+  dd a:focus-visible,
   .disclosure:focus-visible,
   .open-kept:focus-visible,
   .add button:focus-visible {
@@ -280,7 +325,7 @@
 
   .bar {
     position: sticky;
-    inset-block-start: var(--frame-height);
+    inset-block-start: 0;
     z-index: 1;
     display: flex;
     align-items: center;
@@ -354,6 +399,9 @@
     border-block-start: var(--border-width) solid var(--color-line);
   }
 
+  dd a {
+    color: var(--color-accent);
+  }
   dt {
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);

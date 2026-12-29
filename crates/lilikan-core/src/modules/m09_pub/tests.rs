@@ -32,6 +32,40 @@ use crate::{
     },
 };
 
+// Các ca có trước P-B55 không xét gửi lại: mỗi lượt một `op_id` mới, ngày đăng là giờ ghi.
+fn create_target(vault: &Vault, story_id: StoryId, name: &str, now: i64) -> Result<Uuid, AppError> {
+    super::create_target(vault, OpId::new(), story_id, name, now)
+}
+
+fn confirm_readiness(
+    vault: &Vault,
+    scope: PublicationScope<'_>,
+    revision: PublishedRevision,
+    now: i64,
+) -> Result<Uuid, AppError> {
+    super::confirm_readiness(vault, OpId::new(), scope, revision, now)
+}
+
+fn record_publication(
+    vault: &Vault,
+    scope: PublicationScope<'_>,
+    revisions: &[PublishedRevision],
+    now: i64,
+) -> Result<Uuid, AppError> {
+    super::record_publication(
+        vault,
+        OpId::new(),
+        &NewPublication {
+            scope,
+            revisions,
+            published_utc_ms: now,
+            tz_offset_min: 0,
+            published_link: None,
+        },
+        now,
+    )
+}
+
 struct Fixture {
     editor: Editor,
     vault: Vault,
@@ -428,8 +462,8 @@ fn counts_the_latest_publication_kind_at_the_requested_target() {
         f.vault.write(DbFile::Workspace, |tx| {
             tx.execute(
                 "INSERT INTO pub_records (publication_id, context_id, chapter_id, target_id,
-                    language_tag, record_kind, replaces_publication_id, published_utc_ms, unbound)
-                 SELECT ?1, context_id, chapter_id, target_id, language_tag, ?2, publication_id, ?3, ?4
+                    language_tag, record_kind, replaces_publication_id, published_utc_ms, unbound, recorded_utc_ms, tz_offset_min)
+                 SELECT ?1, context_id, chapter_id, target_id, language_tag, ?2, publication_id, ?3, ?4, ?3, 0
                  FROM pub_records WHERE publication_id = ?5",
                 params![id.as_bytes(), kind, now, unbound, replaces.as_bytes()],
             )?;
@@ -595,6 +629,9 @@ fn reports_an_update_separately_and_keeps_the_published_revision() {
         vec![Publication {
             publication_id: publication,
             published_utc_ms: 20,
+            recorded_utc_ms: Some(20),
+            tz_offset_min: Some(0),
+            published_link: None,
             revisions: Some(vec![v2]),
         }]
     );
@@ -960,6 +997,9 @@ fn binds_exact_revisions_to_the_existing_publication_atomically() {
         vec![Publication {
             publication_id: publication,
             published_utc_ms: 20,
+            recorded_utc_ms: Some(20),
+            tz_offset_min: Some(0),
+            published_link: None,
             revisions: Some(revisions.to_vec()),
         }]
     );
@@ -1191,6 +1231,184 @@ fn p_a38_reports_pending_update_for_same_version_after_restore() {
     assert_eq!(summary.published, 1);
     assert_eq!(summary.pending_updates, [chapter]);
 }
+mod b55;
 mod b88;
 mod codec;
+mod m80;
 mod moved;
+
+// Nghiệm thu P-E09: mốc còn trong kho, bản cũ, thứ tự ghi và đọc khi tắt.
+#[test]
+fn story_progress_snapshot() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Blog", 3).unwrap();
+    let (chapter, rev) = f.chapter();
+    let scope = f.scope(chapter, target, "vi");
+    confirm_readiness(&f.vault, scope, rev, 10).unwrap();
+    let read = || {
+        commands::pub_story_progress_get(
+            &f.vault,
+            commands::PubStoryProgressGetReq {
+                context_id: f.context_id,
+            },
+        )
+        .unwrap()
+    };
+    let first = read();
+    assert!(first.enabled);
+    assert_eq!(
+        first
+            .readiness
+            .iter()
+            .map(|r| r.chapter_id)
+            .collect::<Vec<_>>(),
+        f.summary(target, "vi").backlog
+    );
+    let a = record_publication(&f.vault, scope, &[rev], 20).unwrap();
+    let next = f.save(rev.doc_id, "Viết tiếp");
+    confirm_readiness(&f.vault, scope, next, 25).unwrap();
+    assert_eq!(
+        read()
+            .readiness
+            .iter()
+            .map(|r| r.chapter_id)
+            .collect::<Vec<_>>(),
+        f.summary(target, "vi").pending_updates
+    );
+    let b = record_publication(&f.vault, scope, &[next], 30).unwrap();
+    f.set_enabled(ScopeTarget::Story(f.story_id), false);
+    let page = read();
+    assert!(!page.enabled);
+    assert_eq!(
+        page.records
+            .iter()
+            .map(|r| r.publication_id)
+            .collect::<Vec<_>>(),
+        [a, b]
+    );
+    assert!(page.readiness.is_empty());
+    let revisions = &page.chapters[0].revisions;
+    assert!(
+        revisions
+            .iter()
+            .any(|r| r.revision_id == rev.revision_id && !r.pickable && r.version_no == 1)
+    );
+    assert!(revisions.last().unwrap().pickable);
+}
+
+// Nghiệm thu P-E09: tính cả chi phí lịch sử khi mọi Chương có mốc.
+#[test]
+fn story_progress_query_count() {
+    compare_story_reads(10);
+}
+
+#[test]
+#[ignore = "3000 chapters, timing only"]
+fn story_progress_timing() {
+    compare_story_reads(3000);
+}
+
+fn compare_story_reads(size: usize) {
+    use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+    use std::sync::{
+        Arc,
+        atomic::{AtomicUsize, Ordering},
+    };
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Blog", 3).unwrap();
+    let fill = || {
+        let (ch, rev) = f.chapter();
+        confirm_readiness(&f.vault, f.scope(ch, target, "vi"), rev, 10).unwrap();
+    };
+    let measure = |size| {
+        let count = Arc::new(AtomicUsize::new(0));
+        let seen = count.clone();
+        let start = std::time::Instant::now();
+        let page = f
+            .vault
+            .read(DbFile::Workspace, |conn| {
+                conn.authorizer(Some(move |ctx: AuthContext<'_>| {
+                    if matches!(ctx.action, AuthAction::Select) {
+                        seen.fetch_add(1, Ordering::Relaxed);
+                    }
+                    Authorization::Allow
+                }))?;
+                let result = snapshot::read(conn, f.context_id);
+                conn.authorizer(None::<fn(AuthContext<'_>) -> Authorization>)?;
+                result
+            })
+            .unwrap();
+        let total = count.load(Ordering::Relaxed);
+        eprintln!("{size}: {:?}, {total} SELECT", start.elapsed());
+        assert_eq!(page.chapters.len(), size);
+        assert_eq!(page.readiness.len(), size);
+        total
+    };
+    for _ in 0..5 {
+        fill()
+    }
+    let small = measure(5);
+    for _ in 5..size {
+        fill()
+    }
+    assert_eq!(measure(size), small);
+}
+
+// Nghiệm thu P-E09: chỉ phiên bản Doc chính đúng ngôn ngữ mới được chọn.
+#[test]
+fn progress_keeps_empty_rows_and_excludes_archived_chapters() {
+    let f = Fixture::new();
+    let (missing, rev) = f.chapter();
+    let (foreign, other) = f.chapter();
+    let volume = f.volume();
+    let (archived, _) = f.chapter_in(Some(volume));
+    let blank = lib_chapter_create(
+        &f.vault,
+        LibChapterCreateReq {
+            op_id: OpId::new(),
+            story_id: f.story_id,
+            context_id: Some(f.context_id),
+            volume_id: None,
+        },
+        5,
+    )
+    .unwrap();
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "DELETE FROM chapter_docs WHERE doc_id=?1",
+                [rev.doc_id.to_bytes()],
+            )?;
+            tx.execute(
+                "UPDATE docs SET language_tag='en' WHERE doc_id=?1",
+                [other.doc_id.to_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    lib_volume_delete(
+        &f.vault,
+        LibVolumeDeleteReq {
+            op_id: OpId::new(),
+            story_id: f.story_id,
+            volume_id: volume,
+            context_id: Some(f.context_id),
+            mode: Some(VolumeDeleteMode::Archive),
+        },
+        10,
+    )
+    .unwrap();
+    let page = commands::pub_story_progress_get(
+        &f.vault,
+        commands::PubStoryProgressGetReq {
+            context_id: f.context_id,
+        },
+    )
+    .unwrap();
+    assert!(!page.chapters.iter().any(|c| c.chapter_id == archived));
+    for id in [missing, foreign, blank.chapter_id] {
+        let chapter = page.chapters.iter().find(|c| c.chapter_id == id).unwrap();
+        assert_eq!(chapter.doc_id.is_none(), id == missing);
+        assert!(chapter.revisions.is_empty());
+    }
+}

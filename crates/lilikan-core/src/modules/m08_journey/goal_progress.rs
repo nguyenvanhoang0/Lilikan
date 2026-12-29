@@ -6,7 +6,10 @@ use rusqlite::{Connection, params};
 use uuid::Uuid;
 
 use crate::{
-    common::{error::AppError, id::LibraryId},
+    common::{
+        error::AppError,
+        id::{LibraryId, StoryId},
+    },
     foundation::n1_vault::storage::DbFile,
 };
 
@@ -16,8 +19,8 @@ use super::{
     optional_uuid_column, uuid_column,
 };
 
-const MINUTE_MS: i64 = 60_000;
-const DAY_MS: i64 = 24 * 60 * MINUTE_MS;
+pub(super) const MINUTE_MS: i64 = 60_000;
+pub(super) const DAY_MS: i64 = 24 * 60 * MINUTE_MS;
 
 /// Tình trạng đo của một ngày trong kỳ.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -112,10 +115,7 @@ impl Journey<'_> {
 
             let volumes = match goal.scope {
                 GoalScope::Story(story) => self.vault.read(DbFile::Workspace, |workspace| {
-                    let mut stmt =
-                        workspace.prepare("SELECT volume_id FROM volumes WHERE story_id = ?1")?;
-                    let rows = stmt.query_map([story.to_bytes()], |row| uuid_column(row, 0))?;
-                    Ok(rows.collect::<Result<_, _>>()?)
+                    story_volumes(workspace, story)
                 })?,
                 _ => BTreeSet::new(),
             };
@@ -128,14 +128,9 @@ impl Journey<'_> {
             } else {
                 BTreeMap::new()
             };
-            let gaps = tracking_gaps(
-                journal,
-                period_start_ms,
-                period_end_ms,
-                self.library,
-                goal.scope,
-                &volumes,
-            )?;
+            let gaps = tracking_gaps(journal, period_start_ms, period_end_ms, None, |kind, id| {
+                goal_gap_reach(self.library, goal.scope, &volumes, kind, id)
+            })?;
             let mut stmt = journal.prepare(query)?;
             let (kind, scope_id) = goal.scope.parts();
             for day in days {
@@ -190,21 +185,24 @@ fn goal_days(
 ) -> Result<Vec<ScheduledDay>, AppError> {
     // Nối đoạn đã áp dụng cuối đến đoạn chờ. Khi đang tạm dừng,
     // đoạn chờ chỉ có hiệu lực từ lúc tác giả tiếp tục.
+    // Lưu trữ không đụng bảng đoạn: xét tạm dừng theo đoạn cuối, rồi cắt từ chính ngày Lưu trữ.
     let mut stmt = journal.prepare(
         "WITH RECURSIVE days(day) AS (
              SELECT ?2 UNION ALL SELECT date(day, '+1 day') FROM days WHERE day < ?3
-         ), waiting AS (
-             SELECT period_no, start_day, target, paused
-             FROM journey_goal_periods JOIN journey_goals USING (goal_id)
-             WHERE goal_id = ?1 AND end_day < start_day AND state = 'active'
          ), applied AS (
              SELECT period_no, start_day, end_day, target, paused, state,
                     ROW_NUMBER() OVER (ORDER BY start_day DESC, period_no DESC) AS newest
              FROM journey_goal_periods JOIN journey_goals USING (goal_id)
              WHERE goal_id = ?1 AND (end_day IS NULL OR end_day >= start_day)
+         ), waiting AS (
+             SELECT period_no, start_day, target, paused
+             FROM journey_goal_periods JOIN journey_goals USING (goal_id)
+             WHERE goal_id = ?1 AND end_day < start_day
+               AND (state = 'active' OR (state = 'archived'
+                    AND EXISTS (SELECT 1 FROM applied WHERE newest = 1 AND paused = 0)))
          ), schedule AS (
              SELECT period_no, start_day, target, paused,
-                    CASE WHEN newest = 1 AND state IN ('active', 'paused')
+                    CASE WHEN newest = 1 AND state IN ('active', 'paused', 'archived')
                          THEN (SELECT date(start_day, '-1 day') FROM waiting)
                          ELSE end_day END AS end_day
              FROM applied
@@ -214,6 +212,8 @@ fn goal_days(
          SELECT day, unixepoch(day) * 1000, period_no, target, paused
          FROM days JOIN schedule
            ON start_day <= day AND (end_day IS NULL OR end_day >= day)
+         JOIN journey_goals ON goal_id = ?1
+         WHERE archived_day IS NULL OR day < archived_day
          ORDER BY day",
     )?;
     let rows = stmt.query_map(params![goal.as_bytes(), range.start, range.end], |row| {
@@ -309,11 +309,12 @@ fn chapter_confirmations(
 fn measure_query(measure: GoalMeasure) -> Option<&'static str> {
     // N6 cộng chữ vào bảng ngày ngay khi ghi lô. Đọc số gộp để giữ đúng
     // phạm vi lúc làm và không cộng lại các hàng chi tiết.
+    // Ngày có số trước P-C31 trống `words_typed`, giữ cách cũ gồm cả chữ dán.
     Some(match measure {
         GoalMeasure::Words => {
             "
             SELECT COALESCE((
-                SELECT words_added FROM act_daily_totals
+                SELECT COALESCE(words_typed, words_added) FROM act_daily_totals
                 WHERE day = ?1 AND scope_kind = ?2 AND scope_id = ifnull(?3, x'')
             ), 0)"
         }
@@ -355,7 +356,16 @@ fn measure_query(measure: GoalMeasure) -> Option<&'static str> {
     })
 }
 
-fn manual_minutes(
+pub(super) fn story_volumes(
+    workspace: &Connection,
+    story: StoryId,
+) -> Result<BTreeSet<Uuid>, AppError> {
+    let mut stmt = workspace.prepare("SELECT volume_id FROM volumes WHERE story_id = ?1")?;
+    let rows = stmt.query_map([story.to_bytes()], |row| uuid_column(row, 0))?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+pub(super) fn manual_minutes(
     journal: &Connection,
     range: &DayRange,
     scope: GoalScope,
@@ -397,19 +407,29 @@ fn matches_story_scope(
     }
 }
 
-struct TrackingGap {
-    local_start_ms: i64,
-    local_end_ms: i64,
-    status: GoalDayStatus,
+/// Khoảng tắt ghi chạm tới đâu của phạm vi đang đọc.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum GapReach {
+    /// Tắt ở chính phạm vi đó hoặc ở phạm vi cha.
+    Whole,
+    /// Tắt ở một phạm vi con.
+    Part,
 }
 
-fn tracking_gaps(
+pub(super) struct TrackingGap {
+    pub local_start_ms: i64,
+    pub local_end_ms: i64,
+    pub reach: GapReach,
+}
+
+/// Khoảng tắt ghi chạm `[start_ms, end_ms)` theo giờ địa phương, bỏ khoảng mà `reach` trả rỗng.
+/// `open_until_ms` là giờ địa phương mà khoảng đang tắt kéo tới; rỗng thì dừng ở mốc N6 đã ghi bền.
+pub(super) fn tracking_gaps(
     journal: &Connection,
     start_ms: i64,
     end_ms: i64,
-    library: LibraryId,
-    scope: GoalScope,
-    volumes: &BTreeSet<Uuid>,
+    open_until_ms: Option<i64>,
+    reach: impl Fn(&str, Uuid) -> Option<GapReach>,
 ) -> Result<Vec<TrackingGap>, AppError> {
     // Khoảng đang mở dùng mốc N6 đã tiến theo đồng hồ đơn điệu.
     // Tính cả mốc quan sát cuối của khoảng mở, kể cả ngay khi vừa tắt ghi.
@@ -417,14 +437,15 @@ fn tracking_gaps(
         "WITH gaps AS (
              SELECT scope_kind, scope_id,
                     start_utc_ms + tz_offset_min * ?3 AS local_start_ms,
-                    COALESCE(end_utc_ms, COALESCE(last_seen_utc_ms, start_utc_ms) + 1)
-                        + tz_offset_min * ?3 AS local_end_ms
+                    COALESCE(end_utc_ms + tz_offset_min * ?3,
+                             max(COALESCE(last_seen_utc_ms, start_utc_ms) + 1 + tz_offset_min * ?3,
+                                 COALESCE(?4, 0))) AS local_end_ms
              FROM act_unmeasured WHERE reason_code = 'recording_off'
          )
          SELECT scope_kind, scope_id, local_start_ms, local_end_ms FROM gaps
          WHERE local_start_ms < ?2 AND local_end_ms > ?1 AND local_start_ms < local_end_ms",
     )?;
-    let rows = stmt.query_map(params![start_ms, end_ms, MINUTE_MS], |row| {
+    let rows = stmt.query_map(params![start_ms, end_ms, MINUTE_MS, open_until_ms], |row| {
         Ok((
             row.get::<_, String>(0)?,
             uuid_column(row, 1)?,
@@ -435,32 +456,41 @@ fn tracking_gaps(
     let mut gaps = Vec::new();
     for row in rows {
         let (kind, id, local_start_ms, local_end_ms) = row?;
-        let status = match (scope, kind.as_str()) {
-            (_, "library") if id == library.0 => GoalDayStatus::RecordingOff,
-            (GoalScope::Story(story), "story") if id == story.0 => GoalDayStatus::RecordingOff,
-            (GoalScope::All, "story" | "volume") => GoalDayStatus::PartiallyUnmeasured,
-            (GoalScope::Story(_), "volume") if volumes.contains(&id) => {
-                GoalDayStatus::PartiallyUnmeasured
-            }
-            _ => continue,
-        };
-        gaps.push(TrackingGap {
-            local_start_ms,
-            local_end_ms,
-            status,
-        });
+        if let Some(reach) = reach(&kind, id) {
+            gaps.push(TrackingGap {
+                local_start_ms,
+                local_end_ms,
+                reach,
+            });
+        }
     }
     Ok(gaps)
+}
+
+pub(super) fn goal_gap_reach(
+    library: LibraryId,
+    scope: GoalScope,
+    volumes: &BTreeSet<Uuid>,
+    kind: &str,
+    id: Uuid,
+) -> Option<GapReach> {
+    match (scope, kind) {
+        (_, "library") if id == library.0 => Some(GapReach::Whole),
+        (GoalScope::Story(story), "story") if id == story.0 => Some(GapReach::Whole),
+        (GoalScope::All, "story" | "volume") => Some(GapReach::Part),
+        (GoalScope::Story(_), "volume") if volumes.contains(&id) => Some(GapReach::Part),
+        _ => None,
+    }
 }
 
 fn tracking_status(gaps: &[TrackingGap], start_ms: i64) -> GoalDayStatus {
     let mut status = GoalDayStatus::Measured;
     for gap in gaps {
         if gap.local_start_ms < start_ms + DAY_MS && gap.local_end_ms > start_ms {
-            if gap.status == GoalDayStatus::RecordingOff {
-                return gap.status;
+            match gap.reach {
+                GapReach::Whole => return GoalDayStatus::RecordingOff,
+                GapReach::Part => status = GoalDayStatus::PartiallyUnmeasured,
             }
-            status = gap.status;
         }
     }
     status

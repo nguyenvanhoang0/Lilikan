@@ -7,10 +7,14 @@ struct Profiles {
     ids: Vec<Uuid>,
     calls: Cell<usize>,
     off: Cell<bool>,
+    merged: Cell<Option<(Uuid, Uuid)>>,
 }
 impl WikiProvider<Transaction<'_>> for Profiles {
     fn resolve(&self, _: &Transaction, q: ResolveRequest) -> Result<Uuid, AppError> {
-        Ok(q.id)
+        Ok(match self.merged.get() {
+            Some((old, current)) if old == q.id => current,
+            _ => q.id,
+        })
     }
     fn profiles_list(
         &self,
@@ -81,6 +85,13 @@ impl WikiProvider<Transaction<'_>> for Profiles {
     ) -> Result<Vec<LinkedProfile>, AppError> {
         unreachable!()
     }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
 }
 struct Case<'a, 'b> {
     tx: &'a Transaction<'b>,
@@ -103,6 +114,7 @@ fn run(n: usize, test: impl Fn(&Case)) {
                     ids,
                     calls: Cell::new(0),
                     off: Cell::new(false),
+                    merged: Cell::new(None),
                 },
             });
             Ok(())
@@ -232,6 +244,30 @@ fn inclusive() {
         c.move_place();
         assert_eq!(c.path(2, 5), [c.id(3)]);
         assert_eq!(c.path(2, 6), [c.id(4)])
+    })
+}
+// Nghiệm thu P-C33 dòng 15 (P-M53 ca 2): nơi chứa có biên đã loại trừ Chương đang xem không
+// được lộ ra ở `other_parents`, điều mà đường đi không cho thấy.
+#[test]
+fn excluded_container_is_not_another_parent() {
+    run(3, |c| {
+        c.move_place();
+        for chapter in [5, 6] {
+            assert_eq!(c.node(chapter).other_parents, []);
+        }
+    })
+}
+// Nghiệm thu P-C33 dòng 15 (P-M53): cạnh còn ghi ID cũ sau khi gộp hồ sơ, bên gọi thì mở được
+// hồ sơ theo ID hiện hành.
+#[test]
+fn path_uses_current_ids_after_a_merge() {
+    run(4, |c| {
+        c.link("inside", 2, 3, 0, 0);
+        c.link("inside", 3, 4, 0, 0);
+        c.archive(c.id(3), true);
+        c.w.merged.set(Some((c.id(3), c.id(5))));
+        assert_eq!(c.path(2, 0), [c.id(5), c.id(4)]);
+        assert_eq!(c.path(3, 0), [c.id(4)]);
     })
 }
 // Nghiệm thu P-M53: 3

@@ -491,3 +491,74 @@ fn volume_delete_moves_scenes_even_if_story_timeline_is_disabled() {
         assert_eq!(scene.arc_ids, [story.arc]);
     }
 }
+
+// Nghiệm thu P-A65 ca 19: cảnh dự kiến, kể cả đang Lưu trữ, giữ Quyển mới lại khi hoàn tác dời.
+#[test]
+fn undoing_a_gather_keeps_a_volume_with_planned_scenes() {
+    use crate::foundation::n2_library::{
+        MoveChapters, MoveVolume, move_chapters, narrative_stamp, undo_move_chapters,
+    };
+    for archived in [None, Some(false), Some(true)] {
+        let f = Fixture::new();
+        let timeline = f.timeline();
+        let chapter = f.chapter(None);
+        let stamp = f
+            .vault
+            .read(DbFile::Workspace, |db| narrative_stamp(db, f.context))
+            .unwrap();
+        let req = MoveChapters {
+            op_id: OpId::new(),
+            story_id: f.story,
+            context_id: f.context,
+            stamp,
+            volume: MoveVolume::New,
+            moves: vec![(chapter, None)],
+        };
+        let volume = move_chapters(&f.vault, req.clone(), NOW, &[])
+            .unwrap()
+            .volume_id;
+        if let Some(archived) = archived {
+            let position = ScenePosition {
+                volume_id: volume,
+                before_scene_id: None,
+            };
+            let scene = create_scene(
+                &f.vault,
+                timeline,
+                OpId::new(),
+                fields("Dự kiến"),
+                position,
+                NOW,
+            )
+            .unwrap();
+            if archived {
+                archive_scene(&f.vault, f.context, scene, OpId::new(), NOW).unwrap();
+            }
+        }
+        undo_move_chapters(
+            &f.vault,
+            OpId::new(),
+            req.op_id,
+            NOW,
+            &[],
+            &[&TimelineVolumeLifecycle],
+        )
+        .unwrap();
+        let (kept, scenes, inside): (bool, i64, i64) = f
+            .vault
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT EXISTS (SELECT 1 FROM volumes WHERE volume_id = ?1),
+                            (SELECT count(*) FROM tl_scenes WHERE volume_id = ?1),
+                            (SELECT count(*) FROM chapter_placements WHERE volume_id = ?1)",
+                    [volume.unwrap().to_bytes()],
+                    |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+                )?)
+            })
+            .unwrap();
+        assert_eq!(
+            (kept, scenes, inside),
+            (archived.is_some(), i64::from(archived.is_some()), 0)
+        );
+    }
+}

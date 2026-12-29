@@ -24,6 +24,7 @@ use crate::{
 
 mod codec;
 mod fixture;
+mod review;
 use fixture::Fixture;
 
 // Nghiệm thu P-M25: EN v2 giữ đúng mốc VI v1, kể cả khi VI v2 có nội dung mới.
@@ -621,3 +622,4 @@ fn move_chapter(f: &Fixture, volume_id: Option<crate::common::id::VolumeId>) {
     .unwrap();
 }
 mod context;
+mod terms;

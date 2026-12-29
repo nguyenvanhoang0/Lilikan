@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use rusqlite::{Connection, OptionalExtension, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 
@@ -12,6 +12,7 @@ use super::{
     module::append_level_change,
     received::bump_defaults_version,
     scope::{CfgScopeGetRes, decode, scope_configuration, scope_path},
+    tool_rows::{Draft, ToolRows},
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
@@ -71,8 +72,13 @@ pub fn cfg_kit_apply(
         KitAction::Preview { kit } => vault.read(DbFile::Workspace, |conn| {
             kit.validate(catalog)?;
             let path = scope_path(conn, target)?;
-            let kit = keep_manual(conn, target, kit)?;
-            let configuration = scope_configuration(conn, catalog, &path, target, Some(&kit))?;
+            let mut rows = ToolRows::load(conn, target)?;
+            rows.kit = Some(merge_manual(kit, rows.kit.as_ref()));
+            let draft = Draft {
+                target,
+                rows: &rows,
+            };
+            let configuration = scope_configuration(conn, catalog, &path, target, Some(draft))?;
             Ok(CfgKitApplyRes::Preview { configuration })
         }),
         KitAction::Apply { kit } => {
@@ -92,14 +98,7 @@ pub fn cfg_kit_apply(
                 let path = scope_path(tx, target)?;
                 let previous = current_kit(tx, target)?;
                 let kit = merge_manual(kit, previous.as_ref().map(|(_, kit)| kit));
-                let encoded = serde_json::to_string(&kit)
-                    .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-                tx.execute(
-                    "INSERT INTO kit_applies (apply_id, target_id, target_kind, kit, prev_apply_id, applied_utc_ms)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                    params![apply_id.to_bytes(), target_id.as_bytes(), target.kind(), encoded,
-                        previous.as_ref().map(|entry| entry.0), now],
-                )?;
+                insert_kit(tx, target, apply_id, &kit, previous.as_ref().map(|entry| entry.0), now)?;
                 if let ScopeTarget::Library(library) = target
                     && previous.is_none_or(|entry| !entry.1.same_selection(&kit))
                 {
@@ -123,10 +122,7 @@ pub fn cfg_kit_apply(
                 .filter(|entry| entry.0 == apply_id.to_bytes()) else {
                 return Err(AppError::new("conflict.state").with_detail("Kit application is not current"));
             };
-            tx.execute(
-                "UPDATE kit_applies SET undone_utc_ms = ?2 WHERE apply_id = ?1",
-                params![apply_id.to_bytes(), now],
-            )?;
+            mark_kit_undone(tx, apply_id, now)?;
             if let ScopeTarget::Library(library) = target
                 && current_kit(tx, target)?.is_none_or(|entry| !entry.1.same_selection(&current))
             {
@@ -136,6 +132,38 @@ pub fn cfg_kit_apply(
             Ok(CfgKitApplyRes::Undone { apply_id })
         }),
     }
+}
+
+/// Thêm một lượt áp vào lịch sử, nối với lượt đang áp trước nó.
+pub(super) fn insert_kit(
+    tx: &Transaction<'_>,
+    target: ScopeTarget,
+    apply_id: OpId,
+    kit: &Kit,
+    previous: Option<[u8; 16]>,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let encoded = serde_json::to_string(kit)
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
+    tx.execute(
+        "INSERT INTO kit_applies (apply_id, target_id, target_kind, kit, prev_apply_id, applied_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        params![apply_id.to_bytes(), target.id().as_bytes(), target.kind(), encoded, previous, now],
+    )?;
+    Ok(())
+}
+
+/// Đánh dấu đã hoàn tác; hàng cũ giữ nguyên nội dung để lượt trước nó có hiệu lực lại.
+pub(super) fn mark_kit_undone(
+    tx: &Transaction<'_>,
+    apply_id: OpId,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "UPDATE kit_applies SET undone_utc_ms = ?2 WHERE apply_id = ?1",
+        params![apply_id.to_bytes(), now],
+    )?;
+    Ok(())
 }
 
 pub(super) fn current_kit(
@@ -158,12 +186,7 @@ pub(super) fn current_kit(
         .transpose()
 }
 
-fn keep_manual(conn: &Connection, target: ScopeTarget, kit: Kit) -> Result<Kit, AppError> {
-    let previous = current_kit(conn, target)?;
-    Ok(merge_manual(kit, previous.as_ref().map(|(_, kit)| kit)))
-}
-
-fn merge_manual(mut kit: Kit, previous: Option<&Kit>) -> Kit {
+pub(super) fn merge_manual(mut kit: Kit, previous: Option<&Kit>) -> Kit {
     if let Some(previous) = previous {
         let mut manual = previous.manual.clone();
         manual.append(&mut kit.manual);
@@ -173,7 +196,17 @@ fn merge_manual(mut kit: Kit, previous: Option<&Kit>) -> Kit {
 }
 
 impl Kit {
-    fn same_selection(&self, other: &Self) -> bool {
+    /// Bộ mặc định của Thư viện theo danh mục. Chỉ dùng khi đọc, không ghi vào lịch sử áp.
+    pub(super) fn for_new_story(catalog: &Catalog) -> Self {
+        Self {
+            base: catalog.new_story_kit.base.clone(),
+            packs: Vec::new(),
+            manual: BTreeMap::new(),
+            policy: None,
+        }
+    }
+
+    pub(super) fn same_selection(&self, other: &Self) -> bool {
         self.base == other.base
             && self.manual == other.manual
             && self.policy == other.policy
@@ -181,7 +214,7 @@ impl Kit {
                 == other.packs.iter().collect::<BTreeSet<_>>()
     }
 
-    fn validate(&self, catalog: &Catalog) -> Result<(), AppError> {
+    pub(super) fn validate(&self, catalog: &Catalog) -> Result<(), AppError> {
         if !catalog.kit_bases.contains_key(&self.base) {
             return Err(invalid("base", "Unknown kit base"));
         }

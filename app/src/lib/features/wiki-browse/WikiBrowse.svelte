@@ -1,7 +1,8 @@
 <!-- Danh sách hồ sơ Wiki của mọi Truyện và Dùng chung (phiếu P-B65; khuôn hàng `sh-row` của B1). -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { t } from "../../i18n/translate";
+  import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
@@ -16,7 +17,7 @@
     typeOptions,
     type WikiFilter,
   } from "./browse";
-  import { browseState } from "./browse-state";
+  import { browseState as sampleState, type BrowseState } from "./browse-state";
   import { otherNameText, sourceText, typeNames } from "./labels";
   import type { WikiProfileRow, WikiTypeEntry } from "./sample";
 
@@ -25,12 +26,20 @@
     types: readonly WikiTypeEntry[];
     situation: ViewState;
     profileHref: (id: string) => string;
-    oncreate: () => void;
+    memory?: BrowseState;
+    oncreate?: () => void;
     onretry: () => void;
   }
 
-  let { rows, types, situation, profileHref, oncreate, onretry }: Props =
-    $props();
+  let {
+    memory: browseState = sampleState,
+    rows,
+    types,
+    situation,
+    profileHref,
+    oncreate,
+    onretry,
+  }: Props = $props();
 
   const DATE = new Intl.DateTimeFormat("vi", {
     day: "numeric",
@@ -38,11 +47,11 @@
     year: "numeric",
   });
 
-  let view = $state({ ...browseState.view });
+  let view = $state({ ...untrack(() => browseState.view) });
   let list = $state<HTMLUListElement>();
   // Chữ đang ghép (Telex, VNI) chưa phải chữ tìm: danh sách chỉ lọc theo chữ đã chốt.
   let composing = false;
-  let query = $state(browseState.view.query);
+  let query = $state(untrack(() => browseState.view.query));
 
   const matches = $derived(
     situation === "no_match"
@@ -102,24 +111,24 @@
           `[data-profile-id="${CSS.escape(opened.id)}"]`,
         )
       : null;
-    const frame = link?.ownerDocument.defaultView;
-    if (!opened || !link || !frame) return;
+    if (!opened || !link) return;
+    const scroller = pageScroller(link);
     link.focus({ preventScroll: true });
-    frame.scrollBy({
+    scroller.scrollBy({
       top: link.getBoundingClientRect().top - opened.viewportTop,
     });
-    const { top, bottom } = link.getBoundingClientRect();
-    if (top < 0 || bottom > frame.innerHeight)
-      link.scrollIntoView({ block: "nearest" });
+    link.scrollIntoView({ block: "nearest" });
   });
 </script>
 
 {#snippet create()}
-  <Button
-    label={t("wiki_browse.list.create")}
-    disabled={situation === "read_only"}
-    onclick={oncreate}
-  />
+  {#if oncreate}
+    <Button
+      label={t("wiki_browse.list.create")}
+      disabled={situation === "read_only"}
+      onclick={oncreate}
+    />
+  {/if}
 {/snippet}
 
 <div class="browse">
@@ -131,6 +140,8 @@
       title={t("wiki_browse.off.title")}
       description={t("wiki_browse.off.description")}
     />
+  {:else if rows.length === 0 && !oncreate}
+    <p role="status">{t("wiki_browse.first.title")}</p>
   {:else if rows.length === 0}
     <EmptyState
       title={t("wiki_browse.first.title")}
@@ -171,7 +182,10 @@
       />
     </div>
     {#if visible.length === 0}
-      <EmptyState title={t("wiki_browse.no_match")} actions={create} />
+      <EmptyState
+        title={t("wiki_browse.no_match")}
+        actions={oncreate ? create : undefined}
+      />
     {:else}
       <ul
         class="rows"

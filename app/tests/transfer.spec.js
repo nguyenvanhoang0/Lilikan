@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { pageTop } from "./support/page-scroll.js";
 import {
   applyToAll,
   choiceOf,
   choicesFor,
   importRequest,
 } from "../src/lib/features/transfer/transfer.ts";
+import { expectClearOfRail } from "./support/job-card";
 
 // Nhập gói và xuất Markdown trên dữ liệu mẫu (phiếu P-B85).
 
@@ -42,7 +44,7 @@ async function open(page, id, query = "") {
 }
 
 const openImport = (page, query) => open(page, "import-package", query);
-const openExport = (page, query) => open(page, "export-markdown", query);
+const openExport = (page, query) => open(page, "export-markdown-sample", query);
 
 async function openResolve(page, query) {
   await openImport(page, query);
@@ -402,7 +404,7 @@ test.describe("export", () => {
       "Đóng",
     ).click();
     await expect(page).toHaveURL(/#\/library$/);
-    await page.evaluate(() => (location.hash = "#/p/export-markdown"));
+    await page.evaluate(() => (location.hash = "#/p/export-markdown-sample"));
     await expect(heading(page)).toHaveText("Xuất Markdown");
 
     await button(page, "Xuất").click();
@@ -526,7 +528,7 @@ const ERRORS = [
 test.describe("error table", () => {
   for (const [code, message, action] of ERRORS)
     test(`${code} shows its sentence and one next step`, async ({ page }) => {
-      for (const id of ["import-package", "export-markdown"]) {
+      for (const id of ["import-package", "export-markdown-sample"]) {
         await open(page, id, `?error=${code}`);
         await expect(card(page)).toContainText(message);
         const names = card(page).locator(".actions").getByRole("button");
@@ -618,13 +620,13 @@ test.describe("geometry", () => {
       const rows = table(page).getByRole("row");
       await expect(rows).toHaveCount(502);
       const before = await box(rows.first());
-      const pageTop = await page.evaluate(() => window.scrollY);
+      const pageTopBefore = await pageTop(page);
       await table(page).hover();
       await page.mouse.wheel(0, 4000);
       await expect
         .poll(() => table(page).evaluate((node) => node.scrollTop))
         .toBeGreaterThan(1000);
-      expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
+      expect(await pageTop(page)).toBe(pageTopBefore);
       expect(await box(rows.first())).toEqual(before);
       await expect(rows.first()).toBeInViewport({ ratio: 1 });
       await expect(button(page, "Nhập")).toBeInViewport({ ratio: 1 });
@@ -642,8 +644,8 @@ test.describe("geometry", () => {
     const measure = async (root) => {
       const overflow = await page.evaluate(
         () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       );
       expect(overflow).toBe(0);
       const targets = root.locator("button, input, [role=combobox]");
@@ -696,8 +698,8 @@ test.describe("geometry", () => {
     expect(choices.x + choices.width).toBeLessThanOrEqual(cell.x + cell.width);
     const overflow = await page.evaluate(
       () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth -
+        document.querySelector("[data-scroll-pane]").clientWidth,
     );
     expect(overflow).toBe(0);
   });
@@ -759,3 +761,20 @@ test.describe("geometry", () => {
     );
   });
 });
+
+// Phiếu P-E17, dòng 39 sổ nợ hình: thẻ của Nhập, Xuất cũng nằm trong vùng trang ở cửa sổ hẹp.
+for (const [name, query] of [
+  ["running", ""],
+  ["failed", "?error=io.disk_full"],
+])
+  test(`P-E17 the ${name} job card clears the rail at 390 px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 720 });
+    await openExport(page, query);
+    if (name === "running") await button(page, "Xuất").click();
+    await expect(card(page)).toBeVisible();
+    await expectClearOfRail(page, card(page));
+    await button(card(page), "Thu gọn thẻ việc nền").click();
+    await expectClearOfRail(page, page.locator("[data-job-slot]"));
+  });

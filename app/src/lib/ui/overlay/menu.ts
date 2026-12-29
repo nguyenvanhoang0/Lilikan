@@ -5,6 +5,8 @@ export interface MenuItem {
   readonly id: string;
   // Chữ hiện cho tác giả, đã qua t().
   readonly label: string;
+  // Dòng phụ dưới tên, đã qua t(). Trình đọc màn hình đọc như mô tả, tên mục không đổi (phiếu P-E17).
+  readonly detail?: string;
   // Phím tắt hiện bên phải, đã qua t() (ví dụ "Ctrl+D").
   readonly shortcut?: string;
   // Mục không làm được vẫn hiện nhưng làm mờ (A12 §4 "Ô không hợp lệ vẫn hiện").

@@ -1,0 +1,317 @@
+// Cầu mẫu P-B46 giữ ý trong cùng tab qua lần tải lại.
+import type { WritingCommands } from "./commands";
+import type { IdeaGetRes } from "../types/gen/IdeaGetRes";
+import type { IdeaTag } from "../types/gen/IdeaTag";
+import type { IdeaUseItem } from "../types/gen/IdeaUseItem";
+import type { Story } from "../types/gen/Story";
+import { foldVi } from "../text/fold-vi";
+
+type Commands = Pick<
+  WritingCommands,
+  Extract<keyof WritingCommands, `idea${string}`>
+>;
+type RecordWithTime = IdeaGetRes & { updated: number };
+// Lượt đã gỡ vẫn giữ để Hoàn tác, như lõi.
+type SampleUse = {
+  use_id: string;
+  idea_id: string;
+  target_id: string;
+  use_code: string;
+  created: number;
+  detached: boolean;
+};
+type Data = {
+  rows: RecordWithTime[];
+  tags: Record<string, IdeaTag[]>;
+  // Trống ở bản mẫu đã lưu trước P-E06.
+  uses?: SampleUse[];
+};
+export type SampleUseTarget = Omit<
+  IdeaUseItem,
+  "use_id" | "target_id" | "use_code" | "created_utc_ms"
+>;
+const key = "lilikan.ideas";
+const normalize = (s: string) =>
+  s.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+
+export function sampleIdeas(
+  storage: Storage,
+  library: string,
+  stories: () => Story[],
+  findTarget: (id: string) => SampleUseTarget | undefined,
+  fail: typeof import("./sample-commands").fail,
+): Commands {
+  const raw = storage.getItem(key);
+  const data: Data = raw ? (JSON.parse(raw) as Data) : { rows: [], tags: {} };
+  const find = (id: string) =>
+    data.rows.find((r) => r.idea.id === id) ?? fail("notfound.object");
+  const uses = (data.uses ??= []);
+  const linkedUses = (id: string) =>
+    uses.filter((use) => use.idea_id === id && !use.detached);
+  const findUse = (id: string) =>
+    uses.find((use) => use.use_id === id) ?? fail("notfound.object");
+  // Ý ở Lưu trữ không nhận lượt ghi nơi dùng.
+  function writableIdea(id: string) {
+    const row = find(id);
+    if (row.idea.archived) fail("notfound.archived");
+    return row;
+  }
+  function saveUses(id: string) {
+    const row = find(id);
+    const count = (code: string) =>
+      linkedUses(id).filter((use) => use.use_code === code).length;
+    row.use_summary = {
+      reference: count("reference"),
+      planned: count("planned"),
+      used: count("used"),
+    };
+    return save();
+  }
+  function findTag(scope_id: string, id: string) {
+    return data.tags[scope_id]?.find((tag) => tag.id === id);
+  }
+  function save(row?: RecordWithTime) {
+    if (row) row.updated = Date.now();
+    storage.setItem(key, JSON.stringify(data));
+    return {};
+  }
+  return {
+    ideaCreate: (r) =>
+      Promise.resolve().then(() => {
+        if (!data.rows.some((row) => row.idea.id === r.op_id)) {
+          const row = {
+            idea: {
+              id: r.op_id,
+              scope_id: r.scope_id,
+              title: r.title ?? "",
+              body: r.body,
+              revision_id: r.op_id,
+              lifecycle_code: "new",
+              archived: false,
+            },
+            tags: [],
+            use_summary: { used: 0, planned: 0, reference: 0 },
+            updated: Date.now(),
+          };
+          data.rows.unshift(row);
+          save();
+        }
+        return { idea_id: r.op_id };
+      }),
+    ideaGet: (r) =>
+      Promise.resolve().then(() => structuredClone(find(r.idea_id))),
+    ideaUpdate: (r) =>
+      Promise.resolve().then(() => {
+        const row = find(r.idea_id);
+        if (row.idea.revision_id !== r.op_id) {
+          if (row.idea.revision_id !== r.expected_rev) fail("conflict.stale");
+          if (row.idea.title !== r.expected_title) fail("conflict.state");
+          if (!r.body.trim()) fail("input.invalid");
+          Object.assign(row.idea, {
+            body: r.body,
+            revision_id: r.op_id,
+            title: r.title ?? "",
+          });
+          save(row);
+        }
+        return { revision_id: r.op_id };
+      }),
+    ideaList: (r) =>
+      Promise.resolve().then(() => {
+        const titles = new Map<string, string>(
+          stories().map((s) => [s.story_id, s.title]),
+        );
+        const scoped = data.rows.filter(
+          ({ idea: i }) =>
+            i.archived === r.archived &&
+            (!r.scope_id || i.scope_id === r.scope_id) &&
+            (i.scope_id === library || titles.has(i.scope_id)),
+        );
+        const names = new Map(
+          scoped.flatMap((row) =>
+            row.tags.map((tag) => [normalize(tag.name), tag.name] as const),
+          ),
+        );
+        const rows = scoped
+          .filter(
+            ({ idea: i, tags }) =>
+              (!r.lifecycle_code || i.lifecycle_code === r.lifecycle_code) &&
+              (!r.use_code ||
+                (r.use_code === "none"
+                  ? !linkedUses(i.id).length
+                  : linkedUses(i.id).some((u) => u.use_code === r.use_code))) &&
+              (!r.tag_id || tags.some((t) => t.id === r.tag_id)) &&
+              (!r.tag_name ||
+                tags.some(
+                  (t) => normalize(t.name) === normalize(r.tag_name ?? ""),
+                )) &&
+              (!r.text ||
+                foldVi(
+                  [i.title, i.body, ...tags.map((t) => t.name)].join(" "),
+                ).includes(foldVi(r.text))),
+          )
+          .sort(
+            (a, b) =>
+              b.updated - a.updated || b.idea.id.localeCompare(a.idea.id),
+          );
+        const start = r.cursor
+          ? rows.findIndex((row) => row.idea.id === r.cursor?.id) + 1
+          : 0;
+        const items = rows
+          .slice(start, start + r.limit)
+          .map(({ idea: i, tags, use_summary, updated }) => ({
+            id: i.id,
+            scope_id: i.scope_id,
+            story_title: titles.get(i.scope_id) ?? null,
+            display_title: i.title || i.body.split("\n")[0] || "",
+            lifecycle_code: i.lifecycle_code,
+            excerpt: Array.from(i.body).slice(0, 200).join(""),
+            tags: structuredClone(tags),
+            use_summary,
+            source: "owned" as const,
+            updated_utc_ms: updated,
+          }));
+        const last = items.at(-1);
+        return {
+          items,
+          total: r.cursor ? null : rows.length,
+          library_id: r.cursor ? null : library,
+          tag_names: r.cursor ? null : [...names.values()],
+          next:
+            last && start + items.length < rows.length
+              ? { id: last.id, updated_utc_ms: last.updated_utc_ms }
+              : null,
+        };
+      }),
+    ideaTagList: (r) =>
+      Promise.resolve().then(() => ({
+        tags: structuredClone(data.tags[r.scope_id] ?? []),
+      })),
+    ideaTagCreate: (r) =>
+      Promise.resolve().then(() => {
+        const tags = (data.tags[r.scope_id] ??= []);
+        const existing = tags.find(
+          (t) => normalize(t.name) === normalize(r.name),
+        );
+        if (existing) return { tag: existing };
+        const tag = { id: r.op_id, name: r.name };
+        tags.push(tag);
+        save();
+        return { tag };
+      }),
+    ideaTagLink: (r) =>
+      Promise.resolve().then(() => {
+        const row = find(r.idea_id);
+        const tag =
+          data.tags[row.idea.scope_id]?.find((t) => t.id === r.tag_id) ??
+          fail("notfound.object");
+        row.tags = row.tags.filter((t) => t.id !== tag.id);
+        if (r.linked) row.tags.push(tag);
+        return save(row);
+      }),
+    ideaTagRename: (r) =>
+      Promise.resolve().then(() => {
+        const tag = findTag(r.scope_id, r.tag_id) ?? fail("notfound.object");
+        const name = normalize(r.name);
+        if (!name) fail("input.invalid");
+        if (
+          data.tags[r.scope_id]?.some(
+            (other) => other.id !== tag.id && normalize(other.name) === name,
+          )
+        )
+          fail("conflict.state");
+        tag.name = r.name;
+        for (const row of data.rows)
+          for (const linked of row.tags)
+            if (linked.id === tag.id) linked.name = r.name;
+        save();
+        return { tag: { ...tag } };
+      }),
+    ideaTagRemove: (r) =>
+      Promise.resolve().then(() => {
+        const kept = (tag: IdeaTag) => tag.id !== r.tag_id;
+        data.tags[r.scope_id] = (data.tags[r.scope_id] ?? []).filter(kept);
+        for (const row of data.rows) row.tags = row.tags.filter(kept);
+        return save();
+      }),
+    ideaUseList: (r) =>
+      Promise.resolve().then(() => {
+        find(r.idea_id);
+        return {
+          uses: linkedUses(r.idea_id)
+            .sort((a, b) => a.created - b.created)
+            .map(({ use_id, target_id, use_code, created }) => ({
+              ...(findTarget(target_id) ?? fail("notfound.object")),
+              use_id,
+              target_id,
+              use_code,
+              created_utc_ms: created,
+            })),
+        };
+      }),
+    ideaUseAttach: (r) =>
+      Promise.resolve().then(() => {
+        writableIdea(r.idea_id);
+        if (!findTarget(r.target_id)) fail("input.invalid");
+        const known = linkedUses(r.idea_id).find(
+          (use) => use.target_id === r.target_id,
+        );
+        if (known)
+          return { use_id: known.use_id, created: known.use_id === r.op_id };
+        uses.push({
+          use_id: r.op_id,
+          idea_id: r.idea_id,
+          target_id: r.target_id,
+          use_code: "reference",
+          created: Date.now(),
+          detached: false,
+        });
+        saveUses(r.idea_id);
+        return { use_id: r.op_id, created: true };
+      }),
+    ideaUseSet: (r) =>
+      Promise.resolve().then(() => {
+        const use = findUse(r.use_id);
+        writableIdea(use.idea_id);
+        use.use_code = r.use_code;
+        return saveUses(use.idea_id);
+      }),
+    ideaUseDetach: (r) =>
+      Promise.resolve().then(() => {
+        const use = findUse(r.use_id);
+        writableIdea(use.idea_id);
+        use.detached = true;
+        return saveUses(use.idea_id);
+      }),
+    ideaUseRestore: (r) =>
+      Promise.resolve().then(() => {
+        const use = findUse(r.use_id);
+        writableIdea(use.idea_id);
+        if (
+          use.detached &&
+          linkedUses(use.idea_id).some((u) => u.target_id === use.target_id)
+        )
+          fail("conflict.state");
+        use.detached = false;
+        return saveUses(use.idea_id);
+      }),
+    ideaLifecycleSet: (r) =>
+      Promise.resolve().then(() => {
+        const row = find(r.idea_id);
+        row.idea.lifecycle_code = r.lifecycle_code;
+        return save(row);
+      }),
+    ideaArchive: (r) =>
+      Promise.resolve().then(() => {
+        const row = find(r.idea_id);
+        row.idea.archived = true;
+        return save(row);
+      }),
+    ideaRestore: (r) =>
+      Promise.resolve().then(() => {
+        const row = find(r.idea_id);
+        row.idea.archived = false;
+        return save(row);
+      }),
+  };
+}

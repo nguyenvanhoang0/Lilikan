@@ -1,19 +1,22 @@
 //! Hợp đồng IPC của Timeline. Giữ nguyên lỗi và quy tắc gửi lại của M4.
 use super::{
-    Arc, ArcTarget, PlannedScene, SceneFields, ScenePosition, SceneType, Timeline, TimelineChapter,
-    TimelineKey, TimelineKind, TimelineVolume, invalid,
+    Arc, ArcChange, ArcTarget, PlannedScene, SceneFields, ScenePosition, SceneType, Timeline,
+    TimelineChapter, TimelineKey, TimelineKind, TimelineVolume, invalid,
 };
 use crate::{
     common::{
         UtcMs,
         error::AppError,
-        id::{ChapterId, ContextId, OpId, VolumeId},
+        id::{ChapterId, ContextId, OpId, StoryId, VolumeId},
     },
     foundation::n1_vault::storage::Vault,
 };
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
+
+mod chapter_scenes;
+pub use chapter_scenes::*;
 
 /// Loại Timeline.
 #[derive(Serialize, Deserialize, TS)]
@@ -192,6 +195,15 @@ impl From<TlArcTarget> for ArcTarget {
         match target {
             TlArcTarget::Scene(id) => Self::Scene(id),
             TlArcTarget::Chapter(id) => Self::Chapter(id),
+        }
+    }
+}
+
+impl From<ArcTarget> for TlArcTarget {
+    fn from(target: ArcTarget) -> Self {
+        match target {
+            ArcTarget::Scene(id) => Self::Scene(id),
+            ArcTarget::Chapter(id) => Self::Chapter(id),
         }
     }
 }
@@ -627,4 +639,284 @@ pub fn tl_arc_member_remove(
 ) -> Result<TlArcMemberRemoveRes, AppError> {
     super::remove_arc_member(vault, req.context_id, req.arc_id, req.target.into())?;
     Ok(TlArcMemberRemoveRes {})
+}
+
+/// Yêu cầu lưu Arc trong một lượt: tên, màu, phần thêm và phần gỡ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcSaveReq {
+    /// ID lượt ghi, đồng thời là ID Arc khi tạo mới.
+    pub op_id: OpId,
+    /// Ngữ cảnh chứa Arc.
+    pub context_id: ContextId,
+    /// ID Arc. Phải có mặt, trống là tạo mới.
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    pub arc_id: Option<Uuid>,
+    /// Tên.
+    pub title: String,
+    /// Màu. Phải có mặt, trống là không màu.
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    pub color: Option<String>,
+    /// Đích cần thêm.
+    pub add: Vec<TlArcTarget>,
+    /// Đích cần gỡ.
+    pub remove: Vec<TlArcTarget>,
+}
+
+/// Kết quả lưu Arc, chỉ gồm phần thật sự ghi ở lượt này.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcSaveRes {
+    /// ID Arc.
+    pub arc_id: Uuid,
+    /// Đích vừa thành thành viên. Gửi lại cùng `op_id` vẫn trả đủ.
+    pub added: Vec<TlArcTarget>,
+    /// Đích vừa bị gỡ. Lượt gửi lại có thể trống.
+    pub removed: Vec<TlArcTarget>,
+}
+
+/// Lưu Arc. Chuyển nguyên lỗi từ ca dùng Arc.
+pub fn tl_arc_save(vault: &Vault, req: TlArcSaveReq, now: UtcMs) -> Result<TlArcSaveRes, AppError> {
+    let targets = |list: Vec<TlArcTarget>| list.into_iter().map(Into::into).collect::<Vec<_>>();
+    let saved = super::save_arc(
+        vault,
+        req.context_id,
+        req.op_id,
+        ArcChange {
+            arc_id: req.arc_id,
+            title: &req.title,
+            color: req.color.as_deref(),
+            add: &targets(req.add),
+            remove: &targets(req.remove),
+        },
+        now,
+    )?;
+    let written = |list: Vec<ArcTarget>| list.into_iter().map(Into::into).collect();
+    Ok(TlArcSaveRes {
+        arc_id: saved.arc_id,
+        added: written(saved.added),
+        removed: written(saved.removed),
+    })
+}
+
+/// Yêu cầu lưu trữ Arc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcArchiveReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Ngữ cảnh chứa Arc.
+    pub context_id: ContextId,
+    /// ID Arc.
+    pub arc_id: Uuid,
+}
+
+/// Kết quả lưu trữ Arc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcArchiveRes {}
+
+/// Lưu trữ Arc, giữ thành viên. Chuyển nguyên lỗi từ ca dùng Arc.
+pub fn tl_arc_archive(
+    vault: &Vault,
+    req: TlArcArchiveReq,
+    now: UtcMs,
+) -> Result<TlArcArchiveRes, AppError> {
+    super::archive_arc(vault, req.context_id, req.arc_id, req.op_id, now)?;
+    Ok(TlArcArchiveRes {})
+}
+
+/// Yêu cầu khôi phục Arc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcRestoreReq {
+    /// ID lượt ghi mới, khác ID của lượt lưu trữ.
+    pub op_id: OpId,
+    /// Ngữ cảnh chứa Arc.
+    pub context_id: ContextId,
+    /// ID Arc.
+    pub arc_id: Uuid,
+}
+
+/// Kết quả khôi phục Arc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcRestoreRes {}
+
+/// Khôi phục Arc. Chuyển nguyên lỗi từ ca dùng Arc.
+pub fn tl_arc_restore(
+    vault: &Vault,
+    req: TlArcRestoreReq,
+    now: UtcMs,
+) -> Result<TlArcRestoreRes, AppError> {
+    super::restore_arc(vault, req.context_id, req.arc_id, req.op_id, now)?;
+    Ok(TlArcRestoreRes {})
+}
+
+/// Đọc toàn Thư viện.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlTimelineAllListReq {}
+
+/// Truyện có thể chọn.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlTimelineStory {
+    /// Truyện.
+    pub story_id: StoryId,
+    /// Nhánh chính.
+    pub context_id: ContextId,
+    /// Tên gốc.
+    pub title: String,
+}
+
+/// Timeline trong danh sách.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlTimelineRow {
+    /// Ngữ cảnh.
+    pub context_id: ContextId,
+    /// Timeline.
+    pub timeline_id: Uuid,
+    /// Phạm vi.
+    pub kind: TlTimelineKind,
+    /// Tên.
+    pub name: String,
+    /// Truyện nếu có.
+    pub story_id: Option<StoryId>,
+    /// Tên Truyện nếu có.
+    pub story_title: Option<String>,
+    /// Số cảnh đang dùng.
+    pub scene_count: u32,
+}
+
+/// Danh sách trong cùng giao dịch.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlTimelineAllListRes {
+    /// Tính năng ở Thư viện.
+    pub enabled: bool,
+    /// Gốc Thư viện nếu có.
+    pub library_context_id: Option<ContextId>,
+    /// Các Timeline.
+    pub timelines: Vec<TlTimelineRow>,
+    /// Các Truyện.
+    pub stories: Vec<TlTimelineStory>,
+}
+
+/// Tạo Timeline.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlTimelineCreateReq {
+    /// Khóa gửi lại.
+    pub op_id: OpId,
+    /// Ngữ cảnh.
+    pub context_id: ContextId,
+    /// Tên.
+    pub name: String,
+}
+
+/// Kết quả tạo.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlTimelineCreateRes {
+    /// Dòng mới hoặc dòng đã có.
+    pub timeline: TlTimeline,
+}
+
+/// Tạo hoặc lấy lại dòng cũ, giữ lỗi module.off và notfound.* của lõi.
+pub fn tl_timeline_create(
+    vault: &Vault,
+    req: TlTimelineCreateReq,
+) -> Result<TlTimelineCreateRes, AppError> {
+    Ok(TlTimelineCreateRes {
+        timeline: super::create_timeline(vault, req.context_id, req.op_id, &req.name)?.into(),
+    })
+}
+
+/// Đọc cả khi tắt, chuyển nguyên lỗi kho.
+pub fn tl_timeline_all_list(
+    vault: &Vault,
+    _req: TlTimelineAllListReq,
+) -> Result<TlTimelineAllListRes, AppError> {
+    vault.read(
+        crate::foundation::n1_vault::storage::DbFile::Workspace,
+        read_shelf,
+    )
+}
+
+pub(super) fn read_shelf(conn: &rusqlite::Connection) -> Result<TlTimelineAllListRes, AppError> {
+    use crate::foundation::n5_search::fold_accents;
+    let mut result = TlTimelineAllListRes {
+        enabled: false,
+        library_context_id: None,
+        stories: vec![],
+        timelines: vec![],
+    };
+    // Giữ cả Truyện chưa có Timeline. Gom cảnh trước để không quét lại theo từng Timeline độc lập.
+    let mut stmt = conn.prepare(
+        "WITH counts AS (
+ SELECT s.context_id,s.timeline_id,count(*) AS n FROM tl_scenes s
+ JOIN contexts c ON c.context_id=s.context_id
+ JOIN objects o ON o.object_id=s.scene_id AND o.owner_scope_id=c.scope_id
+ WHERE o.lifecycle='active' AND o.presence='present' AND s.planning_code!='cut'
+ GROUP BY s.context_id,s.timeline_id)
+ SELECT c.context_id,c.scope_id,c.context_kind,b.title,t.timeline_id,t.name,
+ coalesce(a.n,0)+coalesce(u.n,0)
+ FROM contexts c JOIN objects o ON o.object_id=c.context_id
+ JOIN objects p ON p.object_id=c.scope_id
+ LEFT JOIN stories b ON b.story_id=c.scope_id
+ LEFT JOIN tl_timelines t ON t.context_id=c.context_id
+ LEFT JOIN counts a ON a.context_id=c.context_id AND a.timeline_id=t.timeline_id
+ LEFT JOIN counts u ON u.context_id=c.context_id AND u.timeline_id IS NULL AND c.context_kind='main'
+ WHERE c.context_kind IN ('main','library')
+ AND o.lifecycle='active' AND o.presence='present'
+ AND p.lifecycle='active' AND p.presence='present'",
+    )?;
+    let mut rows = stmt.query([])?;
+    while let Some(row) = rows.next()? {
+        let context_id = ContextId::from_bytes(row.get(0)?);
+        let library = row.get::<_, String>(2)? == "library";
+        let story_id = if library {
+            if result.library_context_id.is_none() {
+                result.library_context_id = Some(context_id);
+                result.enabled = super::linear_enabled(
+                    conn,
+                    super::ScopeTarget::Library(super::LibraryId::from_bytes(row.get(1)?)),
+                )?;
+            }
+            None
+        } else {
+            let story_id = StoryId::from_bytes(row.get(1)?);
+            result.stories.push(TlTimelineStory {
+                story_id,
+                context_id,
+                title: row.get(3)?,
+            });
+            Some(story_id)
+        };
+        if let Some(id) = row.get::<_, Option<[u8; 16]>>(4)? {
+            result.timelines.push(TlTimelineRow {
+                context_id,
+                timeline_id: Uuid::from_bytes(id),
+                kind: if library {
+                    TlTimelineKind::Standalone
+                } else {
+                    TlTimelineKind::Story
+                },
+                name: row.get(5)?,
+                story_id,
+                story_title: row.get(3)?,
+                scene_count: row.get(6)?,
+            });
+        }
+    }
+    let title_key = |s: &str| (s.is_empty(), fold_accents(s).to_lowercase());
+    result
+        .stories
+        .sort_by_cached_key(|s| (title_key(&s.title), s.story_id.to_bytes()));
+    result
+        .timelines
+        .sort_by_cached_key(|t| (t.story_title.as_deref().map(title_key), t.timeline_id));
+    Ok(result)
 }

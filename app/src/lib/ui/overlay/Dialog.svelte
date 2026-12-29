@@ -51,12 +51,13 @@
     oncancel?.();
   }
 
-  // Sự kiện `close` đến từ mọi đường đóng; đồng bộ lại `open` và trả focus.
+  // Sự kiện `close` đến từ mọi đường đóng; đồng bộ lại `open` và trả focus khi chưa nơi nào khác nhận.
   function onClose(): void {
+    const node = dialog;
     // Sự kiện đến sau khi hộp đã đóng; hộp vừa mở lại thì `close` này thuộc lần trước.
-    if (dialog?.open) return;
+    if (!node || node.open) return;
     open = false;
-    focus.restore();
+    focus.restore(node);
   }
 
   function onCancel(event: Event): void {

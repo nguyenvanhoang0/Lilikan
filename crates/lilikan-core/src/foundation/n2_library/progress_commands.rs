@@ -61,6 +61,17 @@ pub struct LibProgressRevokeReq {
 #[ts(export)]
 pub struct LibProgressRevokeRes {}
 
+/// Hoàn tác đúng một lần xác nhận. Không có `op_id`: `progress_id` đã chỉ đúng một lượt (P-E11).
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibProgressUndoReq {
+    pub progress_id: Uuid,
+}
+/// Mốc bị thay đã có hiệu lực trở lại, nếu có.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibProgressUndoRes {}
+
 /// Đọc mốc theo thứ tự hiển thị. Chương ngoài ngữ cảnh trả `notfound.object`.
 pub fn lib_progress_get(
     vault: &Vault,
@@ -69,6 +80,12 @@ pub fn lib_progress_get(
     let mut stages = vault.read(DbFile::Workspace, |conn| {
         current_progress(conn, req.context_id, req.chapter_id, &req.language_tag)
     })?;
+    sort_for_display(&mut stages);
+    Ok(LibProgressGetRes { stages })
+}
+
+/// Xếp mốc theo thứ tự làm việc, từ Dự kiến tới Đã đăng.
+pub(super) fn sort_for_display(stages: &mut [ProgressRow]) {
     let order = [
         "planned",
         "writing",
@@ -83,7 +100,6 @@ pub fn lib_progress_get(
             .position(|s| *s == row.stage_code)
             .unwrap_or(order.len())
     });
-    Ok(LibProgressGetRes { stages })
 }
 
 /// Xác nhận bốn mốc nền. Mốc đăng phải qua M9, trùng ID khác dữ liệu trả `conflict.state`.

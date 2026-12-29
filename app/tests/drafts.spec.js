@@ -73,7 +73,10 @@ test("B59-1 a new vault takes one click from the Library to the first word", asy
   page,
 }) => {
   await page.goto("/?sample=empty");
-  const title = page.getByRole("heading", { level: 2 });
+  const title = page.getByRole("heading", {
+    level: 2,
+    name: /^Chưa có gì trong Thư viện/,
+  });
   await expect(title).toHaveText(
     /^Chưa có gì trong Thư viện\.\s+Viết câu đầu tiên đi\.$/,
   );
@@ -84,10 +87,11 @@ test("B59-1 a new vault takes one click from the Library to the first word", asy
       parseFloat(getComputedStyle(element).lineHeight),
   );
   expect(Math.round(lines)).toBe(2);
-  await expect(page.getByRole("main").getByRole("button")).toHaveText([
-    "Tạo nháp",
-    "Truyện mới",
-  ]);
+  await expect(
+    page
+      .getByRole("main")
+      .getByRole("button", { name: /^(Tạo nháp|Truyện mới)$/ }),
+  ).toHaveText(["Tạo nháp", "Truyện mới"]);
   await expect(button(page, "Tạo nháp")).toHaveClass(/primary/);
 
   await button(page, "Tạo nháp").click();
@@ -107,7 +111,7 @@ test("B59-1 a new vault takes one click from the Library to the first word", asy
   await expect(heading(page)).toHaveText("Chiều nay nước lên…");
   const color = (locator) =>
     locator.evaluate((element) => getComputedStyle(element).color);
-  const muted = await color(page.getByRole("status"));
+  const muted = await color(page.locator("[data-status-bar]"));
   expect(await color(heading(page).getByRole("button"))).toBe(muted);
   await heading(page).getByRole("button").click();
   const field = page.getByRole("textbox", { name: /^Đổi tên / });
@@ -346,7 +350,7 @@ test("B59-5 relaunching returns to the draft and its paragraph", async ({
   await page.keyboard.type("Đoạn một");
   await page.keyboard.press("Enter");
   await page.keyboard.type("Đoạn hai");
-  await expect(page.getByRole("status")).toHaveText("Đã lưu");
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
   await expect
     .poll(async () => (await state(page)).space_point?.caret?.offset)
     .toBe("Đoạn hai".length);
@@ -518,7 +522,7 @@ test("B59-8 a failed leave keeps the way back", async ({ page }) => {
   await back(page).click();
   await expect(page.getByText(messages["loi.db.disk_full"])).toBeVisible();
   await page.keyboard.type("!");
-  await expect(page.getByRole("status")).toHaveText("Đã lưu");
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
   await page.reload();
   await expect(back(page)).toHaveText("← Quyển");
 });
@@ -591,8 +595,8 @@ test("B59-9 a long first line fits a narrow window", async ({ page }) => {
   const fits = () =>
     page.evaluate(
       () =>
-        document.documentElement.scrollWidth <=
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth <=
+        document.querySelector("[data-scroll-pane]").clientWidth,
     );
   expect(await fits()).toBe(true);
   await back(page).click();
@@ -736,3 +740,28 @@ test("B59-10 going back in history keeps the name on the draft it was typed for"
     .poll(() => calls(page, "edDocRename"))
     .toMatchObject([{ doc_id: DRAFT.doc_id, title: "Tên trước khi lùi" }]);
 });
+
+for (const fail of [false, true]) {
+  test(`settings shortcut waits for chapter save, failure=${fail}`, async ({
+    page,
+  }) => {
+    await page.goto(`/${CHAPTER_URL}`);
+    await expect(editor(page)).toBeFocused();
+    if (fail) await ipc(page).fail("edDocSave", undefined, "db.disk_full");
+    else await ipc(page).hold("edDocSave", 1);
+    await page.keyboard.type("Giữ chữ. ");
+    await page.keyboard.press("Control+,");
+    if (fail) {
+      await expect(page.getByText(messages["loi.db.disk_full"])).toBeVisible();
+      await expect(editor(page)).toHaveAttribute("contenteditable", "true");
+      expect(page.url()).toContain(CHAPTER_URL);
+      await expect(editor(page)).toContainText("Giữ chữ.");
+    } else {
+      await expect.poll(() => ipc(page).held()).toHaveLength(1);
+      await expect(editor(page)).toHaveAttribute("contenteditable", "false");
+      await ipc(page).release("edDocSave", 1);
+      await expect(page).toHaveURL(/#\/settings$/);
+      await expect(page.locator("[data-settings-general]")).toBeVisible();
+    }
+  });
+}

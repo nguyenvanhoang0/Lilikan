@@ -33,7 +33,8 @@ const counts = {
   drafts_matched: 0,
 };
 
-async function start(page, scenario = "khop") {
+// `beside`: Chương 2 có Doc, để mở được ở khung bên (P-B95, ca 21).
+async function start(page, scenario = "khop", beside = false) {
   await page.addInitScript(
     ({
       storyId,
@@ -49,6 +50,7 @@ async function start(page, scenario = "khop") {
       counts,
       status,
       scenario,
+      beside,
     }) => {
       window.isTauri = true;
       window.searchIpc = [];
@@ -106,12 +108,28 @@ async function start(page, scenario = "khop") {
             case "lib_chapter_list":
               return {
                 chapters: Array.from({ length: 40 }, (_, index) => ({
-                  doc_id: index === 0 ? docId : null,
+                  doc_id:
+                    index === 0
+                      ? docId
+                      : index === 1 && beside
+                        ? otherDraftId
+                        : null,
                   title: `Chương ${index + 1}`,
                   chapter_no: index + 1,
                   position_no: index + 1,
                   volume_id: volumeId,
                 })),
+              };
+            case "lib_doc_place_get":
+              if (!beside) return undefined;
+              return {
+                kind: "chapter",
+                story_id: storyId,
+                story_title: story.title,
+                volume_id: volumeId,
+                volume_title: volume.title,
+                chapter_id: args.req.doc_id,
+                title: args.req.doc_id === docId ? "Mốc cũ" : "Bên cạnh",
               };
             case "search_status":
               return scenario === "updating" && !window.searchIndexReady
@@ -238,6 +256,14 @@ async function start(page, scenario = "khop") {
               return resolution;
             }
             case "ed_doc_save":
+              if (window.searchSaveFails) {
+                throw {
+                  code: "io.disk_full",
+                  retry: false,
+                  detail: null,
+                  fields: null,
+                };
+              }
               return { revision_id: revisionId };
             case "ed_doc_open":
               return {
@@ -294,6 +320,7 @@ async function start(page, scenario = "khop") {
       counts,
       status,
       scenario,
+      beside,
     },
   );
   await page.goto(
@@ -467,6 +494,200 @@ test("P-B29 opens the actual older revision read-only", async ({ page }) => {
       command: "ed_doc_open",
       req: expect.objectContaining({ is_main_pane: true }),
     },
+  ]);
+});
+
+for (const [name, stops] of [
+  ["the chapter itself", ["1"]],
+  ["another chapter and back", ["2", "1"]],
+])
+  test(`P-B96 quick open of ${name} leaves the old search revision`, async ({
+    page,
+  }) => {
+    await start(page, "old", true);
+    await search(page);
+    await preview(page)
+      .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+      .click();
+    await expect(page.getByText("Đang mở mốc cũ")).toBeVisible();
+    for (const chapter of stops) {
+      await page.keyboard.press("Control+p");
+      await page.keyboard.type(chapter);
+      const first = page.locator("dialog[open] [role=option]").first();
+      await expect(first).toContainText(`Chương ${chapter}`);
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".tiptap")).toHaveAttribute(
+        "contenteditable",
+        "true",
+      );
+    }
+    await expect(page).toHaveURL(new RegExp(`#/studio/${contextId}/${docId}$`));
+    await expect(page.getByText("Đang mở mốc cũ")).toHaveCount(0);
+  });
+
+// Mốc cũ của Chương 1 ở khung Chính, Chương 2 ở khung Phụ. Mở nhanh không được để chữ cũ mất dòng báo (duyệt vòng 1).
+async function oldBeside(page) {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await start(page, "old", true);
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page.getByText("Đang mở mốc cũ")).toBeVisible();
+  await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+  await page
+    .getByRole("menuitemradio", { name: "Hai cột", exact: true })
+    .click();
+  await page.getByRole("button", { name: /^Mở Chương 2/ }).click();
+  const first = page.locator("[data-frame]").first();
+  const second = page.locator("[data-frame]").nth(1);
+  await expect(second.locator(".tiptap")).toBeVisible();
+  return { first, second };
+}
+
+async function quickOpenChapter(page, number) {
+  await page.keyboard.press("Control+p");
+  await page.keyboard.type(String(number));
+  await expect(
+    page.locator("dialog[open] [role=option]").first(),
+  ).toContainText(`Chương ${number}`);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+}
+
+async function showsOldRevision(frame) {
+  await expect(frame.locator(".tiptap")).toHaveText(text);
+  await expect(frame.getByText("Đang mở mốc cũ")).toBeVisible();
+  await expect(
+    frame.getByRole("button", { name: "Mở bản chính hiện tại", exact: true }),
+  ).toBeVisible();
+}
+
+for (const sideEdits of [true, false])
+  test(`P-B96 quick open of an old revision beside ${sideEdits ? "an edited" : "a read-only"} frame reads the current text`, async ({
+    page,
+  }) => {
+    const { first, second } = await oldBeside(page);
+    if (sideEdits) {
+      await second
+        .getByRole("button", { name: "Sửa ở đây", exact: true })
+        .click();
+      await expect(second.locator(".tiptap")).toHaveAttribute(
+        "contenteditable",
+        "true",
+      );
+    }
+    await showsOldRevision(first);
+    await quickOpenChapter(page, 1);
+    await expect(first.locator(".tiptap")).toHaveText("ABC ông Sáu");
+    await expect(page.getByText("Đang mở mốc cũ")).toHaveCount(0);
+    await expect(first.locator(".tiptap")).toHaveAttribute(
+      "contenteditable",
+      String(!sideEdits),
+    );
+    expect((await calls(page, "ed_doc_open")).at(-1)?.req).toMatchObject({
+      doc_id: docId,
+      is_main_pane: !sideEdits,
+    });
+  });
+
+test("P-B96 quick open of the other frame leaves the old revision as it is, until its own chapter is chosen", async ({
+  page,
+}) => {
+  const { first, second } = await oldBeside(page);
+  await quickOpenChapter(page, 2);
+  await expect(second.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  await expect(page).toHaveURL(
+    new RegExp(`#/studio/${contextId}/${otherDraftId}$`),
+  );
+  await showsOldRevision(first);
+
+  await quickOpenChapter(page, 1);
+  await expect(first.locator(".tiptap")).toHaveText("ABC ông Sáu");
+  await expect(first.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  await expect(page.getByText("Đang mở mốc cũ")).toHaveCount(0);
+});
+
+test("P-B96 a failed save keeps the old revision with its notice", async ({
+  page,
+}) => {
+  const { first, second } = await oldBeside(page);
+  await quickOpenChapter(page, 2);
+  await expect(second.locator(".tiptap")).toBeFocused();
+  await page.evaluate(() => {
+    window.searchSaveFails = true;
+  });
+  await page.keyboard.type("Chưa lưu");
+  await quickOpenChapter(page, 1);
+  await expect(second.getByRole("alert")).toBeVisible();
+  await expect(second.locator(".tiptap")).toContainText("Chưa lưu");
+  await showsOldRevision(first);
+});
+
+test("P-B96 leaving an old revision through the address never keeps its text without the notice", async ({
+  page,
+}) => {
+  const { first } = await oldBeside(page);
+  await page.evaluate((hash) => {
+    location.hash = hash;
+  }, `#/studio/${contextId}/${otherDraftId}`);
+  await expect(page.getByText("Đang mở mốc cũ")).toHaveCount(0);
+  await expect(first.locator(".tiptap")).toHaveText("ABC ông Sáu");
+});
+
+test("P-B95 case 21: a side frame takes the right from an old revision, and opening the tip changes only the main frame", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await start(page, "old", true);
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page.getByText("Đang mở mốc cũ")).toBeVisible();
+  await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+  await page
+    .getByRole("menuitemradio", { name: "Hai cột", exact: true })
+    .click();
+  await page.getByRole("button", { name: /^Mở Chương 2/ }).click();
+  const main = page.locator("[data-frame]").first();
+  const side = page.locator("[data-frame]").nth(1);
+  // Mốc cũ không giữ quyền sửa.
+  await expect(page.getByText("Đang sửa")).toHaveCount(0);
+  await side.getByRole("button", { name: "Sửa ở đây", exact: true }).click();
+  await expect(side.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  await expect(main.getByText("Đang mở mốc cũ")).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Mở bản chính hiện tại", exact: true })
+    .click();
+  await expect(main.locator(".tiptap")).toHaveText("ABC ông Sáu");
+  await expect(main.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "false",
+  );
+  await expect(side.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  expect(
+    (await calls(page, "ed_doc_open")).map(({ req }) => [
+      req.doc_id,
+      req.is_main_pane,
+    ]),
+  ).toEqual([
+    [otherDraftId, false],
+    [otherDraftId, true],
+    [docId, false],
   ]);
 });
 

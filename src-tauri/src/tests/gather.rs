@@ -1,0 +1,274 @@
+//! Gom Chương, hoàn tác lượt gom và nhãn Chương qua IPC (P-E11).
+use super::*;
+use lilikan_core::{
+    common::id::{ContextId, OpId, StoryId, VolumeId},
+    foundation::n6_framework::configuration::{
+        CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
+    },
+    modules::{
+        m01_idea::{CreateIdea, create_idea, idea_volume, place_idea_in_volume},
+        m04_tl::{SceneFields, ScenePosition, create_scene, create_timeline, read_timeline},
+    },
+};
+
+struct Shelf {
+    app: Harness,
+    story: Value,
+    context: Value,
+    chapters: Vec<Value>,
+}
+
+impl Shelf {
+    /// Truyện có ba Chương có tên, đều ngoài Quyển.
+    fn new(root: &Path) -> Self {
+        let folder = root.join("vault");
+        std::fs::create_dir(&folder).unwrap();
+        let app = Harness::with_picker(&root.join("data"), Some(folder));
+        app.open_vault();
+        let story = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
+        let context = app.call("lib_story_get", json!({ "story_id": story }))["context_id"].clone();
+        let chapters = ["Mưa", "Gió", "Nắng"].map(|title| {
+            let id = app.call(
+                "lib_chapter_create",
+                json!({ "op_id": op(), "story_id": story, "context_id": null, "volume_id": null }),
+            )["chapter_id"]
+                .clone();
+            app.call(
+                "lib_chapter_update",
+                json!({ "op_id": op(), "story_id": story, "chapter_id": id, "title": title }),
+            );
+            id
+        });
+        Self {
+            app,
+            story,
+            context,
+            chapters: chapters.into(),
+        }
+    }
+
+    fn list(&self) -> Value {
+        self.app.call(
+            "lib_chapter_list",
+            json!({ "story_id": self.story, "context_id": null, "scope": "story", "volume_id": null }),
+        )
+    }
+
+    fn volumes(&self) -> Vec<Value> {
+        let story = self
+            .app
+            .call("lib_story_get", json!({ "story_id": self.story }));
+        story["volumes"].as_array().unwrap().clone()
+    }
+
+    fn gather(&self, stamp: &Value) -> Value {
+        let moves: Vec<_> = self
+            .chapters
+            .iter()
+            .map(|id| json!({ "chapter_id": id, "before_chapter_id": null }))
+            .collect();
+        json!({
+            "op_id": op(), "story_id": self.story, "context_id": self.context,
+            "stamp": stamp, "volume": { "kind": "new" }, "moves": moves,
+        })
+    }
+
+    fn undo(&self, gathered: &Value) -> Result<Value, Value> {
+        self.app.invoke(
+            "lib_chapters_move_undo",
+            json!({ "op_id": op(), "move_op_id": gathered["op_id"] }),
+        )
+    }
+}
+
+fn typed<T: serde::de::DeserializeOwned>(value: &Value) -> T {
+    serde_json::from_value(value.clone()).unwrap()
+}
+
+// Nghiệm thu P-E11: gom ba Chương vào Quyển mới, gửi lại không tạo Quyển thứ hai, hoàn tác về như cũ.
+#[test]
+fn gathers_and_undoes_through_ipc() {
+    let root = tempfile::tempdir().unwrap();
+    let shelf = Shelf::new(root.path());
+    let before = shelf.list();
+    let req = shelf.gather(&before["stamp"]);
+    let res = shelf.app.call("lib_chapters_move", req.clone());
+    assert_eq!(res["volume_created"], true);
+    assert_eq!(shelf.app.call("lib_chapters_move", req.clone()), res);
+    assert_eq!(shelf.volumes().len(), 1);
+    for (index, chapter) in shelf.list()["chapters"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .enumerate()
+    {
+        assert_eq!(chapter["volume_id"], res["volume_id"]);
+        assert_eq!(chapter["chapter_no"], index + 1);
+    }
+    assert_eq!(shelf.undo(&req).unwrap(), json!({}));
+    assert_eq!(shelf.list(), before);
+    assert!(shelf.volumes().is_empty());
+}
+
+// Nghiệm thu P-E11: mỗi lệnh trả nguyên mã lỗi của lõi.
+#[test]
+fn commands_pass_core_errors_through() {
+    let root = tempfile::tempdir().unwrap();
+    let shelf = Shelf::new(root.path());
+    let stale = shelf.gather(&json!("stale"));
+    let nobody = Uuid::new_v4();
+    let before = shelf.list();
+    for (command, req, code) in [
+        ("lib_chapters_move", stale, "conflict.stale"),
+        (
+            "lib_chapters_move_undo",
+            json!({ "op_id": op(), "move_op_id": nobody }),
+            "conflict.state",
+        ),
+        (
+            "lib_chapter_stages_get",
+            json!({ "story_id": nobody, "context_id": null }),
+            "notfound.object",
+        ),
+        (
+            "lib_progress_undo",
+            json!({ "progress_id": nobody }),
+            "notfound.object",
+        ),
+    ] {
+        let error = shelf.app.invoke(command, req).unwrap_err();
+        assert_eq!(error["code"], code, "{command}: {error}");
+    }
+    assert_eq!(shelf.list(), before);
+    assert!(shelf.volumes().is_empty());
+}
+
+// Nghiệm thu P-E11: Quyển mới đã có ý tưởng hoặc cảnh dự kiến thì hoàn tác giữ Quyển lại.
+#[test]
+fn undo_keeps_a_new_volume_that_modules_use() {
+    for scene in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let shelf = Shelf::new(root.path());
+        let req = shelf.gather(&shelf.list()["stamp"]);
+        let gathered = shelf.app.call("lib_chapters_move", req.clone());
+        let volume_id: VolumeId = typed(&gathered["volume_id"]);
+        let story_id: StoryId = typed(&shelf.story);
+        let context_id: ContextId = typed(&shelf.context);
+        let vault = shelf
+            .app
+            .webview
+            .state::<AppState>()
+            .session()
+            .unwrap()
+            .vault
+            .clone();
+        let enable = |change| {
+            let req = CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Story(story_id),
+                change,
+            };
+            cfg_module_set(&vault, req, 1).unwrap();
+        };
+        let (mut idea, mut timeline) = (None, None);
+        if scene {
+            enable(ModuleChange::Module {
+                module_code: "m04_tl".into(),
+                level: ModuleLevel::Basic.into(),
+            });
+            let line = create_timeline(&vault, context_id, OpId::new(), "Tuyến kể")
+                .unwrap()
+                .key;
+            create_scene(
+                &vault,
+                line,
+                OpId::new(),
+                SceneFields {
+                    title: "Mở đầu",
+                    summary: None,
+                    type_code: None,
+                },
+                ScenePosition {
+                    volume_id: Some(volume_id),
+                    before_scene_id: None,
+                },
+                2,
+            )
+            .unwrap();
+            timeline = Some(line);
+        } else {
+            enable(ModuleChange::Feature {
+                feature_key: "idea.quick".into(),
+                enabled: true.into(),
+            });
+            let created = create_idea(
+                &vault,
+                CreateIdea {
+                    op_id: OpId::new(),
+                    scope_id: story_id.0,
+                    title: None,
+                    body: "Ý đặt theo Quyển.",
+                },
+                2,
+            )
+            .unwrap();
+            place_idea_in_volume(&vault, OpId::new(), created, context_id, volume_id, 3).unwrap();
+            idea = Some(created);
+        }
+
+        shelf.undo(&req).unwrap();
+        assert_eq!(shelf.volumes().len(), 1, "scene: {scene}");
+        assert_eq!(shelf.volumes()[0]["volume_id"], gathered["volume_id"]);
+        let list = shelf.list();
+        assert!(
+            list["chapters"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|chapter| chapter["volume_id"].is_null())
+        );
+        if let Some(idea) = idea {
+            assert_eq!(
+                idea_volume(&vault, idea, context_id).unwrap(),
+                Some(volume_id)
+            );
+        }
+        if let Some(line) = timeline {
+            let read = read_timeline(&vault, line).unwrap();
+            assert_eq!(read.volumes[0].planned_scenes.len(), 1);
+        }
+    }
+}
+
+// Nghiệm thu P-E11: Xong nháp ở bản cũ, chọn lại ở bản mới, hoàn tác về đúng hàng cũ, kể cả sau khi mở lại kho.
+#[test]
+fn stages_read_and_undo_through_ipc() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, story, q, old, mut new) = super::b88::setup(root.path());
+    let read = |app: &Harness| {
+        app.call(
+            "lib_chapter_stages_get",
+            json!({ "story_id": story, "context_id": null }),
+        )
+    };
+    app.call("lib_progress_confirm", old.clone());
+    let before = read(&app);
+    let row = &before["chapters"][0];
+    assert_eq!(before["kinds"][0]["numbering"], "main_seq");
+    assert_eq!(row["latest_revision_id"], new["revision_id"]);
+    assert_eq!(row["stages"][0]["revision_id"], old["revision_id"]);
+    assert!(row["stages"][0]["revision_saved_utc_ms"].is_i64());
+    assert_eq!(app.call("lib_progress_get", q)["stages"], row["stages"]);
+
+    new["stage_code"] = json!("draft_done");
+    app.call("lib_progress_confirm", new.clone());
+    assert_ne!(read(&app), before);
+    drop(app);
+    let app = Harness::with_picker(&root.path().join("data"), Some(root.path().join("vault")));
+    app.open_vault();
+    let undo = json!({ "progress_id": new["op_id"] });
+    assert_eq!(app.call("lib_progress_undo", undo.clone()), json!({}));
+    assert_eq!(read(&app), before);
+    let again = app.invoke("lib_progress_undo", undo).unwrap_err();
+    assert_eq!(again["code"], "conflict.state");
+}

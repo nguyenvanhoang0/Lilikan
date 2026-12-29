@@ -293,7 +293,7 @@ test.describe("scene from text", () => {
     await expect(editor(page)).toContainText("Sửa. ");
   });
 
-  for (const view of [PAGE, "scene-panel"]) {
+  for (const view of [PAGE, "scene-panel-sample"]) {
     test(`focus stays in the column of ${view} when a button goes away`, async ({
       page,
     }) => {
@@ -348,7 +348,7 @@ test.describe("situations", () => {
     await expect(page.getByText(NO_CHAPTER)).toHaveCount(2);
     await button(panel(page), "Cảnh dự kiến").click();
     await expect(sceneTitles(page)).toHaveText(["Cảnh dự kiến 1"]);
-    await open(page, "scene-panel", "state=first");
+    await open(page, "scene-panel-sample", "state=first");
     await expect(panel(page)).toContainText(NO_CHAPTER);
   });
 
@@ -363,22 +363,53 @@ test.describe("situations", () => {
     await button(panel(page), "Chương sau").click();
     await expect(sceneTitles(page)).toHaveText(["Đèn tắt bên sông"]);
 
-    await open(page, "timelines", "state=read_only");
+    await open(page, "timelines-sample", "state=read_only");
     await expect(page.getByText(READ_ONLY)).toHaveCount(1);
     await expect(button(frame(page), "+ Timeline")).toBeDisabled();
+    // Màn thật mở Timeline này (phiếu P-E19); cầu mẫu không có dòng riêng của danh sách mẫu nên ca tự trả.
+    const timeline = {
+      context_id: "library",
+      timeline_id: "sample-tl-song-nuoc",
+      kind: "standalone",
+      name: "Lịch sử vùng sông nước",
+    };
+    await page.evaluate((item) => {
+      const list = { ...item, story_id: null, story_title: null };
+      const view = { volumes: [], chapters: [], unallocated: [], arcs: [] };
+      globalThis.lilikanSample = {
+        calls: [],
+        held: [],
+        faults: [
+          {
+            command: "tlTimelineAllList",
+            patch: { timelines: [{ ...list, scene_count: 0 }] },
+          },
+          {
+            command: "tlViewGet",
+            replace: { timeline: item, scene_types: [], ...view },
+          },
+        ],
+      };
+    }, timeline);
     await row(page, "Lịch sử vùng sông nước").click();
     await expect(
       page.getByRole("heading", { name: "Lịch sử vùng sông nước", level: 1 }),
     ).toBeVisible();
   });
 
-  test("off hides every Timeline command", async ({ page }) => {
+  // Cột vẫn cho xem cảnh đã có, chỉ mờ lệnh ghi (P-B48).
+  test("off dims every Timeline command and keeps the scenes", async ({
+    page,
+  }) => {
     await open(page, PAGE, "state=off");
-    await expect(panel(page)).toHaveText(OFF);
-    await expect(panel(page).getByRole("button")).toHaveCount(0);
+    await expect(panel(page)).toContainText(OFF);
+    await expect(panel(page).getByRole("listitem").first()).toBeVisible();
+    await expect(
+      panel(page).getByRole("button", { name: "Cảnh dự kiến", exact: true }),
+    ).toBeDisabled();
     await selectParagraph(page, 1);
     await expect(bar(page)).toBeHidden();
-    await open(page, "timelines", "state=off");
+    await open(page, "timelines-sample", "state=off");
     await expect(frame(page)).toContainText(OFF);
     await expect(frame(page).getByRole("button")).toHaveCount(0);
   });
@@ -386,7 +417,7 @@ test.describe("situations", () => {
   test("loading keeps the tools and shows the waiting line", async ({
     page,
   }) => {
-    for (const view of ["scene-panel", "timelines"]) {
+    for (const view of ["scene-panel-sample", "timelines-sample"]) {
       await open(page, view, "state=loading");
       await expect(frame(page).getByRole("status").first()).toBeVisible();
       await expect(page.locator("[data-scene], [data-timeline]")).toHaveCount(
@@ -396,9 +427,9 @@ test.describe("situations", () => {
   });
 });
 
-test.describe("timelines", () => {
+test.describe("timelines-sample", () => {
   test("independent timelines can be created many times", async ({ page }) => {
-    await open(page, "timelines");
+    await open(page, "timelines-sample");
     const before = await rows(page).count();
     for (const name of ["Biên niên làng Bến Gió", "Mùa nước cũ"]) {
       await openNewTimeline(page);
@@ -419,7 +450,7 @@ test.describe("timelines", () => {
   });
 
   test("a story that has a Timeline can only be opened", async ({ page }) => {
-    await open(page, "timelines");
+    await open(page, "timelines-sample");
     await openNewTimeline(page);
     await nameField(page, "Tên").fill("Thêm một");
     await expect(button(dialog(page), "Tạo")).toBeEnabled();
@@ -446,7 +477,7 @@ test.describe("timelines", () => {
   });
 
   test("creating for a free story blocks a second one", async ({ page }) => {
-    await open(page, "timelines");
+    await open(page, "timelines-sample");
     await openNewTimeline(page);
     await chooseStory(page, "Nhà ga cuối tuyến");
     await nameField(page, "Tên").fill("Chuyến tàu");
@@ -461,7 +492,7 @@ test.describe("timelines", () => {
   test("creating the first Timeline moves focus to the header button", async ({
     page,
   }) => {
-    await open(page, "timelines", "state=first");
+    await open(page, "timelines-sample", "state=first");
     await button(frame(page), "+ Timeline").focus();
     await page.keyboard.press("Enter");
     await dialog(page).getByRole("radio", { name: "Độc lập" }).click();
@@ -475,7 +506,7 @@ test.describe("timelines", () => {
   test("Escape returns focus to the button that opened the dialog", async ({
     page,
   }) => {
-    await open(page, "timelines", "state=first");
+    await open(page, "timelines-sample", "state=first");
     await expect(frame(page)).toContainText("Chưa có Timeline nào.");
     await openNewTimeline(page);
     await page.keyboard.press("Escape");
@@ -534,7 +565,7 @@ test.describe("geometry", () => {
       const border = 1;
       expect(inner.width).toBeCloseTo(width - border, 0);
       const overflow = await page.evaluate(() => {
-        const root = document.scrollingElement;
+        const root = document.querySelector("[data-scroll-pane]");
         const column = document.querySelector("aside:has([data-scene-panel])");
         return [root, column].map((el) => el.scrollWidth - el.clientWidth);
       });
@@ -562,7 +593,7 @@ test.describe("geometry", () => {
   });
 
   test("the owner label of a Timeline is a filled pill", async ({ page }) => {
-    await open(page, "timelines");
+    await open(page, "timelines-sample");
     const owner = rows(page).first().locator(".owner");
     await expect(owner).toHaveCSS("border-top-width", "0px");
     await expect(owner).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
@@ -583,8 +614,8 @@ test.describe("geometry", () => {
       expect(
         await page.evaluate(
           () =>
-            document.scrollingElement.scrollWidth -
-            document.scrollingElement.clientWidth,
+            document.querySelector("[data-scroll-pane]").scrollWidth -
+            document.querySelector("[data-scroll-pane]").clientWidth,
         ),
       ).toBe(0);
     };
@@ -594,7 +625,7 @@ test.describe("geometry", () => {
     await check(frame(page));
     await openCreate(page);
     await check(dialog(page));
-    await open(page, "timelines");
+    await open(page, "timelines-sample");
     await openNewTimeline(page);
     await check(dialog(page));
     await page.keyboard.press("Escape");

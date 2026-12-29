@@ -23,13 +23,17 @@
 
   let { items, label, start, onselect, onclose }: Props = $props();
 
+  const uid = $props.id();
   let list = $state<HTMLUListElement>();
   let active = $state(-1);
 
   // Có mục bật tắt thì mọi mục chừa cột dấu ✓ để chữ thẳng hàng.
   const checkable = $derived(items.some((item) => item.checked !== undefined));
 
-  const isDisabled = (index: number) => items[index]?.disabled === true;
+  // Mọi mục đều mờ thì vẫn cho focus đi qua để Esc, Tab đóng được; kích hoạt vẫn bị chặn ở `activate`.
+  const allDisabled = $derived(items.every((item) => item.disabled === true));
+  const skip = (index: number) =>
+    !allDisabled && items[index]?.disabled === true;
 
   function focusItem(index: number): void {
     active = index;
@@ -39,14 +43,14 @@
   }
 
   $effect(() => {
-    // Mở menu là focus vào mục đầu hoặc mục cuối làm được.
+    // Mở menu là focus vào mục đầu hoặc mục cuối không bị bỏ qua.
     const from = start === "first" ? -1 : items.length;
     focusItem(
       stepIndex(
         items.length,
         from,
         start === "first" ? "ArrowDown" : "ArrowUp",
-        isDisabled,
+        skip,
       ),
     );
   });
@@ -70,7 +74,7 @@
       onclose();
     } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) {
       event.preventDefault();
-      focusItem(stepIndex(items.length, active, key, isDisabled));
+      focusItem(stepIndex(items.length, active, key, skip));
     } else if (key === "Enter" || key === " ") {
       event.preventDefault();
       const item = items[index];
@@ -82,7 +86,7 @@
           items.map((item) => item.label),
           active,
           event.key,
-          isDisabled,
+          skip,
         ),
       );
     }
@@ -109,6 +113,7 @@
       tabindex={index === active ? 0 : -1}
       data-overlay-active={index === active ? "" : undefined}
       aria-disabled={item.disabled ? "true" : undefined}
+      aria-describedby={item.detail ? `${uid}-detail-${index}` : undefined}
       class:danger={item.danger}
       onclick={() => activate(item)}
       onkeydown={(event) => onKeydown(event, index)}
@@ -120,7 +125,15 @@
       {#if checkable}
         <span class="check" aria-hidden="true">{item.checked ? "✓" : ""}</span>
       {/if}
-      <span class="label">{item.label}</span>
+      <span class="label">
+        {item.label}
+        {#if item.detail}
+          <!-- Ẩn khỏi tên mục; `aria-describedby` vẫn đọc được phần tử ẩn. -->
+          <span id={`${uid}-detail-${index}`} class="detail" aria-hidden="true">
+            {item.detail}
+          </span>
+        {/if}
+      </span>
       {#if item.shortcut}
         <kbd>{item.shortcut}</kbd>
       {/if}
@@ -188,6 +201,13 @@
 
   .label {
     flex: 1;
+  }
+
+  .detail {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
   }
 
   kbd {

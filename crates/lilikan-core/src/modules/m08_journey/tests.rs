@@ -1050,8 +1050,15 @@ fn journey_sort_rolls_back_second_failure() {
     assert!(result.is_err());
     assert_eq!(j.list_pinned_milestones().unwrap(), before);
 }
+#[path = "goal_words_tests.rs"]
+mod goal_words_tests;
+
+#[path = "goal_archive_tests.rs"]
+mod goal_archive_tests;
 #[path = "goal_tests.rs"]
 mod goal_tests;
+#[path = "output_tests.rs"]
+mod output_tests;
 
 // Nghiệm thu P-B44: biên số IPC không được làm mất số hoặc để lại ghim không đọc được.
 #[test]

@@ -2,7 +2,7 @@
 use super::*;
 
 fn read(tx: &Transaction, f: &Fixture) -> Vec<HistoryItem> {
-    history(tx, f, f, f.context, f.profile, None).unwrap()
+    history(tx, f, f, f.context, f.profile, None, false).unwrap()
 }
 // Ép thứ tự ID ngược với thứ tự biên cần kiểm.
 fn replace_id(tx: &Transaction, old: Uuid, new: Uuid) -> Uuid {
@@ -69,7 +69,7 @@ fn groups_and_filters() {
         assert_eq!(ids(&all), [c, d, a, b]);
         assert!(all.iter().all(|i| !i.conflicting));
         assert_eq!(
-            history(tx, f, f, f.context, f.profile, Some("nghe")).unwrap(),
+            history(tx, f, f, f.context, f.profile, Some("nghe"), false).unwrap(),
             all[2..]
         );
     })
@@ -124,6 +124,38 @@ fn only_certain_non_null_participants() {
     })
 }
 
+// Nghiệm thu P-C33 dòng 20 (P-M58 ca 5): ghi trùng cùng một giá trị không phải là trái nhau,
+// như `state_at` vẫn trả giá trị đó.
+#[test]
+fn equal_values_do_not_conflict() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        let a = x.seed(A, f.c(1), Ongoing);
+        let b = x.seed(A, f.c(3), Ongoing);
+        assert_eq!(x.at(f.c(3)), val(A));
+        let items = read(tx, f);
+        assert_eq!(ids(&items), [a, b]);
+        assert!(items.iter().all(|i| !i.conflicting));
+    })
+}
+
+// Nghiệm thu P-C33 dòng 20 (P-M58 ca 4): mất cảnh ở cuối thì không biết phủ tới đâu.
+// Dòng vẫn đứng theo đầu còn đọc được, giữ biên gốc và không bị coi là phủ chắc chắn.
+#[test]
+fn missing_end_scene_keeps_the_row_in_place() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        let a = x.seed(A, f.c(1), f.s(2));
+        let b = x.seed(B, f.s(1), Ongoing);
+        f.deleted = true;
+        let items = read(tx, f);
+        assert_eq!(ids(&items), [a, b]);
+        assert_eq!(items[0].end, f.s(2));
+        assert_eq!((items[0].start_index, items[0].end_index), (Some(1), None));
+        assert!(items.iter().all(|i| !i.conflicting));
+    })
+}
+
 // Nghiệm thu P-M58: 6 (hồi quy, xanh trên mã cũ qua view và load)
 #[test]
 fn resolves_before_loading() {
@@ -133,7 +165,7 @@ fn resolves_before_loading() {
         x.profile_id = f.old;
         x.seed(B, f.c(1), Ongoing);
         assert_eq!(
-            ids(&history(tx, f, f, f.context, f.old, None).unwrap()),
+            ids(&history(tx, f, f, f.context, f.old, None, false).unwrap()),
             [a]
         );
     })
@@ -162,7 +194,7 @@ fn empty_vs_missing() {
     check(|tx, f| {
         assert!(read(tx, f).is_empty());
         assert_eq!(
-            history(tx, f, f, f.context, Uuid::new_v4(), None)
+            history(tx, f, f, f.context, Uuid::new_v4(), None, false)
                 .unwrap_err()
                 .code,
             "notfound.object"
@@ -175,7 +207,7 @@ fn empty_vs_missing() {
 fn disabled() {
     check(|tx, f| {
         f.off = true;
-        let e = history(tx, f, f, f.context, f.profile, None).unwrap_err();
+        let e = history(tx, f, f, f.context, f.profile, None, false).unwrap_err();
         assert_eq!(e, AppError::new("module.off").with_detail("tl.lin"));
         f.off = false;
         tx.execute(
@@ -184,7 +216,7 @@ fn disabled() {
         )
         .unwrap();
         assert_eq!(
-            history(tx, f, f, f.context, f.profile, None).unwrap_err(),
+            history(tx, f, f, f.context, f.profile, None, false).unwrap_err(),
             AppError::new("module.off").with_detail("wiki.time")
         );
     })
@@ -229,7 +261,7 @@ fn invalid_attribute() {
     check(|tx, f| {
         for code in ["", "A"] {
             assert_eq!(
-                history(tx, f, f, f.context, f.profile, Some(code))
+                history(tx, f, f, f.context, f.profile, Some(code), false)
                     .unwrap_err()
                     .code,
                 "input.invalid"

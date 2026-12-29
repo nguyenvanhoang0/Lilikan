@@ -1,7 +1,7 @@
 // Dữ liệu mẫu của trang Cài đặt (phiếu P-B77). `SAMPLE_WORKSPACE` không có thiết lập nên dựng ở đây.
 import { createSubscriber } from "svelte/reactivity";
 import type { ViewState } from "../../shell/view-state";
-import { DEFAULT_SCROLLBAR, DEFAULT_THEME } from "../../ui/token/appearance";
+import { DEFAULT_APPEARANCE } from "./settings";
 import type { AppearanceValues, SoftwareLicense } from "./settings";
 import { DEFAULT_BINDINGS, type Bindings } from "./shortcuts";
 
@@ -13,29 +13,7 @@ class SampleSession {
     this.#notify = update;
   });
 
-  #appearance: AppearanceValues = {
-    theme: DEFAULT_THEME,
-    scrollbar: DEFAULT_SCROLLBAR,
-    navPosition: "left",
-    libraryView: "auto",
-    pageSize: "24",
-    pageTarget: "page",
-    frameGap: "gap",
-    statusItems: {
-      words: true,
-      chars: false,
-      paragraph: true,
-      version: true,
-      language: true,
-      review_queue: true,
-      chapter_goal: false,
-      ideas: false,
-      session_time: false,
-      edit_right: true,
-      main_version: true,
-      last_backup: false,
-    },
-  };
+  #appearance: AppearanceValues = DEFAULT_APPEARANCE;
   #bindings: Bindings = DEFAULT_BINDINGS;
 
   get appearance(): AppearanceValues {

@@ -146,7 +146,7 @@ fn applied_sequence(conn: &Connection) -> i64 {
 }
 
 fn assert_upgraded(conn: &Connection) {
-    assert_eq!(applied_sequence(conn), 3, "m03_rel/0003 was not committed");
+    assert_eq!(applied_sequence(conn), 4, "m03_rel/0004 was not committed");
     let version = rusqlite::version_number();
     assert!(
         version >= 3_035_000,
@@ -171,7 +171,7 @@ fn migrated(mut data: [Vec<Vec<Value>>; 6]) -> [Vec<Vec<Value>>; 6] {
 }
 
 fn assert_opened_upgraded(directory: &TestWorkspace) {
-    let vault = directory.open();
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 4).unwrap();
     vault
         .read(DbFile::Workspace, |conn| {
             assert_upgraded(conn);
@@ -337,7 +337,8 @@ fn upgraded_workspace_refuses_m3_0001_opener_without_writing() {
             [
                 [Value::Integer(1)],
                 [Value::Integer(2)],
-                [Value::Integer(3)]
+                [Value::Integer(3)],
+                [Value::Integer(4)]
             ]
         );
         assert_eq!(related_data(&conn), migrated(before_upgrade));
@@ -479,13 +480,177 @@ fn preserves_calendar_rows_and_constraints() {
             .unwrap();
         *mode = Value::Text("world".into());
     }
-    drop(directory.open());
+    drop(open_with_workspace_migrations_through(directory.path(), "m03_rel", 4).unwrap());
     assert_eq!(snapshot(), expected);
     let conn = directory.snapshot();
     assert_eq!(
         rows(&conn, "SELECT max_side FROM rel_types"),
         [[Value::Null]]
     );
-    assert_eq!(applied_sequence(&conn), 3);
+    assert_eq!(applied_sequence(&conn), 4);
     assert!(rows(&conn, "PRAGMA foreign_key_check").is_empty());
+}
+
+// Nghiệm thu P-M54 ca 11: giữ hàng world, khóa và chỉ mục khi mở từ 0004 lên 0005.
+#[test]
+fn upgrades_rank_holdings() {
+    let directory = TestWorkspace::new();
+    legacy_workspace(&directory, 1, true);
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 4).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            assert_eq!(applied_sequence(tx), 4);
+            let scope =
+                Uuid::from_bytes(tx.query_row("SELECT scope_id FROM rel_types", [], |r| r.get(0))?);
+            let system = Uuid::new_v4();
+            create_object(tx, system, "rel_rank_system", Some(scope), 1)?;
+            tx.execute(
+                "INSERT INTO rel_rank_systems(system_id,scope_id,name,applies_to,created_utc_ms)
+             VALUES(?,?,'S','character',1)",
+                params![system.as_bytes(), scope.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_ranks(system_id,rank_id,name,sort) VALUES(?,'a','A',1)",
+                [system.as_bytes()],
+            )?;
+            tx.execute(
+                "INSERT INTO rel_rank_holdings
+             SELECT randomblob(16),context_id,?,'a',NULL,holder_id,holder_kind,
+                    'world',NULL,NULL,12.25 FROM rel_goals",
+                [system.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    drop(vault);
+    let snapshot = || {
+        let db = directory.snapshot();
+        [
+            rows(&db, "SELECT * FROM rel_rank_holdings"),
+            rows(
+                &db,
+                "SELECT name,sql FROM sqlite_schema WHERE type='index' AND tbl_name='rel_rank_holdings'",
+            ),
+            rows(
+                &db,
+                "SELECT \"table\",\"from\",\"to\",on_update,on_delete FROM pragma_foreign_key_list('rel_rank_holdings')",
+            ),
+        ]
+    };
+    let before = snapshot();
+    assert_eq!(before[0].len(), 1);
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 5).unwrap();
+    assert_eq!(applied_sequence(&directory.snapshot()), 5);
+    let after = snapshot();
+    assert_eq!(before[0], after[0]);
+    for i in 1..=2 {
+        assert!(before[i].iter().all(|row| after[i].contains(row)));
+    }
+    vault
+        .write(DbFile::Workspace, |tx| {
+            assert_eq!(
+                tx.execute("UPDATE rel_rank_holdings SET rank_id=NULL", [])?,
+                1
+            );
+            assert!(rows(tx, "PRAGMA foreign_key_check").is_empty());
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-M55 ca 10.
+#[test]
+fn upgrades_skill_learned() {
+    let directory = TestWorkspace::new();
+    legacy_workspace(&directory, 1, true);
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 5).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            assert_eq!(applied_sequence(tx), 5);
+            let scope =
+                Uuid::from_bytes(tx.query_row("SELECT scope_id FROM rel_types", [], |r| r.get(0))?);
+            let tree = Uuid::new_v4();
+            create_object(tx, tree, "rel_skill_tree", Some(scope), 1)?;
+            tx.execute(
+                "INSERT INTO rel_skill_trees(tree_id,scope_id,name,created_utc_ms)
+                 VALUES(?,?,'T',1)",
+                params![tree.as_bytes(), scope.as_bytes()],
+            )?;
+            for (node, mode, world) in [("a", "world", Some(7.75)), ("b", "unknown", None)] {
+                tx.execute(
+                    "INSERT INTO rel_skill_nodes(tree_id,node_id,name) VALUES(?,?,'S')",
+                    params![tree.as_bytes(), node],
+                )?;
+                tx.execute(
+                    "INSERT INTO rel_skill_learned
+                     SELECT context_id,?,?,holder_id,holder_kind,?,NULL,NULL,? FROM rel_goals",
+                    params![tree.as_bytes(), node, mode, world],
+                )?;
+            }
+            Ok(())
+        })
+        .unwrap();
+    drop(vault);
+    let snapshot = || {
+        let db = directory.snapshot();
+        [
+            rows(
+                &db,
+                "SELECT context_id,tree_id,node_id,learner_id,learner_kind,from_mode,
+                        from_chapter_id,from_scene_id,from_world_min
+                 FROM rel_skill_learned ORDER BY node_id",
+            ),
+            rows(
+                &db,
+                "SELECT name,sql FROM sqlite_schema WHERE type='index' AND sql IS NOT NULL
+                 AND tbl_name='rel_skill_learned'",
+            ),
+            rows(
+                &db,
+                "SELECT \"table\",\"from\",\"to\",on_update,on_delete FROM pragma_foreign_key_list('rel_skill_learned')",
+            ),
+        ]
+    };
+    let before = snapshot();
+    assert_eq!(before[0].len(), 2);
+    let vault = open_with_workspace_migrations_through(directory.path(), "m03_rel", 6).unwrap();
+    assert_eq!(applied_sequence(&directory.snapshot()), 6);
+    let after = snapshot();
+    assert_eq!(before[0], after[0]);
+    for i in 1..=2 {
+        assert!(before[i].iter().all(|row| after[i].contains(row)));
+    }
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let added = rows(
+                tx,
+                "SELECT count(DISTINCT learn_id),min(length(learn_id)),max(lost)
+                 FROM rel_skill_learned",
+            );
+            assert_eq!(added, [[2, 16, 0].map(Value::Integer)]);
+            // Hàng thứ hai của cùng kỹ năng ở mốc khác được nhận, cùng mốc trống thì không.
+            let copy = |node: &str, lost: i64| {
+                tx.execute(
+                    "INSERT INTO rel_skill_learned
+                     SELECT randomblob(16),context_id,tree_id,node_id,learner_id,learner_kind,
+                            'unknown',NULL,NULL,NULL,?2
+                     FROM rel_skill_learned WHERE node_id=?1 LIMIT 1",
+                    params![node, lost],
+                )
+            };
+            assert!(copy("a", 0).is_ok());
+            for (node, lost) in [("a", 1), ("b", 1), ("a", 2)] {
+                assert!(copy(node, lost).is_err(), "{node} {lost}");
+            }
+            for sql in [
+                "UPDATE rel_skill_learned SET from_mode='chapter' WHERE node_id='b'",
+                "UPDATE rel_skill_learned SET from_world_min=1 WHERE node_id='b'",
+                "UPDATE rel_skill_learned SET node_id='c' WHERE node_id='b'",
+            ] {
+                assert!(tx.execute(sql, []).is_err(), "{sql}");
+            }
+            assert!(rows(tx, "PRAGMA foreign_key_check").is_empty());
+            Ok(())
+        })
+        .unwrap();
 }

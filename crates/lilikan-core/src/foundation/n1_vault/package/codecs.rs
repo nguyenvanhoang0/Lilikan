@@ -6,7 +6,7 @@ use rusqlite::Connection;
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::import::{ImportComparison, ImportConflict};
+use super::super::import::{ImportCompareContext, ImportComparison, ImportConflict};
 use super::manifest::{ExternalEndpoint, valid_codec_name};
 use crate::common::error::AppError;
 
@@ -117,6 +117,19 @@ pub struct ExternalObject {
 
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
+    /// Tên và hai mốc sửa của mục. Chỉ đọc kho, truyền lỗi SQLite cho bên gọi.
+    fn preview_metadata(
+        &self,
+        _db: &Connection,
+        _record: &Value,
+    ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
+        Ok(Default::default())
+    }
+    /// Codec có thể thay bản ghi loại này khi lấy bản gói.
+    fn supports_incoming(&self, _kind: &str) -> bool {
+        false
+    }
+
     /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
     /// Bộ thiếu hoặc trái nguồn làm gói bị từ chối với `io.unreadable`.
     fn anchor_bindings(
@@ -152,6 +165,17 @@ pub trait RestoreCodec: Send + Sync {
     /// Chỉ khai cho bản ghi con không có dòng sổ riêng.
     fn import_parent(&self, _record: &Value) -> Option<(&'static str, &'static str)> {
         None
+    }
+
+    /// Kiểm sự hiện diện của con theo khóa đích, độc lập với nội dung.
+    /// Chỉ Some(false) xác nhận vắng. None giữ đường so bình thường khi
+    /// codec không xác định được. Lỗi đọc kho truyền nguyên cho bên gọi.
+    fn import_child_present(
+        &self,
+        _db: &Connection,
+        _record: &Value,
+    ) -> Result<Option<bool>, AppError> {
+        Ok(None)
     }
 
     /// Cặp tên trường phiên bản làm việc và ngữ cảnh của Doc cha.
@@ -224,8 +248,41 @@ pub trait RestoreCodec: Send + Sync {
         }
     }
 
+    /// So bản ghi đã ánh xạ với kho trước khi ghi cùng ngữ cảnh các Doc giữ bản máy.
+    /// Mặc định gọi `matches_existing` để codec không khai gì thêm giữ nguyên hành vi.
+    fn matches_existing_import(
+        &self,
+        db: &Connection,
+        record: &Value,
+        _context: &ImportCompareContext,
+    ) -> Result<ImportComparison, AppError> {
+        self.matches_existing(db, record)
+    }
+
     /// Đọc lại dữ liệu đã nạp. Sai dấu vết hoặc thiếu trường bắt buộc trả `io.unreadable`.
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError>;
+
+    /// Hậu kiểm trong cùng giao dịch nhập, với ánh xạ đã dùng lúc nạp.
+    /// Mặc định giữ cách kiểm và mã lỗi của phục hồi.
+    fn verify_import(
+        &self,
+        workspace: &Connection,
+        records: &[Value],
+        _context: &crate::foundation::n1_vault::import::ImportLoadContext,
+    ) -> Result<(), AppError> {
+        self.verify(workspace, records)
+    }
+
+    /// Đổi ID trong phần nhật ký gộp hồ sơ mà chính codec này ghi. `ids` trả ID mới,
+    /// chỉ cho ID đã đổi trong lượt nhập. `None` nghĩa là phần này không đi theo bản sao.
+    /// Gọi lại ở lượt hậu kiểm nên cùng đầu vào phải cho cùng kết quả.
+    fn remap_merge_part(
+        &self,
+        _log: &Value,
+        _ids: &dyn Fn(Uuid) -> Option<Uuid>,
+    ) -> Result<Option<Value>, AppError> {
+        Ok(None)
+    }
 }
 
 /// Các trình đọc và nạp đã được bên hợp thành ghép vào ca dựng kho.

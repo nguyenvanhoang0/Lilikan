@@ -3,13 +3,6 @@ import messages from "../../i18n/vi.json";
 import type { AppError } from "../../types/gen/AppError";
 import { isAppError } from "../../bridge/backup-commands";
 
-export const BACKUP_MARK = {
-  up_to_date: "✓",
-  pending: "…",
-  running: "↻",
-  failed: "!",
-} as const;
-
 export function backupDate(utcMs: number): string {
   const date = new Date(utcMs);
   const clock = date.toLocaleTimeString("vi-VN", {
@@ -125,6 +118,17 @@ export function unansweredSubmission(error: AppError): boolean {
   );
 }
 
+// Trạng thái lỗi trên dải trạng thái: chỉ ba lỗi có lý do ngắn đã chốt (phiếu P-E16), lỗi khác không đoán.
+export function failedState(error: AppError | undefined): string {
+  if (error?.code === "io.disk_full")
+    return t("settings.backup.state.failed.disk_full");
+  if (error?.code === "io.permission")
+    return t("settings.backup.state.failed.permission");
+  if (error?.code === "io.unreadable" && backupReason(error) === "target_lost")
+    return t("settings.backup.state.failed.target_lost");
+  return t("settings.backup.state.failed");
+}
+
 export function backupError(error: AppError, restoring = false) {
   const specialUnreadable = unreadableMessage(error);
   if (specialUnreadable !== null) {
@@ -183,6 +187,16 @@ export function backupError(error: AppError, restoring = false) {
       message,
       action: "choose",
       label: t("settings.backup.change_destination"),
+    } as const;
+  // Lượt phục hồi có đường riêng ở dưới (phiếu P-B97 chỉ đổi lượt không phục hồi).
+  if (
+    !restoring &&
+    (error.code === "io.unreadable" || error.code === "io.legacy_encoding")
+  )
+    return {
+      message,
+      action: "choose",
+      label: t("settings.restore.choose_other"),
     } as const;
   if (restoring && error.code === "io.unreadable")
     return {

@@ -1,6 +1,16 @@
 //! N2 · Tạo tức thì và sắp xếp Truyện, Quyển, Chương trong kho.
 
 mod chapter;
+mod chapter_moves;
+mod chapter_stages;
+pub use chapter_moves::*;
+pub use chapter_stages::*;
+mod archive_commands;
+pub use archive_commands::*;
+mod archive_list;
+pub use archive_list::*;
+mod archive_preview;
+pub use archive_preview::*;
 mod narrative;
 pub use narrative::*;
 mod draft_move;
@@ -15,6 +25,8 @@ mod progress_commands;
 pub use progress_commands::*;
 pub(super) mod rebuild_rows;
 pub(crate) mod review;
+mod review_commands;
+pub use review_commands::*;
 pub mod shared_refs;
 mod storage;
 mod story;
@@ -22,6 +34,7 @@ mod structure;
 pub(super) mod update;
 mod volume;
 mod volume_lifecycle;
+mod volume_restore_items;
 mod volume_undo;
 
 pub use chapter::*;
@@ -39,7 +52,9 @@ pub use volume_lifecycle::{
     PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation,
     VolumePlacement, invalidate_volume_undo_placement,
 };
-pub use volume_undo::undo_volume_delete;
+pub use volume_undo::{
+    LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes, lib_volume_delete_undo, undo_volume_delete,
+};
 
 #[cfg(test)]
 mod tests;

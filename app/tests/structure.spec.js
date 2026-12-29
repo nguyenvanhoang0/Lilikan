@@ -408,18 +408,25 @@ test.describe("labels", () => {
     await expect(label(page, "Cầu Bến Gió")).toHaveText(/Sẵn sàng đăng/);
   });
 
-  test("undoing draft done from r7 confirms r5 again", async ({ page }) => {
+  // Bản mẫu lưu mỗi ngày một bản: bản 5 là 05/10, bản 7 là 07/10.
+  const OLD_MARK =
+    /Xong nháp ở bản lưu \S+ 05\/10\/2026, bản mới nhất là bản lưu \S+ 07\/10\/2026/;
+  test("undoing draft done from the 7th save confirms the 5th again", async ({
+    page,
+  }) => {
     await open(page);
     const target = row(page, "Người viết thư");
-    await expect(target).toContainText("Xong nháp ở r5, bản mới nhất r7");
+    await expect(target).toContainText(OLD_MARK);
     await setStage(page, "Người viết thư", "Xong nháp");
     await expect(toast(page)).toContainText(
-      "Đã đổi nhãn Chương 9 thành Xong nháp ở bản r7.",
+      /^Đã đổi nhãn Chương 9 thành Xong nháp ở bản lưu \S+ 07\/10\/2026\./,
     );
-    await expect(target).not.toContainText("r5");
+    await expect(target).not.toContainText("05/10/2026");
     await undo(page);
-    await expect(target).toContainText("Xong nháp ở r5, bản mới nhất r7");
-    await expect(toast(page)).toContainText("về Xong nháp ở bản r5.");
+    await expect(target).toContainText(OLD_MARK);
+    await expect(toast(page)).toContainText(
+      /về Xong nháp ở bản lưu \S+ 05\/10\/2026\./,
+    );
     const commands = await page.evaluate(async () => {
       const { sampleStore } =
         await import("/src/lib/features/structure/sample.ts");
@@ -432,12 +439,12 @@ test.describe("labels", () => {
         entry.stage_code,
         chapter.revisions.find(
           (saved) => saved.revision_id === entry.revision_id,
-        )?.revision_no,
+        )?.saved_utc_ms,
       ]);
     });
     expect(commands).toEqual([
-      ["confirm", "draft_done", 7],
-      ["confirm", "draft_done", 5],
+      ["confirm", "draft_done", Date.UTC(2026, 9, 7, 5)],
+      ["confirm", "draft_done", Date.UTC(2026, 9, 5, 5)],
     ]);
   });
 });
@@ -844,8 +851,8 @@ for (const width of [1440, 1100]) {
     const overflow = () =>
       page.evaluate(
         () =>
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       );
     const smallTargets = (root) =>
       root.evaluate((node) =>

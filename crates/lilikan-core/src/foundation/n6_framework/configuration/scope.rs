@@ -5,15 +5,17 @@ use std::collections::BTreeMap;
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
     ModuleLevel, RuleLevel, ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog, invalid},
-    kit::{Kit, current_kit},
+    kit::Kit,
     local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting},
     module::{ModuleAvailability, ModulePreference, ScopeLayer, resolve_scope},
     received::{DEFAULTS_VERSION, read_received},
+    tool_rows::{Draft, ToolRows},
 };
 use crate::{
     common::{
@@ -24,15 +26,17 @@ use crate::{
 };
 
 /// Yêu cầu cfg_scope_get tại Thư viện, Truyện hoặc Quyển.
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, TS)]
+#[ts(export)]
 pub struct CfgScopeGetReq {
     /// Đích dùng để giải các lớp và nhận giá trị ghi nhật ký.
     pub target: ScopeTarget,
 }
 
 /// Nguồn cung cấp giá trị đã chọn ở từng khóa.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
 #[serde(tag = "kind", content = "target", rename_all = "snake_case")]
+#[ts(export)]
 pub enum ScopeSource {
     /// Mặc định của danh mục nghiệp vụ.
     Catalog,
@@ -45,7 +49,8 @@ pub enum ScopeSource {
 }
 
 /// Giá trị tại phạm vi và nơi cung cấp lựa chọn.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
+#[ts(export)]
 pub struct Effective<T> {
     /// Giá trị sau khi áp các lớp và kiểm phụ thuộc.
     pub value: T,
@@ -54,7 +59,8 @@ pub struct Effective<T> {
 }
 
 /// Cấu hình theo từng khóa; mô-đun thiếu phụ thuộc có mức hiệu lực tắt.
-#[derive(Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
+#[ts(export)]
 pub struct CfgScopeGetRes {
     /// Mức hiệu lực của mô-đun sau khi kiểm phụ thuộc.
     pub modules: BTreeMap<String, Effective<ModuleLevel>>,
@@ -79,7 +85,16 @@ impl ScopePath {
     }
 }
 
+/// Phạm vi còn dùng. Lưu trữ trả `notfound.archived`; không có, đã xóa vĩnh viễn trả `notfound.object`.
 pub(super) fn scope_path(conn: &Connection, target: ScopeTarget) -> Result<ScopePath, AppError> {
+    resolve_scope_path(conn, target, false)
+}
+
+fn resolve_scope_path(
+    conn: &Connection,
+    target: ScopeTarget,
+    allow_archived: bool,
+) -> Result<ScopePath, AppError> {
     let id = target.id();
     let object = conn
         .query_row(
@@ -99,6 +114,7 @@ pub(super) fn scope_path(conn: &Connection, target: ScopeTarget) -> Result<Scope
     }
     match lifecycle.as_str() {
         "active" => {}
+        "archived" if allow_archived => {}
         "archived" => return Err(AppError::new("notfound.archived")),
         _ => return Err(AppError::new("notfound.object")),
     }
@@ -127,7 +143,8 @@ pub(super) fn library_id(conn: &Connection) -> Result<LibraryId, AppError> {
 }
 
 /// Mức kiểm tra hiệu lực cùng phiên bản quy tắc trong danh mục.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
+#[ts(export)]
 pub struct RulePreference {
     pub level: RuleLevel,
     pub version: i64,
@@ -135,7 +152,7 @@ pub struct RulePreference {
 
 pub(super) struct Selections {
     pub(super) module_choices: BTreeMap<String, Effective<ModulePreference>>,
-    availability: ModuleAvailability,
+    pub(super) availability: ModuleAvailability,
     pub(super) features: BTreeMap<String, Effective<bool>>,
     pub(super) settings: BTreeMap<String, Effective<Value>>,
     pub(super) rules: BTreeMap<String, Effective<RulePreference>>,
@@ -247,14 +264,34 @@ pub(crate) fn read_scope_features(
 
 /// Đọc một thiết lập nghiệp vụ theo các lớp hiệu lực trong giao dịch của bên gọi.
 /// Kho cũ chưa có phạm vi Thư viện dùng mặc định danh mục. Khóa sai trả `internal.bug`.
-pub(in crate::foundation) fn read_scope_setting(
+pub(crate) fn read_scope_setting(
     conn: &Connection,
     target: Option<ScopeTarget>,
     key: &str,
 ) -> Result<Value, AppError> {
+    read_setting(conn, target, key, false)
+}
+
+/// Như [`read_scope_setting`] nhưng đọc cả phạm vi ở Lưu trữ, theo đúng lớp đã đặt trước đó.
+/// Dành cho đường lưu nội dung: Doc của Chương vẫn dùng được khi Quyển chứa nó ở Lưu trữ.
+/// Phạm vi không có hoặc đã xóa vĩnh viễn vẫn trả `notfound.object`.
+pub(in crate::foundation) fn read_scope_setting_including_archived(
+    conn: &Connection,
+    target: Option<ScopeTarget>,
+    key: &str,
+) -> Result<Value, AppError> {
+    read_setting(conn, target, key, true)
+}
+
+fn read_setting(
+    conn: &Connection,
+    target: Option<ScopeTarget>,
+    key: &str,
+    allow_archived: bool,
+) -> Result<Value, AppError> {
     let catalog = catalog()?;
     let value = if let Some(target) = target {
-        let path = scope_path(conn, target)?;
+        let path = resolve_scope_path(conn, target, allow_archived)?;
         selections_at(conn, catalog, &path, target, None)?
             .settings
             .remove(key)
@@ -271,13 +308,18 @@ pub(in crate::foundation) fn read_scope_setting(
     })
 }
 
-/// Kiểm thiết lập riêng lưu ở Truyện, không tính bản chụp mặc định lúc tạo.
+/// Thêm và sao lưu tự động dùng chung điều kiện trống (17 §6.10).
+/// Lịch sử áp bộ vẫn tính sau hoàn tác, còn bản chụp mặc định không phải chỉnh riêng.
 pub(in crate::foundation) fn has_story_overrides(
     conn: &Connection,
     story_id: StoryId,
 ) -> Result<bool, AppError> {
     Ok(conn.query_row(
-        "SELECT EXISTS (SELECT 1 FROM scope_settings WHERE target_kind = 'story' AND target_id = ?1)",
+        "SELECT EXISTS (SELECT 1 FROM scope_settings WHERE target_kind = 'story' AND target_id = ?1)
+         OR EXISTS (SELECT 1 FROM module_preferences WHERE target_kind = 'story' AND target_id = ?1)
+         OR EXISTS (SELECT 1 FROM feature_overrides WHERE target_kind = 'story' AND target_id = ?1)
+         OR EXISTS (SELECT 1 FROM policy_rules WHERE target_kind = 'story' AND target_id = ?1)
+         OR EXISTS (SELECT 1 FROM kit_applies WHERE target_kind = 'story' AND target_id = ?1)",
         [story_id.to_bytes()],
         |row| row.get(0),
     )?)
@@ -288,9 +330,9 @@ pub(super) fn scope_configuration(
     catalog: &Catalog,
     path: &ScopePath,
     target: ScopeTarget,
-    preview: Option<&Kit>,
+    draft: Option<Draft<'_>>,
 ) -> Result<CfgScopeGetRes, AppError> {
-    let mut result = selections_at(conn, catalog, path, target, preview)?.effective(catalog);
+    let mut result = selections_at(conn, catalog, path, target, draft)?.effective(catalog);
     result.settings.insert(
         JOURNAL_ENABLED.into(),
         read_journal_setting(conn, target, path)?,
@@ -303,48 +345,91 @@ pub(super) fn selections_at(
     catalog: &Catalog,
     path: &ScopePath,
     target: ScopeTarget,
-    preview: Option<&Kit>,
+    draft: Option<Draft<'_>>,
 ) -> Result<Selections, AppError> {
+    let rows_at = |scope: ScopeTarget| match draft {
+        Some(draft) if draft.target == scope => Ok(draft.rows.clone()),
+        _ => ToolRows::load(conn, scope),
+    };
     let mut selections = Selections::defaults(catalog);
     if let Some(story) = path.story {
         // Truyện cũ chưa có bộ đã nhận vẫn đọc được mặc định Thư viện.
         if !read_received(conn, &mut selections, catalog, story)? {
-            selections.apply_scope(conn, catalog, ScopeTarget::Library(path.library), None)?;
+            let library = ScopeTarget::Library(path.library);
+            selections.apply_scope(conn, catalog, library, rows_at(library)?)?;
         }
-        selections.apply_scope(
-            conn,
-            catalog,
-            ScopeTarget::Story(story),
-            preview.filter(|_| target == ScopeTarget::Story(story)),
-        )?;
+        let story = ScopeTarget::Story(story);
+        let rows = rows_at(story)?;
+        if rows.kit.is_some() {
+            // Cách viết áp ở Truyện thay hẳn phần tính năng và mức đã nhận (17 §4.1). Thiết lập khác giữ nguyên.
+            selections.module_choices.clear();
+            selections.features.clear();
+        }
+        selections.apply_scope(conn, catalog, story, rows)?;
         if matches!(target, ScopeTarget::Volume(_)) {
-            selections.apply_scope(conn, catalog, target, preview)?;
+            selections.apply_scope(conn, catalog, target, rows_at(target)?)?;
         }
     } else {
-        selections.apply_scope(conn, catalog, target, preview)?;
+        selections.apply_library(conn, catalog, target, rows_at(target)?)?;
     }
     Ok(selections)
 }
 
 impl Selections {
+    /// Đọc trực tiếp Thư viện. Chưa có bộ nào thì đặt bộ mặc định của danh mục bên dưới.
+    /// Truyện cũ chưa có bản chụp đọc Thư viện qua `apply_scope` nên không nhận lớp này.
+    fn apply_library(
+        &mut self,
+        conn: &Connection,
+        catalog: &Catalog,
+        target: ScopeTarget,
+        rows: ToolRows,
+    ) -> Result<(), AppError> {
+        if rows.kit.is_none() {
+            let (features, policy) = Kit::for_new_story(catalog).layer(catalog)?;
+            let mut layer = ScopeLayer::default();
+            layer.suggested.features = features;
+            self.set_rule_levels(policy, ScopeSource::Catalog, false);
+            self.resolve(catalog, layer, ScopeSource::Catalog);
+        }
+        // Luôn có một bộ cung cấp lớp gợi ý, nên các dòng chưa ghim không còn hiệu lực.
+        self.apply_layer(conn, catalog, target, rows, false)
+    }
+
+    fn resolve(&mut self, catalog: &Catalog, layer: ScopeLayer, source: ScopeSource) {
+        self.availability = resolve_scope(
+            catalog,
+            &mut self.module_choices,
+            &mut self.features,
+            layer,
+            source,
+        );
+    }
+
     fn apply_scope(
         &mut self,
         conn: &Connection,
         catalog: &Catalog,
         target: ScopeTarget,
-        preview: Option<&Kit>,
+        rows: ToolRows,
+    ) -> Result<(), AppError> {
+        // Bộ đang áp cung cấp lớp gợi ý. Khi thiếu bộ đó, dùng các dòng mặc định đã có.
+        let read_unpinned = rows.kit.is_none();
+        self.apply_layer(conn, catalog, target, rows, read_unpinned)
+    }
+
+    fn apply_layer(
+        &mut self,
+        conn: &Connection,
+        catalog: &Catalog,
+        target: ScopeTarget,
+        rows: ToolRows,
+        read_unpinned: bool,
     ) -> Result<(), AppError> {
         let id = target.id();
         let source = ScopeSource::Scope(target);
-        let stored;
-        let kit = if let Some(kit) = preview {
-            Some(kit)
-        } else {
-            stored = current_kit(conn, target)?.map(|(_, kit)| kit);
-            stored.as_ref()
-        };
         let mut layer = ScopeLayer::default();
-        if let Some(kit) = kit {
+        if let Some(kit) = &rows.kit {
             let (features, policy) = kit.layer(catalog)?;
             layer.suggested.features = features;
             self.set_rule_levels(
@@ -353,52 +438,30 @@ impl Selections {
                 matches!(target, ScopeTarget::Volume(_)) && kit.policy.is_none(),
             );
         }
-        let args = params![id.as_bytes(), target.kind()];
-        let choices = params![id.as_bytes(), target.kind(), kit.is_none()];
-        // Bộ đang áp cung cấp lớp gợi ý. Khi thiếu bộ đó, dùng các dòng mặc định đã có.
-        let mut stmt = conn.prepare(
-            "SELECT module_code, json_quote(level), pinned FROM module_preferences
-             WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
-        )?;
-        let mut rows = stmt.query(choices)?;
-        while let Some(row) = rows.next()? {
-            let code: String = row.get(0)?;
+        for (code, choice) in rows.modules {
             if catalog.contains_module(&code) {
-                let values = if row.get::<_, bool>(2)? {
-                    &mut layer.authored.modules
-                } else {
-                    &mut layer.suggested.modules
-                };
-                values.insert(code, decode(&row.get::<_, String>(1)?)?);
+                if choice.pinned {
+                    layer.authored.modules.insert(code, choice.value);
+                } else if read_unpinned {
+                    layer.suggested.modules.insert(code, choice.value);
+                }
             }
         }
-        let mut stmt = conn.prepare(
-            "SELECT feature_key, enabled, pinned FROM feature_overrides
-             WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
-        )?;
-        let mut rows = stmt.query(choices)?;
-        while let Some(row) = rows.next()? {
-            let key: String = row.get(0)?;
+        for (key, choice) in rows.features {
             if catalog
                 .features
                 .get(&key)
                 .is_some_and(|feature| feature.tier != FeatureTier::Core)
             {
-                let values = if row.get::<_, bool>(2)? {
-                    &mut layer.authored.features
-                } else {
-                    &mut layer.suggested.features
-                };
-                values.insert(key, row.get(1)?);
+                if choice.pinned {
+                    layer.authored.features.insert(key, choice.value);
+                } else if read_unpinned {
+                    layer.suggested.features.insert(key, choice.value);
+                }
             }
         }
-        self.availability = resolve_scope(
-            catalog,
-            &mut self.module_choices,
-            &mut self.features,
-            layer,
-            source,
-        );
+        let args = params![id.as_bytes(), target.kind()];
+        self.resolve(catalog, layer, source);
         let mut stmt = conn.prepare(
             "SELECT setting_key, value FROM scope_settings WHERE target_id = ?1 AND target_kind = ?2",
         )?;

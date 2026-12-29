@@ -42,6 +42,7 @@ impl WikiProvider<Transaction<'_>> for Fixture {
                 types: vec![],
                 names: vec![],
                 lifecycle: Lifecycle::Active,
+                gender: None,
                 redirected_from: None,
             }],
             missing: vec![],
@@ -66,6 +67,13 @@ impl WikiProvider<Transaction<'_>> for Fixture {
         _: &Transaction,
         _: LinkedProfilesRequest,
     ) -> Result<Vec<LinkedProfile>, AppError> {
+        unreachable!()
+    }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
         unreachable!()
     }
 }
@@ -245,6 +253,7 @@ impl Fixture {
     fn archive(&self, id: Uuid, archived: bool) -> Result<(), AppError> {
         set_archived(
             &self.vault,
+            self,
             self.context,
             &ArchiveOperation {
                 op_id: OpId::new(),
@@ -286,7 +295,7 @@ fn author_workflow() {
         f.list(Filter {
             closed: Some(false),
             subject: Some(f.dung),
-            chapter: None
+            ..Default::default()
         }),
         [id]
     );

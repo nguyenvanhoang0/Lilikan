@@ -1,0 +1,28 @@
+name: Tắt cập nhật Windows
+description: Giảm việc Windows Update và Defender tự cập nhật giữa lúc chạy bộ thử (actions/runner-images#15542).
+# Không chặn được lượt cập nhật Defender đầu tiên sau khi máy ảo khởi động.
+# Máy ảo của GitHub bị hủy sau mỗi job. Không dùng cho máy cá nhân.
+runs:
+  using: composite
+  steps:
+    - shell: pwsh
+      run: |
+        # Bước này chỉ giảm nhiễu. Lỗi ở đây thì cảnh báo, bộ thử vẫn chạy.
+        $ErrorActionPreference = 'Stop'
+        function Invoke-Step($name, $action) {
+          try { & $action; Write-Host "${name}: ok" }
+          catch { Write-Host "::warning::${name}: $($_.Exception.Message)" }
+        }
+        Invoke-Step 'NoAutoUpdate' {
+          $key = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
+          if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+          Set-ItemProperty -Path $key -Name NoAutoUpdate -Value 1 -Type DWord
+        }
+        Invoke-Step 'SignatureUpdateCatchupInterval' { Set-MpPreference -SignatureUpdateCatchupInterval 0 }
+        foreach ($service in 'UsoSvc', 'wuauserv') {
+          Invoke-Step "$service disabled" { Set-Service -Name $service -StartupType Disabled }
+          Invoke-Step "$service stopped" { Stop-Service -Name $service -Force -NoWait }
+        }
+        Get-Service UsoSvc, wuauserv, WaaSMedicSvc, WinDefend -ErrorAction SilentlyContinue |
+          Format-Table Name, Status, StartType | Out-String | Write-Host
+        exit 0

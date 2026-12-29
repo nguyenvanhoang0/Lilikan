@@ -13,13 +13,17 @@ use crate::{
     foundation::n6_framework::configuration::{Effective, ScopeTarget, read_scope_features},
 };
 
+mod adoption;
+mod anchor_save;
 pub mod catalog;
 pub mod commands;
 pub mod copy;
 pub mod definition;
+mod edit;
 pub mod lifecycle;
 mod package;
 pub mod profile;
+mod read_model;
 mod restore;
 pub mod scope;
 pub mod search;
@@ -31,12 +35,22 @@ mod wiki_reader;
 #[cfg(test)]
 mod tests;
 
+pub use adoption::{
+    AdoptIdea, AdoptedField, AdoptedIdea, AdoptionSource, AdoptionTarget, FieldMode, IdeaPart,
+    SeenDoc, adopt_idea,
+};
+pub use anchor_save::WikiAnchorSave;
 pub use catalog::{Gender, profile_gender};
 pub use package::{LegacyWikiCodec, WikiPackageCodec};
+pub use read_model::{
+    WikiFieldValue, WikiOtherName, WikiProfileField, WikiProfileSection, WikiRedirectedFrom,
+    WikiRefTarget, WikiSectionSuggestion, WikiTypeEntry,
+};
 pub use restore::{WikiProfileRecord, load_wiki_profile};
 pub use shared_stamp::shared_wiki_stamp;
 pub use wiki_reader::{WikiReadProvider, list_profiles};
 
+const OWNER_PART: &str = "m02_wiki";
 const PROFILE_KIND: &str = "wiki_profile";
 const WIKI_FEATURE: &str = "wiki.prof";
 
@@ -108,3 +122,23 @@ fn require_wiki_enabled(conn: &Connection, scope_id: Uuid) -> Result<(), AppErro
 
 #[cfg(test)]
 mod package_tests;
+
+/// Đọc theo lô tên đích Cần xử lý trong giao dịch của N2.
+pub struct WikiReviewNames;
+
+impl crate::foundation::n2_library::ReviewTargetNames for WikiReviewNames {
+    fn kind(&self) -> &str {
+        "wiki_profile"
+    }
+    fn titles(
+        &self,
+        conn: &rusqlite::Connection,
+        targets: &[crate::foundation::n2_library::ReviewTarget],
+    ) -> Result<crate::foundation::n2_library::ReviewTitles, crate::common::error::AppError> {
+        crate::foundation::n2_library::review_titles(
+            conn,
+            targets,
+            "SELECT ctx,id,title FROM targets JOIN wiki_profiles ON profile_id=id",
+        )
+    }
+}

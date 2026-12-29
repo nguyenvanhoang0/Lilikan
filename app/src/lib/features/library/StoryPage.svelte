@@ -13,10 +13,12 @@
 </script>
 
 <script lang="ts">
+  import { tick, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import { newOpId } from "../../bridge/commands";
   import type { Chapter } from "../../types/gen/Chapter";
+  import type { ChapterId } from "../../types/gen/ChapterId";
   import type { CoverChange } from "../../types/gen/CoverChange";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
@@ -24,6 +26,7 @@
   import type { StoryId } from "../../types/gen/StoryId";
   import type { Volume } from "../../types/gen/Volume";
   import type { VolumeId } from "../../types/gen/VolumeId";
+  import { showToast } from "../../shell/toast";
   import Button from "../../ui/basic/Button.svelte";
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
@@ -32,7 +35,12 @@
     DraftHome,
     LibraryAdapter,
     StoryDetails,
+    StoryHome,
+    StoryRead,
   } from "./library-adapter";
+  import { chaptersByVolume, type ChapterBlock } from "./chapter-block";
+  import { StoryReader } from "./story-reader.svelte";
+  import type { DraftRef } from "./draft-moves";
   import DraftSection from "./DraftSection.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import CoverField from "./CoverField.svelte";
@@ -40,54 +48,134 @@
   import { serialReader } from "./serial-reader";
   import LoadError from "./LoadError.svelte";
   import ChapterList from "./ChapterList.svelte";
+  import ChapterName from "./ChapterName.svelte";
   import { chapterCountText, volumeCountText, wordCountText } from "./counts";
 
   interface Props {
     library: LibraryAdapter;
     storyId: StoryId;
     libraryHref: string;
+    links: { href: string; titleKey: string }[];
+    journeyHref: string;
+    timelineHref: string;
+    // `tl.lin` có bật ở Truyện không; đọc lỗi thì không hiện lối vào.
+    timelineEnabled: () => Promise<boolean>;
+    // Thuật ngữ bản dịch, chỉ hiện khi `lang.term` bật ở Truyện (phiếu P-E12).
+    termsHref: string;
+    termsEnabled: () => Promise<boolean>;
     volumeHref: (volumeId: VolumeId) => string;
     docHref: (target: DocTarget) => string;
     openDoc: (target: DocTarget) => void;
     // Tạo bản thảo trong Truyện rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
     newDraft: (home: DraftHome) => void;
+    // Mở hộp «Tạo Chương từ bản thảo»; `oncreated` chạy sau khi hộp đóng mà đã tạo (phiếu P-B60).
+    draftToChapter: (draft: DraftRef, oncreated: () => void) => void;
     creatingDraft: boolean;
     // Kho chỉ đọc: không đổi tên, không tạo bản thảo được.
     readOnly: boolean;
+    // Danh sách Chương ngoài Quyển có menu và Dời (phiếu P-E02); không truyền thì vẽ `ChapterList`.
+    chapterList?: Snippet<[ChapterBlock]>;
+    // Tăng khi Truyện vừa đổi từ trang khác, và cách báo ngược lại khi trang này đã gỡ.
+    version?: number;
+    onchanged?: () => void;
   }
 
   let {
     library,
     storyId,
     libraryHref,
+    links,
+    journeyHref,
+    timelineHref,
+    timelineEnabled,
+    termsHref,
+    termsEnabled,
     volumeHref,
     docHref,
     openDoc,
     newDraft,
+    draftToChapter,
     creatingDraft,
     readOnly,
+    chapterList,
+    version = 0,
+    onchanged = () => undefined,
   }: Props = $props();
 
-  interface Loaded {
-    story: StoryDetails;
-    outside: Chapter[];
-    volumes: { volume: Volume; chapters: Chapter[] }[];
-    home: DraftHome;
-  }
+  const reader = new StoryReader({
+    library: () => library,
+    storyId: () => storyId,
+    version: () => version,
+    onchanged: () => onchanged(),
+    openDoc: (target) => openDoc(target),
+  });
+  const loaded = $derived(reader.loaded);
+  const error = $derived(reader.error);
+  const groups = $derived(chaptersByVolume(loaded?.chapters ?? []));
+  const chaptersById = $derived(
+    new Map(loaded?.chapters.map((item) => [item.chapter_id, item])),
+  );
+  // Theo giá trị chứ không theo lượt đọc, để khối Bản thảo không đọc lại sau mỗi lần dời Chương.
+  const contextId = $derived(loaded?.story.context_id);
+  const home = $derived<DraftHome | null>(
+    contextId === undefined ? null : { context_id: contextId, volume_id: null },
+  );
+  const block = $derived.by((): ChapterBlock | null =>
+    loaded === null
+      ? null
+      : {
+          ...loaded,
+          ...reader.readerOf(storyId),
+          volumeId: null,
+          label: t("library.story.outside_volume"),
+          empty: t("library.story.outside_volume_empty"),
+          readOnly,
+          name: chapterName,
+          open: (docId) => openChapter(docId),
+          focusHeading: () => outsideHeading?.focus(),
+          heading: outsideTitle,
+        },
+  );
 
-  let loaded = $state<Loaded | null>(null);
-  let error = $state<unknown>(null);
-  let attempt = $state(0);
+  let timelineShown = $state(false);
+  $effect(() => {
+    let current = true;
+    timelineShown = false;
+    void timelineEnabled().then(
+      (enabled) => {
+        if (current) timelineShown = enabled;
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  });
+
+  let termsShown = $state(false);
+  $effect(() => {
+    let current = true;
+    termsShown = false;
+    void termsEnabled().then(
+      (enabled) => {
+        if (current) termsShown = enabled;
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  });
+
   let backLink = $state<HTMLAnchorElement>();
-  // `op_id` của lượt tạo Chương chưa có kết quả, kèm Quyển đích (`null` là cuối Truyện, ngoài Quyển).
-  // Bấm lại cùng đích gửi lại cùng `op_id` (MHT-06); xong thì bỏ.
-  let chapterOp: { volumeId: VolumeId | null; opId: OpId } | null = null;
-  // Đích của lượt tạo đang chạy; một lượt một lúc. `undefined` là không có lượt nào.
-  let creating = $state<VolumeId | null | undefined>(undefined);
-  let createError = $state<{
-    volumeId: VolumeId | null;
-    error: unknown;
-  } | null>(null);
+  let outsideHeading = $state<HTMLHeadingElement>();
+  let volumesHeading = $state<HTMLHeadingElement>();
+  // Lượt đọc lại sau khi một bản thảo thành Chương, và chỗ của dòng đó để trả focus.
+  let draftsRead = $state.raw<{ focusAt: number | null }>({ focusAt: null });
+  // `op_id` của lượt tạo Quyển chưa có kết quả; bấm lại gửi lại cùng `op_id` (MHT-06).
+  let volumeOp: OpId | null = null;
+  let creatingVolume = $state(false);
+  let volumeError = $state.raw<unknown>(null);
   let view = $state<VolumeView>(rememberedView);
   // Quyển đang thu ở kiểu Cột; giữ khi đổi sang Lưới rồi về Cột. Quyển mặc định mở.
   const collapsed = new SvelteSet<VolumeId>();
@@ -96,85 +184,109 @@
   const volumeTitles: Record<VolumeId, { edit(): Promise<void> } | undefined> =
     $state({});
   const summaries: Record<VolumeId, HTMLElement | undefined> = $state({});
+  const covers: Record<VolumeId, HTMLElement | undefined> = $state({});
+  // Kiểu Lưới chỉ có ô sửa tên cho Quyển vừa tạo.
+  let gridRename = $state<VolumeId | null>(null);
 
   const readVolumeCover = serialReader((assetId) => library.readImage(assetId));
 
-  async function load(id: StoryId): Promise<Loaded> {
-    const [story, outside] = await Promise.all([
-      library.getStory(id),
-      library.listChapters(id, { kind: "outside_volume" }),
-    ]);
-    const home = { context_id: story.context_id, volume_id: null };
-    const volumes = await Promise.all(
-      story.volumes.map(async (volume) => ({
-        volume,
-        chapters: await library.listChapters(id, {
-          kind: "volume",
-          volume_id: volume.volume_id,
-        }),
-      })),
-    );
-    return { story, outside, volumes, home };
+  // Giữ trang đang hiện trong lúc đọc, để Quyển đang thu và chỗ cuộn không đổi.
+  async function readAgain(index: number) {
+    await reader.readerOf(storyId).refresh();
+    draftsRead = { focusAt: index };
   }
 
   $effect(() => {
-    const id = storyId;
-    void attempt;
-    let current = true;
-    loaded = null;
-    error = null;
+    void storyId;
     collapsed.clear();
     renaming.clear();
-    load(id).then(
-      (result) => {
-        if (current) loaded = result;
-      },
-      (received: unknown) => {
-        if (current) error = received;
-      },
-    );
-    return () => {
-      current = false;
-    };
+    gridRename = null;
+    volumeOp = null;
+    volumeError = null;
   });
 
   function chapterHref(docId: DocId): string {
-    return loaded === null
+    return contextId === undefined
       ? ""
-      : docHref({ context_id: loaded.story.context_id, doc_id: docId });
+      : docHref({ context_id: contextId, doc_id: docId });
   }
 
-  // Chương mới ở cuối Truyện (ngoài Quyển) hoặc cuối một Quyển, rồi mở Doc chính của nó trong Studio.
-  async function createChapter(story: StoryDetails, volumeId: VolumeId | null) {
-    if (creating !== undefined) return;
-    creating = volumeId;
-    createError = null;
-    if (chapterOp?.volumeId !== volumeId) {
-      chapterOp = { volumeId, opId: newOpId() };
-    }
+  function openChapter(docId: DocId) {
+    if (contextId !== undefined)
+      openDoc({ context_id: contextId, doc_id: docId });
+  }
+
+  // Quyển mới ở cuối Truyện, ô tên vào chế độ sửa ngay. Truyện đang có Quyển trống thì lõi mở lại Quyển đó.
+  async function createVolume(story: StoryDetails) {
+    if (creatingVolume) return;
+    const { story_id } = story.story;
+    const { refresh } = reader.readerOf(story_id);
+    const target = { story_id, context_id: story.context_id };
+    creatingVolume = true;
+    volumeError = null;
+    volumeOp ??= newOpId();
     try {
-      const created = await library.createChapter({
-        op_id: chapterOp.opId,
-        story_id: story.story.story_id,
-        context_id: story.context_id,
-        volume_id: volumeId,
-      });
-      chapterOp = null;
-      openDoc({ context_id: story.context_id, doc_id: created.doc_id });
+      const { volume_id, reused } = await library.createVolume(
+        volumeOp,
+        story_id,
+      );
+      volumeOp = null;
+      await refresh();
+      if (reused) showToast({ message: t("library.story.volume_reused") });
+      else offerVolumeUndo(target, volume_id, refresh);
+      if (storyId === story_id) await editVolume(volume_id);
     } catch (received) {
-      createError = { volumeId, error: received };
+      volumeError = received;
     } finally {
-      creating = undefined;
+      creatingVolume = false;
     }
   }
 
-  async function changeCover(shown: Loaded, opId: OpId, cover: CoverChange) {
+  async function editVolume(volumeId: VolumeId) {
+    collapsed.delete(volumeId);
+    if (view === "grid") gridRename = volumeId;
+    await tick();
+    await volumeTitles[volumeId]?.edit();
+  }
+
+  function offerVolumeUndo(
+    target: StoryHome,
+    volumeId: VolumeId,
+    refresh: () => Promise<void>,
+  ) {
+    const opId = newOpId();
+    const adapter = library;
+    const undo = async () => {
+      let message: string;
+      let again = false;
+      try {
+        const deleted = await adapter.deleteEmptyVolume(opId, target, volumeId);
+        message = t(
+          deleted
+            ? "library.story.volume_undone"
+            : "library.story.volume_not_empty",
+        );
+        if (deleted) volumesHeading?.focus();
+      } catch {
+        message = t("library.story.volume_undo_failed");
+        again = true;
+      }
+      await refresh();
+      showToast({ message, ...(again ? { onundo: () => void undo() } : {}) });
+    };
+    showToast({
+      message: t("library.story.volume_created"),
+      onundo: () => void undo(),
+    });
+  }
+
+  async function changeCover(shown: StoryRead, opId: OpId, cover: CoverChange) {
     const { story } = shown.story;
     const changed = await library.changeStoryCover(opId, story.story_id, cover);
     story.cover_asset_id = changed.cover_asset_id;
   }
 
-  async function renameStory(shown: Loaded, opId: OpId, title: string) {
+  async function renameStory(shown: StoryRead, opId: OpId, title: string) {
     shown.story.story = await library.renameStory(
       opId,
       shown.story.story.story_id,
@@ -212,6 +324,7 @@
   function chooseView(next: VolumeView) {
     // Kiểu Lưới không có ô sửa: bỏ lượt đang sửa ở kiểu Cột, về lại sẽ thấy tên đang lưu.
     renaming.clear();
+    gridRename = null;
     view = next;
     rememberedView = next;
   }
@@ -241,6 +354,24 @@
   }
 </script>
 
+{#snippet chapterName(chapterId: ChapterId)}
+  {@const chapter = chaptersById.get(chapterId)}
+  {#if chapter}
+    <ChapterName
+      {chapter}
+      docHref={chapterHref}
+      {readOnly}
+      onrename={renameChapter}
+    />
+  {/if}
+{/snippet}
+
+{#snippet outsideTitle()}
+  <h2 id="story-outside" tabindex="-1" bind:this={outsideHeading}>
+    {t("library.story.outside_volume")}
+  </h2>
+{/snippet}
+
 <article class="story">
   <a class="back" href={libraryHref} bind:this={backLink}>
     {t("library.story.back")}
@@ -250,7 +381,7 @@
     <h1>{t("library.story.title")}</h1>
     <LoadError
       {error}
-      onretry={() => (attempt += 1)}
+      onretry={() => reader.retry()}
       focusFallback={backLink}
     />
   {:else if loaded === null}
@@ -296,40 +427,65 @@
           <p class="description">{story.story.description}</p>
         {/if}
         <div class="actions">
+          {#each links as link (link.href)}<a href={link.href}>
+              {t(link.titleKey)}
+            </a>{/each}
+          <a href={journeyHref}>{t("library.story.journey")}</a>
+          {#if timelineShown}
+            <a href={timelineHref}>{t("library.story.timeline")}</a>
+          {/if}
+          {#if termsShown}
+            <a href={termsHref}>{t("library.story.terms")}</a>
+          {/if}
           <Button
             label={t("library.story.new_chapter")}
             variant="primary"
-            busy={creating === null}
-            onclick={() => void createChapter(story, null)}
+            busy={reader.creating === null}
+            disabled={readOnly}
+            onclick={() => void reader.createChapter(null)}
           />
           <NewDraftButton
             label={t("library.draft.new_here")}
             busy={creatingDraft}
             locked={readOnly}
-            onclick={() => newDraft(shown.home)}
+            onclick={() => home && newDraft(home)}
           />
         </div>
-        {#if createError !== null && createError.volumeId === null}
-          <ErrorState error={createError.error} />
+        {#if reader.createError?.volumeId === null}
+          <ErrorState error={reader.createError.error} />
         {/if}
       </div>
     </header>
 
     <section aria-labelledby="story-outside">
-      <h2 id="story-outside">{t("library.story.outside_volume")}</h2>
-      <ChapterList
-        chapters={loaded.outside}
-        empty={t("library.story.outside_volume_empty")}
-        docHref={chapterHref}
-        {readOnly}
-        onrename={renameChapter}
-      />
+      {#if chapterList && block}
+        {@render chapterList(block)}
+      {:else}
+        {@render outsideTitle()}
+        <ChapterList
+          chapters={groups.get(null) ?? []}
+          empty={t("library.story.outside_volume_empty")}
+          docHref={chapterHref}
+          {readOnly}
+          onrename={renameChapter}
+        />
+      {/if}
     </section>
 
     <section aria-labelledby="story-volumes">
       <div class="section-head">
-        <h2 id="story-volumes">{t("library.story.volumes")}</h2>
-        {#if loaded.volumes.length > 0}
+        <h2 id="story-volumes" tabindex="-1" bind:this={volumesHeading}>
+          {t("library.story.volumes")}
+        </h2>
+        <span class="new-volume">
+          <Button
+            label={t("library.story.new_volume")}
+            busy={creatingVolume}
+            disabled={readOnly}
+            onclick={() => void createVolume(story)}
+          />
+        </span>
+        {#if story.volumes.length > 0}
           <div
             class="segmented"
             role="radiogroup"
@@ -350,15 +506,20 @@
           </div>
         {/if}
       </div>
-      {#if loaded.volumes.length === 0}
+      {#if volumeError !== null}
+        <ErrorState error={volumeError} />
+      {/if}
+      {#if story.volumes.length === 0}
         <p class="muted">{t("library.story.volumes_empty")}</p>
       {:else if view === "grid"}
         <ul class="volume-grid">
-          {#each loaded.volumes as { volume, chapters }, index (volume.volume_id)}
+          {#each story.volumes as volume, index (volume.volume_id)}
             {@const number = index + 1}
+            {@const chapters = groups.get(volume.volume_id) ?? []}
             <li class="volume-card">
               <a
                 class="volume-cover placeholder"
+                bind:this={covers[volume.volume_id]}
                 href={volumeHref(volume.volume_id)}
                 aria-label={volumeCoverLabel(number, volume.title)}
               >
@@ -375,26 +536,50 @@
                 </StoredImage>
               </a>
               <span class="volume-info">
-                <b>{volumeFullTitle(number, volume.title)}</b>
+                {#if gridRename === volume.volume_id}
+                  <EditableTitle
+                    bind:this={volumeTitles[volume.volume_id]}
+                    bind:editing={
+                      () => renaming.has(volume.volume_id),
+                      (next: boolean) => {
+                        if (next) renaming.add(volume.volume_id);
+                        else {
+                          renaming.delete(volume.volume_id);
+                          gridRename = null;
+                        }
+                      }
+                    }
+                    value={volume.title}
+                    untitled={t("library.story.volume_untitled")}
+                    {readOnly}
+                    onsave={(opId: OpId, title: string) =>
+                      renameVolume(volume, opId, title)}
+                    returnFocus={() => covers[volume.volume_id]}
+                  />
+                {:else}
+                  <b>{volumeFullTitle(number, volume.title)}</b>
+                {/if}
                 <small>{chapterCountText(chapters.length)}</small>
                 <button
                   type="button"
                   class="add-chapter"
-                  aria-busy={creating === volume.volume_id}
-                  onclick={() => void createChapter(story, volume.volume_id)}
+                  aria-busy={reader.creating === volume.volume_id}
+                  disabled={readOnly}
+                  onclick={() => void reader.createChapter(volume.volume_id)}
                 >
                   {t("library.story.volume_new_chapter", { number })}
                 </button>
-                {#if createError !== null && createError.volumeId === volume.volume_id}
-                  <ErrorState error={createError.error} />
+                {#if reader.createError?.volumeId === volume.volume_id}
+                  <ErrorState error={reader.createError.error} />
                 {/if}
               </span>
             </li>
           {/each}
         </ul>
       {:else}
-        {#each loaded.volumes as { volume, chapters }, index (volume.volume_id)}
+        {#each story.volumes as volume, index (volume.volume_id)}
           {@const number = index + 1}
+          {@const chapters = groups.get(volume.volume_id) ?? []}
           {@const editing = renaming.has(volume.volume_id)}
           <div class="volume">
             <a
@@ -475,14 +660,15 @@
                   <button
                     type="button"
                     class="add-chapter"
-                    aria-busy={creating === volume.volume_id}
-                    onclick={() => void createChapter(story, volume.volume_id)}
+                    aria-busy={reader.creating === volume.volume_id}
+                    disabled={readOnly}
+                    onclick={() => void reader.createChapter(volume.volume_id)}
                   >
                     {t("library.story.volume_new_chapter", { number })}
                   </button>
                 </div>
-                {#if createError !== null && createError.volumeId === volume.volume_id}
-                  <ErrorState error={createError.error} />
+                {#if reader.createError?.volumeId === volume.volume_id}
+                  <ErrorState error={reader.createError.error} />
                 {/if}
               </details>
             </div>
@@ -491,7 +677,19 @@
       {/if}
     </section>
 
-    <DraftSection {library} home={loaded.home} {docHref} />
+    {#if home}
+      {#key draftsRead}
+        <DraftSection
+          {library}
+          {home}
+          {docHref}
+          {readOnly}
+          focusAt={draftsRead.focusAt}
+          ontochapter={(draft: DraftRef, index: number) =>
+            draftToChapter(draft, () => void readAgain(index))}
+        />
+      {/key}
+    {/if}
   {/if}
 </article>
 
@@ -587,6 +785,16 @@
 
   .section-head h2 {
     margin: 0;
+  }
+
+  h2:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
+  }
+
+  /* Cạnh tên khối; bộ chọn kiểu xem vẫn ở cuối hàng. */
+  .new-volume {
+    margin-inline-end: auto;
   }
 
   /* Bộ chọn hai lựa chọn như `.seg` của canvas A0: radio gốc nên Tab vào lựa chọn đang chọn, mũi tên đổi. */
@@ -725,6 +933,11 @@
 
   .add-chapter[aria-busy="true"] {
     cursor: progress;
+  }
+
+  .add-chapter:disabled {
+    opacity: 0.45;
+    cursor: default;
   }
 
   .add-chapter:focus-visible {

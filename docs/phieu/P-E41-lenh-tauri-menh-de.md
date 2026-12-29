@@ -1,0 +1,81 @@
+# P-E41 · Lệnh Tauri của Mệnh đề
+
+- **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
+- **Ảnh hưởng đến** giao diện Mệnh đề.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5. Vòng 2 [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090): TL chốt nốt. Mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172), câu 2 đến 5 (TL 29/12). Mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203), câu 2, 3, 5 (TL 29/12).
+
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1090 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md), [P-M86](P-M86-codec-goi-menh-de.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M40](P-M40-menh-de-tao-dap-an-nguoi-tham-gia.md), [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
+
+## Mục lục đọc
+
+**9 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E41`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `src-tauri/src/wiki.rs` | dòng 1–90 | 1–90 | 211 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 120–451 | 120–451 | 1.202 |
+| 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 400–577 | 400–577 | 762 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–158 | 1–158 | 602 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 387–628 | 387–628 | 1.047 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 318–395 | 318–395 | 192 |
+| 7 | `src-tauri/src/library.rs` | dòng 217–252 | 217–252 | 77 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 1–75 | 1–75 | 223 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 220–255 | 220–255 | 146 |
+
+## Mục tiêu
+
+Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng kiến và lượt nói, đọc bảng câu trả lời, xem gợi ý đóng, đóng rồi mở lại.
+
+## Phạm vi sửa
+
+`src-tauri/src/proposition.rs` (mới), `main.rs`; `library.rs` (chỉ nguồn tên ở Hợp đồng); bộ thử adapter; `crates/lilikan-core/src/modules/m06_prop/` thêm kiểu Req, Res, hàm tạo trọn bộ, hàm xóa lượt, đặt tập đáp án cuối, phần đọc người nói và lượt gần nhất, nguồn tên; sửa `restore_closing` như Hợp đồng; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+
+## Hợp đồng
+
+- Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`. Lệnh **tạo** (`prop_create`, `prop_answer_add`, `prop_turn_create`): gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Lệnh **đặt giá trị** (câu hỏi, cờ, vai, đóng, mở): áp lại cùng giá trị là thành công, theo MHT-06; không dựng sổ biên nhận. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
+- Mệnh đề: `prop_list`, `prop_get`, `prop_create`, `prop_question_set`, `prop_archive`, `prop_restore`.
+- Đáp án và người: `prop_answer_add`, `prop_answer_revise`, `prop_answer_final_set`, `prop_participant_add`, `prop_participant_remove`.
+- Lượt: `prop_turn_list`, `prop_turn_create`, `prop_turn_update`, `prop_turn_remove` (hàm lõi mới: xóa hẳn lượt và người trong lượt, đóng việc mất cảnh của nó; gửi lại là thành công), `prop_turn_restore` (hàm lõi mới, chỉ để Hoàn tác: `prop_turn_remove` trả **trọn** lượt đã xóa, lệnh này đặt lại nguyên hàng gồm cờ tắt, phiên bản đáp án, mất cảnh và người trong lượt; cùng ID cũ; chỗ đó đã có lượt khác thì `conflict.state`), `prop_turn_hidden_set`, `prop_orphan_hidden_set`.
+- Bảng và điểm đóng: `prop_table_get`, `prop_closing_get`, `prop_close`, `prop_reopen`, `prop_closing_keep`, `prop_closing_restore` (Hoàn tác, theo `restore_closing` của P-M91). `prop_close` mang `at`, `kind`, `options`; gợi ý đóng là lệnh đọc riêng `prop_closing_suggest { proposition_id, place, count_reader, count_lucky }`, gọi `suggest_closing`; `prop_closing_get` ở mệnh đề đang mở thì trả trống, để màn đọc được trạng thái **trước** khi đóng.
+- **Hoàn tác đóng, mở, giữ đóng:** màn giữ trạng thái đọc được **trước** thao tác làm `previous`; `Res` trả trạng thái **sau** thao tác để làm `seen`. Không dùng «trước đó» của lượt gửi lại: đóng lại y hệt thì lõi trả bản ghi đang có, hoàn tác theo nó báo thành công mà mệnh đề vẫn đóng. Gửi lại chính lượt Hoàn tác: cho sửa `restore_closing`, hiện trạng đã bằng `previous` thì coi là xong, không `conflict.state`.
+- Lệnh đọc dùng đường đọc có giao dịch của [P-A84](P-A84-diem-noi-chung-cua-lenh.md), không mượn đường ghi.
+- `prop_answer_add` nhận **một trong hai**: chữ, hoặc `profile_id` (gọi `add_profile_answer`); gửi cả hai hoặc không gửi: `input.invalid`.
+- `prop_answer_final_set` nhận **cả tập** đáp án cuối, đổi trong một giao dịch: đặt từng cờ thì đổi A sang B là hai lượt ghi rời.
+- `prop_list` trả thêm người tham gia, **mọi người có trong lượt** (gồm người nhận), riêng người nói, số lượt, các Chương có lượt và lượt gần nhất của mỗi mệnh đề. Mạch kể đọc một lần cho cả danh sách, không gọi `list_turns` từng mệnh đề. Lọc «biết đúng», «tin sai» ở [P-K10](P-K10-loc-menh-de-theo-nguoi-biet.md); phiếu đó đã gộp thì `Req` của `prop_list` mang luôn `standing`.
+- **Tên mệnh đề** ở Cần xử lý và Lưu trữ: thêm một nguồn tên theo khuôn `IdeaReviewNames`.
+- **Điểm nối của mô-đun:** [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã nối `PropositionPlaces` vào mọi lệnh dời, Lưu trữ, khôi phục và vào lượt xét lại sau khi nhập. Phiếu này chỉ thêm ca thử qua IPC. Không sửa N2, M4.
+- Tạo mệnh đề kèm đáp án, người tham gia và lượt đầu trong **một** lệnh, một giao dịch: lõi có thêm một hàm tạo trọn bộ, tách phần làm việc trong giao dịch của `create_proposition` và `create_turn` (nay mỗi hàm tự mở giao dịch); hai hàm cũ giữ chữ ký và hành vi. Đáp án gửi lên là `{ text hoặc profile_id, is_final }`, người là `{ profile_id, role }`. Lượt đầu trỏ đáp án bằng **số thứ tự** trong danh sách gửi lên, vì ID đáp án do lõi sinh. Hàm tạo trọn bộ suy ID đáp án bằng UUID v5 của `op_id` và số thứ tự, và ghi `created_utc_ms` của đáp án thứ n là `now + n`, để gửi lại vẫn trỏ đúng và đáp án hiện đúng thứ tự tác giả gõ; `create_proposition` cũ giữ nguyên. `Req` mang thêm ID riêng cho lượt, không trùng ID mệnh đề. Trùng câu hỏi: `conflict.state`, ID mệnh đề đã có ở `detail`, để màn mở mệnh đề đó.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 1.000 mệnh đề, 200 lượt.
+- **Ngoài miền:** nhập hàng loạt.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Đổi đáp án cuối từ A sang B trong một lượt; lỗi thì A vẫn là đáp án cuối. Xóa lượt mất cảnh: việc ở Cần xử lý đóng.
+- [ ] Gửi lại lượt tạo trọn bộ có ba đáp án và lượt đầu: cùng kết quả, đáp án đúng thứ tự gõ.
+- [ ] `prop_list` 1.000 mệnh đề: đọc mạch kể một lần, ghi thời gian.
+- [ ] Đọc danh sách, bảng, điểm đóng ở kho chỉ đọc.
+- [ ] Đóng, mất kết quả, gửi lại, rồi Hoàn tác: mệnh đề mở lại thật. Gửi lại từng lệnh mở lại, giữ đóng, Hoàn tác: cùng kết quả, không lỗi.
+- [ ] Việc «mất cảnh» ở Cần xử lý và mệnh đề ở Lưu trữ đều có tên.
+- [ ] Mỗi lệnh một ca qua IPC thật; gửi lại `op_id`; Wiki tắt, Timeline tắt.
+- [ ] Tạo hỏng giữa chừng: không có mệnh đề thiếu đáp án. Lượt đầu sai: không có mệnh đề nào.
+- [ ] Xóa, Lưu trữ cảnh qua IPC thật: lượt của cảnh thành lượt mất cảnh; khôi phục thì về.
+- [ ] Bảng 100 người, 200 lượt: ghi thời gian và cỡ JSON.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Giao diện.
+
+## Bàn giao
+
+Điền trước khi mở PR.

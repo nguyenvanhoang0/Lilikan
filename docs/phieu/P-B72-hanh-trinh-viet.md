@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) (tab Hành trình viết)
 - **Bản sửa của** Không có. Kế hoạch mở phiếu UI 22/12, chủ dự án đồng ý 15:52. Sửa 23/12 (TL, chủ dự án đồng ý 09:08): hàng mục lớn thay ô Xem, hộp mục tiêu theo A27. Sửa 23/12 (TL) theo mô phỏng #641, chủ dự án đồng ý 14:01: ngày mẫu 23/11, lọc theo Quyển, màn mẫu của hộp mục tiêu, câu từng tình huống. Sửa 24/12 (TL) theo báo cáo định kì, chủ dự án đồng ý 08:26: P-B49 là phiếu nối lệnh. Sửa 24/12 (TL) theo mô phỏng #776, chủ dự án đồng ý 24/12 22:13: chỗ đặt 500 phiên, mục nào theo Phạm vi và Kỳ, lối hiện lại cột mốc đã ẩn, cách đếm mục tiêu và lần hẹn. Sửa 25/12 (TL) theo mô phỏng #810, chủ dự án đồng ý 08:26: ghi rõ các chỗ cố ý khác bản sao ở hộp Mục tiêu viết, số tiếng của phiên qua nửa đêm.
 
-- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #810 đã duyệt 25/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3f) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #810 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp 22/12 #569); **Mở khóa** —
 
 ## Mục lục đọc
@@ -66,27 +66,27 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu.
-- [ ] Hàng 19–20/11 hiện «Chưa đo», không phải «0 tiếng»; hàng 18/11 hiện «0 tiếng»; có dòng «Số tổng chỉ gồm phần đã đo».
-- [ ] Phiên qua nửa đêm tính một phiên ở ngày bắt đầu, số tiếng chia theo ngày.
-- [ ] Hộp mục tiêu với 0, 1 và 2 mục tiêu ngày: đúng ba cách ở Hợp đồng.
-- [ ] Mục tiêu nhập 0, −5, 12a, 1,5 hoặc để trống: báo tại ô, không lưu.
-- [ ] Mở lại hộp khi đã hẹn 1.000: ô điền 1.000 và có câu nêu lần hẹn; mục tiêu theo phút không làm hộp sang cách của hai mục tiêu.
-- [ ] Ẩn cột mốc đang ghim rồi Hoàn tác, và «Hiện lại» sau khi thông báo đã tắt: vẫn còn ghim.
-- [ ] Đổi Phạm vi sang «Bản thảo độc lập» rồi sang Sản lượng, Cột mốc, Tiến độ: đúng bảng ở Hợp đồng.
-- [ ] Tắt Hành trình viết: dải nêu chỗ bật lại, lịch sử không bị nói là đã mất.
-- [ ] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Ca đo hình học: 500 phiên cuộn không mất hàng đang focus; số căn phải thẳng cột; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp, cả ở form cột mốc trong trang.
-- [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Ca ở Mục tiêu.
+- [x] Hàng 19–20/11 hiện «Chưa đo», không phải «0 tiếng»; hàng 18/11 hiện «0 tiếng»; có dòng «Số tổng chỉ gồm phần đã đo».
+- [x] Phiên qua nửa đêm tính một phiên ở ngày bắt đầu, số tiếng chia theo ngày.
+- [x] Hộp mục tiêu với 0, 1 và 2 mục tiêu ngày: đúng ba cách ở Hợp đồng.
+- [x] Mục tiêu nhập 0, −5, 12a, 1,5 hoặc để trống: báo tại ô, không lưu.
+- [x] Mở lại hộp khi đã hẹn 1.000: ô điền 1.000 và có câu nêu lần hẹn; mục tiêu theo phút không làm hộp sang cách của hai mục tiêu.
+- [x] Ẩn cột mốc đang ghim rồi Hoàn tác, và «Hiện lại» sau khi thông báo đã tắt: vẫn còn ghim.
+- [x] Đổi Phạm vi sang «Bản thảo độc lập» rồi sang Sản lượng, Cột mốc, Tiến độ: đúng bảng ở Hợp đồng.
+- [x] Tắt Hành trình viết: dải nêu chỗ bật lại, lịch sử không bị nói là đã mất.
+- [x] Mỗi tình huống hiện đúng câu ghi ở mục Tình huống của Hợp đồng; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Ca đo hình học: 500 phiên cuộn không mất hàng đang focus; số căn phải thẳng cột; không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp, cả ở form cột mốc trong trang.
+- [x] Ảnh chụp chủ đề Sáng và Tối đính ở PR; Bàn giao có mục «Chỗ lệch bản sao».
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (PR #831, duyệt vòng 1 Đạt, CI xanh ở `b316fed`, gộp `f3ae3b0` 25/12)
 - [ ] **Người kiểm:** xem hình trên Windows.
 
 ## Không làm
@@ -94,3 +94,39 @@ Tác giả mở Hành trình viết của «Mùa gió chướng», xem các phi�
 Mục Mục tiêu theo kỳ (A27, mức Nâng cao, phiếu riêng); xuất nhật ký; chuỗi ngày viết; thẻ tóm tắt ở Thư viện. Nối lệnh thật (P-B49, dự kiến); «Bỏ mục tiêu» và «tạo và ghim» cần [P-M75](P-M75-luu-tru-va-ghim-muc-tieu.md) trước.
 
 ## Bàn giao
+
+- **Trạng thái:** đã gộp 25/12, PR #831. Đã đọc 7/7. Đọc thêm: phần Hành trình viết của A26 (HTML), màn `progress` (khuôn), props của `Tabs`, `Dialog`, `Dropdown`, `MenuButton`, `TextField`, `Toast`.
+- **Đã làm:** `#/p/journey` và `#/p/journey-goal` trên dữ liệu mẫu. Quy tắc lọc, sản lượng, cột mốc, mục tiêu là hàm thuần (`journey.ts`, `goals.ts`); màn chỉ nhận dữ liệu và hàm qua props.
+- **Kiểm:** `journey.spec.js` 26 ca, `journey.test.js` 11 ca. Kết quả bộ đầy đủ ở thân PR. Chờ Người kiểm xem hình trên Windows.
+- **Cách hẹp nhất đã chọn:** chọn Quyển 2 thì mục Cột mốc vẫn hiện cột mốc của cả Truyện, vì lõi không gắn cột mốc với Quyển. Tạo cột mốc ngoài Phạm vi đang chọn thì Phạm vi đổi sang nơi thấy được nó. Lưu lại đúng chỉ tiêu hôm nay khi đang có lần hẹn thì bỏ lần hẹn.
+- **Số mẫu tự đặt** (bản sao không ghi): phiên 14/11 08:20 có 860 tiếng; phiên qua nửa đêm ở Chương 9, 21 phút, mất mốc; cách chia số Chương theo Quyển. Ở `many` số tổng khác 1.652.
+- **Còn mở cho P-B49 (dự kiến):** thay `sample.ts`, giữ props của `JourneyPage` và `GoalDialog`. Lõi còn thiếu: lọc theo Quyển (đang lọc ở giao diện qua Doc đầu phiên), số tiếng theo ngày và mốc của phiên, khoảng tắt ghi, gỡ cột mốc vừa tạo để Hoàn tác, tham số riêng cho lô 24 phiên.
+- **Câu mới cần TL xem:** «Chưa có cột mốc trong phạm vi này.», «Bản thảo độc lập không có tiến độ Chương.», «Đã đổi tên cột mốc thành «…».», «Đã hiện lại cột mốc «…».», «Đã hẹn … tiếng mỗi ngày từ ….», «Đã bỏ lần hẹn, giữ … tiếng mỗi ngày.», «Còn bản đã ghi», «Tài liệu không còn trong kho», «Về tài liệu».
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức và ngữ cảnh.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Phạm vi | Nhãn đứng ngoài nút | Nhãn trong nút | `Dropdown` chung |
+| Hàng mục lớn | Cao 44 px | 32 px | `Tabs` chung |
+| Kỳ ở Cột mốc, Tiến độ | Luôn hiện | Ẩn | Hợp đồng |
+| Cột mốc Cá nhân | Hiện khi chọn Truyện | Chỉ ở «Tất cả» | Hợp đồng |
+| Cột mốc đã ẩn | Không có | «Đã ẩn N cột mốc», «Hiện lại» | Hợp đồng |
+| Phiên mất mốc, phiên qua nửa đêm | Không có | Câu và nút «Về Chương 9» | Hợp đồng |
+| Hộp Mục tiêu | «Nhập số lớn hơn 0.», nhận `1.00` và `1 000` | «Nhập số tiếng lớn hơn 0.», chỉ nhận `800`, `1.000` | Hợp đồng |
+| Lần hẹn; hai mục tiêu; «Chương này» | Không có; không có; có vẽ | Câu dưới ô; chỉ một nút; không có | Hợp đồng |
+| Hai hộp | Đường dẫn trên tiêu đề | Dưới tiêu đề | Đầu hộp của `Dialog` chung |
+| Ô số tiếng | `inputmode` số | Không | `TextField` chung chưa có |
+| Kho chỉ đọc, bận, bị giữ, đang tải | Câu riêng, thẻ trống, khung xương | `ViewStateNotice`, `LoadingState` | Hợp đồng |
+| Dải «Ghi hoạt động đang tắt từ 19/11» | Có | Không dựng | Không có trong danh sách tình huống của phiếu |
+| ⋯ khi chỉ đọc | Nút mờ | Mở được, ba mục mờ | `MenuButton` chung chưa có trạng thái mờ |
+| «Quay lại vùng viết», «Tùy chọn nhật ký…» | Nút chìm | Nút thường | `Button` chung chưa có kiểu chìm |
+| «Bản thảo độc lập» ở Cột mốc, Tiến độ | Vẫn hiện dữ liệu của Truyện | Câu trống | Hợp đồng |
+
+**Câu hỏi cho TL**
+
+1. Chọn một Quyển ở mục Cột mốc: hiện cột mốc của cả Truyện (đang làm) hay để trống?
+2. `first` hiện câu «Chưa có phiên được ghi.» ở cả bốn mục như bản sao, nên Truyện mới chưa tạo được cột mốc cho tới khi có phiên. Giữ vậy không?
+
+**Trả lời (chủ dự án 25/12 14:56).** Câu 1: chọn Quyển vẫn hiện cột mốc của cả Truyện. Câu 2: Truyện chưa có phiên vẫn tạo được cột mốc. Câu «Chưa có phiên được ghi.» chỉ hiện ở Phiên và Sản lượng; P-B49 sửa.

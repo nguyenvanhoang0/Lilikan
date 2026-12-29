@@ -1,7 +1,12 @@
 // Chữ của từng dòng kết quả (phiếu P-B83; bản thử A24 mục 1).
 import { t } from "../../i18n/translate";
 import type { PaletteCommand } from "./commands";
-import type { ChapterItem, LabeledCommand, PaletteRow } from "./palette";
+import type {
+  ChapterItem,
+  DocItem,
+  LabeledCommand,
+  PaletteRow,
+} from "./palette";
 
 export function labelCommand(command: PaletteCommand): LabeledCommand {
   const { labelKey, viewTitleKey, menuKey } = command;
@@ -14,8 +19,13 @@ export function labelCommand(command: PaletteCommand): LabeledCommand {
 }
 
 export function chapterLabel({ chapter_no, title }: ChapterItem): string {
-  return t("command_palette.row.chapter", { number: chapter_no, title });
+  return chapter_no === null
+    ? title
+    : t("command_palette.row.chapter", { number: chapter_no, title });
 }
+
+export const targetLabel = (target: ChapterItem | DocItem): string =>
+  target.kind === "chapter" ? chapterLabel(target) : target.title;
 
 export interface RowText {
   title: string;
@@ -48,12 +58,9 @@ export function rowText(row: PaletteRow): RowText {
     case "resume":
       return {
         title: t("command_palette.row.resume", {
-          chapter: chapterLabel(row.chapter),
+          target: targetLabel(row.target),
         }),
-        detail: t("command_palette.row.resume_place", {
-          version: row.version,
-          paragraph: row.paragraph_no,
-        }),
+        detail: t("command_palette.row.resume_place"),
         shortcut: "Enter",
       };
   }

@@ -198,9 +198,16 @@ fn capture_without_m10(
 }
 
 fn restore_with_m10(package_dir: &Path, root: &Path) -> Vault {
-    let codec = TrPackageCodec;
     let mut restore_codecs = RestoreCodecRegistry::default();
-    restore_codecs.register(&codec).unwrap();
+    restore_codecs.register(&TrPackageCodec).unwrap();
+    restore_with(package_dir, root, &restore_codecs)
+}
+
+fn restore_with(
+    package_dir: &Path,
+    root: &Path,
+    restore_codecs: &RestoreCodecRegistry<'_>,
+) -> Vault {
     let target = root.join("restored");
     let staging = root.join("staging");
     fs::create_dir_all(&target).unwrap();
@@ -213,7 +220,7 @@ fn restore_with_m10(package_dir: &Path, root: &Path) -> Vault {
             vault_folder: &target,
             staging_root: &staging,
         },
-        &restore_codecs,
+        restore_codecs,
         &registry,
     )
     .unwrap();
@@ -1435,7 +1442,8 @@ fn p_m38_unsupported_tables_block_only_rows_in_package_scope() {
     )
     .unwrap();
 
-    // Thêm cả 6 bảng vào Truyện A (trỏ vào binding của Truyện A) thì chặn đủ và sắp thứ tự tên bảng.
+    // Thêm cả 6 bảng vào Truyện A (trỏ vào binding của Truyện A) thì chặn đủ bảng chưa có codec và
+    // sắp thứ tự tên bảng. `tr_reviews` đi theo gói từ P-M74.
     let en_a_rev = f
         .editor
         .ed_doc_open(EdDocOpenReq {
@@ -1498,7 +1506,7 @@ fn p_m38_unsupported_tables_block_only_rows_in_package_scope() {
     assert_eq!(
         error.fields,
         Some(
-            ["tr_alignment_groups", "tr_alignment_members", "tr_reviews",]
+            ["tr_alignment_groups", "tr_alignment_members"]
                 .into_iter()
                 .map(|table| FieldError {
                     field: table.into(),
@@ -1922,3 +1930,351 @@ fn p_m30_restore_and_reimport() {
         .unwrap();
 }
 mod moved;
+mod reviews;
+pub(super) mod sources;
+
+// P-A71, Chặn A. Cùng nguồn gốc nhập dở, chỉ bản ghi vắng mới được nạp tự động.
+fn interrupted_term(local: Option<&str>, broken: bool) {
+    use crate::common::breakpoint::{is_breakpoint, with_breakpoints};
+    let f = Fixture::new();
+    let term = Uuid::new_v4();
+    let scope = f.story_id.0;
+    let insert = |vault: &Vault, word: &str| {
+        vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO tr_terms(term_id, scope_id, source_lang, target_lang,
+                    source_text, target_text, status)
+                 VALUES(?1, ?2, 'vi', 'en', 'Kiếm Tâm', ?3, 'pending')",
+                    params![term.as_bytes(), scope.as_bytes(), word],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+    };
+    let terms = |vault: &Vault| {
+        vault
+            .read(DbFile::Workspace, |db| {
+                let mut q = db.prepare(
+                    "SELECT term_id, scope_id, source_lang, target_lang, source_text,
+                        target_text, status FROM tr_terms",
+                )?;
+                let rows = q.query_map([], |r| {
+                    Ok((
+                        r.get::<_, [u8; 16]>(0)?,
+                        r.get::<_, [u8; 16]>(1)?,
+                        r.get::<_, String>(2)?,
+                        r.get::<_, String>(3)?,
+                        r.get::<_, String>(4)?,
+                        r.get::<_, String>(5)?,
+                        r.get::<_, String>(6)?,
+                    ))
+                })?;
+                Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+            })
+            .unwrap()
+    };
+    insert(&f.vault, "Heart Sword");
+    let out = TempDir::new();
+    let path = capture_with_m10(
+        &f.vault,
+        &out.0,
+        PackageScope::Story(scope),
+        HistoryPolicy::Full,
+    )
+    .unwrap();
+    let conflict = local == Some("Local");
+    for keep in [true, false] {
+        if keep && !conflict {
+            continue;
+        }
+        let root = TempDir::new();
+        let target = root.0.join("target");
+        let v = Vault::open(&target).unwrap();
+        let request = ImportRequest::default();
+        let point = "import.after_batch_commit";
+        let (result, hits) = with_breakpoints(&[(point, std::num::NonZeroUsize::MIN)], || {
+            import_with_m10(&v, &path, &request)
+        })
+        .unwrap();
+        assert!(is_breakpoint(&result.unwrap_err(), point));
+        assert_eq!(hits[point], 1);
+        assert!(terms(&v).is_empty());
+        if let Some(word) = local {
+            insert(&v, word);
+        }
+        if broken {
+            v.write(DbFile::Workspace, |tx| {
+                tx.execute_batch("ALTER TABLE tr_terms RENAME TO unavailable_terms")?;
+                Ok(())
+            })
+            .unwrap();
+        }
+        let mut writers = CodecRegistry::default();
+        writers.register(&TrPackageCodec).unwrap();
+        let mut readers = RestoreCodecRegistry::default();
+        readers.register(&TrPackageCodec).unwrap();
+        let preview = vault_import_preview(&v, &path, &writers, &readers);
+        let staged = stage_import_package(&v, &path, Uuid::new_v4(), &readers).unwrap();
+        let mut request = request;
+        if keep {
+            request.decisions.insert(scope, ImportDecision::KeepLocal);
+        }
+        let result = vault_import(&v, staged, &readers, &request);
+        if broken {
+            let error = preview.unwrap_err();
+            assert!(
+                error
+                    .detail
+                    .as_deref()
+                    .is_some_and(|s| s.contains("tr_terms")),
+                "{error:?}"
+            );
+            assert_eq!(result.unwrap_err().code, error.code);
+            return;
+        }
+
+        let preview = preview.unwrap_or_else(|e| panic!("preview {e:?}, import {result:?}"));
+        assert_eq!(
+            preview
+                .matches
+                .iter()
+                .any(|m| m.id == scope && m.conflict.is_some()),
+            conflict
+        );
+        if conflict {
+            assert!(preview.items.iter().any(|i| i.id == scope));
+        }
+        if conflict && !keep {
+            let error = result.unwrap_err();
+            assert_eq!(error.code, "conflict.state");
+            assert_eq!(
+                error.detail,
+                Some(format!("Child records differ for story {scope}"))
+            );
+        } else {
+            assert_eq!(
+                result.unwrap().status.receipt.unwrap()["unresolved_items"],
+                json!([])
+            );
+        }
+        drop(v);
+        let rows = terms(&Vault::open(&target).unwrap());
+        assert_eq!(rows.len(), 1);
+        if conflict {
+            assert_eq!(rows[0].5, "Local");
+        } else {
+            let control = Vault::open(root.0.join("control")).unwrap();
+            import_with_m10(&control, &path, &request).unwrap();
+            assert_eq!(rows, terms(&control));
+            assert_eq!(rows, terms(&f.vault));
+        }
+    }
+}
+#[test]
+fn a71_missing_term() {
+    interrupted_term(None, false)
+}
+#[test]
+fn a71_changed_term() {
+    interrupted_term(Some("Local"), false)
+}
+#[test]
+fn a71_same_term() {
+    interrupted_term(Some("Heart Sword"), false)
+}
+#[test]
+fn a71_term_storage_error() {
+    interrupted_term(None, true)
+}
+
+// P-A71, Chặn B. Mỗi lựa chọn khởi đầu ở một kho vừa ngắt sau lô lõi.
+mod interrupted_source {
+    use super::*;
+    use crate::common::breakpoint::{is_breakpoint, with_breakpoints};
+
+    struct Case {
+        vault: Vault,
+        path: PathBuf,
+        request: SetSourceReq,
+        incoming: Uuid,
+        root: TempDir,
+        _out: TempDir,
+    }
+
+    impl Case {
+        fn new(two_versions: bool) -> Self {
+            let f = Fixture::new();
+            f.save(f.vi_doc, "Nguồn trong gói");
+            let source = &f.versions(f.vi_doc)[0];
+            let request = f.request(f.versions(f.en_doc)[0].version_id, source);
+            let incoming = set_source(&f.vault, &request, 10).unwrap();
+            if two_versions {
+                let other = f.add_version(f.en_doc);
+                set_source(&f.vault, &f.request(other, source), 11).unwrap();
+            }
+            let out = TempDir::new();
+            let path = capture_with_m10(
+                &f.vault,
+                &out.0,
+                PackageScope::Story(f.story_id.0),
+                HistoryPolicy::Full,
+            )
+            .unwrap();
+            let root = TempDir::new();
+            let vault = Vault::open(root.0.join("target")).unwrap();
+            let point = "import.after_batch_commit";
+            let (result, hits) = with_breakpoints(&[(point, std::num::NonZeroUsize::MIN)], || {
+                import_with_m10(&vault, &path, &ImportRequest::default())
+            })
+            .unwrap();
+            assert!(is_breakpoint(&result.unwrap_err(), point));
+            assert_eq!(hits[point], 1);
+            assert!(stored_rows(&vault).is_empty());
+            Self {
+                vault,
+                path,
+                request,
+                incoming,
+                root,
+                _out: out,
+            }
+        }
+
+        fn attach(&self) -> Uuid {
+            let local = set_source(
+                &self.vault,
+                &SetSourceReq {
+                    context_id: self.request.context_id,
+                    translated_doc_id: self.request.translated_doc_id,
+                    translated_version_id: self.request.translated_version_id,
+                    source: SourceReference::External(ExternalSource {
+                        label: "Nguồn máy".into(),
+                        url: None,
+                    }),
+                    confirmed: false,
+                },
+                20,
+            )
+            .unwrap();
+            assert_ne!(local, self.incoming);
+            local
+        }
+
+        fn retry(&self, decision: Option<ImportDecision>) -> Result<(), AppError> {
+            let mut readers = RestoreCodecRegistry::default();
+            readers.register(&TrPackageCodec)?;
+            let staged = stage_import_package(&self.vault, &self.path, Uuid::new_v4(), &readers)?;
+            let request = ImportRequest {
+                decisions: decision
+                    .map(|d| (self.request.translated_doc_id.0, d))
+                    .into_iter()
+                    .collect(),
+                ..Default::default()
+            };
+            let result = vault_import(&self.vault, staged, &readers, &request)?;
+            assert_eq!(
+                result.status.receipt.unwrap()["unresolved_items"],
+                json!([])
+            );
+            Ok(())
+        }
+    }
+
+    fn bindings(v: &Vault) -> Vec<(Uuid, i64)> {
+        stored_rows(v)
+            .into_iter()
+            .map(|r| (r.id, r.active))
+            .collect()
+    }
+
+    // Ca 10. Dù khác ID, nguồn đang hiệu lực phải báo khác trên Doc dịch.
+    #[test]
+    fn a71_source_preview() {
+        let c = Case::new(false);
+        let local = c.attach();
+        let mut writers = CodecRegistry::default();
+        writers.register(&TrPackageCodec).unwrap();
+        let mut readers = RestoreCodecRegistry::default();
+        readers.register(&TrPackageCodec).unwrap();
+        let preview = vault_import_preview(&c.vault, &c.path, &writers, &readers).unwrap();
+        assert!(preview.matches.iter().any(|m| {
+            m.id == c.request.translated_doc_id.0
+                && m.conflict
+                    .as_ref()
+                    .is_some_and(|e| e.code == "conflict.state")
+        }));
+        assert_eq!(bindings(&c.vault), [(local, 1)]);
+    }
+
+    // Ca 6. Không chọn thì không ghi đè.
+    #[test]
+    fn a71_source_undecided() {
+        let c = Case::new(false);
+        let local = c.attach();
+        let error = c.retry(None).unwrap_err();
+        assert_eq!(error.code, "conflict.state");
+        assert_eq!(
+            error.detail,
+            Some(format!(
+                "Child records differ for doc {}",
+                c.request.translated_doc_id.0
+            ))
+        );
+        assert_eq!(bindings(&c.vault), [(local, 1)]);
+    }
+
+    #[test]
+    fn a71_source_keep() {
+        for two_versions in [false, true] {
+            let c = Case::new(two_versions);
+            let local = c.attach();
+            c.retry(Some(ImportDecision::KeepLocal)).unwrap();
+            assert_eq!(bindings(&c.vault), [(local, 1)]);
+        }
+    }
+
+    #[test]
+    fn a71_source_take() {
+        let c = Case::new(false);
+        let local = c.attach();
+        c.retry(Some(ImportDecision::TakeIncoming)).unwrap();
+        assert_eq!(bindings(&c.vault), [(c.incoming, 1), (local, 0)]);
+    }
+
+    // Hồi quy: không có nguồn hoặc chỉ còn lịch sử thì nạp thẳng.
+    #[test]
+    fn a71_source_empty() {
+        let c = Case::new(false);
+        c.retry(None).unwrap();
+        let control = Vault::open(c.root.0.join("control")).unwrap();
+        import_with_m10(&control, &c.path, &ImportRequest::default()).unwrap();
+        assert_eq!(bindings(&c.vault), [(c.incoming, 1)]);
+        assert_eq!(bindings(&c.vault), bindings(&control));
+    }
+
+    #[test]
+    fn a71_source_history() {
+        let c = Case::new(false);
+        let old = Uuid::new_v4();
+        c.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO tr_sources(source_binding_id, context_id, translated_doc_id,
+                translated_version_id, external_source_ref, active, confirmed_utc_ms)
+                VALUES(?1,?2,?3,?4,?5,0,20)",
+                    params![
+                        old.as_bytes(),
+                        c.request.context_id.to_bytes(),
+                        c.request.translated_doc_id.to_bytes(),
+                        c.request.translated_version_id.as_bytes(),
+                        json!({"label":"Nguồn cũ","url":null}).to_string()
+                    ],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        c.retry(None).unwrap();
+        assert_eq!(bindings(&c.vault), [(c.incoming, 1), (old, 0)]);
+    }
+}

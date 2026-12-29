@@ -1,6 +1,13 @@
 // Giá trị và danh mục thiết lập của ba nhóm Giao diện, Phím tắt, Trợ giúp (phiếu P-B77).
+import type { StatusItem } from "./status-codes";
+import { DEFAULT_SHELF_PAGE_SIZE } from "../library/library-adapter";
 import { foldVi } from "../../text/fold-vi";
-import type { SCROLLBARS, Theme } from "../../ui/token/appearance";
+import {
+  DEFAULT_THEME,
+  DEFAULT_SCROLLBAR,
+  type SCROLLBARS,
+  type Theme,
+} from "../../ui/token/appearance";
 
 export const GROUPS = ["look", "write", "keys", "data", "help"] as const;
 export type Group = (typeof GROUPS)[number];
@@ -11,22 +18,12 @@ export const PAGE_SIZES = ["12", "24", "48"] as const;
 export const PAGE_TARGETS = ["page", "tab"] as const;
 // Cùng hai giá trị `frameGap` của dải tab (phiếu P-B63).
 export const FRAME_GAPS = ["gap", "line"] as const;
-// Thứ tự của bảng A0, hàng «Mục trên thanh trạng thái».
-export const STATUS_ITEMS = [
-  "words",
-  "chars",
-  "paragraph",
-  "version",
-  "language",
-  "review_queue",
-  "chapter_goal",
-  "ideas",
-  "session_time",
-  "edit_right",
-  "main_version",
-  "last_backup",
-] as const;
-export type StatusItem = (typeof STATUS_ITEMS)[number];
+export {
+  readStatusItems,
+  STATUS_ITEMS,
+  writeStatusItems,
+  type StatusItem,
+} from "./status-codes";
 
 export interface AppearanceValues {
   readonly theme: Theme;
@@ -87,3 +84,27 @@ export interface SoftwareLicense {
   readonly name: string;
   readonly license: string;
 }
+export const DEFAULT_APPEARANCE: AppearanceValues = {
+  theme: DEFAULT_THEME,
+  scrollbar: DEFAULT_SCROLLBAR,
+  navPosition: "left",
+  libraryView: "auto",
+  pageSize: `${DEFAULT_SHELF_PAGE_SIZE}`,
+  pageTarget: "page",
+  frameGap: "gap",
+  statusItems: {
+    words: true,
+    chars: false,
+    paragraph: true,
+    version: true,
+    language: true,
+    review_queue: true,
+    chapter_goal: false,
+    today_goal: false,
+    ideas: false,
+    session_time: false,
+    edit_right: true,
+    main_version: true,
+    last_backup: false,
+  },
+};

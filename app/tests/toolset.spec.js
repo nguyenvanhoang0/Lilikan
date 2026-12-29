@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { scrollPageTo } from "./support/page-scroll.js";
 
 // Bộ công cụ của Truyện, trên dữ liệu mẫu (phiếu P-B84). Dữ liệu gốc: Viết tự do, không gói, Quyển 2 theo Truyện.
 
@@ -81,7 +82,7 @@ test("choose a way of writing, back out of turning Wiki off, then set volume 2 a
   await expect(lines(page)).toHaveText([
     /^Tắt\s*Wiki\.$/,
     /^Tắt\s*Quan hệ và thế giới, vì cần Wiki\.$/,
-    /^Giữ\s*5 hồ sơ Wiki và dữ liệu đã ghi vẫn ở trong Kho/,
+    /^Giữ\s*9 hồ sơ Wiki và dữ liệu đã ghi vẫn ở trong Kho/,
   ]);
   await inDialog(page, "Hủy").click();
   await expect(dialog(page)).toHaveCount(0);
@@ -222,7 +223,7 @@ test("a volume loses its own tool when the story turns the root off", async ({
   await expect(lines(page)).toContainText([
     "Wiki.",
     "Quan hệ và thế giới ở Quyển 2, vì cần Wiki.",
-    "5 hồ sơ Wiki",
+    "9 hồ sơ Wiki",
   ]);
   await apply(page);
   await scope(page, "Quyển 2").click();
@@ -468,7 +469,7 @@ test("ten tools fit at 1440 × 900 within 1000 px, and nothing overflows at 1100
   await scope(page, "Quyển 2").click();
   await level(page, TL, "Cơ bản").click();
   await apply(page);
-  await page.evaluate(() => globalThis.scrollTo(0, 0));
+  await scrollPageTo(page, 0);
   const rows = page.locator("[data-module]");
   await expect(rows).toHaveCount(10);
   for (const item of await rows.all())
@@ -479,8 +480,8 @@ test("ten tools fit at 1440 × 900 within 1000 px, and nothing overflows at 1100
   expect(
     await page.evaluate(
       () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth -
+        document.querySelector("[data-scroll-pane]").clientWidth,
     ),
   ).toBeLessThanOrEqual(0);
   const small = await page

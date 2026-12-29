@@ -8,8 +8,11 @@ use crate::{
 };
 use Bound::*;
 mod cases;
+mod change_cases;
 mod history_cases;
 mod query_cases;
+mod relation_cases;
+mod removal_cases;
 use rusqlite::params;
 
 struct Fixture {
@@ -21,12 +24,14 @@ struct Fixture {
     off: bool,
     deleted: bool,
     archived: bool,
+    // Hồ sơ `old` chưa gộp vào `profile`.
+    apart: bool,
     extra: usize,
 }
 
 impl WikiProvider<Transaction<'_>> for Fixture {
     fn resolve(&self, _: &Transaction, r: ResolveRequest) -> Result<Uuid, AppError> {
-        Ok(if r.id == self.old { self.profile } else { r.id })
+        Ok(self.target(r.id))
     }
     fn profile_get(
         &self,
@@ -39,7 +44,7 @@ impl WikiProvider<Transaction<'_>> for Fixture {
                 .ids
                 .into_iter()
                 .map(|id| ProfileCard {
-                    id: if id == self.old { self.profile } else { id },
+                    id: self.target(id),
                     title: "Cha Hạnh".into(),
                     summary: None,
                     types: vec![],
@@ -49,7 +54,8 @@ impl WikiProvider<Transaction<'_>> for Fixture {
                     } else {
                         Lifecycle::Active
                     },
-                    redirected_from: (id == self.old).then_some(id),
+                    gender: None,
+                    redirected_from: (id != self.target(id)).then_some(id),
                 })
                 .collect(),
             missing: vec![],
@@ -76,9 +82,28 @@ impl WikiProvider<Transaction<'_>> for Fixture {
     ) -> Result<Vec<LinkedProfile>, AppError> {
         unreachable!()
     }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
 }
 
 impl TimelineProvider<Transaction<'_>> for Fixture {
+    fn scenes_of_chapters(
+        &self,
+        _: &Transaction,
+        _: ContextId,
+        chapters: &[ChapterId],
+    ) -> Result<Vec<Uuid>, AppError> {
+        Ok(if chapters.contains(&self.chapters[1]) {
+            self.scenes.to_vec()
+        } else {
+            vec![]
+        })
+    }
     fn scene_get(&self, _: &Transaction, _: SceneGetRequest) -> Result<SceneGetResult, AppError> {
         unreachable!()
     }
@@ -96,7 +121,8 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
         }
         let mut units = vec![];
         let mut stmt = tx.prepare(
-            "SELECT chapter_id FROM chapter_placements WHERE context_id=? ORDER BY sort_key",
+            "SELECT chapter_id FROM chapter_placements JOIN objects ON object_id=chapter_id
+             WHERE context_id=? AND lifecycle='active' ORDER BY sort_key",
         )?;
         for row in stmt.query_map([self.context.to_bytes()], |row| row.get::<_, [u8; 16]>(0))? {
             let ch = ChapterId::from_bytes(row?);
@@ -136,6 +162,13 @@ impl TimelineProvider<Transaction<'_>> for Fixture {
 }
 
 impl Fixture {
+    fn target(&self, id: Uuid) -> Uuid {
+        if id == self.old && !self.apart {
+            self.profile
+        } else {
+            id
+        }
+    }
     fn facts<'a, 'db>(&'a self, tx: &'a Transaction<'db>) -> Facts<'a, 'db> {
         Facts {
             tx,
@@ -164,6 +197,16 @@ fn check(test: impl FnOnce(&Transaction, &mut Fixture)) {
 }
 
 fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut Fixture)) {
+    let (_dir, vault, story, mut f) = story_fixture();
+    test(&vault, story, &mut f)
+}
+
+fn story_fixture() -> (
+    TestWorkspace,
+    super::Vault,
+    crate::common::id::StoryId,
+    Fixture,
+) {
     let dir = TestWorkspace::new();
     let vault = dir.open();
     let story = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
@@ -209,7 +252,7 @@ fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut 
         });
         id
     });
-    let mut f = run_write(&vault, |tx| {
+    let f = run_write(&vault, |tx| {
         let object = |kind| {
             let id = Uuid::new_v4();
             create_object(tx, id, kind, Some(story.0), 1).unwrap();
@@ -224,11 +267,12 @@ fn with_story(test: impl FnOnce(&super::Vault, crate::common::id::StoryId, &mut 
             off: false,
             deleted: false,
             archived: false,
+            apart: false,
             extra: 0,
         };
         Ok(f)
     });
-    test(&vault, story, &mut f)
+    (dir, vault, story, f)
 }
 const A: &str = r#""chài lưới""#;
 const B: &str = r#""buôn ghe""#;
@@ -249,6 +293,13 @@ fn rows(tx: &Transaction) -> Vec<Vec<rusqlite::types::Value>> {
     .unwrap()
     .collect::<Result<_, _>>()
     .unwrap()
+}
+
+// Hàng đang dùng. Cột giờ gỡ đứng cuối bảng.
+fn live_rows(tx: &Transaction) -> Vec<Vec<rusqlite::types::Value>> {
+    let mut rows = rows(tx);
+    rows.retain(|row| row.last() == Some(&rusqlite::types::Value::Null));
+    rows
 }
 
 impl Facts<'_, '_> {

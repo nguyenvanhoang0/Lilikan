@@ -1,4 +1,5 @@
 // Danh mục lệnh của Bảng lệnh (phiếu P-B83): bảng «Danh mục lệnh» và bản thử của A24, năm bố cục của L3 §7.
+import { SYMBOLS } from "../../editor/format-items";
 import type { FeatureView } from "../../shell/registry";
 
 export interface PaletteCommand {
@@ -13,12 +14,19 @@ export interface PaletteCommand {
   shortcut?: string;
   // Lệnh đổi dữ liệu của kho: mờ khi kho chỉ đọc.
   writes: boolean;
-  // Mã `[feature]` của danh_muc_ma.toml; tắt tính năng thì lệnh không hiện. `null` là lệnh luôn có.
-  feature: string | null;
+  // `pane` (mặc định) ghi vào khung đang sửa của tab, dù focus ở khung khác, như nút định dạng; `focus` ghi vào đúng
+  // khung có focus, như Ctrl+H; `vault` chỉ cần kho ghi được.
+  writeScope?: "pane" | "focus" | "vault";
+  // Mã `[feature]` của danh_muc_ma.toml (một hoặc nhiều); tắt một mã bất kỳ thì lệnh không hiện.
+  // `null` là lệnh luôn có.
+  feature: string | readonly string[] | null;
 }
 
 type Entry = readonly [name: string, options?: Partial<Options>];
-type Options = Pick<PaletteCommand, "shortcut" | "writes" | "feature">;
+type Options = Pick<
+  PaletteCommand,
+  "labelKey" | "menuKey" | "shortcut" | "writes" | "writeScope" | "feature"
+>;
 
 function menu(
   name: string,
@@ -38,7 +46,14 @@ function menu(
 
 const EDITING = { writes: true, feature: "ed.core" };
 
-// Mọi lệnh ở đây là `mẫu`: chưa lệnh nào nối với màn thật, `onrun` chỉ nhận mã.
+// Tên ASCII của ký hiệu lấy từ khóa chữ của nó, vì ký hiệu không làm mã được.
+const SYMBOL_KEY = "studio.format.symbol_";
+export const SYMBOL_COMMANDS = SYMBOLS.map(([symbol, labelKey]) => ({
+  symbol,
+  name: `symbol.${labelKey.slice(SYMBOL_KEY.length)}`,
+}));
+
+// Danh mục đủ của bản thử. App thật chỉ hiện mã có việc làm (`studio-commands.ts`).
 export const COMMANDS: readonly PaletteCommand[] = [
   ...menu("toolbar", EDITING, [
     ["link", { shortcut: "Ctrl+K" }],
@@ -50,7 +65,7 @@ export const COMMANDS: readonly PaletteCommand[] = [
   ]),
   ...menu("more", { feature: "ed.core" }, [
     ["outline", { shortcut: "Ctrl+Shift+O" }],
-    ["find_replace", { shortcut: "Ctrl+H" }],
+    ["find_replace", { shortcut: "Ctrl+H", writes: true, writeScope: "focus" }],
   ]),
   ...menu("format", EDITING, [["strike"], ["clear"]]),
   ...menu("view", { feature: "ed.core" }, [["page_display"]]),
@@ -81,7 +96,11 @@ export const COMMANDS: readonly PaletteCommand[] = [
     ["table"],
     ["image"],
     ["wiki_reference", { feature: "wiki.prof" }],
-    ["symbol"],
+    ["scene_break", { labelKey: "studio.format.scene_break" }],
+    ...SYMBOL_COMMANDS.map(({ name }): Entry => [
+      name,
+      { menuKey: "command_palette.menu.symbol" },
+    ]),
   ]),
   ...menu("timeline", { writes: true, feature: "tl.lin" }, [
     ["plan_scene"],
@@ -94,24 +113,28 @@ export const COMMANDS: readonly PaletteCommand[] = [
   ]),
   ...menu("document", { feature: "ed.core" }, [
     ["quick_open", { shortcut: "Ctrl+P" }],
-    ["rename", { shortcut: "F2", writes: true }],
+    ["rename", { shortcut: "F2", writes: true, writeScope: "vault" }],
     ["versions", { feature: "ver.core" }],
     ["language", { feature: "lang.pair" }],
     ["history", { feature: "ver.core" }],
-    ["copy_all"],
+    ["copy_markdown", { labelKey: "studio.menu.copy_markdown" }],
+    ["copy_plain", { labelKey: "studio.menu.copy_plain" }],
     ["export_markdown"],
   ]),
   ...menu("tab", { feature: "ed.core" }, [
     ["new_editor", { shortcut: "Ctrl+T" }],
     ["close", { shortcut: "Ctrl+W" }],
-    ["rename", { writes: true }],
+    ["rename"],
     ["timeline", { feature: "tl.lin" }],
-    ["wiki_timeline", { feature: "tl.lin" }],
+    ["wiki_timeline", { feature: ["wiki.prof", "tl.lin"] }],
     ["propositions", { feature: "wiki.prop" }],
     ["relations", { feature: "wiki.rel" }],
   ]),
   ...menu("side_frame", { feature: "ed.multi" }, [
-    ["make_main", { shortcut: "Ctrl+Shift+M" }],
+    [
+      "make_main",
+      { shortcut: "Ctrl+Shift+M", writes: true, writeScope: "vault" },
+    ],
     ["swap"],
     ["detach"],
     ["return_to_tab"],
@@ -135,7 +158,30 @@ export function availableCommands(
   commands: readonly PaletteCommand[],
   disabledFeatures: readonly string[],
 ): PaletteCommand[] {
-  return commands.filter(
-    ({ feature }) => feature === null || !disabledFeatures.includes(feature),
-  );
+  return commands.filter(({ feature }) => {
+    if (feature === null) return true;
+    const required = typeof feature === "string" ? [feature] : feature;
+    return required.every((code) => !disabledFeatures.includes(code));
+  });
+}
+
+export interface WriteAccess {
+  readonly readOnlyVault: boolean;
+  // Tab đang xem có khung sửa được.
+  readonly paneEditable: boolean;
+  // Khung sửa được đó là khung có focus.
+  readonly focusEditable: boolean;
+}
+
+export type WriteBlock = "read_only" | "view_only";
+
+// Vì sao lệnh mờ; `null` là chạy được. Kho chỉ đọc thì mọi khung đều chỉ xem, nên nó là lý do đứng trước.
+export function writeBlock(
+  { writes, writeScope = "pane" }: PaletteCommand,
+  { readOnlyVault, paneEditable, focusEditable }: WriteAccess,
+): WriteBlock | null {
+  if (!writes) return null;
+  if (readOnlyVault) return "read_only";
+  const allowed = { pane: paneEditable, focus: focusEditable, vault: true };
+  return allowed[writeScope] ? null : "view_only";
 }

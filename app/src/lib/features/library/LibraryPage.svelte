@@ -3,10 +3,11 @@
      tab đầu của dải dưới Kệ (P-B59); chưa có Truyện lẫn bản thảo thì hiện màn kho trống.
      Nút Truyện mới tạo Truyện trống rồi mở trang Truyện; mở Truyện bằng liên kết tuyến. -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { newOpId } from "../../bridge/commands";
   import type { ContextId } from "../../types/gen/ContextId";
   import type { DocTarget } from "../../types/gen/DocTarget";
+  import type { Draft } from "../../types/gen/Draft";
   import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
@@ -17,12 +18,14 @@
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import LoadError from "./LoadError.svelte";
+  import type { DraftRef } from "./draft-moves";
   import DraftList from "./DraftList.svelte";
   import NewDraftButton from "./NewDraftButton.svelte";
   import { serialReader } from "./serial-reader";
   import StoredImage from "./StoredImage.svelte";
   import LibraryGroups from "../../shell/LibraryGroups.svelte";
   import type { FeatureView } from "../../shell/registry";
+  import { pageScroller } from "../../shell/scroll-pane";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { PAGE_SIZE_CHOICES } from "./page-size";
@@ -32,6 +35,7 @@
     // Trang và cỡ trang giữ ở vỏ, để quay lại từ Truyện khôi phục đúng chỗ (16 §2 Quay lại cấp trang).
     page: number;
     // `null` dùng cỡ mặc định của adapter (`lib.page_size`).
+    onpagesize?: (size: number) => void;
     pageSize: number | null;
     // Giữ ở vỏ cùng trang và cỡ trang; Kệ khôi phục rồi xóa sau khi dựng xong.
     returnTo: ShelfReturn | null;
@@ -40,8 +44,12 @@
     docHref: (target: DocTarget) => string;
     // Tạo bản thảo độc lập rồi mở Studio; lỗi do vỏ hiện (phiếu P-B59).
     newDraft: () => void;
+    // Mở hộp «Đưa vào Truyện»; `onchanged` chạy sau khi hộp đóng mà có thay đổi (phiếu P-B60).
+    moveDraft: (draft: DraftRef, onchanged: (moved: boolean) => void) => void;
     creatingDraft: boolean;
     readOnly: boolean;
+    // Thẻ Viết tiếp, trên Kệ (phiếu P-E26).
+    resumeCard?: Snippet;
     // Các nhóm khác của Thư viện, hiện thành dải tab dưới Kệ (phiếu P-B62); rỗng thì không có dải.
     groups: readonly FeatureView[];
     // Kệ đã dựng xong lần đầu và thao tác được (mốc `library_ready` của HP-01).
@@ -55,14 +63,17 @@
   let {
     library,
     page = $bindable(),
+    onpagesize,
     pageSize = $bindable(),
     returnTo = $bindable(),
     storyHref,
     openStory,
     docHref,
     newDraft,
+    moveDraft,
     creatingDraft,
     readOnly,
+    resumeCard,
     groups,
     onready,
     needsBackup = false,
@@ -79,6 +90,11 @@
   // che Kệ.
   let drafts = $state.raw<LibDraftListRes | null>(null);
   let draftsError = $state.raw<unknown>(null);
+  // Bản thảo vừa dời đi: đọc lại từ lượt đầu, dựng lại danh sách để bỏ các dòng «Hiện thêm», rồi focus về chỗ đó.
+  let draftsStale = false;
+  let draftsRead = $state(0);
+  let draftFocus: number | null = null;
+  let draftList = $state<{ focusRow(index: number): boolean }>();
   // `op_id` của lượt tạo Truyện chưa có kết quả, gửi lại khi bấm lại (MHT-06); xong thì bỏ.
   let storyOp: OpId | null = null;
   let creating = $state(false);
@@ -115,9 +131,14 @@
         const loaded = await readDrafts(result.library_context_id);
         if (!current) return;
         ({ drafts, error: draftsError } = loaded);
+        if (draftsStale) {
+          draftsStale = false;
+          draftsRead += 1;
+        }
         shelf = result;
         onready?.();
         void restore();
+        void returnToDraft();
       },
       (received: unknown) => {
         if (current) {
@@ -134,13 +155,31 @@
   async function readDrafts(
     context_id: ContextId | null,
   ): Promise<{ drafts: LibDraftListRes | null; error: unknown }> {
-    if (drafts !== null || context_id === null) return { drafts, error: null };
+    if ((drafts !== null && !draftsStale) || context_id === null)
+      return { drafts, error: null };
     try {
       const home = { context_id, volume_id: null };
       return { drafts: await library.listDrafts(home, 0), error: null };
     } catch (received) {
       return { drafts: null, error: received };
     }
+  }
+
+  // Có Truyện mới tạo trong hộp thì Kệ cũng phải đọc lại, kể cả khi đã Hủy lượt dời.
+  function draftsChanged(moved: boolean, index: number) {
+    if (moved) {
+      draftsStale = true;
+      draftFocus = index;
+    }
+    attempt += 1;
+  }
+
+  async function returnToDraft() {
+    const index = draftFocus;
+    if (index === null) return;
+    draftFocus = null;
+    await tick();
+    if (!draftList?.focusRow(index)) title?.focus();
   }
 
   // Chạy sau khi danh sách đúng trang đã dựng: trả focus về thẻ vừa mở, đặt thẻ về đúng khoảng cách
@@ -153,16 +192,12 @@
     const link = cards?.querySelector<HTMLElement>(
       `[data-story-id="${CSS.escape(target.storyId)}"]`,
     );
-    const view = link?.ownerDocument.defaultView;
-    if (!link || !view) return;
+    if (!link) return;
     link.focus({ preventScroll: true });
-    view.scrollBy({
+    pageScroller(link).scrollBy({
       top: link.getBoundingClientRect().top - target.viewportTop,
     });
-    const rect = link.getBoundingClientRect();
-    if (rect.top < 0 || rect.bottom > view.innerHeight) {
-      link.scrollIntoView({ block: "nearest" });
-    }
+    link.scrollIntoView({ block: "nearest" });
   }
 
   async function createStory() {
@@ -182,7 +217,8 @@
   }
 
   function changePageSize(value: string) {
-    pageSize = Number(value);
+    if (onpagesize) onpagesize(Number(value));
+    else pageSize = Number(value);
     page = 1;
   }
 </script>
@@ -246,6 +282,7 @@
       </EmptyState>
     </div>
   {:else}
+    {@render resumeCard?.()}
     <section class="group" aria-labelledby="library-stories">
       <h2 id="library-stories">
         {t("library.shelf.stories", { count: shelf.total_stories })}
@@ -293,7 +330,8 @@
         <Dropdown
           label={t("library.shelf.page_size")}
           options={sizeOptions}
-          value={String(shelf.page_size)}
+          value={String(pageSize ?? shelf.page_size)}
+          disabled={readOnly}
           onchange={changePageSize}
         />
         <span class="pages">
@@ -343,13 +381,25 @@
   {@const context_id = shelf?.library_context_id}
   {#if drafts !== null && context_id}
     <p class="muted about">{t("library.draft.about")}</p>
-    <DraftList
-      {library}
-      home={{ context_id, volume_id: null }}
-      first={drafts}
-      {docHref}
-      note={t("library.draft.outside_story")}
-    />
+    {#key draftsRead}
+      <DraftList
+        bind:this={draftList}
+        {library}
+        home={{ context_id, volume_id: null }}
+        first={drafts}
+        {docHref}
+        note={t("library.draft.outside_story")}
+        action={{
+          label: t("library.move.open"),
+          locked: readOnly,
+          run: ({ doc_id, title }: Draft, index: number) =>
+            moveDraft(
+              { target: { context_id, doc_id }, title },
+              (moved: boolean) => draftsChanged(moved, index),
+            ),
+        }}
+      />
+    {/key}
   {/if}
 {/snippet}
 

@@ -40,7 +40,7 @@ const sent = (page, state = "normal") =>
 
 async function open(page, query = "") {
   await page.clock.install({ time: NOW });
-  await page.goto(`/#/p/progress${query}`);
+  await page.goto(`/#/p/progress-sample${query}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tiến độ");
 }
 
@@ -151,7 +151,9 @@ test.describe("sending waits for the notice to close", () => {
     expect(await sent(page)).toEqual(["record"]);
     await page.clock.runFor(LIFE * 2);
     expect(await sent(page)).toEqual(["record"]);
-    await page.evaluate(() => (globalThis.location.hash = "#/p/progress"));
+    await page.evaluate(
+      () => (globalThis.location.hash = "#/p/progress-sample"),
+    );
     await expect(row(page, BRIDGE)).toContainText("Đã đăng bản v2");
   });
 
@@ -512,7 +514,7 @@ test.describe("situations", () => {
     await open(page, "?state=busy");
     await page.getByRole("button", { name: "Thử lại" }).click();
     await expect(rows(page)).toHaveCount(11);
-    await page.goto("/#/p/progress?state=no_match");
+    await page.goto("/#/p/progress-sample?state=no_match");
     await page.getByRole("button", { name: "Bỏ lọc" }).click();
     await expect(rows(page)).toHaveCount(11);
   });
@@ -583,8 +585,8 @@ test("nothing overflows at 1.100 px and every target is at least 24 px", async (
   const check = async () => {
     const result = await page.evaluate(() => ({
       overflow:
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth -
+        document.querySelector("[data-scroll-pane]").clientWidth,
       frame: [...document.querySelectorAll("[data-feature-frame]")].some(
         (node) => node.scrollWidth > node.clientWidth,
       ),

@@ -1,4 +1,4 @@
-//! Nghiệm thu P-M57 qua API công khai của ba mô-đun.
+//! Nghiệm thu P-M57 và các ca gộp hồ sơ, kho thật của P-M63 qua API công khai của ba mô-đun.
 #![cfg(test)]
 
 use lilikan_core::{
@@ -34,7 +34,7 @@ struct Case {
     s: StoryId,
     c: ContextId,
     p: [Uuid; 5],
-    ch: [ChapterId; 10],
+    ch: [ChapterId; 14],
 }
 impl Case {
     fn new() -> Self {
@@ -72,10 +72,10 @@ impl Case {
         });
         assert_eq!(
             ch.iter().collect::<std::collections::BTreeSet<_>>().len(),
-            10
+            14
         );
         let mut f = Self {
-            timeline: Order(ch[3], Uuid::new_v4()),
+            timeline: Order(ch[3], Uuid::new_v4(), Default::default()),
             v,
             dir,
             s,
@@ -205,8 +205,9 @@ impl Case {
     }
     fn fact(&self, p: usize, n: usize, value: &str) -> Uuid {
         self.facts(p, |f| {
-            f.record_from(value, facts::Bound::Chapter(self.ch[n]), 4)
+            f.record_from(OpId::new(), value, facts::Bound::Chapter(self.ch[n]), 4)
                 .unwrap()
+                .fact_id
         })
     }
     fn at(&self, p: usize, n: usize) -> Status {
@@ -349,7 +350,7 @@ fn conflict() {
     assert_eq!(f.at(1, 3), Status::Conflict);
     f.facts(1, |x| {
         assert_eq!(
-            x.record_from(A, facts::Bound::Chapter(f.ch[3]), 8)
+            x.record_from(OpId::new(), A, facts::Bound::Chapter(f.ch[3]), 8)
                 .unwrap_err()
                 .code,
             "input.invalid"
@@ -394,7 +395,9 @@ fn added() {
     let t = f.edge("kính trọng", 1, 3, None);
     let b = f.facts(1, |mut x| {
         x.attribute_code = "other";
-        x.record_from(B, facts::Bound::Chapter(f.ch[8]), 8).unwrap()
+        x.record_from(OpId::new(), B, facts::Bound::Chapter(f.ch[8]), 8)
+            .unwrap()
+            .fact_id
     });
     f.undo_observed(i, a).unwrap();
     f.row(a, 0, None);
@@ -469,7 +472,9 @@ fn identical() {
     let b = f.fact(1, 3, A);
     let x = f.facts(0, |mut t| {
         t.attribute_code = "other";
-        t.record_from(B, facts::Bound::Chapter(f.ch[8]), 4).unwrap()
+        t.record_from(OpId::new(), B, facts::Bound::Chapter(f.ch[8]), 4)
+            .unwrap()
+            .fact_id
     });
     let i = f.go();
     f.row(a, 0, None);
@@ -482,13 +487,26 @@ fn identical() {
 }
 
 // Giữ thứ tự thật của M4, đặt cảnh đầu vào đúng đơn vị kể của Chương 3.
-struct Order(ChapterId, Uuid);
+struct Order(ChapterId, Uuid, std::cell::Cell<usize>);
 impl TimelineProvider<Transaction<'_>> for Order {
+    fn scenes_of_chapters(
+        &self,
+        _: &Transaction,
+        _: ContextId,
+        ids: &[ChapterId],
+    ) -> Result<Vec<Uuid>, AppError> {
+        Ok(ids
+            .contains(&self.0)
+            .then_some(self.1)
+            .into_iter()
+            .collect())
+    }
     fn narrative_units(
         &self,
         tx: &Transaction,
         q: NarrativeUnitsRequest,
     ) -> Result<Vec<NarrativeUnit>, AppError> {
+        self.2.set(self.2.get() + 1);
         let mut units = TimelineReadProvider.narrative_units(tx, q)?;
         for u in &mut units {
             if u.chapter_id == Some(self.0) {
@@ -508,8 +526,9 @@ impl TimelineProvider<Transaction<'_>> for Order {
 impl Case {
     fn scene(&self) -> Uuid {
         self.facts(0, |x| {
-            x.record_from(A, facts::Bound::Scene(self.timeline.1), 4)
+            x.record_from(OpId::new(), A, facts::Bound::Scene(self.timeline.1), 4)
                 .unwrap()
+                .fact_id
         })
     }
     fn counts(&self) -> [i64; 4] {
@@ -774,4 +793,457 @@ fn exact_boundaries_without_timeline() {
     f.row(b, 1, None);
     f.undo(id).unwrap();
     f.row(a, 0, None);
+}
+
+impl Case {
+    fn remove(&self, p: usize, id: Uuid) {
+        self.facts(p, |f| f.remove_fact(id, 7).unwrap())
+    }
+    fn restore(&self, p: usize, id: Uuid) {
+        self.facts(p, |f| f.restore_fact(id, 8).unwrap())
+    }
+    fn removed(&self, id: Uuid, at: Option<i64>) {
+        let found = self
+            .v
+            .read(DbFile::Workspace, |c| {
+                Ok(c.query_row(
+                    "SELECT removed_utc_ms FROM moc_fact_states WHERE fact_id=?",
+                    [id.as_bytes()],
+                    |r| r.get::<_, Option<i64>>(0),
+                )?)
+            })
+            .unwrap();
+        assert_eq!(found, at);
+    }
+}
+
+// Nghiệm thu P-M63: 11. Bản ghi đã gỡ của nguồn đi theo, không cắt và không nhận mốc cắt.
+#[test]
+fn removed_source_fact_follows_the_merge() {
+    let f = Case::new();
+    let gone = f.fact(0, 5, A);
+    f.remove(0, gone);
+    let kept = f.fact(1, 3, B);
+    f.fact(1, 8, A);
+    let id = f.go();
+    let f = f.reopen();
+    f.row(gone, 1, None);
+    f.removed(gone, Some(7));
+    f.row(kept, 1, Some(8));
+    assert_eq!(f.at(1, 6), Status::Value(json!("buôn ghe")));
+    f.undo(id).unwrap();
+    f.row(gone, 0, None);
+    f.removed(gone, Some(7));
+    f.merge(0, 1, OpId::new());
+    f.restore(1, gone);
+    assert_eq!(f.at(1, 6), Status::Conflict);
+}
+
+// Nghiệm thu P-M63: 11. Bản ghi đã gỡ của đích không cắt hàng của nguồn và không làm bỏ qua hàng trùng.
+#[test]
+fn removed_destination_fact_never_hides_a_live_one() {
+    let f = Case::new();
+    let same = f.fact(1, 3, A);
+    f.remove(1, same);
+    let later = f.fact(1, 8, B);
+    f.remove(1, later);
+    let live = f.fact(0, 3, A);
+    let id = f.go();
+    f.row(live, 1, None);
+    f.removed(live, None);
+    f.row(same, 1, None);
+    f.removed(same, Some(7));
+    assert_eq!(f.at(1, 9), Status::Value(json!("chèo đò")));
+    f.undo(id).unwrap();
+    f.row(live, 0, None);
+    f.row(same, 1, None);
+}
+
+// Nghiệm thu P-M63: 11. Hai bên cùng bản ghi đã gỡ giống hệt: cả hai còn ở đích.
+#[test]
+fn identical_removed_facts_both_stay() {
+    let f = Case::new();
+    let [a, b] = [0, 1].map(|p| {
+        let id = f.fact(p, 3, A);
+        f.remove(p, id);
+        id
+    });
+    f.go();
+    for id in [a, b] {
+        f.row(id, 1, None);
+        f.removed(id, Some(7));
+    }
+}
+
+// Nghiệm thu P-M63: 11. Nguồn chỉ còn bản ghi đã gỡ thì lượt gộp không hỏi thứ tự kể.
+#[test]
+fn removed_only_source_skips_the_narrative() {
+    struct Unread;
+    impl TimelineProvider<Transaction<'_>> for Unread {
+        fn narrative_units(
+            &self,
+            _: &Transaction,
+            _: NarrativeUnitsRequest,
+        ) -> Result<Vec<NarrativeUnit>, AppError> {
+            unreachable!()
+        }
+        fn scene_get(
+            &self,
+            _: &Transaction,
+            _: SceneGetRequest,
+        ) -> Result<SceneGetResult, AppError> {
+            unreachable!()
+        }
+        fn presence(&self, _: &Transaction, _: PresenceRequest) -> Result<Vec<Presence>, AppError> {
+            unreachable!()
+        }
+    }
+    let f = Case::new();
+    let gone = f.fact(0, 3, A);
+    f.remove(0, gone);
+    f.fact(1, 5, B);
+    merge_profiles_with_hooks(
+        &f.v,
+        OpId::new(),
+        f.p[0],
+        f.p[1],
+        5,
+        &[&facts::FactsMerge(&Unread)],
+    )
+    .unwrap();
+    f.row(gone, 1, None);
+}
+
+// Nghiệm thu P-M63: 12. Gỡ hay lấy lại sau gộp là hàng đã đổi; trả lại đúng ảnh thì hoàn tác được.
+#[test]
+fn removal_after_merge_blocks_undo() {
+    let f = Case::new();
+    let gone = f.fact(0, 3, A);
+    f.remove(0, gone);
+    let live = f.fact(0, 5, B);
+    let id = f.go();
+    f.restore(1, gone);
+    assert_eq!(f.undo(id).unwrap_err().code, "conflict.state");
+    f.row(gone, 1, None);
+    f.remove(1, gone);
+    f.remove(1, live);
+    assert_eq!(f.undo(id).unwrap_err().code, "conflict.state");
+    f.restore(1, live);
+    f.undo(id).unwrap();
+    f.row(gone, 0, None);
+    f.removed(gone, Some(7));
+    f.row(live, 0, None);
+}
+
+// Nghiệm thu P-M63: 12. Nhật ký ghi trước phiếu này chưa có trường giờ gỡ.
+#[test]
+fn older_merge_log_still_undoes() {
+    let f = Case::new();
+    let a = f.fact(0, 3, A);
+    f.fact(1, 8, B);
+    let id = f.go();
+    let mut log = f.log(id);
+    for change in log["parts"]["m07_moc"].as_array_mut().unwrap() {
+        change["after"].as_object_mut().unwrap().remove("removed");
+    }
+    f.v.write(DbFile::Workspace, |tx| {
+        tx.execute(
+            "UPDATE wiki_merges SET moved_links=? WHERE merge_id=?",
+            params![log.to_string(), id.as_bytes()],
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    f.row(a, 1, Some(8));
+    f.undo(id).unwrap();
+    f.row(a, 0, None);
+}
+
+// Nghiệm thu P-M63: 9. Chương của biên ở Lưu trữ không cản lấy lại; tra ra Chưa xác định.
+#[test]
+fn restores_while_the_boundary_chapter_is_archived() {
+    let f = Case::new();
+    let a = f.fact(0, 5, A);
+    f.remove(0, a);
+    archive_chapter(
+        &f.v,
+        LifecycleReq {
+            op_id: OpId::new(),
+            story_id: f.s,
+            context_id: Some(f.c),
+            id: f.ch[5],
+        },
+        7,
+        &[],
+    )
+    .unwrap();
+    f.restore(0, a);
+    f.row(a, 0, None);
+    assert_eq!(f.at(0, 8), Status::Undetermined("boundary_missing"));
+}
+
+#[path = "profile_merge/shift.rs"]
+mod shift;
+
+// Nghiệm thu P-M82. Ghi trực tiếp để giữ nguyên cả hai khoảng trước khi gộp.
+impl Case {
+    fn state(&self, r: Uuid, a: usize, b: usize, value: &str) -> Uuid {
+        let id = Uuid::new_v4();
+        self.v
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO moc_relation_states(state_id,context_id,relation_id,value,
+                 start_mode,start_chapter_id,end_mode,end_chapter_id)
+                 VALUES(?,?,?,?,'chapter',?,'chapter',?)",
+                    params![
+                        id.as_bytes(),
+                        self.c.to_bytes(),
+                        r.as_bytes(),
+                        value,
+                        self.ch[a].to_bytes(),
+                        self.ch[b].to_bytes()
+                    ],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        id
+    }
+    fn owner(&self, id: Uuid) -> Uuid {
+        self.v
+            .read(DbFile::Workspace, |db| {
+                Ok(Uuid::from_bytes(db.query_row(
+                    "SELECT relation_id FROM moc_relation_states WHERE state_id=?",
+                    [id.as_bytes()],
+                    |r| r.get(0),
+                )?))
+            })
+            .unwrap()
+    }
+    fn duplicate_edges(&self) -> (Uuid, Uuid) {
+        (
+            self.edge("trung thành với", 0, 4, Some((9, 13))),
+            self.edge("trung thành với", 1, 4, Some((9, 13))),
+        )
+    }
+    fn lookup(&self, r: Uuid) -> Status {
+        self.v
+            .write(DbFile::Workspace, |tx| {
+                Ok(facts::relations_at(
+                    tx,
+                    &self.timeline,
+                    &RelationReader(&WikiReadProvider),
+                    self.c,
+                    self.p[1],
+                    facts::Bound::Chapter(self.ch[10]),
+                    Phase::During,
+                    None,
+                )?
+                .into_iter()
+                .find(|row| row.relation_id == r)
+                .unwrap()
+                .value)
+            })
+            .unwrap()
+    }
+}
+// Nghiệm thu P-M82: 1, 7.
+fn transfer(reverse: bool) {
+    let f = Case::new();
+    let (x, y) = if reverse {
+        (
+            f.edge("là một với", 0, 4, None),
+            f.edge("là một với", 4, 1, None),
+        )
+    } else {
+        f.duplicate_edges()
+    };
+    let a = f.state(x, 9, 13, r#""cất trong áo""#);
+    let f = f.reopen();
+    let id = f.go();
+    let f = f.reopen();
+    assert_eq!(f.lookup(y), Status::Value(json!("cất trong áo")));
+    assert_eq!(f.owner(a), y);
+    f.undo(id).unwrap();
+    assert_eq!(f.reopen().owner(a), x);
+}
+#[test]
+fn m82_reopen() {
+    transfer(false)
+}
+#[test]
+fn m82_reverse() {
+    transfer(true)
+}
+// Nghiệm thu P-M82: 2.
+#[test]
+fn m82_disjoint() {
+    for end in [10, 11] {
+        let f = Case::new();
+        let (x, y) = f.duplicate_edges();
+        let a = f.state(x, 9, end, A);
+        let b = f.state(y, 11, 13, B);
+        let result = f.outcome(0, 1, OpId::new());
+        assert_eq!([f.owner(a), f.owner(b)], [y, y]);
+        assert!(result.needs_review.is_empty());
+    }
+}
+// Nghiệm thu P-M82: 3.
+fn overlap(off: bool) {
+    let f = Case::new();
+    let (x, y) = f.duplicate_edges();
+    let a = f.state(x, 9, 11, A);
+    let b = f.state(y, 10, 13, B);
+    if off {
+        f.feature("tl.lin", false);
+    }
+    let result = f.outcome(0, 1, OpId::new());
+    assert_eq!([f.owner(a), f.owner(b)], [y, y]);
+    assert_eq!(result.needs_review, vec![y]);
+    assert_eq!(f.log(result.merge_id)["needs_review"], json!([y]));
+    if off {
+        f.feature("tl.lin", true);
+    }
+    assert_eq!(f.lookup(y), Status::Conflict);
+}
+#[test]
+fn m82_overlap() {
+    overlap(false)
+}
+#[test]
+fn m82_off() {
+    overlap(true)
+}
+// Nghiệm thu P-M82: 4–6, hồi quy, xanh trên mã cũ. Ca 12 dùng older_merge_log_still_undoes.
+#[test]
+fn m82_unchanged() {
+    let f = Case::new();
+    let (x, y) = f.duplicate_edges();
+    let a = f.state(x, 9, 13, A);
+    let b = f.state(y, 9, 13, A);
+    let z = f.edge("kính trọng", 0, 3, None);
+    let c = f.state(z, 9, 13, B);
+    let r = f.edge("là một với", 0, 1, None);
+    let d = f.state(r, 9, 13, B);
+    f.v.write(DbFile::Workspace, |tx| {
+        tx.execute_batch(
+            "CREATE TEMP TRIGGER forbid_move BEFORE UPDATE ON moc_relation_states
+             BEGIN SELECT RAISE(ABORT,'unexpected write'); END",
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    let id = f.go();
+    f.check(z, 1, 3, "active");
+    f.check(r, 1, 1, "archived");
+    let owners = || [a, b, c, d].map(|i| f.owner(i));
+    assert_eq!(owners(), [x, y, z, r]);
+    f.undo(id).unwrap();
+    f.check(r, 0, 1, "active");
+    assert_eq!(owners(), [x, y, z, r]);
+}
+// Nghiệm thu P-M82: 8.
+#[test]
+fn m82_contexts() {
+    let mut f = Case::new();
+    let x = f.edge("kính trọng", 0, 4, None);
+    let y = f.edge("kính trọng", 1, 4, None);
+    let a = f.state(x, 9, 13, A);
+    let branch = ContextId::new();
+    f.v.write(DbFile::Workspace, |tx| {
+        tx.execute("INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,
+                                 created_utc_ms,updated_utc_ms)
+             SELECT ?1,kind,owner_part,owner_scope_id,0,0 FROM objects WHERE object_id=?2",
+             params![branch.to_bytes(),f.c.to_bytes()])?;
+        tx.execute("INSERT INTO contexts(context_id,scope_id,parent_context_id,context_kind,created_utc_ms)
+             VALUES(?,?,?,'branch',0)",
+             params![branch.to_bytes(),f.s.to_bytes(),f.c.to_bytes()])?;
+        Ok(())
+    }).unwrap();
+    f.c = branch;
+    let u = f.edge("kính trọng", 0, 4, None);
+    let v = f.edge("kính trọng", 1, 4, None);
+    let b = f.state(u, 9, 13, B);
+    let id = f.go();
+    assert_eq!([f.owner(a), f.owner(b)], [y, v]);
+    f.undo(id).unwrap();
+    assert_eq!([f.owner(a), f.owner(b)], [x, u]);
+}
+// Nghiệm thu P-M82: 9.
+#[test]
+fn m82_order() {
+    let f = Case::new();
+    let (x, y) = f.duplicate_edges();
+    let a = f.state(x, 9, 13, A);
+    let fact = f.fact(0, 3, B);
+    let id = merge_profiles_with_hooks(
+        &f.v,
+        OpId::new(),
+        f.p[0],
+        f.p[1],
+        5,
+        &[
+            &facts::FactsMerge(&f.timeline),
+            &RelationMerge(&WikiReadProvider),
+        ],
+    )
+    .unwrap()
+    .merge_id;
+    assert_eq!(f.owner(a), y);
+    f.row(fact, 1, None);
+    f.undo(id).unwrap();
+    assert_eq!(f.owner(a), x);
+    f.row(fact, 0, None);
+}
+// Nghiệm thu P-M82: 10.
+#[test]
+fn m82_edit() {
+    let f = Case::new();
+    let (x, y) = f.duplicate_edges();
+    let a = f.state(x, 9, 13, A);
+    let id = f.go();
+    let counts = f.counts();
+    f.v.write(DbFile::Workspace, |tx| {
+        tx.execute(
+            "UPDATE moc_relation_states SET value=? WHERE state_id=?",
+            params![B, a.as_bytes()],
+        )?;
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(f.undo(id).unwrap_err().code, "conflict.state");
+    assert_eq!(f.counts(), counts);
+    assert_eq!(f.owner(a), y);
+    f.check(x, 1, 4, "archived");
+}
+// Nghiệm thu P-M82: 11.
+#[test]
+fn m82_chain() {
+    let f = Case::new();
+    let (x, y) = f.duplicate_edges();
+    let z = f.edge("trung thành với", 2, 4, Some((9, 13)));
+    let a = f.state(x, 9, 13, A);
+    let first = f.go();
+    assert_eq!(f.owner(a), y);
+    let second = f.merge(1, 2, OpId::new());
+    assert_eq!(f.owner(a), z);
+    f.undo(second).unwrap();
+    assert_eq!(f.owner(a), y);
+    f.undo(first).unwrap();
+    assert_eq!(f.owner(a), x);
+}
+
+// Nghiệm thu P-M83: 2. Hồi quy, xanh trên mã cũ.
+#[test]
+fn independent_merge_destinations_allow_either_order() {
+    for reverse in [false, true] {
+        let f = Case::new();
+        let mut ids = [f.go(), f.merge(2, 3, OpId::new())];
+        if reverse {
+            ids.reverse();
+        }
+        for id in ids {
+            f.undo(id).unwrap();
+        }
+    }
 }

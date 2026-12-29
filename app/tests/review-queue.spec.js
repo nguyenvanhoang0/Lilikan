@@ -11,6 +11,7 @@ const LOST = "Đoạn ở bến gió đã mất chỗ gắn";
 const TWINS = "Hai hồ sơ cùng tên Ông Sáu";
 const MARK = "Mốc ông Sáu rời bến không khớp";
 const STALE = "Hai hồ sơ có thể trùng: Ông Sáu và Sáu lái đò";
+const INTENDED = "Bỏ qua, đây là chủ ý";
 const NEW_MARK = "Mốc Hạnh nhận thư không khớp";
 
 const frame = (page) => page.locator("[data-feature-frame]");
@@ -32,7 +33,7 @@ const toast = (page) => page.locator("[data-toast]");
 const undo = (page) => button(toast(page), "Hoàn tác").click();
 const heading = (page) => page.getByRole("heading", { level: 1 });
 
-async function open(page, query = "", id = "review-queue") {
+async function open(page, query = "", id = "review-queue-sample") {
   await page.goto(`/#/p/${id}${query}`);
   await expect(heading(page)).toBeVisible();
 }
@@ -52,8 +53,8 @@ async function command(page, title, name) {
 const pageOverflow = (page) =>
   page.evaluate(
     () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
+      document.querySelector("[data-scroll-pane]").scrollWidth -
+      document.querySelector("[data-scroll-pane]").clientWidth,
   );
 
 const smallTargets = (root) =>
@@ -150,7 +151,7 @@ test("dismisses an item, finds it by state and reopens it", async ({
 }) => {
   await open(page);
   const before = await titles(page);
-  await command(page, MARK, "Bỏ qua");
+  await command(page, MARK, INTENDED);
   await expect(toast(page)).toContainText("Đã bỏ qua việc.");
   await expect(count(page)).toHaveText("5 việc");
 
@@ -205,7 +206,7 @@ test("each open item shows its source and what it still needs", async ({
 }) => {
   await open(page);
   await expect(rows(page).locator(".source")).toHaveText([
-    "Kiểm tra · Có thể trùng",
+    "Wiki · Có thể trùng",
     "Wiki × Timeline",
     "Gắn lại · Chương 12",
     "Timeline · Cầu Bến Gió",
@@ -230,6 +231,26 @@ test("each open item shows its source and what it still needs", async ({
   ]);
 });
 
+test("only duplicates and data conflicts can be dismissed as intended", async ({
+  page,
+}) => {
+  await open(page);
+  const labels = [];
+  for (const title of await titles(page)) {
+    await more(page, title).click();
+    labels.push(await page.getByRole("menuitem").first().textContent());
+    await page.keyboard.press("Escape");
+  }
+  expect(labels.map((label) => label.trim())).toEqual([
+    INTENDED,
+    INTENDED,
+    "Bỏ qua",
+    "Bỏ qua",
+    "Bỏ qua",
+    "Bỏ qua",
+  ]);
+});
+
 test("the source filter lists nine choices and can be searched", async ({
   page,
 }) => {
@@ -239,7 +260,7 @@ test("the source filter lists nine choices and can be searched", async ({
     .click();
   await expect(page.getByRole("option")).toHaveText([
     "Mọi nguồn",
-    "Kiểm tra",
+    "Wiki",
     "Wiki × Timeline",
     "Gắn lại",
     "Timeline",
@@ -311,7 +332,7 @@ test("opening an item and going back keeps page, filter and row", async ({
 test("confirming in the guide finishes the item", async ({ page }) => {
   await open(page);
   await button(row(page, TWINS), "So hồ sơ").click();
-  await expect(guide(page)).toContainText("Kiểm tra › Có thể trùng");
+  await expect(guide(page)).toContainText("Wiki › Có thể trùng");
   await button(guide(page), "Xác nhận đã rà").click();
   await expect(toast(page)).toContainText(`Đã xong: ${TWINS}.`);
   await expect(count(page)).toHaveText("5 việc");
@@ -405,7 +426,7 @@ test("the requested item is opened once, then the filter is kept", async ({
   ).click();
   await expect(guide(page)).toHaveCount(1);
   await expect(button(row(page, TWINS), "So hồ sơ")).toBeFocused();
-  await expect(page).toHaveURL(/#\/p\/review-queue$/);
+  await expect(page).toHaveURL(/#\/p\/review-queue-sample$/);
 
   await choose(page, "Nguồn", "Timeline");
   await expect(count(page)).toHaveText("1 việc");
@@ -457,7 +478,9 @@ test("an empty queue ignores the filter kept from another situation", async ({
   await open(page);
   await choose(page, "Tình trạng", "Nguồn đã đổi");
   await expect(rows(page)).toHaveCount(1);
-  await page.evaluate(() => (location.hash = "#/p/review-queue?state=first"));
+  await page.evaluate(
+    () => (location.hash = "#/p/review-queue-sample?state=first"),
+  );
   await expect(page.getByText("Không còn việc nào cần xử lý.")).toBeVisible();
   await expect(button(page, "Bỏ lọc")).toHaveCount(0);
   await page.goBack();
@@ -502,7 +525,7 @@ test("opening a finished item shows it under its own state", async ({
   page,
 }) => {
   await open(page);
-  await command(page, TWINS, "Bỏ qua");
+  await command(page, TWINS, INTENDED);
   await page.evaluate(() => (location.hash = "#/p/review-source"));
   await button(
     page.getByRole("listitem").filter({ hasText: TWINS }),
@@ -584,7 +607,7 @@ test("read only dims every write and still lets you look", async ({ page }) => {
     "Kho đang mở chỉ đọc.",
   );
   await more(page, TWINS).click();
-  for (const name of ["Bỏ qua", "Đóng việc"])
+  for (const name of [INTENDED, "Đóng việc"])
     await expect(page.getByRole("menuitem", { name })).toBeDisabled();
   await page.keyboard.press("Escape");
   await button(row(page, TWINS), "So hồ sơ").click();
@@ -646,8 +669,8 @@ for (const viewport of [
     expect(
       await page.evaluate(
         () =>
-          document.documentElement.scrollHeight >
-          document.documentElement.clientHeight,
+          document.querySelector("[data-scroll-pane]").scrollHeight >
+          document.querySelector("[data-scroll-pane]").clientHeight,
       ),
     ).toBe(true);
     await rows(page).first().locator("[data-follow] button").click();

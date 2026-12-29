@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use super::{
     super::{
-        ImportLoadContext,
+        ImportLoadContext, Remapped,
         records::{require_uuid, text, uuid},
     },
     ImportDecision, ImportRun, Reconciliation,
@@ -20,7 +20,7 @@ use crate::{
     foundation::n1_vault::{
         object_registry::{ImportLocalState, Object},
         package::{
-            RestoreCodec,
+            RestoreCodec, RestoreCodecRegistry,
             objects::{
                 ensure_external_objects, local_module_object, reconnect_ledger_object,
                 reconnect_module_object,
@@ -50,11 +50,14 @@ impl ImportRun<'_> {
     pub(super) fn module(
         &mut self,
         tx: &Transaction<'_>,
-        codec: &dyn RestoreCodec,
+        codecs: &RestoreCodecRegistry<'_>,
         name: &str,
         records: &[Value],
         now: UtcMs,
     ) -> Result<u32, AppError> {
+        let codec = codecs
+            .get(name)
+            .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
         let plan = self
             .reconciliation
             .as_ref()
@@ -66,6 +69,7 @@ impl ImportRun<'_> {
         let mut parent_actions = BTreeMap::new();
         let mut context = ImportLoadContext {
             kept_docs: self.kept_docs.clone(),
+            remapped: Some(Remapped { plan, codecs }),
             ..Default::default()
         };
         let mut module_parents = BTreeMap::new();
@@ -110,6 +114,7 @@ impl ImportRun<'_> {
             let key = plan.module_receipt_key(name, kind, id);
             let parent = plan.child_parent(kind, id);
             let mut mapped = plan.remap_module(record, codec);
+            context.module_records.push(mapped.clone());
             if let Some(item) = self.committed.get(&key) {
                 item.require_copy_target(uuid(&mapped, "id"))?;
                 if let Some(parent) = parent {
@@ -127,15 +132,19 @@ impl ImportRun<'_> {
             }
             let mapped_id = require_uuid(&mapped, "id")?;
             let (result, loads) = if let Some(parent) = parent {
-                let action = match parent_actions.entry(parent) {
-                    std::collections::btree_map::Entry::Occupied(entry) => *entry.get(),
-                    std::collections::btree_map::Entry::Vacant(entry) => {
-                        *entry.insert(self.parent_effects.action(
-                            tx,
-                            plan,
-                            parent,
-                            self.reusable_child_groups.contains(&parent),
-                        )?)
+                let action = if plan.unfinished_group(name, parent) {
+                    Action::Add
+                } else {
+                    match parent_actions.entry(parent) {
+                        std::collections::btree_map::Entry::Occupied(entry) => *entry.get(),
+                        std::collections::btree_map::Entry::Vacant(entry) => {
+                            *entry.insert(self.parent_effects.action(
+                                tx,
+                                plan,
+                                parent,
+                                self.reusable_child_groups.contains(&parent),
+                            )?)
+                        }
                     }
                 };
                 if matches!(action, Action::Replace) {
@@ -173,12 +182,22 @@ impl ImportRun<'_> {
                 )
             };
             if loads {
-                // Con đi theo cha cũng đổi ID nhưng không có quyết định riêng.
-                if parent.is_none()
-                    && mapped_id != id
-                    && plan.record_decision(record) == Some(ImportDecision::Copy)
-                {
-                    context.copy_sources.insert(mapped_id, id);
+                // Bản ghi độc lập cũng có thể đi theo phạm vi được chép.
+                // Con có cha khai riêng vẫn dùng quyết định của cha.
+                if parent.is_none() && mapped_id != id {
+                    context.copy_origins.insert(mapped_id, id);
+                    // M4 phân biệt Arc được chọn riêng với Arc đi theo Truyện.
+                    if plan.record_decision(record) == Some(ImportDecision::Copy) {
+                        context.copy_sources.insert(mapped_id, id);
+                    }
+                    if let (Some(source), Some(target)) = (
+                        uuid(record, "owner_scope_id"),
+                        uuid(&mapped, "owner_scope_id"),
+                    ) && source != target
+                        && plan.remap_object(source) == target
+                    {
+                        context.copy_origins.insert(target, source);
+                    }
                 }
                 codec.validate(&mapped)?;
                 to_load.push(mapped);
@@ -200,6 +219,15 @@ impl ImportRun<'_> {
         // Chỉ codec biết thứ tự phụ thuộc. Biên nhận vẫn theo khóa nguồn.
         let mut ledger_count = 0;
         if !to_load.is_empty() {
+            context.package_chapters = self
+                .source
+                .package
+                .records
+                .iter()
+                .filter(|r| r["kind"] == "chapter")
+                .filter_map(|r| uuid(r, "id"))
+                .map(|id| plan.remap_object(id))
+                .collect();
             ensure_external_objects(tx, codec, &to_load, now)?;
             for record in &to_load {
                 let Some(local) = local_module_object(tx, record)? else {
@@ -236,7 +264,7 @@ impl ImportRun<'_> {
             } else {
                 codec.load_import_with_replacements(tx, &to_load, &replacements, &context)?;
             }
-            codec.verify(tx, &to_load)?;
+            codec.verify_import(tx, &to_load, &context)?;
         }
         let processed = outcomes.len() + ledger_count;
         for (key, result, target, kind) in outcomes {

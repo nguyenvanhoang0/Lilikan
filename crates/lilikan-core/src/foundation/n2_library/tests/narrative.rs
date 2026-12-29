@@ -46,7 +46,7 @@ fn movement(
         before_chapter_id: None,
     }
 }
-fn history(v: &Vault, op: OpId, kind: &str, undo: Option<OpId>) {
+pub(super) fn history(v: &Vault, op: OpId, kind: &str, undo: Option<OpId>) {
     let row: (String, Option<[u8; 16]>) = v
         .read(DbFile::Workspace, |db| {
             Ok(db.query_row(
@@ -58,7 +58,7 @@ fn history(v: &Vault, op: OpId, kind: &str, undo: Option<OpId>) {
         .unwrap();
     assert_eq!(row, (kind.into(), undo.map(|id| id.to_bytes())));
 }
-fn snapshot(v: &Vault) -> Vec<Vec<Vec<rusqlite::types::Value>>> {
+pub(super) fn snapshot(v: &Vault) -> Vec<Vec<Vec<rusqlite::types::Value>>> {
     v.read(DbFile::Workspace, |db| {
         let mut tables = vec![];
         for table in [
@@ -239,7 +239,7 @@ fn deleted() {
 }
 
 #[derive(Default)]
-struct Log(RefCell<Vec<NarrativeKind>>);
+pub(super) struct Log(pub(super) RefCell<Vec<NarrativeKind>>);
 impl NarrativeChangeHook for Log {
     fn apply(&self, tx: &Transaction<'_>, change: &NarrativeChange) -> ResultOf {
         let visible: Vec<_> = chapter::read_chapters(tx, change.context_id)?
@@ -257,7 +257,10 @@ impl NarrativeChangeHook for Log {
             |r| r.get::<_, bool>(0)
         )?);
         match &change.kind {
-            NarrativeKind::Moved(id) => assert_eq!(visible.last(), Some(id)),
+            NarrativeKind::Moved(ids) => {
+                let told: Vec<_> = visible.iter().filter(|id| ids.contains(id)).collect();
+                assert_eq!(told, ids.iter().collect::<Vec<_>>());
+            }
             NarrativeKind::Archived(ids) => assert!(ids.iter().all(|id| !visible.contains(id))),
             NarrativeKind::Restored(ids) => assert!(ids.iter().all(|id| visible.contains(id))),
         }
@@ -265,7 +268,7 @@ impl NarrativeChangeHook for Log {
         Ok(())
     }
 }
-struct Fail;
+pub(super) struct Fail;
 impl NarrativeChangeHook for Fail {
     fn apply(&self, _: &Transaction<'_>, _: &NarrativeChange) -> ResultOf {
         Err(AppError::new("conflict.state"))
@@ -310,7 +313,7 @@ fn notifications() {
     assert_eq!(
         *log.0.borrow(),
         [
-            Moved(c),
+            Moved(vec![c]),
             Archived(vec![d]),
             Restored(vec![d]),
             Archived(vec![e, c]),
@@ -367,7 +370,7 @@ fn quiet() {
         &[&log],
     )
     .unwrap();
-    assert_eq!(*log.0.borrow(), [NarrativeKind::Moved(c)]);
+    assert_eq!(*log.0.borrow(), [NarrativeKind::Moved(vec![c])]);
 }
 // Nghiệm thu P-A60 ca 9.
 fn rollback(case: u8) {
@@ -477,7 +480,7 @@ fn package() {
 }
 
 // Nghiệm thu P-A60 ca 12.
-fn replay(v: &Vault, action: impl Fn() -> ResultOf) {
+pub(super) fn replay(v: &Vault, action: impl Fn() -> ResultOf) {
     action().unwrap();
     let before = snapshot(v);
     action().unwrap();
@@ -798,6 +801,20 @@ fn undo_wrong_target() {
     for id in [OpId::new(), other.op_id, a.op_id] {
         rejected(v, || undo_restore_chapter(v, request(s, r.id), id, 15, &[]));
     }
+}
+// Nghiệm thu P-C33 dòng 8 (P-A63 ca 7): lượt khôi phục có trỏ về lượt lưu trữ của cùng Chương,
+// nên nhận nhầm lượt gốc là hoàn tác được. Ca trên chỉ thử lượt của Chương khác.
+#[test]
+fn undo_refuses_the_original_archive_of_the_same_chapter() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (s, _, c, _) = setup(v);
+    let archived = request(s, c);
+    archive_chapter(v, archived, 10, &[]).unwrap();
+    restore_chapter(v, request(s, c), false, 11, &[]).unwrap();
+    rejected(v, || {
+        undo_restore_chapter(v, request(s, c), archived.op_id, 12, &[])
+    });
 }
 // Nghiệm thu P-A63 ca 8.
 #[test]

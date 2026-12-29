@@ -1,4 +1,5 @@
 use super::*;
+use crate::common::file_ops::TempDir;
 use crate::contracts::wiki::v1::*;
 
 struct Wiki {
@@ -7,6 +8,13 @@ struct Wiki {
     off: bool,
 }
 impl WikiProvider<Connection> for Wiki {
+    fn idea_adoptions(
+        &self,
+        _: &Connection,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
     fn linked_profiles(
         &self,
         _: &Connection,
@@ -85,6 +93,7 @@ fn setup() -> (Fixture, Wiki, Selection) {
         types: vec![],
         names: vec![],
         lifecycle: Lifecycle::Active,
+        gender: None,
         redirected_from: None,
     });
     f.vault
@@ -322,6 +331,97 @@ fn p_m30_interleaved_sources() {
             let positions =
                 ["excerpt", "free", "profile", "term", "scene_note"].map(|s| md.find(s).unwrap());
             assert!(positions.is_sorted());
+            Ok(())
+        })
+        .unwrap();
+}
+
+type ItemRow = (i64, String, Option<[u8; 16]>, Option<String>, String);
+
+fn item_rows(db: &Connection, package: Uuid) -> Vec<ItemRow> {
+    db.prepare(
+        "SELECT item_no,item_kind,source_id,source_kind,approved_snapshot
+         FROM tr_context_items WHERE package_id=?1 ORDER BY item_no",
+    )
+    .unwrap()
+    .query_map([package.as_bytes()], |r| {
+        Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+    })
+    .unwrap()
+    .collect::<Result<_, _>>()
+    .unwrap()
+}
+
+// Nghiệm thu P-C33 dòng 27 (P-M30, bốn nhóm nguồn): gói tách mục theo loại nguồn và N1 kiểm đích
+// của từng nhóm. Chỉ chụp rồi phục hồi thật mới đi qua phép kiểm đó.
+#[test]
+fn p_m30_interleaved_sources_survive_backup_and_restore() {
+    let (f, w, mut r) = setup();
+    let scene = Uuid::new_v4();
+    let (package, rows, text) = f
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms)
+                 VALUES(?1,'tl_scene','m04_tl',?2,1,1)",
+                params![scene.as_bytes(), f.story_id.to_bytes()],
+            )?;
+            let id = save_term(tx, f.story_id, None, &term(None, "Heart Sword"))?;
+            review_term(tx, f.story_id, id, true)?;
+            r.items = vec![
+                Choice::Free("Giữ giọng kể".into()),
+                Choice::Profile(w.cards[0].id),
+                Choice::SceneNote(scene, "Gặp ở bến đò".into()),
+                Choice::Term(id),
+                Choice::Profile(w.cards[1].id),
+                Choice::SceneNote(scene, "Chia tay ở bến".into()),
+                Choice::Free("Hết".into()),
+            ];
+            let package = export(tx, &w, &preview(tx, &w, &r)?, 1)?;
+            Ok((package, item_rows(tx, package), open_export(tx, package)?))
+        })
+        .unwrap();
+    assert_eq!(rows.len(), 8);
+    let root = TempDir::new();
+    super::codec::sources::restore_story(&f, &root.0)
+        .read(DbFile::Workspace, |db| {
+            assert_eq!(item_rows(db, package), rows);
+            assert_eq!(open_export(db, package)?, text);
+            Ok(())
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-C33 dòng 27 (P-M30, Tính năng): bật cặp mà tắt thuật ngữ. Không sửa hay duyệt
+// thêm được, nhưng thuật ngữ đã duyệt vẫn đọc được và vẫn vào gói.
+#[test]
+fn p_m30_pair_without_terms_still_exports_approved_terms() {
+    let (f, w, mut r) = setup();
+    let story = f.story_id;
+    let id = f
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            let id = save_term(tx, story, None, &term(None, "Heart Sword"))?;
+            review_term(tx, story, id, true)?;
+            Ok(id)
+        })
+        .unwrap();
+    f.set_level(ModuleLevel::Basic);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            for error in [
+                save_term(tx, story, None, &term(None, "X")).unwrap_err(),
+                save_term(tx, story, Some(id), &term(None, "X")).unwrap_err(),
+                review_term(tx, story, id, false).unwrap_err(),
+            ] {
+                assert_eq!(error, AppError::new("module.off").with_detail("lang.term"));
+            }
+            let saved = terms(tx, story)?;
+            assert_eq!(saved[0].input.target_text, "Heart Sword");
+            assert_eq!(saved[0].status, "approved");
+            r.items = vec![Choice::Term(id)];
+            let package = export(tx, &w, &preview(tx, &w, &r)?, 1)?;
+            assert!(open_export(tx, package)?.contains("Heart Sword"));
             Ok(())
         })
         .unwrap();

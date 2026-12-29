@@ -3,6 +3,7 @@
 mod codec;
 mod comparison;
 mod context;
+mod review;
 mod source;
 mod terms;
 mod types;
@@ -12,11 +13,19 @@ pub use comparison::list_sources;
 pub use context::{
     Choice, Item, Preview, Selection, Suggestions, export, open_export, preview, suggestions,
 };
+pub use review::{record_review, undo_review};
 pub use source::set_source;
-pub use terms::{Term, TermInput, review_term, save_term, terms};
+pub use terms::{
+    Term, TermInput, TrTermListReq, TrTermListRes, TrTermMissingListReq, TrTermMissingListRes,
+    TrTermMissingProfile, TrTermPair, TrTermPairCount, TrTermProfile, TrTermRemoveReq,
+    TrTermRemoveRes, TrTermRow, TrTermSaveReq, TrTermSaveRes, TrTermStatus, TrTermStatusSetReq,
+    TrTermStatusSetRes, remove_term, review_term, save_term, set_term_status, terms, tr_term_list,
+    tr_term_missing_list, tr_term_remove, tr_term_save, tr_term_status_set,
+};
 pub use types::{
-    ActiveSource, ExternalSource, SetSourceReq, SourceReference, SourceStatus, SourceVersion,
-    TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes, VersionSource,
+    ActiveSource, ExternalSource, RecordReviewReq, SetSourceReq, SourceReference, SourceReview,
+    SourceStatus, SourceVersion, TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes,
+    VersionSource,
 };
 
 use rusqlite::{Connection, OptionalExtension, params};

@@ -29,8 +29,8 @@ const WORKSPACE_SAMPLE: &str = include_str!(concat!(
     "/../../docs/phat-trien/sqlite/du_lieu_mau/workspace.sql"
 ));
 
-// P-M29 và P-B44 thêm hai migration M8 vào bảy migration trước đó.
-const JOURNAL_MIGRATION_COUNT: i64 = 9;
+// Đếm mọi tệp migration của journal: sáu của dãy nen (P-C31 thêm 0006), năm của M8.
+const JOURNAL_MIGRATION_COUNT: i64 = 11;
 
 // Đối chiếu sổ với tệp SQL trên đĩa thay vì lấy số đếm từ bộ chạy migration.
 static WORKSPACE_MIGRATIONS: LazyLock<Vec<(String, i64, String)>> = LazyLock::new(|| {
@@ -82,13 +82,13 @@ fn load_workspace_sample(vault: &Vault) -> Result<(), AppError> {
     })
 }
 
-struct TempDir(PathBuf);
+struct TempDir(PathBuf, #[allow(dead_code)] template::RealOpen);
 
 impl TempDir {
     fn new() -> Self {
         let directory = std::env::temp_dir().join(format!("lilikan-{}", Uuid::new_v4()));
         fs::create_dir(&directory).unwrap();
-        Self(directory)
+        Self(directory, template::RealOpen::enter())
     }
 }
 

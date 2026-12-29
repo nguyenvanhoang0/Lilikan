@@ -39,7 +39,7 @@ impl Fixture {
             .write(DbFile::Workspace, |tx| Ok(action(tx)))
             .unwrap()
     }
-    fn units(&self) -> Vec<NarrativeUnit> {
+    pub(super) fn units(&self) -> Vec<NarrativeUnit> {
         self.run(|tx| reader().narrative_units(tx, request(self.context)).unwrap())
     }
     pub(super) fn prose(&self, chapter: ChapterId) -> DocTarget {
@@ -216,6 +216,26 @@ fn lost_goes_last() {
     order(&f.units(), &[(Some(c), Some(b)), (Some(c), Some(a))]);
 }
 
+// Nghiệm thu P-C33 dòng 18 (P-M22, neo mất): lượt lưu không qua M4 bỏ đoạn mà neo vẫn ghi exact.
+// Đoạn không còn ở đầu làm việc thì cảnh xuống cuối Chương, không nhảy lên đầu hay rời Chương.
+#[test]
+fn deleted_paragraph_goes_last_before_its_anchor_is_marked_lost() {
+    let f = Fixture::new();
+    let c = f.chapter(None);
+    let d = f.chapter(None);
+    let t = f.prose(c);
+    let r = f.save_text(t, &["p1", "p2"]);
+    let (a, b) = f.pair();
+    let anchor = f.link(a, t, r, "p1", 0, Prose);
+    f.link(b, t, r, "p2", 0, Prose);
+    f.save_text(t, &["p2"]);
+    assert_eq!(anchor_state(&f, anchor), (r, "exact".to_string(), 0));
+    order(
+        &f.units(),
+        &[(Some(c), Some(b)), (Some(c), Some(a)), (Some(d), None)],
+    );
+}
+
 // Nghiệm thu P-M22: so trên đầu làm việc sau khi dời p2 hoặc chèn đầu.
 fn revisions(moved: bool) {
     let f = Fixture::new();
@@ -271,7 +291,7 @@ fn doc_position_before_offset() {
     order(&f.units(), &[(Some(c), Some(b)), (Some(c), Some(a))]);
 }
 
-fn bad(e: AppError, field: &str) {
+pub(super) fn bad(e: AppError, field: &str) {
     assert_eq!(e.code, "input.invalid");
     assert_eq!(e.fields.unwrap()[0].field, field);
 }
@@ -362,7 +382,7 @@ fn mention(
     )
     .unwrap();
 }
-fn branch(tx: &Transaction, main: ContextId, scene: Uuid) -> ContextId {
+pub(super) fn branch(tx: &Transaction, main: ContextId, scene: Uuid) -> ContextId {
     let id = ContextId::new();
     tx.execute(
         "INSERT INTO objects(object_id,kind,owner_part,owner_scope_id,created_utc_ms,updated_utc_ms)
@@ -557,7 +577,7 @@ fn fixture_matches_real_data() {
     });
 }
 
-fn save_paragraphs(f: &Fixture, target: DocTarget, items: &[(&str, &str)]) -> Uuid {
+pub(super) fn save_paragraphs(f: &Fixture, target: DocTarget, items: &[(&str, &str)]) -> Uuid {
     let e = Editor::new(f.vault.clone());
     let pane_id = "pane".to_string();
     let edit_token = e.acquire_edit_rights(target, &pane_id).unwrap();
@@ -839,6 +859,35 @@ fn presence_orders_chapter_before_its_scenes() {
                     code: PresenceCode::Mentioned,
                 },
             ]
+        );
+    });
+}
+
+// Nghiệm thu P-C33 dòng 18 (P-M22, presence): ba mã cùng cảnh có cùng vị trí kể.
+// Chỉ còn mã để xếp, nếu bỏ thì thứ tự đổi theo lúc ghi.
+#[test]
+fn presence_codes_of_one_scene_keep_code_order() {
+    let f = Fixture::new();
+    let s = f.scene(f.timeline(), "31");
+    let who = f.story.0;
+    f.run(|tx| {
+        for code in ["present", "mentioned", "pov"] {
+            mention(tx, f.context, who, None, Some(s), code, "confirmed");
+        }
+        let codes: Vec<_> = reader()
+            .presence(tx, subject(f.context, who))
+            .unwrap()
+            .into_iter()
+            .map(|p| (p.scene_id, p.code))
+            .collect();
+        assert_eq!(
+            codes,
+            [
+                PresenceCode::Mentioned,
+                PresenceCode::Pov,
+                PresenceCode::Present
+            ]
+            .map(|code| (Some(s), code))
         );
     });
 }

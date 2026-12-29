@@ -4,7 +4,9 @@ mod apply;
 mod archive;
 mod directory;
 mod foreign;
+mod items;
 mod legacy;
+pub use items::{ImportCopyBlock, ImportItem, ImportMetadata, ImportStory};
 mod limits;
 mod parents;
 mod preview;
@@ -64,6 +66,16 @@ pub struct ImportCopyRestriction {
 /// Báo cáo gói đã kiểm, đối chiếu theo một giao dịch đọc của kho hiện có.
 #[derive(Debug)]
 pub struct ImportPreview {
+    /// Tên Truyện nếu xuất riêng một Truyện.
+    pub story_title: Option<String>,
+    /// Giờ tạo gói.
+    pub package_utc_ms: i64,
+    /// Mục chưa có ở kho.
+    pub new_count: usize,
+    /// Mục dùng lại được.
+    pub same_count: usize,
+    /// Mục khác nhau hoặc xung đột định danh.
+    pub items: Vec<ImportItem>,
     /// Giới hạn theo lựa chọn, kể cả đối tượng chưa có tại kho.
     pub copy_restrictions: Vec<ImportCopyRestriction>,
     /// Mọi trường xung đột, theo nhóm mô-đun.
@@ -112,13 +124,32 @@ pub enum ImportComparison {
 
 /// Cha hiện có đã được chọn lấy bản trong gói cho lô codec này.
 #[derive(Default)]
-pub struct ImportLoadContext {
+pub struct ImportLoadContext<'a> {
+    module_records: Vec<serde_json::Value>,
+    package_chapters: BTreeSet<Uuid>,
     kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     take_incoming: BTreeSet<Uuid>,
     copy_sources: BTreeMap<Uuid, Uuid>,
+    copy_origins: BTreeMap<Uuid, Uuid>,
+    // Trống ở bộ thử dựng ngữ cảnh rời: khi đó không có gì đổi ID.
+    remapped: Option<Remapped<'a>>,
 }
 
-impl ImportLoadContext {
+/// Ánh xạ ID của cả lượt cùng các codec có thể nhận phần nhật ký của mình.
+struct Remapped<'a> {
+    plan: &'a reconcile::Reconciliation<'a>,
+    codecs: &'a RestoreCodecRegistry<'a>,
+}
+
+impl ImportLoadContext<'_> {
+    /// Toàn bộ bản ghi của codec hiện tại sau ánh xạ, kể cả hàng được giữ ở máy.
+    pub fn module_records(&self) -> &[serde_json::Value] {
+        &self.module_records
+    }
+    /// Kiểm Chương có trong gói theo ID đích, độc lập với lựa chọn nhập.
+    pub fn contains_chapter(&self, id: Uuid) -> bool {
+        self.package_chapters.contains(&id)
+    }
     /// Đúng khi N1 giữ đầu khác gói theo lựa chọn Giữ của Doc hoặc Chương.
     /// Tra theo ID đích codec nhận được. Dùng lại đầu giống hệt trả sai.
     pub fn keeps_local_doc(&self, doc: Uuid) -> bool {
@@ -129,9 +160,62 @@ impl ImportLoadContext {
         self.copy_sources.get(&target).copied()
     }
 
+    /// ID nguồn của bản ghi không có cha được chép riêng hoặc theo Truyện,
+    /// kể cả phạm vi sở hữu được chép. Tra theo ID đích của lô nhập.
+    pub fn copy_origin(&self, target: Uuid) -> Option<Uuid> {
+        self.copy_origins.get(&target).copied()
+    }
+
+    /// ID ở kho đích của một đối tượng trong gói, chỉ khi ID đã đổi trong lượt này.
+    /// Dùng cho tham chiếu lồng mà codec chỉ được đổi ở chính bản sao: khai qua
+    /// `optional_reference_targets` thì bản ghi không được chép cũng đổi theo.
+    pub fn remapped_id(&self, kind: &str, source: Uuid) -> Option<Uuid> {
+        self.remapped.as_ref()?.plan.remapped_id(kind, source)
+    }
+
+    /// Đổi ID trong phần nhật ký gộp do codec tên `part` sở hữu. `None` nghĩa là phần
+    /// đó không đi theo bản sao, kể cả khi lượt này không có codec mang tên ấy.
+    /// Gọi được ở cả `load_import` lẫn `verify_import`. Truyền nguyên lỗi của codec.
+    pub fn remap_merge_part(
+        &self,
+        part: &str,
+        log: &serde_json::Value,
+    ) -> Result<Option<serde_json::Value>, AppError> {
+        let Some(Remapped { plan, codecs }) = &self.remapped else {
+            return Ok(None);
+        };
+        match codecs.get(part) {
+            Some(codec) => codec.remap_merge_part(log, &|id| plan.remapped_any(id)),
+            None => Ok(None),
+        }
+    }
+
     /// Cha này có thay nhóm bản ghi đang có ở kho đích trong lượt nạp không.
     pub fn takes_incoming(&self, parent: Uuid) -> bool {
         self.take_incoming.contains(&parent)
+    }
+}
+
+/// Ngữ cảnh các Doc giữ đầu bản máy khi so trước khi ghi.
+/// Không dùng lại `ImportLoadContext` vì lúc so chưa biết nhóm nào lấy bản gói.
+#[derive(Default)]
+pub struct ImportCompareContext {
+    kept_docs: BTreeSet<Uuid>,
+}
+
+impl ImportCompareContext {
+    pub(super) fn new(kept_docs: BTreeSet<Uuid>) -> Self {
+        Self { kept_docs }
+    }
+
+    pub(super) fn is_empty(&self) -> bool {
+        self.kept_docs.is_empty()
+    }
+
+    /// Đúng khi Doc có đầu khác gói và đang giữ bản máy (thật hoặc giả định khi xem trước).
+    /// Tra theo ID đích codec nhận được.
+    pub fn keeps_local_doc(&self, doc: Uuid) -> bool {
+        self.kept_docs.contains(&doc)
     }
 }
 
@@ -144,6 +228,8 @@ pub struct ImportMatch {
     pub conflict: Option<AppError>,
     pub using_stories: Vec<Uuid>,
     pub local_state: Option<ImportLocalState>,
+    /// Các Doc mà nếu giữ bản máy ở tất cả thì mục này hết xung đột (chỉ dùng gợi ý xem trước).
+    pub settled_by_keeping: Vec<Uuid>,
 }
 
 /// Kiểm và xem trước gói v2 dạng thư mục hoặc tệp ZIP; giữ nguyên byte của nguồn

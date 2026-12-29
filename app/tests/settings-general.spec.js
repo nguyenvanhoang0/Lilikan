@@ -153,7 +153,7 @@ test("offers the agreed choices and defaults", async ({ page }) => {
   await expect(radios("frame_gap")).toHaveText(["Có khe", "Liền khung"]);
   for (const [name, checked] of [
     ["Cần xử lý", true],
-    ["Mục tiêu chương", false],
+    ["Độ dài chương dự kiến", false],
     ["Số Ý tưởng", false],
   ])
     await expect(page.getByRole("checkbox", { name })).toBeChecked({ checked });
@@ -505,7 +505,7 @@ test("group column, one-line descriptions, no sideways scroll, 24 px targets", a
       await group(page, name).click();
       const problems = await page.evaluate(() => {
         const found = [];
-        const root = document.scrollingElement;
+        const root = document.querySelector("[data-scroll-pane]");
         if (root.scrollWidth > root.clientWidth) found.push("page scrolls");
         for (const text of document.querySelectorAll("[data-description]")) {
           const lines =

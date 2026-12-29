@@ -45,6 +45,16 @@ const TYPE_NAMES: Readonly<Record<string, string>> = {
   term: "Thuật ngữ",
 };
 
+// Phần của dòng danh sách mà Bảng lệnh không hiện.
+const UNUSED_FIELDS = {
+  scope_id: SAMPLE_WORKSPACE.stories[0].story_id,
+  story_title: SAMPLE_WORKSPACE.stories[0].title,
+  summary: null,
+  updated_utc_ms: 0,
+  shared: false,
+  other_names: [],
+};
+
 const TAGS: readonly { name: string; profiles: readonly string[] }[] = [
   { name: "Gia đình", profiles: ["Hạnh"] },
   { name: "Bến sông", profiles: ["Bến Gió", "Ông Sáu", "Gió chướng"] },
@@ -55,10 +65,13 @@ const mainChapter = SAMPLE_WORKSPACE.chapters.find(
   ({ title }) => title === CHAPTER_TITLES[RESUME_CHAPTER - 1],
 );
 
+const CONTEXT_ID = SAMPLE_WORKSPACE.docs[0].context_id;
+
 function chapter(number: number, title: string, volume: number): ChapterItem {
   const real = number === RESUME_CHAPTER ? mainChapter : undefined;
   return {
     kind: "chapter",
+    context_id: CONTEXT_ID,
     id: real?.chapter_id ?? (`sample-chapter-${number}` as ChapterId),
     doc_id: real?.doc_id ?? (`sample-chapter-doc-${number}` as DocId),
     chapter_no: number,
@@ -87,7 +100,12 @@ function chapters(many: boolean): ChapterItem[] {
 function docs(): DocItem[] {
   return SAMPLE_WORKSPACE.docs
     .filter(({ doc_id }) => doc_id !== mainChapter?.doc_id)
-    .map(({ doc_id, title }) => ({ kind: "doc", id: doc_id, title }));
+    .map(({ doc_id, title }) => ({
+      kind: "doc",
+      context_id: CONTEXT_ID,
+      id: doc_id,
+      title,
+    }));
 }
 
 function profiles(many: boolean): ProfileItem[] {
@@ -108,6 +126,7 @@ function profiles(many: boolean): ProfileItem[] {
         title,
         types,
         type_name: TYPE_NAMES[types[0] ?? ""] ?? "",
+        ...UNUSED_FIELDS,
       };
     });
   if (!many) return list;
@@ -118,6 +137,7 @@ function profiles(many: boolean): ProfileItem[] {
       title: `Người qua cầu ${number}`,
       types: ["character"],
       type_name: TYPE_NAMES.character,
+      ...UNUSED_FIELDS,
     });
   return list;
 }
@@ -155,9 +175,7 @@ export function sampleSource(
     docs: allDocs,
     profiles: allProfiles,
     tags: empty ? [] : tags(allProfiles),
-    resume: current
-      ? { kind: "resume", chapter: current, version: "VI v5", paragraph_no: 14 }
-      : null,
+    resume: current ? { kind: "resume", target: current } : null,
     recentDocs: [...recentChapters, ...allDocs],
     recentRows: [
       ...labeled.filter(({ command }) =>

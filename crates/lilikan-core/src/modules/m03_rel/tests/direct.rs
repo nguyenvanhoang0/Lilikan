@@ -33,6 +33,7 @@ impl WikiProvider<Transaction<'_>> for Wiki {
                     },
                     names: vec![],
                     lifecycle: Lifecycle::Active,
+                    gender: None,
                     redirected_from: (current != id).then_some(id),
                 }
             })
@@ -61,6 +62,13 @@ impl WikiProvider<Transaction<'_>> for Wiki {
         _: &Transaction,
         _: LinkedProfilesRequest,
     ) -> Result<Vec<LinkedProfile>, AppError> {
+        unreachable!()
+    }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
         unreachable!()
     }
 }
@@ -504,5 +512,9 @@ fn rejects_duplicate_half_edge() {
     f.reject("input.invalid", || create_relation_type(&f.vault, ty, 1));
 }
 mod boundaries;
+mod family;
 mod places;
+mod ranks;
 mod reader;
+mod removal;
+mod skills;

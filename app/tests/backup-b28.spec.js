@@ -525,6 +525,10 @@ test("pauses backups in Tauri when vault opened with missing folder", async ({
   });
   await button(page, "Để sau, vẫn viết").click();
   await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+  await page
+    .locator("[data-settings-general] nav button")
+    .filter({ hasText: "Dữ liệu" })
+    .click();
   await expect(
     page.getByText(/sao lưu tạm dừng tới khi nối lại thư mục/i),
   ).toBeVisible();

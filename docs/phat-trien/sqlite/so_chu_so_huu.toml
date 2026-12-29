@@ -179,6 +179,11 @@ chu = "n2"
 dong_goi = "pham_vi"
 migration = "workspace/nen/0002_n2_cau_truc.sql"
 
+[workspace.check_dismissals]
+chu = "n3"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0030_n3_dieu_da_bo_qua.sql"
+
 [workspace.content_assets]
 chu = "n4"
 dong_goi = "pham_vi"
@@ -444,6 +449,11 @@ chu = "m06_prop"
 dong_goi = "pham_vi"
 migration = "workspace/m06_prop/0001_khoi_tao.sql"
 
+[workspace.prop_closings]
+chu = "m06_prop"
+dong_goi = "pham_vi"
+migration = "workspace/m06_prop/0004_dong_menh_de.sql"
+
 [workspace.prop_endpoints]
 chu = "m06_prop"
 dong_goi = "pham_vi"
@@ -588,6 +598,11 @@ migration = "workspace/m03_rel/0001_khoi_tao.sql"
 chu = "m03_rel"
 dong_goi = "pham_vi"
 migration = "workspace/m03_rel/0001_khoi_tao.sql"
+
+[workspace.rel_type_changes]
+chu = "m03_rel"
+dong_goi = "pham_vi"
+migration = "workspace/m03_rel/0004_type_changes.sql"
 
 [workspace.rel_types]
 chu = "m03_rel"

@@ -60,12 +60,12 @@ test("quick open starts with the resume row and Enter goes back to writing", asy
 }) => {
   await openQuick(page);
   await expect(rows(page).first()).toContainText("Viết tiếp · Chương 12");
-  await expect(rows(page).first()).toContainText("VI v5 · đoạn 14 · máy này");
+  await expect(rows(page).first()).toContainText("máy này");
   await expect(selected(page)).toHaveCount(1);
   await expect(group(page, "Gần đây").getByRole("option")).toHaveCount(5);
   await page.keyboard.press("Enter");
   await expect(palette(page)).toBeHidden();
-  await expect(toast(page)).toHaveText("Viết tiếp Chương 12 · VI v5 · đoạn 14");
+  await expect(toast(page)).toHaveText("Viết tiếp Chương 12 · Cầu Bến Gió");
   await expect(paper(page)).toBeFocused();
 });
 
@@ -97,7 +97,7 @@ test("the command palette finds layouts, inserts and profiles", async ({
   await input(page).fill(">bo cuc");
   await expect(group(page, "Lệnh · 6")).toContainText("Hai cột");
   await input(page).fill(">chen");
-  await expect(group(page, "Lệnh · 4").getByRole("option")).toHaveCount(4);
+  await expect(group(page, "Lệnh · 14").getByRole("option")).toHaveCount(8);
   await input(page).fill("@sau");
   await expect(rows(page)).toHaveCount(1);
   await expect(rows(page)).toContainText("Ông Sáu");
@@ -108,7 +108,10 @@ test("the command palette finds layouts, inserts and profiles", async ({
   );
   await input(page).fill(">mo wiki");
   await expect(rows(page).first()).toContainText("Các màn");
+  await expect(rows(page)).toContainText(["Mở Wiki"]);
   // Màn cần tham số không mở trống được nên không có lệnh.
+  await input(page).fill(">mo ho so wiki");
+  await expect(rows(page)).toHaveCount(0);
   await input(page).fill(">ho so dang dung");
   await expect(rows(page)).toHaveCount(0);
   await input(page).fill(">bang lenh va mo nhanh");
@@ -324,7 +327,7 @@ test("a read-only vault dims writing commands and still opens documents", async 
     "Kho đang mở chỉ đọc.",
   );
   await input(page).fill(">chen");
-  await expect(rows(page)).toHaveCount(4);
+  await expect(rows(page)).toHaveCount(8);
   for (const row of await rows(page).all()) {
     await expect(row).toHaveAttribute("aria-disabled", "true");
     await expect(row).toContainText("Kho chỉ đọc");
@@ -394,8 +397,8 @@ for (const width of [1440, 1100, 840]) {
           .filter(([node]) => node.closest("[data-feature-frame]"))
           .map(([node]) => node.outerHTML),
         overflow:
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       };
     });
     expect(sizes.frame.width).toBe(620);

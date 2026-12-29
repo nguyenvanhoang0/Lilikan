@@ -14,15 +14,27 @@
     type TimelineItem,
   } from "./scenes";
 
+  import type { OpId } from "../../types/gen/OpId";
   interface Props {
+    independentEnabled?: boolean;
     open: boolean;
     timelines: readonly TimelineItem[];
     stories: readonly StoryChoice[];
     onopentimeline: (timelineId: string) => void;
-    oncreate: (name: string, storyId: string | null) => void;
+    oncreate: (
+      name: string,
+      storyId: string | null,
+      op: OpId,
+    ) => void | Promise<string | void>;
   }
 
+  import { newOpId } from "../../bridge/commands";
+  import { isAppError } from "../../bridge/gen/commands";
+  let busy = $state(false);
+  let error = $state("");
+  let pending: { name: string; story: string | null; op: OpId } | undefined;
   let {
+    independentEnabled = true,
     open = $bindable(),
     timelines,
     stories,
@@ -46,6 +58,8 @@
   let wasOpen = false;
   $effect.pre(() => {
     if (open && !wasOpen) {
+      pending = undefined;
+      error = "";
       scope = "story";
       storyId = firstFree();
       name = "";
@@ -60,6 +74,7 @@
     },
     {
       value: "independent" as const,
+      disabled: !independentEnabled,
       label: t("scene_forms.timelines.independent"),
     },
   ]);
@@ -79,12 +94,29 @@
     stories.find(({ story_id }) => story_id === storyId)?.title ?? "",
   );
   const ready = $derived(
-    hasText(name) && !taken && (scope === "independent" || storyId !== ""),
+    !busy &&
+      hasText(name) &&
+      !taken &&
+      (scope === "independent" ? independentEnabled : storyId !== ""),
   );
 
-  function submit(event?: Event): void {
+  async function submit(event?: Event) {
     event?.preventDefault();
-    if (ready) oncreate(name.trim(), scope === "story" ? storyId : null);
+    if (!ready) return;
+    const title = name.trim();
+    const story = scope === "story" ? storyId : null;
+    // Chỉ gửi lại cùng một ý định trong lần mở hộp này.
+    if (!pending || pending.name !== title || pending.story !== story)
+      pending = { name: title, story, op: newOpId() };
+    busy = true;
+    error = "";
+    try {
+      await oncreate(title, story, pending.op);
+    } catch (e) {
+      error = t(isAppError(e) ? "loi." + e.code : "loi.internal.bug");
+    } finally {
+      busy = false;
+    }
   }
 
   // Enter khi đang ghép chữ thuộc bộ gõ, không gửi hộp.
@@ -93,9 +125,14 @@
   }
 </script>
 
-<Dialog bind:open title={t("scene_forms.timelines.new.title")} size="medium">
+<Dialog
+  {busy}
+  bind:open
+  title={t("scene_forms.timelines.new.title")}
+  size="medium"
+>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <form onsubmit={submit} {onkeydown}>
+  <form inert={busy} onsubmit={submit} {onkeydown}>
     <p class="note">{t("scene_forms.timelines.new.crumb")}</p>
     <div class="row">
       <span aria-hidden="true">{t("scene_forms.timelines.new.scope")}</span>
@@ -106,6 +143,7 @@
         onchange={(value: Scope) => (scope = value)}
       />
     </div>
+    {#if !independentEnabled}<p class="note">{t("loi.module.off")}</p>{/if}
     {#if scope === "story"}
       <div class="row" data-timeline-story>
         <Dropdown
@@ -139,10 +177,12 @@
           : "scene_forms.timelines.new.note_independent",
       )}
     </p>
+    {#if error}<p role="alert">{error}</p>{/if}
   </form>
   {#snippet footer()}
     <Button
       label={t("scene_forms.timelines.new.cancel")}
+      disabled={busy}
       onclick={() => (open = false)}
     />
     <Button

@@ -16,7 +16,8 @@ export interface ChapterKind {
 
 export interface SavedRevision {
   readonly revision_id: string;
-  readonly revision_no: number;
+  // Giờ lưu của bản. Trống khi bản đó không còn.
+  readonly saved_utc_ms: number | null;
 }
 
 export interface StructureVolume {
@@ -30,7 +31,9 @@ export interface StructureChapter {
   readonly volume_id: VolumeId | null;
   readonly kind_id: string;
   readonly title: string;
-  readonly doc_id: DocId;
+  // Trống với Chương tạo trước P-A12: chưa có gì để mở.
+  readonly doc_id: DocId | null;
+  // Trống là màn không đọc số chữ, khác với 0 là chưa viết.
   readonly word_count: number | null;
   // Chữ phụ dưới tên, ví dụ ngày sửa cuối.
   readonly note: string;
@@ -46,12 +49,18 @@ export interface Structure {
   // Tăng mỗi khi vị trí kể đổi, để hộp đang mở biết bản xem trước đã cũ.
   readonly rev: number;
   readonly story_title: string;
+  // Trống khi màn không đọc tên nhánh.
   readonly branch_title: string;
   // Theo thứ tự Quyển.
   readonly volumes: readonly StructureVolume[];
   // Theo thứ tự kể của cả Truyện, gồm Chương ngoài Quyển.
   readonly chapters: readonly StructureChapter[];
   readonly kinds: readonly ChapterKind[];
+  // Đã đọc mốc tiến độ, đã đọc mốc «độc giả biết». Chưa đọc thì xem trước không nói gì về loại mốc đó.
+  readonly progress_read: boolean;
+  readonly reader_marks_read: boolean;
+  // Quyển trống đang có. Có thì không tạo thêm Quyển mới, như lõi.
+  readonly empty_volume_id: VolumeId | null;
 }
 
 // Quyển đích: một Quyển đang có, `null` là ngoài Quyển, `new` là tạo trong cùng lượt.
@@ -67,11 +76,24 @@ export interface MoveRequest {
   }[];
 }
 
+// `volume_removed`, `volume_kept`: lượt đó đã tạo Quyển, nay bỏ được hoặc còn lại. `outdated`: vị trí kể đã đổi sau
+// lượt ghi nên không hoàn tác.
+export type UndoResult = "done" | "volume_removed" | "volume_kept" | "outdated";
+
 export interface MoveDone {
   readonly kind: "done";
-  // Trả về đúng vị trí cũ, bỏ cả Quyển vừa tạo.
-  readonly undo: () => Promise<void>;
+  // Trả về đúng vị trí cũ, bỏ cả Quyển vừa tạo. Ném lỗi thì gọi lại được.
+  readonly undo: () => Promise<UndoResult>;
+  // Quyển trống có sẵn mà lõi mở lại thay cho Quyển mới.
+  readonly reused_volume_id?: VolumeId;
+}
+
+export interface MoveFailed {
+  readonly kind: "failed";
+  readonly error: unknown;
+  // Quyển vừa tạo cho lượt này còn lại, chưa có Chương.
+  readonly volume_left: boolean;
 }
 
 // `stale`: vị trí kể đã đổi sau bản xem trước, chưa ghi gì.
-export type MoveOutcome = MoveDone | { readonly kind: "stale" };
+export type MoveOutcome = MoveDone | MoveFailed | { readonly kind: "stale" };

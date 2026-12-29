@@ -10,3 +10,6 @@ export interface QueueView extends ReviewFilter {
 export const queueState: { view: QueueView } = {
   view: { ...DEFAULT_FILTER, page: 1 },
 };
+
+// Vỏ xóa bảng này mỗi lần đổi kho, kể cả khi màn đã gỡ.
+export const remembered = new Map<string, import("./live-list").Selection>();

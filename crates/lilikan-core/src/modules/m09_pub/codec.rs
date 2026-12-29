@@ -56,9 +56,24 @@ const TABLES: [Table; 5] = [
     Table {
         kind: "pub_record",
         name: "pub_records",
-        columns: "publication_id,context_id,chapter_id,target_id,edition_id,language_tag,record_kind,replaces_publication_id,published_utc_ms,published_link,unbound",
+        columns: "publication_id,context_id,chapter_id,target_id,edition_id,language_tag,record_kind,replaces_publication_id,published_utc_ms,published_link,unbound,recorded_utc_ms,tz_offset_min",
     },
 ];
+// Giữ nguyên dạng gói v1 cũ khi hai trường chưa có giá trị.
+const OPTIONAL_TIMES: [&str; 2] = ["recorded_utc_ms", "tz_offset_min"];
+
+fn normalize_times(row: &mut Value) {
+    if row["kind"] == "pub_record"
+        && let Some(fields) = row.as_object_mut()
+    {
+        for key in OPTIONAL_TIMES {
+            if fields.get(key).is_some_and(Value::is_null) {
+                fields.remove(key);
+            }
+        }
+    }
+}
+
 impl Table {
     fn key(self) -> &'static str {
         self.columns.split(',').next().unwrap_or_default()
@@ -103,6 +118,7 @@ impl Table {
                     })?
                     .collect::<Result<Vec<_>, _>>()?;
                 v["revisions"] = Value::Array(revisions);
+                normalize_times(&mut v);
             }
             out.push(v);
         }
@@ -187,6 +203,9 @@ fn validate(v: &Value) -> Result<(), AppError> {
         return Err(invalid());
     }
     for key in t.fields() {
+        if OPTIONAL_TIMES.contains(&key) && v[key].is_null() {
+            continue;
+        }
         let x = v.get(key).ok_or_else(invalid)?;
         if x.is_null()
             && (matches!(
@@ -205,7 +224,11 @@ fn validate(v: &Value) -> Result<(), AppError> {
             "id" => uuid(x).is_ok(),
             _ if key.ends_with("_id") => uuid(x).is_ok(),
             "is_default" | "unbound" => x == 0 || x == 1,
-            "published_utc_ms" | "created_utc_ms" => x.is_i64(),
+            "published_utc_ms" | "created_utc_ms" | "recorded_utc_ms" => x.is_i64(),
+            "tz_offset_min" => x
+                .as_i64()
+                .and_then(|n| i32::try_from(n).ok())
+                .is_some_and(|n| super::OFFSET_MINUTES.contains(&n)),
             "record_kind" => matches!(x.as_str(), Some("publish" | "unpublish" | "republish")),
             "state" => matches!(x.as_str(), Some("planned" | "done" | "skipped")),
             "rule" => x
@@ -237,6 +260,21 @@ fn validate(v: &Value) -> Result<(), AppError> {
     Ok(())
 }
 impl RestoreCodec for PubPackageCodec {
+    fn preview_metadata(
+        &self,
+        _: &Connection,
+        row: &Value,
+    ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
+        Ok(crate::foundation::n1_vault::import::ImportMetadata {
+            title: row["name"].as_str().map(str::to_owned),
+            ..Default::default()
+        })
+    }
+
+    fn supports_incoming(&self, kind: &str) -> bool {
+        TABLES.iter().any(|t| t.kind == kind)
+    }
+
     fn parent_copy_block_reason(&self, record: &Value) -> Option<&'static str> {
         // ID con là mốc của N2. M9 không tạo mốc khi sao chép đích.
         (record["kind"] == "pub_readiness").then_some("pub_readiness")
@@ -259,6 +297,19 @@ impl RestoreCodec for PubPackageCodec {
     }
     fn reference_targets(&self, v: &Value) -> &'static [(&'static str, &'static str)] {
         references(v)
+    }
+    fn import_child_present(&self, db: &Connection, row: &Value) -> Result<Option<bool>, AppError> {
+        let t = table(row)?;
+        let sql = format!(
+            "SELECT EXISTS(SELECT 1 FROM {} WHERE {}=?1)",
+            t.name,
+            t.key()
+        );
+        let id = uuid(&row["id"])?;
+        Ok(Some(
+            db.prepare_cached(&sql)?
+                .query_row([id.as_bytes()], |r| r.get(0))?,
+        ))
     }
     fn import_parent(&self, r: &Value) -> Option<(&'static str, &'static str)> {
         (r["kind"] != "pub_target").then_some(("target_id", "pub_target"))
@@ -335,6 +386,7 @@ fn matches_row(db: &Connection, row: &Value, keep_local: bool) -> Result<bool, A
         actual["owner_scope_id"] = actual["story_id"].clone();
     }
     let mut expected = row.clone();
+    normalize_times(&mut expected);
     if keep_local {
         expected["is_default"] = actual["is_default"].clone();
     }
