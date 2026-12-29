@@ -27,7 +27,10 @@
     provideSceneBook,
     SceneBook,
   } from "../lib/features/scene-forms/scene-book.svelte";
-  import type { TabCommand } from "../lib/features/studio-tabs/sources";
+  import type {
+    DocPicker,
+    TabCommand,
+  } from "../lib/features/studio-tabs/sources";
   import StudioTabs from "../lib/features/studio-tabs/StudioTabs.svelte";
   import {
     createDocWorkspace,
@@ -882,9 +885,12 @@
   // Hàm mà lệnh gọi của hai thành phần; tệp `.svelte` không cho eslint biết kiểu của hàm xuất.
   let studioTabs = $state<{
     runCommand(command: TabCommand, frameId: string | null): void;
+    requestFrame(doc: NewFrame): void;
   }>();
   let title = $state<{ edit(): void }>();
   let paletteMode = $state<PaletteMode | null>(null);
+  // Mở nhanh gọi từ ô trống: Enter cũng mở ở khung phụ. Đổi lối hay mở lại thì tính lại.
+  let paletteBeside = $state(false);
   // Khung mà lệnh tác động, ghi lúc mở vì khung lệnh giữ focus: khung có focus, rồi khung đang sửa, rồi bản chính.
   let paletteFrame = $state<string | null>(null);
   const palettePlace = $derived(
@@ -898,7 +904,7 @@
     palettePlace !== null && palettePlace.tab.id === current.activeId,
   );
 
-  function openPalette(mode: PaletteMode) {
+  function openPalette(mode: PaletteMode, beside = false) {
     const focused =
       globalThis.document.activeElement?.closest<HTMLElement>("[data-frame]")
         ?.dataset.frame;
@@ -908,8 +914,19 @@
         "[data-panel]:not([inert]) [data-cell]",
       ).length;
     }
+    if (paletteMode !== mode) paletteBeside = beside;
     paletteMode = mode;
   }
+
+  // Bản thảo cấp Thư viện ở khung Chính thì Mở nhanh chỉ có bản thảo (P-B96).
+  const picker = $derived.by<DocPicker>(() => {
+    const home = places.get(mainKey);
+    return {
+      kind:
+        home?.kind === "draft" && home.story_id === null ? "draft" : "chapter",
+      open: () => openPalette("quick", true),
+    };
+  });
 
   function paletteKeys(event: KeyboardEvent) {
     if (!event.ctrlKey || event.altKey || event.metaKey) return;
@@ -1299,6 +1316,7 @@
         close={(change: SpaceChange) => handover.close(change)}
         {moving}
         {documents}
+        {picker}
         views={realFeatureViews("tab")}
         bareSingle
         {readOnly}
@@ -1405,7 +1423,9 @@
       focusEditable={formatEditor !== null &&
         paletteFrame === current.editFrameId}
       actions={paletteActions}
+      beside={paletteBeside}
       onopendoc={openFromPalette}
+      onopenbeside={(doc: DocTarget) => studioTabs?.requestFrame(docFrame(doc))}
       onclose={() => (paletteMode = null)}
     />
   {/if}
