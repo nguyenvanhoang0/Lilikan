@@ -198,9 +198,16 @@ fn capture_without_m10(
 }
 
 fn restore_with_m10(package_dir: &Path, root: &Path) -> Vault {
-    let codec = TrPackageCodec;
     let mut restore_codecs = RestoreCodecRegistry::default();
-    restore_codecs.register(&codec).unwrap();
+    restore_codecs.register(&TrPackageCodec).unwrap();
+    restore_with(package_dir, root, &restore_codecs)
+}
+
+fn restore_with(
+    package_dir: &Path,
+    root: &Path,
+    restore_codecs: &RestoreCodecRegistry<'_>,
+) -> Vault {
     let target = root.join("restored");
     let staging = root.join("staging");
     fs::create_dir_all(&target).unwrap();
@@ -213,7 +220,7 @@ fn restore_with_m10(package_dir: &Path, root: &Path) -> Vault {
             vault_folder: &target,
             staging_root: &staging,
         },
-        &restore_codecs,
+        restore_codecs,
         &registry,
     )
     .unwrap();
@@ -1924,6 +1931,7 @@ fn p_m30_restore_and_reimport() {
 }
 mod moved;
 mod reviews;
+pub(super) mod sources;
 
 // P-A71, Chặn A. Cùng nguồn gốc nhập dở, chỉ bản ghi vắng mới được nạp tự động.
 fn interrupted_term(local: Option<&str>, broken: bool) {
