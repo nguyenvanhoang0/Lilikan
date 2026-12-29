@@ -115,7 +115,7 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 | 18 | Mọi phần tử đi qua bằng Tab: vòng 2 px `--color-focus` |
 | 19 | Chỗ khớp `#F4E6B8`, đang xem `#E2BE5E`, bo 3 px, không gạch chân; chữ trên 4,5:1 ở sáu chủ đề; Tương phản cao `Mark`, `Highlight` |
 | 20 | `Dropdown` cao 32 px, viền `#77857D`, có dòng phụ |
-| 21 | Cột mờ 55 %, cột đang xem `#E2BE5E`, khe hai Quyển 4 px; có tên Truyện, số Chương, số nhiều nhất, «Đang xem», nhãn Quyển |
+| 21 | Cột mờ 55 %, cột đang xem `#E2BE5E`, khe hai Quyển 4 px; có tên Truyện, số Chương, số nhiều nhất, «Đang xem» (cả ở cấp Đoạn), nhãn Quyển |
 | 22 | Tên 22 px/500; thân 16/27,2 px; đầu, chân `#FFFFFF`; đoạn đang xem `#E3EAE4`; «Mùa gió chướng › Quyển 2 · Đoạn 1» |
 | 23 | «khớp tên» cách tên 8 px, nền `#DCE8DF`, 12 px/600; đoạn trích `#3A4A42`; rê bằng 9 % màu chữ |
 | 24 | Chỉ số đậm; ghi chú ở tiêu đề nhóm; «Mỗi trang» dưới danh sách |
@@ -129,9 +129,13 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 - **Chỗ lệch bản sao:**
   - «Đang xem» nằm dưới dải như sổ ghi; bản sao đặt ở đầu dải.
   - Chỉ chữ số đậm như sổ ghi; bản sao đậm cả cụm «53 đoạn trong 20 Chương».
-  - Khi lõi chỉ trả một phần đoạn khớp (quá 100), bỏ «nhiều nhất» và ghi chú của từng Quyển vì số sẽ sai.
+  - Khi lõi chỉ trả một phần đoạn khớp (quá 100), bỏ «nhiều nhất», ghi chú của từng Quyển và số liệu Quyển ở Xem nhanh vì số sẽ sai.
   - Đệm đầu Xem nhanh 5 px thay 6 px để giữ chiều cao 44 px đã có ca đo.
-- **Còn mở** Chưa đặt được ảnh trước và sau vào thân PR (phiên này không tải ảnh lên GitHub được, phiếu dặn không commit ảnh). Người kiểm xem trên Windows; phần hình ở [nợ hình](../phat-trien/no-hinh/P-E13.md). `MenuItem.detail` viết giống #1158 để gộp không lệch; `MenuButton` hai bên cùng thêm `variant`, bên gộp sau giữ cả `quiet` và `ghost`.
+- **Sửa sau duyệt vòng 1** (phiên 291222-26827), đã lấy `main` và giữ cả `quiet` lẫn `ghost` ở `MenuButton`:
+  - Chặn: dải lấy Chương đang xem từ chỗ khớp đang chọn, dùng chung cho màu cột, điểm Tab và dòng «Đang xem». Ca «density strip follows the chapter of the selected segment» đỏ trên mã cũ (dòng «Đang xem» rỗng); phủ Chương đầu, giữa, cuối, nháp và mũi tên.
+  - Nên sửa và hai gợi ý: Xem nhanh của Quyển không ghi số khi mới đọc một phần; bỏ «0 / 0» khi chỉ có nháp; ghi chú ở tiêu đề Quyển không gãy dòng. Ba ca, đều đỏ trên mã cũ.
+  - Bộ kiểm: đang chạy bộ Playwright đầy đủ và bộ Rust.
+- **Còn mở** Chưa đặt được ảnh trước và sau vào thân PR (phiên không tải ảnh lên GitHub được, phiếu dặn không commit ảnh). Người kiểm xem trên Windows; phần hình ở [nợ hình](../phat-trien/no-hinh/P-E13.md). Dòng kết quả cấp Quyển vẫn đếm từ phần đã đọc khi quá 100 đoạn, có từ trước phiếu, chưa sửa.
 - **Tiêu hao** một phiên; ngữ cảnh ước chừng vượt mốc 150k. Không có số đo hạn mức.
 
 **Câu hỏi cho TL:** dòng phụ của ô «Trong» lấy chữ của bản sao B5 («Truyện đang mở», «Chương và nháp của Quyển», «Chỉ Chương này», «Bản thảo ngoài Truyện»), vì sổ dòng 20 đòi có dòng phụ mà «Đã chốt» không nêu chữ. Giữ hay đổi chữ?
