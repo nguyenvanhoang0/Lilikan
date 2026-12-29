@@ -33,7 +33,8 @@ const counts = {
   drafts_matched: 0,
 };
 
-async function start(page, scenario = "khop") {
+// `beside`: Chương 2 có Doc, để mở được ở khung bên (P-B95, ca 21).
+async function start(page, scenario = "khop", beside = false) {
   await page.addInitScript(
     ({
       storyId,
@@ -49,6 +50,7 @@ async function start(page, scenario = "khop") {
       counts,
       status,
       scenario,
+      beside,
     }) => {
       window.isTauri = true;
       window.searchIpc = [];
@@ -106,12 +108,28 @@ async function start(page, scenario = "khop") {
             case "lib_chapter_list":
               return {
                 chapters: Array.from({ length: 40 }, (_, index) => ({
-                  doc_id: index === 0 ? docId : null,
+                  doc_id:
+                    index === 0
+                      ? docId
+                      : index === 1 && beside
+                        ? otherDraftId
+                        : null,
                   title: `Chương ${index + 1}`,
                   chapter_no: index + 1,
                   position_no: index + 1,
                   volume_id: volumeId,
                 })),
+              };
+            case "lib_doc_place_get":
+              if (!beside) return undefined;
+              return {
+                kind: "chapter",
+                story_id: storyId,
+                story_title: story.title,
+                volume_id: volumeId,
+                volume_title: volume.title,
+                chapter_id: args.req.doc_id,
+                title: args.req.doc_id === docId ? "Mốc cũ" : "Bên cạnh",
               };
             case "search_status":
               return scenario === "updating" && !window.searchIndexReady
@@ -294,6 +312,7 @@ async function start(page, scenario = "khop") {
       counts,
       status,
       scenario,
+      beside,
     },
   );
   await page.goto(
@@ -467,6 +486,56 @@ test("P-B29 opens the actual older revision read-only", async ({ page }) => {
       command: "ed_doc_open",
       req: expect.objectContaining({ is_main_pane: true }),
     },
+  ]);
+});
+
+test("P-B95 case 21: a side frame takes the right from an old revision, and opening the tip changes only the main frame", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await start(page, "old", true);
+  await search(page);
+  await preview(page)
+    .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+    .click();
+  await expect(page.getByText("Đang mở mốc cũ")).toBeVisible();
+  await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+  await page
+    .getByRole("menuitemradio", { name: "Hai cột", exact: true })
+    .click();
+  await page.getByRole("button", { name: /^Mở Chương 2/ }).click();
+  const main = page.locator("[data-frame]").first();
+  const side = page.locator("[data-frame]").nth(1);
+  // Mốc cũ không giữ quyền sửa.
+  await expect(page.getByText("Đang sửa")).toHaveCount(0);
+  await side.getByRole("button", { name: "Sửa ở đây", exact: true }).click();
+  await expect(side.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  await expect(main.getByText("Đang mở mốc cũ")).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Mở bản chính hiện tại", exact: true })
+    .click();
+  await expect(main.locator(".tiptap")).toHaveText("ABC ông Sáu");
+  await expect(main.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "false",
+  );
+  await expect(side.locator(".tiptap")).toHaveAttribute(
+    "contenteditable",
+    "true",
+  );
+  expect(
+    (await calls(page, "ed_doc_open")).map(({ req }) => [
+      req.doc_id,
+      req.is_main_pane,
+    ]),
+  ).toEqual([
+    [otherDraftId, false],
+    [otherDraftId, true],
+    [docId, false],
   ]);
 });
 

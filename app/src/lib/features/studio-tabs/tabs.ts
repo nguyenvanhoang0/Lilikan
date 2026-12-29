@@ -2,6 +2,7 @@
 // mỗi thao tác nhận không gian cũ và trả không gian mới, để phiếu nối Doc thật dùng lại nguyên.
 // Hai điều luôn đúng sau mọi thao tác: tối đa một khung Chính trong cả không gian; quyền sửa là một
 // trường duy nhất (`editFrameId`) nên không thể có hai khung cùng sửa được.
+import type { ContextId } from "../../types/gen/ContextId";
 import {
   CELL_COUNT,
   LAYOUT_IDS,
@@ -19,6 +20,8 @@ export type FrameRole = "main" | "side" | "doc";
 export interface Frame {
   readonly id: string;
   readonly docId: string;
+  // Ngữ cảnh của Doc thật (P-B95); bản mẫu không có.
+  readonly contextId?: ContextId;
   // Tên tài liệu, dùng làm tên tab khi tác giả chưa đặt.
   readonly title: string;
   // Nhãn đủ ở đầu khung, ví dụ «Chương 12 · Cầu Bến Gió».
@@ -32,8 +35,8 @@ export type NewFrame = Omit<Frame, "id" | "role"> & {
 
 export interface ChildChoice {
   readonly frameId: string;
-  // Số ô lúc tác giả chọn.
-  readonly cellCount: number;
+  // Số ô lúc tác giả chọn; null là chọn cho mọi số ô (tới một khung từ ngoài Soạn thảo).
+  readonly cellCount: number | null;
 }
 
 export interface StudioTab {
@@ -58,6 +61,9 @@ export interface Workspace {
   // Số cấp ID kế tiếp cho tab và khung.
   readonly seq: number;
 }
+
+// Một thao tác trên không gian, tính lại được khi không gian đổi trong lúc chờ.
+export type SpaceChange = (space: Workspace) => Workspace;
 
 export interface FramePlace {
   readonly tab: StudioTab;
@@ -331,6 +337,7 @@ export function selectChild(
 // Tab con đã chọn, trừ khi nó che khung vừa nhận quyền sửa ở cùng ô cuối.
 function childBeside(tab: StudioTab, frameId: string): ChildChoice | null {
   if (!tab.child || tab.child.frameId === frameId) return tab.child;
+  if (tab.child.cellCount === null) return null;
   const index = tab.frames.findIndex((frame) => frame.id === frameId);
   return index < tab.child.cellCount - 1 ? tab.child : null;
 }
@@ -375,6 +382,100 @@ export function takeEdit(space: Workspace, frameId: string): Workspace {
   };
 }
 
+// ---------- Doc mở từ ngoài Soạn thảo (P-B95) ----------
+
+const holdsDoc = (frame: Frame, doc: NewFrame) =>
+  frame.docId === doc.docId && frame.contextId === doc.contextId;
+
+// Không gian của lần đầu mở Doc: một tab, bố cục Một khung.
+export function createDocWorkspace(doc: NewFrame): Workspace {
+  const space = createWorkspace();
+  return placeDoc(setLayout(space, space.activeId, "one"), doc);
+}
+
+// Tới Doc: đang mở thì tới khung đó và đặt làm chính; chưa mở thì thay Doc của khung Chính; không còn bản chính
+// thì vào ô trống của tab đang xem, hết ô thì tab mới. Bản chính đang mở sẵn không lấy quyền sửa của khung khác.
+export function placeDoc(space: Workspace, doc: NewFrame): Workspace {
+  for (const tab of space.tabs) {
+    const frame = tab.frames.find((item) => holdsDoc(item, doc));
+    if (!frame) continue;
+    const next = setMain(space, frame.id);
+    return showFrame(
+      next.editFrameId === null ? takeEdit(next, frame.id) : next,
+      frame.id,
+    );
+  }
+  const main = findMain(space);
+  if (main) {
+    const next = patchTab(space, main.tab.id, {
+      frames: main.tab.frames.map((frame) =>
+        frame === main.frame ? { ...doc, id: frame.id, role: "main" } : frame,
+      ),
+    });
+    return showFrame(takeEdit(next, main.frame.id), main.frame.id);
+  }
+  const tab = activeTab(space);
+  const hasRoom =
+    tab.viewId === null && tab.frames.length < CELL_COUNT[tab.layout];
+  const target = hasRoom ? space : openTab(space);
+  const opened = openFrame(target, target.activeId, doc);
+  const frame = activeTab(opened).frames.at(-1);
+  return frame ? setMain(opened, frame.id) : opened;
+}
+
+// Quay lại Soạn thảo ở địa chỉ của bản chính: tới khung đang sửa, dù ở tab khác, để viết tiếp được ngay (Quyết định
+// TL 28/12, #834). Bản chính và quyền sửa giữ nguyên. Doc khác bản chính, hoặc không khung nào đang sửa, thì như
+// `placeDoc`.
+export function returnToDoc(space: Workspace, doc: NewFrame): Workspace {
+  const main = findMain(space);
+  return main && holdsDoc(main.frame, doc) && space.editFrameId !== null
+    ? showFrame(space, space.editFrameId)
+    : placeDoc(space, doc);
+}
+
+// Doc vừa dời sang ngữ cảnh khác: khung đang chứa nó đi theo.
+export function rehomeDoc(
+  space: Workspace,
+  target: { readonly doc_id: string; readonly context_id: ContextId },
+): Workspace {
+  const place = findDoc(space, target.doc_id);
+  if (!place || place.frame.contextId === target.context_id) return space;
+  return patchTab(space, place.tab.id, {
+    frames: place.tab.frames.map((frame) =>
+      frame === place.frame
+        ? { ...frame, contextId: target.context_id }
+        : frame,
+    ),
+  });
+}
+
+function showFrame(space: Workspace, frameId: string): Workspace {
+  const place = findFrame(space, frameId);
+  if (!place) return space;
+  return patchTab({ ...space, activeId: place.tab.id }, place.tab.id, {
+    child: { frameId, cellCount: null },
+  });
+}
+
+// Tên đọc được sau khi khung đã mở, hoặc vừa đổi.
+export function nameFrame(
+  space: Workspace,
+  frameId: string,
+  names: Pick<Frame, "title" | "label">,
+): Workspace {
+  const place = findFrame(space, frameId);
+  if (
+    !place ||
+    (place.frame.title === names.title && place.frame.label === names.label)
+  )
+    return space;
+  return patchTab(space, place.tab.id, {
+    frames: place.tab.frames.map((frame) =>
+      frame.id === frameId ? { ...frame, ...names } : frame,
+    ),
+  });
+}
+
 // ---------- khung nào ở ô nào ----------
 
 // Mỗi khung nằm ở ô theo thứ tự; khung thừa cùng nằm ở ô cuối thành tab con, không bị đóng.
@@ -392,7 +493,9 @@ export function shownChild(
   const last = tab.frames.slice(cellCount - 1);
   const chosen = last.find((frame) => frame.id === tab.child?.frameId);
   const editing = last.find((frame) => frame.id === space.editFrameId);
-  if (chosen && (!editing || tab.child?.cellCount === cellCount)) return chosen;
+  const chosenFor = tab.child?.cellCount;
+  if (chosen && (!editing || chosenFor === null || chosenFor === cellCount))
+    return chosen;
   return editing ?? last[0] ?? null;
 }
 

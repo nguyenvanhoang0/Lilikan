@@ -1256,22 +1256,36 @@ test("P-B51 flush saves unsaved edits without ending the session and exposes rev
   assert.equal(recorder.saves.length, 2);
 });
 
-// P-A61: chạy đúng lời gọi IPC của Studio với hai nguồn mở.
+// P-A61: chạy đúng lời gọi IPC của khung viết với hai nguồn mở.
 test("Studio requests continue writing only for startup resume", async () => {
   const { readFile } = await import("node:fs/promises");
   const { runInNewContext } = await import("node:vm");
   const source = await readFile(
-    new URL("../../app/StudioPage.svelte", import.meta.url),
+    new URL("../../app/DocPane.svelte", import.meta.url),
     "utf8",
   );
-  const call = source.match(/current\.commands\.edDocOpen\(\{[^}]+\}\)/u);
+  const call = source.match(/commands\.edDocOpen\(\{[^}]+\}\)/u);
   assert.ok(call);
-  for (const resume of [{ caret: null }, null]) {
+  const point = { caret: null };
+  for (const [startup, startupPlaced, claim, expected] of [
+    [point, false, true, true],
+    [null, false, true, false],
+    // Điểm khởi động chỉ dùng một lần, và chỉ cho khung nhận quyền sửa (P-B95).
+    [point, true, true, false],
+    [point, false, false, false],
+  ]) {
     const request = runInNewContext(call[0], {
-      current: { resume, target: {}, commands: { edDocOpen: (req) => req } },
+      startup,
+      startupPlaced,
+      claim,
+      frameId: "f1",
+      target: {},
+      commands: { edDocOpen: (req) => req },
       MAIN_PANE_ID: "main",
       WORKSPACE_KEY: session.WORKSPACE_KEY,
     });
-    assert.equal(request.continue_writing, resume !== null);
+    assert.equal(request.continue_writing, expected);
+    assert.equal(request.is_main_pane, claim);
+    assert.equal(request.pane_id, claim ? "main" : "f1");
   }
 });
