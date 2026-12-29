@@ -4,38 +4,38 @@
 - **Ảnh hưởng đến** nhập gói của mọi Truyện có Wiki, Ý tưởng; màn nhập gói thật (dự kiến); [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) (cho phép chọn), [P-M87](P-M87-ho-so-wiki-theo-quyen.md) (thêm trường chỗ xếp).
 - **Bản sửa của** Không có. [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) và [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã ghi thiếu, chưa phiếu nào nhận; mô phỏng #985 gặp lại. Chủ dự án đồng ý 28/12 14:00. Sửa 28/12 (TL) theo báo cáo định kì 14:30, chủ dự án đồng ý 16:34: chỗ xếp Quyển của ý Thư viện ngoài phạm vi gói, bỏ một bảng không bao giờ bị trỏ. Sửa 28/12 (TL) theo mô phỏng #1005, chủ dự án đồng ý 28/12 21:11: bỏ ca 21 cũ vì ý Thư viện không xếp Quyển được, kiểm gộp hai chiều, phép kiểm riêng cho đường nhập, dọn hàng tham chiếu; nhận mục còn lại của P-M79 (ca 21 mới); xếp sau P-A75. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2. Kiểm trước lô đầu: TL thêm 29/12 theo mô phỏng [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087), câu 2.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1005 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1005 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** màn nhập gói thật (dự kiến)
 
 ## Mục lục đọc
 
-**24 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M88`; không mở cả tệp. Đọc đủ 24/24 mục trước khi sửa, ghi "Đã đọc 24/24" vào Bàn giao.
+**24 mục · khoảng 6.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M88`; không mở cả tệp. Đọc đủ 24/24 mục trước khi sửa, ghi "Đã đọc 24/24" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 190–266 | 190–266 | 383 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 204–310 | 204–310 | 291 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 60–103 | 60–103 | 112 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–208 | 113–208 | 525 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 28–148 | 28–148 | 385 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 148–250 | 148–250 | 295 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 268–331 | 268–331 | 179 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 24–107 | 24–107 | 190 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 131–219 | 131–219 | 310 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 89–125 | 89–125 | 104 |
-| 11 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 52–165 | 52–165 | 289 |
-| 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 20–97 | 20–97 | 238 |
-| 13 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 167–280 | 167–280 | 369 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 190–266 | 190–266 | 463 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 204–310 | 204–310 | 295 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 60–103 | 60–103 | 160 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–208 | 113–208 | 564 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 28–148 | 28–148 | 402 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 148–250 | 148–250 | 395 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 268–331 | 268–331 | 154 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 24–107 | 24–107 | 211 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 131–219 | 131–219 | 318 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 89–125 | 89–125 | 122 |
+| 11 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 52–165 | 52–165 | 299 |
+| 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 20–97 | 20–97 | 249 |
+| 13 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 167–280 | 167–280 | 417 |
 | 14 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 98–143 | 98–143 | 156 |
 | 15 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 62–130 | 62–130 | 345 |
 | 16 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 15–70 | 15–70 | 302 |
-| 17 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 315–348 | 315–348 | 108 |
+| 17 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 315–348 | 315–348 | 111 |
 | 18 | `docs/phieu/P-M76-nhap-goi-lay-ban-goi-timeline.md` | dòng 51–63 | 51–63 | 383 |
-| 19 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 11–45 | 11–45 | 158 |
-| 20 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 143–175 | 143–175 | 65 |
-| 21 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 308–380 | 308–380 | 197 |
+| 19 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 11–45 | 11–45 | 171 |
+| 20 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 143–175 | 143–175 | 73 |
+| 21 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 308–380 | 308–380 | 195 |
 | 22 | `docs/phat-trien/sqlite/workspace/m02_wiki/0002_dinh_nghia_truong.sql` | dòng 32–42 | 32–42 | 51 |
-| 23 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 50–139 | 50–139 | 279 |
+| 23 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 50–139 | 50–139 | 302 |
 | 24 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 22–72 | 22–72 | 215 |
 
 ## Mục tiêu
@@ -114,16 +114,17 @@ Hai codec chưa cài `load_import_with_replacements` và `matches_existing`, nê
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: bảng từng bảng con, sửa hay bỏ, ai còn trỏ tới)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Wiki, rồi Ý tưởng
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bỏ, theo lam-tu-dong.md mục 4.5
+- [x] Ý tưởng: ca 10–16; phần ý của ca 1, 2, 18
+- [x] Wiki: ca 1–9, 17, 18, 21
+- [x] N1: chữ ký `supports_incoming`, mã lý do, kiểm trước lô đầu; ca 19
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Xem trước ca 8, 9: mục không lấy được, có mã lý do; các hồ sơ khác vẫn lấy được.
-- [ ] Hai mươi mốt ca của Bảng ca đạt, đi qua đường nhập thật của N1; ca 1–4, 10–15, 21 đỏ trước khi sửa. Ca 5, 20 xanh sẵn.
-- [ ] Bộ thử gói của M1, M2 và `n1_vault` đạt. Chỉ đổi kỳ vọng ở ca đang ghi hồ sơ, ý khác nhau là «chưa xử lý», nêu từng ca trong PR.
+- [x] Xem trước ca 8, 9: mục không lấy được, có mã lý do; các hồ sơ khác vẫn lấy được.
+- [x] Hai mươi mốt ca của Bảng ca đạt, đi qua đường nhập thật của N1; ca 1–4, 10–15, 21 đỏ trước khi sửa. Ca 5, 20 xanh sẵn.
+- [x] Bộ thử gói của M1, M2 và `n1_vault` đạt. Chỉ đổi kỳ vọng ở ca đang ghi hồ sơ, ý khác nhau là «chưa xử lý», nêu từng ca trong PR.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -132,4 +133,29 @@ Màn nhập gói; quan hệ, dữ kiện, mệnh đề ([P-M84](P-M84-codec-goi-
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** đủ 21 ca, đã sửa hai lỗi Chặn vòng 1, chờ duyệt vòng 2. Đã đọc 24/24. Tiêu hao: ba phiên, ngữ cảnh hai phiên đầu khoảng 200k (ước).
+
+**Điểm nối**
+- N1: `supports_incoming(db, record, group)` trả `Allowed`, `Unsupported`, hoặc `Blocked` kèm khóa lý do; `ImportItem.take_incoming_blocked` mang khóa đó. `Reconciliation::check_incoming` gọi lại trước lô đầu; [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) nối vào đây.
+- Wiki: `package/incoming.rs` giữ điều kiện thay và phần dọn. [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) sửa `table_in_use`.
+- N2: `settle_wiki_ref_reviews` đóng hoặc mở lại việc của tham chiếu.
+
+**Cách làm đáng chú ý**
+- Bỏ mục còn bài viết ở máy cũng bị chặn, vì bỏ là mất bài.
+- Đích của trường và nguồn chuyển hướng đổi ID ở `copies.rs`; khai cho N1 thì hồ sơ không chép cũng bị coi là khác.
+- Lấy hồ sơ thì chỗ xếp Quyển (P-M87) cũng theo gói, và được tính là một lượt dời khi hoàn tác xóa Quyển.
+- Tham chiếu bị thay được ghi vào nhật ký gộp như khi sửa tay. Khi nhập, hai nhật ký chỉ khác dấu đó là cùng một lượt gộp.
+
+**Đỏ trên mã cũ:** xem bảng ở thân PR. Bản sửa vòng 1: bốn ca ở `package_tests/incoming/references.rs` đỏ trên `1a9c5445`, chạy `cargo test -p lilikan-core --lib m02_wiki::package_tests::incoming`.
+
+**Đổi kỳ vọng ở bộ thử cũ:** từng ca ở thân PR.
+
+**Còn mở**
+- Nhập lại một gói có lượt gộp mà không có gì mới: dữ liệu đúng nhưng N1 báo `db.integrity` «Invalid import commit evidence». Sửa ở N1, ngoài phạm vi phiếu.
+- Bài thân cũ ở máy không còn hồ sơ trỏ tới thì ở lại, theo Hợp đồng.
+
+**Quyết định TL 29/12 21:55:** giữ khóa `merge_state`; Ông Sáu còn riêng ở máy thì giữ riêng; Quyển mới vẫn được nạp ở ca 16; giữ lượt đang gắn theo ID mới của máy.
+
+**Câu hỏi cho TL**
+1. Hàm được phép ở `review.rs` nay vừa đóng vừa mở lại việc; hai hàm ghi việc sẵn có không đổi. Có đúng ý phiếu không?
+2. Gói cũ không có phần chỗ xếp thì đọc như hồ sơ chưa xếp Quyển, nên Lấy sẽ gỡ chỗ xếp ở máy. Giữ vậy được không?

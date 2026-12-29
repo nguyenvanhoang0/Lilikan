@@ -29,8 +29,8 @@ mod snapshot;
 mod staging_io;
 
 pub use codecs::{
-    CodecRegistry, ExternalObject, ModuleRecords, PackageCodec, PackageSelection, RestoreCodec,
-    RestoreCodecRegistry,
+    CodecRegistry, ExternalObject, IncomingSupport, ModuleRecords, PackageCodec, PackageSelection,
+    RestoreCodec, RestoreCodecRegistry,
 };
 pub use holds::{with_content_cleanup, with_unheld_asset};
 pub use manifest::{
