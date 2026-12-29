@@ -226,7 +226,9 @@ export class RelationSampleStore {
   check(draft: RelationDraft): DraftIssue | null {
     if (this.#data.types.get(draft.type_id)?.code !== "parent") return null;
     const live = this.#parents.filter((parent) =>
-      this.#relations.includes(parent),
+      this.#relations.some(
+        ({ relation_id }) => relation_id === parent.relation_id,
+      ),
     );
     const parentsOf = (id: string) =>
       live.filter(({ target_id }) => target_id === id);

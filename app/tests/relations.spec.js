@@ -156,6 +156,21 @@ test("a third parent is refused and the entry stays", async ({ page }) => {
   await expect(rows(page)).toHaveCount(5);
 });
 
+test("editing a parent's span does not free a place for a third", async ({
+  page,
+}) => {
+  await open(page);
+  await button(
+    row(page, "Cha Hạnh"),
+    "Sửa khoảng: Cha Hạnh cha/mẹ của Hạnh",
+  ).click();
+  await choose(page, dialog(page), "Từ", BRIDGE);
+  await button(dialog(page), "Lưu").click();
+  await expect(row(page, "Cha Hạnh")).toContainText(BRIDGE);
+  await startAdding(page, "con của", "Ông Sáu");
+  await expect(dialog(page).getByRole("alert")).toContainText("đã đủ số");
+});
+
 test("a parent loop is refused and the entry stays", async ({ page }) => {
   await open(page);
   await startAdding(page, "cha/mẹ của", "Ông Sáu");

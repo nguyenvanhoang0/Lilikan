@@ -53,7 +53,7 @@ Mở hồ sơ Hạnh › Quan hệ. Ở «Mọi lúc»: năm quan hệ, mỗi d�
 
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -73,7 +73,7 @@ Lệnh thật ([P-E38](P-E38-noi-man-quan-he.md)); mạng quan hệ toàn Truy�
 - **Đã đọc:** 9/9. Đọc thêm `m03_rel/direct/graph.rs` 140–205: quan hệ không có khoảng là luôn có, nên ô «Từ» để trống ghi «luôn có».
 - **Đã xong:** tab `relations`, xem ở `#/p/relations?id=<id hồ sơ>`. P-E38 thay `sample.ts`, `sample-types.ts` và `RelationsSample.svelte`; `RelationsTab.svelte` nhận mọi thứ qua props (`oncheck`, `onadd`, `onspans`, `onremove`, `onrestore`, `onrestoretype`). P-E64 thêm cách xem vào `VIEWS`.
 - **Mẫu:** Hạnh có đúng năm quan hệ; «Hạnh nghi ngờ Ông Sáu» đang Lưu trữ nên nằm sẵn ở «Quan hệ đã gỡ». Hai cảnh đầu gắn vào Chương thứ nhất, hai cảnh sau vào Chương thứ hai, chỉ trong `sample.ts`.
-- **Kiểm:** 9 ca Node, 16 ca Playwright. Màn mới nên mọi ca đỏ trên mã cũ vì chưa có màn; để chắc từng ca bắt đúng lỗi, đã cài 9 lỗi vào mã, lỗi nào cũng làm ca của nó đỏ. Hai lỗi tự tìm ra (tên hồ sơ che nhãn cạnh, hộp còn mở khi đổi tình huống) có ca đỏ trước khi sửa. Dùng Chromium cài sẵn trên máy, không phải bản của gói; CI chạy đúng bản.
+- **Kiểm:** 9 ca Node, 17 ca Playwright. Màn mới nên mọi ca đỏ trên mã cũ vì chưa có màn; để chắc từng ca bắt đúng lỗi, đã cài 9 lỗi vào mã, lỗi nào cũng làm ca của nó đỏ. Ba lỗi tự tìm ra (tên hồ sơ che nhãn cạnh, hộp còn mở khi đổi tình huống, sửa khoảng cha mẹ làm mất lỗi «đã đủ») có ca đỏ trước khi sửa. Dùng Chromium cài sẵn trên máy, không phải bản của gói; CI chạy đúng bản. `cargo test`: ba ca `p_c13_round_*` đỏ khi chạy bằng root (root bỏ qua quyền chỉ đọc), xanh khi chạy bằng người dùng thường; phiếu không chạm Rust.
 - **Còn mở:** P-E38, P-E64. Người kiểm xem hình trên Windows.
 - **Tiêu hao:** 1 phiên, vượt mốc 150k token (không đo được số chính xác).
 
