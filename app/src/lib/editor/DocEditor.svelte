@@ -89,7 +89,12 @@
   }
 
   .doc-editor :global(p) {
-    margin: 0 0 var(--space-4);
+    margin: 0 0 var(--space-2);
+  }
+
+  /* Đọc như trang sách (A0). Chỉ là kiểu hiện của đoạn nằm trực tiếp trong tài liệu, không vào nội dung. */
+  .doc-editor :global(.ProseMirror > p) {
+    text-indent: var(--writing-indent);
   }
 
   .doc-editor :global(h2),
@@ -133,14 +138,17 @@
 
   /* Dấu phân cảnh hiện ba dấu sao như T1; ký hiệu chỉ để trang trí, không vào nội dung. */
   .doc-editor :global(hr) {
-    margin: var(--space-6) 0;
+    margin: calc(var(--space-3) + var(--space-1) / 2) 0;
     border: 0;
     color: var(--color-warm);
     text-align: center;
   }
 
   .doc-editor :global(hr)::after {
-    content: "✦ ✦ ✦";
+    content: "✦✦✦";
+    letter-spacing: var(--scene-break-tracking);
+    /* Bù phần giãn thừa sau dấu cuối để ba dấu vẫn ở giữa. */
+    margin-inline-start: var(--scene-break-tracking);
   }
 
   .doc-editor :global(hr.ProseMirror-selectednode) {

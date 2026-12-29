@@ -124,6 +124,38 @@ fn only_certain_non_null_participants() {
     })
 }
 
+// Nghiệm thu P-C33 dòng 20 (P-M58 ca 5): ghi trùng cùng một giá trị không phải là trái nhau,
+// như `state_at` vẫn trả giá trị đó.
+#[test]
+fn equal_values_do_not_conflict() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        let a = x.seed(A, f.c(1), Ongoing);
+        let b = x.seed(A, f.c(3), Ongoing);
+        assert_eq!(x.at(f.c(3)), val(A));
+        let items = read(tx, f);
+        assert_eq!(ids(&items), [a, b]);
+        assert!(items.iter().all(|i| !i.conflicting));
+    })
+}
+
+// Nghiệm thu P-C33 dòng 20 (P-M58 ca 4): mất cảnh ở cuối thì không biết phủ tới đâu.
+// Dòng vẫn đứng theo đầu còn đọc được, giữ biên gốc và không bị coi là phủ chắc chắn.
+#[test]
+fn missing_end_scene_keeps_the_row_in_place() {
+    check(|tx, f| {
+        let x = f.facts(tx);
+        let a = x.seed(A, f.c(1), f.s(2));
+        let b = x.seed(B, f.s(1), Ongoing);
+        f.deleted = true;
+        let items = read(tx, f);
+        assert_eq!(ids(&items), [a, b]);
+        assert_eq!(items[0].end, f.s(2));
+        assert_eq!((items[0].start_index, items[0].end_index), (Some(1), None));
+        assert!(items.iter().all(|i| !i.conflicting));
+    })
+}
+
 // Nghiệm thu P-M58: 6 (hồi quy, xanh trên mã cũ qua view và load)
 #[test]
 fn resolves_before_loading() {

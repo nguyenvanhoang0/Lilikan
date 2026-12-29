@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/timeline.rs` | dòng 1–119 | 1–119 | 278 |
+| 1 | `src-tauri/src/timeline.rs` | dòng 1–139 | 1–139 | 320 |
 | 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 120–138 | 120–138 | 606 |
 | 3 | `docs/phat-trien/hop-dong/doc/timeline.v1.toml` | dòng 1–29 | 1–29 | 220 |
 

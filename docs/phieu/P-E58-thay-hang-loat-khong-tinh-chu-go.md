@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Mục tiêu viết, Sản lượng, nhật ký viết.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 4 của mô phỏng [#1101](https://github.com/nguyenvanhoang0/Lilikan/pull/1101). [P-B74](P-B74-tim-va-thay-trong-chuong.md) ghi lượt thay là `typing`; 17 §6.6 tách thay thế khỏi gõ trực tiếp. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 1, 8. TL sửa theo mô phỏng [#1147](https://github.com/nguyenvanhoang0/Lilikan/pull/1147) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Mô phỏng** #1147 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C31](P-C31-muc-tieu-chi-tinh-chu-go.md) ([P-B74](P-B74-tim-va-thay-trong-chuong.md) đã gộp); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Mô phỏng** #1147 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B74](P-B74-tim-va-thay-trong-chuong.md) đã gộp) ([P-C31](P-C31-muc-tieu-chi-tinh-chu-go.md) đã gộp #1155); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/editor/activity-marks.ts` | dòng 96–114 | 96–114 | 168 |
 | 4 | `app/src/lib/editor/word-count.ts` | dòng 50–79 | 50–79 | 195 |
 | 5 | `docs/phieu/P-B74-tim-va-thay-trong-chuong.md` | dòng 64–68 | 64–68 | 133 |
-| 6 | `app/tests/editor.spec.js` | dòng 1928–1947 | 1928–1947 | 76 |
+| 6 | `app/tests/editor.spec.js` | dòng 1926–1945 | 1926–1945 | 76 |
 
 ## Mục tiêu
 

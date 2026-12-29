@@ -203,22 +203,26 @@ fn inverse_and_symmetric() {
     });
 }
 
+fn archive_object(tx: &Transaction, id: Uuid) {
+    tx.execute(
+        "INSERT INTO archive_ops(op_id,op_kind,root_object_id,requested_utc_ms)
+         VALUES(?1,'archive',?1,1)",
+        [id.as_bytes()],
+    )
+    .unwrap();
+    tx.execute(
+        "UPDATE objects SET lifecycle='archived',archive_op_id=?1 WHERE object_id=?1",
+        [id.as_bytes()],
+    )
+    .unwrap();
+}
+
 #[test]
 fn archived_endpoint_and_edge() {
     // Nghiệm thu P-M56: hai cách đọc khác nhau khi lưu trữ.
     sample(|tx, r| {
         for (id, state) in [(0x22, "active"), (0x25, "archived")] {
-            tx.execute(
-                "INSERT INTO archive_ops(op_id,op_kind,root_object_id,requested_utc_ms)
-             VALUES(?1,'archive',?1,1)",
-                [Uuid::from_u128(id).as_bytes()],
-            )
-            .unwrap();
-            tx.execute(
-                "UPDATE objects SET lifecycle='archived',archive_op_id=?1 WHERE object_id=?1",
-                [Uuid::from_u128(id).as_bytes()],
-            )
-            .unwrap();
+            archive_object(tx, Uuid::from_u128(id));
             assert!(r.relations_of(tx, profile(0x21)).unwrap().is_empty());
             assert_eq!(
                 checked(
@@ -228,6 +232,48 @@ fn archived_endpoint_and_edge() {
                 state
             );
         }
+    });
+}
+
+// Nghiệm thu P-C33 dòng 14 (P-M56): ca trên lưu trữ cạnh khi một đầu đã ở Lưu trữ, nên không
+// phân biệt được cạnh bị ẩn vì chính nó. Ở đây hai đầu còn dùng.
+#[test]
+fn hides_archived_edge_between_active_profiles() {
+    sample(|tx, r| {
+        archive_object(tx, EDGE);
+        for id in [0x21, 0x22] {
+            assert!(r.relations_of(tx, profile(id)).unwrap().is_empty());
+        }
+        let result = r.relation_get(tx, batch(vec![EDGE])).unwrap();
+        assert_eq!(result.relations[0].lifecycle, Lifecycle::Archived);
+    });
+}
+
+// Nghiệm thu P-C33 dòng 14 (P-M56): ID nhầm sang Truyện khác phải bị chặn trước khi đọc, kể cả
+// khi bảng còn cạnh trỏ tới nó.
+#[test]
+fn profile_of_another_story_has_no_relations() {
+    sample(|tx, r| {
+        let story = Uuid::from_u128(0x9000);
+        super::create_object(tx, story, "story", None, 1).unwrap();
+        tx.execute(
+            "INSERT INTO scopes(scope_id,scope_kind,created_utc_ms) VALUES(?1,'story',1)",
+            [story.as_bytes()],
+        )
+        .unwrap();
+        tx.execute(
+            "INSERT INTO stories(story_id,title,created_utc_ms,updated_utc_ms)
+             VALUES(?1,'Truyện khác',1,1)",
+            [story.as_bytes()],
+        )
+        .unwrap();
+        assert_eq!(r.relations_of(tx, profile(0x22)).unwrap().len(), 1);
+        tx.execute(
+            "UPDATE objects SET owner_scope_id=?1 WHERE object_id=?2",
+            params![story.as_bytes(), Uuid::from_u128(0x22).as_bytes()],
+        )
+        .unwrap();
+        assert!(r.relations_of(tx, profile(0x22)).unwrap().is_empty());
     });
 }
 

@@ -370,7 +370,7 @@
     max-width: min(100%, var(--picker-trigger-max-width));
     height: var(--control-height);
     padding: 0 var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-paper);
     color: var(--color-text);
@@ -458,6 +458,8 @@
     min-width: 0;
     width: var(--picker-menu-width);
     padding: var(--picker-menu-padding);
+    /* Chỉ menu của Picker mang viền điều khiển; `Floating` giữ viền chung cho các menu khác. */
+    border-color: var(--color-control-line);
   }
 
   .filter {
@@ -467,7 +469,7 @@
     margin: var(--focus-ring-width) var(--focus-ring-width)
       var(--picker-menu-padding);
     padding: 0 calc(var(--space-2) + var(--focus-ring-width));
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-bg);
     color: var(--color-text);
@@ -525,7 +527,7 @@
     place-items: center;
     width: calc(var(--space-4) + var(--focus-ring-width));
     height: calc(var(--space-4) + var(--focus-ring-width));
-    border: var(--selected-ring-width) solid var(--color-text-muted);
+    border: var(--selected-ring-width) solid var(--color-control-line);
     border-radius: calc(var(--space-1) + var(--border-width));
     font-size: var(--font-size-label);
     font-weight: var(--font-weight-strong);

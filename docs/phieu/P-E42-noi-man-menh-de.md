@@ -5,20 +5,20 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hoàn tác và bộ lọc sửa 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5, 6. Hai câu cuối theo mô phỏng [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090). Hai mục Nên sửa còn lại của [#1050](https://github.com/nguyenvanhoang0/Lilikan/pull/1050) (TL 29/12 08:15). TL sửa theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172) 29/12.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1172 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B48](P-B48-noi-timeline-canh.md) (ngữ cảnh Soạn thảo), [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E50](P-E50-diem-ket-thuc-menh-de.md) ([P-E21](P-E21-man-menh-de.md) đã gộp) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081); **Mở khóa** —
+- **Cần có trước** [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md), [P-E41](P-E41-lenh-tauri-menh-de.md) ([P-E21](P-E21-man-menh-de.md) đã gộp) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137) ([P-E50](P-E50-diem-ket-thuc-menh-de.md) đã gộp #1149); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E21-man-menh-de.md` | dòng 31–75 | 31–75 | 1.152 |
 | 2 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 42–75 | 42–75 | 360 |
-| 3 | `app/src/lib/features/propositions/propositions.ts` | dòng 79–164 | 79–164 | 305 |
-| 4 | `app/src/lib/features/propositions/propositions.ts` | dòng 356–417 | 356–417 | 227 |
+| 3 | `app/src/lib/features/propositions/propositions.ts` | dòng 79–221 | 79–221 | 529 |
+| 4 | `app/src/lib/features/propositions/propositions.ts` | dòng 425–486 | 425–486 | 227 |
 | 5 | `app/src/lib/features/propositions/PropositionRow.svelte` | dòng 33–60 | 33–60 | 112 |
-| 6 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 24–41 | 24–41 | 104 |
+| 6 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 28–53 | 28–53 | 136 |
 | 7 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 540–560 | 540–560 | 56 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 171–188 | 171–188 | 76 |
 

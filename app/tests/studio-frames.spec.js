@@ -386,7 +386,7 @@ test("case 14: continue writing opens one tab with one frame at the last place",
 }) => {
   await openPair(page);
   await type(page, "Mười hai", " Cuối.");
-  await expect(page.locator(".bar .status")).toHaveText("Đã lưu");
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
   await expect.poll(async () => (await state(page)).space_point).not.toBeNull();
   await reopenApp(page);
   await expect(writing(page)).toBeFocused();
@@ -757,7 +757,7 @@ test("the startup place is used once, not again when the frame is rebuilt", asyn
 }) => {
   const docs = await openPair(page);
   await type(page, "Mười hai", " X.");
-  await expect(page.locator(".bar .status")).toHaveText("Đã lưu");
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
   await expect.poll(async () => (await state(page)).space_point).not.toBeNull();
   await reopenApp(page);
   await expect(writing(page)).toBeFocused();

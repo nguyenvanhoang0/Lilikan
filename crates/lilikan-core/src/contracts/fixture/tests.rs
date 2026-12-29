@@ -110,6 +110,7 @@ fn calendar_results_match_every_schema_checked_fixture() {
             "lines" => case.check_result(provider.lines(&(), case.request())),
             "scene_times" => case.check_result(provider.scene_times(&(), case.request())),
             "events_in_range" => case.check_result(provider.events_in_range(&(), case.request())),
+            "events_get" => case.check_result(provider.events_get(&(), case.request())),
             "format" => case.check_result(provider.format(&(), case.request())),
             method => panic!("Unknown Calendar fixture method: {method}"),
         }
@@ -251,6 +252,7 @@ fn read_limits_match_the_contract_definitions() {
         (&rel, "relation_get", "ids"),
         (&timeline, "scene_get", "ids"),
         (&calendar, "scene_times", "scene_ids"),
+        (&calendar, "events_get", "event_ids"),
     ] {
         assert_parameter_type(contract, method, field, &batch_type);
     }
@@ -297,13 +299,21 @@ fn checks_three_id_batch_boundaries_before_looking_up_fixtures() {
             &(),
             calendar::SceneTimesRequest {
                 context_id,
-                scene_ids: ids,
+                scene_ids: ids.clone(),
+            },
+        );
+        let events = fixtures.events_get(
+            &(),
+            calendar::EventsGetRequest {
+                context_id,
+                event_ids: ids,
             },
         );
         for (field, error) in [
             ("ids", wiki.unwrap_err()),
             ("ids", timeline.unwrap_err()),
             ("scene_ids", calendar.unwrap_err()),
+            ("event_ids", events.unwrap_err()),
         ] {
             assert_eq!(error.code, expected_code, "{field}: {count} IDs");
             if expected_code == "input.invalid" {

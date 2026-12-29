@@ -1,14 +1,19 @@
 import { expect, test } from "@playwright/test";
 import { PARAMS } from "../src/lib/types/gen/params.ts";
+import {
+  freezePageClock,
+  installSampleHook,
+  sampleIpc,
+} from "./support/sample-ipc.js";
 
 // Thẻ Viết tiếp, dải dự phòng và thanh trạng thái trên dữ liệu mẫu (phiếu P-B76).
 
 const SAVE_WAIT = PARAMS.luu.tu_luu_lang;
 const PLACE = "Mùa gió chướng › Chương 1 · Cầu Bến Gió";
-const DRAFT_CARD = `${PLACE} · bản đang viết · đoạn 4`;
+const DRAFT_CARD = `${PLACE} · bản đang viết`;
 const SAVE_ERROR =
   "Chưa lưu được. Phần bạn đang viết vẫn được giữ lại trên màn hình.";
-const BACKUP_ERROR = "Sao lưu lỗi · ổ đích đầy";
+const BACKUP_ERROR = "Sao lưu lỗi";
 
 const card = (page) => page.locator("[data-resume-card]");
 const editor = (page) => page.getByRole("textbox", { name: /^Vùng viết/ });
@@ -71,7 +76,7 @@ for (const [name, sentence, archive, place] of [
   ],
   [
     "archived",
-    "Bản v2 đang ở Lưu trữ nên mở bản chính v1 từ đầu Chương.",
+    "Bản đang viết lần trước đang ở Lưu trữ nên mở bản chính v1 từ đầu Chương.",
     true,
     "Đoạn 1 / 2",
   ],
@@ -89,7 +94,7 @@ for (const [name, sentence, archive, place] of [
   ],
   [
     "lost_version",
-    "Bản v2 không còn nên mở bản chính v1 từ đầu Chương.",
+    "Bản đang viết lần trước không còn nên mở bản chính v1 từ đầu Chương.",
     false,
     "Đoạn 1 / 2",
   ],
@@ -138,7 +143,7 @@ test("reading another version leaves the point alone, a saved letter moves it", 
     "Điểm Viết tiếp trên máy này dời sang v1 · đoạn 1.",
   );
   await back(page);
-  await expect(card(page)).toContainText(`${PLACE} · bản chính · đoạn 1`);
+  await expect(card(page)).toContainText(`${PLACE} · bản chính`);
 });
 
 test("typing undone before the save does not move the point", async ({
@@ -168,7 +173,7 @@ test("typing on in the same version moves the paragraph silently", async ({
   await expect(save(page)).toContainText("Đã lưu trên máy");
   await expect(toast(page)).toHaveCount(0);
   await back(page);
-  await expect(card(page)).toContainText(`${PLACE} · bản đang viết · đoạn 6`);
+  await expect(card(page)).toContainText(`${PLACE} · bản đang viết`);
 });
 
 test("undoing the move returns the point and keeps the text", async ({
@@ -201,7 +206,7 @@ test("leaving before the save still keeps the text and moves the point", async (
   await editor(page).press("End");
   await page.keyboard.type("c");
   await back(page);
-  await expect(card(page)).toContainText(`${PLACE} · bản chính · đoạn 1`);
+  await expect(card(page)).toContainText(`${PLACE} · bản chính`);
   await openMain(page);
   await expect(editor(page)).toContainText("Bến Gió.c");
 });
@@ -225,7 +230,7 @@ test("a failed save shows itself on a hidden bar until it succeeds", async ({
   // Thanh biến mất thì focus về vùng viết, gõ tiếp được ngay.
   await expect(editor(page)).toBeFocused();
   await back(page);
-  await expect(card(page)).toContainText(`${PLACE} · bản chính · đoạn 1`);
+  await expect(card(page)).toContainText(`${PLACE} · bản chính`);
 });
 
 test("retrying from the hidden bar at the library focuses the card", async ({
@@ -252,7 +257,7 @@ test("retrying saves the waiting text of every document", async ({ page }) => {
   await expect(toast(page)).toHaveCount(1);
   await expect(toast(page)).toContainText("dời sang v1 · đoạn 1");
   await back(page);
-  const last = "Mùa gió chướng › Chương 2 · Nước ròng · bản chính · đoạn 1";
+  const last = "Mùa gió chướng › Chương 2 · Nước ròng · bản chính";
   await expect(card(page)).toContainText(last);
 
   // Chữ «a» đã thật sự lưu: gõ thêm rồi hoàn tác là về đúng bản đã lưu, không còn gì để lưu.
@@ -311,20 +316,20 @@ test("shows the default items in order and nothing the context lacks", async ({
   await expect
     .poll(() => items(page))
     .toEqual([
-      "edit_rights",
+      "edit_right",
       "main_version",
       "words",
       "paragraph",
       "version",
       "language",
-      "review",
+      "review_queue",
     ]);
   await status(page, "?writing=0&frames=1&tabs=1");
   await expect(save(page)).toHaveText("Mọi thay đổi đã lưu");
   await expect.poll(() => items(page)).toEqual([]);
   // Đủ khung, tab và bật hết mục: ngoài vùng viết vẫn chỉ còn Lần sao lưu.
   await status(page, "?writing=0&items=all");
-  await expect.poll(() => items(page)).toEqual(["backup"]);
+  await expect.poll(() => items(page)).toEqual(["last_backup"]);
   await status(page, "?writing=0&items=all&backup=error");
   await expect.poll(() => items(page)).toEqual([]);
   await expect(button(page, BACKUP_ERROR)).toBeVisible();
@@ -337,7 +342,7 @@ test("the menu toggles items and Escape returns focus to it", async ({
   const choose = button(page, "Mục trên thanh trạng thái");
   await choose.click();
   const words = page.getByRole("menuitemcheckbox", { name: "Số tiếng" });
-  await expect(page.getByRole("menuitemcheckbox")).toHaveCount(12);
+  await expect(page.getByRole("menuitemcheckbox")).toHaveCount(13);
   await expect(words).toHaveAttribute("aria-checked", "true");
   await page.keyboard.press("Escape");
   await expect(choose).toBeFocused();
@@ -438,8 +443,8 @@ for (const [size, height] of [
       await expect(more).toHaveCount(visible.length < all.length ? 1 : 0);
       counts.push(visible.length);
     }
-    // Rộng nhất thì đủ cả mười hai mục, ở mọi phông.
-    expect(counts[0]).toBe(12);
+    // Rộng nhất thì đủ cả mười ba mục, ở mọi phông.
+    expect(counts[0]).toBe(13);
     expect(counts.at(-1)).toBeLessThan(counts[0]);
     expect(counts).toEqual([...counts].sort((a, b) => b - a));
     // Mục cuối là Lần sao lưu, vào ⋯ trước tiên và vẫn dùng được từ đó.
@@ -503,4 +508,473 @@ test("no horizontal page scroll at 1100 px in any view", async ({ page }) => {
   await resume(page);
   await expect(notice(page)).toBeVisible();
   expect(await wide()).toBe(0);
+});
+
+// Soạn thảo và Thư viện thật trên bộ lệnh mẫu (phiếu P-E26).
+test.describe("the real studio and library", () => {
+  const SAMPLE_KEY = "lilikan.sample";
+  const writing = (page) => page.getByRole("textbox", { name: "Vùng viết" });
+  const heading = (page) => page.getByRole("heading", { level: 1 });
+  const ipcOf = (page) => sampleIpc(page.evaluate.bind(page));
+  // Sửa kho mẫu ngay trước khi app chạy: trang đang rời đi còn ghi đè kho của nó.
+  const patchState = (page, patch) =>
+    page.addInitScript(
+      ({ key, patch }) => {
+        const state = sessionStorage.getItem(key);
+        if (state !== null)
+          sessionStorage.setItem(
+            key,
+            JSON.stringify({ ...JSON.parse(state), ...patch }),
+          );
+      },
+      { key: SAMPLE_KEY, patch },
+    );
+  // Kết quả dự phòng mà lõi trả khi điểm mất bản, mất Doc: trộn vào hai lượt đọc điểm đầu của lần mở kế.
+  const loseResume = (page, patch) =>
+    page.addInitScript((patch) => {
+      const fault = { command: "edResumeGet", patch };
+      globalThis.lilikanSample.faults.push(fault, fault);
+    }, patch);
+  const spacePoint = (page) =>
+    page.evaluate(
+      (key) => JSON.parse(sessionStorage.getItem(key)).space_point,
+      SAMPLE_KEY,
+    );
+  const reopen = async (page) => {
+    await page.goto("about:blank");
+    await page.goto("/");
+  };
+  const lost = (code) => ({ code, retry: false, detail: null, fields: null });
+  // Bật, tắt một mục từ menu trên thanh.
+  async function toggle(page, name) {
+    await button(bar(page), "Mục trên thanh trạng thái").click();
+    await page.getByRole("menuitemcheckbox", { name, exact: true }).click();
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.addInitScript(installSampleHook);
+  });
+
+  async function newChapter(page, title, words) {
+    await button(page, "Chương mới").click();
+    await expect(writing(page)).toBeFocused();
+    await heading(page).getByRole("button").click();
+    await page.keyboard.type(title);
+    await page.keyboard.press("Enter");
+    await expect(heading(page)).toHaveText(title);
+    await writing(page).click();
+    await page.keyboard.type(words);
+    await expect(save(page)).toContainText("Đã lưu trên máy");
+    await expect
+      .poll(async () => (await spacePoint(page))?.target.doc_id ?? "")
+      .not.toBe("");
+  }
+  async function newStory(page) {
+    await page.goto("/");
+    await button(page, "Truyện mới").click();
+  }
+
+  test("reopening lands on the chapter without a notice, the card leads back to it", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    await reopen(page);
+    await expect(heading(page)).toHaveText("Bến đợi");
+    await expect(writing(page)).toBeFocused();
+    await expect(notice(page)).toHaveCount(0);
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "Thư viện", exact: true })
+      .click();
+    await expect(card(page)).toContainText("Chương 1 · Bến đợi · bản chính");
+    await expect(card(page)).not.toContainText("đoạn");
+    await resume(page);
+    await expect(heading(page)).toHaveText("Bến đợi");
+    await expect(writing(page)).toBeFocused();
+    await page.keyboard.type(" Tiếp.");
+    await expect(writing(page)).toContainText("Nước lên chậm. Tiếp.");
+  });
+
+  for (const [name, outcome, sentence] of [
+    [
+      "a lost version",
+      {
+        fallback: "main_version",
+        lost_version_id: "gone",
+        reason: lost("notfound.object"),
+      },
+      "Bản đang viết lần trước không còn nên mở bản chính",
+    ],
+    [
+      "a lost version found through the main pane",
+      {
+        point_source: "main_pane",
+        fallback: "main_version",
+        lost_version_id: "gone",
+        reason: lost("notfound.archived"),
+      },
+      "Bản đang viết lần trước không còn nên mở bản chính",
+    ],
+    [
+      "an archived version",
+      {
+        fallback: "main_version",
+        lost_version_id: "gone",
+        reason: lost("notfound.archived"),
+      },
+      "Bản đang viết lần trước đang ở Lưu trữ nên mở bản chính",
+    ],
+    [
+      "an archived chapter",
+      { point_source: "main_pane", reason: lost("notfound.archived") },
+      "Chương đang viết lần trước đang ở Lưu trữ nên mở «Chương 1 · Bến đợi»",
+    ],
+    [
+      "a chapter that is gone",
+      { point_source: "main_pane", reason: lost("notfound.object") },
+      "Chương đang viết lần trước không còn nên mở «Chương 1 · Bến đợi»",
+    ],
+  ]) {
+    test(`reopening after ${name} says so`, async ({ page }) => {
+      await newStory(page);
+      await newChapter(page, "Bến đợi", "Nước lên chậm.");
+      await loseResume(page, outcome);
+      await reopen(page);
+      await expect(notice(page)).toContainText(sentence);
+      // Trang Lưu trữ thật chưa có: không có nút chết.
+      await expect(notice(page).getByRole("button")).toHaveCount(0);
+      await expect(writing(page)).toBeEditable();
+    });
+  }
+
+  test("nothing left to open stays in the library without a notice or a card", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    await loseResume(page, {
+      point: null,
+      point_source: null,
+      reason: lost("notfound.object"),
+    });
+    await reopen(page);
+    await expect(heading(page)).toHaveText("Thư viện");
+    await expect(page.getByRole("heading", { name: "Truyện" })).toBeVisible();
+    await expect(notice(page)).toHaveCount(0);
+    await expect(card(page)).toHaveCount(0);
+  });
+
+  test("a card that cannot be read offers a retry", async ({ page }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    const reads = (await ipcOf(page).calls()).filter(
+      ({ command }) => command === "edResumeGet",
+    ).length;
+    await ipcOf(page).fail("edResumeGet", reads + 1, "db.busy");
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "Thư viện", exact: true })
+      .click();
+    await expect(card(page)).toHaveCount(0);
+    await button(page, "Thử lại").click();
+    await expect(card(page)).toContainText("Bến đợi");
+  });
+
+  test("the bar counts the document and reports its save, retry included", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    expect(await items(page)).toEqual(["words", "paragraph", "version"]);
+    await expect(bar(page)).toContainText("3 tiếng");
+    await expect(bar(page)).toContainText("Đoạn 1 / 1");
+    await expect(bar(page)).toContainText("bản chính");
+    // Một việc chỉ nói ở một nơi.
+    await expect(page.locator(".bar .status")).toHaveCount(0);
+    const saves = (await ipcOf(page).calls()).filter(
+      ({ command }) => command === "edDocSave",
+    ).length;
+    await ipcOf(page).fail("edDocSave", undefined, "vault.read_only");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Gió đổi.");
+    await expect(save(page)).toContainText(SAVE_ERROR);
+    await expect(bar(page)).toContainText("5 tiếng");
+    await expect(bar(page)).toContainText("Đoạn 2 / 2");
+    await button(save(page), "Thử lại").click();
+    await expect(save(page)).toContainText("Đã lưu trên máy");
+  });
+
+  test("a failed save stays on the bar while another document has the focus", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Một", "Chữ của Một.");
+    await page.getByRole("link", { name: /^← / }).click();
+    await newChapter(page, "Hai", "Chữ của Hai.");
+    await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+    await page
+      .getByRole("menuitemradio", { name: "Hai cột", exact: true })
+      .click();
+    await page
+      .locator("[data-panel]:not([inert]) .openers button", { hasText: "Một" })
+      .first()
+      .click();
+    const side = page.locator('.ProseMirror[contenteditable="false"]');
+    await expect(side).toHaveText("Chữ của Một.");
+    const editing = page.locator('.ProseMirror[contenteditable="true"]');
+    await expect(editing).toHaveCount(1);
+    await ipcOf(page).fail("edDocSave", undefined, "vault.read_only");
+    await editing.click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type(" Chưa lưu.");
+    await expect(save(page)).toContainText(SAVE_ERROR);
+    await expect(bar(page)).toContainText("5 tiếng");
+    await side.click();
+    await expect(save(page)).toContainText(SAVE_ERROR);
+    await expect(bar(page)).toContainText("5 tiếng");
+    await expect(page.locator('[data-status-item="edit_right"]')).toContainText(
+      "Quyền sửa: Hai",
+    );
+    await expect(button(save(page), "Thử lại")).toBeEnabled();
+  });
+
+  test("ten items toggle from Settings and the bar, and survive a restart", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    await button(bar(page), "Mục trên thanh trạng thái").click();
+    const names = await page.getByRole("menuitemcheckbox").allInnerTexts();
+    expect(names).toHaveLength(10);
+    for (const name of ["Ngôn ngữ tài liệu", "Số Ý tưởng", "Thời gian phiên"])
+      expect(names.join("|")).not.toContain(name);
+    await page.keyboard.press("Escape");
+    await toggle(page, "Số ký tự");
+    await toggle(page, "Độ dài chương dự kiến");
+    await expect(bar(page)).toContainText("14 ký tự");
+    await toggle(page, "Vị trí đoạn");
+    await page.keyboard.press("Control+,");
+    const row = page.locator('[data-setting="status_items"]');
+    await expect(row.getByRole("checkbox")).toHaveCount(10);
+    await expect(row.getByLabel("Số ký tự")).toBeChecked();
+    await expect(row.getByLabel("Vị trí đoạn")).not.toBeChecked();
+    await row.getByLabel("Số tiếng").click();
+    const writes = (await ipcOf(page).calls()).filter(
+      ({ command, req }) =>
+        command === "cfgLocalSet" && req.key === "ui.status_items",
+    );
+    // Mã chưa có số liệu vẫn còn sau khi ghi lại.
+    expect(writes.at(-1).req.value.split(",").sort()).toEqual(
+      [
+        "chapter_goal",
+        "chars",
+        "edit_right",
+        "language",
+        "main_version",
+        "review_queue",
+        "version",
+      ].sort(),
+    );
+    await reopen(page);
+    await expect(writing(page)).toBeVisible();
+    await expect
+      .poll(() => items(page))
+      .toEqual(["chars", "version", "chapter_goal"]);
+  });
+
+  test("chapter length and today's goal are two numbers, the goal follows the story", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    const story = (await ipcOf(page).calls()).find(
+      ({ command }) => command === "libChapterCreate",
+    ).req.story_id;
+    const goal = (goal_id, scope, target) => ({
+      goal_id,
+      scope,
+      target,
+      measure: "words",
+      period: "day",
+      state: "active",
+      waiting: null,
+      pinned: true,
+      created_utc_ms: 0,
+    });
+    await toggle(page, "Độ dài chương dự kiến");
+    await toggle(page, "Mục tiêu hôm nay");
+    await expect(bar(page)).toContainText("Độ dài 0 %");
+    // Chưa có mục tiêu nào.
+    await expect(page.locator('[data-status-item="today_goal"]')).toHaveCount(
+      0,
+    );
+    await patchState(page, {
+      goals: [goal("other", { story: "another" }, 300)],
+    });
+    await reopen(page);
+    await expect(bar(page)).toContainText("Độ dài 0 %");
+    await expect(page.locator('[data-status-item="today_goal"]')).toHaveCount(
+      0,
+    );
+    await patchState(page, {
+      goals: [goal("all", "all", 500), goal("own", { story }, 800)],
+    });
+    await reopen(page);
+    await expect(bar(page)).toContainText("0 / 800 tiếng");
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "Thư viện", exact: true })
+      .click();
+    await button(page, "Truyện mới").click();
+    await newChapter(page, "Khác", "Một hai.");
+    await expect(bar(page)).toContainText("0 / 500 tiếng");
+  });
+
+  test("lost replies end in the error, not in an endless saving state", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    await freezePageClock(page);
+    for (let sent = 0; sent <= PARAMS.luu.gui_lai_toi_da; sent += 1)
+      await ipcOf(page).hold("edDocSave");
+    await page.keyboard.type(" Gió.");
+    await page.clock.runFor(SAVE_WAIT + 100);
+    await expect(save(page)).toContainText("Đang lưu…");
+    for (let sent = 0; sent <= PARAMS.luu.gui_lai_toi_da; sent += 1)
+      await page.clock.runFor(PARAMS.luu.cho_ket_qua_toi_da + 100);
+    await expect(save(page)).toContainText(SAVE_ERROR);
+    await button(save(page), "Thử lại").click();
+    await expect(save(page)).toContainText("Đã lưu trên máy");
+    const saves = (await ipcOf(page).calls())
+      .filter(({ command }) => command === "edDocSave")
+      .slice(-2);
+    // Lượt bấm tay gửi lại đúng lượt mất phản hồi.
+    expect(saves[1].req.op_id).toBe(saves[0].req.op_id);
+  });
+
+  test("the review item counts this story and opens its queue", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    await page.addInitScript(() => {
+      const fault = {
+        command: "libReviewList",
+        patch: {
+          items: [],
+          next: null,
+          counts: [{ item_kind: "rule_hit", count: 3 }],
+        },
+      };
+      globalThis.lilikanSample.faults.push(...Array(6).fill(fault));
+    });
+    await reopen(page);
+    await button(bar(page), "Cần xử lý 3").click();
+    await expect(page).toHaveURL(/review-queue\?story=/);
+  });
+
+  test("turning the journey tool off leaves only the chapter length", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    await toggle(page, "Độ dài chương dự kiến");
+    await toggle(page, "Mục tiêu hôm nay");
+    await patchState(page, {
+      goals: [
+        {
+          goal_id: "all",
+          scope: "all",
+          target: 500,
+          measure: "words",
+          period: "day",
+          state: "active",
+          waiting: null,
+          pinned: true,
+          created_utc_ms: 0,
+        },
+      ],
+    });
+    await reopen(page);
+    await expect(bar(page)).toContainText("0 / 500 tiếng");
+    await page.addInitScript(() => {
+      const fault = {
+        command: "cfgScopeGet",
+        patch: { features: { "jour.goal": { value: false } } },
+      };
+      globalThis.lilikanSample.faults.push(...Array(9).fill(fault));
+    });
+    await reopen(page);
+    await expect(bar(page)).toContainText("Độ dài 0 %");
+    await expect
+      .poll(async () =>
+        (await ipcOf(page).calls()).some(
+          ({ command, done }) => command === "cfgScopeGet" && done,
+        ),
+      )
+      .toBe(true);
+    await expect(page.locator('[data-status-item="today_goal"]')).toHaveCount(
+      0,
+    );
+  });
+
+  test("every item turned off in Settings empties the bar, turned on fills it", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    const checks = page
+      .locator('[data-setting="status_items"]')
+      .getByRole("checkbox");
+    const setAll = async (on) => {
+      await page.keyboard.press("Control+,");
+      await expect(checks).toHaveCount(10);
+      for (const check of await checks.all()) await check.setChecked(on);
+      await page.goBack();
+      await expect(writing(page)).toBeVisible();
+    };
+    await setAll(false);
+    await expect(save(page)).toBeVisible();
+    await expect.poll(() => items(page)).toEqual([]);
+    await setAll(true);
+    // Năm mục còn lại chưa có gì để nói: một khung, một tab, không việc, không mục tiêu, chưa sao lưu.
+    const full = ["words", "chars", "paragraph", "version", "chapter_goal"];
+    await expect.poll(() => items(page)).toEqual(full);
+    await reopen(page);
+    await expect.poll(() => items(page)).toEqual(full);
+  });
+
+  test("a read-only vault still counts and locks the choices", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    await page.goto("about:blank");
+    await page.goto("/?vault=read-only");
+    await expect(bar(page)).toContainText("3 tiếng");
+    await button(bar(page), "Mục trên thanh trạng thái").click();
+    await expect(
+      page.getByRole("menuitemcheckbox", { name: "Số tiếng" }),
+    ).toBeDisabled();
+  });
+
+  for (const width of [1440, 1100])
+    test(`the bar sits under the frames at ${width} px, nothing overflows`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await newStory(page);
+      await newChapter(page, "Bến đợi", "Nước lên chậm.");
+      const box = await bar(page).boundingBox();
+      const frames = await page.locator("[data-frame]").first().boundingBox();
+      expect(Math.round(box.height)).toBe(34);
+      expect(box.y + box.height).toBeLessThanOrEqual(900);
+      expect(frames.y + frames.height).toBeLessThanOrEqual(box.y + 0.5);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+    });
 });

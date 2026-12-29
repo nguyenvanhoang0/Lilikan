@@ -655,6 +655,48 @@ fn m61_restores_original_use_after_reopen() {
     assert_eq!(summarize_idea_uses(&vault, idea).unwrap().used, 1);
 }
 
+// Nghiệm thu P-C33 dòng 12 (P-M61 ca 1): `IdeaUse` không mang ngày tạo và mốc gieo, thu hoạch,
+// nên ca trên không thấy khi chúng bị đổi. Đọc thẳng bảng.
+#[test]
+fn m61_restore_keeps_creation_time_and_milestones() {
+    let (_dir, vault, library, story) = fixture();
+    let (_, _, id) = scene_use(&vault, library, story);
+    vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO idea_use_milestones (milestone_id, use_id, milestone_kind, recorded_utc_ms)
+                 VALUES (?1, ?2, 'seed', ?3)",
+                params![Uuid::new_v4().as_bytes(), id.as_bytes(), NOW],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let kept = || {
+        vault
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT u.created_utc_ms, m.milestone_id, m.milestone_kind, m.recorded_utc_ms
+                     FROM idea_uses u LEFT JOIN idea_use_milestones m USING (use_id)
+                     WHERE u.use_id = ?1",
+                    [id.as_bytes()],
+                    |row| {
+                        Ok((
+                            row.get::<_, UtcMs>(0)?,
+                            row.get::<_, Option<[u8; 16]>>(1)?,
+                            row.get::<_, Option<String>>(2)?,
+                            row.get::<_, Option<UtcMs>>(3)?,
+                        ))
+                    },
+                )?)
+            })
+            .unwrap()
+    };
+    let before = kept();
+    assert!(before.1.is_some());
+    restore_idea_use(&vault, OpId::new(), id, NOW + 1).unwrap();
+    assert_eq!(kept(), before);
+}
+
 #[test]
 fn m61_retry_emits_only_one_change() {
     // Nghiệm thu P-M61 ca 2: gửi lại trước thao tác khác theo MHT-06.
