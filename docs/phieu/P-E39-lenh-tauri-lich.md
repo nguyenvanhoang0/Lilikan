@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Lịch, Timeline, Cần xử lý.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 7. Chặn lịch thứ hai theo mô phỏng [#1091](https://github.com/nguyenvanhoang0/Lilikan/pull/1091), câu 2. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108).
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 7. Chặn lịch thứ hai theo mô phỏng [#1091](https://github.com/nguyenvanhoang0/Lilikan/pull/1091), câu 2. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 8.
 
 - **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md), [P-M99](P-M99-codec-goi-lich.md), [P-M97](P-M97-bo-lich-dang-dung.md) ([P-M46](P-M46-lich-hu-cau-co-ban.md) đã gộp); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
@@ -29,7 +29,7 @@ Cửa sổ thật tạo lịch từ mẫu, đổi một ngày thành 20 giờ, g
 ## Hợp đồng
 
 - Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`, gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
-- Nhập gói có thể để lại hai lịch đang dùng ở một Truyện: `cal_list` trả đủ cả hai. `cal_create` từ chối `conflict.state` kèm ID khi Truyện đang có lịch (mỗi Truyện một lịch đang dùng, P-M97). `create_calendar` nay tự sinh ID: cho nhận `op_id` làm ID lịch, gửi lại thì trả lịch cũ, khác nội dung `conflict.state`.
+- Nhập gói có thể để lại hai lịch đang dùng ở một Truyện: `cal_list` trả đủ cả hai. `cal_create` từ chối `conflict.state` kèm ID khi Truyện đang có lịch (mỗi Truyện một lịch đang dùng, P-M97). `create_calendar` nay tự sinh ID: cho nhận `op_id` làm ID lịch, gửi lại thì trả lịch cũ, khác nội dung `conflict.state`. **Nhận ra `op_id` cũ trước,** rồi mới xét Truyện đang có lịch.
 - Lịch: `cal_list`, `cal_get`, `cal_template_list`, `cal_create`, `cal_update`, `cal_rebuild`, `cal_removal_preview`, `cal_remove`, `cal_restore`, `cal_convert`.
 - Giờ của cảnh: `cal_scene_time_list`, `cal_scene_time_set`, `cal_scene_time_clear`, `cal_scene_time_preview` (theo `preview_scene_end` của P-M89, để màn nói trước giờ cuối).
 - Sự kiện, theo hàm của [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md): `cal_event_list`, `cal_event_create`, `cal_event_update`, `cal_event_archive`, `cal_event_restore`, `cal_event_time_set`, `cal_event_order_set`, `cal_event_scene_link`, `cal_event_scene_unlink`. Mốc gốc: `cal_origin_get`, `cal_origin_set`. Lõi còn thiếu, phiếu này thêm:
@@ -58,7 +58,7 @@ Cửa sổ thật tạo lịch từ mẫu, đổi một ngày thành 20 giờ, g
 - [ ] Đổi mốc gốc, ngưỡng, thứ tự, giờ sự kiện rồi Hoàn tác bằng giá trị cũ trả về. Lưu trữ một sự kiện, đóng app, lấy lại được.
 - [ ] 1.000 sự kiện ngược hẳn thứ tự: ghi cỡ JSON của danh sách.
 - [ ] Mỗi lệnh một ca qua IPC thật; ca tính năng tắt theo hai công tắc `tl.world`, `tl.cal`.
-- [ ] Gửi lại lượt tạo lịch: một lịch.
+- [ ] Gửi lại lượt tạo lịch: thành công, cùng ID, một lịch.
 - [ ] Chỉnh số, dựng lại từ mẫu, hoàn tác: mọi bậc, tên gọi như trước.
 - [ ] Dời, Lưu trữ một Chương qua IPC thật: việc thiếu giờ ở Cần xử lý đổi theo; tắt rồi bật lại Timeline cũng vậy.
 - [ ] Số lẻ và số lớn đi qua JSON không đổi giá trị.

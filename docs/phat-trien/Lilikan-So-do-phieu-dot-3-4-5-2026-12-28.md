@@ -10,7 +10,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-57 phiếu chưa xong.
+59 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -22,12 +22,13 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-A83](../phieu/P-A83-xem-truoc-khi-luu-tru.md) | Đọc trước số đi cùng khi lưu trữ (thêm 29/12) | — |
 | 0 | [P-E52](../phieu/P-E52-lenh-tauri-duyet-nhanh.md) | Lệnh Tauri của Duyệt nhanh (thêm 29/12) | — |
 | 0 | [P-K07](../phieu/P-K07-bai-viet-cua-muc-wiki.md) | Bài viết của từng mục hồ sơ Wiki, lõi (thêm 29/12) | — |
-| 1 | [P-K08](../phieu/P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục: sao lưu, sao chép, lệnh (thêm 29/12) | P-K07, P-A75, P-M88, P-C32 |
-| 2 | [P-K09](../phieu/P-K09-gop-ho-so-co-bai-viet.md) | Gộp hồ sơ có bài viết (thêm 29/12) | P-K08 |
+| 2 | [P-K08](../phieu/P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục: sao lưu, sao chép, lệnh (thêm 29/12) | P-K07, P-A75, P-M88, P-C32, P-K11 |
+| 3 | [P-K09](../phieu/P-K09-gop-ho-so-co-bai-viet.md) | Gộp hồ sơ có bài viết (thêm 29/12) | P-K08 |
 | 1 | [P-K11](../phieu/P-K11-sao-chep-rieng-y-co-noi-dung.md) | Sao chép riêng một ý có nội dung riêng (thêm 29/12) | P-A75 |
 | 0 | [P-E56](../phieu/P-E56-don-loi-nho-tren-man.md) | Dọn lỗi nhỏ trên màn (thêm 29/12) | — |
 | 0 | [P-A85](../phieu/P-A85-ten-viec-la-va-ban-moi-nhat-sau-khi-don.md) | Tên việc loại lạ, bản mới nhất sau khi dọn (thêm 29/12) | — |
-| 0 | [P-C33](../phieu/P-C33-ca-thu-con-thieu-sau-khi-gop.md) | Bổ sung ca thử còn thiếu (thêm 29/12) | — |
+| 0 | [P-C33](../phieu/P-C33-ca-thu-con-thieu-sau-khi-gop.md) | Bổ sung ca thử còn thiếu ở lõi (thêm 29/12) | — |
+| 1 | [P-C34](../phieu/P-C34-ca-thu-con-thieu-o-adapter-va-app.md) | Bổ sung ca thử còn thiếu ở adapter và app (thêm 29/12) | P-E06, P-B47 |
 | 1 | [P-K12](../phieu/P-K12-loai-cua-muc-can-xem-khi-gop.md) | Loại của mục cần xem khi gộp hồ sơ (thêm 29/12) | P-M55 |
 | 0 | [P-C31](../phieu/P-C31-muc-tieu-chi-tinh-chu-go.md) | Mục tiêu viết chỉ tính chữ gõ (thêm 29/12) | — |
 | 1 | [P-C32](../phieu/P-C32-nhat-ky-viet-o-ho-so-wiki.md) | Nhật ký ghi riêng chữ ở hồ sơ Wiki (thêm 29/12) | P-K07, P-M95 |
@@ -57,8 +58,9 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-E04](../phieu/P-E04-noi-bo-cong-cu.md) | Bộ công cụ chạy thật: bật tắt Wiki, Timeline và các mô-đun khác | P-C25 |
 | 1 | [P-E05](../phieu/P-E05-tao-va-quan-ly-ho-so-wiki.md) | Tạo hồ sơ Wiki, đổi tên, tên khác, nhãn và Lưu trữ trên kho thật | P-B47 |
 | 0 | [P-E18](../phieu/P-E18-sua-hinh-khung-cua-so.md) | Khung cửa sổ: thanh cuộn nằm dưới dải khung, ba nút 46 × 36 px | — |
-| 0 | [P-E25](../phieu/P-E25-noi-cot-phien-ban.md) | Cột Phiên bản, so sánh và khôi phục trên kho thật | — |
+| 1 | [P-E25](../phieu/P-E25-noi-cot-phien-ban.md) | Cột Phiên bản, so sánh và khôi phục trên kho thật | P-B48 |
 | 0 | [P-E26](../phieu/P-E26-noi-viet-tiep.md) | Viết tiếp và thanh trạng thái trong Soạn thảo thật | — |
+| 1 | [P-E57](../phieu/P-E57-cai-dat-soan-thao-that.md) | Cài đặt soạn thảo chạy thật (thêm 29/12) | P-E26 |
 | 1 | [P-E27](../phieu/P-E27-noi-kiem-tra-khi-viet.md) | Kiểm tra trong lúc viết chạy trên bản văn thật | P-A78 |
 | 1 | [P-E29](../phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) | Ghi ý nhanh, Duyệt nhanh và Ý tưởng cạnh bản văn trên kho thật | P-E06 |
 | 1 | [P-E33](../phieu/P-E33-luu-tru-tu-trang-truyen.md) | Lưu trữ Chương, bản thảo và cả Quyển từ trang Truyện | P-E11, P-E20 |
