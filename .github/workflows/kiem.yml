@@ -219,6 +219,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/quiet-windows
+      - name: Tắt StorSvc (chỉ ở nhánh đo)
+        shell: pwsh
+        run: |
+          # Chuỗi 6bcff92f: mọi lượt đỏ đều trùng đoạn khoảng 40 giây StorSvc quét đĩa. Chuỗi này chỉ khác ở bước này.
+          Set-Service -Name StorSvc -StartupType Disabled
+          Stop-Service -Name StorSvc -Force
+          Get-Service StorSvc | ForEach-Object { Write-Host "B89_STORSVC after_stop status=$($_.Status) start=$($_.StartType)" }
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: "1.101.0"
@@ -251,6 +258,7 @@ jobs:
             '-NoProfile', '-NonInteractive', '-File', './src-tauri/src/tests/host_load.ps1', '-Output', $samples
           cargo test --no-fail-fast -p lilikan
           $outcome = $LASTEXITCODE
+          Get-Service StorSvc | ForEach-Object { Write-Host "B89_STORSVC after_tests status=$($_.Status) start=$($_.StartType)" }
           Stop-Process -Id $sampler.Id -Force -ErrorAction SilentlyContinue
           foreach ($file in $samples, "$samples.err") {
             if (Test-Path $file) { Get-Content $file | ForEach-Object { Write-Host "B89_HOST $_" } }
