@@ -132,28 +132,35 @@ Thuật ngữ bản dịch (A28) và gói ngữ cảnh của [P-M30](P-M30-doi-c
 
 ## Bàn giao
 
-**Trạng thái:** đang làm, dừng ở mốc 150k token (phien-code.md §3). Phần Rust xong; **chưa viết dòng nào ở `app/`** ngoài tệp sinh. Đã đọc 16/16.
+**Trạng thái:** đang làm. Phần Rust xong. **Chưa viết dòng nào ở `app/`** ngoài tệp sinh. Phiên thứ hai chỉ lấy `main` vào nhánh và chốt cách nối dưới đây, dừng khi ngữ cảnh đã khoảng 240k (mốc 150k). Đã đọc 16/16.
 
-**Đã có**
+**Đã có:** N4 `first_lines`; `m10_tr` có `create_translation`, `list_translations`, `list_unlinked_drafts`, `bind_source`; năm lệnh ở adapter; `m10_tr/tests/create.rs`, `src-tauri/src/tests/translation.rs`. Ca 2, 3, 4, 14 đỏ trên bản thử.
 
-- N4 `first_lines(conn, revision_ids)`: một câu SQL, dùng chung phép kiểm băm, giải nén với `read_content`.
-- `m10_tr`: `create_translation` (`create.rs`), `list_translations`, `list_unlinked_drafts` (`comparison.rs`); `bind_source` là phần ghi tách từ `set_source`.
-- Adapter: năm lệnh; tạo, gắn, rà gọi `note_saved`. Kiểu và lệnh TS đã sinh.
-- Bộ thử: `m10_tr/tests/create.rs` (8 ca), `src-tauri/src/tests/translation.rs` (4 ca mới). Ca 2, 3, 4, 14 đỏ trên bản thử ghép `ed_doc_create` với `set_source`.
+**Cách nối, chia hai phần làm riêng được**
 
-**Còn lại** (ca 1, 5–13, 15–19, 21 ở giao diện; ca 6, 8 phải đỏ trước)
+1. *Cầu, bản mẫu, `model.ts`:*
+   - `WritingCommands`, `TAURI_COMMANDS`: bảy lệnh `tr_*` và `ver_list`.
+   - Bản mẫu: mỗi Doc mới có một phiên bản và không có ngôn ngữ; `lang.pair` luôn tắt, cần tham số bật.
+   - Bỏ `reviewed`, dùng `source.review`. Giờ của mốc đang so lấy ở `source_saved_utc_ms`, vì mốc đó có thể không có trong `ver_list`.
+   - `Original.versions` xếp bản đang viết (chứa `working_revision_id`) ở cuối; `currentPoint` và «Nguồn đã có v2» dựa vào thứ tự này.
+2. *`StudioPage`:*
+   - Mở: `activateTab` tab của bản chính, rồi `StudioTabs.requestFrame`. Bản vừa tạo thì xin `takeEdit` **sau** khi khung đã có, kể cả khi qua hộp «không đủ chỗ»; nhờ vậy ca 5 tự thành khung chỉ đọc.
+   - Ca 18: khung ở tab khác thì `handover.close(closeFrame)` trước; cùng tab thì chỉ hiện ra.
+   - Dòng trạng thái là snippet **ngoài** `<header>` của `DocFrame`, vì khung đơn ẩn header.
+   - `DocPane` chưa báo ra ngoài khi lưu xong; cần thêm `onsaved` để đọc lại trạng thái.
+   - Bản thảo ở Thư viện: ID phạm vi lấy từ `libShelfList().library_id`.
+   - Gắn bản thảo cần ID phiên bản: đọc `ver_list` của bản thảo.
+   - `tr_draft_list` chỉ gọi khi mở hộp gắn, nên bước chọn có một nút «Đánh dấu là bản dịch…»; phải bỏ bản gốc khỏi danh sách.
 
-- `WritingCommands`, `TAURI_COMMANDS` (`bridge/commands.ts`) và cầu mẫu `sample-commands.ts`: thêm bảy lệnh `tr_*`.
-- `StudioPage.svelte`: lệnh ở `docMenuItems`/`handleDocMenu`, chỉ hiện khi `lang.pair` bật. `StudioTabs` chưa có chỗ cho dòng trạng thái ở đầu khung; `body`, `foot` là hai snippet sẵn có.
-- Ca 18: `handover.close(closeFrame…)` khung cũ, đạt mới `handover.request` với `openFrame`. Bản vừa tạo: `openFrame` rồi `takeEdit` trong cùng một `SpaceChange`. Ca 12: `DocPaneApi.savedBody()` lưu xong trả mốc.
-- `model.ts`: `reviewed` lấy từ `source.review`; bốn câu của hộp rà.
+**Câu hỏi cho TL**
 
-**Lưu ý:** `tr_draft_list` trả cả bản gốc khi bản gốc là Bản thảo; giao diện phải bỏ nó. `tr_review_record` có thêm `translated_doc_id` để `note_saved` biết Doc. `first_text` ở N4 chép từ N2 vì phiếu không cho sửa N2.
+1. Giao diện cần ngôn ngữ của bản gốc («VI v1», chặn cùng ngôn ngữ) nhưng chỉ có ở `lib_chapter_stages_get` (Chương), chưa có cho Bản thảo. Đề xuất thêm `source_language_tag` vào `Res` của `tr_translation_list`.
+2. Hai phiên đều chạm mốc 150k. Tách phiếu theo hai phần trên?
+3. Hoàn tác lượt rà không đổi nguồn, nên câu «Đã đặt lại nguồn cũ của…» sai. Đề xuất «Đã bỏ lượt rà của {name}.»
+4. Cho N2 `lib_draft_list` dùng `first_lines` ở phiếu sau để bỏ bản chép `first_text`?
 
-**Câu hỏi cho TL:** cho N2 `lib_draft_list` dùng `first_lines` ở phiếu sau để bỏ bản chép không?
-
-**Máy phiên này:** không tải được Chromium của Playwright (mạng chặn `cdn.playwright.dev`), nên Playwright chưa chạy; có sẵn `/opt/pw-browsers/chromium`.
+**Máy phiên này:** Playwright chưa chạy; mạng chặn tải Chromium đúng bản, có sẵn `/opt/pw-browsers/chromium`.
 
 **Chạm** #1156 ở `src-tauri/src/translation.rs`: bên gộp sau lấy main.
 
-**Tiêu hao:** một phiên; % hạn mức không đo được; ngữ cảnh khoảng 150k.
+**Tiêu hao:** hai phiên; % hạn mức không đo được; ngữ cảnh cao nhất khoảng 240k.
