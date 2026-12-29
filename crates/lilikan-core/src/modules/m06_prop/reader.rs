@@ -150,7 +150,7 @@ fn cards<'a>(
 ) -> Result<HashMap<Uuid, prop::PropositionCard>, AppError> {
     let mut stmt = tx.prepare_cached(
         "SELECT p.proposition_id, p.question, p.status='closed', p.start_chapter_id,
-                 p.start_scene_id, o.lifecycle='archived',
+                 p.start_scene_id, p.start_before_story, o.lifecycle='archived',
                  (SELECT count(*)
              FROM prop_turns t
              WHERE t.context_id=p.context_id
@@ -177,15 +177,19 @@ fn cards<'a>(
                 } else {
                     prop::Status::Open
                 },
-                start_kind: prop::StartKind::Chapter,
+                start_kind: if r.get(5)? {
+                    prop::StartKind::BeforeStory
+                } else {
+                    prop::StartKind::Chapter
+                },
                 start: prop::Start {
                     chapter_id: optional(3)?.map(ChapterId),
                     scene_id: optional(4)?,
                 },
                 answers: vec![],
                 participants: vec![],
-                turn_count: r.get(6)?,
-                lifecycle: if r.get(5)? {
+                turn_count: r.get(7)?,
+                lifecycle: if r.get(6)? {
                     prop::Lifecycle::Archived
                 } else {
                     prop::Lifecycle::Active
@@ -347,7 +351,8 @@ fn candidates(
     Ok(found)
 }
 
-/// Mệnh đề có lượt đang bật trong khoảng Chương, tính cả hai đầu.
+/// Mệnh đề có lượt đang bật trong khoảng Chương, tính cả hai đầu. Lượt ở Nền đứng trước mọi
+/// Chương nên chỉ thuộc khoảng không có đầu dưới.
 fn told_between<'a>(
     tx: &Transaction<'a>,
     timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
@@ -372,7 +377,7 @@ fn told_between<'a>(
     }
 
     let mut stmt = tx.prepare_cached(
-        "SELECT DISTINCT proposition_id, chapter_id, scene_id
+        "SELECT DISTINCT proposition_id, before_story, chapter_id, scene_id
              FROM prop_turns
              WHERE context_id=?1
              AND hidden=0
@@ -381,12 +386,17 @@ fn told_between<'a>(
     let mut rows = stmt.query([ctx.to_bytes()])?;
     let mut told = HashSet::new();
     while let Some(r) = rows.next()? {
-        let stored = r.get::<_, Option<_>>(1)?.map(Uuid::from_bytes);
-        let scene = r.get::<_, Option<_>>(2)?.map(Uuid::from_bytes);
-        let inside = order
-            .current_chapter(stored.map(ChapterId), scene)
-            .and_then(rank)
-            .is_some_and(|at| from.is_none_or(|from| from <= at) && to.is_none_or(|to| at <= to));
+        let place = NarrativePlace::read(r, 1)?;
+        let inside = if place.is_before_story() {
+            from.is_none()
+        } else {
+            order
+                .current_chapter(place.chapter(), place.scene())
+                .and_then(rank)
+                .is_some_and(|at| {
+                    from.is_none_or(|from| from <= at) && to.is_none_or(|to| at <= to)
+                })
+        };
         if inside {
             told.insert(uuid(r, 0)?);
         }
