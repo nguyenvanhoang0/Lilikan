@@ -9,6 +9,13 @@ export type StudioView = Pick<FeatureView, "id" | "titleKey" | "component">;
 // Trang ứng dụng mở thành tab; nội dung còn là chỗ trống. `id` có tiền tố riêng để không trùng màn do vỏ gom.
 export type StudioPageEntry = Pick<FeatureView, "id" | "titleKey">;
 
+// Lối mở lại bản chính ở ô trống khi không gian không còn bản chính (phiếu P-F10).
+export interface MainReopener {
+  // Điểm Viết tiếp đã lưu; null khi chưa có hoặc chưa đọc xong.
+  readonly resume: { readonly name: string; readonly open: () => void } | null;
+  readonly pick: () => void;
+}
+
 // Lệnh của tab và khung mà Bảng lệnh chạy được (phiếu P-B96).
 export type TabCommand =
   | "next_layout"
