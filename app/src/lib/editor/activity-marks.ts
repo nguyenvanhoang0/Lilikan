@@ -10,9 +10,12 @@ import { wordDelta } from "./word-count";
 // Siêu dữ liệu của giao dịch do lệnh cấu trúc tạo (chèn dấu phân cảnh, đổi kiểu khối): không cho dấu (B14-Q4).
 export const STRUCTURAL_META = "activityStructural";
 
-// Siêu dữ liệu của lượt thay chữ (P-B74), giá trị là `InputIntent`: lượt thay không do phím bấm trong vùng
+// Siêu dữ liệu của lượt thay chữ (P-B74), giá trị là `ReplaceKind`: lượt thay không do phím bấm trong vùng
 // viết tạo ra, nên không được lấy ý định của phím bấm trước đó.
 export const REPLACE_META = "activityReplace";
+
+// Loại dấu của lượt thay: `paste` vì chữ thay không phải chữ gõ (P-E58); thay bằng ô trống là `delete`.
+export type ReplaceKind = Extract<TransactionKind, "paste" | "delete">;
 
 // Ý định của sự kiện nhập gần nhất: phím xóa hoặc `beforeinput` kiểu `delete*` là xóa; mọi phím, kiểu nhập
 // khác là gõ (kể cả Enter và gõ đè vùng chọn).
@@ -95,7 +98,7 @@ function structureOnly(tr: Transaction): boolean {
 }
 
 // Ánh xạ loại bản 1 theo siêu dữ liệu của giao dịch và sự kiện nhập tạo ra nó, không so chuỗi (bất biến 2):
-// hoàn tác, làm lại → `undo`, trừ khi chỉ đổi cấu trúc (bất biến 9) thì không có dấu; dán, thả kéo → `paste`; cắt, phím xóa → `delete`; lệnh cấu trúc → không có
+// hoàn tác, làm lại → `undo`, trừ khi chỉ đổi cấu trúc (bất biến 9) thì không có dấu; lượt thay → loại nó mang; dán, thả kéo → `paste`; cắt, phím xóa → `delete`; lệnh cấu trúc → không có
 // dấu; còn lại (gõ, thay vùng chọn bằng gõ, Enter) → `typing`. `import` không sinh từ editor.
 function classify(
   tr: Transaction,
@@ -103,7 +106,7 @@ function classify(
 ): TransactionKind | null {
   if (tr.getMeta(STRUCTURAL_META) === true) return null;
   if (isHistoryTransaction(tr)) return structureOnly(tr) ? null : "undo";
-  const replaced = tr.getMeta(REPLACE_META) as InputIntent | undefined;
+  const replaced = tr.getMeta(REPLACE_META) as ReplaceKind | undefined;
   if (replaced !== undefined) return replaced;
   const event: unknown = tr.getMeta("uiEvent");
   if (event === "paste" || event === "drop") return "paste";

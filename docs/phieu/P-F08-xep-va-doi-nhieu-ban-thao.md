@@ -5,7 +5,8 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19: 35 nháp nay mất khoảng 280 lần bấm.
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md); **Mở khóa** —
+- **Cần có trước** [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md), [P-T25](P-T25-danh-sach-va-trang-doc.md); **Mở khóa** —
+- **Tạm giữ** (chủ dự án 29/12 21:23): chờ [P-T25](P-T25-danh-sach-va-trang-doc.md) áp kiểu danh sách mới. TL viết lại phần danh sách theo bảng mới rồi mới mở.
 
 ## Mục lục đọc
 
@@ -39,7 +40,7 @@
 ## Hợp đồng
 
 - Hộp chọn nơi nhận dùng lại hộp của P-B60; cách đánh dấu nhiều dòng dùng lại của hộp Gom Chương.
-- Tab Bản thảo ở trang Quyển do [P-E92](P-E92-trang-quyen-co-tab-va-menu.md) dựng: phiếu nào gộp sau thì chuyển.
+- Tab Bản thảo ở trang Quyển do [P-E91](P-E91-sap-lai-trang-quyen.md) dựng: phiếu nào gộp sau thì chuyển.
 
 ## Miền hỗ trợ
 

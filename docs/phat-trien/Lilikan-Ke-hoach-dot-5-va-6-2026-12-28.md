@@ -41,7 +41,10 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 |---|---|---|---|
 | M5 bước 2 | Nhiều lịch, nơi dùng theo khu vực, sự kiện lặp, thời gian đặc biệt; tuổi và ngày theo lịch | 5–7 | P-M89, P-M90 và lệnh lịch (P-E39) |
 | M7 bước 2 | Mốc đang thử và chốt cả nhóm (TM-01, TM-02), nhân vật biết và tiết lộ, xem theo đối tượng (TL-08) | 5–7 | P-M85, P-E43 |
-| M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
+| M3 bước 2 | Quan hệ nâng cao: sư môn, bậc con (tầng 1 đến 9), nối hai hệ bậc, mạng toàn Truyện; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» | 4–6 | P-E38, P-F24 |
+| M4 bước 3 | Làn góc nhìn (TL-06), kiểu xem Ngang; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» ở `tl.multi` | 3–4 | P-F26, P-F27 |
+| Chẩn đoán | Tạo gói chẩn đoán, xem trước phần đưa vào rồi mới lưu tệp | 1–2 | P-F28 |
+| M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); loại «Quên, thôi tin» (MD-82); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
 | Bước 11 | Nhánh, vòng lặp, định dạng bổ sung, nền tảng mới, Git hoặc AI | chưa ước lượng | quyết định sản phẩm |
 
 ## 4. Chờ chủ dự án chốt

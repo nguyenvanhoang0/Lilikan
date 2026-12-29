@@ -340,6 +340,96 @@
      "description": "Trống là cả ý"
     }
    }
+  },
+  "AttributeOption": {
+   "type": "object",
+   "required": [
+    "option_id",
+    "label",
+    "hidden"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "option_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "label": {
+     "type": "string"
+    },
+    "hidden": {
+     "type": "boolean",
+     "description": "Đang ẩn khỏi danh sách chọn mới"
+    }
+   }
+  },
+  "AttributeDefinition": {
+   "type": "object",
+   "required": [
+    "code",
+    "label",
+    "kind",
+    "unit",
+    "options",
+    "hidden"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "code": {
+     "type": "string"
+    },
+    "label": {
+     "type": "string"
+    },
+    "kind": {
+     "enum": [
+      "text",
+      "number",
+      "date",
+      "option",
+      "ref"
+     ],
+     "description": "Theo [m02.attribute].value_kind trong danh mục mã"
+    },
+    "unit": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "options": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/AttributeOption"
+     },
+     "description": "Xếp theo sort rồi option_id; trống với kiểu khác option"
+    },
+    "hidden": {
+     "type": "boolean",
+     "description": "Trường đang ẩn"
+    }
+   }
+  },
+  "AttributeDefinitionsResult": {
+   "type": "object",
+   "required": [
+    "items",
+    "missing"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "items": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/AttributeDefinition"
+     }
+    },
+    "missing": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
   }
  }
 }

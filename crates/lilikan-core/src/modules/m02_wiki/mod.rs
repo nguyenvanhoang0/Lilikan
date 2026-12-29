@@ -22,6 +22,7 @@ pub mod definition;
 mod edit;
 pub mod lifecycle;
 mod package;
+pub mod placement;
 pub mod profile;
 mod read_model;
 mod restore;
@@ -29,6 +30,7 @@ pub mod scope;
 pub mod search;
 pub mod section;
 mod shared_stamp;
+pub mod text_links;
 pub mod value;
 mod wiki_reader;
 
@@ -42,6 +44,7 @@ pub use adoption::{
 pub use anchor_save::WikiAnchorSave;
 pub use catalog::{Gender, profile_gender};
 pub use package::{LegacyWikiCodec, WikiPackageCodec};
+pub use placement::{WikiVolumeLifecycle, place_profile};
 pub use read_model::{
     WikiFieldValue, WikiOtherName, WikiProfileField, WikiProfileSection, WikiRedirectedFrom,
     WikiRefTarget, WikiSectionSuggestion, WikiTypeEntry,
@@ -105,7 +108,15 @@ fn available_wiki_features(
     conn: &Connection,
     scope_id: Uuid,
 ) -> Result<BTreeMap<String, Effective<bool>>, AppError> {
-    let features = read_scope_features(conn, scope_target(conn, scope_id)?)?;
+    let target = scope_target(conn, scope_id)?;
+    features_with_wiki(conn, target)
+}
+
+fn features_with_wiki(
+    conn: &Connection,
+    target: ScopeTarget,
+) -> Result<BTreeMap<String, Effective<bool>>, AppError> {
+    let features = read_scope_features(conn, target)?;
     if !features
         .get(WIKI_FEATURE)
         .is_some_and(|status| status.value)
@@ -118,6 +129,11 @@ fn available_wiki_features(
 // Ca dùng ghi của tác giả phải kiểm trong giao dịch để dùng cùng trạng thái N6 với lượt ghi.
 fn require_wiki_enabled(conn: &Connection, scope_id: Uuid) -> Result<(), AppError> {
     available_wiki_features(conn, scope_id).map(drop)
+}
+
+// Quyển không có hàng trong `scopes`, nên bên gọi đưa thẳng đích đã kiểm.
+fn require_wiki_at(conn: &Connection, target: ScopeTarget) -> Result<(), AppError> {
+    features_with_wiki(conn, target).map(drop)
 }
 
 #[cfg(test)]

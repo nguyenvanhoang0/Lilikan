@@ -2,20 +2,29 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md), [P-E44](P-E44-noi-wiki-x-timeline.md): ô chọn mốc theo cảnh.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 7 (TL 29/12).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 7 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1293](https://github.com/nguyenvanhoang0/Lilikan/pull/1293). Vòng 2 [#1304](https://github.com/nguyenvanhoang0/Lilikan/pull/1304): TL chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 2, 3.
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md) (đường đọc có giao dịch); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md)
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1304 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md), [P-F26](P-F26-timeline-canh-nam-dung-chuong.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E65`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**12 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E65`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/timeline.rs` | dòng 1–139 | 1–139 | 320 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 125–143 | 125–143 | 606 |
+| 1 | `src-tauri/src/timeline.rs` | dòng 1–142 | 1–142 | 327 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 126–144 | 126–144 | 606 |
 | 3 | `docs/phat-trien/hop-dong/doc/timeline.v1.toml` | dòng 1–29 | 1–29 | 220 |
+| 4 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 22–41 | 22–41 | 50 |
+| 5 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 226–449 | 226–449 | 747 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 495–537 | 495–537 | 231 |
+| 7 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 84–180 | 84–180 | 360 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 239–258 | 239–258 | 62 |
+| 9 | `crates/lilikan-core/src/modules/m04_tl/commands/chapter_scenes.rs` | dòng 117–131 | 117–131 | 50 |
+| 10 | `crates/lilikan-core/src/modules/m04_tl/commands/chapter_scenes.rs` | dòng 183–210 | 183–210 | 54 |
+| 11 | `src-tauri/src/tests/module_hooks.rs` | dòng 94–98 | 94–98 | 21 |
+| 12 | `src-tauri/src/tests/module_hooks.rs` | dòng 198–207 | 198–207 | 21 |
 
 ## Mục tiêu
 
@@ -23,14 +32,15 @@ Cửa sổ thật gọi một lệnh và nhận mọi Chương, mọi cảnh c�
 
 ## Phạm vi sửa
 
-`src-tauri/src/timeline.rs`, `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m04_tl/commands.rs` và phần đọc (kiểu Req, Res); cầu mẫu ở `app/src/lib/bridge/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+`src-tauri/src/timeline.rs`, `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m04_tl/commands.rs`, `commands/chapter_scenes.rs`, `reader.rs` (phép xếp chung bỏ lượt đọc bản văn ở Chương chỉ có một cảnh), kiểu Req, Res và bộ thử; `src-tauri/src/tests/module_hooks.rs`; cầu mẫu ở `app/src/lib/bridge/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
 
 ## Hợp đồng
 
-- `tl_narrative_list { story_id }` (loại `query`): `enabled`, `chapters[] { chapter_id, number, title, volume_id, scenes[] { scene_id, number, title } }` theo thứ tự kể. Dùng lại phép xếp của `narrative_units`, không viết phép thứ hai.
-- Chương chưa chia cảnh vẫn có, `scenes` trống. Cảnh dự kiến (chưa có bản văn) trả ở `planned[]` riêng, không đánh số.
-- Timeline tắt: `enabled` sai, Chương đọc từ N2, `scenes` trống, không lỗi (`narrative_units` trả lỗi khi tắt); nhờ cờ này màn phân biệt với «chưa chia cảnh».
-- **Số cảnh do lệnh này đặt luật:** số Chương, dấu chấm, thứ tự cảnh trong Chương. Chương không có số thì `number` của cảnh chỉ là thứ tự, màn ghi kèm tên Chương.
+- `tl_narrative_list { story_id }` (loại `query`): `enabled`, `chapters[] { chapter_id, kind_id, number, title, volume_id, scenes[] { scene_id, number, title, summary, type_code, arc_ids, needs_reattach } }` (`number` của Chương là số hoặc trống, của cảnh là chuỗi) theo thứ tự kể. Dùng lại phép xếp của `narrative_units`, không viết phép thứ hai.
+- Chương chưa chia cảnh vẫn có, `scenes` trống. Mọi cảnh có `chapter_id` trống trong `narrative_units` trả ở `planned[] { scene_id, title, volume_id, summary, type_code, arc_ids }` riêng, không đánh số, xếp theo Quyển rồi theo thứ tự dự kiến, nhóm chưa phân bổ đứng cuối. Cảnh **đã có** bản văn mà mất neo thì đứng cuối Chương của nó.
+- Timeline tắt: `enabled` sai mà **vẫn trả đủ** `scenes`, `planned`, như `tl_chapter_scenes_get` (trang Timeline đọc được khi tắt); gọi phép xếp bên trong, không qua cổng `narrative_units` vì cổng đó trả lỗi khi tắt. Màn ẩn cảnh theo `enabled`, không theo danh sách trống. Cảnh của Chương ở Lưu trữ thì không trả. `enabled` tính ở **Truyện**, khác `tl_chapter_scenes_get` tính ở Quyển: ghi vào mô tả lệnh. Truyện chưa có Timeline: `enabled` đúng, mọi `scenes` trống, không tự tạo.
+- **Số cảnh do lệnh này đặt luật:** số Chương, dấu chấm, thứ tự cảnh trong Chương. Chương không có số thì `number` của cảnh chỉ là thứ tự, màn ghi kèm tên Chương. Chương ngoại truyện có dãy số riêng nên trùng «1.1» với Chương 1: màn đọc `kind_id`, ghi «Ngoại truyện 1.1» bằng hàm nhãn chung của [P-F13](P-F13-ngoai-truyen-so-rieng.md).
+- Thêm một việc nhỏ cùng tệp: `tl_scene_create_from_text` báo mô-đun qua danh sách `SCENE` ở `module_hooks.rs` như ba lệnh cảnh kia, để cảnh mới có việc «thiếu giờ» (câu 2 của [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226)). Kèm một ca.
 
 ## Miền hỗ trợ
 
@@ -45,9 +55,10 @@ Cửa sổ thật gọi một lệnh và nhận mọi Chương, mọi cảnh c�
 
 ## Nghiệm thu
 
+- [ ] Ngoại truyện 1 cạnh Chương 1; cảnh mất neo; cảnh dự kiến ở hai Quyển.
 - [ ] Chương không có số; Chương chưa chia cảnh khi Timeline bật và khi tắt.
-- [ ] Thứ tự khớp `narrative_units` ở mọi Chương; khớp cả `tl_chapter_scenes_get` khi [P-B48](P-B48-noi-timeline-canh.md) đã gộp; trên kho mẫu; sau khi dời Chương, Lưu trữ cảnh.
-- [ ] 3.000 Chương, 10.000 cảnh: số câu SQL không tăng theo số Chương; ghi thời gian và cỡ JSON.
+- [ ] Thứ tự khớp `narrative_units` ở mọi Chương; khớp cả `tl_chapter_scenes_get`; trên kho mẫu; sau khi dời Chương, Lưu trữ cảnh.
+- [ ] 3.000 Chương, 10.000 cảnh: phép xếp chung đọc bản văn mỗi Chương **có từ hai cảnh** một lần, ngoài ra số câu cố định (mô phỏng đo phép xếp: 339 ms ở 3.000 Chương, 9.000 cảnh); được đổi số lượt đọc ở `split_includes_unchanged_source_group`; ghi thời gian ở bản phát hành và cỡ JSON. Chậm thì nêu ở Bàn giao để mở phiếu đọc theo lô ở N3.
 - [ ] Kho chỉ đọc; Timeline tắt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

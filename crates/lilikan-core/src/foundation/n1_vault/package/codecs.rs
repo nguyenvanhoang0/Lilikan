@@ -115,6 +115,30 @@ pub struct ExternalObject {
     pub purged: bool,
 }
 
+/// Codec trả lời một bản ghi có lấy được bản gói không.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum IncomingSupport {
+    Allowed,
+    /// Codec chưa cài đường thay cho loại này.
+    Unsupported,
+    /// Riêng bản ghi này không lấy được: khóa lý do cho màn nhập, chi tiết để chẩn đoán.
+    Blocked {
+        reason_key: &'static str,
+        detail: String,
+    },
+}
+
+impl IncomingSupport {
+    /// Lấy được khi loại bản ghi thuộc phần codec đã cài.
+    pub fn for_kind(supported: bool) -> Self {
+        if supported {
+            Self::Allowed
+        } else {
+            Self::Unsupported
+        }
+    }
+}
+
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
     /// Tên và hai mốc sửa của mục. Chỉ đọc kho, truyền lỗi SQLite cho bên gọi.
@@ -125,9 +149,16 @@ pub trait RestoreCodec: Send + Sync {
     ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
         Ok(Default::default())
     }
-    /// Codec có thể thay bản ghi loại này khi lấy bản gói.
-    fn supports_incoming(&self, _kind: &str) -> bool {
-        false
+    /// Bản ghi này lấy được bản gói không. `group` là mọi bản ghi cùng codec trong gói;
+    /// cả hai theo ID nguồn. Chỉ đọc. Xem trước dùng để mờ lựa chọn, đường nhập gọi lại
+    /// trước lô đầu nên kết quả chỉ phụ thuộc kho và gói. Lỗi đọc kho truyền nguyên.
+    fn supports_incoming(
+        &self,
+        _db: &Connection,
+        _record: &Value,
+        _group: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::Unsupported)
     }
 
     /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
@@ -158,6 +189,14 @@ pub trait RestoreCodec: Send + Sync {
         &self,
         _record: &Value,
     ) -> &'static [(&'static str, &'static str)] {
+        &[]
+    }
+
+    /// Đường dẫn tới ID các Doc mà bản ghi sở hữu, cùng cú pháp với `reference_targets`.
+    /// Bản ghi được Sao chép thì N1 chép các Doc này trong cùng lượt, kể cả khi Doc đang
+    /// chọn Giữ, để hai bản ghi không trỏ chung một Doc. Đường dẫn vẫn phải khai ở
+    /// `reference_targets` với loại `doc` để ID trong bản sao đổi theo.
+    fn owned_documents(&self, _record: &Value) -> &'static [&'static str] {
         &[]
     }
 

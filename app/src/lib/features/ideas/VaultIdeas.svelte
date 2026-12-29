@@ -25,12 +25,16 @@
     USE_FILTERS,
     USE_CODES,
   } from "./ideas";
-  import { IdeaEditor, message } from "./idea-editor.svelte";
+  import { IdeaEditor, answered, message } from "./idea-editor.svelte";
   import TagNameDialog from "./TagNameDialog.svelte";
   import VaultTagManager from "./VaultTagManager.svelte";
   import VaultUses from "./VaultUses.svelte";
 
   import type { FeatureViewProps } from "../../shell/registry";
+  import {
+    registerPendingSave,
+    type SaveOutcome,
+  } from "../../workspace/pending-saves";
   import { guardIdeas } from "./leave";
   let root: HTMLDivElement;
   let embedded = $state(false);
@@ -63,6 +67,12 @@
     captureError = $state(""),
     naming = $state(false);
   let creating = $state.raw<IdeaCreateReq>();
+  // Lượt gửi «Ghi ý» đang chạy; xong khi lõi trả lời, không đợi đọc lại danh sách.
+  let sending: Promise<boolean> | undefined;
+  let bodyField = $state<HTMLTextAreaElement>(),
+    captureField = $state<HTMLTextAreaElement>();
+  // Lần đóng cửa sổ trước đã phải ở lại vì trang này.
+  let refused = false;
   let composing = false,
     searching = false,
     delay: ReturnType<typeof globalThis.setTimeout>,
@@ -281,9 +291,22 @@
     creating = undefined;
     capture = true;
   }
-  async function create() {
-    if (composing || busy || !draft.trim() || !destination) return;
+  // `true` khi ý đã vào kho. Đang bận hoặc thiếu nơi chứa thì chưa xong.
+  function create(): Promise<boolean> {
+    if (sending) return sending;
+    if (composing || busy || !draft.trim() || !destination)
+      return Promise.resolve(false);
     busy = true;
+    sending = store().then((idea_id) => {
+      sending = undefined;
+      if (idea_id === undefined) busy = false;
+      else
+        void Promise.all([load(), open(idea_id)]).finally(() => (busy = false));
+      return idea_id !== undefined;
+    });
+    return sending;
+  }
+  async function store(): Promise<string | undefined> {
     const req = creating ?? {
       scope_id: destination,
       op_id: newOpId(),
@@ -291,13 +314,13 @@
     };
     creating = req;
     try {
-      const { idea_id } = await api.ideaCreate(req);
+      const { idea_id } = await answered(api.ideaCreate(req));
       capture = false;
       creating = undefined;
       life = use = "all";
       tag = typed = text = "";
       if (scope) scope = destination;
-      await Promise.all([load(), open(idea_id)]);
+      return idea_id;
     } catch (error) {
       if (
         isAppError(error) &&
@@ -308,9 +331,31 @@
       if (isAppError(error) && error.code === "module.off")
         api.features.invalidate();
       captureError = message(error);
-    } finally {
-      busy = false;
+      return undefined;
     }
+  }
+  // Cổng lưu chung khi đổi màn, đổi kho, đóng cửa sổ (P-E60): lưu ý đang mở, rồi chữ ở hộp «Ghi ý» thành một ý.
+  async function drain(closing: boolean): Promise<SaveOutcome> {
+    const { activeElement } = globalThis.document;
+    const field = [bodyField, captureField].find(
+      (each) => each && each === activeElement,
+    );
+    const edited = editor ? editor.settle(field) : Promise.resolve(true);
+    field?.blur();
+    composing = false;
+    const captured =
+      sending ?? (capture && draft.trim() ? create() : Promise.resolve(true));
+    if ((await edited) && (await captured)) {
+      refused = false;
+      return "done";
+    }
+    // Ở lại: trả focus về ô đang gõ khi chưa nơi nào nhận.
+    await tick();
+    if (globalThis.document.activeElement === globalThis.document.body)
+      field?.focus();
+    if (closing && refused) return "ask";
+    if (closing) refused = true;
+    return "blocked";
   }
   async function change(
     id: string,
@@ -398,10 +443,12 @@
         return true;
       },
     );
+    const unregister = registerPendingSave(drain);
     return () => {
       globalThis.clearTimeout(delay);
       generation++;
       selection++;
+      unregister();
       release();
     };
   });
@@ -622,6 +669,7 @@
         {t("ideas.detail.body")}
         <textarea
           rows="5"
+          bind:this={bodyField}
           readonly={readonly || idea.archived || !idea.revision_id || busy}
           value={edit.text}
           oncompositionstart={() => edit.begin()}
@@ -727,6 +775,7 @@
   <label>
     {t("ideas.detail.body")}<textarea
       rows="5"
+      bind:this={captureField}
       bind:value={draft}
       readonly={busy || !!creating}
       oncompositionstart={() => (composing = true)}

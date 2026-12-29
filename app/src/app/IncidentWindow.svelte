@@ -253,7 +253,7 @@
 
   footer .secondary {
     padding-inline: var(--space-4);
-    border-color: var(--color-line);
+    border-color: var(--color-control-line);
     font-weight: var(--font-weight-strong);
   }
 

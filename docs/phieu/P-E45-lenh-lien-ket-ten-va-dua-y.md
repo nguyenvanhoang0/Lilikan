@@ -5,7 +5,7 @@
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1058](https://github.com/nguyenvanhoang0/Lilikan/pull/1058). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Vòng 2 [#1066](https://github.com/nguyenvanhoang0/Lilikan/pull/1066). TL đối chiếu lại tên hàm khi P-M93, P-M94 vào `main`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 6 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1066 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md); **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md)
+- **Cần có trước** [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md); **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-F21](P-F21-doi-ten-ho-so-thay-chu-trong-bai.md), [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md)
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/wiki.rs` | dòng 1–40 | 1–40 | 98 |
+| 1 | `src-tauri/src/wiki.rs` | dòng 1–41 | 1–41 | 100 |
 | 2 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 62–89 | 62–89 | 570 |
 | 3 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 69–89 | 69–89 | 468 |
 | 4 | `src-tauri/src/state.rs` | dòng 215–222 | 215–222 | 33 |
@@ -39,6 +39,7 @@ Cửa sổ thật xác nhận «Ông Sáu» ở Chương 12, gõ thêm phía tr�
 - **Một danh sách điểm nối:** `WikiAnchorSave` thêm vào danh sách của `Editor` ở `state.rs`; `editor.rs` gọi `ed_doc_save` của lõi, bỏ danh sách thứ hai đang chép tay. Có hai danh sách thì tự lưu hoặc khôi phục phiên bản sẽ bỏ sót Wiki.
 - Điểm nối lưu chạy cho mọi Doc, kể cả khi Wiki tắt; lỗi ở điểm nối làm hỏng lượt lưu thì tác giả thấy lỗi lưu như thường, chữ còn trong khung.
 - Thêm điểm nối không làm chậm lưu: ghi số đo trước, sau với Chương 20.000 tiếng, hai điểm nối.
+- Quyết định và gắn lại ở Chương đang **Lưu trữ** phải trả `notfound.archived`; lõi hiện vẫn ghi (duyệt [#1182](https://github.com/nguyenvanhoang0/Lilikan/pull/1182)): sửa một dòng ở `text_links.rs`, kèm ca. Hoàn tác về hồ sơ vừa vào Lưu trữ trả cùng mã: có câu báo.
 
 ## Miền hỗ trợ
 

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49 đến MD-51, MD-53, MD-54.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E36](P-E36-lenh-tauri-quan-he.md), [P-E37](P-E37-man-quan-he-cua-ho-so.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md), [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** —
+- **Cần có trước** [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md), [P-E36](P-E36-lenh-tauri-quan-he.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md), [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211); **Mở khóa** [P-F24](P-F24-nhap-he-bac-va-ky-nang.md), [P-F34](P-F34-menh-de-sua-sau-khi-tao.md)
 
 ## Mục lục đọc
 
@@ -30,6 +30,12 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 - Lệnh `rel_*` của [P-E36](P-E36-lenh-tauri-quan-he.md). Đọc lại đúng phần vừa đổi, giữ chỗ cuộn và mức phóng.
 - Loại quan hệ bị xóa ở nơi khác: đọc lại danh sách loại, giữ điều đã nhập.
 - `wiki.rel` hoặc `wiki.stat` tắt: ẩn đúng phần, phần còn lại chạy.
+- Trả lời ở [#1211](https://github.com/nguyenvanhoang0/Lilikan/pull/1211) (TL 29/12): được đổi `onadd` để **chờ kết quả**, chỉ đóng hộp khi `rel_create` xong; lỗi «đã đủ», «vòng» hiện ngay trong hộp, điều đã nhập còn nguyên. Thêm trùng cặp thì mở quan hệ đã có. Biên «Chưa rõ» vẫn hiện dòng kèm nhãn. Thái độ ở hộp gỡ mặc định không chọn.
+- **Đầu kia chưa có hồ sơ:** gõ «Bà Tư» không khớp thì hiện «Tạo hồ sơ «Bà Tư»», nhãn hồ sơ lấy theo loại quan hệ, tạo xong chọn luôn và ở lại hộp.
+- **«Loại khác…»** ở cuối danh sách loại: gõ tên, gõ tên chiều ngược nếu có, lưu bằng `rel_type_create` vào họ 17. Chọn «anh chị em của» thì có câu «Nối chung cha mẹ để app tự tính xưng hô».
+- Ô «Đến» có thêm **«Trước truyện»** ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)).
+- **Mở hồ sơ từ một Chương** (Soạn thảo, khung bên, tên trong bài) thì ô mốc đặt sẵn Chương đó, kèm «Xem mọi lúc»; mở từ Wiki thì «Mọi lúc».
+- Hộp sửa có ô «Ghi chú» không bắt buộc («vì sao»), hiện dưới dòng quan hệ.
 
 ## Miền hỗ trợ
 
@@ -45,6 +51,8 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 ## Nghiệm thu
 
 - [ ] Đi hết Mục tiêu qua lệnh thật.
+- [ ] Dựng một nhà sáu người từ hồ sơ Hạnh khi năm người kia chưa có hồ sơ, không rời hộp lần nào.
+- [ ] Tạo loại «bạn chèo» rồi dùng ngay; vợ trước «Trước truyện», vợ sau từ Chương 30.
 - [ ] Hồ sơ đầu kia đang Lưu trữ hoặc đã gộp hiện đúng tên và trạng thái.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.

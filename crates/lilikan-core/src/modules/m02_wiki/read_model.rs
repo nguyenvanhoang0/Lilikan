@@ -12,11 +12,12 @@ use super::{
     catalog::builtin_types,
     definition::{ValueKind, find_option},
     lifecycle::resolve_profile_in,
+    placement::LIVE_PLACEMENTS,
     profile::read_types,
     section::{read_sections, read_suggestions},
     value::{AttributeValue, decode},
 };
-use crate::common::{UtcMs, error::AppError};
+use crate::common::{UtcMs, error::AppError, id::VolumeId};
 
 /// Tên khác tên chính của hồ sơ.
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -158,6 +159,7 @@ pub(super) struct Overview {
     pub summary: Option<String>,
     pub updated_utc_ms: UtcMs,
     pub shared: bool,
+    pub volume_id: Option<VolumeId>,
 }
 
 /// Danh sách ID cho `ids` trong SQL, để mỗi phép đọc chạy một câu lệnh cho cả trang.
@@ -166,21 +168,22 @@ fn id_list(ids: &[Uuid]) -> String {
     serde_json::json!(ids).to_string()
 }
 
-/// Đọc tóm tắt, lần sửa cuối và nơi sở hữu của cả lô hồ sơ.
+/// Đọc tóm tắt, lần sửa cuối, nơi sở hữu và Quyển đang xếp của cả lô hồ sơ.
 pub(super) fn read_overviews(
     conn: &Connection,
     ids: &[Uuid],
 ) -> Result<BTreeMap<Uuid, Overview>, AppError> {
-    let mut query = conn.prepare(
+    let mut query = conn.prepare(&format!(
         "WITH ids AS (SELECT unhex(value) AS id FROM json_each(?1))
          SELECT p.profile_id, p.summary, s.scope_kind = 'library',
            max(p.updated_utc_ms, coalesce(
              (SELECT max(a.updated_utc_ms) FROM wiki_attributes a WHERE a.profile_id = p.profile_id),
-             p.updated_utc_ms)), s.scope_id, st.title
+             p.updated_utc_ms)), s.scope_id, st.title,
+           ({LIVE_PLACEMENTS} AND wp.profile_id = p.profile_id)
          FROM ids JOIN wiki_profiles p ON p.profile_id = ids.id
          JOIN objects o ON o.object_id = p.profile_id
          JOIN scopes s ON s.scope_id = o.owner_scope_id LEFT JOIN stories st ON st.story_id = s.scope_id",
-    )?;
+    ))?;
     let rows = query.query_map([id_list(ids)], |row| {
         Ok((
             Uuid::from_bytes(row.get(0)?),
@@ -190,6 +193,7 @@ pub(super) fn read_overviews(
                 summary: row.get(1)?,
                 shared: row.get(2)?,
                 updated_utc_ms: row.get(3)?,
+                volume_id: row.get::<_, Option<_>>(6)?.map(VolumeId::from_bytes),
             },
         ))
     })?;

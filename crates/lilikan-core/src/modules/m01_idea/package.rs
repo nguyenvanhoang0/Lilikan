@@ -2,7 +2,10 @@
 
 mod copies;
 mod records;
+mod settle;
 mod storage;
+
+use std::collections::BTreeSet;
 
 use rusqlite::{Connection, Transaction};
 use serde_json::Value;
@@ -11,10 +14,10 @@ use uuid::Uuid;
 use crate::{
     common::error::AppError,
     foundation::n1_vault::{
-        import::ImportLoadContext,
+        import::{ImportComparison, ImportLoadContext},
         package::{
-            ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
-            RestoreCodec,
+            ExternalEndpoint, ExternalObject, IncomingSupport, ModuleRecords, PackageCodec,
+            PackageSelection, RestoreCodec,
         },
     },
 };
@@ -107,6 +110,15 @@ impl PackageCodec for IdeaPackageCodec {
 }
 
 impl RestoreCodec for IdeaPackageCodec {
+    fn supports_incoming(
+        &self,
+        _: &Connection,
+        record: &Value,
+        _: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        Ok(IncomingSupport::for_kind(record["kind"] == IDEA_KIND))
+    }
+
     fn preview_metadata(
         &self,
         db: &Connection,
@@ -142,6 +154,10 @@ impl RestoreCodec for IdeaPackageCodec {
         PackageCodec::reference_targets(self, record)
     }
 
+    fn owned_documents(&self, _: &Value) -> &'static [&'static str] {
+        &["body_doc_id"]
+    }
+
     fn validate(&self, record: &Value) -> Result<(), AppError> {
         PackageCodec::validate(self, record)
     }
@@ -163,7 +179,7 @@ impl RestoreCodec for IdeaPackageCodec {
     }
 
     fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
-        load(workspace, records, None)
+        load(workspace, records, None, &BTreeSet::new())
     }
 
     fn load_import(
@@ -172,7 +188,36 @@ impl RestoreCodec for IdeaPackageCodec {
         records: &[Value],
         context: &ImportLoadContext,
     ) -> Result<(), AppError> {
-        load(workspace, records, Some(context))
+        load(workspace, records, Some(context), &BTreeSet::new())
+    }
+
+    fn load_import_with_replacements(
+        &self,
+        workspace: &Transaction<'_>,
+        records: &[Value],
+        replacements: &BTreeSet<Uuid>,
+        context: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        load(workspace, records, Some(context), replacements)
+    }
+
+    fn matches_existing(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<ImportComparison, AppError> {
+        let mut idea = IdeaRecord::parse(record)?;
+        // Đích của lượt dùng có thể chưa vào kho ở bước so. Khi đó không có lượt nào ở máy
+        // khớp, nên mục là khác chứ không phải gói hỏng.
+        idea.keep_known_contexts(db)?;
+        settle::tags(db, &mut idea)?;
+        settle::usages(db, &mut idea)?;
+        // Quyển chưa có ở máy vẫn tính là khác: lượt này có thể sẽ thêm Quyển đó.
+        Ok(if settle::is_stored(db, idea)? {
+            ImportComparison::Same
+        } else {
+            ImportComparison::Different
+        })
     }
 
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError> {
@@ -185,7 +230,8 @@ impl RestoreCodec for IdeaPackageCodec {
         records: &[Value],
         context: &ImportLoadContext,
     ) -> Result<(), AppError> {
-        verify(workspace, records, Some(context))
+        verify(workspace, records, Some(context))?;
+        storage::require_own_docs(workspace, records, context)
     }
 }
 
@@ -193,9 +239,16 @@ fn load(
     workspace: &Transaction<'_>,
     records: &[Value],
     context: Option<&ImportLoadContext>,
+    replacements: &BTreeSet<Uuid>,
 ) -> Result<(), AppError> {
     for value in records {
-        storage::load(workspace, &expected(workspace, value, context)?)?;
+        let idea = expected(workspace, value, context)?;
+        let mode = match context {
+            None => storage::Mode::Restore,
+            Some(_) if replacements.contains(&idea.id) => storage::Mode::Replace,
+            Some(_) => storage::Mode::Add,
+        };
+        storage::load(workspace, &idea, mode)?;
     }
     Ok(())
 }
@@ -207,7 +260,12 @@ fn verify(
 ) -> Result<(), AppError> {
     for value in records {
         let idea = expected(workspace, value, context)?;
-        if storage::read(workspace, idea.id)? != Some(idea) {
+        let same = if context.is_some() {
+            settle::is_stored(workspace, idea)?
+        } else {
+            storage::read(workspace, idea.id)? == Some(idea)
+        };
+        if !same {
             return Err(unreadable("Stored Idea differs from the exchange record"));
         }
     }
@@ -225,6 +283,11 @@ fn expected(
         copies::remap(workspace, &mut idea, context)?;
     }
     idea.resolve_usages(workspace)?;
+    if context.is_some() {
+        settle::tags(workspace, &mut idea)?;
+        settle::usages(workspace, &mut idea)?;
+        settle::placements(workspace, &mut idea)?;
+    }
     Ok(idea)
 }
 

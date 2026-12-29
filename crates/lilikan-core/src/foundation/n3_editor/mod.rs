@@ -57,6 +57,8 @@ pub struct DocScope {
     pub library_id: Option<LibraryId>,
     pub story_id: Option<StoryId>,
     pub volume_id: Option<VolumeId>,
+    /// Doc là bài viết của một hồ sơ Wiki. Loại `body` chưa đủ, vì nội dung ý tưởng cũng thuộc loại đó.
+    pub is_wiki_body: bool,
 }
 
 /// Đích Doc trong một ngữ cảnh, dùng chung cho mở, cấp quyền và lưu.
@@ -313,7 +315,9 @@ impl Editor {
                          FROM chapter_docs AS chapter_doc JOIN chapter_placements AS placement
                            ON placement.context_id = chapter_doc.context_id
                           AND placement.chapter_id = chapter_doc.chapter_id
-                         WHERE chapter_doc.context_id = ?2 AND chapter_doc.doc_id = ?3))",
+                         WHERE chapter_doc.context_id = ?2 AND chapter_doc.doc_id = ?3)),
+                        EXISTS (SELECT 1 FROM wiki_sections WHERE body_doc_id = ?3)
+                        OR EXISTS (SELECT 1 FROM wiki_profiles WHERE body_doc_id = ?3)",
                 params![
                     scope_id.as_bytes(),
                     target.context_id.to_bytes(),
@@ -326,6 +330,7 @@ impl Editor {
                             .map(LibraryId::from_bytes),
                         story_id: row.get::<_, Option<[u8; 16]>>(1)?.map(StoryId::from_bytes),
                         volume_id: row.get::<_, Option<[u8; 16]>>(2)?.map(VolumeId::from_bytes),
+                        is_wiki_body: row.get(3)?,
                     })
                 },
             )?)

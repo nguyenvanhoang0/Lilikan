@@ -12,7 +12,21 @@
     "windows": [{ "title": "Lilikan", "decorations": false, "shadow": true }]
   },
   "bundle": {
-    "active": false,
-    "icon": ["icons/icon.png", "icons/icon.ico"]
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Lilikan",
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": { "type": "offlineInstaller", "silent": true },
+      "nsis": {
+        "template": "windows/installer.nsi",
+        "installMode": "currentUser",
+        "compression": "zlib",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "languages": ["Vietnamese"],
+        "customLanguageFiles": { "Vietnamese": "windows/Vietnamese.nsh" }
+      }
+    }
   }
 }

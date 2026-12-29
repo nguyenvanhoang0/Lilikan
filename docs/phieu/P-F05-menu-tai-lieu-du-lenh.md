@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-41. Nay menu chỉ có ba mục mang chữ ra ngoài.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), [P-E25](P-E25-noi-cot-phien-ban.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), [P-E25](P-E25-noi-cot-phien-ban.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md), [P-A99](P-A99-chia-chuong-loi.md), [P-F13](P-F13-ngoai-truyen-so-rieng.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 656–760 | 656–760 | 303 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 657–764 | 657–764 | 330 |
 | 2 | `app/src/lib/features/structure/live-moves.ts` | dòng 1–80 | 1–80 | 382 |
 | 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–60 | 1–60 | 261 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1934–1935 | 1934–1935 | 83 |
@@ -47,6 +47,27 @@
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
 - **Ngoài miền:** đổi thứ tự Chương trong cùng Quyển.
 
+## Phần 2 · «Chia Chương tại con trỏ…» (chủ dự án chốt 29/12 22:00)
+
+Đặt con trỏ giữa Chương 14, bấm ⋯ › «Chia Chương tại con trỏ…». Hộp nêu: Chương 14 còn 4.300 tiếng, Chương 15 mới có 4.700 tiếng, Chương 15–80 thành 16–81, bao nhiêu cảnh, liên kết, ý và ghi chú đi theo. Bấm «Chia Chương»: đang đứng ở đầu Chương 15, ô tên sẵn để gõ.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 7 | Ca trên, chuột và chỉ bàn phím | như trên; thông báo có Hoàn tác |
+| 8 | Con trỏ ở đầu hoặc cuối bài | mục mờ, lý do «Hai bên đều phải có chữ» |
+| 9 | Đang bôi chọn một đoạn | chia ở **đầu** vùng chọn |
+| 10 | Có mục vắt qua điểm chia; có bản dịch; đã đăng | hộp nêu từng điều một câu, không chặn |
+| 11 | Chữ chưa lưu; bản văn đổi khi hộp đang mở | lưu xong mới xem trước; tính lại, không chia theo số cũ |
+| 12 | Chương đang mở ở khung khác | khung đó đọc lại, giữ chỗ cuộn |
+| 13 | Hoàn tác khi đã gõ thêm | «Chương đã được sửa tiếp nên không hoàn tác được», cả hai Chương còn nguyên |
+| 14 | Hoàn tác thành công khi đang đứng ở Chương mới | về Chương 14, con trỏ ở đúng điểm chia |
+| 15 | Bản thảo; kho chỉ đọc; khung không giữ quyền sửa | ẩn; mờ kèm lý do |
+
+- Dùng ba lệnh của [P-A99](P-A99-chia-chuong-loi.md). Có trong Bảng lệnh; không gán phím sẵn.
+- Menu này có thêm «Đánh dấu là ngoại truyện» của [P-F13](P-F13-ngoai-truyen-so-rieng.md), dùng lại đúng hộp và lệnh.
+- Bản thiết kế chưa vẽ hộp Chia: dựng theo khuôn hộp Dời, ghi Chỗ lệch.
+- Phạm vi thêm: `app/src/lib/features/command-palette/` (một lệnh), `app/src/lib/workspace/` (đọc lại Doc sau khi chia).
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
@@ -61,7 +82,7 @@
 
 ## Không làm
 
-Lệnh mới ở lõi.
+Lệnh mới ở lõi; gộp Chương.
 
 ## Bàn giao
 

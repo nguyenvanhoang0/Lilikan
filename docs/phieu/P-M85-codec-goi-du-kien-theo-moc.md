@@ -9,26 +9,26 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–266 | 42–266 | 1.176 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 110–208 | 110–208 | 535 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–266 | 42–266 | 1.209 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 111–217 | 111–217 | 610 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 99–262 | 99–262 | 499 |
 | 4 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 28–140 | 28–140 | 355 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 207–336 | 207–336 | 328 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–459 | 163–459 | 873 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–466 | 163–466 | 895 |
 | 8 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 10–56 | 10–56 | 299 |
 | 9 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 89–135 | 89–135 | 315 |
-| 10 | `src-tauri/src/backup.rs` | dòng 34–62 | 34–62 | 99 |
+| 10 | `src-tauri/src/backup.rs` | dòng 34–66 | 34–66 | 113 |
 | 11 | `docs/phat-trien/sqlite/workspace/m07_moc/0003_giu_ban_ghi_da_go.sql` | dòng 1–5 | 1–5 | 52 |
-| 12 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 284–300 | 284–300 | 58 |
-| 13 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 385–409 | 385–409 | 111 |
-| 14 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 1–65 | 1–65 | 205 |
+| 12 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 291–307 | 291–307 | 58 |
+| 13 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 392–416 | 392–416 | 111 |
+| 14 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 1–65 | 1–65 | 207 |
 | 15 | `crates/lilikan-core/src/modules/m04_tl/exchange/capture.rs` | dòng 35–65 | 35–65 | 115 |
-| 16 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 105–125 | 105–125 | 86 |
+| 16 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 114–134 | 114–134 | 86 |
 
 ## Mục tiêu
 

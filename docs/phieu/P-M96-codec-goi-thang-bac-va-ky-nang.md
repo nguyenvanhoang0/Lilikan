@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,14 +17,14 @@
 | 2 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 104–126 | 104–126 | 135 |
 | 3 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 153–182 | 153–182 | 161 |
 | 4 | `docs/phat-trien/sqlite/workspace/m03_rel/0006_skill_learned.sql` | dòng 1–42 | 1–42 | 213 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 116–154 | 116–154 | 102 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 119–157 | 119–157 | 102 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 206–215 | 206–215 | 37 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/skills/learned.rs` | dòng 240–248 | 240–248 | 25 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 280–290 | 280–290 | 40 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 281–291 | 281–291 | 40 |
 | 9 | `docs/phieu/P-M84-codec-goi-quan-he.md` | dòng 31–87 | 31–87 | 1.324 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 183–215 | 183–215 | 117 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1277–1285 | 1277–1285 | 51 |
-| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 160–192 | 160–192 | 191 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1291–1299 | 1291–1299 | 51 |
+| 12 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 162–201 | 162–201 | 263 |
 
 ## Mục tiêu
 

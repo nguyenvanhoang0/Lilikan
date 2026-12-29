@@ -274,7 +274,10 @@ pub struct IdeaListReq {
     /// Lọc vòng đời.
     #[ts(optional)]
     pub lifecycle_code: Option<String>,
-    /// Lọc lượt dùng, none là chưa dùng.
+    /// Chỉ lấy ý đang gắn vào Chương, Doc bản thảo hoặc cảnh này. Không hợp loại thì ra trống.
+    #[ts(optional)]
+    pub target_id: Option<Uuid>,
+    /// Lọc lượt dùng, none là chưa dùng. Có đích thì xét trên đúng đích đó.
     #[ts(optional)]
     pub use_code: Option<String>,
     /// Tên thẻ có dấu, không dùng cùng ID.
