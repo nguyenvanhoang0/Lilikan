@@ -5,6 +5,7 @@ import { SAMPLE_WORKSPACE } from "../../samples/workspace";
 import type { ViewState } from "../../shell/view-state";
 import {
   applyAction,
+  localDay,
   NO_FILTER,
   type ProgressAction,
   type ProgressChapter,
@@ -119,6 +120,7 @@ const record = (
   record_kind: "publish",
   replaces_publication_id: null,
   published_utc_ms: new Date(2026, day[0] - 1, day[1], 12).getTime(),
+  local_day: localDay(new Date(2026, day[0] - 1, day[1], 12).getTime()),
   published_link: null,
   revision_id: null,
   ...extra,
@@ -157,6 +159,7 @@ const RECORDS: readonly PublicationRecord[] = [
       record_kind: item.record_kind as PublicationRecord["record_kind"],
       replaces_publication_id: item.replaces_publication_id,
       published_utc_ms: item.published_utc_ms,
+      local_day: localDay(item.published_utc_ms, 0),
       published_link: item.published_link,
       revision_id:
         SAMPLE_WORKSPACE.pub_record_revisions.find(

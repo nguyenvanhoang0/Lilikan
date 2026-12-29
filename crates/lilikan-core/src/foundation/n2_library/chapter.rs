@@ -488,7 +488,7 @@ fn previous_key(
     )?)
 }
 
-pub(super) fn read_chapters(
+pub(crate) fn read_chapters(
     conn: &Connection,
     context_id: ContextId,
 ) -> Result<Vec<Chapter>, AppError> {

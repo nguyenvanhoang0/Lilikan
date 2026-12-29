@@ -10,12 +10,20 @@ use serde_json::json;
 use uuid::Uuid;
 
 use crate::{
-    common::{clock::TestClock, error::AppError, file_ops::TempDir, id::OpId},
-    foundation::n1_vault::{
-        backup::{Backup, BackupPolicy, BackupRequest, BackupState},
-        opening::{VaultOpenReq, vault_open},
-        package::{CodecRegistry, ModuleRecords, PackageCodec, PackageScope, PackageSelection},
-        storage::{DbFile, Vault},
+    common::{
+        clock::TestClock,
+        error::AppError,
+        file_ops::TempDir,
+        id::{ContextId, OpId},
+    },
+    foundation::{
+        n1_vault::{
+            backup::{Backup, BackupPolicy, BackupRequest, BackupState},
+            opening::{VaultOpenReq, vault_open},
+            package::{CodecRegistry, ModuleRecords, PackageCodec, PackageScope, PackageSelection},
+            storage::{DbFile, Vault},
+        },
+        n3_editor::{DocKind, DocTarget, EdDocCreateReq, body, create_doc},
     },
 };
 
@@ -458,4 +466,56 @@ fn backup_is_pending_when_shared_wiki_changes_at_the_same_commit() {
     let pending = backup.status(&request, &codecs).unwrap();
     assert_eq!(pending.state, BackupState::Pending);
     assert_eq!(pending.generations[0].id, generation.id);
+}
+
+// Nghiệm thu P-K07: thêm bài và sửa chữ trong bài đều đổi dấu dù mốc của hồ sơ giữ nguyên.
+#[test]
+fn section_body_changes_stamp() {
+    let fixture = Fixture::new();
+    fixture.refer_to(FIRST);
+    fixture.change(
+        "INSERT INTO wiki_sections (profile_id,section_code) VALUES (?1,'overview')",
+        FIRST,
+    );
+    let before = fixture.stamp();
+    let (target, revision) = fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            let context_id = tx.query_row(
+                "SELECT context_id FROM contexts WHERE context_kind = 'library'",
+                [],
+                |row| row.get(0).map(ContextId::from_bytes),
+            )?;
+            let request = EdDocCreateReq {
+                op_id: OpId::new(),
+                context_id,
+                volume_id: None,
+                title: String::new(),
+                doc_kind: DocKind::Body,
+                language_tag: "vi".into(),
+            };
+            let doc_id = create_doc(tx, request)?.doc_id;
+            tx.execute(
+                "UPDATE wiki_sections SET body_doc_id = ?2 WHERE profile_id = ?1",
+                params![FIRST.as_bytes(), doc_id.to_bytes()],
+            )?;
+            let target = DocTarget { context_id, doc_id };
+            let revision = body::read(tx, target)?.revision_id;
+            Ok((target, revision))
+        })
+        .unwrap();
+    let empty = fixture.stamp();
+    assert_ne!(empty, before);
+    let content = json!({"type": "doc", "content": [{
+        "type": "paragraph",
+        "attrs": {"id": "p1"},
+        "content": [{"type": "text", "text": "Ít nói"}],
+    }]});
+    fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            body::save(tx, target, OpId::new(), revision, content, &[], 5)
+        })
+        .unwrap();
+    assert_ne!(fixture.stamp(), empty);
 }

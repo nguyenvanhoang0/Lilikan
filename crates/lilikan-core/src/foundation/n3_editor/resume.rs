@@ -167,6 +167,10 @@ impl Editor {
             if !can_resume_at(tx, &point)? {
                 return Err(invalid("revision_id"));
             }
+            // Mỗi không gian chỉ có một điểm. Bài của hồ sơ không được thay điểm của Chương.
+            if matches!(req.scope, ResumeScope::Space) && is_body(tx, point.target.doc_id)? {
+                return Ok(EdResumeSetRes { point });
+            }
             let (kind, key) = req.scope.key(&req.workspace_key);
             // Gửi lại trong miền MHT-06 giữ một dòng và không đổi mốc của cùng giá trị.
             tx.execute(
@@ -662,11 +666,22 @@ fn can_resume_at(conn: &Connection, point: &ResumePoint) -> Result<bool, AppErro
     )?)
 }
 
+/// Doc `body` là nội dung của một đối tượng khác, không phải chỗ Viết tiếp dẫn về.
+fn is_body(conn: &Connection, doc_id: DocId) -> Result<bool, AppError> {
+    Ok(conn
+        .prepare_cached("SELECT 1 FROM docs WHERE doc_id = ?1 AND doc_kind = 'body'")?
+        .exists([doc_id.to_bytes()])?)
+}
+
+/// Ghi lần mở cho danh sách Mở gần nhất. Bỏ qua Doc `body`.
 pub(super) fn record_open(
     tx: &Transaction<'_>,
     target: DocTarget,
     now: UtcMs,
 ) -> Result<(), AppError> {
+    if is_body(tx, target.doc_id)? {
+        return Ok(());
+    }
     // Mỗi lần mở lấy thứ tự mới trong hàng ghi, kể cả khi cập nhật cùng một Doc.
     tx.execute(
         "INSERT INTO local_doc_opens (rowid, doc_id, context_id, last_opened_utc_ms)
@@ -681,6 +696,7 @@ pub(super) fn record_open(
 
 /// Ghi Doc đang mở ở khung chính của không gian, nguồn dự phòng của Viết tiếp cấp không gian
 /// (A09-Q2). Khung chính v0 không có tab (B10-Q4), nên `tab_no` rỗng; mở lại cùng khung ghi đè.
+/// Bỏ qua Doc `body`, để khung vẫn trỏ Chương mở trước đó.
 pub(super) fn record_main_pane(
     tx: &Transaction<'_>,
     workspace_key: &str,
@@ -690,6 +706,9 @@ pub(super) fn record_main_pane(
     revision_id: Uuid,
 ) -> Result<(), AppError> {
     validate_workspace_key(workspace_key)?;
+    if is_body(tx, target.doc_id)? {
+        return Ok(());
+    }
     tx.execute(
         "INSERT INTO local_panes
             (workspace_key, pane_id, tab_no, pane_role, target_kind, target_id, context_id,

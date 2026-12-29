@@ -141,7 +141,7 @@ Chuẩn bị chương, gói ngữ cảnh; tab trong Soạn thảo, mục ở men
 
 - Trang riêng, không phải tab; «Quay lại» thay «Quay lại vùng viết»; không có số đếm ở thanh trạng thái.
 - Sửa mục đã duyệt hoặc từ chối: hộp và thông báo nói mục về Đề xuất.
-- Bỏ «Mở hồ sơ» và «Xem trước khi bật…»: app chưa có hai trang đó.
+- Bỏ «Xem trước khi bật…»: app chưa có trang đó. «Mở hồ sơ» mở trang hồ sơ của P-B47, không mở trong khung Tài liệu; kho chỉ đọc thì ⋯ mờ nên không có lệnh này.
 - Số ở khối «Hồ sơ chưa có tên» chỉ hiện sau khi mở; dòng không kèm loại hồ sơ (lệnh không trả).
 - Ô chọn hồ sơ không ghi tên Wiki; hồ sơ vừa chọn chưa có dòng «Wiki ghi…» (lệnh Wiki không trả vai của tên).
 - Báo trùng gồm cả mục Từ chối. Kho chỉ đọc dùng câu chung của `ViewStateNotice`.

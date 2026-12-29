@@ -233,6 +233,8 @@ export function sampleTerms(source: TermSource): Commands {
   }
 
   const listItem = ({ id, title, type, shared }: SampleProfile) => ({
+    scope_id: STORY,
+    story_title: null,
     id,
     title,
     types: [type],
@@ -443,6 +445,7 @@ export function sampleTerms(source: TermSource): Commands {
           shared: shared === true,
           redirected_from: null,
           types: [],
+          other_names: [],
           sections: [],
           suggestions: [],
         };

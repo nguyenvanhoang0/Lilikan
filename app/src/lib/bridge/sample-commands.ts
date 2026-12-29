@@ -5,7 +5,7 @@
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
-import { sampleIdeas } from "./sample-ideas";
+import { sampleIdeas, type SampleUseTarget } from "./sample-ideas";
 import {
   sampleTimelines,
   seedTimelineBook,
@@ -67,6 +67,8 @@ import { reviewPage } from "./sample-review";
 import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
+import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
+import { sampleWiki } from "./sample-wiki";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
@@ -108,15 +110,22 @@ interface SampleDoc {
   blank_history?: boolean;
 }
 
+import type { PubStoryProgressGetRes } from "../types/gen/PubStoryProgressGetRes";
+type PublicationState = Pick<
+  PubStoryProgressGetRes,
+  "records" | "targets" | "readiness" | "untargeted"
+>;
 interface SampleState {
   timelines?: TlTimeline[];
   timelineBook?: TimelineBook;
   termBook?: TermBook;
   goals?: JourGoal[];
   goalPins?: string[];
+  wiki?: WikiProfileGetRes[];
   reviews?: LibReviewItem[];
   milestones?: JourMilestone[];
   pins?: string[];
+  publications?: Record<string, PublicationState>;
   stories: SampleStory[];
   chapters: SampleChapter[];
   // Trống ở bản mẫu đã lưu trước P-B58.
@@ -516,6 +525,23 @@ export function sampleCommands(
       ? seedState(options.empty, options.chapters)
       : (JSON.parse(stored) as SampleState);
 
+  const wiki = sampleWiki(
+    state.wiki,
+    state.stories.map(({ story }) => story),
+    options.empty,
+  );
+  const terms = sampleTerms({
+    book: () =>
+      (state.termBook ??=
+        options.terms === "design" ? designTermBook() : emptyTermBook()),
+    persist,
+    read: libraryRead,
+    hasStory: (id) => state.stories.some(({ story }) => story.story_id === id),
+    enabled: options.terms !== undefined,
+    wikiOff: options.wikiOff === true,
+    readOnly: options.readOnly === true,
+    fail,
+  });
   const images = (state.images ??= seedImages(options.images?.count ?? 0));
 
   // Bìa phải là ảnh có trong kho, như ràng buộc ở lõi.
@@ -701,6 +727,14 @@ export function sampleCommands(
         options.backup?.picker === "cancel" ? null : "D:\\Xuất\\Chương",
       ),
     ) as Promise<string | null>;
+  const publications = (id: string): PublicationState =>
+    ((state.publications ??= {})[id] ??= {
+      records: [],
+      targets: [],
+      readiness: [],
+      untargeted: [],
+    });
+  const allPages = () => Object.values(state.publications ?? {});
   const milestones = (state.milestones ??= []);
   const pins = (state.pins ??= []);
   function milestone(id: string): JourMilestone {
@@ -752,6 +786,35 @@ export function sampleCommands(
     else rows.push(timeline);
     return timeline;
   }
+  // Đích của nơi dùng Ý tưởng: Chương, bản thảo hoặc cảnh của bản mẫu (P-E06).
+  function useTarget(id: string): SampleUseTarget | undefined {
+    const chapter = state.chapters.find((item) => item.chapter_id === id);
+    const doc = state.docs[id];
+    const scene = timelineBook().scenes.find((item) => item.scene_id === id);
+    const home = state.stories.find((item) =>
+      chapter
+        ? item.story.story_id === chapter.story_id
+        : item.context_id === (doc ?? scene)?.context_id,
+    );
+    if (!home || !(chapter ?? doc ?? scene)) return undefined;
+    const archived = (chapter ?? doc ?? scene)?.archived === true;
+    return {
+      target_kind: chapter ? "chapter" : doc ? "doc" : "tl_scene",
+      target_state: archived ? "archived" : "available",
+      target_title: (chapter ?? doc ?? scene)?.title ?? null,
+      chapter_no: chapter?.chapter_no ?? null,
+      story_id: home.story.story_id,
+      story_title: home.story.title,
+      context_id: home.context_id,
+      open_doc_id: archived
+        ? null
+        : chapter
+          ? chapter.doc_id
+          : doc
+            ? (id as DocId)
+            : null,
+    };
+  }
   const settingKey = (key: string) =>
     JSON.stringify([STORAGE_KEY, backup.folder(), key]);
   // C1: móc thử có thể giữ cả hai lượt tới sau khi đổi kho. Chốt đích lúc gửi,
@@ -790,6 +853,7 @@ export function sampleCommands(
       storage,
       SAMPLE_WORKSPACE.library_id,
       () => state.stories.map((s) => s.story),
+      useTarget,
       fail,
     ),
     cfgLocalGet({ key }) {
@@ -912,6 +976,10 @@ export function sampleCommands(
           ),
         };
       }),
+    tlTimelineList: ({ context_id }) =>
+      libraryRead(() => ({
+        timelines: timelines().filter((t) => t.context_id === context_id),
+      })),
     tlTimelineCreate: async ({ op_id, context_id, name }) =>
       once(op_id, () => ({
         timeline: ensureTimeline(op_id, context_id, name),
@@ -943,19 +1011,7 @@ export function sampleCommands(
       readOnly: options.readOnly === true,
       fail,
     }),
-    ...sampleTerms({
-      book: () =>
-        (state.termBook ??=
-          options.terms === "design" ? designTermBook() : emptyTermBook()),
-      persist,
-      read: libraryRead,
-      hasStory: (id) =>
-        state.stories.some(({ story }) => story.story_id === id),
-      enabled: options.terms !== undefined,
-      wikiOff: options.wikiOff === true,
-      readOnly: options.readOnly === true,
-      fail,
-    }),
+    ...terms,
     jourSessionList: ({ from_day, through_day, filter }) =>
       libraryRead(() => ({
         sessions: SAMPLE_WORKSPACE.act_sessions
@@ -1040,6 +1096,114 @@ export function sampleCommands(
       once(op_id, () => {
         const i = pins.indexOf(milestone_id);
         if (i >= 0) pins.splice(i, 1);
+        return {};
+      }),
+    pubStoryProgressGet: ({ context_id }) =>
+      libraryRead(() => {
+        const story = state.stories.find((s) => s.context_id === context_id);
+        if (!story) return fail("notfound.object");
+        const chapters = state.chapters
+          .filter((c) => !c.archived && c.story_id === story.story.story_id)
+          .sort((a, b) => a.sort_key.localeCompare(b.sort_key))
+          .map((c) => {
+            const doc = c.doc_id && state.docs[c.doc_id];
+            return {
+              ...toChapter(c),
+              stage: null,
+              revisions:
+                doc && !doc.blank_history
+                  ? [
+                      {
+                        revision_id: doc.revision_id,
+                        version_no: 1,
+                        pickable: true,
+                      },
+                    ]
+                  : [],
+            };
+          });
+        return {
+          enabled: true,
+          language_tag: "vi",
+          story_title: story.story.title,
+          volumes: story.volumes,
+          chapters,
+          ...structuredClone(publications(context_id)),
+        };
+      }),
+    pubTargetCreate: (req) =>
+      once(req.op_id, () => {
+        const page = publications(findStory(req.story_id).context_id);
+        page.targets.push({
+          target_id: req.op_id,
+          name: req.name,
+          is_default: !page.targets.length,
+        });
+        return { target_id: req.op_id };
+      }),
+    pubRecordAdd: (req) =>
+      once(req.op_id, () => {
+        const page = publications(req.context_id);
+        if (
+          !page.targets.some(
+            (t) => t.is_default && t.target_id === req.target_id,
+          )
+        )
+          return fail("conflict.state");
+        page.records.push({
+          ...req,
+          publication_id: req.op_id,
+          record_kind: "publish",
+          replaces_publication_id: null,
+          revision_id: req.revisions[0]?.revision_id ?? null,
+          local_day: Math.floor(
+            (req.published_utc_ms + req.tz_offset_min * 60000) / 86400000,
+          ),
+        });
+        page.readiness = page.readiness.filter(
+          (r) =>
+            r.chapter_id !== req.chapter_id || r.target_id !== req.target_id,
+        );
+        return { publication_id: req.op_id };
+      }),
+    pubRecordBind: (req) =>
+      once(req.op_id, () => {
+        const item = allPages()
+          .flatMap((p) => p.records)
+          .find((r) => r.publication_id === req.publication_id);
+        if (!item) return fail("notfound.object");
+        item.revision_id = req.revisions[0]?.revision_id ?? null;
+        return {};
+      }),
+    pubReadinessConfirm: (req) =>
+      once(req.op_id, () => {
+        const page = publications(req.context_id);
+        if (
+          !page.targets.some(
+            (t) => t.is_default && t.target_id === req.target_id,
+          )
+        )
+          return fail("conflict.state");
+        page.readiness = page.readiness.filter(
+          (r) => r.chapter_id !== req.chapter_id,
+        );
+        page.readiness.push({ ...req, progress_id: req.op_id });
+        return { progress_id: req.op_id };
+      }),
+    pubReadinessRevoke: (req) =>
+      once(req.op_id, () => {
+        for (const page of allPages())
+          page.readiness = page.readiness.filter(
+            (r) => r.progress_id !== req.progress_id,
+          );
+        return {};
+      }),
+    libProgressRevoke: (req) =>
+      once(req.op_id, () => {
+        for (const page of allPages())
+          page.untargeted = page.untargeted.filter(
+            (r) => r.progress_id !== req.progress_id,
+          );
         return {};
       }),
     vaultLastGet: () =>
@@ -1432,7 +1596,8 @@ export function sampleCommands(
             left.doc_id.localeCompare(right.doc_id),
         );
         const offset = req.offset ?? 0;
-        const end = req.limit === null ? undefined : offset + req.limit;
+        // Trống thì một trang theo thiết lập, như lõi (P-E06).
+        const end = offset + (req.limit ?? DEFAULT_SHELF_PAGE_SIZE);
         return { drafts: drafts.slice(offset, end), total: drafts.length };
       }),
     // Dời khỏi Thư viện: Doc giữ ID, chữ và điểm Viết tiếp, chỉ đổi ngữ cảnh và chỗ chứa.
@@ -1636,6 +1801,17 @@ export function sampleCommands(
     // Bản mẫu không có nhật ký: nhận dấu rồi bỏ (P-B14).
     cfgActivityMark: (req) => once(req.op_id, () => ({ accepted: true })),
     // Bản mẫu trả cấu hình hiệu lực theo mặc định `mix` của danh mục (P-C26).
+    // Khi xem Thuật ngữ bản dịch thì hồ sơ lấy cùng một bộ với bảng thuật ngữ (P-E12).
+    wikiProfileList: (req) =>
+      options.terms
+        ? terms.wikiProfileList(req)
+        : libraryRead(() => wiki.list(req)),
+    wikiProfileGet: (req) =>
+      options.terms
+        ? terms.wikiProfileGet(req)
+        : libraryRead(
+            () => wiki.get(req.profile_id) ?? fail("notfound.object"),
+          ),
     cfgScopeGet: (req) =>
       libraryRead(() => {
         if (req.target.kind === "library") {
@@ -1653,6 +1829,7 @@ export function sampleCommands(
         const enabled = new Set([
           "jour.goal",
           "lib.core",
+          "lib.pub",
           "ed.core",
           "ver.core",
           "search.all",

@@ -540,6 +540,24 @@ test("the profile box reads one page, finds by name and drops shared ones", asyn
   expect((await calls(page, "trTermSave"))[0].profile_id).toBe(`${PROFILE}65`);
 });
 
+test("a linked profile opens on its page and back returns here", async ({
+  page,
+}) => {
+  await open(page);
+  // Ông Sáu giữ ID đã gộp: mở hồ sơ hiện hành, không mở ID cũ.
+  await menu(page, "Ông Sáu", "Mở hồ sơ Ông Sáu");
+  await expect(page).toHaveURL(new RegExp(`wiki-profile\\?id=${PROFILE}22$`));
+  await page.goBack();
+  await expect(row(page, "Ông Sáu")).toBeVisible();
+  await row(page, "ghe").hover();
+  await button(page, "Lệnh của thuật ngữ ghe").click();
+  await expect(page.getByRole("menuitem")).toHaveText([
+    "Sửa…",
+    "Từ chối",
+    "Gắn hồ sơ…",
+  ]);
+});
+
 test("unlinking a profile can be undone", async ({ page }) => {
   await open(page);
   await menu(page, "Bến Gió", "Bỏ gắn hồ sơ");

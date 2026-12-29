@@ -44,6 +44,8 @@
     readOnly: boolean;
     initialQuery?: string;
     onback: () => void;
+    // Mở trang hồ sơ Wiki; bản mẫu không có trang đó nên không có lệnh «Mở hồ sơ».
+    onopenprofile?: (profileId: string) => void;
     // Lõi báo tính năng đã tắt: bỏ kết quả đã nhớ để trang Truyện ẩn lối vào.
     onoff?: () => void;
   }
@@ -54,6 +56,7 @@
     readOnly,
     initialQuery = "",
     onback,
+    onopenprofile,
     onoff,
   }: Props = $props();
 
@@ -509,6 +512,7 @@
           {rows}
           {pair}
           {writable}
+          {onopenprofile}
           wikiOff={view.wiki_off}
           viewKey={`${pairKey(pair)}/${status}/${query}`}
           onstatus={(row: TrTermRow, next: TrTermStatus) =>

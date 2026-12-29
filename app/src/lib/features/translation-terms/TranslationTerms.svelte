@@ -26,6 +26,12 @@
       {story}
       {onback}
       readOnly={app.readOnly()}
+      onopenprofile={(id: string) =>
+        app.navigate({
+          page: "feature",
+          id: "wiki-profile",
+          params: new URLSearchParams({ id }),
+        })}
       onoff={() => app.features.invalidate({ kind: "story", id: story })}
     />
   {:else}

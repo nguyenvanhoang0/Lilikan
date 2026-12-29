@@ -23,6 +23,7 @@
     onstatus: (row: TrTermRow, status: TrTermStatus) => void;
     onedit: (row: TrTermRow, pickProfile: boolean) => void;
     onunlink: (row: TrTermRow) => void;
+    onopenprofile?: (profileId: string) => void;
   }
 
   let {
@@ -34,6 +35,7 @@
     onstatus,
     onedit,
     onunlink,
+    onopenprofile,
   }: Props = $props();
 
   let limit = $derived.by(() => {
@@ -68,6 +70,14 @@
           ? { id: "link", label: t("translation_terms.row.link") }
           : { id: "unlink", label: t("translation_terms.row.unlink") },
       );
+    if (!wikiOff && row.profile && onopenprofile)
+      items.push({
+        id: "open",
+        label: t("translation_terms.row.open_profile", {
+          name: row.profile.title,
+        }),
+        separatorBefore: true,
+      });
     return items;
   }
 
@@ -76,6 +86,8 @@
     if (command === "edit") onedit(row, false);
     else if (command === "link") onedit(row, true);
     else if (command === "unlink") onunlink(row);
+    else if (command === "open" && row.profile)
+      onopenprofile?.(row.profile.profile_id);
     else if (command === "reject") onstatus(row, "rejected");
   }
 

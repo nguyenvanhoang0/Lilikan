@@ -21,7 +21,7 @@ use crate::{
 };
 
 /// Số migration mới nhất của `m02_wiki`; phiếu thêm migration tăng ở đây.
-const LATEST: i64 = 4;
+const LATEST: i64 = 5;
 
 fn wiki_sequence(conn: &Connection) -> i64 {
     conn.query_row(
@@ -340,4 +340,52 @@ fn keeps_existing_adoptions_as_whole_ideas() {
             .exists([])
             .unwrap()
     );
+}
+
+#[test]
+fn section_bodies_start_empty_and_keep_every_section_row() {
+    // Nghiệm thu P-K07 ca 9.
+    let directory = TestDirectory::new();
+    drop(open_with_workspace_migrations_through(&directory.0, "m02_wiki", 3).unwrap());
+    let conn = directory.workspace();
+    conn.execute_batch(SAMPLE).unwrap();
+    // Bỏ khả năng N4 để kho mẫu nâng cấp được ở chế độ ghi.
+    conn.execute(
+        "DELETE FROM vault_capabilities WHERE capability_key = 'n4.route_merge'",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO wiki_sections
+             (profile_id, section_code, position, collapsed, name, parent_section_code, hidden)
+         VALUES (?1, 'overview', 3, 1, NULL, NULL, 0), (?1, 'u_1', 0, 1, 'Bí mật', 'overview', 1),
+                (?1, 'personality', 4, 0, NULL, NULL, 1)",
+        [HANH.as_bytes()],
+    )
+    .unwrap();
+    let rows = |conn: &Connection| -> Vec<Vec<Value>> {
+        conn.prepare(
+            "SELECT rowid, profile_id, section_code, position, collapsed, name,
+                    parent_section_code, hidden
+             FROM wiki_sections ORDER BY rowid",
+        )
+        .unwrap()
+        .query_map([], |row| (0..8).map(|index| row.get(index)).collect())
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+    };
+    let before = rows(&conn);
+    assert_eq!(before.len(), 3);
+    drop(conn);
+    drop(directory.open());
+    let conn = directory.workspace();
+    assert_eq!(wiki_sequence(&conn), LATEST);
+    assert_eq!(rows(&conn), before);
+    let written: i64 = conn
+        .query_row("SELECT count(body_doc_id) FROM wiki_sections", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert_eq!(written, 0);
 }

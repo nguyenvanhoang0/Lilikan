@@ -103,6 +103,8 @@ for (const cancelFirst of [true, false]) {
           requestAnimationFrame(() => resolve(window.startupVaultIpc)),
         ),
     );
+    // Tab Wiki đứng trước nên phải chọn Ý tưởng thì màn đó mới đọc.
+    await library.getByRole("tab", { name: "Ý tưởng", exact: true }).click();
     await expect
       .poll(() => page.evaluate(() => window.ideaScopeReads))
       .toEqual([0]);

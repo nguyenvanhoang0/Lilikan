@@ -17,6 +17,10 @@ export interface IdeaUse {
   readonly target_label: string;
   readonly target_presence: TargetPresence;
   readonly use_code: UseCode;
+  // Có chỗ để mở. Đích ở Lưu trữ, đã mất hoặc chưa có màn thì không hiện nút mở.
+  readonly openable: boolean;
+  // Tên Truyện chứa đích, chỉ khi khác nơi chứa ý.
+  readonly place?: string;
 }
 
 export interface Idea extends Readonly<

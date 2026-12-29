@@ -130,6 +130,14 @@ pub(super) fn context_scope(db: &Connection, context: Uuid) -> Result<(Uuid, boo
     )?)
 }
 
+pub(super) fn is_library_scope(db: &Connection, scope: Uuid) -> Result<bool, AppError> {
+    Ok(db.query_row(
+        "SELECT EXISTS (SELECT 1 FROM scopes WHERE scope_id = ?1 AND scope_kind = 'library')",
+        [scope.as_bytes()],
+        |row| row.get(0),
+    )?)
+}
+
 pub(super) fn includes_target(
     db: &Connection,
     selection: &PackageSelection,
