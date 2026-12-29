@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bộ thử của adapter và app; không đổi hành vi app.
 - **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-C33](P-C33-ca-thu-con-thieu-sau-khi-gop.md) theo mô phỏng [#1121](https://github.com/nguyenvanhoang0/Lilikan/pull/1121), báo cáo đó đã xét các dòng dưới đây. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 10: hàng 2 đã có trên `main`, bỏ.
 
-- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042); **Mở khóa** —
 
 ## Mục lục đọc
