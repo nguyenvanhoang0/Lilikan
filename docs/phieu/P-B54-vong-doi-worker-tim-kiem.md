@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** [P-B29](P-B29-noi-man-tim-lenh-that.md) (#397), đường đóng phiên trong `src-tauri/src/state.rs`, [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md), nhóm ca b17, b33 (P-B52).
 - **Bản sửa của** [P-B29](P-B29-noi-man-tim-lenh-that.md). Tách theo Dừng vá vòng 3 của #397 (19/12 16:14): worker mới do phiên giữ, khi đóng thì hủy, đóng kênh đánh thức và chờ luồng có thể giữ `Vault`, tức là đổi đường đóng phiên; quy tắc tạm `duyet-pr.md` §1 không áp được. Chủ dự án đồng ý 19/12 16:29. Sửa 19/12 theo báo cáo định kì 14:30–16:30 (#409), chủ dự án đồng ý 20:38. Sửa 20/12 theo mô phỏng [#443](https://github.com/nguyenvanhoang0/Lilikan/pull/443), chủ dự án đồng ý 08:46. Sửa 20/12 theo báo cáo định kì 09:30–16:30 (#409), chủ dự án đồng ý 19:26.
 
-- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** nguyenvanhoang0
-- **Cần có trước** — ([P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md) gộp 20/12 #466, [P-B29](P-B29-noi-man-tim-lenh-that.md) gộp 20/12 #397); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 2 (2d) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** nguyenvanhoang0
+- **Cần có trước** — ([P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md) gộp 20/12 #466, [P-B29](P-B29-noi-man-tim-lenh-that.md) gộp 20/12 #397); **Mở khóa** [P-C38](P-C38-dong-app-dung-luc-ghi-chi-muc.md)
 
 ## Mục lục đọc
 
@@ -74,13 +74,15 @@ MHT-02, MHT-05.
 - [x] TL chọn cách rút ngắn chặng ghi lô khi hủy: [quyết định 29/12 19:55](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8185708904)
 - [x] Kiểm cờ hủy giữa các đích ở ba vòng lặp của N5, hai ca đỏ trước
 - [x] Đo lại, kèm cỡ lô 200, 100 và 50: sáu trên bảy tình huống đạt, đóng giữa lô 200 Chương **chưa đạt** vì chặng commit
-- [ ] TL quyết chặng commit Index
+- [x] TL quyết chặng commit Index ([29/12 21:55](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8189319225)): chấp nhận số đo, giữ cỡ lô 200, chặng commit tách sang [P-C38](P-C38-dong-app-dung-luc-ghi-chi-muc.md)
+- [x] Lấy `main` tại `40cabab0` (đã có #380 qua đợt #1238, và đợt #1263), chạy lại bộ kiểm
 
 ## Nghiệm thu
 
 - [x] Ca 6 đạt trên 30 cặp sau #974. Giữ kết quả 30 cặp đầu tại bình luận PR.
 - [x] Ca 7 hủy ngay, rollback, con trỏ đứng yên, không commit sau khi đóng, chờ nhả kho và mở lại ngay.
 
+- [x] Đo đóng kho ở `release`: sáu trên bảy tình huống dưới 500 ms p95. Đóng giữa lô 200 Chương: 545 ms, phần còn lại ở P-C38.
 - [ ] Các ca trong Bảng ca đạt, gồm 7b. Riêng ca 7 chuyển phép so 900 ms sang P-A77 ca 9. Giữ hạn b33 và mốc chẩn đoán 500 ms.
 - [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -90,10 +92,11 @@ Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi
 
 ## Bàn giao
 
-- **Đã đọc** 5/5 mục bước tiếp tục, 3/3 phiếu, 1/1 Rust, mọi quyết định trên #484 đến [TL 29/12 19:55](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8185708904). Mở thêm `n5_search/projectors.rs`, `rebuild.rs` vì là chỗ sửa.
-- **Đã xong** Phiên đăng ký nguồn một lần, nhận báo commit Workspace có đổi dữ liệu kể cả từ bản sao Vault. Đóng phiên hủy ngay, chờ worker nhả kho; ca 7 giữ rollback, con trỏ và mở lại ngay. Phép so 900 ms ở P-A77 ca 9. Lượt này: worker dừng ngay sau đích đang làm, ở cả lô tăng dần lẫn lần dựng đầu tiên. Bộ thử `tests/cancel_targets.rs`, đỏ trên mã cũ (làm hết ba đích sau khi hủy). Đã lấy `main` tại `6aaadf74`.
-- **Kiểm** (Linux) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm, bộ lõi và Tauri đạt. Ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt bằng người dùng thường.
-- **Đo lại** [lượt 52531680985](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/52531680985), Windows, 40 lần mỗi tình huống đóng giữa chừng. p95 worker nhả kho ở `release`: giữa lần dựng đầu 296 ms (trước 728), đạt; giữa lô 200 Chương **545 ms** (trước 575), **vượt 500**. Cỡ lô 100 và 50 không đỡ: 634 và 646 ms. Cả 15 lần từ 500 ms đều đóng trúng lệnh commit Index. Cấu hình thử: 447 và 304 ms, dưới 2.000. Năm tình huống còn lại tối đa 18 ms ở `release`.
-- **Còn mở** PR giữ nháp chờ TL trả lời. Sau đó chờ #380 vào `main`, lấy `main`, chạy CI chính thức, xin duyệt. Nhánh `do/P-B54-mo-dong-kho` giữ phép đo. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
-- **Tiêu hao** 9 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
-- **Câu hỏi cho TL** Chặng commit Index còn làm p95 vượt mốc 45 ms ở một tình huống: chấp nhận và tách phiếu riêng cho commit, hay giữ P-B54 tới khi sửa xong? Đề xuất: chấp nhận, giữ cỡ lô 200.
+- **Đã đọc** 5/5 mục bước tiếp tục, 3/3 phiếu, mọi quyết định trên #484 đến [TL 29/12 21:55](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8189319225).
+- **Đã xong** Phiên đăng ký nguồn một lần, nhận báo commit Workspace có đổi dữ liệu kể cả từ bản sao Vault. Đóng phiên hủy ngay, chờ worker nhả kho; ca 7 giữ rollback, con trỏ và mở lại ngay. Phép so 900 ms ở P-A77 ca 9. Worker dừng ngay sau đích đang làm, ở cả lô tăng dần lẫn lần dựng đầu tiên (`tests/cancel_targets.rs`, đỏ trên mã cũ). Lượt này chỉ lấy `main` tại `40cabab0` và sửa phiếu, không đổi mã.
+- **Kiểm** (Linux) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm check, lint, format:check, bộ lõi và Tauri đạt. Ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt bằng người dùng thường.
+- **Đo đóng kho** [lượt 52531680985](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/52531680985), Windows, `release`, p95 worker nhả kho: giữa lần dựng đầu 296 ms; giữa lô 200 Chương **545 ms**, vượt 500 vì lệnh commit Index, TL chấp nhận và tách sang P-C38; năm tình huống còn lại tối đa 18 ms. Giữ cỡ lô 200. Không đo lại sau khi lấy `main`, vì `main` không đổi `n5_search`, `src-tauri/src/search/`, `state.rs`.
+- **Còn mở** CI chính thức ở commit cuối. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm). Nhánh `do/P-B54-mo-dong-kho` giữ phép đo cho P-C38.
+- **Lưu ý người duyệt** Phiếu sửa đường đóng phiên trong `state.rs`, nên CI Tauri Windows đỏ ở nhóm b17, b33 không được dùng quy tắc tạm.
+- **Tiêu hao** 10 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho TL** Không có.
