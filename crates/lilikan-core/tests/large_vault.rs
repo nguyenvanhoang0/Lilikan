@@ -4,6 +4,7 @@
 //!
 //! ```sh
 //! cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture medium
+//! cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture automatic_library
 //! ```
 //!
 //! `large` khớp cả hai biến thể cỡ lớn. Kho nằm trong thư mục tạm; đổi ổ bằng `TMPDIR`
@@ -117,6 +118,9 @@ fn tiny_vault_matches_counts_and_runs_every_measurement() {
     assert_eq!(audit, written(&TINY));
     // Bốn truy vấn đo hai kiểu, cộng bốn tổng mọi Truyện và tám phép còn lại.
     assert_eq!(groups.as_slice().len(), 20);
+    // P-A92: gói tự động, lưu khi đang chụp, hủy.
+    let automatic = measure::automatic_library(&large, 2, &[Duration::ZERO]);
+    assert_eq!(automatic.as_slice().len(), 3);
     let [common, rare, unaccented, absent] = large.stories[0].expected[..] else {
         panic!("one tally per query");
     };
@@ -250,6 +254,19 @@ fn small() {
 #[ignore = "measurement, run with --release"]
 fn medium() {
     measure(&Size::MEDIUM);
+}
+
+/// Phép đo của P-A92, khoảng hai phút sau khi dựng xong kho. Tên không chứa `medium` để không chạy kèm.
+#[test]
+#[ignore = "measurement, run with --release"]
+fn automatic_library_two_million_words() {
+    let _alone = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let large = build(&Size::MEDIUM);
+    let runs = usize::try_from(setting("hieu_nang", "mau_p95")).unwrap();
+    let cancel_after = [0.1, 1.0, 3.0, 6.0, 9.0, 12.0, 15.0].map(Duration::from_secs_f64);
+    let groups = measure::automatic_library(&large, runs, &cancel_after);
+    let machine = Machine::read(large.folder());
+    report::print(&Size::MEDIUM, &large.audit(), groups.as_slice(), &machine);
 }
 
 #[test]
