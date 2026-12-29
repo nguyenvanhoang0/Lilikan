@@ -111,7 +111,7 @@ test("B59-1 a new vault takes one click from the Library to the first word", asy
   await expect(heading(page)).toHaveText("Chiều nay nước lên…");
   const color = (locator) =>
     locator.evaluate((element) => getComputedStyle(element).color);
-  const muted = await color(page.getByRole("status"));
+  const muted = await color(page.locator("[data-status-bar]"));
   expect(await color(heading(page).getByRole("button"))).toBe(muted);
   await heading(page).getByRole("button").click();
   const field = page.getByRole("textbox", { name: /^Đổi tên / });
@@ -350,7 +350,7 @@ test("B59-5 relaunching returns to the draft and its paragraph", async ({
   await page.keyboard.type("Đoạn một");
   await page.keyboard.press("Enter");
   await page.keyboard.type("Đoạn hai");
-  await expect(page.getByRole("status")).toHaveText("Đã lưu");
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
   await expect
     .poll(async () => (await state(page)).space_point?.caret?.offset)
     .toBe("Đoạn hai".length);
@@ -522,7 +522,7 @@ test("B59-8 a failed leave keeps the way back", async ({ page }) => {
   await back(page).click();
   await expect(page.getByText(messages["loi.db.disk_full"])).toBeVisible();
   await page.keyboard.type("!");
-  await expect(page.getByRole("status")).toHaveText("Đã lưu");
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
   await page.reload();
   await expect(back(page)).toHaveText("← Quyển");
 });

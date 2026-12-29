@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 5 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-E24](P-E24-man-wiki-x-timeline.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** —
+- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E24](P-E24-man-wiki-x-timeline.md) đã gộp #1140); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E24-man-wiki-x-timeline.md` | dòng 34–73 | 34–73 | 1.048 |
+| 1 | `docs/phieu/P-E24-man-wiki-x-timeline.md` | dòng 34–73 | 34–73 | 1.044 |
 | 2 | `docs/thiet-ke/van-ban/A5-Wiki-x-Timeline.md` | dòng 114–140 | 114–140 | 352 |
 
 ## Mục tiêu

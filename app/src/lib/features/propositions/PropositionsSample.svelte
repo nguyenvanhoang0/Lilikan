@@ -1,12 +1,19 @@
 <!-- Nối tab Mệnh đề với sổ mẫu (phiếu P-E21), xem ở `#/p/propositions`. Tham số: `?proposition=<id>` mở thẳng một mệnh
-     đề, `?case=no_timeline` ghi cột theo Chương, `?state=` chọn tình huống. -->
+     đề, `?case=no_timeline` ghi cột theo Chương, `?case=closing` thêm các mệnh đề mẫu của điểm kết thúc (P-E50),
+     `?state=` chọn tình huống. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast } from "../../shell/toast";
   import { viewState } from "../../shell/view-state";
-  import { placeLabel } from "./labels";
-  import type { PropositionFields, TurnFields } from "./propositions";
+  import { closingPlaceLabel, placeLabel } from "./labels";
+  import type {
+    ClosingKind,
+    ClosingOptions,
+    ClosingPlace,
+    PropositionFields,
+    TurnFields,
+  } from "./propositions";
   import PropositionsTab from "./PropositionsTab.svelte";
   import { OPEN_SCENE, sampleStore } from "./sample";
 
@@ -14,8 +21,10 @@
 
   const situation = $derived(viewState(params));
   const byChapter = $derived(params.get("case") === "no_timeline");
-  const store = $derived(sampleStore(situation));
-  const board = $derived(store.board());
+  const store = $derived(
+    sampleStore(situation, params.get("case") === "closing"),
+  );
+  const board = $derived(store.board(byChapter));
 
   function undoable(message: string, undo: () => void): void {
     showToast({
@@ -71,6 +80,16 @@
       store.setFinal(id, answerId),
     );
   }
+
+  function close(id: string, closingAt: ClosingPlace, kind: ClosingKind): void {
+    undoable(
+      t("propositions.toast.closed", {
+        place: closingPlaceLabel(board, closingAt, byChapter),
+        kind: t(`propositions.closing.kind.${kind}`),
+      }),
+      store.close(id, closingAt, kind),
+    );
+  }
 </script>
 
 {#key params.toString()}
@@ -86,5 +105,15 @@
     onswitchturn={(id: string, turnId: string, on: boolean) =>
       store.setTurnHidden(id, turnId, !on)}
     onsetfinal={setFinal}
+    suggestClosing={(
+      id: string,
+      closingAt: ClosingPlace,
+      options: ClosingOptions,
+    ) => store.suggestClosing(id, closingAt, options)}
+    onclose={close}
+    onreopen={(id: string) =>
+      undoable(t("propositions.toast.reopened"), store.reopen(id))}
+    onkeepclosed={(id: string) =>
+      undoable(t("propositions.toast.kept"), store.keepClosed(id))}
   />
 {/key}

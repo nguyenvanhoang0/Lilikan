@@ -1,5 +1,5 @@
-<!-- Một mệnh đề đang mở (phiếu P-E21; `.md-card` của A8): đáp án cuối, bảng người × lượt, lịch sử của một người và các
-     lượt. -->
+<!-- Một mệnh đề đang mở (phiếu P-E21; `.md-card` của A8): đáp án cuối, bảng người × lượt, lịch sử của một người, các
+     lượt và điểm kết thúc. -->
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
@@ -8,13 +8,19 @@
   import { usesDropdown } from "../../ui/overlay/choice";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import AnswerBoard from "./AnswerBoard.svelte";
+  import ClosingPanel from "./ClosingPanel.svelte";
   import HistoryPanel from "./HistoryPanel.svelte";
   import { answerText, personName, placeLabel } from "./labels";
   import {
     columnsOf,
     historyOf,
+    isCounted,
     lastReady,
     type Board,
+    type ClosingKind,
+    type ClosingOptions,
+    type ClosingPlace,
+    type ClosingSuggestion,
     type PropositionView,
     type TurnFields,
   } from "./propositions";
@@ -32,6 +38,13 @@
     onremoveturn: (turnId: string) => void;
     onswitchturn: (turnId: string, on: boolean) => void;
     onsetfinal: (answerId: string, answer: string) => void;
+    suggestClosing: (
+      place: ClosingPlace,
+      options: ClosingOptions,
+    ) => ClosingSuggestion | null;
+    onclose: (place: ClosingPlace, kind: ClosingKind) => void;
+    onreopen: () => void;
+    onkeepclosed: () => void;
   }
 
   let {
@@ -44,6 +57,10 @@
     onremoveturn,
     onswitchturn,
     onsetfinal,
+    suggestClosing,
+    onclose,
+    onreopen,
+    onkeepclosed,
   }: Props = $props();
 
   let root = $state<HTMLElement>();
@@ -57,7 +74,7 @@
 
   const columns = $derived(columnsOf(proposition, board.scenes));
   const current = $derived(
-    columns.find(({ key, state }) => key === picked && state !== "off") ??
+    columns.find((column) => column.key === picked && isCounted(column)) ??
       lastReady(columns),
   );
   const finals = $derived(proposition.answers.filter((item) => item.is_final));
@@ -279,6 +296,18 @@
       {/snippet}
     </TurnList>
   </div>
+
+  <ClosingPanel
+    {board}
+    {proposition}
+    {byChapter}
+    {writable}
+    currentSceneId={current?.scene?.scene_id ?? proposition.start_scene_id}
+    suggest={suggestClosing}
+    {onclose}
+    {onreopen}
+    onkeep={onkeepclosed}
+  />
 </article>
 
 {#if dialogKey > 0}

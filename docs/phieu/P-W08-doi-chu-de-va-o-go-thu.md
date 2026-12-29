@@ -16,7 +16,7 @@
 | 1 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
 | 2 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
 | 3 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
-| 4 | `app/src/lib/ui/token/tokens.css` | dòng 82–257 | 82–257 | 479 |
+| 4 | `app/src/lib/ui/token/tokens.css` | dòng 97–272 | 97–272 | 479 |
 
 ## Mục tiêu
 

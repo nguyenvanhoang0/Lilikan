@@ -19,6 +19,7 @@
   import {
     columnGroups,
     historyOf,
+    isCounted,
     type Board,
     type Cell,
     type Column,
@@ -62,9 +63,9 @@
   const groups = $derived(columnGroups(columns, byChapter));
   const numbers = $derived(new Map(columns.map(({ key }, no) => [key, no])));
   const current = $derived(columns.find(({ key }) => key === currentKey));
-  const selectable = $derived(columns.filter(({ state }) => state !== "off"));
+  const selectable = $derived(columns.filter(isCounted));
 
-  // Chưa có lượt nào: ai cũng chưa rõ (P-M67 Bất biến 4).
+  // Chưa có lượt nào được tính: ai cũng chưa rõ (P-M67 Bất biến 4).
   const START: Cell = {
     verdict: "unknown",
     held: "unknown",
@@ -74,7 +75,7 @@
   };
 
   function nowCell(index: number): Cell | undefined {
-    return columns.length === 0 ? START : current?.step?.cells[index];
+    return current ? current.step?.cells[index] : START;
   }
 
   // Chỗ câu trả lời đang xem bắt đầu có.
@@ -217,6 +218,7 @@
               class="turn"
               class:current={column.key === currentKey}
               class:off={column.state === "off"}
+              class:after={column.state === "after"}
               scope="col"
             >
               <button
@@ -229,7 +231,7 @@
                 aria-pressed={column.key === currentKey}
                 title={name(column)}
                 tabindex={column.key === currentKey ? 0 : -1}
-                disabled={column.state === "off"}
+                disabled={!isCounted(column)}
                 onclick={(event) => {
                   if (!afterDrag(event)) onpickcolumn(column.key);
                 }}
@@ -278,6 +280,7 @@
             <td
               class:current={column.key === currentKey}
               class:off={column.state === "off"}
+              class:after={column.state === "after"}
               class:hit={column.key === marked?.key && index === marked.person}
               data-cell={column.key}
               data-tone={cell ? verdictTone(cell) : "none"}
@@ -491,6 +494,13 @@
 
   td.current {
     background: var(--color-selected);
+  }
+
+  /* Lượt sau điểm kết thúc: nền phẳng, khác vạch chéo của lượt đang tắt. */
+  .after,
+  .after button {
+    background: var(--color-chrome);
+    color: var(--color-text-muted);
   }
 
   .off {

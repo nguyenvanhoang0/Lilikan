@@ -31,12 +31,18 @@
     readOnly?: boolean;
     ontoggle: (id: StatusItemId) => void;
     onitem: (id: StatusItemId | "save") => void;
+    // Mục có trong menu chọn; mục khác không hiện trên thanh.
+    offered?: readonly StatusItemId[];
+    // Mục bấm được; mục khác chỉ là chữ, để không có nút không làm gì.
+    actions?: readonly (StatusItemId | "save")[];
     onretry: () => void;
     // Mở Cài đặt › Dữ liệu.
     onbackup: () => void;
     // Thanh vừa biến mất khi đang giữ focus: nơi dùng đưa focus về vùng viết.
     onleave: () => void;
   }
+
+  const ACTIONS = [...STATUS_ITEMS, "save"] as const;
 
   let {
     save,
@@ -49,6 +55,8 @@
     readOnly = false,
     ontoggle,
     onitem,
+    offered = STATUS_ITEMS,
+    actions = ACTIONS,
     onretry,
     onbackup,
     onleave,
@@ -62,7 +70,11 @@
   let shown = $state<number>(STATUS_ITEMS.length);
 
   const visible = $derived(!hidden || save === "error" || backupError);
-  const items = $derived(visibleItems(enabled, values, backupError));
+  const items = $derived(
+    visibleItems(enabled, values, backupError).filter((id) =>
+      offered.includes(id),
+    ),
+  );
   const overflow = $derived(items.slice(shown));
   const saveText = $derived(
     save === "saved" && values.writing && savedAt !== undefined
@@ -74,6 +86,12 @@
     const { key, params } = itemText(id, values);
     return t(key, params);
   };
+
+  // Chú giải của Phiên bản nói về việc khi bấm; mục không bấm được thì chỉ nêu tên.
+  const tip = (id: StatusItemId): string =>
+    id === "version" && !actions.includes(id)
+      ? t("resume.status.name.version")
+      : t(`resume.status.tip.${id}`);
 
   // Mục đã vào ⋯ vẫn nằm trong thanh (ẩn, không chiếm chỗ) nên đo được bề rộng thật của nó: nới chỗ chứa thì
   // mục trở lại đúng ngưỡng, không nhảy qua lại.
@@ -175,7 +193,7 @@
           tip={t("resume.status.tip.save")}
           tone={save === "saved" ? "ok" : "warn"}
           dot
-          onclick={() => onitem("save")}
+          onclick={actions.includes("save") ? () => onitem("save") : undefined}
         />
       {/if}
     </div>
@@ -183,14 +201,14 @@
       <div
         class="item"
         class:out={index >= shown}
-        class:end={id === "backup"}
+        class:end={id === "last_backup"}
         data-status-item={id}
       >
         <StatusItem
           text={text(id)}
-          tip={t(`resume.status.tip.${id}`)}
-          tone={id === "review" ? "warn" : "plain"}
-          onclick={() => onitem(id)}
+          tip={tip(id)}
+          tone={id === "review_queue" ? "warn" : "plain"}
+          onclick={actions.includes(id) ? () => onitem(id) : undefined}
         />
       </div>
     {/each}
@@ -214,7 +232,7 @@
         <div data-status-backup-error>
           <StatusItem
             text={t("resume.status.backup_error")}
-            tip={t("resume.status.tip.backup")}
+            tip={t("resume.status.tip.last_backup")}
             tone="error"
             dot
             onclick={onbackup}
@@ -224,10 +242,11 @@
       <div class="menu">
         <MenuButton
           label={t("resume.status.choose")}
-          items={STATUS_ITEMS.map((id) => ({
+          items={offered.map((id) => ({
             id,
             label: t(`resume.status.name.${id}`),
             checked: enabled.has(id),
+            disabled: readOnly,
           }))}
           onselect={(id: string) => ontoggle(id as StatusItemId)}
         >

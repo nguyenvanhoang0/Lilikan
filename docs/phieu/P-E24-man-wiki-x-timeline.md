@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Wiki × Timeline; phiếu nối lệnh 9-7 về sau.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1046](https://github.com/nguyenvanhoang0/Lilikan/pull/1046). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phần hình của hàng 9-7, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), tách khỏi phần lệnh vì phần lệnh còn chờ [P-M85](P-M85-codec-goi-du-kien-theo-moc.md). Vòng 2 [#1055](https://github.com/nguyenvanhoang0/Lilikan/pull/1055).
 
-- **Làn** B · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1055 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1055 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-M59](P-M59-hop-dong-doc-moc-v1.md) đã gộp); **Mở khóa** 9-7 (lệnh và nối màn, dự kiến)
 
 ## Mục lục đọc
@@ -78,10 +78,13 @@ Mở Wiki × Timeline của «Mùa gió chướng», tác giả thấy Ông Sáu
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
 - [x] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR, không commit; Bàn giao có mục «Chỗ lệch bản sao».
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1140 đã duyệt Đạt).
   Bàn giao đã có «Chỗ lệch bản sao». Ảnh đã chụp và xem ở hai chủ đề, nhưng phiên này chỉ có REST nên không đính tệp ảnh vào PR được.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1140 đã duyệt Đạt.
   Các lệnh ở máy đạt; CI xem trên PR.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -112,3 +115,5 @@ Lệnh thật; các phần của A5 nêu ở Thiết kế; sửa hồ sơ Wiki.
 
 1. Biên cuối không thuộc khoảng, nên hộp ghi «Hiệu lực đến: Trước Chương N» và khung ghi «đến trước Chương N». Giữ cách nói này?
 2. Đã có nhiều bản ghi bắt đầu ở cùng Chương thì «Ghi từ Chương này» báo dưới ô và không ghi, như `record_from` của lõi. Câu báo do người làm đặt.
+
+**Đóng phiếu (TL, 29/12):** PR #1140 đã gộp vào `main` qua PR ghép #1177. TL trả lời: giữ «Trước Chương N», và báo dưới ô khi đã có bản ghi cùng Chương.

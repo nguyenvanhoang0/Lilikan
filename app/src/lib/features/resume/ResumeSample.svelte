@@ -265,7 +265,8 @@
         ontoggle={toggleStatusItem}
         onitem={(id) => showToast({ message: t(`resume.status.tip.${id}`) })}
         onretry={() => book.retry()}
-        onbackup={() => showToast({ message: t("resume.status.tip.backup") })}
+        onbackup={() =>
+          showToast({ message: t("resume.status.tip.last_backup") })}
         onleave={leaveBar}
       />
     </div>

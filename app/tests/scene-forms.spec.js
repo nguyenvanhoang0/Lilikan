@@ -293,7 +293,7 @@ test.describe("scene from text", () => {
     await expect(editor(page)).toContainText("Sửa. ");
   });
 
-  for (const view of [PAGE, "scene-panel"]) {
+  for (const view of [PAGE, "scene-panel-sample"]) {
     test(`focus stays in the column of ${view} when a button goes away`, async ({
       page,
     }) => {
@@ -348,7 +348,7 @@ test.describe("situations", () => {
     await expect(page.getByText(NO_CHAPTER)).toHaveCount(2);
     await button(panel(page), "Cảnh dự kiến").click();
     await expect(sceneTitles(page)).toHaveText(["Cảnh dự kiến 1"]);
-    await open(page, "scene-panel", "state=first");
+    await open(page, "scene-panel-sample", "state=first");
     await expect(panel(page)).toContainText(NO_CHAPTER);
   });
 
@@ -397,10 +397,16 @@ test.describe("situations", () => {
     ).toBeVisible();
   });
 
-  test("off hides every Timeline command", async ({ page }) => {
+  // Cột vẫn cho xem cảnh đã có, chỉ mờ lệnh ghi (P-B48).
+  test("off dims every Timeline command and keeps the scenes", async ({
+    page,
+  }) => {
     await open(page, PAGE, "state=off");
-    await expect(panel(page)).toHaveText(OFF);
-    await expect(panel(page).getByRole("button")).toHaveCount(0);
+    await expect(panel(page)).toContainText(OFF);
+    await expect(panel(page).getByRole("listitem").first()).toBeVisible();
+    await expect(
+      panel(page).getByRole("button", { name: "Cảnh dự kiến", exact: true }),
+    ).toBeDisabled();
     await selectParagraph(page, 1);
     await expect(bar(page)).toBeHidden();
     await open(page, "timelines-sample", "state=off");
@@ -411,7 +417,7 @@ test.describe("situations", () => {
   test("loading keeps the tools and shows the waiting line", async ({
     page,
   }) => {
-    for (const view of ["scene-panel", "timelines-sample"]) {
+    for (const view of ["scene-panel-sample", "timelines-sample"]) {
       await open(page, view, "state=loading");
       await expect(frame(page).getByRole("status").first()).toBeVisible();
       await expect(page.locator("[data-scene], [data-timeline]")).toHaveCount(

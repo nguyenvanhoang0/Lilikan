@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mục Sản lượng của Hành trình viết ([P-B72](P-B72-hanh-trinh-viet.md), [P-B49](P-B49-noi-hanh-trinh-viet.md)).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. Vòng 2 [#1056](https://github.com/nguyenvanhoang0/Lilikan/pull/1056). TL sửa tiếp theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 2. Hai cách xem Sản lượng: chủ dự án chốt 29/12 07:07.
 
-- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1056 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1056 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md) đã gộp); **Mở khóa** [P-E34](P-E34-noi-san-luong.md)
 
 ## Mục lục đọc
@@ -60,6 +60,7 @@ Tác giả viết từ 23:30 ngày 19 tới 00:30 ngày 20, thêm 150 tiếng. L
 - [x] 10.000 phiên: số câu SQL không tăng theo số ngày; kỳ 7 ngày dưới 300 ms ở bản phát hành; 366 ngày chỉ ghi số đo. Gợi ý: lọc phiên qua `ix_act_sessions_day` từ hai ngày trước `from` rồi nối `act_counts`.
 - [x] Tắt ghi từ 0 giờ hôm nay, hỏi lúc 15 giờ: «chưa đo». Hai khoảng tắt nối nhau phủ trọn ngày: «chưa đo». Bản thảo đặt trực tiếp trong Quyển được tính.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt (đã đạt tại máy) và CI xanh (chờ lượt CI của PR).
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1125 đã duyệt Đạt.
 
 ## Không làm
 
@@ -77,3 +78,5 @@ Màn ([P-E34](P-E34-noi-san-luong.md)); mục tiêu theo kỳ.
 - **Câu hỏi cho TL**
   1. **Ngày tắt ghi thật hầu như không ra «chưa đo».** N6 khép khoảng tắt khi đóng kho: tắt ghi cả ngày, chỉ mở ứng dụng 21–22 giờ thì khoảng tắt dài một giờ, nên theo «phủ hết ngày» ra «đo một phần», 0 tiếng. P-E34 lại chờ «Chưa đo». Đã làm đúng câu chữ của phiếu. Đề xuất: ngày có khoảng tắt ở phạm vi đang đọc hoặc phạm vi cha **và** không có số nào là «chưa đo». Cần chốt trước P-E34.
   2. Một ngày thiếu căn cứ phút làm tổng phút rỗng, theo luật ghi ở P-C32. Giữ vậy, hay hiện tổng phần đã biết?
+
+**Đóng phiếu (TL, 29/12):** PR #1125 đã gộp vào `main` qua PR ghép #1177. TL trả lời: câu 1 chủ dự án chốt «Chưa đo», làm ở [P-K15](P-K15-ngay-tat-ghi-la-chua-do.md); câu 2 giữ, một ngày thiếu căn cứ phút thì tổng phút trống.

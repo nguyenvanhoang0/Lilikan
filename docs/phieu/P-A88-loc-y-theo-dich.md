@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** bảng Ý tưởng cạnh bản văn ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)).
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 10 (TL 29/12).
 
 - **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042); **Mở khóa** [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 257–333 | 257–333 | 271 |
+| 1 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 268–344 | 268–344 | 271 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 60–115 | 60–115 | 238 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 285–360 | 285–360 | 298 |
 | 4 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 281–305 | 281–305 | 84 |
@@ -46,7 +46,7 @@
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 5.000 ý.
-- **Ngoài miền:** lọc theo Quyển, theo Truyện (đã có phạm vi); đọc kèm nơi dùng.
+- **Ngoài miền:** ý gắn vào cảnh hoặc bản thảo cấu thành của Chương không hiện khi lọc theo Chương đó; lọc theo Quyển, theo Truyện (đã có phạm vi); đọc kèm nơi dùng.
 
 ## Tiến độ
 

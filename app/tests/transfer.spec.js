@@ -5,6 +5,7 @@ import {
   choicesFor,
   importRequest,
 } from "../src/lib/features/transfer/transfer.ts";
+import { expectClearOfRail } from "./support/job-card";
 
 // Nhập gói và xuất Markdown trên dữ liệu mẫu (phiếu P-B85).
 
@@ -759,3 +760,20 @@ test.describe("geometry", () => {
     );
   });
 });
+
+// Phiếu P-E17, dòng 39 sổ nợ hình: thẻ của Nhập, Xuất cũng nằm trong vùng trang ở cửa sổ hẹp.
+for (const [name, query] of [
+  ["running", ""],
+  ["failed", "?error=io.disk_full"],
+])
+  test(`P-E17 the ${name} job card clears the rail at 390 px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 720 });
+    await openExport(page, query);
+    if (name === "running") await button(page, "Xuất").click();
+    await expect(card(page)).toBeVisible();
+    await expectClearOfRail(page, card(page));
+    await button(card(page), "Thu gọn thẻ việc nền").click();
+    await expectClearOfRail(page, page.locator("[data-job-slot]"));
+  });

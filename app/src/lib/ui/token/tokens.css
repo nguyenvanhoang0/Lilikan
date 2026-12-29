@@ -39,6 +39,9 @@
   --label-tracking: 0.1em;
   /* Vùng viết khoảng 70 ký tự mỗi dòng. */
   --writing-measure: 70ch;
+  /* Thụt đầu dòng của đoạn thường (A0) và độ giãn ba dấu ✦ của dấu phân cảnh (T1). */
+  --writing-indent: 1.4em;
+  --scene-break-tracking: 0.6em;
 
   /* Khoảng cách: thang bội 4, đỉnh 72 px là khoảng giữa các phần của trang. */
   --space-1: 4px;
@@ -54,6 +57,18 @@
   --control-height: 32px;
   /* Ngưỡng rộng nhất của vùng làm việc (He-thiet-ke, Ngưỡng bề rộng). */
   --content-max-width: 1180px;
+  /* Thẻ việc nền (B4 `.job`: 340 px, cách mép phải 20 px) đặt theo vùng trang `--page-area` của vỏ, nên không
+     chạm thanh điều hướng ở cạnh nào; nơi không có vỏ thì theo cửa sổ. */
+  --job-inset-end: calc(
+    anchor(--page-area right, 0px) + var(--space-4) + var(--space-1)
+  );
+  --job-max-width: calc(
+    anchor-size(--page-area width, 100vw) - 2 * var(--space-5)
+  );
+  --job-width: min(
+    calc(4 * var(--space-8) + var(--space-7) + var(--space-1)),
+    var(--job-max-width)
+  );
   --radius-control: 8px;
   --radius-panel: 14px;
   --radius-pill: 999px;
