@@ -7,6 +7,7 @@
 // `?timeline=off` tắt Timeline ở mọi Truyện (P-B48).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
 import { sampleArchive, type SampleArchiveState } from "./sample-archive";
+import { sampleRemoval } from "./sample-removal";
 import { sampleIdeas, type SampleUseTarget } from "./sample-ideas";
 import {
   sampleTimelines,
@@ -65,6 +66,8 @@ import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
 import type { LibVolumeCreateRes } from "../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteRes } from "../types/gen/LibVolumeDeleteRes";
+import type { ArchiveAttached } from "../types/gen/ArchiveAttached";
+import type { VaultArchivePreviewRes } from "../types/gen/VaultArchivePreviewRes";
 import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
 import type { LibReviewItem } from "../types/gen/LibReviewItem";
@@ -111,6 +114,8 @@ interface SampleStory {
 interface SampleChapter extends MovedChapter {
   story_id: StoryId;
   archived?: boolean;
+  // Số mục đi kèm khi lưu trữ (phiếu P-E33).
+  attached?: ArchiveAttached;
 }
 
 interface SampleDoc {
@@ -144,6 +149,11 @@ interface SampleState {
   reviews?: LibReviewItem[];
   // Trống ở bản mẫu đã lưu trước P-E20.
   archive?: SampleArchiveState;
+  // Quyển trống đã xóa hẳn theo `op_id` của lượt xóa (phiếu P-E33).
+  deletedVolumes?: Record<
+    string,
+    { story_id: StoryId; volume: Volume; index: number }
+  >;
   milestones?: JourMilestone[];
   pins?: string[];
   publications?: Record<string, PublicationState>;
@@ -685,7 +695,9 @@ export function sampleCommands(
   ): [DocId, SampleDoc][] {
     return (Object.entries(state.docs) as [DocId, SampleDoc][]).filter(
       ([, doc]) =>
-        doc.context_id === contextId && doc.draft?.volume_id === volumeId,
+        doc.context_id === contextId &&
+        doc.archived !== true &&
+        doc.draft?.volume_id === volumeId,
     );
   }
 
@@ -941,11 +953,22 @@ export function sampleCommands(
     readOnly: options.readOnly === true,
     fail,
   });
+  const archive = (state.archive ??= { rows: [], restored: {} });
+  const removal = sampleRemoval<SampleChapter>({
+    stories: () => state.stories,
+    chaptersOf,
+    place: placeChapters,
+    docs: state.docs,
+    removed: (archive.removed ??= {}),
+    rows: () => archive.rows,
+    fail,
+  });
   const commands: Omit<WritingCommands, "cfgLocalSet"> = {
     ...ideas,
     ...scenes,
     ...sampleArchive({
-      state: (state.archive ??= { rows: [], restored: {} }),
+      state: archive,
+      removal,
       ideas,
       scenes,
       read: libraryRead,
@@ -1584,7 +1607,8 @@ export function sampleCommands(
           },
         ),
       ),
-    // Chỉ có cách mặc định của lõi: Chương trong Quyển lên cấp Truyện, còn bản thảo thì từ chối.
+    // Hai cách của lõi: lưu trữ cả Quyển, hoặc mặc định là Chương trong Quyển lên cấp Truyện; ở cách mặc định, còn
+    // bản thảo thì từ chối.
     libVolumeDelete: (req) =>
       attempt(() => {
         if (options.readOnly === true) fail("vault.read_only");
@@ -1594,14 +1618,51 @@ export function sampleCommands(
           const { volume_id } = req;
           if (!found.volumes.some((item) => item.volume_id === volume_id))
             fail("notfound.object");
+          const { outcome } = removal.preview(volume_id) as Extract<
+            VaultArchivePreviewRes,
+            { item_kind: "volume" }
+          >;
+          if (req.mode === "archive" && outcome === "archive") {
+            archive.rows = [
+              ...archive.rows,
+              ...(removal.remove(volume_id) ?? []),
+            ];
+            return { volume_id, archived: true };
+          }
           if (draftsIn(found.context_id, volume_id).length > 0)
             fail("conflict.state");
+          const index = found.volumes.findIndex(
+            (item) => item.volume_id === volume_id,
+          );
+          const volume = found.volumes[index];
+          if (volume && outcome === "delete_empty")
+            (state.deletedVolumes ??= {})[req.op_id] = {
+              story_id: req.story_id,
+              volume,
+              index,
+            };
           found.volumes = found.volumes.filter(
             (item) => item.volume_id !== volume_id,
           );
           for (const chapter of state.chapters)
             if (chapter.volume_id === volume_id) chapter.volume_id = null;
           return { volume_id, archived: false };
+        }),
+      ),
+    // Bản mẫu chỉ hoàn tác lượt xóa Quyển trống.
+    libVolumeDeleteUndo: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once(req.op_id, () => {
+          const deleted =
+            state.deletedVolumes?.[req.undo_of_op_id] ?? fail("conflict.state");
+          const { volumes } = findStory(deleted.story_id);
+          const { volume_id } = deleted.volume;
+          if (volumes.some((item) => item.volume_id === volume_id))
+            fail("conflict.state");
+          volumes.splice(deleted.index, 0, deleted.volume);
+          return { volume_id };
         }),
       ),
     libChapterMove: (req) =>

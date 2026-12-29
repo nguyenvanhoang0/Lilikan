@@ -344,6 +344,7 @@ test("up, down and dragging change the order and undo it, from the volume page o
     "Dời…",
     "Lên",
     "Xuống",
+    "Lưu trữ",
   ]);
   await expect(item(page, "Lên")).toHaveAttribute("aria-disabled", "true");
   await item(page, "Xuống").click();

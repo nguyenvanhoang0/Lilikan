@@ -56,8 +56,8 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -76,4 +76,20 @@ Xóa vĩnh viễn (chờ chủ dự án chốt).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9. Đọc thêm: mô phỏng #1163; `LiveChapters`, `live-moves.ts` (khuôn Hoàn tác, gửi lại); `VaultArchive`, `vault-restore.ts`, `vault-rows.ts` (mã lỗi, `?focus=`); `archive_preview.rs`, `archive_commands.rs` (mã lỗi, số đếm); bộ lệnh mẫu.
+- **Đã xong:** «Lưu trữ» ở ⋯ của hàng Chương (trang Quyển, khối ngoài Quyển), ở dòng bản thảo; «Lưu trữ cả Quyển…» ở ⋯ mới đầu trang Quyển. Luồng ở `archive/LiveArchive.svelte`, vỏ nối với hai trang qua `bridge/archive-request.ts` (RG-06).
+- **Lỗi:** đọc số lỗi hay ghi lỗi thì mở hộp có Thử lại; lượt chưa rõ kết quả giữ `op_id` tới khi rời trang. Lõi từ chối thì báo và đọc lại trang.
+- **Kiểm:** `archive-story.spec.js` 22 ca. Phá thử bốn chỗ (chặn bấm đúp, giữ `op_id`, `conflict.state` khi hoàn tác, theo `archived`): ca tương ứng đỏ. Ca «chữ gõ dở còn đủ» là hồi quy trên bộ lệnh mẫu. Kết quả bộ đầy đủ ở thân PR.
+- **Ngoài Phạm vi sửa:** khóa chữ `library.draft.archive` ở `i18n/vi.json`; `live-structure.spec.js` thêm «Lưu trữ» vào danh sách menu. Bộ lệnh mẫu nay dời Chương, bản thảo, Quyển thật (`sample-removal.ts`).
+- **Chỗ lệch bản sao** (A20 `1798520565-0dc5`):
+  - ⋯ của Quyển chỉ có «Lưu trữ cả Quyển…»; Xóa Quyển ở [P-E66](P-E66-xoa-quyen-tren-kho-that.md), ô chọn dữ liệu riêng của Quyển cần lõi (#849).
+  - Câu cuối hộp Quyển giữ câu của P-B80 (hồ sơ, ý tưởng, cảnh dự kiến chuyển lên Truyện) vì đúng với lõi; bản sao ghi «không đổi».
+  - Hộp Quyển đếm Chương và bản thảo, bằng số hàng ở trang Lưu trữ; ba số theo Chương ở dòng phụ.
+  - Bản thảo dùng nút chữ cạnh «Tạo Chương từ bản thảo…», không phải ⋯.
+- **Còn mở:** Người kiểm trên Windows. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-E33.md).
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Hộp Chương ghi «Cảnh trên Timeline … chuyển sang Neo cần gắn lại» (chữ của P-B80). Lệnh lưu trữ Chương nay chưa báo cho Timeline; [P-A84](P-A84-diem-noi-chung-cua-lenh.md) (#1226) mới thêm. Gộp #1226 trước, hay bỏ câu này tới lúc đó?
+2. Tab Soạn thảo đang mở Chương vừa lưu trữ thì xử lý thế nào? Phiếu để Soạn thảo ngoài miền nên chưa làm.

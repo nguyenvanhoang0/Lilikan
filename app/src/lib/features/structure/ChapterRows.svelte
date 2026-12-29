@@ -37,6 +37,8 @@
           other: StructureChapter,
         ) => void)
       | undefined;
+    // Không truyền thì menu không có «Lưu trữ» (phiếu P-E33).
+    onarchive?: ((chapter: StructureChapter) => void) | undefined;
     // Không truyền thì không có nút nhãn.
     onstage?: ((chapter: StructureChapter, stage: Stage) => void) | undefined;
   }
@@ -53,6 +55,7 @@
     onopenaside,
     onmove,
     onorder,
+    onarchive,
     onstage,
   }: Props = $props();
 
@@ -125,6 +128,16 @@
             },
           ]
         : []),
+      ...(onarchive
+        ? [
+            {
+              id: "archive",
+              label: t("structure.row.archive"),
+              disabled: readOnly,
+              separatorBefore: true,
+            },
+          ]
+        : []),
     ];
   }
 
@@ -136,6 +149,7 @@
     if (command === "open") onopen(chapter);
     else if (command === "open_aside") onopenaside?.(chapter);
     else if (command === "move") onmove(chapter);
+    else if (command === "archive") onarchive?.(chapter);
     else if (command === "up" && previous)
       onorder?.(chapter, "before", previous);
     else if (command === "down" && next) onorder?.(chapter, "after", next);

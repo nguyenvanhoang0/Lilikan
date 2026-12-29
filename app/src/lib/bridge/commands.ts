@@ -98,9 +98,11 @@ import {
   libStoryUpdate,
   libVolumeCreate,
   libVolumeDelete,
+  libVolumeDeleteUndo,
   libVolumeUpdate,
   vaultArchive,
   vaultArchiveList,
+  vaultArchivePreview,
   vaultRestore,
   wikiProfileArchive,
   wikiProfileRestore,
@@ -137,6 +139,7 @@ export interface WritingCommands {
   readonly vaultOpen: typeof vaultOpen;
   readonly vaultArchive: typeof vaultArchive;
   readonly vaultArchiveList: typeof vaultArchiveList;
+  readonly vaultArchivePreview: typeof vaultArchivePreview;
   readonly vaultRestore: typeof vaultRestore;
   readonly wikiProfileArchive: typeof wikiProfileArchive;
   readonly wikiProfileRestore: typeof wikiProfileRestore;
@@ -213,6 +216,7 @@ export interface WritingCommands {
   readonly libStoryUpdate: typeof libStoryUpdate;
   readonly libVolumeCreate: typeof libVolumeCreate;
   readonly libVolumeDelete: typeof libVolumeDelete;
+  readonly libVolumeDeleteUndo: typeof libVolumeDeleteUndo;
   readonly libVolumeUpdate: typeof libVolumeUpdate;
   readonly libChapterUpdate: typeof libChapterUpdate;
   readonly libDocPlaceGet: typeof libDocPlaceGet;
@@ -245,6 +249,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultOpen,
   vaultArchive,
   vaultArchiveList,
+  vaultArchivePreview,
   vaultRestore,
   wikiProfileArchive,
   wikiProfileRestore,
@@ -321,6 +326,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libStoryUpdate,
   libVolumeCreate,
   libVolumeDelete,
+  libVolumeDeleteUndo,
   libVolumeUpdate,
   libChapterUpdate,
   libDocPlaceGet,

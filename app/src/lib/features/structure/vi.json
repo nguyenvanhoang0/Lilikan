@@ -41,6 +41,7 @@
   "structure.row.move": "Dời…",
   "structure.row.up": "Lên",
   "structure.row.down": "Xuống",
+  "structure.row.archive": "Lưu trữ",
   "structure.row.outdated": "{stage} ở {marked}, bản mới nhất là {latest}",
   "structure.row.outdated_older": "{stage} ở bản cũ hơn",
   "structure.revision.saved": "bản lưu {time} {date}",
