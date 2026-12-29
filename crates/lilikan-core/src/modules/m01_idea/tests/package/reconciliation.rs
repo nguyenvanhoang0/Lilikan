@@ -431,3 +431,67 @@ fn a71_archived_idea() {
     assert_eq!(archive_state(&target, doc), archive_state(&target, idea));
     assert_eq!(body_doc(&target, idea), doc);
 }
+
+fn child_ids(vault: &Vault, idea: Uuid) -> [Uuid; 3] {
+    vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT tag_id, use_id, operation_id FROM idea_tag_links
+                 JOIN idea_uses USING(idea_id) WHERE idea_id=?1",
+                [idea.as_bytes()],
+                |row| {
+                    Ok([
+                        Uuid::from_bytes(row.get(0)?),
+                        Uuid::from_bytes(row.get(1)?),
+                        Uuid::from_bytes(row.get(2)?),
+                    ])
+                },
+            )?)
+        })
+        .unwrap()
+}
+
+// Nghiệm thu P-A75 ca 9, phần ý tưởng: ngắt sau lô mô-đun, chạy tiếp cùng mã việc.
+#[test]
+fn a75_resume_keeps_tag_and_use_ids() {
+    use crate::common::breakpoint::{is_breakpoint, with_breakpoints};
+    use std::num::NonZeroUsize;
+
+    let (root, vault, _, story) = fixture();
+    let idea = exchange_idea(&vault, story.0, Some("Lá thư"), "Trong mái chèo");
+    let tag = create_tag(&vault, OpId::new(), story.0, "Lá thư").unwrap();
+    link_tag(&vault, OpId::new(), idea, tag.id, true, 7).unwrap();
+    super::create_use(&vault, idea, story.0);
+    let source = child_ids(&vault, idea);
+    let path = backup(&vault, &root.0, PackageScope::Story(story.0)).unwrap();
+    let job = Uuid::new_v4();
+    let copy = || {
+        let codecs = restore_codecs();
+        let staged = stage_import_package(&vault, &path, job, &codecs)?;
+        let request = ImportRequest {
+            decisions: [(story.0, ImportDecision::Copy)].into(),
+            ..ImportRequest::default()
+        };
+        vault_import(&vault, staged, &codecs, &request).map(|_| ())
+    };
+    let copied = || {
+        vault
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT idea_id FROM ideas WHERE idea_id<>?1",
+                    [idea.as_bytes()],
+                    |row| row.get(0).map(Uuid::from_bytes),
+                )?)
+            })
+            .unwrap()
+    };
+    let point = "import.after_batch_commit";
+    let (stopped, _) = with_breakpoints(&[(point, NonZeroUsize::new(2).unwrap())], copy).unwrap();
+    let error = stopped.unwrap_err();
+    assert!(is_breakpoint(&error, point), "{error:?}");
+    let (target, committed) = (copied(), child_ids(&vault, copied()));
+    assert!(committed.iter().all(|id| !source.contains(id)));
+    copy().unwrap();
+    assert_eq!((copied(), child_ids(&vault, target)), (target, committed));
+    assert_eq!(child_ids(&vault, idea), source);
+}

@@ -37,11 +37,16 @@ impl IdeaRecord {
         let mut idea = Self::deserialize(record)
             .map_err(|error| unreadable(format!("Invalid Idea record: {error}")))?;
         idea.check_fields()?;
-        idea.tags.sort_unstable_by_key(|tag| tag.tag_id);
-        idea.placements
-            .sort_unstable_by_key(|placement| placement.context_id);
-        idea.usages.sort_unstable_by_key(|usage| usage.use_id);
+        idea.sort();
         Ok(idea)
+    }
+
+    /// Xếp như thứ tự đọc từ kho để so được hai bản ghi. Gọi lại sau khi đổi ID con.
+    pub(super) fn sort(&mut self) {
+        self.tags.sort_unstable_by_key(|tag| tag.tag_id);
+        self.placements
+            .sort_unstable_by_key(|placement| placement.context_id);
+        self.usages.sort_unstable_by_key(|usage| usage.use_id);
     }
 
     pub(super) fn check_fields(&self) -> Result<(), AppError> {

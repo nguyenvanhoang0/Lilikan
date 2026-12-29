@@ -99,8 +99,25 @@ pub(super) fn decode(
                     .into_iter()
                     .filter_map(|(old, pos)| fields.get(&old).map(|new| (*new, pos)))
                     .collect();
-                let mut links =
-                    json!({"parts":{},"order":[],"needs_review":[],"wiki_attribute_refs":refs});
+                // Phần của mô-đun khác do codec mô-đun đó đổi ID. Phần không đi theo bản sao
+                // phải rời cả `order`, nếu không hoàn tác sẽ báo thiếu nhật ký.
+                let logged: BTreeMap<String, Value> = match &moved["parts"] {
+                    Value::Null => BTreeMap::new(),
+                    parts => super::records::decode(parts)?,
+                };
+                let mut parts = BTreeMap::new();
+                for (part, log) in logged {
+                    if let Some(log) = ctx.remap_merge_part(&part, &log)? {
+                        parts.insert(part, log);
+                    }
+                }
+                let mut order: Vec<String> = match &moved["order"] {
+                    Value::Null => Vec::new(),
+                    order => super::records::decode(order)?,
+                };
+                order.retain(|part| parts.contains_key(part));
+                let mut links = json!({"parts":parts,"order":order,"needs_review":[],
+                    "wiki_attribute_refs":refs});
                 if let Some(old) = moved["replaced_attribute"].as_str() {
                     let old = Uuid::parse_str(old)
                         .map_err(|_| unreadable("Invalid replaced attribute"))?;

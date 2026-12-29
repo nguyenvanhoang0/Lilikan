@@ -7,7 +7,7 @@ use serde_json::Value;
 
 use super::{
     super::{
-        ImportLoadContext,
+        ImportLoadContext, Remapped,
         records::{require_uuid, text, uuid},
     },
     ImportDecision, ImportRun, Reconciliation,
@@ -20,7 +20,7 @@ use crate::{
     foundation::n1_vault::{
         object_registry::{ImportLocalState, Object},
         package::{
-            RestoreCodec,
+            RestoreCodec, RestoreCodecRegistry,
             objects::{
                 ensure_external_objects, local_module_object, reconnect_ledger_object,
                 reconnect_module_object,
@@ -50,11 +50,14 @@ impl ImportRun<'_> {
     pub(super) fn module(
         &mut self,
         tx: &Transaction<'_>,
-        codec: &dyn RestoreCodec,
+        codecs: &RestoreCodecRegistry<'_>,
         name: &str,
         records: &[Value],
         now: UtcMs,
     ) -> Result<u32, AppError> {
+        let codec = codecs
+            .get(name)
+            .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
         let plan = self
             .reconciliation
             .as_ref()
@@ -66,6 +69,7 @@ impl ImportRun<'_> {
         let mut parent_actions = BTreeMap::new();
         let mut context = ImportLoadContext {
             kept_docs: self.kept_docs.clone(),
+            remapped: Some(Remapped { plan, codecs }),
             ..Default::default()
         };
         let mut module_parents = BTreeMap::new();
