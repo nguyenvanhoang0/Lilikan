@@ -142,6 +142,7 @@ fn detects_title_and_body_edits_in_same_millisecond() {
                 title: Some(title),
                 body,
             },
+            &[],
             NOW,
         )
         .unwrap();
@@ -438,6 +439,7 @@ fn replace_body(vault: &Vault, id: Uuid, body: &str) {
             title: Some(&idea.title),
             body,
         },
+        &[],
         NOW + 1,
     )
     .unwrap();

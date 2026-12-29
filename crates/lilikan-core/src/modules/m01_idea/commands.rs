@@ -2,9 +2,12 @@
 use super::{CreateIdea, EditIdea, ideas, uses};
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
-    foundation::n1_vault::{
-        archive::ArchiveOperation,
-        storage::{DbFile, Vault},
+    foundation::{
+        n1_vault::{
+            archive::ArchiveOperation,
+            storage::{DbFile, Vault},
+        },
+        n3_editor::anchor::AnchorSaveHook,
     },
 };
 use serde::{Deserialize, Serialize};
@@ -179,9 +182,11 @@ pub struct IdeaUpdateRes {
 }
 
 /// Sửa ý theo mốc và tiêu đề đã đọc. Giữ nguyên lỗi từ M1.
+/// `hooks` là danh sách điểm nối neo đã đăng ký ở Soạn thảo.
 pub fn idea_update(
     vault: &Vault,
     req: IdeaUpdateReq,
+    hooks: &[&dyn AnchorSaveHook],
     now: UtcMs,
 ) -> Result<IdeaUpdateRes, AppError> {
     let revision_id = super::edit_idea(
@@ -194,6 +199,7 @@ pub fn idea_update(
             title: req.title.as_deref(),
             body: &req.body,
         },
+        hooks,
         now,
     )?;
     Ok(IdeaUpdateRes { revision_id })

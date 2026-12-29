@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** đưa ý vào Wiki ([P-M94](P-M94-dua-y-tuong-vao-wiki.md)).
 - **Bản sửa của** TL chốt 29/12 theo mô phỏng [#1044](https://github.com/nguyenvanhoang0/Lilikan/pull/1044). Tách từ mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021) (TL 29/12). 
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1044 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1044 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-M94](P-M94-dua-y-tuong-vao-wiki.md)
 
 ## Mục lục đọc
@@ -68,14 +68,14 @@ Một câu của ý «Lá thư trong mái chèo» có neo. Tác giả sửa ý, 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Chuyền điểm nối từ adapter tới N3
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Chuyền điểm nối từ adapter tới N3
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; ca 1, 2, 3, 6, 7, 8 đỏ trên mã cũ; ca 4, 5 là hồi quy, xanh sẵn.
-- [ ] Bộ thử ý tưởng sẵn có đạt; chỉ thêm tham số ở chỗ gọi, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt; ca 1, 2, 3, 6, 7, 8 đỏ trên mã cũ; ca 4, 5 là hồi quy, xanh sẵn.
+- [x] Bộ thử ý tưởng sẵn có đạt; chỉ thêm tham số ở chỗ gọi, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -84,4 +84,12 @@ Một câu của ý «Lá thư trong mái chèo» có neo. Tác giả sửa ý, 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9. Đọc thêm `m04_tl/parts/anchor_save.rs` (điểm nối thật nhận những ngữ cảnh nào, cho ca 8), `src-tauri/src/state.rs` (nơi đăng ký danh sách) và báo cáo mô phỏng #1044.
+- **Đã xong:** sửa ý thì neo trên ý được dò trong cùng giao dịch, bằng đúng danh sách điểm nối của Soạn thảo. `body::save`, `edit_idea`, `idea_update` nhận danh sách bắt buộc; `Editor::registered_anchor_hooks` mở cho adapter; `create_idea_body` truyền rỗng vì Doc vừa tạo chưa thể có neo. Không đổi `Req`, `Res`, DDL hay danh mục.
+- **Ca:** 1–7, 9, 10 ở `m01_idea/tests/anchor_save.rs`; 8 ở `src-tauri/src/tests/idea.rs`, qua lệnh `idea_update` thật.
+- **Đỏ trên hành vi cũ:** 1, 2, 3, 6, 7, 8, 9. Ở lõi, tham số mới chưa có trên mã cũ nên chạy đỏ với chữ ký mới mà `body::save` vẫn truyền rỗng. Ca 4, 5, 10 là hồi quy, xanh sẵn.
+- **Kiểm:** `cargo fmt`, `clippy`, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py` đạt. `cargo test`: adapter và bộ thử tích hợp đạt; lõi 2.733 đạt, 3 đỏ ở `n5_search/tests/rebuild_faults.rs` (`p_c13_round_*`) vì phiên chạy bằng `root` nên tệp chỉ đọc vẫn ghi được. Chạy lại ba ca đó bằng tài khoản thường thì đạt.
+- **Còn mở:** CI. Chạm #1042, #484 và #938 ở vài tệp chung, bên gộp sau lấy `main`. Phiếu kế: [P-M94](P-M94-dua-y-tuong-vao-wiki.md).
+- **Tiêu hao:** một phiên; không đo được hạn mức.
+
+**Câu hỏi cho TL:** không có.
