@@ -11,6 +11,7 @@
   import Highlight from "./Highlight.svelte";
   import {
     docTitle,
+    nameRange,
     segmentNumber,
     type ResultRow,
     type WikiRow,
@@ -21,6 +22,10 @@
     row: ResultRow | undefined;
     segment: number;
     chapterCounts: boolean;
+    // Đã đọc hết đoạn khớp; chưa hết thì số liệu Quyển sẽ thiếu nên không ghi.
+    complete: boolean;
+    // Tên Truyện của phạm vi đang tìm; trống khi phạm vi không thuộc Truyện nào.
+    storyTitle: string | undefined;
     onsegment: (delta: number) => void;
     onresult: (delta: number) => void;
     onmentions: (row: WikiRow) => void;
@@ -33,6 +38,8 @@
     row,
     segment,
     chapterCounts,
+    complete,
+    storyTitle,
     onsegment,
     onresult,
     onmentions,
@@ -52,6 +59,64 @@
 
   const current = $derived(
     row && "hits" in row ? row.hits[segment] : undefined,
+  );
+  // «Truyện › Quyển · Đoạn k»: phần nào thiếu thì bỏ cùng dấu ngăn của nó.
+  const path = $derived.by(() => {
+    if (!current) return "";
+    const place = [
+      storyTitle,
+      current.hit.volume_title ??
+        (current.kind === "draft" ? t("search.doc_kind.draft") : undefined),
+    ].filter(Boolean);
+    const number = segmentNumber(current.hit.segment_key);
+    return [
+      place.join(" › "),
+      number === null ? "" : t("search.results.segment", { number }),
+    ]
+      .filter(Boolean)
+      .join(" · ");
+  });
+  const volumeFacts = $derived.by(() => {
+    if (row?.kind !== "volume" || !complete) return [];
+    const drafts = row.chapters.filter(({ hits }) => hits[0].kind === "draft");
+    const most = row.chapters.reduce((top, chapter) =>
+      chapter.hits.length > top.hits.length ? chapter : top,
+    );
+    return [
+      // Nhóm chỉ có nháp thì không có Chương nào để đếm.
+      ...(chapterCounts && row.chaptersInScope
+        ? [
+            {
+              label: t("search.preview.volume_matched"),
+              value: t("search.preview.volume_ratio", {
+                matched: row.chapters.length - drafts.length,
+                total: row.chaptersInScope,
+              }),
+            },
+          ]
+        : []),
+      { label: t("search.preview.volume_segments"), value: String(row.count) },
+      {
+        label: t("search.preview.volume_most"),
+        value: t("search.results.density_chapter", {
+          chapter: most.title,
+          count: most.hits.length,
+        }),
+      },
+      ...(drafts.length
+        ? [
+            {
+              label: t("search.preview.volume_drafts"),
+              value: String(drafts.length),
+            },
+          ]
+        : []),
+    ];
+  });
+  const firstChapter = $derived(
+    row?.kind === "volume"
+      ? row.chapters.find(({ hits }) => hits[0].kind === "chapter")
+      : undefined,
   );
   const length = $derived(row && "hits" in row ? row.hits.length : 0);
   let busy = $state(false);
@@ -187,9 +252,7 @@
   <div class="body">
     {#if current}
       <h2>{docTitle(current)}</h2>
-      <p class="path">
-        {current.hit.volume_title ?? t(`search.doc_kind.${current.kind}`)}
-      </p>
+      {#if path}<p class="path">{path}</p>{/if}
       {#if row && "hits" in row}
         {#each row.hits.slice(Math.max(0, segment - 1), segment + 2) as item (item.hit.segment_key)}
           {@const selected = current === item}
@@ -197,7 +260,11 @@
             class:current={selected}
             data-current-segment={selected ? "" : undefined}
           >
-            <Highlight text={item.hit.excerpt} range={item.hit.match_utf16} />
+            <Highlight
+              text={item.hit.excerpt}
+              range={item.hit.match_utf16}
+              current={selected}
+            />
           </p>
         {/each}
       {/if}
@@ -216,7 +283,7 @@
         {/if}
       {/if}
     {:else if row?.kind === "wiki"}
-      <h2>{row.title}</h2>
+      <h2><Highlight text={row.title} range={nameRange(row)} /></h2>
       <p class="path">{typeTitle(row.profile.typeCode)}</p>
       <p>{row.profile.summary}</p>
       <dl>
@@ -232,33 +299,15 @@
         </p>{/if}
     {:else if row?.kind === "volume"}
       <h2>{row.title || t("search.results.no_volume")}</h2>
-      <p class="path">
-        {t(
-          chapterCounts
-            ? "search.results.volume_count"
-            : "search.results.volume_draft_count",
-          {
-            segments: row.count,
-            matched: row.chapters.filter(
-              (chapter) => chapter.hits[0].kind === "chapter",
-            ).length,
-            total: row.chaptersInScope,
-          },
-        )}
-      </p>
-      <ul>
-        {#each row.chapters as chapter (chapter.key)}
-          <li>
-            <button
-              class="link"
-              type="button"
-              onclick={() => onchapter(chapter.key)}
-            >
-              {chapter.title}
-            </button>
-          </li>
-        {/each}
-      </ul>
+      {#if storyTitle}<p class="path">{storyTitle}</p>{/if}
+      {#if volumeFacts.length}
+        <dl>
+          {#each volumeFacts as { label, value } (label)}
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          {/each}
+        </dl>
+      {/if}
     {:else}
       <p class="path">{t("search.preview.choose")}</p>
     {/if}
@@ -292,6 +341,12 @@
       >
         {t("search.preview.mentions")}
       </button>
+    {:else if firstChapter}
+      <Button
+        variant="primary"
+        label={t("search.preview.open_chapters")}
+        onclick={() => onchapter(firstChapter.key)}
+      />
     {/if}
     <span class="spacer"></span>
     {#if row}
@@ -331,11 +386,12 @@
     flex-wrap: wrap;
     gap: var(--space-2);
     padding-inline: var(--space-3);
-    background: var(--color-bg);
+    background: var(--color-paper);
     font-size: var(--font-size-secondary);
     color: var(--color-text-muted);
   }
   .header {
+    padding-block: calc(var(--space-1) + var(--border-width));
     box-sizing: border-box;
     min-block-size: calc(var(--space-6) + var(--space-3));
     border-block-end: var(--border-width) solid var(--color-line);
@@ -353,13 +409,20 @@
     padding: calc(var(--space-4) + var(--space-1))
       calc(var(--space-5) + var(--space-1));
     font-family: var(--font-writing);
-    font-size: var(--font-size-writing);
+    font-size: calc(var(--font-size-body) + var(--space-1) / 2);
+    line-height: 1.7;
     overflow-wrap: anywhere;
+  }
+  .body:focus-visible,
+  .link:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
   .body h2 {
     margin: 0 0 var(--space-1);
-    font-size: var(--font-size-writing);
-    font-weight: var(--font-weight-strong);
+    font-size: calc(var(--font-size-body) + var(--space-2));
+    font-weight: var(--font-weight-medium);
+    line-height: 1.3;
   }
   .body p {
     margin-block: 0 var(--space-3);
@@ -368,8 +431,7 @@
     padding: var(--space-1) var(--space-2);
     border-inline-start: var(--focus-ring-width) solid var(--color-accent);
     border-radius: var(--radius-control);
-    background: var(--color-bg);
-    --search-highlight: var(--color-selected);
+    background: var(--color-selected);
   }
   .path,
   dl {

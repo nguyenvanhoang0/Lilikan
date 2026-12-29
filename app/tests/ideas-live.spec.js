@@ -176,6 +176,49 @@ test("read-only vault disables capture", async ({ page }) => {
   await start(page, "?vault=read-only");
   await expect(button(page, "Ghi ý").first()).toBeDisabled();
 });
+// Nghiệm thu P-C34 ca 5: `readOnly()` (P-C26) theo kho đang mở. Đổi kho ngay trong app, không tải lại trang.
+for (const [from, to, readOnly] of [
+  ["writable", "read-only", "vault_folder !== null"],
+  ["read-only", "writable", "vault_folder === null"],
+])
+  test(`capture follows a switch from a ${from} vault to a ${to} one`, async ({
+    page,
+  }) => {
+    // Bộ lệnh mẫu trả cùng một quyền cho mọi kho; ở đây kho mở lúc đầu và kho vừa phục hồi khác quyền.
+    await page.route("**/sample-commands.ts*", async (route) => {
+      const response = await route.fetch();
+      const source = await response.text();
+      const pattern =
+        /read_only: options\.readOnly === true(?=,\s*last_backup)/;
+      expect(source).toMatch(pattern);
+      await route.fulfill({
+        response,
+        body: source.replace(pattern, `read_only: ${readOnly}`),
+      });
+    });
+    const expectCapture = (kind) =>
+      kind === "read-only"
+        ? expect(button(page, "Ghi ý").first()).toBeDisabled()
+        : expect(button(page, "Ghi ý").first()).toBeEnabled();
+    await start(page);
+    await expect(page.getByText("Chưa có ý tưởng nào.")).toBeVisible();
+    await expectCapture(from);
+
+    await page.evaluate(() => (location.hash = "#/settings/data"));
+    await button(page, "Phục hồi toàn Thư viện…").click();
+    const dialog = page.getByRole("dialog");
+    await button(dialog, "Tiếp").click();
+    await button(dialog, "Phục hồi").click();
+    await button(dialog, "Mở kho mới").click();
+    await expect
+      .poll(async () => (await calls(page, "vaultOpen")).length)
+      .toBe(2);
+    await expect(page).toHaveURL(/#\/library$/);
+
+    await page.evaluate(() => (location.hash = "#/p/ideas"));
+    await expect(page.getByText("Chưa có ý tưởng nào.")).toBeVisible();
+    await expectCapture(to);
+  });
 for (const width of [840, 1280])
   test("detail stays beside the list at " + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

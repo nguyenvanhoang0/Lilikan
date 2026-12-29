@@ -4,31 +4,31 @@
 - **Ảnh hưởng đến** màn Tìm kiếm thật và bản mẫu.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #990, chủ dự án đồng ý 16:34: cho sửa thành phần dùng chung ở ba dòng, cỡ gần nhất, tệp chữ thật.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #990 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #990 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md), [P-B29](P-B29-noi-man-tim-lenh-that.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**18 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E13`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E13`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | dòng 71–81 | 71–81 | 716 |
+| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | dòng 71–81 | 71–81 | 687 |
 | 2 | `docs/thiet-ke/van-ban/B5-Tim-toan-kho.md` | dòng 41–86 | 41–86 | 920 |
-| 3 | `app/src/lib/features/search/Highlight.svelte` | dòng 11–24 | 11–24 | 24 |
-| 4 | `app/src/lib/features/search/SearchPage.svelte` | dòng 850–905 | 850–905 | 116 |
-| 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1010–1085 | 1010–1085 | 173 |
-| 6 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1187–1230 | 1187–1230 | 96 |
-| 7 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 107–206 | 107–206 | 238 |
-| 8 | `app/src/lib/features/search/SearchResults.svelte` | dòng 83–142 | 83–142 | 127 |
-| 9 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 1–60 | 1–60 | 265 |
-| 10 | `app/src/lib/ui/token/tokens.css` | dòng 60–70 | 60–70 | 54 |
-| 11 | `app/src/lib/features/search/SearchPage.svelte` | dòng 540–697 | 540–697 | 331 |
-| 12 | `app/src/lib/features/search/SearchPage.svelte` | dòng 928–965 | 928–965 | 60 |
-| 13 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 218–405 | 218–405 | 356 |
-| 14 | `app/src/lib/features/search/SearchResults.svelte` | dòng 311–371 | 311–371 | 115 |
-| 15 | `app/src/lib/features/search/ConditionChip.svelte` | dòng 1–60 | 1–60 | 118 |
-| 16 | `app/src/lib/ui/overlay/menu.ts` | dòng 1–25 | 1–25 | 188 |
+| 3 | `app/src/lib/features/search/Highlight.svelte` | dòng 11–24 | 11–24 | 35 |
+| 4 | `app/src/lib/features/search/SearchPage.svelte` | dòng 850–905 | 850–905 | 117 |
+| 5 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1010–1085 | 1010–1085 | 138 |
+| 6 | `app/src/lib/features/search/SearchPage.svelte` | dòng 1187–1230 | 1187–1230 | 86 |
+| 7 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 107–206 | 107–206 | 325 |
+| 8 | `app/src/lib/features/search/SearchResults.svelte` | dòng 83–142 | 83–142 | 150 |
+| 9 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 1–60 | 1–60 | 285 |
+| 10 | `app/src/lib/ui/token/tokens.css` | dòng 60–70 | 60–70 | 70 |
+| 11 | `app/src/lib/features/search/SearchPage.svelte` | dòng 540–697 | 540–697 | 343 |
+| 12 | `app/src/lib/features/search/SearchPage.svelte` | dòng 928–965 | 928–965 | 108 |
+| 13 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 218–405 | 218–405 | 358 |
+| 14 | `app/src/lib/features/search/SearchResults.svelte` | dòng 311–371 | 311–371 | 130 |
+| 15 | `app/src/lib/features/search/ConditionChip.svelte` | dòng 1–60 | 1–60 | 116 |
+| 16 | `app/src/lib/ui/overlay/menu.ts` | dòng 1–25 | 1–25 | 190 |
 | 17 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 108–131 | 108–131 | 79 |
 | 18 | `app/src/lib/editor/DocEditor.svelte` | dòng 120–132 | 120–132 | 45 |
 
@@ -84,20 +84,20 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 
 ## Tiến độ
 
-- [ ] Ca đỏ cho các dòng Rõ
-- [ ] Sửa theo bảng
+- [x] Ca đỏ cho các dòng Rõ
+- [x] Sửa theo bảng
 - [ ] Ảnh, bảng đo, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mười một dòng 18–28 đúng theo sổ và bảng Đã chốt.
-- [ ] Chỗ khớp ở dòng đang chọn: nền khác nền dòng, chữ đạt 4,5:1, ở sáu chủ đề và Tương phản cao.
-- [ ] Đi hết màn bằng Tab, mũi tên: mọi phần tử có vòng focus 2 px; dropdown «Trong» chọn được bằng bàn phím, trả focus về nút.
-- [ ] Truyện 1 Quyển, 12 Quyển, Chương ngoài Quyển: dải mật độ và nhãn không tràn. Tên Truyện, Quyển dài 200 ký tự không đẩy ngang trang.
-- [ ] 360 px: đầu Xem nhanh có khoảng đệm, không cuộn ngang.
-- [ ] Bộ thử của P-B27, P-B29 đạt.
+- [x] Mười một dòng 18–28 đúng theo sổ và bảng Đã chốt.
+- [x] Chỗ khớp ở dòng đang chọn: nền khác nền dòng, chữ đạt 4,5:1, ở sáu chủ đề và Tương phản cao.
+- [x] Đi hết màn bằng Tab, mũi tên: mọi phần tử có vòng focus 2 px; dropdown «Trong» chọn được bằng bàn phím, trả focus về nút.
+- [x] Truyện 1 Quyển, 12 Quyển, Chương ngoài Quyển: dải mật độ và nhãn không tràn. Tên Truyện, Quyển dài 200 ký tự không đẩy ngang trang.
+- [x] 360 px: đầu Xem nhanh có khoảng đệm, không cuộn ngang.
+- [x] Bộ thử của P-B27, P-B29 đạt.
 - [ ] Ảnh trước và sau ở 1.440 px của mỗi dòng trong bảng đặt ở thân PR, chủ đề Sáng; ba dòng Rõ nhất thêm chủ đề Tối. Không commit ảnh.
-- [ ] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
+- [x] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
 - [ ] `pnpm` (check, lint, format:check, build), Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** xem trên app Windows.
 
@@ -107,4 +107,37 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 18/18, cộng 12 mục `bat-dau` và 1 mục `ma-ts`. Đọc thêm: dòng 27, 28 của sổ nợ hình (mục lục dừng ở dòng 26); khối trang Tìm kiếm của bản sao B5; phần còn lại của các tệp phải sửa.
+- **Đã xong** mười một dòng 18–28, đo bằng `getComputedStyle` hoặc hộp ở chủ đề Sáng:
+
+| Dòng | Đo được sau khi sửa |
+|---|---|
+| 18 | Mọi phần tử đi qua bằng Tab: vòng 2 px `--color-focus` |
+| 19 | Chỗ khớp `#F4E6B8`, đang xem `#E2BE5E`, bo 3 px, không gạch chân; chữ trên 4,5:1 ở sáu chủ đề; Tương phản cao `Mark`, `Highlight` |
+| 20 | `Dropdown` cao 32 px, viền `#77857D`, có dòng phụ |
+| 21 | Cột mờ 55 %, cột đang xem `#E2BE5E`, khe hai Quyển 4 px; có tên Truyện, số Chương, số nhiều nhất, «Đang xem» (cả ở cấp Đoạn), nhãn Quyển |
+| 22 | Tên 22 px/500; thân 16/27,2 px; đầu, chân `#FFFFFF`; đoạn đang xem `#E3EAE4`; «Mùa gió chướng › Quyển 2 · Đoạn 1» |
+| 23 | «khớp tên» cách tên 8 px, nền `#DCE8DF`, 12 px/600; đoạn trích `#3A4A42`; rê bằng 9 % màu chữ |
+| 24 | Chỉ số đậm; ghi chú ở tiêu đề nhóm; «Mỗi trang» dưới danh sách |
+| 25 | Ô tìm 16 px, bo 12 px, viền `#77857D`; nhãn khớp cao 28 px; nút đoạn có vạch 1 px; «Trở lại» không viền |
+| 26 | Hai nhóm, có dòng mô tả; nút mở không viền; «tất cả»; mục đã chọn không nền |
+| 27 | Ba ô số liệu, thêm «Nháp» khi có; nút «Xem các Chương» |
+| 28 | Dải 30 px nền `#E9EEE9`, có chấm; nét đứt `#77857D`; đầu Xem nhanh đệm 5 px |
+
+- **Kiểm** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Hai chỗ đỏ ở lần đầu, đạt khi chạy lại: 3 ca `p_c13_…` (đỏ khi chạy bằng root, đạt bằng người dùng thường) và 13/1.806 ca Playwright (5 ca hết giờ chờ lúc máy quá tải, 8 ca `scrollbar` thiếu bản trình duyệt được ghim). 26 ca mới, đều đỏ trên mã cũ.
+- **Ca cũ đã sửa:** mười một chỗ `.selectOption` sang `Dropdown`; ca «beyond the first shelf page» so tên mục trong danh sách mới.
+- **Chỗ lệch bản sao:**
+  - «Đang xem» nằm dưới dải như sổ ghi; bản sao đặt ở đầu dải.
+  - Chỉ chữ số đậm như sổ ghi; bản sao đậm cả cụm «53 đoạn trong 20 Chương».
+  - Khi lõi chỉ trả một phần đoạn khớp (quá 100), bỏ «nhiều nhất», ghi chú của từng Quyển và số liệu Quyển ở Xem nhanh vì số sẽ sai.
+  - Đệm đầu Xem nhanh 5 px thay 6 px để giữ chiều cao 44 px đã có ca đo.
+- **Sửa sau duyệt vòng 1** (phiên 291222-26827), đã lấy `main` và giữ cả `quiet` lẫn `ghost` ở `MenuButton`:
+  - Chặn: dải lấy Chương đang xem từ chỗ khớp đang chọn, dùng chung cho màu cột, điểm Tab và dòng «Đang xem». Ca «density strip follows the chapter of the selected segment» đỏ trên mã cũ (dòng «Đang xem» rỗng); phủ Chương đầu, giữa, cuối, nháp và mũi tên.
+  - Nên sửa và hai gợi ý: Xem nhanh của Quyển không ghi số khi mới đọc một phần; bỏ «0 / 0» khi chỉ có nháp; ghi chú ở tiêu đề Quyển không gãy dòng. Ba ca, đều đỏ trên mã cũ.
+  - Bộ kiểm đạt trên mã đã ghép `main`: Playwright 2.073/2.073, Node 563/563, Rust 3.871 ca (3 ca `p_c13_…` chạy bằng người dùng thường).
+- **Còn mở** Chưa đặt được ảnh trước và sau vào thân PR (phiên không tải ảnh lên GitHub được, phiếu dặn không commit ảnh). Người kiểm xem trên Windows; phần hình ở [nợ hình](../phat-trien/no-hinh/P-E13.md). Dòng kết quả cấp Quyển vẫn đếm từ phần đã đọc khi quá 100 đoạn, có từ trước phiếu, chưa sửa.
+- **Tiêu hao** một phiên; ngữ cảnh ước chừng vượt mốc 150k. Không có số đo hạn mức.
+
+**Câu hỏi cho TL:** dòng phụ của ô «Trong» lấy chữ của bản sao B5 («Truyện đang mở», «Chương và nháp của Quyển», «Chỉ Chương này», «Bản thảo ngoài Truyện»), vì sổ dòng 20 đòi có dòng phụ mà «Đã chốt» không nêu chữ. Giữ hay đổi chữ?
+
+**Câu hỏi cho chủ dự án:** không có.

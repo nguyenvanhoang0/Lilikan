@@ -1,0 +1,101 @@
+name: Bộ cài Windows
+
+# Dựng bộ cài thử và chạy im lặng trên máy ảo (P-C29). Bấm chạy tay để lấy bộ cài của một commit.
+on:
+  workflow_dispatch:
+  # Chỉ tệp của bộ cài, để PR khác không tốn một lượt dựng.
+  pull_request:
+    paths:
+      - .github/workflows/bo-cai.yml
+      - src-tauri/windows/**
+      - src-tauri/tauri.conf.json
+      - src-tauri/build.rs
+      - src-tauri/icons/icon.ico
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bo-cai-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  bo-cai:
+    name: Dựng và chạy thử bộ cài
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      # Cùng số với kiem.yml.
+      RUSTUP_TOOLCHAIN: "1.101.0"
+      # PR: commit đầu nhánh, không phải commit gộp thử của GitHub.
+      LILIKAN_BUILD_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/quiet-windows
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.101.0"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: bo-cai
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: app/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+      - run: pnpm --dir app install --frozen-lockfile
+      - name: Mẫu bộ cài chép từ đúng bản Tauri đang dùng
+        run: |
+          $cli = (pnpm --dir app exec tauri --version | Select-Object -Last 1) -replace '^tauri-cli\s+', ''
+          foreach ($file in 'installer.nsi', 'Vietnamese.nsh') {
+            $first = Get-Content "src-tauri/windows/$file" -TotalCount 1
+            if (-not $first.EndsWith("tauri-cli-v$cli")) { throw "$file is not copied from tauri-cli-v$cli" }
+          }
+      - name: Dựng hai số phiên bản
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $manifest = Get-Content -Raw Cargo.toml
+          $pattern = '(?s)(\[workspace\.package\].*?\nversion = ")(\d+)\.(\d+)\.(\d+)(")'
+          if ($manifest -notmatch $pattern) { throw 'Workspace version not found' }
+          $old = "$($Matches[2]).$($Matches[3]).$($Matches[4])"
+          $new = "$($Matches[2]).$($Matches[3]).$([int]$Matches[4] + 1)"
+          $output = New-Item "$env:RUNNER_TEMP/installers" -ItemType Directory -Force
+          pnpm --dir app tauri build --ci
+          Copy-Item "target/release/bundle/nsis/Lilikan_${old}_x64-setup.exe" $output
+          # Bản số cao hơn chỉ để thử cài đè, không tải lên.
+          $manifest -replace $pattern, "`${1}$new`${5}" | Set-Content -NoNewline Cargo.toml
+          pnpm --dir app tauri build --ci
+          Copy-Item "target/release/bundle/nsis/Lilikan_${new}_x64-setup.exe" $output
+          "OLD_VERSION=$old", "NEW_VERSION=$new", "INSTALLERS=$output" >> $env:GITHUB_ENV
+      - name: Cài, cài đè, gỡ im lặng rồi so tổng kiểm
+        run: >-
+          ./src-tauri/windows/verify-installer.ps1
+          -OldInstaller "$env:INSTALLERS/Lilikan_${env:OLD_VERSION}_x64-setup.exe"
+          -NewInstaller "$env:INSTALLERS/Lilikan_${env:NEW_VERSION}_x64-setup.exe"
+          -OldVersion $env:OLD_VERSION -NewVersion $env:NEW_VERSION
+      - name: Dung lượng và SHA-256
+        run: |
+          $installer = Get-Item "$env:INSTALLERS/Lilikan_${env:OLD_VERSION}_x64-setup.exe"
+          $hash = (Get-FileHash $installer -Algorithm SHA256).Hash.ToLower()
+          "$hash  $($installer.Name)" | Set-Content "$installer.sha256"
+          @(
+            "| Tệp | Commit | Dung lượng (byte) | SHA-256 |"
+            "|---|---|---|---|"
+            "| $($installer.Name) | $env:LILIKAN_BUILD_COMMIT | $($installer.Length) | $hash |"
+          ) >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bo-cai-windows
+          path: |
+            ${{ env.INSTALLERS }}/Lilikan_${{ env.OLD_VERSION }}_x64-setup.exe
+            ${{ env.INSTALLERS }}/Lilikan_${{ env.OLD_VERSION }}_x64-setup.exe.sha256
+          if-no-files-found: error
+          # Tệp đã nén sẵn.
+          compression-level: 0

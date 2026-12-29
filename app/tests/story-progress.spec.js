@@ -157,8 +157,8 @@ for (const second of [false, true])
     // Không rời màn khi việc đầu chưa rõ kết quả. Đổi kho phải dùng cùng cổng.
     expect(
       await page.evaluate(async () => {
-        const gate = await import("/src/lib/workspace/pending-progress.ts");
-        return gate.sendPendingProgress();
+        const gate = await import("/src/lib/workspace/pending-saves.ts");
+        return (await gate.sendPendingSaves()) === "done";
       }),
     ).toBe(false);
     await page.evaluate(() => {
@@ -220,12 +220,13 @@ test("P-E09 · đổi Truyện và đổi kho đợi cả hai việc", async ({ 
   await record(page, "https://example.com/B");
   await expect.poll(() => hook.held()).toHaveLength(1);
   await page.evaluate(() => {
-    globalThis.vaultGate =
-      import("/src/lib/workspace/pending-progress.ts").then(async (m) => {
-        const ok = await m.sendPendingProgress();
+    globalThis.vaultGate = import("/src/lib/workspace/pending-saves.ts").then(
+      async (m) => {
+        const ok = (await m.sendPendingSaves()) === "done";
         globalThis.vaultChanged = ok;
         return ok;
-      });
+      },
+    );
     location.hash = "#/story/00000000-0000-0000-0000-000000000010";
   });
   await hook.release("pubRecordAdd", 1);
@@ -282,10 +283,11 @@ test("P-E09 · hai đích, một lựa chọn khi ghi", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Thu hồi sẵn sàng đăng" }).click();
   await expect(button(page, "Hoàn tác")).toBeVisible();
   const flush = () =>
-    page.evaluate(async () =>
-      (
-        await import("/src/lib/workspace/pending-progress.ts")
-      ).sendPendingProgress(),
+    page.evaluate(
+      async () =>
+        (await (
+          await import("/src/lib/workspace/pending-saves.ts")
+        ).sendPendingSaves()) === "done",
     );
   expect(await flush()).toBe(true);
   const revoke = (await ipc(page).calls()).find(
