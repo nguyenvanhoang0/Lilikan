@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, trang Lưu trữ.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 6, 7. TL sửa theo mô phỏng [#1163](https://github.com/nguyenvanhoang0/Lilikan/pull/1163) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1163 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
-- **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) đã gộp) ([P-A83](P-A83-xem-truoc-khi-luu-tru.md) đã gộp #1151) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-E11](P-E11-gom-chuong-va-nhan-chuong.md) đã gộp #1095); **Mở khóa** [P-E66](P-E66-xoa-quyen-tren-kho-that.md)
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1163 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) đã gộp) ([P-A83](P-A83-xem-truoc-khi-luu-tru.md) đã gộp #1151) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-E11](P-E11-gom-chuong-va-nhan-chuong.md) đã gộp #1095); **Mở khóa** [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md)
 
 ## Mục lục đọc
 
@@ -52,21 +52,21 @@
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; Truyện 3.000 Chương.
-- **Ngoài miền:** Xóa Quyển, Xóa Chương ([P-E66](P-E66-xoa-quyen-tren-kho-that.md)); xóa vĩnh viễn; lưu trữ nhiều Chương một lượt; lưu trữ từ Soạn thảo.
+- **Ngoài miền:** Xóa Quyển, Xóa Chương ([P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md)); xóa vĩnh viễn; lưu trữ nhiều Chương một lượt; lưu trữ từ Soạn thảo.
 
 ## Tiến độ
 
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đi hết Mục tiêu. Gõ dở ở Chương đó, về trang Quyển, lưu trữ, khôi phục: chữ còn đủ.
-- [ ] Lưu trữ Chương 12 rồi cả Quyển 2, bấm Hoàn tác của Chương 12: có câu báo. Bấm Lưu trữ hai lần nhanh: một lượt ghi. Hết hạn chờ rồi bấm lại: thành công.
-- [ ] Số ở hộp bằng số ở trang Lưu trữ sau đó.
-- [ ] Hoàn tác sau khi đã dời Chương khác.
-- [ ] Lưu trữ Chương cuối cùng của Truyện: trang hiện trạng thái trống.
+- [x] Đi hết Mục tiêu. Gõ dở ở Chương đó, về trang Quyển, lưu trữ, khôi phục: chữ còn đủ.
+- [x] Lưu trữ Chương 12 rồi cả Quyển 2, bấm Hoàn tác của Chương 12: có câu báo. Bấm Lưu trữ hai lần nhanh: một lượt ghi. Hết hạn chờ rồi bấm lại: thành công.
+- [x] Số ở hộp bằng số ở trang Lưu trữ sau đó.
+- [x] Hoàn tác sau khi đã dời Chương khác.
+- [x] Lưu trữ Chương cuối cùng của Truyện: trang hiện trạng thái trống.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
@@ -82,7 +82,7 @@ Xóa vĩnh viễn (chờ chủ dự án chốt).
 - **Kiểm:** `archive-story.spec.js` 22 ca. Phá thử bốn chỗ (chặn bấm đúp, giữ `op_id`, `conflict.state` khi hoàn tác, theo `archived`): ca tương ứng đỏ. Ca «chữ gõ dở còn đủ» là hồi quy trên bộ lệnh mẫu. Kết quả bộ đầy đủ ở thân PR.
 - **Ngoài Phạm vi sửa:** khóa chữ `library.draft.archive` ở `i18n/vi.json`; `live-structure.spec.js` thêm «Lưu trữ» vào danh sách menu. Bộ lệnh mẫu nay dời Chương, bản thảo, Quyển thật (`sample-removal.ts`).
 - **Chỗ lệch bản sao** (A20 `1798520565-0dc5`):
-  - ⋯ của Quyển chỉ có «Lưu trữ cả Quyển…»; Xóa Quyển ở [P-E66](P-E66-xoa-quyen-tren-kho-that.md), ô chọn dữ liệu riêng của Quyển cần lõi (#849).
+  - ⋯ của Quyển chỉ có «Lưu trữ cả Quyển…»; Xóa Quyển ở [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md), ô chọn dữ liệu riêng của Quyển cần lõi (#849).
   - Câu cuối hộp Quyển giữ câu của P-B80 (hồ sơ, ý tưởng, cảnh dự kiến chuyển lên Truyện) vì đúng với lõi; bản sao ghi «không đổi».
   - Hộp Quyển đếm Chương và bản thảo, bằng số hàng ở trang Lưu trữ; ba số theo Chương ở dòng phụ.
   - Bản thảo dùng nút chữ cạnh «Tạo Chương từ bản thảo…», không phải ⋯.
