@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** các màn nêu ở Hợp đồng.
 - **Bản sửa của** Không có. Gộp P-E89 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL gom 29/12 từ mục Nên sửa của duyệt [#1153](https://github.com/nguyenvanhoang0/Lilikan/pull/1153), [#1137](https://github.com/nguyenvanhoang0/Lilikan/pull/1137), [#1156](https://github.com/nguyenvanhoang0/Lilikan/pull/1156), câu hỏi của [#1158](https://github.com/nguyenvanhoang0/Lilikan/pull/1158), ca chập chờn ở [#1139](https://github.com/nguyenvanhoang0/Lilikan/pull/1139) và MD-04 của [đối chiếu 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md). Hàng 14, 15 từ duyệt [#1176](https://github.com/nguyenvanhoang0/Lilikan/pull/1176), [#1166](https://github.com/nguyenvanhoang0/Lilikan/pull/1166). Tách 29/12 19:50 theo mô phỏng [#1221](https://github.com/nguyenvanhoang0/Lilikan/pull/1221): hàng thuật ngữ, phím cuộn, Tìm và thay sang [P-E70](P-E70-don-giao-dien-sau-duyet-29-12.md); lỗi Enter ở đầu đoạn sang [P-E88](P-E88-enter-dau-doan-giu-id.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1240 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1240 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E26](P-E26-noi-viet-tiep.md), [P-B48](P-B48-noi-timeline-canh.md), [P-E17](P-E17-sua-hinh-vung-viet-va-thanh-phan-chung.md) đã gộp #1185) ([P-E12](P-E12-thuat-ngu-ban-dich.md) đã gộp #1156) ([P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1176) ([P-E56](P-E56-don-loi-nho-tren-man.md) đã gộp #1166); **Mở khóa** —
 
 ## Mục lục đọc
@@ -86,9 +86,9 @@ Mỗi hàng ở bảng dưới hết lỗi, kèm một ca đỏ trước khi s�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -102,4 +102,29 @@ Mã lõi.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** chờ duyệt, PR #1259. Đủ 14 hàng. Đã đọc 18/18.
+
+**Ca và mã cũ**
+
+- Đỏ trên mã cũ, phần chính: hàng 1, 2 (hai câu mới), 3, 5, 7, 8. Phần 2: hàng 1, 2, 3, 5, 6.
+- Hồi quy, xanh trên mã cũ: hàng 4 (dấu gửi một lần, thanh theo khung Phụ), hàng 6, cột Cảnh của Chương khi danh sách lỗi, điểm mất phiên bản, mục thuật ngữ đã gỡ, bấm Thay bằng chuột, phím cuộn nhường nút, hộp thoại, dải tab.
+- Phần 2 hàng 4: ca cũ đặt chủ đề trước khi trang danh mục áp chủ đề của nó, nên có thể đo «sys» cho mọi dòng. Nay chờ trang dựng xong và kiểm chủ đề cả sau khi đo.
+
+**Điểm đáng xem**
+
+- `E18-6` còn chập chờn vì trình duyệt bỏ phím bấm khi hiệu ứng cuộn của phím trước đang chạy, kể cả lúc focus ở vùng cuộn. Vì vậy các phím này đặt thẳng vị trí, không còn hiệu ứng trượt; con lăn, phím mũi tên như cũ. Đạt 50/50 khi tải máy khoảng 16; trước đó 32/50. Phím giữ không cuộn trong Soạn thảo.
+- Giữ Enter ở hộp «Thay tất cả» cũng chèn đoạn vào bài, sửa cùng một chỗ.
+- Hoàn tác bỏ gắn: lõi trả `notfound.object` cho cả hồ sơ mất và mục đã gỡ, nên gửi lại không kèm hồ sơ; chỉ mục đã gỡ mới lỗi lần nữa.
+- Đọc dòng đầu của bản thảo lỗi thì thẻ Viết tiếp vẫn hiện, ghi «Bản thảo chưa đặt tên».
+
+**Câu hỏi cho TL**
+
+1. Phím cuộn không còn hiệu ứng trượt, có được không? Muốn giữ hiệu ứng thì cần theo dõi đích cuộn riêng.
+
+**Ngoài mục lục:** `scene-book.svelte.ts` (cách mở Doc chỉ đọc), `CatalogPage`, `main.ts` (lúc áp chủ đề), `sample-terms.ts`, `sample-commands.ts` (lỗi giả).
+
+**Chạm** #1235 ở `App.svelte`, `StudioPage.svelte`; #1248 ở `App.svelte`: bên gộp sau lấy main. Không thêm khóa vào `app/src/lib/i18n/vi.json`; hai nút thẻ xuất dùng lại khóa `settings.backup.*`.
+
+**Phần hình:** [nợ hình](../phat-trien/no-hinh/P-E70.md).
+
+**Tiêu hao:** một phiên; % hạn mức không đo được; ngữ cảnh ước vượt mốc 150k ở cuối phiên, vẫn làm nốt vì chỉ còn chạy kiểm.
