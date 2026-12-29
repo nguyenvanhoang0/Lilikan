@@ -13,31 +13,21 @@ use lilikan_core::{
             LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
             LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
             LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes,
-            LibVolumeUpdateReq, LibVolumeUpdateRes, NarrativeChangeHook, VaultArchiveListReq,
-            VaultArchiveListRes, VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq,
-            VaultArchiveRes, VaultRestoreReq, VaultRestoreRes, VolumeLifecycleHook,
+            LibVolumeUpdateReq, LibVolumeUpdateRes, VaultArchiveListReq, VaultArchiveListRes,
+            VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq, VaultArchiveRes,
+            VaultRestoreReq, VaultRestoreRes,
         },
         n3_editor::DocTarget,
-    },
-    modules::{
-        m01_idea::IdeaVolumeLifecycle, m02_wiki::WikiVolumeLifecycle,
-        m04_tl::TimelineVolumeLifecycle,
     },
 };
 use tauri::State;
 
 use crate::{
     editor::with_released_rights,
+    module_hooks::{NARRATIVE, VOLUME},
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
-
-/// Phần giữ cảnh dự kiến, ý tưởng và hồ sơ Wiki trong Quyển. Mọi lệnh xóa, lưu trữ, hoàn tác và xem trước Quyển dùng chung.
-pub(crate) const VOLUME_HOOKS: &[&dyn VolumeLifecycleHook] = &[
-    &TimelineVolumeLifecycle,
-    &IdeaVolumeLifecycle,
-    &WikiVolumeLifecycle,
-];
 
 #[tauri::command]
 pub(crate) fn lib_shelf_list(
@@ -75,19 +65,17 @@ pub(crate) fn lib_volume_create(
     n2_library::lib_volume_create(&state.session()?.vault, req, utc_now_ms()?)
 }
 
-/// Mô-đun nghe thứ tự kể đổi. Như `lib_chapter_move`, chưa có mô-đun nào nối.
-const NARRATIVE_HOOKS: &[&dyn NarrativeChangeHook] = &[];
-
 #[tauri::command]
 pub(crate) fn lib_volume_delete(
     state: State<'_, AppState>,
     req: LibVolumeDeleteReq,
 ) -> Result<LibVolumeDeleteRes, AppError> {
-    n2_library::lib_volume_delete_with_hooks(
+    n2_library::lib_volume_delete_with_narrative_hooks(
         &state.session()?.vault,
         req,
         utc_now_ms()?,
-        VOLUME_HOOKS,
+        VOLUME,
+        NARRATIVE,
     )
 }
 
@@ -96,7 +84,7 @@ pub(crate) fn lib_volume_delete_undo(
     state: State<'_, AppState>,
     req: LibVolumeDeleteUndoReq,
 ) -> Result<LibVolumeDeleteUndoRes, AppError> {
-    n2_library::lib_volume_delete_undo(&state.session()?.vault, req, utc_now_ms()?, VOLUME_HOOKS)
+    n2_library::lib_volume_delete_undo(&state.session()?.vault, req, utc_now_ms()?, VOLUME)
 }
 
 #[tauri::command]
@@ -120,7 +108,7 @@ pub(crate) fn lib_chapter_move(
     state: State<'_, AppState>,
     req: LibChapterMoveReq,
 ) -> Result<LibChapterMoveRes, AppError> {
-    n2_library::lib_chapter_move(&state.session()?.vault, req, utc_now_ms()?)
+    n2_library::lib_chapter_move_with_hooks(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE)
 }
 
 #[tauri::command]
@@ -128,7 +116,7 @@ pub(crate) fn lib_chapters_move(
     state: State<'_, AppState>,
     req: LibChaptersMoveReq,
 ) -> Result<LibChaptersMoveRes, AppError> {
-    n2_library::lib_chapters_move(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE_HOOKS)
+    n2_library::lib_chapters_move(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE)
 }
 
 #[tauri::command]
@@ -140,8 +128,8 @@ pub(crate) fn lib_chapters_move_undo(
         &state.session()?.vault,
         req,
         utc_now_ms()?,
-        NARRATIVE_HOOKS,
-        VOLUME_HOOKS,
+        NARRATIVE,
+        VOLUME,
     )
 }
 
@@ -515,7 +503,7 @@ pub(crate) fn vault_archive_preview(
     state: State<'_, AppState>,
     req: VaultArchivePreviewReq,
 ) -> Result<VaultArchivePreviewRes, AppError> {
-    n2_library::vault_archive_preview(&state.session()?.vault, req, VOLUME_HOOKS)
+    n2_library::vault_archive_preview(&state.session()?.vault, req, VOLUME)
 }
 #[tauri::command]
 pub(crate) fn vault_archive(
@@ -535,7 +523,8 @@ pub(crate) fn vault_archive(
             &session.editor,
             req,
             utc_now_ms()?,
-            VOLUME_HOOKS,
+            VOLUME,
+            NARRATIVE,
         )
     };
     match held {
@@ -548,5 +537,5 @@ pub(crate) fn vault_restore(
     state: State<'_, AppState>,
     req: VaultRestoreReq,
 ) -> Result<VaultRestoreRes, AppError> {
-    n2_library::vault_restore(&state.session()?.vault, req, utc_now_ms()?)
+    n2_library::vault_restore(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE)
 }

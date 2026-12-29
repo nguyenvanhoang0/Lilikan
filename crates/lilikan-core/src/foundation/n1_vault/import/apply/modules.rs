@@ -362,6 +362,12 @@ impl ImportRun<'_> {
                     if plan.child_parent(kind, id).is_none() {
                         note_copy(&mut context, plan, record, &mapped)?;
                     }
+                    // Biên nhận dùng chung take_incoming cho tạo và thay, như ở `module`.
+                    if plan.record_decision(record) == Some(ImportDecision::TakeIncoming)
+                        && !self.created_objects.contains(&id)
+                    {
+                        context.take_incoming.insert(require_uuid(&mapped, "id")?);
+                    }
                     accepted.push(mapped);
                 }
             }

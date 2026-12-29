@@ -2,7 +2,10 @@
   import { onMount, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
-  import { registerPendingProgress } from "../../workspace/pending-progress";
+  import {
+    registerPendingSave,
+    type SaveOutcome,
+  } from "../../workspace/pending-saves";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import type { StoryId } from "../../types/gen/StoryId";
@@ -165,16 +168,16 @@
           .join(", ");
     });
   }
-  async function drain(closing: boolean) {
+  async function drain(closing: boolean): Promise<SaveOutcome> {
     page?.flush();
     // onclose của thông báo đợi tác vụ Hoàn tác trong cùng lượt.
     await Promise.resolve();
     while (running) await running;
     await creating;
-    if (!queue.length && !failed && !(adding && addError)) return true;
-    if (closing && warned) return true;
+    if (!queue.length && !failed && !(adding && addError)) return "done";
+    if (closing && warned) return "done";
     if (closing) warned = true;
-    return false;
+    return "blocked";
   }
   function retry() {
     error = "";
@@ -226,7 +229,7 @@
   }
   onMount(() => {
     void load();
-    const unregister = registerPendingProgress(drain);
+    const unregister = registerPendingSave(drain);
     return () => {
       disposed = true;
       unregister();

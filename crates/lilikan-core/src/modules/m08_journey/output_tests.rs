@@ -1,7 +1,8 @@
 //! Ca nghiệm thu P-M95 trên kho thật: số đo từ bộ ghi N6, ngày và giờ đọc điều khiển được.
 
 use super::super::{
-    GoalScope, OutputAmounts, OutputDay, OutputDayStatus as Status, OutputReport, OutputScope,
+    GoalScope, OutputAmounts, OutputDay, OutputDayStatus as Status, OutputQuery, OutputReport,
+    OutputScope,
 };
 use super::goal_tests::{OTHER_STORY, STORY_SCOPE, VOLUME, seed_gap, seed_goal, seed_other_story};
 use super::{
@@ -11,7 +12,7 @@ use super::{
 };
 use crate::{
     common::id::VolumeId,
-    foundation::n6_framework::session_recorder::{Edit, TransactionKind},
+    foundation::n6_framework::session_recorder::{Edit, EditPlace, TransactionKind},
 };
 
 const HOUR_MS: i64 = 60 * MINUTE_MS;
@@ -23,8 +24,25 @@ const VOLUME_DOC: DocId = DocId(Uuid::from_u128(0x14));
 const OTHER_VOLUME: VolumeId = VolumeId(Uuid::from_u128(0x112));
 const STORY_OUTPUT: OutputScope = OutputScope::Story(STORY);
 
+fn query<'a>(
+    scope: OutputScope,
+    from: &'a str,
+    to: &'a str,
+    tz_offset_min: i32,
+) -> OutputQuery<'a> {
+    OutputQuery {
+        scope,
+        include_wiki: false,
+        from,
+        to,
+        tz_offset_min,
+    }
+}
+
 fn read(journey: &Journey<'_>, scope: OutputScope, from: &str, to: &str) -> OutputReport {
-    journey.output_by_day(scope, from, to, 420, LATER).unwrap()
+    journey
+        .output_by_day(query(scope, from, to, 420), LATER)
+        .unwrap()
 }
 
 fn day(journey: &Journey<'_>, scope: OutputScope, day: &str) -> OutputDay {
@@ -39,6 +57,7 @@ fn amounts(words: i64, minutes: impl Into<Option<f64>>, sessions: i64) -> Output
         words: Some(words),
         minutes: minutes.into(),
         sessions: Some(sessions),
+        ..OutputAmounts::default()
     }
 }
 
@@ -146,7 +165,7 @@ fn counts_only_typed_words() {
             observation(at),
             Edit {
                 doc: DOC,
-                scope,
+                place: EditPlace::Text(scope),
                 version_id: None,
                 kind,
                 added,
@@ -232,7 +251,7 @@ fn today_is_unmeasured_when_recording_has_been_off_since_midnight() {
     let statuses =
         |now| {
             let report = journey
-                .output_by_day(OutputScope::Standalone, DAY, NEXT_DAY, 420, now)
+                .output_by_day(query(OutputScope::Standalone, DAY, NEXT_DAY, 420), now)
                 .unwrap();
             assert!(report.days.iter().all(
                 |day| day.status == Status::Measured || day.amounts == OutputAmounts::default()
@@ -352,7 +371,7 @@ fn volumes_count_the_docs_they_hold_now() {
     assert_eq!(volume(OTHER_VOLUME), amounts(130, None, 1));
     let missing = VolumeId(Uuid::from_u128(0x999));
     let error = journey
-        .output_by_day(OutputScope::Volume(missing), DAY, DAY, 420, LATER)
+        .output_by_day(query(OutputScope::Volume(missing), DAY, DAY, 420), LATER)
         .unwrap_err();
     assert_eq!(error.code, "notfound.object");
 }
@@ -538,7 +557,7 @@ fn reading_zone_moves_today_but_not_recorded_days() {
             at,
             Edit {
                 doc: DOC,
-                scope: Scope::Story(STORY),
+                place: EditPlace::Text(Scope::Story(STORY)),
                 version_id: None,
                 kind: TransactionKind::Typing,
                 added,
@@ -555,7 +574,7 @@ fn reading_zone_moves_today_but_not_recorded_days() {
     );
     let read = |offset| {
         journey
-            .output_by_day(STORY_OUTPUT, DAY, NEXT_DAY, offset, START + HOUR_MS)
+            .output_by_day(query(STORY_OUTPUT, DAY, NEXT_DAY, offset), START + HOUR_MS)
             .unwrap()
             .days
             .iter()
@@ -587,7 +606,7 @@ fn checks_the_range_and_reads_while_the_module_is_off() {
         (DAY, "16/12/2026", "to"),
     ] {
         let error = journey
-            .output_by_day(STORY_OUTPUT, from, to, 420, LATER)
+            .output_by_day(query(STORY_OUTPUT, from, to, 420), LATER)
             .unwrap_err();
         assert_eq!(error.code, "input.invalid", "{from} {to}");
         assert_eq!(error.fields.unwrap()[0].field, field);
@@ -638,7 +657,7 @@ fn ten_thousand_sessions_use_a_fixed_number_of_queries() {
                     Some(|_| COUNT.set(COUNT.get() + 1)),
                 );
                 let clock = Instant::now();
-                let report = journey.read_output(conn, scope, from, to, 420, now)?;
+                let report = journey.read_output(conn, query(scope, from, to, 420), now)?;
                 let elapsed = clock.elapsed();
                 conn.trace_v2(TraceEventCodes::empty(), None);
                 Ok((COUNT.get(), elapsed, report))

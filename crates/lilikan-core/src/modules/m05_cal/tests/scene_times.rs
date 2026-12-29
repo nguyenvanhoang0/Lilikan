@@ -1148,3 +1148,20 @@ fn hook_is_free_without_times() {
     c.hook().unwrap();
     assert_eq!(c.timeline.reads.get(), 0);
 }
+
+// Nghiệm thu P-A84: ca 7. Đọc giờ bằng giao dịch chỉ đọc, không mượn đường ghi.
+#[test]
+fn scene_times_are_read_in_a_read_transaction() {
+    let c = Case::new(true, false);
+    let scenes = c.scenes(2);
+    let before = c.snapshot();
+    c.vault()
+        .read_transaction(DbFile::Workspace, |t| {
+            let times = scene_times(t, &c.timeline, c.context, &scenes)?;
+            assert_eq!(times.len(), 2);
+            assert!(t.execute("DELETE FROM cal_scene_times", []).is_err());
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(c.snapshot(), before);
+}

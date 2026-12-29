@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Thư viện, Cài đặt › Dữ liệu.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 8. TL sửa theo mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164) 29/12. TL sửa theo mô phỏng [#1193](https://github.com/nguyenvanhoang0/Lilikan/pull/1193) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) #956, [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) #956, [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -17,14 +17,14 @@
 | 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 39–43 | 39–43 | 344 |
 | 3 | `app/src/lib/features/transfer/transfer.ts` | dòng 1–41 | 1–41 | 243 |
 | 4 | `app/src/lib/features/transfer/transfer.ts` | dòng 98–159 | 98–159 | 274 |
-| 5 | `src-tauri/src/import_export.rs` | dòng 156–340 | 156–340 | 447 |
+| 5 | `src-tauri/src/import_export.rs` | dòng 160–351 | 160–351 | 465 |
 | 6 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 160–202 | 160–202 | 394 |
 | 7 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 230–274 | 230–274 | 514 |
 | 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–96 | 1–96 | 405 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 120 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 324–356 | 324–356 | 149 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 409–427 | 409–427 | 73 |
-| 12 | `src-tauri/src/main.rs` | dòng 313–333 | 313–333 | 67 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 365–397 | 365–397 | 149 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 428–446 | 428–446 | 73 |
+| 12 | `src-tauri/src/main.rs` | dòng 314–334 | 314–334 | 67 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 324 |
 
 ## Mục tiêu
@@ -37,6 +37,7 @@ Tác giả chọn một gói `.zip` xuất từ máy khác. Xem trước nói g�
 
 ## Hợp đồng
 
+- Thêm câu dịch cho hai khóa lõi trả ở P-M88: `in_use` (mục đang được chỗ khác dùng nên không lấy được) và `merge_state` (hồ sơ đã gộp khác nhau ở hai bên).
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); bản mẫu đổi ID có đuôi `-sample`, giữ bộ thử trên dữ liệu mẫu. Giữ cách hiện; các hàm ghi đổi sang chờ lõi trả lời, hộp ở lại khi lỗi. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - **Hộp chọn mở đúng một lần:** `Ready` trả `package_path`; Nhập gửi lại đúng đường dẫn đó, tên tệp trên màn lấy từ đó. **Hai nút** «Chọn tệp .zip…», «Chọn thư mục gói…»: một hộp của Windows không chọn được cả hai. `VaultImportPreviewReq` thêm `source: "zip" | "folder"`, dùng hai hộp có sẵn ở `state.rs`. Nút thứ hai chưa có ở bản thiết kế, ghi Chỗ lệch.
 - **`op_id`:** Chạy lại sau khi hủy hay hết hạn chờ thì cùng `op_id`; đổi lựa chọn hoặc xem trước lại thì `op_id` mới, vì lõi gắn `op_id` với bộ quyết định. Đổi kho khi đang xem trước thì bỏ kết quả.

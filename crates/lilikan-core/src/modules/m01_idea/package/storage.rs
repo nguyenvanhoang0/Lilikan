@@ -7,9 +7,12 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use crate::{
-    common::error::AppError,
-    foundation::n1_vault::{
-        import::ImportLoadContext, object_registry::create_object, package::PackageSelection,
+    common::{error::AppError, id::ContextId},
+    foundation::{
+        n1_vault::{
+            import::ImportLoadContext, object_registry::create_object, package::PackageSelection,
+        },
+        n2_library::invalidate_volume_undo_placement,
     },
 };
 
@@ -188,8 +191,16 @@ pub(super) fn require_own_docs(
     Ok(())
 }
 
+/// Cách ghi một ý. `Replace` sửa tại chỗ vì lượt dùng, mốc gieo thu hoạch trỏ tới các hàng này.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Mode {
+    Restore,
+    Add,
+    Replace,
+}
+
 /// Ghi ý, thẻ và vị trí. Nơi dùng ghi riêng ở `load_usage`, sau khi mọi mô-đun đã nạp.
-pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord) -> Result<(), AppError> {
+pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord, mode: Mode) -> Result<(), AppError> {
     let scope = idea.owner_scope_id.as_bytes();
     let id = idea.id.as_bytes();
     let owner_exists: bool = tx.query_row(
@@ -225,19 +236,41 @@ pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord) -> Result<(), AppErr
     if let Some(doc) = idea.body_doc_id {
         require_doc(tx, doc)?;
     }
-    tx.execute(
-        "INSERT INTO ideas (idea_id, title, body_doc_id, status_code, lifecycle_code,
-                            created_utc_ms, updated_utc_ms)
-         VALUES (?1, ?2, ?3, 'unused', ?4, ?5, ?6)",
-        params![
-            id,
-            idea.title,
-            idea.body_doc_id.as_ref().map(Uuid::as_bytes),
-            idea.lifecycle_code,
-            idea.created_utc_ms,
-            idea.updated_utc_ms
-        ],
-    )?;
+    if mode == Mode::Replace {
+        // Trạng thái Lưu trữ nằm ở `objects` nên không bị chạm.
+        let changed = tx.execute(
+            "UPDATE ideas SET title = ?2, body_doc_id = ?3, lifecycle_code = ?4,
+                    created_utc_ms = ?5, updated_utc_ms = ?6
+             WHERE idea_id = ?1",
+            params![
+                id,
+                idea.title,
+                idea.body_doc_id.as_ref().map(Uuid::as_bytes),
+                idea.lifecycle_code,
+                idea.created_utc_ms,
+                idea.updated_utc_ms
+            ],
+        )?;
+        if changed == 0 {
+            return Err(AppError::new("db.integrity").with_detail("Missing Idea row to replace"));
+        }
+        tx.execute("DELETE FROM idea_tag_links WHERE idea_id = ?1", [id])?;
+        replace_placements(tx, idea)?;
+    } else {
+        tx.execute(
+            "INSERT INTO ideas (idea_id, title, body_doc_id, status_code, lifecycle_code,
+                                created_utc_ms, updated_utc_ms)
+             VALUES (?1, ?2, ?3, 'unused', ?4, ?5, ?6)",
+            params![
+                id,
+                idea.title,
+                idea.body_doc_id.as_ref().map(Uuid::as_bytes),
+                idea.lifecycle_code,
+                idea.created_utc_ms,
+                idea.updated_utc_ms
+            ],
+        )?;
+    }
     for tag in &idea.tags {
         let tag_id = tag.tag_id.as_bytes();
         let inserted = tx.execute(
@@ -245,7 +278,8 @@ pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord) -> Result<(), AppErr
              ON CONFLICT(tag_id) DO NOTHING",
             params![tag_id, scope, tag.name, tag.color],
         )?;
-        if inserted == 0 {
+        // Khi nhập, thẻ của máy được giữ dù gói ghi tên hay màu khác.
+        if inserted == 0 && mode == Mode::Restore {
             let same: bool = tx.query_row(
                 "SELECT scope_id = ?2 AND name = ?3 AND color IS ?4 FROM idea_tags WHERE tag_id = ?1",
                 params![tag_id, scope, tag.name, tag.color],
@@ -282,27 +316,70 @@ pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord) -> Result<(), AppErr
     Ok(())
 }
 
-/// Ghi một nơi dùng. Khóa ngoại đòi đích đã có trong sổ đối tượng.
+/// Thêm một nơi dùng, hoặc sửa tại chỗ nơi dùng cùng ID của chính ý đó. Mốc gieo, thu hoạch
+/// trỏ tới hàng này nên không xóa rồi chèn. Khóa ngoại đòi đích đã có trong sổ đối tượng.
 pub(super) fn load_usage(tx: &Transaction<'_>, idea: Uuid, usage: &Usage) -> Result<(), AppError> {
-    tx.prepare_cached(
-        "INSERT INTO idea_uses (use_id, idea_id, context_id, target_id, target_kind, use_code,
-                               anchor_id, binding_no, operation_id, created_utc_ms,
-                               detached_utc_ms, was_used)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-    )?
-    .execute(params![
-        usage.use_id.as_bytes(),
-        idea.as_bytes(),
-        usage.context_id.as_bytes(),
-        usage.target_id.as_bytes(),
-        usage.target_kind,
-        usage.use_code,
-        usage.anchor_id.as_ref().map(Uuid::as_bytes),
-        usage.binding_no,
-        usage.operation_id.as_bytes(),
-        usage.created_utc_ms,
-        usage.detached_utc_ms,
-        usage.was_used,
-    ])?;
+    let written = tx
+        .prepare_cached(
+            "INSERT INTO idea_uses (use_id, idea_id, context_id, target_id, target_kind, use_code,
+                                   anchor_id, binding_no, operation_id, created_utc_ms,
+                                   detached_utc_ms, was_used)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)
+             ON CONFLICT (use_id) DO UPDATE SET
+                 context_id = excluded.context_id, target_id = excluded.target_id,
+                 target_kind = excluded.target_kind, use_code = excluded.use_code,
+                 anchor_id = excluded.anchor_id, binding_no = excluded.binding_no,
+                 operation_id = excluded.operation_id, created_utc_ms = excluded.created_utc_ms,
+                 detached_utc_ms = excluded.detached_utc_ms, was_used = excluded.was_used
+             WHERE idea_uses.idea_id = excluded.idea_id",
+        )?
+        .execute(params![
+            usage.use_id.as_bytes(),
+            idea.as_bytes(),
+            usage.context_id.as_bytes(),
+            usage.target_id.as_bytes(),
+            usage.target_kind,
+            usage.use_code,
+            usage.anchor_id.as_ref().map(Uuid::as_bytes),
+            usage.binding_no,
+            usage.operation_id.as_bytes(),
+            usage.created_utc_ms,
+            usage.detached_utc_ms,
+            usage.was_used,
+        ])?;
+    if written == 0 {
+        return Err(AppError::new("db.integrity").with_detail("Idea usage ID is already taken"));
+    }
+    Ok(())
+}
+
+// Lượt hoàn tác của Quyển ghi lại chỗ cũ của ý, nên mọi chỗ xếp đổi phải báo như khi dời tay.
+fn replace_placements(tx: &Transaction<'_>, idea: &IdeaRecord) -> Result<(), AppError> {
+    let mut query =
+        tx.prepare_cached("SELECT context_id, volume_id FROM idea_placements WHERE idea_id = ?1")?;
+    let local: BTreeSet<(Uuid, Uuid)> = query
+        .query_map([idea.id.as_bytes()], |row| {
+            Ok((
+                row.get(0).map(Uuid::from_bytes)?,
+                row.get(1).map(Uuid::from_bytes)?,
+            ))
+        })?
+        .collect::<Result<_, _>>()?;
+    let incoming = idea
+        .placements
+        .iter()
+        .map(|placement| (placement.context_id, placement.volume_id))
+        .collect();
+    let moved: BTreeSet<Uuid> = local
+        .symmetric_difference(&incoming)
+        .map(|(context, _)| *context)
+        .collect();
+    for context in moved {
+        invalidate_volume_undo_placement(tx, ContextId(context), idea.id)?;
+    }
+    tx.execute(
+        "DELETE FROM idea_placements WHERE idea_id = ?1",
+        [idea.id.as_bytes()],
+    )?;
     Ok(())
 }

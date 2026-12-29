@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) theo mô phỏng [#1212](https://github.com/nguyenvanhoang0/Lilikan/pull/1212): phần này phải sửa lõi N1.
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md), [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md); **Mở khóa** [P-A93](P-A93-chuyen-thu-muc-kho.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** [P-A93](P-A93-chuyen-thu-muc-kho.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 

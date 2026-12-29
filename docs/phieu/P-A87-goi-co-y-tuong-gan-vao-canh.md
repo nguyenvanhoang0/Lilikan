@@ -103,15 +103,12 @@ Giao diện; đổi định dạng gói.
   - Ý gắn vào cảnh phục hồi, nhập, Sao chép và chạy tiếp được; nơi dùng trỏ đúng cảnh.
   - `RestoreCodec` thêm `required_targets` (kiểm trước khi ghi) và `load_links` (nạp sau mọi mô-đun). Có thêm `links_receipt_key` để N1 biết khóa trước khi gọi: chạy tiếp gặp khóa đã ghi thì bỏ qua bước. Thân mặc định rỗng.
   - Phục hồi gọi `load_links` trong cùng giao dịch, sau vòng `load`. Nhập có lô riêng sau lô mô-đun cuối; không thêm nơi dùng thì không có biên nhận.
-- **Bộ thử** 13 ca `a87_*` ở `tests/import_package/idea_scenes.rs`; bảng ca ở thân PR. `a75_resume_keeps_tag_and_use_ids` chỉ đổi chỗ đọc `use_id`.
-- **Kiểm** `cargo fmt`, `clippy`, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py` đạt. `cargo test`: 4.038 đạt, 18 bỏ qua, 3 đỏ ở `rebuild_faults` vì máy chạy bằng root; chạy lại nhóm đó bằng tài khoản thường thì đạt. CI chưa chạy lúc ghi.
-- **Đo** 5.000 ý, 15.000 nơi dùng ở một cảnh (bản debug): nhập 2,6 giây, phục hồi 2,1 giây.
+  - Vòng 2, ghép P-M88 (Quyết định TL 30/12): hòa giải nơi dùng nằm ở `load_links`. Ý chọn Lấy bản gói thì nơi dùng được sửa hoặc gỡ theo gói; ý khác giữ trạng thái dùng ở máy. Số trả về là số nơi dùng đã thêm, sửa hoặc gỡ, chữ ký không đổi. N1 báo ý được Lấy qua `takes_incoming` sẵn có.
+- **Bộ thử** 18 ca `a87_*` ở `tests/import_package/idea_scenes.rs`, gồm 5 ca cho phần ghép; bảng ca ở thân PR. Bộ thử của P-M88 không sửa. `a75_resume_keeps_tag_and_use_ids` chỉ đổi chỗ đọc `use_id`.
+- **Kiểm** (vòng 2, sau khi lấy `main`) `cargo fmt`, `clippy`, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py` đạt. `cargo test`: 4.149 đạt, 18 bỏ qua, 3 đỏ ở `rebuild_faults` vì máy chạy bằng root; chạy lại nhóm đó bằng tài khoản thường thì đạt cả 8. CI chưa chạy lúc ghi.
+- **Đo** (vòng 1) 5.000 ý, 15.000 nơi dùng ở một cảnh (bản debug): nhập 2,6 giây, phục hồi 2,1 giây.
 - **Rà codec khác:** M2 chỉ trỏ hồ sơ; M5, M6, M9, M10 nạp sau M4; bản ghi nền trỏ mô-đun đã có lô hoãn. Chỉ M3 cần hai hàm này ([P-M84](P-M84-codec-goi-quan-he.md)).
-- **Còn mở** [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184) (P-M88) sửa cùng tệp: gộp sau thì chuyển phần hòa giải nơi dùng sang `load_links`.
-- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+- **Còn mở** Ý Thư viện đã vào từ lượt Sao chép, sau đó mới nhập Truyện gốc: ý được dùng lại, nơi dùng ở Truyện gốc không được gắn (TL 30/12: không cần phiếu sau).
+- **Tiêu hao** 2 phiên; không có số đo hạn mức.
 
-**Câu hỏi cho TL**
-
-1. Truyện gốc có ở máy nhưng thiếu cảnh mới, gói được Sao chép: ý Thư viện dùng ở cảnh ấy không có đích ở kho này. Đã chọn bỏ nơi dùng, như ca 8. Nhập lần hai thì ý đó vẫn báo khác nhau, vì phép so coi thiếu đích là khác. Giữ vậy được không?
-2. Phép so bỏ nơi dùng thiếu ngữ cảnh, đúng Hợp đồng. Hệ quả: ý Thư viện đã vào từ lượt Sao chép, sau đó mới nhập Truyện gốc, thì ý được dùng lại và nơi dùng ở Truyện gốc không được gắn. Có cần phiếu sau không?
-3. Luật ca 5 áp cho cả Chương, bản thảo đã xóa vĩnh viễn ở máy; trước đây lượt nhập dừng với lỗi. Có đúng ý không?
+**Câu hỏi cho TL** Không còn. Ba câu của vòng 1 đã được trả lời trên PR (30/12): giữ cách bỏ nơi dùng thiếu đích; câu 2 ghi ở Còn mở; luật ca 5 áp cả cho Chương, bản thảo.

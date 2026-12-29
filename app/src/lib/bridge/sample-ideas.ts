@@ -125,7 +125,14 @@ export function sampleIdeas(
           ({ idea: i }) =>
             i.archived === r.archived &&
             (!r.scope_id || i.scope_id === r.scope_id) &&
-            (i.scope_id === library || titles.has(i.scope_id)),
+            (i.scope_id === library || titles.has(i.scope_id)) &&
+            // Có đích thì loại dùng xét trên đúng đích đó, như lõi.
+            (!r.target_id ||
+              linkedUses(i.id).some(
+                (u) =>
+                  u.target_id === r.target_id &&
+                  (!r.use_code || u.use_code === r.use_code),
+              )),
         );
         const names = new Map(
           scoped.flatMap((row) =>
@@ -137,6 +144,7 @@ export function sampleIdeas(
             ({ idea: i, tags }) =>
               (!r.lifecycle_code || i.lifecycle_code === r.lifecycle_code) &&
               (!r.use_code ||
+                !!r.target_id ||
                 (r.use_code === "none"
                   ? !linkedUses(i.id).length
                   : linkedUses(i.id).some((u) => u.use_code === r.use_code))) &&

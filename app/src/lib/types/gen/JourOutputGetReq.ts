@@ -4,4 +4,8 @@ import type { JourOutputScope } from "./JourOutputScope";
 /**
  * Yêu cầu đọc Sản lượng, gồm cả hai ngày đầu và cuối.
  */
-export type JourOutputGetReq = { scope: JourOutputScope, from: string, to: string, tz_offset_min: number, };
+export type JourOutputGetReq = { scope: JourOutputScope, from: string, to: string, tz_offset_min: number, 
+/**
+ * Cộng thêm chữ và phút ở hồ sơ Wiki, vắng là không. Quyển và bản thảo độc lập không nhận.
+ */
+include_wiki?: boolean, };

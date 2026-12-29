@@ -1,17 +1,22 @@
 //! Nghiệm thu P-A87. Ý gắn vào cảnh đi qua sao lưu, phục hồi và nhập bằng codec thật.
 use std::{
     collections::BTreeSet,
-    sync::atomic::{AtomicUsize, Ordering},
+    sync::atomic::{AtomicBool, AtomicUsize, Ordering},
 };
 
 use lilikan_core::{
     foundation::n1_vault::{
         archive::{ArchiveOperation, purge},
-        import::{ImportCompareContext, ImportComparison, ImportLoadContext, ImportMetadata},
-        package::{ExternalObject, RestoreCodec},
+        import::{
+            ImportCompareContext, ImportComparison, ImportLoadContext, ImportMetadata,
+            vault_import_with_cancel,
+        },
+        package::{ExternalObject, IncomingSupport, RestoreCodec},
     },
     modules::{
-        m01_idea::{IdeaUseTargetState, attach_idea_use, detach_idea_use, list_idea_uses},
+        m01_idea::{
+            IdeaUseTargetState, attach_idea_use, detach_idea_use, list_idea_uses, set_idea_use_code,
+        },
         m04_tl::archive_scene,
     },
 };
@@ -303,6 +308,8 @@ fn a87_imports_when_the_scene_was_purged_locally() {
 enum Stop {
     BeforeLoad,
     AfterLinks,
+    // Bước nạp nơi dùng đã chốt, lượt nhập bị hủy trước lô kế.
+    LinksCommitted,
 }
 
 // Codec thật, dừng một lần ở điểm đã định rồi chạy như thường.
@@ -310,6 +317,7 @@ struct Stopping {
     inner: &'static dyn RestoreCodec,
     at: Stop,
     hits: AtomicUsize,
+    cancel: AtomicBool,
 }
 
 impl Stopping {
@@ -318,6 +326,7 @@ impl Stopping {
             inner,
             at,
             hits: AtomicUsize::new(0),
+            cancel: AtomicBool::new(false),
         }
     }
 
@@ -336,8 +345,13 @@ impl RestoreCodec for Stopping {
     fn preview_metadata(&self, db: &Connection, row: &Value) -> Result<ImportMetadata, AppError> {
         self.inner.preview_metadata(db, row)
     }
-    fn supports_incoming(&self, kind: &str) -> bool {
-        self.inner.supports_incoming(kind)
+    fn supports_incoming(
+        &self,
+        db: &Connection,
+        row: &Value,
+        group: &[Value],
+    ) -> Result<IncomingSupport, AppError> {
+        self.inner.supports_incoming(db, row, group)
     }
     fn anchor_bindings(
         &self,
@@ -383,6 +397,9 @@ impl RestoreCodec for Stopping {
     ) -> Result<usize, AppError> {
         let added = self.inner.load_links(tx, rows, context)?;
         self.check(Stop::AfterLinks)?;
+        if self.check(Stop::LinksCommitted).is_err() {
+            self.cancel.store(true, Ordering::Relaxed);
+        }
         Ok(added)
     }
     fn load(&self, tx: &Transaction<'_>, rows: &[Value]) -> Result<(), AppError> {
@@ -442,7 +459,7 @@ fn resume(
             Stopping::new(&IdeaPackageCodec, Stop::AfterLinks),
             Stopping::new(&TimelineCodec, at),
         ),
-        Stop::AfterLinks => (
+        Stop::AfterLinks | Stop::LinksCommitted => (
             Stopping::new(&IdeaPackageCodec, at),
             Stopping::new(&TimelineCodec, at),
         ),
@@ -461,9 +478,10 @@ fn resume(
             decisions: decisions.iter().copied().collect(),
             allow_partial: false,
         };
-        vault_import(&f.vault, staged, &codecs, &request)
+        vault_import_with_cancel(&f.vault, staged, &codecs, &request, &idea.cancel)
     };
     assert_eq!(run().unwrap_err().code, "op.cancelled");
+    idea.cancel.store(false, Ordering::Relaxed);
     stopped();
     let result = run().unwrap();
     assert_eq!(result.status.phase, JobPhase::Done);
@@ -641,4 +659,141 @@ fn a87_keep_local_does_not_reattach() {
     let removed = dump(&target);
     import(&target, &package, &[(s.idea, "keep_local")]);
     assert_eq!(dump(&target), removed);
+}
+
+const USES: &str = "SELECT count(*) FROM idea_uses";
+
+fn use_id(f: &Fixture, idea: Uuid) -> Uuid {
+    list_idea_uses(&f.vault, idea).unwrap()[0].id
+}
+
+// (ID, trạng thái dùng, đã gỡ) của từng nơi dùng.
+fn use_states(f: &Fixture, idea: Uuid) -> Vec<(Uuid, String, bool)> {
+    f.read(|db| {
+        db.prepare(
+            "SELECT use_id, use_code, detached_utc_ms IS NOT NULL FROM idea_uses
+             WHERE idea_id=?1 ORDER BY use_id",
+        )?
+        .query_map([idea.as_bytes()], |row| {
+            Ok((Uuid::from_bytes(row.get(0)?), row.get(1)?, row.get(2)?))
+        })?
+        .collect()
+    })
+}
+
+// Ghép P-M88: Lấy bản gói một ý vừa được gắn vào cảnh chỉ có trong gói.
+#[test]
+fn a87_take_incoming_adds_the_use_of_a_new_scene() {
+    let c = Case::new();
+    let idea = c.idea("Lá thư");
+    let target = Fixture::new();
+    import(&target, &c.package(), &[]);
+    let scene = new_scene(&c);
+    attach_idea_use(&c.f.vault, OpId::new(), idea, scene, 4).unwrap();
+    let package = c.package();
+    // Tuyến và cảnh mới là con của Truyện nên theo lựa chọn của Truyện.
+    import(
+        &target,
+        &package,
+        &[(idea, "take_incoming"), (c.story.0, "take_incoming")],
+    );
+    assert_eq!(
+        targets(&target, idea),
+        at_scene(scene, IdeaUseTargetState::Available)
+    );
+    assert_eq!(dump(&target), dump(&c.f));
+    // Nhập lại thì không còn gì phải chọn.
+    import(&target, &package, &[]);
+    assert_eq!(dump(&target), dump(&c.f));
+    assert_eq!(target.number(LINKS), 1);
+}
+
+// Ghép P-M88: gói chỉ gỡ hoặc chỉ đổi trạng thái một nơi dùng, không thêm nơi nào.
+#[test]
+fn a87_take_incoming_counts_a_use_only_removed_or_changed() {
+    for detached in [true, false] {
+        let s = SceneCase::new();
+        let target = Fixture::new();
+        import(&target, &s.c.package(), &[]);
+        let used = use_id(&s.c.f, s.idea);
+        if detached {
+            detach_idea_use(&s.c.f.vault, OpId::new(), used, 9).unwrap();
+        } else {
+            set_idea_use_code(&s.c.f.vault, OpId::new(), used, "used", 9).unwrap();
+        }
+        let package = s.c.package();
+        import(&target, &package, &[(s.idea, "take_incoming")]);
+        assert_eq!(dump(&target), dump(&s.c.f));
+        assert_eq!(target.number(LINKS), 2);
+        import(&target, &package, &[]);
+        assert_eq!(dump(&target), dump(&s.c.f));
+        assert_eq!(target.number(LINKS), 2);
+    }
+}
+
+// Kề ca trên: Lấy bản gói khi nơi dùng giống hệt thì bước liên kết không ghi biên nhận.
+#[test]
+fn a87_take_incoming_without_use_changes_writes_no_receipt() {
+    let s = SceneCase::new();
+    let target = Fixture::new();
+    import(&target, &s.c.package(), &[]);
+    exec(&s.c.f, "UPDATE ideas SET title='Lá thư của mẹ'", []);
+    import(&target, &s.c.package(), &[(s.idea, "take_incoming")]);
+    assert_eq!(dump(&target), dump(&s.c.f));
+    assert_eq!(target.number(LINKS), 1);
+}
+
+// Chạy tiếp sau khi bước liên kết đã chốt: việc tác giả làm giữa hai lượt không bị ghi đè.
+#[test]
+fn a87_resume_after_committed_links_keeps_later_edits() {
+    for (decisions, first_links) in [(vec![], 0), (vec![ImportDecision::TakeIncoming], 1)] {
+        let s = SceneCase::new();
+        let target = Fixture::new();
+        if first_links == 1 {
+            import(&target, &s.c.package(), &[]);
+            exec(
+                &target,
+                "DELETE FROM op_item_results WHERE item_key='idea_uses'",
+                [],
+            );
+        }
+        let used = use_id(&s.c.f, s.idea);
+        set_idea_use_code(&s.c.f.vault, OpId::new(), used, "used", 9).unwrap();
+        let decisions: Vec<_> = decisions
+            .into_iter()
+            .map(|choice| (s.idea, choice))
+            .collect();
+        resume(
+            &target,
+            &s.c.package(),
+            &decisions,
+            Stop::LinksCommitted,
+            || {
+                assert_eq!(target.number(LINKS), 1);
+                assert_eq!(use_states(&target, s.idea), [(used, "used".into(), false)]);
+                detach_idea_use(&target.vault, OpId::new(), used, 10).unwrap();
+            },
+        );
+        assert_eq!(use_states(&target, s.idea), [(used, "used".into(), true)]);
+    }
+}
+
+// Ngắt trước khi bước liên kết chốt, tác giả tự gắn ý vào đúng cảnh đó rồi chạy tiếp.
+#[test]
+fn a87_resume_keeps_the_use_attached_by_hand() {
+    let s = SceneCase::new();
+    s.c.use_in(s.idea, s.c.story.0, "story", None);
+    let target = Fixture::new();
+    let mut own = Uuid::nil();
+    resume(&target, &s.c.package(), &[], Stop::AfterLinks, || {
+        assert_eq!(target.number(USES), 0);
+        attach_idea_use(&target.vault, OpId::new(), s.idea, s.scene, 8).unwrap();
+        own = use_id(&target, s.idea);
+        set_idea_use_code(&target.vault, OpId::new(), own, "used", 9).unwrap();
+    });
+    assert_eq!(target.number(USES), 2);
+    let kept = use_states(&target, s.idea)
+        .into_iter()
+        .find(|used| used.0 == own);
+    assert_eq!(kept, Some((own, "used".into(), false)));
 }

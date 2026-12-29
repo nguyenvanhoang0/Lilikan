@@ -667,6 +667,44 @@ fn text_written_while_the_folder_is_missing_is_backed_up_when_it_returns() {
 }
 
 #[test]
+fn text_written_in_a_launch_without_the_folder_is_backed_up_by_the_next_launch() {
+    // Phiếu P-E76, ca 1: app tự mở kho khi ổ vắng, viết, đóng; hôm sau cắm ổ lại thì sao lưu chạy tiếp.
+    let (root, destination) = root_with_backup();
+    let (folder, away) = (root.path().join("vault"), root.path().join("rút"));
+    let chapter = {
+        let desk = Desk::open(root.path(), "vault");
+        desk.choose(&destination);
+        desk.chapter()
+    };
+    let picker = || panic!("The picker opened by itself");
+    let launch = || Desk {
+        app: Harness::start(AppState::new(
+            root.path().join("data"),
+            Box::new(picker),
+            None,
+        )),
+        codec: Arc::default(),
+    };
+    fs::rename(&folder, &away).unwrap();
+    {
+        let desk = launch();
+        desk.app.open_vault();
+        desk.report("opened");
+        desk.save(&chapter.target, "Viết khi ổ vắng", "session_end");
+        desk.report("left_studio");
+        desk.wait_idle();
+        assert!(desk.published().is_empty());
+        assert!(!folder.exists());
+    }
+    fs::rename(&away, &folder).unwrap();
+    let desk = launch();
+    desk.app.open_vault();
+    desk.report("opened");
+    desk.wait_idle();
+    assert_eq!(desk.published(), [(id(&chapter.story), "catch_up".into())]);
+}
+
+#[test]
 fn scopes_left_when_the_folder_disappears_resume_when_it_returns() {
     // Ca 19, kề bên: thư mục mất giữa hai phạm vi thì phần còn lại chờ, không bị bỏ.
     for trigger in ["opened", "left_studio"] {
