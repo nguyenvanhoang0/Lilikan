@@ -151,12 +151,17 @@ fn proposition_results_match_every_schema_checked_fixture() {
 
 #[test]
 fn proposition_start_kind_accepts_codes_of_later_versions() {
-    // Nghiệm thu P-M92: P-K03 sẽ thêm before_story, bên đọc cũ không được hỏng.
-    let kind: prop::StartKind = read_fixture_result(r#""before_story""#).unwrap();
-    assert_eq!(kind, prop::StartKind::Other("before_story".into()));
-    assert_eq!(serde_json::to_value(kind).unwrap(), "before_story");
-    let known: prop::StartKind = read_fixture_result(r#""unplaced""#).unwrap();
-    assert_eq!(known, prop::StartKind::Unplaced);
+    // Nghiệm thu P-M92: mã của phiên bản sau không làm hỏng bên đọc cũ.
+    let kind: prop::StartKind = read_fixture_result(r#""after_story""#).unwrap();
+    assert_eq!(kind, prop::StartKind::Other("after_story".into()));
+    assert_eq!(serde_json::to_value(kind).unwrap(), "after_story");
+    for (code, kind) in [
+        (r#""unplaced""#, prop::StartKind::Unplaced),
+        // P-K03 đã thêm.
+        (r#""before_story""#, prop::StartKind::BeforeStory),
+    ] {
+        assert_eq!(read_fixture_result::<prop::StartKind>(code).unwrap(), kind);
+    }
 }
 
 #[test]
