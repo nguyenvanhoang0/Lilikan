@@ -204,6 +204,9 @@ test("B60-1 Create Chapter on a Library draft moves first, then asks", async ({
   // Đã là Chương: menu không còn lệnh của bản thảo.
   await page.getByRole("button", { name: "Thao tác Chương" }).click();
   await expect(page.getByRole("menuitem")).toHaveCount(3);
+  await expect(page.getByRole("menu").locator(".heading")).toHaveText([
+    "Mang ra ngoài",
+  ]);
 });
 
 test("B60-1 Later keeps the moved draft and returns to the page", async ({
@@ -375,7 +378,7 @@ test("B60-5 a failed move reopens the doc where it was and names the module", as
   await expect(editor(page)).toContainText("Còn đủ");
   expect(await hash(page)).toBe(OLD_URL);
   await page.keyboard.type("!");
-  await expect(page.getByRole("status").first()).toHaveText("Đã lưu", {
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i, {
     timeout: 15_000,
   });
 });
@@ -700,3 +703,22 @@ for (const place of PLACES)
     // Tên chép nguyên, không bỏ «(nháp)».
     expect(created.title).toBe("Cảnh đoàn tụ (nháp)");
   });
+
+// Phiếu P-E17: nhóm «Bản thảo» của menu ⋯ chỉ có tiêu đề khi có mục, và mục mờ vẫn có dòng phụ.
+test("P-E17 the draft commands form their own described group in the ⋯ menu", async ({
+  page,
+}) => {
+  const describe = async (name, detail) =>
+    await expect(
+      page.getByRole("menuitem", { name, exact: true }),
+    ).toHaveAccessibleDescription(detail);
+  await page.goto(`/?vault=read-only${OLD_URL}`);
+  await page.getByRole("button", { name: "Thao tác Chương" }).click();
+  await expect(page.getByRole("menu").locator(".heading")).toHaveText([
+    "Mang ra ngoài",
+    "Bản thảo",
+  ]);
+  await expect(page.getByRole("separator")).toHaveCount(0);
+  await describe("Dời vào Truyện…", "giữ nguyên lịch sử");
+  await describe("Tạo Chương từ bản thảo…", "thành một Chương của Truyện");
+});

@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 66–112 | 66–112 | 381 |
 | 2 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 1–105 | 1–105 | 395 |
-| 3 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–70 | 1–70 | 317 |
+| 3 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–69 | 1–69 | 317 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 366–384 | 366–384 | 498 |
 
 ## Mục tiêu

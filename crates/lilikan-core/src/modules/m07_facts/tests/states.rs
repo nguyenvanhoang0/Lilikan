@@ -11,6 +11,7 @@ mod cases;
 mod change_cases;
 mod history_cases;
 mod query_cases;
+mod relation_cases;
 mod removal_cases;
 use rusqlite::params;
 

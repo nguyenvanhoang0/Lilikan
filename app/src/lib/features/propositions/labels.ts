@@ -7,6 +7,7 @@ import {
   verdictCode,
   type Board,
   type Cell,
+  type ClosingPlace,
   type Column,
   type Held,
   type HistoryEntry,
@@ -45,6 +46,18 @@ export function placeTitle(scene: Scene, byChapter: boolean): string {
   return byChapter
     ? placeLabel(scene, true)
     : t("propositions.scene", { scene: scene.label, title: scene.title });
+}
+
+// Chỗ đóng: nhãn cảnh, hoặc Chương khi đóng ở cả Chương hay Timeline tắt.
+export function closingPlaceLabel(
+  board: Board,
+  { chapter_no, scene_id }: ClosingPlace,
+  byChapter: boolean,
+): string {
+  const scene = board.scenes.find((item) => item.scene_id === scene_id);
+  return scene
+    ? placeLabel(scene, byChapter)
+    : t("propositions.chapter", { chapter: chapter_no });
 }
 
 export function answerText(

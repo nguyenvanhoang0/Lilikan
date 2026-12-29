@@ -386,3 +386,56 @@ fn does_not_count_a_title_only_hit_as_a_segment() {
     assert!(result.hits[0].segment_key.is_empty());
     assert_eq!(result.counts, SearchCounts::default());
 }
+
+// Nghiệm thu P-C33 dòng 11 (P-C18): đoạn của bản cũ đứng sau chỗ đủ hit không được đếm thẳng
+// từ chỉ mục, vì chữ ở bản hiện hành đã khác.
+#[test]
+fn does_not_count_changed_text_before_the_index_catches_up() {
+    let fixture = SearchFixture::new();
+    let current = fixture.chapter(None);
+    let changed = fixture.chapter(None);
+    fixture.save(current.doc_id, TERM, 1);
+    fixture.save(changed.doc_id, FOLDED_MATCH, 2);
+    fixture.index();
+    assert_eq!(fixture.all(1, None).counts.segments, 3);
+
+    fixture.save(changed.doc_id, "mây", 2);
+    let result = fixture.all(1, None);
+    assert_eq!(result.hits[0].source_id, current.doc_id.0);
+    assert_eq!(
+        result.counts,
+        SearchCounts {
+            segments: 1,
+            chapters_matched: 1,
+            chapters_in_scope: 2,
+            drafts_matched: 0,
+        }
+    );
+}
+
+// Nghiệm thu P-C33 dòng 11 (P-C18): giới hạn cũng là cỡ bộ nhớ đệm nội dung. Ở mức 1, mỗi bản
+// thảo sau bản đầu đều phải đọc lại mà không mất số đếm.
+#[test]
+fn counts_the_whole_scope_when_only_one_hit_is_returned() {
+    let fixture = SearchFixture::new();
+    // Số đoạn khác nhau để mỗi bản một nội dung. Trùng nội dung thì chung một ô nhớ đệm.
+    for segments in 1..=3 {
+        fixture.save(fixture.chapter(None).doc_id, TERM, segments);
+    }
+    let volume = fixture.volume();
+    let draft = fixture.doc("Nháp", DocKind::Prose, Some(volume));
+    fixture.save(draft, TERM, 4);
+    fixture.index();
+
+    let result = fixture.all(1, None);
+    assert_eq!(result.hits.len(), 1);
+    assert_eq!(
+        result.counts,
+        SearchCounts {
+            segments: 10,
+            chapters_matched: 3,
+            chapters_in_scope: 3,
+            drafts_matched: 1,
+        }
+    );
+}
