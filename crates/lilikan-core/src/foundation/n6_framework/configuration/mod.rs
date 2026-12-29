@@ -27,6 +27,7 @@ pub(in crate::foundation) use received::refresh_story_defaults;
 pub(in crate::foundation) use scope::has_story_overrides;
 pub(crate) use scope::read_scope_features;
 pub(crate) use scope::read_scope_setting;
+pub(in crate::foundation) use scope::read_scope_setting_including_archived;
 pub use scope::{
     CfgScopeGetReq, CfgScopeGetRes, Effective, RulePreference, ScopeSource, cfg_scope_get,
 };

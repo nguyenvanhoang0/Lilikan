@@ -5,9 +5,9 @@
  */
 export type WikiProfileListReq = { 
 /**
- * Phạm vi Truyện hoặc Thư viện.
+ * Trống để đọc Thư viện và mọi Truyện đang dùng.
  */
-scope_id: string, 
+scope_id?: string, 
 /**
  * Nhãn hồ sơ.
  */

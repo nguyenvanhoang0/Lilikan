@@ -153,6 +153,8 @@ pub struct WikiRefTarget {
 /// Phần tóm tắt dùng chung của dòng danh sách và trang hồ sơ.
 #[derive(Default)]
 pub(super) struct Overview {
+    pub scope_id: Uuid,
+    pub story_title: Option<String>,
     pub summary: Option<String>,
     pub updated_utc_ms: UtcMs,
     pub shared: bool,
@@ -174,15 +176,17 @@ pub(super) fn read_overviews(
          SELECT p.profile_id, p.summary, s.scope_kind = 'library',
            max(p.updated_utc_ms, coalesce(
              (SELECT max(a.updated_utc_ms) FROM wiki_attributes a WHERE a.profile_id = p.profile_id),
-             p.updated_utc_ms))
+             p.updated_utc_ms)), s.scope_id, st.title
          FROM ids JOIN wiki_profiles p ON p.profile_id = ids.id
          JOIN objects o ON o.object_id = p.profile_id
-         JOIN scopes s ON s.scope_id = o.owner_scope_id",
+         JOIN scopes s ON s.scope_id = o.owner_scope_id LEFT JOIN stories st ON st.story_id = s.scope_id",
     )?;
     let rows = query.query_map([id_list(ids)], |row| {
         Ok((
             Uuid::from_bytes(row.get(0)?),
             Overview {
+                scope_id: Uuid::from_bytes(row.get(4)?),
+                story_title: row.get(5)?,
                 summary: row.get(1)?,
                 shared: row.get(2)?,
                 updated_utc_ms: row.get(3)?,
@@ -241,22 +245,39 @@ pub(super) fn read_other_names(
 /// Bảy loại có sẵn ghép với hàng của phạm vi, hàng trong bảng thắng. Loại tự đặt xếp sau, theo mã.
 pub(super) fn read_type_catalog(
     conn: &Connection,
-    scope_id: Uuid,
+    scope_id: Option<Uuid>,
 ) -> Result<Vec<WikiTypeEntry>, AppError> {
-    let mut query = conn.prepare(
-        "SELECT type_code, name, builtin, hidden FROM wiki_type_catalog WHERE scope_id = ?1",
-    )?;
-    let mut stored = query
-        .query_map([scope_id.as_bytes()], |row| {
-            let entry = WikiTypeEntry {
+    let active = super::wiki_reader::ACTIVE_SCOPES;
+    // Thư viện trước, rồi ID dạng BLOB. Dòng đầu quyết định tên, mọi dòng quyết định ẩn.
+    let mut query = conn.prepare(&format!(
+        "SELECT c.type_code, c.name, c.builtin, c.hidden, s.scope_kind='library'
+         FROM wiki_type_catalog c JOIN scopes s USING(scope_id)
+         WHERE c.scope_id = ?1 OR (?1 IS NULL AND c.scope_id IN ({active}))
+         ORDER BY s.scope_kind='library' DESC, c.scope_id"
+    ))?;
+    let rows = query.query_map([scope_id.as_ref().map(Uuid::as_bytes)], |row| {
+        Ok((
+            WikiTypeEntry {
                 code: row.get(0)?,
                 name: row.get(1)?,
                 builtin: row.get(2)?,
                 hidden: row.get(3)?,
-            };
-            Ok((entry.code.clone(), entry))
-        })?
-        .collect::<Result<BTreeMap<_, _>, _>>()?;
+            },
+            row.get::<_, bool>(4)?,
+        ))
+    })?;
+    let mut stored = BTreeMap::<String, WikiTypeEntry>::new();
+    for row in rows {
+        let (entry, library) = row?;
+        // Không có dòng Thư viện thì loại dựng sẵn giữ tên và trạng thái hiện mặc định.
+        if scope_id.is_none() && !library && entry.builtin && !stored.contains_key(&entry.code) {
+            continue;
+        }
+        stored
+            .entry(entry.code.clone())
+            .and_modify(|old| old.hidden &= entry.hidden)
+            .or_insert(entry);
+    }
     let mut types: Vec<_> = builtin_types()?
         .iter()
         .map(|(code, name)| {

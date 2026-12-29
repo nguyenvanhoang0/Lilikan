@@ -158,6 +158,14 @@ impl RestoreCodec for TimelineCodec {
         load::batch(tx, rows, Some(context), replace)
     }
     fn verify(&self, db: &Connection, rows: &[Value]) -> Result<()> {
-        verify::verify(db, rows)
+        verify::verify(db, rows, None)
+    }
+    fn verify_import(
+        &self,
+        db: &Connection,
+        rows: &[Value],
+        context: &ImportLoadContext,
+    ) -> Result<()> {
+        verify::verify(db, rows, Some(context))
     }
 }

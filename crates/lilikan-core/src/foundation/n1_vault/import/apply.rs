@@ -284,10 +284,7 @@ pub fn vault_import_with_cancel(
             }
         }
         for (name, records) in batches.by_ref() {
-            let codec = codecs
-                .get(name)
-                .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
-            count = import.module(tx, codec, name, records, now)?;
+            count = import.module(tx, codecs, name, records, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));

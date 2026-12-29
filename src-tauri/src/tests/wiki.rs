@@ -201,13 +201,17 @@ fn check_error(cmd: &str) {
      "scope_id":s, "profile_id":op(), "op_id":op(), "name_id":op(),
      "title":"An", "text":"An", "type_codes":[]
     });
+    if cmd == "wiki_profile_list" {
+        assert!(a.invoke(cmd, req).is_ok());
+        return;
+    }
     let err = a.invoke(cmd, req).unwrap_err();
     let code = match cmd {
         "wiki_profile_create" => {
             assert_eq!(err["detail"], "wiki.prof", "{err}");
             "module.off"
         }
-        "wiki_profile_list" | "wiki_profile_find" => "contract.provider_off",
+        "wiki_profile_find" => "contract.provider_off",
         _ => "notfound.object",
     };
     assert_eq!(err["code"], code, "{cmd} {err}");

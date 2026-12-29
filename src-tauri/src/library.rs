@@ -12,7 +12,7 @@ use lilikan_core::{
             LibStoryGetRes, LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq,
             LibVolumeCreateRes, LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeUpdateReq,
             LibVolumeUpdateRes, VaultArchiveListReq, VaultArchiveListRes, VaultArchiveReq,
-            VaultArchiveRes, VaultRestoreReq, VaultRestoreRes,
+            VaultArchiveRes, VaultRestoreReq, VaultRestoreRes, VolumeLifecycleHook,
         },
         n3_editor::DocTarget,
     },
@@ -25,6 +25,9 @@ use crate::{
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
+
+/// Phần giữ cảnh dự kiến và ý tưởng trong Quyển. Mọi lệnh đưa Quyển vào Lưu trữ dùng chung.
+const VOLUME_HOOKS: &[&dyn VolumeLifecycleHook] = &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle];
 
 #[tauri::command]
 pub(crate) fn lib_shelf_list(
@@ -71,7 +74,7 @@ pub(crate) fn lib_volume_delete(
         &state.session()?.vault,
         req,
         utc_now_ms()?,
-        &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle],
+        VOLUME_HOOKS,
     )
 }
 
@@ -460,7 +463,15 @@ pub(crate) fn vault_archive(
         .as_ref()
         .map(|grant| grant.target)
         .filter(|target| target.doc_id.0 == req.object_id);
-    let archive = || n2_library::vault_archive(&session.vault, &session.editor, req, utc_now_ms()?);
+    let archive = || {
+        n2_library::vault_archive(
+            &session.vault,
+            &session.editor,
+            req,
+            utc_now_ms()?,
+            VOLUME_HOOKS,
+        )
+    };
     match held {
         Some(target) => with_released_rights(&session, target, archive),
         None => archive(),

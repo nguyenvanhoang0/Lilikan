@@ -166,6 +166,7 @@ fn chapter_filter_combines_with_the_others_in_creation_order() {
         closed: Some(false),
         subject: Some(lan),
         chapter: Some(moved_to),
+        ..Filter::default()
     };
     assert_eq!(f.listed(filter), [early, tied[0], tied[1]]);
 }

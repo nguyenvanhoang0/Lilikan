@@ -1,6 +1,7 @@
 use super::{
-    DbFile, DocTarget, EdDocOpenReq, Editor, OTHER_PANE, OpId, Uuid, create_doc, json, opened,
-    save, setup, setup_editing, text_content,
+    DbFile, DocKind, DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, OTHER_PANE, OpId, Uuid,
+    create_doc, create_request, json, opened, save, save_request, setup, setup_editing,
+    text_content,
 };
 use crate::{
     common::{UtcMs, id::DocId},
@@ -519,6 +520,49 @@ fn main_pane_opens_feed_the_space_fallback_with_its_source() {
     assert_eq!(doc.point_source, Some(ResumeSource::SavedPoint));
     let empty = get_in_space(&editor, "empty", ResumeScope::Space);
     assert_eq!(empty.point_source, None);
+}
+
+// Nghiệm thu P-K07 ca 7: bài của hồ sơ mở ở khung chính không thay Chương đang viết.
+#[test]
+fn body_docs_never_replace_the_chapter_to_resume() {
+    let (_directory, editor, context) = setup();
+    let chapter = create_doc(&editor, context);
+    let body = {
+        let mut req = create_request(context, OpId::new());
+        req.doc_kind = DocKind::Body;
+        let doc_id = editor.ed_doc_create(req).unwrap().doc_id;
+        DocTarget {
+            context_id: context,
+            doc_id,
+        }
+    };
+    open_main(&editor, chapter);
+    open_main(&editor, body);
+    let token = editor.acquire_edit_rights(body, "main").unwrap();
+    let revision = open_with_resume(&editor, body).revision_id;
+    editor
+        .ed_doc_save(EdDocSaveReq {
+            pane_id: "main".into(),
+            ..save_request(body, token, revision, text_content("Ông Sáu ít nói"))
+        })
+        .unwrap();
+    let fallback = get(&editor, ResumeScope::Space);
+    assert_eq!(fallback.point.unwrap().target, chapter);
+    assert_eq!(fallback.point_source, Some(ResumeSource::MainPane));
+    assert_eq!(fallback.recent.len(), 1);
+    assert_eq!(fallback.recent[0].target, chapter);
+
+    let written = position(&editor, chapter, 0);
+    put(&editor, ResumeScope::Space, written, OpId::new());
+    let caret = position(&editor, body, 3);
+    put(&editor, ResumeScope::Space, caret.clone(), OpId::new());
+    put(&editor, ResumeScope::Doc(body), caret.clone(), OpId::new());
+    let space = get(&editor, ResumeScope::Space);
+    assert_eq!(space.point.unwrap().target, chapter);
+    assert_eq!(space.point_source, Some(ResumeSource::SavedPoint));
+    assert_eq!(space.recent.len(), 1);
+    // Điểm cấp Doc vẫn ghi, để mở lại bài đúng con trỏ.
+    assert_eq!(get(&editor, ResumeScope::Doc(body)).point, Some(caret));
 }
 
 // P-B12: bộ nối bộ ghi phiên đọc Thư viện, Truyện và Quyển chứa Doc.
