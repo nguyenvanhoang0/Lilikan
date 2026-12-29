@@ -15,7 +15,7 @@ use super::{
     PROFILE_KIND,
     capture::{read_merge, read_profile, read_sections, read_types},
     incoming,
-    records::{Catalog, Details, Merge, MergeLog, Profile, Record, Tag, unreadable},
+    records::{Catalog, Details, Merge, MergeLog, Placement, Profile, Record, Tag, unreadable},
 };
 use crate::{
     common::{
@@ -156,6 +156,23 @@ fn load_profile(
                 section.parent_section_code,section.hidden],
         )?;
     }
+    for placement in stored_placements(tx, scope, details)? {
+        // Lỗi nằm ở gói, nên trả `io.unreadable` và N1 bỏ cả lô.
+        let inserted = tx.execute(
+            "INSERT INTO wiki_placements (context_id,profile_id,volume_id) SELECT ?1,?2,?3
+             WHERE EXISTS (SELECT 1 FROM contexts WHERE context_id=?1 AND scope_id=?4)
+               AND EXISTS (SELECT 1 FROM volumes WHERE volume_id=?3 AND story_id=?4)",
+            params![
+                placement.context_id.as_bytes(),
+                id,
+                placement.volume_id.as_bytes(),
+                scope
+            ],
+        )?;
+        if inserted == 0 {
+            return Err(unreadable("Wiki placement is outside the profile's story"));
+        }
+    }
     for tag in &details.tags {
         let target = resolve_tag(tx, scope, tag, importing)?;
         // Hai thẻ của gói có thể cùng về một thẻ ở máy: một theo ID, một theo tên.
@@ -165,6 +182,26 @@ fn load_profile(
         )?;
     }
     Ok(())
+}
+
+/// Chỗ xếp kho nhận được. Quyển của chính Truyện mà máy đã xóa thì hồ sơ về Truyện như lượt xóa đó,
+/// nếu không một Quyển đã xóa sẽ chặn cả gói.
+pub(super) fn stored_placements(
+    db: &Connection,
+    scope: &[u8; 16],
+    details: &Details,
+) -> Result<Vec<Placement>, AppError> {
+    let mut purged = db.prepare_cached(
+        "SELECT 1 FROM objects WHERE object_id=?1 AND kind='volume' AND owner_scope_id=?2
+           AND lifecycle='purged_stub'",
+    )?;
+    let mut kept = Vec::new();
+    for placement in &details.placements {
+        if !purged.exists(params![placement.volume_id.as_bytes(), scope])? {
+            kept.push(placement.clone());
+        }
+    }
+    Ok(kept)
 }
 
 /// Hàng cùng ID đang thuộc hồ sơ khác thì không được ghi đè.
@@ -470,6 +507,7 @@ fn verify_profile(db: &Connection, expected: &Profile, check: Check) -> Result<b
         && expected.sections == details.sections
         && same_redirects
         && same_tags
+        && stored_placements(db, scope.as_bytes(), expected)? == details.placements
         && fields::equivalent(
             &expected.attributes,
             &details.attributes,

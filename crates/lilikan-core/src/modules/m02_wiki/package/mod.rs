@@ -131,7 +131,11 @@ impl RestoreCodec for WikiPackageCodec {
         match record["kind"].as_str() {
             // Đích của trường và nguồn chuyển hướng đổi ở `copies`: khai ở đây thì hồ sơ
             // không được chép cũng đổi theo và bị coi là khác bản ở máy.
-            Some(PROFILE_KIND) => &[("attributes[].refs[].target_scope_id", "story")],
+            Some(PROFILE_KIND) => &[
+                ("attributes[].refs[].target_scope_id", "story"),
+                ("placements[].context_id", "context"),
+                ("placements[].volume_id", "volume"),
+            ],
             _ => &[],
         }
     }

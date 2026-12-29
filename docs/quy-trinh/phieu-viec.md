@@ -10,6 +10,8 @@ Một phiếu là một kết quả quan sát được, làm xong trong một đ
 
 - Tệp `docs/phieu/P-<làn><số>-<mô-tả>.md`, ví dụ `P-A03-vong-ghi-ban-van.md`. Làn theo [SO_HUU.toml](../../SO_HUU.toml): A, B, C, D, TL. Tiền tố tệp: `P-A`, `P-B`, `P-C`, `P-D` theo làn; `P-M` (mô-đun, làn D); `P-T` (tài liệu, thiết kế, thảo luận, làn TL).
 - **Dãy P-E** (chủ dự án 25/12 07:51): mã `P-B` đã dùng tới P-B99, phiếu giao diện và adapter viết sau đó lấy `P-E01`, `P-E02`… Dòng đầu phiếu vẫn ghi **Làn** B, sửa trong thư mục của làn B. Mã B còn trống (P-B46, P-B47, P-B49, P-B50, P-B56) giữ cho các phiếu đã dự kiến.
+- **Dãy P-F** (TL 29/12): mã `P-E` hết ở P-E99; phiếu giao diện và adapter viết sau đó lấy `P-F01`, `P-F02`… Dòng đầu phiếu vẫn ghi **Làn** B.
+- **Dãy P-G** (TL 29/12): mã `P-A` hết ở P-A99; phiếu lõi viết sau đó lấy `P-G01`, `P-G02`… Dòng đầu phiếu vẫn ghi **Làn** A.
 - **Dãy P-W, Làn W** (chủ dự án 28/12 22:39): trang web giới thiệu và tải app. Mã web ở kho riêng `lilikan-`; quy tắc, chia chặng và cách mở PR ở [docs/web](../web/README.md).
 - **Dãy P-K** (TL 28/12): mã `P-M` hết ở P-M99 vì công cụ chỉ nhận hai chữ số; phiếu mô-đun viết sau đó lấy `P-K01`, `P-K02`… Dòng đầu phiếu vẫn ghi **Làn** D.
 - Trạng thái và người nhận chỉ ghi ở dòng đầu tệp phiếu; người nhận đổi trong cùng PR làm phiếu. Bảng ở [docs/phieu/README.md](../phieu/README.md) sinh tự động (`check_phieu_doc.py --fix`), PR của phiếu không sửa README. Xem trạng thái: `python3 tools/check_phieu_doc.py --status`.
@@ -185,7 +187,11 @@ Từ đợt 2 (quyết định 09/12), vì tài khoản Claude có hạn mức:
 
 ## Quy tắc
 
-- **Nhỏ:** sửa dự kiến dưới khoảng 600 dòng mã (không tính kiểu sinh, dữ liệu mẫu). **Cỡ** S dưới khoảng 250 dòng, M đến 600; ước lớn hơn là L và phải tách trước khi giao. Dấu hiệu cần tách: quá 5 lệnh, hoặc gom hai cơ chế độc lập (ví dụ chạy migration và hàng ghi).
+- **Nhỏ:** sửa dự kiến dưới khoảng 600 dòng mã (không tính kiểu sinh, dữ liệu mẫu). **Cỡ** S dưới khoảng 250 dòng, M đến 600; ước lớn hơn là L và phải tách trước khi giao, trừ phiếu gộp ở mục dưới. Dấu hiệu cần tách: quá 5 lệnh, hoặc gom hai cơ chế độc lập (ví dụ chạy migration và hàng ghi).
+- **Gộp phiếu nhỏ gần nhau** (chủ dự án 29/12 21:23, để giảm số lượt CI): trước khi viết phiếu mới, TL tìm phiếu chưa ai nhận cùng màn hoặc cùng thư mục; có thì thêm một **Phần** vào phiếu đó. Lõi và màn của cùng một việc nhỏ đi chung một phiếu. Phiếu gộp tới khoảng 1.200 dòng mã, Cỡ L, không phải tách.
+  - **Không gộp:** phiếu đã có PR; phiếu đã duyệt mô phỏng với phần chưa mô phỏng, trừ khi mô phỏng lại; việc gấp với việc dài; hai cơ chế ở hai phần nền khác nhau.
+  - Người làm xong từng Phần theo thứ tự, mỗi Phần một commit, chạy kiểm nhanh tại chỗ, **đẩy lên một lần** khi cả phiếu xong. Một Phần bị chặn thì nêu ở PR, TL tách Phần đó ra; các Phần khác vẫn gộp.
+  - Mã của phiếu đã nhập vào phiếu khác không dùng lại; bảng ở [sơ đồ phiếu](../phat-trien/Lilikan-So-do-phieu-dot-3-4-5-2026-12-28.md).
 - **Tách mà vẫn song song:** phiếu đầu đặt API hoặc quy ước (chữ ký hàm, thư mục, cách gom) trong mục Hợp đồng; phiếu sau giữ nguyên để các phiếu khác không phải chờ.
 - **Một làn:** phiếu chạm hai làn tách thành hai phiếu nối nhau, hoặc ghi rõ phần của làn kia là gọi API có sẵn.
 - **Không đổi hợp đồng ngầm:** cần đổi DDL, danh mục, lệnh, lỗi, hợp đồng đọc thì mở phiếu `TL` riêng hoặc ghi mục **Hợp đồng** là "đổi", liệt kê bên dùng bị ảnh hưởng; người duyệt quyết.

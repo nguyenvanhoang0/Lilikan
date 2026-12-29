@@ -1,0 +1,87 @@
+# P-E94 · Thanh trạng thái báo đúng lỗi và giờ sao lưu của Truyện đang viết
+
+- **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
+- **Ảnh hưởng đến** thanh trạng thái, dòng nhắc ở Thư viện.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-12 (mức đỏ). **Làm sớm:** sao lưu hỏng nhiều ngày mà app không nói.
+
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1242 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1185); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+
+## Mục lục đọc
+
+**12 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E94`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/app/App.svelte` | dòng 955–1000 | 955–1000 | 125 |
+| 2 | `src-tauri/src/backup/automatic.rs` | dòng 49–150 | 49–150 | 478 |
+| 3 | `src-tauri/src/backup/automatic.rs` | dòng 300–362 | 300–362 | 262 |
+| 4 | `app/src/app/StudioStatus.svelte` | dòng 150–227 | 150–227 | 220 |
+| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 225–250 | 225–250 | 42 |
+| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 76–82 | 76–82 | 163 |
+| 7 | `src-tauri/src/backup/manual.rs` | dòng 190–259 | 190–259 | 235 |
+| 8 | `src-tauri/src/backup/automatic.rs` | dòng 191–222 | 191–222 | 117 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/queue.rs` | dòng 42–55 | 42–55 | 48 |
+| 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 94–133 | 94–133 | 219 |
+| 11 | `app/src/lib/bridge/tauri-backup.ts` | dòng 105–124 | 105–124 | 85 |
+| 12 | `src-tauri/src/tests/package_jobs/automatic.rs` | dòng 388–470 | 388–470 | 288 |
+
+## Mục tiêu
+
+Nơi lưu là ổ USB đã hỏng. Rời trang viết, sao lưu Truyện lỗi: thanh trạng thái ghi «Sao lưu lỗi», bấm vào thấy lý do; Thư viện có cùng câu. Nay thanh chỉ hỏi gói Toàn Thư viện, còn lượt tự động chỉ tạo gói từng Truyện, nên lỗi không hiện ở đâu ngoài Cài đặt.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 2 | Riêng một Truyện khác lỗi, nơi lưu còn đọc được, Truyện đang viết đã sao lưu | vẫn báo có lỗi, kèm giờ của Truyện đang viết |
+| 3 | Lượt sau của phạm vi lỗi thành công | hết báo lỗi, không phải mở lại Soạn thảo |
+| 4 | Chưa từng bấm tay, app đã tự sao lưu Truyện này | có giờ «Lần sao lưu» |
+| 5 | Bấm tay cả Thư viện lúc 20:00, app tự sao lưu Truyện lúc 21:00 | giờ là 21:00 |
+| 6 | Đang viết bản thảo độc lập | lấy phạm vi của bản thảo đó |
+| 7 | Mục «Lần sao lưu» tắt trong cài đặt, đang lỗi | lỗi vẫn hiện |
+| 8 | Chưa chọn nơi lưu; thư mục kho đang mất | không gọi là lỗi |
+| 9 | Đang sao lưu | không nháy giữa các trạng thái khi lượt ngắn |
+| 10 | Bản thảo độc lập sao lưu lỗi rồi dời vào Truyện | lượt sau của Truyện xong thì hết báo lỗi |
+| 11 | App sao lưu Truyện lúc 21:00, bấm tay cả Thư viện lúc 22:00 | giờ là 22:00 |
+| 12 | Đang ở Soạn thảo, lượt nền xong | thanh đổi ngay, không phải rời trang |
+
+## Phạm vi sửa
+
+`src-tauri/src/backup/` (`automatic.rs`, `manual.rs`) và bộ thử ở `src-tauri/src/tests/package_jobs/`; `app/src/lib/features/settings/` (`SettingsPage`, `backup-text.ts`), `app/src/app/studio-status.ts`; `app/src/app/App.svelte`, `StudioStatus.svelte`, `app/src/lib/features/resume/`, `features/library/LibraryPage.svelte` (dòng nhắc), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`; mô tả lệnh ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh.
+
+## Hợp đồng
+
+- **Biết lượt tự động vừa xong:** adapter phát sự kiện cửa sổ `vault://backup-changed`, không kèm dữ liệu, sau mỗi phạm vi (xong hay lỗi); giao diện đọc lại `vault_backup_list`. Không hỏi định kỳ. [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) dùng lại sự kiện này.
+- `VaultBackupListRes` thêm `failure: { scope, title, code } | null`: lỗi tự động đầu tiên ở **nơi lưu đang dùng**, trả ở cả nhánh lỗi sớm, đọc **sau** `backup.status`. Tên lấy qua ca dùng của lõi. `Failure` giữ cả lỗi, không chỉ mã. Lỗi của Toàn Thư viện ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md)) cũng vào đây. Không đổi trường cũ.
+- **Giờ:** mới hơn giữa phạm vi của tài liệu đang viết và Toàn Thư viện. Nơi lưu không đọc được thì chỉ ghi «Sao lưu lỗi», không ghi giờ. Thư mục kho đang mất thì ẩn lỗi trong lúc tạm dừng.
+- **Lỗi không kẹt:** lượt tự động nhận `notfound.*` thì bỏ lỗi của phạm vi đó; `note_moved` bỏ lỗi của bản thảo vừa dời.
+- **Bấm vào** mở Cài đặt › Dữ liệu; thẻ sao lưu ở đó nêu lý do của lượt **tự động**, nay chỉ có lý do của lượt bấm tay.
+- **Dòng nhắc ở Thư viện:** khi lỗi thì «Sao lưu lỗi · <tên>», nút «Xem», không có nút ẩn; đã ẩn câu «Chưa có bản sao lưu.» thì câu lỗi vẫn hiện.
+- [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) cũng đổi `VaultBackupListRes`; P-A92, P-E97 sửa `automatic.rs`; [P-E70](P-E70-don-giao-dien-sau-duyet-29-12.md) sửa `StatusBar`: bên gộp sau lấy `main`. Phiếu này nên gộp trước P-E75.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** thông báo của Windows khi app đang đóng.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 5 đỏ trước khi sửa, ca 1 qua lõi thật.
+- [ ] **Người kiểm:** rút ổ USB làm nơi lưu, rời trang viết.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi lúc nào thì sao lưu.
+
+## Bàn giao
+
+Điền trước khi mở PR.

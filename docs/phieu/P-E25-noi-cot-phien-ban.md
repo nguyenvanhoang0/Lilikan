@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E25`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E25`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@
 | 10 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–130 | 1–130 | 665 |
 | 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 385–400 | 385–400 | 127 |
 | 12 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 539–560 | 539–560 | 111 |
-| 13 | `app/src/app/DocPane.svelte` | dòng 299–368 | 299–368 | 306 |
+| 13 | `app/src/app/DocPane.svelte` | dòng 299–372 | 299–372 | 330 |
 | 14 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 245–298 | 245–298 | 144 |
 | 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 334–368 | 334–368 | 124 |
 | 16 | `src-tauri/src/journal.rs` | dòng 195–211 | 195–211 | 48 |

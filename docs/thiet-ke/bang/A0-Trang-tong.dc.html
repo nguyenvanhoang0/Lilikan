@@ -986,7 +986,7 @@ button.sh-fold:hover{background:var(--line2)}
 .wt .thm .thn{font-size:12.5px;color:var(--ink2);min-width:56px}
 .wt .demo .lb{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
 /* khung ứng dụng */
-.wt-app{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);height:900px;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 50px rgba(15,25,20,.12);background:var(--bg)}
+.wt-app{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);height:900px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
 .wt-nav{background:var(--nav, #1F3B30);display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0}
 .wt-nav>span{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:rgba(255,255,255,.75)}
 .wt-nav span.on{background:rgba(255,255,255,.14);color:#fff}
@@ -1527,6 +1527,14 @@ button.sh-fold:hover{background:var(--line2)}
 .nrow .t21ni{flex:1;height:32px;padding-left:12px}.nrow .popw .pop{min-width:190px}
 /* A22 ghép 22/12 · trang Công cụ và kiểm tra, Cài đặt của Truyện, hộp thoại */
 .page[data-a22=on]>:not(.a22p){display:none!important}
+/* 29/12 · Cài đặt của Truyện là hộp lớn (A1.2 #119) */
+.dlg.a22ss{display:flex;flex-direction:column;width:920px;max-height:calc(100% - 64px);padding:0;overflow:hidden}
+.a22ssh{display:flex;align-items:center;gap:12px;flex:none;padding:16px 22px 12px;border-bottom:1px solid var(--line2)}
+.a22ssh h2{margin:0;font-size:18px}
+.dlg .a22ssh .kick{margin:0 0 2px}
+.a22ssb{flex:1 1 auto;min-height:0;overflow:auto;padding:0 22px 26px}
+.a22ssb .a22blk{margin-top:18px}
+.dlg .a22txt p{margin:0 0 6px;font-size:15px;color:var(--ink)}
 .a22p{flex:1 1 0;min-width:0;min-height:0;overflow:auto;background:var(--bg)}
 .a22w{max-width:1000px;margin:0 auto;padding:20px 32px 40px}
 .a22hd{display:flex;align-items:flex-start;gap:16px}
@@ -1627,7 +1635,7 @@ button.sh-fold:hover{background:var(--line2)}
   <div class="body">
     <sc-if value="{{pathBar}}" hint-placeholder-val="{{ false }}"><header class="topbar"><span class="wm" aria-hidden="true">LILIKAN</span><nav class="tcrumb" aria-label="Đường dẫn"><sc-for list="{{crumbs}}" as="cr" hint-placeholder-count="2"><sc-if value="{{cr.sep}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">›</span></sc-if><sc-if value="{{cr.link}}" hint-placeholder-val="{{ false }}"><button class="crl" onClick="{{cr.go}}">{{cr.t}}</button></sc-if><sc-if value="{{cr.cur}}" hint-placeholder-val="{{ true }}"><b aria-current="page">{{cr.t}}</b></sc-if><sc-if value="{{cr.plain}}" hint-placeholder-val="{{ false }}"><span>{{cr.t}}</span></sc-if></sc-for></nav></header></sc-if>
     <div class="page" data-host="{{pageHost}}" data-a22="{{a22Page}}">
-      <!-- A22 · trang Công cụ và kiểm tra, Cài đặt của Truyện (phủ lên trang đang mở; Quay lại trả về chỗ mở) -->
+      <!-- A22 · trang Công cụ và kiểm tra (phủ lên trang đang mở; Quay lại trả về chỗ mở); hộp Cài đặt của Truyện -->
       <sc-if value="{{a22Tools}}" hint-placeholder-val="{{ false }}"><main class="a22p" aria-labelledby="a22t-h"><div class="a22w">
         <div class="a22hd"><div style="flex:1;min-width:0"><button class="btn ghost a22bk" onClick="{{a22Back}}"><span aria-hidden="true">←</span>{{a22BackLbl}}</button><h1 class="h1" id="a22t-h">Công cụ và kiểm tra</h1><p class="lead">{{a22ScopeLine}}</p></div>
           <sc-if value="{{a22HasKit}}" hint-placeholder-val="{{ true }}"><button class="a22kit" title="Đổi cách viết và gói ở chip Bộ công cụ của trang Truyện" onClick="{{a22KitGo}}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>{{a22KitTxt}}</button></sc-if></div>
@@ -1640,8 +1648,8 @@ button.sh-fold:hover{background:var(--line2)}
           <button class="sw" role="switch" aria-checked="{{am.on}}" aria-label="{{am.name}}" onClick="{{am.tog}}"><span class="trk" aria-hidden="true"><span class="knb"></span></span>{{am.onTxt}}</button></div></sc-for></div>
         <p class="a22n" style="margin-top:14px">Mỗi thay đổi qua xem trước Bật, Tắt, Đổi, Giữ; dữ liệu đã ghi không mất. Mỗi chức năng ở đâu, mức nào: <button class="btn ghost" onClick="{{a22AllF}}">Xem tất cả chức năng</button></p>
       </div></main></sc-if>
-      <sc-if value="{{a22SSet}}" hint-placeholder-val="{{ false }}"><main class="a22p" aria-labelledby="a22s-h"><div class="a22w">
-        <div class="a22hd"><div style="flex:1;min-width:0"><button class="btn ghost a22bk" onClick="{{a22Back}}"><span aria-hidden="true">←</span>{{a22BackLbl}}</button><p class="kick">{{a22SsTitle}}</p><h1 class="h1" id="a22s-h">Cài đặt của Truyện</h1><p class="lead">Thiết lập riêng của Truyện này. Thiết lập chung ở Cài đặt; bật, tắt công cụ ở Công cụ và kiểm tra.</p></div><button class="btn" onClick="{{a22SsTools}}">Công cụ và kiểm tra…</button></div>
+      <sc-if value="{{a22SSet}}" hint-placeholder-val="{{ false }}"><div class="scrim"><section class="dlg a22ss" role="dialog" aria-modal="true" aria-labelledby="a22s-h">
+        <div class="a22ssh"><div style="flex:1;min-width:0"><p class="kick">{{a22SsTitle}}</p><h2 id="a22s-h">Cài đặt của Truyện</h2></div><button class="btn" onClick="{{a22SsTools}}">Công cụ và kiểm tra…</button><button class="btn ghost" style="width:32px;padding:0;justify-content:center;font-size:18px" aria-label="Đóng Cài đặt của Truyện" title="Đóng" onClick="{{a22Back}}">×</button></div><div class="a22ssb">
         <section class="a22blk" aria-label="Bộ danh sách"><h3>Bộ danh sách</h3>
           <div class="a22r"><div class="a22rl"><b id="a22ls-l">Thẻ Wiki, nhãn loại, loại cảnh</b><small>{{a22LsDesc}}</small></div><div class="a22rc"><span class="a22chip">{{a22LsMode}}</span><sc-if value="{{a22LsRef}}" hint-placeholder-val="{{ true }}"><button class="btn" onClick="{{a22ToOwn}}">Chuyển thành bản riêng…</button></sc-if><button class="btn" onClick="{{a22ApplyOpen}}">Áp bộ của Thư viện…</button></div></div>
           <div class="a22r"><div class="a22rl"><b>Sửa mục trong bộ</b><small>Menu ⋯ của thẻ trên hồ sơ Wiki có dòng cuối «Mở Bộ danh sách…» dẫn về đúng chỗ này.</small></div><div class="a22rc"><button class="btn" onClick="{{a22LsEdit}}">{{a22LsEditLbl}}</button></div></div></section>
@@ -1650,7 +1658,7 @@ button.sh-fold:hover{background:var(--line2)}
           <div class="a22r"><div class="a22rl"><b id="a22hl-l">Tô vai trò trong vùng viết</b><small>Tô nhẹ đoạn đã nhận vai trò; không đổi màu chữ.</small></div><div class="a22rc"><button class="sw" role="switch" aria-checked="{{a22HlOn}}" aria-labelledby="a22hl-l" onClick="{{a22HlTog}}"><span class="trk" aria-hidden="true"><span class="knb"></span></span>{{a22HlTxt}}</button></div></div>
           <div class="a22txt"><p><span class="{{a22RvH}}">— Ông Sáu ơi, nước lên rồi kìa! Hạnh gọi với theo.</span></p><p><span class="{{a22RvS}}" data-it="{{a22ThIt}}">{{a22Thought}}</span></p><p>Gió chướng thổi ngược, mặt sông gợn từng lớp.</p></div>
           <sc-if value="{{a22HlIs}}" hint-placeholder-val="{{ false }}"><div class="a22leg"><span><i class="a22rvh"></i>Hội thoại</span><span><i class="a22rvs"></i>Suy nghĩ</span></div></sc-if></section>
-      </div></main></sc-if>
+      </div></section></div></sc-if>
 
       <!-- thư viện -->
       <sc-if value="{{isLib}}" hint-placeholder-val="{{ false }}"><main class="lib" aria-labelledby="lib-h">
@@ -3065,7 +3073,7 @@ class Component extends DCLogic {
 
     // ---- trang Công cụ và kiểm tra
     const pg = A.pg || null, isTools = pg === 'tools', isSS = pg === 'sset';
-    out.a22Page = pg ? 'on' : 'off'; out.a22Tools = isTools; out.a22SSet = isSS;
+    out.a22Page = isTools ? 'on' : 'off'; out.a22Tools = isTools; out.a22SSet = isSS;
     const nop = () => {};
     Object.assign(out, { a22ScopeLine: '', a22HasKit: false, a22KitTxt: '', a22KitGo: nop, a22HasSc: false, a22IsBook: false, a22Scs: [], a22NeedBan: false, a22NeedTxt: '', a22OnCount: '0', a22Mods: [], a22AllF: nop,
       a22SsTitle: '', a22LsMode: '', a22LsRef: false, a22LsDesc: '', a22LsEditLbl: '', a22LsEdit: nop, a22ToOwn: nop, a22ApplyOpen: nop, a22Roles: [], a22HlOn: 'false', a22HlTxt: '', a22HlIs: false, a22HlTog: nop,
@@ -3117,7 +3125,7 @@ class Component extends DCLogic {
       a22HlOn: hl ? 'true' : 'false', a22HlTxt: hl ? 'Bật' : 'Tắt', a22HlIs: hl, a22HlTog: () => setA({ ss: putSS({ hl: !hl }) }),
       a22RvH: hl ? 'a22rv a22rvh' : 'a22rv', a22RvS: hl ? 'a22rv a22rvs' : 'a22rv', a22ThIt: role === 'first' ? 'false' : 'true',
       a22Thought: role === 'first' ? '‘Mình phải qua cầu trước khi trời tối,’ cô nghĩ.' : 'Mình phải qua cầu trước khi trời tối, cô nghĩ.',
-      a22SsTools: () => this.a22Open({ sc: 'story', sid: ssSid, back: 'Cài đặt của Truyện' }),
+      a22SsTools: () => this.a22Open({ sc: 'story', sid: ssSid, back: out.a22BackLbl }),
     });
     const dlg = A.dlg || '';
     Object.assign(out, { a22DApply: dlg === 'apply', a22DOwn: dlg === 'own', a22DRole: dlg === 'role', a22DlgClose: () => setA({ dlg: null }),
@@ -4304,7 +4312,7 @@ class Component extends DCLogic {
     const tabNote = isFull ? 'Tab toàn không gian · thanh định dạng và cột công cụ tạm ẩn' : (tab.panes.indexOf('@main') >= 0 && mainId ? 'Tab viết · có bản chính' : 'Tab tra cứu / đối chiếu') + (hiddenN ? ' · ' + hiddenN + ' khung thu vào tab con' : '');
     // khung
     const sheet = v.pstyle !== 'flat';
-    const frameShape = v.frameGap === 'line' ? 'border-radius:0;box-shadow:none;' : v.pstyle === 'flat' ? 'border-radius:8px;' : (v.pstyle === 'float' ? 'border-radius:10px;box-shadow:0 18px 50px var(--shadow);' : 'border-radius:3px;box-shadow:0 10px 30px var(--shadow);');
+    const frameShape = v.frameGap === 'line' ? 'border-radius:0;box-shadow:none;' : v.pstyle === 'flat' ? 'border-radius:8px;' : (v.pstyle === 'float' ? 'border-radius:10px;box-shadow:0 18px 50px var(--shadow);' : 'border-radius:3px;');
     const openersFor = (i) => ['mgc-c11', 'note:q2', 'tl:q2', 'wk:sau', 'idea:mgc'].filter(id => tabOf(id) < 0 && id !== mainId).slice(0, 3).map(id => ({ label: dinfo(id).label,
       go: () => { const ts = cloneTabs(), ps = ts[wtab].panes; if (i < ps.length) ps[i] = id; else ps.push(id); commit(ts, { toast: 'Mở “' + dinfo(id).label + '” vào khung trống' }); } }));
     const wpanes = [];
@@ -4624,7 +4632,7 @@ class Component extends DCLogic {
       write: { label: 'Soạn thảo', sub: 'Chữ, vai trò, mặc định Truyện mới', lead: 'Mặc định khi mở tài liệu. Đổi tạm trong Soạn thảo không ghi đè ở đây. Khối Mặc định cho Truyện mới ở cuối trang: bộ danh sách của Thư viện và bộ công cụ, chỉ áp cho Truyện tạo sau này.', blocks: () => [
         { title: 'Xem trước', isPreview: true },
         { title: 'Vùng viết', rows: [
-          row({ key: 'pstyle', label: 'Kiểu trình bày', desc: 'Trang giấy theo Altair 2.4, Bàn nổi theo Altair Soạn thảo, Phẳng gọn nhất.', type: 'seg', o: [['flat', 'Phẳng'], ['sheet', 'Trang giấy'], ['float', 'Bàn nổi']] }),
+          row({ key: 'pstyle', label: 'Kiểu trình bày', desc: 'Trang giấy theo Altair 2.4, Bàn nổi theo Altair Soạn thảo và là kiểu duy nhất có bóng, Phẳng gọn nhất.', type: 'seg', o: [['flat', 'Phẳng'], ['sheet', 'Trang giấy'], ['float', 'Bàn nổi']] }),
           row({ key: 'font', label: 'Phông vùng viết', desc: 'Phông dự phòng theo ngôn ngữ đoạn (Nhật, Hàn, Trung) tự chọn.', type: 'seg', o: [['serif', 'Source Serif 4'], ['sans', 'Segoe UI'], ['sys', 'Phông hệ thống']] }),
           row({ key: 'size', label: 'Cỡ chữ', desc: 'Khuyến nghị 17–19 px cho viết lâu. Ctrl + cuộn chuột đổi tạm.', type: 'step', min: 14, max: 26, step: 1, fmt: (x) => x + ' px' }),
           row({ key: 'lh', label: 'Giãn dòng', desc: 'Khoảng 1,65–1,8 dễ đọc nhất với tiếng Việt có dấu.', type: 'seg', o: [['1.6', '1,6'], ['1.75', '1,75'], ['1.9', '1,9']] }),

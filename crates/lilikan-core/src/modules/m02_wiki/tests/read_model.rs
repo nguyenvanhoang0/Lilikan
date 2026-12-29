@@ -98,6 +98,7 @@ fn text(value: &str) -> AttributeValue {
 fn request(scope_id: Uuid) -> WikiProfileListReq {
     WikiProfileListReq {
         scope_id: Some(scope_id),
+        volume_id: None,
         types: None,
         after: None,
         limit: None,

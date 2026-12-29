@@ -257,7 +257,10 @@ pub(super) fn read_profile(db: &Connection, id: Uuid) -> Result<Option<Profile>,
                      FROM wiki_tag_links l JOIN wiki_tags t USING (tag_id) WHERE l.profile_id=p.profile_id),
             'redirects', (SELECT json_group_array(json_object('from_profile_id',hex(from_profile_id),
                         'merge_id',hex(merge_id)) ORDER BY from_profile_id)
-                        FROM wiki_redirects WHERE to_profile_id=p.profile_id)
+                        FROM wiki_redirects WHERE to_profile_id=p.profile_id),
+            'placements', (SELECT json_group_array(json_object('context_id',hex(context_id),
+                        'volume_id',hex(volume_id)) ORDER BY context_id)
+                        FROM wiki_placements WHERE profile_id=p.profile_id)
         )
         FROM wiki_profiles p JOIN objects o ON o.object_id=p.profile_id
         LEFT JOIN scopes owner ON owner.scope_id=o.owner_scope_id

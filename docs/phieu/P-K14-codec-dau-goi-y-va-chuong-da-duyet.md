@@ -37,7 +37,7 @@ Tác giả để «Lan» lại sau ở Chương 20 và đã duyệt Chương 19.
 | 4 | Sao chép cả Truyện | khóa dấu và revision trỏ vào bản sao |
 | 5 | Revision đã duyệt không còn trong gói vì đã dọn lịch sử | nêu ở kế hoạch; không vỡ khóa ngoại |
 | 6 | Gói cũ không có phần này | nhập như trước |
-| 7 | Hồ sơ của dấu đã gộp | trỏ hồ sơ hiện hành |
+| 7 | Hồ sơ của dấu đã gộp | giữ ID gốc trong khóa; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md) đi theo chuyển hướng lúc đọc |
 
 ## Phạm vi sửa
 

@@ -17,7 +17,7 @@
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–71 | 40–71 | 77 |
 | 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 29–43 | 29–43 | 58 |
 | 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 181 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 137–141 | 137–141 | 181 |
 | 6 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
 | 7 | `src-tauri/src/tests/incident.rs` | dòng 1682–1760 | 1682–1760 | 257 |
 | 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–102 | 29–102 | 321 |

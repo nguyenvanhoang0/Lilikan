@@ -23,7 +23,7 @@
 | 8 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 278–385 | 278–385 | 367 |
 | 9 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 176–258 | 176–258 | 263 |
 | 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 19–319 | 19–319 | 998 |
-| 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–37 | 34–37 | 90 |
+| 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–37 | 34–37 | 97 |
 | 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 42–58 | 42–58 | 45 |
 | 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 340–350 | 340–350 | 26 |
 | 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 102–114 | 102–114 | 39 |

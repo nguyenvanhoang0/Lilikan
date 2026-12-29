@@ -23,6 +23,13 @@
     $props();
 
   let renaming = $state(false);
+  let field = $state<{ edit(): Promise<void> }>();
+
+  // Như bấm vào tên hay F2 (phiếu P-B96).
+  export function edit(): void {
+    void field?.edit();
+  }
+
   const own = untrack(() => ({ commands, target, place, onrenamed }));
 
   // Tên Chương ở Chương, tên Bản thảo ở Doc. Không mở lại Doc: vùng viết và quyền sửa giữ nguyên.
@@ -45,6 +52,7 @@
   class:stand-in={place.kind === "draft" && place.title === "" && !renaming}
 >
   <EditableTitle
+    bind:this={field}
     id="studio-title"
     size="heading"
     bind:editing={renaming}

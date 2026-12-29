@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** nhập gói; [P-M86](P-M86-codec-goi-menh-de.md), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162).
 
-- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) (cùng chỗ kiểm trước lô đầu); **Mở khóa** ca từ chối của [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md)
+- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md), [P-A84](P-A84-diem-noi-chung-cua-lenh.md), [P-M86](P-M86-codec-goi-menh-de.md), [P-M99](P-M99-codec-goi-lich.md), [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -52,6 +52,22 @@ Tác giả Lấy bản gói của Hạnh nhưng Giữ hệ bậc ở máy, trong
 
 - Trong miền: MHT-02, MHT-05, MHT-06.
 - **Ngoài miền:** tự sửa lựa chọn thay tác giả; nêu trước ở bước xem trước.
+
+## Phần 2 · Nhập gói nói trước mọi điều sẽ xảy ra (thêm 29/12 21:50)
+
+Gom từ duyệt [#1183](https://github.com/nguyenvanhoang0/Lilikan/pull/1183), [#1195](https://github.com/nguyenvanhoang0/Lilikan/pull/1195), [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184) và câu 3 của [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226).
+
+| # | Nay | Sau khi sửa |
+|---|---|---|
+| 1 | Chỉ Sao chép «Ai đốt ghe»; mệnh đề khác đang ngụ ý nó. Xem trước ghi 0 mục, rồi nhập báo `conflict.state` | xem trước nêu mục bị kéo theo, chọn sẵn «Giữ bản máy»; cả với lịch, cảnh có sự kiện kể lại |
+| 2 | Gói đã gỡ giờ của cảnh, máy còn giờ; Lấy cảnh đó thì giờ vẫn còn | codec biết cha được Lấy mà gói không có con: bỏ con ở máy; xem trước báo là có khác |
+| 3 | Hai ý chung một Doc, chọn Sao chép: bị từ chối ở lô mô-đun, chữ và Truyện đã chép dở | từ chối trước lô đầu |
+| 4 | Máy kia gộp Ông Sáu vào Hạnh; máy này Giữ Hạnh: Ông Sáu vào kho thành hồ sơ rời, nhật ký gộp ghi đang hiệu lực mà không có chuyển hướng | dựng chuyển hướng về Hạnh ở máy |
+| 5 | Máy đã gộp Lão Lục vào Ông Sáu, gói thì chưa; Lấy mệnh đề của gói | trạng thái gộp theo máy: từ chối bằng `conflict.state` trước khi ghi, như Bất biến 6 của [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) |
+| 6 | `ImportResult` không có ID Truyện đích | có, kể cả khi chạy tiếp; bỏ phép so Kệ trước và sau của P-A84 |
+
+- Mỗi hàng một ca đỏ trước khi sửa. Hàng 2, 5 có ca ở từng codec liên quan (M5, M6).
+- Phạm vi thêm: `n1_vault/import/`, `n1_vault/package/codecs.rs`, `m05_cal/package/`, `m06_prop/package/`, `m02_wiki/package/`; `src-tauri/src/import_export.rs`, `module_hooks.rs`; bộ thử.
 
 ## Tiến độ
 

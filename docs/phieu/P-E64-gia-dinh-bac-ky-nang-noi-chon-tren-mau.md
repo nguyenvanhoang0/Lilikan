@@ -35,6 +35,11 @@
 - Thêm quan hệ cha mẹ ở phần của P-E37 thì cây thêm người, xưng hô ghi «chưa tính ở bản mẫu».
 - Sơ đồ kéo hai chiều, có nút phóng; cùng dữ liệu có dạng danh sách. Mỗi cạnh có chữ.
 - Tình huống: `first`, `loading`, `read_only`, `off`, `many` (cây 80 người, 300 kỹ năng).
+- **Sửa kèm bốn chỗ của P-E37** (duyệt [#1211](https://github.com/nguyenvanhoang0/Lilikan/pull/1211)), mỗi chỗ một ca đỏ trước:
+  - sơ đồ có dấu chiều cho loại không có tên ngược («đang giữ», «bảo hộ»);
+  - thái độ «Chưa rõ ở mốc này» không vẽ như chắc chắn có, dùng dấu khác đường đứt đang mang nghĩa «không có thái độ»;
+  - chia hai phía thái độ theo `relation.source_id`, không theo `incoming`;
+  - thêm chú giải dưới sơ đồ, tiêu đề tầng và họ ở danh sách; mở sơ đồ ở «Vừa khung»; «Phóng to» lần đầu không lệch tâm.
 
 ## Miền hỗ trợ
 

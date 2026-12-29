@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageWidth } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 // Gom Chương vào Quyển và nhãn Chương ở trang Truyện, trang Quyển thật (phiếu P-E11), trên bộ lệnh mẫu.
@@ -676,11 +677,7 @@ for (const width of [840, 1280])
       Math.abs(heading.y + heading.height / 2 - button.y - button.height / 2),
     ).toBeLessThan(6);
     expect(button.x).toBeGreaterThan(heading.x + heading.width);
-    expect(
-      await page.evaluate(
-        () =>
-          globalThis.document.documentElement.scrollWidth -
-          globalThis.innerWidth,
-      ),
-    ).toBeLessThanOrEqual(0);
+    expect(await pageWidth(page)).toBe(
+      await page.evaluate(() => globalThis.innerWidth),
+    );
   });

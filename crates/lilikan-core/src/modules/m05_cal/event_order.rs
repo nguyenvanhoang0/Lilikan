@@ -1,7 +1,7 @@
 //! Thứ tự trước, sau, đồng thời giữa các sự kiện, và phép xét vòng.
 use super::events::{require_event, writable_story};
 use super::*;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 /// Quan hệ của sự kiện bên trái với sự kiện bên phải.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,16 +94,47 @@ impl OrderGraph {
     pub(super) fn new(edges: &[Edge]) -> Self {
         let mut graph = Self::default();
         for edge in edges {
-            let left = graph.node(edge.left);
-            let right = graph.node(edge.right);
-            graph.later[left].push((right, edge.before));
-            graph.earlier[right].push((left, edge.before));
-            if !edge.before {
-                graph.later[right].push((left, false));
-                graph.earlier[left].push((right, false));
-            }
+            graph.add(edge);
         }
         graph
+    }
+
+    fn add(&mut self, edge: &Edge) {
+        let left = self.node(edge.left);
+        let right = self.node(edge.right);
+        self.later[left].push((right, edge.before));
+        self.earlier[right].push((left, edge.before));
+        if !edge.before {
+            self.later[right].push((left, false));
+            self.earlier[left].push((right, false));
+        }
+    }
+
+    /// Thêm `edge` có khép vòng chứa bước «trước» không.
+    fn closes_cycle(&self, edge: &Edge) -> bool {
+        // Đường chỉ gồm «đồng thời» khép vòng với «trước»; với «đồng thời» thì cần một bước
+        // «trước» trên đường, theo chiều nào cũng vậy.
+        self.reaches(edge.right, edge.left, !edge.before)
+            || (!edge.before && self.reaches(edge.left, edge.right, true))
+    }
+
+    fn reaches(&self, from: Uuid, to: Uuid, ordered: bool) -> bool {
+        let (Some(&from), Some(&to)) = (self.index.get(&from), self.index.get(&to)) else {
+            return false;
+        };
+        let mut seen = vec![[false; 2]; self.ids.len()];
+        let mut stack = vec![(from, false)];
+        while let Some((node, passed)) = stack.pop() {
+            if std::mem::replace(&mut seen[node][usize::from(passed)], true) {
+                continue;
+            }
+            if node == to && (passed || !ordered) {
+                return true;
+            }
+            let steps = self.later[node].iter();
+            stack.extend(steps.map(|&(next, before)| (next, passed || before)));
+        }
+        false
     }
 
     fn node(&mut self, id: Uuid) -> usize {
@@ -211,6 +242,40 @@ pub(super) fn reject_cycle(edges: &[Edge], event: Uuid) -> Result<()> {
     path.pop();
     let ids: Vec<_> = path.iter().map(Uuid::to_string).collect();
     Err(invalid("right_event_id", "cycle").with_detail(ids.join(", ")))
+}
+
+/// Xét lần lượt các quan hệ sắp nhập trên một đồ thị dựng một lần, và cho biết quan hệ nào ghép
+/// được. Quan hệ bị bỏ không ảnh hưởng quan hệ sau nó. Như `set_event_order`, chỉ xét giữa các sự
+/// kiện đang dùng; phần ở Lưu trữ do `restore_event` xét lúc khôi phục.
+pub(super) fn without_cycles(
+    t: &Connection,
+    context: ContextId,
+    incoming: &[(Uuid, Uuid, bool)],
+) -> Result<Vec<bool>> {
+    let mut graph = OrderGraph::new(&active_edges(t, context, None)?);
+    let active: HashSet<Uuid> = t
+        .prepare_cached(
+            "SELECT e.event_id FROM cal_events e JOIN objects o ON o.object_id=e.event_id
+             WHERE e.context_id=? AND o.presence='present' AND o.lifecycle='active'",
+        )?
+        .query_map([context.to_bytes()], |r| uuid(r, 0))?
+        .collect::<rusqlite::Result<_>>()?;
+    let fits = incoming.iter().map(|&(left, right, before)| {
+        if !active.contains(&left) || !active.contains(&right) {
+            return true;
+        }
+        let edge = Edge {
+            left,
+            right,
+            before,
+        };
+        let fits = !graph.closes_cycle(&edge);
+        if fits {
+            graph.add(&edge);
+        }
+        fits
+    });
+    Ok(fits.collect())
 }
 
 /// Đặt quan hệ của một cặp, thay quan hệ cũ của cặp đó kể cả khi đổi chiều; `None` là gỡ.

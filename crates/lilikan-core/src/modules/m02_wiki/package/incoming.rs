@@ -10,13 +10,14 @@ use uuid::Uuid;
 use super::{
     super::{lifecycle::record_ref_replacement, section::section_bodies},
     PROFILE_KIND,
+    load::stored_placements,
     records::{Details, MERGE, Profile, Record, unreadable},
 };
 use crate::{
-    common::{UtcMs, error::AppError},
+    common::{UtcMs, error::AppError, id::ContextId},
     foundation::{
         n1_vault::{import::ImportLoadContext, package::IncomingSupport},
-        n2_library::review::settle_wiki_ref_reviews,
+        n2_library::{invalidate_volume_undo_placement, review::settle_wiki_ref_reviews},
     },
 };
 
@@ -236,6 +237,7 @@ pub(super) fn prepare(
         )?;
     }
     tx.execute("DELETE FROM wiki_tag_links WHERE profile_id=?1", [id])?;
+    release_placements(tx, profile, details)?;
 
     let local = local_refs(tx, profile.id)?;
     let incoming: BTreeMap<Uuid, BTreeSet<(i64, Uuid)>> = details
@@ -291,6 +293,36 @@ pub(super) fn prepare(
         tx.execute(sql, params![id, serde_json::json!(keep).to_string()])?;
     }
     Ok(local)
+}
+
+/// Gỡ chỗ xếp để bước nạp ghi lại. Chỗ đổi thì hoàn tác xóa Quyển không được dời hồ sơ nữa,
+/// như khi sửa tay.
+fn release_placements(
+    tx: &Transaction<'_>,
+    profile: &Profile,
+    details: &Details,
+) -> Result<(), AppError> {
+    let id = profile.id.as_bytes();
+    let local: BTreeSet<(Uuid, Uuid)> = tx
+        .prepare_cached("SELECT context_id,volume_id FROM wiki_placements WHERE profile_id=?1")?
+        .query_map([id], |row| {
+            let id = |i| row.get(i).map(Uuid::from_bytes);
+            Ok((id(0)?, id(1)?))
+        })?
+        .collect::<Result<_, _>>()?;
+    let incoming = stored_placements(tx, profile.owner_scope_id.as_bytes(), details)?
+        .into_iter()
+        .map(|placement| (placement.context_id, placement.volume_id))
+        .collect();
+    let moved: BTreeSet<Uuid> = local
+        .symmetric_difference(&incoming)
+        .map(|(context, _)| *context)
+        .collect();
+    for context in moved {
+        invalidate_volume_undo_placement(tx, ContextId(context), profile.id)?;
+    }
+    tx.execute("DELETE FROM wiki_placements WHERE profile_id=?1", [id])?;
+    Ok(())
 }
 
 /// Trường → các hàng (vị trí, hồ sơ đích) đang có ở máy.

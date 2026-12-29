@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 cb60a4553d67b42580b845f08a14dc553b0c2d1445f2719ec4d9847917d65131
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 a914eb3b818095faec566f5d2422a0e45f2b2f5c03e8ecaa6eee003b9279737b
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -257,6 +257,16 @@ import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
 import type { TrSourceSetRes } from "../../types/gen/TrSourceSetRes";
+import type { TrTermListReq } from "../../types/gen/TrTermListReq";
+import type { TrTermListRes } from "../../types/gen/TrTermListRes";
+import type { TrTermMissingListReq } from "../../types/gen/TrTermMissingListReq";
+import type { TrTermMissingListRes } from "../../types/gen/TrTermMissingListRes";
+import type { TrTermRemoveReq } from "../../types/gen/TrTermRemoveReq";
+import type { TrTermRemoveRes } from "../../types/gen/TrTermRemoveRes";
+import type { TrTermSaveReq } from "../../types/gen/TrTermSaveReq";
+import type { TrTermSaveRes } from "../../types/gen/TrTermSaveRes";
+import type { TrTermStatusSetReq } from "../../types/gen/TrTermStatusSetReq";
+import type { TrTermStatusSetRes } from "../../types/gen/TrTermStatusSetRes";
 import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
 import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
 import type { VaultArchiveListReq } from "../../types/gen/VaultArchiveListReq";
@@ -337,6 +347,8 @@ import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreRe
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
+import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeSetReq";
+import type { WikiProfileVolumeSetRes } from "../../types/gen/WikiProfileVolumeSetRes";
 import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
 import type { WikiSectionAddRes } from "../../types/gen/WikiSectionAddRes";
 import type { WikiSectionCreateReq } from "../../types/gen/WikiSectionCreateReq";
@@ -943,6 +955,26 @@ export function trSourceSet(req: TrSourceSetReq): Promise<TrSourceSetRes> {
   return invoke<TrSourceSetRes>("tr_source_set", { req }).catch(throwAppError);
 }
 
+export function trTermList(req: TrTermListReq): Promise<TrTermListRes> {
+  return invoke<TrTermListRes>("tr_term_list", { req }).catch(throwAppError);
+}
+
+export function trTermMissingList(req: TrTermMissingListReq): Promise<TrTermMissingListRes> {
+  return invoke<TrTermMissingListRes>("tr_term_missing_list", { req }).catch(throwAppError);
+}
+
+export function trTermRemove(req: TrTermRemoveReq): Promise<TrTermRemoveRes> {
+  return invoke<TrTermRemoveRes>("tr_term_remove", { req }).catch(throwAppError);
+}
+
+export function trTermSave(req: TrTermSaveReq): Promise<TrTermSaveRes> {
+  return invoke<TrTermSaveRes>("tr_term_save", { req }).catch(throwAppError);
+}
+
+export function trTermStatusSet(req: TrTermStatusSetReq): Promise<TrTermStatusSetRes> {
+  return invoke<TrTermStatusSetRes>("tr_term_status_set", { req }).catch(throwAppError);
+}
+
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
   return invoke<VaultArchiveRes>("vault_archive", { req }).catch(throwAppError);
 }
@@ -1113,6 +1145,10 @@ export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProf
 
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
   return invoke<WikiProfileTypesSetRes>("wiki_profile_types_set", { req }).catch(throwAppError);
+}
+
+export function wikiProfileVolumeSet(req: WikiProfileVolumeSetReq): Promise<WikiProfileVolumeSetRes> {
+  return invoke<WikiProfileVolumeSetRes>("wiki_profile_volume_set", { req }).catch(throwAppError);
 }
 
 export function wikiSectionAdd(req: WikiSectionAddReq): Promise<WikiSectionAddRes> {

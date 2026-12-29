@@ -8,23 +8,34 @@
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import { destroyWindow } from "../lib/bridge/runtime";
+  import type { PaletteMode } from "../lib/features/command-palette/palette";
+  import StudioPalette from "../lib/features/command-palette/StudioPalette.svelte";
+  import type { StudioActions } from "../lib/features/command-palette/studio-commands";
   import type { DraftRef } from "../lib/features/library/draft-moves";
   import { draftStandIn } from "../lib/features/library/draft-text";
   import {
     asAppError,
     backupError,
   } from "../lib/features/settings/backup-text";
+  import {
+    jobTrouble,
+    readsAgain,
+    type JobTrouble,
+  } from "../lib/features/transfer/transfer";
   import { t } from "../lib/i18n/translate";
   import {
     provideSceneBook,
     SceneBook,
   } from "../lib/features/scene-forms/scene-book.svelte";
+  import type { TabCommand } from "../lib/features/studio-tabs/sources";
   import StudioTabs from "../lib/features/studio-tabs/StudioTabs.svelte";
   import {
     createDocWorkspace,
     documentName,
+    findDoc,
     findMain,
     nameFrame,
+    openView as openTabView,
     placeDoc,
     returnToDoc,
     activateTab,
@@ -41,7 +52,7 @@
   import { versionName } from "../lib/features/versions/labels";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
-  import { realFeatureViews } from "../lib/shell/registry";
+  import { realFeatureViews, type FeatureView } from "../lib/shell/registry";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { Chapter } from "../lib/types/gen/Chapter";
   import type { ChapterId } from "../lib/types/gen/ChapterId";
@@ -56,7 +67,7 @@
   import BackgroundJob from "../lib/ui/basic/BackgroundJob.svelte";
   import Button from "../lib/ui/basic/Button.svelte";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
-  import { tabbables } from "../lib/ui/overlay/keyboard";
+  import { isComposing, tabbables } from "../lib/ui/overlay/keyboard";
   import type { MenuItem } from "../lib/ui/overlay/menu";
   import MenuButton from "../lib/ui/overlay/MenuButton.svelte";
   import {
@@ -86,6 +97,8 @@
     onspace: (space: Workspace) => void;
     // Bản chính đổi: địa chỉ đi theo.
     onmain: (target: DocTarget) => void;
+    // Rời Soạn thảo sang một màn, như bấm liên kết của màn đó.
+    onopenview: (viewId: string) => void;
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
@@ -119,7 +132,7 @@
     readonly directory: string;
   }
 
-  interface ExportJob {
+  interface ExportJob extends JobTrouble {
     readonly intent: ExportIntent;
     readonly jobId: string | null;
     readonly status: VaultJobStatusRes;
@@ -137,6 +150,7 @@
     space,
     onspace,
     onmain,
+    onopenview,
     resume,
     searchOpening,
     status,
@@ -172,6 +186,9 @@
   let exportCancelling = $state(false);
   let exportSubmitting = $state(false);
   let exportToggle = $state<HTMLButtonElement>();
+  let exportSlot = $state<HTMLDivElement>();
+  // Tăng lên để hỏi tiếp tiến độ sau khi lượt hỏi đã dừng vì lỗi.
+  let exportChecks = $state(0);
   let replacePrompt = $state.raw<ReplacePrompt | null>(null);
   let replaceOpen = $state(false);
   let alive = true;
@@ -207,9 +224,15 @@
     };
   }
 
+  // Mở nhanh đã đưa khung rời kết quả này: mở lại Doc của nó là mở bản đang viết, như khi rời qua địa chỉ.
+  let leftSearch = $state.raw<SearchOpenTarget | null>(null);
+  const search = $derived(searchOpening === leftSearch ? null : searchOpening);
+  // Doc của kết quả vừa rời, tới khi biết lượt mở lại nó có thành không: khung chưa tự đọc lại trong lúc đó.
+  let reopeningKey = $state<string | null>(null);
+
   // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của bản chính thì về nơi đang viết.
   const openTarget: SpaceChange = (now) =>
-    (searchOpening ? placeDoc : returnToDoc)(now, docFrame(target));
+    (search ? placeDoc : returnToDoc)(now, docFrame(target));
   // Đặt Doc của địa chỉ vào không gian ngay lúc dựng, khi chưa có phiên nào, để khung không mở hai lần.
   const initial = untrack(() =>
     space ? openTarget(space) : createDocWorkspace(docFrame(target)),
@@ -652,7 +675,7 @@
         ]
       : []),
     // Lõi chỉ dời bản thảo ở Thư viện, nên bản thảo đã thuộc Truyện không có «Dời vào Truyện…».
-    ...(place?.kind === "draft" && !searchOpening?.snapshot
+    ...(place?.kind === "draft" && !search?.snapshot
       ? [
           ...(place.story_id === null
             ? [
@@ -696,8 +719,10 @@
       ? backupError(exportJob.status.error)
       : null,
   );
+  const exportTrouble = $derived(exportJob && jobTrouble(exportJob));
   const exportMessage = $derived.by(() => {
     if (!exportJob) return undefined;
+    if (exportTrouble) return backupError(exportTrouble).message;
     if (exportError) return exportError.message;
     const fileName =
       exportJob.status.phase === "done"
@@ -722,34 +747,38 @@
     };
   });
 
-  // Hỏi tiến độ việc xuất nền theo chu kỳ `[goi] chu_ky_hoi_tien_do`.
+  // Hỏi tiến độ việc xuất nền theo chu kỳ `[goi] chu_ky_hoi_tien_do`. Lượt hỏi lỗi không nói gì về việc: bận thì hỏi
+  // lại, còn lại thì dừng hỏi và để tác giả bấm «Kiểm tra lại» (phiếu P-E56).
   $effect(() => {
+    void exportChecks;
     const jobId = exportPolling;
     const currentCommands = commands;
     if (jobId === null || exportMinimized) return;
     let stopped = false;
     let timeout: ReturnType<typeof globalThis.setTimeout> | undefined;
+    let busyReads = 0;
+    function pollLater(id: string) {
+      timeout = globalThis.setTimeout(
+        () => void poll(id),
+        PARAMS.goi.chu_ky_hoi_tien_do,
+      );
+    }
     async function poll(id: string) {
-      const current = exportJob;
-      if (!current || current.jobId !== id) return;
       let status: VaultJobStatusRes;
       try {
         status = await currentCommands.vaultJobStatus({ job_id: id });
+        busyReads = 0;
       } catch (reason) {
-        if (!stopped && exportJob?.jobId === id) {
-          exportJob = {
-            ...current,
-            status: {
-              phase: "failed",
-              item_count: current.status.item_count,
-              receipt: null,
-              error: asAppError(reason),
-            },
-          };
-        }
+        if (stopped || exportJob?.jobId !== id) return;
+        const checkError = asAppError(reason);
+        busyReads += 1;
+        if (readsAgain(checkError, busyReads)) pollLater(id);
+        else exportJob = { ...exportJob, checkError };
         return;
       }
-      if (stopped || exportJob?.jobId !== id) return;
+      // Đọc sau khi chờ: lệnh hủy có thể vừa ghi lỗi của nó vào thẻ.
+      const current = exportJob;
+      if (stopped || current?.jobId !== id) return;
       const conflicts = conflictingFiles(status.error);
       if (status.phase === "failed" && conflicts.length > 0) {
         replacePrompt = { ...current.intent, files: conflicts };
@@ -757,13 +786,14 @@
         exportJob = null;
         return;
       }
-      exportJob = { ...current, status };
-      if (status.phase === "queued" || status.phase === "running") {
-        timeout = globalThis.setTimeout(
-          () => void poll(id),
-          PARAMS.goi.chu_ky_hoi_tien_do,
-        );
-      }
+      const active = status.phase === "queued" || status.phase === "running";
+      exportJob = {
+        ...current,
+        status,
+        checkError: null,
+        cancelError: active ? current.cancelError : null,
+      };
+      if (active) pollLater(id);
     }
     untrack(() => void poll(jobId));
     return () => {
@@ -841,6 +871,108 @@
     if (globalThis.document.querySelector("dialog[open]") === null)
       void found.find(key === "h");
   }
+
+  // ---------- Bảng lệnh và Mở nhanh (phiếu P-B96) ----------
+
+  const views = realFeatureViews();
+  // Hàm mà lệnh gọi của hai thành phần; tệp `.svelte` không cho eslint biết kiểu của hàm xuất.
+  let studioTabs = $state<{
+    runCommand(command: TabCommand, frameId: string | null): void;
+  }>();
+  let title = $state<{ edit(): void }>();
+  let paletteMode = $state<PaletteMode | null>(null);
+  // Khung mà lệnh tác động, ghi lúc mở vì khung lệnh giữ focus: khung có focus, rồi khung đang sửa, rồi bản chính.
+  let paletteFrame = $state<string | null>(null);
+  const palettePlace = $derived(
+    paletteFrame === null ? null : findFrame(current, paletteFrame),
+  );
+  const paletteFrames = $derived(palettePlace?.tab.frames.length ?? 0);
+  // Số ô đang thấy lúc mở: cửa sổ hẹp có thể gộp các ô của bố cục đã chọn.
+  let paletteCells = $state(0);
+  // Khung đang sửa có thể ở tab khác, đang ẩn: lệnh dời khung không được đụng tới nó.
+  const paletteOnScreen = $derived(
+    palettePlace !== null && palettePlace.tab.id === current.activeId,
+  );
+
+  function openPalette(mode: PaletteMode) {
+    const focused =
+      globalThis.document.activeElement?.closest<HTMLElement>("[data-frame]")
+        ?.dataset.frame;
+    if (paletteMode === null) {
+      paletteFrame = focused ?? current.editFrameId ?? mainFrame?.id ?? null;
+      paletteCells = globalThis.document.querySelectorAll(
+        "[data-panel]:not([inert]) [data-cell]",
+      ).length;
+    }
+    paletteMode = mode;
+  }
+
+  function paletteKeys(event: KeyboardEvent) {
+    if (!event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key.toLowerCase() !== "p") return;
+    // Luôn chặn, kể cả khi không mở khung, để WebView2 không bật hộp In.
+    event.preventDefault();
+    if (event.repeat || isComposing(event)) return;
+    if (
+      paletteMode === null &&
+      (globalThis.document.querySelector("dialog[open]") !== null ||
+        (event.target instanceof Element &&
+          event.target.closest('[role="menu"]') !== null))
+    )
+      return;
+    openPalette(event.shiftKey ? "commands" : "quick");
+  }
+
+  // Đang mở thì tới khung đó, chưa mở thì vào khung Chính, như mở từ Thư viện (P-B95).
+  // Chọn đúng Doc của kết quả Tìm kiếm thì rời kết quả trước, để khung của nó mở bản hiện hành; không mở được thì trả
+  // lại, vì khung còn hiện mốc cũ. Chọn Doc khác thì chỉ rời khi không còn khung nào hiện kết quả đó.
+  function openFromPalette(doc: DocTarget) {
+    const shown = search;
+    const resultKey = shown === null ? null : docKey(shown.target);
+    const reopening = resultKey === docKey(doc);
+    if (reopening) {
+      leftSearch = shown;
+      reopeningKey = resultKey;
+    }
+    void handover
+      .request((now) => placeDoc(now, docFrame(doc)))
+      .then(async (done) => {
+        if (reopening) {
+          reopeningKey = null;
+          if (!done && leftSearch === shown) leftSearch = null;
+        } else if (
+          shown !== null &&
+          !frames.some((frame) => docKey(targetOf(frame)) === resultKey)
+        )
+          leftSearch = shown;
+        if (!done) return;
+        await tick();
+        const frameId = findDoc(current, doc.doc_id)?.frame.id;
+        const cell = globalThis.document.querySelector(
+          `[data-frame="${frameId}"]`,
+        );
+        (
+          cell?.querySelector<HTMLElement>(
+            '.ProseMirror[contenteditable="true"]',
+          ) ?? cell?.querySelector<HTMLElement>("[data-frame-body]")
+        )?.focus({ preventScroll: true });
+      });
+  }
+
+  const paletteActions: StudioActions = {
+    format: (command) => formatEditor?.format.run(command, true),
+    findReplace: () => void editPane?.find(true),
+    tabs: (command) => studioTabs?.runCommand(command, paletteFrame),
+    // Khung cũ gỡ xong mới dựng khung mới, để nó nhớ đúng chỗ trả focus.
+    quickOpen: () => void tick().then(() => openPalette("quick")),
+    renameDocument: () => title?.edit(),
+    copyDocument: (format) => void copyChapter(format),
+    exportMarkdown: () => void exportChapter(),
+    openView: (view: FeatureView) =>
+      view.place === "tab"
+        ? setSpace(openTabView(current, view.id))
+        : onopenview(view.id),
+  };
 
   async function writeClipboard(text: string): Promise<boolean> {
     try {
@@ -1019,25 +1151,26 @@
     }
   }
 
+  // Chỉ đọc lại việc cũ, không gửi lượt xuất mới.
+  function checkExportAgain() {
+    if (!exportJob?.checkError) return;
+    exportJob = { ...exportJob, checkError: null };
+    exportChecks += 1;
+  }
+
   async function cancelExportJob() {
-    if (!exportPolling || exportCancelling) return;
+    const jobId = exportPolling;
+    if (!exportJob || !jobId || exportCancelling) return;
     exportCancelling = true;
+    exportJob = { ...exportJob, cancelError: null };
     try {
-      await commands.vaultJobCancel({
-        job_id: exportPolling,
-        op_id: newOpId(),
-      });
+      await commands.vaultJobCancel({ job_id: jobId, op_id: newOpId() });
+      // Đang thôi hỏi tiến độ thì phải hỏi tiếp mới biết việc đã dừng.
+      if (alive && exportPolling === jobId) checkExportAgain();
     } catch (reason) {
-      if (alive && exportJob) {
-        exportJob = {
-          ...exportJob,
-          status: {
-            ...exportJob.status,
-            phase: "failed",
-            error: asAppError(reason),
-          },
-        };
-      }
+      // Việc còn chạy: chỉ báo lỗi của lệnh hủy, tác giả bấm Hủy lại được.
+      if (alive && exportPolling === jobId)
+        exportJob = { ...exportJob, cancelError: asAppError(reason) };
     } finally {
       exportCancelling = false;
     }
@@ -1102,7 +1235,7 @@
   }
 </script>
 
-<svelte:window onkeydown={findKeys} />
+<svelte:window onkeydown={findKeys} onkeydowncapture={paletteKeys} />
 
 <article class="studio" aria-labelledby="studio-title">
   <header class="bar">
@@ -1112,6 +1245,7 @@
     {:else}
       {#key mainKey}
         <DocTitle
+          bind:this={title}
           {commands}
           target={mainTarget}
           {place}
@@ -1155,6 +1289,7 @@
       onpointerdown={noteFocus}
     >
       <StudioTabs
+        bind:this={studioTabs}
         space={current}
         onspace={setSpace}
         request={(change: SpaceChange) => handover.request(change)}
@@ -1192,15 +1327,15 @@
               owner={editing}
               claimed={current.editFrameId === frame.id ||
                 moving === frame.id ||
+                reopeningKey === key ||
                 requested !== version}
               {shown}
               {register}
               resume={!resumed && resume && docKey(resume.target) === key
                 ? resume
                 : null}
-              searchOpening={searchOpening &&
-              docKey(searchOpening.target) === key
-                ? searchOpening
+              searchOpening={search && docKey(search.target) === key
+                ? search
                 : null}
               notice={isMain ? notice : null}
               namesError={placeErrors.get(key) ?? (isMain ? metaError : null)}
@@ -1248,10 +1383,33 @@
     {readOnly}
     onleave={() => statusPane?.formatEditor()?.editor.commands.focus()}
   />
+
+  {#if paletteMode !== null}
+    <StudioPalette
+      mode={paletteMode}
+      {commands}
+      main={mainTarget}
+      {views}
+      situation={{
+        canRename: place !== null,
+        canCopy: opened !== null,
+        canExport,
+        canMakeMain: paletteOnScreen && palettePlace?.frame.role === "side",
+        canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
+      }}
+      {readOnly}
+      paneEditable={formatEditor !== null}
+      focusEditable={formatEditor !== null &&
+        paletteFrame === current.editFrameId}
+      actions={paletteActions}
+      onopendoc={openFromPalette}
+      onclose={() => (paletteMode = null)}
+    />
+  {/if}
 </article>
 
 {#if exportJob && !exportMinimized}
-  <div class="job-slot">
+  <div class="job-slot" bind:this={exportSlot} tabindex="-1">
     <BackgroundJob
       title={exportTitle}
       status={exportJob.status.phase === "done"
@@ -1260,12 +1418,22 @@
             count: exportJob.status.item_count,
           })}
       running={exportJob.status.phase === "running"}
-      failed={exportJob.status.phase === "failed"}
+      failed={exportJob.status.phase === "failed" || exportTrouble !== null}
       message={exportMessage}
       onminimize={() => void minimizeExportJob()}
     >
       {#snippet actions()}
         {#if exportPolling}
+          {#if exportJob?.checkError}
+            <Button
+              label={t("settings.job.check_again")}
+              onclick={() => {
+                checkExportAgain();
+                // Nút vừa bấm biến mất: giữ tiêu điểm ở thẻ.
+                exportSlot?.focus();
+              }}
+            />
+          {/if}
           <Button
             label={t("settings.common.cancel")}
             busy={exportCancelling}
@@ -1418,6 +1586,11 @@
     padding-inline-start: var(--space-5);
     font-size: var(--font-size-secondary);
     overflow-wrap: anywhere;
+  }
+
+  .job-slot:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
   }
 
   .job-slot {

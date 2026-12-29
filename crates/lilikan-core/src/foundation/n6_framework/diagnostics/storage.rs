@@ -133,6 +133,7 @@ pub(super) fn record(
         let Some(first) = first.take().or_else(|| receiver.recv().ok()) else {
             break;
         };
+        observe(RecorderCheckpoint::BatchReceived);
         let events = std::iter::once(first).chain(receiver.try_iter().take(capacity.get() - 1));
         if let Err(error) = write_batch(&mut conn, run, events, &mut observe) {
             missing.store(true, Ordering::Relaxed);
@@ -223,6 +224,7 @@ fn write_batch(
     observe: &mut impl FnMut(RecorderCheckpoint),
 ) -> Result<(), AppError> {
     checkpoint(conn)?;
+    observe(RecorderCheckpoint::BeforeBegin);
     let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
     let mut outcome_receipt = None;
     for event in events {

@@ -565,7 +565,7 @@ test.describe("geometry", () => {
       const border = 1;
       expect(inner.width).toBeCloseTo(width - border, 0);
       const overflow = await page.evaluate(() => {
-        const root = document.scrollingElement;
+        const root = document.querySelector("[data-scroll-pane]");
         const column = document.querySelector("aside:has([data-scene-panel])");
         return [root, column].map((el) => el.scrollWidth - el.clientWidth);
       });
@@ -614,8 +614,8 @@ test.describe("geometry", () => {
       expect(
         await page.evaluate(
           () =>
-            document.scrollingElement.scrollWidth -
-            document.scrollingElement.clientWidth,
+            document.querySelector("[data-scroll-pane]").scrollWidth -
+            document.querySelector("[data-scroll-pane]").clientWidth,
         ),
       ).toBe(0);
     };

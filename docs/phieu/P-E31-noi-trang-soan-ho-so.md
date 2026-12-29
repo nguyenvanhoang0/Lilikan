@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–330 | 1–330 | 1.322 |
 | 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 60–260 | 60–260 | 489 |
 | 3 | `app/src/lib/features/wiki-edit/leave-guard.ts` | dòng 1–32 | 1–32 | 183 |
-| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 108–117 | 108–117 | 374 |
+| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 113–122 | 113–122 | 374 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 125–159 | 125–159 | 1.525 |
 | 6 | `app/src/lib/features/wiki-edit/profile.ts` | dòng 21–49 | 21–49 | 119 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 148–204 | 148–204 | 195 |

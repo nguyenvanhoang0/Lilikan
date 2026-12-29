@@ -1,0 +1,336 @@
+<!-- Hộp Thêm và Sửa thuật ngữ (phiếu P-E12, A28). Lưu lỗi thì hộp ở lại và giữ chữ đã gõ. -->
+<script lang="ts">
+  import { tick, untrack } from "svelte";
+  import { t } from "../../i18n/translate";
+  import {
+    TRANSLATION_LANGUAGES,
+    vietnameseLanguageName,
+  } from "../../text/languages";
+  import type { StoryId } from "../../types/gen/StoryId";
+  import type { TrTermPair } from "../../types/gen/TrTermPair";
+  import type { TrTermRow } from "../../types/gen/TrTermRow";
+  import Button from "../../ui/basic/Button.svelte";
+  import TextField from "../../ui/basic/TextField.svelte";
+  import Dialog from "../../ui/overlay/Dialog.svelte";
+  import Dropdown from "../../ui/overlay/Dropdown.svelte";
+  import { isComposing } from "../../ui/overlay/keyboard";
+  import { longPair, shortLanguage, statusName } from "./labels";
+  import ProfileCombo from "./ProfileCombo.svelte";
+  import {
+    duplicateOf,
+    type PickedProfile,
+    type TermCommands,
+    type TermDraft,
+    type TermFields,
+  } from "./terms";
+
+  interface Props {
+    open: boolean;
+    draft: TermDraft;
+    // Trống khi Truyện chưa có cặp nào: hộp cho chọn hai ngôn ngữ.
+    pair: TrTermPair | null;
+    // Mọi mục của cặp, để báo trùng tên gốc.
+    terms: readonly TrTermRow[];
+    commands: TermCommands;
+    story: StoryId;
+    wikiOff: boolean;
+    busy: boolean;
+    // Câu báo của lượt gửi vừa lỗi, đã qua t(); rỗng khi không có.
+    error: string;
+    // Trường lõi báo trống.
+    invalidFields: readonly string[];
+    onsave: (fields: TermFields) => void;
+    onclose: () => void;
+  }
+
+  let {
+    open = $bindable(),
+    draft,
+    pair,
+    terms,
+    commands,
+    story,
+    wikiOff,
+    busy,
+    error,
+    invalidFields,
+    onsave,
+    onclose,
+  }: Props = $props();
+
+  const id = $props.id();
+  // Mỗi lượt mở là một hộp mới, nên chỉ đọc bản nháp một lần.
+  const { row, profile: prefilled, pickProfile } = untrack(() => draft);
+  const stored = profileOf(row) ?? prefilled;
+
+  let form = $state<HTMLFormElement>();
+  let source = $state(row?.source_text ?? prefilled?.title ?? "");
+  let target = $state(row?.target_text ?? "");
+  let note = $state(row?.note ?? "");
+  let profile = $state.raw<PickedProfile | null>(stored);
+  let sourceLang = $state("vi");
+  let targetLang = $state("en");
+  let tried = $state(false);
+
+  const languages = TRANSLATION_LANGUAGES.map((tag) => ({
+    value: tag,
+    label: vietnameseLanguageName(tag),
+  }));
+  const chosen = $derived(
+    pair ?? { source_lang: sourceLang, target_lang: targetLang },
+  );
+  const sameLanguage = $derived(!pair && sourceLang === targetLang);
+  const sourceMissing = $derived(
+    !source.trim() && (tried || invalidFields.includes("source_text")),
+  );
+  const targetMissing = $derived(
+    !target.trim() && (tried || invalidFields.includes("target_text")),
+  );
+  const duplicate = $derived(duplicateOf(terms, source, row?.term_id ?? null));
+
+  // Wiki ghi tên gì cho hồ sơ đang gắn. Hồ sơ vừa chọn thì chưa biết, vì lệnh đọc hồ sơ không kèm vai của tên.
+  const wikiLine = $derived.by(() => {
+    if (wikiOff || !profile || profile.profile_id !== stored?.profile_id)
+      return "";
+    const language = shortLanguage(chosen.target_lang);
+    const name = row?.profile?.wiki_names[0];
+    if (row && !row.profile) return "";
+    if (name === undefined)
+      return t("translation_terms.dialog.wiki_none", {
+        profile: profile.title,
+        language,
+      });
+    return t(
+      name === target.trim()
+        ? "translation_terms.dialog.wiki_same"
+        : "translation_terms.dialog.wiki_differs",
+      { name, profile: profile.title, language },
+    );
+  });
+
+  // Giữ ID đang lưu khi tác giả không đổi hồ sơ, kể cả hồ sơ đã gộp hay đã xóa vĩnh viễn.
+  function profileOf(term: TrTermRow | null): PickedProfile | null {
+    if (!term || term.profile_id === null) return null;
+    return {
+      profile_id: term.profile_id,
+      title: term.profile?.title ?? t("translation_terms.profile.gone"),
+    };
+  }
+
+  $effect(() => {
+    if (open && !pickProfile)
+      // Dialog đặt focus vào nút đóng trước; tác giả cần gõ ngay.
+      void tick().then(() => form?.querySelector("input")?.focus());
+  });
+
+  function submit(): void {
+    if (busy) return;
+    tried = true;
+    if (!source.trim() || !target.trim() || sameLanguage) {
+      void tick().then(() =>
+        form?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus(),
+      );
+      return;
+    }
+    onsave({
+      ...chosen,
+      source_text: source.trim(),
+      target_text: target.trim(),
+      note: note.trim() || null,
+      profile_id: profile?.profile_id ?? null,
+    });
+  }
+
+  // Nút gửi nằm ở chân hộp, ngoài biểu mẫu, nên Enter ở ô chữ tự gửi. Đang ghép chữ thì Enter thuộc bộ gõ.
+  function onkeydown(event: KeyboardEvent): void {
+    if (event.key !== "Enter" || event.defaultPrevented) return;
+    if (!(event.target instanceof HTMLInputElement)) return;
+    event.preventDefault();
+    if (!isComposing(event)) submit();
+  }
+
+  function cancel(): void {
+    open = false;
+    onclose();
+  }
+</script>
+
+<Dialog
+  {busy}
+  bind:open
+  title={t(
+    row
+      ? "translation_terms.dialog.edit_title"
+      : "translation_terms.dialog.new_title",
+  )}
+  size="medium"
+  oncancel={onclose}
+>
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+  <form
+    bind:this={form}
+    inert={busy}
+    onsubmit={(event) => event.preventDefault()}
+    {onkeydown}
+  >
+    <p class="crumb">
+      {t("translation_terms.dialog.crumb", { pair: longPair(chosen) })}
+    </p>
+    {#if !pair}
+      <div class="languages">
+        <Dropdown
+          label={t("translation_terms.dialog.source_lang")}
+          options={languages}
+          bind:value={sourceLang}
+        />
+        <Dropdown
+          label={t("translation_terms.dialog.target_lang")}
+          options={languages}
+          bind:value={targetLang}
+        />
+      </div>
+      {#if sameLanguage}
+        <p class="error" role="alert">
+          {t("translation_terms.dialog.same_language")}
+        </p>
+      {/if}
+    {/if}
+    <TextField
+      label={t("translation_terms.column.source", {
+        language: shortLanguage(chosen.source_lang),
+      })}
+      bind:value={source}
+      error={sourceMissing
+        ? t("translation_terms.dialog.source_missing")
+        : undefined}
+    />
+    {#if duplicate}
+      <p class="notice" role="status" data-duplicate>
+        {t("translation_terms.dialog.duplicate", {
+          source: duplicate.source_text,
+          target: duplicate.target_text,
+          status: statusName(duplicate.status),
+        })}
+      </p>
+    {/if}
+    <TextField
+      label={t("translation_terms.column.target", {
+        language: shortLanguage(chosen.target_lang),
+      })}
+      bind:value={target}
+      error={targetMissing
+        ? t("translation_terms.dialog.target_missing")
+        : undefined}
+    />
+    {#if !wikiOff}
+      <ProfileCombo
+        {commands}
+        {story}
+        bind:value={profile}
+        startOpen={pickProfile}
+      />
+      {#if wikiLine}<p class="hint" data-wiki-line>{wikiLine}</p>{/if}
+    {/if}
+    <div class="note">
+      <label for={`${id}-note`}>{t("translation_terms.column.note")}</label>
+      <textarea
+        id={`${id}-note`}
+        rows="2"
+        placeholder={t("translation_terms.dialog.note_placeholder")}
+        bind:value={note}></textarea>
+    </div>
+    <p class="hint">
+      {t(
+        !row
+          ? "translation_terms.dialog.new_hint"
+          : row.status === "pending"
+            ? "translation_terms.dialog.pending_hint"
+            : "translation_terms.dialog.back_hint",
+      )}
+    </p>
+    {#if error}<p class="error" role="alert">{error}</p>{/if}
+  </form>
+  {#snippet footer()}
+    <Button
+      label={t("translation_terms.dialog.cancel")}
+      disabled={busy}
+      onclick={cancel}
+    />
+    <Button
+      label={t(
+        row ? "translation_terms.dialog.save" : "translation_terms.dialog.add",
+      )}
+      variant="primary"
+      disabled={busy}
+      onclick={() => submit()}
+    />
+  {/snippet}
+</Dialog>
+
+<style>
+  form,
+  .note {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .note {
+    gap: var(--space-1);
+  }
+
+  .languages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .crumb,
+  .hint {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+  }
+
+  .notice {
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-warning-bg);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
+    overflow-wrap: anywhere;
+  }
+
+  label {
+    font-size: var(--font-size-secondary);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-secondary);
+  }
+
+  textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--color-control-line);
+    border-radius: var(--radius-control);
+    background: var(--color-paper);
+    color: var(--color-text);
+    font: inherit;
+    resize: vertical;
+  }
+
+  textarea:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
+  .error {
+    color: var(--color-error-text);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+  }
+</style>

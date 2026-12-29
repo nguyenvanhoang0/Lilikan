@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/timeline.rs` | dòng 1–139 | 1–139 | 320 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 120–138 | 120–138 | 606 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 125–143 | 125–143 | 606 |
 | 3 | `docs/phat-trien/hop-dong/doc/timeline.v1.toml` | dòng 1–29 | 1–29 | 220 |
 
 ## Mục tiêu
@@ -31,6 +31,7 @@ Cửa sổ thật gọi một lệnh và nhận mọi Chương, mọi cảnh c�
 - Chương chưa chia cảnh vẫn có, `scenes` trống. Cảnh dự kiến (chưa có bản văn) trả ở `planned[]` riêng, không đánh số.
 - Timeline tắt: `enabled` sai, Chương đọc từ N2, `scenes` trống, không lỗi (`narrative_units` trả lỗi khi tắt); nhờ cờ này màn phân biệt với «chưa chia cảnh».
 - **Số cảnh do lệnh này đặt luật:** số Chương, dấu chấm, thứ tự cảnh trong Chương. Chương không có số thì `number` của cảnh chỉ là thứ tự, màn ghi kèm tên Chương.
+- Thêm một việc nhỏ cùng tệp: `tl_scene_create_from_text` báo mô-đun qua danh sách `SCENE` ở `module_hooks.rs` như ba lệnh cảnh kia, để cảnh mới có việc «thiếu giờ» (câu 2 của [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226)). Kèm một ca.
 
 ## Miền hỗ trợ
 

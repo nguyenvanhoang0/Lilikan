@@ -866,7 +866,7 @@
 
   aside {
     position: sticky;
-    inset-block-start: calc(var(--frame-height) + var(--space-2));
+    inset-block-start: var(--space-2);
     display: flex;
     flex: none;
     flex-direction: column;

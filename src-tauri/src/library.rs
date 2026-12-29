@@ -19,7 +19,10 @@ use lilikan_core::{
         },
         n3_editor::DocTarget,
     },
-    modules::{m01_idea::IdeaVolumeLifecycle, m04_tl::TimelineVolumeLifecycle},
+    modules::{
+        m01_idea::IdeaVolumeLifecycle, m02_wiki::WikiVolumeLifecycle,
+        m04_tl::TimelineVolumeLifecycle,
+    },
 };
 use tauri::State;
 
@@ -29,8 +32,12 @@ use crate::{
     vault::fill_wiki_defaults,
 };
 
-/// Phần giữ cảnh dự kiến và ý tưởng trong Quyển. Mọi lệnh xóa, lưu trữ, hoàn tác và xem trước Quyển dùng chung.
-const VOLUME_HOOKS: &[&dyn VolumeLifecycleHook] = &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle];
+/// Phần giữ cảnh dự kiến, ý tưởng và hồ sơ Wiki trong Quyển. Mọi lệnh xóa, lưu trữ, hoàn tác và xem trước Quyển dùng chung.
+pub(crate) const VOLUME_HOOKS: &[&dyn VolumeLifecycleHook] = &[
+    &TimelineVolumeLifecycle,
+    &IdeaVolumeLifecycle,
+    &WikiVolumeLifecycle,
+];
 
 #[tauri::command]
 pub(crate) fn lib_shelf_list(

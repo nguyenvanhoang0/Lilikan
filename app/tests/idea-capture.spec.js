@@ -99,7 +99,8 @@ const imeKey = (input, key) =>
 async function expectNoSidewaysScroll(page) {
   const extra = await page.evaluate(
     () =>
-      globalThis.document.documentElement.scrollWidth - globalThis.innerWidth,
+      document.querySelector("[data-scroll-pane]").scrollWidth -
+      document.querySelector("[data-scroll-pane]").clientWidth,
   );
   expect(extra).toBeLessThanOrEqual(0);
 }

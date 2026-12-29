@@ -25,6 +25,7 @@
   import StoredImage from "./StoredImage.svelte";
   import LibraryGroups from "../../shell/LibraryGroups.svelte";
   import type { FeatureView } from "../../shell/registry";
+  import { pageScroller } from "../../shell/scroll-pane";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { PAGE_SIZE_CHOICES } from "./page-size";
@@ -191,16 +192,12 @@
     const link = cards?.querySelector<HTMLElement>(
       `[data-story-id="${CSS.escape(target.storyId)}"]`,
     );
-    const view = link?.ownerDocument.defaultView;
-    if (!link || !view) return;
+    if (!link) return;
     link.focus({ preventScroll: true });
-    view.scrollBy({
+    pageScroller(link).scrollBy({
       top: link.getBoundingClientRect().top - target.viewportTop,
     });
-    const rect = link.getBoundingClientRect();
-    if (rect.top < 0 || rect.bottom > view.innerHeight) {
-      link.scrollIntoView({ block: "nearest" });
-    }
+    link.scrollIntoView({ block: "nearest" });
   }
 
   async function createStory() {
@@ -512,7 +509,8 @@
   }
 
   .card:hover {
-    border-color: var(--color-accent);
+    border-color: var(--color-control-line);
+    box-shadow: var(--shadow-card-hover);
   }
 
   .card:focus-visible {

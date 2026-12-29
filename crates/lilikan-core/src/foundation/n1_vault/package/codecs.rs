@@ -192,6 +192,14 @@ pub trait RestoreCodec: Send + Sync {
         &[]
     }
 
+    /// Đường dẫn tới ID các Doc mà bản ghi sở hữu, cùng cú pháp với `reference_targets`.
+    /// Bản ghi được Sao chép thì N1 chép các Doc này trong cùng lượt, kể cả khi Doc đang
+    /// chọn Giữ, để hai bản ghi không trỏ chung một Doc. Đường dẫn vẫn phải khai ở
+    /// `reference_targets` với loại `doc` để ID trong bản sao đổi theo.
+    fn owned_documents(&self, _record: &Value) -> &'static [&'static str] {
+        &[]
+    }
+
     /// Tên trường chứa UUID cha và loại của cha trong sổ đối tượng.
     /// Chỉ khai cho bản ghi con không có dòng sổ riêng.
     fn import_parent(&self, _record: &Value) -> Option<(&'static str, &'static str)> {

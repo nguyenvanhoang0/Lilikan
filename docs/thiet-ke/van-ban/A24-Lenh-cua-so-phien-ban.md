@@ -15,9 +15,9 @@ Tình huống
 (logo)
 ＋
 Mùa gió chướng › Quyển 2 › Chương 12
-## Cầu Bến Gió
 Bảng lệnh Ctrl+Shift+P
 Mở nhanh Ctrl+P
+## Cầu Bến Gió
 Hạnh gấp lá thư lại. Bên kia cầu, đèn chài đã sáng.
 Ông Sáu không nói gì, chỉ chống sào cho con đò lùi khỏi bến. Gió chướng thổi ngược, mặt sông gợn từng lớp như vảy cá.
 — Mai con qua sớm nghe, cô Hạnh.
@@ -33,12 +33,12 @@ Tình huống
 (logo)Soạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
 (logo)
 Mùa gió chướng › Quyển 2 › Chương 12
-## Cầu Bến Gió
 Sơ đồ nhánh…
 Truyện có lựa chọn…
 ← Chỗ trước
 Chỗ kế tiếp →
 Đóng so sánh
+## Cầu Bến Gió
 Đóng khung Phụ
 Phiên bản
 Tạo phiên bản…

@@ -629,7 +629,11 @@ fn legacy_text_id() {
     exercise(234)
 }
 
-use crate::contracts::profile_merge::{ProfileMerge, ProfileMergeHook};
+use crate::contracts::profile_merge::{ProfileMerge, ProfileMergeHook, ReviewItem, ReviewKind};
+
+pub(super) fn review_items(kind: ReviewKind, ids: &[Uuid]) -> Vec<ReviewItem> {
+    ids.iter().map(|&id| ReviewItem { kind, id }).collect()
+}
 
 pub(super) fn merge_request(f: &Fixture) -> ProfileMerge {
     ProfileMerge {
@@ -719,7 +723,10 @@ fn merge_exact_bounds_and_relation() {
             let hook = RelationMerge(&f.wiki);
             let part = hook.merge(tx, &op)?;
             review.sort();
-            assert_eq!(part.needs_review, review);
+            assert_eq!(
+                part.needs_review,
+                review_items(ReviewKind::RankHolding, &review)
+            );
             assert_eq!(
                 a.rank_at(f.context, s, op.destination, chapter)?.holding_id,
                 Some(moved)

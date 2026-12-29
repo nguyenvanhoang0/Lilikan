@@ -4,8 +4,9 @@
 - **Ảnh hưởng đến** trang Ý tưởng.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) #1042, [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp) ([P-E52](P-E52-lenh-tauri-duyet-nhanh.md) đã gộp #1138); **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md)
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) #1042, [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp) ([P-E52](P-E52-lenh-tauri-duyet-nhanh.md) đã gộp #1138); **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md)
+- **Tạm giữ** (chủ dự án 29/12 21:23): chờ [P-T25](P-T25-danh-sach-va-trang-doc.md) áp kiểu danh sách mới. TL viết lại phần danh sách theo bảng mới rồi mới mở.
 
 ## Mục lục đọc
 
@@ -16,7 +17,7 @@
 | 1 | `app/src/lib/features/idea-capture/IdeaTriage.svelte` | dòng 1–165 | 1–165 | 474 |
 | 2 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–60 | 1–60 | 264 |
 | 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 21–85 | 21–85 | 241 |
-| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 157–187 | 157–187 | 256 |
+| 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 147–176 | 147–176 | 249 |
 | 5 | `docs/phieu/P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md` | dòng 44–56 | 44–56 | 384 |
 
 ## Mục tiêu
@@ -43,6 +44,10 @@ Tối đến, ở trang Ý tưởng tác giả bấm «Duyệt nhanh» với b�
 
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; 1.000 ý.
 - **Ngoài miền:** gắn thẻ ngay trên thẻ duyệt; duyệt cạnh bản văn.
+
+## Việc thêm khi viết lại
+
+- Tính năng duyệt ý tắt thì ẩn cả ô «Vòng đời» lẫn câu báo, không để một ô mờ ở mọi ý (MD-29, [đối chiếu 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md)). Truyện mới bật sẵn tính năng này (chủ dự án chốt 29/12 22:00, Phần 2 của [P-F11](P-F11-ghi-y-khong-mat-chu.md)); mục này vẫn cần cho Truyện mà tác giả đã tắt.
 
 ## Tiến độ
 

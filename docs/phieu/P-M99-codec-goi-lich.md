@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói; lệnh Lịch.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 3, 4, 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Tên hàm đổi ID con sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 10. TL viết lại theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). Vòng 2 [#1116](https://github.com/nguyenvanhoang0/Lilikan/pull/1116): TL chốt nốt, không cần vòng nữa. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 10.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1116 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1116 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md), [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md)
 
 ## Mục lục đọc
@@ -95,15 +95,15 @@ Truyện có lịch Âm dương đã chỉnh, 7 cảnh có giờ, 3 sự kiện 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp, làm luôn theo [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4.5; bảng ca → bộ thử ở thân PR
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] So mọi cột của mọi bảng `cal_*` với kho gốc, không chỉ so hai lần chụp với nhau.
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
+- [x] So mọi cột của mọi bảng `cal_*` với kho gốc, không chỉ so hai lần chụp với nhau.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử chung của codec (chụp, phục hồi, nhập, Sao chép Truyện) đạt; kho mẫu đợt 4 đi trọn vòng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -113,4 +113,26 @@ Lệnh, giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 17/17.
+
+**Kết quả.** Gói của một Truyện mang lịch, giờ của cảnh, sự kiện, mốc gốc và thứ tự. Phục hồi, nhập và Sao chép Truyện chạy trên Timeline và N1 thật.
+
+- Codec ở `m05_cal/package/`: `capture` chụp và từ chối, `storage` đọc kho, `records` bản ghi, `load` nạp và hậu kiểm. Đăng ký một dòng ở `src-tauri/src/backup.rs`.
+- N1 thêm `ImportLoadContext::skip_record(kind, id)`: bản ghi được đánh dấu có `keep_local` ở biên nhận, không có đối tượng đích và không vào hậu kiểm. Chỉ dùng cho bản ghi không khai cha.
+- `event_order::without_cycles` dựng đồ thị một lần cho cả lô. Chuỗi 10.000 sự kiện ghép theo chiều xấu nhất nhập khoảng 6 giây ở bản debug.
+- Không migration, không lệnh mới, không đổi hợp đồng đọc.
+
+**Chỗ khác chữ trong phiếu**
+
+- Lịch cũng khai `capture_parent` trỏ vào chính nó. Thiếu nó thì dòng sổ của lịch đang dùng không vào gói, nên N1 không thấy lịch ở máy đang Lưu trữ (ca 11) và không đổi ID lịch trong mốc `at` (ca 5).
+- Chép **riêng** một sự kiện thì `point_id` và `constraint_id` cũng đổi, vì bản sao đứng cùng ngữ cảnh với bản gốc. Sao chép cả Truyện vẫn chỉ đổi `placement_id`, `telling_id`.
+- Từ chối thêm các cột chưa có mã ghi mà phiếu không kể tên (`edit_mode`, `overrides`, `unit_kind`, `rate_segments`, `cal_regions.end_mark`, `evidence`, `pov_id`…), cùng luật với cột đã kể.
+
+**Câu hỏi cho TL**
+
+1. Cảnh có giờ ở máy mà gói không có giờ: chọn Lấy cho cảnh thì giờ ở máy vẫn còn, vì N1 không gọi codec khi gói không có bản ghi con. Có cần N1 báo cho codec không? Hiện giữ giờ ở máy.
+2. «Kho mẫu đợt 4» ở Nghiệm thu chưa có trong repo. Bộ thử dùng Truyện dựng theo Mục tiêu; ô đó để trống. Miền 3.000 cảnh cũng chưa có ca đo riêng.
+
+**Đọc ngoài mục lục:** phần còn lại của `m05_cal/` để biết mã nào ghi cột nào; `import/reconcile.rs`, `apply/children.rs` để biết N1 đổi ID và chọn cho con ra sao; `m04_tl/exchange/` làm khuôn.
+
+**Tiêu hao:** 1 phiên; không đo được % hạn mức. Ngữ cảnh vượt mốc 150k vì phần đọc N1.

@@ -1,24 +1,32 @@
-# P-E73 · Kệ: tìm, sắp xếp Truyện và thẻ đủ thông tin
+# P-E73 · Thư viện theo thiết kế: Kệ tìm và sắp được, thẻ đủ thông tin, đầu trang có «Viết tiếp» và ⋯
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-01, HD-02, HD-08, HD-09, HD-11, HD-12.
+- **Bản sửa của** Không có. Gộp P-A91, P-E74 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-01, HD-02, HD-08, HD-09, HD-11, HD-12.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A91](P-A91-ke-truyen-du-thong-tin.md), [P-E15](P-E15-sua-hinh-trang-truyen-va-ke.md) (cùng sửa thẻ Kệ); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**14 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–120 | 1–120 | 705 |
-| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 225–400 | 225–400 | 348 |
+| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–121 | 1–121 | 711 |
+| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–397 | 222–397 | 348 |
 | 3 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–175 | 150–175 | 280 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 205–216 | 205–216 | 38 |
-| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4862–4875 | 4862–4875 | 186 |
-| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–172 | 160–172 | 273 |
+| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4878–4891 | 4878–4891 | 211 |
+| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 162–174 | 162–174 | 252 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 45–125 | 45–125 | 312 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 208–318 | 208–318 | 353 |
+| 9 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–297 | 222–297 | 142 |
+| 10 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 420 |
+| 11 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
+| 12 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–166 | 150–166 | 184 |
+| 13 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4988–4992 | 4988–4992 | 69 |
+| 14 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 408–421 | 408–421 | 413 |
 
 ## Mục tiêu
 
@@ -26,7 +34,7 @@ Tác giả có 25 Truyện gõ «gio» vào ô tìm ở đầu khu Truyện thì
 
 ## Phạm vi sửa
 
-`app/src/lib/features/library/` (`LibraryPage.svelte`, `library-adapter.ts`), `app/src/app/App.svelte` (chỉ bề rộng của Thư viện), `app/src/lib/i18n/vi.json`, `app/tests/library.spec.js`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+`app/src/lib/features/library/` (`LibraryPage.svelte`, `library-adapter.ts`), `app/src/app/App.svelte` (chỉ bề rộng của Thư viện), `app/src/lib/i18n/vi.json`, `app/tests/library.spec.js`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -41,6 +49,63 @@ Tác giả có 25 Truyện gõ «gio» vào ô tìm ở đầu khu Truyện thì
 - Trong miền: MHT-02, MHT-05; 1.100, 1.440, 1.920 px; sáu chủ đề; chuột, bàn phím; Telex, VNI; 500 Truyện.
 - **Ngoài miền:** kiểu xem danh sách; lọc theo trạng thái, ngôn ngữ, thể loại.
 
+## Phần 2 · Kệ trả số Quyển, số Chương, lần sửa cuối và sắp theo sửa gần nhất (từ P-A91 cũ)
+
+### Mục tiêu
+
+Kệ có «Mùa gió chướng», 2 Quyển, 16 Chương, vừa sửa Chương 12 sáng nay. `lib_shelf_list` trả đủ ba điều đó trong một lượt đọc, và sắp «Sửa gần nhất» đưa Truyện này lên đầu. Nay `updated_utc_ms` của Truyện chỉ đổi khi sửa tên hay mô tả, không đổi khi viết.
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | 2 Quyển, 16 Chương, lần sửa là lúc lưu Chương 12, kèm số và tên Chương đó |
+| 2 | Chương, Quyển ở Lưu trữ | không đếm |
+| 3 | Vừa sửa một bản thảo thuộc Truyện, không phải Chương | lần sửa theo bản thảo đó, phần Chương để trống |
+| 4 | Truyện chưa có Doc nào | 0 Quyển, 0 Chương; lần sửa là `updated_utc_ms` của Truyện |
+| 5 | Mở Chương mà không sửa; nhập gói; phục hồi | lần sửa theo mốc của bản đang viết, không theo lúc mở |
+| 6 | Sắp «Sửa gần nhất», hai Truyện cùng mốc; phân trang | thứ tự ổn định, không sót, không lặp |
+| 7 | 500 Truyện, mỗi Truyện 200 Chương | số câu SQL không tăng theo số Truyện |
+| 8 | Không gửi `sort` | thứ tự Kệ như nay |
+
+### Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n2_library/story.rs` và bộ thử; mô tả của `lib_shelf_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml`; cầu mẫu ở `app/src/lib/bridge/`; tệp sinh (phiếu cho phép). Không migration, không lệnh mới.
+
+### Hợp đồng
+
+- Mỗi Truyện của `LibShelfListRes` kèm `volume_count`, `chapter_count`, `last_edited { utc_ms, chapter }`; `chapter` gồm số và tên, hoặc trống. Để thành trường của một kiểu mới bọc `Story`, không thêm vào `Story` vì nhiều lệnh khác trả kiểu đó.
+- `ShelfSort` thêm `edited_utc_ms`, mới nhất trước, cùng mốc thì theo ID.
+- Tính trong câu truy vấn, cắt trang sau khi sắp như nay. Thứ tự theo tên tiếng Việt giữ nguyên.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-01, MHT-02, MHT-05; 500 Truyện.
+- **Ngoài miền:** thanh tiến độ của thẻ (chưa chốt tính theo gì); số chữ; lọc theo trạng thái, ngôn ngữ.
+
+## Phần 3 · Đầu trang Thư viện theo thiết kế: «Viết tiếp» là chính, menu ⋯, chỉ đọc rõ ràng (từ P-E74 cũ)
+
+### Mục tiêu
+
+Mở Thư viện ở 1.440 × 900: hàng tiêu đề có «Viết tiếp», «Tạo nháp» và ⋯; «+ Tạo Truyện» nằm ở đầu khu Truyện; Kệ bắt đầu cao hơn. Kho chỉ đọc thì có một dải báo và mọi nút ghi đều mờ.
+
+### Phạm vi sửa
+
+`app/src/lib/features/library/LibraryPage.svelte`, `NewDraftButton`, `LoadError.svelte`; `app/src/app/LiveResumeCard.svelte`, `App.svelte` (chỗ ghép); `app/src/lib/shell/LibraryGroups.svelte`; `features/archive/register.ts` (chỉ `order`); `app/src/lib/i18n/vi.json`; `app/tests/library.spec.js`, `feature-views.spec.js` (ca thứ tự tab); một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+
+### Hợp đồng
+
+- **Nút** cùng hàng với tiêu đề, bên phải. Có điểm viết tiếp thì «Viết tiếp» là nút chính, dùng đúng đường mở của P-E26; chưa có thì «Tạo nháp» là nút chính. «+ Tạo Truyện» là nút không viền ở đầu khu Truyện; tên nút này dùng thống nhất ở mọi câu. Kho trống giữ như P-B59.
+- **Menu ⋯:** «Sao lưu, phục hồi…» mở Cài đặt › Dữ liệu; «Nhập gói…» chỉ hiện khi màn của [P-E28](P-E28-noi-man-nhap-goi.md) đã đăng ký. «Xây dựng thế giới…» và «Chế độ xem…» chưa làm: tạo Truyện mà không bắt có Chương đã có sẵn ở «+ Tạo Truyện»; ghi Chỗ lệch.
+- **Chỉ đọc:** một dải `loi.vault.read_only` ở đầu trang thay câu nhỏ cạnh nút; «+ Tạo Truyện», «Tạo nháp» mờ cùng điều kiện. «Mỗi trang» lưu ở kho nên giữ khóa.
+- **Tab:** Lưu trữ đứng cuối, sau một vạch ngăn. Dải tab dính dưới dải khung khi cuộn; tab nhận focus không bị che.
+- `vault.locked` khi đang ở Thư viện: nút «Mở lại kho» thay «Thử lại», gọi `vault_open` với đúng kho đó. Không dựng được tình huống này trên kho thật thì ghi ở Bàn giao.
+
+### Miền hỗ trợ
+
+- Trong miền: 1.100 và 1.440 px, cửa sổ cao 600 px; sáu chủ đề; chuột, bàn phím.
+- **Ngoài miền:** nút «Bố cục Thư viện»; kiểu xem.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Nghiệm thu
@@ -53,11 +118,16 @@ Tác giả có 25 Truyện gõ «gio» vào ô tìm ở đầu khu Truyện thì
 - [ ] Giữ lệnh đọc trang 2: nhãn chưa đổi, Kệ có `aria-busy`. Tới trang cuối bằng Enter: focus không rơi về `body`.
 - [ ] Tên rất dài không kéo cao cả hàng. Không cuộn ngang ở 1.100 px.
 - [ ] **Người kiểm:** xem hình trên Windows.
+- [ ] Phần 2: Mọi ca của Bảng ca đạt; ca 1, 3, 6 đỏ trước khi sửa.
+- [ ] Phần 3: Ở 1.440 × 900 có dải nhắc sao lưu: thứ tự nút và chỗ đặt như B1; focus đi theo thứ tự nhìn thấy.
+- [ ] Phần 3: `?vault=read-only`: một dải, không nút ghi nào bấm được, không hai câu khác nhau cho một chuyện.
+- [ ] Phần 3: Cửa sổ cao 600 px, tab Wiki, cuộn tới cuối: dải tab còn thấy và đổi được tab.
+- [ ] Phần 3: **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
-Đầu trang và menu ⋯ ([P-E74](P-E74-dau-trang-thu-vien-va-menu.md)).
+Kiểu xem danh sách.
 
 ## Bàn giao
 

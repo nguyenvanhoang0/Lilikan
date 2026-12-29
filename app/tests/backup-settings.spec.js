@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectClearOfRail } from "./support/job-card";
+import { pageWidth } from "./support/page-scroll.js";
 import {
   freezePageClock,
   installSampleHook,
@@ -197,9 +198,7 @@ test("backup layout follows B4 and reflows without clipping", async ({
   expect(header.height).toBe(30);
   expect(coverageRow.height).toBeGreaterThanOrEqual(44);
   await page.setViewportSize({ width: 390, height: 720 });
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
-    .toBe(390);
+  await expect.poll(() => pageWidth(page)).toBe(390);
 });
 
 const errors = [
@@ -1303,9 +1302,7 @@ test.describe("P-E16", () => {
       await page.setViewportSize({ width, height: 800 });
       const text = await card(page).locator(".summary").boundingBox();
       expect(text.width, `${width} px`).toBeGreaterThanOrEqual(200);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBe(width);
+      expect(await pageWidth(page)).toBe(width);
     }
   });
 
@@ -1361,7 +1358,6 @@ test.describe("P-E16", () => {
             width: box.width,
             besideMark: mark.right <= box.left && mark.bottom > box.top,
             buttonsBelow: retry.top >= box.bottom,
-            pageWidth: document.documentElement.scrollWidth,
           };
         }, font);
         expect(seen.width, font).toBeGreaterThanOrEqual(200);
@@ -1371,8 +1367,8 @@ test.describe("P-E16", () => {
         expect(seen, font).toMatchObject({
           besideMark: true,
           buttonsBelow: true,
-          pageWidth: 360,
         });
+        expect(await pageWidth(page), font).toBe(360);
       }
     });
   }

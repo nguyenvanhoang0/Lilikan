@@ -1,15 +1,15 @@
-# P-A93 · Chuyển thư mục kho sang chỗ khác: chép, kiểm, rồi mới đổi
+# P-A93 · Chuyển thư mục kho sang chỗ khác: lõi, và «Chuyển kho…» ở Cài đặt
 
 - **Tạo lúc** 2026-12-29 18:22 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): tạo sẵn kho ở lần đầu thì phải đổi chỗ được về sau. KHO-03, [đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho).
+- **Bản sửa của** Không có. Gộp P-E77 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): tạo sẵn kho ở lần đầu thì phải đổi chỗ được về sau. KHO-03, [đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) (cùng sửa sổ kho và `vault_info`); **Mở khóa** [P-E77](P-E77-man-chuyen-kho.md)
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E90](P-E90-noi-lai-thu-muc-kho.md) (cùng sửa sổ kho và `vault_info`); **Mở khóa** [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**8 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,9 @@
 | 3 | `src-tauri/src/backup.rs` | dòng 178–321 | 178–321 | 350 |
 | 4 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 97–106 | 97–106 | 298 |
 | 5 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 153–163 | 153–163 | 163 |
+| 6 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 20–48 | 20–48 | 177 |
+| 7 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–218 | 1–218 | 460 |
+| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–96 | 1–96 | 405 |
 
 ## Mục tiêu
 
@@ -46,7 +49,7 @@ Kho ở `C:\Users\Hạnh\Lilikan` có 1,8 GB bản sao lưu. Chuyển sang `D:\V
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/rebuild/` (hàm chuyển) và bộ thử; `src-tauri/src/backup.rs`, `vault/relink.rs`, `main.rs` và bộ thử; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, phiếu cho phép); tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n1_vault/rebuild/` (hàm chuyển) và bộ thử; `src-tauri/src/backup.rs`, `vault/relink.rs`, `main.rs` và bộ thử; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh ở Hợp đồng, phiếu cho phép); tệp sinh. Không migration. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -59,6 +62,28 @@ Kho ở `C:\Users\Hạnh\Lilikan` có 1,8 GB bản sao lưu. Chuyển sang `D:\V
 - Trong miền: MHT-05, MHT-06, MHT-07, MHT-09, MHT-10, MHT-11; 20 GB.
 - **Ngoài miền:** chuyển bản làm việc; ổ mạng; đưa chỗ cũ vào Thùng rác (màn làm, nếu có).
 
+## Phần 2 · Cài đặt › Dữ liệu: «Chuyển kho…» có xem trước (từ P-E77 cũ)
+
+### Mục tiêu
+
+Ở Cài đặt › Dữ liệu, tác giả bấm «Chuyển kho…», chọn `D:\Viết\Lilikan`. Hộp ghi «1,8 GB · 3 Truyện, 7 bản thảo độc lập · ổ đích còn 120 GB». Bấm Chuyển, thẻ việc nền chạy; xong thì mục Kho hiện đường dẫn mới và có nút mở thư mục cũ.
+
+### Phạm vi sửa
+
+`app/src/lib/features/settings/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/backup-settings.spec.js`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+
+### Hợp đồng
+
+- Hộp mở sau khi chọn thư mục; mọi lý do không chuyển được của `vault_move_preview` hiện ở hộp kèm «Chọn thư mục khác…».
+- Đóng thẻ việc nền không hủy việc; Hủy là nút riêng, nói rõ kho vẫn ở chỗ cũ. Mỗi lượt một `op_id`, Thử lại dùng lại.
+- Xong thì nói thư mục cũ **còn nguyên**, kèm «Mở thư mục cũ». Hai lựa chọn «Tự xóa sau», «Thùng rác» của F7 chưa làm, ghi Chỗ lệch.
+- Kho chỉ đọc, thư mục đang mất: nút mờ kèm lý do.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-06; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím.
+- **Ngoài miền:** xóa thư mục cũ.
+
 ## Tiến độ
 
 - [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
@@ -69,11 +94,13 @@ Kho ở `C:\Users\Hạnh\Lilikan` có 1,8 GB bản sao lưu. Chuyển sang `D:\V
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt, có điểm ngắt ở từng bước.
+- [ ] Phần 2: Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím; hủy giữa chừng; lỗi rồi Thử lại.
+- [ ] Phần 2: **Người kiểm:** chuyển kho thật giữa hai ổ trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
 
-Giao diện ([P-E77](P-E77-man-chuyen-kho.md)).
+Xóa thư mục cũ.
 
 ## Bàn giao
 

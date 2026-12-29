@@ -30,6 +30,7 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 - Lệnh `rel_*` của [P-E36](P-E36-lenh-tauri-quan-he.md). Đọc lại đúng phần vừa đổi, giữ chỗ cuộn và mức phóng.
 - Loại quan hệ bị xóa ở nơi khác: đọc lại danh sách loại, giữ điều đã nhập.
 - `wiki.rel` hoặc `wiki.stat` tắt: ẩn đúng phần, phần còn lại chạy.
+- Trả lời ở [#1211](https://github.com/nguyenvanhoang0/Lilikan/pull/1211) (TL 29/12): được đổi `onadd` để **chờ kết quả**, chỉ đóng hộp khi `rel_create` xong; lỗi «đã đủ», «vòng» hiện ngay trong hộp, điều đã nhập còn nguyên. Thêm trùng cặp thì mở quan hệ đã có. Biên «Chưa rõ» vẫn hiện dòng kèm nhãn. Thái độ ở hộp gỡ mặc định không chọn.
 
 ## Miền hỗ trợ
 
