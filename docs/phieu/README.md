@@ -368,6 +368,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) | Cột công cụ nhớ chỗ, không bóp vùng viết; cột Timeline sửa, xóa được cảnh và nói đang xem Chương nào | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-B48, P-E19 |
 | [P-F15](P-F15-goi-ho-so-khi-dang-viet.md) | Đang viết, gõ «@ông sáu» là ra hồ sơ, đọc ngay ở khung bên | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-B47, P-B96 |
 | [P-F16](P-F16-ho-so-dung-chung-vao-truyen.md) | Hồ sơ Dùng chung đưa được vào Truyện, và hồ sơ đặt nhầm Truyện sửa được | B | Đợt 3 (nối màn) | M | Thường | UI/UX, Hợp đồng | P-E05 |
+| [P-F17](P-F17-tag-cua-ho-so-wiki.md) | Hồ sơ Wiki gắn được tag, danh sách lọc theo tag | B | Đợt 3 (nối màn) | M | Thường | UI/UX, Hợp đồng | P-E05 |
 | [P-G01](P-G01-ghi-chu-gan-doan.md) | Ghi chú gắn đoạn: ghi, xem, đánh dấu xong ngay cạnh bản văn | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N3), UI/UX, Hợp đồng | P-B64 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N0), Schema | P-M85, P-M98 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở một đoạn văn trong Chương | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3) | P-M85 |

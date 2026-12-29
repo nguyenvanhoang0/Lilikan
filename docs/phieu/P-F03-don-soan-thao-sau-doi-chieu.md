@@ -90,7 +90,7 @@ Bôi «gió chướng»: thanh nổi có Đậm, Nghiêng, Ngoặc, rồi «Tạ
 - Vỏ thanh nổi dời từ `scene-forms/` về `lib/editor/`. Bấm vào chính thanh không được làm nó tự ẩn.
 - **F6** đi theo đúng thứ tự ở hàng 3; điểm dừng là liên kết đang chọn ở thanh điều hướng, nút công cụ đang mở hoặc nút đầu, nút nhìn thấy đầu tiên của thanh trạng thái. `StudioPage` đưa ba vùng này vào `StudioTabs`; `ToolRail`, `Navbar`, `StatusBar` chỉ đọc. Vùng `inert` thì bỏ qua.
 - Nút định dạng mờ vì lý do khác hai trường hợp ở hàng 2 thì giữ chú giải như nay.
-- Menu của app thay menu gốc nên không còn gợi ý chính tả của WebView2; gạch chân vẫn hiện. Chờ chủ dự án xác nhận, làm theo hướng này.
+- Menu của app thay menu gốc nên không còn gợi ý chính tả của WebView2; gạch chân vẫn hiện. Chủ dự án đồng ý 29/12 23:05.
 
 ### Miền hỗ trợ
 
