@@ -243,7 +243,7 @@
     padding: 0 var(--space-3);
     background: var(--color-paper);
     color: var(--color-text);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     font: inherit;
     font-size: var(--font-size-secondary);
@@ -257,6 +257,7 @@
 
   .trigger:disabled {
     color: var(--color-text-muted);
+    border-color: var(--color-line);
     cursor: default;
   }
 
