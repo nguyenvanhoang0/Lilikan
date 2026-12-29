@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói; lệnh Lịch.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 3, 4, 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Tên hàm đổi ID con sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 10. TL viết lại theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). Vòng 2 [#1116](https://github.com/nguyenvanhoang0/Lilikan/pull/1116): TL chốt nốt, không cần vòng nữa. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 10.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1116 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) ([P-M89](P-M89-gio-cua-canh.md), [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md)
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1116 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md), [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md)
 
 ## Mục lục đọc
 
-**17 mục · khoảng 7.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M99`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 7.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M99`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,11 +17,11 @@
 | 2 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 1–120 | 1–120 | 846 |
 | 3 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 120–258 | 120–258 | 789 |
 | 4 | `docs/phat-trien/sqlite/workspace/m05_cal/0002_calendar.sql` | dòng 1–5 | 1–5 | 42 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–277 | 119–277 | 825 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 204–294 | 204–294 | 253 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 46–316 | 46–316 | 791 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–288 | 119–288 | 896 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 204–291 | 204–291 | 243 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 46–320 | 46–320 | 806 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/import/reference_path.rs` | dòng 38–60 | 38–60 | 80 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 1–117 | 1–117 | 412 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 1–134 | 1–134 | 498 |
 | 10 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 189–225 | 189–225 | 126 |
 | 11 | `crates/lilikan-core/src/modules/m05_cal/event_order.rs` | dòng 10–281 | 10–281 | 1.013 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 62–66 | 62–66 | 36 |

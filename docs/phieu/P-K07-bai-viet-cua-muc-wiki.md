@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang soạn hồ sơ ([P-E31](P-E31-noi-trang-soan-ho-so.md)); sao lưu.
 - **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). A15 §4 đã chốt «một Doc nhỏ cho mỗi mục lớn của hồ sơ, có revision như bản thảo», nhưng kho chưa có chỗ lưu. TL sửa theo mô phỏng [#1067](https://github.com/nguyenvanhoang0/Lilikan/pull/1067) và [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 3, 4, 10. Vòng 2 [#1077](https://github.com/nguyenvanhoang0/Lilikan/pull/1077): TL chốt nốt, không cần vòng nữa. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 7.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1077 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1077 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md)
 
 ## Mục lục đọc
@@ -93,6 +93,7 @@ Hồ sơ Ông Sáu có mục «Tổng quan», «Tính cách và động cơ» v�
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa (ca 9, 11 là hồi quy, xanh trên mã cũ).
 - [x] Bộ thử M1, M2, N3 sẵn có đạt, không sửa kỳ vọng (trừ số migration mới nhất của M2, 3 thành 4).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1113 đã duyệt Đạt.
 
 ## Không làm
 
@@ -114,3 +115,5 @@ Giao diện; lệnh; codec.
 1. N5 đưa mọi Doc vào chỉ mục, nên chữ trong bài có thể ra ở tìm trong bản văn dưới dạng Doc không tên (đọc mã, chưa chạy thử). Đã tra: Miền hỗ trợ của phiếu để việc tìm chữ trong bài ra ngoài; P-K08 không nói. Có cần phiếu N5 bỏ Doc `body` khỏi tìm trong bản văn không?
 2. Mục đang ẩn vẫn tạo được bài, vì phiếu chỉ cấm mục chưa thêm. Đúng ý không?
 3. Dời mục lớn đếm vị trí cả mục đang ẩn, giống mục nhỏ hiện nay. Màn chỉ hiện mục không ẩn thì phải tự đổi vị trí.
+
+**Đóng phiếu (TL, 29/12):** PR #1113 đã gộp vào `main` qua PR ghép #1143. TL trả lời: bài của mục không được ra ở tìm trong bản văn, [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) nhận; mục đang ẩn tạo được bài là đúng ý; vị trí đếm cả mục ẩn, màn tự đổi.

@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K09`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K09`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 28–215 | 28–215 | 573 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 241–345 | 241–345 | 418 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 187–210 | 187–210 | 62 |
-| 4 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 308–317 | 308–317 | 41 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 60–117 | 60–117 | 161 |
-| 6 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.160 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 31–220 | 31–220 | 587 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 246–350 | 246–350 | 418 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 237–256 | 237–256 | 52 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 360–369 | 360–369 | 41 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 60–134 | 60–134 | 247 |
+| 6 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.164 |
 
 ## Mục tiêu
 

@@ -4,36 +4,36 @@
 - **Ảnh hưởng đến** nhập gói của mọi Truyện có Wiki, Ý tưởng; màn nhập gói thật (dự kiến); [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) (cho phép chọn), [P-M87](P-M87-ho-so-wiki-theo-quyen.md) (thêm trường chỗ xếp).
 - **Bản sửa của** Không có. [P-M48](P-M48-codec-wiki-ho-so-khong-nhan.md) và [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã ghi thiếu, chưa phiếu nào nhận; mô phỏng #985 gặp lại. Chủ dự án đồng ý 28/12 14:00. Sửa 28/12 (TL) theo báo cáo định kì 14:30, chủ dự án đồng ý 16:34: chỗ xếp Quyển của ý Thư viện ngoài phạm vi gói, bỏ một bảng không bao giờ bị trỏ. Sửa 28/12 (TL) theo mô phỏng #1005, chủ dự án đồng ý 28/12 21:11: bỏ ca 21 cũ vì ý Thư viện không xếp Quyển được, kiểm gộp hai chiều, phép kiểm riêng cho đường nhập, dọn hàng tham chiếu; nhận mục còn lại của P-M79 (ca 21 mới); xếp sau P-A75. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2. Kiểm trước lô đầu: TL thêm 29/12 theo mô phỏng [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087), câu 2.
 
-- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1005 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) (cùng codec Ý tưởng, đem `verify_import` của M1); ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp); **Mở khóa** màn nhập gói thật (dự kiến)
+- **Làn** D · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1005 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A55](P-A55-so-khop-truoc-nhap-va-id-nguon-khi-sao-chep.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** màn nhập gói thật (dự kiến)
 
 ## Mục lục đọc
 
-**24 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M88`; không mở cả tệp. Đọc đủ 24/24 mục trước khi sửa, ghi "Đã đọc 24/24" vào Bàn giao.
+**24 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M88`; không mở cả tệp. Đọc đủ 24/24 mục trước khi sửa, ghi "Đã đọc 24/24" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 190–266 | 190–266 | 383 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 200–306 | 200–306 | 291 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 204–310 | 204–310 | 291 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 60–103 | 60–103 | 112 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–176 | 113–176 | 331 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–208 | 113–208 | 525 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 28–148 | 28–148 | 385 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 148–250 | 148–250 | 295 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 268–331 | 268–331 | 179 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 24–107 | 24–107 | 190 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 131–219 | 131–219 | 310 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 89–125 | 89–125 | 104 |
-| 11 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 48–161 | 48–161 | 289 |
+| 11 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 52–165 | 52–165 | 289 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 20–97 | 20–97 | 238 |
-| 13 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 159–272 | 159–272 | 369 |
-| 14 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 80–125 | 80–125 | 156 |
+| 13 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 167–280 | 167–280 | 369 |
+| 14 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 98–143 | 98–143 | 156 |
 | 15 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 62–130 | 62–130 | 345 |
 | 16 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 15–70 | 15–70 | 302 |
 | 17 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 315–348 | 315–348 | 108 |
 | 18 | `docs/phieu/P-M76-nhap-goi-lay-ban-goi-timeline.md` | dòng 51–63 | 51–63 | 383 |
 | 19 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 11–45 | 11–45 | 158 |
 | 20 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 143–175 | 143–175 | 65 |
-| 21 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 300–372 | 300–372 | 197 |
+| 21 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 308–380 | 308–380 | 197 |
 | 22 | `docs/phat-trien/sqlite/workspace/m02_wiki/0002_dinh_nghia_truong.sql` | dòng 32–42 | 32–42 | 51 |
 | 23 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 50–139 | 50–139 | 279 |
 | 24 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 22–72 | 22–72 | 215 |

@@ -5,16 +5,16 @@
 - **Bản sửa của** Không có. Hàng 9-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mục PK-04 của báo cáo rà soát (#521). Chủ dự án đồng ý viết 26/12 18:24. Dữ kiện không có dòng trong sổ đối tượng nên hiện nay sao lưu **vẫn báo xong mà không mang dữ kiện nào**. App chưa có lệnh ghi dữ kiện, vì vậy chưa ai mất dữ liệu; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #948, chủ dự án đồng ý 28/12 07:37: cảnh đã xóa hẳn, phạm vi thay chuỗi, `import_child_present`, ca 15, 16. Sửa 28/12 (TL) theo báo cáo 28/12 13:30, chủ dự án đồng ý 28/12 14:00: cách mang biên trỏ cảnh đã xóa vĩnh viễn, tên bảng theo DDL, nhật ký gộp có cả giá trị quan hệ. Sửa 28/12 (TL) theo mô phỏng #1004, chủ dự án đồng ý 28/12 21:11: chỗ kiểm `profile_kind`, dạng của `value`, kho đích có hàng chưa mang được, ID dạng 16 byte trong nhật ký gộp, liên kết tới việc Cần xử lý ở bản sao. Ca nhập gói rồi xét lại nhận từ P-A84 theo mô phỏng [#1105](https://github.com/nguyenvanhoang0/Lilikan/pull/1105).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1004 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md) (giá trị theo mốc của quan hệ trỏ tới `rel_relation`), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) (`remap_merge_part`); [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp; **Mở khóa** 9-7 (Kế hoạch đợt 4)
+- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md) (giá trị theo mốc của quan hệ trỏ tới `rel_relation`), ; [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** 9-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**16 mục · khoảng 5.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M85`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–266 | 42–266 | 1.176 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 110–176 | 110–176 | 341 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 110–208 | 110–208 | 535 |
 | 3 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 99–262 | 99–262 | 499 |
 | 4 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 28–140 | 28–140 | 355 |

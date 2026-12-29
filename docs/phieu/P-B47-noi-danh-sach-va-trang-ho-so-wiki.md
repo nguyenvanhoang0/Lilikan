@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Wiki của Thư viện, trang hồ sơ; phiếu nối tạo, sửa, gộp hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md). Lõi đọc đã đủ dữ liệu từ [P-M73](P-M73-lenh-doc-wiki-day-du.md); chủ dự án đồng ý 25/12 15:37. Sửa 25/12 (TL) theo mô phỏng #875, chủ dự án đồng ý 21:22: trang hồ sơ nhận tên từ hồ sơ đã gộp, luật gộp danh mục loại, mục ngoài trang, tên trống. Sửa 26/12 (TL) theo mô phỏng #904, chủ dự án đồng ý 08:30: loại gộp chỉ từ phạm vi đang dùng, mục con khi mục cha ẩn, cầu lệnh.
 
-- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #904 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** linhLan22
+- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #904 đã duyệt 26/12 · **Trạng thái** xong · **Nhận** linhLan22
 - **Cần có trước** — ([P-B65](P-B65-wiki-danh-sach-va-trang-ho-so.md) #624, [P-M73](P-M73-lenh-doc-wiki-day-du.md) #835, [P-B91](P-B91-muc-mac-dinh-cua-wiki.md) #762, [P-B97](P-B97-xuat-markdown-that.md) #833 đã gộp); **Mở khóa** phiếu nối ghi hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -83,6 +83,7 @@ Trong app thật, tác giả mở Thư viện › Wiki: thấy hồ sơ của m�
 - [x] Trong app thật không có nút nào bấm mà không làm gì.
 - [x] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** xem trên app Windows với kho có sẵn hồ sơ (nhập từ bản sao lưu), vì app chưa có chỗ tạo hồ sơ. (chờ người kiểm)
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -102,3 +103,5 @@ Tạo, sửa, đổi tên, gộp, lưu trữ hồ sơ; tìm hồ sơ ở trang T
 - **Còn mở** Người kiểm Windows và duyệt hình. Kết quả CI xem trên PR.
 - **Tiêu hao** 5 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 - **Câu hỏi cho chủ dự án** Không còn.
+
+**Đóng phiếu (TL, 29/12):** PR #937 đã gộp vào `main` qua PR ghép #1143. Trang đọc chưa hiện mục chỉ có bài viết: [P-E53](P-E53-viet-bai-o-muc-ho-so.md) làm.

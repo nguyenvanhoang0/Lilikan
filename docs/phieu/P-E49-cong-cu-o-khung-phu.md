@@ -2,33 +2,34 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Ô hai khung cùng một hồ sơ nhận từ P-E31, mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079).
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Ô hai khung cùng một hồ sơ nhận từ P-E31, mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8, 9 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041); **Mở khóa** —
+- **Cần có trước** [P-E68](P-E68-soan-thao-nho-bo-cuc.md), [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E49`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E49`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 66–112 | 66–112 | 381 |
 | 2 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 1–105 | 1–105 | 395 |
 | 3 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–70 | 1–70 | 317 |
-| 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1326–1341 | 1326–1341 | 215 |
+| 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 366–384 | 366–384 | 498 |
 
 ## Mục tiêu
 
-Đang viết Chương 12, tác giả mở hồ sơ Ông Sáu ở khung Phụ bằng Bảng lệnh, đọc, rồi mở Timeline thay vào. Con trỏ vùng viết không đổi. Đóng app mở lại, hai khung như cũ.
+Đang viết Chương 12, tác giả mở hồ sơ Ông Sáu ở khung Phụ bằng Bảng lệnh, đọc, rồi mở Timeline thay vào. Con trỏ vùng viết không đổi. Đóng app mở lại, hai khung như cũ (nhờ P-E68).
 
 ## Phạm vi sửa
 
-`app/src/lib/features/studio-tabs/`, `features/tool-rail/`, `features/command-palette/` (ba lệnh), chỗ đăng ký của ba màn, `app/tests/`. Không sửa lõi trừ khi dạng bố cục lưu chưa nhận khung không phải Doc: nêu ở kế hoạch.
+`app/src/lib/features/studio-tabs/`, `features/tool-rail/`, `features/command-palette/` (ba lệnh), chỗ đăng ký của ba màn, `app/tests/`. Không sửa lõi.
 
 ## Hợp đồng
 
-- `FeatureView` thêm khả năng mở ở khung; màn nào không khai thì không mở được.
+- `FeatureView` thêm khả năng mở ở khung; màn nào không khai thì không mở được. Khung trong `tabs.ts` nay bắt buộc có `docId`: thêm loại khung chứa màn, theo dạng lưu của [P-E68](P-E68-soan-thao-nho-bo-cuc.md).
+- **Đi lại trong khung:** mỗi khung nhận hàm đi lại riêng qua `FeatureViewProps`; bấm liên kết trong khung đổi màn **trong khung đó**, không đổi địa chỉ của cả trang.
 - Mỗi khung có tiêu đề, đóng, Quay lại riêng. Phím tắt, Hoàn tác, tìm đi theo khung đang có tiêu điểm.
 - Vùng viết hẹp thì hỏi như đã chốt 25/12; khung xếp chồng cao ít nhất 240 px.
 - Lỗi trong một khung không làm hỏng khung viết.
@@ -49,7 +50,7 @@
 
 - [ ] Hai khung cùng mở một hồ sơ: một khung sửa, khung kia chỉ đọc phần viết ([P-E53](P-E53-viet-bai-o-muc-ho-so.md)).
 - [ ] Đi hết Mục tiêu bằng bàn phím; focus về đúng chỗ đang viết.
-- [ ] Sửa hồ sơ ở khung Phụ khi khung chính đang gõ: hai nơi lưu độc lập.
+- [ ] Sửa hồ sơ ở khung Phụ khi khung chính đang gõ: hai nơi lưu độc lập (trường của hồ sơ; bài viết của hồ sơ thì theo một quyền sửa chung cho cả cửa sổ).
 - [ ] Bố cục có màn đã gỡ khỏi app: mở được, bỏ khung đó.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
