@@ -1,4 +1,5 @@
 // Chữ ghép từ dữ liệu của Hành trình viết (phiếu P-B72).
+import type { JourOutputAmounts } from "../../types/gen/JourOutputAmounts";
 import type { GoalChange } from "./goals";
 import type { JourGoalProgressGetRes } from "../../types/gen/JourGoalProgressGetRes";
 import { t } from "../../i18n/translate";
@@ -41,6 +42,25 @@ export const rangeSentence = (range: DayRange, today: string): string =>
     from: rangeStart(range, today),
     through: dayLabel(range.through_day, today),
   });
+
+// Mục Phiên trống khi đang xem một ngày. Phép trừ chỉ để chọn câu, không hiện thành số.
+export function emptyDayText(amounts: JourOutputAmounts): string {
+  const words = amounts.words ?? 0;
+  if (words > (amounts.wiki_words ?? 0)) return t("journey.day.elsewhere");
+  return t(words > 0 ? "journey.day.wiki_only" : "journey.day.empty");
+}
+
+// Phần viết ở hồ sơ Wiki trong tổng; trống khi cả kỳ chưa đo.
+export function wikiShare(total: JourOutputAmounts): string | null {
+  if (total.wiki_words === undefined) return null;
+  const words = formatNumber(total.wiki_words);
+  if (total.wiki_minutes === undefined)
+    return t("journey.output.wiki_no_minutes", { words });
+  const minutes = Math.round(total.wiki_minutes);
+  return total.wiki_words === 0 && minutes === 0
+    ? t("journey.output.wiki_none")
+    : t("journey.output.wiki_share", { words, minutes: formatNumber(minutes) });
+}
 
 export function sessionTime(session: JourneySession, today: string): string {
   // local_day chỉ dùng lọc. Ngày và giờ ở cả hai đầu cùng theo múi giờ đang xem.
