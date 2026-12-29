@@ -4,31 +4,31 @@
 - **Ảnh hưởng đến** lệnh Tauri của Lịch, Mệnh đề, Dữ kiện theo mốc ([P-E39](P-E39-lenh-tauri-lich.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)); [P-E04](P-E04-noi-bo-cong-cu.md).
 - **Bản sửa của** Không có. Viết theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080), câu 1 đến 3 (TL 29/12): ba phiếu lệnh cùng cần, làm riêng thì sửa trùng tệp. **Bản đầu**: TL kiểm lại số dòng khi P-A81 đã vào `main`. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 2, 3. TL sửa theo mô phỏng [#1105](https://github.com/nguyenvanhoang0/Lilikan/pull/1105). Vòng 2 [#1131](https://github.com/nguyenvanhoang0/Lilikan/pull/1131): TL chốt nốt. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 3; [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 1: TL chốt 29/12.
 
-- **Làn** A · **Bước** Đợt 4 (lệnh) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1131 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 4 (lệnh) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1131 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A81](P-A81-hoan-tac-khoi-phuc-quyen.md) đã gộp #1069); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
 
-**17 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A84`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A84`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 393–415 | 393–415 | 100 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 88–179 | 88–179 | 352 |
-| 3 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 442–502 | 442–502 | 202 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 88–179 | 88–179 | 378 |
+| 3 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 442–502 | 442–502 | 191 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 45–73 | 45–73 | 109 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 180–196 | 180–196 | 57 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–60 | 1–60 | 214 |
-| 7 | `src-tauri/src/library.rs` | dòng 61–157 | 61–157 | 209 |
-| 8 | `src-tauri/src/vault.rs` | dòng 250–290 | 250–290 | 205 |
-| 9 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 61–131 | 61–131 | 208 |
-| 10 | `src-tauri/src/library.rs` | dòng 513–545 | 513–545 | 91 |
-| 11 | `src-tauri/src/timeline.rs` | dòng 69–91 | 69–91 | 53 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 1–60 | 1–60 | 278 |
+| 7 | `src-tauri/src/library.rs` | dòng 61–157 | 61–157 | 205 |
+| 8 | `src-tauri/src/vault.rs` | dòng 250–290 | 250–290 | 210 |
+| 9 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 61–131 | 61–131 | 268 |
+| 10 | `src-tauri/src/library.rs` | dòng 508–541 | 508–541 | 93 |
+| 11 | `src-tauri/src/timeline.rs` | dòng 69–91 | 69–91 | 50 |
 | 12 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 159–195 | 159–195 | 134 |
 | 13 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 286–342 | 286–342 | 182 |
 | 14 | `crates/lilikan-core/src/modules/m04_tl/scene.rs` | dòng 244–277 | 244–277 | 146 |
-| 15 | `src-tauri/src/import_export.rs` | dòng 320–340 | 320–340 | 74 |
-| 16 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 240–279 | 240–279 | 135 |
+| 15 | `src-tauri/src/import_export.rs` | dòng 320–340 | 320–340 | 76 |
+| 16 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 240–279 | 240–279 | 165 |
 | 17 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 225–276 | 225–276 | 229 |
 
 ## Mục tiêu
@@ -86,15 +86,15 @@ Cửa sổ thật đưa cảnh 20.4, Chương 12, rồi cả Quyển 2 vào Lưu
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ qua theo [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4.5, bảng ca → bộ thử ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca 9 hồi quy.
-- [ ] Bộ thử Lưu trữ, khôi phục, dời sẵn có đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca 9 hồi quy.
+- [x] Bộ thử Lưu trữ, khôi phục, dời sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -103,4 +103,17 @@ Giao diện; lệnh mới.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 17/17. Đọc thêm vì Điểm nối không đủ: phần còn lại của `n2_library/review.rs` (luật mở lại của M5, M6), `narrative.rs`, `import/apply.rs` (gói trả về gì).
+- **Đã xong:** `src-tauri/src/module_hooks.rs` giữ ba danh sách (`VOLUME`, `NARRATIVE`, `SCENE`) và `recheck`; mọi lệnh dời, Lưu trữ, khôi phục, xóa lấy từ đó. `vault.rs` có `recheck_stories(vault, &[StoryId])`, gọi sau khi nhập gói; [P-E04](P-E04-noi-bo-cong-cu.md) gọi cùng hàm. M7 có `FactsShift::recalculate`. `read_transaction` đã được P-E06 nới.
+- **Ngoài dòng Phạm vi:** `keep_settled_reviews` ở `n2_library/review.rs` (và một dòng ở `mod.rs`). M5, M6 mở lại việc đã xong ở mọi lượt, trái Bất biến 6. Hàm này đặt một trigger tạm trong giao dịch để việc đã xong mà nội dung như cũ thì không mở lại, không sửa luật hai mô-đun.
+- **Kiểm:** ca ở `src-tauri/src/tests/module_hooks*`, `m07_facts/tests/states/recheck_cases.rs`, thêm một ca đọc ở M5, M6. Phá mười chỗ (từng luật mới, từng lệnh về hành vi cũ) thì đúng ca tương ứng đỏ. Bộ kiểm đầy đủ: xem thân PR.
+- **Giới hạn:** việc do app tự đóng rồi lý do cũ trở lại lúc không ai báo (mô-đun đang tắt) thì lượt xét lại không mở, vì `review_queue` không phân biệt app đóng hay tác giả đóng. Lượt dời sau vẫn mở.
+- **Giới hạn khi nhập:** N1 không trả ID Truyện đích. Adapter so Kệ trước và sau. Lượt Sao chép bị ngắt rồi chạy tiếp có thể bỏ sót Truyện mới; gói cả Thư viện thì xét mọi Truyện trên Kệ.
+- **Chạm PR khác:** [P-M87](P-M87-ho-so-wiki-theo-quyen.md) (#1197) thêm vào `VOLUME_HOOKS` ở `library.rs`, nay là `VOLUME` ở `module_hooks.rs`; #1184 sửa `review.rs`. Bên gộp sau lấy `main`.
+- **Tiêu hao:** một phiên, không đo được hạn mức; ngữ cảnh có thể đã quá mốc 150k.
+
+**Câu hỏi cho TL**
+
+1. Giữ trigger tạm, hay mở phạm vi để `recalculate` của M6 và `refresh_scene_time_reviews` của M5 nhận cờ «giữ việc đã xong»?
+2. `tl_scene_create_from_text` vẫn tạo cảnh mà không báo mô-đun nào, nên cảnh mới chưa có việc thiếu giờ. Phiếu chỉ nêu ba lệnh cảnh. Mở phiếu nối?
+3. Cho `ImportResult` trả ID Truyện đích để bỏ hai giới hạn khi nhập?
