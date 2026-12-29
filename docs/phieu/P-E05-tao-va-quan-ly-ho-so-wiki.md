@@ -117,6 +117,6 @@ Trang soạn hồ sơ; gộp hồ sơ; số chỗ dùng.
 1. Chấp nhận «rời cụm ô» thay cho «rời ô»?
 2. Rời trang khi mới gõ tên, chưa gắn nhãn thì tên mất mà không hỏi, theo P-B66. Giữ vậy?
 
-**Môi trường:** mạng chặn `cdn.playwright.dev`; chạy bằng `/opt/pw-browsers/chromium` qua cấu hình ngoài repo.
+**Môi trường:** mạng chặn `cdn.playwright.dev`; chạy bằng Chromium có sẵn qua cấu hình ngoài repo. Ba ca `p_c13_round_*` đỏ khi chạy bằng `root`, đạt bằng tài khoản thường.
 
 **Tiêu hao:** 2 phiên; phiên này không đo được % hạn mức và ngữ cảnh, có thể đã quá mốc 150k.
