@@ -3,8 +3,9 @@
 use super::super::GoalScope;
 use super::goal_tests::{OTHER_STORY, STORY_SCOPE, daily, progress, seed_goal, seed_other_story};
 use super::{
-    DOC, DbFile, DocId, Edit, Journey, LIBRARY, MINUTE_MS, START, STORY, Scope, SessionRecorder,
-    SpanRetention, TransactionKind, Vault, finish_session, observation, open_vault,
+    DOC, DbFile, DocId, Edit, EditPlace, Journey, LIBRARY, MINUTE_MS, START, STORY, Scope,
+    SessionRecorder, SpanRetention, TransactionKind, Vault, finish_session, observation,
+    open_vault,
 };
 use TransactionKind::{Import, Paste, Typing, Undo};
 
@@ -33,7 +34,7 @@ fn write(vault: &Vault, start_ms: i64, scope: Scope, edits: &[(TransactionKind, 
             observation(start_ms + delta * 1_000),
             Edit {
                 doc,
-                scope,
+                place: EditPlace::Text(scope),
                 version_id: None,
                 kind,
                 added,
