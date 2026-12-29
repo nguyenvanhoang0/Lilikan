@@ -497,9 +497,9 @@ fn pair(left: Uuid, right: Uuid) -> (Uuid, Uuid) {
 
 /// Ghép quan hệ thứ tự của gói vào máy theo cặp sự kiện. `constraint_id` không dùng để so vì mỗi
 /// lần đặt lại là một ID mới. Cặp không nạp được đánh dấu để N1 ghi `keep_local`.
-fn merge_orders<'r>(
+fn merge_orders(
     tx: &Transaction<'_>,
-    orders: Vec<(&'r Order, Uuid)>,
+    orders: Vec<(&Order, Uuid)>,
     loaded: &BTreeSet<Uuid>,
     replacements: &BTreeSet<Uuid>,
     import: &ImportLoadContext<'_>,

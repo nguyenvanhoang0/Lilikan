@@ -3,6 +3,7 @@
 
 use lilikan_core::{
     common::{error::AppError, id::*},
+    contracts::calendar::v1::{CalendarProvider, FormatRequest, SceneTimesRequest},
     foundation::{
         n1_vault::{
             import::*,
@@ -33,6 +34,9 @@ use uuid::Uuid;
 #[path = "calendar_package/orders.rs"]
 mod orders;
 
+const LICH: CalendarReader<TimelineReadProvider> = CalendarReader {
+    timeline: &TimelineReadProvider,
+};
 type Rows = BTreeMap<String, Vec<Vec<Cell>>>;
 use ImportDecision::{Copy, KeepLocal as Keep, TakeIncoming as Take};
 
@@ -88,7 +92,7 @@ struct Machine {
 impl Machine {
     fn empty() -> Self {
         let dir = Dir::new();
-        let v = Vault::open(&dir.0.join("vault")).unwrap();
+        let v = Vault::open(dir.0.join("vault")).unwrap();
         v.write(DbFile::Workspace, |tx| {
             tx.execute(
                 "INSERT OR IGNORE INTO vault_info(singleton,vault_id,format_version,created_utc_ms,
@@ -413,17 +417,23 @@ fn restores_every_column() {
     // Nhập vào kho trống cho cùng kết quả như phục hồi.
     assert_eq!(s.m.twin().rows(), source);
 
-    // Một ngày trong tháng nhuận đọc ra cùng vị trí, nên cùng nhãn.
+    // Đi qua hơn ba năm Âm dương nên có tháng nhuận; nhãn lấy từ `lich.v1`.
     s.m.switches(true);
     other.switches(true);
     let label = |m: &Machine| {
         m.run(|tx| {
-            let calendar = load_calendar(tx, s.calendar)?;
             (0..40)
-                .map(|i| from_world_min(&calendar, 5000.5 + f64::from(i) * 43_200.))
+                .map(|i| {
+                    let request = FormatRequest {
+                        calendar_id: s.calendar,
+                        world_min: 5000.5 + f64::from(i) * 43_200.,
+                    };
+                    LICH.format(tx, request).map(|label| label.text)
+                })
                 .collect::<Result<Vec<_>, _>>()
         })
     };
+    assert!(label(&other).iter().any(|text| text.contains("huận")));
     assert_eq!(label(&other), label(&s.m));
 }
 
@@ -650,10 +660,16 @@ fn hides_links_by_local_calendar_state() {
             let fresh = s.m.scene(s.key, "Mới");
             s.m.at(fresh, json!(["at", s.calendar, {"nam": 40}]));
             s.m.at(s.scenes[0], json!(["at", s.calendar, {"nam": 41}]));
+            // Lịch khác thân thì lựa chọn cho lịch mới có tác dụng; giống nhau thì N1 dùng lại.
+            s.m.run(|tx| edit_basic(tx, s.calendar, BasicEdit::Rename("Đổi tên"), 7));
             if archived_here {
                 b.remove(s.calendar);
             } else {
                 s.m.remove(s.calendar);
+            }
+            if choice == Take {
+                // Cờ lệch sẵn ở máy: lấy bản gói cho lịch phải đặt lại cho mọi cảnh theo nó.
+                b.exec("UPDATE cal_scene_times SET calendar_link_hidden=1-calendar_link_hidden");
             }
             let decisions = [(s.calendar, choice), (s.scenes[0], Take)];
             let job = b.import(&s.m.pack(), &decisions);
@@ -726,6 +742,13 @@ fn new_scene_brings_the_main_line() {
     b.import(&a.pack(), &[(a.story.0, Keep)]);
     assert_eq!(b.main_line(), line);
     assert_eq!(b.minutes(scene), a.minutes(scene));
+    b.switches(true);
+    let request = SceneTimesRequest {
+        context_id: b.ctx,
+        scene_ids: vec![scene],
+    };
+    let read = b.run(|tx| LICH.scene_times(tx, request));
+    assert_eq!(read[0].line_id, Some(line[0]));
 }
 
 // Mốc gốc theo quyết định của Truyện, kể cả khi gói đã bỏ mốc.

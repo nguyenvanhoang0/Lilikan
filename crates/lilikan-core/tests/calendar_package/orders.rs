@@ -106,6 +106,23 @@ fn package_without_pair_removes_it_only_when_both_taken() {
     }
 }
 
+// Hai máy tự đặt cùng một cặp thì hai ID khác nhau; lấy một đầu không được sinh hàng thứ hai.
+#[test]
+fn equal_pair_is_not_duplicated() {
+    for order in [Before, Same] {
+        let (source, _) = Machine::new();
+        let [a, b] = ["A", "B"].map(|t| source.event(t));
+        let target = source.twin();
+        for m in [&source, &target] {
+            m.order(a, b, Some(order));
+        }
+        source.rename(a, "Đổi");
+        let ours = target.rows()["cal_event_constraints"].clone();
+        target.import(&source.pack(), &[(a, TAKE)]);
+        assert_eq!(target.rows()["cal_event_constraints"], ours);
+    }
+}
+
 // Ca 9: gói có A trước B, máy có B trước C, C trước A.
 #[test]
 fn drops_only_pairs_that_close_a_cycle() {
