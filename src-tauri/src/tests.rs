@@ -68,6 +68,7 @@ mod wiki;
 mod wiki_defaults;
 pub(crate) use package_jobs::finish;
 
+mod b54_probe;
 #[cfg(windows)]
 mod reopen;
 

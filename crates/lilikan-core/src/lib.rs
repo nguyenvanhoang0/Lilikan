@@ -5,6 +5,7 @@
 //! `contracts` (hợp đồng đọc giữa mô-đun). Quy ước mã: `docs/quy-trinh/quy-uoc-ma.md`.
 //! Lõi không phụ thuộc Tauri; adapter ở `src-tauri/`.
 
+pub mod b54_trace;
 pub mod common;
 pub mod contracts;
 pub mod foundation;
