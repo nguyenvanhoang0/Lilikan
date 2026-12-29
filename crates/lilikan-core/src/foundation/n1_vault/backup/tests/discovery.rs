@@ -106,7 +106,10 @@ fn finds_generations_newest_first_with_active_story_counts() {
             (first.id, Some(1))
         ]
     );
-    assert_eq!(found.generations[0].generation, third);
+    // Biên nhận sao lưu nêu đường dẫn đã chuẩn hóa, còn lượt dò giữ đường dẫn tác giả chọn.
+    let mut newest = found.generations[0].generation.clone();
+    newest.directory = newest.directory.canonicalize().unwrap();
+    assert_eq!(newest, third);
     assert!(!found.newer_unreadable && !found.other_vaults);
     assert_eq!(tree(&fixture.destination), before);
 }
@@ -206,6 +209,25 @@ fn picks_the_vault_with_the_newest_date() {
         assert_eq!(found.generations.len(), 1);
         assert!(found.other_vaults);
     }
+}
+
+// Ca 10 gặp ca 12: mọi gói của kho kia đều hỏng thì vẫn nói còn gói của kho khác.
+#[test]
+fn mentions_another_vault_even_when_none_of_its_generations_can_be_read() {
+    let readable = Fixture::new();
+    let good = library(&readable);
+    let damaged = Fixture::new();
+    damaged.clock.advance_ms(1_000);
+    let broken = library(&damaged);
+    fs::remove_file(broken.directory.join("publication.json")).unwrap();
+    let mixed = TempDir::new();
+    copy_tree(&readable.destination, &mixed.0);
+    copy_tree(&damaged.destination, &mixed.0);
+    let result = found(&mixed.0);
+    assert_eq!(result.generations[0].generation.id, good.id);
+    assert!(result.other_vaults);
+    // Hai kho không so được số thế hệ, nên không nói bản của kho này có bản mới hơn.
+    assert!(!result.newer_unreadable);
 }
 
 // Ca 11: chỉ có gói Truyện, kể cả khi thư mục `library` có mặt nhưng trống.

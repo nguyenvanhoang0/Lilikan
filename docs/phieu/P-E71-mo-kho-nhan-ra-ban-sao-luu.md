@@ -101,6 +101,7 @@ Tác giả thay máy, chép thư mục kho sang, bấm «Mở kho…» và chọ
 - [ ] Mọi ca của Bảng ca đạt, qua IPC thật; ca 1, 2, 5, 6 đỏ trước khi sửa. Ca `startup_shows_the_picker_when_the_only_vault_was_never_opened` đổi kỳ vọng theo ca 6 (phiếu cho phép).
 - [x] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím, trên cầu mẫu.
 - [ ] **Người kiểm** (sau P-A92 và P-E75): trên hai máy Windows thật, chép thư mục kho từ máy này sang máy kia.
+- [ ] **Người kiểm:** Phục hồi ở Cài đặt với gói thật trên Windows (TL thêm 30/12).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -130,9 +131,12 @@ Chữ giải thích kho là gì ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-ti
 
 **Ngoài Phạm vi sửa:** `src-tauri/src/backup.rs`, `backup/manual.rs`, `jobs.rs` (dọn `Reserved`, kiểu dùng chung); `package/reader.rs` (tách phép xét phiên bản); `app/src/app/VaultQuestion.svelte`, `vault-purpose.ts` (tệp mới, tách khỏi `App.svelte`).
 
-**Câu hỏi cho TL**
+**Câu hỏi cho TL:** không còn. TL đã trả lời 30/12: giữ cách làm ở ca 10; lỗi «Phục hồi» không cần phiếu riêng, thêm dòng Người kiểm.
 
-1. Thư mục có gói của hai kho: chỉ liệt kê thế hệ của kho có gói mới nhất và báo còn gói khác. Có cần cho chọn gói của kho kia không?
-2. Lỗi «Phục hồi» ở trên: có cần phiếu riêng để kiểm lại trên Windows không?
+**Sửa vòng 1** (phiên 292222-24566)
 
-**P-E76 đã gộp trước:** đã lấy `main` vào nhánh và xóa nhánh hộp chọn thừa, `vault_open` không còn mở hộp chọn; câu hợp đồng về `cancelled` sửa theo.
+- Trang thử `reopen/page.html` tự dựng kho khi `vault_open` trả `cancelled`, như `Harness::open_vault`. Các ca `b17`, `b34`, `b37` chỉ chạy được trên CI Windows.
+- Hai ca so đường dẫn: so sau khi chuẩn hóa cả hai bên.
+- Kho kia chỉ có gói hỏng thì vẫn báo «còn gói của kho khác»; câu này đổi thành «gói mới nhất đọc được».
+
+**P-E76 đã gộp trước:** đã xóa nhánh hộp chọn thừa, `vault_open` không còn mở hộp chọn; câu hợp đồng về `cancelled` sửa theo.

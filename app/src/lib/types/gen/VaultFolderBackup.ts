@@ -15,7 +15,7 @@ generations: Array<VaultFolderGeneration>,
  */
 newer_unreadable: boolean, 
 /**
- * Thư mục còn gói của kho khác.
+ * Thư mục còn gói của kho khác, kể cả khi gói đó không đọc được.
  */
 other_vaults: boolean, 
 /**

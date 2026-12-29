@@ -1440,7 +1440,9 @@ test("P-E71 says when the folder holds packages of another vault (10)", async ({
     copied,
   );
   await button(page, "Mở kho…").click();
-  await expect(asked(page, FOUND)).toContainText("còn gói của kho khác");
+  await expect(asked(page, FOUND)).toContainText(
+    "còn gói của kho khác. Đây là gói mới nhất đọc được.",
+  );
   // Gói cũ không ghi số Truyện: chỉ nêu ngày.
   await expect(asked(page, FOUND)).toContainText("Bản mới nhất sao lưu lúc");
   await expect(asked(page, FOUND)).not.toContainText("Truyện");

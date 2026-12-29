@@ -167,7 +167,7 @@ pub(crate) enum VaultFolderBackup {
         generations: Vec<VaultFolderGeneration>,
         /// Có bản mới hơn thế hệ đầu nhưng không đọc được.
         newer_unreadable: bool,
-        /// Thư mục còn gói của kho khác.
+        /// Thư mục còn gói của kho khác, kể cả khi gói đó không đọc được.
         other_vaults: bool,
         /// Kho của gói đã có trên máy này: mở thư mục này thay vì phục hồi.
         registered_folder: Option<String>,

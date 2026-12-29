@@ -60,7 +60,7 @@
   "shell.vault.found.nothing_hint": "Chọn thư mục kho đã chép từ máy cũ, hoặc nơi lưu gói sao lưu Toàn Thư viện.",
   "shell.vault.found.nothing_title": "Không thấy bản sao lưu Lilikan ở đây",
   "shell.vault.found.open_registered": "Mở kho đang có",
-  "shell.vault.found.other_vaults": "Thư mục còn gói của kho khác. Đây là gói mới nhất.",
+  "shell.vault.found.other_vaults": "Thư mục còn gói của kho khác. Đây là gói mới nhất đọc được.",
   "shell.vault.found.registered": "Kho này đã có trên máy, ở {path}.",
   "shell.vault.found.restore": "Phục hồi từ bản này…",
   "shell.vault.found.stories_only_hint": "Đây là gói của từng Truyện, không đủ để phục hồi cả kho. Hãy tạo kho mới, rồi dùng Nhập gói để đưa Truyện vào.",

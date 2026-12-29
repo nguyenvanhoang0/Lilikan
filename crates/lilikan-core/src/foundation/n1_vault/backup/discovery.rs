@@ -31,7 +31,7 @@ pub struct FoundLibrary {
     pub generations: Vec<FoundGeneration>,
     /// Có bản mới hơn thế hệ đầu nhưng không đọc được.
     pub newer_unreadable: bool,
-    /// Thư mục còn gói Toàn Thư viện của kho khác.
+    /// Thư mục còn gói Toàn Thư viện của kho khác, kể cả khi gói đó không đọc được.
     pub other_vaults: bool,
 }
 
@@ -53,14 +53,18 @@ pub fn discover_backup(folder: &Path, clock: &dyn Clock) -> Result<FoundBackup, 
     let mut libraries: Vec<FoundLibrary> = Vec::new();
     let mut unreadable = None;
     let mut stories = false;
+    // Đếm cả kho không còn gói nào đọc được: tác giả vẫn cần biết nó có trong thư mục.
+    let mut library_vaults = 0;
     for (vault_id, vault_folder) in uuid_directories(&folder.join("backup"), io)? {
         let mut generations = Vec::new();
         let mut failed = Vec::new();
+        let mut has_library = false;
         for (scope_id, root) in uuid_directories(&vault_folder.join("library"), io)? {
             let GenerationFolders { complete, partial } = generation_folders(&root, io)?;
             if complete.is_empty() && partial {
                 unreadable.get_or_insert_with(|| damaged("Unfinished backup generation"));
             }
+            has_library |= !complete.is_empty();
             for (generation, path) in complete {
                 match peek_generation(&path, generation, vault_id, PackageScope::Library, io)? {
                     Peeked::Readable(found) => generations.push((generation.number, found)),
@@ -68,6 +72,7 @@ pub fn discover_backup(folder: &Path, clock: &dyn Clock) -> Result<FoundBackup, 
                 }
             }
         }
+        library_vaults += usize::from(has_library);
         if generations.is_empty() {
             // Lý do của thế hệ mới nhất là lý do tác giả cần biết.
             failed.sort_by_key(|(_, number, _)| *number);
@@ -95,7 +100,6 @@ pub fn discover_backup(folder: &Path, clock: &dyn Clock) -> Result<FoundBackup, 
             }
         }
     }
-    let other_vaults = libraries.len() > 1;
     let newest = libraries.into_iter().max_by_key(|library| {
         library
             .generations
@@ -104,7 +108,7 @@ pub fn discover_backup(folder: &Path, clock: &dyn Clock) -> Result<FoundBackup, 
     });
     Ok(match (newest, unreadable) {
         (Some(library), _) => FoundBackup::Library(FoundLibrary {
-            other_vaults,
+            other_vaults: library_vaults > 1,
             ..library
         }),
         (None, Some(error)) => FoundBackup::Unreadable(error),

@@ -221,9 +221,11 @@ fn an_older_generation_restores_when_the_newest_lost_a_file() {
     let records = PathBuf::from(newest.as_str().unwrap()).join("package/records");
     fs::remove_dir_all(records).unwrap();
     let found = open(&app, &machines.folder, false);
+    // Biên nhận sao lưu nêu đường dẫn đã chuẩn hóa, còn lượt dò giữ đường dẫn tác giả chọn.
+    let real = |package: &Value| fs::canonicalize(package.as_str().unwrap()).unwrap();
     assert_eq!(
-        [package(&found, 0), package(&found, 1)],
-        [newest, older.clone()]
+        [real(&package(&found, 0)), real(&package(&found, 1))],
+        [real(&newest), real(&older)]
     );
     let target = machines.empty_folder("Kho mới");
     let failed = restore(&app, Uuid::new_v4(), &package(&found, 0), &target);
