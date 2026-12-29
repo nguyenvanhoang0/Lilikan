@@ -99,7 +99,7 @@ pub fn check_counts(query: &str, story: &StoryPlan, expected: Tally, counts: &Se
 }
 
 /// Kho phải có đúng số bản và số từ của cỡ đã chọn, và mọi truy vấn mẫu phải khớp số đếm.
-pub fn verify(large: &LargeVault, size: &Size) -> Audit {
+fn verify(large: &LargeVault, size: &Size) -> Audit {
     let audit = large.audit();
     assert_eq!((audit.docs, audit.words), (size.docs, size.words));
     for story in &large.stories {

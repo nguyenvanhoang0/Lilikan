@@ -100,12 +100,36 @@ impl StoryPlan {
     }
 }
 
-/// Nội dung đọc lại từ kho theo thứ tự kể.
+/// Số bản, số từ và tổng kiểm của một dãy bản văn theo thứ tự kể.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Audit {
     pub docs: usize,
     pub words: usize,
     pub sha256: String,
+}
+
+impl Audit {
+    pub fn of(contents: impl Iterator<Item = Value>) -> Self {
+        let (mut docs, mut words) = (0, 0);
+        let mut hash = Sha256::new();
+        for content in contents {
+            for paragraph in content["content"].as_array().unwrap() {
+                let text = paragraph["content"][0]["text"].as_str().unwrap();
+                words += text.split_whitespace().count();
+            }
+            let bytes = serde_json::to_vec(&content).unwrap();
+            hash.update((bytes.len() as u64).to_le_bytes());
+            hash.update(bytes);
+            docs += 1;
+        }
+        let sha256 = hash.finalize();
+        let sha256 = sha256.iter().map(|byte| format!("{byte:02x}")).collect();
+        Self {
+            docs,
+            words,
+            sha256,
+        }
+    }
 }
 
 pub struct LargeVault {
@@ -316,35 +340,15 @@ impl LargeVault {
 
     /// Đọc lại từng Chương theo thứ tự kể; đếm từ và tính tổng kiểm từ dữ liệu trong kho.
     pub fn audit(&self) -> Audit {
-        let mut audit = Audit {
-            docs: 0,
-            words: 0,
-            sha256: String::new(),
-        };
-        let mut hash = Sha256::new();
-        for story in &self.stories {
-            for chapter in self.chapters(story) {
+        Audit::of(self.stories.iter().flat_map(|story| {
+            self.chapters(story).into_iter().map(|chapter| {
                 let target = DocTarget {
                     context_id: story.context_id,
                     doc_id: chapter.expect("chapter without a doc"),
                 };
-                let (_, content) = self.read(target, false);
-                for paragraph in content["content"].as_array().unwrap() {
-                    let text = paragraph["content"][0]["text"].as_str().unwrap();
-                    audit.words += text.split_whitespace().count();
-                }
-                let bytes = serde_json::to_vec(&content).unwrap();
-                hash.update((bytes.len() as u64).to_le_bytes());
-                hash.update(bytes);
-                audit.docs += 1;
-            }
-        }
-        audit.sha256 = hash
-            .finalize()
-            .iter()
-            .map(|byte| format!("{byte:02x}"))
-            .collect();
-        audit
+                self.read(target, false).1
+            })
+        }))
     }
 
     pub fn chapters(&self, story: &StoryPlan) -> Vec<Option<DocId>> {

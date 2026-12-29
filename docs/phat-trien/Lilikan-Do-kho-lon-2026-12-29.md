@@ -86,7 +86,7 @@ cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture
 
 Trên máy đo ở trên, cỡ vừa mất 5 phút, mười Truyện 42 phút, một Truyện 50 phút. Có thêm cỡ `small` để thử nhanh bộ đo. Kho nằm trong thư mục tạm và tự xóa khi xong; đổi ổ bằng biến `TMPDIR`, trên Windows là `TEMP`. Nếu bấm Ctrl+C giữa chừng thì phải tự xóa thư mục `lilikan-large-…`.
 
-Mỗi số hiện ngay khi đo xong. Dòng cuối là một dòng JSON có đủ số và thông tin máy; mục nào ghi `unknown` thì người chạy tự điền, nhất là loại ổ.
+Mỗi số hiện ngay khi đo xong. Dòng cuối là một dòng JSON có đủ số và thông tin máy; mục nào ghi `unknown` thì người chạy tự điền, nhất là loại ổ. Trên Windows, loại ổ là của ổ vật lý đầu tiên; `TEMP` nằm ở ổ khác thì sửa lại cho đúng.
 
 ## Máy Windows 8 GB
 

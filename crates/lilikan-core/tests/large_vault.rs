@@ -33,31 +33,21 @@ mod vault;
 mod words;
 
 use corpus::{Manuscript, Pattern, Size, Tally, count, plain};
-use measure::{Limits, Plan, queries, repeat, verify};
-use report::Group;
+use measure::{Limits, Plan, queries, repeat};
+use report::{Group, Machine};
 use vault::{Audit, LargeVault, needed_space, require_space};
 use words::{ABSENT_WORD, RARE_PHRASE, SAVE_MARK, Vocabulary};
 
 /// Kho tí hon cho lượt thử thường ngày; đủ mọi tính chất của cỡ lớn.
 const TINY: Size = Size {
     name: "tiny",
-    docs: 24,
-    words: 5_000,
-    stories: 3,
-    largest_story: 10,
-    long_chapter_words: 600,
+    docs: 9,
+    words: 2_000,
+    stories: 2,
+    largest_story: 6,
+    long_chapter_words: 400,
     rare_every: 5,
     ..Size::SMALL
-};
-
-/// Nhỏ hơn nữa, cho ca chỉ cần có một kho thật.
-const MINI: Size = Size {
-    name: "mini",
-    docs: 6,
-    words: 1_500,
-    stories: 2,
-    largest_story: 4,
-    ..TINY
 };
 
 /// Số nguyên trong `tham_so_mac_dinh.toml`.
@@ -75,23 +65,40 @@ fn build(size: &Size) -> LargeVault {
     LargeVault::build(size, &queries)
 }
 
-// Nghiệm thu P-C28: cùng hạt giống thì cùng số bản, số từ và tổng kiểm; khác hạt giống thì khác.
-#[test]
-fn same_seed_builds_the_same_content() {
-    let audit = |size: &Size| build(size).audit();
-    let first = audit(&MINI);
-    assert_eq!((first.docs, first.words), (MINI.docs, MINI.words));
-    assert_eq!(audit(&MINI), first);
-    let other: Audit = audit(&Size {
-        seed: MINI.seed + 1,
-        ..MINI
-    });
-    assert_eq!((other.docs, other.words), (first.docs, first.words));
-    assert_ne!(other.sha256, first.sha256);
+/// Sinh lại toàn bộ chữ của một cỡ mà không cần kho.
+fn written(size: &Size) -> Audit {
+    let vocabulary = Vocabulary::new();
+    Audit::of((0..size.docs).map(|doc| Manuscript::write(size, &vocabulary, doc).content()))
 }
 
-// Nghiệm thu P-C28: số đoạn và số Chương của từng truy vấn mẫu khớp số đếm độc lập, và mọi phép
-// đo chạy được từ đầu tới cuối trên kho thật.
+// Nghiệm thu P-C28: cùng hạt giống thì cùng số bản, số từ và tổng kiểm; khác hạt giống thì khác.
+// Tạo kho mới chậm, nên ở đây chỉ so chữ sinh ra; ca dựng kho bên dưới so tổng kiểm đọc từ kho
+// với đúng chữ này.
+#[test]
+fn same_seed_writes_the_same_content() {
+    let first = written(&TINY);
+    assert_eq!((first.docs, first.words), (TINY.docs, TINY.words));
+    assert_eq!(written(&TINY), first);
+    let reseeded = Size {
+        seed: TINY.seed + 1,
+        ..TINY
+    };
+    let other = written(&reseeded);
+    assert_eq!((other.docs, other.words), (first.docs, first.words));
+    assert_ne!(other.sha256, first.sha256);
+
+    // Chương dài có số từ cố định, nên chữ chỉ khác khi chính các từ theo hạt giống.
+    let vocabulary = Vocabulary::new();
+    let long = |size: &Size| -> Vec<String> {
+        let manuscript = Manuscript::write(size, &vocabulary, size.long_doc());
+        manuscript.texts().map(str::to_owned).collect()
+    };
+    assert_ne!(long(&reseeded), long(&TINY));
+}
+
+// Nghiệm thu P-C28: nội dung trong kho đúng bằng chữ sinh ra, số đoạn và số Chương của từng truy vấn
+// mẫu khớp số đếm độc lập, và mọi phép đo chạy được từ đầu tới cuối trên kho thật.
+// Kho tạo mới là phần chậm nhất của tệp này, nên hai phép kiểm đóng kho dùng chung kho ở đây.
 #[test]
 fn tiny_vault_matches_counts_and_runs_every_measurement() {
     let mut large = build(&TINY);
@@ -106,7 +113,8 @@ fn tiny_vault_matches_counts_and_runs_every_measurement() {
         heavy: quick(1),
     };
     let (audit, groups) = measure::run(&mut large, &TINY, &plan);
-    report::print(&TINY, &audit, groups.as_slice(), large.folder());
+    report::print(&TINY, &audit, groups.as_slice(), &Machine::unread());
+    assert_eq!(audit, written(&TINY));
     // Bốn truy vấn đo hai kiểu, cộng bốn tổng mọi Truyện và tám phép còn lại.
     assert_eq!(groups.as_slice().len(), 20);
     let [common, rare, unaccented, absent] = large.stories[0].expected[..] else {
@@ -115,13 +123,15 @@ fn tiny_vault_matches_counts_and_runs_every_measurement() {
     assert!(rare.segments == 2 && common.segments > rare.segments);
     assert!(unaccented.segments > common.segments);
     assert_eq!(absent, Tally::default());
+
+    check_reopen_waits_for_the_last_holder(&mut large);
+    let (_, counts) = large.query("và", &large.stories[0]);
+    assert_eq!(counts.segments, common.segments);
+    check_folder_is_removed_after_a_failure(large);
 }
 
-// Mở lại khi còn ai giữ kho cũ thì nhận lại đúng kho đó, và số đo mở kho gần bằng 0.
-#[test]
-fn vault_closes_before_reopening_and_is_removed_after_a_failure() {
-    let mut large = build(&MINI);
-    large.rebuild_index();
+/// Mở lại khi còn ai giữ kho cũ thì nhận lại đúng kho đó, và số đo mở kho gần bằng 0.
+fn check_reopen_waits_for_the_last_holder(large: &mut LargeVault) {
     let previous = large.vault().clone();
     let released = Arc::new(AtomicBool::new(false));
     let releasing = Arc::clone(&released);
@@ -133,8 +143,9 @@ fn vault_closes_before_reopening_and_is_removed_after_a_failure() {
     large.reopen();
     assert!(released.load(Ordering::SeqCst), "reopened while still held");
     holder.join().unwrap();
-    verify(&large, &MINI);
+}
 
+fn check_folder_is_removed_after_a_failure(large: LargeVault) {
     let folder = large.folder().to_owned();
     let failed = catch_unwind(AssertUnwindSafe(move || {
         let _large = large;
@@ -225,7 +236,8 @@ fn measure(size: &Size) {
     }
     let mut large = build(size);
     let (audit, groups) = measure::run(&mut large, size, &Plan::full());
-    report::print(size, &audit, groups.as_slice(), large.folder());
+    let machine = Machine::read(large.folder());
+    report::print(size, &audit, groups.as_slice(), &machine);
 }
 
 #[test]

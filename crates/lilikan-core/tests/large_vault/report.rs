@@ -114,7 +114,7 @@ fn milliseconds(duration: Duration) -> f64 {
 }
 
 /// In một dòng JSON có đủ các nhóm và thông tin máy. Chạy với `--nocapture` để thấy.
-pub fn print(size: &Size, audit: &Audit, groups: &[Group], folder: &Path) {
+pub fn print(size: &Size, audit: &Audit, groups: &[Group], machine: &Machine) {
     eprintln!(
         "\n{}: {} chapters, {} words, content {}",
         size.name, audit.docs, audit.words, audit.sha256
@@ -122,14 +122,13 @@ pub fn print(size: &Size, audit: &Audit, groups: &[Group], folder: &Path) {
     if cfg!(debug_assertions) {
         eprintln!("WARNING: not a --release build, do not compare these numbers with any target");
     }
-    let machine = Machine::read(folder);
     let line = json!({
         "size": size.name,
         "seed": size.seed,
         "chapters": audit.docs,
         "words": audit.words,
         "content_sha256": audit.sha256,
-        "commit": output("git", &["describe", "--always", "--abbrev=40", "--exclude=*", "--dirty"]),
+        "commit": machine.commit,
         "profile": if cfg!(debug_assertions) { "debug" } else { "release" },
         "os": machine.os,
         "cpu": machine.cpu,
@@ -155,8 +154,20 @@ fn output(program: &str, arguments: &[&str]) -> String {
         .unwrap_or_else(unknown)
 }
 
-/// Thông tin máy. Mục nào không đọc được thì ghi `unknown`, người chạy tự điền.
-struct Machine {
+fn commit() -> String {
+    let arguments = [
+        "describe",
+        "--always",
+        "--abbrev=40",
+        "--exclude=*",
+        "--dirty",
+    ];
+    output("git", &arguments)
+}
+
+/// Bản mã và thông tin máy. Mục nào không đọc được thì ghi `unknown`, người chạy tự điền.
+pub struct Machine {
+    commit: String,
     os: String,
     cpu: String,
     ram_mb: Option<u64>,
@@ -164,8 +175,19 @@ struct Machine {
 }
 
 impl Machine {
+    /// Cho lượt thử thường ngày: gọi `git` và `powershell` chậm mà không kiểm được gì.
+    pub fn unread() -> Self {
+        Self {
+            commit: unknown(),
+            os: unknown(),
+            cpu: unknown(),
+            ram_mb: None,
+            disk: unknown(),
+        }
+    }
+
     #[cfg(windows)]
-    fn read(_: &Path) -> Self {
+    pub fn read(_: &Path) -> Self {
         // Gọi powershell một lần, mỗi mục một dòng. Loại ổ là của ổ vật lý đầu tiên.
         let script = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; \
             \"os=$([Environment]::OSVersion.VersionString)\"; \
@@ -180,6 +202,7 @@ impl Machine {
                 .filter(|value| !value.is_empty())
         };
         Self {
+            commit: commit(),
             os: value("os=").unwrap_or_else(unknown),
             cpu: value("cpu=").unwrap_or_else(unknown),
             ram_mb: value("ram=")
@@ -190,7 +213,7 @@ impl Machine {
     }
 
     #[cfg(not(windows))]
-    fn read(folder: &Path) -> Self {
+    pub fn read(folder: &Path) -> Self {
         let file = |path: &str| std::fs::read_to_string(path).unwrap_or_default();
         let field = |text: &str, key: &str| {
             text.lines()
@@ -213,6 +236,7 @@ impl Machine {
             .map(|(_, disk)| disk);
         let kernel = file("/proc/sys/kernel/osrelease");
         Self {
+            commit: commit(),
             os: format!("{} {}", std::env::consts::OS, kernel.trim()),
             cpu: field(&file("/proc/cpuinfo"), "model name").unwrap_or_else(unknown),
             ram_mb: field(&file("/proc/meminfo"), "MemTotal")
