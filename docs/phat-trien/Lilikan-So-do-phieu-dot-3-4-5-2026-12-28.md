@@ -194,6 +194,7 @@ graph LR
 | 2 | [P-G08](../phieu/P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) | Tìm kiếm đếm đủ, tải trang kế (thêm 30/12) | P-C35, P-F32 |
 | 3 | [P-G11](../phieu/P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) | Phục hồi khi bản làm việc hỏng (thêm 30/12) | P-E71, P-F28 |
 | 1 | [P-G15](../phieu/P-G15-ngung-go-chi-giu-ban-moi-nhat-trong-ngay.md) | Sao lưu ngừng gõ giữ một bản mỗi ngày (lõi) (thêm 30/12) | — |
+| 1 | [P-G17](../phieu/P-G17-don-worker-tim-va-sao-luu.md) | Dọn worker tìm và sao lưu (thêm 30/12) | — |
 | 3 | [P-G16](../phieu/P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm ra tên Chương, hai cách đặt dấu (lõi) (thêm 30/12) | P-B87 |
 | 1 | [P-C39](../phieu/P-C39-danh-sach-giay-phep-phan-mem.md) | Danh sách giấy phép phần mềm (thêm 30/12) | — |
 | 2 | [P-F21](../phieu/P-F21-doi-ten-ho-so-thay-chu-trong-bai.md) | Đổi tên hồ sơ, thay chữ trong bài (thêm 29/12) | P-E45, P-E05, P-G03 |

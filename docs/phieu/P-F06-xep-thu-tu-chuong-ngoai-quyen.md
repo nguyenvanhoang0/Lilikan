@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-17; chủ dự án đã chốt 02/12 (đặc tả §3.3). **Làm sớm:** Truyện mới không chia Quyển hiện không có lệnh nào để đổi thứ tự Chương.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1255 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1255 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
 
 ## Mục lục đọc
@@ -72,7 +72,9 @@ Truyện 20 Chương chưa chia Quyển: kéo hồi tưởng ở Chương 9 lên
 
 - [x] Mọi ca của Bảng ca; ca 1, 2, 3 đỏ trước khi sửa. Bộ thử của P-B79, P-E02 đạt; chỉ đổi kỳ vọng menu trang Truyện ở ca «up, down and dragging change the order…» của `live-structure.spec.js`.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1285 đã duyệt Đạt.
 
 ## Không làm
 
@@ -93,3 +95,5 @@ Truyện 20 Chương chưa chia Quyển: kéo hồi tưởng ở Chương 9 lên
 1. Ranh giới hai nhóm ở trang Truyện có hai chỗ thả khác nhau. Đã chọn: thả dưới dòng cuối nhóm trên thì ngay sau dòng đó; thả từ dòng chữ của nhóm dưới trở xuống thì ngay trước dòng đầu nhóm dưới.
 2. Trang Quyển: Lên, Xuống đi qua một dòng **đang hiện**, kể cả dòng mờ, và mờ ở đầu, cuối Quyển như cũ. Ở đó chưa ghi lý do mờ, vì ca cũ của P-E02 đòi đúng chữ «Lên»; chỉ ghi lý do khi kho chỉ đọc. Có cần thêm không?
 3. Chương của Quyển khác nằm xen trong Quyển đang xem không hiện dòng mờ (phiếu chỉ nói Chương ngoài Quyển).
+
+**Đóng phiếu (TL, 30/12):** PR #1285 đã gộp vào `main` qua PR ghép #1325. TL trả lời: không còn câu nào.

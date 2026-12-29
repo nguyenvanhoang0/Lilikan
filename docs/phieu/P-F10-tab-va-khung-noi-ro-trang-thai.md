@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Cài đặt.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 21:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2110-soan-thao-tab.md), HD-47 đến HD-56.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1267 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1267 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), [P-B99](P-B99-hai-khung-phu-khi-du-cho.md) đã gộp); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
@@ -69,7 +69,9 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa.
 - [x] Mười hàng đạt; hàng 1, 2, 3, 4, 7, 9 có ca đỏ trước khi sửa.
 - [x] Bộ thử của P-B63, P-B95, P-B99 đạt.
 - [ ] **Người kiểm:** xem hình trên Windows ở 1.100 và 1.440 px.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1284 đã duyệt Đạt.
 
 ## Không làm
 
@@ -89,3 +91,5 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa.
 - **Còn mở** ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-F10.md). Kho chỉ đọc: dòng ở Cài đặt vẫn khóa như mọi dòng khác, đổi được ở menu Bố cục.
 - **Tiêu hao** một phiên; không đo được hạn mức.
 - **Câu hỏi cho TL** #1261 thêm «Chọn Chương khác…» vào cùng ô trống. Khi cả hai đã gộp mà không còn bản chính, ô trống sẽ có hai nút chọn Chương; đề xuất lúc đó chỉ hiện nút của phiếu này, vì nút kia mở khung chỉ đọc.
+
+**Đóng phiếu (TL, 30/12):** PR #1284 đã gộp vào `main` qua PR ghép #1325. TL trả lời: mục còn lại ở [P-F39](P-F39-ket-qua-tim-mo-canh-chuong.md) ca 10.
