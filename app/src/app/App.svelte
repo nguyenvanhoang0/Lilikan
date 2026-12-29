@@ -1465,6 +1465,8 @@
       space={studioSpace}
       onspace={(next: Workspace) => (studioSpace = next)}
       onmain={followMain}
+      onopenview={(id: string) =>
+        navigate({ page: "feature", id, params: new URLSearchParams() })}
       {commands}
       pickExportFolder={pickExportFolder ?? pickVaultFolder}
       target={route.target}

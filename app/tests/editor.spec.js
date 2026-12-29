@@ -2113,7 +2113,10 @@ test("P-B74 case 12 a read-only chapter can be searched but offers no replacing"
   });
   await page.reload();
   await expect(page.getByText("chỉ để đọc")).toBeVisible();
+  // Tìm và thay là lệnh ghi nên không mở ở khung chỉ xem (P-B96); Tìm vẫn mở.
   await page.keyboard.press("Control+h");
+  await expect(bar(page)).toHaveCount(0);
+  await page.keyboard.press("Control+f");
   await findInput(page).fill("ông sáu");
   await expect(findCount(page)).toHaveText("1 / 4 kết quả trong Cầu Bến Gió");
   await expect(replaceInput(page)).toHaveCount(0);

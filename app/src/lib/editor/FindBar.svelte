@@ -75,6 +75,8 @@
     const instance = docEditor();
     if (instance === null) return;
     const { find, editor } = instance;
+    // Tìm và thay là lệnh ghi: khung chỉ xem thì không mở (phiếu P-B96).
+    if (withReplace && !editor.isEditable) return;
     // Đang đứng ở thanh thì vùng chọn cũ của vùng viết không phải ý định mới.
     const seed = open && !editor.isFocused ? "" : find.start();
     if (!open) {

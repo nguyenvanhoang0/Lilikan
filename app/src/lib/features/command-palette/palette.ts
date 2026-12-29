@@ -1,6 +1,7 @@
 // Tìm và chia nhóm kết quả của Bảng lệnh và Mở nhanh (phiếu P-B83; A24 mục 1). Không đọc bộ mẫu, không gọi dịch.
 import { foldVi } from "../../text/fold-vi";
 import type { ChapterId } from "../../types/gen/ChapterId";
+import type { ContextId } from "../../types/gen/ContextId";
 import type { DocId } from "../../types/gen/DocId";
 import type { WikiProfileListItem } from "../../types/gen/WikiProfileListItem";
 import type { PaletteCommand } from "./commands";
@@ -10,14 +11,17 @@ export type PaletteMode = "commands" | "quick";
 export interface ChapterItem {
   kind: "chapter";
   id: ChapterId;
+  context_id: ContextId;
   doc_id: DocId;
-  chapter_no: number;
+  // Chương không số, hoặc Chương của Truyện khác mà chỉ biết tên.
+  chapter_no: number | null;
   title: string;
   volume_title: string;
 }
 
 export interface DocItem {
   kind: "doc";
+  context_id: ContextId;
   id: DocId;
   title: string;
 }
@@ -34,12 +38,10 @@ export interface TagItem {
   profile_count: number;
 }
 
-// Điểm Viết tiếp trên máy này: đúng bản và đoạn đang viết.
+// Điểm Viết tiếp trên máy này.
 export interface ResumeItem {
   kind: "resume";
-  chapter: ChapterItem;
-  version: string;
-  paragraph_no: number;
+  target: ChapterItem | DocItem;
 }
 
 export type PaletteItem =
@@ -129,6 +131,12 @@ function searchable<T extends { title: string }>(
     .map((value) => ({ value, text: foldVi(value.title) }));
 }
 
+// Chương không số đứng sau, theo thứ tự nguồn đưa vào.
+const byNumber = (a: ChapterItem, b: ChapterItem) =>
+  a.chapter_no === b.chapter_no
+    ? 0
+    : (a.chapter_no ?? Infinity) - (b.chapter_no ?? Infinity);
+
 const byTitle = (a: { title: string }, b: { title: string }) =>
   COLLATOR.compare(a.title, b.title);
 
@@ -143,10 +151,10 @@ export function buildIndex(
       label: foldVi(value.label),
       menu: foldVi(value.menu),
     })),
-    chapters: searchable(
-      source.chapters,
-      (a, b) => a.chapter_no - b.chapter_no,
-    ).map((entry) => ({ ...entry, label: foldVi(chapterLabel(entry.value)) })),
+    chapters: searchable(source.chapters, byNumber).map((entry) => ({
+      ...entry,
+      label: foldVi(chapterLabel(entry.value)),
+    })),
     docs: searchable(source.docs, byTitle),
     profiles: searchable(source.profiles, byTitle),
     tags: searchable(source.tags, byTitle),
@@ -181,7 +189,7 @@ function matchChapters(index: PaletteIndex, text: string): ChapterItem[] {
   const starting: ChapterItem[] = [];
   const titled: ChapterItem[] = [];
   for (const { value, text: title } of index.chapters) {
-    const number = String(value.chapter_no);
+    const number = String(value.chapter_no ?? "");
     if (number === text) exact.push(value);
     else if (number.startsWith(text)) starting.push(value);
     else if (title.includes(text)) titled.push(value);

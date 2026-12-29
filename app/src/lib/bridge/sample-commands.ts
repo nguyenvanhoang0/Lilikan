@@ -52,6 +52,7 @@ import type { LibChapterMoveRes } from "../types/gen/LibChapterMoveRes";
 import type { LibChaptersMoveRes } from "../types/gen/LibChaptersMoveRes";
 import type { LibDraftToChapterRes } from "../types/gen/LibDraftToChapterRes";
 import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
+import type { RecentDoc } from "../types/gen/RecentDoc";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 import type { Story } from "../types/gen/Story";
@@ -147,6 +148,8 @@ interface SampleState {
   // Điểm Viết tiếp theo Doc (khóa `context_id/doc_id`) và điểm của không gian `main`.
   doc_points: Record<string, ResumePoint>;
   space_point: ResumePoint | null;
+  // Mở gần nhất ở khung chính, mới trước. Trống ở bản mẫu đã lưu trước P-B96.
+  recent?: RecentDoc[];
   // Kết quả theo `op_id` của mutation đã chạy, trả lại khi gửi lại.
   ops: Record<string, unknown>;
   // Mốc chẩn đoán đã nhận, để bộ thử đọc lại như dòng trong `diagnostics.sqlite3`.
@@ -1908,6 +1911,18 @@ export function sampleCommands(
       attempt(() => {
         const target = { context_id: req.context_id, doc_id: req.doc_id };
         const doc = findDoc(target);
+        if (req.is_main_pane) {
+          const key = targetKey(target);
+          const others = (state.recent ?? []).filter(
+            (item) => targetKey(item.target) !== key,
+          );
+          const last_opened_utc_ms = Date.now();
+          state.recent = [
+            { target, last_opened_utc_ms, open_count: 1 },
+            ...others,
+          ];
+          persist();
+        }
         return {
           revision_id: doc.revision_id,
           version_id: doc.version_id,
@@ -1974,7 +1989,7 @@ export function sampleCommands(
           return {
             point: null,
             reason: null,
-            recent: [],
+            recent: state.recent ?? [],
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
@@ -1985,7 +2000,7 @@ export function sampleCommands(
           return {
             point: pointOn(saved.target, saved),
             reason: null,
-            recent: [],
+            recent: state.recent ?? [],
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
@@ -1995,7 +2010,7 @@ export function sampleCommands(
           return {
             point: null,
             reason: error as AppError,
-            recent: [],
+            recent: state.recent ?? [],
             resume_relocated: false,
             fallback: null,
             lost_version_id: null,
