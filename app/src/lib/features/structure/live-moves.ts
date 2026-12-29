@@ -153,7 +153,13 @@ export function moveSession(port: MovePort) {
     // Dời thành công vào chính Quyển vừa tạo thì không còn Quyển trống cần kiểm khi đóng.
     if (own) created = null;
     await port.refresh();
-    return { kind: "done", undo: undoMove(port, chapter_id, origin, to, own) };
+    return {
+      kind: "done",
+      undo: undoMove(port, chapter_id, origin, to, own),
+      ...(request.volume === "new" && own === null && volume_id !== null
+        ? { reused_volume_id: volume_id }
+        : {}),
+    };
   }
 
   async function move(

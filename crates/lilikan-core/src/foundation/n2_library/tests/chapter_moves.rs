@@ -6,13 +6,13 @@ use super::{
 };
 use crate::common::{error::AppError, id::ContextId};
 
-fn context(v: &Vault, s: StoryId) -> ContextId {
+pub(super) fn context(v: &Vault, s: StoryId) -> ContextId {
     lib_story_get(v, LibStoryGetReq { story_id: s })
         .unwrap()
         .context_id
 }
 
-fn request(
+pub(super) fn request(
     v: &Vault,
     s: StoryId,
     volume: MoveVolume,
@@ -31,11 +31,11 @@ fn request(
     }
 }
 
-fn shift(v: &Vault, req: &MoveChapters) -> Result<LibChaptersMoveRes, AppError> {
+pub(super) fn shift(v: &Vault, req: &MoveChapters) -> Result<LibChaptersMoveRes, AppError> {
     move_chapters(v, req.clone(), 10, &[])
 }
 
-fn undo(v: &Vault, req: &MoveChapters) -> Result<(), AppError> {
+pub(super) fn undo(v: &Vault, req: &MoveChapters) -> Result<(), AppError> {
     undo_move_chapters(v, OpId::new(), req.op_id, 20, &[], &[])
 }
 
@@ -57,7 +57,7 @@ fn single(
     lib_chapter_move(v, req, 15).unwrap();
 }
 
-fn delete(v: &Vault, s: StoryId, b: VolumeId) -> LibVolumeDeleteReq {
+pub(super) fn delete(v: &Vault, s: StoryId, b: VolumeId) -> LibVolumeDeleteReq {
     let req = LibVolumeDeleteReq {
         op_id: OpId::new(),
         story_id: s,
@@ -69,17 +69,21 @@ fn delete(v: &Vault, s: StoryId, b: VolumeId) -> LibVolumeDeleteReq {
     req
 }
 
-fn volumes(v: &Vault, s: StoryId) -> Vec<VolumeId> {
+pub(super) fn volumes(v: &Vault, s: StoryId) -> Vec<VolumeId> {
     let res = lib_story_get(v, LibStoryGetReq { story_id: s }).unwrap();
     res.volumes.iter().map(|b| b.volume_id).collect()
 }
 
-fn code<T: std::fmt::Debug>(result: Result<T, AppError>) -> String {
+pub(super) fn code<T: std::fmt::Debug>(result: Result<T, AppError>) -> String {
     result.unwrap_err().code.to_string()
 }
 
 /// Từ chối mà không đổi hàng nào.
-fn refused<T: std::fmt::Debug>(v: &Vault, expected: &str, f: impl FnOnce() -> Result<T, AppError>) {
+pub(super) fn refused<T: std::fmt::Debug>(
+    v: &Vault,
+    expected: &str,
+    f: impl FnOnce() -> Result<T, AppError>,
+) {
     let before = snapshot(v);
     assert_eq!(code(f()), expected);
     assert_eq!(snapshot(v), before);
@@ -106,7 +110,7 @@ fn titled_pair(v: &Vault, s: StoryId) -> [ChapterId; 2] {
 }
 
 /// Chương có tên, để lượt thêm sau không mở lại Chương trống.
-fn titled(v: &Vault, s: StoryId, b: Option<VolumeId>) -> ChapterId {
+pub(super) fn titled(v: &Vault, s: StoryId, b: Option<VolumeId>) -> ChapterId {
     let id = chapter(v, s, b);
     rename(v, "chapters", "chapter_id", id.0);
     id
@@ -1193,7 +1197,7 @@ fn story_list_carries_the_stamp_for_the_move_command() {
             before_chapter_id: Some(ids[2]),
         }],
     };
-    let res = lib_chapters_move(v, req.clone(), 10, &[]).unwrap();
+    let res = lib_chapters_move(v, req.clone(), 10, &[], &[]).unwrap();
     assert_eq!((res.volume_id, res.volume_created), (Some(b), false));
     let after = list(ChapterListScope::Story, None);
     assert_ne!(after.stamp, before.stamp);
@@ -1204,7 +1208,9 @@ fn story_list_carries_the_stamp_for_the_move_command() {
         op_id: OpId::new(),
         ..req.clone()
     };
-    refused(v, "conflict.stale", || lib_chapters_move(v, late, 11, &[]));
+    refused(v, "conflict.stale", || {
+        lib_chapters_move(v, late, 11, &[], &[])
+    });
     let undo = LibChaptersMoveUndoReq {
         op_id: OpId::new(),
         move_op_id: req.op_id,

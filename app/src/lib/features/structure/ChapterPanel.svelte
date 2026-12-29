@@ -9,7 +9,7 @@
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import ChapterRows from "./ChapterRows.svelte";
-  import { chapterLabel, rangeText, savedText } from "./labels";
+  import { chapterLabel, rangeText, reachedVolume, savedText } from "./labels";
   import MoveDialog from "./MoveDialog.svelte";
   import OrderDialog from "./OrderDialog.svelte";
   import type { ChapterNumbers } from "./renumber";
@@ -149,7 +149,7 @@
     outcome: MoveDone,
     change: { volume: string; from: string; to: string },
   ): void {
-    const { volume } = change;
+    const volume = reachedVolume(structure, outcome, change.volume);
     announce(
       outcome,
       chapter_id,

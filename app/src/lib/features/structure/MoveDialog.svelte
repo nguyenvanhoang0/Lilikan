@@ -129,11 +129,7 @@
   primary={t("structure.move.submit")}
   ready={!plan.unchanged}
   stale={seen.rev !== structure.rev}
-  onrefresh={() => {
-    held = structure;
-    // Quyển mới của lượt trước đã có trong Truyện thì dùng lại nó.
-    if (volume === "new") volume = structure.empty_volume_id ?? volume;
-  }}
+  onrefresh={() => (held = structure)}
   onsubmit={() => {
     sent = { volume: volumeLabel(seen, volume), from, to };
     return onmove(plan.request);

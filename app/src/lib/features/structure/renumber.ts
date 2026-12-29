@@ -98,6 +98,8 @@ export interface MovePlan {
   readonly moved: readonly NumberChange[];
   // Chương khác đổi số làm việc, gồm cả Chương đã đăng, theo thứ tự kể đang có.
   readonly shifted: readonly NumberChange[];
+  // Số của Quyển mới khi gom, như `place_gathered_volume` của lõi (phiếu P-A96).
+  readonly new_volume_no: number;
   readonly request: MoveRequest;
 }
 
@@ -105,7 +107,7 @@ export interface MovePlan {
 const NEW_VOLUME = "new" as NonNullable<StructureChapter["volume_id"]>;
 
 export function planMove(
-  { rev, chapters, kinds }: Structure,
+  { rev, chapters, kinds, volumes }: Structure,
   ids: readonly ChapterId[],
   volume: TargetVolume,
   place: Place,
@@ -120,6 +122,11 @@ export function planMove(
     to: to.get(chapter.chapter_id) ?? null,
   }));
   const moving = new Set(ids);
+  const own = after.findIndex((item) => moving.has(item.chapter_id));
+  const next = volumes.findIndex(
+    ({ volume_id }) =>
+      after.findIndex((item) => item.volume_id === volume_id) > own,
+  );
   return {
     unchanged: after.every(
       (item, index) =>
@@ -130,6 +137,7 @@ export function planMove(
     shifted: changes.filter(
       (item) => !moving.has(item.chapter.chapter_id) && item.from !== item.to,
     ),
+    new_volume_no: (next < 0 ? volumes.length : next) + 1,
     request: {
       expected_rev: rev,
       volume,

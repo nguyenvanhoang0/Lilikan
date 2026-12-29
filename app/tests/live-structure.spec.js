@@ -697,27 +697,93 @@ test.describe("«+ Quyển mới…» in the move box", () => {
     await expect(row(page, "Tên 2")).toHaveCount(0);
   });
 
-  test("is offered only without an empty volume; an untitled one with drafts is not empty", async ({
+  // P-A96 phần 2: hộp không tự đoán Quyển trống; lõi quyết mở lại hay tạo.
+  for (const [name, held, volume] of [
+    ["ca 8: reopens the empty volume", [], "Quyển 2 · chưa đặt tên"],
+    [
+      "ca 6: leaves an untitled volume that modules use",
+      [volumeId(2)],
+      "Quyển 3 mới",
+    ],
+  ])
+    test(`P-A96 «+ Quyển mới…» is always offered, ${name}`, async ({
+      page,
+    }) => {
+      await seed(page, { volumes: ["Một", ""], chapters: [1, 1] });
+      await page.evaluate(
+        ([key, volumes]) => {
+          const state = JSON.parse(sessionStorage.getItem(key));
+          state.module_volumes = volumes;
+          sessionStorage.setItem(key, JSON.stringify(state));
+        },
+        [SAMPLE_KEY, held],
+      );
+      await open(page, volumeUrl(1));
+      const before = await stored(page);
+      await toNew(page);
+      await submit(page);
+      await expect(toast(page)).toContainText(
+        `Đã dời «Tên 2» tới ${volume}, Chương 2.`,
+      );
+      const after = await stored(page);
+      const reused = held.length === 0;
+      expect(after.volumes).toHaveLength(reused ? 2 : 3);
+      expect(after.chapters[1][2]).toBe(after.volumes.at(-1).volume_id);
+      expect(after.volumes[1].volume_id).toBe(volumeId(2));
+      // Quyển có sẵn không phải của lượt này, nên Hoàn tác không xóa nó.
+      await undo(page);
+      await expect(toast(page)).toContainText("Đã hoàn tác.");
+      expect(await stored(page)).toEqual(before);
+    });
+});
+
+test.describe("P-A96 new chapter at the end of a volume", () => {
+  test("ca 1: goes before the next volume and says which chapters changed number", async ({
     page,
   }) => {
-    const offered = async () => {
-      await command(page, "Tên 1", "Dời…");
-      await field(page, "Quyển").click();
-      await expect(page.getByRole("option").first()).toBeVisible();
-      return page.getByRole("option", { name: /^\+ Quyển mới/ });
-    };
-    await seed(page, { volumes: ["Một", ""], chapters: [1, 1] });
+    await seed(page, { volumes: ["Một", "Hai"], chapters: [1, 1, 2, 2] });
     await open(page, volumeUrl(1));
-    await expect(await offered()).toHaveCount(0);
-    expect(await calls(page, "libDraftList")).toHaveLength(2);
+    await page.getByRole("button", { name: "Chương mới", exact: true }).click();
+    await expect(
+      page.getByRole("textbox", { name: "Vùng viết" }),
+    ).toBeVisible();
+    await expect(toast(page)).toHaveText(
+      "Đã tạo Chương 3. 2 chương sau đổi số.",
+    );
+    const { chapters } = await stored(page);
+    expect(chapters).toEqual([
+      ["Tên 1", 1, volumeId(1)],
+      ["Tên 2", 2, volumeId(1)],
+      ["", 3, volumeId(1)],
+      ["Tên 3", 4, volumeId(2)],
+      ["Tên 4", 5, volumeId(2)],
+    ]);
+  });
 
-    await seed(page, {
-      volumes: ["Một", ""],
-      chapters: [1, 1],
-      drafts: [volumeId(2)],
-    });
-    await open(page, volumeUrl(1));
-    await expect(await offered()).toHaveCount(1);
+  test("ca 2, 4, 5: stays quiet when no other chapter changes number", async ({
+    page,
+  }) => {
+    await seed(page, { volumes: ["Một", "Hai"], chapters: [1, 2] });
+    await open(page, volumeUrl(2));
+    const add = page.getByRole("button", { name: "Chương mới", exact: true });
+    const writer = page.getByRole("textbox", { name: "Vùng viết" });
+    await add.click();
+    await expect(writer).toBeVisible();
+    await expect(toast(page)).toHaveCount(0);
+    expect((await stored(page)).chapters.at(-1)).toEqual(["", 3, volumeId(2)]);
+
+    // Chương cuối Quyển 2 còn trống: mở lại, dù ngoài Quyển đã có Chương sau nó.
+    await open(page, STORY_URL);
+    await add.click();
+    await expect(writer).toBeVisible();
+    await expect(toast(page)).toHaveCount(0);
+    const before = await stored(page);
+    expect(before.chapters.at(-1)).toEqual(["", 4, null]);
+    await open(page, volumeUrl(2));
+    await add.click();
+    await expect(writer).toBeVisible();
+    await expect(toast(page)).toHaveCount(0);
+    expect(await stored(page)).toEqual(before);
   });
 });
 

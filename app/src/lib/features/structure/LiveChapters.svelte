@@ -2,7 +2,6 @@
      hai trang của Thư viện; trang giữ dữ liệu, ô tên và liên kết, ở đây chỉ dời Chương. -->
 <script lang="ts">
   import { onMount, tick, untrack, type Snippet } from "svelte";
-  import { SvelteSet } from "svelte/reactivity";
   import { navigate } from "../../../app/router";
   import { currentToast, showToast } from "../../shell/toast";
   import { t } from "../../i18n/translate";
@@ -21,7 +20,7 @@
   import type { VolumeId } from "../../types/gen/VolumeId";
   import ChapterPanel from "./ChapterPanel.svelte";
   import GatherDialog from "./GatherDialog.svelte";
-  import { volumeLabel } from "./labels";
+  import { reachedVolume } from "./labels";
   import { gatherSession } from "./live-gather";
   import { stageFields, stageSession } from "./live-stages";
   import type { StageCommand, StageUndo } from "./stages";
@@ -48,10 +47,6 @@
   }
 
   interface LibraryCommands {
-    listDrafts(
-      home: { context_id: ContextId; volume_id: VolumeId | null },
-      offset: number,
-    ): Promise<{ total: number }>;
     createVolume(opId: OpId, storyId: StoryId): Promise<LibVolumeCreateRes>;
     deleteEmptyVolume(
       opId: OpId,
@@ -159,18 +154,6 @@
     return placesRev;
   });
 
-  // Quyển không tên, không bìa, không Chương; còn bản thảo thì hỏi lúc mở hộp.
-  const withDrafts = new SvelteSet<VolumeId>();
-  const blankVolumes = $derived.by(() => {
-    const used = new Set(chapters.map((item) => item.volume_id));
-    return story.volumes.filter(
-      (item) =>
-        item.title === "" &&
-        item.cover_asset_id === null &&
-        !used.has(item.volume_id),
-    );
-  });
-
   const structure = $derived<Structure>({
     rev,
     story_title: story.story.title || t("structure.story.untitled"),
@@ -190,27 +173,7 @@
     kinds,
     progress_read: stages !== null,
     reader_marks_read: false,
-    empty_volume_id:
-      blankVolumes.find((item) => !withDrafts.has(item.volume_id))?.volume_id ??
-      null,
   });
-
-  async function readDrafts(): Promise<void> {
-    const { context_id } = story;
-    await Promise.all(
-      blankVolumes.map(async ({ volume_id }) => {
-        try {
-          const { total } = await library.listDrafts(
-            { context_id, volume_id },
-            0,
-          );
-          if (total > 0) withDrafts.add(volume_id);
-        } catch {
-          // Chưa biết thì coi là Quyển trống: hộp không mời tạo thêm Quyển.
-        }
-      }),
-    );
-  }
 
   // Giữ hàm của Truyện đang xem: Hoàn tác có thể chạy khi trang đã sang Truyện khác hoặc đã gỡ.
   function newSession() {
@@ -336,13 +299,10 @@
   let gather = untrack(newGather);
   let gatherResult: MoveOutcome["kind"] | null = null;
 
-  async function openGather(): Promise<void> {
+  function openGather(): void {
     gather = newGather();
     gatherResult = null;
-    withDrafts.clear();
     gathering = true;
-    await tick();
-    void readDrafts();
   }
 
   async function moveGathered(request: MoveRequest): Promise<MoveOutcome> {
@@ -351,7 +311,6 @@
     const readAgain = refresh;
     const outcome = await gather(request, stamp);
     gatherResult = outcome.kind;
-    if (outcome.kind === "stale") void readDrafts();
     if (outcome.kind === "failed" && !mounted) void readAgain();
     return outcome;
   }
@@ -375,16 +334,7 @@
     outcome: MoveDone,
     { count, volume: chosen }: { count: number; volume: string },
   ): void {
-    const reused = outcome.reused_volume_id;
-    const known =
-      reused !== undefined &&
-      story.volumes.some((item) => item.volume_id === reused);
-    const volume =
-      reused === undefined
-        ? chosen
-        : known
-          ? volumeLabel(structure, reused)
-          : t("structure.volume.reused");
+    const volume = reachedVolume(structure, outcome, chosen);
     void focusGather();
     offerUndo(
       outcome,
@@ -407,8 +357,6 @@
   function opened(): void {
     session = newSession();
     result = null;
-    withDrafts.clear();
-    void readDrafts();
   }
 
   async function move(request: MoveRequest): Promise<MoveOutcome> {
@@ -416,7 +364,6 @@
     const { submit, refresh: readAgain } = session;
     const outcome = await submit(request, chapters);
     result = outcome.kind;
-    if (outcome.kind === "stale") void readDrafts();
     // Trang đã gỡ thì không còn lượt đóng hộp nào để đọc lại.
     if (result === "failed" && !mounted) void readAgain();
     return outcome;
@@ -431,7 +378,7 @@
         <Button
           label={t("structure.page.gather")}
           disabled={readOnly || !predictable}
-          onclick={() => void openGather()}
+          onclick={openGather}
         />
       </span>
     {/if}

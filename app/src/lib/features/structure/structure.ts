@@ -59,8 +59,6 @@ export interface Structure {
   // Đã đọc mốc tiến độ, đã đọc mốc «độc giả biết». Chưa đọc thì xem trước không nói gì về loại mốc đó.
   readonly progress_read: boolean;
   readonly reader_marks_read: boolean;
-  // Quyển trống đang có. Có thì không tạo thêm Quyển mới, như lõi.
-  readonly empty_volume_id: VolumeId | null;
 }
 
 // Quyển đích: một Quyển đang có, `null` là ngoài Quyển, `new` là tạo trong cùng lượt.

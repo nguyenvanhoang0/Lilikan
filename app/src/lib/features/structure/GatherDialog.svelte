@@ -60,9 +60,10 @@
   );
   const place = $derived(lastPlace(seen.chapters, ids, volume));
   const plan = $derived(planMove(seen, ids, volume, place));
+  const volumeName = $derived(volumeLabel(seen, volume, plan.new_volume_no));
   const destination = $derived(
     t(place === "keep" ? "structure.dest.keep" : "structure.dest.last", {
-      volume: volumeLabel(seen, volume),
+      volume: volumeName,
     }),
   );
 </script>
@@ -83,7 +84,7 @@
   ondone={(outcome: MoveDone) =>
     ondone(outcome, {
       count: ids.length,
-      volume: volumeLabel(seen, volume),
+      volume: volumeName,
     })}
 >
   {#snippet first()}

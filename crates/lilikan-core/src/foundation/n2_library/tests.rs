@@ -416,6 +416,7 @@ mod empty_items;
 mod shared_refs;
 mod volume;
 mod volume_drafts_lifecycle;
+mod volume_order;
 
 fn seed_shelf(vault: &Vault) -> Vec<(StoryId, String)> {
     let sample: Value = serde_json::from_str(include_str!(concat!(

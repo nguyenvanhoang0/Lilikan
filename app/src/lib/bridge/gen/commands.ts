@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8661ebf20582c9dfc605e81233f07af9c143f1602a2019bc0ebeb5f2056cd97d
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4b254b609c2a7c0d73580b193377f1377831473df8512cd54855fc5977fd210a
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -187,6 +187,8 @@ import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
 import type { LibVolumeDeleteUndoReq } from "../../types/gen/LibVolumeDeleteUndoReq";
 import type { LibVolumeDeleteUndoRes } from "../../types/gen/LibVolumeDeleteUndoRes";
+import type { LibVolumeMoveReq } from "../../types/gen/LibVolumeMoveReq";
+import type { LibVolumeMoveRes } from "../../types/gen/LibVolumeMoveRes";
 import type { LibVolumeUpdateReq } from "../../types/gen/LibVolumeUpdateReq";
 import type { LibVolumeUpdateRes } from "../../types/gen/LibVolumeUpdateRes";
 import type { PubProgressGetReq } from "../../types/gen/PubProgressGetReq";
@@ -797,6 +799,10 @@ export function libVolumeDelete(req: LibVolumeDeleteReq): Promise<LibVolumeDelet
 
 export function libVolumeDeleteUndo(req: LibVolumeDeleteUndoReq): Promise<LibVolumeDeleteUndoRes> {
   return invoke<LibVolumeDeleteUndoRes>("lib_volume_delete_undo", { req }).catch(throwAppError);
+}
+
+export function libVolumeMove(req: LibVolumeMoveReq): Promise<LibVolumeMoveRes> {
+  return invoke<LibVolumeMoveRes>("lib_volume_move", { req }).catch(throwAppError);
 }
 
 export function libVolumeUpdate(req: LibVolumeUpdateReq): Promise<LibVolumeUpdateRes> {

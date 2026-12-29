@@ -65,6 +65,7 @@ import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
 import type { LibVolumeCreateRes } from "../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteRes } from "../types/gen/LibVolumeDeleteRes";
+import type { LibVolumeMoveRes } from "../types/gen/LibVolumeMoveRes";
 import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
 import type { LibReviewItem } from "../types/gen/LibReviewItem";
@@ -76,7 +77,10 @@ import {
   sampleNumbers,
   sampleStamp,
   undoMark,
+  nextVolume,
+  placedBefore,
   ungathered,
+  volumeAfterGroup,
   type MovedChapter,
   type SampleGather,
   type SampleMark,
@@ -142,6 +146,8 @@ interface SampleState {
   goalPins?: string[];
   wiki?: WikiProfileGetRes[];
   reviews?: LibReviewItem[];
+  // Quyển còn hồ sơ, ý tưởng hay cảnh dự kiến của mô-đun, nên không phải Quyển trống (phiếu P-A96).
+  module_volumes?: VolumeId[];
   // Trống ở bản mẫu đã lưu trước P-E20.
   archive?: SampleArchiveState;
   milestones?: JourMilestone[];
@@ -686,6 +692,21 @@ export function sampleCommands(
     return (Object.entries(state.docs) as [DocId, SampleDoc][]).filter(
       ([, doc]) =>
         doc.context_id === contextId && doc.draft?.volume_id === volumeId,
+    );
+  }
+
+  // Quyển không còn gì, như `empty_volume` của lõi kèm điểm hỏi của mô-đun.
+  function blankVolume(
+    volumes: readonly Volume[],
+    contextId: ContextId,
+  ): Volume | undefined {
+    return volumes.find(
+      ({ volume_id, title, cover_asset_id }) =>
+        title === "" &&
+        cover_asset_id === null &&
+        !state.chapters.some((item) => item.volume_id === volume_id) &&
+        draftsIn(contextId, volume_id).length === 0 &&
+        state.module_volumes?.includes(volume_id) !== true,
     );
   }
 
@@ -1559,6 +1580,8 @@ export function sampleCommands(
                 chapter_id: last.chapter_id,
                 doc_id: last.doc_id,
                 reused: true,
+                chapter_no: last.chapter_no,
+                renumbered_count: 0,
               };
             }
           },
@@ -1580,8 +1603,6 @@ export function sampleCommands(
         if (!volume) fail("notfound.object");
         if (req.title !== undefined) volume.title = checkedTitle(req.title);
         changeCover(volume, req.cover);
-                chapter_no: last.chapter_no,
-                renumbered_count: 0,
         persist();
         return volume;
       }),
@@ -1602,15 +1623,8 @@ export function sampleCommands(
             return { volume_id, reused: false };
           },
           () => {
-            const blank = findStory(req.story_id).volumes.find(
-              (volume) =>
-                volume.title === "" &&
-                volume.cover_asset_id === null &&
-                !state.chapters.some(
-                  (item) => item.volume_id === volume.volume_id,
-                ) &&
-                draftsIn(context_id, volume.volume_id).length === 0,
-            );
+            const { volumes } = findStory(req.story_id);
+            const blank = blankVolume(volumes, context_id);
             if (blank) return { volume_id: blank.volume_id, reused: true };
           },
         ),
@@ -1633,6 +1647,33 @@ export function sampleCommands(
           for (const chapter of state.chapters)
             if (chapter.volume_id === volume_id) chapter.volume_id = null;
           return { volume_id, archived: false };
+        }),
+      ),
+    libVolumeMove: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once<LibVolumeMoveRes>(req.op_id, () => {
+          const story = findStory(req.story_id);
+          const { volume_id, before_volume_id } = req;
+          const known = (id: VolumeId) =>
+            story.volumes.some((item) => item.volume_id === id);
+          if (
+            !known(volume_id) ||
+            (before_volume_id !== null && !known(before_volume_id))
+          )
+            fail("notfound.object");
+          if (
+            before_volume_id === volume_id ||
+            nextVolume(story.volumes, volume_id) === before_volume_id
+          )
+            fail("input.invalid");
+          story.volumes = placedBefore(
+            story.volumes,
+            volume_id,
+            before_volume_id,
+          );
+          return { volumes: story.volumes };
         }),
       ),
     libChapterMove: (req) =>
@@ -1704,13 +1745,7 @@ export function sampleCommands(
               fail("notfound.object");
             volume_id = wanted;
           } else if (req.volume.kind === "new") {
-            const blank = story.volumes.find(
-              (volume) =>
-                volume.title === "" &&
-                volume.cover_asset_id === null &&
-                !order.some((item) => item.volume_id === volume.volume_id) &&
-                draftsIn(story.context_id, volume.volume_id).length === 0,
-            );
+            const blank = blankVolume(story.volumes, story.context_id);
             if (!blank) {
               created = req.op_id as unknown as VolumeId;
               story.volumes.push({
@@ -1738,7 +1773,20 @@ export function sampleCommands(
             return old;
           });
           placeChapters(req.story_id, order);
-          (state.gathers ??= {})[req.op_id] = { order: before, from, created };
+          let placed: SampleGather["placed"] = null;
+          if (req.volume.kind === "new" && volume_id !== null) {
+            const old = nextVolume(story.volumes, volume_id);
+            const to = volumeAfterGroup(story.volumes, volume_id, order);
+            story.volumes = placedBefore(story.volumes, volume_id, to);
+            if (created === null && old !== to)
+              placed = { volume_id, from: old, to };
+          }
+          (state.gathers ??= {})[req.op_id] = {
+            order: before,
+            from,
+            created,
+            placed,
+          };
           return { volume_id, volume_created: created !== null };
         }),
       ),
@@ -1768,6 +1816,16 @@ export function sampleCommands(
             first.story_id,
             ungathered(chaptersOf(first.story_id), gather),
           );
+          const { placed } = gather;
+          if (
+            placed &&
+            nextVolume(story.volumes, placed.volume_id) === placed.to
+          )
+            story.volumes = placedBefore(
+              story.volumes,
+              placed.volume_id,
+              placed.from,
+            );
           story.volumes = story.volumes.filter(
             (volume) =>
               volume.volume_id !== gather.created ||

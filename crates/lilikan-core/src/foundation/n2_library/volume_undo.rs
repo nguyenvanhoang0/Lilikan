@@ -13,6 +13,7 @@ use super::{
         PreviousVolumePlacement, VolumeLifecycleAction, VolumeLifecycleHook,
         VolumeLifecycleOperation, move_placements,
     },
+    volume_order::free_volume_key,
 };
 use crate::{
     common::{
@@ -62,7 +63,8 @@ pub fn lib_volume_delete_undo(
 
 /// Hoàn tác lượt xóa Quyển trên nhánh chính bằng `op_id` của lượt xóa gốc.
 /// Truyền các điểm nối như lượt xóa để chỉ trả về những mục chưa dời tiếp.
-/// Lượt trùng trả cùng ID. Sai lượt, nhánh hay vị trí đã dùng trả `conflict.state`.
+/// Chỗ cũ đã có Quyển khác thì đặt ngay trước Quyển đó.
+/// Lượt trùng trả cùng ID. Sai lượt hay nhánh trả `conflict.state`.
 pub fn undo_volume_delete(
     vault: &Vault,
     op_id: OpId,
@@ -209,12 +211,7 @@ fn restore_volume_row(
     deletion_op_id: OpId,
     now: UtcMs,
 ) -> Result<(), AppError> {
-    if tx
-        .prepare("SELECT 1 FROM volumes WHERE story_id = ?1 AND sort_key = ?2")?
-        .exists(params![snapshot.story_id.to_bytes(), snapshot.sort_key])?
-    {
-        return Err(conflict("The former volume position is occupied"));
-    }
+    let sort_key = free_volume_key(tx, snapshot.story_id, volume_id, &snapshot.sort_key)?;
     let request = ArchiveOperation {
         op_id,
         root_object_id: volume_id.0,
@@ -229,7 +226,7 @@ fn restore_volume_row(
             volume_id.to_bytes(),
             snapshot.story_id.to_bytes(),
             snapshot.title,
-            snapshot.sort_key,
+            sort_key,
             snapshot.cover_asset_id.map(Uuid::into_bytes),
             snapshot.created_utc_ms,
         ],
