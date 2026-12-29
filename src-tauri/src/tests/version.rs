@@ -1083,8 +1083,12 @@ fn reading_a_revision_keeps_the_writing_session() {
 #[test]
 fn a_revision_of_another_doc_is_not_found() {
     let f = Fixture::new();
-    let own = f.open_doc()["revision_id"].clone();
+    let opened = f.open_doc();
+    // Chương phải có chữ: Chương còn trống được dùng lại thay vì tạo mới.
+    let own = f.save_paragraphs(&opened["revision_id"], "manual", &[("p1", "Một")])["revision_id"]
+        .clone();
     let other = f.add_chapter_doc();
+    assert_ne!(other, f.doc);
     let error = f
         .app
         .invoke(

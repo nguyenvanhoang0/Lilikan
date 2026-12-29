@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 04ce51ac5e9772815b67103b80978e469748f993acd717e9b4c04ff75c18ddf0
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4e6b2b648cb37ce8982a34ef5f764761be9ee37fa2a8a36a5d5a94f9c70eb13e
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -313,6 +313,8 @@ import type { VerListReq } from "../../types/gen/VerListReq";
 import type { VerListRes } from "../../types/gen/VerListRes";
 import type { VerRestoreReq } from "../../types/gen/VerRestoreReq";
 import type { VerRestoreRes } from "../../types/gen/VerRestoreRes";
+import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
+import type { VerRevisionGetRes } from "../../types/gen/VerRevisionGetRes";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
 import type { WikiAliasAddReq } from "../../types/gen/WikiAliasAddReq";
@@ -1067,6 +1069,10 @@ export function verList(req: VerListReq): Promise<VerListRes> {
 
 export function verRestore(req: VerRestoreReq): Promise<VerRestoreRes> {
   return invoke<VerRestoreRes>("ver_restore", { req }).catch(throwAppError);
+}
+
+export function verRevisionGet(req: VerRevisionGetReq): Promise<VerRevisionGetRes> {
+  return invoke<VerRevisionGetRes>("ver_revision_get", { req }).catch(throwAppError);
 }
 
 export function verSetMain(req: VerSetMainReq): Promise<VerSetMainRes> {

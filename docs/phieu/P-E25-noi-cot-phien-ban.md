@@ -121,7 +121,7 @@
 - **Đã xong:**
   - `ver_revision_get` đọc nguyên nội dung một mốc. Không nhận quyền sửa, không tính là mở Doc. Lỗi trùng với năm lệnh `ver_*` kia.
   - `features/versions/version-writer.ts`: `VersionWriter.run(action)` làm đúng năm bước ở Hợp đồng và trả danh sách mới cùng việc Hoàn tác. `retry()` chỉ có khi chưa biết lệnh đã tới lõi chưa, và gửi đúng yêu cầu đầu.
-- **Kiểm:** `version-writer.test.js` 13/13, năm lần phá thử đều làm ca đỏ đúng chỗ; `pnpm check`, `lint`, `format:check`, `kiem_tra.py`, `kiem_hop_dong.py` đạt. **Chưa chạy xong:** `cargo clippy`, `cargo test`, kiểu TS sinh cho `ver_revision_get`.
+- **Kiểm:** `cargo fmt`, `clippy`, `cargo test`, `kiem_tra.py`, `kiem_hop_dong.py`, `check_*.py`, `pnpm check`, `lint`, `format:check` đạt. Ba ca `p_c13_…` đỏ khi chạy bằng root, đạt khi chạy lại bằng người dùng thường. `version-writer.test.js` 13/13; năm lần phá thử đều làm ca đỏ đúng chỗ. Chưa chạy Playwright vì chưa đổi màn; máy này không tải được Chromium đúng bản của gói.
 - **Ca đã có:** 1, 3, 4 qua lệnh thật ở adapter; 1 đến 9, 11, 12 ở `version-writer.test.js` trên kho giả. Chưa ca nào thử trên màn; ca 10 chưa làm.
 - **Còn lại, theo thứ tự nên làm:**
   1. `DocPane`: thêm cách mở `workspace_key: null` cho lượt mở lại, giữ con trỏ cũ. `show()` đã giữ trình soạn khi trùng revision, nhưng tạo v2 thì revision khác mà nội dung giống: cần thêm nhánh đó.
