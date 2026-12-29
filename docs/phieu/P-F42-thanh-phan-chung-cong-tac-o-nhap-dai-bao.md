@@ -32,6 +32,7 @@ Kho chỉ đọc: nhìn công tắc biết ngay là đang khóa. Bật Tương p
 | 2 | Tương phản cao: công tắc mất nút tròn | nút tròn `ButtonText`, khi bật nền `Highlight`; bật và tắt khác nhau |
 | 3 | Tương phản cao: sáu ô màu mất màu, mất vòng chọn | `forced-color-adjust: none` ở ô màu, vòng chọn bằng `outline` |
 | 4 | Viền ô nhập 1,28 đến 1,60 : 1; chữ gợi ý xám của trình duyệt | `--color-control-line`, chữ gợi ý `--color-text-muted`; từ 3 : 1 và 4,5 : 1 ở sáu chủ đề |
+| 4b | Hai `textarea` của Ý tưởng cũng viền mờ | để [P-F45](P-F45-trang-y-tuong-bao-loi-tai-cho.md), không sửa ở đây |
 | 5 | Dải kho chỉ đọc, dải trùng tên nền hồng, giống dải lỗi | `--color-warning-bg`, `--color-warning`; đổi `ViewStateNotice` rồi mọi tệp còn pha `--color-warm` cho dải báo |
 | 6 | Màu thẻ mượn token của thứ khác: Xanh lam gần đen, Tím ra cam | token màu thẻ riêng theo A22 (Tím `#7B5AA6`, Xanh lam `#2F6DB5`, Vàng đất `#B7791F`…), có mã cho từng chủ đề, chấm nào cũng từ 3 : 1 so với nền |
 | 7 | Mục đã ẩn mờ 50 %, tên chỉ 2,92 : 1 | chữ `--color-text-muted`, bỏ độ mờ; «Đã ẩn» ở dòng phụ đủ phân biệt |
