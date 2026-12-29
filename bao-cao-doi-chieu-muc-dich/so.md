@@ -73,13 +73,23 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-63 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Chọn một Arc chỉ tô màu, không lọc và không cuộn tới chỗ | TL nhận: P-F27 |
 | MD-64 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Timeline độc lập ghi «1 sự kiện» nhưng bên trong là «Cảnh dự kiến · Chưa phân bổ» | TL nhận: P-F27, P-T24 |
 | MD-65 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Làn góc nhìn (TL-06) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6 |
-| MD-66 | 🔴 | Lịch hư cấu, thời gian thế giới | Không ghi giờ thì app coi là 0:00 và xếp cảnh sai thứ tự, báo đỏ cảnh đúng; chỉ biết năm thì không ghi được | mở |
-| MD-67 | 🟠 | Lịch hư cấu, thời gian thế giới | Lịch Âm dương chỉ đọc năm bằng can chi: năm 1 và năm 61 giống hệt nhau | mở |
-| MD-68 | 🟠 | Lịch hư cấu, thời gian thế giới | Tên tháng, mùa, thứ của mẫu không đổi được; đổi tên bậc thì nhãn ngày giờ vẫn như cũ; chưa có phiếu | mở |
-| MD-69 | 🟠 | Lịch hư cấu, thời gian thế giới | Năm 13 tháng thì năm nào cũng có «tháng Tư nhuận»; lịch kiểu Gregory không thêm, bớt tháng được | mở |
-| MD-70 | 🟠 | Lịch hư cấu, thời gian thế giới | Cạnh bản văn không thấy giờ của cảnh, không gắn giờ được; việc này rơi giữa P-B71, P-F14, P-E40 | mở |
-| MD-71 | 🟡 | Lịch hư cấu, thời gian thế giới | Đã có lịch mà trục vẫn mở theo «ngày 276»; hộp bắt chọn lịch lại cho giờ cuối và từng cảnh | mở |
-| MD-72 | 🟡 | Lịch hư cấu, thời gian thế giới | Không ghi được năm trước năm 1 của lịch | mở |
+| MD-66 | 🔴 | Lịch hư cấu, thời gian thế giới | Không ghi giờ thì app coi là 0:00 và xếp cảnh sai thứ tự, báo đỏ cảnh đúng; chỉ biết năm thì không ghi được | TL nhận: P-G07 (nhãn, luật xếp), hộp ở P-E40, sự kiện ở P-T24 |
+| MD-67 | 🟠 | Lịch hư cấu, thời gian thế giới | Lịch Âm dương chỉ đọc năm bằng can chi: năm 1 và năm 61 giống hệt nhau | TL nhận: P-G07 |
+| MD-68 | 🟠 | Lịch hư cấu, thời gian thế giới | Tên tháng, mùa, thứ của mẫu không đổi được; đổi tên bậc thì nhãn ngày giờ vẫn như cũ; chưa có phiếu | TL nhận: P-G07 (nhãn), P-F31 (đổi tên) |
+| MD-69 | 🟠 | Lịch hư cấu, thời gian thế giới | Năm 13 tháng thì năm nào cũng có «tháng Tư nhuận»; lịch kiểu Gregory không thêm, bớt tháng được | TL nhận: P-G07 (nhãn), P-F31 (thêm, bớt tháng) |
+| MD-70 | 🟠 | Lịch hư cấu, thời gian thế giới | Cạnh bản văn không thấy giờ của cảnh, không gắn giờ được; việc này rơi giữa P-B71, P-F14, P-E40 | TL nhận: P-E40 |
+| MD-71 | 🟡 | Lịch hư cấu, thời gian thế giới | Đã có lịch mà trục vẫn mở theo «ngày 276»; hộp bắt chọn lịch lại cho giờ cuối và từng cảnh | TL nhận: P-E40 |
+| MD-72 | 🟡 | Lịch hư cấu, thời gian thế giới | Không ghi được năm trước năm 1 của lịch | TL nhận: P-E40, P-T24 |
+| MD-73 | 🔴 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Mỗi cảnh, hay cả Chương chưa chia cảnh, chỉ ghi được một sự việc: thấy thủ phạm rồi nói dối cùng Chương thì không ghi được | mở |
+| MD-74 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chuyện nhân vật biết từ trước mà Chương sau mới kể: app coi là chưa biết, đổi «Nói dối» thành «Nói bừa mà sai» | mở |
+| MD-75 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Danh sách và bộ lọc tính theo cuối truyện mà không nói; ông lão tin sai tới Chương 22 vẫn hiện «Biết» | mở |
+| MD-76 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Quên chọn Độc giả ở lượt thì app coi người đọc chưa biết gì, ngược luật R5 của A8 | mở |
+| MD-77 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Tạo mệnh đề xong thì không thêm được đáp án, người tham gia, không sửa được câu hỏi; P-E42 không nhắc | mở |
+| MD-78 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Hộp Thêm lượt chỉ có ba trong tám loại; Lộ dấu hiệu, Phản bác, Bằng chứng, Tuyên truyền, Lật vỏ chưa phiếu nào nhận | mở |
+| MD-79 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Lượt không giữ câu đã nói (kho không có cột) và không mở được tới cảnh | mở |
+| MD-80 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Đảo Chương làm đổi ai biết, ai nói dối mà không báo ở đâu; chưa có phiếu | mở |
+| MD-81 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Người chưa có hồ sơ thì phải bỏ dở hộp để đi tạo; như MD-51 nhưng ở Mệnh đề | mở |
+| MD-82 | 🟡 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Không ghi được nhân vật quên, hay thôi tin mà chưa tin điều khác | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -107,3 +117,6 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0214 | Gắn giờ cho một cảnh thì mọi cảnh phía sau có thành việc «thiếu giờ» không | Không; một dòng gộp, có «Không nhắc ở Truyện này» | chưa |
 | 30/12 0214 | Sửa lịch sau khi đã ghi ngày: có cho chọn «giữ ngày đã ghi» không | Có, mặc định vẫn là cảnh không dời | chưa |
 | 30/12 0214 | Có ngưỡng nhảy thời gian mặc định không | Có, 3 ngày như A16 | chưa |
+| 30/12 0314 | Bí mật nhân vật biết từ trước nhưng Chương sau mới kể: tính biết từ lúc nào | Từ lúc nhân vật thật sự biết; chỉ Độc giả tính từ Chương kể | chưa |
+| 30/12 0314 | Nhân vật nói dối trong cảnh được kể, mặc định Độc giả tin hay không | Chưa rõ thì «Tin», đã biết sự thật thì «Không tin»; đổi được | chưa |
+| 30/12 0314 | Danh sách mệnh đề mở từ chỗ đang viết thì tính tới đâu | Tới Chương đang viết, có lựa chọn «cuối truyện» | chưa |
