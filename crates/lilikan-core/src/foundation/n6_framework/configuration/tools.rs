@@ -61,8 +61,8 @@ pub enum ToolsAction {
 }
 
 /// Yêu cầu đổi công cụ. Giữ op_id khi gửi lại cùng yêu cầu.
-#[derive(Clone, Debug, Deserialize, Serialize, TS)]
-#[ts(export)]
+/// Ba kiểu vỏ của ca dùng không xuất TS: tên `*Req`, `*Res` ở giao diện đi theo lệnh Tauri (P-E04).
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct ChangeToolsReq {
     pub op_id: OpId,
     pub target: ToolsTarget,
@@ -92,8 +92,7 @@ pub struct VolumeTools {
 }
 
 /// Kết quả trước và sau của lượt, cùng dấu cấu hình hiện tại.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
-#[ts(export)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub struct ChangeToolsRes {
     pub before: ToolsState,
     pub after: ToolsState,
@@ -111,8 +110,7 @@ pub struct AppliedKit {
 }
 
 /// Cấu hình hiệu lực kèm bộ đang áp và các mô-đun có lựa chọn riêng tại phạm vi.
-#[derive(Debug, PartialEq, Eq, Deserialize, Serialize, TS)]
-#[ts(export)]
+#[derive(Debug, PartialEq, Eq, Deserialize, Serialize)]
 pub struct ReadToolsRes {
     pub configuration: CfgScopeGetRes,
     pub kit: Option<AppliedKit>,
