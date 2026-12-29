@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 658d66aa5cd97ce6d46701f6b27c81e8df954a5bfb6e05222b252ad4a9144ea6
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 5e9d11af6068f6ac4ea3142b8d5724d53c2eabe948b4e546337b1f894ebe32be
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 export const KIND = {
@@ -102,6 +102,7 @@ export const EVENT_KIND = {
 export const SETTING_KEY = {
   "local": {
     "backup.destination": "backup.destination",
+    "ed.chapter_length": "ed.chapter_length",
     "ed.font": "ed.font",
     "ed.font_size": "ed.font_size",
     "ed.frame_actions": "ed.frame_actions",

@@ -8,6 +8,8 @@ use lilikan_core::{
     },
 };
 
+mod chapter_scenes;
+
 struct Fixture {
     root: tempfile::TempDir,
     app: Harness,

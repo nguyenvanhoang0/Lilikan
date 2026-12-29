@@ -281,6 +281,7 @@ pub fn load_calendar(t: &Connection, id: Uuid) -> Result<Calendar> {
 mod conversion;
 pub use conversion::{from_world_min, to_world_min};
 mod edit;
+mod label;
 use edit::validate;
 pub use edit::{edit_basic, rebuild_from_template};
 mod marks;
@@ -300,6 +301,8 @@ mod event_order;
 pub use event_order::{EventOrder, set_event_order};
 mod event_list;
 pub use event_list::{EventConflict, EventList, ListedEvent, list_events};
+mod reader;
+pub use reader::CalendarReader;
 mod origins;
 pub use origins::{StoryOrigins, set_story_origins};
 mod removal;

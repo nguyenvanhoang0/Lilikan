@@ -18,7 +18,7 @@ test("opens live settings and filters rows at minimum width", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 840, height: 800 });
-  await expect(page.locator("[data-setting]")).toHaveCount(3);
+  await expect(page.locator("[data-setting]")).toHaveCount(4);
   expect(
     (await page.locator("[data-settings-general] aside").boundingBox()).width,
   ).toBe(272);
@@ -27,7 +27,7 @@ test("opens live settings and filters rows at minimum width", async ({
   );
   const search = page.getByLabel("Tìm trong Cài đặt");
   await search.fill("thanh trạng thái");
-  await expect(page.locator(".results button")).toHaveCount(0);
+  await expect(page.locator(".results button")).toHaveCount(1);
   await search.fill("thanh cuon");
   await page.locator(".results button").click();
   await row(page, "scrollbar")

@@ -9,7 +9,7 @@
     running?: boolean;
     failed?: boolean;
     onminimize: () => void;
-    ondismiss?: () => void;
+    // Nút của thẻ, gồm cả «Đóng» khi việc đã dừng: thẻ không có chỗ đóng thứ hai.
     actions: Snippet;
   }
 
@@ -20,14 +20,15 @@
     running = false,
     failed = false,
     onminimize,
-    ondismiss,
     actions,
   }: Props = $props();
 </script>
 
 <section class="job" class:failed aria-label={t("settings.job.label")}>
   <div class="job-header">
-    <div role="status"><strong>{title}</strong><small>{status}</small></div>
+    <div role="status">
+      <strong {title}>{title}</strong><small>{status}</small>
+    </div>
     <button
       type="button"
       class="minimize"
@@ -37,17 +38,6 @@
     >
       −
     </button>
-    {#if ondismiss}
-      <button
-        type="button"
-        class="minimize"
-        aria-label={t("settings.common.close")}
-        title={t("settings.common.close")}
-        onclick={ondismiss}
-      >
-        ×
-      </button>
-    {/if}
   </div>
   {#if running}
     <div class="progress" role="progressbar" aria-label={status}>
@@ -68,7 +58,8 @@
     background: var(--color-paper);
     box-shadow: var(--shadow-overlay);
     color: var(--color-text);
-    font: var(--font-size-body) / var(--line-height-body) var(--font-ui);
+    font: var(--font-size-secondary) / var(--line-height-secondary)
+      var(--font-ui);
   }
 
   .failed {
@@ -87,10 +78,23 @@
     min-inline-size: 0;
     overflow-wrap: anywhere;
   }
+
+  /* Tên dài cắt sau hai dòng, tên đủ ở `title`. */
+  strong {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
   small {
     display: block;
     color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
   }
+
   p {
     margin: var(--space-2) 0 0;
     overflow-wrap: anywhere;

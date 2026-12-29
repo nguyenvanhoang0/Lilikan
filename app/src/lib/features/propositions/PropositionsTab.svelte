@@ -14,6 +14,10 @@
     canWrite,
     NO_FILTERS,
     type Board,
+    type ClosingKind,
+    type ClosingOptions,
+    type ClosingPlace,
+    type ClosingSuggestion,
     type Filters,
     type GroupKey,
     type PropositionFields,
@@ -36,6 +40,14 @@
     onremoveturn: (id: string, turnId: string) => void;
     onswitchturn: (id: string, turnId: string, on: boolean) => void;
     onsetfinal: (id: string, answerId: string, answer: string) => void;
+    suggestClosing: (
+      id: string,
+      place: ClosingPlace,
+      options: ClosingOptions,
+    ) => ClosingSuggestion | null;
+    onclose: (id: string, place: ClosingPlace, kind: ClosingKind) => void;
+    onreopen: (id: string) => void;
+    onkeepclosed: (id: string) => void;
     // Có thì hiện nút «Công cụ và kiểm tra» khi Mệnh đề tắt.
     onopentools?: () => void;
   }
@@ -51,11 +63,20 @@
     onremoveturn,
     onswitchturn,
     onsetfinal,
+    suggestClosing,
+    onclose,
+    onreopen,
+    onkeepclosed,
     onopentools,
   }: Props = $props();
 
-  // Tình huống «không khớp»: chưa mệnh đề nào của bản mẫu đã đóng mà có người tin sai.
-  const NO_MATCH: Filters = { ...NO_FILTERS, status: "closed", role: "wrong" };
+  // Tình huống «không khớp»: ở Chương 1 không mệnh đề nào của bản mẫu đã đóng mà có người tin sai.
+  const NO_MATCH: Filters = {
+    ...NO_FILTERS,
+    status: "closed",
+    role: "wrong",
+    to: "1",
+  };
 
   let root = $state<HTMLElement>();
   let openId = $state(untrack(() => initialId));
@@ -177,6 +198,12 @@
             onswitchturn(opened.proposition_id, turnId, on)}
           onsetfinal={(answerId: string, answer: string) =>
             onsetfinal(opened.proposition_id, answerId, answer)}
+          suggestClosing={(place: ClosingPlace, options: ClosingOptions) =>
+            suggestClosing(opened.proposition_id, place, options)}
+          onclose={(place: ClosingPlace, kind: ClosingKind) =>
+            onclose(opened.proposition_id, place, kind)}
+          onreopen={() => onreopen(opened.proposition_id)}
+          onkeepclosed={() => onkeepclosed(opened.proposition_id)}
         />
       {/key}
     {:else}

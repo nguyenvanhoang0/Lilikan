@@ -196,3 +196,6 @@ impl ChildResults {
         (replaced, choices)
     }
 }
+
+#[cfg(test)]
+mod tests;

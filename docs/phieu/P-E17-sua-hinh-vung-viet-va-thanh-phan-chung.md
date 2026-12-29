@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi Chương đang mở, mọi màn dùng Picker và thẻ việc nền.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #1000, chủ dự án đồng ý 16:34: câu chữ menu ⋯, viền menu của Picker, ba nơi đặt thẻ việc nền.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1000 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1000 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B25](P-B25-editor-go-dinh-dang-dan-hoan-tac.md), [P-B39](P-B39-bo-chon-co-o-loc-nhom-va-chon-nhieu.md), [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md), [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -77,22 +77,22 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 
 ## Tiến độ
 
-- [ ] Ca đỏ cho các dòng Rõ
-- [ ] Sửa theo bảng
-- [ ] Ảnh, bảng đo, bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ cho các dòng Rõ
+- [x] Sửa theo bảng
+- [x] Ảnh, bảng đo, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Sáu dòng của sổ đúng theo sổ và bảng Đã chốt.
-- [ ] Gõ Telex, VNI ở đầu đoạn thụt: chữ và con trỏ đúng chỗ, dấu không nhảy. Chọn chữ qua hai đoạn, Tìm trong tài liệu, «Về đoạn đang viết»: vị trí đúng như trước.
-- [ ] Xuất Markdown và chép ra ngoài: nội dung giống hệt trước khi sửa.
-- [ ] Menu ⋯: mũi tên bỏ qua tiêu đề nhóm; trình đọc màn hình đọc tên và dòng phụ.
-- [ ] Các nơi khác dùng `MenuButton` không đổi (so ảnh ở catalog).
-- [ ] Thẻ việc nền: đang chạy, xong, lỗi, tên Truyện 200 ký tự; 390 px không đè thanh điều hướng.
-- [ ] Chương 3.000 đoạn: gõ không chậm hơn trước.
-- [ ] Bộ thử của P-B25, P-B39, P-B51, P-B74, P-B85 đạt.
+- [x] Sáu dòng của sổ đúng theo sổ và bảng Đã chốt.
+- [x] Gõ Telex, VNI ở đầu đoạn thụt: chữ và con trỏ đúng chỗ, dấu không nhảy. Chọn chữ qua hai đoạn, Tìm trong tài liệu, «Về đoạn đang viết»: vị trí đúng như trước.
+- [x] Xuất Markdown và chép ra ngoài: nội dung giống hệt trước khi sửa.
+- [x] Menu ⋯: mũi tên bỏ qua tiêu đề nhóm; trình đọc màn hình đọc tên và dòng phụ.
+- [x] Các nơi khác dùng `MenuButton` không đổi (so ảnh ở catalog).
+- [x] Thẻ việc nền: đang chạy, xong, lỗi, tên Truyện 200 ký tự; 390 px không đè thanh điều hướng.
+- [x] Chương 3.000 đoạn: gõ không chậm hơn trước.
+- [x] Bộ thử của P-B25, P-B39, P-B51, P-B74, P-B85 đạt.
 - [ ] Ảnh trước và sau ở 1.440 px của mỗi dòng trong bảng đặt ở thân PR, chủ đề Sáng; ba dòng Rõ nhất thêm chủ đề Tối. Không commit ảnh.
-- [ ] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
+- [x] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
 - [ ] `pnpm` (check, lint, format:check, build), Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** xem trên app Windows.
 
@@ -102,4 +102,30 @@ Cho tác giả chỉnh thụt dòng; tờ giấy, tab, tiêu đề Chương (P-B
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đã đọc 18/18**, thêm `Navbar.svelte`, phần kiểu của `App.svelte` và mô phỏng #1000.
+
+**Đã làm.** Sáu dòng của sổ theo bảng Đã chốt. `MenuButton` có biến thể `quiet`, chỉ nút ⋯ ở Soạn thảo dùng; `MenuItem` có `detail`. Thẻ việc nền bỏ dấu ×, chỉ còn nút «Đóng».
+
+| Dòng | Đo được sau khi sửa |
+|---|---|
+| 33 | Tên và thân 12,5 px, câu phụ 12 px; lỗi có «Đóng» phụ, «Đổi nơi lưu…» chính; tên 200 ký tự còn 2 dòng |
+| 35 | Thụt 1,4em, hai đoạn cách 8 px; tiêu đề thụt 0 |
+| 36 | Cách 14 px trên và dưới, `✦✦✦` giãn 0,6em, bù đầu 0,6em |
+| 37 | Nút, menu, ô lọc, ô trống đúng màu bảng ở sáu chủ đề, từ 3:1 với nền menu |
+| 38 | 34 × 30 px, viền 0, vùng bấm 32 px; dòng phụ từ 4,5:1 ở sáu chủ đề |
+| 39 | Một nút «Đóng»; ở 390 px thanh 0–56, thẻ 84–370 (trước: từ 30) |
+
+**Chỗ của thẻ.** Ba nơi dùng chung ba token `--job-*`, neo vào vùng trang bằng CSS anchor (Chromium 125 trở lên). Vì vậy thêm một dòng `anchor-name` ở `App.svelte`, ngoài Phạm vi sửa: thẻ theo đúng vùng trang dù thanh ở trái hay phải. Vỏ nay chỉ dựng thanh trái, nên ca thanh phải đổi thứ tự cột của vỏ ngay trong bộ thử.
+
+**Ca đỏ.** 16 ca mới đỏ trên mã cũ; ca gõ, chọn, chép ở đoạn thụt là hồi quy. Sửa ca cũ: `P-B25 R1 fits a pasted scene break` (2 ca) so 14 px thay 32 px.
+
+**Bộ kiểm.** fmt, clippy, DDL, hợp đồng, `check_*.py`, ba lệnh `pnpm`, build đạt; Node 480. Lõi 2.922 đạt, 3 ca `p_c13_round_*` đỏ vì chạy bằng root, đạt bằng tài khoản thường; adapter 349. Playwright 1.691 đạt, 2 ca P-B25 trên đạt sau khi sửa kỳ vọng, 8 ca `scrollbar` cần đường dẫn Chromium cài sẵn, chạy riêng đạt 8/8. Gõ ở Chương 3.000 đoạn: trung vị 3,4 ms, bằng mã cũ. Ảnh `MenuButton` ở catalog giống hệt từng điểm.
+
+**Chưa làm.** Ảnh trước và sau chưa có ở thân PR: GitHub không cho đính ảnh qua API, phiếu không cho commit ảnh.
+
+**Câu hỏi cho TL**
+
+- Thẻ lỗi khi xuất ở Soạn thảo vẫn chỉ có «Đóng»: thêm «Đổi nơi lưu…», «Thử lại» là đổi hành vi (Bất biến 1). Có cần phiếu riêng không?
+- Ca `keeps row height and readable labels` ở `picker.spec.js` đặt chủ đề trước khi app áp chủ đề đã lưu, nên có thể đang đo chủ đề mặc định. Chưa sửa vì ngoài phiếu.
+
+**Còn mở.** Ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-E17.md). Tiêu hao: 1 phiên.

@@ -6,7 +6,7 @@ import TimelinesSample from "./TimelinesSample.svelte";
 
 export default [
   {
-    id: "scene-panel",
+    id: "scene-panel-sample",
     place: "tool",
     titleKey: "scene_forms.panel.title",
     order: 30,

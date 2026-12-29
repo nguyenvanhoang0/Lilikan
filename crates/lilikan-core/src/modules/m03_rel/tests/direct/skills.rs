@@ -333,6 +333,38 @@ fn one_row_per_moment_and_scene_wins() {
     });
 }
 
+// Nghiệm thu P-C33 dòng 31 (P-M55): cây dùng chung cho mọi nhánh của Truyện, nhưng việc học là
+// của từng nhánh.
+#[test]
+fn ignores_records_of_another_context() {
+    run(&Fixture::new(), |c| {
+        let branch = Uuid::new_v4();
+        create_object(c.tx, branch, "context", Some(c.f.scope), 1)?;
+        c.tx.execute(
+            "INSERT INTO contexts VALUES(?,?,?,'branch','Tuyến khác',1)",
+            params![
+                branch.as_bytes(),
+                c.f.scope.as_bytes(),
+                c.f.context.as_bytes()
+            ],
+        )?;
+        c.skills.record_skill(
+            OpId::new(),
+            branch,
+            c.tree,
+            SWORD,
+            c.hanh(),
+            Bound::Unknown,
+            false,
+        )?;
+        assert_eq!(c.at(SWORD, c.chapter(5)), (NotLearned, None));
+        // Điều kiện học ở nhánh khác cũng không tính là đã có.
+        let qi = c.learn(QI, c.chapter(4))?;
+        assert_eq!(qi.missing.unwrap().node_ids, [SWORD]);
+        Ok(())
+    });
+}
+
 // Nghiệm thu P-M55 ca 7, 21.
 #[test]
 fn removes_only_unused_skills() {
@@ -709,6 +741,25 @@ fn merge_moves_learned_rows() {
         c.tx.execute_batch("ROLLBACK TO changed; RELEASE changed")?;
         hook.undo(c.tx, &op, &log)?;
         assert_eq!(c.stored(), before);
+        Ok(())
+    });
+}
+
+// Nghiệm thu P-C33 dòng 32 (P-M55 ca 18): hàng còn đó nhưng đã khác ảnh sau gộp. Ca trên xóa
+// hẳn hàng, nên chưa chạm phép so ảnh.
+#[test]
+fn undo_merge_refuses_a_learned_row_changed_later() {
+    run(&Fixture::new(), |c| {
+        let op = merge_request(c.f);
+        let id = c.write(op.source, LIGHT, c.chapter(3), false)?.learn_id;
+        let wiki = Beasts(&c.f.wiki);
+        let hook = RelationMerge(&wiki);
+        let log = hook.merge(c.tx, &op)?.log;
+        c.tx.execute(
+            "UPDATE rel_skill_learned SET from_chapter_id=? WHERE learn_id=?",
+            params![c.f.chapters[4].as_bytes(), id.as_bytes()],
+        )?;
+        c.rejects("conflict.state", || hook.undo(c.tx, &op, &log));
         Ok(())
     });
 }

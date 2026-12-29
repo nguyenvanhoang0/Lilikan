@@ -359,7 +359,8 @@ for (const result of [error("vault.not_found", false), opened(false)]) {
       await expect(
         page.getByRole("heading", { name: "Thư viện", exact: true }),
       ).toBeVisible();
-      expect(await page.evaluate(() => window.resumeReads)).toBe(1);
+      // Một lượt lúc khởi động, một lượt của thẻ Viết tiếp ở Thư viện (P-E26).
+      await expect.poll(() => page.evaluate(() => window.resumeReads)).toBe(2);
     }
   });
 }
@@ -589,7 +590,9 @@ test("B36 4c owns the open attempt while the picker is pending", async ({
   expect(requests).toHaveLength(2);
   expect(requests[1].vault_folder).toBe(other);
   expect(requests[1].op_id).not.toBe(requests[0].op_id);
-  expect(await page.evaluate(() => window.resumeReads)).toBe(0);
+  // Chỉ thẻ Viết tiếp đọc điểm (P-E26): đổi kho thì ở lại Thư viện, không tự vào Soạn thảo.
+  await expect.poll(() => page.evaluate(() => window.resumeReads)).toBe(1);
+  await expect(libraryHeading(page)).toBeVisible();
 });
 
 for (const [result, heading] of [

@@ -15,6 +15,7 @@
     type Group,
     type SettingEntry,
     type SoftwareLicense,
+    type StatusItem,
   } from "./settings";
   import type { Bindings } from "./shortcuts";
   import ShortcutsGroup from "./ShortcutsGroup.svelte";
@@ -24,6 +25,7 @@
     query?: string;
     backLabel?: string;
     visibleRows?: readonly string[];
+    statusItems?: readonly StatusItem[];
     state: ViewState;
     initialQuery: string;
     appearance: AppearanceValues;
@@ -40,6 +42,7 @@
   let {
     group = $bindable<Group>("look"),
     visibleRows,
+    statusItems,
     backLabel,
     state: situation,
     initialQuery,
@@ -203,6 +206,7 @@
         {#if group === "look"}
           <AppearanceGroup
             {visibleRows}
+            {statusItems}
             values={appearance}
             disabled={locked}
             onchange={onappearance}

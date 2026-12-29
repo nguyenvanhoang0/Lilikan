@@ -3,7 +3,7 @@
 
 use lilikan_core::{
     common::{error::AppError, id::*},
-    contracts::timeline::v1::*,
+    contracts::{calendar::v1 as calendar, timeline::v1::*},
     foundation::{
         n1_vault::storage::{DbFile, Vault},
         n2_library::*,
@@ -548,4 +548,74 @@ fn random_actions_match_a_full_recount() {
         );
     }
     assert!(done.iter().all(|n| *n > 5), "{done:?}");
+}
+
+// Nghiệm thu P-M98: ca ở Mục tiêu trên kho thật có Timeline.
+#[test]
+fn calendar_contract_answers_the_goal_with_the_real_timeline() {
+    use calendar::CalendarProvider;
+    let reader = CalendarReader {
+        timeline: &TimelineReadProvider,
+    };
+    let c = Case::new(3);
+    switch(&c.v, c.story, "tl.cal", true);
+    c.set(c.scenes[0], 100, None);
+    c.set(c.scenes[1], 160, None);
+    c.set(c.scenes[2], 300, Some(360));
+    c.run(|tx| {
+        let lunar = create_calendar(tx, c.story.0, "amduong", "Âm", 0., 3).unwrap();
+        let flood = create_event(tx, OpId::new(), c.ctx, "Lũ về", None, 6).unwrap();
+        let time = EventTime {
+            start: Mark::World(120.),
+            end: None,
+        };
+        set_event_time(tx, c.ctx, flood, Some(time), 7).unwrap();
+        let lines = reader
+            .lines(tx, calendar::LinesRequest { context_id: c.ctx })
+            .unwrap();
+        assert_eq!(lines.len(), 1);
+        let request = calendar::SceneTimesRequest {
+            context_id: c.ctx,
+            scene_ids: c.scenes.clone(),
+        };
+        let times: Vec<_> = reader
+            .scene_times(tx, request)
+            .unwrap()
+            .into_iter()
+            .map(|t| {
+                (
+                    t.line_id,
+                    t.start_world_min,
+                    t.end_world_min,
+                    t.end_inferred,
+                )
+            })
+            .collect();
+        let line = Some(lines[0].id);
+        assert_eq!(
+            times,
+            [
+                (line, Some(100.), Some(160.), true),
+                (line, Some(160.), Some(300.), true),
+                (line, Some(300.), Some(360.), false),
+            ]
+        );
+        let request = calendar::EventsInRangeRequest {
+            context_id: c.ctx,
+            line_id: lines[0].id,
+            from_world_min: Some(100.),
+            to_world_min: Some(160.),
+        };
+        let events = reader.events_in_range(tx, request).unwrap();
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].event_id, flood);
+        let request = calendar::FormatRequest {
+            calendar_id: lunar,
+            world_min: 1_192_385.,
+        };
+        assert_eq!(
+            reader.format(tx, request).unwrap().text,
+            "ngày 3 tháng Tư nhuận năm Bính Dần · Nhâm Tý · 01:05"
+        );
+    });
 }
