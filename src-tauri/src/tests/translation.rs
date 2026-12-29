@@ -309,3 +309,163 @@ fn lists_the_original_revision_while_disabled() {
     assert_eq!(source["source_binding_id"], json!(id));
     assert_eq!(source["reference"], p.request()["source"]);
 }
+
+// ---------- P-B50: tạo bản dịch, danh sách và lượt rà qua IPC ----------
+
+impl Pair {
+    fn creation(&self) -> Value {
+        json!({"op_id":op(),"context_id":self.context,"source_doc_id":self.vi,"source_revision_id":self.revision,"language_tag":"en","title":"Mùa gió chướng"})
+    }
+    fn translations(&self) -> Value {
+        self.app.call(
+            "tr_translation_list",
+            json!({"context_id":self.context,"source_doc_id":self.vi}),
+        )["translations"]
+            .clone()
+    }
+    fn review(&self, made: &Value, row: &Value) -> Value {
+        json!({"op_id":op(),"context_id":self.context,"translated_doc_id":made["doc_id"],"translated_version_id":made["version_id"],"source_revision_id":self.revision,"translated_revision_id":row["revision_id"]})
+    }
+    fn code(&self, command: &str, req: Value) -> Value {
+        self.app.invoke(command, req).unwrap_err()["code"].clone()
+    }
+}
+
+#[test]
+fn creates_reviews_and_undoes_a_translation() {
+    // Nghiệm thu P-B50 ca 1, 4, 6, 11: năm lệnh ở đường thành công và lỗi trạng thái của lõi.
+    let root = tempfile::tempdir().unwrap();
+    let p = Pair::new(root.path());
+    let req = p.creation();
+    let made = p.app.call("tr_translation_create", req.clone());
+    assert_eq!(made["doc_id"], req["op_id"]);
+    assert_eq!(p.app.call("tr_translation_create", req.clone()), made);
+    let rows = p.translations();
+    assert_eq!(rows.as_array().unwrap().len(), 1);
+    assert_eq!(rows[0]["doc_id"], made["doc_id"]);
+    assert_eq!(rows[0]["source"]["status"], "current");
+    assert_eq!(rows[0]["source"]["review"], Value::Null);
+    let drafts = p.app.call("tr_draft_list", json!({"context_id":p.context}))["drafts"].clone();
+    let ids: Vec<&Value> = drafts
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| &d["doc_id"])
+        .collect();
+    // Bản dịch vừa tạo đã có nguồn; `en` có hai phiên bản chưa gắn.
+    assert_eq!(ids, [&json!(p.en)]);
+
+    let first = p.review(&made, &rows[0]);
+    let review = p.app.call("tr_review_record", first.clone());
+    assert_eq!(review["review_id"], first["op_id"]);
+    assert_eq!(p.app.call("tr_review_record", first), review);
+    let reviewed = &p.translations()[0]["source"];
+    assert_eq!(reviewed["review"]["review_id"], review["review_id"]);
+    assert_eq!(reviewed["reference"], rows[0]["source"]["reference"]);
+
+    let second = p.app.call("tr_review_record", p.review(&made, &rows[0]));
+    assert_eq!(
+        p.code("tr_review_undo", json!({"review_id":review["review_id"]})),
+        "conflict.state"
+    );
+    assert_eq!(
+        p.app
+            .call("tr_review_undo", json!({"review_id":second["review_id"]})),
+        second
+    );
+    assert_eq!(
+        p.translations()[0]["source"]["review"]["review_id"],
+        review["review_id"]
+    );
+}
+
+#[test]
+fn translation_errors_keep_the_core_code() {
+    // Nghiệm thu P-B50 ca 3, 14, 16 và mốc cũ: mã lỗi của lõi đi nguyên qua IPC.
+    let root = tempfile::tempdir().unwrap();
+    let p = Pair::new(root.path());
+    let mut same = p.creation();
+    same["language_tag"] = json!("vi-VN");
+    let error = p.app.invoke("tr_translation_create", same).unwrap_err();
+    assert_eq!(error["code"], "input.invalid", "{error}");
+    assert_eq!(error["fields"][0]["field"], "language_tag");
+    let mut unbound = p.creation();
+    unbound["source_revision_id"] = json!(op());
+    assert_eq!(p.code("tr_translation_create", unbound), "input.invalid");
+    assert_eq!(p.translations(), json!([]));
+
+    let made = p.app.call("tr_translation_create", p.creation());
+    let row = p.translations()[0].clone();
+    let review = p.review(&made, &row);
+    second(
+        &p.vault,
+        p.context,
+        serde_json::from_value(made["doc_id"].clone()).unwrap(),
+    );
+    p.app.call("ed_doc_open",json!({"context_id":p.context,"doc_id":p.vi,"pane_id":PANE_ID,"is_main_pane":true,"workspace_key":null}));
+    p.app.call("ed_doc_save",json!({"op_id":op(),"context_id":p.context,"doc_id":p.vi,"pane_id":PANE_ID,"expected_rev":p.revision,"save_kind":"session_end","content":text_content("Bản mới")}));
+    assert_eq!(p.code("tr_review_record", review.clone()), "conflict.stale");
+    assert_eq!(
+        p.code("tr_review_undo", json!({"review_id":op()})),
+        "notfound.object"
+    );
+    for (command, req) in [
+        (
+            "tr_translation_list",
+            json!({"context_id":p.context,"source_doc_id":op()}),
+        ),
+        ("tr_draft_list", json!({"context_id":op()})),
+    ] {
+        assert_eq!(p.code(command, req), "notfound.object", "{command}");
+    }
+
+    p.level(ModuleLevel::Off);
+    let mut late = review;
+    late["op_id"] = json!(op());
+    assert_eq!(p.code("tr_translation_create", p.creation()), "module.off");
+    assert_eq!(p.code("tr_review_record", late), "module.off");
+    // Danh sách vẫn đọc được khi tắt.
+    assert_eq!(
+        p.app.call("tr_draft_list", json!({"context_id":p.context}))["drafts"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+}
+
+#[test]
+fn undoing_a_review_is_refused_while_the_pair_is_off() {
+    // Nghiệm thu P-B50 ca 16: lệnh ghi thứ tư.
+    let root = tempfile::tempdir().unwrap();
+    let p = Pair::new(root.path());
+    let made = p.app.call("tr_translation_create", p.creation());
+    let review = p
+        .app
+        .call("tr_review_record", p.review(&made, &p.translations()[0]));
+    p.level(ModuleLevel::Off);
+    assert_eq!(p.code("tr_review_undo", review), "module.off");
+    assert!(p.translations()[0]["source"]["review"].is_object());
+}
+
+#[test]
+fn remembers_created_linked_and_reviewed_docs_for_the_automatic_backup() {
+    // Nghiệm thu P-B50, mục Hợp đồng: rời Soạn thảo sau khi tạo, gắn hoặc rà thì có lượt sao lưu tự động.
+    let root = tempfile::tempdir().unwrap();
+    let p = Pair::new(root.path());
+    let session = p.app._app.state::<AppState>().session().unwrap();
+    let pending = || session.automatic.pending_targets();
+    let target = |doc: &Value| lilikan_core::foundation::n3_editor::DocTarget {
+        context_id: p.context,
+        doc_id: serde_json::from_value(doc.clone()).unwrap(),
+    };
+    assert!(pending().is_empty());
+    p.app.call("tr_source_set", p.request());
+    assert_eq!(pending(), [target(&json!(p.en))]);
+    let made = p.app.call("tr_translation_create", p.creation());
+    assert_eq!(pending().last(), Some(&target(&made["doc_id"])));
+    session.automatic.forget_targets();
+    p.app
+        .call("tr_review_record", p.review(&made, &p.translations()[0]));
+    assert_eq!(pending(), [target(&made["doc_id"])]);
+}

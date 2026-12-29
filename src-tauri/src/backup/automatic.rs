@@ -108,6 +108,17 @@ impl AutomaticBackup {
         lock(&self.0.progress).waiting.clear();
     }
 
+    /// Doc đã nhớ cho lượt sao lưu lúc rời Studio.
+    #[cfg(test)]
+    pub(crate) fn pending_targets(&self) -> Vec<DocTarget> {
+        lock(&self.0.progress).written.clone()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn forget_targets(&self) {
+        lock(&self.0.progress).written.clear();
+    }
+
     /// Luồng nền đã dừng. Có thể còn phạm vi chờ thư mục kho hoặc nơi lưu trở lại.
     #[cfg(test)]
     pub(crate) fn is_idle(&self) -> bool {

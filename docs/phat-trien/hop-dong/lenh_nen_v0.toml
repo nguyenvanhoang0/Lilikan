@@ -69,6 +69,9 @@ tr_source_set = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc đổi ngu�
 tr_source_list = { loai = "query", buoc = 7, mo_ta = "Danh sách phiên bản của một Doc dịch kèm nguồn hiện hành và trạng thái current, needs_review, source_missing qua list_sources (P-M25; dùng: P-B45, TL 19/12)" }
 tr_review_record = { loai = "mutation", buoc = 7, mo_ta = "Ghi một lượt rà bản dịch với mốc của bản gốc và bản dịch qua record_review (P-M74); op_id là ID lượt rà (dùng: phiếu nối Đối chiếu bản dịch, dự kiến; TL 25/12)" }
 tr_review_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác lượt rà mới nhất qua undo_review (dùng: phiếu nối Đối chiếu bản dịch, dự kiến; TL 25/12)" }
+tr_translation_list = { loai = "query", buoc = 7, mo_ta = "Bản dịch của một Doc gốc qua list_translations: mỗi Doc dịch một dòng ở phiên bản đang viết, kèm nguồn, trạng thái và giờ lưu của mốc nguồn đang so; bỏ Doc ở Lưu trữ (dùng: P-B50)" }
+tr_draft_list = { loai = "query", buoc = 7, mo_ta = "Bản thảo của ngữ cảnh, ở mọi Quyển, mà phiên bản đang viết chưa có nguồn hiệu lực, qua list_unlinked_drafts; sửa gần nhất trước (dùng: P-B50)" }
+tr_translation_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo Doc dịch cùng Quyển với bản gốc và gắn nguồn trong một giao dịch qua create_translation; op_id là doc_id, gửi lại trả kết quả cũ dù nguồn nay đã đổi (dùng: P-B50)" }
 idea_create = { loai = "mutation", buoc = 7, mo_ta = "Ghi nhanh ý tưởng qua create_idea (P-M16); op_id là ID ý mới, gửi lại trả cùng ID (dùng: B41, TL 20/12)" }
 idea_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tiêu đề, nội dung ý qua edit_idea theo expected_rev, expected_title; trả revision_id mới, revision cũ trả conflict.stale (dùng: B41, TL 20/12, sửa 21/12)" }
 idea_get = { loai = "query", buoc = 7, mo_ta = "Một ý: read_idea kèm thẻ (tags_for_idea) và tóm tắt lượt dùng (summarize_idea_uses) (dùng: B41, TL 20/12)" }

@@ -113,7 +113,7 @@ Hai lệnh `tr_review_record`, `tr_review_undo` đã có trong danh mục, gọi
 ## Tiến độ
 
 - [ ] Kế hoạch: bất biến → ca đỏ
-- [ ] Ba ca dùng, năm lệnh, bộ thử lõi và adapter
+- [x] Ba ca dùng, năm lệnh, bộ thử lõi và adapter
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Nối menu, khung, hộp, trạng thái
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
@@ -132,4 +132,28 @@ Thuật ngữ bản dịch (A28) và gói ngữ cảnh của [P-M30](P-M30-doi-c
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** đang làm, dừng ở mốc 150k token (phien-code.md §3). Phần Rust xong; **chưa viết dòng nào ở `app/`** ngoài tệp sinh. Đã đọc 16/16.
+
+**Đã có**
+
+- N4 `first_lines(conn, revision_ids)`: một câu SQL, dùng chung phép kiểm băm, giải nén với `read_content`.
+- `m10_tr`: `create_translation` (`create.rs`), `list_translations`, `list_unlinked_drafts` (`comparison.rs`); `bind_source` là phần ghi tách từ `set_source`.
+- Adapter: năm lệnh; tạo, gắn, rà gọi `note_saved`. Kiểu và lệnh TS đã sinh.
+- Bộ thử: `m10_tr/tests/create.rs` (8 ca), `src-tauri/src/tests/translation.rs` (4 ca mới). Ca 2, 3, 4, 14 đỏ trên bản thử ghép `ed_doc_create` với `set_source`.
+
+**Còn lại** (ca 1, 5–13, 15–19, 21 ở giao diện; ca 6, 8 phải đỏ trước)
+
+- `WritingCommands`, `TAURI_COMMANDS` (`bridge/commands.ts`) và cầu mẫu `sample-commands.ts`: thêm bảy lệnh `tr_*`.
+- `StudioPage.svelte`: lệnh ở `docMenuItems`/`handleDocMenu`, chỉ hiện khi `lang.pair` bật. `StudioTabs` chưa có chỗ cho dòng trạng thái ở đầu khung; `body`, `foot` là hai snippet sẵn có.
+- Ca 18: `handover.close(closeFrame…)` khung cũ, đạt mới `handover.request` với `openFrame`. Bản vừa tạo: `openFrame` rồi `takeEdit` trong cùng một `SpaceChange`. Ca 12: `DocPaneApi.savedBody()` lưu xong trả mốc.
+- `model.ts`: `reviewed` lấy từ `source.review`; bốn câu của hộp rà.
+
+**Lưu ý:** `tr_draft_list` trả cả bản gốc khi bản gốc là Bản thảo; giao diện phải bỏ nó. `tr_review_record` có thêm `translated_doc_id` để `note_saved` biết Doc. `first_text` ở N4 chép từ N2 vì phiếu không cho sửa N2.
+
+**Câu hỏi cho TL:** cho N2 `lib_draft_list` dùng `first_lines` ở phiếu sau để bỏ bản chép không?
+
+**Máy phiên này:** không tải được Chromium của Playwright (mạng chặn `cdn.playwright.dev`), nên Playwright chưa chạy; có sẵn `/opt/pw-browsers/chromium`.
+
+**Chạm** #1156 ở `src-tauri/src/translation.rs`: bên gộp sau lấy main.
+
+**Tiêu hao:** một phiên; % hạn mức không đo được; ngữ cảnh khoảng 150k.
