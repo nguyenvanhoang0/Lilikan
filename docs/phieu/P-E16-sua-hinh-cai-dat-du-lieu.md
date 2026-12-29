@@ -115,17 +115,19 @@ Ghi lý do lỗi vào kho hay Rust; đổi luồng dựng lại, nối lại; th
 | 32 | Nền `#E9EEE9`; hình trụ; «Trở lại» viền và nền trong suốt, có mũi tên |
 | 34 | «Chưa chọn thư mục» trong ô viền `#77857D`; «Dựng lại» khóa |
 | Tiêu đề | 40 px, phông giao diện, ở Dữ liệu và các nhóm khác |
-| 360 px | Cột chữ 204 px; ba lỗi ở Nghiệm thu 4 dòng; không cuộn ngang |
+| 360 px | Cột chữ 212 px (vòng 1: 204 px); ba lỗi ở Nghiệm thu nhiều nhất 4 dòng, kể cả với phông rộng DejaVu Sans; không cuộn ngang |
 
 - **Kiểm** Ca mới đỏ trên mã cũ rồi xanh. Lệnh và kết quả ở PR #1052.
+- **Sửa sau duyệt vòng 1** B1: lề ngang của thẻ dưới 540 px còn 8 px; ca đếm dòng theo tâm chữ, thử ba phông và sáu vị trí thẻ; trước khi sửa CSS, ca `target_lost` đỏ 5 dòng với DejaVu Sans. B2: giới hạn cắt tính từ bề rộng đo được, ba mức, hai phông. N3: thêm hai ca (lượt sao lưu đầu chọn nơi lưu rồi lỗi; đóng hộp chọn nơi lưu).
 - **Ca cũ đổi** Ba phép so ký tự «…», «!», «✓» ở `backup-settings.spec.js`.
 - **Ngoài phạm vi ghi** Từ #955, cột trái và «Trở lại» mà tác giả thấy nằm ở `SettingsGeneral.svelte`, nên dòng 32 sửa ở đó (nền, biểu tượng, nút), không chỉ kiểu tiêu đề. Cột trái cũ trong `SettingsPage.svelte` không còn được app dựng; chỉ đổi nền và biểu tượng.
 - **Chỗ lệch bản sao** Dấu lớn 34 px dùng hình thay ký tự (theo Đã chốt). Dưới 540 px tên, lý do và câu về gói nối liền để đủ bốn dòng. Khung cửa sổ nay chỉ ghi «Cài đặt · Dữ liệu», vì #955 bỏ đoạn cuối. [Nợ hình](../phat-trien/no-hinh/P-E16.md).
-- **Còn mở** Ảnh trước và sau đã chụp nhưng chưa đặt vào thân PR: phiên này chỉ có REST, không tải ảnh lên được. Người kiểm xem trên Windows.
-- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+- **Còn mở** Ô «Tiêu đề khung»: dấu cách đã đúng, nhưng đoạn «Kho và sao lưu» không còn (câu hỏi 3). Ảnh trước và sau đã chụp nhưng chưa đặt vào thân PR: phiên này chỉ có REST, không tải ảnh lên được. Người kiểm xem trên Windows.
+- **Tiêu hao** 2 phiên; không có số đo hạn mức.
 
 **Câu hỏi cho TL**
 
 1. Câu dài nhất trong danh mục (nơi lưu bị OneDrive, Dropbox đồng bộ, 115 ký tự) cần 6 dòng ở 360 px. Đã hiểu «câu dài nhất» là trong ba lỗi của Nghiệm thu. Có cần rút ngắn câu này không?
 2. Chữ ở cột trái và nhóm của `SettingsGeneral.svelte` đang rơi về phông có chân, vì khung không đặt phông. Lỗi có từ trước; chỉ sửa tiêu đề nhóm và «Trở lại». Mở phiếu riêng?
 3. Khung cửa sổ có cần thêm lại đoạn «Kho và sao lưu» không? Việc này ở `App.svelte`, ngoài phạm vi.
+4. Duyệt vòng 1, N2 (đọc mã, chưa chạy trên kho thật): lượt sao lưu tay lỗi có thể đọc lại thành `pending` sau khi rời rồi mở lại màn, nên lý do mất. Sửa ở Rust, ngoài phạm vi. Mở phiếu riêng?

@@ -1025,6 +1025,52 @@ test.describe("P-E16", () => {
     await expect(strip(page)).not.toContainText("ổ đích đầy");
   });
 
+  test("the first backup keeps its reason once the picked destination is saved", async ({
+    page,
+  }) => {
+    // Chưa có nơi lưu: hộp chọn mở ngay trong lượt sao lưu, rồi việc lỗi sau khi đã vào hàng.
+    await page.addInitScript(() =>
+      sessionStorage.setItem(
+        "lilikan.backup-sample",
+        JSON.stringify({
+          "backup.destination": "",
+          "journal.in_backup": true,
+        }),
+      ),
+    );
+    await settings(page, "?backup-picker=local-other&backup-failure=1");
+    await expect(page.locator("[data-backup-destination]")).toHaveText(
+      "Hỏi khi sao lưu",
+    );
+    await button(row(page, "Những lá thư gửi từ"), "Sao lưu ngay").click();
+    await expect(job(page).getByRole("alert")).toBeVisible();
+    await dismiss(page);
+    await expect(page.locator("[data-backup-destination]")).toHaveText(
+      "E:\\Sao lưu",
+    );
+    await expect(card(page)).toContainText(
+      "Một chương trình khác đang giữ tệp",
+    );
+  });
+
+  test("closing the folder picker brings the reason back", async ({ page }) => {
+    const ipc = await settings(
+      page,
+      "?sample=empty&backup-generations=0&backup-picker=cancel",
+    );
+    await failBackup(page, ipc, 1, "Toàn Thư viện", "io.disk_full");
+    await dismiss(page);
+    await expect(card(page)).toContainText(FULL);
+    await button(card(page), "Thử lại").click();
+    await expect
+      .poll(async () => (await requests(ipc, "vaultBackupNow")).length)
+      .toBe(2);
+    await expect(button(card(page), "Thử lại")).toBeEnabled();
+    await expect(job(page)).toHaveCount(0);
+    await expect(card(page)).toContainText(FULL);
+    await expect(strip(page)).toContainText("Sao lưu lỗi · ổ đích đầy");
+  });
+
   test("the reason is announced once and not again when the page redraws", async ({
     page,
   }) => {
@@ -1275,35 +1321,58 @@ test.describe("P-E16", () => {
       await failBackup(page, ipc, 1, "Mùa gió chướng", code, reasonKey);
       await dismiss(page);
       await expect(card(page)).toContainText(reason);
-      const seen = await card(page).evaluate((element) => {
-        const summary = element.querySelector(".summary");
-        const range = document.createRange();
-        range.selectNodeContents(summary);
-        const lines = new Set(
-          Array.from(range.getClientRects(), ({ bottom }) =>
-            Math.round(bottom / 6),
-          ),
-        );
-        const box = summary.getBoundingClientRect();
-        const mark = element
-          .querySelector("[aria-hidden]")
-          .getBoundingClientRect();
-        const retry = element.querySelector("button").getBoundingClientRect();
-        return {
-          lines: lines.size,
-          width: box.width,
-          besideMark: mark.right <= box.left && mark.bottom > box.top,
-          buttonsBelow: retry.top >= box.bottom,
-          pageWidth: document.documentElement.scrollWidth,
-        };
-      });
-      expect(seen.width).toBeGreaterThanOrEqual(200);
-      expect(seen.lines).toBeLessThanOrEqual(4);
-      expect(seen).toMatchObject({
-        besideMark: true,
-        buttonsBelow: true,
-        pageWidth: 360,
-      });
+      // Phông rộng nhất và hẹp nhất trên máy chạy thử; máy không có thì trình duyệt dùng phông dự phòng.
+      for (const font of ["", "DejaVu Sans", "Carlito"]) {
+        const seen = await card(page).evaluate((element, family) => {
+          const root = document.documentElement.style;
+          if (family) root.setProperty("--font-ui", `"${family}", sans-serif`);
+          else root.removeProperty("--font-ui");
+          const summary = element.querySelector(".summary");
+          // Đếm theo tâm chữ: trong một dòng, đáy của chữ 14 px và 12,5 px lệch nhau tới 1 px.
+          const countLines = () => {
+            const range = document.createRange();
+            range.selectNodeContents(summary);
+            const half = parseFloat(getComputedStyle(summary).lineHeight) / 2;
+            const centres = [];
+            for (const { top, bottom, width } of range.getClientRects()) {
+              const centre = (top + bottom) / 2;
+              if (
+                width > 0 &&
+                !centres.some((known) => Math.abs(known - centre) < half)
+              )
+                centres.push(centre);
+            }
+            return centres.length;
+          };
+          // Dời thẻ từng px: số dòng không được đổi theo vị trí thẻ trên trang.
+          const lines = [0, 1, 2, 3, 4, 5].map((offset) => {
+            element.style.marginBlockStart = `${offset}px`;
+            return countLines();
+          });
+          element.style.removeProperty("margin-block-start");
+          const box = summary.getBoundingClientRect();
+          const mark = element
+            .querySelector("[aria-hidden]")
+            .getBoundingClientRect();
+          const retry = element.querySelector("button").getBoundingClientRect();
+          return {
+            lines,
+            width: box.width,
+            besideMark: mark.right <= box.left && mark.bottom > box.top,
+            buttonsBelow: retry.top >= box.bottom,
+            pageWidth: document.documentElement.scrollWidth,
+          };
+        }, font);
+        expect(seen.width, font).toBeGreaterThanOrEqual(200);
+        expect(new Set(seen.lines).size, font).toBe(1);
+        expect(seen.lines[0], font).toBeGreaterThan(1);
+        expect(seen.lines[0], font).toBeLessThanOrEqual(4);
+        expect(seen, font).toMatchObject({
+          besideMark: true,
+          buttonsBelow: true,
+          pageWidth: 360,
+        });
+      }
     });
   }
 });

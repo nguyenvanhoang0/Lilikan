@@ -286,14 +286,32 @@ test("P-E16 the title keeps its last separator when the lead is cut", async ({
         cut: lead.scrollWidth > lead.clientWidth,
       };
     });
-  const wide = await measure();
-  expect(wide.cut).toBe(false);
-  expect(wide.after).toBeGreaterThanOrEqual(wide.space - 0.5);
-  await title.evaluate((element) => {
-    element.style.maxInlineSize = "90px";
-  });
-  const narrow = await measure();
-  expect(narrow.cut).toBe(true);
-  expect(narrow.before).toBeGreaterThanOrEqual(narrow.space - 0.5);
-  expect(narrow.after).toBeGreaterThanOrEqual(narrow.space - 0.5);
+  // Phông mặc định của máy, rồi một phông hẹp: giới hạn tính từ bề rộng đo được, không ghi số px.
+  for (const font of ["", "Carlito"]) {
+    await title.evaluate((element, family) => {
+      element.style.removeProperty("max-inline-size");
+      if (family)
+        document.documentElement.style.setProperty(
+          "--font-ui",
+          `"${family}", sans-serif`,
+        );
+    }, font);
+    const wide = await measure();
+    expect(wide.cut, font).toBe(false);
+    expect(wide.after, font).toBeGreaterThanOrEqual(wide.space - 0.5);
+    for (const part of [0.25, 0.5, 0.75]) {
+      // Bỏ một phần bề rộng của phần đầu, nên phần đầu luôn bị cắt.
+      await title.evaluate((element, cut) => {
+        element.style.removeProperty("max-inline-size");
+        const lead = element.querySelector(".lead").getBoundingClientRect();
+        const full = element.getBoundingClientRect();
+        element.style.maxInlineSize = `${full.width - lead.width * cut}px`;
+      }, part);
+      const narrow = await measure();
+      const name = `${font} ${part}`;
+      expect(narrow.cut, name).toBe(true);
+      expect(narrow.before, name).toBeGreaterThanOrEqual(narrow.space - 0.5);
+      expect(narrow.after, name).toBeGreaterThanOrEqual(narrow.space - 0.5);
+    }
+  }
 });

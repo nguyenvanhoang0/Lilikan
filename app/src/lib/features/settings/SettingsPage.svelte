@@ -1343,7 +1343,7 @@
     /* Lý do và câu về gói nối liền để thẻ không cao thêm. */
     .backup-card {
       gap: var(--space-2);
-      padding: var(--space-3);
+      padding: var(--space-3) var(--space-2);
     }
     .backup-card .controls {
       flex-basis: 100%;
