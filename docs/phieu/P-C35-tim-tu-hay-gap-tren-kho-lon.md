@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm trong Truyện, ô tìm ở trang Ý tưởng, [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
-- **Bản sửa của** Không có. Từ số đo của [P-C28](P-C28-bo-do-kho-lon.md); [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 3 (TL 29/12).
+- **Bản sửa của** Không có. Từ số đo của [P-C28](P-C28-bo-do-kho-lon.md); [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 3 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2.
 
 - **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1269 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-G02](P-G02-tim-y-bang-vai-tu-roi.md)
+- **Cần có trước** — ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-G02](P-G02-tim-y-bang-vai-tu-roi.md), [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md)
 
 ## Mục lục đọc
 
@@ -55,7 +55,7 @@
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch**, kèm số đo tách **trong** bước đối chiếu. Mô phỏng đã đo: chậm vì đối chiếu từng đoạn (8,6 giây), xếp hạng chỉ khoảng 0,25 giây. Cách làm: xét từng **Doc** một lần trước, rồi mới duyệt đoạn; dừng khi đủ `limit`. Bộ lọc hẹp (Quyển, loại Doc, thân ý) thì lập danh sách Doc hợp lệ rồi lọc **trong** câu truy vấn: mô phỏng đo 47–72 ms thay cho 213–220 ms. Không đổi thứ tự kết quả, không đếm ở nền.
-- Ô tìm Ý tưởng nay gọi với `limit` lớn nhất rồi mới lọc ra ý: thêm ở N5 một trường lọc nhận nguồn Ý tưởng **cộng** danh sách Doc là thân ý trong phạm vi. Không dùng `source_parts` một mình: thân ý nằm chung nguồn `n3` với bản văn, lọc theo nguồn thì mất kết quả. [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) cùng sửa: chỉ một kiểu lọc gồm nguồn và danh sách Doc, bên gộp trước đặt kiểu, bên sau dùng lại.
+- Ô tìm Ý tưởng nay gọi với `limit` lớn nhất rồi mới lọc ra ý: thêm ở N5 một trường lọc nhận nguồn Ý tưởng **cộng** danh sách Doc là thân ý trong phạm vi. Danh sách Doc gồm cả thân của ý Dùng chung mà Truyện đang dùng. Không dùng `source_parts` một mình: thân ý nằm chung nguồn `n3` với bản văn, lọc theo nguồn thì mất kết quả. [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) cùng sửa: chỉ một kiểu lọc gồm nguồn và danh sách Doc, bên gộp trước đặt kiểu, bên sau dùng lại.
 - Mức trần 1.000 đoạn, đếm theo Doc, là tham số mới `tim_tran_dem = 1000`, nhóm `[hieu_nang]` của `tham_so_mac_dinh.toml`. Chạm trần thì chỉ ghi «Bản thảo · hơn 1.000 đoạn (trong N Chương của phạm vi)», bỏ số Chương và số nháp khớp. Chủ dự án đồng ý câu này 29/12 22:00. Dưới trần thì câu như nay.
 
 ## Miền hỗ trợ

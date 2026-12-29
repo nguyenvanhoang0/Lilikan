@@ -1,0 +1,80 @@
+# P-F26 · Timeline: cảnh đã viết nằm dưới Chương của nó, bấm Chương hay cảnh thì mở đúng chỗ
+
+- **Tạo lúc** 2026-12-30 01:55 (UTC+07:00)
+- **Ảnh hưởng đến** Timeline của Truyện.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-56 (đỏ), MD-60.
+
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md); **Mở khóa** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md)
+
+## Mục lục đọc
+
+**6 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F26`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m04_tl/view.rs` | dòng 60–200 | 60–200 | 532 |
+| 2 | `app/src/lib/features/timeline/TimelineTab.svelte` | dòng 330–470 | 330–470 | 269 |
+| 3 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 90–200 | 90–200 | 386 |
+| 4 | `app/src/lib/features/timeline/book.ts` | dòng 1–120 | 1–120 | 425 |
+| 5 | `app/src/lib/bridge/sample-timelines.ts` | dòng 185–245 | 185–245 | 184 |
+| 6 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 8–60 | 8–60 | 267 |
+
+## Mục tiêu
+
+Tác giả đánh dấu 40 cảnh ở 25 Chương rồi mở Timeline: mỗi cảnh nằm dưới Chương của nó, đúng thứ tự đoạn. Bấm một cảnh thì mở Chương và tô đúng đoạn; Quay lại thì về đúng chỗ cuộn. Nay cả 40 cảnh mang nhãn «Dự kiến», dồn xuống cuối Quyển theo thứ tự tạo, và bấm Chương không mở gì.
+
+## Bất biến
+
+1. Cảnh có phần bản văn thì không bao giờ ở nhóm dự kiến, và không biến mất khỏi Timeline.
+2. Một cảnh hiện đúng một lần.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 2 | Quyển có hai cảnh dự kiến, ba cảnh đã viết ở hai Chương | hai cảnh ở nhóm dự kiến cuối Quyển; ba cảnh dưới Chương, có số «12.1» |
+| 3 | Xóa đoạn của một cảnh (mất neo) | cảnh ở cuối Chương, ghi «Cần gắn lại» |
+| 4 | Cảnh dự kiến vừa được gắn bản văn | chuyển từ nhóm dự kiến lên Chương, giữ tên, tóm tắt, Arc |
+| 5 | Bấm tên Chương; bấm cảnh đã viết; bấm cảnh dự kiến | mở Chương; mở Chương, tô đoạn; mở hộp Sửa như nay |
+| 6 | Mở từ Timeline rồi quay lại | đúng chỗ cuộn, đúng Arc đang chọn |
+| 7 | Chương chưa chia cảnh; Truyện chưa có cảnh dự kiến nhưng có cảnh đã viết | Chương trơn; không hiện câu «Timeline này chưa có cảnh.» |
+| 8 | 3.000 Chương, 10.000 cảnh | mở và cuộn không giật thấy rõ; ghi số đo |
+| 9 | Chỉ bằng bàn phím; kho chỉ đọc | Enter mở; vẫn mở được để đọc |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m04_tl/view.rs` và bộ thử (một điều kiện lọc); `app/src/lib/features/timeline/`, `app/src/lib/bridge/` (cầu mẫu cho giống lõi), `app/src/app/` (mở Chương kèm đoạn), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; mô tả `tl_view_get` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không đổi mã `planned` trong kho.
+
+## Hợp đồng
+
+- **Hai phần đi cùng một PR:** lõi loại cảnh đã có bản văn khỏi `read_planned` theo đúng điều kiện `read_unwritten` đang dùng cho cột; màn đọc cảnh theo Chương bằng `tl_narrative_list` của [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md). Chỉ làm phần lõi thì cảnh đã viết biến mất hẳn.
+- Cầu mẫu nay **giấu** cảnh đã viết nên bộ thử không bắt được lỗi này: sửa cho giống lõi, thêm ca chung cho cả hai.
+- Tô đoạn dùng lại cách của cột Timeline; mở Chương qua cổng rời màn như mọi nơi khác.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** kéo thả; kiểu xem Ngang; xếp lại cảnh dự kiến ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md)).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 2, 5 đỏ trước khi sửa, ca 2 ở cả lõi và màn.
+- [ ] Bộ thử của P-B70, P-E19, P-M72 đạt; chỉ đổi kỳ vọng ở ca nói cảnh đã viết nằm ở nhóm dự kiến, kể tên ở Bàn giao.
+- [ ] **Người kiểm:** đánh dấu cảnh ở ba Chương trên Windows rồi mở Timeline.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Gắn đoạn vào cảnh dự kiến có sẵn (chờ chủ dự án).
+
+## Bàn giao
+
+Điền trước khi mở PR.
