@@ -64,14 +64,23 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-54 | 🟡 | Soạn thảo: tab và khung | Khe kéo, viền ô trống, nút «Mở Chương…» nhạt: 1,28 đến 1,62 thay vì 3 : 1 | TL nhận: P-F10 |
 | HD-55 | 🟡 | Soạn thảo: tab và khung | Khung bên lỗi mở: «Thử lại» xong focus về `body` | TL nhận: P-F10 |
 | HD-56 | 🟡 | Soạn thảo: tab và khung | Chú giải của tab và nút Bố cục không ghi phím | TL nhận: P-F10 |
-| HD-57 | 🟠 | Ray và cột công cụ | Ray thật chỉ có Timeline; bảng Ghi chú và bảng Tài liệu chưa phiếu nào nhận | mở |
-| HD-58 | 🟠 | Ray và cột công cụ | Trên ray, ↑ ↓ và Esc không làm gì; P-F03 chỉ thêm F6 | mở |
-| HD-59 | 🟠 | Ray và cột công cụ | Cột Timeline không có khối theo độ dài, màu loại cảnh, «Chưa gắn cảnh»; TL chọn chuẩn A0 hay A25 | mở |
-| HD-60 | 🟠 | Ray và cột công cụ | Cảnh trong cột không có ⋯, chuột phải: không sửa, không xóa được | mở |
-| HD-61 | 🟠 | Ray và cột công cụ | Rời Chương thì cột đóng, mất bề rộng; tải lại thì mất nút đã ẩn | mở |
-| HD-62 | 🟠 | Ray và cột công cụ | Cửa sổ 1.100 px: mở cột thì vùng viết còn 539 px, cột 420 thì còn 399 px; không có lớp phủ | mở |
-| HD-63 | 🟠 | Ray và cột công cụ | Xem cột của Chương khác mà không báo, không có «Về chương đang viết» | mở |
-| HD-64 | 🟡 | Ray và cột công cụ | Cột lỗi đọc: «Thử lại» xong focus về `body` | mở |
-| HD-65 | 🟡 | Ray và cột công cụ | Lề cột tính hai lần, «Cảnh dự kiến» rơi xuống hàng hai ở 280 px | mở |
-| HD-66 | 🟡 | Ray và cột công cụ | Bấm lại cảnh đang tô thì không bỏ tô | mở |
-| HD-67 | 🟡 | Ray và cột công cụ | Cột không có lối sang Timeline đầy đủ | mở |
+| HD-57 | 🟠 | Ray và cột công cụ | Ray thật chỉ có Timeline; bảng Ghi chú và bảng Tài liệu chưa phiếu nào nhận | TL nhận: P-G01 (ghi chú gắn đoạn); bảng Tài liệu chờ P-T25 |
+| HD-58 | 🟠 | Ray và cột công cụ | Trên ray, ↑ ↓ và Esc không làm gì; P-F03 chỉ thêm F6 | TL nhận: P-F03 |
+| HD-59 | 🟠 | Ray và cột công cụ | Cột Timeline không có khối theo độ dài, màu loại cảnh, «Chưa gắn cảnh»; TL chọn chuẩn A0 hay A25 | TL nhận: P-F14, P-T25 |
+| HD-60 | 🟠 | Ray và cột công cụ | Cảnh trong cột không có ⋯, chuột phải: không sửa, không xóa được | TL nhận: P-F14 |
+| HD-61 | 🟠 | Ray và cột công cụ | Rời Chương thì cột đóng, mất bề rộng; tải lại thì mất nút đã ẩn | TL nhận: P-F14, P-E68 |
+| HD-62 | 🟠 | Ray và cột công cụ | Cửa sổ 1.100 px: mở cột thì vùng viết còn 539 px, cột 420 thì còn 399 px; không có lớp phủ | TL nhận: P-F14 |
+| HD-63 | 🟠 | Ray và cột công cụ | Xem cột của Chương khác mà không báo, không có «Về chương đang viết» | TL nhận: P-F14 |
+| HD-64 | 🟡 | Ray và cột công cụ | Cột lỗi đọc: «Thử lại» xong focus về `body` | TL nhận: P-F14 |
+| HD-65 | 🟡 | Ray và cột công cụ | Lề cột tính hai lần, «Cảnh dự kiến» rơi xuống hàng hai ở 280 px | TL nhận: P-F14 |
+| HD-66 | 🟡 | Ray và cột công cụ | Bấm lại cảnh đang tô thì không bỏ tô | TL nhận: P-F14 |
+| HD-67 | 🟡 | Ray và cột công cụ | Cột không có lối sang Timeline đầy đủ | TL nhận: P-E49 |
+| HD-68 | 🟠 | Viết tiếp và thanh trạng thái | Dải báo khi mở lại ở mãi dù đã viết tiếp và lưu; không có nút đóng | mở |
+| HD-69 | 🟠 | Viết tiếp và thanh trạng thái | Dải nói «đang ở Lưu trữ» nhưng không có «Xem trong Lưu trữ»; P-E20 xong mà chưa ai nối | mở |
+| HD-70 | 🟠 | Viết tiếp và thanh trạng thái | Tên Chương dài, lại ghi hai lần, đẩy số tiếng, đoạn, phiên bản vào ⋯ | mở |
+| HD-71 | 🟠 | Viết tiếp và thanh trạng thái | Thanh trạng thái chỉ có ở Soạn thảo; TL chọn sửa app hay thiết kế | mở |
+| HD-72 | 🟡 | Viết tiếp và thanh trạng thái | Số tiếng, đoạn, phiên bản không mở cột nào; trong ⋯ trông như bấm được | mở |
+| HD-73 | 🟡 | Viết tiếp và thanh trạng thái | Ổn, đang chờ, lỗi chỉ khác màu chấm; thiết kế khác cả hình, lỗi chữ đậm | mở |
+| HD-74 | 🟡 | Viết tiếp và thanh trạng thái | Thanh hở 32 px hai bên, 16 px phía trên | mở |
+| HD-75 | 🟡 | Viết tiếp và thanh trạng thái | Thẻ lỗi đọc: «Thử lại» xong focus về `body` | mở |
+| HD-76 | 🟡 | Viết tiếp và thanh trạng thái | Cài đặt không có cỡ và chỗ đứng của thanh; chưa có phiếu | mở |
