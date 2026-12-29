@@ -15,6 +15,13 @@ impl WikiProvider<Connection> for Wiki {
     ) -> Result<Vec<IdeaAdoption>, AppError> {
         unreachable!()
     }
+    fn attribute_definitions(
+        &self,
+        _: &Connection,
+        _: AttributeDefinitionsRequest,
+    ) -> Result<AttributeDefinitionsResult, AppError> {
+        unreachable!()
+    }
     fn linked_profiles(
         &self,
         _: &Connection,
