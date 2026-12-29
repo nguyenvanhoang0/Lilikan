@@ -379,7 +379,7 @@ test.describe("layout", () => {
       await page.getByRole("radio", { name: "10–16/11" }).check();
       const check = async () => {
         const result = await page.evaluate(() => {
-          const root = document.scrollingElement;
+          const root = document.querySelector("[data-scroll-pane]");
           const small = [
             ...document.querySelectorAll(
               "[data-feature-frame] :is(button, label:has(input), input[type=text]), dialog[open] :is(button, input)",

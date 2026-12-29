@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 // Tạo Quyển, dời Chương và thứ tự kể ở trang Truyện, trang Quyển thật (phiếu P-E02), trên bộ lệnh mẫu.
@@ -952,7 +953,7 @@ test("moving keeps the scroll position and focuses the chapter where it now is",
   await open(page, volumeUrl(1));
   await more(page, "Tên 40").scrollIntoViewIfNeeded();
   await command(page, "Tên 40", "Lên");
-  const top = () => page.evaluate(() => document.scrollingElement.scrollTop);
+  const top = () => pageTop(page);
   const before = await top();
   expect(before).toBeGreaterThan(0);
   await inDialog(page, "Áp thay đổi").click();
@@ -982,8 +983,8 @@ for (const width of [1280, 840])
       expect(
         await page.evaluate(
           () =>
-            document.documentElement.scrollWidth -
-            document.documentElement.clientWidth,
+            document.querySelector("[data-scroll-pane]").scrollWidth -
+            document.querySelector("[data-scroll-pane]").clientWidth,
         ),
       ).toBe(0);
       for (const shown of await rows(page).all()) {

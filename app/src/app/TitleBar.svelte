@@ -127,10 +127,7 @@
 
 <style>
   .frame {
-    /* Cao dải `--frame-height` (36 px) do vỏ đặt, vì thanh điều hướng nằm ngay dưới dải. Vùng bấm theo A19
-       mục 1, Quy tắc · Kích thước: 44 = 32 + 12. */
-    --frame-target: calc(var(--space-6) + var(--space-3));
-
+    /* Cao dải `--frame-height` (36 px) do vỏ đặt, vì thanh điều hướng nằm ngay dưới dải. */
     display: flex;
     align-items: stretch;
     block-size: var(--frame-height);
@@ -245,7 +242,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: var(--frame-target);
+    inline-size: var(--frame-button-width);
     block-size: 100%;
     padding: 0;
     border: 0;
@@ -254,12 +251,11 @@
     cursor: pointer;
   }
 
-  /* Ô hiện 32 × 26 px trong vùng bấm 44 × 36 px. */
+  /* Rê hay nhấn thì cả ô đổi nền, không bo, như nút khung của Windows 11 (A19 mục 1, Trạng thái nút). */
   button::before {
     content: "";
     position: absolute;
-    inset: 5px 6px;
-    border-radius: var(--radius-control);
+    inset: 0;
     transition: background-color 0.12s;
   }
 
@@ -326,6 +322,8 @@
     .close:active::before {
       background: transparent;
       outline: var(--border-width) solid Highlight;
+      /* Viền nằm trong ô: vẽ ra ngoài thì mép cửa sổ cắt mất. */
+      outline-offset: calc(-1 * var(--border-width));
     }
 
     button:active,

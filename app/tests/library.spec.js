@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop } from "./support/page-scroll.js";
 import { readFile } from "node:fs/promises";
 
 // Vỏ app, Thư viện, trang Truyện và Quyển của phiếu P-B03 trên bộ mẫu P-D01.
@@ -180,8 +181,8 @@ test("B03-3 narrow window keeps the navbar and has no horizontal scroll", async 
     expect(
       await page.evaluate(
         () =>
-          document.documentElement.scrollWidth <=
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth <=
+          document.querySelector("[data-scroll-pane]").clientWidth,
       ),
     ).toBe(true);
   }
@@ -201,7 +202,7 @@ test("B03-R1 returning to the shelf restores focus and scroll position", async (
   const last = storyCards(page).last().getByRole("link");
   const title = (await last.innerText()).split("\n")[0];
   await last.focus();
-  const scrollBefore = await page.evaluate(() => window.scrollY);
+  const scrollBefore = await pageTop(page);
   expect(scrollBefore).toBeGreaterThan(100);
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
@@ -210,9 +211,7 @@ test("B03-R1 returning to the shelf restores focus and scroll position", async (
   await page.keyboard.press("Enter");
   await expect(page.getByText("Trang 2 / 3")).toBeVisible();
   await expect(storyCards(page).last().getByRole("link")).toBeFocused();
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY))
-    .toBe(scrollBefore);
+  await expect.poll(() => pageTop(page)).toBe(scrollBefore);
 });
 
 // B03-R2: hai ngưỡng bề rộng của vỏ — dưới 1.024 px kiểu Phẳng (quyết định P-B02 05/12),

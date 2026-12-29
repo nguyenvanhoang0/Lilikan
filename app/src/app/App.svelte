@@ -90,6 +90,7 @@
     type IncidentNotice,
   } from "../lib/workspace/incident";
   import Navbar from "./Navbar.svelte";
+  import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
     navigate,
     parseRoute,
@@ -114,6 +115,7 @@
     realFeatureViews,
   } from "../lib/shell/registry";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
+  import { focusPane, releasePane } from "../lib/shell/scroll-pane";
   import Toast from "../lib/shell/Toast.svelte";
   import { currentToast, dismissToast, showToast } from "../lib/shell/toast";
 
@@ -388,7 +390,12 @@
       : inShell && inSearch
         ? [t("shell.nav.search")]
         : inShell && inSettings
-          ? [t("shell.nav.settings"), t(`settings_general.group.${group}`)]
+          ? [
+              t("shell.nav.settings"),
+              t(`settings_general.group.${group}`),
+              // Nhóm Dữ liệu chỉ có một mục con đang chạy (B4, tiêu đề khung).
+              ...(group === "data" ? [t("settings.backup.tab")] : []),
+            ]
           : [t("shell.frame.app_name")],
   );
 
@@ -1141,6 +1148,41 @@
     }
   }
 
+  // Vùng cuộn dưới dải khung (phiếu P-E18).
+  let pane = $state<HTMLElement>();
+  let pageScroll = $state.raw<PageScroll>();
+
+  $effect(() => {
+    if (!pane || !inShell) return;
+    const memory = rememberPageScroll(pane);
+    pageScroll = memory;
+    return () => {
+      pageScroll = undefined;
+      memory.dispose();
+    };
+  });
+
+  $effect(() => {
+    void route;
+    pageScroll?.follow();
+  });
+
+  const pageKey = $derived(
+    route.page === "feature" ? route.id : routeHref(route),
+  );
+
+  $effect(() => {
+    void [pageKey, phase, vaultGate];
+    const target = pane;
+    if (!target) return;
+    // Soạn thảo cuộn trong từng khung và tự đặt focus vào vùng viết.
+    if (inStudio && inShell) {
+      if (target.ownerDocument.activeElement === target) target.blur();
+      return;
+    }
+    void tick().then(() => focusPane(target));
+  });
+
   onMount(() => {
     // Tải lại trang giữ đường quay lại đã ghi; mở thẳng bằng địa chỉ thì không có, quay lại về Thư viện.
     if (route.page === "feature" || route.page === "studio") {
@@ -1169,27 +1211,41 @@
         <div class="rail-slot">
           <Navbar {inLibrary} {libraryHref} vaultClosed />
         </div>
-        <VaultGate
-          screen={vaultGate}
-          folder={vaultGate === "closed"
-            ? vaultTargets?.last_opened?.folder_exists
-              ? vaultTargets.last_opened.vault_folder
-              : null
-            : (vaultTargets?.last_attempt?.vault_folder ?? null)}
-          {workspaceOpened}
-          hasDestination={gateHasDestination}
-          {backupSample}
-          openingVault={activeVaultAction !== null}
-          {vaultLookupError}
-          canRetry={retryFolder !== null}
-          choose={chooseVaultFolder}
-          {reopen}
-          retry={retryLocked}
-          continueWriting={() => void runVaultAction(continueStartup)}
-        />
+        <div
+          class="scroll-pane"
+          data-scroll-pane
+          onblur={releasePane}
+          bind:this={pane}
+        >
+          <VaultGate
+            screen={vaultGate}
+            folder={vaultGate === "closed"
+              ? vaultTargets?.last_opened?.folder_exists
+                ? vaultTargets.last_opened.vault_folder
+                : null
+              : (vaultTargets?.last_attempt?.vault_folder ?? null)}
+            {workspaceOpened}
+            hasDestination={gateHasDestination}
+            {backupSample}
+            openingVault={activeVaultAction !== null}
+            {vaultLookupError}
+            canRetry={retryFolder !== null}
+            choose={chooseVaultFolder}
+            {reopen}
+            retry={retryLocked}
+            continueWriting={() => void runVaultAction(continueStartup)}
+          />
+        </div>
       </div>
     {:else}
-      {@render gate()}
+      <div
+        class="scroll-pane"
+        data-scroll-pane
+        onblur={releasePane}
+        bind:this={pane}
+      >
+        {@render gate()}
+      </div>
     {/if}
   </div>
 {:else}
@@ -1207,56 +1263,63 @@
         {inSettings}
       />
     </div>
-    <main
-      class="content"
-      class:search-content={inSearch}
-      class:settings={inSettings}
-      class:feature={inFeature}
-      class:studio={inStudio}
+    <div
+      class="scroll-pane"
+      data-scroll-pane
+      onblur={releasePane}
+      bind:this={pane}
     >
-      {#if draftError !== null}
-        <div class="draft-error" bind:this={draftErrorSlot}>
-          <ErrorState
-            error={draftError}
-            onretry={() => void newDraft(draftRequest?.home ?? null)}
+      <main
+        class="content"
+        class:search-content={inSearch}
+        class:settings={inSettings}
+        class:feature={inFeature}
+        class:studio={inStudio}
+      >
+        {#if draftError !== null}
+          <div class="draft-error" bind:this={draftErrorSlot}>
+            <ErrorState
+              error={draftError}
+              onretry={() => void newDraft(draftRequest?.home ?? null)}
+            />
+          </div>
+        {/if}
+        {#if !inSettings}{@render page()}{/if}
+        {#if inSettings}
+          <SettingsGeneral
+            visibleRows={["theme", "scrollbar", "page_size", "status_items"]}
+            statusItems={LIVE_STATUS_ITEMS}
+            bind:group
+            bind:query={settingsQuery}
+            backLabel={settingsReturnLabel}
+            state={vaultReadOnly ? "read_only" : "normal"}
+            initialQuery=""
+            {appearance}
+            bindings={DEFAULT_BINDINGS}
+            licenses={[]}
+            onappearance={preferences.change}
+            onbindings={() => undefined}
+            onback={() => navigate(settingsReturn)}
           />
-        </div>
-      {/if}
-      {#if !inSettings}{@render page()}{/if}
-      {#if inSettings}
-        <SettingsGeneral
-          visibleRows={["theme", "scrollbar", "page_size", "status_items"]}
-          statusItems={LIVE_STATUS_ITEMS}
-          bind:group
-          bind:query={settingsQuery}
-          backLabel={settingsReturnLabel}
-          state={vaultReadOnly ? "read_only" : "normal"}
-          initialQuery=""
-          {appearance}
-          bindings={DEFAULT_BINDINGS}
-          licenses={[]}
-          onappearance={preferences.change}
-          onbindings={() => undefined}
-          onback={() => navigate(settingsReturn)}
+        {/if}
+        <SettingsPage
+          grouped
+          active={dataActive}
+          sample={settingsBackup}
+          {vaultFolder}
+          returnLabel={settingsReturnLabel}
+          onreturn={() => navigate(settingsReturn)}
+          onopen={(folder: string) =>
+            void start({ op_id: newOpId(), vault_folder: folder }, "library")}
+          onexport={() =>
+            navigate({
+              page: "feature",
+              id: "export-markdown",
+              params: new URLSearchParams(),
+            })}
         />
-      {/if}
-      <SettingsPage
-        grouped
-        active={dataActive}
-        sample={settingsBackup}
-        {vaultFolder}
-        returnLabel={settingsReturnLabel}
-        onreturn={() => navigate(settingsReturn)}
-        onopen={(folder: string) =>
-          void start({ op_id: newOpId(), vault_folder: folder }, "library")}
-        onexport={() =>
-          navigate({
-            page: "feature",
-            id: "export-markdown",
-            params: new URLSearchParams(),
-          })}
-      />
-    </main>
+      </main>
+    </div>
   </div>
 {/if}
 
@@ -1537,44 +1600,51 @@
     margin: 0;
   }
 
-  /* Dải khung 36 px (A19 mục 1) đứng trên cùng; trang cuộn dưới dải. 36 = 32 + 4. */
+  /* Dải khung 36 px (A19 mục 1) ở hàng trên, phần dưới đúng bằng chỗ còn lại: chỉ vùng trang cuộn nên thanh cuộn
+     bắt đầu dưới dải và ba nút khung không xê dịch (phiếu P-E18). 36 = 32 + 4. */
   .window,
   .shell {
     --frame-height: calc(var(--space-6) + var(--space-1));
-  }
 
-  .window > :global(.frame),
-  .shell > :global(.frame) {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    block-size: 100dvh;
   }
 
   .shell {
-    display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    min-block-size: 100vh;
     background: var(--color-bg);
+  }
+
+  /* Rộng hết cột để thanh cuộn sát mép phải cửa sổ dù trang hẹp hơn. `relative`: phần tử `absolute` trong trang
+     thuộc vùng cuộn, không kéo dài `body`. */
+  .scroll-pane {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: auto;
+  }
+
+  /* Focus ở đây chỉ để nhận phím cuộn, không phải một điều khiển. */
+  .scroll-pane:focus {
+    outline: none;
   }
 
   /* Thanh điều hướng đứng yên khi cuộn trang, Cài đặt luôn ở đáy cửa sổ (A1.1 §2); nằm ngay dưới dải khung. */
   .rail-slot {
-    position: sticky;
-    inset-block-start: var(--frame-height);
-    block-size: calc(100vh - var(--frame-height));
+    min-block-size: 0;
   }
 
   .recovery-gate {
     display: grid;
-    min-block-size: calc(100vh - var(--frame-height));
     background: var(--color-bg);
   }
 
   .vault-gate-layout {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    min-block-size: calc(100vh - var(--frame-height));
+    grid-template-rows: minmax(0, 1fr);
     background: var(--color-bg);
   }
 
@@ -1583,7 +1653,6 @@
     flex-direction: column;
     gap: var(--space-4);
     box-sizing: border-box;
-    min-block-size: calc(100vh - var(--frame-height));
     padding: var(--space-6);
     font-family: var(--font-ui);
     color: var(--color-text);
@@ -1628,7 +1697,6 @@
       flex-direction: column;
       gap: var(--space-4);
       box-sizing: border-box;
-      min-block-size: calc(100vh - var(--frame-height));
       padding: var(--space-6);
       font-family: var(--font-ui);
       color: var(--color-text);
@@ -1655,7 +1723,7 @@
     display: flex;
     flex-direction: column;
     max-inline-size: none;
-    block-size: calc(100vh - var(--frame-height));
+    block-size: calc(100dvh - var(--frame-height));
     padding-block-end: 0;
   }
 
