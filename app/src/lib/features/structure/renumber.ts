@@ -98,8 +98,6 @@ export interface MovePlan {
   readonly moved: readonly NumberChange[];
   // Chương khác đổi số làm việc, gồm cả Chương đã đăng, theo thứ tự kể đang có.
   readonly shifted: readonly NumberChange[];
-  // Số của Quyển mới khi gom, như `place_gathered_volume` của lõi (phiếu P-A96).
-  readonly new_volume_no: number;
   readonly request: MoveRequest;
 }
 
@@ -107,7 +105,7 @@ export interface MovePlan {
 const NEW_VOLUME = "new" as NonNullable<StructureChapter["volume_id"]>;
 
 export function planMove(
-  { rev, chapters, kinds, volumes }: Structure,
+  { rev, chapters, kinds }: Structure,
   ids: readonly ChapterId[],
   volume: TargetVolume,
   place: Place,
@@ -122,11 +120,6 @@ export function planMove(
     to: to.get(chapter.chapter_id) ?? null,
   }));
   const moving = new Set(ids);
-  const own = after.findIndex((item) => moving.has(item.chapter_id));
-  const next = volumes.findIndex(
-    ({ volume_id }) =>
-      after.findIndex((item) => item.volume_id === volume_id) > own,
-  );
   return {
     unchanged: after.every(
       (item, index) =>
@@ -137,7 +130,6 @@ export function planMove(
     shifted: changes.filter(
       (item) => !moving.has(item.chapter.chapter_id) && item.from !== item.to,
     ),
-    new_volume_no: (next < 0 ? volumes.length : next) + 1,
     request: {
       expected_rev: rev,
       volume,
@@ -151,6 +143,22 @@ export function planMove(
         .reverse(),
     },
   };
+}
+
+// Số của Quyển mới nhận nhóm được gom: ngay trước Quyển đầu tiên có Chương đầu kể sau nhóm, không có thì cuối, như
+// `place_gathered_volume` của lõi (phiếu P-A96).
+export function gatheredVolumeNumber(
+  { chapters, volumes }: Pick<Structure, "chapters" | "volumes">,
+  ids: readonly ChapterId[],
+  place: Place,
+): number {
+  const after = moveChapters(chapters, ids, NEW_VOLUME, place);
+  const own = after.findIndex((item) => item.volume_id === NEW_VOLUME);
+  const next = volumes.findIndex(
+    ({ volume_id }) =>
+      after.findIndex((item) => item.volume_id === volume_id) > own,
+  );
+  return (next < 0 ? volumes.length : next) + 1;
 }
 
 // Các đoạn số liền nhau, ví dụ [4, 5, 6, 9] thành [[4, 6], [9, 9]].

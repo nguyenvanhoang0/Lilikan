@@ -8,7 +8,7 @@
   import { chapterLabel, numbersOf, volumeLabel } from "./labels";
   import MovePreview from "./MovePreview.svelte";
   import MoveSteps from "./MoveSteps.svelte";
-  import { lastPlace, planMove } from "./renumber";
+  import { gatheredVolumeNumber, lastPlace, planMove } from "./renumber";
   import type {
     MoveDone,
     MoveOutcome,
@@ -60,7 +60,9 @@
   );
   const place = $derived(lastPlace(seen.chapters, ids, volume));
   const plan = $derived(planMove(seen, ids, volume, place));
-  const volumeName = $derived(volumeLabel(seen, volume, plan.new_volume_no));
+  const volumeName = $derived(
+    volumeLabel(seen, volume, gatheredVolumeNumber(seen, ids, place)),
+  );
   const destination = $derived(
     t(place === "keep" ? "structure.dest.keep" : "structure.dest.last", {
       volume: volumeName,
