@@ -11,10 +11,11 @@ use uuid::Uuid;
 use super::{
     ModuleLevel, RuleLevel, ScopeTarget,
     catalog::{Catalog, FeatureTier, catalog, invalid},
-    kit::{Kit, current_kit},
+    kit::Kit,
     local::{JOURNAL_ENABLED, LocalSettingSource, read_journal_setting},
     module::{ModuleAvailability, ModulePreference, ScopeLayer, resolve_scope},
     received::{DEFAULTS_VERSION, read_received},
+    tool_rows::{Draft, ToolRows},
 };
 use crate::{
     common::{
@@ -141,7 +142,7 @@ pub struct RulePreference {
 
 pub(super) struct Selections {
     pub(super) module_choices: BTreeMap<String, Effective<ModulePreference>>,
-    availability: ModuleAvailability,
+    pub(super) availability: ModuleAvailability,
     pub(super) features: BTreeMap<String, Effective<bool>>,
     pub(super) settings: BTreeMap<String, Effective<Value>>,
     pub(super) rules: BTreeMap<String, Effective<RulePreference>>,
@@ -299,9 +300,9 @@ pub(super) fn scope_configuration(
     catalog: &Catalog,
     path: &ScopePath,
     target: ScopeTarget,
-    preview: Option<&Kit>,
+    draft: Option<Draft<'_>>,
 ) -> Result<CfgScopeGetRes, AppError> {
-    let mut result = selections_at(conn, catalog, path, target, preview)?.effective(catalog);
+    let mut result = selections_at(conn, catalog, path, target, draft)?.effective(catalog);
     result.settings.insert(
         JOURNAL_ENABLED.into(),
         read_journal_setting(conn, target, path)?,
@@ -314,25 +315,32 @@ pub(super) fn selections_at(
     catalog: &Catalog,
     path: &ScopePath,
     target: ScopeTarget,
-    preview: Option<&Kit>,
+    draft: Option<Draft<'_>>,
 ) -> Result<Selections, AppError> {
+    let rows_at = |scope: ScopeTarget| match draft {
+        Some(draft) if draft.target == scope => Ok(draft.rows.clone()),
+        _ => ToolRows::load(conn, scope),
+    };
     let mut selections = Selections::defaults(catalog);
     if let Some(story) = path.story {
         // Truyện cũ chưa có bộ đã nhận vẫn đọc được mặc định Thư viện.
         if !read_received(conn, &mut selections, catalog, story)? {
-            selections.apply_scope(conn, catalog, ScopeTarget::Library(path.library), None)?;
+            let library = ScopeTarget::Library(path.library);
+            selections.apply_scope(conn, catalog, library, rows_at(library)?)?;
         }
-        selections.apply_scope(
-            conn,
-            catalog,
-            ScopeTarget::Story(story),
-            preview.filter(|_| target == ScopeTarget::Story(story)),
-        )?;
+        let story = ScopeTarget::Story(story);
+        let rows = rows_at(story)?;
+        if rows.kit.is_some() {
+            // Cách viết áp ở Truyện thay hẳn phần tính năng và mức đã nhận (17 §4.1). Thiết lập khác giữ nguyên.
+            selections.module_choices.clear();
+            selections.features.clear();
+        }
+        selections.apply_scope(conn, catalog, story, rows)?;
         if matches!(target, ScopeTarget::Volume(_)) {
-            selections.apply_scope(conn, catalog, target, preview)?;
+            selections.apply_scope(conn, catalog, target, rows_at(target)?)?;
         }
     } else {
-        selections.apply_library(conn, catalog, target, preview)?;
+        selections.apply_library(conn, catalog, target, rows_at(target)?)?;
     }
     Ok(selections)
 }
@@ -345,11 +353,9 @@ impl Selections {
         conn: &Connection,
         catalog: &Catalog,
         target: ScopeTarget,
-        preview: Option<&Kit>,
+        rows: ToolRows,
     ) -> Result<(), AppError> {
-        let stored = current_kit(conn, target)?.map(|(_, kit)| kit);
-        let kit = preview.or(stored.as_ref());
-        if kit.is_none() {
+        if rows.kit.is_none() {
             let (features, policy) = Kit::for_new_story(catalog).layer(catalog)?;
             let mut layer = ScopeLayer::default();
             layer.suggested.features = features;
@@ -357,7 +363,7 @@ impl Selections {
             self.resolve(catalog, layer, ScopeSource::Catalog);
         }
         // Luôn có một bộ cung cấp lớp gợi ý, nên các dòng chưa ghim không còn hiệu lực.
-        self.apply_layer(conn, catalog, target, kit, false)
+        self.apply_layer(conn, catalog, target, rows, false)
     }
 
     fn resolve(&mut self, catalog: &Catalog, layer: ScopeLayer, source: ScopeSource) {
@@ -375,17 +381,11 @@ impl Selections {
         conn: &Connection,
         catalog: &Catalog,
         target: ScopeTarget,
-        preview: Option<&Kit>,
+        rows: ToolRows,
     ) -> Result<(), AppError> {
-        let stored;
-        let kit = if let Some(kit) = preview {
-            Some(kit)
-        } else {
-            stored = current_kit(conn, target)?.map(|(_, kit)| kit);
-            stored.as_ref()
-        };
         // Bộ đang áp cung cấp lớp gợi ý. Khi thiếu bộ đó, dùng các dòng mặc định đã có.
-        self.apply_layer(conn, catalog, target, kit, kit.is_none())
+        let read_unpinned = rows.kit.is_none();
+        self.apply_layer(conn, catalog, target, rows, read_unpinned)
     }
 
     fn apply_layer(
@@ -393,13 +393,13 @@ impl Selections {
         conn: &Connection,
         catalog: &Catalog,
         target: ScopeTarget,
-        kit: Option<&Kit>,
+        rows: ToolRows,
         read_unpinned: bool,
     ) -> Result<(), AppError> {
         let id = target.id();
         let source = ScopeSource::Scope(target);
         let mut layer = ScopeLayer::default();
-        if let Some(kit) = kit {
+        if let Some(kit) = &rows.kit {
             let (features, policy) = kit.layer(catalog)?;
             layer.suggested.features = features;
             self.set_rule_levels(
@@ -408,44 +408,29 @@ impl Selections {
                 matches!(target, ScopeTarget::Volume(_)) && kit.policy.is_none(),
             );
         }
-        let args = params![id.as_bytes(), target.kind()];
-        let choices = params![id.as_bytes(), target.kind(), read_unpinned];
-        let mut stmt = conn.prepare(
-            "SELECT module_code, json_quote(level), pinned FROM module_preferences
-             WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
-        )?;
-        let mut rows = stmt.query(choices)?;
-        while let Some(row) = rows.next()? {
-            let code: String = row.get(0)?;
+        for (code, choice) in rows.modules {
             if catalog.contains_module(&code) {
-                let values = if row.get::<_, bool>(2)? {
-                    &mut layer.authored.modules
-                } else {
-                    &mut layer.suggested.modules
-                };
-                values.insert(code, decode(&row.get::<_, String>(1)?)?);
+                if choice.pinned {
+                    layer.authored.modules.insert(code, choice.value);
+                } else if read_unpinned {
+                    layer.suggested.modules.insert(code, choice.value);
+                }
             }
         }
-        let mut stmt = conn.prepare(
-            "SELECT feature_key, enabled, pinned FROM feature_overrides
-             WHERE target_id = ?1 AND target_kind = ?2 AND (pinned = 1 OR ?3)",
-        )?;
-        let mut rows = stmt.query(choices)?;
-        while let Some(row) = rows.next()? {
-            let key: String = row.get(0)?;
+        for (key, choice) in rows.features {
             if catalog
                 .features
                 .get(&key)
                 .is_some_and(|feature| feature.tier != FeatureTier::Core)
             {
-                let values = if row.get::<_, bool>(2)? {
-                    &mut layer.authored.features
-                } else {
-                    &mut layer.suggested.features
-                };
-                values.insert(key, row.get(1)?);
+                if choice.pinned {
+                    layer.authored.features.insert(key, choice.value);
+                } else if read_unpinned {
+                    layer.suggested.features.insert(key, choice.value);
+                }
             }
         }
+        let args = params![id.as_bytes(), target.kind()];
         self.resolve(catalog, layer, source);
         let mut stmt = conn.prepare(
             "SELECT setting_key, value FROM scope_settings WHERE target_id = ?1 AND target_kind = ?2",

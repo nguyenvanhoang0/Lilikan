@@ -7,6 +7,10 @@ mod module;
 pub(in crate::foundation) mod rebuild_rows;
 mod received;
 mod scope;
+mod tool_edit;
+mod tool_history;
+mod tool_rows;
+mod tools;
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -29,6 +33,11 @@ pub(crate) use scope::read_scope_features;
 pub(crate) use scope::read_scope_setting;
 pub use scope::{
     CfgScopeGetReq, CfgScopeGetRes, Effective, RulePreference, ScopeSource, cfg_scope_get,
+};
+
+pub use tools::{
+    AppliedKit, ChangeToolsReq, ChangeToolsRes, ReadToolsRes, ToolsAction, ToolsEdit, ToolsState,
+    ToolsTarget, VolumeTools, change_tools, read_tools,
 };
 
 /// Đích thiết lập được xác định bằng ID của đối tượng trong kho.

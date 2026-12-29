@@ -366,6 +366,7 @@ fn local_values_follow_catalog_and_invalid_input_never_writes() {
 
 mod kits;
 mod new_story;
+mod tools;
 
 fn read_journal(vault: &Vault, target: Option<ScopeTarget>) -> Effective<serde_json::Value> {
     cfg_local_get(
