@@ -31,7 +31,7 @@ pub(in crate::foundation) fn has_rescue_buffer(
     )?)
 }
 
-/// Chuyển neo, căn cứ, ghi chú, điểm Viết tiếp, khung và lần mở của Doc sang ngữ cảnh đích.
+/// Chuyển neo, căn cứ, ghi chú, điều bỏ qua khi kiểm tra, điểm Viết tiếp, khung và lần mở của Doc sang ngữ cảnh đích.
 /// Các lần gắn neo trỏ revision, không mang ngữ cảnh nên giữ nguyên.
 pub(in crate::foundation) fn move_doc_rows(
     tx: &Transaction<'_>,
@@ -49,6 +49,7 @@ pub(in crate::foundation) fn move_doc_rows(
            AND anchor_id IN (SELECT anchor_id FROM text_anchors WHERE doc_id = ?3)",
         "UPDATE text_anchors SET context_id = ?2 WHERE context_id = ?1 AND doc_id = ?3",
         "UPDATE doc_notes SET context_id = ?2 WHERE context_id = ?1 AND doc_id = ?3",
+        "UPDATE check_dismissals SET context_id = ?2 WHERE context_id = ?1 AND doc_id = ?3",
         "UPDATE local_resume_points SET context_id = ?2
          WHERE context_id = ?1 AND doc_id = ?3 AND resume_kind = 'space'",
         "UPDATE local_panes SET context_id = ?2

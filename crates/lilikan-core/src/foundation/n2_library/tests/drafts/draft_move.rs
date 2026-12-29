@@ -398,6 +398,10 @@ fn moves_foundation_rows_that_follow_the_context() {
                 params![Uuid::new_v4().as_bytes(), doc, old_context, id.as_bytes()],
             )?;
             tx.execute(
+                "INSERT INTO check_dismissals VALUES (?1, ?2, 'here', ?3, 'repeat:gió', '[\"p5\"]', 'gió', '', 6)",
+                params![Uuid::new_v4().as_bytes(), old_context, doc],
+            )?;
+            tx.execute(
                 "INSERT INTO relation_evidence (evidence_id, context_id, link_object_id, link_kind,
                                                 anchor_id, binding_no, basis_role, created_utc_ms)
                  VALUES (?1, ?2, ?3, 'doc', ?4, 1, 'source', 6)",
@@ -419,6 +423,7 @@ fn moves_foundation_rows_that_follow_the_context() {
             for table in [
                 "text_anchors",
                 "doc_notes",
+                "check_dismissals",
                 "relation_evidence",
                 "review_queue",
                 "local_panes",
