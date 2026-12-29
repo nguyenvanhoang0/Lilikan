@@ -574,6 +574,23 @@ async function showsOldRevision(frame) {
   ).toBeVisible();
 }
 
+test("P-E84 Ctrl+Enter on the chapter of an old revision only goes to its frame", async ({
+  page,
+}) => {
+  const { first, second } = await oldBeside(page);
+  await second.locator("[data-frame-body]").focus();
+  await page.keyboard.press("Control+p");
+  await page.keyboard.type("1");
+  await expect(
+    page.locator("dialog[open] [role=option]").first(),
+  ).toContainText("Chương 1");
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(first.locator("[data-frame-body]")).toBeFocused();
+  await showsOldRevision(first);
+  await expect(page.locator("[data-frame]")).toHaveCount(2);
+});
+
 for (const sideEdits of [true, false])
   test(`P-B96 quick open of an old revision beside ${sideEdits ? "an edited" : "a read-only"} frame reads the current text`, async ({
     page,

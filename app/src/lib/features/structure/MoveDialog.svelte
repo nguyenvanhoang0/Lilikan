@@ -1,11 +1,17 @@
-<!-- Hộp «Dời» một Chương (phiếu P-B79; A21 mục 1). -->
+<!-- Hộp «Dời» một Chương (phiếu P-B79, P-F06; A21 mục 1). -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { ChoiceOption } from "../../ui/overlay/choice";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { chapterLabel, numbersOf, volumeLabel, volumeShort } from "./labels";
+  import {
+    afterText,
+    chapterLabel,
+    numbersOf,
+    volumeLabel,
+    volumeShort,
+  } from "./labels";
   import MovePreview from "./MovePreview.svelte";
   import MoveSteps from "./MoveSteps.svelte";
   import { planMove, type Place } from "./renumber";
@@ -38,14 +44,14 @@
   const seen = $derived(held.rev === structure.rev ? structure : held);
   const id: ChapterId = untrack(() => chapter.chapter_id);
 
-  // Mặc định sang Quyển kề trước, không có thì Quyển kề sau.
+  // Mặc định sang Quyển kề trước, không có thì Quyển kề sau. Truyện chưa có Quyển thì chỉ đổi chỗ kể.
   let volume = $state<TargetVolume>(
     untrack(() => {
       const index = seen.volumes.findIndex(
         (item) => item.volume_id === chapter.volume_id,
       );
       const other = seen.volumes[index - 1] ?? seen.volumes[index + 1];
-      return other?.volume_id ?? "new";
+      return other?.volume_id ?? (chapter.volume_id === null ? null : "new");
     }),
   );
   let chosen = $state<string | null>(null);
@@ -60,14 +66,24 @@
       ),
       title: item.title,
     });
+  // Các Chương làm mốc: của Quyển đích, hoặc của cả Truyện khi Chương đứng ngoài Quyển.
   const siblings = $derived(
     seen.chapters.filter(
-      (item) => item.volume_id === volume && item.chapter_id !== id,
+      (item) =>
+        (volume === null || item.volume_id === volume) &&
+        item.chapter_id !== id,
     ),
   );
   const places = $derived.by((): ChoiceOption[] => {
     if (volume === null)
-      return [{ value: "end", label: t("structure.place.end") }];
+      return [
+        { value: "story_first", label: t("structure.place.story_first") },
+        ...siblings.map((item) => ({
+          value: item.chapter_id,
+          label: afterText(seen, item, full(item)),
+        })),
+        { value: "end", label: t("structure.place.end") },
+      ];
     if (volume === "new" || siblings.length === 0)
       return [{ value: "keep", label: t("structure.place.keep") }];
     return [
@@ -95,7 +111,8 @@
   const place = $derived.by((): Place => {
     if (anchor) return { after: anchor.chapter_id };
     const head = siblings[0];
-    if (placeValue === "first" && head) return { before: head.chapter_id };
+    if ((placeValue === "first" || placeValue === "story_first") && head)
+      return { before: head.chapter_id };
     return placeValue === "keep" ? "keep" : "end";
   });
   const plan = $derived(planMove(seen, [id], volume, place));
@@ -108,6 +125,12 @@
   const to = $derived(chapterLabel(seen.kinds, chapter, change?.to ?? null));
   const destination = $derived.by(() => {
     const values = { volume: volumeLabel(seen, volume) };
+    if (anchor && volume === null && anchor.volume_id !== null)
+      return t("structure.dest.after_in", {
+        ...values,
+        chapter: full(anchor),
+        home: volumeShort(seen, anchor.volume_id),
+      });
     if (anchor)
       return t("structure.dest.after", { ...values, chapter: full(anchor) });
     return t(`structure.dest.${placeValue}`, values);

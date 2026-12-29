@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo nhiều khung, Mở nhanh.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-07. TL sửa theo mô phỏng [#1218](https://github.com/nguyenvanhoang0/Lilikan/pull/1218) 29/12. TL sửa theo mô phỏng [#1233](https://github.com/nguyenvanhoang0/Lilikan/pull/1233) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1233 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1233 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139); **Mở khóa** [P-E68](P-E68-soan-thao-nho-bo-cuc.md)
 
 ## Mục lục đọc
@@ -62,13 +62,13 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 7 đỏ trước khi sửa; ca 1 đi được chỉ bằng bàn phím, ở 1.440 px (ở 1.100 px cột công cụ đang mở thì không đủ Hai cột, chỉ kiểm ca 3).
+- [x] Mọi ca của Bảng ca; ca 1, 2, 7 đỏ trước khi sửa; ca 1 đi được chỉ bằng bàn phím, ở 1.440 px (ở 1.100 px cột công cụ đang mở thì không đủ Hai cột, chỉ kiểm ca 3).
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -78,4 +78,16 @@ Nhớ bố cục qua lần mở app.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 13/13. Đọc thêm `StudioTabs.svelte`, `CommandPalette.svelte`, `FrameArea.svelte` ngoài các dòng đã chỉ (phiếu sửa đúng các tệp này), `command-palette/live.ts` (ca 7).
+- **Đã xong:** ô trống có nút «Chọn Chương khác…» (bản thảo cấp Thư viện ở khung Chính thì «Chọn bài khác…»), mở đúng khung Mở nhanh; ở lối này Enter và Ctrl+Enter đều mở khung phụ, không có gợi ý phím. Ctrl+Enter ở Mở nhanh và Bảng lệnh mở khung phụ; trên dòng lệnh thì như Enter. Cả hai lối gọi `StudioTabs.requestFrame`, không thêm luật chỗ đặt.
+- **Bộ thử:** ở `studio-palette.spec.js`, một ca ở `search-b29.spec.js` (kết quả Tìm kiếm). Cả 12 ca đỏ trên mã cũ, xanh sau khi sửa: ca 1; ca 2 và 4; ca 3; ca 5 và 6, mỗi ca đủ chỗ và không đủ chỗ; ca 7; Ctrl+Enter lúc đang đọc danh sách; Bảng lệnh; quên dấu «mở từ ô trống» khi đổi sang Bảng lệnh; kết quả Tìm kiếm. Ca 3, 5, 6 đỏ ở bước Ctrl+Enter vì mã cũ chưa có lối này; luật hỏi và luật thay là của P-B99, đã có ca riêng.
+- **Kiểm:** kết quả bộ đầy đủ ở thân PR #1261. Ảnh: `app/tests/screenshots/P-E84/`.
+- **Chỗ lệch bản sao:** A0 `1798520565-0dc5` chỉ vẽ các nút «Mở …» ở ô trống; nút mới dùng cùng kiểu, đứng cuối. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-E84.md).
+- **Còn mở:** Người kiểm xem hình trên Windows. #1235 cũng sửa `StudioPage.svelte`, bên gộp sau lấy `main`.
+- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Dòng gợi ý «Ctrl+Enter mở ở khung phụ» chỉ hiện ở Mở nhanh như phiếu ghi, không hiện ở Bảng lệnh dù phím cũng chạy ở đó. Giữ vậy không?
+2. Không còn bản chính thì nút vẫn ghi «Chọn Chương khác…», danh sách chỉ có Viết tiếp và Gần đây (luật của P-B96). Giữ vậy không?
+3. Lỗi có sẵn, ngoài phiếu: mở Mở nhanh làm vùng khung thấp đi 16 px, vì khối đo rỗng của `CommandPalette` ăn một khoảng `gap` của trang. Có cần phiếu sửa hình không?

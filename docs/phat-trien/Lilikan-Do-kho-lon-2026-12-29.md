@@ -62,6 +62,18 @@ Số đoạn khớp trong Truyện được tìm:
 - **Cộng mười Truyện** là ước lượng: lõi chưa có lệnh tìm mọi Truyện cùng lúc, nên không so với mục tiêu.
 - **Chương dài nhất** là 10.000 từ ở cỡ vừa, 100.000 từ ở cỡ lớn.
 
+## Gói Toàn Thư viện tự động
+
+Đo cho [P-A92](../phieu/P-A92-tu-sao-luu-ca-thu-vien.md) ngày 29/12, chỉ ở cỡ vừa (2 triệu từ), máy ảo Linux 4 nhân, Intel Xeon 2.10GHz.
+
+| Phép | Kết quả | Ngưỡng của phiếu |
+|---|---|---|
+| Tạo một gói (1 lượt) | 21,3 s, gói 22,7 MB | — |
+| Lưu Chương 1.000 từ khi đang chụp (100 lượt, 97 lượt nằm trong lúc chụp) | p50 2,2 ms, p95 3,2 ms, lớn nhất 10,6 ms | p95 ≤ 100 ms |
+| Từ lúc bật cờ hủy tới lúc lượt chụp dừng, bật ở giây 0,1; 1; 3; 6; 9; 12; 15 | 0,26; 1,04; 0,61; 1,01; 0,39; 0,80; 1,34 s | ≤ 2 s |
+
+Nơi lưu giữ tối đa hai gói tự động, tức khoảng 45 MB ở cỡ này. Chưa đo cỡ lớn và chưa đo trên Windows.
+
 ## Kho mẫu
 
 Ba lượt đo trên có nội dung sau. Chạy lại với cùng mã phải ra đúng tổng kiểm này.
@@ -82,9 +94,10 @@ Ba lượt đo trên có nội dung sau. Chạy lại với cùng mã phải ra 
 cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture --exact medium
 cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture --exact large_ten_stories
 cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture --exact large_single_story
+cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture --exact automatic_library_two_million_words
 ```
 
-Trên máy đo ở trên, cỡ vừa mất 5 phút, mười Truyện 42 phút, một Truyện 50 phút. Có thêm cỡ `small` để thử nhanh bộ đo. Kho nằm trong thư mục tạm và tự xóa khi xong; đổi ổ bằng biến `TMPDIR`, trên Windows là `TEMP`. Nếu bấm Ctrl+C giữa chừng thì phải tự xóa thư mục `lilikan-large-…`.
+Trên máy đo ở trên, cỡ vừa mất 5 phút, mười Truyện 42 phút, một Truyện 50 phút; phép đo gói tự động mất 2 phút. Có thêm cỡ `small` để thử nhanh bộ đo. Kho nằm trong thư mục tạm và tự xóa khi xong; đổi ổ bằng biến `TMPDIR`, trên Windows là `TEMP`. Nếu bấm Ctrl+C giữa chừng thì phải tự xóa thư mục `lilikan-large-…`.
 
 Mỗi số hiện ngay khi đo xong. Dòng cuối là một dòng JSON có đủ số và thông tin máy; mục nào ghi `unknown` thì người chạy tự điền, nhất là loại ổ. Trên Windows, loại ổ là của ổ vật lý đầu tiên; `TEMP` nằm ở ổ khác thì sửa lại cho đúng.
 

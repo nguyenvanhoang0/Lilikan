@@ -12,12 +12,21 @@
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import Picker from "../../ui/overlay/Picker.svelte";
   import { splitLabel, visibleTabs } from "./labels";
-  import { LAYOUT_IDS, type LayoutId } from "./layout";
+  import {
+    CELL_COUNT,
+    LAYOUT_IDS,
+    effectiveLayout,
+    layoutShortage,
+    type LayoutId,
+    type Size,
+  } from "./layout";
   import LayoutIcon from "./LayoutIcon.svelte";
   import { tabHoldsMain, type StudioTab, type Workspace } from "./tabs";
 
   interface Props {
     space: Workspace;
+    // Vùng khung đang có trên màn; 0 khi chưa đo.
+    area: Size;
     // Mục của menu ＋.
     openItems: readonly MenuItem[];
     tabName: (tab: StudioTab) => string;
@@ -33,6 +42,7 @@
 
   let {
     space,
+    area,
     openItems,
     tabName,
     panelId,
@@ -68,14 +78,41 @@
   );
   const rest = $derived(space.tabs.filter((tab) => !shown.includes(tab)));
 
+  // Bố cục đã chọn vẫn được nhớ khi vùng khung không đủ chỗ; thiếu gì và đang hiện gì thì nói ở nút và menu.
+  const shortageOf = (layout: LayoutId) =>
+    area.width === 0 ? null : layoutShortage(layout, area, space.frameGap);
+  const shortage = $derived(active ? shortageOf(active.layout) : null);
+  const layoutLabel = $derived.by(() => {
+    if (!active) return "";
+    const layout = t(`studio_tabs.layout.${active.layout}`);
+    if (shortage === null) return t("studio_tabs.layout.menu", { layout });
+    const shown = effectiveLayout(active.layout, area, space.frameGap);
+    return t("studio_tabs.layout.menu_short", {
+      layout,
+      shown: t(`studio_tabs.layout.${shown}`),
+    });
+  });
+  const layoutHeading = $derived(
+    active && shortage !== null
+      ? t(`studio_tabs.layout.heading_${shortage}`, {
+          count:
+            CELL_COUNT[effectiveLayout(active.layout, area, space.frameGap)],
+        })
+      : t("studio_tabs.layout.heading"),
+  );
+
   const layoutItems = $derived<readonly MenuItem[]>([
-    ...LAYOUT_IDS.map((layout, index): MenuItem => ({
-      id: layout,
-      label: t(`studio_tabs.layout.${layout}`),
-      radio: true,
-      checked: active?.layout === layout,
-      heading: index === 0 ? t("studio_tabs.layout.heading") : undefined,
-    })),
+    ...LAYOUT_IDS.map((layout, index): MenuItem => {
+      const short = shortageOf(layout);
+      return {
+        id: layout,
+        label: t(`studio_tabs.layout.${layout}`),
+        detail: short ? t(`studio_tabs.layout.need_${short}`) : undefined,
+        radio: true,
+        checked: active?.layout === layout,
+        heading: index === 0 ? layoutHeading : undefined,
+      };
+    }),
     {
       id: GAP_ITEM,
       label: t("studio_tabs.layout.line"),
@@ -102,6 +139,14 @@
     if (tabHoldsMain(tab)) name = t("studio_tabs.tab.main", { name });
     if (holdsEdit(tab)) name = t("studio_tabs.tab.edit", { name });
     return name;
+  }
+
+  // Ctrl+1 đến Ctrl+9 theo thứ tự tab; chỉ chú giải ghi phím, tên truy cập giữ nguyên.
+  function hintOf(tab: StudioTab): string {
+    const place = space.tabs.indexOf(tab) + 1;
+    return place <= 9
+      ? t("studio_tabs.tab.hint", { name: describe(tab), number: place })
+      : describe(tab);
   }
 
   function focusTab(tabId: string): void {
@@ -206,7 +251,7 @@
               aria-selected={selected}
               aria-controls={panelId(tab.id)}
               aria-label={describe(tab)}
-              title={describe(tab)}
+              title={hintOf(tab)}
               tabindex={selected ? 0 : -1}
               onclick={() => onactivate(tab.id, false)}
               ondblclick={() => startRename(tab)}
@@ -276,9 +321,8 @@
     {#if active && active.viewId === null}
       <MenuButton
         items={layoutItems}
-        label={t("studio_tabs.layout.menu", {
-          layout: t(`studio_tabs.layout.${active.layout}`),
-        })}
+        label={layoutLabel}
+        hint={t("studio_tabs.layout.hint", { label: layoutLabel })}
         onselect={(id: string) => {
           const layout = LAYOUT_IDS.find((item) => item === id);
           if (layout) onlayout(layout);

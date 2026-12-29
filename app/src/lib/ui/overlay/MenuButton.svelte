@@ -12,6 +12,8 @@
     items: readonly MenuItem[];
     // Tên truy cập của nút và menu, đã qua t(). Nút chỉ có icon thì đây cũng là chú giải khi rê.
     label: string;
+    // Chú giải khi nó nói nhiều hơn tên, ví dụ kèm phím tắt; bỏ trống thì là `label`.
+    hint?: string;
     onselect: (id: string) => void;
     // `ghost`: nút chữ không viền, không nền (B5 «＋ Thêm điều kiện», phiếu P-E13).
     // `quiet`: nút biểu tượng không viền 34 × 30 px (A0 `.ibtn`, phiếu P-E17).
@@ -23,6 +25,7 @@
   let {
     items,
     label,
+    hint = label,
     onselect,
     variant = "outlined",
     children,
@@ -65,7 +68,7 @@
   aria-expanded={open}
   aria-controls={`${id}-menu`}
   aria-label={children ? label : undefined}
-  title={children ? label : undefined}
+  title={children ? hint : undefined}
   onclick={() => (open ? close() : show("first"))}
   onkeydown={onKeydown}
 >

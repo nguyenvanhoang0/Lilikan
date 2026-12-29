@@ -365,8 +365,9 @@ fn checks_each_volume_before_starting_to_copy() {
             &mut |boundary| {
                 assert!(matches!(
                     boundary,
-                    Boundary::Capture(Phase::BeforeSnapshot)
-                        | Boundary::Capture(Phase::AfterScope(_))
+                    Boundary::BeforeVerify
+                        | Boundary::Capture(Phase::BeforeSnapshot)
+                        | Boundary::Capture(Phase::AfterScope(_) | Phase::AfterMeasuredBatch)
                 ));
                 Ok(())
             },
