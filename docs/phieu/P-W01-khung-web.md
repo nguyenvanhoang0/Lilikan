@@ -29,7 +29,7 @@ Người mới tải kho web về, chạy hai lệnh là mở được trang v�
 
 Kho web `nguyenvanhoang0/lilikan-` (đã tạo 29/12). Không sửa kho `Lilikan`. Không có quyền ghi thì dừng và báo.
 
-**Commit đầu:** kho còn trống thì chép nguyên `docs/web/khoi-dau/` của kho Lilikan làm commit đầu của `main`, vì chưa có `main` thì không mở được PR. Mọi thứ sau đó đi qua PR.
+`main` đã có commit khởi đầu (`4fb09d5`, chép từ `docs/web/khoi-dau/`). Dấu gạch ngang ở cuối là một phần của tên kho. Mọi thay đổi đi qua PR.
 
 ## Hợp đồng
 
