@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop, scrollPageTo } from "./support/page-scroll.js";
 import { readFile } from "node:fs/promises";
 
 // Tạo và soạn hồ sơ Wiki trên dữ liệu mẫu (phiếu P-B66).
@@ -50,8 +51,8 @@ async function box(locator) {
 const fitsWidth = (page) =>
   page.evaluate(
     () =>
-      document.documentElement.scrollWidth <=
-      document.documentElement.clientWidth,
+      document.querySelector("[data-scroll-pane]").scrollWidth <=
+      document.querySelector("[data-scroll-pane]").clientWidth,
   );
 
 test("creates a profile without a form, asking first when the name is taken", async ({
@@ -792,7 +793,7 @@ test.describe("geometry", () => {
     }
     // Dòng đang gõ nằm sau thanh thì gõ một chữ là hiện ra.
     await page.keyboard.press("Control+Home");
-    await page.evaluate(() => scrollBy(0, 140));
+    await scrollPageTo(page, (await pageTop(page)) + 140);
     await page.keyboard.type("a");
     await expect
       .poll(async () => (await caretTop()) - (await barBottom()))

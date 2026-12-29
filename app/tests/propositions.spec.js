@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop } from "./support/page-scroll.js";
 
 // Tab Mệnh đề trên dữ liệu mẫu (phiếu P-E21); điểm kết thúc và mẫu câu hỏi (phiếu P-E50).
 
@@ -1124,7 +1125,7 @@ test.describe("list", () => {
       name: "Có đáp án xung đột · Xem lượt 20.4",
     });
     await strip.scrollIntoViewIfNeeded();
-    const scroll = await page.evaluate(() => window.scrollY);
+    const scroll = await pageTop(page);
     expect(scroll).toBeGreaterThan(200);
     await strip.click();
     await expect(personButton(page, "Ông lão")).toBeFocused();
@@ -1138,7 +1139,7 @@ test.describe("list", () => {
     await expect(page.locator("[data-conflict-here]")).toContainText("20.4");
     await button(screen(page), "Danh sách mệnh đề").click();
     await expect(strip).toBeFocused();
-    expect(await page.evaluate(() => window.scrollY)).toBe(scroll);
+    expect(await pageTop(page)).toBe(scroll);
     await expect(
       page.getByRole("combobox", { name: "Trạng thái", exact: true }),
     ).toContainText("đang mở");
@@ -1282,8 +1283,8 @@ test.describe("situations", () => {
     expect(
       await page.evaluate(
         () =>
-          document.documentElement.scrollWidth <=
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth <=
+          document.querySelector("[data-scroll-pane]").clientWidth,
       ),
     ).toBe(true);
     // Hàng nhận focus bằng phím không nằm khuất dưới hàng đầu.
@@ -1322,8 +1323,8 @@ test.describe("geometry", () => {
       const measure = async () => {
         const result = await page.evaluate(() => ({
           wide:
-            document.documentElement.scrollWidth -
-            document.documentElement.clientWidth,
+            document.querySelector("[data-scroll-pane]").scrollWidth -
+            document.querySelector("[data-scroll-pane]").clientWidth,
           small: [
             ...document.querySelectorAll(
               "[data-propositions] button, dialog[open] button, dialog[open] input[type=text]",

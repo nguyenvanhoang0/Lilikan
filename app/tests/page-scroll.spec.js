@@ -1,0 +1,373 @@
+import { expect, test } from "@playwright/test";
+import { pageOverflow, pageTop, scrollPageTo } from "./support/page-scroll.js";
+
+// Vùng trang cuộn dưới dải khung (phiếu P-E18, A19 mục 1 · Kích thước, Mép màn hình):
+//   E18-1 trang ngắn, dài: dải và ba nút đứng yên từng điểm ảnh, thanh cuộn bắt đầu dưới dải, sát mép phải;
+//   E18-2 mỗi nút 46 × 36 px, rê thì cả ô đổi nền, không bo; Tương phản cao: viền nằm trong ô;
+//   E18-3 mỗi lúc chỉ một thanh cuộn dọc ở Tìm kiếm, Cài đặt, và cuộn được tới hết trang;
+//   E18-4 thanh dính của trang nằm sát dưới dải khung;
+//   E18-5 Quay lại, Tiến, F5 giữ vị trí cuộn (hồi quy: trình duyệt tự nhớ khi cửa sổ cuộn);
+//   E18-6 phím cuộn và con lăn chạy ngay khi vừa mở trang, không giành focus trang đã đặt;
+//   E18-7 hộp thoại mở thì trang nền không cuộn; ẩn thanh cuộn vẫn cuộn được.
+
+// Chromium headless tự ẩn thanh mặc định nếu giữ cờ này.
+test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } });
+
+const FRAME = 36;
+const heading = (page) => page.getByRole("heading", { level: 1 });
+const frameButtons = (page) =>
+  page.getByRole("group", { name: "Điều khiển cửa sổ" }).getByRole("button");
+
+async function frameBoxes(page) {
+  const boxes = await frameButtons(page).evaluateAll((nodes) =>
+    [nodes[0].closest("header"), ...nodes].map((node) => {
+      const { left, top, right, bottom } = node.getBoundingClientRect();
+      return [left, top, right, bottom];
+    }),
+  );
+  expect(boxes).toHaveLength(4);
+  return boxes;
+}
+
+const flush = (width) => [
+  [0, 0, width, FRAME],
+  [width - 138, 0, width - 92, FRAME],
+  [width - 92, 0, width - 46, FRAME],
+  [width - 46, 0, width, FRAME],
+];
+
+// Hộp của mọi vùng đang có thanh cuộn dọc chiếm chỗ, kể cả cửa sổ.
+const gutters = (page) =>
+  page.evaluate(() => {
+    const window = document.documentElement;
+    const found = [...document.querySelectorAll("body, body *")]
+      .filter(
+        (node) =>
+          ["auto", "scroll"].includes(getComputedStyle(node).overflowY) &&
+          node.scrollHeight > node.clientHeight &&
+          node.clientHeight > 0,
+      )
+      .map((node) => {
+        const { top, right, bottom } = node.getBoundingClientRect();
+        return { top, right, bottom };
+      });
+    if (window.scrollHeight > window.clientHeight)
+      found.push({ top: 0, right: innerWidth, bottom: innerHeight });
+    return found;
+  });
+
+async function openLibrary(page) {
+  await page.goto("/");
+  await expect(heading(page)).toHaveText("Thư viện");
+  await expect.poll(() => pageOverflow(page)).toBeGreaterThan(600);
+}
+
+async function follow(page, hash) {
+  await page.evaluate((hash) => (location.hash = hash), hash);
+}
+
+for (const width of [1440, 840, 360])
+  test(`E18-1 the frame stays put on short and long pages at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 600 });
+    await openLibrary(page);
+    expect(await frameBoxes(page)).toEqual(flush(width));
+    expect(await gutters(page)).toEqual([
+      { top: FRAME, right: width, bottom: 600 },
+    ]);
+    await scrollPageTo(page, 400);
+    expect(await frameBoxes(page)).toEqual(flush(width));
+
+    // Trang không có thanh cuộn rồi quay lại trang dài.
+    await follow(page, "#/khong-co");
+    await expect(heading(page)).toHaveText("Không có trang này");
+    expect(await gutters(page)).toEqual([]);
+    expect(await frameBoxes(page)).toEqual(flush(width));
+    await page.goBack();
+    await expect(heading(page)).toHaveText("Thư viện");
+    await expect.poll(() => pageOverflow(page)).toBeGreaterThan(600);
+    expect(await frameBoxes(page)).toEqual(flush(width));
+  });
+
+test("E18-1 a gate longer than the window scrolls below the frame", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    window.lilikanSample = {
+      faults: [{ command: "vaultOpen", callNumber: 1, code: "io.permission" }],
+      held: [],
+      calls: [],
+    };
+  });
+  await page.setViewportSize({ width: 360, height: 240 });
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Chưa mở kho" }),
+  ).toBeVisible();
+  expect(await pageOverflow(page)).toBeGreaterThan(0);
+  expect(await gutters(page)).toEqual([
+    { top: FRAME, right: 360, bottom: 240 },
+  ]);
+  expect(await frameBoxes(page)).toEqual(flush(360));
+});
+
+test("E18-2 the whole 46 × 36 px cell changes on hover, with square corners", async ({
+  page,
+}) => {
+  await openLibrary(page);
+  const cell = (button) =>
+    button.evaluate((node) => {
+      const box = node.getBoundingClientRect();
+      const paint = getComputedStyle(node, "::before");
+      return {
+        size: [box.width, box.height],
+        painted: [parseFloat(paint.width), parseFloat(paint.height)],
+        radius: paint.borderRadius,
+        background: paint.backgroundColor,
+      };
+    });
+  for (const index of [0, 1, 2]) {
+    const button = frameButtons(page).nth(index);
+    const idle = await cell(button);
+    expect(idle).toMatchObject({
+      size: [46, FRAME],
+      painted: [46, FRAME],
+      radius: "0px",
+      background: "rgba(0, 0, 0, 0)",
+    });
+    await button.hover();
+    await expect
+      .poll(async () => (await cell(button)).background)
+      .not.toBe(idle.background);
+  }
+  // Góc trên phải của cửa sổ thuộc nút Đóng.
+  expect(
+    await page.evaluate(() =>
+      document
+        .elementFromPoint(innerWidth - 1, 0)
+        ?.closest("button")
+        ?.getAttribute("aria-label"),
+    ),
+  ).toBe("Đóng");
+});
+
+test("E18-2 forced colors draw the hover border inside the cell", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await openLibrary(page);
+  const close = frameButtons(page).nth(2);
+  await close.hover();
+  expect(
+    await close.evaluate((node) => {
+      const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(
+        node,
+        "::before",
+      );
+      return { outlineStyle, outlineWidth, outlineOffset };
+    }),
+  ).toEqual({
+    outlineStyle: "solid",
+    outlineWidth: "1px",
+    outlineOffset: "-1px",
+  });
+});
+
+for (const [width, height] of [
+  [1440, 900],
+  [1440, 500],
+  [840, 700],
+  [800, 700],
+  [360, 700],
+])
+  test(`E18-3 search and settings show one scrollbar at ${width} × ${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const expectOne = async (name) => {
+      const found = await gutters(page);
+      expect(found.length, name).toBeLessThanOrEqual(1);
+      for (const { top } of found)
+        expect(top, name).toBeGreaterThanOrEqual(FRAME);
+      expect(await frameBoxes(page), name).toEqual(flush(width));
+    };
+    await page.goto("/#/search");
+    await expect(page.getByRole("searchbox").first()).toBeVisible();
+    await expectOne("search");
+    await follow(page, "#/settings");
+    const groups = page.locator("aside nav button");
+    await expect(groups.first()).toBeVisible();
+    for (const group of await groups.all()) {
+      await group.click();
+      const name = await group.innerText();
+      await expect(group).toHaveAttribute("aria-current", "page");
+      await expectOne(name);
+      // Phần cuối trang vẫn tới được dù nhóm dài hơn cửa sổ.
+      await scrollPageTo(page, 100_000);
+      const rest = await page
+        .locator("main")
+        .evaluate((node) => node.getBoundingClientRect().bottom - innerHeight);
+      expect(rest, name).toBeLessThanOrEqual(1);
+      await scrollPageTo(page, 0);
+    }
+  });
+
+const barTop = (locator) =>
+  locator.evaluate((node) => node.getBoundingClientRect().top);
+
+test("E18-4 sticky bars sit right below the frame", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 360 });
+  for (const [hash, bar, gap] of [
+    [
+      "#/p/wiki-profile-sample?id=00000000-0000-0000-0000-000000000022",
+      heading(page).locator("xpath=.."),
+      0,
+    ],
+    ["#/p/wiki-edit", page.getByRole("toolbar"), 0],
+    ["#/p/ideas-sample", page.locator("[data-idea-detail]"), 8],
+  ]) {
+    await page.goto(`/${hash}`);
+    if (hash.includes("ideas"))
+      await page.getByRole("button", { name: "Mở ý" }).first().click();
+    await expect(bar).toBeVisible();
+    await expect.poll(() => pageOverflow(page)).toBeGreaterThan(200);
+    // Vẫn còn phần dưới của trang để thanh dính, không bị đẩy lên ở cuối.
+    await scrollPageTo(page, 180);
+    await expect.poll(() => barTop(bar), hash).toBe(FRAME + gap);
+    // Không có khe giữa dải khung và thanh: điểm ngay dưới dải thuộc thanh.
+    if (gap === 0)
+      expect(
+        await bar.evaluate((node) => {
+          const { left, width } = node.getBoundingClientRect();
+          return node.contains(document.elementFromPoint(left + width / 2, 38));
+        }),
+        hash,
+      ).toBe(true);
+  }
+});
+
+test("E18-5 going back, forward and reloading keep the scroll position", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 400 });
+  await openLibrary(page);
+  await scrollPageTo(page, 230);
+  await page.waitForTimeout(50);
+  await follow(page, "#/settings");
+  await expect(page.locator("aside nav button").first()).toBeVisible();
+  await scrollPageTo(page, 60);
+  await page.waitForTimeout(50);
+  await page.goBack();
+  await expect(heading(page)).toHaveText("Thư viện");
+  await expect.poll(() => pageTop(page)).toBe(230);
+  await page.goForward();
+  await expect(page.locator("aside nav button").first()).toBeVisible();
+  await expect.poll(() => pageTop(page)).toBe(60);
+  await page.goBack();
+  await expect.poll(() => pageTop(page)).toBe(230);
+
+  await page.reload();
+  await expect(heading(page)).toHaveText("Thư viện");
+  await expect.poll(() => pageTop(page)).toBe(230);
+  // Tác giả cuộn tiếp thì vị trí cũ không kéo trang lại.
+  await page.keyboard.press("Home");
+  await expect.poll(() => pageTop(page)).toBe(0);
+  await page.setViewportSize({ width: 900, height: 400 });
+  await page.waitForTimeout(100);
+  expect(await pageTop(page)).toBe(0);
+});
+
+test("E18-6 scroll keys and the wheel work as soon as a page opens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 400 });
+  const expectKeys = async () => {
+    const end = await pageOverflow(page);
+    for (const [key, reached] of [
+      ["PageDown", (top) => top > 100],
+      ["PageUp", (top) => top === 0],
+      ["Space", (top) => top > 100],
+      ["End", (top) => Math.abs(top - end) <= 1],
+      ["Home", (top) => top === 0],
+    ]) {
+      await page.keyboard.press(key);
+      await expect
+        .poll(async () => reached(await pageTop(page)), key)
+        .toBe(true);
+    }
+  };
+  await openLibrary(page);
+  await expectKeys();
+  // Đi bằng thanh điều hướng: focus đang ở mục vừa bấm.
+  const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
+  await rail.getByRole("link", { name: "Cài đặt" }).click();
+  await expect(page.locator("aside nav button").first()).toBeVisible();
+  await rail.getByRole("link", { name: "Thư viện" }).click();
+  await expect(heading(page)).toHaveText("Thư viện");
+  await expect.poll(() => pageOverflow(page)).toBeGreaterThan(600);
+  await expectKeys();
+  await page.mouse.move(600, 200);
+  await page.mouse.wheel(0, 150);
+  await expect.poll(() => pageTop(page)).toBe(150);
+  // Focus rời đi rồi bấm chỗ trống: như khi cửa sổ cuộn, không điều khiển nào nhận focus và phím vẫn cuộn.
+  await rail.getByRole("link", { name: "Thư viện" }).focus();
+  await page.mouse.click(1090, 390);
+  expect(await page.evaluate(() => document.activeElement.tagName)).toBe(
+    "BODY",
+  );
+  await page.keyboard.press("Home");
+  await expect.poll(() => pageTop(page)).toBe(0);
+});
+
+test("E18-6 the pane leaves the focus a page or the writing area takes", async ({
+  page,
+}) => {
+  await openLibrary(page);
+  // Màn này tự nhận focus lúc mở để dùng được ← → ngay.
+  await follow(page, "#/p/version-compare");
+  await expect(page.locator(".compare")).toBeFocused();
+  await follow(page, "#/library");
+  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  const writing = page.getByRole("textbox", { name: "Vùng viết" });
+  await expect(writing).toBeFocused();
+  await page.keyboard.type("Gió");
+  await expect(writing).toHaveText("Gió");
+});
+
+test("E18-7 the page behind a dialog does not scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 500 });
+  await openLibrary(page);
+  await page.evaluate(() => {
+    const dialog = document.createElement("dialog");
+    dialog.textContent = "Hộp thử";
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+  await page.mouse.move(300, 300);
+  await page.mouse.wheel(0, 400);
+  for (const key of ["PageDown", "End", "Space"])
+    await page.keyboard.press(key);
+  await page.waitForTimeout(150);
+  expect(await pageTop(page)).toBe(0);
+});
+
+test("E18-7 hiding the scrollbar still lets the page scroll", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 500 });
+  await openLibrary(page);
+  await page.evaluate(() => (document.documentElement.dataset.sb = "hide"));
+  const gutter = () =>
+    page
+      .locator("[data-scroll-pane]")
+      .evaluate((node) => node.offsetWidth - node.clientWidth);
+  expect(await gutter()).toBe(0);
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => pageTop(page)).toBeGreaterThan(100);
+  await page.evaluate(() => (document.documentElement.dataset.sb = "thin"));
+  expect(await gutter()).toBe(8);
+  await page.emulateMedia({ forcedColors: "active" });
+  expect(await gutter()).toBe(8);
+});

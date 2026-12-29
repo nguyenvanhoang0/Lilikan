@@ -93,7 +93,16 @@
   />
 </section>
 
-{#if dialog === "apply"}
+{#if dialog === "convert" && preview}
+  <!-- Có mục riêng trùng tên với Thư viện: cho thấy mục nào sẽ nối trước khi chuyển. -->
+  <ApplyDialog
+    crumb={t("settings_writing.path.story_lists", { story: title })}
+    current={mode}
+    {preview}
+    converting
+    onclosed={(chosen: ApplyMode | null) => void converted(chosen !== null)}
+  />
+{:else if dialog === "apply"}
   <ApplyDialog
     crumb={t("settings_writing.path.story", { story: title })}
     current={mode}

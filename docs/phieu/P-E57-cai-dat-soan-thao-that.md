@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/features/settings-general/live.ts` | dòng 1–174 | 1–174 | 627 |
 | 4 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 22–92 | 22–92 | 287 |
 | 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–105 | 66–105 | 92 |
-| 6 | `app/src/app/DocPane.svelte` | dòng 641–671 | 641–671 | 94 |
+| 6 | `app/src/app/DocPane.svelte` | dòng 645–675 | 645–675 | 94 |
 | 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 274–281 | 274–281 | 225 |
 | 8 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | dòng 30–43 | 30–43 | 360 |
 

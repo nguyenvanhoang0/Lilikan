@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** các màn nêu ở Hợp đồng.
-- **Bản sửa của** Không có. TL gom 29/12 từ mục Nên sửa của duyệt [#1153](https://github.com/nguyenvanhoang0/Lilikan/pull/1153), [#1137](https://github.com/nguyenvanhoang0/Lilikan/pull/1137), [#1156](https://github.com/nguyenvanhoang0/Lilikan/pull/1156), câu hỏi của [#1158](https://github.com/nguyenvanhoang0/Lilikan/pull/1158), ca chập chờn ở [#1139](https://github.com/nguyenvanhoang0/Lilikan/pull/1139) và MD-04 của [đối chiếu 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md).
+- **Bản sửa của** Không có. TL gom 29/12 từ mục Nên sửa của duyệt [#1153](https://github.com/nguyenvanhoang0/Lilikan/pull/1153), [#1137](https://github.com/nguyenvanhoang0/Lilikan/pull/1137), [#1156](https://github.com/nguyenvanhoang0/Lilikan/pull/1156), câu hỏi của [#1158](https://github.com/nguyenvanhoang0/Lilikan/pull/1158), ca chập chờn ở [#1139](https://github.com/nguyenvanhoang0/Lilikan/pull/1139) và MD-04 của [đối chiếu 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md). Hàng 14, 15 từ duyệt [#1176](https://github.com/nguyenvanhoang0/Lilikan/pull/1176), [#1166](https://github.com/nguyenvanhoang0/Lilikan/pull/1166).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E12](P-E12-thuat-ngu-ban-dich.md) ([P-E26](P-E26-noi-viet-tiep.md), [P-B48](P-B48-noi-timeline-canh.md), [P-E17](P-E17-sua-hinh-vung-viet-va-thanh-phan-chung.md) đã gộp #1185); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E26](P-E26-noi-viet-tiep.md), [P-B48](P-B48-noi-timeline-canh.md), [P-E17](P-E17-sua-hinh-vung-viet-va-thanh-phan-chung.md) đã gộp #1185) ([P-E12](P-E12-thuat-ngu-ban-dich.md) đã gộp #1156) ([P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1176) ([P-E56](P-E56-don-loi-nho-tren-man.md) đã gộp #1166); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -18,7 +18,7 @@
 | 3 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 420 |
 | 4 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 55–110 | 55–110 | 235 |
 | 5 | `app/src/lib/features/scene-forms/NewTimelineDialog.svelte` | dòng 40–75 | 40–75 | 105 |
-| 6 | `app/tests/editor.spec.js` | dòng 377–398 | 377–398 | 115 |
+| 6 | `app/tests/editor.spec.js` | dòng 378–399 | 378–399 | 115 |
 
 ## Mục tiêu
 
@@ -41,10 +41,12 @@ Mỗi hàng ở bảng dưới hết lỗi, kèm một ca đỏ trước khi s�
 | 11 | Hộp tạo Timeline trên kho chưa có Truyện chọn sẵn «Thuộc Truyện», nút Tạo mờ | chọn sẵn «Độc lập» |
 | 12 | Ca `keeps row height and readable labels` ở `picker.spec.js` có thể đo chủ đề mặc định | đặt chủ đề sau khi app đã áp chủ đề đã lưu; ca kiểm đúng chủ đề đang đo |
 | 13 | `editor.spec.js` «keeps a paragraph id while its text is edited or split» đỏ khoảng một phần tư số lượt khi máy tải nặng, cả trên `main` | tìm nguyên nhân bằng chạy lặp 120 lượt. Do bộ thử thì sửa bộ thử; do editor đổi ID đoạn thật thì **dừng, báo TL** |
+| 14 | Vừa mở trang, focus ở `body` hoặc ở thanh điều hướng: Page Down, Space, End không cuộn trang; ca `E18-6 scroll keys` ở `page-scroll.spec.js` chập chờn khi máy tải nặng | phím cuộn chạy với vùng cuộn chính, trừ khi focus ở ô nhập hay nút dùng phím đó; ca đạt 50/50 lượt có tải |
+| 15 | Tìm và thay: thay chỗ khớp cuối cùng rồi giữ Enter thì chèn đoạn trống vào bài (`FindBar.svelte`) | Enter bị giữ không tới vùng viết; focus chỉ về bài sau khi nhả phím |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/{resume,scene-forms,timeline,translation}/`, `app/src/app/` (`StudioStatus`, `LiveResumeCard`, `StudioPage`), `app/src/lib/workspace/autosave.test.js`, `app/src/lib/bridge/` (chỉ cầu mẫu), `app/src/lib/i18n/vi.json`, bộ thử tương ứng ở `app/tests/`.
+`app/src/lib/features/{resume,scene-forms,timeline,translation}/`, `app/src/lib/shell/`, `app/src/lib/editor/FindBar.svelte`, `app/src/app/` (`StudioStatus`, `LiveResumeCard`, `StudioPage`), `app/src/lib/workspace/autosave.test.js`, `app/src/lib/bridge/` (chỉ cầu mẫu), `app/src/lib/i18n/vi.json`, bộ thử tương ứng ở `app/tests/`.
 
 ## Miền hỗ trợ
 
@@ -59,7 +61,7 @@ Mỗi hàng ở bảng dưới hết lỗi, kèm một ca đỏ trước khi s�
 
 ## Nghiệm thu
 
-- [ ] Mười ba hàng đạt; hàng 1, 2, 3, 5, 7, 8, 9, 10, 11 có ca đỏ trước khi sửa.
+- [ ] Mười lăm hàng đạt; hàng 1, 2, 3, 5, 7, 8, 9, 10, 11, 14, 15 có ca đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

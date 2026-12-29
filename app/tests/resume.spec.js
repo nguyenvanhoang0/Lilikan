@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageWidth } from "./support/page-scroll.js";
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 import {
   freezePageClock,
@@ -497,7 +498,7 @@ test("no horizontal page scroll at 1100 px in any view", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 900 });
   const wide = () =>
     page.evaluate(() => {
-      const root = globalThis.document.documentElement;
+      const root = document.querySelector("[data-scroll-pane]");
       return root.scrollWidth - root.clientWidth;
     });
   await status(page, "?items=all&backup=error&save=error");
@@ -973,8 +974,6 @@ test.describe("the real studio and library", () => {
       expect(Math.round(box.height)).toBe(34);
       expect(box.y + box.height).toBeLessThanOrEqual(900);
       expect(frames.y + frames.height).toBeLessThanOrEqual(box.y + 0.5);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBe(width);
+      expect(await pageWidth(page)).toBe(width);
     });
 });

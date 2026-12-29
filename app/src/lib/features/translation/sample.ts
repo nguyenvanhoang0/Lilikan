@@ -45,19 +45,6 @@ export interface SampleState {
   readonly drafts: readonly StoredDraft[];
 }
 
-// Ngôn ngữ chọn được ở «Tạo bản dịch…». Có cả tiếng Việt để thấy câu chặn cùng ngôn ngữ.
-export const SAMPLE_LANGUAGES: readonly string[] = [
-  "en",
-  "ja",
-  "ko",
-  "zh",
-  "fr",
-  "de",
-  "es",
-  "th",
-  "vi",
-];
-
 function text(prefix: string, lines: readonly string[]): DocContent {
   return {
     type: "doc",

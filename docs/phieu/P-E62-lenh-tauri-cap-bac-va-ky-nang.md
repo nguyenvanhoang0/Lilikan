@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 127–216 | 127–216 | 281 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 171–255 | 171–255 | 314 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/skills/learned.rs` | dòng 200–249 | 200–249 | 126 |
-| 5 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 43–62 | 43–62 | 357 |
+| 5 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 43–62 | 43–62 | 383 |
 
 ## Mục tiêu
 

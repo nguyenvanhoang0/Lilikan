@@ -18,7 +18,7 @@
 | 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 32–35 | 32–35 | 154 |
 | 4 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 9–41 | 9–41 | 219 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 72–86 | 72–86 | 194 |
-| 6 | `app/src/lib/features/library/StoryPage.svelte` | dòng 565–645 | 565–645 | 177 |
+| 6 | `app/src/lib/features/library/StoryPage.svelte` | dòng 588–668 | 588–668 | 177 |
 | 7 | `app/src/lib/features/library/VolumePage.svelte` | dòng 195–290 | 195–290 | 177 |
 | 8 | `app/src/lib/features/library/DraftList.svelte` | dòng 75–105 | 75–105 | 56 |
 | 9 | `app/src/lib/features/archive/VolumePage.svelte` | dòng 130–160 | 130–160 | 108 |

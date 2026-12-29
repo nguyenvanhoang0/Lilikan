@@ -16,7 +16,7 @@
 | 1 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 153–163 | 153–163 | 163 |
 | 2 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 20–48 | 20–48 | 177 |
 | 3 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–218 | 1–218 | 460 |
-| 4 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–90 | 1–90 | 388 |
+| 4 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–96 | 1–96 | 405 |
 
 ## Mục tiêu
 

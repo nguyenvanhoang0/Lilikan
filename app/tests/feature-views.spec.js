@@ -274,8 +274,8 @@ test("the group strip follows B1 and works from the keyboard", async ({
   expect(
     await page.evaluate(
       () =>
-        document.documentElement.scrollWidth <=
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth <=
+        document.querySelector("[data-scroll-pane]").clientWidth,
     ),
   ).toBe(true);
 });

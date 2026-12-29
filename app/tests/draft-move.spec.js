@@ -594,7 +594,9 @@ test("B60-8 the row and the dialog fit a narrow window", async ({ page }) => {
   expect(box.x + box.width).toBeLessThanOrEqual(360);
   expect(
     await page.evaluate(
-      () => document.documentElement.scrollWidth - innerWidth,
+      () =>
+        document.querySelector("[data-scroll-pane]").scrollWidth -
+        document.querySelector("[data-scroll-pane]").clientWidth,
     ),
   ).toBeLessThanOrEqual(0);
 });
