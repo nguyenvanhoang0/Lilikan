@@ -90,6 +90,19 @@ async function openPair(page) {
   await expect(text(frame(page, "Thư"))).toContainText("Lá thư cũ.");
 }
 
+// Bài mất rồi nhận lại focus. ProseMirror đối chiếu vùng chọn thêm một lần, 20 ms sau khi nhận focus; phím bấm trước
+// lúc đó có thể bị trả lại chỗ cũ, mà tác giả không bấm nhanh tới vậy. Hẹn giờ đặt trong trang, sau lượt của
+// ProseMirror và dài hơn, nên luôn chạy sau lượt đó, kể cả khi máy bận.
+const refocus = (page) =>
+  text(page).evaluate(
+    (root) =>
+      new Promise((settled) => {
+        root.blur();
+        root.focus();
+        setTimeout(settled, 40);
+      }),
+  );
+
 // Bôi như tác giả kéo chuột từ (đoạn, vị trí) tới (đoạn, vị trí); đoạn đếm từ 1.
 async function select(scope, [fromNo, from], [toNo, to]) {
   const area = text(scope).first();
@@ -373,13 +386,10 @@ test.describe("1 · dọn Soạn thảo", () => {
     page,
   }) => {
     await openChapter(page);
-    await text(page).focus();
+    await refocus(page);
     await page.keyboard.press("Control+End");
     for (let turn = 0; turn < 5; turn += 1) {
-      await text(page).evaluate((root) => {
-        root.blur();
-        root.focus();
-      });
+      await refocus(page);
       await page.keyboard.press("Control+Home");
       for (let step = 0; step < 3; step += 1)
         await page.keyboard.press("Shift+ArrowRight");

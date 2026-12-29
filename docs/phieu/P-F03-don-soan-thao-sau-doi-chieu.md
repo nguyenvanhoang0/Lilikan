@@ -134,4 +134,5 @@ Bôi «gió chướng»: thanh nổi có Đậm, Nghiêng, Ngoặc, rồi «Tạ
   1. Dấu ngoặc lấy định dạng của chữ kề nó trong vùng bôi. Giữ không?
   2. Chưa biết Timeline bật hay tắt thì chưa hiện «Tạo cảnh». Giữ không?
 - **Người kiểm xem kỹ:** Dán bằng menu trên WebView2 có hỏi quyền clipboard không; phím Menu có mở thêm menu gốc không.
-- **Tiêu hao:** một phiên; không đo được % hạn mức.
+- **Sửa vòng 1:** ca «1.9 Home…» chập chờn vì bấm phím trước lượt đối chiếu vùng chọn 20 ms của ProseMirror; máy bận thì lượt đó trễ và trả con trỏ về cuối bài. Chỉ sửa ca thử: chờ qua lượt đó rồi mới bấm, vẫn trong 200 ms của (b). Máy bận: ca đã sửa lặp 100 lần không đỏ; tắt `trustCaretKey` thì đỏ 10/10. Đã lấy `main` mới, gỡ xung đột ở `StudioPage.svelte` (phần khai báo của P-E84).
+- **Tiêu hao:** hai phiên; không đo được % hạn mức.
