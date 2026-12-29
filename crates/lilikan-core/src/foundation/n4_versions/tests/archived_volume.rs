@@ -93,7 +93,7 @@ impl Fixture {
             object_id: self.chapter.0,
             undo_of_op_id: None,
         };
-        vault_archive(&self.vault, &self.editor, req, 9).unwrap();
+        vault_archive(&self.vault, &self.editor, req, 9, &[]).unwrap();
         assert_eq!(self.lifecycle(self.chapter.0), "archived");
     }
 

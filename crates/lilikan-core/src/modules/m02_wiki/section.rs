@@ -5,9 +5,13 @@ use uuid::Uuid;
 
 use super::{available_wiki_features, invalid, profile::ProfileHead, profile_scope};
 use crate::{
-    common::error::AppError,
+    common::{error::AppError, id::DocId},
     foundation::n1_vault::storage::{DbFile, Vault},
 };
+
+mod body;
+pub use body::create_section_body;
+pub(super) use body::{require_no_bodies, section_bodies};
 
 /// Mục lưu trong danh mục, phù hợp với nhãn của hồ sơ và tính năng bật.
 #[derive(Debug, Eq, PartialEq)]
@@ -25,6 +29,8 @@ pub struct ProfileSection {
     pub position: i64,
     pub collapsed: bool,
     pub hidden: bool,
+    /// Bài viết của mục, trống khi chưa viết.
+    pub body_doc_id: Option<DocId>,
 }
 
 /// Gợi ý mỗi mục đúng một lần nếu khớp ít nhất một nhãn hay dùng chung.
@@ -149,13 +155,14 @@ pub(super) fn ensure_section(
 // của từng hồ sơ trong phiên, kể cả khi mục đã có. DDL tạm cùng giao dịch
 // nên lỗi hoặc ngắt trước commit sẽ trả lại lượt cũ. CREATE AS không tăng
 // total_changes nên giữ nguyên commit_seq khi hồ sơ không đổi.
+// Trả `true` khi đây là lượt gửi lại của lượt thêm gần nhất.
 fn bind_add(
     tx: &Connection,
     profile: Uuid,
     op: OpId,
     code: &str,
     position: Option<i64>,
-) -> Result<(), AppError> {
+) -> Result<bool, AppError> {
     // Phần động của tên bảng chỉ gồm chữ số hex của UUID do lõi xác định.
     let table = format!("wiki_section_add_{}", profile.simple());
     if tx
@@ -169,7 +176,7 @@ fn bind_add(
         )?;
         if same_op {
             return if same_request {
-                Ok(())
+                Ok(true)
             } else {
                 Err(conflict(code))
             };
@@ -182,7 +189,7 @@ fn bind_add(
         ),
         params![op.0.as_bytes(), code, position],
     )?;
-    Ok(())
+    Ok(false)
 }
 
 pub(super) fn change(
@@ -210,15 +217,22 @@ pub(super) fn change(
             }
             Ok(())
         };
+        let missing = || AppError::new("notfound.object");
         let catalog = || in_catalog(tx, h.scope, code);
         match action {
             Change::Add => {
-                bind_add(tx, id, op, code, position)?;
+                let replayed = bind_add(tx, id, op, code, position)?;
                 if !catalog()? {
                     return Err(invalid("section_code"));
                 }
-                if old.is_some() {
-                    return Ok(false);
+                if let Some(s) = old {
+                    // Thêm lại mục đã bỏ thì hiện lại ở chỗ cũ. Lượt gửi lại đến sau khi
+                    // tác giả bỏ mục không được hiện mục trở lại.
+                    return if s.hidden && !replayed {
+                        set_hidden(tx, id, code, false)
+                    } else {
+                        Ok(false)
+                    };
                 }
                 insert_root(tx, id, code, position)?;
             }
@@ -248,51 +262,57 @@ pub(super) fn change(
                     place(tx, id, Some(parent), code, position, false)?;
                 }
             }
-            other => {
-                let s = old
-                    .filter(|s| s.parent_code.is_some())
-                    .ok_or_else(|| AppError::new("notfound.object"))?;
-                let parent = s
-                    .parent_code
-                    .as_deref()
-                    .ok_or_else(|| invalid("parent_section_code"))?;
-                match other {
-                    Change::Move(target) => {
-                        let target = target.unwrap_or(parent);
-                        require_parent(tx, id, target)?;
-                        let moved = target != parent;
-                        if moved {
-                            unique(target, s.name.as_deref().unwrap_or_default())?;
-                            place(tx, id, Some(parent), code, None, true)?;
-                            tx.execute("UPDATE wiki_sections SET parent_section_code=? WHERE profile_id=? AND section_code=?",params![target,id.as_bytes(),code])?;
-                        }
-                        return Ok(place(tx, id, Some(target), code, position, false)? || moved);
+            Change::Move(target) => {
+                let s = old.ok_or_else(missing)?;
+                let Some(parent) = s.parent_code.as_deref() else {
+                    // Mục lớn chỉ đổi thứ tự giữa các mục lớn, không thành mục nhỏ.
+                    if target.is_some() {
+                        return Err(invalid("parent_section_code"));
                     }
-                    Change::Rename(name) => {
-                        unique(parent, name)?;
-                        if s.name.as_deref() == Some(name) {
-                            return Ok(false);
-                        }
-                        tx.execute(
-                            "UPDATE wiki_sections SET name=? WHERE profile_id=? AND section_code=?",
-                            params![name, id.as_bytes(), code],
-                        )?;
-                    }
-                    Change::Hidden(hidden) => {
-                        if s.hidden == hidden {
-                            return Ok(false);
-                        }
-                        tx.execute("UPDATE wiki_sections SET hidden=? WHERE profile_id=? AND section_code=?",params![hidden,id.as_bytes(),code])?;
-                    }
-                    _ => return Err(AppError::new("internal.bug")),
+                    return place(tx, id, None, code, position, false);
+                };
+                let target = target.unwrap_or(parent);
+                require_parent(tx, id, target)?;
+                let moved = target != parent;
+                if moved {
+                    unique(target, s.name.as_deref().unwrap_or_default())?;
+                    place(tx, id, Some(parent), code, None, true)?;
+                    tx.execute("UPDATE wiki_sections SET parent_section_code=? WHERE profile_id=? AND section_code=?",params![target,id.as_bytes(),code])?;
                 }
+                return Ok(place(tx, id, Some(target), code, position, false)? || moved);
+            }
+            Change::Rename(name) => {
+                let s = old.ok_or_else(missing)?;
+                unique(s.parent_code.as_deref().ok_or_else(missing)?, name)?;
+                if s.name.as_deref() == Some(name) {
+                    return Ok(false);
+                }
+                tx.execute(
+                    "UPDATE wiki_sections SET name=? WHERE profile_id=? AND section_code=?",
+                    params![name, id.as_bytes(), code],
+                )?;
+            }
+            Change::Hidden(hidden) => {
+                if old.ok_or_else(missing)?.hidden == hidden {
+                    return Ok(false);
+                }
+                return set_hidden(tx, id, code, hidden);
             }
         }
         Ok(true)
     })
 }
+
+fn set_hidden(tx: &Connection, id: Uuid, code: &str, hidden: bool) -> Result<bool, AppError> {
+    tx.execute(
+        "UPDATE wiki_sections SET hidden=? WHERE profile_id=? AND section_code=?",
+        params![hidden, id.as_bytes(), code],
+    )?;
+    Ok(true)
+}
+
 /// Thêm mục gốc có trong danh mục của phạm vi. Mã không có trả `input.invalid`;
-/// hồ sơ thiếu trả `notfound.object`. Lặp lại giữ mục hiện có.
+/// hồ sơ thiếu trả `notfound.object`. Lặp lại giữ mục hiện có, mục đang ẩn thì hiện lại ở chỗ cũ.
 /// Khi Wiki tắt trả `module.off`.
 pub fn add_catalog_section(
     vault: &Vault,
@@ -348,7 +368,7 @@ fn require_parent(conn: &Connection, profile_id: Uuid, code: &str) -> Result<(),
 }
 
 /// Dời mục con, giữ nguyên mã, giá trị và trạng thái thu gọn/ẩn.
-/// Trả `input.invalid` nếu cha sai, `notfound.object` nếu mục con không có.
+/// Trả `input.invalid` nếu cha sai hoặc `code` là mục gốc, `notfound.object` nếu không có mục.
 /// Khi Wiki tắt trả `module.off`.
 pub fn move_subsection(
     vault: &Vault,
@@ -388,8 +408,8 @@ pub fn rename_subsection(
     )
 }
 
-/// Ẩn hoặc hiện mục con, giữ nguyên giá trị và cờ thu gọn.
-/// Mục con thiếu trả `notfound.object`.
+/// Ẩn hoặc hiện mục gốc hay mục con, giữ nguyên bài, giá trị và cờ thu gọn.
+/// Ẩn mục gốc không đổi cờ của mục con bên trong. Mục thiếu trả `notfound.object`.
 /// Khi Wiki tắt trả `module.off`.
 pub fn set_subsection_hidden(
     vault: &Vault,
@@ -409,7 +429,8 @@ pub fn set_subsection_hidden(
     )
 }
 
-/// Đọc các mục theo thứ tự lưu, có thể lấy cả mục ẩn. Hồ sơ thiếu trả `notfound.object`.
+/// Đọc các mục theo thứ tự lưu, có thể lấy cả mục ẩn. Khi không lấy mục ẩn thì mục con có
+/// mục gốc đang ẩn cũng bị bỏ. Hồ sơ thiếu trả `notfound.object`.
 pub fn list_sections(
     vault: &Vault,
     profile_id: Uuid,
@@ -433,9 +454,13 @@ pub(super) fn read_sections(
     include_hidden: bool,
 ) -> Result<Vec<ProfileSection>, AppError> {
     let mut stmt = conn.prepare(
-        "SELECT s.section_code, coalesce(s.name, c.name), s.parent_section_code, s.position, s.collapsed, s.hidden
+        "SELECT s.section_code, coalesce(s.name, c.name), s.parent_section_code, s.position, s.collapsed, s.hidden,
+                s.body_doc_id
          FROM wiki_sections AS s LEFT JOIN wiki_section_catalog AS c ON c.scope_id = ?3 AND c.section_code = s.section_code
-         WHERE s.profile_id = ?1 AND (?2 OR s.hidden = 0) ORDER BY s.position, s.section_code",
+         LEFT JOIN wiki_sections AS parent
+             ON parent.profile_id = s.profile_id AND parent.section_code = s.parent_section_code
+         WHERE s.profile_id = ?1 AND (?2 OR (s.hidden = 0 AND parent.hidden IS NOT 1))
+         ORDER BY s.position, s.section_code",
     )?;
     let rows = stmt.query_map(
         params![profile_id.as_bytes(), include_hidden, scope_id.as_bytes()],
@@ -447,6 +472,7 @@ pub(super) fn read_sections(
                 position: row.get(3)?,
                 collapsed: row.get(4)?,
                 hidden: row.get(5)?,
+                body_doc_id: row.get::<_, Option<_>>(6)?.map(DocId::from_bytes),
             })
         },
     )?;
