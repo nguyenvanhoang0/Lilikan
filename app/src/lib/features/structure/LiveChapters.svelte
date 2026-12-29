@@ -78,7 +78,7 @@
     library: LibraryCommands;
     // Đọc `lib.pub` theo Quyển hoặc Truyện của danh sách.
     features: Pick<ScopeFeatures, "isEnabled">;
-    // `null`: Chương ngoài Quyển ở trang Truyện, chỉ có Mở và Dời.
+    // `null`: Chương ngoài Quyển ở trang Truyện.
     volumeId: VolumeId | null;
     label: string;
     empty: string;
@@ -455,7 +455,9 @@
   {label}
   {empty}
   readOnly={readOnly || !predictable}
-  ordering={volumeId !== null}
+  lockReason={readOnly
+    ? t("structure.row.read_only")
+    : t("structure.row.no_numbering")}
   onopen={({ doc_id }: StructureChapter) => {
     if (doc_id !== null) open(doc_id);
   }}

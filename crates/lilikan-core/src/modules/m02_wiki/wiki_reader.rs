@@ -10,11 +10,15 @@ use uuid::Uuid;
 
 use crate::{
     common::{error::AppError, id::VolumeId},
-    contracts::wiki::v1::{
-        FindByNameRequest, Gender, IdeaAdoption, IdeaAdoptionsRequest, Lifecycle, LinkedProfile,
-        LinkedProfilesRequest, Name, NameMatch, NameRole, ProfileCard, ProfileGetRequest,
-        ProfileGetResult, ProfileListItem, ProfilePage, ProfilesListRequest, ResolveRequest,
-        WikiProvider,
+    contracts::{
+        ATTRIBUTE_CODE_BATCH_SIZE, validate_batch,
+        wiki::v1::{
+            AttributeDefinition, AttributeDefinitionsRequest, AttributeDefinitionsResult,
+            AttributeKind, AttributeOption, FindByNameRequest, Gender, IdeaAdoption,
+            IdeaAdoptionsRequest, Lifecycle, LinkedProfile, LinkedProfilesRequest, Name, NameMatch,
+            NameRole, ProfileCard, ProfileGetRequest, ProfileGetResult, ProfileListItem,
+            ProfilePage, ProfilesListRequest, ResolveRequest, WikiProvider,
+        },
     },
     foundation::n5_search::{fold_accents, keep_accents},
 };
@@ -22,6 +26,7 @@ use crate::{
 use super::{
     PROFILE_KIND,
     adoption::read_idea_adoptions,
+    definition::{Definition, ValueKind, read_definitions_in, read_options_in},
     invalid,
     lifecycle::resolve_profile_in,
     placement::{LIVE_PLACEMENTS, require_story_volume},
@@ -87,6 +92,14 @@ impl WikiProvider<Transaction<'_>> for WikiReadProvider {
         request: IdeaAdoptionsRequest,
     ) -> Result<Vec<IdeaAdoption>, AppError> {
         <Self as WikiProvider<Connection>>::idea_adoptions(self, tx, request)
+    }
+
+    fn attribute_definitions(
+        &self,
+        tx: &Transaction<'_>,
+        request: AttributeDefinitionsRequest,
+    ) -> Result<AttributeDefinitionsResult, AppError> {
+        <Self as WikiProvider<Connection>>::attribute_definitions(self, tx, request)
     }
 }
 
@@ -271,6 +284,62 @@ impl WikiProvider<Connection> for WikiReadProvider {
         request: IdeaAdoptionsRequest,
     ) -> Result<Vec<IdeaAdoption>, AppError> {
         read_idea_adoptions(conn, &request)
+    }
+
+    fn attribute_definitions(
+        &self,
+        conn: &Connection,
+        request: AttributeDefinitionsRequest,
+    ) -> Result<AttributeDefinitionsResult, AppError> {
+        validate_batch("codes", request.codes.len(), &ATTRIBUTE_CODE_BATCH_SIZE)?;
+        require_provider(conn, request.scope_id)?;
+
+        let mut found: BTreeMap<_, _> =
+            read_definitions_in(conn, request.scope_id, &request.codes)?
+                .into_iter()
+                .map(|definition| (definition.code.clone(), published(definition)))
+                .collect();
+        for (code, option) in read_options_in(conn, request.scope_id, &request.codes)? {
+            // Đổi kiểu trường giữ tùy chọn đã lưu, nhưng chỉ kiểu `option` mới dùng chúng.
+            if let Some(field) = found.get_mut(&code)
+                && field.kind == AttributeKind::Option
+            {
+                field.options.push(AttributeOption {
+                    option_id: option.id,
+                    label: option.name,
+                    hidden: option.hidden,
+                });
+            }
+        }
+
+        let mut result = AttributeDefinitionsResult {
+            items: Vec::new(),
+            missing: Vec::new(),
+        };
+        for code in request.codes {
+            match found.get(&code) {
+                Some(field) => result.items.push(field.clone()),
+                None => result.missing.push(code),
+            }
+        }
+        Ok(result)
+    }
+}
+
+fn published(definition: Definition) -> AttributeDefinition {
+    AttributeDefinition {
+        code: definition.code,
+        label: definition.name,
+        kind: match definition.kind {
+            ValueKind::Text => AttributeKind::Text,
+            ValueKind::Number => AttributeKind::Number,
+            ValueKind::Date => AttributeKind::Date,
+            ValueKind::Option => AttributeKind::Option,
+            ValueKind::Ref => AttributeKind::Ref,
+        },
+        unit: definition.unit,
+        options: Vec::new(),
+        hidden: definition.hidden,
     }
 }
 

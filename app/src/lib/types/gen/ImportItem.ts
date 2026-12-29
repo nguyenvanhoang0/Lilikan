@@ -47,6 +47,10 @@ copy_blocked: ImportCopyBlock | null,
  */
 take_incoming_allowed: boolean, 
 /**
+ * Khóa lý do khi codec từ chối riêng mục này. Trống nếu chỉ là chưa hỗ trợ.
+ */
+take_incoming_blocked: string | null, 
+/**
  * Các Doc cần giữ để hết khác biệt.
  */
 settled_by_keeping: Array<string>, };

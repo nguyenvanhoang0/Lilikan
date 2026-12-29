@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** mở app, [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
 - **Bản sửa của** Không có. Từ số đo của [P-C28](P-C28-bo-do-kho-lon.md); [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 4 (TL 29/12).
 
-- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B54](P-B54-vong-doi-worker-tim-kiem.md) ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051) ([P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã gộp #484); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-Do-kho-lon-2026-12-29.md` | dòng 9–45 | 9–45 | 954 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 660–723 | 660–723 | 219 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 688–751 | 688–751 | 219 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 225–275 | 225–275 | 138 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 133–162 | 133–162 | 108 |
-| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 74–79 | 74–79 | 94 |
+| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 76–81 | 76–81 | 94 |
 
 ## Mục tiêu
 

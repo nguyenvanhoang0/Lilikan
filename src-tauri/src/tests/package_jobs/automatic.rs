@@ -31,6 +31,8 @@ use serde_json::Value;
 use super::*;
 use crate::tests::{PANE_ID, WORKSPACE_KEY, text_content};
 
+mod library;
+
 const WAIT: Duration = Duration::from_secs(15);
 
 type Gate = (mpsc::Sender<()>, mpsc::Receiver<()>);
@@ -40,16 +42,25 @@ type Gate = (mpsc::Sender<()>, mpsc::Receiver<()>);
 struct HeldCapture {
     gates: Mutex<VecDeque<Gate>>,
     registered: AtomicUsize,
+    /// Cổng và lỗi riêng cho lượt Toàn Thư viện (P-A92), để lượt này không lấy cổng của Truyện.
+    library_gates: Mutex<VecDeque<Gate>>,
+    library_error: Mutex<Option<&'static str>>,
+    library_captures: AtomicUsize,
 }
 
 impl HeldCapture {
     fn hold_next(&self) -> Held {
+        Self::hold(&self.gates)
+    }
+
+    fn hold_next_library(&self) -> Held {
+        Self::hold(&self.library_gates)
+    }
+
+    fn hold(gates: &Mutex<VecDeque<Gate>>) -> Held {
         let (entered, wait_entered) = mpsc::channel();
         let (release, wait_release) = mpsc::channel();
-        self.gates
-            .lock()
-            .unwrap()
-            .push_back((entered, wait_release));
+        gates.lock().unwrap().push_back((entered, wait_release));
         Held {
             wait_entered,
             release,
@@ -78,8 +89,26 @@ impl PackageCodec for HeldCapture {
         "pause"
     }
 
-    fn capture(&self, _: &Connection, _: &PackageSelection) -> Result<ModuleRecords, AppError> {
-        let gate = self.gates.lock().unwrap().pop_front();
+    fn capture(
+        &self,
+        workspace: &Connection,
+        selection: &PackageSelection,
+    ) -> Result<ModuleRecords, AppError> {
+        let library = workspace.query_row(
+            "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+            [],
+            |row| row.get(0),
+        )?;
+        let gates = if selection.contains_scope(Uuid::from_bytes(library)) {
+            self.library_captures.fetch_add(1, Ordering::AcqRel);
+            if let Some(code) = *self.library_error.lock().unwrap() {
+                return Err(AppError::new(code));
+            }
+            &self.library_gates
+        } else {
+            &self.gates
+        };
+        let gate = gates.lock().unwrap().pop_front();
         if let Some((entered, release)) = gate {
             entered.send(()).unwrap();
             release.recv_timeout(WAIT).unwrap();
@@ -225,15 +254,35 @@ impl Desk {
         self.published().into_iter().map(|(_, code)| code).collect()
     }
 
+    /// Bỏ gói Toàn Thư viện do lượt tự động tạo: các ca của `library` đọc riêng (P-A92).
     fn published(&self) -> Vec<(Uuid, String)> {
+        self.every_published()
+            .into_iter()
+            .filter(|(library, _, code)| !library || code == "full_library")
+            .map(|(_, scope, code)| (scope, code))
+            .collect()
+    }
+
+    /// Mọi thế hệ, kèm dấu cho biết thế hệ đó là gói Toàn Thư viện.
+    fn every_published(&self) -> Vec<(bool, Uuid, String)> {
         let vault = self.state().session().unwrap().vault.clone();
         vault
             .read(DbFile::Workspace, |db| {
+                // Gói mục Thư viện và gói Toàn Thư viện cùng `scope_id`, chỉ khác thư mục đã công bố.
                 let mut query = db.prepare(
-                    "SELECT scope_id, policy_code FROM backup_publications ORDER BY rowid",
+                    "SELECT j.receipt ->> '$.directory', p.scope_id, p.policy_code
+                     FROM backup_publications p JOIN op_jobs j ON j.job_id = p.generation_id
+                     ORDER BY p.rowid",
                 )?;
-                let rows =
-                    query.query_map([], |row| Ok((Uuid::from_bytes(row.get(0)?), row.get(1)?)))?;
+                let rows = query.query_map([], |row| {
+                    let directory = PathBuf::from(row.get::<_, String>(0)?);
+                    let kind = directory.ancestors().nth(2).and_then(Path::file_name);
+                    Ok((
+                        kind.is_some_and(|name| name == "library"),
+                        Uuid::from_bytes(row.get(1)?),
+                        row.get(2)?,
+                    ))
+                })?;
                 Ok(rows.collect::<Result<_, _>>()?)
             })
             .unwrap()
@@ -664,6 +713,44 @@ fn text_written_while_the_folder_is_missing_is_backed_up_when_it_returns() {
         desk.wait_idle();
         assert_eq!(desk.published().len(), before + 1);
     }
+}
+
+#[test]
+fn text_written_in_a_launch_without_the_folder_is_backed_up_by_the_next_launch() {
+    // Phiếu P-E76, ca 1: app tự mở kho khi ổ vắng, viết, đóng; hôm sau cắm ổ lại thì sao lưu chạy tiếp.
+    let (root, destination) = root_with_backup();
+    let (folder, away) = (root.path().join("vault"), root.path().join("rút"));
+    let chapter = {
+        let desk = Desk::open(root.path(), "vault");
+        desk.choose(&destination);
+        desk.chapter()
+    };
+    let picker = || panic!("The picker opened by itself");
+    let launch = || Desk {
+        app: Harness::start(AppState::new(
+            root.path().join("data"),
+            Box::new(picker),
+            None,
+        )),
+        codec: Arc::default(),
+    };
+    fs::rename(&folder, &away).unwrap();
+    {
+        let desk = launch();
+        desk.app.open_vault();
+        desk.report("opened");
+        desk.save(&chapter.target, "Viết khi ổ vắng", "session_end");
+        desk.report("left_studio");
+        desk.wait_idle();
+        assert!(desk.published().is_empty());
+        assert!(!folder.exists());
+    }
+    fs::rename(&away, &folder).unwrap();
+    let desk = launch();
+    desk.app.open_vault();
+    desk.report("opened");
+    desk.wait_idle();
+    assert_eq!(desk.published(), [(id(&chapter.story), "catch_up".into())]);
 }
 
 #[test]

@@ -101,7 +101,14 @@ impl Backup<'_> {
         let io = StagingIo(Some(self.clock));
         let base = support::destination(io, req.destination)?;
         let root = support::root(io, &base, source)?;
-        let mut inventory = self.recover(&root, source, codecs, io, &mut *observe)?;
+        let mut inventory =
+            self.recover(&root, source, codecs, io, &mut |boundary: Boundary<'_>| {
+                // Đọc kiểm từng gói cũ cũng tốn thời gian ở kho lớn nên phải dừng được giữa hai gói.
+                if matches!(boundary, Boundary::BeforeVerify) {
+                    check_cancelled(cancel)?;
+                }
+                observe(boundary)
+            })?;
         if let Some(existing) = inventory
             .verified
             .iter()
@@ -130,7 +137,8 @@ impl Backup<'_> {
                 destination: &root,
                 job_id,
                 scope: req.scope,
-                history: if req.policy.automatic() {
+                // Đường dò gói khi nối lại hay phục hồi chỉ nhận gói Toàn Thư viện mang đủ lịch sử.
+                history: if req.policy.automatic() && req.scope != PackageScope::Library {
                     HistoryPolicy::Automatic
                 } else {
                     HistoryPolicy::Full

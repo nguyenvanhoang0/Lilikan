@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use super::{
     super::records::{Attribute, FieldOption, Profile, RefState, Reference},
-    PROFILE_KIND, unreadable,
+    PROFILE_KIND, require_written, unreadable,
 };
 use crate::{
     common::{UtcMs, error::AppError},
@@ -21,13 +21,14 @@ use crate::{
     },
 };
 
+/// Nạp một trường. Trả các đích không dùng được: ở ngoài gói hoặc đã dọn.
 pub(super) fn load(
     tx: &Transaction<'_>,
     profile: &Profile,
     field: &Attribute,
     now: UtcMs,
     options: &mut Options,
-) -> Result<(), AppError> {
+) -> Result<Vec<Uuid>, AppError> {
     let scope = profile.owner_scope_id.as_bytes();
     let definition = &field.definition;
     let local = local_field_kind(tx, profile.owner_scope_id, &field.attribute_code)?;
@@ -59,27 +60,36 @@ pub(super) fn load(
         ),
         None => field.value.clone(),
     };
-    tx.execute(
+    let written = tx.execute(
         "INSERT INTO wiki_attributes (attribute_id,profile_id,section_code,attribute_code,value,position,updated_utc_ms)
-         VALUES (?1,?2,?3,?4,?5,?6,?7)",
+         VALUES (?1,?2,?3,?4,?5,?6,?7)
+         ON CONFLICT(attribute_id) DO UPDATE SET section_code=excluded.section_code,
+            attribute_code=excluded.attribute_code,value=excluded.value,position=excluded.position,
+            updated_utc_ms=excluded.updated_utc_ms
+         WHERE profile_id=excluded.profile_id",
         params![field.attribute_id.as_bytes(),profile.id.as_bytes(),field.section_code,field.attribute_code,
             value.to_string(),field.position,field.updated_utc_ms],
     )?;
+    require_written(written, "field", field.attribute_id)?;
 
+    let mut missing = Vec::new();
     let mut purged = Vec::new();
     for link in &field.refs {
         match load_reference(tx, profile, field.attribute_id, link)? {
             Availability::Present => {}
-            Availability::OutsidePackage => enqueue_outside_wiki_ref_review(
-                tx,
-                &OutsideWikiRefReview {
-                    scope_id: profile.owner_scope_id,
-                    owner_id: profile.id,
-                    attribute_id: field.attribute_id,
-                    outside_profile_id: link.target_id,
-                },
-                now,
-            )?,
+            Availability::OutsidePackage => {
+                missing.push(link.target_id);
+                enqueue_outside_wiki_ref_review(
+                    tx,
+                    &OutsideWikiRefReview {
+                        scope_id: profile.owner_scope_id,
+                        owner_id: profile.id,
+                        attribute_id: field.attribute_id,
+                        outside_profile_id: link.target_id,
+                    },
+                    now,
+                )?;
+            }
             Availability::Purged => purged.push(link.target_id),
         }
     }
@@ -96,7 +106,8 @@ pub(super) fn load(
             field.updated_utc_ms,
         )?;
     }
-    Ok(())
+    missing.extend(purged);
+    Ok(missing)
 }
 
 pub(in crate::modules::m02_wiki::package) fn local_field_kind(

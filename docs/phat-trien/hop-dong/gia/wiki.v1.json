@@ -1,7 +1,7 @@
 {
  "hop_dong": "wiki",
  "phien_ban": 1,
- "nguon": "sqlite/du_lieu_mau/workspace.sql",
+ "nguon": "sqlite/du_lieu_mau/workspace.sql, rồi sqlite/du_lieu_mau/wiki_truong.sql",
  "ca": [
   {
    "phuong_thuc": "profile_get",
@@ -276,6 +276,154 @@
     ]
    },
    "ket_qua": []
+  },
+  {
+   "phuong_thuc": "attribute_definitions",
+   "tham_so": {
+    "scope_id": "00000000-0000-0000-0000-000000000010",
+    "codes": [
+     "old_note",
+     "sect",
+     "role",
+     "age",
+     "birth_date",
+     "mentor"
+    ]
+   },
+   "ket_qua": {
+    "items": [
+     {
+      "code": "old_note",
+      "label": "Ghi chú cũ",
+      "kind": "text",
+      "unit": null,
+      "options": [],
+      "hidden": true
+     },
+     {
+      "code": "sect",
+      "label": "Môn phái",
+      "kind": "option",
+      "unit": null,
+      "options": [
+       {
+        "option_id": "00000000-0000-0000-0000-000000000154",
+        "label": "Vô phái",
+        "hidden": false
+       },
+       {
+        "option_id": "00000000-0000-0000-0000-000000000152",
+        "label": "Gió Chướng",
+        "hidden": true
+       },
+       {
+        "option_id": "00000000-0000-0000-0000-000000000153",
+        "label": "Bến Đò",
+        "hidden": false
+       }
+      ],
+      "hidden": false
+     },
+     {
+      "code": "role",
+      "label": "Vai trong dàn",
+      "kind": "text",
+      "unit": null,
+      "options": [],
+      "hidden": false
+     },
+     {
+      "code": "age",
+      "label": "Tuổi",
+      "kind": "number",
+      "unit": "tuổi",
+      "options": [],
+      "hidden": false
+     },
+     {
+      "code": "birth_date",
+      "label": "Ngày sinh",
+      "kind": "date",
+      "unit": null,
+      "options": [],
+      "hidden": false
+     },
+     {
+      "code": "mentor",
+      "label": "Sư phụ",
+      "kind": "ref",
+      "unit": null,
+      "options": [],
+      "hidden": false
+     }
+    ],
+    "missing": []
+   }
+  },
+  {
+   "phuong_thuc": "attribute_definitions",
+   "tham_so": {
+    "scope_id": "00000000-0000-0000-0000-000000000010",
+    "codes": [
+     "age",
+     "homeland",
+     "",
+     "age",
+     "unknown",
+     "unknown"
+    ]
+   },
+   "ket_qua": {
+    "items": [
+     {
+      "code": "age",
+      "label": "Tuổi",
+      "kind": "number",
+      "unit": "tuổi",
+      "options": [],
+      "hidden": false
+     },
+     {
+      "code": "age",
+      "label": "Tuổi",
+      "kind": "number",
+      "unit": "tuổi",
+      "options": [],
+      "hidden": false
+     }
+    ],
+    "missing": [
+     "homeland",
+     "",
+     "unknown",
+     "unknown"
+    ]
+   }
+  },
+  {
+   "phuong_thuc": "attribute_definitions",
+   "tham_so": {
+    "scope_id": "00000000-0000-0000-0000-000000000001",
+    "codes": [
+     "homeland",
+     "age"
+    ]
+   },
+   "ket_qua": {
+    "items": [
+     {
+      "code": "homeland",
+      "label": "Quê quán",
+      "kind": "text",
+      "unit": null,
+      "options": [],
+      "hidden": false
+     }
+    ],
+    "missing": [
+     "age"
+    ]
+   }
   }
  ]
 }

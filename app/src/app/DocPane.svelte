@@ -9,7 +9,7 @@
     getTextSerializersFromSchema,
     type Editor,
   } from "@tiptap/core";
-  import { flushSync, onMount, untrack } from "svelte";
+  import { flushSync, onMount, tick, untrack } from "svelte";
   import type { WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import { onPageHide, pageLanguage } from "../lib/bridge/runtime";
@@ -332,11 +332,30 @@
     }
   }
 
+  // Nút «Thử lại» mất cùng lỗi, kéo tiêu điểm của người dùng bàn phím theo; xong lượt mở thì trả vào khung.
+  let refocus = false;
+
   // Làm lại đúng việc vừa lỗi: xin quyền sửa, hoặc chỉ đọc lại.
   function openAgain() {
+    refocus = root?.contains(root.ownerDocument.activeElement) ?? false;
     if (claimFailed) onretryedit();
     else error = null;
   }
+
+  $effect(() => {
+    if ((opened === null && error === null) || !refocus) return;
+    refocus = false;
+    void tick().then(() => {
+      const active = root?.ownerDocument.activeElement;
+      // Tác giả đã sang chỗ khác trong lúc chờ thì thôi.
+      if (!root || (active && active !== root.ownerDocument.body)) return;
+      (
+        root.querySelector<HTMLElement>(
+          '.ProseMirror[contenteditable="true"]',
+        ) ?? root.closest<HTMLElement>("[data-frame-body]")
+      )?.focus({ preventScroll: true });
+    });
+  });
 
   $effect(() => {
     // Rời kết quả đang hiện mốc cũ cũng phải đọc lại: chữ cũ không được đứng đó mà thiếu dòng báo.

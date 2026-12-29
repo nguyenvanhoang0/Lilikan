@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) theo mô phỏng [#1303](https://github.com/nguyenvanhoang0/Lilikan/pull/1303). Nguồn: đối chiếu mục đích 29/12 23:15.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) theo mô phỏng [#1303](https://github.com/nguyenvanhoang0/Lilikan/pull/1303). Nguồn: đối chiếu mục đích 29/12 23:15. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 11.
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-F26](P-F26-timeline-canh-nam-dung-chuong.md); **Mở khóa** —
@@ -14,23 +14,23 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 85–205 | 85–205 | 433 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 210–267 | 210–267 | 204 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 223–280 | 223–280 | 204 |
 | 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 68–125 | 68–125 | 193 |
 | 4 | `app/src/lib/features/wiki-usage/PlaceGroups.svelte` | dòng 1–60 | 1–60 | 254 |
 
 ## Mục tiêu
 
-Mở hồ sơ Ông Sáu thấy «Nhắc tới ở 8 Chương · gần nhất Chương 15»; bấm ra danh sách, bấm một Chương thì tới đúng chỗ đầu tiên. Nay phải tìm chữ rồi tự lọc người trùng tên.
+Mở hồ sơ Ông Sáu thấy «Nhắc tới ở 8 Chương · gần nhất Chương 15» (Chương cuối theo thứ tự kể); bấm ra danh sách, bấm một Chương thì tới đúng chỗ đầu tiên. Nay phải tìm chữ rồi tự lọc người trùng tên.
 
 ## Bảng ca
 
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Hồ sơ có ở 40 Chương, một Chương ở Lưu trữ, một bản thảo | theo thứ tự kể; Lưu trữ không tính; bản thảo ở danh sách riêng |
-| 2 | Hồ sơ đã gộp; hồ sơ Dùng chung có ở hai Truyện | gồm liên kết của hồ sơ đã gộp; nhóm theo Truyện |
+| 2 | Hồ sơ đã gộp; hồ sơ Dùng chung có ở hai Truyện | gồm liên kết của hồ sơ đã gộp; nhóm theo Truyện; Truyện tắt Wiki thì bỏ khỏi danh sách, Truyện kia vẫn hiện |
 | 3 | Chưa có liên kết nào; Wiki tắt | không hiện dòng |
 | 4 | Bấm một Chương | gọi lại lệnh kèm Doc đó, chỉ đọc một bản văn, mở tới chỗ đầu tiên |
-| 5 | Ngoại truyện 1 | ghi «Ngoại truyện 1», không phải «Chương 1» |
+| 5 | Ngoại truyện 1 | ghi «Ngoại truyện 1», không phải «Chương 1»; [P-F13](P-F13-ngoai-truyen-so-rieng.md) chưa gộp thì để ca này cho bên gộp sau |
 | 6 | Chương có bản dịch | chỉ đếm Doc chính và phần của Chương |
 | 7 | 3.000 Chương, 5.000 liên kết của một hồ sơ | danh sách không đọc bản văn nào; số câu SQL cố định |
 

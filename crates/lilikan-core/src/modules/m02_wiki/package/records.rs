@@ -318,6 +318,10 @@ pub(super) struct Merge {
     pub log: MergeLog,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub kept_stub: Option<KeptStub>,
+    /// Đích là hồ sơ ở máy, không nạp cùng lô. Danh sách chuyển hướng của đích không được
+    /// nạp lại nên phải dựng chuyển hướng từ nhật ký.
+    #[serde(skip)]
+    pub kept_is_local: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
@@ -328,7 +332,7 @@ pub(super) struct KeptStub {
     pub updated_utc_ms: UtcMs,
 }
 
-#[derive(Debug, Deserialize, PartialEq, Serialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub(super) struct MergeLog {
     pub id: Uuid,
     pub kept_profile_id: Uuid,
@@ -338,6 +342,21 @@ pub(super) struct MergeLog {
     pub dropped: Value,
     pub merged_utc_ms: UtcMs,
     pub undone_utc_ms: Option<UtcMs>,
+}
+
+impl MergeLog {
+    /// Cùng một lượt gộp. `replaced_attribute` là dấu mỗi máy tự ghi khi giá trị ở máy đó bị
+    /// thay sau lượt gộp, nên không làm hai nhật ký thành khác nhau.
+    pub(super) fn same_merge(&self, other: &Self) -> bool {
+        let shared = |log: &Self| {
+            let mut log = log.clone();
+            if let Some(links) = log.moved_links.as_object_mut() {
+                links.remove("replaced_attribute");
+            }
+            log
+        };
+        shared(self) == shared(other)
+    }
 }
 
 #[derive(Debug, Deserialize, Serialize)]

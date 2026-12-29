@@ -121,6 +121,7 @@
     loadSampleViews,
     realFeatureViews,
   } from "../lib/shell/registry";
+  import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
   import { focusPane, releasePane } from "../lib/shell/scroll-pane";
   import Toast from "../lib/shell/Toast.svelte";
@@ -243,6 +244,8 @@
   } | null>(null);
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
+  // Hộp chọn hỏng khi đang ở màn lỗi chung; VaultGate tự giữ lỗi của các màn 4a–4c.
+  let vaultPickError = $state<unknown>(null);
   let vaultTargets = $state<VaultLastGetRes | null>(null);
   let workspaceOpened = $state(false);
   let vaultFolder = $state<string | null>(null);
@@ -309,6 +312,7 @@
               : "settings_general.save_failed",
           ),
         }),
+      () => vaultReadOnly,
     ),
   );
   let group = $state<Group>(
@@ -1083,6 +1087,7 @@
     startError = null;
     vaultTargets = null;
     vaultLookupError = null;
+    vaultPickError = null;
     workspaceOpened = false;
     try {
       await preferences.drain();
@@ -1161,6 +1166,15 @@
         landing,
       );
     });
+  }
+
+  async function chooseAfterFailure() {
+    vaultPickError = null;
+    try {
+      await chooseVaultFolder();
+    } catch (received) {
+      vaultPickError = received;
+    }
   }
 
   function reopen(folder: string) {
@@ -1322,7 +1336,13 @@
         {#if !inSettings}{@render page()}{/if}
         {#if inSettings}
           <SettingsGeneral
-            visibleRows={["theme", "scrollbar", "page_size", "status_items"]}
+            visibleRows={[
+              "theme",
+              "scrollbar",
+              "page_size",
+              "status_items",
+              "frame_gap",
+            ]}
             statusItems={LIVE_STATUS_ITEMS}
             bind:group
             bind:query={settingsQuery}
@@ -1456,13 +1476,20 @@
     <main class="gate">
       <h1>{t("shell.startup.closed_title")}</h1>
       <ErrorState error={startError} />
-      <div>
+      <div class="gate-actions">
+        <Button
+          label={t("shell.vault.choose_other")}
+          busy={activeVaultAction !== null}
+          onclick={() => void chooseAfterFailure()}
+        />
         <Button
           variant="primary"
           label={t("shell.startup.open_vault")}
+          busy={activeVaultAction !== null}
           onclick={() => void start(lastOpen?.request, lastOpen?.landing)}
         />
       </div>
+      {#if vaultPickError !== null}<ErrorState error={vaultPickError} />{/if}
     </main>
   {/if}
 {/snippet}
@@ -1587,6 +1614,9 @@
       version={routeVersion}
       space={studioSpace}
       onspace={(next: Workspace) => (studioSpace = next)}
+      frameGap={appearance.frameGap}
+      onframegap={(frameGap: FrameGap) =>
+        preferences.change({ ...appearance, frameGap })}
       onmain={followMain}
       onopenview={(id: string) =>
         navigate({ page: "feature", id, params: new URLSearchParams() })}
@@ -1720,6 +1750,12 @@
 
   .gate p {
     margin: 0;
+  }
+
+  .gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
   }
 
   .draft-error {

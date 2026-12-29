@@ -88,7 +88,8 @@ fn import_shared_idea(keep_shared: bool, keep_other: bool) -> Outcome {
             .filter(|(_, keep)| *keep)
             .map(|(id, _)| (id, ImportDecision::KeepLocal))
             .collect(),
-        ..ImportRequest::default()
+        // Từ P-M88 mục khác chưa chọn chặn cả lượt, trừ khi tác giả nhận nhập một phần.
+        allow_partial: true,
     };
     assert_eq!(preview.items.len(), 2);
     for id in [shared, other] {
@@ -96,7 +97,7 @@ fn import_shared_idea(keep_shared: bool, keep_other: bool) -> Outcome {
             preview
                 .items
                 .iter()
-                .any(|item| item.id == id && !item.take_incoming_allowed)
+                .any(|item| item.id == id && item.take_incoming_allowed)
         );
     }
     let report = vault_import(&vault, staged, &codecs, &request)

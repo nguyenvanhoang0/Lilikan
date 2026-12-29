@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 2:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0210-tim-kiem.md), HD-92 phần về sau; Bàn giao của [P-E13](P-E13-sua-hinh-tim-kiem.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 2:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0210-tim-kiem.md), HD-92 phần về sau; Bàn giao của [P-E13](P-E13-sua-hinh-tim-kiem.md). TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 9.
 
 - **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N7), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md), [P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md); **Mở khóa** —
@@ -34,6 +34,7 @@ Rà mọi chỗ nhắc Hạnh ở Truyện 96 Chương có tên: danh sách đ�
 | 1 | Ca ở Mục tiêu; cấp Quyển; có bản thảo | đủ Chương, đủ số; bản thảo đếm riêng |
 | 2 | Mở một Chương có 140 đoạn khớp | đọc theo trang, tới hết |
 | 3 | Lưu một Chương giữa hai lượt tải | báo đã đổi, tìm lại, giữ mục đang chọn nếu còn |
+| 3b | Lưu ở Truyện khác giữa hai lượt tải | không báo gì, tải tiếp |
 | 4 | Lọc theo Quyển, loại Doc, không dấu | đếm trong phạm vi lọc |
 | 5 | Quá mức trần 1.000 đoạn của P-C35 | câu của P-C35; danh sách nói rõ phần đang có |
 | 6 | Kho cỡ lớn, từ hay gặp | theo mục tiêu thời gian của P-C35; ghi số đo |
@@ -44,7 +45,7 @@ Rà mọi chỗ nhắc Hạnh ở Truyện 96 Chương có tên: danh sách đ�
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch:** đếm theo Chương lấy từ bước xét từng Doc của P-C35, không thêm lượt quét thứ hai; con trỏ trang mang thế hệ chỉ mục.
+- **Phiên đầu chỉ nộp kế hoạch:** đếm theo Chương lấy từ bước xét từng Doc của P-C35, không thêm lượt quét thứ hai; con trỏ trang mang thế hệ chỉ mục **và** số thứ tự sự kiện chỉ mục đã áp tới (lưu một Chương không đổi thế hệ). Số này cũng tăng khi lưu ở Truyện khác: lệch thì tìm lại rồi so, chỉ báo «đã đổi» khi kết quả trong phạm vi khác đi.
 
 ## Miền hỗ trợ
 

@@ -1,0 +1,81 @@
+# P-G13 · Giao đồ trong một bước, và dời Chương làm mất khoảng quan hệ thì có báo (lõi, lệnh)
+
+- **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
+- **Ảnh hưởng đến** Quan hệ, Cần xử lý.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần lõi, MD-88. P-M68 để lại «lệnh chuyển người giữ trong một bước».
+
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E36](P-E36-lenh-tauri-quan-he.md); **Mở khóa** [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
+
+## Mục lục đọc
+
+**4 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G13`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–319 | 1–319 | 1.051 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 60–132 | 60–132 | 271 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/reader.rs` | dòng 1–120 | 1–120 | 369 |
+| 4 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
+
+## Mục tiêu
+
+Lá thư: Cha Hạnh giữ, tới Chương 9 đưa cho Ông Sáu. Một lệnh «chuyển» kết thúc lần giữ cũ và thêm lần mới. Về sau tác giả dời Chương 9 ra sau Chương 13: Cần xử lý có «Dời Chương 9 làm mất khoảng Ông Sáu đang giữ Lá thư». Nay phải sửa hai chỗ, và dời Chương xong thì không ai giữ lá thư mà không câu nào báo.
+
+## Bất biến
+
+1. Chuyển là **một** giao dịch; Hoàn tác trả đúng hai khoảng cũ.
+2. Chuyển không bao giờ để hai người cùng giữ, hay một Chương không ai giữ, trừ khi tác giả chọn vậy.
+3. Lượt dời Chương không sửa quan hệ nào, không bị chặn; chỉ mở hoặc đóng việc, theo đúng các luật 1 đến 8 của P-M69.
+4. Chỉ xét quan hệ có khoảng trỏ Chương hay cảnh bị động tới.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu; rồi dời Chương 9 về chỗ cũ | một việc; việc đóng |
+| 2 | Chuyển khi chưa ai giữ; chuyển cho chính người đang giữ | thêm một lần giữ; báo đã giữ, không ghi |
+| 3 | Chuyển ở đúng Chương lần giữ cũ bắt đầu; trước Chương đó | `conflict.state` kèm khoảng đang có, để màn mời sửa |
+| 4 | Người giữ cũ đã có khoảng kết thúc sau Chương chuyển; người giữ về sau (Chương 20) đã ghi | cắt đúng chỗ; khoảng mới kết thúc trước Chương 20 |
+| 5 | Biên «Chưa rõ», «Trước truyện» | chuyển được nếu khoảng phủ chắc chắn Chương đó; không thì nói vì sao |
+| 6 | Loại khác có tối đa một người (vợ chồng, sở hữu) và loại không giới hạn | cùng lệnh dùng cho «sở hữu»; loại không giới hạn thì `input.invalid` |
+| 7 | Dời Chương làm đầu đứng sau cuối; Lưu trữ Chương là biên; khôi phục | một việc mỗi quan hệ, lý do `empty_range`, `boundary_missing`; đóng khi hết |
+| 8 | Tác giả đã bỏ qua, dời thêm một chỗ mà lý do như cũ | vẫn bỏ qua |
+| 9 | Gộp hồ sơ khi đang có việc, rồi hoàn tác | việc trỏ hồ sơ đích, rồi trỏ lại |
+| 10 | Gửi lại cùng `op_id`; `wiki.rel` tắt; kho chỉ đọc | một kết quả; `module.off`; `vault.read_only` |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m03_rel/` và bộ thử; `crates/lilikan-core/src/foundation/n2_library/review.rs` (hàm mở, đóng loại việc mới, ghi lý do trong PR); `src-tauri/src/relation.rs`, `module_hooks.rs`, `main.rs` và bộ thử; `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại việc), `lenh_nen_v0.toml` (một lệnh `rel_transfer`), phiếu cho phép; câu dịch ở `app/src/lib/features/review-queue/`; tệp sinh. Không migration.
+
+## Hợp đồng
+
+- **Phiên đầu chỉ nộp kế hoạch.** `rel_transfer` nhận quan hệ đang có, người nhận, mốc; trả hai khoảng trước và sau để Hoàn tác.
+- Phần báo dời Chương chép khuôn `FactsShift`, dùng chung `scenes_of_chapters`; không viết phép đọc mạch kể thứ hai.
+- Áp dụng cho mọi loại quan hệ có khoảng, không riêng «đang giữ».
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 3.000 Chương, 5.000 quan hệ.
+- **Ngoài miền:** báo khi trạng thái **dùng ở** Chương bị dời khác trước (chờ chủ dự án); vị trí cất đồ.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 4, 7 đỏ trước khi sửa.
+- [ ] Bộ thử của P-M42, P-M68, P-M69 đạt.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Nút trên màn.
+
+## Bàn giao
+
+Điền trước khi mở PR.
