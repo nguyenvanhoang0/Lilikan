@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 7 (TL 29/12). TL sửa 30/12 theo [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66, MD-70 đến MD-72.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md), [P-E39](P-E39-lenh-tauri-lich.md) ([P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp) ([P-E22](P-E22-man-bo-lich.md) đã gộp #1040) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041) ([P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md) đã gộp #1060); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
+- **Cần có trước** [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md), [P-E39](P-E39-lenh-tauri-lich.md) ([P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp) ([P-E22](P-E22-man-bo-lich.md) đã gộp #1040) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041) ([P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md) đã gộp #1060); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
 
 ## Mục lục đọc
 

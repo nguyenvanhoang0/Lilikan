@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 01:55 (UTC+07:00)
 - **Ảnh hưởng đến** đóng app khi lưu lỗi, mở lại sau sự cố, mở kho lỗi.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 1:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0110-su-co.md), HD-85 đến HD-91.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 1:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0110-su-co.md), HD-85 đến HD-91. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1, 8, 9.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** —
+- **Cần có trước** — ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md)
 
 ## Mục lục đọc
 
@@ -30,12 +30,12 @@
 
 | # | Nay | Sau khi sửa |
 |---|---|---|
-| 1 | Hộp đóng khi lưu lỗi: không có nút chính, nút bỏ chữ ở chỗ của nút chính, focus ở × | như Mục tiêu (A19 hình 2e); thân nêu lý do theo mã lỗi; Enter là tiếp tục viết |
+| 1 | Hộp đóng khi lưu lỗi: không có nút chính, nút bỏ chữ ở chỗ của nút chính, focus ở × | như Mục tiêu (A19 hình 2e); thân nêu lý do theo mã lỗi; Enter là tiếp tục viết. Thứ tự nút: «Đóng và bỏ phần chưa lưu», «Sao chép phần đang viết» ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md)), «Tiếp tục viết» |
 | 2 | Hộp hỏi chung của P-E60 dùng cùng bộ chữ | cùng cách xếp nút và focus |
-| 3 | WebView2 sập khi đang ở hồ sơ Wiki, Timeline, Lưu trữ, Cài đặt: mở lại không báo gì | giữ nguyên chỗ, có dải «Lilikan vừa mở lại giao diện» ở đầu vùng trang, dùng chung cho mọi trang trong vỏ; Soạn thảo giữ chỗ riêng |
+| 3 | WebView2 sập khi đang ở hồ sơ Wiki, Timeline, Lưu trữ, Cài đặt: mở lại không báo gì; ở trang Truyện, Quyển, Tìm kiếm thì bị đưa sang Soạn thảo | mọi trang giữ nguyên chỗ, chỉ Soạn thảo và địa chỉ trống mới đi theo điểm Viết tiếp; có dải «Lilikan vừa mở lại giao diện» ở đầu vùng trang, dùng chung cho mọi trang trong vỏ; Soạn thảo giữ chỗ riêng |
 | 4 | «Mở thư mục nhật ký» mở gốc thư mục dữ liệu, nơi có bản làm việc của mọi kho | mở đúng thư mục con chỉ chứa phần chẩn đoán |
 | 5 | Câu 2c bảo «gửi gói chẩn đoán», app chưa có chỗ tạo | bỏ vế đó tới khi có |
-| 6 | Kho hỏng, thiếu quyền, do bản mới hơn tạo: màn trơn, không nói kho nào, «Mở kho» mở lại đúng kho vừa lỗi | là trạng thái thứ tư của `VaultGate`: thanh thu gọn, dấu, đường dẫn kho, câu theo mã lỗi, «Thử lại» và «Mở kho khác…»; `vault.format_newer` thì nút chính là «Mở kho khác…»; focus ở nút chính |
+| 6 | Kho hỏng, thiếu quyền, do bản mới hơn tạo: màn trơn, không nói kho nào, «Mở kho» mở lại đúng kho vừa lỗi | là trạng thái thứ tư của `VaultGate`: thanh thu gọn, dấu, đường dẫn kho, câu theo mã lỗi, «Thử lại» và «Mở kho khác…»; `vault.format_newer` thì nút chính là «Mở kho khác…»; chừa chỗ cho liên kết «Phục hồi từ bản sao lưu…» của [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md); focus ở nút chính |
 | 7 | Cửa sổ Sự cố luôn theo Sáng hay Tối của Windows | theo chủ đề tác giả đã chọn; đọc không được thì như nay |
 | 8 | Cửa sổ Sự cố không kéo được | kéo bằng dải; quyền chỉ gồm kéo, chỉ cho `incident-*` |
 | 9 | Màn Chưa mở kho: khung lỗi và liên kết cách hàng nút 2 px; dấu «!» mất vòng ở Tương phản cao | cách 16 px, liên kết cùng cỡ chữ, dấu có viền |
@@ -49,6 +49,7 @@
 - Chưa có bản phát hành nên không cần dời tệp chẩn đoán cũ: tệp cũ để yên, tạo tệp mới ở thư mục con.
 - Chủ đề gửi qua địa chỉ cửa sổ Sự cố, cạnh `incident=` và `count=`; chỉ nhận mã có trong danh sách. Giữ hồ sơ WebView riêng.
 - Hộp chỉ hỏi ở lần đóng thứ hai: giữ như P-B10.
+- Hộp chung của P-E60 vẫn hai nút. [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) sửa cùng hộp đóng: bên gộp sau lấy `main`.
 - [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) (#1283), [P-E90](P-E90-noi-lai-thu-muc-kho.md) cũng sửa màn Chưa mở kho: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ

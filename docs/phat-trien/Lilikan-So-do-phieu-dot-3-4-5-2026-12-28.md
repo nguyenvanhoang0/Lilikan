@@ -25,8 +25,9 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-F23](../phieu/P-F23-cua-so-nho-co-va-cho-dung.md) | Cửa sổ nhớ cỡ và chỗ đứng (thêm 30/12) | — |
 | 1 | [P-F25](../phieu/P-F25-hop-nhap-con-lai-qua-cong-cho.md) | Các hộp nhập còn lại qua cổng chờ (thêm 30/12) | — |
 | 1 | [P-F32](../phieu/P-F32-man-tim-kiem-noi-dung-phan-da-doc.md) | Màn Tìm kiếm nói đúng phần đã đọc (thêm 30/12) | — |
+| 2 | [P-F33](../phieu/P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) | Cài đặt chung tìm được, đặt lại được (thêm 30/12) | P-E57 |
 | 2 | [P-F26](../phieu/P-F26-timeline-canh-nam-dung-chuong.md) | Timeline: cảnh đã viết nằm dưới Chương của nó (thêm 30/12) | P-E65 |
-| 1 | [P-F27](../phieu/P-F27-xep-canh-du-kien-va-gan-arc.md) | Xếp cảnh dự kiến, gắn Arc (thêm 30/12) | — |
+| 1 | [P-F27](../phieu/P-F27-xep-canh-du-kien-va-gan-arc.md) | Xếp cảnh dự kiến, gắn Arc (thêm 30/12) | P-F26 |
 | 2 | [P-F28](../phieu/P-F28-man-su-co-va-hop-dong-noi-dung.md) | Hộp đóng, màn sự cố và lỗi mở kho (thêm 30/12) | P-E76 |
 | 1 | [P-F19](../phieu/P-F19-trang-ung-dung-thanh-tab.md) | Tìm kiếm, Cài đặt thành tab (thêm 29/12) | P-F10, P-E81 |
 | 1 | [P-F20](../phieu/P-F20-don-thanh-trang-thai-va-dai-mo-lai.md) | Dọn thanh trạng thái, dải mở lại (thêm 29/12) | P-E60 |
@@ -120,7 +121,9 @@ graph LR
 | 2 | [P-A89](../phieu/P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) | Nhập gói: lựa chọn chéo bị từ chối trước khi ghi (thêm 29/12) | P-M88 |
 | 2 | [P-E64](../phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) | Tab Quan hệ: gia đình, bậc, kỹ năng, nơi chốn (mẫu) (thêm 29/12) | — |
 | 1 | [P-G05](../phieu/P-G05-quan-he-gia-dinh-theo-moc.md) | Cha mẹ nuôi, gia đình theo mốc, thêm hai loại (lõi) (thêm 30/12) | — |
-| 1 | [P-G07](../phieu/P-G07-lich-chi-ghi-toi-bac-da-biet.md) | Lịch chỉ ghi tới bậc đã biết (lõi) (thêm 30/12) | — |
+| 1 | [P-G07](../phieu/P-G07-lich-chi-ghi-toi-bac-da-biet.md) | Giờ của cảnh: chỉ biết ngày thì không coi là 0:00 (lõi) (thêm 30/12) | P-E39 |
+| 3 | [P-G10](../phieu/P-G10-nhan-lich-dung-nam-dung-ten-bac.md) | Nhãn lịch đúng năm, đúng tên bậc (lõi) (thêm 30/12) | P-G07 |
+| 2 | [P-G09](../phieu/P-G09-mot-canh-nhieu-viec-cua-menh-de.md) | Một cảnh nhiều việc của mệnh đề (lõi) (thêm 30/12) | P-K16 |
 | 2 | [P-G06](../phieu/P-G06-quan-he-ket-thuc-truoc-truyen.md) | Quan hệ kết thúc trước truyện (lõi) (thêm 30/12) | P-M84, P-G05 |
 | 1 | [P-E65](../phieu/P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) | Lệnh đọc mọi cảnh theo thứ tự kể (thêm 29/12) | P-A84 |
 | 3 | [P-E62](../phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md) | Lệnh Tauri của Cấp bậc và Cây kỹ năng (thêm 29/12) | P-E36, P-M96 |
@@ -128,16 +131,18 @@ graph LR
 | 1 | [P-M84](../phieu/P-M84-codec-goi-quan-he.md) | Quan hệ đi qua sao lưu, phục hồi và nhập gói: codec của M3 | — |
 | 1 | [P-T07](../phieu/P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | — |
 | 2 | [P-E39](../phieu/P-E39-lenh-tauri-lich.md) | Lệnh Tauri của Lịch, giờ của cảnh và sự kiện | — |
-| 2 | [P-E41](../phieu/P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | P-K16, P-A84 |
+| 2 | [P-E41](../phieu/P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | P-G09, P-A84 |
 | 1 | [P-A84](../phieu/P-A84-diem-noi-chung-cua-lenh.md) | Điểm nối chung cho lệnh dời, Lưu trữ, khôi phục (thêm 29/12) | — |
 | 0 | [P-T24](../phieu/P-T24-thiet-ke-man-su-kien.md) | Thiết kế màn Sự kiện (thêm 29/12) | — |
 | 2 | [P-K03](../phieu/P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | — |
 | 2 | [P-M85](../phieu/P-M85-codec-goi-du-kien-theo-moc.md) | Dữ kiện theo mốc đi qua sao lưu, phục hồi và nhập gói: codec của M7 | P-M84 |
 | 2 | [P-M96](../phieu/P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | P-M84 |
 | 3 | [P-E36](../phieu/P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình, nơi chốn và cấp bậc | P-M84, P-A84, P-G05, P-G06 |
-| 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39, P-G07 |
-| 5 | [P-F31](../phieu/P-F31-doi-ten-thang-them-bot-thang.md) | Đổi tên tháng, thêm bớt tháng (thêm 30/12) | P-E40, P-G07 |
+| 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39, P-G07, P-G10 |
+| 5 | [P-F31](../phieu/P-F31-doi-ten-thang-them-bot-thang.md) | Đổi tên tháng, thêm bớt tháng (thêm 30/12) | P-E40, P-G10 |
 | 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E65 |
+| 5 | [P-F34](../phieu/P-F34-menh-de-sua-sau-khi-tao.md) | Mệnh đề sửa được sau khi tạo (thêm 30/12) | P-E42, P-E38 |
+| 5 | [P-G12](../phieu/P-G12-doi-chuong-lam-doi-ai-biet.md) | Dời Chương làm đổi ai biết (lõi) (thêm 30/12) | P-E41 |
 | 4 | [P-E51](../phieu/P-E51-nen-tren-man-menh-de.md) | Ghi và xem lượt «Nền» trên màn Mệnh đề (thêm 29/12) | P-K03, P-E42 |
 | 3 | [P-E43](../phieu/P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | P-M85, P-K13 |
 | 3 | [P-K01](../phieu/P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | P-M85 |
@@ -175,6 +180,8 @@ graph LR
 | 2 | [P-G04](../phieu/P-G04-goi-y-ten-chua-co-ho-so.md) | Gợi ý tên chưa có hồ sơ (thêm 29/12) | P-K05 |
 | 3 | [P-F29](../phieu/P-F29-ho-so-nhac-toi-o-chuong-nao.md) | Hồ sơ nhắc tới ở Chương nào (thêm 30/12) | P-E45, P-F26 |
 | 2 | [P-G08](../phieu/P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) | Tìm kiếm đếm đủ, tải trang kế (thêm 30/12) | P-C35, P-F32 |
+| 3 | [P-G11](../phieu/P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) | Phục hồi khi bản làm việc hỏng (thêm 30/12) | P-E71, P-F28 |
+| 1 | [P-C39](../phieu/P-C39-danh-sach-giay-phep-phan-mem.md) | Danh sách giấy phép phần mềm (thêm 30/12) | — |
 | 2 | [P-F21](../phieu/P-F21-doi-ten-ho-so-thay-chu-trong-bai.md) | Đổi tên hồ sơ, thay chữ trong bài (thêm 29/12) | P-E45, P-E05, P-G03 |
 | 1 | [P-C38](../phieu/P-C38-dong-app-dung-luc-ghi-chi-muc.md) | Đóng app lúc đang ghi chỉ mục (thêm 29/12) | P-B54 |
 | 0 | [P-E97](../phieu/P-E97-tu-sao-luu-khi-ngung-go.md) | Tự sao lưu khi ngừng gõ 10 phút (thêm 29/12) | — |

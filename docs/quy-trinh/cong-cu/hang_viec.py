@@ -24,6 +24,7 @@ import phieu_pr_mo as prs  # noqa: E402
 PAIRS = ["0-1", "2-3", "4-5", "6-7", "8-9"]
 CODE = re.compile(r"\bP-[A-Z]\d{2}\b")
 APPROVED = re.compile(r"\*\*Mô phỏng\*\* #\d+ đã duyệt")
+HELD = re.compile(r"(?m)^- \*\*Tạm giữ\*\*")
 AGAIN = re.compile(r"\*\*Mô phỏng\*\* #\d+ cần vòng 2")
 NOT_WORK = re.compile(r"^(TL\b|\[đo\]|\[Mô phỏng\]|.*[Bb]áo cáo|Kết quả kiểm tra)")
 BUSY = timedelta(hours=2)  # lượt duyệt đã khai báo
@@ -176,6 +177,7 @@ def main(argv):
             (h["code"], h["title"], AGAIN.search(h["text"][:3000]) is not None, h["status"]) for h in heads
             if h["status"] in ("san_sang", "cho") and h["code"] not in taken and h["lane"].strip() != "W"
             and tickets.tier_of(h["text"]) != "TL" and not APPROVED.search(h["text"][:3000])
+            and not HELD.search(h["text"][:3000])  # phiếu Tạm giữ chờ TL viết lại
             and (int(h["code"][-1]) % 2 == 1) == odd
         ]
         todo.sort(key=lambda t: (not t[2], t[3] != "san_sang", *rank(t)))

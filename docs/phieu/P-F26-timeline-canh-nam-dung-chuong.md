@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 01:55 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline của Truyện.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-56 (đỏ), MD-60.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-56 (đỏ), MD-60. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 2 đến 4.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md); **Mở khóa** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md)
+- **Cần có trước** [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md); **Mở khóa** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md), [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md)
 
 ## Mục lục đọc
 
@@ -26,7 +26,7 @@ Tác giả đánh dấu 40 cảnh ở 25 Chương rồi mở Timeline: mỗi c�
 
 ## Bất biến
 
-1. Cảnh có phần bản văn thì không bao giờ ở nhóm dự kiến, và không biến mất khỏi Timeline.
+1. Cảnh có phần bản văn thì không bao giờ ở nhóm dự kiến, và không biến mất khỏi Timeline, trừ cảnh của Chương đang ở Lưu trữ; lấy Chương lại thì cảnh hiện lại.
 2. Một cảnh hiện đúng một lần.
 
 ## Bảng ca
@@ -41,16 +41,20 @@ Tác giả đánh dấu 40 cảnh ở 25 Chương rồi mở Timeline: mỗi c�
 | 6 | Mở từ Timeline rồi quay lại | đúng chỗ cuộn, đúng Arc đang chọn |
 | 7 | Chương chưa chia cảnh; Truyện chưa có cảnh dự kiến nhưng có cảnh đã viết | Chương trơn; không hiện câu «Timeline này chưa có cảnh.» |
 | 8 | 3.000 Chương, 10.000 cảnh | mở và cuộn không giật thấy rõ; ghi số đo |
+| 8b | Tắt Timeline của Truyện | mọi cảnh vẫn hiện như trước, chỉ mờ lệnh ghi |
+| 8c | Sửa tên một cảnh đã viết | tóm tắt, loại, Arc còn nguyên (`tl_scene_update` ghi đè cả ba trường) |
+| 8d | Hộp «Dùng ở…» của Ý tưởng | chọn được cả cảnh đã viết («12.1 · Gặp ông lái đò»), rồi tới cảnh dự kiến |
 | 9 | Chỉ bằng bàn phím; kho chỉ đọc | Enter mở; vẫn mở được để đọc |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m04_tl/view.rs` và bộ thử (một điều kiện lọc); `app/src/lib/features/timeline/`, `app/src/lib/bridge/` (cầu mẫu cho giống lõi), `app/src/app/` (mở Chương kèm đoạn), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; mô tả `tl_view_get` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không đổi mã `planned` trong kho.
+`crates/lilikan-core/src/modules/m04_tl/view.rs` và bộ thử (một điều kiện lọc); `app/src/lib/features/timeline/`, `app/src/lib/features/ideas/use-targets.ts` (đọc `tl_narrative_list`), `app/src/lib/bridge/` (cầu mẫu cho giống lõi), `app/src/app/` (mở Chương kèm đoạn), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; mô tả `tl_view_get` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không đổi mã `planned` trong kho.
 
 ## Hợp đồng
 
 - **Hai phần đi cùng một PR:** lõi loại cảnh đã có bản văn khỏi `read_planned` theo đúng điều kiện `read_unwritten` đang dùng cho cột; màn đọc cảnh theo Chương bằng `tl_narrative_list` của [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md). Chỉ làm phần lõi thì cảnh đã viết biến mất hẳn.
 - Cầu mẫu nay **giấu** cảnh đã viết nên bộ thử không bắt được lỗi này: sửa cho giống lõi, thêm ca chung cho cả hai.
+- ⋯ của cảnh đã viết có Sửa và Xóa như nay. Vị trí đoạn lấy lúc bấm, qua `tl_chapter_scenes_get`.
 - Tô đoạn dùng lại cách của cột Timeline; mở Chương qua cổng rời màn như mọi nơi khác.
 
 ## Miền hỗ trợ
