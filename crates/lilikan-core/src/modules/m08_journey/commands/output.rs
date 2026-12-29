@@ -1,0 +1,115 @@
+//! Kiểu và lệnh IPC đọc Sản lượng theo ngày.
+use super::super::{OutputAmounts, OutputDayStatus, OutputScope};
+use super::*;
+use crate::common::id::VolumeId;
+
+/// Phạm vi đọc Sản lượng.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum JourOutputScope {
+    All,
+    Story(StoryId),
+    Volume(VolumeId),
+    Standalone,
+}
+
+impl From<JourOutputScope> for OutputScope {
+    fn from(value: JourOutputScope) -> Self {
+        match value {
+            JourOutputScope::All => Self::All,
+            JourOutputScope::Story(id) => Self::Story(id),
+            JourOutputScope::Volume(id) => Self::Volume(id),
+            JourOutputScope::Standalone => Self::Standalone,
+        }
+    }
+}
+
+/// Độ phủ của phép đo trong một ngày.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
+pub enum JourOutputDayStatus {
+    Measured,
+    PartiallyMeasured,
+    Unmeasured,
+    Upcoming,
+}
+
+impl From<OutputDayStatus> for JourOutputDayStatus {
+    fn from(value: OutputDayStatus) -> Self {
+        match value {
+            OutputDayStatus::Measured => Self::Measured,
+            OutputDayStatus::PartiallyMeasured => Self::PartiallyMeasured,
+            OutputDayStatus::Unmeasured => Self::Unmeasured,
+            OutputDayStatus::Upcoming => Self::Upcoming,
+        }
+    }
+}
+
+/// Ba số đo, mỗi số trống riêng khi thiếu căn cứ.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct JourOutputAmounts {
+    pub words: Option<i64>,
+    pub minutes: Option<f64>,
+    pub sessions: Option<i64>,
+}
+
+impl From<OutputAmounts> for JourOutputAmounts {
+    fn from(value: OutputAmounts) -> Self {
+        Self {
+            words: value.words,
+            minutes: value.minutes,
+            sessions: value.sessions,
+        }
+    }
+}
+
+/// Sản lượng một ngày địa phương.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct JourOutputDay {
+    pub day: String,
+    pub amounts: JourOutputAmounts,
+    pub status: JourOutputDayStatus,
+}
+
+/// Yêu cầu đọc Sản lượng, gồm cả hai ngày đầu và cuối.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct JourOutputGetReq {
+    pub scope: JourOutputScope,
+    pub from: String,
+    pub to: String,
+    pub tz_offset_min: i32,
+}
+
+/// Kết quả đọc Sản lượng, tổng do lõi tính.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct JourOutputGetRes {
+    pub days: Vec<JourOutputDay>,
+    pub total: JourOutputAmounts,
+}
+
+/// Đọc Sản lượng tới mốc `now`. Giữ lỗi lõi, gồm input.invalid nếu khoảng ngày sai.
+pub fn jour_output_get(
+    j: &Journey<'_>,
+    req: JourOutputGetReq,
+    now: UtcMs,
+) -> Result<JourOutputGetRes, AppError> {
+    let report = j.output_by_day(req.scope.into(), &req.from, &req.to, req.tz_offset_min, now)?;
+    Ok(JourOutputGetRes {
+        days: report
+            .days
+            .into_iter()
+            .map(|day| JourOutputDay {
+                day: day.day,
+                amounts: day.amounts.into(),
+                status: day.status.into(),
+            })
+            .collect(),
+        total: report.total.into(),
+    })
+}

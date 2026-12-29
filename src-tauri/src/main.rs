@@ -172,6 +172,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         journey::jour_goal_pin_remove,
         journey::jour_goal_pin_sort,
         journey::jour_pin_sort,
+        journey::jour_output_get,
         publishing::pub_target_create,
         publishing::pub_target_rename,
         publishing::pub_target_default_get,

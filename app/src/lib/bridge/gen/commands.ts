@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 eb1c341cc4388af8d44a616dd3bdf49926e3f2eb19793ef0908c211410aca375
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 27815cd381fb0eaf3bab48a17b514dc5c57f98d72c2a834fb1eb48cf1038c304
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -104,6 +104,8 @@ import type { JourNoteEditReq } from "../../types/gen/JourNoteEditReq";
 import type { JourNoteEditRes } from "../../types/gen/JourNoteEditRes";
 import type { JourNoteListReq } from "../../types/gen/JourNoteListReq";
 import type { JourNoteListRes } from "../../types/gen/JourNoteListRes";
+import type { JourOutputGetReq } from "../../types/gen/JourOutputGetReq";
+import type { JourOutputGetRes } from "../../types/gen/JourOutputGetRes";
 import type { JourPinAddReq } from "../../types/gen/JourPinAddReq";
 import type { JourPinAddRes } from "../../types/gen/JourPinAddRes";
 import type { JourPinListReq } from "../../types/gen/JourPinListReq";
@@ -585,6 +587,10 @@ export function jourNoteEdit(req: JourNoteEditReq): Promise<JourNoteEditRes> {
 
 export function jourNoteList(req: JourNoteListReq): Promise<JourNoteListRes> {
   return invoke<JourNoteListRes>("jour_note_list", { req }).catch(throwAppError);
+}
+
+export function jourOutputGet(req: JourOutputGetReq): Promise<JourOutputGetRes> {
+  return invoke<JourOutputGetRes>("jour_output_get", { req }).catch(throwAppError);
 }
 
 export function jourPinAdd(req: JourPinAddReq): Promise<JourPinAddRes> {
