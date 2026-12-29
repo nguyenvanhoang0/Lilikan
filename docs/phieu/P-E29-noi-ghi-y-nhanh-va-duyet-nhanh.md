@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E29`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E29`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,7 +21,7 @@
 | 6 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–79 | 1–79 | 317 |
 | 7 | `app/src/lib/workspace/studio-context.ts` | dòng 1–45 | 1–45 | 297 |
 | 8 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 17–103 | 17–103 | 375 |
-| 9 | `docs/phieu/P-E60-cong-dong-chung-cho-moi-man.md` | dòng 60–90 | 60–90 | 521 |
+| 9 | `docs/phieu/P-E60-cong-dong-chung-cho-moi-man.md` | dòng 60–90 | 60–90 | 678 |
 
 ## Mục tiêu
 

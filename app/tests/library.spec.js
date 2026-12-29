@@ -466,3 +466,383 @@ for (const width of [760, 1280]) {
     });
   }
 }
+
+// P-E15: hình trang Truyện và thẻ Kệ theo dòng 11 đến 16 của sổ nợ hình. Số đo lấy từ sổ và bảng «Đã chốt».
+const VOLUME = workspace.volumes[0];
+const STORY_HASH = `#/story/${STORY.story_id}`;
+const PE15_LONG = "Mùa nước nổi tràn qua đồng ".repeat(8).slice(0, 200);
+const PE15_THEMES = ["sys", "sang", "nga", "dong_co", "giay_am", "dark"];
+
+// Mở Truyện mẫu với đúng các tên Quyển cho trước; Chương mẫu nằm ở Quyển đầu.
+async function openStoryWith(page, titles, search = "") {
+  await page.addInitScript(
+    ({ volumes }) => {
+      globalThis.lilikanSample = {
+        faults: Array.from({ length: 4 }, () => ({
+          command: "libStoryGet",
+          patch: { volumes },
+        })),
+        held: [],
+        calls: [],
+      };
+    },
+    {
+      volumes: titles.map((title, index) => ({
+        volume_id: index === 0 ? VOLUME.volume_id : `sample-volume-${index}`,
+        title,
+        cover_asset_id: null,
+      })),
+    },
+  );
+  await page.goto(`/${search}${STORY_HASH}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(STORY.title);
+}
+
+const styleOf = (locator, names, pseudo) =>
+  locator.evaluate(
+    (element, { names, pseudo }) => {
+      const style = getComputedStyle(element, pseudo);
+      return Object.fromEntries(names.map((name) => [name, style[name]]));
+    },
+    { names, pseudo },
+  );
+const boxOf = (locator) =>
+  locator.evaluate((element) => {
+    const { top, bottom, left, right } = element.getBoundingClientRect();
+    return { top, bottom, left, right };
+  });
+const hasSideScroll = (page) =>
+  page.evaluate(
+    () =>
+      document.documentElement.scrollWidth >
+      document.documentElement.clientWidth,
+  );
+
+async function setTheme(page, theme) {
+  // `sang` không theo Windows: thử khi máy tối, vì ở máy sáng nó luôn trùng `sys` (P-B90).
+  await page.emulateMedia({ colorScheme: theme === "sang" ? "dark" : "light" });
+  await page.evaluate((value) => {
+    document.documentElement.dataset.chuDe = value;
+  }, theme);
+}
+
+// Màu token đổi ra dạng `getComputedStyle` trả, để so với màu của phần tử.
+const tokenColor = (page, value) =>
+  page.evaluate((color) => {
+    const probe = document.createElement("i");
+    probe.style.color = color;
+    document.body.append(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return resolved;
+  }, value);
+
+function contrastRatio(front, back, brightness = 1) {
+  const luminance = (color) => {
+    const [r, g, b] = color
+      .match(/[\d.]+/g)
+      .slice(0, 3)
+      .map((value) => Math.min(255, Number(value) * brightness) / 255)
+      .map((value) =>
+        value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4,
+      );
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [light, dark] = [luminance(front), luminance(back)].sort(
+    (left, right) => right - left,
+  );
+  return (light + 0.05) / (dark + 0.05);
+}
+
+test("P-E15 row 11: the two Volume commands sit under the Volume name and above its Chapters", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openStoryWith(page, ["Mùa nước nổi", ""]);
+  const volume = page.locator(".volume").first();
+  const open = volume.locator(".volume-actions a");
+  const add = volume.getByRole("button", { name: "+ Chương cuối Quyển 1" });
+
+  // Chữ hiện ngắn; tên đọc giữ tên Quyển nên không trùng tên đọc của bìa.
+  await expect(open).toHaveText("Mở trang Quyển ›");
+  await expect(open).toHaveAccessibleName("Mở trang Mùa nước nổi ›");
+  await expect(page.locator(".volume-actions a").nth(1)).toHaveAccessibleName(
+    "Mở trang Chưa đặt tên ›",
+  );
+
+  const [title, actions, list, openBox, addBox] = await Promise.all(
+    [
+      volume.locator("summary"),
+      volume.locator(".volume-actions"),
+      volume.locator(".chapters"),
+      open,
+      add,
+    ].map(boxOf),
+  );
+  expect(actions.top).toBeGreaterThanOrEqual(title.bottom);
+  expect(actions.top - title.bottom).toBeLessThanOrEqual(12);
+  expect(list.top).toBeGreaterThanOrEqual(actions.bottom + 4);
+  expect(Math.abs(addBox.left - openBox.right - 18)).toBeLessThan(0.5);
+  for (const command of [open, add])
+    expect(
+      await styleOf(command, ["fontSize", "fontWeight", "textDecorationLine"]),
+    ).toEqual({
+      fontSize: "12.5px",
+      fontWeight: "600",
+      textDecorationLine: "none",
+    });
+
+  // Tab theo thứ tự nhìn: đầu Quyển, hai lệnh, rồi Chương đầu.
+  await volume.locator("summary").focus();
+  await page.keyboard.press("Tab");
+  await expect(open).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(add).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(volume.getByRole("link", { name: "Cầu Bến Gió" })).toBeFocused();
+
+  await volume.locator("summary").click();
+  await expect(open).toBeHidden();
+  await expect(add).toBeHidden();
+});
+
+test("P-E15 row 11: a failed new Chapter reports under the commands and keeps focus", async ({
+  page,
+}) => {
+  await openStoryWith(page, ["Mùa nước nổi"]);
+  await page.evaluate(() =>
+    globalThis.lilikanSample.faults.push({
+      command: "libChapterCreate",
+      code: "db.busy",
+    }),
+  );
+  const volume = page.locator(".volume");
+  const add = volume.getByRole("button", { name: "+ Chương cuối Quyển 1" });
+  await add.focus();
+  await page.keyboard.press("Enter");
+  const failure = volume.getByRole("status");
+  await expect(failure).toBeVisible();
+  await expect(add).toBeFocused();
+  const [actions, error, list] = await Promise.all(
+    [
+      volume.locator(".volume-actions"),
+      failure,
+      volume.locator(".chapters"),
+    ].map(boxOf),
+  );
+  expect(error.top).toBeGreaterThanOrEqual(actions.bottom);
+  expect(list.top).toBeGreaterThanOrEqual(error.bottom);
+});
+
+test("P-E15 row 11: a read-only vault dims only the new Chapter command", async ({
+  page,
+}) => {
+  await openStoryWith(page, ["Mùa nước nổi"], "?vault=read-only");
+  await expect(
+    page.getByRole("button", { name: "+ Chương cuối Quyển 1" }),
+  ).toBeDisabled();
+  await page.locator(".volume-actions a").click();
+  await expect(page).toHaveURL(new RegExp(`${VOLUME.volume_id}$`));
+});
+
+test("P-E15 row 12: Volume names and Chapter counts use their own sizes and the Grid shows the whole name at 1440 px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openStoryWith(page, ["Mùa nước nổi", "Bến cũ", "Đò ngang"]);
+  const font = ["fontSize", "fontWeight"];
+  const summary = page.locator(".volume summary").first();
+  expect(await styleOf(page.locator(".story"), ["fontSize"])).toEqual({
+    fontSize: "14px",
+  });
+  expect(await styleOf(summary.locator(".volume-title"), font)).toEqual({
+    fontSize: "15px",
+    fontWeight: "600",
+  });
+  expect(await styleOf(summary.locator(".muted"), ["fontSize"])).toEqual({
+    fontSize: "12px",
+  });
+
+  await page.getByRole("radio", { name: "Lưới" }).check();
+  const name = page.locator(".volume-info b").first();
+  await expect(name).toHaveText("Quyển 1 · Mùa nước nổi");
+  expect(await styleOf(name, font)).toEqual({
+    fontSize: "12.5px",
+    fontWeight: "600",
+  });
+  // Phông rộng nhất và hẹp nhất trên máy chạy thử; máy không có thì trình duyệt dùng phông dự phòng.
+  for (const family of ["", "DejaVu Sans", "Carlito"]) {
+    const cut = await name.evaluate((element, font) => {
+      const root = document.documentElement.style;
+      if (font) root.setProperty("--font-ui", `"${font}", sans-serif`);
+      else root.removeProperty("--font-ui");
+      return element.scrollWidth - element.clientWidth;
+    }, family);
+    expect(cut, family || "--font-ui").toBeLessThanOrEqual(0);
+  }
+});
+
+test("P-E15 row 13: the arrow tells an open Volume from a closed one and hover fills the row", async ({
+  page,
+}) => {
+  await openStoryWith(page, ["Mùa nước nổi"]);
+  const summary = page.locator(".volume summary");
+  const arrow = async () =>
+    (await styleOf(summary, ["content"], "::before")).content;
+  expect(await arrow()).toContain("▾");
+  // Mũi tên chỉ để nhìn: trạng thái gập đã có trong `<details>`.
+  await expect(summary).toMatchAriaSnapshot(
+    `- text: Quyển 1 · Mùa nước nổi 1 Chương`,
+  );
+  const text = summary.locator(".volume-title");
+  const opened = await boxOf(text);
+  await summary.click();
+  expect(await arrow()).toContain("▸");
+  expect((await boxOf(text)).left).toBe(opened.left);
+
+  // Vào sửa tên: chữ đứng nguyên chỗ dù mũi tên ẩn theo `<summary>`.
+  await summary.focus();
+  await page.keyboard.press("F2");
+  const prefix = page.locator(".volume-rename.editing > span").first();
+  await expect(prefix).toHaveText("Quyển 1 ·");
+  expect(Math.abs((await boxOf(prefix)).left - opened.left)).toBeLessThan(0.5);
+  await page.keyboard.press("Escape");
+  await expect(summary).toBeFocused();
+
+  // Bút nằm trên dòng: rê lên bút thì nền dòng vẫn còn.
+  await summary.hover();
+  await page.getByRole("button", { name: "Đổi tên Mùa nước nổi" }).hover();
+  await expect(summary).toHaveCSS(
+    "background-color",
+    await tokenColor(page, "var(--color-bg-side)"),
+  );
+
+  for (const theme of PE15_THEMES) {
+    await setTheme(page, theme);
+    await page.mouse.move(0, 0);
+    await expect(summary).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await summary.hover();
+    const side = await tokenColor(page, "var(--color-bg-side)");
+    await expect(summary).toHaveCSS("background-color", side);
+    const { color } = await styleOf(summary, ["color"], "::before");
+    const { color: count } = await styleOf(summary.locator(".muted"), [
+      "color",
+    ]);
+    expect(contrastRatio(color, side), theme).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(count, side), theme).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+test("P-E15 row 14: Volume covers cast a theme shadow and brighten on hover without losing contrast", async ({
+  page,
+}) => {
+  await openStoryWith(page, ["Mùa nước nổi"]);
+  for (const [view, selector, offset] of [
+    ["Cột", ".volume-thumb", "0px 3px 8px 0px"],
+    ["Lưới", ".volume-cover", "0px 8px 20px 0px"],
+  ]) {
+    await page.getByRole("radio", { name: view }).check();
+    const cover = page.locator(selector).first();
+    for (const theme of PE15_THEMES) {
+      await setTheme(page, theme);
+      const shadow = (alpha) =>
+        tokenColor(page, `rgb(var(--shadow-rgb) / ${alpha})`);
+      await page.mouse.move(0, 0);
+      await expect(cover).toHaveCSS(
+        "box-shadow",
+        `${await shadow(0.18)} ${offset}`,
+      );
+      await expect(cover).toHaveCSS("filter", "none");
+      await cover.hover();
+      await expect(cover).toHaveCSS(
+        "box-shadow",
+        `${await shadow(0.26)} 0px 6px 14px 0px`,
+      );
+      await expect(cover).toHaveCSS("filter", "brightness(1.06)");
+      const colors = await cover.evaluate((element) => ({
+        back: getComputedStyle(element).backgroundColor,
+        front: [element, ...element.querySelectorAll("small, b, em")].map(
+          (node) => getComputedStyle(node).color,
+        ),
+      }));
+      for (const front of colors.front)
+        expect(
+          contrastRatio(front, colors.back, 1.06),
+          `${theme} ${view}`,
+        ).toBeGreaterThanOrEqual(4.5);
+    }
+  }
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.mouse.move(0, 0);
+  await expect(page.locator(".volume-cover").first()).toHaveCSS(
+    "box-shadow",
+    "none",
+  );
+});
+
+test("P-E15 row 16: the view choice border uses the control line", async ({
+  page,
+}) => {
+  await openStoryWith(page, ["Mùa nước nổi"]);
+  const choice = page.locator(".segmented");
+  for (const theme of PE15_THEMES) {
+    await setTheme(page, theme);
+    const line = await tokenColor(page, "var(--color-control-line)");
+    await expect(choice).toHaveCSS("border-top-color", line);
+  }
+});
+
+test("P-E15 row 15: the hovered shelf card uses the control line and a soft shadow", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const card = page.locator(".card").first();
+  await expect(card).toBeVisible();
+  for (const theme of PE15_THEMES) {
+    await setTheme(page, theme);
+    await page.mouse.move(0, 0);
+    await expect(card).toHaveCSS("box-shadow", "none");
+    await card.hover();
+    const line = await tokenColor(page, "var(--color-control-line)");
+    const shadow = await tokenColor(page, "rgb(var(--shadow-rgb) / 0.1)");
+    await expect(card).toHaveCSS("border-top-color", line);
+    await expect(card).toHaveCSS("box-shadow", `${shadow} 0px 8px 20px 0px`);
+  }
+});
+
+for (const width of [1440, 840, 360]) {
+  test(`P-E15 long names, 200 Chapters and empty Volumes stay inside the page at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openStoryWith(
+      page,
+      [PE15_LONG, "", "Đ".repeat(200)],
+      "?chapters=200",
+    );
+    const volumes = page.locator(".volume");
+    await expect(volumes).toHaveCount(3);
+    await expect(volumes.first().getByRole("listitem")).toHaveCount(200);
+    await expect(volumes.nth(1)).toContainText("Quyển chưa có Chương nào.");
+    expect(await hasSideScroll(page)).toBe(false);
+    // Lệnh, tên và mũi tên của mọi Quyển nằm trong khung của Quyển đó.
+    const spills = await volumes.evaluateAll(
+      (nodes) =>
+        nodes.flatMap((node) => {
+          const frame = node.getBoundingClientRect();
+          return [
+            ...node.querySelectorAll(
+              "summary, .volume-title, .volume-actions > *",
+            ),
+          ].filter((child) => {
+            const rect = child.getBoundingClientRect();
+            return rect.left < frame.left || rect.right > frame.right;
+          });
+        }).length,
+    );
+    expect(spills).toBe(0);
+    await page.getByRole("radio", { name: "Lưới" }).check();
+    await expect(page.locator(".volume-card")).toHaveCount(3);
+    expect(await hasSideScroll(page)).toBe(false);
+  });
+}

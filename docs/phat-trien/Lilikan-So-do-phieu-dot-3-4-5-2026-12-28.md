@@ -10,21 +10,31 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-52 phiếu chưa xong.
+61 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 0 | [P-E98](../phieu/P-E98-bo-do-bong-giay-va-khung.md) | Bỏ đổ bóng trang giấy và khung (thêm 29/12) | — |
+| 0 | [P-E99](../phieu/P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) | Hành trình viết, Thuật ngữ là tab Soạn thảo (thêm 29/12) | — |
+| 0 | [P-E88](../phieu/P-E88-enter-dau-doan-giu-id.md) | Enter ở đầu đoạn giữ ID, cảnh không nhảy (thêm 29/12, làm sớm) | — |
+| 0 | [P-E93](../phieu/P-E93-tu-thu-lai-khi-luu-loi.md) | Lưu lỗi thoáng qua thì tự thử lại (thêm 29/12, làm sớm) | — |
+| 0 | [P-E94](../phieu/P-E94-bao-loi-sao-luu-dung-truyen.md) | Báo đúng lỗi sao lưu của Truyện đang viết (thêm 29/12, làm sớm) | — |
+| 0 | [P-E89](../phieu/P-E89-don-thuat-ngu-phim-cuon-tim-thay.md) | Dọn thuật ngữ, phím cuộn, Tìm và thay (thêm 29/12) | — |
+| 2 | [P-E91](../phieu/P-E91-sap-lai-trang-quyen.md) | Sắp lại trang Quyển (thêm 29/12) | P-E82 |
+| 3 | [P-E92](../phieu/P-E92-trang-quyen-co-tab-va-menu.md) | Trang Quyển có tab và menu ⋯ (thêm 29/12) | P-E83, P-E91, P-E33 |
+| 1 | [P-E86](../phieu/P-E86-mo-ket-qua-tim-o-khung-phu.md) | Mở kết quả Tìm kiếm ở khung phụ (thêm 29/12) | P-E81 |
+| 0 | [P-E87](../phieu/P-E87-che-do-tap-trung.md) | Chế độ Tập trung, F11 (thêm 29/12) | — |
 | 0 | [P-E79](../phieu/P-E79-het-nhay-anh-bia-va-dang-tai.md) | Hết nháy: ảnh bìa, «Đang tải…» (thêm 29/12, làm sớm) | — |
-| 1 | [P-E80](../phieu/P-E80-mo-man-mot-nhip.md) | Mở màn nào cũng hiện một nhịp (thêm 29/12) | P-E79, P-E15 |
+| 1 | [P-E80](../phieu/P-E80-mo-man-mot-nhip.md) | Mở màn nào cũng hiện một nhịp (thêm 29/12) | P-E79 |
 | 0 | [P-E81](../phieu/P-E81-tro-lai-dung-cho-dang-viet.md) | «Trở lại vùng viết» về đúng Chương đang viết (thêm 29/12) | — |
-| 1 | [P-E82](../phieu/P-E82-sap-lai-trang-truyen.md) | Sắp lại trang Truyện theo thiết kế (thêm 29/12) | P-E15 |
+| 1 | [P-E82](../phieu/P-E82-sap-lai-trang-truyen.md) | Sắp lại trang Truyện theo thiết kế (thêm 29/12) | — |
 | 2 | [P-E83](../phieu/P-E83-trang-truyen-co-tab-va-menu.md) | Trang Truyện có tab và menu ⋯ (thêm 29/12) | P-E82 |
 | 0 | [P-E84](../phieu/P-E84-mo-chuong-bat-ky-canh-ban-van.md) | Đặt Chương bất kỳ cạnh Chương đang viết (thêm 29/12) | — |
 | 0 | [P-E85](../phieu/P-E85-chuong-truoc-sau-trong-soan-thao.md) | Chương trước, Chương sau trong Soạn thảo (thêm 29/12) | — |
 | 0 | [P-A91](../phieu/P-A91-ke-truyen-du-thong-tin.md) | Kệ trả số Quyển, Chương, lần sửa cuối (thêm 29/12) | — |
-| 1 | [P-E73](../phieu/P-E73-ke-tim-sap-xep-the-du-thong-tin.md) | Kệ: tìm, sắp xếp, thẻ đủ thông tin (thêm 29/12) | P-A91, P-E15 |
+| 1 | [P-E73](../phieu/P-E73-ke-tim-sap-xep-the-du-thong-tin.md) | Kệ: tìm, sắp xếp, thẻ đủ thông tin (thêm 29/12) | P-A91 |
 | 1 | [P-E74](../phieu/P-E74-dau-trang-thu-vien-va-menu.md) | Đầu trang Thư viện, menu ⋯, chỉ đọc (thêm 29/12) | — |
-| 1 | [P-E70](../phieu/P-E70-don-giao-dien-sau-duyet-29-12.md) | Dọn mười lăm lỗi nhỏ sau duyệt (thêm 29/12) | — |
+| 1 | [P-E70](../phieu/P-E70-don-giao-dien-sau-duyet-29-12.md) | Dọn tám lỗi nhỏ sau duyệt (thêm 29/12) | — |
 | 0 | [P-C37](../phieu/P-C37-hoan-tac-cong-cu-hai-ca-bien.md) | Hoàn tác đổi công cụ: hai ca biên (thêm 29/12) | — |
 | 1 | [P-K15](../phieu/P-K15-ngay-tat-ghi-la-chua-do.md) | Ngày tắt ghi mà không có số là «Chưa đo» (thêm 29/12) | — |
 | 0 | [P-A88](../phieu/P-A88-loc-y-theo-dich.md) | Lọc ý tưởng theo Chương đang mở (thêm 29/12) | — |
@@ -43,7 +53,6 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-B52](../phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | — |
 | 0 | [P-B54](../phieu/P-B54-vong-doi-worker-tim-kiem.md) | Vòng đời worker cập nhật chỉ mục Tìm kiếm của phiên | — |
 | 0 | [P-E13](../phieu/P-E13-sua-hinh-tim-kiem.md) | Sửa hình màn Tìm kiếm: chỗ khớp thấy rõ, focus, ô «Trong», dải mật độ | — |
-| 0 | [P-E15](../phieu/P-E15-sua-hinh-trang-truyen-va-ke.md) | Sửa hình trang Truyện và thẻ Kệ | — |
 | 0 | [P-B50](../phieu/P-B50-noi-doi-chieu-ban-dich.md) | Đối chiếu bản dịch trên kho thật | — |
 | 1 | [P-B87](../phieu/P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) | Đăng ký nguồn tìm của Ý tưởng và Wiki vào chỉ mục của app | P-B54 |
 | 1 | [P-B89](../phieu/P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) | Tauri Windows: hết đỏ chập chờn ở lúc thay cửa sổ (b34) và đuôi thoát (b33) | P-B52 |
@@ -73,9 +82,11 @@ graph LR
   PB52[P-B52] --> PB89[P-B89]
   PB54[P-B54] --> PB87[P-B87]
   PE79[P-E79] --> PE80[P-E80]
-  PE15[P-E15] --> PE80[P-E80]
-  PE15[P-E15] --> PE82[P-E82]
   PE82[P-E82] --> PE83[P-E83]
+  PE82[P-E82] --> PE91[P-E91]
+  PE83[P-E83] --> PE92[P-E92]
+  PE91[P-E91] --> PE92[P-E92]
+  PE81[P-E81] --> PE86[P-E86]
   PE05[P-E05] --> PE30[P-E30]
   PE05[P-E05] --> PE31[P-E31]
   PE05[P-E05] --> PE32[P-E32]
@@ -85,10 +96,11 @@ graph LR
 
 ## Đợt 4 · Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc
 
-27 phiếu chưa xong.
+28 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 2 | [P-K16](../phieu/P-K16-ghi-chu-cua-menh-de.md) | Ghi chú của mệnh đề (thêm 29/12) | P-M86 |
 | 0 | [P-K13](../phieu/P-K13-doc-tu-dien-truong-qua-wiki-v1.md) | `wiki.v1` trả định nghĩa trường (thêm 29/12) | — |
 | 2 | [P-A89](../phieu/P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) | Nhập gói: lựa chọn chéo bị từ chối trước khi ghi (thêm 29/12) | P-M88 |
 | 2 | [P-E64](../phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) | Tab Quan hệ: gia đình, bậc, kỹ năng, nơi chốn (mẫu) (thêm 29/12) | P-E37 |
@@ -101,7 +113,7 @@ graph LR
 | 1 | [P-T07](../phieu/P-T07-thiet-ke-canvas-tim-chuyen-sau.md) | Thiết kế trên canvas: Tìm kiếm mức Chuyên sâu | — |
 | 2 | [P-E37](../phieu/P-E37-man-quan-he-cua-ho-so.md) | Tab Quan hệ của hồ sơ, cây gia đình, cấp bậc và nơi chốn | — |
 | 2 | [P-E39](../phieu/P-E39-lenh-tauri-lich.md) | Lệnh Tauri của Lịch, giờ của cảnh và sự kiện | P-M99 |
-| 2 | [P-E41](../phieu/P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | P-M86, P-A84 |
+| 2 | [P-E41](../phieu/P-E41-lenh-tauri-menh-de.md) | Lệnh Tauri của Mệnh đề | P-K16, P-A84 |
 | 1 | [P-A84](../phieu/P-A84-diem-noi-chung-cua-lenh.md) | Điểm nối chung cho lệnh dời, Lưu trữ, khôi phục (thêm 29/12) | — |
 | 0 | [P-T24](../phieu/P-T24-thiet-ke-man-su-kien.md) | Thiết kế màn Sự kiện (thêm 29/12) | — |
 | 2 | [P-K03](../phieu/P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | P-M86 |
@@ -140,18 +152,24 @@ graph LR
 
 ## Đợt 5 · tính năng kết hợp và phát hành
 
-27 phiếu chưa xong.
+33 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 0 | [P-E97](../phieu/P-E97-tu-sao-luu-khi-ngung-go.md) | Tự sao lưu khi ngừng gõ 10 phút (thêm 29/12) | — |
+| 2 | [P-A94](../phieu/P-A94-markdown-trong-noi-sao-luu.md) | Bản Markdown ở nơi sao lưu (thêm 29/12) | P-E96 |
+| 2 | [P-A95](../phieu/P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md) | Hai lựa chọn khi xóa, lưu trữ Quyển (thêm 29/12) | P-E33, P-E66, P-M87 |
+| 1 | [P-E90](../phieu/P-E90-noi-lai-thu-muc-kho.md) | Nối lại, dựng lại thư mục kho (thêm 29/12) | P-E76, P-E75 |
+| 1 | [P-E95](../phieu/P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) | Lấy lại đoạn lỡ xóa trong ngày (thêm 29/12) | P-E25 |
+| 1 | [P-E96](../phieu/P-E96-tep-doc-truoc-trong-ban-sao-luu.md) | Tệp «Đọc trước» ở nơi sao lưu (thêm 29/12) | P-E75 |
 | 0 | [P-A92](../phieu/P-A92-tu-sao-luu-ca-thu-vien.md) | Tự sao lưu cả Thư viện (thêm 29/12) | — |
 | 0 | [P-E75](../phieu/P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) | Thư mục kho là nơi sao lưu đầu tiên (thêm 29/12) | — |
 | 0 | [P-E76](../phieu/P-E76-thu-muc-kho-vang-van-viet-duoc.md) | Ổ chứa kho chưa cắm vẫn viết được (thêm 29/12) | — |
-| 1 | [P-A93](../phieu/P-A93-chuyen-thu-muc-kho.md) | Chuyển thư mục kho: chép, kiểm, đổi (thêm 29/12) | P-E76 |
+| 1 | [P-A93](../phieu/P-A93-chuyen-thu-muc-kho.md) | Chuyển thư mục kho: chép, kiểm, đổi (thêm 29/12) | P-E90 |
 | 2 | [P-E77](../phieu/P-E77-man-chuyen-kho.md) | Màn «Chuyển kho…» (thêm 29/12) | P-A93 |
 | 3 | [P-E78](../phieu/P-E78-lan-dau-mo-app-viet-ngay.md) | Lần đầu mở app viết được ngay (thêm 29/12) | P-E71, P-E75, P-E77 |
 | 0 | [P-E71](../phieu/P-E71-mo-kho-nhan-ra-ban-sao-luu.md) | Mở kho nhận ra bản sao lưu; lần đầu không bật hộp chọn (thêm 29/12) | — |
-| 0 | [P-E72](../phieu/P-E72-chu-ve-noi-giu-truyen.md) | Chữ về nơi giữ truyện nói đúng (thêm 29/12) | — |
+| 0 | [P-E72](../phieu/P-E72-chu-ve-noi-giu-truyen.md) | Chữ về nơi giữ truyện nói đúng (thêm 29/12) | P-E75 |
 | 1 | [P-A90](../phieu/P-A90-xuat-mot-truyen-thanh-goi-zip.md) | Xuất một Truyện thành một tệp gói `.zip` (thêm 29/12) | P-A87 |
 | 2 | [P-E69](../phieu/P-E69-nut-xuat-goi-mot-truyen.md) | Nút xuất một Truyện thành tệp gói (thêm 29/12) | P-A90 |
 | 2 | [P-K14](../phieu/P-K14-codec-dau-goi-y-va-chuong-da-duyet.md) | Codec dấu «Để sau» và Chương đã duyệt (thêm 29/12) | P-K04 |

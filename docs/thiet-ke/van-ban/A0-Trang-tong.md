@@ -9,9 +9,9 @@ Cơ bản
 Nâng cao
 Mỗi thay đổi qua xem trước Bật, Tắt, Đổi, Giữ; dữ liệu đã ghi không mất. Mỗi chức năng ở đâu, mức nào:
 Xem tất cả chức năng
-## Cài đặt của Truyện
-Thiết lập riêng của Truyện này. Thiết lập chung ở Cài đặt; bật, tắt công cụ ở Công cụ và kiểm tra.
+### Cài đặt của Truyện
 Công cụ và kiểm tra…
+×
 #### Bộ danh sách
 Chuyển thành bản riêng…
 Áp bộ của Thư viện…
