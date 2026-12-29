@@ -80,7 +80,7 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Bộ phân loại mốc, số thế hệ của mốc trang, ca 7 của b33, job lặp
 - [ ] Chẩn đoán b34
 - [ ] Sửa b34
 - [ ] 30 lượt, Bàn giao
@@ -98,3 +98,28 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 Đổi hạn sản phẩm; tách job CI ([P-C22](P-C22-tach-job-tauri-windows-va-dem-goi-linux.md)); gỡ quy tắc tạm (TL làm khi đóng phiếu).
 
 ## Bàn giao
+
+**Trạng thái: đang làm, chờ số đo.** Đã đọc 8/8, thêm `incident.rs`, `fixture.rs`, `process.rs`, `stack.rs`, `wait.rs` (phiếu sửa chính các tệp này).
+
+**Đã xong**
+
+- `tests/reopen/navigation.rs`: phân loại ca 1–6 theo thế hệ cửa sổ và mã lượt điều hướng. Mốc mâu thuẫn ra «chưa kết luận». Dòng `B89_NAVIGATION` in mốc và kết luận ở mọi lượt đo và mọi lượt đỏ.
+- Mốc `replacement-page-ready` mang `generation`; mốc của trang cũ bị bỏ, ghi `a-stale-checkpoint`.
+- Quá 15 giây: in tiến trình con `msedgewebview2.exe` (`B89_PROCESSES`: loại, số luồng, CPU) và ngăn xếp trước khi dọn A, cho cả cửa sổ A ban đầu và cửa sổ thay.
+- Ca 7: thiếu `before_exit` thì không tính đạt và không vào phân bố; thay mẫu tối đa ba lần. Cận 900 ms và trần 5.000 ms không đổi.
+- Job lặp: bỏ điều kiện tên nhánh, ghim Rust 1.101.0, chạy `-p lilikan`. Bỏ `narrow_probe.ps1` vì job không còn bước đo hẹp của P-B52.
+
+**Số đo: chưa có.** Mọi kết quả trên là bằng đầu vào dựng sẵn và kiểm biên dịch cho Windows; ca chạy cửa sổ thật chờ CI.
+
+- Nhánh tạm `lam/P-B89-do-moc-webview2` (PR `[đo]` nêu ở #1275, **không gộp**) mở trang trống, gắn listener, rồi mới điều hướng. Chạy thử 3 lượt trước, mốc đúng thì nâng lên 30.
+- Chuỗi đối chứng 30 lượt dựng như sản phẩm: chạy trên #1275 sau chuỗi trên, để hai chuỗi không chiếm hết máy CI cùng lúc. Ở chuỗi này WebView2 không có mốc nên kết luận đúng là «chưa kết luận»; chỉ so tỷ lệ đỏ và thời gian.
+- Cửa sổ thay dùng thư mục WebView2 lạnh, khác `a-webview`. Thời gian tạo controller tính từ `replacement-build-started` tới `listener_attached`.
+
+**Bước kế**
+
+1. Đọc nhật ký PR `[đo]`, lọc `B89_NAVIGATION`, `B89_PROCESSES`, `B52_STACK`, `B52_PHASE`; lập bảng mốc một lượt đỏ và một lượt xanh.
+2. Chạy đối chứng: thêm `[đo Windows]` vào tiêu đề #1275 trước một lần đẩy có nội dung, rồi bỏ ra ngay sau đó.
+3. Chọn cách sửa theo mốc đầu tiên bị thiếu, thêm ca hồi quy. Mốc chỉ vào mã Lilikan thì dừng, báo TL.
+4. Không lượt nào đỏ ở ba chặng thì ghi số đo và báo TL, không sửa đoán.
+
+**Câu hỏi cho TL:** chưa có.

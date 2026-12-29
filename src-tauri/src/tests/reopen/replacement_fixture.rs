@@ -2,7 +2,7 @@
 
 use std::{
     fs::{self, OpenOptions},
-    io::Write,
+    io::{self, Write},
     path::{Path, PathBuf},
     sync::atomic::{AtomicBool, Ordering},
     thread,
@@ -14,6 +14,7 @@ use tauri::{AppHandle, Emitter, Manager};
 use super::{
     clock,
     fixture::{wait_for, wait_for_phase},
+    navigation,
 };
 use crate::window_recovery::{self, ActivationControl, ReplacementControl};
 
@@ -29,8 +30,27 @@ pub(super) fn await_mark(data: &Path, name: &str) {
     wait_for(name, || data.join(name).is_file());
 }
 
+/// Bộ thử chỉ làm hỏng cửa sổ chính một lần nên cửa sổ thay cài được luôn mang thế hệ 1.
+pub(super) const REPLACEMENT_GENERATION: u32 = 1;
+
+/// Thế hệ cửa sổ hiện hành. Adapter tăng thế hệ ngay trước khi gọi `ReplacementControl::build`.
+pub(super) fn current_generation(data: &Path) -> u32 {
+    if data.join("replacement-held").is_file() {
+        REPLACEMENT_GENERATION
+    } else {
+        0
+    }
+}
+
 pub(super) fn await_replacement(data: &Path) {
+    // In cả khi lượt chờ làm đỏ ca, để lượt xanh và lượt đỏ có cùng bảng mốc.
+    let mut report = NavigationReport {
+        data,
+        wait_started: clock::now(),
+    };
     for target in ["replacement-installed", "a-replacement-page-ready"] {
+        // Mỗi mốc có lượt chờ 15 giây riêng, kết luận theo hạn của lượt đang chờ.
+        report.wait_started = clock::now();
         wait_for_phase(
             data,
             "replacement-page",
@@ -45,6 +65,25 @@ pub(super) fn await_replacement(data: &Path) {
             ],
             || data.join(target).is_file(),
         );
+    }
+}
+
+struct NavigationReport<'a> {
+    data: &'a Path,
+    wait_started: Duration,
+}
+
+impl Drop for NavigationReport<'_> {
+    fn drop(&mut self) {
+        if thread::panicking() || super::wait::measure_startup() {
+            let cutoff = self.wait_started + super::wait::LIMIT;
+            let _ = navigation::report(
+                &mut io::stderr().lock(),
+                self.data,
+                REPLACEMENT_GENERATION,
+                cutoff,
+            );
+        }
     }
 }
 
@@ -161,6 +200,15 @@ pub(super) fn serve(app: &AppHandle, data: PathBuf) {
                             handle
                                 .emit("lilikan://window-activation-ready", 0_u32)
                                 .unwrap();
+                            String::new()
+                        }
+                        "late-old-page" => {
+                            // Mốc của trang đầu tới Rust sau khi cửa sổ của nó đã bị hủy.
+                            let mark = serde_json::json!({
+                                "name": "replacement-page-ready",
+                                "generation": 0,
+                            });
+                            handle.emit("b17-test://checkpoint", mark).unwrap();
                             String::new()
                         }
                         "ack" => {

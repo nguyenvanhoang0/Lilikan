@@ -104,6 +104,9 @@
     else await emit("b17-test://error", `vault_open: ${JSON.stringify(opened)}`);
   }
   if (page === 1 && mode !== "replacement-window") await mark("webview-loaded");
-  if (mode === "replacement-window") await mark("replacement-page-ready");
+  // Mang thế hệ để mốc đến muộn của trang cũ không tính cho cửa sổ thay (P-B89).
+  if (mode === "replacement-window") {
+    await emit("b17-test://checkpoint", { name: "replacement-page-ready", generation });
+  }
   else await openVault();
 </script>
