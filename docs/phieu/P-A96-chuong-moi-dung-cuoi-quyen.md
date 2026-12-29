@@ -134,12 +134,13 @@ Truyện 12 Chương. Gom Chương 7–12 thành Quyển trước, rồi gom 1�
 - **Ca đỏ:** Phần 1 chạy trên cách đặt cũ, 7 ca đỏ. Phần 2 phá từng luật (đặt chỗ, điểm hỏi mô-đun, tính trước khi dời, trả chỗ, khóa bị chiếm) thì đúng ca của nó đỏ. Ca 2, 3, 4 của Phần 1 và ca 5 của Phần 2 là hồi quy.
 - **Kỳ vọng cũ đã đổi:** `numbers_interleaved…`, ca hộp Dời ở `live-structure.spec.js` như phiếu ghi. Thêm `story-volumes.spec.js` «P-A29 B2» của bộ lệnh mẫu: Chương trống cuối Quyển đầu nay được mở lại, theo ca 5.
 - **Ngoài Phạm vi:** `src-tauri/src/tests/gather.rs` (ca 6 qua IPC với ý tưởng và cảnh thật), nợ hình, ảnh chụp.
-- **Còn đỏ, cần TL:** `check_phieu_doc.py` báo [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) mục 5 «dòng 402–472» vượt tệp, vì `LiveChapters.svelte` ngắn còn 458 dòng. Phiên này không được sửa phiếu khác; đổi thành «dòng 352–419» (cùng đoạn cũ) là hết.
+- **P-F06:** TL cho phép (29/12 20:39 UTC) sửa một ô của [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md): mục 5 «dòng 402–472» thành «dòng 352–419», vì `LiveChapters.svelte` ngắn lại.
+- **Sửa vòng 1:** xem trước lại sau lượt hết giờ gọi đúng tên Quyển đã tạo, không báo số Quyển mới kế tiếp. Ca «P-A96 reviewing again…» ở `live-structure.spec.js` (hết giờ lúc dời, lúc tạo Quyển), đỏ trên mã cũ.
 - **Chạm #1285** ở `features/structure/`: bên gộp sau lấy `main`.
 - **Bộ kiểm:** xem thân PR #1296.
-- **Tiêu hao:** một phiên, không đo được hạn mức; ngữ cảnh có thể đã quá mốc 150k.
+- **Tiêu hao:** hai phiên (làm, sửa vòng 1), không đo được hạn mức; ngữ cảnh phiên đầu có thể đã quá mốc 150k.
 
-**Câu hỏi cho TL**
+**Còn mở** (TL đã trả lời, không cần sửa trong phiếu này)
 
-1. Nhóm gom xen kẽ (Chương 1 và 5, Quyển khác giữ 3, 4): đang so Chương đầu của hai Quyển, nên nhóm đứng trước. Đúng ý «kể sau nhóm» không?
-2. Hộp Dời một Chương vào Quyển mới đi đường `lib_volume_create` rồi `lib_chapter_move`, nên Quyển mới ở cuối danh sách, không theo chỗ kể. Phiếu chỉ nói lượt gom. Chuyển sang `lib_chapters_move`?
+- Hộp Dời một Chương vào Quyển mới: Quyển mới ở cuối danh sách, giống «+ Quyển», không theo chỗ kể.
+- Nhóm gom xen kẽ (Chương 1 và 5, Quyển khác giữ 3, 4): so Chương đầu của hai Quyển, nên nhóm đứng trước. TL xác nhận đúng ý.

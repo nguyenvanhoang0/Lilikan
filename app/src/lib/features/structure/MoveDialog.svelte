@@ -3,6 +3,7 @@
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ChapterId } from "../../types/gen/ChapterId";
+  import type { VolumeId } from "../../types/gen/VolumeId";
   import type { ChoiceOption } from "../../ui/overlay/choice";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { chapterLabel, numbersOf, volumeLabel, volumeShort } from "./labels";
@@ -49,6 +50,13 @@
     }),
   );
   let chosen = $state<string | null>(null);
+  // Quyển mà lượt trước của hộp đã tạo. Đã có trong Truyện thì gọi đúng tên nó, không gọi là Quyển mới.
+  let made = $state<VolumeId | null>(null);
+  const target = $derived(
+    volume === "new" && seen.volumes.some((item) => item.volume_id === made)
+      ? made
+      : volume,
+  );
 
   const numbers = $derived(numbersOf(seen));
   const full = (item: StructureChapter) =>
@@ -107,7 +115,7 @@
   );
   const to = $derived(chapterLabel(seen.kinds, chapter, change?.to ?? null));
   const destination = $derived.by(() => {
-    const values = { volume: volumeLabel(seen, volume) };
+    const values = { volume: volumeLabel(seen, target) };
     if (anchor)
       return t("structure.dest.after", { ...values, chapter: full(anchor) });
     return t(`structure.dest.${placeValue}`, values);
@@ -130,9 +138,11 @@
   ready={!plan.unchanged}
   stale={seen.rev !== structure.rev}
   onrefresh={() => (held = structure)}
-  onsubmit={() => {
-    sent = { volume: volumeLabel(seen, volume), from, to };
-    return onmove(plan.request);
+  onsubmit={async () => {
+    sent = { volume: volumeLabel(seen, target), from, to };
+    const outcome = await onmove(plan.request);
+    if (outcome.kind !== "done") made = outcome.new_volume_id ?? made;
+    return outcome;
   }}
   {onclosed}
   ondone={(outcome: MoveDone) => ondone(outcome, sent)}

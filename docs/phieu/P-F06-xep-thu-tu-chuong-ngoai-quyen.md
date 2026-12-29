@@ -13,17 +13,17 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–135 | 1–135 | 574 |
-| 2 | `app/src/lib/features/structure/renumber.ts` | dòng 1–157 | 1–157 | 721 |
+| 1 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–135 | 1–135 | 593 |
+| 2 | `app/src/lib/features/structure/renumber.ts` | dòng 1–157 | 1–157 | 726 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 75–80 | 75–80 | 156 |
 | 4 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 40–56 | 40–56 | 168 |
-| 5 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 402–472 | 402–472 | 200 |
-| 6 | `app/src/lib/features/structure/ChapterPanel.svelte` | dòng 1–120 | 1–120 | 488 |
+| 5 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 352–419 | 352–419 | 188 |
+| 6 | `app/src/lib/features/structure/ChapterPanel.svelte` | dòng 1–120 | 1–120 | 489 |
 | 7 | `app/src/lib/features/structure/ChapterPanel.svelte` | dòng 248–311 | 248–311 | 156 |
 | 8 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–252 | 1–252 | 1.022 |
 | 9 | `app/src/lib/features/structure/OrderDialog.svelte` | dòng 1–87 | 1–87 | 263 |
 | 10 | `app/src/lib/features/library/VolumePage.svelte` | dòng 85–180 | 85–180 | 329 |
-| 11 | `app/src/lib/features/structure/live-moves.ts` | dòng 97–157 | 97–157 | 278 |
+| 11 | `app/src/lib/features/structure/live-moves.ts` | dòng 97–157 | 97–157 | 270 |
 
 ## Mục tiêu
 

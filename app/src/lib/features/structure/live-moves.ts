@@ -166,12 +166,21 @@ export function moveSession(port: MovePort) {
     request: MoveRequest,
     seen: readonly Placed[],
   ): Promise<MoveOutcome> {
-    try {
-      return await submit(request, seen);
-    } catch (error) {
-      return { kind: "failed", error, volume_left: false };
-    }
+    const outcome = await submit(request, seen).catch(
+      (error: unknown): MoveOutcome => ({
+        kind: "failed",
+        error,
+        volume_left: false,
+      }),
+    );
+    return outcome.kind === "done"
+      ? outcome
+      : { ...outcome, new_volume_id: madeVolume() };
   }
+
+  // n2_library/volume.rs: Quyển tạo mới có ID bằng op_id, nên mất phản hồi vẫn tra được trong kho.
+  const madeVolume = (): VolumeId | null =>
+    created?.id ?? (createOp as string | null as VolumeId | null);
 
   async function close(failed: boolean): Promise<VolumeId | null> {
     // n2_library/volume.rs: Quyển tạo mới có ID bằng op_id. Khi mất phản hồi,

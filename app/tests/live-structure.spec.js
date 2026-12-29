@@ -697,6 +697,41 @@ test.describe("«+ Quyển mới…» in the move box", () => {
     await expect(row(page, "Tên 2")).toHaveCount(0);
   });
 
+  // P-A96, duyệt vòng 1: lượt trước đã tạo Quyển 4, nơi khác đổi thứ tự rồi xem trước lại.
+  for (const lost of ["libChapterMove", "libVolumeCreate"])
+    test(`P-A96 reviewing again after ${lost} timed out names the volume already created`, async ({
+      page,
+    }) => {
+      await seed(page, MIXED);
+      await open(page, volumeUrl(1));
+      await toNew(page);
+      await expect(dialog(page)).toContainText("Quyển 4 mới, giữ chỗ kể");
+      await ipc(page).fail(lost, 1, "op.timeout", {
+        after: lost === "libVolumeCreate",
+      });
+      await submit(page);
+      await expect(inDialog(page, "Dời Chương")).toHaveAttribute(
+        "aria-busy",
+        "false",
+      );
+      const made = (await stored(page)).volumes[3].volume_id;
+      const elsewhere = await movedElsewhere(page, chapterId(1));
+      await patchNextList(page, elsewhere);
+      await submit(page);
+      await inDialog(page, "Xem trước lại").click();
+      await expect(dialog(page)).toContainText(
+        "Quyển 4 · chưa đặt tên, giữ chỗ kể",
+      );
+      await patchNextList(page, elsewhere);
+      await submit(page);
+      await expect(toast(page)).toContainText(
+        "Đã dời «Tên 2» tới Quyển 4 · chưa đặt tên, Chương 1.",
+      );
+      const { volumes, chapters } = await stored(page);
+      expect(volumes).toHaveLength(4);
+      expect(chapters.find(([name]) => name === "Tên 2")[2]).toBe(made);
+    });
+
   // P-A96 phần 2: hộp không tự đoán Quyển trống; lõi quyết mở lại hay tạo.
   for (const [name, held, volume] of [
     ["ca 8: reopens the empty volume", [], "Quyển 2 · chưa đặt tên"],
