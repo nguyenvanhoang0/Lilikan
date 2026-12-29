@@ -53,6 +53,7 @@ const HIDE_CALLED: &str = "b16.hide-called";
 const QUEUE_PAUSED: &str = "b16.queue-paused";
 const CLOSE_TIMINGS: &str = "b16.close-timings ";
 const EXIT_CHECKPOINT: &str = "b35.exit-checkpoint ";
+const RECORDER_CONFIRMED: &str = "recorder_confirmed";
 const RECORDER_WAIT_WITNESSED: &str = "b52_recorder_wait_witnessed";
 const LATE_SLOT_MS: u64 = 250;
 #[cfg(windows)]
@@ -427,7 +428,7 @@ fn observe_close<R: tauri::Runtime>(
                 CloseCheckpoint::HideCalled => {}
                 CloseCheckpoint::RecorderConfirmed => {
                     if let Some(return_at) = control.return_at {
-                        control.write_exit_checkpoint("recorder_confirmed", now);
+                        control.write_exit_checkpoint(RECORDER_CONFIRMED, now);
                         let target = *control.hide_called_at.get().unwrap() + return_at;
                         // Giữ đúng chỗ adapter sắp trả, sau khi bộ ghi đã xác nhận commit.
                         sleep_until(target - Duration::from_millis(16));
@@ -1229,7 +1230,7 @@ fn b33_receipt_coverage_requires_durable_release_slot_receipt() {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ReceiptOutcome {
     Confirmed,
     TimedOut,
@@ -1453,6 +1454,7 @@ fn simulated_exit(elapsed_ms: u128) -> (ExitAttempt, Result<bool, String>) {
             detail: exit_detail(&format!("close: exit_after_hide_ms={elapsed_ms}"), stages),
             child_running: false,
             checkpoints: Default::default(),
+            receipt: None,
         },
         Ok(true),
     )
@@ -1730,6 +1732,8 @@ struct ExitAttempt {
     child_running: bool,
     /// Mốc con đã báo, µs từ lúc ẩn.
     checkpoints: serde_json::Map<String, Value>,
+    /// Kết quả phép thử xác nhận ghi; `None` khi ca dừng trước phép thử này.
+    receipt: Option<ReceiptOutcome>,
 }
 
 #[derive(Default)]
@@ -1888,6 +1892,7 @@ fn hard_limit_attempt(trace: String, waited_ms: u128) -> (ExitAttempt, Result<bo
             detail: format!("{trace} exit_after_hide_ms>={waited_ms}"),
             child_running: true,
             checkpoints: Default::default(),
+            receipt: None,
         },
         Err("hard exit limit reached while waiting for child".into()),
     )
@@ -2153,7 +2158,7 @@ fn try_exercise_exit_with_return(
         batch_returned: read_ms("outcome_batch_returned_ms"),
     };
     let mut timing = None;
-    let finish = |timing, coverage| {
+    let finish = |timing, receipt, coverage| {
         (
             ExitAttempt {
                 elapsed_ms: elapsed,
@@ -2161,6 +2166,7 @@ fn try_exercise_exit_with_return(
                 detail: detail(),
                 child_running: false,
                 checkpoints: checkpoints.clone(),
+                receipt,
             },
             coverage,
         )
@@ -2184,7 +2190,7 @@ fn try_exercise_exit_with_return(
             #[cfg(windows)]
             recorder_returned_us,
             #[cfg(windows)]
-            recorder_confirmed_us: checkpoint("recorder_confirmed"),
+            recorder_confirmed_us: checkpoint(RECORDER_CONFIRMED),
             #[cfg(windows)]
             before_exit_us: before_exit,
         });
@@ -2193,7 +2199,7 @@ fn try_exercise_exit_with_return(
     }
     if elapsed >= EXIT_HARD_LIMIT_MS {
         // Trả số đo để mẫu báo đỏ ngay, không chờ mở kho hay tiến trình ghi bù.
-        return finish(timing, Err("hard exit limit reached".into()));
+        return finish(timing, None, Err("hard exit limit reached".into()));
     }
     #[cfg(windows)]
     if mode == CLOSE_BUSY.0 {
@@ -2232,20 +2238,21 @@ fn try_exercise_exit_with_return(
             Ok((row.get(0)?, row.get(1)?))
         })
         .unwrap();
-    let (timed_out, previous_outcome) =
-        match check_receipt(wait, stored.as_deref(), outcome, &detail) {
-            ReceiptOutcome::Confirmed => (false, outcome),
-            ReceiptOutcome::TimedOut => (true, "unknown"),
-            ReceiptOutcome::Inconclusive => {
-                if probe.return_at.is_none() {
-                    timing = None;
-                }
-                return finish(
-                    timing,
-                    Err(format!("{}; stored outcome={stored:?}", detail())),
-                );
+    let receipt = check_receipt(wait, stored.as_deref(), outcome, &detail);
+    let (timed_out, previous_outcome) = match receipt {
+        ReceiptOutcome::Confirmed => (false, outcome),
+        ReceiptOutcome::TimedOut => (true, "unknown"),
+        ReceiptOutcome::Inconclusive => {
+            if probe.return_at.is_none() {
+                timing = None;
             }
-        };
+            return finish(
+                timing,
+                Some(receipt),
+                Err(format!("{}; stored outcome={stored:?}", detail())),
+            );
+        }
+    };
     if mode == "saturated" {
         assert!(timed_out && wait.released.is_none(), "{}", detail());
     }
@@ -2290,6 +2297,7 @@ fn try_exercise_exit_with_return(
             // Cận thoát và ghi bù đã được kiểm. Mẫu này chưa phủ đường giữ giao dịch.
             return finish(
                 None,
+                Some(receipt),
                 Err(format!(
                     "close did not reach the SQLite commit before the deadline; {}",
                     detail()
@@ -2297,5 +2305,5 @@ fn try_exercise_exit_with_return(
             );
         }
     }
-    finish(timing, Ok(covered))
+    finish(timing, Some(receipt), Ok(covered))
 }

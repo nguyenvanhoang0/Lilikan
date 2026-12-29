@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** job Lõi Rust (windows-latest) của mọi PR; quy tắc tạm ở `duyet-pr.md` §1 (18/12).
 - **Bản sửa của** [P-B37](P-B37-on-dinh-ca-hai-tien-trinh-reopen-tren-windows.md), [P-B35](P-B35-duong-thoat-sau-het-han-ghi-ket-cuc-cham-tren-windows.md); issue #232.
 
-- **Làn** B · **Bước** Đợt 2 (ổn định CI) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** dang_lam · **Nhận** Nam349256
+- **Làn** B · **Bước** Đợt 2 (ổn định CI) · **Cỡ** M · **Hạng** Cơ chế · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** gỡ quy tắc tạm ở `duyet-pr.md` §1
 
 ## Mục lục đọc
@@ -44,7 +44,7 @@ Ba ngày 16–18/12, job Lõi Rust Windows đỏ trên main và trên ít nhất
 
 `src-tauri/src/tests/` (reopen, incident) và tiện ích thử. `.github/workflows/kiem.yml` nối bước làm ấm vào job Rust Windows và thêm job lặp có điều kiện. Giữ `cargo test --no-fail-fast` khi tích hợp `main`. Phần mã sửa thuộc bộ thử, trừ hai điểm móc `BatchReceived`, `BeforeBegin` của `RecorderCheckpoint` ở `n6_framework/diagnostics/`: bộ thử không tự thấy được lúc luồng ghi lấy hàng và gọi `BEGIN IMMEDIATE`. [Quyết định TL ngày 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8163543149)
 
-Ca `b52_release_slot…` dựng lại tối đa ba lần, chỉ khi thiếu mốc `b52_writer_hold_entered` và đường hết hạn của con đã qua mọi phép kiểm.
+Ca `b52_release_slot…` dựng lại tối đa ba lần, chỉ khi thiếu mốc `recorder_confirmed` và con thoát theo đường hết hạn đã qua mọi phép kiểm (`TimedOut`) hoặc kết cục ghi xong sau hạn (`Inconclusive`). Có `recorder_confirmed` mà kết quả sai, hoặc con thoát theo đường khác: đỏ ngay. [Quyết định TL ngày 29/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8182357523)
 
 Hạn chờ fixture `prepared` và `READY` của B17, B33, B35 trên Windows là 25.000 ms, gồm tín hiệu trang đã mở kho hoặc nhận `vault.locked` của B17. Hạn `job-ready`, B34 và các hạn sản phẩm áp dụng như trước. Ghi thêm các mốc từ dựng WebView tới `prepared`. [Quyết định TL ngày 19/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-7858906271)
 
@@ -65,16 +65,16 @@ MHT-04, MHT-05; tải runner GitHub Windows ngoài miền sản phẩm nhưng tr
 - [x] Kế hoạch (phiếu Cơ chế: phiên đầu chỉ nộp kế hoạch)
 - [x] Nhật ký giai đoạn và phân loại
 - [x] Sửa theo bằng chứng
-- [ ] 30 lượt Windows, Bàn giao
+- [x] Chuỗi đo Windows, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Bảy ca của Bảng ca đạt.
-- [ ] Mười job đo hẹp, mỗi job lặp nhóm `b17` và ca `b52_release_slot…` trên một bản dựng tới khoảng 20 phút, có debugger: không có đỏ nào ngoài phần đã chuyển sang [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md). [Quyết định TL ngày 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8163543149) thay dòng 29/30 của chuỗi 30 job.
-- [ ] CI đầy đủ của commit cuối xanh, hoặc chỉ đỏ ca B17 dạng «đứng» đã có ngăn xếp.
-- [ ] Bốn lệnh kiểm ở `AGENTS.md` đạt.
+- [x] Dựng lại ca `b52_release_slot…` theo mục 1 của [Quyết định TL ngày 29/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8182357523): thiếu `recorder_confirmed` với từng đường thoát, có xác nhận nhưng sai, hết ba lần. Không cần thêm chuỗi đo; chuỗi 10 job đã đủ cho nhóm `b17`.
+- [ ] CI đầy đủ của commit cuối xanh, hoặc chỉ đỏ ca có mốc cho thấy A đứng ở đoạn «dựng xong WebView → trang tải xong», đã chuyển sang [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md).
+- [x] Bốn lệnh kiểm ở `AGENTS.md` đạt.
 
-Ngăn xếp chỉ vào mã Lilikan thì dừng, báo TL để tách phiếu sửa sản phẩm. Ngăn xếp chỉ vào WebView2 thì chuyển sang P-B89. Hai lần đo vẫn không có ngăn xếp nào thì ghi số và báo TL.
+Ngăn xếp hay mốc chỉ vào mã Lilikan thì dừng, báo TL để tách phiếu sửa sản phẩm.
 
 ## Không làm
 
@@ -83,16 +83,16 @@ Ngăn xếp chỉ vào mã Lilikan thì dừng, báo TL để tách phiếu sử
 ## Bàn giao
 
 - **Đã đọc 5/5 mục Tiếp tục**, 3/3 mục phiếu và 1/1 mục `ma-rust`. Mở thêm vòng nhận và `write_batch` ở `n6_framework/diagnostics/storage.rs` để đặt hai điểm móc.
-- **Đã xong**, theo [Quyết định TL 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8163543149):
-  - Bộ ghi có mốc riêng cho từng đoạn: thức dậy, lấy mẫu đang xếp hàng, `BEGIN IMMEDIATE` của mẫu, ghi xong mẫu, lấy kết cục, `BEGIN IMMEDIATE` của kết cục, vào chỗ giữ. Khoảng từ «lấy» tới «BEGIN» là lúc dọn WAL.
-  - Ca `b52_release_slot…` dựng lại tối đa ba lần, chỉ khi thiếu mốc vào chỗ giữ và con vẫn thoát đúng theo đường hết hạn. Mỗi lần dựng lại in đủ mốc (`B52_RELEASE_SLOT_REBUILD`).
-  - Job Tauri thường của nhánh này trỏ tới debugger như job lặp.
-  - Chuỗi đo hẹp 10 job: `narrow_probe.ps1`, bật bằng thẻ `[đo hẹp Windows]` ở tiêu đề PR nháp. Hai bước đo hẹp cũ đã bỏ.
-- **Kiểm.** Bộ kiểm ở `AGENTS.md` đạt trên Linux. Ba ca `p_c13_…` của lõi đỏ khi chạy bằng root và đạt bằng người dùng thường. Ca mới đỏ đúng chỗ khi bỏ điểm móc, bỏ dựng lại, hoặc dựng lại vô điều kiện.
-- **Bổ sung sau CI.** Ca `b16` quá hạn `READY` nêu đoạn cuối đã qua và lấy ngăn xếp. Mẫu `saturated` báo qua pipe, vì tệp dấu có lúc còn rỗng khi con thoát. Ngăn xếp của A chỉ lấy khi ca đã quá hạn, vì CDB đóng băng A; ngân sách 30 giây.
-- **Còn mở.** Chuỗi đo hẹp **không đạt**: 10/202 vòng đỏ, đều ở ca `b52_release_slot…` do ghi đĩa chậm; `b17` 0 đỏ ([số chốt](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8167991950)). Phiếu chờ TL trả lời câu dưới rồi mới sửa ca này.
-- **Tiêu hao.** 14 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
+- **Đã xong**, theo Quyết định TL [28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8163543149) và [29/12](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8182357523):
+  - Ca `b52_release_slot…` dựng lại tối đa ba lần, tính chung, khi thiếu `recorder_confirmed` mà con thoát `TimedOut` hoặc `Inconclusive`. Có xác nhận hoặc thoát đường khác thì kết luận ngay. Mỗi lần dựng lại in kết quả phép thử và đủ mốc (`B52_RELEASE_SLOT_REBUILD`), kể cả khi ca xanh. Lô mẫu xếp trước và hạn 500 ms giữ nguyên.
+  - Bộ ghi có mốc riêng cho từng đoạn: thức dậy, lấy mẫu, `BEGIN IMMEDIATE` của mẫu, ghi xong mẫu, lấy kết cục, `BEGIN IMMEDIATE` của kết cục, vào chỗ giữ.
+  - Job Tauri thường của nhánh trỏ tới debugger; ngăn xếp của A chỉ lấy khi ca đã quá hạn, vì CDB đóng băng A. Ca `b16` quá hạn `READY` nêu đoạn cuối đã qua. Mẫu `saturated` báo qua pipe.
+  - Bước làm ấm Tauri ở CI; chuỗi đo hẹp 10 job (`narrow_probe.ps1`) bật bằng thẻ `[đo hẹp Windows]` ở tiêu đề PR nháp.
+- **Số đo.** Chuỗi hẹp: nhóm `b17` 0 đỏ trong 2.424 lượt ca; 10/202 vòng đỏ, đều ở ca `b52_release_slot…` do ghi đĩa chậm, đúng trường hợp nay được dựng lại ([số chốt](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8167991950)).
+- **Kiểm.** Bộ kiểm ở `AGENTS.md` đạt trên Linux; bộ Tauri 413 đạt. Ba ca `p_c13_…` của lõi đỏ khi chạy bằng root, đạt bằng người dùng thường. Ba ca mới của mục 1 đỏ trên logic cũ. Đường dựng lại trên Windows thật xem ở CI của PR.
+- **Còn mở.** Đoạn «dựng xong WebView → trang tải xong» của cửa sổ A ban đầu (19,7 và 21,2 giây ở hai lần tự nhiên) thuộc P-B89. TL điền lại mục lục P-B89 khi phiếu này gộp.
+- **Tiêu hao.** 15 phiên. Chưa có số đo hạn mức 5 giờ trước và sau hoặc đỉnh ngữ cảnh.
 
-**Câu hỏi cho TL** ([chi tiết](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8167907665)). Bộ ghi vào chỗ giữ nhưng commit không kịp hạn 500 ms: cho dựng lại như khi thiếu mốc, hay bỏ lô mẫu xếp trước? Sau đó có cần chuỗi đo hẹp thứ hai không?
+**Câu hỏi cho TL.** Không có câu mới.
 
 **Câu hỏi cho chủ dự án.** Không có câu mới.

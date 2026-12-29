@@ -8,14 +8,14 @@ use std::{
 use serde_json::json;
 
 use super::{
-    ExitAttempt, ExitProbe, HOLD_SETUP, RELEASE_SLOT, TestChild, VAULT_OPENED, WRITER_HOLD_ENTERED,
-    close_clock, close_reading,
+    ExitAttempt, ExitProbe, HOLD_SETUP, RECORDER_CONFIRMED, RELEASE_SLOT, ReceiptOutcome,
+    TestChild, VAULT_OPENED, WRITER_HOLD_ENTERED, close_clock, close_reading,
     desktop_wait::{LIMIT, WINDOWS_WEBVIEW_STARTUP_LIMIT},
     hard_limit_attempt, read_close_marker, setup_stages, simulated_exit,
     try_exercise_exit_with_return, wait_for, wait_for_ready, window_child_command,
 };
 
-/// Số lần dựng ca tiêm lỗi `release-slot`, theo Quyết định TL 28/12.
+/// Số lần dựng ca tiêm lỗi `release-slot`, theo Quyết định TL 28/12 và 29/12.
 const HOLD_ATTEMPTS: usize = 3;
 
 fn ms(value: u64) -> Duration {
@@ -72,25 +72,32 @@ fn b52_close_busy_identifies_the_held_ready_wait() {
     }
 }
 
-/// Dựng lại ca tiêm lỗi khi bộ ghi chưa tới chỗ giữ giao dịch, còn đường hết hạn của con
-/// đã qua mọi phép kiểm. Mọi kết quả khác trả về ngay để ca kết luận.
-fn reach_writer_hold(
+/// Dựng lại ca tiêm lỗi khi thiếu xác nhận của bộ ghi: điểm tiêm nằm sau xác nhận, nên lần đó
+/// chưa dựng xong ca. Chỉ dựng lại khi con thoát vì hết hạn và đã qua mọi phép kiểm, hoặc kết cục
+/// ghi xong sau hạn. Mọi kết quả khác trả về ngay để ca kết luận.
+fn reach_recorder_confirmation(
     output: &mut impl Write,
     mut run: impl FnMut(usize) -> (ExitAttempt, Result<bool, String>),
 ) -> (ExitAttempt, Result<bool, String>) {
     for index in 1..=HOLD_ATTEMPTS {
         let (attempt, result) = run(index);
-        if attempt.checkpoints.contains_key(WRITER_HOLD_ENTERED) || result != Ok(false) {
-            return (attempt, result);
-        }
+        let receipt = match (attempt.receipt, &result) {
+            (Some(receipt @ ReceiptOutcome::TimedOut), Ok(false))
+            | (Some(receipt @ ReceiptOutcome::Inconclusive), Err(_))
+                if !attempt.checkpoints.contains_key(RECORDER_CONFIRMED) =>
+            {
+                receipt
+            }
+            _ => return (attempt, result),
+        };
         writeln!(
             output,
-            "B52_RELEASE_SLOT_REBUILD attempt={index}/{HOLD_ATTEMPTS} missing={WRITER_HOLD_ENTERED}; {}",
+            "B52_RELEASE_SLOT_REBUILD attempt={index}/{HOLD_ATTEMPTS} missing={RECORDER_CONFIRMED} receipt={receipt:?}; {}",
             attempt.detail
         )
         .unwrap();
     }
-    panic!("the writer missed its hold in all {HOLD_ATTEMPTS} attempts");
+    panic!("the recorder missed its confirmation in all {HOLD_ATTEMPTS} attempts");
 }
 
 // Nghiệm thu P-B52, ca 4: 480 ms giữ adapter sau xác nhận của bộ ghi, sau READY và lúc ẩn.
@@ -100,7 +107,7 @@ fn b52_release_slot_reports_the_hold_after_recorder_confirmation() {
     let held = directory.path().join("release-confirmed");
     let target = Duration::from_micros(480_100);
     let mut run = String::new();
-    let (attempt, result) = reach_writer_hold(&mut io::stderr(), |index| {
+    let (attempt, result) = reach_recorder_confirmation(&mut io::stderr(), |index| {
         let probe = ExitProbe::release_slot(2, index, target, Some(&held));
         run.clone_from(&probe.run);
         try_exercise_exit_with_return(RELEASE_SLOT, &probe)
@@ -148,30 +155,32 @@ fn b52_release_slot_reports_the_hold_after_recorder_confirmation() {
 
 type HoldRun = (ExitAttempt, Result<bool, String>);
 
-fn missed_hold() -> HoldRun {
+/// Một lần dựng ca với đường thoát và mốc cho sẵn.
+fn hold_run(receipt: Option<ReceiptOutcome>, marks: &[&str]) -> HoldRun {
     let (mut attempt, _) = simulated_exit(914);
-    attempt
-        .checkpoints
-        .insert("b52_sample_received".into(), json!(20_100));
+    for (index, name) in marks.iter().enumerate() {
+        attempt
+            .checkpoints
+            .insert((*name).into(), json!(20_100 + index));
+    }
     attempt.detail = format!("checkpoints_us={:?}", attempt.checkpoints);
-    (attempt, Ok(false))
-}
-
-fn held(result: Result<bool, String>) -> HoldRun {
-    let (mut attempt, _) = simulated_exit(914);
-    attempt
-        .checkpoints
-        .insert(WRITER_HOLD_ENTERED.into(), json!(100_000));
+    attempt.receipt = receipt;
+    let result = match receipt {
+        Some(ReceiptOutcome::Confirmed) => Ok(true),
+        Some(ReceiptOutcome::TimedOut) => Ok(false),
+        Some(ReceiptOutcome::Inconclusive) => Err("stored outcome=Some(\"unknown\")".into()),
+        None => Err("hard exit limit reached".into()),
+    };
     (attempt, result)
 }
 
 /// Trả kết quả, số lần dựng và nhật ký.
-fn reach_hold_from(runs: Vec<HoldRun>) -> (std::thread::Result<HoldRun>, usize, String) {
+fn confirm_from(runs: Vec<HoldRun>) -> (std::thread::Result<HoldRun>, usize, String) {
     let mut runs = runs.into_iter();
     let mut calls = 0;
     let mut log = Vec::new();
     let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        reach_writer_hold(&mut log, |index| {
+        reach_recorder_confirmation(&mut log, |index| {
             calls += 1;
             assert_eq!(index, calls);
             runs.next().unwrap()
@@ -180,42 +189,93 @@ fn reach_hold_from(runs: Vec<HoldRun>) -> (std::thread::Result<HoldRun>, usize, 
     (outcome, calls, String::from_utf8(log).unwrap())
 }
 
-// Nghiệm thu P-B52, Quyết định TL 28/12: thiếu mốc vào chỗ giữ thì dựng lại, có đủ mốc trong nhật ký.
+/// Lần dựng đúng: con còn giữ ở chỗ adapter sắp trả, sau xác nhận của bộ ghi.
+fn confirmed_hold() -> HoldRun {
+    let mut run = hard_limit_attempt(RELEASE_SLOT.0.into(), 5_000);
+    run.0
+        .checkpoints
+        .insert(RECORDER_CONFIRMED.into(), json!(400_000));
+    run
+}
+
+// Nghiệm thu P-B52, Quyết định TL 29/12: thiếu xác nhận thì dựng lại, dù bộ ghi chưa vào chỗ giữ
+// hay vào rồi mà commit không kịp hạn. Nhật ký có mốc và kết quả phép thử của mỗi lần.
 #[test]
-fn b52_hold_is_rebuilt_only_while_the_writer_misses_it() {
-    let (outcome, calls, log) = reach_hold_from(vec![missed_hold(), missed_hold(), held(Ok(true))]);
-    assert!(outcome.is_ok_and(|(_, result)| result == Ok(true)));
-    assert_eq!(calls, 3);
-    let lines: Vec<_> = log.lines().collect();
-    assert_eq!(lines.len(), 2, "{log}");
-    for (index, line) in lines.iter().enumerate() {
-        assert!(line.contains(&format!("attempt={}/3", index + 1)), "{line}");
-        assert!(line.contains("b52_sample_received"), "{line}");
+fn b52_missing_confirmation_is_rebuilt_after_a_deadline_exit() {
+    for receipt in [ReceiptOutcome::TimedOut, ReceiptOutcome::Inconclusive] {
+        for marks in [
+            &["b52_sample_received"][..],
+            &["b52_sample_received", WRITER_HOLD_ENTERED],
+        ] {
+            let missed = || hold_run(Some(receipt), marks);
+            let (outcome, calls, log) = confirm_from(vec![missed(), missed(), confirmed_hold()]);
+            assert!(
+                outcome.is_ok_and(|(attempt, _)| attempt.child_running),
+                "{receipt:?} {marks:?}"
+            );
+            assert_eq!(calls, 3, "{receipt:?} {marks:?}");
+            let lines: Vec<_> = log.lines().collect();
+            assert_eq!(lines.len(), 2, "{log}");
+            for (index, line) in lines.iter().enumerate() {
+                for evidence in [
+                    format!("attempt={}/3", index + 1),
+                    format!("receipt={receipt:?}"),
+                ] {
+                    assert!(line.contains(&evidence), "missing {evidence}: {line}");
+                }
+                for mark in marks {
+                    assert!(line.contains(mark), "missing {mark}: {line}");
+                }
+            }
+        }
     }
 }
 
+// Hết ba lần tính chung cả hai kiểu trượt: đỏ, nhật ký đủ mốc của ba lần.
 #[test]
-fn b52_hold_missing_in_every_attempt_fails() {
-    let (outcome, calls, log) = reach_hold_from(vec![
-        missed_hold(),
-        missed_hold(),
-        missed_hold(),
-        held(Ok(true)),
+fn b52_missing_confirmation_in_every_attempt_fails() {
+    let (outcome, calls, log) = confirm_from(vec![
+        hold_run(Some(ReceiptOutcome::TimedOut), &["b52_sample_received"]),
+        hold_run(Some(ReceiptOutcome::Inconclusive), &[WRITER_HOLD_ENTERED]),
+        hold_run(Some(ReceiptOutcome::TimedOut), &[WRITER_HOLD_ENTERED]),
+        confirmed_hold(),
     ]);
     assert!(outcome.is_err());
     assert_eq!(calls, 3);
-    assert_eq!(log.lines().count(), 3, "{log}");
+    let lines: Vec<_> = log.lines().collect();
+    assert_eq!(lines.len(), 3, "{log}");
+    for (line, evidence) in lines.iter().zip([
+        ["receipt=TimedOut", "b52_sample_received"],
+        ["receipt=Inconclusive", WRITER_HOLD_ENTERED],
+        ["receipt=TimedOut", WRITER_HOLD_ENTERED],
+    ]) {
+        for text in evidence {
+            assert!(line.contains(text), "missing {text}: {line}");
+        }
+    }
 }
 
-// Đã vào chỗ giữ, hoặc con sai hạn: kết luận ngay ở lần đó.
+// Đã có xác nhận, hoặc con thoát theo đường khác: kết luận ngay ở lần đó.
 #[test]
-fn b52_hold_reached_or_a_late_exit_is_never_rebuilt() {
-    let late_exit = hard_limit_attempt("release-slot".into(), 5_000);
-    for first in [held(Ok(false)), held(Err("wrong".into())), late_exit] {
+fn b52_confirmed_or_other_exits_are_never_rebuilt() {
+    let confirmed = &["b52_sample_received", RECORDER_CONFIRMED][..];
+    let first_runs = [
+        hold_run(Some(ReceiptOutcome::Confirmed), confirmed),
+        hold_run(Some(ReceiptOutcome::TimedOut), confirmed),
+        hold_run(Some(ReceiptOutcome::Inconclusive), confirmed),
+        hold_run(None, confirmed),
+        hold_run(Some(ReceiptOutcome::Confirmed), &[WRITER_HOLD_ENTERED]),
+        hold_run(None, &[WRITER_HOLD_ENTERED]),
+        hard_limit_attempt(RELEASE_SLOT.0.into(), 5_000),
+    ];
+    for (index, first) in first_runs.into_iter().enumerate() {
         let expected = first.1.clone();
-        let (outcome, calls, log) = reach_hold_from(vec![first, held(Ok(true))]);
-        assert!(outcome.is_ok_and(|(_, result)| result == expected));
-        assert_eq!((calls, log.as_str()), (1, ""));
+        let (outcome, calls, log) = confirm_from(vec![first, confirmed_hold()]);
+        assert!(
+            outcome.is_ok_and(|(_, result)| result == expected),
+            "run {index}"
+        );
+        assert_eq!((calls, log.as_str()), (1, ""), "run {index}");
     }
 }
 
