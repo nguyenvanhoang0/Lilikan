@@ -40,6 +40,7 @@
             "find",
             "replace",
             "quick_open",
+            "search",
             "settings",
             "command_palette",
           ].includes(command.id),

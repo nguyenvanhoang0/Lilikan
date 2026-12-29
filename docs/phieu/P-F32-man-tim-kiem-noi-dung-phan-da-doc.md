@@ -65,8 +65,8 @@ Tìm «Hạnh» có 361 đoạn trong 96 Chương: màn nói «Đang hiện 100 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -82,4 +82,14 @@ Tìm «Hạnh» có 361 đoạn trong 96 Chương: màn nói «Đang hiện 100 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 1/1 mục TS, 13/13 mục phiếu. Đọc thêm: phần còn lại của `SearchPage`, `SearchResults`, `SearchPreview` (sửa chính các tệp này); `Button`, `Pagination`, `sample-search.ts`; khối phím và `commitWord` của `App.svelte`; `ORDER BY` của `n5_search/query.rs` (100 dòng đầu xếp theo độ khớp); bảng B5 dòng 872–898 (chữ khi không có kết quả).
+- **Đã xong** Mười hàng của Bảng ca. «Đã đọc đủ» quyết định ở một chỗ (`complete` trong `SearchPage`), chỉ đếm dòng có `segment_key`. Nút mở khóa ngay khi câu, phạm vi hay điều kiện đổi; chữ «Đang tìm» và mờ chờ `[tim] hien_dang_tim`. `DraftResults` có thêm `chapters` để dải vẽ cả Chương không khớp; không đổi lõi.
+- **Kiểm** Ca mới `app/tests/search-partial.spec.js`; bảng «ca → bộ thử» và kết quả ở PR #1333. Đổi kỳ vọng: `search.spec.js` (`measures the advanced toolbar…`, `R1 density arrows…`, `P-E13 row 21…`, `ignores a late query response…`, `R1 filters…`); `search-b29.spec.js` (`P-E13 density strip follows…`, và `P-B29 discards a resolver response…`: ca này ngoài danh sách của phiếu, đọc 100 trên 120 đoạn nên không còn «Đoạn 2 / 100»). `live-settings.spec.js` thêm dòng Ctrl+Shift+F.
+- **Chỗ lệch bản sao** (B5, canvas `1798520565-0dc5`): B5 chưa vẽ trạng thái đang tìm, mới đọc một phần, dựng chỉ mục lần đầu, nút «Thử lại» ở «Chưa có chỉ mục»; dải mật độ là một điều khiển thay cho mỗi vạch một nút. Nợ hình: `no-hinh/P-F32.md`; ảnh ở `app/screenshots/P-F32/`.
+- **Điểm nối** P-G08 đọc hết thì chỉ cần `complete` đúng, mọi số tự hiện lại. P-C35 đặt câu quá 1.000 đoạn ở khóa `search.results.partial`. Nút tới giới hạn dùng `atLimit` của `Button`.
+- **Tiêu hao** Một phiên. Không có số đo hạn mức và ngữ cảnh.
+- **Câu hỏi cho chủ dự án** Không có.
+- **Câu hỏi cho TL**
+  1. Tiêu đề khi chưa có chỉ mục giữ chữ cũ «Chưa có chỉ mục tìm kiếm», phiếu ghi «Chưa có chỉ mục». Giữ không?
+  2. Ở «Theo Chương», k / N vẫn theo thứ tự lõi trả (như nay), còn cấp Đoạn theo thứ tự trong Chương. Có cần thống nhất không?
+  3. Nút «Mở bản chính hiện tại» trong khung báo mốc cũ cũng mất focus khi bấm, không nằm trong mười nút của hàng 6 nên chưa sửa. Đưa vào phiếu nào?
