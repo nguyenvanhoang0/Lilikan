@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bộ thử của lõi; không đổi hành vi app. Chạm nhiều phần nhưng không tách nữa: chỉ thêm ca thử, tách theo phần thì mỗi phiếu còn một hai ca.
 - **Bản sửa của** Không có. Gom các mục Nên sửa về bộ thử ở lượt duyệt cuối của 183 PR đã gộp từ 18/12; chủ dự án đồng ý 29/12 08:09. TL sửa theo mô phỏng [#1121](https://github.com/nguyenvanhoang0/Lilikan/pull/1121) (đã chạy thử dòng 2, 22): bỏ các dòng `main` đã có ca, phần adapter và app tách sang [P-C34](P-C34-ca-thu-con-thieu-o-adapter-va-app.md). Số dòng giữ như cũ để đối chiếu báo cáo.
 
-- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
