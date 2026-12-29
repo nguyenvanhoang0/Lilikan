@@ -644,4 +644,11 @@ impl WikiProvider<Transaction<'_>> for Family {
     ) -> Result<Vec<LinkedProfile>, AppError> {
         unreachable!()
     }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
 }

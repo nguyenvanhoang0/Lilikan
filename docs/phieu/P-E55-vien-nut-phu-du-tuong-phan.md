@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** mọi màn dùng `Button`.
 - **Bản sửa của** Không có. Tách từ lượt duyệt [P-E14](P-E14-sua-hinh-su-co-va-chua-mo-kho.md) (https://github.com/nguyenvanhoang0/Lilikan/pull/1009), câu 2; chủ dự án chốt 29/12 07:07.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E14](P-E14-sua-hinh-su-co-va-chua-mo-kho.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E14](P-E14-sua-hinh-su-co-va-chua-mo-kho.md) đã gộp #1009); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -14,9 +14,9 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/ui/basic/Button.svelte` | dòng 60–120 | 60–120 | 104 |
-| 2 | `app/src/lib/ui/token/tokens.css` | dòng 82–230 | 82–230 | 425 |
-| 3 | `app/src/app/IncidentWindow.svelte` | dòng 104–259 | 104–259 | 272 |
-| 4 | `app/src/app/VaultGate.svelte` | dòng 264–340 | 264–340 | 157 |
+| 2 | `app/src/lib/ui/token/tokens.css` | dòng 82–257 | 82–257 | 479 |
+| 3 | `app/src/app/IncidentWindow.svelte` | dòng 104–266 | 104–266 | 283 |
+| 4 | `app/src/app/VaultGate.svelte` | dòng 269–347 | 269–347 | 161 |
 
 ## Mục tiêu
 

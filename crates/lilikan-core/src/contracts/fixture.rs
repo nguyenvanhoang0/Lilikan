@@ -171,6 +171,15 @@ impl<Tx: ?Sized> wiki::WikiProvider<Tx> for FixtureProvider {
     ) -> Result<Vec<wiki::LinkedProfile>, AppError> {
         self.wiki.find("linked_profiles", &request)
     }
+
+    fn idea_adoptions(
+        &self,
+        _tx: &Tx,
+        request: wiki::IdeaAdoptionsRequest,
+    ) -> Result<Vec<wiki::IdeaAdoption>, AppError> {
+        validate_id_batch("idea_ids", request.idea_ids.len())?;
+        self.wiki.find("idea_adoptions", &request)
+    }
 }
 
 impl<Tx: ?Sized> timeline::TimelineProvider<Tx> for FixtureProvider {

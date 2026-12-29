@@ -13,6 +13,8 @@ use crate::{
     foundation::n6_framework::configuration::{Effective, ScopeTarget, read_scope_features},
 };
 
+mod adoption;
+mod anchor_save;
 pub mod catalog;
 pub mod commands;
 pub mod copy;
@@ -33,6 +35,11 @@ mod wiki_reader;
 #[cfg(test)]
 mod tests;
 
+pub use adoption::{
+    AdoptIdea, AdoptedField, AdoptedIdea, AdoptionSource, AdoptionTarget, FieldMode, IdeaPart,
+    SeenDoc, adopt_idea,
+};
+pub use anchor_save::WikiAnchorSave;
 pub use catalog::{Gender, profile_gender};
 pub use package::{LegacyWikiCodec, WikiPackageCodec};
 pub use read_model::{
@@ -43,6 +50,7 @@ pub use restore::{WikiProfileRecord, load_wiki_profile};
 pub use shared_stamp::shared_wiki_stamp;
 pub use wiki_reader::{WikiReadProvider, list_profiles};
 
+const OWNER_PART: &str = "m02_wiki";
 const PROFILE_KIND: &str = "wiki_profile";
 const WIKI_FEATURE: &str = "wiki.prof";
 

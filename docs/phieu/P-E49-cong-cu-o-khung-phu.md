@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Ô hai khung cùng một hồ sơ nhận từ P-E31, mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md), [P-E19](P-E19-timeline-va-arc-that.md); **Mở khóa** —
+- **Cần có trước** [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041); **Mở khóa** —
 
 ## Mục lục đọc
 
