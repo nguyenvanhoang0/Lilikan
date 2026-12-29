@@ -16,18 +16,22 @@ use crate::common::{clock::Clock, error::AppError};
 use crate::foundation::n1_vault::{
     package::{
         BACKUP_PACKAGE, CodecRegistry, PackageManifest, PackageScope, StagingIo, VerifiedPackage,
-        verify_backup_package,
+        check_reader_version, verify_backup_package,
     },
     storage::{DbFile, Vault},
 };
 
-use super::{BackupCoverage, BackupPolicy, BackupState, BackupStatus, support};
+use super::{
+    BackupCoverage, BackupPolicy, BackupState, BackupStatus,
+    discovery::{FoundGeneration, damaged},
+    support,
+};
 
 mod coverage;
 use coverage::TEMP_COVERAGE;
 
 const PUBLICATION: &str = "publication.json";
-const MANIFEST: &str = "manifest.json";
+pub(super) const MANIFEST: &str = "manifest.json";
 const CURRENT: &str = "current.json";
 const TEMP_CURRENT: &str = ".tmp-current";
 pub(super) const JOURNAL: &str = "journal.sqlite3";
@@ -68,6 +72,22 @@ pub(super) struct Publication {
     pub manifest_hash: String,
     pub shared_deps_stamp: Option<String>,
     pub journal_hash: Option<String>,
+    /// Số Truyện đang hoạt động trong ảnh chụp của gói Toàn Thư viện (P-E71). Gói cũ không có.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub story_count: Option<u32>,
+}
+
+/// Thế hệ trong một thư mục phạm vi, chỉ theo tên.
+#[derive(Default)]
+pub(super) struct GenerationFolders {
+    pub complete: Vec<(Generation, PathBuf)>,
+    /// Có vùng tạm của lượt sao lưu bị ngắt.
+    pub partial: bool,
+}
+
+pub(super) enum Peeked {
+    Readable(FoundGeneration),
+    Unreadable(AppError),
 }
 
 pub(super) struct Verified {
@@ -136,6 +156,7 @@ pub(in crate::foundation::n1_vault) fn publish_rebuilt_library(
         manifest_hash: read_hash(io, &stage.join(BACKUP_PACKAGE).join(MANIFEST))?,
         shared_deps_stamp: None,
         journal_hash: None,
+        story_count: Some(vault.read_transaction(DbFile::Workspace, support::active_story_count)?),
     };
     io.run(|| fs::create_dir_all(&root))?;
     publish_generation(io, stage, &root, &info, || Ok(()))?;
@@ -266,7 +287,87 @@ pub(super) fn foreign_library_manifest(
     Ok(None)
 }
 
-fn uuid_directories(path: &Path, io: StagingIo<'_>) -> Result<Vec<(Uuid, PathBuf)>, AppError> {
+/// Liệt kê thế hệ theo tên thư mục, không mở tệp nào.
+pub(super) fn generation_folders(
+    root: &Path,
+    io: StagingIo<'_>,
+) -> Result<GenerationFolders, AppError> {
+    io.run(|| {
+        let mut folders = GenerationFolders::default();
+        for entry in fs::read_dir(root)? {
+            let entry = entry?;
+            let name = entry.file_name();
+            let Some(name) = name.to_str() else { continue };
+            if !entry.file_type()?.is_dir() {
+                continue;
+            }
+            if let Some(generation) = Generation::from_name(name) {
+                folders.complete.push((generation, entry.path()));
+            } else if name.starts_with(".tmp-") {
+                folders.partial = true;
+            }
+        }
+        Ok(folders)
+    })
+}
+
+/// Đọc `publication.json`, `manifest.json` và so mã băm của kê khai; không đọc nội dung gói.
+/// Lỗi của riêng một thế hệ là `Unreadable`, để thế hệ khác trong thư mục vẫn được xét.
+pub(super) fn peek_generation(
+    path: &Path,
+    generation: Generation,
+    vault_id: Uuid,
+    scope: PackageScope,
+    io: StagingIo<'_>,
+) -> Result<Peeked, AppError> {
+    match peek(path, generation, vault_id, scope, io) {
+        Ok(found) => Ok(Peeked::Readable(found)),
+        Err(error) if error.code == "internal.bug" => Err(error),
+        Err(error) => Ok(Peeked::Unreadable(error)),
+    }
+}
+
+fn peek(
+    path: &Path,
+    generation: Generation,
+    vault_id: Uuid,
+    scope: PackageScope,
+    io: StagingIo<'_>,
+) -> Result<FoundGeneration, AppError> {
+    let info = read_json::<Publication>(io, &path.join(PUBLICATION))?
+        .ok_or_else(|| damaged("Backup publication is missing or invalid"))?;
+    let manifest_path = path.join(BACKUP_PACKAGE).join(MANIFEST);
+    if !managed_metadata(io, &manifest_path)?.is_some_and(|meta| meta.is_file()) {
+        return Err(damaged("Backup manifest is missing"));
+    }
+    if info.generation != generation || read_hash(io, &manifest_path)? != info.manifest_hash {
+        return Err(damaged("Backup manifest does not match its publication"));
+    }
+    let mut bytes = Vec::new();
+    read_blocks(io, &manifest_path, |block| bytes.extend_from_slice(block))?;
+    // Xét phiên bản trước hình dạng: gói của bản app mới hơn có thể không đọc được theo kiểu hiện tại.
+    check_reader_version(&bytes)?;
+    let manifest: PackageManifest = serde_json::from_slice(&bytes)
+        .map_err(|error| damaged("Backup manifest is invalid").with_detail(error.to_string()))?;
+    if manifest.vault_id != Some(vault_id) || manifest.scope != scope {
+        return Err(damaged("Backup manifest belongs to another vault or scope"));
+    }
+    Ok(FoundGeneration {
+        generation: super::BackupGeneration {
+            id: generation.id,
+            directory: path.to_path_buf(),
+            commit_seq: manifest.snapshot_commit_seq,
+            published_utc_ms: info.published_utc_ms,
+            journal_included: info.journal_hash.is_some(),
+        },
+        story_count: info.story_count,
+    })
+}
+
+pub(super) fn uuid_directories(
+    path: &Path,
+    io: StagingIo<'_>,
+) -> Result<Vec<(Uuid, PathBuf)>, AppError> {
     if !managed_metadata(io, path)?.is_some_and(|metadata| metadata.is_dir()) {
         return Ok(Vec::new());
     }

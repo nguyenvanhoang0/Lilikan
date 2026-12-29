@@ -8,8 +8,9 @@ use std::{
 
 use fs2::FileExt;
 use lilikan_core::{
-    common::{UtcMs, error::AppError, id::OpId},
+    common::{UtcMs, clock::SystemClock, error::AppError, id::OpId},
     foundation::n1_vault::{
+        backup::{FoundBackup, discover_backup},
         opening::{self, VaultStatusSnapshot},
         storage::Vault,
     },
@@ -19,7 +20,10 @@ use serde::{Deserialize, Serialize};
 use tauri::State;
 use uuid::Uuid;
 
-use crate::state::{AppState, utc_now_ms};
+use crate::{
+    backup::VaultBackupGeneration,
+    state::{AppState, utc_now_ms},
+};
 
 pub(crate) mod desktop;
 pub(crate) mod package_scope;
@@ -115,9 +119,14 @@ pub(crate) struct VaultOpenReq {
     op_id: OpId,
     /// Thư mục bộ tệp do tác giả chọn; bỏ trống để mở kho mở thành công gần nhất.
     vault_folder: Option<String>,
+    /// Tác giả đã chọn «Tạo kho mới»: chỉ khi đó thư mục chưa có trong sổ mới được dựng kho (P-E71).
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional, as = "Option<bool>"))]
+    create_new: bool,
 }
 
-/// Kết quả mở kho qua IPC (Hợp đồng §2): đã mở, hoặc tác giả bấm Hủy hộp chọn.
+/// Kết quả mở kho qua IPC (Hợp đồng §2): đã mở, tác giả bấm Hủy hộp chọn, hoặc thư mục chưa phải kho
+/// của máy này. `Unknown` chỉ đọc: không ghi sổ, không dựng gì, không đổi lượt mở gần nhất.
 #[derive(Debug, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[serde(tag = "status", rename_all = "snake_case")]
@@ -133,6 +142,70 @@ pub(crate) enum VaultOpenRes {
         vault_status: VaultStatusSnapshot,
     },
     Cancelled,
+    Unknown {
+        vault_folder: String,
+        backup: VaultFolderBackup,
+    },
+}
+
+/// Bản sao lưu nhận ra trong thư mục chưa có trong sổ. Nội dung gói chỉ được kiểm khi phục hồi.
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub(crate) enum VaultFolderBackup {
+    Library {
+        /// Thế hệ mới đứng trước, luôn có ít nhất một.
+        generations: Vec<VaultFolderGeneration>,
+        /// Có bản mới hơn thế hệ đầu nhưng không đọc được.
+        newer_unreadable: bool,
+        /// Thư mục còn gói của kho khác.
+        other_vaults: bool,
+        /// Kho của gói đã có trên máy này: mở thư mục này thay vì phục hồi.
+        registered_folder: Option<String>,
+    },
+    StoriesOnly,
+    Unreadable {
+        error: AppError,
+    },
+    None,
+}
+
+#[derive(Debug, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultFolderGeneration {
+    #[serde(flatten)]
+    generation: VaultBackupGeneration,
+    /// Số Truyện đang hoạt động lúc chụp; gói cũ không có.
+    story_count: Option<u32>,
+}
+
+/// Dò thư mục chưa có trong sổ. Gọi khi đã nhả khóa sổ: ổ chậm không giữ các lượt mở khác.
+fn inspect_folder(data: &Path, folder: &str) -> Result<VaultFolderBackup, AppError> {
+    let library = match discover_backup(Path::new(folder), &SystemClock::default())? {
+        FoundBackup::Library(library) => library,
+        FoundBackup::StoriesOnly => return Ok(VaultFolderBackup::StoriesOnly),
+        FoundBackup::Unreadable(error) => return Ok(VaultFolderBackup::Unreadable { error }),
+        FoundBackup::None => return Ok(VaultFolderBackup::None),
+    };
+    let registry = Registry::peek(data)?;
+    Ok(VaultFolderBackup::Library {
+        registered_folder: registry
+            .file
+            .vaults
+            .iter()
+            .find(|entry| entry.vault_id == library.vault_id)
+            .map(|entry| entry.folder.clone()),
+        generations: library
+            .generations
+            .into_iter()
+            .map(|found| VaultFolderGeneration {
+                generation: found.generation.into(),
+                story_count: found.story_count,
+            })
+            .collect(),
+        newer_unreadable: library.newer_unreadable,
+        other_vaults: library.other_vaults,
+    })
 }
 
 impl From<opening::VaultOpenRes> for VaultOpenRes {
@@ -148,7 +221,9 @@ impl From<opening::VaultOpenRes> for VaultOpenRes {
 
 /// Mở kho. Mỗi kho có bản làm việc riêng ở `<vùng dữ liệu>/vaults/<vault_id>/` (B05-Q1); sổ đăng ký
 /// kho ánh xạ thư mục kho sang bản làm việc (MHT-05). Bỏ trống thư mục thì mở kho mở thành công gần
-/// nhất, không mở được mới hiện hộp chọn; Hủy hộp chọn trả `cancelled`. Lỗi của lõi trả nguyên mã.
+/// nhất, không mở được mới hiện hộp chọn; Hủy hộp chọn trả `cancelled`. Chưa từng mở kho nào thì trả
+/// `cancelled` ngay, không bật hộp chọn (P-E71). Thư mục chưa có trong sổ mà không kèm `create_new`
+/// thì chỉ dò và trả `unknown`. Lỗi của lõi trả nguyên mã.
 #[tauri::command(async)]
 pub(crate) fn vault_open(
     state: State<'_, AppState>,
@@ -163,11 +238,11 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
     let folder = match req.vault_folder {
         Some(folder) => folder,
         None => {
-            let recent = Registry::lock(data)?.most_recent();
+            let Some(entry) = Registry::lock(data)?.most_recent() else {
+                return Ok(VaultOpenRes::Cancelled);
+            };
             // Kho gần nhất không mở được (bị khóa, bị xóa...) thì để tác giả chọn.
-            if let Some(entry) = recent
-                && let Ok(res) = open_entry(state, data, &entry, req.op_id, true)
-            {
+            if let Ok(res) = open_entry(state, data, &entry, req.op_id, true) {
                 return Ok(res);
             }
             let Some(folder) = state.pick_folder() else {
@@ -179,16 +254,30 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
         }
     };
     let key = registry_key(&folder)?;
-    record_attempt(state, &key)?;
     let mut registry = Registry::lock(data)?;
     if let Some(entry) = registry.find(&key) {
         // Nhả khóa sổ rồi mới lấy khóa của đúng kho đó.
         drop(registry);
+        record_attempt(state, &key)?;
         return open_entry(state, data, &entry, req.op_id, false);
     }
+    registry.release_restores(|id| state.jobs.is_running(id))?;
     if registry.file.restores.blocks_folder(&key) {
+        record_attempt(state, &key)?;
         return Err(AppError::new("vault.locked").with_detail("Vault restore owns this folder"));
     }
+    if !req.create_new {
+        drop(registry);
+        if !Path::new(&key).is_dir() {
+            record_attempt(state, &key)?;
+            return Err(AppError::new("vault.not_found").with_detail("Vault folder is missing"));
+        }
+        return Ok(VaultOpenRes::Unknown {
+            backup: inspect_folder(data, &key)?,
+            vault_folder: key,
+        });
+    }
+    record_attempt(state, &key)?;
     // Dựng mới dưới khóa sổ, để hai lượt mở cùng thư mục chỉ dựng một bản làm việc. Mục chốt rồi mới
     // mở như mọi kho đã có; chỉ lượt mở đó tăng `open_seq` (P-B11, bất biến 3).
     let entry = registry.create(key, folder, req.op_id)?;

@@ -16,11 +16,15 @@ use crate::foundation::n1_vault::{
     storage::{DbFile, Vault, workspace_commit_seq},
 };
 
+pub use discovery::{
+    FoundBackup, FoundGeneration, FoundLibrary, discover_backup, package_directory,
+};
 pub(super) use publications::publish_rebuilt_library;
 use publications::{Inventory, Source, Verified};
 use queue::{Queue, lock};
 
 mod candidates;
+mod discovery;
 mod publications;
 mod queue;
 mod runner;

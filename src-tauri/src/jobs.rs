@@ -215,6 +215,15 @@ impl Jobs {
             .and_then(|receipt| receipt["diagnostic"].as_str().map(str::to_owned)))
     }
 
+    /// Việc còn chạy trong tiến trình này. Khóa bảng hỏng thì coi như còn chạy, để không ai dọn nhầm.
+    pub(crate) fn is_running(&self, job_id: Uuid) -> bool {
+        self.lock().map_or(true, |entries| {
+            entries
+                .get(&job_id)
+                .is_some_and(|entry| matches!(entry.activity, Activity::Running(_)))
+        })
+    }
+
     fn activity(&self, job_id: Uuid) -> Result<Option<Activity>, AppError> {
         Ok(self
             .lock()?

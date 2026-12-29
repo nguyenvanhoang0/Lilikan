@@ -91,6 +91,11 @@ impl RegistryRestore<'_> {
         self.0.join(VAULTS_DIRECTORY).join(vault_id.to_string())
     }
 
+    /// Bỏ phần dành chỗ của mọi lượt không còn chạy.
+    pub(crate) fn release(&self, running: impl Fn(Uuid) -> bool) -> Result<(), AppError> {
+        Registry::peek(self.0)?.release_restores(running)
+    }
+
     /// Đọc kết cục đăng ký mà không chạy phục hồi hoặc mở kho.
     pub(crate) fn registered_job(&self, job_id: Uuid) -> Result<Option<RestoreJob>, AppError> {
         let registry = Registry::peek(self.0)?;
@@ -107,6 +112,35 @@ impl RegistryRestore<'_> {
 }
 
 impl Registry {
+    /// Bỏ phần dành chỗ của lượt phục hồi không còn chạy (lượt lỗi, app tắt giữa chừng), để lượt sau
+    /// không gặp xung đột với kho chưa từng có (P-E71). `running` nói lượt nào còn chạy trong tiến trình.
+    pub(super) fn release_restores(
+        &mut self,
+        running: impl Fn(Uuid) -> bool,
+    ) -> Result<(), AppError> {
+        let stale: Vec<_> = self
+            .file
+            .restores
+            .0
+            .iter()
+            .filter(|(id, entry)| entry.phase == Phase::Reserved && !running(**id))
+            .map(|(id, _)| *id)
+            .collect();
+        if stale.is_empty() {
+            return Ok(());
+        }
+        for id in &stale {
+            self.file.restores.0.remove(id);
+        }
+        self.save()?;
+        // Vùng tạm của lượt đã bỏ là rác. Không dọn được cũng không chặn lượt mới.
+        let staging = RegistryRestore(&self.data).staging_root();
+        for id in stale {
+            let _ = fs::remove_dir_all(staging.join(id.to_string()));
+        }
+        Ok(())
+    }
+
     fn check_restore(&self, identity: &RestoreIdentity) -> Result<Option<&Entry>, AppError> {
         let folder = utf8(&identity.vault_folder)?;
         if let Some(current) = self.file.restores.0.get(&identity.job_id) {

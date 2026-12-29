@@ -115,7 +115,7 @@ impl Desk {
         fs::create_dir_all(folder).unwrap();
         self.app.call(
             "vault_open",
-            json!({"op_id": Uuid::new_v4(), "vault_folder": folder}),
+            json!({"op_id": Uuid::new_v4(), "vault_folder": folder, "create_new": true}),
         );
     }
 

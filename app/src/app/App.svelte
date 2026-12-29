@@ -1054,7 +1054,8 @@
       await preferences.drain();
       const opened = await commands.vaultOpen(req);
       if (activeVaultAction !== action) return;
-      if (opened.status === "cancelled") {
+      // Còn lại: P-E71 phần giao diện hỏi theo `opened.backup`; tạm thời chỉ quay về màn Chưa mở kho.
+      if (opened.status !== "opened") {
         await showVaultGate("closed", action);
         return;
       }
