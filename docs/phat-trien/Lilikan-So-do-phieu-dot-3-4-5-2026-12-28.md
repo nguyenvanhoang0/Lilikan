@@ -10,10 +10,22 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-61 phiếu chưa xong.
+73 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 0 | [P-A96](../phieu/P-A96-chuong-moi-dung-cuoi-quyen.md) | Chương mới đúng cuối Quyển (thêm 29/12) | — |
+| 0 | [P-A97](../phieu/P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) | Bản thảo dời được, giữ thứ tự (lõi) (thêm 29/12) | — |
+| 0 | [P-A98](../phieu/P-A98-doi-cho-quyen.md) | Đổi chỗ Quyển (lõi) (thêm 29/12) | — |
+| 0 | [P-F01](../phieu/P-F01-bam-giay-trong-la-viet-duoc.md) | Bấm giấy trống là viết được (thêm 29/12) | — |
+| 1 | [P-F02](../phieu/P-F02-mot-khung-la-to-giay.md) | Một khung là tờ giấy (thêm 29/12) | P-F01, P-E98 |
+| 0 | [P-F03](../phieu/P-F03-don-soan-thao-sau-doi-chieu.md) | Dọn Soạn thảo sau đối chiếu (thêm 29/12) | — |
+| 0 | [P-F04](../phieu/P-F04-thanh-noi-va-chuot-phai-dinh-dang.md) | Thanh nổi, chuột phải có định dạng (thêm 29/12) | — |
+| 2 | [P-F05](../phieu/P-F05-menu-tai-lieu-du-lenh.md) | ⋯ của tài liệu đủ lệnh (thêm 29/12) | P-F03, P-E25, P-E33 |
+| 0 | [P-F06](../phieu/P-F06-xep-thu-tu-chuong-ngoai-quyen.md) | Xếp thứ tự Chương ngoài Quyển (thêm 29/12) | — |
+| 1 | [P-F07](../phieu/P-F07-gach-chan-gach-ngang-lien-ket.md) | Gạch chân, gạch ngang, liên kết (thêm 29/12) | P-F04 |
+| 1 | [P-F08](../phieu/P-F08-xep-va-doi-nhieu-ban-thao.md) | Chọn nhiều bản thảo, xếp thứ tự (thêm 29/12) | P-A97 |
+| 1 | [P-F09](../phieu/P-F09-chon-nhieu-chuong-roi-doi.md) | Chọn nhiều Chương rồi dời (thêm 29/12) | P-F06 |
 | 0 | [P-E98](../phieu/P-E98-bo-do-bong-giay-va-khung.md) | Bỏ đổ bóng trang giấy và khung (thêm 29/12) | — |
 | 0 | [P-E99](../phieu/P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) | Hành trình viết, Thuật ngữ là tab Soạn thảo (thêm 29/12) | — |
 | 0 | [P-E88](../phieu/P-E88-enter-dau-doan-giu-id.md) | Enter ở đầu đoạn giữ ID, cảnh không nhảy (thêm 29/12, làm sớm) | — |

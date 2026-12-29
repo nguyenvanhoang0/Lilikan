@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 18:22 (UTC+07:00)
 - **Ảnh hưởng đến** phục hồi ở máy khác ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md)), dung lượng nơi lưu.
-- **Bản sửa của** Không có. TL viết 29/12 khi làm chốt «thư mục kho là nơi sao lưu đầu tiên» (Chủ dự án chốt 29/12 18:17): sao lưu tự động chỉ tạo gói từng Truyện và từng bản thảo độc lập; phục hồi cả Thư viện lại đòi gói Toàn Thư viện, nay chỉ có khi bấm tay. TL sửa theo mô phỏng [#1213](https://github.com/nguyenvanhoang0/Lilikan/pull/1213) 29/12.
+- **Bản sửa của** Không có. TL viết 29/12 khi làm chốt «thư mục kho là nơi sao lưu đầu tiên» (Chủ dự án chốt 29/12 18:17): sao lưu tự động chỉ tạo gói từng Truyện và từng bản thảo độc lập; phục hồi cả Thư viện lại đòi gói Toàn Thư viện, nay chỉ có khi bấm tay. TL sửa theo mô phỏng [#1213](https://github.com/nguyenvanhoang0/Lilikan/pull/1213) 29/12. TL sửa theo mô phỏng [#1234](https://github.com/nguyenvanhoang0/Lilikan/pull/1234) 29/12.
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1213 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1234 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A53](P-A53-tao-bu-sao-luu-khong-sot-khong-trung.md), [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A92`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**13 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A92`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,6 +22,10 @@
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 225–265 | 225–265 | 113 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 599–641 | 599–641 | 124 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications/coverage.rs` | dòng 90–113 | 90–113 | 86 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/package/mod.rs` | dòng 200–215 | 200–215 | 78 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/package/mod.rs` | dòng 311–340 | 311–340 | 57 |
+| 12 | `src-tauri/src/backup/manual.rs` | dòng 70–110 | 70–110 | 103 |
+| 13 | `src-tauri/src/backup/automatic.rs` | dòng 70–85 | 70–85 | 80 |
 
 ## Mục tiêu
 
@@ -31,7 +35,7 @@ Tác giả viết một tuần, không bấm sao lưu lần nào. Ổ máy hỏn
 
 1. **Bất biến của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) giữ nguyên:** chạy sau khi lưu bền, không giữ cửa sổ, không chặn viết, mỗi kho một lượt tự động một lúc, lượt tay chen được.
 2. **Gói từng Truyện đi trước.** Gói Toàn Thư viện chỉ chạy khi hàng tự động đã hết việc.
-3. **Không tạo gói thừa.** Độ phủ của gói gần nhất còn đúng với mọi dữ liệu thì không chạy, kể cả khi đã quá nhịp.
+3. **Không tạo gói thừa.** Độ phủ của gói gần nhất còn đúng với mọi dữ liệu thì không thêm thế hệ, kể cả khi đã quá nhịp; mỗi lần mở app chụp để so nhiều nhất một lần.
 4. **Gói dở không thay gói lành.** Bị hủy, hết chỗ, mất ổ: thế hệ cũ còn nguyên.
 5. Số thế hệ giữ không làm nơi lưu lớn dần theo số ngày viết.
 
@@ -50,25 +54,27 @@ Tác giả viết một tuần, không bấm sao lưu lần nào. Ổ máy hỏn
 | 9 | Đồng hồ máy lùi rồi tiến | không tạo dồn, không ngừng tạo quá hai nhịp |
 | 10 | Bấm «Sao lưu ngay» Toàn Thư viện | tính vào nhịp |
 | 11 | Kho trống, mở app | không dòng nhắc, không lượt chụp |
-| 12 | Bấm «Sao lưu ngay» một Truyện khi đang tự chụp Toàn Thư viện | lượt tay chạy ngay, lượt tự chụp bị hủy và làm lại sau |
+| 12 | Bấm «Sao lưu ngay» khi đang tự chụp Toàn Thư viện, kho 2 triệu từ | lượt tay bắt đầu trong 2 giây, lượt tự chụp bị hủy và làm lại sau |
+| 13 | 30 lượt tự động và 6 lượt tay | còn 2 và 5 |
+| 14 | Kho chỉ có ý tưởng ở Thư viện | vẫn có gói |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/backup/` và bộ thử; `src-tauri/src/backup/automatic.rs` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (hai tham số ở Hợp đồng, phiếu cho phép); 17 §7.3 (câu về lúc tạo gói Toàn Thư viện); tệp sinh `params.ts`; bộ thử ở `src-tauri/src/tests/package_jobs/`; bộ đo `tests/large_vault/` và tệp kết quả đo. Không lệnh mới, không migration.
+`crates/lilikan-core/src/foundation/n1_vault/backup/`, `n1_vault/package/` (chỉ cho cờ hủy) và bộ thử; `src-tauri/src/backup/automatic.rs`, `manual.rs` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (hai tham số ở Hợp đồng, phiếu cho phép); 17 §7.3 (câu về lúc tạo gói Toàn Thư viện); tệp sinh `params.ts`; bộ thử ở `src-tauri/src/tests/package_jobs/`; bộ đo `tests/large_vault/` và tệp kết quả đo. Không lệnh mới, không migration.
 
 ## Hợp đồng
 
 - Tham số `[goi]`: `nhip_sao_luu_toan_thu_vien = 24` giờ, `the_he_toan_thu_vien = 2` thế hệ tự động, cả hai `thu`, nguồn «TL 29/12, P-A92». Gói tạo tay không bị dọn theo số này.
 - Nhịp tính từ giờ công bố của thế hệ Toàn Thư viện gần nhất ở **nơi lưu đang dùng**; đổi nơi lưu thì coi như chưa có.
-- **`automatic_scopes` giữ nguyên.** Hàng tự động vừa hết việc thì `next()` hỏi một lần «Toàn Thư viện tới nhịp chưa»; tới thì trả `Library`. Kho trống không bị nhắc «Chưa có bản sao lưu».
+- **`automatic_scopes` giữ nguyên.** Hàng tự động vừa hết việc thì **luồng nền** hỏi một lần «Toàn Thư viện tới nhịp chưa», **ngoài khóa `progress`** (lượt lưu cũng lấy khóa này, hỏi nhịp thì đọc đĩa). Kho trống không bị nhắc «Chưa có bản sao lưu». Kho có dữ liệu ngoài Truyện mà hàng rỗng thì `opened` vẫn mở luồng nền.
 - **Chụp ở mức lịch sử `full`:** đường dò gói Toàn Thư viện (`latest_full_library`) chỉ nhận mức này; chụp mức `automatic` thì [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md), [P-E90](P-E90-noi-lai-thu-muc-kho.md) coi như không có gói. Dùng mã `catch_up`, `session_end` sẵn có, không migration.
 - **Tới nhịp khi:** chưa có gói ở nơi lưu; giờ công bố lớn hơn giờ hiện tại; hoặc đã qua 24 giờ. Đọc `current.json` và `publication.json`, không kiểm băm lại.
-- **Lượt tay hủy lượt tự chụp Thư viện** bằng một cờ hủy riêng cho phạm vi này; lượt tự động làm lại ở lần báo sau. Sao lưu tự động của Truyện vừa viết thì chờ.
+- **Lượt tay hủy lượt tự chụp Thư viện**, kể cả lượt tay của chính Toàn Thư viện, bằng một cờ hủy riêng cho phạm vi này, gọi từ `manual.rs`; đóng hay đổi kho vẫn dừng được lượt đó; cờ tự xóa khi lượt dừng. `measure_files` ở `n1_vault/package/` nay không xét cờ: cho xét ở mỗi lô; lượt tự động làm lại ở lần báo sau. Sao lưu tự động của Truyện vừa viết thì chờ.
 - **Sau khi lỗi** thì không tự thử lại Thư viện trong phiên, trừ khi đổi nơi lưu hoặc một lượt tay thành công.
-- **Giữ thế hệ:** đếm riêng 2 gói tự động và số gói tay như nay; thế hệ hỏng không đọc được chính sách tính vào phần tự động, không đẩy gói lành ra.
+- **Giữ thế hệ:** nay chỉ dọn khi tổng quá 5 (`backup/mod.rs`), đổi điều kiện này; đếm riêng 2 gói tự động và số gói tay như nay; thế hệ hỏng không đọc được chính sách tính vào phần tự động, không đẩy gói lành ra.
 - Lỗi của phạm vi này vào `failures` như phạm vi khác, hiện ở thẻ sao lưu.
 - Thời gian đã có ở [số đo P-C28](../phat-trien/Lilikan-Do-kho-lon-2026-12-29.md) (18,6 giây ở 2 triệu từ, 234 giây ở 20 triệu từ). Đo thêm dung lượng và độ trễ lưu khi đang chụp: p95 lưu Chương 1.000 từ quá 100 ms thì dừng, báo TL.
-- [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) cũng sửa `automatic.rs`; P-E71, P-E90 cũng sửa `n1_vault/backup/`: bên gộp sau lấy `main`.
+- [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) cũng sửa `automatic.rs`; P-E71, P-E90 cũng sửa `n1_vault/backup/`; #1175, #1184 sửa cùng tệp: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 

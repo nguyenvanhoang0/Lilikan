@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 11:25 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, phục hồi, nhập gói; [P-E28](P-E28-noi-man-nhap-goi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
-- **Bản sửa của** Không có. Lỗi sẵn có trên `main`, người làm và người duyệt PR [#1082](https://github.com/nguyenvanhoang0/Lilikan/pull/1082) chạy thử thấy (TL 29/12). **Làm sớm:** bản sao lưu của Truyện có ý gắn vào cảnh không phục hồi được. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 4: TL chốt cách làm 29/12. TL sửa theo mô phỏng [#1219](https://github.com/nguyenvanhoang0/Lilikan/pull/1219) 29/12.
+- **Bản sửa của** Không có. Lỗi sẵn có trên `main`, người làm và người duyệt PR [#1082](https://github.com/nguyenvanhoang0/Lilikan/pull/1082) chạy thử thấy (TL 29/12). **Làm sớm:** bản sao lưu của Truyện có ý gắn vào cảnh không phục hồi được. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 4: TL chốt cách làm 29/12. TL sửa theo mô phỏng [#1219](https://github.com/nguyenvanhoang0/Lilikan/pull/1219) 29/12. TL sửa theo mô phỏng [#1229](https://github.com/nguyenvanhoang0/Lilikan/pull/1229) 29/12.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1219 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1229 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A87`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**14 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A87`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -24,6 +24,9 @@
 | 9 | `crates/lilikan-core/src/modules/m01_idea/package/copies.rs` | dòng 16–46 | 16–46 | 131 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 120 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/tests/package/reconciliation.rs` | dòng 456–497 | 456–497 | 149 |
+| 12 | `docs/phat-trien/sqlite/workspace/m01_idea/0002_vong_doi_va_luot_dung.sql` | dòng 6–14 | 6–14 | 78 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 280–320 | 280–320 | 106 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 236–249 | 236–249 | 62 |
 
 ## Mục tiêu
 
@@ -48,20 +51,23 @@
 | 5 | Cảnh có trong gói nhưng đã xóa vĩnh viễn ở máy | giữ nơi dùng, trỏ dòng đã xóa như ca 4; lượt nhập xong bình thường |
 | 6 | Ngắt sau lô `m01_idea`, và ngắt giữa bước nạp nơi dùng, rồi chạy tiếp | như ca 1, đủ nơi dùng, không hàng thừa |
 | 7 | Gói bị sửa tay: nơi dùng trỏ một cảnh không có trong **gói**, kể cả khi cảnh đó có sẵn ở kho đích | `io.unreadable`, kho không đổi một byte, không có dòng việc nền |
-| 8 | Ý của Thư viện dùng ở Truyện, Truyện được Sao chép vào kho **chưa có** Truyện đó | nhập được, ý không có nơi dùng ấy vì ngữ cảnh gốc không tồn tại ở kho này; phục hồi vẫn kiểm chặt |
+| 8 | Ý của Thư viện dùng ở Truyện, Truyện được Sao chép vào kho **chưa có** Truyện đó; rồi nhập lần hai cùng gói | nhập được, ý không có nơi dùng ấy vì ngữ cảnh gốc không tồn tại ở kho này; lần hai ý dùng lại, không vào mục chưa xử lý; phục hồi vẫn kiểm chặt |
 | 9 | Nơi dùng ở Chương, bản thảo (hồi quy) | như nay |
 | 10 | Giữ bản máy một ý mà tác giả đã gỡ nơi dùng ở máy | không gắn lại |
 | 11 | Sao chép cả Truyện, ngắt sau lô `m01_idea`, chạy tiếp | nơi dùng trỏ cảnh của bản sao, không mang ID nguồn |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m01_idea/package.rs`, `package/` và bộ thử; `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs`, `n1_vault/rebuild/payload.rs`, `n1_vault/package/codecs.rs`, `n1_vault/import/apply/modules.rs`, `n1_vault/import/mod.rs` (phiếu cho phép, chỉ cho Bất biến 2); bộ thử nhập và phục hồi. Không migration, không đổi định dạng gói.
+`crates/lilikan-core/src/modules/m01_idea/package.rs`, `package/` và bộ thử; `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs`, `n1_vault/rebuild/payload.rs`, `n1_vault/package/codecs.rs`, `n1_vault/import/apply/modules.rs`, `n1_vault/import/mod.rs` (phiếu cho phép, chỉ cho Bất biến 2); `crates/lilikan-core/tests/import_package/` (ca 6, 11 đặt ở đây, ngắt bằng một codec bọc `TimelineCodec`); bộ thử nhập và phục hồi. Không migration, không đổi định dạng gói.
 
 ## Hợp đồng
 
 - **Kiểm đích trước, nạp nơi dùng sau** (TL 29/12). Đường nhập chốt riêng từng lô, nên kiểm ở cuối thì chữ, ý, cảnh đã nằm trong kho.
   - Lúc đọc gói, trước `enqueue_job`: nơi dùng không khai `external_target` thì đích phải có bản ghi đúng loại trong gói; thiếu thì dừng, kho chưa đổi gì.
-  - Nơi dùng nạp ở một **bước riêng sau khi mọi lô mô-đun đã xong**, có biên nhận riêng (một dòng cho cả bước, cộng vào `item_count`). Duyệt mọi ý **được nhận trong việc này** (`take_incoming`, `copy`), kể cả ý đã có biên nhận từ lượt trước bị ngắt; ý được Giữ bản máy thì không chạm. Chạy tiếp thì dựng lại ánh xạ bản sao cho cả ý đã có biên nhận.
+  - Nơi dùng nạp ở một **bước riêng sau khi mọi lô mô-đun đã xong**, có biên nhận riêng (một dòng cho cả bước, cộng vào `item_count`). Duyệt mọi ý **được nhận trong việc này** (`take_incoming`, `copy`), kể cả ý đã có biên nhận từ lượt trước bị ngắt; ý được Giữ bản máy thì không chạm. Chạy tiếp thì dựng lại ánh xạ bản sao cho cả ý đã có biên nhận. Nơi dùng đã có đúng `use_id`, đúng ý thì bỏ qua rồi hậu kiểm, vì `take_incoming` cũng ghi cho ý giống hệt ở máy.
+  - Biên nhận của bước dùng khóa cố định `idea_uses`, kết quả `take_incoming`; **không thêm nơi dùng nào thì không ghi dòng nào**, nếu không lượt nhập lại báo `db.integrity`.
+  - Phép so ý đã có ở máy bỏ nơi dùng mà ngữ cảnh không có ở máy, đúng luật lúc nạp.
+  - Đích loại `context`, `library` không có bản ghi cùng loại trong gói nên không xét
   - `verify_import` của M1 chạy ngay trong lô của M1, lúc nơi dùng chưa có: phần nơi dùng chuyển sang kiểm ở bước sau.
 - **Phiên đầu chỉ nộp kế hoạch:** chỗ đặt bước sau ở đường nhập và đường phục hồi, biên nhận của nó.
 - [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) và [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) cũng sửa codec Ý tưởng: thứ tự gộp là P-K11, phiếu này, rồi P-M88 chuyển phần hòa giải nơi dùng sang bước nạp sau (TL 29/12 19:50).

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 18:22 (UTC+07:00)
 - **Ảnh hưởng đến** khởi động app, màn 4c của A19.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 1 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): thay quyết định 07/12 «thư mục kho không còn thì hiện hộp chọn», về đúng đặc tả 02/12 §5 và F7. TL sửa theo mô phỏng [#1212](https://github.com/nguyenvanhoang0/Lilikan/pull/1212) 29/12.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 1 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): thay quyết định 07/12 «thư mục kho không còn thì hiện hộp chọn», về đúng đặc tả 02/12 §5 và F7. TL sửa theo mô phỏng [#1212](https://github.com/nguyenvanhoang0/Lilikan/pull/1212) 29/12. TL sửa theo mô phỏng [#1232](https://github.com/nguyenvanhoang0/Lilikan/pull/1232) 29/12.
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1212 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1232 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B22](P-B22-man-chua-mo-kho-theo-a19.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp); **Mở khóa** [P-E90](P-E90-noi-lai-thu-muc-kho.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E76`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**11 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E76`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,6 +22,8 @@
 | 7 | `src-tauri/src/tests.rs` | dòng 595–640 | 595–640 | 194 |
 | 8 | `src-tauri/src/tests.rs` | dòng 745–790 | 745–790 | 149 |
 | 9 | `app/src/app/App.svelte` | dòng 1402–1413 | 1402–1413 | 23 |
+| 10 | `app/src/app/App.svelte` | dòng 1118–1150 | 1118–1150 | 103 |
+| 11 | `app/tests/vault-gate.spec.js` | dòng 640–665 | 640–665 | 75 |
 
 ## Mục tiêu
 
@@ -31,7 +33,7 @@ Kho ở ổ `E:` chưa cắm. Mở Lilikan: màn «Không thấy thư mục kho�
 
 1. **Mất thư mục kho không chặn viết.** Bản làm việc nằm ở vùng dữ liệu của app, không phụ thuộc thư mục kho.
 2. Không tự đổi, không tự dựng thư mục kho khi tác giả chưa chọn.
-3. Không bật hộp chọn thư mục khi tác giả chưa bấm nút nào.
+3. Đã từng mở một kho thì không bật hộp chọn thư mục khi tác giả chưa bấm nút nào; chưa từng có kho là việc của [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md).
 4. Bản làm việc không mở được (đang bị giữ, hỏng, định dạng mới hơn) thì **không** coi là mất thư mục: báo đúng lỗi đó.
 
 ## Bảng ca
@@ -51,14 +53,15 @@ Kho ở ổ `E:` chưa cắm. Mở Lilikan: màn «Không thấy thư mục kho�
 ## Hợp đồng
 
 - `vault_open` không kèm thư mục: kho mở gần nhất mà bản làm việc mở được thì trả `opened` với `folder_exists = false`; vỏ đã có sẵn đường vào màn 4c và «Để sau, vẫn viết». Bỏ phép kiểm thư mục và bỏ hộp chọn sau **mọi** lỗi tự mở; giữ `record_attempt`, vì màn 4c lấy đường dẫn từ đó.
-- Tự mở lỗi khác thì trả đúng lỗi, vỏ hiện màn theo mã; màn lỗi chung thêm «Mở kho khác…», dùng lại `chooseVaultFolder`.
+- Tự mở lỗi khác thì trả đúng lỗi, vỏ hiện màn theo mã; màn lỗi chung thêm «Mở kho khác…», dùng lại `chooseVaultFolder`; hộp chọn lỗi thì hiện lỗi tại màn.
+- **Chờ chủ dự án:** ở 4c khi bản làm việc đã mở được, có thêm liên kết phụ «Mở kho khác…» hay không (người có hai kho sẽ không còn lối sang kho kia). Chưa có trả lời thì làm trọn phần còn lại, không thêm nút.
 - «Thử lại» ở 4c dùng lại `retryLocked`, giữ `op_id` và nơi đến.
 - Thứ tự với [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md): cùng sửa `vault.rs`, `VaultGate.svelte`; bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-05, MHT-06, MHT-07, MHT-11.
-- **Ngoài miền:** bộ tệp bị sửa từ bên ngoài (luồng nhập có xem trước); ổ mạng.
+- **Ngoài miền:** bản làm việc bị xóa hẳn (phục hồi ở P-E71); bộ tệp bị sửa từ bên ngoài (luồng nhập có xem trước); ổ mạng.
 
 ## Tiến độ
 
