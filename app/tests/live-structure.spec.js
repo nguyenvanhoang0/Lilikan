@@ -361,7 +361,11 @@ test("up, down and dragging change the order and undo it, from the volume page o
 
   await open(page, STORY_URL);
   await more(page, "Tên 4").click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Mở", "Dời…"]);
+  await expect(page.getByRole("menuitem")).toHaveText([
+    "Mở",
+    "Dời…",
+    "Lưu trữ",
+  ]);
   await page.keyboard.press("Escape");
   // Nhãn có ở trang Truyện từ phiếu P-E11.
   await expect(page.getByRole("button", { name: /^Trạng thái/ })).toHaveCount(
