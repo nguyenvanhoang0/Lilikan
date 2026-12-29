@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 07:20 (UTC+07:00)
 - **Ảnh hưởng đến** Mục tiêu viết ở Hành trình viết ([P-B49](P-B49-noi-hanh-trinh-viet.md)).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: từ nay chỉ tính chữ gõ, ngày cũ giữ nguyên. Lỗi sẵn có tìm ra ở mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048): gõ 4, dán 10 thì mục tiêu ghi 14. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 6. TL sửa theo mô phỏng [#1101](https://github.com/nguyenvanhoang0/Lilikan/pull/1101); bản thử của mô phỏng đã chạy đúng cách TL chốt nên không cần vòng 2.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: từ nay chỉ tính chữ gõ, ngày cũ giữ nguyên. Lỗi sẵn có tìm ra ở mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048): gõ 4, dán 10 thì mục tiêu ghi 14. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 6. TL sửa theo mô phỏng [#1101](https://github.com/nguyenvanhoang0/Lilikan/pull/1101); bản thử của mô phỏng đã chạy đúng cách TL chốt nên không cần vòng 2. Chủ dự án chốt 29/12 09:48: «Thay hết» không tính là chữ gõ, [P-E58](P-E58-thay-hang-loat-khong-tinh-chu-go.md) làm.
 
 - **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1101 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-C17](P-C17-tong-phien-da-chot-va-do-phu.md), [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) đã gộp); **Mở khóa** —
@@ -65,7 +65,7 @@ Mục tiêu 1.000 tiếng mỗi ngày. Hôm nay tác giả gõ 400 tiếng rồi
 ## Miền hỗ trợ
 
 - Trong miền: MHT-04, MHT-06; nhật ký 5 năm.
-- **Ngoài miền:** «Thay hết» vẫn tính là chữ gõ như nay (300 chỗ là 300 tiếng), chờ chủ dự án có muốn đổi không; tính lại ngày cũ; đổi câu chữ trên màn; chữ ở hồ sơ Wiki ([P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md)).
+- **Ngoài miền:** «Thay hết» đang tính phần tiếng tăng thêm là chữ gõ («Hạnh» thành «Liên» ở 300 chỗ là 0, thành «Bé Hạnh» là 300): [P-E58](P-E58-thay-hang-loat-khong-tinh-chu-go.md) sửa, phiếu này không động tới; tính lại ngày cũ; đổi câu chữ trên màn; chữ ở hồ sơ Wiki ([P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md)).
 
 ## Tiến độ
 
