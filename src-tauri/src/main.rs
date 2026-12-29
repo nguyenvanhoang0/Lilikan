@@ -12,6 +12,7 @@ mod jobs;
 mod journal;
 mod journey;
 mod library;
+mod module_hooks;
 mod publishing;
 mod search;
 mod state;

@@ -228,7 +228,26 @@ pub(in crate::foundation) fn resolve_shared_ref_missing(
     Ok(())
 }
 
-/// Một việc M7 giữ ID suốt các lần mở lại. Chỉ lượt dời được tạo việc mới.
+/// Chạy một lượt xét lại của M5, M6 mà không mở lại việc đã xong khi lý do vẫn như cũ.
+/// Luật của hai mô-đun mở lại việc đã xong ở mọi lượt mạch kể đổi. Lượt xét lại không mang
+/// tin mới nên phải giữ dấu «Đánh dấu xong» của tác giả (P-A84, Bất biến 6).
+/// Lỗi trả nguyên, bên gọi phải quay lui giao dịch.
+pub fn keep_settled_reviews(
+    tx: &Transaction<'_>,
+    recheck: impl FnOnce() -> Result<(), AppError>,
+) -> Result<(), AppError> {
+    // Trigger tạm thuộc giao dịch này, quay lui thì mất theo.
+    tx.execute_batch(
+        "CREATE TEMP TRIGGER keep_settled_reviews BEFORE UPDATE OF state ON main.review_queue
+         WHEN OLD.state='done' AND NEW.state='open' AND OLD.payload IS NEW.payload
+         BEGIN SELECT RAISE(IGNORE); END;",
+    )?;
+    recheck()?;
+    tx.execute_batch("DROP TRIGGER temp.keep_settled_reviews;")?;
+    Ok(())
+}
+
+/// Một việc M7 giữ ID suốt các lần mở lại. M7 quyết định lượt nào được mở việc.
 pub(crate) struct ShiftReview<'a> {
     pub scope: Uuid,
     pub context: ContextId,
@@ -238,13 +257,14 @@ pub(crate) struct ShiftReview<'a> {
 }
 
 impl ShiftReview<'_> {
-    /// Đồng bộ trong giao dịch của bên gọi. Giữ bỏ qua nếu lý do chưa đổi.
+    /// Đồng bộ trong giao dịch của bên gọi. Giữ bỏ qua nếu lý do chưa đổi, việc đang mở mà
+    /// không có gì đổi thì không ghi. `open` cho phép tạo việc hoặc mở lại việc đã xong.
     pub(crate) fn sync(
         &self,
         tx: &Transaction,
         reason: Option<&str>,
         now: UtcMs,
-        shift: bool,
+        open: bool,
     ) -> Result<(), AppError> {
         let key = format!("shift:{}", self.fact);
         let Some(reason) = reason else {
@@ -258,12 +278,13 @@ impl ShiftReview<'_> {
         let payload = json!({"fact_id":self.fact,"attribute_code":self.attribute,"reason":reason})
             .to_string();
         let changed = tx.execute(
-            "UPDATE review_queue SET state='open',resolved_utc_ms=NULL,payload=?,target_id=?
-            WHERE source_part='m07_moc' AND dedupe_key=? AND (state IN ('open','dismissed') OR ?)
-            AND NOT (state='dismissed' AND json_extract(payload,'$.reason') IS ?)",
-            params![payload, self.profile.as_bytes(), key, shift, reason],
+            "UPDATE review_queue SET state='open',resolved_utc_ms=NULL,payload=?1,target_id=?2
+            WHERE source_part='m07_moc' AND dedupe_key=?3 AND (state IN ('open','dismissed') OR ?4)
+            AND NOT (state='dismissed' AND json_extract(payload,'$.reason') IS ?5)
+            AND NOT (state='open' AND payload IS ?1 AND target_id IS ?2)",
+            params![payload, self.profile.as_bytes(), key, open, reason],
         )?;
-        if shift && changed == 0 {
+        if open && changed == 0 {
             tx.execute(
                 "INSERT INTO review_queue(item_id,scope_id,context_id,source_part,
                     item_kind,dedupe_key,target_id,target_kind,payload,created_utc_ms)

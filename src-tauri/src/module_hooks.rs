@@ -1,0 +1,66 @@
+//! Điểm nối của các mô-đun, một danh sách cho mọi lệnh dời, Lưu trữ, khôi phục, xóa Chương, Quyển,
+//! cảnh (P-A84). Thêm mô-đun là thêm một dòng ở đây, tệp lệnh không tự lập danh sách.
+
+use lilikan_core::{
+    common::{UtcMs, error::AppError, id::ContextId},
+    contracts::scene_change::SceneChangeHook,
+    foundation::{
+        n1_vault::storage::{DbFile, Vault},
+        n2_library::{NarrativeChangeHook, VolumeLifecycleHook, keep_settled_reviews},
+    },
+    modules::{
+        m01_idea::IdeaVolumeLifecycle,
+        m04_tl::{TimelineReadProvider, TimelineVolumeLifecycle},
+        m05_cal::{SceneTimeReviews, refresh_scene_time_reviews},
+        m06_prop::PropositionPlaces,
+        m07_facts::FactsShift,
+    },
+};
+
+#[cfg(test)]
+use crate::tests::module_hooks::Probe;
+
+const PROPOSITIONS: PropositionPlaces<'static, TimelineReadProvider> = PropositionPlaces {
+    timeline: &TimelineReadProvider,
+    hide: None,
+};
+const FACTS: FactsShift<'static> = FactsShift(&TimelineReadProvider);
+const SCENE_TIMES: SceneTimeReviews<'static> = SceneTimeReviews(&TimelineReadProvider);
+
+/// Phần giữ cảnh dự kiến và ý tưởng trong Quyển. Lệnh xóa, lưu trữ, hoàn tác và xem trước Quyển dùng chung.
+pub(crate) const VOLUME: &[&dyn VolumeLifecycleHook] = &[
+    &TimelineVolumeLifecycle,
+    &IdeaVolumeLifecycle,
+    #[cfg(test)]
+    &Probe,
+];
+
+/// Mô-đun nghe dãy Chương đang được kể đổi.
+pub(crate) const NARRATIVE: &[&dyn NarrativeChangeHook] = &[
+    &PROPOSITIONS,
+    &FACTS,
+    &SCENE_TIMES,
+    #[cfg(test)]
+    &Probe,
+];
+
+/// Mô-đun nghe cảnh đổi chỗ trong mạch kể.
+pub(crate) const SCENE: &[&dyn SceneChangeHook] = &[
+    &PROPOSITIONS,
+    &FACTS,
+    &SCENE_TIMES,
+    #[cfg(test)]
+    &Probe,
+];
+
+/// Tính lại một ngữ cảnh chính của Truyện khi không có lời báo nào, trong một giao dịch.
+/// Lỗi của một mô-đun quay lui cả ngữ cảnh. Chạy lại khi không có gì đổi thì không ghi.
+pub(crate) fn recheck(vault: &Vault, context: ContextId, now: UtcMs) -> Result<(), AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        keep_settled_reviews(tx, || {
+            PROPOSITIONS.recalculate(tx, context, None, now)?;
+            FACTS.recalculate(tx, context, now)?;
+            refresh_scene_time_reviews(tx, &TimelineReadProvider, context, now)
+        })
+    })
+}

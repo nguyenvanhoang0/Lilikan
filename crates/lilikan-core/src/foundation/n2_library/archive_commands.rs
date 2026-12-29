@@ -1,6 +1,6 @@
 //! N2 · Phân luồng theo sổ đối tượng. Chỉ lượt đặt ngoài Quyển cần lịch sử vị trí.
 use super::{
-    LifecycleReq, VolumeLifecycleHook, archive_chapter,
+    LifecycleReq, NarrativeChangeHook, VolumeLifecycleHook, archive_chapter,
     draft_placement::read_placement,
     invalidate_volume_undo_placement, restore_chapter, restore_volume,
     structure::{Change, record_changes},
@@ -87,13 +87,15 @@ fn request<T>(o: &Object, op_id: OpId, id: T) -> Result<LifecycleReq<T>, AppErro
 }
 /// Lưu trữ Chương hoặc bản thảo độc lập. Từ chối sai loại, sai lượt và khung giữ quyền sửa.
 /// Quyển chỉ nhận khi hoàn tác lượt khôi phục; Lưu trữ Quyển vẫn đi qua `lib_volume_delete`.
-/// `hooks` là cùng danh sách điểm nối Quyển với `lib_volume_delete`.
+/// `hooks` là cùng danh sách điểm nối Quyển với `lib_volume_delete`, `narrative` nghe mạch kể đổi.
+/// Lỗi của điểm nối quay lui cả lượt và trả nguyên.
 pub fn vault_archive(
     v: &Vault,
     editor: &Editor,
     req: VaultArchiveReq,
     now: UtcMs,
     hooks: &[&dyn VolumeLifecycleHook],
+    narrative: &[&dyn NarrativeChangeHook],
 ) -> Result<VaultArchiveRes, AppError> {
     let id = req.object_id;
     let o = target(v, id, req.op_id, "archive")?;
@@ -101,9 +103,9 @@ pub fn vault_archive(
         "chapter" => {
             let r = request(&o, req.op_id, ChapterId(id))?;
             if let Some(undo) = req.undo_of_op_id {
-                undo_restore_chapter(v, r, undo, now, &[])?
+                undo_restore_chapter(v, r, undo, now, narrative)?
             } else {
-                archive_chapter(v, r, now, &[])?
+                archive_chapter(v, r, now, narrative)?
             }
         }
         "volume" => {
@@ -111,7 +113,7 @@ pub fn vault_archive(
                 .undo_of_op_id
                 .ok_or_else(|| invalid_field("object_id"))?;
             let r = request(&o, req.op_id, VolumeId(id))?;
-            undo_restore_volume(v, r, undo, now, hooks, &[])?
+            undo_restore_volume(v, r, undo, now, hooks, narrative)?
         }
         "doc" => editor.with_draft_move(DocId(id), |tx, editing| {
             let op = ArchiveOperation {
@@ -140,10 +142,12 @@ pub fn vault_archive(
     Ok(VaultArchiveRes {})
 }
 /// Khôi phục gốc. Trả conflict.state nếu mục đi theo Quyển hoặc chưa cho đặt ngoài.
+/// Báo `narrative` khi có Chương trở lại mạch kể. Lỗi của điểm nối quay lui cả lượt.
 pub fn vault_restore(
     v: &Vault,
     req: VaultRestoreReq,
     now: UtcMs,
+    narrative: &[&dyn NarrativeChangeHook],
 ) -> Result<VaultRestoreRes, AppError> {
     let id = req.object_id;
     let o = target(v, id, req.op_id, "restore")?;
@@ -153,9 +157,9 @@ pub fn vault_restore(
             request(&o, req.op_id, ChapterId(id))?,
             req.outside_volume,
             now,
-            &[],
+            narrative,
         )?,
-        "volume" => restore_volume(v, request(&o, req.op_id, VolumeId(id))?, now, &[])?,
+        "volume" => restore_volume(v, request(&o, req.op_id, VolumeId(id))?, now, narrative)?,
         "doc" => v.write(DbFile::Workspace, |tx| {
             let op = ArchiveOperation {
                 op_id: req.op_id,
