@@ -39,6 +39,7 @@ pub(crate) fn package_codecs()
     use lilikan_core::modules::m01_idea::IdeaPackageCodec;
     use lilikan_core::modules::m02_wiki::{LegacyWikiCodec, WikiPackageCodec};
     use lilikan_core::modules::m04_tl::TimelineCodec;
+    use lilikan_core::modules::m05_cal::CalendarPackageCodec;
     use lilikan_core::modules::m06_prop::PropositionPackageCodec;
     use lilikan_core::modules::m09_pub::PubPackageCodec;
     use lilikan_core::modules::m10_tr::TrPackageCodec;
@@ -56,6 +57,7 @@ pub(crate) fn package_codecs()
     register(&mut capture, &mut restore, &WikiPackageCodec)?;
     register(&mut capture, &mut restore, &LegacyWikiCodec)?;
     register(&mut capture, &mut restore, &TimelineCodec)?;
+    register(&mut capture, &mut restore, &CalendarPackageCodec)?;
     register(&mut capture, &mut restore, &PropositionPackageCodec)?;
     register(&mut capture, &mut restore, &PubPackageCodec)?;
     register(&mut capture, &mut restore, &TrPackageCodec)?;
