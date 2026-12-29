@@ -53,16 +53,26 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-43 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Không biết Chương nào chưa duyệt Wiki hay đã sửa sau khi duyệt; việc «Cần duyệt Wiki sau Chương» không ai tạo | TL nhận: P-K05, màn ở P-E48 |
 | MD-44 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Ghi nhầm cả lượt duyệt thì phải gỡ từng chỗ; A7 đòi hoàn tác một bước | TL nhận: P-K05, màn ở P-E48 |
 | MD-45 | 🟡 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa xác nhận thì không xem được hồ sơ ngay tại chữ | TL nhận: P-E48 |
-| MD-46 | 🔴 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đã có cha mẹ ruột thì không ghi được cha mẹ nuôi; app khuyên gỡ bớt cha hoặc mẹ | mở |
-| MD-47 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không màn nào cho tạo thang bậc, cây kỹ năng, hay ghi ai lên bậc; chưa có phiếu | mở |
-| MD-48 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Cây gia đình và xưng hô không theo mốc đang chọn: cưới ở Chương 30 mà Chương 5 đã là vợ | mở |
-| MD-49 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được quan hệ đã kết thúc trước truyện; vợ trước đã mất vẫn hiện là vợ | mở |
-| MD-50 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không có «bạn», «anh em», và không có chỗ tạo loại quan hệ riêng | mở |
-| MD-51 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đầu kia chưa có hồ sơ thì phải bỏ dở hộp thêm quan hệ để đi tạo | mở |
-| MD-52 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Xưng hô luôn ra «anh hoặc em», «bác hoặc chú», không có chỗ nói ai lớn hơn | mở |
-| MD-53 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Mở Quan hệ từ Chương đang viết vẫn vào «Mọi lúc» | mở |
-| MD-54 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được vì sao có quan hệ đó; lõi có cột ghi chú, màn không có ô | mở |
-| MD-55 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Phần Nâng cao của Quan hệ (sư môn, bậc con) không có trong bảng đợt 6 | mở |
+| MD-46 | 🔴 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đã có cha mẹ ruột thì không ghi được cha mẹ nuôi; app khuyên gỡ bớt cha hoặc mẹ | TL nhận: P-G05 |
+| MD-47 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không màn nào cho tạo thang bậc, cây kỹ năng, hay ghi ai lên bậc; chưa có phiếu | TL nhận: P-F24 |
+| MD-48 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Cây gia đình và xưng hô không theo mốc đang chọn: cưới ở Chương 30 mà Chương 5 đã là vợ | TL nhận: P-G05, câu giải thích ở P-E64, P-E36 |
+| MD-49 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được quan hệ đã kết thúc trước truyện; vợ trước đã mất vẫn hiện là vợ | TL nhận: P-G06 |
+| MD-50 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không có «bạn», «anh em», và không có chỗ tạo loại quan hệ riêng | TL nhận: P-G05, màn ở P-E38 |
+| MD-51 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đầu kia chưa có hồ sơ thì phải bỏ dở hộp thêm quan hệ để đi tạo | TL nhận: P-E38 |
+| MD-52 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Xưng hô luôn ra «anh hoặc em», «bác hoặc chú», không có chỗ nói ai lớn hơn | TL nhận: P-E64, P-E36 (câu giải thích) |
+| MD-53 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Mở Quan hệ từ Chương đang viết vẫn vào «Mọi lúc» | TL nhận: P-E38 |
+| MD-54 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được vì sao có quan hệ đó; lõi có cột ghi chú, màn không có ô | TL nhận: P-E38 |
+| MD-55 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Phần Nâng cao của Quan hệ (sư môn, bậc con) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6 |
+| MD-56 | 🔴 | Cảnh, Arc, thứ tự kể và xảy ra | Trên kho thật, cảnh đã viết hiện là «Dự kiến», dồn xuống cuối Quyển theo thứ tự tạo, không nằm ở Chương của nó | mở |
+| MD-57 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cảnh dự kiến không xếp lại, không đưa vào Quyển được; lập ở Timeline thì không hiện cạnh Chương đang viết | mở |
+| MD-58 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Viết xong cảnh đã lập kế hoạch thì không gắn đoạn vào được, phải tạo cảnh thứ hai; chưa có phiếu | mở |
+| MD-59 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cột Timeline cạnh bản văn chỉ có tên cảnh dự kiến, không có tóm tắt | mở |
+| MD-60 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Từ Timeline không mở được Chương hay đoạn văn | mở |
+| MD-61 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Không thêm cảnh vào Arc được; Truyện chưa có Chương thì Arc luôn trống | mở |
+| MD-62 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chỉ biết cảnh xảy ra trước hay sau cảnh khác thì không ghi được, phải bịa ngày giờ | mở |
+| MD-63 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Chọn một Arc chỉ tô màu, không lọc và không cuộn tới chỗ | mở |
+| MD-64 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Timeline độc lập ghi «1 sự kiện» nhưng bên trong là «Cảnh dự kiến · Chưa phân bổ» | mở |
+| MD-65 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Làn góc nhìn (TL-06) không có trong bảng đợt 6 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -85,3 +95,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 29/12 2315 | «Có mặt», «Được nhắc» theo Chương, cảnh có vào bản đầu không | Chưa; bản đầu chỉ có «Nhắc tới ở Chương nào» từ tên đã xác nhận, phần kia ghi vào đợt 6 | chưa |
 | 30/12 0020 | «Vợ chồng», «sư phụ» quá một người cùng lúc thì chặn hay chỉ nhắc | Chỉ nhắc, có nút «Vẫn thêm»; vòng lặp vẫn chặn | chưa |
 | 30/12 0020 | Có cho ghi «con thứ mấy» để app chọn đúng anh hay em, bác hay chú không | Có, xếp thứ tự các con, không cần năm sinh | chưa |
+| 30/12 0115 | Gắn đoạn vừa viết vào một cảnh dự kiến có sẵn có để ở mức Cơ bản không | Có; chia một cảnh ra nhiều phần vẫn ở Nâng cao | chưa |
+| 30/12 0115 | Bản đầu có ghi được «cảnh này xảy ra trước cảnh kia» mà không cần ngày giờ không | Có | chưa |
