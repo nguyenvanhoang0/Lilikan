@@ -147,10 +147,8 @@ export function itemText(id: StatusItemId, values: StatusValues): StatusText {
       return {
         key,
         params: {
-          percent: Math.min(
-            100,
-            Math.round((values.words / (values.goal ?? 1)) * 100),
-          ),
+          // Vượt dự kiến thì hiện đúng phần vượt (phiếu P-E56, ca 10).
+          percent: Math.round((values.words / (values.goal ?? 1)) * 100),
         },
       };
     case "today_goal":

@@ -619,10 +619,8 @@
 
 <style>
   .page {
-    /* Phần trên của trang bị dải khung và thanh dính che; đích cuộn và con trỏ phải dừng dưới mức này. */
-    --bar-offset: calc(
-      var(--frame-height) + var(--control-height) + var(--space-6)
-    );
+    /* Phần trên của trang bị thanh dính che; đích cuộn và con trỏ phải dừng dưới mức này. */
+    --bar-offset: calc(var(--control-height) + var(--space-6));
 
     display: flex;
     flex-direction: column;
@@ -636,7 +634,7 @@
 
   .bar {
     position: sticky;
-    inset-block-start: var(--frame-height);
+    inset-block-start: 0;
     z-index: 2;
     display: flex;
     align-items: center;

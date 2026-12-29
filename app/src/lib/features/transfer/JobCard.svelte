@@ -6,6 +6,7 @@
   import Button from "../../ui/basic/Button.svelte";
   import {
     jobActive,
+    jobTrouble,
     type MapTransferError,
     type TransferError,
     type TransferJob,
@@ -42,12 +43,15 @@
 
   const active = $derived(jobActive(job));
   const error = $derived(job.error ? mapError(job.error) : null);
+  const trouble = $derived(jobTrouble(job));
+  const alarming = $derived(job.phase === "failed" || trouble !== null);
   const status = $derived(
     job.phase === "done"
       ? doneStatus
       : t(`settings.job.${job.phase}`, { count: job.item_count }),
   );
   const message = $derived.by(() => {
+    if (trouble) return mapError(trouble).message;
     if (error)
       return job.phase === "cancelled"
         ? stoppedMessage(error.message)
@@ -83,7 +87,7 @@
       bind:this={chip}
       type="button"
       class="chip"
-      class:failed={job.phase === "failed"}
+      class:failed={alarming}
       onclick={() => void setMinimized(false)}
     >
       <strong>{job.title}</strong><span>{status}</span>
@@ -94,11 +98,17 @@
       {status}
       {message}
       running={active}
-      failed={job.phase === "failed"}
+      failed={alarming}
       onminimize={() => void setMinimized(true)}
     >
       {#snippet actions()}
         {#if active}
+          {#if job.checkError}
+            <Button
+              label={t("settings.job.check_again")}
+              onclick={() => onaction("retry")}
+            />
+          {/if}
           <Button label={t("settings.common.cancel")} onclick={oncancel} />
         {:else}
           <Button label={t("settings.common.close")} onclick={onclose} />

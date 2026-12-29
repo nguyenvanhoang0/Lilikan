@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T24`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T24`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M90-su-kien-va-moc-goc-cua-truyen.md` | dòng 30–110 | 30–110 | 1.767 |
-| 2 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 190–240 | 190–240 | 775 |
+| 2 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 148–196 | 148–196 | 679 |
 | 3 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 8–58 | 8–58 | 292 |
 | 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 8–33 | 8–33 | 183 |
 | 5 | `docs/quy-trinh/thiet-ke-man.md` | dòng 11–75 | 11–75 | 1.441 |

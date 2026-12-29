@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E54`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E54`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/journey/OutputView.svelte` | dòng 1–75 | 1–75 | 223 |
-| 2 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 1–80 | 1–80 | 257 |
-| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 325–342 | 325–342 | 311 |
+| 2 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 1–80 | 1–80 | 258 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 309–326 | 309–326 | 406 |
 
 ## Mục tiêu
 

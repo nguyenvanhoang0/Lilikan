@@ -266,7 +266,11 @@ export function createFinder(editor: Editor): Finder {
   return {
     start: () => {
       const { doc, selection } = editor.state;
-      const { $from, $to, from, to } = selection;
+      // Ctrl+A chọn từ ngoài đoạn: Chương một đoạn thì vẫn là chọn trọn chữ của đoạn đó.
+      const wholeDoc = selection.from === 0 && doc.childCount === 1;
+      const { $from, $to, from, to } = wholeDoc
+        ? TextSelection.between(doc.resolve(0), doc.resolve(doc.content.size))
+        : selection;
       update({ anchor: from });
       if (!$from.sameParent($to) || !$from.parent.isTextblock) return "";
       let whole = true;

@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–141 | 1–141 | 531 |
-| 2 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–120 | 1–120 | 515 |
+| 2 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–133 | 1–133 | 565 |
 | 3 | `docs/phieu/P-B97-xuat-markdown-that.md` | dòng 28–70 | 28–70 | 726 |
 
 ## Mục tiêu

@@ -13,8 +13,6 @@ import {
   cfgDiagMark,
   cfgIncidentGet,
   cfgScopeGet,
-  wikiProfileGet,
-  wikiProfileList,
   edDocCreate,
   edDocOpen,
   edDocRename,
@@ -84,6 +82,14 @@ import {
   tlArcSave,
   tlArcArchive,
   tlArcRestore,
+  trTermList,
+  trTermMissingList,
+  trTermRemove,
+  trTermSave,
+  trTermStatusSet,
+  wikiProfileFind,
+  wikiProfileGet,
+  wikiProfileList,
   libShelfList,
   libStoryCreate,
   libReviewList,
@@ -169,6 +175,12 @@ export interface WritingCommands {
   readonly tlArcSave: typeof tlArcSave;
   readonly tlArcArchive: typeof tlArcArchive;
   readonly tlArcRestore: typeof tlArcRestore;
+  readonly trTermList: typeof trTermList;
+  readonly trTermMissingList: typeof trTermMissingList;
+  readonly trTermRemove: typeof trTermRemove;
+  readonly trTermSave: typeof trTermSave;
+  readonly trTermStatusSet: typeof trTermStatusSet;
+  readonly wikiProfileFind: typeof wikiProfileFind;
   readonly libShelfList: typeof libShelfList;
   readonly libReviewList: typeof libReviewList;
   readonly libReviewResolve: typeof libReviewResolve;
@@ -271,6 +283,12 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlArcSave,
   tlArcArchive,
   tlArcRestore,
+  trTermList,
+  trTermMissingList,
+  trTermRemove,
+  trTermSave,
+  trTermStatusSet,
+  wikiProfileFind,
   libShelfList,
   libReviewList,
   libReviewResolve,

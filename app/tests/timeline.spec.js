@@ -624,8 +624,8 @@ test.describe("keyboard and geometry", () => {
       expect(small).toEqual([]);
       const overflow = await page.evaluate(
         () =>
-          globalThis.document.documentElement.scrollWidth -
-          globalThis.innerWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
     });

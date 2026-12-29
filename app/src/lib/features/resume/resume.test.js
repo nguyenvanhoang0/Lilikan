@@ -186,7 +186,7 @@ test("has a label, a name and a tip for every item", () => {
   assert.equal(say(itemText("chapter_goal", VALUES)), "Độ dài 75 %");
   assert.equal(
     say(itemText("chapter_goal", { ...VALUES, words: 9000 })),
-    "Độ dài 100 %",
+    "Độ dài 450 %",
   );
   assert.equal(
     messages["resume.status.name.chapter_goal"],

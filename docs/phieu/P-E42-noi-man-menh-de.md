@@ -2,25 +2,30 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** tab Mệnh đề, Soạn thảo.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hoàn tác và bộ lọc sửa 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5, 6. Hai câu cuối theo mô phỏng [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090). Hai mục Nên sửa còn lại của [#1050](https://github.com/nguyenvanhoang0/Lilikan/pull/1050) (TL 29/12 08:15). TL sửa theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172) 29/12.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hoàn tác và bộ lọc sửa 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5, 6. Hai câu cuối theo mô phỏng [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090). Hai mục Nên sửa còn lại của [#1050](https://github.com/nguyenvanhoang0/Lilikan/pull/1050) (TL 29/12 08:15). TL sửa theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172) 29/12. TL sửa theo mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203) 29/12. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú».
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1172 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1203 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md), [P-E41](P-E41-lenh-tauri-menh-de.md) ([P-E21](P-E21-man-menh-de.md) đã gộp) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137) ([P-E50](P-E50-diem-ket-thuc-menh-de.md) đã gộp #1149); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**13 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E21-man-menh-de.md` | dòng 31–75 | 31–75 | 1.152 |
-| 2 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 42–75 | 42–75 | 360 |
-| 3 | `app/src/lib/features/propositions/propositions.ts` | dòng 79–221 | 79–221 | 529 |
-| 4 | `app/src/lib/features/propositions/propositions.ts` | dòng 425–486 | 425–486 | 227 |
-| 5 | `app/src/lib/features/propositions/PropositionRow.svelte` | dòng 33–60 | 33–60 | 112 |
-| 6 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 28–53 | 28–53 | 136 |
-| 7 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 540–560 | 540–560 | 56 |
-| 8 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 171–188 | 171–188 | 76 |
+| 2 | `app/src/lib/features/propositions/propositions.ts` | dòng 79–221 | 79–221 | 529 |
+| 3 | `app/src/lib/features/propositions/PropositionRow.svelte` | dòng 33–60 | 33–60 | 112 |
+| 4 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 28–53 | 28–53 | 136 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 576–596 | 576–596 | 56 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 171–188 | 171–188 | 76 |
+| 7 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 73–75 | 73–75 | 170 |
+| 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 356–487 | 356–487 | 451 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 564–577 | 564–577 | 82 |
+| 10 | `app/src/lib/workspace/studio-context.ts` | dòng 22–37 | 22–37 | 109 |
+| 11 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 185–222 | 185–222 | 152 |
+| 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–31 | 22–31 | 41 |
+| 13 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 268–279 | 268–279 | 32 |
 
 ## Mục tiêu
 
@@ -33,24 +38,30 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 ## Hợp đồng
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); bản mẫu đổi ID có đuôi `-sample`, giữ bộ thử trên dữ liệu mẫu. Giữ cách hiện; các hàm ghi đổi sang chờ lõi trả lời, hộp ở lại khi lỗi.
-- **Lấy Truyện, Chương, cảnh từ ngữ cảnh Soạn thảo** của P-B48; bản thảo độc lập hiện câu trống. Danh sách cảnh đọc `tl_narrative_list` ([P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md)). Timeline tắt, hoặc Chương chưa chia cảnh: ghi theo Chương.
-- **Danh sách nhận hàng tóm tắt** của `prop_list` (số lượt, Chương đầu, cuối, người); dấu từng người và số người tin sai đọc bằng `prop_table_get` chỉ cho hàng đang hiện, nạp theo lô. Trang một mệnh đề mới đọc lượt, bảng, điểm đóng. Lọc người và khoảng Chương ở màn, trên dữ liệu `prop_list` trả; bộ lọc `chapter` của lõi chỉ xét Chương bắt đầu nên không dùng. Dải «đáp án xung đột» chưa có nguồn: không hiện, ghi Chỗ lệch. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
+- **Lấy Truyện, Chương, cảnh từ ngữ cảnh Soạn thảo** của P-B48. Mở tab Mệnh đề thì mọi khung bị ẩn và `nearId` lùi về bản chính: sửa ở `StudioPage`, nhớ khung có focus sau cùng; không còn khung nào thấy thì dùng khung đó nếu còn mở, rồi khung đang sửa, rồi bản chính; bản thảo độc lập hiện câu trống. Danh sách cảnh đọc `tl_narrative_list` ([P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md)). Timeline tắt, hoặc Chương chưa chia cảnh: ghi theo Chương.
+- **Danh sách nhận hàng tóm tắt** của `prop_list` (số lượt, Chương đầu, cuối, mọi người có trong lượt, riêng người nói); dấu từng người và số người tin sai đọc bằng `prop_table_get` chỉ cho hàng đang hiện, nạp theo lô. Trang một mệnh đề mới đọc lượt, bảng, điểm đóng. Lọc người và khoảng Chương ở màn, trên dữ liệu `prop_list` trả; khoảng Chương so theo thứ tự kể của `tl_narrative_list`, không theo số; bộ lọc `chapter` của lõi chỉ xét Chương bắt đầu nên không dùng. Dải «đáp án xung đột» chưa có nguồn: không hiện, ghi Chỗ lệch. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Bỏ bảng tính sẵn: bảng, gợi ý đóng đọc từ lõi sau mỗi lượt ghi. Giữ hàng, cột đang chọn và chỗ cuộn.
 - Bật tắt lượt được ở mọi lượt, qua `prop_turn_hidden_set`.
 - **Hoàn tác đúng một thao tác,** thao tác mới thay thông báo cũ:
 
 | Việc | Hoàn tác bằng |
 |---|---|
-| Thêm lượt; xóa lượt | `prop_turn_remove`; tạo lại cùng nội dung |
+| Thêm lượt | `prop_turn_remove` |
+| Xóa lượt | `prop_turn_restore`: về đúng hàng cũ, kể cả đang tắt, mất cảnh, lời theo bản cũ của đáp án |
 | Tạo mệnh đề | `prop_archive` |
+| Sửa ghi chú | `prop_note_set` với chữ cũ |
 | Đổi đáp án cuối | `prop_answer_final_set` với tập cũ |
 | Ẩn, hiện, sửa lượt | đặt lại giá trị cũ |
 | Đóng, mở, giữ đóng | `prop_closing_restore`, giữ trạng thái đọc được trước thao tác, theo P-E41 |
-- Hai vai «biết đúng», «tin sai» của câu lọc cần [P-K10](P-K10-loc-menh-de-theo-nguoi-biet.md): chưa có thì ẩn hai lựa chọn đó.
+- Hai vai «biết đúng», «tin sai» gọi `prop_list` với `standing` ([P-K10](P-K10-loc-menh-de-theo-nguoi-biet.md) đã gộp), không lọc ở màn; bỏ hằng `RIGHT`, `WRONG` của màn vì khác luật lõi.
 - Câu «giả vờ, trong lòng không đổi» (`causeText` ở `labels.ts`) chỉ dùng khi lượt là **giả vờ**: người giả vờ rồi thấy bằng chứng thì điều hiện ra đổi mà điều tin không đổi, nay lượt bằng chứng cũng bị ghi câu đó (duyệt PR #1050).
 - Đáp án trùng tên khác hoa thường: [P-E50](P-E50-diem-ket-thuc-menh-de.md) đã nhận.
 - **Hộp Thêm mệnh đề không chọn sẵn ai:** chưa có chỗ nào để tác giả ghi ai có mặt ở cảnh. Làm sau khi có phiếu «Có mặt, được nhắc ở cảnh» (TL 29/12).
 - **Trùng câu hỏi:** mọi `conflict.state` của M6 đều mang một ID ở `detail`. Chỉ mở mệnh đề ở `detail` khi ID đó khác `op_id` và khác ID lượt vừa gửi.
+- **Hộp Thêm mệnh đề** gửi «Người có mặt» là vai `witness`, «Gắn hồ sơ» là `subject`, đáp án cuối theo `is_final`. **Giữ ô «Ghi chú»** (chủ dự án chốt 29/12 19:11): gửi cùng `prop_create`; ở trang chi tiết sửa được qua `prop_note_set`, lưu lỗi thì chữ còn nguyên, có Thử lại. Rời trang hay đóng app khi còn chữ chưa lưu: đăng ký với cổng của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) nếu đã gộp, chưa thì chặn rời trang như ô đáp án.
+- **Chỗ đã có lượt** (mỗi cảnh, hoặc cả Chương khi không gắn cảnh, chỉ một lượt, kể cả lượt đang tắt): hộp Thêm lượt làm mờ chỗ đó, nêu lý do và có lối mở lượt đang có.
+- Công cụ tắt: dải báo ở trên, danh sách và trang chi tiết chỉ đọc.
+- Loại `prop_proposition` thêm vào `VAULT_KINDS`, `KIND_FEATURES` ở `archive/vault-rows.ts`, nhánh khôi phục và hoàn tác ở `vault-restore.ts`.
 - Mệnh đề ở trang Lưu trữ có nút Khôi phục, gọi `prop_restore` (`vault_restore` không nhận loại này).
 - Lượt mất cảnh hiện ở dải riêng, gắn lại hoặc ẩn.
 
@@ -67,6 +78,11 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 
 ## Nghiệm thu
 
+- [ ] Bản chính ở Truyện A, khung phụ đang sửa ở Truyện B, mở tab Mệnh đề: đọc và ghi vào Truyện B. Viết ca này trước.
+- [ ] Xóa lượt đang tắt rồi Hoàn tác: vẫn tắt. Sửa chữ đáp án sau khi có lượt nói, xóa lượt, Hoàn tác: lượt giữ câu đã nói.
+- [ ] Tạo với hai đáp án, một là đáp án cuối: mệnh đề có đúng đáp án cuối. Thêm lượt vào cảnh đã có lượt (kể cả lượt tắt), và ở mức Chương khi Timeline tắt: nói rõ vì sao.
+- [ ] Người chỉ nhận tin vẫn lọc ra được.
+- [ ] Tạo kèm ghi chú ba dòng, mở lại app còn đủ; sửa rồi Hoàn tác.
 - [ ] Hai Truyện, mở tab ở Truyện thứ hai: đọc đúng Truyện. Bấm nhanh hai công tắc lượt: bảng theo lần cuối.
 - [ ] 1.000 mệnh đề: mở danh sách chỉ đọc bảng của hàng đang hiện.
 - [ ] Tạo mệnh đề mất phản hồi, Thử lại: một mệnh đề. Mệnh đề tắt: vẫn đọc được.

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { scrollPageTo } from "./support/page-scroll.js";
 import Ajv2020 from "ajv/dist/2020.js";
 import { readFile } from "node:fs/promises";
 
@@ -2113,7 +2114,10 @@ test("P-B74 case 12 a read-only chapter can be searched but offers no replacing"
   });
   await page.reload();
   await expect(page.getByText("chỉ để đọc")).toBeVisible();
+  // Tìm và thay là lệnh ghi nên không mở ở khung chỉ xem (P-B96); Tìm vẫn mở.
   await page.keyboard.press("Control+h");
+  await expect(bar(page)).toHaveCount(0);
+  await page.keyboard.press("Control+f");
   await findInput(page).fill("ông sáu");
   await expect(findCount(page)).toHaveText("1 / 4 kết quả trong Cầu Bến Gió");
   await expect(replaceInput(page)).toHaveCount(0);
@@ -2915,7 +2919,7 @@ for (const width of [760, 1100, 1440]) {
       block(`p${index}`, "Gió chướng về."),
     );
     await openChapter(page, docOf(...lines));
-    await page.evaluate(() => globalThis.scrollTo(0, 0));
+    await scrollPageTo(page, 0);
     const boxes = await formatBar(page)
       .locator("button:visible")
       .evaluateAll((nodes) =>
@@ -3206,4 +3210,78 @@ test("P-E17 typing at an indented start, selecting across paragraphs and copying
   });
   expect(copied.plain).toMatch(/^Gió bấc về\.\n+Nghe t/);
   expect(copied.html).not.toMatch(/style=|text-indent|&nbsp;/);
+});
+
+const ONE_WORD = docOf(block("a", "Ông Sáu ra bến."));
+
+async function openReplace(page, content, query, text) {
+  await openChapter(page, content);
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill(query);
+  await replaceInput(page).fill(text);
+}
+
+for (const redo of ["Control+y", "Control+Shift+z"])
+  test(`P-E56 case 4 ${redo} on the replace button redoes the replacement`, async ({
+    page,
+  }) => {
+    await openReplace(page, GOAL, "ông sáu", "ông Bảy");
+    await barButton(page, "Thay").click();
+    const replaced = await writingContent(page);
+    await page.keyboard.press("Control+z");
+    expect(await writingContent(page)).toEqual(GOAL);
+    await expect(barButton(page, "Thay")).toBeFocused();
+    await page.keyboard.press(redo);
+    expect(await writingContent(page)).toEqual(replaced);
+
+    // Trong ô chữ thì phím làm lại là của ô.
+    await page.keyboard.press("Control+z");
+    await replaceInput(page).focus();
+    await page.keyboard.press(redo);
+    expect(await writingContent(page)).toEqual(GOAL);
+  });
+
+test("P-E56 case 5 replacing is off without a match", async ({ page }) => {
+  await openReplace(page, ONE_WORD, "Bà Tư", "Bà Năm");
+  await expect(findCount(page)).toHaveText(/^Không/);
+  await expect(barButton(page, "Thay")).toBeDisabled();
+  await expect(barButton(page, "Thay tất cả…")).toBeDisabled();
+  await findInput(page).fill("Sáu");
+  await expect(barButton(page, "Thay")).toBeEnabled();
+  await expect(barButton(page, "Thay tất cả…")).toBeEnabled();
+});
+
+test("P-E56 case 5 undo and redo still work after replacing the last match", async ({
+  page,
+}) => {
+  await openReplace(page, ONE_WORD, "Sáu", "Bảy");
+  await barButton(page, "Thay").focus();
+  await page.keyboard.press("Enter");
+  expect(await writingText(page)).toBe("Ông Bảy ra bến.");
+  await expect(barButton(page, "Thay")).toBeDisabled();
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.press("Control+z");
+  expect(await writingText(page)).toBe("Ông Sáu ra bến.");
+  await page.keyboard.press("Control+y");
+  expect(await writingText(page)).toBe("Ông Bảy ra bến.");
+});
+
+test("P-E56 case 6 selecting a one-paragraph chapter seeds the query", async ({
+  page,
+}) => {
+  await openChapter(page, ONE_WORD);
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+f");
+  await expect(findInput(page)).toHaveValue("Ông Sáu ra bến.");
+  await expect(findCount(page)).toHaveText(/^1 \/ 1 /);
+});
+
+// Hồi quy, xanh trên mã cũ: nhiều đoạn thì ô tìm trống.
+test("P-E56 case 6 selecting several paragraphs leaves the query empty", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+f");
+  await expect(findInput(page)).toHaveValue("");
 });

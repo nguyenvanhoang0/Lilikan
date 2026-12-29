@@ -6,8 +6,8 @@ Cần xử lý · Ý tưởng · Tiến độ · Hành trình viết
 Bảng gộp T18 (Cần xử lý, Ý tưởng và Tiến độ) và T19 (Mô-đun và Hành trình viết) theo khuôn bảng A, 22/12. Ghi ý nhanh và Ghi lần đăng từ Chương nay chạy trong bản thử Soạn thảo; Vào Cần xử lý thử ở A5, Gắn lại neo thử ở mục 1. Hai bản thử chạy trên Truyện Mùa gió chướng, Quyển 2, Chương 12.
 Chủ đề
 Đặt lại
-### 1 · Thư viện: Cần xử lý, Ý tưởng và Tiến độ
-Theo 16 Chi tiết Truyện và Quyển, 17 §6.1, 09 M1, M9, A13 §3. Ô Màn đổi giữa ba trang; khối Truyện ở tab Truyện cũng mở được.
+### 1 · Trang Truyện: Cần xử lý, Ý tưởng và Tiến độ
+Theo 16 Chi tiết Truyện và Quyển, 17 §6.1, 09 M1, M9, A13 §3. Ba phần là tab trong trang Truyện, như A0, không có trang riêng (A1.2 #119); đổi bằng hàng tab hoặc ô Màn.
 Thư viện · Mùa gió chướng
 #### Cần xử lý, Ý tưởng và Tiến độ
 Màn
@@ -16,21 +16,20 @@ Cần xử lý
 Tiến độ
 Tình huống
 (logo)
-## Thư viện
-Viết tiếp: Mùa gió chướng › Chương 12 · Cầu Bến Gió · sửa 11:42
-Truyện 7
-Wiki 46
-Timeline 28
-Ảnh 24
-Tất cả 209
-Lưu trữ 12
-Mùa gió chướng3 Quyển · 31 Chương · sửa 11:42
-Tiến độ
-Ý tưởng của Truyện
-Khối Truyện và Quyển mở Cần xử lý, Tiến độ theo đúng phạm vi. Thanh trạng thái có cùng lối Cần xử lý.
 Thư viện › Mùa gió chướng
-## Cần xử lý
-Về Mùa gió chướng
+## Mùa gió chướng
+3 Quyển · 31 Chương · 36.466 tiếng · sửa 11:42
+Viết tiếp
+Ghi lần đăng…
+Quyển và Chương 31
+Bản thảo 2
+Wiki 46
+Timeline 3
+Ảnh 24
+Tiến độ 12/31
+1Quyển 1 · Con nướcChương 1–6 · bản chính16.230 tiếng
+2Quyển 2 · Gió chướngChương 7–16 · đang viết Chương 1218.729 tiếng
+3Quyển 3 · Bến cũChương 17–31 · 15 Chương dự kiến1.507 tiếng
 Kho đang bận. Thử lại sau giây lát.
 Danh sách chưa đọc xong; chưa có gì bị đổi.
 Thử lại
@@ -43,7 +42,7 @@ Không có mục khớp.
 Bỏ lọc
 Không còn việc nào cần xử lý.
 Việc mới từ các công cụ của Truyện sẽ hiện ở đây.
-Về Thư viện
+Xem Quyển và Chương
 Không có mục khớp bộ lọc.
 Bỏ bớt điều kiện để xem thêm mục.
 Bỏ lọc
@@ -78,7 +77,7 @@ Bỏ lọc
 Mở ý
 ‹
 ›
-Thư viện › Ý tưởng › Duyệt nhanh
+Mùa gió chướng › Ý tưởng › Duyệt nhanh
 ## Duyệt nhanh
 Dừng và lưu vị trí
 Đã duyệt hết lượt này.
@@ -90,10 +89,6 @@ Giữ G
 Bỏ qua →
 Lưu trữ A
 Hoàn tác Ctrl+Z
-Thư viện › Mùa gió chướng
-## Tiến độ
-Về Mùa gió chướng
-Ghi lần đăng…
 Kho đang bận. Thử lại sau giây lát.
 Danh sách chưa đọc xong; chưa có gì bị đổi.
 Thử lại
@@ -160,7 +155,7 @@ Lưu lần gắn
 Quay lại
 Khối Mùa gió chướng ở tab Truyện và thanh trạng thái mở Cần xử lý, Tiến độ theo đúng phạm vi. Việc làm tiếp mở đúng đích rồi Xác nhận đã rà; ⋯ của hàng có Bỏ qua, Đóng việc, Mở lại. Tab Ý tưởng: lọc, Mở ý (cột chi tiết có gợi ý tên Wiki và nơi dùng), Duyệt nhanh bằng G, S, →, A. Tiến độ có bốn cách xem và Ghi lần đăng…. Lịch đăng (Nâng cao) thuộc từng đích, không chung cho Truyện (A1.2 #108).
 ### 2 · Soạn thảo: công cụ quanh vùng viết
-Theo 09 M1, M8, M10, L3 §3–7, A3 F04, F10, F25. Thêm công cụ và ⋯ tài liệu ở góc phải tiêu đề Chương.
+Theo 09 M1, M8, M10, L3 §3–7, A3 F04, F10, F25. Thêm công cụ và ⋯ tài liệu ở góc phải thanh đầu Chương.
 Soạn thảo · Mùa gió chướng › Quyển 2 › Chương 12
 #### Công cụ quanh vùng viết
 Tình huống
@@ -169,7 +164,6 @@ Cầu Bến Gió
 Hành trình viết
 ＋
 Mùa gió chướng › Quyển 2 › Chương 12
-## Cầu Bến Gió
 Thêm công cụ
 Ý tưởng cạnh bản văn
 Ghi ý nhanhCtrl+Shift+I
@@ -182,6 +176,7 @@ Ghi lần đăng…
 Mục tiêu viết…
 Xuất Chương…
 Kho chỉ đọc. Bạn vẫn có thể xem các bản đã lưu.
+## Cầu Bến Gió
 Khi ngọn đèn tắt, cô nghe tiếng ông gọi từ phía bến cũ. Tiếng nước chạm mạn đò đều như nhịp thở.
 …
 Ý tưởngKhung Tài liệu
@@ -207,9 +202,6 @@ Mở Thuật ngữ
 Dừng
 Xem trước gói…
 Xuất Markdown…
-Mùa gió chướng › Hành trình viết
-## Hành trình viết
-Quay lại vùng viết
 Hành trình viết đang tắt ở Truyện này.
 Lịch sử vẫn đọc được ở Cài đặt › Dữ liệu › Ghi hoạt động.
 Công cụ và kiểm tra
@@ -224,7 +216,7 @@ Kho đang được một chương trình khác sử dụng.
 Thử mở lại kho
 Chưa có phiên được ghi.
 Bạn có thể quay lại viết. Phiên sẽ hiện khi có hoạt động viết được ghi nhận.
-Quay lại vùng viết
+Viết tiếp Chương 12
 Chưa có dữ liệu cho phạm vi và kỳ này.
 Đặt lại bộ lọc
 500 phiên · danh sách cuộn, nạp thêm khi cuộn tới cuối.
@@ -281,7 +273,7 @@ Quay lại
 Thêm công cụ: Ý tưởng cạnh bản văn (khung Tài liệu), Ghi ý nhanh (ô một dòng neo ở con trỏ; Enter lưu, Esc bỏ; số Ý tưởng ở thanh trạng thái tăng), Đối chiếu bản dịch… (khung Phụ: Cảnh tương ứng, Chuẩn bị chương), Hành trình viết (tab riêng). ⋯ tài liệu: Ghi lần đăng… và Mục tiêu viết…; số hôm nay hiện ở thanh trạng thái.
 ### 3 · Đưa việc về Cần xử lý
 Theo 17 §6.1, N2. Nút ở Wiki, Timeline, Wiki × Timeline. Kiểm tra chỉ xem câu chữ của Chương, cuối bảng có một dòng dẫn sang Cần xử lý.
-Vào Cần xử lý là một nút trên từng phát hiện; trang nhận việc thử ở mục 1. Mục này không còn bản thử riêng (24/12).
+Vào Cần xử lý là một nút trên từng phát hiện; tab nhận việc thử ở mục 1. Mục này không còn bản thử riêng (24/12).
 Nút ở đâuPhát hiện của Wiki × Timeline (thử ở A5: ô «Cần đối chiếu»), cảnh thiếu giờ, hồ sơ có thể trùng.
 Bấm lần đầuThêm một hàng kèm căn cứ và ngữ cảnh; thông báo có Hoàn tác; số ở thanh trạng thái tăng.
 Bấm lần nữaNút thành «Mở việc»: mở hàng đã có, không tạo việc trùng.
@@ -323,10 +315,10 @@ Nguồn việc, bộ lọc, cách xem và cách đọc số dùng chung cho hai 
 | Phần | Quy tắc |
 |---|---|
 | Lối vào | Thêm công cụ › Hành trình viết (2); Ctrl+Shift+P › Hành trình viết (2); thẻ tóm tắt đã ghim ở Thư viện, Truyện, Quyển (1, giữ phạm vi và kỳ của thẻ). |
-| Lối ra | Quay lại vùng viết hoặc Esc ở gốc trang về nút gọi, giữ tab và vị trí viết; tab nguồn đã đóng thì về Truyện. |
-| Bố cục | Dòng vị trí, Quay lại; hàng mục lớn Phiên, Cột mốc, Tiến độ, Sản lượng ngay dưới tiêu đề (điều hướng giữa các phần nên giữ hàng tab, A1.1 §4 ngoại lệ 08/12); Phạm vi (4) là dropdown; Kỳ (2 kỳ gần nhất) là nút đoạn. Phiên là mặc định khi vào từ vùng viết. |
+| Lối ra | Chuyển hoặc đóng tab như mọi tab của Soạn thảo; Esc ở gốc về nút gọi, giữ vị trí viết; tab nguồn đã đóng thì về Truyện. |
+| Bố cục | Không có tiêu đề lớn hay nút Quay lại vì tên đã ở thanh tab (A1.2 #119). Hàng mục lớn Phiên, Cột mốc, Tiến độ, Sản lượng ở đầu tab (điều hướng giữa các phần nên giữ hàng tab, A1.1 §4 ngoại lệ 08/12); Phạm vi (4) là dropdown; Kỳ (2 kỳ gần nhất) là nút đoạn. Phiên là mặc định khi vào từ vùng viết. |
 | Phiên | Hàng có mốc mở đúng bản đã ghi ở khung Phụ chỉ đọc; thiếu mốc ghi «Không còn mốc để mở lại» và cho về Chương. |
-| Cột mốc | Tạo cột mốc… mở form ngay dưới tiêu đề (Tên, Phạm vi Truyện hoặc Cá nhân). ⋯ của hàng: Đổi tên…, Ghim/Bỏ ghim ở Thư viện, Ẩn cột mốc; mỗi việc có Hoàn tác. |
+| Cột mốc | Tạo cột mốc… mở form ngay dưới hàng mục (Tên, Phạm vi Truyện hoặc Cá nhân). ⋯ của hàng: Đổi tên…, Ghim/Bỏ ghim ở Thư viện, Ẩn cột mốc; mỗi việc có Hoàn tác. |
 | Tiến độ | Ảnh chụp trạng thái lõi lúc đọc, không theo kỳ. Sửa ở trang sở hữu: Chương hoặc Tiến độ (mục 1). |
 | Sản lượng | Tiếng viết thêm từ lượt gõ có số; không gộp lần dán, hoàn tác hay số chữ hiện tại. |
 
@@ -364,9 +356,9 @@ Cách hiện chung ở A1.1 mục 6; bảng dưới chỉ ghi phần riêng.
 Mục tiêu
 Gom các việc theo dõi quanh một Truyện: việc cần xử lý, ý tưởng, tiến độ đăng và hành trình viết; mỗi việc mở đúng đích rồi trả về chỗ cũ.
 Lối vào
-Thư viện › khối Truyện, Quyển (Cần xử lý, Tiến độ); tab Ý tưởng; thanh trạng thái; Soạn thảo › Thêm công cụ; ⋯ tài liệu; Ctrl+Shift+I; Ctrl+Shift+P.
+Trang Truyện › tab Cần xử lý, Ý tưởng, Tiến độ; Thư viện › tab Ý tưởng cho mọi Truyện; thanh trạng thái; Soạn thảo › Thêm công cụ; ⋯ tài liệu; Ctrl+Shift+I; Ctrl+Shift+P.
 Bố cục
-Trang danh sách trong vùng giữa, cột chi tiết 360 px bên phải cho ý tưởng; khung Tài liệu và khung Phụ ở Soạn thảo theo L3; Hành trình viết là một tab.
+Danh sách nằm dưới hàng tab của trang Truyện, cột chi tiết 360 px bên phải cho ý tưởng; khung Tài liệu và khung Phụ ở Soạn thảo theo L3; Hành trình viết là một tab.
 Dữ liệu
 Cần xử lý do N2 ghi, mô-đun gửi qua ca dùng của N2. Ý tưởng tách vòng đời khỏi nơi dùng; mỗi nơi dùng có trạng thái riêng. Một lần đăng khớp đích, nhánh, ngôn ngữ và bản đã công bố.
 Trạng thái
@@ -412,7 +404,7 @@ Một lần bấm hoặc phím là một thao tác; tính từ thanh điều hư
 | Chỗ trong A0 | Thay đổi | Bảng luồng |
 |---|---|---|
 | Thư viện › tab Truyện · khối Truyện, Quyển | Thêm Cần xử lý (số việc mở), Tiến độ; thẻ tóm tắt Hành trình viết khi đã ghim. | F1; F2 k4, l5; F5 N10, N15 |
-| Thanh trạng thái | Cần xử lý N mở trang theo Truyện đang viết; số Ý tưởng; số hôm nay khi có mục tiêu. | F2 s10; F5 N10, N15 |
+| Thanh trạng thái | Cần xử lý N mở tab Cần xử lý của Truyện đang viết; số Ý tưởng; số hôm nay khi có mục tiêu. | F2 s10; F5 N10, N15 |
 | Thư viện › tab Ý tưởng | Bốn dropdown lọc, Duyệt nhanh, Ghi ý, ⋯ nâng cao; cột chi tiết ý. | F3; F4 nhóm Ý tưởng; F5 N10 |
 | Soạn thảo · Thêm công cụ | Ý tưởng cạnh bản văn → khung Tài liệu; Ghi ý nhanh; Đối chiếu bản dịch… → khung Phụ; Hành trình viết → tab. Bỏ chữ «chưa thiết kế». | F2 l6, w13–w15; F5 N10, N15 |
 | Soạn thảo · ⋯ tài liệu | Ghi lần đăng… (hộp A13 §3), Mục tiêu viết… (F25). | F2 l7; F5 N10, N15 |

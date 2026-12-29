@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-01, HD-02, HD-08, HD-09, HD-11, HD-12.
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A91](P-A91-ke-truyen-du-thong-tin.md), [P-E15](P-E15-sua-hinh-trang-truyen-va-ke.md) (cùng sửa thẻ Kệ); **Mở khóa** —
+- **Cần có trước** [P-A91](P-A91-ke-truyen-du-thong-tin.md) ([P-E15](P-E15-sua-hinh-trang-truyen-va-ke.md) đã gộp #1167); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–120 | 1–120 | 705 |
-| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 225–400 | 225–400 | 348 |
+| 1 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 1–121 | 1–121 | 711 |
+| 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–397 | 222–397 | 348 |
 | 3 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–175 | 150–175 | 280 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 205–216 | 205–216 | 38 |
-| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4862–4875 | 4862–4875 | 186 |
-| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–172 | 160–172 | 273 |
+| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4878–4891 | 4878–4891 | 211 |
+| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 162–174 | 162–174 | 252 |
 
 ## Mục tiêu
 

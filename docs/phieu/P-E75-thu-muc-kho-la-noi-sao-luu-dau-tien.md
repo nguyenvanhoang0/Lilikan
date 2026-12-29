@@ -17,8 +17,8 @@
 | 2 | `src-tauri/src/backup/manual.rs` | dòng 200–278 | 200–278 | 260 |
 | 3 | `src-tauri/src/backup/automatic.rs` | dòng 185–330 | 185–330 | 520 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 60–125 | 60–125 | 200 |
-| 5 | `app/src/app/App.svelte` | dòng 185–215 | 185–215 | 164 |
-| 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 248–264 | 248–264 | 23 |
+| 5 | `app/src/app/App.svelte` | dòng 187–217 | 187–217 | 164 |
+| 6 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 245–261 | 245–261 | 23 |
 | 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 284–286 | 284–286 | 70 |
 
 ## Mục tiêu

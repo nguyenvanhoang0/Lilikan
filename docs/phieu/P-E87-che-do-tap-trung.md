@@ -1,0 +1,89 @@
+# P-E87 · Chế độ Tập trung: F11 cất mọi thanh, chỉ còn trang giấy
+
+- **Tạo lúc** 2026-12-29 19:30 (UTC+07:00)
+- **Ảnh hưởng đến** Soạn thảo.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: có ở bản đầu, một mức; trả lời câu 2 của [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-08. ED-06 xếp P0.
+
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-E18](P-E18-sua-hinh-khung-cua-so.md) đã gộp #1201); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+
+## Mục lục đọc
+
+**8 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E87`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/phat-trien/Lilikan-Dac-ta-man-da-chot-va-ma-tran-muc-lon-2026-11-23.md` | dòng 110–120 | 110–120 | 135 |
+| 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 58–62 | 58–62 | 140 |
+| 3 | `docs/thiet-ke/van-ban/Trang-thai.md` | dòng 14–22 | 14–22 | 100 |
+| 4 | `docs/thiet-ke/van-ban/Ke-thua-Altair.md` | dòng 80–88 | 80–88 | 107 |
+| 5 | `app/src/app/App.svelte` | dòng 1250–1290 | 1250–1290 | 63 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1236–1318 | 1236–1318 | 159 |
+| 7 | `app/src/app/StudioStatus.svelte` | dòng 185–227 | 185–227 | 102 |
+| 8 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–118 | 1–118 | 433 |
+
+## Mục tiêu
+
+Đang viết Chương 12, tác giả nhấn F11: thanh điều hướng, dải khung, đầu trang, dải tab và cột công cụ biến mất; còn trang giấy, thanh định dạng và một dòng ở chân với số tiếng, trạng thái lưu, «Thoát tập trung · Esc». Con trỏ và dòng đang viết đứng yên. Nhấn Esc: mọi thứ về đúng như trước.
+
+## Bất biến
+
+1. **Vào, ra không đụng bản văn:** con trỏ, vùng chọn, chữ đang ghép, Hoàn tác, chữ chưa lưu còn nguyên; dòng có con trỏ đứng yên trên màn hình, lệch không quá một dòng.
+2. **Trạng thái lưu và lỗi lưu luôn thấy** (Hệ thiết kế). Lỗi hiện ở đầu vùng viết, có «Thử lại».
+3. **Luôn có lối ra** bằng chuột và bằng phím, thấy được trên màn hình.
+4. Tab, bố cục, khung, cột công cụ chỉ bị cất, không bị gỡ: ra là về đúng như trước.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, vào bằng F11, bằng Bảng lệnh, bằng ⋯ tài liệu | như Mục tiêu |
+| 2 | Đang hai khung, khung phụ đang sửa | chỉ còn khung đang sửa; ra thì đủ hai khung, đúng tỷ lệ |
+| 3 | Đang ghép Telex «tieens» rồi nhấn F11; nhấn Esc khi đang ghép | chữ không mất; Esc phục vụ bộ gõ trước |
+| 4 | Esc khi đang mở menu, thanh Tìm, hộp | đóng thứ đó trước; Esc lần nữa mới ra |
+| 5 | Lưu lỗi khi đang Tập trung | dải lỗi hiện, gõ tiếp được; Thử lại xong focus về vùng viết |
+| 6 | Đưa chuột lên mép trên 4 px, hoặc nhấn Alt | dải khung trượt xuống đè lên giấy, dùng được ba nút cửa sổ; rời 1,2 giây thì ẩn. Bài không nhảy |
+| 7 | Mở Tìm kiếm, Mở nhanh sang Chương khác, đổi trang, Alt+F4 | mở Chương khác vẫn Tập trung; rời Soạn thảo thì ra; đóng cửa sổ qua cổng như nay |
+| 8 | Thông báo Hoàn tác, thẻ việc nền, hộp hỏi | hiện như thường, không bị cất |
+| 9 | Kho chỉ đọc, khung chỉ xem | vào được để đọc |
+| 10 | F11 ngoài Soạn thảo | không làm gì, không bật toàn màn hình của WebView2 |
+
+## Phạm vi sửa
+
+`app/src/app/` (`App.svelte`, `TitleBar.svelte`, `StudioPage.svelte`, `StudioStatus.svelte`), `app/src/lib/features/command-palette/`, `studio-tabs/`, `tool-rail/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Một cờ ở vỏ app; các phần cần cất tự ẩn bằng CSS, không gỡ khỏi trang, và không nhận focus khi đang ẩn (`inert`).
+- **Một mức:** Bảng lệnh nối `writing_mode.focus_1` thành «Tập trung» và `writing_mode.normal`; «Đơn giản», «Tập trung 2» chưa nối nên không hiện. Phím lấy từ `focus_mode` ở bảng phím tắt.
+- Trang giấy giữ bề rộng cột chữ như thường, canh giữa. Thanh định dạng giữ như thường.
+- Cửa sổ giữ nguyên cỡ: không chuyển toàn màn hình của hệ điều hành.
+- Không nhớ qua lần mở app: mở lại luôn ở Bình thường.
+- Trình đọc màn hình: vào, ra có một câu báo; vùng mốc bị cất không đọc ra.
+- Windows xin giảm chuyển động thì dải khung hiện, ẩn ngay.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. Thêm cửa sổ cao 600 px.
+- **Ngoài miền:** Đơn giản, Tập trung 2; ẩn thanh định dạng; tự cất khi gõ; làm mờ đoạn khác.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; bất biến 1 đo vị trí dòng con trỏ trước và sau ở đầu, giữa, cuối một Chương dài.
+- [ ] Vào ra 50 lần liền: không lượt lưu thừa, không lệch cuộn dồn.
+- [ ] **Người kiểm:** gõ Telex trên Windows với F11, Esc, mép trên; Snap Layout của Windows 11 còn chạy ở dải trượt.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đổi hình của Soạn thảo thường.
+
+## Bàn giao
+
+Điền trước khi mở PR.

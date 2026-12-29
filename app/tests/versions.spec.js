@@ -212,7 +212,7 @@ for (const width of [1440, 1100]) {
     const overflow = () =>
       page.evaluate(() => {
         const { scrollWidth, clientWidth, scrollHeight, clientHeight } =
-          document.documentElement;
+          document.querySelector("[data-scroll-pane]");
         return [scrollWidth - clientWidth, scrollHeight - clientHeight];
       });
     expect(await overflow()).toEqual([0, 0]);

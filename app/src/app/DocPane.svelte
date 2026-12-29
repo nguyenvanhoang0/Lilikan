@@ -330,7 +330,11 @@
   }
 
   $effect(() => {
-    const stale = searchOpening !== null && searchOpening !== shownSearch;
+    // Rời kết quả đang hiện mốc cũ cũng phải đọc lại: chữ cũ không được đứng đó mà thiếu dòng báo.
+    const stale =
+      searchOpening === null
+        ? Boolean(shownSearch?.snapshot)
+        : searchOpening !== shownSearch;
     if (!shown || claimed || error !== null || (opened !== null && !stale))
       return;
     untrack(() => void readOnlyOpen());

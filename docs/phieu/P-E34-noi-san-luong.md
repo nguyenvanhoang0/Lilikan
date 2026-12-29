@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E34`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E34`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/journey/OutputView.svelte` | dòng 1–90 | 1–90 | 262 |
-| 2 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 84–320 | 84–320 | 621 |
-| 3 | `app/src/lib/features/journey/Journal.svelte` | dòng 26–113 | 26–113 | 304 |
+| 2 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 85–336 | 85–336 | 673 |
+| 3 | `app/src/lib/features/journey/Journal.svelte` | dòng 26–138 | 26–138 | 386 |
 | 4 | `app/src/lib/features/journey/journey.ts` | dòng 143–272 | 143–272 | 550 |
 | 5 | `app/src/lib/features/journey/Stats.svelte` | dòng 1–19 | 1–19 | 55 |
-| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 325–339 | 325–339 | 306 |
+| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 309–323 | 309–323 | 400 |
 
 ## Mục tiêu
 
