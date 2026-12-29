@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** xuất Markdown, Timeline, Tìm và thay, Hành trình viết, Cần xử lý, Cài đặt soạn thảo, thành phần chung.
 - **Bản sửa của** Không có. Gom các mục Nên sửa còn lại sau khi gộp (duyệt PR #572, #607, #672, #719, #777, #778, #831, #833, #954, #971), TL đối chiếu mã trên `main` 29/12; chủ dự án đồng ý 29/12 08:09. Chưa chạy lại từng lỗi: mục nào không tái hiện được thì ghi vào Bàn giao và bỏ qua. TL sửa theo mô phỏng [#1120](https://github.com/nguyenvanhoang0/Lilikan/pull/1120) (mười ca đã tái hiện trên trình duyệt) và [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 1, 2.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1120 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1120 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B97](P-B97-xuat-markdown-that.md), [P-E01](P-E01-danh-sach-timeline-that.md), [P-B74](P-B74-tim-va-thay-trong-chuong.md), [P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -70,14 +70,14 @@ Mười tệp ở Mục lục đọc, `app/src/lib/features/resume/status.ts` v�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca không tái hiện được có ghi cách đã thử.
-- [ ] Ca 14 ghi số đo ở từng chủ đề.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa; ca không tái hiện được có ghi cách đã thử.
+- [x] Ca 14 ghi số đo ở từng chủ đề.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xuất một Quyển thật và tìm, thay một Chương trên Windows.
 
@@ -87,4 +87,17 @@ Mười tệp ở Mục lục đọc, `app/src/lib/features/resume/status.ts` v�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 1/1 mục TypeScript, 14/14 mục phiếu, báo cáo #1120. Đọc thêm: phần còn lại của các tệp trong Phạm vi, `ExportMarkdownView.svelte` (nút của thẻ đi đường nào), `LiveQueue.svelte` (tiêu điểm).
+- **Đã xong** Ca 1, 2, 4 đến 8, 10 đến 14. Lỗi hỏi tiến độ và lỗi lệnh hủy tách khỏi lỗi của việc (`JobTrouble` ở `transfer.ts`), dùng chung cho màn Xuất và Soạn thảo.
+- **Ca 3** `main` đã sửa ở P-E19, có bộ thử «a failed reread after creating closes the dialog» ở `live-timelines.spec.js`; không đổi `Timelines.svelte`.
+- **Kiểm** 28 ca trình duyệt tên «P-E56 case …»: 26 ca đỏ trên mã cũ, hai ca hồi quy xanh sẵn (ca 1 đổi kho, ca 6 nhiều đoạn). Ca 10 đỏ ở bộ Node. Kết quả bộ kiểm đầy đủ ở PR #1166.
+- **Ca 14, đo ở nút «Ghi chú» khi rê, trước → sau** Sáng 4,29 → 9,73; Giấy ấm 4,16 → 8,92; Ngà 3,93 → 9,19; Đồng cỏ 4,24 → 9,33. Chữ khi rê dùng màu chữ chính.
+- **Đổi kỳ vọng ngoài ca 10** Ca P-B97 «retries a timed out vaultJobStatus» chờ nút Thử lại gửi lại lượt xuất, trái Hợp đồng ca 1 (`op.timeout` tự hỏi lại, không gửi lượt mới). Bỏ nhánh đó, thay bằng ca «P-E56 case 1 op.timeout…»; nhánh `vaultExport` giữ nguyên.
+- **Còn mở** Ô Người kiểm trên Windows; [nợ hình](../phat-trien/no-hinh/P-E56.md). Chạm #1158, #1153, #1139 ở `StudioPage.svelte` và vài tệp nhỏ: bên gộp sau lấy `main`.
+- **Tiêu hao** Một phiên. Không có số đo hạn mức; ngữ cảnh ước lượng quanh mốc 150k.
+- **Câu hỏi cho TL** Thẻ còn chạy mà có câu lỗi thì viền và nền đỏ như thẻ lỗi, chữ vẫn «Đang chạy», để trình đọc màn hình đọc ngay câu lỗi mà không sửa `BackgroundJob`. Giữ cách này không?
+
+### Chỗ lệch bản sao
+
+- Nút «Kiểm tra lại» trên thẻ việc nền chưa có ở bản sao B4; đặt trước «Hủy».
+- Hộp xem trước mở từ «Chuyển thành bản riêng…» không có bước chọn cách áp; «Quay lại» đóng hộp.

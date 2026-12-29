@@ -762,3 +762,18 @@ test("keyboard undo respects focus moved during reload", async ({ page }) => {
   await expect(rows(page)).toHaveCount(3);
   await expect(source).toBeFocused();
 });
+
+test("P-E56 case 8 a failed read after choosing a source by keyboard focuses Retry", async ({
+  page,
+}) => {
+  await open(page, batch(3), {
+    faults: [{ command: "libReviewList", callNumber: 2, code: "db.busy" }],
+  });
+  await expect(rows(page)).toHaveCount(3);
+  await page.getByRole("combobox", { name: "Nguồn", exact: true }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(button(page, "Thử lại")).toBeFocused();
+});

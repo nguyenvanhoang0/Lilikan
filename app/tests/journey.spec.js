@@ -526,3 +526,13 @@ test.describe("goal dialog", () => {
     await expect(toast(page)).toHaveCount(0);
   });
 });
+
+test("P-E56 case 7 resetting the filter by keyboard focuses the title", async ({
+  page,
+}) => {
+  await open(page, "?state=no_match");
+  await button(page, "Đặt lại bộ lọc").focus();
+  await page.keyboard.press("Enter");
+  await expect(rows(page)).toHaveCount(4);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+});

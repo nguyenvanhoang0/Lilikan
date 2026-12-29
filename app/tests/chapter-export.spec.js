@@ -587,3 +587,98 @@ test("B51-12 sends include_archived true for archived main doc inside active cha
   expect(exports.at(-1).include_archived).toBe(true);
   expect((await calls(page, "libChapterList")).length).toBe(listCallsBefore);
 });
+
+// P-E56 ca 1, 2: thẻ xuất ở Soạn thảo giữ việc khi đọc tiến độ hay lệnh hủy lỗi.
+const jobCard = (page) => page.getByRole("region", { name: "Việc nền" });
+const jobButton = (page, name) =>
+  jobCard(page).getByRole("button", { name, exact: true });
+const RUNNING = { phase: "running", item_count: 0, receipt: null, error: null };
+
+async function startExport(page, faults) {
+  await installHooks(page);
+  await openNewChapter(page);
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+  for (const fault of faults) await addFault(page, fault);
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+}
+
+test("P-E56 case 1 the Studio keeps following an export while the vault is busy", async ({
+  page,
+}) => {
+  await startExport(page, [
+    ...["db.busy", "op.timeout", "db.busy"].map((code, index) => ({
+      command: "vaultJobStatus",
+      callNumber: index + 1,
+      code,
+    })),
+    { command: "vaultJobStatus", callNumber: 4, hold: true },
+  ]);
+  await expect.poll(() => heldCount(page)).toBe(1);
+  await expect(jobCard(page).getByRole("alert")).toHaveCount(0);
+  await expect(jobButton(page, "Hủy")).toBeVisible();
+  await releaseHeld(page);
+  await expect(jobCard(page)).toContainText("Xong");
+  expect(await calls(page, "vaultExport")).toHaveLength(1);
+});
+
+test("P-E56 case 1 the Studio stops after ten busy reads and checks the same job on request", async ({
+  page,
+}) => {
+  await startExport(page, [
+    { command: "vaultJobStatus", callNumber: 1, replace: RUNNING },
+    ...Array.from({ length: 10 }, (_, index) => ({
+      command: "vaultJobStatus",
+      callNumber: index + 2,
+      code: "db.busy",
+    })),
+  ]);
+  await expect(jobButton(page, "Kiểm tra lại")).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(jobCard(page)).toContainText("Đang chạy");
+  await expect(jobCard(page).getByRole("alert")).toContainText("Kho đang bận");
+  expect(await calls(page, "vaultJobStatus")).toHaveLength(11);
+  await jobButton(page, "Kiểm tra lại").focus();
+  await page.keyboard.press("Enter");
+  await expect(jobCard(page)).toContainText("Xong");
+  expect(
+    await page.evaluate(() => document.activeElement === document.body),
+  ).toBe(false);
+  expect(await calls(page, "vaultExport")).toHaveLength(1);
+});
+
+test("P-E56 case 2 a failed cancel in the Studio keeps the job and can be pressed again", async ({
+  page,
+}) => {
+  await startExport(page, [
+    { command: "vaultJobStatus", callNumber: 1, replace: RUNNING },
+    {
+      command: "vaultJobStatus",
+      callNumber: 2,
+      replace: RUNNING,
+      hold: true,
+    },
+    { command: "vaultJobStatus", callNumber: 3, hold: true },
+    { command: "vaultJobCancel", callNumber: 1, code: "db.busy" },
+  ]);
+  await expect.poll(() => heldCount(page)).toBe(1);
+  await jobButton(page, "Hủy").click();
+  const alert = jobCard(page).getByRole("alert");
+  await expect(alert).toContainText("Kho đang bận");
+  await expect(jobCard(page)).toContainText("Đang chạy");
+  await releaseHeld(page);
+  await expect
+    .poll(() => calls(page, "vaultJobStatus").then((l) => l.length))
+    .toBe(3);
+  await expect(alert).toContainText("Kho đang bận");
+  await jobButton(page, "Hủy").click();
+  await expect(alert).toHaveCount(0);
+  await expect
+    .poll(() => calls(page, "vaultJobCancel").then((l) => l.length))
+    .toBe(2);
+  await releaseHeld(page);
+  await expect(jobCard(page)).toContainText("Đã dừng");
+});

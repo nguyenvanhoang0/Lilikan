@@ -74,5 +74,9 @@
     input:checked + span {
       border: var(--border-width) solid currentColor;
     }
+    /* Kể cả khi đang chọn: màu khóa của hệ thống thắng màu chữ thường. */
+    input:disabled + span {
+      color: GrayText;
+    }
   }
 </style>
