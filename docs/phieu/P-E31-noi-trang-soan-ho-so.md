@@ -5,7 +5,7 @@
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 2, 3. TL tách 29/12 theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079): phần viết bài sang [P-E53](P-E53-viet-bai-o-muc-ho-so.md), để phiếu này không phải chờ [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md). Vòng 2 [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089): TL chốt nốt.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1089 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md)
+- **Cần có trước** [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md), [P-K18](P-K18-tom-tat-va-truong-goi-y.md) ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md)
 
 ## Mục lục đọc
 
@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–330 | 1–330 | 1.322 |
 | 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 60–260 | 60–260 | 489 |
 | 3 | `app/src/lib/features/wiki-edit/leave-guard.ts` | dòng 1–32 | 1–32 | 183 |
-| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 108–117 | 108–117 | 374 |
+| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 114–123 | 114–123 | 374 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 125–159 | 125–159 | 1.525 |
 | 6 | `app/src/lib/features/wiki-edit/profile.ts` | dòng 21–49 | 21–49 | 119 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 148–204 | 148–204 | 195 |
@@ -45,6 +45,8 @@ Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», chọn Gi�
 - **Trường vừa thêm mà chưa điền:** kho không nhớ nó thuộc mục nào. Ô trống giữ trong lần mở trang đó, qua cả các lượt đọc lại. «+ Trường» liệt kê trường đã có trong phạm vi, rồi mới tới «Tạo trường mới».
 - **Dời mục:** ⋯ › Lên trên, Xuống dưới (A15 §3).
 - Phần bài viết của mục chỉ hiện chữ «Chưa viết bài ở đây» tới khi có [P-E53](P-E53-viet-bai-o-muc-ho-so.md).
+- **Tóm tắt và trường gợi ý** của [P-K18](P-K18-tom-tat-va-truong-goi-y.md): ô «Tóm tắt» một dòng ở đầu trang, không bắt buộc; menu «+ Trường» xếp gợi ý của đúng mục lên đầu, rồi trường đã có, rồi «Tạo trường mới».
+- **Tên nhóm Tình trạng** theo cùng luật với trang đọc, ca 11 của [P-F15](P-F15-goi-ho-so-khi-dang-viet.md).
 
 ## Miền hỗ trợ
 

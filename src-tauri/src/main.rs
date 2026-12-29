@@ -12,6 +12,7 @@ mod jobs;
 mod journal;
 mod journey;
 mod library;
+mod module_hooks;
 mod publishing;
 mod search;
 mod state;
@@ -132,6 +133,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_profile_find,
         wiki::wiki_profile_rename,
         wiki::wiki_profile_types_set,
+        wiki::wiki_profile_volume_set,
         wiki::wiki_profile_archive,
         wiki::wiki_profile_restore,
         wiki::wiki_alias_add,
@@ -141,7 +143,9 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_timeline_all_list,
         timeline::tl_timeline_create,
         timeline::tl_timeline_list,
+        timeline::tl_chapter_scenes_get,
         timeline::tl_scene_create,
+        timeline::tl_scene_create_from_text,
         timeline::tl_scene_update,
         timeline::tl_scene_move,
         timeline::tl_scene_archive,
@@ -192,6 +196,11 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         publishing::pub_story_progress_get,
         translation::tr_source_set,
         translation::tr_source_list,
+        translation::tr_term_list,
+        translation::tr_term_save,
+        translation::tr_term_status_set,
+        translation::tr_term_remove,
+        translation::tr_term_missing_list,
         library::lib_story_get,
         library::lib_volume_create,
         library::lib_volume_delete,

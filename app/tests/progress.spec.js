@@ -585,8 +585,8 @@ test("nothing overflows at 1.100 px and every target is at least 24 px", async (
   const check = async () => {
     const result = await page.evaluate(() => ({
       overflow:
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth -
+        document.querySelector("[data-scroll-pane]").clientWidth,
       frame: [...document.querySelectorAll("[data-feature-frame]")].some(
         (node) => node.scrollWidth > node.clientWidth,
       ),

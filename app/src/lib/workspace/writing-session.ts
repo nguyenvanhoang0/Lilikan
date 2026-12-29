@@ -1,4 +1,4 @@
-import { sendPendingProgress } from "./pending-progress";
+import { hasPendingSaves, sendPendingSaves } from "./pending-saves";
 // Phiên viết một Doc ở khung chính (phiếu P-B10, 09 "Mở tài liệu và Viết tiếp"): nối vòng tự lưu của P-B05 và
 // ghi điểm Viết tiếp. Đổi Chương, rời trang và đóng cửa sổ đi qua một cổng kết phiên (17 §5.2, bất biến kết phiên):
 //   1. khóa vùng viết, lấy vị trí con trỏ, chốt `session_end` và chờ kết quả; chỉ khi thành công mới rời Doc;
@@ -24,6 +24,7 @@ import type { AppError } from "../types/gen/AppError";
 import type { CfgActivityMarkReq } from "../types/gen/CfgActivityMarkReq";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { EdDocOpenRes } from "../types/gen/EdDocOpenRes";
+import type { EdResumeGetRes } from "../types/gen/EdResumeGetRes";
 import type { EdResumeSetReq } from "../types/gen/EdResumeSetReq";
 import type { OpId } from "../types/gen/OpId";
 import { PARAMS } from "../types/gen/params";
@@ -81,6 +82,14 @@ let windowClosing = false;
 let closeGeneration = 0;
 // Phiên đang hiện hộp hỏi bỏ phần chưa lưu; khác `null` là hộp xác nhận đóng đang mở.
 let discardAskedBy: WritingSession | null = null;
+// Hộp hỏi chung của các màn khác đang mở (P-E60); `dropSession` là tác giả đã chọn bỏ ở hộp của Soạn thảo trước đó.
+let screensAsked: { readonly dropSession: boolean } | null = null;
+// Tác giả đã chọn bỏ phần của các màn khác trong lượt đóng này: không hỏi lại chúng.
+let screensDropped = false;
+// Mở hộp hỏi chung, hoặc đưa focus về hộp khi nó đang mở.
+let askAboutScreens: (() => void) | null = null;
+// Khung đang giữ quyền viết tiếp sau khi thao tác đóng bị hủy.
+let resumeFrame: (() => void) | null = null;
 // Gửi dấu lần lượt cho cả cửa sổ, qua các lần đổi Doc: chuỗi gửi lại của một lô xong trước khi lô kế đi
 // (MHT-06; duyệt #93 C3). Không bao giờ bị từ chối.
 let markChain: Promise<void> = Promise.resolve();
@@ -111,36 +120,88 @@ export function hasActiveSession(): boolean {
   return activeSession !== null;
 }
 
-// Tác giả chọn Tiếp tục viết ở hộp xác nhận đóng: hủy thao tác đóng, mở lại điều hướng và vùng viết.
+// Vỏ app giữ hộp hỏi chung của mọi màn ngoài Soạn thảo.
+export function onScreensAsked(ask: () => void): () => void {
+  askAboutScreens = ask;
+  return () => {
+    if (askAboutScreens === ask) askAboutScreens = null;
+  };
+}
+
+// Soạn thảo mở lại khung đang sửa khi cửa sổ ở lại, dù tác giả chọn ở hộp nào.
+export function onCloseCancelled(resume: () => void): () => void {
+  resumeFrame = resume;
+  return () => {
+    if (resumeFrame === resume) resumeFrame = null;
+  };
+}
+
+// Cửa sổ ở lại (Tiếp tục viết, Ở lại, hoặc màn khác chưa lưu xong): hủy thao tác đóng, mở lại điều hướng và vùng viết.
 export function cancelWindowClose(): void {
   cancelClose();
   activeSession?.resumeWriting();
+  resumeFrame?.();
 }
 
 // Hủy thao tác đóng: mọi yêu cầu đóng đang chờ mất hiệu lực, cửa sổ mở lại điều hướng.
 function cancelClose(): void {
   closeGeneration += 1;
   discardAskedBy = null;
+  screensAsked = null;
+  screensDropped = false;
   windowClosing = false;
+}
+
+// Mọi bước của một lượt đóng dùng chung Promise này, để yêu cầu chồng lên không gọi các màn thêm lần nữa.
+function runClose(run: () => Promise<boolean>): Promise<boolean> {
+  closing ??= run().finally(() => {
+    closing = null;
+  });
+  return closing;
 }
 
 // Yêu cầu đóng cửa sổ: qua cổng kết phiên rồi chốt mẫu SD-02 đang chờ. `true` là được hủy cửa sổ. Lần đóng
 // trước đã bị hủy vì lưu lỗi và phần đang sửa vẫn chưa lưu được thì hỏi tác giả thay vì chốt lại. Hộp hỏi đang
 // mở thì không bắt đầu lượt chờ mới, chỉ đưa focus về hộp (P-B13, bất biến 3).
 export function requestWindowClose(): Promise<boolean> {
+  if (screensAsked !== null) {
+    askAboutScreens?.();
+    return Promise.resolve(false);
+  }
   if (discardAskedBy !== null) {
     discardAskedBy.askToDiscard();
     return Promise.resolve(false);
   }
-  closing ??= closeWindow().finally(() => {
-    closing = null;
-  });
-  return closing;
+  return runClose(closeWindow);
 }
 
+// Thứ tự khi đóng (P-E60, bất biến 4): các màn đã đăng ký, hỏi nếu cần, rồi mới khép hoặc bỏ phiên viết.
 async function closeWindow(): Promise<boolean> {
   const generation = closeGeneration;
   windowClosing = true;
+  if (hasPendingSaves() && !(await settleScreens(generation, false)))
+    return false;
+  return endAndMeasure(generation);
+}
+
+// Chờ các màn đã đăng ký. `false`: cửa sổ ở lại, hoặc hộp hỏi chung vừa mở; phiên viết chưa bị chạm.
+async function settleScreens(
+  generation: number,
+  dropSession: boolean,
+): Promise<boolean> {
+  const outcome = await sendPendingSaves(true);
+  if (generation !== closeGeneration) return false;
+  if (outcome === "done") return true;
+  if (outcome === "ask" && askAboutScreens !== null) {
+    screensAsked = { dropSession };
+    askAboutScreens();
+    return false;
+  }
+  cancelWindowClose();
+  return false;
+}
+
+async function endAndMeasure(generation: number): Promise<boolean> {
   const session = activeSession;
   if (session !== null && closeRefusedBy === session && session.hasUnsaved) {
     // Vẫn đang đóng cho tới khi tác giả chọn: bỏ phần chưa lưu (hủy cửa sổ) hoặc Tiếp tục viết.
@@ -154,34 +215,47 @@ async function closeWindow(): Promise<boolean> {
     cancelClose();
     return false;
   }
-  const [sent] = await Promise.all([
-    sendPendingProgress(true),
-    sendPendingMeasures(),
-    sendPendingMarks(),
-  ]);
-  if (!sent) {
-    cancelClose();
-    return false;
-  }
+  return measure(generation);
+}
+
+function dropAndMeasure(generation: number): Promise<boolean> {
+  activeSession?.dispose();
+  return measure(generation);
+}
+
+async function measure(generation: number): Promise<boolean> {
+  await Promise.all([sendPendingMeasures(), sendPendingMarks()]);
   // Giữ trạng thái đang đóng: cửa sổ sắp bị hủy, trừ khi thao tác đóng đã bị hủy trong lúc chờ (P-B13).
   return generation === closeGeneration;
 }
 
-// Tác giả chọn bỏ phần chưa lưu ở hộp xác nhận đóng: bỏ phiên, chốt mẫu SD-02 đang chờ. `true` là được hủy cửa
-// sổ; kiểm lại thế hệ ngay trước khi hủy như mọi yêu cầu đóng (P-B13, bất biến 2).
-export async function discardAndClose(): Promise<boolean> {
+// Tác giả chọn bỏ phần chưa lưu ở hộp xác nhận đóng của Soạn thảo: chờ các màn khác, bỏ phiên, chốt mẫu SD-02 đang
+// chờ. `true` là được hủy cửa sổ; kiểm lại thế hệ ngay trước khi hủy như mọi yêu cầu đóng (P-B13, bất biến 2).
+export function discardAndClose(): Promise<boolean> {
   const generation = closeGeneration;
-  activeSession?.dispose();
-  const [sent] = await Promise.all([
-    sendPendingProgress(true),
-    sendPendingMeasures(),
-    sendPendingMarks(),
-  ]);
-  if (!sent) {
-    cancelClose();
-    return false;
-  }
-  return generation === closeGeneration;
+  discardAskedBy = null;
+  return runClose(async () => {
+    if (
+      hasPendingSaves() &&
+      !screensDropped &&
+      !(await settleScreens(generation, true))
+    )
+      return false;
+    return dropAndMeasure(generation);
+  });
+}
+
+// Tác giả chọn bỏ ở hộp hỏi chung: không hỏi lại các màn khác trong lượt này, vẫn kết phiên viết. Phiên lưu lỗi thì
+// ở lại theo luật của Soạn thảo.
+export function discardScreensAndClose(): Promise<boolean> {
+  const asked = screensAsked;
+  if (asked === null) return Promise.resolve(false);
+  const generation = closeGeneration;
+  screensAsked = null;
+  screensDropped = true;
+  return runClose(() =>
+    asked.dropSession ? dropAndMeasure(generation) : endAndMeasure(generation),
+  );
 }
 
 // Mở phiên viết và đặt nó làm phiên đang mở của cửa sổ. Nơi dùng không mở phiên khi cửa sổ đang đóng.
@@ -242,6 +316,11 @@ export class WritingSession {
   // Lưu ngay phần đang sửa mà không đóng phiên (P-B51); lỗi lưu sẽ ném AppError và giữ phiên mở.
   flush(): Promise<string> {
     return this.#autosave.flush("manual");
+  }
+
+  // Lưu lại sau khi vòng lưu đã dừng vì lỗi; lỗi nữa thì ném AppError, chữ vẫn giữ.
+  retry(): Promise<string> {
+    return this.#autosave.retry();
   }
 
   change(content: JsonValue, marks: readonly EditMark[] = []): void {
@@ -422,6 +501,11 @@ export interface StartupResume {
   readonly relocated: boolean;
   // Điểm đã lưu mất hiệu lực và lõi trả đích dự phòng (09: Viết tiếp ở cấp không gian).
   readonly fallback: boolean;
+  // Để nơi mở tới nói vì sao không về đúng chỗ (dải báo, phiếu P-E26).
+  readonly outcome: Pick<
+    EdResumeGetRes,
+    "point_source" | "fallback" | "reason" | "lost_version_id"
+  >;
   readonly measure: ResumeMeasure;
 }
 
@@ -429,8 +513,9 @@ export interface StartupResume {
 // thì báo lượt mở lỗi và trả lỗi để nơi gọi hiện kèm thử lại (17 §5.2, bất biến 5).
 export async function findStartupResume(
   commands: Pick<WritingCommands, "edResumeGet" | "cfgDiagMark">,
+  entry: "automatic" | "manual" = "automatic",
 ): Promise<StartupResume | null> {
-  const measure = new ResumeMeasure(commands, "automatic");
+  const measure = new ResumeMeasure(commands, entry);
   try {
     const res = await commands.edResumeGet({
       workspace_key: WORKSPACE_KEY,
@@ -446,6 +531,12 @@ export async function findStartupResume(
       relocated: res.resume_relocated,
       // Doc lấy từ khung chính khi không gian thiếu điểm là lượt dự phòng của SD-02 (P-B12).
       fallback: res.point_source === "main_pane",
+      outcome: {
+        point_source: res.point_source,
+        fallback: res.fallback,
+        reason: res.reason,
+        lost_version_id: res.lost_version_id,
+      },
       measure,
     };
   } catch (error) {

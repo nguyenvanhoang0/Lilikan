@@ -1,4 +1,4 @@
-// Bảng tính sẵn khớp lượt của bản mẫu, và quy tắc xếp cột (phiếu P-E21).
+// Bảng tính sẵn khớp lượt của bản mẫu, và quy tắc xếp cột (phiếu P-E21); bảng điểm kết thúc (phiếu P-E50).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -9,6 +9,7 @@ import {
   questionKey,
 } from "./propositions.ts";
 import {
+  CLOSING_PROPOSITIONS,
   POT,
   POT_EVIDENCE,
   POT_PRETEND,
@@ -16,7 +17,7 @@ import {
   SCENES,
   workspaceStory,
 } from "./sample-story.ts";
-import { storedTable } from "./sample-tables.ts";
+import { storedClosing, storedTable } from "./sample-tables.ts";
 
 const workspace = workspaceStory(
   JSON.parse(
@@ -31,6 +32,7 @@ test("every sample proposition has a table for exactly its turns", () => {
   for (const { proposition_id, turns, participants } of [
     ...workspace.propositions,
     ...PROPOSITIONS,
+    ...CLOSING_PROPOSITIONS,
   ]) {
     const table = storedTable(proposition_id, "base");
     assert.ok(table, proposition_id);
@@ -102,4 +104,51 @@ test("questions compare like the core does", () => {
   assert.equal(questionKey("Ai làm vỡ chậu cây".normalize("NFD")), key);
   assert.notEqual(questionKey("Ai lam vo chau cay"), key);
   assert.equal(questionKey(" ?! "), "");
+});
+
+test("closing results cover every place and agree with the turns", () => {
+  const order = (id) => SCENES.findIndex(({ scene_id }) => scene_id === id);
+  const chapterEnd = (no) =>
+    SCENES.findLastIndex(({ chapter_no }) => chapter_no === no);
+  const pot = PROPOSITIONS.find(({ proposition_id }) => proposition_id === POT);
+  const seen = new Set();
+  for (const item of [pot, ...CLOSING_PROPOSITIONS]) {
+    const start = order(item.start_scene_id);
+    const places = [
+      ...SCENES.slice(start).map(({ chapter_no, scene_id }) => ({
+        chapter_no,
+        scene_id,
+      })),
+      ...[20, 21, 22]
+        .filter((no) => chapterEnd(no) >= start)
+        .map((chapter_no) => ({ chapter_no, scene_id: null })),
+    ];
+    for (const place of places) {
+      const limit = place.scene_id
+        ? order(place.scene_id)
+        : chapterEnd(place.chapter_no);
+      for (const count_reader of [true, false]) {
+        for (const count_lucky of [true, false]) {
+          const row = storedClosing(item.proposition_id, "base", place, {
+            count_reader,
+            count_lucky,
+          });
+          assert.ok(row, `${item.proposition_id} ${JSON.stringify(place)}`);
+          assert.deepEqual(
+            row.ignored_turns,
+            item.turns
+              .filter(({ scene_id }) => order(scene_id) > limit)
+              .map(({ turn_id }) => turn_id),
+          );
+          seen.add(row.suggestion.close ?? "open");
+          if (!count_reader && row.suggestion.open) {
+            assert.ok(
+              row.suggestion.open.every(({ subject }) => subject !== "reader"),
+            );
+          }
+        }
+      }
+    }
+  }
+  assert.deepEqual([...seen].sort(), ["open", "partial", "resolved"]);
 });

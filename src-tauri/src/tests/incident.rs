@@ -8,7 +8,7 @@ use std::{
     fs,
     io::{self, BufRead, BufReader, Write},
     process::{Child, Command, Stdio},
-    sync::{Arc, OnceLock},
+    sync::{Arc, Mutex, OnceLock},
     thread,
     time::Duration,
 };
@@ -18,17 +18,43 @@ use tauri::Emitter;
 use super::*;
 use crate::window_recovery::{self, CloseCheckpoint, WindowRecovery, webview::Action};
 
+#[path = "reopen/wait.rs"]
+pub(super) mod desktop_wait;
+
+#[cfg(windows)]
+use super::reopen::clock as desktop_clock;
+use desktop_wait::{
+    LATE_OBSERVATION, LIMIT, Reading, Signal, WINDOWS_WEBVIEW_STARTUP_LIMIT, wait_until,
+};
+
 const DATA_DIR: &str = "LILIKAN_TEST_B16_DATA";
 const READY: &str = "b16.ready";
 const CLOSE_ARMED: &str = "b16.close-armed";
+const FIXTURE_ENTERED: &str = "b16.fixture-entered";
+const HARNESS_STARTED: &str = "b16.harness-started";
+const VAULT_OPENED: &str = "b16.vault-opened";
+const RUN_RECORDED: &str = "b16.run-recorded";
+const HOLD_SETUP: &str = "b52-hold-setup";
+#[cfg(windows)]
+const WEBVIEW_REQUESTED: &str = "b16.webview-requested";
+#[cfg(windows)]
+const WEBVIEW_BUILT: &str = "b16.webview-built";
+#[cfg(windows)]
+const WEBVIEW_FAILED: &str = "b16.webview-failed";
+#[cfg(windows)]
+const WEBVIEW_LOADED: &str = "b16.webview-loaded";
 const ARM_OBSERVED: &str = "b16.arm-observed";
 const MODE: &str = "LILIKAN_TEST_B16_MODE";
 const RETURN_AT_US: &str = "LILIKAN_TEST_B35_RETURN_AT_US";
+const HOLD_CONFIRMED: &str = "LILIKAN_TEST_B52_HOLD_CONFIRMED";
+const WRITER_TRACE: &str = "LILIKAN_B52_WRITER_TRACE";
+const WRITER_HOLD_ENTERED: &str = "b52_writer_hold_entered";
 const HIDE_CALLED: &str = "b16.hide-called";
 const QUEUE_PAUSED: &str = "b16.queue-paused";
 const CLOSE_TIMINGS: &str = "b16.close-timings ";
 const EXIT_CHECKPOINT: &str = "b35.exit-checkpoint ";
-const RECORDER_TAKEN: &str = "b16.recorder-taken";
+const RECORDER_CONFIRMED: &str = "recorder_confirmed";
+const RECORDER_WAIT_WITNESSED: &str = "b52_recorder_wait_witnessed";
 const LATE_SLOT_MS: u64 = 250;
 #[cfg(windows)]
 const MAIN_BUSY_DURATION: Duration = Duration::from_secs(1);
@@ -136,7 +162,9 @@ impl RecorderControl {
             20
         };
         sleep_until(*self.hide_called_at.wait() + Duration::from_millis(release_ms));
-        self.queue_released_at.set(Instant::now()).unwrap();
+        let released_at = Instant::now();
+        self.queue_released_at.set(released_at).unwrap();
+        self.trace_writer("b52_writer_woke", released_at);
     }
 
     fn pause_before_commit(&self) {
@@ -147,6 +175,7 @@ impl RecorderControl {
         assert!(!self.queue_starts_full() || self.queue_released_at.get().is_some());
         let pending_at = Instant::now();
         self.commit_pending_at.set(pending_at).unwrap();
+        self.trace_writer(WRITER_HOLD_ENTERED, pending_at);
         if matches!(
             self.mode.as_str(),
             "late-receipt" | "close-timeout" | "close-busy"
@@ -167,6 +196,18 @@ impl RecorderControl {
                 .max(pending_at + Duration::from_millis(5)),
         );
         self.commit_released_at.set(Instant::now()).unwrap();
+    }
+
+    /// Mốc của luồng ghi ở `release-slot`, chỉ khi ca xin theo dõi. Luồng ghi bị giữ tới
+    /// sau lúc ẩn nên mọi mốc đều có gốc thời gian.
+    fn trace_writer(&self, name: &str, at: Instant) {
+        if self.mode == RELEASE_SLOT.0
+            && [HOLD_CONFIRMED, WRITER_TRACE]
+                .iter()
+                .any(|key| std::env::var_os(key).is_some())
+        {
+            self.write_exit_checkpoint(name, at);
+        }
     }
 
     fn write_close_timings(&self, returned_at: Instant, recorder_taken: bool) {
@@ -199,8 +240,15 @@ impl RecorderControl {
 #[test]
 #[ignore = "entry point for the subprocess testing a native close request"]
 fn b16_window_child() {
+    #[cfg(windows)]
+    super::reopen::job::await_enrollment();
     let directory = PathBuf::from(std::env::var_os(DATA_DIR).unwrap());
     let mode = std::env::var(MODE).unwrap();
+    publish_close_marker(&directory.join(FIXTURE_ENTERED));
+    if mode == "b52-exit-101" {
+        writeln!(io::stderr().lock(), "injected startup exit").unwrap();
+        std::process::exit(101);
+    }
     if mode == "backfill" {
         Recorder::start(
             &directory,
@@ -240,6 +288,8 @@ fn b16_window_child() {
         } else {
             NonZeroUsize::new(8).unwrap()
         };
+        // Ở `release-slot`, lô đầu là mẫu chiếm chỗ, lô sau là kết cục.
+        let mut batch = "sample";
         Recorder::start_with_checkpoints(
             &directory,
             Instant::now(),
@@ -259,7 +309,16 @@ fn b16_window_child() {
                     // Sau lô kết cục, bộ ghi đã thử gửi xác nhận nếu commit thành công.
                     if control.commit_pending_at.get().is_some() {
                         control.outcome_batch_returned_at.get_or_init(Instant::now);
+                    } else if batch == "sample" {
+                        control.trace_writer("b52_sample_written", Instant::now());
+                        batch = "outcome";
                     }
+                }
+                RecorderCheckpoint::BatchReceived => {
+                    control.trace_writer(&format!("b52_{batch}_received"), Instant::now());
+                }
+                RecorderCheckpoint::BeforeBegin => {
+                    control.trace_writer(&format!("b52_{batch}_begin"), Instant::now());
                 }
             },
         )
@@ -274,7 +333,14 @@ fn b16_window_child() {
         return run_busy_native_close(state, &control);
     }
     let harness = Harness::start(state);
+    publish_close_marker(&directory.join(HARNESS_STARTED));
     assert_eq!(harness.open_vault()["status"], "opened");
+    publish_close_marker(&directory.join(VAULT_OPENED));
+    if mode == HOLD_SETUP {
+        loop {
+            thread::park();
+        }
+    }
     wait_for(|| {
         rusqlite::Connection::open_with_flags(
             directory.join("diagnostics.sqlite3"),
@@ -287,6 +353,7 @@ fn b16_window_child() {
         })
         .is_ok_and(|runs| runs == 1)
     });
+    publish_close_marker(&directory.join(RUN_RECORDED));
     if mode == "late-receipt" {
         // Mẫu lặp vẫn chiếm chỗ trong hàng đợi thật. Ghi lần đầu trước hạn
         // đóng để khi mở chỗ chỉ giao dịch kết cục cần ghi dữ liệu mới.
@@ -361,12 +428,23 @@ fn observe_close<R: tauri::Runtime>(
                 CloseCheckpoint::HideCalled => {}
                 CloseCheckpoint::RecorderConfirmed => {
                     if let Some(return_at) = control.return_at {
-                        control.write_exit_checkpoint("recorder_confirmed", now);
+                        control.write_exit_checkpoint(RECORDER_CONFIRMED, now);
                         let target = *control.hide_called_at.get().unwrap() + return_at;
                         // Giữ đúng chỗ adapter sắp trả, sau khi bộ ghi đã xác nhận commit.
                         sleep_until(target - Duration::from_millis(16));
                         while Instant::now() < target {
                             std::hint::spin_loop();
+                        }
+                        if let Some(path) = std::env::var_os(HOLD_CONFIRMED) {
+                            control
+                                .write_exit_checkpoint("b52_adapter_hold_entered", Instant::now());
+                            let held_at =
+                                control.hide_called_at.get().unwrap().elapsed().as_micros();
+                            fs::write(path, held_at.to_string()).unwrap();
+                            control.write_exit_checkpoint("b52_hold_ack_written", Instant::now());
+                            loop {
+                                thread::park();
+                            }
                         }
                     }
                     return;
@@ -404,16 +482,14 @@ fn observe_close<R: tauri::Runtime>(
             }
             if control.mode == "saturated" {
                 let app = app.clone();
-                let directory = control.directory.clone();
+                let control = Arc::clone(&control);
                 thread::spawn(move || {
                     // Ca 13: cả báo nhận và kết quả đến khi luồng đóng đang chờ chỗ.
                     let cutoff = now + probe_budget;
-                    let mut polls = 0;
                     let entered = loop {
                         if Instant::now() >= cutoff {
                             break false;
                         }
-                        polls += 1;
                         if app.state::<AppState>().lock_recorder().unwrap().is_none() {
                             break true;
                         }
@@ -422,17 +498,19 @@ fn observe_close<R: tauri::Runtime>(
                                 .min(cutoff.saturating_duration_since(Instant::now())),
                         );
                     };
-                    let probe_ms = now.elapsed().as_millis();
+                    let witnessed_at = Instant::now();
                     if entered {
                         app.emit("lilikan://close-acknowledged", 1_u32).unwrap();
                         app.emit("lilikan://close-finished", json!({"id":1,"discard":false}))
                             .unwrap();
                     }
-                    fs::write(
-                        directory.join(RECORDER_TAKEN),
-                        format!("entered={entered} after_hide_ms={probe_ms} polls={polls}"),
-                    )
-                    .unwrap();
+                    // Báo qua pipe: ghi tệp có thể chưa xong nội dung khi con thoát ở hạn 500 ms.
+                    let name = if entered {
+                        RECORDER_WAIT_WITNESSED
+                    } else {
+                        "b52_recorder_wait_missed"
+                    };
+                    control.write_exit_checkpoint(name, witnessed_at);
                 });
             }
         })
@@ -441,7 +519,7 @@ fn observe_close<R: tauri::Runtime>(
 fn arm_close<R: tauri::Runtime>(app: &tauri::App<R>, control: &Arc<RecorderControl>) {
     app.manage(observe_close(app.handle().clone(), Arc::clone(control)));
     window_recovery::listen(app.handle());
-    fs::write(control.directory.join(READY), "ready").unwrap();
+    publish_close_marker(&control.directory.join(READY));
     wait_for(|| control.directory.join(CLOSE_ARMED).is_file());
     control.armed_at.set(Instant::now()).unwrap();
     writeln!(io::stdout().lock(), "{ARM_OBSERVED}").unwrap();
@@ -459,14 +537,30 @@ fn run_busy_native_close(state: AppState, control: &Arc<RecorderControl>) {
     let result = crate::vault::open_vault(&state, open_request(None)).unwrap();
     assert!(matches!(result, crate::vault::VaultOpenRes::Opened { .. }));
     assert!(app.manage(state));
+    let loaded = control.directory.join(WEBVIEW_LOADED);
+    publish_close_marker(&control.directory.join(WEBVIEW_REQUESTED));
     let window = tauri::WebviewWindowBuilder::new(
         &app,
         "main",
         tauri::WebviewUrl::External("about:blank".parse().unwrap()),
     )
     .data_directory(control.directory.join("webview"))
+    .on_page_load(move |_, payload| {
+        if payload.event() == tauri::webview::PageLoadEvent::Finished {
+            publish_close_marker(&loaded);
+        }
+    })
     .build()
-    .unwrap();
+    .unwrap_or_else(|error| {
+        writeln!(
+            io::stderr().lock(),
+            "close-busy WebView creation failed: {error:#}"
+        )
+        .unwrap();
+        publish_close_marker(&control.directory.join(WEBVIEW_FAILED));
+        panic!("close-busy WebView creation failed");
+    });
+    publish_close_marker(&control.directory.join(WEBVIEW_BUILT));
     arm_close(&app, control);
     app.run_return(move |app, event| {
         if matches!(event, tauri::RunEvent::Ready) {
@@ -485,13 +579,197 @@ impl Drop for TestChild {
     }
 }
 
-fn wait_for(mut condition: impl FnMut() -> bool) {
-    let deadline = Instant::now() + Duration::from_secs(15);
+fn wait_for(condition: impl FnMut() -> bool) {
+    assert!(poll_until(condition), "native close test timed out");
+}
+
+fn poll_until(mut condition: impl FnMut() -> bool) -> bool {
+    let deadline = Instant::now() + desktop_wait::LIMIT;
     while !condition() {
-        assert!(Instant::now() < deadline, "native close test timed out");
-        thread::sleep(Duration::from_millis(10));
+        if Instant::now() >= deadline {
+            return false;
+        }
+        thread::sleep(desktop_wait::TICK);
+    }
+    true
+}
+
+fn wait_for_ready(
+    mode: &str,
+    sample: &str,
+    window: std::ops::Range<Duration>,
+    now: impl Fn() -> Duration,
+    mut pause: impl FnMut(Duration),
+    mut written: impl FnMut() -> Option<Duration>,
+    mut inspect: impl FnMut() -> Reading,
+) -> Result<(), String> {
+    let start = window.start;
+    let relative = |at: Duration| at.saturating_sub(start);
+    let outcome = wait_until(
+        start,
+        window.end,
+        &now,
+        &mut pause,
+        || written().map_or(Signal::Unwritten, |at| Signal::Written(relative(at))),
+        || vec![inspect()],
+    )
+    .map_err(|mut failure| {
+        let observation = LATE_OBSERVATION;
+        #[cfg(windows)]
+        let observation = if mode == CLOSE_BUSY.0 && desktop_wait::measure_startup() {
+            desktop_wait::RUNNER_LATE_OBSERVATION
+        } else {
+            observation
+        };
+        failure.observe_late(
+            || relative(now()),
+            &mut pause,
+            || written().map(relative),
+            observation,
+        );
+        failure
+    });
+    #[cfg(windows)]
+    if desktop_wait::measure_startup() {
+        desktop_wait::trace_startup(
+            mode,
+            READY,
+            window.end.saturating_sub(start),
+            outcome.as_ref().err().map(Box::as_ref),
+            &inspect(),
+        );
+    }
+    outcome.map_err(|failure| format!("{mode} {sample} waiting for READY: {failure}"))
+}
+
+#[cfg(windows)]
+fn close_clock() -> Duration {
+    desktop_clock::now()
+}
+
+#[cfg(not(windows))]
+fn close_clock() -> Duration {
+    static START: OnceLock<Instant> = OnceLock::new();
+    START.get_or_init(Instant::now).elapsed()
+}
+
+fn close_reading(mode: &str, start: Duration, elapsed: Duration) -> Reading {
+    Reading {
+        role: mode.into(),
+        elapsed,
+        started_at: start,
+        prepared: None,
+        prepared_seen: None,
+        ready: None,
+        ready_signal: None,
+        ready_signal_seen: None,
+        prepares: true,
+        job: None,
+        startup: Default::default(),
+        exit: None,
+        stderr: None,
     }
 }
+
+fn publish_close_marker(path: &Path) {
+    #[cfg(windows)]
+    desktop_clock::publish(path);
+    #[cfg(not(windows))]
+    fs::write(path, []).unwrap();
+}
+
+fn read_close_marker(path: &Path) -> Option<Duration> {
+    #[cfg(windows)]
+    return desktop_clock::read(path);
+    #[cfg(not(windows))]
+    path.is_file().then(close_clock)
+}
+
+/// Mốc của đoạn từ vào fixture tới `READY`, µs từ lúc sinh con.
+fn setup_stages(directory: &Path, launched: Duration) -> String {
+    [HARNESS_STARTED, VAULT_OPENED, RUN_RECORDED, QUEUE_PAUSED]
+        .map(|name| {
+            let path = directory.join(name);
+            // Mốc hàng đợi chỉ là tệp rỗng, không mang giờ.
+            let at = read_close_marker(&path).map(|at| at.saturating_sub(launched).as_micros());
+            format!("{name}={:?} exists={}", at, path.is_file())
+        })
+        .join(", ")
+}
+
+/// Lấy ngăn xếp của con còn sống khi quá hạn `READY`, trước khi `TestChild` dọn nó.
+#[cfg(windows)]
+fn capture_late_child(child: &mut Child, launched: Duration) {
+    use super::reopen::stack;
+    if let Some(debugger) = std::env::var_os(stack::DEBUGGER)
+        && child.try_wait().unwrap().is_none()
+    {
+        stack::begin(debugger, child.id(), launched).join().unwrap();
+    }
+}
+
+struct StartupMarkers {
+    ready: PathBuf,
+    entered: PathBuf,
+    stderr: PathBuf,
+    #[cfg(windows)]
+    webview: [PathBuf; 4],
+}
+
+impl StartupMarkers {
+    fn new(directory: &Path) -> Self {
+        Self {
+            ready: directory.join(READY),
+            entered: directory.join(FIXTURE_ENTERED),
+            stderr: directory.join("stderr"),
+            #[cfg(windows)]
+            webview: [
+                WEBVIEW_REQUESTED,
+                WEBVIEW_BUILT,
+                WEBVIEW_FAILED,
+                WEBVIEW_LOADED,
+            ]
+            .map(|marker| directory.join(marker)),
+        }
+    }
+
+    fn snapshot(&self, child: &mut Child, progress: &mut Reading) -> Reading {
+        let launched = progress.started_at;
+        let relative = |at: Duration| at.saturating_sub(launched);
+        let mark = |path: &Path| read_close_marker(path).map(relative);
+        progress.startup.fixture_entered = progress
+            .startup
+            .fixture_entered
+            .or_else(|| mark(&self.entered));
+        #[cfg(windows)]
+        {
+            let [requested, built, failed, loaded] = &self.webview;
+            progress.startup.webview_requested = mark(requested);
+            progress.startup.webview_built = mark(built);
+            progress.startup.webview_failed = mark(failed);
+            progress.startup.webview_loaded = mark(loaded);
+        }
+        let written = mark(&self.ready);
+        let status = child.try_wait().unwrap();
+        let age = relative(close_clock());
+        if progress.prepared.is_none() {
+            progress.prepared = written;
+            progress.prepared_seen = written.map(|_| age);
+            progress.ready = written;
+        }
+        progress.elapsed = age;
+        progress.exit = status.map(|status| (age, status.code(), false));
+        progress.stderr = status.map(|_| self.stderr.clone());
+        progress.clone()
+    }
+}
+
+#[cfg(windows)]
+#[path = "incident_warmup.rs"]
+mod warmup;
+
+#[path = "incident_startup_test.rs"]
+mod startup_test;
 
 fn window_child_command(directory: &Path, mode: &str) -> Command {
     let mut command = Command::new(std::env::current_exe().unwrap());
@@ -517,6 +795,11 @@ const LATE_RECEIPT: ExitCase = ("late-receipt", "unknown", None);
 const SAMPLE_COUNT: &str = "LILIKAN_TEST_B33_SAMPLES";
 const DEFAULT_CLOSE_SAMPLES: usize = 3;
 const MAX_SAMPLE_REPLACEMENTS: usize = 3;
+const MEASURED_READY_LIMIT: Duration = if cfg!(windows) {
+    WINDOWS_WEBVIEW_STARTUP_LIMIT
+} else {
+    LIMIT
+};
 
 #[test]
 fn b16_native_close_exits_releases_the_vault_and_reports_forced_close() {
@@ -725,7 +1008,7 @@ fn b33_native_close_latency() {
         {
             let mut attempt_group = ExitSample::default();
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                exercise_exit(case, &mut attempt_group)
+                exercise_exit(case, sample, &mut attempt_group, MEASURED_READY_LIMIT)
             }));
             observed.push(attempt_group);
             match result {
@@ -779,9 +1062,9 @@ fn b33_native_close_latency() {
 fn b35_release_slot_exits_on_the_confirmed_receipt() {
     // Nghiệm thu P-B35, ca 4–5: hồi quy, đo lượt adapter trả ở hai mốc trước hạn.
     let mut pairs = Vec::new();
-    for _ in 0..3 {
-        let later = sample_release_slot_at(499);
-        let earlier = sample_release_slot_at(480);
+    for pair in 1..=3 {
+        let later = sample_release_slot_at(499, pair);
+        let earlier = sample_release_slot_at(480, pair);
         let (early_exit, late_exit) = earlier.before_exit_us.zip(later.before_exit_us).unwrap();
         assert!(
             early_exit < late_exit && early_exit < outcome_timeout().as_micros(),
@@ -801,12 +1084,13 @@ fn b35_release_slot_exits_on_the_confirmed_receipt() {
 }
 
 #[cfg(windows)]
-fn sample_release_slot_at(target_ms: u64) -> ExitTiming {
+fn sample_release_slot_at(target_ms: u64, pair: usize) -> ExitTiming {
     let mut attempts = Vec::new();
     for index in 1..=3 {
         let mut sample = ExitSample::default();
         let target = Duration::from_micros(target_ms * 1_000 + 100);
-        let outcome = sample.measure(|| try_exercise_exit_with_return(RELEASE_SLOT, Some(target)));
+        let probe = ExitProbe::release_slot(pair, index, target, None);
+        let outcome = sample.measure(|| try_exercise_exit_with_return(RELEASE_SLOT, &probe));
         sample.report_retries(&mut io::stderr().lock(), RELEASE_SLOT.0, index);
         if let Some(timing) = sample.attempts.pop().unwrap().timing
             && let Some(confirmed_us) = timing.recorder_confirmed_us
@@ -946,7 +1230,7 @@ fn b33_receipt_coverage_requires_durable_release_slot_receipt() {
     }
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum ReceiptOutcome {
     Confirmed,
     TimedOut,
@@ -1169,6 +1453,8 @@ fn simulated_exit(elapsed_ms: u128) -> (ExitAttempt, Result<bool, String>) {
             timing: Some(timing),
             detail: exit_detail(&format!("close: exit_after_hide_ms={elapsed_ms}"), stages),
             child_running: false,
+            checkpoints: Default::default(),
+            receipt: None,
         },
         Ok(true),
     )
@@ -1362,7 +1648,9 @@ fn b35_hard_limit_while_waiting_for_the_child_is_reported_in_the_sample() {
             sample.measure(|| match before_limit.next() {
                 Some(elapsed) => simulated_exit(elapsed),
                 None => {
-                    let waited = wait_for_child_exit(|| false, || Some(hidden_at)).unwrap();
+                    let waited = wait_for_child_exit(|| false, || Some(hidden_at))
+                        .unwrap()
+                        .unwrap();
                     hard_limit_attempt("close: child still running".into(), waited)
                 }
             })
@@ -1442,6 +1730,10 @@ struct ExitAttempt {
     detail: String,
     /// Con còn sống ở trần cứng: `elapsed_ms` chỉ là cận dưới, báo dạng `≥`.
     child_running: bool,
+    /// Mốc con đã báo, µs từ lúc ẩn.
+    checkpoints: serde_json::Map<String, Value>,
+    /// Kết quả phép thử xác nhận ghi; `None` khi ca dừng trước phép thử này.
+    receipt: Option<ReceiptOutcome>,
 }
 
 #[derive(Default)]
@@ -1549,22 +1841,33 @@ impl ExitSample {
 
 fn exercise_single_exit(case: ExitCase, index: usize) -> bool {
     let mut sample = ExitSample::default();
-    let covered = exercise_exit(case, &mut sample);
+    let covered = exercise_exit(case, index, &mut sample, LIMIT);
     sample.report_retries(&mut io::stderr().lock(), case.0, index);
     covered
 }
 
-fn exercise_exit(case: ExitCase, sample: &mut ExitSample) -> bool {
-    require_sample_evidence(|| sample.measure(|| try_exercise_exit_with_return(case, None)))
+fn exercise_exit(
+    case: ExitCase,
+    index: usize,
+    sample: &mut ExitSample,
+    ready_limit: Duration,
+) -> bool {
+    let probe = ExitProbe {
+        run: format!("sample={index}"),
+        return_at: None,
+        hold_after_confirmation: None,
+        ready_limit,
+    };
+    require_sample_evidence(|| sample.measure(|| try_exercise_exit_with_return(case, &probe)))
 }
 
 /// Chờ tiến trình con thoát. Trả số ms đã chờ kể từ mốc ẩn nếu con còn sống ở trần cứng.
 fn wait_for_child_exit(
     mut exited: impl FnMut() -> bool,
     hidden_at: impl Fn() -> Option<Instant>,
-) -> Option<u128> {
+) -> Result<Option<u128>, &'static str> {
     let mut waited_ms = None;
-    wait_for(|| {
+    let finished = poll_until(|| {
         if exited() {
             return true;
         }
@@ -1574,7 +1877,9 @@ fn wait_for_child_exit(
             .filter(|waited| *waited >= EXIT_HARD_LIMIT_MS);
         waited_ms.is_some()
     });
-    waited_ms
+    finished
+        .then_some(waited_ms)
+        .ok_or("khong_tin_hieu waiting for child exit")
 }
 
 /// Lượt con còn sống ở trần cứng (Chặn 2, vòng 1 #159): ghi vào mẫu, không vào phân bố,
@@ -1586,6 +1891,8 @@ fn hard_limit_attempt(trace: String, waited_ms: u128) -> (ExitAttempt, Result<bo
             timing: None,
             detail: format!("{trace} exit_after_hide_ms>={waited_ms}"),
             child_running: true,
+            checkpoints: Default::default(),
+            receipt: None,
         },
         Err("hard exit limit reached while waiting for child".into()),
     )
@@ -1595,48 +1902,135 @@ fn exit_detail(trace: &str, stages: ExitStages) -> String {
     format!("{trace}; {stages:?}")
 }
 
+struct ExitProbe<'a> {
+    run: String,
+    return_at: Option<Duration>,
+    hold_after_confirmation: Option<&'a Path>,
+    ready_limit: Duration,
+}
+
+impl<'a> ExitProbe<'a> {
+    fn release_slot(pair: usize, attempt: usize, target: Duration, held: Option<&'a Path>) -> Self {
+        Self {
+            run: format!(
+                "pair={pair} attempt={attempt} target_us={}",
+                target.as_micros()
+            ),
+            return_at: Some(target),
+            hold_after_confirmation: held,
+            ready_limit: MEASURED_READY_LIMIT,
+        }
+    }
+}
+
 fn try_exercise_exit_with_return(
     case: ExitCase,
-    return_at: Option<Duration>,
+    probe: &ExitProbe<'_>,
 ) -> (ExitAttempt, Result<bool, String>) {
     let (mode, outcome, _) = case;
     let directory = tempfile::tempdir().unwrap();
     let folder = directory.path().join("vault-files");
     fs::create_dir(&folder).unwrap();
     let spawned_at = Instant::now();
+    let launched = close_clock();
+    let markers = StartupMarkers::new(directory.path());
+    let label = format!("{mode} {}", probe.run);
     let mut command = window_child_command(directory.path(), mode);
-    if let Some(return_at) = return_at {
+    if let Some(return_at) = probe.return_at {
         command.env(RETURN_AT_US, return_at.as_micros().to_string());
     }
-    let mut child = TestChild(command.stdout(Stdio::piped()).spawn().unwrap());
+    if let Some(held) = probe.hold_after_confirmation {
+        command.env(HOLD_CONFIRMED, held);
+    }
+    let mut child = TestChild(
+        command
+            .stdout(Stdio::piped())
+            .stderr(fs::File::create(&markers.stderr).unwrap())
+            .spawn()
+            .unwrap(),
+    );
     let stdout = child.0.stdout.take().unwrap();
     let hide_observed = Arc::new(OnceLock::new());
     let hide_signal = Arc::clone(&hide_observed);
+    let last_stage = Arc::new(Mutex::new("armed".to_owned()));
+    let stage_signal = Arc::clone(&last_stage);
+    let checkpoints = Arc::new(Mutex::new(serde_json::Map::new()));
+    let checkpoint_signal = Arc::clone(&checkpoints);
+    let trace_hold = probe.hold_after_confirmation.is_some();
+    let trace_writer =
+        matches!(mode, "saturated" | "release-slot") && std::env::var_os(WRITER_TRACE).is_some();
+    let trace_label = format!(
+        "test={:?} {label} child={}",
+        thread::current().name().unwrap_or(""),
+        child.0.id()
+    );
+    let observer_label = trace_label.clone();
     let observer = thread::spawn(move || {
         let mut arm_observed_at = None;
         let mut trace = None;
-        let mut checkpoints = serde_json::Map::new();
         for line in BufReader::new(stdout).lines() {
             let line = line.unwrap();
             if line == ARM_OBSERVED {
                 arm_observed_at = Some(Instant::now());
             } else if line == HIDE_CALLED {
                 hide_signal.set(Instant::now()).unwrap();
+                *stage_signal.lock().unwrap() = "hidden".into();
             } else if let Some(timing) = line.strip_prefix(CLOSE_TIMINGS) {
                 trace = Some(serde_json::from_str::<Value>(timing).unwrap());
+                *stage_signal.lock().unwrap() = "recorder_returned".into();
             } else if let Some(checkpoint) = line.strip_prefix(EXIT_CHECKPOINT) {
+                let observed_us = spawned_at.elapsed().as_micros();
                 let (name, micros) = checkpoint.split_once(' ').unwrap();
                 let elapsed: u64 = micros.parse().unwrap();
                 assert!(
-                    checkpoints
+                    checkpoint_signal
+                        .lock()
+                        .unwrap()
                         .insert(name.to_owned(), json!(elapsed))
                         .is_none()
                 );
+                if trace_hold {
+                    writeln!(io::stderr().lock(), "B52_RELEASE_SLOT phase={name} after_hide_us={micros} observed_since_spawn_us={}", spawned_at.elapsed().as_micros()).unwrap();
+                }
+                if trace_writer {
+                    writeln!(
+                        io::stderr().lock(),
+                        "B52_WRITER phase={name} {observer_label} after_hide_us={micros} observed_since_spawn_us={observed_us}"
+                    )
+                    .unwrap();
+                }
+                if !name.starts_with("b52_") {
+                    *stage_signal.lock().unwrap() = name.to_owned();
+                }
             }
         }
-        (arm_observed_at, trace, checkpoints, Instant::now())
+        (arm_observed_at, trace, Instant::now())
     });
-    wait_for(|| directory.path().join(READY).is_file());
+    let start = close_clock();
+    let mut startup_progress = close_reading(&label, launched, Duration::ZERO);
+    wait_for_ready(
+        mode,
+        &probe.run,
+        start..start + probe.ready_limit,
+        close_clock,
+        thread::sleep,
+        || read_close_marker(&markers.ready),
+        || markers.snapshot(&mut child.0, &mut startup_progress),
+    )
+    .unwrap_or_else(|error| {
+        let stages = setup_stages(directory.path(), launched);
+        #[cfg(windows)]
+        capture_late_child(&mut child.0, launched);
+        panic!("{error}\nsetup stages: {stages}")
+    });
+    if trace_hold {
+        writeln!(
+            io::stderr().lock(),
+            "B52_RELEASE_SLOT phase=ready observed_since_spawn_us={}",
+            spawned_at.elapsed().as_micros()
+        )
+        .unwrap();
+    }
 
     let app = Harness::with_picker(directory.path(), Some(folder.clone()));
     let locked = app
@@ -1650,24 +2044,71 @@ fn try_exercise_exit_with_return(
     let armed_at = Instant::now();
     let start_close_ms = (armed_at - spawned_at).as_millis();
     fs::write(directory.path().join(CLOSE_ARMED), []).unwrap();
-    if let Some(waited_ms) = wait_for_child_exit(
+    let waited_ms = wait_for_child_exit(
         || child.0.try_wait().unwrap().is_some(),
         || hide_observed.get().copied(),
-    ) {
+    )
+    .unwrap_or_else(|error| {
+        panic!(
+            "{label}: {error}, last stage {}, elapsed={} ms",
+            last_stage.lock().unwrap(),
+            spawned_at.elapsed().as_millis()
+        )
+    });
+    let hold_ack = probe.hold_after_confirmation.map(|path| {
+        let written_us = fs::read_to_string(path).ok().and_then(|value| value.parse::<u128>().ok());
+        let observed = written_us.is_some();
+        writeln!(io::stderr().lock(), "B52_RELEASE_SLOT phase=hold_ack_observation hold_ack_observed={observed} marker_after_hide_us={written_us:?} observed_since_spawn_us={}", spawned_at.elapsed().as_micros()).unwrap();
+        if trace_writer {
+            writeln!(
+                io::stderr().lock(),
+                "B52_WRITER phase=hold_ack_observation {trace_label} observed={observed} after_hide_us={written_us:?} observed_since_spawn_us={}",
+                spawned_at.elapsed().as_micros()
+            )
+            .unwrap();
+        }
+        observed
+    });
+    if let Some(waited_ms) = waited_ms {
         // Không chờ luồng đọc pipe: tiến trình cháu có thể còn giữ pipe. Con bị dừng khi
         // `child` ra khỏi phạm vi.
-        return hard_limit_attempt(
-            format!("{mode}: child still running; start_close_ms={start_close_ms}"),
+        let hold_evidence = hold_ack.map_or_else(String::new, |observed| {
+            format!("; hold_ack_observed={observed}")
+        });
+        let (mut attempt, result) = hard_limit_attempt(
+            format!(
+                "{label}: child still running; last stage {}; start_close_ms={start_close_ms}{hold_evidence}",
+                last_stage.lock().unwrap()
+            ),
             waited_ms,
         );
+        attempt.checkpoints = checkpoints.lock().unwrap().clone();
+        return (attempt, result);
     }
     let exit_observed_at = Instant::now();
+    if trace_writer {
+        writeln!(
+            io::stderr().lock(),
+            "B52_WRITER phase=child_exit_observed {trace_label} observed_since_spawn_us={}",
+            (exit_observed_at - spawned_at).as_micros()
+        )
+        .unwrap();
+    }
     let status = child.0.wait().unwrap();
-    let (arm_observed_at, trace, checkpoints, pipe_closed_at) = observer.join().unwrap();
+    if !status.success() {
+        let stage = last_stage.lock().unwrap();
+        panic!(
+            "{label}: thoat_som with {status}, last stage {stage}, elapsed={} ms\n{}",
+            (exit_observed_at - spawned_at).as_millis(),
+            fs::read_to_string(&markers.stderr).unwrap_or_default()
+        );
+    }
+    let (arm_observed_at, trace, pipe_closed_at) = observer.join().unwrap();
+    let checkpoints = checkpoints.lock().unwrap().clone();
     let exit_observed_ms = (exit_observed_at - spawned_at).as_millis();
     let pipe_closed_ms = (pipe_closed_at - spawned_at).as_millis();
     let trace = trace.unwrap_or_else(|| {
-        panic!("{mode}: no recorder trace; start_close_ms={start_close_ms} exit_observed_ms={exit_observed_ms}")
+        panic!("{label}: thoat_som with {status}; no recorder trace; last stage {}; start_close_ms={start_close_ms} exit_observed_ms={exit_observed_ms}", last_stage.lock().unwrap())
     });
     let hidden_at = *hide_observed.get().expect("child did not report hide");
     let hide_since_arm = Duration::from_micros(trace["hide_since_arm_us"].as_u64().unwrap());
@@ -1699,7 +2140,7 @@ fn try_exercise_exit_with_return(
     let detail = || {
         exit_detail(
             &format!(
-                "{mode}: deadline_ms={deadline_ms} start_close_ms={start_close_ms} \
+                "{label}: deadline_ms={deadline_ms} start_close_ms={start_close_ms} \
              exit_observed_ms={exit_observed_ms} pipe_closed_ms={pipe_closed_ms} \
              exit_after_hide_ms={elapsed} exit_after_hide_upper_ms={elapsed_upper} \
              hide_pipe_delay_ms={pipe_delay_min}..{pipe_delay_max}; since child hide: {trace}; \
@@ -1717,13 +2158,15 @@ fn try_exercise_exit_with_return(
         batch_returned: read_ms("outcome_batch_returned_ms"),
     };
     let mut timing = None;
-    let finish = |timing, coverage| {
+    let finish = |timing, receipt, coverage| {
         (
             ExitAttempt {
                 elapsed_ms: elapsed,
                 timing,
                 detail: detail(),
                 child_running: false,
+                checkpoints: checkpoints.clone(),
+                receipt,
             },
             coverage,
         )
@@ -1747,7 +2190,7 @@ fn try_exercise_exit_with_return(
             #[cfg(windows)]
             recorder_returned_us,
             #[cfg(windows)]
-            recorder_confirmed_us: checkpoint("recorder_confirmed"),
+            recorder_confirmed_us: checkpoint(RECORDER_CONFIRMED),
             #[cfg(windows)]
             before_exit_us: before_exit,
         });
@@ -1756,7 +2199,7 @@ fn try_exercise_exit_with_return(
     }
     if elapsed >= EXIT_HARD_LIMIT_MS {
         // Trả số đo để mẫu báo đỏ ngay, không chờ mở kho hay tiến trình ghi bù.
-        return finish(timing, Err("hard exit limit reached".into()));
+        return finish(timing, None, Err("hard exit limit reached".into()));
     }
     #[cfg(windows)]
     if mode == CLOSE_BUSY.0 {
@@ -1768,7 +2211,6 @@ fn try_exercise_exit_with_return(
             detail()
         );
     }
-    assert!(status.success(), "child {status}; {}", detail());
     assert_eq!(trace["recorder_taken"], true, "{}", detail());
     if mode == LATE_RECEIPT.0 {
         assert!(
@@ -1779,12 +2221,9 @@ fn try_exercise_exit_with_return(
         );
     }
     if mode == "saturated" {
-        let probe = fs::read_to_string(directory.path().join(RECORDER_TAKEN)).ok();
         assert!(
-            probe
-                .as_deref()
-                .is_some_and(|probe| probe.starts_with("entered=true ")),
-            "forced close did not enter the real recorder wait at the sample: {probe:?}; {}",
+            checkpoints.contains_key(RECORDER_WAIT_WITNESSED),
+            "forced close did not enter the real recorder wait at the sample; {}",
             detail()
         );
         assert!(wait.pending.is_none(), "{}", detail());
@@ -1799,20 +2238,21 @@ fn try_exercise_exit_with_return(
             Ok((row.get(0)?, row.get(1)?))
         })
         .unwrap();
-    let (timed_out, previous_outcome) =
-        match check_receipt(wait, stored.as_deref(), outcome, &detail) {
-            ReceiptOutcome::Confirmed => (false, outcome),
-            ReceiptOutcome::TimedOut => (true, "unknown"),
-            ReceiptOutcome::Inconclusive => {
-                if return_at.is_none() {
-                    timing = None;
-                }
-                return finish(
-                    timing,
-                    Err(format!("{}; stored outcome={stored:?}", detail())),
-                );
+    let receipt = check_receipt(wait, stored.as_deref(), outcome, &detail);
+    let (timed_out, previous_outcome) = match receipt {
+        ReceiptOutcome::Confirmed => (false, outcome),
+        ReceiptOutcome::TimedOut => (true, "unknown"),
+        ReceiptOutcome::Inconclusive => {
+            if probe.return_at.is_none() {
+                timing = None;
             }
-        };
+            return finish(
+                timing,
+                Some(receipt),
+                Err(format!("{}; stored outcome={stored:?}", detail())),
+            );
+        }
+    };
     if mode == "saturated" {
         assert!(timed_out && wait.released.is_none(), "{}", detail());
     }
@@ -1857,6 +2297,7 @@ fn try_exercise_exit_with_return(
             // Cận thoát và ghi bù đã được kiểm. Mẫu này chưa phủ đường giữ giao dịch.
             return finish(
                 None,
+                Some(receipt),
                 Err(format!(
                     "close did not reach the SQLite commit before the deadline; {}",
                     detail()
@@ -1864,5 +2305,5 @@ fn try_exercise_exit_with_return(
             );
         }
     }
-    finish(timing, Ok(covered))
+    finish(timing, Some(receipt), Ok(covered))
 }

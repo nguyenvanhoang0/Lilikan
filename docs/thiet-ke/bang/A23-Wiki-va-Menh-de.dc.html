@@ -203,7 +203,7 @@ body{margin:0}
 .mn .kbd{margin-left:auto}
 .mn hr{margin:4px 2px;border:0;border-top:1px solid var(--line)}
 .tz .ico{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tkx .ghost{opacity:.55;border:1px dashed var(--accent)}
+.tkx .ghost:not(.btn){opacity:.55;border:1px dashed var(--accent)}
 .tkx .tb td:first-child{width:20%}
 .tkx .tb.c4 td:first-child{width:16%}
 .tkx .q{display:inline-block;padding:0 7px;border-radius:6px;background:var(--warnBg);color:var(--warn);font-size:11.5px;font-weight:700}
@@ -233,7 +233,7 @@ body{margin:0}
 .app .ban>span{flex:1}
 .app .ban.info{background:var(--surface)}
 .app .ban.okb{background:var(--sel);border-color:color-mix(in srgb,var(--accent) 30%,transparent)}
-.app .paper{flex:1;min-width:0;max-width:720px;margin:0 auto;padding:30px 46px;border-radius:6px;background:var(--paper);box-shadow:0 0 0 1px var(--pborder),0 6px 18px var(--shadow);font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;line-height:1.75;overflow:hidden}
+.app .paper{flex:1;min-width:0;max-width:720px;margin:0 auto;padding:30px 46px;border-radius:6px;background:var(--paper);box-shadow:0 0 0 1px var(--pborder);font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;line-height:1.75;overflow:hidden}
 .app .paper p{margin:0 0 10px}
 .tkx .tk-spec{margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .tkx .tk-spec dl{display:grid;grid-template-columns:150px 1fr;gap:6px 16px;margin:0;font-size:13px}
@@ -253,7 +253,7 @@ body{margin:0}
 .app .edh{padding:18px 32px 8px}
 .app .edh .crumb{margin:0;font-size:12.5px;color:var(--muted)}
 .app .edh .h1{font-size:28px}
-.app .paper{position:relative;margin:0 32px 30px;padding:30px 40px;border-radius:6px;background:var(--paper,var(--surface));box-shadow:0 1px 3px var(--shadow);font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;line-height:1.85;color:var(--ink)}
+.app .paper{position:relative;margin:0 32px 30px;padding:30px 40px;border-radius:6px;background:var(--paper,var(--surface));box-shadow:none;font-family:'Source Serif 4',Georgia,serif;font-size:16.5px;line-height:1.85;color:var(--ink)}
 .app .paper p{margin:0 0 12px}
 .app .paper .leg{margin-top:18px;font-family:'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;font-size:12px;color:var(--muted);line-height:1.5}
 .app .nm{display:inline;padding:0 1px;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;text-decoration-thickness:1.5px;text-underline-offset:4px}
@@ -377,6 +377,14 @@ body{margin:0}
 .app .frow3{display:flex;align-items:center;gap:10px}
 .app .main.wp>.ban{margin:6px 0 10px}
 .ref1{display:flex;padding:12px 14px;border:1px solid var(--accent);border-radius:12px;background:var(--sel);color:var(--ink);font-size:13.5px;line-height:1.5}
+/* 29/12 · đầy màn hình, chữ và nút không bị lệch (A1.2 #119) */
+.tkx .tk-pg,.tkx .tk-pg.doc{max-width:none;padding:48px clamp(24px,2.4vw,52px) 90px}
+.app .ct1{margin:0 0 14px;font-family:'Source Serif 4',Georgia,serif;font-size:26px;font-weight:500;line-height:1.25;color:var(--ink)}
+.app .edh{display:flex;align-items:center;gap:8px;flex:none;min-height:44px;padding:6px 20px;border-bottom:1px solid var(--line2);background:var(--bg)}
+.app .edh .crumb{flex:1;margin:0}
+.app .main.vv,.app .main.ed{display:flex;flex-direction:column;gap:0;padding:0;overflow:auto;background:var(--paper,var(--surface))}
+.app .main.vv .paper,.app .main.ed .paper{display:block;flex:1 0 auto;width:auto;max-width:none;margin:0;padding:30px max(36px,calc((100% - 700px)/2)) 60px;border-radius:0;box-shadow:none;background:var(--paper,var(--surface));font-family:'Source Serif 4',Georgia,serif}
+.app .main.vv>.ban,.app .main.ed>.ban{margin:10px 20px}
 </style>
 </helmet>
 <div class="tz tkx" style="{{themeVars}}"><div class="tk-pg doc"><header><p class="tk-kick">Soạn thảo, Thư viện · Wiki và Mệnh đề ở chỗ đang viết</p><h1>Hồ sơ và mệnh đề đến từ chính bản văn: neo đã xác nhận mới tính, cái còn mơ hồ thì hỏi, và mỗi thay đổi được duyệt riêng.</h1><p class="tk-lead">Bảng gộp T14 (ghép Wiki: neo, gợi ý, duyệt) và T15 (Mệnh đề trong Soạn thảo) thành hai bản thử; Mệnh đề thử ở A8, Rà cặp là bước cuối của Duyệt Wiki. Ví dụ: Chương 12 «Cầu Bến Gió» với «Ông Sáu» đã xác nhận, «Bà Tư» là ứng viên, «Alex» khớp hai hồ sơ; hồ sơ «Con đò của ông Sáu»; tab Mệnh đề dùng ví dụ chậu cây của A8. Màn soạn hồ sơ rút từ 62 xuống 10 điều khiển, Duyệt Wiki từ 68 xuống 6.</p><div class="tk-row" style="margin-top:16px"><span class="tk-lbl">Chủ đề</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{thOpen}}" aria-label="Chủ đề" onClick="{{thTog}}" aria-disabled="{{thDis}}"><span>{{thCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{thIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{thClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Chủ đề"><sc-for list="{{thItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span></div></button></sc-for></div></div></sc-if></div><button class="btn" style="margin-left:auto" onClick="{{reset}}">Đặt lại</button></div></header><section id="m1"><h2>1 · Neo trong bản văn và Duyệt Wiki</h2><p class="tk-sub">Theo 09 M2–M3, 17 §6.9, A7, A11 §3–4, A3 F17. Vùng viết Chương 12 và cột Duyệt Wiki bên phải. Đổi Tình huống để thử lần đầu, đang tải, chỉ đọc, Quan hệ tắt và bộ chọn 300 hồ sơ.</p><div class="tk-box tk-app"><div class="tk-top"><div style="flex:1;min-width:260px"><div class="crumb">Soạn thảo · Mùa gió chướng › Quyển 2</div><h3>Chương 12 · Cầu Bến Gió và Duyệt Wiki</h3></div><span class="tk-lbl">Tình huống</span><div class="dd "><button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="{{w_sttOpen}}" aria-label="Tình huống" onClick="{{w_sttTog}}" aria-disabled="{{w_sttDis}}"><span>{{w_sttCur}}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></button><sc-if value="{{w_sttIsOpen}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_sttClose}}"></div><div class="dd-menu"><div class="dd-list" role="listbox" aria-label="Tình huống"><sc-for list="{{w_sttItems}}" as="o" hint-placeholder-count="5"><button type="button" role="option" aria-selected="{{o.sel}}" onClick="{{o.go}}"><div><span>{{o.t}}</span><small class="dd-sub">{{o.sub}}</small></div></button></sc-for></div></div></sc-if></div></div><div class="wf" style="height:720px">
@@ -384,8 +392,8 @@ body{margin:0}
 <div class="app">
 <nav class="nav" aria-label="Điều hướng chính"><button class="nb" aria-label="Thư viện" title="Thư viện"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:28px;height:28px;margin:-4px;stroke:none"><path style="fill:currentColor" d="M10 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM23 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2ZM36 9h6a2 2 0 0 1 2 2v42a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2ZM49 25h6a2 2 0 0 1 2 2v26a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V27a2 2 0 0 1 2-2Z"/><path style="fill:#C4764C" d="M20.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0ZM46.5 14.5a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0Z"/></svg></button><button class="nb" aria-label="Viết" title="Viết" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 5-1 11-11-4-4L5 15l-1 5ZM14 6l4 4"/></svg></button><button class="nb" aria-label="Tìm kiếm" title="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z"/></svg></button><span class="spring" aria-hidden="true"></span><button class="nb" aria-label="Cài đặt" title="Cài đặt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/></svg></button></nav>
 <div class="body"><div class="page"><main class="main vv" aria-label="Vùng viết">
-<div class="edh"><p class="crumb">Mùa gió chướng › Quyển 2 › Chương 12</p><h1 class="h1">Cầu Bến Gió</h1></div>
-<div class="paper"><p>Trời vừa hửng thì <button class="nm ok" onClick="{{w_pkSau}}" aria-label="Ông Sáu · hồ sơ đã xác nhận">Ông Sáu</button> đã chống sào cho con đò lùi khỏi bến. Hạnh đứng ở đầu cầu, tay giữ lá thư gấp tư.</p>
+<div class="edh"><p class="crumb">Mùa gió chướng › Quyển 2 › Chương 12</p></div>
+<div class="paper"><h1 class="ct1">Cầu Bến Gió</h1><p>Trời vừa hửng thì <button class="nm ok" onClick="{{w_pkSau}}" aria-label="Ông Sáu · hồ sơ đã xác nhận">Ông Sáu</button> đã chống sào cho con đò lùi khỏi bến. Hạnh đứng ở đầu cầu, tay giữ lá thư gấp tư.</p>
 <p><button class="nm {{w_alexCls}}" onClick="{{w_pkAlex}}" aria-label="{{w_alexLbl}}">Alex</button> đưa lá thư cho Hạnh rồi quay đi, không nói một lời.</p>
 <p>Ở bên kia bến, <button class="nm cand" onClick="{{w_pkTu}}" aria-label="Bà Tư · ứng viên chưa xác nhận">Bà Tư</button> đã nhóm bếp, khói bay ngang mặt nước.</p>
 <sc-if value="{{w_popOn}}" hint-placeholder-val="{{ false }}"><div class="dd-bk" onClick="{{w_popClose}}"></div><div class="mn pop" role="menu" style="{{w_popPos}}"><p class="mh">{{w_popHead}}</p><sc-for list="{{w_popItems}}" as="m" hint-placeholder-count="3"><button role="menuitem" onClick="{{m.go}}">{{m.t}}<sc-if value="{{m.k}}" hint-placeholder-val="{{ false }}"><span class="kbd">{{m.k}}</span></sc-if></button></sc-for></div></sc-if>

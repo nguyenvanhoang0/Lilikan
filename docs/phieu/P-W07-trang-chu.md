@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. **Bản đầu:** TL ghi mẫu được chọn trước khi mở. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 9, 13.
 
 - **Làn** W · **Bước** Web đợt 1 (1b) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-W01](P-W01-khung-web.md), [P-W03](P-W03-mau-trang-chu-trang-viet.md), [P-W05](P-W05-noi-dung-tieng-viet.md), [P-W06](P-W06-anh-man-hinh-that.md) ([P-W02](P-W02-mau-trang-chu-ke-sach.md) đã gộp #1103) ([P-W04](P-W04-mau-trang-chu-mot-buoi-toi.md) đã gộp #1102); **Mở khóa** [P-W08](P-W08-doi-chu-de-va-o-go-thu.md), [P-W09](P-W09-trang-tinh-nang-va-hoi-dap.md), [P-W12](P-W12-ra-hoan-thien.md)
+- **Cần có trước** [P-W01](P-W01-khung-web.md), [P-W05](P-W05-noi-dung-tieng-viet.md), [P-W06](P-W06-anh-man-hinh-that.md) ([P-W02](P-W02-mau-trang-chu-ke-sach.md) đã gộp #1103) ([P-W04](P-W04-mau-trang-chu-mot-buoi-toi.md) đã gộp #1102) ([P-W03](P-W03-mau-trang-chu-trang-viet.md) đã gộp #1099); **Mở khóa** [P-W08](P-W08-doi-chu-de-va-o-go-thu.md), [P-W09](P-W09-trang-tinh-nang-va-hoi-dap.md), [P-W12](P-W12-ra-hoan-thien.md)
 
 ## Mục lục đọc
 

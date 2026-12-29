@@ -1,6 +1,6 @@
 //! Hợp đồng IPC hồ sơ Wiki. Giữ nguyên lỗi và quy tắc gửi lại của M2.
 use super::{
-    WikiReadProvider, profile,
+    WikiReadProvider, placement, profile,
     read_model::{
         WikiOtherName, WikiProfileSection, WikiRedirectedFrom, WikiSectionSuggestion,
         WikiTypeEntry, read_other_names, read_overviews, read_page, read_redirect,
@@ -8,7 +8,11 @@ use super::{
     },
 };
 use crate::{
-    common::{UtcMs, error::AppError, id::OpId},
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{OpId, VolumeId},
+    },
     contracts::wiki::v1::{self, WikiProvider},
     foundation::n1_vault::{
         archive::ArchiveOperation,
@@ -54,6 +58,10 @@ pub struct WikiProfileListItem {
     pub shared: bool,
     /// Tên khác đã xác nhận và tên của các hồ sơ đã gộp vào, xếp theo chuỗi.
     pub other_names: Vec<WikiOtherName>,
+    /// Quyển đang dùng mà hồ sơ được xếp vào, vắng khi chưa xếp Quyển.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub volume_id: Option<VolumeId>,
 }
 
 /// Vai trò tên theo wiki.v1.
@@ -99,6 +107,9 @@ pub struct WikiProfileCreateReq {
     pub title: String,
     /// Các mã loại hồ sơ.
     pub type_codes: Vec<String>,
+    /// Quyển của Truyện để xếp hồ sơ vào ngay khi tạo.
+    #[ts(optional)]
+    pub volume_id: Option<VolumeId>,
 }
 
 /// Kết quả tạo hồ sơ.
@@ -115,7 +126,7 @@ pub fn wiki_profile_create(
     req: WikiProfileCreateReq,
     now: UtcMs,
 ) -> Result<WikiProfileCreateRes, AppError> {
-    let profile_id = profile::create_profile(
+    let profile_id = profile::create_profile_in(
         vault,
         &profile::NewProfile {
             op_id: req.op_id,
@@ -127,6 +138,7 @@ pub fn wiki_profile_create(
                 .map(String::as_str)
                 .collect::<Vec<_>>(),
         },
+        req.volume_id,
         now,
     )?;
     Ok(WikiProfileCreateRes { profile_id })
@@ -221,6 +233,9 @@ pub struct WikiProfileListReq {
     /// Trống để đọc Thư viện và mọi Truyện đang dùng.
     #[ts(optional)]
     pub scope_id: Option<Uuid>,
+    /// Danh sách tại một Quyển của Truyện `scope_id`: bỏ hồ sơ xếp ở Quyển khác.
+    #[ts(optional)]
+    pub volume_id: Option<VolumeId>,
     /// Nhãn hồ sơ.
     #[ts(optional)]
     pub types: Option<Vec<String>>,
@@ -248,7 +263,8 @@ pub struct WikiProfileListRes {
     pub types: Option<Vec<WikiTypeEntry>>,
 }
 
-/// Liệt kê hồ sơ trong một ảnh chụp. Đọc cả khi Wiki tắt, sai giới hạn hoặc con trỏ trả `input.invalid`.
+/// Liệt kê hồ sơ trong một ảnh chụp. Đọc cả khi Wiki tắt. Sai giới hạn hoặc con trỏ, Quyển thiếu
+/// `scope_id`, khác Truyện hay không còn dùng trả `input.invalid`.
 pub fn wiki_profile_list(
     vault: &Vault,
     req: WikiProfileListReq,
@@ -264,8 +280,14 @@ pub(super) fn read_profile_list(
         None => Some(read_type_catalog(conn, req.scope_id)?),
         Some(_) => None,
     };
-    let page =
-        super::wiki_reader::list_in_scopes(conn, req.scope_id, req.types, req.after, req.limit)?;
+    let page = super::wiki_reader::list_in_scopes(
+        conn,
+        req.scope_id,
+        req.volume_id,
+        req.types,
+        req.after,
+        req.limit,
+    )?;
     let ids: Vec<_> = page.items.iter().map(|p| p.id).collect();
     let mut overviews = read_overviews(conn, &ids)?;
     let mut other_names = read_other_names(conn, &ids)?;
@@ -287,10 +309,42 @@ pub(super) fn read_profile_list(
                     summary: overview.summary,
                     updated_utc_ms: overview.updated_utc_ms,
                     shared: overview.shared,
+                    volume_id: overview.volume_id,
                 }
             })
             .collect(),
     })
+}
+
+/// Yêu cầu đặt hồ sơ vào Quyển hoặc gỡ khỏi Quyển.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileVolumeSetReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// ID hồ sơ.
+    pub profile_id: Uuid,
+    /// Quyển đích, `null` để trả hồ sơ về Truyện.
+    pub volume_id: Option<VolumeId>,
+}
+
+/// Kết quả đặt hồ sơ vào Quyển.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiProfileVolumeSetRes {
+    /// Quyển trước lượt này, để Hoàn tác bằng cách đặt lại.
+    pub previous_volume_id: Option<VolumeId>,
+}
+
+/// Đặt chỗ hồ sơ theo Quyển. Chuyển nguyên lỗi từ ca dùng đặt chỗ.
+pub fn wiki_profile_volume_set(
+    vault: &Vault,
+    req: WikiProfileVolumeSetReq,
+    now: UtcMs,
+) -> Result<WikiProfileVolumeSetRes, AppError> {
+    let previous_volume_id =
+        placement::place_profile(vault, req.op_id, req.profile_id, req.volume_id, now)?;
+    Ok(WikiProfileVolumeSetRes { previous_volume_id })
 }
 
 /// Yêu cầu tìm theo tên và bí danh.

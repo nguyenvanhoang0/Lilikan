@@ -60,6 +60,9 @@
     timelineHref: string;
     // `tl.lin` có bật ở Truyện không; đọc lỗi thì không hiện lối vào.
     timelineEnabled: () => Promise<boolean>;
+    // Thuật ngữ bản dịch, chỉ hiện khi `lang.term` bật ở Truyện (phiếu P-E12).
+    termsHref: string;
+    termsEnabled: () => Promise<boolean>;
     volumeHref: (volumeId: VolumeId) => string;
     docHref: (target: DocTarget) => string;
     openDoc: (target: DocTarget) => void;
@@ -85,6 +88,8 @@
     journeyHref,
     timelineHref,
     timelineEnabled,
+    termsHref,
+    termsEnabled,
     volumeHref,
     docHref,
     openDoc,
@@ -139,6 +144,21 @@
     void timelineEnabled().then(
       (enabled) => {
         if (current) timelineShown = enabled;
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  });
+
+  let termsShown = $state(false);
+  $effect(() => {
+    let current = true;
+    termsShown = false;
+    void termsEnabled().then(
+      (enabled) => {
+        if (current) termsShown = enabled;
       },
       () => undefined,
     );
@@ -414,6 +434,9 @@
           {#if timelineShown}
             <a href={timelineHref}>{t("library.story.timeline")}</a>
           {/if}
+          {#if termsShown}
+            <a href={termsHref}>{t("library.story.terms")}</a>
+          {/if}
           <Button
             label={t("library.story.new_chapter")}
             variant="primary"
@@ -621,18 +644,15 @@
                   </span>
                   <span class="muted">{chapterCountText(chapters.length)}</span>
                 </summary>
-                <ChapterList
-                  {chapters}
-                  empty={t("library.volume.chapters_empty")}
-                  docHref={chapterHref}
-                  {readOnly}
-                  onrename={renameChapter}
-                />
                 <div class="volume-actions">
-                  <a href={volumeHref(volume.volume_id)}>
-                    {t("library.story.open_volume", {
+                  <!-- Tên đọc giữ tên Quyển: chữ hiện giống nhau ở mọi Quyển, còn bìa đã có tên đọc riêng. -->
+                  <a
+                    href={volumeHref(volume.volume_id)}
+                    aria-label={t("library.story.open_volume", {
                       title: volume.title || t("library.story.volume_untitled"),
                     })}
+                  >
+                    {t("library.story.open_volume_short")}
                   </a>
                   <button
                     type="button"
@@ -647,6 +667,13 @@
                 {#if reader.createError?.volumeId === volume.volume_id}
                   <ErrorState error={reader.createError.error} />
                 {/if}
+                <ChapterList
+                  {chapters}
+                  empty={t("library.volume.chapters_empty")}
+                  docHref={chapterHref}
+                  {readOnly}
+                  onrename={renameChapter}
+                />
               </details>
             </div>
           </div>
@@ -676,6 +703,7 @@
     flex-direction: column;
     gap: var(--space-5);
     font-family: var(--font-ui);
+    font-size: var(--font-size-body);
     color: var(--color-text);
   }
 
@@ -777,7 +805,7 @@
   /* Bộ chọn hai lựa chọn như `.seg` của canvas A0: radio gốc nên Tab vào lựa chọn đang chọn, mũi tên đổi. */
   .segmented {
     display: inline-flex;
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     border-radius: var(--radius-control);
     background: var(--color-paper);
     overflow: hidden;
@@ -835,11 +863,38 @@
     min-inline-size: 0;
   }
 
+  /* Đệm bù bằng lề âm: nền khi rê rộng hơn chữ mà chữ và bút giữ nguyên chỗ. */
   summary {
     display: flex;
     gap: var(--space-3);
     align-items: baseline;
+    margin: calc(var(--space-1) * -1) calc(var(--space-2) * -1);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-control);
     cursor: pointer;
+  }
+
+  /* Bút nằm trên dòng nhưng ngoài `<summary>`; rê lên bút vẫn là rê trên dòng. */
+  summary:hover,
+  .volume-main:has(> .volume-rename:hover) > details > summary {
+    background: var(--color-bg-side);
+  }
+
+  /* Mũi tên chỉ để nhìn (chữ thay thế rỗng): `<details>` đã báo trạng thái gập cho trình đọc màn hình. */
+  summary::before {
+    content: "▸" / "";
+    flex: none;
+    inline-size: var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+  }
+
+  details[open] > summary::before {
+    content: "▾" / "";
+  }
+
+  summary .muted {
+    font-size: var(--font-size-label);
   }
 
   summary[hidden] {
@@ -848,7 +903,7 @@
 
   /* Chỗ của bút ở cuối dòng; tên dài không chạy xuống dưới bút. */
   summary.renamable {
-    padding-inline-end: calc(var(--space-5) + var(--space-2));
+    padding-inline-end: calc(var(--space-5) + var(--space-2) * 2);
   }
 
   .volume-main {
@@ -873,7 +928,9 @@
     display: flex;
     align-items: baseline;
     gap: var(--space-1);
-    font-weight: var(--font-weight-medium);
+    padding-inline-start: calc(var(--space-4) + var(--space-3));
+    font-size: var(--font-size-heading);
+    font-weight: var(--font-weight-strong);
   }
 
   .volume-rename.editing.open {
@@ -886,11 +943,13 @@
 
   .volume-rename .muted {
     margin-inline-start: var(--space-2);
+    font-size: var(--font-size-label);
     font-weight: var(--font-weight-regular);
   }
 
   .volume-title {
-    font-weight: var(--font-weight-medium);
+    font-size: var(--font-size-heading);
+    font-weight: var(--font-weight-strong);
     overflow-wrap: anywhere;
   }
 
@@ -922,11 +981,21 @@
     outline-offset: var(--focus-ring-width);
   }
 
+  /* Thẳng hàng với tên Quyển, sau mũi tên; hai lệnh cách nhau 18 px như `.sh-bact` của canvas A0. */
   .volume-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2) var(--space-4);
+    gap: var(--space-2) calc(var(--space-3) * 1.5);
+    margin-block-end: var(--space-2);
+    padding-inline-start: calc(var(--space-4) + var(--space-3));
+  }
+
+  .volume-actions > * {
+    font-size: var(--font-size-secondary);
+    font-weight: var(--font-weight-strong);
+    line-height: var(--line-height-secondary);
+    text-decoration: none;
   }
 
   /* Bìa nhỏ ở kiểu Cột: rộng 46 px, tỉ lệ 2:3 (canvas `.sh-bthumb`). */
@@ -946,6 +1015,13 @@
     line-height: var(--line-height-label);
     text-decoration: none;
     overflow-wrap: anywhere;
+    box-shadow: var(--shadow-thumb);
+  }
+
+  .volume-thumb:hover,
+  .volume-cover:hover {
+    box-shadow: var(--shadow-cover-hover);
+    filter: brightness(1.06);
   }
 
   /* Lưới thẻ Quyển: cột tối thiểu 150 px, khoảng cách 18 px (canvas `.sh-bgrid`). */
@@ -987,6 +1063,7 @@
     text-decoration: none;
     overflow: hidden;
     overflow-wrap: anywhere;
+    box-shadow: var(--shadow-cover);
   }
 
   .volume-cover small,
@@ -1029,6 +1106,7 @@
   .volume-info b {
     max-inline-size: 100%;
     overflow: hidden;
+    font-size: var(--font-size-secondary);
     font-weight: var(--font-weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;

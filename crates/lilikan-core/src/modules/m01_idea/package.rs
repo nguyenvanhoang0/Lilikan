@@ -142,6 +142,10 @@ impl RestoreCodec for IdeaPackageCodec {
         PackageCodec::reference_targets(self, record)
     }
 
+    fn owned_documents(&self, _: &Value) -> &'static [&'static str] {
+        &["body_doc_id"]
+    }
+
     fn validate(&self, record: &Value) -> Result<(), AppError> {
         PackageCodec::validate(self, record)
     }
@@ -185,7 +189,8 @@ impl RestoreCodec for IdeaPackageCodec {
         records: &[Value],
         context: &ImportLoadContext,
     ) -> Result<(), AppError> {
-        verify(workspace, records, Some(context))
+        verify(workspace, records, Some(context))?;
+        storage::require_own_docs(workspace, records, context)
     }
 }
 

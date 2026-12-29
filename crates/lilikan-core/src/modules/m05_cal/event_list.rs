@@ -106,7 +106,8 @@ pub fn list_events(t: &Connection, context_id: ContextId) -> Result<EventList> {
     })
 }
 
-fn scenes(t: &Connection, context: ContextId) -> Result<HashMap<Uuid, Vec<Uuid>>> {
+/// Cảnh đang dùng kể từng sự kiện, theo thứ tự gắn.
+pub(super) fn scenes(t: &Connection, context: ContextId) -> Result<HashMap<Uuid, Vec<Uuid>>> {
     let mut stmt = t.prepare(
         "SELECT c.event_id,c.scene_id FROM cal_tellings c
          JOIN objects o ON o.object_id=c.scene_id AND o.lifecycle='active'

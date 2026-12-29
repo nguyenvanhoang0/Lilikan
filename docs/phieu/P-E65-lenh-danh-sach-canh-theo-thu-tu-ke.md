@@ -4,17 +4,17 @@
 - **Ảnh hưởng đến** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md), [P-E44](P-E44-noi-wiki-x-timeline.md): ô chọn mốc theo cảnh.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 7 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md) (đường đọc có giao dịch); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md)
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E65`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E65`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/timeline.rs` | dòng 1–119 | 1–119 | 278 |
-| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 120–138 | 120–138 | 606 |
+| 1 | `src-tauri/src/timeline.rs` | dòng 1–142 | 1–142 | 327 |
+| 2 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 126–144 | 126–144 | 606 |
 | 3 | `docs/phat-trien/hop-dong/doc/timeline.v1.toml` | dòng 1–29 | 1–29 | 220 |
 
 ## Mục tiêu
@@ -31,6 +31,7 @@ Cửa sổ thật gọi một lệnh và nhận mọi Chương, mọi cảnh c�
 - Chương chưa chia cảnh vẫn có, `scenes` trống. Cảnh dự kiến (chưa có bản văn) trả ở `planned[]` riêng, không đánh số.
 - Timeline tắt: `enabled` sai, Chương đọc từ N2, `scenes` trống, không lỗi (`narrative_units` trả lỗi khi tắt); nhờ cờ này màn phân biệt với «chưa chia cảnh».
 - **Số cảnh do lệnh này đặt luật:** số Chương, dấu chấm, thứ tự cảnh trong Chương. Chương không có số thì `number` của cảnh chỉ là thứ tự, màn ghi kèm tên Chương.
+- Thêm một việc nhỏ cùng tệp: `tl_scene_create_from_text` báo mô-đun qua danh sách `SCENE` ở `module_hooks.rs` như ba lệnh cảnh kia, để cảnh mới có việc «thiếu giờ» (câu 2 của [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226)). Kèm một ca.
 
 ## Miền hỗ trợ
 

@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { pageWidth } from "./support/page-scroll.js";
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
 
@@ -766,10 +767,8 @@ for (const width of [1440, 1100])
       expect(box.x).toBeGreaterThanOrEqual(frame.x);
       expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
     }
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - innerWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
+    const viewport = await page.evaluate(() => innerWidth);
+    expect(await pageWidth(page)).toBe(viewport);
     await button(page, "Khôi phục Nháp 1").focus();
     await page.keyboard.press("Enter");
     await expect(button(page, "Khôi phục Nháp 2")).toBeFocused();

@@ -539,7 +539,7 @@ test.describe("situations", () => {
         await page.setViewportSize({ width, height: 900 });
         await open(page, query);
         const measured = await root(page).evaluate((node) => {
-          const html = node.ownerDocument.documentElement;
+          const html = node.closest("[data-scroll-pane]");
           const frame = node.getBoundingClientRect();
           // Ô chọn của nhóm nút và ô đánh dấu có đích bấm là cả nhãn.
           // Hộp hỏi đang đóng không có đích bấm nào.

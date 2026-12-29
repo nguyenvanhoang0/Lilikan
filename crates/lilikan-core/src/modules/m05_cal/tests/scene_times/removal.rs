@@ -43,9 +43,12 @@ impl Case {
         scenes.iter().map(|&s| self.view(s).calendar_id).collect()
     }
     /// Phút và mốc của cảnh, tức mọi thứ không được đổi khi bỏ hay khôi phục lịch.
-    fn times(&self, scenes: &[Uuid]) -> Vec<SceneTimeView> {
+    fn moments(&self, scenes: &[Uuid]) -> Vec<SceneTimeView> {
         let mut views: Vec<_> = scenes.iter().map(|&s| self.view(s)).collect();
-        views.iter_mut().for_each(|view| view.calendar_id = None);
+        views.iter_mut().for_each(|view| {
+            view.calendar_id = None;
+            view.calendar_link_hidden = false;
+        });
         views
     }
     /// Mọi bảng mà một lượt bị từ chối không được đụng tới.
@@ -98,7 +101,7 @@ fn ten_scenes_from_the_goal() {
     for (&scene, d) in s.iter().zip(1..) {
         c.set(scene, day(calendar, d), None);
     }
-    let times = c.times(&s);
+    let times = c.moments(&s);
     let raw = |c: &Case| {
         c.run(|t| {
             rows(
@@ -115,7 +118,7 @@ fn ten_scenes_from_the_goal() {
     c.remove(calendar);
     c.reopen();
     assert_eq!(c.shown(&s), [None; 10]);
-    assert_eq!(c.times(&s), times);
+    assert_eq!(c.moments(&s), times);
     assert_eq!(raw(&c), before, "only the hidden flag may change");
     assert_eq!(c.run(|t| count(t, EVENTS)), changed + 1);
     // Lịch ở Lưu trữ vẫn đọc và quy đổi được.
@@ -124,7 +127,7 @@ fn ten_scenes_from_the_goal() {
     c.restore(calendar);
     c.reopen();
     assert_eq!(c.shown(&s), [Some(calendar); 10]);
-    assert_eq!(c.times(&s), times);
+    assert_eq!(c.moments(&s), times);
     assert_eq!(raw(&c), before);
     assert_eq!(c.run(|t| count(t, EVENTS)), changed + 2);
     let lifecycle =

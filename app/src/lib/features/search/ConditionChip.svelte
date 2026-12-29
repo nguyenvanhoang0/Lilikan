@@ -37,6 +37,8 @@
     multiple
     compact
     searchable={filterable}
+    allLabel={t("search.filters.all")}
+    selectedStyle="mark"
   />
   <button
     type="button"
@@ -66,5 +68,9 @@
     color: var(--color-text-muted);
     font: inherit;
     cursor: pointer;
+  }
+  button:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
 </style>

@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E46`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E46`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 741–753 | 741–753 | 569 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 1–95 | 1–95 | 387 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 1–105 | 1–105 | 443 |
 | 3 | `app/src/lib/features/idea-capture/IdeaTriage.svelte` | dòng 1–70 | 1–70 | 272 |
 
 ## Mục tiêu

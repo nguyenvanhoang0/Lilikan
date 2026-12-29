@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói của Wiki; xóa, Lưu trữ Quyển; phiếu nối Wiki ở trang Quyển (dự kiến); [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md).
 - **Bản sửa của** Không có. Bước 7B của 15 §4 và 17 §2.4 đòi phần này nhưng chưa phiếu nào nhận (báo cáo rà soát #521, PK-08). Ý tưởng đã có ở [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md). Viết theo lệnh chủ dự án 28/12 09:06. Sửa 28/12 (TL) theo mô phỏng #985 và báo cáo 28/12 09:30, chủ dự án đồng ý 28/12 14:00: tách «Lấy bản gói» sang [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md); ca nào chạy qua lệnh Tauri; mã lỗi khi gói trỏ sai Quyển; các biên của `place_profile`. [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 6; [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 4 (TL 29/12).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #985 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #985 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-B42](P-B42-lenh-tauri-wiki.md) đã gộp) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** phiếu nối Wiki ở trang Quyển (dự kiến)
 
 ## Mục lục đọc
@@ -96,18 +96,19 @@ Hiện bảng `wiki_placements` có từ migration đầu nhưng không mã nào
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Đặt chỗ, tạo ở Quyển, danh sách
-- [ ] Điểm nối Quyển, codec
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Đặt chỗ, tạo ở Quyển, danh sách
+- [x] Điểm nối Quyển, codec
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; ca 15–18 đi qua đường sao lưu, nhập thật của N1. Ca 6, 14, 19 có thể xanh ngay.
-- [ ] Ca 11, 12 chạy cả qua `lib_volume_delete`. Ca 10, 13 chạy ở lõi với **cùng** hằng điểm nối mà adapter dùng, vì chưa có lệnh Tauri cho hoàn tác xóa Quyển và hoàn tác gom nhóm.
-- [ ] Bộ thử của P-M17, P-M34, P-M79, P-B42, P-B47 đạt; chỉ thêm trường mới ở chỗ so cả kiểu.
-- [ ] Số câu SQL của danh sách không tăng theo số hồ sơ, số Quyển.
+- [x] Mọi ca của Bảng ca đạt; ca 15–18 đi qua đường sao lưu, nhập thật của N1. Ca 6, 14, 19 có thể xanh ngay.
+- [x] Ca 11, 12 chạy cả qua `lib_volume_delete`. Ca 10, 13 chạy ở lõi với **cùng** hằng điểm nối mà adapter dùng, vì chưa có lệnh Tauri cho hoàn tác xóa Quyển và hoàn tác gom nhóm.
+- [x] Bộ thử của P-M17, P-M34, P-M79, P-B42, P-B47 đạt; chỉ thêm trường mới ở chỗ so cả kiểu.
+- [x] Số câu SQL của danh sách không tăng theo số hồ sơ, số Quyển.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1197 đã duyệt Đạt.
 
 ## Không làm
 
@@ -115,4 +116,21 @@ Màn Wiki ở trang Quyển, ô chọn Quyển khi tạo hồ sơ (phiếu nối
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 18/18, báo cáo mô phỏng #985. Đọc thêm: `package/copies.rs`, `package/mod.rs` (đang sửa), N1 `import/reconcile.rs`, `apply/modules.rs` (cách đổi ID và so khác), N2 `volume.rs`, `volume_undo.rs`, `empty_items.rs`, `archive_preview.rs` (điểm nối và Quyển trống), codec Ý tưởng ở #1184 (Quyển máy đã xóa).
+- **Đã xong:**
+  - `m02_wiki/placement.rs`: `place_profile`, `WikiVolumeLifecycle`. `create_profile_in` tạo và đặt trong một giao dịch; `create_profile` giữ chữ ký cũ nên bộ thử cũ chỉ thêm một trường ở `tests/read_model.rs`.
+  - Danh sách tại Quyển lọc trong câu truy vấn; dòng có `volume_id`, vắng khi chưa xếp.
+  - Gói mang `placements`; lệnh `wiki_profile_volume_set`; `VOLUME_HOOKS` có thêm Wiki.
+- **Kiểm:** các lệnh ở `AGENTS.md` đạt tại máy, trừ ba ca `rebuild_faults` về tệp chỉ đọc đỏ khi chạy bằng `root`; cùng tệp thử chạy bằng tài khoản thường thì xanh. API mới chưa có ở mã cũ nên ca đỏ chứng minh bằng 15 đột biến, 14 bị đúng ca của nó bắt. Đột biến còn lại bỏ phép kiểm Quyển khác Truyện lúc nạp: hậu kiểm của codec vẫn trả cùng mã. Ca 6, 14, 19 là hồi quy.
+- Ca 10, 13 chạy qua Tauri: `lib_volume_delete_undo`, `lib_chapters_move_undo` nay đã có lệnh.
+- **Còn mở:** #1182 cùng sửa `profile.rs`, `wiki_reader.rs`, `mod.rs`: bên gộp sau lấy `main`. Vế «Lấy bản gói» của ca 16 thuộc [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md).
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp, không chặn):
+
+1. Gói xếp hồ sơ vào Quyển đúng Truyện mà máy đã xóa: phiếu không nêu. Đã chọn cho hồ sơ về Truyện, vì trả `io.unreadable` sẽ chặn cả gói. Quyển máy đang Lưu trữ thì giữ hàng, danh sách đọc như chưa xếp cho tới khi khôi phục Quyển.
+2. Gửi lại `wiki_profile_volume_set` cùng `op_id` trả `previous_volume_id` là chỗ mới, vì lượt đầu đã đổi. Phiếu nối phải giữ chỗ cũ mà nó đang hiện, hoặc cần biên nhận riêng?
+3. Quyển chưa đặt tên và chỉ có hồ sơ hay ý tưởng vẫn bị `lib_volume_create` coi là trống và mở lại (`empty_items.rs`, N2, ngoài phạm vi). Có cần phiếu riêng không?
+4. Đặt chỗ không đổi `updated_utc_ms` của hồ sơ, theo Hợp đồng; Ý tưởng thì có đổi.
+
+**Đóng phiếu (TL, 29/12):** PR #1197 đã gộp vào `main` qua PR ghép #1238. TL trả lời: câu 1 giữ; câu 2 màn tự giữ chỗ cũ, ghi ở [P-E32](P-E32-wiki-o-trang-quyen.md); câu 3 làm ở Phần 2 của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ca 6; câu 4 giữ.

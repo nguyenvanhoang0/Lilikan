@@ -5,7 +5,7 @@
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M98](P-M98-lich-v1-tren-du-lieu-that.md); **Mở khóa** M7 bước 2 (đợt 6)
+- **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) ([P-M98](P-M98-lich-v1-tren-du-lieu-that.md) đã gộp #1168); **Mở khóa** M7 bước 2 (đợt 6)
 
 ## Mục lục đọc
 

@@ -4,7 +4,7 @@ use crate::foundation::n1_vault::archive;
 mod backup;
 mod view;
 
-fn enable(v: &Vault, s: Uuid, on: bool) {
+pub(super) fn enable(v: &Vault, s: Uuid, on: bool) {
     cfg_module_set(
         v,
         CfgModuleSetReq {

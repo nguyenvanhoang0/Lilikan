@@ -16,6 +16,8 @@ use lilikan_core::{
     modules::m10_tr::{self, SetSourceReq, SourceReference},
 };
 
+mod terms;
+
 struct Pair {
     app: Harness,
     vault: Vault,

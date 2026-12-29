@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Ô hai khung cùng một hồ sơ nhận từ P-E31, mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8, 9 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E68](P-E68-soan-thao-nho-bo-cuc.md), [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** —
+- **Cần có trước** [P-E68](P-E68-soan-thao-nho-bo-cuc.md), [P-E53](P-E53-viet-bai-o-muc-ho-so.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 66–112 | 66–112 | 381 |
 | 2 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 1–105 | 1–105 | 395 |
-| 3 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–70 | 1–70 | 317 |
+| 3 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 1–69 | 1–69 | 317 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 366–384 | 366–384 | 498 |
 
 ## Mục tiêu
@@ -34,6 +34,8 @@
 - Vùng viết hẹp thì hỏi như đã chốt 25/12; khung xếp chồng cao ít nhất 240 px.
 - Lỗi trong một khung không làm hỏng khung viết.
 - Màn đã mở ở khung mà công cụ bị tắt: khung hiện câu công cụ tắt, bản văn nguyên.
+- Phần mở trang hồ sơ **chỉ đọc** ở khung phụ đã tách sang [P-F15](P-F15-goi-ho-so-khi-dang-viet.md), không chờ phiếu này. Ở đây thêm Timeline, trang soạn hồ sơ và các màn khác.
+- Cột Timeline có nút «Mở Timeline toàn không gian» ở cuối bảng, dùng chung cách mở của phiếu này ([HD-67](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md)).
 
 ## Miền hỗ trợ
 

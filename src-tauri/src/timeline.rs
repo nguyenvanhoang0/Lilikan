@@ -1,5 +1,12 @@
 //! Lệnh Timeline trên kho của phiên hiện tại.
-use crate::state::{AppState, utc_now_ms};
+use crate::{
+    module_hooks::SCENE,
+    state::{AppState, utc_now_ms},
+};
+use lilikan_core::modules::m04_tl::commands::{
+    TlChapterScenesGetReq, TlChapterScenesGetRes, TlSceneCreateFromTextReq,
+    TlSceneCreateFromTextRes,
+};
 use lilikan_core::{
     common::error::AppError,
     modules::m04_tl::commands::{
@@ -31,6 +38,22 @@ pub(crate) fn tl_timeline_list(
 }
 
 #[tauri::command]
+pub(crate) fn tl_chapter_scenes_get(
+    state: State<'_, AppState>,
+    req: TlChapterScenesGetReq,
+) -> Result<TlChapterScenesGetRes, AppError> {
+    commands::tl_chapter_scenes_get(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn tl_scene_create_from_text(
+    state: State<'_, AppState>,
+    req: TlSceneCreateFromTextReq,
+) -> Result<TlSceneCreateFromTextRes, AppError> {
+    commands::tl_scene_create_from_text(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
 pub(crate) fn tl_scene_create(
     state: State<'_, AppState>,
     req: TlSceneCreateReq,
@@ -51,7 +74,7 @@ pub(crate) fn tl_scene_move(
     state: State<'_, AppState>,
     req: TlSceneMoveReq,
 ) -> Result<TlSceneMoveRes, AppError> {
-    commands::tl_scene_move(&state.session()?.vault, req)
+    commands::tl_scene_move(&state.session()?.vault, req, utc_now_ms()?, SCENE)
 }
 
 #[tauri::command]
@@ -59,7 +82,7 @@ pub(crate) fn tl_scene_archive(
     state: State<'_, AppState>,
     req: TlSceneArchiveReq,
 ) -> Result<TlSceneArchiveRes, AppError> {
-    commands::tl_scene_archive(&state.session()?.vault, req, utc_now_ms()?)
+    commands::tl_scene_archive(&state.session()?.vault, req, utc_now_ms()?, SCENE)
 }
 
 #[tauri::command]
@@ -67,7 +90,7 @@ pub(crate) fn tl_scene_restore(
     state: State<'_, AppState>,
     req: TlSceneRestoreReq,
 ) -> Result<TlSceneRestoreRes, AppError> {
-    commands::tl_scene_restore(&state.session()?.vault, req, utc_now_ms()?)
+    commands::tl_scene_restore(&state.session()?.vault, req, utc_now_ms()?, SCENE)
 }
 
 #[tauri::command]

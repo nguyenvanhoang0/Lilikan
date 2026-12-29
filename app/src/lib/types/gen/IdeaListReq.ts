@@ -14,7 +14,11 @@ scope_id?: string,
  */
 lifecycle_code?: string, 
 /**
- * Lọc lượt dùng, none là chưa dùng.
+ * Chỉ lấy ý đang gắn vào Chương, Doc bản thảo hoặc cảnh này. Không hợp loại thì ra trống.
+ */
+target_id?: string, 
+/**
+ * Lọc lượt dùng, none là chưa dùng. Có đích thì xét trên đúng đích đó.
  */
 use_code?: string, 
 /**

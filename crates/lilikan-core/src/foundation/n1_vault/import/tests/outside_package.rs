@@ -799,6 +799,34 @@ fn p_a44_09_rejects_wrong_owner_before_reconnect_or_keep() {
     }
 }
 
+// Nghiệm thu P-C33 dòng 6 (P-A44 ca 9): cùng loại và phần sở hữu nhưng khác phạm vi.
+// Nối lại sẽ chuyển đối tượng sang Truyện khác, nên cả hai đường nối đều phải từ chối.
+#[test]
+fn p_a44_09_rejects_wrong_scope_before_reconnect() {
+    let packages = Packages::new(OWNER);
+    for package in [packages.b(), packages.b_with_ledger()] {
+        let target = target();
+        let other = story(target.vault());
+        seed(
+            target.vault(),
+            Z,
+            KIND,
+            OWNER,
+            Some(other),
+            "active",
+            "outside_package",
+        );
+        let before = z(target.vault());
+        let codec = Fake::default();
+        assert_eq!(
+            import(target.vault(), &package, &codec).unwrap_err().code,
+            "db.integrity"
+        );
+        assert!(codec.loaded.lock().unwrap().is_empty());
+        assert_eq!(z(target.vault()), before);
+    }
+}
+
 #[test]
 fn p_a44_09_restore_rejects_owner_before_codec() {
     let target = target();

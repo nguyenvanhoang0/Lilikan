@@ -13,15 +13,15 @@ import {
   cfgDiagMark,
   cfgIncidentGet,
   cfgScopeGet,
-  wikiProfileGet,
-  wikiProfileList,
   edDocCreate,
   edDocOpen,
   edDocRename,
   edDocSave,
   edResumeGet,
+  verList,
   edResumeSet,
   jourGoalList,
+  jourGoalPinList,
   jourGoalProgressGet,
   jourGoalCreate,
   jourGoalTargetSet,
@@ -73,13 +73,23 @@ import {
   tlTimelineCreate,
   tlTimelineList,
   tlViewGet,
+  tlChapterScenesGet,
   tlSceneCreate,
+  tlSceneCreateFromText,
   tlSceneUpdate,
   tlSceneArchive,
   tlSceneRestore,
   tlArcSave,
   tlArcArchive,
   tlArcRestore,
+  trTermList,
+  trTermMissingList,
+  trTermRemove,
+  trTermSave,
+  trTermStatusSet,
+  wikiProfileFind,
+  wikiProfileGet,
+  wikiProfileList,
   libShelfList,
   libStoryCreate,
   libReviewList,
@@ -156,13 +166,21 @@ export interface WritingCommands {
   readonly tlTimelineCreate: typeof tlTimelineCreate;
   readonly tlTimelineList: typeof tlTimelineList;
   readonly tlViewGet: typeof tlViewGet;
+  readonly tlChapterScenesGet: typeof tlChapterScenesGet;
   readonly tlSceneCreate: typeof tlSceneCreate;
+  readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
   readonly tlSceneArchive: typeof tlSceneArchive;
   readonly tlSceneRestore: typeof tlSceneRestore;
   readonly tlArcSave: typeof tlArcSave;
   readonly tlArcArchive: typeof tlArcArchive;
   readonly tlArcRestore: typeof tlArcRestore;
+  readonly trTermList: typeof trTermList;
+  readonly trTermMissingList: typeof trTermMissingList;
+  readonly trTermRemove: typeof trTermRemove;
+  readonly trTermSave: typeof trTermSave;
+  readonly trTermStatusSet: typeof trTermStatusSet;
+  readonly wikiProfileFind: typeof wikiProfileFind;
   readonly libShelfList: typeof libShelfList;
   readonly libReviewList: typeof libReviewList;
   readonly libReviewResolve: typeof libReviewResolve;
@@ -176,6 +194,7 @@ export interface WritingCommands {
   readonly libProgressConfirm: typeof libProgressConfirm;
   readonly libProgressUndo: typeof libProgressUndo;
   readonly jourGoalList: typeof jourGoalList;
+  readonly jourGoalPinList: typeof jourGoalPinList;
   readonly jourGoalProgressGet: typeof jourGoalProgressGet;
   readonly jourGoalCreate: typeof jourGoalCreate;
   readonly jourGoalTargetSet: typeof jourGoalTargetSet;
@@ -207,6 +226,7 @@ export interface WritingCommands {
   readonly edDocOpen: typeof edDocOpen;
   readonly edDocSave: typeof edDocSave;
   readonly edDocRename: typeof edDocRename;
+  readonly verList: typeof verList;
   readonly edResumeGet: typeof edResumeGet;
   readonly edResumeSet: typeof edResumeSet;
   readonly cfgDiagMark: typeof cfgDiagMark;
@@ -254,13 +274,21 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlTimelineCreate,
   tlTimelineList,
   tlViewGet,
+  tlChapterScenesGet,
   tlSceneCreate,
+  tlSceneCreateFromText,
   tlSceneUpdate,
   tlSceneArchive,
   tlSceneRestore,
   tlArcSave,
   tlArcArchive,
   tlArcRestore,
+  trTermList,
+  trTermMissingList,
+  trTermRemove,
+  trTermSave,
+  trTermStatusSet,
+  wikiProfileFind,
   libShelfList,
   libReviewList,
   libReviewResolve,
@@ -274,6 +302,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libProgressConfirm,
   libProgressUndo,
   jourGoalList,
+  jourGoalPinList,
   jourGoalProgressGet,
   jourGoalCreate,
   jourGoalTargetSet,
@@ -306,6 +335,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edDocSave,
   edDocRename,
   edResumeGet,
+  verList,
   edResumeSet,
   cfgDiagMark,
   cfgIncidentGet,

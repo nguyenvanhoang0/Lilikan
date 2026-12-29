@@ -34,6 +34,7 @@
   let confirming = $state(false);
   let preview = $state.raw({ total: 0, caseDiffers: 0 });
   let queryInput = $state<HTMLInputElement>();
+  let bar = $state<HTMLElement>();
   let unsubscribe: (() => void) | undefined;
 
   const finder = () => docEditor()?.find;
@@ -75,13 +76,15 @@
     const instance = docEditor();
     if (instance === null) return;
     const { find, editor } = instance;
+    // Tìm và thay là lệnh ghi: khung chỉ xem thì không mở (phiếu P-B96).
+    if (withReplace && !editor.isEditable) return;
     // Đang đứng ở thanh thì vùng chọn cũ của vùng viết không phải ý định mới.
     const seed = open && !editor.isFocused ? "" : find.start();
     if (!open) {
       open = true;
       replacing = false;
       query = "";
-      unsubscribe = find.subscribe(() => (found = find.snapshot()));
+      unsubscribe = find.subscribe(() => void refresh(find.snapshot()));
     }
     if (withReplace) replacing = true;
     if (seed.length > 0) query = seed;
@@ -90,6 +93,19 @@
     find.setQuery(query, matchCase);
     queryInput?.focus();
     queryInput?.select();
+  }
+
+  // Nút đang giữ tiêu điểm mà mờ đi thì trình duyệt bỏ tiêu điểm, Ctrl+Z không còn tới đâu: đưa về vùng viết.
+  async function refresh(next: FindSnapshot): Promise<void> {
+    const focused = globalThis.document.activeElement;
+    const held =
+      focused instanceof HTMLButtonElement && bar?.contains(focused)
+        ? focused
+        : null;
+    found = next;
+    if (held === null) return;
+    await tick();
+    if (held.disabled) docEditor()?.editor.view.focus();
   }
 
   function close(): void {
@@ -133,15 +149,17 @@
     } else if (event.altKey && !event.ctrlKey && event.code === "KeyC") {
       event.preventDefault();
       toggleCase();
-    } else if (
-      event.ctrlKey &&
-      !event.shiftKey &&
-      event.key.toLowerCase() === "z" &&
-      !(event.target instanceof HTMLInputElement)
-    ) {
-      // Focus ở lại nút sau khi thay từng chỗ: Ctrl+Z ở đó hoàn tác vùng viết, còn trong ô chữ là của ô.
+    } else if (event.ctrlKey && !(event.target instanceof HTMLInputElement)) {
+      // Focus ở lại nút sau khi thay từng chỗ: Ctrl+Z, Ctrl+Y, Ctrl+Shift+Z ở đó là của vùng viết, còn trong ô chữ
+      // là của ô.
+      const key = event.key.toLowerCase();
+      const redo = event.shiftKey ? key === "z" : key === "y";
+      if (!redo && (event.shiftKey || key !== "z")) return;
       event.preventDefault();
-      if (found.editable) docEditor()?.editor.commands.undo();
+      if (!found.editable) return;
+      const commands = docEditor()?.editor.commands;
+      if (redo) commands?.redo();
+      else commands?.undo();
     }
   }
 
@@ -170,6 +188,7 @@
   <!-- Phím của cả thanh nổi lên từ các ô và nút bên trong. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
+    bind:this={bar}
     class="find-bar"
     role="search"
     bind:offsetHeight={height}
@@ -238,9 +257,14 @@
         </label>
         <Button
           label={t("studio.find.replace")}
+          disabled={found.total === 0}
           onclick={() => finder()?.replaceCurrent(replacement)}
         />
-        <Button label={t("studio.find.replace_all")} onclick={askReplaceAll} />
+        <Button
+          label={t("studio.find.replace_all")}
+          disabled={found.total === 0}
+          onclick={askReplaceAll}
+        />
       {:else}
         <Button
           label={t("studio.find.replace_open")}

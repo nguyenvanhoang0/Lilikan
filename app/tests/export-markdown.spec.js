@@ -114,6 +114,17 @@ async function pickFolder(page) {
   await expect(page.locator("[data-path]")).toHaveText(DIRECTORY);
 }
 
+// Phục hồi rồi mở kho mới: kho đang mở đổi trong lúc việc còn chạy.
+async function restoreVault(page) {
+  await go(page, "#/settings/data");
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  const restore = page.getByRole("dialog");
+  await button(restore, "Tiếp").click();
+  await button(restore, "Phục hồi").click();
+  await button(restore, "Mở kho mới").click();
+  await expect(heading(page)).toHaveText("Thư viện");
+}
+
 async function submitStory(page) {
   await pickFolder(page);
   await button(page, "Xuất").click();
@@ -349,19 +360,180 @@ test("shows the same card after leaving and coming back", async ({ page }) => {
   await expect(heading(page)).toHaveText("Xuất Markdown");
 });
 
-for (const command of ["vaultExport", "vaultJobStatus"])
-  test(`retries a timed out ${command} with the same op_id`, async ({
+test("retries a timed out vaultExport with the same op_id", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    faults: [
+      {
+        command: "vaultExport",
+        callNumber: 1,
+        code: "op.timeout",
+        after: true,
+      },
+    ],
+  });
+  await submitStory(page);
+  await button(card(page), "Thử lại").click();
+  await expect(heading(page)).toHaveText("Đã xuất 33 tệp");
+  const [first, second] = await ipc.requests("vaultExport");
+  expect(second).toEqual(first);
+});
+
+// P-E56 ca 1: lượt hỏi tiến độ lỗi không có nghĩa là việc hỏng.
+const readFaults = (codes, from = 2) =>
+  codes.map((code, index) => ({
+    command: "vaultJobStatus",
+    callNumber: from + index,
+    code,
+  }));
+// Thay hẳn câu trả lời để việc mẫu không tiến thêm.
+const RUNNING = { phase: "running", item_count: 7, receipt: null, error: null };
+const recheck = (page) => button(card(page), "Kiểm tra lại");
+
+for (const code of ["db.busy", "op.timeout"])
+  test(`P-E56 case 1 ${code} while reading progress keeps the job running`, async ({
     page,
   }) => {
     const ipc = await open(page, {
-      faults: [{ command, callNumber: 1, code: "op.timeout", after: true }],
+      faults: [
+        ...readFaults([code, code, code]),
+        { command: "vaultJobStatus", callNumber: 5, hold: true },
+      ],
     });
     await submitStory(page);
-    await button(card(page), "Thử lại").click();
+    await expect.poll(ipc.held).toHaveLength(1);
+    await expect(card(page)).toContainText("Đang chạy");
+    await expect(card(page).getByRole("alert")).toHaveCount(0);
+    await expect(recheck(page)).toHaveCount(0);
+    await ipc.release("vaultJobStatus", 5);
     await expect(heading(page)).toHaveText("Đã xuất 33 tệp");
-    const [first, second] = await ipc.requests("vaultExport");
-    expect(second).toEqual(first);
+    expect(await ipc.requests("vaultExport")).toHaveLength(1);
   });
+
+test("P-E56 case 1 ten busy reads in a row stop and only read again on request", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    // Lượt 11 đọc được nên lần bận sau đếm lại từ đầu; mười lần liền là 12 đến 21.
+    faults: [
+      ...readFaults(Array(9).fill("db.busy")),
+      { command: "vaultJobStatus", callNumber: 11, replace: RUNNING },
+      ...readFaults(Array(10).fill("db.busy"), 12),
+    ],
+  });
+  await submitStory(page);
+  await expect(recheck(page)).toBeVisible({ timeout: 15_000 });
+  await expect(card(page)).toContainText("Đang chạy");
+  await expect(card(page).getByRole("alert")).toContainText("Kho đang bận");
+  expect(await ipc.requests("vaultJobStatus")).toHaveLength(21);
+  await page.waitForTimeout(3 * PARAMS.goi.chu_ky_hoi_tien_do);
+  expect(await ipc.requests("vaultJobStatus")).toHaveLength(21);
+
+  await recheck(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(heading(page)).toHaveText("Đã xuất 33 tệp");
+  const [{ op_id }] = await ipc.requests("vaultExport");
+  expect(await ipc.requests("vaultExport")).toHaveLength(1);
+  for (const { job_id } of await ipc.requests("vaultJobStatus"))
+    expect(job_id).toBe(op_id);
+});
+
+test("P-E56 case 1 another read error keeps the card and offers a new check", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    faults: [
+      ...readFaults(["internal.bug"]),
+      { command: "vaultJobStatus", callNumber: 3, hold: true },
+    ],
+  });
+  await submitStory(page);
+  await expect(card(page).getByRole("alert")).toContainText(
+    "Lilikan gặp lỗi ngoài dự kiến.",
+  );
+  await expect(card(page)).toContainText("Đang chạy");
+  await expect(button(card(page), "Hủy")).toBeVisible();
+  await expect(button(card(page), "Đóng")).toHaveCount(0);
+  await recheck(page).focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(ipc.held).toHaveLength(1);
+  // Nút vừa bấm biến mất: tiêu điểm ở lại thẻ, câu lỗi cũ cũng đi.
+  await expect(recheck(page)).toHaveCount(0);
+  await expect(card(page).getByRole("alert")).toHaveCount(0);
+  await expect(page.locator("[data-job-slot]")).toBeFocused();
+  await ipc.release("vaultJobStatus", 3);
+  await expect(heading(page)).toHaveText("Đã xuất 33 tệp");
+  expect(await ipc.requests("vaultExport")).toHaveLength(1);
+});
+
+test("P-E56 case 1 cancelling while the check is stopped reads the job again", async ({
+  page,
+}) => {
+  const ipc = await open(page, { faults: readFaults(["internal.bug"]) });
+  await submitStory(page);
+  await expect(recheck(page)).toBeVisible();
+  await button(card(page), "Hủy").click();
+  await expect(card(page)).toContainText("Đã dừng");
+  await expect(recheck(page)).toHaveCount(0);
+  expect(await ipc.requests("vaultExport")).toHaveLength(1);
+});
+
+// Hồi quy, xanh trên mã cũ: đổi kho thì thôi hỏi.
+test("P-E56 case 1 a new vault stops the retries of the old one", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    url: "/?backup-generations=3#/p/export-markdown",
+    faults: [
+      { command: "vaultJobStatus", callNumber: 2, code: "db.busy", hold: true },
+    ],
+  });
+  await submitStory(page);
+  await expect.poll(ipc.held).toHaveLength(1);
+  await restoreVault(page);
+  await ipc.release("vaultJobStatus", 2);
+  await page.waitForTimeout(3 * PARAMS.goi.chu_ky_hoi_tien_do);
+  const [{ op_id }] = await ipc.requests("vaultExport");
+  const polls = await ipc.requests("vaultJobStatus");
+  expect(polls.filter(({ job_id }) => job_id === op_id)).toHaveLength(2);
+  await go(page, "#/p/export-markdown");
+  await expect(heading(page)).toHaveText("Xuất Markdown");
+  await expect(card(page)).toHaveCount(0);
+});
+
+test("P-E56 case 2 a failed cancel says so and can be pressed again", async ({
+  page,
+}) => {
+  const ipc = await open(page, {
+    faults: [
+      {
+        command: "vaultJobStatus",
+        callNumber: 2,
+        replace: RUNNING,
+        hold: true,
+      },
+      { command: "vaultJobStatus", callNumber: 3, hold: true },
+      { command: "vaultJobCancel", callNumber: 1, code: "db.busy" },
+    ],
+  });
+  await submitStory(page);
+  await expect.poll(ipc.held).toHaveLength(1);
+  await button(card(page), "Hủy").click();
+  const alert = card(page).getByRole("alert");
+  await expect(alert).toContainText("Kho đang bận");
+  await expect(card(page)).toContainText("Đang chạy");
+  // Lượt hỏi tiến độ kế tiếp không xóa câu lỗi khi tác giả chưa kịp đọc.
+  await ipc.release("vaultJobStatus", 2);
+  await expect.poll(ipc.held).toHaveLength(1);
+  await expect(card(page)).toContainText("đã xử lý 7 mục");
+  await expect(alert).toContainText("Kho đang bận");
+  await button(card(page), "Hủy").click();
+  await expect(alert).toHaveCount(0);
+  await expect.poll(() => ipc.requests("vaultJobCancel")).toHaveLength(2);
+  await ipc.release("vaultJobStatus", 3);
+  await expect(card(page)).toContainText("Đã dừng");
+});
 
 test("agreeing to replace files sends a new op_id, also after coming back", async ({
   page,
@@ -406,8 +578,8 @@ test("lists at most eight existing files before replacing them", async ({
     expect(box.y).toBeGreaterThanOrEqual(0);
     expect(box.y + box.height).toBeLessThanOrEqual(size.height);
     const { scroll, client } = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
+      scroll: document.querySelector("[data-scroll-pane]").scrollWidth,
+      client: document.querySelector("[data-scroll-pane]").clientWidth,
     }));
     expect(scroll).toBe(client);
   }
@@ -425,13 +597,7 @@ test("forgets the export of the previous vault", async ({ page }) => {
   await submitStory(page);
   await expect.poll(ipc.held).toHaveLength(1);
 
-  await go(page, "#/settings/data");
-  await button(page, "Phục hồi toàn Thư viện…").click();
-  const restore = page.getByRole("dialog");
-  await button(restore, "Tiếp").click();
-  await button(restore, "Phục hồi").click();
-  await button(restore, "Mở kho mới").click();
-  await expect(heading(page)).toHaveText("Thư viện");
+  await restoreVault(page);
   await ipc.release("vaultJobStatus", 2);
   await page.waitForTimeout(3 * PARAMS.goi.chu_ky_hoi_tien_do);
   const exported = (await ipc.requests("vaultExport"))[0].op_id;
@@ -505,8 +671,8 @@ test("fits a window of 840 px", async ({ page }) => {
   const overflow = () =>
     page.evaluate(
       () =>
-        document.documentElement.scrollWidth -
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth -
+        document.querySelector("[data-scroll-pane]").clientWidth,
     );
   expect(await overflow()).toBe(0);
   await go(page, "#/settings/data");

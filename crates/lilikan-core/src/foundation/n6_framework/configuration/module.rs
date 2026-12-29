@@ -178,7 +178,7 @@ pub fn cfg_module_set(
     })
 }
 
-const LEVEL_CHANGED: &str = "scope.level_changed";
+pub(super) const LEVEL_CHANGED: &str = "scope.level_changed";
 
 pub(super) fn append_level_change(
     tx: &Transaction<'_>,

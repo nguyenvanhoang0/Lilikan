@@ -4,6 +4,7 @@
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast } from "../../shell/toast";
   import { viewState } from "../../shell/view-state";
+  import { TRANSLATION_LANGUAGES } from "../../text/languages";
   import { currentPoint, shortVersionName, versionName } from "./model";
   import {
     createTranslation,
@@ -12,7 +13,6 @@
     markReviewed,
     ORIGINAL_CONTENT,
     readComparison,
-    SAMPLE_LANGUAGES,
     sampleState,
     type Opened,
   } from "./sample";
@@ -77,7 +77,7 @@
     <TranslationView
       {comparison}
       originalContent={ORIGINAL_CONTENT}
-      languages={SAMPLE_LANGUAGES}
+      languages={TRANSLATION_LANGUAGES}
       situation={current}
       onedit={() => (sample = editOriginal(sample, Date.now()))}
       onmark={mark}

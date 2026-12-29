@@ -811,7 +811,7 @@ fn counts_minutes_in_each_story_when_one_session_touches_two_stories() {
 // Nghiệm thu P-M29 vòng 1: M8 giữ ngày N6 đã ghi khi độ lệch lúc đọc đổi.
 #[test]
 fn keeps_one_closed_session_with_each_offset_on_its_own_day() {
-    use crate::foundation::n6_framework::session_recorder::{Edit, TransactionKind};
+    use crate::foundation::n6_framework::session_recorder::{Edit, EditPlace, TransactionKind};
 
     let (_dir, vault) = open_vault();
     let journey = Journey::new(&vault, LIBRARY);
@@ -832,7 +832,7 @@ fn keeps_one_closed_session_with_each_offset_on_its_own_day() {
             at,
             Edit {
                 doc: DOC,
-                scope: Scope::Story(STORY),
+                place: EditPlace::Text(Scope::Story(STORY)),
                 version_id: None,
                 kind: TransactionKind::Typing,
                 added,
@@ -1007,6 +1007,19 @@ fn m50_follows_the_entire_chain() {
         chapter_weeks(&vault, [DAY, SECOND_WEEK, "2026-12-30"]),
         [1., 0., 0.]
     );
+}
+
+// Nghiệm thu P-C33 dòng 22 (P-M50, đồng hồ lùi): lùi về đúng mili giây của lần đầu thì ba lượt
+// thành vòng, không lượt nào là gốc, và truy vấn vẫn phải dừng. Lùi về giữa thì còn gốc ở tuần đầu.
+#[test]
+fn m50_clock_rollback_keeps_the_root_unless_it_closes_a_loop() {
+    for (rollback, weeks) in [(0, [0., 0.]), (WEEK_MS / 2, [1., 0.])] {
+        let (_dir, vault) = open_vault();
+        for offset in [0, WEEK_MS, rollback] {
+            confirm_draft(&vault, START + offset);
+        }
+        assert_eq!(chapter_weeks(&vault, [DAY, SECOND_WEEK]), weeks);
+    }
 }
 
 // Nghiệm thu P-M50 ca 3: hồi quy, xanh trên mã cũ.

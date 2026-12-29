@@ -16,15 +16,23 @@
     current: "reference" | "own";
     // Rỗng thì áp ngay, không qua xem trước.
     preview: ApplyPreview | null;
+    // Mở từ «Chuyển thành bản riêng…»: cách áp đã chọn, vào thẳng bước xem trước.
+    converting?: boolean;
     onclosed: (mode: ApplyMode | null) => void;
   }
 
-  let { crumb, current, preview, onclosed }: Props = $props();
+  let {
+    crumb,
+    current,
+    preview,
+    converting = false,
+    onclosed,
+  }: Props = $props();
 
   let mode = $state<string>(
-    untrack(() => (current === "own" ? "copy" : "reference")),
+    untrack(() => (converting || current === "own" ? "copy" : "reference")),
   );
-  let previewing = $state(false);
+  let previewing = $state(untrack(() => converting));
   let result: ApplyMode | null = null;
   let box: SetDialogHandle;
 
@@ -113,7 +121,7 @@
     <Button
       label={t("settings_writing.apply.cancel")}
       onclick={() => {
-        if (previewing) previewing = false;
+        if (previewing && !converting) previewing = false;
         else box.close();
       }}
     />

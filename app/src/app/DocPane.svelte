@@ -22,8 +22,11 @@
   } from "../lib/editor/create-editor";
   import { firstLine } from "../lib/features/library/draft-text";
   import LoadError from "../lib/features/library/LoadError.svelte";
+  import SceneLayer from "../lib/features/scene-forms/SceneLayer.svelte";
+  import { contentParagraphs } from "../lib/features/scene-forms/scenes";
   import PaperHead from "../lib/features/studio-tabs/PaperHead.svelte";
   import { asAppError } from "../lib/features/settings/backup-text";
+  import { keepReadingPlace } from "../lib/features/tool-rail/reading-place";
   import { t } from "../lib/i18n/translate";
   import type { AppError } from "../lib/types/gen/AppError";
   import { ERROR_RETRY } from "../lib/types/gen/codes";
@@ -49,7 +52,8 @@
     type StartupResume,
     type WritingSession,
   } from "../lib/workspace/writing-session";
-  import type { DocPaneApi, SavedBody } from "./doc-pane";
+  import { docCounts } from "./doc-counts";
+  import type { DocCounts, DocPaneApi, SavedBody } from "./doc-pane";
   import IncidentBanner from "./IncidentBanner.svelte";
   import IncidentOpening from "./IncidentOpening.svelte";
 
@@ -131,11 +135,18 @@
   let generation = $state(0);
   let unsaved = $state(false);
   let saveError = $state<AppError | null>(null);
+  let counts = $state.raw<DocCounts | null>(null);
+  let savedAt = $state<number | null>(null);
+  // Có lượt lưu đang chờ. Lượt mất phản hồi không bao giờ xong, nên kết quả của vòng lưu cũng tắt cờ này.
+  let saving = $state(false);
   let openingMain = $state(false);
   let openMainError = $state<unknown>(null);
   let openMainUnavailable = $state(false);
   // Chữ đầu của bài đang soạn, đứng thay tên bản thảo còn trống.
   let opening = $state("");
+  // ID đoạn của bản đã lưu sau cùng; đổi khi lượt lưu có thêm, bớt đoạn.
+  let savedParagraphs = $state("");
+  let root = $state<HTMLElement>();
   let session: WritingSession | null = null;
   let prepared = false;
   let alive = true;
@@ -155,6 +166,28 @@
   let shownSearch: SearchOpenTarget | null = null;
   // Lượt đọc sau cùng; kết quả của lượt cũ thì bỏ.
   let readSeq = 0;
+
+  function keepSaved(revision: string, content: DocContent) {
+    latestSaved = { revisionId: revision, content };
+    savedParagraphs = contentParagraphs(content).join();
+  }
+
+  const shownEditor = $derived(editor?.docEditor()?.editor ?? null);
+
+  // Mở, kéo cột công cụ hay đổi bố cục làm chữ xuống dòng lại: giữ chỗ đang đọc. Trình duyệt cùng neo thì bị dời
+  // hai lần.
+  $effect(() => {
+    const area = root?.closest<HTMLElement>("[data-frame-body]");
+    if (!area || !shownEditor || !shown) return;
+    area.style.overflowAnchor = "none";
+    return keepReadingPlace(area, shownEditor);
+  });
+
+  async function save(): Promise<string> {
+    await settle();
+    if (session === null) throw new Error("No writing session");
+    return session.flush();
+  }
 
   // Revision bền sau cùng của Doc.
   function revisionId(): string | undefined {
@@ -218,13 +251,33 @@
       },
       openedDoc: () => opened,
       openingLine: () => opening,
-      isUnsaved: () => unsaved,
+      counts: () => counts,
+      saveState: () =>
+        saving
+          ? "saving"
+          : saveError !== null
+            ? "error"
+            : unsaved
+              ? "editing"
+              : "saved",
+      savedAt: () => savedAt,
+      saveError: () => saveError,
+      async saveAgain() {
+        try {
+          await session?.retry();
+        } catch (reason) {
+          if (alive) saveError = asAppError(reason);
+        }
+      },
       hasUnsaved: () => session?.hasUnsaved ?? false,
       revisionId,
       formatEditor: () =>
         owner && shown && opened?.can_edit
           ? (editor?.docEditor() ?? null)
           : null,
+      isShown: () => shown,
+      editor: () => shownEditor,
+      save,
       canFind: () => findBar !== undefined,
       find: (withReplace) => findBar?.show(withReplace) ?? Promise.resolve(),
       savedBody,
@@ -277,7 +330,11 @@
   }
 
   $effect(() => {
-    const stale = searchOpening !== null && searchOpening !== shownSearch;
+    // Rời kết quả đang hiện mốc cũ cũng phải đọc lại: chữ cũ không được đứng đó mà thiếu dòng báo.
+    const stale =
+      searchOpening === null
+        ? Boolean(shownSearch?.snapshot)
+        : searchOpening !== shownSearch;
     if (!shown || claimed || error !== null || (opened !== null && !stale))
       return;
     untrack(() => void readOnlyOpen());
@@ -378,10 +435,7 @@
   }
 
   function prepare(tiptap: Editor, res: EdDocOpenRes) {
-    latestSaved = {
-      revisionId: res.revision_id,
-      content: res.content as DocContent,
-    };
+    keepSaved(res.revision_id, res.content as DocContent);
     savedByRev.set(res.revision_id, res.content as DocContent);
     if (searchOpening && !placeSearchCaret(tiptap, searchOpening)) {
       invalidSearchPosition("Search segment is missing in the opened revision");
@@ -400,6 +454,11 @@
       if (!transaction.docChanged && !tiptap.view.composing) {
         session?.moveCaret(caretOf(tiptap));
       }
+    });
+    counts = docCounts(tiptap);
+    tiptap.on("transaction", ({ transaction }) => {
+      if (transaction.docChanged || transaction.selectionSet)
+        counts = docCounts(tiptap);
     });
     attach(tiptap, res);
     if (resuming) {
@@ -420,7 +479,10 @@
       const sessionCommands: WritingCommands = {
         ...commands,
         async edDocSave(req) {
-          const result = await commands.edDocSave(req);
+          saving = true;
+          const result = await commands
+            .edDocSave(req)
+            .finally(() => (saving = false));
           if (!savedByRev.has(result.revision_id)) {
             savedByRev.set(result.revision_id, req.content as DocContent);
           }
@@ -443,18 +505,19 @@
         },
         onSaved: () => {
           saveError = null;
+          saving = false;
+          savedAt = Date.now();
           unsaved = session?.hasUnsaved ?? false;
           const currentRev = session?.revisionId;
           if (currentRev !== undefined) {
             const content = savedByRev.get(currentRev);
-            if (content !== undefined) {
-              latestSaved = { revisionId: currentRev, content };
-            }
+            if (content !== undefined) keepSaved(currentRev, content);
             dropOldSaved();
           }
         },
         onError: (received) => {
           saveError = received;
+          saving = false;
           unsaved = session?.hasUnsaved ?? true;
         },
       });
@@ -485,7 +548,7 @@
   }
 </script>
 
-<div class="pane">
+<div class="pane" bind:this={root}>
   {#if error !== null}
     <LoadError {error} {focusFallback} onretry={openAgain} />
   {:else if opened === null}
@@ -559,6 +622,17 @@
         />
       {/key}
     </div>
+    {#if shownEditor && !searchOpening?.snapshot}
+      {#key shownEditor}
+        <SceneLayer
+          editor={shownEditor}
+          {target}
+          area={root}
+          editable={owner && shown && opened.can_edit}
+          {savedParagraphs}
+        />
+      {/key}
+    {/if}
   {/if}
 </div>
 
@@ -566,6 +640,7 @@
   /* Bài cuộn trong khung, nên thanh dính theo mép khung chứ không theo dải khung cửa sổ. */
   .pane {
     --frame-height: 0px;
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-5);
@@ -576,6 +651,11 @@
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
     color: var(--color-text-muted);
+  }
+
+  /* Nền như vùng chọn của bản sao A25 (`.selb`, 22% màu nhấn). */
+  .paper :global(.scene-passage) {
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
   }
 
   /* Chỉ để đo thanh tìm: thanh tự dính ở mép trên của khung. */

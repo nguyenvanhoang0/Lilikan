@@ -79,7 +79,8 @@ fn decide(
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?5)",
         params![
             Uuid::new_v4().as_bytes(),
-            profile.as_bytes(),
+            // Từ P-M93, hàng từ chối không gắn hồ sơ nào.
+            (decision == "confirmed").then_some(profile.as_bytes()),
             CONTEXT.as_bytes(),
             anchor.as_bytes(),
             binding_no,

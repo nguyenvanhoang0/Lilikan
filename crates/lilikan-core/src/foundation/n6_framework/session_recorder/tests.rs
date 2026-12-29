@@ -10,6 +10,7 @@ use super::*;
 
 mod scope_totals;
 pub(super) mod session_day_totals;
+mod wiki;
 
 const UTC_MIDNIGHT: i64 = 1_767_312_000_000; // 2026-01-02 00:00 UTC
 const OFFSET_MIN: i32 = 7 * 60;
@@ -72,7 +73,7 @@ fn at(utc_ms: i64) -> Observation {
 fn typing(doc: DocId, scope: Scope) -> Edit {
     Edit {
         doc,
-        scope,
+        place: EditPlace::Text(scope),
         version_id: None,
         kind: TransactionKind::Typing,
         added: 1,
@@ -127,7 +128,9 @@ fn batches_aggregate_and_replay_without_double_counting() {
     );
     assert_eq!(
         journal.scalar::<i64>(
-            "SELECT count(*) FROM act_daily_totals WHERE sessions = 1 AND words_added = 3",
+            // P-C31, ca 5: gửi lại lô cũng không cộng tiếng gõ hai lần.
+            "SELECT count(*) FROM act_daily_totals
+             WHERE sessions = 1 AND words_added = 3 AND words_typed = 3",
         ),
         2
     );

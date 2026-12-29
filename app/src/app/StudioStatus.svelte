@@ -1,0 +1,227 @@
+<!-- Thanh trạng thái của Soạn thảo thật (phiếu P-E26): đọc số của Doc ở khung đang sửa, không lấy của khung khác.
+     Lượt đọc lỗi thì mục đó vắng, lần lưu, đổi Doc hoặc trở lại cửa sổ kế tiếp đọc lại. -->
+<script lang="ts">
+  import type { WritingCommands } from "../lib/bridge/commands";
+  import type { ScopeFeatures } from "../lib/bridge/scope-features";
+  import { readTodayGoal } from "./today-goal";
+  import StatusBar from "../lib/features/resume/StatusBar.svelte";
+  import {
+    LIVE_STATUS_ITEMS,
+    type StatusItemId,
+    type StatusValues,
+  } from "../lib/features/resume/status";
+  import { appCommands } from "../lib/bridge/app-commands";
+  import { readList } from "../lib/features/review-queue/live-list";
+  import { versionName } from "../lib/features/versions/labels";
+  import type { DocTarget } from "../lib/types/gen/DocTarget";
+  import type { StoryId } from "../lib/types/gen/StoryId";
+  import type { VerListRes } from "../lib/types/gen/VerListRes";
+  import type { DocPaneApi } from "./doc-pane";
+  import type { LastBackup, StudioStatusOptions } from "./studio-status";
+
+  interface Props extends StudioStatusOptions {
+    commands: WritingCommands;
+    features: ScopeFeatures;
+    // Khung đang sửa; không khung nào sửa được thì là bản chính.
+    pane: DocPaneApi | undefined;
+    target: DocTarget | null;
+    // `undefined` khi chưa đọc được chỗ của Doc.
+    story: StoryId | null | undefined;
+    frames: number;
+    tabs: number;
+    editDoc: string;
+    editTab: string;
+    mainTab: string;
+    readOnly: boolean;
+    onleave: () => void;
+  }
+
+  let {
+    commands,
+    features,
+    pane,
+    target,
+    story,
+    frames,
+    tabs,
+    editDoc,
+    editTab,
+    mainTab,
+    readOnly,
+    enabled,
+    ontoggle,
+    readBackup,
+    onreview,
+    onbackup,
+    onleave,
+  }: Props = $props();
+
+  const CLOCK = new Intl.DateTimeFormat("vi", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const DAY = new Intl.DateTimeFormat("vi", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+
+  let versions = $state.raw<VerListRes | null>(null);
+  let reviewCount = $state(0);
+  let goal = $state<number | null>(null);
+  let todayGoal = $state<string | null>(null);
+  let backup = $state.raw<LastBackup | null>(null);
+  // Tăng khi tác giả trở lại cửa sổ: số có thể đã đổi ở nơi khác, hoặc đã sang ngày mới.
+  let visit = $state(0);
+
+  const on = $derived(
+    new Set(LIVE_STATUS_ITEMS.filter((item) => enabled[item])),
+  );
+  const opened = $derived(pane?.openedDoc() ?? null);
+  const counts = $derived(pane?.counts() ?? null);
+  const savedAt = $derived(pane?.savedAt() ?? null);
+  // Chuỗi, để đối tượng dựng lại mà cùng Doc thì không đọc lại.
+  const docKey = $derived(
+    target && opened
+      ? JSON.stringify([target.context_id, target.doc_id, opened.version_id])
+      : null,
+  );
+
+  // Đọc một số liệu; `apply` chỉ nhận kết quả của lượt mới nhất.
+  function load<T>(read: () => Promise<T>, apply: (value: T | null) => void) {
+    let stopped = false;
+    void read()
+      .catch(() => null)
+      .then((value) => {
+        if (!stopped) apply(value);
+      });
+    return () => {
+      stopped = true;
+    };
+  }
+
+  $effect(() => {
+    void visit;
+    const key = docKey;
+    if (key === null) {
+      versions = null;
+      return;
+    }
+    const [context_id, doc_id] = JSON.parse(key) as [
+      DocTarget["context_id"],
+      DocTarget["doc_id"],
+    ];
+    return load(
+      () => commands.verList({ context_id, doc_id }),
+      (value) => (versions = value),
+    );
+  });
+
+  $effect(() => {
+    void visit;
+    void savedAt;
+    // Cần xử lý là trang của một Truyện: Bản thảo độc lập không có số này. Cùng cách đếm với trang đó, nên loại việc
+    // của tính năng đang tắt không tính.
+    const scope = story;
+    if (!on.has("review_queue") || !scope) {
+      reviewCount = 0;
+      return;
+    }
+    return load(
+      () =>
+        readList(appCommands(), scope, { state: "open", source: "", page: 1 }),
+      (value) => (reviewCount = value?.total ?? 0),
+    );
+  });
+
+  $effect(() => {
+    void visit;
+    void savedAt;
+    const scope = story;
+    if (!on.has("today_goal") || scope === undefined) {
+      todayGoal = null;
+      return;
+    }
+    return load(
+      () => readTodayGoal(commands, features, scope, new Date()),
+      (value) => (todayGoal = value),
+    );
+  });
+
+  $effect(() => {
+    void visit;
+    return load(
+      () => commands.cfgLocalGet({ key: "ed.chapter_length", target: null }),
+      (value) =>
+        // Kho chưa đặt thì lõi trả mặc định của danh mục.
+        (goal = typeof value?.value === "number" ? value.value : null),
+    );
+  });
+
+  $effect(() => {
+    void visit;
+    return load(readBackup, (value) => (backup = value));
+  });
+
+  const version = $derived(
+    versions?.versions.find(
+      ({ version_id }) => version_id === opened?.version_id,
+    ),
+  );
+  const today = $derived.by(() => {
+    void visit;
+    void savedAt;
+    return DAY.format(Date.now());
+  });
+  const backupAt = $derived(backup?.at ?? null);
+  const values = $derived<StatusValues>({
+    writing: counts !== null,
+    words: counts?.words ?? 0,
+    characters: counts?.characters ?? 0,
+    paragraph: counts?.paragraph ?? 0,
+    paragraphs: counts?.paragraphs ?? 0,
+    version: version ? versionName(version) : "",
+    isMainVersion: versions?.main_version_id === opened?.version_id,
+    language: "",
+    languages: 0,
+    reviewCount,
+    goal,
+    todayGoal,
+    ideas: 0,
+    sessionMinutes: 0,
+    frames,
+    tabs,
+    editDoc,
+    editTab,
+    mainTab,
+    backupAt:
+      backupAt === null
+        ? null
+        : DAY.format(backupAt) === today
+          ? CLOCK.format(backupAt)
+          : DAY.format(backupAt),
+    backupEarlier: backupAt !== null && DAY.format(backupAt) !== today,
+  });
+</script>
+
+<svelte:window onfocus={() => (visit += 1)} />
+
+<StatusBar
+  save={pane?.saveState() ?? "saved"}
+  savedAt={savedAt === null ? undefined : CLOCK.format(savedAt)}
+  {values}
+  enabled={on}
+  offered={LIVE_STATUS_ITEMS}
+  actions={["review_queue", "last_backup"]}
+  backupError={backup?.failed ?? false}
+  {readOnly}
+  ontoggle={(id: StatusItemId) => ontoggle(id)}
+  onitem={(id: StatusItemId | "save") => {
+    if (id === "review_queue" && story) onreview(story);
+    else if (id === "last_backup") onbackup();
+  }}
+  onretry={() => void pane?.saveAgain()}
+  {onbackup}
+  {onleave}
+/>

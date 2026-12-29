@@ -279,3 +279,17 @@ fn backs_up_a_story_that_has_relation_types() {
     let records = open_package(&package.directory, &codecs).unwrap().records;
     assert!(records.iter().any(|record| record["kind"] == "rel_type"));
 }
+
+// Nghiệm thu P-M86: thiếu ở một chiều thì một mệnh đề cũng làm hỏng sao lưu hoặc phục hồi.
+// Đăng ký lại bị từ chối nghĩa là codec đã có mặt.
+#[test]
+fn proposition_codec_is_registered_for_backup_and_restore() {
+    use lilikan_core::modules::m06_prop::PropositionPackageCodec;
+    let (mut capture, mut restore) = package_codecs().unwrap();
+    for result in [
+        capture.register(&PropositionPackageCodec),
+        restore.register(&PropositionPackageCodec),
+    ] {
+        assert_eq!(result.unwrap_err().code, "input.invalid");
+    }
+}

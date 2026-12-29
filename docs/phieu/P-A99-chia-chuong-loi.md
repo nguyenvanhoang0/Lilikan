@@ -1,0 +1,100 @@
+# P-A99 · Chia một Chương thành hai: lõi, giữ lịch sử và mọi thứ gắn vào chữ
+
+- **Tạo lúc** 2026-12-29 22:10 (UTC+07:00)
+- **Ảnh hưởng đến** Chương, cảnh, liên kết Wiki, nơi dùng của ý, dữ kiện theo mốc, ghi chú.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-22; chủ dự án chốt 29/12 22:00. Đặc tả: 09 «Phân bổ và tách chương», 15 dòng «Tách chương có cảnh».
+
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
+
+## Mục lục đọc
+
+**10 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A99`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–205 | 60–205 | 443 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 18–72 | 18–72 | 244 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 155–245 | 155–245 | 307 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 28–75 | 28–75 | 177 |
+| 5 | `crates/lilikan-core/src/modules/m04_tl/parts/splitting.rs` | dòng 1–75 | 1–75 | 287 |
+| 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–76 | 1–76 | 362 |
+| 7 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–85 | 34–85 | 287 |
+| 8 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 103–126 | 103–126 | 133 |
+| 9 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 851–851 | 851–851 | 81 |
+| 10 | `docs/hien-hanh/Lilikan-15-Ke-hoach-phat-trien-theo-mo-dun.md` | dòng 217–217 | 217–217 | 53 |
+
+## Mục tiêu
+
+Chương 14 dài 9.000 tiếng. Đặt con trỏ giữa bài, chia: Chương 14 giữ nửa đầu, nửa sau thành Chương 15 ngay sau nó, các Chương sau tăng một số. Cảnh, tên đã liên kết Wiki, ý đã gắn và ghi chú ở nửa sau đi theo chữ. Hoàn tác một lần là như cũ.
+
+Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau thành «mất neo».
+
+## Bất biến
+
+1. **Không mất chữ.** Ghép nội dung hai Chương lại đúng bằng nội dung trước khi chia; mốc trước khi chia luôn mở lại được từ Lịch sử của Chương đầu.
+2. Chương đầu giữ ID, Doc, tên, lịch sử, phiên bản, nhãn tiến độ. Chương sau có ID và Doc mới, cùng Quyển, cùng ngôn ngữ, tên trống, đứng ngay sau.
+3. **Không neo nào thành `lost` vì lượt chia.** Neo nằm trọn một nửa thì ở nửa đó; neo vắt qua điểm chia theo Bảng ca.
+4. Một giao dịch cho cả hai Doc, vị trí, neo và phần của mọi mô-đun; một mô-đun lỗi thì quay lui hết.
+5. Hoàn tác chỉ khi cả hai Chương chưa bị sửa, dời hay gắn thêm gì từ lúc chia; khác đi thì `conflict.state`, không ghi.
+6. Chia không tính là chữ gõ và không đổi Sản lượng.
+
+## Bảng ca
+
+| # | Tình huống | Ngắt | Được |
+|---|---|---|---|
+| 1 | Ca ở Mục tiêu, có 3 cảnh, 20 liên kết tên, 5 ý, 4 ghi chú ở mỗi nửa | — | như Mục tiêu |
+| 2 | Điểm chia giữa một đoạn | — | nửa trước giữ ID đoạn, nửa sau nhận ID mới; các đoạn khác giữ ID |
+| 3 | Điểm chia đúng đầu một đoạn | — | đoạn đó sang Chương sau nguyên vẹn |
+| 4 | Một cảnh vắt qua điểm chia | — | cảnh giữ ID, có hai phần ở hai Chương (cách chia phần sẵn có của M4) |
+| 5 | Liên kết tên, trích đoạn, ghi chú vắt qua điểm chia | — | ở Chương chứa **đầu** của nó, biên cuối rút về điểm chia; xem trước nêu số lượng |
+| 6 | Dữ kiện theo mốc bắt đầu hay kết thúc ở cảnh, ở đoạn | — | đi theo cảnh, theo đoạn; mốc gắn cả Chương thì ở Chương đầu |
+| 7 | Điểm chia ở đầu hoặc cuối bài; một nửa chỉ có đoạn trống | — | `input.invalid`, không ghi |
+| 8 | Bản văn đã đổi từ lúc xem trước | — | `conflict.stale`, không ghi |
+| 9 | Chương có bản dịch, có lần đăng, có phiên bản khác bản đang viết | — | tất cả ở lại Chương đầu; xem trước nêu; bản dịch vào Cần rà như khi bản gốc đổi |
+| 10 | Chương trong Quyển, ngoài Quyển, ngoại truyện, Chương cuối Truyện | — | cùng chỗ, cùng loại, ngay sau Chương đầu |
+| 11 | Ngắt sau khi ghi Doc mới; sau khi chuyển neo; giữa hai mô-đun | từng chỗ | như chưa chia |
+| 12 | Gửi lại cùng `op_id` | — | trả đúng hai Chương đã có |
+| 13 | Hoàn tác ngay; sau khi gõ thêm một chữ | — | như cũ, Chương mới không nằm lại ở Lưu trữ; `conflict.state` |
+| 14 | Mô-đun đang tắt | — | dữ liệu của nó vẫn được chuyển, để bật lại không mất neo |
+| 15 | Sao lưu, phục hồi, nhập gói sau khi chia | — | hai Chương và neo khớp |
+| 16 | Chương 50.000 tiếng, 500 neo | — | dưới 1 giây trên máy đo |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/`, `n4_versions/` (tạo mốc), `crates/lilikan-core/src/contracts/` (một điểm nối mới), phần nhận của `m01_idea`, `m02_wiki`, `m04_tl`, `m07_facts`, `m10_tr` và bộ thử; `src-tauri/src/library.rs`, `module_hooks.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (ba lệnh, phiếu cho phép); một migration nền; `app/src/lib/bridge/` (cầu mẫu); tệp sinh.
+
+## Hợp đồng
+
+- **Phiên đầu chỉ nộp kế hoạch.** Kế hoạch có bảng: từng bảng giữ `anchor_id` (N1 ghi chú, N3 căn cứ, N4 điểm rẽ nhánh, M1, M2, M4, M7, M10), ai chuyển, chuyển thế nào.
+- **Neo không đổi Doc được:** `anchor_revisions` khóa theo (`anchor_id`, `doc_id`). Vì vậy tạo neo **mới** ở Doc sau cho từng neo thuộc nửa sau, N3 trả bảng «neo cũ, lần gắn cũ → neo mới, lần gắn mới», rồi mỗi phần chủ đổi tham chiếu của mình qua điểm nối, theo khuôn `ProfileMergeHook`. Neo cũ giữ lịch sử, không ai trỏ tới nữa thì không tính là mất.
+- Ba lệnh: xem trước (chỉ đọc, trả số chữ hai nửa, số mục đi theo, số Chương đổi số, các mục vắt qua điểm chia), chia, hoàn tác. Tên nêu ở kế hoạch. Lệnh chia nhận Doc, `expected_rev`, đoạn và offset, `op_id`.
+- `structure_ops.op_kind` đang có `CHECK IN`: migration dựng lại bảng, bỏ `CHECK` thay vì thêm mã vào.
+- Vị trí Chương sau: khóa ngay sau Chương đầu, dùng chung cách tính khóa của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md). Báo mạch kể đổi qua điểm nối của [P-A84](P-A84-diem-noi-chung-cua-lenh.md).
+- Khung đang giữ quyền sửa Doc: lưu xong rồi mới chia; khóa quyền sửa giữ tới khi commit xong, như lượt dời bản thảo.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 3.000 Chương.
+- **Ngoài miền:** gộp hai Chương; chia làm ba trở lên một lượt; chia bản thảo; tự chia cảnh thành hai cảnh; nhánh.
+
+## Tiến độ
+
+- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca, đúng các chỗ ngắt; ca 1, 4, 5, 13 đọc lại từng bảng, không chỉ đọc màn.
+- [ ] Ca 1 chạy qua IPC thật.
+- [ ] Bộ thử neo, dời Chương, gói sẵn có đạt, không sửa kỳ vọng.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Màn ([P-F05](P-F05-menu-tai-lieu-du-lenh.md), Phần 2).
+
+## Bàn giao
+
+Điền trước khi mở PR.

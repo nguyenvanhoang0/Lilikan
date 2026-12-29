@@ -2,9 +2,14 @@
 use crate::state::{AppState, utc_now_ms};
 use lilikan_core::{
     common::error::{AppError, FieldError},
-    modules::m10_tr::{
-        SetSourceReq, TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes,
-        list_sources, set_source,
+    modules::{
+        m02_wiki::WikiReadProvider,
+        m10_tr::{
+            self, SetSourceReq, TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes,
+            TrTermListReq, TrTermListRes, TrTermMissingListReq, TrTermMissingListRes,
+            TrTermRemoveReq, TrTermRemoveRes, TrTermSaveReq, TrTermSaveRes, TrTermStatusSetReq,
+            TrTermStatusSetRes, list_sources, set_source,
+        },
     },
 };
 use serde_json::Value;
@@ -57,4 +62,44 @@ pub(crate) fn tr_source_list(
     let session = state.session()?;
     let versions = list_sources(&session.vault, req.context_id, req.doc_id)?;
     Ok(TrSourceListRes { versions })
+}
+
+#[tauri::command]
+pub(crate) fn tr_term_list(
+    state: State<'_, AppState>,
+    req: TrTermListReq,
+) -> Result<TrTermListRes, AppError> {
+    m10_tr::tr_term_list(&state.session()?.vault, &WikiReadProvider, &req)
+}
+
+#[tauri::command]
+pub(crate) fn tr_term_save(
+    state: State<'_, AppState>,
+    req: TrTermSaveReq,
+) -> Result<TrTermSaveRes, AppError> {
+    m10_tr::tr_term_save(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn tr_term_status_set(
+    state: State<'_, AppState>,
+    req: TrTermStatusSetReq,
+) -> Result<TrTermStatusSetRes, AppError> {
+    m10_tr::tr_term_status_set(&state.session()?.vault, &req)
+}
+
+#[tauri::command]
+pub(crate) fn tr_term_remove(
+    state: State<'_, AppState>,
+    req: TrTermRemoveReq,
+) -> Result<TrTermRemoveRes, AppError> {
+    m10_tr::tr_term_remove(&state.session()?.vault, &req)
+}
+
+#[tauri::command]
+pub(crate) fn tr_term_missing_list(
+    state: State<'_, AppState>,
+    req: TrTermMissingListReq,
+) -> Result<TrTermMissingListRes, AppError> {
+    m10_tr::tr_term_missing_list(&state.session()?.vault, &WikiReadProvider, &req)
 }

@@ -11,6 +11,7 @@ use crate::{
         n6_framework::configuration::{CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set},
     },
 };
+mod label;
 mod scene_times;
 fn run(enabled: bool, test: impl FnOnce(&Transaction, Uuid)) {
     fixture(enabled, |vault, s| {

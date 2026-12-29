@@ -379,7 +379,7 @@ test.describe("layout", () => {
       await page.getByRole("radio", { name: "10–16/11" }).check();
       const check = async () => {
         const result = await page.evaluate(() => {
-          const root = document.scrollingElement;
+          const root = document.querySelector("[data-scroll-pane]");
           const small = [
             ...document.querySelectorAll(
               "[data-feature-frame] :is(button, label:has(input), input[type=text]), dialog[open] :is(button, input)",
@@ -525,4 +525,14 @@ test.describe("goal dialog", () => {
     await expect(frame(page)).toContainText("800 tiếng");
     await expect(toast(page)).toHaveCount(0);
   });
+});
+
+test("P-E56 case 7 resetting the filter by keyboard focuses the title", async ({
+  page,
+}) => {
+  await open(page, "?state=no_match");
+  await button(page, "Đặt lại bộ lọc").focus();
+  await page.keyboard.press("Enter");
+  await expect(rows(page)).toHaveCount(4);
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });

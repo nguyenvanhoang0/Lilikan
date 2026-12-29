@@ -309,11 +309,12 @@ fn chapter_confirmations(
 fn measure_query(measure: GoalMeasure) -> Option<&'static str> {
     // N6 cộng chữ vào bảng ngày ngay khi ghi lô. Đọc số gộp để giữ đúng
     // phạm vi lúc làm và không cộng lại các hàng chi tiết.
+    // Ngày có số trước P-C31 trống `words_typed`, giữ cách cũ gồm cả chữ dán.
     Some(match measure {
         GoalMeasure::Words => {
             "
             SELECT COALESCE((
-                SELECT words_added FROM act_daily_totals
+                SELECT COALESCE(words_typed, words_added) FROM act_daily_totals
                 WHERE day = ?1 AND scope_kind = ?2 AND scope_id = ifnull(?3, x'')
             ), 0)"
         }

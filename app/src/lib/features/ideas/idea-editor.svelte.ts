@@ -2,12 +2,27 @@
 import type { AppCommands } from "../../bridge/app-commands";
 import { newOpId } from "../../bridge/commands";
 import { isAppError } from "../../bridge/gen/commands";
+import type { AppError } from "../../types/gen/AppError";
 import type { IdeaGetRes } from "../../types/gen/IdeaGetRes";
 import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
 import { t } from "../../i18n/translate";
+import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
+import { TIMED_OUT, withDeadline } from "../../workspace/autosave";
 
 export function message(error: unknown) {
   return t(isAppError(error) ? `loi.${error.code}` : "loi.internal.bug");
+}
+// Lõi không trả lời trong hạn chờ thì thành `op.timeout`: có câu lỗi, giữ yêu cầu cũ để gửi lại cùng `op_id` (P-E60).
+export async function answered<T>(attempt: Promise<T>): Promise<T> {
+  const result = await withDeadline(attempt);
+  if (result !== TIMED_OUT) return result;
+  // eslint-disable-next-line @typescript-eslint/only-throw-error -- AppError của lõi là đối tượng thường.
+  throw {
+    code: ERROR_CODE["op.timeout"],
+    retry: ERROR_RETRY["op.timeout"],
+    detail: "idea write gave no result in time",
+    fields: null,
+  } satisfies AppError;
 }
 export class IdeaEditor {
   data = $state.raw<IdeaGetRes>()!;
@@ -68,6 +83,14 @@ export class IdeaEditor {
     this.error = "";
     if (this.dirty) this.timer = setTimeout(() => void this.flush(), 800);
   }
+  // Rời màn hay đóng cửa sổ: chốt từ đang ghép rồi lưu, đúng một lượt gửi. Đọc lỗi trước khi bỏ focus, vì bỏ focus đã
+  // tự gửi lưu; lỗi có từ trước thì thử lại, lỗi của chính lượt này thì không.
+  settle(field: HTMLElement | undefined): Promise<boolean> {
+    const failed = !!this.error;
+    field?.blur();
+    if (this.composing) this.finish(this.text);
+    return this.dirty ? this.flush(failed) : Promise.resolve(true);
+  }
   async flush(retry = false): Promise<boolean> {
     clearTimeout(this.timer);
     if (this.composition) await this.composition;
@@ -103,7 +126,7 @@ export class IdeaEditor {
       };
       this.pending = req;
       try {
-        const { revision_id } = await this.commands.ideaUpdate(req);
+        const { revision_id } = await answered(this.commands.ideaUpdate(req));
         this.pending = undefined;
         this.data = {
           ...this.data,
