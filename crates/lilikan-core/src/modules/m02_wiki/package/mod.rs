@@ -27,6 +27,9 @@ use crate::{
 use super::PROFILE_KIND;
 use records::{MERGE, Record, RefState, unreadable};
 
+/// Đường dẫn tới bài viết của từng mục trong bản ghi hồ sơ.
+const SECTION_BODY: &str = "sections[].body_doc_id";
+
 /// Codec gói Wiki v1. Dữ liệu không hợp lệ trả `io.unreadable`; lượt nạp dùng giao dịch của N1.
 pub struct WikiPackageCodec;
 
@@ -48,6 +51,7 @@ impl PackageCodec for WikiPackageCodec {
             Some(PROFILE_KIND) => &[
                 ("owner_scope_id", "scope"),
                 ("body_doc_id", "doc"),
+                (SECTION_BODY, "doc"),
                 ("cover_asset_id", "asset"),
             ],
             Some(records::CATALOG) => &[("owner_scope_id", "scope")],
@@ -136,6 +140,14 @@ impl RestoreCodec for WikiPackageCodec {
                 ("placements[].context_id", "context"),
                 ("placements[].volume_id", "volume"),
             ],
+            _ => &[],
+        }
+    }
+
+    // Hai hồ sơ không được trỏ chung một bài, nên bài đi theo hồ sơ được Sao chép.
+    fn owned_documents(&self, record: &Value) -> &'static [&'static str] {
+        match record["kind"].as_str() {
+            Some(PROFILE_KIND) => &[SECTION_BODY],
             _ => &[],
         }
     }

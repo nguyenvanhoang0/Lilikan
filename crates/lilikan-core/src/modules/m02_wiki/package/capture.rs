@@ -9,7 +9,6 @@ use sha2::{Digest, Sha256};
 use uuid::{Builder, Uuid};
 
 use super::{
-    super::section::section_bodies,
     PROFILE_KIND,
     records::{
         CATALOG, Catalog, Details, KeptStub, MERGE, Merge, MergeLog, Profile, Record, Redirect,
@@ -70,7 +69,7 @@ pub(super) fn capture(
             .details
             .as_mut()
             .ok_or_else(|| unreadable("Missing details in captured Wiki profile"))?;
-        collect_dependencies(db, id, details, &mut output)?;
+        collect_dependencies(db, details, &mut output)?;
         usage
             .entry(profile.owner_scope_id)
             .or_default()
@@ -155,17 +154,12 @@ pub(super) fn capture(
 
 fn collect_dependencies(
     db: &Connection,
-    profile_id: Uuid,
     details: &Details,
     output: &mut ModuleRecords,
 ) -> Result<(), AppError> {
-    // Codec chưa mang bài của mục (P-K08). Từ chối cả lượt thay vì chụp thiếu chữ.
-    if let Some((code, _)) = section_bodies(db, profile_id)?.first() {
-        return Err(unreadable(format!(
-            "Wiki profile {profile_id} section {code} has a body that packages cannot hold yet"
-        )));
-    }
-    if let Some(doc) = details.body_doc_id {
+    // Kể cả bài của mục đang ẩn: ẩn không bỏ chữ.
+    let section_bodies = details.sections.iter().map(|item| item.body_doc_id);
+    for doc in section_bodies.chain([details.body_doc_id]).flatten() {
         if !db
             .prepare_cached("SELECT 1 FROM doc_heads WHERE doc_id=?1")?
             .exists([doc.as_bytes()])?
@@ -251,7 +245,8 @@ pub(super) fn read_profile(db: &Connection, id: Uuid) -> Result<Option<Profile>,
                       FROM wiki_names WHERE profile_id=p.profile_id),
             'sections', (SELECT json_group_array(json_object('section_code',section_code,'name',name,
                         'parent_section_code',parent_section_code,'position',position,'collapsed',collapsed,
-                        'hidden',hidden) ORDER BY section_code) FROM wiki_sections WHERE profile_id=p.profile_id),
+                        'hidden',hidden,'body_doc_id',nullif(hex(body_doc_id),''))
+                        ORDER BY section_code) FROM wiki_sections WHERE profile_id=p.profile_id),
             'tags', (SELECT json_group_array(json_object('tag_id',hex(t.tag_id),'name',t.name,
                         'color',t.color,'builtin',t.builtin,'hidden',t.hidden) ORDER BY t.name)
                      FROM wiki_tag_links l JOIN wiki_tags t USING (tag_id) WHERE l.profile_id=p.profile_id),

@@ -146,6 +146,7 @@ impl Details {
         unique(self.types.iter())?;
         unique(self.names.iter().map(|item| item.name_id))?;
         unique(self.sections.iter().map(|item| &item.section_code))?;
+        unique(self.sections.iter().filter_map(|item| item.body_doc_id))?;
         unique(self.attributes.iter().map(|item| item.attribute_id))?;
         unique(self.tags.iter().map(|item| &item.name))?;
         unique(self.redirects.iter().map(|item| item.from_profile_id))?;
@@ -199,6 +200,10 @@ pub(super) struct Section {
     pub collapsed: bool,
     #[serde(with = "flag")]
     pub hidden: bool,
+    /// Bài viết của mục. Vắng ở gói cũ và khi chưa viết, nên hồ sơ chưa có bài giữ nguyên từng
+    /// byte. Không có thao tác gỡ bài khỏi mục, nên vắng không có nghĩa là bài đã bị bỏ.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body_doc_id: Option<Uuid>,
 }
 
 #[derive(Debug, Deserialize, PartialEq, Serialize)]

@@ -113,6 +113,7 @@ wiki_alias_edit = { loai = "mutation", buoc = 7, mo_ta = "Sửa bí danh qua edi
 wiki_alias_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ bí danh qua remove_alias (dùng: B42, TL 20/12)" }
 wiki_section_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm một mục của danh mục vào hồ sơ qua add_catalog_section; đã có thì giữ nguyên (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_section_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo mục con riêng dưới một mục gốc của hồ sơ qua create_subsection; lõi tự cấp mã nên phiếu nối phải chống trùng khi gửi lại cùng op_id (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
+wiki_section_body_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo bài viết rỗng cho một mục của hồ sơ, kể cả mục đang ẩn; đã có thì trả bài đó. Trả body { context_id, doc_id } mở được ngay, hồ sơ Dùng chung dùng ngữ cảnh Thư viện (dùng: P-E53; P-K08)" }
 wiki_section_move = { loai = "mutation", buoc = 7, mo_ta = "Dời mục con sang mục gốc khác hoặc vị trí khác qua move_subsection (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_section_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên mục con qua rename_subsection (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_section_hidden_set = { loai = "mutation", buoc = 7, mo_ta = "Ẩn hoặc hiện lại mục con qua set_subsection_hidden, giữ dữ liệu (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }

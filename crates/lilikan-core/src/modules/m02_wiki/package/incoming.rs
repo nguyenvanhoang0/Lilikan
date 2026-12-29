@@ -25,6 +25,8 @@ use crate::{
 const MERGE_STATE: &str = "merge_state";
 /// Hàng con sắp bỏ còn được bảng gói chưa mang trỏ tới.
 const IN_USE: &str = "in_use";
+/// Mục ở máy đã có bài, còn gói trỏ mục đó tới bài khác.
+const BODY_UNLINKED: &str = "body_unlinked";
 
 /// Các cặp (trường, hồ sơ đích) mà trường của hồ sơ đang trỏ tới.
 pub(super) type RefLinks = BTreeSet<(Uuid, Uuid)>;
@@ -131,7 +133,30 @@ fn profile_support(
             ),
         );
     }
+    if let Some(code) = unlinked_body(db, profile.id, details)? {
+        return blocked(
+            BODY_UNLINKED,
+            format!(
+                "Taking {} would unlink the local body of section {code}",
+                profile.id
+            ),
+        );
+    }
     Ok(IncomingSupport::Allowed)
+}
+
+/// Mục đầu tiên có bài ở máy mà gói trỏ sang bài khác. Mục ở gói chưa viết thì không tính:
+/// bước nạp giữ bài ở máy.
+fn unlinked_body(db: &Connection, id: Uuid, details: &Details) -> Result<Option<String>, AppError> {
+    let incoming: BTreeMap<_, _> = details
+        .sections
+        .iter()
+        .filter_map(|item| Some((item.section_code.as_str(), item.body_doc_id?)))
+        .collect();
+    Ok(section_bodies(db, id)?
+        .into_iter()
+        .find(|(code, local)| incoming.get(code.as_str()).is_some_and(|doc| doc != local))
+        .map(|(code, _)| code))
 }
 
 fn local_links(db: &Connection, id: Uuid) -> Result<BTreeSet<Link>, AppError> {
