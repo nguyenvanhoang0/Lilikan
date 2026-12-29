@@ -545,6 +545,7 @@ test("labels that cannot be read leave the list; retry brings them", async ({
   await page.getByRole("button", { name: "Thử lại" }).click();
   await expect(label(page, "Tên 1")).toHaveText("Xong nháp");
   await expect(page.getByText("Chưa đọc được nhãn Chương.")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2 }).first()).toBeFocused();
 });
 
 test("a label whose answer is lost: written counts as done, unwritten resends the same id", async ({
@@ -611,6 +612,28 @@ test("undoing a label: a lost answer is read back, a newer confirmation is left 
   await undo(page);
   await expect(toast(page)).toHaveText("Nhãn đã đổi, không hoàn tác được.");
   await expect(label(page, "Tên 1")).toHaveText("Đã biên tập");
+});
+
+test("undoing a label after leaving the page still writes, and the page now shown reads again", async ({
+  page,
+}) => {
+  await seed(page, LABELS);
+  await open(page, volumeUrl(1));
+  const before = await stored(page);
+  await setStage(page, "Tên 1", "Đã biên tập");
+  await expect(toast(page)).toContainText("Đã đổi nhãn");
+  await page.evaluate(
+    (url) => {
+      globalThis.location.hash = url;
+    },
+    STORY_URL.replace("/#", ""),
+  );
+  await expect(
+    page.getByRole("heading", { name: "Mùa gió chướng" }),
+  ).toBeVisible();
+  await undo(page);
+  await expect(toast(page)).toContainText("Đã hoàn tác. Nhãn Chương 1");
+  expect((await stored(page)).marks).toEqual(before.marks);
 });
 
 test("3,000 chapters: one read of the labels, and the gather box opens", async ({

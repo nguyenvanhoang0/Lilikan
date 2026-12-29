@@ -8,7 +8,6 @@
   import { t } from "../../i18n/translate";
   import type { ScopeFeatures } from "../../bridge/scope-features";
   import Button from "../../ui/basic/Button.svelte";
-  import ErrorState from "../../ui/basic/ErrorState.svelte";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { ContextId } from "../../types/gen/ContextId";
@@ -25,7 +24,7 @@
   import { volumeLabel } from "./labels";
   import { gatherSession } from "./live-gather";
   import { stageFields, stageSession } from "./live-stages";
-  import type { StageCommand } from "./stages";
+  import type { StageCommand, StageUndo } from "./stages";
   import { offerUndo } from "./undo-toast";
   import {
     moveSession,
@@ -76,7 +75,6 @@
     chapters: Chapter[];
     stamp: string | null;
     stages: StoryRead["stages"];
-    stages_error: unknown;
     library: LibraryCommands;
     // Đọc `lib.pub` theo Quyển hoặc Truyện của danh sách.
     features: Pick<ScopeFeatures, "isEnabled">;
@@ -102,7 +100,6 @@
     chapters,
     stamp,
     stages,
-    stages_error,
     volumeId,
     label,
     empty,
@@ -313,15 +310,25 @@
     );
   }
 
+  // Giữ kho và Truyện lúc bấm: Hoàn tác có thể chạy khi trang đã sang Truyện khác.
   async function setStage(
     id: ChapterId,
     commands: readonly StageCommand[],
-  ): Promise<void> {
-    const { confirm } = stageCommands();
+  ): Promise<StageUndo | void> {
+    const { confirm, undo } = stageCommands();
+    const [command] = commands;
     const language = stagesOf.get(id)?.language_tag;
-    for (const command of commands)
-      if (command.kind === "confirm" && language)
-        await confirm(id, language, command);
+    if (command?.kind !== "confirm" || !language)
+      throw new TypeError("Chapter has no main document to label");
+    await confirm(id, language, command);
+    return (before) => undo(before, command.progress_id);
+  }
+
+  // Nút Thử lại mất đi khi đọc xong thì đưa focus về tiêu đề khối.
+  async function readStages(): Promise<void> {
+    await refresh();
+    await tick();
+    if (mounted && stages !== null) focusHeading();
   }
 
   let gathering = $state(false);
@@ -433,10 +440,10 @@
 
 {#if stages === null && chapters.some((item) => item.volume_id === volumeId)}
   <div class="unread">
-    <ErrorState error={stages_error} message={t("structure.stage.unread")} />
+    <p role="alert">{t("structure.stage.unread")}</p>
     <Button
       label={t("ui.basic.error_state.retry")}
-      onclick={() => void refresh()}
+      onclick={() => void readStages()}
     />
   </div>
 {/if}
@@ -458,8 +465,6 @@
   onleft={focusHeading}
   {pubEnabled}
   onstage={stages === null ? undefined : setStage}
-  onundostage={(before: StructureChapter, progressId: string) =>
-    stageCommands().undo(before, progressId)}
 >
   {#snippet name({ chapter_id }: StructureChapter)}
     {@render title(chapter_id)}
@@ -496,5 +501,11 @@
   .unread {
     justify-content: flex-start;
     margin-block-end: var(--space-2);
+  }
+
+  .unread p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
   }
 </style>

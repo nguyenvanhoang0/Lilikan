@@ -20,6 +20,7 @@
     undoStage,
     type Stage,
     type StageCommand,
+    type StageUndo,
     type StageUndoResult,
   } from "./stages";
   import type {
@@ -63,15 +64,12 @@
     // Hộp đã đóng, dù có ghi hay không.
     onclosed?: (() => void) | undefined;
     // Các lệnh của một lượt đổi nhãn, chạy lần lượt. Không truyền thì không có nút nhãn. Ném lỗi thì báo chưa đổi.
+    // Trả hàm hoàn tác của lõi, gắn với Truyện lúc bấm; không trả thì ghép từ `undoStage` như bản mẫu.
     onstage?:
-      | ((id: ChapterId, commands: readonly StageCommand[]) => Promise<void>)
-      | undefined;
-    // Hoàn tác đúng một mốc bằng lệnh của lõi. Không truyền thì ghép từ `undoStage` như bản mẫu.
-    onundostage?:
       | ((
-          before: StructureChapter,
-          progressId: string,
-        ) => Promise<StageUndoResult>)
+          id: ChapterId,
+          commands: readonly StageCommand[],
+        ) => Promise<StageUndo | void>)
       | undefined;
     // Chương vừa dời không còn trong danh sách: đưa focus về tiêu đề khối.
     onleft: () => void;
@@ -93,7 +91,6 @@
     onmove,
     onclosed,
     onstage,
-    onundostage,
     onleft,
   }: Props = $props();
 
@@ -177,7 +174,6 @@
     stage: Stage,
   ): Promise<void> {
     const send = onstage;
-    const undoLive = onundostage;
     const fresh = applyStage(chapter, stage, newOpId);
     if (!send || fresh?.kind !== "confirm") return;
     const last = unsent.get(chapter.chapter_id);
@@ -206,8 +202,9 @@
             revision: savedText(revision),
           });
     };
+    let undoLive: StageUndo | void;
     try {
-      await send(chapter.chapter_id, [command]);
+      undoLive = await send(chapter.chapter_id, [command]);
     } catch {
       unsent.set(chapter.chapter_id, command);
       showToast({
@@ -219,7 +216,7 @@
     const undo = async () => {
       let result: StageUndoResult = "done";
       try {
-        if (undoLive) result = await undoLive(chapter, command.progress_id);
+        if (undoLive) result = await undoLive(chapter);
         else
           await send(chapter.chapter_id, undoStage(chapter, command, newOpId));
       } catch {
