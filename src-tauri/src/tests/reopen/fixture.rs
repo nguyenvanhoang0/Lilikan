@@ -615,29 +615,18 @@ fn await_prepared(
     pause: impl FnMut(Duration),
 ) -> Result<(), Box<Failure>> {
     let started = primary.started();
-    let stack_at = started + LIMIT;
-    let mut debugger = std::env::var_os(stack::DEBUGGER);
-    let mut capture = None;
-    let result = await_startup_marker(&data.join("prepared"), started, limit, now, pause, || {
-        let past_stack_threshold = debugger.is_some() && clock::now() >= stack_at;
-        let snapshots = readings();
-        // Chỉ đọc mốc để lấy stack từ giây 15. Hạn chờ prepared vẫn theo từng ca.
-        if past_stack_threshold
-            && let Some(debugger) = debugger.take()
-            && snapshots.iter().any(|reading| {
-                reading.role == "A"
-                    && reading.exit.is_none()
-                    && (reading.prepared.is_none_or(|at| at >= LIMIT)
-                        || clock::read(&data.join("a-ready")).is_none_or(|at| at >= stack_at))
-            })
-        {
-            capture = Some(stack::begin(debugger, primary.id(), started));
-        }
-        snapshots
-    });
-    // Giữ A sống cho tới khi công cụ đã ghi xong hoặc hết thời gian lấy stack.
-    if let Some(capture) = capture {
-        capture.join().unwrap();
+    let result = await_startup_marker(&data.join("prepared"), started, limit, now, pause, readings);
+    // Chỉ lấy ngăn xếp khi ca đã quá hạn thật và A vẫn chưa tới mốc: CDB đóng băng mọi luồng
+    // của A nên gắn trong lúc còn chờ có thể tự làm ca quá hạn.
+    if result.is_err()
+        && clock::now() >= started + limit
+        && !data.join("prepared").is_file()
+        && primary.try_wait().is_none()
+        && let Some(debugger) = std::env::var_os(stack::DEBUGGER)
+    {
+        stack::begin(debugger, primary.id(), started)
+            .join()
+            .unwrap();
     }
     result
 }
