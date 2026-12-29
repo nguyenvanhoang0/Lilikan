@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cột Kiểm tra của Soạn thảo; sao lưu.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1022](https://github.com/nguyenvanhoang0/Lilikan/pull/1022), vòng 2 [#1033](https://github.com/nguyenvanhoang0/Lilikan/pull/1033). PR #956 (P-A64) đang sửa `reconcile.rs`, `story_copy.rs`: ai gộp sau lấy `main`. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15.
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1033 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1033 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B98](P-B98-kiem-tra-trong-luc-viet.md) đã gộp); **Mở khóa** [P-E27](P-E27-noi-kiem-tra-khi-viet.md)
 
 ## Mục lục đọc
@@ -64,6 +64,7 @@ Tác giả bỏ qua «bỗng» ở Chương 12 với phạm vi «Chương này»
 - [x] Dòng `story` qua sao lưu, phục hồi; Sao chép cả Truyện rồi gỡ ở bản sao thì bản gốc còn.
 - [x] Dời bản thảo sang Truyện khác: dòng đi theo. Hai kho cùng Doc như nhau, cùng một điều khác ID, nhập gộp: một dòng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1123 đã duyệt Đạt.
 
 ## Không làm
 
@@ -81,3 +82,5 @@ Luật kiểm tra; giao diện ([P-E27](P-E27-noi-kiem-tra-khi-viet.md)).
 - **Tiêu hao:** một phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL:** gói có loại `check_dismissal` thì bản app cũ hơn báo `io.unreadable`, như mọi loại bản ghi nền thêm trước đây; chưa thêm khóa `vault_capabilities`. Có cần không?
+
+**Đóng phiếu (TL, 29/12):** PR #1123 đã gộp vào `main` qua PR ghép #1177. TL trả lời: không cần thêm khóa `vault_capabilities`, chưa có bản nào phát hành.

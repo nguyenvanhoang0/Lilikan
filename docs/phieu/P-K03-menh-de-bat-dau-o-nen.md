@@ -5,7 +5,7 @@
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 3, 9, 10. TL sửa theo mô phỏng [#1142](https://github.com/nguyenvanhoang0/Lilikan/pull/1142) 29/12.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1142 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M92](P-M92-hop-dong-doc-prop-v1.md), [P-M86](P-M86-codec-goi-menh-de.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
+- **Cần có trước** [P-M86](P-M86-codec-goi-menh-de.md) ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp) ([P-M92](P-M92-hop-dong-doc-prop-v1.md) đã gộp #1122); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
 

@@ -1,8 +1,8 @@
-# P-E66 · Xóa Quyển trên kho thật: dời Chương ra Truyện hay lưu trữ cả Quyển
+# P-E66 · Xóa Quyển trên kho thật, nội dung ở lại Truyện
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang Quyển.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1163](https://github.com/nguyenvanhoang0/Lilikan/pull/1163). Lệnh đã đủ từ lâu, chưa phiếu nào nối màn.
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1163](https://github.com/nguyenvanhoang0/Lilikan/pull/1163). Lệnh đã đủ từ lâu, chưa phiếu nào nối màn. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 6: TL viết sai so với chốt 24/12, theo lại [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E33](P-E33-luu-tru-tu-trang-truyen.md) (⋯ của Quyển, hộp Lưu trữ) ([P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) đã gộp); **Mở khóa** —
@@ -15,11 +15,11 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/archive/UngroupDialog.svelte` | dòng 1–90 | 1–90 | 279 |
 | 2 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 72–86 | 72–86 | 194 |
-| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 44–52 | 44–52 | 224 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 45–54 | 45–54 | 275 |
 
 ## Mục tiêu
 
-Ở trang Quyển 2, tác giả bấm ⋯ › Xóa Quyển…. Hộp hỏi: dời năm Chương ra Truyện, hay lưu trữ cả Quyển. Chọn dời: Quyển 2 mất, năm Chương về cuối khối ngoài Quyển, thông báo có Hoàn tác.
+Ở trang Quyển 2, tác giả bấm ⋯ › Xóa Quyển…. **Một** hộp nói chỉ bỏ nhóm Quyển, năm Chương ở lại. Bấm «Xóa Quyển, giữ nội dung»: Quyển 2 mất, năm Chương **giữ đúng số và vị trí kể**, nằm ngoài Quyển; thông báo có Hoàn tác. «Lưu trữ cả Quyển…» là nút phụ của hộp.
 
 ## Phạm vi sửa
 
@@ -27,8 +27,8 @@
 
 ## Hợp đồng
 
-- Lệnh `lib_volume_delete` với chế độ tác giả chọn; Hoàn tác bằng `lib_volume_delete_undo`, riêng nhánh lưu trữ thì `vault_restore` như bảng của [P-E33](P-E33-luu-tru-tu-trang-truyen.md).
-- Hộp theo `UngroupDialog`; số Chương đọc bằng `vault_archive_preview`. Quyển trống: hỏi một câu, xóa hẳn, có Hoàn tác.
+- Lệnh `lib_volume_delete`, chế độ dời lên Truyện ở nút chính, `archive` ở nút phụ; Hoàn tác bằng `lib_volume_delete_undo`, riêng nhánh lưu trữ thì `vault_restore` như bảng của [P-E33](P-E33-luu-tru-tu-trang-truyen.md).
+- Hộp theo `UngroupDialog`; số Chương đọc bằng `vault_archive_preview`. Quyển trống: xóa ngay, không hộp, có Hoàn tác.
 - Chọn lưu trữ thì mở hộp Lưu trữ; Hủy ở hộp đó thì **đóng hẳn** (chốt 25/12).
 - Bản thảo của Quyển đi theo như chốt 24/12. Hai ô chọn của [P-T21](P-T21-thiet-ke-chinh-hop-sau-moi-lo.md) (PR #849) chưa làm.
 - Xóa xong về trang Truyện, tiêu điểm vào khối vừa nhận Chương.

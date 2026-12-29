@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:10 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Cài đặt › Dữ liệu.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 16:04, đi cùng [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 16:04, đi cùng [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 9 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) ([P-B97](P-B97-xuat-markdown-that.md) đã gộp #833); **Mở khóa** —
@@ -29,7 +29,7 @@
 
 - Nút nằm cạnh Xuất Markdown, dùng lại phiên việc của `export-session.ts` (đổi kho thì bỏ, chưa có trả lời thì gửi lại cùng `op_id`), không viết phiên thứ hai.
 - Một câu phân biệt hai lối: Markdown để đọc ở nơi khác; gói để mở lại bằng Lilikan ở máy khác.
-- Tệp trùng tên: hỏi trước khi thay, như Xuất Markdown. Lỗi theo câu của `loi.toml`.
+- Tệp trùng tên: hộp lưu tệp của Windows đã hỏi; app chỉ hỏi khi lệnh trả `exists` (tệp xuất hiện sau đó). Lỗi theo câu của `loi.toml`.
 - Bản thiết kế B4 chưa vẽ nút này: ghi Chỗ lệch.
 
 ## Miền hỗ trợ

@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 4. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 2 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B48](P-B48-noi-timeline-canh.md) (gắn ray công cụ vào Soạn thảo thật), [P-A78](P-A78-luu-dieu-da-bo-qua-khi-kiem-tra.md) ([P-B98](P-B98-kiem-tra-trong-luc-viet.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** —
+- **Cần có trước** [P-B48](P-B48-noi-timeline-canh.md) (gắn ray công cụ vào Soạn thảo thật) ([P-B98](P-B98-kiem-tra-trong-luc-viet.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp) ([P-A78](P-A78-luu-dieu-da-bo-qua-khi-kiem-tra.md) đã gộp #1123); **Mở khóa** —
 
 ## Mục lục đọc
 

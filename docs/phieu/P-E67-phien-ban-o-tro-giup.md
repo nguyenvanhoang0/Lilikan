@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 1–129 | 1–129 | 373 |
-| 2 | `src-tauri/src/main.rs` | dòng 263–308 | 263–308 | 139 |
+| 2 | `src-tauri/src/main.rs` | dòng 279–324 | 279–324 | 139 |
 
 ## Mục tiêu
 

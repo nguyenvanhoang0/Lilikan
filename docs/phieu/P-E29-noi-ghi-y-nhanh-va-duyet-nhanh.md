@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/idea-capture/QuickIdea.svelte` | dòng 1–60 | 1–60 | 237 |
 | 2 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–60 | 1–60 | 264 |
-| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 72–88 | 72–88 | 530 |
+| 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 74–90 | 74–90 | 530 |
 | 4 | `app/src/lib/features/idea-capture/IdeaPanel.svelte` | dòng 25–52 | 25–52 | 88 |
 | 5 | `app/src/lib/features/idea-capture/IdeaQuickSample.svelte` | dòng 20–125 | 20–125 | 393 |
 | 6 | `docs/phieu/P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md` | dòng 44–56 | 44–56 | 384 |
@@ -34,7 +34,7 @@
 - **Ghi ý:** `idea_create` xong mới `idea_use_attach`, mỗi lệnh một `op_id` riêng. Ý đã ghi mà gắn lỗi thì nói «Đã ghi ý, chưa gắn được» và chỉ thử lại phần gắn. Hết hạn chờ mà chữ đã sửa: gửi lại **chữ cũ** với `op_id` cũ, xong thì `idea_update` sang chữ mới.
 - **Gắn vào Chương đang viết:** ô ghi ý và đầu bảng có dòng «Gắn vào Chương 12» với loại «Tham khảo», **bật sẵn**, bỏ được trước khi lưu (chủ dự án chốt 29/12 16:04, thay luật «ý ghi ở đầu bảng không tự gắn» của P-B69). Bản thảo không thuộc Truyện cũng gắn vào chính bản thảo đó.
 - **Đóng ô:** giữ luật của [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md): bấm ra ngoài thì ô đóng và nhớ chữ, Esc thì bỏ; không hỏi. Lưu lỗi: chữ còn nguyên, có Thử lại. Chữ đang nhớ mà đóng cửa sổ: đi qua cổng chung của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md).
-- **Bảng Ý tưởng:** bốn phạm vi (bản thảo này, Truyện, Thư viện, tất cả), mặc định bản thảo của khung có focus, lọc bằng `target_id` của [P-A88](P-A88-loc-y-theo-dich.md); đọc theo trang; đổi khung thì đọc lại, kết quả cũ không đè. Ý không tiêu đề hiện dòng đầu của nội dung.
+- **Bảng Ý tưởng** (ý gắn vào cảnh của Chương chưa hiện ở «bản thảo này», ghi Chỗ lệch): bốn phạm vi (bản thảo này, Truyện, Thư viện, tất cả), mặc định bản thảo của khung có focus, lọc bằng `target_id` của [P-A88](P-A88-loc-y-theo-dich.md); đọc theo trang; đổi khung thì đọc lại, kết quả cũ không đè. Ý không tiêu đề hiện dòng đầu của nội dung.
 - Hộp gắn dùng lại hộp chọn đích của [P-E06](P-E06-noi-dung-va-the-y-tuong.md): hộp mẫu cho chọn Truyện, Quyển mà lõi từ chối.
 - Phím tắt Ctrl+Shift+I bắt trước trình soạn (đang là In nghiêng); đang ghép chữ thì chốt chữ rồi mới mở ô.
 - «Mở ý đầy đủ» mở trang Ý tưởng đúng ý đó (`?id=`, [P-E61](P-E61-duyet-nhanh-that.md); chưa gộp thì phiếu này thêm).

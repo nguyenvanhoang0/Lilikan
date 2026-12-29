@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hoàn tác và bộ lọc sửa 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5, 6. Hai câu cuối theo mô phỏng [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090). Hai mục Nên sửa còn lại của [#1050](https://github.com/nguyenvanhoang0/Lilikan/pull/1050) (TL 29/12 08:15). TL sửa theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172) 29/12.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1172 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B48](P-B48-noi-timeline-canh.md) (ngữ cảnh Soạn thảo), [P-E20](P-E20-noi-trang-luu-tru.md) (nút Khôi phục ở trang Lưu trữ), [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E50](P-E50-diem-ket-thuc-menh-de.md) ([P-E21](P-E21-man-menh-de.md) đã gộp); **Mở khóa** —
+- **Cần có trước** [P-B48](P-B48-noi-timeline-canh.md) (ngữ cảnh Soạn thảo), [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E50](P-E50-diem-ket-thuc-menh-de.md) ([P-E21](P-E21-man-menh-de.md) đã gộp) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081); **Mở khóa** —
 
 ## Mục lục đọc
 
