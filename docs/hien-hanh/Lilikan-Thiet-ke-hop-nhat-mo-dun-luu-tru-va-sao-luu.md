@@ -637,7 +637,7 @@ Ví dụ tối thiểu của một revision trong lô bản ghi Doc. Dòng trong
 
 Mỗi phạm vi chỉ có một lượt sao lưu đang chạy. Mặc định chạy một lượt sao lưu tự động mỗi kho tại một thời điểm để kiểm soát I/O. Thử thiếu dung lượng riêng cho ổ có SQLite và ổ đích. Dung lượng đỉnh tính cả WAL, vùng tạm, gói mới và các thế hệ còn giữ. Lần lưu SQLite thành công có thể đi cùng trạng thái **Chờ sao lưu** hoặc **Sao lưu lỗi**.
 
-Gói Toàn Thư viện dùng cùng quy trình, với một ảnh chụp metadata ở cấp kho cho tất cả phạm vi. Kiểm đủ hai đầu của liên kết nội bộ và mọi byte bắt buộc trước công bố. Gói được tạo theo lệnh ở P01 khi giao tính năng. Sao lưu cuối phiên áp phạm vi Truyện hoặc mục Thư viện. P10 dẫn đến trạng thái và độ phủ.
+Gói Toàn Thư viện dùng cùng quy trình, với một ảnh chụp metadata ở cấp kho cho tất cả phạm vi. Kiểm đủ hai đầu của liên kết nội bộ và mọi byte bắt buộc trước công bố. Gói được tạo theo lệnh ở P01 khi giao tính năng, và **tự động theo nhịp** sau khi gói từng Truyện đã xong (29/12, [P-A92](../phieu/P-A92-tu-sao-luu-ca-thu-vien.md)), vì phục hồi ở máy khác cần gói này. Sao lưu cuối phiên áp phạm vi Truyện hoặc mục Thư viện. Chưa chọn nơi lưu riêng thì dùng thư mục kho (chủ dự án chốt 29/12, [P-E75](../phieu/P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md)). P10 dẫn đến trạng thái và độ phủ.
 
 Hạn chế thời gian giữ giao dịch đọc trên kho nghiệp vụ để checkpoint WAL bắt kịp. Có thể dùng SQLite Online Backup API cho điểm quay lui cục bộ khi nâng cấp. Điểm quay lui giữ SQLite, byte tài nguyên tương ứng và cùng mức bảo vệ của kho gốc. Gói dự án và gói báo lỗi đi qua các luồng xuất của chúng. Dùng theo điều kiện dung lượng và tải ghi đã đo. [SQLite WAL](https://sqlite.org/wal.html) · [SQLite Online Backup API](https://sqlite.org/backup.html)
 

@@ -119,6 +119,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) | Nhập gói: lựa chọn chéo nhau bị từ chối trước khi ghi gì | A | Đợt 4 (8C) | S | Cơ chế | Cơ chế (N1) | P-M88 |
 | [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) | Xuất một Truyện thành một tệp gói .zip | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1, N10) | P-A87 |
 | [P-A91](P-A91-ke-truyen-du-thong-tin.md) | Kệ trả số Quyển, số Chương, lần sửa cuối và sắp theo sửa gần nhất | A | Đợt 3 (nối màn) | S | Thường | Hợp đồng | — |
+| [P-A92](P-A92-tu-sao-luu-ca-thu-vien.md) | Tự sao lưu cả Thư viện, không chỉ từng Truyện | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1) | P-A53, P-B61 |
+| [P-A93](P-A93-chuyen-thu-muc-kho.md) | Chuyển thư mục kho sang chỗ khác: chép, kiểm, rồi mới đổi | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1) | P-E76 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -246,7 +248,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C27](P-C27-truyen-trong-nhan-mac-dinh-moi.md) | Mở lại Truyện còn trống thì nhận mặc định hiện hành | C | Đợt 3 (bước 2) | S | Cơ chế | Cơ chế (N2, N6) | P-C24, P-A29 |
 | [P-C28](P-C28-bo-do-kho-lon.md) | Bộ kho lớn mẫu và bộ đo: tìm kiếm, mở kho, mở Chương trên 20 triệu từ | C | Đợt 5 (phát hành) | M | Thường | — | P-C13, P-D04 |
 | [P-C29](P-C29-dong-goi-cai-dat-windows.md) | Bộ cài Windows chạy được trên máy sạch | C | Đợt 5 (phát hành) | M | Cơ chế | — | — |
-| [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | C | Đợt 5 (phát hành) | M | Thường | — | P-E71, P-A90, P-E69, P-B52, P-B54, P-C36, P-C35, P-A87, P-C29, P-E25, P-E28, P-E33, P-C28, P-E20, P-E26 |
+| [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | C | Đợt 5 (phát hành) | M | Thường | — | P-E76, P-E75, P-A92, P-E71, P-A90, P-E69, P-B52, P-B54, P-C36, P-C35, P-A87, P-C29, P-E25, P-E28, P-E33, P-C28, P-E20, P-E26 |
 | [P-C31](P-C31-muc-tieu-chi-tinh-chu-go.md) | Mục tiêu viết chỉ tính chữ gõ, không tính chữ dán | C | Đợt 3 (7D) | S | Cơ chế | Cơ chế (N6), Schema | P-C17, P-M29 |
 | [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) | Nhật ký viết ghi riêng chữ gõ ở hồ sơ Wiki, Sản lượng đọc được hai cách | C | Đợt 3 (7D) | M | Cơ chế | Cơ chế (N6), Schema | P-K07, P-M95 |
 | [P-C33](P-C33-ca-thu-con-thieu-sau-khi-gop.md) | Bổ sung ca thử còn thiếu ở lõi | C | Đợt 3 (dọn bộ thử) | M | Thường | — | — |
@@ -336,6 +338,10 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E72](P-E72-chu-ve-noi-giu-truyen.md) | Chữ về nơi giữ truyện nói đúng: bản đang viết ở máy, thư mục kho giữ bộ tệp | B | Đợt 5 (phát hành) | S | Thẳng | UI/UX | — |
 | [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) | Kệ: tìm, sắp xếp Truyện và thẻ đủ thông tin | B | Đợt 3 (sửa hình) | M | Thường | UI/UX | P-A91, P-E15 |
 | [P-E74](P-E74-dau-trang-thu-vien-va-menu.md) | Đầu trang Thư viện theo thiết kế: «Viết tiếp» là chính, menu ⋯, chỉ đọc rõ ràng | B | Đợt 3 (sửa hình) | S | Thường | UI/UX | P-E18 |
+| [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) | Chọn kho xong là có nơi sao lưu: dùng ngay thư mục kho | B | Đợt 5 (phát hành) | S | Cơ chế | UI/UX | P-B61 |
+| [P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) | Ổ chứa kho chưa cắm vẫn mở được Truyện và viết tiếp | B | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1), UI/UX | P-B22, P-B24 |
+| [P-E77](P-E77-man-chuyen-kho.md) | Cài đặt › Dữ liệu: «Chuyển kho…» có xem trước | B | Đợt 5 (phát hành) | S | Thường | UI/UX | P-A93 |
+| [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md) | Lần đầu mở app: có sẵn kho, viết được ngay | B | Đợt 5 (phát hành) | S | Cơ chế | UI/UX | P-E71, P-E75, P-E77 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N0), Schema | P-M85, P-M98 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở một đoạn văn trong Chương | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3) | P-M85 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M86, P-M91, P-M92 |

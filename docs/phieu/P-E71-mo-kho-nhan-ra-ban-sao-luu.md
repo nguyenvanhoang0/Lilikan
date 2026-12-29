@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md), MD-02, MD-03; TL đã kiểm lại trong mã.
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B22](P-B22-man-chua-mo-kho-theo-a19.md), [P-B36](P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Cần có trước** — ([P-B22](P-B22-man-chua-mo-kho-theo-a19.md), [P-B36](P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md) đã gộp); **Mở khóa** [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
@@ -56,13 +56,13 @@ Tác giả thay máy, chép thư mục kho sang, bấm «Mở kho…» và chọ
 - Dò bằng `foreign_library_manifest` sẵn có, bỏ điều kiện phải có kho đang mở. Chỉ có gói một Truyện, không có gói Toàn Thư viện: nêu là «có gói Truyện», lối ra là tạo kho rồi Nhập gói.
 - «Phục hồi từ bản này…» gọi `vault_backup_restore`: lệnh này không cần kho đang mở. Thư mục kho mới do tác giả chọn ở hộp phục hồi, không mặc định đè lên chính thư mục đang có bản sao lưu.
 - Màn Chưa mở kho có thêm liên kết «Phục hồi từ bản sao lưu…». Khi chưa từng có kho, «Tạo kho mới…» là nút chính; đã từng có thì «Mở kho…» như nay.
-- Kho gần nhất không mở được vì thư mục mất: **giữ như nay** (hộp chọn); đổi hay không chờ chủ dự án trả lời.
+- Kho gần nhất mất thư mục: [P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) làm (chủ dự án chốt 29/12 18:17: vẫn viết được). Lần đầu tạo sẵn kho: [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md).
 - Bản thiết kế A19 hình 4a chưa vẽ hai câu hỏi: dựng theo khuôn hộp của A11, ghi Chỗ lệch.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-05, MHT-06; Windows; thư mục 100 GB có nhiều tệp lạ vẫn dò xong dưới 2 giây (chỉ nhìn đúng nơi bộ tệp nằm).
-- **Ngoài miền:** mở kho khác ở chế độ chỉ đọc (KHO-05); chuyển kho; nơi sao lưu mặc định.
+- **Ngoài miền:** mở kho khác ở chế độ chỉ đọc (KHO-05); chuyển kho; nơi sao lưu mặc định ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md)); gói Toàn Thư viện tự động ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md)).
 
 ## Tiến độ
 

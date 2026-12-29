@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** màn Chưa mở kho, Cài đặt › Dữ liệu.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md), MD-01. Đổi hẳn cách đặt nơi sao lưu thì chờ chủ dự án trả lời (câu 2 của báo cáo đó).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md), MD-01. Đổi cách đặt nơi sao lưu ở [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) (chủ dự án chốt 29/12 18:17).
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thẳng · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -34,7 +34,7 @@ Tác giả đọc màn Chưa mở kho hay Cài đặt › Dữ liệu thì biế
 | `settings.vault.description` | Nơi đặt bộ tệp mang đi được. Bản đang viết nằm trong dữ liệu của Lilikan trên máy này. |
 | `settings.backup.destination_description` | Nên chọn ổ khác với ổ đang chứa dữ liệu của Lilikan để chống hỏng ổ. Thư mục OneDrive, Dropbox không nhận làm nơi lưu. |
 
-- Chưa có nơi lưu thì mục Kho có thêm một câu: «Chưa chọn nơi sao lưu nên thư mục này còn trống.»
+- Chưa có thế hệ sao lưu nào thì mục Kho có thêm một câu: «Chưa có bản sao lưu nào ở đây.»
 - Rà mọi câu khác trong `vi.json` nói thư mục kho chứa truyện, hay gọi nơi lưu phải «khác ổ với kho»; sửa cho khớp, liệt kê ở Bàn giao.
 - A19, B4 còn câu cũ: ghi Chỗ lệch, không sửa bản sao thiết kế.
 
@@ -51,7 +51,7 @@ Tác giả đọc màn Chưa mở kho hay Cài đặt › Dữ liệu thì biế
 
 ## Nghiệm thu
 
-- [ ] Ba câu ở bảng hiện đúng ở hai màn; có và chưa có nơi sao lưu.
+- [ ] Ba câu ở bảng hiện đúng ở hai màn; có và chưa có bản sao lưu.
 - [ ] Không còn câu nào nói bản thảo nằm trong thư mục kho.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
