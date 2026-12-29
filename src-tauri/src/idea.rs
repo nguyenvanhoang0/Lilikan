@@ -5,7 +5,10 @@ use lilikan_core::{
     modules::m01_idea::commands::{
         self, IdeaArchiveReq, IdeaArchiveRes, IdeaCreateReq, IdeaCreateRes, IdeaGetReq, IdeaGetRes,
         IdeaLifecycleSetReq, IdeaLifecycleSetRes, IdeaListReq, IdeaListRes, IdeaRestoreReq,
-        IdeaRestoreRes, IdeaTagCreateReq, IdeaTagCreateRes, IdeaTagLinkReq, IdeaTagLinkRes,
+        IdeaRestoreRes, IdeaReviewBeginReq, IdeaReviewBeginRes, IdeaReviewCloseReq,
+        IdeaReviewCloseRes, IdeaReviewNextReq, IdeaReviewNextRes, IdeaReviewOpenReq,
+        IdeaReviewOpenRes, IdeaReviewRateReq, IdeaReviewRateRes, IdeaReviewUndoReq,
+        IdeaReviewUndoRes, IdeaTagCreateReq, IdeaTagCreateRes, IdeaTagLinkReq, IdeaTagLinkRes,
         IdeaTagListReq, IdeaTagListRes, IdeaUpdateReq, IdeaUpdateRes,
     },
 };
@@ -92,4 +95,52 @@ pub(crate) fn idea_tag_link(
     req: IdeaTagLinkReq,
 ) -> Result<IdeaTagLinkRes, AppError> {
     commands::idea_tag_link(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_review_open(
+    state: State<'_, AppState>,
+    req: IdeaReviewOpenReq,
+) -> Result<IdeaReviewOpenRes, AppError> {
+    commands::idea_review_open(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn idea_review_begin(
+    state: State<'_, AppState>,
+    req: IdeaReviewBeginReq,
+) -> Result<IdeaReviewBeginRes, AppError> {
+    commands::idea_review_begin(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn idea_review_next(
+    state: State<'_, AppState>,
+    req: IdeaReviewNextReq,
+) -> Result<IdeaReviewNextRes, AppError> {
+    commands::idea_review_next(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn idea_review_rate(
+    state: State<'_, AppState>,
+    req: IdeaReviewRateReq,
+) -> Result<IdeaReviewRateRes, AppError> {
+    commands::idea_review_rate(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_review_undo(
+    state: State<'_, AppState>,
+    req: IdeaReviewUndoReq,
+) -> Result<IdeaReviewUndoRes, AppError> {
+    commands::idea_review_undo(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn idea_review_close(
+    state: State<'_, AppState>,
+    req: IdeaReviewCloseReq,
+) -> Result<IdeaReviewCloseRes, AppError> {
+    commands::idea_review_close(&state.session()?.vault, req)
 }

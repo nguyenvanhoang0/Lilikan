@@ -86,6 +86,12 @@ idea_use_attach = { loai = "mutation", buoc = 7, mo_ta = "Gắn ý vào bản th
 idea_use_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi loại một lượt dùng: Tham khảo, Dự định dùng, Đã dùng, qua set_idea_use_code (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
 idea_use_detach = { loai = "mutation", buoc = 7, mo_ta = "Gỡ một lượt dùng qua detach_idea_use, lấy lại được (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
 idea_use_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại lượt dùng đã gỡ qua restore_idea_use (P-M61) (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
+idea_review_open = { loai = "query", buoc = 7, mo_ta = "Lượt duyệt đang dở của phạm vi qua view_review, trống được: thẻ đang dừng, vị trí, bước hoàn tác gần nhất; không ghi vị trí, kho chỉ đọc vẫn đọc được (dùng: E29; P-E52, TL 29/12)" }
+idea_review_begin = { loai = "mutation", buoc = 7, mo_ta = "Mở lượt duyệt mới, thay lượt trước của phạm vi, qua begin_review; kiểm idea.review; trả ready hoặc index_pending (gọi lại cùng op_id) (dùng: E29; P-E52, TL 29/12)" }
+idea_review_next = { loai = "mutation", buoc = 7, mo_ta = "Thẻ kế qua next_card, bỏ qua ý đã mất hoặc ra khỏi bộ lọc; trả card, done hoặc index_pending kèm vị trí, tổng (dùng: E29; P-E52, TL 29/12)" }
+idea_review_rate = { loai = "mutation", buoc = 7, mo_ta = "Chấm thẻ đang hiện: Giữ, Để sau, Bỏ qua, Lưu trữ, qua rate_card; kiểm idea.review, Lưu trữ kiểm thêm idea.quick; trả ready hoặc index_pending (dùng: E29; P-E52, TL 29/12)" }
+idea_review_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác bước cuối của lượt qua undo_review; ý đã đổi ở nơi khác trả conflict.state, force để vẫn hoàn tác (dùng: E29; P-E52, TL 29/12)" }
+idea_review_close = { loai = "mutation", buoc = 7, mo_ta = "Bỏ hẳn lượt duyệt cùng vị trí và hoàn tác, qua close_review (dùng: E29; P-E52, TL 29/12)" }
 wiki_profile_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo hồ sơ Wiki qua create_profile (P-M18); op_id là ID hồ sơ (dùng: B42, TL 20/12)" }
 wiki_profile_get = { loai = "query", buoc = 7, mo_ta = "Một hồ sơ qua get_profile: tên, bí danh, tên từ hồ sơ đã gộp, loại, mục, trường, trạng thái (dùng: B42, B47, TL 20/12, sửa 25/12)" }
 wiki_profile_list = { loai = "query", buoc = 7, mo_ta = "Danh sách hồ sơ theo phạm vi (trống là mọi Truyện và Thư viện) và nhãn, phân trang; đọc thẳng ở m02_wiki, không qua wiki.v1 nên Wiki tắt vẫn đọc được (dùng: B42, B47, TL 20/12, sửa 25/12)" }

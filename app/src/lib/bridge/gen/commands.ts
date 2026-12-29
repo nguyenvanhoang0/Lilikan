@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 f5309adb7d171e701e935d94a19a618c81f97e8d260c00151f056dd629be9636
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 54890e4cdf9f98e4befe05ad147a9da6236aef4685676990c3cabde70c844ff8
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -296,6 +296,18 @@ type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewBeginReq = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewBeginRes = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewCloseReq = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewCloseRes = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewNextReq = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewNextRes = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewOpenReq = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewOpenRes = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewRateReq = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewRateRes = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewUndoReq = unknown; // Chờ ts-rs sinh kiểu.
+type IdeaReviewUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagRenameReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -457,6 +469,30 @@ export function ideaList(req: IdeaListReq): Promise<IdeaListRes> {
 
 export function ideaRestore(req: IdeaRestoreReq): Promise<IdeaRestoreRes> {
   return invoke<IdeaRestoreRes>("idea_restore", { req }).catch(throwAppError);
+}
+
+export function ideaReviewBegin(req: IdeaReviewBeginReq): Promise<IdeaReviewBeginRes> {
+  return invoke<IdeaReviewBeginRes>("idea_review_begin", { req }).catch(throwAppError);
+}
+
+export function ideaReviewClose(req: IdeaReviewCloseReq): Promise<IdeaReviewCloseRes> {
+  return invoke<IdeaReviewCloseRes>("idea_review_close", { req }).catch(throwAppError);
+}
+
+export function ideaReviewNext(req: IdeaReviewNextReq): Promise<IdeaReviewNextRes> {
+  return invoke<IdeaReviewNextRes>("idea_review_next", { req }).catch(throwAppError);
+}
+
+export function ideaReviewOpen(req: IdeaReviewOpenReq): Promise<IdeaReviewOpenRes> {
+  return invoke<IdeaReviewOpenRes>("idea_review_open", { req }).catch(throwAppError);
+}
+
+export function ideaReviewRate(req: IdeaReviewRateReq): Promise<IdeaReviewRateRes> {
+  return invoke<IdeaReviewRateRes>("idea_review_rate", { req }).catch(throwAppError);
+}
+
+export function ideaReviewUndo(req: IdeaReviewUndoReq): Promise<IdeaReviewUndoRes> {
+  return invoke<IdeaReviewUndoRes>("idea_review_undo", { req }).catch(throwAppError);
 }
 
 export function ideaTagCreate(req: IdeaTagCreateReq): Promise<IdeaTagCreateRes> {
