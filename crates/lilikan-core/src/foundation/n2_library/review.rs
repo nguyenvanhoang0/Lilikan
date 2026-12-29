@@ -120,28 +120,28 @@ pub(crate) fn enqueue_outside_wiki_ref_review(
     Ok(())
 }
 
-/// Đóng việc còn mở của các tham chiếu (trường, hồ sơ đích) đã rời trường, trong giao dịch
-/// của codec. Việc của tham chiếu còn lại giữ nguyên trạng thái.
-pub(crate) fn close_dropped_wiki_ref_reviews(
+/// Đóng việc của các tham chiếu (trường, hồ sơ đích) đã rời trường, hoặc mở lại khi chúng
+/// quay về mà đích vẫn hỏng (`returned`), trong giao dịch của codec. Việc của tham chiếu
+/// khác giữ nguyên trạng thái.
+pub(crate) fn settle_wiki_ref_reviews(
     tx: &Transaction<'_>,
-    dropped: &[(Uuid, Uuid)],
+    links: &[(Uuid, Uuid)],
+    returned: bool,
     now: UtcMs,
 ) -> Result<(), AppError> {
-    if dropped.is_empty() {
+    if links.is_empty() {
         return Ok(());
     }
     tx.execute(
-        "UPDATE review_queue SET state='done', resolved_utc_ms=?2
-         WHERE source_part='m02_wiki' AND state='open'
+        "UPDATE review_queue SET state=iif(?3,'open','done'), resolved_utc_ms=iif(?3,NULL,?2)
+         WHERE source_part='m02_wiki' AND (state='open')<>?3
            AND item_kind IN ('wiki_ref_outside_package', 'wiki_ref_purged')
-           AND EXISTS (
-             SELECT 1 FROM json_each(?1) AS gone
-             WHERE json_extract(gone.value, '$[0]') = json_extract(payload, '$.attribute_id')
-               AND json_extract(gone.value, '$[1]') = CASE item_kind
+           AND (json_extract(payload, '$.attribute_id'), CASE item_kind
                    WHEN 'wiki_ref_purged' THEN json_extract(payload, '$.purged_profile_id')
-                   ELSE json_extract(payload, '$.outside_profile_id') END
-           )",
-        params![json!(dropped).to_string(), now],
+                   ELSE json_extract(payload, '$.outside_profile_id') END)
+             IN (SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]')
+                 FROM json_each(?1))",
+        params![json!(links).to_string(), now, returned],
     )?;
     Ok(())
 }

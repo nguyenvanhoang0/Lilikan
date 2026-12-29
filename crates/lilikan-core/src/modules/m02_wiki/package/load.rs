@@ -4,7 +4,7 @@ mod fields;
 
 pub(super) use fields::local_field_kind;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::Value;
@@ -22,7 +22,7 @@ use crate::{
         clock::{Clock, SystemClock},
         error::AppError,
     },
-    foundation::n2_library::review::close_outside_wiki_ref_reviews,
+    foundation::n2_library::review::{close_outside_wiki_ref_reviews, settle_wiki_ref_reviews},
 };
 
 pub(super) fn load(
@@ -50,12 +50,13 @@ pub(super) fn load_replacing(
     }
     let now = SystemClock::default().utc_now_ms()?;
     let mut profile_ids = Vec::new();
+    let mut replaced = BTreeMap::new();
     // Dựng các hàng gốc trước để các khóa ngoại không phụ thuộc thứ tự lô.
     for record in &records {
         match record {
             Record::Profile(base, profile) => {
                 if replacements.contains(&profile.id) {
-                    incoming::prepare(tx, profile, now)?;
+                    replaced.insert(profile.id, incoming::prepare(tx, profile, now)?);
                 } else {
                     load_wiki_profile(tx, base)?;
                 }
@@ -74,16 +75,27 @@ pub(super) fn load_replacing(
         }
     }
     let mut options = fields::Options::new(importing);
+    let mut returned = Vec::new();
     for record in &records {
         if let Record::Profile(_, profile) = record
             && let Some(details) = &profile.details
         {
             for field in &details.attributes {
-                fields::load(tx, profile, field, now, &mut options)?;
+                let missing = fields::load(tx, profile, field, now, &mut options)?;
+                // Tham chiếu có sẵn ở máy thì việc của nó theo cách tác giả đã xử lý.
+                if let Some(local) = replaced.get(&profile.id) {
+                    returned.extend(
+                        missing
+                            .into_iter()
+                            .map(|target| (field.attribute_id, target))
+                            .filter(|link| !local.contains(link)),
+                    );
+                }
             }
             load_redirects(tx, profile, details)?;
         }
     }
+    settle_wiki_ref_reviews(tx, &returned, true, now)?;
     if !importing {
         // Dựng kho mới phải giữ định danh nguồn, kể cả hai tùy chọn trùng nhãn.
         for record in &records {
@@ -227,7 +239,7 @@ fn load_merge(tx: &Transaction<'_>, merge: &Merge) -> Result<(), AppError> {
         ));
     }
     if let Some(existing) = read_merge(tx, log.id)? {
-        if existing != *log {
+        if !existing.same_merge(log) {
             return Err(AppError::new("conflict.state")
                 .with_detail("Wiki merge already has different data"));
         }
@@ -364,8 +376,10 @@ pub(super) fn verify(
                 }
             }
             Record::Merge(merge) => {
-                read_merge(db, merge.log.id)?.as_ref() == Some(&merge.log)
-                    && (!redirect_from_log(&merge) || has_redirect(db, &merge.log)?)
+                read_merge(db, merge.log.id)?.is_some_and(|local| {
+                    // Dựng kho mới giữ cả dấu «đã thay». Nhập thì dấu đó là của máy.
+                    local == merge.log || (context.is_some() && local.same_merge(&merge.log))
+                }) && (!redirect_from_log(&merge) || has_redirect(db, &merge.log)?)
             }
         };
         if !same {

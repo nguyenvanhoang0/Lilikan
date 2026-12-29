@@ -9,33 +9,33 @@
 
 ## Mục lục đọc
 
-**24 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M88`; không mở cả tệp. Đọc đủ 24/24 mục trước khi sửa, ghi "Đã đọc 24/24" vào Bàn giao.
+**24 mục · khoảng 6.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M88`; không mở cả tệp. Đọc đủ 24/24 mục trước khi sửa, ghi "Đã đọc 24/24" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 190–266 | 190–266 | 383 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 190–266 | 190–266 | 405 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 204–310 | 204–310 | 291 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 60–103 | 60–103 | 112 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/children.rs` | dòng 60–103 | 60–103 | 160 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 113–208 | 113–208 | 525 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 28–148 | 28–148 | 385 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 148–250 | 148–250 | 295 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 268–331 | 268–331 | 179 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 24–107 | 24–107 | 190 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 131–219 | 131–219 | 310 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 28–148 | 28–148 | 402 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 148–250 | 148–250 | 362 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 268–331 | 268–331 | 204 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 24–107 | 24–107 | 211 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/load/fields.rs` | dòng 131–219 | 131–219 | 318 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 89–125 | 89–125 | 104 |
-| 11 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 52–165 | 52–165 | 289 |
-| 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 20–97 | 20–97 | 238 |
-| 13 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 167–280 | 167–280 | 369 |
+| 11 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 52–165 | 52–165 | 293 |
+| 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 20–97 | 20–97 | 240 |
+| 13 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 167–280 | 167–280 | 425 |
 | 14 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 98–143 | 98–143 | 156 |
 | 15 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 62–130 | 62–130 | 345 |
 | 16 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 15–70 | 15–70 | 302 |
-| 17 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 315–348 | 315–348 | 108 |
+| 17 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 315–348 | 315–348 | 111 |
 | 18 | `docs/phieu/P-M76-nhap-goi-lay-ban-goi-timeline.md` | dòng 51–63 | 51–63 | 383 |
-| 19 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 11–45 | 11–45 | 158 |
-| 20 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 143–175 | 143–175 | 65 |
-| 21 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 308–380 | 308–380 | 197 |
+| 19 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 11–45 | 11–45 | 171 |
+| 20 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 143–175 | 143–175 | 75 |
+| 21 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 308–380 | 308–380 | 198 |
 | 22 | `docs/phat-trien/sqlite/workspace/m02_wiki/0002_dinh_nghia_truong.sql` | dòng 32–42 | 32–42 | 51 |
-| 23 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 50–139 | 50–139 | 279 |
+| 23 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 50–139 | 50–139 | 302 |
 | 24 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 22–72 | 22–72 | 215 |
 
 ## Mục tiêu
@@ -133,28 +133,29 @@ Màn nhập gói; quan hệ, dữ kiện, mệnh đề ([P-M84](P-M84-codec-goi-
 
 ## Bàn giao
 
-**Trạng thái:** đủ 21 ca, chờ duyệt. Đã đọc 24/24. Tiêu hao: hai phiên, ngữ cảnh mỗi phiên khoảng 200k (ước).
+**Trạng thái:** đủ 21 ca, đã sửa hai lỗi Chặn vòng 1, chờ duyệt vòng 2. Đã đọc 24/24. Tiêu hao: ba phiên, ngữ cảnh hai phiên đầu khoảng 200k (ước).
 
 **Điểm nối**
-- N1: `supports_incoming(db, record, group)` trả `IncomingSupport`: `Allowed`, `Unsupported`, hoặc `Blocked` kèm khóa lý do. `ImportItem.take_incoming_blocked` mang khóa đó cho màn nhập. `Reconciliation::check_incoming` gọi lại ngay trước lô đầu; [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) nối vào đây.
+- N1: `supports_incoming(db, record, group)` trả `Allowed`, `Unsupported`, hoặc `Blocked` kèm khóa lý do; `ImportItem.take_incoming_blocked` mang khóa đó. `Reconciliation::check_incoming` gọi lại trước lô đầu; [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) nối vào đây.
 - Wiki: `package/incoming.rs` giữ điều kiện thay và phần dọn. [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) sửa `table_in_use`.
-- N2: `close_dropped_wiki_ref_reviews`.
+- N2: `settle_wiki_ref_reviews` đóng hoặc mở lại việc của tham chiếu.
 
 **Cách làm đáng chú ý**
 - Bỏ mục còn bài viết ở máy cũng bị chặn, vì bỏ là mất bài.
-- Đích của trường và nguồn chuyển hướng nay đổi ID ở `copies.rs`, không khai cho N1. Khai ở N1 thì chỉ sao chép Lão Lục đã làm Hạnh bị coi là khác và chặn cả lượt.
-- Loại, mục dùng chung bị đổi tên ở máy không còn làm lượt nhập dừng ở hậu kiểm.
+- Đích của trường và nguồn chuyển hướng đổi ID ở `copies.rs`; khai cho N1 thì hồ sơ không chép cũng bị coi là khác.
+- Tham chiếu bị thay được ghi vào nhật ký gộp như khi sửa tay. Khi nhập, hai nhật ký chỉ khác dấu đó là cùng một lượt gộp.
 
-**Đỏ trên mã cũ:** xem bảng ở thân PR. Phần lớn ca Lấy đỏ ngay ở xem trước, nên chưa chứng minh riêng từng luật con.
+**Đỏ trên mã cũ:** xem bảng ở thân PR. Bản sửa vòng 1: bốn ca ở `package_tests/incoming/references.rs` đỏ trên `1a9c5445`, chạy `cargo test -p lilikan-core --lib m02_wiki::package_tests::incoming`.
 
-**Đổi kỳ vọng ở bộ thử cũ:** bốn ca ghi hồ sơ, ý khác nhau là «chưa xử lý» nay bật `allow_partial`; năm codec giả ở bộ thử N1, M9 khai thêm `supports_incoming`. Từng ca ở thân PR.
+**Đổi kỳ vọng ở bộ thử cũ:** từng ca ở thân PR.
 
 **Còn mở**
-- Nhập lại một gói có lượt gộp mà không có gì mới: dữ liệu đúng nhưng N1 báo `db.integrity` «Invalid import commit evidence», vì nhật ký gộp luôn được ghi là đã nhận. Sửa ở N1, ngoài phạm vi phiếu. Xem trước không bị.
+- Nhập lại một gói có lượt gộp mà không có gì mới: dữ liệu đúng nhưng N1 báo `db.integrity` «Invalid import commit evidence». Sửa ở N1, ngoài phạm vi phiếu.
 - Bài thân cũ ở máy không còn hồ sơ trỏ tới thì ở lại, theo Hợp đồng.
 
 **Câu hỏi cho TL**
-1. Khóa lý do: `in_use` là khóa sẵn có; `merge_state` là tên tạm, chưa có danh mục nào cho khóa loại này. Chốt giữ hay đổi?
+1. Khóa lý do: `in_use` có sẵn; `merge_state` là tên tạm, chưa có danh mục. Giữ hay đổi?
 2. Ca 21, máy đã có Ông Sáu còn riêng: đã giữ riêng (Bất biến 6), dù Hợp đồng ghi «chỉ bỏ khi lượt gộp gốc đã có trong kho».
 3. Ca 16: N1 vẫn nạp Quyển mới dù Truyện chọn Giữ, nên bộ thử dùng Quyển máy đã xóa vĩnh viễn. Nhập lại thì ý còn bị hỏi. Có đúng ý không?
-4. Máy gỡ một lượt dùng rồi gắn lại bằng ID khác: đã giữ một lượt đang gắn theo ID mới của máy.
+4. Máy gỡ một lượt dùng rồi gắn lại bằng ID khác: đã giữ lượt đang gắn theo ID mới của máy.
+5. Hàm được phép ở `review.rs` nay vừa đóng vừa mở lại việc; hai hàm ghi việc sẵn có không đổi. Có đúng ý phiếu không?

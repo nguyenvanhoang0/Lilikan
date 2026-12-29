@@ -8,7 +8,7 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    super::section::section_bodies,
+    super::{lifecycle::record_ref_replacement, section::section_bodies},
     PROFILE_KIND,
     records::{Details, MERGE, Profile, Record, unreadable},
 };
@@ -16,7 +16,7 @@ use crate::{
     common::{UtcMs, error::AppError},
     foundation::{
         n1_vault::{import::ImportLoadContext, package::IncomingSupport},
-        n2_library::review::close_dropped_wiki_ref_reviews,
+        n2_library::review::settle_wiki_ref_reviews,
     },
 };
 
@@ -25,6 +25,8 @@ const MERGE_STATE: &str = "merge_state";
 /// Hàng con sắp bỏ còn được bảng gói chưa mang trỏ tới.
 const IN_USE: &str = "in_use";
 
+/// Các cặp (trường, hồ sơ đích) mà trường của hồ sơ đang trỏ tới.
+pub(super) type RefLinks = BTreeSet<(Uuid, Uuid)>;
 /// Một chuyển hướng: nguồn đã gộp, đích giữ lại, lượt gộp.
 type Link = (Uuid, Uuid, Uuid);
 /// Mọi chuyển hướng chạm tới một hồ sơ, cả hai chiều.
@@ -188,8 +190,13 @@ fn table_in_use(
 }
 
 /// Sửa hàng gốc, bỏ hàng con gói không có và gỡ các liên kết để bước nạp ghi lại.
-/// Trạng thái Lưu trữ nằm ở `objects` nên không bị chạm.
-pub(super) fn prepare(tx: &Transaction<'_>, profile: &Profile, now: UtcMs) -> Result<(), AppError> {
+/// Trạng thái Lưu trữ nằm ở `objects` nên không bị chạm. Trả các tham chiếu ở máy trước khi
+/// thay, để bước nạp biết tham chiếu nào vừa quay về.
+pub(super) fn prepare(
+    tx: &Transaction<'_>,
+    profile: &Profile,
+    now: UtcMs,
+) -> Result<RefLinks, AppError> {
     let id = profile.id.as_bytes();
     let changed = tx.execute(
         "UPDATE wiki_profiles SET title=?2,created_utc_ms=?3,updated_utc_ms=?4
@@ -219,7 +226,7 @@ pub(super) fn prepare(tx: &Transaction<'_>, profile: &Profile, now: UtcMs) -> Re
         } else {
             tx.execute("DELETE FROM wiki_profile_types WHERE profile_id=?1", [id])?;
         }
-        return Ok(());
+        return Ok(RefLinks::new());
     };
     tx.execute("DELETE FROM wiki_profile_types WHERE profile_id=?1", [id])?;
     if let Some(kind) = &profile.profile_type {
@@ -230,30 +237,28 @@ pub(super) fn prepare(tx: &Transaction<'_>, profile: &Profile, now: UtcMs) -> Re
     }
     tx.execute("DELETE FROM wiki_tag_links WHERE profile_id=?1", [id])?;
 
-    let kept: BTreeSet<(Uuid, Uuid)> = details
+    let local = local_refs(tx, profile.id)?;
+    let incoming: BTreeMap<Uuid, BTreeSet<(i64, Uuid)>> = details
         .attributes
         .iter()
-        .flat_map(|field| {
-            field
+        .map(|field| {
+            let refs = field
                 .refs
                 .iter()
-                .map(|link| (field.attribute_id, link.target_id))
+                .map(|link| (link.position, link.target_id));
+            (field.attribute_id, refs.collect())
         })
         .collect();
-    let mut dropped = tx
-        .prepare_cached(
-            "SELECT r.attribute_id,r.target_id FROM wiki_attribute_refs r
-             JOIN wiki_attributes a ON a.attribute_id=r.attribute_id WHERE a.profile_id=?1",
-        )?
-        .query_map([id], |row| {
-            Ok((
-                row.get(0).map(Uuid::from_bytes)?,
-                row.get(1).map(Uuid::from_bytes)?,
-            ))
-        })?
-        .collect::<Result<Vec<_>, _>>()?;
-    dropped.retain(|link| !kept.contains(link));
-    close_dropped_wiki_ref_reviews(tx, &dropped, now)?;
+    // Như sửa tay: giá trị `ref` bị thay thì hoàn tác gộp không được đổi nó nữa.
+    for (field, refs) in &local {
+        if incoming.get(field) != Some(refs) {
+            record_ref_replacement(tx, *field)?;
+        }
+    }
+    let kept = links_of(&incoming);
+    let local = links_of(&local);
+    let dropped = local.difference(&kept).copied().collect::<Vec<_>>();
+    settle_wiki_ref_reviews(tx, &dropped, false, now)?;
     tx.execute(
         "DELETE FROM wiki_attribute_refs WHERE attribute_id IN
             (SELECT attribute_id FROM wiki_attributes WHERE profile_id=?1)",
@@ -285,7 +290,35 @@ pub(super) fn prepare(tx: &Transaction<'_>, profile: &Profile, now: UtcMs) -> Re
     ] {
         tx.execute(sql, params![id, serde_json::json!(keep).to_string()])?;
     }
-    Ok(())
+    Ok(local)
+}
+
+/// Trường → các hàng (vị trí, hồ sơ đích) đang có ở máy.
+fn local_refs(
+    db: &Connection,
+    id: Uuid,
+) -> Result<BTreeMap<Uuid, BTreeSet<(i64, Uuid)>>, AppError> {
+    let mut query = db.prepare_cached(
+        "SELECT r.attribute_id,r.position,r.target_id FROM wiki_attribute_refs r
+         JOIN wiki_attributes a ON a.attribute_id=r.attribute_id WHERE a.profile_id=?1",
+    )?;
+    let rows = query.query_map([id.as_bytes()], |row| {
+        let id = |i| row.get(i).map(Uuid::from_bytes);
+        Ok((id(0)?, (row.get(1)?, id(2)?)))
+    })?;
+    let mut fields = BTreeMap::<_, BTreeSet<_>>::new();
+    for row in rows {
+        let (field, link) = row?;
+        fields.entry(field).or_default().insert(link);
+    }
+    Ok(fields)
+}
+
+fn links_of(fields: &BTreeMap<Uuid, BTreeSet<(i64, Uuid)>>) -> RefLinks {
+    fields
+        .iter()
+        .flat_map(|(field, refs)| refs.iter().map(|(_, target)| (*field, *target)))
+        .collect()
 }
 
 fn hex(id: Uuid) -> String {

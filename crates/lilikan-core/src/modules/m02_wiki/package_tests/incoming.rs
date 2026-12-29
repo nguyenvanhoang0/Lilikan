@@ -12,6 +12,8 @@ use crate::{
 use ImportDecision::{Copy, KeepLocal, TakeIncoming};
 use std::num::NonZeroUsize;
 
+mod references;
+
 const TITLE: Uuid = Uuid::from_u128(51);
 const JOB: Uuid = Uuid::from_u128(52);
 const HOME: Uuid = Uuid::from_u128(53);
@@ -787,6 +789,37 @@ fn resumes_after_a_replaced_batch() {
     run().unwrap();
     assert_eq!(wiki(&m.here), wiki(&m.there));
     assert_eq!(m.pending(&path), []);
+}
+
+// Gợi ý duyệt vòng 1: bản ghi cũ chỉ có tên và loại thì mọi hàng con ở máy ở lại.
+#[test]
+fn takes_an_old_record_without_touching_child_rows() {
+    let m = machines(rich);
+    summary(&m.here, H, "Bản ở máy", 8);
+    let children = [
+        "wiki_names",
+        "wiki_sections",
+        "wiki_attributes",
+        "wiki_attribute_refs",
+        "wiki_tag_links",
+    ]
+    .map(str::to_owned);
+    let before = dump_tables(&m.here, &children);
+    let mut record = base(m.story, H, "Hạnh trong gói");
+    record["updated_utc_ms"] = json!(9);
+    let other = base(m.story, Y, "Lão Lục");
+    let path = m.there.capture(m.story, &Wire(vec![record, other]));
+    assert_eq!(m.pending(&path), [(H, true)]);
+    m.import(&path, &[(H, TakeIncoming)]).unwrap();
+    assert_eq!(before, dump_tables(&m.here, &children));
+    let row: (String, String) = m.here.read(|db| {
+        db.query_row(
+            "SELECT title, summary FROM wiki_profiles WHERE profile_id=?1",
+            [H.as_bytes()],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+    });
+    assert_eq!(row, ("Hạnh trong gói".to_owned(), "Bản ở máy".to_owned()));
 }
 
 fn merges(f: &Fixture) -> Vec<(Uuid, Uuid, Uuid, Option<Uuid>)> {

@@ -45,7 +45,7 @@ fn kept_side(
     if let Some(mut local) = read_merge(db, log.id)? {
         let same_kept = local.kept_profile_id == original;
         local.kept_profile_id = log.kept_profile_id;
-        return Ok(if same_kept && local == *log {
+        return Ok(if same_kept && local.same_merge(log) {
             Kept::Local(original)
         } else {
             Kept::Nothing
