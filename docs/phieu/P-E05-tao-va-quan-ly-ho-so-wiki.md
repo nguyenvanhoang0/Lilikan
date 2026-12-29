@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** danh sách và trang hồ sơ Wiki; phiếu nối trang soạn hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối đầu tiên có ghi của Wiki: dùng chín lệnh đã có từ [P-B42](P-B42-lenh-tauri-wiki.md), nên không phải chờ lõi. Mục và trường ở [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md); chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #890, chủ dự án đồng ý 21:22: nguồn mã Thư viện và cờ Wiki, tên từ hồ sơ đã gộp, ca hoàn tác đổi tên, không import chéo thư mục. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). Nhận hai mục Nên sửa của [#624](https://github.com/nguyenvanhoang0/Lilikan/pull/624), [#653](https://github.com/nguyenvanhoang0/Lilikan/pull/653). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 4, 6 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #890 đã duyệt 25/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #890 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp #911) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** phiếu nối trang soạn hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -63,25 +63,25 @@ Trong app thật, ở Thư viện › Wiki tác giả bấm «+ Tạo hồ sơ»
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu trên cầu mẫu
-- [ ] Tạo hồ sơ
-- [ ] Đổi tên, tên khác, nhãn, Lưu trữ
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
+- [x] Tạo hồ sơ
+- [x] Đổi tên, tên khác, nhãn, Lưu trữ
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Vừa viết ở Truyện thứ ba trên Kệ rồi tạo hồ sơ: ô «Thuộc về» chọn sẵn Truyện thứ ba.
-- [ ] Thêm tên khác hết hạn chờ dù lõi đã ghi, Thử lại: báo đã thêm, không báo «Đã có tên này».
-- [ ] Đổi tên, Hoàn tác, bước gỡ lỗi: tên cũ trở lại, câu báo nêu tên còn sót.
-- [ ] Lưu trữ khi `db.busy`: có thông báo; Thử lại thì xong.
-- [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
-- [ ] Trùng tên: khớp tên chính, khớp tên khác, khớp không dấu; đổi «Thuộc về» thì tra lại; hồ sơ trùng ở Truyện khác không báo.
-- [ ] Hết hạn chờ khi tạo rồi gửi lại: một hồ sơ. Enter khi đang ghép Telex không tạo.
-- [ ] Đổi tên rồi Hoàn tác: tên và danh sách tên khác như trước, kể cả khi **tên mới** vốn đã là một tên khác.
-- [ ] Sửa tên khác thành tên đã có; thêm tên trùng tên chính sau khi bỏ dấu.
-- [ ] Hồ sơ Dùng chung; hồ sơ mở qua địa chỉ của hồ sơ đã gộp (ghi vào hồ sơ giữ lại).
-- [ ] Wiki tắt ở Truyện, kho chỉ đọc, hồ sơ ở Lưu trữ.
-- [ ] Đóng hộp bằng Esc thì focus về ⋯. Không có nút nào bấm mà không làm gì.
+- [x] Vừa viết ở Truyện thứ ba trên Kệ rồi tạo hồ sơ: ô «Thuộc về» chọn sẵn Truyện thứ ba.
+- [x] Thêm tên khác hết hạn chờ dù lõi đã ghi, Thử lại: báo đã thêm, không báo «Đã có tên này».
+- [x] Đổi tên, Hoàn tác, bước gỡ lỗi: tên cũ trở lại, câu báo nêu tên còn sót.
+- [x] Lưu trữ khi `db.busy`: có thông báo; Thử lại thì xong.
+- [x] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
+- [x] Trùng tên: khớp tên chính, khớp tên khác, khớp không dấu; đổi «Thuộc về» thì tra lại; hồ sơ trùng ở Truyện khác không báo.
+- [x] Hết hạn chờ khi tạo rồi gửi lại: một hồ sơ. Enter khi đang ghép Telex không tạo.
+- [x] Đổi tên rồi Hoàn tác: tên và danh sách tên khác như trước, kể cả khi **tên mới** vốn đã là một tên khác.
+- [x] Sửa tên khác thành tên đã có; thêm tên trùng tên chính sau khi bỏ dấu.
+- [x] Hồ sơ Dùng chung; hồ sơ mở qua địa chỉ của hồ sơ đã gộp (ghi vào hồ sơ giữ lại).
+- [x] Wiki tắt ở Truyện, kho chỉ đọc, hồ sơ ở Lưu trữ.
+- [x] Đóng hộp bằng Esc thì focus về ⋯. Không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** tạo, đổi tên, lưu trữ một hồ sơ trên Windows bằng Unikey. Kho mới cần [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) gộp để Wiki bật sẵn.
 
@@ -91,24 +91,32 @@ Trang soạn hồ sơ; gộp hồ sơ; số chỗ dùng.
 
 ## Bàn giao
 
-**Dừng theo mốc ngữ cảnh (29/12), chưa có mã.** Phiên đọc hết mục lục và phần mã liên quan thì đã tới khoảng 218k token, quá mốc 150k. Chưa có ca thử nào được viết hay chạy. Đã đọc 13/13.
+**Đã xong, chờ duyệt (29/12).** Tạo, đổi tên, tên khác, nhãn, Lưu trữ và Hoàn tác chạy qua lệnh thật. Đã đọc 13/13.
 
-**Điều đã thấy trong mã, để phiên sau khỏi đọc lại**
+**Mã ở đâu** (`features/wiki-browse/`)
 
-- `bridge/commands.ts` và cầu mẫu chưa có sáu lệnh `wikiProfileCreate`, `wikiProfileRename`, `wikiProfileTypesSet`, `wikiAliasAdd`, `wikiAliasEdit`, `wikiAliasRemove`; `bridge/gen/commands.ts` đã có.
-- Cầu mẫu, `sampleWiki`: dữ liệu khởi đầu không ghi vào `state.wiki`, nên thay đổi mất khi tải lại trang. Cần giữ vào `state.wiki` và gọi `persist`.
-- `wikiProfileFind` mẫu nằm ở `sample-terms.ts`, chỉ tra sổ thuật ngữ. `wikiProfileArchive` mẫu ở `sample-archive.ts` trả `conflict.state` với hồ sơ chưa từng vào Lưu trữ. `cfgScopeGet` mẫu không theo `?wiki=off`.
-- Giả «lõi đã ghi, hết hạn chờ»: `ipc.fail(<lệnh>, <lần>, "op.timeout", { after: true })`.
-- `features/ideas/pending-op.ts` đã giữ `op_id` khi chưa rõ kết quả. `RG-06` cấm import, nên chép.
-- `WikiProfileView` xóa `page` mỗi lần đọc, nên đọc lại sau khi ghi sẽ gỡ trang và mất focus. Giữ trang cũ tới khi có bản mới. Ghi theo `id` lõi trả, không theo `id` ở địa chỉ (hồ sơ đã gộp).
-- Lõi so tên khi đổi tên bằng đúng chữ, không bỏ dấu; Hoàn tác phải so như vậy.
-- `trailTo` ở `App.svelte` đưa `wiki-new` vào đường về, nên chỉ đổi địa chỉ thì Quay lại vẫn về trang trống. Khi địa chỉ mới có sẵn `trail` trong `history.state` thì `trailTo` dùng nó. Hướng dự kiến, chưa thử: `history.replaceState` giữ `trail` rồi phát `hashchange`, không phải sửa `App.svelte`.
-- Ba ca ở `wiki-live.spec.js` đòi không có «+ Tạo hồ sơ» và «Lệnh của hồ sơ»; phiếu này đổi điều đó.
+- `WikiNewView.svelte`, `new-profile.ts`: trang tạo. `ProfileDialog.svelte`: khung của bốn hộp.
+- `profile-writer.ts`: xếp hàng lượt ghi theo hồ sơ, đọc lại sau khi ghi, Hoàn tác. Không gắn với màn, vì nút Hoàn tác còn bấm được khi đã rời trang. `publishProfile` ở `live.ts` báo cho danh sách và trang đang mở; phiếu nối trang soạn dùng lại được.
+- Đường về: `history.replaceState` giữ `trail` rồi phát `hashchange`; không sửa `App.svelte`. Ca đầu của `wiki-write.spec.js` chứng minh.
 
-**Bước kế:** cầu mẫu và sáu lệnh, ca đỏ, tạo hồ sơ, rồi đổi tên, tên khác, nhãn, Lưu trữ. Không in cả `sample-commands.ts`, `WikiProfile.svelte`, `phien-code.md`; đọc theo tên hàm.
+**Chạm ngoài Phạm vi sửa:** màn mẫu `wiki-new` của P-B66 đổi mã thành `wiki-new-sample` để nhường mã cho màn thật (`wiki-edit/`, một dòng ở `IdeasSample.svelte`, hai tệp thử). Hành vi giữ nguyên.
 
-**Môi trường:** `setup_env.sh` cài xong thư viện, Rust, pnpm, rồi thoát 1 vì mạng chặn `cdn.playwright.dev`. Máy có sẵn `/opt/pw-browsers/chromium`; dùng qua `executablePath` ở cấu hình ngoài repo, chưa thử.
+**Chỗ lệch**
 
-**Câu hỏi cho TL:** ngữ cảnh gốc của phiên đã khoảng 47k. Có nên tách phiếu: «Tạo hồ sơ» và «Đổi tên, tên khác, nhãn, Lưu trữ»?
+- «Rời ô» hiểu là rời cụm ô (Thuộc về, tên, nhãn). Bấm sang nhãn mà tạo luôn thì không làm được ca ở Mục tiêu: gõ tên, gắn nhãn, rồi hồ sơ mới mở. Không có nút tạo (P-B66), nên thêm dòng «Nhấn Enter để tạo hồ sơ.»; Enter ở ô nhãn cũng tạo.
+- Danh sách chưa lọc được theo một Truyện, nên nhánh «chọn sẵn Truyện đang lọc» chưa có.
+- Hộp Đổi tên không có «Giữ tên cũ» và «Thay chữ trong bản văn»; hộp Lưu trữ không ghi số chỗ dùng (lõi chưa có).
+- Hồ sơ ở Lưu trữ: chỉ «Khôi phục» bấm được, vì lõi từ chối sửa.
 
-**Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 218k; không đo được % hạn mức.
+**Nợ hình:** trang tạo, bốn hộp, dải trùng tên dựng từ bản sao `docs/thiet-ke/`, chưa đối chiếu canvas.
+
+**Chưa kiểm:** trên cửa sổ Tauri và Unikey thật (ô Người kiểm). Cầu mẫu chỉ mô phỏng lõi; Rust không đổi.
+
+**Câu hỏi cho TL**
+
+1. Chấp nhận «rời cụm ô» thay cho «rời ô»?
+2. Rời trang khi mới gõ tên, chưa gắn nhãn thì tên mất mà không hỏi, theo P-B66. Giữ vậy?
+
+**Môi trường:** mạng chặn `cdn.playwright.dev`; chạy bằng `/opt/pw-browsers/chromium` qua cấu hình ngoài repo.
+
+**Tiêu hao:** 2 phiên; phiên này không đo được % hạn mức và ngữ cảnh, có thể đã quá mốc 150k.

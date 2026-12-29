@@ -636,3 +636,16 @@ test("reloads the labels of the chosen story after an error", async ({
   await expect(scopeBox(page)).toContainText("Nhà ga cuối tuyến");
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
+
+test("choosing the scope after typing does not create yet", async ({
+  page,
+}) => {
+  const ipc = await open(page, "/#/p/wiki-new");
+  await nameBox(page).fill("Triều");
+  await pickScope(page, "Dùng chung");
+  // Lượt tra trùng tên của phạm vi mới về rồi mà vẫn chưa có lượt tạo.
+  await expect
+    .poll(async () => (await requests(ipc, "wikiProfileFind")).at(-1))
+    .toEqual({ scope_id: LIBRARY, text: "Triều", limit: 1 });
+  expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
+});
