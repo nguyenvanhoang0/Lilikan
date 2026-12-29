@@ -333,9 +333,7 @@ for (const [name, from, title, volume, place, order] of [
     await expect(more(page, title)).toBeFocused();
   });
 
-test("up, down and dragging change the order and undo it, from the volume page only", async ({
-  page,
-}) => {
+test("up, down and dragging change the order and undo it", async ({ page }) => {
   await seed(page, MIXED);
   await open(page, volumeUrl(1));
   await more(page, "Tên 1").click();
@@ -360,7 +358,13 @@ test("up, down and dragging change the order and undo it, from the volume page o
 
   await open(page, STORY_URL);
   await more(page, "Tên 4").click();
-  await expect(page.getByRole("menuitem")).toHaveText(["Mở", "Dời…"]);
+  // Khối ngoài Quyển đi theo thứ tự kể của cả Truyện từ phiếu P-F06.
+  await expect(page.getByRole("menuitem")).toHaveText([
+    "Mở",
+    "Dời…",
+    "Lên",
+    "Xuống",
+  ]);
   await page.keyboard.press("Escape");
   // Nhãn có ở trang Truyện từ phiếu P-E11.
   await expect(page.getByRole("button", { name: /^Trạng thái/ })).toHaveCount(
@@ -960,6 +964,372 @@ test("moving keeps the scroll position and focuses the chapter where it now is",
   await expect(numberOf(page, "Tên 40")).toHaveText("39");
   await expect(more(page, "Tên 40")).toBeFocused();
   expect(Math.abs((await top()) - before)).toBeLessThan(60);
+});
+
+// Chương ngoài Quyển trong thứ tự kể của Truyện (phiếu P-F06). Quyển 1 có Chương 1 đến 6, Quyển 2 có Chương 7 và 8.
+const TWO = [1, 1, 1, 1, 1, 1, 2, 2];
+const FLAT = { chapters: Array(20).fill(0) };
+const between = (page) => page.locator("[data-between]");
+const groupLines = (page) => page.locator("[data-group]");
+
+test("P-F06 1: a story without volumes reorders by dragging, Up, Down and the box", async ({
+  page,
+}) => {
+  await seed(page, FLAT);
+  await open(page, STORY_URL);
+  await expect(groupLines(page)).toHaveCount(0);
+  const before = await stored(page);
+  // Hai dòng cùng nằm trong khung nhìn thì chuột mới tới được.
+  await more(page, "Tên 6").evaluate((node) =>
+    node.scrollIntoView({ block: "center" }),
+  );
+  await drag(page, "Tên 9", "Tên 3", true);
+  await expect(dialog(page)).toContainText("Chương ngoài Quyển");
+  await expect(dialog(page)).toContainText("Chương 9 → 4");
+  await inDialog(page, "Áp thay đổi").click();
+  await expect(numberOf(page, "Tên 9")).toHaveText("4");
+  await expect(more(page, "Tên 9")).toBeFocused();
+  await expectNumbers(page);
+  await undo(page);
+  await expect(numberOf(page, "Tên 9")).toHaveText("9");
+  expect(await stored(page)).toEqual(before);
+
+  await command(page, "Tên 9", "Lên");
+  await inDialog(page, "Áp thay đổi").click();
+  await expect(numberOf(page, "Tên 9")).toHaveText("8");
+  await command(page, "Tên 9", "Xuống");
+  await inDialog(page, "Áp thay đổi").click();
+  await expect(numberOf(page, "Tên 9")).toHaveText("9");
+  expect(await stored(page)).toEqual(before);
+
+  // Chưa có Quyển nào: hộp chọn sẵn «Chương ngoài Quyển».
+  await command(page, "Tên 9", "Dời…");
+  await expect(field(page, "Quyển")).toContainText("Chương ngoài Quyển");
+  await pick(page, "Vị trí", /^Sau Chương 3 · Tên 3$/);
+  await inDialog(page, "Tiếp").click();
+  await submit(page);
+  await expect(numberOf(page, "Tên 9")).toHaveText("4");
+  expect((await stored(page)).volumes).toEqual([]);
+  await expectNumbers(page);
+});
+
+test("P-F06 2: the box places a chapter next to any chapter and keeps it outside the volumes", async ({
+  page,
+}) => {
+  await seed(page, { volumes: ["Một", "Hai"], chapters: [...TWO, 0] });
+  await open(page, STORY_URL);
+  const before = await stored(page);
+  await command(page, "Tên 9", "Dời…");
+  // Truyện có Quyển thì vẫn chọn sẵn một Quyển như trước.
+  await expect(field(page, "Quyển")).toContainText("Quyển 1");
+  await pick(page, "Quyển", /^Chương ngoài Quyển/);
+  await expect(field(page, "Vị trí")).toContainText("Cuối Truyện");
+  await expect(inDialog(page, "Tiếp")).toBeDisabled();
+  await field(page, "Vị trí").click();
+  await expect(page.getByRole("option")).toHaveText([
+    "Đầu Truyện",
+    ...TWO.map(
+      (volume, index) =>
+        `Sau Chương ${index + 1} · Tên ${index + 1} (Quyển ${volume})`,
+    ),
+    "Cuối Truyện",
+  ]);
+  await page.getByRole("option", { name: /^Sau Chương 5 / }).click();
+  await inDialog(page, "Tiếp").click();
+  await expect(dialog(page)).toContainText("Chương 9 → 6");
+  await submit(page);
+  await expect(numberOf(page, "Tên 9")).toHaveText("6");
+  const after = await stored(page);
+  expect(after.ids).toEqual([1, 2, 3, 4, 5, 9, 6, 7, 8].map(chapterId));
+  expect(after.chapters[5]).toEqual(["Tên 9", 6, null]);
+  await undo(page);
+  await expect(numberOf(page, "Tên 9")).toHaveText("9");
+  expect(await stored(page)).toEqual(before);
+
+  await preview(page, "Tên 9", /^Chương ngoài Quyển/, "Đầu Truyện");
+  await submit(page);
+  await expect(numberOf(page, "Tên 9")).toHaveText("1");
+  await expect(groupLines(page)).toHaveText(["Đầu Truyện"]);
+  expect((await stored(page)).chapters[0]).toEqual(["Tên 9", 1, null]);
+});
+
+// Chương 4 ngoài Quyển nằm giữa Quyển 1; Chương 1 và 8 ngoài Quyển đứng trước và sau cả Quyển.
+const INTERLEAVED = {
+  volumes: ["Một"],
+  chapters: [0, 1, 1, 0, 1, 1, 1, 0],
+};
+
+test("P-F06 3: a volume shows the outside chapter in its midst, dimmed, uncounted and openable", async ({
+  page,
+}) => {
+  await seed(page, INTERLEAVED);
+  await open(page, volumeUrl(1));
+  await expect(rows(page)).toHaveCount(5);
+  await expect(between(page)).toHaveCount(1);
+  await expect(between(page)).toContainText("Tên 4");
+  await expect(between(page)).toContainText("Ngoài Quyển");
+  await expect(page.locator("[data-chapter], [data-between]")).toContainText([
+    "Tên 2",
+    "Tên 3",
+    "Tên 4",
+    "Tên 5",
+    "Tên 6",
+    "Tên 7",
+  ]);
+  // Đoạn số của Quyển không gồm số của Chương ngoài Quyển.
+  await expect(page.getByText("Chương 2–3, 5–7 trong Truyện")).toBeVisible();
+
+  // Thả dưới dòng mờ là sau nó, thả trên dòng mờ là trước nó.
+  const drop = async (title, below) => {
+    await between(page).evaluate((node) =>
+      node.scrollIntoView({ block: "center" }),
+    );
+    const line = await between(page).boundingBox();
+    const y = below ? line.y + line.height - 3 : line.y + 3;
+    const from = await row(page, title).boundingBox();
+    const x = from.x + from.width / 2;
+    await page.mouse.move(x, from.y + 4);
+    await page.mouse.down();
+    await page.mouse.move(x, from.y - 8, { steps: 3 });
+    await page.mouse.move(x, y, { steps: 5 });
+    await page.mouse.up();
+    await inDialog(page, "Áp thay đổi").click();
+    await expect(dialog(page)).toHaveCount(0);
+  };
+  await drop("Tên 7", true);
+  expect((await stored(page)).ids).toEqual(
+    [1, 2, 3, 4, 7, 5, 6, 8].map(chapterId),
+  );
+  await undo(page);
+  await expect(numberOf(page, "Tên 7")).toHaveText("7");
+  await drop("Tên 7", false);
+  const after = await stored(page);
+  expect(after.ids).toEqual([1, 2, 3, 7, 4, 5, 6, 8].map(chapterId));
+  expect(after.chapters[3]).toEqual(["Tên 7", 4, volumeId(1)]);
+  await undo(page);
+  await expect(numberOf(page, "Tên 7")).toHaveText("7");
+  // Lên đi qua đúng một dòng đang hiện, kể cả dòng mờ.
+  await command(page, "Tên 5", "Lên");
+  await inDialog(page, "Áp thay đổi").click();
+  await expect(numberOf(page, "Tên 5")).toHaveText("4");
+
+  await between(page).getByRole("button", { name: "Tên 4" }).click();
+  await expect(page).toHaveURL(new RegExp(`#/studio/.*${docId(4)}`));
+});
+
+test("P-F06 4: groups say where they stand; Up and Down follow the whole story", async ({
+  page,
+}) => {
+  await seed(page, INTERLEAVED);
+  await open(page, STORY_URL);
+  await expect(groupLines(page)).toHaveText([
+    "Đầu Truyện",
+    "Sau Chương 3 · Tên 3 (Quyển 1)",
+    "Sau Chương 7 · Tên 7 (Quyển 1)",
+  ]);
+  for (const [title, off, on, reason] of [
+    ["Tên 1", "Lên", "Xuống", "Đang đứng đầu Truyện"],
+    ["Tên 8", "Xuống", "Lên", "Đang đứng cuối Truyện"],
+  ]) {
+    await more(page, title).click();
+    await expect(item(page, off)).toHaveAttribute("aria-disabled", "true");
+    await expect(item(page, off)).toContainText(reason);
+    await expect(item(page, on)).not.toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Escape");
+  }
+  await command(page, "Tên 4", "Lên");
+  await expect(dialog(page)).toContainText("Đặt Tên 4 trước Tên 3?");
+  await expect(dialog(page)).toContainText("Chương 4 → 3");
+  await inDialog(page, "Áp thay đổi").click();
+  await expect(numberOf(page, "Tên 4")).toHaveText("3");
+  await expect(groupLines(page).nth(1)).toHaveText(
+    "Sau Chương 2 · Tên 2 (Quyển 1)",
+  );
+  const after = await stored(page);
+  expect(after.ids).toEqual([1, 2, 4, 3, 5, 6, 7, 8].map(chapterId));
+  expect(after.chapters[2]).toEqual(["Tên 4", 3, null]);
+});
+
+test("P-F06 4: between two groups a drop lands under the row or under the group line it points at", async ({
+  page,
+}) => {
+  await seed(page, INTERLEAVED);
+  await open(page, STORY_URL);
+  // Dưới «Tên 1»: ngay sau nó, dù «Tên 4» đang là dòng kề dưới.
+  await drag(page, "Tên 4", "Tên 1", true);
+  await expect(dialog(page)).toContainText("Đặt Tên 4 sau Tên 1?");
+  await inDialog(page, "Hủy").click();
+  // Trên dòng đầu của nhóm: ngay trước dòng đó.
+  await drag(page, "Tên 1", "Tên 4", false);
+  await expect(dialog(page)).toContainText("Đặt Tên 1 trước Tên 4?");
+  await inDialog(page, "Áp thay đổi").click();
+  await expect(numberOf(page, "Tên 1")).toHaveText("3");
+  expect((await stored(page)).ids).toEqual(
+    [2, 3, 1, 4, 5, 6, 7, 8].map(chapterId),
+  );
+});
+
+test("P-F06 5: the place a chapter already has is refused under every name", async ({
+  page,
+}) => {
+  await seed(page, { volumes: ["Một"], chapters: [1, 1, 0] });
+  await open(page, STORY_URL);
+  await command(page, "Tên 3", "Dời…");
+  await pick(page, "Quyển", /^Chương ngoài Quyển/);
+  for (const place of ["Cuối Truyện", /^Sau Chương 2 /]) {
+    await pick(page, "Vị trí", place);
+    await expect(dialog(page)).toContainText("Chương đang ở đúng chỗ này.");
+    await expect(inDialog(page, "Tiếp")).toBeDisabled();
+  }
+  await inDialog(page, "Hủy").click();
+  await drag(page, "Tên 3", "Tên 3", true);
+  await expect(dialog(page)).toHaveCount(0);
+  expect(await calls(page, "libChapterMove")).toEqual([]);
+});
+
+test("P-F06 6: 300 chapters outside keep the focus after every way to move", async ({
+  page,
+}) => {
+  await seed(page, { chapters: Array(300).fill(0) });
+  await open(page, STORY_URL);
+  const target = page.locator(`[data-chapter="${chapterId(200)}"]`);
+  const button = target.locator("[data-more] button");
+  const number = target.locator(".number");
+  for (const [name, expected] of [
+    ["Lên", "199"],
+    ["Xuống", "200"],
+  ]) {
+    await button.click();
+    await item(page, name).click();
+    await inDialog(page, "Áp thay đổi").click();
+    await expect(number).toHaveText(expected);
+    await expect(button).toBeFocused();
+    await expect(target).toBeInViewport();
+  }
+  await drag(page, "Tên 200", "Tên 197", true);
+  await inDialog(page, "Áp thay đổi").click();
+  await expect(number).toHaveText("198");
+  await expect(button).toBeFocused();
+  await expect(rows(page)).toHaveCount(300);
+});
+
+test("P-F06 7: a list changed elsewhere writes nothing and keeps the box and its choice", async ({
+  page,
+}) => {
+  await seed(page, { volumes: ["Một"], chapters: [1, 1, 1, 0, 0] });
+  await open(page, STORY_URL);
+  await preview(page, "Tên 5", /^Chương ngoài Quyển/, /^Sau Chương 2 /);
+  await patchNextList(page, await movedElsewhere(page, chapterId(1)));
+  await submit(page);
+  await expect(dialog(page).getByRole("alert")).toContainText(
+    "Vị trí kể đã đổi kể từ lúc mở hộp",
+  );
+  expect(await calls(page, "libChapterMove")).toEqual([]);
+  await inDialog(page, "Xem trước lại").click();
+  await expect(dialog(page)).toContainText("sau Chương 1 · Tên 2 (Quyển 1)");
+  await expect(dialog(page)).toContainText("Chương 4 → 2");
+});
+
+test("P-F06 8: the keyboard alone reorders; a read-only vault says why it cannot", async ({
+  page,
+}) => {
+  await seed(page, FLAT);
+  await open(page, STORY_URL);
+  await more(page, "Tên 4").focus();
+  await page.keyboard.press("Enter");
+  await expect(item(page, "Mở")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await expect(item(page, "Lên")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(dialog(page)).toBeVisible();
+  await inDialog(page, "Áp thay đổi").focus();
+  await page.keyboard.press("Enter");
+  await expect(numberOf(page, "Tên 4")).toHaveText("3");
+  await expect(more(page, "Tên 4")).toBeFocused();
+
+  await open(page, STORY_URL, "?vault=read-only");
+  await drag(page, "Tên 5", "Tên 8", true);
+  await expect(dialog(page)).toHaveCount(0);
+  await more(page, "Tên 5").click();
+  for (const name of ["Dời…", "Lên", "Xuống"]) {
+    await expect(item(page, name)).toHaveAttribute("aria-disabled", "true");
+    await expect(item(page, name)).toContainText("Kho chỉ đọc");
+  }
+});
+
+for (const width of [1100, 1440])
+  test(`P-F06: group lines and the dimmed row fit at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await seed(page, INTERLEAVED);
+    const long = "Bến cũ và những người ở lại sau mùa nước nổi ".repeat(6);
+    await page.evaluate(
+      ({ key, long }) => {
+        const state = JSON.parse(sessionStorage.getItem(key));
+        for (const index of [2, 3]) state.chapters[index].title = long;
+        sessionStorage.setItem(key, JSON.stringify(state));
+      },
+      { key: SAMPLE_KEY, long },
+    );
+    const inside = async (locator) => {
+      const list = await locator.locator("xpath=..").boundingBox();
+      for (const part of [locator, ...(await locator.locator("> *").all())]) {
+        const box = await part.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(list.x);
+        expect(box.x + box.width).toBeLessThanOrEqual(list.x + list.width);
+        expect(
+          await part.evaluate((node) => node.scrollWidth - node.clientWidth),
+        ).toBeLessThanOrEqual(0);
+      }
+    };
+    await open(page, volumeUrl(1));
+    await inside(between(page));
+    // Tên ở dòng mờ thẳng cột với tên ở dòng thường.
+    const name = await between(page).getByRole("button").boundingBox();
+    const other = await row(page, "Tên 5").locator(".name").boundingBox();
+    expect(Math.abs(name.x - other.x)).toBeLessThanOrEqual(1);
+    await open(page, STORY_URL);
+    await expect(groupLines(page)).toHaveCount(3);
+    await inside(groupLines(page).nth(1));
+  });
+
+test("P-F06: the place list of a 3,000-chapter story opens within 300 ms", async ({
+  page,
+}, testInfo) => {
+  test.slow();
+  await seed(page, {
+    volumes: ["Một"],
+    chapters: [...Array(2990).fill(1), ...Array(10).fill(0)],
+  });
+  await open(page, STORY_URL);
+  await command(page, "Tên 2995", "Dời…");
+  await pick(page, "Quyển", /^Chương ngoài Quyển/);
+  const spent = [];
+  for (let run = 0; run < 3; run += 1) {
+    // Từ lúc bấm tới khi khung hình có danh sách đã vẽ xong.
+    spent.push(
+      await field(page, "Vị trí").evaluate(async (button) => {
+        const started = performance.now();
+        button.click();
+        while (!document.querySelector("[role=option]"))
+          await new Promise(requestAnimationFrame);
+        await new Promise((done) =>
+          requestAnimationFrame(() => setTimeout(done)),
+        );
+        return performance.now() - started;
+      }),
+    );
+    await expect(page.getByRole("option", { selected: true })).toBeInViewport();
+    await page.keyboard.press("Escape");
+  }
+  testInfo.annotations.push({
+    type: "ms",
+    description: spent.map(Math.round).join(", "),
+  });
+  console.log("P-F06 open ms", spent.map(Math.round).join(", "));
+  expect(Math.min(...spent)).toBeLessThan(300);
 });
 
 test("an unknown volume shows the error state with a way back", async ({
