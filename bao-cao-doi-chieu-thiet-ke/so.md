@@ -99,13 +99,23 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-89 | 🟡 | Sự cố và Chưa mở kho | Cửa sổ Sự cố không theo chủ đề tác giả đã chọn | TL nhận: P-F28 |
 | HD-90 | 🟡 | Sự cố và Chưa mở kho | Không kéo được cửa sổ Sự cố | TL nhận: P-F28 |
 | HD-91 | 🟡 | Sự cố và Chưa mở kho | Màn Chưa mở kho: khung lỗi và liên kết cách nút 2 px; Tương phản cao mất vòng quanh dấu «!» | TL nhận: P-F28 |
-| HD-92 | 🔴 | Tìm kiếm | Quá 100 đoạn khớp: danh sách thiếu Chương, số đoạn từng Chương sai, không báo; P-C35 để ngoài miền, chưa có phiếu | mở |
-| HD-93 | 🟠 | Tìm kiếm | Đang tìm: kết quả của câu cũ nằm dưới câu mới, không có dấu đang tìm; chưa có phiếu | mở |
-| HD-94 | 🟠 | Tìm kiếm | Lần dựng chỉ mục đầu: báo «Chưa có chỉ mục», bảo «Dựng chỉ mục» nhưng không có nút; chưa có phiếu | mở |
-| HD-95 | 🟠 | Tìm kiếm | Dải mật độ: mỗi Chương một nút rộng 4–6 px, thiếu Chương không khớp; thiết kế là một vùng bấm | mở |
-| HD-96 | 🟠 | Tìm kiếm | Ctrl+Shift+F không mở Tìm kiếm; mở màn rồi vẫn phải bấm vào ô tìm; chưa có phiếu | mở |
-| HD-97 | 🟡 | Tìm kiếm | Mười nút bấm xong thì focus về `body` | mở |
-| HD-98 | 🟡 | Tìm kiếm | Kết quả theo Đoạn: xem nhanh luôn «Đoạn 1 / 1», ← → không chạy | mở |
-| HD-99 | 🟡 | Tìm kiếm | Nút ↑ ↓ ở đầu, cuối danh sách không mờ, bấm không có gì | mở |
-| HD-100 | 🟡 | Tìm kiếm | Cửa sổ 1.100 px: nút › ở Xem nhanh và phân trang rơi xuống hàng riêng | mở |
-| HD-101 | 🟡 | Tìm kiếm | Chữ: «0 điều kiện», «Tìm không dấu» thiếu câu sẽ tìm, lặp tên Quyển ở từng dòng | mở |
+| HD-92 | 🔴 | Tìm kiếm | Quá 100 đoạn khớp: danh sách thiếu Chương, số đoạn từng Chương sai, không báo; P-C35 để ngoài miền, chưa có phiếu | TL nhận: P-F32; đếm đủ và tải trang kế ở P-G08 |
+| HD-93 | 🟠 | Tìm kiếm | Đang tìm: kết quả của câu cũ nằm dưới câu mới, không có dấu đang tìm; chưa có phiếu | TL nhận: P-F32 |
+| HD-94 | 🟠 | Tìm kiếm | Lần dựng chỉ mục đầu: báo «Chưa có chỉ mục», bảo «Dựng chỉ mục» nhưng không có nút; chưa có phiếu | TL nhận: P-F32 |
+| HD-95 | 🟠 | Tìm kiếm | Dải mật độ: mỗi Chương một nút rộng 4–6 px, thiếu Chương không khớp; thiết kế là một vùng bấm | TL nhận: P-F32 |
+| HD-96 | 🟠 | Tìm kiếm | Ctrl+Shift+F không mở Tìm kiếm; mở màn rồi vẫn phải bấm vào ô tìm; chưa có phiếu | TL nhận: P-F32 |
+| HD-97 | 🟡 | Tìm kiếm | Mười nút bấm xong thì focus về `body` | TL nhận: P-F32 |
+| HD-98 | 🟡 | Tìm kiếm | Kết quả theo Đoạn: xem nhanh luôn «Đoạn 1 / 1», ← → không chạy | TL nhận: P-F32 |
+| HD-99 | 🟡 | Tìm kiếm | Nút ↑ ↓ ở đầu, cuối danh sách không mờ, bấm không có gì | TL nhận: P-F32 |
+| HD-100 | 🟡 | Tìm kiếm | Cửa sổ 1.100 px: nút › ở Xem nhanh và phân trang rơi xuống hàng riêng | TL nhận: P-F32 |
+| HD-101 | 🟡 | Tìm kiếm | Chữ: «0 điều kiện», «Tìm không dấu» thiếu câu sẽ tìm, lặp tên Quyển ở từng dòng | TL nhận: P-F32 |
+| HD-102 | 🟠 | Cài đặt chung | Tìm không ra «sao lưu», «phục hồi», «xuất», phím nào; báo «Không có thiết lập khớp»; chưa có phiếu | mở |
+| HD-103 | 🟠 | Cài đặt chung | Ctrl+, rồi gõ thì không vào ô tìm; Enter không chọn kết quả, phải Tab sáu lần | mở |
+| HD-104 | 🟠 | Cài đặt chung | Danh sách Phím tắt thiếu mười phím app đang nhận (tab, khung, cột công cụ, F6) | mở |
+| HD-105 | 🟠 | Cài đặt chung | Nút đoạn: vòng focus cùng màu nền nên không thấy; viền chỉ 1,28 đến 1,60 : 1 | mở |
+| HD-106 | 🟠 | Cài đặt chung | «Giấy phép phần mềm» chỉ hiện giấy phép của phông; chưa có phiếu sinh danh sách thật | mở |
+| HD-107 | 🟠 | Cài đặt chung | Không có ↺, «Đặt lại N mục», không báo «Đã lưu trên máy»; chưa có phiếu | mở |
+| HD-108 | 🟠 | Cài đặt chung | Esc không quay lại nơi mở Cài đặt; chưa có phiếu | mở |
+| HD-109 | 🟡 | Cài đặt chung | Cửa sổ thấp: cột nhóm và «Trở lại» cuộn mất theo trang, khác nhóm Dữ liệu | mở |
+| HD-110 | 🟡 | Cài đặt chung | Chữ 16 px, đen tuyền thay vì 13,5–14 px và màu chữ của chủ đề; lề phải và cột phím lệch | mở |
+| HD-111 | 🟡 | Cài đặt chung | Ngôn ngữ, định dạng ngày, múi giờ, chuyển động, kiểu xem Thư viện: chưa phiếu nào nhận | mở |
