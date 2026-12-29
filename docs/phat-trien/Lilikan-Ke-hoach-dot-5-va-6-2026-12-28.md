@@ -55,3 +55,6 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 4. Thế nào là «đáp án mâu thuẫn» trong Mệnh đề (kiểm tra `prop.answer_conflict`).
 5. Xóa vĩnh viễn ở Lưu trữ: có trong bản đầu hay không.
 6. Bộ danh sách của Thư viện, Cài đặt của Truyện, màu theo vai trò (P-B78, mới có bản mẫu; HD-123): có trong bản đầu hay không. TL đề xuất để đợt 6; có thì cần phiếu lõi (cột màu của nhãn loại, cờ ẩn của loại cảnh, chỗ ghi Truyện đang tham chiếu) rồi phiếu nối.
+7. Đang viết lại dở (v2 mới có vài câu) thì bản nào được xuất, tìm, đếm chữ. TL đề xuất giữ chốt 02/12 (bản có chữ mới nhất), thêm ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» ở hộp Tạo phiên bản.
+8. Lưu một phiên bản có tên cho cả Truyện, ví dụ «Nháp 1». TL đề xuất có, sau bản đầu.
+9. Ý tưởng mức Nâng cao (IDEA-09): «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên, gợi ý tên trong ý: sau bản đầu (HD-139).

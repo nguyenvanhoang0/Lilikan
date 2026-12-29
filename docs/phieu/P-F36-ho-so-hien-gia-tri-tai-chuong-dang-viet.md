@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** hồ sơ Wiki, khung bên.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-83 (đỏ).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-83 (đỏ). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 6, 9.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-F15](P-F15-goi-ho-so-khi-dang-viet.md); **Mở khóa** —
@@ -26,8 +26,9 @@ Hạnh nền «Sức khỏe: khỏe», đã ghi «cụt hai ngón» từ Chươn
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
+| 1b | Hạnh mất ngón ở cảnh 12.2, đang viết cảnh 12.3, rồi lên cảnh 12.1 | «cụt hai ngón»; «khỏe» |
 | 2 | Trường không có bản ghi theo Chương | giá trị nền như nay, không ghi thêm gì |
-| 3 | Có bản ghi nhưng Chương đang viết đứng trước bản ghi đầu | giá trị nền, chữ nhạt, «giá trị chung của hồ sơ» |
+| 3 | Có bản ghi nhưng chỗ đang viết trống: trước bản ghi đầu, hay sau khi bản ghi cuối đã hết | giá trị nền, chữ nhạt, «giá trị chung của hồ sơ» |
 | 4 | Con trỏ sang Chương khác, đổi khung đang sửa | khung bên đổi theo; đang đọc dở thì không nháy, không mất chỗ cuộn |
 | 5 | Mở từ Thư viện, từ Wiki | có ô chọn Chương, mặc định «Giá trị chung»; trường có bản ghi thêm «đổi theo Chương» |
 | 6 | Cần đối chiếu; chưa xác định; nhiều điều cùng lúc | nói đúng như lưới Wiki × Timeline |
@@ -41,7 +42,7 @@ Hạnh nền «Sức khỏe: khỏe», đã ghi «cụt hai ngón» từ Chươn
 
 ## Hợp đồng
 
-- Đọc `moc_state_get` của [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) một lượt cho cả hồ sơ, tại Chương chứa con trỏ. Kết quả cũ không đè kết quả mới.
+- Đọc `moc_state_get` của [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) một lượt cho cả hồ sơ (để trống thuộc tính), tại **cảnh** chứa con trỏ; Chương chưa chia cảnh thì theo Chương. Kết quả cũ không đè kết quả mới.
 - Tên nhóm theo P-F15 ca 11, giữ nguyên (chủ dự án chốt 29/12 23:05).
 - Sửa giá trị ở trang hồ sơ khi đang xem tại một Chương: ô nền chỉ sửa giá trị nền và nói rõ vậy; ghi theo Chương thì mở hộp của [P-E44](P-E44-noi-wiki-x-timeline.md) nếu đã gộp.
 

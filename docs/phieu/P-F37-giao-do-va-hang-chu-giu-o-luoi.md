@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, Wiki × Timeline.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần màn.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-87 phần màn. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 7.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md), [P-E38](P-E38-noi-man-quan-he.md), [P-E44](P-E44-noi-wiki-x-timeline.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F37`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F37`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E38-noi-man-quan-he.md` | dòng 30–60 | 30–60 | 395 |
-| 2 | `docs/phieu/P-E44-noi-wiki-x-timeline.md` | dòng 25–60 | 25–60 | 498 |
+| 2 | `docs/phieu/P-E44-noi-wiki-x-timeline.md` | dòng 25–60 | 25–60 | 537 |
 | 3 | `app/src/lib/features/relations/RelationList.svelte` | dòng 1–90 | 1–90 | 230 |
 
 ## Mục tiêu
@@ -29,7 +29,8 @@
 | 2 | Mở từ một Chương; người nhận chưa có hồ sơ | mốc đặt sẵn Chương đó; tạo hồ sơ ngay tại hộp như [P-E38](P-E38-noi-man-quan-he.md) |
 | 3 | Trùng đúng Chương lần giữ cũ bắt đầu | mời sửa lần giữ đó |
 | 4 | Loại không giới hạn số người | không có nút |
-| 5 | Hai hàng trên lưới | chỉ đọc, ghi «từ Quan hệ», bấm thì mở tab Quan hệ; `wiki.rel` tắt thì không có |
+| 4b | Cha Hạnh giữ «tới Chương 8» | ô Chương 8 còn tên Cha Hạnh, ô Chương 9 là Ông Sáu |
+| 5 | Hai hàng trên lưới, **chỉ ở hồ sơ vật phẩm** | chỉ đọc, ghi «từ Quan hệ», bấm thì mở tab Quan hệ; `wiki.rel` tắt thì không có |
 | 6 | Mất phản hồi, gửi lại; kho chỉ đọc | một lượt; mờ kèm lý do |
 
 ## Phạm vi sửa
@@ -38,7 +39,9 @@
 
 ## Hợp đồng
 
-- Dùng `rel_transfer` của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md); hai hàng đọc `rel_list` của các hồ sơ đang hiện, theo lô, không gọi từng ô.
+- Dùng `rel_transfer` của [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md); hai hàng đọc `rel_list` của các hồ sơ đang hiện, theo lô tối đa 100, không gọi từng ô.
+- **Cuối khoảng tính khác nhau:** quan hệ ghi «tới Chương 8» là hết Chương 8, dữ kiện ghi cuối là đầu Chương đó. Đổi về một cách trước khi vẽ.
+- Lưới chỉ hiện hồ sơ có bản ghi theo Chương: dùng ô «Thêm hồ sơ vào lưới» của [P-E44](P-E44-noi-wiki-x-timeline.md) để thấy Lá thư.
 - A9, A18 chưa vẽ: ghi Chỗ lệch bản sao.
 
 ## Miền hỗ trợ
