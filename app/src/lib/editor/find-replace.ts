@@ -11,7 +11,7 @@ import {
   type Transaction,
 } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
-import { REPLACE_META, type InputIntent } from "./activity-marks";
+import { REPLACE_META, type ReplaceKind } from "./activity-marks";
 import {
   firstCaseDiffers,
   matchRun,
@@ -253,8 +253,8 @@ export function createFinder(editor: Editor): Finder {
       if (text.length === 0) tr.delete(from, to);
       else tr.replaceWith(from, to, schema.text(text, doc.nodeAt(from)?.marks));
     }
-    const intent: InputIntent = text.length === 0 ? "delete" : "typing";
-    tr.setMeta(REPLACE_META, intent);
+    const kind: ReplaceKind = text.length === 0 ? "delete" : "paste";
+    tr.setMeta(REPLACE_META, kind);
     // Đi tiếp từ sau chữ vừa thay, không dừng lại trong chính nó.
     tr.setMeta(findKey, { anchor: tr.mapping.map(last.to, 1) });
     editor.view.dispatch(closeHistory(tr));
