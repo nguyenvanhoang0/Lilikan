@@ -134,7 +134,7 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 - **Sửa sau duyệt vòng 1** (phiên 291222-26827), đã lấy `main` và giữ cả `quiet` lẫn `ghost` ở `MenuButton`:
   - Chặn: dải lấy Chương đang xem từ chỗ khớp đang chọn, dùng chung cho màu cột, điểm Tab và dòng «Đang xem». Ca «density strip follows the chapter of the selected segment» đỏ trên mã cũ (dòng «Đang xem» rỗng); phủ Chương đầu, giữa, cuối, nháp và mũi tên.
   - Nên sửa và hai gợi ý: Xem nhanh của Quyển không ghi số khi mới đọc một phần; bỏ «0 / 0» khi chỉ có nháp; ghi chú ở tiêu đề Quyển không gãy dòng. Ba ca, đều đỏ trên mã cũ.
-  - Bộ kiểm: đang chạy bộ Playwright đầy đủ và bộ Rust.
+  - Bộ kiểm đạt trên mã đã ghép `main`: Playwright 2.073/2.073, Node 563/563, Rust 3.871 ca (3 ca `p_c13_…` chạy bằng người dùng thường).
 - **Còn mở** Chưa đặt được ảnh trước và sau vào thân PR (phiên không tải ảnh lên GitHub được, phiếu dặn không commit ảnh). Người kiểm xem trên Windows; phần hình ở [nợ hình](../phat-trien/no-hinh/P-E13.md). Dòng kết quả cấp Quyển vẫn đếm từ phần đã đọc khi quá 100 đoạn, có từ trước phiếu, chưa sửa.
 - **Tiêu hao** một phiên; ngữ cảnh ước chừng vượt mốc 150k. Không có số đo hạn mức.
 
