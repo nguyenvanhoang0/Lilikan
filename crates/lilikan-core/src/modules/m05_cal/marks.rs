@@ -92,8 +92,8 @@ impl Mark {
 }
 
 /// Phút thế giới của mốc trong Truyện `story`. Mốc theo lịch cần `tl.cal`, thiếu thì trả
-/// `module.off`; lịch của Truyện khác trả `notfound.object`; vị trí sai hoặc phút ngoài miền
-/// trả `input.invalid` tại `field`.
+/// `module.off`; lịch của Truyện khác trả `notfound.object`, lịch ở Lưu trữ trả
+/// `notfound.archived`; vị trí sai hoặc phút ngoài miền trả `input.invalid` tại `field`.
 pub(super) fn world_min(t: &Connection, story: Uuid, mark: &Mark, field: &str) -> Result<f64> {
     let minute = match mark {
         Mark::World(minute) => *minute,
@@ -102,7 +102,7 @@ pub(super) fn world_min(t: &Connection, story: Uuid, mark: &Mark, field: &str) -
             position,
         } => {
             require(t, story)?;
-            calendar_in_story(t, story, *calendar_id)?;
+            calendar_in_use(t, story, *calendar_id)?;
             if position.is_empty() {
                 return Err(invalid(field, "invalid"));
             }
@@ -119,15 +119,27 @@ pub(super) fn world_min(t: &Connection, story: Uuid, mark: &Mark, field: &str) -
     in_range(minute, field)
 }
 
-/// Lịch không có hoặc của Truyện khác đều trả `notfound.object`.
-pub(super) fn calendar_in_story(t: &Connection, story: Uuid, calendar: Uuid) -> Result<()> {
+/// Lịch của Truyện đang dùng (`true`) hay ở Lưu trữ (`false`). Lịch không có hoặc của Truyện
+/// khác đều trả `notfound.object`.
+pub(super) fn is_calendar_active(t: &Connection, story: Uuid, calendar: Uuid) -> Result<bool> {
     t.query_row(
-        "SELECT 1 FROM cal_calendars WHERE calendar_id=?1 AND scope_id=?2",
+        "SELECT o.lifecycle='active' FROM cal_calendars c JOIN objects o ON o.object_id=c.calendar_id
+         WHERE c.calendar_id=?1 AND c.scope_id=?2
+           AND o.presence='present' AND o.lifecycle IN ('active','archived')",
         params![calendar.as_bytes(), story.as_bytes()],
-        |_| Ok(()),
+        |r| r.get(0),
     )
     .optional()?
     .ok_or_else(|| AppError::new("notfound.object"))
+}
+
+/// Lịch nhận được mốc mới và sửa được. Trả `notfound.archived` khi ở Lưu trữ, `notfound.object`
+/// như `is_calendar_active`.
+pub(super) fn calendar_in_use(t: &Connection, story: Uuid, calendar: Uuid) -> Result<()> {
+    if !is_calendar_active(t, story, calendar)? {
+        return Err(AppError::new("notfound.archived"));
+    }
+    Ok(())
 }
 
 /// Phút hữu hạn trong trần của MHT-01, sai trả `input.invalid` tại `field`.
