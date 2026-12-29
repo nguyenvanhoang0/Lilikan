@@ -13,6 +13,7 @@
   import { appCommands } from "../lib/bridge/app-commands";
   import { readList } from "../lib/features/review-queue/live-list";
   import { versionName } from "../lib/features/versions/labels";
+  import { t } from "../lib/i18n/translate";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
@@ -81,6 +82,8 @@
   const opened = $derived(pane?.openedDoc() ?? null);
   const counts = $derived(pane?.counts() ?? null);
   const savedAt = $derived(pane?.savedAt() ?? null);
+  const saveError = $derived(pane?.saveError() ?? null);
+  const retryingSince = $derived(pane?.retryingSince() ?? null);
   // Chuỗi, để đối tượng dựng lại mà cùng Doc thì không đọc lại.
   const docKey = $derived(
     target && opened
@@ -210,6 +213,10 @@
 <StatusBar
   save={pane?.saveState() ?? "saved"}
   savedAt={savedAt === null ? undefined : CLOCK.format(savedAt)}
+  retryingSince={retryingSince === null
+    ? undefined
+    : CLOCK.format(retryingSince)}
+  cause={saveError === null ? undefined : t(`loi.${saveError.code}`)}
   {values}
   enabled={on}
   offered={LIVE_STATUS_ITEMS}

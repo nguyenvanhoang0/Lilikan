@@ -35,6 +35,7 @@ import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 import {
   Autosave,
   canResend,
+  type SaveFailure,
   TIMED_OUT,
   toAppError,
   withDeadline,
@@ -308,6 +309,11 @@ export class WritingSession {
     return this.#autosave.hasUnsaved;
   }
 
+  // Chuỗi lượt lưu lỗi đang kéo dài (P-E93); `null` khi lượt gần nhất không lỗi.
+  get saveFailure(): SaveFailure | null {
+    return this.#autosave.failure;
+  }
+
   // Revision bền sau cùng mà phiên biết (dùng khi sao chép Markdown theo P-B51).
   get revisionId(): string {
     return this.#revision;
@@ -318,7 +324,7 @@ export class WritingSession {
     return this.#autosave.flush("manual");
   }
 
-  // Lưu lại sau khi vòng lưu đã dừng vì lỗi; lỗi nữa thì ném AppError, chữ vẫn giữ.
+  // Lưu lại ngay, dù vòng lưu đang hẹn thử lại hay đã dừng vì lỗi; lỗi nữa thì ném AppError, chữ vẫn giữ.
   retry(): Promise<string> {
     return this.#autosave.retry();
   }

@@ -28,6 +28,8 @@ export interface DocPaneApi extends EditPane {
   savedAt(): number | null;
   // Lỗi của lượt lưu gần nhất; `null` khi đã lưu được.
   saveError(): AppError | null;
+  // Giờ của lượt lỗi đầu tiên khi app còn tự thử lại; `null` khi không lỗi hoặc đã thôi thử.
+  retryingSince(): number | null;
   // Lưu lại phần chưa lưu; kết quả đọc ở `saveError`.
   saveAgain(): Promise<void>;
   hasUnsaved(): boolean;
@@ -43,4 +45,6 @@ export interface DocPaneApi extends EditPane {
   canFind(): boolean;
   find(withReplace: boolean): Promise<void>;
   savedBody(): Promise<SavedBody | null>;
+  // Chữ đang trên màn, gồm phần chưa lưu và từ đang ghép; không chạm kho (P-E93). `null`: khung chưa có bài.
+  screenText(): Promise<string | null>;
 }

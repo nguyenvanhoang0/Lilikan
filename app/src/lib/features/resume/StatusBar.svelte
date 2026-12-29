@@ -22,6 +22,10 @@
     save: SaveState;
     // Giờ của lần lưu gần nhất, đã định dạng.
     savedAt?: string;
+    // Lưu lỗi mà app còn tự thử lại: giờ bắt đầu lỗi, đã định dạng.
+    retryingSince?: string;
+    // Lưu lỗi và đã thôi thử: nguyên nhân, đã dịch.
+    cause?: string;
     values: StatusValues;
     enabled: ReadonlySet<StatusItemId>;
     size?: StatusSize;
@@ -47,6 +51,8 @@
   let {
     save,
     savedAt,
+    retryingSince,
+    cause,
     values,
     enabled,
     size = "medium",
@@ -76,11 +82,15 @@
     ),
   );
   const overflow = $derived(items.slice(shown));
-  const saveText = $derived(
-    save === "saved" && values.writing && savedAt !== undefined
-      ? t("resume.status.save.saved_at", { time: savedAt })
-      : t(`resume.status.save.${save}`),
-  );
+  const saveText = $derived.by(() => {
+    if (save === "saved" && values.writing && savedAt !== undefined)
+      return t("resume.status.save.saved_at", { time: savedAt });
+    if (save === "error" && retryingSince !== undefined)
+      return t("resume.status.save.retrying", { time: retryingSince });
+    if (save === "error" && cause !== undefined)
+      return t("resume.status.save.error_cause", { cause });
+    return t(`resume.status.save.${save}`);
+  });
 
   const text = (id: StatusItemId): string => {
     const { key, params } = itemText(id, values);
