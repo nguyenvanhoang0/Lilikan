@@ -4,4 +4,8 @@ import type { Chapter } from "./Chapter";
 /**
  * Các Chương theo thứ tự kể của nhánh.
  */
-export type LibChapterListRes = { chapters: Array<Chapter>, };
+export type LibChapterListRes = { chapters: Array<Chapter>, 
+/**
+ * Dấu thứ tự kể đọc cùng lượt, để gửi lại cho `lib_chapters_move`. Chỉ có khi hỏi cả Truyện.
+ */
+stamp: string | null, };

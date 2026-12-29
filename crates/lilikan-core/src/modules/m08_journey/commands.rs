@@ -1,6 +1,8 @@
 //! Hợp đồng IPC của Hành trình viết. Kiểu truyền tách khỏi dữ liệu đọc từ kho.
 mod goals;
+mod output;
 pub use goals::*;
+pub use output::*;
 
 use super::{Journey, Milestone, MilestoneScope, SessionFilter, uuid_column};
 use crate::common::{

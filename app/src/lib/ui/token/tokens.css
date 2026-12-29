@@ -39,6 +39,9 @@
   --label-tracking: 0.1em;
   /* Vùng viết khoảng 70 ký tự mỗi dòng. */
   --writing-measure: 70ch;
+  /* Thụt đầu dòng của đoạn thường (A0) và độ giãn ba dấu ✦ của dấu phân cảnh (T1). */
+  --writing-indent: 1.4em;
+  --scene-break-tracking: 0.6em;
 
   /* Khoảng cách: thang bội 4, đỉnh 72 px là khoảng giữa các phần của trang. */
   --space-1: 4px;
@@ -54,6 +57,18 @@
   --control-height: 32px;
   /* Ngưỡng rộng nhất của vùng làm việc (He-thiet-ke, Ngưỡng bề rộng). */
   --content-max-width: 1180px;
+  /* Thẻ việc nền (B4 `.job`: 340 px, cách mép phải 20 px) đặt theo vùng trang `--page-area` của vỏ, nên không
+     chạm thanh điều hướng ở cạnh nào; nơi không có vỏ thì theo cửa sổ. */
+  --job-inset-end: calc(
+    anchor(--page-area right, 0px) + var(--space-4) + var(--space-1)
+  );
+  --job-max-width: calc(
+    anchor-size(--page-area width, 100vw) - 2 * var(--space-5)
+  );
+  --job-width: min(
+    calc(4 * var(--space-8) + var(--space-7) + var(--space-1)),
+    var(--job-max-width)
+  );
   --radius-control: 8px;
   --radius-panel: 14px;
   --radius-pill: 999px;
@@ -71,6 +86,8 @@
   --color-on-find-current: #26382c;
   --color-logo-dot: #e0ae8a;
   --color-rail-logo-dot: #c4764c;
+  /* Bề rộng một nút khung cửa sổ (A19 mục 1, Kích thước). */
+  --frame-button-width: 46px;
   --frame-close: #b13a2b;
   --frame-close-pressed: #962f22;
   --color-on-frame-close: #fff;
@@ -309,6 +326,11 @@
   --shadow-overlay:
     0 18px 50px rgb(var(--shadow-rgb) / 0.18),
     0 2px 6px rgb(var(--shadow-rgb) / 0.08);
+  /* Bìa Quyển ở kiểu Cột và Lưới, bìa khi rê, thẻ Kệ khi rê (sổ nợ hình dòng 14, 15; P-E15). */
+  --shadow-thumb: 0 3px 8px rgb(var(--shadow-rgb) / 0.18);
+  --shadow-cover: 0 8px 20px rgb(var(--shadow-rgb) / 0.18);
+  --shadow-cover-hover: 0 6px 14px rgb(var(--shadow-rgb) / 0.26);
+  --shadow-card-hover: 0 8px 20px rgb(var(--shadow-rgb) / 0.1);
 }
 
 /*
@@ -384,6 +406,10 @@
     --shadow-paper: none;
     --shadow-chrome: none;
     --shadow-overlay: none;
+    --shadow-thumb: none;
+    --shadow-cover: none;
+    --shadow-cover-hover: none;
+    --shadow-card-hover: none;
     --color-focus: Highlight;
     --color-bg-side: Canvas;
     --color-control-line: ButtonBorder;

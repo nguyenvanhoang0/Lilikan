@@ -2,22 +2,24 @@
 
 - **Tạo lúc** 2026-12-29 07:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang soạn hồ sơ, đường rời trang của cả app.
-- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E31](P-E31-noi-trang-soan-ho-so.md) theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). **Bản đầu**: TL kiểm lại số dòng, tên hàm khi P-B95 đã vào `main`. Nhận ca đóng cửa sổ theo mô phỏng [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089).
+- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E31](P-E31-noi-trang-soan-ho-so.md) theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). Nhận ca đóng cửa sổ theo mô phỏng [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 8; [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 2, 3 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E31](P-E31-noi-trang-soan-ho-so.md), [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); **Mở khóa** —
+- **Cần có trước** [P-E31](P-E31-noi-trang-soan-ho-so.md), [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**7 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 861–895 | 861–895 | 168 |
-| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 60–185 | 60–185 | 881 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 627–627 | 627–627 | 0 |
+| 1 | `app/src/app/App.svelte` | dòng 883–922 | 883–922 | 186 |
+| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 62–203 | 62–203 | 907 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 849–849 | 849–849 | 0 |
 | 4 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
-| 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.160 |
+| 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.164 |
+| 6 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–185 | 1–185 | 901 |
+| 7 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–60 | 1–60 | 262 |
 
 ## Mục tiêu
 
@@ -25,7 +27,7 @@
 
 ## Bất biến
 
-1. **Không đường rời trang nào làm mất chữ.** Nay `followHash` chỉ chờ lưu khi rời Soạn thảo, màn khác thì đổi ngay. Đổi thành: còn phiên viết đang mở thì chờ kết phiên, bất kể đang ở màn nào.
+1. **Không đường rời trang nào làm mất chữ.** Dùng cổng chung của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md): trang hồ sơ đăng ký hàm chờ cho phiên viết và cho ô trường, không dựng cổng riêng.
 2. **Cả cửa sổ một quyền sửa.** Chỉ mục đang có con trỏ sửa được, mục khác chỉ đọc. Sang mục khác thì lưu xong mới chuyển quyền, theo thứ tự ở Bất biến 2 của [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md), kể cả khi Chương đang mở ở Soạn thảo.
 3. **Mục trống gõ được ngay.** Tạo Doc khi con trỏ vào ô, giữ chữ trong ô tới khi Doc mở xong; không dựng lại trình soạn khi đang ghép từ. Rời đi mà chưa gõ thì để Doc rỗng, lần sau dùng lại.
 4. **Mỗi mục một Doc,** kể cả khi lệnh tạo hết hạn chờ rồi gửi lại.
@@ -45,10 +47,11 @@
 | 8 | Đóng cửa sổ khi mục còn chữ chưa lưu; khi một ô trường còn chữ chưa lưu | cả hai: lưu xong mới đóng |
 | 9 | Mở hồ sơ 18 mục có bài | mở trang không chờ cả 18 bài; ghi số đo |
 | 10 | Kho chỉ đọc; hồ sơ ở Lưu trữ | đọc được, không sửa |
+| 11 | Trang đọc có mục chỉ có bài, chỉ có trường, có cả hai, mục đang ẩn; một bài đọc lỗi | ba mục đầu hiện đúng, mục ẩn không hiện; lỗi báo tại mục |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/wiki-edit/`, `app/src/app/App.svelte` (chỉ cổng kết phiên ở `followHash`), `app/src/lib/workspace/`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`. Không sửa lõi, adapter.
+`app/src/lib/features/wiki-edit/`, `app/src/lib/features/wiki-browse/` (trang đọc hiện bài), `app/src/lib/workspace/`, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`. Không sửa lõi, adapter.
 
 ## Hợp đồng
 
@@ -56,6 +59,7 @@
 - Mở để sửa bằng `DocEditor` và phiên viết sẵn có (`startWriting`, `endActiveSession`), không có đường lưu riêng. `leave-guard.ts` không dùng cho bài viết: trình duyệt không cho chặn lần Lùi thứ hai liền nhau.
 - Ca rời trang viết **trước** phần chính và phải đỏ trên mã cũ.
 - «Cách soạn» của trang hồ sơ mặc định về Bản thảo (P-E31 để tạm Điền trường).
+- **Trang đọc hồ sơ** hiện bài ở từng mục dưới dạng chữ tĩnh, theo đích `body` của P-K08, kể cả mục không có trường nào: nay `pageOf` ở `wiki-browse/live.ts` bỏ mục không có trường, còn `WikiProfile.svelte` chỉ vẽ tóm tắt và trường. Đọc bài lỗi thì báo tại mục đó, không che mục khác.
 - Cổng đóng cửa sổ chờ cả ô trường đang gõ của trang hồ sơ, không chỉ phiên viết bài.
 - Thanh trạng thái không cộng tiếng của hồ sơ vào Truyện; nhật ký ghi riêng theo [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md).
 

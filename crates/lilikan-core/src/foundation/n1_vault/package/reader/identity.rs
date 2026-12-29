@@ -67,6 +67,7 @@ pub(in crate::foundation::n1_vault) fn record_id_field(kind: &str) -> &str {
         "doc_checkpoint" => "checkpoint_id",
         "archive_op" => "op_id",
         "chapter_note" | "doc_note" => "note_id",
+        "check_dismissal" => "dismissal_id",
         "format_role_set" => "set_id",
         "relation_evidence" => "evidence_id",
         "policy_exception" => "exception_id",

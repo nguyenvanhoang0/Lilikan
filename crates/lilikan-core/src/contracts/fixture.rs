@@ -7,8 +7,8 @@ use serde_json::Value;
 use uuid::Uuid;
 
 use super::{
-    calendar::v1 as calendar, facts::v1 as facts, rel::v1 as rel, timeline::v1 as timeline,
-    wiki::v1 as wiki,
+    calendar::v1 as calendar, facts::v1 as facts, prop::v1 as prop, rel::v1 as rel,
+    timeline::v1 as timeline, wiki::v1 as wiki,
 };
 use crate::common::error::AppError;
 
@@ -18,6 +18,8 @@ const TIMELINE_FIXTURES: &str =
 const CALENDAR_FIXTURES: &str =
     include_str!("../../../../docs/phat-trien/hop-dong/gia/lich.v1.json");
 const FACTS_FIXTURES: &str = include_str!("../../../../docs/phat-trien/hop-dong/gia/moc.v1.json");
+const PROPOSITION_FIXTURES: &str =
+    include_str!("../../../../docs/phat-trien/hop-dong/gia/prop.v1.json");
 
 // Các cận lô và giới hạn trang được bộ thử đối chiếu với TOML của từng hợp đồng.
 const DEFAULT_FIND_BY_NAME_LIMIT: u32 = 20;
@@ -76,7 +78,7 @@ fn decode<T: DeserializeOwned>(value: &Value) -> Result<T, FixtureJsonError> {
     Ok(T::deserialize(value)?)
 }
 
-/// Bản giả cho Wiki, Timeline, Quan hệ và Lịch, phục vụ các bộ tham số có ca trong `gia/`.
+/// Bản giả cho mọi hợp đồng đọc, phục vụ các bộ tham số có ca trong `gia/`.
 /// Cận lô và trang sai trả `input.invalid`. Ca thiếu hoặc dữ liệu ca lỗi trả `internal.bug`.
 pub struct FixtureProvider {
     wiki: Cases,
@@ -84,6 +86,7 @@ pub struct FixtureProvider {
     timeline: Cases,
     calendar: Cases,
     facts: Cases,
+    propositions: Cases,
 }
 
 impl FixtureProvider {
@@ -97,6 +100,7 @@ impl FixtureProvider {
             timeline: Cases::read(TIMELINE_FIXTURES)?,
             calendar: Cases::read(CALENDAR_FIXTURES)?,
             facts: Cases::read(FACTS_FIXTURES)?,
+            propositions: Cases::read(PROPOSITION_FIXTURES)?,
         })
     }
 }
@@ -235,6 +239,15 @@ impl<Tx: ?Sized> calendar::CalendarProvider<Tx> for FixtureProvider {
         self.calendar.find("events_in_range", &request)
     }
 
+    fn events_get(
+        &self,
+        _tx: &Tx,
+        request: calendar::EventsGetRequest,
+    ) -> Result<calendar::EventsGetResult, AppError> {
+        validate_id_batch("event_ids", request.event_ids.len())?;
+        self.calendar.find("events_get", &request)
+    }
+
     fn format(
         &self,
         _tx: &Tx,
@@ -267,6 +280,34 @@ impl<Tx: ?Sized> facts::FactsProvider<Tx> for FixtureProvider {
         request: facts::StatesQueryRequest,
     ) -> Result<facts::StatesQueryResult, AppError> {
         self.facts.find("states_query", &request)
+    }
+}
+
+impl<Tx: ?Sized> prop::PropositionProvider<Tx> for FixtureProvider {
+    fn propositions_get(
+        &self,
+        _tx: &Tx,
+        request: prop::PropositionsGetRequest,
+    ) -> Result<prop::PropositionsGetResult, AppError> {
+        validate_id_batch("ids", request.ids.len())?;
+        self.propositions.find("propositions_get", &request)
+    }
+
+    fn propositions_query(
+        &self,
+        _tx: &Tx,
+        request: prop::PropositionsQueryRequest,
+    ) -> Result<prop::PropositionPage, AppError> {
+        prop::validate_page_limit(request.limit)?;
+        self.propositions.find("propositions_query", &request)
+    }
+
+    fn answers_at(
+        &self,
+        _tx: &Tx,
+        request: prop::AnswersAtRequest,
+    ) -> Result<Vec<prop::AnswerAt>, AppError> {
+        self.propositions.find("answers_at", &request)
     }
 }
 

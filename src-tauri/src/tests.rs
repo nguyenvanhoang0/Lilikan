@@ -27,6 +27,9 @@ mod recovery;
 // Nối bộ ghi phiên và trạng thái khung qua adapter (P-B12).
 mod b88;
 mod journal;
+
+// Gom Chương, hoàn tác lượt gom và nhãn Chương (P-E11).
+mod gather;
 mod journey;
 mod publishing;
 mod translation;
@@ -35,11 +38,17 @@ mod version;
 // Dấu thao tác editor cho nhật ký (P-B14).
 mod activity;
 
+// Hỏi trước khi lưu trữ, hoàn tác xóa Quyển trống (P-A83).
+mod archive_preview;
+
 // Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
 mod configuration;
 
 // Đóng và đọc kết cục sự cố cửa sổ (P-B16).
 mod incident;
+
+// Điều đã bỏ qua ở cột Kiểm tra (P-A78).
+mod check_dismissals;
 
 // Đổi tên Truyện, Quyển, Chương và Bản thảo (P-B57).
 mod rename;
@@ -1055,7 +1064,8 @@ fn archive_ipc_names() {
         }
         assert_eq!(&item["object_id"], id);
         if i < 3 {
-            assert_eq!(item["number"], json!(1));
+            // Quyển 1, rồi Chương 1 và 2 của cùng lượt (P-E20).
+            assert_eq!(item["number"], json!([1, 1, 2][i]));
         }
         if i == 1 || i == 2 {
             assert_eq!(item["volume"]["number"], 1);

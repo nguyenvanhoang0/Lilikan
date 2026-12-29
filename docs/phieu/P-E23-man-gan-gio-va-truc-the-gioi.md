@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** ⋯ › Gắn thời gian… của cảnh; việc Thiếu giờ ở Cần xử lý; phiếu nối lệnh lịch về sau.
 - **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1029](https://github.com/nguyenvanhoang0/Lilikan/pull/1029). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Nửa sau của hàng 8B-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Theo chốt của chủ dự án 28/12 16:34 về giờ của cảnh.
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1029 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1029 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-B70](P-B70-tab-timeline-va-cot-arc.md) đã gộp); **Mở khóa** nối màn Lịch (dự kiến)
 
 ## Mục lục đọc
@@ -75,8 +75,11 @@ A25 mục 1–2 cho hộp gọn; A16 mục 3–4 cho các ô nhập và trục (
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
 - [x] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR, không commit; Bàn giao có mục «Chỗ lệch bản sao».
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1060 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1060 đã duyệt Đạt.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -104,3 +107,5 @@ Lệnh thật; cách nhập khác hai cách trên; kéo cảnh trên trục; nh�
 
 1. Lõi có trả lý do riêng cho cảnh dự kiến và khi Timeline tắt không, hay màn tự suy từ việc cảnh chưa có bản văn và công tắc? Đang chọn: màn tự biết.
 2. Cảnh dự kiến trên trục ghi «–», không đánh số. Muốn hiện thứ tự dự kiến thì cần đổi.
+
+**Đóng phiếu (TL, 29/12):** PR #1060 đã gộp vào `main` qua PR ghép #1143. TL trả lời: lõi trả `not_written` cho cảnh dự kiến, màn đổi sang câu của `planned` ở [P-E40](P-E40-noi-man-lich.md); cảnh dự kiến giữ dấu «–».

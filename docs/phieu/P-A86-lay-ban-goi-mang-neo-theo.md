@@ -2,24 +2,24 @@
 
 - **Tạo lúc** 2026-12-29 10:20 (UTC+07:00)
 - **Ảnh hưởng đến** tên đã nối hồ sơ Wiki, cảnh, ghi chú khi nhập gói.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 7 của mô phỏng [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): hiện chọn Lấy cho Chương đã sửa ở máy thì N1 chỉ nhận chữ, còn neo của gói bị bỏ. **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 7.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 7 của mô phỏng [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): hiện chọn Lấy cho Chương đã sửa ở máy thì N1 chỉ nhận chữ, còn neo của gói bị bỏ. **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 7. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 5 (TL 29/12).
 
 - **Làn** A · **Bước** Đợt 5 (nhập gói) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md), [P-A79](P-A79-neo-khi-chu-trich-lap.md); **Mở khóa** —
+- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) (đăng ký `WikiAnchorSave`), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) ([P-A79](P-A79-neo-khi-chu-trich-lap.md) đã gộp #1112); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A86`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A86`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 681–701 | 681–701 | 67 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1168–1207 | 1168–1207 | 115 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 124–190 | 124–190 | 341 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 678–698 | 678–698 | 67 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1184–1223 | 1184–1223 | 115 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 124–222 | 124–222 | 535 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 129–138 | 129–138 | 56 |
-| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–62 | 45–62 | 142 |
-| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–175 | 60–175 | 333 |
-| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 54–140 | 54–140 | 243 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–65 | 45–65 | 175 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–197 | 60–197 | 400 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 60–352 | 60–352 | 936 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 33–63 | 33–63 | 169 |
 
 ## Mục tiêu
@@ -28,8 +28,9 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 
 ## Bất biến
 
-1. **Neo của gói trỏ đúng chữ của gói.** Sau khi Lấy, mỗi neo của gói nằm ở revision vừa tạo. **Chỉ đặt cùng vị trí khi chữ ở đó đúng là chữ trích:** neo không bị chạm lúc lưu vẫn gắn ở revision cũ, neo của phần đang tắt có thể lệch chữ. Không đúng thì dò lại như neo của máy; vẫn không thấy thì giữ dấu mất, gắn vào revision vừa tạo kèm chữ trích và mở việc «Cần gắn lại».
-2. **Neo chỉ có ở máy không mất.** Dò lại trên chữ mới đúng luật của lượt lưu (17 §6.1): còn chắc chắn thì gắn lại; mơ hồ hay mất thì giữ lần gắn cũ và mở việc «Cần gắn lại».
+1. **Neo của gói trỏ đúng chữ của gói.** Sau khi Lấy, mỗi neo của gói nằm ở revision vừa tạo. **Chỉ đặt cùng vị trí khi chữ ở đó đúng là chữ trích:** neo không bị chạm lúc lưu vẫn gắn ở revision cũ, neo của phần đang tắt có thể lệch chữ. Không đúng thì dò lại như neo của máy; vẫn không thấy thì giữ dấu mất, gắn vào revision vừa tạo kèm chữ trích.
+2. **Neo chỉ có ở máy không mất.** Dò lại trên chữ mới đúng luật của lượt lưu (17 §6.1): còn chắc chắn thì gắn lại; mơ hồ hay mất thì giữ lần gắn cũ.
+   - **Báo cho tác giả theo chủ của neo:** neo của cảnh mở việc «Cần gắn lại»; neo của Wiki thành mất chỗ và hiện ở danh sách liên kết, không mở việc ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md)).
 3. **Neo có ở cả hai bên** thì theo gói, thêm lần gắn mới; lần gắn cũ của máy còn nguyên vì là lịch sử.
 4. **Bản ghi của mô-đun trỏ đúng lần gắn.** Số lần gắn trong gói khác ở máy thì N1 đổi số theo chỗ codec khai ở `anchor_bindings`, trước khi đưa cho codec. Codec không phải sửa.
 5. Giữ, Sao chép, phục hồi, nhập vào kho trống không đổi hành vi.
@@ -40,7 +41,7 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | tám liên kết nạp đủ, không có `keep_local` |
-| 2 | Máy có ba tên nối mà gói không có; chữ của hai tên còn trong bản gói, một tên đã bị xóa | hai neo gắn lại, một việc «Cần gắn lại» |
+| 2 | Máy có ba tên nối mà gói không có; chữ của hai tên còn trong bản gói, một tên đã bị xóa; và một cảnh có chữ đã bị xóa | hai neo gắn lại; tên kia mất chỗ, thấy ở danh sách liên kết, không có việc; cảnh có một việc «Cần gắn lại» |
 | 3 | Cùng neo ở hai bên, máy ở lần gắn 3, gói ở lần gắn 2 | lần gắn 4 theo gói; bản ghi của gói trỏ 4; lần 1 đến 3 của máy còn |
 | 4 | Cảnh neo vào Chương 12: Lấy cả cảnh lẫn Chương; Lấy Chương, Giữ cảnh | cảnh theo gói, đúng chỗ; cảnh của máy được dò lại |
 | 5 | Ghi chú của gói gắn vào Chương 12 | ghi chú vào kho, đúng chỗ |
@@ -48,8 +49,9 @@ Hai máy cùng có Chương 12, mỗi máy sửa một ít. Ở máy kia, tác g
 | 7 | Chữ trích lặp hai lần trong một đoạn | theo luật của P-A79 |
 | 8 | Ngắt sau lô của Chương rồi chạy tiếp; nhập lại cùng gói lần nữa | không thêm lần gắn, không thêm việc |
 | 9 | Bản ghi trong gói trỏ một lần gắn cũ, không phải lần hiện hành | nêu cách xử lý ở kế hoạch; không vỡ khóa ngoại |
-| 10 | Neo của gói đã mất từ trước | còn dấu mất, có chữ trích, một việc «Cần gắn lại» |
+| 10 | Neo của gói đã mất từ trước: một của cảnh, một của tên Wiki | còn dấu mất, có chữ trích; chỉ neo của cảnh có việc «Cần gắn lại» |
 | 11 | Timeline tắt ở máy kia, sửa Chương 12 rồi mới xuất gói | neo của cảnh dò lại đúng chữ, không trỏ nhầm |
+| 12 | Ca 1 đi qua lệnh nhập thật của app | như ca 1; `WikiAnchorSave` đã đăng ký ở adapter |
 
 ## Phạm vi sửa
 

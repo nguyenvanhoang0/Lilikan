@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 5. TL viết lại theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076): phần gộp tách sang [P-K09](P-K09-gop-ho-so-co-bai-viet.md). Nhật ký viết chuyển sang [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) (chủ dự án chốt 29/12 07:07). Vòng 2 [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087): TL chốt nốt. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 4. Theo cách mới của [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) (mô phỏng [#1135](https://github.com/nguyenvanhoang0/Lilikan/pull/1135), TL 29/12).
 
 - **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1087 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) (hàm khai Doc mà bản ghi sở hữu), [P-K07](P-K07-bai-viet-cua-muc-wiki.md), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md), [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-K09](P-K09-gop-ho-so-co-bai-viet.md)
+- **Cần có trước** [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) (hàm khai Doc mà bản ghi sở hữu), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md), [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-K09](P-K09-gop-ho-so-co-bai-viet.md)
 
 ## Mục lục đọc
 
@@ -14,13 +14,13 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 34–83 | 34–83 | 1.149 |
-| 2 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 15–75 | 15–75 | 234 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 140–250 | 140–250 | 305 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 19–79 | 19–79 | 234 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 141–258 | 141–258 | 349 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 290–348 | 290–348 | 176 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 57–175 | 57–175 | 419 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–177 | 58–177 | 421 |
 | 6 | `docs/phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md` | dòng 78–111 | 78–111 | 924 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 280–295 | 280–295 | 52 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 215–264 | 215–264 | 136 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 280–292 | 280–292 | 42 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 219–268 | 219–268 | 136 |
 | 9 | `crates/lilikan-core/src/modules/m01_idea/copy.rs` | dòng 80–112 | 80–112 | 97 |
 
 ## Mục tiêu

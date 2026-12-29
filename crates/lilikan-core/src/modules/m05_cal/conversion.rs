@@ -205,6 +205,70 @@ impl Calendar {
         }
         Ok(p)
     }
+    /// Đơn vị gốc chứa phút `w`. Ngoài miền trả input.invalid.
+    pub(super) fn base_unit(&self, w: f64) -> Result<i128> {
+        if !w.is_finite() || w < self.boundary(-LIMIT) || w > self.boundary(LIMIT) {
+            return Err(range());
+        }
+        Ok(self.greatest(w, 1))
+    }
+    /// Số thứ tự, tính từ 0 ở đầu lịch, của đơn vị bậc `id` chứa đơn vị gốc `x`. Dùng được cho
+    /// cả bậc ngoài chuỗi chính như tuần, mùa.
+    pub(super) fn count_at(&self, id: &str, x: i128) -> Result<i128> {
+        self.count_within(id, x, self.data.levels.len())
+    }
+    // `depth` chặn đệ quy vô hạn khi các bậc trong kho trỏ vòng.
+    fn count_within(&self, id: &str, x: i128, depth: usize) -> Result<i128> {
+        let depth = depth.checked_sub(1).ok_or_else(range)?;
+        match &self.level(id)?.spec {
+            Spec::One { .. } => Ok(x),
+            Spec::Even { from, .. } => self.index(id, self.count_within(from, x, depth)?),
+            Spec::Table { from, within, .. } => {
+                let parent = self.count_within(within, x, depth)?;
+                let mut local = self.count_within(from, x, depth)? - self.start(within, parent)?;
+                let sizes = self.segments(id, parent)?;
+                let mut slot = 0;
+                while slot + 1 < sizes.len() && local >= sizes[slot] {
+                    local -= sizes[slot];
+                    slot += 1;
+                }
+                Ok(parent * sizes.len() as i128 + slot as i128)
+            }
+            Spec::Sub { .. } => Err(range()),
+        }
+    }
+    /// Đơn vị gốc đầu tiên của đơn vị thứ `k` thuộc bậc `id`, ngược với `count_at`.
+    fn first_unit(&self, id: &str, k: i128, depth: usize) -> Result<i128> {
+        let depth = depth.checked_sub(1).ok_or_else(range)?;
+        match &self.level(id)?.spec {
+            Spec::One { .. } => Ok(k),
+            Spec::Even { from, .. } => self.first_unit(from, self.start(id, k)?, depth),
+            Spec::Table {
+                from,
+                within,
+                lengths,
+                ..
+            } => {
+                let parent = k.div_euclid(lengths.len() as i128);
+                let slot = k.rem_euclid(lengths.len() as i128) as usize;
+                let before: i128 = self.segments(id, parent)?[..slot].iter().sum();
+                self.first_unit(from, self.start(within, parent)? + before, depth)
+            }
+            Spec::Sub { .. } => Err(range()),
+        }
+    }
+    /// Vị trí tính từ 0 của đơn vị thứ `k` trong bậc cha, và số đơn vị của cha đó.
+    /// Bậc không có cha thì đếm từ đầu lịch.
+    pub(super) fn place_in_parent(&self, id: &str, k: i128) -> Result<(i128, Option<i128>)> {
+        let Some(parent) = self.level(id)?.parent.as_deref() else {
+            return Ok((k, None));
+        };
+        let depth = self.data.levels.len();
+        let at = self.count_at(parent, self.first_unit(id, k, depth)?)?;
+        let first = self.count_at(id, self.first_unit(parent, at, depth)?)?;
+        let last = self.count_at(id, self.first_unit(parent, at + 1, depth)? - 1)?;
+        Ok((k - first, Some(last - first + 1)))
+    }
 }
 /// Tính phút từ vị trí hợp lệ. Trả input.invalid nếu ngoài miền hoặc thuộc đoạn rỗng.
 pub fn to_world_min(c: &Calendar, p: &Position) -> Result<f64> {
@@ -268,10 +332,7 @@ pub fn to_world_min(c: &Calendar, p: &Position) -> Result<f64> {
 }
 /// Quy ngược với ngưỡng một mili giây. Phút ngoài miền trả input.invalid.
 pub fn from_world_min(c: &Calendar, w: f64) -> Result<Position> {
-    if !w.is_finite() || w < c.boundary(-LIMIT) || w > c.boundary(LIMIT) {
-        return Err(range());
-    }
-    let x = c.greatest(w, 1);
+    let x = c.base_unit(w)?;
     let mut p = c.split(x)?;
     for (id, l) in &c.data.levels {
         if let Spec::Sub { divide, .. } = l.spec {

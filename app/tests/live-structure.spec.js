@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 
 // Tạo Quyển, dời Chương và thứ tự kể ở trang Truyện, trang Quyển thật (phiếu P-E02), trên bộ lệnh mẫu.
@@ -361,8 +362,9 @@ test("up, down and dragging change the order and undo it, from the volume page o
   await more(page, "Tên 4").click();
   await expect(page.getByRole("menuitem")).toHaveText(["Mở", "Dời…"]);
   await page.keyboard.press("Escape");
+  // Nhãn có ở trang Truyện từ phiếu P-E11.
   await expect(page.getByRole("button", { name: /^Trạng thái/ })).toHaveCount(
-    0,
+    1,
   );
   await expect(page.getByText("—", { exact: true })).toHaveCount(0);
 });
@@ -916,7 +918,7 @@ test("a read-only vault greys every way to change the structure", async ({
   await expect(page).toHaveURL(/#\/studio\//);
 });
 
-test("chapters the core numbers in another way, or without a document, keep only what still works", async ({
+test("chapters of a kind numbered on its own can be moved; without its rule they cannot", async ({
   page,
 }) => {
   await seed(page, MIXED);
@@ -927,6 +929,18 @@ test("chapters the core numbers in another way, or without a document, keep only
     sessionStorage.setItem(key, JSON.stringify(state));
   }, SAMPLE_KEY);
   await open(page, volumeUrl(1));
+  await more(page, "Tên 3").click();
+  await expect(item(page, "Mở")).toHaveAttribute("aria-disabled", "true");
+  await expect(item(page, "Dời…")).not.toHaveAttribute("aria-disabled", "true");
+
+  // Đọc nhãn lỗi thì không biết cách đánh số của loại (phiếu P-E11).
+  await page.addInitScript(() =>
+    globalThis.lilikanSample.faults.push({
+      command: "libChapterStagesGet",
+      code: "db.busy",
+    }),
+  );
+  await page.reload();
   await more(page, "Tên 3").click();
   for (const name of ["Mở", "Dời…", "Lên", "Xuống"])
     await expect(item(page, name)).toHaveAttribute("aria-disabled", "true");
@@ -939,7 +953,7 @@ test("moving keeps the scroll position and focuses the chapter where it now is",
   await open(page, volumeUrl(1));
   await more(page, "Tên 40").scrollIntoViewIfNeeded();
   await command(page, "Tên 40", "Lên");
-  const top = () => page.evaluate(() => document.scrollingElement.scrollTop);
+  const top = () => pageTop(page);
   const before = await top();
   expect(before).toBeGreaterThan(0);
   await inDialog(page, "Áp thay đổi").click();
@@ -969,8 +983,8 @@ for (const width of [1280, 840])
       expect(
         await page.evaluate(
           () =>
-            document.documentElement.scrollWidth -
-            document.documentElement.clientWidth,
+            document.querySelector("[data-scroll-pane]").scrollWidth -
+            document.querySelector("[data-scroll-pane]").clientWidth,
         ),
       ).toBe(0);
       for (const shown of await rows(page).all()) {

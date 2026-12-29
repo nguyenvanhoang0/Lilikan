@@ -82,6 +82,7 @@ test.describe("a new feature folder", () => {
       "Nhóm dò khác",
       "Wiki",
       "Ý tưởng",
+      "Lưu trữ",
       "Timeline",
     ]);
     await groups(page)
@@ -240,11 +241,12 @@ test("sample views stay out of the Library", async ({ page }) => {
   await page.goto("/#/library");
   await expect(heading(page)).toHaveText("Thư viện");
   await expect(page.getByRole("region", { name: /^Truyện/ })).toBeVisible();
-  // Chỉ có tab của app thật (P-B59, P-B47, P-B46, P-E01).
+  // Chỉ có tab của app thật (P-B59, P-B47, P-B46, P-E01, P-E20).
   await expect(groups(page).getByRole("tab")).toHaveText([
     "Bản thảo · 1",
     "Wiki",
     "Ý tưởng",
+    "Lưu trữ",
     "Timeline",
   ]);
 });
@@ -272,8 +274,8 @@ test("the group strip follows B1 and works from the keyboard", async ({
   expect(
     await page.evaluate(
       () =>
-        document.documentElement.scrollWidth <=
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth <=
+        document.querySelector("[data-scroll-pane]").clientWidth,
     ),
   ).toBe(true);
 });

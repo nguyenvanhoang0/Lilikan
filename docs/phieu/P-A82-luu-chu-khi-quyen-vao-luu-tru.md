@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; Lưu trữ và xóa Quyển ([P-A66](P-A66-xoa-quyen-con-ban-thao.md)).
 - **Bản sửa của** Không có. Tách từ mô phỏng [#1049](https://github.com/nguyenvanhoang0/Lilikan/pull/1049), câu 1 (TL 29/12): lỗi sẵn có của `lib_volume_delete`. Ca bản thảo bỏ theo mô phỏng [#1057](https://github.com/nguyenvanhoang0/Lilikan/pull/1057), câu 2. Mô phỏng [#1065](https://github.com/nguyenvanhoang0/Lilikan/pull/1065); [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 1.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N4, N6) · **Mô phỏng** #1065 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N4, N6) · **Mô phỏng** #1065 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -70,8 +70,11 @@ Tác giả đang gõ ở Chương 12, sang trang Truyện đưa Quyển chứa C
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 4 và phần khôi phục mốc của ca 5 đỏ trên mã cũ (ca nào không đỏ thì ghi ở Bàn giao).
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1111 đã duyệt Đạt).
 - [ ] Bộ thử thiết lập và Lưu trữ sẵn có đạt, không sửa kỳ vọng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1111 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1111 đã duyệt Đạt.
 
 ## Không làm
 
@@ -89,3 +92,5 @@ Nút, câu báo ở Soạn thảo; đổi luật Lưu trữ.
 - **Tiêu hao.** Một phiên; không có số đo hạn mức.
 
 **Câu hỏi cho chủ dự án.** Không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1111 đã gộp vào `main` qua PR ghép #1143.

@@ -17,6 +17,8 @@ use uuid::Uuid;
 
 mod use_links;
 pub use use_links::*;
+mod review;
+pub use review::*;
 
 /// Thẻ của một phạm vi.
 #[derive(Serialize, Deserialize, TS)]
@@ -54,6 +56,20 @@ pub struct IdeaDetail {
     pub lifecycle_code: String,
     /// Chọn trạng thái Lưu trữ.
     pub archived: bool,
+}
+
+impl From<super::Idea> for IdeaDetail {
+    fn from(idea: super::Idea) -> Self {
+        Self {
+            id: idea.id,
+            scope_id: idea.scope_id,
+            title: idea.title,
+            body: idea.body,
+            revision_id: idea.revision_id,
+            lifecycle_code: idea.lifecycle_code,
+            archived: idea.archived,
+        }
+    }
 }
 
 /// Số đích còn liên kết.
@@ -231,19 +247,14 @@ pub struct IdeaGetRes {
 /// Đọc ý, thẻ và lượt dùng trong cùng một lượt đọc. Giữ nguyên lỗi từ M1.
 pub fn idea_get(vault: &Vault, req: IdeaGetReq) -> Result<IdeaGetRes, AppError> {
     vault.read(DbFile::Workspace, |conn| {
-        let idea = ideas::read_record(conn, req.idea_id)?;
+        let mut idea = ideas::read_record(conn, req.idea_id)?;
         let counts = uses::summarize_on(conn, req.idea_id)?;
         Ok(IdeaGetRes {
-            idea: IdeaDetail {
-                id: idea.id,
-                scope_id: idea.scope_id,
-                title: idea.title,
-                body: idea.body,
-                revision_id: idea.revision_id,
-                lifecycle_code: idea.lifecycle_code,
-                archived: idea.archived,
-            },
-            tags: idea.tags.into_iter().map(Into::into).collect(),
+            tags: std::mem::take(&mut idea.tags)
+                .into_iter()
+                .map(Into::into)
+                .collect(),
+            idea: idea.into(),
             use_summary: IdeaUseSummary {
                 reference: counts.reference,
                 planned: counts.planned,

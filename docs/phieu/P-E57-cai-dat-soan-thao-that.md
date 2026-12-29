@@ -2,24 +2,24 @@
 
 - **Tạo lúc** 2026-12-29 09:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, vùng viết, thanh trạng thái.
-- **Bản sửa của** Không có. Phần «nối nhóm Soạn thảo» mà [P-E03](P-E03-cai-dat-giao-dien-that.md) để lại, chưa có phiếu nào nhận; TL viết 29/12 khi xét mô phỏng [#1119](https://github.com/nguyenvanhoang0/Lilikan/pull/1119). **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 6; câu 2 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md).
+- **Bản sửa của** Không có. Phần «nối nhóm Soạn thảo» mà [P-E03](P-E03-cai-dat-giao-dien-that.md) để lại, chưa có phiếu nào nhận; TL viết 29/12 khi xét mô phỏng [#1119](https://github.com/nguyenvanhoang0/Lilikan/pull/1119). **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 6; câu 2 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 9 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E26](P-E26-noi-viet-tiep.md) (khóa `ed.chapter_length`, mục trên thanh) ([P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md), [P-E03](P-E03-cai-dat-giao-dien-that.md) đã gộp); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B78](P-B78-cai-dat-soan-thao-va-mac-dinh-truyen-moi.md), [P-E03](P-E03-cai-dat-giao-dien-that.md) đã gộp) ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1153); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E57`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E57`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/settings-writing/WritingSettings.svelte` | dòng 1–120 | 1–120 | 254 |
 | 2 | `app/src/lib/features/settings-writing/choices.ts` | dòng 1–16 | 1–16 | 78 |
-| 3 | `app/src/lib/features/settings-general/live.ts` | dòng 1–160 | 1–160 | 601 |
-| 4 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 21–89 | 21–89 | 283 |
-| 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–100 | 66–100 | 61 |
-| 6 | `app/src/app/DocPane.svelte` | dòng 570–595 | 570–595 | 70 |
-| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 274–280 | 274–280 | 188 |
+| 3 | `app/src/lib/features/settings-general/live.ts` | dòng 1–174 | 1–174 | 627 |
+| 4 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 22–92 | 22–92 | 287 |
+| 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–105 | 66–105 | 92 |
+| 6 | `app/src/app/DocPane.svelte` | dòng 645–675 | 645–675 | 94 |
+| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 274–281 | 274–281 | 225 |
 | 8 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | dòng 30–43 | 30–43 | 360 |
 
 ## Mục tiêu
@@ -29,12 +29,12 @@
 ## Bất biến
 
 1. Đổi phông, cỡ không đổi nội dung, không tạo lượt lưu, không mất chỗ con trỏ hay chữ đang ghép.
-2. Mọi vùng viết cùng một phông, cỡ: khung chính, khung phụ, bài ý tưởng, bài hồ sơ.
+2. Mọi vùng viết cùng một phông, cỡ: khung chính, khung phụ, nội dung ý tưởng (nay là một `textarea` ở `VaultIdeas.svelte`, chưa dùng biến chữ). Bài hồ sơ: [P-E53](P-E53-viet-bai-o-muc-ho-so.md) dùng cùng biến.
 3. Ghi lỗi thì màn và vùng viết về giá trị đã lưu, có câu báo và Thử lại.
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-writing/` (bản thật của nhóm Soạn thảo), `app/src/lib/features/settings-general/live.ts`, `settings.ts`, `SettingsGeneral.svelte` (chỗ lọc nhóm ở cột trái và ô tìm) và chỗ truyền `write`, `app/src/lib/editor/DocEditor.svelte`, `app/src/app/DocPane.svelte`, `app/src/lib/ui/token/` nếu cần đổi biến chữ của vùng viết, `app/tests/settings-writing.spec.js`. Không sửa lõi, không thêm khóa.
+`app/src/lib/features/settings-writing/` (bản thật của nhóm Soạn thảo), `app/src/lib/features/settings-general/live.ts`, `settings.ts`, `SettingsGeneral.svelte` (chỗ lọc nhóm ở cột trái và ô tìm) và chỗ truyền `write`, `app/src/lib/editor/DocEditor.svelte`, `app/src/app/DocPane.svelte`, `app/src/lib/features/ideas/` (chỉ phông, cỡ của ô nội dung), `app/src/lib/ui/token/` nếu cần đổi biến chữ của vùng viết, `app/tests/settings-writing.spec.js`. Không sửa lõi, không thêm khóa.
 
 ## Hợp đồng
 
@@ -59,6 +59,7 @@
 
 ## Nghiệm thu
 
+- [ ] Một ý đang mở đổi phông, cỡ theo.
 - [ ] Ba cỡ chữ: đo cỡ và chiều cao dòng ở vùng viết; chữ có dấu chồng không bị cắt.
 - [ ] Đi hết Mục tiêu trên kho thật; mở lại app còn đúng.
 - [ ] Đổi cỡ khi đang gõ ở Chương: con trỏ, chữ chưa lưu và hoàn tác còn nguyên; không có lượt lưu mới.

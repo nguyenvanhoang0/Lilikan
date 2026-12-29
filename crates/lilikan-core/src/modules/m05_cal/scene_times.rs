@@ -1,7 +1,7 @@
 //! Giờ đầu, giờ cuối của cảnh. Phút thế giới là gốc, mốc chỉ nhớ cách nhập.
 //! Giờ cuối suy ra tính lúc đọc, không ghi vào kho (phiếu P-M89).
 use super::{
-    marks::{Mark, MarkJson, calendar_in_story, in_range, world_min},
+    marks::{Mark, MarkJson, calendar_in_use, in_range, is_calendar_active, world_min},
     *,
 };
 use crate::{
@@ -18,14 +18,15 @@ use std::collections::{HashMap, HashSet};
 
 /// Giờ của cảnh dùng được khi Truyện bật một trong hai: phút thế giới dùng với cả hai, mốc theo
 /// lịch cần `tl.cal`.
-const SWITCHES: [&str; 2] = ["tl.world", "tl.cal"];
+pub(super) const SWITCHES: [&str; 2] = ["tl.world", "tl.cal"];
 
 /// Giờ tác giả gắn cho cảnh. Có giờ cuối thì phải có giờ đầu.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct SceneTimeInput {
     pub start: Option<MarkJson>,
     pub end: Option<MarkJson>,
-    /// Lịch dùng để hiện. Trống thì lấy lịch của mốc `at`.
+    /// Lịch dùng để hiện, phải đang dùng. Trống thì lấy lịch của mốc `at`; lịch đó ở Lưu trữ
+    /// thì cảnh giữ liên kết ẩn.
     pub shown_calendar_id: Option<Uuid>,
 }
 
@@ -41,6 +42,8 @@ pub struct SceneTimeRow {
     pub shown_calendar_id: Option<Uuid>,
     pub calendar_link_hidden: bool,
     pub place_id: Option<Uuid>,
+    /// Trống là dòng chính. Lượt ghi luôn để trống.
+    pub line_id: Option<Uuid>,
     pub updated_utc_ms: UtcMs,
 }
 
@@ -76,12 +79,14 @@ pub struct SceneEndPreview {
 #[derive(Clone, Debug, PartialEq)]
 pub struct SceneTimeView {
     pub scene_id: Uuid,
-    /// Luôn trống ở đây: `lich.v1` thật giải ra dòng chính.
+    /// Như trong kho, trống là dòng chính. `CalendarReader` giải ra ID.
     pub line_id: Option<Uuid>,
     pub start_world_min: Option<f64>,
     pub end_world_min: Option<f64>,
     pub end_inferred: bool,
     pub calendar_id: Option<Uuid>,
+    /// Lịch của cảnh đã bỏ, khác với cảnh chưa từng theo lịch nào.
+    pub calendar_link_hidden: bool,
     pub start_mark: Option<MarkJson>,
     pub end_mark: Option<MarkJson>,
     pub end_before_start: bool,
@@ -93,7 +98,7 @@ pub struct SceneTimeView {
 /// Phút đầu và phút cuối đã gắn.
 type Minutes = (Option<f64>, Option<f64>);
 
-/// Ghi, thay hoặc xóa (`None`) giờ của cảnh, trả hàng cũ. Giữ `place_id`, bỏ dấu ẩn lịch.
+/// Ghi, thay hoặc xóa (`None`) giờ của cảnh, trả hàng cũ. Giữ `place_id`.
 /// Mốc gửi lên đúng như mốc đang lưu thì giữ cả phút cũ và không đòi `tl.cal`.
 ///
 /// Trả `module.off` khi tắt cả hai công tắc hoặc dùng mốc `at` lúc tắt `tl.cal`,
@@ -122,7 +127,12 @@ pub fn set_scene_time<'db>(
     // Đọc mạch kể trước khi ghi để lỗi đọc không để lại hàng dở.
     let order = read_order(tx, timeline, context_id)?;
     match &new {
-        Some(row) => store(tx, context_id, row)?,
+        Some(row) => {
+            // Truyện chỉ bật `tl.world` không qua `create_calendar`, nên dòng chính tạo ở đây để
+            // `lich.v1` giải ra được ID.
+            main_line(tx, context_id)?;
+            store(tx, context_id, row)?;
+        }
         None => {
             tx.execute(
                 "DELETE FROM cal_scene_times WHERE context_id=?1 AND scene_id=?2",
@@ -196,13 +206,14 @@ pub fn scene_times<'db>(
             };
             SceneTimeView {
                 scene_id: *id,
-                line_id: None,
+                line_id: row.and_then(|row| row.line_id),
                 start_world_min: start,
                 end_world_min: end,
                 end_inferred: end_reason == Some(EndReason::Inferred),
                 calendar_id: row
                     .filter(|row| !row.calendar_link_hidden)
                     .and_then(|row| row.shown_calendar_id),
+                calendar_link_hidden: row.is_some_and(|row| row.calendar_link_hidden),
                 start_mark: row.map(|row| row.start_mark.clone()),
                 end_mark: row.and_then(|row| row.end_mark.clone()),
                 end_before_start: matches!((start, end), (Some(start), Some(end)) if end < start),
@@ -358,23 +369,58 @@ fn resolve(
             minute(end, "end", saved)
         })
         .transpose()?;
-    if let Some(calendar) = input.shown_calendar_id {
-        calendar_in_story(tx, scope, calendar)?;
-    }
+    let (shown_calendar_id, calendar_link_hidden) = match input.shown_calendar_id {
+        Some(calendar) => {
+            calendar_in_use(tx, scope, calendar)?;
+            (Some(calendar), false)
+        }
+        None => default_calendar(tx, scope, &start, end.as_ref(), old)?,
+    };
     Ok(SceneTimeRow {
         scene_id,
         start_mark: start.to_json("start")?,
         end_mark: end.as_ref().map(|end| end.to_json("end")).transpose()?,
         start_world_min: Some(start_world_min),
         end_world_min,
-        shown_calendar_id: input
-            .shown_calendar_id
-            .or_else(|| start.calendar())
-            .or_else(|| end.as_ref().and_then(Mark::calendar)),
-        calendar_link_hidden: false,
+        shown_calendar_id,
+        calendar_link_hidden,
         place_id: old.and_then(|row| row.place_id),
+        line_id: None,
         updated_utc_ms: now,
     })
+}
+
+/// Lịch để hiện khi bên gọi không chọn, kèm cờ ẩn liên kết. Lấy lịch đang dùng của mốc đầu,
+/// rồi của mốc cuối. Lịch ở Lưu trữ chỉ giữ được dưới dạng liên kết ẩn, để khôi phục hiện lại.
+fn default_calendar(
+    t: &Connection,
+    scope: Uuid,
+    start: &Mark,
+    end: Option<&Mark>,
+    old: Option<&SceneTimeRow>,
+) -> Result<(Option<Uuid>, bool)> {
+    let same = |saved: &MarkJson, mark: &Mark| saved.parse("").is_ok_and(|saved| saved == *mark);
+    // Giờ đầu giữ nguyên thì liên kết đang ẩn còn hiệu lực, kể cả khi cảnh nhập bằng phút.
+    let hidden = old.filter(|row| row.calendar_link_hidden && same(&row.start_mark, start));
+    let same_end = |row: &SceneTimeRow| match (&row.end_mark, end) {
+        (Some(saved), Some(end)) => same(saved, end),
+        (None, None) => true,
+        _ => false,
+    };
+    if let Some(row) = hidden.filter(|row| same_end(row)) {
+        return Ok((row.shown_calendar_id, true));
+    }
+    let calendars = [start.calendar(), end.and_then(Mark::calendar)];
+    for calendar in calendars.into_iter().flatten() {
+        if is_calendar_active(t, scope, calendar)? {
+            return Ok((Some(calendar), false));
+        }
+    }
+    let archived = match hidden {
+        Some(row) => row.shown_calendar_id,
+        None => calendars.into_iter().flatten().next(),
+    };
+    Ok((archived, archived.is_some()))
 }
 
 /// Hai hàng cùng giờ, bỏ qua lúc sửa. Mốc so sau khi kiểm dạng nên không phụ thuộc thứ tự khóa.
@@ -392,12 +438,14 @@ fn store(tx: &Transaction<'_>, context_id: ContextId, row: &SceneTimeRow) -> Res
     // Hàng mới không có nơi; hàng cũ giữ nguyên nơi đã gắn. Dòng thời gian luôn để trống.
     tx.execute(
         "INSERT INTO cal_scene_times(context_id,scene_id,start_mark,end_mark,start_world_min,
-                                     end_world_min,shown_calendar_id,updated_utc_ms)
-         VALUES(?1,?2,?3,?4,?5,?6,?7,?8)
+                                     end_world_min,shown_calendar_id,calendar_link_hidden,
+                                     updated_utc_ms)
+         VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9)
          ON CONFLICT(context_id,scene_id) DO UPDATE
          SET line_id=NULL, start_mark=excluded.start_mark, end_mark=excluded.end_mark,
              start_world_min=excluded.start_world_min, end_world_min=excluded.end_world_min,
-             shown_calendar_id=excluded.shown_calendar_id, calendar_link_hidden=0,
+             shown_calendar_id=excluded.shown_calendar_id,
+             calendar_link_hidden=excluded.calendar_link_hidden,
              updated_utc_ms=excluded.updated_utc_ms",
         params![
             context_id.to_bytes(),
@@ -407,6 +455,7 @@ fn store(tx: &Transaction<'_>, context_id: ContextId, row: &SceneTimeRow) -> Res
             row.start_world_min,
             row.end_world_min,
             row.shown_calendar_id.map(Uuid::into_bytes),
+            row.calendar_link_hidden,
             row.updated_utc_ms,
         ],
     )?;
@@ -421,7 +470,7 @@ fn load_rows(
     let list = vec!["?"; ids.len()].join(",");
     let mut q = t.prepare_cached(&format!(
         "SELECT scene_id,start_mark,end_mark,start_world_min,end_world_min,shown_calendar_id,
-                calendar_link_hidden,place_id,updated_utc_ms
+                calendar_link_hidden,place_id,updated_utc_ms,line_id
          FROM cal_scene_times WHERE context_id=? AND scene_id IN ({list})"
     ))?;
     let args = std::iter::once(context_id.to_bytes()).chain(ids.iter().map(|id| id.into_bytes()));
@@ -442,6 +491,7 @@ fn load_rows(
                 calendar_link_hidden: r.get(6)?,
                 place_id: uuid(r.get(7)?),
                 updated_utc_ms: r.get(8)?,
+                line_id: uuid(r.get(9)?),
             },
         );
     }

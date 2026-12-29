@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop, scrollPageTo } from "./support/page-scroll.js";
 import {
   applicableGroups,
   filterRows,
@@ -43,13 +44,22 @@ test("finds a merged name, opens the kept profile and comes back to the same lis
   await openList(page);
   await expect(names(page)).toHaveText([
     "Bến Gió",
+    "Cha Hạnh",
+    "Châu Hải Đông",
     "Đèn bão",
     "Gió chướng",
     "Hạnh",
+    "Làng Hạ",
+    "Mẹ Hạnh",
     "Ông Sáu",
   ]);
   await choose(page, "Loại", "Nhân vật");
-  await expect(names(page)).toHaveText(["Hạnh", "Ông Sáu"]);
+  await expect(names(page)).toHaveText([
+    "Cha Hạnh",
+    "Hạnh",
+    "Mẹ Hạnh",
+    "Ông Sáu",
+  ]);
   await search(page).fill("sau");
   await expect(names(page)).toHaveText(["Ông Sáu"]);
   await expect(rows(page)).toContainText("Sáu lái đò (đã gộp)");
@@ -118,7 +128,15 @@ test("an unknown or missing address says so and leads back", async ({
 test("filters by source and by an author-made type", async ({ page }) => {
   await openList(page);
   await choose(page, "Nguồn", "Riêng");
-  await expect(names(page)).toHaveText(["Bến Gió", "Hạnh", "Ông Sáu"]);
+  await expect(names(page)).toHaveText([
+    "Bến Gió",
+    "Cha Hạnh",
+    "Châu Hải Đông",
+    "Hạnh",
+    "Làng Hạ",
+    "Mẹ Hạnh",
+    "Ông Sáu",
+  ]);
   await choose(page, "Nguồn", "Dùng chung");
   await expect(names(page)).toHaveText(["Đèn bão", "Gió chướng"]);
   await choose(page, "Nguồn", "Mọi nguồn");
@@ -288,7 +306,7 @@ test("each situation shows its own sentence", async ({ page }) => {
   ).toBeEnabled();
   await openList(page, "?state=busy");
   await expect(frame(page).getByRole("status").first()).toContainText("bận");
-  await expect(rows(page)).toHaveCount(5);
+  await expect(rows(page)).toHaveCount(9);
   for (const [state, sentence] of cases.slice(1, 3)) {
     await openProfile(page, SAU, `&state=${state}`);
     await expect(frame(page).getByText(sentence)).toBeVisible();
@@ -352,10 +370,8 @@ test("the title bar sticks while a profile scrolls", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 360 });
   await openProfile(page, SAU);
   const heading = page.getByRole("heading", { level: 1 });
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect
-    .poll(() => page.evaluate(() => window.scrollY))
-    .toBeGreaterThan(100);
+  await scrollPageTo(page, 100_000);
+  await expect.poll(() => pageTop(page)).toBeGreaterThan(100);
   await expect(heading).toBeInViewport({ ratio: 1 });
 });
 
@@ -377,8 +393,8 @@ test("profile density and target sizes stay within budget", async ({
           })
           .map((node) => node.outerHTML),
         overflow:
-          document.documentElement.scrollWidth -
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth -
+          document.querySelector("[data-scroll-pane]").clientWidth,
       };
     });
   await page.setViewportSize({ width: 1440, height: 900 });

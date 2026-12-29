@@ -18,14 +18,17 @@ pub(crate) struct LatestWrite {
     pub(crate) saved_utc_ms: UtcMs,
 }
 
-/// Trả lần ghi nội dung gần nhất theo đầu bản chính của từng Doc trong ngữ cảnh. Doc không có
-/// mặt khi bản chính chưa được viết hoặc không còn dùng được (Lưu trữ).
+/// Trả lần ghi nội dung gần nhất theo đầu bản chính của từng Doc trong ngữ cảnh. Kết quả luôn có
+/// cùng nội dung với đầu. Doc không có mặt khi bản chính chưa được viết, chưa được khôi phục,
+/// hoặc không còn dùng được (Lưu trữ).
 pub(crate) fn latest_main_writes(
     conn: &Connection,
     context_id: ContextId,
 ) -> Result<HashMap<DocId, LatestWrite>, AppError> {
     // Đầu không ghi nội dung (khôi phục không đổi gì) có cùng nội dung với lần ghi nó nối tiếp.
-    // Ưu tiên cùng nội dung để lần ghi của nhánh khác trên cùng phiên bản không chen vào.
+    // Chỉ nhận lần ghi cùng nội dung: lần ghi của nhánh khác trên cùng phiên bản không chen vào,
+    // và khi lượt dọn đã bỏ lần ghi đó thì trả chính đầu, không lùi về chữ cũ hơn.
+    // Không còn lần ghi nào thì chỉ đầu do khôi phục mới tính; bản trắng và bản mới tạo để trống.
     // Không lọc r.context_id: Doc dời từ Thư viện giữ revision ở ngữ cảnh cũ.
     let mut statement = conn.prepare(&format!(
         "SELECT h.doc_id, r.revision_id, r.saved_utc_ms
@@ -39,7 +42,8 @@ pub(crate) fn latest_main_writes(
             WHEN tip.is_content_write = 1 THEN tip.{order}
             ELSE (SELECT COALESCE(
                              MAX(w.{order}) FILTER (WHERE w.content_key = tip.content_key),
-                             MAX(w.{order}))
+                             CASE WHEN COUNT(*) > 0 OR tip.save_kind = 'restore'
+                                  THEN tip.{order} END)
                   FROM doc_revisions w
                   WHERE w.doc_id = tip.doc_id AND w.version_id = tip.version_id
                     AND w.is_content_write = 1 AND w.{order} < tip.{order})

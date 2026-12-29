@@ -1,0 +1,70 @@
+# P-E62 · Lệnh Tauri của Cấp bậc và Cây kỹ năng
+
+- **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
+- **Ảnh hưởng đến** giao diện Quan hệ.
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 7.
+
+- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-E36](P-E36-lenh-tauri-quan-he.md) (cùng tệp adapter), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) ([P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md) đã gộp); **Mở khóa** phần bậc của [P-E38](P-E38-noi-man-quan-he.md)
+
+## Mục lục đọc
+
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E62`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m03_rel/ranks/mod.rs` | dòng 110–300 | 110–300 | 626 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 127–216 | 127–216 | 281 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 171–255 | 171–255 | 314 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/skills/learned.rs` | dòng 200–249 | 200–249 | 126 |
+| 5 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 43–62 | 43–62 | 383 |
+
+## Mục tiêu
+
+Cửa sổ thật tạo hệ «Cảnh giới tu luyện» ba bậc, ghi Hạnh giữ Trúc Cơ từ Chương 5, tạo cây «Kiếm thuật», ghi Hạnh học rồi mất rồi học lại Kiếm khí; tra tại Chương 7 ra đúng bậc và kỹ năng còn thiếu.
+
+## Phạm vi sửa
+
+`src-tauri/src/relation.rs`, `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m03_rel/ranks/`, `skills/`: kiểu Req, Res, một hàm liệt kê cây kỹ năng, `seen` và luật gửi lại ở Hợp đồng (phiếu cho phép); `docs/phat-trien/hop-dong/loi.toml` (mô tả của `input.invalid` thêm `not_learned`, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+
+## Hợp đồng
+
+- Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`. Lệnh **tạo**: gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Lệnh **đặt giá trị**: áp lại cùng giá trị là thành công, xét **trước** `seen`, theo MHT-06; không dựng sổ biên nhận, màn giữ trạng thái đọc được trước khi ghi để Hoàn tác. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
+- Tên lệnh, theo hàm đang có:
+
+| Nhóm | Đọc | Ghi |
+|---|---|---|
+| Hệ bậc | `rel_rank_system_list` | `rel_rank_system_create`, `rel_rank_system_rename`, `rel_rank_system_archive`, `rel_rank_system_restore`, `rel_rank_levels_set` |
+| Lần giữ | `rel_rank_history_get`, `rel_rank_at_get`, `rel_rank_holders_get` | `rel_rank_holding_add`, `rel_rank_holding_update`, `rel_rank_holding_remove` |
+| Cây kỹ năng | `rel_skill_tree_list` (hàm mới: tên, số kỹ năng, đang Lưu trữ), `rel_skill_tree_get`, `rel_skill_at_get` | `rel_skill_tree_create`, `rel_skill_tree_rename`, `rel_skill_tree_archive`, `rel_skill_tree_restore` |
+| Kỹ năng, đã học | — | `rel_skill_save`, `rel_skill_remove`, `rel_skill_prereqs_set`, `rel_skill_record_add`, `rel_skill_record_remove` |
+
+- `rel_rank_levels_set`, `rel_skill_prereqs_set`, `rel_rank_holding_update` ghi đè cả danh sách: nhận `seen`, khác hiện trạng thì `conflict.stale`.
+- Xóa lần giữ, xóa hàng đã học rồi gửi lại: thành công; lõi nay trả `notfound.object`.
+- Đọc bằng đường đọc có giao dịch của [P-A84](P-A84-diem-noi-chung-cua-lenh.md); tên hồ sơ trả kèm ID hiện hành.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05, MHT-06; 20 hệ, 300 kỹ năng, 5.000 lần giữ.
+- **Ngoài miền:** nối hai hệ bậc (`rel_rank_links`).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Nghiệm thu
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mỗi lệnh một ca qua IPC thật; gửi lại; tắt `wiki.stat`; kho chỉ đọc.
+- [ ] Hai màn cùng thêm một bậc: lần sau `conflict.stale`, không mất bậc của lần trước.
+- [ ] Mọi lệnh đọc ở kho chỉ đọc; số câu SQL không tăng theo số lần giữ.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Giao diện; luật mới của lõi.
+
+## Bàn giao
+
+Điền trước khi mở PR.

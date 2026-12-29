@@ -3,43 +3,37 @@
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
 
+  import { placeMessage, type CardPlace } from "./resume";
+
   interface Props {
     story: string;
     // Vắng khi máy này chưa có điểm.
     point: {
-      readonly chapterNo: number;
-      readonly chapterTitle: string;
+      readonly place: CardPlace;
       readonly version: string;
-      readonly isMain: boolean;
-      readonly paragraph: number;
-      readonly savedAt: string;
+      // Giờ lưu của điểm, đã định dạng; vắng khi không tra được.
+      readonly savedAt?: string;
     } | null;
+    busy?: boolean;
     onresume: () => void;
   }
 
-  let { story, point, onresume }: Props = $props();
+  let { story, point, busy = false, onresume }: Props = $props();
+  const place = $derived(point && placeMessage(point.place));
 </script>
 
 <section class="card" aria-label={t("resume.card.kicker")} data-resume-card>
   <div class="text">
     <span class="kicker">{t("resume.card.kicker")}</span>
-    {#if point}
-      <strong>
-        {t("resume.card.place", {
-          story,
-          no: point.chapterNo,
-          chapter: point.chapterTitle,
-          version: t(
-            point.isMain ? "resume.version.main" : "resume.version.draft",
-          ),
-          paragraph: point.paragraph,
-        })}
-      </strong>
+    {#if point && place}
+      <strong>{t(place.key, place.params)}</strong>
       <small>
-        {t("resume.card.detail", {
-          version: point.version,
-          time: point.savedAt,
-        })}
+        {point.savedAt === undefined
+          ? t("resume.card.detail_untimed", { version: point.version })
+          : t("resume.card.detail", {
+              version: point.version,
+              time: point.savedAt,
+            })}
       </small>
     {:else}
       <strong>{t("resume.card.none")}</strong>
@@ -50,6 +44,7 @@
     label={point
       ? t("resume.card.resume")
       : t("resume.card.open_main", { story })}
+    {busy}
     onclick={onresume}
   />
 </section>

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Lưu trữ ([P-E20](P-E20-noi-trang-luu-tru.md)).
 - **Bản sửa của** Không có. Tách từ mô phỏng [#1024](https://github.com/nguyenvanhoang0/Lilikan/pull/1024), câu 1 (TL 29/12). TL sửa theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 2 và 10.  TL sửa tiếp theo mô phỏng [#1049](https://github.com/nguyenvanhoang0/Lilikan/pull/1049); lỗi mất chữ khi Quyển vào Lưu trữ tách sang [P-A82](P-A82-luu-chu-khi-quyen-vao-luu-tru.md). Vòng 2 [#1057](https://github.com/nguyenvanhoang0/Lilikan/pull/1057).
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1057 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1057 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md) đã gộp); **Mở khóa** nút Hoàn tác của Quyển ở trang Lưu trữ (dự kiến)
 
 ## Mục lục đọc
@@ -81,6 +81,7 @@ Khôi phục Quyển 2 cùng ba Chương từ Lưu trữ, bấm Hoàn tác: Quy�
 
 - [x] Mọi ca của Bảng ca đạt; bộ thử Lưu trữ, khôi phục sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1069 đã duyệt Đạt.
 
 ## Không làm
 
@@ -104,3 +105,5 @@ Nút Hoàn tác ở màn (khi phiếu này gộp trước [P-E20](P-E20-noi-tran
 2. Một Chương của lượt vào Lưu trữ riêng rồi được khôi phục riêng, về đúng chỗ: tôi cho hoàn tác Quyển, như mô phỏng vòng 2. Có đúng ý phiếu không?
 
 **Câu hỏi cho chủ dự án:** không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1069 đã gộp vào `main` qua PR ghép #1143. TL trả lời: câu 2 đúng ý phiếu; mô tả `vault_archive` vào PR danh mục kế.

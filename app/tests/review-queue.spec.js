@@ -53,8 +53,8 @@ async function command(page, title, name) {
 const pageOverflow = (page) =>
   page.evaluate(
     () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
+      document.querySelector("[data-scroll-pane]").scrollWidth -
+      document.querySelector("[data-scroll-pane]").clientWidth,
   );
 
 const smallTargets = (root) =>
@@ -669,8 +669,8 @@ for (const viewport of [
     expect(
       await page.evaluate(
         () =>
-          document.documentElement.scrollHeight >
-          document.documentElement.clientHeight,
+          document.querySelector("[data-scroll-pane]").scrollHeight >
+          document.querySelector("[data-scroll-pane]").clientHeight,
       ),
     ).toBe(true);
     await rows(page).first().locator("[data-follow] button").click();

@@ -10,6 +10,7 @@ export const ICONS: Record<GroupCode, string> = {
   chapter: "M12 3 3 8l9 5 9-5-9-5ZM3 13l9 5 9-5",
   doc: DOC,
   chapter_doc: DOC,
+  unknown: DOC,
   doc_version:
     "M6 3v12M18 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 9a9 9 0 0 1-9 9",
   wiki_profile:

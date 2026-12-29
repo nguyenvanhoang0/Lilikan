@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop, scrollPageTo } from "./support/page-scroll.js";
 import { readFile } from "node:fs/promises";
 
 // Tạo và soạn hồ sơ Wiki trên dữ liệu mẫu (phiếu P-B66).
@@ -50,8 +51,8 @@ async function box(locator) {
 const fitsWidth = (page) =>
   page.evaluate(
     () =>
-      document.documentElement.scrollWidth <=
-      document.documentElement.clientWidth,
+      document.querySelector("[data-scroll-pane]").scrollWidth <=
+      document.querySelector("[data-scroll-pane]").clientWidth,
   );
 
 test("creates a profile without a form, asking first when the name is taken", async ({
@@ -143,6 +144,10 @@ test("leaving the name box lists the profile, and a listed name is taken", async
     /^Hạnh/,
     /^Ông Sáu/,
     /^Bến Gió/,
+    /^Làng Hạ/,
+    /^Châu Hải Đông/,
+    /^Cha Hạnh/,
+    /^Mẹ Hạnh/,
     /^Bà Tư/,
     /^ba tu/,
   ]);
@@ -376,7 +381,15 @@ test("splits a written item into its own profile and undoes it in place", async 
   await command(page, `Lệnh của mục ${PROPERTIES}`, "Trích dẫn từ hồ sơ khác…");
   await expect(
     page.getByRole("list", { name: "Hồ sơ trong Truyện" }).getByRole("button"),
-  ).toHaveText([/^Hạnh/, /^Ông Sáu/, /^Bến Gió/]);
+  ).toHaveText([
+    /^Hạnh/,
+    /^Ông Sáu/,
+    /^Bến Gió/,
+    /^Làng Hạ/,
+    /^Châu Hải Đông/,
+    /^Cha Hạnh/,
+    /^Mẹ Hạnh/,
+  ]);
 });
 
 test("a split profile keeps the text and says where it is quoted", async ({
@@ -659,11 +672,15 @@ test("Enter while composing neither names the page nor picks a profile", async (
   // Giữa vần thì danh sách đứng yên, chốt vần mới lọc.
   await search.dispatchEvent("compositionstart");
   await search.fill("Ông");
-  await expect(dialog(page).getByRole("listitem")).toHaveCount(3);
+  await expect(dialog(page).getByRole("listitem")).toHaveCount(7);
   await search.dispatchEvent("keydown", { key: "Enter", isComposing: true });
   await expect(dialog(page)).toBeVisible();
   await search.dispatchEvent("compositionend");
-  await expect(dialog(page).getByRole("listitem")).toHaveCount(1);
+  // Ô tìm bỏ dấu nên «Ông» khớp cả «Đông».
+  await expect(dialog(page).getByRole("listitem")).toHaveText([
+    /^Ông Sáu/,
+    /^Châu Hải Đông/,
+  ]);
   await search.press("Enter");
   await expect(dialog(page)).toBeHidden();
   await expect(card(page, PROPERTIES)).toContainText("Trích dẫn · Ông Sáu");
@@ -776,7 +793,7 @@ test.describe("geometry", () => {
     }
     // Dòng đang gõ nằm sau thanh thì gõ một chữ là hiện ra.
     await page.keyboard.press("Control+Home");
-    await page.evaluate(() => scrollBy(0, 140));
+    await scrollPageTo(page, (await pageTop(page)) + 140);
     await page.keyboard.type("a");
     await expect
       .poll(async () => (await caretTop()) - (await barBottom()))

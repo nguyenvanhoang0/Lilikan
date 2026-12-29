@@ -357,9 +357,11 @@ test("returns to the selected Library tab and the same row", async ({
 }) => {
   await page.goto("/#/library");
   await page.getByRole("tab", { name: "Wiki", exact: true }).click();
-  const row = rows(page).filter({ hasText: "Hạnh" });
+  const row = rows(page).filter({ hasText: /^\s*Hạnh/ });
   await row.click();
-  await expect(page.getByRole("heading", { name: "Hạnh" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Hạnh", exact: true }),
+  ).toBeVisible();
   await button(page, "Quay lại").click();
   await expect(
     page.getByRole("tab", { name: "Wiki", exact: true }),

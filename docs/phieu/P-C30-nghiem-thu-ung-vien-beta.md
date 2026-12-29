@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** phát hành.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5 (TL 29/12).
 
 - **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C29](P-C29-dong-goi-cai-dat-windows.md), [P-C28](P-C28-bo-do-kho-lon.md), [P-E25](P-E25-noi-cot-phien-ban.md), [P-E26](P-E26-noi-viet-tiep.md), [P-E28](P-E28-noi-man-nhap-goi.md), [P-E20](P-E20-noi-trang-luu-tru.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md); **Mở khóa** —
+- **Cần có trước** [P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md), [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md), [P-A92](P-A92-tu-sao-luu-ca-thu-vien.md), [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md), [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), [P-E69](P-E69-nut-xuat-goi-mot-truyen.md), [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md), [P-B54](P-B54-vong-doi-worker-tim-kiem.md), [P-C36](P-C36-mo-kho-lon-nhanh.md), [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md), [P-A87](P-A87-goi-co-y-tuong-gan-vao-canh.md), [P-C29](P-C29-dong-goi-cai-dat-windows.md), [P-E25](P-E25-noi-cot-phien-ban.md), [P-E28](P-E28-noi-man-nhap-goi.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md) ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1153); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -45,6 +45,8 @@ Có một danh sách ca đi từ cài app tới viết, đóng, mở lại, sao 
 
 ## Nghiệm thu
 
+- [ ] Viết ba ngày không bấm sao lưu, rồi dựng lại cả Thư viện ở máy khác từ thư mục kho ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md), [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md)). Rút ổ chứa kho: vẫn mở và viết được ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md)).
+- [ ] Đổi máy: chép thư mục kho có bản sao lưu sang máy sạch, mở và phục hồi đủ truyện ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md)).
 - [ ] Mọi ca tự động chạy trên bản đóng gói, không phải bản dev.
 - [ ] Không còn lỗi mất hoặc hỏng dữ liệu nào mở.
 - [ ] **Người kiểm:** đi hết danh sách trên Windows.

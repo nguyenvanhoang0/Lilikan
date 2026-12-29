@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { scrollPageTo } from "./support/page-scroll.js";
 import Ajv2020 from "ajv/dist/2020.js";
 import { readFile } from "node:fs/promises";
 
@@ -1585,15 +1586,13 @@ for (const width of [760, 1200]) {
         alignment: getComputedStyle(separator, "::after").textAlign,
         beforeGap: line.top - before.getBoundingClientRect().bottom,
         afterGap: after.getBoundingClientRect().top - line.bottom,
-        expectedGap: parseFloat(
-          getComputedStyle(separator).getPropertyValue("--space-6"),
-        ),
       };
     });
     expect(geometry.centerOffset).toBeCloseTo(0);
     expect(geometry.alignment).toBe("center");
-    expect(geometry.beforeGap).toBeCloseTo(geometry.expectedGap);
-    expect(geometry.afterGap).toBeCloseTo(geometry.expectedGap);
+    // 14 px mỗi phía theo T1 (phiếu P-E17).
+    expect(geometry.beforeGap).toBeCloseTo(14);
+    expect(geometry.afterGap).toBeCloseTo(14);
   });
 }
 
@@ -1967,7 +1966,8 @@ async function select(page, from, to = from) {
   );
   await expect(writing(page)).toBeFocused();
 }
-const saved = (page) => page.getByText("Đã lưu", { exact: true });
+const saved = (page) =>
+  page.locator("[data-status-save]").filter({ hasText: /đã lưu/i });
 const GOAL = docOf(
   block("a", "Ông Sáu ra bến."),
   block("b", "Gặp ông Sáu. Ông Sáu cười."),
@@ -2114,7 +2114,10 @@ test("P-B74 case 12 a read-only chapter can be searched but offers no replacing"
   });
   await page.reload();
   await expect(page.getByText("chỉ để đọc")).toBeVisible();
+  // Tìm và thay là lệnh ghi nên không mở ở khung chỉ xem (P-B96); Tìm vẫn mở.
   await page.keyboard.press("Control+h");
+  await expect(bar(page)).toHaveCount(0);
+  await page.keyboard.press("Control+f");
   await findInput(page).fill("ông sáu");
   await expect(findCount(page)).toHaveText("1 / 4 kết quả trong Cầu Bến Gió");
   await expect(replaceInput(page)).toHaveCount(0);
@@ -2135,11 +2138,15 @@ test("P-B74 case 14 autosave keeps the confirmation open and the replacement is 
   await replaceInput(page).fill("ông Bảy");
   await select(page, 1);
   await page.keyboard.insertText("A ");
-  await expect(page.getByText("Đang chờ lưu")).toBeVisible();
+  await expect(
+    page.locator("[data-status-save]").filter({ hasText: "Đang sửa" }),
+  ).toBeVisible();
   await barButton(page, "Thay tất cả…").click();
   const dialog = page.getByRole("dialog", { name: "Thay tất cả?" });
   await expect(dialog).toBeVisible();
-  await expect(page.getByText("Đã lưu", { exact: true })).toBeAttached();
+  await expect(
+    page.locator("[data-status-save]").filter({ hasText: /đã lưu/i }),
+  ).toBeAttached();
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Thay tất cả" }).click();
   const expected = docOf(
@@ -2148,7 +2155,9 @@ test("P-B74 case 14 autosave keeps the confirmation open and the replacement is 
     block("c", "ông Bảy về."),
   );
   expect(await writingContent(page)).toEqual(expected);
-  await expect(page.getByText("Đang chờ lưu")).toBeVisible();
+  await expect(
+    page.locator("[data-status-save]").filter({ hasText: "Đang sửa" }),
+  ).toBeVisible();
   await expect(saved(page)).toBeVisible();
   // Mở lại khi thanh còn đang tô: kho không được giữ dấu vết nào.
   await page.reload();
@@ -2910,7 +2919,7 @@ for (const width of [760, 1100, 1440]) {
       block(`p${index}`, "Gió chướng về."),
     );
     await openChapter(page, docOf(...lines));
-    await page.evaluate(() => globalThis.scrollTo(0, 0));
+    await scrollPageTo(page, 0);
     const boxes = await formatBar(page)
       .locator("button:visible")
       .evaluateAll((nodes) =>
@@ -3089,3 +3098,190 @@ for (const theme of ["sys", "giay_am", "nga", "dong_co", "dark"]) {
       expect(ratio, selector).toBeGreaterThanOrEqual(4.5);
   });
 }
+
+// Phiếu P-E17: hình của đoạn thường và dấu phân cảnh trên màn Soạn thảo thật (sổ nợ hình, dòng 35 và 36).
+const WITH_BREAK = docOf(
+  block("a", "Gió bấc về."),
+  block("b", "Nghe tiếng tre."),
+  { type: "sceneBreak" },
+  block("c", "Đêm xuống."),
+);
+
+test("P-E17 paragraphs indent 1.4em and sit 8 px apart, headings stay flush", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  const paragraphs = writing(page).locator("p");
+  const first = await paragraphs.first().evaluate((node) => {
+    const style = getComputedStyle(node);
+    const range = document.createRange();
+    range.setStart(node.firstChild, 0);
+    range.setEnd(node.firstChild, 1);
+    return {
+      indent: parseFloat(style.textIndent) / parseFloat(style.fontSize),
+      shift:
+        range.getBoundingClientRect().left - node.getBoundingClientRect().left,
+      size: parseFloat(style.fontSize),
+    };
+  });
+  expect(first.indent).toBeCloseTo(1.4, 2);
+  expect(first.shift).toBeCloseTo(1.4 * first.size, 0);
+  const [a, b] = await paragraphs.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().toJSON()),
+  );
+  expect(b.top - a.bottom).toBeCloseTo(8, 1);
+
+  await setStyle(page, "Tiêu đề 1");
+  await expect(writing(page).locator("h2")).toHaveCSS("text-indent", "0px");
+});
+
+test("P-E17 the scene break sits 14 px from the text with three spread, centred marks", async ({
+  page,
+}) => {
+  await openChapter(page, WITH_BREAK);
+  const rule = writing(page).locator("hr");
+  const measured = await rule.evaluate((node) => {
+    const mark = getComputedStyle(node, "::after");
+    const box = node.getBoundingClientRect();
+    return {
+      content: mark.content,
+      tracking: parseFloat(mark.letterSpacing) / parseFloat(mark.fontSize),
+      lead: parseFloat(mark.marginInlineStart) / parseFloat(mark.fontSize),
+      align: getComputedStyle(node).textAlign,
+      above:
+        box.top - node.previousElementSibling.getBoundingClientRect().bottom,
+      below: node.nextElementSibling.getBoundingClientRect().top - box.bottom,
+    };
+  });
+  expect(measured.content).toBe('"✦✦✦"');
+  expect(measured.tracking).toBeCloseTo(0.6, 2);
+  // Phần giãn thừa sau dấu cuối được bù ở đầu, nên ba dấu vẫn ở giữa.
+  expect(measured.lead).toBeCloseTo(measured.tracking, 2);
+  expect(measured.align).toBe("center");
+  expect(measured.above).toBeCloseTo(14, 1);
+  expect(measured.below).toBeCloseTo(14, 1);
+});
+
+// Hồi quy, xanh trên mã cũ: thụt đầu dòng chỉ là kiểu hiện, không đổi chữ, con trỏ, vùng chọn hay bản chép.
+test("P-E17 typing at an indented start, selecting across paragraphs and copying stay exact", async ({
+  page,
+}) => {
+  await openChapter(page, THREE);
+  await select(page, 1);
+  const client = await page.context().newCDPSession(page);
+  // Telex rồi VNI, ngay tại đầu đoạn thụt.
+  await compose(client, ["d", "dd", "đ", "đê", "đêm"], "đêm");
+  await page.keyboard.insertText(" ");
+  await compose(client, ["n", "nu", "nuo", "nươ", "nước"], "nước");
+  await page.keyboard.insertText(" ");
+  const caret = await writing(page).evaluate((dom) => {
+    const { view, state } = dom.editor;
+    const range = document.createRange();
+    const text = dom.querySelector("p").firstChild;
+    range.setStart(text, 9);
+    range.setEnd(text, 10);
+    return {
+      head: state.selection.head,
+      gap: Math.abs(
+        view.coordsAtPos(state.selection.head).left -
+          range.getBoundingClientRect().left,
+      ),
+      text: dom.querySelector("p").textContent,
+    };
+  });
+  expect(caret.text).toBe("đêm nước Gió bấc về.");
+  expect(caret.head).toBe(10);
+  expect(caret.gap).toBeLessThan(1);
+
+  await select(page, 10, 29);
+  const copied = await writing(page).evaluate((dom) => {
+    const transfer = new DataTransfer();
+    dom.dispatchEvent(
+      new ClipboardEvent("copy", {
+        clipboardData: transfer,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    return {
+      plain: transfer.getData("text/plain"),
+      html: transfer.getData("text/html"),
+    };
+  });
+  expect(copied.plain).toMatch(/^Gió bấc về\.\n+Nghe t/);
+  expect(copied.html).not.toMatch(/style=|text-indent|&nbsp;/);
+});
+
+const ONE_WORD = docOf(block("a", "Ông Sáu ra bến."));
+
+async function openReplace(page, content, query, text) {
+  await openChapter(page, content);
+  await page.keyboard.press("Control+h");
+  await findInput(page).fill(query);
+  await replaceInput(page).fill(text);
+}
+
+for (const redo of ["Control+y", "Control+Shift+z"])
+  test(`P-E56 case 4 ${redo} on the replace button redoes the replacement`, async ({
+    page,
+  }) => {
+    await openReplace(page, GOAL, "ông sáu", "ông Bảy");
+    await barButton(page, "Thay").click();
+    const replaced = await writingContent(page);
+    await page.keyboard.press("Control+z");
+    expect(await writingContent(page)).toEqual(GOAL);
+    await expect(barButton(page, "Thay")).toBeFocused();
+    await page.keyboard.press(redo);
+    expect(await writingContent(page)).toEqual(replaced);
+
+    // Trong ô chữ thì phím làm lại là của ô.
+    await page.keyboard.press("Control+z");
+    await replaceInput(page).focus();
+    await page.keyboard.press(redo);
+    expect(await writingContent(page)).toEqual(GOAL);
+  });
+
+test("P-E56 case 5 replacing is off without a match", async ({ page }) => {
+  await openReplace(page, ONE_WORD, "Bà Tư", "Bà Năm");
+  await expect(findCount(page)).toHaveText(/^Không/);
+  await expect(barButton(page, "Thay")).toBeDisabled();
+  await expect(barButton(page, "Thay tất cả…")).toBeDisabled();
+  await findInput(page).fill("Sáu");
+  await expect(barButton(page, "Thay")).toBeEnabled();
+  await expect(barButton(page, "Thay tất cả…")).toBeEnabled();
+});
+
+test("P-E56 case 5 undo and redo still work after replacing the last match", async ({
+  page,
+}) => {
+  await openReplace(page, ONE_WORD, "Sáu", "Bảy");
+  await barButton(page, "Thay").focus();
+  await page.keyboard.press("Enter");
+  expect(await writingText(page)).toBe("Ông Bảy ra bến.");
+  await expect(barButton(page, "Thay")).toBeDisabled();
+  await expect(writing(page)).toBeFocused();
+  await page.keyboard.press("Control+z");
+  expect(await writingText(page)).toBe("Ông Sáu ra bến.");
+  await page.keyboard.press("Control+y");
+  expect(await writingText(page)).toBe("Ông Bảy ra bến.");
+});
+
+test("P-E56 case 6 selecting a one-paragraph chapter seeds the query", async ({
+  page,
+}) => {
+  await openChapter(page, ONE_WORD);
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+f");
+  await expect(findInput(page)).toHaveValue("Ông Sáu ra bến.");
+  await expect(findCount(page)).toHaveText(/^1 \/ 1 /);
+});
+
+// Hồi quy, xanh trên mã cũ: nhiều đoạn thì ô tìm trống.
+test("P-E56 case 6 selecting several paragraphs leaves the query empty", async ({
+  page,
+}) => {
+  await openChapter(page, GOAL);
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Control+f");
+  await expect(findInput(page)).toHaveValue("");
+});

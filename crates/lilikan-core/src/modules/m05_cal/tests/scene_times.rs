@@ -10,6 +10,9 @@ use crate::{
 };
 use rusqlite::trace::TraceEventCodes;
 use std::cell::{Cell, RefCell};
+mod removal;
+
+mod contract;
 
 /// Mỗi phần tử là một đơn vị kể: cảnh có bản văn, cảnh dự kiến, hoặc Chương chưa chia cảnh.
 #[derive(Clone, Copy)]

@@ -11,6 +11,7 @@ import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
 import { PARAMS } from "../../types/gen/params";
 import {
   jobActive,
+  readsAgain,
   type ExportRequest,
   type ExportResult,
   type TransferJob,
@@ -80,9 +81,14 @@ export class ExportSession {
     void this.#send(request, t("studio.export.job_title", { title: name }));
   }
 
-  // Nút của thẻ lỗi: chưa có trả lời thì gửi lại đúng lượt đó, việc đã kết thúc thì là lượt mới.
+  // Nút của thẻ lỗi: việc còn chạy thì chỉ hỏi lại tiến độ, chưa có trả lời thì gửi lại đúng lượt đó, việc đã kết
+  // thúc thì là lượt mới.
   retry(): void {
     const { job } = this.#live();
+    if (job?.checkError) {
+      this.#checkAgain();
+      return;
+    }
     if (jobActive(job)) return;
     if (this.#run === null) {
       this.dismiss();
@@ -99,14 +105,21 @@ export class ExportSession {
     const run = this.#run;
     if (run === null || run.cancelling) return;
     run.cancelling = true;
+    this.#patchJob({ cancelError: null });
     // Lõi chưa nhận việc thì chưa có gì để hủy; `#send` hủy ngay khi có mã việc.
     if (run.jobId === null) return;
     try {
       await this.#app.vaultJobCancel({ job_id: run.jobId, op_id: newOpId() });
-    } catch {
+    } catch (reason) {
+      if (this.#stale(run)) return;
       // Việc còn chạy và thẻ còn theo dõi nó, nên tác giả bấm Hủy lại được.
       run.cancelling = false;
+      if (jobActive(this.#live().job))
+        this.#patchJob({ cancelError: asAppError(reason) });
+      return;
     }
+    // Đang thôi hỏi tiến độ thì phải hỏi tiếp mới biết việc đã dừng.
+    if (!this.#stale(run)) this.#checkAgain();
   }
 
   async pickDirectory(): Promise<void> {
@@ -174,6 +187,19 @@ export class ExportSession {
     this.#notify();
   }
 
+  #patchJob(changes: Partial<TransferJob>): void {
+    const { job } = this.#live();
+    if (job !== null) this.#update({ job: { ...job, ...changes } });
+  }
+
+  // Hỏi tiếp tiến độ của đúng việc cũ, khi lượt hỏi trước đã dừng vì lỗi.
+  #checkAgain(): void {
+    const run = this.#run;
+    if (!run?.jobId || !this.#live().job?.checkError) return;
+    this.#patchJob({ checkError: null });
+    void this.#follow(run, run.jobId);
+  }
+
   #resend(changes: Partial<VaultExportReq>): void {
     const { job } = this.#live();
     if (this.#run === null || job === null || jobActive(job)) return;
@@ -220,14 +246,36 @@ export class ExportSession {
     }
   }
 
-  // Hỏi tiến độ theo `[goi] chu_ky_hoi_tien_do` tới khi việc kết thúc, kể cả khi màn đã đóng.
+  // Hỏi tiến độ theo `[goi] chu_ky_hoi_tien_do` tới khi việc kết thúc, kể cả khi màn đã đóng. Lượt hỏi lỗi không
+  // nói gì về việc: bận thì hỏi lại, còn lại thì dừng hỏi và để tác giả bấm «Kiểm tra lại».
   async #follow(run: Run, jobId: string): Promise<void> {
+    let busyReads = 0;
     while (!this.#stale(run)) {
-      const status = await this.#app.vaultJobStatus({ job_id: jobId });
+      let status: VaultJobStatusRes;
+      try {
+        status = await this.#app.vaultJobStatus({ job_id: jobId });
+        busyReads = 0;
+      } catch (reason) {
+        if (this.#stale(run)) return;
+        const checkError = asAppError(reason);
+        busyReads += 1;
+        if (!readsAgain(checkError, busyReads)) {
+          this.#patchJob({ checkError });
+          return;
+        }
+        await this.#pause();
+        continue;
+      }
       const { job } = this.#live();
       if (this.#stale(run) || job === null) return;
       const { phase, item_count, error } = status;
-      this.#update({ job: { ...job, phase, item_count, error } });
+      const active = phase === "queued" || phase === "running";
+      this.#patchJob({
+        phase,
+        item_count,
+        error,
+        cancelError: active ? job.cancelError : null,
+      });
       if (phase === "done")
         this.#update({
           result: {
@@ -237,11 +285,15 @@ export class ExportSession {
             truncated: false,
           },
         });
-      if (phase !== "queued" && phase !== "running") return;
-      await new Promise((resolve) =>
-        setTimeout(resolve, PARAMS.goi.chu_ky_hoi_tien_do),
-      );
+      if (!active) return;
+      await this.#pause();
     }
+  }
+
+  #pause(): Promise<void> {
+    return new Promise((resolve) =>
+      setTimeout(resolve, PARAMS.goi.chu_ky_hoi_tien_do),
+    );
   }
 }
 

@@ -689,15 +689,16 @@ test("P-D07 uses registered catalog codes, valid timestamps and reused SQLite ID
   }
 });
 
-test("P-D07 provides five M3 relations with only used types and one archived", () => {
+test("P-D07 provides M3 relations with only used types and one archived", () => {
   const hanh = profileByTitle("Hạnh").profile_id;
   const ongSau = profileByTitle("Ông Sáu").profile_id;
   const benGio = profileByTitle("Bến Gió").profile_id;
   const objects = new Map(workspace.objects.map((row) => [row.object_id, row]));
   const types = new Map(workspace.rel_types.map((row) => [row.type_id, row]));
 
-  assert.equal(workspace.rel_relations.length, 5);
-  assert.equal(workspace.rel_spans.length, 5);
+  // Năm quan hệ của P-D07, thêm hai «nằm trong» và bốn quan hệ gia đình của P-D08 (chỉ hôn nhân có khoảng).
+  assert.equal(workspace.rel_relations.length, 11);
+  assert.equal(workspace.rel_spans.length, 6);
   const usedTypes = new Set(workspace.rel_relations.map((row) => row.type_id));
   assert.deepEqual(new Set(types.keys()), usedTypes);
 
@@ -707,7 +708,7 @@ test("P-D07 provides five M3 relations with only used types and one archived", (
   const active = workspace.rel_relations.filter(
     (row) => objects.get(row.relation_id).lifecycle === "active",
   );
-  assert.equal(active.length, 4);
+  assert.equal(active.length, 10);
   assert.equal(archived.length, 1);
   assert.equal(workspace.archive_ops.length, 1);
   assert.equal(workspace.archive_op_items.length, 1);

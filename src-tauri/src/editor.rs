@@ -6,7 +6,9 @@ use lilikan_core::{
     foundation::{
         n1_vault::backup::Backup,
         n3_editor::{
-            self, DocTarget, EdDocCreateReq, EdDocCreateRes, EdDocOpenReq, EdDocOpenRes,
+            self, DocTarget, EdCheckDismissalAddReq, EdCheckDismissalAddRes,
+            EdCheckDismissalListReq, EdCheckDismissalListRes, EdCheckDismissalRemoveReq,
+            EdCheckDismissalRemoveRes, EdDocCreateReq, EdDocCreateRes, EdDocOpenReq, EdDocOpenRes,
             EdDocRenameReq, EdDocRenameRes, EdResumeGetReq, EdResumeGetRes, EdResumeSetReq,
             EdResumeSetRes, SaveKind,
         },
@@ -284,4 +286,31 @@ pub(crate) fn ed_resume_set(
     req: EdResumeSetReq,
 ) -> Result<EdResumeSetRes, AppError> {
     state.session()?.editor.ed_resume_set(req)
+}
+
+/// Đọc điều đã bỏ qua ở cột Kiểm tra của Doc đang xem và của cả Truyện.
+#[tauri::command]
+pub(crate) fn ed_check_dismissal_list(
+    state: State<'_, AppState>,
+    req: EdCheckDismissalListReq,
+) -> Result<EdCheckDismissalListRes, AppError> {
+    state.session()?.editor.ed_check_dismissal_list(req)
+}
+
+/// Bỏ qua một điều ở cột Kiểm tra.
+#[tauri::command]
+pub(crate) fn ed_check_dismissal_add(
+    state: State<'_, AppState>,
+    req: EdCheckDismissalAddReq,
+) -> Result<EdCheckDismissalAddRes, AppError> {
+    state.session()?.editor.ed_check_dismissal_add(req)
+}
+
+/// Gỡ một điều đã bỏ qua để Kiểm tra báo lại.
+#[tauri::command]
+pub(crate) fn ed_check_dismissal_remove(
+    state: State<'_, AppState>,
+    req: EdCheckDismissalRemoveReq,
+) -> Result<EdCheckDismissalRemoveRes, AppError> {
+    state.session()?.editor.ed_check_dismissal_remove(req)
 }

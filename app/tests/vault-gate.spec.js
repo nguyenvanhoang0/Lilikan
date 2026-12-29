@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { pageTop, pageWidth } from "./support/page-scroll.js";
 
 const recent = "D:\\Viết\\Kho gần nhất";
 const attempted = "E:\\Đĩa viết\\Kho vừa chọn";
@@ -359,7 +360,8 @@ for (const result of [error("vault.not_found", false), opened(false)]) {
       await expect(
         page.getByRole("heading", { name: "Thư viện", exact: true }),
       ).toBeVisible();
-      expect(await page.evaluate(() => window.resumeReads)).toBe(1);
+      // Một lượt lúc khởi động, một lượt của thẻ Viết tiếp ở Thư viện (P-E26).
+      await expect.poll(() => page.evaluate(() => window.resumeReads)).toBe(2);
     }
   });
 }
@@ -404,9 +406,7 @@ for (const [name, result] of [
       expect(buttons.x).toBe(mark.x);
       expect(buttons.y).toBeGreaterThan(mark.y + mark.height);
       expect(buttons.x + buttons.width).toBeLessThanOrEqual(width - 32);
-      expect(
-        await page.locator("body").evaluate((body) => body.scrollWidth),
-      ).toBe(width);
+      expect(await pageWidth(page)).toBe(width);
       const path = info.outputPath(`vault-${name}-${width}.png`);
       await page.screenshot({ path });
       await info.attach(`${name}-${width}`, { path, contentType: "image/png" });
@@ -432,15 +432,13 @@ test("B22 a long Vietnamese directory wraps in the narrow 4b screen", async ({
   const path = page.getByText(longPath, { exact: true });
   await expect(path).toBeVisible();
   await expect(button(page, "Thử lại")).toBeFocused();
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(await pageTop(page)).toBeGreaterThan(0);
   for (const label of ["Cài đặt", "Trợ giúp"]) {
     await expect(button(page, label)).toBeInViewport({ ratio: 1 });
   }
   const rect = await path.boundingBox();
   expect(rect.x + rect.width).toBeLessThanOrEqual(360 - 32);
-  expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(
-    360,
-  );
+  expect(await pageWidth(page)).toBe(360);
 });
 
 for (const [label, first] of [
@@ -589,7 +587,9 @@ test("B36 4c owns the open attempt while the picker is pending", async ({
   expect(requests).toHaveLength(2);
   expect(requests[1].vault_folder).toBe(other);
   expect(requests[1].op_id).not.toBe(requests[0].op_id);
-  expect(await page.evaluate(() => window.resumeReads)).toBe(0);
+  // Chỉ thẻ Viết tiếp đọc điểm (P-E26): đổi kho thì ở lại Thư viện, không tự vào Soạn thảo.
+  await expect.poll(() => page.evaluate(() => window.resumeReads)).toBe(1);
+  await expect(libraryHeading(page)).toBeVisible();
 });
 
 for (const [result, heading] of [
@@ -720,9 +720,7 @@ for (const [name, result, primary] of [
       }
       expect(footer.x).toBe(row.x);
       expect(footer.y - row.y - row.height).toBe(18);
-      expect(
-        await page.locator("body").evaluate((body) => body.scrollWidth),
-      ).toBe(width);
+      expect(await pageWidth(page)).toBe(width);
       const path = info.outputPath(`vault-missing-${name}-${width}.png`);
       await page.screenshot({ path });
       await info.attach(`${name}-${width}`, { path, contentType: "image/png" });
@@ -747,9 +745,7 @@ test("B36 4c keeps both navigation controls visible with a long path at 360×600
   await expect(button(page, "Trợ giúp")).toBeInViewport({ ratio: 1 });
   const rect = await path.boundingBox();
   expect(rect.x + rect.width).toBeLessThanOrEqual(360 - 32);
-  expect(await page.locator("body").evaluate((body) => body.scrollWidth)).toBe(
-    360,
-  );
+  expect(await pageWidth(page)).toBe(360);
 });
 
 const PE14_VAULT_THEMES = [

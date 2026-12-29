@@ -12,7 +12,12 @@
     statementText,
     turnText,
   } from "./labels";
-  import type { Board, Column, PropositionView } from "./propositions";
+  import {
+    isCounted,
+    type Board,
+    type Column,
+    type PropositionView,
+  } from "./propositions";
 
   interface Props {
     board: Board;
@@ -40,7 +45,7 @@
 
   const id = $props.id();
   const turns = $derived(columns.filter(({ turn }) => turn !== null));
-  const on = $derived(turns.filter(({ turn }) => !turn?.hidden).length);
+  const on = $derived(turns.filter(isCounted).length);
   // Chỉ đọc thì dải báo ở đầu trang đã nói lý do.
   const fixed = $derived(
     writable &&
@@ -69,7 +74,7 @@
         {@const locked = !proposition.switchable.includes(turn.turn_id)}
         <li
           data-turn={turn.turn_id}
-          class:off={turn.hidden}
+          class:off={!isCounted(column)}
           class:current={column.key === currentKey}
         >
           <span
@@ -100,10 +105,8 @@
               <span class="implies">{implicationText(board, turn)}</span>
             {/if}
             <ul>
-              {#if turn.hidden}
-                <li>{t("propositions.board.off")}</li>
-              {:else if !column.step}
-                <li>{t("propositions.board.pending")}</li>
+              {#if column.state !== "ready"}
+                <li>{t(`propositions.board.${column.state}`)}</li>
               {/if}
               {#each reactionTexts(board, turn) as text, at (at)}
                 <li>{text}</li>

@@ -505,7 +505,7 @@ test("group column, one-line descriptions, no sideways scroll, 24 px targets", a
       await group(page, name).click();
       const problems = await page.evaluate(() => {
         const found = [];
-        const root = document.scrollingElement;
+        const root = document.querySelector("[data-scroll-pane]");
         if (root.scrollWidth > root.clientWidth) found.push("page scrolls");
         for (const text of document.querySelectorAll("[data-description]")) {
           const lines =

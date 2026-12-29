@@ -121,7 +121,8 @@
     <MovePreview
       {plan}
       kinds={seen.kinds}
-      marksRead={seen.marks_read}
+      progressRead={seen.progress_read}
+      readerMarksRead={seen.reader_marks_read}
       {destination}
     />
   {/snippet}

@@ -1,23 +1,32 @@
-# P-E36 · Lệnh Tauri của Quan hệ, cây gia đình, nơi chốn và cấp bậc
+# P-E36 · Lệnh Tauri của Quan hệ, cây gia đình và nơi chốn
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Quan hệ.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 8, 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Mã lý do `not_learned` nhận từ PR #1071 (TL 29/12).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 8, 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Mã lý do `not_learned` nhận từ PR #1071 (TL 29/12). TL sửa theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171) 29/12. TL sửa theo mô phỏng [#1191](https://github.com/nguyenvanhoang0/Lilikan/pull/1191) 29/12.
 
-- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M52](P-M52-go-quan-he-va-loai-quan-he.md), [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md), [P-M54](P-M54-thang-cap-bac.md) đã gộp); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
+- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1191 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md) ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M52](P-M52-go-quan-he-va-loai-quan-he.md), [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md), [P-M54](P-M54-thang-cap-bac.md) đã gộp); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E36`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**14 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E36`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–90 | 1–90 | 211 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 120–319 | 120–319 | 674 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 55–110 | 55–110 | 234 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/ranks/mod.rs` | dòng 110–300 | 110–300 | 626 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 89–111 | 89–111 | 786 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 55–110 | 55–110 | 234 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/mod.rs` | dòng 17–104 | 17–104 | 312 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 16–56 | 16–56 | 143 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 249–285 | 249–285 | 161 |
+| 6 | `crates/lilikan-core/src/modules/m03_rel/direct/removal.rs` | dòng 38–101 | 38–101 | 227 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/reader.rs` | dòng 84–132 | 84–132 | 157 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 278–385 | 278–385 | 367 |
+| 9 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 176–258 | 176–258 | 263 |
+| 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 19–319 | 19–319 | 998 |
+| 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–37 | 34–37 | 90 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 42–58 | 42–58 | 45 |
+| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 340–350 | 340–350 | 26 |
+| 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 102–114 | 102–114 | 39 |
 
 ## Mục tiêu
 
@@ -25,18 +34,23 @@ Cửa sổ thật gọi lệnh thêm «Lão Lục là sư phụ của Hạnh», 
 
 ## Phạm vi sửa
 
-`src-tauri/src/relation.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m03_rel/`: kiểu Req, Res; `list_relations`, `relations_of` đọc theo lô; `seen` cho `edit_relation`, `replace_spans`; hàm liệt kê quan hệ, loại đã gỡ (phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
+`src-tauri/src/relation.rs` (mới), `main.rs`, bộ thử adapter; `crates/lilikan-core/src/modules/m03_rel/`: kiểu Req, Res; `list_relations`, `relations_of` đọc theo lô; `seen` cho `edit_relation`, `replace_spans`; hàm liệt kê quan hệ, loại đã gỡ; `op_id` cho `create_relation_type`; `replay` ở `direct/removal.rs` (phiếu cho phép); `docs/phat-trien/hop-dong/loi.toml` (một câu mô tả); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test`.
 
 ## Hợp đồng
 
-- Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`, gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
-- Loại quan hệ: `rel_type_list`, `rel_type_create`, `rel_type_removal_preview`, `rel_type_remove`, `rel_type_restore`.
+- Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): hàm lệnh ở lõi mở giao dịch (`read_transaction` là `pub(crate)`, có sẵn), adapter đổi kiểu và gọi; không SQL, không nghiệp vụ. Mutation có `op_id`. Lệnh **tạo**: gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Lệnh **đặt giá trị**: áp lại cùng giá trị là thành công, xét **trước** `seen`, theo MHT-06; không dựng sổ biên nhận, màn giữ trạng thái đọc được trước khi ghi để Hoàn tác. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`.
+- **Truyện mới chưa có loại nào:** loại mẫu chỉ được gieo khi tạo quan hệ, mà tạo quan hệ lại đòi ID loại. Thêm lệnh ghi `rel_type_seed` gọi `seed_types` sẵn có, gọi lại không gieo thêm; màn gọi khi mở hộp thêm quan hệ. `rel_type_list` không tự gieo, để đọc được ở kho chỉ đọc.
+- Loại quan hệ: `rel_type_seed`, `rel_type_list`, `rel_type_create`, `rel_type_removal_preview`, `rel_type_remove`, `rel_type_restore`.
 - Quan hệ: `rel_list`, `rel_create`, `rel_update`, `rel_spans_set`, `rel_removal_preview`, `rel_remove`, `rel_restore`, `rel_removed_list` (theo hồ sơ).
-- `rel_type_list` trả được cả loại đã bỏ khi hỏi.
-- `rel_update`, `rel_spans_set` nhận `seen`; khác hiện trạng thì `conflict.stale`.
+- `rel_type_list` trả tên, tên nghịch, có hướng, nửa cạnh, họ, biến thể, loại hồ sơ hai đầu, có phải loại mẫu; trả được cả loại đã bỏ khi hỏi. `rel_type_create`: ID loại là `op_id`, như `create_relation`.
+- `rel_create` có `existing` ở `Res`: cặp không hướng đã có thì lõi trả quan hệ cũ mà không ghi ghi chú, khoảng vừa gửi; màn mở quan hệ đó để sửa.
+- `rel_remove` gửi lại với tập thái độ khác: so tập đã ghi, khác thì `conflict.state` (nay `replay` ở `removal.rs` vẫn báo thành công). So tập ở `remove_relation`; `remove_type` cũng gọi `replay` thì giữ hành vi. `rel_removed_list` chỉ gồm quan hệ là **gốc** của lượt gỡ, kèm số thái độ đi cùng, cờ loại đã bỏ và cờ đầu kia đang Lưu trữ; **không gồm cạnh do gộp hồ sơ cất đi**, nhận ra bằng nhật ký gộp (đúng cả với kho cũ); quan hệ đi theo loại đã bỏ thì xem ở loại đó.
+- Tắt Quan hệ: lệnh đọc quan hệ và loại vẫn đọc; `contract.provider_off` chỉ khi Wiki tắt. Không đổi `relations_of`: hợp đồng đọc vẫn báo `contract.provider_off` khi tắt Quan hệ.
+- `rel_update` nhận `seen` gồm biến thể, ghi chú, quan trọng; `rel_spans_set` nhận `seen` là tập khoảng. Hiện trạng đã bằng giá trị gửi lên: thành công; khác `seen`: `conflict.stale`.
 - Đọc dựng sẵn: `rel_family_get`, `rel_kinship_get`, `rel_place_tree`, `rel_occupants_list`.
-- Cấp bậc và kỹ năng: `rel_rank_*`, `rel_skill_*` theo tên hàm của [P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md); TL ghi đủ tên khi mở phiếu.
-- Thêm lý do `not_learned` vào mô tả `input.invalid` ở `docs/phat-trien/hop-dong/loi.toml` (phiếu cho phép): P-M55 đã dùng mà danh mục chưa có.
+- Nơi chốn và người ở đó nhận mốc là Chương hoặc trống; **gia đình và xưng hô không theo mốc** (ngoài miền của [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md)). Mọi lệnh trả kèm **tên** hồ sơ. `rel_family_get` trả mỗi cạnh kèm hai đầu hiện hành, là cha mẹ hay vợ chồng, nuôi, đã kết thúc, để màn vẽ được cây; xưng hô truyền «chưa biết» thứ bậc tuổi tới khi có Lịch.
+- `docs/phat-trien/hop-dong/loi.toml`: mô tả `conflict.stale` thêm «quan hệ đã đổi» (phiếu cho phép).
+- Cấp bậc và kỹ năng ở [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md).
 - Tên hai đầu trả kèm ID hiện hành sau gộp, để màn không phải gọi thêm.
 
 ## Miền hỗ trợ
@@ -52,8 +66,11 @@ Cửa sổ thật gọi lệnh thêm «Lão Lục là sư phụ của Hạnh», 
 
 ## Nghiệm thu
 
+- [ ] Truyện mới tinh: `rel_type_list` trống, gọi `rel_type_seed` hai lần, thêm quan hệ ở Mục tiêu.
+- [ ] Gửi lại `rel_update` đã xong; gỡ rồi gửi lại với tập thái độ khác; kho chỉ đọc; hồ sơ đã gộp.
 - [ ] Mỗi lệnh một ca qua IPC thật; ca gửi lại `op_id`; ca tính năng tắt.
-- [ ] Đọc 500 quan hệ: số câu SQL không tăng theo số quan hệ.
+- [ ] Đọc 500 quan hệ: số câu SQL **của M3** không tăng theo số quan hệ; thẻ hồ sơ hỏi theo lô tối đa 500 ID.
+- [ ] Gộp hồ sơ có cạnh trùng: «Quan hệ đã gỡ» không có cạnh đó. Thêm «kết nghĩa» đã có kèm ghi chú mới: `existing`.
 - [ ] Hai lần sửa cùng một quan hệ từ hai màn: lần sau `conflict.stale`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

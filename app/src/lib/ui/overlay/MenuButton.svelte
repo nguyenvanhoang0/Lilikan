@@ -14,7 +14,8 @@
     label: string;
     onselect: (id: string) => void;
     // `ghost`: nút chữ không viền, không nền (B5 «＋ Thêm điều kiện», phiếu P-E13).
-    variant?: "outlined" | "ghost";
+    // `quiet`: nút biểu tượng không viền 34 × 30 px (A0 `.ibtn`, phiếu P-E17).
+    variant?: "outlined" | "ghost" | "quiet";
     // Nội dung nút; bỏ trống thì hiện `label`.
     children?: Snippet;
   }
@@ -59,6 +60,7 @@
   type="button"
   class="trigger"
   class:ghost={variant === "ghost"}
+  class:quiet={variant === "quiet"}
   aria-haspopup="menu"
   aria-expanded={open}
   aria-controls={`${id}-menu`}
@@ -116,6 +118,22 @@
 
   .ghost:hover {
     background: var(--color-selected);
+  }
+
+  .quiet {
+    position: relative;
+    width: calc(var(--control-height) + var(--focus-ring-width));
+    height: calc(var(--control-height) - var(--focus-ring-width));
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  /* Vùng bấm vẫn cao bằng điều khiển thường: nới đều mỗi phía một nửa phần đã bớt. */
+  .quiet::after {
+    content: "";
+    position: absolute;
+    inset: calc(var(--focus-ring-width) / -2) 0;
   }
 
   .trigger[aria-expanded="true"] {

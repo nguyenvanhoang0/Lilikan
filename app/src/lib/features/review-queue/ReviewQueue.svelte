@@ -2,6 +2,7 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
+  import { isFocusIdle } from "../../shell/scroll-pane";
   import { showToast } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
   import QueuePanel from "./QueuePanel.svelte";
@@ -254,9 +255,7 @@
     lastVisible = visible;
     if (id === undefined) return;
     void tick().then(() => {
-      const { activeElement, body } = root.ownerDocument;
-      if (activeElement === null || activeElement === body)
-        void focusRow(id, removed);
+      if (isFocusIdle(root.ownerDocument)) void focusRow(id, removed);
     });
   });
 

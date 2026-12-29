@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Sản lượng của Hành trình viết; bài viết ở hồ sơ ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E53](P-E53-viet-bai-o-muc-ho-so.md)).
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: «mục 6 có thể có hai cách xem, xem sản lượng truyện thuần và xem cả khi thêm wiki». TL sửa theo mô phỏng [#1106](https://github.com/nguyenvanhoang0/Lilikan/pull/1106). [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 10.
 
-- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1106 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K07](P-K07-bai-viet-cua-muc-wiki.md), [P-M95](P-M95-so-tieng-theo-ngay.md); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E54](P-E54-san-luong-hai-cach-xem.md)
+- **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Mô phỏng** #1106 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113) ([P-M95](P-M95-so-tieng-theo-ngay.md) đã gộp #1125); **Mở khóa** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E54](P-E54-san-luong-hai-cach-xem.md)
 
 ## Mục lục đọc
 
@@ -16,14 +16,14 @@
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 60–75 | 60–75 | 83 |
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 134–150 | 134–150 | 88 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 505–616 | 505–616 | 384 |
-| 4 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 147–258 | 147–258 | 305 |
-| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 339–383 | 339–383 | 173 |
+| 4 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 147–262 | 147–262 | 318 |
+| 5 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 343–387 | 343–387 | 173 |
 | 6 | `src-tauri/src/journal.rs` | dòng 205–285 | 205–285 | 375 |
-| 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 45–60 | 45–60 | 76 |
-| 8 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 296–328 | 296–328 | 140 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 52–67 | 52–67 | 76 |
+| 8 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 303–335 | 303–335 | 140 |
 | 9 | `docs/phat-trien/sqlite/journal/nen/0005_n6_tong_phien_theo_pham_vi.sql` | dòng 1–13 | 1–13 | 102 |
 | 10 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 22–72 | 22–72 | 269 |
-| 11 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 260–316 | 260–316 | 163 |
+| 11 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 264–320 | 264–320 | 163 |
 | 12 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 304–406 | 304–406 | 313 |
 | 13 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 165–180 | 165–180 | 29 |
 

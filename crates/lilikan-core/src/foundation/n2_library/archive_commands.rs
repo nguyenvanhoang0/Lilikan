@@ -22,7 +22,7 @@ use crate::{
         n3_editor::Editor,
     },
 };
-use rusqlite::{OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use ts_rs::TS;
@@ -67,10 +67,14 @@ fn target(v: &Vault, id: Uuid, op: OpId, kind: &str) -> Result<Object, AppError>
         if mismatch {
             return Err(conflict());
         }
-        read_object(db, id)?
-            .filter(|o| o.lifecycle != "purged_stub" && o.presence == "present")
-            .ok_or_else(|| AppError::new("notfound.object"))
+        existing(db, id)
     })
+}
+/// Đối tượng còn trong kho, kể cả đang ở Lưu trữ. ID lạ hoặc đã xóa vĩnh viễn trả `notfound.object`.
+pub(super) fn existing(db: &Connection, id: Uuid) -> Result<Object, AppError> {
+    read_object(db, id)?
+        .filter(|o| o.lifecycle != "purged_stub" && o.presence == "present")
+        .ok_or_else(|| AppError::new("notfound.object"))
 }
 
 fn request<T>(o: &Object, op_id: OpId, id: T) -> Result<LifecycleReq<T>, AppError> {
@@ -190,8 +194,9 @@ fn recorded(tx: &Transaction<'_>, op: OpId) -> Result<bool, AppError> {
     }
     Ok(receipt)
 }
-fn draft_context(tx: &Transaction<'_>, id: Uuid) -> Result<ContextId, AppError> {
-    tx.query_row(
+/// Ngữ cảnh của bản thảo độc lập. Doc của Chương hay nội dung ý tưởng trả `input.invalid`.
+pub(super) fn draft_context(db: &Connection, id: Uuid) -> Result<ContextId, AppError> {
+    db.query_row(
         "SELECT h.context_id FROM docs d JOIN doc_heads h USING(doc_id)
          JOIN contexts c USING(context_id) JOIN objects o ON o.object_id=d.doc_id AND o.owner_scope_id=c.scope_id
          WHERE d.doc_id=?1 AND d.doc_kind='prose' AND c.context_kind IN ('library','main')

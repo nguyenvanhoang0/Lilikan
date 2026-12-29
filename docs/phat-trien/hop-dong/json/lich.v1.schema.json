@@ -104,6 +104,10 @@
       }
      ],
      "description": "null khi lịch đã bỏ (liên kết ẩn)"
+    },
+    "calendar_link_hidden": {
+     "type": "boolean",
+     "description": "true khi lịch của cảnh đã bỏ; lõi luôn trả"
     }
    }
   },
@@ -153,6 +157,61 @@
       "$ref": "#/$defs/Id"
      },
      "description": "scene_id các cảnh kể lại"
+    }
+   }
+  },
+  "EventTime": {
+   "type": "object",
+   "required": [
+    "event_id",
+    "lifecycle",
+    "start_world_min",
+    "end_world_min"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "event_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "lifecycle": {
+     "enum": [
+      "active",
+      "archived"
+     ]
+    },
+    "start_world_min": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "end_world_min": {
+     "type": [
+      "number",
+      "null"
+     ]
+    }
+   }
+  },
+  "EventsGetResult": {
+   "type": "object",
+   "required": [
+    "events",
+    "missing"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "events": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/EventTime"
+     }
+    },
+    "missing": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/Id"
+     }
     }
    }
   },

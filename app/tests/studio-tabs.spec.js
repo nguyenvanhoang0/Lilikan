@@ -120,7 +120,7 @@ async function expectOneMain(page, main, editable = main) {
 
 test("goal_flow_with_mouse", async ({ page }) => {
   await page.getByRole("button", { name: "Tab mới" }).click();
-  await page.getByRole("menuitem", { name: "Timeline" }).click();
+  await page.getByRole("menuitem", { name: "Timeline", exact: true }).click();
   await expect(activeTab(page)).toHaveText("Timeline");
   await tabs(page).first().click();
   await pickLayout(page, "Hai cột");
@@ -476,7 +476,7 @@ test("undo_and_scroll_survive_switching_tabs", async ({ page }) => {
   const body = cell(page, 0).locator("[data-frame-body]");
   await scrollBody(body, 60);
   await page.getByRole("button", { name: "Tab mới" }).click();
-  await page.getByRole("menuitem", { name: "Timeline" }).click();
+  await page.getByRole("menuitem", { name: "Timeline", exact: true }).click();
   await expect(text).toBeHidden();
   await tabs(page).first().click();
   expect(await body.evaluate((node) => node.scrollTop)).toBe(60);
@@ -511,7 +511,7 @@ for (const [name, away, back] of [
       await scrollBody(body, top);
       if (away) {
         await page.getByRole("button", { name: "Tab mới" }).click();
-        await page.getByRole("menuitem", { name: away }).click();
+        await page.getByRole("menuitem", { name: away, exact: true }).click();
         await expect(text).toBeHidden();
       }
       for (const key of back) {
@@ -789,7 +789,7 @@ test("one_frame_layout_with_two_frames_becomes_main2", async ({ page }) => {
 
 test("full_page_tab_opens_side_frame_beside_main", async ({ page }) => {
   await page.getByRole("button", { name: "Tab mới" }).click();
-  await page.getByRole("menuitem", { name: "Timeline" }).click();
+  await page.getByRole("menuitem", { name: "Timeline", exact: true }).click();
   await expect(activeTab(page)).toHaveText("Timeline");
   await openByAddress(page, "sample-chapter-11");
   await expect(activeTab(page)).toContainText(CHAPTER_12_TITLE);
@@ -800,7 +800,7 @@ test("full_page_tab_opens_side_frame_beside_main", async ({ page }) => {
 test("full_page_tab_stays_until_ask_is_answered", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.getByRole("button", { name: "Tab mới" }).click();
-  await page.getByRole("menuitem", { name: "Timeline" }).click();
+  await page.getByRole("menuitem", { name: "Timeline", exact: true }).click();
   await openByAddress(page, "sample-chapter-11");
   await expectAsk(page, TOO_NARROW);
   await askButton(page, "Thôi").click();

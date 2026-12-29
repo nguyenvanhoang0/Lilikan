@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Ý tưởng, Duyệt nhanh, trang hồ sơ Wiki (đợt 5).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021), vòng 2 [#1034](https://github.com/nguyenvanhoang0/Lilikan/pull/1034); PR #937 đang sửa `wiki_reader.rs`, ai gộp sau lấy `main`; việc báo cho neo khi sửa ý tách ra [P-A80](P-A80-luu-y-tuong-bao-cho-neo.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, WIKI-05 ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)); 09 M2 §2 đã chốt cách giữ nguồn (TL 21/12) và để migration cho phiếu này. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 7.
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10), Schema · **Mô phỏng** #1034 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10), Schema · **Mô phỏng** #1034 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A80](P-A80-luu-y-tuong-bao-cho-neo.md) #1061, [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** codec, lệnh và màn «Đưa vào Wiki» (dự kiến)
 
 ## Mục lục đọc
@@ -101,6 +101,7 @@
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [x] Bộ thử hồ sơ, trường, bí danh sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1114 đã duyệt Đạt.
 
 ## Không làm
 
@@ -119,3 +120,5 @@ Màn «Đưa vào Wiki» (chưa có thiết kế hộp, xem [Kế hoạch đợt
   2. Truyện tắt Wiki, hồ sơ đích ở Dùng chung đang bật: trả `module.off`, vì 09 M2 §2 xét mức tại ngữ cảnh thực thi và `reference_profile` cũng đòi vậy.
   3. Hàng đang có giá trị chữ rỗng vẫn tính là có giá trị, phải gửi `replace`.
 - **Câu hỏi cho chủ dự án** Không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1114 đã gộp vào `main` gộp thẳng, (chủ dự án cho dùng quy tắc tạm Windows 29/12 11:06). TL trả lời: giữ cả ba cách đã chọn (vùng chọn rỗng `input.invalid`; Truyện tắt Wiki thì `module.off`; chữ rỗng vẫn là có giá trị).

@@ -2,6 +2,7 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { t } from "../../i18n/translate";
+  import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
@@ -110,15 +111,13 @@
           `[data-profile-id="${CSS.escape(opened.id)}"]`,
         )
       : null;
-    const frame = link?.ownerDocument.defaultView;
-    if (!opened || !link || !frame) return;
+    if (!opened || !link) return;
+    const scroller = pageScroller(link);
     link.focus({ preventScroll: true });
-    frame.scrollBy({
+    scroller.scrollBy({
       top: link.getBoundingClientRect().top - opened.viewportTop,
     });
-    const { top, bottom } = link.getBoundingClientRect();
-    if (top < 0 || bottom > frame.innerHeight)
-      link.scrollIntoView({ block: "nearest" });
+    link.scrollIntoView({ block: "nearest" });
   });
 </script>
 

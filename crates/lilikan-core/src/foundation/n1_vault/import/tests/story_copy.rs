@@ -126,6 +126,10 @@ fn extras(f: &Fixture, s: Uuid) {
              FROM text_anchors a JOIN work_progress p USING(doc_id);
              INSERT INTO doc_notes
              SELECT randomblob(16), doc_id, context_id, anchor_id, 'doc', 0, 5, 5 FROM text_anchors;
+             INSERT INTO check_dismissals
+             SELECT randomblob(16), context_id, 'here', doc_id, 'repeat:gió', json_array('p'), 'gió', '', 5 FROM work_progress
+             UNION ALL
+             SELECT randomblob(16), context_id, 'story', NULL, 'repeat:bỗng', '[]', 'bỗng', '', 5 FROM work_progress;
              INSERT INTO policy_exceptions
              SELECT randomblob(16), 'ed.repeat_words', 1, context_id, chapter_id, 'chapter', 'stamp', NULL, 5, NULL
              FROM work_progress;
@@ -194,6 +198,7 @@ const TABLES: &[&str] = &[
     "work_progress",
     "chapter_notes",
     "doc_notes",
+    "check_dismissals",
     "text_anchors",
     "anchor_revisions",
     "relation_evidence",
@@ -548,6 +553,42 @@ fn non_copy() {
         };
         vault_import(f.vault(), staged, &codecs, &req).unwrap();
         assert_eq!(snapshot(f.vault()), expected);
+    }
+}
+
+// Nghiệm thu P-C33 dòng 2 (P-A58 ca 12): gói không ghi đè tên Truyện ở máy. Chọn Lấy thì
+// Truyện phải còn ở mục chờ, để báo cáo không coi tên của gói là đã nhận.
+#[test]
+fn renamed_story_keeps_local_title() {
+    for take in [false, true] {
+        let s = seed(false, false);
+        let v = s.f.vault();
+        v.write(DbFile::Workspace, |tx| {
+            tx.execute("UPDATE stories SET title='Local'", [])?;
+            Ok(())
+        })
+        .unwrap();
+        let codecs = RestoreCodecRegistry::default();
+        let staged = stage_import_package(v, &s.path, Uuid::new_v4(), &codecs).unwrap();
+        let (choice, pending) = if take {
+            let key = format!("story:{}", json!({"story_id":s.story}));
+            (ImportDecision::TakeIncoming, vec![json!(key)])
+        } else {
+            (ImportDecision::KeepLocal, vec![])
+        };
+        let req = ImportRequest {
+            decisions: [(s.story, choice)].into(),
+            ..Default::default()
+        };
+        let result = vault_import(v, staged, &codecs, &req).unwrap();
+        assert_eq!(
+            one(v, "SELECT title FROM stories"),
+            Cell::Text("Local".into())
+        );
+        let report = result.status.receipt.unwrap();
+        let items = report["unresolved_items"].as_array().unwrap();
+        let keys: Vec<_> = items.iter().map(|i| i["item_key"].clone()).collect();
+        assert_eq!(keys, pending);
     }
 }
 

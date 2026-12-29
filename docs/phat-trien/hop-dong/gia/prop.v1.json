@@ -1,0 +1,228 @@
+{
+  "hop_dong": "prop",
+  "phien_ban": 1,
+  "nguon": "sqlite/du_lieu_mau/workspace.sql",
+  "ca": [
+    {
+      "phuong_thuc": "propositions_get",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "ids": [
+          "00000000-0000-0000-0000-00000000002a",
+          "00000000-0000-0000-0000-000000000021",
+          "00000000-0000-0000-0000-00000000002a"
+        ]
+      },
+      "ket_qua": {
+        "propositions": [
+          {
+            "id": "00000000-0000-0000-0000-00000000002a",
+            "question": "Ai đang giữ lá thư cha Hạnh để lại?",
+            "status": "open",
+            "start_kind": "scene",
+            "start": {
+              "chapter_id": "00000000-0000-0000-0000-000000000013",
+              "scene_id": "00000000-0000-0000-0000-000000000026"
+            },
+            "answers": [
+              {
+                "answer_id": "00000000-0000-0000-0000-0000000000e1",
+                "text": "Ông Sáu",
+                "is_final": true,
+                "profile_id": null
+              }
+            ],
+            "participants": [],
+            "turn_count": 1,
+            "lifecycle": "active"
+          }
+        ],
+        "missing": [
+          "00000000-0000-0000-0000-000000000021"
+        ]
+      }
+    },
+    {
+      "phuong_thuc": "propositions_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "text": " la thu ",
+        "profile_id": null,
+        "status": null,
+        "from_chapter_id": null,
+        "to_chapter_id": null,
+        "after": null,
+        "limit": 24
+      },
+      "ket_qua": {
+        "hits": [
+          {
+            "id": "00000000-0000-0000-0000-00000000002a",
+            "question": "Ai đang giữ lá thư cha Hạnh để lại?",
+            "matches": [
+              {
+                "field": "question",
+                "answer_id": null,
+                "text": "Ai đang giữ lá thư cha Hạnh để lại?",
+                "exact": false
+              }
+            ]
+          }
+        ],
+        "next": null
+      }
+    },
+    {
+      "phuong_thuc": "propositions_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "text": "LÁ THƯ",
+        "profile_id": null,
+        "status": "open",
+        "from_chapter_id": null,
+        "to_chapter_id": null,
+        "after": null,
+        "limit": 24
+      },
+      "ket_qua": {
+        "hits": [
+          {
+            "id": "00000000-0000-0000-0000-00000000002a",
+            "question": "Ai đang giữ lá thư cha Hạnh để lại?",
+            "matches": [
+              {
+                "field": "question",
+                "answer_id": null,
+                "text": "Ai đang giữ lá thư cha Hạnh để lại?",
+                "exact": true
+              }
+            ]
+          }
+        ],
+        "next": null
+      }
+    },
+    {
+      "phuong_thuc": "propositions_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "text": "ong sau",
+        "profile_id": null,
+        "status": null,
+        "from_chapter_id": null,
+        "to_chapter_id": null,
+        "after": null,
+        "limit": 24
+      },
+      "ket_qua": {
+        "hits": [
+          {
+            "id": "00000000-0000-0000-0000-00000000002a",
+            "question": "Ai đang giữ lá thư cha Hạnh để lại?",
+            "matches": [
+              {
+                "field": "answer",
+                "answer_id": "00000000-0000-0000-0000-0000000000e1",
+                "text": "Ông Sáu",
+                "exact": false
+              }
+            ]
+          }
+        ],
+        "next": null
+      }
+    },
+    {
+      "phuong_thuc": "propositions_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "text": null,
+        "profile_id": null,
+        "status": "closed",
+        "from_chapter_id": null,
+        "to_chapter_id": null,
+        "after": null,
+        "limit": 24
+      },
+      "ket_qua": {
+        "hits": [],
+        "next": null
+      }
+    },
+    {
+      "phuong_thuc": "propositions_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "text": null,
+        "profile_id": "00000000-0000-0000-0000-000000000021",
+        "status": null,
+        "from_chapter_id": null,
+        "to_chapter_id": null,
+        "after": null,
+        "limit": 24
+      },
+      "ket_qua": {
+        "hits": [],
+        "next": null
+      }
+    },
+    {
+      "phuong_thuc": "propositions_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "text": null,
+        "profile_id": null,
+        "status": null,
+        "from_chapter_id": "00000000-0000-0000-0000-000000000013",
+        "to_chapter_id": "00000000-0000-0000-0000-000000000013",
+        "after": null,
+        "limit": 1
+      },
+      "ket_qua": {
+        "hits": [
+          {
+            "id": "00000000-0000-0000-0000-00000000002a",
+            "question": "Ai đang giữ lá thư cha Hạnh để lại?",
+            "matches": []
+          }
+        ],
+        "next": null
+      }
+    },
+    {
+      "phuong_thuc": "propositions_query",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "text": null,
+        "profile_id": null,
+        "status": null,
+        "from_chapter_id": null,
+        "to_chapter_id": null,
+        "after": "[2,\"00000000-0000-0000-0000-00000000002a\"]",
+        "limit": 24
+      },
+      "ket_qua": {
+        "hits": [],
+        "next": null
+      }
+    },
+    {
+      "phuong_thuc": "answers_at",
+      "tham_so": {
+        "context_id": "00000000-0000-0000-0000-000000000011",
+        "proposition_id": "00000000-0000-0000-0000-00000000002a",
+        "chapter_id": null,
+        "scene_id": "00000000-0000-0000-0000-000000000026"
+      },
+      "ket_qua": [
+        {
+          "profile_id": null,
+          "label": "unknown",
+          "held": "none",
+          "answer_id": null,
+          "negated": null
+        }
+      ]
+    }
+  ]
+}

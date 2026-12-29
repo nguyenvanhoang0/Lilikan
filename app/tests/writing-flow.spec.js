@@ -54,7 +54,7 @@ const pageTitle = (page) => page.getByRole("heading", { level: 1 });
 const sampleState = (page) =>
   page.evaluate((key) => JSON.parse(sessionStorage.getItem(key)), SAMPLE_KEY);
 const editor = (page) => page.getByRole("textbox", { name: "Vùng viết" });
-const saveStatus = (page) => page.getByRole("status");
+const saveStatus = (page) => page.locator("[data-status-save]");
 
 // Đoạn đang chứa con trỏ và vị trí của con trỏ trong đoạn (UTF-16), đọc từ vùng chọn của trang.
 const caretInPage = (page) =>
@@ -95,7 +95,7 @@ test("B16-7 a new page opens the durable revision without sending the held text"
   const heldText = " Bản đang gửi";
   await page.keyboard.type(durableText);
   await page.clock.runFor(PARAMS.luu.tu_luu_lang);
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await expect
     .poll(async () => (await sampleState(page)).space_point)
     .not.toBeNull();
@@ -173,7 +173,7 @@ test("B10-1 writing survives a reload and a relaunch at the same doc and caret",
   expect(await caretInPage(page)).toEqual(expected);
 
   // Nhịp lưu `[luu] tu_luu_lang`, rồi điểm Viết tiếp của Doc và không gian trỏ revision vừa lưu.
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await expect
     .poll(async () => (await sampleState(page)).space_point?.caret ?? null)
     .toEqual(expect.objectContaining({ offset: expected.offset }));
@@ -229,7 +229,7 @@ test("B10-2 leaving the studio before the autosave tick still saves the text", a
 }) => {
   await createChapter(page);
   await page.keyboard.type("Chưa tới nhịp lưu");
-  await expect(saveStatus(page)).toHaveText("Đang chờ lưu");
+  await expect(saveStatus(page)).toHaveText("Đang sửa");
   // Rời Studio ngay: `session_end` chốt chữ dù chưa tới `[luu] tu_luu_lang`.
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
@@ -271,7 +271,7 @@ test("P-C10 does not mark Library readiness when startup resumed writing", async
 }) => {
   await createChapter(page);
   await page.keyboard.type("Viết tiếp");
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await expect
     .poll(async () => (await sampleState(page)).space_point)
     .not.toBeNull();
@@ -297,7 +297,7 @@ test("B10-4 changing chapters waits for session_end and locks the editor meanwhi
   const [destinationOpen] = await calls(page, "edDocOpen");
   // Ghi nội dung ở B để lượt Thêm tiếp theo tạo Doc khác theo P-A29.
   await page.keyboard.type("Chương B");
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
@@ -378,7 +378,7 @@ test("B10-6 a chapter only viewed does not take over the space resume point", as
   await createChapter(page);
   const chapterA = page.url();
   await page.keyboard.type("Đã viết ở A");
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
@@ -425,7 +425,7 @@ test("B10-8 a failed startup read shows the error with retry", async ({
   await createChapter(page);
   const studioUrl = page.url();
   await page.keyboard.type("Có điểm");
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await expect
     .poll(async () => (await sampleState(page)).space_point)
     .not.toBeNull();
@@ -448,7 +448,7 @@ test("B10-9 a retryable resume write is resent with the same op_id", async ({
 }) => {
   await createChapter(page);
   await page.keyboard.type("Chương A");
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await page.getByRole("link", { name: "Thư viện", exact: true }).click();
   await page.getByRole("link", { name: /^Truyện chưa đặt tên/ }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
@@ -478,7 +478,7 @@ test("B10-10 while the window is closing, the author cannot open another chapter
   await createChapter(page);
   const chapterA = page.url();
   await page.keyboard.type("Chương A");
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await expect
     .poll(async () => (await sampleState(page)).space_point)
     .not.toBeNull();
@@ -541,7 +541,7 @@ const focusInDialog = (page) =>
   page.evaluate(() => Boolean(document.activeElement?.closest("dialog[open]")));
 // Trạng thái lưu ở thanh Studio; hộp báo lỗi lưu cũng có vai `status`.
 const studioSaved = (page) =>
-  page.getByRole("status").filter({ hasText: /^Đã lưu$/ });
+  page.locator("[data-status-save]").filter({ hasText: /đã lưu/i });
 const closeDialog = (page) =>
   page.getByRole("dialog", { name: "Đóng khi chưa lưu?" });
 
@@ -550,7 +550,7 @@ const closeDialog = (page) =>
 async function openCloseQuestion(page) {
   await createChapter(page);
   await page.keyboard.type("Chương A");
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await expect
     .poll(async () => (await sampleState(page)).space_point)
     .not.toBeNull();
@@ -682,7 +682,7 @@ async function composeAcrossAutosave(page, { place, typed, composing }) {
   await page.keyboard.type("Mưa đầu mùa.");
   await page.keyboard.press("Enter");
   await page.keyboard.type("Gió chướng về.");
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await expect
     .poll(async () => (await sampleState(page)).space_point?.caret ?? null)
     .not.toBeNull();
@@ -790,7 +790,7 @@ test("B18-3 deleting an empty paragraph then composing records the caret in the 
   await createChapter(page);
   await page.keyboard.press("Enter");
   await page.keyboard.type("Second");
-  await expect(saveStatus(page)).toHaveText("Đã lưu");
+  await expect(saveStatus(page)).toHaveText(/đã lưu/i);
   await expect
     .poll(async () => (await sampleState(page)).space_point?.caret ?? null)
     .not.toBeNull();
@@ -886,7 +886,7 @@ for (const [index, row] of lastColumnRows.entries()) {
     await page.keyboard.type("Mưa đầu mùa.");
     await page.keyboard.press("Enter");
     await page.keyboard.type("Gió chướng về.");
-    await expect(saveStatus(page)).toHaveText("Đã lưu");
+    await expect(saveStatus(page)).toHaveText(/đã lưu/i);
     await expect
       .poll(async () => (await sampleState(page)).space_point?.caret ?? null)
       .not.toBeNull();

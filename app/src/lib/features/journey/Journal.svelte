@@ -5,7 +5,7 @@
     dismissToast,
     type ToastRequest,
   } from "../../shell/toast";
-  import { onMount, type Snippet } from "svelte";
+  import { onMount, tick, type Snippet } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
@@ -34,10 +34,35 @@
     loading = $state(false);
   let message = $state("");
   let retry = $state<(() => void) | null>(null);
+  let page = $state<{ focusHeading: () => void }>();
+  let failure = $state<HTMLDivElement>();
   let period: JourneyPeriodKey = "current";
   let version = 0;
   let alive = true;
   let seen = new SvelteSet<string>();
+  // Nút «Thử lại» biến mất khi đọc lại: tiêu điểm về tiêu đề, hoặc về nút mới nếu lại lỗi. Tác giả đã sang chỗ khác
+  // thì không kéo về.
+  async function refocus() {
+    await tick();
+    if (
+      !alive ||
+      globalThis.document.activeElement !== globalThis.document.body
+    )
+      return;
+    if (page) page.focusHeading();
+    else failure?.querySelector("button")?.focus();
+  }
+
+  async function reread() {
+    await load();
+    await refocus();
+  }
+
+  function retryWrite() {
+    retry?.();
+    void refocus();
+  }
+
   async function load() {
     version++;
     loading = false;
@@ -215,12 +240,14 @@
   <h1>{t("journey.missing")}</h1>
   <a href="#/library">{t("journey.library")}</a>
 {:else if failed}
-  <p role="alert">{t("journey.failure")}</p>
-  <Button label={t("journey.retry")} onclick={() => void load()} />
+  <div bind:this={failure}>
+    <p role="alert">{t("journey.failure")}</p>
+    <Button label={t("journey.retry")} onclick={() => void reread()} />
+  </div>
 {:else if data}
   {#if message}<p role="alert">{message}</p>{/if}{#if retry}<Button
       label={t("journey.retry")}
-      onclick={() => retry?.()}
+      onclick={retryWrite}
     />{/if}
   {@const current = data}
   <DailyGoal
@@ -235,6 +262,7 @@
   >
     {#snippet children(goalButton: Snippet, goalLine: Snippet)}
       <JourneyPage
+        bind:this={page}
         data={current}
         situation={off ? "off" : app.readOnly() ? "read_only" : "normal"}
         live={{
@@ -248,7 +276,7 @@
         }}
         now={Date.now}
         onaction={write}
-        onretry={() => void load()}
+        onretry={() => void reread()}
         onback={() => (globalThis.location.hash = "#/story/" + story)}
       />
     {/snippet}
