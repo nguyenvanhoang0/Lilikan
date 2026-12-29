@@ -78,6 +78,13 @@ impl WikiProvider<Transaction<'_>> for Fixture {
     ) -> Result<Vec<LinkedProfile>, AppError> {
         unreachable!()
     }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
 }
 
 impl TimelineProvider<Transaction<'_>> for Fixture {

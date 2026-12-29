@@ -7,6 +7,13 @@ struct Wiki {
     off: bool,
 }
 impl WikiProvider<Connection> for Wiki {
+    fn idea_adoptions(
+        &self,
+        _: &Connection,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
     fn linked_profiles(
         &self,
         _: &Connection,
