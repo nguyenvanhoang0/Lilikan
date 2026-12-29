@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m08_journey/sessions.rs` | dòng 60–130 | 60–130 | 310 |
 | 2 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 327–345 | 327–345 | 275 |
-| 3 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1144–1158 | 1144–1158 | 589 |
+| 3 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1144–1158 | 1144–1158 | 608 |
 | 4 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 113–160 | 113–160 | 147 |
 | 5 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 314–472 | 314–472 | 641 |
 | 6 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/storage.rs` | dòng 210–255 | 210–255 | 115 |

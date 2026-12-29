@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K07`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K07`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,10 +17,10 @@
 | 2 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 144–158 | 144–158 | 325 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 103–201 | 103–201 | 320 |
 | 4 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 1–60 | 1–60 | 262 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 149–300 | 149–300 | 467 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 149–300 | 149–300 | 522 |
 | 6 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 131–131 | 131–131 | 94 |
 | 7 | `crates/lilikan-core/src/modules/m01_idea/lifecycle.rs` | dòng 19–47 | 19–47 | 142 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 153–169 | 153–169 | 77 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 153–169 | 153–169 | 58 |
 | 9 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 463–520 | 463–520 | 252 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 152–196 | 152–196 | 172 |
 | 11 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 665–712 | 665–712 | 200 |

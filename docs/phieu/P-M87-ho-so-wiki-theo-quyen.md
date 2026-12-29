@@ -18,10 +18,10 @@
 | 3 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 22–160 | 22–160 | 514 |
 | 4 | `crates/lilikan-core/src/modules/m01_idea/tests/m17.rs` | dòng 467–601 | 467–601 | 353 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 20–107 | 20–107 | 437 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 60–103 | 60–103 | 173 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 60–103 | 60–103 | 185 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 88–130 | 88–130 | 113 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 208–285 | 208–285 | 233 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 374–446 | 374–446 | 309 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 374–446 | 374–446 | 294 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 28–169 | 28–169 | 365 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 63–74 | 63–74 | 39 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 230–250 | 230–250 | 82 |
@@ -30,7 +30,7 @@
 | 15 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 231–271 | 231–271 | 164 |
 | 16 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 79–126 | 79–126 | 119 |
 | 17 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 296–331 | 296–331 | 99 |
-| 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 195–223 | 195–223 | 95 |
+| 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 195–223 | 195–223 | 103 |
 
 ## Mục tiêu
 

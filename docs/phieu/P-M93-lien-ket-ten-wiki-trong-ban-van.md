@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 20–200 | 20–200 | 553 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–254 | 1–254 | 798 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 195–252 | 195–252 | 205 |
-| 4 | `crates/lilikan-core/src/modules/m02_wiki/scope.rs` | dòng 19–99 | 19–99 | 379 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 195–252 | 195–252 | 222 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/scope.rs` | dòng 19–99 | 19–99 | 327 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/purge.rs` | dòng 60–96 | 60–96 | 195 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 144–225 | 144–225 | 250 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 144–225 | 144–225 | 267 |
 | 7 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 112–127 | 112–127 | 82 |
 | 8 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 9–56 | 9–56 | 543 |
 | 9 | `crates/lilikan-core/src/modules/m04_tl/parts/anchor_save.rs` | dòng 26–120 | 26–120 | 269 |

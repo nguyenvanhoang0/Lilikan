@@ -4,23 +4,23 @@
 - **Ảnh hưởng đến** màn Ý tưởng, Duyệt nhanh, trang hồ sơ Wiki (đợt 5).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021), vòng 2 [#1034](https://github.com/nguyenvanhoang0/Lilikan/pull/1034); PR #937 đang sửa `wiki_reader.rs`, ai gộp sau lấy `main`; việc báo cho neo khi sửa ý tách ra [P-A80](P-A80-luu-y-tuong-bao-cho-neo.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, WIKI-05 ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)); 09 M2 §2 đã chốt cách giữ nguồn (TL 21/12) và để migration cho phiếu này. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 7.
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10), Schema · **Mô phỏng** #1034 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10), Schema · **Mô phỏng** #1034 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A80](P-A80-luu-y-tuong-bao-cho-neo.md) #1061, [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** codec, lệnh và màn «Đưa vào Wiki» (dự kiến)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M94`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M94`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 741–752 | 741–752 | 569 |
 | 2 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 167–182 | 167–182 | 90 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 30–125 | 30–125 | 449 |
-| 4 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 40–224 | 40–224 | 653 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 70–108 | 70–108 | 161 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 30–125 | 30–125 | 461 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 40–224 | 40–224 | 701 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 70–108 | 70–108 | 159 |
 | 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 56–112 | 56–112 | 171 |
-| 7 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 171–206 | 171–206 | 206 |
-| 8 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 1–52 | 1–52 | 472 |
+| 7 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 171–206 | 171–206 | 205 |
+| 8 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 1–52 | 1–52 | 499 |
 | 9 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 30–60 | 30–60 | 135 |
 | 10 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 204–283 | 204–283 | 363 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/edit.rs` | dòng 16–32 | 16–32 | 52 |
@@ -91,15 +91,15 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch, kèm chỗ tách giao dịch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Migration, ca dùng, phương thức đọc
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp riêng, viết mã ngay theo lam-tu-dong.md mục 4; chỗ tách giao dịch ghi ở Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Migration, ca dùng, phương thức đọc
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
-- [ ] Bộ thử hồ sơ, trường, bí danh sẵn có đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
+- [x] Bộ thử hồ sơ, trường, bí danh sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -108,4 +108,14 @@ Màn «Đưa vào Wiki» (chưa có thiết kế hộp, xem [Kế hoạch đợt
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục phiếu, 12/12 bước bắt đầu, 1/1 Rust, báo cáo mô phỏng #1034. Đọc thêm: `scope.rs`, `section.rs`, `lifecycle/purge.rs` (tách giao dịch, quan hệ dùng chung, xóa vĩnh viễn), `anchor/scan.rs` và điểm nối của M4 (khuôn `WikiAnchorSave`), `n4_versions/retention.rs` (revision nguồn được giữ theo khóa ngoại, không phải sửa N4).
+- **Đã xong** `adopt_idea`, `WikiAnchorSave`, `wiki.v1.idea_adoptions`, migration `0004_neo_y_dua_vao.sql`. Tách `insert_profile`, `write_attribute_in`, `add_alias_in`, `ensure_section`, `ensure_reference` để dùng chung giao dịch; hàm công khai giữ chữ ký và hành vi.
+- **Kiểm** `m02_wiki/tests/adoption.rs` (21 ca), `tests/migration.rs` (ca 15), `crates/lilikan-core/tests/idea_adoption.rs` (ca 1, 10 với M1 thật). Hàm đều mới nên ca đỏ được chứng minh bằng 23 bản mã sửa sai có chủ ý, mỗi bản làm đỏ đúng ca của nó. Bộ đầy đủ đạt trên Linux; ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt bằng người dùng thường. Bộ thử migration sẵn có chỉ đổi số mới nhất từ 3 sang 4.
+- **Điểm nối** Lỗi của trường nêu `fields.<mã trường>`; lý do `exists` là trường đang có giá trị khác. Màn đọc `anchor.attachment`, `anchor.span` (trống khi `lost`). P-E45 đăng ký `WikiAnchorSave` ở app, tới lúc đó sửa ý thật chưa kéo neo theo. P-M93 dùng lại điểm nối này. P-K07 cũng thêm migration ở `m02_wiki`: bên gộp sau đổi số.
+- **Còn mở** Xóa vĩnh viễn hồ sơ thì hàng nguồn mất, neo còn trên ý và không ai đọc; N3 chưa có ca dùng xóa neo.
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức.
+- **Câu hỏi cho TL** (đã chọn cách hẹp nhất, không chặn)
+  1. Vùng chọn rỗng hoặc chỉ có khoảng trắng: trả `input.invalid`, trường `part`.
+  2. Truyện tắt Wiki, hồ sơ đích ở Dùng chung đang bật: trả `module.off`, vì 09 M2 §2 xét mức tại ngữ cảnh thực thi và `reference_profile` cũng đòi vậy.
+  3. Hàng đang có giá trị chữ rỗng vẫn tính là có giá trị, phải gửi `replace`.
+- **Câu hỏi cho chủ dự án** Không có.
