@@ -5,17 +5,17 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Điểm nối chuyển sang [P-A84](P-A84-diem-noi-chung-cua-lenh.md) 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080).
 
 - **Làn** B · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md), [P-K06](P-K06-sua-va-hoan-tac-du-kien-theo-moc.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) ([P-M47](P-M47-trang-thai-theo-moc.md), [P-M58](P-M58-lich-su-thay-doi-du-kien.md), [P-M63](P-M63-giu-ban-ghi-da-go.md) đã gộp); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
+- **Cần có trước** [P-A84](P-A84-diem-noi-chung-cua-lenh.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md) ([P-M47](P-M47-trang-thai-theo-moc.md), [P-M58](P-M58-lich-su-thay-doi-du-kien.md), [P-M63](P-M63-giu-ban-ghi-da-go.md) đã gộp) ([P-K06](P-K06-sua-va-hoan-tac-du-kien-theo-moc.md) đã gộp #1070); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E43`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E43`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–90 | 1–90 | 211 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 200–347 | 200–347 | 458 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 330–403 | 330–403 | 277 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 204–351 | 204–351 | 458 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 396–496 | 396–496 | 418 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 1–115 | 1–115 | 359 |
 
 ## Mục tiêu
