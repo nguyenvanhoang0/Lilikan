@@ -1078,6 +1078,7 @@
   .volume-info b {
     max-inline-size: 100%;
     overflow: hidden;
+    font-size: var(--font-size-secondary);
     font-weight: var(--font-weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;

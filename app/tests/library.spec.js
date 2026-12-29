@@ -668,12 +668,19 @@ test("P-E15 row 12: Volume names and Chapter counts use their own sizes and the 
   const name = page.locator(".volume-info b").first();
   await expect(name).toHaveText("Quyển 1 · Mùa nước nổi");
   expect(await styleOf(name, font)).toEqual({
-    fontSize: "14px",
+    fontSize: "12.5px",
     fontWeight: "600",
   });
-  expect(
-    await name.evaluate((element) => element.scrollWidth - element.clientWidth),
-  ).toBeLessThanOrEqual(0);
+  // Phông rộng nhất và hẹp nhất trên máy chạy thử; máy không có thì trình duyệt dùng phông dự phòng.
+  for (const family of ["", "DejaVu Sans", "Carlito"]) {
+    const cut = await name.evaluate((element, font) => {
+      const root = document.documentElement.style;
+      if (font) root.setProperty("--font-ui", `"${font}", sans-serif`);
+      else root.removeProperty("--font-ui");
+      return element.scrollWidth - element.clientWidth;
+    }, family);
+    expect(cut, family || "--font-ui").toBeLessThanOrEqual(0);
+  }
 });
 
 test("P-E15 row 13: the arrow tells an open Volume from a closed one and hover fills the row", async ({

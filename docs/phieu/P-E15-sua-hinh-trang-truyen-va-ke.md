@@ -99,7 +99,7 @@ Tên, số Chương, tiến độ trên thẻ Kệ; kéo thả Chương; trang Q
 | Dòng | Đo được sau khi sửa |
 |---|---|
 | 11 | Hai lệnh nằm dưới tên Quyển, trên Chương đầu; 12,5 px, 600, không gạch chân, cách nhau 18 px; lỗi tạo Chương ở giữa hai lệnh và danh sách |
-| 12 | Trang 14 px; tên Quyển ở Cột 15 px, 600; số Chương 12 px; tên dưới bìa 14 px, 600, «Quyển 1 · Mùa nước nổi» không bị cắt |
+| 12 | Trang 14 px; tên Quyển ở Cột 15 px, 600; số Chương 12 px; tên dưới bìa 12,5 px, 600, «Quyển 1 · Mùa nước nổi» không bị cắt với phông của máy, DejaVu Sans và Carlito |
 | 13 | ▾ khi mở, ▸ khi gập; rê nền `#E9EEE9` |
 | 14 | Cột `0 3px 8px`, Lưới `0 8px 20px`, đậm 0,18; rê `0 6px 14px`, đậm 0,26, `brightness(1.06)`; chữ từ 4,5:1 ở sáu chủ đề |
 | 15 | Viền `#77857D`, bóng `0 8px 20px`, đậm 0,1 |
@@ -110,6 +110,7 @@ Tên, số Chương, tiến độ trên thẻ Kệ; kéo thả Chương; trang Q
 - **Token mới** `--shadow-thumb`, `--shadow-cover`, `--shadow-cover-hover`, `--shadow-card-hover`, tính từ `--shadow-rgb`, tắt ở Tương phản cao.
 - **Kiểm** 11 ca mới ở `library.spec.js`: 10 đỏ trên mã cũ, một hồi quy (kho chỉ đọc). Kết quả bộ kiểm ở thân PR #1167.
 - **Lỗi cũ hết theo** Tên Quyển 200 ký tự không dấu cách làm trang cuộn ngang ở cả ba cỡ cửa sổ, vì liên kết cũ ghi cả tên.
+- **Sửa vòng 1** Tên dưới bìa 14 px bị cắt 14 px khi phông rộng (CI Linux đỏ): đổi sang `--font-size-secondary` theo «Đã chốt» dòng 12. Ca dòng 12 nay đo cả ba phông; trên CSS cũ đỏ ở DejaVu Sans, dư 14 px. Ô đổi tên hẹp ở 360 px (Nên sửa) là lỗi cũ, để phiếu sau.
 - **Còn mở** Ảnh trước và sau chưa đặt được ở thân PR: phiên chỉ có REST và phiếu không cho commit ảnh. Chưa đo bằng Segoe UI (máy Linux không có phông này). Ô Người kiểm. Nợ hình: [P-E15](../phat-trien/no-hinh/P-E15.md).
-- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+- **Tiêu hao** 2 phiên; không có số đo hạn mức.
 - **Câu hỏi cho TL** Không có.
