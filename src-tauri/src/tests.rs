@@ -61,11 +61,14 @@ mod idea;
 
 // Ảnh bìa: nhập, liệt kê và đọc ảnh (P-B58).
 mod image;
+// Điểm nối chung và lượt xét lại (P-A84).
+pub(crate) mod module_hooks;
 mod package_jobs;
 mod search;
 mod timeline;
 mod wiki;
 mod wiki_defaults;
+mod wiki_volumes;
 pub(crate) use package_jobs::finish;
 
 #[cfg(windows)]

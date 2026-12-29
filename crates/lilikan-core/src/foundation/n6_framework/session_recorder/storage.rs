@@ -21,6 +21,14 @@ const RECORDING_OFF: &str = "recording_off";
 
 pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> {
     vault.write(DbFile::Journal, |tx| {
+        // Tiếng ở hồ sơ Wiki đã ghi bền còn nguyên, nhưng thời lượng chỉ ghi lúc khép phiên nên đã mất.
+        tx.execute(
+            "INSERT INTO act_wiki_day_totals (session_id, day, story_id, active_ms)
+             SELECT DISTINCT session_id, day, story_id, NULL
+             FROM act_sessions JOIN act_wiki_counts USING (session_id)
+             WHERE ended_utc_ms IS NULL",
+            [],
+        )?;
         // Mốc UTC phục hồi là ước lượng. Dòng đếm chỉ giữ ngày, nên dùng độ lệch
         // lúc bắt đầu để ước lượng UTC. Các hàng tổng bên dưới dùng ngày đã ghi.
         let mut update = tx.prepare(
@@ -39,7 +47,9 @@ pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> 
                            FROM act_counts WHERE session_id = open.session_id), open.started_utc_ms),
                  coalesce((SELECT max(unixepoch(counts.day) * 1000 - child.tz_offset_min * ?2)
                            FROM act_sessions AS child JOIN act_counts AS counts USING (session_id)
-                           WHERE child.usage_session_id = open.session_id), open.started_utc_ms)
+                           WHERE child.usage_session_id = open.session_id), open.started_utc_ms),
+                 coalesce((SELECT unixepoch(max(day)) * 1000 - open.tz_offset_min * ?2
+                           FROM act_wiki_counts WHERE session_id = open.session_id), open.started_utc_ms)
              ), end_reason = ?1
              WHERE open.ended_utc_ms IS NULL
              RETURNING CASE WHEN session_kind = 'writing' THEN session_id END, scope_id, doc_id",
@@ -69,6 +79,18 @@ pub(super) fn close_interrupted_sessions(vault: &Vault) -> Result<(), AppError> 
         }
         Ok(())
     })
+}
+
+impl TransactionKind {
+    fn code(self) -> &'static str {
+        match self {
+            Self::Typing => "typing",
+            Self::Paste => "paste",
+            Self::Delete => "delete",
+            Self::Import => "import",
+            Self::Undo => "undo",
+        }
+    }
 }
 
 impl RecordingScope {
@@ -216,20 +238,13 @@ pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> 
              ON CONFLICT(session_id, batch_seq, item_no) DO NOTHING",
         )?;
         for (item_no, (key, count)) in (0_i64..).zip(&batch.counts) {
-            let kind = match key.kind {
-                TransactionKind::Typing => "typing",
-                TransactionKind::Paste => "paste",
-                TransactionKind::Delete => "delete",
-                TransactionKind::Import => "import",
-                TransactionKind::Undo => "undo",
-            };
             let (scope_kind, scope_id) = key.scope.totals_key();
             let inserted = counts.execute(params![
                 key.session_id.as_bytes(),
                 batch.seq,
                 item_no,
                 day_seconds(key.day),
-                kind,
+                key.kind.code(),
                 count.added,
                 count.removed,
                 RULE_VERSION,
@@ -253,6 +268,29 @@ pub(super) fn write_batch(vault: &Vault, batch: &Batch) -> Result<(), AppError> 
                     0,
                 )?;
             }
+        }
+
+        let mut wiki_counts = tx.prepare_cached(
+            "INSERT INTO act_wiki_counts (
+                 session_id, batch_seq, item_no, day, txn_kind, added, removed,
+                 rule_version, story_id, doc_id, version_id
+             ) VALUES (?1, ?2, ?3, date(?4, 'unixepoch'), ?5, ?6, ?7, ?8, ifnull(?9, x''), ?10, ?11)
+             ON CONFLICT(session_id, batch_seq, item_no) DO NOTHING",
+        )?;
+        for (item_no, (key, count)) in (0_i64..).zip(&batch.wiki_counts) {
+            wiki_counts.execute(params![
+                key.usage_id.as_bytes(),
+                batch.seq,
+                item_no,
+                day_seconds(key.day),
+                key.kind.code(),
+                count.added,
+                count.removed,
+                RULE_VERSION,
+                key.story.map(|story| story.to_bytes()),
+                key.doc.to_bytes(),
+                key.version_id.map(|id| *id.as_bytes()),
+            ])?;
         }
 
         #[cfg(test)]
@@ -314,6 +352,26 @@ fn write_session(tx: &Transaction<'_>, session: &Session) -> Result<(), AppError
                 scope,
                 Some(&session.active_by_day),
             )?;
+        } else if changed == 1 {
+            write_wiki_totals(tx, session)?;
+        }
+    }
+    Ok(())
+}
+
+fn write_wiki_totals(tx: &Transaction<'_>, usage: &Session) -> Result<(), AppError> {
+    let mut insert = tx.prepare_cached(
+        "INSERT INTO act_wiki_day_totals (session_id, day, story_id, active_ms)
+         VALUES (?1, date(?2, 'unixepoch'), ifnull(?3, x''), ?4)",
+    )?;
+    for (&day, stories) in &usage.wiki_by_day {
+        for (story, active_ms) in stories {
+            insert.execute(params![
+                usage.id.as_bytes(),
+                day_seconds(day),
+                story.map(|story| story.to_bytes()),
+                active_ms,
+            ])?;
         }
     }
     Ok(())

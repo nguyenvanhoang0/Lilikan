@@ -2,23 +2,26 @@
 
 - **Tạo lúc** 2026-12-29 19:30 (UTC+07:00)
 - **Ảnh hưởng đến** [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú» ở hộp Thêm mệnh đề, câu 9 của mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203). Kho chưa có cột nào giữ.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú» ở hộp Thêm mệnh đề, câu 9 của mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203). Kho chưa có cột nào giữ. TL sửa 30/12 theo mô phỏng [#1290](https://github.com/nguyenvanhoang0/Lilikan/pull/1290).
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M86](P-M86-codec-goi-menh-de.md) (thêm vào codec của phiếu đó); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1290 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-K03](P-K03-menh-de-bat-dau-o-nen.md) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K16`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**9 mục · khoảng 1.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K16`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–55 | 22–55 | 169 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 150–232 | 150–232 | 310 |
-| 3 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 262–282 | 262–282 | 131 |
-| 4 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 6–23 | 6–23 | 99 |
-| 5 | `docs/phieu/P-M86-codec-goi-menh-de.md` | dòng 48–60 | 48–60 | 219 |
-| 6 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 104–115 | 104–115 | 127 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 153–235 | 153–235 | 310 |
+| 3 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 6–23 | 6–23 | 99 |
+| 4 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 104–115 | 104–115 | 127 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 239–285 | 239–285 | 204 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 8–31 | 8–31 | 64 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/package/record.rs` | dòng 145–171 | 145–171 | 108 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 97–122 | 97–122 | 90 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 380–402 | 380–402 | 62 |
 
 ## Mục tiêu
 
@@ -42,19 +45,22 @@ Tác giả thêm mệnh đề «Ai đốt ghe của ông Sáu?» và ghi chú «
 | 5 | Mệnh đề đã đóng; ở Lưu trữ | đã đóng vẫn sửa được; ở Lưu trữ `notfound.object` như sửa câu hỏi |
 | 6 | `wiki.prop` tắt; kho chỉ đọc | `module.off`; `vault.read_only` |
 | 7 | Nhập gói, hai bên chỉ khác ghi chú | tính là khác; Giữ thì giữ máy, Lấy thì theo gói, Sao chép thì mang theo |
-| 8 | Gói cũ, gói có trường sai kiểu | nhập được, ghi chú trống; `io.unreadable` trước khi ghi |
+| 8 | Gói cũ thiếu trường; gói có `note` là `null` hay sai kiểu | nhập được, ghi chú trống; `io.unreadable` trước khi ghi |
 | 9 | Kho ở số migration trước, mở bằng bản mới; bản cũ mở kho mới | lên đúng; `vault.format_newer`, không ghi |
+| 10 | Chụp kho không có ghi chú nào | gói giống từng byte gói của bản trước |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m06_prop/` (gồm phần gói của P-M86) và bộ thử; một migration mới, số kế tiếp ở `docs/phat-trien/sqlite/workspace/m06_prop/`. Không lệnh Tauri.
+`crates/lilikan-core/src/modules/m06_prop/` (gồm phần gói của P-M86) và bộ thử; một migration mới, số kế tiếp ở `docs/phat-trien/sqlite/workspace/m06_prop/`; `crates/lilikan-core/tests/`, `src-tauri/src/tests/module_hooks.rs` (chỉ thêm trường khi dựng dữ liệu). Không lệnh Tauri.
 
 ## Hợp đồng
 
 - Cột `note TEXT NOT NULL DEFAULT ''` ở `prop_propositions`, thêm bằng `ALTER TABLE`; không dựng lại bảng.
 - `CreateProposition` và `Proposition` thêm `note`; hàm mới `edit_note(v, ctx, id, note)` theo đúng khuôn `edit_question`, bỏ phần kiểm trùng và kiểm rỗng.
 - Phép so lượt gửi lại của `create_proposition` tính cả ghi chú.
-- Trường trong gói để tùy chọn khi đọc, luôn ghi khi chụp.
+- Trường trong gói để tùy chọn khi đọc, **chỉ ghi khi khác rỗng**, như cờ Nền của [P-K03](P-K03-menh-de-bat-dau-o-nen.md); `codec_version` giữ 1. Gói không có ghi chú nào thì app cũ vẫn mở được.
+- **Làm sau P-K03:** phiếu đó dựng lại chính bảng này bằng migration `0005`, chép theo danh sách cột cố định; thêm cột trước thì mất ghi chú (mô phỏng đã thử). Phiếu này là số kế tiếp.
+- Không chặn, không cắt ghi chú dài; bộ thử có một ca đúng 10.000 chữ.
 
 ## Miền hỗ trợ
 

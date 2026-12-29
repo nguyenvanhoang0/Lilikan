@@ -34,6 +34,8 @@
 - Vùng viết hẹp thì hỏi như đã chốt 25/12; khung xếp chồng cao ít nhất 240 px.
 - Lỗi trong một khung không làm hỏng khung viết.
 - Màn đã mở ở khung mà công cụ bị tắt: khung hiện câu công cụ tắt, bản văn nguyên.
+- Phần mở trang hồ sơ **chỉ đọc** ở khung phụ đã tách sang [P-F15](P-F15-goi-ho-so-khi-dang-viet.md), không chờ phiếu này. Ở đây thêm Timeline, trang soạn hồ sơ và các màn khác.
+- Cột Timeline có nút «Mở Timeline toàn không gian» ở cuối bảng, dùng chung cách mở của phiếu này ([HD-67](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md)).
 
 ## Miền hỗ trợ
 

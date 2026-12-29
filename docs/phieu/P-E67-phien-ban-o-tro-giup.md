@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Cài đặt › Trợ giúp, báo lỗi của người thử.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1145](https://github.com/nguyenvanhoang0/Lilikan/pull/1145).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thẳng · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C29](P-C29-dong-goi-cai-dat-windows.md) (một nguồn số phiên bản, commit lúc dựng); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thẳng · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C29](P-C29-dong-goi-cai-dat-windows.md) đã gộp #1225); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 1–129 | 1–129 | 373 |
-| 2 | `src-tauri/src/main.rs` | dòng 286–331 | 286–331 | 139 |
+| 2 | `src-tauri/src/main.rs` | dòng 288–333 | 288–333 | 139 |
 
 ## Mục tiêu
 

@@ -27,7 +27,9 @@ use lilikan_core::{
                 CfgLocalGetReq, Effective, LocalSettingSource, ScopeSource, ScopeTarget,
                 cfg_local_get,
             },
-            session_recorder::{CfgActivityMarkReq, Edit, Observation, RecordingScope, Scope},
+            session_recorder::{
+                CfgActivityMarkReq, Edit, EditPlace, Observation, RecordingScope, Scope,
+            },
         },
     },
 };
@@ -258,9 +260,16 @@ impl Journal {
             return true;
         };
         // Phạm vi dòng đếm bản 1 (17 §6.6, bất biến 6): Doc trong Chương → Truyện; còn lại → bản độc lập.
-        let scope = scope
-            .story_id
-            .map_or(Scope::Standalone(target.doc_id), Scope::Story);
+        // Bài viết của hồ sơ Wiki đi riêng: thuộc Truyện của hồ sơ, hoặc trống với hồ sơ Dùng chung (P-C32).
+        let place = if scope.is_wiki_body {
+            EditPlace::Wiki(scope.story_id)
+        } else {
+            EditPlace::Text(
+                scope
+                    .story_id
+                    .map_or(Scope::Standalone(target.doc_id), Scope::Story),
+            )
+        };
         if let Ok((recording_enabled, _)) = recording_setting(editor, vault, target)
             && let Ok(received) = self.clock.observe(recording_enabled)
         {
@@ -271,7 +280,7 @@ impl Journal {
                     age_ms: mark.age_ms,
                     edit: Edit {
                         doc: target.doc_id,
-                        scope,
+                        place,
                         version_id: Some(version_id),
                         kind: mark.kind,
                         added: mark.added,

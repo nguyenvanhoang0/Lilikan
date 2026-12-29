@@ -12,6 +12,7 @@ mod jobs;
 mod journal;
 mod journey;
 mod library;
+mod module_hooks;
 mod publishing;
 mod search;
 mod state;
@@ -132,6 +133,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         wiki::wiki_profile_find,
         wiki::wiki_profile_rename,
         wiki::wiki_profile_types_set,
+        wiki::wiki_profile_volume_set,
         wiki::wiki_profile_archive,
         wiki::wiki_profile_restore,
         wiki::wiki_alias_add,

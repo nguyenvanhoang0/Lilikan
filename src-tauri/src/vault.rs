@@ -8,10 +8,17 @@ use std::{
 
 use fs2::FileExt;
 use lilikan_core::{
-    common::{UtcMs, error::AppError, id::OpId},
-    foundation::n1_vault::{
-        opening::{self, VaultStatusSnapshot},
-        storage::Vault,
+    common::{
+        UtcMs,
+        error::AppError,
+        id::{OpId, StoryId},
+    },
+    foundation::{
+        n1_vault::{
+            opening::{self, VaultStatusSnapshot},
+            storage::Vault,
+        },
+        n2_library::{LibStoryGetReq, lib_story_get},
     },
     modules::m02_wiki::catalog::initialize_missing_scopes,
 };
@@ -19,7 +26,10 @@ use serde::{Deserialize, Serialize};
 use tauri::State;
 use uuid::Uuid;
 
-use crate::state::{AppState, utc_now_ms};
+use crate::{
+    module_hooks,
+    state::{AppState, utc_now_ms},
+};
 
 pub(crate) mod desktop;
 pub(crate) mod package_scope;
@@ -265,6 +275,18 @@ fn open_entry(
 /// chính: phạm vi còn thiếu được bù ở lần mở kho sau.
 pub(crate) fn fill_wiki_defaults(vault: &Vault) {
     let _ = utc_now_ms().and_then(|now| initialize_missing_scopes(vault, now));
+}
+
+/// Xét lại việc Cần xử lý của các Truyện vừa nhập hoặc vừa bật lại công cụ, sau khi việc chính đã
+/// xong. Mỗi Truyện một giao dịch: Truyện lỗi không chặn Truyện sau và không làm hỏng việc chính.
+pub(crate) fn recheck_stories(vault: &Vault, stories: &[StoryId]) {
+    if vault.is_read_only() {
+        return;
+    }
+    for &story_id in stories {
+        let _ = lib_story_get(vault, LibStoryGetReq { story_id })
+            .and_then(|story| module_hooks::recheck(vault, story.context_id, utc_now_ms()?));
+    }
 }
 
 /// Mở bản làm việc đã gắn thư mục kho. Bản chưa gắn (sổ hỏng hoặc thư mục bị xóa) là lỗi của lõi.

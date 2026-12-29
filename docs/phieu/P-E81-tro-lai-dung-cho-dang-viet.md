@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, thanh điều hướng, Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-E86 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-05, MD-06, MD-10 và nửa sau MD-09. P-B10 để việc này cho «phiếu sau», chưa ai nhận.
+- **Bản sửa của** Không có. Gộp P-E86 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-05, MD-06, MD-10 và nửa sau MD-09. P-B10 để việc này cho «phiếu sau», chưa ai nhận. TL thêm ca 11 ngày 30/12 theo [đối chiếu giao diện 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), HD-78.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** —; **Mở khóa** —
+- **Cần có trước** —; **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
 
@@ -13,18 +13,18 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 316–327 | 316–327 | 88 |
-| 2 | `app/src/app/App.svelte` | dòng 357–378 | 357–378 | 119 |
-| 3 | `app/src/app/App.svelte` | dòng 853–875 | 853–875 | 107 |
-| 4 | `app/src/app/App.svelte` | dòng 1522–1532 | 1522–1532 | 25 |
+| 1 | `app/src/app/App.svelte` | dòng 323–334 | 323–334 | 88 |
+| 2 | `app/src/app/App.svelte` | dòng 364–385 | 364–385 | 119 |
+| 3 | `app/src/app/App.svelte` | dòng 860–882 | 860–882 | 107 |
+| 4 | `app/src/app/App.svelte` | dòng 1575–1585 | 1575–1585 | 25 |
 | 5 | `app/src/lib/workspace/caret.ts` | dòng 28–58 | 28–58 | 146 |
 | 6 | `docs/thiet-ke/van-ban/M06-Tim-kiem.md` | dòng 22–27 | 22–27 | 84 |
 | 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 56–66 | 56–66 | 286 |
-| 8 | `app/src/app/App.svelte` | dòng 418–446 | 418–446 | 82 |
-| 9 | `app/src/app/App.svelte` | dòng 853–880 | 853–880 | 123 |
+| 8 | `app/src/app/App.svelte` | dòng 425–453 | 425–453 | 82 |
+| 9 | `app/src/app/App.svelte` | dòng 860–887 | 860–887 | 123 |
 | 10 | `app/src/app/DocPane.svelte` | dòng 298–372 | 298–372 | 336 |
 | 11 | `app/src/app/DocPane.svelte` | dòng 568–600 | 568–600 | 73 |
-| 12 | `app/src/app/StudioPage.svelte` | dòng 924–955 | 924–955 | 164 |
+| 12 | `app/src/app/StudioPage.svelte` | dòng 928–959 | 928–959 | 164 |
 | 13 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 335–360 | 335–360 | 138 |
 | 14 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 500–585 | 500–585 | 418 |
 
@@ -46,10 +46,11 @@
 | 8 | Soạn thảo mở từ Tìm kiếm khi có Chương 80 đang viết | có lối «← Về Chương 80 đang viết» |
 | 9 | Mở lại app vào thẳng một Chương thuộc Truyện | nút quay lại ghi và về Truyện, không về Thư viện |
 | 10 | Mở lại app khi con trỏ ở giữa một Chương dài | dòng đang viết nằm khoảng giữa vùng viết, không bị cắt; Chương ngắn thì không cuộn |
+| 11 | Đang ở Soạn thảo, đang gõ | mục này là **mục đang ở** (`aria-current`), chú giải ghi tên Chương; bấm vào thì focus về vùng viết, gõ tiếp vào đúng chỗ. Nay nút mờ, ghi «Chưa mở tài liệu nào», bấm thì chữ gõ tiếp mất |
 
 ## Phạm vi sửa
 
-`app/src/app/App.svelte`, `StudioPage.svelte` (báo có lần sửa, lối về), `app/src/lib/workspace/caret.ts`, `app/src/lib/features/search/`, `app/src/lib/i18n/vi.json`, bộ thử tương ứng. Không Rust. Cộng Phạm vi sửa của các phần sau.
+`app/src/app/App.svelte`, `Navbar.svelte`, `StudioPage.svelte` (báo có lần sửa, lối về), `app/src/lib/workspace/caret.ts`, `app/src/lib/features/search/`, `app/src/lib/i18n/vi.json`, bộ thử tương ứng. Không Rust. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -126,7 +127,7 @@
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4, 8, 9, 10 đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca; ca 1, 3, 4, 8, 9, 10, 11 đỏ trước khi sửa.
 - [ ] Phần 2: Mọi ca của Bảng ca; ca 1 (hàng 4 đến 7), 2, 5 đỏ trước khi sửa; đi hết Mục tiêu chỉ bằng bàn phím.
 - [ ] Phần 2: Ca thử sẵn có của P-B95 ca 8, 12 đổi theo bảng này, kể tên ở Bàn giao; ca khác không đổi kỳ vọng.
 - [ ] Phần 2: **Người kiểm:** thử trên Windows ở hai cỡ cửa sổ.

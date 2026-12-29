@@ -48,7 +48,7 @@ fn unlink_redirect_in_use() {
     };
     blocked("text_link");
     c.execute(
-        "UPDATE wiki_text_links SET confirm_code='rejected' WHERE profile_id=?1",
+        "UPDATE wiki_text_links SET confirm_code='rejected', profile_id=NULL WHERE profile_id=?1",
         [X.as_bytes()],
     )
     .unwrap();

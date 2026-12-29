@@ -490,6 +490,45 @@ fn migration_uses_open_time_and_run_keeps_start_time() {
 }
 
 #[test]
+fn checkpoints_follow_the_outcome_batch_in_order() {
+    // Nghiệm thu P-B52: tách được chờ hàng đợi, dọn WAL và mở giao dịch của lô kết cục.
+    let dir = TempDir::new();
+    let (sender, reached) = crossbeam_channel::unbounded();
+    let recorder = Recorder::open(
+        &dir.0,
+        Instant::now(),
+        true,
+        RunKind::Cold,
+        "0.1.0",
+        NonZeroUsize::MIN,
+        move |checkpoint| {
+            let name = match checkpoint {
+                RecorderCheckpoint::BeforeReceive => "before_receive",
+                RecorderCheckpoint::BatchReceived => "batch_received",
+                RecorderCheckpoint::BeforeBegin => "before_begin",
+                RecorderCheckpoint::BeforeOutcomeCommit => "before_outcome_commit",
+            };
+            let _ = sender.send(name);
+        },
+    );
+    recorder.finish_before(
+        RunOutcome::ForcedClose,
+        Instant::now() + Duration::from_secs(60),
+    );
+    recorder.shutdown();
+    assert_eq!(
+        reached.iter().collect::<Vec<_>>(),
+        [
+            "before_receive",
+            "batch_received",
+            "before_begin",
+            "before_outcome_commit",
+            "before_receive",
+        ]
+    );
+}
+
+#[test]
 fn full_queue_drops_and_flags_observation_without_waiting() {
     let (sender, receiver) = bounded(1);
     let dir = TempDir::new();
