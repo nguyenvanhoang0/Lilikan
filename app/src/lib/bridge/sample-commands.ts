@@ -5,6 +5,7 @@
 // Khi chạy dev, `?sample=empty` dựng kho rỗng và `?sample=error&code=<mã loi.toml>` làm mọi lệnh đọc Thư viện
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
+import { sampleArchive, type SampleArchiveState } from "./sample-archive";
 import { sampleIdeas, type SampleUseTarget } from "./sample-ideas";
 import {
   sampleTimelines,
@@ -116,6 +117,8 @@ interface SampleState {
   goalPins?: string[];
   wiki?: WikiProfileGetRes[];
   reviews?: LibReviewItem[];
+  // Trống ở bản mẫu đã lưu trước P-E20.
+  archive?: SampleArchiveState;
   milestones?: JourMilestone[];
   pins?: string[];
   publications?: Record<string, PublicationState>;
@@ -819,14 +822,55 @@ export function sampleCommands(
       ? { ...goal, target: goal.waiting.target, waiting: null }
       : goal;
   }
+  const ideas = sampleIdeas(
+    storage,
+    SAMPLE_WORKSPACE.library_id,
+    () => state.stories.map((s) => s.story),
+    useTarget,
+    fail,
+  );
+  const scenes = sampleTimelines({
+    book: timelineBook,
+    persist,
+    once,
+    read: libraryRead,
+    timelines,
+    outline(contextId) {
+      if (contextId === SAMPLE_WORKSPACE.library_context_id)
+        return { volumes: [], chapters: [] };
+      const story = state.stories.find((s) => s.context_id === contextId);
+      if (!story) return null;
+      return {
+        volumes: story.volumes,
+        chapters: chaptersOf(story.story.story_id)
+          .filter(({ archived }) => !archived)
+          .map(({ chapter_id, volume_id, title }) => ({
+            chapter_id,
+            volume_id,
+            title,
+          })),
+      };
+    },
+    ensureStoryTimeline: (contextId, name) =>
+      ensureTimeline(newOpId(), contextId, name),
+    readOnly: options.readOnly === true,
+    fail,
+  });
   const commands: Omit<WritingCommands, "cfgLocalSet"> = {
-    ...sampleIdeas(
-      storage,
-      SAMPLE_WORKSPACE.library_id,
-      () => state.stories.map((s) => s.story),
-      useTarget,
+    ...ideas,
+    ...scenes,
+    ...sampleArchive({
+      state: (state.archive ??= { rows: [], restored: {} }),
+      ideas,
+      scenes,
+      read: libraryRead,
+      // Kiểm quyền ghi trước, rồi mới xét lượt gửi lại như lõi.
+      write: (opId, run) =>
+        attempt(() => {
+          if (options.readOnly) fail("vault.read_only");
+        }).then(() => once(opId, run)),
       fail,
-    ),
+    }),
     cfgLocalGet({ key }) {
       return Promise.resolve({
         value: JSON.parse(
@@ -955,33 +999,6 @@ export function sampleCommands(
       once(op_id, () => ({
         timeline: ensureTimeline(op_id, context_id, name),
       })),
-    ...sampleTimelines({
-      book: timelineBook,
-      persist,
-      once,
-      read: libraryRead,
-      timelines,
-      outline(contextId) {
-        if (contextId === SAMPLE_WORKSPACE.library_context_id)
-          return { volumes: [], chapters: [] };
-        const story = state.stories.find((s) => s.context_id === contextId);
-        if (!story) return null;
-        return {
-          volumes: story.volumes,
-          chapters: chaptersOf(story.story.story_id)
-            .filter(({ archived }) => !archived)
-            .map(({ chapter_id, volume_id, title }) => ({
-              chapter_id,
-              volume_id,
-              title,
-            })),
-        };
-      },
-      ensureStoryTimeline: (contextId, name) =>
-        ensureTimeline(newOpId(), contextId, name),
-      readOnly: options.readOnly === true,
-      fail,
-    }),
     jourSessionList: ({ from_day, through_day, filter }) =>
       libraryRead(() => ({
         sessions: SAMPLE_WORKSPACE.act_sessions

@@ -84,6 +84,11 @@ import {
   libVolumeCreate,
   libVolumeDelete,
   libVolumeUpdate,
+  vaultArchive,
+  vaultArchiveList,
+  vaultRestore,
+  wikiProfileArchive,
+  wikiProfileRestore,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
@@ -115,6 +120,11 @@ export interface WritingCommands {
   readonly cfgLocalGet: typeof cfgLocalGet;
   readonly cfgLocalSet: typeof cfgLocalSet;
   readonly vaultOpen: typeof vaultOpen;
+  readonly vaultArchive: typeof vaultArchive;
+  readonly vaultArchiveList: typeof vaultArchiveList;
+  readonly vaultRestore: typeof vaultRestore;
+  readonly wikiProfileArchive: typeof wikiProfileArchive;
+  readonly wikiProfileRestore: typeof wikiProfileRestore;
   readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
   readonly vaultExport: typeof vaultExport;
@@ -203,6 +213,11 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgLocalGet,
   cfgLocalSet,
   vaultOpen,
+  vaultArchive,
+  vaultArchiveList,
+  vaultRestore,
+  wikiProfileArchive,
+  wikiProfileRestore,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,

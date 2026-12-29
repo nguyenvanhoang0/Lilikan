@@ -40,7 +40,7 @@ const ALONG_DRAFT = "Nháp mùa nước rong";
 const KEEP_CONTENT = "Xóa Quyển, giữ nội dung";
 
 async function openArchive(page, query = "") {
-  await page.goto(`/#/p/archive${query}`);
+  await page.goto(`/#/p/archive-sample${query}`);
   await expect(frame(page)).toBeVisible();
 }
 
@@ -187,7 +187,7 @@ test.describe("chapters", () => {
     await openVolume(page);
     await chapterCommand(page, CHAPTER_13, "Lưu trữ");
     await expect(toast(page)).toContainText("Hoàn tác");
-    await go(page, "#/p/archive");
+    await go(page, "#/p/archive-sample");
     await row(page, CHAPTER_13).hover();
     await purge(page, CHAPTER_13).click();
     await expect(toast(page)).toContainText("Hoàn tác");
@@ -298,7 +298,7 @@ test.describe("volumes", () => {
       "2 Chương của Quyển đang ở Lưu trữ. Xóa Quyển thì khi khôi phục, chúng về ngoài Quyển.",
     );
     await inDialog(page, KEEP_CONTENT).click();
-    await go(page, "#/p/archive");
+    await go(page, "#/p/archive-sample");
     const places = ["Con nước ngược", "Qua vàm"].map((name) =>
       row(page, name).locator("[data-place]"),
     );
@@ -358,7 +358,7 @@ test.describe("leaving while the box is closing", () => {
     test(`removing a volume still offers undo: ${when}`, async ({ page }) => {
       await openVolume(page, 8);
       await volumeCommand(page, 8, "Xóa Quyển");
-      await submitAndLeave(page, KEEP_CONTENT, "#/p/archive", delay);
+      await submitAndLeave(page, KEEP_CONTENT, "#/p/archive-sample", delay);
       await expect(toast(page)).toHaveCount(1);
       await expect(toast(page)).toContainText("Đã xóa Quyển 8.");
       for (const name of PLACES)
@@ -422,7 +422,7 @@ test.describe("leaving while the box is closing", () => {
     await expect(toast(page)).toContainText(`${VOLUME_4} và «Bến đợi»`);
     await undo(page);
     await expect(toast(page)).toContainText("«Bến đợi» trở lại Lưu trữ.");
-    await go(page, "#/p/archive");
+    await go(page, "#/p/archive-sample");
     await total(page, "50 mục");
   });
 
@@ -431,7 +431,7 @@ test.describe("leaving while the box is closing", () => {
   }) => {
     await openVolume(page);
     await chapterCommand(page, CHAPTER_13, "Lưu trữ");
-    await go(page, "#/p/archive");
+    await go(page, "#/p/archive-sample");
     await purge(page, CHAPTER_13).focus();
     await page.keyboard.press("Enter");
     await submitAndLeave(page, "Xóa vĩnh viễn", "#/p/archive-actions", null);
@@ -444,7 +444,7 @@ test.describe("leaving while the box is closing", () => {
   test("cancelling and leaving reports nothing", async ({ page }) => {
     await openVolume(page, 8);
     await volumeCommand(page, 8, "Xóa Quyển");
-    await submitAndLeave(page, "Hủy", "#/p/archive", null);
+    await submitAndLeave(page, "Hủy", "#/p/archive-sample", null);
     await expect(row(page, PLACES[0]).locator("[data-place]")).toHaveText(
       "Mùa gió chướng › Quyển 8 · Ngược dòng",
     );
