@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo nhiều khung, Mở nhanh.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-07. TL sửa theo mô phỏng [#1218](https://github.com/nguyenvanhoang0/Lilikan/pull/1218) 29/12. TL sửa theo mô phỏng [#1233](https://github.com/nguyenvanhoang0/Lilikan/pull/1233) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1233 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1233 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139); **Mở khóa** [P-E68](P-E68-soan-thao-nho-bo-cuc.md)
 
 ## Mục lục đọc
