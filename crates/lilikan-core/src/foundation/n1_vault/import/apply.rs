@@ -735,6 +735,11 @@ impl<'a> ImportRun<'a> {
                 Some(ImportDecision::KeepLocal) => "keep_local",
                 None | Some(ImportDecision::Copy) => UNRESOLVED,
             }
+        } else if comparison.state == Match::New
+            && let Some(local) = records::same_content_row(tx, &record)?
+        {
+            target = Some(local);
+            "reuse"
         } else if comparison.state == Match::New {
             assets::publish_for(self.vault, tx, &record, assets)?;
             if kind == "doc_revision" {

@@ -25,6 +25,12 @@ export function needsTarget(stage: Stage): boolean {
   return stage === "ready" || stage === "published";
 }
 
+// `outdated`: đã có lần xác nhận mới hơn nên không hoàn tác.
+export type StageUndoResult = "done" | "outdated";
+
+// `before`: Chương như lúc trước khi đặt nhãn.
+export type StageUndo = (before: StructureChapter) => Promise<StageUndoResult>;
+
 export type StageCommand =
   | {
       readonly kind: "confirm";

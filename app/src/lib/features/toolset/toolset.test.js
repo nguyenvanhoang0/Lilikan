@@ -392,5 +392,5 @@ test("defaults_for_new_stories_never_touch_the_story", () => {
 });
 
 test("counts_the_wiki_profiles_the_story_uses", () => {
-  assert.equal(sample.SAMPLE_WIKI_PROFILES, 5);
+  assert.equal(sample.SAMPLE_WIKI_PROFILES, 9);
 });

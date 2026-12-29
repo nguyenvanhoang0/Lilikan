@@ -10,6 +10,10 @@ import type { ContextId } from "../../types/gen/ContextId";
 import type { CoverChange } from "../../types/gen/CoverChange";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { LibChapterCreateRes } from "../../types/gen/LibChapterCreateRes";
+import type { LibChapterStagesGetRes } from "../../types/gen/LibChapterStagesGetRes";
+import type { LibChaptersMoveReq } from "../../types/gen/LibChaptersMoveReq";
+import type { LibChaptersMoveRes } from "../../types/gen/LibChaptersMoveRes";
+import type { LibProgressConfirmReq } from "../../types/gen/LibProgressConfirmReq";
 import type { LibDocPlaceGetRes } from "../../types/gen/LibDocPlaceGetRes";
 import type { LibDraftListRes } from "../../types/gen/LibDraftListRes";
 import type { LibImageImportRes } from "../../types/gen/LibImageImportRes";
@@ -78,6 +82,11 @@ export interface ChapterPlace {
 export interface StoryRead {
   readonly story: StoryDetails;
   readonly chapters: Chapter[];
+  // Dấu thứ tự kể đọc cùng lượt với `chapters`, gửi lại khi gom Chương (phiếu P-E11).
+  readonly stamp: string | null;
+  // Cách đánh số của các loại và nhãn của mọi Chương. Đọc lỗi thì trống, kèm lỗi; danh sách vẫn dùng được.
+  readonly stages: LibChapterStagesGetRes | null;
+  readonly stages_error: unknown;
 }
 
 export interface StoryHome {
@@ -131,6 +140,12 @@ export interface LibraryAdapter {
       readonly before_chapter_id: ChapterId | null;
     },
   ): Promise<unknown>;
+  // Dời nhiều Chương trong một lượt ghi, kể cả tạo Quyển mới (phiếu P-E11).
+  moveChapters(req: LibChaptersMoveReq): Promise<LibChaptersMoveRes>;
+  undoMoveChapters(opId: OpId, moveOpId: OpId): Promise<unknown>;
+  // `op_id` cũng là ID của mốc.
+  confirmStage(req: LibProgressConfirmReq): Promise<unknown>;
+  undoStage(progressId: string): Promise<unknown>;
   // Đổi tên trả bản ghi sau khi ghi: tên lõi giữ có thể khác chữ đã gõ (bỏ khoảng trắng hai đầu).
   renameStory(opId: OpId, storyId: StoryId, title: string): Promise<Story>;
   renameVolume(
@@ -184,6 +199,11 @@ export function libraryAdapter(
     | "libStoryCreate"
     | "libChapterCreate"
     | "libChapterMove"
+    | "libChapterStagesGet"
+    | "libChaptersMove"
+    | "libChaptersMoveUndo"
+    | "libProgressConfirm"
+    | "libProgressUndo"
     | "libVolumeCreate"
     | "libVolumeDelete"
     | "libStoryUpdate"
@@ -199,8 +219,8 @@ export function libraryAdapter(
     | "edDocCreate"
   >,
 ): LibraryAdapter {
-  async function readStory(story_id: StoryId): Promise<StoryRead> {
-    const [story, { chapters }] = await Promise.all([
+  async function readPlaces(story_id: StoryId) {
+    const [story, { chapters, stamp }] = await Promise.all([
       commands.libStoryGet({ story_id }),
       commands.libChapterList({
         story_id,
@@ -209,7 +229,18 @@ export function libraryAdapter(
         volume_id: null,
       }),
     ]);
-    return { story, chapters };
+    return { story, chapters, stamp };
+  }
+
+  async function readStory(story_id: StoryId): Promise<StoryRead> {
+    const [places, stages] = await Promise.all([
+      readPlaces(story_id),
+      commands.libChapterStagesGet({ story_id, context_id: null }).then(
+        (read) => ({ stages: read, stages_error: null }),
+        (stages_error: unknown) => ({ stages: null, stages_error }),
+      ),
+    ]);
+    return { ...places, ...stages };
   }
 
   return {
@@ -317,7 +348,7 @@ export function libraryAdapter(
     createVolume: (op_id, story_id) =>
       commands.libVolumeCreate({ op_id, story_id }),
     async deleteEmptyVolume(op_id, { story_id, context_id }, volume_id) {
-      const { story, chapters } = await readStory(story_id);
+      const { story, chapters } = await readPlaces(story_id);
       // Lượt trước hết hạn chờ nhưng lõi đã xóa.
       if (!story.volumes.some((item) => item.volume_id === volume_id))
         return true;
@@ -340,6 +371,11 @@ export function libraryAdapter(
     },
     moveChapter: (op_id, home, chapter_id, to) =>
       commands.libChapterMove({ op_id, ...home, chapter_id, ...to }),
+    moveChapters: (req) => commands.libChaptersMove(req),
+    undoMoveChapters: (op_id, move_op_id) =>
+      commands.libChaptersMoveUndo({ op_id, move_op_id }),
+    confirmStage: (req) => commands.libProgressConfirm(req),
+    undoStage: (progress_id) => commands.libProgressUndo({ progress_id }),
     renameStory: (op_id, story_id, title) =>
       commands.libStoryUpdate({ op_id, story_id, title }),
     renameVolume: (op_id, story_id, volume_id, title) =>

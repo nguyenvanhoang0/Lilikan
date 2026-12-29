@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cột Kiểm tra của Soạn thảo; sao lưu.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1022](https://github.com/nguyenvanhoang0/Lilikan/pull/1022), vòng 2 [#1033](https://github.com/nguyenvanhoang0/Lilikan/pull/1033). PR #956 (P-A64) đang sửa `reconcile.rs`, `story_copy.rs`: ai gộp sau lấy `main`. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15.
 
-- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1033 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** Schema · **Mô phỏng** #1033 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B98](P-B98-kiem-tra-trong-luc-viet.md) đã gộp); **Mở khóa** [P-E27](P-E27-noi-kiem-tra-khi-viet.md)
 
 ## Mục lục đọc
@@ -50,19 +50,19 @@ Tác giả bỏ qua «bỗng» ở Chương 12 với phạm vi «Chương này»
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu qua lệnh thật, gồm vòng sao lưu và phục hồi.
-- [ ] Gửi lại `op_id`, cùng và khác nội dung; gỡ điều đã gỡ. Kho chỉ đọc: thêm và gỡ trả `vault.read_only`, `list` vẫn đọc được.
-- [ ] Bỏ qua «bỗng» phạm vi `story` hai lần, khác `op_id`: một dòng.
-- [ ] Hai Truyện không thấy điều bỏ qua của nhau.
-- [ ] «gió» bỏ qua ở hai chỗ là hai dòng, gỡ một còn một; ID đoạn gửi khác thứ tự vẫn là một dòng.
-- [ ] Dòng `story` qua sao lưu, phục hồi; Sao chép cả Truyện rồi gỡ ở bản sao thì bản gốc còn.
-- [ ] Dời bản thảo sang Truyện khác: dòng đi theo. Hai kho cùng Doc như nhau, cùng một điều khác ID, nhập gộp: một dòng.
+- [x] Ca ở Mục tiêu qua lệnh thật, gồm vòng sao lưu và phục hồi.
+- [x] Gửi lại `op_id`, cùng và khác nội dung; gỡ điều đã gỡ. Kho chỉ đọc: thêm và gỡ trả `vault.read_only`, `list` vẫn đọc được.
+- [x] Bỏ qua «bỗng» phạm vi `story` hai lần, khác `op_id`: một dòng.
+- [x] Hai Truyện không thấy điều bỏ qua của nhau.
+- [x] «gió» bỏ qua ở hai chỗ là hai dòng, gỡ một còn một; ID đoạn gửi khác thứ tự vẫn là một dòng.
+- [x] Dòng `story` qua sao lưu, phục hồi; Sao chép cả Truyện rồi gỡ ở bản sao thì bản gốc còn.
+- [x] Dời bản thảo sang Truyện khác: dòng đi theo. Hai kho cùng Doc như nhau, cùng một điều khác ID, nhập gộp: một dòng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -71,4 +71,13 @@ Luật kiểm tra; giao diện ([P-E27](P-E27-noi-kiem-tra-khi-viet.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 11/11. Đọc thêm: `import/records.rs`, `package/snapshot.rs`, `import/items.rs` (nối loại bản ghi mới, xem trước không báo nhầm); `n3_editor/empty_drafts.rs` (chỗ dùng `doc_notes`); báo cáo #1022, #1033.
+- **Đã xong:** bảng `check_dismissals` (`0030_n3_dieu_da_bo_qua.sql`), hai chỉ mục duy nhất (có Doc, cả Truyện); ba lệnh `ed_check_dismissal_*`; loại bản ghi `check_dismissal` ở gói, nhập, dựng lại; dời bản thảo mang dòng theo; ba số `bo_qua_*` ở `[kiem_tra]`.
+- **Cho P-E27:** `add` và `list` nhận `context_id`, `doc_id` của Doc đang xem, cả khi phạm vi là `story`; dòng trả về có `doc_id: null` khi là `story`. `add` trả dòng đang có nếu trùng, nên dùng `dismissal_id` trong kết quả, không dùng `op_id`. `list` xếp cũ trước.
+- **Chọn hẹp:** Doc hoặc ngữ cảnh đã Lưu trữ thì `list`, `add` trả `notfound.archived` như `ed_doc_open`, dòng vẫn còn; khóa trống là `input.invalid`; tiêu đề, chi tiết khác cũng là «khác nội dung» khi gửi lại `op_id`; 200 ID đoạn đếm sau khi bỏ trùng.
+- **Dữ liệu mẫu:** không thêm dòng vào `du_lieu_mau/workspace.sql`, vì bộ thử nâng cấp nạp tệp đó vào kho dừng ở migration 0008.
+- **Kiểm:** fmt, clippy, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `check_*.py`, `pnpm check`, `lint`, `format:check`, `node --test` xanh. `cargo test`: lõi 2.868 đạt, adapter 346 đạt, bộ thử tích hợp xanh; 3 ca `p_c13_round_*` (chỉ mục chỉ đọc) đỏ vì phiên chạy bằng root, chạy bằng người dùng thường thì cả ba xanh. Playwright và Windows chờ CI.
+- **Còn mở:** P-E27. Chạm #1082 ở `import/apply.rs`, `import/reconcile.rs`: bên gộp sau lấy `main`.
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:** gói có loại `check_dismissal` thì bản app cũ hơn báo `io.unreadable`, như mọi loại bản ghi nền thêm trước đây; chưa thêm khóa `vault_capabilities`. Có cần không?

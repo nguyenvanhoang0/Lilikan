@@ -15,6 +15,8 @@ after = "cau_truc.schema.json"
 neighbors = "tu_do: ID các mục lân cận để đặt lại thứ tự"
 [workspace.format_role_rules]
 style = "tu_do: kiểu trình bày của vai trò (nghiêng, màu, thụt lề)"
+[workspace.check_dismissals]
+paragraph_ids = "tu_do: mảng ID đoạn (chuỗi) xếp tăng dần, không trùng; rỗng khi khóa so đã chứa đoạn"
 [workspace.local_resume_points]
 caret = "chung.schema.json#/$defs/vi_tri_van_ban"
 [workspace.local_panes]

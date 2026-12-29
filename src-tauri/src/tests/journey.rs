@@ -570,3 +570,77 @@ fn goal_ipc_preserves_archived_slot() {
     app.call("jour_goal_pin_add", action());
     assert_eq!(pins(), [c.as_str(), a.as_str(), b.as_str()]);
 }
+
+// Nghiệm thu P-M95: bốn phạm vi qua IPC; hôm nay lấy từ đồng hồ của adapter, lỗi lõi giữ nguyên.
+#[test]
+fn output_ipc_reads_every_scope() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    set_enabled(&app, false);
+    let story = app.create_story(1).id;
+    let story_id: Uuid = serde_json::from_value(json!(story)).unwrap();
+    let session = Uuid::new_v4();
+    app.state()
+        .session()
+        .unwrap()
+        .vault
+        .write(DbFile::Journal, |tx| {
+            tx.execute(
+                "INSERT INTO act_sessions (session_id, session_kind, source_code, started_utc_ms,
+                     ended_utc_ms, local_day, tz_offset_min, rule_version, scope_id)
+                 VALUES (?1, 'writing', 'auto', 1, 2, '2025-03-01', 420, 1, ?2)",
+                (session.as_bytes(), story_id.as_bytes()),
+            )?;
+            tx.execute(
+                "INSERT INTO act_counts (session_id, batch_seq, item_no, day, txn_kind, added,
+                     rule_version, scope_kind, scope_id)
+                 VALUES (?1, 1, 0, '2025-03-01', 'typing', 320, 1, 'story', ?2)",
+                (session.as_bytes(), story_id.as_bytes()),
+            )?;
+            tx.execute(
+                "INSERT INTO act_session_day_totals VALUES (?1, '2025-03-01', 90000)",
+                [session.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let request = |scope: serde_json::Value, from: &str, to: &str| json!({"scope":scope,"from":from,"to":to,"tz_offset_min":420});
+    let written = json!({"words":320,"minutes":1.5,"sessions":1});
+    let none = json!({"words":0,"minutes":0.0,"sessions":0});
+
+    for (scope, expected) in [
+        (json!("all"), &written),
+        (json!({"story":story}), &written),
+        (json!("standalone"), &none),
+    ] {
+        let output = app.call(
+            "jour_output_get",
+            request(scope, "2025-03-01", "2025-03-02"),
+        );
+        assert_eq!(
+            output,
+            json!({
+                "days":[
+                    {"day":"2025-03-01","amounts":expected,"status":"measured"},
+                    {"day":"2025-03-02","amounts":none,"status":"measured"}
+                ],
+                "total":expected
+            })
+        );
+    }
+    let future = app.call(
+        "jour_output_get",
+        request(json!("all"), "9000-01-01", "9000-01-01"),
+    );
+    assert_eq!(future["days"][0]["status"], "upcoming");
+    assert_eq!(future["total"]["words"], json!(null));
+    for (scope, to, code) in [
+        (json!("all"), "2025-02-28", "input.invalid"),
+        (json!({"volume":op()}), "2025-03-01", "notfound.object"),
+    ] {
+        let error = app
+            .invoke("jour_output_get", request(scope, "2025-03-01", to))
+            .unwrap_err();
+        assert_eq!(error["code"], code);
+    }
+}

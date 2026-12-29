@@ -491,3 +491,85 @@ fn archived_target_allows_resolution() {
     assert_eq!(item["target_presence"], "archived");
     assert_eq!(item["state"], "done");
 }
+
+/// Nguồn tên từ chối đọc đích của việc loại lạ.
+struct KnownKindsOnly(&'static str);
+impl ReviewTargetNames for KnownKindsOnly {
+    fn kind(&self) -> &str {
+        self.0
+    }
+    fn titles(
+        &self,
+        _: &rusqlite::Connection,
+        targets: &[ReviewTarget],
+    ) -> Result<ReviewTitles, AppError> {
+        panic!("{} read {} hidden targets", self.0, targets.len())
+    }
+}
+
+#[test]
+// Nghiệm thu P-A85 ca 4, 5: loại lạ để trống tên đích khi đọc lẫn khi đánh dấu, loại đã biết giữ tên.
+fn unknown_kind_hides_target_names_everywhere() {
+    let q = Queue::new();
+    add_wiki(q.db.vault(), q.scope.0);
+    volume(q.db.vault(), q.scope);
+    chapter(q.db.vault(), q.scope, None);
+    q.sql(
+        "UPDATE volumes SET title='V'; UPDATE chapters SET title='C'; UPDATE docs SET title='D';",
+    );
+    let kinds = [
+        "story",
+        "volume",
+        "chapter",
+        "doc",
+        "tl_scene",
+        "wiki_profile",
+    ];
+    let names = ["A", "V", "C", "D", "S", "P"];
+    let add = |item_kind: &str| {
+        q.sql(&format!(
+            "INSERT INTO review_queue(item_id,scope_id,context_id,source_part,item_kind,dedupe_key,target_id,target_kind,created_utc_ms)
+             SELECT randomblob(16),c.scope_id,c.context_id,'test','{item_kind}','{item_kind}:'||o.kind,o.object_id,o.kind,3
+             FROM contexts c, objects o
+             WHERE c.context_id=(SELECT context_id FROM review_queue WHERE item_kind='anchor_relink')
+               AND o.kind IN ('story','volume','chapter','doc','tl_scene','wiki_profile')"
+        ))
+    };
+    add("future_kind");
+    add("note_open");
+
+    let page = q.list(json!({"item_kinds":["future_kind","note_open"]}));
+    let items = page["items"].as_array().unwrap();
+    assert_eq!(items.len(), 2 * kinds.len());
+    for item in items {
+        let index = kinds
+            .iter()
+            .position(|k| item["target_kind"] == *k)
+            .unwrap();
+        let hidden = item["item_kind"] == "future_kind";
+        let expected = if hidden { "" } else { names[index] };
+        assert_eq!(item["target_title"], expected, "listed {item}");
+        // Chỉ tên đích bị ẩn: việc, đích và Truyện vẫn đọc được.
+        assert_eq!(item["target_presence"], "active");
+        assert_eq!(item["story_title"], "A");
+
+        let req = json!({"op_id":OpId::new(),"item_id":item["item_id"],"expected_state":"open","state":"done"});
+        let resolve = |sources: &[&dyn ReviewTargetNames]| {
+            let req = serde_json::from_value(req.clone()).unwrap();
+            lib_review_resolve(q.db.vault(), req, 5, sources)
+                .unwrap()
+                .item
+        };
+        let known: [&dyn ReviewTargetNames; 2] =
+            [&TestNames("tl_scene"), &TestNames("wiki_profile")];
+        // Lượt gửi lại đi cùng đường đọc tên với lượt đầu.
+        for _ in 0..2 {
+            let resolved = resolve(&known);
+            assert_eq!(resolved.state, "done");
+            assert_eq!(resolved.target_title, expected, "resolved {item}");
+        }
+        if hidden {
+            resolve(&[&KnownKindsOnly("tl_scene"), &KnownKindsOnly("wiki_profile")]);
+        }
+    }
+}

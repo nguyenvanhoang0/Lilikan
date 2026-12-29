@@ -11,11 +11,8 @@
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import Pagination from "../../ui/basic/Pagination.svelte";
-  import TextField from "../../ui/basic/TextField.svelte";
-  import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import {
     ALL,
-    FREE,
     filterRows,
     isFiltered,
     ITEM_KINDS,
@@ -30,6 +27,8 @@
     type StoryRef,
   } from "./archive";
   import ArchiveRowItem from "./ArchiveRowItem.svelte";
+  import ArchiveTable from "./ArchiveTable.svelte";
+  import ArchiveTools from "./ArchiveTools.svelte";
   import { kindName, restoredText, rowName } from "./labels";
   import PurgeDialog from "./PurgeDialog.svelte";
   import RestoreDialog from "./RestoreDialog.svelte";
@@ -113,12 +112,6 @@
       (kind) => situation !== "off" || !MODULE_KINDS.includes(kind),
     ).map((kind) => ({ value: kind, label: kindName(kind) })),
   ]);
-  const storyOptions = $derived([
-    { value: ALL, label: t("archive.list.all_stories") },
-    ...stories.map(({ id, title }) => ({ value: id, label: title })),
-    { value: FREE, label: t("archive.list.free") },
-  ]);
-
   // Hoàn tác vẫn chạy khi đã rời màn, chỉ không còn chỗ để đưa focus tới.
   let mounted = true;
   onMount(() => {
@@ -353,36 +346,18 @@
       description={t("archive.list.first.description")}
     />
   {:else}
-    <div class="tools">
-      <div class="search">
-        <TextField
-          label={t("archive.list.search")}
-          value={filter.query}
-          oninput={(query: string) => setFilter({ query })}
-        />
-      </div>
-      <Dropdown
-        label={t("archive.list.kind")}
-        options={kindOptions}
-        value={filter.kind}
-        onchange={(kind: string) => setFilter({ kind })}
-      />
-      <Dropdown
-        label={t("archive.list.story")}
-        options={storyOptions}
-        value={filter.story}
-        onchange={(story: string) => setFilter({ story })}
-      />
-      {#if isFiltered(filter)}{@render clear()}{/if}
-      <span class="count" role="status">
-        {isFiltered(filter)
-          ? t("archive.list.count_filtered", {
-              count: matches.length,
-              total: shown.length,
-            })
-          : t("archive.list.count", { count: shown.length })}
-      </span>
-    </div>
+    <ArchiveTools
+      {filter}
+      {kindOptions}
+      {stories}
+      count={isFiltered(filter)
+        ? t("archive.list.count_filtered", {
+            count: matches.length,
+            total: shown.length,
+          })
+        : t("archive.list.count", { count: shown.length })}
+      onfilter={setFilter}
+    />
     {#if matches.length === 0}
       <EmptyState
         title={t("archive.list.no_match.title")}
@@ -392,28 +367,18 @@
         actions={clear}
       />
     {:else}
-      <div class="table">
-        <div class="head" aria-hidden="true">
-          <span></span>
-          <span>{t("archive.list.column.name")}</span>
-          <span>{t("archive.list.column.kind")}</span>
-          <span>{t("archive.list.column.place")}</span>
-          <span>{t("archive.list.column.day")}</span>
-          <span></span>
-        </div>
-        <ul aria-label={t("archive.list.rows")} bind:this={list}>
-          {#each visible as row (row.id)}
-            <ArchiveRowItem
-              {row}
-              {today}
-              {readOnly}
-              highlighted={row.id === focusId}
-              onrestore={() => onrestore(row)}
-              onpurge={() => (box = { kind: "purge", row })}
-            />
-          {/each}
-        </ul>
-      </div>
+      <ArchiveTable bind:list>
+        {#each visible as row (row.id)}
+          <ArchiveRowItem
+            {row}
+            {today}
+            {readOnly}
+            highlighted={row.id === focusId}
+            onrestore={() => onrestore(row)}
+            onpurge={() => (box = { kind: "purge", row })}
+          />
+        {/each}
+      </ArchiveTable>
       {#if pages > 1}
         <Pagination
           label={t("archive.list.pages")}
@@ -456,10 +421,6 @@
 
 <style>
   section {
-    /* A20 `.lr`: biểu tượng, Tên, Loại, Vị trí cũ, Ngày lưu trữ, Thao tác. */
-    --archive-columns: calc(var(--space-6) + var(--space-2)) minmax(0, 1fr)
-      calc(var(--space-7) * 2 + var(--space-4)) minmax(0, 0.9fr)
-      calc(var(--space-7) * 2) calc(var(--space-7) * 5);
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -486,44 +447,5 @@
 
   .result span {
     flex: 1;
-  }
-
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: var(--space-3);
-  }
-
-  /* A20 `.ltool .sbox`: ô tìm 280 px. */
-  .search {
-    inline-size: calc(var(--space-7) * 6 - var(--space-2));
-  }
-
-  .count {
-    margin-inline-start: auto;
-    color: var(--color-text-muted);
-    font-size: var(--font-size-secondary);
-    line-height: var(--control-height);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .head {
-    display: grid;
-    grid-template-columns: var(--archive-columns);
-    align-items: center;
-    gap: var(--space-3);
-    min-block-size: var(--control-height);
-    padding: 0 var(--space-2);
-    border-block-end: var(--border-width) solid var(--color-line);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-label);
-    font-weight: var(--font-weight-strong);
-  }
-
-  ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 </style>
