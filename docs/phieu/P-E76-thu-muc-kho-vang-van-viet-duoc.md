@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** khởi động app, màn 4c của A19.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 1 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): thay quyết định 07/12 «thư mục kho không còn thì hiện hộp chọn», về đúng đặc tả 02/12 §5 và F7. TL sửa theo mô phỏng [#1212](https://github.com/nguyenvanhoang0/Lilikan/pull/1212) 29/12. TL sửa theo mô phỏng [#1232](https://github.com/nguyenvanhoang0/Lilikan/pull/1232) 29/12.
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1232 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1232 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B22](P-B22-man-chua-mo-kho-theo-a19.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp); **Mở khóa** [P-E90](P-E90-noi-lai-thu-muc-kho.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
