@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** phát hành.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5 (TL 29/12).
 
 - **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C29](P-C29-dong-goi-cai-dat-windows.md), [P-C28](P-C28-bo-do-kho-lon.md), [P-E25](P-E25-noi-cot-phien-ban.md), [P-E26](P-E26-noi-viet-tiep.md), [P-E28](P-E28-noi-man-nhap-goi.md), [P-E20](P-E20-noi-trang-luu-tru.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md); **Mở khóa** —
+- **Cần có trước** [P-C36](P-C36-mo-kho-lon-nhanh.md), [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md), [P-A87](P-A87-goi-co-y-tuong-gan-vao-canh.md), [P-C29](P-C29-dong-goi-cai-dat-windows.md), [P-E25](P-E25-noi-cot-phien-ban.md), [P-E26](P-E26-noi-viet-tiep.md), [P-E28](P-E28-noi-man-nhap-goi.md), [P-E20](P-E20-noi-trang-luu-tru.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md) ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051); **Mở khóa** —
 
 ## Mục lục đọc
 

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Duyệt nhanh, trang hồ sơ.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 6, 7 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-T23](P-T23-thiet-ke-hop-dua-vao-wiki.md), [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md), [P-E31](P-E31-noi-trang-soan-ho-so.md); **Mở khóa** —
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 741–753 | 741–753 | 569 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 1–90 | 1–90 | 366 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 1–95 | 1–95 | 387 |
 | 3 | `app/src/lib/features/idea-capture/IdeaTriage.svelte` | dòng 1–70 | 1–70 | 272 |
 
 ## Mục tiêu
@@ -29,13 +29,16 @@
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Theo thiết kế của [P-T23](P-T23-thiet-ke-hop-dua-vao-wiki.md), lệnh của [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md). Giá trị trường đã đổi: nêu giá trị mới, giữ lựa chọn khác, cho chọn lại.
+- **Lưu ý xong mới mở hộp;** lưu lỗi thì dừng, giữ chữ. Vùng chọn gửi theo vị trí ký tự trong nội dung ý, đúng dạng [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) nhận.
+- Ô nội dung là `textarea`, không tô được chữ: câu đã đưa vào hiện thành dòng trích dưới ô, kèm tên hồ sơ.
+- Ba lối vào: trang Ý tưởng, Duyệt nhanh, ý cạnh bản văn. Xong thì thông báo kèm «Mở hồ sơ», không có Hoàn tác.
 - Hồ sơ trùng tên: gợi ý trước khi tạo.
 - Nguồn mất chỗ vẫn mở được ý.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
-- **Ngoài miền:** hoàn tác cả lượt sau khi đã sửa hồ sơ.
+- **Ngoài miền:** mọi hoàn tác của lượt đưa vào (09, M2 §2).
 
 ## Tiến độ
 
@@ -45,6 +48,7 @@
 
 ## Nghiệm thu
 
+- [ ] Gõ thêm rồi bấm Đưa vào Wiki ngay; câu có emoji; vùng chọn qua hai đoạn: hồ sơ nhận đúng câu.
 - [ ] Đi hết Mục tiêu qua lệnh thật, bằng chuột và bàn phím.
 - [ ] Thử lại sau lỗi: không tạo hai hồ sơ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

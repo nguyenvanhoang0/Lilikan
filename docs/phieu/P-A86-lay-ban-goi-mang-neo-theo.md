@@ -5,21 +5,21 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 7 của mô phỏng [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): hiện chọn Lấy cho Chương đã sửa ở máy thì N1 chỉ nhận chữ, còn neo của gói bị bỏ. **Bản đầu**: TL kiểm lại số dòng trước khi chuyển `san_sang`. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 7.
 
 - **Làn** A · **Bước** Đợt 5 (nhập gói) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md), [P-A79](P-A79-neo-khi-chu-trich-lap.md); **Mở khóa** —
+- **Cần có trước** [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) ([P-A79](P-A79-neo-khi-chu-trich-lap.md) đã gộp #1112); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A86`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A86`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 681–701 | 681–701 | 67 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1168–1207 | 1168–1207 | 115 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 124–190 | 124–190 | 341 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 678–698 | 678–698 | 67 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1184–1223 | 1184–1223 | 115 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 124–222 | 124–222 | 535 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 129–138 | 129–138 | 56 |
 | 5 | `crates/lilikan-core/src/foundation/n1_vault/package/snapshot/document_records.rs` | dòng 45–62 | 45–62 | 142 |
-| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–175 | 60–175 | 333 |
-| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 54–140 | 54–140 | 243 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–197 | 60–197 | 400 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 60–352 | 60–352 | 936 |
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 33–63 | 33–63 | 169 |
 
 ## Mục tiêu
