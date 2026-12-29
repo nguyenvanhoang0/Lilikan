@@ -83,4 +83,6 @@ Mọi chức năng dùng được bằng bàn phím; đích bấm ít nhất 44 
 | Web 1c · hoàn thiện | P-W12 | Rà điện thoại, trợ năng, tốc độ, chia sẻ |
 | | P-W13 | Đưa lên mạng |
 
-**Chủ dự án làm:** cho tài khoản làm web quyền ghi ở kho `lilikan-` (trước P-W01); chọn một mẫu trang chủ (trước P-W07); cho địa chỉ liên hệ (trước P-W11); tài khoản Cloudflare và tên miền (trước P-W13).
+**Đợt 2** (chủ dự án 29/12 10:13): tám mẫu trang chủ theo thể loại truyện, P-W14 đến P-W21. Phiếu, tài nguyên, quy tắc và nơi nộp đều ở kho [`lilikan-`, thư mục `thiet-ke/`](https://github.com/nguyenvanhoang0/lilikan-/tree/main/thiet-ke), không ở kho này.
+
+**Chủ dự án làm:** cho tài khoản làm web quyền ghi ở kho `lilikan-` (trước P-W01); chọn một mẫu trang chủ ở đợt 1 hoặc đợt 2 (trước P-W07); cho địa chỉ liên hệ (trước P-W11); tài khoản Cloudflare và tên miền (trước P-W13).

@@ -29,7 +29,7 @@ Kho web `lilikan-`. Không sửa kho `Lilikan`.
 
 ## Hợp đồng
 
-- Theo **mẫu chủ dự án chọn** (ghi ở đây trước khi mở phiếu), kèm phần ghép từ mẫu khác nếu có. Chữ từ [P-W05](P-W05-noi-dung-tieng-viet.md), ảnh từ [P-W06](P-W06-anh-man-hinh-that.md).
+- Theo **mẫu chủ dự án chọn** (ghi ở đây trước khi mở phiếu), ở đợt 1 hoặc [đợt 2 theo thể loại](https://github.com/nguyenvanhoang0/lilikan-/tree/main/thiet-ke), kèm phần ghép từ mẫu khác nếu có. Chữ từ [P-W05](P-W05-noi-dung-tieng-viet.md), ảnh từ [P-W06](P-W06-anh-man-hinh-that.md).
 - Dựng thành các thành phần Astro nhỏ; chỉ phần cần bấm mới là Svelte.
 - Ảnh app đổi theo chủ đề đang chọn, tải đúng một chủ đề, có cỡ cho điện thoại, giữ chỗ trước để trang không giật.
 - Chừa đúng khung cho ô gõ thử của [P-W08](P-W08-doi-chu-de-va-o-go-thu.md), có hình tĩnh trong lúc chờ.
