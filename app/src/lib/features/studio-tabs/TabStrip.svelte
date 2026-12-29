@@ -110,6 +110,11 @@
     );
   }
 
+  export function rename(tabId: string): void {
+    const tab = space.tabs.find(({ id }) => id === tabId);
+    if (tab) startRename(tab);
+  }
+
   function startRename(tab: StudioTab): void {
     renaming = tab.id;
     draftName = tabName(tab);

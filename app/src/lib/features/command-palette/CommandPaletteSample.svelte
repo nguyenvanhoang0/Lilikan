@@ -14,7 +14,7 @@
     viewCommands,
     type PaletteCommand,
   } from "./commands";
-  import { chapterLabel, labelCommand } from "./labels";
+  import { chapterLabel, labelCommand, targetLabel } from "./labels";
   import type { PaletteItem, PaletteMode } from "./palette";
   import { sampleSource } from "./sample";
   import {
@@ -89,9 +89,7 @@
       case "resume":
         return report(
           t("command_palette.done.resume", {
-            number: item.chapter.chapter_no,
-            version: item.version,
-            paragraph: item.paragraph_no,
+            target: targetLabel(item.target),
           }),
         );
       case "chapter":

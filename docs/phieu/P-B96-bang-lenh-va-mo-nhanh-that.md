@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) (gán phím); màn Wiki khi nối lệnh (tiền tố `@`, `#`).
 - **Bản sửa của** Không có. Phiếu nối của [P-B83](P-B83-bang-lenh-va-mo-nhanh.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #819, chủ dự án đồng ý 08:26: danh sách lệnh khớp thanh định dạng và menu của Soạn thảo, bản thảo trong từng Quyển, Viết tiếp khi điểm là bản thảo, chặn In kể cả khi có hộp mở. Sửa 28/12 (TL) theo báo cáo định kì 28/12 06:30, chủ dự án đồng ý 28/12 08:38: hai lệnh đổi tên, kiểu của dòng Viết tiếp, phím trong Cài đặt. Sửa 28/12 (TL) theo mô phỏng #983, chủ dự án đồng ý 28/12 14:00: mã ASCII cho ký hiệu, Chương không số, hai lý do mờ. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #983 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #983 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) (tab, khung, mở Doc); [P-B83](P-B83-bang-lenh-va-mo-nhanh.md) đã gộp #718; **Mở khóa** —
 
 ## Mục lục đọc
@@ -59,22 +59,22 @@ TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu trên cầu mẫu
-- [ ] Nguồn thật, bảng nối lệnh
-- [ ] Phím, focus, lỗi
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu trên cầu mẫu
+- [x] Nguồn thật, bảng nối lệnh
+- [x] Phím, focus, lỗi
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đóng app, mở lại, Mở nhanh với ô trống: thấy tài liệu đã mở lần trước.
-- [ ] Ca ở Mục tiêu; Chương 12 có đúng một lượt lưu trước khi mở Chương 11.
-- [ ] Lưu lỗi khi mở Doc khác từ khung: ở lại, chữ còn nguyên, lỗi hiện như bấm từ Thư viện.
-- [ ] Ca duyệt bảng nối: mọi mã hiện trong app thật đều có hàm; mọi mã không có hàm đều vắng.
-- [ ] Bôi chữ, mở khung, chạy In đậm: đúng vùng đã bôi; Hoàn tác một lần là hết.
-- [ ] Khung chỉ đọc đang có focus: lệnh ghi mờ, có lý do; lệnh bố cục vẫn chạy.
-- [ ] Focus ở khung chỉ đọc: Đổi tên tài liệu vẫn đổi bản chính. Kho chỉ đọc: Đổi tên tài liệu mờ, Đổi tên tab vẫn chạy.
-- [ ] 3.000 Chương: gõ liên tục không mất ký tự.
-- [ ] Vừa đổi tên Chương rồi mở Mở nhanh: thấy tên mới.
+- [x] Đóng app, mở lại, Mở nhanh với ô trống: thấy tài liệu đã mở lần trước.
+- [x] Ca ở Mục tiêu; Chương 12 có đúng một lượt lưu trước khi mở Chương 11.
+- [x] Lưu lỗi khi mở Doc khác từ khung: ở lại, chữ còn nguyên, lỗi hiện như bấm từ Thư viện.
+- [x] Ca duyệt bảng nối: mọi mã hiện trong app thật đều có hàm; mọi mã không có hàm đều vắng.
+- [x] Bôi chữ, mở khung, chạy In đậm: đúng vùng đã bôi; Hoàn tác một lần là hết.
+- [x] Khung chỉ đọc đang có focus: lệnh ghi mờ, có lý do; lệnh bố cục vẫn chạy.
+- [x] Focus ở khung chỉ đọc: Đổi tên tài liệu vẫn đổi bản chính. Kho chỉ đọc: Đổi tên tài liệu mờ, Đổi tên tab vẫn chạy.
+- [x] 3.000 Chương: gõ liên tục không mất ký tự.
+- [x] Vừa đổi tên Chương rồi mở Mở nhanh: thấy tên mới.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** Ctrl+P trong app Windows không mở hộp In.
 
@@ -83,3 +83,40 @@ TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 Đổi phím; hồ sơ và thẻ Wiki; nút Bảng lệnh ở đầu vùng viết.
 
 ## Bàn giao
+
+**Trạng thái:** chờ duyệt vòng 1, PR #1139. Đã đọc 12/12.
+
+**Đã có**
+
+- `studio-commands.ts`: bảng nối mã lệnh với `StudioActions`; mã không có trong bảng thì app không hiện. Lệnh có nút chỉ hiện ở một số tình huống (Đặt làm chính, Đổi chỗ, Xuất Markdown) cũng chỉ hiện khi đó.
+- `live.ts`: đọc Chương, bản thảo mọi trang ngoài và trong Quyển, Viết tiếp, Gần đây. Mỗi nguồn lỗi riêng; Doc đã mất thì bỏ, không báo lỗi.
+- `StudioPalette.svelte`: khung của app thật, đọc lại mỗi lần mở, chờ tên đang sửa lưu xong rồi mới đọc.
+- `writeBlock` cho lý do mờ. `make_main` thành lệnh ghi cấp kho, vì nút của nó mờ khi kho chỉ đọc.
+- Mở nhanh rời kết quả Tìm kiếm thì bỏ kết quả đó, như khi đi qua địa chỉ. Nếu giữ, quay lại Chương ấy sẽ mở mốc cũ hoặc báo không tìm thấy (hai ca đỏ ở `search-b29.spec.js`).
+- Hai dòng phím trong Cài đặt.
+
+**Điểm nối:** thêm lệnh thì thêm mã vào `WIRES`; mở Doc từ Soạn thảo gọi `StudioTabs.openDoc`. Khi màn Wiki có đích cho `@`, `#`: bỏ `wikiPrefixes={false}` và đưa `profiles`, `tags` vào nguồn.
+
+**Ngoài Phạm vi sửa**
+
+- `studio-tabs/StudioTabs.svelte`, `TabStrip.svelte`: xuất hàm mà nút đang gọi, để lệnh đi qua đúng hộp hỏi và cổng kết phiên.
+- `editor/format-items.ts`: xuất `SYMBOLS`, để không chép danh sách ký hiệu.
+- `bridge/sample-commands.ts`: bản mẫu trả `recent`, trước đó luôn rỗng.
+
+**Chọn cách hẹp nhất**
+
+- Chương không số xếp sau Chương có số trong kết quả tìm.
+- Dòng Viết tiếp và Gần đây có thể cùng một tài liệu: phiếu không nói phải bỏ trùng.
+- Khung có nút Thử lại thì Tab đi qua lại giữa ô tìm và nút đó.
+- Ô trống của Bảng lệnh ghi «Gõ lệnh, số Chương…», vì chưa tìm được hồ sơ.
+- Hoàn tác, Làm lại vẫn hiện khi không còn gì để làm; chạy thì không đổi gì, như phím.
+
+**Chỗ lệch bản sao** (A24 mục 1): dòng gợi ý bỏ `@`, `#` theo phiếu; dòng Viết tiếp bỏ số bản, số đoạn theo phiếu.
+
+**Nợ hình:** [P-B96](../phat-trien/no-hinh/P-B96.md), ảnh ở `app/tests/screenshots/P-B96/`. **Chưa làm:** ô Người kiểm trên Windows.
+
+**Đọc ngoài mục lục:** `StudioPage`, `DocPane`, `StudioTabs`, `tabs.ts`, `edit-handover.ts`, `FormatBar`, vì phải nối vào chúng.
+
+**Tiêu hao:** một phiên, ngữ cảnh vượt mốc 150k một ít; không đo được % hạn mức.
+
+**Câu hỏi cho TL:** không có.

@@ -30,6 +30,7 @@
     openFrameInNewTab,
     openTab,
     openView,
+    placeDoc,
     planFrame,
     renameTab,
     replaceableFrame,
@@ -106,6 +107,7 @@
 
   let prompt = $state.raw<Prompt | null>(null);
   let root = $state<HTMLElement>();
+  let strip = $state<{ rename(tabId: string): void }>();
   let panels = $state<HTMLElement>();
   // Tiêu điểm chờ hộp hỏi đóng hẳn, vì `Dialog` trả tiêu điểm về chỗ cũ ở bước cuối.
   let afterPrompt: (() => void) | null = null;
@@ -357,13 +359,68 @@
     }
   }
 
-  function cycleLayout(): void {
+  function arrange(next: Workspace): void {
     const focused = focusedFrameId();
-    update(nextLayout(space, current.id), () => {
+    update(next, () => {
       // Khung đang có tiêu điểm có thể vừa vào tab con bị ẩn; phím tắt kế tiếp vẫn cần một chỗ đứng.
       if (focused) focusFrame(focused);
       if (!focusedFrameId()) focusContent();
     });
+  }
+
+  // ---------- cửa vào của Bảng lệnh (phiếu P-B96) ----------
+
+  // Mỗi hàm là đúng việc của nút hay phím cùng tên, kể cả hộp hỏi.
+  export function cycleLayout(): void {
+    arrange(nextLayout(space, current.id));
+  }
+
+  export function chooseLayout(layout: LayoutId): void {
+    arrange(setLayout(space, current.id, layout));
+  }
+
+  export function newTab(): void {
+    openPage(NEW_TAB);
+  }
+
+  export function showView(viewId: string): void {
+    openPage(viewId);
+  }
+
+  export function closeCurrentTab(): void {
+    requestCloseTab(current.id);
+  }
+
+  export function renameCurrentTab(): void {
+    strip?.rename(current.id);
+  }
+
+  export function makeMain(frameId: string): void {
+    requestMain(frameId);
+  }
+
+  const cellCount = () =>
+    new Set(visibleCells().map((cell) => cell.dataset.cell)).size;
+
+  export function canSwap(frameId: string): boolean {
+    return (
+      cellCount() > 1 && (findFrame(space, frameId)?.tab.frames.length ?? 0) > 1
+    );
+  }
+
+  export function swapPlaces(frameId: string): void {
+    if (canSwap(frameId)) swap(frameId, cellCount());
+  }
+
+  // Mở Doc như từ ngoài Soạn thảo: đang mở thì tới khung đó, chưa mở thì vào khung Chính.
+  export function openDoc(doc: NewFrame): void {
+    settled(
+      request((now) => placeDoc(now, doc)),
+      () => {
+        const frameId = findDoc(space, doc.docId)?.frame.id;
+        if (frameId) focusFrame(frameId);
+      },
+    );
   }
 
   // ---------- phím tắt (L3 mục 10) ----------
@@ -486,6 +543,7 @@
 
 <div class="studio" bind:this={root}>
   <TabStrip
+    bind:this={strip}
     {space}
     {openItems}
     {tabName}

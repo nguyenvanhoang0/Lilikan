@@ -8,6 +8,9 @@
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import { destroyWindow } from "../lib/bridge/runtime";
+  import type { PaletteMode } from "../lib/features/command-palette/palette";
+  import StudioPalette from "../lib/features/command-palette/StudioPalette.svelte";
+  import type { StudioActions } from "../lib/features/command-palette/studio-commands";
   import type { DraftRef } from "../lib/features/library/draft-moves";
   import { draftStandIn } from "../lib/features/library/draft-text";
   import {
@@ -15,9 +18,11 @@
     backupError,
   } from "../lib/features/settings/backup-text";
   import { t } from "../lib/i18n/translate";
+  import type { LayoutId } from "../lib/features/studio-tabs/layout";
   import StudioTabs from "../lib/features/studio-tabs/StudioTabs.svelte";
   import {
     createDocWorkspace,
+    findFrame,
     findMain,
     nameFrame,
     placeDoc,
@@ -28,7 +33,7 @@
     type SpaceChange,
     type Workspace,
   } from "../lib/features/studio-tabs/tabs";
-  import { realFeatureViews } from "../lib/shell/registry";
+  import { realFeatureViews, type FeatureView } from "../lib/shell/registry";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { Chapter } from "../lib/types/gen/Chapter";
   import type { ChapterId } from "../lib/types/gen/ChapterId";
@@ -42,7 +47,7 @@
   import BackgroundJob from "../lib/ui/basic/BackgroundJob.svelte";
   import Button from "../lib/ui/basic/Button.svelte";
   import Dialog from "../lib/ui/overlay/Dialog.svelte";
-  import { tabbables } from "../lib/ui/overlay/keyboard";
+  import { isComposing, tabbables } from "../lib/ui/overlay/keyboard";
   import type { MenuItem } from "../lib/ui/overlay/menu";
   import MenuButton from "../lib/ui/overlay/MenuButton.svelte";
   import {
@@ -69,6 +74,8 @@
     onspace: (space: Workspace) => void;
     // Bản chính đổi: địa chỉ đi theo.
     onmain: (target: DocTarget) => void;
+    // Rời Soạn thảo sang một màn, như bấm liên kết của màn đó.
+    onopenview: (viewId: string) => void;
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
@@ -118,6 +125,7 @@
     space,
     onspace,
     onmain,
+    onopenview,
     resume,
     searchOpening,
     oneditable,
@@ -186,9 +194,13 @@
     };
   }
 
+  // Mở nhanh đã đưa khung rời kết quả này: mở lại Doc của nó là mở bản đang viết, như khi rời qua địa chỉ.
+  let leftSearch = $state.raw<SearchOpenTarget | null>(null);
+  const search = $derived(searchOpening === leftSearch ? null : searchOpening);
+
   // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của bản chính thì về nơi đang viết.
   const openTarget: SpaceChange = (now) =>
-    (searchOpening ? placeDoc : returnToDoc)(now, docFrame(target));
+    (search ? placeDoc : returnToDoc)(now, docFrame(target));
   // Đặt Doc của địa chỉ vào không gian ngay lúc dựng, khi chưa có phiên nào, để khung không mở hai lần.
   const initial = untrack(() =>
     space ? openTarget(space) : createDocWorkspace(docFrame(target)),
@@ -464,7 +476,7 @@
       ? [{ id: "export_markdown", label: t("studio.menu.export_markdown") }]
       : []),
     // Lõi chỉ dời bản thảo ở Thư viện, nên bản thảo đã thuộc Truyện không có «Dời vào Truyện…».
-    ...(place?.kind === "draft" && !searchOpening?.snapshot
+    ...(place?.kind === "draft" && !search?.snapshot
       ? [
           ...(place.story_id === null
             ? [
@@ -649,6 +661,85 @@
     if (globalThis.document.querySelector("dialog[open]") === null)
       void found.find(key === "h");
   }
+
+  // ---------- Bảng lệnh và Mở nhanh (phiếu P-B96) ----------
+
+  const views = realFeatureViews();
+  // Phần của hai thành phần mà lệnh gọi; tệp `.svelte` không cho eslint biết kiểu của hàm xuất.
+  interface TabActions {
+    chooseLayout(layout: LayoutId): void;
+    cycleLayout(): void;
+    newTab(): void;
+    showView(viewId: string): void;
+    closeCurrentTab(): void;
+    renameCurrentTab(): void;
+    makeMain(frameId: string): void;
+    canSwap(frameId: string): boolean;
+    swapPlaces(frameId: string): void;
+    openDoc(doc: NewFrame): void;
+  }
+  let studioTabs = $state<TabActions>();
+  let title = $state<{ edit(): void }>();
+  let paletteMode = $state<PaletteMode | null>(null);
+  // Khung mà lệnh tác động, ghi lúc mở vì khung lệnh giữ focus: khung có focus, rồi khung đang sửa, rồi bản chính.
+  let paletteFrame = $state<string | null>(null);
+  const paletteRole = $derived(
+    paletteFrame === null
+      ? undefined
+      : findFrame(current, paletteFrame)?.frame.role,
+  );
+
+  function openPalette(mode: PaletteMode) {
+    const focused =
+      globalThis.document.activeElement?.closest<HTMLElement>("[data-frame]")
+        ?.dataset.frame;
+    if (paletteMode === null)
+      paletteFrame = focused ?? current.editFrameId ?? mainFrame?.id ?? null;
+    paletteMode = mode;
+  }
+
+  function paletteKeys(event: KeyboardEvent) {
+    if (!event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key.toLowerCase() !== "p") return;
+    // Luôn chặn, kể cả khi không mở khung, để WebView2 không bật hộp In.
+    event.preventDefault();
+    if (event.repeat || isComposing(event)) return;
+    if (
+      paletteMode === null &&
+      (globalThis.document.querySelector("dialog[open]") !== null ||
+        (event.target instanceof Element &&
+          event.target.closest('[role="menu"]') !== null))
+    )
+      return;
+    openPalette(event.shiftKey ? "commands" : "quick");
+  }
+
+  function openFromPalette(doc: DocTarget) {
+    if (search && [docKey(doc), mainKey].includes(docKey(search.target)))
+      leftSearch = search;
+    studioTabs?.openDoc(docFrame(doc));
+  }
+
+  const paletteActions: StudioActions = {
+    format: (command) => formatEditor?.format.run(command, true),
+    findReplace: () => void editPane?.find(true),
+    chooseLayout: (layout) => studioTabs?.chooseLayout(layout),
+    nextLayout: () => studioTabs?.cycleLayout(),
+    newTab: () => studioTabs?.newTab(),
+    closeTab: () => studioTabs?.closeCurrentTab(),
+    renameTab: () => studioTabs?.renameCurrentTab(),
+    makeMain: () => paletteFrame && studioTabs?.makeMain(paletteFrame),
+    swapPlaces: () => paletteFrame && studioTabs?.swapPlaces(paletteFrame),
+    // Khung cũ gỡ xong mới dựng khung mới, để nó nhớ đúng chỗ trả focus.
+    quickOpen: () => void tick().then(() => openPalette("quick")),
+    renameDocument: () => title?.edit(),
+    copyDocument: (format) => void copyChapter(format),
+    exportMarkdown: () => void exportChapter(),
+    openView: (view: FeatureView) =>
+      view.place === "tab"
+        ? studioTabs?.showView(view.id)
+        : onopenview(view.id),
+  };
 
   async function writeClipboard(text: string): Promise<boolean> {
     try {
@@ -910,7 +1001,7 @@
   }
 </script>
 
-<svelte:window onkeydown={findKeys} />
+<svelte:window onkeydown={findKeys} onkeydowncapture={paletteKeys} />
 
 <article class="studio" aria-labelledby="studio-title">
   <header class="bar">
@@ -920,6 +1011,7 @@
     {:else}
       {#key mainKey}
         <DocTitle
+          bind:this={title}
           {commands}
           target={mainTarget}
           {place}
@@ -959,6 +1051,7 @@
 
   <div class="frames">
     <StudioTabs
+      bind:this={studioTabs}
       space={current}
       onspace={setSpace}
       request={(change: SpaceChange) => handover.request(change)}
@@ -1002,8 +1095,8 @@
             resume={!resumed && resume && docKey(resume.target) === key
               ? resume
               : null}
-            searchOpening={searchOpening && docKey(searchOpening.target) === key
-              ? searchOpening
+            searchOpening={search && docKey(search.target) === key
+              ? search
               : null}
             notice={isMain ? notice : null}
             namesError={placeErrors.get(key) ?? (isMain ? metaError : null)}
@@ -1030,6 +1123,29 @@
         {/key}
       {/snippet}
     </StudioTabs>
+    {#if paletteMode !== null}
+      <StudioPalette
+        mode={paletteMode}
+        {commands}
+        main={mainTarget}
+        {views}
+        situation={{
+          canRename: place !== null,
+          canCopy: opened !== null,
+          canExport,
+          canMakeMain: paletteRole === "side",
+          canSwap:
+            paletteFrame !== null &&
+            (studioTabs?.canSwap(paletteFrame) ?? false),
+        }}
+        {readOnly}
+        paneEditable={formatEditor !== null &&
+          paletteFrame === current.editFrameId}
+        actions={paletteActions}
+        onopendoc={openFromPalette}
+        onclose={() => (paletteMode = null)}
+      />
+    {/if}
   </div>
 </article>
 

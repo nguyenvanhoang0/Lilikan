@@ -489,6 +489,34 @@ test("P-B29 opens the actual older revision read-only", async ({ page }) => {
   ]);
 });
 
+for (const [name, stops] of [
+  ["the chapter itself", ["1"]],
+  ["another chapter and back", ["2", "1"]],
+])
+  test(`P-B96 quick open of ${name} leaves the old search revision`, async ({
+    page,
+  }) => {
+    await start(page, "old", true);
+    await search(page);
+    await preview(page)
+      .getByRole("button", { name: "Mở ở đoạn này", exact: true })
+      .click();
+    await expect(page.getByText("Đang mở mốc cũ")).toBeVisible();
+    for (const chapter of stops) {
+      await page.keyboard.press("Control+p");
+      await page.keyboard.type(chapter);
+      const first = page.locator("dialog[open] [role=option]").first();
+      await expect(first).toContainText(`Chương ${chapter}`);
+      await page.keyboard.press("Enter");
+      await expect(page.locator(".tiptap")).toHaveAttribute(
+        "contenteditable",
+        "true",
+      );
+    }
+    await expect(page).toHaveURL(new RegExp(`#/studio/${contextId}/${docId}$`));
+    await expect(page.getByText("Đang mở mốc cũ")).toHaveCount(0);
+  });
+
 test("P-B95 case 21: a side frame takes the right from an old revision, and opening the tip changes only the main frame", async ({
   page,
 }) => {
