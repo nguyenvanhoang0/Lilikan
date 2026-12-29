@@ -8,7 +8,7 @@ ma = "wiki"
 phien_ban = 1
 chu = "m02_wiki"
 su_kien = ["wiki.profile_changed", "wiki.profile_merged"]
-khi_tat = "contract.provider_off; bên đọc giữ ID, hiện tên đã lưu trong bản ghi của mình nếu có, không gọi lại"
+khi_tat = "contract.provider_off; bên đọc giữ ID, hiện tên đã lưu trong bản ghi của mình nếu có, không gọi lại. Ngoại lệ: idea_adoptions vẫn trả danh sách khi Wiki tắt, vì Ý tưởng phải hiện «Đã đưa vào Wiki» không kèm tên hồ sơ (09 M2 §2)"
 
 [phuong_thuc.profile_get]
 mo_ta = "Thẻ hồ sơ theo danh sách ID; ID đã gộp tự đi theo chuyển hướng, ID không có trả trong 'missing'; gender theo mã [m02.attribute].gender_code, đọc như profile_gender (P-M60), P-M71 làm"
@@ -47,6 +47,23 @@ nguon = [
     "text_anchors.anchor_id", "text_anchors.doc_id", "text_anchors.context_id", "text_anchors.current_binding_no",
     "anchor_revisions.anchor_id", "anchor_revisions.binding_no", "anchor_revisions.revision_id", "anchor_revisions.attachment_code",
     "wiki_text_links.anchor_id", "wiki_text_links.context_id", "wiki_text_links.binding_no", "wiki_text_links.profile_id", "wiki_text_links.confirm_code",
+    "wiki_redirects.from_profile_id", "wiki_redirects.to_profile_id",
+    "objects.object_id", "objects.kind", "objects.owner_scope_id", "objects.lifecycle",
+]
+
+[phuong_thuc.idea_adoptions]
+mo_ta = """
+Mọi lượt đã đưa một lô ý vào Wiki, xếp theo idea_id, adopted_utc_ms rồi adoption_id. Mỗi lô một phạm vi; lẫn hai phạm vi trả input.invalid. ID không phải ý được bỏ qua.
+profile_id đi theo chuyển hướng gộp; hồ sơ đã xóa vĩnh viễn thì bỏ lượt đó, hồ sơ đã Lưu trữ thì giữ. Không xét công tắc Wiki.
+anchor trống là cả ý. Neo mất chỗ có attachment lost và span trống; các trạng thái khác có span là vùng chữ hiện hành trên bản văn nội dung của ý.
+"""
+tham_so = { idea_ids = "Id[] (1–500)" }
+ket_qua = "IdeaAdoption[]"
+nguon = [
+    "wiki_adoptions.adoption_id", "wiki_adoptions.idea_id", "wiki_adoptions.profile_id", "wiki_adoptions.adopted_utc_ms", "wiki_adoptions.source_anchor_id",
+    "text_anchors.anchor_id", "text_anchors.current_binding_no",
+    "anchor_revisions.revision_id", "anchor_revisions.start_paragraph_id", "anchor_revisions.start_offset",
+    "anchor_revisions.end_paragraph_id", "anchor_revisions.end_offset", "anchor_revisions.attachment_code",
     "wiki_redirects.from_profile_id", "wiki_redirects.to_profile_id",
     "objects.object_id", "objects.kind", "objects.owner_scope_id", "objects.lifecycle",
 ]
