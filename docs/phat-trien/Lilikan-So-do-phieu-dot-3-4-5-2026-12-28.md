@@ -10,10 +10,11 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-56 phiếu chưa xong.
+57 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 1 | [P-K15](../phieu/P-K15-ngay-tat-ghi-la-chua-do.md) | Ngày tắt ghi mà không có số là «Chưa đo» (thêm 29/12) | P-M95 |
 | 0 | [P-A88](../phieu/P-A88-loc-y-theo-dich.md) | Lọc ý tưởng theo Chương đang mở (thêm 29/12) | — |
 | 1 | [P-E61](../phieu/P-E61-duyet-nhanh-that.md) | Duyệt nhanh ý tưởng trên kho thật (thêm 29/12) | P-E52 |
 | 2 | [P-E66](../phieu/P-E66-xoa-quyen-tren-kho-that.md) | Xóa Quyển trên kho thật (thêm 29/12) | P-E33 |
@@ -61,7 +62,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-E27](../phieu/P-E27-noi-kiem-tra-khi-viet.md) | Kiểm tra trong lúc viết chạy trên bản văn thật | P-A78 |
 | 1 | [P-E29](../phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) | Ghi ý nhanh, Duyệt nhanh và Ý tưởng cạnh bản văn trên kho thật | — |
 | 1 | [P-E33](../phieu/P-E33-luu-tru-tu-trang-truyen.md) | Lưu trữ Chương, bản thảo và cả Quyển từ trang Truyện | P-E11, P-E20 |
-| 1 | [P-E34](../phieu/P-E34-noi-san-luong.md) | Mục Sản lượng của Hành trình viết trên kho thật | P-M95 |
+| 1 | [P-E34](../phieu/P-E34-noi-san-luong.md) | Mục Sản lượng của Hành trình viết trên kho thật | P-M95, P-K15 |
 | 1 | [P-M87](../phieu/P-M87-ho-so-wiki-theo-quyen.md) | Hồ sơ Wiki đặt được theo Quyển, danh sách tại Quyển đọc cả nguồn của Truyện | — |
 | 1 | [P-M88](../phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) | Nhập gói: «Lấy bản gói» chạy được với hồ sơ Wiki và ý tưởng | — |
 | 2 | [P-E28](../phieu/P-E28-noi-man-nhap-goi.md) | Nhập gói có xem trước và chọn cách xử lý trên kho thật | P-M88 |
@@ -158,10 +159,12 @@ graph LR
 
 ## Đợt 5 · tính năng kết hợp và phát hành
 
-17 phiếu chưa xong.
+19 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 1 | [P-A90](../phieu/P-A90-xuat-mot-truyen-thanh-goi-zip.md) | Xuất một Truyện thành một tệp gói `.zip` (thêm 29/12) | P-A87 |
+| 2 | [P-E69](../phieu/P-E69-nut-xuat-goi-mot-truyen.md) | Nút xuất một Truyện thành tệp gói (thêm 29/12) | P-A90 |
 | 2 | [P-K14](../phieu/P-K14-codec-dau-goi-y-va-chuong-da-duyet.md) | Codec dấu «Để sau» và Chương đã duyệt (thêm 29/12) | P-K04 |
 | 1 | [P-E67](../phieu/P-E67-phien-ban-o-tro-giup.md) | Trợ giúp hiện phiên bản và mã bản dựng (thêm 29/12) | P-C29 |
 | 1 | [P-E68](../phieu/P-E68-soan-thao-nho-bo-cuc.md) | Soạn thảo nhớ bố cục (thêm 29/12) | P-B96 |
@@ -175,7 +178,7 @@ graph LR
 | 2 | [P-E45](../phieu/P-E45-lenh-lien-ket-ten-va-dua-y.md) | Lệnh Tauri xác nhận tên trong bản văn và đưa ý vào Wiki | P-K04 |
 | 2 | [P-E49](../phieu/P-E49-cong-cu-o-khung-phu.md) | Mở Wiki, Ý tưởng, Timeline ở khung Phụ cạnh bản văn | P-B96 |
 | 2 | [P-K05](../phieu/P-K05-ung-vien-ten-wiki-trong-chuong.md) | Tìm tên hồ sơ có thể có trong một Chương để tác giả duyệt | P-M93, P-K04 |
-| 3 | [P-C30](../phieu/P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | P-C29, P-A87, P-C35, P-C36, P-E25, P-E26, P-E28, P-E20, P-E33 |
+| 3 | [P-C30](../phieu/P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | P-C29, P-A87, P-A90, P-E69, P-C35, P-C36, P-E25, P-E26, P-E28, P-E20, P-E33 |
 | 3 | [P-E46](../phieu/P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | P-E45, P-T23, P-E29, P-E31 |
 | 3 | [P-E47](../phieu/P-E47-ten-wiki-trong-vung-viet.md) | Tên Wiki trong vùng viết: gạch dưới, xem nhanh, đổi hồ sơ | P-E45 |
 | 4 | [P-E48](../phieu/P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau khi viết xong một Chương | P-K05, P-E47, P-E31 |

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, trang Ý tưởng.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 2. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 8, 9, 13. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 4. TL sửa theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161) 29/12.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 2. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 8, 9, 13. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 4. TL sửa theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161) 29/12. Chủ dự án chốt 29/12 16:04: gắn sẵn vào Chương đang viết.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1161 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B48](P-B48-noi-timeline-canh.md) (gắn ray công cụ, ngữ cảnh Soạn thảo), [P-A88](P-A88-loc-y-theo-dich.md), [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042); **Mở khóa** —
@@ -32,7 +32,7 @@
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); bản mẫu đổi ID có đuôi `-sample`, giữ bộ thử trên dữ liệu mẫu. Giữ cách hiện; các hàm ghi đổi sang chờ lõi trả lời, hộp ở lại khi lỗi. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - **Ghi ý:** `idea_create` xong mới `idea_use_attach`, mỗi lệnh một `op_id` riêng. Ý đã ghi mà gắn lỗi thì nói «Đã ghi ý, chưa gắn được» và chỉ thử lại phần gắn. Hết hạn chờ mà chữ đã sửa: gửi lại **chữ cũ** với `op_id` cũ, xong thì `idea_update` sang chữ mới.
-- **Gắn vào Chương đang viết:** ô ghi ý và đầu bảng có dòng «Gắn vào Chương 12» với loại «Tham khảo», bỏ được trước khi lưu. **Bật sẵn hay tắt sẵn chờ chủ dự án** (TL đề xuất bật sẵn, vì bảng đang lọc theo Chương, không gắn thì ý vừa ghi không hiện ra).
+- **Gắn vào Chương đang viết:** ô ghi ý và đầu bảng có dòng «Gắn vào Chương 12» với loại «Tham khảo», **bật sẵn**, bỏ được trước khi lưu (chủ dự án chốt 29/12 16:04, thay luật «ý ghi ở đầu bảng không tự gắn» của P-B69). Bản thảo không thuộc Truyện cũng gắn vào chính bản thảo đó.
 - **Đóng ô:** giữ luật của [P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md): bấm ra ngoài thì ô đóng và nhớ chữ, Esc thì bỏ; không hỏi. Lưu lỗi: chữ còn nguyên, có Thử lại. Chữ đang nhớ mà đóng cửa sổ: đi qua cổng chung của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md).
 - **Bảng Ý tưởng:** bốn phạm vi (bản thảo này, Truyện, Thư viện, tất cả), mặc định bản thảo của khung có focus, lọc bằng `target_id` của [P-A88](P-A88-loc-y-theo-dich.md); đọc theo trang; đổi khung thì đọc lại, kết quả cũ không đè. Ý không tiêu đề hiện dòng đầu của nội dung.
 - Hộp gắn dùng lại hộp chọn đích của [P-E06](P-E06-noi-dung-va-the-y-tuong.md): hộp mẫu cho chọn Truyện, Quyển mà lõi từ chối.
@@ -53,6 +53,7 @@
 
 ## Nghiệm thu
 
+- [ ] Ghi ý ở ô con trỏ và ở đầu bảng: gắn sẵn vào Chương 12, hiện ngay trong bảng; bỏ dòng gắn thì ý lưu tự do.
 - [ ] Đi hết Mục tiêu chỉ bằng bàn phím.
 - [ ] Ghi ý khi lõi lỗi, khi hết hạn chờ rồi sửa chữ: không mất chữ, không tạo hai ý.
 - [ ] Ghi xong mà gắn lỗi: chỉ thử lại phần gắn.
