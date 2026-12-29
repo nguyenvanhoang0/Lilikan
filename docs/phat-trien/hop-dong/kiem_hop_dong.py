@@ -145,6 +145,21 @@ def wiki_resolve(db, id):
     return U(r[0]) if r else id
 
 
+def wiki_attribute_definitions(db, scope_id, codes):
+    items, missing = [], []
+    for code in codes:
+        row = db.execute('SELECT name, value_kind, unit, hidden FROM wiki_attribute_defs WHERE scope_id = ? AND attribute_code = ?',
+                         (B(scope_id), code)).fetchone()
+        if not row:
+            missing.append(code)
+            continue
+        options = [{'option_id': U(o), 'label': n, 'hidden': bool(h)} for o, n, h in db.execute(
+            'SELECT option_id, name, hidden FROM wiki_attribute_options WHERE scope_id = ? AND attribute_code = ? '
+            'ORDER BY sort, option_id', (B(scope_id), code))] if row[1] == 'option' else []
+        items.append({'code': code, 'label': row[0], 'kind': row[1], 'unit': row[2], 'options': options, 'hidden': bool(row[3])})
+    return {'items': items, 'missing': missing}
+
+
 def _chuong_cua_canh(db, ctx, scene_id):
     r = db.execute('SELECT cd.chapter_id FROM tl_scene_parts sp JOIN anchor_revisions ar ON ar.anchor_id = sp.prose_anchor_id '
                    'AND ar.binding_no = sp.prose_binding_no JOIN chapter_docs cd ON cd.doc_id = ar.doc_id AND cd.context_id = sp.context_id '
@@ -513,6 +528,7 @@ THAM_CHIEU = {
     ('moc', 'state_at'): moc_state_at, ('moc', 'fact_history'): moc_fact_history, ('moc', 'states_query'): moc_states_query,
     ('wiki', 'profile_get'): wiki_profile_get, ('wiki', 'find_by_name'): wiki_find_by_name,
     ('wiki', 'profiles_list'): wiki_profiles_list, ('wiki', 'resolve'): wiki_resolve,
+    ('wiki', 'attribute_definitions'): wiki_attribute_definitions,
     ('timeline', 'narrative_units'): tl_narrative_units, ('timeline', 'scene_get'): tl_scene_get, ('timeline', 'presence'): tl_presence,
     ('lich', 'lines'): cal_lines, ('lich', 'scene_times'): cal_scene_times, ('lich', 'events_in_range'): cal_events_in_range,
     ('lich', 'events_get'): cal_events_get,
@@ -617,7 +633,8 @@ def main():
     # DDL v0 + dữ liệu mẫu
     td = tempfile.mkdtemp()
     db, _ = kt.dung('workspace', os.path.join(td, 'workspace.sqlite3'))
-    db.executescript(open(os.path.join(SQL, 'du_lieu_mau', 'workspace.sql'), encoding='utf-8').read())
+    for tep in ('workspace.sql', 'wiki_truong.sql'):
+        db.executescript(open(os.path.join(SQL, 'du_lieu_mau', tep), encoding='utf-8').read())
     cot = {}
     for (b,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'"):
         cot[b] = {r[1] for r in db.execute(f'PRAGMA table_info("{b}")')}

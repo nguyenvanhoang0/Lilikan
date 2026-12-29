@@ -92,6 +92,13 @@ impl WikiProvider<Transaction<'_>> for Profiles {
     ) -> Result<Vec<IdeaAdoption>, AppError> {
         unreachable!()
     }
+    fn attribute_definitions(
+        &self,
+        _: &Transaction,
+        _: AttributeDefinitionsRequest,
+    ) -> Result<AttributeDefinitionsResult, AppError> {
+        unreachable!()
+    }
 }
 struct Case<'a, 'b> {
     tx: &'a Transaction<'b>,
