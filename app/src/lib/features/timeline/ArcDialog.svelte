@@ -10,7 +10,7 @@
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import { chapterLabel } from "./labels";
+  import { chapterLabel, shownName } from "./labels";
   import {
     arcMembers,
     chapterRange,
@@ -25,10 +25,14 @@
     board: Board;
     // null là Arc mới.
     arc: TlArc | null;
+    // Đang chờ lõi: hộp ở lại và không gửi thêm.
+    busy: boolean;
+    // Câu báo của lượt gửi vừa lỗi, đã qua t(); rỗng khi không có.
+    error: string;
     onsave: (change: ArcChange) => void;
   }
 
-  let { open = $bindable(), board, arc, onsave }: Props = $props();
+  let { open = $bindable(), board, arc, busy, error, onsave }: Props = $props();
 
   let title = $state(untrack(() => arc?.title ?? ""));
   let from = $state("");
@@ -47,7 +51,7 @@
       })),
       ...members.scenes.map((scene) => ({
         id: scene.scene_id,
-        label: t("timeline.arc.scene_member", { name: scene.title }),
+        label: t("timeline.arc.scene_member", { name: shownName(scene.title) }),
       })),
     ].filter(({ id }) => !removed.has(id)),
   );
@@ -66,7 +70,12 @@
     })),
   ]);
   const range = $derived(chapterRange(board, from, to));
-  const ready = $derived(hasText(title) && range !== null);
+  const ready = $derived(
+    !busy &&
+      range !== null &&
+      // Arc cũ vốn trống tên thì vẫn sửa thành viên được.
+      (hasText(title) || (arc !== null && !hasText(arc.title))),
+  );
 
   // Điền một ô thì ô kia đang trống lấy theo; bỏ trống một ô thì bỏ cả dãy.
   function setFrom(value: string): void {
@@ -105,17 +114,19 @@
 </script>
 
 <Dialog
+  {busy}
   bind:open
   title={t(arc ? "timeline.arc.edit_title" : "timeline.arc.new_title")}
   size="medium"
 >
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <form onsubmit={submit} {onkeydown}>
+  <form inert={busy} onsubmit={submit} {onkeydown}>
     <TextField label={t("timeline.arc.name")} bind:value={title} required />
   </form>
   {#if arc}
     <h3>{t("timeline.arc.members", { count: rows.length })}</h3>
     <ul
+      inert={busy}
       bind:this={list}
       tabindex="-1"
       aria-label={t("timeline.arc.member_list")}
@@ -141,7 +152,7 @@
     </ul>
   {/if}
   {#if board.chapters.length > 0}
-    <div class="range" data-arc-range>
+    <div class="range" inert={busy} data-arc-range>
       {#if arc}<h3>{t("timeline.arc.add_range")}</h3>{/if}
       <div class="field">
         <span>{t("timeline.arc.from")}</span>
@@ -167,8 +178,13 @@
       <p>{t("timeline.arc.note")}</p>
     </div>
   {/if}
+  {#if error}<p class="error" role="alert">{error}</p>{/if}
   {#snippet footer()}
-    <Button label={t("timeline.cancel")} onclick={() => (open = false)} />
+    <Button
+      label={t("timeline.cancel")}
+      disabled={busy}
+      onclick={() => (open = false)}
+    />
     <Button
       label={t("timeline.arc.save")}
       variant="primary"

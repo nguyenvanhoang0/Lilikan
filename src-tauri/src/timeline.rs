@@ -3,8 +3,9 @@ use crate::state::{AppState, utc_now_ms};
 use lilikan_core::{
     common::error::AppError,
     modules::m04_tl::commands::{
-        self, TlArcCreateReq, TlArcCreateRes, TlArcMemberAddReq, TlArcMemberAddRes,
-        TlArcMemberRemoveReq, TlArcMemberRemoveRes, TlArcUpdateReq, TlArcUpdateRes,
+        self, TlArcArchiveReq, TlArcArchiveRes, TlArcCreateReq, TlArcCreateRes, TlArcMemberAddReq,
+        TlArcMemberAddRes, TlArcMemberRemoveReq, TlArcMemberRemoveRes, TlArcRestoreReq,
+        TlArcRestoreRes, TlArcSaveReq, TlArcSaveRes, TlArcUpdateReq, TlArcUpdateRes,
         TlSceneArchiveReq, TlSceneArchiveRes, TlSceneCreateReq, TlSceneCreateRes, TlSceneMoveReq,
         TlSceneMoveRes, TlSceneRestoreReq, TlSceneRestoreRes, TlSceneUpdateReq, TlSceneUpdateRes,
         TlTimelineAllListReq, TlTimelineAllListRes, TlTimelineCreateReq, TlTimelineCreateRes,
@@ -115,4 +116,28 @@ pub(crate) fn tl_timeline_create(
     req: TlTimelineCreateReq,
 ) -> Result<TlTimelineCreateRes, AppError> {
     commands::tl_timeline_create(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn tl_arc_save(
+    state: State<'_, AppState>,
+    req: TlArcSaveReq,
+) -> Result<TlArcSaveRes, AppError> {
+    commands::tl_arc_save(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn tl_arc_archive(
+    state: State<'_, AppState>,
+    req: TlArcArchiveReq,
+) -> Result<TlArcArchiveRes, AppError> {
+    commands::tl_arc_archive(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn tl_arc_restore(
+    state: State<'_, AppState>,
+    req: TlArcRestoreReq,
+) -> Result<TlArcRestoreRes, AppError> {
+    commands::tl_arc_restore(&state.session()?.vault, req, utc_now_ms()?)
 }
