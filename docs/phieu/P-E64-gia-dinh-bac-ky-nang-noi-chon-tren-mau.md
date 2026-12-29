@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E64`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E64`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `docs/thiet-ke/bang/A18-Quan-he-Wiki.dc.html` | dòng 1595–1597 | 1595–1597 | 33 |
 | 3 | `docs/thiet-ke/van-ban/A18-Quan-he-Wiki.md` | dòng 22–59 | 22–59 | 585 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–137 | 1–137 | 393 |
-| 5 | `docs/phieu/P-E37-man-quan-he-cua-ho-so.md` | dòng 28–60 | 28–60 | 554 |
+| 5 | `docs/phieu/P-E37-man-quan-he-cua-ho-so.md` | dòng 28–60 | 28–60 | 786 |
 
 ## Mục tiêu
 

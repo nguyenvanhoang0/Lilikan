@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Mệnh đề ([P-E21](P-E21-man-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md)).
 - **Bản sửa của** Không có. Tách từ P-E21 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027) (TL 29/12). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 6. TL sửa theo mô phỏng [#1104](https://github.com/nguyenvanhoang0/Lilikan/pull/1104).
 
-- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1104 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1104 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E21](P-E21-man-menh-de.md) đã gộp #1050); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
 
 ## Mục lục đọc
@@ -77,8 +77,11 @@ A8 mục 3 (dòng 1496–1505) và mục 5 (dòng 1555–1571) ở `docs/thiet-k
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
 - [x] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR, không commit; Bàn giao có mục «Chỗ lệch bản sao».
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1149 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1149 đã duyệt Đạt.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -113,3 +116,5 @@ Lệnh thật ([P-E42](P-E42-noi-man-menh-de.md)); luật suy đáp án; định
 1. Lõi chỉ nhận một lượt mỗi cảnh cho một mệnh đề (`turns.rs`, MD-02), nhưng chậu cây mẫu có hai lượt ở 22.2 và hộp Thêm lượt vẫn cho thêm vào cảnh đã có lượt. Để P-E42 xử lý được không?
 2. A8 ráp «Ai gây ra: Chậu cây?», nghe gượng với đồ vật. Tôi giữ đúng A8; có đổi câu không?
 3. Mốc 150k token tính cả phần nạp sẵn của phiên đám mây (khoảng 47k) hay chỉ phần làm việc?
+
+**Đóng phiếu (TL, 29/12):** PR #1149 đã gộp vào `main` qua PR ghép #1185. TL trả lời: câu 1 để [P-E42](P-E42-noi-man-menh-de.md) theo luật của lõi, mỗi cảnh một lượt; câu 2 giữ đúng A8; câu 3 mốc 150k tính cả phần nạp sẵn.

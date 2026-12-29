@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi Chương đang mở, mọi màn dùng Picker và thẻ việc nền.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #1000, chủ dự án đồng ý 16:34: câu chữ menu ⋯, viền menu của Picker, ba nơi đặt thẻ việc nền.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1000 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1000 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B25](P-B25-editor-go-dinh-dang-dan-hoan-tac.md), [P-B39](P-B39-bo-chon-co-o-loc-nhom-va-chon-nhieu.md), [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md), [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -92,9 +92,12 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 - [x] Chương 3.000 đoạn: gõ không chậm hơn trước.
 - [x] Bộ thử của P-B25, P-B39, P-B51, P-B74, P-B85 đạt.
 - [ ] Ảnh trước và sau ở 1.440 px của mỗi dòng trong bảng đặt ở thân PR, chủ đề Sáng; ba dòng Rõ nhất thêm chủ đề Tối. Không commit ảnh.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1158 đã duyệt Đạt).
 - [x] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
 - [ ] `pnpm` (check, lint, format:check, build), Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1158 đã duyệt Đạt.
 - [ ] **Người kiểm:** xem trên app Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -129,3 +132,5 @@ Cho tác giả chỉnh thụt dòng; tờ giấy, tab, tiêu đề Chương (P-B
 - Ca `keeps row height and readable labels` ở `picker.spec.js` đặt chủ đề trước khi app áp chủ đề đã lưu, nên có thể đang đo chủ đề mặc định. Chưa sửa vì ngoài phiếu.
 
 **Còn mở.** Ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-E17.md). Tiêu hao: 1 phiên.
+
+**Đóng phiếu (TL, 29/12):** PR #1158 đã gộp vào `main` qua PR ghép #1185. TL trả lời: thẻ xuất lỗi có «Đổi nơi lưu…», «Thử lại» và ca `picker.spec.js` làm ở [P-E70](P-E70-don-giao-dien-sau-duyet-29-12.md).

@@ -14,9 +14,9 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/workspace/pending-progress.ts` | dòng 1–12 | 1–12 | 62 |
-| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 119–232 | 119–232 | 579 |
-| 3 | `app/src/app/App.svelte` | dòng 866–907 | 866–907 | 191 |
-| 4 | `app/src/app/App.svelte` | dòng 975–992 | 975–992 | 57 |
+| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 120–233 | 120–233 | 579 |
+| 3 | `app/src/app/App.svelte` | dòng 879–920 | 879–920 | 191 |
+| 4 | `app/src/app/App.svelte` | dòng 1038–1055 | 1038–1055 | 57 |
 | 5 | `app/src/lib/features/ideas/leave.ts` | dòng 1–62 | 1–62 | 233 |
 | 6 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 1–126 | 1–126 | 496 |
 | 7 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 195–240 | 195–240 | 143 |
