@@ -37,7 +37,10 @@
 
   const views = featureViews().filter(
     ({ id, needsParams }) =>
-      id !== "command-palette" && !id.startsWith("demo-") && !needsParams,
+      id !== "wiki-sample" &&
+      id !== "command-palette" &&
+      !id.startsWith("demo-") &&
+      !needsParams,
   );
   const commands = $derived(
     availableCommands(

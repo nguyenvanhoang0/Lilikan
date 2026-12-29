@@ -6,6 +6,8 @@
 
 **Sổ này đóng từ 24/12, không thêm dòng mới.** PR gộp theo chế độ khung tạm ghi một tệp riêng ở [no-hinh/](no-hinh/README.md); các dòng tới P-B90 vẫn theo dõi ở đây. Tài khoản Claude duyệt theo lô khi còn hạn mức, đối chiếu với canvas hiện hành, rồi ghi kết quả vào cột cuối. Lỗi tìm ra thành phiếu sửa hình riêng. Từ 16/12, ô **Người kiểm** chỉ xem hình của phiếu khung tạm không chặn `xong`: dòng ở đây thay cho ô ([phien-code.md](../quy-trinh/phien-code.md) §1).
 
+[P-B47 · Danh sách và trang hồ sơ Wiki, PR #937](no-hinh/P-B47.md) theo dõi trong sổ mới.
+
 Lô duyệt đầu tiên là [P-T22](../phieu/P-T22-duyet-no-hinh-lo-1.md) (22/12), gồm mười bốn dòng dưới đây tới P-B51. Dòng thêm sau thuộc lô kế tiếp.
 
 | Phiếu | PR | Phiên bản canvas của bản sao | Chỗ chưa đối chiếu | Kết quả duyệt lô |

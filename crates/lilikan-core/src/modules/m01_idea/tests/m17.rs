@@ -888,3 +888,31 @@ fn undoing_a_gather_keeps_a_volume_with_ideas() {
         .unwrap();
     assert_eq!(inside, 0);
 }
+
+#[test]
+fn an_archived_idea_is_one_row_in_the_archive() {
+    // Nghiệm thu P-K07 ca 15: Doc nội dung không thành bản thảo không tên.
+    use crate::{
+        foundation::n2_library::{VaultArchiveListReq, vault_archive_list},
+        modules::m01_idea::IdeaReviewNames,
+    };
+    let (_dir, vault, library, _story) = fixture();
+    let idea = create(&vault, library, None, "Chuyến đò cuối");
+    let request = ArchiveOperation {
+        op_id: OpId::new(),
+        root_object_id: idea,
+        reason: None,
+        now: NOW,
+    };
+    archive_idea(&vault, &request).unwrap();
+    let req: VaultArchiveListReq = serde_json::from_str(r#"{"limit": 20}"#).unwrap();
+    let page = vault_archive_list(&vault, req, &[&IdeaReviewNames]).unwrap();
+    let rows: Vec<_> = page.items.iter().map(|item| item.object_id).collect();
+    assert_eq!(rows, [idea]);
+    let counts: Vec<_> = page
+        .counts
+        .iter()
+        .map(|row| (row.item_kind.as_str(), row.count))
+        .collect();
+    assert_eq!(counts, [("idea", 1)]);
+}

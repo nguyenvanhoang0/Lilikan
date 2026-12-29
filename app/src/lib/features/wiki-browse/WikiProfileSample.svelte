@@ -11,7 +11,7 @@
   const id = $derived(params.get("id"));
 
   const profileHref = (target: string) =>
-    `#/p/wiki-profile?${withViewState(new URLSearchParams({ id: target }), state)}`;
+    `#/p/wiki-profile-sample?${withViewState(new URLSearchParams({ id: target }), state)}`;
 </script>
 
 <!-- Từ hồ sơ đã gộp sang hồ sơ giữ lại, vỏ giữ nguyên màn: dựng lại để về đầu trang và gập mọi trích dẫn. -->

@@ -195,7 +195,7 @@ struct Group<'a> {
     tx: &'a Transaction<'a>,
     scope: Uuid,
     context: Uuid,
-    import: Option<&'a ImportLoadContext>,
+    import: Option<&'a ImportLoadContext<'a>>,
     needed: &'a mut incoming::Relinks,
     replace: bool,
 }
@@ -401,7 +401,7 @@ impl Group<'_> {
         match s.kind {
             "tl_scene" => {
                 ledger(self.tx, &row, self.scope, key, SCENE_KIND)?;
-                if let Some(source) = self.import.and_then(|ctx| ctx.copy_source_id(key)) {
+                if let Some(source) = self.import.and_then(|ctx| ctx.copy_origin(key)) {
                     if source == key {
                         return Err(bad("id"));
                     }
@@ -532,7 +532,8 @@ pub(super) fn placed(db: &Connection, ctx: Uuid, ch: Uuid) -> Result<bool> {
     )?)
 }
 
-// Không suy Sao chép từ việc trùng khóa. Chỉ N1 biết cảnh đích nào đã được cấp ID mới.
+// Không suy Sao chép từ việc trùng khóa. Chỉ N1 biết cảnh đích nào đã được cấp ID mới,
+// kể cả cảnh đi theo Truyện hay một lượt Lưu trữ được chép.
 pub(super) fn copy_id(scene: Uuid, field: &str, original: Uuid) -> Uuid {
     Uuid::new_v5(&scene, format!("{field}:{original}").as_bytes())
 }

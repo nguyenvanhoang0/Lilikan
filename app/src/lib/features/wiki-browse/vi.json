@@ -1,9 +1,11 @@
 {
+  "wiki_browse.archived": "Đang ở Lưu trữ",
   "wiki_browse.command.archive": "Lưu trữ…",
   "wiki_browse.command.edit": "Sửa",
   "wiki_browse.command.label": "Lệnh của hồ sơ",
   "wiki_browse.command.merge": "Gộp với hồ sơ khác…",
   "wiki_browse.command.rename": "Đổi tên…",
+  "wiki_browse.deleted": "Hồ sơ đã xóa",
   "wiki_browse.filter.source": "Nguồn",
   "wiki_browse.filter.source_all": "Mọi nguồn",
   "wiki_browse.filter.source_shared": "Dùng chung",
@@ -14,6 +16,7 @@
   "wiki_browse.first.title": "Chưa có hồ sơ nào.",
   "wiki_browse.group.abilities": "Chỉ số và năng lực",
   "wiki_browse.group.knowledge": "Ai biết gì",
+  "wiki_browse.group.other": "Mục khác",
   "wiki_browse.group.overview": "Tổng quan",
   "wiki_browse.group.personality": "Tính cách và động cơ",
   "wiki_browse.group.relations": "Quan hệ",
@@ -47,5 +50,7 @@
   "wiki_browse.profile.quote": "Xem trích dẫn · {name}",
   "wiki_browse.profile.quote_source": "Hồ sơ {name} › {section}",
   "wiki_browse.profile.source": "Nguồn",
-  "wiki_browse.profile.title": "Hồ sơ Wiki"
+  "wiki_browse.profile.title": "Hồ sơ Wiki",
+  "wiki_browse.quantity": "{number} {unit}",
+  "wiki_browse.unreadable": "Không đọc được giá trị này"
 }

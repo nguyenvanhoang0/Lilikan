@@ -493,3 +493,20 @@ fn backup_restores_publishing_data() {
     restored.call("vault_open", json!({"op_id":op(),"vault_folder":folder}));
     assert_eq!(read(&restored), before);
 }
+
+// Nghiệm thu P-E09: đọc qua IPC cả lúc Đăng kỳ tắt.
+#[test]
+fn story_progress_through_ipc() {
+    let f = Fixture::new();
+    let target = f.target("Blog");
+    let chapter = f.chapter(&target);
+    let req = f.record_req(&chapter, json!([chapter.revision]));
+    let id = f.app.call("pub_record_add", req)["publication_id"].clone();
+    f.set_enabled(false);
+    let page = f
+        .app
+        .call("pub_story_progress_get", json!({"context_id":f.context}));
+    assert_eq!(page["enabled"], false);
+    assert_eq!(page["records"][0]["publication_id"], id);
+    assert_eq!(page["chapters"][0]["doc_id"], chapter.revision["doc_id"]);
+}

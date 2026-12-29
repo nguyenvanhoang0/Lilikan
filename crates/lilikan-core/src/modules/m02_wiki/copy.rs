@@ -1,7 +1,7 @@
 //! Bản sao Wiki độc lập trong Truyện, cùng giao dịch với dấu nguồn N1.
 use super::{
     PROFILE_KIND, invalid, lifecycle::resolve_profile_in, profile::emit_profile_changed,
-    profile_scope, scope::require_story,
+    profile_scope, scope::require_story, section::require_no_bodies,
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId, tag_name::normalized_name},
@@ -53,7 +53,8 @@ struct Copy<'a> {
 }
 
 /// Chép từ Thư viện hoặc Truyện khác. Cùng phạm vi trả `input.invalid`, Wiki tắt trả
-/// `module.off`. Gửi lại trả ID đã tạo, chỉ lượt ghi đầu báo các phần đã bỏ.
+/// `module.off`, hồ sơ có bài viết trả `conflict.state` tới khi có P-K08.
+/// Gửi lại trả ID đã tạo, chỉ lượt ghi đầu báo các phần đã bỏ.
 pub fn copy_profile(
     vault: &Vault,
     op_id: OpId,
@@ -92,6 +93,7 @@ pub fn copy_profile(
         if owner == story {
             return Err(invalid("scope_id"));
         }
+        require_no_bodies(tx, current)?;
         let copy = Copy {
             tx,
             source: current,
