@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), nửa đầu MD-09; 16 §Duyệt nhanh trong Soạn thảo.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139); **Mở khóa** —
 
 ## Mục lục đọc
 

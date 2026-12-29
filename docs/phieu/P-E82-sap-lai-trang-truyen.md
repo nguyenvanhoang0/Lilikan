@@ -34,7 +34,7 @@ Mở trang Truyện «Mùa gió chướng»: nút chính là «Viết tiếp · 
 | 3 | Truyện trống | một khối: câu của A0, «+ Chương 1» là nút chính, «+ Quyển»; không ba câu «chưa có» |
 | 4 | Mô tả: bấm sửa, Esc, Enter, xóa trống, lỗi lưu | như ô tên; trống thì hiện «Thêm mô tả» |
 | 5 | Quyển có 10, 11, 25 Chương; Truyện chưa chia Quyển có 40 Chương | tối đa 10 rồi «Hiện thêm N chương»; mở thêm rồi đọc lại Truyện thì vẫn mở |
-| 6 | Có Quyển và có Chương ngoài Quyển | Quyển, rồi Chương ngoài Quyển, rồi Bản thảo |
+| 6 | Có Quyển và có Chương ngoài Quyển | Quyển, rồi Chương ngoài Quyển, rồi Bản thảo; xếp lại và xen đúng chỗ do [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) |
 | 7 | Chưa có Quyển | danh sách Chương lên đầu |
 | 8 | Kho chỉ đọc | một dải ở đầu trang, mọi nút ghi mờ, không câu nhỏ cạnh nút |
 | 9 | Dời, gom, Hoàn tác một Chương đang nằm sau «Hiện thêm» | focus tới được đúng Chương đó |

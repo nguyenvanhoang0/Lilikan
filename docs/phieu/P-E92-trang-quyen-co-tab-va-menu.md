@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu thiết kế 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1910-quyen.md), HD-26, HD-30. Trang Quyển vẫn là trang riêng (A1.2 #119).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E83](P-E83-trang-truyen-co-tab-va-menu.md), [P-E91](P-E91-sap-lai-trang-quyen.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md); **Mở khóa** —
+- **Cần có trước** [P-A98](P-A98-doi-cho-quyen.md), [P-E83](P-E83-trang-truyen-co-tab-va-menu.md), [P-E91](P-E91-sap-lai-trang-quyen.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -29,7 +29,7 @@ Trang Quyển 2 có tab «Chương 25», «Bản thảo 2», «Tiến độ 6/25
 ## Hợp đồng
 
 - Dùng dải tab và cách nhớ tab của [P-E83](P-E83-trang-truyen-co-tab-va-menu.md). Tiến độ là đúng màn của Truyện với bộ lọc Quyển khóa sẵn. Wiki theo Quyển của [P-E32](P-E32-wiki-o-trang-quyen.md) đặt vào dải này: phiếu nào gộp sau thì chuyển.
-- ⋯ thêm vào menu của [P-E33](P-E33-luu-tru-tu-trang-truyen.md): Đổi tên, Đổi ảnh bìa…, Quyển trước, Quyển sau, Xuất Markdown…. Mục không có đích thì mờ kèm lý do. Bộ công cụ… chỉ hiện khi [P-E04](P-E04-noi-bo-cong-cu.md) đã gộp.
+- ⋯ thêm vào menu của [P-E33](P-E33-luu-tru-tu-trang-truyen.md): Đổi tên, Đổi ảnh bìa…, Quyển trước, Quyển sau, «Đưa lên trước», «Đưa xuống sau» ([P-A98](P-A98-doi-cho-quyen.md), có Hoàn tác), Xuất Markdown…. Mục không có đích thì mờ kèm lý do. Bộ công cụ… chỉ hiện khi [P-E04](P-E04-noi-bo-cong-cu.md) đã gộp.
 - Quyển trước, sau giữ tab đang xem.
 
 ## Miền hỗ trợ

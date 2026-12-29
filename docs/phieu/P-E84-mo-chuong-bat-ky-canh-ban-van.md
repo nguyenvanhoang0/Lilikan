@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo nhiều khung, Mở nhanh.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-07. TL sửa theo mô phỏng [#1218](https://github.com/nguyenvanhoang0/Lilikan/pull/1218) 29/12.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-07. TL sửa theo mô phỏng [#1218](https://github.com/nguyenvanhoang0/Lilikan/pull/1218) 29/12. TL sửa theo mô phỏng [#1233](https://github.com/nguyenvanhoang0/Lilikan/pull/1233) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1218 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1233 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139); **Mở khóa** [P-E68](P-E68-soan-thao-nho-bo-cuc.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E84`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**13 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E84`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -25,10 +25,11 @@
 | 10 | `app/src/lib/features/command-palette/StudioPalette.svelte` | dòng 90–100 | 90–100 | 27 |
 | 11 | `docs/phieu/P-B99-hai-khung-phu-khi-du-cho.md` | dòng 51–63 | 51–63 | 321 |
 | 12 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 126–126 | 126–126 | 174 |
+| 13 | `app/src/app/StudioPage.svelte` | dòng 879–960 | 879–960 | 398 |
 
 ## Mục tiêu
 
-Đang viết Chương 80, chọn Hai cột, bấm «Chọn Chương khác…» ở ô trống, gõ «12», Enter: Chương 12 nằm bên cạnh, chỉ đọc; Chương 80 vẫn sửa được. Focus sang khung mới; bấm về Chương 80 thì con trỏ ở đúng chỗ cũ. Nay ô trống chỉ mời Chương 79 và 81; muốn có Chương 12 phải đi vòng bảy lần bấm.
+Đang viết Chương 80, chọn Hai cột, bấm «Chọn Chương khác…» ở ô trống, gõ «12», Enter: Chương 12 nằm bên cạnh, chỉ đọc; Chương 80 vẫn sửa được. Focus sang khung mới; Shift+F6 về Chương 80 thì con trỏ ở đúng chỗ cũ. Nay ô trống chỉ mời Chương 79 và 81; muốn có Chương 12 phải đi vòng bảy lần bấm.
 
 ## Bảng ca
 
@@ -36,10 +37,10 @@
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Mở nhanh (Ctrl+P), chọn Chương 12, **Ctrl+Enter** | mở ở khung phụ; đang một khung thì chuyển sang Hai cột |
-| 3 | Cửa sổ quá hẹp cho Hai cột | theo luật hỏi có sẵn của P-B95, không âm thầm thay khung Chính |
+| 3 | Cửa sổ quá hẹp cho Hai cột | theo luật hỏi của P-B99, không âm thầm thay khung Chính |
 | 4 | Chương 12 đang mở ở khung khác | focus tới khung đó, không mở hai lần |
 | 5 | Khung phụ đang có Chương 79 | theo [P-B99](P-B99-hai-khung-phu-khi-du-cho.md): đủ chỗ thì thêm khung thứ ba, Chương 79 còn nguyên; không đủ thì hỏi |
-| 6 | Khung phụ đang giữ quyền sửa | không bao giờ bị thay: đủ chỗ thì mở thêm; không đủ thì hỏi, nút Thay mờ kèm lý do. Không có lượt lưu nào |
+| 6 | Chỉ có một khung phụ và nó đang giữ quyền sửa | không bao giờ bị thay: đủ chỗ thì mở thêm; không đủ thì hỏi, nút Thay mờ kèm lý do. Không có lượt lưu nào |
 | 7 | Bản thảo độc lập ở khung Chính | danh sách là bản thảo của Thư viện, như Mở nhanh |
 
 ## Phạm vi sửa
@@ -50,6 +51,7 @@
 
 - Cả hai lối gọi `StudioTabs.requestFrame`; không thêm luật chỗ đặt. Mở nhanh gọi từ ô trống thì Enter và Ctrl+Enter như nhau, không ghi gợi ý phím. Ctrl+Enter trên dòng lệnh thì như Enter. Bấm khi danh sách còn đang đọc thì nhớ cả Ctrl.
 - Khung Chính là bản thảo độc lập thì nút ghi «Chọn bài khác…».
+- Khung Chính đang mở kết quả Tìm kiếm mà chọn đúng Chương đó bằng Ctrl+Enter: chỉ đưa focus tới khung, không rời kết quả. Ctrl+Enter trên một Chương ở Bảng lệnh cũng mở khung phụ.
 - Danh sách, cách tìm và cách ghi nhãn lấy nguyên từ Mở nhanh của P-B96; không dựng hộp chọn thứ hai.
 - Dòng gợi ý phím ở Mở nhanh thêm «Ctrl+Enter mở ở khung phụ».
 
