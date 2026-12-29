@@ -42,7 +42,7 @@ pub struct ArchiveVolume {
     pub archived: bool,
 }
 /// Nội dung theo Chương, không tính thành hàng riêng.
-#[derive(Debug, Serialize, Deserialize, TS)]
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ArchiveAttached {
     pub docs: i64,
@@ -84,7 +84,7 @@ const FILTER: &str =
  AND NOT EXISTS (SELECT 1 FROM docs body WHERE body.doc_id=o.object_id AND body.doc_kind='body') ";
 // Mỗi hàng tính chính nó đúng một lần, cộng các vị trí đang dùng đứng trước.
 // Tính trên cả ngữ cảnh trước lọc loại và phân trang để số đổi theo thứ tự kể.
-const NUMBERS: &str = "WITH volume_numbers AS (
+pub(super) const NUMBERS: &str = "WITH volume_numbers AS (
  SELECT v.volume_id,1+count(*) FILTER (WHERE o.lifecycle='active' AND o.presence='present')
    OVER (PARTITION BY v.story_id ORDER BY v.sort_key,v.volume_id
          ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS num
@@ -111,14 +111,16 @@ const NUMBERS: &str = "WITH volume_numbers AS (
 )";
 const FIELDS: &str = "SELECT o.object_id,o.kind,coalesce(v.title,c.title,d.title,''),
  o.owner_scope_id,s.story_id,s.title,a.done_utc_ms,a.root_object_id,
- p.volume_id,p.title,parent.lifecycle='archived',ctx.context_id,
- CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_docs
+ p.volume_id,p.title,parent.lifecycle='archived',ctx.context_id";
+// Ba số của ArchiveAttached, đúng thứ tự trường, cho hàng `o` ở ngữ cảnh `ctx`. Danh sách và phần xem trước
+// (P-A83) ghép cùng đoạn này để số hỏi trước không lệch số hiện sau khi lưu trữ.
+pub(super) const ATTACHED: &str = "CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_docs
    WHERE chapter_id=o.object_id AND context_id=ctx.context_id) END,
  CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_notes
    WHERE chapter_id=o.object_id AND context_id=ctx.context_id) END,
  CASE WHEN o.kind='chapter' THEN (SELECT count(*) FROM chapter_docs cd JOIN doc_versions dv USING(doc_id)
-   WHERE cd.chapter_id=o.object_id AND cd.context_id=ctx.context_id) END,
- coalesce(vn.num,cn.num),pn.num,
+   WHERE cd.chapter_id=o.object_id AND cd.context_id=ctx.context_id) END";
+const ORDER_FIELDS: &str = "coalesce(vn.num,cn.num),pn.num,
  CASE WHEN o.object_id=a.root_object_id THEN 0 WHEN o.kind='chapter' THEN 1 ELSE 2 END AS item_order,
  CASE WHEN o.object_id=a.root_object_id THEN '' ELSE coalesce(cp.sort_key,dp.sort_key,'') END AS position_key ";
 const NAMES: &str = " LEFT JOIN stories s ON s.story_id=o.owner_scope_id
@@ -221,7 +223,7 @@ pub(super) fn read_page(
     // Hai lượt cùng giờ được tách bằng ID gốc. Mọi khóa tăng dần sau giờ
     // phải xuất hiện ở cả điều kiện sang trang và ORDER BY.
     let sql = format!(
-        "{NUMBERS}, entries AS ({FIELDS}{SOURCE}{NAMES}{FILTER}
+        "{NUMBERS}, entries AS ({FIELDS},{ATTACHED},{ORDER_FIELDS}{SOURCE}{NAMES}{FILTER}
          AND (?3 IS NULL OR o.kind IN (SELECT value FROM json_each(?3))))
          SELECT * FROM entries WHERE ?4 IS NULL OR done_utc_ms<?4 OR
           (done_utc_ms=?4 AND (root_object_id,item_order,position_key,object_id)>(?5,?6,?7,?8))

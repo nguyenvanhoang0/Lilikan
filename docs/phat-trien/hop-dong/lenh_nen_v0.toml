@@ -30,6 +30,7 @@ vault_last_get = { loai = "query", buoc = 4, mo_ta = "Hai đích kho cho màn Ch
 vault_rebuild_folder = { loai = "mutation", buoc = 5, mo_ta = "Dựng thư mục kho mới từ SQLite khi thư mục bị dời" }
 vault_folder_relink = { loai = "mutation", buoc = 5, mo_ta = "Chỉ chỗ mới khi không thấy thư mục kho: kiểm mã kho trong kê khai (khác thì vault.id_mismatch), nối lại, lập lại chỉ mục (17 §7.4 Chỗ kho; P-T01, dùng: A17, P-B22)" }
 vault_archive_list = { loai = "query", buoc = 4, mo_ta = "Mục đang ở Lưu trữ kèm gốc của lượt, Quyển cũ và số mục đi theo, phân trang (dùng: A74, TL 26/12)" }
+vault_archive_preview = { loai = "query", buoc = 4, mo_ta = "Loại, tên và số sẽ đi cùng nếu lưu trữ một Chương, bản thảo độc lập hoặc Quyển lúc này, cùng cách đếm với vault_archive_list; Chương có extra (có ghi chú hoặc hơn một Doc), Quyển có outcome archive hoặc delete_empty. Chỉ để báo trước, lượt lưu trữ không so lại (P-A83; dùng: E33, TL 29/12)" }
 vault_archive = { loai = "mutation", buoc = 4, mo_ta = "Lưu trữ Chương hoặc bản thảo độc lập, kể cả hoàn tác đúng lượt khôi phục" }
 vault_restore = { loai = "mutation", buoc = 4, mo_ta = "Khôi phục Quyển, Chương hoặc bản thảo độc lập từ Lưu trữ" }
 vault_backup_now = { loai = "mutation", buoc = 5, mo_ta = "Sao lưu ngay phạm vi chọn" }
@@ -46,6 +47,7 @@ lib_story_get = { loai = "query", buoc = 4, mo_ta = "Chi tiết Truyện: bìa, 
 lib_story_update = { loai = "mutation", buoc = 4, mo_ta = "Sửa tên, mô tả, thể loại, bìa" }
 lib_volume_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Quyển rỗng; Truyện đã có Quyển trống thì mở lại, trả reused (17 §6.10)" }
 lib_volume_delete = { loai = "mutation", buoc = 4, mo_ta = "Xóa Quyển: rỗng thì xóa; có nội dung thì dời lên Truyện hoặc lưu trữ cả Quyển" }
+lib_volume_delete_undo = { loai = "mutation", buoc = 4, mo_ta = "Hoàn tác đúng lượt lib_volume_delete đã xóa hẳn Quyển, trả lại Quyển và các mục chưa dời tiếp (P-A83; dùng: E33, TL 29/12)" }
 lib_chapter_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương sau Chương cuối, mở trang viết; chỗ chứa đã có Chương trống thì mở lại, trả reused (17 §6.10)" }
 lib_chapter_move = { loai = "mutation", buoc = 4, mo_ta = "Dời Chương, đánh số lại theo Truyện" }
 lib_chapter_list = { loai = "query", buoc = 4, mo_ta = "Danh sách Chương theo Truyện hoặc Quyển, kèm số vị trí và số chương" }

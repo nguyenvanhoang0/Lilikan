@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 f2ac557a8e64e6dfbdbdec8f3a35805d26184bd2cfeb138226313bedbf0c6354
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 0941cb900c1430de813c0c2cf8c02e84e0d05adb7e344916fdc582262eeb5a1c
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -165,6 +165,8 @@ import type { LibVolumeCreateReq } from "../../types/gen/LibVolumeCreateReq";
 import type { LibVolumeCreateRes } from "../../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteReq } from "../../types/gen/LibVolumeDeleteReq";
 import type { LibVolumeDeleteRes } from "../../types/gen/LibVolumeDeleteRes";
+import type { LibVolumeDeleteUndoReq } from "../../types/gen/LibVolumeDeleteUndoReq";
+import type { LibVolumeDeleteUndoRes } from "../../types/gen/LibVolumeDeleteUndoRes";
 import type { LibVolumeUpdateReq } from "../../types/gen/LibVolumeUpdateReq";
 import type { LibVolumeUpdateRes } from "../../types/gen/LibVolumeUpdateRes";
 import type { PubProgressGetReq } from "../../types/gen/PubProgressGetReq";
@@ -235,6 +237,8 @@ import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
 import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
 import type { VaultArchiveListReq } from "../../types/gen/VaultArchiveListReq";
 import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
+import type { VaultArchivePreviewReq } from "../../types/gen/VaultArchivePreviewReq";
+import type { VaultArchivePreviewRes } from "../../types/gen/VaultArchivePreviewRes";
 import type { VaultBackupAutoReq } from "../../types/gen/VaultBackupAutoReq";
 import type { VaultBackupAutoRes } from "../../types/gen/VaultBackupAutoRes";
 import type { VaultBackupListReq } from "../../types/gen/VaultBackupListReq";
@@ -719,6 +723,10 @@ export function libVolumeDelete(req: LibVolumeDeleteReq): Promise<LibVolumeDelet
   return invoke<LibVolumeDeleteRes>("lib_volume_delete", { req }).catch(throwAppError);
 }
 
+export function libVolumeDeleteUndo(req: LibVolumeDeleteUndoReq): Promise<LibVolumeDeleteUndoRes> {
+  return invoke<LibVolumeDeleteUndoRes>("lib_volume_delete_undo", { req }).catch(throwAppError);
+}
+
 export function libVolumeUpdate(req: LibVolumeUpdateReq): Promise<LibVolumeUpdateRes> {
   return invoke<LibVolumeUpdateRes>("lib_volume_update", { req }).catch(throwAppError);
 }
@@ -881,6 +889,10 @@ export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {
 
 export function vaultArchiveList(req: VaultArchiveListReq): Promise<VaultArchiveListRes> {
   return invoke<VaultArchiveListRes>("vault_archive_list", { req }).catch(throwAppError);
+}
+
+export function vaultArchivePreview(req: VaultArchivePreviewReq): Promise<VaultArchivePreviewRes> {
+  return invoke<VaultArchivePreviewRes>("vault_archive_preview", { req }).catch(throwAppError);
 }
 
 export function vaultBackupAuto(req: VaultBackupAutoReq): Promise<VaultBackupAutoRes> {

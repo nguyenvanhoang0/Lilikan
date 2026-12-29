@@ -781,3 +781,5 @@ fn failed_title_keeps_row() {
     assert_eq!(page.items[0].title, "");
     assert_eq!(page.counts[0].count, 1);
 }
+
+mod preview;
