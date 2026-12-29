@@ -1,15 +1,15 @@
-# P-E75 · Chọn kho xong là có nơi sao lưu: dùng ngay thư mục kho
+# P-E75 · Chọn kho xong là có nơi sao lưu, và app nói đúng truyện nằm ở đâu
 
 - **Tạo lúc** 2026-12-29 18:22 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, dòng nhắc ở Thư viện, [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 2 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md). Thay Bất biến 5 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) và quyết định 18/12 «rỗng: hỏi khi sao lưu».
+- **Bản sửa của** Không có. Gộp P-E72 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 2 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md). Thay Bất biến 5 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) và quyết định 18/12 «rỗng: hỏi khi sao lưu».
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1231 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md)
+- **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md), [P-A94](P-A94-markdown-trong-noi-sao-luu.md), [P-E90](P-E90-noi-lai-thu-muc-kho.md)
 
 ## Mục lục đọc
 
-**16 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E75`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**22 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E75`; không mở cả tệp. Đọc đủ 22/22 mục trước khi sửa, ghi "Đã đọc 22/22" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -29,6 +29,12 @@
 | 14 | `src-tauri/src/tests/package_jobs/automatic.rs` | dòng 565–600 | 565–600 | 108 |
 | 15 | `app/tests/backup-b28.spec.js` | dòng 331–370 | 331–370 | 148 |
 | 16 | `app/tests/backup-auto.spec.js` | dòng 198–255 | 198–255 | 227 |
+| 17 | `app/src/lib/i18n/vi.json` | dòng 44–75 | 44–75 | 247 |
+| 18 | `app/src/lib/i18n/vi.json` | dòng 728–753 | 728–753 | 177 |
+| 19 | `app/src/lib/i18n/vi.json` | dòng 836–847 | 836–847 | 68 |
+| 20 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 95–106 | 95–106 | 300 |
+| 21 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 176–232 | 176–232 | 200 |
+| 22 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 583–598 | 583–598 | 35 |
 
 ## Mục tiêu
 
@@ -60,7 +66,7 @@ Tác giả tạo kho ở `D:\Viết\Kho Lilikan`, viết một Chương rồi v�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/backup/` (một hàm công khai) và bộ thử; `src-tauri/src/backup/manual.rs`, `automatic.rs` và bộ thử; `app/src/lib/features/settings/SettingsPage.svelte`, `backup-text.ts`, `app/src/lib/features/library/LibraryPage.svelte` (dòng nhắc), `app/src/app/App.svelte` (`noDestination`, `readGateDestination`, `readLastBackup`), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`; bộ thử tương ứng; mô tả `backup.destination` ở `danh_muc_ma.toml` (phiếu cho phép); một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`crates/lilikan-core/src/foundation/n1_vault/backup/` (một hàm công khai) và bộ thử; `src-tauri/src/backup/manual.rs`, `automatic.rs` và bộ thử; `app/src/lib/features/settings/SettingsPage.svelte`, `backup-text.ts`, `app/src/lib/features/library/LibraryPage.svelte` (dòng nhắc), `app/src/app/App.svelte` (`noDestination`, `readGateDestination`, `readLastBackup`), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`; bộ thử tương ứng; mô tả `backup.destination` ở `danh_muc_ma.toml` (phiếu cho phép); một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -73,12 +79,40 @@ Tác giả tạo kho ở `D:\Viết\Kho Lilikan`, viết một Chương rồi v�
 - P-A92, [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md), P-E90 cũng sửa các tệp này: bên gộp sau lấy `main`.
 - `no_destination` chỉ còn đúng khi không có nơi nào dùng được (ca 4). Dòng nhắc ở Thư viện đổi thành câu theo lý do; ca 7 chỉ nhắc ở Cài đặt, không ở Thư viện.
 - «Đổi nơi lưu…» giữ như nay; khi đang có nơi lưu riêng thì có thêm «Dùng thư mục kho».
-- Câu chữ khớp [P-E72](P-E72-chu-ve-noi-giu-truyen.md); bản thiết kế B4 chưa vẽ, ghi Chỗ lệch.
+- Câu chữ khớp Phần 2; bản thiết kế B4 chưa vẽ, ghi Chỗ lệch.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-05, MHT-07, MHT-09, MHT-10, MHT-11.
 - **Ngoài miền:** hai nơi lưu cùng lúc; hai phân vùng trên một đĩa (không cảnh báo được).
+
+## Phần 2 · Chữ về nơi giữ truyện nói đúng: bản đang viết ở máy, thư mục kho giữ bộ tệp (từ P-E72 cũ)
+
+### Mục tiêu
+
+Tác giả đọc màn Chưa mở kho hay Cài đặt › Dữ liệu thì biết: chữ đang viết nằm ở máy này, còn thư mục kho là nơi đặt bộ tệp mang đi được. Nay app ghi «Kho là thư mục giữ các Truyện, Wiki và bản sao lưu của bạn», trong khi thư mục đó trống tới lần sao lưu đầu; người chép nó sang máy mới sẽ mất truyện.
+
+### Phạm vi sửa
+
+`app/src/lib/i18n/vi.json`; ca mới ở `app/tests/vault-gate.spec.js`, `backup-settings.spec.js`; `app/src/lib/features/settings/SettingsPage.svelte` (mục Kho); một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+
+### Hợp đồng
+
+| Khóa | Câu mới |
+|---|---|
+| `shell.vault.empty_description` | Lilikan giữ bản đang viết trên máy này. Thư mục kho là nơi đặt bộ tệp mang đi được của bạn. Chọn thư mục kho có sẵn, hoặc tạo kho mới ở chỗ bạn muốn. |
+| `settings.vault.description` | Nơi đặt bộ tệp mang đi được. Bản đang viết nằm trong dữ liệu của Lilikan trên máy này. |
+| `settings.backup.destination_description` | Nên chọn ổ khác với ổ đang chứa dữ liệu của Lilikan để chống hỏng ổ. Thư mục OneDrive, Dropbox không nhận làm nơi lưu. |
+
+- **Câu thêm ở mục Kho:** nơi lưu đang theo thư mục kho mà chưa phạm vi nào có thế hệ thì «Chưa có bản sao lưu nào ở đây.» (khóa `settings.vault.no_backup`); có nơi lưu riêng thì «Bản sao lưu nằm ở nơi lưu bạn đã chọn.» Dùng cờ của Phần 1. Đang đọc hoặc đọc lỗi thì không hiện câu nào.
+- **Quy ước chữ:** «kho» là dữ liệu của app, «thư mục kho» là thư mục tác giả chọn. Khoảng mười câu «còn trong kho», «an toàn trong kho» giữ nguyên.
+- Đã rà mọi `vi.json` (mô phỏng 29/12): ngoài ba khóa trên không còn câu nào nói thư mục kho chứa truyện hay nơi lưu phải «khác ổ với kho».
+- A19, B4 còn câu cũ: ghi Chỗ lệch, không sửa bản sao thiết kế.
+
+### Miền hỗ trợ
+
+- Trong miền: 1.440 và 1.100 px; sáu chủ đề.
+- **Ngoài miền:** đổi nơi lưu mặc định; chuyển kho.
 
 ## Tiến độ
 
@@ -92,6 +126,8 @@ Tác giả tạo kho ở `D:\Viết\Kho Lilikan`, viết một Chương rồi v�
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 2, 4 đỏ trước khi sửa.
 - [ ] Chỉ các ca này được đổi kỳ vọng (đang khóa «rỗng thì hỏi»): `without_a_destination_nothing_runs_until_one_is_chosen`, `a_repeated_request_returns_the_first_result`, `catching_up_takes_over_what_was_written_before`, `remembers_only_a_valid_picked_destination`, hai ca P-B28 về nơi lưu rỗng, «the first backup keeps its reason…», ca 7 và 19 ở `backup-auto.spec.js`.
 - [ ] **Người kiểm:** ca 1, 4, 7 trên Windows thật.
+- [ ] Phần 2: Ba câu ở bảng hiện đúng ở hai màn; có và chưa có bản sao lưu.
+- [ ] Phần 2: Không còn câu nào nói bản thảo nằm trong thư mục kho.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

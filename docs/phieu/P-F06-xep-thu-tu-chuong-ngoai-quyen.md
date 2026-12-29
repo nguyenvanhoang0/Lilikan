@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-17; chủ dự án đã chốt 02/12 (đặc tả §3.3). **Làm sớm:** Truyện mới không chia Quyển hiện không có lệnh nào để đổi thứ tự Chương.
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) đã gộp); **Mở khóa** [P-F09](P-F09-chon-nhieu-chuong-roi-doi.md)
+- **Cần có trước** —; **Mở khóa** [P-E91](P-E91-sap-lai-trang-quyen.md)
 
 ## Mục lục đọc
 
@@ -44,13 +44,14 @@ Truyện 20 Chương chưa chia Quyển: kéo hồi tưởng ở Chương 9 lên
 ## Hợp đồng
 
 - Dùng lại lệnh dời và cách xem trước của trang Quyển.
+- **Làm trước khi có kiểu danh sách mới** ([P-T25](P-T25-danh-sach-va-trang-doc.md)): chỉ thêm lệnh và hộp Dời, giữ hình hiện nay của khối; phần tính thứ tự để ở mô-đun riêng cho khung danh sách mới dùng lại.
 - Ô Vị trí quá 50 dòng thì là khung chọn có ô tìm theo số, tên.
 - A21 chưa vẽ ca 3, 4: ghi Chỗ lệch. Cùng sửa trang Truyện với [P-E82](P-E82-sap-lai-trang-truyen.md): bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI. MHT-06.
-- **Ngoài miền:** ngoại truyện có dãy số riêng (chờ chủ dự án).
+- **Ngoài miền:** ngoại truyện có dãy số riêng ([P-F13](P-F13-ngoai-truyen-so-rieng.md)).
 
 ## Tiến độ
 
