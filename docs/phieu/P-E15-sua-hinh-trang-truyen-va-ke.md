@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện (kiểu Cột, Lưới), Kệ ở Thư viện.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #992, chủ dự án đồng ý 16:34: tên đọc của «Mở trang Quyển ›», cỡ chữ dưới bìa, tệp chữ thật.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #992 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #992 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B20](P-B20-thu-vien-va-trang-truyen-theo-canvas-0912.md), [P-B57](P-B57-doi-ten-tai-cho.md), [P-B58](P-B58-anh-bia-xem-day-du-va-doi-anh.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
