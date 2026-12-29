@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/web/README.md` | dòng 36–40 | 36–40 | 106 |
-| 2 | `docs/web/README.md` | dòng 44–48 | 44–48 | 152 |
+| 1 | `docs/web/README.md` | dòng 37–41 | 37–41 | 106 |
+| 2 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
 | 3 | `docs/phieu/README.md` | dòng 1–12 | 1–12 | 99 |
 | 4 | `app/playwright.config.js` | dòng 1–11 | 1–11 | 28 |
 
@@ -29,7 +29,7 @@ Chạy một lệnh là có bộ ảnh app mới nhất, cùng một truyện m�
 ## Hợp đồng
 
 - Tập lệnh Playwright chạy app ở chế độ phát triển với «Mùa gió chướng», chụp 1.440 × 900, độ nét gấp đôi, xuất WebP; thêm một cỡ cho điện thoại. Cố định đồng hồ như `app/tests/live-journey.spec.js`.
-- Bộ mẫu chỉ có hai Chương, 24 tiếng: đặt chữ tự viết của ba, bốn Chương ở `docs/web/anh/` rồi cho tập lệnh gõ vào qua giao diện trước khi chụp.
+- Bộ mẫu chỉ có hai Chương, 24 tiếng: dùng bốn Chương ở `docs/web/tai-nguyen/truyen-mau.md`, cho tập lệnh gõ vào qua giao diện trước khi chụp.
 - Phông giao diện của app là Segoe UI: chụp trên Windows; chụp trên Linux thì ghi rõ phông thay thế ở `danh-sach.md`.
 - Màn: Thư viện, trang Truyện, Soạn thảo, Tìm kiếm, Ý tưởng, Hành trình viết, Cài đặt chủ đề, Sao lưu (Cài đặt › Dữ liệu). Wiki, Timeline chưa chạy trên kho thật nên chưa chụp; xong [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md), [P-E19](P-E19-timeline-va-arc-that.md) thì chạy lại tập lệnh. **Chỉ màn đã chạy trên kho thật**; màn chỉ có dữ liệu mẫu thì không chụp.
 - `danh-sach.md`: tệp, màn, chủ đề, commit của app, mô tả bằng lời cho người không xem được ảnh.

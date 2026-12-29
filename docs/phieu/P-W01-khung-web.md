@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 81 |
 | 2 | `docs/web/README.md` | dòng 15–25 | 15–25 | 112 |
-| 3 | `docs/web/README.md` | dòng 29–32 | 29–32 | 106 |
-| 4 | `docs/web/README.md` | dòng 44–48 | 44–48 | 152 |
-| 5 | `docs/web/README.md` | dòng 52–55 | 52–55 | 84 |
-| 6 | `docs/web/README.md` | dòng 59–67 | 59–67 | 105 |
+| 3 | `docs/web/README.md` | dòng 29–33 | 29–33 | 133 |
+| 4 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
+| 5 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
+| 6 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
 | 7 | `app/src/lib/ui/token/tokens.css` | dòng 82–230 | 82–230 | 425 |
 
 ## Mục tiêu
@@ -27,7 +27,9 @@ Người mới tải kho web về, chạy hai lệnh là mở được trang v�
 
 ## Phạm vi sửa
 
-Kho `Lilikan-web`. Không sửa kho `Lilikan`. **Cần chủ dự án tạo kho này trước**; chưa có kho thì dừng và báo.
+Kho web `nguyenvanhoang0/lilikan-` (đã tạo 29/12). Không sửa kho `Lilikan`. Không có quyền ghi thì dừng và báo.
+
+**Commit đầu:** kho còn trống thì chép nguyên `docs/web/khoi-dau/` của kho Lilikan làm commit đầu của `main`, vì chưa có `main` thì không mở được PR. Mọi thứ sau đó đi qua PR.
 
 ## Hợp đồng
 
@@ -37,7 +39,7 @@ Kho `Lilikan-web`. Không sửa kho `Lilikan`. **Cần chủ dự án tạo kho 
 - Khung trang: đầu trang (dấu, Tính năng, Tải, Hỏi đáp, đổi chủ đề), chân trang, liên kết nhảy tới nội dung, 404. Chủ đề áp trước khi vẽ, không nháy trắng.
 - **Bộ đổi chủ đề làm trọn ở đây** bằng mã thường, không Svelte, tối đa 2 KB, có nhớ lựa chọn; P-W08 dùng lại.
 - **Chính sách bảo mật nội dung** đặt ngay từ phiếu này: chỉ tài nguyên cùng tên miền, đoạn mã chèn sẵn (áp chủ đề, phần của Astro) cho bằng mã băm. Bộ thử chạy với chính sách đó.
-- Phông tự đặt: Source Serif 4, Be Vietnam Pro; chỉ bộ chữ Latin và tiếng Việt, kèm giấy phép.
+- Phông tự đặt: chép `docs/web/tai-nguyen/phong/` và `phong.css`, kèm hai giấy phép. Bảng màu đối chiếu với `docs/web/tai-nguyen/mau-sac.css`.
 - Bộ kiểm: `check`, `lint`, `build`, `test` (Playwright), kiểm dung lượng theo quy tắc web §7, kiểm liên kết chết. CI chạy trên mỗi PR.
 - `AGENTS.md` của kho web dẫn về quy tắc web và ghi các lệnh.
 

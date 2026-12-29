@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/web/README.md` | dòng 44–48 | 44–48 | 152 |
-| 2 | `docs/web/README.md` | dòng 52–55 | 52–55 | 84 |
-| 3 | `docs/web/README.md` | dòng 59–67 | 59–67 | 105 |
+| 1 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
+| 2 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
+| 3 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
 | 4 | `app/src/lib/ui/token/tokens.css` | dòng 82–230 | 82–230 | 425 |
 
 ## Mục tiêu
@@ -24,7 +24,7 @@ Khách bấm «Giấy ấm», cả trang và khung viết đổi màu. Họ gõ 
 
 ## Phạm vi sửa
 
-Kho `Lilikan-web`. Không sửa kho `Lilikan`.
+Kho web `lilikan-`. Không sửa kho `Lilikan`.
 
 ## Hợp đồng
 
