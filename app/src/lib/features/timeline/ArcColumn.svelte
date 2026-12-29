@@ -4,7 +4,7 @@
   import type { TlArc } from "../../types/gen/TlArc";
   import Button from "../../ui/basic/Button.svelte";
   import Dropdown from "../../ui/overlay/Dropdown.svelte";
-  import { arcSummary, matchesQuery } from "./labels";
+  import { arcSummary, matchesQuery, shownName } from "./labels";
   import MoreButton from "./MoreButton.svelte";
   import type { Board } from "./timeline";
 
@@ -110,11 +110,11 @@
           aria-pressed={arc.arc_id === selected}
           onclick={() => onselect(arc.arc_id)}
         >
-          <b>{arc.title}</b>
+          <b>{shownName(arc.title)}</b>
           <small>{arcSummary(board, arc.arc_id, scope)}</small>
         </button>
         <MoreButton
-          label={t("timeline.arc.menu", { name: arc.title })}
+          label={t("timeline.arc.menu", { name: shownName(arc.title) })}
           items={menu}
           disabled={!writable}
           onselect={(id: string) =>
@@ -126,7 +126,7 @@
   <div class="foot">
     <span>
       {current
-        ? t("timeline.arc.current", { name: current.title })
+        ? t("timeline.arc.current", { name: shownName(current.title) })
         : t(inStory ? "timeline.arc.choose" : "timeline.arc.choose_here")}
     </span>
     <span data-add-arc>

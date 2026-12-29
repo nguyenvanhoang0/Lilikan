@@ -13,7 +13,7 @@
   import ArcDialog from "./ArcDialog.svelte";
   import ArchiveDialog from "./ArchiveDialog.svelte";
   import ChapterMap from "./ChapterMap.svelte";
-  import { chapterLabel, matchesQuery } from "./labels";
+  import { chapterLabel, errorText, matchesQuery, shownName } from "./labels";
   import MoreButton from "./MoreButton.svelte";
   import SceneDialog from "./SceneDialog.svelte";
   import SceneRow from "./SceneRow.svelte";
@@ -35,13 +35,24 @@
     situation: ViewState;
     // Chương đang viết, để Bản đồ Chương chỉ chỗ.
     currentChapterId?: string;
+    // Các hàm ghi có thể chờ lõi: hộp ở lại tới khi xong, ném lỗi thì hộp hiện câu của lỗi đó. Hàm chỉ xong khi
+    // `board` đã đọc lại, để focus đưa được tới dòng mới.
     // Trả về ID của cảnh vừa thêm.
-    onaddscene: (fields: SceneFields) => string;
-    onsavescene: (sceneId: string, fields: SceneFields) => void;
-    onarchivescene: (sceneId: string, name: string) => void;
+    onaddscene: (fields: SceneFields) => string | Promise<string>;
+    // `before` là ba trường trước khi sửa.
+    onsavescene: (
+      sceneId: string,
+      fields: SceneFields,
+      before: SceneFields,
+    ) => void | Promise<void>;
+    onarchivescene: (sceneId: string, name: string) => void | Promise<void>;
     // Trả về ID của Arc vừa lưu.
-    onsavearc: (change: ArcChange) => string;
-    onarchivearc: (arcId: string, name: string) => void;
+    onsavearc: (change: ArcChange) => string | Promise<string>;
+    onarchivearc: (arcId: string, name: string) => void | Promise<void>;
+    // Tác giả bỏ hộp sau một lượt ghi lỗi.
+    onabandon?: () => void;
+    // Timeline tắt vẫn xem được, chỉ mờ lệnh ghi (phiếu P-E19); thiếu thì che cả bảng.
+    readableWhenOff?: boolean;
     // Có thì hiện nút «Công cụ và kiểm tra» khi Timeline tắt.
     onopentools?: () => void;
   }
@@ -55,6 +66,8 @@
     onarchivescene,
     onsavearc,
     onarchivearc,
+    onabandon,
+    readableWhenOff = false,
     onopentools,
   }: Props = $props();
 
@@ -78,6 +91,10 @@
   let archiveOpen = $state(false);
   let archiving = $state<Archiving | null>(null);
 
+  let busy = $state(false);
+  let failure = $state("");
+
+  const covered = $derived(situation === "off" && !readableWhenOff);
   const writable = $derived(canWrite(situation));
   const loading = $derived(situation === "loading");
   const inStory = $derived(board?.timeline.kind === "story");
@@ -103,7 +120,9 @@
     ]);
   });
   const arcMark = $derived(
-    currentArc ? t("timeline.arc.mark", { name: currentArc.title }) : "",
+    currentArc
+      ? t("timeline.arc.mark", { name: shownName(currentArc.title) })
+      : "",
   );
   const menuItems = $derived([
     { id: "arc", label: t("timeline.menu.arc") },
@@ -116,6 +135,30 @@
         ]
       : []),
   ]);
+
+  // Chạy một lượt ghi của hộp đang mở. Trả null khi lỗi hoặc đang có lượt khác.
+  async function attempt<T>(
+    run: () => T | Promise<T>,
+  ): Promise<{ readonly value: T } | null> {
+    if (busy) return null;
+    busy = true;
+    failure = "";
+    try {
+      return { value: await run() };
+    } catch (error) {
+      failure = errorText(error);
+      return null;
+    } finally {
+      busy = false;
+    }
+  }
+
+  // Đóng hộp mà câu lỗi còn đó là tác giả bỏ lượt ghi ấy.
+  $effect(() => {
+    if (sceneOpen || arcDialogOpen || archiveOpen || !failure) return;
+    failure = "";
+    onabandon?.();
+  });
 
   function find(name: string, id: string): HTMLElement | null {
     return (
@@ -166,20 +209,24 @@
     sceneOpen = true;
   }
 
-  function saveScene(fields: SceneFields): void {
-    sceneOpen = false;
+  async function saveScene(fields: SceneFields): Promise<void> {
     const scene = editedScene;
     if (!scene) {
-      const id = onaddscene(fields);
+      const added = await attempt(() => onaddscene(fields));
+      if (!added) return;
+      sceneOpen = false;
       void focusAfterClose(() =>
-        find("data-scene", id)?.querySelector("button"),
+        find("data-scene", added.value)?.querySelector("button"),
       );
-    } else if (
-      fields.title !== scene.title ||
-      fields.summary !== scene.summary
-    ) {
-      onsavescene(scene.scene_id, fields);
+      return;
     }
+    const same =
+      fields.title === scene.title && fields.summary === scene.summary;
+    if (
+      same ||
+      (await attempt(() => onsavescene(scene.scene_id, fields, scene)))
+    )
+      sceneOpen = false;
   }
 
   function openArc(arc: TlArc | null): void {
@@ -188,25 +235,27 @@
     arcDialogOpen = true;
   }
 
-  function saveArc(change: ArcChange): void {
-    arcDialogOpen = false;
+  async function saveArc(change: ArcChange): Promise<void> {
     const same =
       editedArc?.title === change.title &&
       change.add.length + change.remove.length === 0;
-    if (same) return;
-    const id = onsavearc(change);
+    const saved = same ? null : await attempt(() => onsavearc(change));
+    if (same || saved) arcDialogOpen = false;
+    if (!saved) return;
+    const id = saved.value;
     selectedArc = id;
     // Arc vừa lưu luôn còn trong cột: bỏ phạm vi Quyển hay chữ đang tìm nếu chúng làm nó khuất.
     if (!scopedArcs.some(({ arc_id }) => arc_id === id)) volumeId = null;
     if (!matchesQuery(change.title, arcQuery)) arcQuery = "";
-    if (!editedArc) {
-      void focusAfterClose(() => find("data-arc", id)?.querySelector("button"));
-    }
+    // Tên mới có thể làm dòng cũ mất trước khi hộp đóng, cùng nút đã mở hộp: tìm lại nút ở dòng mới.
+    const opener = editedArc ? 'button[aria-haspopup="menu"]' : "button";
+    void focusAfterClose(() =>
+      find("data-arc", id)?.querySelector<HTMLElement>(opener),
+    );
   }
 
-  function confirmArchive(): void {
+  async function confirmArchive(): Promise<void> {
     const target = archiving;
-    archiveOpen = false;
     if (!target || !root) return;
     const [name, id] =
       target.kind === "scene"
@@ -216,8 +265,13 @@
     const rows = [...root.querySelectorAll<HTMLElement>(`[${name}]`)];
     const index = rows.findIndex((row) => row.getAttribute(name) === id);
     const next = rows[index + 1] ?? rows[index - 1];
-    if (target.kind === "scene") onarchivescene(id, target.scene.title);
-    else onarchivearc(id, target.arc.title);
+    const done = await attempt(() =>
+      target.kind === "scene"
+        ? onarchivescene(id, shownName(target.scene.title))
+        : onarchivearc(id, shownName(target.arc.title)),
+    );
+    if (!done) return;
+    archiveOpen = false;
     void focusAfterClose(() =>
       next?.isConnected
         ? next.querySelector("button")
@@ -237,9 +291,11 @@
 
 <div class="page" bind:this={root}>
   <div class="main" data-timeline-main>
-    {#if !board}
+    {#if !board && loading}
+      <LoadingState />
+    {:else if !board}
       <EmptyState title={t("timeline.missing")} />
-    {:else if situation === "off"}
+    {:else if covered}
       <EmptyState
         title={t("timeline.off.title")}
         description={t("timeline.off.hint")}
@@ -270,6 +326,9 @@
         </span>
       </header>
       <ViewStateNotice state={situation} />
+      {#if situation === "off"}
+        <p class="notice" role="status">{t("loi.module.off")}</p>
+      {/if}
       {#if hasChapters}
         <ChapterMap
           chapters={board.chapters}
@@ -302,7 +361,7 @@
     {/if}
   </div>
 
-  {#if board && arcOpen && situation !== "off"}
+  {#if board && arcOpen && !covered}
     <ArcColumn
       {board}
       arcs={scopedArcs}
@@ -377,13 +436,21 @@
 
 {#if dialogKey > 0}
   {#key dialogKey}
-    <SceneDialog bind:open={sceneOpen} scene={editedScene} onsave={saveScene} />
+    <SceneDialog
+      bind:open={sceneOpen}
+      scene={editedScene}
+      {busy}
+      error={failure}
+      onsave={(fields: SceneFields) => void saveScene(fields)}
+    />
     {#if board}
       <ArcDialog
         bind:open={arcDialogOpen}
         {board}
         arc={editedArc}
-        onsave={saveArc}
+        {busy}
+        error={failure}
+        onsave={(change: ArcChange) => void saveArc(change)}
       />
     {/if}
   {/key}
@@ -392,8 +459,12 @@
   <ArchiveDialog
     bind:open={archiveOpen}
     title={archiving.kind === "scene"
-      ? t("timeline.archive.scene_title", { name: archiving.scene.title })
-      : t("timeline.archive.arc_title", { name: archiving.arc.title })}
+      ? t("timeline.archive.scene_title", {
+          name: shownName(archiving.scene.title),
+        })
+      : t("timeline.archive.arc_title", {
+          name: shownName(archiving.arc.title),
+        })}
     lead={t(
       archiving.kind === "scene"
         ? "timeline.archive.scene_lead"
@@ -407,7 +478,9 @@
         ? "timeline.archive.scene_confirm"
         : "timeline.archive.arc_confirm",
     )}
-    onconfirm={confirmArchive}
+    {busy}
+    error={failure}
+    onconfirm={() => void confirmArchive()}
   />
 {/if}
 
@@ -427,6 +500,18 @@
     gap: var(--space-3);
     min-inline-size: 0;
     padding: var(--space-5);
+  }
+
+  /* Cùng khung với `ViewStateNotice`, vốn chưa có câu cho tính năng tắt. */
+  .notice {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid
+      color-mix(in srgb, var(--color-warm) 28%, transparent);
+    border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
   }
 
   header {

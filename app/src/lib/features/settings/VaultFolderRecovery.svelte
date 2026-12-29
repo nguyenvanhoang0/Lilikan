@@ -158,10 +158,10 @@
   <p>{t("settings.recovery.rebuild_description")}</p>
   <div class="target">
     <strong>{t("settings.recovery.destination")}</strong>
-    <span title={destination ?? undefined}>
+    <span class="path" title={destination ?? undefined}>
       {destination
         ? middlePath(destination)
-        : t("settings.backup.ask_destination")}
+        : t("settings.recovery.no_destination")}
     </span>
     <Button
       label={t("settings.recovery.choose")}
@@ -243,6 +243,13 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--space-2);
+  }
+  .path {
+    flex: 1;
+    min-inline-size: 0;
+    padding: calc(var(--space-1) + var(--border-width)) var(--space-3);
+    border: var(--border-width) solid var(--color-control-line);
+    border-radius: var(--radius-control);
   }
   p,
   span {

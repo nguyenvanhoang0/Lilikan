@@ -254,3 +254,64 @@ for (const screen of screens) {
     });
   }
 }
+
+// Phiếu P-E16, dòng 31 của sổ nợ hình: dấu « · » trước đoạn cuối còn đủ hai dấu cách, cả khi phần đầu bị cắt.
+test("P-E16 the title keeps its last separator when the lead is cut", async ({
+  page,
+}) => {
+  await page.goto("/#/settings/data");
+  const title = page.locator("header [data-tauri-drag-region] .title");
+  await expect(title).toHaveText("Cài đặt · Dữ liệu");
+  const measure = () =>
+    title.evaluate((element) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      const canvas = document.createElement("canvas").getContext("2d");
+      canvas.font = getComputedStyle(element).font;
+      let dot;
+      let node;
+      while ((node = walker.nextNode())) {
+        const at = node.data.lastIndexOf("·");
+        if (at === -1) continue;
+        range.setStart(node, at);
+        range.setEnd(node, at + 1);
+        dot = range.getBoundingClientRect();
+      }
+      const lead = element.querySelector(".lead");
+      const tail = element.querySelector(".tail").getBoundingClientRect();
+      return {
+        before: dot.left - lead.getBoundingClientRect().right,
+        after: tail.left - dot.right,
+        space: canvas.measureText(" ").width,
+        cut: lead.scrollWidth > lead.clientWidth,
+      };
+    });
+  // Phông mặc định của máy, rồi một phông hẹp: giới hạn tính từ bề rộng đo được, không ghi số px.
+  for (const font of ["", "Carlito"]) {
+    await title.evaluate((element, family) => {
+      element.style.removeProperty("max-inline-size");
+      if (family)
+        document.documentElement.style.setProperty(
+          "--font-ui",
+          `"${family}", sans-serif`,
+        );
+    }, font);
+    const wide = await measure();
+    expect(wide.cut, font).toBe(false);
+    expect(wide.after, font).toBeGreaterThanOrEqual(wide.space - 0.5);
+    for (const part of [0.25, 0.5, 0.75]) {
+      // Bỏ một phần bề rộng của phần đầu, nên phần đầu luôn bị cắt.
+      await title.evaluate((element, cut) => {
+        element.style.removeProperty("max-inline-size");
+        const lead = element.querySelector(".lead").getBoundingClientRect();
+        const full = element.getBoundingClientRect();
+        element.style.maxInlineSize = `${full.width - lead.width * cut}px`;
+      }, part);
+      const narrow = await measure();
+      const name = `${font} ${part}`;
+      expect(narrow.cut, name).toBe(true);
+      expect(narrow.before, name).toBeGreaterThanOrEqual(narrow.space - 0.5);
+      expect(narrow.after, name).toBeGreaterThanOrEqual(narrow.space - 0.5);
+    }
+  }
+});

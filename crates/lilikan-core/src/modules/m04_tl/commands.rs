@@ -1,7 +1,7 @@
 //! Hợp đồng IPC của Timeline. Giữ nguyên lỗi và quy tắc gửi lại của M4.
 use super::{
-    Arc, ArcTarget, PlannedScene, SceneFields, ScenePosition, SceneType, Timeline, TimelineChapter,
-    TimelineKey, TimelineKind, TimelineVolume, invalid,
+    Arc, ArcChange, ArcTarget, PlannedScene, SceneFields, ScenePosition, SceneType, Timeline,
+    TimelineChapter, TimelineKey, TimelineKind, TimelineVolume, invalid,
 };
 use crate::{
     common::{
@@ -192,6 +192,15 @@ impl From<TlArcTarget> for ArcTarget {
         match target {
             TlArcTarget::Scene(id) => Self::Scene(id),
             TlArcTarget::Chapter(id) => Self::Chapter(id),
+        }
+    }
+}
+
+impl From<ArcTarget> for TlArcTarget {
+    fn from(target: ArcTarget) -> Self {
+        match target {
+            ArcTarget::Scene(id) => Self::Scene(id),
+            ArcTarget::Chapter(id) => Self::Chapter(id),
         }
     }
 }
@@ -627,6 +636,118 @@ pub fn tl_arc_member_remove(
 ) -> Result<TlArcMemberRemoveRes, AppError> {
     super::remove_arc_member(vault, req.context_id, req.arc_id, req.target.into())?;
     Ok(TlArcMemberRemoveRes {})
+}
+
+/// Yêu cầu lưu Arc trong một lượt: tên, màu, phần thêm và phần gỡ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcSaveReq {
+    /// ID lượt ghi, đồng thời là ID Arc khi tạo mới.
+    pub op_id: OpId,
+    /// Ngữ cảnh chứa Arc.
+    pub context_id: ContextId,
+    /// ID Arc. Phải có mặt, trống là tạo mới.
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    pub arc_id: Option<Uuid>,
+    /// Tên.
+    pub title: String,
+    /// Màu. Phải có mặt, trống là không màu.
+    #[serde(deserialize_with = "Deserialize::deserialize")]
+    pub color: Option<String>,
+    /// Đích cần thêm.
+    pub add: Vec<TlArcTarget>,
+    /// Đích cần gỡ.
+    pub remove: Vec<TlArcTarget>,
+}
+
+/// Kết quả lưu Arc, chỉ gồm phần thật sự ghi ở lượt này.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcSaveRes {
+    /// ID Arc.
+    pub arc_id: Uuid,
+    /// Đích vừa thành thành viên. Gửi lại cùng `op_id` vẫn trả đủ.
+    pub added: Vec<TlArcTarget>,
+    /// Đích vừa bị gỡ. Lượt gửi lại có thể trống.
+    pub removed: Vec<TlArcTarget>,
+}
+
+/// Lưu Arc. Chuyển nguyên lỗi từ ca dùng Arc.
+pub fn tl_arc_save(vault: &Vault, req: TlArcSaveReq, now: UtcMs) -> Result<TlArcSaveRes, AppError> {
+    let targets = |list: Vec<TlArcTarget>| list.into_iter().map(Into::into).collect::<Vec<_>>();
+    let saved = super::save_arc(
+        vault,
+        req.context_id,
+        req.op_id,
+        ArcChange {
+            arc_id: req.arc_id,
+            title: &req.title,
+            color: req.color.as_deref(),
+            add: &targets(req.add),
+            remove: &targets(req.remove),
+        },
+        now,
+    )?;
+    let written = |list: Vec<ArcTarget>| list.into_iter().map(Into::into).collect();
+    Ok(TlArcSaveRes {
+        arc_id: saved.arc_id,
+        added: written(saved.added),
+        removed: written(saved.removed),
+    })
+}
+
+/// Yêu cầu lưu trữ Arc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcArchiveReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Ngữ cảnh chứa Arc.
+    pub context_id: ContextId,
+    /// ID Arc.
+    pub arc_id: Uuid,
+}
+
+/// Kết quả lưu trữ Arc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcArchiveRes {}
+
+/// Lưu trữ Arc, giữ thành viên. Chuyển nguyên lỗi từ ca dùng Arc.
+pub fn tl_arc_archive(
+    vault: &Vault,
+    req: TlArcArchiveReq,
+    now: UtcMs,
+) -> Result<TlArcArchiveRes, AppError> {
+    super::archive_arc(vault, req.context_id, req.arc_id, req.op_id, now)?;
+    Ok(TlArcArchiveRes {})
+}
+
+/// Yêu cầu khôi phục Arc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcRestoreReq {
+    /// ID lượt ghi mới, khác ID của lượt lưu trữ.
+    pub op_id: OpId,
+    /// Ngữ cảnh chứa Arc.
+    pub context_id: ContextId,
+    /// ID Arc.
+    pub arc_id: Uuid,
+}
+
+/// Kết quả khôi phục Arc.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct TlArcRestoreRes {}
+
+/// Khôi phục Arc. Chuyển nguyên lỗi từ ca dùng Arc.
+pub fn tl_arc_restore(
+    vault: &Vault,
+    req: TlArcRestoreReq,
+    now: UtcMs,
+) -> Result<TlArcRestoreRes, AppError> {
+    super::restore_arc(vault, req.context_id, req.arc_id, req.op_id, now)?;
+    Ok(TlArcRestoreRes {})
 }
 
 /// Đọc toàn Thư viện.
