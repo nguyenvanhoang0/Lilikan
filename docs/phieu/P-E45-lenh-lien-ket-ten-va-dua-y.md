@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**7 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E45`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E45`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–40 | 1–40 | 98 |
 | 2 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 62–89 | 62–89 | 547 |
-| 3 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 69–89 | 69–89 | 452 |
+| 3 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 69–89 | 69–89 | 468 |
 | 4 | `src-tauri/src/state.rs` | dòng 215–222 | 215–222 | 33 |
-| 5 | `src-tauri/src/editor.rs` | dòng 166–215 | 166–215 | 223 |
+| 5 | `src-tauri/src/editor.rs` | dòng 211–260 | 211–260 | 223 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 103–112 | 103–112 | 29 |
 | 7 | `crates/lilikan-core/src/modules/m01_idea/mod.rs` | dòng 59–81 | 59–81 | 68 |
 
