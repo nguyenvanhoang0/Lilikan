@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi trang của app (chỗ cuộn), dải khung.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #1007, chủ dự án đồng ý 28/12 21:11: vùng cuộn riêng chiếm hết bề rộng, danh sách chỗ dính, màn chưa vào vỏ, bàn phím, token 46 px. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 11; câu 3 của [P-E16](P-E16-sua-hinh-cai-dat-du-lieu.md).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1007 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1007 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) (đang sửa lưới vỏ và Soạn thảo); ([P-B23](P-B23-khung-cua-so-rieng.md), [P-B38](P-B38-thanh-cuon-gon-va-che-do-thanh-cuon.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -63,23 +63,23 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 
 ## Tiến độ
 
-- [ ] Ca đỏ cho các dòng Rõ
-- [ ] Sửa theo bảng
+- [x] Ca đỏ cho các dòng Rõ
+- [x] Sửa theo bảng
 - [ ] Ảnh, bảng đo, bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Trang ngắn, trang dài, đổi qua lại: ba nút đứng yên từng pixel; mép phải nút Đóng trùng mép cửa sổ.
-- [ ] Tìm kiếm, Cài đặt chỉ có một thanh cuộn; trang hẹp hơn cửa sổ thì thanh cuộn vẫn sát mép phải.
-- [ ] Trang Ý tưởng, hồ sơ Wiki, trang soạn hồ sơ: thanh dính cách mép trên cửa sổ đúng một dải khung, không hở.
-- [ ] Thanh định dạng, thanh tìm, thanh điều hướng vẫn dính đúng chỗ khi cuộn.
-- [ ] Quay lại trang trước, F5, mở đúng đoạn từ Tìm kiếm: vị trí cuộn như trước khi sửa.
-- [ ] PageUp, PageDown, Home, End, phím cách, con lăn cuộn được ngay khi vừa mở trang.
-- [ ] Hộp thoại mở: trang nền không cuộn. Ẩn thanh cuộn (`data-sb="hide"`) và Tương phản cao vẫn đúng.
-- [ ] Gõ ở cuối Chương dài: dòng đang viết không chui dưới dải khung hay thanh định dạng.
-- [ ] Bộ thử của P-B23, P-B38 và `editor.spec.js` đạt; số 44 px trong ca cũ đổi thành 46 px.
+- [x] Trang ngắn, trang dài, đổi qua lại: ba nút đứng yên từng pixel; mép phải nút Đóng trùng mép cửa sổ.
+- [x] Tìm kiếm, Cài đặt chỉ có một thanh cuộn; trang hẹp hơn cửa sổ thì thanh cuộn vẫn sát mép phải.
+- [x] Trang Ý tưởng, hồ sơ Wiki, trang soạn hồ sơ: thanh dính cách mép trên cửa sổ đúng một dải khung, không hở.
+- [x] Thanh định dạng, thanh tìm, thanh điều hướng vẫn dính đúng chỗ khi cuộn.
+- [x] Quay lại trang trước, F5, mở đúng đoạn từ Tìm kiếm: vị trí cuộn như trước khi sửa.
+- [x] PageUp, PageDown, Home, End, phím cách, con lăn cuộn được ngay khi vừa mở trang.
+- [x] Hộp thoại mở: trang nền không cuộn. Ẩn thanh cuộn (`data-sb="hide"`) và Tương phản cao vẫn đúng.
+- [x] Gõ ở cuối Chương dài: dòng đang viết không chui dưới dải khung hay thanh định dạng.
+- [x] Bộ thử của P-B23, P-B38 và `editor.spec.js` đạt; số 44 px trong ca cũ đổi thành 46 px.
 - [ ] Ảnh trước và sau ở 1.440 px của mỗi dòng trong bảng đặt ở thân PR, chủ đề Sáng; ba dòng Rõ nhất thêm chủ đề Tối. Không commit ảnh.
-- [ ] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
+- [x] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
 - [ ] `pnpm` (check, lint, format:check, build), Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** xem trên app Windows.
 
@@ -89,4 +89,25 @@ Vùng ghép của Windows; đổi màu, logo, chữ trên dải; dòng 31 (P-E16
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 1/1 `ma-ts`, 6/6 mục phiếu, báo cáo mô phỏng #1007. Đọc thêm `router.ts`, bản sao B4 (tiêu đề khung) và CSS ba màn tự cuộn.
+- **Đã xong** Trang cuộn trong `[data-scroll-pane]`, cả khi chưa vào vỏ; tiêu đề khung có lại «Kho và sao lưu». Trình duyệt chỉ nhớ vị trí cuộn của cửa sổ, nên `page-scroll.ts` nhớ theo mục lịch sử.
+
+| Đo ở 1.440 px, trang dài | Trước | Sau |
+|---|---|---|
+| Mép phải nút Đóng | 1.432 | 1.440 |
+| Thanh cuộn bắt đầu từ | 0 | 36 |
+| Nút · ô nền khi rê · bo góc | 44 × 36 · 32 × 26 · 8 | 46 × 36 · 46 × 36 · 0 |
+
+- **Chỗ dựa vào cửa sổ cuộn**
+  - Bỏ phần cộng dải khung: `WikiProfile`, `ProfileEditor`, `IdeaDetail`, `VaultIdeas`, `DocEditor` (E18-4, `wiki-edit`, `editor`).
+  - Cuộn vùng mới: `WikiProfile`, `WikiBrowse`, `LibraryPage`, `VersionCompare` (ca sẵn có).
+  - Không ảnh hưởng: `ArcColumn`, `Pane`, `ResumeSample` dính ở mép 0; `AnswerBoard`, `ConflictTable`, `FindBar` có vùng cuộn riêng; `PropositionsTab` tự tìm vùng cuộn; `scrollIntoView` chạy với mọi vùng cuộn; tệp `*Sample` còn đọc `scrollY`, ca vẫn xanh.
+- **Ngoài phạm vi** `ReviewQueue`: vùng cuộn giữ focus thay `body` nên chỗ hỏi «không gì giữ focus» phải nhận cả hai. Khoảng 25 bộ thử đo tràn ngang bằng cửa sổ đã đổi sang vùng cuộn, nếu không sẽ luôn xanh.
+- **Chỗ lệch phiếu**
+  1. Lớp bọc vẫn cuộn được ở Tìm kiếm, Cài đặt: Cài đặt đang nhờ trang cuộn («Phím tắt» ở 1.440 × 500 dài hơn 217 px; mọi nhóm dưới 840 px), tắt đi thì mất phần cuối. E18-3 đo mỗi lúc chỉ một thanh.
+  2. `tabindex="-1"` chỉ có trong lúc vùng cuộn giữ focus. Để sẵn thì bấm chỗ trống cũng đưa focus về đó, trang tạo hồ sơ không tạo được.
+- **Câu hỏi cho TL**
+  1. Con lăn khi trỏ ở thanh điều hướng hay dải khung không còn cuộn trang. Có giữ vậy không?
+  2. Vừa mở trang, Tab đầu tiên vào nội dung thay vì thanh điều hướng, vì vùng cuộn nhận focus. Có giữ vậy không?
+- **Kiểm** Ca mới ở `page-scroll.spec.js`; E18-4, E18-5, E18-6 là hồi quy. Ảnh chưa đính được: API GitHub không nhận ảnh.
+- **Tiêu hao** không đọc được hạn mức; 1 phiên.

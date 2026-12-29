@@ -1,6 +1,7 @@
 // Nghiệm thu P-E09 trên đường lệnh của app.
 import { PARAMS } from "../src/lib/types/gen/params.ts";
 import { expect, test } from "@playwright/test";
+import { pageWidth } from "./support/page-scroll.js";
 import { installSampleHook, sampleIpc } from "./support/sample-ipc.js";
 const story = "00000000-0000-0000-0000-000000000010";
 const route = "/#/p/progress?story=" + story;
@@ -45,9 +46,7 @@ test("P-E09 · lối vào, tải lại và Hoàn tác", async ({ page }) => {
   await button(page, "Hoàn tác").click();
   expect(await close(page)).toBe(true);
   expect(await writes(page)).toEqual([]);
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(840);
+  expect(await pageWidth(page)).toBeLessThanOrEqual(840);
 });
 const storyLinks = (page) =>
   page.locator('.actions a[href*="?story="]').allTextContents();

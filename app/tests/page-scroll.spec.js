@@ -220,7 +220,7 @@ test("E18-4 sticky bars sit right below the frame", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 360 });
   for (const [hash, bar, gap] of [
     [
-      "#/p/wiki-profile?id=00000000-0000-0000-0000-000000000022",
+      "#/p/wiki-profile-sample?id=00000000-0000-0000-0000-000000000022",
       heading(page).locator("xpath=.."),
       0,
     ],

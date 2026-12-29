@@ -622,8 +622,8 @@ test("keeps targets at 24 px and the page inside 1,100 px", async ({
     expect(
       await page.evaluate(
         () =>
-          document.documentElement.scrollWidth <=
-          document.documentElement.clientWidth,
+          document.querySelector("[data-scroll-pane]").scrollWidth <=
+          document.querySelector("[data-scroll-pane]").clientWidth,
       ),
     ).toBe(true);
   }
