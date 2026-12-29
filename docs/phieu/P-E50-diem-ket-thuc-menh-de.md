@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Mệnh đề ([P-E21](P-E21-man-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md)).
 - **Bản sửa của** Không có. Tách từ P-E21 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027) (TL 29/12). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 6. TL sửa theo mô phỏng [#1104](https://github.com/nguyenvanhoang0/Lilikan/pull/1104).
 
-- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1104 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1104 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-E21](P-E21-man-menh-de.md) đã gộp #1050); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
 
 ## Mục lục đọc
