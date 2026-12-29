@@ -74,6 +74,7 @@
 
   let query = $state(untrack(() => initialQuery));
   let active = $state(0);
+  let enterWaiting = $state(false);
 
   const index = $derived(buildIndex(source, chapterLabel));
   const parsed = $derived(parseQuery(mode, query));
@@ -119,6 +120,16 @@
     if (mode === shownMode) return;
     shownMode = mode;
     query = "";
+    enterWaiting = false;
+  });
+
+  // Enter bấm khi danh sách còn đang đọc: đọc xong thì mở dòng đầu, trừ khi chữ trong ô đã đổi hoặc có nguồn lỗi.
+  $effect(() => {
+    if (loading || !enterWaiting) return;
+    untrack(() => {
+      enterWaiting = false;
+      if (error === null) choose(rows[active]);
+    });
   });
 
   // Khung canh theo vùng giữa chứ không theo cửa sổ. `<dialog>` nằm ở lớp trên cùng nên không canh theo cha được,
@@ -203,7 +214,9 @@
         if (event.target !== input) return;
         event.preventDefault();
         // Giữ phím Enter từ thao tác trước không được chạy luôn dòng đầu.
-        if (!event.repeat) choose(rows[active]);
+        if (event.repeat) return;
+        if (loading && rows.length === 0) enterWaiting = true;
+        else choose(rows[active]);
         break;
       case "Escape":
         event.preventDefault();
@@ -278,6 +291,7 @@
     <input
       bind:this={input}
       bind:value={query}
+      oninput={() => (enterWaiting = false)}
       type="text"
       role="combobox"
       autocomplete="off"

@@ -265,6 +265,25 @@ test("a side frame can become the main copy or change places from the palette", 
   await expect(title(page)).toHaveText("Tên 1");
 });
 
+test("moving frames is offered only for the tab on screen", async ({
+  page,
+}) => {
+  await openStory(page, 2, 2);
+  await besideChapter(page, "Tên 1");
+  await runCommand(page, "tab soan thao moi");
+  await runCommand(page, "hai cot");
+  // Tab mới chưa có khung nào: khung đang sửa vẫn ở tab đầu, đang ẩn.
+  await expect(
+    page.locator("[data-panel]:not([inert]) [data-cell]"),
+  ).toHaveCount(2);
+  for (const name of ["Đổi chỗ", "Đặt làm chính"]) {
+    await page.keyboard.press("Control+Shift+P");
+    await page.keyboard.type(`>${name}`);
+    await expect(rows(page).filter({ hasText: name })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("a read-only vault dims the document name with its reason, not the tab name", async ({
   page,
 }) => {
@@ -306,12 +325,57 @@ test("three thousand chapters: fast typing keeps every letter", async ({
 
 test("a chapter renamed a moment ago shows its new name", async ({ page }) => {
   await openStory(page, 2, 2);
+  await ipcOf(page).hold("libChapterUpdate");
   await title(page).getByRole("button").click();
   await page.keyboard.type("Bến mới");
-  // Chưa bấm Enter: mở khung làm ô tên mất focus nên tên được lưu.
-  await quickOpen(page);
+  // Chưa bấm Enter: mở khung làm ô tên mất focus nên tên được lưu. Lượt lưu còn chạy thì danh sách phải chờ nó.
+  await page.keyboard.press("Control+p");
+  await expect.poll(() => ipcOf(page).held()).toHaveLength(1);
+  await expect(palette(page)).toContainText("Đang tải…");
+  const [{ command, callNumber }] = await ipcOf(page).held();
+  await ipcOf(page).release(command, callNumber);
+  await expect(palette(page)).not.toContainText("Đang tải…");
   await page.keyboard.type("ben moi");
   await expect(rows(page).first()).toContainText("Chương 2 · Bến mới");
+});
+
+for (const [name, keys, opened] of [
+  ["runs on the first row once the list is read", [], "Tên 1"],
+  ["is dropped when the query changes", ["2", "Backspace"], "Tên 3"],
+  ["is dropped when the palette closes", ["Escape"], "Tên 3"],
+])
+  test(`Enter while the list is loading ${name}`, async ({ page }) => {
+    await openStory(page, 3, 3);
+    await ipcOf(page).hold("libChapterList");
+    await page.keyboard.press("Control+p");
+    await expect.poll(() => ipcOf(page).held()).toHaveLength(1);
+    await page.keyboard.type("1");
+    await page.keyboard.press("Enter");
+    await expect(anyPalette(page)).toBeVisible();
+    for (const key of keys) await page.keyboard.press(key);
+    const [{ command, callNumber }] = await ipcOf(page).held();
+    await ipcOf(page).release(command, callNumber);
+    if (keys.length === 0) await expect(anyPalette(page)).toHaveCount(0);
+    else if (keys[0] !== "Escape")
+      await expect(rows(page).first()).toContainText("Chương 1 · Tên 1");
+    await expect(title(page)).toHaveText(opened);
+  });
+
+test("Enter while loading does not run when a list fails to load", async ({
+  page,
+}) => {
+  await openStory(page, 3, 3);
+  await ipcOf(page).fail("libStoryGet", undefined, "db.busy");
+  await ipcOf(page).hold("libChapterList");
+  await page.keyboard.press("Control+p");
+  await expect.poll(() => ipcOf(page).held()).toHaveLength(1);
+  await page.keyboard.type("1");
+  await page.keyboard.press("Enter");
+  const [{ command, callNumber }] = await ipcOf(page).held();
+  await ipcOf(page).release(command, callNumber);
+  await expect(palette(page).getByText("Kho đang bận.")).toBeVisible();
+  await expect(rows(page).first()).toContainText("Chương 1 · Tên 1");
+  await expect(title(page)).toHaveText("Tên 3");
 });
 
 test("a list that cannot be read shows the error, keeps the commands and can be retried", async ({

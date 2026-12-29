@@ -9,22 +9,22 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 22–160 | 22–160 | 546 |
-| 2 | `app/src/lib/features/command-palette/commands.ts` | dòng 1–141 | 1–141 | 548 |
-| 3 | `app/src/lib/features/command-palette/palette.ts` | dòng 1–200 | 1–200 | 756 |
-| 4 | `app/src/lib/features/command-palette/CommandPaletteSample.svelte` | dòng 25–130 | 25–130 | 368 |
+| 1 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 22–160 | 22–160 | 583 |
+| 2 | `app/src/lib/features/command-palette/commands.ts` | dòng 1–141 | 1–141 | 583 |
+| 3 | `app/src/lib/features/command-palette/palette.ts` | dòng 1–200 | 1–200 | 773 |
+| 4 | `app/src/lib/features/command-palette/CommandPaletteSample.svelte` | dòng 25–130 | 25–130 | 376 |
 | 5 | `docs/phieu/P-B83-bang-lenh-va-mo-nhanh.md` | dòng 38–54 | 38–54 | 601 |
-| 6 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 285–330 | 285–330 | 82 |
-| 7 | `app/src/lib/features/command-palette/labels.ts` | dòng 1–60 | 1–60 | 184 |
-| 8 | `app/src/lib/editor/format-items.ts` | dòng 5–167 | 5–167 | 447 |
+| 6 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 285–330 | 285–330 | 118 |
+| 7 | `app/src/lib/features/command-palette/labels.ts` | dòng 1–60 | 1–60 | 192 |
+| 8 | `app/src/lib/editor/format-items.ts` | dòng 5–167 | 5–167 | 448 |
 | 9 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 69–105 | 69–105 | 171 |
 | 10 | `app/src/lib/shell/registry.ts` | dòng 16–35 | 16–35 | 108 |
-| 11 | `app/tests/command-palette.spec.js` | dòng 55–72 | 55–72 | 81 |
-| 12 | `app/src/lib/editor/FindBar.svelte` | dòng 70–98 | 70–98 | 135 |
+| 11 | `app/tests/command-palette.spec.js` | dòng 55–72 | 55–72 | 73 |
+| 12 | `app/src/lib/editor/FindBar.svelte` | dòng 70–98 | 70–98 | 149 |
 
 TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 
@@ -84,23 +84,27 @@ TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 
 ## Bàn giao
 
-**Trạng thái:** chờ duyệt vòng 1, PR #1139. Đã đọc 12/12.
+**Trạng thái:** đã sửa theo góp ý vòng 1, chờ duyệt vòng 2, PR #1139. Đã đọc 12/12.
+
+**Sửa vòng 1** (từng mục và ca đỏ ở trả lời trong PR)
+
+- Khung đang hiện mốc cũ mà rời kết quả Tìm kiếm thì đọc lại bản hiện hành (`DocPane`). Mở nhanh chỉ rời kết quả khi chọn đúng Doc của nó, hoặc khi không còn khung nào hiện nó; lưu lỗi thì giữ dòng báo.
+- Đổi chỗ, Đặt làm chính chỉ có khi khung ở tab đang xem.
+- Enter lúc đang đọc danh sách: đọc xong thì mở dòng đầu; sửa chữ, đóng khung hay có nguồn lỗi thì bỏ.
 
 **Đã có**
 
-- `studio-commands.ts`: bảng nối mã lệnh với `StudioActions`; mã không có trong bảng thì app không hiện. Lệnh có nút chỉ hiện ở một số tình huống (Đặt làm chính, Đổi chỗ, Xuất Markdown) cũng chỉ hiện khi đó.
+- `studio-commands.ts`: bảng nối mã lệnh với `StudioActions`.
 - `live.ts`: đọc Chương, bản thảo mọi trang ngoài và trong Quyển, Viết tiếp, Gần đây. Mỗi nguồn lỗi riêng; Doc đã mất thì bỏ, không báo lỗi.
 - `StudioPalette.svelte`: khung của app thật, đọc lại mỗi lần mở, chờ tên đang sửa lưu xong rồi mới đọc.
-- `writeBlock` cho lý do mờ. Lệnh định dạng, chèn, Hoàn tác theo khung đang sửa như nút; Tìm và thay theo khung có tiêu điểm (Quyết định TL 29/12, #1139). `make_main` thành lệnh ghi cấp kho, vì nút của nó mờ khi kho chỉ đọc.
-- Mở nhanh rời kết quả Tìm kiếm thì bỏ kết quả đó, như khi đi qua địa chỉ. Nếu giữ, quay lại Chương ấy sẽ mở mốc cũ hoặc báo không tìm thấy (hai ca đỏ ở `search-b29.spec.js`).
-- Hai dòng phím trong Cài đặt.
+- `writeBlock` cho lý do mờ. Lệnh nào theo khung nào: Quyết định TL 29/12, #1139. `make_main` thành lệnh ghi cấp kho, vì nút của nó mờ khi kho chỉ đọc.
 
 **Điểm nối:** thêm lệnh thì thêm mã vào `WIRES`; lệnh của tab, khung đi qua `StudioTabs.runCommand`. Khi màn Wiki có đích cho `@`, `#`: bỏ `wikiPrefixes={false}` và đưa `profiles`, `tags` vào nguồn.
 
 **Ngoài Phạm vi sửa**
 
-- `studio-tabs/`: `StudioTabs` xuất một hàm `runCommand`, `TabStrip` xuất hàm bắt đầu đổi tên (Quyết định TL 29/12 mở thêm phạm vi).
-- `editor/format-items.ts`: xuất `SYMBOLS`, để không chép danh sách ký hiệu.
+- `studio-tabs/`: `StudioTabs` xuất một hàm `runCommand`, `TabStrip` xuất hàm bắt đầu đổi tên.
+- `editor/format-items.ts`: xuất `SYMBOLS`.
 - `bridge/sample-commands.ts`: bản mẫu trả `recent`, trước đó luôn rỗng.
 
 **Ca cũ đổi theo phiếu:** `editor.spec.js`, P-B74 ca 12: Ctrl+H ở khung chỉ xem không mở thanh nữa, Ctrl+F vẫn mở.
@@ -109,16 +113,12 @@ TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 
 - Chương không số xếp sau Chương có số trong kết quả tìm.
 - Dòng Viết tiếp và Gần đây có thể cùng một tài liệu: phiếu không nói phải bỏ trùng.
-- Khung có nút Thử lại thì Tab đi qua lại giữa ô tìm và nút đó.
-- Ô trống của Bảng lệnh ghi «Gõ lệnh, số Chương…», vì chưa tìm được hồ sơ.
 - Hoàn tác, Làm lại vẫn hiện khi không còn gì để làm; chạy thì không đổi gì, như phím.
 
 **Chỗ lệch bản sao** (A24 mục 1): dòng gợi ý bỏ `@`, `#` theo phiếu; dòng Viết tiếp bỏ số bản, số đoạn theo phiếu.
 
 **Nợ hình:** [P-B96](../phat-trien/no-hinh/P-B96.md), ảnh ở `app/tests/screenshots/P-B96/`. **Chưa làm:** ô Người kiểm trên Windows.
 
-**Đọc ngoài mục lục:** `StudioPage`, `DocPane`, `StudioTabs`, `tabs.ts`, `edit-handover.ts`, `FormatBar`, vì phải nối vào chúng.
-
-**Tiêu hao:** một phiên, ngữ cảnh vượt mốc 150k một ít; không đo được % hạn mức.
+**Tiêu hao:** hai phiên; không đo được % hạn mức.
 
 **Câu hỏi cho TL:** không có.

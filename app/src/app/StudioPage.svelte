@@ -199,6 +199,8 @@
   // Mở nhanh đã đưa khung rời kết quả này: mở lại Doc của nó là mở bản đang viết, như khi rời qua địa chỉ.
   let leftSearch = $state.raw<SearchOpenTarget | null>(null);
   const search = $derived(searchOpening === leftSearch ? null : searchOpening);
+  // Doc của kết quả vừa rời, tới khi biết lượt mở lại nó có thành không: khung chưa tự đọc lại trong lúc đó.
+  let reopeningKey = $state<string | null>(null);
 
   // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của bản chính thì về nơi đang viết.
   const openTarget: SpaceChange = (now) =>
@@ -681,6 +683,10 @@
   const paletteFrames = $derived(palettePlace?.tab.frames.length ?? 0);
   // Số ô đang thấy lúc mở: cửa sổ hẹp có thể gộp các ô của bố cục đã chọn.
   let paletteCells = $state(0);
+  // Khung đang sửa có thể ở tab khác, đang ẩn: lệnh dời khung không được đụng tới nó.
+  const paletteOnScreen = $derived(
+    palettePlace !== null && palettePlace.tab.id === current.activeId,
+  );
 
   function openPalette(mode: PaletteMode) {
     const focused =
@@ -712,12 +718,27 @@
   }
 
   // Đang mở thì tới khung đó, chưa mở thì vào khung Chính, như mở từ Thư viện (P-B95).
+  // Chọn đúng Doc của kết quả Tìm kiếm thì rời kết quả trước, để khung của nó mở bản hiện hành; không mở được thì trả
+  // lại, vì khung còn hiện mốc cũ. Chọn Doc khác thì chỉ rời khi không còn khung nào hiện kết quả đó.
   function openFromPalette(doc: DocTarget) {
-    if (search && [docKey(doc), mainKey].includes(docKey(search.target)))
-      leftSearch = search;
+    const shown = search;
+    const resultKey = shown === null ? null : docKey(shown.target);
+    const reopening = resultKey === docKey(doc);
+    if (reopening) {
+      leftSearch = shown;
+      reopeningKey = resultKey;
+    }
     void handover
       .request((now) => placeDoc(now, docFrame(doc)))
       .then(async (done) => {
+        if (reopening) {
+          reopeningKey = null;
+          if (!done && leftSearch === shown) leftSearch = null;
+        } else if (
+          shown !== null &&
+          !frames.some((frame) => docKey(targetOf(frame)) === resultKey)
+        )
+          leftSearch = shown;
         if (!done) return;
         await tick();
         const frameId = findDoc(current, doc.doc_id)?.frame.id;
@@ -1095,6 +1116,7 @@
             owner={editing}
             claimed={current.editFrameId === frame.id ||
               moving === frame.id ||
+              reopeningKey === key ||
               requested !== version}
             {shown}
             {register}
@@ -1139,9 +1161,8 @@
           canRename: place !== null,
           canCopy: opened !== null,
           canExport,
-          canMakeMain: palettePlace?.frame.role === "side",
-          canSwap:
-            paletteFrame !== null && paletteCells > 1 && paletteFrames > 1,
+          canMakeMain: paletteOnScreen && palettePlace?.frame.role === "side",
+          canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
         }}
         {readOnly}
         paneEditable={formatEditor !== null}
