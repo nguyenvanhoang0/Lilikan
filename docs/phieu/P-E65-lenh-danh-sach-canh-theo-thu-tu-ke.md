@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md), [P-E44](P-E44-noi-wiki-x-timeline.md): ô chọn mốc theo cảnh.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 7 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1293](https://github.com/nguyenvanhoang0/Lilikan/pull/1293). Vòng 2 [#1304](https://github.com/nguyenvanhoang0/Lilikan/pull/1304): TL chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 2, 3.
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1304 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1304 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md), [P-F26](P-F26-timeline-canh-nam-dung-chuong.md)
 
 ## Mục lục đọc
