@@ -103,6 +103,8 @@ TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 - `editor/format-items.ts`: xuất `SYMBOLS`, để không chép danh sách ký hiệu.
 - `bridge/sample-commands.ts`: bản mẫu trả `recent`, trước đó luôn rỗng.
 
+**Ca cũ đổi theo phiếu:** `editor.spec.js`, P-B74 ca 12: Ctrl+H ở khung chỉ xem không mở thanh nữa, Ctrl+F vẫn mở.
+
 **Chọn cách hẹp nhất**
 
 - Chương không số xếp sau Chương có số trong kết quả tìm.
