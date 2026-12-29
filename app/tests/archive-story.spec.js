@@ -266,10 +266,43 @@ test("an undo that lost its answer is sent again with the same op_id", async ({
   await ipc(page).fail("vaultRestore", 1, "op.timeout", { after: true });
   await undo(page).click();
   await expect(toast(page)).toContainText("Chưa hoàn tác được");
+  // Chưa bấm lại, trang đã đọc lại và hiện Chương vừa trở lại.
+  await expect(names(page)).toHaveText(["Tên 1", "Tên 2"]);
   await undo(page).click();
+  await expect(toast(page)).toContainText("Đã hoàn tác.");
   await expect(names(page)).toHaveText(["Tên 1", "Tên 2"]);
   const [first, second] = await calls(page, "vaultRestore");
   expect(second).toEqual(first);
+});
+
+test("a volume whose undo lost its answer is shown again at once", async ({
+  page,
+}) => {
+  await seed(page, { volumes: ["Một"], chapters: [1, 1] });
+  await open(page, volumeUrl(1));
+  await archiveVolume(page, 1);
+  await button(dialog(page), "Lưu trữ 3 mục").click();
+  await expect(page.getByText("Quyển 1 đang ở Lưu trữ.")).toBeVisible();
+  await ipc(page).fail("vaultRestore", 1, "op.timeout", { after: true });
+  await undo(page).click();
+  await expect(toast(page)).toContainText("Chưa hoàn tác được");
+  await expect(names(page)).toHaveText(["Tên 1", "Tên 2"]);
+  await expect(undo(page)).toBeVisible();
+});
+
+test("an undo that never reached the vault leaves the page as it was", async ({
+  page,
+}) => {
+  await seed(page, { chapters: [0, 0] });
+  await open(page, STORY_URL);
+  await archiveChapter(page, "Tên 1");
+  await expect(names(page)).toHaveText(["Tên 2"]);
+  await ipc(page).fail("vaultRestore", 1, "op.timeout");
+  await undo(page).click();
+  await expect(toast(page)).toContainText("Chưa hoàn tác được");
+  await expect(names(page)).toHaveText(["Tên 2"]);
+  await undo(page).click();
+  await expect(names(page)).toHaveText(["Tên 1", "Tên 2"]);
 });
 
 test("undo returns a chapter next to the ones that moved meanwhile", async ({
@@ -285,6 +318,8 @@ test("undo returns a chapter next to the ones that moved meanwhile", async ({
   await item(page, "Lên").click();
   await button(dialog(page), "Áp thay đổi").click();
   await expect(names(page)).toHaveText(["Tên 3", "Tên 2"]);
+  // Danh sách đổi trước khi lượt dời báo xong; nhả sớm hơn thì thông báo dời thay mất thông báo hoàn tác.
+  await expect(toast(page)).toContainText("Đã đổi thứ tự");
   await ipc(page).release("vaultRestore", 1);
   await expect(toast(page)).toContainText("Đã hoàn tác.");
   await expect(names(page)).toHaveText(["Tên 1", "Tên 3", "Tên 2"]);

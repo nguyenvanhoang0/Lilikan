@@ -121,16 +121,19 @@
       try {
         await send();
       } catch (error) {
-        if (isChanged(error))
+        if (isChanged(error)) {
           showToast({ message: t("archive.toast.undo_elsewhere"), ...onview });
-        else
-          showUndo([id], {
-            message: t("archive.toast.archive_undo_failed", {
-              name: nameOf(attempt),
-              reason: errorText(error),
-            }),
-            onundo: () => void undo(),
-          });
+          return;
+        }
+        showUndo([id], {
+          message: t("archive.toast.archive_undo_failed", {
+            name: nameOf(attempt),
+            reason: errorText(error),
+          }),
+          onundo: () => void undo(),
+        });
+        // Lượt hoàn tác lỗi có thể đã tới kho, nên trang đọc lại mà không chờ bấm lần nữa.
+        await request.refresh();
         return;
       }
       showToast({ message: undoneText(attempt) });

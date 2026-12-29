@@ -78,8 +78,8 @@ Xóa vĩnh viễn (chờ chủ dự án chốt).
 
 - **Đã đọc:** 9/9. Đọc thêm: mô phỏng #1163; `LiveChapters`, `live-moves.ts` (khuôn Hoàn tác, gửi lại); `VaultArchive`, `vault-restore.ts`, `vault-rows.ts` (mã lỗi, `?focus=`); `archive_preview.rs`, `archive_commands.rs` (mã lỗi, số đếm); bộ lệnh mẫu.
 - **Đã xong:** «Lưu trữ» ở ⋯ của hàng Chương (trang Quyển, khối ngoài Quyển), ở dòng bản thảo; «Lưu trữ cả Quyển…» ở ⋯ mới đầu trang Quyển. Luồng ở `archive/LiveArchive.svelte`, vỏ nối với hai trang qua `bridge/archive-request.ts` (RG-06).
-- **Lỗi:** đọc số lỗi hay ghi lỗi thì mở hộp có Thử lại; lượt chưa rõ kết quả giữ `op_id` tới khi rời trang. Lõi từ chối thì báo và đọc lại trang.
-- **Kiểm:** `archive-story.spec.js` 22 ca. Phá thử bốn chỗ (chặn bấm đúp, giữ `op_id`, `conflict.state` khi hoàn tác, theo `archived`): ca tương ứng đỏ. Ca «chữ gõ dở còn đủ» là hồi quy trên bộ lệnh mẫu. Kết quả bộ đầy đủ ở thân PR.
+- **Lỗi:** đọc số lỗi hay ghi lỗi thì mở hộp có Thử lại; lượt chưa rõ kết quả giữ `op_id` tới khi rời trang. Lõi từ chối thì báo và đọc lại trang. Hoàn tác lỗi thì báo, giữ Hoàn tác và đọc lại trang, vì lượt đó có thể đã tới kho.
+- **Kiểm:** `archive-story.spec.js` 24 ca. Sau duyệt vòng 1: hai ca hoàn tác mất câu trả lời (Chương, Quyển) đỏ trên mã cũ; ca «dời Chương khác» chờ thông báo dời rồi mới nhả lệnh, nhả sớm thì đỏ 2/2 đúng câu của CI. Phá thử bốn chỗ (chặn bấm đúp, giữ `op_id`, `conflict.state` khi hoàn tác, theo `archived`): ca tương ứng đỏ. Ca «chữ gõ dở còn đủ» là hồi quy trên bộ lệnh mẫu. Kết quả bộ đầy đủ ở thân PR.
 - **Ngoài Phạm vi sửa:** khóa chữ `library.draft.archive` ở `i18n/vi.json`; `live-structure.spec.js` thêm «Lưu trữ» vào danh sách menu. Bộ lệnh mẫu nay dời Chương, bản thảo, Quyển thật (`sample-removal.ts`).
 - **Chỗ lệch bản sao** (A20 `1798520565-0dc5`):
   - ⋯ của Quyển chỉ có «Lưu trữ cả Quyển…»; Xóa Quyển ở [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md), ô chọn dữ liệu riêng của Quyển cần lõi (#849).
