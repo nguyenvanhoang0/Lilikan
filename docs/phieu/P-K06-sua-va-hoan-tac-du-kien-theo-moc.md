@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh và màn Wiki × Timeline ([P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-E24](P-E24-man-wiki-x-timeline.md)).
 - **Bản sửa của** Không có. Tách từ [báo cáo định kỳ 29/12 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0030.md), mục 6 (TL 29/12). TL sửa theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 4 và 11.  TL sửa tiếp theo mô phỏng [#1045](https://github.com/nguyenvanhoang0/Lilikan/pull/1045). Vòng 2 [#1054](https://github.com/nguyenvanhoang0/Lilikan/pull/1054).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1054 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1054 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M47](P-M47-trang-thai-theo-moc.md), [P-M63](P-M63-giu-ban-ghi-da-go.md) đã gộp); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 185–403 | 185–403 | 712 |
-| 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 30–120 | 30–120 | 295 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 185–403 | 185–403 | 650 |
+| 2 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 30–120 | 30–120 | 302 |
 | 3 | `docs/phieu/P-M63-giu-ban-ghi-da-go.md` | dòng 37–42 | 37–42 | 228 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 161–185 | 161–185 | 79 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 220–252 | 220–252 | 92 |
@@ -80,13 +80,13 @@ Hạnh ở «Nhà ven sông» từ Chương 1. Tác giả ghi «Chợ Đêm» t�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Trả thay đổi, hoàn tác, sửa
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Trả thay đổi, hoàn tác, sửa
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; bộ thử P-M47, P-M58, P-M63, P-M69 đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt; bộ thử P-M47, P-M58, P-M63, P-M69 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -95,4 +95,12 @@ Lệnh Tauri ([P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)); giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9 mục phiếu, 12/12 mục bước, Rust 1/1. Ngoài mục lục: phần còn lại của `mod.rs`, `storage.rs`, `history.rs`, `shift.rs` và bộ thử M7 (phiếu sửa chính mã này); `Order`, `Case` ở `tests/profile_merge.rs`, `scenes_of_chapters` của `tl.v1`, `ProfileMerge` (dựng ca 11, 13); báo cáo mô phỏng #1054; Hợp đồng của P-E43 (bên gọi).
+- **Đã xong** — `record_span`, `record_from` nhận `op_id`, trả `FactChange`; thêm `update_fact` và `undo_record`, ở tệp mới `change.rs`. `FactChange` giữ nguyên chữ JSON của giá trị, nên hoàn tác trả đúng từng cột. So giá trị theo nội dung JSON, không theo thứ tự khóa. Quan hệ theo mốc dùng chung `Chain`, vẫn tự sinh ID và giữ chữ ký.
+- **Kiểm** — fmt, Clippy, SQLite 2428/0, hợp đồng 558/0, `tools/check_*.py` và ba lệnh pnpm đạt. `cargo test` cả repo: mọi ca đạt trừ ba ca `p_c13` về tệp chỉ đọc, vì máy chạy bằng root; chạy lại cả nhóm bằng người dùng thường đạt 21/21. Sau lượt đó chỉ thêm một nhánh vào ca 18, chạy lại 82/82 ca M7. Gài 16 lỗi cố ý vào `change.rs`, `storage.rs`, lỗi nào cũng có ca đỏ. Bảng ca ở thân PR.
+- **Cách đã chọn** — (1) Sửa một biên trong khi biên kia đã mất khỏi mạch: chỉ kiểm biên mới có trong mạch, không so được thứ tự nên vẫn ghi. (2) Hàng mới bị sửa rồi mới gỡ: hoàn tác trả `conflict.state`, vì nội dung khác lúc vừa ghi. (3) Gửi lại một lượt ghi đã hoàn tác: `conflict.state`, vì bản ghi đã gỡ.
+- **Chỗ đặt ca** — Ca 11 gọi thẳng `FactsMerge` trong bộ thử M7, vì phiếu chỉ cho đổi cách gọi ở `tests/profile_merge.rs`. Để thử ca 13, 17, dữ liệu thử M7 nay bỏ Chương đã vào Lưu trữ khỏi mạch kể và trả cảnh theo Chương.
+- **Còn mở** — P-E43 nối lệnh Tauri; thay đổi trống thì màn không hiện Hoàn tác. Mục lục đọc của P-E43 và P-M85 trỏ theo số dòng `storage.rs`, nay đã lệch: TL cập nhật.
+- **Tiêu hao** — 1 phiên. Hạn mức và ngữ cảnh cao nhất không có số đo.
+
+**Câu hỏi cho chủ dự án:** Không có.

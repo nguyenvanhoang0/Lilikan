@@ -2,6 +2,7 @@
 //!
 //! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
 
+mod change;
 mod history;
 mod shift;
 pub use shift::FactsShift;
@@ -14,7 +15,7 @@ use crate::{
     common::{
         UtcMs,
         error::{AppError, FieldError},
-        id::{ChapterId, ContextId, StoryId},
+        id::{ChapterId, ContextId, OpId, StoryId},
     },
     contracts::{
         timeline::v1::{NarrativeUnit, NarrativeUnitsRequest, TimelineProvider},
@@ -22,6 +23,7 @@ use crate::{
     },
     foundation::n6_framework::configuration::{ScopeTarget, read_scope_features},
 };
+pub use change::{FactChange, FactSnapshot, RowChange};
 pub use history::{HistoryItem, history};
 pub use merge::FactsMerge;
 pub use reader::FactsReader;
@@ -30,11 +32,13 @@ pub use relations::{
 };
 use rusqlite::{OptionalExtension, Transaction, params};
 
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use uuid::Uuid;
 
 /// Biên lưu theo ID. Ba chế độ ngoài phạm vi chỉ dùng để báo lỗi đầu vào.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Bound {
     Chapter(ChapterId),
     Scene(Uuid),

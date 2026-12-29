@@ -310,7 +310,8 @@ pub fn record_relation_from<'db>(
         view: &view,
         series: Series::Relation(relation_id),
     }
-    .record_from(value, unit, now)
+    .record_from(Uuid::new_v4(), value, unit, now)
+    .map(|(id, _)| id)
 }
 
 /// Ghi khoảng độc lập, không tách giá trị khác. Lỗi như [`record_relation_from`],
@@ -338,5 +339,6 @@ pub fn record_relation_span<'db>(
         view: &view,
         series: Series::Relation(relation_id),
     }
-    .record_span(value, start, end, now)
+    .record_span(Uuid::new_v4(), value, start, end, now)
+    .map(|row| row.fact_id)
 }
