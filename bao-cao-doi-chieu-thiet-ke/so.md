@@ -31,13 +31,26 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-21 | 🟠 | Trang Truyện | Đang tải chỉ có «Đang tải…», không có `aria-busy` | TL nhận: P-E79, P-E80 |
 | HD-22 | 🟡 | Trang Truyện | Bìa 216 px thay vì 184 px; số liệu dồn một dòng, thiếu lần sửa cuối | TL nhận: P-E82 |
 | HD-23 | 🟡 | Trang Truyện | Ghi «chữ» trong khi thiết kế và màn khác ghi «tiếng» | TL nhận: P-E82 |
-| HD-24 | 🟠 | Trang Quyển | Không có «Viết tiếp», nút chính là «Chương mới»; P-E82 chỉ làm trang Truyện | mở |
-| HD-25 | 🟠 | Trang Quyển | Không chỗ nào ghi «Quyển 2»; Quyển chưa đặt tên thì không biết là Quyển số mấy | mở |
-| HD-26 | 🟠 | Trang Quyển | Không có hàng tab: bản thảo nằm dưới mọi Chương, không có lối tới Tiến độ | mở |
-| HD-27 | 🟠 | Trang Quyển | Kho chỉ đọc: không có dải báo; câu duy nhất ở nút dùng chung mà P-E74 sẽ sửa | mở |
-| HD-28 | 🟠 | Trang Quyển | Quyển trống: hai câu «chưa có», không chỉ bước tiếp | mở |
-| HD-29 | 🟡 | Trang Quyển | Đầu trang chỉ có số Chương; thiếu đã viết, bản thảo, sửa lần cuối, mô tả | mở |
-| HD-30 | 🟡 | Trang Quyển | Menu ⋯: chưa phiếu nào nhận Quyển trước, Quyển sau, Đổi tên, Đổi bìa, Xuất Markdown | mở |
-| HD-31 | 🟡 | Trang Quyển | Tên Chương 16 px gạch chân, dòng cao 53 px; thiết kế 13,5 px và 46 px | mở |
-| HD-32 | 🟡 | Trang Quyển | Chỉ chữ tên mở được Chương, bấm chỗ khác trên dòng không có gì | mở |
-| HD-33 | 🟡 | Trang Quyển | Lỗi đọc trang: bấm «Thử lại» xong focus rơi về `body`; trang Truyện cũng vậy | mở |
+| HD-24 | 🟠 | Trang Quyển | Không có «Viết tiếp», nút chính là «Chương mới»; P-E82 chỉ làm trang Truyện | TL nhận: P-E91 |
+| HD-25 | 🟠 | Trang Quyển | Không chỗ nào ghi «Quyển 2»; Quyển chưa đặt tên thì không biết là Quyển số mấy | TL nhận: P-E91 |
+| HD-26 | 🟠 | Trang Quyển | Không có hàng tab: bản thảo nằm dưới mọi Chương, không có lối tới Tiến độ | TL nhận: P-E92 |
+| HD-27 | 🟠 | Trang Quyển | Kho chỉ đọc: không có dải báo; câu duy nhất ở nút dùng chung mà P-E74 sẽ sửa | TL nhận: P-E91 |
+| HD-28 | 🟠 | Trang Quyển | Quyển trống: hai câu «chưa có», không chỉ bước tiếp | TL nhận: P-E91 |
+| HD-29 | 🟡 | Trang Quyển | Đầu trang chỉ có số Chương; thiếu đã viết, bản thảo, sửa lần cuối, mô tả | TL nhận: P-E91 |
+| HD-30 | 🟡 | Trang Quyển | Menu ⋯: chưa phiếu nào nhận Quyển trước, Quyển sau, Đổi tên, Đổi bìa, Xuất Markdown | TL nhận: P-E92 |
+| HD-31 | 🟡 | Trang Quyển | Tên Chương 16 px gạch chân, dòng cao 53 px; thiết kế 13,5 px và 46 px | TL nhận: P-E91 |
+| HD-32 | 🟡 | Trang Quyển | Chỉ chữ tên mở được Chương, bấm chỗ khác trên dòng không có gì | TL nhận: P-E91 |
+| HD-33 | 🟡 | Trang Quyển | Lỗi đọc trang: bấm «Thử lại» xong focus rơi về `body`; trang Truyện cũng vậy | TL nhận: P-E91 |
+| HD-34 | 🟠 | Soạn thảo: vùng viết | Bấm chỗ trống trên trang giấy thì mất con trỏ, chữ gõ sau đó không vào bài; chưa có phiếu | mở |
+| HD-35 | 🟠 | Soạn thảo: vùng viết | Khung viền 2 px bao quanh chữ suốt lúc viết | mở |
+| HD-36 | 🟠 | Soạn thảo: vùng viết | Viết ở cuối Chương dài: dòng đang gõ cách mép dưới 5 px | mở |
+| HD-37 | 🟠 | Soạn thảo: vùng viết | Một khung thì không có trang giấy: mặt trắng tràn 1.159 px, không viền, không nền bàn | mở |
+| HD-38 | 🟠 | Soạn thảo: vùng viết | Kho chỉ đọc: câu «ở khung này» sai chỗ, nút mờ không nêu lý do | mở |
+| HD-39 | 🟠 | Soạn thảo: vùng viết | Gạch chân, danh sách, trích dẫn, liên kết, menu «Thêm» mới chỉ có issue #383, chưa có phiếu | mở |
+| HD-40 | 🟠 | Soạn thảo: vùng viết | Thanh nổi và chuột phải không có lệnh định dạng; chưa có phiếu | mở |
+| HD-41 | 🟠 | Soạn thảo: vùng viết | Menu ⋯ của tài liệu thiếu lệnh quản lý; bản thảo cũng ghi «Thao tác Chương» | mở |
+| HD-42 | 🟠 | Soạn thảo: vùng viết | F6 bỏ qua thanh điều hướng, cột công cụ, thanh trạng thái | mở |
+| HD-43 | 🟡 | Soạn thảo: vùng viết | Mở Tìm từ chữ đang bôi: thanh nổi «Tạo cảnh…» vẫn che bài | mở |
+| HD-44 | 🟡 | Soạn thảo: vùng viết | Tiêu đề trong bài và đầu giấy lệch độ đậm, khoảng cách | mở |
+| HD-45 | 🟡 | Soạn thảo: vùng viết | Viền «Kiểu đoạn» và ô Tìm dùng màu đường kẻ, không dùng màu viền điều khiển | mở |
+| HD-46 | 🟡 | Soạn thảo: vùng viết | «← Thư viện» 16 px, to hơn tên Chương 15 px | mở |
