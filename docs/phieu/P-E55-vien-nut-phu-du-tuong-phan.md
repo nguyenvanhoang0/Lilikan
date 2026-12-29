@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mọi màn dùng `Button`.
 - **Bản sửa của** Không có. Tách từ lượt duyệt [P-E14](P-E14-sua-hinh-su-co-va-chua-mo-kho.md) (https://github.com/nguyenvanhoang0/Lilikan/pull/1009), câu 2; chủ dự án chốt 29/12 07:07. TL sửa theo mô phỏng [#1159](https://github.com/nguyenvanhoang0/Lilikan/pull/1159) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1159 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1159 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-E14](P-E14-sua-hinh-su-co-va-chua-mo-kho.md) đã gộp #1009); **Mở khóa** —
 
 ## Mục lục đọc
