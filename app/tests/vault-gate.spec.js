@@ -663,7 +663,6 @@ test("B36 4c keeps writing in the open workspace (regression)", async ({
 }) => {
   await start(page, [opened(false)], folder(recent), folder(attempted, false));
   await expect(missingHeading(page)).toBeVisible();
-  await expect(button(page, "Mở kho khác…")).toHaveCount(0);
   await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(libraryHeading(page)).toBeVisible();
@@ -737,6 +736,65 @@ test("P-E76 4c shows once per launch while the folder stays away", async ({
     await page.reload();
   }
   await expect(missingHeading(page)).toBeVisible();
+});
+
+// Phiếu P-E76, Quyết định TL 29/12 22:00: có hai kho, kho gần nhất vắng thư mục vẫn sang được kho kia.
+test("P-E76 4c opens another vault from the secondary link", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [opened(false), opened(true)],
+    folder(attempted, false),
+    folder(attempted, false),
+    other,
+    { resumePoint: savedResume },
+  );
+  await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Mở kho khác…")).toBeFocused();
+  expect(await page.evaluate(() => window.folderRequests)).toEqual([]);
+  await page.keyboard.press("Enter");
+  // Chọn kho khác từ 4c thì vào Thư viện của kho đó (P-B36).
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.libraryFolders))
+    .toEqual([other]);
+  const [startup, chosen, ...rest] = await page.evaluate(
+    () => window.vaultRequests,
+  );
+  expect(rest).toEqual([]);
+  expect(chosen.vault_folder).toBe(other);
+  expect(chosen.op_id).not.toBe(startup.op_id);
+});
+
+test("P-E76 4c keeps writing after the picker fails or is cancelled", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [opened(false)],
+    folder(attempted, false),
+    folder(attempted, false),
+    null,
+    { pickerErrors: [error("io.permission", false)] },
+  );
+  const pick = button(page, "Mở kho khác…");
+  await pick.press("Enter");
+  await expect(page.getByRole("alert")).toHaveCount(1);
+  await expect(pick).toBeFocused();
+  await pick.press("Enter");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(pick).toBeFocused();
+  await expect(missingHeading(page)).toBeVisible();
+  await expect(page.getByText(attempted, { exact: true })).toBeVisible();
+  await button(page, "Để sau, vẫn viết").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => window.libraryFolders))
+    .toEqual([attempted]);
+  expect(await page.evaluate(() => window.vaultRequests)).toHaveLength(1);
 });
 
 // Phiếu P-E76, ca 5: màn lỗi chung nêu đúng mã, chỉ mở hộp chọn khi tác giả bấm.
@@ -878,6 +936,13 @@ for (const [name, result, primary] of [
         }
       }
       expect(footer.x).toBe(row.x);
+      if (result.status === "opened") {
+        // Liên kết phụ «Mở kho khác…» nối cùng dòng, không tràn ở cửa sổ hẹp.
+        const other = await button(page, "Mở kho khác…").boundingBox();
+        expect(other.y).toBe(footer.y);
+        expect(other.x).toBeGreaterThan(footer.x + footer.width);
+        expect(other.x + other.width).toBeLessThanOrEqual(width - 32);
+      }
       expect(footer.y - row.y - row.height).toBe(18);
       expect(await pageWidth(page)).toBe(width);
       const path = info.outputPath(`vault-missing-${name}-${width}.png`);
