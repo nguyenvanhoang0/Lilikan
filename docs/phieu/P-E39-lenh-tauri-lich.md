@@ -23,7 +23,7 @@
 | 8 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 101–159 | 101–159 | 254 |
 | 9 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 338–391 | 338–391 | 156 |
 | 10 | `crates/lilikan-core/src/modules/m05_cal/removal.rs` | dòng 87–103 | 87–103 | 67 |
-| 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–42 | 34–42 | 323 |
+| 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–42 | 34–42 | 330 |
 
 ## Mục tiêu
 

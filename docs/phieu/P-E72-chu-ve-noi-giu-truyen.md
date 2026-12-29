@@ -14,8 +14,8 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/i18n/vi.json` | dòng 44–75 | 44–75 | 247 |
-| 2 | `app/src/lib/i18n/vi.json` | dòng 726–751 | 726–751 | 176 |
-| 3 | `app/src/lib/i18n/vi.json` | dòng 834–845 | 834–845 | 74 |
+| 2 | `app/src/lib/i18n/vi.json` | dòng 728–753 | 728–753 | 177 |
+| 3 | `app/src/lib/i18n/vi.json` | dòng 836–847 | 836–847 | 68 |
 | 4 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 95–106 | 95–106 | 300 |
 
 ## Mục tiêu

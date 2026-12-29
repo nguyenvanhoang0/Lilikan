@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-05, MD-06, MD-10 và nửa sau MD-09. P-B10 để việc này cho «phiếu sau», chưa ai nhận.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md), [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp); **Mở khóa** —
+- **Cần có trước** — ([P-B27](P-B27-man-tim-kiem-co-ban-nang-cao-theo-b5.md), [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp); **Mở khóa** [P-E86](P-E86-mo-ket-qua-tim-o-khung-phu.md)
 
 ## Mục lục đọc
 
@@ -53,7 +53,7 @@
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
-- **Ngoài miền:** mở kết quả Tìm kiếm ở khung phụ (chờ chủ dự án); lưu vị trí cuộn.
+- **Ngoài miền:** mở kết quả Tìm kiếm ở khung phụ ([P-E86](P-E86-mo-ket-qua-tim-o-khung-phu.md)); lưu vị trí cuộn.
 
 ## Tiến độ
 
