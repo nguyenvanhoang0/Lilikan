@@ -11,7 +11,7 @@ use crate::foundation::{
     n3_editor::{DocKind, EdDocCreateReq, create_doc},
 };
 
-fn draft(tx: &Transaction<'_>, library: Uuid) -> Result<Uuid, AppError> {
+pub(super) fn draft(tx: &Transaction<'_>, library: Uuid) -> Result<Uuid, AppError> {
     Ok(create_doc(
         tx,
         EdDocCreateReq {
