@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phát hành.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1145](https://github.com/nguyenvanhoang0/Lilikan/pull/1145) 29/12. Chủ dự án chốt 29/12 16:04: bản thử chưa ký số, chưa tự cập nhật. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 1, 2. TL sửa theo mô phỏng [#1187](https://github.com/nguyenvanhoang0/Lilikan/pull/1187) 29/12.
 
-- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1187 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1187 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-E67](P-E67-phien-ban-o-tro-giup.md)
 
 ## Mục lục đọc
