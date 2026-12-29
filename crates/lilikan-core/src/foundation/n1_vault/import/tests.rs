@@ -171,6 +171,10 @@ fn c01_preview_reports_scope_mark_and_missing_endpoint() {
     assert_eq!(result.missing_endpoints.len(), 1);
     assert_eq!(result.missing_endpoints[0].id, ENDPOINT);
     assert!(result.matches.is_empty());
+    // Nghiệm thu P-A64 ca 3.
+    assert_eq!(result.new_count, 1);
+    assert_eq!(result.story_title.as_deref(), Some("Tiếng Việt"));
+    assert_eq!(result.package_utc_ms, 1);
     lib_story_create(
         fixture.vault(),
         LibStoryCreateReq {
@@ -273,6 +277,19 @@ fn c02_revision_identity_conflict_keeps_local_revision() {
     }
     let result = basic_preview(&fixture, &package.directory).unwrap();
     assert_eq!(local_revision(), (revision, old_key));
+    // Nghiệm thu P-A64 ca 1, 2, 11.
+    assert_eq!(
+        (
+            identical.new_count,
+            identical.same_count,
+            identical.items.len()
+        ),
+        (0, 2, 0)
+    );
+    assert_eq!(result.items.len(), 1);
+    assert!(result.items[0].identity_conflict);
+    assert!(!result.items[0].take_incoming_allowed);
+    assert!(result.items[0].title.is_none());
     let matching = result
         .matches
         .iter()

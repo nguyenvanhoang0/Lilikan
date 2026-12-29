@@ -436,7 +436,8 @@ impl Editor {
         Ok(result)
     }
 
-    fn registered_anchor_hooks(&self) -> Vec<&dyn anchor::AnchorSaveHook> {
+    /// Các điểm nối đã đăng ký, để adapter truyền cho ca dùng tự ghi Doc của mình qua `body::save`.
+    pub fn registered_anchor_hooks(&self) -> Vec<&dyn anchor::AnchorSaveHook> {
         self.anchor_hooks.iter().map(Box::as_ref).collect()
     }
 

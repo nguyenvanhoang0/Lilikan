@@ -1,0 +1,115 @@
+/* Sinh bằng dung.py từ app/src/lib/ui/token/tokens.css. Không sửa tay. */
+
+:root {
+  color-scheme: light;
+  --color-bg: #f3f5f2;
+  --color-paper: #ffffff;
+  --color-text: #20302a;
+  --color-text-muted: #58655e;
+  --color-line: rgb(32 48 42 / 0.16);
+  --color-accent: #325f4b;
+  --color-on-accent: #ffffff;
+  --color-warm: #a4572f;
+  --color-selected: #e3eae4;
+  --color-error: #a83a2a;
+  --color-error-bg: #fbe9e3;
+  --color-control-line: #77857d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-bg: #19231f;
+    --color-paper: #232f28;
+    --color-text: #e7efe8;
+    --color-text-muted: #a9b8ad;
+    --color-line: rgb(235 245 234 / 0.16);
+    --color-accent: #abd2b8;
+    --color-on-accent: #19231f;
+    --color-warm: #e0ae8a;
+    --color-selected: #2d4034;
+    --color-error: #f0a394;
+    --color-error-bg: #3a2622;
+    --color-control-line: #8c9c92;
+  }
+}
+
+:root[data-chu-de="sang"] {
+  color-scheme: light;
+  --color-bg: #f3f5f2;
+  --color-paper: #ffffff;
+  --color-text: #20302a;
+  --color-text-muted: #58655e;
+  --color-line: rgb(32 48 42 / 0.16);
+  --color-accent: #325f4b;
+  --color-on-accent: #ffffff;
+  --color-warm: #a4572f;
+  --color-selected: #e3eae4;
+  --color-error: #a83a2a;
+  --color-error-bg: #fbe9e3;
+  --color-control-line: #77857d;
+}
+
+:root[data-chu-de="giay_am"] {
+  color-scheme: light;
+  --color-bg: #f4efe3;
+  --color-paper: #fffaee;
+  --color-text: #2c332a;
+  --color-text-muted: #5c6558;
+  --color-line: rgb(44 51 42 / 0.16);
+  --color-accent: #3c624f;
+  --color-on-accent: #ffffff;
+  --color-warm: #a4572f;
+  --color-selected: #e6e2d0;
+  --color-error: #a83a2a;
+  --color-error-bg: #fbe9e3;
+  --color-control-line: #7a8274;
+}
+
+:root[data-chu-de="nga"] {
+  color-scheme: light;
+  --color-bg: #faf8f0;
+  --color-paper: #fffcf4;
+  --color-text: #26382c;
+  --color-text-muted: #5f6f62;
+  --color-line: rgb(50 74 57 / 0.15);
+  --color-accent: #3e6b56;
+  --color-on-accent: #ffffff;
+  --color-warm: #8f5409;
+  --color-selected: #e9eee5;
+  --color-error: #a83a2a;
+  --color-error-bg: #fbe9e3;
+  --color-control-line: #7a887d;
+}
+
+:root[data-chu-de="dong_co"] {
+  color-scheme: light;
+  --color-bg: #eef2e8;
+  --color-paper: #fcfaf4;
+  --color-text: #24312b;
+  --color-text-muted: #56655c;
+  --color-line: rgb(36 49 43 / 0.15);
+  --color-accent: #3e6b56;
+  --color-on-accent: #ffffff;
+  --color-warm: #8f5409;
+  --color-selected: #dae8dd;
+  --color-error: #a83a2a;
+  --color-error-bg: #fbe9e3;
+  --color-control-line: #76857b;
+}
+
+:root[data-chu-de="dark"] {
+  color-scheme: dark;
+  --color-bg: #19231f;
+  --color-paper: #232f28;
+  --color-text: #e7efe8;
+  --color-text-muted: #a9b8ad;
+  --color-line: rgb(235 245 234 / 0.16);
+  --color-accent: #abd2b8;
+  --color-on-accent: #19231f;
+  --color-warm: #e0ae8a;
+  --color-selected: #2d4034;
+  --color-error: #f0a394;
+  --color-error-bg: #3a2622;
+  --color-control-line: #8c9c92;
+}

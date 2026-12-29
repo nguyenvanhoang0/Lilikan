@@ -24,7 +24,10 @@ pub(crate) fn idea_update(
     state: State<'_, AppState>,
     req: IdeaUpdateReq,
 ) -> Result<IdeaUpdateRes, AppError> {
-    commands::idea_update(&state.session()?.vault, req, utc_now_ms()?)
+    // Điểm nối neo chỉ đăng ký ở Editor của phiên, nên sửa ý và lưu Chương báo cùng một danh sách.
+    let session = state.session()?;
+    let hooks = session.editor.registered_anchor_hooks();
+    commands::idea_update(&session.vault, req, &hooks, utc_now_ms()?)
 }
 
 #[tauri::command]

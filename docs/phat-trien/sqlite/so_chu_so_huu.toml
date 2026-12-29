@@ -444,6 +444,11 @@ chu = "m06_prop"
 dong_goi = "pham_vi"
 migration = "workspace/m06_prop/0001_khoi_tao.sql"
 
+[workspace.prop_closings]
+chu = "m06_prop"
+dong_goi = "pham_vi"
+migration = "workspace/m06_prop/0004_dong_menh_de.sql"
+
 [workspace.prop_endpoints]
 chu = "m06_prop"
 dong_goi = "pham_vi"

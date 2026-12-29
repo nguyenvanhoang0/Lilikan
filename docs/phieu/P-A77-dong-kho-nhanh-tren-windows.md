@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-B54](P-B54-vong-doi-worker-tim-kiem.md) (đường đóng phiên), [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md), [P-B89](P-B89-ca-thay-cua-so-va-duoi-thoat-tauri-windows.md) (nhóm ca b33 dùng cùng đường đóng), [P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md).
 - **Bản sửa của** Không có. Tách từ số đo ca 7 của [P-B54](P-B54-vong-doi-worker-tim-kiem.md) (PR #484, 28/12). Mẫu đo dẫn tới phiếu này có giữ luồng 500 ms nên chưa đạt điều kiện tách đặt trước đó; chủ dự án đồng ý tách riêng 28/12 09:15 vì chỗ chậm ở N1.
 
-- **Làn** A · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn CI) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** xong · **Nhận** —
 - **Cần có trước** — ([P-A41](P-A41-mo-lai-kho-ngay-sau-khi-dong.md), [P-C23](P-C23-rut-ngan-bo-thu-loi-windows.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -100,9 +100,13 @@ MHT-02, MHT-04, MHT-05. Ngoài miền: ổ mạng, thư mục đồng bộ đám
 ## Nghiệm thu
 
 - [ ] Có bảng tách thời gian `drop` theo bốn phần, gồm ba đối chứng: WAL rỗng, có bên đọc giữ bản cũ, không gắn phép đo.
+  Không làm: chủ dự án chốt 29/12 07:07, đóng phiếu mà không sửa mã.
 - [ ] Chín ca của Bảng ca đạt; ca 7 chỉ áp khi chọn hướng một; ca 9 chờ P-B54 gộp, P-A77 gộp trước thì P-B54 bật. Ca 3–6 có thể xanh sẵn.
+  Không làm: chủ dự án chốt 29/12 07:07, đóng phiếu mà không sửa mã.
 - [ ] Nhóm ca b17, b33, b34, b35 không đỏ thêm so với `main` cùng lúc đo.
+  Không làm: chủ dự án chốt 29/12 07:07, đóng phiếu mà không sửa mã.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Không làm: chủ dự án chốt 29/12 07:07, đóng phiếu mà không sửa mã.
 
 ## Không làm
 
@@ -111,3 +115,8 @@ Worker Tìm kiếm và hạn chờ của nó ([P-B54](P-B54-vong-doi-worker-tim-
 ## Bàn giao
 
 Điền trước khi mở PR.
+
+**Đóng phiếu (TL, 29/12):** chủ dự án chốt 29/12 07:07, không sửa mã. Bước 1 đã đo đủ sáu máy ở PR #993, kế hoạch ở PR #982; cả hai đóng, không gộp, giữ nhánh.
+- Phần chậm là **một** lần ghi bền `workspace.sqlite3` khi kết nối cuối đóng lại: trung vị 53 đến 79 ms, chậm nhất khoảng 453 ms. Đó là lần ghi giữ chữ mới nhất.
+- Hướng ba (không chép WAL lúc đóng) để lại `-wal`; chép riêng tệp chính thì mất phần mới nhất, nên không chọn.
+- Hạn 900 ms của ca 7 [P-B54](P-B54-vong-doi-worker-tim-kiem.md) không áp lại. Ai mở lại việc này thì bắt đầu từ bảng số ở #993.

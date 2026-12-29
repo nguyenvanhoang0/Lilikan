@@ -759,6 +759,16 @@ fn preview_child_group_settled_by_keeping_two_docs_and_real_edit() {
     let mut expected = vec![doc1.doc_id.0, doc2.doc_id.0];
     expected.sort();
     assert_eq!(entry.settled_by_keeping, expected);
+    // Nghiệm thu P-A64 ca 12.
+    assert_eq!(
+        preview
+            .items
+            .iter()
+            .find(|i| i.id == story.0)
+            .unwrap()
+            .settled_by_keeping,
+        expected
+    );
 
     // Biến thể có chỉnh sửa thật ở một con: gợi ý trống dù giữ mọi Doc.
     probe.0.lock().unwrap().records[1]["real_edit"] = json!(true);

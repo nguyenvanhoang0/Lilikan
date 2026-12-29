@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Bước 7B của 15 §4 và 17 §2.4 đòi phần này nhưng chưa phiếu nào nhận (báo cáo rà soát #521, PK-08). Ý tưởng đã có ở [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md). Viết theo lệnh chủ dự án 28/12 09:06. Sửa 28/12 (TL) theo mô phỏng #985 và báo cáo 28/12 09:30, chủ dự án đồng ý 28/12 14:00: tách «Lấy bản gói» sang [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md); ca nào chạy qua lệnh Tauri; mã lỗi khi gói trỏ sai Quyển; các biên của `place_profile`.
 
 - **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** — · **Mô phỏng** #985 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) (cùng codec Wiki), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) (cùng danh sách hồ sơ); ([P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-B42](P-B42-lenh-tauri-wiki.md) đã gộp); **Mở khóa** phiếu nối Wiki ở trang Quyển (dự kiến)
+- **Cần có trước** [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) (cùng danh sách hồ sơ); ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953; [P-M17](P-M17-y-tuong-pham-vi-dich-dung-vong-doi.md), [P-M34](P-M34-codec-goi-wiki.md), [P-B42](P-B42-lenh-tauri-wiki.md) đã gộp); **Mở khóa** phiếu nối Wiki ở trang Quyển (dự kiến)
 
 ## Mục lục đọc
 
@@ -16,20 +16,20 @@
 | 1 | `docs/hien-hanh/Lilikan-Thiet-ke-hop-nhat-mo-dun-luu-tru-va-sao-luu.md` | dòng 72–82 | 72–82 | 286 |
 | 2 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 184–189 | 184–189 | 27 |
 | 3 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 22–160 | 22–160 | 514 |
-| 4 | `crates/lilikan-core/src/modules/m01_idea/tests/m17.rs` | dòng 466–600 | 466–600 | 353 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 20–107 | 20–107 | 426 |
+| 4 | `crates/lilikan-core/src/modules/m01_idea/tests/m17.rs` | dòng 467–601 | 467–601 | 353 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 20–107 | 20–107 | 437 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 60–103 | 60–103 | 173 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 88–130 | 88–130 | 113 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 208–285 | 208–285 | 233 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 374–446 | 374–446 | 309 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 28–169 | 28–169 | 364 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 28–169 | 28–169 | 365 |
 | 11 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 63–74 | 63–74 | 39 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/package/storage.rs` | dòng 230–250 | 230–250 | 82 |
 | 13 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/purge.rs` | dòng 80–95 | 80–95 | 105 |
-| 14 | `src-tauri/src/library.rs` | dòng 62–76 | 62–76 | 23 |
+| 14 | `src-tauri/src/library.rs` | dòng 62–76 | 62–76 | 26 |
 | 15 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 231–271 | 231–271 | 164 |
-| 16 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 79–126 | 79–126 | 111 |
-| 17 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 296–331 | 296–331 | 103 |
+| 16 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 79–126 | 79–126 | 119 |
+| 17 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 296–331 | 296–331 | 99 |
 | 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 195–223 | 195–223 | 95 |
 
 ## Mục tiêu

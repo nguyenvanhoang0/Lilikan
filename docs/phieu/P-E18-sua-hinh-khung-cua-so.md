@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-28 13:37 (UTC+07:00)
 - **Ảnh hưởng đến** mọi trang của app (chỗ cuộn), dải khung.
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976).
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #1007, chủ dự án đồng ý 28/12 21:11: vùng cuộn riêng chiếm hết bề rộng, danh sách chỗ dính, màn chưa vào vỏ, bàn phím, token 46 px.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1007 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (đang sửa lưới vỏ và Soạn thảo); ([P-B23](P-B23-khung-cua-so-rieng.md), [P-B38](P-B38-thanh-cuon-gon-va-che-do-thanh-cuon.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-No-hinh.md` | dòng 70–70 | 70–70 | 64 |
 | 2 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 9–63 | 9–63 | 872 |
-| 3 | `app/src/app/App.svelte` | dòng 1300–1420 | 1300–1420 | 278 |
+| 3 | `app/src/app/App.svelte` | dòng 1300–1420 | 1300–1420 | 310 |
 | 4 | `app/src/app/TitleBar.svelte` | dòng 228–331 | 228–331 | 224 |
 | 5 | `app/src/lib/ui/token/scrollbars.css` | dòng 1–78 | 1–78 | 178 |
 | 6 | `app/tests/window-frame.spec.js` | dòng 222–250 | 222–250 | 100 |
@@ -37,15 +37,20 @@ Sửa dòng 17 của sổ nợ hình, và đưa ba nút khung về 46 × 36 px t
 
 | Chỗ | Chốt |
 |---|---|
-| Dòng 17 | Vùng trang tự cuộn trong khung nhìn còn lại dưới dải, `body` không cuộn. Rãnh thanh cuộn không làm đổi bề rộng dải khung. |
+| Dòng 17 | Vùng trang tự cuộn trong khung nhìn còn lại dưới dải, `body` không cuộn. Rãnh thanh cuộn không làm đổi bề rộng dải khung. Vùng cuộn là một lớp bọc rộng hết cột phải, thanh cuộn sát mép phải cửa sổ; **không** đặt cuộn lên `main.content` vì nó bị giới hạn bề rộng. Dùng `100dvh`. |
+| Màn chưa vào vỏ | Chưa mở kho, sự cố, phục hồi (`.window`) theo cùng bố cục. |
+| Màn tự cuộn | Tìm kiếm, Cài đặt đã tự chiếm chiều cao còn lại: lớp bọc không cuộn ở hai màn này, để không có hai thanh cuộn. |
+| Chỗ đang cộng `--frame-height` | Cuộn dưới dải rồi thì bỏ phần cộng, nếu không sẽ hở 36 px: `StudioPage`, `WikiProfile`, `ProfileEditor` (cả `--bar-offset`), `IdeaDetail`, `VaultIdeas`, `DocEditor` (`.find-hit`). Lớp phủ như `CommandPalette` giữ nguyên. |
+| Chỗ gọi cửa sổ cuộn | `WikiProfile` gọi `scrollTo` của cửa sổ khi mở; `VersionCompare` đọc `scrollY`. Đổi sang vùng cuộn mới. Tệp `*Sample` chỉ sửa khi bộ thử của nó đỏ. |
+| Bàn phím | Lớp bọc có `tabindex="-1"` và nhận focus khi đổi trang nếu trang không tự đặt focus; không vẽ viền, không giành focus của vùng viết, ô nhập, hộp thoại. |
 | Chỗ dính, chỗ nhớ vị trí | Trước khi sửa, liệt kê ở Bàn giao mọi chỗ dựa vào cửa sổ cuộn: `position: sticky` theo `--frame-height`, `window.scrollTo`, `scrollY`, `scrollIntoView`, `scroll-margin`. Mỗi chỗ có ca thử hoặc lý do không ảnh hưởng. |
-| Ba nút | Mỗi nút 46 × 36 px, rê thì cả ô đổi nền, không bo. Nút Đóng dùng `--frame-close` sẵn có. |
-| Phóng to | Nút Đóng chạm góc trên phải. Vùng ghép cửa sổ của Windows 11 khi rê nút phóng to: ghi app đang có hay không, **không** làm thêm trong phiếu này. |
+| Ba nút | Mỗi nút 46 × 36 px, rê thì cả ô đổi nền, không bo (bỏ `inset` và bo góc của `button::before`). Bề rộng là token mới `--frame-button-width: 46px`. Tương phản cao: viền nằm trong ô, không bị cắt ở mép cửa sổ. Nút Đóng dùng `--frame-close` sẵn có. |
+| Phóng to | Nút Đóng chạm góc trên phải. Vùng ghép cửa sổ của Windows 11 khi rê nút phóng to: app **chưa có** (`src-tauri` không xử lý `WM_NCHITTEST`), **không** làm thêm trong phiếu này. |
 | Số dòng ở mục lục | TL điền lại khi P-B95 gộp. |
 
 ## Phạm vi sửa
 
-`app/src/app/App.svelte`, `TitleBar.svelte`, chỗ dính ở các màn có trong danh sách, `app/src/lib/ui/token/scrollbars.css` nếu cần, `app/tests/window-frame.spec.js` và bộ thử của màn bị chạm. Không sửa sổ nợ hình (TL ghi kết quả khi đóng phiếu, tránh xung đột giữa năm phiếu).
+`app/src/app/App.svelte`, `TitleBar.svelte`, chỗ dính ở các màn có trong danh sách, `app/src/lib/ui/token/scrollbars.css` nếu cần, `app/src/lib/ui/token/tokens.css` (một token), `app/tests/window-frame.spec.js` và bộ thử của màn bị chạm; các ca đang đọc hay đặt cuộn của cửa sổ ở `editor`, `library`, `transfer`, `toolset`, `translation`, `vault-gate`, `wiki-browse` đổi sang vùng cuộn mới. Không sửa sổ nợ hình (TL ghi kết quả khi đóng phiếu, tránh xung đột giữa năm phiếu).
 
 ## Hợp đồng
 
@@ -65,6 +70,8 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 ## Nghiệm thu
 
 - [ ] Trang ngắn, trang dài, đổi qua lại: ba nút đứng yên từng pixel; mép phải nút Đóng trùng mép cửa sổ.
+- [ ] Tìm kiếm, Cài đặt chỉ có một thanh cuộn; trang hẹp hơn cửa sổ thì thanh cuộn vẫn sát mép phải.
+- [ ] Trang Ý tưởng, hồ sơ Wiki, trang soạn hồ sơ: thanh dính cách mép trên cửa sổ đúng một dải khung, không hở.
 - [ ] Thanh định dạng, thanh tìm, thanh điều hướng vẫn dính đúng chỗ khi cuộn.
 - [ ] Quay lại trang trước, F5, mở đúng đoạn từ Tìm kiếm: vị trí cuộn như trước khi sửa.
 - [ ] PageUp, PageDown, Home, End, phím cách, con lăn cuộn được ngay khi vừa mở trang.

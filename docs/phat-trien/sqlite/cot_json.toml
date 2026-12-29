@@ -88,6 +88,8 @@ evidence = "tu_do: căn cứ của ràng buộc (cảnh, neo, ghi chú)"
 [workspace.cal_recurring]
 from_mark = "moc.schema.json"
 position = "lich.schema.json#/$defs/recurring_position"
+[workspace.prop_closings]
+final_answers = "tu_do: mảng answer_id của các đáp án cuối lúc đóng, UUID chữ thường, xếp tăng dần"
 [workspace.prop_turn_templates]
 spec = "tu_do: mẫu lượt theo D-15"
 [workspace.moc_fact_states]

@@ -25,10 +25,10 @@
 | 10 | `crates/lilikan-core/src/foundation/n2_library/chapter_moves.rs` | dòng 152–178 | 152–178 | 178 |
 | 11 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 28–75 | 28–75 | 217 |
 | 12 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 86–130 | 86–130 | 264 |
-| 13 | `src-tauri/src/library.rs` | dòng 60–100 | 60–100 | 84 |
+| 13 | `src-tauri/src/library.rs` | dòng 60–100 | 60–100 | 86 |
 | 14 | `src-tauri/src/library.rs` | dòng 412–441 | 412–441 | 75 |
 | 15 | `docs/phieu/P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md` | dòng 38–52 | 38–52 | 373 |
-| 16 | `app/src/lib/features/library/StoryPage.svelte` | dòng 98–140 | 98–140 | 234 |
+| 16 | `app/src/lib/features/library/StoryPage.svelte` | dòng 98–140 | 98–140 | 220 |
 | 17 | `crates/lilikan-core/src/modules/m09_pub/progress.rs` | dòng 42–130 | 42–130 | 293 |
 | 18 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 84–92 | 84–92 | 42 |
 | 19 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 254–288 | 254–288 | 135 |

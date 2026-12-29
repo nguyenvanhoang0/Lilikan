@@ -298,6 +298,11 @@ fn active_local_arc_is_never_archived_by_import() {
     let v = c.restore(&c.package()).unwrap();
     shelve_arc(&c);
     let p = c.package();
+    // Nghiệm thu P-A64 ca 14.
+    let preview = preview_archive(&v, &p);
+    assert_eq!(preview.items.len(), 1);
+    assert_eq!(preview.items[0].id, c.arc);
+    assert_eq!(preview.items[0].kind, "tl_arc");
     for (choices, waiting) in [
         (vec![], true),
         (vec![(c.arc, ImportDecision::KeepLocal)], false),
@@ -547,3 +552,56 @@ fn library_package_brings_a_new_story_with_archived_items() {
 }
 
 mod retry;
+
+fn preview_archive(v: &Vault, p: &Path) -> crate::foundation::n1_vault::import::ImportPreview {
+    let mut codecs = CodecRegistry::default();
+    codecs.register(&TimelineCodec).unwrap();
+    crate::foundation::n1_vault::import::vault_import_preview(v, p, &codecs, &readers()).unwrap()
+}
+
+// Nghiệm thu P-A64 ca 14: cùng một gói ở ba trạng thái đích.
+#[test]
+fn preview_archive_directions() {
+    let c = Case::new();
+    let live = c.package();
+    shelve_arc(&c);
+    shelve_scene(&c, c.scene);
+    let archived = c.package();
+    let empty = Target::new();
+    let new = preview_archive(empty.vault(), &archived);
+    assert!(new.items.is_empty());
+    assert_eq!(new.same_count, 0);
+    for omitted in [None, Some(c.arc), Some(c.scene)] {
+        let dest = c.restore(&live).unwrap();
+        let active = preview_archive(&dest, &archived);
+        assert_eq!(active.items.len(), 2, "{:?}", active.items);
+        for id in [c.arc, c.scene] {
+            assert!(
+                active
+                    .items
+                    .iter()
+                    .any(|i| i.id == id && !i.identity_conflict)
+            );
+        }
+        let decisions = active
+            .items
+            .iter()
+            .filter(|i| Some(i.id) != omitted)
+            .map(|i| (i.id, ImportDecision::KeepLocal))
+            .collect::<Vec<_>>();
+        let job = Uuid::new_v4();
+        apply(&dest, &archived, job, &decisions).unwrap();
+        let report = receipt(&dest, job);
+        let pending = report["unresolved_items"].as_array().unwrap();
+        assert_eq!(pending.len(), usize::from(omitted.is_some()), "{pending:?}");
+        if let Some(id) = omitted {
+            assert_eq!(
+                pending[0]["item_key"],
+                format!("object:{}", serde_json::json!({"object_id":id}))
+            );
+        }
+    }
+    let reverse = preview_archive(&c.f.vault, &live);
+    assert!(reverse.items.is_empty(), "{:?}", reverse.items);
+    assert_eq!(reverse.same_count, new.new_count);
+}

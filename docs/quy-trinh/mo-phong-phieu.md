@@ -79,5 +79,6 @@ Số phiên dự kiến, số vòng duyệt dự kiến, rủi ro chính. Không
 - Kiểm lại bằng chứng chính (log, dòng mã) trước khi nhận.
 - Phần đúng: PR TL sửa phiếu (câu hỏi đã chốt, ca, phạm vi, mục lục), ghi liên kết PR mô phỏng ở dòng **Bản sửa của** hoặc Quyết định của TL.
 - Bình luận lên PR mô phỏng: nhận điểm nào, bỏ điểm nào và vì sao; rồi đóng PR (giữ nhánh).
-- **Ghi dấu đã duyệt** (22/12): trong chính PR TL sửa phiếu, thêm `**Mô phỏng** #<số PR mô phỏng> đã duyệt <dd/mm>` vào dòng đầu tệp phiếu, ngay trước **Trạng thái**. Mô phỏng lại thì đổi sang số PR mới. Người làm tự động II chỉ nhận phiếu có dấu này ([lam-tu-dong.md](lam-tu-dong.md) mục 4).
+- **Ghi dấu đã duyệt** (22/12): trong chính PR TL sửa phiếu, thêm `**Mô phỏng** #<số PR mô phỏng> đã duyệt <dd/mm>` vào dòng đầu tệp phiếu, ngay trước **Trạng thái**. Mô phỏng lại thì đổi sang số PR mới. Phiên làm phiếu chỉ nhận phiếu có dấu này ([lam-tu-dong.md](lam-tu-dong.md) mục 4).
+- **Vòng 2** (chủ dự án 28/12 23:39): vòng 1 có vấn đề **nặng** thì TL sửa phiếu nhưng ghi `**Mô phỏng** #<số PR> cần vòng 2` thay cho dấu đã duyệt. Nặng là một trong: hàm, bảng hay lệnh phiếu dựa vào không có thật; hai điều trong phiếu trái nhau; phải thêm hoặc đổi hợp đồng, DDL, phạm vi sửa sang phần khác; phải viết lại Bất biến hoặc từ ba ô Bảng ca. Sau vòng 2, TL chốt nốt và ghi đã duyệt, hoặc tách phiếu; không có vòng 3.
 - Cập nhật trang quản lý phiếu: ghi «đã mô phỏng, PR #N» ở ghi chú phiếu.

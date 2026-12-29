@@ -4,7 +4,9 @@ mod apply;
 mod archive;
 mod directory;
 mod foreign;
+mod items;
 mod legacy;
+pub use items::{ImportCopyBlock, ImportItem, ImportMetadata, ImportStory};
 mod limits;
 mod parents;
 mod preview;
@@ -64,6 +66,16 @@ pub struct ImportCopyRestriction {
 /// Báo cáo gói đã kiểm, đối chiếu theo một giao dịch đọc của kho hiện có.
 #[derive(Debug)]
 pub struct ImportPreview {
+    /// Tên Truyện nếu xuất riêng một Truyện.
+    pub story_title: Option<String>,
+    /// Giờ tạo gói.
+    pub package_utc_ms: i64,
+    /// Mục chưa có ở kho.
+    pub new_count: usize,
+    /// Mục dùng lại được.
+    pub same_count: usize,
+    /// Mục khác nhau hoặc xung đột định danh.
+    pub items: Vec<ImportItem>,
     /// Giới hạn theo lựa chọn, kể cả đối tượng chưa có tại kho.
     pub copy_restrictions: Vec<ImportCopyRestriction>,
     /// Mọi trường xung đột, theo nhóm mô-đun.
@@ -118,6 +130,7 @@ pub struct ImportLoadContext {
     kept_docs: std::sync::Arc<BTreeSet<Uuid>>,
     take_incoming: BTreeSet<Uuid>,
     copy_sources: BTreeMap<Uuid, Uuid>,
+    copy_origins: BTreeMap<Uuid, Uuid>,
 }
 
 impl ImportLoadContext {
@@ -137,6 +150,12 @@ impl ImportLoadContext {
     /// ID nguồn của bản ghi được chọn Sao chép trực tiếp trong lô này.
     pub fn copy_source_id(&self, target: Uuid) -> Option<Uuid> {
         self.copy_sources.get(&target).copied()
+    }
+
+    /// ID nguồn của bản ghi không có cha được chép riêng hoặc theo Truyện,
+    /// kể cả phạm vi sở hữu được chép. Tra theo ID đích của lô nhập.
+    pub fn copy_origin(&self, target: Uuid) -> Option<Uuid> {
+        self.copy_origins.get(&target).copied()
     }
 
     /// Cha này có thay nhóm bản ghi đang có ở kho đích trong lượt nạp không.

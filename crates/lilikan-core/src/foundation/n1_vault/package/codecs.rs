@@ -117,6 +117,19 @@ pub struct ExternalObject {
 
 /// Codec nạp lại do phần sở hữu cung cấp. Dùng chung giao dịch dựng kho.
 pub trait RestoreCodec: Send + Sync {
+    /// Tên và hai mốc sửa của mục. Chỉ đọc kho, truyền lỗi SQLite cho bên gọi.
+    fn preview_metadata(
+        &self,
+        _db: &Connection,
+        _record: &Value,
+    ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
+        Ok(Default::default())
+    }
+    /// Codec có thể thay bản ghi loại này khi lấy bản gói.
+    fn supports_incoming(&self, _kind: &str) -> bool {
+        false
+    }
+
     /// Đường chứa (rỗng cho gốc), tên trường neo, lần gắn và Doc trong cùng phần tử.
     /// Bộ thiếu hoặc trái nguồn làm gói bị từ chối với `io.unreadable`.
     fn anchor_bindings(
@@ -248,6 +261,17 @@ pub trait RestoreCodec: Send + Sync {
 
     /// Đọc lại dữ liệu đã nạp. Sai dấu vết hoặc thiếu trường bắt buộc trả `io.unreadable`.
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError>;
+
+    /// Hậu kiểm trong cùng giao dịch nhập, với ánh xạ đã dùng lúc nạp.
+    /// Mặc định giữ cách kiểm và mã lỗi của phục hồi.
+    fn verify_import(
+        &self,
+        workspace: &Connection,
+        records: &[Value],
+        _context: &crate::foundation::n1_vault::import::ImportLoadContext,
+    ) -> Result<(), AppError> {
+        self.verify(workspace, records)
+    }
 }
 
 /// Các trình đọc và nạp đã được bên hợp thành ghép vào ca dựng kho.

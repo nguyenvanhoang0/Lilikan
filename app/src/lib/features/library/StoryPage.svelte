@@ -55,6 +55,7 @@
     library: LibraryAdapter;
     storyId: StoryId;
     libraryHref: string;
+    links: { href: string; titleKey: string }[];
     journeyHref: string;
     volumeHref: (volumeId: VolumeId) => string;
     docHref: (target: DocTarget) => string;
@@ -77,6 +78,7 @@
     library,
     storyId,
     libraryHref,
+    links,
     journeyHref,
     volumeHref,
     docHref,
@@ -378,6 +380,9 @@
           <p class="description">{story.story.description}</p>
         {/if}
         <div class="actions">
+          {#each links as link (link.href)}<a href={link.href}>
+              {t(link.titleKey)}
+            </a>{/each}
           <a href={journeyHref}>{t("library.story.journey")}</a>
           <Button
             label={t("library.story.new_chapter")}

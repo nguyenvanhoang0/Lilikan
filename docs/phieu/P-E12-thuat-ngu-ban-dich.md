@@ -23,7 +23,7 @@
 | 8 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 139–157 | 139–157 | 497 |
 | 9 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 169–191 | 169–191 | 422 |
 | 10 | `app/src/lib/features/journey/register.ts` | dòng 1–11 | 1–11 | 30 |
-| 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 370–390 | 370–390 | 34 |
+| 11 | `app/src/lib/features/library/StoryPage.svelte` | dòng 370–390 | 370–390 | 36 |
 | 12 | `app/src/lib/bridge/scope-features.ts` | dòng 1–30 | 1–30 | 168 |
 | 13 | `docs/phieu/P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md` | dòng 35–74 | 35–74 | 631 |
 | 14 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 118–200 | 118–200 | 504 |
