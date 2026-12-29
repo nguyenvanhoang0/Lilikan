@@ -425,6 +425,124 @@ test("zooms around the pointer", async ({ page }) => {
   expect(Math.abs((await x(horn)) - at)).toBeLessThan(1);
 });
 
+// Nhấn và thả tại chỗ, như một lượt bấm thật: chấm trượt đi lúc nhấn thì lượt thả không rơi vào nó nữa.
+async function clickOnce(page, locator) {
+  const box = await locator.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.up();
+}
+
+// Kéo từ chỗ trống phía trên trục, cách tâm vùng trục theo chiều ngang.
+async function pan(page, dx) {
+  const box = await axis(page).boundingBox();
+  const from = box.x + box.width / 2 - dx / 2;
+  await page.mouse.move(from, box.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(from + dx, box.y + 12, { steps: 4 });
+  await page.mouse.up();
+}
+
+test("opens the last visible dot with one click at 1,100 px", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await open(page);
+  await clickOnce(page, dot(page, HORN));
+  await expect(dialog(page)).toHaveAccessibleName(`Gắn thời gian · ${HORN}`);
+});
+
+test("opens a dot near either edge with one click", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await open(page);
+  // Phóng hết cỡ để trục đủ dài cho một chấm giữa chạm được cả hai mép.
+  await button(tab(page), "Phóng to").click();
+  await button(tab(page), "Phóng to").click();
+  const box = await axis(page).boundingBox();
+  for (const at of [20, 60, box.width - 60, box.width - 20]) {
+    await pan(page, box.x + at - (await x(dot(page, RAFT))));
+    // Con trỏ đi theo px nguyên nên chỗ dừng lệch chưa tới 1 px mỗi đầu.
+    const off = (await x(dot(page, RAFT))) - (box.x + at);
+    expect(Math.abs(off)).toBeLessThan(2);
+    await clickOnce(page, dot(page, RAFT));
+    await expect(dialog(page)).toHaveAccessibleName(`Gắn thời gian · ${RAFT}`);
+    await page.keyboard.press("Escape");
+    await expect(dialog(page)).toBeHidden();
+  }
+});
+
+test("opens the top dot of a tall stack with one click", async ({ page }) => {
+  await open(page, "state=many");
+  const box = await axis(page).boundingBox();
+  // Mười hai cảnh đầu cùng một phút: lấy chấm cao nhất còn thấy trọn, nằm sát mép trên.
+  const tops = await dots(page).evaluateAll((nodes) =>
+    nodes.map((node) => [node.dataset.dot, node.getBoundingClientRect().top]),
+  );
+  const [key] = tops
+    .filter(([, top]) => top >= box.y)
+    .sort((a, b) => a[1] - b[1])[0];
+  const target = page.locator(`[data-dot="${key}"]`);
+  expect((await target.boundingBox()).y).toBeLessThan(box.y + 20);
+  await clickOnce(page, target);
+  await expect(dialog(page)).toBeVisible();
+});
+
+test("splits a merged dot near the edge with one click", async ({ page }) => {
+  await open(page);
+  await pick(tab(page), "Theo tỉ lệ");
+  await button(tab(page), "Phóng to").click();
+  const merged = axis(page).getByRole("button", { name: /Phóng to để tách/ });
+  const box = await axis(page).boundingBox();
+  // Các chấm gộp dồn về cuối trục: kéo tới đó rồi đẩy một chấm ra sát mép phải.
+  await pan(page, -box.width * 0.9);
+  const edge = box.x + box.width - 40;
+  await pan(page, edge - (await x(merged.first())));
+  expect(Math.abs((await x(merged.first())) - edge)).toBeLessThan(2);
+  const scale = await axis(page).getAttribute("data-scale");
+  await clickOnce(page, merged.first());
+  await expect(axis(page)).not.toHaveAttribute("data-scale", scale);
+});
+
+test("stops panning when the button is released outside the axis", async ({
+  page,
+}) => {
+  await open(page, "state=many");
+  await pan(page, -400);
+  const box = await axis(page).boundingBox();
+  const middle = box.x + box.width / 2;
+  await page.mouse.move(middle, box.y + 12);
+  await page.mouse.down();
+  // Một bước ra hẳn ngoài: trục không nhận được lượt di chuyển nào trước khi thả.
+  await page.mouse.move(middle, box.y - 60);
+  await page.mouse.up();
+  const label = page.locator("[data-axis-labels] > div").nth(4);
+  const before = await x(label);
+  await page.mouse.move(middle, box.y + 12);
+  await page.mouse.move(middle + 100, box.y + 12, { steps: 4 });
+  expect(await x(label)).toBeCloseTo(before, 0);
+  // Lượt nhấn đã xong nên chấm nhận focus lại được kéo vào vùng thấy.
+  const first = axis(page).getByRole("button", { name: /· Cảnh 1,/ });
+  expect(await x(first)).toBeLessThan(box.x);
+  await first.focus();
+  expect(await x(first)).toBeGreaterThan(box.x + 24);
+});
+
+test("moves focus to the unplaced scene after clearing it from the axis", async ({
+  page,
+}) => {
+  await open(page, "state=many");
+  await dots(page).first().focus();
+  await page.keyboard.press("End");
+  // Hàng của cảnh này ở danh sách nằm ngoài phần đang vẽ.
+  await page.keyboard.press("Enter");
+  await expect(dialog(page)).toHaveAccessibleName("Gắn thời gian · Cảnh 2999");
+  await button(dialog(page), "Xóa giờ").click();
+  await expect(dialog(page)).toBeHidden();
+  const target = button(unplaced(page), "Cảnh 2999");
+  await expect(target).toBeFocused();
+  await expect(target).toBeInViewport();
+});
+
 test("draws only what is seen and pans both ways with 3,000 scenes", async ({
   page,
 }) => {

@@ -91,8 +91,13 @@ Lệnh thật; cách nhập khác hai cách trên; kéo cảnh trên trục; nh�
 - **Chỗ lệch bản sao**
   - Hộp (A25 mục 1): Đầu và Cuối nằm cùng lúc thay nút chọn Biên, để thấy ngay giờ cuối và cảnh báo; bỏ Thời lượng, Độ chính xác, Bậc, Phần, các cách nhập khác. Mỗi bậc là ô gõ thay nút − +.
   - Bảng cảnh (A16 mục 3): hộp nổi thay khối mở trong hàng; đứng dưới trục; bỏ «Việc cần làm» và khối đặt ngưỡng.
-  - Trục (A16 mục 4): bỏ chọn Trục ngang, mạch cảnh, nhãn khoảng cách xa, khối chi tiết (bấm chấm là mở hộp); thêm Phóng to, Thu nhỏ, chấm gộp vuông. Cảnh dự kiến ghi «–» vì chưa có thứ tự kể.
+  - Trục (A16 mục 4): bỏ chọn Trục ngang, dải nền theo ngày (`lh-wtday`), mạch cảnh, nhãn khoảng cách xa, khối chi tiết (bấm chấm là mở hộp); thêm Phóng to, Thu nhỏ, chấm gộp vuông. Cảnh dự kiến ghi «–» vì chưa có thứ tự kể.
 - **Còn mở** Nhãn tab là «Thời gian thế giới», tiêu đề trong màn giữ đủ «Timeline theo thời gian thế giới»: menu thêm tab đã có mục «Timeline». Người kiểm xem hình trên Windows; [nợ hình](../phat-trien/no-hinh/P-E23.md). Phiếu nối thay `sample.ts`, `sample-rules.ts`; hai giá trị `planned`, `timeline_off` của `EndReason` là của màn, lõi chưa trả.
+- **Sửa vòng 1** (báo cáo trên `3652fbf2`) Bất biến: trục đứng yên từ lúc nhấn tới lúc thả, trừ khi đang kéo; lượt nhấn nào cũng kết thúc khi thả, dù thả ở đâu.
+  - C1: đang nhấn thì không dời trục theo focus. Ca bấm một lần: chấm ngoài cùng ở 1.100 px, chấm cách hai mép 20 và 60 px, chấm trên cùng của chồng 12 cảnh, chấm gộp sát mép.
+  - Thả ngoài trục: nghe thả chuột ở cửa sổ thay vì xét `buttons`, để cả lượt Tab ngay sau đó cũng đúng.
+  - Focus sau Xóa giờ về nút ở «Chưa đặt được lên trục»; thêm dòng dải nền theo ngày ở trên.
+  - Sáu ca mới đều đỏ trên mã cũ: `playwright test world-time.spec.js -g "last visible dot|either edge|tall stack|merged dot near|released outside|unplaced scene after"`.
 - **Tiêu hao** Hạn mức không hiện. 1 phiên; ngữ cảnh không có số đo, ước lượng đã vượt mốc 150k; làm nốt để phiên khác khỏi đọc lại từ đầu.
 
 **Câu hỏi cho TL**

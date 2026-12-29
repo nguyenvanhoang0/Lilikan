@@ -46,7 +46,6 @@
   let spacing = $state<"even" | "scaled">("even");
   let axis = $state<{ focusScene: (sceneId: string) => boolean }>();
   let root = $state<HTMLElement>();
-  let table = $state<HTMLElement>();
   let open = $state(false);
   let opened = $state.raw<{ scene: WorldScene; edge: "start" | "end" } | null>(
     null,
@@ -89,8 +88,9 @@
         true;
       if (!scene_id || !lost) return;
       if (axis?.focusScene(scene_id)) return;
-      table
-        ?.querySelector<HTMLElement>(`[data-scene="${scene_id}"] button`)
+      // Không ở trên trục thì cảnh nằm ở «Chưa đặt được lên trục». Danh sách chỉ vẽ hàng đang thấy nên có thể thiếu nó.
+      root
+        ?.querySelector<HTMLElement>(`[data-unplaced-scene="${scene_id}"]`)
         ?.focus();
     });
   });
@@ -153,7 +153,11 @@
           <span id="world-time-unplaced">{t("world_time.axis.unplaced")}</span>
           <div role="group" aria-labelledby="world-time-unplaced">
             {#each unplaced as scene (scene.scene_id)}
-              <button type="button" onclick={() => openScene(scene.scene_id)}>
+              <button
+                type="button"
+                data-unplaced-scene={scene.scene_id}
+                onclick={() => openScene(scene.scene_id)}
+              >
                 {scene.title}
               </button>
             {/each}
@@ -161,7 +165,7 @@
         </div>
       {/if}
     </section>
-    <section class="box table" bind:this={table}>
+    <section class="box table">
       <SceneTable {scenes} {calendars} {method} onopen={openScene} />
     </section>
   {/if}

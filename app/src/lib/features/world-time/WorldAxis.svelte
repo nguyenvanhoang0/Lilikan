@@ -256,9 +256,10 @@
     const target = targets.find(
       ({ key }) => `${id}-${key}` === (event.target as HTMLElement).id,
     );
-    if (!target || dragging) return;
+    if (!target) return;
     activeId = target.key;
-    reveal(target);
+    // Đang nhấn chuột thì trục đứng yên: chấm trượt đi thì lượt thả không rơi vào nó và không mở được hộp.
+    if (!grab) reveal(target);
   }
 
   function onwheel(event: WheelEvent): void {
@@ -296,7 +297,8 @@
     wantedTop = grab.top + dy;
   }
 
-  function onpointerup(): void {
+  // Nghe ở cửa sổ: nhấn ở trục rồi thả ở ngoài thì lượt nhấn cũng phải kết thúc.
+  function release(): void {
     grab = null;
     dragging = false;
   }
@@ -320,6 +322,8 @@
   }
 </script>
 
+<svelte:window onpointerup={release} onpointercancel={release} />
+
 <div class="axis">
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div
@@ -337,8 +341,6 @@
     {onwheel}
     {onpointerdown}
     {onpointermove}
-    {onpointerup}
-    onpointercancel={onpointerup}
   >
     <div class="line" style:inset-block-start={`${yOf(0)}px`}></div>
     {#each bars as bar (bar.key)}
