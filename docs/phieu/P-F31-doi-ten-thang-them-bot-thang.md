@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Bộ lịch.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-68 phần 2, MD-69 phần hai nút.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-68 phần 2, MD-69 phần hai nút. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 6, 7.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-E40](P-E40-noi-man-lich.md); **Mở khóa** —
@@ -30,7 +30,10 @@ Tác giả dựng thế giới có mười ba trăng, đặt tên «Trăng Gió�
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Để trống một tên | đọc bằng số, «tháng 5» |
 | 3 | Tên mùa, tên thứ | sửa được như tên tháng; mẫu «Không năm» đổi được bốn mùa |
-| 4 | «Thêm tháng», «Bớt tháng» ở lịch kiểu Gregory | cảnh giữ nguyên phút, con số đổi theo luật của P-M46; hộp nêu số cảnh đổi ngày |
+| 4 | «Thêm tháng» ở lịch kiểu Gregory (12 tháng đã đủ 365 ngày) | hỏi «Năm dài thêm» hay «Chia lại ngày cho đủ năm» (13 tháng 28 ngày, dư 1); ghi độ dài năm và bảng tháng trong **một** việc sửa, Hoàn tác một lần |
+| 4b | «Bớt tháng» | hỏi «Năm ngắn đi» (chọn sẵn) hay «Chia lại ngày»; tháng bị bớt đang nhận phần dư thì chuyển phần dư sang tháng cuối |
+| 4c | Trước khi đồng ý ở hai ca trên | hộp hiện số ngày từng tháng và số cảnh đổi ngày; cảnh giữ nguyên phút, con số đổi theo luật của P-M46 |
+| 4d | Lịch kiểu Gregory có tên tháng tự đặt | nhãn đổi sang dạng chữ, «ngày 11 Trăng Lúa năm 3», quyết định lúc đọc, không ghi lại kho |
 | 5 | Bớt tháng cuối đang có tên | tên giữ để thêm lại thì có |
 | 6 | Hoàn tác từng việc sửa | như bảy việc sẵn có |
 | 7 | Tên dài, trùng nhau, có dấu, Telex | nhận; trùng thì nhắc, không chặn |
