@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-E49](P-E49-cong-cu-o-khung-phu.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8. 09 §Soạn thảo đòi nhớ bố cục theo Doc và ngữ cảnh trên máy. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 8 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E84](P-E84-mo-chuong-bat-ky-canh-ban-van.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139) ([P-E84](P-E84-mo-chuong-bat-ky-canh-ban-van.md) đã gộp #1261); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 290–297 | 290–297 | 219 |
 | 2 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 366–386 | 366–386 | 666 |
-| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–120 | 1–120 | 566 |
+| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–132 | 1–132 | 637 |
 | 4 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 1–90 | 1–90 | 468 |
 | 5 | `docs/phieu/P-B95-soan-thao-nhieu-tab-voi-doc-that.md` | dòng 34–95 | 34–95 | 1.444 |
 

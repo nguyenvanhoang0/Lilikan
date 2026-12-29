@@ -27,6 +27,12 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-F32](../phieu/P-F32-man-tim-kiem-noi-dung-phan-da-doc.md) | Màn Tìm kiếm nói đúng phần đã đọc (thêm 30/12) | — |
 | 2 | [P-F33](../phieu/P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) | Cài đặt chung tìm được, đặt lại được (thêm 30/12) | P-E57 |
 | 1 | [P-F35](../phieu/P-F35-cai-dat-du-lieu-noi-dung-sao-luu.md) | Cài đặt › Dữ liệu nói đúng trạng thái sao lưu (thêm 30/12) | — |
+| 1 | [P-F42](../phieu/P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md) | Thành phần chung: công tắc, ô nhập, dải báo (thêm 30/12) | — |
+| 2 | [P-F39](../phieu/P-F39-ket-qua-tim-mo-canh-chuong.md) | Kết quả Tìm kiếm mở cạnh Chương (thêm 30/12) | P-E81 |
+| 2 | [P-F40](../phieu/P-F40-dai-luu-tru-mo-dung-hang.md) | Dải Lưu trữ mở đúng hàng (thêm 30/12) | P-F20 |
+| 2 | [P-F41](../phieu/P-F41-tab-wiki-y-tuong-o-trang-truyen.md) | Trang Truyện: tab Wiki, Ý tưởng (thêm 30/12) | P-F18, P-E05, P-E29 |
+| 4 | [P-F43](../phieu/P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) | Tìm kiếm chọn Truyện, đoạn kề (thêm 30/12) | P-F32, P-G16 |
+| 2 | [P-F44](../phieu/P-F44-khep-phien-luon-co-moc.md) | Khép phiên luôn có mốc (thêm 30/12) | P-E25, P-E93 |
 | 2 | [P-F26](../phieu/P-F26-timeline-canh-nam-dung-chuong.md) | Timeline: cảnh đã viết nằm dưới Chương của nó (thêm 30/12) | P-E65 |
 | 1 | [P-F27](../phieu/P-F27-xep-canh-du-kien-va-gan-arc.md) | Xếp cảnh dự kiến, gắn Arc (thêm 30/12) | P-F26 |
 | 2 | [P-F28](../phieu/P-F28-man-su-co-va-hop-dong-noi-dung.md) | Hộp đóng, màn sự cố và lỗi mở kho (thêm 30/12) | P-E76 |
@@ -187,6 +193,9 @@ graph LR
 | 3 | [P-F29](../phieu/P-F29-ho-so-nhac-toi-o-chuong-nao.md) | Hồ sơ nhắc tới ở Chương nào (thêm 30/12) | P-E45, P-F26 |
 | 2 | [P-G08](../phieu/P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) | Tìm kiếm đếm đủ, tải trang kế (thêm 30/12) | P-C35, P-F32 |
 | 3 | [P-G11](../phieu/P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) | Phục hồi khi bản làm việc hỏng (thêm 30/12) | P-E71, P-F28 |
+| 1 | [P-G15](../phieu/P-G15-ngung-go-chi-giu-ban-moi-nhat-trong-ngay.md) | Sao lưu ngừng gõ giữ một bản mỗi ngày (lõi) (thêm 30/12) | — |
+| 1 | [P-G17](../phieu/P-G17-don-worker-tim-va-sao-luu.md) | Dọn worker tìm và sao lưu (thêm 30/12) | — |
+| 3 | [P-G16](../phieu/P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm ra tên Chương, hai cách đặt dấu (lõi) (thêm 30/12) | P-B87 |
 | 1 | [P-C39](../phieu/P-C39-danh-sach-giay-phep-phan-mem.md) | Danh sách giấy phép phần mềm (thêm 30/12) | — |
 | 2 | [P-F21](../phieu/P-F21-doi-ten-ho-so-thay-chu-trong-bai.md) | Đổi tên hồ sơ, thay chữ trong bài (thêm 29/12) | P-E45, P-E05, P-G03 |
 | 1 | [P-C38](../phieu/P-C38-dong-app-dung-luc-ghi-chi-muc.md) | Đóng app lúc đang ghi chỉ mục (thêm 29/12) | P-B54 |

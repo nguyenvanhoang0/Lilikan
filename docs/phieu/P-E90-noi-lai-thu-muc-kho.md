@@ -14,9 +14,9 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/folder.rs` | dòng 38–185 | 38–185 | 522 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 300–320 | 300–320 | 78 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 304–324 | 304–324 | 78 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/opening.rs` | dòng 264–306 | 264–306 | 107 |
-| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 225–265 | 225–265 | 113 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 224–266 | 224–266 | 128 |
 | 5 | `src-tauri/src/vault/relink.rs` | dòng 1–96 | 1–96 | 277 |
 | 6 | `src-tauri/src/backup.rs` | dòng 182–325 | 182–325 | 350 |
 | 7 | `app/src/app/StudioStatus.svelte` | dòng 160–227 | 160–227 | 179 |

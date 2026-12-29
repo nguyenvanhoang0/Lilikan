@@ -70,6 +70,7 @@
   "command_palette.done.resume": "Viết tiếp {target}",
   "command_palette.done.tag": "Lọc theo thẻ {title}",
   "command_palette.foot": "↑↓ chọn · Enter mở · Esc đóng · > lệnh · @ Wiki · # thẻ",
+  "command_palette.foot_beside": "↑↓ chọn · Enter mở · Ctrl+Enter mở ở khung phụ · Esc đóng · > lệnh",
   "command_palette.foot_plain": "↑↓ chọn · Enter mở · Esc đóng · > lệnh",
   "command_palette.group.command": "Lệnh",
   "command_palette.group.counted": "{group} · {count}",

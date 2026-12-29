@@ -36,6 +36,8 @@
     initialQuery?: string;
     // Gọi sau khi khung đã đóng và focus đã về chỗ cũ.
     onopen: (item: PaletteItem) => void;
+    // Ctrl+Enter: mở ở khung phụ (P-E84). Không có thì Ctrl+Enter như Enter và không có dòng gợi ý.
+    onopenbeside?: (item: PaletteItem) => void;
     onrun: (command: PaletteCommand) => void;
     onclose: () => void;
   }
@@ -52,6 +54,7 @@
     onretry,
     initialQuery = "",
     onopen,
+    onopenbeside,
     onrun,
     onclose,
   }: Props = $props();
@@ -74,7 +77,7 @@
 
   let query = $state(untrack(() => initialQuery));
   let active = $state(0);
-  let enterWaiting = $state(false);
+  let enterWaiting = $state<"open" | "beside" | null>(null);
 
   const index = $derived(buildIndex(source, chapterLabel));
   const parsed = $derived(parseQuery(mode, query));
@@ -103,6 +106,12 @@
   );
 
   const label = $derived(t(`command_palette.title.${mode}`));
+  const foot = $derived.by(() => {
+    if (wikiPrefixes) return t("command_palette.foot");
+    return mode === "quick" && onopenbeside
+      ? t("command_palette.foot_beside")
+      : t("command_palette.foot_plain");
+  });
 
   // Bộ gõ sửa dấu của cùng một chữ («sau» → «sáu») không đổi kết quả, nên dòng đang chọn phải đứng yên.
   const searchKey = $derived(`${mode}/${parsed.scope}/${parsed.text}`);
@@ -120,15 +129,16 @@
     if (mode === shownMode) return;
     shownMode = mode;
     query = "";
-    enterWaiting = false;
+    enterWaiting = null;
   });
 
   // Enter bấm khi danh sách còn đang đọc: đọc xong thì mở dòng đầu, trừ khi chữ trong ô đã đổi hoặc có nguồn lỗi.
   $effect(() => {
-    if (loading || !enterWaiting) return;
+    if (loading || enterWaiting === null) return;
+    const beside = enterWaiting === "beside";
     untrack(() => {
-      enterWaiting = false;
-      if (error === null) choose(rows[active]);
+      enterWaiting = null;
+      if (error === null) choose(rows[active], beside);
     });
   });
 
@@ -190,10 +200,11 @@
         })
       : null;
 
-  function choose(row: PaletteRow | undefined): void {
+  function choose(row: PaletteRow | undefined, beside = false): void {
     if (!row || blocked(row)) return;
     close();
     if (row.kind === "command") onrun(row.command);
+    else if (beside && onopenbeside) onopenbeside(row);
     else onopen(row);
   }
 
@@ -215,8 +226,9 @@
         event.preventDefault();
         // Giữ phím Enter từ thao tác trước không được chạy luôn dòng đầu.
         if (event.repeat) return;
-        if (loading && rows.length === 0) enterWaiting = true;
-        else choose(rows[active]);
+        if (loading && rows.length === 0)
+          enterWaiting = event.ctrlKey ? "beside" : "open";
+        else choose(rows[active], event.ctrlKey);
         break;
       case "Escape":
         event.preventDefault();
@@ -291,7 +303,7 @@
     <input
       bind:this={input}
       bind:value={query}
-      oninput={() => (enterWaiting = false)}
+      oninput={() => (enterWaiting = null)}
       type="text"
       role="combobox"
       autocomplete="off"
@@ -384,9 +396,7 @@
     {/if}
   </div>
 
-  <p class="foot">
-    {t(wikiPrefixes ? "command_palette.foot" : "command_palette.foot_plain")}
-  </p>
+  <p class="foot">{foot}</p>
 </dialog>
 
 <style>

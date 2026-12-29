@@ -121,6 +121,7 @@
     loadSampleViews,
     realFeatureViews,
   } from "../lib/shell/registry";
+  import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
   import { focusPane, releasePane } from "../lib/shell/scroll-pane";
   import Toast from "../lib/shell/Toast.svelte";
@@ -311,6 +312,7 @@
               : "settings_general.save_failed",
           ),
         }),
+      () => vaultReadOnly,
     ),
   );
   let group = $state<Group>(
@@ -1357,7 +1359,13 @@
         {#if !inSettings}{@render page()}{/if}
         {#if inSettings}
           <SettingsGeneral
-            visibleRows={["theme", "scrollbar", "page_size", "status_items"]}
+            visibleRows={[
+              "theme",
+              "scrollbar",
+              "page_size",
+              "status_items",
+              "frame_gap",
+            ]}
             statusItems={LIVE_STATUS_ITEMS}
             bind:group
             bind:query={settingsQuery}
@@ -1630,6 +1638,9 @@
       version={routeVersion}
       space={studioSpace}
       onspace={(next: Workspace) => (studioSpace = next)}
+      frameGap={appearance.frameGap}
+      onframegap={(frameGap: FrameGap) =>
+        preferences.change({ ...appearance, frameGap })}
       onmain={followMain}
       onopenview={(id: string) =>
         navigate({ page: "feature", id, params: new URLSearchParams() })}
