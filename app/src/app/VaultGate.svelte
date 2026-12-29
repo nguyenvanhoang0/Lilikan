@@ -163,6 +163,15 @@
     {:else if !workspaceOpened}
       <Button label={t("shell.vault.close_missing")} disabled />
     {/if}
+    {#if screen === "missing" && workspaceOpened}
+      <!-- Cắm lại ổ rồi thì vào thẳng, không phải đóng mở app (P-E76, ca 4). -->
+      <Button
+        label={t("shell.vault.retry")}
+        disabled={!canRetry}
+        {busy}
+        onclick={retry}
+      />
+    {/if}
     <span bind:this={primary}>
       {#if screen === "closed"}
         <Button

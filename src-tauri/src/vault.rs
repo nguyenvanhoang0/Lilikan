@@ -148,7 +148,8 @@ impl From<opening::VaultOpenRes> for VaultOpenRes {
 
 /// Mở kho. Mỗi kho có bản làm việc riêng ở `<vùng dữ liệu>/vaults/<vault_id>/` (B05-Q1); sổ đăng ký
 /// kho ánh xạ thư mục kho sang bản làm việc (MHT-05). Bỏ trống thư mục thì mở kho mở thành công gần
-/// nhất, không mở được mới hiện hộp chọn; Hủy hộp chọn trả `cancelled`. Lỗi của lõi trả nguyên mã.
+/// nhất, kể cả khi thư mục kho vắng (`folder_exists = false`, P-E76); chưa từng mở kho nào mới hiện hộp
+/// chọn, Hủy hộp chọn trả `cancelled`. Lỗi của lõi trả nguyên mã.
 #[tauri::command(async)]
 pub(crate) fn vault_open(
     state: State<'_, AppState>,
@@ -164,11 +165,11 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
         Some(folder) => folder,
         None => {
             let recent = Registry::lock(data)?.most_recent();
-            // Kho gần nhất không mở được (bị khóa, bị xóa...) thì để tác giả chọn.
-            if let Some(entry) = recent
-                && let Ok(res) = open_entry(state, data, &entry, req.op_id, true)
-            {
-                return Ok(res);
+            // Kho gần nhất không mở được thì trả đúng lỗi: tự sang hộp chọn hay kho khác sẽ giấu mất bản
+            // đang viết (P-E76, bất biến 3, 4).
+            if let Some(entry) = recent {
+                record_attempt(state, &entry.folder)?;
+                return open_entry(state, data, &entry, req.op_id);
             }
             let Some(folder) = state.pick_folder() else {
                 return Ok(VaultOpenRes::Cancelled);
@@ -184,7 +185,7 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
     if let Some(entry) = registry.find(&key) {
         // Nhả khóa sổ rồi mới lấy khóa của đúng kho đó.
         drop(registry);
-        return open_entry(state, data, &entry, req.op_id, false);
+        return open_entry(state, data, &entry, req.op_id);
     }
     if registry.file.restores.blocks_folder(&key) {
         return Err(AppError::new("vault.locked").with_detail("Vault restore owns this folder"));
@@ -193,7 +194,7 @@ pub(crate) fn open_vault(state: &AppState, req: VaultOpenReq) -> Result<VaultOpe
     // mở như mọi kho đã có; chỉ lượt mở đó tăng `open_seq` (P-B11, bất biến 3).
     let entry = registry.create(key, folder, req.op_id)?;
     drop(registry);
-    open_entry(state, data, &entry, req.op_id, false)
+    open_entry(state, data, &entry, req.op_id)
 }
 
 const VAULTS_DIRECTORY: &str = "vaults";
@@ -235,23 +236,16 @@ fn checkpoint(step: CreateStep) -> Result<(), AppError> {
     Ok(())
 }
 
-/// Mở bản làm việc của một mục trong sổ, giữ làm phiên và ghi lại lần mở thành công.
-/// Lượt tự mở lúc khởi động (`require_folder`) coi thư mục kho đã mất là không mở được (MHT-05 (c)).
+/// Mở bản làm việc của một mục trong sổ, giữ làm phiên và ghi lại lần mở thành công. Thư mục kho vắng
+/// không chặn: bản làm việc nằm ở vùng dữ liệu của app, `folder_exists` báo cho giao diện (P-E76).
 fn open_entry(
     state: &AppState,
     data: &Path,
     entry: &RegistryEntry,
     op_id: OpId,
-    require_folder: bool,
 ) -> Result<VaultOpenRes, AppError> {
-    if require_folder {
-        record_attempt(state, &entry.folder)?;
-    }
     let workspace = data.join(VAULTS_DIRECTORY).join(&entry.workspace);
     let (vault, res) = open_workspace(&workspace, op_id)?;
-    if require_folder && !res.status.folder_exists {
-        return Err(AppError::new("vault.not_found").with_detail("Vault folder is missing"));
-    }
     checkpoint(CreateStep::WorkspaceOpened)?;
     // Giữ phiên trước rồi mới ghi thứ tự mở (P-B11, bất biến 3): bị ngắt trước khi giữ phiên thì kho
     // mở gần nhất không đổi; bị ngắt sau khi ghi thì coi như kho đã mở.
