@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, cột Timeline.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-59 đến HD-66. HD-58 (phím trên ray) ở [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-59 đến HD-66. HD-58 (phím trên ray) ở [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md). TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-59.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B48](P-B48-noi-timeline-canh.md), [P-E19](P-E19-timeline-va-arc-that.md) đã gộp); **Mở khóa** —
@@ -39,6 +39,8 @@ Mở cột Timeline cạnh Chương 12, kéo rộng, sang Thư viện rồi quay
 | 8 | «Thử lại» xong mất focus | focus về đầu bảng |
 | 9 | Lề tính hai lần, nút rơi xuống hàng hai ở 280 px | một lề 16 px, đầu cột một hàng |
 | 10 | Bấm lại cảnh đang tô không bỏ tô | bấm lại thì bỏ tô; thanh «Đang tô đoạn 2–3 · Hiên nhà» kèm «Bỏ tô» nằm trên danh sách |
+| 11 | Cảnh dự kiến trong cột chỉ có tên và «Chưa có văn bản» (`scenes.ts` bỏ tóm tắt lõi đã trả) | hiện tóm tắt dưới tên, tối đa ba dòng, bấm thì mở đủ; có tóm tắt thì thôi câu «Chưa có văn bản» |
+| 12 | Cảnh lập ở trang Timeline nằm ở «Chưa phân bổ» nên không có trong cột | cột có thêm nhóm «Chưa phân bổ», thu sẵn, khi nhóm đó có cảnh; ⋯ của cảnh có «Chuyển vào Quyển này» |
 
 ## Phạm vi sửa
 
@@ -63,7 +65,7 @@ Mở cột Timeline cạnh Chương 12, kéo rộng, sang Thư viện rồi quay
 
 ## Nghiệm thu
 
-- [ ] Mười hàng đạt; hàng 1, 2, 3, 6, 8 có ca đỏ trước khi sửa.
+- [ ] Mười hai hàng đạt; hàng 1, 2, 3, 6, 8, 11, 12 có ca đỏ trước khi sửa.
 - [ ] Bộ thử của P-B48, P-B64, P-B71 đạt.
 - [ ] **Người kiểm:** xem hình trên Windows ở 1.100 và 1.440 px.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
