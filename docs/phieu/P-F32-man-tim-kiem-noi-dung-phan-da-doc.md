@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 2:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0210-tim-kiem.md), HD-92 (đỏ) đến HD-101. TL sửa 30/12 theo mô phỏng [#1309](https://github.com/nguyenvanhoang0/Lilikan/pull/1309). Vòng 2 [#1316](https://github.com/nguyenvanhoang0/Lilikan/pull/1316): TL chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 10.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1316 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1316 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md)
 
 ## Mục lục đọc
