@@ -964,6 +964,7 @@ mod anchor_save;
 mod m17;
 pub(super) mod m26;
 mod package;
+mod use_list;
 
 // Nghiệm thu P-B46: đi qua cùng hợp đồng JSON với adapter.
 fn idea_page(vault: &Vault, mut filters: serde_json::Value) -> serde_json::Value {

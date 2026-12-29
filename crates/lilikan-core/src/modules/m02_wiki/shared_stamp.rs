@@ -49,7 +49,14 @@ pub fn shared_wiki_stamp(
                FROM wiki_profile_types AS t WHERE t.profile_id = p.profile_id),
             (SELECT json_group_array(
                 json_array(s.section_code, s.position, s.collapsed, s.name,
-                           s.parent_section_code, s.hidden) ORDER BY s.section_code)
+                           s.parent_section_code, s.hidden, hex(s.body_doc_id),
+                           (SELECT json_group_array(
+                               json_array(hex(h.context_id), hex(h.working_revision_id), r.content_key)
+                               ORDER BY h.context_id)
+                              FROM doc_heads h JOIN doc_revisions r ON r.revision_id=h.working_revision_id
+                              JOIN contexts c ON c.context_id=h.context_id
+                              WHERE h.doc_id=s.body_doc_id AND c.scope_id IN (owner.scope_id, ?1)))
+                ORDER BY s.section_code)
                FROM wiki_sections AS s WHERE s.profile_id = p.profile_id),
             (SELECT json_group_array(
                 json_array(hex(a.attribute_id), a.section_code, a.attribute_code, a.value,

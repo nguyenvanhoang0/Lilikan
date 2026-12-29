@@ -9,6 +9,7 @@ use sha2::{Digest, Sha256};
 use uuid::{Builder, Uuid};
 
 use super::{
+    super::section::section_bodies,
     PROFILE_KIND,
     records::{
         CATALOG, Catalog, Details, KeptStub, MERGE, Merge, MergeLog, Profile, Record, Redirect,
@@ -69,7 +70,7 @@ pub(super) fn capture(
             .details
             .as_mut()
             .ok_or_else(|| unreadable("Missing details in captured Wiki profile"))?;
-        collect_dependencies(db, details, &mut output)?;
+        collect_dependencies(db, id, details, &mut output)?;
         usage
             .entry(profile.owner_scope_id)
             .or_default()
@@ -154,9 +155,16 @@ pub(super) fn capture(
 
 fn collect_dependencies(
     db: &Connection,
+    profile_id: Uuid,
     details: &Details,
     output: &mut ModuleRecords,
 ) -> Result<(), AppError> {
+    // Codec chưa mang bài của mục (P-K08). Từ chối cả lượt thay vì chụp thiếu chữ.
+    if let Some((code, _)) = section_bodies(db, profile_id)?.first() {
+        return Err(unreadable(format!(
+            "Wiki profile {profile_id} section {code} has a body that packages cannot hold yet"
+        )));
+    }
     if let Some(doc) = details.body_doc_id {
         if !db
             .prepare_cached("SELECT 1 FROM doc_heads WHERE doc_id=?1")?

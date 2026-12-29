@@ -48,6 +48,7 @@ use super::{
 };
 
 mod archived;
+mod bodies;
 mod copies;
 mod unlabeled;
 

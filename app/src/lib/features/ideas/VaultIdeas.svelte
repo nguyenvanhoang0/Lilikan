@@ -9,6 +9,7 @@
   import type { IdeaCursor } from "../../types/gen/IdeaCursor";
   import type { IdeaTag } from "../../types/gen/IdeaTag";
   import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
+  import type { IdeaUseItem } from "../../types/gen/IdeaUseItem";
   import type { IdeaUseSummary } from "../../types/gen/IdeaUseSummary";
   import type { Story } from "../../types/gen/Story";
   import type { LibraryId } from "../../types/gen/LibraryId";
@@ -26,6 +27,8 @@
   } from "./ideas";
   import { IdeaEditor, message } from "./idea-editor.svelte";
   import TagNameDialog from "./TagNameDialog.svelte";
+  import VaultTagManager from "./VaultTagManager.svelte";
+  import VaultUses from "./VaultUses.svelte";
 
   import type { FeatureViewProps } from "../../shell/registry";
   import { guardIdeas } from "./leave";
@@ -51,7 +54,9 @@
   let editor = $state.raw<IdeaEditor>(),
     available = $state.raw<IdeaTag[]>([]),
     review = $state(false),
-    quick = $state(false);
+    quick = $state(false),
+    places = $state.raw<IdeaUseItem[]>([]),
+    managing = $state(false);
   let capture = $state(false),
     draft = $state(""),
     destination = $state(""),
@@ -88,14 +93,15 @@
     value,
     label: t(value === "all" ? "ideas.filter.use.all" : "ideas.use." + value),
   }));
-  const summary = (counts: IdeaUseSummary, short = false) =>
+  const summary = (counts: IdeaUseSummary) =>
     USE_CODES.filter((k) => counts[k])
       .map((k) =>
         t("ideas.live.uses", { kind: t("ideas.use." + k), count: counts[k] }),
       )
-      .join(" · ") || t(short ? "ideas.use.none" : "ideas.detail.no_use");
+      .join(" · ") || t("ideas.use.none");
   const writable = $derived(
     !readonly &&
+      quick &&
       !!editor?.data.idea.revision_id &&
       !editor.data.idea.archived &&
       !busy &&
@@ -184,17 +190,7 @@
     if (current !== selection) return;
     try {
       const data = await api.ideaGet({ idea_id: id });
-      const target = stories.find((s) => s.story_id === data.idea.scope_id);
-      const flags =
-        target || data.idea.scope_id === library
-          ? await api.features.read(
-              target
-                ? { kind: "story", id: target.story_id }
-                : { kind: "library", id: library! },
-              ["idea.quick", "idea.review"],
-            )
-          : null;
-      const result = await api.ideaTagList({ scope_id: data.idea.scope_id });
+      const around = await readAround(data.idea.id, data.idea.scope_id);
       if (current !== selection) return;
       // Tác giả vẫn gõ được trong lúc chờ đọc ý kế tiếp. Chỉ thay cột sau
       // khi cả phần gõ thêm đã được ghi lên đúng ý cũ.
@@ -207,9 +203,7 @@
           return open(id, true);
         }
       }
-      review = !!flags?.["idea.review"];
-      quick = !!flags?.["idea.quick"];
-      available = result.tags;
+      showAround(around);
       editor = new IdeaEditor(
         api,
         data,
@@ -221,6 +215,51 @@
       if (current === selection)
         failure(error, () => void open(id, discard), "open");
     }
+  }
+  // Tính năng, tag của phạm vi và nơi dùng hiện quanh nội dung ý.
+  async function readAround(idea_id: string, scope_id: string) {
+    const target = stories.find((s) => s.story_id === scope_id);
+    const [flags, { tags }, { uses }] = await Promise.all([
+      target || scope_id === library
+        ? api.features.read(
+            target
+              ? { kind: "story", id: target.story_id }
+              : { kind: "library", id: library! },
+            ["idea.quick", "idea.review"],
+          )
+        : null,
+      api.ideaTagList({ scope_id }),
+      api.ideaUseList({ idea_id }),
+    ]);
+    return { flags, tags, uses };
+  }
+  function showAround(around: Awaited<ReturnType<typeof readAround>>) {
+    review = !!around.flags?.["idea.review"];
+    quick = !!around.flags?.["idea.quick"];
+    available = around.tags;
+    places = around.uses;
+  }
+  // Đọc lại ý đang mở và danh sách sau khi ghi nơi dùng hoặc tag, giữ nguyên chữ đang gõ và focus.
+  async function reload(id?: string) {
+    const current = editor;
+    const { idea } = current?.data ?? {};
+    if (current && idea && (id === undefined || idea.id === id)) {
+      clearFailure("open");
+      try {
+        const [fresh, around] = await Promise.all([
+          api.ideaGet({ idea_id: idea.id }),
+          readAround(idea.id, idea.scope_id),
+        ]);
+        if (editor === current) {
+          current.adopt(fresh, idea.revision_id);
+          showAround(around);
+        }
+      } catch (error) {
+        if (editor === current)
+          failure(error, () => void reload(idea.id), "open");
+      }
+    }
+    await load(undefined, items.length);
   }
   async function close() {
     const old = editor;
@@ -307,8 +346,8 @@
       api.ideaTagLink({ op_id, idea_id, tag_id, linked }),
     );
   }
-  function addTag(name: string) {
-    if (!editor) return false;
+  function addTag(name: string): undefined {
+    if (!editor) return;
     const { id: idea_id, scope_id } = editor.data.idea;
     const op_id = newOpId(),
       linkId = newOpId();
@@ -321,7 +360,6 @@
         linked: true,
       });
     });
-    return true;
   }
   function restore(idea_id: string) {
     const op_id = newOpId();
@@ -472,6 +510,21 @@
       />
       <span class="end">
         {@render captureButton()}
+        <MenuButton
+          label={t("ideas.list.menu")}
+          items={[
+            {
+              id: "tags",
+              label: t("ideas.list.manage_tags"),
+              disabled: !choices.length,
+            },
+          ]}
+          onselect={() => (managing = true)}
+        >
+          <svg class="dots" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 12h.01M12 12h.01M18 12h.01" />
+          </svg>
+        </MenuButton>
       </span>
     </div>
     {#if loading}<p role="status">{t("ideas.live.loading")}</p>{/if}
@@ -503,7 +556,7 @@
                 {t(
                   "ideas.lifecycle." +
                     (archived ? "archived" : row.lifecycle_code),
-                )} · {summary(row.use_summary, true)}
+                )} · {summary(row.use_summary)}
               </span>
               <span class="open">
                 <Button
@@ -620,12 +673,27 @@
           />
         </div>
       {/if}
-      <b>{t("ideas.detail.uses")}</b><span>
-        {summary(edit.data.use_summary)}
-      </span>
+      {#key idea.id}
+        <VaultUses
+          {idea}
+          title={idea.title || (idea.body.split("\n")[0] ?? "")}
+          items={places}
+          stories={idea.scope_id === library
+            ? stories.map((s) => ({ id: s.story_id, label: s.title }))
+            : [
+                {
+                  id: idea.scope_id,
+                  label:
+                    choices.find((c) => c.value === idea.scope_id)?.label ?? "",
+                },
+              ]}
+          {writable}
+          {reload}
+        />
+      {/key}
       {#if idea.archived}<Button
           label={t("ideas.live.restore")}
-          disabled={readonly || busy || locked || !idea.revision_id}
+          disabled={readonly || !quick || busy || locked || !idea.revision_id}
           onclick={() => restore(idea.id)}
         />
       {:else}<Button
@@ -640,11 +708,21 @@
         scope: choices.find((c) => c.value === idea.scope_id)?.label ?? "",
       })}
       submitLabel={t("ideas.tag_name.create")}
-      scope={choices.find((c) => c.value === idea.scope_id)?.label ?? ""}
       onsubmit={addTag}
     />
   {/if}
 </div>
+<VaultTagManager
+  bind:open={managing}
+  scopes={choices.map((c) => ({ id: c.value, label: c.label }))}
+  {library}
+  initial={scope}
+  onchanged={async (previous?: string, next?: string) => {
+    // Đang lọc theo đúng tag vừa đổi thì bộ lọc đi theo tên mới, hoặc bỏ lọc.
+    if (previous !== undefined && previous === tag) tag = next ?? "";
+    await reload();
+  }}
+/>
 <Dialog bind:open={capture} title={t("ideas.list.capture")} {busy}>
   <label>
     {t("ideas.detail.body")}<textarea
@@ -711,6 +789,16 @@
     align-items: center;
     gap: var(--space-2);
     margin-inline-start: auto;
+  }
+
+  .dots {
+    display: block;
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-width: 2.4;
   }
 
   ul {

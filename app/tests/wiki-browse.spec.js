@@ -29,12 +29,12 @@ async function choose(page, dropdown, option) {
 }
 
 async function openList(page, query = "") {
-  await page.goto(`/#/p/wiki${query}`);
+  await page.goto(`/#/p/wiki-sample${query}`);
   await expect(frame(page)).toBeVisible();
 }
 
 async function openProfile(page, id, extra = "") {
-  await page.goto(`/#/p/wiki-profile?id=${id}${extra}`);
+  await page.goto(`/#/p/wiki-profile-sample?id=${id}${extra}`);
   await expect(frame(page)).toBeVisible();
 }
 
@@ -77,7 +77,7 @@ test("finds a merged name, opens the kept profile and comes back to the same lis
   ]);
 
   await page.getByRole("button", { name: "Quay lại" }).click();
-  await expect(page).toHaveURL(/#\/p\/wiki$/);
+  await expect(page).toHaveURL(/#\/p\/wiki-sample$/);
   await expect(search(page)).toHaveValue("Sáu");
   await expect(names(page)).toHaveText(["Ông Sáu"]);
   await expect(page.getByRole("combobox", { name: /^Loại/ })).toContainText(
@@ -110,7 +110,7 @@ test("an unknown or missing address says so and leads back", async ({
   page,
 }) => {
   for (const query of ["?id=unknown", ""]) {
-    await page.goto(`/#/p/wiki-profile${query}`);
+    await page.goto(`/#/p/wiki-profile-sample${query}`);
     await expect(page.getByText("Không tìm thấy hồ sơ này.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Quay lại" })).toBeVisible();
   }
@@ -241,7 +241,7 @@ test("300 profiles page through and keep a Telex composition whole", async ({
     isComposing: true,
     bubbles: true,
   });
-  await expect(page).toHaveURL(/#\/p\/wiki\?state=many$/);
+  await expect(page).toHaveURL(/#\/p\/wiki-sample\?state=many$/);
   await client.send("Input.insertText", { text: "Sáu" });
   await expect(search(page)).toHaveValue("Sáu");
   await expect(names(page)).toHaveText(["Ông Sáu"]);

@@ -272,6 +272,17 @@ pub trait RestoreCodec: Send + Sync {
     ) -> Result<(), AppError> {
         self.verify(workspace, records)
     }
+
+    /// Đổi ID trong phần nhật ký gộp hồ sơ mà chính codec này ghi. `ids` trả ID mới,
+    /// chỉ cho ID đã đổi trong lượt nhập. `None` nghĩa là phần này không đi theo bản sao.
+    /// Gọi lại ở lượt hậu kiểm nên cùng đầu vào phải cho cùng kết quả.
+    fn remap_merge_part(
+        &self,
+        _log: &Value,
+        _ids: &dyn Fn(Uuid) -> Option<Uuid>,
+    ) -> Result<Option<Value>, AppError> {
+        Ok(None)
+    }
 }
 
 /// Các trình đọc và nạp đã được bên hợp thành ghép vào ca dựng kho.

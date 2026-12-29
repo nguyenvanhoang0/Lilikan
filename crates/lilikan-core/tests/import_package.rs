@@ -45,6 +45,9 @@ mod wiki;
 #[path = "import_package/config.rs"]
 mod config;
 
+#[path = "import_package/story_copy.rs"]
+mod story_copy;
+
 struct TestDirectory(PathBuf);
 
 impl Drop for TestDirectory {
@@ -76,11 +79,19 @@ impl RestoreRegistry for TestRegistry {
 
 impl Fixture {
     fn from_package(package: &Path) -> Result<Self, AppError> {
+        Self::from_package_with(package, Uuid::new_v4(), &RestoreCodecRegistry::default())
+    }
+
+    fn from_package_with(
+        package: &Path,
+        vault_id: Uuid,
+        codecs: &RestoreCodecRegistry<'_>,
+    ) -> Result<Self, AppError> {
         let root =
             TestDirectory(std::env::temp_dir().join(format!("lilikan-p-a25-{}", Uuid::new_v4())));
         let folder = root.0.join("vault");
         fs::create_dir_all(&folder)?;
-        let registry = TestRegistry(root.0.join("workspace"), Uuid::new_v4());
+        let registry = TestRegistry(root.0.join("workspace"), vault_id);
         vault_backup_restore(
             &RestoreVaultRequest {
                 job_id: Uuid::new_v4(),
@@ -88,7 +99,7 @@ impl Fixture {
                 vault_folder: &folder,
                 staging_root: &root.0.join("staging"),
             },
-            &RestoreCodecRegistry::default(),
+            codecs,
             &registry,
         )?;
         Ok(Self {
