@@ -371,7 +371,7 @@ test.describe("situations", () => {
     await screen(page)
       .getByRole("button", { name: /^Hồ sơ:/ })
       .click();
-    await page.getByRole("option", { name: "Hạnh" }).click();
+    await page.getByRole("option", { name: /^Hạnh/ }).click();
     await page.keyboard.press("Escape");
     await expect(line(page, HANH)).toHaveCount(0);
     await expect(line(page, SAU)).toBeVisible();

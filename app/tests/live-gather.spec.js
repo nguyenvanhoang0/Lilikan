@@ -480,9 +480,11 @@ test("no saved text, publishing on or off, a read-only vault", async ({
     "true",
   );
   await page.keyboard.press("Escape");
-  // Bản mẫu tắt `lib.pub` theo mặc định.
+  // Bản mẫu bật `lib.pub` theo mặc định từ P-E09: hai nhãn đăng do Tiến độ quản lý.
   await label(page, "Tên 1").click();
-  await expect(choice(page, "Đã đăng")).not.toHaveAttribute(
+  for (const name of ["Sẵn sàng đăng", "Đã đăng"])
+    await expect(choice(page, name)).toHaveAttribute("aria-disabled", "true");
+  await expect(choice(page, "Đã biên tập")).not.toHaveAttribute(
     "aria-disabled",
     "true",
   );
@@ -498,15 +500,13 @@ test("no saved text, publishing on or off, a read-only vault", async ({
     globalThis.lilikanSample.faults.push({
       command: "cfgScopeGet",
       patch: {
-        features: { "lib.pub": { value: true, source: { kind: "catalog" } } },
+        features: { "lib.pub": { value: false, source: { kind: "catalog" } } },
       },
     }),
   );
   await page.reload();
   await label(page, "Tên 1").click();
-  for (const name of ["Sẵn sàng đăng", "Đã đăng"])
-    await expect(choice(page, name)).toHaveAttribute("aria-disabled", "true");
-  await expect(choice(page, "Đã biên tập")).not.toHaveAttribute(
+  await expect(choice(page, "Đã đăng")).not.toHaveAttribute(
     "aria-disabled",
     "true",
   );
