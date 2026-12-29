@@ -2,7 +2,7 @@
 use super::*;
 use crate::{common::id::ChapterId, contracts::timeline::v1::*, foundation::n1_vault::archive};
 
-struct Line(Uuid, [Uuid; 2]);
+pub(super) struct Line(pub(super) Uuid, pub(super) [Uuid; 2]);
 impl TimelineProvider<Transaction<'_>> for Line {
     fn narrative_units(
         &self,
@@ -43,7 +43,7 @@ impl TimelineProvider<Transaction<'_>> for Line {
         unreachable!()
     }
 }
-fn flag(tx: &Transaction, f: &Fixture, key: &str, on: bool) {
+pub(super) fn flag(tx: &Transaction, f: &Fixture, key: &str, on: bool) {
     tx.execute(
         "INSERT OR REPLACE INTO
             feature_overrides(target_id,target_kind,feature_key,enabled,updated_utc_ms)
@@ -631,7 +631,7 @@ fn legacy_text_id() {
 
 use crate::contracts::profile_merge::{ProfileMerge, ProfileMergeHook};
 
-fn merge_request(f: &Fixture) -> ProfileMerge {
+pub(super) fn merge_request(f: &Fixture) -> ProfileMerge {
     ProfileMerge {
         op_id: OpId::new(),
         scope_id: f.scope,
@@ -801,4 +801,29 @@ fn merge_legacy_array() {
         get_relation(&f.vault, f.context, relation.id).unwrap(),
         relation
     );
+}
+
+// Nghiệm thu P-M55 ca 20, hồi quy, xanh trên mã cũ. Dạng mảng ở `merge_legacy_array`.
+#[test]
+fn undoes_holdings_log_without_learned() {
+    let f = Fixture::new();
+    let op = merge_request(&f);
+    let line = Line(f.chapters[2], [Uuid::nil(); 2]);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            flag(tx, &f, "wiki.stat", true);
+            let ranks = Ranks::new(tx, &f.wiki, &line);
+            let s = ranks.create_rank_system(OpId::new(), f.scope, "S", "character", 1)?;
+            let id = OpId::new();
+            ranks.hold_rank(id, f.context, s, op.source, None, Bound::Unknown)?;
+            let before = rows(tx, "SELECT * FROM rel_rank_holdings");
+            let hook = RelationMerge(&f.wiki);
+            let mut log = hook.merge(tx, &op)?.log;
+            log.as_object_mut().unwrap().remove("learned");
+            assert_eq!(log.as_object().unwrap().len(), 2);
+            hook.undo(tx, &op, &log)?;
+            assert_eq!(rows(tx, "SELECT * FROM rel_rank_holdings"), before);
+            Ok(())
+        })
+        .unwrap();
 }

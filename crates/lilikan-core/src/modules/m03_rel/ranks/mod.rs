@@ -14,14 +14,14 @@ use crate::{
 };
 use rusqlite::{OptionalExtension, Row, Transaction};
 use std::collections::{HashMap, HashSet};
-mod holdings;
-mod read;
+pub(super) mod holdings;
+pub(super) mod read;
 pub use read::*;
 
 /// Cổng M3 dùng cùng giao dịch với Wiki và Timeline. Bên gọi chuyển lỗi ra ngoài để hoàn tác.
 pub struct Ranks<'a, 'db> {
     tx: &'a Transaction<'db>,
-    wiki: &'a dyn WikiProvider<Transaction<'db>>,
+    pub(super) wiki: &'a dyn WikiProvider<Transaction<'db>>,
     timeline: &'a dyn TimelineProvider<Transaction<'db>>,
 }
 /// Bậc lớn có mã ổn định khi đổi tên hoặc đổi thứ tự.
@@ -52,19 +52,19 @@ pub enum RankOrder {
     CrossSystem,
 }
 
-fn missing() -> AppError {
+pub(super) fn missing() -> AppError {
     AppError::new("notfound.object")
 }
-fn conflict() -> AppError {
+pub(super) fn conflict() -> AppError {
     AppError::new("conflict.state")
 }
-fn invalid(field: &str) -> AppError {
+pub(super) fn invalid(field: &str) -> AppError {
     invalid_fields([(field, "invalid")])
 }
-fn id(row: &Row, i: usize) -> rusqlite::Result<Uuid> {
+pub(super) fn id(row: &Row, i: usize) -> rusqlite::Result<Uuid> {
     row.get(i).map(Uuid::from_bytes)
 }
-fn required(value: &str, field: &str) -> Result<(), AppError> {
+pub(super) fn required(value: &str, field: &str) -> Result<(), AppError> {
     if value.trim().is_empty() {
         return Err(invalid_fields([(field, "required")]));
     }
@@ -79,7 +79,7 @@ impl<'a, 'db> Ranks<'a, 'db> {
     ) -> Self {
         Self { tx, wiki, timeline }
     }
-    fn enabled(&self, scope: Uuid, write: bool) -> Result<bool, AppError> {
+    pub(super) fn enabled(&self, scope: Uuid, write: bool) -> Result<bool, AppError> {
         let features = read_scope_features(self.tx, ScopeTarget::Story(StoryId(scope)))?;
         let on = |key: &str| features.get(key).is_some_and(|v| v.value);
         if write {
@@ -91,7 +91,7 @@ impl<'a, 'db> Ranks<'a, 'db> {
         }
         Ok(on("tl.lin"))
     }
-    fn scope(&self, context: Uuid) -> Result<Uuid, AppError> {
+    pub(super) fn scope(&self, context: Uuid) -> Result<Uuid, AppError> {
         let sql =
             "SELECT scope_id FROM contexts JOIN stories ON scope_id=story_id WHERE context_id=?";
         self.tx

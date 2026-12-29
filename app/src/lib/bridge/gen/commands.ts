@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 54890e4cdf9f98e4befe05ad147a9da6236aef4685676990c3cabde70c844ff8
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 479201cd944de76caa485079fb5e9f08112ba99ab1a671d7db2bea8cea66b378
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -171,12 +171,18 @@ import type { SearchStatusReq } from "../../types/gen/SearchStatusReq";
 import type { SearchStatusRes } from "../../types/gen/SearchStatusRes";
 import type { SearchTargetResolveReq } from "../../types/gen/SearchTargetResolveReq";
 import type { SearchTargetResolveRes } from "../../types/gen/SearchTargetResolveRes";
+import type { TlArcArchiveReq } from "../../types/gen/TlArcArchiveReq";
+import type { TlArcArchiveRes } from "../../types/gen/TlArcArchiveRes";
 import type { TlArcCreateReq } from "../../types/gen/TlArcCreateReq";
 import type { TlArcCreateRes } from "../../types/gen/TlArcCreateRes";
 import type { TlArcMemberAddReq } from "../../types/gen/TlArcMemberAddReq";
 import type { TlArcMemberAddRes } from "../../types/gen/TlArcMemberAddRes";
 import type { TlArcMemberRemoveReq } from "../../types/gen/TlArcMemberRemoveReq";
 import type { TlArcMemberRemoveRes } from "../../types/gen/TlArcMemberRemoveRes";
+import type { TlArcRestoreReq } from "../../types/gen/TlArcRestoreReq";
+import type { TlArcRestoreRes } from "../../types/gen/TlArcRestoreRes";
+import type { TlArcSaveReq } from "../../types/gen/TlArcSaveReq";
+import type { TlArcSaveRes } from "../../types/gen/TlArcSaveRes";
 import type { TlArcUpdateReq } from "../../types/gen/TlArcUpdateReq";
 import type { TlArcUpdateRes } from "../../types/gen/TlArcUpdateRes";
 import type { TlSceneArchiveReq } from "../../types/gen/TlSceneArchiveReq";
@@ -325,12 +331,8 @@ type IdeaUseSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type LibImageReadRes = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcArchiveReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcArchiveRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlArcRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlChapterScenesGetReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlChapterScenesGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlSceneCreateFromTextReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -809,6 +811,10 @@ export function tlArcMemberRemove(req: TlArcMemberRemoveReq): Promise<TlArcMembe
 
 export function tlArcRestore(req: TlArcRestoreReq): Promise<TlArcRestoreRes> {
   return invoke<TlArcRestoreRes>("tl_arc_restore", { req }).catch(throwAppError);
+}
+
+export function tlArcSave(req: TlArcSaveReq): Promise<TlArcSaveRes> {
+  return invoke<TlArcSaveRes>("tl_arc_save", { req }).catch(throwAppError);
 }
 
 export function tlArcUpdate(req: TlArcUpdateReq): Promise<TlArcUpdateRes> {

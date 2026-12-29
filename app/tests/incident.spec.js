@@ -399,3 +399,358 @@ test("renders the 16px logo tile in the incident window", async ({ page }) => {
   }));
   expect(forced.dots).toBe(forced.spines);
 });
+
+const PE14_THEMES = [
+  { name: "sys-light", theme: "sys", colorScheme: "light" },
+  { name: "sang", theme: "sang", colorScheme: "dark" },
+  { name: "giay_am", theme: "giay_am", colorScheme: "light" },
+  { name: "nga", theme: "nga", colorScheme: "light" },
+  { name: "dong_co", theme: "dong_co", colorScheme: "light" },
+  { name: "dark", theme: "dark", colorScheme: "light" },
+  { name: "sys-dark", theme: "sys", colorScheme: "dark" },
+];
+
+const PE14_TOKENS = {
+  "sys-light": {
+    textSoft: "#3a4a42",
+    warning: "#8f5409",
+    warningBg: "#fbf1dc",
+  },
+  sang: {
+    textSoft: "#3a4a42",
+    warning: "#8f5409",
+    warningBg: "#fbf1dc",
+  },
+  giay_am: {
+    textSoft: "#3d453a",
+    warning: "#8f5409",
+    warningBg: "#f8edd3",
+  },
+  nga: {
+    textSoft: "#3d4f43",
+    warning: "#8f5409",
+    warningBg: "#f8edd3",
+  },
+  dong_co: {
+    textSoft: "#3a4a41",
+    warning: "#8f5409",
+    warningBg: "#f8edd3",
+  },
+  dark: {
+    textSoft: "#cbd6ce",
+    warning: "#e8c27a",
+    warningBg: "#3a3020",
+  },
+  "sys-dark": {
+    textSoft: "#cbd6ce",
+    warning: "#e8c27a",
+    warningBg: "#3a3020",
+  },
+};
+
+async function measureColorPair(page, fgExpr, bgExpr) {
+  return page.evaluate(
+    ([fg, bg]) => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const resolve = (value) => {
+        const probe = document.createElement("span");
+        probe.style.color = value;
+        document.body.append(probe);
+        const computed = getComputedStyle(probe).color;
+        probe.remove();
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = computed;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+        return { computed, rgb: [r, g, b], a };
+      };
+      const lum = ([r, g, b]) => {
+        const [rl, gl, bl] = [r, g, b].map((v) => {
+          const c = v / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
+      };
+      const a = resolve(fg);
+      const b = resolve(bg);
+      const l1 = lum(a.rgb);
+      const l2 = lum(b.rgb);
+      return {
+        fg: a.computed,
+        bg: b.computed,
+        ratio: (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05),
+      };
+    },
+    [fgExpr, bgExpr],
+  );
+}
+
+async function resolveCssColor(page, value) {
+  return page.evaluate((input) => {
+    const probe = document.createElement("span");
+    probe.style.color = input;
+    document.body.append(probe);
+    const computed = getComputedStyle(probe).color;
+    probe.remove();
+    return computed;
+  }, value);
+}
+
+async function applyTheme(page, theme, colorScheme) {
+  await page.emulateMedia({ colorScheme, forcedColors: "none" });
+  await page.locator("html").evaluate((root, value) => {
+    root.dataset.chuDe = value;
+  }, theme);
+}
+
+test("P-E14 styles reloaded banner button and body text identically in Studio and Library", async ({
+  page,
+  context,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockIncident(page);
+  await page.goto("/");
+  await createChapter(page);
+  await page.evaluate(() => history.replaceState(null, "", "/"));
+  await setIncident(page, 1, "clean");
+  const studioBanner = banner(page, restored);
+  await expect(studioBanner).toBeVisible();
+
+  const readBanner = async (locator) =>
+    locator.evaluate((el) => {
+      const p = el.querySelector("p");
+      const strong = el.querySelector("p strong");
+      const details = el.querySelector("button.details");
+      const symbol = el.querySelector(".symbol");
+      const bannerStyle = getComputedStyle(el);
+      const pStyle = getComputedStyle(p);
+      const strongStyle = getComputedStyle(strong);
+      const detailsStyle = getComputedStyle(details);
+      const symbolStyle = getComputedStyle(symbol);
+      return {
+        bannerBg: bannerStyle.backgroundColor,
+        bannerBorderWidth: bannerStyle.borderTopWidth,
+        bannerBorderColor: bannerStyle.borderTopColor,
+        symbolBg: symbolStyle.backgroundColor,
+        symbolColor: symbolStyle.color,
+        pColor: pStyle.color,
+        strongColor: strongStyle.color,
+        detailsBorderWidth: detailsStyle.borderTopWidth,
+        detailsBorderStyle: detailsStyle.borderTopStyle,
+        detailsBorderColor: detailsStyle.borderTopColor,
+        detailsFontWeight: detailsStyle.fontWeight,
+        detailsPaddingInline: detailsStyle.paddingInlineStart,
+        detailsFontSize: detailsStyle.fontSize,
+      };
+    });
+
+  await applyTheme(page, "sang", "light");
+  const studio = await readBanner(studioBanner);
+  const expectedLine = await resolveCssColor(page, "var(--color-line)");
+  const expectedSoft = await resolveCssColor(page, "#3a4a42");
+  const expectedText = await resolveCssColor(page, "var(--color-text)");
+
+  expect(studio.detailsBorderWidth).toBe("1px");
+  expect(studio.detailsBorderStyle).toBe("solid");
+  expect(studio.detailsBorderColor).toBe(expectedLine);
+  expect(studio.detailsFontWeight).toBe("600");
+  expect(studio.pColor).toBe(expectedSoft);
+  expect(studio.strongColor).toBe(expectedText);
+
+  const libraryPage = await context.newPage();
+  await libraryPage.setViewportSize({ width: 1440, height: 900 });
+  await mockIncident(libraryPage);
+  await libraryPage.goto("/");
+  await expect(
+    libraryPage.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  await setIncident(libraryPage, 1, "clean");
+  const libraryBanner = banner(libraryPage, restored);
+  await expect(libraryBanner).toBeVisible();
+  await applyTheme(libraryPage, "sang", "light");
+  expect(await readBanner(libraryBanner)).toEqual(studio);
+  await libraryPage.close();
+
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  const forcedDetails = await studioBanner
+    .locator("button.details")
+    .evaluate((el) => ({
+      width: getComputedStyle(el).borderTopWidth,
+      style: getComputedStyle(el).borderTopStyle,
+    }));
+  expect(forcedDetails).toEqual({ width: "1px", style: "solid" });
+});
+
+test("P-E14 styles warning banner across all six themes and forced colors", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await mockIncident(page);
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  await setIncident(page, 0, "forced_close");
+  const warning = banner(page, forced);
+  await expect(warning).toBeVisible();
+
+  for (const { name, theme, colorScheme } of PE14_THEMES) {
+    await applyTheme(page, theme, colorScheme);
+    const expected = PE14_TOKENS[name];
+    const [expectedBg, expectedWarn, expectedSoft, expectedBorder] =
+      await Promise.all([
+        resolveCssColor(page, expected.warningBg),
+        resolveCssColor(page, expected.warning),
+        resolveCssColor(page, expected.textSoft),
+        resolveCssColor(
+          page,
+          `color-mix(in srgb, ${expected.warning} 30%, transparent)`,
+        ),
+      ]);
+    const actual = await warning.evaluate((el) => {
+      const symbol = el.querySelector(".symbol");
+      const p = el.querySelector("p");
+      const strong = el.querySelector("p strong");
+      return {
+        bg: getComputedStyle(el).backgroundColor,
+        borderColor: getComputedStyle(el).borderTopColor,
+        symbolBg: getComputedStyle(symbol).backgroundColor,
+        symbolColor: getComputedStyle(symbol).color,
+        pColor: getComputedStyle(p).color,
+        strongColor: getComputedStyle(strong).color,
+      };
+    });
+    expect(actual.bg, `${name} warning bg`).toBe(expectedBg);
+    expect(actual.borderColor, `${name} warning border`).toBe(expectedBorder);
+    expect(actual.symbolBg, `${name} warning symbol bg`).toBe(expectedWarn);
+    expect(actual.pColor, `${name} warning body text`).toBe(expectedSoft);
+
+    const symbolContrast = await measureColorPair(
+      page,
+      actual.symbolColor,
+      actual.symbolBg,
+    );
+    expect(
+      symbolContrast.ratio,
+      `${name} symbol contrast`,
+    ).toBeGreaterThanOrEqual(4.5);
+    const bodyContrast = await measureColorPair(page, actual.pColor, actual.bg);
+    expect(bodyContrast.ratio, `${name} body contrast`).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    const strongContrast = await measureColorPair(
+      page,
+      actual.strongColor,
+      actual.bg,
+    );
+    expect(
+      strongContrast.ratio,
+      `${name} title contrast`,
+    ).toBeGreaterThanOrEqual(4.5);
+  }
+
+  await page.emulateMedia({ forcedColors: "active", colorScheme: "light" });
+  const forcedBorders = await warning.evaluate((el) => {
+    const symbol = el.querySelector(".symbol");
+    return {
+      bannerWidth: getComputedStyle(el).borderTopWidth,
+      bannerStyle: getComputedStyle(el).borderTopStyle,
+      symbolWidth: getComputedStyle(symbol).borderTopWidth,
+      symbolStyle: getComputedStyle(symbol).borderTopStyle,
+    };
+  });
+  expect(forcedBorders).toEqual({
+    bannerWidth: "1px",
+    bannerStyle: "solid",
+    symbolWidth: "1px",
+    symbolStyle: "solid",
+  });
+});
+
+for (const [kind, query, secondaryLabel, hasLogs] of [
+  ["crash", "/?incident=crash&count=2", "Mở lại một lần nữa", true],
+  ["unresponsive", "/?incident=unresponsive", "Mở lại giao diện", false],
+]) {
+  test(`P-E14 styles IncidentWindow (${kind}) and wraps cleanly at 360×240`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await captureIncidentActions(page);
+    await page.goto(query);
+    await applyTheme(page, "sang", "light");
+    const secondary = page.getByRole("button", { name: secondaryLabel });
+    await expect(secondary).toBeVisible();
+
+    const expectedLine = await resolveCssColor(page, "var(--color-line)");
+    const expectedSoft = await resolveCssColor(page, "#3a4a42");
+    const expectedText = await resolveCssColor(page, "var(--color-text)");
+    const expectedMuted = await resolveCssColor(
+      page,
+      "var(--color-text-muted)",
+    );
+
+    const measured = await page.evaluate((label) => {
+      const buttons = Array.from(document.querySelectorAll("footer button"));
+      const sec = buttons.find((node) => node.textContent.trim() === label);
+      const logs = document.querySelector("footer .logs");
+      const body = document.querySelector("#incident-body");
+      const title = document.querySelector("#incident-title");
+      const detail = document.querySelector("#incident-detail");
+      const secStyle = getComputedStyle(sec);
+      const logsStyle = logs ? getComputedStyle(logs) : null;
+      return {
+        secBorderWidth: secStyle.borderTopWidth,
+        secBorderStyle: secStyle.borderTopStyle,
+        secBorderColor: secStyle.borderTopColor,
+        secFontWeight: secStyle.fontWeight,
+        secFontSize: secStyle.fontSize,
+        secPaddingInline: secStyle.paddingInlineStart,
+        logsFontWeight: logsStyle?.fontWeight ?? null,
+        logsDecoration: logsStyle?.textDecorationLine ?? null,
+        bodyColor: getComputedStyle(body).color,
+        titleColor: getComputedStyle(title).color,
+        detailColor: getComputedStyle(detail).color,
+      };
+    }, secondaryLabel);
+
+    expect(measured.secBorderWidth).toBe("1px");
+    expect(measured.secBorderStyle).toBe("solid");
+    expect(measured.secBorderColor).toBe(expectedLine);
+    expect(measured.secFontWeight).toBe("600");
+    expect(measured.secFontSize).toBe("12.5px");
+    expect(measured.bodyColor).toBe(expectedSoft);
+    expect(measured.titleColor).toBe(expectedText);
+    expect(measured.detailColor).toBe(expectedMuted);
+    if (hasLogs) {
+      expect(measured.logsFontWeight).toBe("600");
+      expect(measured.logsDecoration).toContain("underline");
+    }
+
+    await page.setViewportSize({ width: 360, height: 240 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(360);
+    for (const button of await page.locator("footer button").all()) {
+      const box = await button.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(360);
+    }
+
+    // Trang cao hơn 240 px: đi bằng Tab như tác giả, nút nhận tiêu điểm phải cuộn hẳn vào khung nhìn.
+    await page.evaluate(() => {
+      document.activeElement?.blur();
+      globalThis.scrollTo(0, 0);
+    });
+    await page.locator(".frame .close").focus();
+    for (const button of await page.locator("footer button").all()) {
+      await page.keyboard.press("Tab");
+      await expect(button).toBeFocused();
+      const box = await button.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(240);
+    }
+  });
+}

@@ -9,7 +9,9 @@ const btn = (p, name) => p.getByRole("button", { name, exact: true });
 const dialog = (p) => p.getByRole("dialog");
 const independent = (p) => p.getByRole("radio", { name: "Độc lập" });
 const field = (p) => dialog(p).getByRole("textbox");
-const row = (p) => p.locator("[data-timeline][aria-current]");
+// Tạo xong hay bấm một dòng thì mở màn Timeline (phiếu P-E19).
+const opened = (p, name) => p.getByRole("heading", { name, level: 1 });
+const place = (p) => p.locator("[data-timeline-place]");
 async function open(p, patch = {}, faults = [], query = "") {
   await p.addInitScript(
     (f) => {
@@ -20,7 +22,9 @@ async function open(p, patch = {}, faults = [], query = "") {
   await p.goto("/" + query + "#/p/timelines");
   await expect(btn(p, "+ Timeline")).toBeVisible();
 }
-test("retry after commit, reload and open in place", async ({ page: p }) => {
+test("retry after commit, reload and open the new timeline", async ({
+  page: p,
+}) => {
   await open(p, {}, [
     {
       command: create,
@@ -54,17 +58,18 @@ test("retry after commit, reload and open in place", async ({ page: p }) => {
   );
   await expect(field(p)).toHaveValue("Sông");
   await btn(p, "Tạo").click();
-  await expect(row(p)).toContainText("Sông");
+  await expect(opened(p, "Sông")).toBeVisible();
   const req = await calls(p, create);
   expect(req).toHaveLength(2);
   expect(req[0]).toEqual(req[1]);
   await expect(p.locator("[data-toast]")).not.toContainText("Hoàn tác");
+  await p.goto("/#/p/timelines");
   await p.reload();
   const river = p.locator("[data-timeline]").filter({ hasText: "Sông" });
   await expect(river).toHaveCount(1);
   await river.click();
-  await expect(row(p)).toContainText("Sông");
-  await expect(p).toHaveURL(/p\/timelines$/);
+  await expect(opened(p, "Sông")).toBeVisible();
+  await expect(p).toHaveURL(/p\/timeline\?timeline=[0-9a-f-]+$/);
 });
 test("library off still permits a story; story off keeps name", async ({
   page: p,
@@ -82,7 +87,11 @@ test("library off still permits a story; story off keeps name", async ({
   );
   await expect(field(p)).toHaveValue("Gió");
   await btn(p, "Tạo").click();
-  await expect(row(p)).toContainText("Gió");
+  await expect(place(p)).toContainText("Soạn thảo ›");
+  await p.goBack();
+  await expect(
+    p.locator("[data-timeline]").getByText("Gió", { exact: true }),
+  ).toHaveCount(1);
 });
 test("a concurrent story creation selects the original", async ({
   page: p,
@@ -93,7 +102,7 @@ test("a concurrent story creation selects the original", async ({
   await p.getByRole("option", { name: "Mùa gió chướng" }).click();
   await field(p).fill("Khác");
   await btn(p, "Tạo").click();
-  await expect(row(p)).toContainText("Mùa gió chướng");
+  await expect(place(p)).toHaveText("Soạn thảo › Mùa gió chướng");
   await expect(p.locator("[data-toast]")).toContainText("Đã có Timeline");
 });
 test("read only", async ({ page: p }) => {
@@ -160,4 +169,39 @@ test("the Library tab retries failed reads in place", async ({ page: p }) => {
     "Mùa gió chướng",
   ]);
   expect(await calls(p, list)).toHaveLength(2);
+});
+
+// Lỗi còn lại của P-E01 (phiếu P-E19): tạo xong mà đọc lại lỗi thì không mời Tạo lần nữa, không tự mở Timeline mới.
+test("a failed reread after creating closes the dialog and offers a retry", async ({
+  page: p,
+}) => {
+  await open(p, {}, [{ command: list, callNumber: 2, code: "db.busy" }]);
+  await btn(p, "+ Timeline").click();
+  await independent(p).click();
+  await field(p).fill("Sông");
+  await btn(p, "Tạo").click();
+  await expect(p.getByRole("alert")).toBeVisible();
+  await expect(dialog(p)).toHaveCount(0);
+  await expect(btn(p, "Tạo")).toHaveCount(0);
+  await expect(p).toHaveURL(/p\/timelines$/);
+  await btn(p, "Thử lại").click();
+  await expect(
+    p.locator("[data-timeline]").filter({ hasText: "Sông" }),
+  ).toHaveCount(1);
+  expect(await calls(p, create)).toHaveLength(1);
+});
+test("standalone timelines come before the ones of a story", async ({
+  page: p,
+}) => {
+  await open(p);
+  await btn(p, "+ Timeline").click();
+  await independent(p).click();
+  await field(p).fill("Vùng nước");
+  await btn(p, "Tạo").click();
+  await expect(opened(p, "Vùng nước")).toBeVisible();
+  await p.goBack();
+  await expect(p.locator("[data-timeline] b")).toHaveText([
+    "Vùng nước",
+    "Mùa gió chướng",
+  ]);
 });

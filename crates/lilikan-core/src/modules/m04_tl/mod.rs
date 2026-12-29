@@ -24,8 +24,8 @@ mod timeline;
 mod view;
 
 pub use arc::{
-    Arc, ArcTarget, VolumeArc, add_arc_member, archive_arc, create_arc, list_volume_arcs,
-    remove_arc_member, restore_arc, update_arc,
+    Arc, ArcChange, ArcSaved, ArcTarget, VolumeArc, add_arc_member, archive_arc, create_arc,
+    list_volume_arcs, remove_arc_member, restore_arc, save_arc, update_arc,
 };
 pub use chapter_scenes::{
     ChapterScene, ChapterScenePart, ChapterScenes, PartPlace, create_scene_from_text,
