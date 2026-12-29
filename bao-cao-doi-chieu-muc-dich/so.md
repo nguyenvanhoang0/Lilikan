@@ -90,16 +90,22 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-80 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Đảo Chương làm đổi ai biết, ai nói dối mà không báo ở đâu; chưa có phiếu | TL nhận: P-G12 |
 | MD-81 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Người chưa có hồ sơ thì phải bỏ dở hộp để đi tạo; như MD-51 nhưng ở Mệnh đề | TL nhận: P-F34 |
 | MD-82 | 🟡 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Không ghi được nhân vật quên, hay thôi tin mà chưa tin điều khác | TL nhận: Kế hoạch đợt 5 và 6 |
-| MD-83 | 🔴 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hồ sơ và khung bên hiện giá trị nền dưới tên «Tình trạng tại mốc»; giá trị ghi theo Chương không tới đó, chưa phiếu nào nhận | mở |
-| MD-84 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hai vết thương cùng lúc: ghi «sốt» thì «gãy tay» biến mất; ghi hai khoảng thì báo «Cần đối chiếu» | mở |
-| MD-85 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chương hồi tưởng đọc trạng thái hiện tại, không có dấu báo; sửa riêng Chương đó thì các Chương sau đổi theo | mở |
-| MD-86 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Mốc chỉ chọn được là Chương có chữ: không ghi được giữa Chương, trước truyện, hay khi chưa có Chương | mở |
-| MD-87 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Giao món đồ phải kết thúc lần giữ cũ rồi mới thêm người mới; ba nơi cùng nói ai giữ mà không nối nhau | mở |
-| MD-88 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Dời Chương giao đồ thì món đồ không còn ai giữ ở các Chương sau, Cần xử lý không có việc nào | mở |
-| MD-89 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Trường đã có giá trị nền mà ghi thêm từ Chương 12 thì Chương 1–11 thành ô trống, phải nhập lại | mở |
-| MD-90 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Viết xong Chương không có chỗ ghi «ai vừa đổi gì»; bước 3 của A7 chưa phiếu nào nhận | mở |
-| MD-91 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Bản ghi theo Chương không có nguồn, và khung Tại mốc không mở được Chương | mở |
-| MD-92 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Không có trường gợi ý «Ngày sinh», «Tuổi»; đợt 6 tính tuổi sẽ không biết đọc ở đâu | mở |
+| MD-83 | 🔴 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hồ sơ và khung bên hiện giá trị nền dưới tên «Tình trạng tại mốc»; giá trị ghi theo Chương không tới đó, chưa phiếu nào nhận | TL nhận: P-F36 |
+| MD-84 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hai vết thương cùng lúc: ghi «sốt» thì «gãy tay» biến mất; ghi hai khoảng thì báo «Cần đối chiếu» | TL nhận: P-G14, màn ở P-E43, P-E44 |
+| MD-85 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Chương hồi tưởng đọc trạng thái hiện tại, không có dấu báo; sửa riêng Chương đó thì các Chương sau đổi theo | TL nhận: P-G14, P-E43, P-E44 (phần 1) |
+| MD-86 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Mốc chỉ chọn được là Chương có chữ: không ghi được giữa Chương, trước truyện, hay khi chưa có Chương | TL nhận: P-E44, P-K20 |
+| MD-87 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Giao món đồ phải kết thúc lần giữ cũ rồi mới thêm người mới; ba nơi cùng nói ai giữ mà không nối nhau | TL nhận: P-G13, P-F37 |
+| MD-88 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Dời Chương giao đồ thì món đồ không còn ai giữ ở các Chương sau, Cần xử lý không có việc nào | TL nhận: P-G13, P-F37 |
+| MD-89 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Trường đã có giá trị nền mà ghi thêm từ Chương 12 thì Chương 1–11 thành ô trống, phải nhập lại | TL nhận: P-G14, P-E43, P-E44 |
+| MD-90 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Viết xong Chương không có chỗ ghi «ai vừa đổi gì»; bước 3 của A7 chưa phiếu nào nhận | TL nhận: Kế hoạch đợt 5 và 6 |
+| MD-91 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Bản ghi theo Chương không có nguồn, và khung Tại mốc không mở được Chương | TL nhận: P-E44, P-K20 |
+| MD-92 | 🟡 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Không có trường gợi ý «Ngày sinh», «Tuổi»; đợt 6 tính tuổi sẽ không biết đọc ở đâu | TL nhận: P-K18 |
+| MD-93 | 🟠 | Tìm lại một chi tiết | Tìm bản văn chỉ khớp cụm liền nhau: «mắt Hạnh» không ra «Đôi mắt nâu của Hạnh»; P-G02, P-K19 chỉ sửa Ý tưởng, Wiki | mở |
+| MD-94 | 🟠 | Tìm lại một chi tiết | Tìm theo tên Chương không bao giờ ra: chỉ mục đọc tên Doc, mà tên Chương nằm chỗ khác | mở |
+| MD-95 | 🟠 | Tìm lại một chi tiết | «Hòa» và «Hoà» bị coi là hai chữ: kết quả thiếu mà số đếm vẫn ghi như đủ | mở |
+| MD-96 | 🟠 | Tìm lại một chi tiết | Mở Tìm kiếm từ Thư viện: app lấy Truyện đầu kệ, gọi là «Truyện đang mở», không cho chọn Truyện khác | mở |
+| MD-97 | 🟠 | Tìm lại một chi tiết | Xem nhanh xếp các đoạn khớp cách xa nhau thành ba đoạn liền nhau, không cho đọc đoạn thật ở trước và sau | mở |
+| MD-98 | 🟡 | Tìm lại một chi tiết | Không có kết quả thì không nói là chưa tìm trong Ý tưởng, Wiki | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -133,3 +139,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0415 | Dời một Chương lên trước lúc nhân vật nhận món đồ dùng trong đó thì có báo không (P-M69 nay không báo) | Có, một việc gộp, chỉ xét hồ sơ có tên đã xác nhận trong Chương đó | chưa |
 | 30/12 0415 | Chương hồi tưởng đọc trạng thái theo lúc xảy ra hay theo số Chương | Có giờ thì theo lúc xảy ra; chưa có thì theo số Chương, có dấu báo và ghi được «Chỉ trong Chương này» | chưa |
 | 30/12 0415 | Sức khỏe và Đồ mang theo có giữ nhiều điều cùng lúc không | Có, bật sẵn ở hai trường này | chưa |
+| 30/12 0515 | Tên không có dấu như Lan, An, Mai: có cho tìm đúng chữ đó không (nay «Lan» khớp cả lần, lân, lăn) | Có, một nút «Chỉ đúng «Lan»» và lựa chọn phân biệt hoa thường; mặc định như nay | chưa |
+| 30/12 0515 | Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không | Có, cụm liền nhau vẫn đứng trước; nháy kép thì đúng nguyên cụm | chưa |
