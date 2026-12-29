@@ -115,14 +115,14 @@ Lịch đăng; đổi tên, đổi mặc định, xóa nơi đăng; nhãn Chươ
 
 ## Bàn giao
 
-**Đã đọc 6/6 mục bước + 15/15 mục phiếu**. Các bước trước đã đọc 12/12 mục bắt đầu, 5/5 tiếp tục, Rust và TypeScript mỗi phần 1/1. Đọc thêm A26 mục 1 và README thiết kế để so bố cục, mẫu nợ hình, latest.rs và relocation.rs để giữ quy tắc bản lưu, bộ thử N2 để đếm SQL và rename.spec.js để kiểm hàng Chương.
+**Đã đọc 6/6 mục bước + 15/15 mục phiếu**.  Đọc thêm A26 mục 1 và README thiết kế để so bố cục, mẫu nợ hình, latest.rs và relocation.rs để giữ quy tắc bản lưu, bộ thử N2 để đếm SQL và rename.spec.js để kiểm hàng Chương.
 
 **Đã xong** Truyện mở Tiến độ theo lib.pub, đọc trong một giao dịch. Chỉ ghi và xác nhận ở đích mặc định. Bản đang đăng ở đó không thể xác nhận lại. Vẫn thu hồi được mốc cũ. Không gắn bản khác ngôn ngữ.
 
 1. Hộp đang lưu giữ tên và ID. Chưa rõ kết quả thì khóa tên. Chỉ đọc lại khi việc ghi đã thành công mà tải lỗi.
 2. Chưa rõ A thì giữ ID A, nêu B chưa gửi, chặn đổi Truyện và kho. Đối chiếu đúng mốc hoặc lần đăng sau xung đột. Đọc lại có hạn chờ. Ghi lỗi thì đóng lần đầu ở lại, lần hai cho đóng.
 
-**Nối `main` sau #1072 (Quyết định TL 28/12 22:45 UTC)** Bỏ cách tính liên kết riêng ở `StoryPage.svelte` và `App.svelte`, dùng `storyLinks` của P-E10; `registry.ts` giữ một trường `feature`. Cần xử lý `order` 30, Tiến độ 40. Ba ca `TL ·` trong `story-progress.spec.js`: thứ tự liên kết, `lib.pub` tắt, đọc công cụ lỗi. Cả ba đỏ khi trả `order` về 30 hoặc bỏ điều kiện lọc ở `App.svelte`. Sửa thêm một dòng ở `App.svelte`: tải lại tại trang Truyện từng đọc công cụ trước khi kho mở, kho chưa có nơi lưu thì mất liên kết Tiến độ; ca «tải lại ở trang Truyện» đỏ trên mã cũ.
+**Nối `main` sau #1072 (Quyết định TL 28/12)** Dùng `storyLinks` của P-E10, bỏ cách tính liên kết riêng. Cần xử lý `order` 30, Tiến độ 40. `App.svelte` chỉ đọc công cụ khi kho đã mở: trước đó tải lại ở trang Truyện, kho chưa có nơi lưu thì mất liên kết Tiến độ. Bốn ca `TL ·` về liên kết đều đã thấy đỏ.
 
 **Kiểm** Trong app, `pnpm exec playwright test tests/story-progress.spec.js -g 'R1 ·|R2 ·'` trên mã cũ mất hộp khi Escape và ×, hai ca giữ đọc quá 18 giây chưa đóng. Sau sửa, 54/54 ca hai màn đạt qua các lượt. Rust fmt, Clippy, cargo test, SQLite, hợp đồng, tools/check_*.py, pnpm check, lint, format:check, build và Node đạt qua các lượt. Debug 5 và 3.000 Chương cùng 84 SELECT, 24 ms và 5,49 s.
 
