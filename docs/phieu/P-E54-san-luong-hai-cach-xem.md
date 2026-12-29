@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 07:20 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 8.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E34](P-E34-noi-san-luong.md), [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md); **Mở khóa** —
@@ -31,6 +31,7 @@ Tác giả mở Sản lượng tuần này: 5.200 tiếng, 210 phút. Bấm «Tr
 - Số lấy từ `jour_output_get` với `include_wiki`; giao diện không tự cộng.
 - Dòng «Trong đó … ở hồ sơ Wiki» chỉ hiện ở cách thứ hai; bằng 0 thì ghi «Chưa viết ở hồ sơ Wiki trong kỳ này».
 - Số phiên giống nhau ở hai cách, có một câu ở phần giải thích: «Số phiên chỉ tính phiên viết Truyện.»
+- Bấm một ngày chỉ viết ở hồ sơ: mục Phiên hiện «Ngày này chỉ viết ở hồ sơ Wiki, không có phiên viết Truyện.», không để trống.
 - Phạm vi Quyển, Bản thảo độc lập: ẩn nút đoạn, vì hồ sơ không thuộc hai phạm vi đó. Đổi lại phạm vi Truyện thì về lựa chọn trước.
 - Nhớ lựa chọn trong lần mở app. Wiki tắt mà vẫn có số cũ thì vẫn xem được.
 - Ở phạm vi một Truyện, phần giải thích có câu «Hồ sơ Dùng chung chỉ tính ở Cả Thư viện».
@@ -48,6 +49,7 @@ Tác giả mở Sản lượng tuần này: 5.200 tiếng, 210 phút. Bấm «Tr
 
 ## Nghiệm thu
 
+- [ ] Ngày có 300 tiếng ở hồ sơ và không có phiên: bấm cột, thấy câu trên.
 - [ ] Đi hết Mục tiêu bằng chuột và bằng bàn phím.
 - [ ] Đổi cách xem nhanh khi lệnh trước chưa về: chỉ kết quả của lần cuối hiện.
 - [ ] «Chưa đo», «Đo một phần» giữ nguyên nghĩa ở cả hai cách.

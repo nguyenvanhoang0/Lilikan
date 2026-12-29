@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-24 21:53 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) (gán phím); màn Wiki khi nối lệnh (tiền tố `@`, `#`).
-- **Bản sửa của** Không có. Phiếu nối của [P-B83](P-B83-bang-lenh-va-mo-nhanh.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #819, chủ dự án đồng ý 08:26: danh sách lệnh khớp thanh định dạng và menu của Soạn thảo, bản thảo trong từng Quyển, Viết tiếp khi điểm là bản thảo, chặn In kể cả khi có hộp mở. Sửa 28/12 (TL) theo báo cáo định kì 28/12 06:30, chủ dự án đồng ý 28/12 08:38: hai lệnh đổi tên, kiểu của dòng Viết tiếp, phím trong Cài đặt. Sửa 28/12 (TL) theo mô phỏng #983, chủ dự án đồng ý 28/12 14:00: mã ASCII cho ký hiệu, Chương không số, hai lý do mờ.
+- **Bản sửa của** Không có. Phiếu nối của [P-B83](P-B83-bang-lenh-va-mo-nhanh.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #819, chủ dự án đồng ý 08:26: danh sách lệnh khớp thanh định dạng và menu của Soạn thảo, bản thảo trong từng Quyển, Viết tiếp khi điểm là bản thảo, chặn In kể cả khi có hộp mở. Sửa 28/12 (TL) theo báo cáo định kì 28/12 06:30, chủ dự án đồng ý 28/12 08:38: hai lệnh đổi tên, kiểu của dòng Viết tiếp, phím trong Cài đặt. Sửa 28/12 (TL) theo mô phỏng #983, chủ dự án đồng ý 28/12 14:00: mã ASCII cho ký hiệu, Chương không số, hai lý do mờ. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #983 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) (tab, khung, mở Doc); [P-B83](P-B83-bang-lenh-va-mo-nhanh.md) đã gộp #718; **Mở khóa** —
@@ -46,7 +46,7 @@ TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 - **Cùng đích, cùng điều kiện với nút.** Lệnh gọi đúng hàm mà nút hay phím đang gọi, kể cả hộp hỏi và cổng kết phiên. Lệnh ghi mờ khi khung có focus không giữ quyền sửa hoặc kho chỉ đọc; lý do ghi đúng từng trường hợp («Khung chỉ xem», «Kho chỉ đọc»; cả hai cùng đúng thì ghi «Kho chỉ đọc»). `PaletteCommand` thêm `writeScope?: "pane" | "vault"`, mặc định `pane`; `document.rename` là `vault`. Tìm và thay là lệnh ghi. Hai lệnh đổi tên không theo khung có focus: `document.rename` đổi tên bản chính nên chỉ xét kho chỉ đọc, chạy được cả khi focus ở khung chỉ xem; `tab.rename` không ghi vào kho nên đổi thành `writes: false`, luôn chạy. Khung Chính là bản thảo thì **không hiện** Xuất Markdown.
 - **Mở nhanh** lấy Chương và bản thảo của Truyện chứa bản chính (`lib_chapter_list`; `lib_draft_list` mọi trang, gọi cho phần ngoài Quyển **và** từng Quyển của `lib_story_get`, vì lệnh chỉ trả đúng một chỗ chứa). Chương chưa có Doc thì bỏ; Chương không số, bài không tên ghi nhãn như Thư viện (`ChapterItem.chapter_no` thành `number | null`; tìm theo số bỏ qua Chương không số); bản chính là bản thảo cấp Thư viện thì lấy bản thảo của Thư viện. Đọc lại mỗi lần mở khung, không giữ bản cũ. Đang đọc thì hiện `loading`, gõ trước vẫn giữ chữ.
 - **«Viết tiếp»** từ `ed_resume_get` cấp không gian; lấy cả điểm lưu lẫn điểm lùi về khung Chính; không có điểm thì không có dòng này. Điểm có thể là bản thảo hoặc thuộc Truyện khác: thiếu nhãn thì hỏi `lib_doc_place_get`; lệnh này không trả số Chương nên Chương ở Truyện khác chỉ ghi tên. Dòng ghi «Viết tiếp · <nhãn Doc>», bỏ số bản và số đoạn vì lệnh chưa trả. `ResumeItem` ở `palette.ts` đổi thành `{ kind: "resume"; target: ChapterItem | DocItem }`, dòng phụ chỉ ghi «máy này»; bản mẫu đổi theo, không điền số giả; câu `command_palette.done.resume` và ca `command-palette.spec.js` dòng 63, 68 cũng bỏ số bản, số đoạn.
-- **Gần đây:** Doc và lệnh đã mở trong lần mở app này, mới nhất trước, tối đa 8.
+- **Gần đây:** Doc lấy từ `recent` của `ed_resume_get`, còn nguyên sau khi mở lại app; lệnh chỉ nhớ trong lần mở app này. Trộn theo lần dùng, mới nhất trước, tối đa 8; vừa mở app thì chỉ có Doc.
 - **Mở Doc** theo Hợp đồng của P-B95: Doc đang mở thì tới khung đó, chưa mở thì vào khung Chính.
 - **Tiền tố `@`, `#`** chưa có màn đích: không ghi ở dòng gợi ý (prop tùy chọn, bản mẫu vẫn ghi); gõ thì hiện câu không có kết quả.
 - **Hai phím** chỉ chạy trong Soạn thảo, không mở khung khi hộp khác đang mở hay đang ghép chữ. Ctrl+P trong Soạn thảo **luôn** bị chặn hành vi mặc định, kể cả lúc không mở khung, để WebView2 không bật hộp In.
@@ -66,6 +66,7 @@ TL thêm mục đọc của khung Soạn thảo khi P-B95 gộp.
 
 ## Nghiệm thu
 
+- [ ] Đóng app, mở lại, Mở nhanh với ô trống: thấy tài liệu đã mở lần trước.
 - [ ] Ca ở Mục tiêu; Chương 12 có đúng một lượt lưu trước khi mở Chương 11.
 - [ ] Lưu lỗi khi mở Doc khác từ khung: ở lại, chữ còn nguyên, lỗi hiện như bấm từ Thư viện.
 - [ ] Ca duyệt bảng nối: mọi mã hiện trong app thật đều có hàm; mọi mã không có hàm đều vắng.

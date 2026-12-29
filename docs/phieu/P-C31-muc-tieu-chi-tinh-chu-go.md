@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 07:20 (UTC+07:00)
 - **Ảnh hưởng đến** Mục tiêu viết ở Hành trình viết ([P-B49](P-B49-noi-hanh-trinh-viet.md)).
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: từ nay chỉ tính chữ gõ, ngày cũ giữ nguyên. Lỗi sẵn có tìm ra ở mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048): gõ 4, dán 10 thì mục tiêu ghi 14.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 07:07: từ nay chỉ tính chữ gõ, ngày cũ giữ nguyên. Lỗi sẵn có tìm ra ở mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048): gõ 4, dán 10 thì mục tiêu ghi 14. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 6.
 
 - **Làn** C · **Bước** Đợt 3 (7D) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Schema · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-C17](P-C17-tong-phien-da-chot-va-do-phu.md), [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md) đã gộp); **Mở khóa** —
@@ -25,7 +25,7 @@ Mục tiêu 1.000 tiếng mỗi ngày. Hôm nay tác giả gõ 400 tiếng rồi
 ## Bất biến
 
 1. **Tiếng của mục tiêu là tiếng gõ thêm** (`txn_kind = 'typing'`), cùng nghĩa với mục Sản lượng ([P-M95](P-M95-so-tieng-theo-ngay.md)). Dán, nhập, hoàn tác không tính.
-2. **Ngày cũ không đổi số.** Ngày đã có số trước khi nâng cấp, kể cả ngày đang dở lúc nâng cấp, đọc theo cách cũ trọn ngày.
+2. **Ngày cũ không đổi số.** Ngày đã có số trước khi nâng cấp, kể cả ngày đang dở lúc nâng cấp, đọc theo cách cũ trọn ngày. Xét **theo từng phạm vi**, vì tổng ngày lưu riêng: ở ngày nâng cấp, Truyện chưa có hàng thì theo cách mới, còn cả Thư viện vẫn theo cách cũ.
 3. **`words_added` giữ nguyên nghĩa** và vẫn được ghi: cột mới thêm bên cạnh, không thay.
 4. **Phút và số phiên của mục tiêu không đổi.**
 5. **Gửi lại lô cũ không cộng hai lần,** như nay.
@@ -41,8 +41,9 @@ Mục tiêu 1.000 tiếng mỗi ngày. Hôm nay tác giả gõ 400 tiếng rồi
 | 5 | Gửi lại cùng lô | không đổi |
 | 6 | Dọn quãng cũ tạo hàng cho ngày chưa có tổng, rồi viết trong chính ngày đó | tiếng gõ đúng |
 | 7 | Mục tiêu theo tuần gồm ngày cũ và ngày mới | cộng từng ngày theo cách của ngày đó |
-| 8 | Mục tiêu theo Truyện, cả Thư viện, Bản thảo độc lập | cả ba theo cách mới |
+| 8 | Mục tiêu theo Truyện; theo cả Thư viện, gồm chữ ở bản thảo độc lập | cả hai theo cách mới |
 | 9 | Nhật ký phục hồi từ bản sao lưu cũ | như ca 2 |
+| 10 | Ngày nâng cấp: Thư viện đã có 500 tiếng, Truyện B viết lần đầu sau khi nâng cấp, gõ 100, dán 50 | Truyện B 100; cả Thư viện 650 |
 
 ## Phạm vi sửa
 

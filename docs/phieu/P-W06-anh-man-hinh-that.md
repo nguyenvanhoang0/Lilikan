@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 3, 4, 13.
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 3, 4, 13. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 10.
 
 - **Làn** W · **Bước** Web đợt 1 (1a) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-W07](P-W07-trang-chu.md), [P-W09](P-W09-trang-tinh-nang-va-hoi-dap.md)
@@ -30,6 +30,7 @@ Chạy một lệnh là có bộ ảnh app mới nhất, cùng một truyện m�
 
 - Tập lệnh Playwright chạy app ở chế độ phát triển với «Mùa gió chướng», chụp 1.440 × 900, độ nét gấp đôi, xuất WebP; thêm một cỡ cho điện thoại. Cố định đồng hồ như `app/tests/live-journey.spec.js`.
 - Bộ mẫu chỉ có hai Chương, 24 tiếng: dùng bốn Chương ở `docs/web/tai-nguyen/truyen-mau.md`, cho tập lệnh gõ vào qua giao diện trước khi chụp.
+- **Số Chương phải là 11 đến 14** như truyện mẫu. App tự đánh số, nên tập lệnh dựng một Truyện mới «Mùa gió chướng»: Quyển 1 có mười Chương tên đặt sẵn, rồi Quyển 2 «Gió chướng» có bốn Chương trên. Không thêm vào Truyện có sẵn của bộ mẫu. Mười Chương đầu gần như trống thì không chụp phần đó ở trang Truyện.
 - Phông giao diện của app là Segoe UI: chụp trên Windows; chụp trên Linux thì ghi rõ phông thay thế ở `danh-sach.md`.
 - Màn: Thư viện, trang Truyện, Soạn thảo, Tìm kiếm, Ý tưởng, Hành trình viết, Cài đặt chủ đề, Sao lưu (Cài đặt › Dữ liệu). Wiki, Timeline chưa chạy trên kho thật nên chưa chụp; xong [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md), [P-E19](P-E19-timeline-va-arc-that.md) thì chạy lại tập lệnh. **Chỉ màn đã chạy trên kho thật**; màn chỉ có dữ liệu mẫu thì không chụp.
 - `danh-sach.md`: tệp, màn, chủ đề, commit của app, mô tả bằng lời cho người không xem được ảnh.

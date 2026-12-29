@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
 - **Ảnh hưởng đến** màn Ý tưởng, Duyệt nhanh, trang hồ sơ Wiki (đợt 5).
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021), vòng 2 [#1034](https://github.com/nguyenvanhoang0/Lilikan/pull/1034); PR #937 đang sửa `wiki_reader.rs`, ai gộp sau lấy `main`; việc báo cho neo khi sửa ý tách ra [P-A80](P-A80-luu-y-tuong-bao-cho-neo.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, WIKI-05 ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)); 09 M2 §2 đã chốt cách giữ nguồn (TL 21/12) và để migration cho phiếu này.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021), vòng 2 [#1034](https://github.com/nguyenvanhoang0/Lilikan/pull/1034); PR #937 đang sửa `wiki_reader.rs`, ai gộp sau lấy `main`; việc báo cho neo khi sửa ý tách ra [P-A80](P-A80-luu-y-tuong-bao-cho-neo.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, WIKI-05 ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)); 09 M2 §2 đã chốt cách giữ nguồn (TL 21/12) và để migration cho phiếu này. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 7.
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10), Schema · **Mô phỏng** #1034 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A80](P-A80-luu-y-tuong-bao-cho-neo.md) #1061, [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** codec, lệnh và màn «Đưa vào Wiki» (dự kiến)
@@ -69,7 +69,7 @@
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/workspace/m02_wiki/` (một migration mới), `crates/lilikan-core/src/modules/m02_wiki/` và bộ thử; hợp đồng `wiki.v1`: `contracts/wiki.rs`, `contracts/fixture.rs`, `docs/phat-trien/hop-dong/doc/wiki.v1.toml`, schema và bản giả, chỉ thêm một phương thức (phiếu cho phép), kèm phương thức đó ở các bản `WikiProvider` dựng trong bộ thử M3, M6, M7, M10. Ca 1 và 10 cần cả M1 lẫn M2: đặt ở một tệp mới trong `crates/lilikan-core/tests/`, vì `check_boundaries.py` không cho bộ thử của M2 gọi M1. Không sửa `m01_idea/`, `m02_wiki/package/`; không lệnh Tauri.
+`docs/phat-trien/sqlite/workspace/m02_wiki/` (một migration mới; [P-K07](P-K07-bai-viet-cua-muc-wiki.md) cũng thêm ở đây, bên gộp sau lấy `main` và đổi sang số kế tiếp), `crates/lilikan-core/src/modules/m02_wiki/` và bộ thử; hợp đồng `wiki.v1`: `contracts/wiki.rs`, `contracts/fixture.rs`, `docs/phat-trien/hop-dong/doc/wiki.v1.toml`, schema và bản giả, chỉ thêm một phương thức (phiếu cho phép), kèm phương thức đó ở các bản `WikiProvider` dựng trong bộ thử M3, M6, M7, M10. Ca 1 và 10 cần cả M1 lẫn M2: đặt ở một tệp mới trong `crates/lilikan-core/tests/`, vì `check_boundaries.py` không cho bộ thử của M2 gọi M1. Không sửa `m01_idea/`, `m02_wiki/package/`; không lệnh Tauri.
 
 ## Hợp đồng
 

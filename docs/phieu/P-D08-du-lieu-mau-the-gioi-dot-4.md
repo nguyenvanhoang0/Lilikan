@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-24 08:50 (UTC+07:00)
 - **Ảnh hưởng đến** mẫu «Mùa gió chướng» ở `app/src/lib/samples/`, giao diện tab Quan hệ (8A-8 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md)).
-- **Bản sửa của** Không có. Phần M3 mà [P-D07](P-D07-du-lieu-mau-dot-4.md) chưa có, vì các phiếu nơi chốn, cấp bậc, kỹ năng, giới tính viết sau. Báo cáo định kì 24/12 03:30 mục 1; chủ dự án đồng ý 08:26 tách phiếu riêng để P-D07 không phải chờ thêm. Sửa 24/12 (TL) theo mô phỏng #749, chủ dự án đồng ý 14:18: phạm vi hai tệp bộ thử giao diện, bảy ca phải sửa, loại quan hệ «nằm trong», ba bảng của giới tính. Sửa 28/12 (TL) theo báo cáo định kì 25/12 07:30, 26/12 15:30, chủ dự án đồng ý 28/12 08:38: thêm phần gia đình; TL thêm thử bốn hồ sơ trên `bf62a3e` và đếm lại các ca phải sửa. Khi mở phiếu, thêm vào Mục lục migration `0005`, `0006` của P-M54, P-M55. Sửa 28/12 (TL) theo mô phỏng #984, chủ dự án đồng ý 28/12 14:00: dạng giá trị giới tính, chiều quan hệ, khoảng hôn nhân, mục lục trỏ DDL mới.
+- **Bản sửa của** Không có. Phần M3 mà [P-D07](P-D07-du-lieu-mau-dot-4.md) chưa có, vì các phiếu nơi chốn, cấp bậc, kỹ năng, giới tính viết sau. Báo cáo định kì 24/12 03:30 mục 1; chủ dự án đồng ý 08:26 tách phiếu riêng để P-D07 không phải chờ thêm. Sửa 24/12 (TL) theo mô phỏng #749, chủ dự án đồng ý 14:18: phạm vi hai tệp bộ thử giao diện, bảy ca phải sửa, loại quan hệ «nằm trong», ba bảng của giới tính. Sửa 28/12 (TL) theo báo cáo định kì 25/12 07:30, 26/12 15:30, chủ dự án đồng ý 28/12 08:38: thêm phần gia đình; TL thêm thử bốn hồ sơ trên `bf62a3e` và đếm lại các ca phải sửa. Khi mở phiếu, thêm vào Mục lục migration `0005`, `0006` của P-M54, P-M55. Sửa 28/12 (TL) theo mô phỏng #984, chủ dự án đồng ý 28/12 14:00: dạng giá trị giới tính, chiều quan hệ, khoảng hôn nhân, mục lục trỏ DDL mới. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
 
 - **Làn** D · **Bước** Đợt 4 (4-D) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #984 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M55](P-M55-cay-ky-nang.md); ([P-M53](P-M53-cay-noi-chon.md), [P-M60](P-M60-gioi-tinh-cua-nhan-vat.md) đã gộp; [P-M54](P-M54-thang-cap-bac.md) đã gộp #752, [P-D07](P-D07-du-lieu-mau-dot-4.md) đã gộp #986); **Mở khóa** 8A-8 (Kế hoạch đợt 4)
@@ -62,7 +62,7 @@ MHT-02. Ngoài miền: nhiều hệ, luật nối hệ, nhánh ngữ cảnh.
 ## Nghiệm thu
 
 - [ ] Đủ các mục ở Mục tiêu, tên hồ sơ, hệ, bậc, kỹ năng đúng như ghi.
-- [ ] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có, thử ở từng bảng mới; khi hai lần giữ bậc trùng mốc; khi điều kiện học khép vòng qua ba kỹ năng; khi «nằm trong» hay cha mẹ khép vòng; khi `rank_id` thuộc hệ khác; khi giá trị `gender` là chữ thay vì ID lựa chọn.
+- [ ] Bộ thử dữ liệu đỏ khi đổi một ID tham chiếu thành ID không có, thử ở từng bảng mới; khi hai lần giữ bậc, hoặc hai hàng đã học cùng người và kỹ năng, trùng mốc; khi điều kiện của một kỹ năng trộn «tất cả» với «một trong»; khi điều kiện học khép vòng qua ba kỹ năng; khi «nằm trong» hay cha mẹ khép vòng; khi `rank_id` thuộc hệ khác; khi giá trị `gender` là chữ thay vì ID lựa chọn.
 - [ ] Tên cột từng bảng mới khớp DDL sau migration, kiểm bằng cách **chạy các migration** trong SQLite của Node, không tách câu `CREATE TABLE` (cách đó bỏ sót cột thêm sau).
 - [ ] `pnpm` lint, check, test và các lệnh kiểm ở `AGENTS.md` đạt, CI xanh.
 

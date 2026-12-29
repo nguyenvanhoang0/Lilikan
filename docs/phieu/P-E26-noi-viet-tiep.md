@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** mở app, Thư viện, thanh trạng thái Soạn thảo.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Thanh trạng thái tách hai mục theo chủ dự án chốt 29/12 08:09.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) ([P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md), [P-E07](P-E07-noi-muc-tieu-viet.md) đã gộp); **Mở khóa** —
@@ -25,14 +25,17 @@ Tác giả gõ ở khung Chương 11, đóng app. Mở lại, thẻ Viết tiế
 
 ## Phạm vi sửa
 
-`app/src/lib/features/resume/`, chỗ gắn ở Thư viện và Soạn thảo, `app/src/lib/bridge/`, `app/tests/resume.spec.js`. Không sửa lõi.
+`app/src/lib/features/resume/`, chỗ gắn ở Thư viện và Soạn thảo, `app/src/lib/bridge/`, `app/tests/resume.spec.js`; `features/settings-general/` chỉ để thêm mã `today_goal` vào danh sách mục (thiết lập `ui.status_items` bỏ qua mã lạ khi đọc). Không sửa lõi.
 
 ## Hợp đồng
 
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Viết tiếp theo **khung đang sửa**, không theo bản chính (chốt 28/12 08:38).
 - Chọn câu: có `lost_version_id` thì là mất phiên bản, kể cả khi mở từ khung dự phòng; `notfound.object` không nói «đang ở Lưu trữ» và không có «Xem trong Lưu trữ»; không có gì để mở thì không hiện dải.
-- Thanh trạng thái: số tiếng, đang lưu, chưa lưu tính **theo từng Doc**, không lấy của khung khác. Mục tiêu hôm nay đọc qua lệnh của [P-E07](P-E07-noi-muc-tieu-viet.md), tắt M8 thì ẩn.
+- Thanh trạng thái: số tiếng, đang lưu, chưa lưu tính **theo từng Doc**, không lấy của khung khác.
+- **Hai mục riêng trên thanh trạng thái:**
+  - «Độ dài chương dự kiến», mã `chapter_goal` sẵn có: phần trăm theo số tiếng của Chương, không chặn ở 100.
+  - «Mục tiêu hôm nay», mã mới `today_goal`, tắt sẵn: đọc qua lệnh của [P-E07](P-E07-noi-muc-tieu-viet.md); mục tiêu ngày đã ghim của Truyện đang viết, không có thì của cả Thư viện, nhiều thì mục ghim trước. Không có mục tiêu ngày hoặc tắt M8 thì ẩn.
 - Tên phiên bản đã mất: có thì hiện, không có thì dùng câu không tên riêng cho từng trường hợp.
 
 ## Miền hỗ trợ
@@ -48,6 +51,7 @@ Tác giả gõ ở khung Chương 11, đóng app. Mở lại, thẻ Viết tiế
 
 ## Nghiệm thu
 
+- [ ] Bật cả hai mục: mỗi mục một số, đổi Truyện thì mục tiêu hôm nay đổi theo; tắt M8 thì chỉ còn độ dài Chương.
 - [ ] Bốn trường hợp mở lại: đúng chỗ; mất phiên bản; Doc ở Lưu trữ; không còn gì.
 - [ ] Hai khung cùng lưu, một khung lỗi: thanh trạng thái không nói «Đã lưu» cho Doc lỗi.
 - [ ] Bản mẫu và bản thật cùng một bộ câu.

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
-- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 7, 8, 12.
+- **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 7, 8, 12. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 9.
 
 - **Làn** W · **Bước** Web đợt 1 (1a) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-W07](P-W07-trang-chu.md), [P-W08](P-W08-doi-chu-de-va-o-go-thu.md), [P-W09](P-W09-trang-tinh-nang-va-hoi-dap.md), [P-W10](P-W10-trang-tai-va-huong-dan.md), [P-W11](P-W11-trang-du-lieu-lien-he-giay-phep.md)
@@ -35,7 +35,7 @@ Kho web `nguyenvanhoang0/lilikan-` (đã tạo 29/12). Không sửa kho `Lilikan
 
 - Astro 7, Svelte 5, TypeScript, pnpm; phiên bản khóa trong tệp khóa. Cấu hình cho Cloudflare Workers dạng tệp tĩnh, chưa đưa lên.
 - Bố cục: `src/pages/`, `src/components/`, `src/content/` (Markdown), `src/styles/`, `public/`. Đường tiếng Việt ở `/`, chừa `/en/`.
-- `scripts/sync-tokens`: đọc `tokens.css` của app ở một commit ghi rõ, sinh tệp biến màu cho năm chủ đề. CI báo khi tệp sinh bị sửa tay.
+- `scripts/sync-tokens`: đọc `tokens.css` của app ở một commit ghi rõ, sinh tệp biến màu cho năm chủ đề. CI báo khi tệp sinh bị sửa tay. App chưa có `--color-control-line` (viền nút, ô nhập): lấy năm giá trị ở `docs/web/tai-nguyen/mau-sac.css`. Tập lệnh giữ danh sách biến bắt buộc, thiếu biến nào thì báo lỗi.
 - Khung trang: đầu trang (dấu, Tính năng, Tải, Hỏi đáp, đổi chủ đề), chân trang, liên kết nhảy tới nội dung, 404. Chủ đề áp trước khi vẽ, không nháy trắng.
 - **Bộ đổi chủ đề làm trọn ở đây** bằng mã thường, không Svelte, tối đa 2 KB, có nhớ lựa chọn; P-W08 dùng lại.
 - **Chính sách bảo mật nội dung** đặt ngay từ phiếu này: chỉ tài nguyên cùng tên miền, đoạn mã chèn sẵn (áp chủ đề, phần của Astro) cho bằng mã băm. Bộ thử chạy với chính sách đó.
@@ -56,6 +56,7 @@ Kho web `nguyenvanhoang0/lilikan-` (đã tạo 29/12). Không sửa kho `Lilikan
 
 ## Nghiệm thu
 
+- [ ] Tệp màu sinh ra đủ mọi biến của `mau-sac.css`; bỏ thử một biến thì tập lệnh báo lỗi.
 - [ ] Tải kho mới, cài và dựng thành công trên máy sạch.
 - [ ] Năm chủ đề đúng màu của app, so bằng bộ thử; theo máy khách khi chưa chọn; tắt JavaScript vẫn đọc được.
 - [ ] Dấu tiếng Việt chồng («ộ», «ữ», «ẵ») hiện đúng ở cả hai phông.
