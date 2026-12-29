@@ -16,6 +16,7 @@ use tauri::State;
 use crate::{
     backup::manual::DESTINATION,
     state::{AppState, utc_now_ms},
+    vault::recheck_stories,
 };
 
 #[derive(Deserialize)]
@@ -170,14 +171,22 @@ pub(crate) struct CfgToolsChangeRes {
 }
 
 /// Xem trước, áp hoặc hoàn tác một lần đổi công cụ. Lỗi đi nguyên mã lõi.
-// Còn lại: P-A84 gộp thì gọi hàm xét lại cả kho khi lượt đổi làm một công cụ bật lên.
+/// Lượt làm một công cụ của Truyện bật lên thì xét lại Truyện đó: lúc công cụ tắt, mô-đun không được báo gì.
 #[tauri::command(async)]
 pub(crate) fn cfg_tools_change(
     state: State<'_, AppState>,
     req: CfgToolsChangeReq,
 ) -> Result<CfgToolsChangeRes, AppError> {
+    let session = state.session()?;
+    // Các mô-đun có việc Cần xử lý chỉ hỏi tính năng ở Truyện. Mặc định cho Truyện mới không đổi Truyện nào.
+    let story = match (&req.target, &req.action) {
+        (ToolsTarget::Story(story), ToolsAction::Apply { .. } | ToolsAction::Undo { .. }) => {
+            Some(*story)
+        }
+        _ => None,
+    };
     let result = configuration::change_tools(
-        &state.session()?.vault,
+        &session.vault,
         configuration::ChangeToolsReq {
             op_id: req.op_id,
             target: req.target,
@@ -186,10 +195,22 @@ pub(crate) fn cfg_tools_change(
         },
         utc_now_ms()?,
     )?;
+    if let Some(story) = story
+        && turned_on(&result.before, &result.after)
+    {
+        recheck_stories(&session.vault, &[story]);
+    }
     Ok(CfgToolsChangeRes {
         before: result.before,
         after: result.after,
         volumes: result.volumes,
         stamp: result.stamp,
     })
+}
+
+fn turned_on(before: &ToolsState, after: &ToolsState) -> bool {
+    after
+        .features
+        .iter()
+        .any(|(key, on)| *on && before.features.get(key) != Some(&true))
 }

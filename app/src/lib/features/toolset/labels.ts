@@ -1,10 +1,9 @@
-// Chữ của bộ công cụ (phiếu P-B84; A22 mục 1).
+// Chữ của bộ công cụ (phiếu P-B84, P-E04; A22 mục 1).
 import { t } from "../../i18n/translate";
 import type { PreviewLine } from "./preview";
 import {
   isVolume,
-  type Catalog,
-  type KitConfig,
+  type KitChoice,
   type Mode,
   type ToolEdit,
   type ToolScope,
@@ -21,36 +20,26 @@ const LISTS = new Intl.ListFormat("vi", { type: "conjunction" });
 
 export const moduleName = (id: string): string => t(`toolset.module.${id}`);
 export const modeName = (mode: Mode): string => t(`toolset.mode.${mode}`);
+export const baseName = (key: string): string => t(`toolset.base.${key}`);
+export const packName = (key: string): string => t(`toolset.pack.${key}`);
+export const packGroupName = (key: string): string =>
+  t(`toolset.pack_group.${key}`);
 
 export const moduleNames = (ids: readonly string[]): string =>
   LISTS.format(ids.map(moduleName));
 
-const featureNames = (catalog: Catalog, keys: readonly string[]): string =>
-  LISTS.format(
-    catalog.modules
-      .flatMap(({ features }) => features)
-      .filter(({ key }) => keys.includes(key))
-      .map(({ name }) => name),
-  );
+const featureNames = (keys: readonly string[]): string =>
+  LISTS.format(keys.map((key) => t(`toolset.feature.${key}`)));
 
-const kitName = (
-  kits: readonly { key: string; name: string }[],
-  key: string,
-): string => kits.find((kit) => kit.key === key)?.name ?? key;
-
-// «Kết hợp», hoặc «Kết hợp + Trinh thám…».
-export const kitSummary = (
-  catalog: Catalog,
-  { base, packs }: KitConfig,
-): string =>
+// «Kết hợp», «Kết hợp + Trinh thám…», hoặc «Theo mặc định lúc tạo Truyện».
+export const kitSummary = ({ base, packs }: KitChoice): string =>
   [
-    kitName(catalog.bases, base),
-    ...packs.map((key) => kitName(catalog.packs, key)),
+    base === null ? t("toolset.page.base_received") : baseName(base),
+    ...packs.map(packName),
   ].join(" + ");
 
 export function editTitle(
-  catalog: Catalog,
-  config: KitConfig,
+  kit: KitChoice,
   scope: ToolScope,
   edit: ToolEdit,
 ): string {
@@ -69,19 +58,15 @@ export function editTitle(
         name: moduleName(edit.module),
       });
     case "base":
-      return t("toolset.edit.base", {
-        name: kitName(catalog.bases, edit.base),
-      });
+      return t("toolset.edit.base", { name: baseName(edit.base) });
     case "packs": {
-      const added = edit.packs.find((key) => !config.packs.includes(key));
+      const added = edit.packs.find((key) => !kit.packs.includes(key));
       if (added !== undefined)
-        return t("toolset.edit.add_pack", {
-          name: kitName(catalog.packs, added),
-        });
-      const removed = config.packs.filter((key) => !edit.packs.includes(key));
+        return t("toolset.edit.add_pack", { name: packName(added) });
+      const removed = kit.packs.filter((key) => !edit.packs.includes(key));
       const [only] = removed;
       return only !== undefined && removed.length === 1
-        ? t("toolset.edit.remove_pack", { name: kitName(catalog.packs, only) })
+        ? t("toolset.edit.remove_pack", { name: packName(only) })
         : t("toolset.edit.clear_packs");
     }
   }
@@ -93,20 +78,15 @@ export const lineLabel = ({ kind }: PreviewLine): LineLabel => {
 };
 
 export function lineText(
-  catalog: Catalog,
   line: PreviewLine,
   context: {
     readonly storyTitle: string;
     readonly volumes: readonly VolumeOption[];
-    readonly wikiProfiles: number;
   },
 ): string {
   if (line.kind === "story")
     return t("toolset.line.story", { title: context.storyTitle });
-  if (line.kind === "data")
-    return line.wiki
-      ? t("toolset.line.data_wiki", { count: context.wikiProfiles })
-      : t("toolset.line.data");
+  if (line.kind === "data") return t("toolset.line.data");
 
   const volume = context.volumes.find(({ id }) => id === line.volume)?.title;
   const plain = moduleName(line.module);
@@ -118,14 +98,12 @@ export function lineText(
     case "on":
       return t("toolset.line.on", { name, level: modeName(line.mode) });
     case "off":
-      return line.blockedBy.length > 0
+      return line.missing.length > 0
         ? t("toolset.line.off_blocked", {
             name,
-            roots: moduleNames(line.blockedBy),
+            roots: moduleNames(line.missing),
           })
-        : t(line.unneeded ? "toolset.line.off_unneeded" : "toolset.line.off", {
-            name,
-          });
+        : t("toolset.line.off", { name });
     case "level":
       return t("toolset.line.level", {
         name,
@@ -133,8 +111,8 @@ export function lineText(
         to: modeName(line.to),
       });
     case "features": {
-      const added = featureNames(catalog, line.added);
-      const removed = featureNames(catalog, line.removed);
+      const added = featureNames(line.added);
+      const removed = featureNames(line.removed);
       if (removed === "") return t("toolset.line.added", { name, added });
       if (added === "") return t("toolset.line.removed", { name, removed });
       return t("toolset.line.swapped", { name, added, removed });
@@ -142,15 +120,19 @@ export function lineText(
     case "blocked":
       return t("toolset.line.blocked", {
         name,
-        roots: moduleNames(line.blockedBy),
+        roots: moduleNames(line.missing),
       });
-    case "volume":
-      return line.mode === "off"
-        ? t("toolset.line.volume_off", { volume: volume ?? "", name: plain })
-        : t("toolset.line.volume", {
-            volume: volume ?? "",
-            name: plain,
-            level: modeName(line.mode),
-          });
+    case "volume": {
+      const place = { volume: volume ?? "", name: plain };
+      if (line.mode === "off") return t("toolset.line.volume_off", place);
+      const level = modeName(line.mode);
+      return line.missing.length > 0
+        ? t("toolset.line.volume_missing", {
+            ...place,
+            level,
+            roots: moduleNames(line.missing),
+          })
+        : t("toolset.line.volume", { ...place, level });
+    }
   }
 }

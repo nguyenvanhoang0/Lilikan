@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện; mọi màn có mô-đun bật tắt được.
 - **Bản sửa của** Không có. Phiếu nối của [P-B84](P-B84-bo-cong-cu-cua-truyen.md). Mô phỏng #830 thấy app không có chỗ nào bật mô-đun. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #858, chủ dự án đồng ý 15:37: cách viết của Truyện mới, đường lấy lệnh, trạng thái chờ của bản xem trước. Sửa 26/12 (TL) theo mô phỏng #909, chủ dự án đồng ý 08:30: lệnh đọc riêng `cfg_tools_get`, bỏ tính năng đã nhớ sau khi áp hoặc hoàn tác, chỗ đặt ca chung. Xét lại sau khi bật công cụ thêm 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 3 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #909 đã duyệt 26/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #909 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp #911, [P-B84](P-B84-bo-cong-cu-cua-truyen.md) đã gộp #822) ([P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md) đã gộp #1157); **Mở khóa** —
 
 ## Mục lục đọc
@@ -13,21 +13,21 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/toolset/ToolsetPage.svelte` | dòng 38–190 | 38–190 | 621 |
-| 2 | `app/src/lib/features/toolset/ToolsetSample.svelte` | dòng 1–89 | 1–89 | 309 |
-| 3 | `app/src/lib/features/toolset/toolset.ts` | dòng 1–85 | 1–85 | 388 |
-| 4 | `app/src/lib/features/toolset/preview.ts` | dòng 1–110 | 1–110 | 441 |
-| 5 | `app/src/lib/features/toolset/labels.ts` | dòng 1–156 | 1–156 | 530 |
-| 6 | `app/src/lib/features/toolset/sample.ts` | dòng 1–85 | 1–85 | 399 |
+| 1 | `app/src/lib/features/toolset/ToolsetPage.svelte` | dòng 38–190 | 38–190 | 632 |
+| 2 | `app/src/lib/features/toolset/ToolsetSample.svelte` | dòng 1–89 | 1–89 | 421 |
+| 3 | `app/src/lib/features/toolset/toolset.ts` | dòng 1–85 | 1–85 | 464 |
+| 4 | `app/src/lib/features/toolset/preview.ts` | dòng 1–110 | 1–110 | 439 |
+| 5 | `app/src/lib/features/toolset/labels.ts` | dòng 1–138 | 1–138 | 511 |
+| 6 | `app/src/lib/features/toolset/sample.ts` | dòng 1–13 | 1–13 | 77 |
 | 7 | `app/src/lib/shell/registry.ts` | dòng 1–50 | 1–50 | 257 |
-| 8 | `src-tauri/src/configuration.rs` | dòng 20–75 | 20–75 | 148 |
+| 8 | `src-tauri/src/configuration.rs` | dòng 20–75 | 20–75 | 145 |
 | 9 | `docs/phieu/P-B84-bo-cong-cu-cua-truyen.md` | dòng 94–133 | 94–133 | 658 |
 | 10 | `app/src/lib/bridge/app-commands.ts` | dòng 1–37 | 1–37 | 239 |
 | 11 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–60 | 1–60 | 248 |
-| 12 | `tools/gen_ts.py` | dòng 27–44 | 27–44 | 68 |
+| 12 | `tools/gen_ts.py` | dòng 27–44 | 27–44 | 73 |
 | 13 | `app/src/lib/bridge/scope-features.ts` | dòng 1–112 | 1–112 | 403 |
-| 14 | `app/src/lib/features/toolset/ToolsetPage.svelte` | dòng 190–265 | 190–265 | 170 |
-| 15 | `app/src/lib/features/toolset/PreviewDialog.svelte` | dòng 1–90 | 1–90 | 245 |
+| 14 | `app/src/lib/features/toolset/ToolsetPage.svelte` | dòng 190–265 | 190–265 | 216 |
+| 15 | `app/src/lib/features/toolset/PreviewDialog.svelte` | dòng 1–90 | 1–90 | 287 |
 | 16 | `app/src/lib/features/toolset/register.sample.ts` | dòng 1–12 | 1–12 | 46 |
 | 17 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 30–160 | 30–160 | 645 |
 
@@ -69,22 +69,22 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ cô
 ## Tiến độ
 
 - [x] Hai lệnh và bộ thử adapter, bản sinh danh mục, tệp ca chung cho Rust
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Nối màn, nút ở trang Truyện
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Ca đỏ của giao diện trên cầu mẫu
+- [x] Nối màn, nút ở trang Truyện
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Quyển bật riêng Quan hệ, Truyện đổi sang Viết tự do: áp được, và dòng Quyển nêu «còn thiếu Wiki» từ `missing_dependencies` (TL 29/12, P-C25 câu 1).
-- [ ] Thư viện chưa có Truyện: bấm «Bộ công cụ cho Truyện mới», đổi sang Viết tự do, tạo Truyện: Truyện mới theo.
-- [ ] Hoàn tác hết hạn chờ khi lõi đã làm, bấm lại: báo đã hoàn tác, không báo «đã đổi tiếp».
-- [ ] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
-- [ ] Truyện tạo với Kết hợp, đổi sang Viết tự do: chỉ còn Ý tưởng; Hoàn tác thì bốn công cụ về.
-- [ ] Đã đọc tính năng của một Quyển, rồi áp và hoàn tác ở Truyện: lần đọc kế tiếp của Quyển gọi lại lõi và ra giá trị mới.
-- [ ] Tắt Wiki: xem trước nêu Quan hệ tắt theo; Hủy thì công tắc đứng yên, không có lượt ghi.
-- [ ] Đổi ở Quyển, «Theo Truyện»; đổi mặc định cho Truyện mới rồi tạo Truyện: Truyện mới theo, Truyện cũ không.
-- [ ] Cấu hình đổi ở nơi khác khi hộp đang mở; hết hạn chờ rồi gửi lại; hoàn tác khi đã đổi tiếp.
-- [ ] Bản sinh của danh mục khớp `danh_muc_ma.toml` (cổng sinh mã của CI).
+- [x] Quyển bật riêng Quan hệ, Truyện đổi sang Viết tự do: áp được, và dòng Quyển nêu «còn thiếu Wiki» từ `missing_dependencies` (TL 29/12, P-C25 câu 1).
+- [x] Thư viện chưa có Truyện: bấm «Bộ công cụ cho Truyện mới», đổi sang Viết tự do, tạo Truyện: Truyện mới theo.
+- [x] Hoàn tác hết hạn chờ khi lõi đã làm, bấm lại: báo đã hoàn tác, không báo «đã đổi tiếp».
+- [x] Ca ở Mục tiêu, kiểm thân yêu cầu gửi đi; tải lại trang giữa các bước.
+- [x] Truyện tạo với Kết hợp, đổi sang Viết tự do: chỉ còn Ý tưởng; Hoàn tác thì bốn công cụ về.
+- [x] Đã đọc tính năng của một Quyển, rồi áp và hoàn tác ở Truyện: lần đọc kế tiếp của Quyển gọi lại lõi và ra giá trị mới.
+- [x] Tắt Wiki: xem trước nêu Quan hệ tắt theo; Hủy thì công tắc đứng yên, không có lượt ghi.
+- [x] Đổi ở Quyển, «Theo Truyện»; đổi mặc định cho Truyện mới rồi tạo Truyện: Truyện mới theo, Truyện cũ không.
+- [x] Cấu hình đổi ở nơi khác khi hộp đang mở; hết hạn chờ rồi gửi lại; hoàn tác khi đã đổi tiếp.
+- [x] Bản sinh của danh mục khớp `danh_muc_ma.toml` (cổng sinh mã của CI).
 - [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** bật, tắt và hoàn tác Timeline trên Windows.
@@ -95,32 +95,31 @@ Nhóm Soạn thảo ở Cài đặt; danh mục đủ chức năng (F9).
 
 ## Bàn giao
 
-**Trạng thái:** đang làm. Phần lõi và adapter xong; **chưa viết dòng nào ở `app/`** ngoài tệp sinh. Dừng ở mốc ngữ cảnh khoảng 150k (ước chừng, không đo được). Đã đọc 17/17.
+**Trạng thái:** xong, chờ duyệt. Đã đọc 17/17 ở cả hai phiên.
 
 **Đã có**
 
-- `cfg_tools_get`, `cfg_tools_change`: bốn ca ở `src-tauri/src/tests/configuration.rs`, gồm gửi lại `op_id`, hoàn tác hai lần, bốn mã lỗi, và Quyển thiếu Wiki khi Truyện về Viết tự do.
-- `TOOL_CATALOG` sinh ở `types/gen/tool-catalog.ts`, không ở `codes.ts` như phiếu: thêm khối vào `codes.ts` làm `tools/test_generated_ts.py` đỏ, tệp đó ngoài phạm vi.
-- `mau-cong-cu/cfg_tools_cases.json`: 22 ca, `tools_cases.rs` đọc. Đáp án lấy từ lõi rồi rà từng ca.
+- Lõi và adapter như phiên trước. Thêm: P-A84 đã gộp nên lượt làm một công cụ của Truyện bật lên thì `cfg_tools_change` xét lại Truyện đó.
+- `bridge/sample-tools.ts`: phép tính của cầu mẫu, khớp 22 ca chung với lõi. `cfgScopeGet` mẫu đọc cùng trạng thái.
+- Màn: `StoryToolset` (app thật) và `ToolsetSample` cùng dùng `ToolsetScreen`; `change.svelte.ts` giữ xem trước, `op_id`, dấu. Không còn phép tính ở `toolset.ts`, `preview.ts`.
+- Cấu hình đổi ở nơi khác được báo ngay khi hộp mở, nếu dấu của bản xem trước khác dấu màn đang hiện.
+- Nút «Bộ công cụ cho Truyện mới» ở Thư viện, cả khi Kệ trống.
 
-**Việc còn lại, theo thứ tự**
+**Chỗ lệch**
 
-1. *Phép tính mẫu:* dời `resolve`, `applyEdit` sang tệp chỉ cho cầu mẫu và bản mẫu, sửa tới khi khớp 22 ca. Khác hiện nay: mô-đun gốc bật kèm có dấu tự chỉnh; Quyển bật lại Wiki không kéo Quan hệ về.
-2. *Cầu:* thêm hai lệnh vào `WritingCommands`, `TAURI_COMMANDS`, `sample-commands.ts`. `cfgScopeGet` mẫu đang trả tập cứng, phải đọc cùng trạng thái.
-3. *`ToolsetPage`:* nhận trạng thái và bản xem trước từ ngoài thay cho `statesOf`, `previewEdit`. Thứ tự hàng theo A22 (`MODULE_IDS` ở `sample.ts`), không theo bản sinh.
-4. *Nối:* `register.ts`, đổi ID bản mẫu thành `toolset-sample`, nút ở `LibraryPage` (cả khi Kệ trống), `features.invalidate()`. `PendingOp` ở `ideas/pending-op.ts` có sẵn cách giữ `op_id`, nhưng coi `internal.bug` là chưa rõ kết quả.
-5. Ca đỏ Node và Playwright, ảnh, nợ hình.
-
-**Bẫy đã gặp:** ở Quyển, `configuration.missing_dependencies` của `cfg_tools_get` **không** nêu Wiki thiếu khi Quyển ghim Quan hệ và Truyện về Viết tự do (ca `volume_keeps_relations_when_the_story_goes_free`); chỉ kết quả của `cfg_tools_change` nêu.
-
-**Còn mở:** gọi hàm xét lại của P-A84 (#1226 chưa gộp); bên gộp sau nối, chỗ nối có chú thích ở `cfg_tools_change`.
+- Hai ca Quyển ở quyết định 25/12 của P-B84 theo lõi sau P-C25 (Quyết định TL 29/12 22:55).
+- «Mặc định cho Truyện mới» nằm ở ô Phạm vi, chờ nhóm Soạn thảo trong Cài đặt.
+- `TOOL_CATALOG` ở `tool-catalog.ts` (TL đồng ý). Tên cho tác giả ở `vi.json`, một ca Node so với danh mục.
+- Bỏ câu «vì không còn công cụ nào cần»: lõi ghim mô-đun gốc bật kèm nên không còn lúc nào xảy ra.
+- 15 tệp Playwright chỉ thêm `exact: true` cho nút «Truyện mới», vì nhãn nút mới chứa chữ đó.
+- Cầu mẫu mở sẵn mục tiêu, tiến độ cho Truyện chưa chỉnh công cụ, để ca của các màn đó còn chạy.
 
 **Câu hỏi cho TL**
 
-1. Quyết định 25/12 ở P-B84 ghi Quyển tắt Quan hệ thì Wiki ở Quyển cũng tắt, và Quyển bật lại Wiki thì Quan hệ bật Cơ bản. Lõi sau P-C25 cho kết quả **ngược** ở cả hai (ca `volume_turns_off_relations_the_story_chose`, `volume_turns_wiki_back_on`). Đã theo lõi. Giữ vậy?
-2. Ở phạm vi Quyển, hàng Quan hệ có cần ghi «còn thiếu Wiki» khi chỉ mở xem không? Đề xuất suy từ `requires` của `TOOL_CATALOG`.
-3. Giữ `tool-catalog.ts` riêng, hay dời vào `codes.ts` và sửa bộ thử công cụ?
+1. Phiếu ghi xét lại «cả kho»; đã xét lại đúng Truyện vừa đổi, vì M5, M6, M7 chỉ hỏi tính năng ở Truyện. Đổi mặc định Thư viện không xét lại Truyện nào; kho rất cũ có Truyện chưa nhận mặc định thì bị bỏ qua. Giữ vậy?
 
-**Máy phiên này:** Chromium chỉ có ở `/opt/pw-browsers/chromium`; `setup_env.sh` tải bản khác bị chặn.
+**Chưa làm:** ô Người kiểm trên Windows. Nợ hình: `docs/phat-trien/no-hinh/P-E04.md`.
 
-**Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+**Mở ngoài mục lục:** `tool_edit.rs`, `module.rs`, `scope.rs`, `received.rs`, `tool_history.rs`, để chép phép tính cho cầu mẫu.
+
+**Tiêu hao:** 2 phiên; không đọc được % hạn mức.

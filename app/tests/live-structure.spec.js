@@ -26,7 +26,9 @@ const calls = async (page, command) =>
 // `volumes`: tên từng Quyển. `chapters`: Quyển chứa (0 là ngoài Quyển) của Chương 1, 2, 3… theo thứ tự kể.
 async function seed(page, { volumes = [], chapters = [], drafts = [] }) {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Truyện mới" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Truyện mới", exact: true }),
+  ).toBeVisible();
   await page.evaluate(
     ({ key, story, volumes, chapters, docs }) => {
       const state = { stories: [], chapters, docs, ops: {} };

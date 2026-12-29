@@ -63,7 +63,7 @@ test("B57-1 a new Story is renamed in place and keeps the saved name on the shel
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await expect(heading(page)).toHaveText("Truyện chưa đặt tên");
   await nameButton(page).click();
   await expect(field(page)).toBeFocused();

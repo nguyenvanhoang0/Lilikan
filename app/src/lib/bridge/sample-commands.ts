@@ -85,6 +85,7 @@ import { firstLine } from "../features/library/draft-text";
 import { DEFAULT_SHELF_PAGE_SIZE } from "../features/library/library-adapter";
 import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
+import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
 import { sampleWiki } from "./sample-wiki";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
@@ -145,6 +146,8 @@ interface SampleState {
   // Trống ở bản mẫu đã lưu trước P-E20.
   archive?: SampleArchiveState;
   milestones?: JourMilestone[];
+  // Trống ở bản mẫu đã lưu trước P-E04.
+  tools?: SampleToolsState;
   pins?: string[];
   publications?: Record<string, PublicationState>;
   stories: SampleStory[];
@@ -584,6 +587,30 @@ export function sampleCommands(
     readOnly: options.readOnly === true,
     fail,
   });
+  const tools = sampleTools({
+    state: (state.tools ??= emptyTools()),
+    persist,
+    readOnly: options.readOnly === true,
+    fail,
+    storyOf: (target) => {
+      if (target.kind === "library") return null;
+      const owner = state.stories.find(({ story, volumes }) =>
+        target.kind === "story"
+          ? story.story_id === target.id
+          : volumes.some(({ volume_id }) => volume_id === target.id),
+      );
+      return (owner ?? fail("notfound.object")).story.story_id;
+    },
+    volumesOf: (story) =>
+      findStory(story).volumes.map(({ volume_id }) => volume_id),
+  });
+  // Cầu mẫu mở sẵn mục tiêu, tiến độ (và thuật ngữ khi `?terms`) để các màn đó xem được ngay. Truyện đã chỉnh ở
+  // Bộ công cụ thì theo đúng Bộ công cụ.
+  const opened = [
+    "jour.goal",
+    "lib.pub",
+    ...(options.terms === undefined ? [] : ["lang.term"]),
+  ];
   const images = (state.images ??= seedImages(options.images?.count ?? 0));
 
   // Bìa phải là ảnh có trong kho, như ràng buộc ở lõi.
@@ -1440,6 +1467,7 @@ export function sampleCommands(
             genre: null,
             word_count: null,
           });
+          tools.receive(storyId);
           return { story_id: storyId, reused: false };
         },
         () => {
@@ -1451,6 +1479,7 @@ export function sampleCommands(
               story.cover_asset_id !== null ||
               genre !== null ||
               volumes.length > 0 ||
+              tools.touched({ kind: "story", id: story.story_id }) ||
               state.chapters.some(
                 (entry) => entry.story_id === story.story_id,
               ) ||
@@ -1468,7 +1497,10 @@ export function sampleCommands(
             )
               newest = story;
           }
-          if (newest) return { story_id: newest.story_id, reused: true };
+          if (newest) {
+            tools.receive(newest.story_id);
+            return { story_id: newest.story_id, reused: true };
+          }
         },
       ),
     libChapterCreate: (req) =>
@@ -2075,107 +2107,29 @@ export function sampleCommands(
         : libraryRead(
             () => wiki.get(req.profile_id) ?? fail("notfound.object"),
           ),
+    cfgToolsGet: (req) => libraryRead(() => tools.get(req.target)),
+    cfgToolsChange: (req) => attempt(() => tools.change(req)),
     cfgScopeGet: (req) =>
       libraryRead(() => {
-        if (req.target.kind === "library") {
-          if (req.target.id !== SAMPLE_WORKSPACE.library_id)
-            fail("notfound.object");
-        } else if (req.target.kind === "story") {
-          findStory(req.target.id);
-        } else {
-          const exists = state.stories.some((story) =>
-            story.volumes.some((volume) => volume.volume_id === req.target.id),
-          );
-          if (!exists) fail("notfound.object");
-        }
-        const catalog = { kind: "catalog" as const };
-        const enabled = new Set([
-          "jour.goal",
-          "lib.core",
-          "lib.pub",
-          "ed.core",
-          "ver.core",
-          "search.all",
-          "idea.quick",
-          "wiki.prof",
-          "wiki.rel",
-          "tl.lin",
-          ...(options.terms === undefined ? [] : ["lang.term"]),
-        ]);
-        const featureKeys = [
-          "lib.core",
-          "lib.stat",
-          "ed.core",
-          "ed.multi",
-          "ver.core",
-          "ver.branch",
-          "search.all",
-          "idea.quick",
-          "idea.review",
-          "wiki.prof",
-          "wiki.cite",
-          "wiki.canon",
-          "wiki.rel",
-          "wiki.relx",
-          "wiki.place",
-          "wiki.stat",
-          "tl.lin",
-          "tl.multi",
-          "tl.series",
-          "search.scene",
-          "tl.world",
-          "tl.cal",
-          "tl.calx",
-          "tl.warp",
-          "wiki.prop",
-          "wiki.time",
-          "moc.know",
-          "tl.clue",
-          "search.state",
-          "jour.goal",
-          "lib.pub",
-          "jour.sched",
-          "lang.pair",
-          "lang.term",
-        ];
-        const basicModules = new Set([
-          "m01_idea",
-          "m02_wiki",
-          "m03_rel",
-          "m04_tl",
-        ]);
-        const moduleCodes = [
-          "m01_idea",
-          "m02_wiki",
-          "m03_rel",
-          "m04_tl",
-          "m05_cal",
-          "m06_prop",
-          "m07_moc",
-          "m08_journey",
-          "m09_pub",
-          "m10_tr",
-        ];
-        return {
-          modules: Object.fromEntries(
-            moduleCodes.map((code) => [
-              code,
-              {
-                value: basicModules.has(code) ? "basic" : "off",
-                source: catalog,
-              },
-            ]),
-          ),
-          features: Object.fromEntries(
-            featureKeys.map((key) => [
-              key,
-              { value: enabled.has(key), source: catalog },
-            ]),
-          ),
-          settings: {},
-          rules: {},
-          missing_dependencies: {},
-        } satisfies CfgScopeGetRes;
+        const { target } = req;
+        if (
+          target.kind === "library" &&
+          target.id !== SAMPLE_WORKSPACE.library_id
+        )
+          fail("notfound.object");
+        const { configuration } = tools.get(
+          target.kind === "library" ? { kind: "library" } : target,
+        );
+        const source = { kind: "catalog" as const };
+        const features = { ...configuration.features };
+        if (!tools.touched(target))
+          for (const key of opened) features[key] = { value: true, source };
+        // Tính năng của phần nền không thuộc mô-đun nào nên Bộ công cụ không có.
+        for (const key of ["lib.core", "ed.core", "ver.core", "search.all"])
+          features[key] = { value: true, source };
+        for (const key of ["lib.stat", "ed.multi", "ver.branch"])
+          features[key] = { value: false, source };
+        return { ...configuration, features } satisfies CfgScopeGetRes;
       }),
     vaultChapterMarkdownGet: (req) =>
       attempt(() => {
