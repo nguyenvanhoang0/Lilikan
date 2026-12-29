@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E52`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E52`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 20–214 | 20–214 | 670 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 255–417 | 255–417 | 589 |
-| 3 | `src-tauri/src/idea.rs` | dòng 1–60 | 1–60 | 148 |
-| 4 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 110–152 | 110–152 | 121 |
-| 5 | `crates/lilikan-core/src/modules/m01_idea/tests/m26.rs` | dòng 186–228 | 186–228 | 133 |
+| 3 | `src-tauri/src/idea.rs` | dòng 1–63 | 1–63 | 179 |
+| 4 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 113–155 | 113–155 | 121 |
+| 5 | `crates/lilikan-core/src/modules/m01_idea/tests/m26.rs` | dòng 187–229 | 187–229 | 133 |
 | 6 | `docs/phieu/P-M26-y-tuong-duyet-the.md` | dòng 65–75 | 65–75 | 270 |
 
 ## Mục tiêu
