@@ -13,12 +13,12 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/tests/story_copy.rs` | dòng 500–560 | 500–560 | 193 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/tests/story_copy.rs` | dòng 500–560 | 500–560 | 225 |
 | 2 | `crates/lilikan-core/src/modules/m04_tl/reader.rs` | dòng 165–215 | 165–215 | 184 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 750–775 | 750–775 | 74 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 750–775 | 750–775 | 77 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/children.rs` | dòng 80–131 | 80–131 | 162 |
 | 5 | `crates/lilikan-core/src/modules/m08_journey/goal_progress.rs` | dòng 270–300 | 270–300 | 188 |
-| 6 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 20–40 | 20–40 | 74 |
+| 6 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 20–40 | 20–40 | 91 |
 
 ## Mục tiêu
 
@@ -96,9 +96,9 @@ Các tệp thử ở Bảng ca (mọi làn, phiếu cho phép). Mã chạy thậ
   - Dòng 4: hai lối Replace, Add đã có ca cũ bắt; ca mới giữ thêm thứ tự ưu tiên khi nhóm con dùng lại được.
   - Dòng 5: bản ghi chép nguyên byte từ mẫu D03, kê khai viết tay theo dạng D03; không phải gói do bản app cũ xuất ra.
   - Dòng 17, ca đọc: có hai lớp chặn nên ca giữ mã lỗi, không bắt được việc mất riêng một lớp.
-- **Kiểm:** bộ đầy đủ ở `AGENTS.md` đạt trên Linux. Lõi 2.959 ca, 5 bỏ qua, 0 đỏ (ba ca `p_c13_…` cần quyền tệp nên chạy bằng người dùng thường, không phải root). Tích hợp 168, Tauri 349. CI chưa có kết quả khi ghi dòng này.
-- **Thời gian bộ thử:** lõi 113 và 122 giây trước, 123 và 131 giây sau; hai lượt giống nhau đã lệch 9 giây nên không kết luận được từ đây. Riêng 29 ca mới: 3,7 đến 4,1 giây ở 1 luồng, 6,7 giây ở 4 luồng.
-- **Còn mở:** dòng 23 chờ #1095 gộp. Tách phần lưu bản ghi của `m06_prop/closings.rs` bỏ theo Hợp đồng, vì #1110, #1122, #1143 đang sửa tệp đó.
+- **Kiểm:** bộ đầy đủ ở `AGENTS.md` đạt trên Linux, sau khi lấy `main` có đợt gộp #1143. Lõi 3.077 ca, 8 bỏ qua, 0 đỏ (ba ca `p_c13_…` cần quyền tệp nên chạy bằng người dùng thường, không phải root). Tích hợp 184, Tauri 358. CI chưa có kết quả khi ghi dòng này.
+- **Thời gian bộ thử:** (đo trước khi lấy `main` mới) lõi 113 và 122 giây trước, 123 và 131 giây sau; hai lượt giống nhau đã lệch 9 giây nên không kết luận được từ đây. Riêng 29 ca mới: 3,7 đến 4,1 giây ở 1 luồng, 6,7 giây ở 4 luồng.
+- **Còn mở:** dòng 23 chờ #1095 gộp. Tách phần lưu bản ghi của `m06_prop/closings.rs` bỏ theo Hợp đồng, vì #1122 đang sửa tệp đó.
 - **Tiêu hao:** một phiên, không đo được % hạn mức.
 
 **Câu hỏi cho TL:** hạn «chậm thêm không quá 5 giây» tính theo cách nào? Ca mới đạt khi chạy 1 luồng, vượt 1,7 giây ở 4 luồng vì các ca dựng kho tranh nhau. Đã giữ đủ ca, không bớt để đạt số.
