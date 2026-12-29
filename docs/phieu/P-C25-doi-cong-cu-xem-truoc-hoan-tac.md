@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `n6_framework/configuration`; màn Bộ công cụ.
 - **Bản sửa của** Không có. Bàn giao của [P-B84](P-B84-bo-cong-cu-cua-truyen.md) ghi «hoàn tác một lượt đổi mức còn chờ chốt», và quyết định TL 25/12 08:47: kết quả lấy từ lõi, bỏ phép tính ở giao diện. Lõi mới xem trước và hoàn tác được **bộ**, chưa có cho từng công cụ; lệnh đọc chưa trả bộ đang áp. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #857, chủ dự án đồng ý 15:37: cách viết áp ở Truyện thay hẳn phần nhận lúc tạo, giữ mục tự chỉnh; mô-đun gốc không bị rỗng; hàm đọc riêng. Sửa 26/12 (TL) theo mô phỏng #908, chủ dự án đồng ý 08:30: một nguồn để biết lượt sau đã chạm dòng nào, dấu cấu hình, đặt lại trong bộ, kiểu trả về. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
 
-- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #908 đã duyệt 26/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (bước 2) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6) · **Mô phỏng** #908 đã duyệt 26/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) đã gộp #866); **Mở khóa** [P-E04](P-E04-noi-bo-cong-cu.md)
 
 ## Mục lục đọc
