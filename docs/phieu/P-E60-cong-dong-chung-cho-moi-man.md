@@ -1,10 +1,10 @@
 # P-E60 · Đóng cửa sổ hay đổi màn thì mọi màn đang có chữ chưa lưu đều được chờ
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
-- **Ảnh hưởng đến** trang Ý tưởng, Tiến độ, trang hồ sơ Wiki, đóng app.
-- **Bản sửa của** Không có. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 1 (mức đỏ) và [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 3. **Làm sớm:** đang mất chữ thật ở trang Ý tưởng. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 1 (TL 29/12). TL sửa theo mô phỏng [#1204](https://github.com/nguyenvanhoang0/Lilikan/pull/1204) 29/12.
+- **Ảnh hưởng đến** trang Ý tưởng, Tiến độ, đóng app; trang hồ sơ Wiki qua [P-E53](P-E53-viet-bai-o-muc-ho-so.md).
+- **Bản sửa của** Không có. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 1 (mức đỏ) và [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 3. **Làm sớm:** đang mất chữ thật ở trang Ý tưởng. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 1 (TL 29/12). TL sửa theo mô phỏng [#1204](https://github.com/nguyenvanhoang0/Lilikan/pull/1204) 29/12. TL sửa theo mô phỏng [#1216](https://github.com/nguyenvanhoang0/Lilikan/pull/1216) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1204 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1216 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E09](P-E09-noi-trang-tien-do.md) đã gộp); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md)
 
 ## Mục lục đọc
@@ -56,10 +56,11 @@ Tác giả gõ thêm một câu vào ý «Lá thư trong mái chèo» rồi bấ
 | 7 | Đổi màn, đóng cửa sổ khi trang Tiến độ đang ghi (hồi quy) | như nay |
 | 8 | Màn đã gỡ rồi mới đóng cửa sổ | hàm cũ không được gọi |
 | 9 | Ý vẫn lưu lỗi, đóng lần hai | có hộp hỏi; chọn ở lại thì chữ còn nguyên |
-| 10 | Soạn thảo lưu lỗi, tác giả chọn bỏ, nhưng màn khác lưu lỗi | cửa sổ ở lại, bản văn còn nguyên và gõ tiếp được |
-| 11 | Đang ghép Telex ở một ý, đóng cửa sổ | chữ được chốt và lưu, không treo |
+| 10 | Soạn thảo lưu lỗi, tác giả chọn bỏ, nhưng màn khác lưu lỗi | cửa sổ ở lại, bản văn còn nguyên, vùng viết **được mở khóa lại** như nút «Tiếp tục viết» (`cancelWindowClose()` và `handover.resume()`, không chỉ `cancelClose()`) |
+| 11 | Đang ghép Telex ở một ý, đóng cửa sổ (bộ thử dùng ghép chữ thật như `editor.spec.js`; sự kiện giả không kết thúc khi bỏ focus nên treo dù mã đúng) | chữ được chốt và lưu, không treo |
 | 12 | Hộp hỏi đang mở, bấm đóng lần nữa | vẫn một hộp, không lượt lưu thừa |
 | 13 | Không màn nào đăng ký, đổi màn | đổi ngay trong cùng lượt, như nay |
+| 14 | Lõi không trả lời lượt lưu ý, đóng cửa sổ; đóng lần nữa | hết hạn chờ thì ở lại; lần hai hỏi |
 
 ## Phạm vi sửa
 
@@ -73,9 +74,9 @@ Tác giả gõ thêm một câu vào ý «Lá thư trong mái chèo» rồi bấ
 - Đổi tên hàm kéo theo ba ca ở `app/tests/story-progress.spec.js` đang nạp thẳng tệp cũ: sửa đường dẫn, giữ kỳ vọng.
 - **Gộp ba giá trị:** có một «chưa xong» thì ở lại; không thì có một «cần hỏi» thì hỏi; còn lại là xong. Gọi đủ mọi hàm, không dừng ở hàm lỗi đầu tiên.
 - `hasPendingSaves()` trả ngay, để không màn nào đăng ký thì đổi màn không trễ một nhịp.
-- **Hộp chung** dùng lại chữ `studio.close.*`, nút giữ lại ghi «Ở lại». Trạng thái «đang hỏi» đặt cạnh `discardAskedBy` ở `writing-session.ts`: bấm đóng lần nữa chỉ đưa focus về hộp. Chọn bỏ thì gọi `destroyWindow()`; không gọi thì cửa sổ vẫn mở.
+- **Hộp chung** dùng lại chữ `studio.close.*`, nút giữ lại ghi «Ở lại». Trạng thái «đang hỏi» đặt cạnh `discardAskedBy` ở `writing-session.ts`: bấm đóng lần nữa chỉ đưa focus về hộp. Chọn bỏ ở hộp chung: bỏ phần của các màn khác, không hỏi lại chúng trong lượt này, **vẫn kết phiên viết và gửi số đo**, xong mới gọi `destroyWindow()`; phiên viết lỗi thì ở lại theo luật của Soạn thảo. Ngược lại, đã chọn bỏ ở hộp Soạn thảo mà màn khác «cần hỏi» thì hiện hộp chung.
 - **Thứ tự khi đóng, và khi đổi màn từ Soạn thảo:** các hàm đã đăng ký → hỏi nếu cần → phiên viết. Kiểm thế hệ yêu cầu đóng trước khi bỏ phiên.
-- **Trang Ý tưởng:** bỏ focus khỏi ô đang gõ như `commitWord()` rồi mới `flush`. Đóng cửa sổ khi ý đang có lỗi cũ thì thử lại đúng một lần, xung đột thì không. `create()` của «Ghi ý» phải trả kết quả: đang bận, thiếu nơi chứa, lỗi thì không được coi là xong. Đổi màn khi hộp «Ghi ý» có chữ: cũng lưu thành ý rồi đổi.
+- **Trang Ý tưởng:** bỏ focus khỏi ô đang gõ như `commitWord()` rồi mới `flush`. Ô «Nội dung» đã tự gửi lưu khi mất focus, nên **đọc «ý đang có lỗi» trước khi bỏ focus**: có thì `flush(true)`, không thì `flush()`, xung đột thì không thử lại; mỗi lần đóng đúng một lượt gửi. Lượt lưu dùng `withDeadline` như Tiến độ: quá hạn thì trả «chưa xong», giữ `op_id`, lần đóng sau thì hỏi. Cửa sổ ở lại thì trả focus về ô đang gõ. «Ghi ý» đang gửi dở thì chờ lượt đó xong. `create()` của «Ghi ý» phải trả kết quả: đang bận, thiếu nơi chứa, lỗi thì không được coi là xong. Đổi màn khi hộp «Ghi ý» có chữ: cũng lưu thành ý rồi đổi.
 
 ## Miền hỗ trợ
 
