@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng, Cần xử lý, Tiến độ.
-- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-E82](P-E82-sap-lai-trang-truyen.md) theo mô phỏng [#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266): phần này không phụ thuộc kiểu danh sách mới nên không phải chờ P-T25. Nguồn: đối chiếu thiết kế 29/12 18:10; A1.2 #119.
+- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-E82](P-E82-sap-lai-trang-truyen.md) theo mô phỏng [#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266): phần này không phụ thuộc kiểu danh sách mới nên không phải chờ P-T25. Nguồn: đối chiếu thiết kế 29/12 18:10; A1.2 #119. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 8.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
@@ -50,11 +50,11 @@
 
 ## Hợp đồng
 
-- **Tab trong trang** (A1.2 #119): «Quyển và Chương», Wiki, Ý tưởng, Cần xử lý, Tiến độ. Dùng lại dải tab của Thư viện và cách đăng ký của P-B62: trang Truyện không gọi tên mô-đun nào.
+- **Tab trong trang** (A1.2 #119; tab Wiki theo bảng B2): «Quyển và Chương», Wiki, Ý tưởng, Cần xử lý, Tiến độ. Tạo hồ sơ (ca 4) cần [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md): chưa gộp thì ẩn nút tạo. Dùng lại dải tab của Thư viện và cách đăng ký của P-B62: trang Truyện không gọi tên mô-đun nào.
 - **Một màn ở hai nơi:** `place` ở `registry.ts` nhận danh sách nơi, màn nhận phạm vi khóa qua `params`. [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) cũng sửa sổ này: bên gộp sau lấy `main`.
 - Wiki, Ý tưởng là **đúng màn của Thư viện với phạm vi khóa**, không dựng màn thứ hai; bộ lọc Truyện ẩn đi, có «Xem cả Thư viện». Bộ nhớ của màn (chỗ cuộn, câu tìm) giữ riêng theo phạm vi, nay đang chung một chỗ cho cả app.
 - **Cần xử lý, Tiến độ** hết là trang riêng: hiện dưới hàng tab, bỏ tiêu đề lớn và nút «Về <tên Truyện>». Công cụ tắt thì không có tab.
-- Đổi tab đi qua cổng chờ chung của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md); cổng ở `App.svelte` nay chỉ chạy khi `route.page === "feature"`.
+- Đổi tab đi qua cổng chờ chung của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md).
 - Tab nằm ở địa chỉ của tuyến `story`. Nhớ tab đang xem của từng Truyện trong phiên.
 - **Không ghi số cạnh Wiki:** `wiki_profile_list` không trả tổng. Ý tưởng có `total` thì ghi.
 - **Timeline giữ liên kết và trang riêng như nay**, chờ chủ dự án: #119 kể Timeline ở Soạn thảo, B2 vẽ ở trang Truyện. Hành trình viết, Thuật ngữ bản dịch là việc của [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md).

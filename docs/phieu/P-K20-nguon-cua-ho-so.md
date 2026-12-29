@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, sao lưu.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-36. Bảng `wiki_citations` có từ đầu, chưa ca dùng nào ghi, codec chưa mang.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-36. Bảng `wiki_citations` có từ đầu, chưa ca dùng nào ghi, codec chưa mang. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1.
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1238); **Mở khóa** —
@@ -50,6 +50,7 @@ Hồ sơ ghi «mất ngón út bàn tay trái». Đầu hồ sơ có «Nguồn: 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch.** Theo khuôn liên kết tên của P-M93.
+- **Neo mất rồi trở lại** (ca 4): lưu nay bỏ qua neo đã mất ở `n3_editor/anchor/scan.rs`. [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) thêm phép thử lại theo vai neo; phiếu này đăng ký vai của mình, không viết phép thứ hai. P-G03 chưa gộp thì để ca này làm cuối, sau khi lấy `main`.
 - Nối «tạo hồ sơ từ chữ đang bôi» do [P-E47](P-E47-ten-wiki-trong-vung-viet.md) gọi.
 
 ## Miền hỗ trợ

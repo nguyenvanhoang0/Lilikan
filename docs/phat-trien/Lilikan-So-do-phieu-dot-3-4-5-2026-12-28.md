@@ -24,6 +24,9 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-F22](../phieu/P-F22-thanh-dieu-huong-ro-dang-o-dau.md) | Thanh điều hướng rõ đang ở đâu (thêm 30/12) | — |
 | 1 | [P-F23](../phieu/P-F23-cua-so-nho-co-va-cho-dung.md) | Cửa sổ nhớ cỡ và chỗ đứng (thêm 30/12) | — |
 | 1 | [P-F25](../phieu/P-F25-hop-nhap-con-lai-qua-cong-cho.md) | Các hộp nhập còn lại qua cổng chờ (thêm 30/12) | — |
+| 2 | [P-F26](../phieu/P-F26-timeline-canh-nam-dung-chuong.md) | Timeline: cảnh đã viết nằm dưới Chương của nó (thêm 30/12) | P-E65 |
+| 1 | [P-F27](../phieu/P-F27-xep-canh-du-kien-va-gan-arc.md) | Xếp cảnh dự kiến, gắn Arc (thêm 30/12) | — |
+| 2 | [P-F28](../phieu/P-F28-man-su-co-va-hop-dong-noi-dung.md) | Hộp đóng, màn sự cố và lỗi mở kho (thêm 30/12) | P-E76 |
 | 1 | [P-F19](../phieu/P-F19-trang-ung-dung-thanh-tab.md) | Tìm kiếm, Cài đặt thành tab (thêm 29/12) | P-F10, P-E81 |
 | 1 | [P-F20](../phieu/P-F20-don-thanh-trang-thai-va-dai-mo-lai.md) | Dọn thanh trạng thái, dải mở lại (thêm 29/12) | P-E60 |
 | 1 | [P-G02](../phieu/P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý bằng vài từ rời (thêm 29/12) | P-C35, P-A88 |
