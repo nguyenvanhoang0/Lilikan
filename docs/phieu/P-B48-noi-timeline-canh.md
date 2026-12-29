@@ -99,7 +99,7 @@ Tab Timeline và cột Arc (phiếu nối sau); danh sách và tạo Timeline �
 
 **Mã phiếu đã gộp có mở:** `StudioPage.svelte`, `DocPane.svelte`, `writing-session.ts`, `ToolRail.svelte` (là chỗ phải nối).
 
-**Chạm PR khác:** #1041 ở `timeline.rs`, `main.rs`, `tests/timeline.rs`, `commands.rs`; #1042, #1095, #1123, #1125, #938 ở `main.rs`: bên gộp sau lấy main.
+**Chạm PR khác:** đã lấy main có #1041 (thêm lệnh Arc và `sample-timelines.ts`, dùng lại được cho cầu mẫu). #1042, #1095, #1123, #1125, #938 còn chạm `main.rs`: bên gộp sau lấy main.
 
 **Câu hỏi cho TL** (không chặn: chưa có trả lời thì phiên sau làm theo đề xuất)
 1. Ca P-B71 «off hides every Timeline command» đòi cột chỉ có câu tắt, không nút nào; phiếu này đòi vẫn hiện cảnh và nút ghi mờ, lại ghi ca P-B71 chỉ đổi đường dẫn. Đề xuất: theo phiếu này, sửa kỳ vọng của đúng ca đó.

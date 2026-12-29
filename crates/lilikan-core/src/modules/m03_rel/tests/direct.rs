@@ -510,3 +510,4 @@ mod places;
 mod ranks;
 mod reader;
 mod removal;
+mod skills;
