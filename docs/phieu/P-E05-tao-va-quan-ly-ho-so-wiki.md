@@ -91,32 +91,38 @@ Trang soạn hồ sơ; gộp hồ sơ; số chỗ dùng.
 
 ## Bàn giao
 
-**Đã xong, chờ duyệt (29/12).** Tạo, đổi tên, tên khác, nhãn, Lưu trữ và Hoàn tác chạy qua lệnh thật. Đã đọc 13/13.
+**Đã sửa theo duyệt vòng 1, chờ duyệt lại (30/12).** Tạo, đổi tên, tên khác, nhãn, Lưu trữ và Hoàn tác chạy qua lệnh thật. Đã đọc 13/13.
+
+**Sửa vòng 1** (ca ở `wiki-write.spec.js`, đỏ trên mã cũ)
+
+- «Quay lại» là lối rời trang: bấm hay Tab tới đều không tạo hồ sơ; đã chọn nhãn thì hỏi.
+- `pending-op.ts`: lượt ghi chưa rõ kết quả giữ `op_id` tới khi xong hoặc lõi từ chối (`input`, `notfound`, `conflict`). Kho bận, công cụ tắt không trả lời cho lượt đầu.
+- Tra trùng khi Wiki tắt báo câu `loi.module.off`. Thông báo Lưu trữ có «Xem trong Lưu trữ».
 
 **Mã ở đâu** (`features/wiki-browse/`)
 
-- `WikiNewView.svelte`, `new-profile.ts`: trang tạo. `ProfileDialog.svelte`: khung của bốn hộp.
-- `profile-writer.ts`: xếp hàng lượt ghi theo hồ sơ, đọc lại sau khi ghi, Hoàn tác. Không gắn với màn, vì nút Hoàn tác còn bấm được khi đã rời trang. `publishProfile` ở `live.ts` báo cho danh sách và trang đang mở; phiếu nối trang soạn dùng lại được.
-- Đường về: `history.replaceState` giữ `trail` rồi phát `hashchange`; không sửa `App.svelte`. Ca đầu của `wiki-write.spec.js` chứng minh.
+- `WikiNewView.svelte`, `new-profile.ts`: trang tạo. `ProfileDialog.svelte`: khung bốn hộp.
+- `profile-writer.ts`: xếp hàng lượt ghi, đọc lại, Hoàn tác; `publishProfile` ở `live.ts` báo cho danh sách và trang đang mở. Phiếu nối trang soạn dùng lại được.
+- Đường về: `history.replaceState` giữ `trail` rồi phát `hashchange`; không sửa `App.svelte`.
 
-**Chạm ngoài Phạm vi sửa:** màn mẫu `wiki-new` của P-B66 đổi mã thành `wiki-new-sample` để nhường mã cho màn thật (`wiki-edit/`, một dòng ở `IdeasSample.svelte`, hai tệp thử). Hành vi giữ nguyên.
+**Chạm ngoài Phạm vi sửa:** màn mẫu `wiki-new` của P-B66 đổi mã thành `wiki-new-sample` (`wiki-edit/`, `IdeasSample.svelte`, hai tệp thử). Hành vi giữ nguyên.
 
 **Chỗ lệch**
 
-- «Rời ô» hiểu là rời cụm ô (Thuộc về, tên, nhãn). Bấm sang nhãn mà tạo luôn thì không làm được ca ở Mục tiêu: gõ tên, gắn nhãn, rồi hồ sơ mới mở. Không có nút tạo (P-B66), nên thêm dòng «Nhấn Enter để tạo hồ sơ.»; Enter ở ô nhãn cũng tạo.
-- Danh sách chưa lọc được theo một Truyện, nên nhánh «chọn sẵn Truyện đang lọc» chưa có.
-- Hộp Đổi tên không có «Giữ tên cũ» và «Thay chữ trong bản văn»; hộp Lưu trữ không ghi số chỗ dùng (lõi chưa có).
-- Hồ sơ ở Lưu trữ: chỉ «Khôi phục» bấm được, vì lõi từ chối sửa.
+- «Rời ô» hiểu là rời cụm ô (Thuộc về, tên, nhãn), để gắn được nhãn trước khi tạo. Không có nút tạo (P-B66) nên có dòng «Nhấn Enter để tạo hồ sơ.»; Enter ở ô nhãn cũng tạo.
+- Danh sách chưa lọc được theo một Truyện nên chưa chọn sẵn theo bộ lọc.
+- Đổi tên không có «Giữ tên cũ», «Thay chữ trong bản văn»; Lưu trữ không ghi số chỗ dùng (lõi chưa có).
+- Hồ sơ ở Lưu trữ chỉ «Khôi phục» được, vì lõi từ chối sửa.
 
-**Nợ hình:** trang tạo, bốn hộp, dải trùng tên dựng từ bản sao `docs/thiet-ke/`, chưa đối chiếu canvas.
+**Nợ hình:** trang tạo, bốn hộp, dải trùng tên chưa đối chiếu canvas.
 
-**Chưa kiểm:** trên cửa sổ Tauri và Unikey thật (ô Người kiểm). Cầu mẫu chỉ mô phỏng lõi; Rust không đổi.
+**Chưa kiểm:** cửa sổ Tauri và Unikey thật (ô Người kiểm).
 
 **Câu hỏi cho TL**
 
-1. Chấp nhận «rời cụm ô» thay cho «rời ô»?
-2. Rời trang khi mới gõ tên, chưa gắn nhãn thì tên mất mà không hỏi, theo P-B66. Giữ vậy?
+1. Chấp nhận «rời cụm ô» thay cho «rời ô»? Người duyệt đề xuất giữ.
+2. `ideas/pending-op.ts` có cùng lỗi mất `op_id` khi gửi lại gặp kho bận; ngoài phạm vi nên chưa sửa. Mở phiếu riêng?
 
-**Môi trường:** mạng chặn `cdn.playwright.dev`; chạy bằng Chromium có sẵn qua cấu hình ngoài repo. Ba ca `p_c13_round_*` đỏ khi chạy bằng `root`, đạt bằng tài khoản thường.
+**Môi trường:** mạng chặn `cdn.playwright.dev`; dùng Chromium có sẵn. Ba ca `p_c13_round_*` đỏ khi chạy bằng `root`.
 
-**Tiêu hao:** 2 phiên; phiên này không đo được % hạn mức và ngữ cảnh, có thể đã quá mốc 150k.
+**Tiêu hao:** 3 phiên; không đo được % hạn mức.

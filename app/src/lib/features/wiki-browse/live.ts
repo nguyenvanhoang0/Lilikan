@@ -78,8 +78,15 @@ export const scopeOf = (scopeId: string, shared: boolean): ScopeTarget =>
     ? { kind: "library", id: scopeId as LibraryId }
     : { kind: "story", id: scopeId as StoryId };
 
-export const errorText = (error: unknown): string =>
-  t(`loi.${isAppError(error) ? error.code : "internal.bug"}`);
+// Wiki tắt: lượt ghi trả `module.off`, lượt đọc theo hợp đồng trả `contract.provider_off`.
+export const isWikiOff = (error: unknown): boolean =>
+  isAppError(error) &&
+  (error.code === "module.off" || error.code === "contract.provider_off");
+
+export function errorText(error: unknown): string {
+  if (isWikiOff(error)) return t("loi.module.off");
+  return t(`loi.${isAppError(error) ? error.code : "internal.bug"}`);
+}
 
 export async function readProfile(
   commands: AppCommands,

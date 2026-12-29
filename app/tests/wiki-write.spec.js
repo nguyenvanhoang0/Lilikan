@@ -64,11 +64,12 @@ async function open(
       profile(SAU, "Ông Sáu"),
     ],
     writingIn = null,
+    archive = [],
     faults = [],
   } = {},
 ) {
   await page.addInitScript(
-    ({ stories, profiles, writingIn, faults }) => {
+    ({ stories, profiles, writingIn, archive, faults }) => {
       if (!sessionStorage.getItem("lilikan.sample")) {
         const doc = "00000000-0000-0000-0003-000000000001";
         const contextOf = (i) => "00000000-0000-0000-0004-00000000000" + i;
@@ -110,12 +111,13 @@ async function open(
                     scroll_ratio: null,
                   },
             wiki: profiles,
+            archive: { rows: archive, restored: {} },
           }),
         );
       }
       window.lilikanSample = { faults, held: [], calls: [] };
     },
-    { stories: STORIES, profiles, writingIn, faults },
+    { stories: STORIES, profiles, writingIn, archive, faults },
   );
   await page.goto(url);
   return sampleIpc(page.evaluate.bind(page));
@@ -244,6 +246,70 @@ test("creates when leaving the fields for a blank spot, not for navigation", asy
   expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(1);
 });
 
+const backButton = (page) => button(page, "Quay lại");
+for (const [way, leave] of [
+  ["a click on Back", (page) => backButton(page).click()],
+  ["a slow click on Back", (page) => backButton(page).click({ delay: 100 })],
+  [
+    "a click on the Back icon",
+    (page) => backButton(page).locator("svg").click(),
+  ],
+  [
+    "Shift+Tab to Back and Enter",
+    async (page) => {
+      await page.keyboard.press("Shift+Tab");
+      await page.keyboard.press("Shift+Tab");
+      await expect(backButton(page)).toBeFocused();
+      await page.keyboard.press("Enter");
+    },
+  ],
+]) {
+  test(`leaves without creating through ${way}`, async ({ page }) => {
+    const ipc = await open(page, "/#/p/wiki");
+    await button(page, "+ Tạo hồ sơ").click();
+    await nameBox(page).fill("Triều");
+    await leave(page);
+    await expect(page).toHaveURL(/#\/p\/wiki$/);
+    await expect(page.getByRole("link", { name: /Hạnh/ })).toBeVisible();
+    expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
+  });
+
+  test(`asks about the chosen label after ${way}`, async ({ page }) => {
+    const ipc = await open(page, "/#/p/wiki");
+    await button(page, "+ Tạo hồ sơ").click();
+    await page.getByText("Nhân vật", { exact: true }).click();
+    await nameBox(page).fill("Triều");
+    await leave(page);
+    const dialog = page.getByRole("dialog", { name: "Bỏ trang hồ sơ mới?" });
+    await button(dialog, "Ở lại").click();
+    await expect(nameBox(page)).toHaveValue("Triều");
+    await expect(
+      page.getByRole("checkbox", { name: "Nhân vật" }),
+    ).toBeChecked();
+    await backButton(page).click();
+    await button(dialog, "Bỏ trang mới").click();
+    await expect(page).toHaveURL(/#\/p\/wiki$/);
+    expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
+  });
+}
+
+test("passing over Back with the keyboard keeps the typed name", async ({
+  page,
+}) => {
+  const ipc = await open(page, "/#/p/wiki-new");
+  await nameBox(page).fill("Triều");
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(backButton(page)).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(nameBox(page)).toBeFocused();
+  expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
+  await page.keyboard.press("Enter");
+  await expect(title(page, "Triều")).toBeVisible();
+  expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(1);
+});
+
 test("asks before leaving once a label is chosen", async ({ page }) => {
   await open(page, "/#/p/wiki-new");
   await page.getByText("Nhân vật", { exact: true }).click();
@@ -289,10 +355,12 @@ test("drops a late lookup of the previous name", async ({ page }) => {
   await nameBox(page).fill("Ông Sáu");
   await expect.poll(() => ipc.held()).toHaveLength(1);
   await nameBox(page).fill("Triều");
+  const done = async (command, count) =>
+    (await sent(ipc, command)).filter((call) => call.done).length === count;
+  // Lượt tra của tên mới về trước, rồi lượt của tên cũ mới về và đọc xong hồ sơ trùng.
+  await expect.poll(() => done("wikiProfileFind", 1)).toBe(true);
   await ipc.release("wikiProfileFind", 1);
-  await expect
-    .poll(async () => (await sent(ipc, "wikiProfileFind")).length)
-    .toBe(2);
+  await expect.poll(() => done("wikiProfileGet", 1)).toBe(true);
   await expect(page.getByText(/Đã có hồ sơ tên/)).toHaveCount(0);
 });
 
@@ -303,27 +371,64 @@ test("opens the existing profile instead", async ({ page }) => {
   await expect(title(page, "Ông Sáu")).toBeFocused();
 });
 
-test("resends a timed-out creation as the same operation", async ({ page }) => {
+// `internal.bug` là mã giao diện nhận khi phản hồi IPC bị mất, dù danh mục ghi không thử lại.
+for (const [typed, code, next] of [
+  ["Triều", "op.timeout", null],
+  ["Triều", "op.timeout", "db.busy"],
+  ["Triều", "op.timeout", "module.off"],
+  ["Triều", "internal.bug", null],
+  ["Ông Sáu", "op.timeout", "db.busy"],
+  ["Ông Sáu", "internal.bug", "db.busy"],
+])
+  test(`resends the same creation of ${typed} after ${code}, then ${next}`, async ({
+    page,
+  }) => {
+    const sends = next ? 3 : 2;
+    const ipc = await open(page, "/#/p/wiki-new", {
+      faults: [
+        { command: "wikiProfileCreate", callNumber: 1, code, after: true },
+        ...(next
+          ? [{ command: "wikiProfileCreate", callNumber: 2, code: next }]
+          : []),
+      ],
+    });
+    await nameBox(page).fill(typed);
+    await nameBox(page).press("Enter");
+    if (typed === "Ông Sáu") await button(page, "Vẫn tạo hồ sơ mới").click();
+    for (let count = 1; count < sends; count += 1) {
+      await expect(button(page, "Thử lại")).toBeVisible();
+      await expect(nameBox(page)).toHaveAttribute("readonly", "");
+      await button(page, "Thử lại").click();
+    }
+    await expect(title(page, typed)).toBeVisible();
+    const [first, ...resent] = await sent(ipc, "wikiProfileCreate");
+    expect(resent).toHaveLength(sends - 1);
+    for (const { req } of resent) expect(req).toEqual(first.req);
+    await page.goto("/#/p/wiki");
+    await expect(
+      page.locator("[data-profile-name]", { hasText: typed }),
+    ).toHaveCount(typed === "Ông Sáu" ? 2 : 1);
+  });
+
+test("unlocks the name when the resend is refused", async ({ page }) => {
   const ipc = await open(page, "/#/p/wiki-new", {
     faults: [
-      {
-        command: "wikiProfileCreate",
-        callNumber: 1,
-        code: "op.timeout",
-        after: true,
-      },
+      { command: "wikiProfileCreate", callNumber: 1, code: "op.timeout" },
+      { command: "wikiProfileCreate", callNumber: 2, code: "input.invalid" },
     ],
   });
   await nameBox(page).fill("Triều");
   await nameBox(page).press("Enter");
-  await expect(button(page, "Thử lại")).toBeVisible();
-  await expect(nameBox(page)).toHaveAttribute("readonly", "");
   await button(page, "Thử lại").click();
-  await expect(title(page, "Triều")).toBeVisible();
-  const [first, second] = await sent(ipc, "wikiProfileCreate");
-  expect(second.req).toEqual(first.req);
-  await page.goto("/#/p/wiki");
-  await expect(page.getByRole("link", { name: /Triều/ })).toHaveCount(1);
+  await expect(nameBox(page)).toBeEditable();
+  await nameBox(page).fill("Triều Dâng");
+  await nameBox(page).press("Enter");
+  await expect(title(page, "Triều Dâng")).toBeVisible();
+  const ids = (await sent(ipc, "wikiProfileCreate")).map(
+    ({ req }) => req.op_id,
+  );
+  expect(ids[1]).toBe(ids[0]);
+  expect(ids[2]).not.toBe(ids[0]);
 });
 
 test("locks the name while sending and ignores Enter during composition", async ({
@@ -366,6 +471,36 @@ test("keeps the typed name when the core says Wiki is off", async ({
   await expect(page.getByText("Tính năng này đang tắt ở đây.")).toBeVisible();
   await expect(nameBox(page)).toHaveValue("Triều");
   await expect(nameBox(page)).toBeEditable();
+});
+
+test("says Wiki is off when only the lookup knows it", async ({ page }) => {
+  const ipc = await open(page, "/#/p/wiki-new", {
+    faults: [1, 2].map((callNumber) => ({
+      command: "wikiProfileFind",
+      callNumber,
+      code: "contract.provider_off",
+    })),
+  });
+  await nameBox(page).fill("Triều");
+  await expect
+    .poll(async () => (await sent(ipc, "wikiProfileFind")).length)
+    .toBe(1);
+  await nameBox(page).press("Enter");
+  await expect(page.getByRole("alert")).toContainText(
+    "Tính năng này đang tắt ở đây.",
+  );
+  await expect(nameBox(page)).toHaveValue("Triều");
+  await expect(nameBox(page)).toBeEditable();
+  expect(await sent(ipc, "wikiProfileCreate")).toHaveLength(0);
+  // Cờ đã nhớ bị bỏ: trở lại phạm vi này thì hỏi lõi lại.
+  const reads = async () =>
+    (await requests(ipc, "cfgScopeGet")).filter(
+      ({ target }) => target.id === STORIES[0].id,
+    ).length;
+  const before = await reads();
+  await pickScope(page, "Nhà ga cuối tuyến");
+  await pickScope(page, "Mùa gió chướng");
+  await expect.poll(reads).toBe(before + 1);
 });
 
 test("explains a story whose Wiki is off", async ({ page }) => {
@@ -471,6 +606,36 @@ test("undoes a rename from the list and retries a busy undo", async ({
     "Hạnh",
     "Ông Sáu",
   ]);
+});
+
+test("opens the archived profile in the archive from the notice", async ({
+  page,
+}) => {
+  // Lưu trữ của cầu mẫu không nối với Wiki mẫu, nên cấp sẵn hàng mà lõi sẽ trả.
+  const row = (object_id, name) => ({
+    number: null,
+    object_id,
+    item_kind: "wiki_profile",
+    title: name,
+    scope_id: STORIES[0].id,
+    story_id: STORIES[0].id,
+    story_title: STORIES[0].title,
+    archived_utc_ms: 0,
+    root_id: object_id,
+    volume: null,
+    attached: null,
+  });
+  await open(page, profileUrl(HANH), {
+    archive: [row(HANH, "Hạnh"), row(SAU, "Ông Sáu")],
+  });
+  await command(page, "Lưu trữ…");
+  await button(page.getByRole("dialog"), "Lưu trữ").click();
+  await expect(button(toast(page), "Hoàn tác")).toBeVisible();
+  await button(toast(page), "Xem trong Lưu trữ").click();
+  await expect(page).toHaveURL(new RegExp(`#/p/archive\\?focus=${HANH}$`));
+  await expect(page.locator("li[data-highlighted]")).toHaveCount(1);
+  await expect(page.locator("li[data-highlighted]")).toContainText("Hạnh");
+  await expect(toast(page)).toHaveCount(0);
 });
 
 for (const code of ["db.busy", "conflict.stale"])

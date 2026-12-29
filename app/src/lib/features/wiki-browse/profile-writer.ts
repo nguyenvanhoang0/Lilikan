@@ -8,12 +8,16 @@ import type { OpId } from "../../types/gen/OpId";
 import type { WikiProfileGetRes } from "../../types/gen/WikiProfileGetRes";
 import {
   errorText,
+  isWikiOff,
   publishProfile,
   scopeOf,
   session,
   type WikiSession,
 } from "./live";
 import { PendingOp } from "./pending-op";
+
+const archiveHref = (id: string) =>
+  "#/p/archive?" + new URLSearchParams({ focus: id }).toString();
 
 // Việc hiện thông báo, chạy khi hộp đã đóng để nút Hoàn tác trả focus đúng chỗ.
 export type Announce = () => void;
@@ -45,7 +49,7 @@ export class ProfileWriter {
     try {
       return await turn;
     } catch (error) {
-      if (isAppError(error) && error.code === "module.off") {
+      if (isWikiOff(error)) {
         const { scope_id, shared } = this.#profile;
         this.#commands.features.invalidate(scopeOf(scope_id, shared));
       }
@@ -134,6 +138,8 @@ export class ProfileWriter {
         await this.#move(undo, false);
         this.#tellRestored();
       },
+      // Trang Lưu trữ tô hàng này; nhãn nút là mặc định của thông báo.
+      () => (globalThis.location.hash = archiveHref(this.id)),
     );
   }
 
@@ -170,10 +176,18 @@ export class ProfileWriter {
     }
   }
 
-  #announce(message: string, undo: () => Promise<void>): Announce {
+  #announce(
+    message: string,
+    undo: () => Promise<void>,
+    onview?: () => void,
+  ): Announce {
     return () => {
       if (this.#stale) return;
-      showToast({ message, onundo: () => this.#attempt(undo) });
+      showToast({
+        message,
+        onundo: () => this.#attempt(undo),
+        ...(onview ? { onview } : {}),
+      });
     };
   }
 

@@ -3,7 +3,6 @@
 <script lang="ts">
   import { onDestroy, onMount, tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
-  import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast } from "../../shell/toast";
@@ -18,6 +17,7 @@
   import { guardRoute } from "./leave-guard";
   import {
     errorText,
+    isWikiOff,
     profileHref,
     publishProfile,
     scopeOf,
@@ -30,7 +30,7 @@
     type ScopeChoices,
   } from "./new-profile";
   import NoticeBand from "./NoticeBand.svelte";
-  import { isUncertain, PendingOp } from "./pending-op";
+  import { PendingOp } from "./pending-op";
   import TypeChecks from "./TypeChecks.svelte";
 
   let { onback }: FeatureViewProps = $props();
@@ -61,6 +61,7 @@
   let proceed: () => void = () => undefined;
 
   let page: HTMLDivElement;
+  let back: HTMLButtonElement;
   let group = $state<HTMLDivElement>();
   let input = $state<HTMLInputElement>();
   let left = false;
@@ -154,7 +155,6 @@
     if (phase === "sending" || phase === "created") return;
     const resending = phase === "unsure";
     const request = { scope_id: scope, title, type_codes: [...chosen] };
-    let sent = resending;
     phase = "sending";
     failure = undefined;
     try {
@@ -166,20 +166,14 @@
           return;
         }
       }
-      sent = true;
       const { profile_id } = await ops.run(JSON.stringify(request), (op_id) =>
         commands.wikiProfileCreate({ op_id, ...request }),
       );
       phase = "created";
       open(profile_id, request.title);
     } catch (error) {
-      if (isAppError(error) && error.code === "module.off") {
-        commands.features.invalidate(target);
-      }
-      phase =
-        sent && isUncertain(error) && isAppError(error) && error.retry
-          ? "unsure"
-          : "idle";
+      if (isWikiOff(error)) commands.features.invalidate(target);
+      phase = ops.unsure ? "unsure" : "idle";
       failure = { error, again: () => void create(evenIfSame) };
     }
   }
@@ -207,7 +201,8 @@
     // Đổi cửa sổ thì ô vẫn là phần tử đang chọn; ô bị gỡ thì không có nơi bấm nào.
     const switched = page.ownerDocument.activeElement === event.target;
     if (switched || composing || !next || group?.contains(next)) return;
-    // Lối đi nơi khác nhận focus ở ngoài trang.
+    // Lối đi nơi khác: «Quay lại», hoặc nơi nhận focus ở ngoài trang.
+    if (back.contains(next)) return;
     if (event.relatedTarget && !page.contains(next)) return;
     await tick();
     if (!left) settle();
@@ -261,7 +256,7 @@
 {/snippet}
 
 <div class="page" bind:this={page}>
-  <button class="back" type="button" onclick={onback}>
+  <button class="back" type="button" bind:this={back} onclick={onback}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M19 12H5M11 6l-6 6 6 6" />
     </svg>
