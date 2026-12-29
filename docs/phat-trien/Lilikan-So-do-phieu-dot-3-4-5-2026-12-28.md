@@ -101,11 +101,10 @@ graph LR
 
 ## Đợt 4 · Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc
 
-34 phiếu chưa xong.
+33 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
-| 0 | [P-E21](../phieu/P-E21-man-menh-de.md) | Màn Mệnh đề: danh sách, bảng ai biết gì, thêm mệnh đề, điểm kết thúc | — |
 | 0 | [P-E22](../phieu/P-E22-man-bo-lich.md) | Màn Bộ lịch: tạo từ mẫu, sửa con số ở mức Cơ bản | — |
 | 0 | [P-E23](../phieu/P-E23-man-gan-gio-va-truc-the-gioi.md) | Hộp Gắn thời gian cho cảnh và Timeline theo thời gian thế giới | — |
 | 0 | [P-E24](../phieu/P-E24-man-wiki-x-timeline.md) | Màn Wiki × Timeline: dữ kiện của hồ sơ theo từng Chương | — |
@@ -130,8 +129,8 @@ graph LR
 | 2 | [P-M96](../phieu/P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | P-M84, P-M55 |
 | 3 | [P-E36](../phieu/P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình, nơi chốn và cấp bậc | P-M84, P-M96 |
 | 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39, P-E22, P-E23, P-E19 |
-| 1 | [P-E50](../phieu/P-E50-diem-ket-thuc-menh-de.md) | Điểm kết thúc của mệnh đề và mẫu câu hỏi (thêm 29/12) | P-E21 |
-| 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E21, P-E50 |
+| 1 | [P-E50](../phieu/P-E50-diem-ket-thuc-menh-de.md) | Điểm kết thúc của mệnh đề và mẫu câu hỏi (thêm 29/12) | — |
+| 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E50 |
 | 4 | [P-E51](../phieu/P-E51-nen-tren-man-menh-de.md) | Ghi và xem lượt «Nền» trên màn Mệnh đề (thêm 29/12) | P-K03, P-E42 |
 | 0 | [P-K06](../phieu/P-K06-sua-va-hoan-tac-du-kien-theo-moc.md) | Sửa một bản ghi theo mốc và hoàn tác đúng một lượt ghi (thêm 29/12) | — |
 | 3 | [P-E43](../phieu/P-E43-lenh-tauri-du-kien-theo-moc.md) | Lệnh Tauri của Dữ kiện theo mốc | P-K06, P-M85 |
@@ -150,8 +149,6 @@ graph LR
   PB47[P-B47] --> PE44[P-E44]
   PD08[P-D08] --> PE37[P-E37]
   PE19[P-E19] --> PE40[P-E40]
-  PE21[P-E21] --> PE42[P-E42]
-  PE21[P-E21] --> PE50[P-E50]
   PE50[P-E50] --> PE42[P-E42]
   PE22[P-E22] --> PE40[P-E40]
   PE23[P-E23] --> PE40[P-E40]
@@ -186,15 +183,14 @@ graph LR
 
 ## Đợt 5 · tính năng kết hợp và phát hành
 
-15 phiếu chưa xong.
+14 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
 | 0 | [P-C28](../phieu/P-C28-bo-do-kho-lon.md) | Bộ kho lớn mẫu và bộ đo: tìm kiếm, mở kho, mở Chương trên 20 triệu từ | — |
 | 0 | [P-A79](../phieu/P-A79-neo-khi-chu-trich-lap.md) | Neo theo đúng chữ khi chữ trích lặp trong cùng một đoạn (thêm 29/12) | — |
-| 0 | [P-A80](../phieu/P-A80-luu-y-tuong-bao-cho-neo.md) | Sửa ý tưởng thì neo trên nội dung ý được dò lại (thêm 29/12) | — |
 | 0 | [P-M93](../phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md) | Xác nhận tên trong bản văn trỏ tới hồ sơ Wiki, liên kết đi theo khi sửa chữ |P-A79 |
-| 0 | [P-M94](../phieu/P-M94-dua-y-tuong-vao-wiki.md) | Đưa một ý tưởng vào hồ sơ Wiki, ghi một lần và giữ nguồn |P-A80 |
+| 0 | [P-M94](../phieu/P-M94-dua-y-tuong-vao-wiki.md) | Đưa một ý tưởng vào hồ sơ Wiki, ghi một lần và giữ nguồn | — |
 | 1 | [P-C29](../phieu/P-C29-dong-goi-cai-dat-windows.md) | Bộ cài Windows chạy được trên máy sạch | P-B52, P-B54 |
 | 1 | [P-K04](../phieu/P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) | Gói sao lưu mang liên kết tên trong bản văn và ý đã đưa vào Wiki | P-M93, P-M94, P-A75 |
 | 1 | [P-T23](../phieu/P-T23-thiet-ke-hop-dua-vao-wiki.md) | Thiết kế hộp «Đưa vào Wiki» trên canvas | P-M94 |
@@ -234,7 +230,6 @@ graph LR
   PK04[P-K04] --> PK05[P-K05]
   PK05[P-K05] --> PE48[P-E48]
   PA79[P-A79] --> PM93[P-M93]
-  PA80[P-A80] --> PM94[P-M94]
   PM93[P-M93] --> PK04[P-K04]
   PM93[P-M93] --> PK05[P-K05]
   PM94[P-M94] --> PK04[P-K04]

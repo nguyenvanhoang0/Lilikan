@@ -15,8 +15,8 @@
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 28–62 | 28–62 | 181 |
 | 2 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 144–158 | 144–158 | 325 |
-| 3 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 103–200 | 103–200 | 303 |
-| 4 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 1–55 | 1–55 | 211 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 103–201 | 103–201 | 320 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 1–60 | 1–60 | 262 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 149–300 | 149–300 | 467 |
 | 6 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 131–131 | 131–131 | 94 |
 | 7 | `crates/lilikan-core/src/modules/m01_idea/lifecycle.rs` | dòng 19–47 | 19–47 | 142 |

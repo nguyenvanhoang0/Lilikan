@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Mệnh đề; phiếu nối lệnh 8C-7 về sau.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027), vòng 2 [#1035](https://github.com/nguyenvanhoang0/Lilikan/pull/1035); điểm kết thúc và mẫu câu hỏi tách sang [P-E50](P-E50-diem-ket-thuc-menh-de.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng 8C-8, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md); theo A8 và A23 mục 4.
 
-- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1035 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1035 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** [P-E50](P-E50-diem-ket-thuc-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md)
 
 ## Mục lục đọc
@@ -81,9 +81,12 @@ Mở tab Mệnh đề của «Mùa gió chướng», tác giả thấy «Ai làm
 - [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
 - [x] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR, không commit; Bàn giao có mục «Chỗ lệch bản sao».
+  Hình vào nợ hình của phiếu, không chặn gộp (khung tạm).
   Bàn giao đã có; ảnh chưa đính được vì phiên làm chỉ có REST, không tải ảnh lên PR được. Người duyệt hoặc Người kiểm chụp ở `#/p/propositions`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1050 đã duyệt Đạt, PR ghép #1084 CI xanh cả tám job.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -118,3 +121,5 @@ Mở tab Mệnh đề của «Mùa gió chướng», tác giả thấy «Ai làm
 
 1. Lượt chưa tính đứng giữa truyện: các cột sau nó cũng ghi «Bản mẫu chưa tính lượt này», vì phụ thuộc lượt đó. Đồng ý không?
 2. Phiếu ghi tô «đúng hàng» của lượt xung đột: tôi tô người nhận. Đúng ý không?
+
+**Đóng phiếu (TL, 29/12):** PR #1050 đã gộp vào `main` qua PR ghép #1084. Bốn mục Nên sửa của lượt duyệt chuyển sang [P-E50](P-E50-diem-ket-thuc-menh-de.md) và [P-E42](P-E42-noi-man-menh-de.md); hình vào nợ hình.

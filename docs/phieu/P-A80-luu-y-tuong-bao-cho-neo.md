@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** đưa ý vào Wiki ([P-M94](P-M94-dua-y-tuong-vao-wiki.md)).
 - **Bản sửa của** TL chốt 29/12 theo mô phỏng [#1044](https://github.com/nguyenvanhoang0/Lilikan/pull/1044). Tách từ mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021) (TL 29/12). 
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1044 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1044 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-M94](P-M94-dua-y-tuong-vao-wiki.md)
 
 ## Mục lục đọc
@@ -77,6 +77,7 @@ Một câu của ý «Lá thư trong mái chèo» có neo. Tác giả sửa ý, 
 - [x] Mọi ca của Bảng ca đạt; ca 1, 2, 3, 6, 7, 8 đỏ trên mã cũ; ca 4, 5 là hồi quy, xanh sẵn.
 - [x] Bộ thử ý tưởng sẵn có đạt; chỉ thêm tham số ở chỗ gọi, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1061 đã duyệt Đạt, PR ghép #1084 CI xanh cả tám job.
 
 ## Không làm
 
@@ -93,3 +94,5 @@ Một câu của ý «Lá thư trong mái chèo» có neo. Tác giả sửa ý, 
 - **Tiêu hao:** một phiên; không đo được hạn mức.
 
 **Câu hỏi cho TL:** không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1061 đã gộp vào `main` qua PR ghép #1084.

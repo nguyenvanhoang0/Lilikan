@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** màn Ý tưởng, Duyệt nhanh, trang hồ sơ Wiki (đợt 5).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021), vòng 2 [#1034](https://github.com/nguyenvanhoang0/Lilikan/pull/1034); PR #937 đang sửa `wiki_reader.rs`, ai gộp sau lấy `main`; việc báo cho neo khi sửa ý tách ra [P-A80](P-A80-luu-y-tuong-bao-cho-neo.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, WIKI-05 ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)); 09 M2 §2 đã chốt cách giữ nguồn (TL 21/12) và để migration cho phiếu này.
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10), Schema · **Mô phỏng** #1034 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A80](P-A80-luu-y-tuong-bao-cho-neo.md) ([P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** codec, lệnh và màn «Đưa vào Wiki» (dự kiến)
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N10), Schema · **Mô phỏng** #1034 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A80](P-A80-luu-y-tuong-bao-cho-neo.md) #1061, [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md), [P-M19](P-M19-hop-dong-doc-wiki-v1-that.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** codec, lệnh và màn «Đưa vào Wiki» (dự kiến)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M94`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M94`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,8 +21,8 @@
 | 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 56–112 | 56–112 | 171 |
 | 7 | `crates/lilikan-core/src/contracts/wiki.rs` | dòng 171–206 | 171–206 | 206 |
 | 8 | `docs/phat-trien/hop-dong/doc/wiki.v1.toml` | dòng 1–52 | 1–52 | 472 |
-| 9 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 28–55 | 28–55 | 87 |
-| 10 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 203–275 | 203–275 | 334 |
+| 9 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 30–60 | 30–60 | 135 |
+| 10 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 204–283 | 204–283 | 363 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/edit.rs` | dòng 16–32 | 16–32 | 52 |
 | 12 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 45–62 | 45–62 | 104 |
 

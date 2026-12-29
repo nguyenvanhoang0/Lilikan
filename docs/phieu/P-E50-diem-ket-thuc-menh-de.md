@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** màn Mệnh đề ([P-E21](P-E21-man-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md)).
 - **Bản sửa của** Không có. Tách từ P-E21 theo mô phỏng [#1027](https://github.com/nguyenvanhoang0/Lilikan/pull/1027) (TL 29/12). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 6.
 
-- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E21](P-E21-man-menh-de.md); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
+- **Làn** B · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E21](P-E21-man-menh-de.md) đã gộp #1050); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E50`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**7 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E50`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,6 +18,8 @@
 | 3 | `docs/phieu/P-M91-dong-menh-de-va-goi-y-dong.md` | dòng 33–91 | 33–91 | 1.187 |
 | 4 | `docs/phieu/P-M91-dong-menh-de-va-goi-y-dong.md` | dòng 92–103 | 92–103 | 312 |
 | 5 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 42–75 | 42–75 | 360 |
+| 6 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 1–120 | 1–120 | 404 |
+| 7 | `app/src/lib/features/propositions/sample.ts` | dòng 1–368 | 1–368 | 1.253 |
 
 ## Mục tiêu
 
@@ -38,6 +40,10 @@ A8 mục 3 (dòng 1496–1505) và mục 5 (dòng 1555–1571) ở `docs/thiet-k
 - **Hoàn tác** đặt lại nguyên bản ghi đóng trước đó, như `restore_closing`: đúng kiểu đóng, chỗ đóng, tập đáp án cuối lúc đóng.
 - **Mẫu câu hỏi** nằm ở tầng ba của hộp thêm mệnh đề. Chọn mẫu thì điền câu hỏi và đáp án gợi ý; ô tác giả đã gõ thì không ghi đè, hỏi trước.
 - Cảnh dùng `Dropdown`, giữ thứ tự kể.
+- **Dọn ba mục Nên sửa của P-E21** (duyệt PR #1050):
+  - Hoàn tác chỉ trả lại đúng việc nêu trong câu báo. Nay `#apply` ở `sample.ts` đặt lại cả trạng thái cũ: thêm lượt, tắt lượt 7, bấm Hoàn tác thì lượt 7 bật lại.
+  - Chọn từ Wiki so không phân biệt hoa thường như khi gõ: gõ «lan» rồi chọn «Lan» thì không thành hai đáp án (`pickWiki`, `wikiAnswers`).
+  - Bàn giao ghi lý do từng phần của A8 mục 1, 2 chưa vẽ: khung «Kiểm lỗi bằng luật», «Tiêu đề / Chi tiết» của Lượt, «Xem tại cảnh này», thẻ «Đang lọc».
 
 ## Miền hỗ trợ
 
@@ -53,6 +59,7 @@ A8 mục 3 (dòng 1496–1505) và mục 5 (dòng 1555–1571) ở `docs/thiet-k
 
 ## Nghiệm thu
 
+- [ ] Hoàn tác sau hai việc liên tiếp chỉ trả lại việc nêu ở câu báo; «lan» và «Lan» là một đáp án.
 - [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
 - [ ] Đóng, mở lại, giữ đóng mỗi thao tác một lần Hoàn tác, về đúng bản ghi trước.
 - [ ] Tắt «tính Độc giả» khi chỉ Độc giả còn thiếu: «sáng tỏ» bật lên.
