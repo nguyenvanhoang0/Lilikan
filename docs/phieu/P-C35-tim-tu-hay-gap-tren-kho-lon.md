@@ -57,7 +57,7 @@
 
 - **Phiên đầu chỉ nộp kế hoạch**, kèm số đo tách **trong** bước đối chiếu. Mô phỏng đã đo: chậm vì đối chiếu từng đoạn (8,6 giây), xếp hạng chỉ khoảng 0,25 giây. Cách làm: xét từng **Doc** một lần trước, rồi mới duyệt đoạn; dừng khi đủ `limit`. Không đổi thứ tự kết quả, không đếm ở nền.
 - Ô tìm Ý tưởng nay gọi với `limit` lớn nhất rồi mới lọc ra ý: thêm ở N5 một trường lọc nhận nguồn Ý tưởng **cộng** danh sách Doc là thân ý trong phạm vi. Không dùng `source_parts` một mình: thân ý nằm chung nguồn `n3` với bản văn, lọc theo nguồn thì mất kết quả. [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) cùng sửa: bên gộp sau lấy `main`.
-- Mức trần 1.000 đoạn, đếm theo Doc, là tham số mới ở `tham_so_mac_dinh.toml` (`thu`). Chạm trần thì chỉ ghi «Bản thảo · hơn 1.000 đoạn (trong N Chương của phạm vi)», bỏ số Chương và số nháp khớp. **Chờ chủ dự án** đồng ý câu này; chưa trả lời thì làm trọn phần tốc độ, để câu hiện nay cho truyện dưới trần.
+- Mức trần 1.000 đoạn, đếm theo Doc, là tham số mới ở `tham_so_mac_dinh.toml` (`thu`). Chạm trần thì chỉ ghi «Bản thảo · hơn 1.000 đoạn (trong N Chương của phạm vi)», bỏ số Chương và số nháp khớp. Chủ dự án đồng ý câu này 29/12 22:00. Dưới trần thì câu như nay.
 
 ## Miền hỗ trợ
 

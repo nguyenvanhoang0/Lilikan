@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@
 | 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 268–330 | 268–330 | 204 |
 | 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 383–398 | 383–398 | 377 |
 | 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 869 |
+| 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–224 | 213–224 | 121 |
 
 ## Mục tiêu
 
@@ -50,6 +51,23 @@
 
 - Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
 - **Ngoài miền:** ô ghi ý một dòng cạnh con trỏ (P-E29, giữ luật «Esc là bỏ»); phím khi app không ở trước.
+
+## Phần 2 · Truyện mới bật sẵn Duyệt nhanh và vòng đời của ý (chủ dự án chốt 29/12 22:00)
+
+Tạo Truyện bằng «Viết tự do» hay «Kết hợp», mở Ý tưởng: có nút «Duyệt nhanh» và ô «Vòng đời», không phải tìm chỗ bật. Nay chỉ «Lập kế hoạch» có.
+
+- `danh_muc_ma.toml` `[kit_base]`: thêm `idea.review` vào `free` và `mix`. «Tự chọn từ đầu» vẫn trống. Sinh lại tệp bằng `tools/gen_ts.py`; sửa kỳ vọng của bộ thử cấu hình đúng ở hai bộ này.
+- Truyện **đã có** không tự đổi. Truyện nhận mặc định của Thư viện sau khi có phiếu này thì có; Thư viện chưa áp bộ nào thì ý ở Thư viện cũng có.
+- Tác giả tắt ở Bộ công cụ thì theo tác giả, đổi cách viết không bật lại (dấu tự chỉnh sẵn có).
+- Bảng A10 còn ghi Nâng cao, không bật sẵn: ghi Chỗ lệch, [P-T25](P-T25-danh-sach-va-trang-doc.md) sửa canvas. #1246 ([P-E04](P-E04-noi-bo-cong-cu.md)) cũng đọc bảng này: bên gộp sau sinh lại.
+
+| # | Tình huống | Được |
+|---|---|---|
+| 10 | Tạo Truyện với từng cách viết | ba cách đầu có, «Tự chọn từ đầu» không |
+| 11 | Truyện tạo trước phiếu này | giữ nguyên |
+| 12 | Tắt rồi đổi sang cách viết khác | vẫn tắt |
+
+Phạm vi thêm: `docs/phat-trien/sqlite/danh_muc_ma.toml` (phiếu cho phép), bộ thử `n6_framework/configuration/`, cầu mẫu, tệp sinh.
 
 ## Tiến độ
 

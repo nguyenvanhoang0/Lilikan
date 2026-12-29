@@ -58,6 +58,10 @@ Mỗi bảng nguồn ghi khác gì so với màn đã dựng, để TL viết ph
 - Trong miền: 1.920, 1.440, 1.100, 900 px; sáu chủ đề; chuột, bàn phím.
 - **Ngoài miền:** Kệ Truyện; Wiki.
 
+## Sửa kèm: bảng A10
+
+Duyệt nhanh và vòng đời của Ý tưởng bật sẵn ở cả ba cách viết (chủ dự án chốt 29/12 22:00). Sửa cột tương ứng ở bảng A10; mức Nâng cao đổi thành Cơ bản cho khớp đặc tả 09.
+
 ## Tiến độ
 
 - [ ] Hai chỗ còn thiếu vẽ ở bảng nháp
