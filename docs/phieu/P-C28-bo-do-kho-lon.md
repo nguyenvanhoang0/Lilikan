@@ -78,7 +78,7 @@ Một lệnh dựng được kho giả 20.000 bản văn, khoảng 20 triệu t�
 - [x] Số **đoạn** khớp và số Chương của từng truy vấn mẫu khớp số đếm độc lập lúc sinh kho; bộ đếm có luật bỏ dấu và dấu câu riêng, không mượn hàm của N5.
 - [x] Chạy đủ bảng phép đo ở cỡ vừa và cỡ lớn; tệp kết quả có số thật, nêu rõ phép nào vượt mục tiêu.
 - [x] Bộ thử thường ngày không chậm thêm quá 5 giây; CI không chạy cỡ vừa và lớn.
-- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [x] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** chạy cỡ lớn trên máy Windows 8 GB, gửi dòng JSON để TL ghi vào tệp kết quả.
 
 ## Không làm
@@ -90,13 +90,15 @@ Tối ưu mã; đổi mục tiêu; đo giao diện; đưa phép đo vào CI.
 - **Đã đọc 10/10 mục phiếu**, bước Bắt đầu 12/12, Rust 1/1. Đọc thêm: `resume.rs` (bản mở gần nhất), `opening.rs`, `backup/mod.rs`, `doc.rs` của N5 và `content.rs` của N4 để gọi đúng hàm công khai và hiểu số đo.
 - **Đã xong** bộ sinh kho, bộ đếm độc lập và bộ đo ở `crates/lilikan-core/tests/large_vault/`; số thật cỡ vừa và cả hai biến thể cỡ lớn ở [tệp kết quả](../phat-trien/Lilikan-Do-kho-lon-2026-12-29.md). Commit đo `39ed51a`.
 - **Vượt mục tiêu ở 20 triệu từ:** «và» p50 7,5 giây trong Truyện 3.000 Chương, 43,7 giây khi dồn một Truyện (mục tiêu p95 200 ms); mở kho ở lõi p50 3,5 giây (`mo_nguoi` 2 giây cho cả lượt mở). Cụm hiếm và từ không có đều đạt. Số tìm và mở kho cùng cỡ với số tham khảo của mô phỏng.
-- **Kiểm** 7 ca thường ngày, khoảng 3,5 giây; cỡ `small`, `medium`, `large_*` để `#[ignore]`. Chèn thử 12 lỗi vào bộ đo thì ca kiểm đều đỏ. `cargo test` 3.236 đạt; 3 ca `n5_search` `p_c13_round_*` về tệp chỉ đọc đỏ vì máy chạy quyền root, chạy lại bằng người dùng thường thì đạt. Fmt, clippy, SQLite, hợp đồng, `tools/check_*.py` đạt.
+- **Sửa sau duyệt vòng 1** (`1e703c37`) Bộ thử thường ngày của tệp này: CI Linux 6,15 → 1,04 giây, CI Windows 11,27 → 2,52 giây. Dựng một kho thay vì năm, kho nhỏ hơn, không gọi `git` và `powershell`. Ca lặp lại nay so chữ sinh ra và so chữ Chương dài giữa hai hạt giống; ca dựng kho so tổng kiểm đọc từ kho với đúng chữ đó.
+- **Kiểm** 6 ca thường ngày; cỡ `small`, `medium`, `large_*` để `#[ignore]`. Chèn lại 13 lỗi vào bộ đo thì ca kiểm đều đỏ. Chạy lại `medium`: tổng kiểm khớp tệp kết quả. `cargo test` 3.235 đạt, tính cả 3 ca `n5_search` `p_c13_round_*` về tệp chỉ đọc phải chạy bằng người dùng thường. Fmt, clippy, SQLite, hợp đồng, `tools/check_*.py` đạt.
+- **Thấy ngoài phạm vi** Một lượt `cargo test` toàn repo đứng yên hơn 9 phút trong `import_package` rồi bị dừng; chạy riêng bốn lượt đều đạt trong khoảng 1 phút, CI cũng đạt. Chưa rõ nguyên nhân.
 - **Cách làm cần biết** Cộng mười Truyện chỉ chạy 5 lượt vì là ước lượng; dựng lại chỉ mục và sao lưu tối đa 3 lượt. Tổng kiểm chỉ giống nhau khi giữ nguyên danh sách từ.
 - **Chưa thử** phần đọc CPU, RAM, loại ổ trên Windows (`powershell`); lỗi thì ghi `unknown`, không làm hỏng lượt đo.
-- **Còn mở** CI; ô Người kiểm trên Windows 8 GB.
+- **Còn mở** ô Người kiểm trên Windows 8 GB.
 - **Câu hỏi cho TL**
   1. Mở kho đã vượt `mo_nguoi` ngay ở lõi, có vẻ do `quick_check` trên tệp chỉ mục (đọc mã, chưa đo riêng). Có mở phiếu tối ưu riêng, cạnh phiếu cho tìm từ hay gặp không?
   2. Sao lưu cả Thư viện mất 3 đến 4 phút ở 20 triệu từ, chưa có mục tiêu. Có cần đặt không?
   3. Tệp kết quả chưa có dòng ở `docs/phat-trien/README.md` vì ngoài Phạm vi sửa; nhờ TL thêm.
 - **Câu hỏi cho chủ dự án** Không có.
-- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+- **Tiêu hao** 2 phiên; không có số đo hạn mức.
