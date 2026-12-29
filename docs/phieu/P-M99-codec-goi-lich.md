@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói; lệnh Lịch.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 3, 4, 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Tên hàm đổi ID con sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 10. TL viết lại theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). Vòng 2 [#1116](https://github.com/nguyenvanhoang0/Lilikan/pull/1116): TL chốt nốt, không cần vòng nữa. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 10.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1116 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1116 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M89](P-M89-gio-cua-canh.md), [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md)
 
 ## Mục lục đọc
@@ -105,7 +105,9 @@ Truyện có lịch Âm dương đã chỉnh, 7 cảnh có giờ, 3 sự kiện 
 - [x] So mọi cột của mọi bảng `cal_*` với kho gốc, không chỉ so hai lần chụp với nhau.
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử chung của codec (chụp, phục hồi, nhập, Sao chép Truyện) đạt; kho mẫu đợt 4 đi trọn vòng.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1198 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1198 đã duyệt Đạt.
 
 ## Không làm
 
@@ -136,3 +138,5 @@ Lệnh, giao diện.
 **Đọc ngoài mục lục:** phần còn lại của `m05_cal/` để biết mã nào ghi cột nào; `import/reconcile.rs`, `apply/children.rs` để biết N1 đổi ID và chọn cho con ra sao; `m04_tl/exchange/` làm khuôn.
 
 **Tiêu hao:** 1 phiên; không đo được % hạn mức. Ngữ cảnh vượt mốc 150k vì phần đọc N1.
+
+**Đóng phiếu (TL, 29/12):** PR #1198 đã gộp vào `main` qua PR ghép #1238. TL trả lời: câu 1 có, làm ở Phần 2 của [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) hàng 2; câu 2 để [P-K17](P-K17-codec-lich-nhanh.md) đo 3.000 cảnh. Ba mục Nên sửa về tốc độ và ca thiếu cũng ở phiếu đó.

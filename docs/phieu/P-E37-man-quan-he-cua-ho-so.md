@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 11. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169) 29/12. TL sửa theo mô phỏng [#1188](https://github.com/nguyenvanhoang0/Lilikan/pull/1188) 29/12.
 
-- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1188 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1188 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp) ([P-D08](P-D08-du-lieu-mau-the-gioi-dot-4.md) đã gộp #1152); **Mở khóa** [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md), [P-E38](P-E38-noi-man-quan-he.md)
 
 ## Mục lục đọc
@@ -62,7 +62,9 @@ Mở hồ sơ Hạnh › Quan hệ. Ở «Mọi lúc»: năm quan hệ, mỗi d�
 - [x] 300 quan hệ: kéo, phóng không giật thấy rõ.
 - [x] Không cuộn ngang trang ở 1.100 px.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1211 đã duyệt Đạt.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -94,3 +96,5 @@ Lệnh thật ([P-E38](P-E38-noi-man-quan-he.md)); mạng quan hệ toàn Truy�
 1. Khoảng có một biên «Chưa rõ»: ở mốc không kết luận được, dòng vẫn hiện kèm «Chưa rõ ở mốc này». Giữ, hay ẩn dòng?
 2. Thái độ ở hộp gỡ mặc định **không** chọn. Đúng ý không?
 3. Thêm trùng cặp đã có: lõi trả `existing` hoặc báo lỗi, bản mẫu chưa chặn vì phiếu chỉ nêu hai ca lỗi. Để P-E38 xử lý?
+
+**Đóng phiếu (TL, 29/12):** PR #1211 đã gộp vào `main` qua PR ghép #1238. TL trả lời: câu 1 giữ dòng kèm nhãn; câu 2 đúng ý; câu 3 làm ở [P-E38](P-E38-noi-man-quan-he.md). Bốn mục Nên sửa làm ở [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md).

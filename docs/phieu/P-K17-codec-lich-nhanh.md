@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói.
 - **Bản sửa của** Không có. TL viết 29/12 theo duyệt [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), ba mục Nên sửa. Chụp chạy ở **mọi** lượt sao lưu.
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M99](P-M99-codec-goi-lich.md); **Mở khóa** —
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198); **Mở khóa** —
 
 ## Mục lục đọc
 

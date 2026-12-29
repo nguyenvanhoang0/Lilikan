@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** hộp gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)), Cần đối chiếu.
 - **Bản sửa của** Không có. Viết 29/12 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539): danh sách `needs_review` nay trộn ID quan hệ, mệnh đề, bậc và kỹ năng, bên đọc không biết mỗi ID là gì. Chủ dự án đồng ý 29/12 08:09. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 5. TL sửa theo mô phỏng [#1160](https://github.com/nguyenvanhoang0/Lilikan/pull/1160) 29/12.
 
-- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1160 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1160 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M55](P-M55-cay-ky-nang.md) đã gộp #1071); **Mở khóa** [P-E30](P-E30-noi-gop-ho-so-wiki.md)
 
 ## Mục lục đọc
@@ -69,6 +69,7 @@ Tác giả gộp «Sáu lái đò» vào «Ông Sáu». Kết quả nói đượ
 - [x] Mọi ca của Bảng ca đạt; ca 1, 2 đỏ trước khi sửa, ca 3, 5 dùng nhật ký cũ ghi cố định.
 - [x] Bộ thử gộp của M2, M3, M6, M7 đạt; chỉ sửa kiểu của kỳ vọng, không sửa giá trị.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1196 đã duyệt Đạt.
 
 ## Không làm
 
@@ -86,3 +87,5 @@ Giao diện; đổi luật gộp.
 - **Tiêu hao** Một phiên, không đo được % hạn mức.
 
 **Câu hỏi cho TL:** không có.
+
+**Đóng phiếu (TL, 29/12):** PR #1196 đã gộp vào `main` qua PR ghép #1238. Không có câu hỏi.
