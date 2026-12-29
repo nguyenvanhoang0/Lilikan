@@ -1,7 +1,9 @@
 //! Chuyển người, đáp án và ghim của M6 khi gộp hồ sơ (phiếu P-M65).
 //! Không đọc công tắc tính năng hay vòng đời, để bật lại hoặc khôi phục không còn hồ sơ đã gộp.
 use super::*;
-use crate::contracts::profile_merge::{MergePart, ProfileMerge, ProfileMergeHook};
+use crate::contracts::profile_merge::{
+    MergePart, ProfileMerge, ProfileMergeHook, ReviewItem, ReviewKind,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -463,8 +465,21 @@ impl ProfileMergeHook for PropositionMerge {
         Ok(MergePart {
             duplicates: vec![],
             log,
-            needs_review: review.into_iter().collect(),
+            needs_review: review
+                .into_iter()
+                .map(|id| ReviewItem {
+                    kind: ReviewKind::Proposition,
+                    id,
+                })
+                .collect(),
         })
+    }
+
+    fn review_kind(&self, tx: &Transaction<'_>, id: Uuid) -> Result<Option<ReviewKind>, AppError> {
+        let known = tx
+            .prepare("SELECT 1 FROM prop_propositions WHERE proposition_id=?")?
+            .exists([id.as_bytes()])?;
+        Ok(known.then_some(ReviewKind::Proposition))
     }
 
     fn undo(&self, tx: &Transaction<'_>, op: &ProfileMerge, log: &Value) -> Result<(), AppError> {

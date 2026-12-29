@@ -81,13 +81,13 @@ idea_restore = { loai = "mutation", buoc = 7, mo_ta = "Khôi phục ý từ Lưu
 idea_tag_list = { loai = "query", buoc = 7, mo_ta = "Thẻ của một phạm vi qua list_tags (dùng: B41, TL 20/12)" }
 idea_tag_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo thẻ qua create_tag; tên trùng sau chuẩn hóa trả thẻ sẵn có (dùng: B41, TL 20/12)" }
 idea_tag_link = { loai = "mutation", buoc = 7, mo_ta = "Gắn hoặc gỡ một thẻ khỏi ý qua link_tag (linked true hoặc false) (dùng: B41, TL 20/12)" }
-idea_tag_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên thẻ qua rename_tag (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_tag_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ thẻ khỏi phạm vi và mọi ý đang gắn qua remove_tag (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_use_list = { loai = "query", buoc = 7, mo_ta = "Nơi dùng của một ý qua list_idea_uses (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_use_attach = { loai = "mutation", buoc = 7, mo_ta = "Gắn ý vào bản thảo, Chương hoặc cảnh dưới dạng Tham khảo qua attach_idea_use (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_use_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi loại một lượt dùng: Tham khảo, Dự định dùng, Đã dùng, qua set_idea_use_code (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_use_detach = { loai = "mutation", buoc = 7, mo_ta = "Gỡ một lượt dùng qua detach_idea_use, lấy lại được (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
-idea_use_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại lượt dùng đã gỡ qua restore_idea_use (P-M61) (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
+idea_tag_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên thẻ qua rename_tag (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_tag_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ thẻ khỏi phạm vi và mọi ý đang gắn qua remove_tag (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_use_list = { loai = "query", buoc = 7, mo_ta = "Nơi dùng của một ý qua list_idea_uses (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_use_attach = { loai = "mutation", buoc = 7, mo_ta = "Gắn ý vào bản thảo, Chương hoặc cảnh dưới dạng Tham khảo qua attach_idea_use (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_use_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi loại một lượt dùng: Tham khảo, Dự định dùng, Đã dùng, qua set_idea_use_code (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_use_detach = { loai = "mutation", buoc = 7, mo_ta = "Gỡ một lượt dùng qua detach_idea_use, lấy lại được (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_use_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại lượt dùng đã gỡ qua restore_idea_use (P-M61) (dùng: E06, TL 25/12, sửa 29/12)" }
 idea_review_open = { loai = "query", buoc = 7, mo_ta = "Lượt duyệt đang dở của phạm vi qua view_review, trống được: thẻ đang dừng, vị trí, bước hoàn tác gần nhất; không ghi vị trí, kho chỉ đọc vẫn đọc được (dùng: E29; P-E52, TL 29/12)" }
 idea_review_begin = { loai = "mutation", buoc = 7, mo_ta = "Mở lượt duyệt mới, thay lượt trước của phạm vi, qua begin_review; kiểm idea.review; trả ready hoặc index_pending (gọi lại cùng op_id) (dùng: E29; P-E52, TL 29/12)" }
 idea_review_next = { loai = "mutation", buoc = 7, mo_ta = "Thẻ kế qua next_card, bỏ qua ý đã mất hoặc ra khỏi bộ lọc; trả card, done hoặc index_pending kèm vị trí, tổng (dùng: E29; P-E52, TL 29/12)" }
@@ -115,7 +115,7 @@ wiki_definition_list = { loai = "query", buoc = 7, mo_ta = "Trường của mộ
 wiki_definition_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo trường tự đặt kèm các tùy chọn đầu tiên qua create_definition (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_option_list = { loai = "query", buoc = 7, mo_ta = "Tùy chọn còn chọn được của một trường qua list_selectable_options (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_option_add = { loai = "mutation", buoc = 7, mo_ta = "Thêm tùy chọn cho một trường qua add_option (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
-wiki_profile_merge = { loai = "mutation", buoc = 7, mo_ta = "Gộp hồ sơ nguồn vào hồ sơ đích qua merge_profiles_with_hooks; op_id là ID nhật ký gộp; Res có needs_review (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
+wiki_profile_merge = { loai = "mutation", buoc = 7, mo_ta = "Gộp hồ sơ nguồn vào hồ sơ đích qua merge_profiles_with_hooks; op_id là ID nhật ký gộp; Res có needs_review, mỗi mục gồm kind (relation, proposition, rank_holding, skill_learned, unknown) và id, xếp theo ID trong từng mô-đun (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 wiki_merge_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác một lượt gộp qua undo_merge_with_hooks; dữ liệu đã đổi sau gộp trả conflict.state, giữ nguyên cả lượt (dùng: phiếu nối ghi hồ sơ Wiki, dự kiến; TL 25/12)" }
 tl_view_get = { loai = "query", buoc = 7, mo_ta = "Bảng Timeline của một Truyện hoặc một Timeline độc lập qua read_timeline (TimelineKey): cảnh dự kiến, Chương, Arc; chưa lọc theo Quyển (dùng: B43, TL 20/12, sửa 21/12)" }
 tl_timeline_list = { loai = "query", buoc = 7, mo_ta = "Các Timeline của một nhánh qua list_timelines (dùng: B43, TL 20/12)" }

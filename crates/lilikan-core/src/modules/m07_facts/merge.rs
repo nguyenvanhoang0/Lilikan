@@ -1,7 +1,7 @@
 //! Nối chuỗi từ ảnh hai phía trước khi ghi, tránh để hàng vừa chuyển tự cắt hàng cùng phía.
 use super::*;
 use crate::contracts::profile_merge::{
-    MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate,
+    MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem, ReviewKind,
 };
 use crate::foundation::n2_library::review;
 use rusqlite::Row;
@@ -252,7 +252,7 @@ impl ProfileMergeHook for FactsMerge<'_> {
         op: &ProfileMerge,
         pairs: &[RelationDuplicate],
         log: &mut Value,
-    ) -> Result<Vec<Uuid>, AppError> {
+    ) -> Result<Vec<ReviewItem>, AppError> {
         let mut review = std::collections::BTreeSet::new();
         let mut current = None;
         let mut view = View {
@@ -309,7 +309,14 @@ impl ProfileMergeHook for FactsMerge<'_> {
                 );
             }
         }
-        Ok(review.into_iter().collect())
+        // ID là của quan hệ, thuộc M3, nên M7 không cài `review_kind`.
+        Ok(review
+            .into_iter()
+            .map(|id| ReviewItem {
+                kind: ReviewKind::Relation,
+                id,
+            })
+            .collect())
     }
     fn undo(&self, tx: &Transaction, op: &ProfileMerge, log: &Value) -> Result<(), AppError> {
         let conflict = || AppError::new("conflict.state").with_detail("Merged fact changed");
