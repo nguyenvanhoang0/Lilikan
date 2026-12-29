@@ -15,12 +15,12 @@
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md` | Bất biến | 24–30 | 118 |
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–70 | 40–70 | 73 |
-| 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 51–68 | 51–68 | 62 |
+| 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 51–68 | 51–68 | 42 |
 | 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
 | 5 | `docs/quy-trinh/phieu-viec.md` | dòng 140–144 | 140–144 | 258 |
 | 6 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
-| 7 | `src-tauri/src/tests/incident.rs` | dòng 2123–2203 | 2123–2203 | 262 |
-| 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–108 | 29–108 | 357 |
+| 7 | `src-tauri/src/tests/incident.rs` | dòng 2123–2203 | 2123–2203 | 294 |
+| 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–108 | 29–108 | 371 |
 
 TL điền lại mục lục khi P-B52 gộp.
 
@@ -104,30 +104,28 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 **Đã xong**
 
 - `navigation.rs`: phân loại ca 1–6 theo thế hệ cửa sổ, in `B89_NAVIGATION`. Quá hạn thì in tiến trình con WebView2 và ngăn xếp trước khi dọn A.
-- Ca 7: thiếu `before_exit` thì thay mẫu, tối đa ba lần. Cận 900 ms và trần 5.000 ms không đổi.
+- Ca 7: thiếu `before_exit` thì thay mẫu, tối đa ba lần.
 - Job lặp theo `[đo Windows]`: ghim Rust 1.101.0, dùng cache của job `tauri`, ghi tải máy mỗi 5 giây (`host_load.ps1`, dòng `B89_HOST`).
 
 **Số đo** (#1286, **không gộp**: mở trang trống, gắn listener, rồi mới điều hướng)
 
 - Mốc đầu tiên bị thiếu ở cả hai chặng là `NavigationCompleted` (ca 2): 5b ở cửa sổ thay, 5c ở A ban đầu, cùng một job. 726 lượt tải xanh chậm nhất 4,8 giây.
 - Điều hướng **chậm chứ không treo hẳn**: ba job đỏ khác có trang tải xong sau 12,8; 14,5 và 19,7 giây, dù WebView dựng xong trong 0,8 giây.
-- **Chuỗi lặp ở `8734dc1d` xanh 29 trên 29 lượt đã xong, nhưng không tính là đạt** (bảng dưới tính 22 lượt đầu). Job lặp không có cache, biên dịch lại khoảng 11 phút, nên ca nào cũng chạy khi máy ảo đã 12–22 phút tuổi:
+- **Chuỗi lặp ở `8734dc1d` xanh 29 trên 29 lượt đã xong, nhưng không tính là đạt** (bảng dưới tính 22 lượt đầu). Job lặp cũ không có cache nên ca chạy khi máy ảo đã 12–22 phút tuổi:
 
 | Tuổi máy ảo khi ca b17, b34 xong | Ca | Đỏ |
 |---|---|---|
-| dưới 5 phút, job thường | 60 | 0 |
 | 5–10 phút, job thường | 2.290 | 48 |
-| trên 10 phút, job thường | 50 | 0 |
 | trên 12 phút, job lặp | 440 | 0 |
 
-  Job thường: 120 lượt ngày 29/12, 30 lượt đỏ ở b17, b34. Ca đỏ hay đi liền hai, ba ca, nghĩa là một đợt chậm vài chục giây.
-- Số liệu nghiêng về việc nền của máy ảo sau khi khởi động. **Chưa chứng minh**, vì chưa biết tiến trình nào chiếm máy.
+  Job thường: 120 lượt ngày 29/12, 30 lượt đỏ ở b17, b34.
+- **Lượt đầu của chuỗi mới (`666efea3`, có cache) đỏ ngay**, ở `b52_b17_reports_the_held_vault_locked_reply` lúc 20:33:20–20:33:35 UTC. Từ 20:32:57 tới 20:33:42 một tiến trình `svchost` chiếm gần trọn một nhân CPU. CPU còn rảnh trên 60%, nên không phải thiếu CPU. Một lượt chưa đủ kết luận.
 
 **Bước kế**
 
-1. Đọc chuỗi mới ở #1286. Kiểm trước là job lặp có `full match: true` và ca chạy ở phút 5–10. Ở lượt đỏ, so giờ của `B89_NAVIGATION` với `B89_HOST`; xem `B89_PROCESSES`, `B52_STACK`, và có `page_requested` không.
+1. Đọc chuỗi mới nhất ở #1286 (nay ghi cả tên dịch vụ của `svchost`). So giờ mọi ca đỏ với `B89_HOST`; xem `B89_PROCESSES`, `B52_STACK`, và có `page_requested` không. Đếm cả đoạn `svchost` bận mà không đỏ. Ca `b52_b17_…` quá hạn chưa in `B89_PROCESSES`.
 2. Chạy đối chứng: thêm `[đo Windows]` vào tiêu đề #1275 trước một lần đẩy có nội dung, rồi bỏ ra ngay sau đó.
-3. Mốc chỉ vào mã Lilikan thì dừng, báo TL. Chỉ vào máy ảo thì cách sửa (tắt việc nền ở `quiet-windows`, hoặc nới hạn 15 giây theo Bất biến 4) nằm ngoài Phạm vi sửa hay cần TL chốt.
+3. Mốc chỉ vào mã Lilikan thì dừng, báo TL. Chỉ vào máy ảo thì cách sửa (tắt dịch vụ đó ở `quiet-windows`, hoặc nới hạn 15 giây theo Bất biến 4) nằm ngoài Phạm vi sửa hay cần TL chốt.
 4. b33 không tái hiện thì ghi số đo, báo TL.
 
 **Câu hỏi cho TL:** chưa có.
