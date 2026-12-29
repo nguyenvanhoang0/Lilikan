@@ -7,9 +7,10 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import { passageLabel } from "./labels";
+  import { chapterLabel, placeLabel } from "./labels";
   import {
     canWrite,
+    placedParts,
     scenesOfChapter,
     type SceneItem,
     type WritingPlace,
@@ -25,6 +26,10 @@
     hasNext: boolean;
     // Trang chứa cột đã có dải báo tình trạng kho thì cột không vẽ lại.
     showNotice?: boolean;
+    // Dòng nhỏ đứng trước nhóm cảnh dự kiến; thiếu thì cảnh dự kiến nối liền danh sách.
+    plannedLabel?: string;
+    // Đang gửi một cảnh dự kiến.
+    busy?: boolean;
     onstep: (step: -1 | 1) => void;
     onpick: (scene: SceneItem | null) => void;
     onaddplan: (name: string) => void;
@@ -38,6 +43,8 @@
     hasPrevious,
     hasNext,
     showNotice = true,
+    plannedLabel,
+    busy = false,
     onstep,
     onpick,
     onaddplan,
@@ -45,8 +52,10 @@
 
   const chapter = $derived(place.kind === "chapter" ? place.chapter : null);
   const shown = $derived(scenesOfChapter(scenes, chapter?.chapter_id ?? null));
-  const available = $derived(situation !== "off" && place.kind !== "draft");
-  const planCount = $derived(shown.filter((scene) => !scene.passage).length);
+  const available = $derived(place.kind !== "draft");
+  const planCount = $derived(
+    shown.filter((scene) => scene.passage === null).length,
+  );
   const pickedHere = $derived(
     shown.some(({ scene_id }) => scene_id === picked),
   );
@@ -84,6 +93,12 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
 {/snippet}
 
+{#snippet places(scene: SceneItem)}
+  {#each scene.parts ?? [scene.passage] as part, index (index)}
+    {#if part !== null}<small>{placeLabel(scene, part)}</small>{/if}
+  {/each}
+{/snippet}
+
 <div class="panel" data-scene-panel>
   {#if showNotice}<ViewStateNotice state={situation} />{/if}
   {#if situation === "off"}
@@ -102,9 +117,7 @@
             disabled={!hasPrevious}
             onclick={() => void step(-1)}
           />
-          <b>
-            {t("scene_forms.panel.chapter", { chapter: chapter.chapter_no })}
-          </b>
+          <b>{chapterLabel(chapter)}</b>
           <Button
             label={t("scene_forms.panel.next")}
             iconOnly
@@ -117,7 +130,10 @@
       <Button
         label={t("scene_forms.panel.add_plan")}
         icon={plus}
-        disabled={!canWrite(situation) || situation === "loading"}
+        disabled={!canWrite(situation) ||
+          situation === "loading" ||
+          situation === "off"}
+        {busy}
         onclick={() =>
           onaddplan(
             t("scene_forms.panel.plan_name", { number: planCount + 1 }),
@@ -134,9 +150,12 @@
       {/if}
       {#if shown.length > 0}
         <ul aria-label={t("scene_forms.panel.list")} bind:this={list}>
-          {#each shown as scene (scene.scene_id)}
+          {#each shown as scene, index (scene.scene_id)}
+            {#if plannedLabel && scene.passage === null && shown[index - 1]?.passage !== null}
+              <li class="group" data-planned-group>{plannedLabel}</li>
+            {/if}
             <li>
-              {#if scene.passage}
+              {#if placedParts(scene).length > 0}
                 <button
                   type="button"
                   class="scene"
@@ -146,21 +165,21 @@
                   onclick={() => onpick(scene)}
                 >
                   <b>{scene.title}</b>
-                  <small>
-                    {t("scene_forms.panel.passage", {
-                      passage: passageLabel(scene.passage),
-                      type: t(`scene_forms.type.${scene.type_code}`),
-                    })}
-                  </small>
+                  {@render places(scene)}
                 </button>
               {:else}
                 <div
-                  class="scene planned"
+                  class="scene"
+                  class:planned={scene.passage === null}
                   class:fresh={scene.fresh}
                   data-scene={scene.scene_id}
                 >
                   <b>{scene.title}</b>
-                  <small>{t("scene_forms.panel.planned")}</small>
+                  {#if scene.passage === null}
+                    <small>{t("scene_forms.panel.planned")}</small>
+                  {:else}
+                    {@render places(scene)}
+                  {/if}
                 </div>
               {/if}
             </li>
@@ -242,6 +261,12 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .group {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
   }
 
   .scene {

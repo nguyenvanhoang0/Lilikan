@@ -393,7 +393,7 @@ fn set_feature(vault: &Vault, target: ScopeTarget, key: &str, enabled: bool) {
 #[test]
 fn review_c02_feature_sources_resolve_in_order_at_each_scope() {
     let (_directory, vault) = sample_vault();
-    apply(&vault, STORY, kit("none", &[]));
+    // Truyện chưa áp bộ nào thì mới còn nhận Thư viện (P-C25, bất biến 7).
     apply(&vault, VOLUME, kit("none", &[]));
     assert_eq!(
         get_scope(&vault, VOLUME).features["wiki.prof"],
