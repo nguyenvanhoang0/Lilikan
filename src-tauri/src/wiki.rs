@@ -8,7 +8,8 @@ use lilikan_core::{
         WikiProfileCreateReq, WikiProfileCreateRes, WikiProfileFindReq, WikiProfileFindRes,
         WikiProfileGetReq, WikiProfileGetRes, WikiProfileListReq, WikiProfileListRes,
         WikiProfileRenameReq, WikiProfileRenameRes, WikiProfileRestoreReq, WikiProfileRestoreRes,
-        WikiProfileTypesSetReq, WikiProfileTypesSetRes,
+        WikiProfileTypesSetReq, WikiProfileTypesSetRes, WikiProfileVolumeSetReq,
+        WikiProfileVolumeSetRes,
     },
 };
 use tauri::State;
@@ -59,6 +60,14 @@ pub(crate) fn wiki_profile_types_set(
     req: WikiProfileTypesSetReq,
 ) -> Result<WikiProfileTypesSetRes, AppError> {
     commands::wiki_profile_types_set(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_volume_set(
+    state: State<'_, AppState>,
+    req: WikiProfileVolumeSetReq,
+) -> Result<WikiProfileVolumeSetRes, AppError> {
+    commands::wiki_profile_volume_set(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]

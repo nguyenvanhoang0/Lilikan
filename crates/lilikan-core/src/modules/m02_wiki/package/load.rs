@@ -12,7 +12,7 @@ use super::super::load_wiki_profile;
 use super::{
     PROFILE_KIND,
     capture::{read_merge, read_profile, read_sections, read_types},
-    records::{Catalog, Details, Merge, MergeLog, Profile, Record, Tag, unreadable},
+    records::{Catalog, Details, Merge, MergeLog, Placement, Profile, Record, Tag, unreadable},
 };
 use crate::{
     common::{
@@ -113,6 +113,23 @@ fn load_profile(
                 section.parent_section_code,section.hidden],
         )?;
     }
+    for placement in stored_placements(tx, scope, details)? {
+        // Lỗi nằm ở gói, nên trả `io.unreadable` và N1 bỏ cả lô.
+        let inserted = tx.execute(
+            "INSERT INTO wiki_placements (context_id,profile_id,volume_id) SELECT ?1,?2,?3
+             WHERE EXISTS (SELECT 1 FROM contexts WHERE context_id=?1 AND scope_id=?4)
+               AND EXISTS (SELECT 1 FROM volumes WHERE volume_id=?3 AND story_id=?4)",
+            params![
+                placement.context_id.as_bytes(),
+                id,
+                placement.volume_id.as_bytes(),
+                scope
+            ],
+        )?;
+        if inserted == 0 {
+            return Err(unreadable("Wiki placement is outside the profile's story"));
+        }
+    }
     for tag in &details.tags {
         let target = resolve_tag(tx, scope, tag)?;
         tx.execute(
@@ -121,6 +138,26 @@ fn load_profile(
         )?;
     }
     Ok(())
+}
+
+/// Chỗ xếp kho nhận được. Quyển của chính Truyện mà máy đã xóa thì hồ sơ về Truyện như lượt xóa đó,
+/// nếu không một Quyển đã xóa sẽ chặn cả gói.
+fn stored_placements(
+    db: &Connection,
+    scope: &[u8; 16],
+    details: &Details,
+) -> Result<Vec<Placement>, AppError> {
+    let mut purged = db.prepare_cached(
+        "SELECT 1 FROM objects WHERE object_id=?1 AND kind='volume' AND owner_scope_id=?2
+           AND lifecycle='purged_stub'",
+    )?;
+    let mut kept = Vec::new();
+    for placement in &details.placements {
+        if !purged.exists(params![placement.volume_id.as_bytes(), scope])? {
+            kept.push(placement.clone());
+        }
+    }
+    Ok(kept)
 }
 
 fn resolve_tag(tx: &Transaction<'_>, scope: &[u8; 16], tag: &Tag) -> Result<Uuid, AppError> {
@@ -329,6 +366,7 @@ fn verify_profile(
     {
         return Ok(false);
     }
+    let scope = expected.owner_scope_id;
     let Some(expected) = &expected.details else {
         return Ok(true);
     };
@@ -339,6 +377,7 @@ fn verify_profile(
         && expected.names == details.names
         && expected.sections == details.sections
         && expected.redirects == details.redirects
+        && stored_placements(db, scope.as_bytes(), expected)? == details.placements
         && expected
             .tags
             .iter()

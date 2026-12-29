@@ -23,6 +23,7 @@ pub use apply::{
 pub use staging::{StagedImport, stage_import_package, stage_import_package_with_cancel};
 
 use std::{
+    cell::RefCell,
     collections::{BTreeMap, BTreeSet},
     path::Path,
 };
@@ -133,6 +134,7 @@ pub struct ImportLoadContext<'a> {
     copy_origins: BTreeMap<Uuid, Uuid>,
     // Trống ở bộ thử dựng ngữ cảnh rời: khi đó không có gì đổi ID.
     remapped: Option<Remapped<'a>>,
+    skipped: RefCell<BTreeSet<(String, Uuid)>>,
 }
 
 /// Ánh xạ ID của cả lượt cùng các codec có thể nhận phần nhật ký của mình.
@@ -188,6 +190,13 @@ impl ImportLoadContext<'_> {
             Some(codec) => codec.remap_merge_part(log, &|id| plan.remapped_any(id)),
             None => Ok(None),
         }
+    }
+
+    /// Đánh dấu bản ghi được đưa vào `load_import` mà codec quyết định không nạp, theo loại và ID
+    /// đích. N1 ghi `keep_local` vào biên nhận từng mục và không đưa nó vào hậu kiểm. Chỉ dùng cho
+    /// bản ghi không khai cha: con phải theo quyết định của cha, đánh dấu con làm cả lô bị từ chối.
+    pub fn skip_record(&self, kind: &str, id: Uuid) {
+        self.skipped.borrow_mut().insert((kind.to_owned(), id));
     }
 
     /// Cha này có thay nhóm bản ghi đang có ở kho đích trong lượt nạp không.

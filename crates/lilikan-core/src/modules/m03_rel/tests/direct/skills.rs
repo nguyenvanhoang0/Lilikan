@@ -1,7 +1,10 @@
 //! P-M55 · Cây kỹ năng trên kho thật, dùng lại Timeline kiểm soát được của P-M54.
-use super::ranks::{Line, flag, merge_request};
+use super::ranks::{Line, flag, merge_request, review_items};
 use super::*;
-use crate::{contracts::profile_merge::ProfileMergeHook, foundation::n1_vault::archive};
+use crate::{
+    contracts::profile_merge::{ProfileMergeHook, ReviewKind},
+    foundation::n1_vault::archive,
+};
 
 const SWORD: &str = "00000000-0000-4000-8000-00000000000a";
 const QI: &str = "00000000-0000-4000-8000-00000000000b";
@@ -721,7 +724,10 @@ fn merge_moves_learned_rows() {
         let wiki = Beasts(&c.f.wiki);
         let hook = RelationMerge(&wiki);
         let part = hook.merge(c.tx, &op)?;
-        assert_eq!(part.needs_review, [review]);
+        assert_eq!(
+            part.needs_review,
+            review_items(ReviewKind::SkillLearned, &[review])
+        );
         let owner = |id: Uuid| {
             c.tx.query_row(
                 "SELECT learner_id FROM rel_skill_learned WHERE learn_id=?",
@@ -780,7 +786,10 @@ fn merge_into_place_keeps_learned_rows() {
         let wiki = Beasts(&c.f.wiki);
         let hook = RelationMerge(&wiki);
         let part = hook.merge(c.tx, &op)?;
-        assert_eq!(part.needs_review, ids);
+        assert_eq!(
+            part.needs_review,
+            review_items(ReviewKind::SkillLearned, &ids)
+        );
         assert_eq!(c.stored(), before);
         assert!(part.log.is_null());
         // Đích là Sinh vật thì chuyển.

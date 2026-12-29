@@ -219,3 +219,17 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
         committed_story
     );
 }
+
+// Nghiệm thu P-M86: thiếu ở một chiều thì một mệnh đề cũng làm hỏng sao lưu hoặc phục hồi.
+// Đăng ký lại bị từ chối nghĩa là codec đã có mặt.
+#[test]
+fn proposition_codec_is_registered_for_backup_and_restore() {
+    use lilikan_core::modules::m06_prop::PropositionPackageCodec;
+    let (mut capture, mut restore) = package_codecs().unwrap();
+    for result in [
+        capture.register(&PropositionPackageCodec),
+        restore.register(&PropositionPackageCodec),
+    ] {
+        assert_eq!(result.unwrap_err().code, "input.invalid");
+    }
+}

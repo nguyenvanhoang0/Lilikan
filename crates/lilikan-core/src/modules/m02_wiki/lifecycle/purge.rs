@@ -69,6 +69,15 @@ fn clear_profile_content(tx: &Transaction<'_>, profile: Uuid) -> Result<(), AppE
              (SELECT attribute_id FROM wiki_attributes WHERE profile_id = ?1)",
         id,
     )?;
+    // Quyết định đang hiệu lực mất theo hồ sơ thì các quyết định cũ hơn của neo cũng phải mất,
+    // nếu không đích đã bị thay từ trước sẽ sống lại.
+    tx.execute(
+        "DELETE FROM wiki_text_links WHERE anchor_id IN (
+             SELECT l.anchor_id FROM wiki_text_links l WHERE l.profile_id = ?1
+             AND NOT EXISTS (SELECT 1 FROM wiki_text_links n
+                             WHERE n.anchor_id = l.anchor_id AND n.binding_no > l.binding_no))",
+        id,
+    )?;
     tx.execute("DELETE FROM wiki_text_links WHERE profile_id = ?1", id)?;
     tx.execute(
         "UPDATE wiki_text_links SET name_id = NULL

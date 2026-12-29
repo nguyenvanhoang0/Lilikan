@@ -135,6 +135,16 @@ impl Case {
         }
     }
     fn edge(&self, name: &str, a: usize, b: usize, range: Option<(usize, usize)>) -> Uuid {
+        self.edge_as(Uuid::new_v4(), name, a, b, range)
+    }
+    fn edge_as(
+        &self,
+        id: Uuid,
+        name: &str,
+        a: usize,
+        b: usize,
+        range: Option<(usize, usize)>,
+    ) -> Uuid {
         let type_id = self
             .v
             .read(DbFile::Workspace, |c| {
@@ -149,7 +159,7 @@ impl Case {
             &self.v,
             &WikiReadProvider,
             &Relation {
-                id: Uuid::new_v4(),
+                id,
                 context: self.c.0,
                 type_id,
                 source: self.p[a],
@@ -267,6 +277,12 @@ impl Case {
         serde_json::from_str(&raw).unwrap()
     }
 }
+/// Danh sách cần xem chỉ gồm quan hệ, đúng dạng ghi trong nhật ký.
+fn relations(ids: &[Uuid]) -> Value {
+    ids.iter()
+        .map(|id| json!({"kind": "relation", "id": id}))
+        .collect()
+}
 // Nghiệm thu P-M57: 1
 #[test]
 fn reopen_and_restore() {
@@ -309,7 +325,7 @@ fn mentor(cycle: bool) {
     let id = f.go();
     f.check(r, 3, 1, "active");
     f.check(t, a, b, "active");
-    assert_eq!(f.log(id)["needs_review"], json!([r]));
+    assert_eq!(f.log(id)["needs_review"], relations(&[r]));
 }
 #[test]
 fn limit() {
@@ -329,7 +345,7 @@ fn periods(name: &str, half: bool) {
     f.check(t, 1, 2, "active");
     assert_eq!(
         f.log(id)["needs_review"],
-        if half { json!([r]) } else { json!([]) }
+        if half { relations(&[r]) } else { json!([]) }
     );
 }
 #[test]
@@ -439,9 +455,9 @@ fn retry() {
     let i = first.merge_id;
     let counts = f.counts();
     assert_eq!(first, f.outcome(0, 1, OpId(i)));
-    assert_eq!(first.needs_review, vec![r]);
+    assert_eq!(json!(first.needs_review), relations(&[r]));
     assert_eq!(counts, f.counts());
-    assert_eq!(f.log(i)["needs_review"], json!([r]));
+    assert_eq!(f.log(i)["needs_review"], relations(&[r]));
     assert_eq!(
         f.v.read(DbFile::Workspace, |c| Ok(c.query_row(
             "SELECT count(*) FROM archive_ops",
@@ -579,7 +595,7 @@ fn branch_archive() {
     f.check(direct, 1, 1, "archived");
     f.check(u, 1, 3, "active");
     f.check(v, 3, 1, "active");
-    assert_eq!(f.log(id)["needs_review"], json!([u]));
+    assert_eq!(f.log(id)["needs_review"], relations(&[u]));
     assert_eq!(f.counts()[0], 3);
     f.undo(id).unwrap();
     f.check(old, 0, 4, "archived");
@@ -750,7 +766,7 @@ fn wrong_label() {
     set_profile_types(&f.v, OpId::new(), f.p[1], &["place"], 4).unwrap();
     let id = f.go();
     f.check(r, 1, 2, "active");
-    assert_eq!(f.log(id)["needs_review"], json!([r]));
+    assert_eq!(f.log(id)["needs_review"], relations(&[r]));
 }
 // Nghiệm thu P-M57: kề ca 7, đổi giá trị rồi trả lại đúng ảnh.
 #[test]
@@ -982,6 +998,8 @@ fn restores_while_the_boundary_chapter_is_archived() {
     assert_eq!(f.at(0, 8), Status::Undetermined("boundary_missing"));
 }
 
+#[path = "profile_merge/review_kinds.rs"]
+mod review_kinds;
 #[path = "profile_merge/shift.rs"]
 mod shift;
 
@@ -1099,8 +1117,8 @@ fn overlap(off: bool) {
     }
     let result = f.outcome(0, 1, OpId::new());
     assert_eq!([f.owner(a), f.owner(b)], [y, y]);
-    assert_eq!(result.needs_review, vec![y]);
-    assert_eq!(f.log(result.merge_id)["needs_review"], json!([y]));
+    assert_eq!(json!(result.needs_review), relations(&[y]));
+    assert_eq!(f.log(result.merge_id)["needs_review"], relations(&[y]));
     if off {
         f.feature("tl.lin", true);
     }
