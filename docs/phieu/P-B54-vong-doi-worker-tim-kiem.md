@@ -48,7 +48,7 @@ Theo [quyết định 28/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484
 
 Theo [quyết định 23/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7997945922), chỉ thêm nơi báo commit có đổi dữ liệu tại `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs`. Phiên gắn và gỡ bên nhận. Thử thêm Ý tưởng, nhập gói, số vòng khi nghỉ và bản sao Vault ghi sau khi phiên đóng.
 
-Ngoại lệ [xác nhận kế hoạch #484](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7887937005): trong `crates/lilikan-core/src/foundation/n5_search/` chỉ truyền cờ hủy từ `update_batch` đến `apply_events`, kiểm giữa các sự kiện theo [quyết định 21/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7898005384) và sau khi ghi ngay trước commit Index tăng dần, thêm điểm ngắt và bộ thử tại biên đó. Giữ nguyên API công khai.
+Ngoại lệ [xác nhận kế hoạch #484](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7887937005): trong `crates/lilikan-core/src/foundation/n5_search/` chỉ truyền cờ hủy từ `update_batch` đến `apply_events`, kiểm giữa các sự kiện theo [quyết định 21/12](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-7898005384) và sau khi ghi ngay trước commit Index tăng dần, thêm điểm ngắt và bộ thử tại biên đó. Theo [quyết định 29/12 19:55](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8185708904), kiểm thêm giữa các đích ở `project_events`, `write_updates`, `write_snapshot`. Giữ nguyên API công khai.
 
 `src-tauri/src/search/` (worker), `src-tauri/src/state.rs` (chỗ phiên giữ và đóng worker; được nhả mutex phiên trước khi gọi `close()` của journal và worker), đánh thức khi mở kho ở `vault.rs`, bộ thử adapter. Mã worker cũ ở commit `4e2537a` (`src-tauri/src/search/worker.rs`, Nam gỡ khỏi #397) dùng làm điểm xuất phát.
 
@@ -71,7 +71,10 @@ MHT-02, MHT-05.
 - [x] Đo `close-busy` theo [quyết định 28/12 16:21](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8145612256): không ca nào đỏ ở cả hai bản ([số](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8163525726))
 - [x] Lấy `main` tại `70fc766c`, sửa bộ thử Ý tưởng mới cho hợp với worker
 - [x] Đo mở và đóng kho theo [quyết định 29/12 17:24](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8182357862): mở đạt, đóng giữa lô lớn **không đạt**
-- [ ] TL chọn cách rút ngắn chặng ghi lô khi hủy
+- [x] TL chọn cách rút ngắn chặng ghi lô khi hủy: [quyết định 29/12 19:55](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8185708904)
+- [x] Kiểm cờ hủy giữa các đích ở ba vòng lặp của N5, hai ca đỏ trước
+- [x] Đo lại, kèm cỡ lô 200, 100 và 50: sáu trên bảy tình huống đạt, đóng giữa lô 200 Chương **chưa đạt** vì chặng commit
+- [ ] TL quyết chặng commit Index
 
 ## Nghiệm thu
 
@@ -87,10 +90,10 @@ Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi
 
 ## Bàn giao
 
-- **Đã đọc** 5/5 mục bước tiếp tục, 3/3 phiếu, 1/1 Rust, mọi quyết định trên #484 đến [TL 29/12 17:24](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8182357862). Mở thêm `n5_search/index.rs`, `projectors.rs`, `rebuild.rs` để đặt mốc đo; `tests/idea/review.rs`, `uses.rs` vì `main` mới thêm ca đụng worker.
-- **Đã xong** Phiên đăng ký nguồn một lần, nhận báo commit Workspace có đổi dữ liệu kể cả từ bản sao Vault. Đóng phiên hủy ngay, chờ worker nhả kho; ca 7 giữ rollback, con trỏ và mở lại ngay. Phép so 900 ms ở P-A77 ca 9. Lượt này lấy `main` tại `70fc766c`: ca «chỉ mục chưa kịp» của Duyệt nhanh chiếm hàng ghi Index để giữ worker thật thay cho tự chạy chỉ mục; `uses.rs` đóng kho trước khi xóa thư mục thử.
-- **Kiểm** (Linux) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm đạt. Tauri 387 ca đạt, không còn `io.unreadable`. Bộ lõi đầy đủ chạy trước lần lấy `main` cuối, sau đó chạy lại M10 và N5: chỉ ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt bằng người dùng thường.
-- **Đo mở và đóng kho** [lượt 52514565017](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/52514565017), một máy Windows mỗi cấu hình, 280 lần mỗi bản. Mở kho p95 144 ms (`main` 138 ms), đạt. Worker nhả kho khi đóng ngay lúc lô vừa bắt đầu: p95 tối đa 20 ms, đạt. Đóng **giữa** lô 200 Chương hoặc giữa lần dựng chỉ mục đầu tiên: p95 4,2 và 4,5 giây (bản `release` 575 và 728 ms), vượt 500 ms. Chặng chậm là ghi các Chương còn lại của lô rồi mới thấy cờ hủy: `write_updates`, `write_snapshot` không kiểm cờ giữa các đích. Bản `release` còn chậm ở chính lệnh commit Index, tới khoảng 690 ms.
-- **Còn mở** Chưa sửa mã theo lời TL. PR giữ nháp chờ TL trả lời, sau đó chờ #380 vào `main`, lấy `main`, chạy CI chính thức. Nhánh `do/P-B54-mo-dong-kho` giữ phép đo để đo lại. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
-- **Tiêu hao** 8 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
-- **Câu hỏi cho TL** Ba câu ở bình luận kết quả đo trên #484: thêm kiểm cờ giữa các đích trong N5; cỡ lô và chặng commit; cấu hình nào dùng để kết luận.
+- **Đã đọc** 5/5 mục bước tiếp tục, 3/3 phiếu, 1/1 Rust, mọi quyết định trên #484 đến [TL 29/12 19:55](https://github.com/nguyenvanhoang0/Lilikan/pull/484#issuecomment-8185708904). Mở thêm `n5_search/projectors.rs`, `rebuild.rs` vì là chỗ sửa.
+- **Đã xong** Phiên đăng ký nguồn một lần, nhận báo commit Workspace có đổi dữ liệu kể cả từ bản sao Vault. Đóng phiên hủy ngay, chờ worker nhả kho; ca 7 giữ rollback, con trỏ và mở lại ngay. Phép so 900 ms ở P-A77 ca 9. Lượt này: worker dừng ngay sau đích đang làm, ở cả lô tăng dần lẫn lần dựng đầu tiên. Bộ thử `tests/cancel_targets.rs`, đỏ trên mã cũ (làm hết ba đích sau khi hủy). Đã lấy `main` tại `6aaadf74`.
+- **Kiểm** (Linux) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm, bộ lõi và Tauri đạt. Ba ca `p_c13_…read_only…` đỏ khi chạy bằng root, đạt bằng người dùng thường.
+- **Đo lại** [lượt 52531680985](https://github.com/nguyenvanhoang0/Lilikan/actions/runs/52531680985), Windows, 40 lần mỗi tình huống đóng giữa chừng. p95 worker nhả kho ở `release`: giữa lần dựng đầu 296 ms (trước 728), đạt; giữa lô 200 Chương **545 ms** (trước 575), **vượt 500**. Cỡ lô 100 và 50 không đỡ: 634 và 646 ms. Cả 15 lần từ 500 ms đều đóng trúng lệnh commit Index. Cấu hình thử: 447 và 304 ms, dưới 2.000. Năm tình huống còn lại tối đa 18 ms ở `release`.
+- **Còn mở** PR giữ nháp chờ TL trả lời. Sau đó chờ #380 vào `main`, lấy `main`, chạy CI chính thức, xin duyệt. Nhánh `do/P-B54-mo-dong-kho` giữ phép đo. Ca 1 tìm có dấu và không dấu trên Chương thật (chờ người kiểm).
+- **Tiêu hao** 9 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
+- **Câu hỏi cho TL** Chặng commit Index còn làm p95 vượt mốc 45 ms ở một tình huống: chấp nhận và tách phiếu riêng cho commit, hay giữ P-B54 tới khi sửa xong? Đề xuất: chấp nhận, giữ cỡ lô 200.
