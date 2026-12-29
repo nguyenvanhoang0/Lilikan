@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Quan hệ.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 7.
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 7. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 8.
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E36](P-E36-lenh-tauri-quan-he.md) (cùng tệp adapter), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) ([P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md) đã gộp); **Mở khóa** phần bậc của [P-E38](P-E38-noi-man-quan-he.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md)
@@ -40,6 +40,7 @@ Cửa sổ thật tạo hệ «Cảnh giới tu luyện» ba bậc, ghi Hạnh g
 | Kỹ năng, đã học | — | `rel_skill_save`, `rel_skill_remove`, `rel_skill_prereqs_set`, `rel_skill_record_add`, `rel_skill_record_remove` |
 
 - `rel_rank_levels_set`, `rel_skill_prereqs_set`, `rel_rank_holding_update` ghi đè cả danh sách: nhận `seen`, khác hiện trạng thì `conflict.stale`.
+- `rel_rank_levels_set` bỏ một bậc có người **từng** giữ: `conflict.state` kèm tên bậc và những người từng giữ, từ Chương nào, gồm cả hồ sơ ở Lưu trữ.
 - Xóa lần giữ, xóa hàng đã học rồi gửi lại: thành công; lõi nay trả `notfound.object`.
 - Đọc bằng đường đọc có giao dịch của [P-A84](P-A84-diem-noi-chung-cua-lenh.md); tên hồ sơ trả kèm ID hiện hành.
 
