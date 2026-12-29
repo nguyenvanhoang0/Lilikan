@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-B77](P-B77-cai-dat-giao-dien-phim-tat-tro-giup.md) (gán phím); màn Wiki khi nối lệnh (tiền tố `@`, `#`).
 - **Bản sửa của** Không có. Phiếu nối của [P-B83](P-B83-bang-lenh-va-mo-nhanh.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #819, chủ dự án đồng ý 08:26: danh sách lệnh khớp thanh định dạng và menu của Soạn thảo, bản thảo trong từng Quyển, Viết tiếp khi điểm là bản thảo, chặn In kể cả khi có hộp mở. Sửa 28/12 (TL) theo báo cáo định kì 28/12 06:30, chủ dự án đồng ý 28/12 08:38: hai lệnh đổi tên, kiểu của dòng Viết tiếp, phím trong Cài đặt. Sửa 28/12 (TL) theo mô phỏng #983, chủ dự án đồng ý 28/12 14:00: mã ASCII cho ký hiệu, Chương không số, hai lý do mờ. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #983 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #983 đã duyệt 28/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) (tab, khung, mở Doc); [P-B83](P-B83-bang-lenh-va-mo-nhanh.md) đã gộp #718; **Mở khóa** —
 
 ## Mục lục đọc
