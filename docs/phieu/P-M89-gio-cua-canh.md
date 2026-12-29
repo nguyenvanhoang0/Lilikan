@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu bỏ lịch đang dùng 8B-4, `lich.v1` thật 8B-5, codec 8B-6, lệnh Lịch 8B-7 (dự kiến); màn Cần xử lý (loại việc `scene_missing_time` lần đầu có nguồn).
 - **Bản sửa của** Không có. Hàng 8B-2 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), kèm các chốt 28/12 08:38 ở hàng đó. Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #995, chủ dự án đồng ý 16:34: công tắc (một trong hai: thời gian thế giới, lịch), trần phút, khi Timeline tắt, khóa payload, mẫu.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #995 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #995 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M46](P-M46-lich-hu-cau-co-ban.md) (lịch, quy đổi) #730, [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md), [P-M66](P-M66-timeline-bao-canh-doi-cho.md), [P-M78](P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md), [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp); **Mở khóa** 8B-4, 8B-5 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -92,7 +92,8 @@
 - **Ghi:** `set_scene_time(tx, timeline, context_id, scene_id, Option<SceneTimeInput>, now) -> Result<Option<SceneTimeRow>, AppError>`, trả hàng cũ để phiếu lệnh làm Hoàn tác. `None` là xóa giờ. `SceneTimeInput { start: Option<Mark>, end: Option<Mark>, shown_calendar_id: Option<Uuid> }`; thay cả hàng, trừ `place_id` giữ như cũ; `calendar_link_hidden` về 0. Cảnh kiểm như `m06_prop/turns.rs`: trạng thái ở sổ đối tượng, rồi `scene_get`.
 - **`Mark`** nhận hai dạng của `moc.schema.json`: `["w", <phút>]` và `["at", <calendar_id>, {<level_id>: <số>}]`. `at` quy đổi bằng `to_world_min`; bậc thiếu lấy giá trị đầu của bậc, và giữ nguyên việc thiếu trong `start_mark` để giao diện biết độ chính xác. Bậc trong mốc là số nguyên như `Position`; rỗng, số lẻ, chuỗi thì `input.invalid`. Phút phải hữu hạn, trong ±(2^53 − 1) (MHT-01) cho cả hai dạng; miền ±10^12 «1» của MHT-14 do `to_world_min` kiểm (với lịch Âm dương, 10^12 ngày đã là 1,44×10^15 phút).
 - `shown_calendar_id` trống thì lấy lịch của mốc `at`; mốc `w` thì để trống.
-- **Đọc:** `scene_times(tx, timeline, context_id, scene_ids) -> Vec<SceneTimeView>`, 1 đến 500 ID, giữ thứ tự hỏi, cảnh không có giờ vẫn có hàng trống. Trường khớp `SceneTime` của `contracts/calendar.rs` (8B-5 nối thẳng), thêm `start_mark`, `end_mark`, `end_before_start`, `next_scene_id` và `end_reason` (`set`, `inferred`, `next_missing`, `next_earlier`, `next_too_far`, `no_next`; trống khi cảnh chưa có đầu), để màn nói được vì sao mà không viết lại luật suy cuối (TL 29/12). `line_id` trả trống; 8B-5 giải ra dòng chính.
+- **Đọc:** `scene_times(tx, timeline, context_id, scene_ids) -> Vec<SceneTimeView>`, 1 đến 500 ID, giữ thứ tự hỏi, cảnh không có giờ vẫn có hàng trống. Trường khớp `SceneTime` của `contracts/calendar.rs` (8B-5 nối thẳng), thêm `start_mark`, `end_mark`, `end_before_start`, `next_scene_id` và `end_reason` (`set`, `inferred`, `next_missing`, `next_earlier`, `next_too_far`, `no_next`, `not_written`; trống khi cảnh chưa có đầu), để màn nói được vì sao mà không viết lại luật suy cuối (TL 29/12). `line_id` trả trống; 8B-5 giải ra dòng chính.
+- **Xem trước giờ cuối** (Quyết định TL 29/12 trên #1031, từ mô phỏng #1029 của P-E23): `preview_scene_end(tx, timeline, context_id, scene_id, start_world_min) -> { end_world_min, next_scene_id, end_reason }`, chỉ đọc, dùng chung hàm suy cuối với `scene_times`; bỏ qua giờ đang lưu của chính cảnh, vẫn đọc giờ đã lưu của cảnh kế. Cảnh chưa có bản văn: hai trường đầu trống, `end_reason` là `not_written` (dùng cho cả `scene_times`). Tắt cả hai công tắc hoặc Timeline: lỗi như đường ghi.
 - **Xét lại:** `SceneTimeReviews<'a>(&'a dyn TimelineProvider)` cài `SceneChangeHook` và `NarrativeChangeHook`, theo khuôn `FactsShift`; và `refresh_scene_time_reviews(tx, timeline, context_id, now)` cho lúc bật lại công tắc, khi [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đổi ngưỡng. Mọi lối dùng chung một hàm tính tập việc đúng từ mạch kể và bảng giờ, rồi chỉ ghi phần chênh.
 - Đăng ký điểm nối ở adapter để phiếu lệnh 8B-7, như `FactsShift`: trước đó app chưa có chỗ ghi giờ.
 - Màn Cần xử lý ([P-E10](P-E10-noi-man-can-xu-ly.md)) hiện loại việc này khi một trong hai công tắc bật (Quyết định TL trên #971).
@@ -106,18 +107,18 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch: bảng tay của ca 1, 7, 8, 9, 22, 23)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Ghi, đọc, suy cuối
-- [ ] Việc Cần xử lý, hai điểm nối
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bỏ qua theo `lam-tu-dong.md` mục 4.5, bảng ca → bộ thử ở thân PR (phiên đầu chỉ nộp kế hoạch: bảng tay của ca 1, 7, 8, 9, 22, 23)
+- [x] Ca đỏ theo Bảng ca
+- [x] Ghi, đọc, suy cuối
+- [x] Việc Cần xử lý, hai điểm nối
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi giá trị của `end_reason` có một ca.
-- [ ] Hai mươi bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa. Ca 2 có thể xanh ngay khi có đường ghi.
-- [ ] Một ca so tập việc sau 200 thao tác ngẫu nhiên (hạt giống cố định: gắn, xóa giờ, dời, Lưu trữ, khôi phục) với tập tính lại từ đầu.
-- [ ] Bộ thử của P-M46, P-M66, P-M70, P-A60 đạt, không sửa kỳ vọng; `kiem_tra.py` đạt với mẫu đã sửa.
+- [x] Mỗi giá trị của `end_reason` có một ca.
+- [x] Hai mươi bốn ca của Bảng ca đạt, mỗi ca đỏ trước khi sửa. Ca 2 có thể xanh ngay khi có đường ghi.
+- [x] Một ca so tập việc sau 200 thao tác ngẫu nhiên (hạt giống cố định: gắn, xóa giờ, dời, Lưu trữ, khôi phục) với tập tính lại từ đầu.
+- [x] Bộ thử của P-M46, P-M66, P-M70, P-A60 đạt, không sửa kỳ vọng; `kiem_tra.py` đạt với mẫu đã sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -126,4 +127,17 @@ Sự kiện, mốc gốc và chỗ đặt ngưỡng ([P-M90](P-M90-su-kien-va-mo
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 17/17 mục phiếu**, bước Bắt đầu 12/12, Rust 1/1.
+- **Đã xong** `marks.rs` (đọc, quy đổi mốc), `scene_times.rs` (ghi, đọc, xem trước giờ cuối, xét lại, hai điểm nối), `sync_scene_time_reviews` ở N2. Luật suy cuối chỉ có một chỗ (`Ends::preview`).
+- **Ngoài phạm vi, bắt buộc theo sau mẫu mới:** `kiem_hop_dong.py` giải `line_id` trống ra dòng chính (8B-2 mục c), `gia/lich.v1.json` tên dòng chính trống, `app/src/lib/samples/workspace.test.js` thôi đòi hàng `review_queue` có trong mẫu SQLite.
+- **Sửa vòng 1**
+  - Chặn: vị trí sai báo `start` hoặc `end`, giữ `reason_key`; hàm quy đổi của [P-M46](P-M46-lich-hu-cau-co-ban.md) vẫn báo `position`. Ca `impossible_dates_name_the_wrong_input` (`cargo test -p lilikan-core --lib m05_cal`) đỏ trên mã cũ: được `position`.
+  - Nên sửa: thêm `setting_the_start_keeps_the_saved_end`. Mã vốn đúng nên xanh sẵn; bỏ phần đọc giờ cuối đã lưu thì đỏ.
+- **Nối [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md)** (Quyết định TL 29/12 04:37 trên #1031): gộp nhánh #1030 ở `d1fbf274`.
+  - `set_story_origins` nhận thêm `timeline`, gọi `refresh_scene_time_reviews` khi ngưỡng đổi. Ca 24 là `changing_the_gap_threshold_reviews_scenes`, đỏ khi chưa nối.
+  - Hai phiếu dùng chung `Mark` và `world_min`; mốc JSON của phiếu này nay tên `MarkJson`. Vì vậy giờ sự kiện, mốc gốc cũng báo đúng ô (trước là `position`), có ca riêng.
+- **Kiểm** M5 88 ca, Timeline thật 7 ca. `cargo test` 3.291 đạt; 3 ca `p_c13_round_*` về tệp chỉ đọc đỏ vì máy chạy quyền root, chạy bằng người dùng thường thì đạt. Fmt, clippy, SQLite, hợp đồng, `tools/check_*.py`, ba lệnh pnpm đạt.
+- **Số đo ca 21** (vòng đầu; 3.000 cảnh, bản debug, Timeline giả): ghi 19 câu SQL, 8,1 ms; đọc 500 cảnh 5 câu, 6,6 ms; xét lại 14 câu, 6,8 ms.
+- **Còn mở** CI. Chưa đăng ký điểm nối ở adapter (8B-7). Bàn giao của P-M90 còn ghi ca 24 mở: TL cập nhật khi đóng.
+- **Câu hỏi** Cho TL, cho chủ dự án: không có. Bốn câu trước đã trả lời ở Quyết định TL 29/12 02:37.
+- **Tiêu hao** 2 phiên; không có số đo hạn mức.
