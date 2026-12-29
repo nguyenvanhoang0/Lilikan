@@ -492,16 +492,16 @@ fn edits_through_doc_and_rejects_stale_edits_atomically() {
         title: Some("Mới"),
         body: "Đã đổi\nChữ gốc ắ và 👩‍👩‍👧.",
     };
-    let revision = edit_idea(&vault, change, NOW + 1).unwrap();
+    let revision = edit_idea(&vault, change, &[], NOW + 1).unwrap();
     assert_ne!(Some(revision), original.revision_id);
-    assert_eq!(edit_idea(&vault, change, NOW + 1).unwrap(), revision);
+    assert_eq!(edit_idea(&vault, change, &[], NOW + 1).unwrap(), revision);
     let stale = EditIdea {
         op_id: OpId::new(),
         title: Some("Cũ"),
         ..change
     };
     assert_eq!(
-        edit_idea(&vault, stale, NOW + 2).unwrap_err().code,
+        edit_idea(&vault, stale, &[], NOW + 2).unwrap_err().code,
         "conflict.stale"
     );
     let stored = read_idea(&vault, id).unwrap();
@@ -516,9 +516,9 @@ fn edits_through_doc_and_rejects_stale_edits_atomically() {
         body: "Nội dung hiện hành",
         ..change
     };
-    edit_idea(&vault, later, NOW + 3).unwrap();
+    edit_idea(&vault, later, &[], NOW + 3).unwrap();
     assert_eq!(
-        edit_idea(&vault, change, NOW + 4).unwrap_err().code,
+        edit_idea(&vault, change, &[], NOW + 4).unwrap_err().code,
         "conflict.stale"
     );
     let stored = read_idea(&vault, id).unwrap();
@@ -711,8 +711,8 @@ fn preserves_paragraph_ids_when_inserting_and_deleting_lines() {
         title: None,
         body: "Dòng mới\nDòng A\nDòng B",
     };
-    let inserted = edit_idea(&vault, insert, NOW + 1).unwrap();
-    assert_eq!(edit_idea(&vault, insert, NOW + 1).unwrap(), inserted);
+    let inserted = edit_idea(&vault, insert, &[], NOW + 1).unwrap();
+    assert_eq!(edit_idea(&vault, insert, &[], NOW + 1).unwrap(), inserted);
     let compare = |before_revision_id, after_revision_id| {
         ver_compare(
             &vault,
@@ -736,7 +736,7 @@ fn preserves_paragraph_ids_when_inserting_and_deleting_lines() {
         body: original,
         ..insert
     };
-    let deleted = edit_idea(&vault, delete, NOW + 2).unwrap();
+    let deleted = edit_idea(&vault, delete, &[], NOW + 2).unwrap();
     let deletion = compare(inserted, deleted);
     assert_eq!(deletion.removed.len(), 1);
     assert_eq!(deletion.removed[0].before_position, Some(0));
@@ -768,7 +768,7 @@ fn preserves_paragraph_ids_when_inserting_and_deleting_lines() {
         body: "Dòng đã sửa\nDòng B",
         ..insert
     };
-    let substituted = edit_idea(&vault, substitute, NOW + 3).unwrap();
+    let substituted = edit_idea(&vault, substitute, &[], NOW + 3).unwrap();
     let difference = compare(deleted, substituted);
     assert_eq!(difference.changed.len(), 1);
     assert!(difference.added.is_empty());
@@ -849,8 +849,11 @@ fn preserves_ordered_paragraph_ids_when_text_repeats() {
             title: None,
             body: edited,
         };
-        let after_revision_id = edit_idea(&vault, edit, NOW + 1).unwrap();
-        assert_eq!(edit_idea(&vault, edit, NOW + 1).unwrap(), after_revision_id);
+        let after_revision_id = edit_idea(&vault, edit, &[], NOW + 1).unwrap();
+        assert_eq!(
+            edit_idea(&vault, edit, &[], NOW + 1).unwrap(),
+            after_revision_id
+        );
         let difference = ver_compare(
             &vault,
             VerCompareReq {
@@ -920,8 +923,8 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
         title: Some("B"),
         body: BODY,
     };
-    assert_eq!(edit_idea(&vault, first, NOW + 1).unwrap(), initial);
-    assert_eq!(edit_idea(&vault, first, NOW + 1).unwrap(), initial);
+    assert_eq!(edit_idea(&vault, first, &[], NOW + 1).unwrap(), initial);
+    assert_eq!(edit_idea(&vault, first, &[], NOW + 1).unwrap(), initial);
     let stale = EditIdea {
         op_id: OpId::new(),
         title: Some("C"),
@@ -929,7 +932,7 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
         ..first
     };
     assert_eq!(
-        edit_idea(&vault, stale, NOW + 2).unwrap_err().code,
+        edit_idea(&vault, stale, &[], NOW + 2).unwrap_err().code,
         "conflict.state"
     );
     let agreeing_title = EditIdea {
@@ -938,7 +941,9 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
         ..first
     };
     assert_eq!(
-        edit_idea(&vault, agreeing_title, NOW + 2).unwrap_err().code,
+        edit_idea(&vault, agreeing_title, &[], NOW + 2)
+            .unwrap_err()
+            .code,
         "conflict.state",
     );
     let record = read_idea(&vault, id).unwrap();
@@ -949,15 +954,17 @@ fn rejects_old_title_at_the_same_revision_and_keeps_the_committed_edit() {
         expected_title: &record.title,
         ..stale
     };
-    assert_ne!(edit_idea(&vault, current, NOW + 3).unwrap(), initial);
+    assert_ne!(edit_idea(&vault, current, &[], NOW + 3).unwrap(), initial);
     let updated = read_idea(&vault, id).unwrap();
     assert_eq!(updated.title, "C");
     assert_eq!(updated.body, stale.body);
 }
 
+mod anchor_save;
 mod m17;
 pub(super) mod m26;
 mod package;
+mod use_list;
 
 // Nghiệm thu P-B46: đi qua cùng hợp đồng JSON với adapter.
 fn idea_page(vault: &Vault, mut filters: serde_json::Value) -> serde_json::Value {

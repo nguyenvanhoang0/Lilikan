@@ -1,58 +1,76 @@
-# P-K08 · Bài viết của mục Wiki đi qua sao lưu, sao chép, gộp hồ sơ; lệnh cho màn
+# P-K08 · Bài viết của mục Wiki đi qua sao lưu, nhập gói, sao chép; lệnh cho màn
 
 - **Tạo lúc** 2026-12-29 04:45 (UTC+07:00)
-- **Ảnh hưởng đến** sao lưu, nhập gói, gộp hồ sơ, trang soạn hồ sơ.
-- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. 
+- **Ảnh hưởng đến** sao lưu, nhập gói, trang soạn hồ sơ.
+- **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 5. TL viết lại theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076): phần gộp tách sang [P-K09](P-K09-gop-ho-so-co-bai-viet.md). Nhật ký viết chuyển sang [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) (chủ dự án chốt 29/12 07:07). Vòng 2 [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087): TL chốt nốt. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 4. Theo cách mới của [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) (mô phỏng [#1135](https://github.com/nguyenvanhoang0/Lilikan/pull/1135), TL 29/12).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K07](P-K07-bai-viet-cua-muc-wiki.md), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md); **Mở khóa** [P-E31](P-E31-noi-trang-soan-ho-so.md)
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1087 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) (hàm khai Doc mà bản ghi sở hữu), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md), [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-K09](P-K09-gop-ho-so-co-bai-viet.md)
 
 ## Mục lục đọc
 
-**2 mục · khoảng 800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K08`; không mở cả tệp. Đọc đủ 2/2 mục trước khi sửa, ghi "Đã đọc 2/2" vào Bàn giao.
+**9 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K08`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 26–68 | 26–68 | 581 |
-| 2 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 15–75 | 15–75 | 234 |
+| 1 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 34–83 | 34–83 | 1.149 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 19–79 | 19–79 | 234 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 141–258 | 141–258 | 349 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/package/load.rs` | dòng 290–348 | 290–348 | 176 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–177 | 58–177 | 421 |
+| 6 | `docs/phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md` | dòng 78–111 | 78–111 | 924 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 280–292 | 280–292 | 42 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 219–268 | 219–268 | 136 |
+| 9 | `crates/lilikan-core/src/modules/m01_idea/copy.rs` | dòng 80–112 | 80–112 | 97 |
 
 ## Mục tiêu
 
-Hồ sơ Ông Sáu có bài ở hai mục. Phục hồi vào kho trống, Sao chép cả Truyện, gộp «Sáu lái đò» vào «Ông Sáu»: không mất một chữ nào. Cửa sổ thật tạo bài cho mục Tiểu sử, gõ, đóng app, mở lại còn đủ.
+Hồ sơ Ông Sáu có bài 300 và 500 tiếng ở hai mục. Phục hồi vào kho trống, Sao chép cả Truyện, sao chép riêng hồ sơ: bản nào cũng đủ 800 tiếng. Cửa sổ thật tạo bài cho mục Tổng quan, gõ, đóng app, mở lại còn đủ.
 
 ## Bất biến
 
 1. Phục hồi vào kho trống rồi chụp lại ra gói giống từng byte ở phần hồ sơ và bài.
-2. Sao chép cả Truyện: bài của bản sao là Doc mới; sửa bản sao không đổi bản gốc.
-3. **Gộp không bỏ chữ.** Mục chỉ có bài ở hồ sơ nguồn: bài chuyển sang hồ sơ đích. Cả hai có bài ở cùng mục: giữ cả hai, bài nguồn vào Cần đối chiếu, không tự nối.
-4. Hoàn tác gộp trả bài về đúng hồ sơ, đúng mục.
-5. Quyết định khi nhập theo hồ sơ: lấy bản gói cho hồ sơ thì lấy cả bài của nó.
+2. Sao chép cả Truyện, sao chép một hồ sơ, và **chọn Sao chép riêng một hồ sơ lúc nhập gói**: bài của bản sao là Doc mới; sửa bản sao không đổi bản gốc.
+3. **Nhập gói:** hồ sơ quyết định mục trỏ bài nào, chữ trong bài theo quyết định của chính Doc, đúng như ca 17 của [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md).
+4. **Không bài nào của máy mất chỗ trỏ.** Hai máy cùng tạo bài cho một mục thì có hai Doc khác ID.
+   - **Giữ** hồ sơ: mục vẫn trỏ bài của máy. N1 ghi mọi Doc mới ở lô đầu nên bài của gói vẫn vào kho; nó không hiện ở đâu và chữ còn nguyên trong gói. Ghi vào Còn mở.
+   - **Lấy** hồ sơ mà bài ở máy sẽ mất chỗ trỏ: xem trước không cho, kèm lý do; nhập thẳng thì `conflict.state` **trước lô đầu**, theo phép kiểm của P-M88. Tác giả còn đường Giữ.
+5. **Chữ gõ ở hồ sơ không lẫn vào sản lượng** của Truyện, của Bản thảo độc lập hay Mục tiêu viết. [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) đã ghi phần này riêng; phiếu này chỉ kiểm qua cửa sổ thật.
 
 ## Bảng ca
 
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
-| 2 | Gói cũ không có bài của mục | nhập như trước |
-| 3 | Giữ bản máy cho hồ sơ; bài trong gói mới hơn | bài ở máy giữ nguyên |
-| 4 | Gộp khi mục chỉ có ở nguồn; khi cả hai có bài | bài chuyển; Cần đối chiếu, đủ hai bài |
-| 5 | Sửa bài ở hồ sơ đích sau khi gộp rồi hoàn tác | `conflict.state` theo luật gộp sẵn có |
-| 6 | Hồ sơ Dùng chung ở gói một Truyện | theo luật hồ sơ Dùng chung sẵn có |
+| 2 | Gói cũ không có bài của mục (hồi quy, xanh sẵn) | nhập như trước |
+| 3 | Lấy hồ sơ, Giữ Doc của bài; rồi ngược lại | thân hồ sơ theo gói, chữ theo máy; ngược lại |
+| 4 | Hai máy tạo bài cho cùng mục, hai Doc khác ID; Giữ; Lấy | mục vẫn là bài của máy, bài của gói không hiện ở đâu; xem trước không cho Lấy, nhập thẳng thì `conflict.state`, kho không đổi một byte |
+| 5 | Mục chỉ gói có bài, máy có mục chưa viết; Lấy | bài vào, mục trỏ đúng |
+| 6 | Hồ sơ Dùng chung ở gói một Truyện | theo luật hồ sơ Dùng chung sẵn có, đủ bài |
 | 7 | Mục đang ẩn có bài | bài vẫn đi theo |
+| 8 | Gõ 1.000 tiếng ở hồ sơ của Truyện và ở hồ sơ Dùng chung, ngay sau khi rời Chương 12 | sản lượng, phút của Truyện, của Chương 12 và của Bản thảo độc lập không đổi; phần Wiki có 1.000 tiếng mỗi nơi |
+| 9 | Sao chép một hồ sơ có bài vào Truyện, từ Thư viện và từ Truyện khác | bài mới, đủ chữ |
+| 10 | Tạo bài qua IPC: hai lần cùng `op_id`; hồ sơ Dùng chung; kho chỉ đọc | cùng Doc; ngữ cảnh Thư viện; `vault.read_only` |
+| 11 | Kho đã có Ông Sáu, bài ở máy **khác chữ** bài trong gói; nhập gói, chọn Sao chép riêng Ông Sáu; ngắt giữa chừng rồi chạy tiếp | hai hồ sơ, bốn bài riêng; bản sao theo chữ của gói, bản gốc theo máy; sửa bản sao không đổi bản gốc |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` gồm codec, gộp, `commands` và bộ thử; `src-tauri/src/wiki.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng tên ở Hợp đồng, phiếu cho phép), tệp sinh.
+`crates/lilikan-core/src/modules/m02_wiki/` gồm codec, `copy.rs`, `commands` và bộ thử; `src-tauri/src/wiki.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng tên ở Hợp đồng, phiếu cho phép), tệp sinh. Không sửa N1.
+
+[P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) cũng sửa `m02_wiki/package/`: không làm song song.
 
 ## Hợp đồng
 
-- Codec theo khuôn nội dung ý tưởng (`m01_idea/package.rs`: `body_doc_id` là tham chiếu Doc). Bỏ chỗ từ chối sao lưu và gộp của P-K07.
-- Lệnh `wiki_section_body_create` (mutation, `op_id`); lệnh đọc hồ sơ sẵn có trả `body_doc_id` từng mục.
+- Codec theo khuôn nội dung ý tưởng (`m01_idea/package.rs`), nhưng con trỏ nằm trong mảng: `sections[].body_doc_id` là tham chiếu Doc. Thêm vào `document_ids`, câu đọc mục, câu chèn mục, phép so và hậu kiểm.
+- Sao chép riêng một hồ sơ lúc nhập: codec khai mọi `sections[].body_doc_id` bằng hàm của P-K11, N1 chép các Doc đó cùng lượt và cấp ID cố định. Không khai thì hai hồ sơ trỏ chung một Doc và vướng chỉ mục duy nhất. `m01_idea/copy.rs` chỉ là khuôn cho lệnh sao chép một hồ sơ, không dùng khi nhập gói.
+- Thêm lý do «bài ở máy sẽ mất chỗ trỏ» vào phép lấy được hay không của [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md).
+- Bỏ hai chỗ từ chối của P-K07: sao lưu, sao chép một hồ sơ. Chỗ từ chối **gộp** giữ tới [P-K09](P-K09-gop-ho-so-co-bai-viet.md).
+- Lệnh `wiki_section_body_create` (mutation, `op_id`). Lệnh đó và lệnh đọc hồ sơ sẵn có trả đích mở được ngay, từng mục: `body { context_id, doc_id }`, trống khi chưa viết. Hồ sơ Dùng chung dùng ngữ cảnh Thư viện, không phải ngữ cảnh Truyện đang mở.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 2.000 hồ sơ, 5.000 bài.
-- **Ngoài miền:** gói từ bản app mới hơn; trộn hai bài.
+- **Ngoài miền:** gói từ bản app mới hơn; trộn hai bài; gộp hồ sơ có bài.
 
 ## Tiến độ
 
@@ -64,7 +82,7 @@ Hồ sơ Ông Sáu có bài ở hai mục. Phục hồi vào kho trống, Sao ch
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
-- [ ] Bộ thử gộp, sao lưu sẵn có đạt, không sửa kỳ vọng.
+- [ ] Bộ thử sao lưu, nhập gói sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

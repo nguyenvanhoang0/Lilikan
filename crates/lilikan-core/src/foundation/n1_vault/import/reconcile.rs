@@ -68,6 +68,7 @@ pub(super) struct Reconciliation<'a> {
     kit_divergences: BTreeMap<Uuid, KitDivergence>,
     empty_incoming_kit_targets: Vec<(Uuid, &'static str)>,
     blocked_docs: BTreeSet<Uuid>,
+    pub(super) moved_docs: BTreeSet<Uuid>,
     changed_heads: BTreeMap<Uuid, BTreeSet<Uuid>>,
     reused_heads: BTreeMap<(Uuid, Uuid), ReusedHead>,
     working_heads: BTreeMap<(Uuid, Uuid), SourceWorkingHead>,
@@ -225,6 +226,7 @@ impl<'a> Reconciliation<'a> {
             kit_divergences: BTreeMap::new(),
             empty_incoming_kit_targets: Vec::new(),
             blocked_docs: BTreeSet::new(),
+            moved_docs: BTreeSet::new(),
             changed_heads: BTreeMap::new(),
             reused_heads: BTreeMap::new(),
             working_heads: BTreeMap::new(),
@@ -431,6 +433,7 @@ impl<'a> Reconciliation<'a> {
     /// Tính là đầu đã đổi để giữ bản kho; Lấy bản gói là dời ngược nên trả `conflict.state`.
     fn keep_moved_documents(&mut self, db: &Connection, records: &[Value]) -> Result<(), AppError> {
         for doc in moved_documents(db, records, &self.library_aliases)? {
+            self.moved_docs.insert(doc);
             match self.doc_decision(doc) {
                 Some(ImportDecision::Copy) => continue,
                 Some(ImportDecision::TakeIncoming) => return Err(moved_conflict(doc)),
@@ -517,6 +520,12 @@ impl<'a> Reconciliation<'a> {
         } else {
             namespace(kind, &self.ledger_kinds)
         }
+    }
+
+    // Dùng đúng không gian ID khi nhập: loại chỉ có trong sổ của gói cũng có
+    // thể đứng riêng, còn con mượn quyết định của cha dù trùng UUID.
+    pub(super) fn independent_module_item(&self, kind: &str, id: Uuid) -> bool {
+        self.namespace(kind, id) == OBJECTS
     }
 
     pub(super) fn child_parent(&self, kind: &str, id: Uuid) -> Option<Parent> {
@@ -774,6 +783,22 @@ impl<'a> Reconciliation<'a> {
             .or_else(|| self.copies.get(&key))
             .copied()
             .unwrap_or(id)
+    }
+
+    /// ID mới của đúng loại này. Trả `None` khi ID không đổi trong lượt.
+    pub(super) fn remapped_id(&self, kind: &str, id: Uuid) -> Option<Uuid> {
+        let key = (self.namespace(kind, id), id);
+        self.library_aliases
+            .get(&key)
+            .or_else(|| self.copies.get(&key))
+            .copied()
+    }
+
+    /// Như `remapped_id` khi bên gọi không biết loại. ID trong sổ đi trước; ngoài sổ
+    /// thì chỉ nhận khi ID có đúng một loại, để không đoán giữa hai bản ghi trùng UUID.
+    pub(super) fn remapped_any(&self, id: Uuid) -> Option<Uuid> {
+        self.remapped_id(OBJECTS, id)
+            .or_else(|| self.remapped_id(only_namespace(self.namespaces.get(&id)?)?, id))
     }
 
     pub(super) fn is_copy(&self, record: &Value) -> bool {
@@ -1206,6 +1231,8 @@ pub(super) fn copy_rule(kind: &str) -> Option<CopyRule> {
         "context" | "format_role_set" => Parents(&["scope_id"]),
         "work_progress" | "chapter_note" => Parents(&["chapter_id"]),
         "relation_evidence" => Parents(&["anchor_id"]),
+        // Dòng của cả Truyện không có Doc nên tìm cha theo cả ngữ cảnh.
+        "check_dismissal" => Parents(&["context_id", "doc_id"]),
         "policy_exception" => Parents(&["context_id", "object_id"]),
         "asset_use" | "kit_apply" => Parents(&["target_id"]),
         "archive_op" => Parents(&["root_object_id"]),

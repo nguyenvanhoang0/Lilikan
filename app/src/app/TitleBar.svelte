@@ -24,12 +24,7 @@
   let focused = $state(true);
   let saving = $state(false);
 
-  const lead = $derived(
-    place
-      .slice(0, -1)
-      .map((part) => `${part} · `)
-      .join(""),
-  );
+  const lead = $derived(place.slice(0, -1).join(" · "));
   const tail = $derived(place.at(-1) ?? "");
 
   $effect(() => {
@@ -66,7 +61,12 @@
   {/if}
   <div class="bar" data-tauri-drag-region>
     <span class="title" data-tauri-drag-region>
-      {#if lead}<span class="lead" data-tauri-drag-region>{lead}</span>{/if}
+      {#if lead}<span class="lead" data-tauri-drag-region>{lead}</span><span
+          class="separator"
+          data-tauri-drag-region
+        >
+          &nbsp;·&nbsp;
+        </span>{/if}
       <span class="tail" data-tauri-drag-region>{tail}</span>
     </span>
     {#if saving}
@@ -190,6 +190,11 @@
   .lead {
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* Tách khỏi phần đầu và không co: phần đầu bị cắt thì dấu « · » vẫn đủ hai dấu cách. */
+  .separator {
+    flex: none;
   }
 
   .tail {

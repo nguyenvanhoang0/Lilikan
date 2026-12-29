@@ -4,6 +4,11 @@ use super::{
     chapter::read_chapters,
     storage::story_context,
     structure::{Change, record_changes},
+    volume::archive_children,
+    volume_lifecycle::{
+        VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation, move_placements,
+    },
+    volume_restore_items::{require_unchanged_volume, volume_items},
 };
 use crate::{
     common::{
@@ -145,6 +150,7 @@ pub fn archive_chapter(
         req.map_id(req.id.0),
         Action::ArchiveChapter,
         now,
+        &[],
         hooks,
     )
 }
@@ -162,7 +168,28 @@ pub fn undo_restore_chapter(
         req.map_id(req.id.0),
         Action::UndoRestore(undo_of),
         now,
+        &[],
         hooks,
+    )
+}
+/// Đưa Quyển và đúng các mục của lượt khôi phục `undo_of` về lại Lưu trữ, không bao giờ xóa Quyển.
+/// Lượt không còn mới nhất, thiếu ảnh vị trí, hoặc Chương, bản thảo của Quyển đã khác: `conflict.state`.
+/// `hooks` dời cảnh dự kiến, ý tưởng về Truyện như lượt Lưu trữ Quyển. Lỗi điểm nối quay lui cả lượt.
+pub fn undo_restore_volume(
+    vault: &Vault,
+    req: LifecycleReq<VolumeId>,
+    undo_of: OpId,
+    now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
+    narrative: &[&dyn NarrativeChangeHook],
+) -> Result<(), AppError> {
+    apply(
+        vault,
+        req.map_id(req.id.0),
+        Action::UndoRestoreVolume(undo_of),
+        now,
+        hooks,
+        narrative,
     )
 }
 
@@ -179,6 +206,7 @@ pub fn restore_chapter(
         req.map_id(req.id.0),
         Action::RestoreChapter(outside_volume),
         now,
+        &[],
         hooks,
     )
 }
@@ -194,6 +222,7 @@ pub fn restore_volume(
         req.map_id(req.id.0),
         Action::RestoreVolume,
         now,
+        &[],
         hooks,
     )
 }
@@ -214,6 +243,7 @@ enum Action {
     UndoRestore(OpId),
     RestoreChapter(bool),
     RestoreVolume,
+    UndoRestoreVolume(OpId),
 }
 impl Action {
     fn kind(self) -> &'static str {
@@ -221,10 +251,11 @@ impl Action {
             Self::ArchiveChapter | Self::UndoRestore(_) => "chapter_archive",
             Self::RestoreChapter(_) => "chapter_restore",
             Self::RestoreVolume => "volume_restore",
+            Self::UndoRestoreVolume(_) => "volume_archive",
         }
     }
     fn object(self) -> &'static str {
-        if matches!(self, Self::RestoreVolume) {
+        if matches!(self, Self::RestoreVolume | Self::UndoRestoreVolume(_)) {
             "volume"
         } else {
             "chapter"
@@ -239,7 +270,7 @@ impl Action {
     }
     fn undo_target(self) -> Option<OpId> {
         match self {
-            Self::UndoRestore(id) => Some(id),
+            Self::UndoRestore(id) | Self::UndoRestoreVolume(id) => Some(id),
             _ => None,
         }
     }
@@ -307,6 +338,7 @@ fn apply(
     req: LifecycleReq<Uuid>,
     action: Action,
     now: UtcMs,
+    volume_hooks: &[&dyn VolumeLifecycleHook],
     hooks: &[&dyn NarrativeChangeHook],
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
@@ -332,13 +364,37 @@ fn apply(
             now,
         };
         let mut before = json!({"lifecycle":root.lifecycle});
-        if action.restoring() {
+        let mut items = vec![];
+        if let Action::UndoRestoreVolume(target) = action {
+            // Kiểm Chương ở nhánh dưới không áp cho Quyển nên phải rẽ trước.
+            require_unchanged_volume(tx, ctx, req.id, target)?;
+            let lifecycle = VolumeLifecycleOperation {
+                story_id: req.story_id,
+                volume_id: VolumeId(req.id),
+                context_id: ctx,
+                op_id: req.op_id,
+                action: VolumeLifecycleAction::Archive,
+            };
+            items = move_placements(tx, &lifecycle, volume_hooks)?;
+            archive_with_undo(
+                tx,
+                &op,
+                &archive_children(tx, VolumeId(req.id))?,
+                Some(target),
+            )?;
+        } else if action.restoring() {
             restore(tx, &op, |tx, _| {
                 if let Action::RestoreChapter(outside) = action {
                     restore_position(tx, ctx, req.id, outside, &mut before)?;
                 }
                 Ok(())
             })?;
+            if matches!(action, Action::RestoreVolume) {
+                items = volume_items(tx, req.id)?
+                    .into_iter()
+                    .map(|item| item.restored(req.id))
+                    .collect();
+            }
         } else {
             let (shared, placed): (bool, bool) = tx.query_row(
                 "SELECT EXISTS(SELECT 1 FROM chapter_placements
@@ -366,6 +422,10 @@ fn apply(
         if let Some(flag) = action.outside() {
             after["outside_volume"] = json!(flag);
         }
+        if matches!(action, Action::RestoreVolume) {
+            // Phân biệt Quyển rỗng với lượt cũ hoặc hoàn tác xóa, vốn không ghi ảnh các mục.
+            after["items_recorded"] = json!(true);
+        }
         let change = Change {
             object_id: req.id,
             kind: action.object(),
@@ -373,7 +433,8 @@ fn apply(
             after: Some(after),
             neighbors: None,
         };
-        record_changes(tx, req.op_id, ctx, action.kind(), &[change], now)?;
+        items.insert(0, change);
+        record_changes(tx, req.op_id, ctx, action.kind(), &items, now)?;
         if let Some(target) = action.undo_target() {
             tx.execute(
                 "UPDATE structure_ops SET undo_of_op_id=?2 WHERE op_id=?1",

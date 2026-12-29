@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lilikan.app/schema/prop.v1.schema.json",
+  "title": "Hợp đồng đọc Mệnh đề v1",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "description": "UUID chữ thường có gạch; trong SQLite là BLOB 16 byte"
+    },
+    "Start": {
+      "type": "object",
+      "required": [
+        "chapter_id",
+        "scene_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "chapter_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scene_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "Answer": {
+      "type": "object",
+      "required": [
+        "answer_id",
+        "text",
+        "is_final",
+        "profile_id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "answer_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "text": {
+          "type": "string"
+        },
+        "is_final": {
+          "type": "boolean"
+        },
+        "profile_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "description": "Phiên bản hiện hành"
+    },
+    "Participant": {
+      "type": "object",
+      "required": [
+        "profile_id",
+        "role"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "profile_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "role": {
+          "enum": [
+            "asker",
+            "knower",
+            "subject",
+            "witness"
+          ]
+        }
+      }
+    },
+    "PropositionCard": {
+      "type": "object",
+      "required": [
+        "id",
+        "question",
+        "status",
+        "start_kind",
+        "start",
+        "answers",
+        "participants",
+        "turn_count",
+        "lifecycle"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "question": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "closed"
+          ]
+        },
+        "start_kind": {
+          "type": "string",
+          "pattern": "^[a-z_]+$",
+          "description": "Nay có chapter, scene, unplaced; tập còn tăng nên không liệt kê bằng enum"
+        },
+        "start": {
+          "$ref": "#/$defs/Start"
+        },
+        "answers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Answer"
+          }
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Participant"
+          }
+        },
+        "turn_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lifecycle": {
+          "enum": [
+            "active",
+            "archived"
+          ]
+        }
+      }
+    },
+    "PropositionsGetResult": {
+      "type": "object",
+      "required": [
+        "propositions",
+        "missing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "propositions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PropositionCard"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      }
+    },
+    "TextMatch": {
+      "type": "object",
+      "required": [
+        "field",
+        "answer_id",
+        "text",
+        "exact"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "question",
+            "answer"
+          ]
+        },
+        "answer_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Có giá trị khi field là answer"
+        },
+        "text": {
+          "type": "string",
+          "description": "Trọn câu hỏi hoặc đáp án có chỗ khớp"
+        },
+        "exact": {
+          "type": "boolean",
+          "description": "Khớp cả dấu, không phân biệt hoa thường"
+        }
+      }
+    },
+    "PropositionHit": {
+      "type": "object",
+      "required": [
+        "id",
+        "question",
+        "matches"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "question": {
+          "type": "string"
+        },
+        "matches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TextMatch"
+          }
+        }
+      }
+    },
+    "PropositionPage": {
+      "type": "object",
+      "required": [
+        "hits",
+        "next"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "hits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PropositionHit"
+          }
+        },
+        "next": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "AnswerAt": {
+      "type": "object",
+      "required": [
+        "profile_id",
+        "label",
+        "held",
+        "answer_id",
+        "negated"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "profile_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "null là Độc giả"
+        },
+        "label": {
+          "enum": [
+            "unknown",
+            "doubt_right",
+            "doubt_wrong",
+            "doubt_undetermined",
+            "undetermined",
+            "right_for_wrong_reason",
+            "partial",
+            "known",
+            "hard_wrong",
+            "wrong"
+          ]
+        },
+        "held": {
+          "enum": [
+            "none",
+            "answer",
+            "truth"
+          ]
+        },
+        "answer_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "negated": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "description": "Người chưa biết có câu hỏi thì không có dòng",
+      "if": {
+        "properties": {
+          "held": {
+            "const": "answer"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "answer_id": {
+            "$ref": "#/$defs/Id"
+          },
+          "negated": {
+            "type": "boolean"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "answer_id": {
+            "type": "null"
+          },
+          "negated": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  }
+}

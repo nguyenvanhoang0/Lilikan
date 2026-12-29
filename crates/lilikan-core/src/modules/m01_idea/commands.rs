@@ -2,15 +2,23 @@
 use super::{CreateIdea, EditIdea, ideas, uses};
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
-    foundation::n1_vault::{
-        archive::ArchiveOperation,
-        storage::{DbFile, Vault},
+    foundation::{
+        n1_vault::{
+            archive::ArchiveOperation,
+            storage::{DbFile, Vault},
+        },
+        n3_editor::anchor::AnchorSaveHook,
     },
 };
 use serde::{Deserialize, Serialize};
 
 use ts_rs::TS;
 use uuid::Uuid;
+
+mod use_links;
+pub use use_links::*;
+mod review;
+pub use review::*;
 
 /// Thẻ của một phạm vi.
 #[derive(Serialize, Deserialize, TS)]
@@ -48,6 +56,20 @@ pub struct IdeaDetail {
     pub lifecycle_code: String,
     /// Chọn trạng thái Lưu trữ.
     pub archived: bool,
+}
+
+impl From<super::Idea> for IdeaDetail {
+    fn from(idea: super::Idea) -> Self {
+        Self {
+            id: idea.id,
+            scope_id: idea.scope_id,
+            title: idea.title,
+            body: idea.body,
+            revision_id: idea.revision_id,
+            lifecycle_code: idea.lifecycle_code,
+            archived: idea.archived,
+        }
+    }
 }
 
 /// Số đích còn liên kết.
@@ -179,9 +201,11 @@ pub struct IdeaUpdateRes {
 }
 
 /// Sửa ý theo mốc và tiêu đề đã đọc. Giữ nguyên lỗi từ M1.
+/// `hooks` là danh sách điểm nối neo đã đăng ký ở Soạn thảo.
 pub fn idea_update(
     vault: &Vault,
     req: IdeaUpdateReq,
+    hooks: &[&dyn AnchorSaveHook],
     now: UtcMs,
 ) -> Result<IdeaUpdateRes, AppError> {
     let revision_id = super::edit_idea(
@@ -194,6 +218,7 @@ pub fn idea_update(
             title: req.title.as_deref(),
             body: &req.body,
         },
+        hooks,
         now,
     )?;
     Ok(IdeaUpdateRes { revision_id })
@@ -222,19 +247,14 @@ pub struct IdeaGetRes {
 /// Đọc ý, thẻ và lượt dùng trong cùng một lượt đọc. Giữ nguyên lỗi từ M1.
 pub fn idea_get(vault: &Vault, req: IdeaGetReq) -> Result<IdeaGetRes, AppError> {
     vault.read(DbFile::Workspace, |conn| {
-        let idea = ideas::read_record(conn, req.idea_id)?;
+        let mut idea = ideas::read_record(conn, req.idea_id)?;
         let counts = uses::summarize_on(conn, req.idea_id)?;
         Ok(IdeaGetRes {
-            idea: IdeaDetail {
-                id: idea.id,
-                scope_id: idea.scope_id,
-                title: idea.title,
-                body: idea.body,
-                revision_id: idea.revision_id,
-                lifecycle_code: idea.lifecycle_code,
-                archived: idea.archived,
-            },
-            tags: idea.tags.into_iter().map(Into::into).collect(),
+            tags: std::mem::take(&mut idea.tags)
+                .into_iter()
+                .map(Into::into)
+                .collect(),
+            idea: idea.into(),
             use_summary: IdeaUseSummary {
                 reference: counts.reference,
                 planned: counts.planned,
@@ -478,4 +498,64 @@ pub fn idea_tag_link(
 ) -> Result<IdeaTagLinkRes, AppError> {
     super::link_tag(vault, req.op_id, req.idea_id, req.tag_id, req.linked, now)?;
     Ok(IdeaTagLinkRes {})
+}
+
+/// Yêu cầu đổi tên thẻ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagRenameReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Phạm vi Thư viện hoặc Truyện của thẻ.
+    pub scope_id: Uuid,
+    /// ID thẻ.
+    pub tag_id: Uuid,
+    /// Tên mới.
+    pub name: String,
+}
+
+/// Kết quả đổi tên thẻ.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagRenameRes {
+    /// Thẻ sau khi đổi tên.
+    pub tag: IdeaTag,
+}
+
+/// Đổi tên thẻ ở mọi ý đang gắn. Trùng thẻ khác cùng phạm vi trả `conflict.state`.
+pub fn idea_tag_rename(
+    vault: &Vault,
+    req: IdeaTagRenameReq,
+    now: UtcMs,
+) -> Result<IdeaTagRenameRes, AppError> {
+    Ok(IdeaTagRenameRes {
+        tag: super::rename_tag(vault, req.op_id, req.scope_id, req.tag_id, &req.name, now)?.into(),
+    })
+}
+
+/// Yêu cầu bỏ thẻ khỏi phạm vi.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagRemoveReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// Phạm vi Thư viện hoặc Truyện của thẻ.
+    pub scope_id: Uuid,
+    /// ID thẻ.
+    pub tag_id: Uuid,
+}
+
+/// Kết quả bỏ thẻ khỏi phạm vi.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct IdeaTagRemoveRes {}
+
+/// Bỏ hẳn thẻ và mọi liên kết, không lấy lại được. Giữ nguyên lỗi từ M1.
+pub fn idea_tag_remove(
+    vault: &Vault,
+    req: IdeaTagRemoveReq,
+    now: UtcMs,
+) -> Result<IdeaTagRemoveRes, AppError> {
+    super::remove_tag(vault, req.op_id, req.scope_id, req.tag_id, now)?;
+    Ok(IdeaTagRemoveRes {})
 }

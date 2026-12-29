@@ -5,7 +5,7 @@ use std::sync::{Arc, atomic::AtomicUsize};
 
 #[derive(Default)]
 struct Reader {
-    fail_read: bool,
+    fail_on: Option<&'static str>,
     compared: Mutex<Vec<Value>>,
     loaded: Mutex<Vec<(Uuid, Option<Uuid>)>>,
     verified: AtomicUsize,
@@ -27,7 +27,7 @@ impl RestoreCodec for Reader {
     }
     fn matches_existing(&self, db: &Connection, row: &Value) -> Result<ImportComparison, AppError> {
         self.compared.lock().unwrap().push(row.clone());
-        if self.fail_read {
+        if self.fail_on.is_some_and(|kind| row["kind"] == kind) {
             return Err(busy());
         }
         let id = record_id(row);
@@ -186,8 +186,9 @@ fn compare_paths(child: bool, flag: bool, fail_read: bool) {
             .unwrap()
     };
     let before = (c.state(), counts());
+    let failing = if child { "test_child" } else { KIND };
     let reader = Reader {
-        fail_read,
+        fail_on: fail_read.then_some(failing),
         ..Default::default()
     };
     let mut readers = RestoreCodecRegistry::default();
@@ -207,9 +208,13 @@ fn compare_paths(child: bool, flag: bool, fail_read: bool) {
     if fail_read {
         assert_eq!(preview.unwrap_err(), busy());
         assert_eq!(applied.unwrap_err(), busy());
+        // Chỉ con của cha đã khớp mới được so, nên lỗi phải đến từ đúng loại này.
+        assert_eq!(seen.last().unwrap()["kind"], failing);
         return;
     }
     let preview = preview.unwrap();
+    // Nghiệm thu P-A64 ca 5, 6: thân hoặc con lệch đều hỏi đúng cha.
+    assert_eq!(preview.items.iter().filter(|i| i.id == Z).count(), 1);
     assert_eq!(preview.child_groups.len(), usize::from(child));
     let item = preview
         .matches
@@ -247,6 +252,13 @@ fn flag_without_children() {
 #[test]
 fn read_error() {
     compare_paths(false, false, true)
+}
+
+// Nghiệm thu P-C33 dòng 3 (P-A55 ca 7): cha khớp, chỉ con không đọc được. Nuốt lỗi ở đây
+// sẽ biến khóa tạm thời thành xung đột mà tác giả phải chọn.
+#[test]
+fn child_read_error() {
+    compare_paths(true, false, true)
 }
 
 // Nghiệm thu P-A55 ca 4 và 10, hai kho độc lập.

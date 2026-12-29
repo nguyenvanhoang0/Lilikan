@@ -1,5 +1,6 @@
 //! Codec trao đổi của M1. N1 sở hữu giao dịch, tài liệu nền và công bố gói.
 
+mod copies;
 mod records;
 mod storage;
 
@@ -9,9 +10,12 @@ use uuid::Uuid;
 
 use crate::{
     common::error::AppError,
-    foundation::n1_vault::package::{
-        ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
-        RestoreCodec,
+    foundation::n1_vault::{
+        import::ImportLoadContext,
+        package::{
+            ExternalEndpoint, ExternalObject, ModuleRecords, PackageCodec, PackageSelection,
+            RestoreCodec,
+        },
     },
 };
 
@@ -103,6 +107,33 @@ impl PackageCodec for IdeaPackageCodec {
 }
 
 impl RestoreCodec for IdeaPackageCodec {
+    fn preview_metadata(
+        &self,
+        db: &Connection,
+        row: &Value,
+    ) -> Result<crate::foundation::n1_vault::import::ImportMetadata, AppError> {
+        use rusqlite::OptionalExtension;
+        if row["kind"] != "idea" {
+            return Ok(Default::default());
+        }
+        let Some(id) = row["id"]
+            .as_str()
+            .and_then(|id| uuid::Uuid::parse_str(id).ok())
+        else {
+            return Ok(Default::default());
+        };
+        let local = db
+            .prepare_cached("SELECT updated_utc_ms FROM ideas WHERE idea_id=?1")?
+            .query_row([id.as_bytes()], |r| r.get(0))
+            .optional()?;
+        Ok(crate::foundation::n1_vault::import::ImportMetadata {
+            title: row["title"].as_str().map(str::to_owned),
+            incoming_utc_ms: row["updated_utc_ms"].as_i64(),
+            local_utc_ms: local,
+            field_codes: None,
+        })
+    }
+
     fn name(&self) -> &str {
         CODEC_NAME
     }
@@ -132,24 +163,69 @@ impl RestoreCodec for IdeaPackageCodec {
     }
 
     fn load(&self, workspace: &Transaction<'_>, records: &[Value]) -> Result<(), AppError> {
-        for value in records {
-            let mut idea = IdeaRecord::parse(value)?;
-            idea.resolve_usages(workspace)?;
-            storage::load(workspace, &idea)?;
-        }
-        Ok(())
+        load(workspace, records, None)
+    }
+
+    fn load_import(
+        &self,
+        workspace: &Transaction<'_>,
+        records: &[Value],
+        context: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        load(workspace, records, Some(context))
     }
 
     fn verify(&self, workspace: &Connection, records: &[Value]) -> Result<(), AppError> {
-        for value in records {
-            let mut expected = IdeaRecord::parse(value)?;
-            expected.resolve_usages(workspace)?;
-            if storage::read(workspace, expected.id)? != Some(expected) {
-                return Err(unreadable("Stored Idea differs from the exchange record"));
-            }
-        }
-        Ok(())
+        verify(workspace, records, None)
     }
+
+    fn verify_import(
+        &self,
+        workspace: &Connection,
+        records: &[Value],
+        context: &ImportLoadContext,
+    ) -> Result<(), AppError> {
+        verify(workspace, records, Some(context))
+    }
+}
+
+fn load(
+    workspace: &Transaction<'_>,
+    records: &[Value],
+    context: Option<&ImportLoadContext>,
+) -> Result<(), AppError> {
+    for value in records {
+        storage::load(workspace, &expected(workspace, value, context)?)?;
+    }
+    Ok(())
+}
+
+fn verify(
+    workspace: &Connection,
+    records: &[Value],
+    context: Option<&ImportLoadContext>,
+) -> Result<(), AppError> {
+    for value in records {
+        let idea = expected(workspace, value, context)?;
+        if storage::read(workspace, idea.id)? != Some(idea) {
+            return Err(unreadable("Stored Idea differs from the exchange record"));
+        }
+    }
+    Ok(())
+}
+
+// Nạp và hậu kiểm dùng chung một phép đổi, nên hậu kiểm so được cả cột ID.
+fn expected(
+    workspace: &Connection,
+    value: &Value,
+    context: Option<&ImportLoadContext>,
+) -> Result<IdeaRecord, AppError> {
+    let mut idea = IdeaRecord::parse(value)?;
+    if let Some(context) = context {
+        copies::remap(workspace, &mut idea, context)?;
+    }
+    idea.resolve_usages(workspace)?;
+    Ok(idea)
 }
 
 fn outside(id: Uuid, kind: &str) -> ExternalEndpoint {

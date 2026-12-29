@@ -1,6 +1,8 @@
 //! Lượt dùng của Ý tưởng, giữ riêng trạng thái sử dụng và tình trạng đích.
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
@@ -16,11 +18,27 @@ use crate::{
 };
 
 /// Tình trạng hiện tại của đích, đọc từ đăng ký đối tượng.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[serde(rename_all = "snake_case")]
 pub enum IdeaUseTargetState {
+    /// Đích đang dùng.
     Available,
+    /// Đích ở Lưu trữ.
     Archived,
+    /// Đích không còn trong kho.
     Missing,
+}
+
+impl IdeaUseTargetState {
+    /// Đổi hiện diện và vòng đời của sổ đối tượng sang tình trạng đích.
+    pub(super) fn from_registry(presence: Option<&str>, lifecycle: Option<&str>) -> Self {
+        match (presence, lifecycle) {
+            (Some("present"), Some("active")) => Self::Available,
+            (Some("present"), Some("archived")) => Self::Archived,
+            _ => Self::Missing,
+        }
+    }
 }
 
 /// Một lượt dùng, gồm cả lượt đã gỡ để tra lịch sử.
@@ -223,11 +241,8 @@ pub fn list_idea_uses(vault: &Vault, idea_id: Uuid) -> Result<Vec<IdeaUse>, AppE
             .query_map([idea_id.as_bytes()], |row| {
                 let presence: Option<String> = row.get(4)?;
                 let lifecycle: Option<String> = row.get(5)?;
-                let target_state = match (presence.as_deref(), lifecycle.as_deref()) {
-                    (Some("present"), Some("active")) => IdeaUseTargetState::Available,
-                    (Some("present"), Some("archived")) => IdeaUseTargetState::Archived,
-                    _ => IdeaUseTargetState::Missing,
-                };
+                let target_state =
+                    IdeaUseTargetState::from_registry(presence.as_deref(), lifecycle.as_deref());
                 Ok(IdeaUse {
                     id: Uuid::from_bytes(row.get(0)?),
                     target_id: Uuid::from_bytes(row.get(1)?),

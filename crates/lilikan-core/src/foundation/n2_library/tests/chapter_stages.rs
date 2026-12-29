@@ -175,7 +175,7 @@ impl Fixture {
             .unwrap()
     }
 
-    fn read(&self) -> StoryChapterStagesRes {
+    fn read(&self) -> LibChapterStagesGetRes {
         read(self.v(), self.story, None)
     }
 
@@ -195,10 +195,10 @@ impl Fixture {
     }
 }
 
-fn read(v: &Vault, story_id: StoryId, context_id: Option<ContextId>) -> StoryChapterStagesRes {
+fn read(v: &Vault, story_id: StoryId, context_id: Option<ContextId>) -> LibChapterStagesGetRes {
     story_chapter_stages(
         v,
-        StoryChapterStagesReq {
+        LibChapterStagesGetReq {
             story_id,
             context_id,
         },
@@ -246,17 +246,21 @@ fn older_confirmed_revision_is_visible_beside_the_latest() {
     assert_eq!(codes(row), ["planned", "draft_done"]);
     assert_eq!(row.stages[1].revision_id, Some(old));
     assert_eq!(row.latest_revision_id, Some(new));
-    let saved: UtcMs = f
-        .v()
-        .read(DbFile::Workspace, |db| {
-            Ok(db.query_row(
-                "SELECT saved_utc_ms FROM doc_revisions WHERE revision_id = ?1",
-                [new.as_bytes()],
-                |r| r.get(0),
-            )?)
-        })
-        .unwrap();
-    assert_eq!(row.latest_saved_utc_ms, Some(saved));
+    let saved = |id: Uuid| -> UtcMs {
+        f.v()
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT saved_utc_ms FROM doc_revisions WHERE revision_id = ?1",
+                    [id.as_bytes()],
+                    |r| r.get(0),
+                )?)
+            })
+            .unwrap()
+    };
+    assert_eq!(row.latest_saved_utc_ms, Some(saved(new)));
+    // Nghiệm thu P-E11: mốc mang giờ lưu của bản nó gắn vào, mốc không gắn bản thì trống.
+    assert_eq!(row.stages[0].revision_saved_utc_ms, None);
+    assert_eq!(row.stages[1].revision_saved_utc_ms, Some(saved(old)));
 }
 
 // Nghiệm thu P-A69 ca 2: Chương chưa có Doc và Chương chưa viết chữ nào vẫn có hàng.
@@ -550,7 +554,7 @@ fn wrong_story_or_context_fails_like_the_chapter_list() {
     for (story_id, context_id, code) in cases {
         let stages = story_chapter_stages(
             f.v(),
-            StoryChapterStagesReq {
+            LibChapterStagesGetReq {
                 story_id,
                 context_id,
             },
@@ -630,7 +634,7 @@ fn statement_count_does_not_grow_with_chapters() {
                 }))?;
                 let result = read_story_stages(
                     conn,
-                    StoryChapterStagesReq {
+                    LibChapterStagesGetReq {
                         story_id: f.story,
                         context_id: None,
                     },

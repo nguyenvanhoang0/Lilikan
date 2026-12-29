@@ -152,6 +152,18 @@ fn create_chapter(vault: &Vault, story_id: StoryId, context_id: ContextId) -> Li
     .unwrap()
 }
 
+fn saved_at(vault: &Vault, revision_id: Uuid) -> UtcMs {
+    vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT saved_utc_ms FROM doc_revisions WHERE revision_id = ?1",
+                [revision_id.as_bytes()],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap()
+}
+
 // Nghiệm thu P-A31: lưu bản mới giữ nguyên mốc Đã biên tập của bản cũ.
 #[test]
 fn editing_after_confirmation_keeps_the_confirmed_revision() {
@@ -168,6 +180,7 @@ fn editing_after_confirmation_keeps_the_confirmed_revision() {
             doc_id: Some(f.doc_id),
             revision_id: Some(r2),
             confirmed_utc_ms: 10,
+            revision_saved_utc_ms: Some(saved_at(&f.vault, r2)),
         }]
     );
 }

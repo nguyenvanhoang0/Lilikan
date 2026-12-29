@@ -2,23 +2,23 @@
 
 - **Tạo lúc** 2026-12-28 21:55 (UTC+07:00)
 - **Ảnh hưởng đến** vùng viết (gạch dưới tên, đợt 5); số chỗ dùng ở [P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md); gói ngữ cảnh của M10 ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md)).
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), vòng 2 [#1036](https://github.com/nguyenvanhoang0/Lilikan/pull/1036); phần tên lặp trong đoạn tách ra [P-A79](P-A79-neo-khi-chu-trich-lap.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, bước «xác nhận liên kết» ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). `wiki.v1.linked_profiles` đã đọc `wiki_text_links` từ P-M33 nhưng chưa có mã nào ghi bảng này.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), vòng 2 [#1036](https://github.com/nguyenvanhoang0/Lilikan/pull/1036); phần tên lặp trong đoạn tách ra [P-A79](P-A79-neo-khi-chu-trich-lap.md). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phiếu lõi của đợt 5, bước «xác nhận liên kết» ([Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)). `wiki.v1.linked_profiles` đã đọc `wiki_text_links` từ P-M33 nhưng chưa có mã nào ghi bảng này. Mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144), câu 6 (TL 29/12).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1036 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A79](P-A79-neo-khi-chu-trich-lap.md) ([P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) đã gộp); **Mở khóa** codec và lệnh liên kết tên Wiki (dự kiến)
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Schema · **Mô phỏng** #1036 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M33](P-M33-wiki-v1-ho-so-lien-ket-trong-doc.md) đã gộp) ([P-A79](P-A79-neo-khi-chu-trich-lap.md) đã gộp #1112); **Mở khóa** codec và lệnh liên kết tên Wiki (dự kiến)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M93`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M93`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 20–200 | 20–200 | 553 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–254 | 1–254 | 798 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 195–252 | 195–252 | 205 |
-| 4 | `crates/lilikan-core/src/modules/m02_wiki/scope.rs` | dòng 19–99 | 19–99 | 379 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 20–237 | 20–237 | 670 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 1–429 | 1–429 | 1.388 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 204–269 | 204–269 | 220 |
+| 4 | `crates/lilikan-core/src/modules/m02_wiki/scope.rs` | dòng 19–119 | 19–119 | 475 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle/purge.rs` | dòng 60–96 | 60–96 | 195 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 144–225 | 144–225 | 250 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/profile/names.rs` | dòng 158–239 | 158–239 | 250 |
 | 7 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 112–127 | 112–127 | 82 |
 | 8 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 9–56 | 9–56 | 543 |
 | 9 | `crates/lilikan-core/src/modules/m04_tl/parts/anchor_save.rs` | dòng 26–120 | 26–120 | 269 |
@@ -78,6 +78,7 @@
 
 ## Hợp đồng
 
+- Hàm ghi quyết định có sẵn **bản nhận `&Transaction`** ngay từ đầu, bản nhận `&Vault` gọi nó: [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md) ghi nhiều quyết định trong một giao dịch.
 - `decide_text_link(vault, req, now)`: `req { op_id, target, expected_rev, place, decision }`; `place` là vùng mới hoặc `anchor_id` có sẵn; `decision` là `confirm { profile_id }`, `reject` hoặc `clear`. Trả `anchor_id`, `link_id` và quyết định trước đó để màn làm Hoàn tác.
 - `list_text_links(tx, target)`: neo, vùng hiện hành, trạng thái gắn, quyết định, hồ sơ hiện hành và tên; xếp theo vị trí trong bản văn. Gồm cả chỗ đã từ chối, để màn không hỏi lại.
 - `relink_text_link(vault, op_id, anchor_id, range, expected_rev, now)`: gắn lại neo đang `lost`, giữ quyết định; `list_text_links` trả neo mất ở phần riêng kèm chữ trích.

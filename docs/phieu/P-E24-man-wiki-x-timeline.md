@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** tab Wiki × Timeline; phiếu nối lệnh 9-7 về sau.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1046](https://github.com/nguyenvanhoang0/Lilikan/pull/1046). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Phần hình của hàng 9-7, [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), tách khỏi phần lệnh vì phần lệnh còn chờ [P-M85](P-M85-codec-goi-du-kien-theo-moc.md). Vòng 2 [#1055](https://github.com/nguyenvanhoang0/Lilikan/pull/1055).
 
-- **Làn** B · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1055 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1055 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), [P-D07](P-D07-du-lieu-mau-dot-4.md), [P-M59](P-M59-hop-dong-doc-moc-v1.md) đã gộp); **Mở khóa** 9-7 (lệnh và nối màn, dự kiến)
 
 ## Mục lục đọc
@@ -64,22 +64,27 @@ Mở Wiki × Timeline của «Mùa gió chướng», tác giả thấy Ông Sáu
 
 ## Tiến độ
 
-- [ ] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
-- [ ] Màn và dữ liệu mẫu
-- [ ] Các tình huống, bàn phím, focus
-- [ ] Ảnh chụp, nợ hình, Bàn giao
+- [x] Bảng khối của bản sao và ca đỏ theo Nghiệm thu
+- [x] Màn và dữ liệu mẫu
+- [x] Các tình huống, bàn phím, focus
+- [x] Ảnh chụp, nợ hình, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
-- [ ] Sáu bản ghi của P-D07 hiện đúng băng; bốn cách hiện phân biệt được khi bỏ màu.
-- [ ] `many`: số ô có trong trang không quá phần đang thấy cộng một màn đệm mỗi chiều; đi bằng mũi tên sang ô chưa vẽ không mất focus.
-- [ ] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
-- [ ] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
-- [ ] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
+- [x] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím.
+- [x] Sáu bản ghi của P-D07 hiện đúng băng; bốn cách hiện phân biệt được khi bỏ màu.
+- [x] `many`: số ô có trong trang không quá phần đang thấy cộng một màn đệm mỗi chiều; đi bằng mũi tên sang ô chưa vẽ không mất focus.
+- [x] Mỗi tình huống ở Hợp đồng hiện đúng câu; ở `read_only` mọi lệnh ghi mờ đi nhưng vẫn xem và mở được.
+- [x] Đóng hộp, menu bằng Esc thì focus về nút đã mở; Enter khi đang ghép Telex không gửi hộp. Không có nút nào bấm mà không làm gì.
+- [x] Không cuộn ngang trang ở 1.100 px; không đích bấm nào dưới 24 px.
 - [ ] Ảnh chụp chủ đề Sáng và Tối đính ở PR, không commit; Bàn giao có mục «Chỗ lệch bản sao».
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1140 đã duyệt Đạt).
+  Bàn giao đã có «Chỗ lệch bản sao». Ảnh đã chụp và xem ở hai chủ đề, nhưng phiên này chỉ có REST nên không đính tệp ảnh vào PR được.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1140 đã duyệt Đạt.
+  Các lệnh ở máy đạt; CI xem trên PR.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -87,4 +92,28 @@ Lệnh thật; các phần của A5 nêu ở Thiết kế; sửa hồ sơ Wiki.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 13/13. Đọc thêm `m07_facts/mod.rs` (`coverage_at`, `StateAt::pick`), `storage.rs` (`record_from`): mẫu phải cho cùng kết quả với lõi ở biên mất và nhiều bản ghi cùng đầu. P-K06 Bất biến 1–6.
+- **Đã xong:** tab `facts-timeline`, xem ở `#/p/facts-timeline`. Hàm dựng băng nằm ở `sample-bands.ts`, tách khỏi `sample.ts` để `node --test` chạy được; P-E44 bỏ cả hai.
+- **Kiểm:** 8 ca Node, 16 ca Playwright. Cài 8 lỗi vào hàm dựng băng, lỗi nào cũng bị bắt. Chromium 1243 có sẵn trên máy, không phải bản 1255 của gói; CI chạy đúng bản.
+- **Ngoài Phạm vi sửa:** `app/tests/studio-tabs.spec.js`, năm chỗ tìm mục menu «Timeline» đổi sang khớp đúng cả tên, vì tab «Wiki × Timeline» mới cũng chứa chữ đó.
+- **Còn mở:** P-E44 nối lệnh. Ảnh chụp chưa đính được vào PR. Người kiểm xem hình trên Windows.
+- **Tiêu hao:** 1 phiên, vượt mốc 150k token (không đo được số chính xác).
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Ô lưới A25 | chấm ● Có mặt, ○ Được nhắc | băng giá trị A5 | phiếu chốt |
+| Trục Xảy ra; lớp Quan hệ, Người biết; góc nhìn; hàng Sự kiện; thử dời | có ở A5 | không vẽ | phiếu chốt |
+| Biểu tượng loại hồ sơ, gập nhóm | A5 có | tên loại bằng chữ, không gập | chưa có bộ biểu tượng dùng chung |
+| Khung Tại mốc | A25 đóng khi đổi ô | giữ mở, đổi theo ô, có nút Đóng | để dùng được «Biến chuyển trước/sau» của A5 |
+| Hiệu lực ở hộp sửa | chữ cố định | hai dropdown | phiếu chốt |
+| Lọc hồ sơ | A25 không có | `Picker` trên lưới | phiếu chốt |
+| Thanh dưới cửa sổ | «Mọi thay đổi đã lưu», số hồ sơ | không vẽ | thuộc khung Soạn thảo |
+
+**Câu hỏi cho TL**
+
+1. Biên cuối không thuộc khoảng, nên hộp ghi «Hiệu lực đến: Trước Chương N» và khung ghi «đến trước Chương N». Giữ cách nói này?
+2. Đã có nhiều bản ghi bắt đầu ở cùng Chương thì «Ghi từ Chương này» báo dưới ô và không ghi, như `record_from` của lõi. Câu báo do người làm đặt.
+
+**Đóng phiếu (TL, 29/12):** PR #1140 đã gộp vào `main` qua PR ghép #1177. TL trả lời: giữ «Trước Chương N», và báo dưới ô khi đã có bản ghi cùng Chương.

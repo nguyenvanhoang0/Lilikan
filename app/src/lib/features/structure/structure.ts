@@ -16,7 +16,8 @@ export interface ChapterKind {
 
 export interface SavedRevision {
   readonly revision_id: string;
-  readonly revision_no: number;
+  // Giờ lưu của bản. Trống khi bản đó không còn.
+  readonly saved_utc_ms: number | null;
 }
 
 export interface StructureVolume {
@@ -55,8 +56,9 @@ export interface Structure {
   // Theo thứ tự kể của cả Truyện, gồm Chương ngoài Quyển.
   readonly chapters: readonly StructureChapter[];
   readonly kinds: readonly ChapterKind[];
-  // Đã đọc mốc tiến độ và mốc «độc giả biết». Chưa đọc thì xem trước không nói gì về chúng.
-  readonly marks_read: boolean;
+  // Đã đọc mốc tiến độ, đã đọc mốc «độc giả biết». Chưa đọc thì xem trước không nói gì về loại mốc đó.
+  readonly progress_read: boolean;
+  readonly reader_marks_read: boolean;
   // Quyển trống đang có. Có thì không tạo thêm Quyển mới, như lõi.
   readonly empty_volume_id: VolumeId | null;
 }
@@ -82,6 +84,8 @@ export interface MoveDone {
   readonly kind: "done";
   // Trả về đúng vị trí cũ, bỏ cả Quyển vừa tạo. Ném lỗi thì gọi lại được.
   readonly undo: () => Promise<UndoResult>;
+  // Quyển trống có sẵn mà lõi mở lại thay cho Quyển mới.
+  readonly reused_volume_id?: VolumeId;
 }
 
 export interface MoveFailed {

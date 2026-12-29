@@ -1,0 +1,591 @@
+// Kiểu và phép xếp của màn Mệnh đề (phiếu P-E21). Lõi chưa sinh kiểu cho mệnh đề, nên bảng câu trả lời chép đúng
+// hình `AnswerTable` của `m06_prop/answers.rs`; phiếu nối lệnh P-E42 thay bằng kiểu sinh. Không có luật suy đáp án
+// ở đây: mọi nhãn đọc từ bảng.
+import type { ViewState } from "../../shell/view-state";
+
+// Độc giả không có hồ sơ; người khác mang ID hồ sơ.
+export const READER = "reader";
+
+export type TurnKind =
+  | "witness"
+  | "say"
+  | "rebut"
+  | "reveal"
+  | "pretend"
+  | "evidence"
+  | "propaganda"
+  | "unmask";
+export type Reaction = "believe" | "doubt" | "disbelieve";
+
+export interface SpokenAnswer {
+  readonly answer_id: string;
+  readonly negated: boolean;
+}
+
+export type Held = "unknown" | "truth" | SpokenAnswer;
+export type Verdict =
+  | "unaware"
+  | "unknown"
+  | { readonly doubt: boolean | null }
+  | "undetermined"
+  | "right_for_wrong_reason"
+  | "partial"
+  | "known"
+  | "hard_wrong"
+  | "wrong";
+
+export interface Cell {
+  readonly verdict: Verdict;
+  readonly held: Held;
+  readonly level: "know" | "believe" | "doubt" | "hard" | null;
+  readonly basis: "witness" | "heard" | "heard_lie" | "self_reported" | null;
+  readonly shown: Held;
+}
+
+export type StatementKind =
+  | "guess_right"
+  | "guess_wrong"
+  | "unfounded"
+  | "honest"
+  | "mistaken"
+  | "lucky_lie"
+  | "lie"
+  | "unclassified";
+
+export interface Statement {
+  readonly speaker: string;
+  readonly kind: StatementKind;
+  readonly implied: "deceptive" | "unintentional" | null;
+}
+
+export interface Step {
+  // Trống ở bước cuối gom ngụ ý từ mệnh đề khác.
+  readonly turn_id: string | null;
+  readonly statements: readonly Statement[];
+  readonly cells: readonly Cell[];
+}
+
+export interface AnswerTable {
+  readonly people: readonly string[];
+  readonly steps: readonly Step[];
+}
+
+export interface Person {
+  readonly id: string;
+  readonly name: string;
+  readonly note: string;
+}
+
+export interface Scene {
+  readonly scene_id: string;
+  readonly chapter_no: number;
+  readonly label: string;
+  readonly title: string;
+  // Người có mặt, không kể Độc giả.
+  readonly present: readonly string[];
+}
+
+export interface Answer {
+  readonly answer_id: string;
+  readonly text: string;
+  readonly is_final: boolean;
+}
+
+export interface Recipient {
+  readonly subject: string;
+  readonly reaction: Reaction | null;
+}
+
+export interface Implication {
+  readonly proposition_id: string;
+  readonly answer_id: string;
+}
+
+export interface TurnFields {
+  readonly scene_id: string;
+  readonly kind: TurnKind;
+  readonly from: readonly string[];
+  readonly to: readonly Recipient[];
+  readonly answer: SpokenAnswer | null;
+  readonly implication: Implication | null;
+}
+
+export interface Turn extends TurnFields {
+  readonly turn_id: string;
+  readonly hidden: boolean;
+  readonly quote: string | null;
+}
+
+// Điểm kết thúc, chép hình `m06_prop/closings.rs` (P-E50).
+export type ClosingKind = "resolved" | "partial" | "left_open" | "irrelevant";
+export const CLOSING_KINDS: readonly ClosingKind[] = [
+  "resolved",
+  "partial",
+  "left_open",
+  "irrelevant",
+];
+
+// Bỏ trống cảnh là đóng ở cả Chương.
+export interface ClosingPlace {
+  readonly chapter_no: number;
+  readonly scene_id: string | null;
+}
+
+export interface ClosingOptions {
+  readonly count_reader: boolean;
+  // Tính người đúng nhờ căn cứ sai là đã biết.
+  readonly count_lucky: boolean;
+}
+
+// Lõi chỉ nêu người còn sai hoặc chưa biết.
+export interface Lacking {
+  readonly subject: string;
+  readonly grade: "wrong" | "unknown";
+}
+
+export type ClosingSuggestion =
+  | "unavailable"
+  | { readonly open: readonly Lacking[] }
+  | { readonly close: ClosingKind };
+
+export interface Closing {
+  readonly place: ClosingPlace;
+  readonly kind: ClosingKind;
+  // ID các đáp án cuối lúc đóng.
+  readonly final_answers: readonly string[];
+  readonly closed_utc_ms: number;
+}
+
+// `unplaced`: đóng kiểu cũ, không có chỗ đóng, mọi lượt vẫn tính.
+export type ClosingRecord = "unplaced" | Closing;
+export type ReopenReason = "final_changed" | "place_lost";
+
+export interface ClosingState {
+  readonly record: ClosingRecord;
+  // Lượt sau chỗ đóng, không kể lượt đang tắt.
+  readonly ignored_turns: readonly string[];
+  readonly still_wrong: readonly string[];
+  readonly reopen: readonly ReopenReason[];
+}
+
+export interface PropositionFields {
+  readonly question: string;
+  readonly answers: readonly {
+    readonly text: string;
+    readonly is_final: boolean;
+  }[];
+  readonly start_scene_id: string;
+  readonly participants: readonly string[];
+  readonly subjects: readonly string[];
+  readonly note: string | null;
+}
+
+export interface Proposition {
+  readonly proposition_id: string;
+  readonly question: string;
+  readonly status: "open" | "closed";
+  readonly created_utc_ms: number;
+  readonly start_scene_id: string;
+  readonly participants: readonly string[];
+  readonly subjects: readonly string[];
+  readonly note: string | null;
+  readonly answers: readonly Answer[];
+  // Theo thứ tự kể.
+  readonly turns: readonly Turn[];
+  // Lượt có đáp án xung đột do nơi đọc báo, màn không tự suy ra.
+  readonly conflict_turn_id: string | null;
+  // Trống khi đang mở.
+  readonly record: ClosingRecord | null;
+}
+
+export interface PropositionView extends Proposition {
+  readonly table: AnswerTable;
+  // Lượt bật tắt được, đáp án cuối chọn được, lượt xóa được.
+  readonly switchable: readonly string[];
+  readonly final_choices: readonly string[];
+  readonly removable: readonly string[];
+  // Nội dung điền sẵn của hộp thêm lượt.
+  readonly draft: TurnFields | null;
+  readonly closing: ClosingState | null;
+  // Đóng và mở lại được.
+  readonly closable: boolean;
+}
+
+export interface Board {
+  readonly people: readonly Person[];
+  // Theo thứ tự kể.
+  readonly scenes: readonly Scene[];
+  // Hồ sơ gắn được, gồm cả nơi chốn và đồ vật.
+  readonly profiles: readonly Person[];
+  readonly propositions: readonly PropositionView[];
+}
+
+export function canWrite(situation: ViewState): boolean {
+  return !["loading", "read_only", "busy", "locked", "off"].includes(situation);
+}
+
+export type VerdictCode =
+  | Exclude<Verdict, { readonly doubt: boolean | null }>
+  | "doubt_right"
+  | "doubt_wrong"
+  | "doubt_open";
+
+export function verdictCode(verdict: Verdict): VerdictCode {
+  if (typeof verdict === "string") return verdict;
+  if (verdict.doubt === null) return "doubt_open";
+  return verdict.doubt ? "doubt_right" : "doubt_wrong";
+}
+
+export function sameHeld(left: Held, right: Held): boolean {
+  if (typeof left === "string" || typeof right === "string") {
+    return left === right;
+  }
+  return left.answer_id === right.answer_id && left.negated === right.negated;
+}
+
+function sameCell(left: Cell, right: Cell): boolean {
+  return (
+    verdictCode(left.verdict) === verdictCode(right.verdict) &&
+    left.level === right.level &&
+    left.basis === right.basis &&
+    sameHeld(left.held, right.held) &&
+    sameHeld(left.shown, right.shown)
+  );
+}
+
+// Một cột của bảng: lượt có kết quả, lượt đang tắt, lượt sau điểm kết thúc, lượt chưa có kết quả, hoặc bước ngụ ý.
+export interface Column {
+  readonly key: string;
+  readonly turn: Turn | null;
+  readonly scene: Scene | null;
+  readonly step: Step | null;
+  readonly state: "ready" | "off" | "after" | "pending";
+}
+
+export const IMPLIED_COLUMN = "implied";
+
+export function columnsOf(
+  { turns, table, closing }: PropositionView,
+  scenes: readonly Scene[],
+): readonly Column[] {
+  const sceneOf = new Map(scenes.map((scene) => [scene.scene_id, scene]));
+  const stepOf = new Map(table.steps.map((step) => [step.turn_id, step]));
+  const ignored = new Set(closing?.ignored_turns);
+  const columns: Column[] = turns.map((turn) => {
+    const after = ignored.has(turn.turn_id);
+    const step =
+      turn.hidden || after ? null : (stepOf.get(turn.turn_id) ?? null);
+    return {
+      key: turn.turn_id,
+      turn,
+      scene: sceneOf.get(turn.scene_id) ?? null,
+      step,
+      state: turn.hidden ? "off" : after ? "after" : step ? "ready" : "pending",
+    };
+  });
+  const implied = stepOf.get(null);
+  if (implied) {
+    columns.push({
+      key: IMPLIED_COLUMN,
+      turn: null,
+      scene: null,
+      step: implied,
+      state: "ready",
+    });
+  }
+  return columns;
+}
+
+export interface ColumnGroup {
+  readonly key: string;
+  readonly scene: Scene | null;
+  readonly columns: readonly Column[];
+}
+
+// Các cột liền nhau cùng cảnh nằm dưới một ô chung; khi Timeline tắt thì gom theo Chương.
+export function columnGroups(
+  columns: readonly Column[],
+  byChapter: boolean,
+): readonly ColumnGroup[] {
+  const groups: { key: string; scene: Scene | null; columns: Column[] }[] = [];
+  const place = (scene: Scene | null) =>
+    byChapter ? scene?.chapter_no : scene?.scene_id;
+  for (const column of columns) {
+    const last = groups.at(-1);
+    if (last && last.scene && place(last.scene) === place(column.scene)) {
+      last.columns.push(column);
+    } else {
+      groups.push({ key: column.key, scene: column.scene, columns: [column] });
+    }
+  }
+  return groups;
+}
+
+// Lượt đang tắt hay sau điểm kết thúc không có câu trả lời để xem.
+export function isCounted({ state }: Column): boolean {
+  return state !== "off" && state !== "after";
+}
+
+// Trống khi điểm kết thúc đứng trước mọi lượt: lúc đó ai cũng chưa rõ.
+export function lastReady(columns: readonly Column[]): Column | undefined {
+  return (
+    columns.findLast(({ state }) => state === "ready") ??
+    columns.findLast(({ state }) => state !== "after")
+  );
+}
+
+export interface HistoryEntry {
+  readonly column: Column;
+  readonly cell: Cell;
+  // Chỉ điều thể hiện đổi, tin thật giữ nguyên.
+  readonly onlyShown: boolean;
+}
+
+// Các lượt làm câu trả lời của một người đổi, đọc bằng cách so hai cột liền nhau.
+export function historyOf(
+  columns: readonly Column[],
+  person: number,
+): readonly HistoryEntry[] {
+  const entries: HistoryEntry[] = [];
+  let previous: Cell | undefined;
+  for (const column of columns) {
+    const cell = column.step?.cells[person];
+    if (!cell) continue;
+    const code = verdictCode(cell.verdict);
+    const changed = previous
+      ? !sameCell(previous, cell)
+      : code !== "unknown" && code !== "unaware";
+    if (changed) {
+      entries.push({
+        column,
+        cell,
+        onlyShown:
+          !!previous &&
+          sameHeld(previous.held, cell.held) &&
+          previous.level === cell.level &&
+          previous.basis === cell.basis,
+      });
+    }
+    previous = cell;
+  }
+  return entries;
+}
+
+export type PersonRole = "any" | "right" | "wrong" | "speak";
+export type SortKey = "created" | "latest";
+export type GroupKey = "none" | "status" | "person";
+
+export interface Filters {
+  readonly status: "all" | "open" | "closed";
+  readonly person: string;
+  readonly role: PersonRole;
+  // Số Chương, trống là không giới hạn.
+  readonly from: string;
+  readonly to: string;
+}
+
+export const NO_FILTERS: Filters = {
+  status: "all",
+  person: "",
+  role: "any",
+  from: "",
+  to: "",
+};
+
+export function isFiltering(filters: Filters): boolean {
+  return (
+    filters.status !== "all" ||
+    filters.person !== "" ||
+    filters.role !== "any" ||
+    filters.from !== "" ||
+    filters.to !== ""
+  );
+}
+
+const RIGHT: readonly VerdictCode[] = [
+  "known",
+  "partial",
+  "right_for_wrong_reason",
+  "doubt_right",
+];
+const WRONG: readonly VerdictCode[] = ["wrong", "hard_wrong", "doubt_wrong"];
+const SPEAKING: readonly TurnKind[] = ["say", "rebut", "propaganda", "pretend"];
+
+// Câu trả lời ở lượt cuối có kết quả, theo người.
+export function currentCells(
+  proposition: PropositionView,
+): ReadonlyMap<string, Cell> {
+  const cells = proposition.table.steps.at(-1)?.cells ?? [];
+  return new Map(
+    cells.map((cell, index) => [proposition.table.people[index], cell]),
+  );
+}
+
+// Người của một mệnh đề theo từng vai của câu lọc (A8 mục 2).
+function peopleByRole(
+  proposition: PropositionView,
+  role: PersonRole,
+): ReadonlySet<string> {
+  const speakers = proposition.turns
+    .filter(({ hidden, kind }) => !hidden && SPEAKING.includes(kind))
+    .flatMap(({ from }) => from);
+  if (role === "speak") return new Set(speakers);
+  const cells = [...currentCells(proposition)];
+  if (role === "any") {
+    return new Set([
+      ...proposition.participants,
+      ...cells
+        .filter(([, { verdict }]) => verdict !== "unaware")
+        .map(([person]) => person),
+      ...speakers,
+      READER,
+    ]);
+  }
+  const wanted = role === "right" ? RIGHT : WRONG;
+  return new Set(
+    cells
+      .filter(([, { verdict }]) => wanted.includes(verdictCode(verdict)))
+      .map(([person]) => person),
+  );
+}
+
+export function membersOf(proposition: PropositionView): ReadonlySet<string> {
+  return peopleByRole(proposition, "any");
+}
+
+function chaptersOf(
+  { turns, start_scene_id }: Proposition,
+  scenes: ReadonlyMap<string, Scene>,
+): readonly number[] {
+  const places = turns.length
+    ? turns.map(({ scene_id }) => scene_id)
+    : [start_scene_id];
+  return places.flatMap((id) => scenes.get(id)?.chapter_no ?? []);
+}
+
+export function filterPropositions(
+  board: Board,
+  filters: Filters,
+): readonly PropositionView[] {
+  const scenes = new Map(board.scenes.map((scene) => [scene.scene_id, scene]));
+  const from = filters.from === "" ? -Infinity : Number(filters.from);
+  const to = filters.to === "" ? Infinity : Number(filters.to);
+  return board.propositions.filter((proposition) => {
+    if (filters.status !== "all" && proposition.status !== filters.status) {
+      return false;
+    }
+    const people = peopleByRole(proposition, filters.role);
+    if (filters.person ? !people.has(filters.person) : people.size === 0) {
+      return false;
+    }
+    if (filters.from === "" && filters.to === "") return true;
+    return chaptersOf(proposition, scenes).some(
+      (chapter) => chapter >= from && chapter <= to,
+    );
+  });
+}
+
+// Mới nhất đứng trước: theo giờ tạo, hoặc theo chỗ kể của lượt sau cùng.
+export function sortPropositions(
+  propositions: readonly PropositionView[],
+  scenes: readonly Scene[],
+  sort: SortKey,
+): readonly PropositionView[] {
+  const order = new Map(scenes.map(({ scene_id }, index) => [scene_id, index]));
+  const latest = ({ turns }: Proposition) =>
+    order.get(turns.at(-1)?.scene_id ?? "") ?? -1;
+  return [...propositions].sort(
+    (left, right) =>
+      (sort === "latest" ? latest(right) - latest(left) : 0) ||
+      right.created_utc_ms - left.created_utc_ms,
+  );
+}
+
+export interface PropositionGroup {
+  readonly key: string;
+  readonly propositions: readonly PropositionView[];
+}
+
+export function groupPropositions(
+  propositions: readonly PropositionView[],
+  people: readonly Person[],
+  group: GroupKey,
+): readonly PropositionGroup[] {
+  if (group === "none") return [{ key: "", propositions }];
+  if (group === "status") {
+    return (["open", "closed"] as const)
+      .map((status) => ({
+        key: status,
+        propositions: propositions.filter((item) => item.status === status),
+      }))
+      .filter((item) => item.propositions.length > 0);
+  }
+  const members = new Map(
+    propositions.map((item) => [item.proposition_id, membersOf(item)]),
+  );
+  return people
+    .map(({ id }) => ({
+      key: id,
+      propositions: propositions.filter((item) =>
+        members.get(item.proposition_id)?.has(id),
+      ),
+    }))
+    .filter((item) => item.propositions.length > 0);
+}
+
+// Đáp án trùng khi chỉ khác hoa thường, cả khi gõ lẫn khi chọn từ Wiki.
+export function answerKey(text: string): string {
+  return text.toLowerCase();
+}
+
+// Hai câu hỏi trùng khi chỉ khác hoa thường, dấu câu cuối và khoảng trắng thừa, như `m06_prop/validation.rs`.
+export function questionKey(question: string): string {
+  return question
+    .replace(/[\p{P}\s]+$/u, "")
+    .trim()
+    .split(/\s+/u)
+    .join(" ")
+    .normalize("NFC")
+    .toLowerCase();
+}
+
+export function findDuplicate(
+  propositions: readonly PropositionView[],
+  question: string,
+): PropositionView | undefined {
+  const key = questionKey(question);
+  return key === ""
+    ? undefined
+    : propositions.find((item) => questionKey(item.question) === key);
+}
+
+// Chỗ đứng của lượt mới: sau mọi lượt ở cùng cảnh hoặc cảnh trước.
+export function insertTurn(
+  turns: readonly Turn[],
+  turn: Turn,
+  scenes: readonly Scene[],
+): readonly Turn[] {
+  const order = (id: string) =>
+    scenes.findIndex(({ scene_id }) => scene_id === id);
+  const index = turns.findIndex(
+    ({ scene_id }) => order(scene_id) > order(turn.scene_id),
+  );
+  return index < 0 ? [...turns, turn] : turns.toSpliced(index, 0, turn);
+}
+
+export function sameTurn(left: TurnFields, right: TurnFields): boolean {
+  const people = (ids: readonly string[]) => [...ids].sort().join(" ");
+  const recipients = ({ to }: TurnFields) =>
+    people(to.map(({ subject, reaction }) => `${subject}:${reaction}`));
+  const answer = ({ answer }: TurnFields) =>
+    answer ? `${answer.answer_id}:${answer.negated}` : "";
+  return (
+    left.scene_id === right.scene_id &&
+    left.kind === right.kind &&
+    people(left.from) === people(right.from) &&
+    recipients(left) === recipients(right) &&
+    answer(left) === answer(right) &&
+    left.implication?.answer_id === right.implication?.answer_id &&
+    left.implication?.proposition_id === right.implication?.proposition_id
+  );
+}

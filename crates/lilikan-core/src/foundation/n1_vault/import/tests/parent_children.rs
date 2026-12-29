@@ -813,3 +813,55 @@ fn revision_count(target: &Fixture, doc: DocTarget) -> i64 {
 
 #[path = "same_parent.rs"]
 mod same_parent;
+
+// Nghiệm thu P-A64 ca 4: cùng một Chương có và không có mốc phiên ở nguồn.
+#[test]
+fn preview_text_with_session_checkpoint() {
+    let package = Package::new();
+    let story = package.codec.records[0].source_id;
+    for checkpoint in [false, true] {
+        if checkpoint {
+            package.source.vault().write(DbFile::Workspace,|tx|{
+                tx.execute("INSERT INTO doc_checkpoints (checkpoint_id,doc_id,revision_id,checkpoint_kind,created_utc_ms)
+                    SELECT randomblob(16),doc_id,working_revision_id,'session_end',5 FROM doc_heads WHERE doc_id=?1",[package.doc.doc_id.0.as_bytes()])?;
+                Ok(())
+            }).unwrap();
+        }
+        let path = capture(&package.source, story, &CodecRegistry::default());
+        for keep in [true, false] {
+            let (target, _) = package.target(true, false);
+            let p = basic_preview(&target, &path).unwrap();
+            assert_eq!(p.items.len(), 1, "{:?}", p.items);
+            let chapter = &p.items[0];
+            assert_eq!(chapter.kind, "chapter");
+            assert!(chapter.local_utc_ms.is_some() && chapter.incoming_utc_ms.is_some());
+            assert!(chapter.take_incoming_allowed);
+
+            let req = ImportRequest {
+                decisions: keep
+                    .then_some((chapter.id, ImportDecision::KeepLocal))
+                    .into_iter()
+                    .collect(),
+                allow_partial: false,
+            };
+            let result = receive(
+                &target,
+                &path,
+                Uuid::new_v4(),
+                &RestoreCodecRegistry::default(),
+                &req,
+            )
+            .unwrap();
+            let report = result.status.receipt.unwrap();
+            let pending = report["unresolved_items"].as_array().unwrap();
+            assert_eq!(pending.is_empty(), keep);
+            if !keep {
+                let key = format!(
+                    "doc_head:{}",
+                    json!({"context_id":package.doc.context_id.0,"doc_id":package.doc.doc_id.0})
+                );
+                assert!(pending.iter().any(|i| i["item_key"] == key), "{pending:?}");
+            }
+        }
+    }
+}

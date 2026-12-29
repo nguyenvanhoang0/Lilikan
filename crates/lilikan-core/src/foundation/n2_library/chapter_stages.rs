@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use uuid::Uuid;
 
 use super::{
@@ -23,14 +24,16 @@ use crate::{
 };
 
 /// Truyện và nhánh cần đọc. Ngữ cảnh trống chọn nhánh chính.
-#[derive(Clone, Copy, Debug, Serialize, Deserialize)]
-pub struct StoryChapterStagesReq {
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChapterStagesGetReq {
     pub story_id: StoryId,
     pub context_id: Option<ContextId>,
 }
 
 /// Loại Chương của Truyện và cách đánh số của loại.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct ChapterKindRow {
     pub kind_id: String,
     pub name: String,
@@ -41,7 +44,8 @@ pub struct ChapterKindRow {
 
 /// Mốc hiện hành của một Chương theo Doc chính. Chương không có Doc chính trống cả bốn trường
 /// của Doc và `stages`. Bản chính chưa viết gì hoặc ở Lưu trữ thì hai trường bản lưu trống.
-#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
 pub struct ChapterStages {
     pub chapter_id: ChapterId,
     pub doc_id: Option<DocId>,
@@ -53,8 +57,9 @@ pub struct ChapterStages {
 }
 
 /// Loại Chương xếp theo `sort`, `kind_id`; Chương theo thứ tự kể của nhánh.
-#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub struct StoryChapterStagesRes {
+#[derive(Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct LibChapterStagesGetRes {
     pub kinds: Vec<ChapterKindRow>,
     pub chapters: Vec<ChapterStages>,
 }
@@ -63,15 +68,15 @@ pub struct StoryChapterStagesRes {
 /// `lib_chapter_list`. Truyện hoặc nhánh sai trả cùng lỗi với lệnh đó.
 pub fn story_chapter_stages(
     vault: &Vault,
-    req: StoryChapterStagesReq,
-) -> Result<StoryChapterStagesRes, AppError> {
+    req: LibChapterStagesGetReq,
+) -> Result<LibChapterStagesGetRes, AppError> {
     vault.read(DbFile::Workspace, |conn| read_story_stages(conn, req))
 }
 
 pub(super) fn read_story_stages(
     conn: &Connection,
-    req: StoryChapterStagesReq,
-) -> Result<StoryChapterStagesRes, AppError> {
+    req: LibChapterStagesGetReq,
+) -> Result<LibChapterStagesGetRes, AppError> {
     let context_id = story_context(conn, req.story_id, req.context_id)?;
     let languages = main_doc_languages(conn, context_id)?;
     let latest = latest_main_writes(conn, context_id)?;
@@ -102,7 +107,7 @@ pub(super) fn read_story_stages(
             }
         })
         .collect();
-    Ok(StoryChapterStagesRes {
+    Ok(LibChapterStagesGetRes {
         kinds: read_kinds(conn, req.story_id)?,
         chapters,
     })

@@ -1,6 +1,6 @@
 //! Giá trị nền của Wiki. Đích tham chiếu được ghi cùng giao dịch với hàng giá trị.
 
-use rusqlite::{Connection, OptionalExtension, Row, params};
+use rusqlite::{Connection, OptionalExtension, Row, Transaction, params};
 use serde_json::Number;
 use uuid::Uuid;
 
@@ -98,7 +98,7 @@ pub fn set_attribute(vault: &Vault, req: &SetAttribute<'_>, now: UtcMs) -> Resul
         now,
     )
 }
-use super::edit;
+use super::{edit, profile::ProfileHead};
 use crate::common::id::OpId;
 pub(super) struct WriteAttribute<'a> {
     pub id: Uuid,
@@ -115,83 +115,95 @@ pub(super) fn write_attribute(
     req: &WriteAttribute<'_>,
     now: UtcMs,
 ) -> Result<(), AppError> {
-    edit::edit(vault, op, req.profile_id, now, |tx, h| {
-        let previous = read_row(tx, req.id)?;
-        if previous.as_ref().is_some_and(|r| {
-            r.profile_id != h.id
-                || r.section_code != req.section_code
-                || r.attribute_code != req.attribute_code
-        }) {
-            return Err(edit::conflict(req.id));
+    edit::edit(vault, op, req.profile_id, now, |tx, head| {
+        write_attribute_in(tx, head, req, now)
+    })
+}
+
+/// Như `write_attribute` trong giao dịch và hồ sơ đã kiểm của bên gọi. Trả `true` khi có hàng đổi;
+/// bên gọi phát sự kiện. `req.profile_id` không dùng ở đây vì `h` đã đi theo chuyển hướng.
+pub(super) fn write_attribute_in(
+    tx: &Transaction<'_>,
+    h: &ProfileHead,
+    req: &WriteAttribute<'_>,
+    now: UtcMs,
+) -> Result<bool, AppError> {
+    let previous = read_row(tx, req.id)?;
+    if previous.as_ref().is_some_and(|r| {
+        r.profile_id != h.id
+            || r.section_code != req.section_code
+            || r.attribute_code != req.attribute_code
+    }) {
+        return Err(edit::conflict(req.id));
+    }
+    let id = req.id.as_bytes();
+    let order = |remove: bool| -> Result<bool, AppError> {
+        // Ca dùng cũ nhận số thứ tự lưu sẵn, kể cả khi nạp các hàng ngược thứ tự.
+        if req.exact {
+            return Ok(tx.execute(
+                "UPDATE wiki_attributes SET position=?1 WHERE attribute_id=?2 AND position<>?1",
+                params![req.position, id],
+            )? != 0);
         }
-        let id = req.id.as_bytes();
-        let order = |remove: bool| -> Result<bool, AppError> {
-            // Ca dùng cũ nhận số thứ tự lưu sẵn, kể cả khi nạp các hàng ngược thứ tự.
-            if req.exact {
-                return Ok(tx.execute(
-                    "UPDATE wiki_attributes SET position=?1 WHERE attribute_id=?2 AND position<>?1",
-                    params![req.position, id],
-                )? != 0);
-            }
-            let rows=tx.prepare("SELECT attribute_id,position FROM wiki_attributes WHERE profile_id=? AND section_code=? ORDER BY position,attribute_code,attribute_id")?.query_map(params![h.id.as_bytes(),req.section_code],|r|Ok((Uuid::from_bytes(r.get(0)?),r.get(1)?)))?.collect::<Result<Vec<_>,_>>()?;
-            edit::reorder(rows, &req.id, req.position, remove, |attr, i| {
-                tx.execute(
-                    "UPDATE wiki_attributes SET position=? WHERE attribute_id=?",
-                    params![i, attr.as_bytes()],
-                )?;
-                Ok(())
-            })
-        };
-        let Some(value) = req.value else {
-            if previous.is_none() {
-                return Ok(false);
-            }
-            record_ref_replacement(tx, req.id)?;
-            tx.execute("DELETE FROM wiki_attribute_refs WHERE attribute_id=?", [id])?;
-            tx.execute("DELETE FROM wiki_attributes WHERE attribute_id=?", [id])?;
-            order(true)?;
-            return Ok(true);
-        };
-        if !tx
-            .prepare("SELECT 1 FROM wiki_sections WHERE profile_id=? AND section_code=?")?
-            .exists(params![h.id.as_bytes(), req.section_code])?
-        {
-            return Err(invalid("section_code"));
+        let rows=tx.prepare("SELECT attribute_id,position FROM wiki_attributes WHERE profile_id=? AND section_code=? ORDER BY position,attribute_code,attribute_id")?.query_map(params![h.id.as_bytes(),req.section_code],|r|Ok((Uuid::from_bytes(r.get(0)?),r.get(1)?)))?.collect::<Result<Vec<_>,_>>()?;
+        edit::reorder(rows, &req.id, req.position, remove, |attr, i| {
+            tx.execute(
+                "UPDATE wiki_attributes SET position=? WHERE attribute_id=?",
+                params![i, attr.as_bytes()],
+            )?;
+            Ok(())
+        })
+    };
+    let Some(value) = req.value else {
+        if previous.is_none() {
+            return Ok(false);
         }
-        let scope_id = h.scope;
-        let definition = read_definition(tx, scope_id, req.attribute_code)?;
-        if definition.kind != value.kind() || (definition.hidden && previous.is_none()) {
+        record_ref_replacement(tx, req.id)?;
+        tx.execute("DELETE FROM wiki_attribute_refs WHERE attribute_id=?", [id])?;
+        tx.execute("DELETE FROM wiki_attributes WHERE attribute_id=?", [id])?;
+        order(true)?;
+        return Ok(true);
+    };
+    if !tx
+        .prepare("SELECT 1 FROM wiki_sections WHERE profile_id=? AND section_code=?")?
+        .exists(params![h.id.as_bytes(), req.section_code])?
+    {
+        return Err(invalid("section_code"));
+    }
+    let scope_id = h.scope;
+    let definition = read_definition(tx, scope_id, req.attribute_code)?;
+    if definition.kind != value.kind() || (definition.hidden && previous.is_none()) {
+        return Err(invalid("value"));
+    }
+    let json = value.encode()?;
+    let same = if let Some(row) = &previous {
+        row.json == json
+            && (!matches!(value, AttributeValue::Ref(_))
+                || decode_references(tx, req.id, &row.json)?.0 == *value)
+    } else {
+        false
+    };
+    if same {
+        return order(false);
+    }
+    if let AttributeValue::Option(id) = value {
+        let option =
+            find_option(tx, scope_id, req.attribute_code, *id)?.ok_or_else(|| invalid("value"))?;
+        let same_option = previous.as_ref().is_some_and(|row| row.json == json);
+        if option.hidden && !same_option {
             return Err(invalid("value"));
         }
-        let json = value.encode()?;
-        let same = if let Some(row) = &previous {
-            row.json == json
-                && (!matches!(value, AttributeValue::Ref(_))
-                    || decode_references(tx, req.id, &row.json)?.0 == *value)
-        } else {
-            false
+    }
+    if let AttributeValue::Ref(targets) = value {
+        let Some(kind @ PROFILE_KIND) = definition.ref_kind.as_deref() else {
+            return Err(AppError::new("db.integrity").with_detail("Unsupported reference kind"));
         };
-        if same {
-            return order(false);
+        for target_id in targets {
+            validate_target(tx, *target_id, kind)?;
         }
-        if let AttributeValue::Option(id) = value {
-            let option = find_option(tx, scope_id, req.attribute_code, *id)?
-                .ok_or_else(|| invalid("value"))?;
-            let same_option = previous.as_ref().is_some_and(|row| row.json == json);
-            if option.hidden && !same_option {
-                return Err(invalid("value"));
-            }
-        }
-        if let AttributeValue::Ref(targets) = value {
-            let Some(kind @ PROFILE_KIND) = definition.ref_kind.as_deref() else {
-                return Err(AppError::new("db.integrity").with_detail("Unsupported reference kind"));
-            };
-            for target_id in targets {
-                validate_target(tx, *target_id, kind)?;
-            }
-        }
+    }
 
-        tx.execute(
+    tx.execute(
             "INSERT INTO wiki_attributes (attribute_id, profile_id, section_code, attribute_code, value, position, updated_utc_ms)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
              ON CONFLICT (attribute_id) DO UPDATE SET value = excluded.value, position = excluded.position,
@@ -199,28 +211,68 @@ pub(super) fn write_attribute(
             params![req.id.as_bytes(), h.id.as_bytes(), req.section_code,
                 req.attribute_code, json, req.position.unwrap_or_default(), now],
         )?;
-        if let AttributeValue::Ref(targets) = value {
-            record_ref_replacement(tx, req.id)?;
-            breakpoint!(AFTER_VALUE_WRITE);
-            tx.execute(
-                "DELETE FROM wiki_attribute_refs WHERE attribute_id = ?1",
-                [req.id.as_bytes()],
-            )?;
-            let mut stmt = tx.prepare(
+    if let AttributeValue::Ref(targets) = value {
+        record_ref_replacement(tx, req.id)?;
+        breakpoint!(AFTER_VALUE_WRITE);
+        tx.execute(
+            "DELETE FROM wiki_attribute_refs WHERE attribute_id = ?1",
+            [req.id.as_bytes()],
+        )?;
+        let mut stmt = tx.prepare(
                 "INSERT INTO wiki_attribute_refs (attribute_id, position, target_id, target_kind) VALUES (?1, ?2, ?3, ?4)",
             )?;
-            for (position, target) in (0_i64..).zip(targets) {
-                stmt.execute(params![
-                    req.id.as_bytes(),
-                    position,
-                    target.as_bytes(),
-                    definition.ref_kind
-                ])?;
-            }
+        for (position, target) in (0_i64..).zip(targets) {
+            stmt.execute(params![
+                req.id.as_bytes(),
+                position,
+                target.as_bytes(),
+                definition.ref_kind
+            ])?;
         }
-        order(false)?;
-        Ok(true)
+    }
+    order(false)?;
+    Ok(true)
+}
+
+/// Một hàng đang có của trường, giải mã theo kiểu trong từ điển.
+pub(super) struct CurrentValue {
+    pub id: Uuid,
+    pub section_code: String,
+    pub position: i64,
+    pub value: AttributeValue,
+}
+
+/// Mọi hàng của hồ sơ cùng mã trường, theo thứ tự trên trang.
+/// Trường không có trong từ điển trả `notfound.object`.
+pub(super) fn read_current_values(
+    conn: &Connection,
+    profile: &ProfileHead,
+    attribute_code: &str,
+) -> Result<Vec<CurrentValue>, AppError> {
+    let kind = read_definition(conn, profile.scope, attribute_code)?.kind;
+    let mut stmt = conn.prepare(
+        "SELECT attribute_id, section_code, position, value FROM wiki_attributes
+         WHERE profile_id = ?1 AND attribute_code = ?2
+         ORDER BY section_code, position, attribute_id",
+    )?;
+    let rows = stmt.query_map(params![profile.id.as_bytes(), attribute_code], |row| {
+        Ok((
+            Uuid::from_bytes(row.get(0)?),
+            row.get(1)?,
+            row.get(2)?,
+            row.get::<_, String>(3)?,
+        ))
+    })?;
+    rows.map(|row| {
+        let (id, section_code, position, json) = row?;
+        Ok(CurrentValue {
+            id,
+            section_code,
+            position,
+            value: decode(conn, id, kind, &json)?.0,
+        })
     })
+    .collect()
 }
 
 fn validate_target(conn: &Connection, target: Uuid, ref_kind: &str) -> Result<(), AppError> {

@@ -9,7 +9,7 @@ fn recalculate(f: &Story) {
         })
         .unwrap()
 }
-fn archive_prop(f: &Story, p: Uuid, on: bool) {
+pub(super) fn archive_prop(f: &Story, p: Uuid, on: bool) {
     set_archived(&f.vault, f, f.context, &operation(p), on).unwrap()
 }
 
@@ -63,13 +63,13 @@ impl Story {
         self.chapters = [self.chapters[0], self.chapters[2], late];
         late
     }
-    fn hook(&self) -> PropositionPlaces<'_, Self> {
+    pub(super) fn hook(&self) -> PropositionPlaces<'_, Self> {
         PropositionPlaces {
             timeline: self,
             hide: None,
         }
     }
-    fn notify_scene(
+    pub(super) fn notify_scene(
         &self,
         id: Uuid,
         archive: Option<bool>,
@@ -110,11 +110,11 @@ impl Story {
     fn lost(&self, on: bool) {
         self.notify_scene(self.s20_3, Some(on), None).unwrap()
     }
-    fn place(&self, id: Uuid, c: Option<ChapterId>) {
+    pub(super) fn place(&self, id: Uuid, c: Option<ChapterId>) {
         self.move_scene(id, c);
         self.notify_scene(id, None, None).unwrap()
     }
-    fn chapter_change(&self, index: usize, on: bool) {
+    pub(super) fn chapter_change(&self, index: usize, on: bool) {
         let req = LifecycleReq {
             story_id: self.story,
             context_id: Some(self.context),
@@ -176,7 +176,7 @@ impl Story {
             })
             .unwrap()
     }
-    fn sql(&self, sql: &str) {
+    pub(super) fn sql(&self, sql: &str) {
         self.vault
             .write(DbFile::Workspace, |tx| Ok(tx.execute_batch(sql)?))
             .unwrap()
@@ -204,7 +204,7 @@ impl Story {
             })
             .unwrap()
     }
-    fn reopen(mut self) -> Self {
+    pub(super) fn reopen(mut self) -> Self {
         drop(self.vault);
         self.vault = Vault::open(&self.dir.0).unwrap();
         self

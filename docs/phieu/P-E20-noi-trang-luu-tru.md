@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện › Lưu trữ; danh sách Lưu trữ của lõi.
 - **Bản sửa của** Bản 28/12. TL chốt 29/12 theo mô phỏng [#1024](https://github.com/nguyenvanhoang0/Lilikan/pull/1024). Chủ dự án yêu cầu 28/12 21:28 mở mọi phiếu đủ điều kiện, kể cả đợt sau. Hàng «Xóa, Lưu trữ, khôi phục» của 15 §4; chủ dự án chốt 28/12 19:41 cách hiện số Chương.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1024 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1024 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md), [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md) đã gộp); **Mở khóa** «Lưu trữ» từ trang Truyện (dự kiến, chờ thêm P-E11)
 
 ## Mục lục đọc
@@ -57,22 +57,24 @@ Truyện có Quyển 2 gồm Chương 4, 5, 6. Tác giả xóa Quyển 2 và ch�
 
 ## Tiến độ
 
-- [ ] Ca lõi đỏ cho số Chương, sửa truy vấn
-- [ ] Nguồn thật cho trang, phân trang và lọc
-- [ ] Khôi phục, Hoàn tác, các tình huống lỗi
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca lõi đỏ cho số Chương, sửa truy vấn
+- [x] Nguồn thật cho trang, phân trang và lọc
+- [x] Khôi phục, Hoàn tác, các tình huống lỗi
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu qua lệnh thật của lõi: 4, 5, 6; Quyển có Chương loại đánh số riêng xen giữa; hai Chương lưu trữ ở hai lượt; Chương ngoài lượt đổi chỗ sau đó.
-- [ ] 60 mục: ba trang, không sót, không trùng; đang lọc mà mục cuối trang được khôi phục thì focus sang mục kế.
-- [ ] Khôi phục từng loại qua đúng lệnh; Chương mà Quyển cũ còn ở Lưu trữ thì hỏi nơi đặt.
-- [ ] Lọc «Chương», khôi phục Chương đi cùng một Quyển không có trong trang: hộp hỏi vẫn mở đúng Quyển.
-- [ ] Tắt Wiki, 24 mục mới nhất đều là hồ sơ: trang 1 vẫn đủ mục loại khác.
-- [ ] Mất kết nối giữa lượt rồi Thử lại: một lần ghi. Rời màn khi lệnh đang chạy: báo đúng một lần.
-- [ ] App thật có mục Lưu trữ trong Thư viện, không có nút Xóa vĩnh viễn, không có dữ liệu mẫu.
+- [x] Ca ở Mục tiêu qua lệnh thật của lõi: 4, 5, 6; Quyển có Chương loại đánh số riêng xen giữa; hai Chương lưu trữ ở hai lượt; Chương ngoài lượt đổi chỗ sau đó.
+- [x] 60 mục: ba trang, không sót, không trùng; đang lọc mà mục cuối trang được khôi phục thì focus sang mục kế.
+- [x] Khôi phục từng loại qua đúng lệnh; Chương mà Quyển cũ còn ở Lưu trữ thì hỏi nơi đặt.
+- [x] Lọc «Chương», khôi phục Chương đi cùng một Quyển không có trong trang: hộp hỏi vẫn mở đúng Quyển.
+- [x] Tắt Wiki, 24 mục mới nhất đều là hồ sơ: trang 1 vẫn đủ mục loại khác.
+- [x] Mất kết nối giữa lượt rồi Thử lại: một lần ghi. Rời màn khi lệnh đang chạy: báo đúng một lần.
+- [x] App thật có mục Lưu trữ trong Thư viện, không có nút Xóa vĩnh viễn, không có dữ liệu mẫu.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1081 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -80,4 +82,20 @@ Lưu trữ Chương hoặc bản thảo từ trang Truyện (chờ menu của [P
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 12/12. Đọc thêm: báo cáo mô phỏng #1024; `review-queue/live-list.ts`, `LiveQueue.svelte` (khuôn đọc theo con trỏ); `sample-commands.ts` (cầu mẫu).
+- **Đã xong:** Lõi đếm số theo lượt, vẫn một câu SQL: 4, 5, 6. Thư viện › Lưu trữ đọc kho thật theo con trỏ, lọc ở lõi, khôi phục đủ sáu loại, Hoàn tác trừ Quyển. `op_id` nằm sẵn trong lệnh, nên Thử lại hay bấm lại đúng hàng đó đều là một lượt ghi. Màn mẫu là `archive-sample`.
+- **Kiểm:** `archive_numbers.rs` 6 ca: 5 đỏ trên mã cũ (4, 4, 4), 1 hồi quy (hai lượt riêng). `archive-live.spec.js` 33 ca; `archive.spec.js` 49 ca chỉ đổi ID. Kết quả bộ đầy đủ ở thân PR.
+- **Ngoài Phạm vi sửa:** một kỳ vọng ở `src-tauri/src/tests.rs` (`archive_ipc_names`), cùng lý do với `names_11_13`: Chương thứ hai của lượt từ 1 thành 2; hai danh sách tab Thư viện ở `app/tests/feature-views.spec.js` thêm «Lưu trữ». Tách `ArchiveTable`, `ArchiveTools` khỏi `ArchivePage` để hai màn dùng chung.
+- **Chỗ lệch bản sao** (A20 `1798123671-83e7`):
+  - Không có nút Xóa vĩnh viễn và câu nhắc nó: lõi chưa có lệnh.
+  - Thanh trang chỉ có Trước, Sau, «trang 2 / 3»: lõi đọc theo con trỏ.
+  - Hộp hỏi nơi đặt bỏ số mục đi kèm, «sau Quyển N» và số Chương: Quyển về trước thì số có thể đổi.
+  - Vị trí cũ của hồ sơ, ý tưởng, cảnh chỉ ghi Truyện hoặc «Thư viện».
+- **Đã chọn cách hẹp:** «Khôi phục Quyển trước» không có Hoàn tác, vì lượt đó gồm cả Quyển. Dòng «Đang tắt: …» chỉ hiện khi thật có mục bị giấu. Tìm theo tên đọc 200 mục mỗi lượt (trần của lệnh), trang thường 24.
+- **Vòng 1:** sửa thứ tự tab ở `feature-views.spec.js` (2 ca đỏ trên `ee3ac220`). Cảnh trên Timeline độc lập khôi phục bằng ngữ cảnh Thư viện, ca đỏ trước. Lấy `main`: bỏ khai báo trùng `tlSceneArchive`, `tlSceneRestore`.
+- **Còn mở:** [P-A81](P-A81-hoan-tac-khoi-phuc-quyen.md) gộp thì bật Hoàn tác cho Quyển. Người kiểm trên Windows. Phần hình ở [nợ hình](../phat-trien/no-hinh/P-E20.md).
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:** Danh sách của lõi không trả loại Chương, nên Ngoại truyện số 1 hiện «Chương 1» như Chương thường (giống danh sách Chương của trang Truyện). Có thêm tên loại vào `VaultArchiveItem` không?
+
+**Đóng phiếu (TL, 29/12):** PR #1081 đã gộp vào `main` qua PR ghép #1177. TL trả lời: chưa thêm loại Chương, làm cùng lúc với danh sách Chương ở trang Truyện khi có phiếu loại Chương.

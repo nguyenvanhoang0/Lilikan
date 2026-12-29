@@ -293,7 +293,7 @@ test.describe("scene from text", () => {
     await expect(editor(page)).toContainText("Sửa. ");
   });
 
-  for (const view of [PAGE, "scene-panel"]) {
+  for (const view of [PAGE, "scene-panel-sample"]) {
     test(`focus stays in the column of ${view} when a button goes away`, async ({
       page,
     }) => {
@@ -348,7 +348,7 @@ test.describe("situations", () => {
     await expect(page.getByText(NO_CHAPTER)).toHaveCount(2);
     await button(panel(page), "Cảnh dự kiến").click();
     await expect(sceneTitles(page)).toHaveText(["Cảnh dự kiến 1"]);
-    await open(page, "scene-panel", "state=first");
+    await open(page, "scene-panel-sample", "state=first");
     await expect(panel(page)).toContainText(NO_CHAPTER);
   });
 
@@ -366,16 +366,47 @@ test.describe("situations", () => {
     await open(page, "timelines-sample", "state=read_only");
     await expect(page.getByText(READ_ONLY)).toHaveCount(1);
     await expect(button(frame(page), "+ Timeline")).toBeDisabled();
+    // Màn thật mở Timeline này (phiếu P-E19); cầu mẫu không có dòng riêng của danh sách mẫu nên ca tự trả.
+    const timeline = {
+      context_id: "library",
+      timeline_id: "sample-tl-song-nuoc",
+      kind: "standalone",
+      name: "Lịch sử vùng sông nước",
+    };
+    await page.evaluate((item) => {
+      const list = { ...item, story_id: null, story_title: null };
+      const view = { volumes: [], chapters: [], unallocated: [], arcs: [] };
+      globalThis.lilikanSample = {
+        calls: [],
+        held: [],
+        faults: [
+          {
+            command: "tlTimelineAllList",
+            patch: { timelines: [{ ...list, scene_count: 0 }] },
+          },
+          {
+            command: "tlViewGet",
+            replace: { timeline: item, scene_types: [], ...view },
+          },
+        ],
+      };
+    }, timeline);
     await row(page, "Lịch sử vùng sông nước").click();
     await expect(
       page.getByRole("heading", { name: "Lịch sử vùng sông nước", level: 1 }),
     ).toBeVisible();
   });
 
-  test("off hides every Timeline command", async ({ page }) => {
+  // Cột vẫn cho xem cảnh đã có, chỉ mờ lệnh ghi (P-B48).
+  test("off dims every Timeline command and keeps the scenes", async ({
+    page,
+  }) => {
     await open(page, PAGE, "state=off");
-    await expect(panel(page)).toHaveText(OFF);
-    await expect(panel(page).getByRole("button")).toHaveCount(0);
+    await expect(panel(page)).toContainText(OFF);
+    await expect(panel(page).getByRole("listitem").first()).toBeVisible();
+    await expect(
+      panel(page).getByRole("button", { name: "Cảnh dự kiến", exact: true }),
+    ).toBeDisabled();
     await selectParagraph(page, 1);
     await expect(bar(page)).toBeHidden();
     await open(page, "timelines-sample", "state=off");
@@ -386,7 +417,7 @@ test.describe("situations", () => {
   test("loading keeps the tools and shows the waiting line", async ({
     page,
   }) => {
-    for (const view of ["scene-panel", "timelines-sample"]) {
+    for (const view of ["scene-panel-sample", "timelines-sample"]) {
       await open(page, view, "state=loading");
       await expect(frame(page).getByRole("status").first()).toBeVisible();
       await expect(page.locator("[data-scene], [data-timeline]")).toHaveCount(

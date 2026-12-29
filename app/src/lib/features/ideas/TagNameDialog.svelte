@@ -11,24 +11,24 @@
     open: boolean;
     title: string;
     submitLabel: string;
-    // Tên phạm vi, để nói rõ tag trùng ở đâu.
-    scope: string;
     initial?: string;
-    // Trả `false` khi tên đã có trong phạm vi: hộp ở lại.
-    onsubmit: (name: string) => boolean;
+    // Trả câu lỗi (tên trùng, tính năng tắt…) thì hộp ở lại; không trả gì là đã xong.
+    onsubmit: (
+      name: string,
+    ) => Promise<string | undefined> | string | undefined;
   }
 
   let {
     open = $bindable(),
     title,
     submitLabel,
-    scope,
     initial = "",
     onsubmit,
   }: Props = $props();
 
   let name = $state("");
   let error = $state<string>();
+  let sending = $state(false);
 
   $effect(() => {
     if (!open) return;
@@ -36,21 +36,27 @@
     error = undefined;
   });
 
-  function submit(): void {
+  async function submit(): Promise<void> {
+    if (sending) return;
     const value = name.trim();
-    if (!value) error = t("ideas.tag_name.blank");
-    else if (onsubmit(value)) open = false;
-    else error = t("ideas.tag_name.taken", { scope });
+    if (!value) {
+      error = t("ideas.tag_name.blank");
+      return;
+    }
+    sending = true;
+    error = await onsubmit(value);
+    sending = false;
+    if (error === undefined) open = false;
   }
 
   function onKeydown(event: KeyboardEvent): void {
     if (event.key !== "Enter" || isComposing(event)) return;
     event.preventDefault();
-    submit();
+    void submit();
   }
 </script>
 
-<Dialog bind:open {title}>
+<Dialog bind:open {title} busy={sending}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div onkeydown={onKeydown}>
     <TextField
@@ -61,7 +67,16 @@
     />
   </div>
   {#snippet footer()}
-    <Button label={t("ideas.tag_name.cancel")} onclick={() => (open = false)} />
-    <Button variant="primary" label={submitLabel} onclick={submit} />
+    <Button
+      label={t("ideas.tag_name.cancel")}
+      disabled={sending}
+      onclick={() => (open = false)}
+    />
+    <Button
+      variant="primary"
+      label={submitLabel}
+      busy={sending}
+      onclick={() => void submit()}
+    />
   {/snippet}
 </Dialog>

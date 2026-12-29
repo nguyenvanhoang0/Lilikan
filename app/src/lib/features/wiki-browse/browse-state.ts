@@ -7,13 +7,14 @@ export interface BrowseView extends WikiFilter {
   page: number;
 }
 
-interface BrowseState {
+export interface BrowseState {
   view: BrowseView;
   // Hàng vừa mở và khoảng cách tới đỉnh khung nhìn, để đặt lại đúng chỗ kể cả khi cửa sổ đổi bề rộng.
   opened: { id: string; viewportTop: number } | null;
 }
 
-export const browseState: BrowseState = {
+export const newState = (): BrowseState => ({
   view: { query: "", type: "", source: "", page: 1 },
   opened: null,
-};
+});
+export const browseState = newState();

@@ -318,7 +318,7 @@ fn delete_volume(
             || doc_placements.iter().any(|entry| entry.3)
             || !moved.is_empty())
     {
-        let children = archive_children(tx, &operation)?;
+        let children = archive_children(tx, req.volume_id)?;
         archive(tx, &operation, &children)?;
         let mut changes = vec![Change {
             object_id: req.volume_id.0,
@@ -414,13 +414,15 @@ fn delete_volume(
     Ok(false)
 }
 
-fn archive_children(
-    tx: &Transaction<'_>,
-    operation: &ArchiveOperation<'_>,
+/// Chương và bản thảo thuộc Quyển, kể cả mục đã ở Lưu trữ riêng (N1 tự bỏ khi lưu trữ).
+/// Mục còn đặt ở chỗ khác trong nhánh khác trả `conflict.state`.
+pub(super) fn archive_children(
+    conn: &Connection,
+    volume_id: VolumeId,
 ) -> Result<Vec<Uuid>, AppError> {
-    let volume_id = operation.root_object_id.as_bytes();
+    let volume_id = volume_id.to_bytes();
     // Vòng đời của N1 áp dụng cho cả đối tượng. Không làm ẩn Chương còn được kể ở nơi khác.
-    let shared = tx.query_row(
+    let shared = conn.query_row(
         "SELECT EXISTS (
             SELECT 1 FROM chapter_placements p
             JOIN objects o ON o.object_id = p.chapter_id
@@ -435,7 +437,7 @@ fn archive_children(
             .with_detail("Volume has chapters placed elsewhere in another context"));
     }
     // Không làm ẩn bản thảo đang đặt chỗ khác hoặc đang là Doc của Chương ở nhánh khác.
-    let shared_doc = tx.query_row(
+    let shared_doc = conn.query_row(
         "SELECT EXISTS (
             SELECT 1 FROM doc_placements p
             JOIN objects o ON o.object_id = p.doc_id
@@ -458,7 +460,7 @@ fn archive_children(
         return Err(AppError::new("conflict.state")
             .with_detail("Volume has drafts placed elsewhere in another context"));
     }
-    let mut chapter_stmt = tx.prepare(
+    let mut chapter_stmt = conn.prepare(
         "SELECT DISTINCT p.chapter_id FROM chapter_placements p
          JOIN objects o ON o.object_id = p.chapter_id
          WHERE p.volume_id = ?1 AND o.lifecycle != 'purged_stub' ORDER BY p.chapter_id",
@@ -466,7 +468,7 @@ fn archive_children(
     let mut children = chapter_stmt
         .query_map([volume_id], |row| row.get(0).map(Uuid::from_bytes))?
         .collect::<Result<Vec<_>, _>>()?;
-    let mut doc_stmt = tx.prepare(
+    let mut doc_stmt = conn.prepare(
         "SELECT DISTINCT p.doc_id FROM doc_placements p
          JOIN objects o ON o.object_id = p.doc_id
          WHERE p.volume_id = ?1 AND o.lifecycle != 'purged_stub' ORDER BY p.doc_id",
@@ -479,7 +481,7 @@ fn archive_children(
     Ok(children)
 }
 
-pub(super) fn read_volumes(conn: &Connection, story_id: StoryId) -> Result<Vec<Volume>, AppError> {
+pub(crate) fn read_volumes(conn: &Connection, story_id: StoryId) -> Result<Vec<Volume>, AppError> {
     let mut stmt = conn.prepare(
         "SELECT v.volume_id, v.title, v.cover_asset_id FROM volumes v
          JOIN objects o ON o.object_id = v.volume_id

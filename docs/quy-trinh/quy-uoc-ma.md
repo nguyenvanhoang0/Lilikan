@@ -46,7 +46,7 @@ Dùng đúng một từ tiếng Anh cho mỗi khái niệm; khái niệm đã c�
 | Bộ ghi phiên | `session_recorder` | | Chẩn đoán | `diagnostics` |
 | Ý tưởng | `idea` | | Mệnh đề | `proposition` |
 | Quan hệ | `relation` | | Lịch thế giới | `calendar` |
-| Dữ kiện theo mốc | `facts` | | Hành trình viết | `journey` |
+| Dữ kiện theo mốc | `facts` | | Hành trình viết | `journey`; mục Sản lượng `output` |
 | Tiến độ, đăng kỳ | `publishing` | | Đối chiếu bản dịch | `translation` |
 | Tác giả | `author` | | Phần nền / mô-đun | `foundation` / `module` |
 

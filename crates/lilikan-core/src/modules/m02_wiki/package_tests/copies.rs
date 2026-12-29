@@ -1,16 +1,22 @@
 //! Nghiệm thu P-M79 trên gói và giao dịch nhập thật.
 use super::super::{
-    lifecycle::{merge_profiles, purge_profile, undo_merge},
+    lifecycle::{
+        merge_profiles, merge_profiles_with_hooks, purge_profile, undo_merge, undo_merge_with_hooks,
+    },
     profile::archive_profile,
     tests::set_wiki_level,
 };
 use super::*;
 use crate::{
     common::breakpoint::{is_breakpoint, with_breakpoints},
-    foundation::n1_vault::archive::{ArchiveOperation, archive, restore},
+    contracts::profile_merge::{MergePart, ProfileMerge, ProfileMergeHook},
+    foundation::n1_vault::{
+        archive::{ArchiveOperation, archive, restore},
+        import::ImportLoadContext,
+    },
 };
 use ImportDecision::{Copy, KeepLocal};
-use std::num::NonZeroUsize;
+use std::{num::NonZeroUsize, sync::Mutex};
 
 fn pair() -> (Fixture, Uuid) {
     let f = Fixture::new();
@@ -585,5 +591,123 @@ fn review_kept_only() {
             H
         ),
         s
+    );
+}
+
+// Nghiệm thu P-A75 ca 11. Mỗi điểm nối ghi hai hồ sơ và một ID ngoài gói vào nhật ký.
+struct Hook(&'static str, Mutex<Vec<Value>>);
+impl ProfileMergeHook for Hook {
+    fn part(&self) -> &'static str {
+        self.0
+    }
+    fn merge(&self, _: &Transaction<'_>, op: &ProfileMerge) -> Result<MergePart, AppError> {
+        Ok(MergePart {
+            log: json!([op.source, op.destination, Uuid::nil()]),
+            duplicates: Vec::new(),
+            needs_review: Vec::new(),
+        })
+    }
+    fn undo(&self, _: &Transaction<'_>, _: &ProfileMerge, log: &Value) -> Result<(), AppError> {
+        self.1.lock().unwrap().push(log.clone());
+        Ok(())
+    }
+}
+struct PartCodec {
+    name: &'static str,
+    remaps: bool,
+}
+impl RestoreCodec for PartCodec {
+    fn name(&self) -> &str {
+        self.name
+    }
+    fn validate(&self, _: &Value) -> Result<(), AppError> {
+        Ok(())
+    }
+    fn load(&self, _: &Transaction<'_>, _: &[Value]) -> Result<(), AppError> {
+        Ok(())
+    }
+    fn verify(&self, _: &Connection, _: &[Value]) -> Result<(), AppError> {
+        Ok(())
+    }
+    fn remap_merge_part(
+        &self,
+        log: &Value,
+        ids: &dyn Fn(Uuid) -> Option<Uuid>,
+    ) -> Result<Option<Value>, AppError> {
+        let log: Vec<Uuid> = serde_json::from_value(log.clone()).unwrap();
+        Ok(self.remaps.then(|| {
+            json!(
+                log.into_iter()
+                    .map(|id| ids(id).unwrap_or(id))
+                    .collect::<Vec<_>>()
+            )
+        }))
+    }
+}
+#[test]
+fn a75_merge_parts_follow_their_codec() {
+    let (f, s) = pair();
+    enable(&f, s);
+    let hooks = ["mapped", "silent", "missing"].map(|part| Hook(part, Mutex::default()));
+    let hooks: Vec<&dyn ProfileMergeHook> = hooks.iter().map(|h| h as _).collect();
+    let old = merge_profiles_with_hooks(&f.vault, OpId::new(), Y, H, 8, &hooks)
+        .unwrap()
+        .merge_id;
+    let log = |merge: Uuid| -> Value {
+        f.read(|db| {
+            db.query_row(
+                "SELECT moved_links FROM wiki_merges WHERE merge_id=?1",
+                [merge.as_bytes()],
+                |r| r.get::<_, String>(0),
+            )
+        })
+        .parse()
+        .unwrap()
+    };
+    let before = log(old);
+    let mapped = PartCodec {
+        name: "mapped",
+        remaps: true,
+    };
+    let silent = PartCodec {
+        name: "silent",
+        remaps: false,
+    };
+    let mut codecs = RestoreCodecRegistry::default();
+    codecs.register(&WikiCodec).unwrap();
+    codecs.register(&mapped).unwrap();
+    codecs.register(&silent).unwrap();
+    let staged =
+        stage_import_package(&f.vault, &f.capture(s, &WikiCodec), Uuid::new_v4(), &codecs).unwrap();
+    let request = ImportRequest {
+        decisions: [(s, Copy)].into(),
+        allow_partial: false,
+    };
+    vault_import(&f.vault, staged, &codecs, &request).unwrap();
+    let t = other(&f, s);
+    enable(&f, t);
+    let new = id(
+        &f,
+        "SELECT merge_id FROM wiki_merges WHERE merge_id<>?1",
+        old,
+    );
+    let source = id(
+        &f,
+        "SELECT from_profile_id FROM wiki_redirects WHERE merge_id=?1",
+        new,
+    );
+    let expected = json!([source, hanh(&f, t), Uuid::nil()]);
+    let copied = log(new);
+    assert_eq!(copied["parts"], json!({ "mapped": expected }));
+    assert_eq!(copied["order"], json!(["mapped"]));
+    assert_eq!(log(old), before);
+    // Hai phần đã bỏ không để lại dấu trong thứ tự, nên hoàn tác không đòi điểm nối của chúng.
+    let undo = Hook("mapped", Mutex::default());
+    undo_merge_with_hooks(&f.vault, new, 15, &[&undo]).unwrap();
+    assert_eq!(*undo.1.lock().unwrap(), [expected]);
+    let context = ImportLoadContext::default();
+    assert_eq!(
+        context.remap_merge_part("mapped", &json!([H])).unwrap(),
+        None
     );
 }

@@ -313,3 +313,41 @@ fn target_owner_must_match_story() {
         "io.unreadable"
     );
 }
+
+// P-A64 vòng 1 C: tên cha lấy từ codec, kể cả khi cha chính là mục bị chặn.
+#[test]
+fn a64_readiness_uses_incoming_parent_name() {
+    for keep in [true, false] {
+        let (f, t, _out, p) = ready_target();
+        let mut capture = CodecRegistry::default();
+        capture.register(&PubPackageCodec).unwrap();
+        let mut restore = RestoreCodecRegistry::default();
+        restore.register(&PubPackageCodec).unwrap();
+        let preview = vault_import_preview(&f.vault, &p, &capture, &restore).unwrap();
+        let item = preview.items.iter().find(|i| i.id == t).unwrap();
+        assert_eq!(item.title.as_deref(), Some("T1"));
+        let block = item.copy_blocked.as_ref().unwrap();
+        assert_eq!(block.parent_id, t);
+        assert_eq!(block.parent_kind, "pub_target");
+        assert_eq!(block.reason_key, "pub_readiness");
+        assert_eq!(block.parent_title.as_deref(), Some("T1"));
+        init_vault_info(&f.vault);
+        let staged = stage_import_package(&f.vault, &p, Uuid::new_v4(), &restore).unwrap();
+        let req = if keep {
+            decision(item.id, ImportDecision::KeepLocal)
+        } else {
+            ImportRequest::default()
+        };
+        let result = vault_import(&f.vault, staged, &restore, &req);
+        if keep {
+            assert_eq!(
+                result.unwrap().status.receipt.unwrap()["unresolved_items"],
+                json!([])
+            );
+        } else {
+            let error = result.unwrap_err();
+            assert_eq!(error.code, "conflict.state");
+            assert_eq!(error.detail, Some(format!("Module record differs for {t}")));
+        }
+    }
+}

@@ -26,7 +26,7 @@ use crate::{
             object_registry::create_object,
             storage::{DbFile, Vault},
         },
-        n3_editor::{DocKind, DocTarget, EdDocCreateReq, body, create_doc},
+        n3_editor::{DocKind, DocTarget, EdDocCreateReq, anchor::AnchorSaveHook, body, create_doc},
         n6_framework::configuration::{CfgScopeGetReq, cfg_scope_get},
     },
 };
@@ -179,7 +179,8 @@ pub(super) fn create_idea_body(
         doc_id: doc.doc_id,
     };
     let revision = body::read(tx, target)?.revision_id;
-    body::save(tx, target, op_id, revision, content(doc.doc_id), now)?;
+    // Doc vừa tạo trong giao dịch này nên chưa thể có neo nào cần dò.
+    body::save(tx, target, op_id, revision, content(doc.doc_id), &[], now)?;
     Ok(doc.doc_id)
 }
 
@@ -202,7 +203,13 @@ pub(super) fn insert_idea(
 
 /// Ghi tiêu đề và Doc cùng giao dịch. Mốc không còn hiện hành trả `conflict.stale`.
 /// Tiêu đề đã đổi trả `conflict.state`, tắt ghi trả `module.off`; ý Lưu trữ trả `notfound.archived`.
-pub fn edit_idea(vault: &Vault, request: EditIdea<'_>, now: UtcMs) -> Result<Uuid, AppError> {
+/// Nội dung đổi thì neo trên ý được dò và báo cho `hooks`; điểm nối lỗi thì cả lượt sửa quay lui.
+pub fn edit_idea(
+    vault: &Vault,
+    request: EditIdea<'_>,
+    hooks: &[&dyn AnchorSaveHook],
+    now: UtcMs,
+) -> Result<Uuid, AppError> {
     let title = check_text(request.title, request.body)?;
     vault.write(DbFile::Workspace, |tx| {
         let idea = idea_target(tx, request.id)?;
@@ -254,6 +261,7 @@ pub fn edit_idea(vault: &Vault, request: EditIdea<'_>, now: UtcMs) -> Result<Uui
             request.op_id,
             request.expected_rev,
             encode(doc_id, request.op_id, request.body, Some(&previous.content)),
+            hooks,
             now,
         )?;
         let changed_title = tx.execute(

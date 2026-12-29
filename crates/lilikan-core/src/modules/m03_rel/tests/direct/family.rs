@@ -420,6 +420,37 @@ fn former() {
     assert!(!g.get(3, 4).former);
     g.terms(4, &[SeniorAuntOrUncle, YoungerUnclesWife]);
 }
+// Nghiệm thu P-C33 dòng 16 (P-M71 ca 9): cờ `former` tính theo từng hôn nhân. Vợ mới không bị
+// lây, và cưới lại người cũ thì hôn nhân còn thắng dù ID xếp trước hay sau.
+#[test]
+fn ended_marriage_does_not_affect_a_current_one() {
+    for ended in [1, 9].map(Uuid::from_u128) {
+        let g = Family::example();
+        let first = g.get(3, 4).via[0][0];
+        g.archive_edges(&[first]);
+        g.insert_edge(ended, "vợ chồng", 3, 4, None);
+        g.f.vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute(
+                    "INSERT INTO rel_spans(span_id,context_id,relation_id,start_mode,end_mode,end_chapter_id)
+                     VALUES(?1,?2,?1,'unknown','chapter',?3)",
+                    params![ended.as_bytes(), g.f.context.as_bytes(), g.f.chapters[9].as_bytes()],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        g.spouse(3, 6);
+        assert!(g.get(3, 4).former);
+        assert!(!g.get(3, 6).former);
+        let seen = g.read(0).unwrap();
+        assert!(seen.iter().any(|k| k.profile_id == g.ids[6]));
+        assert!(seen.iter().all(|k| k.profile_id != g.ids[4]));
+
+        g.insert_edge(Uuid::from_u128(5), "vợ chồng", 3, 4, None);
+        assert!(!g.get(3, 4).former);
+        assert_eq!(g.get(0, 4).role, Role::ParentSiblingSpouse);
+    }
+}
 #[test]
 fn priority() {
     // Nghiệm thu P-M71 ca 10.
@@ -642,6 +673,13 @@ impl WikiProvider<Transaction<'_>> for Family {
         _: &Transaction,
         _: LinkedProfilesRequest,
     ) -> Result<Vec<LinkedProfile>, AppError> {
+        unreachable!()
+    }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
         unreachable!()
     }
 }

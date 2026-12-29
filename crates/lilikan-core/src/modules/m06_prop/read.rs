@@ -1,4 +1,5 @@
 //! Đọc mệnh đề trong cùng ảnh chụp của kho.
+use super::closings::ClosingMap;
 use super::turn_read::{NarrativeOrder, start_of};
 use super::*;
 
@@ -76,11 +77,14 @@ fn apply_current_chapters<'a>(
     if propositions.iter().all(|p| p.scene.is_none()) {
         return Ok(());
     }
-    let order = NarrativeOrder::load(tx, timeline, ctx)?;
+    set_current_chapters(&NarrativeOrder::load(tx, timeline, ctx)?, propositions);
+    Ok(())
+}
+
+fn set_current_chapters(order: &NarrativeOrder, propositions: &mut [Proposition]) {
     for p in propositions {
         p.chapter = order.current_chapter(p.chapter, p.scene);
     }
-    Ok(())
 }
 
 /// Đọc theo ID kể cả khi tắt tính năng. Sai ngữ cảnh trả `notfound.object`.
@@ -99,6 +103,8 @@ pub fn get_proposition<'a>(
 
 /// Đọc các mệnh đề đang hoạt động theo thời gian tạo rồi ID, kể cả khi tắt tính năng.
 /// Lọc theo Chương so với Chương hiện hành. Giao dịch và lỗi của cổng như [`get_proposition`].
+/// Lọc theo người biết đúng, tin sai xét sau mọi điều kiện khác vì phải tính bảng câu trả lời
+/// của từng mệnh đề còn lại. Thứ tự kể và chỗ đóng chỉ đọc một lần cho cả danh sách.
 pub fn list_propositions<'a>(
     tx: &Transaction<'a>,
     timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
@@ -127,9 +133,26 @@ pub fn list_propositions<'a>(
         )?
         .map(|id| read_one(tx, ctx, id?))
         .collect::<Result<Vec<_>, AppError>>()?;
-    apply_current_chapters(tx, timeline, ctx, &mut found)?;
+    let standing = match f.standing {
+        Some(wanted) => Some((wanted, ClosingMap::load(tx, timeline, ctx)?)),
+        None => None,
+    };
+    match &standing {
+        Some((_, map)) => set_current_chapters(&map.order, &mut found),
+        None => apply_current_chapters(tx, timeline, ctx, &mut found)?,
+    }
     if f.chapter.is_some() {
         found.retain(|p| p.chapter == f.chapter);
+    }
+    if let Some(((who, standing), map)) = standing {
+        let limits = map.limits(tx, ctx)?;
+        let mut kept = Vec::new();
+        for p in found {
+            if board(tx, ctx, p.id, &map.order, &limits)?.stands(who, standing) {
+                kept.push(p);
+            }
+        }
+        found = kept;
     }
     Ok(found)
 }

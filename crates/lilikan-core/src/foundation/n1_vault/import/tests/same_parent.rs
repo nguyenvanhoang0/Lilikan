@@ -566,3 +566,13 @@ fn copies_top_level_reference_and_preserves_undeclared_nested_values() {
         .unwrap();
     assert_copy_refs(&package, &target, false);
 }
+// Nghiệm thu P-A64 ca 4: đầu Doc đổi, một câu hỏi cho Chương.
+#[test]
+fn preview_changed_text() {
+    let package = Package::new();
+    let (target, _) = package.target(true, false);
+    let p = package.preview(&target).unwrap();
+    let chapter = p.items.iter().find(|i| i.kind == "chapter").unwrap();
+    assert!(chapter.local_utc_ms.is_some() && chapter.incoming_utc_ms.is_some());
+    assert!(!p.items.iter().any(|i| i.kind == "doc"));
+}

@@ -71,7 +71,13 @@ pub(super) fn daily(journey: &Journey<'_>, goal: Uuid, day: &str) -> GoalDayProg
     report.days.remove(0)
 }
 
-fn seed_gap(vault: &Vault, kind: &str, scope: Uuid, start: i64, end: Option<i64>) -> Uuid {
+pub(super) fn seed_gap(
+    vault: &Vault,
+    kind: &str,
+    scope: Uuid,
+    start: i64,
+    end: Option<i64>,
+) -> Uuid {
     let id = Uuid::new_v4();
     vault
         .write(DbFile::Journal, |tx| {
@@ -1001,6 +1007,19 @@ fn m50_follows_the_entire_chain() {
         chapter_weeks(&vault, [DAY, SECOND_WEEK, "2026-12-30"]),
         [1., 0., 0.]
     );
+}
+
+// Nghiệm thu P-C33 dòng 22 (P-M50, đồng hồ lùi): lùi về đúng mili giây của lần đầu thì ba lượt
+// thành vòng, không lượt nào là gốc, và truy vấn vẫn phải dừng. Lùi về giữa thì còn gốc ở tuần đầu.
+#[test]
+fn m50_clock_rollback_keeps_the_root_unless_it_closes_a_loop() {
+    for (rollback, weeks) in [(0, [0., 0.]), (WEEK_MS / 2, [1., 0.])] {
+        let (_dir, vault) = open_vault();
+        for offset in [0, WEEK_MS, rollback] {
+            confirm_draft(&vault, START + offset);
+        }
+        assert_eq!(chapter_weeks(&vault, [DAY, SECOND_WEEK]), weeks);
+    }
 }
 
 // Nghiệm thu P-M50 ca 3: hồi quy, xanh trên mã cũ.

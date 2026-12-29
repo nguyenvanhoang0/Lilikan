@@ -55,6 +55,16 @@ pub struct Proposition {
     pub participants: Vec<(Uuid, String)>,
 }
 
+/// Một người đang biết đúng hay tin sai so với đáp án cuối, theo tin thật và luật của A8.
+/// Người chưa biết, hoặc mệnh đề chưa có đáp án cuối, không thuộc nhóm nào.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Standing {
+    /// Biết đủ hoặc biết một phần.
+    Correct,
+    /// Tin sai, tin cứng sai hoặc nghi sai, cùng nghĩa với `ClosingState::still_wrong`.
+    Wrong,
+}
+
 /// Điều kiện kết hợp cho danh sách trong một ngữ cảnh.
 #[derive(Default)]
 pub struct Filter {
@@ -62,6 +72,9 @@ pub struct Filter {
     pub subject: Option<Uuid>,
     /// So với Chương hiện hành, cùng giá trị với `Proposition::chapter`.
     pub chapter: Option<ChapterId>,
+    /// Xét ở ô sau lượt cuối còn được tính: lượt sau chỗ đóng không tính. Người chưa có hàng
+    /// ở bảng câu trả lời của mệnh đề thì không khớp.
+    pub standing: Option<(TurnSubject, Standing)>,
 }
 mod validation;
 use validation::*;
@@ -74,6 +87,9 @@ mod read;
 use read::read_one;
 pub use read::{get_proposition, list_propositions};
 
+mod reader;
+pub use reader::PropositionReader;
+
 mod merge;
 pub use merge::PropositionMerge;
 
@@ -85,6 +101,12 @@ pub use turn_types::{
 };
 mod answers;
 pub use answers::*;
+mod closings;
+pub use closings::{
+    Closing, ClosingKind, ClosingOptions, ClosingPlace, ClosingRecord, ClosingState,
+    ClosingSuggestion, Grade, ReopenReason, close_proposition, closing_state, keep_closed,
+    reopen_proposition, restore_closing, suggest_closing,
+};
 mod turn_read;
 pub use turn_read::list_turns;
 mod places;
@@ -253,23 +275,17 @@ pub fn edit_question(v: &Vault, ctx: ContextId, id: Uuid, q: &str) -> Result<(),
     })
 }
 
-/// Đóng theo ý tác giả hoặc mở lại, giữ nguyên đáp án.
-/// Đặt lại cùng trạng thái giữ nguyên kết quả.
+/// Đóng theo ý tác giả mà không ghi chỗ, hoặc mở lại, giữ nguyên đáp án.
+/// Đã đóng thì giữ nguyên bản ghi đóng, mở lại thì bỏ bản ghi.
 /// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
 pub fn set_closed(v: &Vault, ctx: ContextId, id: Uuid, closed: bool) -> Result<(), AppError> {
     change(v, ctx, id, |tx, _| {
-        tx.execute(
-            "UPDATE prop_propositions
-             SET status=?3, closed_reason=?4
-             WHERE context_id=?1
-             AND proposition_id=?2",
-            params![
-                ctx.to_bytes(),
-                id.as_bytes(),
-                if closed { "closed" } else { "open" },
-                closed.then_some("author")
-            ],
-        )?;
+        if !closed {
+            return closings::save_record(tx, ctx, id, None);
+        }
+        if closings::stored_record(tx, ctx, id)?.is_none() {
+            closings::save_record(tx, ctx, id, Some(&ClosingRecord::Unplaced))?;
+        }
         Ok(())
     })
 }

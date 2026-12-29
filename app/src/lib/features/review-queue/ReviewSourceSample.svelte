@@ -25,7 +25,7 @@
   function open(item: ReviewItem) {
     const next = withViewState(params, viewState(params));
     next.set("item", item.item_id);
-    globalThis.location.hash = `#/p/review-queue?${next}`;
+    globalThis.location.hash = `#/p/review-queue-sample?${next}`;
   }
 </script>
 
