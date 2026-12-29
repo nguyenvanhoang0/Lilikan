@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cần xử lý; nhãn tiến độ và ngày sửa của Chương.
 - **Bản sửa của** Không có. Hai mục Nên sửa còn lại của duyệt PR #915 và #865, TL đối chiếu mã trên `main` 29/12; chủ dự án đồng ý 29/12 08:09. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 3. TL sửa theo mô phỏng [#1134](https://github.com/nguyenvanhoang0/Lilikan/pull/1134).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1134 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1134 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
