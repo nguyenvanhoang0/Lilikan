@@ -26,6 +26,7 @@ const frame = (page, title) =>
 const writing = (page) =>
   page.locator("[data-frame]:not([inert]) .ProseMirror").first();
 const title = (page) => page.getByRole("heading", { level: 1 });
+const saved = (page) => page.locator("[data-status-save]");
 const ipcOf = (page) => sampleIpc(page.evaluate.bind(page));
 const quickOpen = async (page) => {
   await page.keyboard.press("Control+p");
@@ -46,7 +47,7 @@ async function openStory(page, count, at, { query = "", titles = {} } = {}) {
   await button(page, "Chương mới").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type("Chữ đầu.");
-  await expect(page.locator(".bar .status")).toHaveText("Đã lưu");
+  await expect(saved(page)).toContainText("Đã lưu trên máy");
   const hash = await page.evaluate(
     ({ key, count, at, titles }) => {
       const state = JSON.parse(sessionStorage.getItem(key));
@@ -161,7 +162,7 @@ test("Enter on the empty box goes back to the resume place, still there after a 
   await writing(page).click();
   await page.keyboard.press("Control+End");
   await page.keyboard.type(" Dở dang.");
-  await expect(page.locator(".bar .status")).toHaveText("Đã lưu");
+  await expect(saved(page)).toContainText("Đã lưu trên máy");
   await page.goto("about:blank");
   await page.goto("/");
   await expect(writing(page)).toContainText("Dở dang.");
