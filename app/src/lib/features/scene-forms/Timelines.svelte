@@ -23,14 +23,19 @@
   const timelines = $derived(
     data?.timelines.map((r) => ({ ...r, count: r.scene_count })) ?? [],
   );
+  const errorText = (e: unknown) =>
+    t(isAppError(e) ? "loi." + e.code : "loi.internal.bug");
+  function openTimeline(timeline: string): boolean {
+    const query = new URLSearchParams({ timeline });
+    globalThis.location.hash = `#/p/timeline?${query.toString()}`;
+    return true;
+  }
   function load() {
     error = "";
     void app
       .tlTimelineAllList({})
       .then((value) => (data = value))
-      .catch((e: unknown) => {
-        error = t(isAppError(e) ? "loi." + e.code : "loi.internal.bug");
-      });
+      .catch((e: unknown) => (error = errorText(e)));
   }
   onMount(load);
 
@@ -45,14 +50,19 @@
       context_id,
       name,
     });
-    data = await app.tlTimelineAllList({});
     showToast({
       message:
         timeline.timeline_id === op_id
           ? t("scene_forms.toast.timeline", { name: timeline.name })
           : t("scene_forms.timelines.new.has_timeline"),
     });
-    return timeline.timeline_id;
+    // Timeline đã tạo xong: lượt đọc lại lỗi thì danh sách báo lỗi kèm Thử lại, không mời Tạo lần nữa.
+    try {
+      data = await app.tlTimelineAllList({});
+      return timeline.timeline_id;
+    } catch (e) {
+      error = errorText(e);
+    }
   }
 </script>
 
@@ -66,7 +76,7 @@
       {timelines}
       situation={!data ? "loading" : app.readOnly() ? "read_only" : "normal"}
       independentEnabled={!!data?.enabled && !!data.library_context_id}
-      onopentimeline={() => false}
+      onopentimeline={openTimeline}
       oncreate={create}
     />
   {/key}

@@ -8,7 +8,7 @@ use uuid::Uuid;
 
 use super::{
     PROFILE_KIND, catalog::is_builtin_type, invalid, lifecycle::resolve_profile_in,
-    require_wiki_enabled, scope_target,
+    require_wiki_enabled, scope_target, section::section_bodies,
 };
 use crate::{
     common::{UtcMs, error::AppError, id::OpId},
@@ -24,6 +24,7 @@ use crate::{
 };
 
 mod names;
+pub(super) use names::add_alias_in;
 pub use names::{ProfileAlias, add_alias, edit_alias, remove_alias, rename_profile};
 
 pub(super) const PROFILE_CHANGED: &str = "wiki.profile_changed";
@@ -87,19 +88,32 @@ pub fn create_profile(vault: &Vault, req: &NewProfile<'_>, now: UtcMs) -> Result
                     .with_detail("Profile creation operation already used"))
             };
         }
-        let types = validated_types(tx, req.scope_id, req.type_codes)?;
-        let language = scope_language(vault, tx, req.scope_id)?;
-        create_object(tx, id, PROFILE_KIND, Some(req.scope_id), now)?;
-        tx.execute(
-            "INSERT INTO wiki_profiles (profile_id, title, created_utc_ms, updated_utc_ms)
-             VALUES (?1, ?2, ?3, ?3)",
-            params![id.as_bytes(), req.title, now],
-        )?;
-        names::insert_name(tx, id, Uuid::new_v4(), req.title, &language, "primary")?;
-        insert_types(tx, id, &types)?;
+        insert_profile(vault, tx, req, None, now)?;
         emit_profile_changed(tx, req.op_id, req.scope_id, id, now)?;
         Ok(id)
     })
+}
+
+/// Ghi hồ sơ mới trong giao dịch của bên gọi, sau khi bên gọi đã kiểm công tắc Wiki và lượt gửi lại.
+/// Bên gọi phát sự kiện. Nhãn lạ trả `input.invalid`, phạm vi thiếu trả `notfound.object`.
+pub(super) fn insert_profile(
+    vault: &Vault,
+    tx: &Transaction<'_>,
+    req: &NewProfile<'_>,
+    summary: Option<&str>,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let id = req.op_id.0;
+    let types = validated_types(tx, req.scope_id, req.type_codes)?;
+    let language = scope_language(vault, tx, req.scope_id)?;
+    create_object(tx, id, PROFILE_KIND, Some(req.scope_id), now)?;
+    tx.execute(
+        "INSERT INTO wiki_profiles (profile_id, title, summary, created_utc_ms, updated_utc_ms)
+         VALUES (?1, ?2, ?3, ?4, ?4)",
+        params![id.as_bytes(), req.title, summary, now],
+    )?;
+    names::insert_name(tx, id, Uuid::new_v4(), req.title, &language, "primary")?;
+    insert_types(tx, id, &types)
 }
 
 /// Đọc hồ sơ hiện hành, kể cả khi Wiki tắt hoặc hồ sơ đã Lưu trữ.
@@ -149,16 +163,27 @@ pub fn set_profile_types(
     })
 }
 
-/// Lưu trữ hồ sơ đích qua N1, giữ nội dung. Tính năng tắt trả `module.off`.
+/// Lưu trữ hồ sơ đích và mọi bài của nó cùng lượt qua N1, giữ nội dung.
+/// Tính năng tắt trả `module.off`.
 pub fn archive_profile(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(), AppError> {
-    change_lifecycle(vault, request, |tx, req| archive::archive(tx, req, &[]))
+    change_lifecycle(vault, request, |tx, req| {
+        archive::archive(tx, req, &body_ids(tx, req.root_object_id)?)
+    })
 }
 
-/// Khôi phục lượt Lưu trữ của hồ sơ đích qua N1. Tính năng tắt trả `module.off`.
+/// Khôi phục lượt Lưu trữ của hồ sơ đích qua N1. Lượt phải gồm đúng hồ sơ và mọi bài của nó,
+/// lệch thì trả `conflict.state`. Tính năng tắt trả `module.off`.
 pub fn restore_profile(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<(), AppError> {
     change_lifecycle(vault, request, |tx, req| {
-        archive::restore(tx, req, |_, items| {
-            if matches!(items, [item] if item.object_id == req.root_object_id) {
+        archive::restore(tx, req, |tx, items| {
+            let mut expected = BTreeSet::from([req.root_object_id]);
+            expected.extend(body_ids(tx, req.root_object_id)?);
+            if items
+                .iter()
+                .map(|item| item.object_id)
+                .collect::<BTreeSet<_>>()
+                == expected
+            {
                 Ok(())
             } else {
                 Err(AppError::new("conflict.state")
@@ -166,6 +191,11 @@ pub fn restore_profile(vault: &Vault, request: &ArchiveOperation<'_>) -> Result<
             }
         })
     })
+}
+
+fn body_ids(conn: &Connection, profile: Uuid) -> Result<Vec<Uuid>, AppError> {
+    let bodies = section_bodies(conn, profile)?;
+    Ok(bodies.into_iter().map(|(_, doc)| doc).collect())
 }
 
 fn change_lifecycle(
@@ -222,7 +252,11 @@ pub(super) fn editable_head(tx: &Transaction<'_>, id: Uuid) -> Result<ProfileHea
     Ok(head)
 }
 
-fn scope_language(vault: &Vault, conn: &Connection, scope: Uuid) -> Result<String, AppError> {
+pub(super) fn scope_language(
+    vault: &Vault,
+    conn: &Connection,
+    scope: Uuid,
+) -> Result<String, AppError> {
     // Hàng ghi Workspace giữ cấu hình N6 đã commit ổn định trong lúc đọc.
     cfg_scope_get(
         vault,

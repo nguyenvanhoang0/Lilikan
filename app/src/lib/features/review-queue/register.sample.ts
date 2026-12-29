@@ -6,7 +6,7 @@ import ReviewSourceSample from "./ReviewSourceSample.svelte";
 
 export default [
   {
-    id: "review-queue",
+    id: "review-queue-sample",
     place: "story",
     titleKey: "review_queue.title",
     order: 30,

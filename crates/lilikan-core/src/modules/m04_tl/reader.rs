@@ -203,7 +203,7 @@ enum Position {
 }
 // Thứ tự này chỉ để so hai ảnh SQL, không phải thứ tự kể.
 #[derive(Eq, PartialEq, Ord, PartialOrd)]
-struct SceneRow {
+struct NarrativeSceneRow {
     scene: Uuid,
     key: String,
     position: i64,
@@ -216,7 +216,7 @@ struct SceneRow {
 #[derive(Default)]
 pub(super) struct NarrativeRows {
     chapters: Vec<ChapterId>,
-    groups: HashMap<ChapterId, Vec<SceneRow>>,
+    groups: HashMap<ChapterId, Vec<NarrativeSceneRow>>,
     tail: Vec<(String, Uuid)>,
 }
 
@@ -275,7 +275,7 @@ pub(super) fn narrative_rows(
         .iter()
         .filter_map(|&(id, show)| show.then_some(id))
         .collect();
-    let mut grouped: HashMap<_, Vec<SceneRow>> =
+    let mut grouped: HashMap<_, Vec<NarrativeSceneRow>> =
         visible.iter().map(|&id| (id, Vec::new())).collect();
     let mut tail = Vec::new();
 
@@ -306,7 +306,7 @@ pub(super) fn narrative_rows(
         let Some(list) = grouped.get_mut(&chapter) else {
             continue;
         };
-        list.push(SceneRow {
+        list.push(NarrativeSceneRow {
             scene,
             key,
             position: r.get(3)?,
@@ -418,7 +418,7 @@ impl NarrativeRows {
     }
 }
 
-impl SceneRow {
+impl NarrativeSceneRow {
     fn locate(
         &self,
         tx: &Connection,

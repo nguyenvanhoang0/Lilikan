@@ -13,7 +13,9 @@ export type ItemKind =
   | "tl_timeline"
   | "tl_scene"
   | "idea"
-  | "asset";
+  | "asset"
+  // Loại lõi trả mà bản app này chưa biết: chỉ hiện, không ghi được (phiếu P-E20).
+  | "unknown";
 
 export const ITEM_KINDS: readonly ItemKind[] = [
   "story",
@@ -178,7 +180,8 @@ export interface Applied {
 
 export type CommandOutcome =
   | { readonly kind: "done"; readonly undo: (() => Promise<void>) | null }
-  | { readonly kind: "busy" };
+  // Chưa ghi được, gửi lại được. `message` đã qua t(), có khi lý do không phải kho bận (phiếu P-E20).
+  | { readonly kind: "busy"; readonly message?: string };
 
 export const countAll = (groups: readonly Group[]): number =>
   groups.reduce((sum, group) => sum + group.count, 0);

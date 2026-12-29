@@ -1,7 +1,9 @@
-// Đọc vùng chọn theo đoạn và tô đoạn trên editor (phiếu P-B71). Tô bằng lớp trang trí, không đổi nội dung Doc.
+// Đọc vùng chọn theo đoạn, đổi hai biên sang neo và tô đoạn trên editor (phiếu P-B71, P-B48). Tô bằng lớp trang trí, không đổi nội dung Doc.
 import type { Editor } from "@tiptap/core";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
+import { scalarOffset } from "../../text/unicode-offset";
+import type { TlTextBoundary } from "../../types/gen/TlTextBoundary";
 import { hasText, passageOf, type Passage, type SelectedBlock } from "./scenes";
 
 export interface TextSelectionInfo {
@@ -44,18 +46,47 @@ export function readSelection(editor: Editor): TextSelectionInfo | null {
   };
 }
 
-const highlightKey = new PluginKey<Passage | null>("scene-passage");
+// Biên của neo: ID đoạn và số Unicode scalar từ đầu đoạn. `from`, `to` của `readSelection` đã bám đoạn có chữ.
+export function textBoundaries(
+  editor: Editor,
+  { from, to }: TextSelectionInfo,
+): { start: TlTextBoundary; end: TlTextBoundary } | null {
+  const { doc } = editor.state;
+  const boundary = (position: number): TlTextBoundary | null => {
+    const { parent, parentOffset } = doc.resolve(position);
+    const id: unknown = parent.attrs.id;
+    if (typeof id !== "string") return null;
+    const text = parent.textBetween(0, parent.content.size, "", " ");
+    return { paragraph_id: id, offset: scalarOffset(text, parentOffset) };
+  };
+  const start = boundary(from);
+  const end = boundary(to);
+  return start && end ? { start, end } : null;
+}
+
+// ID các đoạn theo thứ tự; số đoạn là vị trí trong danh sách này. Đếm cùng cách với lõi: đoạn và tiêu đề.
+export function paragraphIds(editor: Editor): string[] {
+  const ids: string[] = [];
+  editor.state.doc.descendants((node) => {
+    if (!node.isTextblock) return true;
+    ids.push(String(node.attrs.id));
+    return false;
+  });
+  return ids;
+}
+
+const highlightKey = new PluginKey<readonly Passage[]>("scene-passage");
 
 function decorate(
   doc: Editor["state"]["doc"],
-  passage: Passage,
+  passages: readonly Passage[],
 ): DecorationSet {
   const marks: Decoration[] = [];
   let no = 0;
   doc.descendants((node, pos) => {
     if (!node.isTextblock) return true;
     no += 1;
-    if (no >= passage.first && no <= passage.last)
+    if (passages.some(({ first, last }) => no >= first && no <= last))
       marks.push(
         Decoration.node(pos, pos + node.nodeSize, {
           class: "scene-passage",
@@ -69,28 +100,29 @@ function decorate(
 
 export function addPassageHighlight(editor: Editor): void {
   editor.registerPlugin(
-    new Plugin<Passage | null>({
+    new Plugin<readonly Passage[]>({
       key: highlightKey,
       state: {
-        init: () => null,
+        init: () => [],
         apply(tr, current) {
-          const next = tr.getMeta(highlightKey) as Passage | null | undefined;
+          const next = tr.getMeta(highlightKey) as
+            readonly Passage[] | undefined;
           return next === undefined ? current : next;
         },
       },
       props: {
         decorations(state) {
-          const passage = highlightKey.getState(state);
-          return passage ? decorate(state.doc, passage) : null;
+          const passages = highlightKey.getState(state) ?? [];
+          return passages.length > 0 ? decorate(state.doc, passages) : null;
         },
       },
     }),
   );
 }
 
-export function highlightPassage(
+export function highlightPassages(
   editor: Editor,
-  passage: Passage | null,
+  passages: readonly Passage[],
 ): void {
-  editor.view.dispatch(editor.state.tr.setMeta(highlightKey, passage));
+  editor.view.dispatch(editor.state.tr.setMeta(highlightKey, passages));
 }

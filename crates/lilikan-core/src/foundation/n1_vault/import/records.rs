@@ -15,7 +15,8 @@ use super::super::{
 use crate::{
     common::{UtcMs, error::AppError},
     foundation::{
-        n2_library::rebuild_rows as library, n3_editor::rebuild_rows as editor,
+        n2_library::rebuild_rows as library,
+        n3_editor::{rebuild_rows as editor, same_dismissal},
         n4_versions::rebuild_rows as versions,
         n6_framework::configuration::rebuild_rows as configuration,
     },
@@ -124,6 +125,7 @@ tables! {
         "text_anchor" => Table::new("text_anchors"),
         "anchor_revision" => Table::new("anchor_revisions"),
         "doc_note" => Table::new("doc_notes"),
+        "check_dismissal" => Table::new("check_dismissals"),
         "relation_evidence" => Table::new("relation_evidence"),
         "doc_version" => Table::id("doc_versions", &[("id", "version_id")]),
         "doc_revision" => Table::id("doc_revisions", &[("id", "revision_id")]),
@@ -437,6 +439,18 @@ pub(super) fn load(
         }
     }
     Ok(())
+}
+
+/// Dòng trong kho nói cùng một điều với bản ghi mới của gói, dù hai bên khác ID.
+pub(super) fn same_content_row(
+    tx: &Transaction<'_>,
+    record: &Value,
+) -> Result<Option<Uuid>, AppError> {
+    if record["kind"] == "check_dismissal" {
+        same_dismissal(tx, record)
+    } else {
+        Ok(None)
+    }
 }
 
 pub(super) fn replace(rows: &mut RestoreRows<'_>, record: &Value) -> Result<(), AppError> {

@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-23 08:53 (UTC+07:00)
 - **Ảnh hưởng đến** quy tắc tạm CI Windows ở [duyet-pr.md](../quy-trinh/duyet-pr.md) §1 (gỡ khi phiếu này xong).
-- **Bản sửa của** Không có. Tách phần còn lại của [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380) để phần làm ấm và nới hạn chờ của bộ thử vào `main` trước (chủ dự án đồng ý 23/12 08:51). Sửa 24/12 (TL) theo mô phỏng #707, chủ dự án đồng ý 08:26: thành phiếu Cơ chế có Bảng ca, thu nghiệm thu về hai chặng của phiếu, tách b37 sang P-B93, chỗ gắn mốc WebView2, điều kiện job lặp. Sửa 28/12 (TL) theo mô phỏng #981, chủ dự án đồng ý 28/12 14:00: chỗ gắn listener trước khi điều hướng, thư mục WebView2 lạnh của cửa sổ thay, số thế hệ ở mốc của trang, job lặp cùng phiên bản Rust.
+- **Bản sửa của** Không có. Tách phần còn lại của [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (#380) để phần làm ấm và nới hạn chờ của bộ thử vào `main` trước (chủ dự án đồng ý 23/12 08:51). Sửa 24/12 (TL) theo mô phỏng #707, chủ dự án đồng ý 08:26: thành phiếu Cơ chế có Bảng ca, thu nghiệm thu về hai chặng của phiếu, tách b37 sang P-B93, chỗ gắn mốc WebView2, điều kiện job lặp. Sửa 28/12 (TL) theo mô phỏng #981, chủ dự án đồng ý 28/12 14:00: chỗ gắn listener trước khi điều hướng, thư mục WebView2 lạnh của cửa sổ thay, số thế hệ ở mốc của trang, job lặp cùng phiên bản Rust. Nhận thêm đoạn tải trang của cửa sổ A ban đầu, chủ dự án đồng ý 29/12 17:24.
 
 - **Làn** B · **Bước** Đợt 3 (dọn CI) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #981 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) (fixture ghi giai đoạn, bước làm ấm, job lặp 30 lượt); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B89`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B89`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `src-tauri/src/tests/reopen/replacement.rs` | dòng 40–71 | 40–71 | 77 |
 | 3 | `src-tauri/src/tests/reopen/replacement_fixture.rs` | dòng 29–43 | 29–43 | 58 |
 | 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
-| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 252 |
+| 5 | `docs/quy-trinh/phieu-viec.md` | dòng 135–139 | 135–139 | 181 |
 | 6 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
 | 7 | `src-tauri/src/tests/incident.rs` | dòng 1682–1760 | 1682–1760 | 257 |
 | 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–102 | 29–102 | 321 |
@@ -26,13 +26,14 @@ TL điền lại mục lục khi P-B52 gộp.
 
 ## Mục tiêu
 
-30 lượt liền của bộ thử Tauri trên Windows không đỏ ở hai chặng của phiếu: từ lúc cài cửa sổ thay tới lúc trang thay sẵn sàng (b34), và đuôi thoát sau `before_exit` (b33). Lượt đỏ ở chặng khác phải có nhật ký giai đoạn và được phân loại, không tính cho phiếu này. Mục tiêu 30/30 cả nhóm b17, b33, b34, b35, b37 thuộc việc gỡ quy tắc tạm.
+30 lượt liền của bộ thử Tauri trên Windows không đỏ ở ba chặng của phiếu: từ lúc cài cửa sổ thay tới lúc trang thay sẵn sàng (b34); từ lúc dựng xong **cửa sổ A ban đầu** tới lúc trang tải xong (b17); và đuôi thoát sau `before_exit` (b33). Lượt đỏ ở chặng khác phải có nhật ký giai đoạn và được phân loại, không tính cho phiếu này. Mục tiêu 30/30 cả nhóm b17, b33, b34, b35, b37 thuộc việc gỡ quy tắc tạm.
 
 ## Nguyên nhân
 
 Số đo trên nhánh #380, hai chuỗi 30 job cùng ảnh Windows: 21/12 (`045db28`) xanh 29; 23/12 (`5da380ef`) xanh 21, trong chín job đỏ chỉ job 13 (ca 5b) thuộc phiếu này, tám job kia kẹt lúc chờ cửa sổ A ban đầu hoặc thiếu mốc vào chỗ giữ bộ ghi (P-B52 đang chẩn đoán).
 
 - **b34:** chuỗi 21/12, job 25 đỏ ở 5e và 5f; chuỗi 23/12, job 13 đỏ ở 5b, cùng chặng. Cửa sổ thay đã cài xong như các lượt xanh (579 và 669 ms) nhưng trong 15.000 ms không có mốc trang tải xong của Tauri, cũng không có tín hiệu của trang. Chưa phân biệt được: điều hướng chưa bắt đầu, điều hướng treo, hay WebView2 xong mà Tauri không báo.
+- **b17, chuyển từ P-B52 ngày 29/12** ([quyết định TL](https://github.com/nguyenvanhoang0/Lilikan/pull/380#issuecomment-8182357523)): hai lần tự nhiên, A mất 19,7 và 21,2 giây giữa «dựng xong WebView» và «trang tải xong», bình thường tới `prepared` sau khoảng 2,2 giây. Ngăn xếp duy nhất chụp sau khi trang đã tải xong nên chưa cho biết kẹt ở đâu; không luồng nào của Lilikan đang chạy hay chờ khóa. Cùng chặng với b34, nên đo bằng cùng bộ mốc.
 - **b33:** một lượt ở vòng trước còn sống tới trần 5.000 ms sau `before_exit`. Chưa tái hiện, chưa rõ nguyên nhân.
 
 ## Bất biến
@@ -60,7 +61,7 @@ Số đo trên nhánh #380, hai chuỗi 30 job cùng ảnh Windows: 21/12 (`045d
 
 ## Hợp đồng
 
-- **Bước 1, chẩn đoán b34:** cho mọi ca gọi `install` (5a, 5b, 5c, 5e, 5f, 5g) ghi trên cùng đồng hồ các mốc gắn listener, WebView2 bắt đầu và kết thúc điều hướng kèm trạng thái, `Finished` của Tauri, IPC của trang, lúc cha thấy marker. Chọn cách sửa theo mốc đầu tiên bị thiếu.
+- **Bước 1, chẩn đoán b34 và b17:** cho mọi ca gọi `install` (5a, 5b, 5c, 5e, 5f, 5g) và cho cửa sổ A ban đầu của nhóm `b17` ghi trên cùng đồng hồ các mốc gắn listener, WebView2 bắt đầu và kết thúc điều hướng kèm trạng thái, `Finished` của Tauri, IPC của trang, lúc cha thấy marker. Chọn cách sửa theo mốc đầu tiên bị thiếu.
   - Lấy mốc điều hướng từ sự kiện gốc của WebView2: `NavigationStarting`, `NavigationCompleted` kèm `NavigationId`, `IsSuccess`, `WebErrorStatus` và số thế hệ cửa sổ. Không suy từ Tauri: Wry 0.55.1 phát `Started` từ `ContentLoading` và phát `Finished` cả khi điều hướng lỗi (`src/webview2/mod.rs` dòng 647–668).
   - Khi quá 15 giây, ghi thêm danh sách tiến trình `msedgewebview2.exe` con (số luồng, thời gian CPU) và ngăn xếp luồng giao diện, trước khi dọn tiến trình.
 - **Giả thuyết cần loại trừ, chưa có bằng chứng ở Lilikan:** tiến trình con WebView2 treo khi nối Crashpad trên Windows Server 2025 (WebView2Feedback #5790, báo ở ô Tìm kiếm của Windows; bản đọc được ngày 04/11 chưa có xác nhận của Microsoft hay hạn vá).

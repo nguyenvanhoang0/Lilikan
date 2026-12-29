@@ -488,8 +488,8 @@ fn supported_size_in_one_profile() {
 fn removed_facts_never_reach_the_contract() {
     check(|tx, f| {
         let x = f.facts(tx);
-        let river = x.record_from(A, f.c(1), 1).unwrap();
-        let market = x.record_from(B, f.c(4), 1).unwrap();
+        let river = x.record_from(OpId::new(), A, f.c(1), 1).unwrap().fact_id;
+        let market = x.record_from(OpId::new(), B, f.c(4), 1).unwrap().fact_id;
         let ask = |mode| f.query(tx, None, f.c(1), f.c(4), mode);
         let history = || {
             f.reader()

@@ -2,17 +2,28 @@
 // trên trình duyệt dùng bản mẫu `sample-commands.ts` cùng kiểu, nên Thư viện, Studio và khởi động đi chung
 // một đường mã. Chỉ gồm lệnh đã có ở adapter `src-tauri/` (Bàn giao P-B05); `cfgActivityMark` thêm ở P-B14.
 import {
+  pubStoryProgressGet,
+  pubTargetCreate,
+  pubRecordAdd,
+  pubRecordBind,
+  pubReadinessConfirm,
+  pubReadinessRevoke,
+  libProgressRevoke,
   cfgActivityMark,
   cfgDiagMark,
   cfgIncidentGet,
   cfgScopeGet,
+  wikiProfileGet,
+  wikiProfileList,
   edDocCreate,
   edDocOpen,
   edDocRename,
   edDocSave,
   edResumeGet,
+  verList,
   edResumeSet,
   jourGoalList,
+  jourGoalPinList,
   jourGoalProgressGet,
   jourGoalCreate,
   jourGoalTargetSet,
@@ -30,7 +41,12 @@ import {
   libChapterCreate,
   libChapterList,
   libChapterMove,
+  libChapterStagesGet,
   libChapterUpdate,
+  libProgressUndo,
+  libProgressConfirm,
+  libChaptersMove,
+  libChaptersMoveUndo,
   libDocPlaceGet,
   libDraftList,
   libDraftMove,
@@ -48,15 +64,40 @@ import {
   ideaLifecycleSet,
   ideaArchive,
   ideaRestore,
+  ideaUseList,
+  ideaUseAttach,
+  ideaUseSet,
+  ideaUseDetach,
+  ideaUseRestore,
+  ideaTagRename,
+  ideaTagRemove,
   tlTimelineAllList,
   tlTimelineCreate,
+  tlTimelineList,
+  tlViewGet,
+  tlChapterScenesGet,
+  tlSceneCreate,
+  tlSceneCreateFromText,
+  tlSceneUpdate,
+  tlSceneArchive,
+  tlSceneRestore,
+  tlArcSave,
+  tlArcArchive,
+  tlArcRestore,
   libShelfList,
   libStoryCreate,
+  libReviewList,
+  libReviewResolve,
   libStoryGet,
   libStoryUpdate,
   libVolumeCreate,
   libVolumeDelete,
   libVolumeUpdate,
+  vaultArchive,
+  vaultArchiveList,
+  vaultRestore,
+  wikiProfileArchive,
+  wikiProfileRestore,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
@@ -76,10 +117,23 @@ export function newOpId(): OpId {
 }
 
 export interface WritingCommands {
+  readonly pubStoryProgressGet: typeof pubStoryProgressGet;
+  readonly pubTargetCreate: typeof pubTargetCreate;
+  readonly pubRecordAdd: typeof pubRecordAdd;
+  readonly pubRecordBind: typeof pubRecordBind;
+  readonly pubReadinessConfirm: typeof pubReadinessConfirm;
+  readonly pubReadinessRevoke: typeof pubReadinessRevoke;
+  readonly libProgressRevoke: typeof libProgressRevoke;
+
   readonly vaultLastGet: typeof vaultLastGet;
   readonly cfgLocalGet: typeof cfgLocalGet;
   readonly cfgLocalSet: typeof cfgLocalSet;
   readonly vaultOpen: typeof vaultOpen;
+  readonly vaultArchive: typeof vaultArchive;
+  readonly vaultArchiveList: typeof vaultArchiveList;
+  readonly vaultRestore: typeof vaultRestore;
+  readonly wikiProfileArchive: typeof wikiProfileArchive;
+  readonly wikiProfileRestore: typeof wikiProfileRestore;
   readonly vaultBackupAuto: typeof vaultBackupAuto;
   readonly vaultChapterMarkdownGet: typeof vaultChapterMarkdownGet;
   readonly vaultExport: typeof vaultExport;
@@ -95,14 +149,40 @@ export interface WritingCommands {
   readonly ideaLifecycleSet: typeof ideaLifecycleSet;
   readonly ideaArchive: typeof ideaArchive;
   readonly ideaRestore: typeof ideaRestore;
+  readonly ideaUseList: typeof ideaUseList;
+  readonly ideaUseAttach: typeof ideaUseAttach;
+  readonly ideaUseSet: typeof ideaUseSet;
+  readonly ideaUseDetach: typeof ideaUseDetach;
+  readonly ideaUseRestore: typeof ideaUseRestore;
+  readonly ideaTagRename: typeof ideaTagRename;
+  readonly ideaTagRemove: typeof ideaTagRemove;
   readonly tlTimelineAllList: typeof tlTimelineAllList;
   readonly tlTimelineCreate: typeof tlTimelineCreate;
+  readonly tlTimelineList: typeof tlTimelineList;
+  readonly tlViewGet: typeof tlViewGet;
+  readonly tlChapterScenesGet: typeof tlChapterScenesGet;
+  readonly tlSceneCreate: typeof tlSceneCreate;
+  readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
+  readonly tlSceneUpdate: typeof tlSceneUpdate;
+  readonly tlSceneArchive: typeof tlSceneArchive;
+  readonly tlSceneRestore: typeof tlSceneRestore;
+  readonly tlArcSave: typeof tlArcSave;
+  readonly tlArcArchive: typeof tlArcArchive;
+  readonly tlArcRestore: typeof tlArcRestore;
   readonly libShelfList: typeof libShelfList;
+  readonly libReviewList: typeof libReviewList;
+  readonly libReviewResolve: typeof libReviewResolve;
   readonly libStoryGet: typeof libStoryGet;
   readonly libStoryCreate: typeof libStoryCreate;
   readonly libChapterList: typeof libChapterList;
   readonly libChapterMove: typeof libChapterMove;
+  readonly libChapterStagesGet: typeof libChapterStagesGet;
+  readonly libChaptersMove: typeof libChaptersMove;
+  readonly libChaptersMoveUndo: typeof libChaptersMoveUndo;
+  readonly libProgressConfirm: typeof libProgressConfirm;
+  readonly libProgressUndo: typeof libProgressUndo;
   readonly jourGoalList: typeof jourGoalList;
+  readonly jourGoalPinList: typeof jourGoalPinList;
   readonly jourGoalProgressGet: typeof jourGoalProgressGet;
   readonly jourGoalCreate: typeof jourGoalCreate;
   readonly jourGoalTargetSet: typeof jourGoalTargetSet;
@@ -134,12 +214,15 @@ export interface WritingCommands {
   readonly edDocOpen: typeof edDocOpen;
   readonly edDocSave: typeof edDocSave;
   readonly edDocRename: typeof edDocRename;
+  readonly verList: typeof verList;
   readonly edResumeGet: typeof edResumeGet;
   readonly edResumeSet: typeof edResumeSet;
   readonly cfgDiagMark: typeof cfgDiagMark;
   readonly cfgIncidentGet: typeof cfgIncidentGet;
   readonly cfgActivityMark: typeof cfgActivityMark;
   readonly cfgScopeGet: typeof cfgScopeGet;
+  readonly wikiProfileGet: typeof wikiProfileGet;
+  readonly wikiProfileList: typeof wikiProfileList;
 }
 
 export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
@@ -148,6 +231,11 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgLocalGet,
   cfgLocalSet,
   vaultOpen,
+  vaultArchive,
+  vaultArchiveList,
+  vaultRestore,
+  wikiProfileArchive,
+  wikiProfileRestore,
   vaultBackupAuto,
   vaultChapterMarkdownGet,
   vaultExport,
@@ -163,14 +251,40 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ideaLifecycleSet,
   ideaArchive,
   ideaRestore,
+  ideaUseList,
+  ideaUseAttach,
+  ideaUseSet,
+  ideaUseDetach,
+  ideaUseRestore,
+  ideaTagRename,
+  ideaTagRemove,
   tlTimelineAllList,
   tlTimelineCreate,
+  tlTimelineList,
+  tlViewGet,
+  tlChapterScenesGet,
+  tlSceneCreate,
+  tlSceneCreateFromText,
+  tlSceneUpdate,
+  tlSceneArchive,
+  tlSceneRestore,
+  tlArcSave,
+  tlArcArchive,
+  tlArcRestore,
   libShelfList,
+  libReviewList,
+  libReviewResolve,
   libStoryGet,
   libStoryCreate,
   libChapterList,
   libChapterMove,
+  libChapterStagesGet,
+  libChaptersMove,
+  libChaptersMoveUndo,
+  libProgressConfirm,
+  libProgressUndo,
   jourGoalList,
+  jourGoalPinList,
   jourGoalProgressGet,
   jourGoalCreate,
   jourGoalTargetSet,
@@ -203,9 +317,19 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edDocSave,
   edDocRename,
   edResumeGet,
+  verList,
   edResumeSet,
   cfgDiagMark,
   cfgIncidentGet,
+  pubStoryProgressGet,
+  pubTargetCreate,
+  pubRecordAdd,
+  pubRecordBind,
+  pubReadinessConfirm,
+  pubReadinessRevoke,
+  libProgressRevoke,
   cfgActivityMark,
   cfgScopeGet,
+  wikiProfileGet,
+  wikiProfileList,
 };

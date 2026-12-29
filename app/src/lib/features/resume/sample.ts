@@ -11,6 +11,7 @@ import { PARAMS } from "../../types/gen/params";
 import {
   movePoint,
   resumeNotice,
+  type CardPlace,
   type ResumeCase,
   type ResumeLabels,
   type ResumeOutcome,
@@ -110,6 +111,7 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
   lost_position: {
     point_source: "saved_point",
     fallback: "nearest_paragraph",
+    lost_version_id: null,
     reason: null,
     versionId: DRAFT_VERSION,
     paragraph: POINT_PARAGRAPH - 1,
@@ -117,6 +119,7 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
   document_start: {
     point_source: "saved_point",
     fallback: "document_start",
+    lost_version_id: null,
     reason: null,
     versionId: DRAFT_VERSION,
     paragraph: 1,
@@ -124,6 +127,7 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
   archived: {
     point_source: "saved_point",
     fallback: "main_version",
+    lost_version_id: "v2",
     reason: lost("notfound.archived"),
     versionId: MAIN_VERSION,
     paragraph: 1,
@@ -131,13 +135,15 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
   lost_version: {
     point_source: "saved_point",
     fallback: "main_version",
+    lost_version_id: "v2",
     reason: lost("notfound.object"),
     versionId: MAIN_VERSION,
     paragraph: 1,
   },
   new_device: {
-    point_source: null,
+    point_source: "main_pane",
     fallback: null,
+    lost_version_id: null,
     reason: null,
     versionId: MAIN_VERSION,
     paragraph: 1,
@@ -145,7 +151,16 @@ const DESTINATIONS: Record<ResumeCase, Destination> = {
   lost_doc: {
     point_source: "main_pane",
     fallback: null,
+    lost_version_id: null,
     reason: lost("notfound.archived"),
+    versionId: MAIN_VERSION,
+    paragraph: 1,
+  },
+  lost_doc_gone: {
+    point_source: "main_pane",
+    fallback: null,
+    lost_version_id: null,
+    reason: lost("notfound.object"),
     versionId: MAIN_VERSION,
     paragraph: 1,
   },
@@ -165,11 +180,8 @@ export interface OpenedDoc {
 }
 
 export interface CardPoint {
-  readonly chapterNo: number;
-  readonly chapterTitle: string;
+  readonly place: CardPlace;
   readonly version: string;
-  readonly isMain: boolean;
-  readonly paragraph: number;
   readonly savedAt: string;
 }
 
@@ -264,22 +276,27 @@ export class SampleResume {
   get card(): CardPoint | null {
     this.#subscribe();
     if (!this.#point) return null;
-    const { docId, versionId, paragraph, savedAt } = this.#point;
+    const { docId, versionId, savedAt } = this.#point;
     const chapter = TOC.find((row) => row.docId === docId);
     const version = this.#version(versionId);
     return {
-      chapterNo: chapter?.no ?? 0,
-      chapterTitle: chapter?.title ?? "",
+      place: {
+        kind: "chapter",
+        story: STORY_TITLE,
+        no: chapter?.no ?? null,
+        title: chapter?.title ?? "",
+        version: t(
+          version.isMain ? "resume.version.main" : "resume.version.draft",
+        ),
+      },
       version: version.label,
-      isMain: version.isMain,
-      paragraph,
       savedAt: clock(savedAt),
     };
   }
 
   // Chương đã vào Lưu trữ không còn trong Mục lục.
   get toc(): readonly TocRow[] {
-    return this.#case === "lost_doc"
+    return this.#case === "lost_doc" || this.#case === "lost_doc_gone"
       ? TOC.filter((row) => row.docId !== WAITING_DOC)
       : TOC;
   }
@@ -301,6 +318,7 @@ export class SampleResume {
         : point && {
             point_source: "saved_point",
             fallback: null,
+            lost_version_id: null,
             reason: null,
             versionId: point.versionId,
             paragraph: point.paragraph,
@@ -418,9 +436,7 @@ export class SampleResume {
       fromToc,
       notice,
       labels: {
-        version: this.#point
-          ? this.#version(this.#point.versionId).label
-          : null,
+        version: version.label,
         main: main?.label ?? "",
         doc: chapter?.title ?? "",
         paragraph,
@@ -507,6 +523,7 @@ export function statusValues(place: WritingPlace | null): StatusValues {
       (item) => item.scope_id === STORY,
     ).length,
     goal: 2000,
+    todayGoal: t("resume.status.goal.words", { a: "450", b: "800" }),
     ideas: SAMPLE_WORKSPACE.ideas.length,
     sessionMinutes: 42,
     frames: 1,

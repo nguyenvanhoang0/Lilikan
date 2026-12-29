@@ -1,5 +1,6 @@
 // Dữ liệu mẫu của danh sách và trang hồ sơ (phiếu P-B65), dựng từ `SAMPLE_WORKSPACE`. Các kiểu ở đây là phần
 // kiểu sinh từ lõi chưa có; phiếu nối lệnh thay bằng kiểu sinh.
+import { sampleBuiltinTypes } from "../../bridge/sample-wiki";
 import { SAMPLE_WORKSPACE } from "../../samples/workspace";
 import type { WikiOtherName } from "../../types/gen/WikiOtherName";
 import type { WikiProfileListItem } from "../../types/gen/WikiProfileListItem";
@@ -14,6 +15,7 @@ export interface WikiSectionEntry {
   section_code: string;
   name: string;
   // `["*"]` hoặc danh sách `type_code`, như `wiki_section_catalog.applies_to`.
+  parent?: string;
   applies_to: readonly string[];
 }
 
@@ -21,7 +23,10 @@ export type { WikiOtherName };
 
 export type WikiSource = { kind: "shared" } | { kind: "story"; title: string };
 
-export interface WikiProfileRow extends WikiProfileListItem {
+export interface WikiProfileRow extends Omit<
+  WikiProfileListItem,
+  "scope_id" | "story_title"
+> {
   summary: string;
   source: WikiSource;
 }
@@ -35,26 +40,32 @@ export interface WikiQuote {
 export interface WikiSectionContent {
   section_code: string;
   text?: string;
-  fields?: readonly { name: string; value: string }[];
+  fields?: readonly {
+    name: string;
+    value: string;
+    targets?: import("../../types/gen/WikiRefTarget").WikiRefTarget[];
+  }[];
   quote?: WikiQuote;
 }
 
 export type WikiProfileResult =
-  | { kind: "profile"; row: WikiProfileRow; contents: WikiSectionContent[] }
+  | {
+      kind: "profile";
+      archived?: boolean;
+      row: WikiProfileRow;
+      contents: WikiSectionContent[];
+    }
   | { kind: "merged"; title: string; into: { id: string; title: string } }
   | { kind: "not_found" };
 
 const CUSTOM_TYPE = "natural_phenomenon";
 
-// `[wiki_type]` của danh_muc_ma.toml và một loại tác giả tự đặt.
 export const SAMPLE_TYPES: readonly WikiTypeEntry[] = [
-  { type_code: "character", name: "Nhân vật", hidden: false },
-  { type_code: "creature", name: "Sinh vật", hidden: false },
-  { type_code: "item", name: "Vật phẩm", hidden: false },
-  { type_code: "place", name: "Địa điểm", hidden: false },
-  { type_code: "organization", name: "Tổ chức", hidden: false },
-  { type_code: "term", name: "Thuật ngữ", hidden: false },
-  { type_code: "system", name: "Hệ thống, quy tắc", hidden: false },
+  ...sampleBuiltinTypes.map(({ code, name, hidden }) => ({
+    type_code: code,
+    name,
+    hidden,
+  })),
   { type_code: CUSTOM_TYPE, name: "Hiện tượng thiên nhiên", hidden: false },
 ];
 

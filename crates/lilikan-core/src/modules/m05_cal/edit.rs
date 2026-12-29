@@ -1,4 +1,5 @@
 //! Kiểm toàn bộ lịch ứng viên trước khi ghi bất kỳ thay đổi nào.
+use super::marks::calendar_in_use;
 use super::*;
 pub(super) const SCALE: i128 = 1_000_000;
 pub(super) fn units(n: f64) -> i128 {
@@ -70,9 +71,11 @@ pub(super) fn validate(data: &Template, anchor: f64) -> Result<()> {
     }
     Ok(())
 }
-/// Ghi một lượt sửa hợp lệ, không phát sự kiện nếu dữ liệu giữ nguyên. Sai bậc hoặc số trả input.invalid.
+/// Ghi một lượt sửa hợp lệ, không phát sự kiện nếu dữ liệu giữ nguyên. Sai bậc hoặc số trả
+/// input.invalid, lịch ở Lưu trữ trả notfound.archived.
 pub fn edit_basic(t: &Transaction, id: Uuid, edit: BasicEdit, now: UtcMs) -> Result<()> {
     let mut c = load_calendar(t, id)?;
+    calendar_in_use(t, c.scope, id)?;
     let key = match edit {
         BasicEdit::Rename(name) => {
             if name == c.name {
@@ -138,9 +141,11 @@ pub fn edit_basic(t: &Transaction, id: Uuid, edit: BasicEdit, now: UtcMs) -> Res
     }
     event(t, c.scope, id, now)
 }
-/// Thay các phần thuộc mẫu, giữ nguyên neo, vùng và giờ đã ghi. Mẫu sai trả input.invalid.
+/// Thay các phần thuộc mẫu, giữ nguyên neo, vùng và giờ đã ghi. Mẫu sai trả input.invalid, lịch
+/// ở Lưu trữ trả notfound.archived.
 pub fn rebuild_from_template(t: &Transaction, id: Uuid, code: &str, now: UtcMs) -> Result<()> {
     let c = load_calendar(t, id)?;
+    calendar_in_use(t, c.scope, id)?;
     let mut data = template(code)?;
     validate(&data, c.anchor)?;
     data.names.sort_by(|a, b| a.id.cmp(&b.id));

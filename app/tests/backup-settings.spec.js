@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { expectClearOfRail } from "./support/job-card";
 import {
   freezePageClock,
   installSampleHook,
@@ -342,7 +343,7 @@ test("shows non-color state markers and readable text across the six themes", as
     }, theme);
     const card = page.locator("[data-backup-card]");
     await expect(card).toContainText("Chờ sao lưu");
-    await expect(card.locator("[aria-hidden=true]").first()).toHaveText("…");
+    await expect(card.locator("[aria-hidden=true]").first()).toHaveText("");
     const contrasts = await card.evaluate((element) => {
       const luminance = (color) => {
         const [red, green, blue] = color
@@ -376,7 +377,7 @@ test("shows non-color state markers and readable text across the six themes", as
   await button(row(page, "Những lá thư gửi từ"), "Sao lưu ngay").click();
   const status = page.locator("[data-backup-card]");
   await expect(status).toHaveAttribute("data-state", "failed");
-  await expect(status).toContainText("!");
+  await expect(status.locator("[aria-hidden=true]")).toHaveText("");
   await expect(button(status, "Thử lại")).toBeVisible();
   await expect(button(status, "Đổi nơi lưu…")).toBeVisible();
   await button(page.getByRole("region", { name: "Việc nền" }), "Đóng").click();
@@ -412,7 +413,7 @@ test("complete library backup shows the ready card without inquiry actions", asy
   const card = page.locator("[data-backup-card]");
   await expect(card).toHaveAttribute("data-state", "up_to_date");
   await expect(card).toContainText("Mọi phạm vi đã có gói hoàn chỉnh");
-  await expect(card.locator("[aria-hidden=true]")).toHaveText("✓");
+  await expect(card.locator("[aria-hidden=true]")).toHaveText("");
   await expect(card.getByRole("button")).toHaveCount(0);
 });
 
@@ -913,4 +914,491 @@ test.describe("review round 2", () => {
     await button(page, "← Trở lại vùng viết").click();
     await expect(page).toHaveURL(/#\/library$/);
   });
+});
+
+// Phiếu P-E16: sửa hình theo sổ nợ hình, dòng 29, 30, 32, 34, và tiêu đề nhóm.
+test.describe("P-E16", () => {
+  const FULL = "Ổ đích đã đầy nên chưa sao lưu hoặc xuất được.";
+  const LOST = "Không còn tới được nơi lưu: ổ đã rút hoặc đường dẫn đã mất.";
+  const DENIED = "Máy không cho phép đọc hoặc ghi tệp này.";
+  const THEMES = ["sys", "sang", "nga", "dong_co", "giay_am", "dark"];
+  const card = (page) => page.locator("[data-backup-card]");
+  const strip = (page) =>
+    page.getByRole("region", { name: "Thanh trạng thái" });
+  const css = (locator, ...names) =>
+    locator.evaluate((element, wanted) => {
+      const style = getComputedStyle(element);
+      return wanted.map((name) => style.getPropertyValue(name));
+    }, names);
+
+  async function failBackup(page, ipc, call, title, code, reasonKey) {
+    await ipc.fail("vaultBackupNow", call, code, { reasonKey });
+    await button(row(page, title), "Sao lưu ngay").click();
+    await expect(job(page).getByRole("alert")).toBeVisible();
+  }
+  const dismiss = (page) =>
+    button(job(page), "Đóng").and(page.locator(":visible")).click();
+
+  for (const [code, reasonKey, reason, short] of [
+    ["io.disk_full", undefined, FULL, "Sao lưu lỗi · ổ đích đầy"],
+    ["io.unreadable", "target_lost", LOST, "Sao lưu lỗi · không thấy nơi lưu"],
+    ["io.permission", undefined, DENIED, "Sao lưu lỗi · không có quyền ghi"],
+  ]) {
+    test(`the card keeps the reason for ${code} until the next successful backup`, async ({
+      page,
+    }) => {
+      const ipc = await settings(page);
+      await failBackup(page, ipc, 1, "Mùa gió chướng", code, reasonKey);
+      await expect(card(page)).toContainText(reason);
+      await dismiss(page);
+      await expect(job(page)).toHaveCount(0);
+      await expect(card(page)).toContainText(reason);
+      await expect(card(page)).toContainText("Gói hoàn chỉnh gần nhất vẫn còn");
+      await expect(strip(page)).toContainText(short);
+      await button(card(page), "Thử lại").click();
+      await expect(row(page, "Mùa gió chướng")).toContainText("Đã sao lưu");
+      await expect(card(page)).not.toContainText(reason);
+      await expect(strip(page)).not.toContainText("Sao lưu lỗi");
+    });
+  }
+
+  test("an error without a short form only says that the backup failed", async ({
+    page,
+  }) => {
+    const ipc = await settings(page);
+    await failBackup(page, ipc, 1, "Mùa gió chướng", "vault.format_newer");
+    await expect(card(page)).toContainText("do bản Lilikan mới hơn tạo");
+    await expect(strip(page)).toContainText("Sao lưu lỗi");
+    await expect(strip(page)).not.toContainText("Sao lưu lỗi ·");
+  });
+
+  test("a job that fails after it was queued also leaves its reason on the card", async ({
+    page,
+  }) => {
+    await settings(page, "?backup-failure=1");
+    await button(row(page, "Những lá thư gửi từ"), "Sao lưu ngay").click();
+    await expect(job(page).getByRole("alert")).toBeVisible();
+    await dismiss(page);
+    await expect(card(page)).toContainText(
+      "Một chương trình khác đang giữ tệp",
+    );
+  });
+
+  test("the reason belongs to the scope on the card and survives reopening the page", async ({
+    page,
+  }) => {
+    // Truyện thứ hai lỗi sau khi việc đã vào hàng nên kho mẫu ghi `failed`; Truyện đầu lỗi ngay khi gửi.
+    const ipc = await settings(page, "?backup-failure=1");
+    const HELD = "Một chương trình khác đang giữ tệp";
+    await button(row(page, "Những lá thư gửi từ"), "Sao lưu ngay").click();
+    await expect(job(page).getByRole("alert")).toBeVisible();
+    await dismiss(page);
+    await failBackup(page, ipc, 2, "Mùa gió chướng", "io.disk_full");
+    await dismiss(page);
+    await expect(card(page)).toContainText(FULL);
+    await expect(card(page)).not.toContainText(HELD);
+    await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+    await expect(row(page, "Mùa gió chướng")).toContainText("Đã sao lưu");
+    await expect(card(page)).toContainText(HELD);
+    await expect(card(page)).not.toContainText(FULL);
+    await button(page, "Trở lại Thư viện").click();
+    await page.getByRole("link", { name: "Cài đặt", exact: true }).click();
+    await page
+      .locator("[data-settings-sidebar]")
+      .getByRole("button", { name: /^Dữ liệu/ })
+      .click();
+    await expect(card(page)).toContainText(HELD);
+  });
+
+  test("changing the destination drops the reason of the old one", async ({
+    page,
+  }) => {
+    const ipc = await settings(page);
+    await failBackup(page, ipc, 1, "Mùa gió chướng", "io.disk_full");
+    await dismiss(page);
+    await expect(card(page)).toContainText(FULL);
+    await button(card(page), "Đổi nơi lưu…").click();
+    await expect(page.locator("[data-backup-destination]")).toHaveText(
+      "D:\\Sao lưu\\Lilikan",
+    );
+    await expect(card(page)).toBeVisible();
+    await expect(page.getByText(FULL)).toHaveCount(0);
+    await expect(strip(page)).not.toContainText("ổ đích đầy");
+  });
+
+  test("the first backup keeps its reason once the picked destination is saved", async ({
+    page,
+  }) => {
+    // Chưa có nơi lưu: hộp chọn mở ngay trong lượt sao lưu, rồi việc lỗi sau khi đã vào hàng.
+    await page.addInitScript(() =>
+      sessionStorage.setItem(
+        "lilikan.backup-sample",
+        JSON.stringify({
+          "backup.destination": "",
+          "journal.in_backup": true,
+        }),
+      ),
+    );
+    await settings(page, "?backup-picker=local-other&backup-failure=1");
+    await expect(page.locator("[data-backup-destination]")).toHaveText(
+      "Hỏi khi sao lưu",
+    );
+    await button(row(page, "Những lá thư gửi từ"), "Sao lưu ngay").click();
+    await expect(job(page).getByRole("alert")).toBeVisible();
+    await dismiss(page);
+    await expect(page.locator("[data-backup-destination]")).toHaveText(
+      "E:\\Sao lưu",
+    );
+    await expect(card(page)).toContainText(
+      "Một chương trình khác đang giữ tệp",
+    );
+  });
+
+  test("closing the folder picker brings the reason back", async ({ page }) => {
+    const ipc = await settings(
+      page,
+      "?sample=empty&backup-generations=0&backup-picker=cancel",
+    );
+    await failBackup(page, ipc, 1, "Toàn Thư viện", "io.disk_full");
+    await dismiss(page);
+    await expect(card(page)).toContainText(FULL);
+    await button(card(page), "Thử lại").click();
+    await expect
+      .poll(async () => (await requests(ipc, "vaultBackupNow")).length)
+      .toBe(2);
+    await expect(button(card(page), "Thử lại")).toBeEnabled();
+    await expect(job(page)).toHaveCount(0);
+    await expect(card(page)).toContainText(FULL);
+    await expect(strip(page)).toContainText("Sao lưu lỗi · ổ đích đầy");
+  });
+
+  test("the reason is announced once and not again when the page redraws", async ({
+    page,
+  }) => {
+    const ipc = await settings(page);
+    await failBackup(page, ipc, 1, "Mùa gió chướng", "io.disk_full");
+    const live = () =>
+      page.getByText(FULL).evaluateAll(
+        (nodes) =>
+          nodes.filter((node) => {
+            const region = node.closest(
+              "[aria-live], [role=alert], [role=status]",
+            );
+            return region && region.getAttribute("aria-live") !== "off";
+          }).length,
+      );
+    await expect(page.getByText(FULL)).toHaveCount(2);
+    expect(await live()).toBe(1);
+    await expect(card(page)).toHaveAttribute("aria-atomic", "false");
+    await dismiss(page);
+    expect(await live()).toBe(0);
+    await page.locator("[data-backup-reason]").evaluate((node) => {
+      window.reasonChanges = 0;
+      new MutationObserver((list) => {
+        window.reasonChanges += list.length;
+      }).observe(node, {
+        characterData: true,
+        childList: true,
+        subtree: true,
+      });
+    });
+    await page.getByRole("switch").click();
+    await expect(page.getByRole("switch")).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    await expect(card(page)).toContainText(FULL);
+    expect(await page.evaluate(() => window.reasonChanges)).toBe(0);
+  });
+
+  test("marks are drawn shapes with bold state text on the side background", async ({
+    page,
+  }) => {
+    const ipc = await settings(page);
+    const mark = (title) =>
+      row(page, title).locator("[aria-hidden=true]").first();
+    await expect(mark("Nhà ga cuối tuyến")).toHaveText("");
+    const box = await mark("Nhà ga cuối tuyến").boundingBox();
+    expect([box.width, box.height]).toEqual([8, 8]);
+    const shape = (title) =>
+      css(
+        mark(title),
+        "border-top-left-radius",
+        "border-top-width",
+        "border-top-color",
+      );
+    // Chấm rỗng: viền mảnh màu viền điều khiển, trong suốt ở giữa.
+    const [radius, width, color] = await shape("Nhà ga cuối tuyến");
+    expect(parseFloat(radius)).toBeGreaterThanOrEqual(4);
+    expect(parseFloat(width)).toBeLessThan(2);
+    expect(color).toBe("rgb(119, 133, 125)");
+    const state = (title) => row(page, title).getByRole("cell").nth(2);
+    expect(await css(state("Nhà ga cuối tuyến"), "font-weight")).toEqual([
+      "600",
+    ]);
+
+    await failBackup(page, ipc, 1, "Nhà ga cuối tuyến", "io.disk_full");
+    // Ô vuông đặc: vẽ bằng viền để còn thấy ở Tương phản cao.
+    expect(await shape("Nhà ga cuối tuyến")).toEqual([
+      "2px",
+      "4px",
+      "rgb(168, 58, 42)",
+    ]);
+    expect(
+      await css(state("Nhà ga cuối tuyến"), "font-weight", "color"),
+    ).toEqual(["700", "rgb(138, 42, 29)"]);
+    expect(await css(strip(page), "background-color")).toEqual([
+      "rgb(233, 238, 233)",
+    ]);
+    expect(await css(card(page).locator("strong"), "color")).toEqual([
+      "rgb(138, 42, 29)",
+    ]);
+    expect(
+      await css(button(card(page), "Thử lại"), "background-color"),
+    ).toEqual(["rgb(50, 95, 75)"]);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    for (const title of ["Nhà ga cuối tuyến", "Mùa gió chướng"]) {
+      const [line] = await css(mark(title), "border-top-color");
+      const [ground] = await css(page.locator("body"), "background-color");
+      expect(line).not.toBe(ground);
+    }
+  });
+
+  test("new colors stay readable in all six themes", async ({ page }) => {
+    const ipc = await settings(page);
+    const pending = await css(card(page), "border-top-color");
+    expect(pending).toEqual(["rgb(119, 133, 125)"]);
+    await failBackup(page, ipc, 1, "Mùa gió chướng", "io.disk_full");
+    await dismiss(page);
+    const ratio = (locator, against, property = "color") =>
+      Promise.all([
+        css(locator, property),
+        css(against, "background-color"),
+      ]).then(([[front], [back]]) => {
+        const [a, b] = [front, back].map((color) => {
+          const [red, green, blue] = color
+            .match(/[\d.]+/g)
+            .map((value) => value / 255)
+            .map((value) =>
+              value <= 0.04045
+                ? value / 12.92
+                : ((value + 0.055) / 1.055) ** 2.4,
+            );
+          return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+        });
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      });
+    const sidebar = page.locator("[data-settings-sidebar]");
+    const back = button(sidebar, "Trở lại Thư viện");
+    const sides = {
+      sys: "rgb(233, 238, 233)",
+      sang: "rgb(233, 238, 233)",
+      nga: "rgb(242, 244, 236)",
+      dong_co: "rgb(228, 238, 227)",
+      giay_am: "rgb(239, 233, 219)",
+      dark: "rgb(20, 28, 24)",
+    };
+    for (const theme of THEMES) {
+      await page.emulateMedia({
+        colorScheme: theme === "sang" ? "dark" : "light",
+      });
+      await page.evaluate((name) => {
+        document.documentElement.dataset.chuDe = name;
+      }, theme);
+      expect(await css(sidebar, "background-color"), theme).toEqual([
+        sides[theme],
+      ]);
+      const texts = [
+        [card(page).locator("strong"), card(page)],
+        [page.locator("[data-backup-reason]"), card(page)],
+        [strip(page).getByText("Sao lưu lỗi"), strip(page)],
+        [strip(page).getByText("Mọi thay đổi đã lưu"), strip(page)],
+        [back, sidebar],
+        [sidebar.locator("small").first(), sidebar],
+      ];
+      for (const [front, ground] of texts)
+        expect(await ratio(front, ground), theme).toBeGreaterThanOrEqual(4.5);
+      const hollow = row(page, "Nhà ga cuối tuyến")
+        .locator("[aria-hidden=true]")
+        .first();
+      expect(
+        await ratio(hollow, page.locator("body"), "border-top-color"),
+        theme,
+      ).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  test("the sidebar shows a data cylinder and a borderless back button", async ({
+    page,
+  }) => {
+    await settings(page);
+    const sidebar = page.locator("[data-settings-sidebar]");
+    const back = button(sidebar, "Trở lại Thư viện");
+    await expect(back.locator("svg")).toHaveCount(1);
+    expect(await css(back, "border-top-color", "background-color")).toEqual([
+      "rgba(0, 0, 0, 0)",
+      "rgba(0, 0, 0, 0)",
+    ]);
+    await expect(
+      sidebar.getByRole("button", { name: /^Dữ liệu/ }).locator("path"),
+    ).toHaveAttribute("d", /^M4 6c0/);
+    await back.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    await expect(back).toBeFocused();
+    expect(await css(back, "outline-style", "outline-width")).toEqual([
+      "solid",
+      "2px",
+    ]);
+  });
+
+  test("group headings use the page title style of the app", async ({
+    page,
+  }) => {
+    await settings(page);
+    const style = (name) =>
+      css(
+        page.getByRole("heading", { name, exact: true, level: 2 }),
+        "font-size",
+        "font-family",
+      );
+    const [size, family] = await style("Dữ liệu");
+    expect(size).toBe("40px");
+    expect(family).toContain("Segoe UI");
+    expect(family).not.toContain("Source Serif");
+    await page
+      .locator("[data-settings-sidebar]")
+      .getByRole("button", { name: /^Giao diện/ })
+      .click();
+    expect(await style("Giao diện")).toEqual([size, family]);
+  });
+
+  test("the rebuild dialog says no folder is chosen yet", async ({ page }) => {
+    await page.goto("/?backup-missing=workspace");
+    await button(page, "Dựng lại bộ tệp từ bản làm việc…").click();
+    await expect(dialog(page)).toContainText("Chưa chọn thư mục");
+    await expect(dialog(page)).not.toContainText("Hỏi khi sao lưu");
+    await expect(button(dialog(page), "Dựng lại")).toBeDisabled();
+    await button(dialog(page), "Chọn…").click();
+    await expect(dialog(page)).not.toContainText("Chưa chọn thư mục");
+    await expect(button(dialog(page), "Dựng lại")).toBeEnabled();
+  });
+
+  test("the card text never collapses into a narrow column between 360 and 1440 px", async ({
+    page,
+  }) => {
+    const ipc = await settings(page);
+    // Câu lý do dài nhất trong danh mục.
+    await failBackup(
+      page,
+      ipc,
+      1,
+      "Mùa gió chướng",
+      "io.unreadable",
+      "synced_destination",
+    );
+    await dismiss(page);
+    for (const width of [360, 540, 700, 839, 840, 960, 1100, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const text = await card(page).locator(".summary").boundingBox();
+      expect(text.width, `${width} px`).toBeGreaterThanOrEqual(200);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(width);
+    }
+  });
+
+  for (const [code, reasonKey, reason] of [
+    ["io.disk_full", undefined, FULL],
+    ["io.unreadable", "target_lost", LOST],
+    ["io.permission", undefined, DENIED],
+  ]) {
+    test(`at 360 px the card stacks and ${code} fits in four lines`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 360, height: 720 });
+      const ipc = await settings(page);
+      await failBackup(page, ipc, 1, "Mùa gió chướng", code, reasonKey);
+      await dismiss(page);
+      await expect(card(page)).toContainText(reason);
+      // Phông rộng nhất và hẹp nhất trên máy chạy thử; máy không có thì trình duyệt dùng phông dự phòng.
+      for (const font of ["", "DejaVu Sans", "Carlito"]) {
+        const seen = await card(page).evaluate((element, family) => {
+          const root = document.documentElement.style;
+          if (family) root.setProperty("--font-ui", `"${family}", sans-serif`);
+          else root.removeProperty("--font-ui");
+          const summary = element.querySelector(".summary");
+          // Đếm theo tâm chữ: trong một dòng, đáy của chữ 14 px và 12,5 px lệch nhau tới 1 px.
+          const countLines = () => {
+            const range = document.createRange();
+            range.selectNodeContents(summary);
+            const half = parseFloat(getComputedStyle(summary).lineHeight) / 2;
+            const centres = [];
+            for (const { top, bottom, width } of range.getClientRects()) {
+              const centre = (top + bottom) / 2;
+              if (
+                width > 0 &&
+                !centres.some((known) => Math.abs(known - centre) < half)
+              )
+                centres.push(centre);
+            }
+            return centres.length;
+          };
+          // Dời thẻ từng px: số dòng không được đổi theo vị trí thẻ trên trang.
+          const lines = [0, 1, 2, 3, 4, 5].map((offset) => {
+            element.style.marginBlockStart = `${offset}px`;
+            return countLines();
+          });
+          element.style.removeProperty("margin-block-start");
+          const box = summary.getBoundingClientRect();
+          const mark = element
+            .querySelector("[aria-hidden]")
+            .getBoundingClientRect();
+          const retry = element.querySelector("button").getBoundingClientRect();
+          return {
+            lines,
+            width: box.width,
+            besideMark: mark.right <= box.left && mark.bottom > box.top,
+            buttonsBelow: retry.top >= box.bottom,
+            pageWidth: document.documentElement.scrollWidth,
+          };
+        }, font);
+        expect(seen.width, font).toBeGreaterThanOrEqual(200);
+        expect(new Set(seen.lines).size, font).toBe(1);
+        expect(seen.lines[0], font).toBeGreaterThan(1);
+        expect(seen.lines[0], font).toBeLessThanOrEqual(4);
+        expect(seen, font).toMatchObject({
+          besideMark: true,
+          buttonsBelow: true,
+          pageWidth: 360,
+        });
+      }
+    });
+  }
+});
+
+// Phiếu P-E17, dòng 33 và 39 sổ nợ hình.
+test("P-E17 a failed job closes with a secondary button and offers the fix as the primary one", async ({
+  page,
+}) => {
+  const ipc = await settings(page);
+  await ipc.fail("vaultBackupNow", 1, "io.disk_full");
+  await button(row(page, "Mùa gió chướng"), "Sao lưu ngay").click();
+  const card = job(page);
+  await expect(card.getByRole("alert")).toBeVisible();
+  await expect(card.getByRole("button")).toHaveText([
+    "−",
+    "Đóng",
+    "Đổi nơi lưu…",
+  ]);
+  await expect(button(card, "Đóng")).not.toHaveClass(/primary/);
+  await expect(button(card, "Đổi nơi lưu…")).toHaveClass(/primary/);
+  await expect(card.locator("strong")).toHaveCSS("font-size", "12.5px");
+  await expect(card.locator("small")).toHaveCSS("font-size", "12px");
+  await expect(card.getByRole("alert")).toHaveCSS("font-size", "12.5px");
+  await page.setViewportSize({ width: 390, height: 720 });
+  await expectClearOfRail(page, card);
+  await button(card, "Đóng").click();
+  await expect(card).toHaveCount(0);
 });

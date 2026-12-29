@@ -1,4 +1,4 @@
-<!-- Nối tab Timeline với sổ mẫu (phiếu P-B70), xem ở `#/p/timeline`. Tham số: `?timeline=<id>` mở một Timeline khác,
+<!-- Nối tab Timeline với sổ mẫu (phiếu P-B70), xem ở `#/p/timeline-sample`. Tham số: `?timeline=<id>` mở một Timeline khác,
      `?state=` chọn tình huống, `?case=interleaved` xem hai Quyển xen kẽ. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";

@@ -34,7 +34,7 @@ struct Outcome {
     original_reference: i64,
 }
 
-fn import_shared_idea(decision: Option<ImportDecision>) -> Outcome {
+fn import_shared_idea(keep_shared: bool, keep_other: bool) -> Outcome {
     let (root, vault, library, story) = fixture();
     let other = exchange_idea(&vault, story.0, Some("Mốc 3"), "Ý tưởng riêng");
     let other_story = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 3)
@@ -83,10 +83,40 @@ fn import_shared_idea(decision: Option<ImportDecision>) -> Outcome {
     let job = Uuid::new_v4();
     let staged = stage_import_package(&vault, &path, job, &codecs).unwrap();
     let request = ImportRequest {
-        decisions: decision.into_iter().map(|value| (shared, value)).collect(),
+        decisions: [(shared, keep_shared), (other, keep_other)]
+            .into_iter()
+            .filter(|(_, keep)| *keep)
+            .map(|(id, _)| (id, ImportDecision::KeepLocal))
+            .collect(),
         ..ImportRequest::default()
     };
-    vault_import(&vault, staged, &codecs, &request).unwrap();
+    assert_eq!(preview.items.len(), 2);
+    for id in [shared, other] {
+        assert!(
+            preview
+                .items
+                .iter()
+                .any(|item| item.id == id && !item.take_incoming_allowed)
+        );
+    }
+    let report = vault_import(&vault, staged, &codecs, &request)
+        .unwrap()
+        .status
+        .receipt
+        .unwrap();
+    let pending = report["unresolved_items"].as_array().unwrap();
+    assert_eq!(
+        pending.len(),
+        usize::from(!keep_shared) + usize::from(!keep_other)
+    );
+    for (id, keep) in [(shared, keep_shared), (other, keep_other)] {
+        assert_eq!(
+            pending
+                .iter()
+                .any(|row| row["item_key"] == format!("m01_idea:{id}")),
+            !keep
+        );
+    }
     let receipt = |id| {
         vault
             .read(DbFile::Workspace, |db| {
@@ -123,22 +153,38 @@ fn kept_shared_idea() -> Outcome {
 // Nghiệm thu P-M32 ca 7: codec M1 kiểm khác dữ liệu, N1 giữ đúng lựa chọn đã đưa vào.
 #[test]
 fn preserves_shared_idea_when_keep_local_is_explicit() {
-    assert_eq!(
-        import_shared_idea(Some(ImportDecision::KeepLocal)),
-        kept_shared_idea()
-    );
+    assert_eq!(import_shared_idea(true, false), kept_shared_idea());
 }
 
 // Nghiệm thu P-M32 ca 7: hồi quy, xanh trên mã N1 cũ. Chưa chọn thì giữ xung đột.
 #[test]
 fn leaves_the_shared_idea_unresolved_without_a_choice() {
     assert_eq!(
-        import_shared_idea(None),
+        import_shared_idea(false, false),
         Outcome {
             shared_receipt: "conflict.state".into(),
             ..kept_shared_idea()
         }
     );
+}
+
+#[test]
+fn a64_independent_ideas() {
+    for shared in [true, false] {
+        assert_eq!(
+            import_shared_idea(shared, true),
+            Outcome {
+                shared_receipt: if shared {
+                    "keep_local"
+                } else {
+                    "conflict.state"
+                }
+                .into(),
+                other_receipt: "keep_local".into(),
+                ..kept_shared_idea()
+            }
+        );
+    }
 }
 
 fn body_doc(vault: &Vault, idea: Uuid) -> Uuid {
@@ -384,4 +430,68 @@ fn a71_archived_idea() {
     );
     assert_eq!(archive_state(&target, doc), archive_state(&target, idea));
     assert_eq!(body_doc(&target, idea), doc);
+}
+
+fn child_ids(vault: &Vault, idea: Uuid) -> [Uuid; 3] {
+    vault
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT tag_id, use_id, operation_id FROM idea_tag_links
+                 JOIN idea_uses USING(idea_id) WHERE idea_id=?1",
+                [idea.as_bytes()],
+                |row| {
+                    Ok([
+                        Uuid::from_bytes(row.get(0)?),
+                        Uuid::from_bytes(row.get(1)?),
+                        Uuid::from_bytes(row.get(2)?),
+                    ])
+                },
+            )?)
+        })
+        .unwrap()
+}
+
+// Nghiệm thu P-A75 ca 9, phần ý tưởng: ngắt sau lô mô-đun, chạy tiếp cùng mã việc.
+#[test]
+fn a75_resume_keeps_tag_and_use_ids() {
+    use crate::common::breakpoint::{is_breakpoint, with_breakpoints};
+    use std::num::NonZeroUsize;
+
+    let (root, vault, _, story) = fixture();
+    let idea = exchange_idea(&vault, story.0, Some("Lá thư"), "Trong mái chèo");
+    let tag = create_tag(&vault, OpId::new(), story.0, "Lá thư").unwrap();
+    link_tag(&vault, OpId::new(), idea, tag.id, true, 7).unwrap();
+    super::create_use(&vault, idea, story.0);
+    let source = child_ids(&vault, idea);
+    let path = backup(&vault, &root.0, PackageScope::Story(story.0)).unwrap();
+    let job = Uuid::new_v4();
+    let copy = || {
+        let codecs = restore_codecs();
+        let staged = stage_import_package(&vault, &path, job, &codecs)?;
+        let request = ImportRequest {
+            decisions: [(story.0, ImportDecision::Copy)].into(),
+            ..ImportRequest::default()
+        };
+        vault_import(&vault, staged, &codecs, &request).map(|_| ())
+    };
+    let copied = || {
+        vault
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT idea_id FROM ideas WHERE idea_id<>?1",
+                    [idea.as_bytes()],
+                    |row| row.get(0).map(Uuid::from_bytes),
+                )?)
+            })
+            .unwrap()
+    };
+    let point = "import.after_batch_commit";
+    let (stopped, _) = with_breakpoints(&[(point, NonZeroUsize::new(2).unwrap())], copy).unwrap();
+    let error = stopped.unwrap_err();
+    assert!(is_breakpoint(&error, point), "{error:?}");
+    let (target, committed) = (copied(), child_ids(&vault, copied()));
+    assert!(committed.iter().all(|id| !source.contains(id)));
+    copy().unwrap();
+    assert_eq!((copied(), child_ids(&vault, target)), (target, committed));
+    assert_eq!(child_ids(&vault, idea), source);
 }

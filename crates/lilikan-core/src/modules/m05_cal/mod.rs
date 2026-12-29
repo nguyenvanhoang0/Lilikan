@@ -2,7 +2,10 @@
 //!
 //! Chủ của các bảng ghi ở `docs/phat-trien/sqlite/so_chu_so_huu.toml`. Đặc tả: `docs/quy-trinh/chi-duong.md`.
 use crate::common::{UtcMs, error::AppError};
-use crate::common::{error::FieldError, id::StoryId};
+use crate::common::{
+    error::FieldError,
+    id::{ContextId, StoryId},
+};
 use crate::foundation::{
     n1_vault::{
         core_events::{NewCoreEvent, append_core_event},
@@ -17,6 +20,8 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use uuid::Uuid;
 type Result<T> = std::result::Result<T, AppError>;
+/// Loại đối tượng của lịch trong sổ của N1.
+const CALENDAR_KIND: &str = "cal_calendar";
 /// Giá trị của từng bậc trên chuỗi chính và giờ nhập được.
 /// Giới hạn áp dụng cho x. Bậc cha có thể vượt i64 khi các bậc dưới rất ngắn.
 pub type Position = BTreeMap<String, i128>;
@@ -111,7 +116,27 @@ fn template(code: &str) -> Result<Template> {
         .remove(code)
         .ok_or_else(|| invalid("template_code", "unknown_template"))
 }
+/// Phạm vi phải là Truyện, và Truyện đang bật Lịch.
 fn require(t: &Connection, s: Uuid) -> Result<()> {
+    require_feature(t, s, "tl.cal")
+}
+/// Phạm vi phải là Truyện, và Truyện đang bật tính năng `key`.
+fn require_feature(t: &Connection, s: Uuid, key: &str) -> Result<()> {
+    if !any_feature(t, s, &[key])? {
+        return Err(AppError::new("module.off").with_detail(key));
+    }
+    Ok(())
+}
+/// Phạm vi phải là Truyện. Trả Truyện có bật ít nhất một tính năng trong `keys` hay không.
+fn any_feature(t: &Connection, s: Uuid, keys: &[&str]) -> Result<bool> {
+    require_story(t, s)?;
+    let features = read_scope_features(t, ScopeTarget::Story(StoryId(s)))?;
+    Ok(keys
+        .iter()
+        .any(|&key| features.get(key).is_some_and(|f| f.value)))
+}
+/// Chỉ Truyện dùng được Lịch. Phạm vi thiếu trả notfound.object.
+fn require_story(t: &Connection, s: Uuid) -> Result<()> {
     let kind: String = t
         .query_row(
             "SELECT scope_kind FROM scopes WHERE scope_id=?1",
@@ -123,12 +148,6 @@ fn require(t: &Connection, s: Uuid) -> Result<()> {
     if kind != "story" {
         return Err(invalid("scope_id", "scope_not_story"));
     }
-    if !read_scope_features(t, ScopeTarget::Story(StoryId(s)))?
-        .get("tl.cal")
-        .is_some_and(|f| f.value)
-    {
-        return Err(AppError::new("module.off").with_detail("tl.cal"));
-    }
     Ok(())
 }
 fn event(t: &Transaction, s: Uuid, id: Uuid, now: UtcMs) -> Result<()> {
@@ -139,7 +158,7 @@ fn event(t: &Transaction, s: Uuid, id: Uuid, now: UtcMs) -> Result<()> {
             scope_id: Some(s),
             context_id: None,
             object_id: Some(id),
-            object_kind: Some("cal_calendar"),
+            object_kind: Some(CALENDAR_KIND),
             payload: Some(&json!({"calendar_id":id})),
         },
         now,
@@ -186,16 +205,28 @@ pub fn create_calendar(
         |r| r.get(0),
     )?;
     let id = Uuid::new_v4();
-    create_object(t, id, "cal_calendar", Some(s), now)?;
+    create_object(t, id, CALENDAR_KIND, Some(s), now)?;
     t.execute("INSERT INTO cal_calendars(calendar_id,scope_id,name,template_code,world_min_per_unit,anchor,display,created_utc_ms) VALUES(?,?,?,?,?,?,?,?)",params![id.as_bytes(),s.as_bytes(),name,code,data.rate,json!({"t":anchor}).to_string(),data.display.to_string(),now])?;
     insert_parts(t, id, &data)?;
     t.execute(
         "INSERT INTO cal_regions(calendar_id,region_no,region_label,start_mark) VALUES(?,0,'*',?)",
         params![id.as_bytes(), json!(["w", anchor]).to_string()],
     )?;
-    t.execute("INSERT INTO cal_world_lines(context_id,line_id,line_kind) SELECT ?1,?2,'main' WHERE NOT EXISTS(SELECT 1 FROM cal_world_lines WHERE context_id=?1 AND line_kind='main')",params![context,Uuid::new_v4().as_bytes()])?;
+    main_line(t, ContextId::from_bytes(context))?;
     event(t, s, id, now)?;
     Ok(id)
+}
+/// Dòng chính của ngữ cảnh, tạo khi chưa có.
+fn main_line(t: &Transaction, context: ContextId) -> Result<Uuid> {
+    t.execute("INSERT INTO cal_world_lines(context_id,line_id,line_kind) SELECT ?1,?2,'main' WHERE NOT EXISTS(SELECT 1 FROM cal_world_lines WHERE context_id=?1 AND line_kind='main')",params![context.to_bytes(),Uuid::new_v4().as_bytes()])?;
+    Ok(t.query_row(
+        "SELECT line_id FROM cal_world_lines WHERE context_id=? AND line_kind='main'",
+        [context.to_bytes()],
+        |r| uuid(r, 0),
+    )?)
+}
+fn uuid(r: &rusqlite::Row, index: usize) -> rusqlite::Result<Uuid> {
+    r.get(index).map(Uuid::from_bytes)
 }
 /// Đọc lịch Cơ bản, báo notfound.object khi thiếu lịch và module.off khi tắt.
 pub fn load_calendar(t: &Connection, id: Uuid) -> Result<Calendar> {
@@ -250,7 +281,33 @@ pub fn load_calendar(t: &Connection, id: Uuid) -> Result<Calendar> {
 mod conversion;
 pub use conversion::{from_world_min, to_world_min};
 mod edit;
+mod label;
 use edit::validate;
 pub use edit::{edit_basic, rebuild_from_template};
+mod marks;
+pub use marks::{Mark, MarkJson};
+mod scene_times;
+pub use scene_times::{
+    EndReason, SceneEndPreview, SceneTimeInput, SceneTimeReviews, SceneTimeRow, SceneTimeView,
+    preview_scene_end, refresh_scene_time_reviews, scene_times, set_scene_time,
+};
+mod events;
+pub use events::{
+    archive_event, create_event, link_event_scene, restore_event, unlink_event_scene, update_event,
+};
+mod event_time;
+pub use event_time::{EventTime, set_event_time};
+mod event_order;
+pub use event_order::{EventOrder, set_event_order};
+mod event_list;
+pub use event_list::{EventConflict, EventList, ListedEvent, list_events};
+mod reader;
+pub use reader::CalendarReader;
+mod origins;
+pub use origins::{StoryOrigins, set_story_origins};
+mod removal;
+pub use removal::{
+    CalendarRemovalPreview, preview_calendar_removal, remove_calendar, restore_calendar,
+};
 #[cfg(test)]
 mod tests;

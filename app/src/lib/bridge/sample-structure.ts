@@ -1,0 +1,159 @@
+// Gom Chương và nhãn Chương của bộ lệnh mẫu (phiếu P-E11), theo cùng luật với `move_chapters`, `undo_move_chapters`,
+// `confirm_progress` và `undo_progress` của lõi. Hàm ném mã lỗi qua `fail`.
+import type { Chapter } from "../types/gen/Chapter";
+import type { ChapterId } from "../types/gen/ChapterId";
+import type { ChapterKindRow } from "../types/gen/ChapterKindRow";
+import type { LibProgressConfirmReq } from "../types/gen/LibProgressConfirmReq";
+import type { ProgressRow } from "../types/gen/ProgressRow";
+import type { VolumeId } from "../types/gen/VolumeId";
+
+export const SAMPLE_KINDS: readonly ChapterKindRow[] = [
+  {
+    kind_id: "main",
+    name: "Chương",
+    counts_in_order: true,
+    numbering: "main_seq",
+  },
+  {
+    kind_id: "side",
+    name: "Ngoại truyện",
+    counts_in_order: false,
+    numbering: "own_seq",
+  },
+  {
+    kind_id: "note",
+    name: "Ghi chú",
+    counts_in_order: false,
+    numbering: "none",
+  },
+];
+
+export interface SampleMark extends ProgressRow {
+  chapter_id: ChapterId;
+  revoked_utc_ms: number | null;
+}
+
+export interface SampleGather {
+  // Thứ tự kể của cả Truyện trước lượt gom.
+  order: ChapterId[];
+  from: { chapter_id: ChapterId; volume_id: VolumeId | null }[];
+  created: VolumeId | null;
+}
+
+export interface MovedChapter extends Chapter {
+  // Lượt dời gần nhất, để biết Chương đã bị dời tiếp sau lượt gom.
+  moved_by?: string;
+}
+
+export function sampleStamp(chapters: readonly Chapter[]): string {
+  return JSON.stringify(
+    chapters.map((item) => [item.chapter_id, item.volume_id, item.sort_key]),
+  );
+}
+
+// Số Chương theo loại: dãy chính đếm chung, loại có dãy riêng đếm riêng, loại không đánh số thì trống.
+export function sampleNumbers(chapters: readonly Chapter[]): (number | null)[] {
+  const counts = new Map<string, number>();
+  return chapters.map(({ kind_id }) => {
+    const rule = SAMPLE_KINDS.find((kind) => kind.kind_id === kind_id);
+    if (!rule || rule.numbering === "none") return null;
+    const sequence = rule.numbering === "main_seq" ? "main" : `own/${kind_id}`;
+    const number = (counts.get(sequence) ?? 0) + 1;
+    counts.set(sequence, number);
+    return number;
+  });
+}
+
+// Đặt lại các Chương của lượt gom vào chỗ cũ; Chương khác giữ thứ tự đang có.
+export function ungathered<T extends Chapter>(
+  chapters: readonly T[],
+  { order, from }: SampleGather,
+): T[] {
+  const moved = new Set(from.map((item) => item.chapter_id));
+  const result = chapters.filter((item) => !moved.has(item.chapter_id));
+  for (const id of order.filter((item) => moved.has(item)).reverse()) {
+    const chapter = chapters.find((item) => item.chapter_id === id);
+    if (!chapter) continue;
+    const later = order.slice(order.indexOf(id) + 1);
+    const next = result.findIndex((item) => later.includes(item.chapter_id));
+    result.splice(next < 0 ? result.length : next, 0, chapter);
+  }
+  return result;
+}
+
+export function marksOf(
+  marks: readonly SampleMark[],
+  chapterId: ChapterId,
+): ProgressRow[] {
+  return marks
+    .filter(
+      (mark) => mark.chapter_id === chapterId && mark.revoked_utc_ms === null,
+    )
+    .sort((a, b) => a.stage_code.localeCompare(b.stage_code))
+    .map(
+      ({
+        progress_id,
+        stage_code,
+        doc_id,
+        revision_id,
+        confirmed_utc_ms,
+        revision_saved_utc_ms,
+      }) => ({
+        progress_id,
+        stage_code,
+        doc_id,
+        revision_id,
+        confirmed_utc_ms,
+        revision_saved_utc_ms,
+      }),
+    );
+}
+
+export function confirmMark(
+  marks: SampleMark[],
+  req: LibProgressConfirmReq,
+  saved: number | null,
+): void {
+  // Mỗi lượt một mili-giây khác nhau, để nhãn đang hiện là lượt sau cùng.
+  const now = Math.max(
+    Date.now(),
+    ...marks.map((mark) => mark.confirmed_utc_ms + 1),
+  );
+  for (const mark of marks)
+    if (
+      mark.chapter_id === req.chapter_id &&
+      mark.stage_code === req.stage_code &&
+      mark.revoked_utc_ms === null
+    )
+      mark.revoked_utc_ms = now;
+  marks.push({
+    progress_id: req.op_id,
+    chapter_id: req.chapter_id,
+    stage_code: req.stage_code,
+    doc_id: req.doc_id ?? null,
+    revision_id: req.revision_id ?? null,
+    confirmed_utc_ms: now,
+    revoked_utc_ms: null,
+    revision_saved_utc_ms: saved,
+  });
+}
+
+// `null` là không có mốc này, `false` là mốc không còn hiệu lực.
+export function undoMark(
+  marks: SampleMark[],
+  progressId: string,
+): boolean | null {
+  const mark = marks.find((item) => item.progress_id === progressId);
+  if (!mark) return null;
+  if (mark.revoked_utc_ms !== null) return false;
+  const replaced = marks.findLast(
+    (item) =>
+      item !== mark &&
+      item.chapter_id === mark.chapter_id &&
+      item.stage_code === mark.stage_code &&
+      item.revoked_utc_ms === mark.confirmed_utc_ms,
+  );
+  mark.revoked_utc_ms = Date.now();
+  if (replaced) replaced.revoked_utc_ms = null;
+  return true;
+}

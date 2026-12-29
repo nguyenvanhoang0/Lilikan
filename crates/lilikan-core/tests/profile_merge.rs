@@ -205,8 +205,9 @@ impl Case {
     }
     fn fact(&self, p: usize, n: usize, value: &str) -> Uuid {
         self.facts(p, |f| {
-            f.record_from(value, facts::Bound::Chapter(self.ch[n]), 4)
+            f.record_from(OpId::new(), value, facts::Bound::Chapter(self.ch[n]), 4)
                 .unwrap()
+                .fact_id
         })
     }
     fn at(&self, p: usize, n: usize) -> Status {
@@ -349,7 +350,7 @@ fn conflict() {
     assert_eq!(f.at(1, 3), Status::Conflict);
     f.facts(1, |x| {
         assert_eq!(
-            x.record_from(A, facts::Bound::Chapter(f.ch[3]), 8)
+            x.record_from(OpId::new(), A, facts::Bound::Chapter(f.ch[3]), 8)
                 .unwrap_err()
                 .code,
             "input.invalid"
@@ -394,7 +395,9 @@ fn added() {
     let t = f.edge("kính trọng", 1, 3, None);
     let b = f.facts(1, |mut x| {
         x.attribute_code = "other";
-        x.record_from(B, facts::Bound::Chapter(f.ch[8]), 8).unwrap()
+        x.record_from(OpId::new(), B, facts::Bound::Chapter(f.ch[8]), 8)
+            .unwrap()
+            .fact_id
     });
     f.undo_observed(i, a).unwrap();
     f.row(a, 0, None);
@@ -469,7 +472,9 @@ fn identical() {
     let b = f.fact(1, 3, A);
     let x = f.facts(0, |mut t| {
         t.attribute_code = "other";
-        t.record_from(B, facts::Bound::Chapter(f.ch[8]), 4).unwrap()
+        t.record_from(OpId::new(), B, facts::Bound::Chapter(f.ch[8]), 4)
+            .unwrap()
+            .fact_id
     });
     let i = f.go();
     f.row(a, 0, None);
@@ -521,8 +526,9 @@ impl TimelineProvider<Transaction<'_>> for Order {
 impl Case {
     fn scene(&self) -> Uuid {
         self.facts(0, |x| {
-            x.record_from(A, facts::Bound::Scene(self.timeline.1), 4)
+            x.record_from(OpId::new(), A, facts::Bound::Scene(self.timeline.1), 4)
                 .unwrap()
+                .fact_id
         })
     }
     fn counts(&self) -> [i64; 4] {

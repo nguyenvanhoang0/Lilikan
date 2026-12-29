@@ -179,8 +179,9 @@ fn overlap_05() {
     let mut f = Case::new();
     let a = f.scene();
     f.facts(0, |x| {
-        x.record_span(B, Chapter(f.ch[0]), Chapter(f.ch[2]), 4)
+        x.record_span(OpId::new(), B, Chapter(f.ch[0]), Chapter(f.ch[2]), 4)
             .unwrap()
+            .fact_id
     });
     f.timeline.0 = f.ch[1];
     f.notify_scene();
@@ -192,7 +193,9 @@ fn unrelated_06() {
     let f = Case::new();
     f.fact(0, 1, A);
     f.facts(0, |x| {
-        x.record_span(B, Chapter(f.ch[2]), Ongoing, 4).unwrap()
+        x.record_span(OpId::new(), B, Chapter(f.ch[2]), Ongoing, 4)
+            .unwrap()
+            .fact_id
     });
     f.slide(3, None).unwrap();
     f.count_jobs(0)
@@ -311,7 +314,11 @@ fn recurrent_16() {
 fn no_timeline_17() {
     let f = Case::new();
     let ids = f.pair();
-    let scene = f.facts(1, |x| x.record_from(A, Scene(f.timeline.1), 4).unwrap());
+    let scene = f.facts(1, |x| {
+        x.record_from(OpId::new(), A, Scene(f.timeline.1), 4)
+            .unwrap()
+            .fact_id
+    });
     f.archive(3, true);
     f.archive(3, false);
     f.feature("tl.lin", false);
@@ -439,15 +446,17 @@ fn removing_other_span_closes_existing_conflict() {
     let mut f = Case::new();
     let a = f.scene();
     let b = f.facts(0, |x| {
-        x.record_span(B, Chapter(f.ch[0]), Chapter(f.ch[2]), 4)
+        x.record_span(OpId::new(), B, Chapter(f.ch[0]), Chapter(f.ch[2]), 4)
             .unwrap()
+            .fact_id
     });
     f.timeline.0 = f.ch[1];
     f.notify_scene();
     f.job(a, "open", "conflict", 0);
     f.facts(0, |x| {
-        x.record_span(B, Chapter(f.ch[0]), Chapter(f.ch[1]), 6)
+        x.record_span(OpId::new(), B, Chapter(f.ch[0]), Chapter(f.ch[1]), 6)
             .unwrap()
+            .fact_id
     });
     f.remove(0, b);
     f.job(a, "done", "conflict", 0);
@@ -475,7 +484,11 @@ fn mixed_span(f: &Case, chapter: usize) -> Uuid {
     } else {
         (scene, bound)
     };
-    f.facts(0, |x| x.record_span(A, start, end, 4).unwrap())
+    f.facts(0, |x| {
+        x.record_span(OpId::new(), A, start, end, 4)
+            .unwrap()
+            .fact_id
+    })
 }
 
 fn check_mixed_boundary(chapter: usize, enabled: bool) {
@@ -527,8 +540,9 @@ fn mixed_boundary_preserves_dismissal() {
 fn chapter_only_move_still_checks_order() {
     let f = Case::new();
     let id = f.facts(0, |x| {
-        x.record_span(A, Chapter(f.ch[1]), Chapter(f.ch[7]), 4)
+        x.record_span(OpId::new(), A, Chapter(f.ch[1]), Chapter(f.ch[7]), 4)
             .unwrap()
+            .fact_id
     });
     f.slide(1, None).unwrap();
     f.job(id, "open", EMPTY, 0);

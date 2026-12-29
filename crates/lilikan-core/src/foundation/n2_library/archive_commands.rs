@@ -1,10 +1,10 @@
 //! N2 · Phân luồng theo sổ đối tượng. Chỉ lượt đặt ngoài Quyển cần lịch sử vị trí.
 use super::{
-    LifecycleReq, archive_chapter,
+    LifecycleReq, VolumeLifecycleHook, archive_chapter,
     draft_placement::read_placement,
     invalidate_volume_undo_placement, restore_chapter, restore_volume,
     structure::{Change, record_changes},
-    undo_restore_chapter,
+    undo_restore_chapter, undo_restore_volume,
     update::invalid_field,
 };
 use crate::{
@@ -22,7 +22,7 @@ use crate::{
         n3_editor::Editor,
     },
 };
-use rusqlite::{OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use ts_rs::TS;
@@ -67,10 +67,14 @@ fn target(v: &Vault, id: Uuid, op: OpId, kind: &str) -> Result<Object, AppError>
         if mismatch {
             return Err(conflict());
         }
-        read_object(db, id)?
-            .filter(|o| o.lifecycle != "purged_stub" && o.presence == "present")
-            .ok_or_else(|| AppError::new("notfound.object"))
+        existing(db, id)
     })
+}
+/// Đối tượng còn trong kho, kể cả đang ở Lưu trữ. ID lạ hoặc đã xóa vĩnh viễn trả `notfound.object`.
+pub(super) fn existing(db: &Connection, id: Uuid) -> Result<Object, AppError> {
+    read_object(db, id)?
+        .filter(|o| o.lifecycle != "purged_stub" && o.presence == "present")
+        .ok_or_else(|| AppError::new("notfound.object"))
 }
 
 fn request<T>(o: &Object, op_id: OpId, id: T) -> Result<LifecycleReq<T>, AppError> {
@@ -82,11 +86,14 @@ fn request<T>(o: &Object, op_id: OpId, id: T) -> Result<LifecycleReq<T>, AppErro
     })
 }
 /// Lưu trữ Chương hoặc bản thảo độc lập. Từ chối sai loại, sai lượt và khung giữ quyền sửa.
+/// Quyển chỉ nhận khi hoàn tác lượt khôi phục; Lưu trữ Quyển vẫn đi qua `lib_volume_delete`.
+/// `hooks` là cùng danh sách điểm nối Quyển với `lib_volume_delete`.
 pub fn vault_archive(
     v: &Vault,
     editor: &Editor,
     req: VaultArchiveReq,
     now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
 ) -> Result<VaultArchiveRes, AppError> {
     let id = req.object_id;
     let o = target(v, id, req.op_id, "archive")?;
@@ -98,6 +105,13 @@ pub fn vault_archive(
             } else {
                 archive_chapter(v, r, now, &[])?
             }
+        }
+        "volume" => {
+            let undo = req
+                .undo_of_op_id
+                .ok_or_else(|| invalid_field("object_id"))?;
+            let r = request(&o, req.op_id, VolumeId(id))?;
+            undo_restore_volume(v, r, undo, now, hooks, &[])?
         }
         "doc" => editor.with_draft_move(DocId(id), |tx, editing| {
             let op = ArchiveOperation {
@@ -180,8 +194,9 @@ fn recorded(tx: &Transaction<'_>, op: OpId) -> Result<bool, AppError> {
     }
     Ok(receipt)
 }
-fn draft_context(tx: &Transaction<'_>, id: Uuid) -> Result<ContextId, AppError> {
-    tx.query_row(
+/// Ngữ cảnh của bản thảo độc lập. Doc của Chương hay nội dung ý tưởng trả `input.invalid`.
+pub(super) fn draft_context(db: &Connection, id: Uuid) -> Result<ContextId, AppError> {
+    db.query_row(
         "SELECT h.context_id FROM docs d JOIN doc_heads h USING(doc_id)
          JOIN contexts c USING(context_id) JOIN objects o ON o.object_id=d.doc_id AND o.owner_scope_id=c.scope_id
          WHERE d.doc_id=?1 AND d.doc_kind='prose' AND c.context_kind IN ('library','main')
@@ -224,18 +239,39 @@ fn restore_position(
     record_changes(tx, req.op_id, ctx, "move", &[change], now)
 }
 
-// Kiểm trước khi phân loại bản thảo: Doc vừa chuyển thành Chương đã đổi vị trí.
-// Lượt đặt ngoài Quyển cũng ghi move nhưng thuộc chính lượt khôi phục.
-// Với lượt dời độc lập, ưu tiên thứ tự sự kiện. Khi đã dọn sự kiện,
-// hai mốc thời gian bằng nhau không đủ để cho phép hoàn tác.
-fn require_unchanged_restore(tx: &Transaction<'_>, doc: DocId, undo: OpId) -> Result<(), AppError> {
-    let valid: bool = tx.query_row(
+// Lượt chỉ định phải là lượt cuối đã chạm tới gốc. Một lượt Lưu trữ hay khôi phục sau đó,
+// kể cả khi gốc chỉ đi cùng, làm lượt này cũ.
+pub(super) fn require_latest_restore(
+    tx: &Transaction<'_>,
+    object: Uuid,
+    undo: OpId,
+) -> Result<(), AppError> {
+    let latest: bool = tx.query_row(
         "SELECT EXISTS(
           SELECT 1 FROM archive_ops a
           WHERE a.op_id=?1 AND a.root_object_id=?2 AND a.op_kind='restore'
             AND a.done_utc_ms IS NOT NULL
             AND NOT EXISTS(SELECT 1 FROM archive_op_items i JOIN archive_ops b USING(op_id)
-                           WHERE i.object_id=?2 AND b.rowid>a.rowid)
+                           WHERE i.object_id=?2 AND b.rowid>a.rowid))",
+        params![undo.to_bytes(), object.as_bytes()],
+        |r| r.get(0),
+    )?;
+    if !latest {
+        return Err(conflict());
+    }
+    Ok(())
+}
+
+// Kiểm trước khi phân loại bản thảo: Doc vừa chuyển thành Chương đã đổi vị trí.
+// Lượt đặt ngoài Quyển cũng ghi move nhưng thuộc chính lượt khôi phục.
+// Với lượt dời độc lập, ưu tiên thứ tự sự kiện. Khi đã dọn sự kiện,
+// hai mốc thời gian bằng nhau không đủ để cho phép hoàn tác.
+fn require_unchanged_restore(tx: &Transaction<'_>, doc: DocId, undo: OpId) -> Result<(), AppError> {
+    require_latest_restore(tx, doc.0, undo)?;
+    let valid: bool = tx.query_row(
+        "SELECT EXISTS(
+          SELECT 1 FROM archive_ops a
+          WHERE a.op_id=?1
             AND NOT EXISTS(SELECT 1 FROM chapter_docs WHERE doc_id=?2)
             AND NOT EXISTS(
               SELECT 1 FROM structure_op_items i JOIN structure_ops s USING(op_id)

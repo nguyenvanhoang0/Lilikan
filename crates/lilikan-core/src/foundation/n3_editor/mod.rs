@@ -13,11 +13,18 @@ use uuid::Uuid;
 
 pub mod anchor;
 pub(crate) mod body;
+mod check_dismissals;
 mod empty_drafts;
 pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
 mod resume;
+pub(super) use check_dismissals::same_dismissal;
+pub use check_dismissals::{
+    CheckDismissal, CheckDismissalScope, EdCheckDismissalAddReq, EdCheckDismissalAddRes,
+    EdCheckDismissalListReq, EdCheckDismissalListRes, EdCheckDismissalRemoveReq,
+    EdCheckDismissalRemoveRes,
+};
 pub(super) use empty_drafts::is_empty_doc;
 pub(super) use relocation::{has_rescue_buffer, move_doc_rows};
 pub use rename::*;
@@ -436,7 +443,8 @@ impl Editor {
         Ok(result)
     }
 
-    fn registered_anchor_hooks(&self) -> Vec<&dyn anchor::AnchorSaveHook> {
+    /// Các điểm nối đã đăng ký, để adapter truyền cho ca dùng tự ghi Doc của mình qua `body::save`.
+    pub fn registered_anchor_hooks(&self) -> Vec<&dyn anchor::AnchorSaveHook> {
         self.anchor_hooks.iter().map(Box::as_ref).collect()
     }
 
@@ -676,8 +684,8 @@ fn creation_recorded(
 
 /// Đọc ngôn ngữ của chỗ chứa trong giao dịch tạo Doc. Kho cũ thiếu Thư viện
 /// hoặc thiết lập rỗng dùng mặc định danh mục. Giá trị sai kiểu trả `db.integrity`.
-pub(super) fn default_doc_language(
-    tx: &Transaction<'_>,
+pub(crate) fn default_doc_language(
+    tx: &Connection,
     context: ContextId,
     volume: Option<VolumeId>,
 ) -> Result<String, AppError> {

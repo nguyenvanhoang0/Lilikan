@@ -1,3 +1,4 @@
+import { sendPendingProgress } from "./pending-progress";
 // Phiên viết một Doc ở khung chính (phiếu P-B10, 09 "Mở tài liệu và Viết tiếp"): nối vòng tự lưu của P-B05 và
 // ghi điểm Viết tiếp. Đổi Chương, rời trang và đóng cửa sổ đi qua một cổng kết phiên (17 §5.2, bất biến kết phiên):
 //   1. khóa vùng viết, lấy vị trí con trỏ, chốt `session_end` và chờ kết quả; chỉ khi thành công mới rời Doc;
@@ -23,6 +24,7 @@ import type { AppError } from "../types/gen/AppError";
 import type { CfgActivityMarkReq } from "../types/gen/CfgActivityMarkReq";
 import type { DocTarget } from "../types/gen/DocTarget";
 import type { EdDocOpenRes } from "../types/gen/EdDocOpenRes";
+import type { EdResumeGetRes } from "../types/gen/EdResumeGetRes";
 import type { EdResumeSetReq } from "../types/gen/EdResumeSetReq";
 import type { OpId } from "../types/gen/OpId";
 import { PARAMS } from "../types/gen/params";
@@ -105,6 +107,11 @@ function endSession(): Promise<boolean> {
   return activeSession?.end() ?? Promise.resolve(true);
 }
 
+// Có khung đang giữ phiên viết (P-B95: bộ chuyển quyền sửa biết phiên đã khép từ nơi khác hay chưa).
+export function hasActiveSession(): boolean {
+  return activeSession !== null;
+}
+
 // Tác giả chọn Tiếp tục viết ở hộp xác nhận đóng: hủy thao tác đóng, mở lại điều hướng và vùng viết.
 export function cancelWindowClose(): void {
   cancelClose();
@@ -148,7 +155,15 @@ async function closeWindow(): Promise<boolean> {
     cancelClose();
     return false;
   }
-  await Promise.all([sendPendingMeasures(), sendPendingMarks()]);
+  const [sent] = await Promise.all([
+    sendPendingProgress(true),
+    sendPendingMeasures(),
+    sendPendingMarks(),
+  ]);
+  if (!sent) {
+    cancelClose();
+    return false;
+  }
   // Giữ trạng thái đang đóng: cửa sổ sắp bị hủy, trừ khi thao tác đóng đã bị hủy trong lúc chờ (P-B13).
   return generation === closeGeneration;
 }
@@ -158,7 +173,15 @@ async function closeWindow(): Promise<boolean> {
 export async function discardAndClose(): Promise<boolean> {
   const generation = closeGeneration;
   activeSession?.dispose();
-  await Promise.all([sendPendingMeasures(), sendPendingMarks()]);
+  const [sent] = await Promise.all([
+    sendPendingProgress(true),
+    sendPendingMeasures(),
+    sendPendingMarks(),
+  ]);
+  if (!sent) {
+    cancelClose();
+    return false;
+  }
   return generation === closeGeneration;
 }
 
@@ -220,6 +243,11 @@ export class WritingSession {
   // Lưu ngay phần đang sửa mà không đóng phiên (P-B51); lỗi lưu sẽ ném AppError và giữ phiên mở.
   flush(): Promise<string> {
     return this.#autosave.flush("manual");
+  }
+
+  // Lưu lại sau khi vòng lưu đã dừng vì lỗi; lỗi nữa thì ném AppError, chữ vẫn giữ.
+  retry(): Promise<string> {
+    return this.#autosave.retry();
   }
 
   change(content: JsonValue, marks: readonly EditMark[] = []): void {
@@ -400,6 +428,11 @@ export interface StartupResume {
   readonly relocated: boolean;
   // Điểm đã lưu mất hiệu lực và lõi trả đích dự phòng (09: Viết tiếp ở cấp không gian).
   readonly fallback: boolean;
+  // Để nơi mở tới nói vì sao không về đúng chỗ (dải báo, phiếu P-E26).
+  readonly outcome: Pick<
+    EdResumeGetRes,
+    "point_source" | "fallback" | "reason" | "lost_version_id"
+  >;
   readonly measure: ResumeMeasure;
 }
 
@@ -407,8 +440,9 @@ export interface StartupResume {
 // thì báo lượt mở lỗi và trả lỗi để nơi gọi hiện kèm thử lại (17 §5.2, bất biến 5).
 export async function findStartupResume(
   commands: Pick<WritingCommands, "edResumeGet" | "cfgDiagMark">,
+  entry: "automatic" | "manual" = "automatic",
 ): Promise<StartupResume | null> {
-  const measure = new ResumeMeasure(commands, "automatic");
+  const measure = new ResumeMeasure(commands, entry);
   try {
     const res = await commands.edResumeGet({
       workspace_key: WORKSPACE_KEY,
@@ -424,6 +458,12 @@ export async function findStartupResume(
       relocated: res.resume_relocated,
       // Doc lấy từ khung chính khi không gian thiếu điểm là lượt dự phòng của SD-02 (P-B12).
       fallback: res.point_source === "main_pane",
+      outcome: {
+        point_source: res.point_source,
+        fallback: res.fallback,
+        reason: res.reason,
+        lost_version_id: res.lost_version_id,
+      },
       measure,
     };
   } catch (error) {

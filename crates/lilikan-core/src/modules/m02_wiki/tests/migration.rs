@@ -20,6 +20,9 @@ use crate::{
     },
 };
 
+/// Số migration mới nhất của `m02_wiki`; phiếu thêm migration tăng ở đây.
+const LATEST: i64 = 5;
+
 fn wiki_sequence(conn: &Connection) -> i64 {
     conn.query_row(
         "SELECT max(seq) FROM schema_migrations WHERE owner = 'm02_wiki'",
@@ -97,7 +100,7 @@ fn upgrades_0001_without_rewriting_existing_wiki_data() {
     let vault = directory.open();
     vault
         .read(DbFile::Workspace, |conn| {
-            assert_eq!(wiki_sequence(conn), 3);
+            assert_eq!(wiki_sequence(conn), LATEST);
             assert_eq!(attributes(conn), before);
             assert_eq!(before.len(), 1);
             assert_eq!(before[0].0, 0xf4_u128.to_be_bytes());
@@ -174,7 +177,7 @@ fn fresh_schema_matches_upgraded_schema() {
         directory
             .open()
             .read(DbFile::Workspace, |conn| {
-                assert_eq!(wiki_sequence(conn), 3);
+                assert_eq!(wiki_sequence(conn), LATEST);
                 Ok(schema(conn))
             })
             .unwrap()
@@ -213,7 +216,7 @@ fn upgraded_workspace_refuses_m2_0001_opener_without_writing() {
             .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |row| row.get(0))
             .unwrap();
         assert_eq!(busy, 0);
-        assert_eq!(wiki_sequence(&conn), 3);
+        assert_eq!(wiki_sequence(&conn), LATEST);
         assert_eq!(attributes(&conn), legacy_attributes);
         snapshot(&conn)
     };
@@ -292,6 +295,97 @@ fn gender_upgrade() {
     .unwrap();
     drop(c);
     let _v = d.open();
-    assert_eq!(wiki_sequence(&d.workspace()), 3);
+    assert_eq!(wiki_sequence(&d.workspace()), LATEST);
     assert!(d.workspace().prepare("SELECT 1 FROM wiki_attribute_options WHERE option_id=?1 AND scope_id=?2 AND attribute_code='custom' AND name='Đỏ' AND sort=7 AND hidden=1 AND builtin=0 AND builtin_code IS NULL").unwrap().exists(params![id.as_bytes(),STORY.as_bytes()]).unwrap());
+}
+
+#[test]
+fn keeps_existing_adoptions_as_whole_ideas() {
+    // Nghiệm thu P-M94 ca 15: bản ghi nguồn có trước migration giữ nguyên, neo trống.
+    let directory = TestDirectory::new();
+    drop(open_with_workspace_migrations_through(&directory.0, "m02_wiki", 3).unwrap());
+    let conn = directory.workspace();
+    conn.execute_batch(SAMPLE).unwrap();
+    conn.execute(
+        "DELETE FROM vault_capabilities WHERE capability_key = 'n4.route_merge'",
+        [],
+    )
+    .unwrap();
+    let rows = |conn: &Connection, columns: &str| -> Vec<Vec<Value>> {
+        conn.prepare(&format!("SELECT {columns} FROM wiki_adoptions"))
+            .unwrap()
+            .query_map([], |row| {
+                (0..row.as_ref().column_count())
+                    .map(|index| row.get(index))
+                    .collect()
+            })
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+    let mut expected = rows(&conn, "*");
+    assert_eq!((expected.len(), expected[0].len()), (1, 9));
+    drop(conn);
+
+    drop(directory.open());
+    let conn = directory.workspace();
+    assert_eq!(wiki_sequence(&conn), LATEST);
+    expected[0].push(Value::Null);
+    assert_eq!(rows(&conn, "*"), expected);
+    assert_eq!(rows(&conn, "source_anchor_id"), [[Value::Null]]);
+    assert!(
+        !conn
+            .prepare("PRAGMA foreign_key_check")
+            .unwrap()
+            .exists([])
+            .unwrap()
+    );
+}
+
+#[test]
+fn section_bodies_start_empty_and_keep_every_section_row() {
+    // Nghiệm thu P-K07 ca 9.
+    let directory = TestDirectory::new();
+    drop(open_with_workspace_migrations_through(&directory.0, "m02_wiki", 3).unwrap());
+    let conn = directory.workspace();
+    conn.execute_batch(SAMPLE).unwrap();
+    // Bỏ khả năng N4 để kho mẫu nâng cấp được ở chế độ ghi.
+    conn.execute(
+        "DELETE FROM vault_capabilities WHERE capability_key = 'n4.route_merge'",
+        [],
+    )
+    .unwrap();
+    conn.execute(
+        "INSERT INTO wiki_sections
+             (profile_id, section_code, position, collapsed, name, parent_section_code, hidden)
+         VALUES (?1, 'overview', 3, 1, NULL, NULL, 0), (?1, 'u_1', 0, 1, 'Bí mật', 'overview', 1),
+                (?1, 'personality', 4, 0, NULL, NULL, 1)",
+        [HANH.as_bytes()],
+    )
+    .unwrap();
+    let rows = |conn: &Connection| -> Vec<Vec<Value>> {
+        conn.prepare(
+            "SELECT rowid, profile_id, section_code, position, collapsed, name,
+                    parent_section_code, hidden
+             FROM wiki_sections ORDER BY rowid",
+        )
+        .unwrap()
+        .query_map([], |row| (0..8).map(|index| row.get(index)).collect())
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+    };
+    let before = rows(&conn);
+    assert_eq!(before.len(), 3);
+    drop(conn);
+    drop(directory.open());
+    let conn = directory.workspace();
+    assert_eq!(wiki_sequence(&conn), LATEST);
+    assert_eq!(rows(&conn), before);
+    let written: i64 = conn
+        .query_row("SELECT count(body_doc_id) FROM wiki_sections", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    assert_eq!(written, 0);
 }

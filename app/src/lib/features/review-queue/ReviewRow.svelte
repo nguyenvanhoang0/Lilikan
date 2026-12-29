@@ -11,18 +11,34 @@
   } from "./queue";
 
   interface Props {
-    item: ReviewItem;
+    item: Pick<
+      ReviewItem,
+      | "state"
+      | "item_id"
+      | "title"
+      | "subject"
+      | "source_label"
+      | "need"
+      | "source_part"
+      | "action"
+      | "place"
+      | "guide"
+    >;
+    live?: boolean;
+    pending?: boolean;
     // Phần hướng dẫn đang mở.
     current: boolean;
     readOnly: boolean;
     onfollow: () => void;
-    onleave: () => void;
-    onconfirm: () => void;
+    onleave?: () => void;
+    onconfirm?: () => void;
     oncommand: (command: ReviewCommand) => void;
   }
 
   let {
     item,
+    live = false,
+    pending = false,
     current,
     readOnly,
     onfollow,
@@ -35,11 +51,13 @@
     commandsFor(item.state).map((id) => ({
       id,
       label: t(
-        id === "dismiss" && mayBeIntended(item.source_part)
-          ? "review_queue.command.dismiss_intended"
-          : `review_queue.command.${id}`,
+        live && id === "close" && item.state === "open"
+          ? "review_queue.command.done"
+          : !live && id === "dismiss" && mayBeIntended(item.source_part)
+            ? "review_queue.command.dismiss_intended"
+            : `review_queue.command.${id}`,
       ),
-      disabled: readOnly,
+      disabled: readOnly || pending,
     })),
   );
   const stateLabel = $derived(
@@ -52,15 +70,25 @@
 <li class={item.state} class:current data-item-id={item.item_id}>
   <span class="name">
     <b title={item.title}>{item.title}</b>
-    <small>{item.subject}</small>
+    <small title={item.subject}>{item.subject}</small>
   </span>
   <span class="source">{item.source_label}</span>
   <span><span class="pill" data-state-label>{stateLabel}</span></span>
   <span class="actions">
-    <span data-follow><Button label={item.action} onclick={onfollow} /></span>
+    {#if item.action}<span data-follow>
+        <Button label={item.action} disabled={pending} onclick={onfollow} />
+      </span>{/if}
     <MenuButton
       items={commands}
-      label={t("review_queue.command.more", { title: item.title })}
+      label={t("review_queue.command.more", {
+        title:
+          live && item.subject
+            ? t("review_queue.row.named", {
+                title: item.title,
+                name: item.subject,
+              })
+            : item.title,
+      })}
       onselect={(id: string) => oncommand(id as ReviewCommand)}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -68,7 +96,7 @@
       </svg>
     </MenuButton>
   </span>
-  {#if current}
+  {#if current && onleave && onconfirm}
     <div class="guide" data-guide>
       <p class="crumb">{item.place}</p>
       <p>{item.guide}</p>

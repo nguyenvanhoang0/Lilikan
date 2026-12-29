@@ -44,6 +44,16 @@ pub mod v1 {
         pub to_world_min: Option<f64>,
     }
 
+    /// ID sự kiện cần tra giờ trong nhánh, từ 1 đến 500 ID mỗi lô.
+    #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct EventsGetRequest {
+        /// Nhánh chứa các sự kiện.
+        pub context_id: ContextId,
+        /// Danh sách từ 1 đến 500 ID sự kiện.
+        pub event_ids: Vec<Uuid>,
+    }
+
     /// Lịch và giá trị phút thế giới cần quy đổi.
     #[derive(Clone, Debug, PartialEq, Deserialize)]
     #[serde(deny_unknown_fields)]
@@ -98,6 +108,9 @@ pub mod v1 {
         pub end_inferred: bool,
         /// Trống khi liên kết đến lịch đã bỏ; phút thế giới vẫn được giữ.
         pub calendar_id: Option<Uuid>,
+        /// Đúng nếu lịch của cảnh đã bỏ. Sai khi cảnh chưa từng theo lịch nào hoặc chưa có giờ.
+        #[serde(default)]
+        pub calendar_link_hidden: bool,
     }
 
     /// Mức xác nhận của vị trí sự kiện trên dòng thời gian.
@@ -127,6 +140,38 @@ pub mod v1 {
         pub placement: EventPlacement,
         /// ID các cảnh kể lại sự kiện.
         pub told_in: Vec<Uuid>,
+    }
+
+    /// Trạng thái còn đọc được của sự kiện.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    #[serde(rename_all = "lowercase")]
+    pub enum Lifecycle {
+        /// Đang dùng.
+        Active,
+        /// Đang ở Lưu trữ.
+        Archived,
+    }
+
+    /// Giờ đã xác nhận của sự kiện trên dòng chính.
+    #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+    pub struct EventTime {
+        /// ID sự kiện.
+        pub event_id: Uuid,
+        /// Trạng thái của sự kiện, bên đọc tự quyết hiện hay ẩn.
+        pub lifecycle: Lifecycle,
+        /// Giờ đầu theo phút thế giới. Trống khi sự kiện chưa có giờ xác nhận.
+        pub start_world_min: Option<f64>,
+        /// Giờ cuối theo phút thế giới, nếu đã đặt.
+        pub end_world_min: Option<f64>,
+    }
+
+    /// Mỗi danh sách theo thứ tự gặp đầu, không lặp ID.
+    #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+    pub struct EventsGetResult {
+        /// Các sự kiện tìm thấy trong nhánh.
+        pub events: Vec<EventTime>,
+        /// ID không phải sự kiện của nhánh, hoặc đã xóa.
+        pub missing: Vec<Uuid>,
     }
 
     /// Nhãn đã quy đổi; các thành phần số nguyên tùy theo lịch.
@@ -169,8 +214,9 @@ pub mod v1 {
         /// Đọc các dòng thời gian của nhánh.
         fn lines(&self, tx: &Tx, request: LinesRequest) -> Result<Vec<WorldLine>, AppError>;
 
-        /// Nếu thiếu giờ cuối, dùng giờ đầu cảnh kế tiếp trên cùng dòng theo thứ tự kể
-        /// và đặt `end_inferred`. Nếu vẫn thiếu thì giờ cuối là `null`.
+        /// Nếu thiếu giờ cuối, dùng giờ đầu của cảnh liền sau theo thứ tự kể và đặt
+        /// `end_inferred`, chỉ khi cảnh đó đã có giờ đầu, cùng dòng, không sớm hơn và cách không
+        /// quá ngưỡng của Truyện. Không thì giờ cuối là `null`.
         /// Bên cung cấp kiểm lô 1 đến 500 ID trước khi tra. Ngoài cận trả `input.invalid`.
         fn scene_times(
             &self,
@@ -178,14 +224,24 @@ pub mod v1 {
             request: SceneTimesRequest,
         ) -> Result<Vec<SceneTime>, AppError>;
 
-        /// Đọc sự kiện đã đặt trên dòng trong khoảng phút thế giới, kèm các cảnh kể lại.
+        /// Đọc sự kiện đang dùng đã xác nhận trên dòng, có khoảng giờ chạm khoảng hỏi (tính cả
+        /// hai đầu), kèm các cảnh đang dùng kể lại. Dòng lạ trả `notfound.object`, cận đầu lớn
+        /// hơn cận cuối trả `input.invalid`.
         fn events_in_range(
             &self,
             tx: &Tx,
             request: EventsInRangeRequest,
         ) -> Result<Vec<WorldEvent>, AppError>;
 
-        /// Quy đổi phút thế giới sang nhãn của lịch.
+        /// Đọc giờ theo ID, kể cả sự kiện ở Lưu trữ. Bên cung cấp kiểm lô 1 đến 500 ID
+        /// trước khi tra. Ngoài cận trả `input.invalid`.
+        fn events_get(
+            &self,
+            tx: &Tx,
+            request: EventsGetRequest,
+        ) -> Result<EventsGetResult, AppError>;
+
+        /// Quy đổi phút thế giới sang nhãn của lịch. Lịch ở Lưu trữ trả `notfound.archived`.
         fn format(&self, tx: &Tx, request: FormatRequest) -> Result<Label, AppError>;
     }
 }

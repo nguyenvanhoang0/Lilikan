@@ -15,7 +15,8 @@
   interface Props {
     name: ResumeCase;
     labels: ResumeLabels;
-    onarchive: () => void;
+    // Vắng khi chưa mở được trang Lưu trữ: không có nút.
+    onarchive?: () => void;
   }
 
   let { name, labels, onarchive }: Props = $props();
@@ -28,7 +29,7 @@
     <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 11v5M12 8h.01" />
   </svg>
   <span>{t(message.key, message.params)}</span>
-  {#if inArchive(name)}
+  {#if onarchive && inArchive(name)}
     <Button label={t("resume.notice.view_archive")} onclick={onarchive} />
   {/if}
 </div>

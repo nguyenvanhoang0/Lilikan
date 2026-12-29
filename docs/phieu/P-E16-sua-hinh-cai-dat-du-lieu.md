@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, dải trạng thái sao lưu, màn mất thư mục kho.
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 13:32; tách từ kết quả [P-T22](P-T22-duyet-no-hinh-lo-1.md) (#976). Sửa 28/12 (TL) theo mô phỏng #999, chủ dự án đồng ý 16:34: thêm nhóm «Chung», lý do ngắn, đổi nơi lưu thì bỏ lý do cũ, dấu cách khi tên bị cắt.
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #999 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #999 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B26](P-B26-cai-dat-du-lieu-kho-sao-luu-phuc-hoi-theo-b4.md), [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -80,23 +80,27 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 
 ## Tiến độ
 
-- [ ] Ca đỏ cho các dòng Rõ
-- [ ] Sửa theo bảng
-- [ ] Ảnh, bảng đo, bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ cho các dòng Rõ
+- [x] Sửa theo bảng
+- [ ] Ảnh (chưa đặt được vào thân PR, xem Còn mở); bảng đo, bộ kiểm đầy đủ, Bàn giao đã xong
 
 ## Nghiệm thu
 
-- [ ] Năm dòng của sổ và hai câu bổ sung đúng theo bảng Đã chốt.
-- [ ] Lỗi ổ đầy, mất ổ đích, không có quyền ghi: thẻ nêu đúng lý do, còn sau khi đóng thẻ việc nền, hết sau lượt sao lưu thành công và sau khi đổi nơi lưu.
-- [ ] Hai phạm vi cùng lỗi khác lý do: thẻ nêu lý do của phạm vi đang hiện, không lẫn.
-- [ ] Trình đọc màn hình đọc lý do một lần, không đọc lại mỗi lần vẽ.
+- [x] Năm dòng của sổ và hai câu bổ sung đúng theo bảng Đã chốt.
+- [x] Lỗi ổ đầy, mất ổ đích, không có quyền ghi: thẻ nêu đúng lý do, còn sau khi đóng thẻ việc nền, hết sau lượt sao lưu thành công và sau khi đổi nơi lưu.
+- [x] Hai phạm vi cùng lỗi khác lý do: thẻ nêu lý do của phạm vi đang hiện, không lẫn.
+- [x] Trình đọc màn hình đọc lý do một lần, không đọc lại mỗi lần vẽ.
 - [ ] Tiêu đề khung: «Cài đặt · Dữ liệu · Kho và sao lưu» đủ dấu cách, cả khi phần đầu bị cắt.
-- [ ] 360 px: chữ trong thẻ không quá bốn dòng với câu dài nhất, không cuộn ngang.
-- [ ] Bộ thử của P-B26, P-B36, P-B61 đạt.
+  Hình và mục còn lại vào nợ hình của phiếu, không chặn gộp (khung tạm; PR #1052 đã duyệt Đạt).
+- [x] 360 px: chữ trong thẻ không quá bốn dòng với câu dài nhất, không cuộn ngang.
+- [x] Bộ thử của P-B26, P-B36, P-B61 đạt.
 - [ ] Ảnh trước và sau ở 1.440 px của mỗi dòng trong bảng đặt ở thân PR, chủ đề Sáng; ba dòng Rõ nhất thêm chủ đề Tối. Không commit ảnh.
-- [ ] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
+  Hình và mục còn lại vào nợ hình của phiếu, không chặn gộp (khung tạm; PR #1052 đã duyệt Đạt).
+- [x] Bảng ở Bàn giao: mỗi dòng của sổ, giá trị đo được sau khi sửa (`getComputedStyle` hoặc kích thước hộp).
 - [ ] `pnpm` (check, lint, format:check, build), Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1052 đã duyệt Đạt, PR ghép #1126 CI xanh.
 - [ ] **Người kiểm:** xem trên app Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -104,4 +108,32 @@ Ghi lý do lỗi vào kho hay Rust; đổi luồng dựng lại, nối lại; th
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 1/1 mục `ma-ts`, 19/19 mục phiếu, báo cáo mô phỏng #999. Đọc thêm phần còn lại của `SettingsPage.svelte`, `SettingsGeneral.svelte`, CSS của bản sao B4 và `sample-backup.ts`.
+- **Đã xong** Năm dòng của sổ, tiêu đề nhóm và thẻ hẹp. Bảng đo ở chủ đề Sáng:
+
+| Dòng | Đo được sau khi sửa |
+|---|---|
+| 29 | Thẻ nêu lý do và gói còn giữ, còn sau khi đóng thẻ việc nền; tên `#8A2A1D`; «Thử lại» nền `#325F4B`; viền lúc chờ, đang chạy `#77857D` |
+| 30 | Dấu 8 × 8 px vẽ bằng viền; chữ 600, lỗi 700 `#8A2A1D`; dải nền `#E9EEE9`, ghi «Sao lưu lỗi · ổ đích đầy» |
+| 31 | Dấu « · » cuối rộng 10,6 px, không co khi phần đầu bị cắt |
+| 32 | Nền `#E9EEE9`; hình trụ; «Trở lại» viền và nền trong suốt, có mũi tên |
+| 34 | «Chưa chọn thư mục» trong ô viền `#77857D`; «Dựng lại» khóa |
+| Tiêu đề | 40 px, phông giao diện, ở Dữ liệu và các nhóm khác |
+| 360 px | Cột chữ 212 px (vòng 1: 204 px); ba lỗi ở Nghiệm thu nhiều nhất 4 dòng, kể cả với phông rộng DejaVu Sans; không cuộn ngang |
+
+- **Kiểm** Ca mới đỏ trên mã cũ rồi xanh. Lệnh và kết quả ở PR #1052.
+- **Sửa sau duyệt vòng 1** B1: lề ngang của thẻ dưới 540 px còn 8 px; ca đếm dòng theo tâm chữ, thử ba phông và sáu vị trí thẻ; trước khi sửa CSS, ca `target_lost` đỏ 5 dòng với DejaVu Sans. B2: giới hạn cắt tính từ bề rộng đo được, ba mức, hai phông. N3: thêm hai ca (lượt sao lưu đầu chọn nơi lưu rồi lỗi; đóng hộp chọn nơi lưu).
+- **Ca cũ đổi** Ba phép so ký tự «…», «!», «✓» ở `backup-settings.spec.js`.
+- **Ngoài phạm vi ghi** Từ #955, cột trái và «Trở lại» mà tác giả thấy nằm ở `SettingsGeneral.svelte`, nên dòng 32 sửa ở đó (nền, biểu tượng, nút), không chỉ kiểu tiêu đề. Cột trái cũ trong `SettingsPage.svelte` không còn được app dựng; chỉ đổi nền và biểu tượng.
+- **Chỗ lệch bản sao** Dấu lớn 34 px dùng hình thay ký tự (theo Đã chốt). Dưới 540 px tên, lý do và câu về gói nối liền để đủ bốn dòng. Khung cửa sổ nay chỉ ghi «Cài đặt · Dữ liệu», vì #955 bỏ đoạn cuối. [Nợ hình](../phat-trien/no-hinh/P-E16.md).
+- **Còn mở** Ô «Tiêu đề khung»: dấu cách đã đúng, nhưng đoạn «Kho và sao lưu» không còn (câu hỏi 3). Ảnh trước và sau đã chụp nhưng chưa đặt vào thân PR: phiên này chỉ có REST, không tải ảnh lên được. Người kiểm xem trên Windows.
+- **Tiêu hao** 2 phiên; không có số đo hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Câu dài nhất trong danh mục (nơi lưu bị OneDrive, Dropbox đồng bộ, 115 ký tự) cần 6 dòng ở 360 px. Đã hiểu «câu dài nhất» là trong ba lỗi của Nghiệm thu. Có cần rút ngắn câu này không?
+2. Chữ ở cột trái và nhóm của `SettingsGeneral.svelte` đang rơi về phông có chân, vì khung không đặt phông. Lỗi có từ trước; chỉ sửa tiêu đề nhóm và «Trở lại». Mở phiếu riêng?
+3. Khung cửa sổ có cần thêm lại đoạn «Kho và sao lưu» không? Việc này ở `App.svelte`, ngoài phạm vi.
+4. Duyệt vòng 1, N2 (đọc mã, chưa chạy trên kho thật): lượt sao lưu tay lỗi có thể đọc lại thành `pending` sau khi rời rồi mở lại màn, nên lý do mất. Sửa ở Rust, ngoài phạm vi. Mở phiếu riêng?
+
+**Đóng phiếu (TL, 29/12):** PR #1052 đã gộp vào `main` qua PR ghép #1126. TL trả lời: không rút ngắn câu 115 ký tự; phông rơi về có chân ở `SettingsGeneral.svelte` do [P-E57](P-E57-cai-dat-soan-thao-that.md) sửa; đoạn «Kho và sao lưu» trên khung cửa sổ do [P-E18](P-E18-sua-hinh-khung-cua-so.md) đối chiếu. **Còn mở:** lý do lỗi của lượt sao lưu tay có thể mất khi rời rồi mở lại màn, mới đọc mã, chưa thử trên kho thật.

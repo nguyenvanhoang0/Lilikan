@@ -69,6 +69,20 @@ impl PackageCodec for TimelineCodec {
     }
 }
 impl RestoreCodec for TimelineCodec {
+    fn preview_metadata(
+        &self,
+        _: &Connection,
+        row: &Value,
+    ) -> Result<crate::foundation::n1_vault::import::ImportMetadata> {
+        Ok(crate::foundation::n1_vault::import::ImportMetadata {
+            title: row["title"].as_str().map(str::to_owned),
+            ..Default::default()
+        })
+    }
+    fn supports_incoming(&self, kind: &str) -> bool {
+        wire::RECORDS.iter().any(|shape| shape.kind == kind)
+    }
+
     fn anchor_bindings(
         &self,
         record: &Value,
@@ -144,6 +158,14 @@ impl RestoreCodec for TimelineCodec {
         load::batch(tx, rows, Some(context), replace)
     }
     fn verify(&self, db: &Connection, rows: &[Value]) -> Result<()> {
-        verify::verify(db, rows)
+        verify::verify(db, rows, None)
+    }
+    fn verify_import(
+        &self,
+        db: &Connection,
+        rows: &[Value],
+        context: &ImportLoadContext,
+    ) -> Result<()> {
+        verify::verify(db, rows, Some(context))
     }
 }

@@ -7,6 +7,7 @@ use super::*;
 use crate::contracts::ID_BATCH_SIZE;
 use calendar::CalendarProvider;
 use facts::FactsProvider;
+use prop::PropositionProvider;
 use timeline::TimelineProvider;
 use wiki::WikiProvider;
 
@@ -78,6 +79,7 @@ fn wiki_results_match_every_schema_checked_fixture() {
             }
             "resolve" => case.check_result(provider.resolve(&(), case.request())),
             "linked_profiles" => case.check_result(provider.linked_profiles(&(), case.request())),
+            "idea_adoptions" => case.check_result(provider.idea_adoptions(&(), case.request())),
             method => panic!("Unknown Wiki fixture method: {method}"),
         }
     }
@@ -108,6 +110,7 @@ fn calendar_results_match_every_schema_checked_fixture() {
             "lines" => case.check_result(provider.lines(&(), case.request())),
             "scene_times" => case.check_result(provider.scene_times(&(), case.request())),
             "events_in_range" => case.check_result(provider.events_in_range(&(), case.request())),
+            "events_get" => case.check_result(provider.events_get(&(), case.request())),
             "format" => case.check_result(provider.format(&(), case.request())),
             method => panic!("Unknown Calendar fixture method: {method}"),
         }
@@ -126,6 +129,75 @@ fn facts_results_match_every_schema_checked_fixture() {
             "states_query" => case.check_result(provider.states_query(&(), case.request())),
             method => panic!("Unknown Facts fixture method: {method}"),
         }
+    }
+}
+
+#[test]
+fn proposition_results_match_every_schema_checked_fixture() {
+    // Nghiệm thu P-M92: kiểu Mệnh đề giữ nguyên từng ca của bản giả.
+    let fixtures = FixtureProvider::new().unwrap();
+    let provider: &dyn PropositionProvider<()> = &fixtures;
+    for case in &fixtures.propositions.cases {
+        match case.method.as_str() {
+            "propositions_get" => case.check_result(provider.propositions_get(&(), case.request())),
+            "propositions_query" => {
+                case.check_result(provider.propositions_query(&(), case.request()))
+            }
+            "answers_at" => case.check_result(provider.answers_at(&(), case.request())),
+            method => panic!("Unknown Proposition fixture method: {method}"),
+        }
+    }
+}
+
+#[test]
+fn proposition_start_kind_accepts_codes_of_later_versions() {
+    // Nghiệm thu P-M92: P-K03 sẽ thêm before_story, bên đọc cũ không được hỏng.
+    let kind: prop::StartKind = read_fixture_result(r#""before_story""#).unwrap();
+    assert_eq!(kind, prop::StartKind::Other("before_story".into()));
+    assert_eq!(serde_json::to_value(kind).unwrap(), "before_story");
+    let known: prop::StartKind = read_fixture_result(r#""unplaced""#).unwrap();
+    assert_eq!(known, prop::StartKind::Unplaced);
+}
+
+#[test]
+fn proposition_limits_match_the_contract_and_guard_the_fixture() {
+    // Nghiệm thu P-M92: cận lô và cỡ trang theo TOML, sai cận thì không tra mẫu.
+    let contract: toml::Value = toml::from_str(include_str!(
+        "../../../../../docs/phat-trien/hop-dong/doc/prop.v1.toml"
+    ))
+    .unwrap();
+    let (ids, limit) = (ID_BATCH_SIZE, prop::PAGE_LIMIT);
+    let ids = format!("Id[] ({}–{})", ids.start(), ids.end());
+    let limit = format!("int ({}–{})", limit.start(), limit.end());
+    assert_parameter_type(&contract, "propositions_get", "ids", &ids);
+    assert_parameter_type(&contract, "propositions_query", "limit", &limit);
+
+    let fixtures = FixtureProvider::new().unwrap();
+    let context_id = crate::common::id::ContextId(Uuid::nil());
+    for (count, code) in [
+        (0, "input.invalid"),
+        (1, "internal.bug"),
+        (500, "internal.bug"),
+        (501, "input.invalid"),
+    ] {
+        let ids = vec![Uuid::nil(); count as usize];
+        let batch =
+            fixtures.propositions_get(&(), prop::PropositionsGetRequest { context_id, ids });
+        assert_eq!(batch.unwrap_err().code, code, "{count} IDs");
+        let page = fixtures.propositions_query(
+            &(),
+            prop::PropositionsQueryRequest {
+                context_id,
+                text: None,
+                profile_id: None,
+                status: None,
+                from_chapter_id: None,
+                to_chapter_id: None,
+                after: None,
+                limit: count,
+            },
+        );
+        assert_eq!(page.unwrap_err().code, code, "page size {count}");
     }
 }
 
@@ -180,6 +252,7 @@ fn read_limits_match_the_contract_definitions() {
         (&rel, "relation_get", "ids"),
         (&timeline, "scene_get", "ids"),
         (&calendar, "scene_times", "scene_ids"),
+        (&calendar, "events_get", "event_ids"),
     ] {
         assert_parameter_type(contract, method, field, &batch_type);
     }
@@ -226,13 +299,21 @@ fn checks_three_id_batch_boundaries_before_looking_up_fixtures() {
             &(),
             calendar::SceneTimesRequest {
                 context_id,
-                scene_ids: ids,
+                scene_ids: ids.clone(),
+            },
+        );
+        let events = fixtures.events_get(
+            &(),
+            calendar::EventsGetRequest {
+                context_id,
+                event_ids: ids,
             },
         );
         for (field, error) in [
             ("ids", wiki.unwrap_err()),
             ("ids", timeline.unwrap_err()),
             ("scene_ids", calendar.unwrap_err()),
+            ("event_ids", events.unwrap_err()),
         ] {
             assert_eq!(error.code, expected_code, "{field}: {count} IDs");
             if expected_code == "input.invalid" {

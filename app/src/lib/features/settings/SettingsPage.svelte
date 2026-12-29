@@ -27,7 +27,7 @@
     asAppError,
     backupDate,
     backupError,
-    BACKUP_MARK,
+    failedState,
     middlePath,
     unansweredSubmission,
     type BackupErrorAction,
@@ -100,6 +100,14 @@
   let minimized = $state(false);
   let cancelling = $state(false);
   let submitBusy = $state(false);
+  // Lỗi của lượt sao lưu gần nhất theo phạm vi, còn cả khi đã đóng thẻ việc nền (phiếu P-E16). Ghi kèm nơi lưu
+  // để lý do của ổ cũ không hiện cho ổ mới.
+  const failures = new SvelteMap<
+    string,
+    { destination: string; error: AppError }
+  >();
+  // Lượt đầu tiên chọn nơi lưu ngay lúc chạy: nơi lưu chỉ biết sau lần đọc lại thiết lập.
+  let firstFailure: { key: string; error: AppError } | null = null;
   const unanswered = new SvelteMap<string, { intent: Intent; opId: OpId }>();
   let restoreButton = $state<HTMLElement>();
   let jobToggle = $state<HTMLButtonElement>();
@@ -118,6 +126,16 @@
       libraryRow,
   );
   const backupState = $derived(statusRow.listing.state);
+  const failure = $derived.by(() => {
+    if (backupState !== "failed") return undefined;
+    const last = failures.get(scopeKey(statusRow.scope));
+    return last?.destination === destination ? last.error : undefined;
+  });
+  const stateLabel = $derived(
+    backupState === "failed"
+      ? failedState(failure)
+      : t(`settings.backup.state.${backupState}`),
+  );
   const polling = $derived(
     job?.jobId &&
       (job.status.phase === "queued" || job.status.phase === "running")
@@ -169,6 +187,13 @@
       if (id !== refreshId) return;
       if (location !== destination) rows = [];
       destination = location;
+      if (firstFailure) {
+        failures.set(firstFailure.key, {
+          destination: location,
+          error: firstFailure.error,
+        });
+        firstFailure = null;
+      }
       destinationRead = true;
       journal = include.value;
       const storyList = sample.loadStories
@@ -191,7 +216,12 @@
           }),
         })),
       );
-      if (id === refreshId) rows = listings;
+      if (id === refreshId) {
+        rows = listings;
+        // Kho không còn báo lỗi thì đã có lượt sao lưu khác (cuối phiên): bỏ lý do cũ.
+        for (const { scope, listing } of listings)
+          if (listing.state !== "failed") failures.delete(scopeKey(scope));
+      }
     } catch (reason) {
       if (id === refreshId) showSettingsError(reason);
     } finally {
@@ -219,7 +249,11 @@
           value: path,
           op_id: newOpId(),
         });
-        if (value !== destination) rows = [];
+        if (value !== destination) {
+          rows = [];
+          failures.clear();
+        }
+        firstFailure = null;
         destination = value;
         await refresh(value);
       }
@@ -278,8 +312,11 @@
             ({ scope }) => scopeKey(scope) === scopeKey(intent.row.scope),
           )?.listing.state ?? intent.row.listing.state)
         : null;
-    if (intent.kind === "backup" && intent.destination === destination)
+    const priorFailure = failures.get(key);
+    if (intent.kind === "backup" && intent.destination === destination) {
+      failures.delete(key);
       markScope(intent.row.scope, "running");
+    }
     try {
       let result: JobSubmission;
       if (intent.kind === "backup") {
@@ -303,8 +340,11 @@
           intent.kind === "backup" &&
           original &&
           intent.destination === destination
-        )
+        ) {
+          // Đóng hộp chọn nơi lưu không phải một lượt sao lưu: trả lại cả lý do.
+          if (priorFailure) failures.set(key, priorFailure);
           markScope(intent.row.scope, original);
+        }
         job = null;
         return;
       }
@@ -316,6 +356,7 @@
     } catch (reason) {
       const error = asAppError(reason);
       if (intent.kind === "backup" && intent.destination === destination) {
+        failures.set(key, { destination, error });
         markScope(intent.row.scope, "failed");
       }
       if (unansweredSubmission(error)) {
@@ -335,10 +376,16 @@
 
   function finish(current: Job, status: BackupJobStatus) {
     if (current.intent.kind === "backup") {
+      const key = scopeKey(current.intent.row.scope);
       if (status.phase === "failed" && current.intent.destination !== "") {
-        if (current.intent.destination === destination)
+        if (current.intent.destination === destination) {
+          if (status.error)
+            failures.set(key, { destination, error: status.error });
           markScope(current.intent.row.scope, "failed");
+        }
       } else {
+        if (status.phase === "failed" && status.error)
+          firstFailure = { key, error: status.error };
         void refresh();
       }
     } else if (status.phase === "done" && status.receipt?.vault_folder) {
@@ -455,7 +502,7 @@
 
 {#snippet marker(backupState: BackupListing["state"], large = false)}
   <span class="mark" class:large data-state={backupState} aria-hidden="true">
-    {BACKUP_MARK[backupState]}
+    {#if large}<i></i>{/if}
   </span>
 {/snippet}
 
@@ -497,7 +544,9 @@
               }}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 7h18v14H3zM3 3h18v4H3zM9 12h6" />
+                <path
+                  d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3ZM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"
+                />
               </svg>
               <span>
                 <strong>{t("settings.page.data")}</strong><small>
@@ -564,12 +613,19 @@
                     data-state={backupState}
                     data-backup-card
                     role="status"
+                    aria-atomic="false"
                   >
                     {@render marker(backupState, true)}
                     <div class="summary">
                       <strong>
                         {t(`settings.backup.card.${backupState}`)}
                       </strong>
+                      <!-- Thẻ việc nền đã đọc lý do bằng role="alert"; ở đây chỉ hiện, không đọc lần hai. -->
+                      {#if failure}
+                        <span data-backup-reason aria-live="off">
+                          {backupError(failure).message}
+                        </span>
+                      {/if}
                       <span>
                         {statusRow.listing.coverage
                           ? t(`settings.backup.detail.${backupState}`, {
@@ -587,6 +643,7 @@
                         />
                       {:else if backupState === "failed"}
                         <Button
+                          variant="primary"
                           label={t("settings.backup.retry")}
                           disabled={backupDisabled}
                           onclick={() => {
@@ -633,7 +690,11 @@
                         <span role="cell" class="when">
                           {coverageDate(row)}
                         </span>
-                        <span role="cell" class="state">
+                        <span
+                          role="cell"
+                          class="state"
+                          class:failed={row.listing.state === "failed"}
+                        >
                           {@render marker(row.listing.state)}{t(
                             `settings.backup.state.${row.listing.state}`,
                           )}
@@ -752,19 +813,20 @@
               bind:this={jobToggle}
               type="button"
               aria-expanded={!minimized}
+              class:failed={!minimized && backupState === "failed"}
               onclick={() => {
                 minimized = !minimized;
               }}
             >
-              {@render marker(backupState)}{minimized
-                ? jobTitle
-                : t(`settings.backup.state.${backupState}`)}
+              {@render marker(backupState)}{minimized ? jobTitle : stateLabel}
             </button>
           {:else}
-            <span role="status">
-              {@render marker(backupState)}{t(
-                `settings.backup.state.${backupState}`,
-              )}
+            <span
+              role="status"
+              aria-live={failure ? "off" : undefined}
+              class:failed={backupState === "failed"}
+            >
+              {@render marker(backupState)}{stateLabel}
             </span>
           {/if}
         {/if}
@@ -781,17 +843,20 @@
         bind:this={jobToggle}
         type="button"
         aria-expanded={!minimized}
+        class:failed={!minimized && backupState === "failed"}
         onclick={() => {
           minimized = !minimized;
         }}
       >
-        {@render marker(backupState)}{minimized
-          ? jobTitle
-          : t(`settings.backup.state.${backupState}`)}
+        {@render marker(backupState)}{minimized ? jobTitle : stateLabel}
       </button>
     {:else}
-      <span role="status">
-        {@render marker(backupState)}{t(`settings.backup.state.${backupState}`)}
+      <span
+        role="status"
+        aria-live={failure ? "off" : undefined}
+        class:failed={backupState === "failed"}
+      >
+        {@render marker(backupState)}{stateLabel}
       </span>
     {/if}
   </section>
@@ -817,34 +882,31 @@
             )
           : undefined)}
       onminimize={() => void minimize()}
-      ondismiss={!polling && jobError && jobError.action !== "close"
-        ? () => {
-            job = null;
-          }
-        : undefined}
     >
       {#snippet actions()}
-        {#if jobError}
-          <Button
-            label={jobError.label}
-            busy={submitBusy}
-            disabled={jobError.action === "retry" &&
-              job?.intent.kind === "backup" &&
-              backupPaused}
-            onclick={() => jobAction(jobError.action)}
-          />
-        {:else if polling && job?.intent.kind === "backup"}
-          <Button
-            label={t("settings.common.cancel")}
-            busy={cancelling}
-            onclick={() => void cancelJob()}
-          />
-        {:else if !polling}
+        {#if !polling}
           <Button
             label={t("settings.common.close")}
             onclick={() => {
               job = null;
             }}
+          />
+          {#if jobError && jobError.action !== "close"}
+            <Button
+              variant="primary"
+              label={jobError.label}
+              busy={submitBusy}
+              disabled={jobError.action === "retry" &&
+                job?.intent.kind === "backup" &&
+                backupPaused}
+              onclick={() => jobAction(jobError.action)}
+            />
+          {/if}
+        {:else if job?.intent.kind === "backup"}
+          <Button
+            label={t("settings.common.cancel")}
+            busy={cancelling}
+            onclick={() => void cancelJob()}
           />
         {/if}
       {/snippet}
@@ -925,26 +987,23 @@
     padding: var(--space-5) calc(var(--space-3) + var(--space-1) / 2)
       calc(var(--space-3) + var(--space-1) / 2);
     border-inline-end: var(--border-width) solid var(--color-line);
-    background: color-mix(in srgb, var(--color-bg) 95%, var(--color-text));
-  }
-
-  h1,
-  h2 {
-    margin: 0;
-    font-family: var(--font-writing);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.15;
+    background: var(--color-bg-side);
   }
 
   h1 {
-    margin-inline: var(--space-2);
+    margin: 0 var(--space-2);
+    font-family: var(--font-writing);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.15;
     font-size: calc(
       var(--font-size-page-title) - var(--space-2) - var(--space-1) / 2
     );
   }
 
   h2 {
-    font-size: calc(var(--font-size-page-title) - var(--space-3) / 2);
+    margin: 0;
+    font-size: var(--font-size-page-title);
+    line-height: var(--line-height-page-title);
     outline: 0;
   }
 
@@ -1045,8 +1104,10 @@
     overflow-wrap: anywhere;
   }
 
+  /* Hẹp thì nút xuống hàng dưới, chữ không bị ép thành cột. */
   .backup-card {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: calc(var(--space-3) + var(--space-1) / 2);
     margin-block-start: var(--space-2);
@@ -1056,28 +1117,57 @@
     background: var(--color-paper);
   }
 
-  .backup-card[data-state="pending"] {
-    border-color: var(--color-line);
+  .backup-card:is([data-state="pending"], [data-state="running"]) {
+    border-color: var(--color-control-line);
   }
   .backup-card[data-state="failed"] {
     border-color: var(--color-error);
     background: var(--color-error-bg);
   }
+  .backup-card[data-state="failed"] strong {
+    color: var(--color-error-text);
+  }
   .summary {
-    flex: 1;
+    flex: 1 1 calc(3 * var(--space-8) - var(--space-4));
     min-inline-size: 0;
   }
-
-  .mark {
-    flex: none;
-    color: var(--color-accent);
-    font-weight: var(--font-weight-strong);
+  .backup-card .controls {
+    justify-content: flex-start;
   }
 
-  .mark[data-state="failed"] {
-    color: var(--color-error);
+  /* Dấu 8 px vẽ bằng viền, không bằng nền: Tương phản cao bỏ màu nền nhưng giữ viền. Chấm đặc là đã sao lưu,
+     chấm rỗng là chờ (viền điều khiển) hoặc đang chạy (màu nhấn), ô vuông là lỗi. */
+  .mark:not(.large),
+  .mark i {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--space-2);
+    block-size: var(--space-2);
+    border: var(--space-1) solid var(--color-accent);
+    border-radius: var(--radius-pill);
+  }
+  .mark:not(.large)[data-state="pending"] {
+    border-width: var(--selected-ring-width);
+    border-color: var(--color-control-line);
+  }
+  .mark:not(.large)[data-state="running"] {
+    border-width: var(--selected-ring-width);
+  }
+  .mark:not(.large)[data-state="failed"] {
+    border-radius: calc(var(--space-1) / 2);
+    border-color: var(--color-error);
+  }
+  .mark i {
+    border-color: currentColor;
+  }
+  .mark:is([data-state="pending"], [data-state="running"]) i {
+    border-width: var(--selected-ring-width);
+  }
+  .mark[data-state="failed"] i {
+    border-radius: calc(var(--space-1) / 2);
   }
   .mark.large {
+    flex: none;
     display: grid;
     place-items: center;
     inline-size: calc(var(--space-6) + var(--space-1) / 2);
@@ -1140,17 +1230,20 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+    font-weight: var(--font-weight-strong);
+  }
+  .state.failed,
+  .statusbar .failed {
+    color: var(--color-error-text);
+    font-weight: bold;
   }
 
   .job-slot {
     position: fixed;
     z-index: 2;
-    inset-inline-end: calc(var(--space-4) + var(--space-1));
+    inset-inline-end: var(--job-inset-end);
     inset-block-end: calc(var(--space-6) + var(--space-3));
-    inline-size: min(
-      calc(4 * var(--space-8) + var(--space-7) + var(--space-1)),
-      calc(100vw - 2 * var(--space-5))
-    );
+    inline-size: var(--job-width);
   }
 
   .statusbar {
@@ -1162,17 +1255,18 @@
     min-block-size: calc(var(--space-6) - var(--space-1) / 2);
     padding-inline: var(--space-4);
     border-block-start: var(--border-width) solid var(--color-line);
+    background: var(--color-bg-side);
     font-size: var(--font-size-label);
   }
 
   .outside-status {
     position: fixed;
-    inset-inline-end: calc(var(--space-4) + var(--space-1));
+    inset-inline-end: var(--job-inset-end);
     inset-block-end: 0;
+    max-inline-size: var(--job-max-width);
     z-index: 2;
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control) var(--radius-control) 0 0;
-    background: var(--color-paper);
     color: var(--color-text);
     font: var(--font-size-label) / var(--line-height-label) var(--font-ui);
   }
@@ -1241,8 +1335,16 @@
     .controls {
       justify-content: flex-start;
     }
+    /* Lý do và câu về gói nối liền để thẻ không cao thêm. */
     .backup-card {
-      flex-wrap: wrap;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-2);
+    }
+    .backup-card .controls {
+      flex-basis: 100%;
+    }
+    .summary span {
+      display: inline;
     }
   }
 </style>

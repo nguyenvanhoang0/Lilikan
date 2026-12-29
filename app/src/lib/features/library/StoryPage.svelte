@@ -55,7 +55,11 @@
     library: LibraryAdapter;
     storyId: StoryId;
     libraryHref: string;
+    links: { href: string; titleKey: string }[];
     journeyHref: string;
+    timelineHref: string;
+    // `tl.lin` có bật ở Truyện không; đọc lỗi thì không hiện lối vào.
+    timelineEnabled: () => Promise<boolean>;
     volumeHref: (volumeId: VolumeId) => string;
     docHref: (target: DocTarget) => string;
     openDoc: (target: DocTarget) => void;
@@ -77,7 +81,10 @@
     library,
     storyId,
     libraryHref,
+    links,
     journeyHref,
+    timelineHref,
+    timelineEnabled,
     volumeHref,
     docHref,
     openDoc,
@@ -121,8 +128,24 @@
           name: chapterName,
           open: (docId) => openChapter(docId),
           focusHeading: () => outsideHeading?.focus(),
+          heading: outsideTitle,
         },
   );
+
+  let timelineShown = $state(false);
+  $effect(() => {
+    let current = true;
+    timelineShown = false;
+    void timelineEnabled().then(
+      (enabled) => {
+        if (current) timelineShown = enabled;
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  });
 
   let backLink = $state<HTMLAnchorElement>();
   let outsideHeading = $state<HTMLHeadingElement>();
@@ -323,6 +346,12 @@
   {/if}
 {/snippet}
 
+{#snippet outsideTitle()}
+  <h2 id="story-outside" tabindex="-1" bind:this={outsideHeading}>
+    {t("library.story.outside_volume")}
+  </h2>
+{/snippet}
+
 <article class="story">
   <a class="back" href={libraryHref} bind:this={backLink}>
     {t("library.story.back")}
@@ -378,7 +407,13 @@
           <p class="description">{story.story.description}</p>
         {/if}
         <div class="actions">
+          {#each links as link (link.href)}<a href={link.href}>
+              {t(link.titleKey)}
+            </a>{/each}
           <a href={journeyHref}>{t("library.story.journey")}</a>
+          {#if timelineShown}
+            <a href={timelineHref}>{t("library.story.timeline")}</a>
+          {/if}
           <Button
             label={t("library.story.new_chapter")}
             variant="primary"
@@ -400,12 +435,10 @@
     </header>
 
     <section aria-labelledby="story-outside">
-      <h2 id="story-outside" tabindex="-1" bind:this={outsideHeading}>
-        {t("library.story.outside_volume")}
-      </h2>
       {#if chapterList && block}
         {@render chapterList(block)}
       {:else}
+        {@render outsideTitle()}
         <ChapterList
           chapters={groups.get(null) ?? []}
           empty={t("library.story.outside_volume_empty")}

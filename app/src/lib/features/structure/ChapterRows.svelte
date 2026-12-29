@@ -7,7 +7,7 @@
   import ContextMenu from "../../ui/overlay/ContextMenu.svelte";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import type { MenuItem } from "../../ui/overlay/menu";
-  import { chapterLabel, wordsText } from "./labels";
+  import { chapterLabel, wordsText, savedText } from "./labels";
   import type { ChapterNumbers } from "./renumber";
   import StageButton from "./StageButton.svelte";
   import { currentStage, outdatedRevision, type Stage } from "./stages";
@@ -284,11 +284,17 @@
           <small>
             {chapter.note}
             {#if outdated}
-              · {t("structure.row.outdated", {
-                stage: t(`structure.stage.${currentStage(chapter)}`),
-                marked: outdated.revision_no,
-                latest: chapter.revisions.at(-1)?.revision_no ?? 0,
-              })}
+              {@const latest = chapter.revisions.at(-1)}
+              {chapter.note ? "· " : ""}{t(
+                outdated.saved_utc_ms === null || !latest
+                  ? "structure.row.outdated_older"
+                  : "structure.row.outdated",
+                {
+                  stage: t(`structure.stage.${currentStage(chapter)}`),
+                  marked: savedText(outdated),
+                  latest: latest ? savedText(latest) : "",
+                },
+              )}
             {/if}
           </small>
         {/if}
@@ -299,7 +305,7 @@
             {chapter}
             name={nameOf(chapter)}
             {pubEnabled}
-            {readOnly}
+            readOnly={readOnly || chapter.doc_id === null}
             onselect={(stage: Stage) => onstage(chapter, stage)}
           />
         </span>

@@ -1,6 +1,7 @@
 //! Nghiệm thu P-A47 qua lệnh lưu N3 và giao dịch Workspace thật.
 
 use super::*;
+use crate::common::breakpoint::with_breakpoints;
 use crate::foundation::n1_vault::object_registry::create_object;
 use crate::foundation::n3_editor::{
     DocKind, DocTarget, EdDocCreateReq, EdDocOpenReq, EdDocSaveReq, EdDocSaveRes, Editor, SaveKind,
@@ -790,4 +791,350 @@ fn assert_rolled_back(f: &SaveFixture, revision: Uuid) {
         .unwrap();
     assert_eq!(opened.revision_id, f.initial);
     assert_eq!(f.current(), f.binding(1));
+}
+
+const NHIN: &str = "Sáu nhìn bến. Sáu cười.";
+
+#[derive(Debug, PartialEq, Eq)]
+enum Outcome {
+    At(i64),
+    Lost,
+    Ambiguous,
+}
+use Outcome::{Ambiguous, At, Lost};
+
+/// Neo «Sáu» ở đoạn q1 của một Chương đã lưu, mỗi neo thuộc một cảnh riêng.
+struct Repeated {
+    f: SaveFixture,
+    revision: Uuid,
+    ids: Vec<Uuid>,
+}
+
+impl Repeated {
+    fn new(text: &str, starts: &[i64]) -> Self {
+        let ranges: Vec<_> = starts.iter().map(|&at| (at, ("q1", at + 3))).collect();
+        Self::spanning(&[("q1", text)], &ranges)
+    }
+
+    /// Mỗi vùng bắt đầu ở q1 tại số thứ nhất và kết thúc ở biên thứ hai.
+    fn spanning(paragraphs: &[(&str, &str)], ranges: &[(i64, (&str, i64))]) -> Self {
+        let f = SaveFixture::new(("p3", 4));
+        let revision = f.save(f.initial, &with_base(paragraphs));
+        let mut this = Self {
+            f,
+            revision,
+            ids: Vec::new(),
+        };
+        for &(start, end) in ranges {
+            this.add(start, end);
+        }
+        this
+    }
+
+    fn add(&mut self, start: i64, end: (&str, i64)) {
+        let scene = self.f.fixture.scene(self.f.timeline, "Cảnh có chữ lặp");
+        let target = self.f.target;
+        let id = self
+            .f
+            .fixture
+            .vault
+            .write(DbFile::Workspace, |tx| {
+                let range = range(self.revision, ("q1", start), end);
+                let id = anchor::create(tx, target, "scene_prose", "m04_tl", &range, NOW)?;
+                tx.execute(
+                    "INSERT INTO tl_scene_parts
+                        (context_id, scene_id, scene_part_id, part_order, prose_anchor_id, prose_binding_no)
+                     VALUES (?1, ?2, ?3, 1, ?4, 1)",
+                    params![target.context_id.to_bytes(), scene.as_bytes(), Uuid::new_v4().as_bytes(), id.as_bytes()],
+                )?;
+                Ok(id)
+            })
+            .unwrap();
+        self.ids.push(id);
+    }
+
+    fn save(&mut self, text: &str) -> Vec<Outcome> {
+        self.save_paragraphs(&[("q1", text)])
+    }
+
+    fn save_paragraphs(&mut self, paragraphs: &[(&str, &str)]) -> Vec<Outcome> {
+        self.revision = self.f.save(self.revision, &with_base(paragraphs));
+        self.outcomes()
+    }
+
+    fn outcomes(&self) -> Vec<Outcome> {
+        self.f.read(|conn| {
+            self.ids
+                .iter()
+                .map(|id| {
+                    let binding = anchor::read_current(conn, *id)?.unwrap();
+                    if binding.attachment != Attachment::Lost {
+                        return Ok(At(binding.range.start.offset));
+                    }
+                    let code: String = conn.query_row(
+                        "SELECT issue_code FROM tl_anchor_issues WHERE original_anchor_id = ?1",
+                        [id.as_bytes()],
+                        |row| row.get(0),
+                    )?;
+                    Ok(match code.as_str() {
+                        "lost" => Lost,
+                        "ambiguous" => Ambiguous,
+                        other => panic!("unexpected issue code {other}"),
+                    })
+                })
+                .collect()
+        })
+    }
+}
+
+fn with_base<'a>(paragraphs: &[(&'a str, &'a str)]) -> Vec<(&'a str, &'a str)> {
+    [BASE, paragraphs].concat()
+}
+
+/// Lưu một lượt từ `before` sang `after` với các neo «Sáu», trả kết quả của từng neo.
+fn after_edit(before: &str, starts: &[i64], after: &str) -> Vec<Outcome> {
+    Repeated::new(before, starts).save(after)
+}
+
+// Nghiệm thu P-A79 ca 1: gõ thêm đúng chữ trích ở đầu đoạn, hai neo vẫn ở hai chữ cũ.
+#[test]
+fn typing_the_excerpt_first_moves_both_repeated_anchors() {
+    assert_eq!(
+        after_edit(NHIN, &[0, 14], "Sáu ơi, Sáu nhìn bến. Sáu cười."),
+        [At(8), At(22)]
+    );
+}
+
+// Nghiệm thu P-A79 ca 2: chỉ neo đứng sau chỗ gõ mới dời.
+#[test]
+fn typing_between_repeats_moves_only_the_later_anchor() {
+    assert_eq!(
+        after_edit(NHIN, &[0, 14], "Sáu nhìn bến rất lâu. Sáu cười."),
+        [At(0), At(22)]
+    );
+}
+
+// Nghiệm thu P-A79 ca 3, 4 trên chữ có dấu: chép nối cuối giữ chỗ, thêm chữ ở đầu nữa thì hỏi lại.
+#[test]
+fn appended_copy_keeps_place_unless_the_original_also_moved() {
+    let copied = format!("{NHIN}{NHIN}");
+    assert_eq!(after_edit(NHIN, &[0, 14], &copied), [At(0), At(14)]);
+    let moved = format!("Ừ {copied}");
+    assert_eq!(after_edit(NHIN, &[0, 14], &moved), [Ambiguous, Ambiguous]);
+}
+
+// Nghiệm thu P-A79 ca 5: xóa câu đầu, neo đầu không nhận chữ của neo sau.
+#[test]
+fn deleting_the_first_sentence_does_not_steal_the_next_anchor() {
+    assert_eq!(after_edit(NHIN, &[0, 14], "Sáu cười."), [Lost, At(0)]);
+}
+
+// Nghiệm thu P-A79 ca 12: như ca 5, còn thêm một chữ không có neo ở sau.
+#[test]
+fn deleting_the_first_of_three_repeats_loses_only_its_anchor() {
+    assert_eq!(
+        after_edit(
+            "Sáu nhìn bến. Sáu cười. Sáu đi.",
+            &[0, 14],
+            "Sáu cười. Sáu đi."
+        ),
+        [Lost, At(0)]
+    );
+}
+
+// Nghiệm thu P-A79 ca 6: hồi quy, xanh trên mã cũ. Neo qua hai đoạn dò cả chữ trích.
+#[test]
+fn a_range_over_two_paragraphs_uses_the_whole_excerpt() {
+    let mut r = Repeated::spanning(&[("q1", "ABcd"), ("q2", "GHI")], &[(2, ("q2", 1))]);
+    assert_eq!(
+        r.save_paragraphs(&[("q1", "xABcdABcd"), ("q2", "GHI")]),
+        [At(7)]
+    );
+}
+
+// Nghiệm thu P-A79 ca 7: NFC và NFD là hai chữ trích khác nhau, offset theo scalar.
+#[test]
+fn composed_and_decomposed_words_are_not_confused() {
+    let nfd = "Sa\u{301}u";
+    let text = format!("Sáu và {nfd}.");
+    let mut r = Repeated::spanning(&[("q1", &text)], &[(0, ("q1", 3)), (7, ("q1", 11))]);
+    assert_eq!(r.save(&format!("Ừ, {text}")), [At(3), At(10)]);
+    // Chữ NFC gõ thêm không được nhận thay cho chữ NFD đã xóa.
+    assert_eq!(r.save("Ừ, Sáu và Sáu."), [At(3), Lost]);
+}
+
+// Nghiệm thu P-A79 ca 8: các chỗ khớp chồng nhau vẫn được xét đủ.
+#[test]
+fn overlapping_matches_follow_the_shift() {
+    let mut r = Repeated::spanning(&[("q1", "nanana")], &[(0, ("q1", 4))]);
+    assert_eq!(r.save("xnanana"), [At(1)]);
+}
+
+// Nghiệm thu P-A79 ca 9: hồi quy, xanh trên mã cũ. Lượt sau so với bản ngay trước nó.
+#[test]
+fn the_second_save_compares_with_the_working_copy_before_it() {
+    let mut r = Repeated::new(NHIN, &[0]);
+    assert_eq!(r.save("Sáu đứng đó. Sáu cười."), [At(0)]);
+    assert_eq!(r.save("Sáu đứng đó. Sáu nhìn bến."), [At(0)]);
+}
+
+// Nghiệm thu P-A79 ca 9, ca kề: bản đang gắn có chữ giống hơn ở chỗ khác, vẫn theo bản trước lượt lưu.
+#[test]
+fn an_older_binding_does_not_pull_the_anchor_back() {
+    let mut r = Repeated::new(NHIN, &[0]);
+    assert_eq!(r.save("Sáu đứng đó. Sáu cười."), [At(0)]);
+    assert_eq!(r.save("Ừ, Sáu đứng đó. Sáu nhìn bến."), [At(3)]);
+}
+
+// Nghiệm thu P-A79 ca 10: hồi quy, xanh trên mã cũ. Viết lại câu đang có neo thì neo giữ chỗ.
+#[test]
+fn rewriting_the_anchored_sentence_keeps_its_word() {
+    assert_eq!(
+        after_edit(
+            "Sáu nhìn bến. Sáu nhìn trời.",
+            &[0],
+            "Sáu thở dài. Sáu nhìn trời."
+        ),
+        [At(0)]
+    );
+}
+
+// Nghiệm thu P-A79 ca 11: chữ đã xóa không nhận chữ khác dù trong đoạn còn chữ giống.
+#[test]
+fn a_deleted_word_does_not_adopt_another_repeat() {
+    assert_eq!(
+        after_edit(
+            "Gió lên. Sáu nhìn bến. Sáu cười. Rồi Sáu đi.",
+            &[9],
+            "Sáu cười. Rồi Sáu đi."
+        ),
+        [Lost]
+    );
+}
+
+// Nghiệm thu P-A79 ca 13: kết quả không theo thứ tự tạo hay thứ tự ID của neo.
+#[test]
+fn equal_claims_go_to_the_anchor_already_there_in_any_id_order() {
+    for ascending in [true, false] {
+        for creation in [[0, 5], [5, 0]] {
+            let mut r = loop {
+                let r = Repeated::new("Sáu. Sáu.", &creation);
+                if (r.ids[0] < r.ids[1]) == ascending {
+                    break r;
+                }
+            };
+            let mut outcomes = r.save("Sáu.");
+            if creation[0] == 5 {
+                outcomes.reverse();
+            }
+            assert_eq!(outcomes, [At(0), Lost]);
+        }
+    }
+}
+
+// P-A79, Bất biến 7: bằng điểm mà không neo nào vốn ở đó thì hỏi lại cả hai; neo điểm thấp hơn thì mất.
+#[test]
+fn a_tie_with_no_original_owner_asks_for_both() {
+    let before = "(ab Sáu về. (ab Sáu về. (kh Sáu về. Z";
+    assert_eq!(
+        after_edit(before, &[4, 16, 28], "cd ab Sáu về! K"),
+        [Ambiguous, Ambiguous, Lost]
+    );
+}
+
+// P-A79, Bất biến 7: hai neo vốn cùng vùng cùng dời hoặc cùng mất.
+#[test]
+fn anchors_on_the_same_range_share_the_outcome() {
+    assert_eq!(
+        after_edit(NHIN, &[14, 14, 0, 0], "Sáu cười."),
+        [At(0), At(0), Lost, Lost]
+    );
+}
+
+// Nghiệm thu P-A79 ca 14: bản cha không có đoạn thì so với bản đang gắn.
+#[test]
+fn repeated_anchors_fall_back_to_their_bound_revision() {
+    let mut r = Repeated::new(NHIN, &[0, 14]);
+    r.revision = ver_create(
+        &r.f.fixture.vault,
+        VerCreateReq {
+            op_id: OpId::new(),
+            context_id: r.f.target.context_id,
+            doc_id: r.f.target.doc_id,
+            expected_rev: r.revision,
+            source_revision_id: Some(r.f.blank),
+            label: None,
+        },
+        NOW,
+    )
+    .unwrap()
+    .revision_id;
+    assert_eq!(r.save("Sáu ơi, Sáu nhìn bến. Sáu cười."), [At(8), At(22)]);
+}
+
+/// Đoạn có `count` chữ «Sáu», kèm vị trí của từng chữ.
+fn crowded(count: usize, sentence: impl Fn(usize) -> String) -> (String, Vec<i64>) {
+    let mut text = String::new();
+    let mut starts = Vec::new();
+    for index in 0..count {
+        starts.push(text.chars().count() as i64);
+        text.push_str(&sentence(index));
+    }
+    (text, starts)
+}
+
+// Nghiệm thu P-A79 ca 15: bản trước lượt lưu đọc một lần, đoạn so một lần cho mọi neo.
+#[test]
+fn many_anchors_share_one_source_read_and_one_comparison() {
+    let (text, starts) = crowded(50, |index| format!("Sáu {index:03}. "));
+    let mut r = Repeated::new(&text, &starts);
+    let edited = format!("Sáu ơi, {text}");
+    let (outcomes, visits) = with_breakpoints(&[], || r.save(&edited)).unwrap();
+    let expected: Vec<_> = starts.iter().map(|start| At(start + 8)).collect();
+    assert_eq!(outcomes, expected);
+    assert_eq!(visits["n3.anchor.read_source"], 1);
+    // Đoạn q1 của 50 neo và đoạn p3 của neo dựng sẵn.
+    assert_eq!(visits["n3.anchor.compare_paragraph"], 2);
+}
+
+// Nghiệm thu P-A79 ca 15, số đo: chạy tay ở bản phát hành với --ignored --nocapture.
+#[test]
+#[ignore = "500 anchors, timing only"]
+fn moves_500_repeated_anchors() {
+    type Sentence = fn(usize) -> String;
+    let chapter = "Gió lùa qua mái chèo. ".repeat(45);
+    let kinds: [(&str, Sentence); 2] = [
+        ("varied", |index| format!("Sáu {index:03}. ")),
+        ("identical", |_| "Sáu cười. ".into()),
+    ];
+    for (name, sentence) in kinds {
+        let (text, starts) = crowded(500, sentence);
+        let mut rest: Vec<(String, &str)> = (0..15).map(|i| (format!("r{i}"), &*chapter)).collect();
+        rest.insert(0, ("q1".into(), &text));
+        for count in [0, starts.len()] {
+            let paragraphs: Vec<_> = rest.iter().map(|(id, text)| (&**id, *text)).collect();
+            let ranges: Vec<_> = starts[..count]
+                .iter()
+                .map(|&at| (at, ("q1", at + 3)))
+                .collect();
+            let mut r = Repeated::spanning(&paragraphs, &ranges);
+            let mut text = text.clone();
+            for round in 1..=3 {
+                text.insert_str(0, "Ừ, ");
+                let mut edited = paragraphs.clone();
+                edited[0].1 = &text;
+                let request = r.f.request(r.revision, &with_base(&edited));
+                let clock = std::time::Instant::now();
+                r.revision = r.f.send(request).unwrap().revision_id;
+                let saved = clock.elapsed();
+                eprintln!("{name}, {count} anchors, save {round}: {saved:?}");
+                assert!(
+                    r.outcomes()
+                        .iter()
+                        .zip(&starts)
+                        .all(|(now, start)| *now == At(start + 3 * round))
+                );
+            }
+        }
+    }
 }

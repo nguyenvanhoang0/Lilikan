@@ -343,8 +343,8 @@ test("P-D06 provides tagged private and shared ideas with three used ideas", () 
   );
 });
 
-test("P-D06 provides six wiki profiles with shared ownership, aliases and a merge", () => {
-  assert.equal(workspace.wiki_profiles?.length, 6);
+test("P-D06 provides ten wiki profiles with shared ownership, aliases and a merge", () => {
+  assert.equal(workspace.wiki_profiles?.length, 10);
   assert.equal(
     workspace.wiki_profiles.filter(
       ({ profile_id }) =>

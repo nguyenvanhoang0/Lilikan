@@ -64,7 +64,7 @@ Chương có 3 chỗ «Ông Sáu», 1 chỗ «ông Sáu». Ctrl+H, gõ «ông s�
 | 16 | Thanh đang mở, Telex đang ghép chữ ở vùng viết | Số đếm giữ nguyên tới lúc chốt |
 | 17 | Bản văn «ông Sáu» với U+00A0 ở giữa, tìm bằng dấu cách thường | 0 khớp |
 | 18 | Gõ một chữ rồi Thay tất cả ngay, Ctrl+Z một lần | Chỉ lượt thay được trả lại, chữ vừa gõ còn |
-| 19 | Vừa Backspace ở vùng viết, rồi Thay «Ông Sáu» bằng «ông Bảy»; rồi Thay một chỗ bằng ô trống | Dấu thao tác `typing`, rồi `delete` |
+| 19 | Vừa Backspace ở vùng viết, rồi Thay «Ông Sáu» bằng «ông Bảy»; rồi Thay một chỗ bằng ô trống | Dấu thao tác `paste` (P-E58), rồi `delete` |
 | 20 | Chọn «Sáu» trong một đoạn rồi Ctrl+F; chọn vắt hai đoạn rồi Ctrl+F; Esc | Ô tìm có «Sáu»; ô tìm trống; con trỏ ở đầu chỗ khớp đang xem |
 
 ## Phạm vi sửa
@@ -78,7 +78,7 @@ Chương có 3 chỗ «Ông Sáu», 1 chỗ «ông Sáu». Ctrl+H, gõ «ông s�
 - **Phím:** Ctrl+F mở tìm, Ctrl+H mở kèm hàng thay; Enter và Shift+Enter đi tới, lùi, quay vòng ở hai đầu; Esc khi focus ở trong thanh thì đóng và đặt con trỏ ở đầu chỗ khớp đang xem; focus ở vùng viết thì Esc không đóng thanh, không dời con trỏ; menu «⋯» hay hộp hỏi đang mở thì Esc đóng lớp đó trước (chốt 22/12 18:40). Có vùng chọn trên một đoạn thì điền sẵn vào ô tìm.
 - **«Phân biệt hoa thường»** (Alt+C) là mục bật tắt trong menu «⋯» «Tùy chọn tìm», tắt sẵn, như bản sao. «Chỉ khớp cả từ» của bản sao không làm ở phiếu này: bỏ mục đó, ghi ở «Chỗ lệch bản sao».
 - «Thay tất cả…» luôn hỏi: số chỗ và số chỗ khác hoa thường. Một chỗ là khác hoa thường khi **grapheme đầu** của khoảng khớp khác hoa thường với grapheme đầu của ô tìm: ô «ông sáu» gặp «Ông Sáu» thì tính, gặp «ông Sáu» thì không. Mục đích là báo chỗ mất chữ hoa đầu câu, đầu tên.
-- Mỗi lượt thay đi qua đường sửa thường của trình soạn để tự lưu và đếm tiếng nhận đúng. Dấu thao tác không theo phím bấm trước đó: chữ thay khác rỗng là `typing`, rỗng là `delete`; không thêm loại mới. Lệnh thay tự kiểm trình soạn còn sửa được, vì gọi bằng mã vẫn đổi được Doc chỉ đọc. Không thêm thư viện.
+- Mỗi lượt thay đi qua đường sửa thường của trình soạn để tự lưu và đếm tiếng nhận đúng. Dấu thao tác không theo phím bấm trước đó: chữ thay khác rỗng là `paste` ([P-E58](P-E58-thay-hang-loat-khong-tinh-chu-go.md), chủ dự án chốt 29/12), rỗng là `delete`; không thêm loại mới. Lệnh thay tự kiểm trình soạn còn sửa được, vì gọi bằng mã vẫn đổi được Doc chỉ đọc. Không thêm thư viện.
 
 ## Miền hỗ trợ
 

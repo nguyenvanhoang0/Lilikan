@@ -49,7 +49,7 @@ const marked = (page) =>
   });
 
 async function open(page, query = "") {
-  await page.goto(`/#/p/timeline${query ? `?${query}` : ""}`);
+  await page.goto(`/#/p/timeline-sample${query ? `?${query}` : ""}`);
   await expect(main(page)).toBeVisible();
 }
 
@@ -472,14 +472,8 @@ test.describe("canvas details", () => {
 });
 
 test.describe("standalone timelines", () => {
-  test("the library list opens that timeline without chapter parts", async ({
-    page,
-  }) => {
-    await page.goto("/#/p/timelines-sample");
-    await page
-      .locator("[data-timeline]")
-      .filter({ hasText: "Lịch sử vùng sông nước" })
-      .click();
+  test("a standalone timeline has no chapter parts", async ({ page }) => {
+    await open(page, "timeline=sample-tl-song-nuoc");
     await expect(
       page.getByRole("heading", { name: "Lịch sử vùng sông nước", level: 1 }),
     ).toBeVisible();

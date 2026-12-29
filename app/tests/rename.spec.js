@@ -233,11 +233,11 @@ for (const [place, url] of [
     await link.hover();
     await expect.poll(() => opacity(button)).toBe("1");
     expect(await box(row)).toEqual(before);
-    // Bút nằm ở cuối dòng; trang Quyển còn nút ⋯ sau bút (P-E02).
+    // Bút nằm ở cuối dòng; trang Quyển còn nút nhãn (P-E11) rồi nút ⋯ (P-E02) sau bút.
     const right = await box(button);
-    const more = row.locator("[data-more]");
+    const stage = row.locator("[data-stage]");
     const end =
-      place === "Volume" ? (await box(more)).x : before.x + before.width;
+      place === "Volume" ? (await box(stage)).x : before.x + before.width;
     const gap = end - (right.x + right.width);
     expect(gap).toBeGreaterThanOrEqual(place === "Volume" ? 0 : -1);
     expect(gap).toBeLessThanOrEqual(place === "Volume" ? 16 : 1);

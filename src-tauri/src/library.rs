@@ -5,14 +5,17 @@ use lilikan_core::{
     foundation::{
         n2_library::{
             self, LibChapterCreateReq, LibChapterCreateRes, LibChapterListReq, LibChapterListRes,
-            LibChapterMoveReq, LibChapterMoveRes, LibChapterUpdateReq, LibChapterUpdateRes,
-            LibDocPlaceGetReq, LibDocPlaceGetRes, LibDraftListReq, LibDraftListRes,
-            LibDraftMoveReq, LibDraftMoveRes, LibDraftToChapterReq, LibDraftToChapterRes,
-            LibShelfListReq, LibShelfListRes, LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq,
-            LibStoryGetRes, LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq,
-            LibVolumeCreateRes, LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeUpdateReq,
-            LibVolumeUpdateRes, VaultArchiveListReq, VaultArchiveListRes, VaultArchiveReq,
-            VaultArchiveRes, VaultRestoreReq, VaultRestoreRes,
+            LibChapterMoveReq, LibChapterMoveRes, LibChapterStagesGetReq, LibChapterStagesGetRes,
+            LibChapterUpdateReq, LibChapterUpdateRes, LibChaptersMoveReq, LibChaptersMoveRes,
+            LibChaptersMoveUndoReq, LibChaptersMoveUndoRes, LibDocPlaceGetReq, LibDocPlaceGetRes,
+            LibDraftListReq, LibDraftListRes, LibDraftMoveReq, LibDraftMoveRes,
+            LibDraftToChapterReq, LibDraftToChapterRes, LibShelfListReq, LibShelfListRes,
+            LibStoryCreateReq, LibStoryCreateRes, LibStoryGetReq, LibStoryGetRes,
+            LibStoryUpdateReq, LibStoryUpdateRes, LibVolumeCreateReq, LibVolumeCreateRes,
+            LibVolumeDeleteReq, LibVolumeDeleteRes, LibVolumeDeleteUndoReq, LibVolumeDeleteUndoRes,
+            LibVolumeUpdateReq, LibVolumeUpdateRes, NarrativeChangeHook, VaultArchiveListReq,
+            VaultArchiveListRes, VaultArchivePreviewReq, VaultArchivePreviewRes, VaultArchiveReq,
+            VaultArchiveRes, VaultRestoreReq, VaultRestoreRes, VolumeLifecycleHook,
         },
         n3_editor::DocTarget,
     },
@@ -25,6 +28,9 @@ use crate::{
     state::{AppState, utc_now_ms},
     vault::fill_wiki_defaults,
 };
+
+/// Phần giữ cảnh dự kiến và ý tưởng trong Quyển. Mọi lệnh xóa, lưu trữ, hoàn tác và xem trước Quyển dùng chung.
+const VOLUME_HOOKS: &[&dyn VolumeLifecycleHook] = &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle];
 
 #[tauri::command]
 pub(crate) fn lib_shelf_list(
@@ -62,6 +68,9 @@ pub(crate) fn lib_volume_create(
     n2_library::lib_volume_create(&state.session()?.vault, req, utc_now_ms()?)
 }
 
+/// Mô-đun nghe thứ tự kể đổi. Như `lib_chapter_move`, chưa có mô-đun nào nối.
+const NARRATIVE_HOOKS: &[&dyn NarrativeChangeHook] = &[];
+
 #[tauri::command]
 pub(crate) fn lib_volume_delete(
     state: State<'_, AppState>,
@@ -71,8 +80,16 @@ pub(crate) fn lib_volume_delete(
         &state.session()?.vault,
         req,
         utc_now_ms()?,
-        &[&TimelineVolumeLifecycle, &IdeaVolumeLifecycle],
+        VOLUME_HOOKS,
     )
+}
+
+#[tauri::command]
+pub(crate) fn lib_volume_delete_undo(
+    state: State<'_, AppState>,
+    req: LibVolumeDeleteUndoReq,
+) -> Result<LibVolumeDeleteUndoRes, AppError> {
+    n2_library::lib_volume_delete_undo(&state.session()?.vault, req, utc_now_ms()?, VOLUME_HOOKS)
 }
 
 #[tauri::command]
@@ -97,6 +114,36 @@ pub(crate) fn lib_chapter_move(
     req: LibChapterMoveReq,
 ) -> Result<LibChapterMoveRes, AppError> {
     n2_library::lib_chapter_move(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn lib_chapters_move(
+    state: State<'_, AppState>,
+    req: LibChaptersMoveReq,
+) -> Result<LibChaptersMoveRes, AppError> {
+    n2_library::lib_chapters_move(&state.session()?.vault, req, utc_now_ms()?, NARRATIVE_HOOKS)
+}
+
+#[tauri::command]
+pub(crate) fn lib_chapters_move_undo(
+    state: State<'_, AppState>,
+    req: LibChaptersMoveUndoReq,
+) -> Result<LibChaptersMoveUndoRes, AppError> {
+    n2_library::lib_chapters_move_undo(
+        &state.session()?.vault,
+        req,
+        utc_now_ms()?,
+        NARRATIVE_HOOKS,
+        VOLUME_HOOKS,
+    )
+}
+
+#[tauri::command]
+pub(crate) fn lib_chapter_stages_get(
+    state: State<'_, AppState>,
+    req: LibChapterStagesGetReq,
+) -> Result<LibChapterStagesGetRes, AppError> {
+    n2_library::story_chapter_stages(&state.session()?.vault, req)
 }
 
 #[tauri::command]
@@ -407,7 +454,7 @@ mod tests {
 use lilikan_core::{
     foundation::n2_library::{
         LibProgressConfirmReq, LibProgressConfirmRes, LibProgressGetReq, LibProgressGetRes,
-        LibProgressRevokeReq, LibProgressRevokeRes,
+        LibProgressRevokeReq, LibProgressRevokeRes, LibProgressUndoReq, LibProgressUndoRes,
     },
     modules::m09_pub,
 };
@@ -442,11 +489,26 @@ pub(crate) fn lib_progress_revoke(
 }
 
 #[tauri::command]
+pub(crate) fn lib_progress_undo(
+    state: State<'_, AppState>,
+    req: LibProgressUndoReq,
+) -> Result<LibProgressUndoRes, AppError> {
+    m09_pub::lib_progress_undo(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
 pub(crate) fn vault_archive_list(
     state: State<'_, AppState>,
     req: VaultArchiveListReq,
 ) -> Result<VaultArchiveListRes, AppError> {
     n2_library::vault_archive_list(&state.session()?.vault, req, REVIEW_NAMES)
+}
+#[tauri::command]
+pub(crate) fn vault_archive_preview(
+    state: State<'_, AppState>,
+    req: VaultArchivePreviewReq,
+) -> Result<VaultArchivePreviewRes, AppError> {
+    n2_library::vault_archive_preview(&state.session()?.vault, req, VOLUME_HOOKS)
 }
 #[tauri::command]
 pub(crate) fn vault_archive(
@@ -460,7 +522,15 @@ pub(crate) fn vault_archive(
         .as_ref()
         .map(|grant| grant.target)
         .filter(|target| target.doc_id.0 == req.object_id);
-    let archive = || n2_library::vault_archive(&session.vault, &session.editor, req, utc_now_ms()?);
+    let archive = || {
+        n2_library::vault_archive(
+            &session.vault,
+            &session.editor,
+            req,
+            utc_now_ms()?,
+            VOLUME_HOOKS,
+        )
+    };
     match held {
         Some(target) => with_released_rights(&session, target, archive),
         None => archive(),

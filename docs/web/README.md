@@ -26,10 +26,11 @@ Không thêm thư viện hoạt họa, thư viện CSS, phông hay mã từ máy
 
 ## 3. Hai kho
 
-- **Mã web** ở kho riêng `nguyenvanhoang0/Lilikan-web`. PR của phiếu viết mã mở ở đó.
+- **Mã web** ở kho riêng [`nguyenvanhoang0/lilikan-`](https://github.com/nguyenvanhoang0/lilikan-) (chủ dự án tạo 29/12; đổi tên kho thì địa chỉ cũ vẫn tự chuyển). PR của phiếu viết mã mở ở đó.
 - **Phiếu, bản mẫu, nội dung nháp** ở kho `nguyenvanhoang0/Lilikan`, thư mục `docs/phieu/` và `docs/web/`. PR của phiếu mẫu, nội dung, ảnh mở ở đây và chỉ chạm `docs/web/`.
 - Tiêu đề PR ở cả hai kho bắt đầu bằng mã phiếu, ví dụ `P-W01 · Khung web`. Nhận phiếu bằng PR nháp ngay từ đầu. Kiểm chưa ai nhận ở **cả hai** kho.
-- Người làm không sửa tệp phiếu khi PR ở kho web; Bàn giao ghi ở thân PR. TL chép kết quả và đổi trạng thái phiếu.
+- Cách nhận phiếu và prompt: [nhan-phieu.md](nhan-phieu.md). Màu, phông, truyện mẫu, điều được nói về app: [tai-nguyen](tai-nguyen/README.md).
+- Người làm không sửa tệp phiếu; Bàn giao ghi ở thân PR. TL chép kết quả và đổi trạng thái phiếu.
 
 ## 4. Quy tắc nội dung
 
@@ -41,9 +42,9 @@ Không thêm thư viện hoạt họa, thư viện CSS, phông hay mã từ máy
 
 ## 5. Nhận diện
 
-- Dấu «Lili gáy sách»: tệp ở `src-tauri/icons/logo-*.svg`, quy tắc ở [A29](../thiet-ke/van-ban/A29-Logo-Lilikan.md) mục 1.
+- Dấu «Lili gáy sách»: trên web dùng `docs/web/logo-sang.svg`, `docs/web/logo-toi.svg` từ trên 24 px, và `logo-sang-nho.svg`, `logo-toi-nho.svg` ở đúng 16 px (không có ô nền; tệp ở `src-tauri/icons/` có ô nền xanh, chỉ cho biểu tượng app), quy tắc ở [A29](../thiet-ke/van-ban/A29-Logo-Lilikan.md) mục 1.
 - Trên web dùng dấu trên **nền kem**, gáy `#233D32`, hai chấm `#A4572F`, kèm chữ «Lilikan». Ô nền xanh chỉ dành cho biểu tượng app. Không dùng bản một màu, không dùng nền xanh chuyển màu.
-- Trên chủ đề Tối: gáy `#F3EFE3`, chấm `#E0AE8A`.
+- Trên chủ đề Tối: gáy `#F3EFE3`, chấm `#E0AE8A`. Không đặt chữ màu ấm (`--color-warm`) trên nền đang chọn (`--color-selected`): chỉ được khoảng 4:1.
 - Phông: Source Serif 4 cho tiêu đề và đoạn truyện, Be Vietnam Pro cho phần còn lại; tệp phông đặt trong kho web, chỉ lấy bộ chữ cần.
 - Tên và logo: chủ dự án đã tra ngày 28/12, không thấy trùng; dấu gần nhất khác ngành. Tra chính thức theo nhóm phần mềm khi đăng ký nhãn hiệu.
 
@@ -59,7 +60,7 @@ Không thêm thư viện hoạt họa, thư viện CSS, phông hay mã từ máy
 | Mức | Trang chủ | Trang khác |
 |---|---|---|
 | JavaScript tải về, đã nén | ≤ 50 KB | ≤ 15 KB |
-| Tổng tải lần đầu, đã nén | ≤ 600 KB | ≤ 300 KB |
+| Tổng tải khi chưa cuộn, đã nén | ≤ 600 KB | ≤ 300 KB |
 | Bề rộng dùng tốt | 360 tới 1.920 px | như nhau |
 | Tương phản chữ | 4,5:1 ở cả năm chủ đề | như nhau |
 | Lighthouse (di động) | ≥ 95 cả bốn mục | ≥ 95 cả bốn mục |
@@ -82,4 +83,6 @@ Mọi chức năng dùng được bằng bàn phím; đích bấm ít nhất 44 
 | Web 1c · hoàn thiện | P-W12 | Rà điện thoại, trợ năng, tốc độ, chia sẻ |
 | | P-W13 | Đưa lên mạng |
 
-**Chủ dự án làm:** tạo kho `Lilikan-web` (trước P-W01); chọn một mẫu trang chủ (trước P-W07); cho địa chỉ liên hệ (trước P-W11); tài khoản Cloudflare và tên miền (trước P-W13).
+**Đợt 2** (chủ dự án 29/12 10:13): tám mẫu trang chủ theo thể loại truyện, P-W14 đến P-W21. Phiếu, tài nguyên, quy tắc và nơi nộp đều ở kho [`lilikan-`, thư mục `thiet-ke/`](https://github.com/nguyenvanhoang0/lilikan-/tree/main/thiet-ke), không ở kho này.
+
+**Chủ dự án làm:** cho tài khoản làm web quyền ghi ở kho `lilikan-` (trước P-W01); chọn một mẫu trang chủ ở đợt 1 hoặc đợt 2 (trước P-W07); cho địa chỉ liên hệ (trước P-W11); tài khoản Cloudflare và tên miền (trước P-W13).

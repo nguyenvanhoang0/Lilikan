@@ -284,10 +284,7 @@ pub fn vault_import_with_cancel(
             }
         }
         for (name, records) in batches.by_ref() {
-            let codec = codecs
-                .get(name)
-                .ok_or_else(|| conflict(format!("Restore codec missing: {name}")))?;
-            count = import.module(tx, codec, name, records, now)?;
+            count = import.module(tx, codecs, name, records, now)?;
             if let Some(count) = NonZeroU32::new(count) {
                 check_references(tx)?;
                 return Ok(JobBatch::More(count));
@@ -738,6 +735,11 @@ impl<'a> ImportRun<'a> {
                 Some(ImportDecision::KeepLocal) => "keep_local",
                 None | Some(ImportDecision::Copy) => UNRESOLVED,
             }
+        } else if comparison.state == Match::New
+            && let Some(local) = records::same_content_row(tx, &record)?
+        {
+            target = Some(local);
+            "reuse"
         } else if comparison.state == Match::New {
             assets::publish_for(self.vault, tx, &record, assets)?;
             if kind == "doc_revision" {

@@ -10,8 +10,10 @@
     today: string;
     readOnly: boolean;
     highlighted: boolean;
-    onrestore: () => void;
-    onpurge: () => void;
+    // Không có thì hàng chỉ để xem (loại lạ, phiếu P-E20).
+    onrestore?: () => void;
+    // Không có thì không vẽ nút: lõi chưa có lệnh xóa vĩnh viễn (phiếu P-E20).
+    onpurge?: () => void;
   }
 
   let { row, today, readOnly, highlighted, onrestore, onpurge }: Props =
@@ -39,7 +41,7 @@
   <span class="text" data-place>{placeText(row)}</span>
   <span class="text day">{dayText(row.day, today)}</span>
   <span class="actions">
-    {#if row.carrier}
+    {#if row.carrier && onrestore}
       <button
         type="button"
         data-restore
@@ -53,27 +55,31 @@
         {t("archive.row.restore_volume", { number: row.carrier.number })}
       </button>
     {:else}
-      <button
-        type="button"
-        class="purge"
-        disabled={readOnly}
-        aria-label={t("archive.row.purge_name", { name })}
-        onclick={onpurge}
-      >
-        {t("archive.row.purge")}
-      </button>
-      <button
-        type="button"
-        data-restore
-        disabled={readOnly}
-        aria-label={t("archive.row.restore_name", { name })}
-        onclick={onrestore}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" />
-        </svg>
-        {t("archive.row.restore")}
-      </button>
+      {#if onpurge}
+        <button
+          type="button"
+          class="purge"
+          disabled={readOnly}
+          aria-label={t("archive.row.purge_name", { name })}
+          onclick={onpurge}
+        >
+          {t("archive.row.purge")}
+        </button>
+      {/if}
+      {#if onrestore}
+        <button
+          type="button"
+          data-restore
+          disabled={readOnly}
+          aria-label={t("archive.row.restore_name", { name })}
+          onclick={onrestore}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" />
+          </svg>
+          {t("archive.row.restore")}
+        </button>
+      {/if}
     {/if}
   </span>
 </li>

@@ -16,7 +16,7 @@
     timelines: readonly TimelineItem[];
     stories: readonly StoryChoice[];
     situation: ViewState;
-    // Trả false khi chưa có màn Timeline để mở: danh sách tô dòng đó thay cho việc mở.
+    // Trả false khi nơi dùng không mở màn khác: danh sách tô dòng đó thay cho việc mở.
     onopentimeline: (timelineId: string) => boolean;
     oncreate: (
       name: string,

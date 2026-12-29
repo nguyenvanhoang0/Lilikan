@@ -3,22 +3,34 @@
   import { t } from "../../i18n/translate";
   import { chapterLabel, keptText } from "./labels";
   import type { MovePlan, NumberChange } from "./renumber";
+  import { isPublished } from "./stages";
   import type { ChapterKind } from "./structure";
 
   interface Props {
     plan: MovePlan;
     kinds: readonly ChapterKind[];
-    marksRead: boolean;
+    progressRead: boolean;
+    readerMarksRead: boolean;
     // Nơi đến, đã qua t(). Thứ tự kể không có dòng này: mọi Chương đổi số hiện ngay dưới «Đổi».
     destination?: string;
   }
 
-  let { plan, kinds, marksRead, destination }: Props = $props();
+  let { plan, kinds, progressRead, readerMarksRead, destination }: Props =
+    $props();
 
   let expanded = $state(false);
 
+  const changes = $derived([...plan.moved, ...plan.shifted]);
+  // Màn chưa đọc mốc «độc giả biết» thì chỉ nói «Giữ» khi thật có Chương đã đăng đổi số.
+  const showKept = $derived(
+    progressRead &&
+      (readerMarksRead ||
+        changes.some(
+          (item) => item.from !== item.to && isPublished(item.chapter),
+        )),
+  );
   const review = $derived(
-    [...plan.moved, ...plan.shifted]
+    changes
       .filter(({ from, to }) => from !== to)
       .reduce((sum, { chapter }) => sum + chapter.reader_marks, 0),
   );
@@ -74,18 +86,14 @@
       </ul>
     {/if}
   {/if}
-  {#if marksRead}
+  {#if showKept}
     <p class="muted">
-      {keptText(
-        kinds,
-        [...plan.moved, ...plan.shifted],
-        destination ? "keep" : "keep_order",
-      )}
+      {keptText(kinds, changes, destination ? "keep" : "keep_order")}
     </p>
   {/if}
-  {#if marksRead || !destination}
+  {#if readerMarksRead || !destination}
     <p class="muted">
-      {#if marksRead}
+      {#if readerMarksRead}
         {review > 0
           ? t("structure.preview.review", { count: review })
           : t("structure.preview.review_none")}
