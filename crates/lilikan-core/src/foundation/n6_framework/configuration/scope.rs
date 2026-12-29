@@ -84,7 +84,16 @@ impl ScopePath {
     }
 }
 
+/// Phạm vi còn dùng. Lưu trữ trả `notfound.archived`; không có, đã xóa vĩnh viễn trả `notfound.object`.
 pub(super) fn scope_path(conn: &Connection, target: ScopeTarget) -> Result<ScopePath, AppError> {
+    resolve_scope_path(conn, target, false)
+}
+
+fn resolve_scope_path(
+    conn: &Connection,
+    target: ScopeTarget,
+    allow_archived: bool,
+) -> Result<ScopePath, AppError> {
     let id = target.id();
     let object = conn
         .query_row(
@@ -104,6 +113,7 @@ pub(super) fn scope_path(conn: &Connection, target: ScopeTarget) -> Result<Scope
     }
     match lifecycle.as_str() {
         "active" => {}
+        "archived" if allow_archived => {}
         "archived" => return Err(AppError::new("notfound.archived")),
         _ => return Err(AppError::new("notfound.object")),
     }
@@ -258,9 +268,29 @@ pub(crate) fn read_scope_setting(
     target: Option<ScopeTarget>,
     key: &str,
 ) -> Result<Value, AppError> {
+    read_setting(conn, target, key, false)
+}
+
+/// Như [`read_scope_setting`] nhưng đọc cả phạm vi ở Lưu trữ, theo đúng lớp đã đặt trước đó.
+/// Dành cho đường lưu nội dung: Doc của Chương vẫn dùng được khi Quyển chứa nó ở Lưu trữ.
+/// Phạm vi không có hoặc đã xóa vĩnh viễn vẫn trả `notfound.object`.
+pub(in crate::foundation) fn read_scope_setting_including_archived(
+    conn: &Connection,
+    target: Option<ScopeTarget>,
+    key: &str,
+) -> Result<Value, AppError> {
+    read_setting(conn, target, key, true)
+}
+
+fn read_setting(
+    conn: &Connection,
+    target: Option<ScopeTarget>,
+    key: &str,
+    allow_archived: bool,
+) -> Result<Value, AppError> {
     let catalog = catalog()?;
     let value = if let Some(target) = target {
-        let path = scope_path(conn, target)?;
+        let path = resolve_scope_path(conn, target, allow_archived)?;
         selections_at(conn, catalog, &path, target, None)?
             .settings
             .remove(key)

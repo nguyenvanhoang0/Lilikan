@@ -13,7 +13,7 @@ use crate::common::{
 use super::{Revision, find_visible_revision};
 use crate::foundation::{
     n1_vault::core_events::{NewCoreEvent, append_core_event},
-    n6_framework::configuration::{ScopeTarget, read_scope_setting},
+    n6_framework::configuration::{ScopeTarget, read_scope_setting_including_archived},
 };
 
 pub(super) struct Head {
@@ -128,6 +128,7 @@ pub(super) fn read_source(
 }
 
 /// Đọc chế độ tự động hiệu lực theo vị trí Doc trong giao dịch đang ghi.
+/// Quyển ở Lưu trữ vẫn đọc được, vì Doc của Chương trong đó còn nhận chữ.
 /// Giá trị đã lưu sai kiểu trả `db.integrity`.
 pub(super) fn read_main_auto(tx: &Transaction<'_>, head: &Head) -> Result<bool, AppError> {
     let (scope, is_library, volume, has_library) = tx.query_row(
@@ -147,7 +148,7 @@ pub(super) fn read_main_auto(tx: &Transaction<'_>, head: &Head) -> Result<bool, 
         None if is_library => ScopeTarget::Library(LibraryId(scope)),
         None => ScopeTarget::Story(StoryId(scope)),
     });
-    read_scope_setting(tx, target, "ver.main_auto")?
+    read_scope_setting_including_archived(tx, target, "ver.main_auto")?
         .as_bool()
         .ok_or_else(|| AppError::new("db.integrity").with_detail("Invalid ver.main_auto setting"))
 }
