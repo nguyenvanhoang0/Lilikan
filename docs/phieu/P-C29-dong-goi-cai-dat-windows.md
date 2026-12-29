@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phát hành.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1145](https://github.com/nguyenvanhoang0/Lilikan/pull/1145) 29/12. Chủ dự án chốt 29/12 16:04: bản thử chưa ký số, chưa tự cập nhật. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 1, 2. TL sửa theo mô phỏng [#1187](https://github.com/nguyenvanhoang0/Lilikan/pull/1187) 29/12.
 
-- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1187 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1187 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-E67](P-E67-phien-ban-o-tro-giup.md)
 
 ## Mục lục đọc
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/tauri.conf.json` | dòng 1–18 | 1–18 | 41 |
+| 1 | `src-tauri/tauri.conf.json` | dòng 1–18 | 1–18 | 43 |
 | 2 | `src-tauri/src/main.rs` | dòng 286–331 | 286–331 | 139 |
 | 3 | `src-tauri/src/vault.rs` | dòng 195–255 | 195–255 | 288 |
 | 4 | `docs/hien-hanh/Lilikan-12-Cong-nghe-va-lo-trinh-nen-tang.md` | dòng 17–41 | 17–41 | 695 |
@@ -61,15 +61,15 @@ Người thử tải một tệp cài, cài trên Windows chưa có WebView2 và
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (bỏ qua theo lam-tu-dong.md mục 4)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Workflow dựng hai số phiên bản, đặt dữ liệu mẫu, chạy im lặng: cài đè, gỡ rồi cài bản mới, gỡ rồi cài lại, cài bản cũ đè bản mới; tổng kiểm vùng dữ liệu không đổi.
-- [ ] Ca tĩnh trên mẫu (không có `DeleteAppData`, không có `RmDir /r` chạm thư mục dữ liệu) đỏ với mẫu gốc của Tauri. Chế độ im lặng không hiện ô xóa, nên bộ gỡ mặc định vẫn qua ca 2, 3 của workflow; ca tĩnh mới là ca bắt lỗi.
+- [x] Ca tĩnh trên mẫu (không có `DeleteAppData`, không có `RmDir /r` chạm thư mục dữ liệu) đỏ với mẫu gốc của Tauri. Chế độ im lặng không hiện ô xóa, nên bộ gỡ mặc định vẫn qua ca 2, 3 của workflow; ca tĩnh mới là ca bắt lỗi.
 - [ ] **Người kiểm:** ca 1, 4, 6 và phần giao diện của ca 2, 3 trên hai máy thật, một máy chưa có WebView2. Một lượt đối chứng: bản dựng bằng mẫu gốc, tick ô, thấy `vaults/` mất.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -79,4 +79,19 @@ Trang tải; thu thập số liệu.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 4/4, và hai báo cáo mô phỏng. Đọc thêm: `installer.nsi`, `utils.nsh`, `mod.rs` của Tauri 2.11.5 để làm mẫu riêng.
+- **Đã xong:**
+  - `src-tauri/windows/`: mẫu NSIS và chữ tiếng Việt chép từ đúng thẻ, chỗ khác mẫu gốc ghi «Lilikan:». Bỏ ô và hai lệnh xóa dữ liệu. Không còn đoạn tắt app; phép kiểm đứng ở `.onInit`, `un.onInit` và trước bước WebView2.
+  - Số phiên bản ở `[workspace.package]`, ba crate kế thừa. Commit qua `LILIKAN_BUILD_COMMIT` (P-E67 đọc bằng `env!`).
+  - Workflow `bo-cai.yml` và `verify-installer.ps1`.
+  - [Tài liệu cài](../phat-trien/Lilikan-Cai-dat-Windows-2026-12-29.md).
+- **Kiểm:**
+  - `src-tauri/tests/installer.rs`: 6 ca; ba ca của mẫu đỏ với mẫu gốc.
+  - Chạy thử bằng Wine với tệp `.exe` giả: mẫu gốc tắt app ở cả năm lượt im lặng khi app mở; mẫu này giữ app, dữ liệu và tệp đã cài. Đã đi giao diện cài đè, lên bản mới, gỡ, Thử lại, Hủy.
+  - Trên Windows: kết quả workflow ở bình luận PR.
+  - Ca Người kiểm còn chờ đủ; Wine không thay được máy thật, và chưa thử trình cài WebView2 ngoại tuyến.
+- **Khác mẫu gốc ngoài yêu cầu:** khóa WebView2 ghi `0.0.0.0` tính là chưa cài, vì máy đã gỡ runtime sẽ cài xong mà không mở được app.
+- **Còn mở:** dòng 17 của tài liệu 12 vẫn ghi `downloadBootstrapper` (ngoài Phạm vi sửa). P-E67.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:** gọi `uninstall.exe /S` khi app đang mở thì không đổi gì, nhưng mã thoát là 0: NSIS chép bộ gỡ ra chỗ tạm rồi tiến trình đầu thoát ngay. Mã 2 chỉ đọc được khi thêm `_?=<thư mục cài>`. Đã ghi vào tài liệu cài và kiểm cả hai cách. Có chấp nhận không?
