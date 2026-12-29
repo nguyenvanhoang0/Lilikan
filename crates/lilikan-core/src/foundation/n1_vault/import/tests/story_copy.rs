@@ -551,6 +551,42 @@ fn non_copy() {
     }
 }
 
+// Nghiệm thu P-C33 dòng 2 (P-A58 ca 12): gói không ghi đè tên Truyện ở máy. Chọn Lấy thì
+// Truyện phải còn ở mục chờ, để báo cáo không coi tên của gói là đã nhận.
+#[test]
+fn renamed_story_keeps_local_title() {
+    for take in [false, true] {
+        let s = seed(false, false);
+        let v = s.f.vault();
+        v.write(DbFile::Workspace, |tx| {
+            tx.execute("UPDATE stories SET title='Local'", [])?;
+            Ok(())
+        })
+        .unwrap();
+        let codecs = RestoreCodecRegistry::default();
+        let staged = stage_import_package(v, &s.path, Uuid::new_v4(), &codecs).unwrap();
+        let (choice, pending) = if take {
+            let key = format!("story:{}", json!({"story_id":s.story}));
+            (ImportDecision::TakeIncoming, vec![json!(key)])
+        } else {
+            (ImportDecision::KeepLocal, vec![])
+        };
+        let req = ImportRequest {
+            decisions: [(s.story, choice)].into(),
+            ..Default::default()
+        };
+        let result = vault_import(v, staged, &codecs, &req).unwrap();
+        assert_eq!(
+            one(v, "SELECT title FROM stories"),
+            Cell::Text("Local".into())
+        );
+        let report = result.status.receipt.unwrap();
+        let items = report["unresolved_items"].as_array().unwrap();
+        let keys: Vec<_> = items.iter().map(|i| i["item_key"].clone()).collect();
+        assert_eq!(keys, pending);
+    }
+}
+
 // Nghiệm thu P-A58 ca 13. Lấy khóa từ chính lược đồ đã di trú.
 #[test]
 fn rules_cover_uuid_keys() {
