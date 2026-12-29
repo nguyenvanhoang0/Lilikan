@@ -40,7 +40,7 @@ const STYLES = [
 ] as const;
 
 // Thứ tự theo Hợp đồng của phiếu.
-const SYMBOLS = [
+export const SYMBOLS = [
   ["✦", "studio.format.symbol_star"],
   ["…", "studio.format.symbol_ellipsis"],
   ["→", "studio.format.symbol_arrow"],

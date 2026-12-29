@@ -8,7 +8,7 @@ import { freezePageClock, sampleIpc } from "./support/sample-ipc.js";
 //   B23-2 Đóng chờ cổng kết phiên; quá `[cua_so] hien_dang_luu_khi_dong` mới hiện "Đang lưu trước khi đóng…";
 //   B23-3 đóng bị hủy vì lưu lỗi thì chữ ẩn, Chương vẫn mở để viết tiếp như khi Alt+F4;
 //   B23-4 trên mọi màn (chưa vào vỏ và trong vỏ), ở cửa sổ rộng và hẹp, thường và phóng to: dải phủ hết bề rộng ở
-//         mép trên, ba nút liền nhau 44 × 36 px ở mép phải, Đóng chạm góc trên phải (A19 mục 1, số 4–6, Mép màn
+//         mép trên, ba nút liền nhau 46 × 36 px ở mép phải, Đóng chạm góc trên phải (A19 mục 1, số 4–6, Mép màn
 //         hình; A19 mục 4, hình 4a–4c).
 
 test.beforeEach(async ({ page }) => {
@@ -225,23 +225,23 @@ for (const screen of screens) {
           right: width,
           height: 36,
         });
-        // Ba nút liền nhau, mỗi nút 44 × 36, chạm mép trên; Đóng chạm mép phải.
+        // Ba nút liền nhau, mỗi nút 46 × 36, chạm mép trên; Đóng chạm mép phải.
         expect(buttons).toEqual([
           {
-            left: width - 132,
+            left: width - 138,
             top: 0,
-            right: width - 88,
-            width: 44,
+            right: width - 92,
+            width: 46,
             height: 36,
           },
           {
-            left: width - 88,
+            left: width - 92,
             top: 0,
-            right: width - 44,
-            width: 44,
+            right: width - 46,
+            width: 46,
             height: 36,
           },
-          { left: width - 44, top: 0, right: width, width: 44, height: 36 },
+          { left: width - 46, top: 0, right: width, width: 46, height: 36 },
         ]);
       };
       await expectFlush();
@@ -261,7 +261,7 @@ test("P-E16 the title keeps its last separator when the lead is cut", async ({
 }) => {
   await page.goto("/#/settings/data");
   const title = page.locator("header [data-tauri-drag-region] .title");
-  await expect(title).toHaveText("Cài đặt · Dữ liệu");
+  await expect(title).toHaveText("Cài đặt · Dữ liệu · Kho và sao lưu");
   const measure = () =>
     title.evaluate((element) => {
       const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);

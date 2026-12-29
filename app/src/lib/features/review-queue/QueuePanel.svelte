@@ -1,6 +1,6 @@
 <!-- Khung A26 dùng chung cho kho đang mở và bản mẫu. -->
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
   import {
@@ -72,6 +72,15 @@
   }: Props = $props();
   const unread = $derived(situation === "busy" || situation === "locked");
   const filtered = $derived(!isDefaultFilter(view));
+
+  // Đọc lỗi thì bộ lọc đang giữ tiêu điểm biến mất: đưa tiêu điểm tới nút Thử lại (phiếu P-E56, ca 8).
+  $effect.pre(() => {
+    if (!failed || !root?.contains(root.ownerDocument.activeElement)) return;
+    void tick().then(() => {
+      if (root && root.ownerDocument.activeElement === root.ownerDocument.body)
+        root.querySelector<HTMLElement>('[role="alert"] button')?.focus();
+    });
+  });
 </script>
 
 <div class="queue" bind:this={root}>

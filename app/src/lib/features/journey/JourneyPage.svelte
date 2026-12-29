@@ -1,7 +1,7 @@
 <!-- Tab Hành trình viết (phiếu P-B72; A26 mục 2): Phiên, Cột mốc, Tiến độ, Sản lượng. Màn chỉ nhận dữ liệu và hàm xử lý
      qua props. -->
 <script lang="ts">
-  import { untrack, type Snippet } from "svelte";
+  import { tick, untrack, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ToastRequest } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
@@ -78,6 +78,7 @@
   const PERIODS: readonly JourneyPeriodKey[] = ["current", "previous"];
 
   let root: HTMLDivElement;
+  let heading = $state<HTMLHeadingElement>();
   let tab = $state<JourneyTab>("sessions");
   let filter = $state(untrack(() => initialFilter));
 
@@ -120,10 +121,25 @@
     }),
   );
 
-  function resetFilter() {
+  export function focusHeading(): void {
+    heading?.focus();
+  }
+
+  async function retry() {
+    onretry();
+    await tick();
+    // Nút vừa bấm biến mất cùng dải báo.
+    const page = heading?.ownerDocument;
+    if (page && page.activeElement === page.body) focusHeading();
+  }
+
+  async function resetFilter() {
     if (filter.period !== DEFAULT_FILTER.period)
       live?.change(DEFAULT_FILTER.period);
     filter = DEFAULT_FILTER;
+    // Nút vừa bấm biến mất khi danh sách hiện lại.
+    await tick();
+    focusHeading();
   }
 
   // Esc ở gốc trang quay lại vùng viết. Hộp, menu và form tự nhận Esc của mình; phím giữ lì không đóng tiếp trang sau
@@ -250,7 +266,7 @@
   <header>
     <div>
       <p class="crumb">{t("journey.crumb", { story: data.story_title })}</p>
-      <h1>{t("journey.title")}</h1>
+      <h1 tabindex="-1" bind:this={heading}>{t("journey.title")}</h1>
     </div>
     <div class="navigation">
       {#if live}{@render live.goalButton()}{/if}
@@ -311,7 +327,7 @@
           </div>
         {/if}
       </div>
-      <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
+      <ViewStateNotice state={situation} onretry={retry} onreopen={retry} />
       {#if situation === "loading"}
         <div aria-busy="true"><LoadingState /></div>
       {:else if readable || situation === "first"}
@@ -360,6 +376,11 @@
     font-size: calc(var(--font-size-heading) * 2);
     font-weight: var(--font-weight-regular);
     line-height: 1.2;
+  }
+
+  h1:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-width);
   }
 
   svg {

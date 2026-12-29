@@ -14,7 +14,7 @@
   import FrameArea from "./FrameArea.svelte";
   import type { LayoutId, LayoutRatios, Size } from "./layout";
   import PagePlaceholder from "./PagePlaceholder.svelte";
-  import type { StudioPageEntry, StudioView } from "./sources";
+  import type { StudioPageEntry, StudioView, TabCommand } from "./sources";
   import {
     activateTab,
     activeTab,
@@ -106,6 +106,7 @@
 
   let prompt = $state.raw<Prompt | null>(null);
   let root = $state<HTMLElement>();
+  let strip = $state<{ rename(tabId: string): void }>();
   let panels = $state<HTMLElement>();
   // Tiêu điểm chờ hộp hỏi đóng hẳn, vì `Dialog` trả tiêu điểm về chỗ cũ ở bước cuối.
   let afterPrompt: (() => void) | null = null;
@@ -357,13 +358,47 @@
     }
   }
 
-  function cycleLayout(): void {
+  function arrange(next: Workspace): void {
     const focused = focusedFrameId();
-    update(nextLayout(space, current.id), () => {
+    update(next, () => {
       // Khung đang có tiêu điểm có thể vừa vào tab con bị ẩn; phím tắt kế tiếp vẫn cần một chỗ đứng.
       if (focused) focusFrame(focused);
       if (!focusedFrameId()) focusContent();
     });
+  }
+
+  function cycleLayout(): void {
+    arrange(nextLayout(space, current.id));
+  }
+
+  // Lệnh của Bảng lệnh (phiếu P-B96): đúng việc của nút hay phím cùng tên, kể cả hộp hỏi. `frameId` là khung có tiêu
+  // điểm lúc mở Bảng lệnh.
+  export function runCommand(
+    command: TabCommand,
+    frameId: string | null,
+  ): void {
+    if (typeof command === "object") {
+      arrange(setLayout(space, current.id, command.layout));
+      return;
+    }
+    switch (command) {
+      case "next_layout":
+        return cycleLayout();
+      case "new_tab":
+        return openPage(NEW_TAB);
+      case "close_tab":
+        return requestCloseTab(current.id);
+      case "rename_tab":
+        return strip?.rename(current.id);
+      case "make_main":
+        if (frameId) requestMain(frameId);
+        return;
+      case "swap": {
+        const cells = visibleCells().length;
+        if (frameId && cells > 1) swap(frameId, cells);
+        return;
+      }
+    }
   }
 
   // ---------- phím tắt (L3 mục 10) ----------
@@ -486,6 +521,7 @@
 
 <div class="studio" bind:this={root}>
   <TabStrip
+    bind:this={strip}
     {space}
     {openItems}
     {tabName}

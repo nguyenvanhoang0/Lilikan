@@ -5,6 +5,7 @@
 <script lang="ts">
   import { onMount, tick } from "svelte";
   import { t } from "../../i18n/translate";
+  import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
@@ -57,8 +58,8 @@
   // Khung xem của vỏ chỉ có chiều cao tối thiểu; hai khung cần chiều cao cố định để tự cuộn.
   $effect(() => {
     void windowWidth;
-    const view = root?.ownerDocument.defaultView;
-    if (root && view) top = root.getBoundingClientRect().top + view.scrollY;
+    if (root)
+      top = root.getBoundingClientRect().top + pageScroller(root).scrollTop;
   });
 
   // Vào trang là đi được ngay bằng ← →.

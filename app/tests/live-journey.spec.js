@@ -354,3 +354,49 @@ test.describe("display zone", () => {
     expect((await calls(p, "jourSessionList"))[0].from_day).toBe("2026-12-01");
   });
 });
+
+test("P-E56 case 7 retrying a failed read by keyboard focuses the title", async ({
+  page: p,
+}) => {
+  await patch(p, [
+    { command: "jourSessionList", callNumber: 1, code: "db.busy" },
+  ]);
+  await p.goto("/" + url);
+  await button(p, "Thử lại").focus();
+  await p.keyboard.press("Enter");
+  await expect(p.getByRole("tabpanel")).toContainText("Cầu Bến Gió");
+  await expect(p.getByRole("heading", { level: 1 })).toBeFocused();
+});
+test("P-E56 case 7 a retry that fails again returns to the retry button", async ({
+  page: p,
+}) => {
+  await patch(
+    p,
+    [1, 2].map((callNumber) => ({
+      command: "jourSessionList",
+      callNumber,
+      code: "db.busy",
+    })),
+  );
+  await p.goto("/" + url);
+  await button(p, "Thử lại").focus();
+  await p.keyboard.press("Enter");
+  await expect
+    .poll(async () => (await calls(p, "jourSessionList")).length)
+    .toBe(2);
+  await expect(button(p, "Thử lại")).toBeFocused();
+});
+test("P-E56 case 7 retrying a pin by keyboard keeps the focus on the page", async ({
+  page: p,
+}) => {
+  await patch(p, [{ command: "jourPinAdd", callNumber: 1, code: "db.busy" }]);
+  await p.goto("/" + url);
+  await milestones(p);
+  await create(p);
+  await command(p, "Ghim ở Thư viện");
+  await button(p, "Thử lại").focus();
+  await p.keyboard.press("Enter");
+  await expect(button(p, "Thử lại")).toHaveCount(0);
+  await expect(p.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect.poll(() => calls(p, "jourPinAdd")).toHaveLength(2);
+});

@@ -595,8 +595,8 @@ test("B59-9 a long first line fits a narrow window", async ({ page }) => {
   const fits = () =>
     page.evaluate(
       () =>
-        document.documentElement.scrollWidth <=
-        document.documentElement.clientWidth,
+        document.querySelector("[data-scroll-pane]").scrollWidth <=
+        document.querySelector("[data-scroll-pane]").clientWidth,
     );
   expect(await fits()).toBe(true);
   await back(page).click();
