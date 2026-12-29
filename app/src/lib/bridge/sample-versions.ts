@@ -1,0 +1,236 @@
+// Phiên bản của bộ lệnh mẫu (phiếu P-E25), theo luật của lõi ở `n4_versions`. Đầu làm việc nằm ở chính Doc mẫu, sổ
+// này giữ phần còn lại; Doc chưa có sổ là Doc một phiên bản.
+import { compareContents } from "../features/versions/compare.sample";
+import {
+  createVersion,
+  recordWrite,
+  setMain,
+  versionOf,
+  workingVersionId,
+  type VersionBook,
+} from "../features/versions/version-book";
+import type { CheckpointInfo } from "../types/gen/CheckpointInfo";
+import type { VerCompareRes } from "../types/gen/VerCompareRes";
+import type { VerListRes } from "../types/gen/VerListRes";
+import type { JsonValue } from "../types/gen/serde_json/JsonValue";
+
+export interface VersionedDoc {
+  version_id: string;
+  revision_id: string;
+  content: JsonValue;
+  updated_utc_ms?: number;
+  versions?: VersionBook;
+}
+
+type Fail = (code: "conflict.stale" | "notfound.object") => never;
+
+function bookOf(doc: VersionedDoc): VersionBook {
+  const now = doc.updated_utc_ms ?? Date.now();
+  return (
+    doc.versions ?? {
+      list: {
+        main_version_id: doc.version_id,
+        main_auto: true,
+        working_revision_id: doc.revision_id,
+        versions: [
+          {
+            version_id: doc.version_id,
+            version_no: 1,
+            label: null,
+            source_revision_id: null,
+            tip_revision_id: doc.revision_id,
+            created_utc_ms: now,
+          },
+        ],
+        revisions: [
+          {
+            revision_id: doc.revision_id,
+            version_id: doc.version_id,
+            parent_revision_id: null,
+            save_kind: "auto",
+            is_content_write: true,
+            saved_utc_ms: now,
+          },
+        ],
+        checkpoints: [],
+      },
+      contents: { [doc.revision_id]: doc.content },
+    }
+  );
+}
+
+// Bản tự lưu đã qua mà không mốc, nguồn hay đầu phiên bản nào trỏ tới thì bỏ, để kho mẫu trong tab không phình.
+function prune(book: VersionBook): VersionBook {
+  const { list, contents } = book;
+  const kept = new Set([
+    list.working_revision_id,
+    ...list.versions.flatMap((item) => [
+      item.tip_revision_id,
+      item.source_revision_id,
+    ]),
+    ...list.checkpoints.map((item) => item.revision_id),
+  ]);
+  return {
+    list: {
+      ...list,
+      revisions: list.revisions.filter((item) => kept.has(item.revision_id)),
+    },
+    contents: Object.fromEntries(
+      Object.entries(contents).filter(([id]) => kept.has(id)),
+    ),
+  };
+}
+
+function keep(doc: VersionedDoc, next: VersionBook): void {
+  const book = prune(next);
+  const { working_revision_id } = book.list;
+  doc.versions = book;
+  doc.version_id = workingVersionId(book.list) ?? doc.version_id;
+  doc.revision_id = working_revision_id;
+  doc.content = book.contents[working_revision_id] ?? null;
+}
+
+export const listVersions = (doc: VersionedDoc): VerListRes => bookOf(doc).list;
+
+// Đầu của một phiên bản, `null` là bản chính.
+export function versionTip(doc: VersionedDoc, versionId: string | null) {
+  const { list, contents } = bookOf(doc);
+  const version =
+    versionOf(list, versionId ?? list.main_version_id) ??
+    versionOf(list, list.main_version_id);
+  const revision_id = version?.tip_revision_id ?? doc.revision_id;
+  return {
+    version_id: version?.version_id ?? doc.version_id,
+    revision_id,
+    content: contents[revision_id] ?? null,
+  };
+}
+
+// Lưu lên đầu của một phiên bản; có chữ mới thì đầu làm việc chuyển theo, không thì mọi đầu đứng yên.
+export function saveVersion(
+  doc: VersionedDoc,
+  write: {
+    expected_rev: string;
+    content: JsonValue;
+    session_end: boolean;
+  },
+  fail: Fail,
+): string {
+  let book = bookOf(doc);
+  const version = book.list.versions.find(
+    ({ tip_revision_id }) => tip_revision_id === write.expected_rev,
+  );
+  if (!version) fail("conflict.stale");
+  const now = Date.now();
+  let revision_id = write.expected_rev;
+  const old = JSON.stringify(book.contents[revision_id]);
+  if (old !== JSON.stringify(write.content)) {
+    const list = { ...book.list, working_revision_id: revision_id };
+    revision_id = crypto.randomUUID();
+    book = recordWrite(
+      { ...book, list },
+      { revision_id, content: write.content, now },
+    );
+  }
+  if (write.session_end)
+    book = withCheckpoint(book, version.version_id, revision_id, now);
+  keep(doc, book);
+  return revision_id;
+}
+
+function withCheckpoint(
+  book: VersionBook,
+  version_id: string,
+  revision_id: string,
+  now: number,
+): VersionBook {
+  if (book.list.checkpoints.some((item) => item.revision_id === revision_id))
+    return book;
+  const checkpoint: CheckpointInfo = {
+    checkpoint_id: crypto.randomUUID(),
+    revision_id,
+    version_id,
+    checkpoint_kind: "session_end",
+    label: null,
+    created_utc_ms: now,
+  };
+  return {
+    ...book,
+    list: {
+      ...book.list,
+      checkpoints: [...book.list.checkpoints, checkpoint],
+    },
+  };
+}
+
+export function createSampleVersion(
+  doc: VersionedDoc,
+  req: { op_id: string; expected_rev: string; label: string | null },
+  fail: Fail,
+) {
+  if (doc.revision_id !== req.expected_rev) fail("conflict.stale");
+  keep(
+    doc,
+    createVersion(bookOf(doc), {
+      version_id: req.op_id,
+      revision_id: crypto.randomUUID(),
+      label: req.label,
+      now: Date.now(),
+    }),
+  );
+  return {
+    version_id: req.op_id,
+    version_no: versionOf(listVersions(doc), req.op_id)?.version_no ?? 0,
+    revision_id: doc.revision_id,
+  };
+}
+
+export function setSampleMain(
+  doc: VersionedDoc,
+  req: { expected_rev: string; version_id: string | null },
+  fail: Fail,
+) {
+  if (doc.revision_id !== req.expected_rev) fail("conflict.stale");
+  const book = bookOf(doc);
+  if (req.version_id !== null && !versionOf(book.list, req.version_id))
+    fail("notfound.object");
+  keep(doc, setMain(book, req.version_id));
+  const { main_version_id, main_auto } = listVersions(doc);
+  return { main_version_id, main_auto };
+}
+
+export function restoreSample(
+  doc: VersionedDoc,
+  req: { op_id: string; expected_rev: string; source_revision_id: string },
+  fail: Fail,
+) {
+  if (doc.revision_id !== req.expected_rev) fail("conflict.stale");
+  const book = bookOf(doc);
+  const content = book.contents[req.source_revision_id];
+  if (content === undefined) fail("notfound.object");
+  keep(
+    doc,
+    recordWrite(book, { revision_id: req.op_id, content, now: Date.now() }),
+  );
+  return { revision_id: doc.revision_id, version_id: doc.version_id };
+}
+
+export function sampleRevision(
+  doc: VersionedDoc,
+  revisionId: string,
+  fail: Fail,
+): JsonValue {
+  const content = bookOf(doc).contents[revisionId];
+  return content === undefined ? fail("notfound.object") : content;
+}
+
+export const compareSample = (
+  doc: VersionedDoc,
+  before: string,
+  after: string,
+  fail: Fail,
+): VerCompareRes =>
+  compareContents(
+    sampleRevision(doc, before, fail),
+    sampleRevision(doc, after, fail),
+  );

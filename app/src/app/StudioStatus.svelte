@@ -33,6 +33,9 @@
     editTab: string;
     mainTab: string;
     readOnly: boolean;
+    // Tăng sau mỗi lượt ghi phiên bản: bản chính có thể đổi mà bản đang mở thì không (P-E25).
+    versionWrites: number;
+    onversions: () => void;
     onleave: () => void;
   }
 
@@ -48,6 +51,8 @@
     editTab,
     mainTab,
     readOnly,
+    versionWrites,
+    onversions,
     enabled,
     ontoggle,
     readBackup,
@@ -103,6 +108,7 @@
 
   $effect(() => {
     void visit;
+    void versionWrites;
     const key = docKey;
     if (key === null) {
       versions = null;
@@ -213,13 +219,14 @@
   {values}
   enabled={on}
   offered={LIVE_STATUS_ITEMS}
-  actions={["review_queue", "last_backup"]}
+  actions={["review_queue", "last_backup", "version"]}
   backupError={backup?.failed ?? false}
   {readOnly}
   ontoggle={(id: StatusItemId) => ontoggle(id)}
   onitem={(id: StatusItemId | "save") => {
     if (id === "review_queue" && story) onreview(story);
     else if (id === "last_backup") onbackup();
+    else if (id === "version") onversions();
   }}
   onretry={() => void pane?.saveAgain()}
   {onbackup}

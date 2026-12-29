@@ -69,6 +69,17 @@ import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
 import type { LibReviewItem } from "../types/gen/LibReviewItem";
 import { reviewPage } from "./sample-review";
+import type { VersionBook } from "../features/versions/version-book";
+import {
+  compareSample,
+  createSampleVersion,
+  listVersions,
+  restoreSample,
+  sampleRevision,
+  saveVersion,
+  setSampleMain,
+  versionTip,
+} from "./sample-versions";
 import {
   confirmMark,
   marksOf,
@@ -118,6 +129,8 @@ interface SampleDoc {
   version_id: string;
   revision_id: string;
   content: JsonValue;
+  // Phiên bản và mốc, có từ lần lưu đầu (phiếu P-E25).
+  versions?: VersionBook;
   title?: string;
   // Có ở Bản thảo: Quyển đang chứa, `null` là đặt thẳng trong Truyện hoặc Thư viện (P-B59).
   draft?: { volume_id: VolumeId | null };
@@ -619,6 +632,12 @@ export function sampleCommands(
     return Promise.resolve(structuredClone(result));
   }
 
+  // Lượt ghi bị từ chối trả lỗi qua Promise, không để lại dấu nhận.
+  function versionWrite<T>(opId: string, run: () => T): Promise<T> {
+    if (Object.hasOwn(state.ops, opId)) return once(opId, run);
+    return attempt(run).then((res) => once(opId, () => res));
+  }
+
   function libraryRead<T>(read: () => T): Promise<T> {
     if (options.failLibraryWith !== null) {
       return rejectWith(appError(options.failLibraryWith));
@@ -728,13 +747,13 @@ export function sampleCommands(
     };
   }
 
-  // Điểm đã lưu trên mốc làm việc hiện tại; chưa có điểm thì đầu Doc (như `resolve_resume` của N3).
+  // Điểm đã lưu, dời tới đầu của phiên bản đó; chưa có điểm thì đầu Doc (như `resolve_resume` của N3).
   function pointOn(target: DocTarget, saved: ResumePoint | null): ResumePoint {
-    const doc = findDoc(target);
+    const tip = versionTip(findDoc(target), saved?.version_id ?? null);
     return {
       target,
-      version_id: doc.version_id,
-      revision_id: doc.revision_id,
+      version_id: tip.version_id,
+      revision_id: tip.revision_id,
       caret: saved?.caret ?? null,
       scroll_ratio: saved?.scroll_ratio ?? null,
     };
@@ -1953,16 +1972,22 @@ export function sampleCommands(
           ];
           persist();
         }
+        const saved = state.doc_points[targetKey(target)] ?? null;
+        // Không gửi không gian thì mở bản đang viết. Có gửi thì mở bản chính, trừ lượt Viết tiếp về đúng bản của điểm.
+        const tip =
+          req.workspace_key === null
+            ? doc
+            : versionTip(
+                doc,
+                req.continue_writing ? (saved?.version_id ?? null) : null,
+              );
         return {
-          revision_id: doc.revision_id,
-          version_id: doc.version_id,
+          revision_id: tip.revision_id,
+          version_id: tip.version_id,
           // Như adapter: chỉ khung chính nhận quyền sửa (P-B95).
           can_edit: options.readOnly !== true && req.is_main_pane,
-          content: doc.content,
-          resume:
-            req.workspace_key === null
-              ? null
-              : pointOn(target, state.doc_points[targetKey(target)] ?? null),
+          content: tip.content,
+          resume: req.workspace_key === null ? null : pointOn(target, saved),
           resume_relocated: false,
           fallback: null,
           lost_version_id: null,
@@ -1973,42 +1998,45 @@ export function sampleCommands(
       if (Object.hasOwn(state.ops, req.op_id)) {
         return once(req.op_id, () => ({ revision_id: "" }));
       }
-      return attempt(() => findDoc(req).revision_id).then((current) =>
-        current !== req.expected_rev
-          ? rejectWith(appError("conflict.stale"))
-          : once(req.op_id, () => {
-              const doc = findDoc(req);
-              doc.blank_history =
-                doc.blank_history === true && blankDocument(req.content);
-              doc.content = req.content;
-              doc.updated_utc_ms = Date.now();
-              doc.revision_id = crypto.randomUUID();
-              return { revision_id: doc.revision_id };
-            }),
-      );
-    },
-    // Bản mẫu mỗi Doc có đúng một phiên bản, là bản chính.
-    verList: (req) =>
-      attempt(() => {
+      return attempt(() => {
         const doc = findDoc(req);
-        return {
-          main_version_id: doc.version_id,
-          main_auto: true,
-          working_revision_id: doc.revision_id,
-          versions: [
-            {
-              version_id: doc.version_id,
-              version_no: 1,
-              label: null,
-              source_revision_id: null,
-              tip_revision_id: doc.revision_id,
-              created_utc_ms: doc.updated_utc_ms ?? 0,
-            },
-          ],
-          revisions: [],
-          checkpoints: [],
-        };
-      }),
+        const blank = doc.blank_history === true && blankDocument(req.content);
+        const revision_id = saveVersion(
+          doc,
+          {
+            expected_rev: req.expected_rev,
+            content: req.content,
+            session_end: req.save_kind === "session_end",
+          },
+          fail,
+        );
+        doc.blank_history = blank;
+        doc.updated_utc_ms = Date.now();
+        return { revision_id };
+      }).then((res) => once(req.op_id, () => res));
+    },
+    verList: (req) => attempt(() => listVersions(findDoc(req))),
+    verCreate: (req) =>
+      versionWrite(req.op_id, () =>
+        createSampleVersion(findDoc(req), req, fail),
+      ),
+    verSetMain: (req) =>
+      versionWrite(req.op_id, () => setSampleMain(findDoc(req), req, fail)),
+    verRestore: (req) =>
+      versionWrite(req.op_id, () => restoreSample(findDoc(req), req, fail)),
+    verCompare: (req) =>
+      attempt(() =>
+        compareSample(
+          findDoc(req),
+          req.before_revision_id,
+          req.after_revision_id,
+          fail,
+        ),
+      ),
+    verRevisionGet: (req) =>
+      attempt(() => ({
+        content: sampleRevision(findDoc(req), req.revision_id, fail),
+      })),
     edResumeGet: (req) =>
       attempt(() => {
         const saved =

@@ -16,6 +16,16 @@ import {
 
 export type FrameRole = "main" | "side" | "doc";
 
+// Khung chỉ đọc mở một mốc, hoặc hai mốc cạnh nhau (phiếu P-E25). Khóa bằng Doc cộng mốc, nên không tính vào luật
+// «một Doc một khung».
+export interface FrameSnapshot {
+  readonly revisionId: string;
+  // Mốc sau khi so sánh; null là chỉ xem một mốc.
+  readonly compareWith: string | null;
+  // Tên phiên bản hay cặp phiên bản, đứng sau tên Doc ở đầu khung.
+  readonly name: string;
+}
+
 // Khung `main`, `side` chứa bản thảo; `doc` là tài liệu, không nhận quyền sửa và không đổi vai trò (L3 mục 4).
 export interface Frame {
   readonly id: string;
@@ -27,6 +37,8 @@ export interface Frame {
   // Nhãn đủ ở đầu khung, ví dụ «Chương 12 · Cầu Bến Gió».
   readonly label: string;
   readonly role: FrameRole;
+  // Có thì khung hiện mốc này, vai trò luôn là `doc`.
+  readonly snapshot?: FrameSnapshot;
 }
 
 export type NewFrame = Omit<Frame, "id" | "role"> & {
@@ -111,10 +123,19 @@ export function findFrame(
   return null;
 }
 
-// Một Doc chỉ ở một khung trong cả không gian (N6).
-export function findDoc(space: Workspace, docId: string): FramePlace | null {
+const sameSnapshot = (a?: FrameSnapshot, b?: FrameSnapshot) =>
+  a?.revisionId === b?.revisionId && a?.compareWith === b?.compareWith;
+
+// Một Doc chỉ ở một khung trong cả không gian (N6); khung mốc tìm bằng cả mốc.
+export function findDoc(
+  space: Workspace,
+  docId: string,
+  snapshot?: FrameSnapshot,
+): FramePlace | null {
   for (const tab of space.tabs) {
-    const frame = tab.frames.find((item) => item.docId === docId);
+    const frame = tab.frames.find(
+      (item) => item.docId === docId && sameSnapshot(item.snapshot, snapshot),
+    );
     if (frame) return { tab, frame };
   }
   return null;
@@ -385,7 +406,9 @@ export function takeEdit(space: Workspace, frameId: string): Workspace {
 // ---------- Doc mở từ ngoài Soạn thảo (P-B95) ----------
 
 const holdsDoc = (frame: Frame, doc: NewFrame) =>
-  frame.docId === doc.docId && frame.contextId === doc.contextId;
+  frame.docId === doc.docId &&
+  frame.contextId === doc.contextId &&
+  sameSnapshot(frame.snapshot, doc.snapshot);
 
 // Không gian của lần đầu mở Doc: một tab, bố cục Một khung.
 export function createDocWorkspace(doc: NewFrame): Workspace {
@@ -433,20 +456,23 @@ export function returnToDoc(space: Workspace, doc: NewFrame): Workspace {
     : placeDoc(space, doc);
 }
 
-// Doc vừa dời sang ngữ cảnh khác: khung đang chứa nó đi theo.
+// Doc vừa dời sang ngữ cảnh khác: mọi khung của nó, kể cả khung mốc, đi theo.
 export function rehomeDoc(
   space: Workspace,
   target: { readonly doc_id: string; readonly context_id: ContextId },
 ): Workspace {
-  const place = findDoc(space, target.doc_id);
-  if (!place || place.frame.contextId === target.context_id) return space;
-  return patchTab(space, place.tab.id, {
-    frames: place.tab.frames.map((frame) =>
-      frame === place.frame
-        ? { ...frame, contextId: target.context_id }
-        : frame,
-    ),
-  });
+  const stays = (frame: Frame) =>
+    frame.docId !== target.doc_id || frame.contextId === target.context_id;
+  if (space.tabs.every((tab) => tab.frames.every(stays))) return space;
+  return {
+    ...space,
+    tabs: space.tabs.map((tab) => ({
+      ...tab,
+      frames: tab.frames.map((frame) =>
+        stays(frame) ? frame : { ...frame, contextId: target.context_id },
+      ),
+    })),
+  };
 }
 
 function showFrame(space: Workspace, frameId: string): Workspace {
@@ -540,8 +566,9 @@ export function planFrame(
   space: Workspace,
   docId: string,
   size: Size,
+  snapshot?: FrameSnapshot,
 ): FramePlan {
-  const opened = findDoc(space, docId);
+  const opened = findDoc(space, docId, snapshot);
   if (opened) return { kind: "reveal", frameId: opened.frame.id };
   const active = activeTab(space);
   // Tab là một màn không chứa khung: khung phụ mở cạnh bản chính.

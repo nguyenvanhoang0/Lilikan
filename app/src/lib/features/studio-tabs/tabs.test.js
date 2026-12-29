@@ -544,3 +544,51 @@ test("replace_never_takes_main_or_edited_frame", () => {
   const editing = m.takeEdit(space, frameOf(space, "b").id);
   assert.equal(m.replaceableFrame(editing, "t1"), null);
 });
+
+// Khung mốc (phiếu P-E25, Bảng ca 10).
+const mark = (docId, revisionId, compareWith = null) => ({
+  ...draft(docId),
+  role: "doc",
+  contextId: "c1",
+  snapshot: { revisionId, compareWith, name: "v1" },
+});
+const MARK_AREA = { width: 2000, height: 900 };
+
+test("a mark opens beside the frame of the same document, one frame per mark", () => {
+  let space = m.createDocWorkspace({ ...draft("d1"), contextId: "c1" });
+  const main = m.findMain(space).frame.id;
+  const plan = (snapshot) => m.planFrame(space, "d1", MARK_AREA, snapshot).kind;
+  assert.equal(m.planFrame(space, "d1", MARK_AREA).kind, "reveal");
+  const first = mark("d1", "r1");
+  assert.equal(plan(first.snapshot), "open");
+  space = assertInvariants(m.openFrameInNewTab(space, first));
+  assert.equal(plan(first.snapshot), "reveal");
+  assert.equal(plan(mark("d1", "r2").snapshot), "open");
+  assert.equal(plan(mark("d1", "r1", "r2").snapshot), "open");
+  assert.equal(m.findDoc(space, "d1").frame.id, main);
+});
+
+test("a mark never takes the edit right or the place of its document", () => {
+  let space = m.createDocWorkspace({ ...draft("d2"), contextId: "c1" });
+  space = m.openFrameInNewTab(space, mark("d1", "r1"));
+  const id = m.findDoc(space, "d1", { revisionId: "r1", compareWith: null })
+    .frame.id;
+  assert.equal(m.takeEdit(space, id), space);
+  assert.equal(m.setMain(space, id), space);
+  // Mở chính Doc đó thì thay bài ở khung Chính, không nhảy tới khung mốc.
+  space = m.placeDoc(space, { ...draft("d1"), contextId: "c1" });
+  assertInvariants(space);
+  assert.equal(m.findMain(space).frame.docId, "d1");
+  assert.equal(m.findMain(space).frame.snapshot, undefined);
+});
+
+test("moving a document moves its frame and all its marks", () => {
+  let space = m.createDocWorkspace({ ...draft("d1"), contextId: "c1" });
+  space = m.openFrameInNewTab(space, mark("d1", "r1"));
+  space = m.openFrameInNewTab(space, mark("d9", "r9"));
+  const contexts = (now) =>
+    now.tabs.flatMap((tab) => tab.frames.map((frame) => frame.contextId));
+  const moved = m.rehomeDoc(space, { doc_id: "d1", context_id: "c2" });
+  assert.deepEqual(contexts(moved), ["c2", "c2", "c1"]);
+  assert.equal(m.rehomeDoc(moved, { doc_id: "d1", context_id: "c2" }), moved);
+});

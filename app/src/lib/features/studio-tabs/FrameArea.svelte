@@ -87,7 +87,9 @@
   // Một Doc chỉ ở một khung (N6, ngoài miền phiếu này), nên bản đang mở không hiện ở ô trống.
   const openers = $derived.by(() => {
     const opened = new Set(
-      space.tabs.flatMap((item) => item.frames.map((frame) => frame.docId)),
+      space.tabs.flatMap((item) =>
+        item.frames.flatMap((frame) => (frame.snapshot ? [] : [frame.docId])),
+      ),
     );
     return documents
       .filter((doc) => !opened.has(doc.docId))

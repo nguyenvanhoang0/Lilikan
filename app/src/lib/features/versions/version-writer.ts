@@ -51,8 +51,9 @@ export interface VersionWriteHost {
   // Phiên bản đang hiện trên màn, và con trỏ ở đó.
   readonly shownVersionId: () => string | undefined;
   readonly caret: () => Caret | null;
-  // Chốt từ đang ghép rồi khép phiên viết. `false`: lưu lỗi, phiên còn mở.
-  readonly endSession: () => Promise<boolean>;
+  // Chốt từ đang ghép rồi khép phiên viết. `keepMark`: bản vừa chốt phải có trong «Các mốc», kể cả khi chữ đã tự lưu
+  // từ trước. `false`: lưu lỗi, khung vẫn gõ được.
+  readonly endSession: (keepMark: boolean) => Promise<boolean>;
   // Mở bản đang viết (`workspace_key: null`) và dựng phiên mới.
   readonly reopen: () => Promise<unknown>;
 }
@@ -179,7 +180,7 @@ export class VersionWriter {
 
   // Có lượt ghi đang chạy thì trả kết quả của lượt đó, không ghi thêm.
   run(action: VersionAction): Promise<VersionWriteResult> {
-    return this.#once(async () => {
+    return this.#once(action.kind === "restore", async () => {
       const before = await this.#align();
       const request = requestOf(
         action,
@@ -191,19 +192,21 @@ export class VersionWriter {
   }
 
   #once(
+    keepMark: boolean,
     prepare: () => Promise<{ request: Request; undo: VersionAction | null }>,
   ): Promise<VersionWriteResult> {
-    this.#running ??= this.#go(prepare).finally(() => {
+    this.#running ??= this.#go(keepMark, prepare).finally(() => {
       this.#running = null;
     });
     return this.#running;
   }
 
   async #go(
+    keepMark: boolean,
     prepare: () => Promise<{ request: Request; undo: VersionAction | null }>,
   ): Promise<VersionWriteResult> {
     const host = this.#host;
-    if (!(await host.endSession())) return { status: "unsaved" };
+    if (!(await host.endSession(keepMark))) return { status: "unsaved" };
     const caret = host.caret();
     let ready: Awaited<ReturnType<typeof prepare>> | null = null;
     try {
@@ -217,7 +220,7 @@ export class VersionWriter {
       return {
         status: "failed",
         error,
-        retry: sent && (() => this.#once(() => Promise.resolve(sent))),
+        retry: sent && (() => this.#once(false, () => Promise.resolve(sent))),
       };
     } finally {
       await host.reopen();

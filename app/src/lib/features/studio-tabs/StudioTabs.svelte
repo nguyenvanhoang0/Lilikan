@@ -284,7 +284,7 @@
     const asked = prompt;
     if (!asked) return;
     if (asked.kind === "no_room") {
-      showDoc(openFrameInNewTab(space, asked.frame), asked.frame.docId);
+      showDoc(openFrameInNewTab(space, asked.frame), asked.frame);
       return;
     }
     prompt = null;
@@ -300,7 +300,7 @@
   function replaceSide(): void {
     if (prompt?.kind !== "no_room" || !replaceable) return;
     const { frame } = prompt;
-    showDoc(replaceFrame(space, replaceable.id, frame), frame.docId);
+    showDoc(replaceFrame(space, replaceable.id, frame), frame);
   }
 
   // Đổi chỗ dời khung trong cây DOM theo thứ tự đọc; trình duyệt bỏ vị trí cuộn và tiêu điểm của phần tử bị
@@ -328,21 +328,23 @@
     height: panels?.clientHeight ?? 0,
   });
 
-  function showDoc(next: Workspace, docId: string): void {
-    const opened = findDoc(next, docId)?.frame.id;
+  function showDoc(next: Workspace, doc: NewFrame): void {
+    const opened = findDoc(next, doc.docId, doc.snapshot)?.frame.id;
     if (!opened) return;
     settle(revealFrame(next, opened, areaSize()), () => focusFrame(opened));
   }
 
-  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99); `doc` phải có trong `documents`. Không đủ chỗ thì hỏi.
+  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99): Doc trong `documents`, hoặc khung mốc. Không đủ chỗ thì hỏi.
   // Hủy hộp hỏi thì tiêu điểm về phần tử đã gọi; `address` không có phần tử gọi nên về khung đang sửa.
   export function requestFrame(
     doc: NewFrame,
     from: "control" | "address" = "control",
   ): void {
-    const { docId } = doc;
-    const plan = planFrame(space, docId, areaSize());
-    if (plan.kind === "ask") {
+    const plan = planFrame(space, doc.docId, areaSize(), doc.snapshot);
+    // Hai cột so sánh không chen vào khung hẹp: hết chỗ thì sang tab mới, không hỏi (P-E25).
+    if (plan.kind === "ask" && doc.snapshot?.compareWith) {
+      showDoc(openFrameInNewTab(space, doc), doc);
+    } else if (plan.kind === "ask") {
       const { tabId, reason } = plan;
       ask(
         { kind: "no_room", tabId, frame: doc, reason },
@@ -350,11 +352,11 @@
       );
     } else if (plan.kind === "open") {
       const { tabId, layout } = plan;
-      showDoc(openFrame(setLayout(space, tabId, layout), tabId, doc), docId);
+      showDoc(openFrame(setLayout(space, tabId, layout), tabId, doc), doc);
     } else if (plan.kind === "new_tab") {
-      showDoc(openFrameInNewTab(space, doc), docId);
+      showDoc(openFrameInNewTab(space, doc), doc);
     } else {
-      showDoc(space, docId);
+      showDoc(space, doc);
     }
   }
 
