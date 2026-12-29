@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/journey/OutputView.svelte` | dòng 1–75 | 1–75 | 223 |
 | 2 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 1–80 | 1–80 | 258 |
-| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 325–342 | 325–342 | 311 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 317–334 | 317–334 | 311 |
 
 ## Mục tiêu
 

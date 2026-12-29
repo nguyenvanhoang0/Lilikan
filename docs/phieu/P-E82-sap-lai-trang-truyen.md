@@ -19,7 +19,7 @@
 | 4 | `app/src/lib/features/library/library-adapter.ts` | dòng 376–392 | 376–392 | 95 |
 | 5 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 420 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 155–166 | 155–166 | 191 |
-| 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5422–5428 | 5422–5428 | 322 |
+| 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5430–5436 | 5430–5436 | 322 |
 
 ## Mục tiêu
 

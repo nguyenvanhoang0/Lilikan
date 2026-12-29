@@ -17,8 +17,8 @@
 | 2 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–397 | 222–397 | 348 |
 | 3 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–175 | 150–175 | 280 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 205–216 | 205–216 | 38 |
-| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4862–4875 | 4862–4875 | 186 |
-| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 160–172 | 160–172 | 273 |
+| 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4870–4883 | 4870–4883 | 186 |
+| 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 161–173 | 161–173 | 273 |
 
 ## Mục tiêu
 

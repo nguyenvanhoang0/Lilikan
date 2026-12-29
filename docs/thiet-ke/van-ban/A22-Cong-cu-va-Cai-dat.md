@@ -136,22 +136,10 @@ Không có phím khớp bộ lọc.
 Gán phím…
 ### Dữ liệu
 Mỗi lệnh mở đúng hộp của B4; việc chạy nền báo ở thẻ việc.
-#### Sao lưu và kho
-Sao lưu ngay
-Bản chụp hoàn chỉnh của kho; lần gần nhất 14:05 hôm nay.
-Sao lưu ngay
-Phục hồi toàn Thư viện
-Luôn dựng kho mới, không ghi đè kho đang mở.
-Phục hồi…
-Nhập
-Gói dự án hoặc tệp bản thảo (.txt, .md).
-Nhập gói…
-Chuyển kho
-Dời kho sang thư mục khác.
-Chuyển kho…
-Xuất Markdown
-Truyện, Quyển hoặc Chương; phạm vi chọn trong hộp.
-Xuất…
+#### Kho, sao lưu, nhập và xuất
+Kho và sao lưu
+Sao lưu, phục hồi, nhập, xuất Markdown và chuyển kho: vẽ và thử ở B4.
+Xem ở B4
 #### Hoạt động trên máy này
 Ghi hoạt động trên máy
 Phiên viết, số tiếng và cột mốc; không gửi đi đâu.
@@ -238,10 +226,29 @@ Theo quyết định 17/12 (Chép hoặc Tham chiếu), A14 §1–6, F8 §5.
 Thư viện › Mùa gió chướng
 #### Cài đặt của Truyện: bộ danh sách và vai trò
 Tình huống
-(logo)Cài đặt của Truyện · Mùa gió chướng — Lilikan
+(logo)Mùa gió chướng · Thư viện — Lilikan
 (logo)
-Mùa gió chướng › Cài đặt của Truyện
-### Cài đặt của Truyện
+Thư viện › Mùa gió chướng
+## Mùa gió chướng
+3 Quyển · 31 Chương · 36.466 tiếng · sửa 11:42
+Viết tiếp
+Công cụ và kiểm tra…
+Cài đặt của Truyện…
+Lịch sử cấu trúc…
+Quyển và Chương 31
+Bản thảo 2
+Wiki 46
+Timeline 3
+Ý tưởng 4
+Ảnh 24
+Tiến độ 12/31
+Cần xử lý 7
+1Quyển 1 · Con nướcChương 1–6 · bản chính16.230 tiếng
+2Quyển 2 · Gió chướngChương 7–16 · đang viết Chương 1218.729 tiếng
+3Quyển 3 · Bến cũChương 17–31 · 15 Chương dự kiến1.507 tiếng
+Mùa gió chướng
+##### Cài đặt của Truyện
+×
 #### Bộ danh sách
 Thẻ Wiki, nhãn loại, loại cảnh
 Chuyển thành bản riêng…
@@ -258,6 +265,9 @@ Bộ định dạng vai trò
 Cách hiện hội thoại, suy nghĩ và các vai trò khác trong Truyện này.
 Tô vai trò trong vùng viết
 Tô nhẹ đoạn đã nhận vai trò; không đổi màu chữ.
+Vai trò của Truyện
+12 vai trò, 8 tự đặt. Thêm, đổi tên, xóa vai trò ngay trong phần này.
+Xem 12 vai trò
 — Ông Sáu ơi, nước lên rồi kìa! Hạnh gọi với theo.
 Gió chướng thổi ngược, mặt sông gợn từng lớp.
 Hội thoạiSuy nghĩ
@@ -276,7 +286,7 @@ Mùa gió chướng › Bộ định dạng vai trò
 GiữChữ của đoạn; chỉ đổi cách hiện.
 Hủy
 Đổi bộ
-Áp bộ của Thư viện… chọn Chép (bản riêng, sửa được) hoặc Tham chiếu (theo Thư viện, chỉ đọc). ⋯ của thẻ Bến sông có «Mở Bộ danh sách…» dẫn về đúng danh sách. Đổi bộ định dạng vai trò khi đã có đoạn nhận vai trò thì xem trước số đoạn.
+Cài đặt của Truyện là một hộp lớn mở từ ⋯ của Truyện, trang Truyện ở nguyên phía sau; đóng bằng × hoặc Esc (A1.2 #119). Áp bộ của Thư viện… chọn Chép (bản riêng, sửa được) hoặc Tham chiếu (theo Thư viện, chỉ đọc). ⋯ của thẻ Bến sông có «Mở Bộ danh sách…» dẫn về đúng danh sách. Đổi bộ định dạng vai trò khi đã có đoạn nhận vai trò thì xem trước số đoạn.
 ### 4 · Bảng và đặc tả
 Mọi lối vào đọc cùng một cấu hình hiệu lực và cập nhật cùng lúc khi cấu hình đã lưu.
 #### A0 đọc bộ công cụ đã áp
@@ -291,7 +301,8 @@ Mọi lối vào đọc cùng một cấu hình hiệu lực và cập nhật c�
 | Bảng lệnh | Lệnh theo tab và phạm vi. | Lệnh Cơ bản; lệnh Nâng cao dẫn vào danh sách công cụ. | Ẩn lệnh thực thi; giữ lệnh mở Công cụ và kiểm tra. |
 | Cài đặt › Soạn thảo | Mặc định cho Truyện mới: cách viết, gói, tinh chỉnh trong cùng danh sách. | — | Mục vẫn hiện để đặt cho Truyện mới. |
 
-#### Tình huống chung
+#### Tình huống của màn này
+Cách hiện chung ở A1.1 mục 6; bảng dưới chỉ ghi phần riêng.
 
 | Tình huống | Hiện thế nào | Mã |
 |---|---|---|
@@ -309,11 +320,11 @@ Một danh sách công cụ duy nhất cho mọi lối bật, tắt, đổi mứ
 Lối vào
 Thêm công cụ › Công cụ và kiểm tra…; cột Timeline › Xem cách bật gắn cảnh…; trang Truyện › chip Bộ công cụ; Bảng lệnh; Cài đặt › Soạn thảo › Mặc định cho Truyện mới.
 Bố cục
-Danh sách công cụ là trang ở vùng giữa, rộng tối đa 1000 px; hàng mô-đun: icon, tên và mô tả, nút đoạn mức, công tắc. Cài đặt: cột nhóm 272 px, nội dung theo khối.
+Danh sách công cụ là trang ở vùng giữa, rộng hết vùng; Cài đặt của Truyện là hộp lớn trên trang Truyện; hàng mô-đun: icon, tên và mô tả, nút đoạn mức, công tắc. Cài đặt: cột nhóm 272 px, nội dung theo khối.
 Dữ liệu
 Cấu hình hiệu lực theo Truyện và Quyển (mục Quyển đổi riêng ghi «Khác Truyện»); mặc định phạm vi Thư viện; bộ danh sách của Thư viện và cách Truyện nhận bộ (Chép, Tham chiếu).
 Trạng thái
-Bảng «Tình huống chung» trên; mỗi bản thử có ô Tình huống.
+A1.1 mục 6 và bảng «Tình huống của màn này» trên; mỗi bản thử có ô Tình huống.
 Phím
 Ctrl+, mở Cài đặt; không thêm phím mới. Khi Telex/VNI đang ghép chữ, Enter và Esc thuộc bộ gõ.
 Focus
@@ -347,7 +358,7 @@ Một lần bấm hoặc phím là một thao tác; tính tới lúc áp.
 | Bộ của tôi | Công cụ và kiểm tra › Bộ của tôi › ⋯ › Đổi tên… / Xóa bộ… | 2 + 1 | Về hàng |
 | Mặc định cho Truyện mới | Cài đặt › Soạn thảo › khối Mặc định cho Truyện mới | 2 | Focus tiêu đề khối |
 | Sửa mục bộ danh sách | Mặc định cho Truyện mới › Đổi tên hoặc màu… › Tiếp › Áp thay đổi | 4 | Về hàng; Hoàn tác |
-| Áp bộ vào Truyện | Cài đặt của Truyện › Áp bộ của Thư viện… › Chép / Tham chiếu › Áp bộ | 3 | Về dòng Bộ danh sách |
+| Áp bộ vào Truyện | ⋯ của Truyện › Cài đặt của Truyện… › Áp bộ của Thư viện… › Chép / Tham chiếu › Áp bộ | 3 | Về dòng Bộ danh sách |
 | Tìm thiết lập | Ctrl+, › gõ › chọn kết quả | 3 | Focus vào điều khiển của dòng |
 | Gán phím | Phím tắt › Gán phím… › nhấn tổ hợp › Gán | 3 | Về hàng phím |
 | Lịch sử, nhật ký | Dữ liệu › Xem lịch sử… / Xuất nhật ký… | 2 | Hộp và thẻ việc theo B4 |

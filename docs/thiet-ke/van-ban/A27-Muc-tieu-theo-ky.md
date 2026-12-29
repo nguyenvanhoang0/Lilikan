@@ -16,9 +16,6 @@ Tình huống
 Cầu Bến Gió
 Hành trình viết
 ＋
-Mùa gió chướng › Hành trình viết
-## Hành trình viết
-Quay lại vùng viết
 Phạm vi
 Tạo mục tiêu…
 Kho chỉ đọc. Bạn vẫn xem được mục tiêu và lịch sử chỉ tiêu.
@@ -86,9 +83,9 @@ Chín phần theo thiet-ke-man §8.2; bảng đối chiếu dữ liệu ngay dư
 1 · Màn
 Mục tiêu theo kỳ: mục Mục tiêu trên hàng mục của tab Hành trình viết (A26 mục 2). Phạm vi Tất cả, một Truyện (gồm Quyển của Truyện). Mức Nâng cao (HTV-05).
 2 · Lối vào, lối ra
-Bảng ở mục 5. Lối ra: Quay lại vùng viết hoặc Esc ở gốc trang về nút gọi; hộp đóng trả focus về nút đã mở.
+Bảng ở mục 5. Lối ra: chuyển hoặc đóng tab như mọi tab của Soạn thảo; Esc ở gốc về nút gọi; hộp đóng trả focus về nút đã mở.
 3 · Bố cục
-Dòng vị trí, tiêu đề, Quay lại; hàng mục lớn Phiên, Cột mốc, Mục tiêu, Tiến độ, Sản lượng; hàng Phạm vi, Tạo mục tiêu…; thẻ mục tiêu nhóm Theo ngày, Theo tuần, Theo tháng; chú giải ô ngày; thanh trạng thái có số hôm nay của mục tiêu ngày đã ghim. Hộp Tạo mục tiêu và Đổi chỉ tiêu là cửa sổ vừa (A11).
+Không có tiêu đề lớn hay nút Quay lại vì tên đã ở thanh tab (A1.2 #119); hàng mục lớn Phiên, Cột mốc, Mục tiêu, Tiến độ, Sản lượng; hàng Phạm vi, Tạo mục tiêu…; thẻ mục tiêu nhóm Theo ngày, Theo tuần, Theo tháng; chú giải ô ngày; thanh trạng thái có số hôm nay của mục tiêu ngày đã ghim. Hộp Tạo mục tiêu và Đổi chỉ tiêu là cửa sổ vừa (A11).
 4 · Thành phần tái dùng
 Tab Soạn thảo, dropdown và nút đoạn A12, menu ⋯, cửa sổ vừa A11, trường và lỗi nhập A3, khối Trống, dải cảnh báo, toast có Hoàn tác. Mới: thẻ mục tiêu theo kỳ và ô ngày (đăng ký tra cứu §D).
 5 · Bảng tương tác
@@ -147,7 +144,7 @@ Một lần bấm hoặc phím là một thao tác; tính từ vùng viết.
 
 | Việc | Thiết kế đã có | Lối vào từ A0 | Hiện ở đâu | Thao tác | Lối ra, focus | Chỗ lệch |
 |---|---|---|---|---|---|---|
-| Mục Mục tiêu | A27 mục 1 | Tab Hành trình viết › hàng mục | Tab Soạn thảo | 1 từ tab | Quay lại vùng viết | A26 mục 2 chưa có Mục tiêu trên hàng mục; thêm khi ghép |
+| Mục Mục tiêu | A27 mục 1 | Tab Hành trình viết › hàng mục | Tab Soạn thảo | 1 từ tab | Đóng tab | A26 mục 2 chưa có Mục tiêu trên hàng mục; thêm khi ghép |
 | Số hôm nay | A27 mục 1 (thanh trạng thái) | Thanh trạng thái › mục Mục tiêu (stGoal, đã có ở A0, mặc định tắt) | Thanh trạng thái | 1 | Về vùng viết | A0 hiện «Mục tiêu» tĩnh; nối với mục tiêu ngày đã ghim |
 | Mục tiêu viết (F25) | A26 mục 2 | ⋯ tài liệu › Mục tiêu viết… | Cửa sổ vừa | 2 | Về ⋯ | Cùng hộp với Tạo mục tiêu…; Cơ bản chỉ hiện số tiếng mỗi ngày (A1.2 #118) |
 | Thẻ ghim ở Thư viện | 09 M8 §2 | Thư viện, Truyện, Quyển | Khối tóm tắt | 1 | Tab giữ phạm vi | Chưa vẽ thẻ ghim; dùng thẻ tóm tắt Hành trình viết của A26 |

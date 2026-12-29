@@ -180,7 +180,7 @@ Hoàn tác
 Xem trong Lưu trữ
 Lilikan mở lại mốc đã lưu, không chặn viết. Xem phần chưa lưu mở khung bên phải; Áp dụng chỉ khi tác giả chọn và vẫn cần Lưu. «Bản đang mở đã đổi» thay Áp dụng bằng đối chiếu.
 ### 5 · Hoàn tác thao tác cấu trúc
-Theo 17 §5.5, A11 §2. Đề xuất cho lượt đầu: hoàn tác một lượt nghiệp vụ nguyên vẹn (dời, gộp, đổi tên, lưu trữ) trong phiên đang mở, từ thông báo hoặc Ctrl+Z theo ngữ cảnh. Qua phiên: trang Lịch sử cấu trúc ở bản thử thứ hai (A1.2 #101).
+Theo 17 §5.5, A11 §2. Đề xuất cho lượt đầu: hoàn tác một lượt nghiệp vụ nguyên vẹn (dời, gộp, đổi tên, lưu trữ) trong phiên đang mở, từ thông báo hoặc Ctrl+Z theo ngữ cảnh. Qua phiên: bảng Lịch sử cấu trúc bên phải trang Truyện, ở bản thử thứ hai (A1.2 #101, #119).
 Mọi màn · lượt cấu trúc trong phiên
 #### Ctrl+Z ở đâu thì hoàn tác lượt của chỗ đó
 Focus đang ở
@@ -192,28 +192,70 @@ Bắt đầu lại
 Chọn nơi focus đang đứng rồi bấm Ctrl+Z. Trong vùng gõ, Ctrl+Z luôn là hoàn tác chữ. Ngoài vùng gõ, Ctrl+Z hoàn tác lượt cấu trúc gần nhất còn hợp lệ tại phạm vi đang đứng; lượt ở chỗ khác giữ nguyên.
 Mùa gió chướng › ⋯ › Lịch sử cấu trúc…
 #### Lịch sử cấu trúc: hoàn tác qua phiên
-Nhóm
 Tình huống
+(logo)Mùa gió chướng · Thư viện — Lilikan
+(logo)
+Thư viện › Mùa gió chướng
+## Mùa gió chướng
+3 Quyển · 31 Chương · 36.466 tiếng · sửa 11:42
+Viết tiếp
+Công cụ và kiểm tra…
+Cài đặt của Truyện…
+Lịch sử cấu trúc…
+Quyển và Chương 31
+Bản thảo 2
+Wiki 46
+Timeline 3
+Ý tưởng 4
+Ảnh 24
+Tiến độ 12/31
+Cần xử lý 7
+1Quyển 1 · Con nướcChương 1–6 · bản chính16.230 tiếng
+2Quyển 2 · Gió chướngChương 7–16 · đang viết Chương 1218.729 tiếng
+3Quyển 3 · Bến cũChương 17–31 · 15 Chương dự kiến1.507 tiếng
+Lịch sử cấu trúc
+×
 Hoàn tác lượt này…
 Không có lượt nào trong nhóm này.
 Lượt hoàn tác cũng được ghi vào lịch sử, nên hoàn tác ngược lại được. Ctrl+Z không chạm lượt của phiên trước.
+Mọi thay đổi đã lưuLịch sử cấu trúc · 5 lượt
 Mùa gió chướng › Lịch sử cấu trúc
 Hủy
 Hoàn tác lượt này
 Hoàn tác
 Xem trong Lưu trữ
-Mở lại ứng dụng thì Ctrl+Z chỉ còn hoàn tác chữ; lượt cấu trúc của phiên trước nằm ở trang này (A1.2 #101). Mỗi lượt xem trước tác động và xung đột rồi mới áp. Lượt không còn hoàn tác được ghi rõ lý do. Không có thời hạn tự xóa.
+Mở lại ứng dụng thì Ctrl+Z chỉ còn hoàn tác chữ; lượt cấu trúc của phiên trước nằm ở bảng bên phải này (A1.2 #101, #119), mở từ ⋯ của Truyện; trang Truyện vẫn ở nguyên phía sau. Mỗi lượt xem trước tác động và xung đột rồi mới áp. Lượt không còn hoàn tác được ghi rõ lý do. Không có thời hạn tự xóa.
 ### 6 · Xóa vai trò tự đặt; Arc và bản ghi theo mốc
 Theo A14 §5, F3, A3 F24. Vai trò văn bản dùng chung mẫu xóa; Arc và bản ghi theo mốc đã vẽ ở A25 §1 (Xóa Arc…) và A5 (Gỡ bản ghi); bảng ở mục 7 ghi lối mở của cả ba.
 Mùa gió chướng › Cài đặt của Truyện
 #### Xóa vai trò tự đặt
 Tình huống
-(logo)Cài đặt của Truyện · Mùa gió chướng — Lilikan
+(logo)Mùa gió chướng · Thư viện — Lilikan
 (logo)
-Mùa gió chướng › Cài đặt của Truyện › Bộ định dạng vai trò
-### Vai trò
-Bốn vai trò gốc không xóa được. Vai trò tự đặt chưa dùng thì xóa ngay, có Hoàn tác; đang dùng thì chọn vai trò nhận các vùng của nó.
+Thư viện › Mùa gió chướng
+## Mùa gió chướng
+3 Quyển · 31 Chương · 36.466 tiếng · sửa 11:42
+Viết tiếp
+Công cụ và kiểm tra…
+Cài đặt của Truyện…
+Lịch sử cấu trúc…
+Quyển và Chương 31
+Bản thảo 2
+Wiki 46
+Timeline 3
+Ý tưởng 4
+Ảnh 24
+Tiến độ 12/31
+Cần xử lý 7
+1Quyển 1 · Con nướcChương 1–6 · bản chính16.230 tiếng
+2Quyển 2 · Gió chướngChương 7–16 · đang viết Chương 1218.729 tiếng
+3Quyển 3 · Bến cũChương 17–31 · 15 Chương dự kiến1.507 tiếng
+Mùa gió chướng
+##### Cài đặt của Truyện
+×
 Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.
+#### Vai trò
+Bốn vai trò gốc không xóa được. Vai trò tự đặt chưa dùng thì xóa ngay, có Hoàn tác; đang dùng thì chọn vai trò nhận các vùng của nó.
 Thêm vai trò
 Đổi tên
 Xóa vai trò…
@@ -226,7 +268,7 @@ Số vùng đã đổi từ lúc mở hộp. Xem lại ảnh hưởng trước k
 Hủy
 Xem trước lại
 Xóa vai trò
-Thử Xóa vai trò… ở «Thần giao cách cảm» (chưa dùng: xóa ngay, có Hoàn tác) và ở «Tin nhắn» (đang dùng: hộp nêu ký hiệu, số vùng, đoạn gán tay và chọn vai trò nhận). Tình huống «Ảnh hưởng đã đổi» thay nút Xóa bằng Xem trước lại.
+Vai trò là một phần của hộp Cài đặt của Truyện, mở từ ⋯ của Truyện (A1.2 #119); hai phần đầu của hộp thử ở A22 mục 3. Thử Xóa vai trò… ở «Thần giao cách cảm» (chưa dùng: xóa ngay, có Hoàn tác) và ở «Tin nhắn» (đang dùng: hộp nêu ký hiệu, số vùng, đoạn gán tay và chọn vai trò nhận). Tình huống «Ảnh hưởng đã đổi» thay nút Xóa bằng Xem trước lại.
 ### 7 · Bảng và đặc tả
 Theo thiet-ke-man §8.2. Lối mở tới các hộp xóa, gộp; nơi khôi phục theo từng loại; tình huống chung; đặc tả màn chín phần cho cả bảng.
 #### Lối mở tới các hộp xóa và gộp
@@ -240,7 +282,7 @@ Theo thiet-ke-man §8.2. Lối mở tới các hộp xóa, gộp; nơi khôi ph�
 | Gộp hai hồ sơ | Hồ sơ › ⋯ › Gộp với hồ sơ khác…; gợi ý «Có thể trùng» khi tạo, ở Duyệt Wiki, Cần xử lý | F7 mục 3; mở từ ⋯ của hồ sơ ở mục 2 | 2 từ hồ sơ · 1 từ gợi ý | Focus tiêu đề hồ sơ giữ lại; Hoàn tác trả cả cặp |
 | Gỡ quan hệ hai chiều | Quan hệ › hàng cạnh › ⋯ › Gỡ quan hệ… | A18 §2 | 2 mở · 4 xong khi chọn nửa | Focus cạnh kế; việc đối chiếu sang Cần xử lý |
 | Bỏ lịch đang dùng | Lịch và thời gian thế giới › Bỏ lịch này… | A16 §1–2 | 1 mở · 3 xong | Chặn khi còn lịch mượn; cảnh thiếu giờ sang Cần xử lý |
-| Xóa vai trò tự đặt | Cài đặt của Truyện › Bộ định dạng vai trò › ⋯ › Xóa vai trò… | Mục 6: chọn vai trò nhận các vùng | 2 mở · 3 xong · 2 khi chưa dùng | Hủy về ⋯; xong focus hàng kế |
+| Xóa vai trò tự đặt | ⋯ của Truyện › Cài đặt của Truyện… › Vai trò › ⋯ › Xóa vai trò… | Mục 6: chọn vai trò nhận các vùng | 2 mở · 3 xong · 2 khi chưa dùng | Hủy về ⋯; xong focus hàng kế |
 | Xóa Arc | Timeline › cột Arc › ⋯ › Xóa Arc… | A25 §1, mẫu F24: Chương và cảnh giữ nguyên | 2 mở · 3 xong | Focus Arc kế hoặc + Arc |
 | Gỡ bản ghi theo mốc | Wiki × Timeline › Xem tại mốc › ⋯ › Gỡ bản ghi | A5: giá trị trước đó có hiệu lực trở lại | 2 từ ô | Về ô; Hoàn tác trả lại |
 
@@ -280,7 +322,7 @@ Không mất dữ liệu vì một lần bấm: mọi lượt xóa đi qua Lưu 
 Lối vào
 ⋯, chuột phải, Shift+F10, Delete trên hàng có focus; thanh điều hướng › Thư viện › Lưu trữ; Bảng lệnh («Mở Lưu trữ»).
 Bố cục
-Không màn mới ngoài trang Lưu trữ (nhóm cuối của Thư viện) và các hộp; hộp rộng 520–560 px, cửa sổ gắn lại rộng 760 px.
+Không trang mới ngoài Lưu trữ (nhóm cuối của Thư viện) và các hộp; hộp rộng 520–560 px, cửa sổ gắn lại rộng 760 px.
 Dữ liệu
 Danh sách đọc chung của Lưu trữ, tính tác động của lượt, biên nhận lượt cấu trúc. Phần chưa có ghi «Cần chốt» ở mục 11.
 Trạng thái
@@ -292,7 +334,7 @@ Hộp xóa mở vào Hủy, Enter không kích nút xóa; Esc trả focus về n
 Chữ
 Nút chính mang tên việc và số mục («Lưu trữ 10 mục»). Thông báo nêu nơi đến khi khôi phục.
 Ngoài phạm vi
-Trang Lịch sử cấu trúc qua phiên; hoàn tác Xóa vĩnh viễn.
+Hoàn tác Xóa vĩnh viễn.
 ### 8 · Nguyên tắc
 Tám nguyên tắc dùng chung cho mọi lượt xóa, khôi phục và hoàn tác trong Lilikan.
 Xóa là đưa vào Lưu trữXóa và Lưu trữ cùng đưa mục vào Lưu trữ. Xóa vĩnh viễn chỉ có ở trang Lưu trữ, không có ở nơi đang viết.
@@ -320,7 +362,7 @@ Mỗi lần bấm, nhấp đôi, tổ hợp phím hoặc lần gõ vào một tr
 | Gộp hồ sơ | Hồ sơ › ⋯ › Gộp với hồ sơ khác… › chọn › Gộp hai hồ sơ | 4 |
 | Neo cần gắn lại | Cần xử lý › Gắn lại… › chọn đoạn › Lưu lần gắn | 3 (vượt 2 vì phải chọn vùng) |
 | Mở lại sau khi tắt đột ngột | Tự mở khi khởi động › Xem phần chưa lưu › Áp dụng | 0 · 1 · 2 |
-| Xóa vai trò tự đặt | Cài đặt của Truyện › Bộ định dạng vai trò › ⋯ › Xóa vai trò… › chọn vai trò nhận › Xóa vai trò | 2 chưa dùng · 3–4 đang dùng |
+| Xóa vai trò tự đặt | ⋯ của Truyện › Cài đặt của Truyện… › Vai trò › ⋯ › Xóa vai trò… › chọn vai trò nhận › Xóa vai trò | 2 chưa dùng · 3–4 đang dùng |
 
 #### Ghép vào A0
 
@@ -385,5 +427,5 @@ Cần chốt Mở lại phiên: danh sách tab, áp và phát hiện bản cứu
 Đã chốt Gộp hồ sơ: từ 70 điểm đề xuất gộp; 40–69 chỉ hiện khi tác giả mở Gộp; dưới 40 vẫn gộp được, cảnh báo nêu lý do và cần xác nhận lần hai · đặc tả 02/12 §4.
 Đã chốt Arc và cảnh bị xóa vào Lưu trữ như mọi loại mục, khôi phục ở Lưu trữ · 09 KHO-06, LT-05; A25 §1 đã đổi theo.
 #### Đã chốt 22/12 theo đề xuất
-Đã chốt Hoàn tác cấu trúc: trong phiên dùng Ctrl+Z theo phạm vi đang đứng; qua phiên dùng trang Lịch sử cấu trúc (⋯ của Truyện), mỗi lượt xem trước xung đột rồi mới áp, không có thời hạn tự xóa · A1.2 #101, mục 5.
+Đã chốt Hoàn tác cấu trúc: trong phiên dùng Ctrl+Z theo phạm vi đang đứng; qua phiên dùng bảng Lịch sử cấu trúc bên phải trang Truyện (⋯ của Truyện), mỗi lượt xem trước xung đột rồi mới áp, không có thời hạn tự xóa · A1.2 #101, mục 5.
 Đã chốt Vai trò tự đặt chỉ Hoàn tác trong phiên; bản ghi theo mốc đã gỡ giữ ở Lịch sử thay đổi của hồ sơ (WIKI-08) · A1.2 #107.

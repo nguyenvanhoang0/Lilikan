@@ -18,8 +18,6 @@ Cầu Bến GióTimeline
 Timeline đang tắt ở Truyện này.
 Lệnh của Timeline đã ẩn. Bật lại trong Công cụ và kiểm tra.
 Công cụ và kiểm tra
-Soạn thảo › Mùa gió chướng
-## Timeline
 Xem
 Cảnh dự kiến
 Lịch…
@@ -90,6 +88,7 @@ Tình huống
 (logo)Soạn thảo · Mùa gió chướng · Cầu Bến Gió — Lilikan
 (logo)
 Mùa gió chướng › Quyển 2 › Chương 12
+## Cầu Bến Gió
 Chiều xuống, nước bắt đầu ròng. Con đò của ông Sáu nằm nghiêng bên chân cầu.
 Hạnh bước lên cầu, từng nhịp ván kêu dưới chân. Gió chướng thổi ngược, cô phải nghiêng người mà đi.
 Đoạn đang chọn

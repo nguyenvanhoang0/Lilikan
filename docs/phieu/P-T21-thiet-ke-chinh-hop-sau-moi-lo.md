@@ -105,6 +105,7 @@ Màn mới ngoài hai màn ở Việc còn lại. Phạm vi mục tiêu theo Ch�
 - **Lượt 23/12** (bản `1798042426-8033`, theo yêu cầu trực tiếp của chủ dự án, ngoài mục Việc còn lại): A29 Logo Lilikan, logo chính thức thay chữ L ở A0 (sửa theo neo) và 18 bảng; A1.2 #112 phân loại, #113 logo, #114 logo là nút vào Thư viện.
 - **Lượt 24/12** (bản `1798123671-83e7`, theo yêu cầu trực tiếp của chủ dự án, cùng mục 8): Kiểm tra trong lúc viết ở A0 (A1.2 #115), quy tắc hai khung phụ (#116, chưa áp A0), bớt 6 bản thử lặp ở A20–A28 (#117), bốn chỗ hai cách làm (#118).
 - **Lượt 25/12** (bản `1798169362-92ee`, theo yêu cầu trực tiếp của chủ dự án): hai ô chọn ở hộp Xóa Quyển và Lưu trữ cả Quyển (A20 §1, F7 §1, A1.2 #118); chép A25.
+- **Lượt 29/12** (bản `1798520565-0dc5`, theo yêu cầu trực tiếp của chủ dự án): A20–A28 đầy màn hình, bớt trang riêng, Cài đặt của Truyện thành hộp ở A0 (sửa theo neo) (A1.2 #119); hạn chế đổ bóng (A1.2 #120, A1.1); chép A22.
 - **Thành phần mới** (§D, #576): thẻ mục tiêu theo kỳ và ô ngày; bảng thuật ngữ theo cặp ngôn ngữ.
 - **Phím mới** Không có.
 - **Số đo** Mục tiêu 24 điều khiển · ~1.150 ký tự; Thuật ngữ 22 · ~760; các hộp ≤ 9 điều khiển; đều Thoáng (ước trên bản thử).
