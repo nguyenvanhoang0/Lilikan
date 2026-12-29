@@ -92,6 +92,24 @@ fn drafts_use_received_defaults_and_local_overrides() {
     assert_eq!(tags, ["fr", "fr", "fr", "en", "vi"]);
 }
 
+// Nghiệm thu P-C33 dòng 7 (P-A59): ca trên để Quyển ở `vi`, trùng mặc định danh mục,
+// nên lớp Quyển bị bỏ qua mà vẫn xanh. Ở đây mỗi mức một ngôn ngữ khác `vi`.
+#[test]
+fn draft_takes_the_volume_language_over_story_and_library() {
+    let t = TestVault::new();
+    let v = t.vault();
+    let (lib, _) = library(v);
+    let s = story(v);
+    let vol = volume(v, s);
+    set(v, "library", lib, json!("fr"));
+    set(v, "story", s.0, json!("en"));
+    set(v, "volume", vol.0, json!("de"));
+    let draft = Editor::new(v.clone())
+        .ed_doc_create(request(context(v, s), Some(vol)))
+        .unwrap();
+    assert_eq!(language(v, draft.doc_id), "de");
+}
+
 // Nghiệm thu P-A59: Quyển lưu chuỗi trống, cả hai loại Doc về mặc định danh mục.
 #[test]
 fn empty_setting_falls_back_for_chapter_and_draft() {
