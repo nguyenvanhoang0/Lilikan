@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E62`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E62`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 127–216 | 127–216 | 281 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 171–255 | 171–255 | 314 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/skills/learned.rs` | dòng 200–249 | 200–249 | 126 |
-| 5 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 43–62 | 43–62 | 383 |
+| 5 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 43–62 | 43–62 | 422 |
 
 ## Mục tiêu
 

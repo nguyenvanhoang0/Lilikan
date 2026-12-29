@@ -995,7 +995,7 @@ Mệnh đề là câu hỏi người đọc mang theo qua nhiều cảnh, cùng 
 | Mã | Chức năng | Mức |
 |---|---|---|
 | MD-01 | Thêm mệnh đề: chọn cảnh bắt đầu (cả Chương nếu chưa chia cảnh), câu hỏi, một hoặc nhiều đáp án cuối, người tham gia | Cơ bản |
-| MD-02 | Lượt: mỗi cảnh (hoặc Chương) một lượt, có ngụ ý và điểm kết thúc theo luật R01–R25 của A8 | Cơ bản |
+| MD-02 | Lượt: mỗi cảnh (hoặc Chương) một lượt, trong lượt có nhiều sự việc theo thứ tự (A1.2 #66), có ngụ ý và điểm kết thúc theo luật R01–R25 của A8 | Cơ bản |
 | MD-03 | Danh sách mệnh đề đang mở và đã đóng, bộ lọc, mở đúng cảnh của lượt | Cơ bản |
 | MD-04 | Cảnh hoặc Chương bị xóa: lượt ở đó được làm nổi ở trang Mệnh đề để ẩn hoặc gắn cảnh khác; hộp xóa có tùy chọn ẩn luôn ([đặc tả 02/12 §6](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#ca-du-lieu)) | Cơ bản |
 | WIKI-09 | Quản lý mệnh đề có ID riêng, bản chất, vỏ bọc, điều nhân vật biết/tin và phần độc giả đã được tiết lộ | Cơ bản cho mệnh đề có ID; bản chất, vỏ bọc, biết và tin theo mốc thuộc M7 |
