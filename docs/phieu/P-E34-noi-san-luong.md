@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai cách xem tách sang [P-E54](P-E54-san-luong-hai-cach-xem.md) (chủ dự án chốt 29/12 07:07).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M95](P-M95-so-tieng-theo-ngay.md) ([P-B49](P-B49-noi-hanh-trinh-viet.md) đã gộp); **Mở khóa** —
+- **Cần có trước** [P-M95](P-M95-so-tieng-theo-ngay.md) ([P-B49](P-B49-noi-hanh-trinh-viet.md) đã gộp); **Mở khóa** [P-E54](P-E54-san-luong-hai-cach-xem.md)
 
 ## Mục lục đọc
 
@@ -35,7 +35,7 @@ Tác giả mở Hành trình viết › Sản lượng, chọn tuần này: 1.25
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 1.440 × 900 và 1.100 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
-- **Ngoài miền:** xuất số liệu; so hai kỳ.
+- **Ngoài miền:** cách xem gồm cả Wiki ([P-E54](P-E54-san-luong-hai-cach-xem.md)); xuất số liệu; so hai kỳ.
 
 ## Tiến độ
 

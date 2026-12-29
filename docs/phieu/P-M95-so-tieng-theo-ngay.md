@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** mục Sản lượng của Hành trình viết ([P-B72](P-B72-hanh-trinh-viet.md), [P-B49](P-B49-noi-hanh-trinh-viet.md)).
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. Vòng 2 [#1056](https://github.com/nguyenvanhoang0/Lilikan/pull/1056). TL sửa tiếp theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 2.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1048](https://github.com/nguyenvanhoang0/Lilikan/pull/1048). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. Vòng 2 [#1056](https://github.com/nguyenvanhoang0/Lilikan/pull/1056). TL sửa tiếp theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 2. Hai cách xem Sản lượng: chủ dự án chốt 29/12 07:07.
 
 - **Làn** D · **Bước** Đợt 3 (7D) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1056 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M23](P-M23-hanh-trinh-phien-ghi-chu-cot-moc.md), [P-M29](P-M29-hanh-trinh-muc-tieu-theo-ky.md), [P-B44](P-B44-lenh-tauri-hanh-trinh-viet.md) đã gộp); **Mở khóa** [P-E34](P-E34-noi-san-luong.md)
@@ -43,7 +43,7 @@ Tác giả viết từ 23:30 ngày 19 tới 00:30 ngày 20, thêm 150 tiếng. L
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 366 ngày, 10.000 phiên.
-- **Ngoài miền:** phút theo Quyển; Mục tiêu viết đang tính cả chữ dán (chờ chủ dự án); so giữa hai kỳ; theo tuần, tháng.
+- **Ngoài miền:** phút theo Quyển; Mục tiêu viết thôi tính chữ dán ([P-C31](P-C31-muc-tieu-chi-tinh-chu-go.md)); chữ viết ở hồ sơ Wiki ([P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md), thêm sau, các số ở phiếu này là **Truyện thuần**); so giữa hai kỳ; theo tuần, tháng.
 
 ## Tiến độ
 
