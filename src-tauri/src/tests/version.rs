@@ -42,6 +42,7 @@ const WAIT: Duration = Duration::from_secs(15);
 
 #[derive(Default)]
 struct CaptureCounter {
+    /// Chỉ lượt chụp của Truyện; gói Toàn Thư viện theo nhịp riêng (P-A92).
     calls: AtomicUsize,
 }
 
@@ -50,8 +51,19 @@ impl PackageCodec for CaptureCounter {
         "version_backup_counter"
     }
 
-    fn capture(&self, _: &Connection, _: &PackageSelection) -> Result<ModuleRecords, AppError> {
-        self.calls.fetch_add(1, Ordering::AcqRel);
+    fn capture(
+        &self,
+        workspace: &Connection,
+        selection: &PackageSelection,
+    ) -> Result<ModuleRecords, AppError> {
+        let library = workspace.query_row(
+            "SELECT scope_id FROM scopes WHERE scope_kind = 'library'",
+            [],
+            |row| row.get(0),
+        )?;
+        if !selection.contains_scope(Uuid::from_bytes(library)) {
+            self.calls.fetch_add(1, Ordering::AcqRel);
+        }
         Ok(ModuleRecords::default())
     }
 }
@@ -396,10 +408,14 @@ impl Fixture {
         }
     }
 
+    /// Chính sách các gói của Truyện, không gồm gói Toàn Thư viện.
     fn backup_policies(&self) -> Vec<String> {
         self.read(|conn| {
-            let mut stmt =
-                conn.prepare("SELECT policy_code FROM backup_publications ORDER BY rowid")?;
+            let mut stmt = conn.prepare(
+                "SELECT policy_code FROM backup_publications
+                 WHERE scope_id IN (SELECT scope_id FROM scopes WHERE scope_kind = 'story')
+                 ORDER BY rowid",
+            )?;
             let rows = stmt.query_map([], |row| row.get(0))?;
             Ok(rows.collect::<Result<_, _>>()?)
         })
