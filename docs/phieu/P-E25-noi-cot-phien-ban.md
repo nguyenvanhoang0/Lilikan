@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 3, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL soát và mở 29/12 08:45: phiếu trước đã gộp, số dòng tính lại; chưa mô phỏng. TL sửa theo mô phỏng [#1117](https://github.com/nguyenvanhoang0/Lilikan/pull/1117). Vòng 2 [#1133](https://github.com/nguyenvanhoang0/Lilikan/pull/1133), [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md) mục 2 đến 4, [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md) mục 5: TL chốt nốt. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 1, 2 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Mô phỏng** #1133 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Mô phỏng** #1133 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B82](P-B82-cot-phien-ban-va-so-sanh.md), [P-B56](P-B56-lenh-tauri-phien-ban.md), [P-A76](P-A76-so-sanh-hai-moc-bo-qua-id-doan.md) đã gộp) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137); **Mở khóa** —
 
 ## Mục lục đọc
@@ -119,6 +119,7 @@
 - **Điểm nối:** `live-versions.svelte.ts` giữ danh sách và lượt ghi; `StudioPage.runExclusive` giữ mọi thao tác xin quyền sửa tới khi ghi xong; `DocPane.claim` mở bản đang viết sau khi ghi; `Frame.snapshot` là khóa mốc của khung.
 - **Lỗi tìm ra khi thử trên màn:** chữ tự lưu xong rồi mới Khôi phục thì phiên khép không gửi `session_end`, nên bản cũ không có trong «Các mốc». Đã sửa: Khôi phục thêm mốc cho bản đó trước (`DocPane.markSaved`).
 - **Ca:** `versions-live.spec.js` (1–5, 6, 7, 8, 9, 10, 12, chỉ đọc, 1.440 và 1.100 px), `version-writer.test.js` (1–9, 11, 12), `tabs.test.js` (10, dời Doc), `tests/version.rs` (Mục tiêu qua lệnh thật). Màn cũ chưa có cột nên độ đỏ kiểm bằng phá thử: mở lại bằng khóa không gian, bỏ thêm mốc, bỏ giữ trình soạn, bỏ `runExclusive`; bốn lần đều đỏ đúng ca.
+- **Ngoài phạm vi:** `live-scenes.spec.js` đếm hai nút trên ray thay một, vì ray có thêm cột này.
 - **Kiểm:** xem thân PR. Bộ Playwright chạy trên bộ lệnh mẫu, chưa chạy trong cửa sổ Tauri.
 - **Chỗ lệch bản sao:** khung một mốc có thêm nút «Khôi phục…» và hộp hỏi (Hợp đồng); cột có thêm dòng «Các mốc». Hộp bản chính bỏ hàng «Dò lại» (Hợp đồng).
 - **Chưa làm:** trạng thái «công cụ tắt», vì `ver.core` là tính năng lõi, không tắt được. Lệnh «Phiên bản» ở Bảng lệnh vẫn mờ, ngoài phạm vi.
