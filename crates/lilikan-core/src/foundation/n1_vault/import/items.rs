@@ -53,6 +53,8 @@ pub struct ImportItem {
     pub copy_blocked: Option<ImportCopyBlock>,
     /// Mọi dòng lệch đều có thể lấy từ gói.
     pub take_incoming_allowed: bool,
+    /// Khóa lý do khi codec từ chối riêng mục này. Trống nếu chỉ là chưa hỗ trợ.
+    pub take_incoming_blocked: Option<String>,
     /// Các Doc cần giữ để hết khác biệt.
     pub settled_by_keeping: Vec<Uuid>,
 }
@@ -67,7 +69,7 @@ use crate::{
     common::error::AppError,
     foundation::n1_vault::{
         object_registry::read_object,
-        package::{PackageScope, identity::record_uuid as uuid},
+        package::{IncomingSupport, PackageScope, identity::record_uuid as uuid},
     },
 };
 use rusqlite::{Connection, OptionalExtension};
@@ -100,7 +102,21 @@ struct Difference {
     identity: bool,
     field_conflict: bool,
     blocked: bool,
+    blocked_reason: Option<&'static str>,
     times: Option<(i64, i64)>,
+}
+
+impl Difference {
+    fn restrict(&mut self, support: &IncomingSupport) {
+        match support {
+            IncomingSupport::Allowed => {}
+            IncomingSupport::Unsupported => self.blocked = true,
+            IncomingSupport::Blocked { reason_key, .. } => {
+                self.blocked = true;
+                self.blocked_reason.get_or_insert(reason_key);
+            }
+        }
+    }
 }
 
 type Changes = BTreeMap<Uuid, Difference>;
@@ -111,7 +127,7 @@ pub(super) struct PreviewRows<'a> {
     pub(super) matches: &'a [ImportMatch],
     pub(super) restrictions: &'a [ImportCopyRestriction],
     pub(super) conflicts: &'a [ImportConflict],
-    pub(super) blocked_children: BTreeSet<Uuid>,
+    pub(super) blocked_children: BTreeMap<Uuid, IncomingSupport>,
 }
 
 fn title(row: &Value) -> Option<String> {
@@ -312,7 +328,8 @@ impl PreviewRows<'_> {
                         plan.module_comparison(id),
                         Some(ImportComparison::Different | ImportComparison::LegacyDifference)
                     ) {
-                        changes.entry(id).or_default().blocked |= !codec.supports_incoming(kind);
+                        let support = codec.supports_incoming(db, row, records)?;
+                        changes.entry(id).or_default().restrict(&support);
                     }
                 }
                 if !fields.is_empty() {
@@ -344,8 +361,10 @@ impl PreviewRows<'_> {
         let mut settled = BTreeMap::<Uuid, BTreeSet<Uuid>>::new();
         for m in self.matches.iter().filter(|m| m.kind != "doc_revision") {
             if m.conflict.is_some() {
-                changes.entry(owner(m.id)).or_default().blocked |=
-                    self.blocked_children.contains(&m.id);
+                let diff = changes.entry(owner(m.id)).or_default();
+                if let Some(support) = self.blocked_children.get(&m.id) {
+                    diff.restrict(support);
+                }
             }
             if !m.settled_by_keeping.is_empty() {
                 settled
@@ -434,6 +453,7 @@ impl PreviewRows<'_> {
                 settled_by_keeping,
                 identity_conflict: diff.identity,
                 take_incoming_allowed: !diff.identity && !diff.blocked && !diff.field_conflict,
+                take_incoming_blocked: diff.blocked_reason.map(str::to_owned),
                 copy_blocked,
             });
         }

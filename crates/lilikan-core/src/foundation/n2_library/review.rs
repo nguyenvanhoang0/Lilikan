@@ -120,6 +120,32 @@ pub(crate) fn enqueue_outside_wiki_ref_review(
     Ok(())
 }
 
+/// Đóng việc của các tham chiếu (trường, hồ sơ đích) đã rời trường, hoặc mở lại khi chúng
+/// quay về mà đích vẫn hỏng (`returned`), trong giao dịch của codec. Việc của tham chiếu
+/// khác giữ nguyên trạng thái.
+pub(crate) fn settle_wiki_ref_reviews(
+    tx: &Transaction<'_>,
+    links: &[(Uuid, Uuid)],
+    returned: bool,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    if links.is_empty() {
+        return Ok(());
+    }
+    tx.execute(
+        "UPDATE review_queue SET state=iif(?3,'open','done'), resolved_utc_ms=iif(?3,NULL,?2)
+         WHERE source_part='m02_wiki' AND (state='open')<>?3
+           AND item_kind IN ('wiki_ref_outside_package', 'wiki_ref_purged')
+           AND (json_extract(payload, '$.attribute_id'), CASE item_kind
+                   WHEN 'wiki_ref_purged' THEN json_extract(payload, '$.purged_profile_id')
+                   ELSE json_extract(payload, '$.outside_profile_id') END)
+             IN (SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]')
+                 FROM json_each(?1))",
+        params![json!(links).to_string(), now, returned],
+    )?;
+    Ok(())
+}
+
 /// Đóng các việc còn mở khi codec đã nạp hồ sơ thật cùng ID trong giao dịch.
 pub(crate) fn close_outside_wiki_ref_reviews(
     tx: &Transaction<'_>,

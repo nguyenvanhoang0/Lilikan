@@ -214,6 +214,17 @@ pub mod v1 {
             tx: &Tx,
             request: IdeaAdoptionsRequest,
         ) -> Result<Vec<IdeaAdoption>, AppError>;
+
+        /// Đọc định nghĩa trường theo lô mã trong từ điển của đúng `scope_id`, không lấy thêm từ
+        /// Thư viện. Trả theo thứ tự hỏi, mã lặp trả lặp, mã không có vào `missing`. Trường và
+        /// tùy chọn đang ẩn vẫn được trả. Bên ghi tự từ chối giá trị sai kiểu.
+        /// Bên cung cấp kiểm lô 1 đến 200 mã trước khi tra. Ngoài cận trả `input.invalid`.
+        /// Phạm vi không có trả `notfound.object`.
+        fn attribute_definitions(
+            &self,
+            tx: &Tx,
+            request: AttributeDefinitionsRequest,
+        ) -> Result<AttributeDefinitionsResult, AppError>;
     }
 
     /// Lô ý cần đọc, cùng một phạm vi.
@@ -301,5 +312,68 @@ pub mod v1 {
         pub profile_id: Uuid,
         /// Số neo khác nhau có quyết định xác nhận còn hiệu lực.
         pub link_count: i64,
+    }
+
+    /// Lô mã trường cần đọc trong một phạm vi.
+    #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+    #[serde(deny_unknown_fields)]
+    pub struct AttributeDefinitionsRequest {
+        /// Phạm vi giữ từ điển. Trường Dùng chung hỏi bằng phạm vi Thư viện.
+        pub scope_id: Uuid,
+        /// Từ 1 đến 200 mã trường.
+        pub codes: Vec<String>,
+    }
+
+    /// Kiểu giá trị của trường theo `[m02.attribute]` trong danh mục.
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    #[serde(rename_all = "snake_case")]
+    pub enum AttributeKind {
+        /// Chữ.
+        Text,
+        /// Số, có thể kèm đơn vị.
+        Number,
+        /// Ngày.
+        Date,
+        /// Một trong các tùy chọn của trường.
+        Option,
+        /// Tham chiếu hồ sơ.
+        Ref,
+    }
+
+    /// Tùy chọn của trường kiểu `option`.
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    pub struct AttributeOption {
+        /// ID mà giá trị của trường giữ.
+        pub option_id: Uuid,
+        /// Tên hiện hành.
+        pub label: String,
+        /// Đang ẩn khỏi danh sách chọn mới.
+        pub hidden: bool,
+    }
+
+    /// Định nghĩa của một trường trong phạm vi được hỏi.
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    pub struct AttributeDefinition {
+        /// Mã trường, có hiệu lực trong đúng phạm vi.
+        pub code: String,
+        /// Tên hiện hành.
+        pub label: String,
+        /// Kiểu giá trị.
+        pub kind: AttributeKind,
+        /// Đơn vị, nếu có.
+        pub unit: Option<String>,
+        /// Xếp theo thứ tự lưu rồi ID. Trống với kiểu khác `option`.
+        pub options: Vec<AttributeOption>,
+        /// Trường đang ẩn.
+        pub hidden: bool,
+    }
+
+    /// Kết quả tra lô mã trường.
+    #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+    pub struct AttributeDefinitionsResult {
+        /// Các trường có trong từ điển, theo thứ tự hỏi.
+        pub items: Vec<AttributeDefinition>,
+        /// Các mã từ điển không có, theo thứ tự hỏi.
+        pub missing: Vec<String>,
     }
 }

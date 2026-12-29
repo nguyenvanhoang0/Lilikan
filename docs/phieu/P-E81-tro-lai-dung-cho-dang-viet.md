@@ -13,15 +13,15 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 323–334 | 323–334 | 88 |
-| 2 | `app/src/app/App.svelte` | dòng 364–385 | 364–385 | 119 |
-| 3 | `app/src/app/App.svelte` | dòng 860–882 | 860–882 | 107 |
-| 4 | `app/src/app/App.svelte` | dòng 1575–1585 | 1575–1585 | 25 |
+| 1 | `app/src/app/App.svelte` | dòng 325–336 | 325–336 | 88 |
+| 2 | `app/src/app/App.svelte` | dòng 366–387 | 366–387 | 119 |
+| 3 | `app/src/app/App.svelte` | dòng 862–884 | 862–884 | 107 |
+| 4 | `app/src/app/App.svelte` | dòng 1594–1604 | 1594–1604 | 25 |
 | 5 | `app/src/lib/workspace/caret.ts` | dòng 28–58 | 28–58 | 146 |
 | 6 | `docs/thiet-ke/van-ban/M06-Tim-kiem.md` | dòng 22–27 | 22–27 | 84 |
 | 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 56–66 | 56–66 | 286 |
-| 8 | `app/src/app/App.svelte` | dòng 425–453 | 425–453 | 82 |
-| 9 | `app/src/app/App.svelte` | dòng 860–887 | 860–887 | 123 |
+| 8 | `app/src/app/App.svelte` | dòng 427–455 | 427–455 | 82 |
+| 9 | `app/src/app/App.svelte` | dòng 862–889 | 862–889 | 123 |
 | 10 | `app/src/app/DocPane.svelte` | dòng 298–372 | 298–372 | 336 |
 | 11 | `app/src/app/DocPane.svelte` | dòng 568–600 | 568–600 | 73 |
 | 12 | `app/src/app/StudioPage.svelte` | dòng 928–959 | 928–959 | 164 |

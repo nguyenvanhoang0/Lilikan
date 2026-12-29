@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 289–393 | 289–393 | 418 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 237–256 | 237–256 | 52 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 360–369 | 360–369 | 41 |
-| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 60–134 | 60–134 | 247 |
+| 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 166–240 | 166–240 | 247 |
 | 6 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.164 |
 
 ## Mục tiêu

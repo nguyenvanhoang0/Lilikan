@@ -307,7 +307,8 @@ fn k11_rejects_copies_that_would_share_a_document() {
     assert_eq!(error.code, "io.unreadable");
     assert!(copies(&vault, &[first, second]).is_empty());
 
-    import_new(&vault, &path, &[(first, COPY)]);
+    // Ý kia trỏ cùng Doc nên cũng bị coi là khác và phải chọn (P-M88).
+    import_new(&vault, &path, &[(first, COPY), (second, KEEP)]);
     let copy = only_copy(&vault, &[first, second]);
     assert_ne!(doc_of(&vault, copy), doc_of(&vault, first));
 }

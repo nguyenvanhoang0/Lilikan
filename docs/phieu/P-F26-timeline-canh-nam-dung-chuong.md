@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-56 (đỏ), MD-60.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md); **Mở khóa** —
+- **Cần có trước** [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md); **Mở khóa** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md)
 
 ## Mục lục đọc
 

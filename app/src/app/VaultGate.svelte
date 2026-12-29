@@ -56,6 +56,8 @@
   const canRecover = $derived(
     screen === "missing" && workspaceOpened && backupSample !== undefined,
   );
+  // Đã mở được bản làm việc thì «Để sau, vẫn viết» là nút chính; sang kho khác chỉ là liên kết phụ (P-E76).
+  const canSwitch = $derived(screen === "missing" && workspaceOpened);
   const busy = $derived(openingVault || desktopBusy || recoveryBusy);
 
   export function focusPrimary() {
@@ -170,6 +172,15 @@
     {:else if !workspaceOpened}
       <Button label={t("shell.vault.close_missing")} disabled />
     {/if}
+    {#if canSwitch}
+      <!-- Cắm lại ổ rồi thì vào thẳng, không phải đóng mở app (P-E76, ca 4). -->
+      <Button
+        label={t("shell.vault.retry")}
+        disabled={!canRetry}
+        {busy}
+        onclick={retry}
+      />
+    {/if}
     <span bind:this={primary}>
       {#if screen === "closed"}
         <Button
@@ -249,19 +260,32 @@
         {t("shell.vault.reopen")}
       </button>
     </p>
-  {:else if screen !== "closed" && folder !== null}
-    {@const target = folder}
-    {@const parent = screen === "missing"}
+  {:else if screen !== "closed" && (folder !== null || canSwitch)}
     <p class="footer secondary" bind:this={footer}>
-      <button
-        class="link"
-        type="button"
-        aria-disabled={busy}
-        onclick={() => void runDesktop(() => showVaultFolder(target, parent))}
-      >
-        {t(parent ? "shell.vault.open_parent" : "shell.vault.open_folder")}
-      </button>
-      {#if !parent}{t("shell.vault.locked_folder_hint")}{/if}
+      {#if folder !== null}
+        {@const target = folder}
+        {@const parent = screen === "missing"}
+        <button
+          class="link"
+          type="button"
+          aria-disabled={busy}
+          onclick={() => void runDesktop(() => showVaultFolder(target, parent))}
+        >
+          {t(parent ? "shell.vault.open_parent" : "shell.vault.open_folder")}
+        </button>
+        {#if !parent}{t("shell.vault.locked_folder_hint")}{/if}
+      {/if}
+      {#if canSwitch}
+        {#if folder !== null}·{/if}
+        <button
+          class="link"
+          type="button"
+          aria-disabled={busy}
+          onclick={() => void runDesktop(open)}
+        >
+          {t("shell.vault.choose_other")}
+        </button>
+      {/if}
     </p>
   {/if}
   {#if screen === "closed" && restore}

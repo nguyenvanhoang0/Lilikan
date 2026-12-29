@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** đóng app khi lưu lỗi, mở lại sau sự cố, mở kho lỗi.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 1:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0110-su-co.md), HD-85 đến HD-91.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -14,8 +14,8 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/StudioPage.svelte` | dòng 1480–1512 | 1480–1512 | 86 |
-| 2 | `app/src/app/App.svelte` | dòng 955–1000 | 955–1000 | 214 |
-| 3 | `app/src/app/App.svelte` | dòng 1440–1490 | 1440–1490 | 130 |
+| 2 | `app/src/app/App.svelte` | dòng 957–1002 | 957–1002 | 214 |
+| 3 | `app/src/app/App.svelte` | dòng 1452–1509 | 1452–1509 | 150 |
 | 4 | `src-tauri/src/window_recovery/windows/incident.rs` | dòng 270–292 | 270–292 | 55 |
 | 5 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 40–80 | 40–80 | 128 |
 | 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/storage.rs` | dòng 20–45 | 20–45 | 81 |

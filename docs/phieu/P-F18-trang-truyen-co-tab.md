@@ -17,7 +17,7 @@
 | 2 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
 | 3 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 243 |
 | 4 | `app/src/app/router.ts` | dòng 60–125 | 60–125 | 359 |
-| 5 | `app/src/app/App.svelte` | dòng 913–927 | 913–927 | 48 |
+| 5 | `app/src/app/App.svelte` | dòng 915–929 | 915–929 | 48 |
 | 6 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–75 | 1–75 | 305 |
 | 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 40–54 | 40–54 | 59 |
 | 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 515–525 | 515–525 | 26 |
