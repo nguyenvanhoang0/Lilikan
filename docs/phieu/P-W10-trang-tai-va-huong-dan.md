@@ -16,7 +16,7 @@
 | 1 | `docs/web/README.md` | dòng 15–25 | 15–25 | 112 |
 | 2 | `docs/web/README.md` | dòng 37–41 | 37–41 | 106 |
 | 3 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
-| 4 | `docs/phieu/P-C29-dong-goi-cai-dat-windows.md` | dòng 30–60 | 30–60 | 561 |
+| 4 | `docs/phieu/P-C29-dong-goi-cai-dat-windows.md` | dòng 30–60 | 30–60 | 564 |
 
 ## Mục tiêu
 

@@ -134,10 +134,16 @@ graph LR
 
 ## Đợt 5 · tính năng kết hợp và phát hành
 
-21 phiếu chưa xong.
+27 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
+| 0 | [P-A92](../phieu/P-A92-tu-sao-luu-ca-thu-vien.md) | Tự sao lưu cả Thư viện (thêm 29/12) | — |
+| 0 | [P-E75](../phieu/P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) | Thư mục kho là nơi sao lưu đầu tiên (thêm 29/12) | — |
+| 0 | [P-E76](../phieu/P-E76-thu-muc-kho-vang-van-viet-duoc.md) | Ổ chứa kho chưa cắm vẫn viết được (thêm 29/12) | — |
+| 1 | [P-A93](../phieu/P-A93-chuyen-thu-muc-kho.md) | Chuyển thư mục kho: chép, kiểm, đổi (thêm 29/12) | P-E76 |
+| 2 | [P-E77](../phieu/P-E77-man-chuyen-kho.md) | Màn «Chuyển kho…» (thêm 29/12) | P-A93 |
+| 3 | [P-E78](../phieu/P-E78-lan-dau-mo-app-viet-ngay.md) | Lần đầu mở app viết được ngay (thêm 29/12) | P-E71, P-E75, P-E77 |
 | 0 | [P-E71](../phieu/P-E71-mo-kho-nhan-ra-ban-sao-luu.md) | Mở kho nhận ra bản sao lưu; lần đầu không bật hộp chọn (thêm 29/12) | — |
 | 0 | [P-E72](../phieu/P-E72-chu-ve-noi-giu-truyen.md) | Chữ về nơi giữ truyện nói đúng (thêm 29/12) | — |
 | 1 | [P-A90](../phieu/P-A90-xuat-mot-truyen-thanh-goi-zip.md) | Xuất một Truyện thành một tệp gói `.zip` (thêm 29/12) | P-A87 |
@@ -155,7 +161,7 @@ graph LR
 | 2 | [P-E45](../phieu/P-E45-lenh-lien-ket-ten-va-dua-y.md) | Lệnh Tauri xác nhận tên trong bản văn và đưa ý vào Wiki | P-K04 |
 | 2 | [P-E49](../phieu/P-E49-cong-cu-o-khung-phu.md) | Mở Wiki, Ý tưởng, Timeline ở khung Phụ cạnh bản văn | P-B96 |
 | 2 | [P-K05](../phieu/P-K05-ung-vien-ten-wiki-trong-chuong.md) | Tìm tên hồ sơ có thể có trong một Chương để tác giả duyệt | P-M93, P-K04 |
-| 3 | [P-C30](../phieu/P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | P-E71, P-C29, P-A87, P-A90, P-E69, P-C35, P-C36, P-E25, P-E28, P-E33 |
+| 3 | [P-C30](../phieu/P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | P-E71, P-A92, P-E75, P-E76, P-C29, P-A87, P-A90, P-E69, P-C35, P-C36, P-E25, P-E28, P-E33 |
 | 3 | [P-E46](../phieu/P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | P-E45, P-T23, P-E29, P-E31 |
 | 3 | [P-E47](../phieu/P-E47-ten-wiki-trong-vung-viet.md) | Tên Wiki trong vùng viết: gạch dưới, xem nhanh, đổi hồ sơ | P-E45 |
 | 4 | [P-E48](../phieu/P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau khi viết xong một Chương | P-K05, P-E47, P-E31 |
@@ -165,6 +171,14 @@ graph LR
   PB52[P-B52] --> PC29[P-C29]
   PB54[P-B54] --> PC29[P-C29]
   PB96[P-B96] --> PE49[P-E49]
+  PA92[P-A92] --> PC30[P-C30]
+  PE75[P-E75] --> PC30[P-C30]
+  PE76[P-E76] --> PC30[P-C30]
+  PE76[P-E76] --> PA93[P-A93]
+  PA93[P-A93] --> PE77[P-E77]
+  PE77[P-E77] --> PE78[P-E78]
+  PE71[P-E71] --> PE78[P-E78]
+  PE75[P-E75] --> PE78[P-E78]
   PE71[P-E71] --> PC30[P-C30]
   PC29[P-C29] --> PC30[P-C30]
   PE25[P-E25] --> PC30[P-C30]

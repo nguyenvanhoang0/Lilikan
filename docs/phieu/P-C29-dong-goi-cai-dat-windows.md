@@ -48,7 +48,7 @@ Người thử tải một tệp cài, cài trên Windows chưa có WebView2 và
 ## Hợp đồng
 
 - Cài theo người dùng, không đòi quyền quản trị; **kèm sẵn trình cài WebView2 ngoại tuyến** (quyết định 11/12, thay `downloadBootstrapper` ở 12; bộ cài nặng thêm khoảng 127 MB).
-- `publisher` là «Lilikan» (chờ chủ dự án xác nhận, xem dưới); để trống thì Windows hiện nhà phát hành là «github» và khóa registry mang tên đó.
+- `publisher` là «Lilikan» (chủ dự án chốt 29/12 18:17), không đổi sau bản đầu; để trống thì Windows hiện nhà phát hành là «github» và khóa registry mang tên đó.
 - Phiên bản lấy từ `[workspace.package]`. Commit qua **biến môi trường do workflow đặt**, `build.rs` chuyển vào bản dựng; không có thì trống, để [P-E67](P-E67-phien-ban-o-tro-giup.md) ghi «bản thử trên máy».
 - **Workflow bộ cài** chạy tay và chạy theo `pull_request` có `paths` chỉ gồm tệp của bộ cài, để kiểm được trước khi gộp. Dữ liệu của ca 2, 3 là một vùng dữ liệu mẫu đặt sẵn; **không mở app giữa hai lần đo**, vì mở app là ghi thêm dòng chẩn đoán. Phần hiện ở Trợ giúp: [P-E67](P-E67-phien-ban-o-tro-giup.md). Tài liệu cài chỉ thư mục dữ liệu cho người muốn xóa sạch.
 - Cài đè bản mới giữ kho và cấu hình; bản cũ mở kho đã nâng cấp thì báo đúng, không ghi.

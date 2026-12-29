@@ -21,6 +21,7 @@ Bản để mọi tài khoản AI đọc được thiết kế mà không cần 
 
 ## Quyết định chờ ghép vào canvas
 
+- 29/12 18:17 (chủ dự án): lần đầu mở app tạo sẵn kho, vào thẳng Thư viện, có dòng «Kho của bạn ở … · Đổi chỗ…» và «Đã có truyện ở máy khác?» (P-E78); thư mục kho là nơi sao lưu đầu tiên (P-E75); thư mục kho vắng thì vẫn viết được (P-E76). Chạm A19 mục 4 (4a, 4c), B1, B4 (khối Kho, Nơi lưu gói). Câu «Kho là thư mục giữ các Truyện…» ở A19, B4 sai, câu đúng ở P-E72.
 - 18/12 (chủ dự án): bỏ ô Mệnh đề ở cột công cụ Soạn thảo; lối vào Mệnh đề là ＋ tab › Mệnh đề, cảnh báo ở cột Kiểm tra (theo T4, T15; 09 M6 đã sửa). **Cảnh báo ở cột Kiểm tra đã đổi 24/12:** vào tab Mệnh đề và Cần xử lý, cột Kiểm tra chỉ xem câu chữ (A1.2 #115, #118). **Đã ghép vào A0 ngày 22/12** (ray không còn ô Mệnh đề; A1.2 #95, A26, F5 ghi theo). Còn: A8 «Lối vào» và F27 (đủ đáp án, cảnh bắt đầu; Người nói, Người nhận chỉ ở «Sửa lượt») sửa ở P-T21.
 
 ## Chờ đưa lên canvas
