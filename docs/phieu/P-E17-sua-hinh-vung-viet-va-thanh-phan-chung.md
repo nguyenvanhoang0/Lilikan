@@ -9,28 +9,28 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E17`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E17`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-No-hinh.md` | dòng 86–86 | 86–86 | 60 |
 | 2 | `docs/phat-trien/Lilikan-No-hinh.md` | dòng 88–92 | 88–92 | 270 |
 | 3 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 230–253 | 230–253 | 164 |
-| 4 | `app/src/lib/editor/DocEditor.svelte` | dòng 84–149 | 84–149 | 207 |
+| 4 | `app/src/lib/editor/DocEditor.svelte` | dòng 84–149 | 84–149 | 226 |
 | 5 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 365–420 | 365–420 | 96 |
 | 6 | `app/src/lib/ui/overlay/Picker.svelte` | dòng 454–545 | 454–545 | 176 |
 | 7 | `app/src/lib/ui/basic/BackgroundJob.svelte` | dòng 28–156 | 28–156 | 242 |
 | 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 794–850 | 794–850 | 122 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 921–931 | 921–931 | 15 |
-| 10 | `app/src/app/StudioPage.svelte` | dòng 1008–1063 | 1008–1063 | 100 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 940–950 | 940–950 | 15 |
+| 10 | `app/src/app/StudioPage.svelte` | dòng 976–1086 | 976–1086 | 247 |
 | 11 | `app/src/lib/ui/overlay/menu.ts` | dòng 1–25 | 1–25 | 188 |
 | 12 | `app/src/lib/ui/overlay/Floating.svelte` | dòng 182–195 | 182–195 | 51 |
 | 13 | `app/src/lib/ui/overlay/MenuButton.svelte` | dòng 1–111 | 1–111 | 295 |
 | 14 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 95–160 | 95–160 | 167 |
 | 15 | `app/src/lib/features/transfer/JobCard.svelte` | dòng 92–135 | 92–135 | 107 |
 | 16 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 1136–1145 | 1136–1145 | 16 |
-| 17 | `app/src/app/StudioPage.svelte` | dòng 195–226 | 195–226 | 97 |
-| 18 | `app/src/app/StudioPage.svelte` | dòng 1182–1192 | 1182–1192 | 30 |
+| 17 | `app/src/app/StudioPage.svelte` | dòng 458–489 | 458–489 | 97 |
+| 18 | `app/src/app/StudioPage.svelte` | dòng 1205–1215 | 1205–1215 | 30 |
 
 ## Mục tiêu
 

@@ -2,6 +2,7 @@
 use super::event_time::time_changed;
 use super::marks::{read_world, stored_world, world_min};
 use super::*;
+use crate::contracts::timeline::v1::TimelineProvider;
 
 /// Hai mốc gốc và ngưỡng nhảy thời gian của một Truyện. Trường trống là chưa đặt.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -18,9 +19,11 @@ pub struct StoryOrigins {
 /// nên sửa lịch không làm mốc dời. Ghi lại đúng giá trị cũ thì không phát sự kiện.
 /// Trả `module.off` khi `tl.world` tắt hoặc mốc theo lịch mà `tl.cal` tắt, `input.invalid`
 /// khi mốc ngoài miền hoặc ngưỡng không phải số hữu hạn lớn hơn 0, `notfound.object` khi
-/// thiếu Truyện hay lịch.
-pub fn set_story_origins(
-    t: &Transaction,
+/// thiếu Truyện hay lịch. Đổi ngưỡng thì xét lại việc thiếu giờ của cảnh trong cùng giao dịch,
+/// lỗi đọc mạch kể trả nguyên để bên gọi quay lui.
+pub fn set_story_origins<'db>(
+    t: &Transaction<'db>,
+    timeline: &dyn TimelineProvider<Transaction<'db>>,
     story_id: StoryId,
     origins: StoryOrigins,
     now: UtcMs,
@@ -28,7 +31,7 @@ pub fn set_story_origins(
     require_feature(t, story_id.0, "tl.world")?;
     let stored = |mark: &Option<Mark>, field| {
         mark.as_ref()
-            .map(|mark| world_min(t, story_id, mark, field).map(stored_world))
+            .map(|mark| world_min(t, story_id.0, mark, field).map(stored_world))
             .transpose()
     };
     let gap = origins.gap_threshold_min;
@@ -52,6 +55,7 @@ pub fn set_story_origins(
     if new == old {
         return Ok(());
     }
+    let gap_changed = new.2 != old.2;
     if new == Default::default() {
         t.execute(
             "DELETE FROM cal_story_origins WHERE story_id=?",
@@ -71,7 +75,11 @@ pub fn set_story_origins(
         [story_id.to_bytes()],
         |r| r.get(0).map(ContextId::from_bytes),
     )?;
-    time_changed(t, story_id, context, None, now)
+    time_changed(t, story_id, context, None, now)?;
+    if gap_changed {
+        refresh_scene_time_reviews(t, timeline, context, now)?;
+    }
+    Ok(())
 }
 
 /// Phút của mốc truyện bắt đầu kể, trống khi chưa đặt.

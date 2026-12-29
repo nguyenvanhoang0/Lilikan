@@ -22,7 +22,7 @@ impl TimelineProvider<Transaction<'_>> for Line {
         _: &Transaction,
         _: NarrativeUnitsRequest,
     ) -> Result<Vec<NarrativeUnit>> {
-        unreachable!()
+        Ok(vec![])
     }
     fn presence(&self, _: &Transaction, _: PresenceRequest) -> Result<Vec<Presence>> {
         unreachable!()
@@ -161,7 +161,7 @@ impl Case {
         self.write(|t| archive::archive(t, &request, &[])).unwrap()
     }
     fn origins(&self, origins: StoryOrigins) -> Result<()> {
-        self.write(|t| set_story_origins(t, self.story, origins, 10))
+        self.write(|t| set_story_origins(t, &self.line, self.story, origins, 10))
     }
     fn starts_at(&self, minute: f64) {
         self.origins(StoryOrigins {

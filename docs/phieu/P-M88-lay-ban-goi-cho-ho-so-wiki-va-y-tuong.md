@@ -35,7 +35,7 @@
 | 20 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 143–175 | 143–175 | 65 |
 | 21 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 300–372 | 300–372 | 197 |
 | 22 | `docs/phat-trien/sqlite/workspace/m02_wiki/0002_dinh_nghia_truong.sql` | dòng 32–42 | 32–42 | 51 |
-| 23 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 49–138 | 49–138 | 279 |
+| 23 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 50–139 | 50–139 | 279 |
 | 24 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 22–72 | 22–72 | 215 |
 
 ## Mục tiêu

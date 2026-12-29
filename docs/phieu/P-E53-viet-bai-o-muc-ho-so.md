@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E53`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 840–875 | 840–875 | 172 |
-| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 60–180 | 60–180 | 850 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 515–560 | 515–560 | 192 |
+| 1 | `app/src/app/App.svelte` | dòng 861–895 | 861–895 | 168 |
+| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 60–185 | 60–185 | 881 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 627–627 | 627–627 | 0 |
 | 4 | `app/src/lib/features/wiki-edit/BodyEditor.svelte` | dòng 1–57 | 1–57 | 202 |
-| 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.144 |
+| 5 | `docs/phieu/P-K07-bai-viet-cua-muc-wiki.md` | dòng 36–86 | 36–86 | 1.160 |
 
 ## Mục tiêu
 

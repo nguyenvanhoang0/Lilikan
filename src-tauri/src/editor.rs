@@ -71,7 +71,8 @@ pub(crate) fn ed_doc_create(
 }
 
 /// Mở Doc. Khung chính nhận quyền sửa trước khi đọc (trả quyền của đích cũ nếu có), nên
-/// `can_edit` của kết quả phản ánh quyền vừa nhận. Kho chỉ đọc thì mở không quyền.
+/// `can_edit` của kết quả phản ánh quyền vừa nhận. Đọc lỗi sau khi nhận thì quyền về đích cũ
+/// (P-B95, bất biến 3). Kho chỉ đọc thì mở không quyền.
 #[tauri::command]
 pub(crate) fn ed_doc_open(
     state: State<'_, AppState>,
@@ -79,11 +80,21 @@ pub(crate) fn ed_doc_open(
 ) -> Result<EdDocOpenRes, AppError> {
     req.validate_workspace()?;
     let session = state.session()?;
-    if req.is_main_pane && !session.vault.is_read_only() {
-        acquire(&session, req.target, &req.pane_id)?;
-    }
+    let taken = if req.is_main_pane && !session.vault.is_read_only() {
+        acquire(&session, req.target, &req.pane_id)?
+    } else {
+        None
+    };
     let (target, is_main_pane) = (req.target, req.is_main_pane);
-    let res = session.editor.ed_doc_open(req)?;
+    let res = match session.editor.ed_doc_open(req) {
+        Ok(res) => res,
+        Err(error) => {
+            if let Some(taken) = taken {
+                give_back(&session, taken)?;
+            }
+            return Err(error);
+        }
+    };
     // Mở hay đổi Doc ở khung chính là tín hiệu đổi Doc của nhật ký (17 §6.6, P-B12); revision mở được ghi
     // nhận để quy dấu thao tác về Doc, nhánh và phiên bản (P-B14, B14-Q2).
     if is_main_pane && let Some(journal) = &session.journal {
@@ -98,40 +109,74 @@ pub(crate) fn ed_doc_open(
     Ok(res)
 }
 
-fn acquire(session: &Session, target: DocTarget, pane_id: &str) -> Result<(), AppError> {
+/// Quyền vừa chuyển sang đích mới, kèm nơi giữ trước đó để trả lại.
+struct Taken {
+    token: Uuid,
+    previous: Option<(DocTarget, String)>,
+}
+
+/// Nhận quyền sửa cho khung. `None` khi khung đã giữ sẵn đúng đích đó.
+fn acquire(session: &Session, target: DocTarget, pane_id: &str) -> Result<Option<Taken>, AppError> {
     let mut grant = session.lock_grant()?;
-    if let Some(held) = grant.as_ref() {
-        if held.target == target && held.pane_id == pane_id {
-            return Ok(());
-        }
-        // Giao diện đã chốt phần đang sửa của đích cũ trước khi đổi đích (`[luu] ghi_khi_doi_dich`).
-        session.editor.release_edit_rights(held.token)?;
-        let token = match session.editor.acquire_edit_rights(target, pane_id) {
-            Ok(token) => token,
-            Err(error) => {
-                // Đích mới không mở được: nhận lại quyền ở đích cũ để khung vẫn lưu tiếp được (17 §5.2).
-                let restored = session
-                    .editor
-                    .acquire_edit_rights(held.target, &held.pane_id)?;
-                if let Some(held) = grant.as_mut() {
-                    held.token = restored;
-                }
+    if grant
+        .as_ref()
+        .is_some_and(|held| held.target == target && held.pane_id == pane_id)
+    {
+        return Ok(None);
+    }
+    let previous = match grant.take() {
+        Some(held) => {
+            // Giao diện đã chốt phần đang sửa của đích cũ trước khi đổi đích (`[luu] ghi_khi_doi_dich`).
+            if let Err(error) = session.editor.release_edit_rights(held.token) {
+                *grant = Some(held);
                 return Err(error);
             }
-        };
-        *grant = Some(EditGrant {
-            target,
-            pane_id: pane_id.to_owned(),
-            token,
-        });
+            Some((held.target, held.pane_id))
+        }
+        None => None,
+    };
+    match session.editor.acquire_edit_rights(target, pane_id) {
+        Ok(token) => {
+            *grant = Some(EditGrant {
+                target,
+                pane_id: pane_id.to_owned(),
+                token,
+            });
+            Ok(Some(Taken { token, previous }))
+        }
+        Err(error) => {
+            // Đích mới không mở được: nhận lại quyền ở đích cũ để khung vẫn lưu tiếp được (17 §5.2).
+            restore(session, &mut grant, previous)?;
+            Err(error)
+        }
+    }
+}
+
+/// Trả quyền vừa nhận về đích cũ. Lệnh khác đã đổi quyền trong lúc đọc thì giữ quyền của lệnh đó.
+fn give_back(session: &Session, taken: Taken) -> Result<(), AppError> {
+    let mut grant = session.lock_grant()?;
+    if grant.as_ref().is_none_or(|held| held.token != taken.token) {
         return Ok(());
     }
-    let token = session.editor.acquire_edit_rights(target, pane_id)?;
-    *grant = Some(EditGrant {
-        target,
-        pane_id: pane_id.to_owned(),
-        token,
-    });
+    session.editor.release_edit_rights(taken.token)?;
+    *grant = None;
+    restore(session, &mut grant, taken.previous)
+}
+
+/// Không có đích cũ thì bỏ quyền: `grant` ở lại `None`.
+fn restore(
+    session: &Session,
+    grant: &mut Option<EditGrant>,
+    previous: Option<(DocTarget, String)>,
+) -> Result<(), AppError> {
+    if let Some((target, pane_id)) = previous {
+        let token = session.editor.acquire_edit_rights(target, &pane_id)?;
+        *grant = Some(EditGrant {
+            target,
+            pane_id,
+            token,
+        });
+    }
     Ok(())
 }
 

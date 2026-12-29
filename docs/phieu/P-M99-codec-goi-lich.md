@@ -2,21 +2,28 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, nhập gói; lệnh Lịch.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 3, 4, 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Tên hàm đổi ID con sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 10.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 3, 4, 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Tên hàm đổi ID con sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 10. TL viết lại theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108); hai câu chờ chủ dự án ghi ở Hợp đồng.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M89](P-M89-gio-cua-canh.md), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) ([P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md)
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1108 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) ([P-M89](P-M89-gio-cua-canh.md), [P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M99`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**11 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M99`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M84-codec-goi-quan-he.md` | dòng 28–75 | 28–75 | 1.098 |
 | 2 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 1–120 | 1–120 | 846 |
-| 3 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 120–290 | 120–290 | 1.019 |
+| 3 | `docs/phat-trien/sqlite/workspace/m05_cal/0001_khoi_tao.sql` | dòng 120–258 | 120–258 | 789 |
 | 4 | `docs/phat-trien/sqlite/workspace/m05_cal/0002_calendar.sql` | dòng 1–5 | 1–5 | 42 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 119–277 | 119–277 | 825 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 204–294 | 204–294 | 253 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 46–262 | 46–262 | 647 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/reference_path.rs` | dòng 38–60 | 38–60 | 80 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 1–117 | 1–117 | 412 |
+| 10 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 189–225 | 189–225 | 126 |
+| 11 | `crates/lilikan-core/src/modules/m05_cal/event_order.rs` | dòng 10–60 | 10–60 | 192 |
 
 ## Mục tiêu
 
@@ -25,9 +32,10 @@ Truyện có lịch Âm dương đã chỉnh, 7 cảnh có giờ, 3 sự kiện 
 ## Bất biến
 
 1. Phục hồi rồi chụp lại ra phần `m05_cal` giống từng byte.
-2. Một ngữ cảnh có đúng một dòng `main` sau mọi kiểu nhập.
-3. Sao chép cả Truyện: lịch, dòng, sự kiện có ID mới; mốc `at` trỏ lịch của bản sao.
+2. Một ngữ cảnh có **tối đa** một dòng `main` sau mọi kiểu nhập; có lịch hoặc sự kiện có giờ thì đúng một. Truyện chưa dùng giờ không có dòng nào và không được tạo thêm.
+3. Sao chép cả Truyện: lịch, dòng, sự kiện có ID mới, cả ba khóa chung toàn kho là `placement_id`, `telling_id`, `constraint_id`; mốc `at` trỏ lịch của bản sao.
 4. Bậc của lịch dùng mã chữ, không phải ID: giữ nguyên trong mọi trường hợp.
+5. **Cờ ẩn lịch của cảnh theo kho đích,** không chép từ gói: ẩn khi và chỉ khi lịch đó đang ở Lưu trữ tại kho đích. Lấy bản gói cho lịch thì cập nhật cờ của mọi cảnh theo lịch đó. Phục hồi vào kho trống giữ nguyên cờ.
 
 ## Bảng ca
 
@@ -41,18 +49,27 @@ Truyện có lịch Âm dương đã chỉnh, 7 cảnh có giờ, 3 sự kiện 
 | 6 | Có hàng ở bảng chưa hỗ trợ | từ chối, nêu bảng |
 | 7 | Tắt Lịch rồi sao lưu | vẫn mang đủ |
 | 8 | Lấy bản gói cho sự kiện A, giữ bản máy cho B; cặp A–B khác nhau ở hai bên | một hàng, theo bản máy |
-| 9 | Gói có A trước B, máy có B trước A qua C | `conflict.state` nêu các sự kiện, không ghi |
+| 9 | Gói có A trước B, máy có B trước A qua C; Lấy, Giữ, Sao chép Truyện | nhập được; cặp A–B của gói bị bỏ và được nêu tên; Sao chép thì đủ cặp vì không chung sự kiện với máy |
 | 10 | Đọc một ngày trong tháng nhuận Âm dương trước và sau phục hồi | cùng một nhãn |
+| 11 | Lịch X ở Lưu trữ trong gói, đang dùng ở máy; và ngược lại; Giữ, Lấy | cờ ẩn của cảnh đúng Bất biến 5 ở cả bốn tổ hợp |
+| 12 | Hai lịch khác ID cho cùng Truyện | còn cả hai, cảnh nào theo lịch nấy |
+| 13 | Truyện chưa có giờ nào; sao lưu, phục hồi | không có dòng nào, giống từng byte |
+| 14 | Cảnh giống nhau mà giờ khác nhau ở hai bên | theo quyết định của cảnh |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m05_cal/` (codec) và bộ thử; đăng ký codec ở adapter (`src-tauri/src/backup.rs`, `import_export.rs`). Không migration, không lệnh mới.
+`crates/lilikan-core/src/modules/m05_cal/` (codec) và bộ thử; đăng ký codec bằng một dòng ở `src-tauri/src/backup.rs`. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
-- Cài `PackageCodec`, `RestoreCodec` theo khuôn [P-M84](P-M84-codec-goi-quan-he.md), đổi ID con khi Sao chép cả Truyện ngay trong `load_import`, so lại ở `verify_import`, dùng `copy_origin` như `m02_wiki/package/copies.rs` ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md)) và hai phương thức xem trước của [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md).
+- Cài `PackageCodec`, `RestoreCodec` theo khuôn [P-M84](P-M84-codec-goi-quan-he.md), đổi ID con khi Sao chép cả Truyện ngay trong `load_import`, so lại ở `verify_import`, dùng `copy_origin` như `m02_wiki/package/copies.rs` ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md)) ; chỉ ba khóa ở Bất biến 3 đổi ở đây. `start_mark[]`, `end_mark[]` khai ở `optional_reference_targets`: N1 tự đổi ID lịch nằm trong mốc. Cài hai phương thức xem trước của [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md).
 - Đối tượng: `cal_calendar` (kèm bậc, tên gọi, khu vực), `cal_event` (kèm chỗ đặt, lần kể). Theo Truyện: dòng thời gian, mốc gốc. **Giờ của cảnh** khai cha là cảnh, theo quyết định của từng cảnh.
-- **Quan hệ thứ tự** là bản ghi riêng theo Truyện, mỗi cặp một hàng, vì nó thuộc cả hai sự kiện. Hai bên khác nhau thì giữ bản máy, trừ khi tác giả lấy bản gói cho cả hai sự kiện. Ghép vào làm khép vòng thì `conflict.state` kèm ID, không ghi gì.
+- **Giờ của cảnh có cha ở codec khác** (Timeline): chưa codec nào làm vậy. Thử chỗ này trước tiên, không được thì dừng và nêu ở kế hoạch.
+- **Quan hệ thứ tự** là bản ghi riêng, mỗi cặp một hàng, có `owner_scope_id`, **không khai cha**: khai cha là Truyện thì một cặp khác nhau làm cả Truyện thành mục phải chọn. N1 luôn đưa cho codec; codec bỏ qua cặp đã có ở máy, trừ khi tác giả lấy bản gói cho cả hai sự kiện.
+- **Thứ tự của gói và của máy ghép lại thành vòng** (chờ chủ dự án, làm theo mặc định này): giữ thứ tự ở máy, bỏ đúng những cặp của gói làm khép vòng, trả danh sách cặp đã bỏ để màn nói ra. Không chặn cả lượt: lúc codec được gọi thì Truyện và Chương đã ghi bền.
+- **Hai máy mỗi bên một lịch cho cùng Truyện** (chờ chủ dự án, làm theo mặc định này): giữ cả hai, cảnh nào theo lịch nấy, tác giả bỏ bớt ở Bộ lịch. Giữ bản máy cho Truyện mà máy chưa có dòng chính: tạo dòng chính bằng ID của gói khi sự kiện đầu tiên cần.
+- Cột chưa có mã ghi (lịch mượn, chủ lịch, chỗ đặt đang thử, dòng khác `main`, khu vực có nơi chốn) mà có giá trị: từ chối như bảng chưa hỗ trợ, nêu `<bảng>.<cột>`.
+- Không làm song song với [P-M97](P-M97-bo-lich-dang-dung.md), [P-M98](P-M98-lich-v1-tren-du-lieu-that.md), [P-E39](P-E39-lenh-tauri-lich.md).
 - Mang đủ cột của `cal_namings`, gồm `leap_after` và `name` thêm ở `0002_calendar.sql`.
 - Mang nguyên cả phút lẫn mốc; **không** tính phút lại từ mốc `at`.
 - Bảng chưa có mã ghi (khu vực Nâng cao, sự kiện lặp, du hành) mà có hàng thì từ chối sao lưu như [P-M84](P-M84-codec-goi-quan-he.md), nêu tên bảng.
@@ -60,7 +77,7 @@ Truyện có lịch Âm dương đã chỉnh, 7 cảnh có giờ, 3 sự kiện 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 3.000 cảnh, 10.000 sự kiện.
-- **Ngoài miền:** gói từ bản app mới hơn.
+- **Ngoài miền:** việc «Cảnh chưa có giờ» sau khi phục hồi, nhập (hàm xét lại của [P-A84](P-A84-diem-noi-chung-cua-lenh.md) lo); gói từ bản app mới hơn.
 
 ## Tiến độ
 
