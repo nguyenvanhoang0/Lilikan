@@ -81,7 +81,7 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 ## Tiến độ
 
 - [x] Bộ phân loại mốc, số thế hệ của mốc trang, ca 7 của b33, job lặp
-- [ ] Chẩn đoán b34
+- [ ] Chẩn đoán b34 (đã có mốc bị thiếu, chưa rõ nguyên nhân)
 - [ ] Sửa b34
 - [ ] 30 lượt, Bàn giao
 
@@ -103,23 +103,26 @@ MHT-04, MHT-05; tải của máy chạy CI Windows nằm trong miền của bộ
 
 **Đã xong**
 
-- `tests/reopen/navigation.rs`: phân loại ca 1–6 theo thế hệ cửa sổ và mã lượt điều hướng. Mốc mâu thuẫn ra «chưa kết luận». Dòng `B89_NAVIGATION` in mốc và kết luận ở mọi lượt đo và mọi lượt đỏ.
-- Mốc `replacement-page-ready` mang `generation`; mốc của trang cũ bị bỏ, ghi `a-stale-checkpoint`.
-- Quá 15 giây: in tiến trình con `msedgewebview2.exe` (`B89_PROCESSES`: loại, số luồng, CPU) và ngăn xếp trước khi dọn A, cho cả cửa sổ A ban đầu và cửa sổ thay.
-- Ca 7: thiếu `before_exit` thì không tính đạt và không vào phân bố; thay mẫu tối đa ba lần. Cận 900 ms và trần 5.000 ms không đổi.
-- Job lặp: bỏ điều kiện tên nhánh, ghim Rust 1.101.0, chạy `-p lilikan`. Bỏ `narrow_probe.ps1` vì job không còn bước đo hẹp của P-B52.
+- `navigation.rs`: phân loại ca 1–6 theo thế hệ cửa sổ và mã lượt điều hướng, in dòng `B89_NAVIGATION`. Mốc của trang cũ không được tính.
+- Quá 15 giây: in tiến trình con WebView2 (`B89_PROCESSES`) và ngăn xếp trước khi dọn A.
+- Ca 7: thiếu `before_exit` thì thay mẫu, tối đa ba lần. Cận 900 ms và trần 5.000 ms không đổi.
+- Job lặp theo `[đo Windows]`, ghim Rust 1.101.0. Bỏ `narrow_probe.ps1` vì không còn bước đo hẹp.
 
-**Số đo: chưa có.** Mọi kết quả trên là bằng đầu vào dựng sẵn và kiểm biên dịch cho Windows; ca chạy cửa sổ thật chờ CI.
+**Số đo đầu tiên** (nhánh tạm `lam/P-B89-do-moc-webview2`, PR #1286, **không gộp**: mở trang trống, gắn listener, rồi mới điều hướng). Bốn job Windows ở `5c7d5542`: ba lượt lặp xanh, job Tauri thường đỏ hai ca. Job Tauri của #1275 (dựng như sản phẩm) xanh.
 
-- Nhánh tạm `lam/P-B89-do-moc-webview2` (PR `[đo]` nêu ở #1275, **không gộp**) mở trang trống, gắn listener, rồi mới điều hướng. Chạy thử 3 lượt trước, mốc đúng thì nâng lên 30.
-- Chuỗi đối chứng 30 lượt dựng như sản phẩm: chạy trên #1275 sau chuỗi trên, để hai chuỗi không chiếm hết máy CI cùng lúc. Ở chuỗi này WebView2 không có mốc nên kết luận đúng là «chưa kết luận»; chỉ so tỷ lệ đỏ và thời gian.
-- Cửa sổ thay dùng thư mục WebView2 lạnh, khác `a-webview`. Thời gian tạo controller tính từ `replacement-build-started` tới `listener_attached`.
+| Mốc, ms từ lúc gọi điều hướng | 5b đỏ, cửa sổ thay | 5c đỏ, A ban đầu | Xanh, cửa sổ thay (27 lượt) | Xanh, A (72 lượt) |
+|---|---|---|---|---|
+| bắt đầu | 2.245 | 75 | chậm nhất 352 | chậm nhất 1.505 |
+| kết thúc | không có tới hạn 15 giây | không có tới hạn 15 giây | chậm nhất 1.538 | chậm nhất 2.672 |
+
+- Mốc đầu tiên bị thiếu ở cả hai chặng là `NavigationCompleted`: điều hướng đã bắt đầu rồi treo (ca 2).
+- Ở 5b, luồng giao diện còn mất hơn 5 giây mới chạy lệnh gắn listener sau khi dựng cửa sổ.
+- **Chưa rõ treo ở WebView2 hay ở phía app.** Mốc `page_requested` (WebView2 xin trang từ app) thêm sau lượt này để tách hai khả năng; hai lượt đỏ trên chưa có mốc đó và cũng chưa có ngăn xếp.
 
 **Bước kế**
 
-1. Đọc nhật ký PR `[đo]`, lọc `B89_NAVIGATION`, `B89_PROCESSES`, `B52_STACK`, `B52_PHASE`; lập bảng mốc một lượt đỏ và một lượt xanh.
-2. Chạy đối chứng: thêm `[đo Windows]` vào tiêu đề #1275 trước một lần đẩy có nội dung, rồi bỏ ra ngay sau đó.
-3. Chọn cách sửa theo mốc đầu tiên bị thiếu, thêm ca hồi quy. Mốc chỉ vào mã Lilikan thì dừng, báo TL.
-4. Không lượt nào đỏ ở ba chặng thì ghi số đo và báo TL, không sửa đoán.
+1. Đọc chuỗi 30 lượt ở #1286: lọc `B89_NAVIGATION`, `B89_PROCESSES`, `B52_STACK`, `B52_PHASE`. Lượt treo không có `page_requested` thì nghiêng về WebView2; có mà không kết thúc thì xem ngăn xếp luồng giao diện. Mốc chỉ vào mã Lilikan thì dừng, báo TL.
+2. Chạy đối chứng: thêm `[đo Windows]` vào tiêu đề #1275 trước một lần đẩy có nội dung, rồi bỏ ra ngay sau đó. Ở đây WebView2 không có mốc nên chỉ so tỷ lệ đỏ và thời gian.
+3. Sửa kèm ca hồi quy. b33 không tái hiện thì ghi số đo, báo TL.
 
 **Câu hỏi cho TL:** chưa có.

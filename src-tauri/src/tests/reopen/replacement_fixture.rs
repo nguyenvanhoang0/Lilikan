@@ -82,6 +82,7 @@ impl Drop for NavigationReport<'_> {
                 self.data,
                 REPLACEMENT_GENERATION,
                 cutoff,
+                clock::now(),
             );
         }
     }

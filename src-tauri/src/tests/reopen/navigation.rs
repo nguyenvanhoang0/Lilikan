@@ -18,8 +18,16 @@ const JOURNAL: &str = "navigation-marks";
 pub(in crate::tests) enum Event {
     ListenerAttached,
     NavigateCalled,
-    Starting { id: u64 },
-    Completed { id: u64, success: bool, status: i32 },
+    Starting {
+        id: u64,
+    },
+    /// WebView2 xin `index.html` qua giao thức của Tauri.
+    PageRequested,
+    Completed {
+        id: u64,
+        success: bool,
+        status: i32,
+    },
     TauriFinished,
     PageReady,
 }
@@ -47,6 +55,8 @@ pub(in crate::tests) enum Verdict {
     /// Tauri đã báo tải xong nhưng trang chưa gửi tín hiệu qua IPC.
     PageSilent,
     Loaded,
+    /// Lượt chờ kết thúc trước hạn khi trang còn đang tải.
+    Pending,
     Inconclusive {
         reason: &'static str,
     },
@@ -130,6 +140,21 @@ pub(in crate::tests) fn classify(marks: &[Mark], generation: u32, cutoff: Durati
     }
 }
 
+/// Như [`classify`], nhưng chỉ kết luận thiếu mốc khi `observed` đã tới hạn.
+fn classify_at(marks: &[Mark], generation: u32, cutoff: Duration, observed: Duration) -> Verdict {
+    match classify(marks, generation, cutoff) {
+        Verdict::NotStarted
+        | Verdict::Hung { .. }
+        | Verdict::MissingFinished
+        | Verdict::PageSilent
+            if observed < cutoff =>
+        {
+            Verdict::Pending
+        }
+        verdict => verdict,
+    }
+}
+
 /// Tên mốc của trang nếu mốc thuộc cửa sổ hiện hành. Trang không gửi thế hệ thì nhận như trước.
 pub(in crate::tests) fn accept_checkpoint(payload: &str, current: u32) -> Option<String> {
     #[derive(Deserialize)]
@@ -177,13 +202,15 @@ pub(in crate::tests) fn report(
     data: &Path,
     generation: u32,
     cutoff: Duration,
+    observed: Duration,
 ) -> io::Result<()> {
     let marks = read(data);
     let trace = serde_json::json!({
         "test": std::thread::current().name(),
         "generation": generation,
         "cutoff_us": cutoff.as_micros(),
-        "result": classify(&marks, generation, cutoff),
+        "observed_us": observed.as_micros(),
+        "result": classify_at(&marks, generation, cutoff, observed),
         "marks": marks,
     });
     writeln!(output, "B89_NAVIGATION {trace}")
