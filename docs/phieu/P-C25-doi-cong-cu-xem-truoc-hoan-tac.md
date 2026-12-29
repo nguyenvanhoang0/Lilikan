@@ -124,7 +124,7 @@ Lệnh Tauri và giao diện ([P-E04](P-E04-noi-bo-cong-cu.md)).
 
 - **Đã đọc:** 20/20. Đọc thêm trọn `kit.rs`, `scope.rs`, `module.rs`, `received.rs` vì phiếu sửa phần này; `toolset.ts` (`applyEdit`) để giữ đúng cách tính của màn mẫu.
 - **Đã xong:** `change_tools` (xem trước, áp, hoàn tác) và `read_tools`. Xem trước và áp cùng gọi `ToolScope::edited` trên một bản `ToolRows`; `selections_at` nhận bản nháp đó thay cho dòng đã lưu. Tệp: `tools.rs` (kiểu và ca dùng), `tool_edit.rs` (tính dòng mới), `tool_history.rs` (lượt trong sự kiện), `tool_rows.rs` (nạp, so, ghi). Bất biến 7 nằm ở `selections_at`, nên `cfg_kit_apply` ở Truyện cũng theo.
-- **Kiểm:** đủ bộ lệnh `AGENTS.md`; kết quả từng lệnh ở thân PR. 15 lỗi cài thử, lỗi nào cũng bị ít nhất một ca của Bảng ca bắt.
+- **Kiểm:** đủ bộ lệnh `AGENTS.md`; kết quả từng lệnh ở thân PR. 22 lỗi cài thử, lỗi nào cũng bị ít nhất một ca của Bảng ca bắt.
 - **Bộ thử cũ:** `review_c02_feature_sources_resolve_in_order_at_each_scope` dựng Truyện chưa có bản chụp, áp `none`, rồi chờ thấy tính năng của Thư viện; trái Bất biến 7. Bỏ dòng dựng áp `none` ở Truyện, **không đổi kỳ vọng nào**.
 - **Kiểu TS:** `ChangeToolsReq`, `ChangeToolsRes`, `ReadToolsRes` không xuất, vì `check_generated_ts.py` chỉ nhận `*Req`, `*Res` có lệnh Tauri. P-E04 đặt kiểu theo tên lệnh; sáu kiểu thành phần đã xuất.
 - **Còn mở:** [P-E04](P-E04-noi-bo-cong-cu.md) nối lệnh. Chạm #1111 ở `mod.rs`, `scope.rs`, `tests.rs`: bên gộp sau lấy `main`.
