@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 07:00 (UTC+07:00)
 - **Ảnh hưởng đến** danh sách Mệnh đề ([P-E42](P-E42-noi-man-menh-de.md)).
-- **Bản sửa của** Không có. Viết theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080), câu 8 (TL 29/12). Câu lọc của A8 có bốn vai; hai vai này cần bảng câu trả lời của từng mệnh đề.
+- **Bản sửa của** Không có. Viết theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080), câu 8 (TL 29/12). Câu lọc của A8 có bốn vai; hai vai này cần bảng câu trả lời của từng mệnh đề. TL sửa theo mô phỏng [#1088](https://github.com/nguyenvanhoang0/Lilikan/pull/1088): dùng đúng luật của A8.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1088 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K10`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**9 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K10`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,6 +19,9 @@
 | 4 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 138–185 | 138–185 | 206 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/answers/load.rs` | dòng 1–60 | 1–60 | 275 |
 | 6 | `docs/phieu/P-M67-bang-cau-tra-loi-theo-nguoi.md` | dòng 30–60 | 30–60 | 593 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 232–262 | 232–262 | 139 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 65–88 | 65–88 | 124 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 9–49 | 9–49 | 116 |
 
 ## Mục tiêu
 
@@ -26,14 +29,15 @@ Truyện có 40 mệnh đề. Lọc «mệnh đề đang mở mà ông lão tin 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m06_prop/` và bộ thử. Không migration, không lệnh (P-E41 thêm trường vào lệnh có sẵn).
+`crates/lilikan-core/src/modules/m06_prop/` và bộ thử. Không migration, không lệnh, trừ trường hợp P-E41 đã gộp trước (xem Hợp đồng).
 
 ## Hợp đồng
 
 - `Filter` có thêm `standing: Option<(TurnSubject, Standing)>`, `Standing` gồm `Correct` và `Wrong`. Xét ở **ô sau lượt cuối còn được tính** (chỗ đóng của P-M91 vẫn cắt lượt).
-- Định nghĩa đúng, sai lấy từ `Verdict` của P-M67, không viết luật mới: `Correct` là `Known`, `RightForWrongReason`; `Wrong` là `Wrong`, `HardWrong`. Các nhãn khác (biết một phần, nghi, chưa biết, chưa xác định): không thuộc nhóm nào. Mệnh đề chưa có đáp án cuối: không thuộc nhóm nào.
+- **Đúng, sai theo A8,** dùng lại `Board::grades` của P-M91 với `ClosingOptions::default()`, không viết luật mới: `Correct` là đủ **hoặc biết một phần**; `Wrong` là sai, tin cứng sai, nghi sai. Cùng nghĩa với «người còn tin sai» ở điểm đóng và với màn P-E21. Mệnh đề chưa có đáp án cuối, người chưa biết: không thuộc nhóm nào.
 - Người chưa có hàng ở mệnh đề đó: không khớp.
-- Lọc sau các điều kiện rẻ (trạng thái, Chương, người tham gia), rồi mới tính bảng. Thứ tự kể và chỗ đóng đọc **một lần** cho cả danh sách, không đọc lại theo từng mệnh đề.
+- Lọc sau các điều kiện rẻ (trạng thái, Chương, người tham gia), rồi mới tính bảng. Thứ tự kể và chỗ đóng đọc **một lần** cho cả danh sách, không đọc lại theo từng mệnh đề: khi có `standing`, `ClosingMap` nạp trước và phần tìm Chương hiện hành dùng chung `map.order` (`apply_current_chapters` nay tự đọc riêng).
+- Đưa lên lệnh: phiếu nào gộp **sau** giữa phiếu này và [P-E41](P-E41-lenh-tauri-menh-de.md) thì thêm `standing` vào `Req` của `prop_list`.
 - Không bật bộ lọc này thì số câu SQL và kết quả như nay.
 
 ## Miền hỗ trợ
@@ -49,11 +53,13 @@ Truyện có 40 mệnh đề. Lọc «mệnh đề đang mở mà ông lão tin 
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu; kết quả bằng cách đọc `answer_table` từng mệnh đề rồi lọc tay, trên bộ mẫu đợt 4.
+- [ ] Ca ở Mục tiêu; kết quả bằng cách đọc `answer_table` từng mệnh đề rồi lọc tay, trên truyện mẫu «Ai làm vỡ chậu cây?» ở `tests/turns/answers.rs`, dựng thêm cho đủ 40 mệnh đề.
 - [ ] Mệnh đề đã đóng mà lượt sau chỗ đóng đổi ô: lọc theo ô tại chỗ đóng.
 - [ ] Người giả vờ: theo điều người đó thật sự tin, không theo điều nói ra.
 - [ ] Độc giả là người được lọc.
-- [ ] 1.000 mệnh đề: ghi thời gian ở bản phát hành và số câu SQL đọc thứ tự kể (một).
+- [ ] Hai người chỉ biết «Không phải Dũng», một nghe từ lời thật, một từ lời dối: cùng thuộc «biết đúng».
+- [ ] Người nghi đúng, nghi sai: khớp `still_wrong` của điểm đóng.
+- [ ] 1.000 mệnh đề: ghi thời gian ở bản phát hành và số lượt đọc thứ tự kể (một, đếm bằng `units_calls` sẵn có).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

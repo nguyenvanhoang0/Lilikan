@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** tab Mệnh đề, Soạn thảo.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hoàn tác và bộ lọc sửa 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5, 6.
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hoàn tác và bộ lọc sửa 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 5, 6. Hai câu cuối theo mô phỏng [#1090](https://github.com/nguyenvanhoang0/Lilikan/pull/1090).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E50](P-E50-diem-ket-thuc-menh-de.md) ([P-E21](P-E21-man-menh-de.md) đã gộp); **Mở khóa** —
@@ -33,6 +33,8 @@ Như Mục tiêu của [P-E21](P-E21-man-menh-de.md) trên kho thật. Đang vi�
 - Hai vai «biết đúng», «tin sai» của câu lọc cần [P-K10](P-K10-loc-menh-de-theo-nguoi-biet.md): chưa có thì ẩn hai lựa chọn đó.
 - Câu «giả vờ, trong lòng không đổi» (`causeText` ở `labels.ts`) chỉ dùng khi lượt là **giả vờ**: người giả vờ rồi thấy bằng chứng thì điều hiện ra đổi mà điều tin không đổi, nay lượt bằng chứng cũng bị ghi câu đó (duyệt PR #1050).
 - Người có mặt chỉ là gợi ý; cảnh chưa ghi ai thì để trống, không đoán từ bản văn.
+- **Trùng câu hỏi:** mọi `conflict.state` của M6 đều mang một ID ở `detail`. Chỉ mở mệnh đề ở `detail` khi ID đó khác `op_id` và khác ID lượt vừa gửi.
+- Mệnh đề ở trang Lưu trữ có nút Khôi phục, gọi `prop_restore` (`vault_restore` không nhận loại này).
 - Lượt mất cảnh hiện ở dải riêng, gắn lại hoặc ẩn.
 
 ## Miền hỗ trợ

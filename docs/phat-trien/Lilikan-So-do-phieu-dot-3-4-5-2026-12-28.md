@@ -10,7 +10,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 
 ## Đợt 3 · nối màn vào kho thật
 
-53 phiếu chưa xong.
+54 phiếu chưa xong.
 
 | Tầng | Phiếu | Nội dung | Chờ |
 |---|---|---|---|
@@ -24,6 +24,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-K07](../phieu/P-K07-bai-viet-cua-muc-wiki.md) | Bài viết của từng mục hồ sơ Wiki, lõi (thêm 29/12) | — |
 | 1 | [P-K08](../phieu/P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) | Bài viết của mục: sao lưu, sao chép, lệnh (thêm 29/12) | P-K07, P-A75, P-M88, P-C32 |
 | 2 | [P-K09](../phieu/P-K09-gop-ho-so-co-bai-viet.md) | Gộp hồ sơ có bài viết (thêm 29/12) | P-K08 |
+| 1 | [P-K11](../phieu/P-K11-sao-chep-rieng-y-co-noi-dung.md) | Sao chép riêng một ý có nội dung riêng (thêm 29/12) | P-A75 |
 | 0 | [P-C31](../phieu/P-C31-muc-tieu-chi-tinh-chu-go.md) | Mục tiêu viết chỉ tính chữ gõ (thêm 29/12) | — |
 | 1 | [P-C32](../phieu/P-C32-nhat-ky-viet-o-ho-so-wiki.md) | Nhật ký ghi riêng chữ ở hồ sơ Wiki (thêm 29/12) | P-K07, P-M95 |
 | 2 | [P-E54](../phieu/P-E54-san-luong-hai-cach-xem.md) | Sản lượng xem hai cách (thêm 29/12) | P-E34, P-C32 |
