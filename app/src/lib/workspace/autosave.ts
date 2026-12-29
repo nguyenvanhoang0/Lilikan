@@ -114,6 +114,8 @@ export class Autosave {
   // Số lần đã gửi lại lượt đang chờ.
   #resends = 0;
   #failed: AppError | null = null;
+  // Lượt đã làm dừng vòng lưu, giữ để `retry` gửi lại đúng `op_id` của nó.
+  #failedSave: PendingSave | null = null;
   #firstChangeAt: number | null = null;
   #idleTimer: ReturnType<typeof setTimeout> | null = null;
   #maxTimer: ReturnType<typeof setTimeout> | null = null;
@@ -152,6 +154,22 @@ export class Autosave {
     const run = this.#chain.then(() => this.#drain(kind));
     this.#chain = run.catch(() => undefined);
     return run.then(() => this.#revision);
+  }
+
+  // Tác giả bấm Thử lại sau khi vòng lưu đã dừng (phiếu P-E26): gửi lại đúng lượt lỗi, cùng `op_id` vì lượt đó có thể
+  // đã ghi mà mất phản hồi, rồi tới phần gõ thêm.
+  retry(): Promise<string> {
+    const failed = this.#failedSave;
+    if (this.#failed !== null && failed !== null) {
+      this.#failed = null;
+      this.#failedSave = null;
+      this.#pending = pendingSave(failed.req, failed.marks);
+      if (this.#dirty === failed.req.content) this.#dirty = null;
+      this.#dirtyMarks = this.#dirtyMarks.slice(failed.marks.length);
+      // `#drain` cộng một khi gửi lại lượt đang chờ: lượt bấm này là lượt đầu.
+      this.#resends = -1;
+    }
+    return this.flush("manual");
   }
 
   // Bỏ vòng lưu. Phần chưa gửi lưu không còn được ghi, nên dấu của nó cũng bỏ (17 §5.2 bất biến 2).
@@ -241,6 +259,7 @@ export class Autosave {
           // Nội dung của lượt này quay về phần chưa lưu (hoặc nằm trong bản mới hơn): dấu đi theo, giữ thứ tự.
           this.#dirtyMarks = [...pending.marks, ...this.#dirtyMarks];
           this.#failed = error;
+          this.#failedSave = pending;
           this.#options.onError?.(error);
         }
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- Bên gọi `flush` nhận AppError như bridge.

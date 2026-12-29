@@ -18,6 +18,7 @@
   import StudioTabs from "../lib/features/studio-tabs/StudioTabs.svelte";
   import {
     createDocWorkspace,
+    documentName,
     findMain,
     nameFrame,
     placeDoc,
@@ -28,6 +29,11 @@
     type SpaceChange,
     type Workspace,
   } from "../lib/features/studio-tabs/tabs";
+  import { resumeNotice } from "../lib/features/resume/resume";
+  import ResumeNotice from "../lib/features/resume/ResumeNotice.svelte";
+  import { versionName } from "../lib/features/versions/labels";
+  import type { ScopeFeatures } from "../lib/bridge/scope-features";
+  import type { VerListRes } from "../lib/types/gen/VerListRes";
   import { realFeatureViews } from "../lib/shell/registry";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { Chapter } from "../lib/types/gen/Chapter";
@@ -55,6 +61,8 @@
   import type { DocPaneApi } from "./doc-pane";
   import DocPane from "./DocPane.svelte";
   import DocTitle from "./DocTitle.svelte";
+  import StudioStatus from "./StudioStatus.svelte";
+  import type { StudioStatusOptions } from "./studio-status";
   import FormatBar from "../lib/editor/FormatBar.svelte";
   import { WINDOW_ACTIVATION } from "./window-activation";
 
@@ -72,6 +80,8 @@
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
+    status: StudioStatusOptions;
+    features: ScopeFeatures;
     // Trình soạn đã nhận được chữ (phiếu P-B61).
     oneditable?: () => void;
     onopenmain: () => Promise<TargetResult["status"] | undefined>;
@@ -120,6 +130,8 @@
     onmain,
     resume,
     searchOpening,
+    status,
+    features,
     oneditable,
     onopenmain,
     readOnly,
@@ -206,8 +218,74 @@
   const formatEditor = $derived(
     moving === null ? (editPane?.formatEditor() ?? null) : null,
   );
-  const editOpened = $derived(editPane?.openedDoc() ?? null);
   const frames = $derived(current.tabs.flatMap((tab) => tab.frames));
+
+  // ---------- dải báo của Viết tiếp và thanh trạng thái ----------
+
+  // Khung đang sửa; kho chỉ đọc hay chưa khung nào mở được để sửa thì là bản chính.
+  const statusFrame = $derived(
+    frames.find(({ id }) => id === current.editFrameId) ?? mainFrame,
+  );
+  const statusTarget = $derived(statusFrame ? targetOf(statusFrame) : null);
+  const statusPane = $derived(
+    statusFrame ? panes.get(statusFrame.id) : undefined,
+  );
+  const tabOf = (frameId: string | undefined) => {
+    const tab = current.tabs.find((entry) =>
+      entry.frames.some(({ id }) => id === frameId),
+    );
+    return tab ? (tab.customName ?? documentName(tab) ?? "") : "";
+  };
+
+  // Điểm chỉ báo một lần, ở đúng Doc vừa mở tới.
+  const resumeKey = untrack(() => (resume ? docKey(resume.target) : null));
+  const resumeCase = untrack(() =>
+    resume ? resumeNotice(resume.outcome) : null,
+  );
+  const resumePane = $derived(
+    frames
+      .filter((frame) => docKey(targetOf(frame)) === resumeKey)
+      .map(({ id }) => panes.get(id))
+      .find((found) => found !== undefined),
+  );
+  // `undefined` là chưa đọc xong: dải chờ tên phiên bản để câu không đổi trước mắt tác giả.
+  let resumeVersions = $state.raw<VerListRes | null | undefined>();
+  // Đoạn đã mở tới, chụp một lần để câu không đổi theo con trỏ.
+  let resumeParagraph = $state<number | null>(null);
+  $effect(() => {
+    const paragraph = resumePane?.counts()?.paragraph;
+    if (resumeCase === null || resumeParagraph !== null) return;
+    if (paragraph !== undefined && resumed) resumeParagraph = paragraph;
+  });
+  $effect(() => {
+    if (resumeCase === null || resumeKey === null) return;
+    const [context_id, doc_id] = JSON.parse(resumeKey) as [
+      DocTarget["context_id"],
+      DocTarget["doc_id"],
+    ];
+    // Đọc lỗi thì dải vẫn hiện, chỉ thiếu số phiên bản.
+    void commands
+      .verList({ context_id, doc_id })
+      .catch(() => null)
+      .then((res) => (resumeVersions = res));
+  });
+  const resumeLabels = $derived.by(() => {
+    const named = (id: string | undefined) => {
+      const found = resumeVersions?.versions.find(
+        ({ version_id }) => version_id === id,
+      );
+      return found ? versionName(found) : "";
+    };
+    const frame = frames.find(
+      (candidate) => docKey(targetOf(candidate)) === resumeKey,
+    );
+    return {
+      version: named(resumePane?.openedDoc()?.version_id),
+      main: named(resumeVersions?.main_version_id),
+      doc: frame ? namesOf(frame).label : "",
+      paragraph: resumeParagraph ?? 1,
+    };
+  });
 
   function setSpace(next: Workspace) {
     const before = mainKey;
@@ -930,13 +1008,6 @@
         />
       {/key}
     {/if}
-    {#if editOpened !== null && editOpened.can_edit}
-      <span class="status" role="status">
-        {editPane?.isUnsaved()
-          ? t("studio.save.unsaved")
-          : t("studio.save.saved")}
-      </span>
-    {/if}
     {#if opened !== null}
       <div class="bar-actions">
         <MenuButton
@@ -955,6 +1026,10 @@
   {/if}
   {#if copyError !== null}
     <p class="copy-error" role="alert">{copyError}</p>
+  {/if}
+
+  {#if resumeCase !== null && resumeParagraph !== null && resumeVersions !== undefined && resumePane}
+    <ResumeNotice name={resumeCase} labels={resumeLabels} />
   {/if}
 
   <div class="frames">
@@ -1031,6 +1106,24 @@
       {/snippet}
     </StudioTabs>
   </div>
+
+  <StudioStatus
+    {commands}
+    {features}
+    {...status}
+    pane={statusPane}
+    target={statusTarget}
+    story={statusTarget
+      ? places.get(docKey(statusTarget))?.story_id
+      : undefined}
+    frames={frames.length}
+    tabs={current.tabs.length}
+    editDoc={statusFrame ? namesOf(statusFrame).title : ""}
+    editTab={tabOf(statusFrame?.id)}
+    mainTab={tabOf(mainFrame?.id)}
+    {readOnly}
+    onleave={() => statusPane?.formatEditor()?.editor.commands.focus()}
+  />
 </article>
 
 {#if exportJob && !exportMinimized}
@@ -1180,7 +1273,6 @@
     outline-offset: var(--focus-ring-width);
   }
 
-  .status,
   .notice {
     margin: 0;
     font-size: var(--font-size-secondary);

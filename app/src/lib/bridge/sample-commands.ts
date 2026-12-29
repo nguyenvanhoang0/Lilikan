@@ -776,10 +776,12 @@ export function sampleCommands(
       fail,
     ),
     cfgLocalGet({ key }) {
+      const stored = JSON.parse(
+        storage.getItem(settingKey(key)) ?? "null",
+      ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"];
+      // Như lõi: chưa đặt thì trả mặc định của danh mục.
       return Promise.resolve({
-        value: JSON.parse(
-          storage.getItem(settingKey(key)) ?? "null",
-        ) as Awaited<ReturnType<WritingCommands["cfgLocalGet"]>>["value"],
+        value: stored ?? (key === "ed.chapter_length" ? 2000 : null),
       });
     },
     jourGoalList: ({ scope, today, include_archived }) =>
@@ -794,6 +796,12 @@ export function sampleCommands(
                   g.scope.story === scope)),
           )
           .map((g) => goalAt(g, today)),
+      })),
+    jourGoalPinList: ({ today }) =>
+      libraryRead(() => ({
+        pins: goals
+          .filter((g) => g.pinned && g.state !== "archived")
+          .map((g, sort) => ({ goal: goalAt(g, today), sort })),
       })),
     jourGoalProgressGet: ({ goal_id, day }) =>
       libraryRead(() => {
@@ -1551,6 +1559,28 @@ export function sampleCommands(
             }),
       );
     },
+    // Bản mẫu mỗi Doc có đúng một phiên bản, là bản chính.
+    verList: (req) =>
+      attempt(() => {
+        const doc = findDoc(req);
+        return {
+          main_version_id: doc.version_id,
+          main_auto: true,
+          working_revision_id: doc.revision_id,
+          versions: [
+            {
+              version_id: doc.version_id,
+              version_no: 1,
+              label: null,
+              source_revision_id: null,
+              tip_revision_id: doc.revision_id,
+              created_utc_ms: doc.updated_utc_ms ?? 0,
+            },
+          ],
+          revisions: [],
+          checkpoints: [],
+        };
+      }),
     edResumeGet: (req) =>
       attempt(() => {
         const saved =

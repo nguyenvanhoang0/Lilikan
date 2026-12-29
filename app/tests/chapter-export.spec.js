@@ -116,7 +116,7 @@ test("B51-2 copies plain text matching Ctrl+C and round-trips empty paragraphs o
   await page.keyboard.press("Control+i");
   await page.keyboard.type("Đoạn ba");
   await page.keyboard.press("Control+i");
-  await expect(page.getByRole("status")).toHaveText("Đã lưu");
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i);
 
   await menuButton(page).click();
   await page.getByRole("menuitem", { name: "Sao chép văn bản thuần" }).click();
@@ -337,7 +337,7 @@ test("B51-7 shows catalog toast and retry when initial metadata read fails, rest
     .poll(() => calls(page, "edDocSave").then((l) => l.length))
     .toBe(1);
   await expect(
-    page.getByRole("status").filter({ hasText: "Đã lưu" }),
+    page.locator("[data-status-save]").filter({ hasText: /đã lưu/i }),
   ).toBeVisible();
   const stateAfterSave = await sampleState(page);
 

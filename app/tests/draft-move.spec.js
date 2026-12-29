@@ -375,7 +375,7 @@ test("B60-5 a failed move reopens the doc where it was and names the module", as
   await expect(editor(page)).toContainText("Còn đủ");
   expect(await hash(page)).toBe(OLD_URL);
   await page.keyboard.type("!");
-  await expect(page.getByRole("status").first()).toHaveText("Đã lưu", {
+  await expect(page.locator("[data-status-save]")).toHaveText(/đã lưu/i, {
     timeout: 15_000,
   });
 });

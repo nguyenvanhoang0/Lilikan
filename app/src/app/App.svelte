@@ -10,6 +10,10 @@
   import { isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
   import { backupError } from "../lib/features/settings/backup-text";
+  import {
+    LIVE_STATUS_ITEMS,
+    type StatusItemId,
+  } from "../lib/features/resume/status";
   import SettingsGeneral from "../lib/features/settings-general/SettingsGeneral.svelte";
   import {
     DEFAULT_APPEARANCE,
@@ -94,6 +98,8 @@
     savedTrail,
     type Route,
   } from "./router";
+  import LiveResumeCard from "./LiveResumeCard.svelte";
+  import type { LastBackup, StudioStatusOptions } from "./studio-status";
   import StudioPage from "./StudioPage.svelte";
   import TitleBar from "./TitleBar.svelte";
   import VaultGate from "./VaultGate.svelte";
@@ -272,6 +278,8 @@
   );
   // Điểm Viết tiếp lúc khởi động, chỉ dùng cho lần mở Studio đầu tiên.
   let startupResume = $state<StartupResume | null>(null);
+  // Điểm của lượt bấm thẻ Viết tiếp, chờ địa chỉ đổi sang Soạn thảo.
+  let cardResume: StartupResume | null = null;
   // Trang và cỡ trang của Thư viện giữ ở vỏ: quay lại từ Truyện về đúng trang (16 §2).
   let shelfPage = $state(1);
   let appearance = $state.raw(DEFAULT_APPEARANCE);
@@ -855,7 +863,12 @@
     if (next.page === "studio") lastStudio = next;
     route = next;
     routeVersion += 1;
-    startupResume = null;
+    startupResume =
+      cardResume &&
+      samePlace(next, { page: "studio", target: cardResume.target })
+        ? cardResume
+        : null;
+    cardResume = null;
     draftRequest = null;
     draftError = null;
   }
@@ -917,6 +930,56 @@
       phase = "resume_failed";
     }
   }
+
+  // Bấm thẻ ở Thư viện: đọc lại điểm lúc bấm, vì điểm có thể đã đổi từ lúc thẻ hiện.
+  async function resumeFromCard(): Promise<boolean> {
+    const resume = await findStartupResume(commands, "manual");
+    if (resume === null) return false;
+    if (route.page !== "library") return true;
+    cardResume = resume;
+    navigate({ page: "studio", target: resume.target });
+    return true;
+  }
+
+  async function readLastBackup(): Promise<LastBackup | null> {
+    const backup = settingsBackup?.commands;
+    if (!backup) return null;
+    const { value: destination } = await backup.cfgLocalGet({
+      key: "backup.destination",
+      target: null,
+    });
+    if (destination === "") return null;
+    const { state, generations } = await backup.vaultBackupList({
+      scope: { kind: "library" },
+      destination,
+    });
+    return {
+      at: generations.length
+        ? Math.max(...generations.map((entry) => entry.published_utc_ms))
+        : null,
+      failed: state === "failed",
+    };
+  }
+
+  const studioStatus = $derived<StudioStatusOptions>({
+    enabled: appearance.statusItems,
+    ontoggle: (id: StatusItemId) =>
+      preferences.change({
+        ...appearance,
+        statusItems: {
+          ...appearance.statusItems,
+          [id]: !appearance.statusItems[id],
+        },
+      }),
+    readBackup: readLastBackup,
+    onreview: (story: StoryId) =>
+      navigate({
+        page: "feature",
+        id: "review-queue",
+        params: new URLSearchParams({ story }),
+      }),
+    onbackup: () => navigate({ page: "settings", data: true }),
+  });
 
   async function showVaultGate(
     screen: "closed" | "locked" | "missing",
@@ -1154,7 +1217,8 @@
       {#if !inSettings}{@render page()}{/if}
       {#if inSettings}
         <SettingsGeneral
-          visibleRows={["theme", "scrollbar", "page_size"]}
+          visibleRows={["theme", "scrollbar", "page_size", "status_items"]}
+          statusItems={LIVE_STATUS_ITEMS}
           bind:group
           bind:query={settingsQuery}
           backLabel={settingsReturnLabel}
@@ -1319,7 +1383,11 @@
       needsBackup={noDestination && !backupNoticeHidden}
       onchoosebackup={() => navigate({ page: "settings", data: true })}
       onhidebackup={() => (backupNoticeHidden = true)}
-    />
+    >
+      {#snippet resumeCard()}
+        <LiveResumeCard {commands} onresume={resumeFromCard} />
+      {/snippet}
+    </LibraryPage>
   {:else if route.page === "story"}
     {@const storyId = route.storyId}
     <StoryPage
@@ -1394,6 +1462,8 @@
       target={route.target}
       resume={startupResume}
       {searchOpening}
+      status={studioStatus}
+      features={scopeFeatures}
       oneditable={vaultUsable}
       onopenmain={openMainFromSnapshot}
       readOnly={vaultReadOnly}
