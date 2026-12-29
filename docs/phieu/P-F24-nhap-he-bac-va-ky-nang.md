@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–60 | 20–60 | 433 |
+| 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–60 | 20–60 | 460 |
 | 2 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 34–92 | 34–92 | 1.079 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 270–300 | 270–300 | 481 |
 | 4 | `app/src/lib/features/relations/AddRelationDialog.svelte` | dòng 1–80 | 1–80 | 309 |

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Mệnh đề, Cần xử lý.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-80.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-80. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 9.
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E41](P-E41-lenh-tauri-menh-de.md); **Mở khóa** —
+- **Cần có trước** [P-E42](P-E42-noi-man-menh-de.md), [P-E41](P-E41-lenh-tauri-menh-de.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -19,7 +19,7 @@
 
 ## Mục tiêu
 
-Lan thấy hung thủ ở Chương 22, nói dối ở Chương 24. Tác giả kéo Chương 24 lên trước Chương 22 để dồn nhịp: Cần xử lý có một dòng «Dời Chương 24 làm đổi 2 mệnh đề», bấm thì mở đúng cột. Nay bảng tự đổi «Nói dối» thành «Nói bừa mà sai», Lan từ «Biết» thành «Tin sai», mà không có gì dẫn tác giả tới xem.
+Lan thấy hung thủ ở Chương 22, nói dối ở Chương 24. Tác giả kéo Chương 24 lên trước Chương 22 để dồn nhịp: Cần xử lý có một dòng «Dời Chương làm đổi 2 mệnh đề», bấm thì mở đúng cột. Nay bảng tự đổi «Nói dối» thành «Nói bừa mà sai», Lan từ «Biết» thành «Tin sai», mà không có gì dẫn tác giả tới xem.
 
 ## Bất biến
 
@@ -44,12 +44,12 @@ Lan thấy hung thủ ở Chương 22, nói dối ở Chương 24. Tác giả k�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `crates/lilikan-core/src/foundation/n2_library/review.rs` (hàm mở, đóng loại việc mới, ghi lý do trong PR); `danh_muc_ma.toml` (một loại việc, phiếu cho phép); câu dịch ở `app/src/lib/features/review-queue/`. Không migration.
+`crates/lilikan-core/src/modules/m06_prop/` và bộ thử; `crates/lilikan-core/src/foundation/n2_library/review.rs` (hàm mở, đóng loại việc mới, ghi lý do trong PR); `danh_muc_ma.toml` (một loại việc, phiếu cho phép); `app/src/lib/features/review-queue/` (`kinds.ts`, câu dịch). Không migration.
 
 ## Hợp đồng
 
-- Theo khuôn P-M69. Bảng trước khi dời phải đọc **trước** khi N2 ghi: nêu ở kế hoạch cách lấy, hoặc lưu lại nhãn đã báo lần trước ở `payload`.
-- Mở từ Cần xử lý thì tới mệnh đề đầu tiên trong danh sách, cột có nhãn đổi.
+- Theo khuôn P-M69. Bảng trước khi dời phải đọc **trước** khi N2 ghi: nêu ở kế hoạch cách lấy, và lưu nhãn gốc ở `payload`. **So với nhãn nào:** việc đang mở hay đã bỏ qua thì so với nhãn gốc ở `payload`; việc đã xong thì so với nhãn ngay trước lượt dời mới. Tác giả sửa lượt hay đáp án của mệnh đề nào thì mệnh đề đó rời khỏi việc.
+- Mở từ Cần xử lý thì tới mệnh đề đầu tiên trong danh sách, cột có nhãn đổi, bằng lối mở `prop_proposition` của [P-E42](P-E42-noi-man-menh-de.md).
 
 ## Miền hỗ trợ
 
