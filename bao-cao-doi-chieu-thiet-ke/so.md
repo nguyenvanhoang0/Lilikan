@@ -8,59 +8,70 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 
 | Mã | Mức | Màn | Tóm tắt | Trạng thái |
 |---|---|---|---|---|
-| HD-01 | 🟠 | Thư viện: kệ Truyện | Thẻ Kệ chỉ có tên; thiếu số Quyển, Chương, tiến độ, lần sửa cuối; chưa có phiếu | TL nhận: P-A91, P-E73 |
-| HD-02 | 🟠 | Thư viện: kệ Truyện | Không có «Danh sách có lọc»: không tìm, sắp xếp được Truyện; chưa có phiếu | TL nhận: P-A91, P-E73 |
-| HD-03 | 🟠 | Thư viện: kệ Truyện | Kho chỉ đọc: «Truyện mới» vẫn bấm được, không có dải báo | TL nhận: P-E74 |
-| HD-04 | 🟠 | Thư viện: kệ Truyện | Hàng nút nằm dưới tiêu đề; «Truyện mới» là nút chính và khác tên «Tạo Truyện» | TL nhận: P-E74 |
-| HD-05 | 🟠 | Thư viện: kệ Truyện | Thiếu menu ⋯ (Nhập, Phục hồi, Sao lưu…) và nút «Bố cục Thư viện» | TL nhận: P-E74 |
-| HD-06 | 🟠 | Thư viện: kệ Truyện | Tab Lưu trữ đứng trước Timeline, thiếu vạch ngăn | TL nhận: P-E74 |
-| HD-07 | 🟠 | Thư viện: kệ Truyện | Dải tab không dính đầu khi cuộn | TL nhận: P-E74 |
-| HD-08 | 🟠 | Thư viện: kệ Truyện | Đang tải trang 2 vẫn hiện thẻ trang 1, không có dấu đang tải | TL nhận: P-A91, P-E73 |
-| HD-09 | 🟡 | Thư viện: kệ Truyện | Tới trang đầu hoặc cuối bằng bàn phím thì mất focus | TL nhận: P-A91, P-E73 |
-| HD-10 | 🟡 | Thư viện: kệ Truyện | Kho bị khóa: có «Thử lại», không có «Mở lại kho» | TL nhận: P-E74 |
-| HD-11 | 🟡 | Thư viện: kệ Truyện | Không đặt cỡ chữ thân nên tên thẻ, tên bản thảo thành 16 px | TL nhận: P-A91, P-E73 |
-| HD-12 | 🟡 | Thư viện: kệ Truyện | Nội dung dừng ở 1180 px, canh trái, trống bên phải | TL nhận: P-A91, P-E73 |
+| HD-01 | 🟠 | Thư viện: kệ Truyện | Thẻ Kệ chỉ có tên; thiếu số Quyển, Chương, tiến độ, lần sửa cuối; chưa có phiếu | TL nhận: P-E73 |
+| HD-02 | 🟠 | Thư viện: kệ Truyện | Không có «Danh sách có lọc»: không tìm, sắp xếp được Truyện; chưa có phiếu | TL nhận: P-E73 |
+| HD-03 | 🟠 | Thư viện: kệ Truyện | Kho chỉ đọc: «Truyện mới» vẫn bấm được, không có dải báo | TL nhận: P-E73 |
+| HD-04 | 🟠 | Thư viện: kệ Truyện | Hàng nút nằm dưới tiêu đề; «Truyện mới» là nút chính và khác tên «Tạo Truyện» | TL nhận: P-E73 |
+| HD-05 | 🟠 | Thư viện: kệ Truyện | Thiếu menu ⋯ (Nhập, Phục hồi, Sao lưu…) và nút «Bố cục Thư viện» | TL nhận: P-E73 |
+| HD-06 | 🟠 | Thư viện: kệ Truyện | Tab Lưu trữ đứng trước Timeline, thiếu vạch ngăn | TL nhận: P-E73 |
+| HD-07 | 🟠 | Thư viện: kệ Truyện | Dải tab không dính đầu khi cuộn | TL nhận: P-E73 |
+| HD-08 | 🟠 | Thư viện: kệ Truyện | Đang tải trang 2 vẫn hiện thẻ trang 1, không có dấu đang tải | TL nhận: P-E73 |
+| HD-09 | 🟡 | Thư viện: kệ Truyện | Tới trang đầu hoặc cuối bằng bàn phím thì mất focus | TL nhận: P-E73 |
+| HD-10 | 🟡 | Thư viện: kệ Truyện | Kho bị khóa: có «Thử lại», không có «Mở lại kho» | TL nhận: P-E73 |
+| HD-11 | 🟡 | Thư viện: kệ Truyện | Không đặt cỡ chữ thân nên tên thẻ, tên bản thảo thành 16 px | TL nhận: P-E73 |
+| HD-12 | 🟡 | Thư viện: kệ Truyện | Nội dung dừng ở 1180 px, canh trái, trống bên phải | TL nhận: P-E73 |
 | HD-13 | 🟠 | Trang Truyện | Không có «Viết tiếp», nút chính là «Chương mới»; chưa có phiếu | TL nhận: P-E82 |
-| HD-14 | 🟠 | Trang Truyện | Không có hàng tab; không tới được Wiki, Ý tưởng của Truyện; chưa có phiếu | TL nhận: P-E83 |
-| HD-15 | 🟠 | Trang Truyện | Không có menu ⋯ của Truyện; chưa có phiếu | TL nhận: P-E83 |
+| HD-14 | 🟠 | Trang Truyện | Không có hàng tab; không tới được Wiki, Ý tưởng của Truyện; chưa có phiếu | TL nhận: P-E82 |
+| HD-15 | 🟠 | Trang Truyện | Không có menu ⋯ của Truyện; chưa có phiếu | TL nhận: P-E82 |
 | HD-16 | 🟠 | Trang Truyện | Không nhập được mô tả; «Chưa chọn», «Chưa có số chữ» không bao giờ đổi | TL nhận: P-E82 |
 | HD-17 | 🟠 | Trang Truyện | Quyển trên 10 Chương hiện hết, không có «Hiện thêm» | TL nhận: P-E82 |
 | HD-18 | 🟠 | Trang Truyện | «Chương ngoài Quyển» đứng trước «Quyển» | TL nhận: P-E82 |
 | HD-19 | 🟠 | Trang Truyện | Kho chỉ đọc: không có dải báo | TL nhận: P-E82 |
 | HD-20 | 🟠 | Trang Truyện | Truyện trống: ba câu «chưa có», không chỉ bước tiếp | TL nhận: P-E82 |
-| HD-21 | 🟠 | Trang Truyện | Đang tải chỉ có «Đang tải…», không có `aria-busy` | TL nhận: P-E79, P-E80 |
+| HD-21 | 🟠 | Trang Truyện | Đang tải chỉ có «Đang tải…», không có `aria-busy` | TL nhận: P-E79 |
 | HD-22 | 🟡 | Trang Truyện | Bìa 216 px thay vì 184 px; số liệu dồn một dòng, thiếu lần sửa cuối | TL nhận: P-E82 |
 | HD-23 | 🟡 | Trang Truyện | Ghi «chữ» trong khi thiết kế và màn khác ghi «tiếng» | TL nhận: P-E82 |
 | HD-24 | 🟠 | Trang Quyển | Không có «Viết tiếp», nút chính là «Chương mới»; P-E82 chỉ làm trang Truyện | TL nhận: P-E91 |
 | HD-25 | 🟠 | Trang Quyển | Không chỗ nào ghi «Quyển 2»; Quyển chưa đặt tên thì không biết là Quyển số mấy | TL nhận: P-E91 |
-| HD-26 | 🟠 | Trang Quyển | Không có hàng tab: bản thảo nằm dưới mọi Chương, không có lối tới Tiến độ | TL nhận: P-E92 |
+| HD-26 | 🟠 | Trang Quyển | Không có hàng tab: bản thảo nằm dưới mọi Chương, không có lối tới Tiến độ | TL nhận: P-E91 |
 | HD-27 | 🟠 | Trang Quyển | Kho chỉ đọc: không có dải báo; câu duy nhất ở nút dùng chung mà P-E74 sẽ sửa | TL nhận: P-E91 |
 | HD-28 | 🟠 | Trang Quyển | Quyển trống: hai câu «chưa có», không chỉ bước tiếp | TL nhận: P-E91 |
 | HD-29 | 🟡 | Trang Quyển | Đầu trang chỉ có số Chương; thiếu đã viết, bản thảo, sửa lần cuối, mô tả | TL nhận: P-E91 |
-| HD-30 | 🟡 | Trang Quyển | Menu ⋯: chưa phiếu nào nhận Quyển trước, Quyển sau, Đổi tên, Đổi bìa, Xuất Markdown | TL nhận: P-E92 |
+| HD-30 | 🟡 | Trang Quyển | Menu ⋯: chưa phiếu nào nhận Quyển trước, Quyển sau, Đổi tên, Đổi bìa, Xuất Markdown | TL nhận: P-E91 |
 | HD-31 | 🟡 | Trang Quyển | Tên Chương 16 px gạch chân, dòng cao 53 px; thiết kế 13,5 px và 46 px | TL nhận: P-E91 |
 | HD-32 | 🟡 | Trang Quyển | Chỉ chữ tên mở được Chương, bấm chỗ khác trên dòng không có gì | TL nhận: P-E91 |
 | HD-33 | 🟡 | Trang Quyển | Lỗi đọc trang: bấm «Thử lại» xong focus rơi về `body`; trang Truyện cũng vậy | TL nhận: P-E91 |
 | HD-34 | 🟠 | Soạn thảo: vùng viết | Bấm chỗ trống trên trang giấy thì mất con trỏ, chữ gõ sau đó không vào bài; chưa có phiếu | TL nhận: P-F01 |
 | HD-35 | 🟠 | Soạn thảo: vùng viết | Khung viền 2 px bao quanh chữ suốt lúc viết | TL nhận: P-F01 |
 | HD-36 | 🟠 | Soạn thảo: vùng viết | Viết ở cuối Chương dài: dòng đang gõ cách mép dưới 5 px | TL nhận: P-F01 |
-| HD-37 | 🟠 | Soạn thảo: vùng viết | Một khung thì không có trang giấy: mặt trắng tràn 1.159 px, không viền, không nền bàn | TL nhận: P-F02 |
+| HD-37 | 🟠 | Soạn thảo: vùng viết | Một khung thì không có trang giấy: mặt trắng tràn 1.159 px, không viền, không nền bàn | TL nhận: P-F01 |
 | HD-38 | 🟠 | Soạn thảo: vùng viết | Kho chỉ đọc: câu «ở khung này» sai chỗ, nút mờ không nêu lý do | TL nhận: P-F03 |
 | HD-39 | 🟠 | Soạn thảo: vùng viết | Gạch chân, danh sách, trích dẫn, liên kết, menu «Thêm» mới chỉ có issue #383, chưa có phiếu | TL nhận: P-F07 |
-| HD-40 | 🟠 | Soạn thảo: vùng viết | Thanh nổi và chuột phải không có lệnh định dạng; chưa có phiếu | TL nhận: P-F04 |
+| HD-40 | 🟠 | Soạn thảo: vùng viết | Thanh nổi và chuột phải không có lệnh định dạng; chưa có phiếu | TL nhận: P-F03 |
 | HD-41 | 🟠 | Soạn thảo: vùng viết | Menu ⋯ của tài liệu thiếu lệnh quản lý; bản thảo cũng ghi «Thao tác Chương» | TL nhận: P-F05, P-F03 |
 | HD-42 | 🟠 | Soạn thảo: vùng viết | F6 bỏ qua thanh điều hướng, cột công cụ, thanh trạng thái | TL nhận: P-F03 |
 | HD-43 | 🟡 | Soạn thảo: vùng viết | Mở Tìm từ chữ đang bôi: thanh nổi «Tạo cảnh…» vẫn che bài | TL nhận: P-F03 |
-| HD-44 | 🟡 | Soạn thảo: vùng viết | Tiêu đề trong bài và đầu giấy lệch độ đậm, khoảng cách | TL nhận: P-F02 |
+| HD-44 | 🟡 | Soạn thảo: vùng viết | Tiêu đề trong bài và đầu giấy lệch độ đậm, khoảng cách | TL nhận: P-F01 |
 | HD-45 | 🟡 | Soạn thảo: vùng viết | Viền «Kiểu đoạn» và ô Tìm dùng màu đường kẻ, không dùng màu viền điều khiển | TL nhận: P-F03 |
 | HD-46 | 🟡 | Soạn thảo: vùng viết | «← Thư viện» 16 px, to hơn tên Chương 15 px | TL nhận: P-F03 |
-| HD-47 | 🟠 | Soạn thảo: tab và khung | Chọn bố cục ở cửa sổ hẹp: màn không đổi, không nói vì sao | mở |
-| HD-48 | 🟠 | Soạn thảo: tab và khung | Đóng bản chính xong chỉ còn ô trống không nút, không có «Viết tiếp» | mở |
-| HD-49 | 🟠 | Soạn thảo: tab và khung | Đổi bố cục hay kéo khe: khung bên tự cuộn 77 px, mất tên bài | mở |
-| HD-50 | 🟠 | Soạn thảo: tab và khung | Liền khung mất khi mở lại app, không có trong Cài đặt | mở |
-| HD-51 | 🟠 | Soạn thảo: tab và khung | Menu ＋ không có Tìm kiếm, Cài đặt (A1.2 #99); chưa có phiếu | mở |
-| HD-52 | 🟠 | Soạn thảo: tab và khung | ⇥ và «Tách cửa sổ» luôn mờ, không nêu lý do; chưa có phiếu | mở |
-| HD-53 | 🟡 | Soạn thảo: tab và khung | Tab mới nào cũng tên «Tab mới», danh sách tab thừa không phân biệt được | mở |
-| HD-54 | 🟡 | Soạn thảo: tab và khung | Khe kéo, viền ô trống, nút «Mở Chương…» nhạt: 1,28 đến 1,62 thay vì 3 : 1 | mở |
-| HD-55 | 🟡 | Soạn thảo: tab và khung | Khung bên lỗi mở: «Thử lại» xong focus về `body` | mở |
-| HD-56 | 🟡 | Soạn thảo: tab và khung | Chú giải của tab và nút Bố cục không ghi phím | mở |
+| HD-47 | 🟠 | Soạn thảo: tab và khung | Chọn bố cục ở cửa sổ hẹp: màn không đổi, không nói vì sao | TL nhận: P-F10 |
+| HD-48 | 🟠 | Soạn thảo: tab và khung | Đóng bản chính xong chỉ còn ô trống không nút, không có «Viết tiếp» | TL nhận: P-F10 |
+| HD-49 | 🟠 | Soạn thảo: tab và khung | Đổi bố cục hay kéo khe: khung bên tự cuộn 77 px, mất tên bài | TL nhận: P-F10 |
+| HD-50 | 🟠 | Soạn thảo: tab và khung | Liền khung mất khi mở lại app, không có trong Cài đặt | TL nhận: P-F10 |
+| HD-51 | 🟠 | Soạn thảo: tab và khung | Menu ＋ không có Tìm kiếm, Cài đặt (A1.2 #99); chưa có phiếu | TL nhận: P-F10 |
+| HD-52 | 🟠 | Soạn thảo: tab và khung | ⇥ và «Tách cửa sổ» luôn mờ, không nêu lý do; chưa có phiếu | TL nhận: P-F10 |
+| HD-53 | 🟡 | Soạn thảo: tab và khung | Tab mới nào cũng tên «Tab mới», danh sách tab thừa không phân biệt được | TL nhận: P-F10 |
+| HD-54 | 🟡 | Soạn thảo: tab và khung | Khe kéo, viền ô trống, nút «Mở Chương…» nhạt: 1,28 đến 1,62 thay vì 3 : 1 | TL nhận: P-F10 |
+| HD-55 | 🟡 | Soạn thảo: tab và khung | Khung bên lỗi mở: «Thử lại» xong focus về `body` | TL nhận: P-F10 |
+| HD-56 | 🟡 | Soạn thảo: tab và khung | Chú giải của tab và nút Bố cục không ghi phím | TL nhận: P-F10 |
+| HD-57 | 🟠 | Ray và cột công cụ | Ray thật chỉ có Timeline; bảng Ghi chú và bảng Tài liệu chưa phiếu nào nhận | mở |
+| HD-58 | 🟠 | Ray và cột công cụ | Trên ray, ↑ ↓ và Esc không làm gì; P-F03 chỉ thêm F6 | mở |
+| HD-59 | 🟠 | Ray và cột công cụ | Cột Timeline không có khối theo độ dài, màu loại cảnh, «Chưa gắn cảnh»; TL chọn chuẩn A0 hay A25 | mở |
+| HD-60 | 🟠 | Ray và cột công cụ | Cảnh trong cột không có ⋯, chuột phải: không sửa, không xóa được | mở |
+| HD-61 | 🟠 | Ray và cột công cụ | Rời Chương thì cột đóng, mất bề rộng; tải lại thì mất nút đã ẩn | mở |
+| HD-62 | 🟠 | Ray và cột công cụ | Cửa sổ 1.100 px: mở cột thì vùng viết còn 539 px, cột 420 thì còn 399 px; không có lớp phủ | mở |
+| HD-63 | 🟠 | Ray và cột công cụ | Xem cột của Chương khác mà không báo, không có «Về chương đang viết» | mở |
+| HD-64 | 🟡 | Ray và cột công cụ | Cột lỗi đọc: «Thử lại» xong focus về `body` | mở |
+| HD-65 | 🟡 | Ray và cột công cụ | Lề cột tính hai lần, «Cảnh dự kiến» rơi xuống hàng hai ở 280 px | mở |
+| HD-66 | 🟡 | Ray và cột công cụ | Bấm lại cảnh đang tô thì không bỏ tô | mở |
+| HD-67 | 🟡 | Ray và cột công cụ | Cột không có lối sang Timeline đầy đủ | mở |
