@@ -86,8 +86,9 @@ pub(super) fn empty_last_chapter(
     context: ContextId,
     container: Option<VolumeId>,
 ) -> Result<Option<(ChapterId, DocId)>, AppError> {
-    // Dùng thứ tự mạch như read_chapters, nhưng dừng ở Chương còn hoạt động đầu tiên.
-    // Lọc chỗ chứa và nội dung sau bước đó, để tránh lấy Chương ở giữa mạch.
+    // Dùng thứ tự mạch như read_chapters, nhưng dừng ở Chương còn hoạt động đầu tiên. Có Quyển thì
+    // chỉ xét Chương của Quyển đó, không thì xét cả mạch rồi mới so chỗ chứa, để tránh lấy Chương
+    // ở giữa mạch.
     let mut candidates = conn.prepare(
         "SELECT c.chapter_id, p.volume_id, c.title = '' AND c.kind_id = 'main'
          FROM chapter_placements p JOIN chapters c USING (chapter_id)
@@ -95,7 +96,8 @@ pub(super) fn empty_last_chapter(
          WHERE p.context_id = ?1 AND c.detached = 0 AND (p.volume_id IS NULL OR v.detached = 0)
          ORDER BY p.sort_key DESC, c.chapter_id DESC",
     )?;
-    let rows = candidates.query_map([context.to_bytes()], |row| {
+    let volume_id = container.map(|id| id.to_bytes());
+    let rows = candidates.query_map(params![context.to_bytes(), volume_id], |row| {
         Ok((
             row.get(0).map(ChapterId::from_bytes)?,
             row.get::<_, Option<[u8; 16]>>(1)?.map(VolumeId::from_bytes),
@@ -110,6 +112,7 @@ pub(super) fn empty_last_chapter(
         if let Some(volume) = volume
             && !is_active(conn, volume.0, "volume")?
         {
+           AND (?2 IS NULL OR p.volume_id = ?2)
             continue;
         }
         if volume != container || !default_metadata || has_chapter_notes(conn, chapter.0)? {

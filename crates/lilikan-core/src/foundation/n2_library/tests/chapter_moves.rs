@@ -743,7 +743,7 @@ fn chapter_keys(v: &Vault, s: StoryId) -> Vec<(ChapterId, String)> {
         .collect()
 }
 
-fn set_archived(v: &Vault, s: StoryId, id: ChapterId, restore: bool) {
+pub(super) fn set_archived(v: &Vault, s: StoryId, id: ChapterId, restore: bool) {
     let req = LifecycleReq {
         op_id: OpId::new(),
         story_id: s,

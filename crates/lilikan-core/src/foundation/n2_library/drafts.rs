@@ -148,8 +148,8 @@ fn first_text(node: &Value, line: &mut String) -> bool {
 }
 
 use super::{
-    chapter::{LibChapterCreateReq, insert_chapter, link_main_doc, read_chapters},
-    storage::{creation_recorded, sort_key_between},
+    chapter::{LibChapterCreateReq, insert_chapter, key_after, link_main_doc, read_chapters},
+    storage::creation_recorded,
     structure::{Change, record_changes},
 };
 use serde_json::json;
@@ -277,13 +277,6 @@ fn placement_key(db: &Connection, req: LibDraftToChapterReq) -> Result<String, A
         ),
         None => same.next_back().or_else(|| chapters.last()),
     };
-    // Thứ tự kể là toàn Truyện. Chương kế có thể thuộc một Quyển khác hoặc đã lưu trữ.
-    let lower = previous.map(|ch| ch.sort_key.as_str());
-    let upper: Option<String> = db.query_row(
-        "SELECT min(sort_key) FROM chapter_placements
-         WHERE context_id=?1 AND (?2 IS NULL OR sort_key>?2)",
-        params![req.context_id.to_bytes(), lower],
-        |row| row.get(0),
-    )?;
-    sort_key_between(lower, upper.as_deref())
+    let previous = previous.map(|ch| ch.sort_key.as_str());
+    key_after(db, req.context_id, previous)
 }

@@ -1477,13 +1477,11 @@ export function sampleCommands(
         return once<LibChapterCreateRes>(
           req.op_id,
           () => {
-            const position =
-              state.chapters.filter(
-                (chapter) => chapter.story_id === req.story_id,
-              ).length + 1;
+            const before = chaptersOf(req.story_id);
+            const position = before.length + 1;
             const chapterId = req.op_id as unknown as ChapterId;
             const docId = crypto.randomUUID() as DocId;
-            state.chapters.push({
+            const chapter: SampleChapter = {
               chapter_id: chapterId,
               story_id: req.story_id,
               volume_id: req.volume_id,
@@ -1493,7 +1491,24 @@ export function sampleCommands(
               chapter_no: position,
               sort_key: sortKey(position),
               doc_id: docId,
-            });
+            };
+            state.chapters.push(chapter);
+            const last = before.findLastIndex(
+              (item) =>
+                req.volume_id !== null &&
+                item.volume_id === req.volume_id &&
+                item.archived !== true,
+            );
+            const later = last < 0 ? [] : before.slice(last + 1);
+            const numbers = new Map(
+              later.map((item) => [item, item.chapter_no]),
+            );
+            if (later.length > 0)
+              placeChapters(req.story_id, [
+                ...before.slice(0, last + 1),
+                chapter,
+                ...later,
+              ]);
             state.docs[docId] = {
               context_id: contextId,
               version_id: crypto.randomUUID(),
@@ -1501,12 +1516,26 @@ export function sampleCommands(
               content: { type: "doc", content: [{ type: "paragraph" }] },
               blank_history: true,
             };
-            return { chapter_id: chapterId, doc_id: docId, reused: false };
+            return {
+              chapter_id: chapterId,
+              doc_id: docId,
+              reused: false,
+              chapter_no: chapter.chapter_no,
+              renumbered_count: later.filter(
+                (item) =>
+                  item.archived !== true &&
+                  item.chapter_no !== numbers.get(item),
+              ).length,
+            };
           },
           () => {
             let last: SampleChapter | undefined;
             for (const item of state.chapters) {
-              if (item.story_id !== req.story_id) continue;
+              if (item.story_id !== req.story_id || item.archived === true)
+                continue;
+              // Có Quyển thì xét Chương cuối của chính Quyển đó, không thì Chương cuối của mạch.
+              if (req.volume_id !== null && item.volume_id !== req.volume_id)
+                continue;
               const doc =
                 item.doc_id === null ? undefined : state.docs[item.doc_id];
               if ((doc?.context_id ?? found.context_id) !== contextId) continue;
@@ -1551,6 +1580,8 @@ export function sampleCommands(
         if (!volume) fail("notfound.object");
         if (req.title !== undefined) volume.title = checkedTitle(req.title);
         changeCover(volume, req.cover);
+                chapter_no: last.chapter_no,
+                renumbered_count: 0,
         persist();
         return volume;
       }),
