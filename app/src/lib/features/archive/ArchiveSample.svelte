@@ -36,7 +36,7 @@
     onpreview={() => store.previewOpened()}
     onreopen={() => {
       const query = withViewState(params, "normal").toString();
-      globalThis.location.hash = `#/p/archive${query ? `?${query}` : ""}`;
+      globalThis.location.hash = `#/p/archive-sample${query ? `?${query}` : ""}`;
     }}
     onreview={() => (globalThis.location.hash = "#/p/review-queue-sample")}
   />

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển của app thật; [P-E09](P-E09-noi-trang-tien-do.md) (cùng đọc mốc tiến độ, không cùng thư mục).
 - **Bản sửa của** Không có. Phần [P-E02](P-E02-tao-quyen-va-doi-chuong-that.md) để lại; lõi ở [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md), [P-A70](P-A70-khoa-trung-sau-hoan-tac-doi.md), màn ở [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md). Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #997, chủ dự án đồng ý 16:34: giờ lưu của bản cũ do lõi trả, `lib_progress_undo` ở M9, điểm nối mạch kể, các hộp dùng chung cờ mốc.
 
-- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #997 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #997 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E02](P-E02-tao-quyen-va-doi-chuong-that.md), [P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md), [P-A65](P-A65-doi-nhieu-chuong-va-hoan-tac-nhan.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md), [P-A70](P-A70-khoa-trung-sau-hoan-tac-doi.md), [P-B88](P-B88-lenh-xac-nhan-moc-tien-do.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -90,24 +90,24 @@ Trong app thật, «Mùa gió chướng» có ba Chương ngoài Quyển. Tác g
 
 ## Tiến độ
 
-- [ ] Bốn lệnh, `stamp`, bộ thử lõi và adapter
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Gom, Hoàn tác, số Chương
-- [ ] Nhãn, Hoàn tác nhãn
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Bốn lệnh, `stamp`, bộ thử lõi và adapter
+- [x] Ca đỏ của giao diện trên cầu mẫu
+- [x] Gom, Hoàn tác, số Chương
+- [x] Nhãn, Hoàn tác nhãn
+- [x] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi, tải lại trang giữa các bước.
-- [ ] Gom vào Quyển đã có Chương, Quyển trống, Quyển mới; Truyện có Ngoại truyện và loại không đánh số: số trên màn khớp `chapter_no` đọc lại.
-- [ ] Hộp đang mở, nơi khác thêm một Chương: không ghi, hiện «Xem trước lại». Nơi khác chỉ đổi tên Chương: ghi được.
-- [ ] Hết hạn chờ khi lõi **đã** gom xong: bấm lại không tạo Quyển thứ hai.
-- [ ] Gom xong, dời tiếp một Chương, bấm Hoàn tác: không ghi, có câu báo. Gom xong, đặt tên cho Quyển mới, bấm Hoàn tác: Chương về chỗ cũ, Quyển ở lại.
-- [ ] Hoàn tác khi Quyển mới đã có ý tưởng hoặc cảnh dự kiến: Quyển ở lại (bắt chỗ quên truyền điểm nối, kiểm ở bộ thử adapter).
-- [ ] Xong nháp ở bản cũ, viết thêm, chọn lại Xong nháp, Hoàn tác: đúng hàng cũ, đúng ngày cũ.
-- [ ] Chương chưa có bản lưu; `lib.pub` bật và tắt; kho chỉ đọc; đọc nhãn lỗi.
-- [ ] 3.000 Chương: mở trang gọi đúng một lượt đọc nhãn; ghi số đo mở hộp Gom.
-- [ ] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Ca của P-B79, P-E02, P-E08, P-A65, P-A69 đạt; chỉ đổi kỳ vọng ở chỗ «r5», «r7».
+- [x] Ca ở Mục tiêu, kiểm cả thân yêu cầu gửi đi, tải lại trang giữa các bước.
+- [x] Gom vào Quyển đã có Chương, Quyển trống, Quyển mới; Truyện có Ngoại truyện và loại không đánh số: số trên màn khớp `chapter_no` đọc lại.
+- [x] Hộp đang mở, nơi khác thêm một Chương: không ghi, hiện «Xem trước lại». Nơi khác chỉ đổi tên Chương: ghi được.
+- [x] Hết hạn chờ khi lõi **đã** gom xong: bấm lại không tạo Quyển thứ hai.
+- [x] Gom xong, dời tiếp một Chương, bấm Hoàn tác: không ghi, có câu báo. Gom xong, đặt tên cho Quyển mới, bấm Hoàn tác: Chương về chỗ cũ, Quyển ở lại.
+- [x] Hoàn tác khi Quyển mới đã có ý tưởng hoặc cảnh dự kiến: Quyển ở lại (bắt chỗ quên truyền điểm nối, kiểm ở bộ thử adapter).
+- [x] Xong nháp ở bản cũ, viết thêm, chọn lại Xong nháp, Hoàn tác: đúng hàng cũ, đúng ngày cũ.
+- [x] Chương chưa có bản lưu; `lib.pub` bật và tắt; kho chỉ đọc; đọc nhãn lỗi.
+- [x] 3.000 Chương: mở trang gọi đúng một lượt đọc nhãn; ghi số đo mở hộp Gom.
+- [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter. Ca của P-B79, P-E02, P-E08, P-A65, P-A69 đạt; chỉ đổi kỳ vọng ở chỗ «r5», «r7».
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** gom ba Chương, đặt nhãn, Hoàn tác trên Windows.
 
@@ -117,4 +117,14 @@ Trong app thật, «Mùa gió chướng» có ba Chương ngoài Quyển. Tác g
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 22/22. Đọc thêm phần nối ở `structure/`, `library/`, `scope-features.ts`, `sample-commands.ts`.
+- **Đã xong:** trang Truyện gom Chương bằng một lượt `lib_chapters_move`, Hoàn tác bằng `lib_chapters_move_undo`. Hai trang có nhãn Chương; Hoàn tác nhãn bằng `lib_progress_undo`. Số xem trước tính theo cách đánh số lõi trả, nên Truyện nhiều loại Chương dời được. Mất phản hồi thì gửi lại nguyên lượt, hoặc đọc lại để biết đã ghi chưa.
+- **Ca mới:** `app/tests/live-gather.spec.js`; lõi và adapter ở `src-tauri/src/tests/gather.rs`, `b88.rs`, `chapter_moves.rs`, `chapter_stages.rs`. Không chạy riêng lượt đỏ trên mã cũ vì chưa có nút Gom, nút nhãn; thay vào đó làm hỏng mã mới năm chỗ (gửi lại, so dấu, đọc lại nhãn, đọc lại Hoàn tác, cách đánh số), mỗi chỗ đỏ đúng ca. Cầu mẫu chỉ có một nguồn dữ liệu, nên «nơi khác vừa đổi» giả bằng lỗi và kết quả đọc; luật thật kiểm ở bộ thử lõi.
+- **Đổi kỳ vọng ca cũ:** `structure.spec.js` ở «r5», «r7». `live-structure.spec.js`: ca loại đánh số khác nay Dời được, còn mờ khi đọc nhãn lỗi; ca «không có nút nhãn» nay có một nút. `rename.spec.js`: khoảng cách từ bút đo tới nút nhãn.
+- **Kiểm:** `cargo fmt`, `clippy`; `cargo test` đạt, trừ ba ca `p_c13_*` chỉ đỏ khi chạy bằng root, chạy bằng người dùng thường đạt. SQLite, hợp đồng, `tools/check_*.py`, ba lệnh `pnpm`, 474 ca Node đạt. Playwright 1.621 ca: 1.612 đạt; tám ca thanh cuộn đạt khi chỉ đúng Chromium có sẵn; ca `rename` đạt sau khi đổi kỳ vọng.
+- **Số đo:** 3.000 Chương, 500 ngoài Quyển, cầu mẫu, Chromium: mở hộp Gom 0,65–0,67 giây; mở trang gọi một lượt đọc nhãn.
+- **Chỗ lệch bản sao** A21 `1798123671-83e7`: «r5», «r7» thành giờ lưu vì kho không có số bản; dòng «Giữ» chỉ hiện khi có Chương đã đăng đổi số, dòng «Cần xem» ẩn, vì chưa đọc mốc «độc giả biết»; thêm dòng lỗi đọc nhãn. [Ảnh](../../app/tests/screenshots/P-E11) · [Nợ hình](../phat-trien/no-hinh/P-E11.md).
+- **Còn mở:** Người kiểm trên Windows.
+- **Tiêu hao:** 2 phiên, mỗi phiên quá mốc 150k token; không đo được % hạn mức.
+
+**Câu hỏi cho TL:** Chưa đọc được `lib.pub` thì hai nhãn đăng mờ kèm câu «Đăng và tiến độ ở tab Tiến độ», dù có thể tính năng đang tắt. Có cần câu riêng không?

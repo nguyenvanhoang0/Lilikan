@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phần nhập gói của N1; codec `m01_idea`, `m04_tl`; [P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md), [P-M84](P-M84-codec-goi-quan-he.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M86](P-M86-codec-goi-menh-de.md) dùng lại; phiếu nối nhập gói (dự kiến).
 - **Bản sửa của** Không có. Lỗi có sẵn, tìm ra từ mô phỏng #946, #947; TL tái hiện 28/12 trên `61bde89`. Chủ dự án đồng ý 28/12 07:37. P-M79 đã có người làm trước khi phiếu này gộp, nên hai hàm chung ở N1 để P-M79 làm, phiếu này dùng lại. Sửa 28/12 (TL) theo mô phỏng #969, chủ dự án đồng ý 28/12 14:00: chữ ký `remap_merge_part`, siết phép kiểm của M4, thứ tự so ở M1.
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #969 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #969 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.md) đã gộp #953, hai hàm chung ở N1 đã có trên `main`; [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A58](P-A58-sao-chep-truyen-mang-du-ban-ghi-con.md), [P-A71](P-A71-nhap-lai-sau-khi-huy-giua-chung.md), [P-M76](P-M76-nhap-goi-lay-ban-goi-timeline.md) đã gộp); **Mở khóa** [P-M84](P-M84-codec-goi-quan-he.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-M86](P-M86-codec-goi-menh-de.md), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md)
 
 ## Mục lục đọc
@@ -101,6 +101,7 @@ TL đã thử: N1 ghi thêm một bảng cho mọi bản ghi đổi ID, `load.rs
 - [x] Mười hai ca của Bảng ca đạt; phục hồi vẫn đi qua `verify`, không đổi ID con; ca 1, 2, 3, 6, 7 đỏ trước khi sửa.
 - [x] Bộ thử gói của M1, M2, M4, M9, M10 và `n1_vault` đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1082 đã duyệt Đạt.
 
 ## Không làm
 
@@ -133,3 +134,5 @@ Hồ sơ Wiki và ID con của nó ([P-M79](P-M79-sao-chep-truyen-co-ho-so-wiki.
 
 1. **Lỗi có sẵn trên `main`, ngoài phiếu, nên có phiếu riêng sớm:** ý đã gắn dùng ở một **cảnh** (`attach_idea_use` nhận `tl_scene`) thì gói của Truyện **không phục hồi và không nhập được**, kể cả lần đầu vào kho trống: `io.unreadable`, `Missing Idea usage target in the object registry`. Lô `m01_idea` chạy trước `m04_tl` nên cảnh chưa có trong sổ. Đã chạy lại trên `40a9329e`. Phiếu này không sửa, bộ thử dùng đích Truyện và Chương.
 2. `needs_review` của nhật ký gộp ở bản sao vẫn để trống như P-M79; phiếu không nói tới. Giữ vậy hay đổi ID khi P-M84 nối?
+
+**Đóng phiếu (TL, 29/12):** PR #1082 đã gộp vào `main` qua PR ghép #1143. TL trả lời: câu 1 thành [P-A87](P-A87-goi-co-y-tuong-gan-vao-canh.md); `needs_review` ở bản sao để trống như P-M79.

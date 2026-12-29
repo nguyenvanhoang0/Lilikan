@@ -10,6 +10,7 @@ import {
 import { isPublished } from "./stages";
 import type {
   ChapterKind,
+  SavedRevision,
   Structure,
   StructureChapter,
   TargetVolume,
@@ -105,6 +106,27 @@ export function keptText(
 
 export function numbersOf(structure: Structure): ChapterNumbers {
   return numberChapters(structure.chapters, structure.kinds);
+}
+
+const SAVED_AT = new Intl.DateTimeFormat("vi", {
+  hour: "2-digit",
+  minute: "2-digit",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hourCycle: "h23",
+});
+
+// Kho không có số bản nên bản lưu được gọi bằng giờ lưu. `null` là bản không còn.
+export function savedText(revision: SavedRevision): string {
+  if (revision.saved_utc_ms === null) return t("structure.revision.older");
+  const parts = SAVED_AT.formatToParts(revision.saved_utc_ms);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+  return t("structure.revision.saved", {
+    time: `${part("hour")}:${part("minute")}`,
+    date: `${part("day")}/${part("month")}/${part("year")}`,
+  });
 }
 
 export function wordsText(count: number | null): string {

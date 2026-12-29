@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** bộ thử của adapter và app; không đổi hành vi app.
 - **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-C33](P-C33-ca-thu-con-thieu-sau-khi-gop.md) theo mô phỏng [#1121](https://github.com/nguyenvanhoang0/Lilikan/pull/1121), báo cáo đó đã xét các dòng dưới đây.
 
-- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E06](P-E06-noi-dung-va-the-y-tuong.md), [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) (cùng tệp thử); **Mở khóa** —
+- **Làn** C · **Bước** Đợt 3 (dọn bộ thử) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1121 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/tests/idea.rs` | dòng 1–80 | 1–80 | 176 |
+| 1 | `src-tauri/src/tests/idea.rs` | dòng 1–82 | 1–82 | 178 |
 | 2 | `src-tauri/src/tests/wiki.rs` | dòng 1–80 | 1–80 | 219 |
 | 3 | `app/tests/overlay.spec.js` | dòng 1–60 | 1–60 | 235 |
 

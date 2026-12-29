@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). Vòng 2 [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): TL chốt nốt. Chủ dự án chốt 29/12 09:48: làm như phiếu, thêm báo số tên phải xác nhận lại; giữ đủ các tên thì [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) làm sau.
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1086 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md), [P-M94](P-M94-dua-y-tuong-vao-wiki.md), [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md); **Mở khóa** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md)
+- **Cần có trước** [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md), [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) ([P-M94](P-M94-dua-y-tuong-vao-wiki.md) đã gộp #1114) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md)
 
 ## Mục lục đọc
 
@@ -19,14 +19,14 @@
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 114–261 | 114–261 | 761 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/copies.rs` | dòng 8–60 | 8–60 | 212 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 22–80 | 22–80 | 145 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 685–699 | 685–699 | 52 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 682–696 | 682–696 | 52 |
 | 8 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 209–235 | 209–235 | 96 |
 | 9 | `crates/lilikan-core/src/modules/m10_tr/codec.rs` | dòng 188–195 | 188–195 | 32 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1168–1201 | 1168–1201 | 105 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 180–197 | 180–197 | 83 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1184–1217 | 1184–1217 | 105 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 184–201 | 184–201 | 83 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/package/reader.rs` | dòng 396–414 | 396–414 | 54 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/parents.rs` | dòng 35–56 | 35–56 | 77 |
-| 14 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 79–88 | 79–88 | 232 |
+| 14 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 79–88 | 79–88 | 259 |
 | 15 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 74–86 | 74–86 | 355 |
 
 ## Mục tiêu

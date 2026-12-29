@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 10:20 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Timeline của Truyện.
-- **Bản sửa của** Không có. Mục Nên sửa ở lượt duyệt #1041, #1042; chủ dự án đồng ý 29/12 09:48. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 3, 4.
+- **Bản sửa của** Không có. Mục Nên sửa ở lượt duyệt #1041, #1042; chủ dự án đồng ý 29/12 09:48. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 3, 4. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 7 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E06](P-E06-noi-dung-va-the-y-tuong.md) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -42,6 +42,7 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 
 ## Hợp đồng
 
+- Nơi dùng là **cảnh** đang có «Mở Timeline» khi Timeline của Truyện đó bật: `#/p/timeline?story=<ID>`, `idea_use_list` đã trả `story_id`. Cuộn tới đúng cảnh thì để sau, ghi Chỗ lệch.
 - **Chưa rõ kết quả thì xử lý xong lượt cũ trước:** gửi lại đúng nội dung cũ với `op_id` cũ, có kết quả rồi mới gửi nội dung mới thành một lượt **sửa** với `op_id` mới. Khi lượt cũ còn treo thì không dùng lối tắt «không đổi gì».
   - Phần thêm, phần gỡ của lượt sửa tính từ **thành viên mà lượt cũ đã ghi**, không từ lúc mở hộp.
   - Lượt cũ bị từ chối hẳn thì gửi nội dung mới thành lượt **tạo** với `op_id` mới.
@@ -63,6 +64,7 @@ Tác giả tạo Arc «Bờ xa», máy chậm nên hộp báo chưa rõ kết qu
 
 ## Nghiệm thu
 
+- [ ] Ý dùng ở một cảnh: bấm «Mở Timeline» tới Timeline đúng Truyện; Timeline tắt thì không có nút.
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 2, 3, 5, 6, 8 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

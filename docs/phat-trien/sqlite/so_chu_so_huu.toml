@@ -179,6 +179,11 @@ chu = "n2"
 dong_goi = "pham_vi"
 migration = "workspace/nen/0002_n2_cau_truc.sql"
 
+[workspace.check_dismissals]
+chu = "n3"
+dong_goi = "pham_vi"
+migration = "workspace/nen/0030_n3_dieu_da_bo_qua.sql"
+
 [workspace.content_assets]
 chu = "n4"
 dong_goi = "pham_vi"

@@ -6,6 +6,9 @@ use crate::foundation::n1_vault::{
 };
 use std::{collections::HashSet, num::NonZeroU32};
 
+mod view;
+pub use view::{ReviewStep, ReviewView, card_position, view_review};
+
 /// Bộ lọc đầu lượt, mặc định chỉ lấy ý Mới.
 #[derive(Default, Clone, Copy)]
 pub struct ReviewFilter<'a> {
@@ -92,14 +95,11 @@ fn indexed_head(c: &Connection) -> Result<Option<i64>, AppError> {
 }
 
 impl SearchEvidence {
-    // Kiểm trong giao dịch ghi, kể cả khi N5 đã bắt kịp lần sửa xen giữa.
-    fn verify(
-        self,
-        tx: &Transaction<'_>,
-    ) -> Result<ReviewOutcome<Option<HashSet<Uuid>>>, AppError> {
+    // Kiểm trong cùng giao dịch với phần dùng kết quả, kể cả khi N5 đã bắt kịp lần sửa xen giữa.
+    fn verify(self, c: &Connection) -> Result<ReviewOutcome<Option<HashSet<Uuid>>>, AppError> {
         Ok(match self {
             Self::Unfiltered => Ready(None),
-            Self::Indexed { head, ids } if indexed_head(tx)? == Some(head) => Ready(Some(ids)),
+            Self::Indexed { head, ids } if indexed_head(c)? == Some(head) => Ready(Some(ids)),
             _ => IndexPending,
         })
     }
@@ -214,11 +214,11 @@ pub fn close_review(vault: &Vault, _op: OpId, id: Uuid) -> Result<(), AppError> 
 }
 
 fn current(
-    tx: &Transaction<'_>,
+    c: &Connection,
     s: &ReviewSession,
     hits: Option<&HashSet<Uuid>>,
 ) -> Result<Option<(i64, Uuid)>, AppError> {
-    let mut stmt = tx.prepare(
+    let mut stmt = c.prepare(
         "SELECT q.position, q.idea_id FROM local_idea_review_cards q
          JOIN ideas i ON i.idea_id=q.idea_id JOIN objects o ON o.object_id=i.idea_id
          WHERE q.session_id=?1 AND q.position>=?2 AND o.owner_scope_id=?3

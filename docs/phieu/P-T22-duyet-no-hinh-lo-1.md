@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T22`. Đọc đủ 3/3 mục trước khi làm, ghi "Đã đọc 3/3" vào Bàn giao. Không đọc mã, không đọc diff của các PR cũ.
+**3 mục · khoảng 5.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T22`. Đọc đủ 3/3 mục trước khi làm, ghi "Đã đọc 3/3" vào Bàn giao. Không đọc mã, không đọc diff của các PR cũ.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | toàn tệp | 1–93 | 4.219 |
+| 1 | `docs/phat-trien/Lilikan-No-hinh.md` | toàn tệp | 1–95 | 4.235 |
 | 2 | `docs/quy-trinh/phien-code.md` | dòng 34–40 | 34–40 | 446 |
 | 3 | `docs/thiet-ke/README.md` | 22/12 · Gộp bảng T thành A20–A26; A0 thêm Liền khung, tab Tìm kiếm và Cài đặt; quyết định #92–#108 | 83–94 | 583 |
 

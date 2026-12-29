@@ -492,7 +492,8 @@ fn names_11_13() {
         .iter()
         .find(|i| i["object_id"] == json!(h))
         .unwrap();
-    assert_eq!(ch["number"], 1);
+    // Chương thứ hai của lượt mang số 2 (P-E20).
+    assert_eq!(ch["number"], 2);
     assert_eq!(ch["volume"]["number"], 1);
     assert_eq!(page.counts.iter().map(|c| c.count).sum::<i64>(), 7);
     for (id, n) in ids.iter().zip(names.iter()) {
@@ -781,3 +782,5 @@ fn failed_title_keeps_row() {
     assert_eq!(page.items[0].title, "");
     assert_eq!(page.counts[0].count, 1);
 }
+
+mod preview;

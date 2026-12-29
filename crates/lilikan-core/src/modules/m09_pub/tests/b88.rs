@@ -1,8 +1,8 @@
 //! Ca P-B88 dùng kho và các lượt lưu thật của M9.
 use super::*;
 use crate::foundation::n2_library::{
-    LibProgressConfirmReq, LibProgressGetReq, LibProgressRevokeReq, ProgressRow,
-    lib_progress_confirm, lib_progress_get,
+    LibProgressConfirmReq, LibProgressGetReq, LibProgressRevokeReq, LibProgressUndoReq,
+    ProgressRow, lib_progress_confirm, lib_progress_get,
 };
 
 fn put(
@@ -209,4 +209,60 @@ fn only_confirms_untargeted_when_disabled() {
         assert_eq!(error.fields.unwrap()[0].field, "stage_code");
         assert!(get(&f, c).is_empty());
     }
+}
+
+fn undo(f: &Fixture, id: Uuid) -> Result<(), AppError> {
+    lib_progress_undo(&f.vault, LibProgressUndoReq { progress_id: id }, 40).map(|_| ())
+}
+
+// Nghiệm thu P-E11: hoàn tác trả đúng hàng cũ, đúng ngày cũ; lần xác nhận cũ hơn thì không.
+#[test]
+fn undo_restores_the_replaced_stage() {
+    let f = Fixture::new();
+    let (c, old) = f.chapter();
+    let new = f.save(old.doc_id, "Bản sau");
+    put(&f, c, "draft_done", old, OpId::new(), 10).unwrap();
+    let before = get(&f, c);
+    let last = put(&f, c, "draft_done", new, OpId::new(), 20).unwrap();
+    undo(&f, last).unwrap();
+    assert_eq!(get(&f, c), before);
+    assert_eq!(undo(&f, last).unwrap_err().code, "conflict.state");
+    assert_eq!(
+        undo(&f, Uuid::new_v4()).unwrap_err().code,
+        "notfound.object"
+    );
+}
+
+// Nghiệm thu P-E11: Đã đăng không đích hoàn tác được; đã có lần đăng thật thì chặn cùng lỗi với
+// thu hồi, kể cả khi mốc đã bị thay.
+#[test]
+fn undo_checks_publishing_like_revoke() {
+    let f = Fixture::new();
+    let target = create_target(&f.vault, f.story_id, "Đích", 4).unwrap();
+    let (c, r) = f.chapter();
+    let story = ScopeTarget::Story(f.story_id);
+    f.set_enabled(story, false);
+    let free = put(&f, c, "published", r, OpId::new(), 10).unwrap();
+    undo(&f, free).unwrap();
+    assert!(get(&f, c).is_empty());
+
+    let id = put(&f, c, "published", r, OpId::new(), 20).unwrap();
+    f.set_enabled(story, true);
+    record_publication(&f.vault, f.scope(c, target, "vi"), &[r], 30).unwrap();
+    let before = get(&f, c);
+    for enabled in [true, false] {
+        f.set_enabled(story, enabled);
+        let (undone, revoked) = (undo(&f, id).unwrap_err(), remove(&f, id).unwrap_err());
+        assert_eq!(undone.code, revoked.code);
+        assert_eq!(
+            undone.code,
+            if enabled {
+                "input.invalid"
+            } else {
+                "conflict.state"
+            }
+        );
+        assert_eq!(undone.fields.is_some(), enabled);
+    }
+    assert_eq!(get(&f, c), before);
 }

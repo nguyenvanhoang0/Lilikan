@@ -2,13 +2,14 @@
      trang thật dùng chung; việc ghi do `onmove` làm. -->
 <script lang="ts">
   import { onMount, tick, type Snippet } from "svelte";
+  import { SvelteMap } from "svelte/reactivity";
   import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import ChapterRows from "./ChapterRows.svelte";
-  import { chapterLabel, rangeText } from "./labels";
+  import { chapterLabel, rangeText, savedText } from "./labels";
   import MoveDialog from "./MoveDialog.svelte";
   import OrderDialog from "./OrderDialog.svelte";
   import type { ChapterNumbers } from "./renumber";
@@ -19,6 +20,8 @@
     undoStage,
     type Stage,
     type StageCommand,
+    type StageUndo,
+    type StageUndoResult,
   } from "./stages";
   import type {
     MoveDone,
@@ -60,9 +63,13 @@
     onmove: (request: MoveRequest) => Promise<MoveOutcome>;
     // Hộp đã đóng, dù có ghi hay không.
     onclosed?: (() => void) | undefined;
-    // Các lệnh của một lượt đổi nhãn, chạy lần lượt. Không truyền thì không có nút nhãn.
+    // Các lệnh của một lượt đổi nhãn, chạy lần lượt. Không truyền thì không có nút nhãn. Ném lỗi thì báo chưa đổi.
+    // Trả hàm hoàn tác của lõi, gắn với Truyện lúc bấm; không trả thì ghép từ `undoStage` như bản mẫu.
     onstage?:
-      | ((id: ChapterId, commands: readonly StageCommand[]) => Promise<void>)
+      | ((
+          id: ChapterId,
+          commands: readonly StageCommand[],
+        ) => Promise<StageUndo | void>)
       | undefined;
     // Chương vừa dời không còn trong danh sách: đưa focus về tiêu đề khối.
     onleft: () => void;
@@ -159,35 +166,70 @@
     );
   }
 
+  // Lượt đặt nhãn bị lỗi theo Chương: chọn lại đúng nhãn đó thì gửi lại cùng `op_id` (MHT-06).
+  const unsent = new SvelteMap<ChapterId, StageCommand & { kind: "confirm" }>();
+
   async function setStage(
     chapter: StructureChapter,
     stage: Stage,
   ): Promise<void> {
     const send = onstage;
-    const command = applyStage(chapter, stage, newOpId);
-    if (!send || command?.kind !== "confirm") return;
+    const fresh = applyStage(chapter, stage, newOpId);
+    if (!send || fresh?.kind !== "confirm") return;
+    const last = unsent.get(chapter.chapter_id);
+    const command =
+      last?.stage_code === stage && last.revision_id === fresh.revision_id
+        ? last
+        : fresh;
     const name = chapterLabel(
       structure.kinds,
       chapter,
       numbers.get(chapter.chapter_id) ?? null,
     );
-    const revisionNo = (revisionId: string | null | undefined) =>
-      chapter.revisions.find((item) => item.revision_id === revisionId)
-        ?.revision_no;
     const text = (
       key: string,
       code: Stage,
       revisionId: string | null | undefined,
     ) => {
-      const revision = revisionNo(revisionId);
+      const revision = chapter.revisions.find(
+        (item) => item.revision_id === revisionId,
+      );
       const values = { chapter: name, stage: t(`structure.stage.${code}`) };
       return revision === undefined
         ? t(`structure.toast.${key}`, values)
-        : t(`structure.toast.${key}_revision`, { ...values, revision });
+        : t(`structure.toast.${key}_revision`, {
+            ...values,
+            revision: savedText(revision),
+          });
     };
-    await send(chapter.chapter_id, [command]);
+    let undoLive: StageUndo | void;
+    try {
+      undoLive = await send(chapter.chapter_id, [command]);
+    } catch {
+      unsent.set(chapter.chapter_id, command);
+      showToast({
+        message: t("structure.toast.stage_failed", { chapter: name }),
+      });
+      return;
+    }
+    unsent.delete(chapter.chapter_id);
     const undo = async () => {
-      await send(chapter.chapter_id, undoStage(chapter, command, newOpId));
+      let result: StageUndoResult = "done";
+      try {
+        if (undoLive) result = await undoLive(chapter);
+        else
+          await send(chapter.chapter_id, undoStage(chapter, command, newOpId));
+      } catch {
+        showToast({
+          message: t("structure.toast.undo_failed"),
+          onundo: () => void undo(),
+        });
+        return;
+      }
+      if (result === "outdated") {
+        showToast({ message: t("structure.toast.stage_undo_outdated") });
+        return;
+      }
       showToast({
         message: text(
           "stage_undone",

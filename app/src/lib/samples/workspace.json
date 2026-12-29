@@ -926,6 +926,171 @@
       "presence": "present",
       "created_utc_ms": 1796256000000,
       "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "f37a78e3-23f2-5ef0-a026-ab3ab02dc077",
+      "kind": "wiki_profile",
+      "owner_part": "m02_wiki",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "14195cfc-4144-566d-9158-92164ec8e6d9",
+      "kind": "wiki_profile",
+      "owner_part": "m02_wiki",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "cb7103b5-a5c5-555c-aa43-898983a8b13e",
+      "kind": "wiki_profile",
+      "owner_part": "m02_wiki",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "a1fbcafb-aeec-579c-ae66-5cfeafb07f4c",
+      "kind": "wiki_profile",
+      "owner_part": "m02_wiki",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "c7b243f3-3451-5eb2-b76c-c6302b427873",
+      "kind": "rel_type",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "a74cd1ff-3799-5e40-a4c7-520cd50672bd",
+      "kind": "rel_type",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "73fe060f-00e9-54cb-943f-6b14bd1a9b70",
+      "kind": "rel_type",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "e55121b1-c57d-556e-a850-3595a449b6fd",
+      "kind": "rel_relation",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "f2aed9ae-9249-55b4-b9e9-32b6fd0f761c",
+      "kind": "rel_relation",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "c317bb61-2673-580d-8d61-8ccdaa7d3243",
+      "kind": "rel_relation",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "99af8bdc-11a4-58d1-bd64-38e828d4b221",
+      "kind": "rel_relation",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "445d2924-4744-5775-89b8-92ea17693988",
+      "kind": "rel_relation",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "44643f5c-72a4-55b4-8e79-f734feca56ef",
+      "kind": "rel_relation",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "1c2c7866-3328-5007-b11c-5600d9adc097",
+      "kind": "rel_rank_system",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "object_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "kind": "rel_skill_tree",
+      "owner_part": "m03_rel",
+      "owner_scope_id": "00000000-0000-0000-0000-000000000010",
+      "lifecycle": "active",
+      "archive_op_id": null,
+      "presence": "present",
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
     }
   ],
   "ideas": [
@@ -1260,6 +1425,42 @@
       "cover_asset_id": null,
       "created_utc_ms": 1796083200000,
       "updated_utc_ms": 1796479200000
+    },
+    {
+      "profile_id": "f37a78e3-23f2-5ef0-a026-ab3ab02dc077",
+      "title": "Làng Hạ",
+      "summary": "Làng nhỏ ven sông, nhà quay mặt ra bờ nước.",
+      "body_doc_id": null,
+      "cover_asset_id": null,
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "profile_id": "14195cfc-4144-566d-9158-92164ec8e6d9",
+      "title": "Châu Hải Đông",
+      "summary": "Dải đất ven biển ở phía đông.",
+      "body_doc_id": null,
+      "cover_asset_id": null,
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "profile_id": "cb7103b5-a5c5-555c-aa43-898983a8b13e",
+      "title": "Cha Hạnh",
+      "summary": "Người viết lá thư để lại.",
+      "body_doc_id": null,
+      "cover_asset_id": null,
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "profile_id": "a1fbcafb-aeec-579c-ae66-5cfeafb07f4c",
+      "title": "Mẹ Hạnh",
+      "summary": "Rời làng từ mùa nước lớn.",
+      "body_doc_id": null,
+      "cover_asset_id": null,
+      "created_utc_ms": 1796256000000,
+      "updated_utc_ms": 1796256000000
     }
   ],
   "wiki_profile_types": [
@@ -1286,6 +1487,22 @@
     {
       "profile_id": "0aa470f1-f6a1-5f1f-8322-45648a8a91c5",
       "type_code": "term"
+    },
+    {
+      "profile_id": "f37a78e3-23f2-5ef0-a026-ab3ab02dc077",
+      "type_code": "place"
+    },
+    {
+      "profile_id": "14195cfc-4144-566d-9158-92164ec8e6d9",
+      "type_code": "place"
+    },
+    {
+      "profile_id": "cb7103b5-a5c5-555c-aa43-898983a8b13e",
+      "type_code": "character"
+    },
+    {
+      "profile_id": "a1fbcafb-aeec-579c-ae66-5cfeafb07f4c",
+      "type_code": "character"
     }
   ],
   "wiki_names": [
@@ -2133,6 +2350,72 @@
       "family_no": 9,
       "max_side": "target",
       "builtin_code": "hold"
+    },
+    {
+      "type_id": "c7b243f3-3451-5eb2-b76c-c6302b427873",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "name": "nằm trong",
+      "inverse_name": "bao gồm",
+      "from_types": "[\"place\"]",
+      "to_types": "[\"place\"]",
+      "directed": 1,
+      "half_edge": 0,
+      "important": 0,
+      "max_count": 1,
+      "must_coexist": 0,
+      "acyclic": 1,
+      "transitive": 1,
+      "min_age_gap": null,
+      "variants": null,
+      "builtin": 1,
+      "created_utc_ms": 1796256000000,
+      "family_no": 11,
+      "max_side": "source",
+      "builtin_code": "inside"
+    },
+    {
+      "type_id": "a74cd1ff-3799-5e40-a4c7-520cd50672bd",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "name": "cha/mẹ của",
+      "inverse_name": "con của",
+      "from_types": "[\"character\"]",
+      "to_types": "[\"character\"]",
+      "directed": 1,
+      "half_edge": 0,
+      "important": 1,
+      "max_count": 2,
+      "must_coexist": 0,
+      "acyclic": 1,
+      "transitive": 0,
+      "min_age_gap": 12,
+      "variants": "[\"ruột\",\"nuôi\"]",
+      "builtin": 1,
+      "created_utc_ms": 1796256000000,
+      "family_no": 5,
+      "max_side": "target",
+      "builtin_code": "parent"
+    },
+    {
+      "type_id": "73fe060f-00e9-54cb-943f-6b14bd1a9b70",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "name": "vợ chồng",
+      "inverse_name": null,
+      "from_types": "[\"character\"]",
+      "to_types": "[\"character\"]",
+      "directed": 0,
+      "half_edge": 0,
+      "important": 1,
+      "max_count": 1,
+      "must_coexist": 1,
+      "acyclic": 0,
+      "transitive": 0,
+      "min_age_gap": null,
+      "variants": null,
+      "builtin": 1,
+      "created_utc_ms": 1796256000000,
+      "family_no": 5,
+      "max_side": null,
+      "builtin_code": "spouse"
     }
   ],
   "rel_relations": [
@@ -2220,6 +2503,108 @@
       "proposition_id": null,
       "proposition_kind": null,
       "created_utc_ms": 1796169600000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "relation_id": "e55121b1-c57d-556e-a850-3595a449b6fd",
+      "type_id": "c7b243f3-3451-5eb2-b76c-c6302b427873",
+      "source_id": "00000000-0000-0000-0000-000000000023",
+      "source_kind": "wiki_profile",
+      "target_id": "f37a78e3-23f2-5ef0-a026-ab3ab02dc077",
+      "target_kind": "wiki_profile",
+      "variant": null,
+      "scope_note": null,
+      "important": null,
+      "secret": 0,
+      "is_real": 1,
+      "proposition_id": null,
+      "proposition_kind": null,
+      "created_utc_ms": 1796256000000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "relation_id": "f2aed9ae-9249-55b4-b9e9-32b6fd0f761c",
+      "type_id": "c7b243f3-3451-5eb2-b76c-c6302b427873",
+      "source_id": "f37a78e3-23f2-5ef0-a026-ab3ab02dc077",
+      "source_kind": "wiki_profile",
+      "target_id": "14195cfc-4144-566d-9158-92164ec8e6d9",
+      "target_kind": "wiki_profile",
+      "variant": null,
+      "scope_note": null,
+      "important": null,
+      "secret": 0,
+      "is_real": 1,
+      "proposition_id": null,
+      "proposition_kind": null,
+      "created_utc_ms": 1796256000000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "relation_id": "c317bb61-2673-580d-8d61-8ccdaa7d3243",
+      "type_id": "a74cd1ff-3799-5e40-a4c7-520cd50672bd",
+      "source_id": "cb7103b5-a5c5-555c-aa43-898983a8b13e",
+      "source_kind": "wiki_profile",
+      "target_id": "00000000-0000-0000-0000-000000000021",
+      "target_kind": "wiki_profile",
+      "variant": null,
+      "scope_note": null,
+      "important": null,
+      "secret": 0,
+      "is_real": 1,
+      "proposition_id": null,
+      "proposition_kind": null,
+      "created_utc_ms": 1796256000000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "relation_id": "99af8bdc-11a4-58d1-bd64-38e828d4b221",
+      "type_id": "a74cd1ff-3799-5e40-a4c7-520cd50672bd",
+      "source_id": "a1fbcafb-aeec-579c-ae66-5cfeafb07f4c",
+      "source_kind": "wiki_profile",
+      "target_id": "00000000-0000-0000-0000-000000000021",
+      "target_kind": "wiki_profile",
+      "variant": null,
+      "scope_note": null,
+      "important": null,
+      "secret": 0,
+      "is_real": 1,
+      "proposition_id": null,
+      "proposition_kind": null,
+      "created_utc_ms": 1796256000000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "relation_id": "445d2924-4744-5775-89b8-92ea17693988",
+      "type_id": "a74cd1ff-3799-5e40-a4c7-520cd50672bd",
+      "source_id": "00000000-0000-0000-0000-000000000022",
+      "source_kind": "wiki_profile",
+      "target_id": "cb7103b5-a5c5-555c-aa43-898983a8b13e",
+      "target_kind": "wiki_profile",
+      "variant": "nuôi",
+      "scope_note": null,
+      "important": null,
+      "secret": 0,
+      "is_real": 1,
+      "proposition_id": null,
+      "proposition_kind": null,
+      "created_utc_ms": 1796256000000
+    },
+    {
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "relation_id": "44643f5c-72a4-55b4-8e79-f734feca56ef",
+      "type_id": "73fe060f-00e9-54cb-943f-6b14bd1a9b70",
+      "source_id": "cb7103b5-a5c5-555c-aa43-898983a8b13e",
+      "source_kind": "wiki_profile",
+      "target_id": "a1fbcafb-aeec-579c-ae66-5cfeafb07f4c",
+      "target_kind": "wiki_profile",
+      "variant": null,
+      "scope_note": null,
+      "important": null,
+      "secret": 0,
+      "is_real": 1,
+      "proposition_id": null,
+      "proposition_kind": null,
+      "created_utc_ms": 1796256000000
     }
   ],
   "rel_spans": [
@@ -2289,6 +2674,20 @@
       "start_world_min": null,
       "end_mode": "chapter",
       "end_chapter_id": "00000000-0000-0000-0000-000000000013",
+      "end_scene_id": null,
+      "end_world_min": null,
+      "note": null
+    },
+    {
+      "span_id": "a23eae47-97dc-5ec1-824f-b82a61ce0634",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "relation_id": "44643f5c-72a4-55b4-8e79-f734feca56ef",
+      "start_mode": "unknown",
+      "start_chapter_id": null,
+      "start_scene_id": null,
+      "start_world_min": null,
+      "end_mode": "chapter",
+      "end_chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
       "end_scene_id": null,
       "end_world_min": null,
       "note": null
@@ -2976,6 +3375,296 @@
       "created_utc_ms": 1796256000000,
       "line_id": null,
       "removed_utc_ms": null
+    }
+  ],
+  "wiki_attribute_defs": [
+    {
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "attribute_code": "gender",
+      "name": "Giới tính",
+      "value_kind": "option",
+      "ref_kind": null,
+      "unit": null,
+      "function_key": null,
+      "time_varying": 0,
+      "hidden": 0,
+      "builtin": 1,
+      "sort": 1,
+      "created_utc_ms": 1796256000000
+    }
+  ],
+  "wiki_attribute_options": [
+    {
+      "option_id": "81915ec7-8352-5120-8bab-6a46e900612b",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "attribute_code": "gender",
+      "name": "Nam",
+      "sort": 0,
+      "hidden": 0,
+      "builtin": 1,
+      "builtin_code": "male"
+    },
+    {
+      "option_id": "b732dad3-6c4b-5d05-9b36-f00fbb7f0657",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "attribute_code": "gender",
+      "name": "Nữ",
+      "sort": 1,
+      "hidden": 0,
+      "builtin": 1,
+      "builtin_code": "female"
+    },
+    {
+      "option_id": "82bcb611-6624-5b73-aeea-edd52df04b87",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "attribute_code": "gender",
+      "name": "Khác",
+      "sort": 2,
+      "hidden": 0,
+      "builtin": 1,
+      "builtin_code": "other"
+    }
+  ],
+  "wiki_attributes": [
+    {
+      "attribute_id": "7b7f9db7-dbc0-5732-9e2c-6c90a5a1cf70",
+      "profile_id": "00000000-0000-0000-0000-000000000021",
+      "section_code": "overview",
+      "attribute_code": "gender",
+      "value": "\"b732dad3-6c4b-5d05-9b36-f00fbb7f0657\"",
+      "position": 0,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "attribute_id": "7309fc38-aee6-5984-97d8-53ce5189feac",
+      "profile_id": "00000000-0000-0000-0000-000000000022",
+      "section_code": "overview",
+      "attribute_code": "gender",
+      "value": "\"81915ec7-8352-5120-8bab-6a46e900612b\"",
+      "position": 0,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "attribute_id": "2b830dd6-0f90-5ccb-8534-1a0eadfd0aa6",
+      "profile_id": "cb7103b5-a5c5-555c-aa43-898983a8b13e",
+      "section_code": "overview",
+      "attribute_code": "gender",
+      "value": "\"81915ec7-8352-5120-8bab-6a46e900612b\"",
+      "position": 0,
+      "updated_utc_ms": 1796256000000
+    },
+    {
+      "attribute_id": "2c42d6ad-7ced-5c24-82d7-f5c4d636292d",
+      "profile_id": "a1fbcafb-aeec-579c-ae66-5cfeafb07f4c",
+      "section_code": "overview",
+      "attribute_code": "gender",
+      "value": "\"b732dad3-6c4b-5d05-9b36-f00fbb7f0657\"",
+      "position": 0,
+      "updated_utc_ms": 1796256000000
+    }
+  ],
+  "rel_rank_systems": [
+    {
+      "system_id": "1c2c7866-3328-5007-b11c-5600d9adc097",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "name": "Tay nghề sông nước",
+      "applies_to": "character",
+      "context_names": null,
+      "created_utc_ms": 1796256000000
+    }
+  ],
+  "rel_ranks": [
+    {
+      "system_id": "1c2c7866-3328-5007-b11c-5600d9adc097",
+      "rank_id": "2de4f555-4370-5d14-975d-3ed5ef12638d",
+      "parent_rank_id": null,
+      "name": "Phụ chèo",
+      "name_pattern": null,
+      "sub_spec": null,
+      "sort": 0
+    },
+    {
+      "system_id": "1c2c7866-3328-5007-b11c-5600d9adc097",
+      "rank_id": "a883bf61-6092-5b13-bb2b-27c541c517ba",
+      "parent_rank_id": null,
+      "name": "Tay lái",
+      "name_pattern": null,
+      "sub_spec": null,
+      "sort": 1
+    },
+    {
+      "system_id": "1c2c7866-3328-5007-b11c-5600d9adc097",
+      "rank_id": "8063a712-6043-5ed2-a016-173a287d0035",
+      "parent_rank_id": null,
+      "name": "Lái cả",
+      "name_pattern": null,
+      "sub_spec": null,
+      "sort": 2
+    }
+  ],
+  "rel_rank_holdings": [
+    {
+      "holding_id": "5fb76e1d-b0fa-5baf-b826-46f8f7cccf1a",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "system_id": "1c2c7866-3328-5007-b11c-5600d9adc097",
+      "rank_id": "8063a712-6043-5ed2-a016-173a287d0035",
+      "sub_no": null,
+      "holder_id": "00000000-0000-0000-0000-000000000022",
+      "holder_kind": "wiki_profile",
+      "from_mode": "chapter",
+      "from_chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
+      "from_scene_id": null,
+      "from_world_min": null
+    },
+    {
+      "holding_id": "28463da3-2300-562e-b0cc-d57fc8db53e5",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "system_id": "1c2c7866-3328-5007-b11c-5600d9adc097",
+      "rank_id": null,
+      "sub_no": null,
+      "holder_id": "00000000-0000-0000-0000-000000000022",
+      "holder_kind": "wiki_profile",
+      "from_mode": "chapter",
+      "from_chapter_id": "00000000-0000-0000-0000-000000000013",
+      "from_scene_id": null,
+      "from_world_min": null
+    },
+    {
+      "holding_id": "557b8208-4699-55a1-a936-d7188fc95fdb",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "system_id": "1c2c7866-3328-5007-b11c-5600d9adc097",
+      "rank_id": "2de4f555-4370-5d14-975d-3ed5ef12638d",
+      "sub_no": null,
+      "holder_id": "00000000-0000-0000-0000-000000000021",
+      "holder_kind": "wiki_profile",
+      "from_mode": "chapter",
+      "from_chapter_id": "00000000-0000-0000-0000-000000000013",
+      "from_scene_id": null,
+      "from_world_min": null
+    }
+  ],
+  "rel_skill_trees": [
+    {
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "scope_id": "00000000-0000-0000-0000-000000000010",
+      "name": "Nghề sông",
+      "created_utc_ms": 1796256000000
+    }
+  ],
+  "rel_skill_nodes": [
+    {
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "d47cb4da-13d3-52ee-b098-617140f7f51e",
+      "name": "Chèo xuồng",
+      "profile_id": null,
+      "profile_kind": null,
+      "is_branch_root": 0,
+      "color": null,
+      "sort": 0
+    },
+    {
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "c25a1e5d-c0ff-5448-9245-23b06dee8fbe",
+      "name": "Bơi",
+      "profile_id": null,
+      "profile_kind": null,
+      "is_branch_root": 0,
+      "color": null,
+      "sort": 1
+    },
+    {
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "3c928832-3348-59e8-9cea-b81f49b69161",
+      "name": "Đọc con nước",
+      "profile_id": null,
+      "profile_kind": null,
+      "is_branch_root": 0,
+      "color": null,
+      "sort": 2
+    },
+    {
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "6d83d116-859f-5078-8221-1490d6986516",
+      "name": "Vượt nước lớn",
+      "profile_id": null,
+      "profile_kind": null,
+      "is_branch_root": 0,
+      "color": null,
+      "sort": 3
+    }
+  ],
+  "rel_skill_prereqs": [
+    {
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "3c928832-3348-59e8-9cea-b81f49b69161",
+      "requires_node_id": "d47cb4da-13d3-52ee-b098-617140f7f51e",
+      "mode": "all"
+    },
+    {
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "6d83d116-859f-5078-8221-1490d6986516",
+      "requires_node_id": "3c928832-3348-59e8-9cea-b81f49b69161",
+      "mode": "all"
+    },
+    {
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "6d83d116-859f-5078-8221-1490d6986516",
+      "requires_node_id": "c25a1e5d-c0ff-5448-9245-23b06dee8fbe",
+      "mode": "all"
+    }
+  ],
+  "rel_skill_learned": [
+    {
+      "learn_id": "5343e421-d51a-5449-9763-477a8fcf4394",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "d47cb4da-13d3-52ee-b098-617140f7f51e",
+      "learner_id": "00000000-0000-0000-0000-000000000021",
+      "learner_kind": "wiki_profile",
+      "from_mode": "chapter",
+      "from_chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
+      "from_scene_id": null,
+      "from_world_min": null,
+      "lost": 0
+    },
+    {
+      "learn_id": "1525c468-6c76-5f19-a03c-5031f2f587d0",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "6d83d116-859f-5078-8221-1490d6986516",
+      "learner_id": "00000000-0000-0000-0000-000000000021",
+      "learner_kind": "wiki_profile",
+      "from_mode": "chapter",
+      "from_chapter_id": "00000000-0000-0000-0000-000000000013",
+      "from_scene_id": null,
+      "from_world_min": null,
+      "lost": 0
+    },
+    {
+      "learn_id": "ac725f20-534c-5776-b7f8-a47522cb231f",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "3c928832-3348-59e8-9cea-b81f49b69161",
+      "learner_id": "00000000-0000-0000-0000-000000000022",
+      "learner_kind": "wiki_profile",
+      "from_mode": "chapter",
+      "from_chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
+      "from_scene_id": null,
+      "from_world_min": null,
+      "lost": 0
+    },
+    {
+      "learn_id": "4a0bdbd0-1725-539b-b046-239d69e1dff4",
+      "context_id": "00000000-0000-0000-0000-000000000011",
+      "tree_id": "3af72e26-d52a-5b01-abfa-369de91c5505",
+      "node_id": "3c928832-3348-59e8-9cea-b81f49b69161",
+      "learner_id": "00000000-0000-0000-0000-000000000022",
+      "learner_kind": "wiki_profile",
+      "from_mode": "chapter",
+      "from_chapter_id": "00000000-0000-0000-0000-000000000013",
+      "from_scene_id": null,
+      "from_world_min": null,
+      "lost": 1
     }
   ]
 }

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang web Lilikan ([quy tắc web](../web/README.md)).
 - **Bản sửa của** Không có. Lệnh chủ dự án 28/12 22:39: viết phiếu cho web, mở đợt 1 web. TL sửa 29/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 4, 6, 9, 12.
 
-- **Làn** W · **Bước** Web đợt 1 (1a) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** W · **Bước** Web đợt 1 (1a) · **Cỡ** M · **Hạng** Thường · **Trạng thái** xong · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-W07](P-W07-trang-chu.md)
 
 ## Mục lục đọc
@@ -52,11 +52,17 @@ Chủ dự án mở một tệp trên máy và điện thoại, thấy trọn m�
 ## Nghiệm thu
 
 - [ ] Mở bằng một tệp, không cần máy chủ, không lỗi ở bảng điều khiển trình duyệt.
+  PR #1102 đã duyệt Đạt, chủ dự án chốt gộp 29/12 14:26.
 - [ ] Ở 390 px không cuộn ngang; lời hứa và nút tải thấy ngay không cần cuộn.
+  PR #1102 đã duyệt Đạt, chủ dự án chốt gộp 29/12 14:26.
 - [ ] Năm chủ đề đều đủ tương phản 4,5:1; giảm chuyển động thì đứng yên.
+  PR #1102 đã duyệt Đạt, chủ dự án chốt gộp 29/12 14:26.
 - [ ] PR có ảnh chụp 1.440 và 390 px ở chủ đề Sáng, Giấy ấm và Tối.
+  PR #1102 đã duyệt Đạt, chủ dự án chốt gộp 29/12 14:26.
 - [ ] Kho `Lilikan`: mọi `tools/check_*.py` đạt; PR chỉ chạm `docs/web/`.
+  PR #1102 đã duyệt Đạt, chủ dự án chốt gộp 29/12 14:26.
 - [ ] **Người kiểm:** chọn một mẫu, hoặc nêu phần muốn ghép từ mẫu khác.
+  Chủ dự án chọn mẫu sau, trước P-W07.
 
 ## Không làm
 
@@ -65,3 +71,5 @@ Mã cho kho web; so sánh ba mẫu.
 ## Bàn giao
 
 Điền trước khi mở PR.
+
+**Đóng phiếu (TL, 29/12):** mẫu đã gộp vào `main` ở PR #1102. Chọn mẫu nào là việc của chủ dự án, ghi ở P-W07.

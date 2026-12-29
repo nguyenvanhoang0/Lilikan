@@ -141,10 +141,11 @@ pub fn update_event(
     Ok(())
 }
 
-fn operation(event_id: Uuid, op_id: OpId, now: UtcMs) -> ArchiveOperation<'static> {
+/// Lượt Lưu trữ của một đối tượng M5.
+pub(super) fn operation(object_id: Uuid, op_id: OpId, now: UtcMs) -> ArchiveOperation<'static> {
     ArchiveOperation {
         op_id,
-        root_object_id: event_id,
+        root_object_id: object_id,
         reason: None,
         now,
     }

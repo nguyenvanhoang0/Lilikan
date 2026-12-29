@@ -20,6 +20,8 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 use uuid::Uuid;
 type Result<T> = std::result::Result<T, AppError>;
+/// Loại đối tượng của lịch trong sổ của N1.
+const CALENDAR_KIND: &str = "cal_calendar";
 /// Giá trị của từng bậc trên chuỗi chính và giờ nhập được.
 /// Giới hạn áp dụng cho x. Bậc cha có thể vượt i64 khi các bậc dưới rất ngắn.
 pub type Position = BTreeMap<String, i128>;
@@ -156,7 +158,7 @@ fn event(t: &Transaction, s: Uuid, id: Uuid, now: UtcMs) -> Result<()> {
             scope_id: Some(s),
             context_id: None,
             object_id: Some(id),
-            object_kind: Some("cal_calendar"),
+            object_kind: Some(CALENDAR_KIND),
             payload: Some(&json!({"calendar_id":id})),
         },
         now,
@@ -203,7 +205,7 @@ pub fn create_calendar(
         |r| r.get(0),
     )?;
     let id = Uuid::new_v4();
-    create_object(t, id, "cal_calendar", Some(s), now)?;
+    create_object(t, id, CALENDAR_KIND, Some(s), now)?;
     t.execute("INSERT INTO cal_calendars(calendar_id,scope_id,name,template_code,world_min_per_unit,anchor,display,created_utc_ms) VALUES(?,?,?,?,?,?,?,?)",params![id.as_bytes(),s.as_bytes(),name,code,data.rate,json!({"t":anchor}).to_string(),data.display.to_string(),now])?;
     insert_parts(t, id, &data)?;
     t.execute(
@@ -300,5 +302,9 @@ mod event_list;
 pub use event_list::{EventConflict, EventList, ListedEvent, list_events};
 mod origins;
 pub use origins::{StoryOrigins, set_story_origins};
+mod removal;
+pub use removal::{
+    CalendarRemovalPreview, preview_calendar_removal, remove_calendar, restore_calendar,
+};
 #[cfg(test)]
 mod tests;

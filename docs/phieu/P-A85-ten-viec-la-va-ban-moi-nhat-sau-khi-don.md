@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cần xử lý; nhãn tiến độ và ngày sửa của Chương.
 - **Bản sửa của** Không có. Hai mục Nên sửa còn lại của duyệt PR #915 và #865, TL đối chiếu mã trên `main` 29/12; chủ dự án đồng ý 29/12 08:09. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 3. TL sửa theo mô phỏng [#1134](https://github.com/nguyenvanhoang0/Lilikan/pull/1134).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1134 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** — · **Mô phỏng** #1134 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-A69](P-A69-doc-nhan-moi-chuong-mot-luot.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -58,14 +58,14 @@ Chương 12 lưu lần cuối với 2.400 tiếng. Sau khi lượt dọn lịch 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; ca 1, 4, 6 đỏ trước khi sửa.
-- [ ] Số câu SQL của `latest_main_writes` và của danh sách Cần xử lý không tăng.
+- [x] Mọi ca của Bảng ca đạt; ca 1, 4, 6 đỏ trước khi sửa.
+- [x] Số câu SQL của `latest_main_writes` và của danh sách Cần xử lý không tăng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -74,4 +74,24 @@ Giao diện; nối lượt dọn lịch sử.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 5/5. Đọc thêm: báo cáo mô phỏng #1134; đầu tệp `n2_library/review_commands.rs` và mẫu `include_str!` ở `m01_idea/mod.rs` (chỗ sửa); `retention.rs`, `retention/storage.rs` (điều kiện để lượt dọn thật sự bỏ B); hàm dựng sẵn của bộ thử N2, N4.
+- **Đã xong:**
+  - `latest_main_writes` chỉ nhận lần ghi cùng nội dung với đầu. Lượt dọn đã bỏ lần ghi đó thì trả chính đầu; không còn lần ghi nào thì chỉ đầu do khôi phục mới tính. Vẫn một câu SQL.
+  - Việc có loại không nằm trong `[review_item]` để trống tên đích ở cả danh sách lẫn đánh dấu, làm ở một hàm chung (`fill_titles`). Nguồn tên của mô-đun không còn bị hỏi cho các việc này. Tên Truyện, loại đích và tình trạng đích vẫn trả như cũ.
+- **Ca và bộ thử:**
+
+| Ca | Bộ thử | Trên mã cũ |
+|---|---|---|
+| 1, 6 | `restore::pruning_never_moves_the_latest_write_back_to_older_text` | đỏ, chạy riêng từng ca: ca 1 trả «Bản A», ca 6 trống |
+| 2 | cùng bộ thử, đoạn trước khi dọn | hồi quy, xanh |
+| 3 | `restore::a_version_without_writes_has_a_latest_only_after_a_restore` | hồi quy, xanh |
+| 7 | cùng bộ thử với ca 3 | đỏ: trống |
+| 4 | `review_commands::unknown_kind_hides_target_names_everywhere` | đỏ ở danh sách (lộ «D») và, khi bỏ riêng phép so đó, ở đánh dấu (lộ «S») |
+| 5 | cùng bộ thử với ca 4 | hồi quy |
+
+  Ca kề bên: khôi phục hai lần liền; đích là Quyển, Chương, Doc; đánh dấu gửi lại.
+- **Kiểm:** fmt, clippy, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py`, pnpm check, lint, format đạt; kiểu TS không đổi. Bộ thử Rust trên Linux: Tauri 349 đạt; lõi 2.925 đạt, 3 ca `p_c13_…read_only…` đỏ vì phiên chạy bằng root, chạy lại bằng người dùng thường thì đạt; các bộ `tests/` đạt. Chưa chạy trên Windows, chờ CI.
+- **Còn mở:** không. Bộ thử bản lưu đặt ở `n4_versions/tests/restore.rs` thay vì `chapter_stages.rs` để không chạm tệp #1095 đang sửa.
+- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho chủ dự án:** không có.

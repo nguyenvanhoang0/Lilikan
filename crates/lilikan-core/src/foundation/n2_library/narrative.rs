@@ -376,7 +376,12 @@ fn apply(
                 action: VolumeLifecycleAction::Archive,
             };
             items = move_placements(tx, &lifecycle, volume_hooks)?;
-            archive_with_undo(tx, &op, &archive_children(tx, &op)?, Some(target))?;
+            archive_with_undo(
+                tx,
+                &op,
+                &archive_children(tx, VolumeId(req.id))?,
+                Some(target),
+            )?;
         } else if action.restoring() {
             restore(tx, &op, |tx, _| {
                 if let Action::RestoreChapter(outside) = action {

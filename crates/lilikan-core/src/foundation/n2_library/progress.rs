@@ -33,6 +33,8 @@ pub struct ProgressRow {
     pub doc_id: Option<DocId>,
     pub revision_id: Option<Uuid>,
     pub confirmed_utc_ms: UtcMs,
+    /// Giờ lưu của bản mà mốc gắn vào. Trống khi mốc không gắn bản nào hoặc bản đó không còn.
+    pub revision_saved_utc_ms: Option<UtcMs>,
 }
 
 /// Xác nhận mốc trong giao dịch của bên gọi và giữ hàng cũ trong lịch sử.
@@ -161,8 +163,8 @@ fn read_current(
     params: impl Params,
 ) -> Result<Vec<CurrentStage>, AppError> {
     let mut statement = conn.prepare(&format!(
-        "SELECT progress_id, stage_code, doc_id, revision_id, confirmed_utc_ms,
-                chapter_id, language_tag
+        "SELECT stage.progress_id, stage.stage_code, stage.doc_id, stage.revision_id,
+                stage.confirmed_utc_ms, stage.chapter_id, stage.language_tag, saved.saved_utc_ms
          FROM (
              SELECT progress_id, stage_code, doc_id, revision_id, confirmed_utc_ms,
                     chapter_id, language_tag,
@@ -172,8 +174,10 @@ fn read_current(
                     ) AS stage_rank
              FROM work_progress
              WHERE context_id = ?1 AND revoked_utc_ms IS NULL {filter}
-         )
-         WHERE stage_rank = 1 ORDER BY stage_code"
+         ) stage
+         LEFT JOIN doc_revisions saved
+           ON saved.doc_id = stage.doc_id AND saved.revision_id = stage.revision_id
+         WHERE stage.stage_rank = 1 ORDER BY stage.stage_code"
     ))?;
     let rows = statement.query_map(params, |row| {
         Ok(CurrentStage {
@@ -183,6 +187,7 @@ fn read_current(
                 doc_id: row.get::<_, Option<[u8; 16]>>(2)?.map(DocId::from_bytes),
                 revision_id: row.get::<_, Option<[u8; 16]>>(3)?.map(Uuid::from_bytes),
                 confirmed_utc_ms: row.get(4)?,
+                revision_saved_utc_ms: row.get(7)?,
             },
             chapter_id: ChapterId::from_bytes(row.get(5)?),
             language_tag: row.get(6)?,

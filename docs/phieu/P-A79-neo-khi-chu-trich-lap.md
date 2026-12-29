@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** liên kết tên Wiki ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md)); neo phần cảnh của Timeline ([P-A47](P-A47-do-neo-khi-luu-doc.md)).
 - **Bản sửa của** Bản 29/12 00:45. TL viết lại Bất biến 29/12 theo mô phỏng [#1037](https://github.com/nguyenvanhoang0/Lilikan/pull/1037), vòng 2 [#1047](https://github.com/nguyenvanhoang0/Lilikan/pull/1047) đã dựng luật này trên mã thật, và [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 1. Tách từ mô phỏng [#1020](https://github.com/nguyenvanhoang0/Lilikan/pull/1020), [#1021](https://github.com/nguyenvanhoang0/Lilikan/pull/1021) (TL 29/12). 
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1047 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1047 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md)
 
 ## Mục lục đọc
@@ -95,6 +95,7 @@ TL đã thử ba luật bằng một chương trình tạm ngoài repo, trên 20
 - [x] Mọi ca của Bảng ca đạt; ca 1, 5, 11, 12 đỏ trên mã cũ (ca nào không đỏ thì ghi ở Bàn giao).
 - [x] Mọi ca neo của Timeline vẫn đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39 và lệnh gộp 29/12: PR #1112 đã duyệt Đạt.
 
 ## Không làm
 
@@ -114,3 +115,5 @@ Dò mờ (`fuzzy`); đổi cách lưu chữ trích; giao diện.
 
 1. Gõ «Sáu ơi, » ngay **trước chữ «Sáu» thứ hai** của «Sáu nhìn bến. Sáu cười.»: theo Bất biến 3, neo sau ở lại 14 (điểm 15) thay vì dời tới 22 (điểm 7), tức nhận chữ vừa gõ. Chữ sau lượt lưu giống hệt khi gõ « ơi, Sáu» ngay sau chữ cũ, nên chỉ nhìn chữ thì không phân biệt được. Đã làm đúng phiếu. Có muốn báo `Ambiguous` cho trường hợp này không?
 2. Có mở phiếu cho câu đọc của điểm nối Timeline ở trên không?
+
+**Đóng phiếu (TL, 29/12):** PR #1112 đã gộp vào `main` qua PR ghép #1143. TL trả lời: giữ như phiếu, không báo mơ hồ ở câu 1. Câu đọc của điểm nối Timeline (khoảng nửa thời gian lưu ở 500 neo, 81–92 ms) chưa đáng một phiếu riêng, ghi vào [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) phần Còn mở.

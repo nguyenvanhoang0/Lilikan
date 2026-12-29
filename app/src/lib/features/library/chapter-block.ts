@@ -23,6 +23,8 @@ export interface ChapterBlock extends StoryRead {
   // Đọc lại tại chỗ. Trang đã gỡ thì nhờ vỏ báo trang đang hiện đọc lại.
   readonly refresh: () => Promise<void>;
   readonly focusHeading: () => void;
+  // Tiêu đề khối, khi khối vẽ nút cùng hàng với nó.
+  readonly heading?: Snippet;
 }
 
 // Chia Chương theo Quyển bằng một lượt duyệt.

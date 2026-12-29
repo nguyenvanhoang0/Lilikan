@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Ý tưởng, Kiểm tra.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1058](https://github.com/nguyenvanhoang0/Lilikan/pull/1058). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Vòng 2 [#1066](https://github.com/nguyenvanhoang0/Lilikan/pull/1066). TL đối chiếu lại tên hàm khi P-M93, P-M94 vào `main`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo mô phỏng [#1058](https://github.com/nguyenvanhoang0/Lilikan/pull/1058). Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Vòng 2 [#1066](https://github.com/nguyenvanhoang0/Lilikan/pull/1066). TL đối chiếu lại tên hàm khi P-M93, P-M94 vào `main`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 6 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1066 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md); **Mở khóa** [P-E46](P-E46-dua-y-vao-wiki-tren-man.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md)
@@ -14,12 +14,12 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/wiki.rs` | dòng 1–40 | 1–40 | 98 |
-| 2 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 62–89 | 62–89 | 547 |
+| 2 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 62–89 | 62–89 | 570 |
 | 3 | `docs/phieu/P-M94-dua-y-tuong-vao-wiki.md` | dòng 69–89 | 69–89 | 468 |
 | 4 | `src-tauri/src/state.rs` | dòng 215–222 | 215–222 | 33 |
 | 5 | `src-tauri/src/editor.rs` | dòng 211–260 | 211–260 | 223 |
 | 6 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 103–112 | 103–112 | 29 |
-| 7 | `crates/lilikan-core/src/modules/m01_idea/mod.rs` | dòng 59–81 | 59–81 | 68 |
+| 7 | `crates/lilikan-core/src/modules/m01_idea/mod.rs` | dòng 60–82 | 60–82 | 68 |
 
 ## Mục tiêu
 
@@ -35,6 +35,7 @@ Cửa sổ thật xác nhận «Ông Sáu» ở Chương 12, gõ thêm phía tr�
 - Đọc: `wiki_text_link_list`, `wiki_idea_adoption_list`. Ghi: `wiki_text_link_decide`, `wiki_text_link_relink`, `wiki_idea_adopt`.
 - **Gửi lại khác nội dung** (thay câu chung ở trên): `wiki_idea_adopt` và lượt **tạo** liên kết thì `conflict.state`; lượt sửa tại chỗ và `relink` chỉ bảo đảm trạng thái cuối, theo Bất biến 9 của [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md).
 - **`wiki_idea_adopt`** nhận `idea_id` và revision màn đã xem (`idea_get` đã trả); adapter lấy Doc từ M1 rồi gọi `adopt_idea`. Không tự thay bằng revision hiện tại: ý đã đổi thì lõi trả `conflict.stale`, cả khi đưa cả ý. Revision chỉ được trống khi ý không có Doc; thiếu mà ý có Doc: `input.invalid`.
+- **Vùng chọn:** `wiki_idea_adopt` nhận `selection { start, end }` theo **vị trí ký tự UTF-16 trong chuỗi nội dung mà `idea_get` trả**, trống là đưa cả ý. Hàm đọc của M1 mà phiếu được phép thêm đổi vị trí đó sang ID đoạn và vị trí trong đoạn; lệch ranh giới ký tự hoặc ngoài chuỗi thì `input.invalid`. `wiki_idea_adoption_list` trả lại cùng dạng vị trí, câu trích và cờ đã mất chỗ.
 - **Một danh sách điểm nối:** `WikiAnchorSave` thêm vào danh sách của `Editor` ở `state.rs`; `editor.rs` gọi `ed_doc_save` của lõi, bỏ danh sách thứ hai đang chép tay. Có hai danh sách thì tự lưu hoặc khôi phục phiên bản sẽ bỏ sót Wiki.
 - Điểm nối lưu chạy cho mọi Doc, kể cả khi Wiki tắt; lỗi ở điểm nối làm hỏng lượt lưu thì tác giả thấy lỗi lưu như thường, chữ còn trong khung.
 - Thêm điểm nối không làm chậm lưu: ghi số đo trước, sau với Chương 20.000 tiếng, hai điểm nối.
@@ -52,6 +53,7 @@ Cửa sổ thật xác nhận «Ông Sáu» ở Chương 12, gõ thêm phía tr�
 
 ## Nghiệm thu
 
+- [ ] Vùng chọn qua hai đoạn, có emoji, sát đầu và cuối nội dung: đọc lại đúng câu.
 - [ ] Ca ở Mục tiêu qua đường lưu thật của app.
 - [ ] Hai điểm nối (Timeline, Wiki) cùng chạy trong một giao dịch.
 - [ ] Xác nhận tên, rồi khôi phục phiên bản cũ: liên kết được dò lại.

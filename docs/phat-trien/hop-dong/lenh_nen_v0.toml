@@ -30,6 +30,7 @@ vault_last_get = { loai = "query", buoc = 4, mo_ta = "Hai đích kho cho màn Ch
 vault_rebuild_folder = { loai = "mutation", buoc = 5, mo_ta = "Dựng thư mục kho mới từ SQLite khi thư mục bị dời" }
 vault_folder_relink = { loai = "mutation", buoc = 5, mo_ta = "Chỉ chỗ mới khi không thấy thư mục kho: kiểm mã kho trong kê khai (khác thì vault.id_mismatch), nối lại, lập lại chỉ mục (17 §7.4 Chỗ kho; P-T01, dùng: A17, P-B22)" }
 vault_archive_list = { loai = "query", buoc = 4, mo_ta = "Mục đang ở Lưu trữ kèm gốc của lượt, Quyển cũ và số mục đi theo, phân trang (dùng: A74, TL 26/12)" }
+vault_archive_preview = { loai = "query", buoc = 4, mo_ta = "Loại, tên và số sẽ đi cùng nếu lưu trữ một Chương, bản thảo độc lập hoặc Quyển lúc này, cùng cách đếm với vault_archive_list; Chương có extra (có ghi chú hoặc hơn một Doc), Quyển có outcome archive hoặc delete_empty. Chỉ để báo trước, lượt lưu trữ không so lại (P-A83; dùng: E33, TL 29/12)" }
 vault_archive = { loai = "mutation", buoc = 4, mo_ta = "Lưu trữ Chương hoặc bản thảo độc lập, kể cả hoàn tác đúng lượt khôi phục" }
 vault_restore = { loai = "mutation", buoc = 4, mo_ta = "Khôi phục Quyển, Chương hoặc bản thảo độc lập từ Lưu trữ" }
 vault_backup_now = { loai = "mutation", buoc = 5, mo_ta = "Sao lưu ngay phạm vi chọn" }
@@ -46,9 +47,10 @@ lib_story_get = { loai = "query", buoc = 4, mo_ta = "Chi tiết Truyện: bìa, 
 lib_story_update = { loai = "mutation", buoc = 4, mo_ta = "Sửa tên, mô tả, thể loại, bìa" }
 lib_volume_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Quyển rỗng; Truyện đã có Quyển trống thì mở lại, trả reused (17 §6.10)" }
 lib_volume_delete = { loai = "mutation", buoc = 4, mo_ta = "Xóa Quyển: rỗng thì xóa; có nội dung thì dời lên Truyện hoặc lưu trữ cả Quyển" }
+lib_volume_delete_undo = { loai = "mutation", buoc = 4, mo_ta = "Hoàn tác đúng lượt lib_volume_delete đã xóa hẳn Quyển, trả lại Quyển và các mục chưa dời tiếp (P-A83; dùng: E33, TL 29/12)" }
 lib_chapter_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương sau Chương cuối, mở trang viết; chỗ chứa đã có Chương trống thì mở lại, trả reused (17 §6.10)" }
 lib_chapter_move = { loai = "mutation", buoc = 4, mo_ta = "Dời Chương, đánh số lại theo Truyện" }
-lib_chapter_list = { loai = "query", buoc = 4, mo_ta = "Danh sách Chương theo Truyện hoặc Quyển, kèm số vị trí và số chương" }
+lib_chapter_list = { loai = "query", buoc = 4, mo_ta = "Danh sách Chương theo Truyện hoặc Quyển, kèm số vị trí và số chương; hỏi cả Truyện thì có stamp, dấu thứ tự kể đọc cùng lượt cho lib_chapters_move (P-E11)" }
 lib_draft_to_chapter = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương từ bản thảo" }
 lib_review_list = { loai = "query", buoc = 4, mo_ta = "Hàng đợi Cần xử lý theo một trạng thái, lọc theo phạm vi và loại việc, phân trang; trang đầu kèm số đếm theo loại (dùng: A72, TL 25/12)" }
 lib_review_resolve = { loai = "mutation", buoc = 4, mo_ta = "Đánh dấu xong, bỏ qua, mở lại một việc, hoặc hoàn tác về Nguồn đã đổi; gửi kèm trạng thái đang thấy (dùng: A72, TL 25/12)" }
@@ -89,6 +91,12 @@ idea_use_attach = { loai = "mutation", buoc = 7, mo_ta = "Gắn ý vào bản th
 idea_use_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi loại một lượt dùng: Tham khảo, Dự định dùng, Đã dùng, qua set_idea_use_code (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
 idea_use_detach = { loai = "mutation", buoc = 7, mo_ta = "Gỡ một lượt dùng qua detach_idea_use, lấy lại được (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
 idea_use_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại lượt dùng đã gỡ qua restore_idea_use (P-M61) (dùng: phiếu nối nơi dùng của ý tưởng, dự kiến; TL 25/12)" }
+idea_review_open = { loai = "query", buoc = 7, mo_ta = "Lượt duyệt đang dở của phạm vi qua view_review, trống được: thẻ đang dừng, vị trí, bước hoàn tác gần nhất; không ghi vị trí, kho chỉ đọc vẫn đọc được (dùng: E29; P-E52, TL 29/12)" }
+idea_review_begin = { loai = "mutation", buoc = 7, mo_ta = "Mở lượt duyệt mới, thay lượt trước của phạm vi, qua begin_review; kiểm idea.review; trả ready hoặc index_pending (gọi lại cùng op_id) (dùng: E29; P-E52, TL 29/12)" }
+idea_review_next = { loai = "mutation", buoc = 7, mo_ta = "Thẻ kế qua next_card, bỏ qua ý đã mất hoặc ra khỏi bộ lọc; trả card, done hoặc index_pending kèm vị trí, tổng (dùng: E29; P-E52, TL 29/12)" }
+idea_review_rate = { loai = "mutation", buoc = 7, mo_ta = "Chấm thẻ đang hiện: Giữ, Để sau, Bỏ qua, Lưu trữ, qua rate_card; kiểm idea.review, Lưu trữ kiểm thêm idea.quick; trả ready hoặc index_pending (dùng: E29; P-E52, TL 29/12)" }
+idea_review_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác bước cuối của lượt qua undo_review; ý đã đổi ở nơi khác trả conflict.state, force để vẫn hoàn tác (dùng: E29; P-E52, TL 29/12)" }
+idea_review_close = { loai = "mutation", buoc = 7, mo_ta = "Bỏ hẳn lượt duyệt cùng vị trí và hoàn tác, qua close_review (dùng: E29; P-E52, TL 29/12)" }
 wiki_profile_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo hồ sơ Wiki qua create_profile (P-M18); op_id là ID hồ sơ (dùng: B42, TL 20/12)" }
 wiki_profile_get = { loai = "query", buoc = 7, mo_ta = "Một hồ sơ qua get_profile: tên, bí danh, tên từ hồ sơ đã gộp, loại, mục, trường, trạng thái (dùng: B42, B47, TL 20/12, sửa 25/12)" }
 wiki_profile_list = { loai = "query", buoc = 7, mo_ta = "Danh sách hồ sơ theo phạm vi (trống là mọi Truyện và Thư viện) và nhãn, phân trang; đọc thẳng ở m02_wiki, không qua wiki.v1 nên Wiki tắt vẫn đọc được (dùng: B42, B47, TL 20/12, sửa 25/12)" }
@@ -156,6 +164,7 @@ jour_goal_pin_list = { loai = "query", buoc = 7, mo_ta = "Mục tiêu đã ghim 
 jour_goal_pin_add = { loai = "mutation", buoc = 7, mo_ta = "Ghim mục tiêu qua pin_goal (dùng: phiếu nối Mục tiêu viết, dự kiến; TL 25/12)" }
 jour_goal_pin_remove = { loai = "mutation", buoc = 7, mo_ta = "Bỏ ghim mục tiêu qua unpin_goal (dùng: phiếu nối Mục tiêu viết, dự kiến; TL 25/12)" }
 jour_goal_pin_sort = { loai = "mutation", buoc = 7, mo_ta = "Đổi thứ tự ghim: nhận toàn bộ danh sách ghim theo thứ tự mới, ghi qua set_goal_pin_sort trong một giao dịch (dùng: phiếu nối Mục tiêu viết, dự kiến; TL 25/12)" }
+jour_output_get = { loai = "query", buoc = 7, mo_ta = "Sản lượng từng ngày (tiếng gõ, phút, phiên, độ phủ) và tổng của khoảng tối đa 366 ngày theo cả Thư viện, Truyện, Quyển hoặc bản thảo độc lập, qua output_by_day (dùng: E34, TL 29/12)" }
 pub_target_create = { loai = "mutation", buoc = 7, mo_ta = "Tạo đích đăng qua create_target; op_id là ID đích (dùng: B55, TL 20/12)" }
 pub_target_rename = { loai = "mutation", buoc = 7, mo_ta = "Đổi tên đích qua rename_target (dùng: B55, TL 20/12)" }
 pub_target_default_get = { loai = "query", buoc = 7, mo_ta = "Đích mặc định của Truyện qua default_target, null nếu chưa có (dùng: B55, TL 20/12)" }
@@ -187,7 +196,14 @@ lib_image_import = { loai = "mutation", buoc = 4, mo_ta = "Nhập một tệp �
 lib_image_list = { loai = "query", buoc = 4, mo_ta = "Danh sách ảnh của Thư viện và của Truyện, phân trang, lọc theo tên (P-A50; dùng: B58, TL 22/12)" }
 lib_image_read = { loai = "query", buoc = 4, mo_ta = "Byte ảnh của phiên bản hiện hành, trả thô qua tauri::ipc::Response; MIME lấy từ lib_image_list (P-A50; dùng: B58, TL 22/12, sửa 23/12)" }
 ed_doc_rename = { loai = "mutation", buoc = 4, mo_ta = "Đổi tên Bản thảo; Doc của Chương đổi qua lib_chapter_update (P-A49; dùng: B57, TL 22/12)" }
+ed_check_dismissal_list = { loai = "query", buoc = 7, mo_ta = "Điều đã bỏ qua ở cột Kiểm tra của Doc đang xem, cộng các điều phạm vi story cùng ngữ cảnh, cũ trước mới sau, không phân trang (P-A78; dùng: P-E27)" }
+ed_check_dismissal_add = { loai = "mutation", buoc = 7, mo_ta = "Bỏ qua một điều; op_id là ID của dòng. Req có context_id, doc_id đang xem, scope (here, doc, story), key, paragraph_ids, title, detail; giới hạn ở [kiem_tra]. Cùng một điều thì trả dòng đang có; op_id đã dùng cho nội dung khác: conflict.state; story với bản thảo của Thư viện: input.invalid (P-A78; dùng: P-E27)" }
+ed_check_dismissal_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ một điều theo dismissal_id để Kiểm tra báo lại; điều đã gỡ thì thành công, không ghi (P-A78; dùng: P-E27)" }
 vault_backup_auto = { loai = "mutation", buoc = 5, mo_ta = "Giao diện báo vừa rời Studio (left_studio) hoặc kho đã mở xong và dùng được (opened); adapter tự chọn phạm vi và sao lưu nền theo 17 §7.3, trả ngay kèm cờ no_destination (dùng: B61, TL 22/12)" }
 lib_progress_get = { loai = "query", buoc = 7, mo_ta = "Mốc tiến độ hiện hành của một Chương theo nhánh và ngôn ngữ qua current_progress (dùng: B88, TL 22/12)" }
 lib_progress_confirm = { loai = "mutation", buoc = 7, mo_ta = "Xác nhận mốc Dự kiến, Đang viết, Xong nháp hoặc Đã biên tập qua confirm_progress; op_id là ID mốc. Sẵn sàng đăng, Đã đăng: lib.pub tắt thì nhận, không có đích, bắt buộc có revision; lib.pub bật thì input.invalid ở stage_code, đi qua pub_readiness_confirm và pub_record_add; đã có dữ liệu đăng cho mốc đó thì conflict.state (dùng: B88, TL 22/12, sửa 23/12)" }
 lib_progress_revoke = { loai = "mutation", buoc = 7, mo_ta = "Thu hồi một mốc qua revoke_progress, giữ lịch sử. Sẵn sàng đăng, Đã đăng: mốc không đích thì thu hồi được, kể cả khi lib.pub bật; mốc đã có dữ liệu đăng (pub_readiness của nó, hoặc pub_records của Chương và ngôn ngữ) thì input.invalid ở progress_id khi lib.pub bật, conflict.state khi tắt (dùng: B88, M62; TL 22/12, sửa 23/12)" }
+lib_progress_undo = { loai = "mutation", buoc = 7, mo_ta = "Hoàn tác đúng một lần xác nhận qua undo_progress: thu hồi nó, trả hiệu lực cho hàng nó đã thay, giữ ID và giờ cũ. Req chỉ có progress_id, không có op_id vì progress_id chỉ đúng một lượt. Mốc đăng: cùng phép kiểm với lib_progress_revoke; đã có lần xác nhận mới hơn hoặc đã thu hồi thì conflict.state (P-E11)" }
+lib_chapters_move = { loai = "mutation", buoc = 4, mo_ta = "Dời nhiều Chương vào một Quyển, Quyển mới hoặc ra ngoài Quyển trong một lượt; stamp cũ thì conflict.stale, không ghi gì; Res có volume_created (P-A65, P-E11)" }
+lib_chapters_move_undo = { loai = "mutation", buoc = 4, mo_ta = "Hoàn tác đúng một lượt lib_chapters_move theo move_op_id, bỏ Quyển lượt đó tạo nếu còn trống; có Chương đã dời tiếp thì conflict.state (P-A65, P-E11)" }
+lib_chapter_stages_get = { loai = "query", buoc = 4, mo_ta = "Loại Chương, bản lưu mới nhất và mốc tiến độ của mọi Chương trong một lượt; mốc có giờ lưu của bản nó gắn vào (P-A69, P-E11)" }
