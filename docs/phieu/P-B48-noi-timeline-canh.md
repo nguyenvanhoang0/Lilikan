@@ -13,14 +13,14 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 1–120 | 1–120 | 347 |
-| 2 | `src-tauri/src/timeline.rs` | dòng 1–60 | 1–60 | 147 |
+| 1 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 1–120 | 1–120 | 341 |
+| 2 | `src-tauri/src/timeline.rs` | dòng 1–60 | 1–60 | 142 |
 | 3 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 18–72 | 18–72 | 218 |
 | 4 | `app/src/lib/features/scene-forms/SceneFromTextSample.svelte` | dòng 1–140 | 1–140 | 441 |
 | 5 | `app/src/lib/features/scene-forms/passage-editor.ts` | dòng 1–96 | 1–96 | 353 |
 | 6 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 28–70 | 28–70 | 194 |
 | 7 | `docs/phieu/P-B71-canh-o-noi-viet-va-timeline-doc-lap.md` | dòng 40–51 | 40–51 | 590 |
-| 8 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 285–375 | 285–375 | 300 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/commands.rs` | dòng 285–375 | 285–375 | 296 |
 | 9 | `app/src/lib/features/scene-forms/scenes.ts` | dòng 16–45 | 16–45 | 123 |
 | 10 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 72–170 | 72–170 | 204 |
 | 11 | `app/src/lib/shell/registry.ts` | dòng 9–29 | 9–29 | 119 |
@@ -62,7 +62,7 @@ Trong app thật, tác giả viết Chương 12, mở cột Timeline ở ray cô
 
 ## Tiến độ
 
-- [ ] Hai lệnh và bộ thử adapter
+- [x] Hai lệnh và bộ thử adapter
 - [ ] Ca đỏ của giao diện trên cầu mẫu
 - [ ] Ray, cột, thanh nổi trong Soạn thảo
 - [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
@@ -78,7 +78,7 @@ Trong app thật, tác giả viết Chương 12, mở cột Timeline ở ray cô
 - [ ] Chèn đoạn phía trên rồi lưu: số đoạn trong cột đổi theo.
 - [ ] Bôi trọn đoạn 2 và 3, biên cuối ở đầu đoạn 4; tạo cảnh, xóa đoạn 4 rồi lưu: cảnh vẫn ở đoạn 2 đến 3. Thử cả khi đoạn 3 trống: cảnh ở đoạn 2.
 - [ ] Đổi khung focus sang Chương 11 khi cột đang đọc Chương 12: không hiện nhầm cảnh.
-- [ ] Mỗi lệnh mới có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Mỗi lệnh mới có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Timeline tắt; kho chỉ đọc; bản thảo độc lập; Truyện chưa có Chương.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
 - [ ] **Người kiểm:** bôi chữ và tạo cảnh trên app Windows.
@@ -88,3 +88,22 @@ Trong app thật, tác giả viết Chương 12, mở cột Timeline ở ray cô
 Tab Timeline và cột Arc (phiếu nối sau); danh sách và tạo Timeline ở Thư viện ([P-E01](P-E01-danh-sach-timeline-that.md)); đổi tên, xóa Timeline; Cần gắn lại từ cột.
 
 ## Bàn giao
+
+**Chưa xong, PR giữ nháp.** Dừng vì đã vượt mốc 150k token (phien-code.md §3), phần lớn do đọc. Đã đọc 15/15.
+
+**Đã có**
+- `tl_chapter_scenes_get`, `tl_scene_create_from_text` ở `m04_tl/commands/chapter_scenes.rs` (tệp con mới), adapter, kiểu TS sinh lại. Bốn ca ở `src-tauri/src/tests/timeline/chapter_scenes.rs`.
+- `scalarOffset` ở `app/src/lib/text/unicode-offset.ts`: UTF-16 sang Unicode scalar, có ca emoji và dấu tổ hợp. Chưa nơi nào gọi.
+
+**Chưa làm:** toàn bộ giao diện (ngữ cảnh, cột, ray, thanh nổi), cầu mẫu, ca Playwright, ảnh, nợ hình. Cách nối đề xuất ở bình luận bàn giao của #1137; phiên sau đọc bình luận đó trước, không cần mở lại cả `StudioPage`, `DocPane`.
+
+**Mã phiếu đã gộp có mở:** `StudioPage.svelte`, `DocPane.svelte`, `writing-session.ts`, `ToolRail.svelte` (là chỗ phải nối).
+
+**Chạm PR khác:** #1041 ở `timeline.rs`, `main.rs`, `tests/timeline.rs`, `commands.rs`; #1042, #1095, #1123, #1125, #938 ở `main.rs`: bên gộp sau lấy main.
+
+**Câu hỏi cho TL** (không chặn: chưa có trả lời thì phiên sau làm theo đề xuất)
+1. Ca P-B71 «off hides every Timeline command» đòi cột chỉ có câu tắt, không nút nào; phiếu này đòi vẫn hiện cảnh và nút ghi mờ, lại ghi ca P-B71 chỉ đổi đường dẫn. Đề xuất: theo phiếu này, sửa kỳ vọng của đúng ca đó.
+2. Bản thảo nằm trong Truyện chưa có Chương nào: dùng câu «Truyện chưa có Chương…» kèm nút «+ Cảnh dự kiến» (P-B71), hay câu «Bản thảo này chưa thuộc Chương nào…» không nút? Đề xuất: câu đầu, vì đó là lối duy nhất tới trạng thái này trong Soạn thảo.
+3. Hết hạn chờ rồi tác giả đổi tên cảnh và bấm lại: cùng `op_id` thì lõi trả cảnh mang tên cũ. Đề xuất: gửi lại lượt cũ trước, xong thì `tl_scene_update` tên mới.
+
+**Tiêu hao:** 1 phiên, ngữ cảnh khoảng 270k; không đọc được % hạn mức.

@@ -179,10 +179,14 @@ import type { TlArcMemberRemoveReq } from "../../types/gen/TlArcMemberRemoveReq"
 import type { TlArcMemberRemoveRes } from "../../types/gen/TlArcMemberRemoveRes";
 import type { TlArcUpdateReq } from "../../types/gen/TlArcUpdateReq";
 import type { TlArcUpdateRes } from "../../types/gen/TlArcUpdateRes";
+import type { TlChapterScenesGetReq } from "../../types/gen/TlChapterScenesGetReq";
+import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
 import type { TlSceneArchiveReq } from "../../types/gen/TlSceneArchiveReq";
 import type { TlSceneArchiveRes } from "../../types/gen/TlSceneArchiveRes";
 import type { TlSceneCreateReq } from "../../types/gen/TlSceneCreateReq";
 import type { TlSceneCreateRes } from "../../types/gen/TlSceneCreateRes";
+import type { TlSceneCreateFromTextReq } from "../../types/gen/TlSceneCreateFromTextReq";
+import type { TlSceneCreateFromTextRes } from "../../types/gen/TlSceneCreateFromTextRes";
 import type { TlSceneMoveReq } from "../../types/gen/TlSceneMoveReq";
 import type { TlSceneMoveRes } from "../../types/gen/TlSceneMoveRes";
 import type { TlSceneRestoreReq } from "../../types/gen/TlSceneRestoreReq";
@@ -319,10 +323,6 @@ type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcRestoreReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcRestoreRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlChapterScenesGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlChapterScenesGetRes = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneCreateFromTextReq = unknown; // Chờ ts-rs sinh kiểu.
-type TlSceneCreateFromTextRes = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewRecordReq = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewRecordRes = unknown; // Chờ ts-rs sinh kiểu.
 type TrReviewUndoReq = unknown; // Chờ ts-rs sinh kiểu.

@@ -15,6 +15,9 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
+mod chapter_scenes;
+pub use chapter_scenes::*;
+
 /// Loại Timeline.
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
