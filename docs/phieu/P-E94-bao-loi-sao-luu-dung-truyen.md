@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** thanh trạng thái, dòng nhắc ở Thư viện.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-12 (mức đỏ). **Làm sớm:** sao lưu hỏng nhiều ngày mà app không nói.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-12 (mức đỏ). **Làm sớm:** sao lưu hỏng nhiều ngày mà app không nói. TL thêm ca 15, 16 ngày 30/12 từ Bàn giao của [#1273](https://github.com/nguyenvanhoang0/Lilikan/pull/1273).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1265 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1185); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -50,6 +50,8 @@ Nơi lưu là ổ USB đã hỏng. Rời trang viết, sao lưu Truyện lỗi: 
 | 12 | Đang ở Soạn thảo, lượt nền xong | thanh đổi ngay, không phải rời trang |
 | 13 | Bấm sao lưu ở Cài đặt, về Soạn thảo trước khi xong | xong hay lỗi, thanh đổi ngay |
 | 14 | Lượt tự động lỗi vì đầy đĩa, sau đó rút ổ | thanh vẫn báo lỗi |
+| 15 | App đang tự chụp Toàn Thư viện (21 giây ở 2 triệu từ), mở thẻ sao lưu của một Truyện | hiện ngay kết quả đã chốt gần nhất, không chờ chụp xong |
+| 16 | Xem số bản giữ ở Cài đặt | đúng cho từng loại: Truyện 5 bản; Toàn Thư viện theo luật giữ của [P-A92](P-A92-tu-sao-luu-ca-thu-vien.md), khi phiếu đó đã gộp |
 
 ## Phạm vi sửa
 
