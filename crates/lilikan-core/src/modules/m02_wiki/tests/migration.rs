@@ -21,7 +21,7 @@ use crate::{
 };
 
 /// Số migration mới nhất của `m02_wiki`; phiếu thêm migration tăng ở đây.
-const LATEST: i64 = 5;
+const LATEST: i64 = 6;
 
 fn wiki_sequence(conn: &Connection) -> i64 {
     conn.query_row(

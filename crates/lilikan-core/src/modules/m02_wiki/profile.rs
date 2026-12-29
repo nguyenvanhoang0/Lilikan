@@ -62,7 +62,7 @@ pub(super) struct ProfileHead {
     pub(super) id: Uuid,
     pub(super) scope: Uuid,
     title: String,
-    archived: bool,
+    pub(super) archived: bool,
 }
 
 /// Tạo hồ sơ không có Doc thân. Gửi lại cùng lượt tạo trả cùng ID.
@@ -222,7 +222,7 @@ fn change_lifecycle(
     })
 }
 
-fn read_head(conn: &Connection, id: Uuid) -> Result<ProfileHead, AppError> {
+pub(super) fn read_head(conn: &Connection, id: Uuid) -> Result<ProfileHead, AppError> {
     let id = resolve_profile_in(conn, id)?;
     conn.query_row(
         "SELECT o.owner_scope_id, p.title, o.lifecycle = 'archived'

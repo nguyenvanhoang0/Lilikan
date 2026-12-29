@@ -29,6 +29,7 @@ pub mod scope;
 pub mod search;
 pub mod section;
 mod shared_stamp;
+pub mod text_links;
 pub mod value;
 mod wiki_reader;
 
