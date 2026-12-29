@@ -13,8 +13,9 @@
     // Tên truy cập của nút và menu, đã qua t(). Nút chỉ có icon thì đây cũng là chú giải khi rê.
     label: string;
     onselect: (id: string) => void;
+    // `ghost`: nút chữ không viền, không nền (B5 «＋ Thêm điều kiện», phiếu P-E13).
     // `quiet`: nút biểu tượng không viền 34 × 30 px (A0 `.ibtn`, phiếu P-E17).
-    variant?: "outlined" | "quiet";
+    variant?: "outlined" | "ghost" | "quiet";
     // Nội dung nút; bỏ trống thì hiện `label`.
     children?: Snippet;
   }
@@ -58,6 +59,7 @@
   bind:this={trigger}
   type="button"
   class="trigger"
+  class:ghost={variant === "ghost"}
   class:quiet={variant === "quiet"}
   aria-haspopup="menu"
   aria-expanded={open}
@@ -107,6 +109,15 @@
     font: inherit;
     font-size: var(--font-size-secondary);
     cursor: pointer;
+  }
+
+  .ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .ghost:hover {
+    background: var(--color-selected);
   }
 
   .quiet {
