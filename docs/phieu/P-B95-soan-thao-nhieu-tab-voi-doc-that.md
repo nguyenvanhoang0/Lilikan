@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo; [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B48](P-B48-noi-timeline-canh.md); mọi màn `place: "tab"` khi nối lệnh; [P-B76](P-B76-viet-tiep-va-thanh-trang-thai.md).
 - **Bản sửa của** Không có. Phiếu nối của [P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md). Chủ dự án đồng ý 24/12 21:45. App chưa gọi lệnh nào của Ý tưởng, Wiki, Timeline, Hành trình viết, Đối chiếu bản dịch; đây là một trong các phiếu nối màn đợt 3 với lệnh thật. Sửa 25/12 (TL) theo mô phỏng #790, chủ dự án đồng ý 08:26: cho sửa Rust để trả quyền sửa khi mở bài lỗi, nhớ ngữ cảnh của từng khung, đóng khung Phụ đang sửa, bấm lại khung cũ khi đang chờ.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N0, N6) · **Mô phỏng** #790 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N0, N6) · **Mô phỏng** #790 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B63](P-B63-tab-va-bo-cuc-khung-soan-thao.md) đã gộp #570); **Mở khóa** [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-B48](P-B48-noi-timeline-canh.md)
 
 ## Mục lục đọc
@@ -111,7 +111,9 @@ Hiện Soạn thảo thật chỉ mở một Doc, còn tab và khung chỉ chạ
 - [x] Hai mươi mốt ca của Bảng ca đạt; ca 3 có thêm ca ở bộ thử adapter; ca 1–5, 10, 11, 18–20 đếm đúng lượt gọi lệnh và thứ tự.
 - [x] Bộ thử cũ của Soạn thảo (`writing-flow`, `rename`, `chapter-export`, `search-b29`, `incident`, `studio-tabs`) đạt, không nới kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #834 đã duyệt Đạt, PR ghép #1096 CI xanh cả tám job.
 - [ ] **Người kiểm:** gõ Telex, chuyển quyền sửa, đóng cửa sổ khi đang gõ, trên app Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -149,3 +151,5 @@ Cột công cụ ([P-B48](P-B48-noi-timeline-canh.md)); thanh trạng thái và 
 **Câu hỏi cho TL:** không còn.
 
 **Tiêu hao:** 6 phiên; không đọc được % hạn mức.
+
+**Đóng phiếu (TL, 29/12):** PR #834 đã gộp vào `main` qua PR ghép #1096. Hình ở [nợ hình](../phat-trien/no-hinh/P-B95.md).

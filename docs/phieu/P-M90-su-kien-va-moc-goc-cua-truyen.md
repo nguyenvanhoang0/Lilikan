@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `lich.v1` thật 8B-5, codec 8B-6, lệnh Lịch 8B-7, mốc theo sự kiện 9-4 (dự kiến); [P-M89](P-M89-gio-cua-canh.md) (ngưỡng nhảy thời gian).
 - **Bản sửa của** Không có. Hàng 8B-3 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #996, chủ dự án đồng ý 16:34: ca 9 và 11, tham số Timeline khi gắn cảnh, chỉ giữ phút, đủ luật «trước truyện» và trái thứ tự.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #996 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #996 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M46](P-M46-lich-hu-cau-co-ban.md) (lịch, dòng chính) #730, [P-M66](P-M66-timeline-bao-canh-doi-cho.md) đã gộp); **Mở khóa** 8B-5, 8B-6 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -111,6 +111,7 @@ Tác giả «Mùa gió chướng» ghi ba sự kiện: «Vỡ đê» (năm 1, tr
 - [x] Phép xét vòng khớp với cách tính vét cạn trên 200 đồ thị ngẫu nhiên nhỏ, hạt giống cố định.
 - [x] Bộ thử của P-M46 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1030 đã duyệt Đạt, PR ghép #1072 CI xanh cả tám job.
 
 ## Không làm
 
@@ -132,3 +133,5 @@ Tác giả «Mùa gió chướng» ghi ba sự kiện: «Vỡ đê» (năm 1, tr
   3. Khôi phục khép vòng: `fields[]` cũng là `right_event_id` như mục Xét vòng, dù hàm không có tham số đó.
 - **Câu hỏi cho chủ dự án** Không có.
 - **Tiêu hao** 1 phiên. Không có số đo hạn mức.
+
+**Đóng phiếu (TL, 29/12):** PR #1030 đã gộp vào `main` qua PR ghép #1072. TL đồng ý ba cách đã chọn ở Câu hỏi cho TL. Ca 24 đã nối ở PR #1031 ([P-M89](P-M89-gio-cua-canh.md)).

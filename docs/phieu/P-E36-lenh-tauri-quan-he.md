@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Quan hệ.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 8, 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 8, 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Mã lý do `not_learned` nhận từ PR #1071 (TL 29/12).
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M52](P-M52-go-quan-he-va-loai-quan-he.md), [P-M71](P-M71-cay-gia-dinh-va-xung-ho.md), [P-M54](P-M54-thang-cap-bac.md) đã gộp); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md)
@@ -36,6 +36,7 @@ Cửa sổ thật gọi lệnh thêm «Lão Lục là sư phụ của Hạnh», 
 - `rel_update`, `rel_spans_set` nhận `seen`; khác hiện trạng thì `conflict.stale`.
 - Đọc dựng sẵn: `rel_family_get`, `rel_kinship_get`, `rel_place_tree`, `rel_occupants_list`.
 - Cấp bậc và kỹ năng: `rel_rank_*`, `rel_skill_*` theo tên hàm của [P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md); TL ghi đủ tên khi mở phiếu.
+- Thêm lý do `not_learned` vào mô tả `input.invalid` ở `docs/phat-trien/hop-dong/loi.toml` (phiếu cho phép): P-M55 đã dùng mà danh mục chưa có.
 - Tên hai đầu trả kèm ID hiện hành sau gộp, để màn không phải gọi thêm.
 
 ## Miền hỗ trợ

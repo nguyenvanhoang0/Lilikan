@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-26 23:16 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu và nhập gói của Truyện có mệnh đề; lệnh Mệnh đề 8C-7 (dự kiến); điểm kết thúc và «Nền» 8C-3b (dự kiến, thêm cột vào codec này).
-- **Bản sửa của** Không có. Hàng 8C-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Viết theo lệnh chủ dự án 26/12 23:13. Hiện chỉ cần một mệnh đề là sao lưu Truyện báo lỗi thiếu codec `m06_prop`. App chưa có lệnh ghi mệnh đề nên chưa ai gặp; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #947 và báo cáo 27/12 08:30, chủ dự án đồng ý 28/12 07:37: đổi ID lượt qua P-A75, đáp án có ở cả hai bên, nguồn giờ, ca 20, 21. TL 29/12: thêm bảng `prop_closings` của [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) theo báo cáo duyệt PR #1039. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 4, 10. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539).
+- **Bản sửa của** Không có. Hàng 8C-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Viết theo lệnh chủ dự án 26/12 23:13. Hiện chỉ cần một mệnh đề là sao lưu Truyện báo lỗi thiếu codec `m06_prop`. App chưa có lệnh ghi mệnh đề nên chưa ai gặp; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #947 và báo cáo 27/12 08:30, chủ dự án đồng ý 28/12 07:37: đổi ID lượt qua P-A75, đáp án có ở cả hai bên, nguồn giờ, ca 20, 21. TL 29/12: thêm bảng `prop_closings` của [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) theo báo cáo duyệt PR #1039. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 4, 10. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). Ca nhập gói rồi xét lại nhận từ P-A84 theo mô phỏng [#1105](https://github.com/nguyenvanhoang0/Lilikan/pull/1105).
 
 - **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #947 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md); ([P-M41](P-M41-menh-de-luot.md), [P-M65](P-M65-gop-ho-so-chuyen-menh-de.md), [P-M70](P-M70-luot-menh-de-mat-canh.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp); **Mở khóa** 8C-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
 
-**20 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M86`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
+**20 mục · khoảng 5.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M86`; không mở cả tệp. Đọc đủ 20/20 mục trước khi sửa, ghi "Đã đọc 20/20" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@
 | 12 | `docs/phat-trien/sqlite/workspace/m06_prop/0002_luot_va_nguoi.sql` | dòng 12–28 | 12–28 | 103 |
 | 13 | `docs/phat-trien/sqlite/workspace/m06_prop/0003_luot_mat_canh.sql` | dòng 6–35 | 6–35 | 167 |
 | 14 | `docs/phat-trien/sqlite/workspace/m06_prop/0003_luot_mat_canh.sql` | dòng 46–56 | 46–56 | 58 |
-| 15 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 346–421 | 346–421 | 301 |
+| 15 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 347–496 | 347–496 | 589 |
 | 16 | `src-tauri/src/backup.rs` | dòng 34–62 | 34–62 | 99 |
 | 17 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 208–276 | 208–276 | 200 |
 | 18 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 1–130 | 1–130 | 431 |
@@ -114,6 +114,7 @@
 
 ## Nghiệm thu
 
+- [ ] Nhập gói có lượt mất cảnh vào Truyện đã đổi mạch kể: hàm xét lại của [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đưa lượt về đúng chỗ, gọi lần hai không ghi.
 - [ ] Mọi ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1, không gọi thẳng codec.
 - [ ] Bộ thử codec của M1, M2, M4, M9, M10 đạt, không sửa kỳ vọng.
 - [ ] Số câu SQL lúc chụp không theo số mệnh đề; ghi số đo sao lưu, phục hồi của 500 mệnh đề, 5.000 lượt ở Bàn giao.

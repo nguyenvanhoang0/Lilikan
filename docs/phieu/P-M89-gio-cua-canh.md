@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** phiếu bỏ lịch đang dùng 8B-4, `lich.v1` thật 8B-5, codec 8B-6, lệnh Lịch 8B-7 (dự kiến); màn Cần xử lý (loại việc `scene_missing_time` lần đầu có nguồn).
 - **Bản sửa của** Không có. Hàng 8B-2 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), kèm các chốt 28/12 08:38 ở hàng đó. Viết theo lệnh chủ dự án 28/12 14:26. Sửa 28/12 (TL) theo mô phỏng #995, chủ dự án đồng ý 16:34: công tắc (một trong hai: thời gian thế giới, lịch), trần phút, khi Timeline tắt, khóa payload, mẫu.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #995 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #995 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M46](P-M46-lich-hu-cau-co-ban.md) (lịch, quy đổi) #730, [P-M22](P-M22-hop-dong-doc-timeline-v1-that.md), [P-M66](P-M66-timeline-bao-canh-doi-cho.md), [P-M78](P-M78-bao-canh-chi-doc-chuong-bi-dong-toi.md), [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đã gộp); **Mở khóa** 8B-4, 8B-5 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -120,6 +120,7 @@
 - [x] Một ca so tập việc sau 200 thao tác ngẫu nhiên (hạt giống cố định: gắn, xóa giờ, dời, Lưu trữ, khôi phục) với tập tính lại từ đầu.
 - [x] Bộ thử của P-M46, P-M66, P-M70, P-A60 đạt, không sửa kỳ vọng; `kiem_tra.py` đạt với mẫu đã sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1031 đã duyệt Đạt, PR ghép #1096 CI xanh cả tám job.
 
 ## Không làm
 
@@ -141,3 +142,5 @@ Sự kiện, mốc gốc và chỗ đặt ngưỡng ([P-M90](P-M90-su-kien-va-mo
 - **Còn mở** CI. Chưa đăng ký điểm nối ở adapter (8B-7). Bàn giao của P-M90 còn ghi ca 24 mở: TL cập nhật khi đóng.
 - **Câu hỏi** Cho TL, cho chủ dự án: không có. Bốn câu trước đã trả lời ở Quyết định TL 29/12 02:37.
 - **Tiêu hao** 2 phiên; không có số đo hạn mức.
+
+**Đóng phiếu (TL, 29/12):** PR #1031 đã gộp vào `main` qua PR ghép #1096. Điểm nối ở adapter do [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đăng ký.
