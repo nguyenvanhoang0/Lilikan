@@ -52,7 +52,8 @@
     type StartupResume,
     type WritingSession,
   } from "../lib/workspace/writing-session";
-  import type { DocPaneApi, SavedBody } from "./doc-pane";
+  import { docCounts } from "./doc-counts";
+  import type { DocCounts, DocPaneApi, SavedBody } from "./doc-pane";
   import IncidentBanner from "./IncidentBanner.svelte";
   import IncidentOpening from "./IncidentOpening.svelte";
 
@@ -134,6 +135,10 @@
   let generation = $state(0);
   let unsaved = $state(false);
   let saveError = $state<AppError | null>(null);
+  let counts = $state.raw<DocCounts | null>(null);
+  let savedAt = $state<number | null>(null);
+  // Có lượt lưu đang chờ. Lượt mất phản hồi không bao giờ xong, nên kết quả của vòng lưu cũng tắt cờ này.
+  let saving = $state(false);
   let openingMain = $state(false);
   let openMainError = $state<unknown>(null);
   let openMainUnavailable = $state(false);
@@ -246,7 +251,24 @@
       },
       openedDoc: () => opened,
       openingLine: () => opening,
-      isUnsaved: () => unsaved,
+      counts: () => counts,
+      saveState: () =>
+        saving
+          ? "saving"
+          : saveError !== null
+            ? "error"
+            : unsaved
+              ? "editing"
+              : "saved",
+      savedAt: () => savedAt,
+      saveError: () => saveError,
+      async saveAgain() {
+        try {
+          await session?.retry();
+        } catch (reason) {
+          if (alive) saveError = asAppError(reason);
+        }
+      },
       hasUnsaved: () => session?.hasUnsaved ?? false,
       revisionId,
       formatEditor: () =>
@@ -429,6 +451,11 @@
         session?.moveCaret(caretOf(tiptap));
       }
     });
+    counts = docCounts(tiptap);
+    tiptap.on("transaction", ({ transaction }) => {
+      if (transaction.docChanged || transaction.selectionSet)
+        counts = docCounts(tiptap);
+    });
     attach(tiptap, res);
     if (resuming) {
       startupPlaced = true;
@@ -448,7 +475,10 @@
       const sessionCommands: WritingCommands = {
         ...commands,
         async edDocSave(req) {
-          const result = await commands.edDocSave(req);
+          saving = true;
+          const result = await commands
+            .edDocSave(req)
+            .finally(() => (saving = false));
           if (!savedByRev.has(result.revision_id)) {
             savedByRev.set(result.revision_id, req.content as DocContent);
           }
@@ -471,6 +501,8 @@
         },
         onSaved: () => {
           saveError = null;
+          saving = false;
+          savedAt = Date.now();
           unsaved = session?.hasUnsaved ?? false;
           const currentRev = session?.revisionId;
           if (currentRev !== undefined) {
@@ -481,6 +513,7 @@
         },
         onError: (received) => {
           saveError = received;
+          saving = false;
           unsaved = session?.hasUnsaved ?? true;
         },
       });

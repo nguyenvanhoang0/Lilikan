@@ -359,8 +359,6 @@
   "studio.paper.independent": "Bản thảo độc lập",
   "studio.paper.position": "{number} / {count} chương",
   "studio.read_only": "Tài liệu này đang mở chỉ để đọc ở khung này.",
-  "studio.save.saved": "Đã lưu",
-  "studio.save.unsaved": "Đang chờ lưu",
   "catalog.page.title": "Catalog giao diện",
   "catalog.page.entry_count": "{count} nhóm ví dụ",
   "catalog.page.empty": "Chưa có ví dụ nào.",

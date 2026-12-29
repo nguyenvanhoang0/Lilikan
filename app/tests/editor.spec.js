@@ -1967,7 +1967,8 @@ async function select(page, from, to = from) {
   );
   await expect(writing(page)).toBeFocused();
 }
-const saved = (page) => page.getByText("Đã lưu", { exact: true });
+const saved = (page) =>
+  page.locator("[data-status-save]").filter({ hasText: /đã lưu/i });
 const GOAL = docOf(
   block("a", "Ông Sáu ra bến."),
   block("b", "Gặp ông Sáu. Ông Sáu cười."),
@@ -2135,11 +2136,15 @@ test("P-B74 case 14 autosave keeps the confirmation open and the replacement is 
   await replaceInput(page).fill("ông Bảy");
   await select(page, 1);
   await page.keyboard.insertText("A ");
-  await expect(page.getByText("Đang chờ lưu")).toBeVisible();
+  await expect(
+    page.locator("[data-status-save]").filter({ hasText: "Đang sửa" }),
+  ).toBeVisible();
   await barButton(page, "Thay tất cả…").click();
   const dialog = page.getByRole("dialog", { name: "Thay tất cả?" });
   await expect(dialog).toBeVisible();
-  await expect(page.getByText("Đã lưu", { exact: true })).toBeAttached();
+  await expect(
+    page.locator("[data-status-save]").filter({ hasText: /đã lưu/i }),
+  ).toBeAttached();
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Thay tất cả" }).click();
   const expected = docOf(
@@ -2148,7 +2153,9 @@ test("P-B74 case 14 autosave keeps the confirmation open and the replacement is 
     block("c", "ông Bảy về."),
   );
   expect(await writingContent(page)).toEqual(expected);
-  await expect(page.getByText("Đang chờ lưu")).toBeVisible();
+  await expect(
+    page.locator("[data-status-save]").filter({ hasText: "Đang sửa" }),
+  ).toBeVisible();
   await expect(saved(page)).toBeVisible();
   // Mở lại khi thanh còn đang tô: kho không được giữ dấu vết nào.
   await page.reload();

@@ -20,8 +20,10 @@ import {
   edDocRename,
   edDocSave,
   edResumeGet,
+  verList,
   edResumeSet,
   jourGoalList,
+  jourGoalPinList,
   jourGoalProgressGet,
   jourGoalCreate,
   jourGoalTargetSet,
@@ -180,6 +182,7 @@ export interface WritingCommands {
   readonly libProgressConfirm: typeof libProgressConfirm;
   readonly libProgressUndo: typeof libProgressUndo;
   readonly jourGoalList: typeof jourGoalList;
+  readonly jourGoalPinList: typeof jourGoalPinList;
   readonly jourGoalProgressGet: typeof jourGoalProgressGet;
   readonly jourGoalCreate: typeof jourGoalCreate;
   readonly jourGoalTargetSet: typeof jourGoalTargetSet;
@@ -211,6 +214,7 @@ export interface WritingCommands {
   readonly edDocOpen: typeof edDocOpen;
   readonly edDocSave: typeof edDocSave;
   readonly edDocRename: typeof edDocRename;
+  readonly verList: typeof verList;
   readonly edResumeGet: typeof edResumeGet;
   readonly edResumeSet: typeof edResumeSet;
   readonly cfgDiagMark: typeof cfgDiagMark;
@@ -280,6 +284,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   libProgressConfirm,
   libProgressUndo,
   jourGoalList,
+  jourGoalPinList,
   jourGoalProgressGet,
   jourGoalCreate,
   jourGoalTargetSet,
@@ -312,6 +317,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   edDocSave,
   edDocRename,
   edResumeGet,
+  verList,
   edResumeSet,
   cfgDiagMark,
   cfgIncidentGet,
