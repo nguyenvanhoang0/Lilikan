@@ -11,6 +11,7 @@ import type {
 } from "./backup-commands";
 import type { AppError } from "../types/gen/AppError";
 import type { OpId } from "../types/gen/OpId";
+import type { VaultFolderBackup } from "../types/gen/VaultFolderBackup";
 import { ERROR_RETRY } from "../types/gen/codes";
 import { PARAMS } from "../types/gen/params";
 
@@ -24,13 +25,24 @@ export interface BackupSampleOptions {
   failOnce?: boolean;
   picker?: string;
   missing?: "workspace" | "no-workspace";
+  // Mở app khi chưa có kho nào; thư mục tác giả chọn có đúng thứ này (P-E71).
+  found?: VaultFolderBackup["kind"] | "registered";
 }
+
+const FOUND_KINDS = [
+  "library",
+  "registered",
+  "stories_only",
+  "unreadable",
+  "none",
+] as const;
 
 export function backupSampleOptions(
   params: URLSearchParams,
 ): BackupSampleOptions {
   const count = params.get("backup-generations");
   const missing = params.get("backup-missing");
+  const found = params.get("backup-found");
   return {
     generations:
       count !== null && /^\d$/.test(count)
@@ -43,6 +55,7 @@ export function backupSampleOptions(
       missing === "workspace" || missing === "no-workspace"
         ? missing
         : undefined,
+    found: FOUND_KINDS.find((kind) => kind === found),
   };
 }
 
@@ -108,6 +121,7 @@ export function sampleBackup(
     if (options.picker === "local-other" && kind === "backup")
       return "E:\\Sao lưu";
     if (options.picker === "other-vault") return "E:\\Viết\\Kho khác";
+    if (kind === "vault") return "E:\\Viết\\Kho chép sang";
     if (kind === "restore") return "E:\\Viết\\Kho phục hồi";
     if (kind === "relink") return "E:\\Viết\\Kho Lilikan";
     if (kind === "rebuild") return "E:\\Viết\\Kho Lilikan (dựng lại)";
@@ -363,6 +377,24 @@ export function sampleBackup(
     folder: () => activeFolder,
     folderAvailable: () => folderAvailable,
     stories,
+    registered: (folder: string) => vaultBackups.has(folder),
+    found(): VaultFolderBackup {
+      const kind = options.found ?? "none";
+      if (kind === "unreadable") {
+        return { kind, error: error("io.unreadable") };
+      }
+      if (kind === "none" || kind === "stories_only") return { kind };
+      return {
+        kind: "library",
+        generations: seed(options.generations ?? 3).map((entry) => ({
+          ...entry,
+          story_count: stories().length,
+        })),
+        newer_unreadable: false,
+        other_vaults: false,
+        registered_folder: kind === "registered" ? INITIAL_VAULT : null,
+      };
+    },
     open(folder: string | null) {
       if (folder === null) return;
       const registered = vaultBackups.get(folder);

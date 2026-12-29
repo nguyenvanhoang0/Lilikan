@@ -141,6 +141,25 @@ fn reports_nothing_for_foreign_folders() {
     assert!(nothing(&directory.0));
 }
 
+// Miền hỗ trợ: tệp lạ nhiều tới đâu cũng dò xong dưới 2 giây, vì chỉ nhìn đúng nơi bộ tệp nằm.
+#[test]
+fn foreign_files_do_not_slow_discovery() {
+    let fixture = Fixture::new();
+    let backup = library(&fixture);
+    let photos = fixture.destination.join("Ảnh");
+    let inside = fixture.destination.join("backup").join("Ảnh");
+    for folder in [&photos, &inside] {
+        fs::create_dir_all(folder).unwrap();
+        for index in 0..5_000 {
+            fs::write(folder.join(format!("{index}.jpg")), b"").unwrap();
+        }
+    }
+    let started = std::time::Instant::now();
+    let library = found(&fixture.destination);
+    assert!(started.elapsed() < std::time::Duration::from_secs(2));
+    assert_eq!(library.generations[0].generation.id, backup.id);
+}
+
 // Ca 5: hỏng, dở dang, bản app mới hơn. Mỗi loại một lý do, không coi là thư mục trống.
 #[test]
 fn reports_why_no_generation_can_be_read() {

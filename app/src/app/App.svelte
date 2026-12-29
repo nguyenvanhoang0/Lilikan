@@ -27,6 +27,7 @@
   import { DEFAULT_BINDINGS } from "../lib/features/settings-general/shortcuts";
   import { liveSettings } from "../lib/features/settings-general/live";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
+  import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type {
     SearchCommands,
@@ -66,6 +67,8 @@
   import type { OpId } from "../lib/types/gen/OpId";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultBackupTrigger } from "../lib/types/gen/VaultBackupTrigger";
+  import type { VaultFolderBackup } from "../lib/types/gen/VaultFolderBackup";
+  import type { VaultFolderGeneration } from "../lib/types/gen/VaultFolderGeneration";
   import type { VaultLastGetRes } from "../lib/types/gen/VaultLastGetRes";
   import type { VaultOpenReq } from "../lib/types/gen/VaultOpenReq";
   import type { VolumeId } from "../lib/types/gen/VolumeId";
@@ -112,6 +115,8 @@
   import StudioPage from "./StudioPage.svelte";
   import TitleBar from "./TitleBar.svelte";
   import VaultGate from "./VaultGate.svelte";
+  import type { VaultPurpose } from "./vault-purpose";
+  import VaultQuestion from "./VaultQuestion.svelte";
   import VaultStatusPage from "./VaultStatusPage.svelte";
   import type { WindowFrame } from "./window-frame";
   import FeatureFrame from "../lib/shell/FeatureFrame.svelte";
@@ -240,7 +245,20 @@
   let lastOpen = $state.raw<{
     request: VaultOpenReq;
     landing: VaultLanding;
+    purpose: VaultPurpose;
   } | null>(null);
+  // Thư mục chưa có trong sổ, đang chờ tác giả chọn (P-E71). `request` giữ `op_id` để tạo kho là cùng một lượt.
+  let vaultQuestion = $state.raw<{
+    request: VaultOpenReq;
+    landing: VaultLanding;
+    purpose: VaultPurpose;
+    folder: string;
+    backup: VaultFolderBackup;
+  } | null>(null);
+  let restoreOpen = $state(false);
+  let restoreGenerations = $state.raw<VaultFolderGeneration[]>([]);
+  let restoring = $state(false);
+  let gateView = $state<{ focusPrimary: () => void }>();
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
   let vaultTargets = $state<VaultLastGetRes | null>(null);
@@ -1076,23 +1094,59 @@
     req: VaultOpenReq,
     action: symbol,
     landing: VaultLanding,
+    purpose: VaultPurpose,
   ) {
     if ((await sendPendingSaves()) !== "done") return;
-    lastOpen = { request: req, landing };
+    // Màn đang đứng: thư mục lạ chỉ hỏi, hủy thì về đúng màn này.
+    const before = { phase, startError, lastOpen };
+    lastOpen = { request: req, landing, purpose };
     phase = "opening";
     startError = null;
-    vaultTargets = null;
-    vaultLookupError = null;
-    workspaceOpened = false;
     try {
       await preferences.drain();
-      const opened = await commands.vaultOpen(req);
+      let opened = await commands.vaultOpen(req);
       if (activeVaultAction !== action) return;
-      // Còn lại: P-E71 phần giao diện hỏi theo `opened.backup`; tạm thời chỉ quay về màn Chưa mở kho.
+      if (
+        opened.status === "unknown" &&
+        purpose === "create" &&
+        opened.backup.kind === "none"
+      ) {
+        // Tác giả đã chọn tạo và ở đó không có gì của Lilikan: dựng luôn, vẫn là lượt cũ (MHT-06).
+        const request = {
+          ...req,
+          vault_folder: opened.vault_folder,
+          create_new: true,
+        };
+        lastOpen = { request, landing, purpose };
+        opened = await commands.vaultOpen(request);
+        if (activeVaultAction !== action) return;
+      }
+      if (opened.status === "unknown") {
+        vaultQuestion = {
+          request: req,
+          landing,
+          purpose,
+          folder: opened.vault_folder,
+          backup: opened.backup,
+        };
+        lastOpen = before.lastOpen;
+        if (before.phase === "opening") {
+          await showVaultGate("closed", action);
+        } else {
+          startError = before.startError;
+          phase = before.phase;
+        }
+        return;
+      }
       if (opened.status !== "opened") {
+        workspaceOpened = false;
         await showVaultGate("closed", action);
         return;
       }
+      // Chỉ bỏ trạng thái của màn trước khi đã mở được kho (P-E71).
+      vaultTargets = null;
+      vaultLookupError = null;
+      workspaceOpened = false;
       await preferences.load();
       workspaceOpened = true;
       studioSpace = null;
@@ -1121,6 +1175,9 @@
       }
     } catch (received) {
       if (activeVaultAction !== action) return;
+      vaultTargets = null;
+      vaultLookupError = null;
+      workspaceOpened = false;
       startError = received;
       const { code } = received as AppError;
       if (code === "vault.locked" || code === "vault.not_found") {
@@ -1146,22 +1203,69 @@
   function start(
     req: VaultOpenReq = { op_id: newOpId(), vault_folder: null },
     landing: VaultLanding = "startup",
+    purpose: VaultPurpose = "open",
   ) {
-    return runVaultAction((action) => openVault(req, action, landing));
+    return runVaultAction((action) => openVault(req, action, landing, purpose));
   }
 
-  function chooseVaultFolder() {
+  function chooseVaultFolder(
+    purpose: VaultPurpose,
+    // Chọn lại từ hộp hỏi thì giữ nơi đến của lượt trước.
+    target?: VaultLanding,
+  ) {
     return runVaultAction(async (action) => {
       // P-B36: chọn kho khác từ 4c vào Thư viện của kho được chọn.
-      const landing = phase === "missing" ? "library" : "startup";
-      const folder = await pickVaultFolder();
+      const landing = target ?? (phase === "missing" ? "library" : "startup");
+      const folder = await (backupSample
+        ? backupSample.chooseFolder("vault")
+        : pickVaultFolder());
       if (activeVaultAction !== action || folder === null) return;
       await openVault(
         { op_id: newOpId(), vault_folder: folder },
         action,
         landing,
+        purpose,
       );
     });
+  }
+
+  // Hộp vừa đóng: focus về nút chính của màn phía sau.
+  async function focusBehindVaultDialog() {
+    await tick();
+    if (vaultQuestion !== null || restoreOpen) return;
+    if (gateView) gateView.focusPrimary();
+    else if (pane) focusPane(pane);
+  }
+
+  function closeVaultQuestion() {
+    vaultQuestion = null;
+    void focusBehindVaultDialog();
+  }
+
+  function createAsked() {
+    const asked = vaultQuestion;
+    if (asked === null) return;
+    vaultQuestion = null;
+    void start(
+      { ...asked.request, vault_folder: asked.folder, create_new: true },
+      asked.landing,
+      asked.purpose,
+    );
+  }
+
+  async function pickAgain() {
+    const asked = vaultQuestion;
+    if (asked === null) return;
+    vaultQuestion = null;
+    await chooseVaultFolder(asked.purpose, asked.landing);
+    void focusBehindVaultDialog();
+  }
+
+  function restoreAsked() {
+    if (vaultQuestion?.backup.kind !== "library") return;
+    restoreGenerations = vaultQuestion.backup.generations;
+    vaultQuestion = null;
+    restoreOpen = true;
   }
 
   function reopen(folder: string) {
@@ -1177,8 +1281,9 @@
   function retryLocked() {
     if (lastOpen && retryFolder !== null) {
       void start(
-        { op_id: lastOpen.request.op_id, vault_folder: retryFolder },
+        { ...lastOpen.request, vault_folder: retryFolder },
         lastOpen.landing,
+        lastOpen.purpose,
       );
     }
   }
@@ -1254,6 +1359,7 @@
           bind:this={pane}
         >
           <VaultGate
+            bind:this={gateView}
             screen={vaultGate}
             folder={vaultGate === "closed"
               ? vaultTargets?.last_opened?.folder_exists
@@ -1263,10 +1369,14 @@
             {workspaceOpened}
             hasDestination={gateHasDestination}
             {backupSample}
-            openingVault={activeVaultAction !== null}
+            openingVault={activeVaultAction !== null || restoring}
             {vaultLookupError}
             canRetry={retryFolder !== null}
-            choose={chooseVaultFolder}
+            neverOpened={vaultTargets !== null &&
+              vaultTargets.last_opened === null}
+            open={() => chooseVaultFolder("open")}
+            create={() => chooseVaultFolder("create")}
+            restore={settingsBackup && (() => chooseVaultFolder("restore"))}
             {reopen}
             retry={retryLocked}
             continueWriting={() => void runVaultAction(continueStartup)}
@@ -1432,6 +1542,34 @@
   {/key}
 {/if}
 
+{#if vaultQuestion !== null}
+  <VaultQuestion
+    folder={vaultQuestion.folder}
+    purpose={vaultQuestion.purpose}
+    backup={vaultQuestion.backup}
+    oncancel={closeVaultQuestion}
+    oncreate={createAsked}
+    onpick={() => void pickAgain()}
+    onrestore={restoreAsked}
+    onopen={(folder: string) => {
+      vaultQuestion = null;
+      void start({ op_id: newOpId(), vault_folder: folder }, "library");
+    }}
+  />
+{/if}
+
+{#if settingsBackup && !inShell}
+  <VaultRestore
+    source={settingsBackup}
+    generations={restoreGenerations}
+    bind:open={restoreOpen}
+    bind:pending={restoring}
+    onopen={(folder: string) =>
+      void start({ op_id: newOpId(), vault_folder: folder }, "library")}
+    onclose={() => void focusBehindVaultDialog()}
+  />
+{/if}
+
 {#snippet gate()}
   {#if route.page === "vault_status"}
     <VaultStatusPage />
@@ -1461,7 +1599,9 @@
         <Button
           variant="primary"
           label={t("shell.startup.open_vault")}
-          onclick={() => void start(lastOpen?.request, lastOpen?.landing)}
+          disabled={restoring}
+          onclick={() =>
+            void start(lastOpen?.request, lastOpen?.landing, lastOpen?.purpose)}
         />
       </div>
     </main>

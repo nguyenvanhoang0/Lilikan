@@ -91,9 +91,9 @@ Tác giả thay máy, chép thư mục kho sang, bấm «Mở kho…» và chọ
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca (phần Rust xong, giao diện chưa)
-- [ ] Phần chính (lõi và adapter xong, giao diện chưa)
+- [x] Kế hoạch: bỏ qua theo [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -109,30 +109,30 @@ Chữ giải thích kho là gì ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-ti
 
 ## Bàn giao
 
-**Còn dở, dừng ở mốc 150k token.** Lõi và adapter xong; **giao diện chưa làm**, chưa gộp được: bấm «Tạo kho mới…» với thư mục mới nay chỉ quay về màn Chưa mở kho. Đã đọc 17/17.
+Đã đọc 17/17. Lõi và adapter làm ở phiên 291722-17824, giao diện ở phiên 291922-32131.
 
 **Đã có**
 
-- `n1_vault/backup/discovery.rs`: `discover_backup` (chỉ đọc), `package_directory`. `publication.json` thêm `story_count`.
-- `vault_open`: `create_new`, `VaultOpenRes::Unknown`; chưa từng mở kho nào thì trả `cancelled`, không bật hộp chọn. Thư mục không tồn tại vẫn là `vault.not_found`.
-- Mục `Reserved` không thuộc việc đang chạy được bỏ khi việc lỗi, khi phục hồi lượt mới và khi mở thư mục chưa có trong sổ; vùng tạm của nó cũng được dọn.
-- **Lỗi có sẵn, đã sửa:** giao diện gửi thư mục thế hệ, `vault_backup_restore` lại cần thư mục `package` bên trong, nên «Phục hồi» ở Cài đặt luôn báo `io.unreadable` với gói thật. Lệnh nay nhận cả hai.
+- Lõi: `n1_vault/backup/discovery.rs` (`discover_backup`, chỉ đọc), `package_directory`; `publication.json` thêm `story_count`.
+- `vault_open`: `create_new`, `VaultOpenRes::Unknown`. Chưa từng mở kho nào thì trả `cancelled`, không bật hộp chọn. Mục `Reserved` không thuộc việc đang chạy được bỏ.
+- `App.svelte`: gặp `unknown` thì về đúng màn đang đứng rồi hỏi bằng `VaultQuestion.svelte`; chỉ xóa trạng thái cũ khi đã nhận `opened` hoặc lỗi. Tạo kho gửi lại cùng `op_id` kèm `create_new`; «Thử lại» giữ lựa chọn đó.
+- `features/settings/job-run.svelte.ts`: gửi lệnh, giữ `op_id`, hỏi tiến độ; `SettingsPage` và `VaultRestore.svelte` (màn Chưa mở kho) cùng dùng. Đang phục hồi thì các nút mở kho tạm khóa.
+- Cầu mẫu: `?backup-found=library|registered|stories_only|unreadable|none`.
+- **Lỗi có sẵn, đã sửa:** «Phục hồi» ở Cài đặt luôn báo `io.unreadable` với gói thật, vì giao diện gửi thư mục thế hệ còn lệnh cần thư mục `package` bên trong. Lệnh nay nhận cả hai.
 
-**Bộ thử:** `backup/tests/discovery.rs` (7 ca), `src-tauri/src/tests/vault_discovery.rs` (9 ca) phủ phần Rust của ca 1–6, 8–13. Ca 7 là các ca khởi động có sẵn. Chưa có ca đo 2 giây cho thư mục 100 GB.
+**Bộ thử:** `backup/tests/discovery.rs`, `src-tauri/src/tests/vault_discovery.rs`, các ca `P-E71` ở `vault-gate.spec.js` (số ca Bảng ca ghi trong tên). Ca 7 là các ca khởi động có sẵn. Mức 2 giây đo với 10.000 tệp lạ trên Linux, chưa đo thư mục 100 GB trên Windows.
 
-**Việc còn lại: giao diện**
+**Chỗ lệch**
 
-1. `App.svelte` `openVault`: chỉ xóa `vaultTargets`, `workspaceOpened` khi đã nhận `opened`; bỏ nhánh tạm có chú thích «Còn lại: P-E71».
-2. `VaultGate`: tách `choose` thành tạo và mở; thêm «Phục hồi từ bản sao lưu…»; chưa từng có kho thì «Tạo kho mới…» là nút chính và nhận focus.
-3. Hộp hỏi theo `opened.backup.kind`. Tạo kho: gửi không kèm `create_new` trước, nhận `none` thì gửi lại cùng `op_id` kèm `create_new`.
-4. Tách phần chạy việc phục hồi khỏi `SettingsPage`, dùng lại `RestoreDialog`. `sample-commands.ts` cần trả `unknown`.
-5. Ca Playwright cho 1–6, 9–14; nợ hình.
+- A19 hình 4a chưa vẽ các hộp hỏi: dựng theo A11 §3, ghi ở [nợ hình](../phat-trien/no-hinh/P-E71.md).
+- «Phục hồi từ bản sao lưu…» vào thư mục đã có trong sổ thì mở luôn kho đó, vì `vault_open` không dò thư mục đã có trong sổ.
+- Ca 11 nhắc Nhập gói; màn thật là P-E28.
 
-**Ngoài Phạm vi sửa:** `src-tauri/src/backup.rs`, `backup/manual.rs`, `jobs.rs` (dọn `Reserved`, kiểu dùng chung); `package/reader.rs` (tách phép xét phiên bản để hàm dò dùng chung).
+**Ngoài Phạm vi sửa:** `src-tauri/src/backup.rs`, `backup/manual.rs`, `jobs.rs` (dọn `Reserved`, kiểu dùng chung); `package/reader.rs` (tách phép xét phiên bản); `app/src/app/VaultQuestion.svelte`, `vault-purpose.ts` (tệp mới, tách khỏi `App.svelte`).
 
 **Câu hỏi cho TL**
 
-1. Thư mục có gói của hai kho: `library` chỉ liệt kê thế hệ của kho có gói mới nhất, cờ `other_vaults` báo còn gói khác. Có cần cho chọn gói của kho kia không?
+1. Thư mục có gói của hai kho: chỉ liệt kê thế hệ của kho có gói mới nhất và báo còn gói khác. Có cần cho chọn gói của kho kia không?
 2. Lỗi «Phục hồi» ở trên: có cần phiếu riêng để kiểm lại trên Windows không?
 
 **Chạm #1248** ở `vault.rs`, `tests.rs`, `App.svelte`, `VaultGate.svelte`: bên gộp sau lấy main.
