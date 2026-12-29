@@ -107,4 +107,33 @@ Không đổi lệnh, kiểu dữ liệu, danh mục, migration. Chữ mới th�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 18/18, cộng 12 mục `bat-dau` và 1 mục `ma-ts`. Đọc thêm: dòng 27, 28 của sổ nợ hình (mục lục dừng ở dòng 26); khối trang Tìm kiếm của bản sao B5; phần còn lại của các tệp phải sửa.
+- **Đã xong** mười một dòng 18–28, đo bằng `getComputedStyle` hoặc hộp ở chủ đề Sáng:
+
+| Dòng | Đo được sau khi sửa |
+|---|---|
+| 18 | Mọi phần tử đi qua bằng Tab: vòng 2 px `--color-focus` |
+| 19 | Chỗ khớp `#F4E6B8`, đang xem `#E2BE5E`, bo 3 px, không gạch chân; chữ trên 4,5:1 ở sáu chủ đề; Tương phản cao `Mark`, `Highlight` |
+| 20 | `Dropdown` cao 32 px, viền `#77857D`, có dòng phụ |
+| 21 | Cột mờ 55 %, cột đang xem `#E2BE5E`, khe hai Quyển 4 px; có tên Truyện, số Chương, số nhiều nhất, «Đang xem», nhãn Quyển |
+| 22 | Tên 22 px/500; thân 16/27,2 px; đầu, chân `#FFFFFF`; đoạn đang xem `#E3EAE4`; «Mùa gió chướng › Quyển 2 · Đoạn 1» |
+| 23 | «khớp tên» cách tên 8 px, nền `#DCE8DF`, 12 px/600; đoạn trích `#3A4A42`; rê bằng 9 % màu chữ |
+| 24 | Chỉ số đậm; ghi chú ở tiêu đề nhóm; «Mỗi trang» dưới danh sách |
+| 25 | Ô tìm 16 px, bo 12 px, viền `#77857D`; nhãn khớp cao 28 px; nút đoạn có vạch 1 px; «Trở lại» không viền |
+| 26 | Hai nhóm, có dòng mô tả; nút mở không viền; «tất cả»; mục đã chọn không nền |
+| 27 | Ba ô số liệu, thêm «Nháp» khi có; nút «Xem các Chương» |
+| 28 | Dải 30 px nền `#E9EEE9`, có chấm; nét đứt `#77857D`; đầu Xem nhanh đệm 5 px |
+
+- **Kiểm** Bộ kiểm đầy đủ đang chạy, chưa có kết quả cuối.
+- **Ca cũ đã sửa:** mười một chỗ `.selectOption` sang `Dropdown`; ca «beyond the first shelf page» so tên mục trong danh sách mới.
+- **Chỗ lệch bản sao:**
+  - «Đang xem» nằm dưới dải như sổ ghi; bản sao đặt ở đầu dải.
+  - Chỉ chữ số đậm như sổ ghi; bản sao đậm cả cụm «53 đoạn trong 20 Chương».
+  - Khi lõi chỉ trả một phần đoạn khớp (quá 100), bỏ «nhiều nhất» và ghi chú của từng Quyển vì số sẽ sai.
+  - Đệm đầu Xem nhanh 5 px thay 6 px để giữ chiều cao 44 px đã có ca đo.
+- **Còn mở** Người kiểm xem trên Windows; phần hình ở [nợ hình](../phat-trien/no-hinh/P-E13.md). `MenuItem.detail` viết giống #1158 để gộp không lệch; `MenuButton` hai bên cùng thêm `variant`, bên gộp sau giữ cả `quiet` và `ghost`.
+- **Tiêu hao** một phiên; không có số đo hạn mức.
+
+**Câu hỏi cho TL:** dòng phụ của ô «Trong» lấy chữ của bản sao B5 («Truyện đang mở», «Chương và nháp của Quyển», «Chỉ Chương này», «Bản thảo ngoài Truyện»), vì sổ dòng 20 đòi có dòng phụ mà «Đã chốt» không nêu chữ. Giữ hay đổi chữ?
+
+**Câu hỏi cho chủ dự án:** không có.
