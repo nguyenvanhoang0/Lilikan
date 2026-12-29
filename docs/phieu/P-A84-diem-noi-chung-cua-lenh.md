@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** lệnh Tauri của Lịch, Mệnh đề, Dữ kiện theo mốc ([P-E39](P-E39-lenh-tauri-lich.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)); [P-E04](P-E04-noi-bo-cong-cu.md).
 - **Bản sửa của** Không có. Viết theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080), câu 1 đến 3 (TL 29/12): ba phiếu lệnh cùng cần, làm riêng thì sửa trùng tệp. **Bản đầu**: TL kiểm lại số dòng khi P-A81 đã vào `main`. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 2, 3. TL sửa theo mô phỏng [#1105](https://github.com/nguyenvanhoang0/Lilikan/pull/1105). Vòng 2 [#1131](https://github.com/nguyenvanhoang0/Lilikan/pull/1131): TL chốt nốt. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 3; [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 1: TL chốt 29/12.
 
-- **Làn** A · **Bước** Đợt 4 (lệnh) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1131 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 4 (lệnh) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2) · **Mô phỏng** #1131 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A81](P-A81-hoan-tac-khoi-phuc-quyen.md) đã gộp #1069); **Mở khóa** [P-E39](P-E39-lenh-tauri-lich.md), [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md)
 
 ## Mục lục đọc
