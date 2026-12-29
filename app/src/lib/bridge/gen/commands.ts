@@ -42,6 +42,18 @@ import type { IdeaListReq } from "../../types/gen/IdeaListReq";
 import type { IdeaListRes } from "../../types/gen/IdeaListRes";
 import type { IdeaRestoreReq } from "../../types/gen/IdeaRestoreReq";
 import type { IdeaRestoreRes } from "../../types/gen/IdeaRestoreRes";
+import type { IdeaReviewBeginReq } from "../../types/gen/IdeaReviewBeginReq";
+import type { IdeaReviewBeginRes } from "../../types/gen/IdeaReviewBeginRes";
+import type { IdeaReviewCloseReq } from "../../types/gen/IdeaReviewCloseReq";
+import type { IdeaReviewCloseRes } from "../../types/gen/IdeaReviewCloseRes";
+import type { IdeaReviewNextReq } from "../../types/gen/IdeaReviewNextReq";
+import type { IdeaReviewNextRes } from "../../types/gen/IdeaReviewNextRes";
+import type { IdeaReviewOpenReq } from "../../types/gen/IdeaReviewOpenReq";
+import type { IdeaReviewOpenRes } from "../../types/gen/IdeaReviewOpenRes";
+import type { IdeaReviewRateReq } from "../../types/gen/IdeaReviewRateReq";
+import type { IdeaReviewRateRes } from "../../types/gen/IdeaReviewRateRes";
+import type { IdeaReviewUndoReq } from "../../types/gen/IdeaReviewUndoReq";
+import type { IdeaReviewUndoRes } from "../../types/gen/IdeaReviewUndoRes";
 import type { IdeaTagCreateReq } from "../../types/gen/IdeaTagCreateReq";
 import type { IdeaTagCreateRes } from "../../types/gen/IdeaTagCreateRes";
 import type { IdeaTagLinkReq } from "../../types/gen/IdeaTagLinkReq";
@@ -302,18 +314,6 @@ type CfgModuleSetReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgModuleSetRes = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddReq = unknown; // Chờ ts-rs sinh kiểu.
 type EdNoteAddRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewBeginReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewBeginRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewCloseReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewCloseRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewNextReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewNextRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewOpenReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewOpenRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewRateReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewRateRes = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewUndoReq = unknown; // Chờ ts-rs sinh kiểu.
-type IdeaReviewUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagRemoveReq = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagRemoveRes = unknown; // Chờ ts-rs sinh kiểu.
 type IdeaTagRenameReq = unknown; // Chờ ts-rs sinh kiểu.
