@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 10:20 (UTC+07:00)
 - **Ảnh hưởng đến** Mục tiêu viết, Sản lượng, nhật ký viết.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 4 của mô phỏng [#1101](https://github.com/nguyenvanhoang0/Lilikan/pull/1101). [P-B74](P-B74-tim-va-thay-trong-chuong.md) ghi lượt thay là `typing`; 17 §6.6 tách thay thế khỏi gõ trực tiếp.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 09:48, từ câu 4 của mô phỏng [#1101](https://github.com/nguyenvanhoang0/Lilikan/pull/1101). [P-B74](P-B74-tim-va-thay-trong-chuong.md) ghi lượt thay là `typing`; 17 §6.6 tách thay thế khỏi gõ trực tiếp. [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1030.md), mục 1, 8.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B74](P-B74-tim-va-thay-trong-chuong.md) đã gộp); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-C31](P-C31-muc-tieu-chi-tinh-chu-go.md) ([P-B74](P-B74-tim-va-thay-trong-chuong.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -40,9 +40,10 @@ Tác giả đổi «Hạnh» thành «Bé Hạnh» ở 300 chỗ rồi gõ thêm
 
 ## Hợp đồng
 
-- Dùng loại `paste` có sẵn, không thêm loại mới: cột `txn_kind` chỉ nhận năm loại, và mọi số «chữ gõ» đều lọc theo `typing`. Luật ghi ở 17 §6.6, bất biến 2.
+- Dùng loại `paste` có sẵn, không thêm loại mới: cột `txn_kind` chỉ nhận năm loại, và mọi số «chữ gõ» lọc theo `typing`: Mục tiêu viết từ [P-C31](P-C31-muc-tieu-chi-tinh-chu-go.md), Sản lượng từ [P-M95](P-M95-so-tieng-theo-ngay.md). Luật ghi ở 17 §6.6, bất biến 2.
 - `REPLACE_META` nay mang `InputIntent`; đổi sang mang đúng loại dấu, không đổi nghĩa của `InputIntent` ở chỗ khác.
 - Ngày đã ghi không tính lại.
+- Lượt thay **không tính phút**, như dán: bộ ghi phiên chỉ tính phút cho `typing` và `delete` (TL 29/12).
 - Ca 19 của P-B74 đang đòi `typing`: sửa kỳ vọng đó, nêu ở PR.
 
 ## Miền hỗ trợ
@@ -58,6 +59,7 @@ Tác giả đổi «Hạnh» thành «Bé Hạnh» ở 300 chỗ rồi gõ thêm
 
 ## Nghiệm thu
 
+- [ ] Đi hết đường: thay 300 chỗ, gõ 50, đọc Mục tiêu viết ra 50; mười phút chỉ bấm Thay không thêm phút.
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 2, 3 đỏ trước khi sửa.
 - [ ] Qua cầu thật hoặc cầu mẫu: lô gửi đi có đúng `kind`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

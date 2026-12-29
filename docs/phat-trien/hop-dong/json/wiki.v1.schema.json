@@ -209,6 +209,137 @@
      "maximum": 9007199254740991
     }
    }
+  },
+  "AnchorPoint": {
+   "type": "object",
+   "required": [
+    "paragraph_id",
+    "offset"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "paragraph_id": {
+     "type": "string"
+    },
+    "offset": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 9007199254740991,
+     "description": "Số Unicode scalar tính từ đầu đoạn"
+    }
+   }
+  },
+  "AnchorSpan": {
+   "type": "object",
+   "required": [
+    "revision_id",
+    "start",
+    "end"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "revision_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "start": {
+     "$ref": "#/$defs/AnchorPoint"
+    },
+    "end": {
+     "$ref": "#/$defs/AnchorPoint"
+    }
+   }
+  },
+  "AdoptionAnchor": {
+   "type": "object",
+   "required": [
+    "anchor_id",
+    "attachment",
+    "span"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "anchor_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "attachment": {
+     "enum": [
+      "exact",
+      "relinked",
+      "fuzzy",
+      "lost"
+     ]
+    },
+    "span": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/AnchorSpan"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Trống khi và chỉ khi neo mất chỗ"
+    }
+   },
+   "if": {
+    "properties": {
+     "attachment": {
+      "const": "lost"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "span": {
+      "type": "null"
+     }
+    }
+   },
+   "else": {
+    "properties": {
+     "span": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "IdeaAdoption": {
+   "type": "object",
+   "required": [
+    "idea_id",
+    "adoption_id",
+    "profile_id",
+    "adopted_utc_ms",
+    "anchor"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "idea_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "adoption_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "profile_id": {
+     "$ref": "#/$defs/Id"
+    },
+    "adopted_utc_ms": {
+     "type": "integer",
+     "minimum": -9007199254740991,
+     "maximum": 9007199254740991
+    },
+    "anchor": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/AdoptionAnchor"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "Trống là cả ý"
+    }
+   }
   }
  }
 }

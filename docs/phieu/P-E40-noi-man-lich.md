@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E39](P-E39-lenh-tauri-lich.md), [P-E22](P-E22-man-bo-lich.md), [P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md), [P-E19](P-E19-timeline-va-arc-that.md) ([P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp); **Mở khóa** —
+- **Cần có trước** [P-E39](P-E39-lenh-tauri-lich.md), [P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md) ([P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp) ([P-E22](P-E22-man-bo-lich.md) đã gộp #1040) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 30–64 | 30–64 | 901 |
+| 1 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 30–64 | 30–64 | 900 |
 | 2 | `docs/phieu/P-E23-man-gan-gio-va-truc-the-gioi.md` | dòng 28–61 | 28–61 | 905 |
 | 3 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 9–121 | 9–121 | 707 |
 
@@ -27,6 +27,7 @@ Từ việc «Thiếu giờ» ở Cần xử lý, tác giả mở hộp Gắn th
 
 ## Hợp đồng
 
+- Câu `calendar.edit.leap_fraction` đang ghi «Chọn Không để bỏ» mà nút là «Không nhuận»: sửa câu cho khớp nút (P-E22, TL 29/12).
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - Bỏ bảng tính sẵn của bản mẫu: mọi quy đổi qua `cal_convert`. Đang gõ thì hoãn gọi, kết quả cũ không đè kết quả mới. Câu về giờ cuối đọc từ `cal_scene_time_preview`.
 - Hiện theo hai công tắc: chỉ `tl.world` thì không có gì của lịch.

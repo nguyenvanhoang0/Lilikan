@@ -16,7 +16,7 @@
 | 1 | `docs/web/README.md` | dòng 37–41 | 37–41 | 106 |
 | 2 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
 | 3 | `docs/phieu/README.md` | dòng 1–12 | 1–12 | 99 |
-| 4 | `app/playwright.config.js` | dòng 1–11 | 1–11 | 28 |
+| 4 | `app/playwright.config.js` | dòng 1–12 | 1–12 | 30 |
 
 ## Mục tiêu
 

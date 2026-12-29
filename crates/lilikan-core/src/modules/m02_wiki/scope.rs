@@ -13,7 +13,7 @@ use crate::{
         n6_framework::configuration::ScopeTarget,
     },
 };
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, Transaction, params};
 use uuid::Uuid;
 
 pub(super) fn require_story(c: &Connection, story: Uuid) -> Result<(), AppError> {
@@ -29,6 +29,26 @@ pub fn reference_profile(vault: &Vault, story: Uuid, id: Uuid, now: UtcMs) -> Re
         require_story(tx, story)?;
         add_shared_ref(tx, story, id, PROFILE_KIND, now)
     })
+}
+
+/// Bảo đảm Truyện có quan hệ với hồ sơ Dùng chung trong giao dịch của bên gọi. Quan hệ đã có qua
+/// một ID cũ trước khi gộp cũng được tính, để không thêm cặp thứ hai cho cùng hồ sơ.
+pub(super) fn ensure_reference(
+    tx: &Transaction<'_>,
+    story: Uuid,
+    current: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    let present = tx
+        .prepare(&format!(
+            "{TARGETS} SELECT 1 FROM scope_shared_refs
+             WHERE using_scope_id = ?1 AND object_id IN targets AND object_kind = ?3"
+        ))?
+        .exists(params![story.as_bytes(), current.as_bytes(), PROFILE_KIND])?;
+    if !present {
+        add_shared_ref(tx, story, current, PROFILE_KIND, now)?;
+    }
+    Ok(())
 }
 
 /// Gỡ mọi cặp của Truyện cùng trỏ tới hồ sơ hiện hành. Wiki tắt trả `module.off`, còn chỗ dùng trả `conflict.state` theo loại.

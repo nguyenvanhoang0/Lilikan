@@ -26,7 +26,7 @@
 | 11 | `docs/phat-trien/sqlite/workspace/m03_rel/0002_ho_17_khac.sql` | dòng 1–9 | 1–9 | 78 |
 | 12 | `docs/phat-trien/sqlite/workspace/m03_rel/0003_direct_relations.sql` | dòng 1–50 | 1–50 | 292 |
 | 13 | `docs/phat-trien/sqlite/workspace/m03_rel/0004_type_changes.sql` | dòng 1–17 | 1–17 | 113 |
-| 14 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 1–90 | 1–90 | 283 |
+| 14 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 1–91 | 1–91 | 285 |
 
 ## Mục tiêu
 

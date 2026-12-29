@@ -6,6 +6,11 @@
 // trả lỗi (mã ngoài danh mục giữ lỗi mẫu `db.busy`), để kiểm và chụp các trạng thái rỗng, lỗi (P-B03).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
 import { sampleIdeas } from "./sample-ideas";
+import {
+  sampleTimelines,
+  seedTimelineBook,
+  type TimelineBook,
+} from "./sample-timelines";
 import type { TlTimeline } from "../types/gen/TlTimeline";
 import { foldVi } from "../text/fold-vi";
 import type { CoverChange } from "../types/gen/CoverChange";
@@ -60,7 +65,7 @@ import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
-import type { WritingCommands } from "./commands";
+import { newOpId, type WritingCommands } from "./commands";
 
 type ErrorCode = keyof typeof ERROR_CODE;
 
@@ -100,6 +105,7 @@ interface SampleDoc {
 
 interface SampleState {
   timelines?: TlTimeline[];
+  timelineBook?: TimelineBook;
   goals?: JourGoal[];
   goalPins?: string[];
   reviews?: LibReviewItem[];
@@ -128,6 +134,8 @@ export interface SampleOptions {
   readonly failLibraryWith: ErrorCode | null;
   readonly exportConflict?: boolean;
   readonly readOnly?: boolean;
+  // Số Chương có số của Truyện đầu, khi cần nhiều hơn bộ mẫu.
+  readonly chapters?: number;
 }
 
 function appError(code: ErrorCode, detail: string | null = null): AppError {
@@ -221,7 +229,7 @@ function blankDocument(doc: JsonValue): boolean {
 }
 
 // Dữ liệu khởi đầu từ bộ mẫu P-D01, chỉ giữ trường mà lõi trả (B05-Q6); chưa có thì để trống.
-function seedState(empty: boolean): SampleState {
+function seedState(empty: boolean, chapterCount = 0): SampleState {
   const workspace = SAMPLE_WORKSPACE;
   const stories: SampleStory[] = empty
     ? []
@@ -258,6 +266,18 @@ function seedState(empty: boolean): SampleState {
         sort_key: sortKey(chapter.position_no),
         doc_id: chapter.doc_id,
       }));
+  const last = chapters.at(-1);
+  for (let no = chapters.length; last && no <= chapterCount; no += 1) {
+    chapters.push({
+      ...last,
+      chapter_id: `sample-chapter-${no}` as ChapterId,
+      title: `Chương mẫu ${no}`,
+      position_no: no + 1,
+      chapter_no: no,
+      sort_key: sortKey(no + 1),
+      doc_id: null,
+    });
+  }
   const docs: Record<string, SampleDoc> = {};
   if (!empty) {
     for (const doc of workspace.docs) {
@@ -297,6 +317,7 @@ export function sampleOptionsFor(search: string): SampleOptions {
     images: imageSampleOptions(params),
     exportConflict: params.get("export-conflict") === "1",
     readOnly: params.get("vault") === "read-only",
+    chapters: Number(params.get("chapters") ?? 0),
     failLibraryWith:
       params.get("sample") === "error"
         ? code !== null && Object.hasOwn(ERROR_CODE, code)
@@ -323,6 +344,8 @@ interface SampleFault {
   readonly receipt?: JsonValue | null;
   // Trường của kết quả bị đổi, để giả dữ liệu do nơi khác vừa sửa.
   readonly patch?: Record<string, unknown>;
+  // Kết quả thay hẳn, không chạy lệnh, cho dữ liệu mà cầu mẫu không có.
+  readonly replace?: JsonValue;
 }
 
 interface SampleCallKey {
@@ -384,6 +407,7 @@ async function viaHook(
     });
   if (fault?.hold && !fault.after) await hold();
   try {
+    if (fault?.replace !== undefined) return fault.replace;
     if (fault?.code === undefined) {
       const result = await run(req);
       if (fault?.hold && fault.after) await hold();
@@ -475,7 +499,7 @@ export function sampleCommands(
   const stored = storage.getItem(STORAGE_KEY);
   const state: SampleState =
     stored === null
-      ? seedState(options.empty)
+      ? seedState(options.empty, options.chapters)
       : (JSON.parse(stored) as SampleState);
 
   const images = (state.images ??= seedImages(options.images?.count ?? 0));
@@ -688,6 +712,32 @@ export function sampleCommands(
       },
     ));
   }
+  const timelineBook = () => (state.timelineBook ??= seedTimelineBook());
+  function ensureTimeline(
+    id: string,
+    context_id: ContextId,
+    name: string,
+  ): TlTimeline {
+    if (options.readOnly) fail("vault.read_only");
+    const independent = context_id === SAMPLE_WORKSPACE.library_context_id;
+    if (!independent && !state.stories.some((s) => s.context_id === context_id))
+      fail("notfound.object");
+    const rows = timelines();
+    const found = rows.find(
+      (t) =>
+        t.context_id === context_id && (!independent || t.timeline_id === id),
+    );
+    if (found) return found;
+    const timeline: TlTimeline = {
+      context_id,
+      timeline_id: id,
+      name,
+      kind: independent ? "standalone" : "story",
+    };
+    if (independent) rows.unshift(timeline);
+    else rows.push(timeline);
+    return timeline;
+  }
   const settingKey = (key: string) =>
     JSON.stringify([STORAGE_KEY, backup.folder(), key]);
   // C1: móc thử có thể giữ cả hai lượt tới sau khi đổi kho. Chốt đích lúc gửi,
@@ -832,12 +882,8 @@ export function sampleCommands(
             ...timeline,
             story_id: owner?.story_id ?? null,
             story_title: owner?.title ?? null,
-            scene_count: SAMPLE_WORKSPACE.tl_scenes.filter(
-              (s) =>
-                s.context_id === timeline.context_id &&
-                (s.timeline_id === timeline.timeline_id ||
-                  (timeline.kind === "story" && s.timeline_id === null)) &&
-                s.planning_code !== "cut",
+            scene_count: timelineBook().scenes.filter(
+              (s) => s.timeline_id === timeline.timeline_id && !s.archived,
             ).length,
           };
         });
@@ -853,31 +899,36 @@ export function sampleCommands(
         };
       }),
     tlTimelineCreate: async ({ op_id, context_id, name }) =>
-      once(op_id, () => {
-        if (options.readOnly) fail("vault.read_only");
-        const independent = context_id === SAMPLE_WORKSPACE.library_context_id;
-        if (
-          !independent &&
-          !state.stories.some((s) => s.context_id === context_id)
-        )
-          fail("notfound.object");
-        const rows = timelines();
-        const found = rows.find(
-          (t) =>
-            t.context_id === context_id &&
-            (!independent || t.timeline_id === op_id),
-        );
-        if (found) return { timeline: found };
-        const timeline: TlTimeline = {
-          context_id,
-          timeline_id: op_id,
-          name,
-          kind: independent ? "standalone" : "story",
+      once(op_id, () => ({
+        timeline: ensureTimeline(op_id, context_id, name),
+      })),
+    ...sampleTimelines({
+      book: timelineBook,
+      persist,
+      once,
+      read: libraryRead,
+      timelines,
+      outline(contextId) {
+        if (contextId === SAMPLE_WORKSPACE.library_context_id)
+          return { volumes: [], chapters: [] };
+        const story = state.stories.find((s) => s.context_id === contextId);
+        if (!story) return null;
+        return {
+          volumes: story.volumes,
+          chapters: chaptersOf(story.story.story_id)
+            .filter(({ archived }) => !archived)
+            .map(({ chapter_id, volume_id, title }) => ({
+              chapter_id,
+              volume_id,
+              title,
+            })),
         };
-        if (independent) rows.unshift(timeline);
-        else rows.push(timeline);
-        return { timeline };
-      }),
+      },
+      ensureStoryTimeline: (contextId, name) =>
+        ensureTimeline(newOpId(), contextId, name),
+      readOnly: options.readOnly === true,
+      fail,
+    }),
     jourSessionList: ({ from_day, through_day, filter }) =>
       libraryRead(() => ({
         sessions: SAMPLE_WORKSPACE.act_sessions

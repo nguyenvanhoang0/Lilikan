@@ -62,19 +62,25 @@
   }
 
   .warning {
-    border-color: color-mix(in srgb, var(--color-warm) 30%, transparent);
-    background: color-mix(in srgb, var(--color-warm) 10%, var(--color-paper));
+    border-color: color-mix(in srgb, var(--color-warning) 30%, transparent);
+    background: var(--color-warning-bg);
   }
 
   p {
     flex: 1 1 45ch;
     margin: 0;
+    color: var(--color-text-soft);
+  }
+
+  p strong {
+    color: var(--color-text);
   }
 
   .symbol {
     flex: none;
     display: grid;
     place-items: center;
+    box-sizing: border-box;
     inline-size: var(--line-height-body);
     aspect-ratio: 1;
     border-radius: var(--radius-pill);
@@ -85,7 +91,7 @@
   }
 
   .warning .symbol {
-    background: var(--color-warm);
+    background: var(--color-warning);
     color: var(--color-on-accent);
   }
 
@@ -96,20 +102,27 @@
   }
 
   .details {
+    min-block-size: var(--control-height);
     padding-inline: var(--space-4);
-    border: var(--border-width) solid transparent;
+    border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control);
     background: transparent;
     color: inherit;
     font: inherit;
+    font-weight: var(--font-weight-strong);
     cursor: pointer;
-  }
-
-  .details:hover {
-    border-color: var(--color-line);
   }
 
   .details:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
+  }
+
+  /* Tương phản cao của Windows: giữ rõ viền dải, dấu «i» và nút phụ (P-E14 dòng 4). */
+  @media (forced-colors: active) {
+    .warning,
+    .warning .symbol,
+    .details {
+      border: var(--border-width) solid ButtonText;
+    }
   }
 </style>

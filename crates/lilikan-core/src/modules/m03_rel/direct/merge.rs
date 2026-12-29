@@ -3,6 +3,7 @@ use super::*;
 use crate::contracts::profile_merge::{
     MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate,
 };
+use crate::modules::m03_rel::skills::can_learn;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -128,10 +129,28 @@ struct HoldingImage {
     world: Option<f64>,
 }
 
+#[derive(Serialize, Deserialize, PartialEq)]
+struct LearnedImage {
+    id: Uuid,
+    context: Uuid,
+    tree: Uuid,
+    node: String,
+    learner: Uuid,
+    kind: String,
+    mode: String,
+    chapter: Option<Uuid>,
+    scene: Option<Uuid>,
+    world: Option<f64>,
+    lost: bool,
+}
+
+// `learned` thiếu ở nhật ký ghi trước P-M55.
 #[derive(Serialize, Deserialize)]
 struct MergeLog {
     relations: Vec<Change>,
     holdings: Vec<HoldingImage>,
+    #[serde(default)]
+    learned: Vec<LearnedImage>,
 }
 
 fn holding_image(tx: &Transaction, id: Uuid) -> Result<HoldingImage, AppError> {
@@ -160,13 +179,41 @@ fn holding_image(tx: &Transaction, id: Uuid) -> Result<HoldingImage, AppError> {
     .ok_or_else(conflict)
 }
 
-// Chỉ mục duy nhất của 0005 so đúng mốc trong từng nhánh và hệ. Khi trùng,
+fn learned_image(tx: &Transaction, id: Uuid) -> Result<LearnedImage, AppError> {
+    tx.query_row(
+        "SELECT context_id,tree_id,node_id,learner_id,learner_kind,
+                from_mode,from_chapter_id,from_scene_id,from_world_min,lost
+         FROM rel_skill_learned WHERE learn_id=?",
+        [id.as_bytes()],
+        |r| {
+            Ok(LearnedImage {
+                id,
+                context: uuid(r, 0)?,
+                tree: uuid(r, 1)?,
+                node: r.get(2)?,
+                learner: uuid(r, 3)?,
+                kind: r.get(4)?,
+                mode: r.get(5)?,
+                chapter: r.get::<_, Option<[u8; 16]>>(6)?.map(Uuid::from_bytes),
+                scene: r.get::<_, Option<[u8; 16]>>(7)?.map(Uuid::from_bytes),
+                world: r.get(8)?,
+                lost: r.get(9)?,
+            })
+        },
+    )
+    .optional()?
+    .ok_or_else(conflict)
+}
+
+const MOVE_HOLDING: &str =
+    "UPDATE rel_rank_holdings SET holder_id=? WHERE holding_id=? AND holder_id=?";
+const MOVE_LEARNED: &str =
+    "UPDATE rel_skill_learned SET learner_id=? WHERE learn_id=? AND learner_id=?";
+
+// Chỉ mục duy nhất của 0005 và 0006 so đúng mốc trong từng nhánh, hệ hoặc kỹ năng. Khi trùng,
 // SQLite hủy riêng câu UPDATE, giữ cả hai hàng để đối chiếu hoặc hoàn tác.
-fn move_holding(tx: &Transaction, id: Uuid, from: Uuid, to: Uuid) -> Result<bool, AppError> {
-    match tx.execute(
-        "UPDATE rel_rank_holdings SET holder_id=? WHERE holding_id=? AND holder_id=?",
-        params![to.as_bytes(), id.as_bytes(), from.as_bytes()],
-    ) {
+fn move_row(tx: &Transaction, sql: &str, id: Uuid, from: Uuid, to: Uuid) -> Result<bool, AppError> {
+    match tx.execute(sql, params![to.as_bytes(), id.as_bytes(), from.as_bytes()]) {
         Ok(1) => Ok(true),
         Ok(_) => Err(conflict()),
         Err(rusqlite::Error::SqliteFailure(e, _))
@@ -189,8 +236,38 @@ fn merge_holdings(
     )?.query_map([op.source.as_bytes()], |row| uuid(row,0))?.collect::<Result<Vec<_>,_>>()?;
     let mut moved = Vec::new();
     for id in ids {
-        if move_holding(tx, id, op.source, op.destination)? {
+        if move_row(tx, MOVE_HOLDING, id, op.source, op.destination)? {
             moved.push(holding_image(tx, id)?);
+        } else {
+            review.insert(id);
+        }
+    }
+    Ok(moved)
+}
+
+fn learned_ids(tx: &Transaction, learner: Uuid) -> Result<Vec<Uuid>, AppError> {
+    Ok(tx
+        .prepare(
+            "SELECT learn_id FROM rel_skill_learned WHERE learner_id=? AND learner_kind='wiki_profile'
+             ORDER BY learn_id",
+        )?
+        .query_map([learner.as_bytes()], |row| uuid(row, 0))?
+        .collect::<Result<_, _>>()?)
+}
+
+// Đích không học được kỹ năng thì mọi hàng ở lại nguồn chờ tác giả xem (P-M55 bất biến 8).
+fn merge_learned(
+    tx: &Transaction,
+    op: &ProfileMerge,
+    ids: Vec<Uuid>,
+    types: &[String],
+    review: &mut BTreeSet<Uuid>,
+) -> Result<Vec<LearnedImage>, AppError> {
+    let allowed = can_learn(types);
+    let mut moved = Vec::new();
+    for id in ids {
+        if allowed && move_row(tx, MOVE_LEARNED, id, op.source, op.destination)? {
+            moved.push(learned_image(tx, id)?);
         } else {
             review.insert(id);
         }
@@ -215,7 +292,8 @@ impl ProfileMergeHook for RelationMerge<'_> {
             .collect::<Result<Vec<_>, _>>()?;
         let mut review = BTreeSet::new();
         let holdings = merge_holdings(tx, op, &mut review)?;
-        let types = if keys.is_empty() {
+        let learned = learned_ids(tx, op.source)?;
+        let types = if keys.is_empty() && learned.is_empty() {
             Vec::new()
         } else {
             self.0
@@ -231,6 +309,7 @@ impl ProfileMergeHook for RelationMerge<'_> {
                 .ok_or_else(conflict)?
                 .types
         };
+        let learned = merge_learned(tx, op, learned, &types, &mut review)?;
         let mut changes = vec![];
         let mut archived_ids = BTreeSet::new();
         let mut duplicates = vec![];
@@ -299,10 +378,11 @@ impl ProfileMergeHook for RelationMerge<'_> {
             }
         }
         // Giữ nguyên dạng nhật ký P-M57 nếu chỉ có quan hệ.
-        let log = if !holdings.is_empty() {
+        let log = if !holdings.is_empty() || !learned.is_empty() {
             serde_json::to_value(MergeLog {
                 relations: changes,
                 holdings,
+                learned,
             })
         } else if changes.is_empty() {
             Ok(Value::Null)
@@ -320,10 +400,12 @@ impl ProfileMergeHook for RelationMerge<'_> {
         let MergeLog {
             relations: changes,
             holdings,
+            learned,
         } = if log.is_array() {
             MergeLog {
                 relations: serde_json::from_value(log.clone()).map_err(|_| conflict())?,
                 holdings: Vec::new(),
+                learned: Vec::new(),
             }
         } else {
             serde_json::from_value(log.clone()).map_err(|_| conflict())?
@@ -334,7 +416,17 @@ impl ProfileMergeHook for RelationMerge<'_> {
             }
         }
         for image in holdings {
-            if !move_holding(tx, image.id, op.destination, op.source)? {
+            if !move_row(tx, MOVE_HOLDING, image.id, op.destination, op.source)? {
+                return Err(conflict());
+            }
+        }
+        for image in &learned {
+            if image.learner != op.destination || learned_image(tx, image.id)? != *image {
+                return Err(conflict());
+            }
+        }
+        for image in learned {
+            if !move_row(tx, MOVE_LEARNED, image.id, op.destination, op.source)? {
                 return Err(conflict());
             }
         }

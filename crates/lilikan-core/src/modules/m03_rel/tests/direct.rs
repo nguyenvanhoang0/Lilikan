@@ -64,6 +64,13 @@ impl WikiProvider<Transaction<'_>> for Wiki {
     ) -> Result<Vec<LinkedProfile>, AppError> {
         unreachable!()
     }
+    fn idea_adoptions(
+        &self,
+        _: &Transaction,
+        _: IdeaAdoptionsRequest,
+    ) -> Result<Vec<IdeaAdoption>, AppError> {
+        unreachable!()
+    }
 }
 struct Fixture {
     vault: Vault,
@@ -510,3 +517,4 @@ mod places;
 mod ranks;
 mod reader;
 mod removal;
+mod skills;
