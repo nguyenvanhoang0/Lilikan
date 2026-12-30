@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 2, 3. TL tách 29/12 theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079): phần viết bài sang [P-E53](P-E53-viet-bai-o-muc-ho-so.md), để phiếu này không phải chờ [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md). Vòng 2 [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089): TL chốt nốt. TL sửa 30/12 theo [đối chiếu 9:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0910-wiki-soan.md), HD-161 đến HD-163.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1089 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1089 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-K18](P-K18-tom-tat-va-truong-goi-y.md) đã gộp #1345); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md)
 
 ## Mục lục đọc
@@ -59,15 +59,15 @@ Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», chọn Gi�
 
 - [x] Ca đỏ theo Nghiệm thu
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Đi hết Mục tiêu; ẩn mục rồi hiện lại còn dữ liệu.
-- [ ] Lưu một trường lỗi không làm mất trường khác; hai trường ghi liền, một trường lỗi: ô kia giữ chữ.
-- [ ] Trường số nhận chữ: báo dưới ô, chữ vừa gõ còn.
-- [ ] Hết hạn chờ rồi gửi lại: một hàng giá trị, một mục nhỏ.
-- [ ] Dời, bỏ, thêm lại mục lớn có mục nhỏ bên trong.
+- [x] Đi hết Mục tiêu; ẩn mục rồi hiện lại còn dữ liệu.
+- [x] Lưu một trường lỗi không làm mất trường khác; hai trường ghi liền, một trường lỗi: ô kia giữ chữ.
+- [x] Trường số nhận chữ: báo dưới ô, chữ vừa gõ còn.
+- [x] Hết hạn chờ rồi gửi lại: một hàng giá trị, một mục nhỏ.
+- [x] Dời, bỏ, thêm lại mục lớn có mục nhỏ bên trong.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
 
