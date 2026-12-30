@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lưu trữ, Timeline.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151, MD-152, MD-153. Gom ba mục cùng một danh sách để giảm lượt CI (chủ dự án 29/12 21:23). TL sửa 30/12 theo mô phỏng [#1420](https://github.com/nguyenvanhoang0/Lilikan/pull/1420). TL chốt 30/12 theo mô phỏng vòng 2 [#1427](https://github.com/nguyenvanhoang0/Lilikan/pull/1427). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1427 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1427 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-A83](P-A83-xem-truoc-khi-luu-tru.md) đã gộp); **Mở khóa** [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), [P-G31](P-G31-luu-tru-ca-truyen.md)
 
 ## Mục lục đọc
@@ -73,13 +73,13 @@ Cắt Chương 9 từ tháng trước, nay cần lại đoạn tả bến sông:
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 6 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 4, 6 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -88,4 +88,31 @@ Giao diện ([P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Đã đọc** 13/13. Đọc thêm: `n4_versions/list.rs`, `storage.rs`, `content.rs` (đọc phiên bản, `first_lines`); `app/src/lib/editor/word-count.ts` (quy tắc đếm); `m04_tl/view.rs` (thành viên Arc); `archive/vault-rows.ts` (màn nay xử lý loại lạ).
+
+**Đã xong**
+
+- `vault_archive_doc_get { object_id, doc_id?, revision_id? }`: tên, số tiếng, nội dung như `ver_revision_get`, các phiên bản kèm mốc cuối, các Doc của mục. Bỏ trống thì đọc bản thảo chính, phiên bản chính. Chỉ đọc, một ảnh chụp.
+- Quyển, ý, hồ sơ, cảnh, Arc ở Lưu trữ gọi lệnh này thì `input.invalid` ở `object_id`, như P-A74 ca 9.
+- `first_line` cho nháp, Chương, ý chưa có tên, đọc một lô mỗi loại. Danh sách nháp dùng lại `first_lines` của N4, bỏ bản chép ở `drafts.rs`. Một blob hỏng chỉ làm trống dòng của mục đó.
+- Arc là nguồn thứ tư của danh sách, kèm `members { chapters, scenes }`. `lib_review_list` giữ ba nguồn cũ.
+- Lõi chưa có bộ đếm tiếng: thêm `n3_editor/word_count.rs` theo quy tắc bản 1, thử bằng bản chép ca mẫu `word-count-cases.json` của giao diện.
+
+**Kiểm:** Linux: lõi 3.747 đạt (ba ca `p_c13_…` đỏ khi chạy bằng root, đạt bằng người dùng thường), adapter và bộ thử tích hợp 813 đạt; fmt, Clippy, SQLite, hợp đồng, `tools/check_*.py`, pnpm check, lint, format:check, Node 623 đạt. Playwright, Windows để CI chạy. Năm ca ở `src-tauri/src/tests/archive_doc.rs` đỏ trên mã cũ; bảng ở thân PR.
+
+**Sửa vòng 1**
+
+- B1 (CI đỏ ở `test_app_files_read_by_rust_are_listed`): lõi không còn đọc tệp của `app/`; ca mẫu chép thành `n3_editor/word_count_cases.json`, như P-B58 đã làm. Không sửa `tools/ci_scope.sh`. Đổi quy tắc đếm thì chép lại cả tệp.
+- Lấy `main`: `ARCHIVE_NAMES` thêm Arc, `REVIEW_NAMES` theo `main`; hàm đọc theo lô của phiếu đổi tên thành `review_values` vì `main` đã có `review_rows`.
+- Ca 3 thêm mục `purged_stub` (hồi quy, mã đã đúng).
+- `vault-list.ts` chưa biết `tl_arc`: để P-F65.
+- Kiểm lại sau khi lấy `main`: lõi 3.856 (ba ca `p_c13_…` chạy bằng người dùng thường), tích hợp và adapter đạt; bộ kiểm khác, Node 636, Playwright trang Lưu trữ 107 đạt.
+
+**Chỗ cần biết khi nối màn (P-F65):** trước P-F65, Arc hiện là loại lạ và chưa khôi phục được từ trang Lưu trữ; khi có công cụ đang tắt thì màn lọc theo loại nên Arc không hiện. Bộ đếm lõi coi xuống dòng trong đoạn là hết tiếng; thanh trạng thái nay nối hai tiếng hai bên chỗ đó.
+
+**Câu hỏi cho TL**
+
+1. Khi bản đang làm khác bản chính, `first_line` lấy bản đang làm (Bất biến 3, như danh sách nháp) còn lệnh đọc mở bản chính (ca 2). Đề xuất: giữ.
+2. `members` đếm mọi thành viên, kể cả Chương, cảnh đang ở Lưu trữ, vì khôi phục Arc trả lại đủ. Đề xuất: giữ.
+
+**Tiêu hao:** một phiên; ngữ cảnh vượt mốc 150k khi viết bộ thử, làm nốt vì chỉ còn kiểm.

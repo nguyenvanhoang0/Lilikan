@@ -229,6 +229,18 @@ impl crate::foundation::n2_library::ReviewTargetNames for IdeaReviewNames {
             "SELECT ctx,id,title FROM targets JOIN ideas ON idea_id=id",
         )
     }
+    fn first_lines(
+        &self,
+        conn: &rusqlite::Connection,
+        targets: &[crate::foundation::n2_library::ReviewTarget],
+    ) -> Result<crate::foundation::n2_library::ReviewTitles, crate::common::error::AppError> {
+        crate::foundation::n2_library::target_first_lines(
+            conn,
+            targets,
+            "SELECT ctx,id,hex(h.working_revision_id) FROM targets JOIN ideas ON idea_id=id
+             JOIN doc_heads h ON h.context_id=ctx AND h.doc_id=body_doc_id",
+        )
+    }
 }
 
 impl crate::foundation::n2_library::ReviewItemPlaces for IdeaReviewNames {

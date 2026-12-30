@@ -152,3 +152,47 @@ impl crate::foundation::n2_library::ReviewTargetNames for TimelineReviewNames {
         )
     }
 }
+
+/// Arc trong danh sách Lưu trữ: tên và số thành viên (phiếu P-G30). Đọc được cả khi Timeline tắt.
+pub struct TimelineArcReviewNames;
+
+impl crate::foundation::n2_library::ReviewTargetNames for TimelineArcReviewNames {
+    fn kind(&self) -> &str {
+        arc::ARC_KIND
+    }
+    fn titles(
+        &self,
+        conn: &rusqlite::Connection,
+        targets: &[crate::foundation::n2_library::ReviewTarget],
+    ) -> Result<crate::foundation::n2_library::ReviewTitles, crate::common::error::AppError> {
+        crate::foundation::n2_library::review_titles(
+            conn,
+            targets,
+            "SELECT ctx,id,title FROM targets JOIN tl_arcs ON arc_id=id AND context_id=ctx",
+        )
+    }
+    fn members(
+        &self,
+        conn: &rusqlite::Connection,
+        targets: &[crate::foundation::n2_library::ReviewTarget],
+    ) -> Result<
+        std::collections::HashMap<
+            crate::foundation::n2_library::ReviewTarget,
+            crate::foundation::n2_library::ArchiveMembers,
+        >,
+        crate::common::error::AppError,
+    > {
+        crate::foundation::n2_library::review_values(
+            conn,
+            targets,
+            "SELECT ctx,id,count(chapter_id),count(scene_id) FROM targets
+             LEFT JOIN tl_arc_members ON arc_id=id AND context_id=ctx GROUP BY ctx,id",
+            |row| {
+                Ok(crate::foundation::n2_library::ArchiveMembers {
+                    chapters: row.get(2)?,
+                    scenes: row.get(3)?,
+                })
+            },
+        )
+    }
+}

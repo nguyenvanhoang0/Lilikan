@@ -41,6 +41,9 @@ mod activity;
 // Hỏi trước khi lưu trữ, hoàn tác xóa Quyển trống (P-A83).
 mod archive_preview;
 
+// Đọc bản văn, dòng đầu và Arc ở Lưu trữ (P-G30).
+mod archive_doc;
+
 // Đọc cấu hình hiệu lực và library_id cho màn (P-C26).
 mod configuration;
 

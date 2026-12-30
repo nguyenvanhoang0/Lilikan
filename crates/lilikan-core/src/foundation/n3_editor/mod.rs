@@ -19,6 +19,7 @@ pub(super) mod rebuild_rows;
 mod relocation;
 mod rename;
 mod resume;
+mod word_count;
 pub(super) use check_dismissals::same_dismissal;
 pub use check_dismissals::{
     CheckDismissal, CheckDismissalScope, EdCheckDismissalAddReq, EdCheckDismissalAddRes,
@@ -34,6 +35,7 @@ pub use resume::{
 };
 
 pub(super) use resume::retarget_resume_points;
+pub(super) use word_count::count_content_words;
 
 use super::{
     n1_vault::{
