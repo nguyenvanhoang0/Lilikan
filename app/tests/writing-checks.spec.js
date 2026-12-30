@@ -455,7 +455,11 @@ test.describe("situations", () => {
     await open(page, "state=off");
     expect(await sectionIds(page)).toEqual(["totals", "repeat", "length"]);
     await button(section(page, "repeat"), "Xem thêm 1").click();
-    await expect(row(checks(page), "hạnh")).toHaveCount(0);
+    await expect(rowTitles(page, "repeat")).toHaveCount(6);
+    // Dòng phụ có thể nhắc tên ở cạnh từ lặp, nên chỉ xét từ được báo.
+    await expect(
+      rowTitles(page, "repeat").filter({ hasText: "hạnh" }),
+    ).toHaveCount(0);
   });
 
   test("many: 20,000 words keep up with typing", async ({ page }) => {

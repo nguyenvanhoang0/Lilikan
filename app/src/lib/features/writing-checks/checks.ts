@@ -219,7 +219,7 @@ function repeatsOf(
       distance: cluster[cluster.length - 1].index - index,
       paragraphNos: unique(cluster.map(({ paragraphNo }) => paragraphNo)),
       ranges: cluster.map(({ range }) => range),
-      places: cluster.flatMap(({ place }) => place ?? []),
+      places: cluster.flatMap(({ place }) => place?.() ?? []),
       index,
     });
   }

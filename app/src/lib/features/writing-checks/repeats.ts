@@ -11,7 +11,8 @@ export interface Occurrence {
   readonly paragraphNo: number;
   readonly range: TextRange;
   // Từ lặp kèm tiếng bên cạnh, để biết là lặp thật hay không; cụm từ thì vắng.
-  readonly place?: string;
+  // Chỉ tính cho cụm được báo.
+  readonly place?: () => string;
 }
 
 export interface Candidate {
@@ -84,9 +85,10 @@ export function repeatedWords(
     }
     // Tiêu đề không thuộc câu nào nên không báo lặp.
     if (first.plain || first.sentence < 0) continue;
+    const to = at;
     const occurrence = {
       ...occurrenceOf(first, last),
-      place: placeOf(tokens, from, at, functionWords),
+      place: () => placeOf(tokens, from, to, functionWords),
     };
     const known = byKey.get(first.key);
     if (known) known.push(occurrence);

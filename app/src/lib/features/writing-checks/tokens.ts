@@ -32,8 +32,8 @@ export interface Token {
   plain: boolean;
 }
 
-export const isCapital = (text: string): boolean =>
-  /^\P{L}*\p{Lu}/u.test(text.normalize("NFC"));
+// Dạng tách dấu vẫn có chữ cái gốc viết hoa đứng đầu, nên không cần chuẩn hóa.
+export const isCapital = (text: string): boolean => /^\P{L}*\p{Lu}/u.test(text);
 
 // Khóa so khớp: NFC, chữ thường, giữ dấu, dấu nháy cong như dấu nháy thẳng.
 export const wordKey = (text: string): string =>
