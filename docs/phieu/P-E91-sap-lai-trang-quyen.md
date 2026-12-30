@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** trang Quyển.
-- **Bản sửa của** Không có. Gộp P-E92, P-F09 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1910-quyen.md), HD-24, HD-25, HD-27, HD-28, HD-29, HD-31, HD-32, HD-33. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [đối chiếu giao diện 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0411-truyen.md).
+- **Bản sửa của** Không có. Gộp P-E92, P-F09 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 19:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1910-quyen.md), HD-24, HD-25, HD-27, HD-28, HD-29, HD-31, HD-32, HD-33. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [đối chiếu giao diện 4:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0411-truyen.md). TL sửa 31/12 theo [đối chiếu giao diện 5:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0509-quyen.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md), [P-F73](P-F73-khung-danh-sach-va-trang-doc.md), [P-E82](P-E82-sap-lai-trang-truyen.md), [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ([P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) đã gộp #1285) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247); **Mở khóa** —
@@ -55,7 +55,7 @@ Mở trang Quyển 2: trên tên có «Quyển 2 · Mùa gió chướng», dư�
 - Dòng Chương cao 46 px, tên 13,5 px, đậm vừa, màu chữ thường, chỉ gạch chân khi rê hoặc focus; trang đặt `--font-size-body`. Vùng bấm là cả dòng nhưng liên kết vẫn là một, để bàn phím và trình đọc màn hình không đổi.
 - Câu nhỏ «chưa tạo được bản thảo» trong `NewDraftButton` chỉ được bỏ khi cả ba trang dùng nút này đã có dải chỉ đọc; phiếu nào gộp sau cùng thì bỏ.
 - **Chọn nhiều bằng Ctrl, Shift** làm ở khung danh sách chung (`ui/list-reader/` của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md)), không làm riêng cho trang Quyển; thêm thư mục đó vào Phạm vi.
-- «Mở ở khung Phụ» ở ⋯ của Chương và «Mở cạnh» ở trang đọc, như ca 14 của [P-E82](P-E82-sap-lai-trang-truyen.md).
+- «Mở ở khung Phụ», «Đổi tên…» ở ⋯ của Chương và «Mở cạnh» ở trang đọc, như ca 14 của [P-E82](P-E82-sap-lai-trang-truyen.md).
 
 ## Miền hỗ trợ
 
