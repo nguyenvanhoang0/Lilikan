@@ -8,6 +8,7 @@ export default [
     order: 320,
     needsStory: true,
     feature: "jour.goal",
+    featureScope: "library",
     component: JourneyView,
   },
 ] satisfies readonly FeatureView[];

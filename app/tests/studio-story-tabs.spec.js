@@ -38,6 +38,28 @@ async function openPalette(page, typed) {
   await expect(page.getByRole("dialog", { name: "Bảng lệnh" })).toBeVisible();
   await page.keyboard.type(`>${typed}`);
 }
+const journeyScope = (page) =>
+  panel(page).getByRole("combobox", { name: "Phạm vi" });
+const viewEntry = (menu, name) =>
+  menu.getByRole("menuitem", { name, exact: true });
+// Đổi một công cụ ở Bộ công cụ rồi về Soạn thảo. `scope` trống là ở Truyện.
+async function changeTool(page, tool, scope) {
+  await openPalette(page, "bo cong cu");
+  await expect(
+    page.locator("dialog[open] [role=option]").first(),
+  ).toContainText(TOOLSET);
+  await page.keyboard.press("Enter");
+  if (scope)
+    await page
+      .getByRole("radiogroup", { name: "Phạm vi" })
+      .getByRole("radio", { name: scope })
+      .click();
+  await page.getByRole("switch", { name: tool, exact: true }).click();
+  await button(page.locator("dialog[open]"), "Áp thay đổi").click();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.goBack();
+  await expect(strip(page)).toBeVisible();
+}
 async function openChapter(page, search = "?terms=design") {
   await page.goto(`/${search}#/story/${STORY}`);
   await page
@@ -140,6 +162,14 @@ test("cases 2 and 3: one tab per story, named by story, kept when the frames are
   await expect(activeTab(page)).toHaveAccessibleName(
     `${JOURNEY} · Mùa gió chướng`,
   );
+  // Khung vừa viết nay là của «Mùa gió chướng», nhưng tab mở trước vẫn hiện Truyện của chính nó.
+  await expect(journeyScope(page)).toContainText("Mùa gió chướng");
+  await tabs(page).nth(1).click();
+  await expect(activeTab(page)).not.toHaveAccessibleName(/Mùa gió chướng/);
+  await expect(journeyScope(page)).toBeVisible();
+  await expect(journeyScope(page)).not.toContainText("Mùa gió chướng");
+  await tabs(page).nth(2).click();
+  await expect(journeyScope(page)).toContainText("Mùa gió chướng");
 });
 
 test("case 4: text not saved yet stays, saves by itself, and no session is closed", async ({
@@ -256,13 +286,63 @@ test("cases 7 and 8: Back returns to the open tab, which says it is off and lead
   await expect(activeTab(page)).toHaveAccessibleName(TERMS);
   await expect(panel(page).locator("[data-terms-off]")).toBeVisible();
   const menu = await plusMenu(page);
-  await expect(menu.getByRole("menuitem").first()).toBeVisible();
-  await expect(
-    menu.getByRole("menuitem", { name: TERMS, exact: true }),
-  ).toHaveCount(0);
+  // Hành trình viết xét ở Thư viện nên vẫn còn; chỉ Thuật ngữ mất.
+  await expect(viewEntry(menu, JOURNEY)).toBeVisible();
+  await expect(viewEntry(menu, TERMS)).toHaveCount(0);
   await page.keyboard.press("Escape");
   await button(panel(page), TOOLSET).click();
   await expect(page).toHaveURL(new RegExp(`#/p/toolset\\?story=${STORY}$`));
+});
+
+test("case 7: writing journey off in the story only keeps its way in", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openFromPlus(page, JOURNEY);
+  const off = panel(page).getByText("Tính năng này đang tắt ở đây.");
+  await expect(journeyScope(page)).toBeVisible();
+
+  // Tắt ở Truyện, bật ở Thư viện: lõi vẫn nhận, nên tab dùng được và còn lối mở.
+  await changeTool(page, "Timeline");
+  await expect(activeTab(page)).toHaveAccessibleName(JOURNEY);
+  await expect(journeyScope(page)).toBeVisible();
+  await expect(off).toHaveCount(0);
+  const menu = await plusMenu(page);
+  await expect(viewEntry(menu, JOURNEY)).toBeVisible();
+  await expect(viewEntry(menu, TERMS)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await openPalette(page, "hanh trinh");
+  await expect(
+    page.locator("dialog[open] [role=option]").filter({ hasText: JOURNEY }),
+  ).toHaveCount(1);
+});
+
+test("case 7: writing journey off in the library has no way in, though the story has it on", async ({
+  page,
+}) => {
+  await openChapter(page);
+  await openFromPlus(page, JOURNEY);
+  const off = panel(page).getByText("Tính năng này đang tắt ở đây.");
+  await expect(journeyScope(page)).toBeVisible();
+
+  // Bật ở Truyện, tắt ở Thư viện: lõi từ chối, nên tab báo tắt và không còn lối mở.
+  await changeTool(page, "Timeline", "Mặc định cho Truyện mới");
+  await expect(off).toBeVisible();
+  const menu = await plusMenu(page);
+  // Thuật ngữ xét ở Truyện nên vẫn còn: danh sách đã đọc xong, chỉ Hành trình viết mất.
+  await expect(viewEntry(menu, TERMS)).toBeVisible();
+  await expect(viewEntry(menu, JOURNEY)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await openPalette(page, "hanh trinh");
+  await expect(
+    page.locator("dialog[open] [role=option]").filter({ hasText: JOURNEY }),
+  ).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  // Bật lại ở Thư viện thì lối mở và tab cùng trở lại.
+  await changeTool(page, JOURNEY, "Mặc định cho Truyện mới");
+  await expect(off).toHaveCount(0);
+  await expect(viewEntry(await plusMenu(page), JOURNEY)).toBeVisible();
 });
 
 test("case 8: Forward returns to the tab open on leaving, a new visit goes to the text", async ({

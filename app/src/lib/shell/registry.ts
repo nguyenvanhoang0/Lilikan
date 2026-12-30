@@ -29,8 +29,10 @@ export interface FeatureView {
   needsParams?: boolean;
   // Màn theo một Truyện (tham số `story`): Soạn thảo mở với Truyện của khung vừa viết (phiếu P-E99).
   needsStory?: boolean;
-  // Mã tính năng: tắt ở Truyện thì Soạn thảo không có lối mở màn.
+  // Mã tính năng: đang tắt thì Soạn thảo không có lối mở màn.
   feature?: string;
+  // Nơi lõi xét `feature`; thiếu là ở Truyện. Phải trùng nơi chính màn đó hỏi, để lối mở và màn không nói khác nhau.
+  featureScope?: "library";
 }
 
 type Register = readonly FeatureView[];

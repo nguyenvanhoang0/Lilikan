@@ -435,12 +435,29 @@
     return doc ? (places.get(docKey(doc))?.story_id ?? null) : null;
   });
   const tabViews = realFeatureViews("tab");
-  const VIEW_FEATURES = tabViews.flatMap(({ feature }) => feature ?? []);
-  // Tính năng của màn đang tắt ở Truyện đó. `null` là chưa đọc xong: chưa có lối mở. Đọc lỗi thì vẫn cho mở, màn tự nói.
+  // Màn đang tắt với Truyện đó. `null` là chưa đọc xong: chưa có lối mở. Đọc lỗi thì vẫn cho mở, màn tự nói.
   let viewsOff = $state.raw<{
     readonly story: StoryId;
-    readonly codes: readonly string[];
+    readonly ids: readonly string[];
   } | null>(null);
+  async function isViewOff(
+    { feature, featureScope }: FeatureView,
+    story: StoryId,
+  ): Promise<boolean> {
+    if (feature === undefined) return false;
+    if (featureScope !== "library")
+      return !(await features.isEnabled({ kind: "story", id: story }, feature));
+    const { library_id: id } = await commands.libShelfList({
+      title_filter: null,
+      sort: null,
+      offset: 0,
+      limit: 1,
+    });
+    return (
+      id !== null &&
+      !(await features.isEnabled({ kind: "library", id }, feature))
+    );
+  }
   $effect(() => {
     // Bộ đọc có nhớ, nên hỏi lại mỗi lần chuyển tab hay mở Bảng lệnh là rẻ, và thấy được lượt tắt vừa xảy ra.
     void current.activeId;
@@ -448,13 +465,15 @@
     const story = writtenStory;
     if (story === null) return;
     let stopped = false;
-    void features
-      .read({ kind: "story", id: story }, VIEW_FEATURES)
-      .then((read) => VIEW_FEATURES.filter((code) => !read[code]))
-      .catch(() => [])
-      .then((codes) => {
-        if (!stopped) viewsOff = { story, codes };
-      });
+    void Promise.all(
+      tabViews.map((view) => isViewOff(view, story).catch(() => false)),
+    ).then((off) => {
+      if (!stopped)
+        viewsOff = {
+          story,
+          ids: tabViews.filter((_, index) => off[index]).map(({ id }) => id),
+        };
+    });
     return () => {
       stopped = true;
     };
@@ -463,12 +482,12 @@
     new Set(
       tabViews
         .filter(
-          ({ needsStory, feature }) =>
+          ({ id, needsStory, feature }) =>
             needsStory &&
             (writtenStory === null ||
               (feature !== undefined &&
                 (viewsOff?.story !== writtenStory ||
-                  viewsOff.codes.includes(feature)))),
+                  viewsOff.ids.includes(id)))),
         )
         .map(({ id }) => id),
     ),

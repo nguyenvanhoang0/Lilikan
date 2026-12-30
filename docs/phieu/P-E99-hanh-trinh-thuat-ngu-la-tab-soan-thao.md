@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 269 |
+| 1 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 270 |
 | 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 640–658 | 640–658 | 45 |
 | 3 | `app/src/lib/features/journey/JourneyView.svelte` | dòng 1–8 | 1–8 | 31 |
 | 4 | `app/src/lib/features/translation-terms/TranslationTerms.svelte` | dòng 1–40 | 1–40 | 141 |
@@ -87,15 +87,15 @@
 - **Đã đọc** 12/12 mục bước, 1/1 mục TS, 13/13 mục phiếu. Đọc thêm: `StudioPage.svelte`, `StudioTabs.svelte`, `Journal.svelte`, `TermsPage.svelte` (sửa chính các tệp này); `followHash` của `App.svelte` và `replaceRoute` của `router.ts` (vì sao `history.state` không giữ được tab cho ca 8).
 - **Đã xong** Chín ca. Tab giữ Truyện ở `StudioTab.storyId`; mỗi cặp màn và Truyện một tab.
 - **Kiểm** `app/tests/studio-story-tabs.spec.js`; bảng «ca → bộ thử» và kết quả ở PR #1413.
+- **Sửa vòng 1** (báo cáo ở commit `893eadf0`)
+  - **Chặn:** lối mở nay hỏi `jour.goal` ở Thư viện như màn và lõi, qua `featureScope` ở `register.ts`. Hai ca `case 7: writing journey off in …` đỏ trên mã cũ.
+  - **Nên sửa:** ca 3 kiểm Phạm vi trong từng tab; đỏ khi cho tab đi theo Truyện của khung vừa viết.
 - **Điểm nối**
-  - Màn theo Truyện khai `needsStory` và `feature` ở `register.ts`; Soạn thảo tự lo Truyện, lối mở và Esc. P-F51, P-F60 dùng lại.
+  - Màn theo Truyện khai `needsStory` và `feature` (thêm `featureScope` nếu lõi xét ở Thư viện) ở `register.ts`; Soạn thảo tự lo Truyện, lối mở và Esc. P-F51, P-F60 dùng lại.
   - `writtenStory` ở `StudioPage` là Truyện của khung vừa viết, cho [P-E42](P-E42-noi-man-menh-de.md).
   - `storyId` cần vào dạng lưu của [P-E68](P-E68-soan-thao-nho-bo-cuc.md).
   - `inStudioTab()` (`shell/tab-host.ts`): màn biết mình ở trong tab. Địa chỉ riêng vẫn có đầu trang cho tới [P-F61](P-F61-soan-thao-mo-khi-chua-co-chuong.md).
 - **Chỗ lệch bản sao** (A26, A28, canvas `1798520565-0dc5`): Mục tiêu viết nằm trong tab Hành trình viết; nút mở Bộ công cụ ở câu «đang tắt» chưa có trên bản vẽ. Nợ hình: `no-hinh/P-E99.md`.
-- **Tiêu hao** Một phiên. Không có số đo hạn mức và ngữ cảnh; ngữ cảnh ước đã quá mốc 150k.
+- **Tiêu hao** Hai phiên (một làm, một sửa vòng 1). Không có số đo hạn mức và ngữ cảnh; ngữ cảnh ước đã quá mốc 150k.
 - **Câu hỏi cho chủ dự án** Không có.
-- **Câu hỏi cho TL**
-  1. Tab Hành trình viết sống suốt lúc viết nên danh sách Phiên không tự đọc lại khi quay về tab trong cùng ngày. Có cần đọc lại mỗi lần hiện tab không, và ở phiếu nào?
-  2. `jour.goal` tắt thì «+» và Bảng lệnh cũng ẩn Hành trình viết, dù lịch sử vẫn đọc được. Giữ không?
-  3. Phiếu gọi nút là «Về vùng viết»; mã giữ chữ sẵn có «Quay lại vùng viết». Giữ không?
+- **Câu hỏi cho TL** Ba câu đầu TL đã trả lời ở PR. Câu mới: khi Hành trình viết tắt ở Thư viện, nút trong tab nên dẫn đi đâu? Mã giữ «Mở Bộ công cụ của Truyện này» như phiếu ghi, nhưng công tắc ở Truyện không bật lại được; tác giả phải đổi Phạm vi sang «Mặc định cho Truyện mới». Đề xuất: mở thẳng phạm vi đó.
