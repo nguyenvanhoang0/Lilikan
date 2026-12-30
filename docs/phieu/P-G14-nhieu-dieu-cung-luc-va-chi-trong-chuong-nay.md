@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Wiki.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85 phần 1, MD-89 phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 1, 9, 10. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85 phần 1, MD-89 phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 1, 9, 10. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [đối chiếu mục đích 5:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0514-du-kien-theo-moc.md).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
 
 ## Mục lục đọc
 
@@ -59,24 +59,30 @@ Hạnh gãy tay ở Chương 5, sốt ở Chương 7, hết sốt ở Chương 9
 - Cờ nằm ở định nghĩa trường của M2, chỉ cho kiểu Chữ; đổi được sau.
 - Bỏ điều kiện `time_varying = 1` ở P-M47 khi chọn trường để ghi: mọi trường đang tạo với cờ sai mà không lệnh nào đổi.
 - Sức khỏe, Đồ mang theo có bật sẵn hay không: **chờ chủ dự án**; phiếu này để tắt.
+- Bậc, kỹ năng «Chỉ trong Chương này» tách sang [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md), cùng nghĩa và cùng chữ.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06; 20 điều cùng lúc, 5.000 dữ kiện.
 - **Ngoài miền:** đọc Chương hồi tưởng theo giờ (P-K01; chờ chủ dự án); số lượng của đồ vật.
 
-## Phần 2 · Bậc và kỹ năng «Chỉ trong Chương này» (MD-217)
+## Phần 2 · Gỡ, sửa, cất Chương: bản ghi kề bên không bị bỏ quên (MD-232 đến 235)
 
-Hạnh lên bậc 3 từ Chương 5. Chương 9 hồi tưởng ngày mới nhập môn: ghi bậc 1 chỉ trong Chương 9 thì Chương 10 vẫn là bậc 3. Nay bậc là chuỗi mốc chỉ có đầu nên ghi ở Chương 9 là các Chương sau tụt bậc theo.
+Ghi mới thì app tự kết thúc bản ghi trước. Gỡ, sửa hay cất một Chương thì không, nên một thao tác nhỏ để lại ô trống, mâu thuẫn giả hoặc «Chưa xác định» trên cả Truyện.
 
 | # | Tình huống | Được |
 |---|---|---|
-| 11 | Ca trên, với bậc và với kỹ năng | như trên; Chương 9 đọc ra bậc 1 |
-| 12 | Chen một Chương mới sau Chương 9; dời Chương 9 | Chương mới vẫn bậc 3; ghi chú đi theo Chương 9 |
-| 13 | Hoàn tác; gửi lại cùng `op_id`; sao lưu, phục hồi, nhập gói; gói cũ | gỡ một hàng; một kết quả; đủ; đọc như nay |
+| 11 | «mất tích» từ Chương 3, chưa rõ đến đâu; ghi «đã về làng» từ Chương 40 | Chương 40 trở đi là «đã về làng»; «mất tích» kết thúc trước Chương 40, nên Chương 4 đến 39 chắc chắn. Kết quả nêu bản ghi vừa được kết thúc. Bản ghi có **đầu** chưa rõ cũng theo luật này |
+| 12 | «khỏe» từ 1, «gãy tay» từ 3; cất Chương 3 | Chương 1, 2 «khỏe», từ Chương 4 «gãy tay»: mốc trỏ Chương ở Lưu trữ mà kho còn giữ chỗ thì tính là Chương kế còn lại, kèm dấu «không chắc» **chỉ ở hai bản ghi đó**. Hai việc vẫn vào Cần xử lý |
+| 12b | Như ca 12, ghi lại «gãy tay» từ Chương 4 | hết «không chắc» từ Chương 4 |
+| 13 | Đổi «giữ bến» từ Chương 52 thành từ Chương 30, chọn dời kèm | bản ghi trước kết thúc đúng chỗ mới, không có mâu thuẫn; một giao dịch, một Hoàn tác. Không chọn thì như nay |
+| 14 | Như ca 13 mà mốc mới vượt qua cả bản ghi trước | xem trước nêu các giá trị sẽ bị chồng; không tự gỡ bản ghi nào |
+| 15 | Gỡ «lành» (từ Chương 4) khi «gãy tay» vừa hết ở đó, chọn kéo dài | «gãy tay» chạy tiếp tới bản ghi kế; một Hoàn tác |
+| 15b | Gỡ mà không kéo dài | chỗ trống trả «chưa có bản ghi» kèm cờ «trống do gỡ», để màn không hiện giá trị nền ở đó |
+| 16 | Chuyển mốc của mọi bản ghi đang trỏ một Chương sang Chương khác | cả đầu lẫn cuối, một giao dịch, một Hoàn tác; trả số bản ghi đã chuyển |
 
-- Cùng nghĩa và cùng chữ với phần dữ kiện: đầu và cuối cùng một Chương, thắng khoảng dài đang phủ. Lần giữ đang có không bị cắt.
-- Phạm vi thêm: `crates/lilikan-core/src/modules/m03_rel/` (`ranks/`, `skills/`, phần gói) và bộ thử; **tối đa một** migration ở `m03_rel/` nếu bảng chưa có cột cuối.
+- Ca 11 đổi Bất biến 7 của P-M47, ca 12 đổi Bất biến 2: ghi câu mới ở phiếu đó, kể ca đổi kỳ vọng ở Bàn giao.
+- Ca 13, 15, 16 là hàm ở lõi; lệnh ở [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), màn ở [P-E44](P-E44-noi-wiki-x-timeline.md).
 
 ## Tiến độ
 

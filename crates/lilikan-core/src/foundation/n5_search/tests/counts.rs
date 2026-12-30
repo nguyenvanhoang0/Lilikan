@@ -1,4 +1,7 @@
-use std::{num::NonZeroU32, sync::atomic::AtomicBool};
+use std::{
+    num::NonZeroU32,
+    sync::{Arc, atomic::AtomicBool},
+};
 
 use rusqlite::params;
 use serde_json::json;
@@ -24,14 +27,14 @@ use super::{BATCH_LIMIT, NOW, Workspace, save_content};
 const TERM: &str = "chim";
 const FOLDED_MATCH: &str = "chìm";
 
-struct SearchFixture {
-    workspace: Workspace,
+pub(super) struct SearchFixture {
+    pub(super) workspace: Workspace,
     story: StoryId,
-    context: ContextId,
+    pub(super) context: ContextId,
 }
 
 impl SearchFixture {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let workspace = Workspace::new();
         let story = create_story_fixture(
             workspace.vault(),
@@ -57,7 +60,7 @@ impl SearchFixture {
         }
     }
 
-    fn volume(&self) -> VolumeId {
+    pub(super) fn volume(&self) -> VolumeId {
         lib_volume_create(
             self.workspace.vault(),
             LibVolumeCreateReq {
@@ -70,7 +73,7 @@ impl SearchFixture {
         .volume_id
     }
 
-    fn chapter(&self, volume_id: Option<VolumeId>) -> LibChapterCreateRes {
+    pub(super) fn chapter(&self, volume_id: Option<VolumeId>) -> LibChapterCreateRes {
         create_chapter_fixture(
             self.workspace.vault(),
             LibChapterCreateReq {
@@ -84,7 +87,7 @@ impl SearchFixture {
         .unwrap()
     }
 
-    fn doc(&self, title: &str, doc_kind: DocKind, volume_id: Option<VolumeId>) -> DocId {
+    pub(super) fn doc(&self, title: &str, doc_kind: DocKind, volume_id: Option<VolumeId>) -> DocId {
         self.workspace
             .editor()
             .ed_doc_create(EdDocCreateReq {
@@ -99,7 +102,7 @@ impl SearchFixture {
             .doc_id
     }
 
-    fn attach(&self, doc: DocId, chapter: ChapterId, role: &str) {
+    pub(super) fn attach(&self, doc: DocId, chapter: ChapterId, role: &str) {
         self.workspace
             .vault()
             .write(DbFile::Workspace, |tx| {
@@ -119,7 +122,7 @@ impl SearchFixture {
             .unwrap();
     }
 
-    fn save(&self, doc_id: DocId, term: &str, segments: usize) {
+    pub(super) fn save(&self, doc_id: DocId, term: &str, segments: usize) {
         let paragraphs = (0..segments)
             .map(|i| {
                 json!({
@@ -139,7 +142,7 @@ impl SearchFixture {
         );
     }
 
-    fn archive_chapter_only(&self, chapter: ChapterId) {
+    pub(super) fn archive_chapter_only(&self, chapter: ChapterId) {
         // Giữ Doc và posting đang hoạt động để buộc truy vấn loại theo Chương trong Workspace.
         self.workspace
             .vault()
@@ -164,17 +167,17 @@ impl SearchFixture {
             .unwrap();
     }
 
-    fn index(&self) {
+    pub(super) fn index(&self) {
         run_search_index(
             self.workspace.search(),
             BATCH_LIMIT,
             NOW,
-            &AtomicBool::new(false),
+            &Arc::new(AtomicBool::new(false)),
         )
         .unwrap();
     }
 
-    fn query(
+    pub(super) fn query(
         &self,
         text: &str,
         scope: SearchScope,
@@ -188,13 +191,13 @@ impl SearchFixture {
                 scope,
                 limit: NonZeroU32::new(limit).unwrap(),
                 doc_kinds,
-                source_parts: None,
+                sources: None,
             },
         )
         .unwrap()
     }
 
-    fn all(&self, limit: u32, kinds: Option<Vec<SearchDocKind>>) -> SearchQueryRes {
+    pub(super) fn all(&self, limit: u32, kinds: Option<Vec<SearchDocKind>>) -> SearchQueryRes {
         self.query(TERM, SearchScope::Context(self.context), limit, kinds)
     }
 }

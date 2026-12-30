@@ -42,13 +42,21 @@ function asAppError(reason: unknown): AppError {
     : { code: "internal.bug", retry: false, detail: null, fields: null };
 }
 
-function receiptFile(receipt: VaultJobStatusRes["receipt"]): string[] {
-  return receipt !== null &&
-    typeof receipt === "object" &&
-    !Array.isArray(receipt) &&
-    typeof receipt.file_name === "string"
-    ? [receipt.file_name]
-    : [];
+// Biên nhận của lõi: khóa nào trống thì lõi không ghi.
+function receiptDetails(
+  receipt: VaultJobStatusRes["receipt"],
+): Pick<ExportResult, "files" | "leftovers" | "archived"> {
+  const { file_name, leftover_files, archived_count } =
+    receipt !== null && typeof receipt === "object" && !Array.isArray(receipt)
+      ? receipt
+      : {};
+  return {
+    files: typeof file_name === "string" ? [file_name] : [],
+    leftovers: Array.isArray(leftover_files)
+      ? leftover_files.filter((file) => typeof file === "string")
+      : [],
+    archived: typeof archived_count === "number" ? archived_count : 0,
+  };
 }
 
 export class ExportSession {
@@ -281,7 +289,7 @@ export class ExportSession {
           result: {
             directory: run.request.directory ?? "",
             count: item_count,
-            files: receiptFile(status.receipt),
+            ...receiptDetails(status.receipt),
             truncated: false,
           },
         });

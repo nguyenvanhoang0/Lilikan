@@ -2,7 +2,15 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { changesOf, visibleRange } from "./facts.ts";
+import {
+  changesOf,
+  columnStarts,
+  OUTSIDE_VOLUMES,
+  scopeChapters,
+  scopeOf,
+  visibleRange,
+  WHOLE_STORY,
+} from "./facts.ts";
 import { buildRows, editFact, recordFrom } from "./sample-bands.ts";
 
 const workspace = JSON.parse(
@@ -165,4 +173,34 @@ test("the drawn range stays within one spare screen", () => {
     assert.ok(to * 144 >= Math.min(offset + size, 300 * 144));
     assert.ok(to - from <= 2 * Math.ceil(size / 144) + 1);
   }
+});
+
+test("chapters outside volumes scattered between them share one scope", () => {
+  const group = (volume_id, from, to) => ({
+    volume_id,
+    title: volume_id,
+    from,
+    to,
+  });
+  const groups = [
+    group("q1", 0, 2),
+    group(null, 2, 3),
+    group("q2", 3, 5),
+    group(null, 5, 6),
+  ];
+  assert.deepEqual(scopeChapters(groups, WHOLE_STORY), [0, 1, 2, 3, 4, 5]);
+  assert.deepEqual(scopeChapters(groups, "q2"), [3, 4]);
+  assert.deepEqual(scopeChapters(groups, OUTSIDE_VOLUMES), [2, 5]);
+  assert.equal(scopeOf(groups, 4), "q2");
+  assert.equal(scopeOf(groups, 5), OUTSIDE_VOLUMES);
+
+  const place = (scope, from, to) => {
+    const starts = columnStarts(scopeChapters(groups, scope), 6);
+    return [starts[from], starts[to]];
+  };
+  // Khoảng phủ cả hai Chương ngoài Quyển thành hai cột liền; khoảng nằm trọn trong Quyển 2 thì không còn cột nào.
+  assert.deepEqual(place(OUTSIDE_VOLUMES, 1, 6), [0, 2]);
+  assert.deepEqual(place(OUTSIDE_VOLUMES, 3, 5), [1, 1]);
+  assert.deepEqual(place("q2", 0, 4), [0, 1]);
+  assert.deepEqual(place(WHOLE_STORY, 1, 4), [1, 4]);
 });

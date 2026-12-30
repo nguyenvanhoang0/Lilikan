@@ -272,7 +272,7 @@ tx.execute(
                 query: "sôngbiển",
                 limit: 10.try_into().unwrap(),
                 doc_kinds: None,
-                source_parts: None,
+                sources: None,
             },
         )
         .unwrap()

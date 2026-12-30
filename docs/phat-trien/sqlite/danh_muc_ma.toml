@@ -310,6 +310,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 "ui.status_items" = { chu = "n6", kieu = "string", mac_dinh = "words,paragraph,version,language,review_queue,edit_right,main_version", ten = "Mục hiện trên thanh trạng thái: mã cách nhau bằng dấu phẩy, rỗng là ẩn hết, mã lạ bỏ qua khi đọc (P-B77)" }
 "ed.font" = { chu = "n3", kieu = "enum", mac_dinh = "serif", chon = ["serif", "segoe", "system"], ten = "Phông chữ vùng viết (P-B78)" }
 "ed.font_size" = { chu = "n3", kieu = "enum", mac_dinh = "medium", chon = ["small", "medium", "large"], ten = "Cỡ chữ vùng viết (P-B78)" }
+"ed.check_items" = { chu = "n3", kieu = "string", mac_dinh = "totals,repeat,length,wiki,word_repeat,phrase_repeat,long,same_start", ten = "Cột Kiểm tra: thứ tự các mục rồi tới các loại báo, mã cách nhau bằng dấu phẩy, dấu trừ đứng trước là tắt; mã vắng thì bật và đứng cuối, mã lạ bỏ qua (P-E27)" }
 "ed.chapter_length" = { chu = "n3", kieu = "int", mac_dinh = 2000, ten = "Độ dài chương dự kiến, tính bằng tiếng; dùng cho mục «Độ dài chương dự kiến» trên thanh trạng thái (P10b, P-E26)" }
 "ed.highlight_roles" = { chu = "n3", kieu = "bool", mac_dinh = false, ten = "Tô vai trò của đoạn khi viết (P-B78)" }
 "ed.auto_pair" = { chu = "n3", kieu = "bool", mac_dinh = true, ten = "Tự đóng ngoặc khi gõ dấu mở (P-F75)" }

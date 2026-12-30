@@ -34,6 +34,7 @@ pub(crate) async fn search_query(
         Ok(SearchQueryRes {
             hits: result.hits.into_iter().map(Into::into).collect(),
             counts: result.counts,
+            counts_capped: result.counts_capped,
         })
     })
     .await

@@ -43,6 +43,7 @@
     onrestoretype,
   }: Props = $props();
 
+  const id = $props.id();
   let form = $state<HTMLFormElement>();
   let choiceValue = $state("");
   let otherId = $state("");
@@ -124,6 +125,7 @@
   title={t("relations.add.title", { profile: profile.title })}
 >
   <form
+    {id}
     bind:this={form}
     onsubmit={(event: SubmitEvent) => {
       event.preventDefault();
@@ -260,7 +262,8 @@
     <Button
       label={t("relations.add.save")}
       variant="primary"
-      onclick={() => void submit()}
+      type="submit"
+      form={id}
     />
   {/snippet}
 </Dialog>
