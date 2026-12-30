@@ -2,24 +2,21 @@
 import { t } from "../../i18n/translate";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { StoryId } from "../../types/gen/StoryId";
+import type { CapturePlace } from "../../workspace/idea-capture.svelte";
 import type { DocHome } from "../../workspace/studio-context";
 
-export interface CapturePlace {
-  // Truyện đang mở; bản thảo không thuộc Truyện thì là Thư viện.
-  readonly scope_id: string;
+// `scope_id` là Truyện đang mở; bản thảo không thuộc Truyện thì là Thư viện.
+export interface WritingCapturePlace extends CapturePlace {
   readonly story_id: StoryId | null;
-  // Tên nơi chứa, để báo khi ý không gắn vào đâu.
-  readonly scope_label: string;
-  readonly target_id: string;
   readonly kind: "chapter" | "draft";
-  readonly label: string;
+  readonly target: { readonly target_id: string; readonly label: string };
 }
 
 export function placeOf(
   doc: DocTarget,
   { place, chapters }: DocHome,
   library: string | undefined,
-): CapturePlace | undefined {
+): WritingCapturePlace | undefined {
   if (!place) return undefined;
   const scope_id = place.story_id ?? library;
   if (scope_id === undefined) return undefined;
@@ -32,8 +29,10 @@ export function placeOf(
     return {
       ...home,
       kind: "draft",
-      target_id: doc.doc_id,
-      label: place.title || t("ideas.target.untitled.draft"),
+      target: {
+        target_id: doc.doc_id,
+        label: place.title || t("ideas.target.untitled.draft"),
+      },
     };
   const number = chapters?.find(
     ({ chapter_id }) => chapter_id === place.chapter_id,
@@ -41,10 +40,12 @@ export function placeOf(
   return {
     ...home,
     kind: "chapter",
-    target_id: place.chapter_id,
-    label:
-      typeof number === "number"
-        ? t("library.chapter.number", { number })
-        : place.title || t("library.chapter.untitled"),
+    target: {
+      target_id: place.chapter_id,
+      label:
+        typeof number === "number"
+          ? t("library.chapter.number", { number })
+          : place.title || t("library.chapter.untitled"),
+    },
   };
 }

@@ -923,5 +923,7 @@
   "settings.transfer.title": "Nhập và xuất",
   "settings.vault.description": "Nơi giữ Truyện, bản thảo và hồ sơ Wiki.",
   "settings.vault.folder": "Thư mục kho",
-  "settings.vault.title": "Kho"
+  "settings.vault.title": "Kho",
+  "workspace.idea.unlinked": "Đã ghi ý, chưa gắn được.",
+  "workspace.idea.unsaved": "Ý đang gõ chưa ghi được. {problem}"
 }

@@ -21,7 +21,7 @@
   import { studioContext } from "../../workspace/studio-context";
   import type { AttachOutcome } from "../ideas/actions";
   import AttachDialog from "../ideas/AttachDialog.svelte";
-  import { answered, message } from "../ideas/idea-editor.svelte";
+  import { answered, message } from "../../workspace/idea-writes";
   import {
     DEFAULT_PAGE_SIZE,
     type AttachTarget,
@@ -32,7 +32,7 @@
   import { readTargets } from "../ideas/use-targets";
   import { toolHost } from "../tool-rail/context";
   import { ideaBook, PlaceWatch } from "./book.svelte";
-  import type { Captured } from "./capture.svelte";
+  import type { Captured } from "../../workspace/idea-capture.svelte";
   import CaptureField from "./CaptureField.svelte";
   import { SCOPE_FILTERS, type ScopeFilter } from "./ideas";
   import OffNotice from "./OffNotice.svelte";
@@ -86,7 +86,7 @@
     filters.map((value) => ({
       value,
       label: t(`idea_capture.panel.scope.${value}`),
-      description: value === "draft" ? place?.label : undefined,
+      description: value === "draft" ? place?.target.label : undefined,
     })),
   );
   // Khóa dạng chuỗi để chỉ đọc lại khi phạm vi đổi thật.
@@ -94,7 +94,7 @@
     if (filter === "all") return JSON.stringify({});
     if (!place) return undefined;
     if (filter === "draft")
-      return JSON.stringify({ target_id: place.target_id });
+      return JSON.stringify({ target_id: place.target.target_id });
     const scope_id = filter === "story" ? place.scope_id : watch.library;
     return scope_id && JSON.stringify({ scope_id });
   });
@@ -252,7 +252,7 @@
         stories,
         initial:
           here && stories.some(({ id }) => id === here.scope_id)
-            ? { storyId: here.scope_id, targetId: here.target_id }
+            ? { storyId: here.scope_id, targetId: here.target.target_id }
             : undefined,
       };
       attaching = true;
@@ -265,7 +265,13 @@
     if (storyId !== watch.library) return readTargets(api, storyId);
     return Promise.resolve(
       place?.story_id === null
-        ? [{ id: place.target_id, kind: "draft", label: place.label }]
+        ? [
+            {
+              id: place.target.target_id,
+              kind: "draft",
+              label: place.target.label,
+            },
+          ]
         : [],
     );
   }

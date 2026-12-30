@@ -20,8 +20,8 @@
 | 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 767–797 | 767–797 | 69 |
 | 6 | `app/src/app/App.svelte` | dòng 734–803 | 734–803 | 207 |
 | 7 | `app/src/lib/features/settings-general/shortcuts.ts` | dòng 30–50 | 30–50 | 176 |
-| 8 | `app/src/lib/features/idea-capture/capture.svelte.ts` | dòng 10–110 | 10–110 | 413 |
-| 9 | `app/src/lib/features/idea-capture/capture.svelte.ts` | dòng 180–311 | 180–311 | 493 |
+| 8 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 10–110 | 10–110 | 413 |
+| 9 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 180–311 | 180–311 | 493 |
 | 10 | `app/tests/pending-saves.spec.js` | dòng 195–230 | 195–230 | 137 |
 
 ## Mục tiêu
@@ -66,8 +66,8 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -82,4 +82,20 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10, `ma-ts` 1/1, báo cáo mô phỏng #1370. Đọc thêm phần đổi kho của `App.svelte`, `CaptureField`, `LiveQuickIdea`, `LiveIdeaPanel`, `place.ts`, `book.svelte.ts` (nơi dùng của lớp dời).
+- **Đã xong**
+  - `IdeaCapture` dời sang `lib/workspace/`, giữ chữ, nơi chứa và lượt chưa rõ theo từng kho; ô ở con trỏ và cột Ý tưởng theo cùng luật. `idea-writes.ts` giữ `answered`, `message` và `mayBeWritten`; `idea-text.ts` giữ `ideaText`.
+  - `CaptureDialog` dùng chung cho trang Ý tưởng và vỏ app, chữ ở `capture-desk.svelte.ts`. Phím lấy từ `DEFAULT_BINDINGS`.
+  - Ca 4b sửa ở gốc: lượt từng mất phản hồi giữ `op_id` qua lúc kho bận, ở `IdeaCapture`, `PendingOp`, `IdeaEditor`.
+  - Ca 9: `ModalFocus` vào trường đầu, con trỏ ở cuối chữ có sẵn.
+- **Hộp đổi chỗ đặt focus** (trước vào ×): Ghi ý; đặt tên tag; gắn ý; đổi tên và mục tiêu ở Hành trình viết; bìa; ghi lần đăng, thêm đích đăng; dữ kiện; lượt mệnh đề; thêm, sửa, gỡ quan hệ; tạo cảnh, Timeline mới, cảnh và tuyến ở Timeline; thuật ngữ bản dịch; đối chiếu bản dịch; tạo phiên bản; phục hồi kho; Gắn nhãn, Thêm hoặc bỏ mục, Tách ở Wiki. Hộp tự đặt focus giữ nguyên.
+- **Kiểm** `idea-dialog.spec.js` 18 ca (15 đỏ trên mã cũ; ca 7, ca 8 «có hộp khác» và hộp chỉ có nút là hồi quy), `idea-capture.test.js` 5 ca, thêm bước vào hộp Tách ở `wiki-edit.spec.js` (đỏ trên mã cũ), đổi ca 6 của P-E60 như Nghiệm thu cho phép. Playwright cả bộ: 2.373 xanh, 45 đỏ (3 lỗi thật đã sửa; 42 do máy chạy thiếu Chromium đúng bản hoặc cổng viết cứng). Sửa và lấy main xong, chạy lại mọi ca đỏ cùng nhóm liên quan: 477 xanh; chưa chạy lại cả bộ.
+- **Đang vướng** `check_phieu_doc.py` lỗi 2: `VaultIdeas.svelte` và `idea-editor.svelte.ts` ngắn lại vì mã dời đi, nên P-F20 hàng 11 và P-F45 hàng 5 trỏ ra ngoài tệp. Phiên tự động không được sửa tệp phiếu khác; số dòng thay thế ghi ở bình luận #1384.
+- **Chỗ lệch bản sao** A26 không vẽ hộp này ngoài trang Ý tưởng; dùng lại hộp có sẵn, thêm dòng «Đoạn ghi dở lúc trước».
+- **Còn mở** Ô Người kiểm. #1364 cũng sửa `VaultIdeas.svelte`: bên gộp sau lấy main. Phần hình: [P-F11](../phat-trien/no-hinh/P-F11.md).
+- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Gõ dở ở kho A, sang kho B rồi đóng cửa sổ: chữ không ghi được vào A nên đang **hỏi** trước khi bỏ («lưu không được mới hỏi»). Muốn đóng luôn không hỏi thì bỏ một dòng ở `IdeaCapture`.
+2. `wiki-browse/pending-op.ts` có cùng lỗi ca 4b, ngoài Phạm vi sửa. Giao phiếu nào?
