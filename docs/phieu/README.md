@@ -120,7 +120,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md) | Xuất một Truyện thành một tệp gói .zip, có nút ở Cài đặt | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1, N10), UI/UX | P-A87 |
 | [P-A92](P-A92-tu-sao-luu-ca-thu-vien.md) | Tự sao lưu cả Thư viện, không chỉ từng Truyện | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1) | P-A53, P-B61 |
 | [P-A93](P-A93-chuyen-thu-muc-kho.md) | Chuyển thư mục kho sang chỗ khác: lõi, và «Chuyển kho…» ở Cài đặt | A | Đợt 5 (phát hành) | L | Cơ chế | Cơ chế (N1), UI/UX | P-E90 |
-| [P-A94](P-A94-markdown-trong-noi-sao-luu.md) | Nơi sao lưu tự nói được: tệp «Đọc trước» và bản Markdown của mỗi Truyện | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1) | P-E75 |
+| [P-A94](P-A94-markdown-trong-noi-sao-luu.md) | Nơi sao lưu tự nói được: tệp «Đọc trước» và bản Markdown của mỗi Truyện | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1) | P-E75, P-G29 |
 | [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md) | Xóa Quyển trên kho thật; xóa, lưu trữ Quyển có hai lựa chọn: nâng mức công cụ, cho hồ sơ và ý tưởng đi theo | A | Đợt 5 (10) | L | Cơ chế | Cơ chế (N2, N6), UI/UX | P-M87, P-E33 |
 | [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) | Chương mới đứng đúng cuối Quyển, và Quyển đổi chỗ được trong danh sách | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N2) | — |
 | [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) | Bản thảo trong Truyện dời được, đưa nhiều bản một lượt, giữ thứ tự tác giả xếp (lõi) | A | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N2) | P-A52, P-A66 |
@@ -445,6 +445,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G25](P-G25-ban-dich-thuoc-chuong.md) | Bản dịch của một Chương thuộc về Chương đó, và đọc được Chương nào đã dịch, cần rà (lõi) | D | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N2, N7), Hợp đồng | P-B50 |
 | [P-G26](P-G26-chi-muc-loi-de-lai-dau.md) | Chỉ mục tìm lỗi thì để lại dấu, tự thử lại, không chặn mở kho | B | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N5, N6), Hợp đồng | — |
 | [P-G27](P-G27-nguon-tim-theo-cong-cu.md) | Tắt một công cụ thì Tìm kiếm không trả nội dung của công cụ đó (lõi) | B | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N5) | P-B87 |
+| [P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) | Nhập gói: nhận được Chương đã viết thêm rồi đổi tên hay đổi chỗ ở máy khác (lõi) | A | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N1) | P-A64 |
+| [P-G29](P-G29-tep-xuat-mang-so-chuong.md) | Xuất Markdown: tên tệp mang đúng số Chương, Chương chưa tên vẫn nhận ra được (lõi) | A | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N1) | — |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N0), Schema | P-M85, P-M98 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở một đoạn văn trong Chương | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3) | P-M85 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |
