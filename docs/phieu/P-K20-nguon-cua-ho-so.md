@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, sao lưu.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-36. Bảng `wiki_citations` có từ đầu, chưa ca dùng nào ghi, codec chưa mang. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-91. TL sửa 30/12 theo mô phỏng [#1340](https://github.com/nguyenvanhoang0/Lilikan/pull/1340): chờ codec và điểm nối neo của Wiki; bản ghi theo Chương sang P-K21. Ca 6b, 6c do TL chọn, chủ dự án đổi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-36. Bảng `wiki_citations` có từ đầu, chưa ca dùng nào ghi, codec chưa mang. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-91. TL sửa 30/12 theo mô phỏng [#1340](https://github.com/nguyenvanhoang0/Lilikan/pull/1340): chờ codec và điểm nối neo của Wiki; bản ghi theo Chương sang P-K02. Ca 6b, 6c do TL chọn, chủ dự án đổi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347).
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Mô phỏng** #1347 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1238) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** [P-K21](P-K21-nguon-cua-ban-ghi-theo-chuong.md), [P-F53](P-F53-gan-nguon-cho-ho-so.md)
+- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1238) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** [P-K02](P-K02-du-kien-theo-doan-van.md), [P-F53](P-F53-gan-nguon-cho-ho-so.md)
 
 ## Mục lục đọc
 
@@ -73,7 +73,7 @@ Hồ sơ ghi «mất ngón út bàn tay trái». Đầu hồ sơ có «Nguồn: 
 - Trong gói, nguồn là bản ghi riêng, **không khai cha**; codec tự nạp theo hồ sơ (`takes_incoming`) và dùng `skip_record` để báo số không nạp. Để trong bản ghi hồ sơ thì hồ sơ Dùng chung bị coi là khác bản ở máy sau mỗi lần Sao chép Truyện.
 - Lệnh đọc trả sẵn Doc, đoạn và vị trí **lúc đọc**. Mở Chương kèm đoạn dùng cách của [P-F26](P-F26-timeline-canh-nam-dung-chuong.md); phiếu đó chưa gộp thì bấm mở Chương, ghi ở Bàn giao. Không tự viết lối nhảy thứ hai.
 - Neo của Wiki lúc lưu Chương do [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đăng ký; trước đó ca 4 không kiểm được bằng đường thật.
-- Kiểu đích để dạng liệt kê (hồ sơ, trường) cho [P-K21](P-K21-nguon-cua-ban-ghi-theo-chuong.md) thêm bản ghi theo Chương.
+- Kiểu đích để dạng liệt kê (hồ sơ, trường) cho [P-K02](P-K02-du-kien-theo-doan-van.md) thêm bản ghi theo Chương.
 - **Neo mất rồi trở lại** (ca 4): lưu nay bỏ qua neo đã mất ở `n3_editor/anchor/scan.rs`. [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) thêm phép thử lại theo vai neo; phiếu này đăng ký vai của mình, không viết phép thứ hai. P-G03 chưa gộp thì để ca này làm cuối, sau khi lấy `main`.
 - Nối «tạo hồ sơ từ chữ đang bôi» do [P-E47](P-E47-ten-wiki-trong-vung-viet.md) gọi.
 

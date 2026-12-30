@@ -1,15 +1,15 @@
-# P-E97 · Ngồi mãi ở trang viết cũng được sao lưu: ngừng gõ 10 phút
+# P-E97 · Tự sao lưu: ngừng gõ 10 phút thì chụp, không có chữ mới thì không chụp lại
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu tự động.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:55, câu 1 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Thêm một lúc chạy vào Bất biến 2 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md). TL sửa 30/12 theo mô phỏng [#1332](https://github.com/nguyenvanhoang0/Lilikan/pull/1332). TL chốt 30/12 theo mô phỏng vòng 2 [#1343](https://github.com/nguyenvanhoang0/Lilikan/pull/1343).
+- **Bản sửa của** Không có. Gộp P-G17 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 1 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Thêm một lúc chạy vào Bất biến 2 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md). TL sửa 30/12 theo mô phỏng [#1332](https://github.com/nguyenvanhoang0/Lilikan/pull/1332). TL chốt 30/12 theo mô phỏng vòng 2 [#1343](https://github.com/nguyenvanhoang0/Lilikan/pull/1343).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1343 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7) · **Mô phỏng** #1343, #1372 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G15](P-G15-ngung-go-chi-giu-ban-moi-nhat-trong-ngay.md) ([P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E97`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**11 mục · khoảng 4.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E97`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,6 +20,10 @@
 | 5 | `src-tauri/src/state.rs` | dòng 249–309 | 249–309 | 215 |
 | 6 | `src-tauri/src/editor.rs` | dòng 213–262 | 213–262 | 223 |
 | 7 | `src-tauri/src/journal/worker.rs` | dòng 285–345 | 285–345 | 270 |
+| 8 | `src-tauri/src/backup/automatic.rs` | dòng 96–120 | 96–120 | 122 |
+| 9 | `src-tauri/src/backup/automatic.rs` | dòng 347–375 | 347–375 | 91 |
+| 10 | `src-tauri/src/tests/package_jobs/automatic/library.rs` | dòng 310–336 | 310–336 | 85 |
+| 11 | `src-tauri/src/tests/wiki_volumes.rs` | dòng 10–40 | 10–40 | 89 |
 
 ## Mục tiêu
 
@@ -49,7 +53,7 @@ Tác giả để app mở ở Chương 12 ba ngày liền, mỗi tối viết m�
 
 ## Phạm vi sửa
 
-`src-tauri/src/backup/automatic.rs`, `src-tauri/src/state.rs`, `editor.rs` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (một tham số, phiếu cho phép); 17 §7.3 (một câu); tệp sinh.
+`src-tauri/src/backup/automatic.rs`, `src-tauri/src/state.rs`, `editor.rs` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` (một tham số, phiếu cho phép); 17 §7.3 (một câu); tệp sinh. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -61,7 +65,7 @@ Tác giả để app mở ở Chương 12 ba ngày liền, mỗi tối viết m�
 - `ed_doc_save` lỗi thì dựng cờ ở `AutomaticBackup`, lưu được thì hạ. Chỉ bắt đầu khi có Truyện vừa viết; nhịp Toàn Thư viện theo P-A92.
 - Giờ «Lần sao lưu» ở thanh trạng thái đổi ngay hay không là việc của [P-E94](P-E94-bao-loi-sao-luu-dung-truyen.md).
 - Sửa Timeline, hồ sơ, ý tưởng rồi ngừng ở màn đó: **ngoài phiếu**, vì tín hiệu ghi của P-B54 không nói Truyện nào vừa đổi. Lượt tạo bù khi mở app lần sau vẫn sao lưu phần này.
-- Cùng sửa `automatic.rs` với P-E75, P-E94, P-G17: bên gộp sau lấy `main`.
+- Cùng sửa `automatic.rs` với P-E75, P-E94: bên gộp sau lấy `main`.
 
 - **Hai mục Nên sửa của P-E94** ([#1322](https://github.com/nguyenvanhoang0/Lilikan/pull/1322)), làm kèm vì cùng tệp: ca `moving_a_failed_draft_drops_its_failure` thêm phép kiểm lỗi đã hết **ngay sau** khi ổ có lại, trước lượt lưu kế (nay ca xanh cả khi bỏ mã); thẻ Thư viện ở Cài đặt không để lỗi cũ của một bản thảo che lỗi mới của chính Thư viện (`first_failure` ở `automatic.rs`, `SettingsPage.svelte`; phiếu cho phép).
 
@@ -70,10 +74,46 @@ Tác giả để app mở ở Chương 12 ba ngày liền, mỗi tối viết m�
 - Trong miền: MHT-04, MHT-05, MHT-06, MHT-07.
 - **Ngoài miền:** chọn số phút ở Cài đặt; sao lưu khi app đã đóng.
 
+## Phần 2 · Sao lưu không chụp lại khi không có chữ mới (lõi) (từ P-G17 cũ)
+
+### Mục tiêu
+
+Thư viện có gói sao lưu 25 giờ tuổi, tác giả mở app rồi đi qua ba Chương mà không gõ gì: app chụp kho để so đúng một lần rồi thôi. Nay mỗi lần rời một Chương là một lần chụp lại, bốn lần cho không có chữ mới nào; kho lớn thì máy chậm hẳn mỗi lần.
+
+### Bất biến
+
+1. Toàn Thư viện quá hạn mà không có revision mới: chụp để so nhiều nhất một lần.
+2. Có chữ mới thì không bao giờ bỏ qua lượt sao lưu.
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Gói quá hạn 25 giờ; mở Chương, gõ rồi xóa đúng chỗ đó trước khi tự lưu, rời trang; làm ba lần | chụp đúng một lần; nay bốn lần |
+| 2 | Như ca 1 nhưng lần ba có chữ mới | lần ba chụp và có gói mới |
+| 3 | Doc lưu xen giữa lúc đang chụp | lượt sau vẫn chụp, như nay |
+| 4 | Tạo, đổi, xóa phiên bản (`version.rs`) | vẫn xóa dấu đã so như nay: ba nơi này luôn có thay đổi thật |
+
+### Phạm vi sửa
+
+`src-tauri/src/backup/automatic.rs`, `src-tauri/src/backup/automatic/library.rs`, chỗ gọi `note_saved` ở `src-tauri/src/editor.rs`, `src-tauri/src/tests/` (`package_jobs`, `wiki_volumes.rs`). Không lệnh mới, không bảng mới.
+
+### Hợp đồng
+
+- Chỉ xóa `compared_at` khi lượt lưu ra revision mới. [P-F44](P-F44-khep-phien-luon-co-moc.md) có thể cho lượt khép phiên tạo mốc mà không có chữ mới: mốc đó cũng không xóa dấu, nên xét theo nội dung, không theo loại lượt `session_end`.
+- Ở ca `an_overdue_library_without_changes_is_compared_at_most_once`, đưa `ed_doc_open` vào vòng lặp để ca đỏ được khi bỏ `compared_at` (mô phỏng: nay bỏ phép kiểm mà ca vẫn xanh). Ca này cũng từng hết hạn chờ trên Windows ở đợt gộp 30/12: đừng tăng số lượt chờ.
+- `Shelf` ở `wiki_volumes.rs` khai `app` trước `root`, để kho đóng trước khi xóa thư mục.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-04, MHT-05, MHT-06.
+- **Ngoài miền:** nhịp và số bản giữ lại của sao lưu.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
+- [ ] Phần 2
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -81,6 +121,8 @@ Tác giả để app mở ở Chương 12 ba ngày liền, mỗi tối viết m�
 - [ ] Mọi ca của Bảng ca, dùng đồng hồ giả; ca 1, 5 đỏ trước khi sửa.
 - [ ] Hai mươi ca của P-B61 đạt, không sửa kỳ vọng.
 - [ ] **Người kiểm:** ca 1 và 7 trên Windows.
+- [ ] Phần 2: Mọi ca của Bảng ca; ca 1 đỏ trước khi sửa.
+- [ ] Phần 2: Chạy trọn bộ thử Tauri không còn dòng `Search index update failed: io.unreadable` lạc ở `wiki_volumes`.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

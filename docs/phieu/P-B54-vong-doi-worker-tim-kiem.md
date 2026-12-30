@@ -103,4 +103,4 @@ Nối lệnh Tìm kiếm (P-B29); nút thử lại trên giao diện; sửa lõi
 - **Tiêu hao** 10 phiên. Không có số đo hạn mức 5 giờ trước → sau hoặc đỉnh ngữ cảnh.
 - **Câu hỏi cho TL** Không có.
 
-**Đóng phiếu (TL, 30/12):** PR #484 đã gộp vào `main` qua PR ghép #1325. TL trả lời: các câu đã trả trên PR ngày 29/12. Ba mục Nên sửa của lượt duyệt (chẩn đoán qua N6, mở kho khi worker không chạy được, `Shelf` ở bộ thử) giao [P-G17](P-G17-don-worker-tim-va-sao-luu.md).
+**Đóng phiếu (TL, 30/12):** PR #484 đã gộp vào `main` qua PR ghép #1325. TL trả lời: các câu đã trả trên PR ngày 29/12. Ba mục Nên sửa của lượt duyệt (chẩn đoán qua N6, mở kho khi worker không chạy được, `Shelf` ở bộ thử) giao [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md).

@@ -81,4 +81,4 @@ Tác giả mở Trợ giúp, «Giấy phép phần mềm», thấy Tauri, Svelte
   2. Mục WebView2 mới có giấy phép của SDK. Bộ cài còn mang trình cài WebView2 Runtime theo điều khoản riêng của Microsoft. Có cần thêm không?
   3. Bộ cài dùng phần bổ trợ `nsis_tauri_utils` của Tauri, không nằm trong tệp khóa. Đề xuất thêm một mục ghi tay.
 
-**Đóng phiếu (TL, 30/12):** PR #1366 đã gộp vào `main` qua PR ghép #1415. Cả ba câu: bỏ văn bản GPL của `zstd` (app dùng theo BSD), thêm mục WebView2 Runtime và `nsis_tauri_utils`; hai mục Nên sửa cũng vào [P-C41](P-C41-giay-phep-du-muc-va-kin-lo.md).
+**Đóng phiếu (TL, 30/12):** PR #1366 đã gộp vào `main` qua PR ghép #1415. Cả ba câu: bỏ văn bản GPL của `zstd` (app dùng theo BSD), thêm mục WebView2 Runtime và `nsis_tauri_utils`; hai mục Nên sửa cũng vào [P-F70](P-F70-tim-ra-chuc-nang-va-tro-giup.md).

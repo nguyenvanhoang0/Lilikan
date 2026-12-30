@@ -67,7 +67,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 8. Lưu một phiên bản có tên cho cả Truyện, ví dụ «Nháp 1». TL đề xuất có, sau bản đầu.
 9. Ý tưởng mức Nâng cao (IDEA-09): «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên, gợi ý tên trong ý: sau bản đầu (HD-139).
 10. Mức Cơ bản có đặt mục tiêu viết theo tuần và theo phút không (P-F51, trái chốt 24/12 ở A1.2 #118). TL đề xuất có.
-11. Bản đầu có lệnh xóa toàn bộ nhật ký viết không (P-F50). TL đề xuất có, hỏi lại trước khi xóa.
+11. Bản đầu có lệnh xóa toàn bộ nhật ký viết không (P-F51). TL đề xuất có, hỏi lại trước khi xóa.
 12. Đưa «Duyệt nhanh, vòng đời» của ý về mức Cơ bản không, vì Truyện mới nào cũng bật sẵn (P-F55). TL đề xuất có.
 13. Ghi lần đăng có lựa chọn «Chưa rõ bản» cho Chương đăng từ trước không, đổi chốt 22/12 (P-F57). TL đề xuất có.
 14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). TL đề xuất có; lịch đăng, gỡ và đăng lại vẫn để sau.
