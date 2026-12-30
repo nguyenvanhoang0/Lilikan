@@ -80,7 +80,7 @@ test("finds a merged name, opens the kept profile and comes back to the same lis
   // Nhóm trống nằm trong dòng thêm; Ai biết gì tắt và Quan hệ không có lệnh sửa ở màn này.
   await expect(page.getByRole("region")).toHaveCount(3);
   await expect(add(page).getByRole("button")).toHaveText([
-    "+ Tình trạng tại mốc",
+    "+ Tình trạng",
     "+ Chỉ số và năng lực",
     "+ Hành trình và dấu vết",
   ]);
@@ -176,7 +176,7 @@ test("a place shows its geography inside the status group", async ({
 }) => {
   await openProfile(page, WHARF);
   await expect(
-    group(page, "Tình trạng tại mốc").getByRole("heading", {
+    group(page, "Tình trạng").getByRole("heading", {
       name: "Vị trí và địa lý",
     }),
   ).toBeVisible();

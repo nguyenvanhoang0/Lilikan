@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Bảng lệnh, Wiki.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-30. Phần đọc hồ sơ ở khung phụ tách từ [P-E49](P-E49-cong-cu-o-khung-phu.md). **Làm sớm:** nay app báo «Không có kết quả khớp» với hồ sơ có thật. Thêm ca 11 theo câu 1 của báo cáo đó, chủ dự án đồng ý 29/12 23:05. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-83: giá trị tại Chương ở P-F36. TL sửa 30/12 theo mô phỏng [#1351](https://github.com/nguyenvanhoang0/Lilikan/pull/1351).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1351 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1351 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp); **Mở khóa** [P-F36](P-F36-ho-so-hien-gia-tri-tai-chuong-dang-viet.md)
 
 ## Mục lục đọc
@@ -64,14 +64,14 @@ Viết tới Chương 40, quên mắt Ông Sáu màu gì. Ctrl+P, gõ «@ông s�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa; đi hết bằng bàn phím.
-- [ ] Được đổi ca «@ không ra gì» ở `studio-palette.spec.js` (giữ phần «#») và ba chỗ chờ «Tình trạng tại mốc» ở `wiki-browse.spec.js`, `wiki-live.spec.js`.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa; đi hết bằng bàn phím.
+- [x] Được đổi ca «@ không ra gì» ở `studio-palette.spec.js` (giữ phần «#») và ba chỗ chờ «Tình trạng tại mốc» ở `wiki-browse.spec.js`, `wiki-live.spec.js`.
 - [ ] **Người kiểm:** Telex ở ô tìm trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -81,4 +81,15 @@ Viết tới Chương 40, quên mắt Ông Sáu màu gì. Ctrl+P, gõ «@ông s�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Người làm: Hope23232 · Claude Code. Đã đọc 9/9.
+
+- **Kết quả** «@» ở Bảng lệnh và Mở nhanh tìm hồ sơ theo tên và tên khác; Enter mở trang, Ctrl+Enter mở khung bên chỉ đọc, focus và con trỏ ở lại bài. Tên đúng chữ đã gõ đứng đầu, để Enter không mở nhầm «Con gái Ông Sáu».
+- **Cách làm** `command-palette/profiles.ts` đọc hồ sơ riêng, nhớ danh sách của lần mở trước. `Frame.screen` (mã màn, tham số dạng chữ) là loại khung mới, `docId` rỗng; tìm khung bằng cả `screen`. Khung dựng lại `WikiProfileView` với prop `beside`, không có trang thứ hai.
+- **Ca đỏ** `tests/studio-profiles.spec.js`: 18 ca đỏ trên mã cũ, ca 5 và 10 đỏ ở phần hồ sơ. Ca 1, 6–11 thử thêm bằng cách phá đúng chỗ trong mã mới: đều đỏ đúng dòng của nó.
+- **Số đo** 5.000 hồ sơ trên cầu mẫu: từ phím gõ tới lúc vẽ xong gợi ý dưới 200 ms (ca 10 đo). Lõi trên Linux, bản tối ưu không LTO, đọc hết 10 trang cỡ 500: 216 ms khi có tóm tắt, 917 ms khi mọi hồ sơ trống tóm tắt. Nên **lần mở đầu tiên** ở kho cỡ đó, hồ sơ ra sau hơn 200 ms, trong lúc ấy có dòng «Đang đọc hồ sơ Wiki…»; từ lần sau có ngay danh sách đã nhớ. Chưa đo trên Windows.
+- **Đọc ngoài mục lục** `CommandPalette.svelte`, `WikiProfile.svelte`, `StudioTabs.svelte`, phần dựng khung của `StudioPage.svelte`: phải sửa; `wiki_reader.rs` 489–578: phạm vi của `wiki_profile_list`.
+- **Chỗ lệch bản sao** A1.2 #40: nhóm ghi «Tình trạng» khi chưa bật Dữ kiện theo mốc (ca 11). A24: dòng chân bỏ «# thẻ»; hàng hồ sơ thêm Truyện hoặc Dùng chung (ca 4). A23 không vẽ hồ sơ ở khung bên: dựng theo trang hồ sơ, bớt lề. Bản sao canvas `1798520565-0dc5`; phần hình ở [nợ hình](../phat-trien/no-hinh/P-F15.md).
+- **Chạm PR đang mở** #1398 (`WikiProfile`, `WikiProfileView`, khóa `wiki_browse.profile.compose` trùng tên trùng chữ), #1410, #1413 (`StudioPage`, `tabs.ts`, `StudioTabs`): bên gộp sau lấy main.
+- **Còn mở** Người kiểm: Telex ở ô tìm trên Windows.
+- **Câu hỏi cho TL** 1) Ca 10 có tính lần mở đầu tiên của kho 5.000 hồ sơ không? Nếu có thì cần lõi trả danh sách gọn chỉ có tên (phiếu lõi), vì phiếu này không sửa Rust. 2) «Soạn» ở khung bên mở trang hồ sơ như phiếu ghi. Khi #1398 gộp, có nên mở thẳng trang soạn không?
+- **Tiêu hao** một phiên.

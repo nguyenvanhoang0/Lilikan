@@ -1835,8 +1835,8 @@
       onframegap={(frameGap: FrameGap) =>
         preferences.change({ ...appearance, frameGap })}
       onmain={followMain}
-      onopenview={(id: string) =>
-        navigate({ page: "feature", id, params: new URLSearchParams() })}
+      onopenview={(id: string, params = new URLSearchParams()) =>
+        navigate({ page: "feature", id, params })}
       {commands}
       pickExportFolder={pickExportFolder ?? pickVaultFolder}
       target={route.target}

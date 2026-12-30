@@ -8,7 +8,10 @@
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import { destroyWindow } from "../lib/bridge/runtime";
-  import type { PaletteMode } from "../lib/features/command-palette/palette";
+  import type {
+    PaletteMode,
+    ProfileItem,
+  } from "../lib/features/command-palette/palette";
   import StudioPalette from "../lib/features/command-palette/StudioPalette.svelte";
   import type { StudioActions } from "../lib/features/command-palette/studio-commands";
   import type { DraftRef } from "../lib/features/library/draft-moves";
@@ -45,6 +48,7 @@
     openView as openTabView,
     placeDoc,
     returnToDoc,
+    setFrameScreen,
     activateTab,
     findFrame,
     takeEdit,
@@ -67,6 +71,7 @@
     versionOf,
     workingVersionId,
   } from "../lib/features/versions/version-book";
+  import WikiProfileView from "../lib/features/wiki-browse/WikiProfileView.svelte";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
   import { realFeatureViews, type FeatureView } from "../lib/shell/registry";
@@ -125,7 +130,7 @@
     frameGap: FrameGap;
     onframegap: (frameGap: FrameGap) => void;
     // Rời Soạn thảo sang một màn, như bấm liên kết của màn đó.
-    onopenview: (viewId: string) => void;
+    onopenview: (viewId: string, params?: URLSearchParams) => void;
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
@@ -267,6 +272,18 @@
     };
   }
 
+  // Hồ sơ Wiki ở khung bên (phiếu P-F15); cũng là mã trang hồ sơ của màn Wiki.
+  const PROFILE_VIEW = "wiki-profile";
+  const profileFrame = (id: string, title: string): NewFrame => ({
+    docId: "",
+    screen: { id: PROFILE_VIEW, params: { id } },
+    title,
+    label: title,
+    role: "doc",
+  });
+  const openProfilePage = (id: string) =>
+    onopenview(PROFILE_VIEW, new URLSearchParams({ id }));
+
   // Mở nhanh đã đưa khung rời kết quả này: mở lại Doc của nó là mở bản đang viết, như khi rời qua địa chỉ.
   let leftSearch = $state.raw<SearchOpenTarget | null>(null);
   const search = $derived(searchOpening === leftSearch ? null : searchOpening);
@@ -307,8 +324,11 @@
         : null,
   );
   const allFrames = $derived(current.tabs.flatMap((tab) => tab.frames));
-  // Khung của Doc; khung mốc chỉ hiện nội dung cũ nên không tham gia việc nào dưới đây (P-E25).
-  const frames = $derived(allFrames.filter(({ snapshot }) => !snapshot));
+  // Khung của Doc; khung mốc chỉ hiện nội dung cũ (P-E25), khung màn không có Doc (P-F15), nên không tham gia việc nào
+  // dưới đây.
+  const frames = $derived(
+    allFrames.filter(({ snapshot, screen }) => !snapshot && !screen),
+  );
 
   // ---------- dải báo của Viết tiếp và thanh trạng thái ----------
 
@@ -1726,7 +1746,8 @@
           />
         {/snippet}
         {#snippet foot(frame: Frame)}
-          {@const paper = frame.snapshot ? null : paperOf(frame)}
+          {@const paper =
+            frame.snapshot || frame.screen ? null : paperOf(frame)}
           {#if paper}
             <footer class="foot">
               <span>{paper.foot}</span>
@@ -1738,7 +1759,30 @@
           {@const doc = targetOf(frame)}
           {@const key = docKey(doc)}
           {@const isMain = frame.role === "main"}
-          {#if frame.snapshot}
+          {#if frame.screen}
+            {@const { params } = frame.screen}
+            <WikiProfileView
+              params={new URLSearchParams(params)}
+              onback={() => setSpace(closeFrame(current, frame.id))}
+              beside={{
+                story: places.get(mainKey)?.story_id ?? null,
+                onopenprofile: (id: string, title: string) =>
+                  onspace(
+                    setFrameScreen(
+                      current,
+                      frame.id,
+                      { id: PROFILE_VIEW, params: { id } },
+                      title,
+                    ),
+                  ),
+                oncompose: () => openProfilePage(params.id),
+                onnamed: (title: string) =>
+                  onspace(
+                    nameFrame(current, frame.id, { title, label: title }),
+                  ),
+              }}
+            />
+          {:else if frame.snapshot}
             <RevisionFrame
               {commands}
               target={doc}
@@ -1840,6 +1884,9 @@
       beside={paletteBeside}
       onopendoc={openFromPalette}
       onopenbeside={(doc: DocTarget) => studioTabs?.requestFrame(docFrame(doc))}
+      onopenprofile={({ id }: ProfileItem) => openProfilePage(id)}
+      onprofilebeside={({ id, title }: ProfileItem) =>
+        studioTabs?.requestFrame(profileFrame(id, title))}
       onclose={() => (paletteMode = null)}
     />
   {/if}

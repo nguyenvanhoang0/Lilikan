@@ -378,18 +378,30 @@
   });
 
   function showDoc(next: Workspace, doc: NewFrame): void {
-    const opened = findDoc(next, doc.docId, doc.snapshot)?.frame.id;
+    const { docId, snapshot, screen } = doc;
+    const opened = findDoc(next, docId, snapshot, screen)?.frame.id;
     if (!opened) return;
-    settle(revealFrame(next, opened, areaSize()), () => focusFrame(opened));
+    settle(revealFrame(next, opened, areaSize()), () => {
+      // Màn mở ra để đọc cạnh bài: đang đứng trong một khung còn thấy thì viết tiếp được ngay (P-F15).
+      if (!screen || !holdsFocus()) focusFrame(opened);
+    });
   }
 
-  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99): Doc trong `documents`, hoặc khung mốc. Không đủ chỗ thì hỏi.
+  function holdsFocus(): boolean {
+    const cell =
+      root?.ownerDocument.activeElement?.closest<HTMLElement>("[data-frame]");
+    return cell != null && cell.closest("[inert]") === null;
+  }
+
+  // Cửa vào chung của mọi lối mở khung phụ (phiếu P-B99): Doc trong `documents`, khung mốc hoặc khung chứa màn. Không đủ
+  // chỗ thì hỏi.
   // Hủy hộp hỏi thì tiêu điểm về phần tử đã gọi; `address` không có phần tử gọi nên về khung đang sửa.
   export function requestFrame(
     doc: NewFrame,
     from: "control" | "address" = "control",
   ): void {
-    const plan = planFrame(space, doc.docId, areaSize(), doc.snapshot);
+    const { docId, snapshot, screen } = doc;
+    const plan = planFrame(space, docId, areaSize(), snapshot, screen);
     // Hai cột so sánh không chen vào khung hẹp: hết chỗ thì sang tab mới, không hỏi (P-E25).
     if (plan.kind === "ask" && doc.snapshot?.compareWith) {
       showDoc(openFrameInNewTab(space, doc), doc);
