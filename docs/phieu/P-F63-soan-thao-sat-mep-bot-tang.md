@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, dải khung cửa sổ.
 - **Bản sửa của** Không có. Chủ dự án góp ý 30/12 11:18 trên app Windows, chốt hướng ba tầng 11:21. TL đã đo: vùng trang có lề 32 px ở trên và hai bên, và có thêm một hàng đầu trang mà A0 không vẽ khi có dải tab. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo mô phỏng [#1483](https://github.com/nguyenvanhoang0/Lilikan/pull/1483). TL chốt 30/12 theo mô phỏng vòng 2 [#1492](https://github.com/nguyenvanhoang0/Lilikan/pull/1492).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1492 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1492 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -70,14 +70,14 @@ Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Qu
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa. Có một ca đo khoảng từ mép trên cửa sổ tới trang giấy trước và sau ở 1.440 px: giảm từ 70 px trở lên.
-- [ ] Bộ thử của Soạn thảo đạt, chỉ đổi chỗ tìm nút về, ⋯ và tên trang; kể ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa. Có một ca đo khoảng từ mép trên cửa sổ tới trang giấy trước và sau ở 1.440 px: giảm từ 70 px trở lên.
+- [x] Bộ thử của Soạn thảo đạt, chỉ đổi chỗ tìm nút về, ⋯ và tên trang; kể ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** xem trên Windows ở 125 %, kéo cửa sổ bằng dải khung.
 
@@ -87,4 +87,14 @@ Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Qu
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12, thêm mô phỏng #1483, #1492; ngoài mục lục: `StudioTabs.svelte`, `layout.ts`, `EditableTitle.svelte` (nơi nối).
+- **Kết quả:** thanh định dạng ở 1.440 px từ 158 px lên 80 px. Dải khung và tên cửa sổ theo khung vừa viết của tab đang mở. ⋯ và Bảng lệnh (Sao chép, Xuất) làm trên đúng tài liệu đó; tiêu đề cấp 1 ẩn vẫn là tên bản chính như cũ.
+- **Bộ thử:** `app/tests/studio-flush.spec.js` 15 ca. 14 ca đầu chạy trên mã cũ (chỉ đổi chỗ tìm): 12 đỏ đúng lỗi; «mười hai tab» và «chỗ cuộn trong Chương dài» là hồi quy. Ca bản cũ chưa chạy trên mã cũ.
+- **Bộ thử cũ đã đổi:** chỗ tìm nút về, ⋯, ô tên. Ngoài chỗ tìm: tiêu đề nhóm của ⋯; Shift+Tab từ vùng viết qua tên và bút rồi mới tới thanh định dạng; số đo của kiểu Có khe giảm 32 px vì bỏ lề ngoài (`layout.test.js`, `tabs.test.js`, `studio-tabs.spec.js`), nên Hai cột vừa từ 896 px, Ba cột từ 1.232 px.
+- **Chỗ lệch bản sao:** A19 §2 ghi cắt ở giữa, mã cắt phần đầu trước rồi cuối tên (ca 4). Khung So sánh nay chỉ đứng cạnh bài khi đủ chỗ cho Ba cột, thiếu thì sang tab riêng: bỏ lề làm nó lọt vào khung 336 px ở 1.440 px.
+- **Chưa kiểm:** Windows, tỉ lệ 125 và 150 %, sáu chủ đề, Telex và VNI thật; hình theo canvas ([nợ hình](../phat-trien/no-hinh/P-F63.md)). Bộ Playwright chỉ chạy các tệp chạm Soạn thảo và vỏ, cả bộ để CI.
+- **Câu hỏi cho TL:**
+  1. Ngưỡng So sánh theo Ba cột có đúng ý không? Cửa sổ rộng vừa trước đây mở cạnh, nay mở tab riêng.
+  2. «Xuất» ở khung bản cũ xuất Chương hiện tại, vì lệnh xuất không nhận mốc. Giữ hay ẩn?
+  3. Quyển chưa đặt tên hiện «Chưa đặt tên» trên dải khung, như dòng nhỏ đầu giấy. Có cần số Quyển không?
+- **Tiêu hao:** 1 phiên; vượt mốc ngữ cảnh 150k, làm nốt vì mã chính đã xong, chỉ còn đối chiếu bộ thử.

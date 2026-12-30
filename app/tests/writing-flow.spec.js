@@ -278,7 +278,7 @@ test("P-C10 does not mark Library readiness when startup resumed writing", async
 
   await page.goto("/");
   await expect(editor(page)).toHaveText("Viết tiếp");
-  await page.getByRole("link", { name: "← Thư viện" }).click();
+  await page.getByRole("link", { name: "Về Thư viện" }).click();
   await expect(
     page.getByRole("link", { name: /^Truyện chưa đặt tên/ }),
   ).toBeVisible();

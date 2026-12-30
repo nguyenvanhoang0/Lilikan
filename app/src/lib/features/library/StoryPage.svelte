@@ -80,6 +80,8 @@
     // Tăng khi Truyện vừa đổi từ trang khác, và cách báo ngược lại khi trang này đã gỡ.
     version?: number;
     onchanged?: () => void;
+    // Báo đường dẫn của trang cho dải khung cửa sổ; `null` khi chưa đọc xong hoặc rời trang (phiếu P-F63).
+    onplace?: (place: string[] | null) => void;
     // Luồng Lưu trữ do vỏ ghép (phiếu P-E33).
     onarchive: (request: ArchiveRequest) => void;
   }
@@ -104,6 +106,7 @@
     chapterList,
     version = 0,
     onchanged = () => undefined,
+    onplace = () => undefined,
     onarchive,
   }: Props = $props();
 
@@ -116,6 +119,14 @@
   });
   const loaded = $derived(reader.loaded);
   const error = $derived(reader.error);
+  $effect(() => {
+    onplace(
+      loaded?.story.story.story_id === storyId
+        ? [loaded.story.story.title || t("library.story.untitled")]
+        : null,
+    );
+  });
+  $effect(() => () => onplace(null));
   const groups = $derived(chaptersByVolume(loaded?.chapters ?? []));
   const chaptersById = $derived(
     new Map(loaded?.chapters.map((item) => [item.chapter_id, item])),

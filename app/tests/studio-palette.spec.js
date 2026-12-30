@@ -1,6 +1,7 @@
 // Bảng lệnh và Mở nhanh trong Soạn thảo thật (phiếu P-B96), trên bộ lệnh mẫu.
 import { expect, test } from "@playwright/test";
 import { sampleIpc } from "./support/sample-ipc.js";
+import { paperName } from "./support/paper-name.js";
 
 const SAMPLE_KEY = "lilikan.sample";
 
@@ -327,7 +328,7 @@ test("three thousand chapters: fast typing keeps every letter", async ({
 test("a chapter renamed a moment ago shows its new name", async ({ page }) => {
   await openStory(page, 2, 2);
   await ipcOf(page).hold("libChapterUpdate");
-  await title(page).getByRole("button").click();
+  await paperName(page).click();
   await page.keyboard.type("Bến mới");
   // Chưa bấm Enter: mở khung làm ô tên mất focus nên tên được lưu. Lượt lưu còn chạy thì danh sách phải chờ nó.
   await page.keyboard.press("Control+p");
@@ -713,7 +714,7 @@ test("P-E84 case 7: beside a Library draft the cell offers the Library's other d
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type("Nước lên.");
   await expect(saved(page)).toContainText("Đã lưu trên máy");
-  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("link", { name: /^(← |Về )/ }).click();
   await button(page, "+ Tạo nháp").click();
   await expect(writing(page)).toBeFocused();
   await page.keyboard.type("Nước ròng.");
