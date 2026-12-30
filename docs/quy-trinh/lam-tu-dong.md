@@ -182,7 +182,7 @@ Bạn mô phỏng phiếu của repo nguyenvanhoang0/Lilikan, phần <le hoặc 
 Chủ dự án giao 28/12 23:39. TL chạy trong hội thoại của mình, mỗi giờ một lượt, theo thứ tự:
 
 1. **Xem toàn repo:** `main` có đỏ không, PR mở, PR kẹt, phiên chết giữa chừng. `main` đỏ ngoài các ca chập chờn đã biết thì xử lý trước, chưa gộp mã.
-2. **Gộp theo ngưỡng.** `hang_viec.py gop` in PR nào gộp được. Đủ một trong hai ngưỡng thì gộp **mọi** PR đang gộp được thành một đợt ([duyet-pr.md](duyet-pr.md), Gộp nhanh PR đã Đạt), CI chạy một lần:
+2. **Gộp theo ngưỡng.** `hang_viec.py gop` in PR nào gộp được. Đủ một trong hai ngưỡng thì gộp **mọi** PR đang gộp được thành một đợt ([duyet-pr.md](duyet-pr.md), Gộp nhanh PR đã Đạt), CI chạy một lần, đủ cả Windows:
    - từ **2** PR mở khóa nhiều phiếu (mỗi PR từ 3 phiếu trở lên, tính cả gián tiếp);
    - hoặc từ **4 đến 6** PR đã Đạt bất kỳ.
 
