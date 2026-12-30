@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm, thanh điều hướng, Soạn thảo.
 - **Bản sửa của** Không có. Gộp P-E86 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-05, MD-06, MD-10 và nửa sau MD-09. P-B10 để việc này cho «phiếu sau», chưa ai nhận. TL thêm ca 11 ngày 30/12 theo [đối chiếu giao diện 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), HD-78. TL sửa và tách 30/12 theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328): phần mở kết quả cạnh Chương sang P-F39.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1328 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1328 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F39](P-F39-ket-qua-tim-mo-canh-chuong.md)
 
 ## Mục lục đọc
@@ -76,6 +76,7 @@
 
 - [x] Mọi ca của Bảng ca; ca 1, 3, 4, 8, 9, 10, 11, 12 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1410 đã duyệt Đạt.
 
 ## Không làm
 
@@ -98,3 +99,5 @@ Chương trước, Chương sau ([P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.
 - **Còn mở** phần hình. Bộ thử chạy app qua cầu Tauri giả nối vào bộ lệnh mẫu, vì màn Tìm kiếm mẫu không mở được kết quả; chưa thử trên Windows.
 - **Tiêu hao** bốn phiên; không đo được hạn mức.
 - **Câu hỏi cho TL** Không còn. TL đã chốt 30/12: Chương mở bằng Viết tiếp là đang viết (ca 7 sửa, ca 12 mới).
+
+**Đóng phiếu (TL, 30/12):** PR #1410 đã gộp vào `main` qua PR ghép #1572. Không còn mục nào.

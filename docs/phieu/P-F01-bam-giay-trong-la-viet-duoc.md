@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-F02, P-E98 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-34, HD-35, HD-36. **Làm sớm:** Chương mới, bấm giữa trang rồi gõ thì chữ không vào đâu. TL sửa 30/12 theo mô phỏng [#1357](https://github.com/nguyenvanhoang0/Lilikan/pull/1357).
+- **Bản sửa của** Không có. Gộp P-F02, P-E98 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-34, HD-35, HD-36. **Làm sớm:** Chương mới, bấm giữa trang rồi gõ thì chữ không vào đâu. TL sửa 30/12 theo mô phỏng [#1357](https://github.com/nguyenvanhoang0/Lilikan/pull/1357). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1357 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/editor/DocEditor.svelte` | dòng 68–105 | 68–105 | 91 |
 | 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 139–179 | 139–179 | 95 |
 | 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 293–311 | 293–311 | 55 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 187–218 | 187–218 | 152 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 187–218 | 187–218 | 194 |
 | 5 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 64–64 | 64–64 | 132 |
 | 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 209–271 | 209–271 | 313 |
 | 7 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 106 |
@@ -29,7 +29,7 @@
 | 14 | `app/src/lib/editor/create-editor.ts` | dòng 158–181 | 158–181 | 93 |
 | 15 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 73–86 | 73–86 | 56 |
 | 16 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 184–224 | 184–224 | 101 |
-| 17 | `app/src/app/DocPane.svelte` | dòng 736–830 | 736–830 | 237 |
+| 17 | `app/src/app/DocPane.svelte` | dòng 736–830 | 736–830 | 201 |
 | 18 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3799–3805 | 3799–3805 | 176 |
 
 ## Mục tiêu
@@ -44,7 +44,7 @@ Tạo Chương mới, bấm vào giữa trang giấy, gõ «Hạnh»: chữ vào
 | 2 | Bấm hai bên chữ, ngang một dòng | con trỏ về dòng đó |
 | 3 | Kéo chuột từ lề vào chữ để bôi | bôi được, không nhảy về cuối |
 | 4 | Khung chỉ đọc, khung không giữ quyền sửa, kho chỉ đọc | như nay |
-| 5 | Bài kết bằng dấu phân cảnh | con trỏ sau dấu, không xóa hay chọn dấu |
+| 5 | Bài kết bằng dấu phân cảnh, bấm vào giấy trắng dưới dấu | thêm một đoạn trống sau dấu và đặt con trỏ vào đó, không xóa hay chọn dấu; Ctrl+Z một lần thì bỏ đoạn; chỉ thêm khi khung đang giữ quyền sửa. Gõ Telex ngay sau cú bấm: chữ nằm **sau** dấu (nay gõ khi đang chọn dấu thì chữ vào cảnh trước) |
 | 6 | Bấm vào thanh Tìm, nút, liên kết trong khung | không cướp focus |
 | 7 | Gõ ở cuối Chương 30 đoạn | dưới dòng đang gõ còn khoảng 1/3 chiều cao khung. Chỉ thêm khoảng trống thì **chưa đủ** (mô phỏng: dòng gõ vẫn cách mép 5 px): đổi cả lề cuộn dưới, **chỉ khi con trỏ ở đoạn cuối** |
 | 7b | Gõ giữa bài gần mép dưới; mở lại Chương ở chỗ viết trước | không nhảy khác nay; con trỏ vẫn trong khung nhìn |
@@ -53,7 +53,7 @@ Tạo Chương mới, bấm vào giữa trang giấy, gõ «Hạnh»: chữ vào
 
 ## Phạm vi sửa
 
-`app/src/lib/editor/DocEditor.svelte`, `app/src/lib/features/studio-tabs/DocFrame.svelte`, `app/src/app/DocPane.svelte`, `app/src/lib/editor/create-editor.ts` (lề cuộn), `app/src/lib/editor/reading-place.ts` (điểm đo khi có đệm), `FrameArea.svelte`, `StudioPage.svelte`, `App.svelte`, `CommandPalette.svelte` (ba chỗ Hợp đồng cho phép), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Cộng Phạm vi sửa của các phần sau.
+`app/src/lib/editor/DocEditor.svelte`, `app/src/lib/features/studio-tabs/DocFrame.svelte`, `app/src/app/DocPane.svelte`, `app/src/lib/editor/create-editor.ts` (lề cuộn), `app/src/lib/features/tool-rail/reading-place.ts` (điểm đo khi có đệm), `FrameArea.svelte`, `StudioPage.svelte`, `App.svelte`, `CommandPalette.svelte` (ba chỗ Hợp đồng cho phép), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -84,7 +84,7 @@ Mở một Chương ở cửa sổ 1.440 px: tờ giấy rộng khoảng 827 px 
 
 - Chỉ đổi khi vùng khung còn **một ô**, gồm cả cửa sổ hẹp có tab con (cờ `flat` nay); hai khung trở lên giữ như nay. Một khung mà đang chọn «Liền khung» vẫn có viền. Chỗ trống hai bên giấy vẫn bấm để viết được theo P-F01.
 - Độ rộng giấy tính bằng CSS từ `--writing-measure` cộng đệm trong; không ghi cứng số.
-- Khoảng trên tiêu đề giữ 32 px của app (dễ đọc hơn A0): ghi Chỗ lệch để sửa thiết kế. Dòng nhỏ 11 px, tên bài đậm 500, cách dưới 18 px theo A0, đổi ở `PaperHead`, không đổi biến chung vì bản dịch cũng dùng.
+- Khoảng trên tiêu đề giữ 32 px của app (dễ đọc hơn A0): ghi Chỗ lệch để sửa thiết kế. Dòng nhỏ 11 px, tên bài đậm 500, cách dưới 18 px theo A0, đổi ở **một lớp chung** trong `PaperHead` dùng cho cả hai loại thẻ, vì [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) đổi tên bài ở khung Chính sang thẻ khác: có ca đo tên bài ở khung Chính và khung phụ giống nhau. Không đổi biến chung vì bản dịch cũng dùng.
 
 ### Miền hỗ trợ
 
