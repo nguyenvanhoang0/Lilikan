@@ -80,14 +80,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-70 | 🟠 | Lịch hư cấu, thời gian thế giới | Cạnh bản văn không thấy giờ của cảnh, không gắn giờ được; việc này rơi giữa P-B71, P-F14, P-E40 | TL nhận: P-E40 |
 | MD-71 | 🟡 | Lịch hư cấu, thời gian thế giới | Đã có lịch mà trục vẫn mở theo «ngày 276»; hộp bắt chọn lịch lại cho giờ cuối và từng cảnh | TL nhận: P-E40 |
 | MD-72 | 🟡 | Lịch hư cấu, thời gian thế giới | Không ghi được năm trước năm 1 của lịch | TL nhận: P-E40, P-G10 (cách đọc), P-T24 |
-| MD-73 | 🔴 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Mỗi cảnh, hay cả Chương chưa chia cảnh, chỉ ghi được một sự việc: thấy thủ phạm rồi nói dối cùng Chương thì không ghi được | TL nhận: P-G09 |
+| MD-73 | 🔴 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Mỗi cảnh, hay cả Chương chưa chia cảnh, chỉ ghi được một sự việc: thấy thủ phạm rồi nói dối cùng Chương thì không ghi được | đã sửa 31/12: P-G09 (lõi); màn ở P-E42 |
 | MD-74 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chuyện nhân vật biết từ trước mà Chương sau mới kể: app coi là chưa biết, đổi «Nói dối» thành «Nói bừa mà sai» | chờ chủ dự án (câu 30/12 0314) |
 | MD-75 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Danh sách và bộ lọc tính theo cuối truyện mà không nói; ông lão tin sai tới Chương 22 vẫn hiện «Biết» | TL nhận: P-E41, P-E42 |
 | MD-76 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Quên chọn Độc giả ở lượt thì app coi người đọc chưa biết gì, ngược luật R5 của A8 | TL nhận: P-F34 |
 | MD-77 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Tạo mệnh đề xong thì không thêm được đáp án, người tham gia, không sửa được câu hỏi; P-E42 không nhắc | TL nhận: P-F34 |
 | MD-78 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Hộp Thêm lượt chỉ có ba trong tám loại; Lộ dấu hiệu, Phản bác, Bằng chứng, Tuyên truyền, Lật vỏ chưa phiếu nào nhận | TL nhận: P-F34 |
 | MD-79 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Lượt không giữ câu đã nói (kho không có cột) và không mở được tới cảnh | TL nhận: P-F34 (mở cảnh), P-G09 (câu đã nói) |
-| MD-80 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Đảo Chương làm đổi ai biết, ai nói dối mà không báo ở đâu; chưa có phiếu | TL nhận: P-G12 |
+| MD-80 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Đảo Chương làm đổi ai biết, ai nói dối mà không báo ở đâu; chưa có phiếu | TL nhận: P-E51 Phần 2 (P-G12 đã gộp vào) |
 | MD-81 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Người chưa có hồ sơ thì phải bỏ dở hộp để đi tạo; như MD-51 nhưng ở Mệnh đề | TL nhận: P-F34 |
 | MD-82 | 🟡 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Không ghi được nhân vật quên, hay thôi tin mà chưa tin điều khác | TL nhận: Kế hoạch đợt 5 và 6 |
 | MD-83 | 🔴 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Hồ sơ và khung bên hiện giá trị nền dưới tên «Tình trạng tại mốc»; giá trị ghi theo Chương không tới đó, chưa phiếu nào nhận | TL nhận: P-F36 |
@@ -234,6 +234,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-224 | 🟠 | Lịch hư cấu, thời gian thế giới | Chưa cảnh nào có giờ thì Bộ lịch không đọc được ngày nào; màn mẫu hỏng, P-E40 không nhắc tình huống này | mở |
 | MD-225 | 🟠 | Lịch hư cấu, thời gian thế giới | Chương chưa chia cảnh không ghi được giờ, và giờ cuối của cảnh trước chạy qua luôn các Chương đó; chưa phiếu nào nhận | mở |
 | MD-226 | 🟠 | Lịch hư cấu, thời gian thế giới | «Ba ngày sau» phải tự tính, hộp không nêu giờ cảnh trước; dời một cảnh thì cả chuỗi sau đứng yên | mở |
+| MD-227 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Ghi sai một lượt thì chỉ có xóa rồi ghi lại; A23 có «Sửa lượt…», lệnh đã có, chưa phiếu nào tả chỗ bấm | mở |
+| MD-228 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chia cảnh sau khi ghi: lượt gắn cả Chương đứng trước mọi cảnh, «Nói dối» thành «Nói bừa mà sai», không báo | mở |
+| MD-229 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chia Chương (P-A99), chuyển đoạn (P-G45) quên Mệnh đề: lượt gắn cả Chương ở lại Chương đầu mà không nói | mở |
+| MD-230 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Hai đáp án cuối: biết một là «Biết», gợi ý «Sáng tỏ»; bênh người thứ hai thì bị gọi là nói dối | chờ chủ dự án (câu 31/12 0413) |
+| MD-231 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | «Chứng kiến» luôn là biết đúng, «Giả vờ» không làm ai tin; hộp Thêm lượt không nói | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -261,7 +266,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0214 | Gắn giờ cho một cảnh thì mọi cảnh phía sau có thành việc «thiếu giờ» không | Không; một dòng gộp, có «Không nhắc ở Truyện này» | Chốt 30/12 15:41: vẫn là việc khi bật, chỉ tính cảnh viết từ lúc bật (P-G39, P-E40) |
 | 30/12 0214 | Sửa lịch sau khi đã ghi ngày: có cho chọn «giữ ngày đã ghi» không | Có, mặc định vẫn là cảnh không dời | chưa; nhắc lại 31/12, chưa có trong Kế hoạch mục 4 |
 | 30/12 0214 | Có ngưỡng nhảy thời gian mặc định không | Có, 3 ngày như A16 | chưa; nhắc lại 31/12, chưa có trong Kế hoạch mục 4 |
-| 30/12 0314 | Bí mật nhân vật biết từ trước nhưng Chương sau mới kể: tính biết từ lúc nào | Từ lúc nhân vật thật sự biết; chỉ Độc giả tính từ Chương kể | chưa |
+| 30/12 0314 | Bí mật nhân vật biết từ trước nhưng Chương sau mới kể: tính biết từ lúc nào | Từ lúc nhân vật thật sự biết; chỉ Độc giả tính từ Chương kể | chưa; nhắc lại 31/12, chưa có trong Kế hoạch mục 4 |
 | 30/12 0314 | Nhân vật nói dối trong cảnh được kể, mặc định Độc giả tin hay không | Chưa rõ thì «Tin», đã biết sự thật thì «Không tin»; đổi được | TL chọn 30/12 03:39: Độc giả chọn sẵn, mức tin như lõi (P-F34) |
 | 30/12 0314 | Danh sách mệnh đề mở từ chỗ đang viết thì tính tới đâu | Tới Chương đang viết, có lựa chọn «cuối truyện» | TL chọn 30/12 03:39: tới Chương đang viết khi mở từ Soạn thảo (P-E41, P-E42) |
 | 30/12 0415 | Dời một Chương lên trước lúc nhân vật nhận món đồ dùng trong đó thì có báo không (P-M69 nay không báo) | Có, một việc gộp, chỉ xét hồ sơ có tên đã xác nhận trong Chương đó | chưa |
@@ -293,3 +298,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 2018 | Bản sao lưu cùng ổ với bản đang viết thì có nhắc ngoài Cài đặt không (P-E75: chỉ nhắc ở Cài đặt) | Có, nhắc một lần ở Thư viện, ẩn được | Có, một lần ở Thư viện, 30/12 22:42: P-E78 |
 | 30/12 2121 | Bản đầu có lệnh chuyển đoạn đã chọn sang Chương khác, mang theo cảnh và liên kết, không | Có, sau bản beta, trước bản bán đầu, ngay sau P-A99 | Có, sau bản beta, trước bản bán đầu, 30/12 22:42: P-G45 |
 | 31/12 0310 | Gói thể loại bật sẵn Thời gian thế giới có làm mọi cảnh mới thành việc «thiếu giờ» không (P-G39 ca 2: có) | Không; bật theo gói hay cách viết thì chỉ nhắc từ lúc tác giả ghi giờ cho cảnh đầu tiên; tự bật thì giữ chốt 30/12 15:41 | chưa |
+| 31/12 0413 | Câu hỏi có hai đáp án cuối (hai hung thủ): người mới biết một đã tính là biết chưa (P-M67: rồi) | Chưa, hiện «Biết một phần»; biết đủ mới «Biết» và mới gợi ý «Sáng tỏ» | chưa |
