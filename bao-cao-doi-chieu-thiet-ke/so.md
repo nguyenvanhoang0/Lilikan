@@ -299,10 +299,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-289 | 🟡 | Đối chiếu bản dịch (mẫu) | Hộp chọn, hộp xác nhận mở với focus ở nút × (Enter là hủy); Hoàn tác, «Thử lại» xong focus về `body` | TL nhận: P-F58, P-F59 |
 | HD-290 | 🟡 | Đối chiếu bản dịch (mẫu) | Nhãn «Cần rà» nhạt 1,21 : 1, chỉ khác «Đã rà» ở màu nền; nút rà chưa là nút chính, × còn viền | TL nhận: P-F59 |
 | HD-291 | 🟡 | Đối chiếu bản dịch (mẫu) | Tương phản cao: mọi hộp mất dấu × (`Dialog` dùng chung); P-F42 chưa kể | TL nhận: P-F42 (hàng 2d) |
-| HD-292 | 🟠 | Thành phần chung | Tương phản cao: `Dropdown` đánh ✓ ở mọi mục, bấm ↑ ↓ không thấy đang ở mục nào; nên vào P-F42 | mở |
-| HD-293 | 🟡 | Thành phần chung | Tương phản cao: tab nào cũng gạch chân; nút tới giới hạn trông như bấm được; nên vào P-F42 | mở |
-| HD-294 | 🟠 | Thành phần chung | Rê chuột lên nút, danh sách chọn, tab, nút đoạn, số trang không đổi gì; `Picker` thì có; chưa có phiếu | mở |
-| HD-295 | 🟡 | Thành phần chung | Thẻ lựa chọn: vòng tròn và viền thẻ chưa chọn chỉ 1,28 đến 1,61 : 1; P-F42 mới kể `TextField` | mở |
-| HD-296 | 🟡 | Thành phần chung | Menu: gõ «d» không tới «Đổi tên», «Đóng tab»; `Dropdown` đã bỏ dấu (P-B09), menu thì chưa | mở |
-| HD-297 | 🟡 | Thành phần chung | «Gỡ quan hệ» là nút xanh, F8 vẽ nút nguy hiểm; `Button` không có kiểu này nên mỗi hộp tự tô | mở |
-| HD-298 | 🟡 | Thành phần chung | Số trang dùng vòng focus 1 px của trình duyệt, khác nút ‹ › ngay cạnh; nên vào P-F54 | mở |
+| HD-292 | 🟠 | Thành phần chung | Tương phản cao: `Dropdown` đánh ✓ ở mọi mục, bấm ↑ ↓ không thấy đang ở mục nào; nên vào P-F42 | TL nhận: P-F42 |
+| HD-293 | 🟡 | Thành phần chung | Tương phản cao: tab nào cũng gạch chân; nút tới giới hạn trông như bấm được; nên vào P-F42 | TL nhận: P-F42 |
+| HD-294 | 🟠 | Thành phần chung | Rê chuột lên nút, danh sách chọn, tab, nút đoạn, số trang không đổi gì; `Picker` thì có; chưa có phiếu | TL nhận: P-F42 |
+| HD-295 | 🟡 | Thành phần chung | Thẻ lựa chọn: vòng tròn và viền thẻ chưa chọn chỉ 1,28 đến 1,61 : 1; P-F42 mới kể `TextField` | TL nhận: P-F42 |
+| HD-296 | 🟡 | Thành phần chung | Menu: gõ «d» không tới «Đổi tên», «Đóng tab»; `Dropdown` đã bỏ dấu (P-B09), menu thì chưa | TL nhận: P-F42 |
+| HD-297 | 🟡 | Thành phần chung | «Gỡ quan hệ» là nút xanh, F8 vẽ nút nguy hiểm; `Button` không có kiểu này nên mỗi hộp tự tô | TL nhận: P-F42 |
+| HD-298 | 🟡 | Thành phần chung | Số trang dùng vòng focus 1 px của trình duyệt, khác nút ‹ › ngay cạnh; nên vào P-F54 | TL nhận: P-F54 |
+| HD-299 | 🟠 | Thư viện: kệ Truyện | «Bộ công cụ cho Truyện mới» là nút thứ ba, rộng nhất ở đầu trang; P-E73 xếp lại hàng nút mà không nhắc nút này | mở |
+| HD-300 | 🟠 | Thư viện: kệ Truyện | Thẻ Viết tiếp 90 px đẩy Kệ xuống y 342; thiết kế là một dòng dưới tiêu đề; P-E73 chưa nói giữ hay bỏ thẻ | mở |
+| HD-301 | 🟠 | Thư viện: kệ Truyện | «Sao lưu lỗi» cùng hình với dòng nhắc thường: không màu, không biểu tượng, không `role` | mở |
+| HD-302 | 🟡 | Thư viện: kệ Truyện | Khối lỗi trong trang có bóng lớp nổi, trái A1.2 #120; ở `ErrorState` dùng chung | mở |
