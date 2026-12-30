@@ -1,8 +1,14 @@
 <!-- Tab Hành trình viết (phiếu P-B72; A26 mục 2): Phiên, Cột mốc, Tiến độ, Sản lượng. Màn chỉ nhận dữ liệu và hàm xử lý
      qua props. -->
+<script module lang="ts">
+  // Cách xem Sản lượng nhớ trong lần mở app: trang bị gỡ mỗi khi tác giả rời đi. `$state` ở mô-đun giữ được qua các lần dựng.
+  let withWiki = $state(false);
+</script>
+
 <script lang="ts">
-  import { tick, untrack, type Snippet } from "svelte";
+  import { tick, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
+  import type { JourOutputDay } from "../../types/gen/JourOutputDay";
   import type { ToastRequest } from "../../shell/toast";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
@@ -16,10 +22,11 @@
   import {
     DEFAULT_FILTER,
     gapsIn,
-    outputIn,
     periodRange,
+    scopeHasWiki,
     scopeVolume,
     sessionsIn,
+    shownDay,
     stageTotals,
     volumeScope,
     type JourneyData,
@@ -28,8 +35,16 @@
     type JourneyPeriodKey,
     type JourneyTab,
     type MilestoneAction,
+    type ReadOutput,
   } from "./journey";
-  import { rangeLabel, rangeSentence, scopeName } from "./labels";
+  import {
+    dayLabel,
+    emptyDayText,
+    formatNumber,
+    rangeLabel,
+    rangeSentence,
+    scopeName,
+  } from "./labels";
   import MilestoneList from "./MilestoneList.svelte";
   import OutputView from "./OutputView.svelte";
   import SessionList from "./SessionList.svelte";
@@ -47,7 +62,9 @@
     };
     data: JourneyData;
     situation: ViewState;
-    initialFilter?: JourneyFilter;
+    tab?: JourneyTab;
+    filter?: JourneyFilter;
+    readOutput: ReadOutput;
     now: () => number;
     onaction: (action: MilestoneAction) => void | Promise<boolean>;
     // Mở bản đã ghi, tài liệu, trang Tiến độ, Cài đặt.
@@ -61,7 +78,9 @@
     live,
     data,
     situation,
-    initialFilter = DEFAULT_FILTER,
+    tab = $bindable("sessions"),
+    filter = $bindable(DEFAULT_FILTER),
+    readOutput,
     now,
     onaction,
     onopen,
@@ -79,8 +98,7 @@
 
   let root: HTMLDivElement;
   let heading = $state<HTMLHeadingElement>();
-  let tab = $state<JourneyTab>("sessions");
-  let filter = $state(untrack(() => initialFilter));
+  let wholePeriod = $state<HTMLDivElement>();
 
   const scopes = $derived([
     ...["all", "story"].map((value) => ({
@@ -106,7 +124,14 @@
   );
   const sessions = $derived(sessionsIn(data, filter));
   const gaps = $derived(gapsIn(data, filter));
-  const output = $derived(outputIn(data, filter));
+  const day = $derived(shownDay(data.today, filter));
+  // Tách riêng để dữ liệu khác của màn đổi thì không đọc lại Sản lượng.
+  const today = $derived(data.today);
+  const outputRequest = $derived({
+    scope: filter.scope,
+    ...periodRange(today, filter.period),
+    include_wiki: withWiki && scopeHasWiki(filter.scope),
+  });
   const stages = $derived(stageTotals(data, filter.scope));
   const currentDoc = $derived(
     data.docs.find((doc) => doc.doc_id === data.current_doc_id),
@@ -131,6 +156,25 @@
     // Nút vừa bấm biến mất cùng dải báo.
     const page = heading?.ownerDocument;
     if (page && page.activeElement === page.body) focusHeading();
+  }
+
+  // Đổi phạm vi hoặc kỳ thì thôi lọc theo ngày.
+  function setScope(scope: string) {
+    filter = { scope, period: filter.period };
+  }
+
+  async function openDay(opened: JourOutputDay) {
+    filter = { scope: filter.scope, period: filter.period, day: opened };
+    tab = "sessions";
+    // Hàng vừa bấm biến mất cùng mục Sản lượng.
+    await tick();
+    wholePeriod?.querySelector("button")?.focus();
+  }
+
+  async function showPeriod() {
+    setScope(filter.scope);
+    await tick();
+    focusHeading();
   }
 
   async function resetFilter() {
@@ -176,7 +220,17 @@
 {#snippet content()}
   {#if tab === "sessions"}
     {#if live && filter.scope === "story"}{@render live.goalLine()}{/if}
+    {#if day}
+      <div class="only-day" bind:this={wholePeriod}>
+        <span>
+          {t("journey.day.shown", { day: dayLabel(day.day, data.today) })}
+        </span>
+        <Button label={t("journey.day.whole_period")} onclick={showPeriod} />
+      </div>
+    {/if}
     {#if live?.loading}<LoadingState />
+    {:else if day && !sessions.length && !gaps.length}
+      <p>{emptyDayText(day.amounts)}</p>
     {:else if situation === "first" || (live && !data.sessions.length)}
       <EmptyState
         title={t("journey.first.title")}
@@ -195,10 +249,9 @@
         <SessionList
           onvisible={live?.visible}
           {data}
-          lead={rangeSentence(
-            periodRange(data.today, filter.period),
-            data.today,
-          )}
+          lead={day
+            ? undefined
+            : rangeSentence(periodRange(data.today, filter.period), data.today)}
           {sessions}
           {gaps}
           {onopen}
@@ -215,7 +268,7 @@
         !!live?.busy}
       {now}
       {onaction}
-      onscope={(scope: string) => (filter = { ...filter, scope })}
+      onscope={setScope}
       onreset={resetFilter}
     />
   {:else if !live && onopen && tab === "progress"}
@@ -223,7 +276,7 @@
       <p>{progressLead}</p>
       <Stats
         items={stages.map((item) => ({
-          value: item.count,
+          value: formatNumber(item.count),
           label: t(`journey.stage.${item.stage}`),
         }))}
       />
@@ -250,14 +303,15 @@
         {/snippet}
       </EmptyState>
     {/if}
-  {:else if output.days.length === 0 && sessions.length === 0}
-    {@render noMatch()}
-  {:else if onopen}
+  {:else if tab === "output"}
     <OutputView
       lead={t("journey.output.lead", { scope: scopeName(data, filter.scope) })}
-      {output}
-      today={data.today}
+      request={outputRequest}
+      read={readOutput}
+      {today}
+      onday={openDay}
       {onopen}
+      onrestored={focusHeading}
     />
   {/if}
 {/snippet}
@@ -282,7 +336,7 @@
   </header>
   <Tabs
     label={t("journey.views")}
-    tabs={(live ? TABS.slice(0, 2) : TABS).map((id) => ({
+    tabs={TABS.filter((id) => !live || id !== "progress").map((id) => ({
       id,
       label: t(`journey.tab.${id}`),
     }))}
@@ -310,7 +364,7 @@
           label={t("journey.filter.scope")}
           options={scopes}
           value={filter.scope}
-          onchange={(scope: string) => (filter = { ...filter, scope })}
+          onchange={setScope}
         />
         {#if hasPeriod}
           <div class="period">
@@ -321,8 +375,22 @@
               value={filter.period}
               onchange={(period: JourneyPeriodKey) => {
                 if (filter.period !== period) live?.change(period);
-                filter = { ...filter, period };
+                filter = { scope: filter.scope, period };
               }}
+            />
+          </div>
+        {/if}
+        {#if tab === "output" && scopeHasWiki(filter.scope)}
+          <div class="period">
+            <span aria-hidden="true">{t("journey.filter.content")}</span>
+            <SegmentedControl
+              label={t("journey.filter.content")}
+              options={[
+                { value: "story", label: t("journey.content.story") },
+                { value: "wiki", label: t("journey.content.wiki") },
+              ]}
+              value={withWiki ? "wiki" : "story"}
+              onchange={(value) => (withWiki = value === "wiki")}
             />
           </div>
         {/if}
@@ -396,6 +464,7 @@
 
   .tools,
   .period,
+  .only-day,
   .commands {
     display: flex;
     flex-wrap: wrap;
@@ -408,7 +477,8 @@
     margin-block-end: var(--space-3);
   }
 
-  .period {
+  .period,
+  .only-day {
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
   }

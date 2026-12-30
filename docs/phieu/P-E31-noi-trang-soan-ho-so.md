@@ -4,25 +4,25 @@
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 2, 3. TL tách 29/12 theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079): phần viết bài sang [P-E53](P-E53-viet-bai-o-muc-ho-so.md), để phiếu này không phải chờ [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md). Vòng 2 [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089): TL chốt nốt. TL sửa 30/12 theo [đối chiếu 9:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0910-wiki-soan.md), HD-161 đến HD-163.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1089 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K18](P-K18-tom-tat-va-truong-goi-y.md) ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md)
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1089 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-K18](P-K18-tom-tat-va-truong-goi-y.md) đã gộp #1345); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E31`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E31`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/wiki-edit/ProfileEditor.svelte` | dòng 1–330 | 1–330 | 1.322 |
 | 2 | `app/src/lib/features/wiki-edit/SectionCard.svelte` | dòng 60–260 | 60–260 | 489 |
 | 3 | `app/src/lib/features/wiki-edit/leave-guard.ts` | dòng 1–32 | 1–32 | 183 |
-| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 115–125 | 115–125 | 428 |
+| 4 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 116–126 | 116–126 | 466 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 125–159 | 125–159 | 1.525 |
 | 6 | `app/src/lib/features/wiki-edit/profile.ts` | dòng 21–49 | 21–49 | 119 |
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 148–204 | 148–204 | 195 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 11–41 | 11–41 | 127 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/section.rs` | dòng 48–79 | 48–79 | 121 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 349–414 | 349–414 | 174 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 365–450 | 365–450 | 309 |
 
 ## Mục tiêu
 

@@ -124,7 +124,7 @@ test("B57-1 the Studio renames a Chapter through the Chapter and updates the fin
   await page.keyboard.type("zzz");
   await expect(page.getByRole("search")).toContainText("Đêm lũ");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Thao tác Chương" }).click();
+  await page.getByRole("button", { name: "Lệnh của tài liệu" }).click();
   await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
   await expect(page.getByText("Xuất Markdown · Đêm lũ")).toBeVisible();
 

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Đối chiếu bản dịch.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-126 (đỏ). TL đã đọc `source.rs`: hai bên cùng ngôn ngữ thì từ chối, mà không lệnh nào đổi ngôn ngữ của Doc. TL sửa 30/12 theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). Ngôn ngữ mặc định của Truyện tách sang P-C40: chưa lệnh nào ghi được.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-126 (đỏ). TL đã đọc `source.rs`: hai bên cùng ngôn ngữ thì từ chối, mà không lệnh nào đổi ngôn ngữ của Doc. TL sửa 30/12 theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). Ngôn ngữ mặc định của Truyện tách sang P-C40: chưa lệnh nào ghi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1382](https://github.com/nguyenvanhoang0/Lilikan/pull/1382). TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). Không chờ P-B50 nữa.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1375 cần vòng 2 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B50](P-B50-noi-doi-chieu-ban-dich.md); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1382 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** —; **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
 
 ## Mục lục đọc
 
@@ -51,13 +51,15 @@ Dán một truyện ngắn tiếng Anh vào Lilikan để dịch sang tiếng Vi
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n3_editor/` (một ca dùng) và bộ thử; `crates/lilikan-core/src/modules/m10_tr/` chỉ phép kiểm hai đầu; `src-tauri/src/editor.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (**một** lệnh `ed_doc_language_set`, phiếu cho phép); tệp sinh. `crates/lilikan-core/src/foundation/n2_library/` (`chapter_stages.rs`, `progress.rs`) và `crates/lilikan-core/src/modules/m09_pub/` (`snapshot.rs`, `records.rs`) chỉ phép so ngôn ngữ; **một** loại sự kiện `doc.language_changed` ở `danh_muc_ma.toml` (phiếu cho phép); trường `language_tag` ở `EdDocOpenRes`. Không migration.
+`crates/lilikan-core/src/foundation/n3_editor/` (một ca dùng) và bộ thử; `crates/lilikan-core/src/modules/m10_tr/` chỉ phép kiểm hai đầu; `src-tauri/src/editor.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (**một** lệnh `ed_doc_language_set`, phiếu cho phép); tệp sinh. `crates/lilikan-core/src/foundation/n2_library/` (`chapter_stages.rs`, `progress.rs`) và `crates/lilikan-core/src/modules/m09_pub/` (`snapshot.rs`, `records.rs`) (phép so, cách lọc mốc và lần đăng, `language_tag` ở `ProgressRow`, `StoryMark`); `crates/lilikan-core/src/common/` (hàm so ngôn ngữ), `crates/lilikan-core/src/contracts/`, `src-tauri/src/module_hooks.rs`, `state.rs` (điểm nối N3 với M10); **một** loại sự kiện `doc.language_changed` ở `danh_muc_ma.toml` (phiếu cho phép); trường `language_tag` ở `EdDocOpenRes`. Không migration.
 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch,** liệt kê mọi chỗ đọc `language_tag` của Doc và điều xảy ra khi nó đổi (tiến độ, lần đăng, bộ đếm, tìm kiếm, gói).
 - Theo mẫu `n3_editor/rename.rs`: giá trị cũ bằng giá trị mới thì không ghi, không sự kiện; adapter gọi `note_saved`.
-- **Một phép «cùng ngôn ngữ» cho mọi nơi:** so phần đầu của thẻ, không phân biệt hoa thường, dùng `same_language` của P-B50. Thẻ chỉ kiểm dạng (phần đầu 2 đến 8 chữ cái, các phần sau 1 đến 8 chữ hoặc số), không thêm thư viện; không áp cho `ed_doc_create`.
+- **Một phép «cùng ngôn ngữ» cho mọi nơi:** so phần đầu của thẻ, không phân biệt hoa thường, đặt hàm ở `common/`, vì N2 và M9 không được import M10. #1175 (P-B50) đang có hàm cùng việc ở `m10_tr/source.rs`: bên gộp sau gọi hàm ở `common/`, bỏ bản riêng.
+- **Ca 4:** mốc và lần đăng của một Doc lấy theo Doc, không lọc theo ngôn ngữ hiện tại; mỗi dòng trả kèm ngôn ngữ lúc ghi để màn ghi «ghi khi là Tiếng Việt».
+- Thẻ chỉ kiểm dạng (phần đầu 2 đến 8 chữ cái, các phần sau 1 đến 8 chữ hoặc số), không thêm thư viện; không áp cho `ed_doc_create`.
 - Ngôn ngữ mặc định của Truyện: P-C40.
 - Mô-đun M10 kiểm hai đầu liên kết qua điểm nối, N3 không import mô-đun.
 - Lối vào ở ⋯ của tài liệu thuộc [P-F05](P-F05-menu-tai-lieu-du-lenh.md); ở hộp bản dịch thuộc P-F58; ở thanh trạng thái theo L3 để sau.

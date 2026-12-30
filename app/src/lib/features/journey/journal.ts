@@ -6,7 +6,7 @@ import type { ContextId } from "../../types/gen/ContextId";
 import type { VolumeId } from "../../types/gen/VolumeId";
 import type { LibStoryGetRes } from "../../types/gen/LibStoryGetRes";
 import type { JourneyDoc, JourneySession, JourneyPeriodKey } from "./journey";
-import { periodRange } from "./journey";
+import { periodRange, scopeVolume, type OutputRequest } from "./journey";
 
 export async function openJournal(app: AppCommands, story: LibStoryGetRes) {
   const { story_id } = story.story;
@@ -114,6 +114,23 @@ export async function openJournal(app: AppCommands, story: LibStoryGetRes) {
         note: null,
         revision: { available: false, version_label: null },
       }));
+    },
+    output({ scope, from_day, through_day, include_wiki }: OutputRequest) {
+      const volume = scopeVolume(scope) as VolumeId | null;
+      return app.jourOutputGet({
+        scope:
+          volume !== null
+            ? { volume }
+            : scope === "story"
+              ? { story: story_id }
+              : scope === "standalone"
+                ? "standalone"
+                : "all",
+        from: from_day,
+        to: through_day,
+        tz_offset_min: -new Date().getTimezoneOffset(),
+        ...(include_wiki && { include_wiki }),
+      });
     },
     async milestones() {
       const [own, personal, { pins }] = await Promise.all([

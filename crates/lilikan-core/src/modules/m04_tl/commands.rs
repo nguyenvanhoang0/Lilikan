@@ -18,6 +18,8 @@ use uuid::Uuid;
 
 mod chapter_scenes;
 pub use chapter_scenes::*;
+mod narrative_list;
+pub use narrative_list::*;
 
 /// Loại Timeline.
 #[derive(Serialize, Deserialize, TS)]

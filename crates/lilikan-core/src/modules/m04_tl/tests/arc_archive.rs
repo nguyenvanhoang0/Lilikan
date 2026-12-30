@@ -67,7 +67,12 @@ impl Fixture {
             .map(|v| (v.arc.arc_id, v.members))
             .collect()
     }
-    fn planned_in(&self, key: TimelineKey, title: &str, volume: Option<VolumeId>) -> Uuid {
+    pub(super) fn planned_in(
+        &self,
+        key: TimelineKey,
+        title: &str,
+        volume: Option<VolumeId>,
+    ) -> Uuid {
         create_scene(
             &self.vault,
             key,

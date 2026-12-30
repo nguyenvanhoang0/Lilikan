@@ -36,7 +36,7 @@ Mở app, bấm Tìm kiếm từ Thư viện, gõ «ông Sáu»: ô «Trong» c�
 | 6 | Chương một chỗ khớp: chỉ một câu | có tới hai đoạn thật ở mỗi bên, chữ nhạt hơn, đúng mốc của kết quả |
 | 7 | Đoạn đầu, đoạn cuối Chương; đoạn kề trống | hiện phần có; bỏ qua đoạn trống |
 | 8 | Dòng khớp tên Chương ([P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md)) | đứng đầu danh sách, ghi «Khớp tên Chương», không tính vào số đoạn; ở trang nào cũng thấy |
-| 8b | Chỉ mục cũ mà lượt cập nhật gần nhất lỗi (`stalled` của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md)) | kết quả cũ kèm «Chỉ mục chưa cập nhật được, kết quả có thể thiếu chữ mới»; không có nút, vì mở hay tìm lại là app tự thử. P-G26 chưa gộp thì bỏ ca này, ghi ở Bàn giao |
+| 8b | Chỉ mục cũ mà lượt cập nhật gần nhất lỗi (`stalled` của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md)) | kết quả cũ kèm «Chỉ mục chưa cập nhật được, kết quả có thể thiếu chữ mới»; không có nút, vì tìm lại là app tự thử. P-G26 chưa gộp thì bỏ ca này, ghi ở Bàn giao |
 | 9 | Không có kết quả | thêm «Mới tìm trong bản thảo.» và «Tìm trong Ý tưởng», «Tìm trong Wiki», mang theo câu đang gõ; công cụ tắt thì ẩn lối đó |
 
 ## Phạm vi sửa
@@ -50,6 +50,7 @@ Mở app, bấm Tìm kiếm từ Thư viện, gõ «ông Sáu»: ô «Trong» c�
 - Hàng 6 đọc bằng `ver_revision_get` của P-E25 rồi lấy hai đoạn mỗi bên ở giao diện; chỉ thêm lệnh khi đo thấy Chương dài bị chậm, nêu ở PR.
 - Đoạn kề đọc khi chọn kết quả, không đọc cho cả danh sách.
 - [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) xong thì hàng 9 bỏ câu và lối của Wiki.
+- Khi `stalled` đúng thì màn đọc trạng thái thưa hơn (nay mỗi 250 ms).
 
 ## Miền hỗ trợ
 

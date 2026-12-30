@@ -78,7 +78,7 @@ Phiên đầu của P-B05 ([PR #69](https://github.com/nguyenvanhoang0/Lilikan/p
 | B05-Q5 · `lib_chapter_list` thiếu `doc_id` | Phiếu [P-A13](../phieu/P-A13-chuong-tra-doc-id.md), trước P-B10 | K5 |
 | B05-Q6 · kiểu `samples/` đòi trường lõi không có | Trang Thư viện gõ kiểu theo giao diện đọc hẹp ở `features/library`; không bịa giá trị | K1 |
 | B05-Q7 · `workspace_key` | Nhãn cửa sổ, v0 là `main` | — |
-| B05-Q8 · lỗi IPC thành `internal.bug` rồi gửi lại | Gửi lại cùng `op_id` tối đa `[luu] gui_lai_toi_da = 3` lần, sau đó dừng vòng lưu, giữ chữ, báo lỗi; tránh vòng gửi lại vô hạn khi lõi lỗi thật | K1, K8 |
+| B05-Q8 · lỗi IPC thành `internal.bug` rồi gửi lại | Gửi lại cùng `op_id` tối đa `[luu] gui_lai_toi_da = 3` lần, sau đó dừng vòng lưu, giữ chữ, báo lỗi; tránh vòng gửi lại vô hạn khi lõi lỗi thật. Từ 30/12 (P-E93) chỉ `internal.bug` theo luật này: lỗi `retry = true` không dừng, gửi lại theo nhịp `[luu] thu_lai_khi_loi_dau`, gấp đôi tới `thu_lai_khi_loi_tran` | K1, K8 |
 
 ## 7. Câu hỏi duyệt vòng 1 P-A08 và P-B05 (07/12)
 

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Trang Truyện, Đối chiếu bản dịch, Thuật ngữ.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-129, MD-130. Năm lệnh thuật ngữ có sẵn.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-129, MD-130. Năm lệnh thuật ngữ có sẵn. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F59](P-F59-noi-ra-ban-dich.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md), [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md); **Mở khóa** —
+- **Cần có trước** [P-F59](P-F59-noi-ra-ban-dich.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -38,12 +38,15 @@
 
 ## Phạm vi sửa
 
-`app/src/lib/features/translation/`, `app/src/lib/features/library/`, `app/src/lib/features/structure/` (một cột), chỗ chung của thanh nổi và menu chuột phải ở `app/src/lib/editor/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/translation/`, `app/src/lib/features/library/`, `app/src/lib/features/structure/` (một cột), chỗ chung của thanh nổi và menu chuột phải ở `app/src/lib/editor/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Thêm `app/src/lib/features/translation-terms/`.
 
 ## Hợp đồng
 
 - Trang Truyện không import mô-đun bản dịch: cột đăng ký qua sổ màn như các tab.
 - Mục thêm ở đây theo luật duyệt thuật ngữ đang có; chủ dự án đang được hỏi có bỏ bước duyệt cho mục tự gõ không.
+- Chương có hai bản cùng ngôn ngữ: ô hiện trạng thái cần chú ý nhất kèm «2 bản», bấm thì chọn bản. Có nhãn và bộ lọc «Thiếu bản nguồn».
+- **Khớp thuật ngữ ở giao diện** từ `tr_term_list`: cả cụm, bỏ khoảng trắng hai đầu, không phân biệt hoa thường, có phân biệt dấu. Đã duyệt đứng trước; Đề xuất có nhãn và chèn được; Từ chối hiện mờ, không chèn. `lang.term` tắt thì ẩn cả mục.
+- Nhiều khung dịch cùng mở: tra và chèn theo khung dịch đang giữ quyền sửa; không khung nào giữ thì lấy khung dịch dùng gần nhất để tra, chỉ có Sao chép.
 
 ## Miền hỗ trợ
 

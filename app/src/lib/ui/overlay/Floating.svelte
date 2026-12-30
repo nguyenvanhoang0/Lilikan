@@ -4,7 +4,7 @@
   vị trí tính bằng `placeFloating`, tính lại khi cửa sổ đổi cỡ hoặc cuộn.
 -->
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { untrack, type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { placeFloating, type Box, type Placement } from "./placement";
 
@@ -20,6 +20,10 @@
     matchAnchorWidth?: boolean;
     // Bộ chọn thay đổi chiều cao khi lọc, cần đặt lại vị trí cạnh neo.
     trackSize?: boolean;
+    // Có thì ưu tiên đặt trên neo, không vượt lên khỏi mép nó trả về (px trong cửa sổ).
+    aboveFrom?: () => number;
+    // Neo dời chỗ mà không cuộn hay đổi cỡ: đổi giá trị này để đặt lại vị trí.
+    anchorRun?: number;
     children: Snippet;
   }
 
@@ -30,6 +34,8 @@
     returnFocus,
     matchAnchorWidth = false,
     trackSize = false,
+    aboveFrom,
+    anchorRun = 0,
     children,
     ...rest
   }: Props = $props();
@@ -82,7 +88,11 @@
       height:
         element.scrollHeight + element.offsetHeight - element.clientHeight,
     };
-    const options = { gap: spacing(view, "--space-1"), margin };
+    const options = {
+      gap: spacing(view, "--space-1"),
+      margin,
+      aboveFrom: aboveFrom?.(),
+    };
     const natural = placeFloating(box, size, viewport, options);
     const availableHeight = `${natural.maxHeight}px`;
     style.maxHeight = `min(${availableHeight}, var(--floating-height-limit, ${availableHeight}))`;
@@ -162,6 +172,10 @@
       view.removeEventListener("pointerdown", onPointerDown, true);
       if (node.matches(":popover-open")) node.hidePopover();
     };
+  });
+
+  $effect(() => {
+    if (anchorRun > 0) untrack(update);
   });
 </script>
 

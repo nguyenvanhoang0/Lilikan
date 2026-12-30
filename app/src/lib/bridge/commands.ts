@@ -36,6 +36,7 @@ import {
   jourGoalRestore,
   jourSessionList,
   jourNoteList,
+  jourOutputGet,
   jourMilestoneList,
   jourMilestoneCreate,
   jourMilestoneRename,
@@ -81,6 +82,7 @@ import {
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
+  tlNarrativeList,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
@@ -189,6 +191,7 @@ export interface WritingCommands {
   readonly tlTimelineList: typeof tlTimelineList;
   readonly tlViewGet: typeof tlViewGet;
   readonly tlChapterScenesGet: typeof tlChapterScenesGet;
+  readonly tlNarrativeList: typeof tlNarrativeList;
   readonly tlSceneCreate: typeof tlSceneCreate;
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
@@ -224,6 +227,7 @@ export interface WritingCommands {
   readonly jourGoalRestore: typeof jourGoalRestore;
   readonly jourSessionList: typeof jourSessionList;
   readonly jourNoteList: typeof jourNoteList;
+  readonly jourOutputGet: typeof jourOutputGet;
   readonly jourMilestoneList: typeof jourMilestoneList;
   readonly jourMilestoneCreate: typeof jourMilestoneCreate;
   readonly jourMilestoneRename: typeof jourMilestoneRename;
@@ -312,6 +316,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
+  tlNarrativeList,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
@@ -347,6 +352,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   jourGoalRestore,
   jourSessionList,
   jourNoteList,
+  jourOutputGet,
   jourMilestoneList,
   jourMilestoneCreate,
   jourMilestoneRename,

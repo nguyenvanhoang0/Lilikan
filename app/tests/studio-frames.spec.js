@@ -1,6 +1,7 @@
 // Soạn thảo thật chạy trong tab và khung (phiếu P-B95, Bảng ca), trên bộ lệnh mẫu. Thứ tự lệnh với khung giả ở
 // `edit-handover.test.js`; ở đây kiểm cùng các ca trên màn.
 import { expect, test } from "@playwright/test";
+import { PARAMS } from "../src/lib/types/gen/params";
 import { sampleIpc } from "./support/sample-ipc.js";
 
 const SAMPLE_KEY = "lilikan.sample";
@@ -357,9 +358,11 @@ test("case 11: closing the window saves the side frame that is being edited", as
   await expect(page.getByRole("dialog")).toBeVisible();
   await button(page.getByRole("dialog"), "Tiếp tục viết").click();
   await editable(page, "Mười một", true);
-  // Lượt tự lưu xong thì đóng được mà không hỏi.
+  // Lượt lỗi gửi lại sau `thu_lai_khi_loi_dau` (P-E93); lưu xong thì đóng được mà không hỏi.
   await expect
-    .poll(() => saved(page, docs["Mười một"]))
+    .poll(() => saved(page, docs["Mười một"]), {
+      timeout: PARAMS.luu.thu_lai_khi_loi_dau + 5000,
+    })
     .toContain("Trước khi đóng.");
   await requestClose(page);
   await expect.poll(async () => (await closeResults(page)).at(-1)).toBe(true);
@@ -727,7 +730,7 @@ test("one format bar spans all frames, keeps its place and follows the edit righ
   expect(await formatBar(page).boundingBox()).toEqual(place);
 });
 
-test("F6 goes from the tab strip to the format bar, then to the frames", async ({
+test("F6 goes from the tab strip to the format bar, the frames, then the tools and the status bar", async ({
   page,
 }) => {
   await openPair(page);
@@ -747,7 +750,20 @@ test("F6 goes from the tab strip to the format bar, then to the frames", async (
   await page.keyboard.press("F6");
   await inFrame("Mười một");
   await page.keyboard.press("F6");
+  await expect(page.locator("[data-tool-button]").first()).toBeFocused();
+  await page.keyboard.press("F6");
+  await expect(
+    page.locator("[data-status-bar] button:visible").first(),
+  ).toBeFocused();
+  await page.keyboard.press("F6");
+  await expect(
+    page.locator("nav[data-position] a[href]").first(),
+  ).toBeFocused();
+  await page.keyboard.press("F6");
   await expect(selectedTab(page)).toBeFocused();
+  await page.keyboard.press("Shift+F6");
+  await page.keyboard.press("Shift+F6");
+  await page.keyboard.press("Shift+F6");
   await page.keyboard.press("Shift+F6");
   await inFrame("Mười một");
 });

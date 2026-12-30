@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-31, MD-32. TL sửa 30/12 theo mô phỏng [#1282](https://github.com/nguyenvanhoang0/Lilikan/pull/1282). Vòng 2 [#1289](https://github.com/nguyenvanhoang0/Lilikan/pull/1289): TL chốt nốt. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-92.
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, Schema · **Mô phỏng** #1289 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, Schema · **Mô phỏng** #1289 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp); **Mở khóa** [P-E31](P-E31-noi-trang-soan-ho-so.md)
 
 ## Mục lục đọc
@@ -80,14 +80,15 @@ Lập 60 hồ sơ, danh sách phân biệt được hai người cùng tên Sáu
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 2: hồ sơ đã có tóm tắt thì không đọc bài; ghi số đo khi 5.000 hồ sơ đều trống tóm tắt.
+- [x] Mọi ca của Bảng ca; ca 2: hồ sơ đã có tóm tắt thì không đọc bài; ghi số đo khi 5.000 hồ sơ đều trống tóm tắt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1345 đã duyệt Đạt.
 
 ## Không làm
 
@@ -95,4 +96,21 @@ Màn ([P-E31](P-E31-noi-trang-soan-ho-so.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10. Đọc thêm: báo cáo mô phỏng #1289; `ideas.rs` 204–250 (cách nhận ra lượt gửi lại qua `core_events`); `copy/fields.rs`, `package/load/fields.rs` (trường có sẵn đi qua sao chép và gói).
+- **Đã xong** `wiki_profile_summary_set`; `suggestion` ở `wiki_definition_create`; `suggestions` ở `wiki_definition_list`; `body_line` ở danh sách và trang hồ sơ; bảng `[wiki_field_suggestion]` 29 trường, có phép kiểm mục và tên trùng.
+- **`body_line`** là trường riêng, có mặt nghĩa là lấy từ bài. `summary` luôn đúng chữ tác giả ghi, nên màn gửi lại làm `expected_summary` được ngay.
+- **Đỏ trước** Mã cũ chưa có lệnh để gọi, nên đo bằng gài lỗi: 15 lỗi gài vào mã đúng, chia hai lượt chạy, làm 15 trong 16 ca của `tests/summary.rs` và `tests/field_suggestions.rs` đỏ. Ca còn lại (Lưu trữ, Wiki tắt, kho chỉ đọc) là hồi quy của khuôn `edit`.
+- **Số đo** 5.000 hồ sơ của một Truyện, mỗi bài khoảng 1.500 tiếng, bản release trên Linux, đọc hết 26 trang cỡ 200: đều trống tóm tắt 1.139 ms (trang chậm nhất 48 ms); đều có tóm tắt 498 ms (20 ms).
+- **Kiểm** fmt, clippy, kiểu TS, mọi `check_*.py` đạt; `kiem_tra.py` 2523, `kiem_hop_dong.py` 771. Lõi 3711 ca đạt, Tauri 470 ca đạt. Ba ca `p_c13` về tệp chỉ đọc hỏng do chạy bằng root; người dùng thường thì đạt 21/21. App `check`, `lint`, `format:check` đạt; chưa chạy Playwright (app chỉ đổi tệp sinh). Chưa thử trên Windows.
+- **Khác phiếu** Chưa dời `first_text` khỏi `drafts.rs`: tệp ngắn đi 26 dòng thì mục 5 Mục lục đọc của P-A96 (đang mở #1296) trỏ ra ngoài tệp và CI đỏ, mà PR này không được sửa phiếu khác. N4 có `first_written_line` cho Wiki; Bản thảo giữ hàm cũ.
+- **Cần biết khi gộp** Chạm #1314 (P-K08) ở `fields.rs`, `read_model.rs`, `wiki.rs`, `main.rs`, `lenh_nen_v0.toml`: bên gộp sau lấy `main`.
+- **Tiêu hao** Một phiên, không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Dời `first_text` sau khi #1296 gộp, hay cho PR này sửa ô đó của P-A96?
+2. Mục Tổng quan đã bỏ khỏi trang thì `body_line` trống. Đúng ý không?
+3. Gửi lại một lượt đã ghi mà tóm tắt nay đã khác: trả `conflict.stale`, không ghi. Đúng ý không?
+4. Số 200 của tóm tắt đang là hằng trong `summary.rs`, vì Phạm vi không có `tham_so_mac_dinh.toml`. Có đưa vào đó không?
+
+**Đóng phiếu (TL, 30/12):** PR #1345 đã gộp vào `main` qua PR ghép #1377. (1) dời `first_text` sau khi #1296 gộp; (2), (3) đúng ý; (4) số 200 vào `tham_so_mac_dinh.toml` ở PR danh mục gom sau.

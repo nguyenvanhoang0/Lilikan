@@ -39,9 +39,13 @@ aliases: Array<WikiAlias>,
  */
 type_codes: Array<string>, 
 /**
- * Tóm tắt, trống khi chưa có.
+ * Tóm tắt tác giả ghi, trống khi chưa có.
  */
 summary: string | null, 
+/**
+ * Dòng đầu của bài ở mục Tổng quan, để hiện thay tóm tắt. Chỉ có khi tóm tắt trống và bài có chữ.
+ */
+body_line?: string, 
 /**
  * Lần sửa mới nhất của hồ sơ và các trường của nó.
  */

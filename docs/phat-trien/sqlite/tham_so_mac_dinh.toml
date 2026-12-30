@@ -9,7 +9,9 @@ tu_luu_lang = { gia_tri = 1500, don_vi = "ms", trang_thai = "thu", nguon = "đ�
 tu_luu_toi_da = { gia_tri = 10000, don_vi = "ms", trang_thai = "thu", nguon = "đề xuất, duyệt 03/12", mo_ta = "Gõ liên tục vẫn ghi ít nhất mỗi khoảng này" }
 ghi_khi_doi_dich = { gia_tri = true, don_vi = "bool", trang_thai = "chot", nguon = "17 §5.2", mo_ta = "Chuyển Doc, chủ động lưu, kết phiên: chốt phần đang sửa ngay" }
 cho_ket_qua_toi_da = { gia_tri = 15000, don_vi = "ms", trang_thai = "thu", nguon = "B05-Q9d, 07/12", mo_ta = "Hạn chờ kết quả một lượt lưu qua IPC trước khi coi như chưa có kết quả và gửi lại" }
-gui_lai_toi_da = { gia_tri = 3, don_vi = "lần", trang_thai = "thu", nguon = "B05-Q8, 07/12", mo_ta = "Số lần gửi lại một lượt lưu chưa có kết quả trước khi dừng vòng lưu (MHT-06)" }
+gui_lai_toi_da = { gia_tri = 3, don_vi = "lần", trang_thai = "thu", nguon = "B05-Q8, 07/12", mo_ta = "Số lần gửi lại nhanh một lượt lưu chưa có kết quả, trước khi dừng vòng lưu (internal.bug) hoặc vào nhịp thu_lai_khi_loi_dau (quá hạn) (MHT-06)" }
+thu_lai_khi_loi_dau = { gia_tri = 5000, don_vi = "ms", trang_thai = "thu", nguon = "TL 30/12, P-E93", mo_ta = "Nghỉ bao lâu rồi gửi lại lượt lưu gặp lỗi cho phép thử lại; mỗi lần lỗi tiếp thì gấp đôi" }
+thu_lai_khi_loi_tran = { gia_tri = 60000, don_vi = "ms", trang_thai = "thu", nguon = "TL 30/12, P-E93", mo_ta = "Khoảng nghỉ dài nhất giữa hai lần thử lưu lại" }
 nhac_don_phan_dem = { gia_tri = 7, don_vi = "ngày", trang_thai = "thu", nguon = "17 §8", mo_ta = "Nhắc dọn bản cứu phần đệm cục bộ" }
 
 [lich_su]
@@ -87,6 +89,7 @@ anh_byte_toi_da = { gia_tri = 20, don_vi = "MiB", trang_thai = "thu", nguon = "T
 anh_canh_toi_da = { gia_tri = 12000, don_vi = "px", trang_thai = "thu", nguon = "TL 22/12 (P-A50)", mo_ta = "Cạnh dài tối đa của ảnh khi nhập; kiểm từ phần đầu tệp, trước khi giải mã điểm ảnh" }
 anh_moi_luot = { gia_tri = 24, don_vi = "ảnh", trang_thai = "thu", nguon = "chủ dự án 23/12 (P-A50, PR #555)", mo_ta = "Số ảnh lib_image_list trả mỗi lượt khi vắng limit; màn đổi ảnh tải thêm khi cuộn" }
 ban_thao_moi_lan = { gia_tri = 10, don_vi = "dòng", trang_thai = "thu", nguon = "TL 22/12 (P-B59, mô phỏng #591)", mo_ta = "Số bản thảo mỗi lượt tải ở danh sách Bản thảo của Thư viện, Truyện, Quyển; bấm Hiện thêm thì tải thêm bấy nhiêu" }
+ban_thao_doi_moi_luot = { gia_tri = 200, don_vi = "bản", trang_thai = "thu", nguon = "TL 30/12 (P-A97)", mo_ta = "Số bản thảo tối đa của một lượt dời lib_drafts_move; vượt thì input.invalid" }
 
 [kiem_tra]
 # Ngưỡng của khung Kiểm tra trong lúc viết (P-B98; chủ dự án chốt theo thiết kế 24/12). Đúng bằng ngưỡng câu, đoạn thì chưa báo.

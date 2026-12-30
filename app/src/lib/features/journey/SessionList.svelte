@@ -25,7 +25,8 @@
   interface Props {
     onvisible?: (sessions: readonly JourneySession[]) => void;
     data: JourneyData;
-    lead: string;
+    // Bỏ trống khi màn đang xem một ngày, dòng «Đang xem …» đứng thay.
+    lead?: string;
     sessions: readonly JourneySession[];
     gaps: readonly DayRange[];
     onopen?: (link: JourneyLink) => void;
@@ -51,7 +52,7 @@
   });
 </script>
 
-<p class="lead">{lead}</p>
+{#if lead}<p class="lead">{lead}</p>{/if}
 <ul aria-label={t("journey.tab.sessions")}>
   {#each rows as row (row.key)}
     {#if row.kind === "gap"}
