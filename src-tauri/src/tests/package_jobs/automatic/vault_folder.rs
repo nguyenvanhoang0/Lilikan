@@ -29,19 +29,26 @@ impl Desk {
     }
 }
 
-/// Mọi tệp dưới `folder`, kèm nội dung.
-fn files(folder: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+fn paths(folder: &Path) -> Vec<PathBuf> {
     let mut found = Vec::new();
     for entry in fs::read_dir(folder).unwrap() {
         let path = entry.unwrap().path();
         if path.is_dir() {
-            found.extend(files(&path));
+            found.extend(paths(&path));
         } else {
-            found.push((path.clone(), fs::read(&path).unwrap()));
+            found.push(path);
         }
     }
     found.sort();
     found
+}
+
+/// Mọi tệp dưới `folder`, kèm nội dung.
+fn files(folder: &Path) -> Vec<(PathBuf, Vec<u8>)> {
+    paths(folder)
+        .into_iter()
+        .map(|path| (path.clone(), fs::read(&path).unwrap()))
+        .collect()
 }
 
 #[test]
@@ -189,6 +196,7 @@ fn a_vault_folder_lost_during_a_backup_leaves_the_scope_waiting() {
     fs::rename(&folder, &away).unwrap();
     held.release();
     desk.wait_idle();
+    assert!(!folder.exists());
     fs::rename(&away, &folder).unwrap();
     let listed = desk.list_story(&chapter.story);
     assert_eq!(listed["state"], "pending", "{listed}");
@@ -276,9 +284,10 @@ fn a_vault_without_a_folder_has_no_destination() {
     let desk = Desk::open(root.path(), "vault");
     let chapter = desk.chapter();
     desk.save(&chapter.target, "Chữ", "session_end");
-    let (database, _) = files(&root.path().join("data"))
+    // Chỉ tìm theo tên: Windows khóa tệp SQLite đang mở nên không đọc được nội dung.
+    let database = paths(&root.path().join("data"))
         .into_iter()
-        .find(|(path, _)| path.ends_with("workspace.sqlite3"))
+        .find(|path| path.ends_with("workspace.sqlite3"))
         .unwrap();
     Connection::open(database)
         .unwrap()

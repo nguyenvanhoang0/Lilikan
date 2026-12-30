@@ -184,7 +184,7 @@ impl Backup<'_> {
                         .saturating_add(journal.as_ref().map_or(0, |snapshot| snapshot.bytes));
                     support::check_space(io, self.vault.directory(), &base, bytes, available)?;
                     check_cancelled(cancel)?;
-                    io.run(|| fs::create_dir_all(&root))?;
+                    support::create_root(io, &base, &root)?;
                     plan = Some((info, journal));
                     Ok(())
                 }

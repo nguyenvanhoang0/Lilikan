@@ -342,6 +342,23 @@ impl Drop for JournalSnapshot {
     }
 }
 
+/// Tạo thư mục của phạm vi trong nơi lưu, không bao giờ tạo lại chính nơi lưu: nơi đó mất giữa lượt thì phải
+/// là lỗi, không phải một thư mục rỗng thế chỗ thư mục của tác giả (P-E75).
+pub(super) fn create_root(io: StagingIo<'_>, base: &Path, root: &Path) -> Result<(), AppError> {
+    let inside = root.strip_prefix(base).map_err(|_| {
+        AppError::new("internal.bug").with_detail("Backup root is outside the destination")
+    })?;
+    let mut path = base.to_path_buf();
+    for part in inside.components() {
+        path.push(part);
+        io.run(|| match fs::create_dir(&path) {
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+            result => result,
+        })?;
+    }
+    Ok(())
+}
+
 pub(super) fn check_space(
     io: StagingIo<'_>,
     workspace: &Path,

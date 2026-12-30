@@ -145,7 +145,7 @@ Gói Toàn Thư viện tự động ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md)); 
 
 Đã đọc 25/25. Đọc thêm: `job-run.svelte.ts` (cách gửi lại việc), `studio-status.ts` (`readLastBackup` nằm ở đó, không ở `App.svelte`), `n1_vault/backup/mod.rs`.
 
-**Đã làm.** `active_destination` ở `manual.rs` tính nơi lưu lúc dùng: nơi tác giả chọn, không thì thư mục kho. `VaultBackupListRes` thêm `follows_vault`, `same_drive`, `unavailable`. Lõi mở `backup::check_location` cho P-E78. Thư mục kho mất giữa lượt thì phạm vi chờ, không ghi lỗi. Giao diện đọc nơi lưu từ `vault_backup_list`.
+**Đã làm.** `active_destination` ở `manual.rs` tính nơi lưu lúc dùng: nơi tác giả chọn, không thì thư mục kho. `VaultBackupListRes` thêm `follows_vault`, `same_drive`, `unavailable`. Lõi mở `backup::check_location` cho P-E78. Thư mục kho mất giữa lượt thì phạm vi chờ, không ghi lỗi. Lõi không tạo lại nơi lưu đã mất giữa lượt (`support::create_root`; CI Windows bắt được lỗi này ở lượt đầu). Giao diện đọc nơi lưu từ `vault_backup_list`.
 
 **Đã chọn**
 
@@ -158,7 +158,7 @@ Gói Toàn Thư viện tự động ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md)); 
 - `backup-failure.spec.js`, «ca 8: no destination…»: câu dòng nhắc cũng đổi theo khóa `library.backup.synced`.
 - `resume.spec.js`, «every item turned off in Settings…»: giữ kỳ vọng.
 
-**Chưa kiểm trên Windows:** phép so ổ (ca `cfg(windows)` chỉ chạy ở CI) và ca 1, 4, 7 của Người kiểm.
+**Windows:** phép so ổ đạt ở CI; ca 1, 4, 7 chờ Người kiểm.
 
 **Chỗ lệch bản sao** (canvas `1798520565-0dc5`)
 
