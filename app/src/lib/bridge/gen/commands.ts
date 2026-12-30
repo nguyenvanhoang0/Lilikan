@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 bdfa918b1007e03e1125f6367a1d2d7bbad1433cf824285fe9f7248b6d7aa388
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 845f8534500516c33920809fcad2702602db86b32003cab12670d8f49a92ba5a
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -385,6 +385,8 @@ import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeS
 import type { WikiProfileVolumeSetRes } from "../../types/gen/WikiProfileVolumeSetRes";
 import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
 import type { WikiSectionAddRes } from "../../types/gen/WikiSectionAddRes";
+import type { WikiSectionBodyCreateReq } from "../../types/gen/WikiSectionBodyCreateReq";
+import type { WikiSectionBodyCreateRes } from "../../types/gen/WikiSectionBodyCreateRes";
 import type { WikiSectionCreateReq } from "../../types/gen/WikiSectionCreateReq";
 import type { WikiSectionCreateRes } from "../../types/gen/WikiSectionCreateRes";
 import type { WikiSectionHiddenSetReq } from "../../types/gen/WikiSectionHiddenSetReq";
@@ -1255,6 +1257,10 @@ export function wikiProfileVolumeSet(req: WikiProfileVolumeSetReq): Promise<Wiki
 
 export function wikiSectionAdd(req: WikiSectionAddReq): Promise<WikiSectionAddRes> {
   return invoke<WikiSectionAddRes>("wiki_section_add", { req }).catch(throwAppError);
+}
+
+export function wikiSectionBodyCreate(req: WikiSectionBodyCreateReq): Promise<WikiSectionBodyCreateRes> {
+  return invoke<WikiSectionBodyCreateRes>("wiki_section_body_create", { req }).catch(throwAppError);
 }
 
 export function wikiSectionCreate(req: WikiSectionCreateReq): Promise<WikiSectionCreateRes> {

@@ -120,6 +120,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         idea::idea_review_close,
         wiki::wiki_section_add,
         wiki::wiki_section_create,
+        wiki::wiki_section_body_create,
         wiki::wiki_section_move,
         wiki::wiki_section_rename,
         wiki::wiki_section_hidden_set,

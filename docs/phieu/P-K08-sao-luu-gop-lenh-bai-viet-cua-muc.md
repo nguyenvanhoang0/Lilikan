@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói, trang soạn hồ sơ.
 - **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 5. TL viết lại theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076): phần gộp tách sang [P-K09](P-K09-gop-ho-so-co-bai-viet.md). Nhật ký viết chuyển sang [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) (chủ dự án chốt 29/12 07:07). Vòng 2 [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087): TL chốt nốt. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 4. Theo cách mới của [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) (mô phỏng [#1135](https://github.com/nguyenvanhoang0/Lilikan/pull/1135), TL 29/12).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1087 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1087 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113) ([P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) đã gộp #1195) ([P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) đã gộp #1236) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-K09](P-K09-gop-ho-so-co-bai-viet.md), [P-F16](P-F16-ho-so-dung-chung-vao-truyen.md)
 
 ## Mục lục đọc
@@ -74,15 +74,15 @@ Hồ sơ Ông Sáu có bài 300 và 500 tiếng ở hai mục. Phục hồi vào
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (không nộp riêng, lam-tu-dong.md mục 4 điều 5)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
-- [ ] Bộ thử sao lưu, nhập gói sẵn có đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa (ca 2, 8 là hồi quy, xanh sẵn).
+- [x] Bộ thử sao lưu, nhập gói sẵn có đạt, không sửa kỳ vọng, trừ hai ca kiểm chỗ từ chối mà phiếu này bỏ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -91,4 +91,24 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9 mục phiếu, 12/12 mục `bat-dau`, 1/1 mục `ma-rust`, báo cáo mô phỏng #1087. Đọc thêm: phần còn lại của `m02_wiki/package/` (chỗ sửa), `n1_vault/package/codecs.rs` (`owned_documents`), `n3_editor/body.rs`.
+- **Đã xong**
+  - Gói mang `sections[].body_doc_id` và Doc của mọi bài, kể cả mục đang ẩn. Mục chưa viết thì trường này vắng, nên gói của hồ sơ chưa có bài không đổi.
+  - Sao chép cả Truyện, Sao chép riêng một hồ sơ lúc nhập, lệnh sao chép một hồ sơ: bản sao có Doc riêng.
+  - Lấy hồ sơ mà mục ở máy đang trỏ bài khác: xem trước không cho, khóa lý do `body_unlinked`; nhập thẳng thì `conflict.state` trước lô đầu.
+  - Lệnh `wiki_section_body_create` trả `body { context_id, doc_id }`; `wiki_profile_get` trả `body` ở từng mục, vắng khi chưa viết.
+  - Bỏ chỗ từ chối ở sao lưu và sao chép; gộp vẫn từ chối tới P-K09. `create_section_body` nay trả `DocTarget`.
+- **Bộ thử** `package_tests/bodies.rs`, `package_tests/incoming/bodies.rs`, `tests/section_body.rs`, `src-tauri/src/tests/wiki/bodies.rs`, `tests/activity/wiki.rs`. Bảng ca và kết quả trên mã cũ ở thân PR.
+- **Bộ thử cũ đổi kỳ vọng** Hai ca của P-K07 kiểm đúng chỗ từ chối mà phiếu này bỏ (sao lưu, sao chép).
+- **«Cửa sổ thật»** kiểm qua IPC trên kho thật với webview giả của bộ thử Tauri, chưa bấm tay trên Windows.
+- **Kiểm** `cargo fmt`, `clippy -D warnings`, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py`, `pnpm check`, `lint`, `format:check` đạt. `cargo test --workspace`: 4.146 đạt, 18 bỏ qua, 3 đỏ (`p_c13_…` về chỉ mục chỉ đọc, do chạy bằng root; chạy bằng người dùng thường thì đạt). Chưa chạy trên Windows, chờ CI.
+- **Còn mở**
+  - Giữ hồ sơ thì bài của gói nằm lại trong kho, không hiện ở đâu (Bất biến 4).
+  - Lấy hồ sơ mà **Sao chép riêng Doc** của bài: bị từ chối ở lô mô-đun, sau khi lô lõi đã ghi; bài ở máy còn nguyên. Chỉ N1 thấy mọi quyết định cùng lúc nên thuộc [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md). Chỉ Sao chép Doc đó mà không chọn gì cho hồ sơ thì cả lượt bị từ chối, kho không đổi.
+  - [P-E28](P-E28-noi-man-nhap-goi.md) cần câu dịch cho `body_unlinked`.
+- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Gói có mục **chưa viết**, máy đã có bài ở mục đó, chọn Lấy: phiếu không nêu. Đã chọn cho Lấy và giữ bài ở máy, xem trước không báo khác vì riêng điều đó, vì app không có thao tác gỡ bài và đây là hành vi sẵn có. Giữ vậy được không?
+2. Khóa lý do `body_unlinked` do phiếu này đặt, cạnh `merge_state`, `in_use`. Giữ tên này không?
