@@ -22,6 +22,7 @@ pub use discovery::{
 pub(super) use publications::publish_rebuilt_library;
 use publications::{Inventory, Source, Verified};
 use queue::{Queue, lock};
+pub use support::check_location;
 
 mod candidates;
 mod discovery;

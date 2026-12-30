@@ -1,4 +1,4 @@
-<!-- Hộp thêm và sửa cảnh (phiếu P-B70, P-F14): Tên, Loại, Tóm tắt. Gửi lại đủ cả ba vì lõi ghi đè cả ba. -->
+<!-- Hộp thêm cảnh dự kiến và sửa cảnh (phiếu P-B70, P-F14): Tên, Loại, Tóm tắt. Gửi lại đủ cả ba vì lõi ghi đè cả ba. -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";

@@ -1,0 +1,102 @@
+# P-G42 · Giao diện không dựng được hay bị treo thì tự mở lại, không để màn trắng
+
+- **Tạo lúc** 2026-12-30 20:18 (UTC+07:00)
+- **Ảnh hưởng đến** Cửa sổ chính, khởi động.
+- **Bản sửa của** Không có. Chủ dự án báo 30/12 20:05: để app mở khoảng 4 giờ thì màn trắng cả thanh tiêu đề. Ảnh Console 20:13: trang vừa tải lại, bảy tệp giao diện hỏng vì `net::ERR_NETWORK_CHANGED`; Ctrl+R thì app lên lại. TL dựng lại được 30/12. Chủ dự án duyệt nội dung phiếu 20:16.
+
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md), [P-B21](P-B21-man-su-co-theo-a19.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+
+## Mục lục đọc
+
+**7 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G42`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/index.html` | dòng 1–12 | 1–12 | 23 |
+| 2 | `app/src/app/main.ts` | dòng 1–114 | 1–114 | 526 |
+| 3 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
+| 4 | `src-tauri/src/window_recovery/webview.rs` | dòng 1–59 | 1–59 | 144 |
+| 5 | `src-tauri/src/window_recovery/windows.rs` | dòng 60–125 | 60–125 | 196 |
+| 6 | `src-tauri/src/window_recovery/activation.rs` | dòng 277–470 | 277–470 | 563 |
+| 7 | `docs/phieu/P-B16-giao-dien-sap-khong-ket-cua-so.md` | dòng 26–66 | 26–66 | 1.304 |
+
+## Mục tiêu
+
+Chạy từ mã nguồn, để app mở, máy ngủ rồi thức: mạng đổi trạng thái đúng lúc trang đang tải lại, vài tệp giao diện hỏng. Một, hai giây sau app tự hiện lại, không phải bấm gì. Nay màn chỉ còn màu nền, mất cả thanh tiêu đề, đứng mãi tới khi bấm Ctrl+R.
+
+Giao diện bị treo ở bản cài thì cũng tự mở lại. Nay adapter chỉ xử lý khi tiến trình hiển thị **sập**, bỏ qua sự kiện «không phản hồi» của WebView2.
+
+## Nguyên nhân
+
+- Vite mất kết nối rồi nối lại thì tự tải lại cả trang. Trong lượt đó chỉ cần một mô-đun của `main.ts` không tải được là `#app` trống, không câu báo; tệp tải được trở lại thì trang vẫn trống.
+- Bản cài mang sẵn tệp giao diện, không qua Vite, nên không gặp đường này. Nhưng khi giao diện không dựng được vì lý do khác thì cũng trống như vậy.
+- `webview2/lib.rs`, `on_failure`: chỉ nhận hai loại tiến trình thoát, các loại khác rơi vào `_ => {}`.
+
+## Bất biến
+
+1. Cửa sổ chính không bao giờ đứng ở màn trống: hoặc đang tự thử, hoặc có câu và nút.
+2. Mọi vòng tự thử đều có giới hạn; không vòng tải lại vô tận.
+3. Giao diện chỉ **bận** thì không bị tải lại: phải hỏi mà không có trả lời mới coi là treo. Chữ đã lưu bền giữ nguyên; phần chưa lưu theo Bất biến 6 của P-B16.
+4. Tự mở lại vì treo dùng **chung bộ đếm** với sập (`tai_lai_giao_dien_toi_da`).
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Tải lại trang, vài tệp `vi.json`, `.svelte` hỏng, mạng ổn lại sau 1 giây | app tự lên lại, đúng địa chỉ cũ |
+| 2 | Tệp hỏng mãi | thử tối đa năm lần, chờ 0,5, 1, 2, 4, 8 giây; rồi hiện «Chưa mở được giao diện», «Phần đã lưu vẫn an toàn trong kho.» và nút «Tải lại» |
+| 3 | Bấm «Tải lại» ở ca 2 khi đã hết lỗi | app lên lại; bộ đếm về 0 |
+| 4 | Đang chờ thử lại | sau 1 giây có chữ «Đang mở lại giao diện…», không để trống |
+| 5 | `main.ts` tải được nhưng ném lỗi trước khi dựng xong | như ca 2, không thử lại nhiều lần: một lần rồi hiện màn báo |
+| 6 | App dựng xong bình thường | xóa bộ đếm; lần hỏng sau lại có đủ năm lượt |
+| 7 | `sessionStorage` không dùng được | không thử lại, hiện ngay màn báo |
+| 8 | Alt+F4, đóng từ thanh tác vụ khi đang ở màn báo | đóng được, theo đường dự phòng của P-B16 |
+| 9 | WebView2 báo «không phản hồi»; hỏi thì giao diện trả lời trong hạn | không làm gì |
+| 10 | Báo «không phản hồi», hỏi không có trả lời, và kéo dài quá hạn treo | tự tải lại, tính một lượt; có dải «Lilikan vừa mở lại giao diện» |
+| 11 | Treo khi đã hết lượt tự mở lại | hộp sự cố như khi sập lần ba |
+| 12 | Sự kiện tới nhiều lần trong một đợt treo; tới khi hộp «không phản hồi» của P-B17 đang mở; khi đang đóng | một đợt một lần xử lý; không mở hộp thứ hai; không cản việc đóng |
+| 13 | Treo ba lần rải trong ngày, giữa chừng dùng bình thường | như giới hạn hiện có, không đặt lại bộ đếm |
+| 14 | Ca 2, ca 10 | để lại một dòng ở tệp báo lỗi: loại, không địa chỉ, không chữ |
+
+## Phạm vi sửa
+
+`app/index.html`, `app/src/app/main.ts`, `app/tests/` (một tệp mới); `src-tauri/src/webview2/lib.rs`, `src-tauri/src/window_recovery.rs`, `src-tauri/src/window_recovery/` và bộ thử; `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` nhóm `[cua_so]` (hai tham số ở Hợp đồng, phiếu cho phép), `danh_muc_ma.toml` (loại mẫu của ca 14, phiếu cho phép); tệp sinh; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không migration, không lệnh mới.
+
+## Hợp đồng
+
+- **Phần khởi động** nằm ngay trong `index.html`, trước thẻ nạp `main.ts`, không import gì: mọi tệp khác đều có thể là tệp hỏng. Vì vậy chữ của ca 2, ca 4 viết thẳng ở đây, không qua `t()`; ghi chú lý do cạnh mã.
+- Bắt lỗi nạp bằng `onerror` của thẻ `script type="module"`: lỗi của mô-đun con cũng dẫn tới đó. TL đã thử cách này trên Chromium: tự lên lại sau một lượt. Lần nạp trễ `IncidentWindow.svelte` trong `main.ts` cũng phải đi vào cùng đường.
+- Bộ đếm ở `sessionStorage`, bọc `try`. `main.ts` xóa nó sau khi `mount` xong.
+- Màn báo dùng màu nền, màu chữ viết sẵn cho Sáng và Tối theo hệ thống; nút tải lại giữ nguyên địa chỉ. Cửa sổ không có thanh tiêu đề của Windows: để vùng trên cùng kéo được (`data-tauri-drag-region`).
+- **Phần treo:** `Failure` thêm `Unresponsive`, từ `COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE`. WebView2 bắn sự kiện này lặp lại vài giây một lần khi còn treo. Dùng phép hỏi sẵn có ở `activation.rs`, không viết phép hỏi thứ hai.
+- Tham số: `tu_nap_lai_khi_khoi_dong = 5` (lần), `giao_dien_treo_toi_da = 30000` (ms, tính từ sự kiện đầu của đợt), cả hai `thu`. `index.html` không đọc được tệp tham số: ghi số ở đó và có một ca so hai nơi.
+- Ca 14 theo khuôn `search_index` của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md). Màn báo ở ca 2 gọi được adapter thì ghi, không được thì thôi.
+- [P-F23](P-F23-cua-so-nho-co-va-cho-dung.md) (#1486) đang sửa `window_recovery.rs`, `windows.rs`; [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) sẽ sửa cửa sổ Sự cố, `main.ts`: bên gộp sau lấy `main`.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-05, MHT-06; bản cài và `pnpm tauri dev`; máy ngủ rồi thức, mạng đổi trạng thái.
+- **Ngoài miền:** Vite tắt hẳn (WebView2 hiện trang lỗi của nó); tiến trình chính treo (A19 mục 3); tắt cơ chế ngừng vẽ khi cửa sổ bị che.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Khởi động: ca 1 đến 8
+- [ ] Treo: ca 9 đến 13; ca 14
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca. Ca 1, 2 đỏ trước khi sửa: Playwright chặn vài tệp rồi `reload()`. Ca 9 đến 13 bằng sự kiện giả gửi vào bộ xử lý, như bộ thử của P-B16.
+- [ ] Bộ thử của P-B16, P-B17, P-B21, P-B34 đạt, không đổi kỳ vọng.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+- [ ] **Người kiểm:** chạy `pnpm tauri dev` trên Windows, tắt rồi bật Wi-Fi, cho máy ngủ rồi thức: app tự lên lại.
+
+## Không làm
+
+Sửa cách Vite tải lại trang.
+
+## Bàn giao
+
+Điền trước khi mở PR.
