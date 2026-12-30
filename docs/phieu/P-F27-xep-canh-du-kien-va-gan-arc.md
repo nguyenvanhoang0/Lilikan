@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Timeline của Truyện, Timeline độc lập.
 - **Bản sửa của** Không có. Gộp P-E59 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-61, MD-63, MD-64. Lõi và lệnh đã có đủ, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 5 đến 7. TL chốt 30/12 theo mô phỏng vòng 2 [#1506](https://github.com/nguyenvanhoang0/Lilikan/pull/1506).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1506 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1506 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-F26](P-F26-timeline-canh-nam-dung-chuong.md) đã gộp #1424); **Mở khóa** —
 
 ## Mục lục đọc
