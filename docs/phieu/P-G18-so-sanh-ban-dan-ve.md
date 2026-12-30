@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** So sánh phiên bản.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-99. TL đã đọc `compare.rs`: ghép theo ID, theo vị trí chỉ khi một bên không có ID. TL sửa 30/12 theo mô phỏng [#1358](https://github.com/nguyenvanhoang0/Lilikan/pull/1358). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 3, 10. TL chốt 30/12 theo mô phỏng vòng 2 [#1374](https://github.com/nguyenvanhoang0/Lilikan/pull/1374).
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7) · **Mô phỏng** #1374 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7) · **Mô phỏng** #1374 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -65,15 +65,15 @@ Chị Lam sửa 8 câu trong Chương 12 dài 90 đoạn bằng Word rồi gửi
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp riêng, theo `lam-tu-dong.md` mục 4; điều phiếu yêu cầu nêu nằm ở Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 đến 5, 5b, 7, 9, 10, 11 đỏ trước khi sửa; ca 6 xanh từ trước, là ca giữ.
-- [ ] Bộ thử của P-A76, P-B82 đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1 đến 5, 5b, 7, 9, 10, 11 đỏ trước khi sửa; ca 6 xanh từ trước, là ca giữ.
+- [x] Bộ thử của P-A76, P-B82 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -82,4 +82,19 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 3/3, và báo cáo mô phỏng #1358, #1374.
+- **Đã xong:** chị Lam sửa 8 câu trong 90 đoạn rồi dán về thì So sánh ra đúng 8 «Sửa», 82 không đổi. Cặp theo ID và theo vị trí giữ như cũ, kể cả «dời».
+- **Cách ghép:** sau ID và vị trí, đoạn còn thừa ở cả hai bên được ghép trong từng khoảng giữa các cặp mốc cùng tăng.
+  - Độ giống: hệ số Dice trên tập tiếng (NFC, chữ thường, bỏ dấu câu ở biên), ghép từ 0,5 trở lên. Chữ giống hệt được điểm cao nhất, chấm chung một lượt. Hòa điểm lấy cặp đứng trước.
+  - Độ phức tạp: tích số đoạn hai bên của khoảng. Ca 8 là 360.000 cặp.
+  - Khoảng quá 1.000.000 cặp chỉ ghép chữ giống hệt: ưu tiên chữ chỉ có một ở mỗi bên, không có thì ghép chữ lặp theo thứ tự.
+- **Đo ở bản phát hành** (Linux, qua `ver_compare`, 7 lượt): 600 đoạn, sửa hết 27–29 ms, sửa 8 đoạn 19–22 ms. 3.000 đoạn: 73–101 ms; ba khoảng gần trần: 126–145 ms.
+- **Tham số mới:** `so_sanh.cap_doan_toi_da`. #1423, #1409, #1365 cũng sửa `tham_so_mac_dinh.toml`: bên gộp sau sinh lại `params.ts`.
+- **Kiểm:** fmt, clippy, bộ kiểm Python, `check`, `lint`, `format:check`, 622 ca Node, 47 ca Playwright `versions` đạt. `cargo test` đạt, trừ ba ca `rebuild_faults::p_c13_*` về tệp chỉ đọc: máy chạy bằng root nên đỏ, chạy bằng tài khoản thường thì xanh.
+- **Còn mở:** chưa đo trên Windows, chưa thử chữ Word dán thật qua Tiptap. Bản mẫu `compare.sample.ts` chưa có bước ghép theo chữ, đã ghi ở dòng đầu tệp.
+- **Tiêu hao:** một phiên; phiên tự động không đọc được % hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp, không chặn duyệt):
+
+1. Khoảng quá trần, sau khi ghép chữ giống hệt, tách thành khoảng nhỏ. Khoảng nhỏ dưới trần được chấm điểm như thường, nên 3.000 đoạn sửa 8 vẫn ra 8 «Sửa» như số đo của #1374. Có đúng ý «chỉ xét chữ giống hệt» không?
+2. Ngưỡng 0,5 nằm trong mã, vì phiếu chỉ cho thêm tham số trần. Có cần đưa vào `tham_so_mac_dinh.toml` không?

@@ -22,6 +22,10 @@ moc_phien_hang_ngay = { gia_tri = 30, don_vi = "ngày", trang_thai = "thu", nguo
 moc_phien_hang_tuan_den = { gia_tri = 180, don_vi = "ngày", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Từ ngày 31 đến đây giữ một phiên mỗi tuần" }
 ngan_sach_tu_dong = { gia_tri = 512, don_vi = "MiB", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Byte blob nén chỉ do lịch sử tự động giữ, mỗi Thư viện" }
 
+[so_sanh]
+# So hai mốc của một Doc (dùng: P-G18)
+cap_doan_toi_da = { gia_tri = 1000000, don_vi = "cặp", trang_thai = "thu", nguon = "TL 30/12 (P-G18, mô phỏng #1358)", mo_ta = "Số cặp đoạn tối đa của một khoảng khi ghép theo chữ; khoảng nhiều hơn thì chỉ ghép chữ giống hệt" }
+
 [su_kien]
 giu_su_kien_nen = { gia_tri = 90, don_vi = "ngày", trang_thai = "chot", nguon = "XN-04", mo_ta = "Cắt core_events cũ; bên nhận quá hạn đối chiếu toàn phần" }
 
