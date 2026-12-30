@@ -118,6 +118,11 @@ pub mod v1 {
         pub max_count: Option<i64>,
         pub max_side: Option<Side>,
     }
+    /// Cạnh có tính vào số tối đa của loại không, dùng chung cho lúc ghi và lúc tra theo mốc.
+    /// Cha mẹ nuôi không chiếm chỗ của cha mẹ ruột (phiếu P-G05). Biến thể lạ coi như ruột.
+    pub fn counts_toward_limit(type_code: Option<&str>, variant: Option<&str>) -> bool {
+        !(type_code == Some("parent") && variant == Some("nuôi"))
+    }
     /// Đọc trong giao dịch bên gọi. Tắt Wiki hoặc Quan hệ trả `contract.provider_off`.
     pub trait RelationProvider<Tx: ?Sized> {
         /// Theo chuyển hướng, thiếu hồ sơ trả rỗng, thiếu nhánh trả `notfound.object`.

@@ -1,5 +1,9 @@
 //! Cây nơi chốn trong ảnh chụp của bên gọi.
-use super::{AppError, Bound, Uuid, invalid, read_span, uuid};
+use super::{
+    AppError, Bound, Uuid,
+    coverage::{Coverage, coverage},
+    invalid, read_span, uuid,
+};
 use crate::{common::id::ChapterId, contracts::wiki::v1::*};
 use rusqlite::Transaction;
 use std::collections::{HashMap, HashSet};
@@ -35,7 +39,7 @@ pub struct Occupant {
 #[derive(Clone)]
 struct Edge {
     link: PlaceLink,
-    start: usize,
+    start: u64,
     created: i64,
 }
 impl Edge {
@@ -63,8 +67,8 @@ fn has(p: &ProfileListItem, kind: &str) -> bool {
 }
 
 struct Chapters {
-    order: HashMap<Uuid, usize>,
-    at: Option<usize>,
+    order: HashMap<Uuid, u64>,
+    at: Option<u64>,
 }
 impl Chapters {
     fn read(tx: &Transaction, context: Uuid, at: Option<ChapterId>) -> Result<Self, AppError> {
@@ -79,7 +83,7 @@ impl Chapters {
         let order = q
             .query_map([context.as_bytes()], |r| uuid(r, 0))?
             .enumerate()
-            .map(|(i, id)| id.map(|id| (id, i + 1)))
+            .map(|(i, id)| id.map(|id| (id, i as u64 + 1)))
             .collect::<rusqlite::Result<HashMap<_, _>>>()?;
         let at = at
             .map(|id| {
@@ -91,30 +95,26 @@ impl Chapters {
             .transpose()?;
         Ok(Self { order, at })
     }
-    fn coverage(&self, row: &rusqlite::Row) -> Result<Option<(bool, usize)>, AppError> {
+    fn coverage(&self, row: &rusqlite::Row) -> Result<Option<(bool, u64)>, AppError> {
         // LEFT JOIN không có khoảng: trước mọi Chương.
         if matches!(row.get_ref(1)?, rusqlite::types::ValueRef::Null) {
             return Ok(Some((true, 0)));
         }
         let span = read_span(row)?;
-        let position = |b| match b {
-            Bound::Chapter(id) => self.order.get(&id).copied(),
+        // Cổng nơi chốn không nhận Timeline nên chưa hiểu biên theo cảnh.
+        let position = |b: &Bound| match b {
+            Bound::Chapter(id) => self.order.get(id).map(|&i| (i, i)),
             _ => None,
         };
-        let start = position(span.start);
-        let end = match span.end {
-            Bound::Ongoing => Some(usize::MAX),
-            b => position(b),
-        };
         if let Some(at) = self.at
-            && (start.is_some_and(|s| s > at) || end.is_some_and(|e| e < at))
+            && coverage(&span, position, (at, at)) <= Coverage::Past
         {
             return Ok(None);
         }
-        Ok(Some((
-            start.is_some() && end.is_some(),
-            start.unwrap_or_default(),
-        )))
+        // Giữ luật P-M53: thiếu một biên là chưa chắc, kể cả ở đúng Chương bắt đầu.
+        let start = position(&span.start).map(|(first, _)| first);
+        let ended = span.end == Bound::Ongoing || position(&span.end).is_some();
+        Ok(Some((start.is_some() && ended, start.unwrap_or_default())))
     }
 }
 
