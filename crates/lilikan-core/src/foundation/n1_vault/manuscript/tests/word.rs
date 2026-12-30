@@ -535,3 +535,19 @@ fn unbalanced_fields_do_not_swallow_text() {
     let manuscript = Docx::new(body).read().unwrap();
     assert_eq!(whole(&manuscript).concat().replace(' ', ""), "TrướcSau");
 }
+
+// Ca kề bên của ca 6: một chú thích dẫn hai lần thì chỗ nào cũng có chữ của nó.
+#[test]
+fn repeats_a_note_cited_twice() {
+    let cite = r#"<w:p><w:r><w:t>Chợ</w:t></w:r><w:r><w:footnoteReference w:id="1"/></w:r></w:p>"#;
+    let manuscript = Docx::new(cite.to_owned() + &h1("Chương 2") + cite)
+        .notes(
+            "footnotes",
+            &format!(r#"<w:footnote w:id="1">{}</w:footnote>"#, p("Cái Bè.")),
+        )
+        .read()
+        .unwrap();
+    for chapter in suggested(&manuscript).chapters {
+        assert_eq!(lines(&manuscript, &chapter), ["Chợ[1]", "[1] Cái Bè."]);
+    }
+}

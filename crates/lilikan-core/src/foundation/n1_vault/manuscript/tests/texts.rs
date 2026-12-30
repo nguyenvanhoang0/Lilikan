@@ -1,6 +1,6 @@
 //! Markdown và văn bản thuần: ca 9 (một tệp), ca 5, 6, 10.
 
-use super::*;
+use super::{super::model::Inline, *};
 use crate::foundation::n1_vault::export::markdown::to_markdown;
 
 fn markdown(text: &str) -> Manuscript {
@@ -55,6 +55,27 @@ fn reads_handwritten_markdown() {
         ]
     );
     assert_eq!(manuscript.report.count(Loss::ListItem), 4);
+}
+
+// Dấu nhấn lồng nhau, dính nhau: theo ví dụ ở CommonMark 0.31.2 §6.2.
+#[test]
+fn pairs_emphasis_like_commonmark() {
+    for (source, expected) in [
+        ("*foo**bar*", "*foo**bar*"),
+        ("foo***bar***baz", "foo***bar***baz"),
+        ("***foo** bar*", "***foo**** bar*"),
+        ("*foo **bar***", "*foo ****bar***"),
+        ("**foo*", "**foo*"),
+        ("* a *", "- a *"),
+        ("пристаням_стремятся_", "пристаням_стремятся_"),
+    ] {
+        assert_eq!(whole(&markdown(source)), [expected], "{source}");
+    }
+    let manuscript = markdown("*foo**bar*");
+    let [Inline::Text { text, marks }] = manuscript.blocks[0].content.as_slice() else {
+        panic!("{:?}", manuscript.blocks[0]);
+    };
+    assert_eq!((text.as_str(), marks.italic), ("foo**bar", true));
 }
 
 // So từng ký tự kèm dấu nhấn. Khoảng trắng không mang dấu: bản xuất đẩy nó ra ngoài cặp dấu.

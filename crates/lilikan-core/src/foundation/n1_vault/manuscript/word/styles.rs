@@ -1,7 +1,7 @@
 //! `styles.xml`: cấp đề mục, đậm nghiêng, phông cũ và danh sách mà một kiểu mang theo.
 
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     io::{Read, Seek},
     rc::Rc,
 };
@@ -113,7 +113,8 @@ impl Styles {
             return Ok(Self::default());
         };
         let mut xml = Xml::new(reader, part);
-        let mut definitions: HashMap<String, Definition> = HashMap::new();
+        // Theo thứ tự ID để dây nối vòng luôn bị cắt ở cùng một chỗ (bất biến 4).
+        let mut definitions: BTreeMap<String, Definition> = BTreeMap::new();
         let mut defaults = RunStyle::default();
         let mut default_id = None;
         let mut current: Option<(String, Definition)> = None;
@@ -170,10 +171,7 @@ impl Styles {
                 _ => {}
             }
         }
-        let resolved: HashMap<_, _> = definitions
-            .keys()
-            .map(|id| (id.clone(), Rc::new(resolve(id, &definitions, &defaults))))
-            .collect();
+        let resolved = resolve_all(&definitions, defaults);
         let default_paragraph = default_id
             .and_then(|id| resolved.get(&id).cloned())
             .unwrap_or_else(|| {
@@ -221,6 +219,28 @@ impl Definition {
     }
 }
 
+impl Definition {
+    fn resolve(&self, parent: &Style) -> Style {
+        let own = &self.style;
+        let mut run = own.run;
+        run.inherit(&parent.run);
+        Style {
+            // Cấp dàn ý khai rõ thắng tên kiểu; `9` là chữ thường, không lấy cấp của kiểu cha.
+            heading: match self.outline {
+                Some(outline) => outline_heading(outline),
+                None => heading_level(&self.name).or(parent.heading),
+            },
+            contents: is_contents(&self.name) || parent.contents,
+            run,
+            list: ListRef {
+                list: own.list.list.clone().or_else(|| parent.list.list.clone()),
+                level: own.list.level.or(parent.list.level),
+            },
+            page_break: own.page_break.or(parent.page_break),
+        }
+    }
+}
+
 /// `w:outlineLvl` đếm từ 0; trả nguyên giá trị, 9 là chữ thường.
 pub(super) fn outline(element: &BytesStart<'_>) -> Result<Option<u8>, AppError> {
     Ok(value(element)?.and_then(|level| level.trim().parse().ok()))
@@ -235,35 +255,38 @@ pub(super) fn outline_heading(outline: u8) -> Option<u8> {
     (outline < 9).then_some(outline + 1)
 }
 
-fn resolve(id: &str, definitions: &HashMap<String, Definition>, defaults: &RunStyle) -> Style {
-    let mut style = Style::default();
-    let mut decided = false;
-    let mut seen = HashSet::new();
-    let mut next = Some(id);
-    // Dây kiểu cha có thể nối vòng ở tệp hỏng.
-    while let Some(definition) = next
-        .filter(|id| seen.insert(*id))
-        .and_then(|id| definitions.get(id))
-    {
-        if !decided {
-            let named = heading_level(&definition.name);
-            if definition.outline.is_some() || named.is_some() {
-                style.heading = definition.outline.map_or(named, outline_heading);
-                decided = true;
-            }
+// Gộp từng kiểu với kiểu cha đã gộp, mỗi kiểu một lần: dây `basedOn` rất dài hay nối vòng
+// ở tệp hỏng vẫn chỉ tốn thời gian tuyến tính.
+fn resolve_all(
+    definitions: &BTreeMap<String, Definition>,
+    defaults: RunStyle,
+) -> HashMap<String, Rc<Style>> {
+    let root = Rc::new(Style {
+        run: defaults,
+        ..Style::default()
+    });
+    let mut resolved: HashMap<String, Rc<Style>> = HashMap::new();
+    for id in definitions.keys() {
+        let mut chain = Vec::new();
+        let mut seen = HashSet::new();
+        let mut next = Some(id);
+        while let Some((id, definition)) = next.and_then(|id| definitions.get_key_value(id))
+            && !resolved.contains_key(id)
+            && seen.insert(id)
+        {
+            chain.push((id, definition));
+            next = definition.parent.as_ref();
         }
-        style.contents |= is_contents(&definition.name);
-        style.run.inherit(&definition.style.run);
-        style.page_break = style.page_break.or(definition.style.page_break);
-        let list = &definition.style.list;
-        style.list.level = style.list.level.or(list.level);
-        if style.list.list.is_none() {
-            style.list.list.clone_from(&list.list);
+        let mut parent = next
+            .and_then(|id| resolved.get(id))
+            .unwrap_or(&root)
+            .clone();
+        for (id, definition) in chain.into_iter().rev() {
+            parent = Rc::new(definition.resolve(&parent));
+            resolved.insert(id.clone(), parent.clone());
         }
-        next = definition.parent.as_deref();
     }
-    style.run.inherit(defaults);
-    style
+    resolved
 }
 
 const HEADING_NAMES: [&str; 11] = [

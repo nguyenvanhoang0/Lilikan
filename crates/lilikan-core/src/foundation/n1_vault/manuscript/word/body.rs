@@ -4,7 +4,7 @@
 //! [`Flow`] riêng; chữ của nó đứng ngay sau đoạn neo.
 
 use std::{
-    collections::HashSet,
+    collections::{HashMap, HashSet},
     io::{Read, Seek},
     rc::Rc,
 };
@@ -29,9 +29,9 @@ use crate::common::error::AppError;
 /// Mã trường dài hơn thế này không giúp nhận ra mục lục hay liên kết.
 const FIELD_CODE: usize = 256;
 
-/// Chú thích đã gặp, theo thứ tự chỗ dẫn trong thân tệp.
+/// Chú thích đã gặp, theo thứ tự chỗ dẫn đầu tiên trong thân tệp.
 #[derive(Default)]
-pub(super) struct Notes(Vec<(&'static str, String)>);
+pub(super) struct Notes(HashMap<(&'static str, String), usize>);
 
 impl Notes {
     pub(super) fn len(&self) -> usize {
@@ -39,18 +39,16 @@ impl Notes {
     }
 
     pub(super) fn has(&self, kind: &str) -> bool {
-        self.0.iter().any(|(known, _)| *known == kind)
+        self.0.keys().any(|(known, _)| *known == kind)
     }
 
-    pub(super) fn index(&self, kind: &str, id: &str) -> Option<usize> {
-        self.0
-            .iter()
-            .position(|(known, known_id)| *known == kind && known_id == id)
+    pub(super) fn index(&self, kind: &'static str, id: String) -> Option<usize> {
+        self.0.get(&(kind, id)).copied()
     }
 
     fn insert(&mut self, kind: &'static str, id: String) -> usize {
-        self.0.push((kind, id));
-        self.0.len() - 1
+        let next = self.0.len();
+        *self.0.entry((kind, id)).or_insert(next)
     }
 }
 
@@ -72,14 +70,13 @@ pub(super) fn read_story<R: Read + Seek>(
     budget: &mut Budget,
     notes: &mut Notes,
 ) -> Result<Option<Story>, AppError> {
-    let known_notes = notes.0.len();
     // Trường mở mà không đóng thì mọi chữ sau nó bị coi là mã trường hay mục lục. Gặp vậy
     // thì đọc lại và coi trường là chữ thường, để tệp hỏng nhẹ không mất chữ.
     for follow_fields in [true, false] {
         let Some(reader) = container.part(part)? else {
             return Ok(None);
         };
-        notes.0.truncate(known_notes);
+        notes.0.clear();
         let mut parser = Parser::new(styles, numbering, budget, notes, follow_fields);
         let mut xml = Xml::new(reader, part);
         loop {
@@ -214,6 +211,9 @@ struct Parser<'a> {
     mode: TextMode,
     text: String,
     fields: Vec<Field>,
+    // Số trường đang che chữ: đang ở phần mã, hoặc là mục lục. Đếm sẵn để tệp mở hàng triệu
+    // trường không làm chậm từng đoạn chữ.
+    hiding_fields: usize,
     shapes: Vec<Shape>,
     // Mỗi `mc:AlternateContent` đang mở: đã lấy một nhánh chưa.
     alternatives: Vec<bool>,
@@ -250,6 +250,7 @@ impl<'a> Parser<'a> {
             mode: TextMode::None,
             text: String::new(),
             fields: Vec::new(),
+            hiding_fields: 0,
             shapes: Vec::new(),
             alternatives: Vec::new(),
             contents_control: false,
@@ -270,9 +271,7 @@ impl<'a> Parser<'a> {
     }
 
     fn visible(&self) -> bool {
-        self.fields
-            .iter()
-            .all(|field| field.in_result && !field.contents)
+        self.hiding_fields == 0
     }
 
     fn flow(&mut self) -> &mut Flow {
@@ -691,29 +690,34 @@ impl<'a> Parser<'a> {
             return;
         }
         match kind {
-            "begin" => self.fields.push(Field::default()),
+            "begin" => {
+                self.fields.push(Field::default());
+                self.hiding_fields += 1;
+            }
             "separate" => {
-                let outer = self.fields.len().saturating_sub(1);
-                let code = self
-                    .fields
-                    .last()
-                    .map(|field| field.code.clone())
-                    .unwrap_or_default();
-                let shown = self.fields[..outer]
-                    .iter()
-                    .all(|field| field.in_result && !field.contents);
-                if shown && is_contents_field(&code) {
-                    self.story.report.add(Loss::TableOfContents, 1);
-                    self.mark_partial();
-                } else if shown && is_link_field(&code) {
-                    self.story.report.add(Loss::Link, 1);
-                }
-                if let Some(field) = self.fields.last_mut() {
-                    field.contents = is_contents_field(&code);
-                    field.in_result = true;
+                let Some(field) = self.fields.last_mut().filter(|field| !field.in_result) else {
+                    return;
+                };
+                let link = is_link_field(&field.code);
+                field.in_result = true;
+                field.contents = is_contents_field(&field.code);
+                let contents = field.contents;
+                self.hiding_fields -= 1;
+                if contents {
+                    self.drop_contents();
+                    self.hiding_fields += 1;
+                } else if link {
+                    self.add(Loss::Link);
                 }
             }
-            "end" if self.fields.pop().is_some_and(|field| field.contents) => self.mark_partial(),
+            "end" => {
+                if let Some(field) = self.fields.pop() {
+                    self.hiding_fields -= usize::from(!field.in_result || field.contents);
+                    if field.contents {
+                        self.mark_partial();
+                    }
+                }
+            }
             _ => {}
         }
     }

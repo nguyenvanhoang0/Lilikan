@@ -86,7 +86,7 @@ pub(super) fn read(
             report.merge(&story.report);
             fonts.merge(&story.fonts);
             for (id, blocks) in story.notes {
-                if let Some(index) = notes.index(kind, &id) {
+                if let Some(index) = notes.index(kind, id) {
                     bodies[index] = blocks;
                 }
             }

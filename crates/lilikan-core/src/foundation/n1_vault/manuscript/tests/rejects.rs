@@ -222,3 +222,42 @@ fn pictures_do_not_count_towards_limits() {
     assert_eq!(whole(&manuscript), ["Mưa."]);
     assert_eq!(manuscript.report.count(Loss::Image), 40);
 }
+
+// Bất biến 5: tệp cố ý phá ở kiểu và trường vẫn xong ngay.
+#[test]
+fn hostile_styles_and_fields_stay_linear() {
+    let started = std::time::Instant::now();
+    let mut styles = String::from(STYLES);
+    for index in 0..20_000 {
+        styles.push_str(&format!(
+            r#"<w:style w:type="paragraph" w:styleId="s{index}"><w:name w:val="s{index}"/><w:basedOn w:val="s{}"/></w:style>"#,
+            index + 1
+        ));
+    }
+    styles.push_str(r#"<w:style w:type="paragraph" w:styleId="s20000"><w:name w:val="heading 2"/></w:style><w:style w:type="paragraph" w:styleId="x"><w:name w:val="heading 1"/><w:basedOn w:val="y"/></w:style><w:style w:type="paragraph" w:styleId="y"><w:name w:val="y"/><w:basedOn w:val="x"/></w:style>"#);
+    let mut docx = Docx::new(styled("s0", "Chương 1") + &styled("x", "Lũ") + &styled("y", "Hạn"));
+    docx.styles = styles;
+    // Hai kiểu làm cha của nhau: cắt ở một chỗ cố định, lần nào đọc cũng ra như nhau.
+    let kinds: Vec<_> = docx
+        .read()
+        .unwrap()
+        .blocks
+        .iter()
+        .map(|block| block.kind)
+        .collect();
+    use super::super::model::BlockKind as Kind;
+    let heading = Kind::Heading;
+    assert_eq!(kinds, [heading(2), heading(1), Kind::Paragraph]);
+    let again = docx.read().unwrap();
+    assert!(again.blocks.iter().map(|block| block.kind).eq(kinds));
+
+    let open = r#"<w:fldChar w:fldCharType="begin"/><w:t>a</w:t>"#.repeat(50_000);
+    let docx = Docx::new(format!("<w:p><w:r>{open}</w:r></w:p>"));
+    let limits = Limits {
+        ratio: 100_000,
+        ..Limits::from_catalog().unwrap()
+    };
+    let manuscript = read_with_limits(Cursor::new(docx.bytes()), "a.docx", limits).unwrap();
+    assert_eq!(whole(&manuscript)[0].len(), 50_000);
+    assert!(started.elapsed().as_secs() < 20, "{:?}", started.elapsed());
+}
