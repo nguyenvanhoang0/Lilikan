@@ -16,7 +16,7 @@
 | 1 | `docs/phat-trien/sqlite/workspace/nen/0006_n1_ghi_chu_chuong.sql` | dòng 1–32 | 1–32 | 275 |
 | 2 | `docs/hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md` | dòng 85–126 | 85–126 | 4.285 |
 | 3 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 108–140 | 108–140 | 385 |
-| 4 | `docs/phieu/P-G01-ghi-chu-gan-doan.md` | dòng 26–80 | 26–80 | 950 |
+| 4 | `docs/phieu/P-G01-ghi-chu-gan-doan.md` | dòng 26–80 | 26–80 | 966 |
 
 ## Mục tiêu
 
