@@ -48,7 +48,7 @@ impl Backup<'_> {
             return Err(AppError::new("internal.bug")
                 .with_detail("Invalid automatic backup concurrency for serial queue"));
         }
-        let turn = self.queue.wait(req.scope, true);
+        let turn = self.queue.wait(req.scope);
         check_cancelled(cancel)?;
         let source = support::source(self.vault, req.scope)?;
         if self.vault.is_read_only() {

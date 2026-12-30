@@ -38,6 +38,7 @@ mod failures;
 mod interruption;
 mod library;
 mod publication_time;
+mod reading;
 mod workflow;
 
 struct Fixture {

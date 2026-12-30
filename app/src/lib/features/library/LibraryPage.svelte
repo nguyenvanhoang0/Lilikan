@@ -58,6 +58,8 @@
     onready?: () => void;
     // Có nội dung mà chưa chọn nơi lưu: hiện dòng nhắc (phiếu P-B61).
     needsBackup?: boolean;
+    // Tên của phạm vi sao lưu lỗi. Câu này không ẩn được (phiếu P-E94).
+    failedBackup?: string | null;
     onchoosebackup?: () => void;
     onhidebackup?: () => void;
   }
@@ -80,6 +82,7 @@
     groups,
     onready,
     needsBackup = false,
+    failedBackup = null,
     onchoosebackup,
     onhidebackup,
   }: Props = $props();
@@ -249,7 +252,12 @@
     {/if}
   {/if}
 
-  {#if needsBackup}
+  {#if failedBackup !== null}
+    <div class="backup-notice" data-backup-notice>
+      <p>{t("library.backup.failed", { name: failedBackup })}</p>
+      <Button label={t("library.backup.view")} onclick={onchoosebackup} />
+    </div>
+  {:else if needsBackup}
     <div class="backup-notice" data-backup-notice>
       <p>{t("library.backup.none")}</p>
       <Button label={t("library.backup.choose")} onclick={onchoosebackup} />

@@ -159,7 +159,7 @@ impl<'a> Backup<'a> {
     }
 
     /// Xác thực và hòa giải thế hệ đã công bố của phạm vi.
-    /// Nếu lượt của phạm vi đang chạy, đọc kết quả đã chốt cùng biên với bước dọn.
+    /// Một lượt chụp đang chạy, của phạm vi này hay phạm vi khác, thì đọc kết quả đã chốt và không chờ lượt đó.
     pub fn status(
         &self,
         req: &BackupRequest<'_>,
@@ -168,28 +168,44 @@ impl<'a> Backup<'a> {
         let source = support::source(self.vault, req.scope)?;
         let io = StagingIo(Some(self.clock));
         let root = support::root(io, &support::destination(io, req.destination)?, source)?;
-        {
+        let Some(_turn) = self.queue.wait_to_read(req.scope) else {
             let publication = self.queue.publication(&root);
             let cached = publication.read().unwrap_or_else(PoisonError::into_inner);
             let running = lock(&self.queue.state).active == Some((req.scope, true));
-            if running {
-                return match cached.as_ref() {
-                    Some(status) => Ok(status.clone()),
-                    None => publications::read_committed(self.vault, &root, source, codecs, io),
-                };
+            if running && let Some(status) = cached.as_ref() {
+                return Ok(status.clone());
             }
-        }
-        let _turn = self.queue.wait(req.scope, false);
+            let inventory = publications::read_committed(self.vault, &root, source, codecs, io)?;
+            let state = if running {
+                BackupState::Running
+            } else {
+                self.settled_state(req, &inventory)?
+            };
+            return Ok(inventory.status(source, state));
+        };
         let inventory = self.recover(&root, source, codecs, io, |_| Ok(()))?;
+        Ok(inventory.status(source, self.settled_state(req, &inventory)?))
+    }
+
+    /// Tên hiện tại của Truyện hoặc bản thảo độc lập; Toàn Thư viện không có tên nên trả rỗng.
+    /// Trả `notfound.object` khi phạm vi đã xóa vĩnh viễn hoặc bản thảo đã dời vào Truyện.
+    pub fn scope_title(&self, scope: PackageScope) -> Result<String, AppError> {
+        support::scope_title(self.vault, scope)
+    }
+
+    fn settled_state(
+        &self,
+        req: &BackupRequest<'_>,
+        inventory: &Inventory,
+    ) -> Result<BackupState, AppError> {
         let failed = lock(&self.queue.state).failed.contains(&req.scope);
-        let state = if failed {
+        Ok(if failed {
             BackupState::Failed
         } else if self.is_covered(req, inventory.current())? {
             BackupState::UpToDate
         } else {
             BackupState::Pending
-        };
-        Ok(inventory.status(source, state))
+        })
     }
 
     /// Đọc kê khai thế hệ Toàn Thư viện mới nhất của kho ở đích đã chọn.

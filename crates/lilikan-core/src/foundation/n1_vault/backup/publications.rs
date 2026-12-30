@@ -395,13 +395,12 @@ pub(super) fn read_committed(
     source: Source,
     codecs: &CodecRegistry<'_>,
     io: StagingIo<'_>,
-) -> Result<BackupStatus, AppError> {
-    let empty = || Inventory::default().status(source, BackupState::Running);
+) -> Result<Inventory, AppError> {
     if !directory_exists(io, root)? {
-        return Ok(empty());
+        return Ok(Inventory::default());
     }
     let Some(current) = read_json::<Generation>(io, &root.join(CURRENT))? else {
-        return Ok(empty());
+        return Ok(Inventory::default());
     };
     let mode = Scan::CommittedThrough(current);
     let mut inventory = scan(root, source, codecs, io, mode, &mut || Ok(()))?;
@@ -410,7 +409,7 @@ pub(super) fn read_committed(
         .iter()
         .any(|item| item.info.generation == current)
     {
-        return Ok(empty());
+        return Ok(Inventory::default());
     }
     inventory.verified = vault.read(DbFile::Workspace, |conn| {
         let mut confirmed = Vec::new();
@@ -424,7 +423,7 @@ pub(super) fn read_committed(
     if let Some(item) = inventory.verified.last_mut() {
         item.load_marker(vault, io, root)?;
     }
-    Ok(inventory.status(source, BackupState::Running))
+    Ok(inventory)
 }
 
 /// Phạm vi chưa có gói nào thì cả cây thư mục của nó còn thiếu, không chỉ thư mục cuối.

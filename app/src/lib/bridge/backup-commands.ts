@@ -15,7 +15,9 @@ export {
 import type { AppError } from "../types/gen/AppError";
 import type { OpId } from "../types/gen/OpId";
 
-export type BackupScope = { kind: "library" } | { kind: "story"; id: string };
+// `library_item` là một bản thảo độc lập.
+export type BackupScope =
+  { kind: "library" } | { kind: "story" | "library_item"; id: string };
 export function scopeKey(scope: BackupScope): string {
   return scope.kind === "library" ? scope.kind : scope.id;
 }
@@ -34,6 +36,15 @@ export interface BackupListing {
   state: BackupState;
   generations: BackupGeneration[];
   coverage: { generation_id: string; commit_seq: number } | null;
+  // Lỗi đầu tiên còn đúng ở nơi lưu đang dùng, có thể của phạm vi khác với phạm vi được hỏi.
+  failure: BackupFailure | null;
+}
+
+export interface BackupFailure {
+  scope: BackupScope;
+  // Trống khi là Toàn Thư viện hoặc phạm vi chưa đặt tên.
+  title: string;
+  error: AppError;
 }
 
 export interface BackupSettings {
@@ -112,6 +123,8 @@ export interface BackupSettingsSource {
   stories(): BackupStory[];
   loadStories?(): Promise<BackupStory[]>;
   chooseFolder(kind: "backup" | "restore"): Promise<string | null>;
+  // Gọi `handler` sau mỗi lượt sao lưu, tay hay tự động, xong hay lỗi. Trả hàm gỡ.
+  onchanged(handler: () => void): () => void;
 }
 
 export interface BackupRecoverySource {

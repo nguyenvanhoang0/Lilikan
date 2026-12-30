@@ -47,6 +47,11 @@ export function onWindowCloseRequested(
   );
 }
 
+// Adapter báo một lượt sao lưu vừa kết thúc (phiếu P-E94). Không kèm dữ liệu.
+export function onBackupChanged(handler: () => void): Promise<() => void> {
+  return getCurrentWindow().listen("lilikan://backup-changed", handler);
+}
+
 // Tác giả đã xác nhận bỏ phần chưa lưu. Adapter kiểm lượt đang đóng trước khi hủy cửa sổ.
 export async function destroyWindow(): Promise<void> {
   if (closeRequestId !== undefined) {

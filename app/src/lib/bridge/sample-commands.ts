@@ -39,6 +39,7 @@ import {
   backupSampleOptions,
   sampleBackup,
   type BackupSampleOptions,
+  type SampleBackupRun,
 } from "./sample-backup";
 import type { AppError } from "../types/gen/AppError";
 import type { CfgDiagMarkReq } from "../types/gen/CfgDiagMarkReq";
@@ -460,6 +461,8 @@ interface SampleHook {
   readonly held: SampleRelease[];
   readonly calls: SampleCall[];
   callCounts?: Map<string, number>;
+  // Kết thúc một lượt sao lưu tự động (phiếu P-E94).
+  settleBackup?: (run: SampleBackupRun) => void;
 }
 
 function sampleHook(): SampleHook | null {
@@ -826,6 +829,8 @@ export function sampleCommands(
       title: story.title,
     })),
   );
+  const hook = sampleHook();
+  if (hook) hook.settleBackup = (run) => backup.settle(run);
   let hasVaultTarget = options.backup?.missing !== undefined;
   const vaultTarget = (): VaultLastTarget | null =>
     hasVaultTarget
