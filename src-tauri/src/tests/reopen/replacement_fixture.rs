@@ -88,33 +88,6 @@ impl Drop for NavigationReport<'_> {
     }
 }
 
-pub(super) fn navigation_trace(data: &Path) -> window_recovery::NavigationTrace {
-    use lilikan_webview2::Navigation;
-    use window_recovery::NavigationMark;
-
-    let data = data.to_owned();
-    std::sync::Arc::new(move |generation, mark| {
-        let at = clock::now();
-        let event = match mark {
-            NavigationMark::Attached => navigation::Event::ListenerAttached,
-            NavigationMark::Called => navigation::Event::NavigateCalled,
-            NavigationMark::Native(Navigation::Starting { id }) => {
-                navigation::Event::Starting { id }
-            }
-            NavigationMark::Native(Navigation::Completed {
-                id,
-                success,
-                status,
-            }) => navigation::Event::Completed {
-                id,
-                success,
-                status,
-            },
-        };
-        navigation::record(&data, generation, at, event);
-    })
-}
-
 pub(super) fn replacement_control(data: &Path, mode: &str) -> ReplacementControl {
     let (build, installed, incident) = (data.to_owned(), data.to_owned(), data.to_owned());
     let fail = mode == "replacement-fails";
@@ -129,7 +102,6 @@ pub(super) fn replacement_control(data: &Path, mode: &str) -> ReplacementControl
         }),
         installed: Box::new(move || clock::publish(&installed.join("replacement-installed"))),
         incident: Box::new(move || mark(&incident, "crash-dialog")),
-        trace: navigation_trace(data),
     }
 }
 

@@ -87,49 +87,6 @@ pub(crate) struct ReplacementControl {
     pub(crate) build: Box<dyn Fn() -> bool + Send + Sync>,
     pub(crate) installed: Box<dyn Fn() + Send + Sync>,
     pub(crate) incident: Box<dyn Fn() + Send + Sync>,
-    pub(crate) trace: NavigationTrace,
-}
-
-/// Mốc điều hướng của nhánh đo P-B89. Không gộp vào main.
-#[cfg(test)]
-#[derive(Clone, Copy)]
-pub(crate) enum NavigationMark {
-    Attached,
-    Called,
-    Native(lilikan_webview2::Navigation),
-}
-
-#[cfg(test)]
-pub(crate) type NavigationTrace = std::sync::Arc<dyn Fn(u32, NavigationMark) + Send + Sync>;
-
-/// Gắn listener vào cửa sổ đang ở trang trống rồi mới điều hướng tới trang thật.
-#[cfg(test)]
-pub(crate) fn navigate_traced<R: Runtime>(
-    window: &WebviewWindow<R>,
-    generation: u32,
-    trace: &NavigationTrace,
-) {
-    let (attached, wait) = std::sync::mpsc::channel();
-    let native = trace.clone();
-    window
-        .with_webview(move |view| {
-            let marks = native.clone();
-            let result = lilikan_webview2::on_navigation(view.controller(), move |event| {
-                marks(generation, NavigationMark::Native(event));
-            });
-            if result.is_ok() {
-                native(generation, NavigationMark::Attached);
-            }
-            let _ = attached.send(());
-        })
-        .unwrap();
-    // Chỉ gọi điều hướng sau khi luồng UI đã gắn xong. Luồng UI kẹt thì ca tự quá hạn và thiếu
-    // mốc `navigate_called`, ra «chưa kết luận».
-    let _ = wait.recv();
-    trace(generation, NavigationMark::Called);
-    window
-        .navigate("http://tauri.localhost/index.html".parse().unwrap())
-        .unwrap();
 }
 
 #[cfg(test)]
@@ -201,20 +158,6 @@ pub(super) fn run_event<R: Runtime>(app: &AppHandle<R>, event: RunEvent) {
     }
 }
 
-/// Nhánh đo P-B89: cửa sổ thay của ca B34 mở trang trống trước để gắn listener.
-fn measured_config<R: Runtime>(
-    _app: &AppHandle<R>,
-    config: tauri::utils::config::WindowConfig,
-) -> tauri::utils::config::WindowConfig {
-    #[cfg(test)]
-    if _app.try_state::<ReplacementControl>().is_some() {
-        let mut config = config;
-        config.url = tauri::WebviewUrl::External("about:blank".parse().unwrap());
-        return config;
-    }
-    config
-}
-
 fn recreate<R: Runtime>(app: &AppHandle<R>) {
     let generation = {
         let recovery = app.state::<WindowRecovery>();
@@ -246,9 +189,7 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
             .windows
             .iter()
             .find(|window| window.label == MAIN_WINDOW)
-            .cloned()
-            .map(|config| measured_config(&app, config))
-            .and_then(|config| WebviewWindowBuilder::from_config(&app, &config).ok())
+            .and_then(|config| WebviewWindowBuilder::from_config(&app, config).ok())
             .and_then(|builder| {
                 builder
                     .visible(false)
@@ -259,12 +200,6 @@ fn recreate<R: Runtime>(app: &AppHandle<R>) {
                     .build()
                     .ok()
             });
-        #[cfg(test)]
-        if let Some(window) = &window
-            && let Some(control) = app.try_state::<ReplacementControl>()
-        {
-            navigate_traced(window, generation, &control.trace);
-        }
         let handle = app.clone();
         let _ = app.run_on_main_thread(move || {
             let running = handle
