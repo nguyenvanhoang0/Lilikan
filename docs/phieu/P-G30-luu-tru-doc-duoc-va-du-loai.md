@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Timeline.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151, MD-152, MD-153. Gom ba mục cùng một danh sách để giảm lượt CI (chủ dự án 29/12 21:23). TL sửa 30/12 theo mô phỏng [#1420](https://github.com/nguyenvanhoang0/Lilikan/pull/1420).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151, MD-152, MD-153. Gom ba mục cùng một danh sách để giảm lượt CI (chủ dự án 29/12 21:23). TL sửa 30/12 theo mô phỏng [#1420](https://github.com/nguyenvanhoang0/Lilikan/pull/1420). TL chốt 30/12 theo mô phỏng vòng 2 [#1427](https://github.com/nguyenvanhoang0/Lilikan/pull/1427). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1420 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-A83](P-A83-xem-truoc-khi-luu-tru.md) đã gộp); **Mở khóa** [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N2), Hợp đồng · **Mô phỏng** #1427 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-A83](P-A83-xem-truoc-khi-luu-tru.md) đã gộp); **Mở khóa** [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md), [P-G31](P-G31-luu-tru-ca-truyen.md)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G30`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**13 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G30`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,9 +20,12 @@
 | 5 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 1–117 | 1–117 | 620 |
 | 6 | `crates/lilikan-core/src/modules/m04_tl/arc.rs` | dòng 333–370 | 333–370 | 157 |
 | 7 | `crates/lilikan-core/src/modules/m04_tl/mod.rs` | dòng 135–153 | 135–153 | 57 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 125–170 | 125–170 | 160 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 125–175 | 125–175 | 171 |
 | 9 | `src-tauri/src/library.rs` | dòng 262–284 | 262–284 | 48 |
 | 10 | `src-tauri/src/version.rs` | dòng 123–137 | 123–137 | 89 |
+| 11 | `src-tauri/src/library.rs` | dòng 541–546 | 541–546 | 17 |
+| 12 | `crates/lilikan-core/src/modules/m01_idea/mod.rs` | dòng 211–229 | 211–229 | 55 |
+| 13 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 6–13 | 6–13 | 47 |
 
 ## Mục tiêu
 
@@ -40,10 +43,10 @@ Cắt Chương 9 từ tháng trước, nay cần lại đoạn tả bến sông:
 |---|---|---|
 | 1 | Đọc Chương, bản thảo, bản dịch ở Lưu trữ | nội dung bản đang có, tên, tổng số tiếng, chỉ đọc |
 | 2 | Chương có v1, v2 | bản chính; danh sách phiên bản đọc được, xem được từng bản |
-| 3 | Mục đang dùng, mục đã xóa hẳn | đọc bằng lệnh này thì `notfound.object` |
+| 3 | Mục đang dùng, mục đã xóa hẳn | đọc bằng lệnh này thì `notfound.object`. Mục còn «đang dùng» của một **Truyện đã cất** do [P-G31](P-G31-luu-tru-ca-truyen.md) mở thêm |
 | 4 | Nháp, Chương, ý chưa có tên | danh sách trả dòng đầu; ô tìm lọc ở màn (P-F65), lõi không thêm tham số tìm |
 | 5 | 3.000 mục ở Lưu trữ | dòng đầu đọc theo lô, số câu SQL không theo số mục |
-| 6 | Xóa Arc đã gắn 14 Chương | có trong danh sách với loại Arc, tên, Truyện; `tl_arc_restore` lấy lại đủ |
+| 6 | Xóa Arc đã gắn 14 Chương | có trong danh sách với loại Arc, tên, Truyện, **số Chương và số cảnh** thuộc Arc; `tl_arc_restore` lấy lại đủ |
 | 7 | Timeline đang tắt | Arc vẫn hiện; khôi phục trả `module.off` như nay (P-A74 ca 13), để màn nói «Bật Timeline để lấy lại Arc» |
 | 8 | Lọc theo loại, theo Truyện; phân trang | đúng cả với Arc |
 | 9 | Kho chỉ đọc | đọc được |
@@ -59,6 +62,9 @@ Cắt Chương 9 từ tháng trước, nay cần lại đoạn tả bến sông:
 - Ý, hồ sơ Wiki ở Lưu trữ đã đọc được ở trang của chúng: không làm lại.
 - `vault_archive_doc_get` nhận mục, và Doc hay mốc nếu cần; trả Doc, tên, số tiếng, nội dung và **danh sách phiên bản** kèm mốc cuối mỗi bản. `ver_list`, `ver_revision_get` vẫn chặn mục ở Lưu trữ như nay.
 - Dòng đầu đọc theo lô: hàm của danh sách nháp nay đọc nội dung từng dòng, chép nguyên là trượt ca 5. Tách thành một hàm nhận nhiều mục, danh sách nháp dùng lại; #1415 đã thêm `first_lines` ở N4, dùng nếu hợp.
+- `ReviewTargetNames` thêm một phương thức **có sẵn cách làm mặc định** (trả rỗng) để đưa dòng đầu, chỉ `archive_list.rs` gọi. Không trộn dòng đầu vào `titles`: `lib_review_list` dùng chung `titles`, trộn vào là đổi tên ở Cần xử lý và màn không biết dòng nào phải tô nhạt.
+- `VaultArchiveItem` thêm `first_line?`; có khi mục chưa có tên.
+- `vault_archive_doc_get` chỉ có mục, không có Doc: chọn bản thảo chính, trả kèm danh sách Doc của mục (bản chính, bản dịch) để màn biết còn bản nào.
 
 ## Miền hỗ trợ
 

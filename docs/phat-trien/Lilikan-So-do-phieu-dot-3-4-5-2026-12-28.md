@@ -57,8 +57,10 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 2 | [P-C41](../phieu/P-C41-giay-phep-du-muc-va-kin-lo.md) | Giấy phép đủ mục, kín lỗ (thêm 30/12) | P-C39 |
 | 1 | [P-G34](../phieu/P-G34-doc-tep-word-va-tach-chuong.md) | Đọc Word, Markdown, văn bản và tách Chương (lõi) (thêm 30/12) | — |
 | 1 | [P-G36](../phieu/P-G36-canh-giu-cho-theo-hai-dau.md) | Cảnh giữ chỗ theo hai đầu (lõi), làm sớm (thêm 30/12) | — |
+| 2 | [P-G38](../phieu/P-G38-gan-lai-va-bo-gan-canh.md) | Gắn lại, bỏ gắn một cảnh (lõi và lệnh) (thêm 30/12) | P-G36 |
 | 1 | [P-G37](../phieu/P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md) | Cần xử lý: việc đã xong không mở lại (lõi) (thêm 30/12) | — |
 | 2 | [P-F67](../phieu/P-F67-can-xu-ly-mo-dung-cho.md) | Cần xử lý: mở đúng chỗ, gắn lại cảnh (thêm 30/12) | P-G36, P-G37 |
+| 2 | [P-F68](../phieu/P-F68-wiki-x-timeline-khung-ben-va-keo.md) | Wiki × Timeline: khung bên, kéo, phạm vi Quyển (thêm 30/12) | — |
 | 2 | [P-G35](../phieu/P-G35-ghi-ban-thao-nhap-vao-truyen.md) | Ghi bản thảo nhập vào Truyện (lõi) (thêm 30/12) | P-G34 |
 | 3 | [P-F66](../phieu/P-F66-hop-nhap-ban-thao-tu-tep.md) | Hộp nhập bản thảo từ tệp (thêm 30/12) | P-G35 |
 | 1 | [P-F63](../phieu/P-F63-soan-thao-sat-mep-bot-tang.md) | Soạn thảo sát mép, bớt một tầng (thêm 30/12) | — |
@@ -181,6 +183,7 @@ graph LR
 | 2 | [P-M96](../phieu/P-M96-codec-goi-thang-bac-va-ky-nang.md) | Gói sao lưu mang thang cấp bậc và cây kỹ năng | P-M84 |
 | 3 | [P-E36](../phieu/P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình, nơi chốn và cấp bậc | P-M84, P-A84, P-G05, P-G06 |
 | 3 | [P-E40](../phieu/P-E40-noi-man-lich.md) | Bộ lịch, Gắn thời gian và trục thế giới trên kho thật | P-E39, P-G07, P-G10 |
+| 1 | [P-G39](../phieu/P-G39-thieu-gio-chi-tinh-tu-luc-bat.md) | Cảnh chưa ghi giờ: tính từ lúc bật, quét phần cũ (lõi) (thêm 30/12) | P-G07 |
 | 5 | [P-F31](../phieu/P-F31-doi-ten-thang-them-bot-thang.md) | Đổi tên tháng, thêm bớt tháng (thêm 30/12) | P-E40, P-G10 |
 | 3 | [P-E42](../phieu/P-E42-noi-man-menh-de.md) | Màn Mệnh đề trên kho thật | P-E41, P-E65 |
 | 5 | [P-F34](../phieu/P-F34-menh-de-sua-sau-khi-tao.md) | Mệnh đề sửa được sau khi tạo (thêm 30/12) | P-E42, P-E38 |

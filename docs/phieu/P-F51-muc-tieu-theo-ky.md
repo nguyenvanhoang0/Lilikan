@@ -46,6 +46,7 @@ Chỉ viết hai buổi cuối tuần: đặt «3.000 tiếng mỗi tuần», n�
 
 - Không câu chê, không màu đỏ, không đếm chuỗi bị đứt.
 - Mục tiêu đang có của tác giả giữ nguyên, hiện như một mục tiêu theo ngày.
+- Danh sách Phiên ở tab Hành trình viết đọc lại mỗi lần tab hiện ra, kể cả trong cùng ngày (câu hỏi 1 của #1413).
 
 ## Miền hỗ trợ
 
