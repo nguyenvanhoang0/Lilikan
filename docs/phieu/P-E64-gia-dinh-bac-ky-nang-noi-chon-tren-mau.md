@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 8.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E64`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 8.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E64`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/bang/A18-Quan-he-Wiki.dc.html` | dòng 1434–1486 | 1434–1486 | 2.113 |
 | 2 | `docs/thiet-ke/van-ban/A18-Quan-he-Wiki.md` | dòng 22–59 | 22–59 | 585 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–137 | 1–137 | 393 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/family/types.rs` | dòng 1–159 | 1–159 | 511 |
 | 4 | `docs/phieu/P-E37-man-quan-he-cua-ho-so.md` | dòng 28–60 | 28–60 | 782 |
 | 5 | `app/src/lib/features/relations/RelationsTab.svelte` | dòng 40–190 | 40–190 | 440 |
 | 6 | `app/src/lib/features/relations/RelationMap.svelte` | dòng 1–140 | 1–140 | 532 |
@@ -23,14 +23,14 @@
 | 8 | `app/src/lib/features/relations/sample.ts` | dòng 1–320 | 1–320 | 1.166 |
 | 9 | `app/tests/relations.spec.js` | dòng 142–169 | 142–169 | 102 |
 | 10 | `app/tests/relations.spec.js` | dòng 333–397 | 333–397 | 277 |
-| 11 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 54–61 | 54–61 | 32 |
-| 12 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 192–216 | 192–216 | 113 |
+| 11 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 62–69 | 62–69 | 32 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/ranks/read.rs` | dòng 202–226 | 202–226 | 113 |
 | 13 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 23–46 | 23–46 | 114 |
-| 14 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 7–33 | 7–33 | 101 |
+| 14 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 11–37 | 11–37 | 101 |
 | 15 | `app/tests/relations.spec.js` | dòng 75–85 | 75–85 | 49 |
 | 16 | `app/src/lib/features/relations/RelationList.svelte` | dòng 31–83 | 31–83 | 114 |
 | 17 | `app/src/lib/features/relations/relations.ts` | dòng 158–185 | 158–185 | 167 |
-| 18 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 203–228 | 203–228 | 662 |
+| 18 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 203–228 | 203–228 | 691 |
 
 ## Mục tiêu
 

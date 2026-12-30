@@ -24,7 +24,7 @@
 | 9 | `app/src/app/StudioPage.svelte` | dòng 713–726 | 713–726 | 82 |
 | 10 | `app/src/lib/workspace/studio-context.ts` | dòng 24–44 | 24–44 | 152 |
 | 11 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 202–241 | 202–241 | 168 |
-| 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–30 | 22–30 | 38 |
+| 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–32 | 22–32 | 57 |
 | 13 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 268–279 | 268–279 | 32 |
 
 ## Mục tiêu

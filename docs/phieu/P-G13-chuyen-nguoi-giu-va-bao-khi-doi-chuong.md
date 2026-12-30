@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G13`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G13`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–319 | 1–319 | 1.052 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 60–132 | 60–132 | 271 |
+| 1 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 1–332 | 1–332 | 1.142 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/catalog.rs` | dòng 72–173 | 72–173 | 340 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/direct/reader.rs` | dòng 1–120 | 1–120 | 369 |
 | 4 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
 

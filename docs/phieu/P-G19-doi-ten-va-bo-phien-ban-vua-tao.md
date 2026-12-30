@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Phiên bản.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-104; đặc tả 09 dòng 1251 «Tên phiên bản dùng để đọc và đổi được». TL sửa 30/12 theo mô phỏng [#1350](https://github.com/nguyenvanhoang0/Lilikan/pull/1350). Số phiên bản nhảy sau khi bỏ là TL chọn, chủ dự án đổi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1379](https://github.com/nguyenvanhoang0/Lilikan/pull/1379).
 
-- **Làn** C · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1379 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1379 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F46](P-F46-cot-phien-ban-luot-hai.md)
 
 ## Mục lục đọc
@@ -74,13 +74,13 @@
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch): bình luận ở PR #1401
 - [x] Lõi `n4_versions/`, hai lệnh, danh mục, tệp sinh: ca 1, 1b, 2, 2b, 3, 5, 6, 8 và ca 4 trên bảng của lõi
-- [ ] Ca 4 trên bảng thật của mô-đun (đăng, bản dịch, neo, ghi chú, cảnh)
-- [ ] Gói, phục hồi, nhập gói, Sao chép Truyện: ca 7, 7b
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca 4 trên bảng thật của mô-đun (đăng, bản dịch, neo, ghi chú, cảnh)
+- [x] Gói, phục hồi, nhập gói, Sao chép Truyện: ca 7, 7b
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 5 qua lệnh thật.
+- [x] Mọi ca của Bảng ca; ca 5 qua lệnh thật.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -89,21 +89,17 @@ Nút trên màn (P-F46).
 
 ## Bàn giao
 
-**Trạng thái:** dừng theo mốc ngữ cảnh (phien-code.md §3). Lõi và hai lệnh đã xong, **ca 7 và 7b chưa có mã**, nên PR #1401 giữ nháp và chưa gộp được: nay phục hồi gói vẫn làm phiên bản đã bỏ hiện lại. Tiếp tục bằng bước `tiep-tuc`.
+**Trạng thái:** đủ mọi ca của Bảng ca, chờ duyệt ở PR #1401. Đã đọc 8/8.
 
-- **Đã có:** `rename.rs`, `create_undo.rs`, bộ thử `tests/rename_undo.rs` (14 ca) và ba ca lệnh thật ở `src-tauri/src/tests/version.rs`. Sáu ca đỏ khi trả phần `ver_create`, lịch sử trống và số đếm về cách cũ; các ca của hai lệnh mới không có mã cũ để so.
+- **Đã có:** `n4_versions/rename.rs`, `create_undo.rs`, hai lệnh `ver_rename`, `ver_create_undo`. Gói mang dấu «đã bỏ» của phiên bản; phục hồi, nhập gói và Sao chép Truyện dựng lại đúng dấu đó, số đã dùng không cấp lại.
+- **Nhập gói, một bên đã bỏ v3:** kho còn v3 thì giữ (TL 30/12); kho đã bỏ v3 thì gói cũ không nạp lại đầu và ghim nguồn của nó.
+- **Tên khác nhau** không còn là xung đột. Xem trước nêu Doc là khác và cho Lấy bản gói; chỉ khi chọn Lấy bản gói thì tên ở máy mới đổi, qua `take_label` của N4.
+- **Bộ thử:** `n4_versions/tests/rename_undo.rs`, `n1_vault/import/tests/removed_versions.rs`, lệnh thật ở `src-tauri/src/tests/version.rs`. Ca đỏ và ca hồi quy: bảng ở thân PR.
+- **Sửa lại điều bàn giao trước đã đoán:** trên mã cũ, danh sách phiên bản **không** hiện lại v3 sau phục hồi, vì v3 không còn đầu. Lỗi thật là mất dấu đã bỏ: v3 lại được tính khi đếm lúc lưu trữ, và Chương trống không còn là lịch sử trống. Bộ thử kiểm đúng hai chỗ này.
 - **Lý do từ chối hoàn tác** nằm ở `fields`, trường `version_id`: `has_content`, `main_version`, `referenced`. P-F46 dùng ba khóa này.
-- **Ngoài Phạm vi sửa:** thêm `touch_object`, `purge_unused_object` vào `n1_vault/object_registry.rs`, vì chỉ N1 được ghi `objects`.
-
-**Bước kế, đã đọc mã nhưng chưa thử** (thư mục `n1_vault/`)
-
-1. `package/snapshot.rs`, `collect`: sau `collect_documents`, thêm dòng `object` của `doc_version` có `purged_stub` thuộc `documents`, `presence` là `present`. `seed_objects` nạp dòng này trước `ensure_object`, nên phục hồi có vẻ không phải sửa.
-2. `import/apply.rs`, nhánh `state == Purged` (dòng 542): cho nạp `doc_version` khi bảng `doc_versions` chưa có dòng. Nay bị `keep_local` nên revision của nó hỏng khóa ngoại.
-3. Cùng chỗ: kho còn v3 mà gói đã bỏ thì `keep_local` (TL chốt). Kho đã bỏ v3 mà gói cũ còn thì không chèn lại tip, ghim, và `doc_head` không được trỏ vào v3.
-4. `import/records.rs`, `compare`: bỏ `label` của `doc_version` khỏi phép so. Doc chọn `TakeIncoming` thì cập nhật tên qua một hàm mới ở `n4_versions/rename.rs`; còn lại `reuse`. `items.rs` vẫn nêu Doc là khác, không `blocked`.
-5. Ca 4 với bảng thật của mô-đun, rồi bộ kiểm đầy đủ.
-
-- **Kiểm đã chạy:** clippy, `cargo test` cả workspace, `check`, `lint`, `format:check` và mọi bộ kiểm Python đều đạt. Ba ca `p_c13` đỏ khi chạy bằng root, xanh bằng tài khoản thường.
-- **Môi trường:** `tools/setup_env.sh` báo lỗi vì máy chặn tải Chromium; `cargo`, `pnpm`, `python3` vẫn chạy.
+- **Ngoài Phạm vi sửa:** `touch_object`, `purge_unused_object` ở `n1_vault/object_registry.rs`, vì chỉ N1 được ghi `objects`.
+- **Mở ngoài mục lục:** `import/{apply,reconcile,records,items,preview}.rs`, `package/snapshot.rs`, `rebuild/payload.rs`, vì phiếu sửa chính các tệp này.
+- **Giới hạn:** gói cũ mà v3 đã có thêm chữ, còn kho này đã bỏ v3: các mốc đó được nạp nhưng ẩn cùng v3. Chọn Lấy bản gói thì chữ của đầu trong gói vào phiên bản đang viết.
+- **Kiểm:** kết quả ở thân PR.
 - **TL đã trả lời** hai câu hỏi cũ (bình luận 30/12 ở #1401), mã làm đúng theo đó. Không có câu hỏi mới.
-- **Tiêu hao:** 2 phiên; phiên đầu lên khoảng 210k ngữ cảnh, phiên hai khoảng 200k (ước lượng); không đo được % hạn mức.
+- **Tiêu hao:** 3 phiên; ngữ cảnh cao nhất khoảng 210k ở phiên đầu (ước lượng); không đo được % hạn mức.

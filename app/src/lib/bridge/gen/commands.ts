@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 f79f89e01e3ce1b3de414268d22d63f232d31b27d3f2fe8b98914e6897f238fc
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 4c50748d0d6bed25bb1484bd4f1bb465f723aead3c58de97a2c8eee89f827e81
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -74,6 +74,8 @@ import type { EdResumeSetReq } from "../../types/gen/EdResumeSetReq";
 import type { EdResumeSetRes } from "../../types/gen/EdResumeSetRes";
 import type { IdeaArchiveReq } from "../../types/gen/IdeaArchiveReq";
 import type { IdeaArchiveRes } from "../../types/gen/IdeaArchiveRes";
+import type { IdeaCopyReq } from "../../types/gen/IdeaCopyReq";
+import type { IdeaCopyRes } from "../../types/gen/IdeaCopyRes";
 import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
 import type { IdeaCreateRes } from "../../types/gen/IdeaCreateRes";
 import type { IdeaGetReq } from "../../types/gen/IdeaGetReq";
@@ -96,6 +98,8 @@ import type { IdeaReviewRateReq } from "../../types/gen/IdeaReviewRateReq";
 import type { IdeaReviewRateRes } from "../../types/gen/IdeaReviewRateRes";
 import type { IdeaReviewUndoReq } from "../../types/gen/IdeaReviewUndoReq";
 import type { IdeaReviewUndoRes } from "../../types/gen/IdeaReviewUndoRes";
+import type { IdeaShareReq } from "../../types/gen/IdeaShareReq";
+import type { IdeaShareRes } from "../../types/gen/IdeaShareRes";
 import type { IdeaTagCreateReq } from "../../types/gen/IdeaTagCreateReq";
 import type { IdeaTagCreateRes } from "../../types/gen/IdeaTagCreateRes";
 import type { IdeaTagLinkReq } from "../../types/gen/IdeaTagLinkReq";
@@ -106,6 +110,8 @@ import type { IdeaTagRemoveReq } from "../../types/gen/IdeaTagRemoveReq";
 import type { IdeaTagRemoveRes } from "../../types/gen/IdeaTagRemoveRes";
 import type { IdeaTagRenameReq } from "../../types/gen/IdeaTagRenameReq";
 import type { IdeaTagRenameRes } from "../../types/gen/IdeaTagRenameRes";
+import type { IdeaUnshareReq } from "../../types/gen/IdeaUnshareReq";
+import type { IdeaUnshareRes } from "../../types/gen/IdeaUnshareRes";
 import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
 import type { IdeaUpdateRes } from "../../types/gen/IdeaUpdateRes";
 import type { IdeaUseAttachReq } from "../../types/gen/IdeaUseAttachReq";
@@ -295,6 +301,12 @@ import type { TlTimelineListReq } from "../../types/gen/TlTimelineListReq";
 import type { TlTimelineListRes } from "../../types/gen/TlTimelineListRes";
 import type { TlViewGetReq } from "../../types/gen/TlViewGetReq";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
+import type { TrDraftListReq } from "../../types/gen/TrDraftListReq";
+import type { TrDraftListRes } from "../../types/gen/TrDraftListRes";
+import type { TrReviewRecordReq } from "../../types/gen/TrReviewRecordReq";
+import type { TrReviewRecordRes } from "../../types/gen/TrReviewRecordRes";
+import type { TrReviewUndoReq } from "../../types/gen/TrReviewUndoReq";
+import type { TrReviewUndoRes } from "../../types/gen/TrReviewUndoRes";
 import type { TrSourceListReq } from "../../types/gen/TrSourceListReq";
 import type { TrSourceListRes } from "../../types/gen/TrSourceListRes";
 import type { TrSourceSetReq } from "../../types/gen/TrSourceSetReq";
@@ -309,6 +321,10 @@ import type { TrTermSaveReq } from "../../types/gen/TrTermSaveReq";
 import type { TrTermSaveRes } from "../../types/gen/TrTermSaveRes";
 import type { TrTermStatusSetReq } from "../../types/gen/TrTermStatusSetReq";
 import type { TrTermStatusSetRes } from "../../types/gen/TrTermStatusSetRes";
+import type { TrTranslationCreateReq } from "../../types/gen/TrTranslationCreateReq";
+import type { TrTranslationCreateRes } from "../../types/gen/TrTranslationCreateRes";
+import type { TrTranslationListReq } from "../../types/gen/TrTranslationListReq";
+import type { TrTranslationListRes } from "../../types/gen/TrTranslationListRes";
 import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
 import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
 import type { VaultArchiveListReq } from "../../types/gen/VaultArchiveListReq";
@@ -423,10 +439,6 @@ type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
-type TrReviewRecordReq = unknown; // Chờ ts-rs sinh kiểu.
-type TrReviewRecordRes = unknown; // Chờ ts-rs sinh kiểu.
-type TrReviewUndoReq = unknown; // Chờ ts-rs sinh kiểu.
-type TrReviewUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -623,6 +635,10 @@ export function ideaArchive(req: IdeaArchiveReq): Promise<IdeaArchiveRes> {
   return invoke<IdeaArchiveRes>("idea_archive", { req }).catch(throwAppError);
 }
 
+export function ideaCopy(req: IdeaCopyReq): Promise<IdeaCopyRes> {
+  return invoke<IdeaCopyRes>("idea_copy", { req }).catch(throwAppError);
+}
+
 export function ideaCreate(req: IdeaCreateReq): Promise<IdeaCreateRes> {
   return invoke<IdeaCreateRes>("idea_create", { req }).catch(throwAppError);
 }
@@ -667,6 +683,10 @@ export function ideaReviewUndo(req: IdeaReviewUndoReq): Promise<IdeaReviewUndoRe
   return invoke<IdeaReviewUndoRes>("idea_review_undo", { req }).catch(throwAppError);
 }
 
+export function ideaShare(req: IdeaShareReq): Promise<IdeaShareRes> {
+  return invoke<IdeaShareRes>("idea_share", { req }).catch(throwAppError);
+}
+
 export function ideaTagCreate(req: IdeaTagCreateReq): Promise<IdeaTagCreateRes> {
   return invoke<IdeaTagCreateRes>("idea_tag_create", { req }).catch(throwAppError);
 }
@@ -685,6 +705,10 @@ export function ideaTagRemove(req: IdeaTagRemoveReq): Promise<IdeaTagRemoveRes> 
 
 export function ideaTagRename(req: IdeaTagRenameReq): Promise<IdeaTagRenameRes> {
   return invoke<IdeaTagRenameRes>("idea_tag_rename", { req }).catch(throwAppError);
+}
+
+export function ideaUnshare(req: IdeaUnshareReq): Promise<IdeaUnshareRes> {
+  return invoke<IdeaUnshareRes>("idea_unshare", { req }).catch(throwAppError);
 }
 
 export function ideaUpdate(req: IdeaUpdateReq): Promise<IdeaUpdateRes> {
@@ -1075,6 +1099,10 @@ export function tlViewGet(req: TlViewGetReq): Promise<TlViewGetRes> {
   return invoke<TlViewGetRes>("tl_view_get", { req }).catch(throwAppError);
 }
 
+export function trDraftList(req: TrDraftListReq): Promise<TrDraftListRes> {
+  return invoke<TrDraftListRes>("tr_draft_list", { req }).catch(throwAppError);
+}
+
 export function trReviewRecord(req: TrReviewRecordReq): Promise<TrReviewRecordRes> {
   return invoke<TrReviewRecordRes>("tr_review_record", { req }).catch(throwAppError);
 }
@@ -1109,6 +1137,14 @@ export function trTermSave(req: TrTermSaveReq): Promise<TrTermSaveRes> {
 
 export function trTermStatusSet(req: TrTermStatusSetReq): Promise<TrTermStatusSetRes> {
   return invoke<TrTermStatusSetRes>("tr_term_status_set", { req }).catch(throwAppError);
+}
+
+export function trTranslationCreate(req: TrTranslationCreateReq): Promise<TrTranslationCreateRes> {
+  return invoke<TrTranslationCreateRes>("tr_translation_create", { req }).catch(throwAppError);
+}
+
+export function trTranslationList(req: TrTranslationListReq): Promise<TrTranslationListRes> {
+  return invoke<TrTranslationListRes>("tr_translation_list", { req }).catch(throwAppError);
 }
 
 export function vaultArchive(req: VaultArchiveReq): Promise<VaultArchiveRes> {

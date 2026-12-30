@@ -68,6 +68,7 @@ pub(crate) mod module_hooks;
 mod missing_folder;
 mod package_jobs;
 mod search;
+mod search_sources;
 mod timeline;
 mod vault_discovery;
 mod wiki;

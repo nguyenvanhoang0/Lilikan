@@ -25,7 +25,7 @@ use crate::foundation::{
 use super::{
     analyzer::{fold_accents, has_accents, keep_accents},
     doc::read_segment,
-    index::{DOC_PART, consumer_state, event_head, read_index_meta, vault_id},
+    index::{DOC_PART, consumer_state, event_head, read_index_meta, sources_changed, vault_id},
     positions::match_range,
 };
 
@@ -79,6 +79,9 @@ pub struct SearchQueryReq<'a> {
     pub limit: NonZeroU32,
     /// `None` giữ mọi loại Doc. `Some` chỉ giữ các loại có trong danh sách.
     pub doc_kinds: Option<Vec<SearchDocKind>>,
+    /// `None` giữ mọi nguồn. `Some` chỉ tìm, đếm và tính `limit` trên các `source_part` này.
+    /// Danh sách rỗng hoặc mã lạ không khớp gì, không báo lỗi.
+    pub source_parts: Option<Vec<String>>,
 }
 
 /// Số đếm bản thảo trong toàn phạm vi của lượt tìm.
@@ -142,11 +145,16 @@ pub fn search_status(vault: &Vault) -> Result<SearchStatus, AppError> {
         let consumer = consumer_state(workspace)?;
         let meta = vault.read_index(read_index_meta)?.flatten();
         let event_head = event_head(workspace)?;
+        let rebuild_sources = match &meta {
+            Some(meta) => sources_changed(vault, meta)?,
+            None => false,
+        };
         let updating = super::rebuild::rebuild_is_active(vault)?
             || !consumer
                 .as_ref()
                 .is_some_and(|(state, _)| state == "paused")
-                && (!meta.as_ref().is_some_and(|meta| meta.matches(id))
+                && (rebuild_sources
+                    || !meta.as_ref().is_some_and(|meta| meta.matches(id))
                     || !consumer
                         .as_ref()
                         .is_some_and(|(state, seq)| state == "running" && *seq == event_head));
@@ -181,6 +189,12 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<SearchQuer
         original.clone()
     };
     let context = req.scope.context();
+    let source_parts = req
+        .source_parts
+        .as_ref()
+        .map(serde_json::to_string)
+        .transpose()
+        .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
     vault.read(DbFile::Workspace, |workspace| {
         let Some(id) = vault_id(workspace)? else {
             return Ok(SearchQueryRes::default());
@@ -202,6 +216,7 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<SearchQuer
                         CASE WHEN s.source_part = ?4 AND ?7 THEN p.body_folded ELSE p.body END
                  FROM search_postings p JOIN search_sources s ON s.fts_rowid = p.rowid
                  WHERE search_postings MATCH ?1 AND s.context_id = ?2 AND s.generation = ?3
+                   AND (?8 IS NULL OR s.source_part IN (SELECT value FROM json_each(?8)))
                  ORDER BY (s.source_part = ?4 AND s.segment_key = '' AND p.body_folded = ?5) DESC,
                           CASE WHEN ?1 <> ?6 THEN p.rowid IN (
                               SELECT rowid FROM search_postings WHERE search_postings MATCH ?6
@@ -215,7 +230,8 @@ pub fn search_query(vault: &Vault, req: SearchQueryReq<'_>) -> Result<SearchQuer
                 DOC_PART,
                 folded,
                 original,
-                match_folded
+                match_folded,
+                source_parts
             ])?;
             let mut highlight = index.prepare(
                 "SELECT highlight(search_postings, ?3, ?4, ?4) FROM search_postings

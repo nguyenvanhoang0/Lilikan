@@ -1077,6 +1077,7 @@ fn refused_places() {
             op_id: OpId::new(),
             context_id: s.context,
             question: "Muộn?".into(),
+            note: String::new(),
             answers: vec!["Có".into()],
             participants: vec![],
             start: place(Some(ch22), Some(p.s22_4.1)),

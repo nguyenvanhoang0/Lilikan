@@ -914,7 +914,7 @@ pub(super) fn check_references(tx: &Transaction<'_>) -> Result<(), AppError> {
     Ok(())
 }
 
-/// Đầu và ghim nguồn của phiên bản đã bỏ trong kho. Nạp lại thì phiên bản đó sẽ hiện ra lần nữa.
+/// Đầu và ghim nguồn của phiên bản đã bỏ trong kho. Hoàn tác đã gỡ hai dòng này nên gói cũ không được nạp lại.
 fn belongs_to_removed_version(tx: &Transaction<'_>, record: &Value) -> Result<bool, AppError> {
     let field = match record["kind"].as_str() {
         Some("doc_version_tip") => "version_id",

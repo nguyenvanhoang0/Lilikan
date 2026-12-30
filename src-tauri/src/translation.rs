@@ -2,13 +2,18 @@
 use crate::state::{AppState, utc_now_ms};
 use lilikan_core::{
     common::error::{AppError, FieldError},
+    foundation::n3_editor::DocTarget,
     modules::{
         m02_wiki::WikiReadProvider,
         m10_tr::{
-            self, SetSourceReq, TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes,
-            TrTermListReq, TrTermListRes, TrTermMissingListReq, TrTermMissingListRes,
-            TrTermRemoveReq, TrTermRemoveRes, TrTermSaveReq, TrTermSaveRes, TrTermStatusSetReq,
-            TrTermStatusSetRes, list_sources, set_source,
+            self, CreateTranslationReq, RecordReviewReq, SetSourceReq, TrDraftListReq,
+            TrDraftListRes, TrReviewRecordReq, TrReviewRecordRes, TrReviewUndoReq, TrReviewUndoRes,
+            TrSourceListReq, TrSourceListRes, TrSourceSetReq, TrSourceSetRes, TrTermListReq,
+            TrTermListRes, TrTermMissingListReq, TrTermMissingListRes, TrTermRemoveReq,
+            TrTermRemoveRes, TrTermSaveReq, TrTermSaveRes, TrTermStatusSetReq, TrTermStatusSetRes,
+            TrTranslationCreateRes, TrTranslationListReq, TrTranslationListRes, create_translation,
+            list_sources, list_translations, list_unlinked_drafts, record_review, set_source,
+            undo_review,
         },
     },
 };
@@ -51,6 +56,10 @@ pub(crate) fn tr_source_set(
         },
         utc_now_ms()?,
     )?;
+    session.automatic.note_saved(DocTarget {
+        context_id: req.context_id,
+        doc_id: req.translated_doc_id,
+    });
     Ok(TrSourceSetRes { source_binding_id })
 }
 
@@ -62,6 +71,80 @@ pub(crate) fn tr_source_list(
     let session = state.session()?;
     let versions = list_sources(&session.vault, req.context_id, req.doc_id)?;
     Ok(TrSourceListRes { versions })
+}
+
+/// Bản dịch của một Doc gốc. Đọc được khi tính năng tắt và khi kho chỉ đọc.
+#[tauri::command]
+pub(crate) fn tr_translation_list(
+    state: State<'_, AppState>,
+    req: TrTranslationListReq,
+) -> Result<TrTranslationListRes, AppError> {
+    let session = state.session()?;
+    list_translations(&session.vault, req.context_id, req.source_doc_id)
+}
+
+/// Bản thảo chưa gắn nguồn của ngữ cảnh.
+#[tauri::command]
+pub(crate) fn tr_draft_list(
+    state: State<'_, AppState>,
+    req: TrDraftListReq,
+) -> Result<TrDraftListRes, AppError> {
+    let session = state.session()?;
+    let drafts = list_unlinked_drafts(&session.vault, req.context_id)?;
+    Ok(TrDraftListRes { drafts })
+}
+
+/// Tạo bản dịch trống đã gắn nguồn. Gửi lại cùng `op_id` trả cùng kết quả.
+#[tauri::command]
+pub(crate) fn tr_translation_create(
+    state: State<'_, AppState>,
+    req: CreateTranslationReq,
+) -> Result<TrTranslationCreateRes, AppError> {
+    let session = state.session()?;
+    let res = create_translation(&session.vault, &req, utc_now_ms()?)?;
+    session.automatic.note_saved(DocTarget {
+        context_id: req.context_id,
+        doc_id: res.doc_id,
+    });
+    Ok(res)
+}
+
+/// Ghi một lượt rà đúng hai mốc tác giả đang xem.
+#[tauri::command]
+pub(crate) fn tr_review_record(
+    state: State<'_, AppState>,
+    req: TrReviewRecordReq,
+) -> Result<TrReviewRecordRes, AppError> {
+    let session = state.session()?;
+    let review_id = record_review(
+        &session.vault,
+        &RecordReviewReq {
+            op_id: req.op_id,
+            context_id: req.context_id,
+            translated_version_id: req.translated_version_id,
+            source_revision_id: req.source_revision_id,
+            translated_revision_id: req.translated_revision_id,
+        },
+        utc_now_ms()?,
+    )?;
+    session.automatic.note_saved(DocTarget {
+        context_id: req.context_id,
+        doc_id: req.translated_doc_id,
+    });
+    Ok(TrReviewRecordRes { review_id })
+}
+
+/// Hoàn tác lượt rà mới nhất. Không có `op_id`: `review_id` đã chỉ đúng một lượt.
+#[tauri::command]
+pub(crate) fn tr_review_undo(
+    state: State<'_, AppState>,
+    req: TrReviewUndoReq,
+) -> Result<TrReviewUndoRes, AppError> {
+    let session = state.session()?;
+    undo_review(&session.vault, req.review_id)?;
+    Ok(TrReviewUndoRes {
+        review_id: req.review_id,
+    })
 }
 
 #[tauri::command]

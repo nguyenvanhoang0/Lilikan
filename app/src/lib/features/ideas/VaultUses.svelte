@@ -2,11 +2,11 @@
 <script lang="ts">
   import { tick } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
-  import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
   import type { IdeaDetail } from "../../types/gen/IdeaDetail";
   import type { IdeaUseItem } from "../../types/gen/IdeaUseItem";
+  import type { IdeaUsingStory } from "../../types/gen/IdeaUsingStory";
   import type { OpId } from "../../types/gen/OpId";
   import Button from "../../ui/basic/Button.svelte";
   import type { AttachOutcome } from "./actions";
@@ -15,19 +15,24 @@
   import type { AttachTarget, IdeaScope, IdeaUse, UseCode } from "./ideas";
   import { PendingOp } from "./pending-op";
   import UseList from "./UseList.svelte";
-  import { readTargets, toUse } from "./use-targets";
+  import { noteOff, offerUndo } from "./undo";
+  import { readLooseDrafts, readTargets, toUse } from "./use-targets";
+  import VaultSharing from "./VaultSharing.svelte";
 
   interface Props {
     idea: IdeaDetail;
     title: string;
     items: readonly IdeaUseItem[];
+    // Các Truyện đang dùng chung ý, theo `idea_get`.
+    usedIn: readonly IdeaUsingStory[];
     stories: readonly IdeaScope[];
     writable: boolean;
     // Không bao giờ ném lỗi: màn tự báo khi đọc lại không được.
     reload: (ideaId: string) => Promise<void>;
   }
 
-  let { idea, title, items, stories, writable, reload }: Props = $props();
+  let { idea, title, items, usedIn, stories, writable, reload }: Props =
+    $props();
 
   const api = appCommands();
   const pending = new PendingOp();
@@ -48,45 +53,15 @@
     }),
   );
   const own = $derived(stories.filter((story) => story.id === idea.scope_id));
+  // Ý Thư viện gắn được vào nháp rời; lõi không nhận nháp rời cho ý của một Truyện.
+  const places = $derived(
+    own.length
+      ? own
+      : [{ id: idea.scope_id, label: t("ideas.attach.loose") }, ...stories],
+  );
 
-  function noteOff(error: unknown): void {
-    if (isAppError(error) && error.code === "module.off")
-      api.features.invalidate();
-  }
-
-  // Hoàn tác vẫn chạy khi tác giả đã mở ý khác, nên giữ riêng lượt gửi và ID ý.
-  function offerUndo(
-    note: string,
-    ideaId: string,
-    send: (opId: OpId) => Promise<unknown>,
-  ): void {
-    const op = new PendingOp();
-    async function undo(): Promise<void> {
-      try {
-        await op.run("undo", send);
-        await reload(ideaId);
-      } catch (error) {
-        noteOff(error);
-        await reload(ideaId);
-        const code = isAppError(error) ? error.code : undefined;
-        if (code === "conflict.state" || code === "notfound.archived")
-          showToast({ message: await refusal(ideaId) });
-        else showToast({ message: message(error), onundo: () => void undo() });
-      }
-    }
-    showToast({ message: note, onundo: () => void undo() });
-  }
-
-  async function refusal(ideaId: string): Promise<string> {
-    try {
-      const { idea } = await api.ideaGet({ idea_id: ideaId });
-      return t(
-        idea.archived ? "ideas.detail.archived" : "ideas.detail.replaced",
-      );
-    } catch (error) {
-      return message(error);
-    }
-  }
+  // Gắn hay lấy lại nơi dùng ở Truyện chưa dùng ý thì lõi cho Truyện đó dùng ý luôn (P-M61); màn phải nói ra.
+  const shareable = $derived(!own.length);
 
   async function write(
     key: string,
@@ -102,7 +77,7 @@
       await reload(ideaId);
       await done?.();
     } catch (error) {
-      noteOff(error);
+      noteOff(api, error);
       await reload(ideaId);
       failure = {
         problem: message(error),
@@ -122,8 +97,28 @@
     );
   }
 
+  async function restore(
+    op_id: OpId,
+    idea_id: string,
+    use_id: string,
+    place: IdeaScope | undefined,
+  ): Promise<void> {
+    const before = place && (await api.ideaGet({ idea_id }));
+    await api.ideaUseRestore({ op_id, use_id });
+    if (place && !before?.used_in.some((story) => story.id === place.id))
+      showToast({
+        message: t("ideas.share.returned", { story: place.label }),
+      });
+  }
+
   function detach({ use_id, target_label: target }: IdeaUse): void {
     const ideaId = idea.id;
+    const { story_id, story_title } =
+      items.find((row) => row.use_id === use_id) ?? {};
+    const place =
+      shareable && story_id
+        ? { id: story_id, label: story_title ?? "" }
+        : undefined;
     void write(
       `detach:${use_id}`,
       (op_id) => api.ideaUseDetach({ op_id, use_id }),
@@ -131,8 +126,12 @@
         // `Toast` nhớ phần tử đang có focus để trả sau Hoàn tác, nên đặt focus trước.
         await tick();
         heading?.focus();
-        offerUndo(t("ideas.detail.detached", { target }), ideaId, (op_id) =>
-          api.ideaUseRestore({ op_id, use_id }),
+        offerUndo(
+          api,
+          reload,
+          t("ideas.detail.detached", { target }),
+          ideaId,
+          (op_id) => restore(op_id, ideaId, use_id, place),
         );
       },
     );
@@ -146,11 +145,15 @@
     globalThis.location.hash = `#/studio/${target.join("/")}`;
   }
 
-  async function attach({
-    id: target_id,
-    label: target,
-  }: AttachTarget): Promise<AttachOutcome> {
+  async function attach(
+    { id: target_id, label: target }: AttachTarget,
+    storyId: string,
+  ): Promise<AttachOutcome> {
     const idea_id = idea.id;
+    const story = shareable
+      ? stories.find(({ id }) => id === storyId)
+      : undefined;
+    const joins = story && !usedIn.some(({ id }) => id === story.id);
     try {
       const { use_id, created } = await pending.run(
         `attach:${target_id}`,
@@ -159,8 +162,14 @@
       await reload(idea_id);
       if (created)
         return () =>
-          offerUndo(t("ideas.attach.done", { target }), idea_id, (op_id) =>
-            api.ideaUseDetach({ op_id, use_id }),
+          offerUndo(
+            api,
+            reload,
+            joins
+              ? t("ideas.attach.done_shared", { target, story: story.label })
+              : t("ideas.attach.done", { target }),
+            idea_id,
+            (op_id) => api.ideaUseDetach({ op_id, use_id }),
           );
       // Không có Hoàn tác: nó sẽ gỡ mất nơi dùng đã gắn từ trước.
       return () => {
@@ -172,7 +181,7 @@
         showToast({ message: t("ideas.attach.exists", { target }) });
       };
     } catch (error) {
-      noteOff(error);
+      noteOff(api, error);
       await reload(idea_id);
       return message(error);
     }
@@ -199,25 +208,38 @@
       />
     </div>
   {/if}
-  <div class="foot">
+  <VaultSharing
+    ideaId={idea.id}
+    {title}
+    {usedIn}
+    uses={items}
+    {stories}
+    {shareable}
+    writable={writable && !sending}
+    {reload}
+  >
     <Button
       variant="primary"
       label={t("ideas.detail.attach")}
-      disabled={!writable || sending || stories.length === 0}
+      disabled={!writable || sending || places.length === 0}
       onclick={() => {
         pending.reset();
         attaching = true;
       }}
     />
-  </div>
+  </VaultSharing>
 </section>
 
 <AttachDialog
   bind:open={attaching}
   {title}
-  stories={own.length ? own : stories}
+  stories={places}
+  looseId={shareable ? idea.scope_id : undefined}
   attached={items}
-  load={(storyId: string) => readTargets(api, storyId)}
+  load={(placeId: string) =>
+    shareable && placeId === idea.scope_id
+      ? readLooseDrafts(api)
+      : readTargets(api, placeId)}
   onsubmit={attach}
 />
 
@@ -226,10 +248,5 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-  }
-
-  .foot {
-    display: flex;
-    justify-content: flex-end;
   }
 </style>

@@ -416,6 +416,7 @@ fn archives_and_restores_idea_and_body() {
                 ),
                 limit: LIMIT,
                 doc_kinds: None,
+                source_parts: None,
             }
         )
         .unwrap()
@@ -674,6 +675,7 @@ fn disabled_quick_ideas_preserve_title_body_and_tag_search() {
                     scope: SearchScope::Context(context_id),
                     limit: LIMIT,
                     doc_kinds: None,
+                    source_parts: None,
                 },
             )
             .unwrap()
@@ -964,6 +966,7 @@ mod anchor_save;
 mod m17;
 pub(super) mod m26;
 mod package;
+mod sharing;
 mod target_filter;
 mod use_list;
 
