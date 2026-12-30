@@ -6,7 +6,7 @@
   import { showToast } from "../../shell/toast";
   import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
   import type { OpId } from "../../types/gen/OpId";
-  import { lastScenes, type LastScene } from "./last-scenes";
+  import { lastEvents, lastStoryScenes, type LastScene } from "./last-scenes";
   import type { TimelineItem } from "./scenes";
   import TimelineList from "./TimelineList.svelte";
 
@@ -32,12 +32,12 @@
     timeline_id,
   }: TimelineItem): Promise<readonly LastScene[]> {
     const row = data?.timelines.find((r) => r.timeline_id === timeline_id);
-    if (!row || row.story_id === null) return [];
-    const [view, narrative] = await Promise.all([
-      app.tlViewGet({ context_id: row.context_id, timeline_id }),
-      app.tlNarrativeList({ story_id: row.story_id }),
-    ]);
-    return lastScenes(view, narrative);
+    if (!row) return [];
+    return row.story_id === null
+      ? lastEvents(
+          await app.tlViewGet({ context_id: row.context_id, timeline_id }),
+        )
+      : lastStoryScenes(await app.tlNarrativeList({ story_id: row.story_id }));
   }
 
   function load() {

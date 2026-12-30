@@ -1,61 +1,38 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lastScenes } from "./last-scenes.ts";
+import { lastEvents, lastStoryScenes } from "./last-scenes.ts";
 
-const scene = (scene_id, number) => ({ scene_id, title: scene_id, number });
-const chapter = (volume_id, ...scenes) => ({ volume_id, scenes });
-const volume = (volume_id, ...ids) => ({
-  volume_id,
-  planned_scenes: ids.map((id) => scene(id)),
-});
-const names = (view, chapters) =>
-  lastScenes({ unallocated: [], ...view }, { chapters }).map(
-    ({ scene_id, number }) => [scene_id, number],
-  );
+const written = (from, count) =>
+  Array.from({ length: count }, (_, index) => ({
+    scene_id: `w${from + index}`,
+    title: "",
+    number: `1.${from + index}`,
+  }));
+const plain = (...ids) => ids.map((scene_id) => ({ scene_id, title: "" }));
+const ids = (scenes) => scenes.map(({ scene_id }) => scene_id);
 
-test("written scenes come in narrative order, planned ones after their volume", () => {
+test("written scenes hide the planned ones", () => {
   const chapters = [
-    chapter("v1", scene("a", "1.1"), scene("b", "1.2")),
-    chapter("v2", scene("c", "2.1")),
+    { scenes: written(1, 39) },
+    { scenes: [] },
+    { scenes: written(40, 1) },
   ];
-  assert.deepEqual(
-    names({ volumes: [volume("v1", "p1"), volume("v2", "p2")] }, chapters),
-    [
-      ["p1", null],
-      ["c", "2.1"],
-      ["p2", null],
-    ],
-  );
+  const last = lastStoryScenes({ chapters, planned: plain("p1", "p2") });
+  assert.deepEqual(ids(last), ["w38", "w39", "w40"]);
+  assert.equal(last[2].number, "1.40");
 });
 
-test("a volume without chapters follows the volume before it", () => {
-  const chapters = [
-    chapter("v1", scene("a", "1.1")),
-    chapter("v3", scene("c", "2.1")),
-  ];
-  assert.deepEqual(
-    names(
-      { volumes: [volume("v1"), volume("v2", "p2"), volume("v3")] },
-      chapters,
-    ),
-    [
-      ["a", "1.1"],
-      ["p2", null],
-      ["c", "2.1"],
-    ],
-  );
-  assert.deepEqual(names({ volumes: [volume("v0", "p0")] }, chapters), [
-    ["p0", null],
-    ["a", "1.1"],
-    ["c", "2.1"],
-  ]);
+test("a story that is only planned shows its planned scenes", () => {
+  const last = lastStoryScenes({
+    chapters: [{ scenes: [] }],
+    planned: plain("p1", "p2"),
+  });
+  assert.deepEqual(ids(last), ["p1", "p2"]);
+  assert.equal(last[0].number, null);
+  assert.deepEqual(lastStoryScenes({ chapters: [], planned: [] }), []);
 });
 
-test("unallocated scenes show only when nothing else has a place", () => {
-  const unallocated = [scene("u")];
-  assert.deepEqual(names({ volumes: [], unallocated }, []), [["u", null]]);
-  assert.deepEqual(
-    names({ volumes: [], unallocated }, [chapter(null, scene("a", "1.1"))]),
-    [["a", "1.1"]],
-  );
+test("a standalone timeline keeps its last three events", () => {
+  const view = { volumes: [], unallocated: plain("a", "b", "c", "d") };
+  assert.deepEqual(ids(lastEvents(view)), ["b", "c", "d"]);
 });

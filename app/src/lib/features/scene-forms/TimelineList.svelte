@@ -1,5 +1,5 @@
 <!-- Danh sách Timeline của Thư viện (phiếu P-B71, P-F73; A25 mục 3): khung «Danh sách và trang đọc» với hai nhóm
-     Thuộc Truyện, Độc lập; trang đọc hiện vài cảnh cuối theo thứ tự kể. -->
+     Thuộc Truyện, Độc lập; trang đọc hiện vài mục cuối. -->
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
@@ -29,7 +29,7 @@
       storyId: string | null,
       op: OpId,
     ) => void | Promise<string | void>;
-    // Vài cảnh cuối của Timeline thuộc Truyện.
+    // Vài mục cuối: cảnh của Truyện, hoặc sự kiện của Timeline độc lập.
     readscenes: (
       timeline: TimelineItem,
     ) => readonly LastScene[] | Promise<readonly LastScene[]>;
@@ -98,11 +98,8 @@
     });
   }
 
-  // Timeline độc lập chưa có lệnh liệt kê sự kiện nên trang đọc chỉ có số mục.
   const readScenes = async (timeline: Entry) =>
-    timeline.story_id === null || timeline.count === 0
-      ? []
-      : await readscenes(timeline);
+    timeline.count === 0 ? [] : await readscenes(timeline);
 
   async function open(timelineId: string): Promise<void> {
     dialogOpen = false;
@@ -162,13 +159,22 @@
         {#if timeline.count === 0}
           <p class="message">{t("scene_forms.timelines.blank")}</p>
         {:else if scenes.length > 0}
-          <h4>{t("scene_forms.timelines.last_scenes")}</h4>
-          <ol>
+          {@const isStory = timeline.story_id !== null}
+          <h4>
+            {t(
+              isStory
+                ? "scene_forms.timelines.last_scenes"
+                : "scene_forms.timelines.last_events",
+            )}
+          </h4>
+          <ol class:numbered={isStory}>
             {#each scenes as scene (scene.scene_id)}
               <li data-last-scene>
-                <span class="number">
-                  {scene.number ?? t("scene_forms.timelines.planned")}
-                </span>
+                {#if isStory}
+                  <span class="number">
+                    {scene.number ?? t("scene_forms.timelines.planned")}
+                  </span>
+                {/if}
                 <span class="scene">
                   {scene.title}
                 </span>
@@ -234,13 +240,16 @@
     list-style: none;
   }
 
-  /* `.ls-f`: nhãn 130 px, bên phải là tên cảnh. */
   li {
+    padding-block: var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-line);
+  }
+
+  /* `.ls-f`: nhãn 130 px, bên phải là tên cảnh. */
+  .numbered li {
     display: grid;
     grid-template-columns: calc(var(--space-6) * 4) minmax(0, 1fr);
     gap: var(--space-3);
-    padding-block: var(--space-2);
-    border-block-end: var(--border-width) solid var(--color-line);
   }
 
   .number {

@@ -1,48 +1,39 @@
-// Vài cảnh cuối theo thứ tự kể, cho trang đọc của danh sách Timeline (phiếu P-F73).
+// Vài mục cuối của một Timeline, cho trang đọc của danh sách Timeline (phiếu P-F73; quyết định TL 30/12 ở PR #1534).
 import type { TlNarrativeListRes } from "../../types/gen/TlNarrativeListRes";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
 
 export interface LastScene {
   readonly scene_id: string;
   readonly title: string;
-  // Số «12.3» của cảnh đã có bản văn; null là cảnh dự kiến.
+  // Số «12.3» của cảnh đã có bản văn; null là cảnh dự kiến hoặc sự kiện của Timeline độc lập.
   readonly number: string | null;
 }
 
 const LAST = 3;
 
-// `tl_view_get` chỉ trả cảnh chưa có bản văn, nên cảnh đã viết lấy ở `tl_narrative_list`. Cảnh dự kiến của một Quyển
-// đứng sau Chương cuối của Quyển đó. Cảnh chưa phân bổ không có chỗ trong mạch kể, chỉ hiện khi không còn cảnh nào khác.
-export function lastScenes(
-  view: Pick<TlViewGetRes, "volumes" | "unallocated">,
-  narrative: Pick<TlNarrativeListRes, "chapters">,
-): readonly LastScene[] {
-  const { chapters } = narrative;
-  const planned = (scenes: readonly { scene_id: string; title: string }[]) =>
-    scenes.map(({ scene_id, title }) => ({ scene_id, title, number: null }));
-  // Quyển chưa có Chương đứng ngay sau Quyển trước nó.
-  let after = -1;
-  const volumes = view.volumes.map(({ volume_id, planned_scenes }) => {
-    const last = chapters.findLastIndex(
-      (chapter) => chapter.volume_id === volume_id,
-    );
-    after = Math.max(after, last);
-    return { after, scenes: planned(planned_scenes) };
-  });
-  const plannedAfter = (index: number) =>
-    volumes
-      .filter((volume) => volume.after === index)
-      .flatMap(({ scenes }) => scenes);
-  const told: LastScene[] = [
-    ...plannedAfter(-1),
-    ...chapters.flatMap(({ scenes }, index) => [
-      ...scenes.map(({ scene_id, title, number }) => ({
-        scene_id,
-        title,
-        number,
-      })),
-      ...plannedAfter(index),
-    ]),
-  ];
-  return (told.length > 0 ? told : planned(view.unallocated)).slice(-LAST);
+const lastOf = (
+  scenes: readonly { scene_id: string; title: string; number?: string }[],
+): readonly LastScene[] =>
+  scenes
+    .slice(-LAST)
+    .map(({ scene_id, title, number = null }) => ({ scene_id, title, number }));
+
+// Cảnh đã có bản văn theo thứ tự kể. Truyện chưa viết cảnh nào thì lấy cảnh dự kiến.
+export function lastStoryScenes({
+  chapters,
+  planned,
+}: Pick<TlNarrativeListRes, "chapters" | "planned">): readonly LastScene[] {
+  const written = chapters.flatMap(({ scenes }) => scenes);
+  return lastOf(written.length > 0 ? written : planned);
+}
+
+// `tl_view_get` trả đủ mục của Timeline độc lập.
+export function lastEvents({
+  volumes,
+  unallocated,
+}: Pick<TlViewGetRes, "volumes" | "unallocated">): readonly LastScene[] {
+  return lastOf([
+    ...volumes.flatMap(({ planned_scenes }) => planned_scenes),
+    ...unallocated,
+  ]);
 }

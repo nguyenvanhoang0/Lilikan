@@ -39,6 +39,14 @@ async function open(page, situation = null, size = WIDE) {
   );
 }
 
+// `install` một mình vẫn để giờ chạy theo giờ thật, máy chậm là hết 150 ms; dừng hẳn thì chỉ `runFor` mới đẩy giờ.
+async function openPaused(page) {
+  const start = new Date("2026-12-30T08:00:00Z");
+  await page.clock.install({ time: start });
+  await open(page);
+  await page.clock.pauseAt(start.getTime() + 3_600_000);
+}
+
 test.describe("choosing", () => {
   test("case 1 a click reads, a double click opens", async ({ page }) => {
     await open(page);
@@ -74,8 +82,7 @@ test.describe("choosing", () => {
   test("case 2 the page follows only after the arrow keys rest", async ({
     page,
   }) => {
-    await page.clock.install();
-    await open(page);
+    await openPaused(page);
     await item(page, 1).click();
     await page.clock.runFor(100);
     await expect(number(page)).toHaveText("1");
@@ -110,8 +117,7 @@ test.describe("choosing", () => {
   test("case 2 a late answer for an earlier item is dropped", async ({
     page,
   }) => {
-    await page.clock.install();
-    await open(page);
+    await openPaused(page);
     // Chương 2 trả sau 1.000 ms.
     await item(page, 2).click();
     await page.clock.runFor(200);

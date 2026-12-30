@@ -235,54 +235,92 @@ test("P-F73 case 1 the keyboard alone reads and opens", async ({ page: p }) => {
   await expect(place(p)).toHaveText("Soạn thảo › Mùa gió chướng");
 });
 
-test("P-F73 the last scenes follow the story, written ones included", async ({
-  page: p,
-}) => {
-  const scene = (scene_id, title) => ({
-    scene_id,
-    title,
-    summary: null,
-    type_code: null,
-    arc_ids: [],
-  });
-  const chapter = (volume_id, scenes) => ({
-    chapter_id: "x" + scenes.length,
-    kind_id: "chapter",
-    number: 12,
-    title: "",
-    volume_id,
-    scenes,
-  });
-  const written = [1, 2, 3].map((n) => ({
-    ...scene("w" + n, "Đã viết " + n),
-    number: "12." + n,
+const scene = (scene_id, title) => ({
+  scene_id,
+  title,
+  summary: null,
+  type_code: null,
+  arc_ids: [],
+});
+const written = (count) =>
+  Array.from({ length: count }, (_, index) => ({
+    ...scene("w" + index, "Đã viết " + (index + 1)),
+    number: "12." + (index + 1),
     needs_reattach: false,
   }));
-  await open(p, {}, [
+const planned = ["Dời nhà", "Ra chợ nổi"].map((title) => ({
+  ...scene(title, title),
+  volume_id: null,
+}));
+const narrative = (scenes) => ({
+  command: "tlNarrativeList",
+  patch: {
+    chapters: [
+      {
+        chapter_id: "c12",
+        kind_id: "chapter",
+        number: 12,
+        title: "",
+        volume_id: null,
+        scenes,
+      },
+    ],
+    planned,
+  },
+});
+
+// Quyết định TL 30/12 trên PR #1534.
+test("P-F73 40 written scenes and 2 planned ones show the last written", async ({
+  page: p,
+}) => {
+  await open(p, {}, [narrative(written(40))]);
+  await rows(p).first().click();
+  await expect(lastScenes(p)).toHaveText([
+    /12\.38\s*Đã viết 38/,
+    /12\.39\s*Đã viết 39/,
+    /12\.40\s*Đã viết 40/,
+  ]);
+});
+
+test("P-F73 a story without written scenes shows its planned ones", async ({
+  page: p,
+}) => {
+  await open(p, {}, [narrative([])]);
+  await rows(p).first().click();
+  await expect(lastScenes(p)).toHaveText([
+    /Dự kiến\s*Dời nhà/,
+    /Dự kiến\s*Ra chợ nổi/,
+  ]);
+});
+
+test("P-F73 a standalone timeline shows its last three events", async ({
+  page: p,
+}) => {
+  const events = ["Lập làng", "Lũ lớn", "Đắp đê", "Mở chợ"];
+  const timeline = {
+    context_id: "library",
+    timeline_id: "tl-river",
+    kind: "standalone",
+    name: "Sông",
+  };
+  const row = { ...timeline, story_id: null, story_title: null };
+  await open(p, { timelines: [{ ...row, scene_count: 4 }] }, [
     {
       command: "tlViewGet",
-      patch: {
-        volumes: [
-          {
-            volume_id: "v1",
-            title: "",
-            planned_scenes: [scene("p", "Dời đi")],
-          },
-        ],
-        unallocated: [scene("u", "Chưa xếp")],
+      replace: {
+        timeline,
+        volumes: [],
+        chapters: [],
+        unallocated: events.map((title) => scene(title, title)),
+        arcs: [],
+        scene_types: [],
       },
-    },
-    {
-      command: "tlNarrativeList",
-      patch: { chapters: [chapter("v1", written)], planned: [] },
     },
   ]);
   await rows(p).first().click();
-  await expect(lastScenes(p)).toHaveText([
-    /12\.2\s*Đã viết 2/,
-    /12\.3\s*Đã viết 3/,
-    /Dự kiến\s*Dời đi/,
-  ]);
+  await expect(lastScenes(p)).toHaveText(events.slice(1));
+  await expect(reader(p)).toContainText("Không gắn Truyện · 4 sự kiện");
+  await expect(reader(p)).not.toContainText("Dự kiến");
 });
 
 test("P-F73 case 8 a failed scene read keeps the list and is retried in place", async ({

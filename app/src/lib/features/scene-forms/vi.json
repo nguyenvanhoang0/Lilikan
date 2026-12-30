@@ -54,6 +54,7 @@
   "scene_forms.timelines.new.story": "Truyện",
   "scene_forms.timelines.new.taken": "«{story}» đã có Timeline. Mỗi Truyện chỉ có một Timeline.",
   "scene_forms.timelines.new.title": "Timeline mới",
+  "scene_forms.timelines.last_events": "Sự kiện cuối",
   "scene_forms.timelines.last_scenes": "Cảnh cuối theo thứ tự kể",
   "scene_forms.timelines.planned": "Dự kiến",
   "scene_forms.timelines.scene_count": "{count} cảnh",
