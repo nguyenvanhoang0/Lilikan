@@ -325,7 +325,7 @@ test("E18-6 the pane leaves the focus a page or the writing area takes", async (
 }) => {
   await openLibrary(page);
   // Màn này tự nhận focus lúc mở để dùng được ← → ngay.
-  await follow(page, "#/p/version-compare");
+  await follow(page, "#/p/version-compare-sample");
   await expect(page.locator(".compare")).toBeFocused();
   await follow(page, "#/library");
   await page.getByRole("button", { name: "Truyện mới" }).click();
