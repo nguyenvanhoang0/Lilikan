@@ -137,13 +137,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-127 | 🟡 | Cài đặt soạn thảo (mẫu) | Dải trùng tên và dải kho chỉ đọc nền hồng; token hổ phách đã có, 14 tệp chưa đổi | TL nhận: P-F42 |
 | HD-128 | 🟡 | Cài đặt soạn thảo (mẫu) | Tên mục đã ẩn chỉ 2,92 : 1; nên sửa thiết kế A22 trước | TL nhận: P-F42 |
 | HD-129 | 🟡 | Cài đặt soạn thảo (mẫu) | Tiêu đề nhóm 34 px có chân, khác bảng (30) và các nhóm đang chạy (40 px phông giao diện); P-E57 chưa nói | TL nhận: làm khi nối Bộ danh sách, theo các nhóm đang có |
-| HD-130 | 🔴 | Ý tưởng | Đổi vòng đời mà lưu lỗi: cột vẫn hiện giá trị chưa lưu, mọi nút khóa, trong cột không nói vì sao | mở |
-| HD-131 | 🟠 | Ý tưởng | Câu báo lỗi vẽ ở đầu trang: đang ở giữa danh sách thì nằm ngoài khung nhìn 571 đến 1.819 px | mở |
-| HD-132 | 🟠 | Ý tưởng | Đổi bộ lọc hay gõ tìm: danh sách nhảy 66 px, hàng cũ vẫn rõ dưới bộ lọc mới, không `aria-busy`; nên vào P-E79 | mở |
-| HD-133 | 🟠 | Ý tưởng | Mỗi tag một dòng kèm nút dài «Bỏ tag … khỏi ý»; bản mẫu P-B68 là thẻ nhỏ có «×» | mở |
-| HD-134 | 🟠 | Ý tưởng | Ý ghi bằng «Ghi ý» hiện cùng một câu hai lần ở hàng danh sách | mở |
-| HD-135 | 🟡 | Ý tưởng | Lưu trữ, Hoàn tác, đóng cột khi hàng đã mất, «Thử lại»: focus về `body` | mở |
-| HD-136 | 🟡 | Ý tưởng | Trống lần đầu vẫn hiện bộ lọc; lỗi đọc là chữ trần; Ý tưởng tắt không chỉ chỗ bật lại | mở |
-| HD-137 | 🟡 | Ý tưởng | Ô «Nội dung» viền 1,28 đến 1,61 : 1, trong hộp «Ghi ý» trông như bị khóa; P-F42 chỉ sửa `TextField` | mở |
-| HD-138 | 🟡 | Ý tưởng | Số đo cột chi tiết: «Đóng chi tiết» 118 px thay «×», tiêu đề «Tag», «Nơi dùng» khác cỡ, «Lưu trữ» rộng 335 px | mở |
-| HD-139 | 🟡 | Ý tưởng | Gợi ý tên Wiki trong ý, «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên: chưa phiếu nào nhận | mở |
+| HD-130 | 🔴 | Ý tưởng | Đổi vòng đời mà lưu lỗi: cột vẫn hiện giá trị chưa lưu, mọi nút khóa, trong cột không nói vì sao | TL nhận: P-F45 |
+| HD-131 | 🟠 | Ý tưởng | Câu báo lỗi vẽ ở đầu trang: đang ở giữa danh sách thì nằm ngoài khung nhìn 571 đến 1.819 px | TL nhận: P-F45 |
+| HD-132 | 🟠 | Ý tưởng | Đổi bộ lọc hay gõ tìm: danh sách nhảy 66 px, hàng cũ vẫn rõ dưới bộ lọc mới, không `aria-busy`; nên vào P-E79 | TL nhận: P-F45 |
+| HD-133 | 🟠 | Ý tưởng | Mỗi tag một dòng kèm nút dài «Bỏ tag … khỏi ý»; bản mẫu P-B68 là thẻ nhỏ có «×» | TL nhận: P-F45 |
+| HD-134 | 🟠 | Ý tưởng | Ý ghi bằng «Ghi ý» hiện cùng một câu hai lần ở hàng danh sách | TL nhận: P-F45 |
+| HD-135 | 🟡 | Ý tưởng | Lưu trữ, Hoàn tác, đóng cột khi hàng đã mất, «Thử lại»: focus về `body` | TL nhận: P-F45 |
+| HD-136 | 🟡 | Ý tưởng | Trống lần đầu vẫn hiện bộ lọc; lỗi đọc là chữ trần; Ý tưởng tắt không chỉ chỗ bật lại | TL nhận: P-F45 |
+| HD-137 | 🟡 | Ý tưởng | Ô «Nội dung» viền 1,28 đến 1,61 : 1, trong hộp «Ghi ý» trông như bị khóa; P-F42 chỉ sửa `TextField` | TL nhận: P-F45 |
+| HD-138 | 🟡 | Ý tưởng | Số đo cột chi tiết: «Đóng chi tiết» 118 px thay «×», tiêu đề «Tag», «Nơi dùng» khác cỡ, «Lưu trữ» rộng 335 px | TL nhận: P-F45 |
+| HD-139 | 🟡 | Ý tưởng | Gợi ý tên Wiki trong ý, «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên: chưa phiếu nào nhận | bỏ: để sau bản đầu (Kế hoạch mục 4 câu 9) |
+| HD-140 | 🟠 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Bấm Tab trong ô ghi ý: con trỏ về `body`, ô kẹt trên bài, Esc không đóng; nên vào P-E29 | mở |
+| HD-141 | 🟠 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt nhanh, kho bận: chấm thẻ không có phản ứng gì; P-E61 chưa nói lỗi ghi hiện ở đâu | mở |
+| HD-142 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | «Gắn vào Chương…» ở bộ lọc mặc định luôn mở hộp có nút «Gắn» mờ, vì ý nào cũng đã gắn | mở |
+| HD-143 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Viền bốn nút chấm và khung «Chưa có ý» chỉ 1,22 đến 1,87 : 1; P-E55 chưa kể nút riêng này | mở |
+| HD-144 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt nhanh, bảng Ý tưởng: «Thử lại» xong focus về `body`, phím G không ăn | mở |
+| HD-145 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt ý của Truyện mà đường dẫn vẫn ghi «Thư viện › Ý tưởng», không nêu tên Truyện | mở |
+| HD-146 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Ghi ý ở con trỏ: app thật không có số Ý tưởng ở thanh trạng thái, P-E29 chưa nói báo đã lưu bằng gì | mở |
