@@ -147,10 +147,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-137 | 🟡 | Ý tưởng | Ô «Nội dung» viền 1,28 đến 1,61 : 1, trong hộp «Ghi ý» trông như bị khóa; P-F42 chỉ sửa `TextField` | TL nhận: P-F45 |
 | HD-138 | 🟡 | Ý tưởng | Số đo cột chi tiết: «Đóng chi tiết» 118 px thay «×», tiêu đề «Tag», «Nơi dùng» khác cỡ, «Lưu trữ» rộng 335 px | TL nhận: P-F45 |
 | HD-139 | 🟡 | Ý tưởng | Gợi ý tên Wiki trong ý, «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên: chưa phiếu nào nhận | bỏ: để sau bản đầu (Kế hoạch mục 4 câu 9) |
-| HD-140 | 🟠 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Bấm Tab trong ô ghi ý: con trỏ về `body`, ô kẹt trên bài, Esc không đóng; nên vào P-E29 | mở |
-| HD-141 | 🟠 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt nhanh, kho bận: chấm thẻ không có phản ứng gì; P-E61 chưa nói lỗi ghi hiện ở đâu | mở |
-| HD-142 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | «Gắn vào Chương…» ở bộ lọc mặc định luôn mở hộp có nút «Gắn» mờ, vì ý nào cũng đã gắn | mở |
-| HD-143 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Viền bốn nút chấm và khung «Chưa có ý» chỉ 1,22 đến 1,87 : 1; P-E55 chưa kể nút riêng này | mở |
-| HD-144 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt nhanh, bảng Ý tưởng: «Thử lại» xong focus về `body`, phím G không ăn | mở |
-| HD-145 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt ý của Truyện mà đường dẫn vẫn ghi «Thư viện › Ý tưởng», không nêu tên Truyện | mở |
-| HD-146 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Ghi ý ở con trỏ: app thật không có số Ý tưởng ở thanh trạng thái, P-E29 chưa nói báo đã lưu bằng gì | mở |
+| HD-140 | 🟠 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Bấm Tab trong ô ghi ý: con trỏ về `body`, ô kẹt trên bài, Esc không đóng; nên vào P-E29 | TL nhận: P-F45 |
+| HD-141 | 🟠 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt nhanh, kho bận: chấm thẻ không có phản ứng gì; P-E61 chưa nói lỗi ghi hiện ở đâu | TL nhận: P-E61 |
+| HD-142 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | «Gắn vào Chương…» ở bộ lọc mặc định luôn mở hộp có nút «Gắn» mờ, vì ý nào cũng đã gắn | TL nhận: P-F45 |
+| HD-143 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Viền bốn nút chấm và khung «Chưa có ý» chỉ 1,22 đến 1,87 : 1; P-E55 chưa kể nút riêng này | TL nhận: P-F45, P-E61 |
+| HD-144 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt nhanh, bảng Ý tưởng: «Thử lại» xong focus về `body`, phím G không ăn | TL nhận: P-F45, P-E61 |
+| HD-145 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt ý của Truyện mà đường dẫn vẫn ghi «Thư viện › Ý tưởng», không nêu tên Truyện | TL nhận: P-E61 |
+| HD-146 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Ghi ý ở con trỏ: app thật không có số Ý tưởng ở thanh trạng thái, P-E29 chưa nói báo đã lưu bằng gì | TL nhận: P-F45 |
+| HD-147 | 🟠 | Wiki: danh sách, hồ sơ | «Quay lại» từ hồ sơ mở qua liên kết về thẳng Thư viện, bỏ qua hồ sơ vừa đọc; `samePlace` ở `App.svelte` không so `id` | mở |
+| HD-148 | 🟠 | Wiki: danh sách, hồ sơ | Không có ô sắp xếp, chỉ xếp theo tên; chưa có phiếu | mở |
+| HD-149 | 🟠 | Wiki: danh sách, hồ sơ | Đổi «Số mục mỗi trang» không có tác dụng, danh sách luôn 24 hàng | mở |
+| HD-150 | 🟠 | Wiki: danh sách, hồ sơ | Không khớp: không có «Bỏ lọc», Esc không xóa chữ tìm; P-E05 chỉ thêm «+ Tạo hồ sơ» | mở |
+| HD-151 | 🟠 | Wiki: danh sách, hồ sơ | Sang trang vẫn đứng ở cuối danh sách; tới trang cuối bằng bàn phím thì focus về `body` (`Pagination` dùng chung) | mở |
+| HD-152 | 🟡 | Wiki: danh sách, hồ sơ | Đọc lại lỗi: câu báo ngoài khung nhìn 499 đến 622 px; «Thử lại» xong focus về `body` | mở |
+| HD-153 | 🟡 | Wiki: danh sách, hồ sơ | Đang tải: mất ô tìm và bộ lọc, không `aria-busy`; nên vào P-E79 | mở |
+| HD-154 | 🟡 | Wiki: danh sách, hồ sơ | Mọi hồ sơ cùng một biểu tượng; bộ biểu tượng theo loại chưa phiếu nào nhận | mở |
+| HD-155 | 🟡 | Wiki: danh sách, hồ sơ | Trang hồ sơ: «Nguồn» vừa là nơi chứa vừa là căn cứ, sẽ trùng với dòng của P-K20 | mở |
+| HD-156 | 🟡 | Wiki: danh sách, hồ sơ | Ngày sửa xuống hai dòng, «Tên khớp» in hết mọi tên, «Đang ở Lưu trữ» trông như nội dung | mở |
