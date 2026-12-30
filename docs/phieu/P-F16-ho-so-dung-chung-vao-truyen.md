@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F16`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F16`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/scope.rs` | dòng 1–119 | 1–119 | 515 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 1–219 | 1–219 | 849 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/scope.rs` | dòng 1–119 | 1–119 | 509 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 1–219 | 1–219 | 851 |
 | 3 | `docs/phieu/P-F12-dung-y-cua-thu-vien-trong-truyen.md` | dòng 24–50 | 24–50 | 466 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 735–739 | 735–739 | 385 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 64–74 | 64–74 | 95 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/copy/fields.rs` | dòng 1–160 | 1–160 | 641 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–237 | 160–237 | 332 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/copy/fields.rs` | dòng 1–160 | 1–160 | 652 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 160–237 | 160–237 | 362 |
 | 8 | `crates/lilikan-core/src/modules/m01_idea/commands/sharing.rs` | dòng 35–157 | 35–157 | 497 |
-| 9 | `app/src/lib/features/ideas/StoryDialog.svelte` | dòng 1–170 | 1–170 | 543 |
+| 9 | `app/src/lib/ui/overlay/StoryDialog.svelte` | dòng 1–170 | 1–170 | 577 |
 
 ## Mục tiêu
 
@@ -66,13 +66,13 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3 qua lệnh thật.
+- [x] Mọi ca của Bảng ca; ca 1, 3 qua lệnh thật.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -82,4 +82,16 @@ Gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 9/9 mục phiếu, 1/1 Rust, 1/1 TypeScript, hai báo cáo mô phỏng. Ngoài mục lục: `shared_refs.rs`, `profile.rs` (`read_head`), màn `wiki-browse/`, `VaultSharing.svelte`, `sample-wiki.ts` (chỗ phải sửa hoặc gọi).
+- **Đã xong** Ba lệnh `wiki_profile_share`, `wiki_profile_unshare`, `wiki_profile_copy`. `wiki_profile_get` trả `used_in` kèm số chỗ trỏ tới (tính cả hồ sơ đã gộp) và `copied_from`. Lõi từ chối sao chép hồ sơ ở Lưu trữ; dùng lại qua ID cũ của hồ sơ đã gộp không thêm quan hệ thứ hai. Phần bị bỏ có tên, mỗi hồ sơ hay trường một dòng. Trang hồ sơ có hai mục mới trong ⋯, danh sách Truyện đang dùng, hộp thôi dùng, hộp sau sao chép. Trang tạo báo tên trùng ở Dùng chung và theo bộ lọc nguồn. Cầu mẫu chỉ cho Truyện thấy hồ sơ Dùng chung nó đang dùng, như lõi.
+- **Kiểm** Lõi `scope/sharing.rs` 5 ca: hai ca (Lưu trữ, ID đã gộp) đỏ khi trả lại đúng dòng cũ; ba ca còn lại đọc trường mới nên mã cũ không biên dịch được. IPC `tests/wiki/sharing.rs` 4 ca. Giao diện `wiki-sharing.spec.js` 16 ca, có ca đo ở 1.100 và 1.440 px.
+- **Sửa bộ thử cũ** `scope.rs`, `review.rs` (phần bị bỏ có tên, gộp dòng trùng); `wiki-write.spec.js` (lượt tra thứ hai, mục mới trong ⋯); `studio-profiles.spec.js` (hồ sơ Dùng chung phải được Truyện dùng mới hiện).
+- **Điểm nối** `ui/overlay/StoryDialog.svelte` nhận chữ và hàm đọc lỗi qua props. `readShelf` ở `new-profile.ts` đọc mọi Truyện.
+- **Còn mở** Ô Người kiểm; [nợ hình](../phat-trien/no-hinh/P-F16.md). Tab Wiki của trang Truyện do [P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md) dựng; ca 1 kiểm bằng `wiki_profile_list`, `wiki_profile_find` theo Truyện.
+- **Tiêu hao** Một phiên; không có số đo hạn mức.
+- **Câu hỏi cho TL** 1) Sao chép từ hồ sơ Dùng chung: không hỏi Lưu trữ bản cũ, vì Truyện khác còn dùng. Đúng ý không? 2) Còn chỗ trỏ tới thì nút «Thôi dùng» mờ kèm số chỗ, thay vì cho bấm rồi báo lỗi. Đủ chưa?
+
+### Chỗ lệch bản sao
+
+- A15 có dải «Hồ sơ Dùng chung · dùng ở 2 Truyện» ở trang soạn; phiếu chỉ sửa trang đọc nên dựng thành dòng mở ra được dưới đầu hồ sơ. Nút «Sao chép để chỉnh riêng» là «Sao chép sang Truyện…» trong ⋯.
+- Các hộp mới không có trong bản sao, dựng theo hộp có sẵn.
