@@ -248,9 +248,18 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-238 | 🟡 | Tiến độ và Ghi lần đăng | Chỉ có một nơi đăng vẫn vẽ nút đoạn một ô trông như nút bấm; chưa có nơi đăng vẫn hiện ô «Tất cả» | TL nhận: P-F57, P-T25 (hình) |
 | HD-239 | 🟡 | Tiến độ và Ghi lần đăng | Tên Chương dài: danh sách chọn rộng 765 px, tràn khỏi hộp 560 px (`Dropdown` dùng chung; thiết kế tối đa 420 px) | TL nhận: P-F42 |
 | HD-240 | 🟡 | Tiến độ và Ghi lần đăng | Nhãn «Đã đăng · chưa gắn bản» ở Giấy ấm đạt 4,45 : 1, dưới 4,5 | TL nhận: P-F57 |
-| HD-241 | 🟠 | Cần xử lý | Ghi lỗi khi đã cuộn xuống: câu báo ở đầu trang, ngoài khung nhìn; focus đã sang việc khác, Enter tiếp thì mở nhầm; Truyện ở Lưu trữ thì focus về `body` | mở |
-| HD-242 | 🟠 | Cần xử lý | A26 bản 30/12 vẽ «Tìm việc», hai điều đang lệch, «Câu liên quan»; P-F67, P-G37 chưa nói lấy dữ liệu từ đâu | mở |
-| HD-243 | 🟡 | Cần xử lý | Công cụ tắt: dải không nêu tên công cụ, không có chỗ bật lại; mọi việc bị ẩn vẫn ghi «Không còn việc nào cần xử lý.» | mở |
-| HD-244 | 🟡 | Cần xử lý | Đang tải và đọc lỗi thì mất ô lọc, không `aria-busy`, số việc còn là số cũ; P-E79 chưa kể `review-queue/` | mở |
-| HD-245 | 🟡 | Cần xử lý | Hết việc: nút «Về Thư viện» đưa ra khỏi Truyện; thiết kế là «Xem Quyển và Chương» | mở |
-| HD-246 | 🟡 | Cần xử lý | «Đánh dấu xong» mà thông báo ghi «Đã đóng việc.»; thông báo không nêu tên việc, không nói khi nào nhắc lại | mở |
+| HD-241 | 🟠 | Cần xử lý | Ghi lỗi khi đã cuộn xuống: câu báo ở đầu trang, ngoài khung nhìn; focus đã sang việc khác, Enter tiếp thì mở nhầm; Truyện ở Lưu trữ thì focus về `body` | TL nhận: P-F67 |
+| HD-242 | 🟠 | Cần xử lý | A26 bản 30/12 vẽ «Tìm việc», hai điều đang lệch, «Câu liên quan»; P-F67, P-G37 chưa nói lấy dữ liệu từ đâu | TL nhận: P-F67 (tìm, nhóm); hai điều đang lệch và «Câu liên quan» để ngoài |
+| HD-243 | 🟡 | Cần xử lý | Công cụ tắt: dải không nêu tên công cụ, không có chỗ bật lại; mọi việc bị ẩn vẫn ghi «Không còn việc nào cần xử lý.» | TL nhận: P-F67 |
+| HD-244 | 🟡 | Cần xử lý | Đang tải và đọc lỗi thì mất ô lọc, không `aria-busy`, số việc còn là số cũ; P-E79 chưa kể `review-queue/` | TL nhận: P-E79 |
+| HD-245 | 🟡 | Cần xử lý | Hết việc: nút «Về Thư viện» đưa ra khỏi Truyện; thiết kế là «Xem Quyển và Chương» | TL nhận: P-F67 |
+| HD-246 | 🟡 | Cần xử lý | «Đánh dấu xong» mà thông báo ghi «Đã đóng việc.»; thông báo không nêu tên việc, không nói khi nào nhắc lại | TL nhận: P-F67 |
+| HD-247 | 🟠 | Lưu trữ | Khôi phục lỗi khi đã cuộn xuống: câu báo ở đầu trang, ngoài khung nhìn, không có thông báo nổi | mở |
+| HD-248 | 🟠 | Lưu trữ | Khôi phục cả Quyển không có Hoàn tác; P-A81 đã xong ở lõi mà chưa phiếu nào nối nút | mở |
+| HD-249 | 🟠 | Lưu trữ | Ctrl+Z ngoài vùng gõ và bảng Lịch sử cấu trúc (A1.2 #101, #119) chưa phiếu nào nhận; hết thông báo là hết đường hoàn tác | mở |
+| HD-250 | 🟡 | Lưu trữ | «Xóa» và phím Delete của Chương: P-E33 giao cho P-A95, P-A95 không có; nên sửa thiết kế, chỉ giữ «Lưu trữ» | mở |
+| HD-251 | 🟡 | Lưu trữ | Lưu trữ Chương không nêu mục đi kèm, khôi phục lại báo «và 2 mục đi kèm» (là chính chữ của Chương) | mở |
+| HD-252 | 🟡 | Lưu trữ | «Xem trong Lưu trữ» tô hàng nhưng focus ở khung trang, phải Tab qua ô tìm và hai ô lọc | mở |
+| HD-253 | 🟡 | Lưu trữ | Gõ «Quyển 4», loại, tên Truyện đều không ra; P-F65 bỏ ô lọc mà chưa nói ô tìm khớp loại, Truyện | mở |
+| HD-254 | 🟡 | Lưu trữ | Công cụ tắt: «vẫn còn trong kho» đứng ngay trên «Chưa có mục nào trong Lưu trữ.»; không chỉ chỗ bật lại | mở |
+| HD-255 | 🟡 | Lưu trữ | «Thử lại» đọc lỗi, hai nút «Bỏ lọc», khôi phục gặp kho chỉ đọc: focus về `body` | mở |
