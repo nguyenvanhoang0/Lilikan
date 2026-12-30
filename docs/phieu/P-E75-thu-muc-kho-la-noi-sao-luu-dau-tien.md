@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, dòng nhắc ở Thư viện, [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md).
 - **Bản sửa của** Không có. Gộp P-E72 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 2 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md). Thay Bất biến 5 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) và quyết định 18/12 «rỗng: hỏi khi sao lưu».
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1256 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1256 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md), [P-A94](P-A94-markdown-trong-noi-sao-luu.md), [P-E90](P-E90-noi-lai-thu-muc-kho.md)
 
 ## Mục lục đọc
