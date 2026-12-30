@@ -88,10 +88,12 @@ async function whileSettling(
 }
 
 export class FocusHold {
-  // Chỗ cuộn của mọi khung lúc vào, và của khung đang xem ngay sau khi vào.
-  #before: ReadonlyMap<HTMLElement, number> = new Map();
+  // Chỗ cuộn lúc vào của các khung chưa được xem khi Tập trung; khung đã xem thì theo chỗ tác giả vừa cuộn tới.
+  #before = new Map<HTMLElement, number>();
+  // Khung đang xem lúc vào: chỗ cuộn trước khi vào, và ngay sau khi vào.
   #entered: {
     readonly area: HTMLElement;
+    readonly before: number;
     readonly scrollTop: number;
     readonly position: number | null;
     // Chỗ của dòng trước khi vào.
@@ -108,6 +110,7 @@ export class FocusHold {
     this.#entered = null;
     const line = view && heldLine(view);
     const top = line?.box().top ?? 0;
+    const before = view?.area.scrollTop ?? 0;
     change();
     if (!view || !line) return;
     const { area } = view;
@@ -119,11 +122,17 @@ export class FocusHold {
     });
     this.#entered = {
       area,
+      before,
       scrollTop: area.scrollTop,
       position: line.position,
       top,
     };
     this.#watchLead(area);
+  }
+
+  // Khung vừa thành khung đang xem.
+  viewed(area: HTMLElement): void {
+    this.#before.delete(area);
   }
 
   async leave(view: FocusView | null, change: () => void): Promise<void> {
@@ -143,12 +152,10 @@ export class FocusHold {
     change();
     this.dropLead();
     const settle = () => {
-      for (const [area, scrollTop] of before)
-        if (area !== view?.area && area !== entered?.area)
-          area.scrollTop = scrollTop;
+      for (const [area, scrollTop] of before) area.scrollTop = scrollTop;
       if (!view || !line) return;
       const { area, covered } = view;
-      if (still) area.scrollTop = before.get(area) ?? area.scrollTop;
+      if (still && entered) area.scrollTop = entered.before;
       const drift = line.box().top - top;
       if (Math.abs(drift) > TOLERANCE) area.scrollTop += drift;
       // Các thanh vừa hiện có thể che dòng: cuộn vừa đủ để thấy.

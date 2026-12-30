@@ -344,6 +344,49 @@ test("case 2: two frames become one and come back with the same split", async ({
   ).toBe(500);
 });
 
+test("case 2: a tab scrolled while in focus mode keeps its new place", async ({
+  page,
+}) => {
+  await openLong(page);
+  await page.keyboard.press("Control+t");
+  await page
+    .locator("[data-panel]:not([inert]) .openers button", { hasText: "Chợ" })
+    .first()
+    .click();
+  // Khung ở tab đang ẩn không mang `inert` riêng: tìm trong tab đang mở.
+  const area = page.locator(
+    "[data-panel]:not([inert]) [data-frame]:not([inert]) [data-frame-body]",
+  );
+  const shown = async (name) => {
+    await expect(area.filter({ hasText: `${name} 1.` })).toBeVisible();
+    await settled(page);
+  };
+  const scrollOf = (name) =>
+    area.filter({ hasText: `${name} 1.` }).evaluate((node) => node.scrollTop);
+  await shown("Chợ");
+  await page.keyboard.press("Control+Tab");
+  await shown("Bến");
+  await placeCaret(page, 40);
+  const scroll = await scrollOf("Bến");
+  await page.keyboard.press("F11");
+  await entered(page);
+  await page.keyboard.press("Control+Tab");
+  await shown("Chợ");
+  const moved = 1200;
+  await area.evaluate((node, top) => {
+    node.scrollTop = top;
+  }, moved);
+  await settled(page);
+  await page.keyboard.press("Control+Tab");
+  await shown("Bến");
+  await page.keyboard.press("Escape");
+  await left(page);
+  expect(await scrollOf("Bến")).toBeCloseTo(scroll, 0);
+  await page.keyboard.press("Control+Tab");
+  await shown("Chợ");
+  expect(Math.abs((await scrollOf("Chợ")) - moved)).toBeLessThan(LINE);
+});
+
 test("case 3: a word being composed survives F11, and its Esc is the input method's", async ({
   page,
 }) => {
@@ -411,6 +454,96 @@ test("case 4: Esc closes the menu, the floating bar and the find bar before leav
   await page.keyboard.press("Escape");
   await expect(page.locator("dialog[open]")).toHaveCount(0);
   await expect(exit(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await left(page);
+});
+
+test.describe("case 4: Esc belongs to the quick idea box while it is open", () => {
+  const box = (page) => page.locator("[data-quick-idea]");
+  const field = (page) => box(page).getByRole("textbox");
+  const openBox = async (page) => {
+    await page.keyboard.press("Control+Shift+I");
+    await expect(field(page)).toBeFocused();
+  };
+  test.beforeEach(async ({ page }) => {
+    await openLong(page);
+    await placeCaret(page, 40);
+    await page.keyboard.press("F11");
+    await entered(page);
+  });
+
+  test("Esc closes the box, the next one leaves", async ({ page }) => {
+    await openBox(page);
+    await page.keyboard.type("y moi");
+    await page.keyboard.press("Escape");
+    await expect(box(page)).toBeHidden();
+    await settled(page);
+    await expect(exit(page)).toBeVisible();
+    await expect(writing(page)).toBeFocused();
+    await page.keyboard.press("Escape");
+    await left(page);
+  });
+
+  test("opened over a selection: the box, the floating bar, then out", async ({
+    page,
+  }) => {
+    for (let count = 0; count < 3; count += 1)
+      await page.keyboard.press("Shift+ArrowRight");
+    const floating = page.locator("[data-selection-bar]");
+    await expect(floating).toBeVisible();
+    await openBox(page);
+    await page.keyboard.press("Escape");
+    await expect(box(page)).toBeHidden();
+    await expect(floating).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(floating).toBeHidden();
+    await settled(page);
+    await expect(exit(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await left(page);
+  });
+
+  test("a box still saving, then failing, keeps focus mode", async ({
+    page,
+  }) => {
+    await openBox(page);
+    await page.evaluate(() =>
+      globalThis.lilikanSample.faults.push({
+        command: "ideaCreate",
+        hold: true,
+        code: "db.busy",
+      }),
+    );
+    await page.keyboard.type("y moi");
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(() => page.evaluate(() => globalThis.lilikanSample.held.length))
+      .toBe(1);
+    await page.keyboard.press("Escape");
+    await settled(page);
+    await expect(box(page)).toBeVisible();
+    await expect(exit(page)).toBeVisible();
+    await page.evaluate(() => globalThis.lilikanSample.held.shift()());
+    await expect(button(box(page), "Thử lại")).toBeVisible();
+    await button(box(page), "Thử lại").focus();
+    await page.keyboard.press("Escape");
+    await expect(box(page)).toBeHidden();
+    await settled(page);
+    await expect(exit(page)).toBeVisible();
+  });
+});
+
+test("case 4: a box put away with the tool column does not hold on to Esc", async ({
+  page,
+}) => {
+  await openLong(page);
+  await placeCaret(page, 40);
+  await button(page, "Sắp xếp và ẩn").click();
+  const arrange = page.getByRole("dialog");
+  await expect(arrange).toBeVisible();
+  await page.keyboard.press("F11");
+  await entered(page);
+  await expect(arrange).toBeHidden();
   await page.keyboard.press("Escape");
   await left(page);
 });
@@ -555,6 +688,55 @@ test("case 8: a running export shows as usual and never covers the way out", asy
   await expect(page.locator(".outside-status")).toBeVisible();
 });
 
+for (const width of [1100, 1440])
+  test(`case 8: an undo toast works and stays clear of the exit at ${width} px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 600 });
+    await openLong(page);
+    await placeCaret(page, 40);
+    await page.keyboard.press("F11");
+    await entered(page);
+    await page.keyboard.press("Shift+End");
+    await button(
+      page.locator("[data-selection-bar]"),
+      "Tạo cảnh từ vùng chọn…",
+    ).click();
+    const dialog = page.locator("dialog[open]");
+    await button(dialog, "Tạo cảnh").click();
+    await expect(dialog).toHaveCount(0);
+    const toast = page.locator("[data-toast]");
+    await expect(button(toast, "Hoàn tác")).toBeVisible();
+    const [card, way] = [
+      await toast.boundingBox(),
+      await exit(page).boundingBox(),
+    ];
+    expect(
+      card.y + card.height <= way.y || card.x >= way.x + way.width,
+      JSON.stringify({ card, way }),
+    ).toBe(true);
+    await button(toast, "Hoàn tác").click();
+    await expect(page.locator("[data-scene-passage]")).toHaveCount(0);
+    await expect(exit(page)).toBeVisible();
+  });
+
+test("case 8: the question before closing a tab shows, and its Esc closes only it", async ({
+  page,
+}) => {
+  await openLong(page);
+  await placeCaret(page, 40);
+  await page.keyboard.press("F11");
+  await entered(page);
+  await page.keyboard.press("Control+w");
+  const question = page.locator("dialog[open]");
+  await expect(button(question, "Lưu và đóng tab")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(question).toHaveCount(0);
+  await settled(page);
+  await expect(exit(page)).toBeVisible();
+  await expect(writing(page)).toContainText("Bến 1.");
+});
+
 test("F6 walks only the regions still on screen", async ({ page }) => {
   await openLong(page);
   await placeCaret(page, 40);
@@ -664,6 +846,22 @@ test("case 12: a new tab, a layout change and renaming leave focus mode first", 
   await enter();
   await page.keyboard.press("Control+Tab");
   await left(page);
+});
+
+test("case 12: opening a screen from the command palette leaves focus mode", async ({
+  page,
+}) => {
+  await openLong(page);
+  await page.keyboard.press("F11");
+  await entered(page);
+  await page.keyboard.press("Control+Shift+P");
+  await page.keyboard.type(">Timeline");
+  await expect(
+    page.locator("dialog[open] [role=option]").first(),
+  ).toContainText("Timeline");
+  await page.keyboard.press("Enter");
+  await left(page);
+  await expect(page.getByRole("heading", { name: "Timeline" })).toBeVisible();
 });
 
 for (const width of [1100, 1440])

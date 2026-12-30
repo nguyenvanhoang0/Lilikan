@@ -107,15 +107,20 @@
 
 ## Bàn giao
 
-- **Đã đọc** 19/19 và 12/12. Đọc thêm: `reading-place.ts` (cũng giữ chỗ đọc khi khung đổi bề rộng, phải chạy sau nó), phần còn lại của `StudioTabs`, `FrameArea`, `TitleBar`, `StatusBar`, vì phiếu sửa thẳng các tệp này.
+- **Đã đọc** 19/19 và 12/12; đọc thêm `reading-place.ts` (cũng giữ chỗ đọc khi khung đổi bề rộng, phải chạy sau nó).
 - **Đã xong** F11, Bảng lệnh và ⋯ vào Tập trung; Esc, F11, nút ở chân và «Bình thường» ra. Phép giữ dòng ở `app/src/app/focus-mode.ts`.
-- **Kiểm** `app/tests/focus-mode.spec.js`, 26 ca xanh; bộ kiểm giao diện, tài liệu, `node --test` và khoảng 750 ca Playwright liên quan xanh ở Linux. `cargo test` (PR không đổi Rust): ba ca `p_c13` chỉ mục chỉ đọc đỏ vì máy chạy quyền root, chạy bằng tài khoản thường thì xanh; phần chưa chạy hết ở máy để CI.
-- **Ca đỏ:** cả 26 ca chạy đỏ trên mã cũ, đều vì chưa có chế độ này. Trong lúc làm còn hai ca đỏ vì lỗi riêng: ra ở cuối Chương lệch 16 px, và Esc kẹt ở thanh nổi.
-- **Đo** (Chromium, 1.440 × 800): dòng con trỏ lệch dưới 32 px khi vào ở đầu, giữa, cuối Chương 80 đoạn, không quá 1 px khi ra; sau 50 vòng lệch không quá 1 px, không có lượt lưu.
-- **Chỗ lệch bản sao:** nút Thoát đứng sau trạng thái lưu ở nửa trái, không sát mép phải; dòng lỗi lưu không có «Xem chi tiết». Hình ở [nợ hình](../phat-trien/no-hinh/P-E87.md).
-- **Đổi ở bộ thử cũ:** nhãn lệnh «Tập trung 1» thành «Tập trung»; menu ⋯ của Chương thêm một mục và một vạch.
+- **Kiểm** `app/tests/focus-mode.spec.js`, 35 ca xanh; 26 ca đầu đều đỏ trên mã cũ vì chưa có chế độ này. Ba ca `p_c13` (chỉ mục chỉ đọc) đỏ khi chạy quyền root, chạy tài khoản thường thì xanh.
+- **Đo** (Chromium, 1.440 × 800): dòng con trỏ lệch dưới 32 px khi vào, không quá 1 px khi ra; sau 50 vòng lệch không quá 1 px, không có lượt lưu.
+- **Sửa sau duyệt vòng 1** (báo cáo ở `55e23571`):
+  - Chặn R1: Esc tới lớp nổi đang mở (ô ghi ý) trước, lần nữa mới thoát. Ba ca «Esc belongs to the quick idea box» đỏ trên mã cũ.
+  - Khung đã xem khi Tập trung giữ chỗ vừa cuộn tới. Ca «keeps its new place» đỏ trên mã cũ (về 0 thay vì 1.200).
+  - Thêm ca hồi quy, xanh cả trên mã cũ: Hoàn tác, hộp hỏi đóng tab, mở Timeline, lớp nổi bị cất cùng cột công cụ.
+  - Còn hẹp: bấm ra bài đúng lúc ô đang ghi rồi ghi lỗi thì ô ở lại, Esc từ bài chưa đóng ô; bấm vào bài, F11, nút Thoát vẫn được.
+- **CI Tauri Windows** ở `55e23571` đỏ `b17_close_ack_hides_a_visible_native_incident`, chạy lại đỏ `b33_native_close_latency`: nhóm quy tắc tạm, PR không đổi Rust.
+- **Chỗ lệch bản sao:** ghi ở [nợ hình](../phat-trien/no-hinh/P-E87.md).
+- **Đổi ở bộ thử cũ:** nhãn «Tập trung 1» thành «Tập trung»; menu ⋯ của Chương thêm một mục và một vạch.
 - **Còn mở:** Người kiểm trên Windows (Telex, mép trên, Snap Layout, Alt đứng một mình). Chỉ thử trên Chromium với phím giả.
-- **Tiêu hao** không đo được % hạn mức; 1 phiên, vượt mốc 150k token.
+- **Tiêu hao** không đo được % hạn mức; 2 phiên, phiên đầu vượt mốc 150k token.
 
 **Câu hỏi cho TL**
 

@@ -775,10 +775,17 @@
   const focusHold = new FocusHold();
   let focusTurn: Promise<void> = Promise.resolve();
 
-  function focusView(): FocusView | null {
-    const area = work?.querySelector<HTMLElement>(
+  const viewedArea = () =>
+    work?.querySelector<HTMLElement>(
       `[data-frame="${viewedId}"] [data-frame-body]`,
     );
+  $effect(() => {
+    const area = solo === null ? null : viewedArea();
+    if (area) focusHold.viewed(area);
+  });
+
+  function focusView(): FocusView | null {
+    const area = viewedArea();
     if (!area || viewedId === null || !canFocusMode) return null;
     const shown = panes.get(viewedId);
     return {
@@ -843,7 +850,11 @@
     }
     // Esc đóng thứ đang mở trước. Xét trạng thái đang mở ở bước bắt sự kiện, nên không phụ thuộc bộ nghe nào gắn trước.
     if (!focusing || event.key !== "Escape" || isComposing(event)) return;
-    if (overlay !== null) return;
+    // Lớp nổi đang mở (`Floating`, như ô ghi ý) tự nhận Esc; thanh nổi của vùng chọn do `closeTopLayer` đóng.
+    const floating = document.querySelector(
+      ":popover-open:not([data-selection-bar])",
+    );
+    if (overlay !== null || floating !== null) return;
     event.preventDefault();
     event.stopPropagation();
     if (event.repeat) return;
