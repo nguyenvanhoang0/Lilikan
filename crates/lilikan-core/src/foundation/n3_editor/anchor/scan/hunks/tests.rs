@@ -32,6 +32,29 @@ fn separate_edits_stay_separate() {
     assert_eq!(changes("", "Sáu"), [(String::new(), "Sáu".into())]);
 }
 
+// Duyệt vòng 2 #1462, B1': từ được sửa không chung khúc với dấu câu hay chỗ xuống đoạn cạnh nó.
+#[test]
+fn an_edited_word_is_a_hunk_of_its_own() {
+    let pairs = |found: &[(&str, &str)]| -> Vec<(String, String)> {
+        let owned = |&(old, new): &(&str, &str)| (old.to_owned(), new.to_owned());
+        found.iter().map(owned).collect()
+    };
+    for (old, new, expected) in [
+        (
+            "bến, bà Tư",
+            "bến.\nBà Tư",
+            &[(", ", ".\n"), ("b", "B")][..],
+        ),
+        ("bến, bà Tư", "bến.\nCô Tư", &[(", ", ".\n"), ("bà", "Cô")]),
+        // Từ chỉ khác hoa thường ghép trước, dù hai bên khác số từ.
+        ("đi, bà Tư", "đi xa. Bà Tư", &[(", ", " xa. "), ("b", "B")]),
+        // Khác số từ: các từ chung một khúc, chỗ xuống đoạn vẫn đứng riêng.
+        ("bà Tư", "\nMấy cô Tư", &[("", "\n"), ("bà", "Mấy cô")]),
+    ] {
+        assert_eq!(changes(old, new), pairs(expected), "{old:?} → {new:?}");
+    }
+}
+
 // Ghép phần giống và phần mới của các khúc phải ra đúng bản mới, ở mọi cặp ngắn sinh ngẫu nhiên.
 #[test]
 fn hunks_rebuild_the_new_text() {

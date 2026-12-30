@@ -31,7 +31,9 @@ impl Dice {
     }
 
     fn text(&mut self, longest: usize) -> Vec<char> {
-        const PIECES: [&str; 8] = ["Sáu", " cười", " ", ".", "Gió", " bến", "\u{301}", "a"];
+        const PIECES: [&str; 10] = [
+            "Sáu", " cười", " ", ".", "Gió", " bến", "\u{301}", "a", "sáu", " Bến",
+        ];
         (0..self.below(longest + 1))
             .flat_map(|_| PIECES[self.below(PIECES.len())].chars())
             .collect()

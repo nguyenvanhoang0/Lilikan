@@ -1291,3 +1291,137 @@ fn a_border_at_the_start_of_a_paragraph_stays_when_it_splits() {
         full,
     ]);
 }
+
+// Duyệt vòng 2 #1462, B1' (Bất biến 4; ca 3, 4, 9): Enter ở ranh giới và sửa chữ hai bên trong cùng một
+// lượt lưu. Từ đầu của cảnh sau không sang cảnh trước.
+#[test]
+fn a_break_and_an_edit_at_the_border_in_one_save_keep_each_word_in_its_scene() {
+    let shared: Paragraphs<'_> = &[
+        ("a", "1(Sáu nhìn bến, )12(bà Tư đến ngồi.)2"),
+        ("z", "Hết."),
+    ];
+    for (above, below) in [
+        ("1(Sáu nhìn bến.)1", "2(Bà Tư đến ngồi.)2"),
+        ("1(Sáu nhìn bến, )1", "2(Bà Tư đến ngồi.)2"),
+        ("1(Sáu nhìn bế.)1", "2(Bà Tư đến ngồi.)2"),
+        ("1(Sáu nhìn bến xa.)1", "2(Bà Tư đến ngồi.)2"),
+        ("1(Sáu nhìn trời.)1", "2(Cô Tư đến ngồi.)2"),
+        ("1(Sáu nhìn bến, )1", "2(Cô Tư đến ngồi.)2"),
+        ("1(Sáu nhìn bến, )1", "2(Bà cụ Tư đến ngồi.)2"),
+        ("1(Sáu nhìn bến, )1", "2(Mấy cô Tư đến ngồi.)2"),
+        ("1(Sáu nhìn bến, rồi thôi.)1", "2(Mấy cô Tư đến ngồi.)2"),
+        ("1(Sáu nhìn bến.)1", "— 2(Bà Tư đến ngồi.)2"),
+        ("1(Sáu nhìn bến.)1", "Mưa rơi. 2(bà Tư đến ngồi.)2"),
+    ] {
+        let split: Paragraphs<'_> = &[("a", above), ("x", below), ("z", "Hết.")];
+        follows(shared, split);
+        // Hoàn tác cả hai trong một lượt lưu. Trừ khi từ ở cả hai bên ranh giới đều bị thay và số từ
+        // khác nhau: chữ trở lại không cho biết từ nào của cảnh nào, nên thuộc cảnh trước (ca 9).
+        if !below.contains(" 2(") && !above.contains("rồi thôi") {
+            walk(&[shared, split, shared]);
+        }
+    }
+    // Đoạn viết chen sau đó không thuộc cảnh nào.
+    walk(&[
+        shared,
+        &[
+            ("a", "1(Sáu nhìn bến, )1"),
+            ("x", "2(Bà Tư đến ngồi.)2"),
+            ("z", "Hết."),
+        ],
+        &[
+            ("a", "1(Sáu nhìn bến, )1"),
+            ("m", "Mưa rơi mãi."),
+            ("x", "2(Bà Tư đến ngồi.)2"),
+            ("z", "Hết."),
+        ],
+    ]);
+    // Ranh giới ngay sau một từ bị thay bằng chữ ở cả hai đoạn.
+    follows(
+        &[("a", "1(Trời mưa suốt đi)12(. sang sông với Sáu.)2")],
+        &[
+            ("a", "1(Trời mưa suốt đêm.)1"),
+            ("x", "2(Đò sang sông với Sáu.)2"),
+        ],
+    );
+    // Enter trước dấu cách ở ranh giới.
+    follows(
+        &[("a", "1(Một. )12(Hai người.)2")],
+        &[("a", "1(Một.)1"), ("x", "Mới. 2(Hai người.)2")],
+    );
+}
+
+// Duyệt vòng 2 #1462, B1': như trên với một cảnh bắt đầu hoặc hết ở giữa đoạn.
+#[test]
+fn a_break_and_an_edit_at_the_edge_of_a_lone_scene_leave_new_text_outside() {
+    let opens: Paragraphs<'_> = &[("a", "Gió lên, 1(bà Tư đến.)1")];
+    let below: Paragraphs<'_> = &[("a", "Gió lên, "), ("x", "1(Bà Tư đến.)1")];
+    walk(&[
+        opens,
+        below,
+        &[
+            ("a", "Gió lên, "),
+            ("m", "Mưa rơi mãi."),
+            ("x", "1(Bà Tư đến.)1"),
+        ],
+    ]);
+    walk(&[opens, below, opens]);
+    follows(opens, &[("a", "Gió lên."), ("x", "1(Cô Tư đến.)1")]);
+    let closes: Paragraphs<'_> = &[("a", "1(Sáu nhìn bến, )1bà Tư đến.")];
+    follows(closes, &[("a", "1(Sáu nhìn bến.)1"), ("x", "Bà Tư đến.")]);
+    follows(closes, &[("a", "1(Sáu nhìn bến.)1"), ("x", "Cô Tư đến.")]);
+    // Từ cuối của cảnh xuống đoạn mới vẫn thuộc cảnh (ca 4).
+    follows(
+        &[("a", "1(Sáu nhìn à)1 bến.")],
+        &[("a", "1(Sáu nhìn"), ("x", "À)1 bến.")],
+    );
+}
+
+// Duyệt vòng 2 #1462, B1' (iii): nối đoạn, sửa từ đầu của cảnh sau, rồi hoàn tác cả hai một lượt.
+#[test]
+fn undoing_a_join_and_an_edit_together_restores_both_scenes() {
+    const TWO: Paragraphs<'_> = &[
+        ("a", "1(Trời mưa suốt đêm.)1"),
+        ("b", "2(Bà Tư đến ngồi.)2"),
+        ("z", "Hết."),
+    ];
+    const JOINED: Paragraphs<'_> = &[
+        ("a", "1(Trời mưa suốt đêm.)12(Bà Tư đến ngồi.)2"),
+        ("z", "Hết."),
+    ];
+    for edited in [
+        "1(Trời mưa suốt đêm.)12(Cô Tư đến ngồi.)2",
+        "1(Trời mưa suốt đêm.)12(Mấy cô Tư đến ngồi.)2",
+        "1(Trời mưa suốt đêm, )12(bà Tư đến ngồi.)2",
+        "1(Trời mưa suốt ngày, )12(cô Tư đến ngồi.)2",
+    ] {
+        let edited: Paragraphs<'_> = &[("a", edited), ("z", "Hết.")];
+        walk(&[TWO, JOINED, edited, TWO]);
+        // Nối và sửa trong cùng một lượt lưu.
+        walk(&[TWO, edited, TWO]);
+    }
+}
+
+// Ca kề của B1' khi không xuống đoạn: đổi dấu câu ở ranh giới và viết hoa từ sau nó.
+#[test]
+fn an_edit_across_the_border_gives_each_scene_its_own_words() {
+    let before: Paragraphs<'_> = &[("a", "1(Sáu nhìn bến, )12(bà Tư đến.)2")];
+    for after in [
+        "1(Sáu nhìn bến. )12(Bà Tư đến.)2",
+        "1(Sáu nhìn bến xa. )12(Bà Tư đến.)2",
+        "1(Sáu nhìn trời. )12(Cô Tư đến.)2",
+    ] {
+        walk(&[before, &[("a", after)], before]);
+    }
+    // Thay cả từ cuối lẫn dấu câu của cảnh rồi hoàn tác: dấu câu về cùng từ.
+    walk(&[
+        &[("a", "1(Người gọi nhau.)1 Chợ vắng.")],
+        &[("a", "1(Người gọi ai)1 Chợ vắng.")],
+        &[("a", "1(Người gọi nhau.)1 Chợ vắng.")],
+    ]);
+    walk(&[
+        &[("a", "1(Người gọi nhau. )12(Chợ vắng.)2")],
+        &[("a", "1(Người gọi ai)12(Chợ vắng.)2")],
+        &[("a", "1(Người gọi nhau. )12(Chợ vắng.)2")],
+    ]);
+}

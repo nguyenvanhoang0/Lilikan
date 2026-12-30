@@ -432,7 +432,7 @@ impl<'a> Alignment<'a> {
                 (false, true) => (&self.old.chars, &hunk.old),
                 _ => continue,
             };
-            // Chừa ít nhất một chữ giống giữa hai khúc liền nhau.
+            // Chừa ít nhất một chữ giống trước khúc bên cạnh.
             let room_before = match index.checked_sub(1) {
                 Some(previous) => (hunk.old.start - found[previous].old.end).saturating_sub(1),
                 None => hunk.old.start - within.start,
@@ -514,6 +514,12 @@ impl Flow {
             };
         }
         let next = self.hunks.partition_point(|hunk| hunk.old.end < at);
+        if side == Side::End
+            && marks.joins(at)
+            && let Some(place) = self.break_before_space(next, at, old, new)
+        {
+            return place;
+        }
         let Some(hunk) = self.hunks.get(next).filter(|hunk| hunk.old.start <= at) else {
             return match next.checked_sub(1).map(|previous| &self.hunks[previous]) {
                 Some(previous) => at - previous.old.end + previous.new.end,
@@ -532,6 +538,9 @@ impl Flow {
                 Side::Start => hunk.new.end - letters_joining(old.chars[at], added.iter().rev()),
             };
         }
+        if let Some(place) = self.at_new_break(hunk, at, side, old, new, marks) {
+            return place;
+        }
         // Chỗ xuống đoạn ở cuối khúc thay là ranh giới với vùng sau, không thuộc vùng hết ở đây.
         let last_end = || {
             let breaks = new.chars[hunk.new.clone()]
@@ -541,6 +550,22 @@ impl Flow {
                 .count();
             hunk.new.end - breaks
         };
+        // Chữ thêm sát sau một từ được sửa: dấu câu dính vào từ đó, còn ở ranh giới thì thuộc vùng trước.
+        if at == hunk.old.end
+            && let Some(typed) = self.hunks.get(next + 1)
+            && typed.old == (at..at)
+        {
+            let added = &new.chars[typed.new.clone()];
+            let joins = marks.joins(at);
+            let stays = added
+                .iter()
+                .take_while(|&&c| c != '\n' && (joins || !c.is_whitespace()))
+                .count();
+            return match side {
+                Side::End => typed.new.start + stays,
+                Side::Start => typed.new.end,
+            };
+        }
         if at == hunk.old.end {
             return match side {
                 Side::Start => hunk.new.end,
@@ -564,6 +589,50 @@ impl Flow {
             Side::Start if after_another => hunk.new.end,
             Side::Start => hunk.new.start,
         }
+    }
+
+    /// Khúc thay có thêm chỗ xuống đoạn: mép vùng ở chỗ xuống đoạn đó. Đoạn chen giữa không thuộc vùng nào.
+    /// `None` khi chỗ xuống đoạn nằm trong chữ của chính vùng, hoặc khúc cũ đã có chỗ xuống đoạn.
+    fn at_new_break(
+        &self,
+        hunk: &Hunk,
+        at: usize,
+        side: Side,
+        old: &Flat,
+        new: &Flat,
+        marks: &Marks,
+    ) -> Option<usize> {
+        let removed = &old.chars[hunk.old.clone()];
+        let added = &new.chars[hunk.new.clone()];
+        let first = added.iter().position(|&c| c == '\n')?;
+        let last = added.iter().rposition(|&c| c == '\n')?;
+        if removed.contains(&'\n') {
+            return None;
+        }
+        let joins = marks.joins(at);
+        let rewritten = word_chars(removed) > 0;
+        match side {
+            // Từ cuối của vùng đứng riêng được viết lại thành nhiều đoạn thì cả phần viết lại thuộc vùng.
+            Side::End if at == hunk.old.end && rewritten && !joins => None,
+            Side::End if at == hunk.old.start && !joins => None,
+            Side::End => Some(hunk.new.start + first),
+            Side::Start if at == hunk.old.end && !(rewritten && joins) => None,
+            Side::Start => Some(hunk.new.start + last + 1),
+        }
+    }
+
+    /// Đoạn mới viết trước dấu cách ở ranh giới hai vùng: vùng trước dừng ở chỗ xuống đoạn.
+    fn break_before_space(&self, next: usize, at: usize, old: &Flat, new: &Flat) -> Option<usize> {
+        let hunk = &self.hunks[next.checked_sub(1)?];
+        let only_space = old.chars[hunk.old.end..at]
+            .iter()
+            .all(|c| c.is_whitespace());
+        if !only_space || word_chars(&old.chars[hunk.old.clone()]) > 0 {
+            return None;
+        }
+        let added = &new.chars[hunk.new.clone()];
+        let first = added.iter().position(|&c| c == '\n')?;
+        (word_chars(&added[first..]) > 0).then_some(hunk.new.start + first)
     }
 }
 
