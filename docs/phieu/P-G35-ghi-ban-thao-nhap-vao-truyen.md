@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập bản thảo, Thư viện, Tìm kiếm, Sản lượng.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542).
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo mô phỏng [#1542](https://github.com/nguyenvanhoang0/Lilikan/pull/1542). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N9), Hợp đồng · **Mô phỏng** #1542 cần vòng 2 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G34](P-G34-doc-tep-word-va-tach-chuong.md); **Mở khóa** [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)
@@ -46,6 +46,8 @@ Chọn tệp Word 60 Chương, xem trước, bấm Nhập: vài giây sau Truy�
 | 4c | «Phần đầu» | thành bản thảo của Truyện; tác giả đổi được thành Chương |
 | 4d | «Bỏ lượt nhập này», ngay sau khi nhập hoặc sau khi mở lại kho | đúng các Chương, Quyển, bản thảo của lượt vào Lưu trữ trong một lượt; đã sửa chữ hay thêm Chương vào đó thì `conflict.state` |
 | 5 | Ở bản xem trước: đổi tên, bỏ một Chương, gộp một Chương vào Chương trước | nhập đúng như đã chỉnh |
+| 5b | Nhiều tệp, tệp không có dòng `#` hay «Chương N» | tên Chương đề sẵn từ tên tệp, bỏ phần đuôi, số và chữ «Chương» ở đầu: «12 - Bến sớm.docx» thành «Bến sớm»; chỉ còn số thì để chưa tên |
+| 5c | Tệp Word chừa một dòng trống sau mỗi đoạn | tùy chọn «Bỏ dòng trống giữa các đoạn», chọn sẵn khi quá nửa số chỗ giữa hai đoạn là dòng trống. Hai dòng trống liền nhau thì còn một; dấu ngăn cảnh giữ nguyên |
 | 6 | Trùng tên với Chương đang có | vẫn thêm mới, bản xem trước đánh dấu |
 | 7 | «Ngoại truyện» khi [P-F13](P-F13-ngoai-truyen-so-rieng.md) đã gộp; chưa gộp | đúng loại; là Chương thường, có kể ra |
 | 8 | Hủy giữa chừng; hết chỗ đĩa; tệp nguồn bị xóa lúc đang nhập | kho như trước, báo đúng lý do |
