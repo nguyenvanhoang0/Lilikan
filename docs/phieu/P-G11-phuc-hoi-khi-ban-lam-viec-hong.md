@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Kho, sao lưu, màn Chưa mở kho.
-- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md).
+- **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -45,7 +45,7 @@
 | 8 | Phục hồi lần hai sau khi bản mới lại hỏng | hai bản cũ cùng còn, không đè nhau |
 | 9 | Bản cũ còn đọc được một phần, có chữ mới hơn bản sao lưu | hộp nói rõ bản sao lưu lúc nào, chữ viết sau giờ đó nằm ở bản cũ đã cất |
 | 10 | Phục hồi, kể cả «Phục hồi toàn Thư viện…» sang kho mới, khi máy có thiết lập riêng | thiết lập hiển thị theo sang; nơi sao lưu riêng thì màn «Đã phục hồi» hỏi một dòng «Trước đây bạn sao lưu vào E:\Sao luu» với «Dùng tiếp», «Chọn nơi khác…». Nay mất hết và không nói (MD-139) |
-| 10b | Kho cũ hỏng, không đọc được thiết lập | lấy từ bản chép ở vùng dữ liệu của app; không có thì nói rõ đang dùng mặc định |
+| 10b | Kho cũ hỏng, không đọc được thiết lập | lấy từ **một tệp chép mọi thiết lập của máy cho từng kho**, đặt cạnh sổ kho, chép lại mỗi khi thiết lập đổi (phiếu này làm; bản chép hiện có chỉ giữ chủ đề và thanh cuộn). Có ca «hỏng kho, nơi sao lưu riêng ở ổ E». Kho chưa có tệp thì nói rõ đang dùng mặc định. Phục hồi sang kho mới: lấy từ kho đang mở, không có thì mặc định |
 
 ## Phạm vi sửa
 

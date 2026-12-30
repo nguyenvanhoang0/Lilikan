@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-41. Nay menu chỉ có ba mục mang chữ ra ngoài. TL sửa 30/12 theo [đối chiếu mục đích 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-124. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-41. Nay menu chỉ có ba mục mang chữ ra ngoài. TL sửa 30/12 theo [đối chiếu mục đích 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-124. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md), [P-F13](P-F13-ngoai-truyen-so-rieng.md) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
@@ -45,6 +45,8 @@
 
 - Mọi mục dùng lại màn và lệnh sẵn có. Lịch sử mở và sửa chưa có màn: không vẽ.
 - Hộp «Ngôn ngữ…» có ô «Dùng cho Chương tạo sau trong Truyện này» (`cfg_scope_set` của [P-C40](P-C40-thiet-lap-cua-truyen-ghi-duoc.md)); P-C40 chưa gộp thì bỏ ô đó.
+- Mọi lệnh của menu này (Chuyển Quyển, Chia Chương, Lưu trữ, Sao chép…) làm trên tài liệu mà dải khung đang ghi, theo ca 6b của P-F63; Đổi tên dùng lại ô của P-F63.
+- Ô «Dùng cho Chương tạo sau» ghi đủ «Dùng cho Chương, ý tưởng, hồ sơ tạo sau trong Truyện này» (P-C40).
 
 ## Miền hỗ trợ
 

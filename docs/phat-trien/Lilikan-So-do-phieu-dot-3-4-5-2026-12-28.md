@@ -49,6 +49,11 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 1 | [P-F62](../phieu/P-F62-bo-cong-cu-noi-that.md) | Bộ công cụ nói thật (thêm 30/12) | P-E04 |
 | 1 | [P-G28](../phieu/P-G28-nhap-goi-nhan-chuong-doi-ten.md) | Nhập gói nhận Chương đã đổi tên (lõi) (thêm 30/12) | — |
 | 1 | [P-G29](../phieu/P-G29-tep-xuat-mang-so-chuong.md) | Tệp xuất mang đúng số Chương (lõi) (thêm 30/12) | — |
+| 1 | [P-G30](../phieu/P-G30-luu-tru-doc-duoc-va-du-loai.md) | Lưu trữ đọc được chữ, đủ loại (lõi) (thêm 30/12) | — |
+| 2 | [P-F65](../phieu/P-F65-trang-luu-tru-xem-duoc-chu.md) | Trang Lưu trữ xem được chữ; cất nháp rời (thêm 30/12) | P-G30 |
+| 1 | [P-G31](../phieu/P-G31-luu-tru-ca-truyen.md) | Lưu trữ cả Truyện (lõi) (thêm 30/12) | — |
+| 1 | [P-G32](../phieu/P-G32-xem-truoc-va-gop-ho-so-lenh.md) | Xem trước, gộp hồ sơ qua lệnh (lõi) (thêm 30/12) | — |
+| 2 | [P-C41](../phieu/P-C41-giay-phep-du-muc-va-kin-lo.md) | Giấy phép đủ mục, kín lỗ (thêm 30/12) | P-C39 |
 | 1 | [P-F63](../phieu/P-F63-soan-thao-sat-mep-bot-tang.md) | Soạn thảo sát mép, bớt một tầng (thêm 30/12) | — |
 | 3 | [P-F64](../phieu/P-F64-chon-truong-khi-gop.md) | Chọn trường khi gộp hồ sơ (thêm 30/12) | P-K22, P-E30 |
 | 3 | [P-F50](../phieu/P-F50-tat-ghi-hoat-dong-viet.md) | Tắt ghi hoạt động viết (thêm 30/12) | P-E04 |

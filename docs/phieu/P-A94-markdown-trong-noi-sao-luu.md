@@ -59,6 +59,7 @@ Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao 
 - Chạy sau khi thế hệ đã công bố, trong cùng lượt nền, hủy được.
 - Chỉ phiên bản chính của mỗi Doc; ảnh không kèm.
 - Đo trên kho 2 triệu từ: thời gian thêm và dung lượng thêm; quá 20% thời gian của lượt sao lưu thì nêu cách giảm ở Bàn giao.
+- Ngoại truyện, Chương ở Lưu trữ đặt tên theo ca 4, 5, 7 của P-G29.
 
 ## Miền hỗ trợ
 
