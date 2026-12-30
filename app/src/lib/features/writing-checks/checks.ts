@@ -3,7 +3,7 @@
 import { wordSpans } from "../../editor/word-count";
 import { FUNCTION_WORDS } from "./function-words";
 import type { CheckLanguage, CheckLimits } from "./limits";
-import { findNames, type NameMatch, type NamedText } from "./names";
+import { findNames, markUnknownNames, type NameMatch, type NamedText } from "./names";
 import {
   densestCluster,
   PHRASE_COUNT,
@@ -11,7 +11,10 @@ import {
   repeatedWords,
 } from "./repeats";
 import { sentenceSpans } from "./sentences";
+import { PARAMS } from "../../types/gen/params";
+import type { CheckKind } from "./check-items";
 import {
+  isCapital,
   wordKey,
   type CheckParagraph,
   type NumberedParagraph,
@@ -37,6 +40,8 @@ export interface RepeatFinding {
   readonly distance: number;
   readonly paragraphNos: readonly number[];
   readonly ranges: readonly TextRange[];
+  // Từng chỗ kèm tiếng bên cạnh; trống với cụm từ.
+  readonly places: readonly string[];
 }
 
 export type LengthKind = "sentence" | "paragraph" | "same_start";
@@ -112,6 +117,7 @@ function parse(source: readonly CheckParagraph[]): ParsedText {
       start,
       end,
       paragraph,
+      capital: isCapital(paragraph.text.slice(start, end)),
       sentence: -1,
       plain: false,
     }));
@@ -168,12 +174,15 @@ function totalsOf(parsed: ParsedText): CheckTotals {
 
 const unique = <T>(values: readonly T[]): T[] => [...new Set(values)];
 
-export const repeatKey = (text: string): string => `repeat:${text}`;
+// Khóa lưu trong kho có độ dài tối đa: cụm từ dài hơn thì nhớ theo phần đầu.
+export const repeatKey = (text: string): string =>
+  [...`repeat:${text}`].slice(0, PARAMS.kiem_tra.bo_qua_khoa_toi_da).join("");
 
 function repeatsOf(
   parsed: ParsedText,
   limits: CheckLimits,
   dismissals: readonly Dismissal[],
+  functionWords: ReadonlySet<string>,
 ): RepeatFinding[] {
   const everywhere = new Set<string>();
   const here = new Map<string, Set<string>>();
@@ -183,7 +192,7 @@ function repeatsOf(
     else everywhere.add(key);
   const candidates = [
     ...repeatedPhrases(parsed.tokens, limits.repeatWindow),
-    ...repeatedWords(parsed.tokens, limits.repeatCount),
+    ...repeatedWords(parsed.tokens, limits.repeatCount, functionWords),
   ];
   const findings: (RepeatFinding & { index: number })[] = [];
   for (const { key: text, phrase, occurrences } of candidates) {
@@ -205,10 +214,13 @@ function repeatsOf(
       distance: cluster[cluster.length - 1].index - index,
       paragraphNos: unique(cluster.map(({ paragraphNo }) => paragraphNo)),
       ranges: cluster.map(({ range }) => range),
+      places: cluster.flatMap(({ place }) => place ?? []),
       index,
     });
   }
-  return findings.sort((a, b) => b.count - a.count || a.index - b.index);
+  findings.sort((a, b) => b.count - a.count || a.index - b.index);
+  const seen = new Set<string>();
+  return findings.filter(({ key }) => !seen.has(key) && seen.add(key));
 }
 
 const textOf = (tokens: readonly Token[]): string => {
@@ -315,6 +327,24 @@ export function rangesOf(
   )?.ranges;
 }
 
+const kindOf = ({ kind }: LengthFinding): CheckKind =>
+  kind === "same_start" ? "same_start" : "long";
+
+// Bỏ các loại báo tác giả đã tắt; các số ở Lượng chữ và số trung bình giữ nguyên.
+export function withoutKinds(
+  report: CheckReport,
+  off: readonly CheckKind[],
+): CheckReport {
+  if (off.length === 0) return report;
+  return {
+    ...report,
+    repeats: report.repeats.filter(
+      ({ phrase }) => !off.includes(phrase ? "phrase_repeat" : "word_repeat"),
+    ),
+    lengths: report.lengths.filter((finding) => !off.includes(kindOf(finding))),
+  };
+}
+
 export function checkText({
   paragraphs,
   language,
@@ -329,10 +359,14 @@ export function checkText({
   const functionWords = FUNCTION_WORDS[language];
   for (const token of parsed.tokens)
     if (functionWords.has(token.key)) token.plain = true;
+  markUnknownNames(
+    parsed.tokens,
+    parsed.sentences.map(({ tokens }) => tokens),
+  );
   const dismissed = new Set(dismissals.map(({ key }) => key));
   return {
     ...report,
-    repeats: repeatsOf(parsed, limits, dismissals),
+    repeats: repeatsOf(parsed, limits, dismissals, functionWords),
     lengths: withUniqueKeys([
       ...longSentences(parsed.sentences, limits.sentenceOver),
       ...longParagraphs(parsed, limits.paragraphOver),

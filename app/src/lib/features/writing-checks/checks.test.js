@@ -80,7 +80,7 @@ test("English uses its own limits", () => {
 
 test("a sentence of 40 words and a paragraph of 200 are fine; one more is not", () => {
   const sentences = (...counts) =>
-    counts.map((count) => `${filler(count)}.`).join(" ");
+    counts.map((count) => `X${filler(count).slice(1)}.`).join(" ");
   assert.deepEqual(lengths(check([sentences(40)])), []);
   assert.deepEqual(lengths(check([sentences(41)])), [["sentence", 41, 1]]);
   assert.deepEqual(lengths(check([sentences(40, 40, 40, 40, 40)])), []);
@@ -234,12 +234,117 @@ test("sentences end where the contract says", () => {
     ["“Đi đâu?” Cô hỏi.", 2],
     ["vải, mực, v.v. Cô đi tiếp.", 1],
     ["Hết. TTS. Rồi", 3],
-    ["Khoan… đã?! (Chờ.) Đi", 4],
+    // Dấu lửng rồi chữ thường: câu chưa hết (phiếu P-E27).
+    ["Khoan… đã?! (Chờ.) Đi", 3],
+    ["“Không!” cô nói.", 1],
+    ["“Không!” – cô nói.", 1],
+    ["“Tôi… tôi… tôi không biết,” cô nói.", 1],
+    ["Gió lên… Nước lớn.", 2],
+    ["Cô H. bước vào. Bà T. ngẩng lên.", 2],
+    ["TP. Huế có PGS. Lan và GS. Đỗ. Họ về.", 2],
+    ["Còn 3 người. 12 người đã đi.", 2],
   ];
   for (const [text, count] of cases)
     assert.equal(split(text).length, count, text);
   assert.deepEqual(split("“Đi đâu?” Cô hỏi."), ["“Đi đâu?”", "Cô hỏi."]);
   assert.equal(check(["… Đi. …"]).totals.sentences, 1);
+});
+
+test("a stammer is one sentence, and an ellipsis does not split a long one", () => {
+  assert.deepEqual(
+    lengths(check(["“Tôi… tôi… tôi không biết,” cô nói."])),
+    [],
+  );
+  assert.deepEqual(lengths(check([`${filler(27)}… ${filler(27)}.`])), [
+    ["sentence", 54, 1],
+  ]);
+});
+
+const entry = (name, ...aliases) => ({ id: name, name, aliases, kind: "" });
+const named = (texts, ...entries) =>
+  check(texts, { names: namedTexts({ entries, candidates: [] }) });
+const places = (report, texts) =>
+  report.names.flatMap(({ ranges }) =>
+    ranges.map(({ paragraphId, start, end }) =>
+      texts[Number(paragraphId.slice(1)) - 1].slice(start, end),
+    ),
+  );
+
+test("a capitalized name only matches capitalized words", () => {
+  const morning = ["Sáng mai… Mai kia… Ngày mai, mai mốt…"];
+  const mai = named(morning, entry("Mai"));
+  assert.deepEqual(places(mai, morning), ["Mai"]);
+  assert.deepEqual(
+    mai.repeats.map(({ text, count }) => [text, count]),
+    [["mai", 3]],
+  );
+  const six = ["Sáu giờ sáng, sáu chiếc ghe."];
+  assert.deepEqual(places(named(six, entry("Ông Sáu", "Sáu")), six), ["Sáu"]);
+  // Tiếng đầu của tên từ hai tiếng viết thường vẫn khớp, tiếng sau thì không.
+  const uncle = ["Rồi ông Sáu về. Có ông sáu tuổi."];
+  assert.deepEqual(places(named(uncle, entry("Ông Sáu")), uncle), ["ông Sáu"]);
+  // Tên viết thường khớp mọi kiểu chữ.
+  const river = ["Bến nước xưa, bến nước nay."];
+  assert.equal(places(named(river, entry("bến nước")), river).length, 2);
+});
+
+test("a name without a profile is not a repeat", () => {
+  const text = `Chiều đó Hạnh ${filler(28)}. Hạnh ${filler(28)}, gặp Hạnh ${filler(28)} rồi Hạnh ${filler(25)}.`;
+  assert.deepEqual(repeats(check([text])), []);
+  // Chỉ đứng đầu câu hay sau ngoặc kép mở thì chưa phải tên.
+  const start = check(["Tre xanh. “Tre già.” Cô nói: “Tre non.”"]);
+  assert.deepEqual(
+    start.repeats.map(({ text: word, count }) => [word, count]),
+    [["tre", 3]],
+  );
+  // Câu viết hoa toàn bộ không cho biết tiếng nào là tên.
+  assert.equal(check(["GIÓ LỚN GIÓ TO. Gió về."]).repeats.length, 1);
+  // Chỗ viết thường của cùng chữ vẫn là từ thường.
+  const mixed = check(["Ở Bến Gió có gió, đêm gió, ngày gió."]);
+  assert.deepEqual(
+    mixed.repeats.map(({ text: word, count }) => [word, count]),
+    [["gió", 3]],
+  );
+});
+
+test("a repeated word shows its neighbour at each place", () => {
+  const [found] = check(["Thành phố xa. Nó trở thành, thành thật."]).repeats;
+  assert.deepEqual(found.places, ["Thành phố", "trở thành", "thành thật"]);
+});
+
+test("a very long repeated phrase keeps its key within the stored limit", () => {
+  const long = filler(90).replaceAll("x", "nghiêng");
+  const { repeats: rows } = check([`Rồi ${long}. Rồi ${long}.`]);
+  assert.ok(rows.length > 0);
+  for (const { key } of rows) assert.ok([...key].length <= 500);
+  assert.equal(new Set(rows.map(({ key }) => key)).size, rows.length);
+});
+
+test("the stored setting keeps section order and marks what is off", async () => {
+  const { parseCheckItems, formatCheckItems } = await server.ssrLoadModule(
+    "/src/lib/features/writing-checks/check-items.ts",
+  );
+  const { withoutKinds } = await server.ssrLoadModule(
+    "/src/lib/features/writing-checks/checks.ts",
+  );
+  const all = parseCheckItems(null);
+  assert.deepEqual(all.order, ["totals", "repeat", "length", "wiki"]);
+  assert.deepEqual([all.hidden, all.off], [[], []]);
+  const some = parseCheckItems("wiki,-repeat,odd,-long,-wiki");
+  // Mã vắng coi là bật và đứng cuối; mã lạ bỏ qua; mã lặp lấy chỗ đầu.
+  assert.deepEqual(some.order, ["wiki", "repeat", "totals", "length"]);
+  assert.deepEqual([some.hidden, some.off], [["repeat"], ["long"]]);
+  assert.equal(
+    formatCheckItems(some),
+    "wiki,-repeat,totals,length,word_repeat,phrase_repeat,-long,same_start",
+  );
+  assert.deepEqual(parseCheckItems(formatCheckItems(some)), some);
+
+  const report = check([three("tre"), `${filler(41)}.`]);
+  const quiet = withoutKinds(report, ["long"]);
+  assert.deepEqual([quiet.repeats.length, quiet.lengths.length], [1, 0]);
+  assert.equal(quiet.totals.longestSentence, 41);
+  assert.equal(withoutKinds(report, ["word_repeat"]).repeats.length, 0);
 });
 
 test("a heading counts words only", () => {

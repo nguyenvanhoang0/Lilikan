@@ -24,11 +24,16 @@ export interface Token {
   readonly start: number;
   readonly end: number;
   readonly paragraph: NumberedParagraph;
+  // Tiếng viết hoa chữ đầu.
+  readonly capital: boolean;
   // Số thứ tự câu trong cả bài; tiêu đề là -1.
   sentence: number;
   // Hư từ hoặc tên Wiki: không báo là từ lặp.
   plain: boolean;
 }
+
+export const isCapital = (text: string): boolean =>
+  /^\P{L}*\p{Lu}/u.test(text.normalize("NFC"));
 
 // Khóa so khớp: NFC, chữ thường, giữ dấu, dấu nháy cong như dấu nháy thẳng.
 export const wordKey = (text: string): string =>
