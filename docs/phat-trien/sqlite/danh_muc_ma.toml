@@ -56,6 +56,8 @@ pub_target = { bang = "pub_targets", chu = "m09_pub" }
 "doc.saved" = "Doc đã lưu bền"
 "doc.main_changed" = "Đổi bản chính"
 "version.created" = "Tạo phiên bản (bản sao độc lập của revision)"
+"version.renamed" = "Đổi tên phiên bản (TL 30/12, P-G19)"
+"version.removed" = "Hoàn tác tạo phiên bản: phiên bản chưa dùng tới bị ẩn, số không cấp lại (TL 30/12, P-G19)"
 "structure.created" = "Tạo Truyện, Quyển hoặc Chương"
 "structure.moved" = "Dời, gom, đổi thứ tự, đánh số lại"
 "structure.updated" = "Đổi tên, mô tả hoặc bìa của Truyện, Quyển, Chương (TL 22/12, P-A49)"

@@ -5,10 +5,14 @@
 <script lang="ts">
   import { onMount, tick, untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
+  import { appCommands } from "../lib/bridge/app-commands";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import { destroyWindow } from "../lib/bridge/runtime";
-  import type { PaletteMode } from "../lib/features/command-palette/palette";
+  import type {
+    PaletteMode,
+    ProfileItem,
+  } from "../lib/features/command-palette/palette";
   import StudioPalette from "../lib/features/command-palette/StudioPalette.svelte";
   import type { StudioActions } from "../lib/features/command-palette/studio-commands";
   import type { DraftRef } from "../lib/features/library/draft-moves";
@@ -34,6 +38,10 @@
     MainReopener,
     TabCommand,
   } from "../lib/features/studio-tabs/sources";
+  import {
+    rememberTab,
+    returnToTab,
+  } from "../lib/features/studio-tabs/left-tabs";
   import type { StripMenu } from "../lib/features/studio-tabs/strip-menu";
   import StudioTabs from "../lib/features/studio-tabs/StudioTabs.svelte";
   import {
@@ -43,9 +51,9 @@
     findDoc,
     findMain,
     nameFrame,
-    openView as openTabView,
     placeDoc,
     returnToDoc,
+    setFrameScreen,
     activateTab,
     findFrame,
     takeEdit,
@@ -68,6 +76,7 @@
     versionOf,
     workingVersionId,
   } from "../lib/features/versions/version-book";
+  import WikiProfileView from "../lib/features/wiki-browse/WikiProfileView.svelte";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import type { VerListRes } from "../lib/types/gen/VerListRes";
   import { realFeatureViews, type FeatureView } from "../lib/shell/registry";
@@ -80,6 +89,7 @@
   import type { LibDocPlaceGetRes } from "../lib/types/gen/LibDocPlaceGetRes";
   import { PARAMS } from "../lib/types/gen/params";
   import type { OpId } from "../lib/types/gen/OpId";
+  import type { LibraryId } from "../lib/types/gen/LibraryId";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultChapterMarkdownGetRes } from "../lib/types/gen/VaultChapterMarkdownGetRes";
   import type { Volume } from "../lib/types/gen/Volume";
@@ -127,7 +137,7 @@
     frameGap: FrameGap;
     onframegap: (frameGap: FrameGap) => void;
     // Rời Soạn thảo sang một màn, như bấm liên kết của màn đó.
-    onopenview: (viewId: string) => void;
+    onopenview: (viewId: string, params?: URLSearchParams) => void;
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
@@ -274,15 +284,30 @@
     };
   }
 
+  // Hồ sơ Wiki ở khung bên (phiếu P-F15); cũng là mã trang hồ sơ của màn Wiki.
+  const PROFILE_VIEW = "wiki-profile";
+  const profileFrame = (id: string, title: string): NewFrame => ({
+    docId: "",
+    screen: { id: PROFILE_VIEW, params: { id } },
+    title,
+    label: title,
+    role: "doc",
+  });
+  const openProfilePage = (id: string) =>
+    onopenview(PROFILE_VIEW, new URLSearchParams({ id }));
+
   // Mở nhanh đã đưa khung rời kết quả này: mở lại Doc của nó là mở bản đang viết, như khi rời qua địa chỉ.
   let leftSearch = $state.raw<SearchOpenTarget | null>(null);
   const search = $derived(searchOpening === leftSearch ? null : searchOpening);
   // Doc của kết quả vừa rời, tới khi biết lượt mở lại nó có thành không: khung chưa tự đọc lại trong lúc đó.
   let reopeningKey = $state<string | null>(null);
 
-  // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của bản chính thì về nơi đang viết.
-  const openTarget: SpaceChange = (now) =>
-    (search ? placeDoc : returnToDoc)(now, docFrame(target));
+  // Kết quả Tìm kiếm phải hiện đúng Doc của nó; mở lại địa chỉ của bản chính thì về nơi đang viết, trừ khi Lùi, Tiến về
+  // một mục lịch sử rời đi lúc đang ở tab màn (phiếu P-E99).
+  const openTarget: SpaceChange = (now) => {
+    if (search) return placeDoc(now, docFrame(target));
+    return returnToTab(returnToDoc(now, docFrame(target)));
+  };
   // Đặt Doc của địa chỉ vào không gian ngay lúc dựng, khi chưa có phiên nào, để khung không mở hai lần.
   const initial = untrack(() =>
     space ? openTarget(space) : createDocWorkspace(docFrame(target)),
@@ -314,8 +339,11 @@
         : null,
   );
   const allFrames = $derived(current.tabs.flatMap((tab) => tab.frames));
-  // Khung của Doc; khung mốc chỉ hiện nội dung cũ nên không tham gia việc nào dưới đây (P-E25).
-  const frames = $derived(allFrames.filter(({ snapshot }) => !snapshot));
+  // Khung của Doc; khung mốc chỉ hiện nội dung cũ (P-E25), khung màn không có Doc (P-F15), nên không tham gia việc nào
+  // dưới đây.
+  const frames = $derived(
+    allFrames.filter(({ snapshot, screen }) => !snapshot && !screen),
+  );
 
   // ---------- dải báo của Viết tiếp và thanh trạng thái ----------
 
@@ -428,7 +456,97 @@
     };
   });
 
+  // Truyện mà ＋ và Bảng lệnh mở màn cho nó: của khung vừa viết, giữ cả khi khung đó hay bản chính vừa đóng (P-E99).
+  let lastWritten = $state.raw<DocTarget | null>(null);
+  const writtenStory = $derived.by(() => {
+    const doc = statusTarget ?? lastWritten;
+    return doc ? (places.get(docKey(doc))?.story_id ?? null) : null;
+  });
+  const tabViews = realFeatureViews("tab");
+  // Màn đang tắt với Truyện đó. `null` là chưa đọc xong: chưa có lối mở. Đọc lỗi thì vẫn cho mở, màn tự nói.
+  let viewsOff = $state.raw<{
+    readonly story: StoryId;
+    readonly ids: readonly string[];
+  } | null>(null);
+  // Một kho có một Thư viện, và Soạn thảo dựng lại khi mở kho khác, nên chỉ hỏi ID một lần; đọc lỗi thì hỏi lại.
+  let libraryId: Promise<LibraryId | null> | null = null;
+  function readLibraryId(): Promise<LibraryId | null> {
+    libraryId ??= commands
+      .libShelfList({ title_filter: null, sort: null, offset: 0, limit: 1 })
+      .then(
+        ({ library_id }) => library_id,
+        (error: unknown) => {
+          libraryId = null;
+          throw error;
+        },
+      );
+    return libraryId;
+  }
+  async function isViewOff(
+    { feature, featureScope }: FeatureView,
+    story: StoryId,
+  ): Promise<boolean> {
+    if (feature === undefined) return false;
+    if (featureScope !== "library")
+      return !(await features.isEnabled({ kind: "story", id: story }, feature));
+    const id = await readLibraryId();
+    return (
+      id !== null &&
+      !(await features.isEnabled({ kind: "library", id }, feature))
+    );
+  }
+  $effect(() => {
+    // Bộ đọc có nhớ, nên hỏi lại mỗi lần chuyển tab hay mở Bảng lệnh là rẻ, và thấy được lượt tắt vừa xảy ra.
+    void current.activeId;
+    void paletteMode;
+    const story = writtenStory;
+    if (story === null) return;
+    let stopped = false;
+    void Promise.all(
+      tabViews.map((view) => isViewOff(view, story).catch(() => false)),
+    ).then((off) => {
+      if (!stopped)
+        viewsOff = {
+          story,
+          ids: tabViews.filter((_, index) => off[index]).map(({ id }) => id),
+        };
+    });
+    return () => {
+      stopped = true;
+    };
+  });
+  const unavailableViews = $derived(
+    new Set(
+      tabViews
+        .filter(
+          ({ id, needsStory, feature }) =>
+            needsStory &&
+            (writtenStory === null ||
+              (feature !== undefined &&
+                (viewsOff?.story !== writtenStory ||
+                  viewsOff.ids.includes(id)))),
+        )
+        .map(({ id }) => id),
+    ),
+  );
+  // Tên Truyện của các tab màn; chỉ hiện khi có hai tab cùng loại.
+  const storyTitles = new SvelteMap<StoryId, string>();
+  $effect(() => {
+    for (const { storyId } of current.tabs) {
+      if (storyId === null || untrack(() => storyTitles.has(storyId))) continue;
+      void commands
+        .libStoryGet({ story_id: storyId })
+        .then(({ story }) =>
+          storyTitles.set(storyId, story.title || t("library.story.untitled")),
+        )
+        .catch(() => undefined);
+    }
+  });
+  // Ghi tab đang mở theo mục lịch sử, để Lùi, Tiến về đúng tab lúc rời mà không thêm mục nào.
+  $effect(() => rememberTab(current));
+
   function setSpace(next: Workspace) {
+    lastWritten = statusTarget ?? lastWritten;
     const before = mainKey;
     const leaving = mainTarget;
     onspace(next);
@@ -1034,9 +1152,7 @@
     barFrame?.snapshot ? null : (places.get(barKey) ?? null),
   );
   const barPath = $derived.by<string[] | null>(() => {
-    const view = realFeatureViews("tab").find(
-      ({ id }) => id === activeTab?.viewId,
-    );
+    const view = tabViews.find(({ id }) => id === activeTab?.viewId);
     if (view) return [t(view.titleKey)];
     const path = barFrame && paperOf(barFrame)?.path;
     if (path) return path;
@@ -1321,13 +1437,17 @@
 
   // ---------- Bảng lệnh và Mở nhanh (phiếu P-B96) ----------
 
-  const views = realFeatureViews();
+  const views = $derived(
+    realFeatureViews().filter(({ id }) => !unavailableViews.has(id)),
+  );
+  const app = appCommands();
   // Hàm mà lệnh gọi của hai thành phần; tệp `.svelte` không cho eslint biết kiểu của hàm xuất.
   let toolRail = $state<{ show(toolId: string): void }>();
   let studioTabs = $state<{
     runCommand(command: TabCommand, frameId: string | null): void;
     focusWriting(viewedId: string | null): void;
     requestFrame(doc: NewFrame): void;
+    showView(viewId: string): void;
   }>();
   let paletteMode = $state<PaletteMode | null>(null);
   // Mở nhanh gọi từ ô trống: Enter cũng mở ở khung phụ. Đổi lối hay mở lại thì tính lại.
@@ -1439,8 +1559,16 @@
     exportMarkdown: () => void exportChapter(),
     openView: (view: FeatureView) =>
       view.place === "tab"
-        ? setSpace(openTabView(current, view.id))
+        ? studioTabs?.showView(view.id)
         : onopenview(view.id),
+    openToolset: () => {
+      if (writtenStory !== null)
+        app.navigate({
+          page: "feature",
+          id: "toolset",
+          params: new URLSearchParams({ story: writtenStory }),
+        });
+    },
   };
 
   async function putOnClipboard(text: string): Promise<boolean> {
@@ -1812,7 +1940,12 @@
         {picker}
         {reopen}
         {onframegap}
-        views={realFeatureViews("tab")}
+        views={tabViews}
+        unavailable={unavailableViews}
+        stories={{
+          current: writtenStory,
+          titleOf: (story: StoryId) => storyTitles.get(story) ?? null,
+        }}
         bareSingle
         {readOnly}
         {regionsBefore}
@@ -1877,7 +2010,8 @@
           />
         {/snippet}
         {#snippet foot(frame: Frame)}
-          {@const paper = frame.snapshot ? null : paperOf(frame)}
+          {@const paper =
+            frame.snapshot || frame.screen ? null : paperOf(frame)}
           {#if paper}
             <footer class="foot">
               <span>{paper.foot}</span>
@@ -1889,7 +2023,30 @@
           {@const doc = targetOf(frame)}
           {@const key = docKey(doc)}
           {@const isMain = frame.role === "main"}
-          {#if frame.snapshot}
+          {#if frame.screen}
+            {@const { params } = frame.screen}
+            <WikiProfileView
+              params={new URLSearchParams(params)}
+              onback={() => setSpace(closeFrame(current, frame.id))}
+              beside={{
+                story: places.get(mainKey)?.story_id ?? null,
+                onopenprofile: (id: string, title: string) =>
+                  onspace(
+                    setFrameScreen(
+                      current,
+                      frame.id,
+                      { id: PROFILE_VIEW, params: { id } },
+                      title,
+                    ),
+                  ),
+                oncompose: () => openProfilePage(params.id),
+                onnamed: (title: string) =>
+                  onspace(
+                    nameFrame(current, frame.id, { title, label: title }),
+                  ),
+              }}
+            />
+          {:else if frame.snapshot}
             <RevisionFrame
               {commands}
               target={doc}
@@ -1984,6 +2141,7 @@
         canExport,
         canMakeMain: paletteOnScreen && palettePlace?.frame.role === "side",
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
+        hasStory: writtenStory !== null,
       }}
       {readOnly}
       paneEditable={formatEditor !== null}
@@ -1993,6 +2151,9 @@
       beside={paletteBeside}
       onopendoc={openFromPalette}
       onopenbeside={(doc: DocTarget) => studioTabs?.requestFrame(docFrame(doc))}
+      onopenprofile={({ id }: ProfileItem) => openProfilePage(id)}
+      onprofilebeside={({ id, title }: ProfileItem) =>
+        studioTabs?.requestFrame(profileFrame(id, title))}
       onclose={() => (paletteMode = null)}
     />
   {/if}

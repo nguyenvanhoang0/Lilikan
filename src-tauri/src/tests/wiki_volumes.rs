@@ -9,6 +9,7 @@ use lilikan_core::{
             CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
         },
     },
+    modules::m01_idea::place_idea_in_volume,
 };
 
 struct Shelf {
@@ -62,13 +63,17 @@ impl Shelf {
     }
 
     fn wiki(&self, target: ScopeTarget, level: ModuleLevel) {
+        self.module("m02_wiki", target, level);
+    }
+
+    fn module(&self, code: &str, target: ScopeTarget, level: ModuleLevel) {
         cfg_module_set(
             &self.app.state().session().unwrap().vault,
             CfgModuleSetReq {
                 op_id: OpId::new(),
                 target,
                 change: ModuleChange::Module {
-                    module_code: "m02_wiki".into(),
+                    module_code: code.into(),
                     level: level.into(),
                 },
             },
@@ -118,6 +123,30 @@ impl Shelf {
         json!({"op_id":op(),"story_id":self.story,"volume_id":volume,"mode":mode})
     }
 
+    /// Số Chương, hồ sơ, ý, cảnh đang xếp ở Quyển, và khóa xếp của các cảnh.
+    fn held(&self, volume: &Value) -> ([i64; 4], String) {
+        let volume = VolumeId(typed(volume));
+        let vault = self.app.state().session().unwrap().vault.clone();
+        vault
+            .read(DbFile::Workspace, |db| {
+                Ok(db.query_row(
+                    "SELECT (SELECT count(*) FROM chapter_placements WHERE volume_id=?1),
+                            (SELECT count(*) FROM wiki_placements WHERE volume_id=?1),
+                            (SELECT count(*) FROM idea_placements WHERE volume_id=?1),
+                            count(*), coalesce(group_concat(title||plan_sort_key,' ' ORDER BY title),'')
+                     FROM tl_scenes WHERE volume_id=?1",
+                    [volume.to_bytes()],
+                    |row| {
+                        Ok((
+                            [row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?],
+                            row.get(4)?,
+                        ))
+                    },
+                )?)
+            })
+            .unwrap()
+    }
+
     fn sql(&self, batch: &str) {
         let vault = self.app.state().session().unwrap().vault.clone();
         vault
@@ -159,7 +188,7 @@ fn deleting_a_volume_and_undoing_moves_only_untouched_profiles() {
     assert_eq!(shelf.place(&market, &Value::Null), one);
 }
 
-// Ca 11: Quyển chỉ có hồ sơ vẫn vào Lưu trữ như bản xem trước nói; khôi phục không kéo hồ sơ về.
+// Ca 11: Quyển chỉ có hồ sơ vẫn vào Lưu trữ như bản xem trước nói; khôi phục trả hồ sơ về (P-G33).
 // Ca 20: hoàn tác lượt khôi phục trả hồ sơ về Truyện.
 #[test]
 fn archiving_a_volume_releases_its_profiles() {
@@ -179,14 +208,82 @@ fn archiving_a_volume_releases_its_profiles() {
         "vault_restore",
         json!({"op_id":restore,"object_id":two,"outside_volume":false}),
     );
-    assert_eq!(shelf.volume_of(&market), Value::Null);
-    assert_eq!(shelf.place(&market, &two), Value::Null);
+    assert_eq!(shelf.volume_of(&market), two);
     shelf.app.call(
         "vault_archive",
         json!({"op_id":op(),"object_id":two,"undo_of_op_id":restore}),
     );
     let shelf = shelf.reopen();
     assert_eq!(shelf.volume_of(&market), Value::Null);
+}
+
+// Nghiệm thu P-G33 ca 1 qua lệnh thật: sáu Chương, hai hồ sơ, ba ý, bốn cảnh dự kiến cùng về Quyển,
+// khi Hoàn tác ngay và khi khôi phục sau lúc mở lại kho.
+#[test]
+fn taking_a_volume_back_returns_everything_it_held() {
+    let shelf = Shelf::new();
+    let two = shelf.volumes[1].clone();
+    let story = StoryId(typed(&shelf.story));
+    shelf.module("m04_tl", ScopeTarget::Story(story), ModuleLevel::Basic);
+    let context = shelf.app.call("lib_story_get", json!({"story_id":story}))["context_id"].clone();
+    for number in 1..=6 {
+        let chapter = shelf.app.call(
+            "lib_chapter_create",
+            json!({"op_id":op(),"story_id":story,"context_id":null,"volume_id":two}),
+        )["chapter_id"]
+            .clone();
+        // Chương trống chưa có tên được dùng lại ở lần tạo kế.
+        shelf.app.call(
+            "lib_chapter_update",
+            json!({"op_id":op(),"story_id":story,"chapter_id":chapter,
+                   "title":format!("Chương {number}")}),
+        );
+    }
+    for title in ["Chợ Nổi", "Bến đò"] {
+        shelf.create(title, &two);
+    }
+    for body in ["Mưa đầu mùa", "Chiếc đò mục", "Người lái đò"] {
+        let idea = shelf.app.call(
+            "idea_create",
+            json!({"op_id":op(),"scope_id":story,"body":body}),
+        )["idea_id"]
+            .clone();
+        place_idea_in_volume(
+            &shelf.app.state().session().unwrap().vault,
+            OpId::new(),
+            typed(&idea),
+            typed(&context),
+            typed(&two),
+            utc_now_ms().unwrap(),
+        )
+        .unwrap();
+    }
+    for title in ["Gặp lại", "Qua sông", "Lời hứa", "Trả kiếm"] {
+        shelf.app.call(
+            "tl_scene_create",
+            json!({"op_id":op(),"context_id":context,"timeline_name":"Mạch",
+                   "fields":{"title":title},
+                   "position":{"volume_id":two,"before_scene_id":null}}),
+        );
+    }
+    let before = shelf.held(&two);
+    assert_eq!(before.0, [6, 2, 3, 4]);
+
+    let take_back = |shelf: &Shelf| {
+        shelf.app.call(
+            "vault_restore",
+            json!({"op_id":op(),"object_id":two,"outside_volume":false}),
+        );
+        assert_eq!(shelf.held(&two), before);
+    };
+    let req = shelf.delete_req(&two, "archive");
+    shelf.app.call("lib_volume_delete", req);
+    assert_eq!(shelf.held(&two).0, [6, 0, 0, 0]);
+    take_back(&shelf);
+    let req = shelf.delete_req(&two, "archive");
+    shelf.app.call("lib_volume_delete", req);
+    let shelf = shelf.reopen();
+    take_back(&shelf);
 }
 
 // Ca 12: N2 lỗi sau khi điểm nối đã gỡ chỗ thì cả lượt quay lui.

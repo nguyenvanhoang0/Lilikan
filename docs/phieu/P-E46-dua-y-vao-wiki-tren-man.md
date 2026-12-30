@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 741–753 | 741–753 | 569 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 1–100 | 1–100 | 442 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 1–94 | 1–94 | 415 |
 | 3 | `app/src/lib/features/idea-capture/IdeaTriage.svelte` | dòng 1–70 | 1–70 | 272 |
 
 ## Mục tiêu

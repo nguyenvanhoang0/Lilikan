@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cần xử lý, Timeline, Dữ kiện, Lịch.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 (phần lệnh), MD-159, MD-161, MD-162 (phần lõi). TL sửa 30/12 theo mô phỏng [#1432](https://github.com/nguyenvanhoang0/Lilikan/pull/1432). TL chốt 30/12 theo mô phỏng vòng 2 [#1440](https://github.com/nguyenvanhoang0/Lilikan/pull/1440). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1440 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1440 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp); **Mở khóa** [P-F67](P-F67-can-xu-ly-mo-dung-cho.md)
 
 ## Mục lục đọc
@@ -76,13 +76,13 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 đỏ ở cả ba mô-đun trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1 đỏ ở cả ba mô-đun trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -91,4 +91,17 @@ Giao diện ([P-F67](P-F67-can-xu-ly-mo-dung-cho.md)).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10. Đọc thêm: `anchor_save.rs`, `exchange/verify.rs`, `package/load.rs` của M2 (khi nào việc được mở lại); `chapter.rs` (số chương); hợp đồng Timeline, Wiki.
+- **Luật đóng, mở:** `review.rs`, cột `closed_by` (`0020_n2_ai_dong_viec.sql`, khoảng của N2). `keep_settled_reviews` bỏ: luật mới giữ việc của tác giả ở mọi lượt, và việc app tự đóng nay mở lại được cả ở lượt xét lại.
+- **Chỗ của việc:** tệp mới `review_places.rs` ở N2 (ngoài hai tệp phiếu nêu, để `review_commands.rs` không quá dài). Trait `ReviewItemPlaces` nhận thông tin hàng, thêm `dedupe_key` vì ID neo chỉ có ở đó. M6, M7 hỏi chỗ của cảnh qua `ReviewScenePlaces` do M4 cài, không đọc bảng của M4. M5 không cần mã: đích của việc thiếu giờ là cảnh.
+- **Lưu trữ:** `vault_archive_list` cũng dùng `REVIEW_NAMES` để biết loại nào hiện, nên giữ danh sách riêng `ARCHIVE_NAMES`; mệnh đề không tự hiện thêm ở Lưu trữ.
+- **Trường có sẵn hay tự đặt** phân biệt bằng tiền tố `u_` của mã, vì hợp đồng Wiki chưa có cờ.
+- **Chưa làm:** dòng đầu của cảnh, ý (P-G30 chưa gộp). Adapter mẫu `sample-review.ts` chưa lọc theo Quyển: của P-F67.
+- **Số câu SQL** không theo số việc; thêm một câu đọc số chương cho mỗi Truyện có mặt ở trang.
+- **Môi trường:** ba ca `rebuild_faults` (tệp chỉ đọc) đỏ khi chạy bằng root, đạt 8/8 khi chạy bằng người dùng thường.
+- **Tiêu hao:** một phiên, một lượt; % hạn mức không đo được.
+
+**Câu hỏi cho TL**
+
+1. Việc gắn lại của cảnh luôn mở lại, kể cả tác giả đã đánh dấu xong: M4 chỉ báo khi một lần gắn đang lành vừa mất, và hậu kiểm nhập gói đòi việc của lần mất mới phải đang mở. Giữ vậy?
+2. «Dùng chung thiếu đích»: nhập lại gói báo đích đã dọn thì vẫn mở lại việc tác giả đã đóng, như nay (có ca của P-A37 giữ). Có cần ghi riêng lý do «đã dọn» để lần nhập sau không nhắc lại?

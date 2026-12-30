@@ -86,5 +86,6 @@
   "studio_tabs.tab.rename_input": "Tên tab",
   "studio_tabs.tab.untitled": "Tab mới",
   "studio_tabs.tab.untitled_number": "Tab mới {number}",
+  "studio_tabs.tab.view_of_story": "{view} · {story}",
   "studio_tabs.title": "Soạn thảo nhiều tab"
 }

@@ -127,7 +127,12 @@ tables! {
         "doc_note" => Table::new("doc_notes"),
         "check_dismissal" => Table::new("check_dismissals"),
         "relation_evidence" => Table::new("relation_evidence"),
-        "doc_version" => Table::id("doc_versions", &[("id", "version_id")]),
+        // Tên đổi được nên không thuộc định danh. Tên khác nhau đi theo quyết định của Doc.
+        "doc_version" => Table {
+            name: "doc_versions",
+            aliases: &[("id", "version_id")],
+            metadata: &["label"],
+        },
         "doc_revision" => Table::id("doc_revisions", &[("id", "revision_id")]),
         "doc_head" => Table::new("doc_heads"),
         "doc_version_tip" => Table::new("doc_version_tips"),

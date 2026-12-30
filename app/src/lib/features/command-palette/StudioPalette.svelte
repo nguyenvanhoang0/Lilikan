@@ -2,6 +2,7 @@
      Dựng khi mở, gỡ khi đóng. -->
 <script lang="ts">
   import { onMount } from "svelte";
+  import { appCommands } from "../../bridge/app-commands";
   import type { FeatureView } from "../../shell/registry";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import { finishTitleEdits } from "../../ui/basic/title-edits";
@@ -17,7 +18,13 @@
     targetOf,
     type SourceCommands,
   } from "./live";
-  import type { PaletteItem, PaletteMode, PaletteSource } from "./palette";
+  import type {
+    PaletteItem,
+    PaletteMode,
+    PaletteSource,
+    ProfileItem,
+  } from "./palette";
+  import { loadProfiles, NO_PROFILES } from "./profiles";
   import {
     runStudioCommand,
     studioCommands,
@@ -41,6 +48,8 @@
     beside: boolean;
     onopendoc: (target: DocTarget) => void;
     onopenbeside: (target: DocTarget) => void;
+    onopenprofile: (profile: ProfileItem) => void;
+    onprofilebeside: (profile: ProfileItem) => void;
     onclose: () => void;
   }
 
@@ -57,11 +66,17 @@
     beside,
     onopendoc,
     onopenbeside,
+    onopenprofile,
+    onprofilebeside,
     onclose,
   }: Props = $props();
 
   let quick = $state.raw(NO_SOURCE);
   let loading = $state(true);
+  const app = appCommands();
+  let wiki = $state.raw(NO_PROFILES);
+  let wikiLoading = $state(true);
+  let wikiError = $state.raw<unknown>(null);
   let alive = true;
 
   const labeled = $derived(studioCommands(views, situation).map(labelCommand));
@@ -69,7 +84,7 @@
     commands: labeled,
     chapters: quick.chapters,
     docs: quick.docs,
-    profiles: [],
+    profiles: wiki.profiles,
     tags: [],
     resume: quick.resume,
     recentDocs: quick.recent.map(({ row }) => row),
@@ -86,8 +101,24 @@
     loading = false;
   }
 
+  async function loadWiki(): Promise<void> {
+    wikiLoading = true;
+    wikiError = null;
+    try {
+      await loadProfiles(app, main, (read) => {
+        wiki = read;
+        wikiLoading = false;
+      });
+    } catch (reason) {
+      wikiError = reason;
+    } finally {
+      wikiLoading = false;
+    }
+  }
+
   onMount(() => {
     void load();
+    void loadWiki();
     return () => (alive = false);
   });
 
@@ -96,14 +127,21 @@
     runStudioCommand(command.code, views, actions);
   }
 
-  function open(item: PaletteItem, onpick: (target: DocTarget) => void): void {
-    if (item.kind === "resume") onpick(targetOf(item.target));
+  function open(
+    item: PaletteItem,
+    onpick: (target: DocTarget) => void,
+    onprofile: (profile: ProfileItem) => void,
+  ): void {
+    if (item.kind === "profile") onprofile(item);
+    else if (item.kind === "resume") onpick(targetOf(item.target));
     else if (item.kind === "chapter" || item.kind === "doc")
       onpick(targetOf(item));
   }
 
-  const openInMain = (item: PaletteItem) => open(item, onopendoc);
-  const openBeside = (item: PaletteItem) => open(item, onopenbeside);
+  const openInMain = (item: PaletteItem) =>
+    open(item, onopendoc, onopenprofile);
+  const openBeside = (item: PaletteItem) =>
+    open(item, onopenbeside, onprofilebeside);
 </script>
 
 <CommandPalette
@@ -113,7 +151,12 @@
   {readOnly}
   {paneEditable}
   {focusEditable}
-  wikiPrefixes={false}
+  wiki={{
+    loading: wikiLoading,
+    error: wikiError,
+    off: wiki.off,
+    onretry: () => void loadWiki(),
+  }}
   error={quick.error}
   onretry={() => void load()}
   onopen={beside ? openBeside : openInMain}

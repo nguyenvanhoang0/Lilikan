@@ -13,7 +13,6 @@ use lilikan_core::{
             EdResumeSetRes, SaveKind,
         },
     },
-    modules::m04_tl::TimelineAnchorSave,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -225,18 +224,15 @@ pub(crate) fn ed_doc_save(
         .ok_or_else(|| AppError::new("conflict.edit_rights"))?;
     let op_id = req.op_id;
     let session_end = matches!(req.save_kind, EditorSaveKind::SessionEnd);
-    let saved = session.editor.ed_doc_save_with_hooks(
-        n3_editor::EdDocSaveReq {
-            op_id,
-            target: req.target,
-            pane_id: req.pane_id,
-            edit_token,
-            expected_rev: req.expected_rev,
-            save_kind: req.save_kind.into(),
-            content: req.content,
-        },
-        &[&TimelineAnchorSave],
-    );
+    let saved = session.editor.ed_doc_save(n3_editor::EdDocSaveReq {
+        op_id,
+        target: req.target,
+        pane_id: req.pane_id,
+        edit_token,
+        expected_rev: req.expected_rev,
+        save_kind: req.save_kind.into(),
+        content: req.content,
+    });
     let written = session_end
         || saved
             .as_ref()
