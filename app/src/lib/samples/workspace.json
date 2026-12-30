@@ -2620,7 +2620,8 @@
       "end_chapter_id": null,
       "end_scene_id": null,
       "end_world_min": null,
-      "note": null
+      "note": null,
+      "before_story": 0
     },
     {
       "span_id": "9e060899-9e2e-5445-b487-ea1e7cf8367b",
@@ -2634,7 +2635,8 @@
       "end_chapter_id": null,
       "end_scene_id": null,
       "end_world_min": null,
-      "note": null
+      "note": null,
+      "before_story": 0
     },
     {
       "span_id": "78876702-8089-5d5c-8ad5-a4d70cea06bd",
@@ -2648,7 +2650,8 @@
       "end_chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
       "end_scene_id": null,
       "end_world_min": null,
-      "note": null
+      "note": null,
+      "before_story": 0
     },
     {
       "span_id": "796dc220-9006-5038-9ad3-ec02343e42ed",
@@ -2662,7 +2665,8 @@
       "end_chapter_id": null,
       "end_scene_id": null,
       "end_world_min": null,
-      "note": null
+      "note": null,
+      "before_story": 0
     },
     {
       "span_id": "fdb90f73-17dd-550e-90a2-290463ed83b0",
@@ -2676,7 +2680,8 @@
       "end_chapter_id": "00000000-0000-0000-0000-000000000013",
       "end_scene_id": null,
       "end_world_min": null,
-      "note": null
+      "note": null,
+      "before_story": 0
     },
     {
       "span_id": "a23eae47-97dc-5ec1-824f-b82a61ce0634",
@@ -2690,7 +2695,8 @@
       "end_chapter_id": "b0909758-456c-44a9-bc86-bc15d72f01d4",
       "end_scene_id": null,
       "end_world_min": null,
-      "note": null
+      "note": null,
+      "before_story": 0
     }
   ],
   "cal_calendars": [

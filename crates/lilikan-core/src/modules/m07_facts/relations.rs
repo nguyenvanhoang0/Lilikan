@@ -91,7 +91,8 @@ impl Existence {
             return Ok(Coverage::Certain);
         }
         let mut found = Coverage::Outside;
-        for span in spans {
+        // «Trước truyện» không phủ Chương hay cảnh nào.
+        for span in spans.iter().filter(|span| !span.before_story) {
             let start = point(&span.start)?;
             let end = point(&span.end)?;
             // M3 tính trọn Chương, cảnh cuối. Cộng một để thành biên nửa mở của M7.
