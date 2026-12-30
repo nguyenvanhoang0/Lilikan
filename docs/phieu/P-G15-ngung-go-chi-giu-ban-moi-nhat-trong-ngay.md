@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Sao lưu.
 - **Bản sửa của** Không có. Câu 8 của mô phỏng [#1332](https://github.com/nguyenvanhoang0/Lilikan/pull/1332): mỗi Truyện giữ 5 bản, nên một tối nghỉ tay năm lần là mất hết bản của các ngày trước. TL chọn 30/12, chủ dự án đổi được. TL sửa 30/12 theo mô phỏng [#1349](https://github.com/nguyenvanhoang0/Lilikan/pull/1349). Ca 1c theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 1. TL chốt 30/12 theo mô phỏng vòng 2 [#1383](https://github.com/nguyenvanhoang0/Lilikan/pull/1383).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1383 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1383 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md)
 
 ## Mục lục đọc
