@@ -55,6 +55,8 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 | 11 | Câu của ý dời chỗ trong cùng một đoạn vẫn nối đúng hồ sơ (`src-tauri/src/tests/wiki/adoption.rs`) |
 | 12 | Xem trước gộp hồ sơ khi có quan hệ đang ở Lưu trữ: `archived_relations` lớn hơn 0 |
 | 13 | Xuất Markdown cả hai Quyển thật: ca `g29_01` nay tạo Quyển hai lần liền nên ra cùng một Quyển. Đặt Chương vào Quyển 1 trước khi tạo Quyển 2, kiểm hai ID khác nhau (duyệt #1523, làm sau khi PR đó gộp) |
+| 14 | P-G41 ca 7 dùng bộ ghi chẩn đoán hỏng thật: đặt một tệp vào chỗ thư mục `machine`, khởi động bộ ghi ở đó (`save_outages.rs`, duyệt #1546) |
+| 15 | Gộp hồ sơ khi bài của hồ sơ nguồn vốn đã ẩn: xem trước không đếm là bài mới bị ẩn (duyệt #1488) |
 
 ## Phạm vi sửa
 

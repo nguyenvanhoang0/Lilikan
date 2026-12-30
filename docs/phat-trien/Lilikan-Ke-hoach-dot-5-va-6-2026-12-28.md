@@ -92,3 +92,6 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 31. Ngưỡng nhảy thời gian mặc định. TL đề xuất 3 ngày như A16, đổi được khi có màn.
 32. Một câu hỏi của mệnh đề có hai đáp án cuối (hai hung thủ) thì người mới biết một đã tính là biết chưa (MD-230). Nay là rồi. TL đề xuất chưa: hiện «Biết một phần», biết đủ mới là «Biết» và mới gợi ý «Sáng tỏ».
 33. Bí mật nhân vật đã biết từ trước nhưng tới Chương sau mới kể thì tính biết từ lúc nào (MD-74; P-E51, P-F34). TL đề xuất: từ lúc nhân vật thật sự biết; chỉ Độc giả tính từ Chương kể.
+34. Dời một Chương lên trước lúc nhân vật nhận món đồ dùng trong Chương đó, app có báo không (P-G13). TL đề xuất có: một việc gộp cho cả Chương, chỉ xét hồ sơ có tên đã xác nhận trong Chương đó.
+35. Chương hồi tưởng đọc trạng thái theo lúc việc xảy ra hay theo số Chương (P-K01). TL đề xuất: cảnh có giờ thì theo lúc xảy ra; chưa có giờ thì theo số Chương, có dấu báo.
+36. Sức khỏe và Đồ mang theo có bật sẵn «Nhiều điều cùng lúc» không (P-G14). TL đề xuất có.
