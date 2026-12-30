@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11. TL sửa 31/12 theo mô phỏng [#1537](https://github.com/nguyenvanhoang0/Lilikan/pull/1537).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11. TL sửa 31/12 theo mô phỏng [#1537](https://github.com/nguyenvanhoang0/Lilikan/pull/1537). TL chốt 31/12 theo mô phỏng vòng 2 [#1551](https://github.com/nguyenvanhoang0/Lilikan/pull/1551).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1537 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1551 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F38`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**11 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F38`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,6 +22,8 @@
 | 7 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 90–110 | 90–110 | 75 |
 | 8 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 495–560 | 495–560 | 128 |
 | 9 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 615–720 | 615–720 | 235 |
+| 10 | `app/src/lib/features/ideas/VaultSharing.svelte` | dòng 64–108 | 64–108 | 170 |
+| 11 | `app/src/lib/features/ideas/VaultSharing.svelte` | dòng 178–203 | 178–203 | 39 |
 
 ## Mục tiêu
 
@@ -54,7 +56,7 @@ Mở ý «Hạnh giấu lá thư trong mái chèo», bấm «Viết từ ý này
 
 ## Hợp đồng
 
-- Lệnh `idea_draft_create` nhận phạm vi đích: phạm vi của ý, hoặc một Truyện đang dùng ý; khác thì `input.invalid`; phần thân **không** tự thêm Truyện vào danh sách dùng chung như `attach_idea_use` nay làm. `Req` { `op_id`, `idea_id`, `scope_id` }, `Res` { `context_id`, `doc_id`, `use_id` }; gửi lại cùng `op_id` mà khác ý hay nơi nhận thì `conflict.state`. N3 thêm một hàm: tạo Doc trắng rồi ghi nội dung **một lần** trong cùng giao dịch, loại `prose`: gọi `create_doc` rồi `write_doc`, ngôn ngữ mặc định theo nơi nhận. **Không** dùng `body.rs` (chỉ nhận `body`) và **không** tự sinh `op_id`: mã của Doc suy từ `op_id` của lệnh, nếu không ca 6 tạo hai bản thảo. Hàm cũ giữ nguyên. `attach_idea_use` tách phần thân để gộp được giao dịch; phần thân nhận trạng thái, ở đây `planned`, vì nay luôn ghi `reference`. Ca 6 kiểm cả trạng thái.
+- Lệnh `idea_draft_create` nhận phạm vi đích: phạm vi của ý, hoặc một Truyện đang dùng ý; khác thì `input.invalid`; phần thân **không** tự thêm Truyện vào danh sách dùng chung như `attach_idea_use` nay làm. `Req` { `op_id`, `idea_id`, `scope_id` }, `Res` { `context_id`, `doc_id`, `use_id` }; kiểm `op_id` **trước** khi tạo hay ghi Doc, để gửi lại sau khi tác giả đã gõ vẫn ra kết quả cũ; cùng `op_id` mà khác ý hay nơi nhận thì `conflict.state`. N3 thêm một hàm: tạo Doc trắng rồi ghi nội dung **một lần** trong cùng giao dịch, loại `prose`: gọi `create_doc` rồi `write_doc`, ngôn ngữ mặc định theo nơi nhận. **Không** dùng `body.rs` (chỉ nhận `body`) và **không** tự sinh `op_id`: mã của Doc suy từ `op_id` của lệnh, nếu không ca 6 tạo hai bản thảo. Hàm cũ giữ nguyên. `attach_idea_use` tách phần thân để gộp được giao dịch; phần thân nhận trạng thái, ở đây `planned`, vì nay luôn ghi `reference`. Ca 6 kiểm cả trạng thái.
 - Con trỏ ở cuối: một yêu cầu dùng một lần khi mở, giữ ở `app/src/lib/workspace/` theo { `context_id`, `doc_id` }; màn Ý tưởng ghi rồi mở địa chỉ, `DocPane` lấy ra, đặt con trỏ rồi bỏ; không ghi điểm Viết tiếp giả.
 - Nút ở trang của ý và ở menu ⋯ của ý trong danh sách. Danh sách chưa có ⋯: phiếu này thêm.
 - Hộp ở ca 1b dùng lại `StoryDialog` của [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md); [P-F16](P-F16-ho-so-dung-chung-vao-truyen.md) đang dời hộp đó ra `ui/overlay/`: bên gộp sau lấy `main`.
@@ -73,9 +75,9 @@ Mở ý «Hạnh giấu lá thư trong mái chèo», bấm «Viết từ ý này
 | # | Tình huống | Được |
 |---|---|---|
 | 10 | ⋯ của ý thuộc một Truyện | có «Sao chép để dùng riêng…»; hộp có «Thư viện» đứng đầu, rồi các Truyện khác; Truyện đang chứa ý không có trong danh sách |
-| 11 | Sao chép vào Thư viện, vào Truyện khác | một ý mới ở đó, ý cũ còn nguyên, thông báo có Hoàn tác như nay |
+| 11 | Sao chép vào Thư viện, vào Truyện khác | một ý mới ở đó, ý cũ còn nguyên; thông báo «Đã sao chép ý vào …» như ý Dùng chung hôm nay, chưa có Hoàn tác: không cần thì Lưu trữ ý mới |
 
-Dùng đúng lệnh sao chép sẵn có, không sửa lõi.
+Dùng đúng lệnh sao chép sẵn có, không sửa lõi. `VaultSharing.svelte` nay chỉ vẽ mục này cho ý Dùng chung và hỏi công cụ như một Truyện: Thư viện thì hỏi theo phạm vi Thư viện.
 
 ## Tiến độ
 
@@ -91,7 +93,7 @@ Dùng đúng lệnh sao chép sẵn có, không sửa lõi.
 
 ## Không làm
 
-Dùng chung, sao chép ý ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md)).
+Dùng chung và sao chép ý Dùng chung ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md)).
 
 ## Bàn giao
 

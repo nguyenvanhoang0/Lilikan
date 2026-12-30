@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, trang Truyện.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371): địa chỉ Soạn thảo nay luôn đòi một Doc. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371): địa chỉ Soạn thảo nay luôn đòi một Doc. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** —
@@ -33,7 +33,7 @@ Từ trang Truyện bấm «Hành trình viết»: vào Soạn thảo, đúng ta
 | 5 | Địa chỉ cũ thiếu Truyện; Truyện không còn | về Thư viện, có câu báo |
 | 6 | Bấm một Chương từ «+» khi tab đang đứng một mình | Chương mở, tab còn |
 | 7 | Tải lại; Lùi, Tiến | về đúng tab; không khép phiên viết hai lần |
-| 8 | Công cụ tắt ở Truyện | liên kết ẩn như nay; địa chỉ cũ hiện câu «đang tắt» |
+| 8 | Thuật ngữ tắt ở Truyện; Hành trình viết tắt ở Thư viện, hay chỉ tắt riêng ở Truyện | liên kết Thuật ngữ ẩn; liên kết Hành trình viết ẩn khi tắt ở Thư viện, tắt riêng ở Truyện thì vẫn hiện. Cả hai đọc `feature`, `featureScope` ở `register.ts`. Địa chỉ cũ hiện câu «đang tắt» |
 | 9 | Hôm qua để ba tab; mở app rồi bấm «Hành trình viết» từ trang Truyện (sau P-E68) | nạp bố cục đã lưu rồi thêm tab vào, ba tab còn đủ. Chưa có bố cục, hoặc `ed.restore_tabs` tắt: tab mở một mình và **không ghi đè** bố cục cũ tới khi có một khung bản thảo được mở |
 
 ## Phạm vi sửa
