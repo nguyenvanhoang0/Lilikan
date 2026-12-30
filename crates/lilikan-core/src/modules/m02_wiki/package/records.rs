@@ -8,6 +8,7 @@ use uuid::Uuid;
 
 use super::{
     super::{PROFILE_KIND, WikiProfileRecord, definition::ValueKind, lifecycle::MovedLinks},
+    chapter_marks::{ChapterReview, SuggestionMark},
     placed::{Adoption, TextLink},
 };
 use crate::common::{UtcMs, error::AppError};
@@ -19,6 +20,10 @@ pub(super) const MERGE: &str = "wiki_merge";
 pub(super) const TEXT_LINK: &str = "wiki_text_link";
 /// Bản ghi con của ý: một hàng `wiki_adoptions`.
 pub(super) const ADOPTION: &str = "wiki_adoption";
+/// Bản ghi con của Doc: một hàng `wiki_suggestion_marks`.
+pub(super) const SUGGESTION_MARK: &str = "wiki_suggestion_mark";
+/// Bản ghi con của Doc: một hàng `wiki_chapter_reviews`.
+pub(super) const CHAPTER_REVIEW: &str = "wiki_chapter_review";
 pub(super) const IDEA_KIND: &str = "idea";
 
 pub(super) enum Record {
@@ -27,6 +32,8 @@ pub(super) enum Record {
     Merge(Merge),
     Link(TextLink),
     Adoption(Adoption),
+    Mark(SuggestionMark),
+    Review(ChapterReview),
 }
 
 impl Record {
@@ -96,6 +103,12 @@ impl Record {
                 adoption.validate()?;
                 Ok(Self::Adoption(adoption))
             }
+            Some(SUGGESTION_MARK) => {
+                let mark: SuggestionMark = decode(value)?;
+                mark.validate()?;
+                Ok(Self::Mark(mark))
+            }
+            Some(CHAPTER_REVIEW) => Ok(Self::Review(decode(value)?)),
             _ => Err(unreadable("Unknown Wiki record kind")),
         }
     }

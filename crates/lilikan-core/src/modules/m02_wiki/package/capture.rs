@@ -10,10 +10,12 @@ use uuid::{Builder, Uuid};
 
 use super::{
     PROFILE_KIND,
+    chapter_marks::ChapterMarks,
     placed::Candidates,
     records::{
-        ADOPTION, CATALOG, Catalog, Details, KeptStub, MERGE, Merge, MergeLog, Profile, Record,
-        Redirect, RefState, ScopeKind, SectionCatalog, TEXT_LINK, TypeCatalog, VERSION, unreadable,
+        ADOPTION, CATALOG, CHAPTER_REVIEW, Catalog, Details, KeptStub, MERGE, Merge, MergeLog,
+        Profile, Record, Redirect, RefState, SUGGESTION_MARK, ScopeKind, SectionCatalog, TEXT_LINK,
+        TypeCatalog, VERSION, unreadable,
     },
 };
 use crate::{
@@ -56,7 +58,8 @@ pub(super) fn capture(
     }
 
     let placed = Candidates::read(db, selection)?;
-    pending.extend(placed.merged_into(db, selection)?);
+    let mut marks = ChapterMarks::read(db, selection)?;
+    pending.extend(placed.merged_into(db, selection, marks.profiles())?);
 
     let mut output = ModuleRecords::default();
     let mut visited = BTreeSet::new();
@@ -163,6 +166,12 @@ pub(super) fn capture(
         output.document_ids.extend(docs);
         output.records.push(encode(ADOPTION, adoption)?);
     }
+    for mark in marks.settle(&visited, &mut endpoints) {
+        output.records.push(encode(SUGGESTION_MARK, &mark)?);
+    }
+    for review in &marks.reviews {
+        output.records.push(encode(CHAPTER_REVIEW, review)?);
+    }
     output.external_endpoints = endpoints.into_iter().collect();
     Ok(output)
 }
@@ -226,10 +235,17 @@ impl CatalogUsage {
 }
 
 fn catalog_id(scope: Uuid) -> Uuid {
-    // Danh mục không có UUID trong SQLite. Dùng ID v8 theo phạm vi để N1 ghi biên nhận.
+    derived_id(CATALOG, &[scope.as_bytes()])
+}
+
+/// ID v8 băm từ loại và khóa chính, cho bản ghi không có UUID trong SQLite mà N1 vẫn cần ghi
+/// biên nhận.
+pub(super) fn derived_id(kind: &str, key: &[&[u8]]) -> Uuid {
     let mut hash = Sha256::new();
-    hash.update(CATALOG);
-    hash.update(scope.as_bytes());
+    hash.update(kind);
+    for part in key {
+        hash.update(part);
+    }
     let digest = hash.finalize();
     let mut bytes = [0; 16];
     bytes.copy_from_slice(&digest[..16]);
