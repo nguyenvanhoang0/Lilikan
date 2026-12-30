@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo.
 - **Bản sửa của** Không có. Gộp P-F04 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-38, HD-41 (tên nút), HD-42, HD-43, HD-45, HD-46. TL sửa 30/12 theo mô phỏng vòng 2 [#1278](https://github.com/nguyenvanhoang0/Lilikan/pull/1278), chốt nốt.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1278 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1278 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md), [P-F07](P-F07-gach-chan-gach-ngang-lien-ket.md)
 
 ## Mục lục đọc
@@ -113,9 +113,12 @@ Bôi «gió chướng»: thanh nổi có Đậm, Nghiêng, Ngoặc, rồi «Tạ
 
 - [x] Chín hàng đạt; hàng 1, 2, 3, 4, 8 có ca đỏ trước khi sửa. Hàng 9: ca ở `studio-palette.spec.js` lặp 100 lần không đỏ.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [x] Phần 2: Mọi ca của Bảng ca; bộ thử của P-B48, P-B71, P-B75 đạt. Chỉ đổi kỳ vọng ở ba ca: «with Timeline off the scenes stay and every command is dim» (thanh nổi ẩn lệnh Cảnh, nút trong cột giữ mờ), «a read-only vault shows scenes and has no bar» (thành «không có lệnh ghi»), «F6 goes from the tab strip…». Sáu chỗ gọi tên «Thao tác Chương» ở `chapter-export`, `draft-move`, `rename` đổi tên.
 - [ ] Phần 2: **Người kiểm:** chuột phải và Dán trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1294 đã duyệt Đạt.
 
 ## Không làm
 
@@ -136,3 +139,5 @@ Bôi «gió chướng»: thanh nổi có Đậm, Nghiêng, Ngoặc, rồi «Tạ
 - **Người kiểm xem kỹ:** Dán bằng menu trên WebView2 có hỏi quyền clipboard không; phím Menu có mở thêm menu gốc không.
 - **Sửa vòng 1:** ca «1.9 Home…» chập chờn vì bấm phím trước lượt đối chiếu vùng chọn 20 ms của ProseMirror; máy bận thì lượt đó trễ và trả con trỏ về cuối bài. Chỉ sửa ca thử: chờ qua lượt đó rồi mới bấm, vẫn trong 200 ms của (b). Máy bận: ca đã sửa lặp 100 lần không đỏ; tắt `trustCaretKey` thì đỏ 10/10. Đã lấy `main` mới, gỡ xung đột ở `StudioPage.svelte` (phần khai báo của P-E84).
 - **Tiêu hao:** hai phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1294 đã gộp vào `main` qua PR ghép #1377. (1), (2) giữ. Khi ghép đợt, nút ⋯ ở đầu bài đổi tên thành «Lệnh của tài liệu», bốn ca thử cũ theo tên mới.

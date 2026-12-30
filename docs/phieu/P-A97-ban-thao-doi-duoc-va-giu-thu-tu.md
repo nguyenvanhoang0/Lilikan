@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bản thảo ở Thư viện, Truyện, Quyển.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19. Lõi chỉ dời được bản thảo đang ở Thư viện. TL sửa 30/12 theo mô phỏng [#1330](https://github.com/nguyenvanhoang0/Lilikan/pull/1330). Nên nhận sau khi #1296 (P-A96) gộp. TL chốt 30/12 theo mô phỏng vòng 2 [#1342](https://github.com/nguyenvanhoang0/Lilikan/pull/1342).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1342 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1342 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md), [P-A66](P-A66-xoa-quyen-con-ban-thao.md) đã gộp); **Mở khóa** [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)
 
 ## Mục lục đọc
@@ -90,6 +90,7 @@ Tác giả có 35 bản nháp ở Thư viện. Một lượt đưa cả 35 vào 
 
 - [x] Mọi ca của Bảng ca; bộ thử của P-A52, P-A66 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1353 đã duyệt Đạt.
 
 ## Không làm
 
@@ -109,3 +110,5 @@ Giao diện.
 
 1. Xóa Quyển 1, dời một bản sang Quyển 2, Hoàn tác lượt dời, rồi Hoàn tác xóa: bản đó ở ngoài Quyển, không về Quyển 1, vì dấu «đã dời tiếp» không được gỡ. Chương nay cũng vậy, nên phiếu giữ nguyên. Có cần gỡ dấu khi Hoàn tác lượt dời không?
 2. Nguồn chỉ nhận Thư viện hoặc ngữ cảnh chính của Truyện; nhánh khác trả `input.invalid`. Đủ chưa?
+
+**Đóng phiếu (TL, 30/12):** PR #1353 đã gộp vào `main` qua PR ghép #1377. (1) giữ như Chương, không gỡ dấu khi Hoàn tác lượt dời; (2) đủ. Mục Nên sửa (một bản thảo bị nêu hai lần trong `fields`) giao [P-F08](P-F08-ban-thao-trong-truyen-du-lenh.md).

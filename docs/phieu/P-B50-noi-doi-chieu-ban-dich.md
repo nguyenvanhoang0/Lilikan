@@ -20,7 +20,7 @@
 | 5 | `crates/lilikan-core/src/modules/m10_tr/review.rs` | dòng 19–125 | 19–125 | 432 |
 | 6 | `crates/lilikan-core/src/modules/m10_tr/types.rs` | dòng 52–112 | 52–112 | 241 |
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 598–676 | 598–676 | 284 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 66–130 | 66–130 | 279 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 80–157 | 80–157 | 317 |
 | 9 | `src-tauri/src/translation.rs` | dòng 1–60 | 1–60 | 163 |
 | 10 | `app/src/lib/features/translation/model.ts` | dòng 85–202 | 85–202 | 393 |
 | 11 | `app/src/lib/features/translation/TranslationView.svelte` | dòng 32–170 | 32–170 | 554 |

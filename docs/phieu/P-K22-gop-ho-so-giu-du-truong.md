@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 100–250 | 100–250 | 443 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 268–360 | 268–360 | 399 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 385–410 | 385–410 | 40 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 401–426 | 401–426 | 40 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1–40 | 1–40 | 400 |
 
 ## Mục tiêu

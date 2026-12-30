@@ -21,9 +21,9 @@
 | 6 | `app/src/app/App.svelte` | dòng 1148–1228 | 1148–1228 | 292 |
 | 7 | `app/src/app/App.svelte` | dòng 1013–1048 | 1013–1048 | 191 |
 | 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 416–496 | 416–496 | 421 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 270–284 | 270–284 | 99 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 277–296 | 277–296 | 138 |
 | 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 241 |
-| 11 | `app/src/lib/workspace/writing-session.ts` | dòng 166–192 | 166–192 | 111 |
+| 11 | `app/src/lib/workspace/writing-session.ts` | dòng 167–193 | 167–193 | 111 |
 | 12 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 76–82 | 76–82 | 154 |
 
 ## Mục tiêu

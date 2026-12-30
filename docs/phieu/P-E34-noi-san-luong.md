@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Hành trình viết.
 - **Bản sửa của** Không có. Gộp P-K15, P-E54 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai cách xem tách sang [P-E34](P-E34-noi-san-luong.md) (chủ dự án chốt 29/12 07:07). TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 8. TL sửa theo mô phỏng [#1170](https://github.com/nguyenvanhoang0/Lilikan/pull/1170) 29/12. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 3. Chủ dự án chốt 29/12 16:04: ngày tắt ghi mà không có số là «Chưa đo», lõi làm ở [P-E34](P-E34-noi-san-luong.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1253 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1253 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) đã gộp #1236); **Mở khóa** —
 
 ## Mục lục đọc
@@ -138,8 +138,11 @@ Tác giả mở Sản lượng tuần này: 5.200 tiếng, 210 phút. Bấm «Tr
 - [x] Phần 3: «Chưa đo», «Đo một phần» giữ nguyên nghĩa ở cả hai cách; cùng một ngày có thể là «Chưa đo» ở Truyện và «Đo một phần» ở cách kia.
 - [x] Phần 3: Đổi Truyện sang Quyển rồi quay lại.
 - [ ] Phần 3: **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh. (Tại máy: xem Bàn giao; chờ CI.)
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1295 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -165,3 +168,5 @@ Mục Tiến độ của Hành trình viết.
 2. Ngày chưa tới vẫn bấm được, mở ra «Ngày này không có phiên viết.» Chỉ gặp khi đồng hồ máy lệch. Giữ không?
 
 - **Tiêu hao** Một phiên tự động, không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1295 đã gộp vào `main` qua PR ghép #1377. (1) giữ các chữ đã thêm; (2) giữ, ngày chưa tới vẫn bấm được.

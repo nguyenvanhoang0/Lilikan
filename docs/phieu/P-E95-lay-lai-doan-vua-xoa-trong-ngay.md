@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 20–344 | 20–344 | 971 |
-| 2 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 14–25 | 14–25 | 194 |
+| 2 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 16–27 | 16–27 | 194 |
 | 3 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 75–95 | 75–95 | 468 |
 
 ## Mục tiêu

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, tự lưu.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-11 (mức đỏ, TL đã đọc mã xác nhận) và MD-14. **Làm sớm:** đang có thể mất chữ. TL sửa 30/12 theo mô phỏng [#1311](https://github.com/nguyenvanhoang0/Lilikan/pull/1311).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1311 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1311 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -87,7 +87,9 @@ Windows cập nhật làm ổ C đầy lúc 21:00, 21:05 lại có chỗ. Tác g
 - [x] Mọi ca của Bảng ca; ca 1, 2, 2b, 7, 8, 9 đỏ trước khi sửa; dùng đồng hồ giả, không chờ thật.
 - [x] Bộ thử phiên viết, chuyển quyền, đóng cửa sổ sẵn có đạt; ca nào đòi «dừng sau 3 lần» với lỗi `retry = true` thì đổi theo Bất biến 1, kể tên ở Bàn giao.
 - [ ] **Người kiểm:** làm đầy một ổ ảo trên Windows rồi giải phóng, xem chữ tự lưu lại.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1324 đã duyệt Đạt.
 
 ## Không làm
 
@@ -110,3 +112,5 @@ PR #1324. Đã đọc 14/14. Đọc thêm: `FindBar.svelte` (vị trí dính, đ
 
 1. Hộp đóng đổi câu khi app vừa lưu xong lúc hộp còn mở: «Phần vừa sửa đã lưu xong. Đóng bây giờ không mất chữ nào.», nút «Đóng cửa sổ». P-F28 theo.
 2. «Thử lại» gửi ngay một lượt rồi theo tiếp dãy nhịp, không về 5 giây.
+
+**Đóng phiếu (TL, 30/12):** PR #1324 đã gộp vào `main` qua PR ghép #1377. giữ cả hai câu của hộp đóng và cách «Thử lại».

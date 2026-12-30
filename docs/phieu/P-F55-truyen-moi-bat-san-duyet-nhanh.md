@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 213–224 | 213–224 | 121 |
+| 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 246–257 | 246–257 | 121 |
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tests/new_story.rs` | dòng 1–60 | 1–60 | 164 |
 | 3 | `app/src/lib/bridge/sample-tools.ts` | dòng 1–60 | 1–60 | 304 |
 | 4 | `docs/phieu/P-E61-duyet-nhanh-that.md` | dòng 24–60 | 24–60 | 507 |

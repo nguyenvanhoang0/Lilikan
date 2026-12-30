@@ -14,14 +14,14 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 243 |
-| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 618–636 | 618–636 | 48 |
+| 2 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 640–658 | 640–658 | 48 |
 | 3 | `app/src/lib/features/journey/JourneyView.svelte` | dòng 1–8 | 1–8 | 29 |
 | 4 | `app/src/lib/features/translation-terms/TranslationTerms.svelte` | dòng 1–40 | 1–40 | 140 |
 | 5 | `app/src/lib/workspace/studio-context.ts` | dòng 24–52 | 24–52 | 180 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 313–324 | 313–324 | 270 |
 | 7 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–129 | 129–129 | 132 |
 | 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–60 | 1–60 | 385 |
-| 9 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 140–170 | 140–170 | 125 |
+| 9 | `app/src/lib/features/journey/JourneyPage.svelte` | dòng 184–214 | 184–214 | 125 |
 | 10 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 90–112 | 90–112 | 69 |
 
 ## Mục tiêu

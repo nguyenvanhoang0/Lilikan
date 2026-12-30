@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md), [P-E44](P-E44-noi-wiki-x-timeline.md): ô chọn mốc theo cảnh.
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1172](https://github.com/nguyenvanhoang0/Lilikan/pull/1172). [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 7 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1293](https://github.com/nguyenvanhoang0/Lilikan/pull/1293). Vòng 2 [#1304](https://github.com/nguyenvanhoang0/Lilikan/pull/1304): TL chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 2, 3.
 
-- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1304 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1304 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226); **Mở khóa** [P-E42](P-E42-noi-man-menh-de.md), [P-E38](P-E38-noi-man-quan-he.md), [P-F26](P-F26-timeline-canh-nam-dung-chuong.md)
 
 ## Mục lục đọc
@@ -61,6 +61,7 @@ Cửa sổ thật gọi một lệnh và nhận mọi Chương, mọi cảnh c�
 - [x] 3.000 Chương, 10.000 cảnh: phép xếp chung đọc bản văn mỗi Chương **có từ hai cảnh** một lần, ngoài ra số câu cố định (mô phỏng đo phép xếp: 339 ms ở 3.000 Chương, 9.000 cảnh); được đổi số lượt đọc ở `split_includes_unchanged_source_group`; ghi thời gian ở bản phát hành và cỡ JSON. Chậm thì nêu ở Bàn giao để mở phiếu đọc theo lô ở N3.
 - [x] Kho chỉ đọc; Timeline tắt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1334 đã duyệt Đạt.
 
 ## Không làm
 
@@ -82,3 +83,5 @@ Giao diện.
 
 1. 613 ms có cần phiếu đọc bản văn theo lô ở N3 không? Màn chỉ gọi lúc mở, nhưng ở Truyện dài sẽ thấy chờ.
 2. Cầu mẫu của `tl_chapter_scenes_get` trả cảnh theo thứ tự tạo, không theo đoạn như lõi. Tôi để nguyên vì màn đang dùng; giao [P-F26](P-F26-timeline-canh-nam-dung-chuong.md) sửa cùng lúc nhé?
+
+**Đóng phiếu (TL, 30/12):** PR #1334 đã gộp vào `main` qua PR ghép #1377. (1) chưa cần phiếu đọc theo lô: màn chỉ gọi lúc mở và có trạng thái đang tải; [P-F26](P-F26-timeline-canh-nam-dung-chuong.md) đo lại ở Truyện dài, quá 1 giây thì viết phiếu; (2) đúng, P-F26 sửa cầu mẫu cho cùng thứ tự với lõi.

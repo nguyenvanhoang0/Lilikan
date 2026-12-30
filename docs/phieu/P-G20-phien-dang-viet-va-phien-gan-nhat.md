@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m08_journey/sessions.rs` | dòng 60–176 | 60–176 | 453 |
-| 2 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 395–470 | 395–470 | 347 |
+| 2 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 397–472 | 397–472 | 347 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 490–660 | 490–660 | 651 |
 | 4 | `src-tauri/src/journal.rs` | dòng 40–120 | 40–120 | 392 |
 

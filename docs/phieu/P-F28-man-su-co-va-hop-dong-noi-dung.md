@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1842–1874 | 1842–1874 | 86 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1935–1983 | 1935–1983 | 119 |
 | 2 | `app/src/app/App.svelte` | dòng 1017–1062 | 1017–1062 | 245 |
 | 3 | `app/src/app/App.svelte` | dòng 1643–1707 | 1643–1707 | 171 |
 | 4 | `src-tauri/src/window_recovery/windows/incident.rs` | dòng 270–292 | 270–292 | 55 |
@@ -23,7 +23,7 @@
 | 8 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 60–155 | 60–155 | 1.410 |
 | 9 | `app/src/app/App.svelte` | dòng 1585–1601 | 1585–1601 | 21 |
 | 10 | `app/src/lib/ui/overlay/modal.ts` | dòng 9–18 | 9–18 | 32 |
-| 11 | `app/src/app/StudioPage.svelte` | dòng 1513–1524 | 1513–1524 | 63 |
+| 11 | `app/src/app/StudioPage.svelte` | dòng 1581–1592 | 1581–1592 | 63 |
 | 12 | `app/src/app/App.svelte` | dòng 1094–1112 | 1094–1112 | 61 |
 | 13 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–202 | 161–202 | 138 |
 | 14 | `src-tauri/src/window_recovery/windows.rs` | dòng 32–51 | 32–51 | 56 |
