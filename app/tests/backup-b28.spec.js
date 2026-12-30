@@ -104,6 +104,19 @@ async function startTauri(page, options = {}) {
         setPicker(path) {
           cfg.pickerResult = path;
         },
+        setFolderExists(exists) {
+          cfg.folderExists = exists;
+        },
+        // Giữ lượt đọc danh sách kế tiếp để đổi trạng thái thư mục giữa lúc trang đang đọc.
+        holdListing() {
+          state.listingHeld = new Promise((resolve) => {
+            state.releaseListing = resolve;
+          });
+        },
+        releaseListing() {
+          state.releaseListing();
+          state.listingHeld = undefined;
+        },
       };
 
       window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
@@ -200,6 +213,7 @@ async function startTauri(page, options = {}) {
                         : "missing",
                 failure: null,
               };
+              await state.listingHeld;
               if (
                 (args.req.destination ?? "")
                   .split(/[\\/]/)
@@ -569,6 +583,49 @@ test("pauses backups in Tauri when vault opened with missing folder", async ({
   await expect(
     button(row(page, "Toàn Thư viện"), "Sao lưu ngay"),
   ).toBeDisabled();
+});
+
+test("P-E90 ca 9: losing the vault folder while Settings is open pauses «Sao lưu ngay» until it returns", async ({
+  page,
+}) => {
+  await startTauri(page);
+  const backUpNow = button(row(page, "Toàn Thư viện"), "Sao lưu ngay");
+  const missing = page.locator("[data-vault-missing]");
+  const comeBack = (exists) =>
+    page.evaluate((value) => {
+      window.__backupMock.setFolderExists(value);
+      window.dispatchEvent(new Event("focus"));
+    }, exists);
+  await expect(backUpNow).toBeEnabled();
+
+  await comeBack(false);
+  await expect(missing).toBeVisible();
+  await expect(page.getByText(/sao lưu tạm dừng tới khi/i)).toBeVisible();
+  await expect(backUpNow).toBeDisabled();
+
+  await comeBack(true);
+  await expect(missing).toHaveCount(0);
+  await expect(page.getByText(/sao lưu tạm dừng tới khi/i)).toHaveCount(0);
+  await expect(backUpNow).toBeEnabled();
+
+  // Mất đúng lúc trang đang đọc danh sách theo trạng thái cũ: kết quả cũ không được mở lại nút.
+  await page.evaluate(() => window.__backupMock.holdListing());
+  const listed = (await ipcCalls(page, "vault_backup_list")).length;
+  await page.evaluate(() => {
+    window.location.hash = "#/";
+  });
+  await page.evaluate(() => {
+    window.location.hash = "#/settings/data";
+  });
+  await expect
+    .poll(async () => (await ipcCalls(page, "vault_backup_list")).length)
+    .toBeGreaterThan(listed);
+  await comeBack(false);
+  await expect(missing).toBeVisible();
+  await page.evaluate(() => window.__backupMock.releaseListing());
+  await expect(page.getByText(/sao lưu tạm dừng tới khi/i)).toBeVisible();
+  await expect(backUpNow).toBeDisabled();
+  expect(await ipcCalls(page, "vault_backup_now")).toHaveLength(0);
 });
 
 for (const kind of ["relink", "rebuild"]) {

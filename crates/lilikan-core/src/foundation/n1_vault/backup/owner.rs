@@ -5,10 +5,7 @@ use std::path::Path;
 
 use uuid::Uuid;
 
-use super::{
-    discovery::damaged,
-    publications::{Peeked, Source, generation_folders, peek_generation, uuid_directories, verify},
-};
+use super::publications::{Source, check_generation, generation_folders, uuid_directories};
 use crate::common::error::AppError;
 use crate::foundation::n1_vault::package::{CodecRegistry, PackageScope, StagingIo};
 
@@ -92,25 +89,9 @@ fn has_generation(
             let mut generations = generation_folders(&root, io)?.complete;
             generations.sort_unstable_by_key(|(generation, _)| std::cmp::Reverse(*generation));
             for (generation, path) in generations {
-                let accepted = match check {
-                    Check::Manifest => {
-                        peek_generation(&path, generation, vault_id, source.scope, io).map(
-                            |peeked| match peeked {
-                                Peeked::Readable(_) => Ok(()),
-                                Peeked::Unreadable(error) => Err(error),
-                            },
-                        )?
-                    }
-                    Check::Package(codecs) => verify(path, generation, source, codecs, io)
-                        .and_then(|verified| {
-                            verified
-                                .map(|_| ())
-                                .ok_or_else(|| damaged("Backup generation is damaged"))
-                        }),
-                };
-                match accepted {
-                    Ok(()) => return Ok(true),
-                    Err(error) => {
+                match check_generation(path, generation, source, check, io)? {
+                    None => return Ok(true),
+                    Some(error) => {
                         failure.get_or_insert(error);
                     }
                 }

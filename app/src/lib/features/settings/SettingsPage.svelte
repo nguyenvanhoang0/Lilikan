@@ -212,9 +212,12 @@
     destinationRead = true;
   }
 
-  async function refresh(savedDestination?: string) {
-    if (!backup || !sample || (loading && savedDestination === undefined))
-      return;
+  // `restart`: lượt đang đọc đã cũ nên đọc lại từ đầu, không chờ nó.
+  async function refresh(
+    savedDestination?: string,
+    restart = savedDestination !== undefined,
+  ) {
+    if (!backup || !sample || (loading && !restart)) return;
     const id = ++refreshId;
     loading = true;
     try {
@@ -280,6 +283,16 @@
       heading?.focus();
       untrack(() => void refresh());
     }
+  });
+
+  // Thư mục kho vừa mất hoặc vừa trở lại lúc trang đang mở: sao lưu tạm dừng hay chạy tiếp theo đó.
+  let readWithFolder: boolean | undefined;
+  $effect(() => {
+    const available = folderAvailable;
+    if (!active) return;
+    if (readWithFolder !== undefined && readWithFolder !== available)
+      untrack(() => void refresh(undefined, true));
+    readWithFolder = available;
   });
 
   // Bỏ nơi lưu riêng: nơi lưu lại theo thư mục kho.

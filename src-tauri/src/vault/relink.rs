@@ -14,7 +14,7 @@ use lilikan_core::{
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use super::{Registry, VAULTS_DIRECTORY, open_workspace, registry_key, utf8};
+use super::{Registry, VAULTS_DIRECTORY, open_workspace, registry_key, restore::same_folder, utf8};
 
 #[derive(Deserialize, Serialize)]
 pub(super) struct PendingRelink {
@@ -66,9 +66,9 @@ pub(crate) fn relink(
     }
 }
 
-/// Dựng bộ tệp vào `request.destination`. Thư mục kho đang mất thì nối luôn sang đó và trả đường dẫn mới;
-/// thư mục cũ còn thì chỉ dựng. Lượt trước ngắt giữa dựng và nối: đích đã có gói Toàn Thư viện đạt của kho
-/// này nên không dựng lại (P-E90, ca 7).
+/// Dựng bộ tệp vào `request.destination`. Thư mục kho đang mất, hoặc đích chính là thư mục kho, thì nối luôn
+/// sang đó và trả đường dẫn; thư mục cũ còn ở nơi khác thì chỉ dựng. Lượt trước ngắt giữa dựng và nối: đích
+/// đã có gói Toàn Thư viện đạt của kho này nên không dựng lại (P-E90, ca 7).
 pub(crate) fn rebuild(
     data: &Path,
     vault: &Vault,
@@ -80,8 +80,14 @@ pub(crate) fn rebuild(
     // Trước khi ghi tệp nào: thư mục của kho khác có thể còn trống nên lõi không nhận ra.
     Registry::lock(data)?.check_unassigned(vault_id, &registry_key(&utf8(destination)?)?)?;
     let (codecs, _) = crate::backup::package_codecs()?;
-    let missing = !vault_status(vault, VaultStatusReq::default())?.folder_exists;
-    let built = missing
+    let status = vault_status(vault, VaultStatusReq::default())?;
+    // Tác giả tạo lại thư mục trống ở đường dẫn cũ: trạng thái kho đã coi là còn, nhưng dựng vào đó vẫn là
+    // nối lại (ca 5). Giữ cách viết đã ghi trong kho để lõi nhận ra đúng đường dẫn đó.
+    let own = status
+        .vault_folder
+        .filter(|folder| same_folder(folder, destination));
+    let connects = own.is_some() || !status.folder_exists;
+    let built = connects
         && destination.is_dir()
         && Backup::new(vault, &SystemClock::default())
             .published_library_manifest(destination, &codecs)?
@@ -89,8 +95,9 @@ pub(crate) fn rebuild(
     if !built {
         vault_rebuild_folder(vault, request, &codecs)?;
     }
-    if missing {
-        relink(data, vault, vault_id, op_id, destination).map(Some)
+    if connects {
+        let folder = own.as_deref().map_or(destination, Path::new);
+        relink(data, vault, vault_id, op_id, folder).map(Some)
     } else {
         Ok(None)
     }

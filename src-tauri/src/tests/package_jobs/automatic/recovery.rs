@@ -95,6 +95,16 @@ impl Desk {
         finish(&self.app, job)
     }
 
+    /// «Sao lưu ngay». Trang Cài đặt gửi kèm nơi lưu đang hiện; không gửi thì lệnh tự tìm.
+    fn back_up_by_hand(&self, scope: &Value, destination: Option<&Path>) -> Value {
+        let job = Uuid::new_v4();
+        self.app.call(
+            "vault_backup_now",
+            json!({"op_id": job, "scope": scope, "destination": destination}),
+        );
+        finish(&self.app, job)
+    }
+
     /// Như giao diện sau khi nối xong: báo như lúc vừa mở rồi đọc nơi lưu.
     fn assert_backs_up_into(&self, folder: &Path, chapter: &Chapter, before: i64) {
         self.report("opened");
@@ -198,6 +208,44 @@ fn a_rebuilt_folder_becomes_the_vault_folder() {
 }
 
 #[test]
+fn a_folder_rebuilt_at_its_old_path_is_connected() {
+    // Ca 5 ở đúng đường dẫn cũ: tác giả tạo lại thư mục trống trong hộp chọn nên trạng thái kho coi là «còn».
+    for reopened in [true, false] {
+        let (vault, mut desk, chapter) = Vault::new();
+        if reopened {
+            drop(desk);
+            fs::remove_dir_all(&vault.folder).unwrap();
+            desk = vault.launch();
+        } else {
+            fs::remove_dir_all(&vault.folder).unwrap();
+        }
+        assert!(!desk.folder_exists());
+        fs::create_dir(&vault.folder).unwrap();
+        // Kề bên, ca 6: có tệp lạ thì vẫn từ chối.
+        let note = vault.folder.join("ghi chú.txt");
+        fs::write(&note, "của tác giả").unwrap();
+        let refused = desk.rebuild(&vault.folder);
+        assert_eq!(
+            refused["error"]["fields"][0]["reason_key"], "folder_not_empty",
+            "{refused}"
+        );
+        fs::remove_file(note).unwrap();
+        // Lượt hai là bấm lại sau khi lượt đầu đã dựng xong (ca 7).
+        for _ in 0..2 {
+            let done = desk.rebuild(&vault.folder);
+            assert_eq!(done["phase"], "done", "{done}");
+            assert_eq!(done["receipt"]["vault_folder"], json!(vault.folder));
+        }
+        assert_eq!(vault.registered_folder(), json!(vault.folder));
+        assert!(desk.folder_exists());
+        let listed = desk.library();
+        assert_eq!(listed["generations"].as_array().unwrap().len(), 1);
+        let before = desk.generations();
+        desk.assert_backs_up_into(&vault.folder, &chapter, before);
+    }
+}
+
+#[test]
 fn a_separate_destination_keeps_running_without_the_vault_folder() {
     // Ca 8b.
     let (root, destination) = root_with_backup();
@@ -215,6 +263,12 @@ fn a_separate_destination_keeps_running_without_the_vault_folder() {
     let listed = desk.list_story(&chapter.story);
     assert_eq!(listed["state"], "up_to_date", "{listed}");
     assert_eq!(listed["unavailable"], Value::Null);
+    // Sao lưu tay vào nơi riêng cũng vẫn chạy.
+    let library = json!({"kind": "library"});
+    for sent in [Some(destination.as_path()), None] {
+        let done = desk.back_up_by_hand(&library, sent);
+        assert_eq!(done["phase"], "done", "{done}");
+    }
 
     // Kề bên: nơi lưu riêng cũng mất thì là lỗi thật của nơi đó, không bị che.
     fs::remove_dir_all(&destination).unwrap();
@@ -226,31 +280,62 @@ fn a_separate_destination_keeps_running_without_the_vault_folder() {
 
 #[test]
 fn another_vault_at_the_same_path_is_not_written() {
-    // Ca 9, bất biến 3.
-    let (vault, desk, chapter) = Vault::new();
-    let (away, other) = (vault.path("away"), vault.path("other"));
-    desk.switch(&other);
-    let foreign = desk.chapter();
-    desk.write(&foreign, "Kho khác");
-    desk.switch(&vault.folder);
-    fs::rename(&vault.folder, &away).unwrap();
-    fs::rename(&other, &vault.folder).unwrap();
-    let listing = |folder: &Path| {
-        let mut names: Vec<_> = fs::read_dir(folder.join("backup"))
-            .unwrap()
-            .map(|entry| entry.unwrap().file_name())
-            .collect();
-        names.sort();
-        names
-    };
-    let before = listing(&vault.folder);
+    // Ca 9, bất biến 3: lượt tự động lẫn «Sao lưu ngay», kể cả khi tác giả tự chọn đúng thư mục kho làm nơi lưu.
+    for chosen in [false, true] {
+        let (vault, desk, chapter) = Vault::new();
+        let (away, other) = (vault.path("away"), vault.path("other"));
+        desk.switch(&other);
+        let foreign = desk.chapter();
+        desk.write(&foreign, "Kho khác");
+        desk.switch(&vault.folder);
+        if chosen {
+            desk.choose(&vault.folder);
+        }
+        let scopes = [
+            json!({"kind": "library"}),
+            json!({"kind": "story", "id": chapter.story}),
+        ];
+        let refuse_manual = || {
+            for scope in &scopes {
+                for sent in [Some(vault.folder.as_path()), None] {
+                    let status = desk.back_up_by_hand(scope, sent);
+                    assert_eq!(status["error"]["code"], "conflict.state", "{status}");
+                }
+            }
+        };
+        fs::rename(&vault.folder, &away).unwrap();
+        fs::rename(&other, &vault.folder).unwrap();
+        let listing = || {
+            let mut names: Vec<_> = fs::read_dir(vault.folder.join("backup"))
+                .unwrap()
+                .map(|entry| entry.unwrap().file_name())
+                .collect();
+            names.sort();
+            names
+        };
+        let before = listing();
+        desk.write(&chapter, "Không ghi vào kho khác");
+        assert_eq!(listing(), before);
+        refuse_manual();
+        assert_eq!(listing(), before);
+        assert!(!desk.folder_exists());
+        let listed = desk.library();
+        assert_eq!(listed["unavailable"], "missing");
+        assert_eq!(listed["failure"], Value::Null, "{listed}");
+        // Trang Cài đặt gửi kèm nơi đã chọn khi đọc danh sách.
+        let sent = json!({"scope": scopes[0], "destination": vault.folder});
+        assert_eq!(desk.app.call("vault_backup_list", sent), listed);
 
-    desk.write(&chapter, "Không ghi vào kho khác");
-    assert!(!desk.folder_exists());
-    assert_eq!(desk.library()["unavailable"], "missing");
-    assert_eq!(listing(&vault.folder), before);
+        // Kề bên: đường dẫn cũ không còn gì thì cũng không tự tạo lại thư mục ở đó.
+        fs::rename(&vault.folder, &other).unwrap();
+        refuse_manual();
+        assert!(!vault.folder.exists());
 
-    let count = desk.generations();
-    assert_eq!(desk.relink(&away)["phase"], "done");
-    desk.assert_backs_up_into(&away, &chapter, count);
+        let count = desk.generations();
+        assert_eq!(desk.relink(&away)["phase"], "done");
+        if chosen {
+            desk.choose(Path::new(""));
+        }
+        desk.assert_backs_up_into(&away, &chapter, count);
+    }
 }

@@ -23,6 +23,7 @@ use crate::foundation::n1_vault::{
 use super::{
     BackupCoverage, BackupPolicy, BackupState, BackupStatus,
     discovery::{FoundGeneration, damaged},
+    owner::Check,
     support,
 };
 
@@ -270,6 +271,29 @@ pub(super) fn latest_full_library(
         .rfind(|item| item.manifest.history_level == "full"))
 }
 
+/// Xét một thế hệ ở độ sâu `check`. Trả lỗi của chính gói đó, trống khi gói đạt (P-E90).
+pub(super) fn check_generation(
+    path: PathBuf,
+    generation: Generation,
+    source: Source,
+    check: Check<'_>,
+    io: StagingIo<'_>,
+) -> Result<Option<AppError>, AppError> {
+    Ok(match check {
+        Check::Manifest => {
+            match peek_generation(&path, generation, source.vault_id, source.scope, io)? {
+                Peeked::Readable(_) => None,
+                Peeked::Unreadable(error) => Some(error),
+            }
+        }
+        Check::Package(codecs) => match verify(path, generation, source, codecs, io) {
+            Ok(Some(_)) => None,
+            Ok(None) => Some(damaged("Backup generation is damaged")),
+            Err(error) => Some(error),
+        },
+    })
+}
+
 /// Liệt kê thế hệ theo tên thư mục, không mở tệp nào.
 pub(super) fn generation_folders(
     root: &Path,
@@ -512,7 +536,7 @@ fn scan(
     Ok(inventory)
 }
 
-pub(super) fn verify(
+fn verify(
     path: PathBuf,
     generation: Generation,
     source: Source,

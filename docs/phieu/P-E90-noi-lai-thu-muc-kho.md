@@ -94,16 +94,16 @@ Chuyển kho khi thư mục cũ còn.
 
 ## Bàn giao
 
-- **Trạng thái:** đủ Bảng ca, PR [#1522](https://github.com/nguyenvanhoang0/Lilikan/pull/1522). Đã đọc 14/14.
-- **Lõi:** `backup/owner.rs` nhận ra kho theo gói Toàn Thư viện, Truyện và bản thảo độc lập; lúc nối kiểm đủ một thế hệ, lúc mở kho chỉ đọc kê khai và chỉ khi thấy gói của kho khác. Nối xong đổi luôn đích của lượt mở. «Thư mục cũ còn» nay xét như trạng thái kho, nên ổ chưa sẵn sàng hay thư mục của kho khác không chặn việc nối.
-- **Adapter:** dựng lại xong thì nối khi thư mục cũ đã mất; đích đã có gói đạt thì bỏ bước dựng. Biên nhận có `vault_folder` chỉ khi đã nối. Nối xong thì lượt báo `opened` tạo bù lại mọi phạm vi. Nơi lưu riêng không còn dừng theo thư mục kho.
-- **Giao diện:** màn 4c, hộp ba lối ở Soạn thảo và hàng ở Cài đặt dùng chung `VaultFolderRecovery`. Các màn nhận ra kho bằng thư mục lúc mở (`vaultKey`), nên nối lại không làm mất hồ sơ hay ý đang viết dở.
-- **Bộ thử:** lõi `rebuild/tests/relink.rs`, IPC `package_jobs/automatic/recovery.rs`, giao diện `vault-recovery.spec.js`, `backup-b28.spec.js`. Ca 2–7, 8b, 9 đã chạy đỏ trên mã cũ.
-- **Đổi bộ thử cũ:** ca «mất thư mục kho thì tạm dừng» của P-B61, P-E94 chuyển sang nơi lưu theo thư mục kho (ca 8b); `vault-gate.spec.js` đổi nút chính của 4c thành «Chỉ chỗ mới…».
-- **Đọc ngoài mục lục:** `backup/discovery.rs`, `backup/support.rs`, `automatic.rs` (cả tệp), `App.svelte` (mở kho), để nối đúng chỗ.
-- **Chỗ lệch bản sao:** hộp ba lối và hàng ở Cài đặt không có mẫu; ba nút của hộp xuống hai dòng vì dùng nhãn sẵn có. Nợ hình: [P-E90](../phat-trien/no-hinh/P-E90.md).
+- **Trạng thái:** đủ Bảng ca, đã sửa hai lỗi Chặn của vòng 1, PR [#1522](https://github.com/nguyenvanhoang0/Lilikan/pull/1522). Đã đọc 14/14.
+- **Lõi:** `backup/owner.rs` nhận ra kho theo gói Toàn Thư viện, Truyện và bản thảo độc lập; lúc nối kiểm đủ một thế hệ, lúc mở kho chỉ đọc kê khai và chỉ khi thấy gói của kho khác. Nối xong đổi luôn đích của lượt mở. «Thư mục cũ còn» xét như trạng thái kho.
+- **Adapter:** dựng lại xong thì nối khi thư mục cũ đã mất, hoặc khi đích chính là đường dẫn cũ; đích đã có gói đạt thì bỏ bước dựng. Biên nhận có `vault_folder` chỉ khi đã nối. Nối xong, lượt báo `opened` tạo bù mọi phạm vi. Nơi lưu riêng không dừng theo thư mục kho; nơi lưu là thư mục kho đang mất thì lượt tự động dừng, lượt tay trả `conflict.state`, kể cả khi tác giả tự chọn đúng thư mục đó.
+- **Giao diện:** màn 4c, hộp ba lối ở Soạn thảo và hàng ở Cài đặt dùng chung `VaultFolderRecovery`. Các màn nhận ra kho bằng thư mục lúc mở (`vaultKey`), nên nối lại không mất việc đang dở. Cài đặt đọc lại nơi lưu khi thư mục kho mất hoặc trở lại.
+- **Bộ thử:** lõi `rebuild/tests/relink.rs`, IPC `package_jobs/automatic/recovery.rs`, giao diện `vault-recovery.spec.js`, `backup-b28.spec.js`. Ca 2–7, 8b, 9 và ba ca của vòng 1 đã chạy đỏ trên mã cũ.
+- **Đổi bộ thử cũ:** ca «mất thư mục kho thì tạm dừng» của P-B61, P-E94 chuyển sang nơi lưu theo thư mục kho; `vault-gate.spec.js` đổi nút chính của 4c.
+- **Ngoài phạm vi:** `vault/restore.rs` chỉ mở `same_folder` để dùng chung.
+- **Chỗ lệch bản sao:** hộp ba lối và hàng ở Cài đặt không có mẫu. Nợ hình: [P-E90](../phat-trien/no-hinh/P-E90.md).
 - **Câu hỏi cho TL:**
-  1. Kho tạo cạnh bản sao lưu của kho khác và chỉ từng sao lưu ở nơi riêng: lần mở sau bị coi là mất thư mục, vì DDL không ghi nơi đã sao lưu. Vẫn viết, vẫn sao lưu được, và «Dựng lại…» là lối ra. Chấp nhận không?
-  2. Thư mục đã gán cho kho khác trong sổ nhưng còn trống: trả `vault.id_mismatch` thay cho `conflict.state`, để câu báo đúng lý do. Đúng ý không?
+  1. Kho tạo cạnh bản sao lưu của kho khác và chỉ từng sao lưu ở nơi riêng: lần mở sau bị coi là mất thư mục. Vẫn viết, vẫn sao lưu được. Chấp nhận không? (Người duyệt đề xuất chấp nhận.)
+  2. Tác giả tự chọn đúng thư mục kho làm nơi lưu, rồi nối kho sang chỗ mới: nơi lưu vẫn là đường dẫn cũ. Có nên đổi theo không?
 - **Chưa làm:** ô Người kiểm (USB, đầu đọc thẻ rỗng trên Windows).
-- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.

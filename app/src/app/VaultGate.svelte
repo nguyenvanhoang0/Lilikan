@@ -58,7 +58,7 @@
   const canRecover = $derived(
     screen === "missing" && workspaceOpened && recovery !== undefined,
   );
-  // Đã mở được bản làm việc thì «Để sau, vẫn viết» là nút chính; sang kho khác chỉ là liên kết phụ (P-E76).
+  // Đã mở được bản làm việc thì «Chỉ chỗ mới…» là nút chính (P-E90); sang kho khác chỉ là liên kết phụ (P-E76).
   const canSwitch = $derived(screen === "missing" && workspaceOpened);
   const busy = $derived(openingVault || desktopBusy || recoveryBusy);
 
