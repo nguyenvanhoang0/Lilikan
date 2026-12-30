@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G16`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G16`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n5_search/doc.rs` | dòng 90–150 | 90–150 | 209 |
-| 2 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 150–200 | 150–200 | 188 |
+| 2 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 158–214 | 158–214 | 252 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 242–272 | 242–272 | 107 |
 | 4 | `docs/phat-trien/sqlite/bo_dau.py` | dòng 1–41 | 1–41 | 248 |
 | 5 | `docs/phieu/P-A49-doi-ten-va-dat-bia-truyen-quyen-chuong.md` | dòng 30–60 | 30–60 | 442 |

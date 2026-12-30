@@ -307,7 +307,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E33](P-E33-luu-tru-tu-trang-truyen.md) | Lưu trữ Chương, bản thảo và cả Quyển từ trang Truyện | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-A74, P-B80, P-A83, P-E20, P-E11 |
 | [P-E34](P-E34-noi-san-luong.md) | Sản lượng của Hành trình viết trên kho thật: ngày «Chưa đo», hai cách xem | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-C32 |
 | [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md) | Chuẩn bị chương: gói bản gốc kèm ngữ cảnh cho người dịch, biên tập | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-F58, P-M30, P-M74, P-E12, P-B50 |
-| [P-E36](P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình và nơi chốn | B | Đợt 4 (8A) | M | Thường | — | P-G06, P-G05, P-M42, P-M52, P-M71, P-M54, P-M84 |
+| [P-E36](P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình và nơi chốn | B | Đợt 4 (8A) | M | Thường | — | P-G06, P-M42, P-M52, P-M71, P-M54, P-M84, P-G05 |
 | [P-E37](P-E37-man-quan-he-cua-ho-so.md) | Tab Quan hệ của hồ sơ: danh sách, mạng quan hệ, thêm và gỡ | B | Đợt 4 (8A) | M | Thường | UI/UX | P-B62, P-D08 |
 | [P-E38](P-E38-noi-man-quan-he.md) | Quan hệ, cây gia đình và cấp bậc chạy trên kho thật | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-G06, P-E36, P-E62, P-E64, P-B47, P-E37, P-E65 |
 | [P-E39](P-E39-lenh-tauri-lich.md) | Lệnh Tauri của Lịch và giờ của cảnh | B | Đợt 4 (8B) | M | Thường | — | P-M46, P-M97, P-M99, P-A84 |
@@ -426,7 +426,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) | Tên nhân vật đã xác nhận: chữ trở về thì liên kết trở về | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-M93 |
 | [P-G04](P-G04-goi-y-ten-chua-co-ho-so.md) | Duyệt Wiki gợi ý tên hay gặp mà chưa có hồ sơ | A | Đợt 5 (10) | S | Thường | Hợp đồng | P-K05 |
 | [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md) | Quan hệ: ghi được cha mẹ nuôi, gia đình và xưng hô theo mốc, thêm «bạn» và «anh chị em» (lõi) | D | Đợt 4 (8A) | M | Thường | Hợp đồng | — |
-| [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) | Quan hệ đã kết thúc trước khi truyện bắt đầu (lõi) | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N1, N8), Schema, Hợp đồng | P-G05, P-M84 |
+| [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) | Quan hệ đã kết thúc trước khi truyện bắt đầu (lõi) | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N1, N8), Schema, Hợp đồng | P-M84, P-G05 |
 | [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) | Giờ của cảnh: chỉ biết ngày thì không coi là 0:00 (lõi) | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N5) | P-E39 |
 | [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) | Tìm kiếm đếm đủ số đoạn từng Chương và tải được phần còn lại | C | Đợt 5 (10-8) | M | Cơ chế | Cơ chế (N7), Hợp đồng | P-C35, P-F32 |
 | [P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md) | Một cảnh ghi được nhiều sự việc của một mệnh đề, và giữ câu đã nói (lõi) | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N1) | P-K16 |

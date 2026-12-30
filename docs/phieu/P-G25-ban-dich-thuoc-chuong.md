@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 10–45 | 10–45 | 240 |
-| 2 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 1–124 | 1–124 | 513 |
+| 2 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 1–137 | 1–137 | 535 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/draft_placement.rs` | dòng 1–60 | 1–60 | 223 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 1–60 | 1–60 | 198 |
 | 5 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 156–224 | 156–224 | 177 |

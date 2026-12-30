@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Ý tưởng.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md), MD-26, MD-27. Lõi đã đủ `share_idea`, `unshare_idea`, `copy_idea`, chưa có lệnh nào. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2. TL sửa và tách 30/12 theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318): «Viết từ ý này» sang P-F38. TL chốt 30/12 theo mô phỏng vòng 2 [#1338](https://github.com/nguyenvanhoang0/Lilikan/pull/1338).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1338 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1338 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp); **Mở khóa** [P-F38](P-F38-viet-tu-y-nay.md)
 
 ## Mục lục đọc
@@ -74,7 +74,9 @@ Tác giả ghi 40 ý ở Thư viện rồi mới tạo «Mùa gió chướng». 
 
 - [x] Mọi ca của Bảng ca; ca 1, 3, 5 qua lệnh thật.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1364 đã duyệt Đạt.
 
 ## Không làm
 
@@ -96,3 +98,5 @@ Tác giả ghi 40 ý ở Thư viện rồi mới tạo «Mùa gió chướng». 
 
 - A26 chỉ có «Sao chép để dùng riêng…» và «Gắn nơi dùng…» ở chân cột; thêm «Dùng trong Truyện…» ở giữa, nên ba nút xuống hai hàng.
 - Mục «Dùng chung trong Truyện», dòng «Sao chép từ…» và hộp chọn Truyện không có trong bản sao, dựng theo hộp gắn có sẵn.
+
+**Đóng phiếu (TL, 30/12):** PR #1364 đã gộp vào `main` qua PR ghép #1415. (1) giữ: Hoàn tác lượt gắn chỉ gỡ nơi dùng; (2) đủ; (3) đúng, sao chép giữa hai Truyện để sau.

@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/bridge/tauri-search.ts` | dòng 60–174 | 60–174 | 388 |
+| 1 | `app/src/lib/bridge/tauri-search.ts` | dòng 60–176 | 60–176 | 394 |
 | 2 | `app/src/app/App.svelte` | dòng 922–949 | 922–949 | 109 |
 | 3 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 265–325 | 265–325 | 129 |
 | 4 | `app/src/lib/features/search/results.ts` | dòng 101–270 | 101–270 | 661 |

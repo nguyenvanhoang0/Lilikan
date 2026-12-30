@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** [P-E41](P-E41-lenh-tauri-menh-de.md), [P-E42](P-E42-noi-man-menh-de.md).
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:11: giữ ô «Ghi chú» ở hộp Thêm mệnh đề, câu 9 của mô phỏng [#1203](https://github.com/nguyenvanhoang0/Lilikan/pull/1203). Kho chưa có cột nào giữ. TL sửa 30/12 theo mô phỏng [#1290](https://github.com/nguyenvanhoang0/Lilikan/pull/1290). Vòng 2 [#1300](https://github.com/nguyenvanhoang0/Lilikan/pull/1300): TL chốt nốt; TL dời số dòng khi P-K03 gộp.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1300 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1300 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-K03](P-K03-menh-de-bat-dau-o-nen.md) đã gộp #1274); **Mở khóa** [P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md)
 
 ## Mục lục đọc
@@ -80,6 +80,7 @@ Tác giả thêm mệnh đề «Ai đốt ghe của ông Sáu?» và ghi chú «
 - [x] Mọi ca của Bảng ca; ca 1, 4, 7 đỏ trước khi sửa trên mã đã thêm cột mà chưa nối.
 - [x] Bộ thử M6 sẵn có đạt; `kiem_tra.py` đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1385 đã duyệt Đạt.
 
 ## Không làm
 
@@ -98,3 +99,5 @@ Giao diện; lệnh Tauri ([P-E41](P-E41-lenh-tauri-menh-de.md)).
 - **Tiêu hao:** một phiên; không đo được phần trăm hạn mức.
 
 **Câu hỏi cho TL:** không có.
+
+**Đóng phiếu (TL, 30/12):** PR #1385 đã gộp vào `main` qua PR ghép #1415. Không còn câu hỏi. [P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md) thêm cột cùng kiểu: kê `app/src/lib/samples/workspace.json` ở Phạm vi sửa.

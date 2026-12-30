@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 108–135 | 108–135 | 108 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 715–775 | 715–775 | 161 |
-| 3 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 124–165 | 124–165 | 150 |
+| 3 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 137–181 | 137–181 | 184 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1224–1232 | 1224–1232 | 216 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 225–250 | 225–250 | 81 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 70–116 | 70–116 | 127 |
