@@ -47,6 +47,7 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 - Khung chỉ đọc dùng lại phần dựng chữ của khung xem phiên bản; phần dùng chung đặt ở `app/src/lib/`, vì `features/` không import nhau.
 - [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) cũng sửa câu «không có kết quả»: bên gộp sau ghép thành một khối.
 - A20 chưa vẽ khung xem: ghi Chỗ lệch.
+- Ô tìm của trang Lưu trữ lọc trên danh sách đã đọc, khớp cả dòng đầu, bỏ dấu như nay. Arc khi Timeline tắt: Khôi phục mờ, kèm nút mở Bộ công cụ đúng dòng Timeline.
 
 ## Miền hỗ trợ
 

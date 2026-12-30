@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 23:10 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Thư viện.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-35; chủ dự án đồng ý 29/12 23:05: bản đầu có gắn và lọc, màu và trang quản lý để sau. Bảng `wiki_tags`, `wiki_tag_links` có từ migration đầu; sao chép hồ sơ và gói sao lưu đã mang theo tag. Còn thiếu ca dùng, lệnh và màn.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-35; chủ dự án đồng ý 29/12 23:05: bản đầu có gắn và lọc, màu và trang quản lý để sau. Bảng `wiki_tags`, `wiki_tag_links` có từ migration đầu; sao chép hồ sơ và gói sao lưu đã mang theo tag. Còn thiếu ca dùng, lệnh và màn. TL sửa 30/12 theo mô phỏng [#1418](https://github.com/nguyenvanhoang0/Lilikan/pull/1418). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1418 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**17 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -24,10 +24,16 @@
 | 9 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 50–100 | 50–100 | 224 |
 | 10 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 190–235 | 190–235 | 80 |
 | 11 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 714–718 | 714–718 | 79 |
+| 12 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 73–87 | 73–87 | 76 |
+| 13 | `crates/lilikan-core/src/common/tag_name.rs` | dòng 1–12 | 1–12 | 41 |
+| 14 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 13–48 | 13–48 | 137 |
+| 15 | `app/src/lib/features/wiki-browse/live.ts` | dòng 108–125 | 108–125 | 54 |
+| 16 | `app/src/lib/features/wiki-browse/profile-writer.ts` | dòng 1–60 | 1–60 | 271 |
+| 17 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 218–275 | 218–275 | 100 |
 
 ## Mục tiêu
 
-Truyện có 200 nhân vật thuộc bốn phe. Mở hồ sơ Ông Sáu, bấm «Thêm tag…», gõ «Bến Gió», Enter. Ở hồ sơ kế tiếp, «Bến Gió» đã có trong gợi ý. Về danh sách, chọn Tag «Bến Gió»: chỉ còn người của phe đó.
+Truyện có 200 nhân vật thuộc bốn phe. Mở hồ sơ Ông Sáu, bấm «Thêm tag…», chọn «Tạo tag mới…», gõ «Bến Gió», Enter. Ở hồ sơ kế tiếp, «Bến Gió» đã có sẵn trong menu. Về danh sách, chọn Tag «Bến Gió»: chỉ còn người của phe đó.
 
 ## Bảng ca
 
@@ -49,17 +55,22 @@ Truyện có 200 nhân vật thuộc bốn phe. Mở hồ sơ Ông Sáu, bấm �
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` (tệp mới `tags.rs`, `read_model.rs`, `commands.rs`) và bộ thử; `src-tauri/src/wiki.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh mới và mô tả hai lệnh đọc, phiếu cho phép); `app/src/lib/bridge/`; `app/src/lib/features/wiki-browse/`; `app/tests/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`crates/lilikan-core/src/modules/m02_wiki/` (tệp mới `tags.rs`, `mod.rs`, `read_model.rs`, `commands.rs`) và bộ thử; `src-tauri/src/wiki.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh mới và mô tả hai lệnh đọc, phiếu cho phép); `app/src/lib/bridge/`; `app/src/lib/features/wiki-browse/`; `app/tests/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
 
 ## Hợp đồng
 
 - `wiki_profile_tag_set` { `op_id`, `profile_id`, `name`, `linked` }: gắn thì tìm tag cùng tên trong phạm vi của **hồ sơ**, chưa có thì tạo với ID là `op_id`, rồi liên kết trong cùng giao dịch; gỡ thì bỏ liên kết. So tên bằng `normalized_name` ở `common/tag_name.rs`. Kiểm quyền sửa và phát sự kiện như `set_profile_types`; không đổi gì thì không phát.
 - `wiki_tag_list` { `scope_id` }: các tag đang có hồ sơ dùng trong phạm vi đó, xếp theo tên bỏ dấu.
-- `wiki_profile_get` trả thêm `tags` (tên, có phải từ hồ sơ đã gộp không); mỗi hàng `wiki_profile_list` trả thêm tên các tag. Tag của hồ sơ đã gộp đọc theo lối của `read_other_names`, không ghi gì khi gộp.
+- `wiki_profile_get` trả thêm `tags` (tên, có phải từ hồ sơ đã gộp không); mỗi hàng `wiki_profile_list` trả thêm tên các tag. Tag của hồ sơ đã gộp đọc theo lối của `read_other_names`, không ghi gì khi gộp; khác một chỗ: tag có ở **cả hai** hồ sơ thì tính là của hồ sơ giữ lại (`min(merged)`, không phải `max`), gỡ được.
 - Danh sách lọc ở giao diện trên các hàng đã đọc, như Loại và Nguồn. Chưa có tag nào thì **không** hiện bộ lọc Tag.
 - Trang hồ sơ: hàng «Tag» ngay dưới tên và loại; mỗi tag một chip có nút bỏ, tên nút «Bỏ tag …». Chưa có tag thì chỉ hiện «Thêm tag…». Bấm chữ trên chip thì về danh sách đã lọc theo tag đó.
 - Màn ghi chữ **«Tag»** như ở Ý tưởng. Chép cách làm và chữ của Ý tưởng, không import chéo thư mục (`RG-06`), không dùng chung tag với Ý tưởng.
 - Tag không còn ai dùng thì để yên trong kho, chỉ không hiện.
+- **Tương tác** như Ý tưởng: menu các tag đang có, cuối menu là «Tạo tag mới…» mở hộp gõ tên (TL chọn, chủ dự án đổi được).
+- Giao diện gộp và lọc tag theo khóa **giữ dấu** (gộp khoảng trắng, chữ thường, NFC, như `normalized_name`); không dùng `foldVi`, vì «Bến Gió» và «Bến Giò» là hai tag.
+- Gỡ một tag chưa từng có: thành công, không tạo tag, không sự kiện. Cùng `op_id` mà khác tên: `conflict.state`. Chặn mọi ký tự điều khiển, kể cả tab.
+- `wiki_tag_list` gồm cả tag chỉ có ở hồ sơ đã gộp vào một hồ sơ đang dùng.
+- #1398 sửa `wiki-browse/`, #1415 sửa `main.rs`: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 

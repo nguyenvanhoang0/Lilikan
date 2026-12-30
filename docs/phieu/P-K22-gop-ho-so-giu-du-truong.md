@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K09](P-K09-gop-ho-so-co-bai-viet.md), [P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md) ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) đã gộp); **Mở khóa** [P-F64](P-F64-chon-truong-khi-gop.md)
@@ -40,7 +40,7 @@ Hồ sơ «Ông lái đò» ghi Tuổi 61, Nghề «Lái đò»; hồ sơ «Ông
 | 5 | Thiếu lựa chọn cho một trường khác nhau | từ chối, nêu các trường còn thiếu |
 | 6 | Trạng thái theo mốc (M7) | giữ như nay: khác mốc nối chuỗi, mâu thuẫn vào Cần đối chiếu ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md)); không bắt chọn lúc gộp |
 | 6b | Tóm tắt, ảnh đại diện | bên trống thì bổ sung, hai bên khác nhau thì tác giả chọn |
-| 6c | Nhãn, loại của hồ sơ | gộp lại, bỏ trùng; hoàn tác trả đúng |
+| 6c | Loại của hồ sơ | gộp lại, bỏ trùng; hoàn tác trả đúng. **Tag** không chép: đọc qua chuyển hướng như [P-F17](P-F17-tag-cua-ho-so-wiki.md) ca 7 |
 | 7 | Trường tự tạo cùng tên khác kiểu; mục và trường đang ẩn | thành hai trường, tên kèm «(từ Ông lái đò)»; trường ẩn vẫn chuyển |
 | 8 | Trường trỏ tới hồ sơ thứ ba; trỏ tới chính hồ sơ kia | chuyển như nay; tự trỏ thì vào Cần đối chiếu |
 | 9 | Gộp A vào B, B vào C, hoàn tác | theo thứ tự của [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) |

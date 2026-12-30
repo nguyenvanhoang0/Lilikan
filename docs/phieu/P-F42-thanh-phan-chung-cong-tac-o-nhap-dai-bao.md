@@ -46,6 +46,7 @@ Kho chỉ đọc: nhìn công tắc biết ngay là đang khóa. Bật Tương p
 - Chạm nhiều màn: chạy đủ bộ thử giao diện, kể ca màu, ca ảnh nào đổi.
 - Hàng 7: A22 vẽ mờ 50 %, trái luật tương phản của A1.1: ghi Chỗ lệch bản sao, chờ sửa thiết kế.
 - [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) sửa `SegmentedControl`, [P-F35](P-F35-cai-dat-du-lieu-noi-dung-sao-luu.md) dùng công tắc mờ của phiếu này. Tiêu đề nhóm Soạn thảo theo các nhóm đang có ([P-E57](P-E57-cai-dat-soan-thao-that.md)).
+- `Picker`: chỉ phần giá trị co lại khi hẹp, nhãn giữ đủ chữ (HD-203: «Người nói» bị cắt thành «Người …»).
 
 ## Miền hỗ trợ
 
