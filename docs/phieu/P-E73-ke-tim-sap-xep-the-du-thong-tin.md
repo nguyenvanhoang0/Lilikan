@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 15:45 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện.
-- **Bản sửa của** Không có. Gộp P-A91, P-E74 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-01, HD-02, HD-08, HD-09, HD-11, HD-12.
+- **Bản sửa của** Không có. Gộp P-A91, P-E74 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu thiết kế 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/1710-thu-vien.md), HD-01, HD-02, HD-08, HD-09, HD-11, HD-12. TL sửa 30/12 theo [đối chiếu mục đích 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -95,7 +95,7 @@ Mở Thư viện ở 1.440 × 900: hàng tiêu đề có «Viết tiếp», «T�
 
 ### Hợp đồng
 
-- **Nút** cùng hàng với tiêu đề, bên phải. Có điểm viết tiếp thì «Viết tiếp» là nút chính, dùng đúng đường mở của P-E26; chưa có thì «Tạo nháp» là nút chính. «+ Tạo Truyện» là nút không viền ở đầu khu Truyện; tên nút này dùng thống nhất ở mọi câu. Kho trống giữ như P-B59.
+- **Nút** cùng hàng với tiêu đề, bên phải. Có điểm viết tiếp thì «Viết tiếp» là nút chính, dùng đúng đường mở của P-E26; chưa có thì «Tạo nháp» là nút chính. «+ Tạo Truyện» là nút không viền ở đầu khu Truyện; tên nút này dùng thống nhất ở mọi câu. Kho trống giữ như P-B59. **Kho trống** là khi cả Truyện, bản thảo, hồ sơ, ý tưởng và Timeline độc lập đều chưa có; đã có một loại thì ghi «Chưa có Truyện nào.» với cùng các nút. Nhãn tab kèm số như B1 («Wiki 6», «Timeline 1»); chưa có bản thảo nào thì mở sẵn tab đầu tiên có nội dung (MD-186).
 - **Menu ⋯:** «Sao lưu, phục hồi…» mở Cài đặt › Dữ liệu; «Nhập gói…» chỉ hiện khi màn của [P-E28](P-E28-noi-man-nhap-goi.md) đã đăng ký. «Xây dựng thế giới…» và «Chế độ xem…» chưa làm: tạo Truyện mà không bắt có Chương đã có sẵn ở «+ Tạo Truyện»; ghi Chỗ lệch.
 - **Chỉ đọc:** một dải `loi.vault.read_only` ở đầu trang thay câu nhỏ cạnh nút; «+ Tạo Truyện», «Tạo nháp» mờ cùng điều kiện. «Mỗi trang» lưu ở kho nên giữ khóa.
 - **Tab:** Lưu trữ đứng cuối, sau một vạch ngăn. Dải tab dính dưới dải khung khi cuộn; tab nhận focus không bị che.
