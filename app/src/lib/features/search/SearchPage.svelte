@@ -31,6 +31,7 @@
     UNITS,
     densityVolumes,
     draftRows,
+    formatCount,
     groupChapters,
     groupWiki,
     matchMode,
@@ -178,7 +179,9 @@
   const densityGroups = $derived(densityVolumes(density));
   // Lõi chỉ trả về một phần đoạn khớp khi quá nhiều; lúc đó không ghi số tính từ phần đã đọc.
   const complete = $derived(
-    data !== null && data.rows.length >= data.counts.segments,
+    data !== null &&
+      !data.counts_capped &&
+      data.rows.length >= data.counts.segments,
   );
   const volumeTotals = $derived(
     data && complete
@@ -247,8 +250,20 @@
 
   // Số nằm giữa hai dấu ngăn để riêng phần số được in đậm; câu vẫn là một khóa dịch.
   const NUMBER_MARK = "\u001f";
-  function countParts({ counts }: DraftResults) {
-    const bold = (value: number) => `${NUMBER_MARK}${value}${NUMBER_MARK}`;
+  function countParts({ counts, counts_capped }: DraftResults) {
+    const bold = (value: number | string) =>
+      `${NUMBER_MARK}${value}${NUMBER_MARK}`;
+    // Chạm trần thì số Chương và số nháp khớp chưa đếm hết, nên không ghi.
+    if (counts_capped)
+      return t(
+        chapterCounts
+          ? "search.results.counts_capped"
+          : "search.results.counts_drafts_capped",
+        {
+          segments: bold(formatCount(counts.segments)),
+          chapters_in_scope: counts.chapters_in_scope,
+        },
+      ).split(NUMBER_MARK);
     const text = t(
       !chapterCounts
         ? "search.results.counts_drafts"
@@ -915,7 +930,7 @@
               <span>
                 {[
                   t("search.results.density"),
-                  ...(data
+                  ...(data && !data.counts_capped
                     ? [
                         t("search.results.density_matched", {
                           matched: data.counts.chapters_matched,
@@ -985,6 +1000,7 @@
               groupByVolume={unit === "chapter" && sort === "story"}
               {chapterCounts}
               segments={data?.counts.segments}
+              segmentsCapped={data?.counts_capped}
               {volumeTotals}
               onselect={select}
               onchapter={showChapter}

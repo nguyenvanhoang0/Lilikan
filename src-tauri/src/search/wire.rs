@@ -65,6 +65,7 @@ impl SearchQueryReq {
             scope: self.scope.into(),
             limit: self.limit,
             doc_kinds: self.doc_kinds,
+            sources: None,
         })
     }
 }
@@ -128,6 +129,8 @@ impl From<SearchResultHit> for SearchHit {
 pub(crate) struct SearchQueryRes {
     pub(super) hits: Vec<SearchResultHit>,
     pub(super) counts: SearchCounts,
+    /// Số đoạn khớp nhiều hơn `counts.segments`; khi đó số Chương và số nháp khớp chưa đếm.
+    pub(super) counts_capped: bool,
 }
 
 /// Lệnh đọc trạng thái dùng kho hiện hành.

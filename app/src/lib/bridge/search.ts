@@ -83,6 +83,8 @@ export interface VolumeCoverage {
 export interface DraftResults {
   rows: DocResult[];
   counts: SearchCounts;
+  // Còn nhiều đoạn hơn counts.segments; lúc đó số Chương và số nháp khớp chưa đếm.
+  counts_capped: boolean;
   volumes: VolumeCoverage[];
 }
 

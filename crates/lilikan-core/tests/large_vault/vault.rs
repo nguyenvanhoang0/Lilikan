@@ -9,7 +9,7 @@ use std::{
 };
 
 use lilikan_core::{
-    common::id::{ContextId, DocId, OpId, StoryId},
+    common::id::{ContextId, DocId, OpId, StoryId, VolumeId},
     foundation::{
         n1_vault::{
             jobs::JobPhase,
@@ -18,14 +18,16 @@ use lilikan_core::{
         },
         n2_library::{
             ChapterListScope, LibChapterCreateReq, LibChapterListReq, LibStoryCreateReq,
-            LibStoryGetReq, lib_chapter_create, lib_chapter_list, lib_story_create, lib_story_get,
+            LibStoryGetReq, LibVolumeCreateReq, lib_chapter_create, lib_chapter_list,
+            lib_story_create, lib_story_get, lib_volume_create,
         },
         n3_editor::{DocTarget, EdDocOpenReq, EdDocSaveReq, Editor, SaveKind},
         n5_search::{
-            SearchCounts, SearchIndex, SearchProjectors, SearchQueryReq, SearchScope, search_query,
-            search_status, start_search_rebuild,
+            SearchDocKind, SearchIndex, SearchProjectors, SearchQueryReq, SearchQueryRes,
+            SearchScope, search_query, search_status, start_search_rebuild,
         },
     },
+    modules::m01_idea::IdeaSearchProjector,
 };
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -148,8 +150,10 @@ struct Session {
 
 impl Session {
     fn new(vault: Vault) -> Self {
+        let mut sources = SearchProjectors::default();
+        sources.register(IdeaSearchProjector).unwrap();
         Self {
-            search: SearchIndex::bind(&vault, SearchProjectors::default()).unwrap(),
+            search: SearchIndex::bind(&vault, sources).unwrap(),
             editor: Editor::new(vault.clone()),
             vault,
         }
@@ -178,7 +182,7 @@ impl LargeVault {
             for _ in 0..chapters {
                 let manuscript = Manuscript::write(size, &vocabulary, doc);
                 count(&manuscript, &patterns, &mut story.expected);
-                story.docs.push(large.create_chapter(story.story_id));
+                story.docs.push(large.create_chapter(story.story_id, None));
                 let target = story.target(story.docs.len() - 1);
                 large.edit(target, |_| manuscript.content());
                 doc += 1;
@@ -203,12 +207,22 @@ impl LargeVault {
         }
     }
 
-    fn create_chapter(&self, story_id: StoryId) -> DocId {
+    pub fn create_volume(&self, story_id: StoryId) -> VolumeId {
+        let request = LibVolumeCreateReq {
+            op_id: OpId::new(),
+            story_id,
+        };
+        lib_volume_create(self.vault(), request, NOW)
+            .unwrap()
+            .volume_id
+    }
+
+    pub fn create_chapter(&self, story_id: StoryId, volume_id: Option<VolumeId>) -> DocId {
         let request = LibChapterCreateReq {
             op_id: OpId::new(),
             story_id,
             context_id: None,
-            volume_id: None,
+            volume_id,
         };
         let created = lib_chapter_create(self.vault(), request, NOW).unwrap();
         assert!(!created.reused, "chapter creation reused an empty chapter");
@@ -323,19 +337,30 @@ impl LargeVault {
     }
 
     /// Tìm như app gửi, trên một Truyện.
-    pub fn query(&self, query: &str, story: &StoryPlan) -> (Duration, SearchCounts) {
+    pub fn query(&self, query: &str, story: &StoryPlan) -> (Duration, SearchQueryRes) {
+        let (elapsed, result) =
+            self.timed_query(query, SearchScope::Context(story.context_id), None);
+        let shown = result.counts.segments.min(u64::from(APP_LIMIT.get()));
+        assert_eq!(result.hits.len() as u64, shown, "hits for {query:?}");
+        (elapsed, result)
+    }
+
+    pub fn timed_query(
+        &self,
+        query: &str,
+        scope: SearchScope,
+        doc_kinds: Option<Vec<SearchDocKind>>,
+    ) -> (Duration, SearchQueryRes) {
         let request = SearchQueryReq {
             query,
-            scope: SearchScope::Context(story.context_id),
+            scope,
             limit: APP_LIMIT,
-            doc_kinds: None,
+            doc_kinds,
+            sources: None,
         };
         let started = Instant::now();
         let result = search_query(self.vault(), request).unwrap();
-        let elapsed = started.elapsed();
-        let shown = result.counts.segments.min(u64::from(APP_LIMIT.get()));
-        assert_eq!(result.hits.len() as u64, shown, "hits for {query:?}");
-        (elapsed, result.counts)
+        (started.elapsed(), result)
     }
 
     /// Đọc lại từng Chương theo thứ tự kể; đếm từ và tính tổng kiểm từ dữ liệu trong kho.

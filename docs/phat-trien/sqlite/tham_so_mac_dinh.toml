@@ -78,6 +78,7 @@ cho_dong_worker_tim = { gia_tri = 500, don_vi = "ms", trang_thai = "thu", nguon 
 mo_nguoi = { gia_tri = 2000, don_vi = "ms", trang_thai = "chot", nguon = "12", mo_ta = "Mở nguội đến lúc sửa được chương gần nhất, laptop 8 GB" }
 tim_p95 = { gia_tri = 200, don_vi = "ms", trang_thai = "chot", nguon = "12", mo_ta = "p95 đến nhóm kết quả đầu, ~20 triệu từ" }
 mau_p95 = { gia_tri = 100, don_vi = "lượt", trang_thai = "chot", nguon = "17 §8", mo_ta = "Số lượt hợp lệ mỗi nhóm khi báo p95" }
+tim_tran_dem = { gia_tri = 1000, don_vi = "đoạn", trang_thai = "thu", nguon = "TL 29/12 (P-C35, mô phỏng #1269)", mo_ta = "Trần đếm đoạn khớp của một lượt tìm; vượt thì màn ghi «hơn 1.000 đoạn», không ghi số Chương và số nháp khớp" }
 
 [thu_vien]
 # Tên và ảnh của Thư viện (TL 22/12; dùng: P-A49, P-A50, P-B59)

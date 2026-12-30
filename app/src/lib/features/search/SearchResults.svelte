@@ -3,6 +3,7 @@
   import { t } from "../../i18n/translate";
   import Highlight from "./Highlight.svelte";
   import {
+    formatCount,
     nameRange,
     segmentNumber,
     type DocRow,
@@ -19,6 +20,8 @@
     chapterCounts: boolean;
     // Tổng số đoạn khớp của Bản thảo; không có khi chưa tìm Bản thảo.
     segments: number | undefined;
+    // `segments` chỉ là mức trần, còn đoạn khớp chưa đếm.
+    segmentsCapped?: boolean;
     // Tổng của từng Quyển trên mọi trang; rỗng khi kết quả đọc về chưa đủ để đếm đúng.
     volumeTotals: readonly VolumeRow[];
     onselect: (row: ResultRow, segment?: number) => void;
@@ -34,6 +37,7 @@
     groupByVolume,
     chapterCounts,
     segments,
+    segmentsCapped = false,
     volumeTotals,
     onselect,
     onchapter,
@@ -280,7 +284,11 @@
       )}
       {#if segments !== undefined}
         <small id={`${uid}-drafts`} aria-hidden="true">
-          {t("search.results.segments", { count: segments })}
+          {segmentsCapped
+            ? t("search.results.segments_capped", {
+                count: formatCount(segments),
+              })
+            : t("search.results.segments", { count: segments })}
         </small>
       {/if}
     </button>

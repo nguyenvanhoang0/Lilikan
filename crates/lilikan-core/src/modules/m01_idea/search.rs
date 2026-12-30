@@ -1,6 +1,10 @@
 //! N5 chiếu tiêu đề và tên tag. Kết quả từ thân Doc được quy về ID Ý tưởng.
 
-use std::{collections::HashSet, num::NonZeroU32, sync::OnceLock};
+use std::{
+    collections::{HashMap, HashSet},
+    num::NonZeroU32,
+    sync::OnceLock,
+};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use sha2::{Digest, Sha256};
@@ -13,7 +17,10 @@ use super::{
     tags::linked_tags,
 };
 use crate::{
-    common::{error::AppError, id::ContextId},
+    common::{
+        error::AppError,
+        id::{ContextId, DocId},
+    },
     foundation::{
         n1_vault::{
             core_events::CoreEvent,
@@ -21,7 +28,8 @@ use crate::{
         },
         n5_search::{
             SearchProjection, SearchProjector, SearchQueryReq, SearchScope, SearchSegment,
-            SearchTarget, fold_accents, has_accents, keep_accents, search_query, search_status,
+            SearchSources, SearchTarget, fold_accents, has_accents, keep_accents, search_query,
+            search_status,
         },
         n6_framework::configuration::read_scope_features,
     },
@@ -196,7 +204,9 @@ pub(super) fn scoped_hits(
     let Some(context_id) = root_context(conn, scope_id)? else {
         return Ok(HashSet::new());
     };
-    // N5 giới hạn theo đoạn, còn trang này giới hạn theo ý sau khi gộp và lọc.
+    let bodies = body_docs(conn, scope_id)?;
+    // N5 giới hạn theo đoạn, còn trang này giới hạn theo ý sau khi gộp và lọc. Thân ý chung nguồn
+    // với bản văn, nên gửi đúng các Doc đó để N5 không phải xếp hạng cả bản thảo của Truyện.
     let hits = search_query(
         vault,
         SearchQueryReq {
@@ -204,22 +214,20 @@ pub(super) fn scoped_hits(
             scope: SearchScope::Context(context_id),
             limit: NonZeroU32::MAX,
             doc_kinds: None,
+            sources: Some(SearchSources {
+                parts: vec![IDEA_PART.into()],
+                docs: bodies.keys().copied().collect(),
+            }),
         },
     )?
     .hits;
-    let mut ideas = HashSet::new();
-    let mut docs = HashSet::new();
-    for hit in hits {
-        match hit.source_kind.as_str() {
-            IDEA_KIND => {
-                ideas.insert(hit.source_id);
-            }
-            "doc" => {
-                docs.insert(hit.source_id);
-            }
-            _ => {}
-        }
-    }
+    let mut ideas: HashSet<_> = hits
+        .into_iter()
+        .filter_map(|hit| match hit.source_kind.as_str() {
+            IDEA_KIND => Some(hit.source_id),
+            _ => bodies.get(&DocId(hit.source_id)).copied(),
+        })
+        .collect();
     if !read_scope_features(conn, target)?
         .get("idea.quick")
         .is_some_and(|enabled| enabled.value)
@@ -231,21 +239,24 @@ pub(super) fn scoped_hits(
             text.trim(),
         )?);
     }
-    if !docs.is_empty() {
-        let mut statement = conn.prepare(
-            "SELECT i.idea_id, i.body_doc_id FROM ideas i JOIN objects o ON o.object_id = i.idea_id
-                 WHERE o.owner_scope_id = ?1 AND i.body_doc_id IS NOT NULL",
-        )?;
-        for row in statement.query_map([scope_id.as_bytes()], |row| {
-            Ok((Uuid::from_bytes(row.get(0)?), Uuid::from_bytes(row.get(1)?)))
-        })? {
-            let (idea_id, body_doc) = row?;
-            if docs.contains(&body_doc) {
-                ideas.insert(idea_id);
-            }
-        }
-    }
     Ok(ideas)
+}
+
+/// Thân của mọi ý mà phạm vi đọc được, gồm cả ý Dùng chung đang dùng.
+fn body_docs(conn: &Connection, scope_id: Uuid) -> Result<HashMap<DocId, Uuid>, AppError> {
+    let mut statement = conn.prepare(
+        "SELECT i.body_doc_id, i.idea_id FROM ideas i JOIN objects o ON o.object_id = i.idea_id
+         WHERE i.body_doc_id IS NOT NULL AND (o.owner_scope_id = ?1 OR EXISTS (
+             SELECT 1 FROM scope_shared_refs r WHERE r.using_scope_id = ?1
+             AND r.object_id = i.idea_id AND r.object_kind = 'idea'))",
+    )?;
+    let bodies = statement.query_map([scope_id.as_bytes()], |row| {
+        Ok((
+            DocId::from_bytes(row.get(0)?),
+            Uuid::from_bytes(row.get(1)?),
+        ))
+    })?;
+    Ok(bodies.collect::<rusqlite::Result<_>>()?)
 }
 
 // Tìm chung của N5 bỏ nguồn mô-đun tắt. M1 vẫn đọc kết quả từ chính

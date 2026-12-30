@@ -3,6 +3,7 @@ import { foldVi } from "../text/fold-vi";
 import type { ContextId } from "../types/gen/ContextId";
 import type { DocId } from "../types/gen/DocId";
 import type { VolumeId } from "../types/gen/VolumeId";
+import { PARAMS } from "../types/gen/params";
 import { fail, wrapSampleCommands } from "./sample-commands";
 import type {
   DocKindFilter,
@@ -225,14 +226,17 @@ function searchDrafts(req: SearchQuery, input: SearchInput) {
       else draftsMatched += 1;
     }
   }
+  const cap = PARAMS.hieu_nang.tim_tran_dem;
+  const capped = rows.length > cap;
   return {
     rows: rows.slice(0, req.limit),
     counts: {
-      segments: rows.length,
-      chapters_matched: chaptersMatched,
+      segments: capped ? cap : rows.length,
+      chapters_matched: capped ? 0 : chaptersMatched,
       chapters_in_scope: chaptersInScope,
-      drafts_matched: draftsMatched,
+      drafts_matched: capped ? 0 : draftsMatched,
     },
+    counts_capped: capped,
     volumes: [...coverage.values()],
   };
 }

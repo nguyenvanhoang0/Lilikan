@@ -68,6 +68,7 @@ fn query_doc(workspace: &Workspace, target: DocTarget, text: &str) -> Vec<Search
             scope: SearchScope::Doc(target.context_id, target.doc_id),
             limit: BATCH_LIMIT,
             doc_kinds: None,
+            sources: None,
         },
     )
     .unwrap()

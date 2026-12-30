@@ -188,7 +188,15 @@ async function start(page, scenario = "khop", beside = false) {
                         segment_key: `/content/${index}`,
                       }),
                     ),
-                    counts,
+                    counts:
+                      scenario === "capped"
+                        ? {
+                            ...counts,
+                            segments: 1000,
+                            chapters_matched: 0,
+                          }
+                        : counts,
+                    counts_capped: scenario === "capped",
                   };
             }
             case "search_target_resolve": {
@@ -388,6 +396,25 @@ test("P-B29 uses full counts over the limit and sends the draft filter over Taur
       command: "search_query",
       req: expect.objectContaining({ doc_kinds: ["draft"] }),
     });
+});
+
+// Bảng ca 7 của P-C35: chạm trần thì chỉ nói «hơn», không ghi số Chương khớp ở đâu cả.
+test("P-C35 says more than the cap and hides unfinished counts", async ({
+  page,
+}) => {
+  await start(page, "capped");
+  await search(page);
+  const counts = page.locator("[data-search-column] .counts");
+  await expect(counts).toContainText(
+    "Bản thảo · hơn 1.000 đoạn (trong 40 Chương của phạm vi)",
+  );
+  await expect(counts.locator("strong")).toHaveText(["1.000"]);
+  const group = page.locator("button.group-title", { hasText: "Bản thảo" });
+  await expect(group).toContainText("hơn 1.000 đoạn");
+  await page.getByRole("radio", { name: "Nâng cao" }).check();
+  const density = page.locator("[data-search-density] .density-head");
+  await expect(density).toBeVisible();
+  await expect(density).not.toContainText("Chương có khớp");
 });
 
 test("P-B29 opens the resolved revision at its UTF-16 caret", async ({

@@ -171,6 +171,7 @@ export function tauriSearchCommands(): SearchCommands {
           toDocResult(hit, rank, chapters, matchMode),
         ),
         counts: response.counts,
+        counts_capped: response.counts_capped,
         volumes: Array.from(volumeCounts, ([id, chapters]) => ({
           id,
           chapters,
