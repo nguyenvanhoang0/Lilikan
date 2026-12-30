@@ -7,6 +7,7 @@ use uuid::Uuid;
 
 use super::{
     NewPublication, PublicationScope, PublishedRevision, invalid,
+    language::recorded_in_sql,
     records::{insert_publication, matches_recorded},
     replayed,
 };
@@ -147,9 +148,12 @@ fn published_chapters(
 ) -> Result<Vec<PublishedChapter>, AppError> {
     let mut titles = conn
         .prepare(
-            "SELECT DISTINCT p.chapter_id, c.title FROM pub_records p JOIN chapters c USING (chapter_id)
-             WHERE p.context_id = ?1 AND p.language_tag = ?2 AND p.target_id = ?3
-               AND p.edition_id IS NULL AND p.voided_utc_ms IS NULL",
+            &format!(
+                "SELECT DISTINCT p.chapter_id, c.title FROM pub_records p JOIN chapters c USING (chapter_id)
+                 WHERE p.context_id = ?1 AND {} AND p.target_id = ?3
+                   AND p.edition_id IS NULL AND p.voided_utc_ms IS NULL",
+                recorded_in_sql("p")
+            ),
         )?
         .query_map(
             params![

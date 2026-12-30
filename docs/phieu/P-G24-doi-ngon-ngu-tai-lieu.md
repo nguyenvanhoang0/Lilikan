@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Đối chiếu bản dịch.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-126 (đỏ). TL đã đọc `source.rs`: hai bên cùng ngôn ngữ thì từ chối, mà không lệnh nào đổi ngôn ngữ của Doc. TL sửa 30/12 theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). Ngôn ngữ mặc định của Truyện tách sang P-C40: chưa lệnh nào ghi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1382](https://github.com/nguyenvanhoang0/Lilikan/pull/1382). TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). Không chờ P-B50 nữa. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1382 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1382 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
 
 ## Mục lục đọc
@@ -13,14 +13,14 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 108–135 | 108–135 | 108 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 715–775 | 715–775 | 161 |
-| 3 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 137–181 | 137–181 | 184 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 108–135 | 108–135 | 113 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 715–775 | 715–775 | 154 |
+| 3 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 139–171 | 139–171 | 131 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1224–1232 | 1224–1232 | 216 |
-| 5 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 225–250 | 225–250 | 81 |
-| 6 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 70–116 | 70–116 | 127 |
-| 7 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 130–200 | 130–200 | 222 |
-| 8 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 268–322 | 268–322 | 181 |
+| 5 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 225–250 | 225–250 | 67 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 70–116 | 70–116 | 122 |
+| 7 | `crates/lilikan-core/src/modules/m09_pub/snapshot.rs` | dòng 130–200 | 130–200 | 264 |
+| 8 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 268–322 | 268–322 | 210 |
 | 9 | `crates/lilikan-core/src/foundation/n3_editor/rename.rs` | dòng 20–65 | 20–65 | 158 |
 
 ## Mục tiêu
@@ -71,14 +71,14 @@ Dán một truyện ngắn tiếng Anh vào Lilikan để dịch sang tiếng Vi
 
 ## Tiến độ
 
-- [ ] Kế hoạch
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (không nộp riêng, theo [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4; danh sách chỗ đọc ngôn ngữ ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 3b, 4 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 3b, 4 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -87,4 +87,17 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9. Đọc thêm: mọi câu truy vấn lọc theo `language_tag` ở N2, N4, M8, M9, M10 (Hợp đồng đòi kê), màn Chương (biết mốc nào gửi không kèm Doc).
+- **Đã xong:** lệnh `ed_doc_language_set` trả `saved` hoặc `blocked` kèm Doc vướng; `ed_doc_open` trả `language_tag`. Mốc và lần đăng đi theo Doc, hàng giữ ngôn ngữ lúc ghi và trả kèm ở `ProgressRow`, `StoryMark`, `StoryRecord`. Mọi phép so dùng `common/language.rs`.
+- **Mốc Dự kiến, Đang viết** không gắn Doc: còn Doc của Chương mang ngôn ngữ lúc ghi thì thuộc ngôn ngữ đó, không thì theo Doc chính.
+- **Lần đăng chưa gắn bản:** không còn Doc nào mang ngôn ngữ lúc ghi thì gắn được bản của Doc chính.
+- **Ngoài phạm vi, có lý do:** `n4_versions/session_saves.rs` và `n5_search/target.rs` (một phép so, một trường mới); bản mẫu và bộ thử TS gãy kiểu vì trường mới.
+- **Sửa ca cũ:** `keeps_progress_and_publications_separate_by_language` từng coi `VI` khác `vi`, trái ca 3; `returns_only_current_stages_in_the_main_language` nay có bản dịch `en` thật.
+- **Còn mở:** nhập gói khóa mục vì khác ngôn ngữ thuộc P-G28 ca 9. `DocPane.svelte` còn dùng ngôn ngữ giao diện cho Doc, nay đọc được `language_tag`. Số dòng mục lục của phiếu khác lệch, TL chạy `--fix`.
+- **Kiểm:** đủ bộ ở `AGENTS.md`, số liệu ở thân PR. Trang Tiến độ 3.000 Chương đọc 3,8 giây, bằng `main`; ghi một lượt 1.000 Chương 1,3 giây, trước là 0,6.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Mục tiêu tuần (`m08_journey/goal_progress.rs`) nối các lần xác nhận theo ngôn ngữ lúc ghi. Đổi ngôn ngữ rồi xác nhận lại Xong nháp thì Chương được tính vào tuần xác nhận lại, không ở tuần đầu. Ngoài phạm vi nên chưa sửa. Đề xuất: phiếu nhỏ ở M8, nối theo Doc.
+2. Trang Tiến độ gửi ngôn ngữ của Truyện, nên Chương đã đổi sang ngôn ngữ khác hiện đủ mốc nhưng chưa chọn được bản để đăng hay gắn từ trang (lệnh lõi thì được). Đề xuất: `StoryChapter` trả ngôn ngữ của Chương, làm cùng phiếu giao diện.
