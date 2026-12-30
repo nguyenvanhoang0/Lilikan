@@ -1,6 +1,6 @@
 // Tìm tên và bí danh Wiki trong bài (phiếu P-B98), lấy tên dài nhất khớp tại mỗi chỗ.
 import { wordSpans } from "../../editor/word-count";
-import { wordKey, type TextRange, type Token } from "./tokens";
+import { isCapital, wordKey, type TextRange, type Token } from "./tokens";
 
 export interface NamedText {
   // Hồ sơ, hoặc đề xuất gắn chưa xác nhận.
@@ -19,6 +19,8 @@ export interface NameMatch {
 interface NamePattern {
   readonly id: string;
   readonly keys: readonly string[];
+  // Tiếng phải viết hoa mới khớp. Tiếng đầu của tên từ hai tiếng thì không bắt buộc: «ông Sáu» vẫn là «Ông Sáu».
+  readonly capitals: readonly boolean[];
 }
 
 function patternsByFirstWord(
@@ -27,12 +29,16 @@ function patternsByFirstWord(
   const patterns = new Map<string, NamePattern[]>();
   for (const { id, texts } of names)
     for (const text of texts) {
-      const keys = wordSpans(text).map(({ start, end }) =>
-        wordKey(text.slice(start, end)),
+      const words = wordSpans(text).map(({ start, end }) =>
+        text.slice(start, end),
+      );
+      const keys = words.map(wordKey);
+      const capitals = words.map(
+        (word, at) => isCapital(word) && (at > 0 || words.length === 1),
       );
       if (keys.length === 0) continue;
       const known = patterns.get(keys[0]) ?? [];
-      patterns.set(keys[0], [...known, { id, keys }]);
+      patterns.set(keys[0], [...known, { id, keys, capitals }]);
     }
   for (const list of patterns.values())
     list.sort((a, b) => b.keys.length - a.keys.length);
@@ -55,11 +61,12 @@ function placesIn(
 ): NamePlace[] {
   const places: NamePlace[] = [];
   for (let at = 0; at < tokens.length; at += 1) {
-    const match = patterns.get(tokens[at].key)?.find(({ keys }) =>
+    const match = patterns.get(tokens[at].key)?.find(({ keys, capitals }) =>
       keys.every((key, step) => {
         const token = tokens[at + step] as Token | undefined;
         return (
           token?.key === key &&
+          (token.capital || !capitals[step]) &&
           (step === 0 || adjoining(tokens[at + step - 1], token))
         );
       }),
@@ -71,6 +78,32 @@ function placesIn(
     at += own.length - 1;
   }
   return places;
+}
+
+// Dấu mở ngoặc kép ngay trước tiếng; dấu nháy thẳng chỉ là dấu mở khi dính liền tiếng.
+const AFTER_OPENING_QUOTE = /[“«„]\s*$|"$/u;
+
+// Tên chưa có hồ sơ (phiếu P-E27): tiếng có viết hoa ở giữa câu thì coi là tên, mọi chỗ viết hoa của nó thành `plain`.
+// Đầu câu, sau dấu mở ngoặc kép và câu viết hoa toàn bộ không cho biết điều đó.
+export function markUnknownNames(
+  tokens: readonly Token[],
+  sentences: Iterable<readonly Token[]>,
+): void {
+  const textOf = ({ paragraph, start, end }: Token) =>
+    paragraph.text.slice(start, end);
+  const names = new Set<string>();
+  for (const own of sentences) {
+    if (own.every((token) => textOf(token) === textOf(token).toUpperCase()))
+      continue;
+    for (const [at, token] of own.entries()) {
+      // Tiếng trong tên đã có hồ sơ không nói gì về chỗ khác của nó: «Cầu Bến Gió» không làm «Gió lên» thành tên.
+      if (at === 0 || !token.capital || token.plain) continue;
+      const between = token.paragraph.text.slice(own[at - 1].end, token.start);
+      if (!AFTER_OPENING_QUOTE.test(between)) names.add(token.key);
+    }
+  }
+  for (const token of tokens)
+    if (token.capital && names.has(token.key)) token.plain = true;
 }
 
 // Đánh dấu `plain` cho tiếng thuộc tên đã xác nhận. Tên chờ xác nhận tìm ở lượt riêng nên không che tên đã xác nhận;

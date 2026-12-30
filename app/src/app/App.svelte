@@ -140,6 +140,7 @@
   import VaultQuestion from "./VaultQuestion.svelte";
   import VaultStatusPage from "./VaultStatusPage.svelte";
   import type { WindowFrame } from "./window-frame";
+  import { sameDoc, WritingPlace } from "./writing-place.svelte";
   import FeatureFrame from "../lib/shell/FeatureFrame.svelte";
   import FeatureList from "../lib/shell/FeatureList.svelte";
   import {
@@ -289,6 +290,19 @@
   let routeVersion = $state(0);
   // Tab, bố cục và Doc của từng khung ở Soạn thảo, giữ suốt lần mở app nên rời đi rồi quay lại còn nguyên (P-B95).
   let studioSpace = $state.raw<Workspace | null>(null);
+  // Nơi «Trở lại vùng viết» dẫn về (phiếu P-E81).
+  const writingPlace = untrack(
+    () => new WritingPlace(commands, () => studioSpace),
+  );
+  let studioPage = $state<{
+    focusWriting(): void;
+    writingName(): string | null;
+  }>();
+
+  function keepSpace(next: Workspace) {
+    writingPlace.spaceChanged(studioSpace, next);
+    studioSpace = next;
+  }
   // Mỗi lần đổi đích là ý định mới, trừ khi dùng đích mà hộp chọn đã trả cho lần thử lại (MHT-06).
   let lastOpen = $state.raw<{
     request: VaultOpenReq;
@@ -421,16 +435,38 @@
   let storyVersion = $state(0);
   // Luồng Lưu trữ của trang Truyện hay trang Quyển đang hiện (phiếu P-E33).
   let archiver = $state<{ archive: (request: ArchiveRequest) => void }>();
-  const archiveItem = (request: ArchiveRequest) => archiver?.archive(request);
+  // Tăng khi vừa lưu trữ hay hoàn tác lưu trữ, để hỏi lại nơi đang viết (phiếu P-E81).
+  let placeChecks = $state(0);
+  const archiveItem = (request: ArchiveRequest) =>
+    archiver?.archive({
+      ...request,
+      // Lượt hoàn tác lỗi có thể đã tới kho.
+      refresh: () => {
+        placeChecks += 1;
+        return request.refresh();
+      },
+      onarchived: (result) => {
+        placeChecks += 1;
+        return request.onarchived(result);
+      },
+      onundone: () => {
+        placeChecks += 1;
+        return request.onundone();
+      },
+    });
 
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
   let searchHint = $state<SearchHint>({});
   let searchPage = $state<{ focusQuery(): void }>();
   let searchOpening = $state.raw<SearchOpenTarget | null>(null);
-  let lastStudio = $state<Extract<Route, { page: "studio" }> | null>(
-    untrack(() => (route.page === "studio" ? route : null)),
-  );
+  type StudioRoute = Extract<Route, { page: "studio" }>;
+  let lastStudio = $state<StudioRoute | null>(null);
+
+  function visitStudio(place: StudioRoute) {
+    lastStudio = place;
+    writingPlace.visit(place.target);
+  }
 
   // Các nơi đã đi qua để tới trang đang xem, gần nhất trước; trang thường là điểm đầu nên không có.
   let trail = $state.raw<readonly Route[]>([]);
@@ -519,20 +555,60 @@
   const searchHref = routeHref({ page: "search" });
   const inSearch = $derived(route.page === "search");
   const inStudio = $derived(route.page === "studio");
+  // Ở Soạn thảo thì mục này là mục đang ở; ở trang khác thì dẫn về nơi đang viết.
   const writeHref = $derived(
-    inSearch && lastStudio ? routeHref(lastStudio) : undefined,
+    inStudio
+      ? routeHref(route)
+      : writingPlace.address
+        ? docHref(writingPlace.address)
+        : undefined,
   );
+  const writeName = $derived(
+    inStudio
+      ? (studioPage?.writingName() ?? null)
+      : (writingPlace.name?.full ?? null),
+  );
+  // Kết quả Tìm kiếm đang che Chương đang viết: Soạn thảo có lối về Chương đó.
+  const writingBack = $derived.by(() => {
+    const { address, name, target } = writingPlace;
+    if (route.page !== "studio" || !searchOpening || !address || !target)
+      return null;
+    const href = docHref(address);
+    return sameDoc(target, searchOpening.target)
+      ? null
+      : {
+          href,
+          name: name?.short ?? null,
+          inPlace: href === routeHref(route),
+        };
+  });
 
-  // Nơi đã mở Doc đang viết, Chương hay bản thảo, cho nút quay lại của Studio (P-B59).
+  // Hỏi lại khi sang trang khác và khi có tài liệu vừa vào hay ra khỏi Lưu trữ. Soạn thảo tự đọc tên tài liệu của nó.
+  $effect(() => {
+    void routeVersion;
+    void storyVersion;
+    void placeChecks;
+    if (phase !== "ready") return;
+    untrack(() => {
+      const { target } = writingPlace;
+      if (route.page === "studio" && (!target || sameDoc(target, route.target)))
+        return;
+      void writingPlace.check();
+    });
+  });
+
+  // Nơi đã mở Doc đang viết, Chương hay bản thảo, cho nút quay lại của Studio (P-B59). `null`: không biết, như lúc mở
+  // lại app vào thẳng Doc.
   const docOpener = $derived.by(() => {
     const from = trail[0];
+    if (from === undefined) return null;
     if (from?.page === "story")
       return { href: routeHref(from), label: t("studio.page.back_story") };
     if (from?.page === "volume")
       return { href: routeHref(from), label: t("studio.page.back_volume") };
     if (isTimeline(from))
       return { href: routeHref(from), label: t("studio.page.back_timeline") };
-    return null;
+    return { href: libraryHref, label: t("studio.page.back") };
   });
 
   const settingsHref = routeHref({ page: "settings" });
@@ -697,8 +773,9 @@
   // chỉ đã là đích mới, chỉ ghi lại chỗ sẽ ở lại.
   function followMain(target: DocTarget) {
     if (route.page !== "studio" || docHref(target) === routeHref(route)) return;
-    route = { page: "studio", target };
-    lastStudio = route;
+    const place: StudioRoute = { page: "studio", target };
+    route = place;
+    visitStudio(place);
     if (leavingTo === null) replaceRoute(route, trail);
   }
 
@@ -775,6 +852,7 @@
     if (studioSpace) studioSpace = rehomeDoc(studioSpace, target);
     trail = trail.map(settle);
     if (lastStudio) lastStudio = settle(lastStudio);
+    writingPlace.rehome(settled);
     searchReturn = settle(searchReturn);
     settingsReturn = settle(settingsReturn);
     if (searchHint.target)
@@ -1134,7 +1212,7 @@
     }
 
     if (next.page === "search" && route.page !== "search")
-      searchReturn = lastStudio ?? opener;
+      searchReturn = opener;
     if (next.page === "search" && route.page !== "search" && !returning) {
       searchPreferences.preferCurrentDraft = route.page === "studio";
       if (route.page === "studio") searchHint = { target: route.target };
@@ -1155,7 +1233,7 @@
       docHref(sceneOpening.target) !== routeHref(next)
     )
       sceneOpening = null;
-    if (next.page === "studio") lastStudio = next;
+    if (next.page === "studio") visitStudio(next);
     route = next;
     routeVersion += 1;
     startupResume =
@@ -1163,6 +1241,7 @@
       samePlace(next, { page: "studio", target: cardResume.target })
         ? cardResume
         : null;
+    if (startupResume) writingPlace.write(startupResume.target);
     cardResume = null;
     draftRequest = null;
     draftError = null;
@@ -1249,8 +1328,10 @@
       const resume = await findStartupResume(commands);
       if (resume !== null && !staysPut()) {
         startupResume = resume;
-        route = { page: "studio", target: resume.target };
-        lastStudio = route;
+        const place: StudioRoute = { page: "studio", target: resume.target };
+        route = place;
+        visitStudio(place);
+        writingPlace.write(place.target);
         replaceRoute(route);
       } else if (reopening && !staysPut()) {
         route = { page: "library" };
@@ -1395,6 +1476,9 @@
       await preferences.load();
       workspaceOpened = true;
       studioSpace = null;
+      lastStudio =
+        landing === "startup" && route.page === "studio" ? route : null;
+      writingPlace.reset(lastStudio?.target ?? null);
       vaultReadOnly = opened.vault_status.read_only;
       folderAvailable =
         opened.vault_status.folder_exists &&
@@ -1664,6 +1748,8 @@
         {inSearch}
         {inStudio}
         {writeHref}
+        {writeName}
+        onwrite={inStudio ? () => studioPage?.focusWriting() : undefined}
         {settingsHref}
         inSettings={settingsCurrent}
       />
@@ -2023,14 +2109,19 @@
       commands={searchCommands}
       bind:preferences={searchPreferences}
       hint={searchHint}
-      onback={() => navigate(searchReturn)}
+      onback={() => {
+        const target = writingPlace.address;
+        navigate(target ? { page: "studio", target } : searchReturn);
+      }}
       onopen={openSearchResult}
     />
   {:else if route.page === "studio"}
     <StudioPage
+      bind:this={studioPage}
       version={routeVersion}
       space={studioSpace}
-      onspace={(next: Workspace) => (studioSpace = next)}
+      onspace={keepSpace}
+      onwrite={(target: DocTarget) => writingPlace.write(target)}
       frameGap={appearance.frameGap}
       onframegap={(frameGap: FrameGap) =>
         preferences.change({ ...appearance, frameGap })}
@@ -2050,6 +2141,8 @@
       readOnly={vaultReadOnly}
       {libraryHref}
       {docOpener}
+      {storyHref}
+      {writingBack}
       moveDraft={(draft: DraftRef) =>
         (draftDialog = {
           kind: "move",

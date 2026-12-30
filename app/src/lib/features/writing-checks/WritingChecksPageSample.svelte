@@ -13,13 +13,7 @@
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { openCount } from "./check-book";
   import { rangesOf, type CheckReport } from "./checks";
-  import {
-    addCheckMarks,
-    markRanges,
-    showRanges,
-    watchText,
-    type TextWatch,
-  } from "./live-text";
+  import { CheckMarker, watchText, type TextWatch } from "./live-text";
   import { checkSample, sampleContent, type SampleDoc } from "./sample";
   import SampleChecks from "./SampleChecks.svelte";
   import type { CheckParagraph } from "./tokens";
@@ -58,6 +52,7 @@
   let top = $state(0);
   let paragraphs = $state.raw<readonly CheckParagraph[] | null>(null);
   let report = $state.raw<CheckReport | null>(null);
+  let marker = $state.raw<CheckMarker>();
   let watch: TextWatch | undefined;
 
   const editor = () => host?.docEditor()?.editor;
@@ -73,11 +68,12 @@
   $effect(() => {
     const current = editor();
     if (!current) return;
-    addCheckMarks(current);
+    marker = new CheckMarker(current);
     watch = watchText(current, (next) => (paragraphs = next));
     return () => {
       watch?.stop();
       watch = undefined;
+      marker = undefined;
       paragraphs = null;
     };
   });
@@ -87,18 +83,18 @@
   });
 
   // Điều vừa bỏ qua thì thôi tô; kho chỉ đọc không gõ được nên không tự hết.
+  const dismissedIds = $derived(
+    sample.book.dismissed.map(({ id }) => id).join(),
+  );
   $effect(() => {
-    void sample.book.dismissed;
-    const current = editor();
-    if (current) markRanges(current, []);
+    void dismissedIds;
+    marker?.clear();
   });
 
   function goTo(key: string): void {
-    const current = editor();
-    if (!current) return;
     flushSync(() => watch?.flush());
     const ranges = report && rangesOf(report, key);
-    if (ranges) showRanges(current, ranges);
+    if (ranges) marker?.toggle(key, ranges);
   }
 </script>
 
@@ -136,6 +132,8 @@
         {situation}
         showNotice={false}
         ongo={goTo}
+        active={marker?.active}
+        onclear={() => marker?.clear()}
         bind:report
       />
     </aside>
