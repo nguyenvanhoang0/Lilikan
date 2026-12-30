@@ -11,7 +11,7 @@ export default [
     component: WikiNewSample,
   },
   {
-    id: "wiki-edit",
+    id: "wiki-edit-sample",
     place: "tab",
     titleKey: "wiki_edit.title",
     order: 312,

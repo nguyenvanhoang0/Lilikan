@@ -48,6 +48,9 @@ export interface WikiProfile {
   mode: WritingMode;
 }
 
+// Phần của hồ sơ mà bộ chọn cần.
+export type PickableProfile = Pick<WikiProfile, "id" | "title" | "other_names">;
+
 // Có thì trang là hồ sơ mới: hiện ô tên, `listed` là đã vào danh sách.
 export interface Naming {
   listed: boolean;

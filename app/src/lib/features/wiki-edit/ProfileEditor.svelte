@@ -1,7 +1,7 @@
 <!-- Trang soạn hồ sơ Wiki (A15 §1–3, mật độ theo A23 §3), dùng cho cả hồ sơ mới và hồ sơ đã có.
      Không tự đọc dữ liệu: mọi thay đổi đi qua các hàm nhận vào (phiếu P-B66). -->
 <script lang="ts">
-  import { onDestroy, onMount, tick, untrack } from "svelte";
+  import { onDestroy, onMount, tick, untrack, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import type { DocContent } from "../../editor/create-editor";
   import { t } from "../../i18n/translate";
@@ -16,6 +16,7 @@
   import { isComposing } from "../../ui/overlay/keyboard";
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import DroppedLine from "./DroppedLine.svelte";
   import { guardRoute } from "./leave-guard";
   import {
     addItem,
@@ -42,6 +43,7 @@
     type WritingMode,
   } from "./profile";
   import ProfilePicker from "./ProfilePicker.svelte";
+  import { moveItems, moveStep } from "./section-move";
   import SectionCard from "./SectionCard.svelte";
 
   interface Props {
@@ -53,22 +55,32 @@
     types: readonly WikiTypeEntry[];
     // Mục và trường của các mô-đun đang bật, theo thứ tự hiện.
     sections: readonly WikiSectionEntry[];
-    attributes: readonly WikiAttribute[];
-    // Hồ sơ đã vào danh sách của Truyện.
-    profiles: readonly WikiProfile[];
+    attributes?: readonly WikiAttribute[];
+    // Hồ sơ đã vào danh sách của Truyện. Bỏ trống thì không có Trích dẫn.
+    profiles?: readonly WikiProfile[];
     // ID trường đang ẩn ở cả Truyện.
-    hidden: readonly string[];
-    lang: string;
+    hidden?: readonly string[];
+    lang?: string;
+    // Không sửa được vì lý do khác tình trạng kho, ví dụ Wiki đang tắt hay hồ sơ ở Lưu trữ (phiếu P-E31).
+    locked?: boolean;
+    // Nút trên thanh, phần đầu trang và nội dung mục của màn thật.
+    lead?: Snippet;
+    content?: Snippet<[WikiSectionEntry]>;
+    // Mục có gì để hiện không; bỏ trống thì xét bài, trường và mục viết tại chỗ của `profile`.
+    hasContent?: (code: string) => boolean;
+    // Danh sách mục không chia nhóm khi nơi dùng không biết mục nào thuộc nhãn nào.
+    grouped?: boolean;
+    onmove?: (code: string, step: -1 | 1) => void;
     onedit: (id: string, update: ProfileEdit) => void;
-    onhide: (attributeId: string, hidden: boolean) => void;
+    onhide?: (attributeId: string, hidden: boolean) => void;
     // Tách mục viết tại chỗ thành hồ sơ loại `typeCode`; trả hàm hoàn tác.
-    onsplit: (
+    onsplit?: (
       profileId: string,
       sectionCode: string,
       item: TextItem,
       typeCode: string,
     ) => () => void;
-    onopen: (id: string) => void;
+    onopen?: (id: string) => void;
   }
 
   let {
@@ -78,10 +90,16 @@
     startSection,
     types,
     sections,
-    attributes,
+    attributes = [],
     profiles,
-    hidden,
-    lang,
+    hidden = [],
+    lang = "",
+    locked = false,
+    lead,
+    content,
+    hasContent,
+    grouped = true,
+    onmove,
     onedit,
     onhide,
     onsplit,
@@ -96,7 +114,7 @@
   ] as const;
 
   const readOnly = $derived(
-    situation === "read_only" || situation === "locked",
+    locked || situation === "read_only" || situation === "locked",
   );
   let page = $state<HTMLDivElement>();
   let retried = $state(false);
@@ -104,10 +122,11 @@
   let name = $state(untrack(() => profile.title));
   const unlisted = $derived(naming !== undefined && !naming.listed);
   const sameName = $derived(
-    unlisted ? findSameName(name, profiles, profile.id) : undefined,
+    unlisted ? findSameName(name, profiles ?? [], profile.id) : undefined,
   );
 
-  const has = (code: string) => sectionHasContent(profile, code, attributes);
+  const has = (code: string) =>
+    hasContent?.(code) ?? sectionHasContent(profile, code, attributes);
   // Mục đã mở thì ở yên khi tác giả xóa hết chữ, không thu lại giữa lúc gõ.
   const expanded = new SvelteSet<string>(
     untrack(() => profile.sections.filter(has)),
@@ -122,6 +141,9 @@
       ({ section_code: code }) =>
         profile.sections.includes(code) || profile.dropped.includes(code),
     ),
+  );
+  const dropped = $derived(
+    rows.filter(({ section_code }) => profile.dropped.includes(section_code)),
   );
   const present = $derived(
     rows.filter(({ section_code }) => profile.sections.includes(section_code)),
@@ -287,7 +309,7 @@
     { attribute_id, section_code }: WikiAttribute,
     setHidden = onhide,
   ): void {
-    setHidden(attribute_id, false);
+    setHidden?.(attribute_id, false);
     void focusNext(
       `[data-field="${attribute_id}"] :is(input:enabled, button)`,
       headingOf(section_code),
@@ -298,7 +320,7 @@
     const { attribute_id, name: field } = attribute;
     // Hoàn tác có thể bấm khi đã rời trang, lúc đó không đọc lại được hàm nhận vào.
     const setHidden = onhide;
-    setHidden(attribute_id, true);
+    setHidden?.(attribute_id, true);
     showToast({
       message: t("wiki_edit.hidden_toast", { field }),
       onundo: () => showField(attribute, setHidden),
@@ -320,7 +342,7 @@
   }
 
   function split(): void {
-    if (!splitting) return;
+    if (!splitting || !onsplit) return;
     const { section, item } = splitting;
     splitOpen = false;
     showToast({
@@ -361,7 +383,9 @@
         />
       </svg>
     </span>
-    <h1>{unlisted ? t("wiki_edit.new_title") : profile.title}</h1>
+    <h1 title={unlisted ? undefined : profile.title}>
+      {unlisted ? t("wiki_edit.new_title") : profile.title}
+    </h1>
     {#if present.length > 0}
       <SegmentedControl
         label={t("wiki_edit.mode")}
@@ -414,7 +438,7 @@
       </span>
       <Button
         label={t("wiki_edit.same_name.open")}
-        onclick={() => sameName && onopen(sameName.profile.id)}
+        onclick={() => sameName && onopen?.(sameName.profile.id)}
       />
       <Button
         label={t("wiki_edit.same_name.create")}
@@ -442,66 +466,79 @@
     </div>
   {/if}
 
-  {#each rows as section (section.section_code)}
+  {@render lead?.()}
+
+  {#each present as section, index (section.section_code)}
     {@const code = section.section_code}
-    {#if profile.sections.includes(code)}
-      <SectionCard
-        bind:this={cards[code]}
-        {section}
-        {profile}
-        attributes={attributes.filter(
-          ({ section_code }) => section_code === code,
-        )}
-        {hidden}
-        {profiles}
-        {typeNames}
-        {lang}
-        {readOnly}
-        expanded={expanded.has(code) || has(code)}
-        onexpand={() => expanded.add(code)}
-        onbody={(content: DocContent) => {
-          expanded.add(code);
-          edit(setBody(code, content));
-        }}
-        onvalue={(attributeId: string, value: string) => {
-          expanded.add(code);
-          edit(setValue(attributeId, value));
-        }}
-        onitem={(item: SectionItem) => edit(replaceItem(code, item))}
-        onhide={hideField}
-        onshow={(attribute: WikiAttribute) => showField(attribute)}
-        onsplit={(item: TextItem) => {
+    <SectionCard
+      bind:this={cards[code]}
+      {section}
+      {profile}
+      attributes={attributes.filter(
+        ({ section_code }) => section_code === code,
+      )}
+      {hidden}
+      profiles={profiles ?? []}
+      {typeNames}
+      {lang}
+      {readOnly}
+      content={content && body}
+      moves={onmove
+        ? moveItems(
+            present.map(({ name: label }) => label),
+            index,
+            readOnly,
+          )
+        : []}
+      onmove={(command: string) => {
+        const step = moveStep(command);
+        if (step) onmove?.(code, step);
+      }}
+      expanded={expanded.has(code) || has(code)}
+      onexpand={() => expanded.add(code)}
+      onbody={(content: DocContent) => {
+        expanded.add(code);
+        edit(setBody(code, content));
+      }}
+      onvalue={(attributeId: string, value: string) => {
+        expanded.add(code);
+        edit(setValue(attributeId, value));
+      }}
+      onitem={(item: SectionItem) => edit(replaceItem(code, item))}
+      onhide={onhide && hideField}
+      onshow={(attribute: WikiAttribute) => showField(attribute)}
+      onsplit={onsplit &&
+        ((item: TextItem) => {
           splitting = { section, item };
           splitType = DEFAULT_SPLIT_TYPE;
           splitOpen = true;
-        }}
-        onquote={() => {
+        })}
+      onquote={profiles &&
+        (() => {
           quoteSection = code;
           quoteOpen = true;
-        }}
-        ondrop={() => drop(section)}
-        {onopen}
-      />
-    {:else}
-      <div class="gone" data-dropped={code}>
-        <span>{t("wiki_edit.dropped", { section: section.name })}</span>
-        <button
-          type="button"
-          class="link"
-          disabled={readOnly}
-          aria-label={t("wiki_edit.show_again_named", { name: section.name })}
-          onclick={() => {
-            show(code);
-            void focusNext(headingOf(code));
-          }}
-        >
-          {t("wiki_edit.show_again")}
-        </button>
-      </div>
-    {/if}
-  {:else}
-    <p class="blank">{t("wiki_edit.blank")}</p>
+        })}
+      ondrop={() => drop(section)}
+      onopen={(id: string) => onopen?.(id)}
+    />
+    {#snippet body()}{@render content?.(section)}{/snippet}
   {/each}
+  {#if dropped.length > 0}
+    <DroppedLine
+      entries={dropped.map(({ section_code, name: label }) => ({
+        code: section_code,
+        name: label,
+      }))}
+      {readOnly}
+      onshow={(code: string) => {
+        show(code);
+        void focusNext(headingOf(code));
+      }}
+    />
+  {/if}
+  {#if rows.length === 0}
+    <p class="blank">{t("wiki_edit.blank")}</p>
+  {/if}
 </div>
 
 <Dialog
@@ -533,13 +570,22 @@
   size="medium"
 >
   <div class="groups">
-    {@render sectionChecks(t("wiki_edit.sections.shared"), groups.shared)}
-    {#if groups.own.length > 0}
+    {@render sectionChecks(
+      t(grouped ? "wiki_edit.sections.shared" : "wiki_edit.sections.all"),
+      groups.shared,
+    )}
+    {#if !grouped}
+      <!-- Kho thật chỉ trả mục hợp với nhãn của hồ sơ (phiếu P-E31). -->
+    {:else if groups.own.length > 0}
       {@render sectionChecks(t("wiki_edit.sections.own"), groups.own)}
     {:else}
       <p class="hint">{t("wiki_edit.sections.own_empty")}</p>
     {/if}
-    {#if otherShown}
+    {#if !grouped}
+      {#if profile.types.length === 0}
+        <p class="hint">{t("wiki_edit.sections.own_empty")}</p>
+      {/if}
+    {:else if otherShown}
       <div bind:this={otherGroup}>
         {@render sectionChecks(t("wiki_edit.sections.other"), groups.other)}
       </div>
@@ -609,7 +655,7 @@
 
 <ProfilePicker
   bind:open={quoteOpen}
-  profiles={profiles.filter(({ id }) => id !== profile.id)}
+  profiles={(profiles ?? []).filter(({ id }) => id !== profile.id)}
   {typeNames}
   initialQuery={situation === "no_match"
     ? t("wiki_edit.pick.no_match_sample")
@@ -629,7 +675,9 @@
     inline-size: 100%;
     max-inline-size: calc(var(--space-8) * 11);
     margin-inline: auto;
-    padding: 0 var(--space-4) var(--space-7);
+    /* Thông báo nổi che mép dưới: chừa chỗ để dòng cuối cuộn lên trên nó được. */
+    --toast-offset: calc(var(--space-8) * 2);
+    padding: 0 var(--space-4) var(--toast-offset);
   }
 
   .bar {
@@ -764,17 +812,6 @@
   .link:disabled {
     opacity: 0.45;
     cursor: default;
-  }
-
-  .gone {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-1) var(--space-4);
-    border: var(--border-width) dashed var(--color-line);
-    border-radius: var(--radius-control);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-secondary);
   }
 
   .groups {
