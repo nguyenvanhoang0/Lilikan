@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** `src-tauri/src/backup.rs`, worker chỉ mục của [P-B54](P-B54-vong-doi-worker-tim-kiem.md) (#484), [P-B41](P-B41-lenh-tauri-y-tuong.md), [P-B42](P-B42-lenh-tauri-wiki.md), màn Tìm kiếm ([P-B29](P-B29-noi-man-tim-lenh-that.md)).
 - **Bản sửa của** Không có. Câu hỏi 1 của mô phỏng P-B41 (#585), chủ dự án đồng ý mở phiếu 22/12 20:03. Hai bộ chiếu `IdeaSearchProjector`, `WikiSearchProjector` đã có ở lõi nhưng app chỉ chốt sổ mặc định, vốn chỉ có bản văn. Sửa 23/12 (TL) theo mô phỏng #700, chủ dự án đồng ý 22:07: ai đánh thức worker, phạm vi N5, ca 4 đủ lớn; cả báo cáo định kì 16:30. [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 2; câu 1 của [P-K07](P-K07-bai-viet-cua-muc-wiki.md) (TL 29/12). Phạm vi rộng thêm nên cần mô phỏng vòng 2. TL sửa theo mô phỏng [#1217](https://github.com/nguyenvanhoang0/Lilikan/pull/1217) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1217 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (7A) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1217 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C11](P-C11-cap-nhat-fts5-sau-khi-ghi.md), [P-M16](P-M16-y-tuong-ghi-nhanh-tag-danh-sach-tim.md), [P-M18](P-M18-wiki-tao-ho-so-ten-bi-danh-luu-tru.md) đã gộp) ([P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã gộp #484); **Mở khóa** ca tìm của [P-B46](P-B46-noi-trang-y-tuong.md)
 
 ## Mục lục đọc
@@ -80,6 +80,7 @@ Tác giả ghi ý «Trả kiếm bên cầu», gắn thẻ «Kết truyện», t
 - [x] Ca 5 · Nhập gói có ý và hồ sơ vào kho đang mở: chỉ mục bắt kịp thì tìm ra.
 - [x] Ca 6 · Vắng `source_parts`: kết quả và số đếm như trước phiếu.
 - [ ] Các lệnh kiểm ở mục Lệnh của `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1344 đã duyệt Đạt.
 
 ## Không làm
 
@@ -104,3 +105,5 @@ Hiện nhóm Ý tưởng, Hồ sơ Wiki trên màn Tìm kiếm; nguồn tìm c�
 - **Còn mở** CI ở commit cuối, nhất là Windows.
 - **Tiêu hao** 2 phiên. Không có số đo hạn mức.
 - **Câu hỏi cho TL** Phiếu dặn «ca đỏ vì phần khác của lõi thì dừng». Người làm hiểu các ca N1 ở trên đỏ vì chính `index/0002` phiếu cho phép nên sửa tiếp, theo lệ của P-C31, P-C32. Nếu TL muốn khác thì báo ở PR.
+
+**Đóng phiếu (TL, 30/12):** PR #1344 đã gộp vào `main` qua PR ghép #1415. Đúng: ca N1 đỏ vì chính `index/0002` phiếu cho phép thì sửa tiếp, theo lệ P-C31, P-C32.

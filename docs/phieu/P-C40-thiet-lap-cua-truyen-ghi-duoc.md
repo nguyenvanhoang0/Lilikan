@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C40`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C40`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/received.rs` | dòng 15–75 | 15–75 | 179 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 95–180 | 95–180 | 356 |
 | 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 279–291 | 279–291 | 251 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 202–209 | 202–209 | 212 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 202–209 | 202–209 | 249 |
 
 ## Mục tiêu
 

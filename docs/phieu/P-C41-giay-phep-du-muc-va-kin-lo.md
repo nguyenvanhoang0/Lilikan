@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Trợ giúp, bộ cài.
 - **Bản sửa của** Không có. Ba câu ở Bàn giao và hai mục Nên sửa của duyệt [#1366](https://github.com/nguyenvanhoang0/Lilikan/pull/1366) ([P-C39](P-C39-danh-sach-giay-phep-phan-mem.md)). TL trả lời 30/12.
 
-- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C39](P-C39-danh-sach-giay-phep-phan-mem.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thẳng · **Dấu** — · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C39](P-C39-danh-sach-giay-phep-phan-mem.md) đã gộp #1366); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-C39-danh-sach-giay-phep-phan-mem.md` | dòng 25–68 | 25–68 | 603 |
+| 1 | `docs/phieu/P-C39-danh-sach-giay-phep-phan-mem.md` | dòng 25–68 | 25–68 | 605 |
 
 ## Mục tiêu
 

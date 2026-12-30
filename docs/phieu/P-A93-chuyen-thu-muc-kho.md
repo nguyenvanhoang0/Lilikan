@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/folder.rs` | dòng 26–175 | 26–175 | 561 |
 | 2 | `src-tauri/src/vault/relink.rs` | dòng 1–96 | 1–96 | 277 |
-| 3 | `src-tauri/src/backup.rs` | dòng 197–340 | 197–340 | 350 |
+| 3 | `src-tauri/src/backup.rs` | dòng 197–340 | 197–340 | 342 |
 | 4 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 97–106 | 97–106 | 298 |
 | 5 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 153–163 | 153–163 | 163 |
 | 6 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 20–48 | 20–48 | 177 |

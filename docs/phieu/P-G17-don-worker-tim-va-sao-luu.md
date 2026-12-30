@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/backup/automatic.rs` | dòng 96–120 | 96–120 | 122 |
-| 2 | `src-tauri/src/backup/automatic.rs` | dòng 336–364 | 336–364 | 91 |
+| 2 | `src-tauri/src/backup/automatic.rs` | dòng 336–364 | 336–364 | 93 |
 | 3 | `src-tauri/src/tests/package_jobs/automatic/library.rs` | dòng 310–336 | 310–336 | 85 |
 | 4 | `src-tauri/src/tests/wiki_volumes.rs` | dòng 10–40 | 10–40 | 89 |
 

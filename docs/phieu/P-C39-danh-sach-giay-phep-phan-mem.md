@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Trợ giúp, bộ cài.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-106. P-B77, P-E03 để danh sách này cho phiếu riêng. TL sửa 30/12 theo mô phỏng [#1320](https://github.com/nguyenvanhoang0/Lilikan/pull/1320). TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 2. TL chốt 30/12 theo mô phỏng vòng 2 [#1341](https://github.com/nguyenvanhoang0/Lilikan/pull/1341).
 
-- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1341 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1341 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -58,6 +58,7 @@ Tác giả mở Trợ giúp, «Giấy phép phần mềm», thấy Tauri, Svelte
 - [x] Được đổi ca «reads bundled notices after retry» ở `live-settings.spec.js`.
 - [x] Mở hộp dưới 200 ms trên Linux; đi hết bằng bàn phím.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1366 đã duyệt Đạt.
 
 ## Không làm
 
@@ -79,3 +80,5 @@ Tác giả mở Trợ giúp, «Giấy phép phần mềm», thấy Tauri, Svelte
   1. `zstd-sys` có `zstd/COPYING` (GPL-2.0) vì zstd cho chọn BSD hoặc GPL. Phiếu bảo lấy mọi tệp ở thư mục con nên văn bản này đang hiện. Đề xuất bỏ.
   2. Mục WebView2 mới có giấy phép của SDK. Bộ cài còn mang trình cài WebView2 Runtime theo điều khoản riêng của Microsoft. Có cần thêm không?
   3. Bộ cài dùng phần bổ trợ `nsis_tauri_utils` của Tauri, không nằm trong tệp khóa. Đề xuất thêm một mục ghi tay.
+
+**Đóng phiếu (TL, 30/12):** PR #1366 đã gộp vào `main` qua PR ghép #1415. Cả ba câu: bỏ văn bản GPL của `zstd` (app dùng theo BSD), thêm mục WebView2 Runtime và `nsis_tauri_utils`; hai mục Nên sửa cũng vào [P-C41](P-C41-giay-phep-du-muc-va-kin-lo.md).

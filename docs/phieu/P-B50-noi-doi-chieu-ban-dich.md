@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo (đầu khung, menu ⋯ của bản chính); màn mẫu của [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md); phiếu nối Thuật ngữ và gói ngữ cảnh của [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối của [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), lõi [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M74](P-M74-luot-ra-ban-dich.md). Viết theo lệnh chủ dự án 28/12 08:21; nhận hai câu trả lời 28/12 08:12 ghi ở Bàn giao P-B86. Sửa 28/12 (TL) theo mô phỏng #979 và báo cáo 28/12 08:30, chủ dự án đồng ý 28/12 14:00: cho thêm một hàm đọc theo lô ở N4, thứ tự kiểm khi gửi lại, cách mở cạnh nhau, đầu khung khi bản dịch mở một mình, hoàn tác đổi nguồn. Thu lại 30/12 (Quyết định TL trên #1175): chỉ còn lõi và lệnh; giao diện sang [P-F58](P-F58-noi-mo-va-tao-ban-dich.md), [P-F59](P-F59-noi-ra-ban-dich.md). **Người kiểm** chờ [P-E04](P-E04-noi-bo-cong-cu.md) gộp.
 
-- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #979 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #979 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) (khung thật, «Sửa ở đây»); ([P-B56](P-B56-lenh-tauri-phien-ban.md) (lệnh `ver_list`), [P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), [P-M74](P-M74-luot-ra-ban-dich.md) đã gộp); **Mở khóa** [P-G25](P-G25-ban-dich-thuoc-chuong.md), [P-F58](P-F58-noi-mo-va-tao-ban-dich.md), [P-F59](P-F59-noi-ra-ban-dich.md)
 
 ## Mục lục đọc
@@ -124,7 +124,9 @@ Hai lệnh `tr_review_record`, `tr_review_undo` đã có trong danh mục, gọi
 - [x] Năm lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [x] Bộ thử của P-M25, P-M74, P-B45 đạt, không nới kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, `pnpm` (lint, check, build), Node đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1175 đã duyệt Đạt.
 - [ ] **Người kiểm:** tạo, dịch, rà một Chương trên app Windows. Cần Truyện đã bật «Bản dịch song song»; app có chỗ bật từ [P-E04](P-E04-noi-bo-cong-cu.md). Làm được sau khi P-F58, P-F59 xong.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -147,3 +149,5 @@ Thuật ngữ bản dịch (A28) và gói ngữ cảnh của [P-M30](P-M30-doi-c
 **Câu hỏi cho TL:** không còn; bốn câu trước đã có Quyết định TL 30/12.
 
 **Tiêu hao:** ba phiên; % hạn mức không đo được; ngữ cảnh cao nhất khoảng 240k (phiên hai).
+
+**Đóng phiếu (TL, 30/12):** PR #1175 đã gộp vào `main` qua PR ghép #1415. Hai mục Nên sửa giao [P-G25](P-G25-ban-dich-thuoc-chuong.md).

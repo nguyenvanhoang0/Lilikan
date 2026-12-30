@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@
 | 8 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | dòng 30–43 | 30–43 | 360 |
 | 9 | `app/src/app/App.svelte` | dòng 323–343 | 323–343 | 79 |
 | 10 | `app/src/app/App.svelte` | dòng 1491–1514 | 1491–1514 | 37 |
-| 11 | `app/src/lib/features/settings-general/settings.ts` | dòng 52–88 | 52–88 | 114 |
+| 11 | `app/src/lib/features/settings-general/settings.ts` | dòng 52–88 | 52–88 | 124 |
 | 12 | `app/src/lib/ui/token/tokens.css` | dòng 13–41 | 13–41 | 122 |
 
 ## Mục tiêu
