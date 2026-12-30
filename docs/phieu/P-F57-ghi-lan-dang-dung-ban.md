@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ.
-- **Bản sửa của** Không có. Gộp P-F56 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116, MD-117, MD-120, MD-121, MD-125. Lệnh đổi tên, đặt mặc định nơi đăng có sẵn, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md).
+- **Bản sửa của** Không có. Gộp P-F56 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116, MD-117, MD-120, MD-121, MD-125. Lệnh đổi tên, đặt mặc định nơi đăng có sẵn, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md), [P-F18](P-F18-trang-truyen-co-tab.md); **Mở khóa** —
@@ -74,6 +74,11 @@ Ngày 05 ghi lần đăng của tối 01/12: đổi ngày thì hộp tự chọn
 | 5 | Đã đăng rồi đặt «Xong nháp» cho bản mới | nhãn «Xong nháp» kèm dấu «Đã đăng» ở cả ba trang |
 | 6 | Chương có chữ, chưa đặt nhãn | «Đang viết» ở cả ba trang; Chương trống là «Dự kiến» |
 | 7 | Quyển có Chương đã đăng vào Lưu trữ | Lần đăng vẫn có hàng đó kèm «Đang ở Lưu trữ», liên kết còn bấm được; đầu trang «33 đã đăng, 1 ở Lưu trữ» |
+| 8 | Quyển, Chương chưa đặt tên; hai Quyển đều chưa tên | «Quyển 2 · chưa đặt tên», «Chương 3 · chưa đặt tên» ở hàng, ô lọc, hộp và ô chọn Chương; Quyển có tên thì «Quyển 2 · Gió chướng». Số Quyển theo thứ tự của `volumes`. Nay là chỗ trống (HD-234) |
+| 9 | Thêm nơi đăng đầu tiên; «Bỏ lọc»; «Thử lại», «Tiếp tục» | focus không về `body`: thêm xong về «Ghi lần đăng…», còn lại về tiêu đề khi nút không còn (HD-236) |
+| 10 | Hộp «Thêm nơi đăng»: gõ tên rồi Enter; ghi lỗi | thêm được bằng Enter, trừ lúc đang ghép chữ; lỗi theo kiểu lỗi của ô; «Thêm» là nút chính (HD-237) |
+| 11 | Chỉ có một nơi đăng; chưa có nơi nào | hộp ghi chữ thường «Trang tác giả», không vẽ thành nút; ẩn bộ lọc Đích (HD-238) |
+| 12 | «Đã đăng · chưa gắn bản» ở Giấy ấm | tương phản từ 4,5 : 1; nay 4,45 (HD-240) |
 
 ### Phạm vi sửa
 

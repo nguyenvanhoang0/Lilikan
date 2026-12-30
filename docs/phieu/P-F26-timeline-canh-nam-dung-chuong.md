@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Timeline của Truyện.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-56 (đỏ), MD-60. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 2 đến 4. TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). TL sửa 30/12 theo mô phỏng [#1394](https://github.com/nguyenvanhoang0/Lilikan/pull/1394).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1394 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1394 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) đã gộp #1334); **Mở khóa** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md), [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md)
 
 ## Mục lục đọc
@@ -63,6 +63,8 @@ Tác giả đánh dấu 40 cảnh ở 25 Chương rồi mở Timeline: mỗi c�
 - Bấm ô ở Bản đồ Chương bằng chuột: tô nền dòng Chương vừa tới, giữ tới lần bấm hay cuộn kế (HD-173).
 - Timeline độc lập (không thuộc Truyện) tiếp tục đọc `tl_view_get`: `tl_narrative_list` chỉ nhận Truyện.
 - Mở Chương kèm đoạn: thêm một prop tùy chọn ở `FeatureViewProps` (`app/src/lib/shell/registry.ts`).
+- Quyết định TL 30/12 (#1424): số cảnh theo luật của P-E65. Chương ngoại truyện ghi «Ngoại truyện 1.1», không trùng «1.1» của Chương 1; Chương không có số thì ghi kèm tên Chương. Áp cho cả hộp «Dùng ở…».
+- Quyết định TL 30/12 (#1424): bấm cảnh «Cần gắn lại» thì mở Chương, không tô đoạn nào, kèm câu «Cảnh này chưa gắn với đoạn nào».
 
 ## Miền hỗ trợ
 
@@ -71,9 +73,9 @@ Tác giả đánh dấu 40 cảnh ở 25 Chương rồi mở Timeline: mỗi c�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -88,4 +90,13 @@ Gắn đoạn vào cảnh dự kiến có sẵn (chờ chủ dự án).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9. Đọc thêm `m04_tl/reader.rs` (luật xếp cảnh), `scene-forms/` (cách tô đoạn), `App.svelte`, `StudioPage.svelte`, `page-scroll.ts` (đường quay lại), vì phiếu nối vào đó.
+- **Đã xong:** cảnh có bản văn nằm dưới Chương với số «12.1», nhóm dự kiến chỉ còn cảnh chưa có bản văn; bấm Chương, cảnh thì mở và tô đúng đoạn. Quay lại bằng «← Timeline» hay phím Lùi đều về đúng chỗ cuộn, Arc đang chọn. Hai Quyết định TL ở #1424 đã làm.
+- **Cách làm:** chỗ đang xem ghi vào tham số địa chỉ của Timeline trước khi đi. Cột Cảnh đang đóng thì bấm hay gõ vào bài là bỏ tô, vì nút «Bỏ tô» nằm ở cột.
+- **Kiểm:** ca đỏ trên mã cũ ở lõi (5), cầu mẫu (1), màn (14); bộ kiểm đầy đủ ở thân PR. Đo ở bản dev, 3.000 Chương và 10.000 cảnh: mở 3,3–4,0 giây, khung cuộn trung vị 17–22 ms, p95 22–42 ms.
+- **Kỳ vọng đã đổi:** `chapter_scenes_follow_paragraphs_across_reopen` (P-M72). `archiving_the_chapter_…` (P-E33, `src-tauri`): cảnh của Chương ở Lưu trữ thôi rơi xuống Chưa phân bổ, theo Bất biến 1. Ca P-E19 «a story without a timeline…» giữ kỳ vọng, chỉ thêm dữ liệu giả cho `tlNarrativeList`.
+- **Chỗ lệch bản sao:** A25 không vẽ số cảnh, nhãn «Cần gắn lại», «← Timeline». Nợ hình: [P-F26](../phat-trien/no-hinh/P-F26.md).
+- **Còn mở:** ô Người kiểm trên Windows. Dòng Chương ngoại truyện vẫn ghi «Chương 1» tới khi P-F13 gộp; số cảnh đã ghi đúng loại. `read_unwritten` còn lọc lặp điều kiện mới của `read_planned`, để nguyên vì ngoài Phạm vi.
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:** cảnh có bản văn ở Doc không thuộc Chương nào (ví dụ Doc bản dịch) hiện ở nhóm dự kiến theo ca thử của P-E65, trái Bất biến 1. App chưa có đường tạo ra ca này. Đã giữ theo P-E65 để cảnh không biến mất; có cần nhãn riêng không?

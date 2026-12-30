@@ -46,7 +46,7 @@ const ACTIVE_CHAPTERS: &str = "
     WHERE cp.context_id = ?1 AND c.detached = 0 AND o.lifecycle = 'active' AND o.presence = 'present'
       AND (cp.volume_id IS NULL OR (v.detached = 0 AND vo.lifecycle = 'active' AND vo.presence = 'present'))";
 
-// Giữ cả lần gỡ khi lần chuỗi. Chỉ nối cùng Chương và cùng giờ trong phạm vi này.
+// Bỏ qua lần ghi nhầm đã bỏ (P-G22). Giữ cả lần gỡ khi lần chuỗi. Chỉ nối cùng Chương và cùng giờ trong phạm vi này.
 // UNION bỏ cặp đã gặp để chuỗi vòng của gói sửa tay cũng dừng.
 // ?3 trống khi N2 chọn trên mọi đích. Tách phần dư trước khi cộng độ lệch
 // để không tràn i64. Dịch phần dư lên hai ngày rồi trừ lại để SQLite chia
@@ -60,6 +60,7 @@ pub(super) const ORDERED_PUBLICATIONS: &str = "
                 + 2 * 86400000) / 86400000 - 2 AS local_day
         FROM pub_records
         WHERE context_id = ?1 AND (?2 IS NULL OR language_tag = ?2) AND (?3 IS NULL OR target_id = ?3) AND edition_id IS NULL
+          AND voided_utc_ms IS NULL
           AND (?4 IS NULL OR chapter_id = ?4)
     ), same_time_replacements AS (
         SELECT child.publication_id AS child_id, parent.publication_id AS parent_id
@@ -187,7 +188,7 @@ pub fn summarize_progress(
                    AND NOT EXISTS (
                        SELECT 1 FROM pub_records p
                        WHERE p.context_id = wp.context_id AND p.chapter_id = wp.chapter_id
-                         AND p.language_tag = wp.language_tag
+                         AND p.language_tag = wp.language_tag AND p.voided_utc_ms IS NULL
                    )
              )"),
             scope, |row| row.get(0),
@@ -258,6 +259,7 @@ pub(super) fn ready_rows(
                           AND prior.context_id = ?1 AND prior.chapter_id = r.chapter_id
                           AND prior.language_tag = ?2 AND prior.target_id = pr.target_id
                           AND prior.record_kind IN ('publish', 'republish') AND prior.edition_id IS NULL
+                          AND prior.voided_utc_ms IS NULL
                     ), 0), r.progress_id, pr.target_id, r.revision_id
              FROM current_ready r JOIN pub_readiness pr USING (progress_id)
              JOIN active_chapters cp USING (chapter_id)
@@ -284,6 +286,7 @@ pub(super) fn ready_rows(
                     progress_id: Uuid::from_bytes(row.get(3)?),
                     target_id: Uuid::from_bytes(row.get(4)?),
                     revision_id: Uuid::from_bytes(row.get(5)?),
+                    is_update: Some(!initial),
                 },
                 initial,
             ));

@@ -86,7 +86,7 @@ const FILTER: &str =
 // đứng trước, cộng các mục cùng lượt đứng trước. Mục cùng lượt không tính theo `visible` vì Quyển của chúng cũng
 // đang ở Lưu trữ; lượt khác thì không đếm.
 // Tính trên cả ngữ cảnh trước lọc loại và phân trang để số đổi theo thứ tự kể.
-pub(super) const NUMBERS: &str = "WITH volume_numbers AS (
+pub(crate) const NUMBERS: &str = "WITH volume_numbers AS (
  SELECT v.volume_id,1+count(*) FILTER (WHERE o.lifecycle='active' AND o.presence='present')
    OVER (PARTITION BY v.story_id ORDER BY v.sort_key,v.volume_id
          ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS num
