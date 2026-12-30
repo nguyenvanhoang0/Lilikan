@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ, sao lưu.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116 (đỏ), MD-117, MD-119, MD-120, MD-122, MD-123. TL đã đọc `snapshot.rs`: `pickable` chỉ là bản ghi nội dung mới nhất của mỗi phiên bản.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116 (đỏ), MD-117, MD-119, MD-120, MD-122, MD-123. TL đã đọc `snapshot.rs`: `pickable` chỉ là bản ghi nội dung mới nhất của mỗi phiên bản. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md).
 
 - **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F56](P-F56-tien-do-dem-dung.md), [P-F57](P-F57-ghi-lan-dang-dung-ban.md)
@@ -35,12 +35,12 @@ Tối 01/12 đăng Chương 12. Ngày 03 sửa đoạn cuối, vẫn ở v1. Ng�
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu | lượt đọc trả thêm mốc cuối phiên của mỗi phiên bản, kèm giờ lưu; ghi được bản của 01/12 |
+| 1 | Ca ở Mục tiêu | lượt đọc trả thêm **bản lưu cuối của mỗi buổi**, nhiều buổi trong ngày thì mỗi buổi một bản, kèm giờ lưu; ghi được bản của 01/12. Buổi khép vì app sập, không có mốc cuối phiên, vẫn có bản |
 | 2 | Chương 400 mốc; mốc đã bị dọn | trả tối đa một số mốc mỗi Chương theo tham số, gần nhất trước; mốc đã dọn không có |
-| 3 | Sửa ngày, liên kết, bản của một lần đăng | giá trị mới; thứ tự «lần ghi sau là mới nhất» ([P-M80](P-M80-lan-dang-ghi-sau-la-moi-nhat.md)) không đảo |
+| 3 | Sửa ngày, liên kết, bản của một lần đăng | giá trị mới; sửa liên kết, bản thì thứ tự không đảo; **sửa ngày** thì xếp lại theo ngày mới, cùng ngày thì lần ghi sau đứng sau ([P-M80](P-M80-lan-dang-ghi-sau-la-moi-nhat.md)), và dấu «Đã đăng» tính lại theo thứ tự đó |
 | 4 | Bỏ lần ghi nhầm | Chương về nhãn trước đó, xác nhận sẵn sàng lại được; Hoàn tác trả đủ |
 | 5 | Bỏ lần đăng mà một lần đăng lại hay lần gỡ đang trỏ tới | từ chối, nêu lần nào |
-| 6 | Ghi 32 Chương một lượt, một nơi, ngày đầu và nhịp đăng | cả lượt hoặc không gì; một `op_id`; Hoàn tác cả lượt; Chương đã có lần đăng ở nơi đó thì nêu tên, không ghi đè |
+| 6 | Ghi 32 Chương một lượt, một nơi, ngày đầu và nhịp đăng | cả lượt hoặc không gì; một `op_id`; Hoàn tác cả lượt; có Chương đã có lần đăng ở nơi đó thì **từ chối cả lượt** và nêu tên các Chương; giao diện bỏ chúng ra rồi gửi lại bằng `op_id` mới |
 | 7 | Quyển có Chương đã đăng vào Lưu trữ | lượt đọc trả tên, số và dấu «ở Lưu trữ» cho lần đăng đó |
 | 8 | Chương đã đăng v1, xác nhận sẵn sàng v2 | lượt đọc nói rõ đó là bản cập nhật, không phải Chương mới |
 | 9 | Đã biên tập rồi đặt lại «Đang viết» | nhãn trả về là «Đang viết» |
@@ -49,12 +49,13 @@ Tối 01/12 đăng Chương 12. Ngày 03 sửa đoạn cuối, vẫn ở v1. Ng�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m09_pub/` và bộ thử; `crates/lilikan-core/src/foundation/n4_versions/` chỉ phần đọc mốc cuối phiên; `src-tauri/src/` (adapter, `main.rs`); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mở rộng `pub_story_progress_get`; ba lệnh `pub_record_update`, `pub_record_void`, `pub_record_add_many`, phiếu cho phép); `tham_so_mac_dinh.toml` (số mốc mỗi Chương); **tối đa một** migration ở `m09_pub/`; tệp sinh.
+`crates/lilikan-core/src/modules/m09_pub/` và bộ thử; `crates/lilikan-core/src/foundation/n4_versions/` chỉ phần đọc bản lưu cuối mỗi buổi; `src-tauri/src/` (adapter, `main.rs`); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mở rộng `pub_story_progress_get`; ba lệnh `pub_record_update`, `pub_record_void`, `pub_record_add_many`, phiếu cho phép); `tham_so_mac_dinh.toml` (số mốc mỗi Chương); **tối đa một** migration ở `m09_pub/`; tệp sinh.
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch:** bỏ là đánh dấu hay xóa dòng, dạng Hoàn tác, câu SQL của mốc cuối phiên ở 3.000 Chương.
+- **Phiên đầu chỉ nộp kế hoạch:** bỏ là đánh dấu hay xóa dòng, dạng Hoàn tác, câu SQL của bản lưu cuối mỗi buổi ở 3.000 Chương.
 - **Một luật nhãn cho mọi trang:** nhãn là lần đặt **gần nhất**, như trang Quyển ([P-B79](P-B79-doi-gom-chuong-va-thu-tu-ke.md)); «Đã đăng» là dấu riêng khi có lần đăng còn hiệu lực. Nay lượt đọc của Tiến độ trả mốc **cao nhất**.
+- Nhãn chỉ có bốn mức như nay (Dự kiến, Đang viết, Xong nháp, Đã biên tập); «Sẵn sàng», «Đã đăng» là dấu riêng, không phải mức thứ năm.
 - Số câu SQL không theo số Chương.
 - **Chưa rõ bản:** `pub_record_add` đã ghi được khi thiếu bản. Màn có cho chọn hay không chờ chủ dự án.
 

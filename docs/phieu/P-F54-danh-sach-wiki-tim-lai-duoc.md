@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, đường quay lại.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
@@ -30,19 +30,19 @@
 | # | Nay | Sau khi sửa |
 |---|---|---|
 | 1 | Hạnh, sang Bến Gió, «Quay lại» về Thư viện | về Hạnh, đúng chỗ cuộn; đi vòng qua nhiều màn vẫn ra được nơi mở đầu tiên. Soát mọi màn có `id` hoặc `story` trong địa chỉ |
-| 2 | Không xếp được | ô «Sắp xếp»: «Tên A–Z» (mặc định), «Sửa gần nhất»; nhớ khi quay lại |
+| 2 | Không xếp được | ô «Sắp xếp»: «Tên A–Z» (mặc định), «Sửa gần nhất» theo đúng **ngày hiện trên hàng**; nhớ khi quay lại |
 | 3 | «Số mục mỗi trang» đổi mà Wiki vẫn 24 | theo `lib.page_size`; danh sách Lưu trữ, Tiến độ, Cần xử lý cũng vậy nếu chỉ đổi một hằng, không thì ghi ở Bàn giao |
 | 4 | Không khớp: chỉ có câu, không nút | «Bỏ lọc» xóa chữ và hai bộ lọc, focus về ô tìm; đứng trước «+ Tạo hồ sơ». Esc trong ô tìm xóa chữ |
 | 5 | Sang trang vẫn ở cuối danh sách; tới trang cuối thì focus về `body` | đầu danh sách vào khung nhìn như Lưu trữ; nút vừa bấm bị khóa thì focus sang nút còn lại (sửa ở `Pagination`) |
 | 6 | Đọc lại lỗi khi đang ở giữa danh sách: «Thử lại» ở ngoài khung nhìn | giữ danh sách cũ, thông báo nổi có «Thử lại»; đọc xong focus về ô tìm; trang hồ sơ thì về tiêu đề |
 | 7 | Đang tải: mất ô tìm và bộ lọc | giữ thanh công cụ, 3 đến 5 hàng chờ, `aria-busy` |
-| 8 | Mọi hồ sơ cùng hình quyển sách | bảy hình theo loại, lấy ở A4, màu chữ chung; có cả cạnh tên ở trang hồ sơ |
+| 8 | Mọi hồ sơ cùng hình quyển sách | bảy hình theo loại, lấy ở A4, màu chữ chung; có cả cạnh tên ở trang hồ sơ. Nhiều loại thì lấy loại đứng đầu ở danh mục; loại lạ giữ hình quyển sách |
 | 9 | «Nguồn: Mùa gió chướng» trên trang hồ sơ | «Thuộc về: …», để «Nguồn» chỉ còn nghĩa căn cứ; bộ lọc giữ chữ «Nguồn» |
 | 10 | Ngày sửa xuống hai dòng; hàng khớp 12 tên khác cao 142 px; «Đang ở Lưu trữ» như nội dung | ngày một dòng; hai tên đầu rồi «+10»; dấu Lưu trữ là nhãn mờ, trang hồ sơ dùng dải báo |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/wiki-browse/`, `app/src/app/App.svelte` (chỉ đường quay lại), `app/src/lib/ui/basic/Pagination.svelte`, `app/src/lib/ui/` (bảy hình, ở chỗ biểu tượng đang có), hằng số trang của `archive`, `progress`, `review-queue`; `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/wiki-browse/`, `app/src/app/App.svelte` (đường quay lại, và truyền cỡ trang qua `app/src/lib/shell/`), `app/src/lib/ui/basic/Pagination.svelte`, `app/src/lib/ui/` (bảy hình, ở chỗ biểu tượng đang có), hằng số trang của `archive`, `progress`, `review-queue`; `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 

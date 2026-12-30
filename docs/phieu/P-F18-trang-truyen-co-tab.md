@@ -44,6 +44,7 @@
 | 7 | Tải lại, Lùi, Tiến; địa chỉ trỏ tab của công cụ đang tắt | đúng tab; về «Quyển và Chương» |
 | 7b | Cờ công cụ trả về chậm; đọc cờ lỗi | giữ tab mà địa chỉ nêu, không nháy; hiện tab đầu nhưng **không đổi địa chỉ** |
 | 8 | Kho chỉ đọc | mọi tab đọc được, nút ghi mờ kèm lý do |
+| 9 | Truyện tắt Timeline, một Quyển bật riêng | theo ca 5 của [P-F62](P-F62-bo-cong-cu-noi-that.md): liên kết Timeline vẫn hiện |
 
 ## Phạm vi sửa
 

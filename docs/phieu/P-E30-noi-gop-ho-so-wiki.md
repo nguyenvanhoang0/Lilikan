@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki, Cần đối chiếu.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 4. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 5. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 5. Loại của mục cần xem lấy từ [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 4. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 5. TL sửa 29/12 08:15 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0730.md), mục 5. Loại của mục cần xem lấy từ [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md). TL sửa 30/12 theo [đối chiếu 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164 đến HD-169.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md), [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) đã gộp) ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md) đã gộp #1196) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
@@ -44,6 +44,11 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 | 7 | Hồ sơ có 2.000 chỗ dùng | số câu SQL xem trước không tăng theo số chỗ |
 | 8 | Sửa **bài viết** ở hồ sơ đích rồi hoàn tác (sau P-K09) | được, theo Bất biến 7 của P-K09 |
 | 9 | Bấm Gộp khi chưa đếm xong chỗ dùng | nút mờ, không gửi lệnh |
+| 10 | Mở từ «Ông lái đò» (9 chỗ dùng), chọn «Ông Sáu» (30 chỗ dùng) | mặc định giữ «Ông Sáu» (A1.2 #73: bên có nhiều trường và liên kết hơn); có «Đổi bên giữ lại», đổi xong xem trước tính lại |
+| 11 | Nhãn trong hộp | ô chọn «Hồ sơ sẽ gộp với «Ông Sáu»»; dưới ô luôn có dòng «Giữ «Ông Sáu». «Ông lái đò» thành bí danh.»; nút «Gộp vào «Ông Sáu»» |
+| 12 | Muốn biết hồ sơ bị gộp đang dùng ở đâu | danh sách nhóm mở được, dùng lại `PlaceGroups.svelte` của hộp Lưu trữ |
+| 13 | Hai hồ sơ không có quan hệ với nhau, không cùng cảnh nào, tên không giống | hỏi lần hai, nêu đúng các lý do đó; không hiện điểm số |
+| 14 | Hồ sơ đang ở Lưu trữ | không có Gộp; ⋯ chỉ còn «Khôi phục» như P-E05 |
 
 ## Phạm vi sửa
 
@@ -53,6 +58,8 @@ Tác giả nhận ra «Sáu lái đò» và «Ông Sáu» là một. Hộp gộp
 
 - Lệnh mới `wiki_merge_preview` (query): số chỗ chuyển theo mô-đun, danh sách mục sẽ vào Cần đối chiếu, số bài viết sẽ chuyển và số bài thành mục nhỏ ([P-K09](P-K09-gop-ho-so-co-bai-viet.md), khi đã gộp), và một **dấu trạng thái** của hai hồ sơ. `wiki_profile_merge`, `wiki_merge_undo` mới có tên trong danh mục: phiếu này làm cả kiểu `Req`, `Res`, adapter, với đủ điểm nối của M3, M6, M7. Hàm gộp của lõi nhận thêm dấu đã xem và so **trong cùng giao dịch ghi**; gửi lại cùng `op_id` trả kết quả cũ trước khi so dấu.
 - Xem trước và gộp thật dùng chung luật; bộ thử so hai bên.
+- **Chỉ đưa hộp Gộp và thẻ «Đang được dùng»** sang trang hồ sơ thật ở `wiki-browse/`; không chuyển cả màn mẫu, vì trang thật đã có Đổi tên và Lưu trữ (P-E05), chuyển cả thì một hồ sơ có hai trang.
+- **Trường:** lõi nay để lại trường riêng của hồ sơ bị gộp. P-K22 làm phần chọn trường; P-K22 chưa gộp thì bỏ chữ «trường» khỏi câu trong hộp và nêu «3 trường ở lại hồ sơ cũ».
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md), giữ props và bộ thử trên dữ liệu mẫu. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
 - `needs_review` mang loại (P-K12): quan hệ, mệnh đề, bậc, kỹ năng. Ghi loại và số lượng, không hiện ID.
 - Hồ sơ nguồn có bài mà [P-K09](P-K09-gop-ho-so-co-bai-viet.md) chưa gộp: `wiki_merge_preview` trả lý do không gộp được, nút Gộp mờ ngay từ xem trước.
