@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Phiên bản.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-104; đặc tả 09 dòng 1251 «Tên phiên bản dùng để đọc và đổi được». TL sửa 30/12 theo mô phỏng [#1350](https://github.com/nguyenvanhoang0/Lilikan/pull/1350). Số phiên bản nhảy sau khi bỏ là TL chọn, chủ dự án đổi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1379](https://github.com/nguyenvanhoang0/Lilikan/pull/1379).
 
-- **Làn** C · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1379 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1379 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F46](P-F46-cot-phien-ban-luot-hai.md)
 
 ## Mục lục đọc
