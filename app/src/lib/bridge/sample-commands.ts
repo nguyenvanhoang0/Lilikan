@@ -106,6 +106,7 @@ import { sampleWiki } from "./sample-wiki";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
+import type { JourOutputScope } from "../types/gen/JourOutputScope";
 import { newOpId, type WritingCommands } from "./commands";
 
 type ErrorCode = keyof typeof ERROR_CODE;
@@ -863,6 +864,24 @@ export function sampleCommands(
     return item;
   }
 
+  function writingSessions(scope: JourOutputScope) {
+    return SAMPLE_WORKSPACE.act_sessions.filter(
+      (s) =>
+        !options.empty &&
+        s.session_kind === "writing" &&
+        (scope === "all" ||
+          (scope === "standalone"
+            ? s.scope_id === null
+            : "story" in scope
+              ? s.scope_id === scope.story
+              : state.chapters.some(
+                  (chapter) =>
+                    chapter.doc_id === s.doc_id &&
+                    chapter.volume_id === scope.volume,
+                ))),
+    );
+  }
+
   function timelines(): TlTimeline[] {
     return (state.timelines ??= SAMPLE_WORKSPACE.tl_timelines.flatMap(
       ({ context_id, timeline_id, name }) => {
@@ -1206,40 +1225,48 @@ export function sampleCommands(
       })),
     ...terms,
     jourSessionList: ({ from_day, through_day, filter }) =>
-      libraryRead(() => ({
-        sessions: SAMPLE_WORKSPACE.act_sessions
-          .filter(
-            (s) =>
-              !options.empty &&
-              s.session_kind === "writing" &&
-              s.ended_utc_ms !== null &&
-              s.local_day >= from_day &&
-              s.local_day <= through_day &&
-              (filter === "all" ||
-                ("story" in filter
-                  ? filter.story === s.scope_id
-                  : filter.standalone === s.doc_id)),
-          )
-          .map((s) => {
-            const spans = SAMPLE_WORKSPACE.act_spans.filter(
-              (span) => span.session_id === s.session_id,
-            );
-            return {
-              session_id: s.session_id,
-              doc_id: s.doc_id as DocId,
-              scope_id: s.scope_id,
-              local_day: s.local_day,
-              started_utc_ms: s.started_utc_ms,
-              ended_utc_ms: s.ended_utc_ms,
-              end_estimated: false,
-              active_ms: spans.length
+      libraryRead(() => {
+        const inScope = writingSessions(filter);
+        const days = inScope.map((s) => s.local_day).sort();
+        return {
+          sessions: inScope
+            .filter(
+              (s) => s.local_day >= from_day && s.local_day <= through_day,
+            )
+            .map((s) => {
+              const spans = SAMPLE_WORKSPACE.act_spans.filter(
+                (span) => span.session_id === s.session_id,
+              );
+              const active_ms = spans.length
                 ? spans.reduce((sum, span) => sum + span.measured_ms, 0)
-                : null,
-              targets: [],
-              note_count: 0,
-            };
-          }),
-      })),
+                : null;
+              return {
+                session_id: s.session_id,
+                doc_id: s.doc_id as DocId,
+                scope_id: s.scope_id,
+                local_day: s.local_day,
+                started_utc_ms: s.started_utc_ms,
+                ended_utc_ms: s.ended_utc_ms,
+                open: false,
+                end_estimated: false,
+                active_ms,
+                total_active_ms: active_ms,
+                targets: [],
+                docs: [
+                  {
+                    doc_id: s.doc_id as DocId,
+                    story_id: s.scope_id as StoryId | null,
+                    words: Math.round((active_ms ?? 0) / 3_000),
+                    active_ms,
+                  },
+                ],
+                note_count: 0,
+              };
+            }),
+          nearest_before_day: days.findLast((day) => day < from_day) ?? null,
+          nearest_after_day: days.find((day) => day > through_day) ?? null,
+        };
+      }),
     jourNoteList: () => libraryRead(() => ({ notes: [] })),
     // Bộ mẫu không có số chữ và không có phần viết ở hồ sơ: mỗi phút của phiên tính là 20 tiếng, phần Wiki bằng 0.
     jourOutputGet: ({ scope, from, to, include_wiki }) =>
@@ -1248,21 +1275,7 @@ export function sampleCommands(
           typeof scope === "object" && "volume" in scope ? scope.volume : null;
         if (include_wiki && (scope === "standalone" || volume !== null))
           failField("include_wiki");
-        const sessions = SAMPLE_WORKSPACE.act_sessions.filter(
-          (s) =>
-            !options.empty &&
-            s.session_kind === "writing" &&
-            (scope === "all" ||
-              (scope === "standalone"
-                ? s.scope_id === null
-                : "story" in scope
-                  ? s.scope_id === scope.story
-                  : state.chapters.some(
-                      (chapter) =>
-                        chapter.doc_id === s.doc_id &&
-                        chapter.volume_id === scope.volume,
-                    ))),
-        );
+        const sessions = writingSessions(scope);
         const amounts = (of: typeof sessions) => {
           const minutes = SAMPLE_WORKSPACE.act_spans
             .filter((span) => of.some((s) => s.session_id === span.session_id))

@@ -4,22 +4,22 @@
 - **Ảnh hưởng đến** Hành trình viết.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-108, MD-109, phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 9. TL sửa 30/12 theo mô phỏng [#1391](https://github.com/nguyenvanhoang0/Lilikan/pull/1391). TL chốt 30/12 theo mô phỏng vòng 2 [#1403](https://github.com/nguyenvanhoang0/Lilikan/pull/1403).
 
-- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1403 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7E) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N7), Hợp đồng · **Mô phỏng** #1403 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G20`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G20`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m08_journey/sessions.rs` | dòng 60–176 | 60–176 | 453 |
-| 2 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 397–472 | 397–472 | 347 |
+| 1 | `crates/lilikan-core/src/modules/m08_journey/sessions.rs` | dòng 60–176 | 60–176 | 745 |
+| 2 | `crates/lilikan-core/src/modules/m08_journey/output.rs` | dòng 397–472 | 397–472 | 460 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/session_recorder/mod.rs` | dòng 490–660 | 490–660 | 651 |
 | 4 | `src-tauri/src/journal.rs` | dòng 40–120 | 40–120 | 392 |
-| 5 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 18–70 | 18–70 | 141 |
+| 5 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 18–70 | 18–70 | 200 |
 | 6 | `src-tauri/src/journal/worker.rs` | dòng 90–165 | 90–165 | 434 |
-| 7 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 120–168 | 120–168 | 126 |
+| 7 | `crates/lilikan-core/src/modules/m08_journey/commands.rs` | dòng 120–168 | 120–168 | 165 |
 
 ## Mục tiêu
 
@@ -65,15 +65,15 @@ Buổi đầu dùng app, viết liền 100 phút rồi mở Hành trình viết:
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bỏ theo lam-tu-dong.md §4 mục 5, bảng ca và bộ thử ở thân PR
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 5 đỏ trước khi sửa, ca 1 qua adapter thật.
-- [ ] Bộ thử của P-M95, P-C31, P-C32 đạt.
+- [ ] Mọi ca của Bảng ca; ca 1, 4, 5 đỏ trước khi sửa, ca 1 qua adapter thật. Còn ca 8 ở một phạm vi, xem câu hỏi 1.
+- [x] Bộ thử của P-M95, P-C31, P-C32 đạt (đổi kỳ vọng ở hai ca nói về phiên đang mở).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -82,4 +82,17 @@ Màn (P-F49).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 7/7 mục phiếu, 12/12 bước bắt đầu, 1/1 Rust, mô phỏng #1391, #1403.
+- **Nguồn số** Phiên đang mở đã nằm bền ở `act_sessions` (giờ kết thúc trống), `act_spans`, `act_counts`, nên không sửa N6. Bộ nhớ chỉ giữ dấu trong cửa sổ 30 giây và hàng tổng, hàng này N6 ghi lúc khép, đúng bằng tổng các quãng.
+- **Danh sách phiên** `list_sessions` dùng chung `OutputScope` với Sản lượng, bỏ `SessionFilter`, `JourSessionFilter`. Phút từng bài chỉ trả khi các quãng cộng lại đúng tổng phiên; mới dọn một ngày cũng để trống. Ghi chú phiên tách sang `session_notes.rs`, mã giữ nguyên.
+- **Kho chỉ đọc** không có bộ ghi nên phiên chưa khép ở đó là phiên bị ngắt: ẩn như trước.
+- **Bộ thử cũ đổi** `interrupted_session…`, `moving_straight_to_a_profile…`: phiên viết đang mở nay có phút và được đếm; phút ở hồ sơ Wiki vẫn chờ khép. `excludes_open…`, `review_filters…` đổi tên, đổi theo ca 1, 6.
+- **Màn** Hàng đang mở chỉ hiện giờ bắt đầu cùng số phút; câu «Đang viết» do P-F49.
+- **Số đo** bản phát hành, Linux, 1.095 phiên, 1,29 triệu dòng đếm, kỳ 7 ngày: dưới 11 ms; riêng Quyển có bài mà chưa viết bao giờ 230 ms.
+
+**Câu hỏi cho TL**
+
+1. Ca 8 chưa đạt ở Quyển có bài mà nhật ký chưa ghi lần viết nào: phải dò hết `act_counts` mới biết không có phiên gần nhất, vì phiếu cấm thêm chỉ mục. Mẫu đo rất nặng (ngày nào cũng 98 phút, 5 giây một lô). Chấp nhận, hay mở phiếu N6 thêm chỉ mục theo Doc?
+2. Bài đổi nơi giữa phiên có hai mục ở `docs`, mỗi nơi lúc viết một mục. Giữ không?
+
+- **Tiêu hao** Một phiên tự động, không đo được % hạn mức.

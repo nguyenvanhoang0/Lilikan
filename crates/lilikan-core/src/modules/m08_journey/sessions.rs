@@ -1,4 +1,6 @@
-//! Đọc phiên N6 và quản lý ghi chú riêng của M8.
+//! Đọc phiên viết N6: phiên đã khép và phiên đang mở, từng bài trong phiên, phiên gần nhất ngoài kỳ.
+
+use std::{cmp::Reverse, collections::HashMap};
 
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use uuid::Uuid;
@@ -12,18 +14,7 @@ use crate::{
     foundation::n1_vault::storage::DbFile,
 };
 
-use super::{Journey, optional_uuid_column, require_changed, uuid_column};
-
-/// Lọc theo phạm vi tại lúc bắt đầu phiên.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum SessionFilter {
-    /// Đọc mọi phiên thuộc khoảng ngày.
-    All,
-    /// Đọc phiên bắt đầu trong Truyện này.
-    Story(StoryId),
-    /// Đọc phiên bắt đầu trong bản thảo độc lập này.
-    Standalone(DocId),
-}
+use super::{Journey, OutputScope, optional_uuid_column, output::docs_json, uuid_column};
 
 /// Đích tác giả đã làm trong phiên, đọc từ dấu N6 đã ghi.
 #[derive(Debug, PartialEq, Eq)]
@@ -36,7 +27,20 @@ pub struct SessionTarget {
     pub available: bool,
 }
 
-/// Phiên viết đã kết thúc, giữ nguyên ngày, phạm vi và Doc lúc bắt đầu.
+/// Phần của một Doc trong phiên. Doc đổi nơi giữa phiên có một mục cho mỗi nơi lúc viết.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SessionDoc {
+    /// ID Doc đã sửa.
+    pub doc_id: DocId,
+    /// Truyện lúc viết, rỗng khi là bản thảo độc lập.
+    pub story_id: Option<StoryId>,
+    /// Tiếng thêm từ lượt gõ, cùng cách đếm với Sản lượng.
+    pub words: i64,
+    /// Mili giây viết, rỗng khi quãng chi tiết không còn đủ hoặc phiên thiếu căn cứ thời lượng.
+    pub active_ms: Option<i64>,
+}
+
+/// Phiên viết, giữ nguyên ngày, phạm vi và Doc lúc bắt đầu.
 #[derive(Debug, PartialEq, Eq)]
 pub struct WritingSession {
     /// ID phiên trong bộ ghi N6.
@@ -45,106 +49,177 @@ pub struct WritingSession {
     pub local_day: String,
     /// Mốc UTC lúc bắt đầu.
     pub started_utc_ms: UtcMs,
-    /// Mốc UTC mà bộ ghi dùng khi khép phiên.
-    pub ended_utc_ms: UtcMs,
+    /// Mốc UTC mà bộ ghi dùng khi khép phiên, rỗng khi phiên đang mở.
+    pub ended_utc_ms: Option<UtcMs>,
+    /// Phiên đang mở: số đọc tới lô cuối bộ ghi đã ghi bền và còn tăng.
+    pub open: bool,
     /// N6 ước lượng mốc cuối khi khép lại phiên bị ngắt.
     pub end_estimated: bool,
-    /// Tổng mili giây khi đủ căn cứ cho toàn phiên, hoặc thiếu khi chưa xác định được.
+    /// Mili giây trong phạm vi đang lọc, rỗng khi thiếu căn cứ.
     pub active_ms: Option<i64>,
+    /// Mili giây của cả phiên, rỗng khi thiếu căn cứ.
+    pub total_active_ms: Option<i64>,
     /// Phạm vi N6 lưu lúc bắt đầu, nếu có.
     pub scope_id: Option<Uuid>,
     /// Doc N6 lưu lúc bắt đầu, nếu có.
     pub doc_id: Option<DocId>,
     /// Các đích Doc/phiên bản đã ghi, gồm cả đích thiếu phiên bản hoặc đã vào Lưu trữ.
     pub targets: Vec<SessionTarget>,
+    /// Mọi Doc đã sửa, viết lâu nhất trước; không có thời lượng thì nhiều tiếng nhất trước.
+    pub docs: Vec<SessionDoc>,
     /// Số ghi chú còn lưu trong M8.
     pub note_count: i64,
 }
 
-/// Ghi chú của một phiên viết.
-#[derive(Debug, PartialEq, Eq)]
-pub struct SessionNote {
-    /// Số thứ tự mang khóa trong phiên.
-    pub note_no: i64,
-    /// Nội dung tác giả nhập.
-    pub body: String,
-    /// Thời điểm tạo; sửa nội dung giữ mốc này.
-    pub created_utc_ms: UtcMs,
+/// Phiên viết của một kỳ và phiên gần nhất ở hai phía của kỳ.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct SessionReport {
+    /// Phiên bắt đầu trong kỳ, mới nhất trước.
+    pub sessions: Vec<WritingSession>,
+    /// Ngày bắt đầu của phiên gần nhất trước kỳ, cùng phạm vi.
+    pub nearest_before_day: Option<String>,
+    /// Ngày bắt đầu của phiên gần nhất sau kỳ, cùng phạm vi.
+    pub nearest_after_day: Option<String>,
+}
+
+/// Điều kiện phiên `s` có sửa bài trong phạm vi; ?4 là ID phạm vi, ?5 là Doc của Quyển. Phiên nào cũng có
+/// một lượt sửa ở nơi bắt đầu, nên nơi đó xét trước, đủ cho cả dòng đếm cũ chưa ghi phạm vi; các nơi khác
+/// xét ở dòng đếm.
+fn edited_in(scope: OutputScope) -> String {
+    let (started, counted) = match scope {
+        OutputScope::All => return "1".into(),
+        OutputScope::Volume(_) => {
+            // Chỉ dòng đếm biết Doc: Quyển chưa viết bao giờ phải dò hết nhật ký mới biết là không có.
+            let docs = "doc_id IN (SELECT unhex(value) FROM json_each(?5))";
+            return format!(
+                "(s.{docs} OR EXISTS (
+                     SELECT 1 FROM act_counts WHERE session_id = s.session_id AND {docs}))"
+            );
+        }
+        OutputScope::Story(_) => ("s.scope_id = ?4", "scope_kind = 'story' AND scope_id = ?4"),
+        OutputScope::Standalone => (
+            "s.scope_id IS NULL AND s.doc_id IS NOT NULL",
+            "scope_kind = 'standalone'",
+        ),
+    };
+    // N6 cộng tổng ngày cùng giao dịch với dòng đếm, nên quanh ngày không có tổng của phạm vi thì khỏi dò
+    // dòng đếm. Lấy dư hai ngày như Sản lượng; CASE giữ đúng thứ tự xét.
+    format!(
+        "({started} OR CASE WHEN EXISTS (
+                 SELECT 1 FROM act_daily_totals
+                 WHERE day BETWEEN date(s.local_day, '-2 days') AND date(s.local_day, '+2 days')
+                   AND {counted})
+             THEN EXISTS (
+                 SELECT 1 FROM act_counts WHERE session_id = s.session_id AND {counted}) END)"
+    )
+}
+
+// Phiên của kỳ cho hai câu đọc chi tiết, chưa lọc phạm vi.
+const PERIOD_SESSIONS: &str = "SELECT session_id, scope_id FROM act_sessions
+     WHERE session_kind = 'writing' AND local_day BETWEEN ?1 AND ?2";
+
+/// Thời lượng đã ghi ở một nơi trong phiên. Doc rỗng khi tác giả chỉ thống kê toàn Thư viện.
+struct SpentTime {
+    doc: Option<DocId>,
+    story: Option<StoryId>,
+    active_ms: i64,
 }
 
 impl Journey<'_> {
-    /// Đọc phiên đã khép trong khoảng ngày YYYY-MM-DD gồm cả hai đầu.
-    /// Lọc theo đích lúc bắt đầu. Mới nhất trước, lỗi đọc dùng mã của Vault.
+    /// Đọc phiên bắt đầu trong khoảng ngày YYYY-MM-DD gồm cả hai đầu và có sửa bài trong phạm vi, kể cả
+    /// phiên đang mở. Không khép phiên, không ghi gì. Quyển lấy theo nơi Doc đang thuộc lúc đọc.
+    ///
+    /// Trả `input.invalid` cho ngày sai, `notfound.object` khi không còn Quyển.
     pub fn list_sessions(
         &self,
         from_day: &str,
         through_day: &str,
-        filter: SessionFilter,
-    ) -> Result<Vec<WritingSession>, AppError> {
-        let (story_id, standalone_id) = match filter {
-            SessionFilter::All => (None, None),
-            SessionFilter::Story(story) => (Some(story.to_bytes()), None),
-            SessionFilter::Standalone(doc) => (None, Some(doc.to_bytes())),
-        };
-        let mut sessions = self.vault.read(DbFile::Journal, |conn| {
+        scope: OutputScope,
+    ) -> Result<SessionReport, AppError> {
+        let volume_docs = self.output_place(scope)?.docs;
+        let mut report = self.vault.read(DbFile::Journal, |conn| {
             super::goals::validate_day(conn, from_day, "from_day")?;
             super::goals::validate_day(conn, through_day, "through_day")?;
-            // Tổng của N6 giữ nguyên sau khi dọn quãng. Phiên cũ thiếu hàng và ngày thiếu độ phủ đều trả rỗng.
-            let mut stmt = conn.prepare(
+            self.read_sessions(conn, (from_day, through_day), scope, &volume_docs)
+        })?;
+        self.read_target_availability(&mut report.sessions)?;
+        Ok(report)
+    }
+
+    /// Kho chỉ đọc không có bộ ghi: phiên chưa khép ở đó là phiên bị ngắt, đợi lần mở để ghi khép lại.
+    pub(super) fn reads_open_sessions(&self) -> bool {
+        !self.vault.is_read_only()
+    }
+
+    // Tách khỏi lượt mở giao dịch đọc để bộ thử đếm được câu SQL trên cùng kết nối.
+    pub(super) fn read_sessions(
+        &self,
+        conn: &Connection,
+        (from_day, through_day): (&str, &str),
+        scope: OutputScope,
+        volume_docs: &[Uuid],
+    ) -> Result<SessionReport, AppError> {
+        let (kind, id) = scope.parts();
+        if matches!(scope, OutputScope::Volume(_)) && volume_docs.is_empty() {
+            return Ok(SessionReport::default());
+        }
+        let docs = docs_json(volume_docs)?;
+        let open = self.reads_open_sessions();
+        // ?1, ?2 hai đầu kỳ; ?3, ?4 loại và ID phạm vi; ?5 Doc của Quyển; ?6 có đọc phiên chưa khép không.
+        let params = params![from_day, through_day, kind, id, docs, open];
+        let listed = format!(
+            "s.session_kind = 'writing' AND (s.ended_utc_ms IS NOT NULL OR ?6) AND {}",
+            edited_in(scope)
+        );
+        // Tổng của N6 giữ nguyên sau khi dọn quãng. Phiên cũ thiếu hàng và ngày thiếu độ phủ đều trả rỗng.
+        // Phần trong phạm vi theo cùng quy tắc với Sản lượng: ngày chưa tách phạm vi tính theo nơi bắt đầu.
+        let mut sessions = conn
+            .prepare(&format!(
                 "SELECT s.session_id, s.local_day, s.started_utc_ms, s.ended_utc_ms,
-                        COALESCE(s.end_reason = ?5, 0),
-                        s.scope_id, s.doc_id,
+                        COALESCE(s.end_reason = 'interrupted_estimated', 0), s.scope_id, s.doc_id,
                         (SELECT CASE WHEN COUNT(*) = COUNT(active_ms) THEN SUM(active_ms) END
-                           FROM act_session_day_totals
-                          WHERE session_id = s.session_id),
+                         FROM act_session_day_totals WHERE session_id = s.session_id),
+                        (SELECT SUM(CASE
+                             WHEN p.session_id IS NOT NULL
+                             THEN iif(p.scope_kind = ?3 AND (?3 = 'standalone' OR p.scope_id = ?4),
+                                      p.active_ms, 0)
+                             WHEN ?3 = 'story' THEN iif(s.scope_id = ?4, t.active_ms, 0)
+                             ELSE iif(s.scope_id IS NULL AND s.doc_id IS NOT NULL, t.active_ms, 0) END)
+                         FROM act_session_day_totals AS t
+                         LEFT JOIN act_session_day_scope_totals AS p USING (session_id, day)
+                         WHERE t.session_id = s.session_id),
                         (SELECT COUNT(*) FROM journey_session_notes WHERE session_id = s.session_id)
                  FROM act_sessions AS s
-                 WHERE s.session_kind = 'writing' AND s.ended_utc_ms IS NOT NULL
-                   AND s.local_day BETWEEN ?1 AND ?2
-                   AND ((?3 IS NULL AND ?4 IS NULL) OR s.scope_id = ?3
-                        OR (s.scope_id IS NULL AND s.doc_id = ?4))
-                 ORDER BY s.started_utc_ms DESC, s.session_id",
-            )?;
-            let mut sessions = stmt
-                .query_map(
-                    params![
-                        from_day,
-                        through_day,
-                        story_id,
-                        standalone_id,
-                        "interrupted_estimated"
-                    ],
-                    decode_session,
-                )?
-                .collect::<Result<Vec<_>, _>>()?;
-            let mut targets = conn.prepare(
-                "SELECT DISTINCT doc_id, version_id FROM act_counts
-                 WHERE session_id = ?1 AND doc_id IS NOT NULL ORDER BY doc_id, version_id",
-            )?;
-            for session in &mut sessions {
-                session.targets = targets
-                    .query_map([session.session_id.as_bytes()], |row| {
-                        Ok(SessionTarget {
-                            doc_id: DocId(uuid_column(row, 0)?),
-                            version_id: optional_uuid_column(row, 1)?,
-                            available: false,
-                        })
-                    })?
-                    .collect::<Result<Vec<_>, _>>()?;
-                if session.targets.is_empty()
-                    && let Some(doc_id) = session.doc_id
-                {
-                    session.targets.push(SessionTarget {
-                        doc_id,
-                        version_id: None,
-                        available: false,
-                    });
-                }
+                 WHERE s.local_day BETWEEN ?1 AND ?2 AND {listed}
+                 ORDER BY s.started_utc_ms DESC, s.session_id"
+            ))?
+            .query_map(params, decode_session)?
+            .collect::<Result<Vec<_>, _>>()?;
+        if !sessions.is_empty() {
+            let rows: HashMap<_, _> = (0..)
+                .zip(&sessions)
+                .map(|(i, s)| (s.session_id, i))
+                .collect();
+            read_docs(conn, (from_day, through_day), &rows, &mut sessions)?;
+            let spent = read_spent_time(conn, (from_day, through_day), &rows)?;
+            for (session, spent) in sessions.iter_mut().zip(spent) {
+                session.apply_spent_time(&spent, scope, volume_docs);
             }
-            Ok(sessions)
-        })?;
-        self.read_target_availability(&mut sessions)?;
-        Ok(sessions)
+        }
+        let nearest = |side: &str| -> Result<Option<String>, AppError> {
+            Ok(conn
+                .prepare(&format!(
+                    "SELECT s.local_day FROM act_sessions AS s
+                     WHERE {listed} AND s.local_day {side} LIMIT 1"
+                ))?
+                .query_row(params, |row| row.get(0))
+                .optional()?)
+        };
+        Ok(SessionReport {
+            sessions,
+            nearest_before_day: nearest("< ?1 ORDER BY s.local_day DESC")?,
+            nearest_after_day: nearest("> ?2 ORDER BY s.local_day")?,
+        })
     }
 
     fn read_target_availability(&self, sessions: &mut [WritingSession]) -> Result<(), AppError> {
@@ -174,146 +249,165 @@ impl Journey<'_> {
             Ok(())
         })
     }
+}
 
-    /// Đọc ghi chú theo thứ tự số trong phiên. Phiên thiếu hoặc sai loại trả `notfound.object`.
-    pub fn list_session_notes(&self, session_id: Uuid) -> Result<Vec<SessionNote>, AppError> {
-        self.vault.read(DbFile::Journal, |conn| {
-            require_writing_session(conn, session_id)?;
-            let mut stmt = conn.prepare(
-                "SELECT note_no, body, created_utc_ms FROM journey_session_notes
-                 WHERE session_id = ?1 ORDER BY note_no",
-            )?;
-            let rows = stmt.query_map([session_id.as_bytes()], |row| {
-                Ok(SessionNote {
-                    note_no: row.get(0)?,
-                    body: row.get(1)?,
-                    created_utc_ms: row.get(2)?,
-                })
-            })?;
-            Ok(rows.collect::<Result<_, _>>()?)
-        })
-    }
-
-    /// Thêm ghi chú và cấp số trong cùng giao dịch. Số đã cấp vẫn giữ khi xóa ghi chú.
-    /// Phiên thiếu hoặc sai loại trả `notfound.object`, tính năng tắt trả `module.off`,
-    /// hết số để cấp trả `db.integrity`.
-    pub fn add_session_note(
-        &self,
-        session_id: Uuid,
-        body: &str,
-        created_utc_ms: UtcMs,
-    ) -> Result<i64, AppError> {
-        self.add_note(None, session_id, body, created_utc_ms)
-    }
-
-    pub(super) fn add_note(
-        &self,
-        op: Option<Uuid>,
-        session_id: Uuid,
-        body: &str,
-        created_utc_ms: UtcMs,
-    ) -> Result<i64, AppError> {
-        self.write(|tx| {
-            require_writing_session(tx, session_id)?;
-            // Tra trước khi tăng bộ đếm, ngay trong hàng ghi của Journal.
-            if let Some(id) = op
-                && let Some((session, number)) = tx
-                    .query_row(
-                        "SELECT session_id, note_no FROM journey_session_notes WHERE op_id=?1",
-                        [id.as_bytes()],
-                        |row| Ok((uuid_column(row, 0)?, row.get(1)?)),
-                    )
-                    .optional()?
-            {
-                if session != session_id {
-                    return Err(AppError::new("conflict.state"));
-                }
-                super::check_number(number, "note_no")?;
-                return Ok(number);
+impl WritingSession {
+    /// Điền thời lượng từ quãng chi tiết và xếp lại các bài. Quãng chỉ dùng được khi cộng lại đúng tổng
+    /// của phiên: hết hạn giữ, kể cả mới dọn một ngày, thì thiếu; phiên bị ngắt không có tổng để so.
+    fn apply_spent_time(&mut self, spent: &[SpentTime], scope: OutputScope, volume_docs: &[Uuid]) {
+        let sum = |keep: &dyn Fn(&SpentTime) -> bool| -> i64 {
+            spent
+                .iter()
+                .filter(|part| keep(part))
+                .map(|part| part.active_ms)
+                .sum()
+        };
+        let all = sum(&|_| true);
+        if self.open {
+            self.total_active_ms = Some(all);
+        }
+        let complete = self.total_active_ms == Some(all);
+        for doc in &mut self.docs {
+            doc.active_ms = complete
+                .then(|| sum(&|part| part.doc == Some(doc.doc_id) && part.story == doc.story_id));
+        }
+        self.docs
+            .sort_unstable_by_key(|doc| (Reverse((doc.active_ms, doc.words)), doc.doc_id));
+        self.active_ms = match scope {
+            OutputScope::All => self.total_active_ms,
+            OutputScope::Volume(_) => complete
+                .then(|| sum(&|part| part.doc.is_some_and(|doc| volume_docs.contains(&doc.0)))),
+            OutputScope::Story(story) if self.open => Some(sum(&|part| part.story == Some(story))),
+            OutputScope::Standalone if self.open => {
+                Some(sum(&|part| part.story.is_none() && part.doc.is_some()))
             }
-            let next_note_no: i64 = tx
-                .query_row(
-                    "INSERT INTO journey_session_note_counters (session_id, last_note_no)
-                     VALUES (?1, 1)
-                     ON CONFLICT (session_id) DO UPDATE SET last_note_no = last_note_no + 1
-                     WHERE last_note_no < ?2
-                     RETURNING last_note_no",
-                    params![session_id.as_bytes(), i64::MAX],
-                    |row| row.get(0),
-                )
-                .optional()?
-                .ok_or_else(|| {
-                    AppError::new("db.integrity").with_detail("Session note number overflow")
-                })?;
-            if op.is_some() {
-                super::check_number(next_note_no, "note_no")?;
+            OutputScope::Story(_) | OutputScope::Standalone => {
+                self.total_active_ms.and(self.active_ms)
             }
-            tx.execute(
-                "INSERT INTO journey_session_notes (session_id, note_no, body, created_utc_ms, op_id)
-                 VALUES (?1, ?2, ?3, ?4, ?5)",
-                params![
-                    session_id.as_bytes(), next_note_no, body, created_utc_ms,
-                    op.map(Uuid::into_bytes)
-                ],
-            )?;
-            Ok(next_note_no)
-        })
-    }
-
-    /// Sửa nội dung ghi chú, giữ số và mốc tạo. Thiếu phiên/ghi chú trả `notfound.object`,
-    /// tính năng tắt trả `module.off`.
-    pub fn edit_session_note(
-        &self,
-        session_id: Uuid,
-        note_no: i64,
-        body: &str,
-    ) -> Result<(), AppError> {
-        self.write(|tx| {
-            require_writing_session(tx, session_id)?;
-            require_changed(tx.execute(
-                "UPDATE journey_session_notes SET body = ?3 WHERE session_id = ?1 AND note_no = ?2",
-                params![session_id.as_bytes(), note_no, body],
-            )?, "Session note not found")
-        })
-    }
-
-    /// Xóa một ghi chú. Thiếu phiên/ghi chú trả `notfound.object`,
-    /// tính năng tắt trả `module.off`.
-    pub fn delete_session_note(&self, session_id: Uuid, note_no: i64) -> Result<(), AppError> {
-        self.write(|tx| {
-            require_writing_session(tx, session_id)?;
-            require_changed(
-                tx.execute(
-                    "DELETE FROM journey_session_notes WHERE session_id = ?1 AND note_no = ?2",
-                    params![session_id.as_bytes(), note_no],
-                )?,
-                "Session note not found",
-            )
-        })
+        };
     }
 }
 
 fn decode_session(row: &Row<'_>) -> rusqlite::Result<WritingSession> {
+    let ended_utc_ms: Option<UtcMs> = row.get(3)?;
     Ok(WritingSession {
         session_id: uuid_column(row, 0)?,
         local_day: row.get(1)?,
         started_utc_ms: row.get(2)?,
-        ended_utc_ms: row.get(3)?,
+        ended_utc_ms,
+        open: ended_utc_ms.is_none(),
         end_estimated: row.get(4)?,
         scope_id: optional_uuid_column(row, 5)?,
         doc_id: optional_uuid_column(row, 6)?.map(DocId),
-        active_ms: row.get(7)?,
+        total_active_ms: row.get(7)?,
+        active_ms: row.get(8)?,
         targets: Vec::new(),
-        note_count: row.get(8)?,
+        docs: Vec::new(),
+        note_count: row.get(9)?,
     })
 }
 
-fn require_writing_session(conn: &Connection, session_id: Uuid) -> Result<(), AppError> {
-    let writing = conn
-        .prepare("SELECT 1 FROM act_sessions WHERE session_id = ?1 AND session_kind = 'writing'")?
-        .exists([session_id.as_bytes()])?;
-    if !writing {
-        return Err(AppError::new("notfound.object").with_detail("Writing session not found"));
+/// Đọc đích và số tiếng từng Doc của mọi phiên trong kỳ bằng một câu; `rows` là vị trí của phiên cần lấy.
+fn read_docs(
+    conn: &Connection,
+    (from_day, through_day): (&str, &str),
+    rows: &HashMap<Uuid, usize>,
+    sessions: &mut [WritingSession],
+) -> Result<(), AppError> {
+    // Dòng cũ để trống scope_kind lấy phạm vi của phiên, như ghi chú của migration nen/0002.
+    let mut stmt = conn.prepare(&format!(
+        "SELECT c.session_id, c.doc_id, c.version_id,
+                CASE WHEN c.scope_kind IS NULL THEN s.scope_id
+                     WHEN c.scope_kind = 'story' THEN c.scope_id END AS story_id,
+                SUM(iif(c.txn_kind = 'typing', c.added, 0))
+         FROM ({PERIOD_SESSIONS}) AS s CROSS JOIN act_counts AS c USING (session_id)
+         WHERE c.doc_id IS NOT NULL
+         GROUP BY c.session_id, c.doc_id, c.version_id, story_id
+         ORDER BY c.session_id, c.doc_id, c.version_id, story_id"
+    ))?;
+    let mut found = stmt.query(params![from_day, through_day])?;
+    while let Some(row) = found.next()? {
+        let Some(session) = rows
+            .get(&uuid_column(row, 0)?)
+            .and_then(|&index| sessions.get_mut(index))
+        else {
+            continue;
+        };
+        let doc_id = DocId(uuid_column(row, 1)?);
+        let version_id = optional_uuid_column(row, 2)?;
+        let story_id = optional_uuid_column(row, 3)?.map(StoryId);
+        session.add_edits(doc_id, version_id, story_id, row.get(4)?);
+    }
+    for session in sessions {
+        // Phiên cũ không có dòng đếm vẫn còn nơi bắt đầu.
+        if session.targets.is_empty()
+            && let Some(doc_id) = session.doc_id
+        {
+            session.add_edits(doc_id, None, session.scope_id.map(StoryId), 0);
+        }
     }
     Ok(())
+}
+
+impl WritingSession {
+    fn add_edits(
+        &mut self,
+        doc_id: DocId,
+        version_id: Option<Uuid>,
+        story_id: Option<StoryId>,
+        words: i64,
+    ) {
+        if !self
+            .targets
+            .iter()
+            .any(|target| target.doc_id == doc_id && target.version_id == version_id)
+        {
+            self.targets.push(SessionTarget {
+                doc_id,
+                version_id,
+                available: false,
+            });
+        }
+        match self
+            .docs
+            .iter_mut()
+            .find(|doc| doc.doc_id == doc_id && doc.story_id == story_id)
+        {
+            Some(doc) => doc.words += words,
+            None => self.docs.push(SessionDoc {
+                doc_id,
+                story_id,
+                words,
+                active_ms: None,
+            }),
+        }
+    }
+}
+
+/// Đọc quãng còn giữ của mọi phiên trong kỳ bằng một câu, mỗi phiên của `rows` một danh sách.
+fn read_spent_time(
+    conn: &Connection,
+    (from_day, through_day): (&str, &str),
+    rows: &HashMap<Uuid, usize>,
+) -> Result<Vec<Vec<SpentTime>>, AppError> {
+    let mut stmt = conn.prepare(&format!(
+        "SELECT p.session_id, p.doc_id, p.scope_id, SUM(p.measured_ms)
+         FROM ({PERIOD_SESSIONS}) AS s CROSS JOIN act_spans AS p USING (session_id)
+         GROUP BY p.session_id, p.doc_id, p.scope_id"
+    ))?;
+    let mut spent: Vec<_> = rows.iter().map(|_| Vec::new()).collect();
+    let mut found = stmt.query(params![from_day, through_day])?;
+    while let Some(row) = found.next()? {
+        if let Some(parts) = rows
+            .get(&uuid_column(row, 0)?)
+            .and_then(|&index| spent.get_mut(index))
+        {
+            parts.push(SpentTime {
+                doc: optional_uuid_column(row, 1)?.map(DocId),
+                story: optional_uuid_column(row, 2)?.map(StoryId),
+                active_ms: row.get(3)?,
+            });
+        }
+    }
+    Ok(spent)
 }
