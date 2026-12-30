@@ -21,7 +21,7 @@
 | 6 | `app/src/lib/features/versions/SetMainDialog.svelte` | dòng 1–123 | 1–123 | 325 |
 | 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 615–686 | 615–686 | 353 |
 | 8 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 201–236 | 201–236 | 147 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 997–1057 | 997–1057 | 243 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 997–1057 | 997–1057 | 269 |
 | 10 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 170–260 | 170–260 | 1.358 |
 | 11 | `app/src/lib/features/resume/vi.json` | dòng 1–99 | 1–99 | 676 |
 | 12 | `app/src/lib/features/studio-tabs/vi.json` | dòng 1–85 | 1–85 | 490 |
@@ -134,7 +134,7 @@ So sánh ba bản.
 
 **Cách làm**
 
-- So sánh ở khung Phụ chỉ khi mỗi bản đủ 320 px chữ (`COMPARE_PANE_TEXT_MIN`), không thì sang tab mới. Vào So sánh vẫn thiếu chỗ thì thu cột công cụ, rời thì trả lại. Lề hai bản hẹp còn 12 px, nhờ đó 1.100 px vẫn đủ 320 px.
+- So sánh ở khung Phụ chỉ khi mỗi bản đủ 320 px chữ (`COMPARE_PANE_TEXT_MIN`), không thì sang tab mới. Hàng 2 nhờ P-F14: mỗi tab nhớ cột riêng, nên tab So sánh mở với cột đã thu, rời thì cột trở lại. Lề hai bản hẹp còn 12 px, nhờ đó 1.100 px vẫn đủ 320 px.
 - Khung mốc là `side` nhưng `isWritable` chặn quyền sửa và khung Chính ở mọi lối, cả phím và Bảng lệnh.
 - Mỗi khung mốc nhớ nút đã mở (`opener`) để trả focus.
 - Hộp Tạo, Khôi phục đọc `writesTo`: bản đang hiện ở khung, tức bản sẽ được chép hay ghi.
@@ -143,7 +143,6 @@ So sánh ba bản.
 
 **Chạm ngoài Phạm vi**
 
-- `tool-rail/ToolRail.svelte`: thêm `fold`, `unfold` để thu cột (hàng 2).
 - `command-palette/vi.json`: tên lệnh theo hàng 6 của Phần 2.
 
 **Chỗ lệch bản sao**
@@ -151,6 +150,11 @@ So sánh ba bản.
 - A0, L3 dòng 42: «★ Bản chính: <tab>» và «Đặt làm chính» nay là «Khung Chính ở: <tab>» và «Đưa vào khung Chính».
 - A24 `.vcol`: nhãn đứng cùng dòng tên; bản chính tự chọn có thêm nút ⋯.
 - A24 «Chưa có mốc»: thêm câu cho lúc có một phiên bản đã có mốc, và cho kho chỉ đọc.
+
+**Kiểm**
+
+- Playwright đủ 2.606 ca trước khi lấy `main`; sau khi lấy `main` chạy lại 787 ca của Soạn thảo, Wiki, Cài đặt, thanh trạng thái, đều xanh.
+- `editor.spec.js:381` chập chờn sẵn khi máy nặng tải: 24 lượt, `main` đỏ 14, nhánh này đỏ 11; chạy riêng thì xanh.
 
 **Câu hỏi cho TL**
 
