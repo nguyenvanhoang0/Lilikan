@@ -10,7 +10,7 @@ import type { DocTarget } from "../../types/gen/DocTarget";
 import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
 import type { VolumeId } from "../../types/gen/VolumeId";
 import { toAppError } from "../../workspace/autosave";
-import { contentParagraphs } from "./scenes";
+import { contentDoc, type DocParagraphs, type Passage } from "./scenes";
 
 type Commands = Pick<
   WritingCommands,
@@ -30,6 +30,12 @@ export interface SceneRead {
   readonly error: AppError | null;
 }
 
+// Mở hộp tạo cảnh trên khung đang sửa bài; `from` là nút nhận lại focus khi Hủy.
+export type OpenCreate = (passage: Passage, from: HTMLElement) => void;
+
+const sameIds = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id, index) => id === b[index]);
+
 const keyOf = ({ context_id, chapter_id, volume_id }: SceneScope) =>
   JSON.stringify([context_id, chapter_id ?? volume_id]);
 
@@ -44,14 +50,17 @@ export class SceneBook {
   >();
   // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Sổ lượt đọc, không vẽ theo.
   readonly #watched = new Map<string, number>();
-  // ID đoạn của bài đang mở trên khung, và của bài chỉ đọc để tính số đoạn.
-  readonly #open = new SvelteMap<string, readonly string[]>();
-  readonly #closed = new SvelteMap<string, readonly string[]>();
+  // Đoạn của bài đang mở trên khung, và của bài chỉ đọc để tính số đoạn.
+  readonly #open = new SvelteMap<string, DocParagraphs>();
+  readonly #closed = new SvelteMap<string, DocParagraphs>();
+  // Khung đang sửa một Chương và tạo được cảnh ở đó (phiếu P-F14).
+  readonly #creators = new SvelteMap<string, OpenCreate>();
   #scroll = false;
   #columns = 0;
   // Chương xem bằng ‹ ›, chỉ có giá trị khi khung được theo vẫn là `from`.
   stepped = $state.raw<{ from: string; chapterId: ChapterId } | null>(null);
-  picked = $state.raw<{ chapterId: ChapterId; sceneId: string } | null>(null);
+  // Hàng đang tô: `key` là ID cảnh, hoặc `gap_id` của dải chưa gắn cảnh.
+  picked = $state.raw<{ chapterId: ChapterId; key: string } | null>(null);
 
   constructor(commands: Commands) {
     this.#commands = commands;
@@ -138,7 +147,7 @@ export class SceneBook {
     if ((this.#watched.get(keyOf(scope)) ?? 0) > 0) void this.load(scope);
   }
 
-  paragraphs(docId: string): readonly string[] | undefined {
+  paragraphs(docId: string): DocParagraphs | undefined {
     return this.#open.get(docId) ?? this.#closed.get(docId);
   }
 
@@ -146,9 +155,11 @@ export class SceneBook {
     return this.#open.has(docId);
   }
 
-  keepParagraphs(docId: string, ids: readonly string[]): void {
-    if (this.#open.get(docId)?.join() === ids.join()) return;
-    this.#open.set(docId, ids);
+  keepParagraphs(docId: string, next: DocParagraphs): void {
+    const kept = this.#open.get(docId);
+    if (kept && sameIds(kept.ids, next.ids) && sameIds(kept.blank, next.blank))
+      return;
+    this.#open.set(docId, next);
     this.#closed.delete(docId);
   }
 
@@ -165,12 +176,24 @@ export class SceneBook {
       continue_writing: false,
       ...target,
     });
-    this.#closed.set(target.doc_id, contentParagraphs(res.content));
+    this.#closed.set(target.doc_id, contentDoc(res.content));
   }
 
-  pick(chapterId: ChapterId, sceneId: string | null): void {
-    this.picked = sceneId === null ? null : { chapterId, sceneId };
-    this.#scroll = sceneId !== null;
+  // Khung nhận lệnh tạo cảnh từ cột; trả hàm gỡ.
+  offerCreate(docId: string, open: OpenCreate): () => void {
+    this.#creators.set(docId, open);
+    return () => {
+      if (this.#creators.get(docId) === open) this.#creators.delete(docId);
+    };
+  }
+
+  creator(docId: string): OpenCreate | undefined {
+    return this.#creators.get(docId);
+  }
+
+  pick(chapterId: ChapterId, key: string | null): void {
+    this.picked = key === null ? null : { chapterId, key };
+    this.#scroll = key !== null;
   }
 
   // Lượt bấm cảnh chỉ cuộn một lần, ở khung đầu tiên tô được cảnh đó.

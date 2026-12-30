@@ -2,21 +2,24 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Timeline, Hành trình viết, Phiên bản, Thuật ngữ, Tiến độ, Ghi chú, đổi tên.
-- **Bản sửa của** Không có. Danh sách ở Bàn giao của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) (#1235): các chỗ này chưa đăng ký với cổng chờ chung. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 1. Thêm ca 4b theo câu 1 của [#1313](https://github.com/nguyenvanhoang0/Lilikan/pull/1313) (TL 30/12); làm sau khi P-E29 gộp.
+- **Bản sửa của** Không có. Danh sách ở Bàn giao của [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) (#1235): các chỗ này chưa đăng ký với cổng chờ chung. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 1. Thêm ca 4b theo câu 1 của [#1313](https://github.com/nguyenvanhoang0/Lilikan/pull/1313) (TL 30/12). TL sửa 31/12 theo mô phỏng [#1457](https://github.com/nguyenvanhoang0/Lilikan/pull/1457).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1457 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F25`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**7 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F25`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/workspace/pending-saves.ts` | dòng 1–38 | 1–38 | 243 |
-| 2 | `docs/phieu/P-E60-cong-dong-chung-cho-moi-man.md` | dòng 28–75 | 28–75 | 888 |
+| 2 | `docs/phieu/P-E60-cong-dong-chung-cho-moi-man.md` | dòng 36–75 | 36–75 | 781 |
 | 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 18–94 | 18–94 | 317 |
 | 4 | `app/tests/pending-saves.spec.js` | dòng 1–80 | 1–80 | 380 |
+| 5 | `app/src/lib/ui/basic/title-edits.ts` | dòng 1–20 | 1–20 | 102 |
+| 6 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 285–345 | 285–345 | 254 |
+| 7 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 165–296 | 165–296 | 413 |
 
 ## Mục tiêu
 
@@ -29,24 +32,28 @@
 | 1 | Ở từng chỗ trong danh sách dưới: đang có chữ chưa lưu, đóng cửa sổ, đổi màn, Lùi | hỏi một lần; ở lại thì chữ còn nguyên, focus đúng ô, địa chỉ như cũ; bỏ thì tới đúng màn đang chờ |
 | 1b | Alt+← khi hộp đang mở | như ca 1 |
 | 2 | Hộp đang mở mà chưa gõ gì, hoặc chữ bằng giá trị đang có | không hỏi |
-| 3 | Ô tự lưu (đổi tên tại chỗ, cột Ghi chú) | lưu rồi đi, không hỏi; lưu lỗi mới hỏi |
+| 3 | Ô tự lưu (đổi tên tại chỗ) | lưu rồi đi, không hỏi; lưu lỗi mới hỏi |
 | 4 | Hai chỗ cùng có chữ chưa lưu | một hộp, không hai hộp nối nhau |
 | 4b | Đổi sang kho khác khi hộp «Ghi ý» còn chữ đang nhớ | hỏi như đóng cửa sổ, lưu vào kho **đang mở**; nay chữ giữ lại rồi vào kho mới |
 | 5 | Kho chỉ đọc; màn đã đóng | không đăng ký; không còn hàm chờ sót lại |
 
 ## Danh sách chỗ phải nối
 
-Tên thẻ ở Ý tưởng; hộp Cảnh, Arc, Timeline mới; mục tiêu, mốc và tên ở Hành trình viết; tên phiên bản; thuật ngữ bản dịch; hộp ghi lần đăng và thêm nơi đăng ở Tiến độ; cột Ghi chú; tên đang sửa ở trang Truyện và ở Soạn thảo. Chỗ nào chưa có màn thật thì ghi ở Bàn giao để phiếu nối màn đó nhận.
+Tên thẻ ở Ý tưởng (`TagNameDialog`, mở từ trang Ý tưởng lẫn từ Quản lý thẻ); hộp Cảnh (`SceneDialog`), hộp Arc (`ArcDialog`); mục tiêu, mốc và tên ở Hành trình viết; tên phiên bản; thuật ngữ bản dịch; hộp ghi lần đăng và hộp thêm nơi đăng ở Tiến độ; hộp «Ghi ý» khi đổi kho (ca 4b); tên đang sửa ở trang Truyện và ở Soạn thảo. Cột Ghi chú chưa có màn thật: [P-G01](P-G01-ghi-chu-gan-doan.md) nhận. Chỗ khác chưa có màn thật thì ghi ở Bàn giao để phiếu nối màn đó nhận.
 
 ## Phạm vi sửa
 
-Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` (chỗ đăng ký, `leaveScreen`), `app/src/lib/workspace/pending-saves.ts`, `app/src/lib/i18n/vi.json`, `app/tests/`.
+Các thư mục `app/src/lib/features/` có tên ở danh sách, `app/src/app/` (chỗ đăng ký, `leaveScreen`), `app/src/lib/workspace/` (`pending-saves.ts`, `writing-session.ts`), `app/src/lib/i18n/vi.json`, `app/tests/`.
 
 ## Hợp đồng
 
-- Cổng của P-E60 nay chỉ hỏi khi **đóng cửa sổ**; đổi màn hay Lùi mà gặp `ask` thì đứng yên, không câu nào. Phiếu này cho `ask` trả được cả khi đổi màn, dùng lại **đúng hộp chung** với «Ở lại», «Bỏ phần chưa lưu»; chọn bỏ thì đi tiếp tới màn đang chờ. Hộp không tự lưu trả `ask` ngay lần đầu. Không thêm hộp thứ hai, không đổi thứ tự kết phiên viết.
+- Cổng của P-E60 nay chỉ hỏi khi **đóng cửa sổ**; đổi màn hay Lùi mà gặp `ask` thì đứng yên, không câu nào. Phiếu này cho `ask` trả được cả khi đổi màn, dùng lại **đúng hộp chung**, chữ theo việc đang làm: «Rời màn khi chưa lưu?», «Đổi kho khi chưa lưu?», nút «Ở lại», «Bỏ phần chưa lưu»; đóng cửa sổ giữ câu cũ. Chọn bỏ thì đi tiếp tới màn đang chờ, focus trước đó được nhớ để «Ở lại» trả về. Hộp không tự lưu trả `ask` ngay lần đầu. Không thêm hộp thứ hai, không đổi thứ tự kết phiên viết.
+- **Bỏ phần chưa lưu:** `registerPendingSave(drain, { discard })`, `discard` không bắt buộc: cổng gọi nó khi tác giả chọn bỏ mà app còn chạy (đổi màn, đổi kho), để hộp đóng và chữ đang nhớ của «Ghi ý» không theo sang kho mới.
+- **Tên sửa tại chỗ:** bọc `finishTitleEdits()` thành một đăng ký ở `App.svelte`, không sửa `EditableTitle`.
+- **Tiến độ:** phần tự lưu giữ luật của P-E60 (không hỏi); chỉ hai hộp nhập tay thì hỏi.
 - Ý tưởng ở khung bên và Ctrl+N do [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) làm: không chạm.
 - Màn nào đang có PR mở thì chừa lại, ghi ở Bàn giao.
+- Ca 1b thử bằng `Alt+ArrowLeft` sau khi đã qua một màn khác; trên WebView2 để Người kiểm.
 
 ## Miền hỗ trợ
 

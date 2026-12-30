@@ -261,7 +261,7 @@ export function sampleTimelines(source: TimelineSource): Commands {
         title,
         color,
       })),
-      scene_types: [],
+      scene_types: [...BUILTIN_TYPES, ...(book().types ?? [])],
     };
   }
 
