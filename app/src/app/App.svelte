@@ -1717,6 +1717,12 @@
       moveDraft={(draft: DraftRef, onchanged: (moved: boolean) => void) =>
         (draftDialog = { kind: "move", draft, thenChapter: false, onchanged })}
       {creatingDraft}
+      newStoryTools={() =>
+        navigate({
+          page: "feature",
+          id: "toolset",
+          params: new URLSearchParams({ scope: "new-story" }),
+        })}
       readOnly={vaultReadOnly}
       groups={libraryGroups}
       onready={libraryReady}

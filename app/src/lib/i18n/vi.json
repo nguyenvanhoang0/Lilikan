@@ -245,6 +245,7 @@
   "library.backup.hide": "Ẩn dòng nhắc",
   "library.backup.none": "Chưa có bản sao lưu.",
   "library.shelf.new_story": "Truyện mới",
+  "library.shelf.new_story_tools": "Bộ công cụ cho Truyện mới",
   "library.shelf.next": "Trang sau",
   "library.shelf.no_stories": "Chưa có Truyện nào.",
   "library.shelf.page_of": "Trang {page} / {count}",

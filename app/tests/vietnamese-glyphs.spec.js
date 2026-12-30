@@ -16,7 +16,7 @@ const ADOBE_OFL_SHA256 =
 
 async function openWritingArea(page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   const editor = page.getByRole("textbox", { name: "Vùng viết" });
   await expect(editor).toBeFocused();

@@ -47,6 +47,8 @@
     // Mở hộp «Đưa vào Truyện»; `onchanged` chạy sau khi hộp đóng mà có thay đổi (phiếu P-B60).
     moveDraft: (draft: DraftRef, onchanged: (moved: boolean) => void) => void;
     creatingDraft: boolean;
+    // Mở «Mặc định cho Truyện mới» của Bộ công cụ (phiếu P-E04).
+    newStoryTools: () => void;
     readOnly: boolean;
     // Thẻ Viết tiếp, trên Kệ (phiếu P-E26).
     resumeCard?: Snippet;
@@ -72,6 +74,7 @@
     newDraft,
     moveDraft,
     creatingDraft,
+    newStoryTools,
     readOnly,
     resumeCard,
     groups,
@@ -238,6 +241,7 @@
           onclick={newDraft}
         />
         {@render newStory("primary")}
+        {@render tools()}
       </div>
     {/if}
     {#if createError !== null}
@@ -278,6 +282,7 @@
             onclick={newDraft}
           />
           {@render newStory("secondary")}
+          {@render tools()}
         {/snippet}
       </EmptyState>
     </div>
@@ -375,6 +380,10 @@
     busy={creating}
     onclick={() => void createStory()}
   />
+{/snippet}
+
+{#snippet tools()}
+  <Button label={t("library.shelf.new_story_tools")} onclick={newStoryTools} />
 {/snippet}
 
 {#snippet draftPanel()}

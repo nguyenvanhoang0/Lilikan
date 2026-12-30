@@ -164,7 +164,7 @@ test.describe("a new feature folder", () => {
       };
     });
     await page.goto(`${origin}/#/library`);
-    await page.getByRole("button", { name: "Truyện mới" }).click();
+    await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
     await page.getByRole("button", { name: "Chương mới" }).click();
     await expect(
       page.getByRole("textbox", { name: "Vùng viết" }),
@@ -448,7 +448,7 @@ test("Search and Settings opened from Studio still return to the document", asyn
   const main = page.getByRole("main");
   const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
   await page.goto("/#/library");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeFocused();
   const doc = page.url();
@@ -505,7 +505,7 @@ test("reloading a view keeps the page that opened it", async ({ page }) => {
 
 test("a direct address wins over the resume point", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await page.getByRole("button", { name: "Chương mới" }).click();
   await expect(page.getByRole("textbox", { name: "Vùng viết" })).toBeFocused();
   await page.keyboard.type("Bến sông");
