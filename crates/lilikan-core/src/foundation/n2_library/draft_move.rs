@@ -91,34 +91,7 @@ fn move_draft(
 ) -> Result<(), AppError> {
     let from = req.from_context_id;
     let (old_volume, old_key) = read_placement(tx, from, req.doc_id)?.unzip();
-    tx.execute(
-        "DELETE FROM doc_placements WHERE context_id = ?1 AND doc_id = ?2",
-        params![from.to_bytes(), req.doc_id.to_bytes()],
-    )?;
-    invalidate_volume_undo_placement(tx, from, req.doc_id.0)?;
-    let versions = move_head(tx, from, to, req.doc_id)?;
-    for object in versions.into_iter().chain([req.doc_id.0]) {
-        reassign_owner_scope(tx, object, library, req.story_id.0, now)?;
-    }
-    move_doc_rows(
-        tx,
-        DocTarget {
-            context_id: from,
-            doc_id: req.doc_id,
-        },
-        to,
-    )?;
-    // Việc Cần xử lý của Doc theo Doc sang Truyện, để bấm vào mở đúng chỗ mới.
-    tx.execute(
-        "UPDATE review_queue SET scope_id = ?3, context_id = ?4
-         WHERE context_id = ?1 AND target_id = ?2 AND target_kind = 'doc'",
-        params![
-            from.to_bytes(),
-            req.doc_id.to_bytes(),
-            req.story_id.to_bytes(),
-            to.to_bytes()
-        ],
-    )?;
+    change_context(tx, req.doc_id, (from, library), (to, req.story_id.0), now)?;
     let sort_key = place_draft(tx, to, req.doc_id, req.story_id, req.volume_id)?;
     let change = Change {
         object_id: req.doc_id.0,
@@ -135,7 +108,7 @@ fn move_draft(
     publish_draft_move(
         tx,
         req.op_id,
-        req.story_id,
+        req.story_id.0,
         req.doc_id,
         (from, to),
         req.volume_id,
@@ -145,8 +118,51 @@ fn move_draft(
     Ok(())
 }
 
+/// Chuyển Doc cùng đầu, chủ sở hữu và dữ liệu nền theo ngữ cảnh sang nơi khác, bỏ chỗ xếp cũ. Mỗi nơi
+/// là ngữ cảnh và phạm vi của nó. Bên gọi đã kiểm quyền sửa, bản cứu và dữ liệu mô-đun, rồi ghi chỗ mới.
+pub(super) fn change_context(
+    tx: &Transaction<'_>,
+    doc_id: DocId,
+    (from, from_scope): (ContextId, Uuid),
+    (to, to_scope): (ContextId, Uuid),
+    now: UtcMs,
+) -> Result<(), AppError> {
+    tx.execute(
+        "DELETE FROM doc_placements WHERE context_id = ?1 AND doc_id = ?2",
+        params![from.to_bytes(), doc_id.to_bytes()],
+    )?;
+    invalidate_volume_undo_placement(tx, from, doc_id.0)?;
+    let versions = move_head(tx, from, to, doc_id)?;
+    for object in versions.into_iter().chain([doc_id.0]) {
+        reassign_owner_scope(tx, object, from_scope, to_scope, now)?;
+    }
+    move_doc_rows(
+        tx,
+        DocTarget {
+            context_id: from,
+            doc_id,
+        },
+        to,
+    )?;
+    // Việc Cần xử lý của Doc đi theo Doc, để bấm vào mở đúng chỗ mới.
+    tx.execute(
+        "UPDATE review_queue SET scope_id = ?3, context_id = ?4
+         WHERE context_id = ?1 AND target_id = ?2 AND target_kind = 'doc'",
+        params![
+            from.to_bytes(),
+            doc_id.to_bytes(),
+            to_scope.as_bytes(),
+            to.to_bytes()
+        ],
+    )?;
+    Ok(())
+}
+
 /// Trả phạm vi Thư viện sau khi kiểm nguồn là Bản thảo độc lập còn hoạt động.
-fn require_library_draft(conn: &Connection, source: DocTarget) -> Result<Uuid, AppError> {
+pub(super) fn require_library_draft(
+    conn: &Connection,
+    source: DocTarget,
+) -> Result<Uuid, AppError> {
     let library = conn
         .query_row(
             "SELECT scope_id FROM contexts WHERE context_id = ?1 AND context_kind = 'library'",

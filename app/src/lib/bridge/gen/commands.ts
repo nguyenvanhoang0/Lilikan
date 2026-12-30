@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8661ebf20582c9dfc605e81233f07af9c143f1602a2019bc0ebeb5f2056cd97d
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 7c368b72cce850713436a0d1175ba0a3b4803107a995a6e47efe36443f9ffb59
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -156,6 +156,10 @@ import type { LibDraftMoveReq } from "../../types/gen/LibDraftMoveReq";
 import type { LibDraftMoveRes } from "../../types/gen/LibDraftMoveRes";
 import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
 import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
+import type { LibDraftsMoveReq } from "../../types/gen/LibDraftsMoveReq";
+import type { LibDraftsMoveRes } from "../../types/gen/LibDraftsMoveRes";
+import type { LibDraftsMoveUndoReq } from "../../types/gen/LibDraftsMoveUndoReq";
+import type { LibDraftsMoveUndoRes } from "../../types/gen/LibDraftsMoveUndoRes";
 import type { LibImageImportReq } from "../../types/gen/LibImageImportReq";
 import type { LibImageImportRes } from "../../types/gen/LibImageImportRes";
 import type { LibImageListReq } from "../../types/gen/LibImageListReq";
@@ -733,6 +737,14 @@ export function libDraftMove(req: LibDraftMoveReq): Promise<LibDraftMoveRes> {
 
 export function libDraftToChapter(req: LibDraftToChapterReq): Promise<LibDraftToChapterRes> {
   return invoke<LibDraftToChapterRes>("lib_draft_to_chapter", { req }).catch(throwAppError);
+}
+
+export function libDraftsMove(req: LibDraftsMoveReq): Promise<LibDraftsMoveRes> {
+  return invoke<LibDraftsMoveRes>("lib_drafts_move", { req }).catch(throwAppError);
+}
+
+export function libDraftsMoveUndo(req: LibDraftsMoveUndoReq): Promise<LibDraftsMoveUndoRes> {
+  return invoke<LibDraftsMoveUndoRes>("lib_drafts_move_undo", { req }).catch(throwAppError);
 }
 
 export function libImageImport(req: LibImageImportReq): Promise<LibImageImportRes> {

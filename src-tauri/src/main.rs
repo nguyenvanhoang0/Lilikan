@@ -227,6 +227,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         library::lib_review_list,
         library::lib_review_resolve,
         library::lib_draft_move,
+        library::lib_drafts_move,
+        library::lib_drafts_move_undo,
         library::lib_draft_to_chapter,
         editor::ed_doc_create,
         editor::ed_doc_open,

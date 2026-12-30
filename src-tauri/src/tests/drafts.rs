@@ -234,3 +234,80 @@ fn a_failed_move_keeps_the_draft_writable_where_it_was() {
     save(&app, &target, &revision, "Vẫn ở Thư viện.").unwrap();
     assert_eq!(list(&app, &library, &Value::Null)["total"], json!(1));
 }
+
+fn move_many(from: &Value, story: &Value, volume: Option<&Value>, docs: &[&Value]) -> Value {
+    let moves: Vec<_> = docs
+        .iter()
+        .map(|doc| json!({ "doc_id": doc, "before_doc_id": null }))
+        .collect();
+    json!({ "op_id": op(), "from_context_id": from, "story_id": story, "volume_id": volume, "moves": moves })
+}
+
+#[test]
+// Nghiệm thu P-A97 ca 7: bản vừa viết xong rồi rời trang dời được cả lượt, và về lại được khi chưa sửa trong Truyện.
+fn drafts_just_written_or_opened_move_together_and_back() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let story = app.create_story(1);
+    let library = library_context(&app);
+    let first = create(&app, &library, None)["doc_id"].clone();
+    let target = json!({ "context_id": library, "doc_id": first });
+    let (_, revision) = write(&app, &target, "Chiều nay nước lên…");
+    let second = create(&app, &library, None)["doc_id"].clone();
+
+    let req = move_many(&library, &story.id, None, &[&second, &first]);
+    let moved = app.call("lib_drafts_move", req.clone());
+    let context = moved["context_id"].clone();
+    assert_eq!(context, story.docs[0]["context_id"]);
+    let listed = app.call(
+        "lib_draft_list",
+        json!({ "context_id": context, "volume_id": null, "offset": 0, "limit": 10, "sort": "manual" }),
+    );
+    let ids: Vec<_> = (0..2).map(|n| &listed["drafts"][n]["doc_id"]).collect();
+    assert_eq!(ids, [&second, &first]);
+
+    // Mở xem trong Truyện mà chưa sửa thì khung chính giữ quyền; hoàn tác trả quyền rồi mới đưa về.
+    let there = json!({ "context_id": context, "doc_id": first });
+    assert_eq!(app.open_main(&there)["can_edit"], json!(true));
+    assert_eq!(app.call("lib_drafts_move", req.clone()), moved);
+    app.call(
+        "lib_drafts_move_undo",
+        json!({ "op_id": op(), "move_op_id": req["op_id"] }),
+    );
+    let opened = app.open_main(&target);
+    assert_eq!(opened["can_edit"], json!(true));
+    assert_eq!(opened["revision_id"], revision);
+}
+
+#[test]
+// Nghiệm thu P-A97 ca 2, 7: xếp lại trong cùng Truyện không lấy quyền của bản đang mở; lượt lỗi trả lại quyền.
+fn reordering_or_failing_keeps_the_open_draft_writable() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, _) = start(root.path());
+    let story = app.create_story(1);
+    let context = story.docs[0]["context_id"].clone();
+    let doc = create(&app, &context, None)["doc_id"].clone();
+    let target = json!({ "context_id": context, "doc_id": doc });
+    let (_, revision) = write(&app, &target, "Chiều nay nước lên…");
+    let req = move_many(&context, &story.id, None, &[&doc]);
+    app.call("lib_drafts_move", req.clone());
+    let revision = save(&app, &target, &revision, "Vẫn viết được.").unwrap()["revision_id"].clone();
+    app.call(
+        "lib_drafts_move_undo",
+        json!({ "op_id": op(), "move_op_id": req["op_id"] }),
+    );
+    save(&app, &target, &revision, "Hoàn tác xong vẫn viết được.").unwrap();
+
+    let library = library_context(&app);
+    let doc = create(&app, &library, None)["doc_id"].clone();
+    let target = json!({ "context_id": library, "doc_id": doc });
+    let (_, revision) = write(&app, &target, "Ở Thư viện.");
+    let error = app
+        .invoke(
+            "lib_drafts_move",
+            move_many(&library, &story.id, None, &[&doc, &json!(op())]),
+        )
+        .unwrap_err();
+    assert_eq!(error["code"], json!("notfound.object"));
+    save(&app, &target, &revision, "Vẫn ở Thư viện.").unwrap();
+}
