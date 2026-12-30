@@ -284,6 +284,7 @@ pub fn automatic_library(large: &LargeVault, saves: usize, cancel_after: &[Durat
             policy: BackupPolicy::CatchUp,
             policy_version: 1,
             config_version: 1,
+            tz_offset_min: 0,
             shared_dependencies: None,
         };
         let clock = SystemClock::default();
@@ -362,6 +363,7 @@ fn back_up(large: &LargeVault, plan: &Plan, groups: &mut Groups) {
             policy: BackupPolicy::FullLibrary,
             policy_version: 1,
             config_version: 1,
+            tz_offset_min: 0,
             shared_dependencies: None,
         };
         let codecs = CodecRegistry::default();
