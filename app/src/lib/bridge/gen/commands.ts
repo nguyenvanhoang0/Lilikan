@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 5bc33d550042a91c1d43d96bf1ac46516d1f0abbb373aa2de863e03b85a0ecf4
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 3c27662f8ee77a388afc15e86c1103ccbe9b9eabaaea70028d0fd2e249b9dd24
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 d13c1dc6be41fbf1a677ad4efcc0ae77fc67ff75acba8708278309173319ed69
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -437,6 +437,10 @@ type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiMergeListReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiMergeListRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiMergePreviewReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiMergePreviewRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
@@ -1269,6 +1273,14 @@ export function wikiDefinitionCreate(req: WikiDefinitionCreateReq): Promise<Wiki
 
 export function wikiDefinitionList(req: WikiDefinitionListReq): Promise<WikiDefinitionListRes> {
   return invoke<WikiDefinitionListRes>("wiki_definition_list", { req }).catch(throwAppError);
+}
+
+export function wikiMergeList(req: WikiMergeListReq): Promise<WikiMergeListRes> {
+  return invoke<WikiMergeListRes>("wiki_merge_list", { req }).catch(throwAppError);
+}
+
+export function wikiMergePreview(req: WikiMergePreviewReq): Promise<WikiMergePreviewRes> {
+  return invoke<WikiMergePreviewRes>("wiki_merge_preview", { req }).catch(throwAppError);
 }
 
 export function wikiMergeUndo(req: WikiMergeUndoReq): Promise<WikiMergeUndoRes> {

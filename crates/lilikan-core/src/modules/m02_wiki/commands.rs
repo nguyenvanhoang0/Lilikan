@@ -683,3 +683,5 @@ pub fn wiki_profile_restore(
 
 mod fields;
 pub use fields::*;
+mod merge;
+pub use merge::*;

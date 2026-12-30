@@ -2,7 +2,7 @@
 //! Không đọc công tắc tính năng hay vòng đời, để bật lại hoặc khôi phục không còn hồ sơ đã gộp.
 use super::*;
 use crate::contracts::profile_merge::{
-    MergePart, ProfileMerge, ProfileMergeHook, ReviewItem, ReviewKind,
+    MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook, ReviewItem, ReviewKind,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -496,6 +496,58 @@ impl Log {
 impl ProfileMergeHook for PropositionMerge {
     fn part(&self) -> &'static str {
         "m06_prop"
+    }
+
+    fn survey(
+        &self,
+        tx: &Transaction<'_>,
+        source: Uuid,
+        destination: Uuid,
+        survey: &mut MergeSurvey,
+    ) -> Result<(), AppError> {
+        survey.counts.propositions = tx.query_row(
+            "SELECT count(*)
+             FROM (SELECT proposition_id
+                 FROM prop_participants
+                 WHERE subject_id=?1
+                 UNION
+                 SELECT t.proposition_id
+                 FROM prop_turn_people s
+                 JOIN prop_turns t ON t.turn_id=s.turn_id
+                 WHERE s.subject_id=?1
+                 UNION
+                 SELECT proposition_id
+                 FROM prop_answers
+                 WHERE answer_profile_id=?1
+                 UNION
+                 SELECT proposition_id
+                 FROM prop_pins
+                 WHERE profile_id=?1)",
+            [source.as_bytes()],
+            |r| r.get(0),
+        )?;
+        for sql in [
+            "SELECT subject_id, context_id, proposition_id, role_code
+             FROM prop_participants
+             WHERE subject_id IN (?1, ?2)
+             ORDER BY 1, 2, 3, 4",
+            "SELECT s.subject_id, t.proposition_id, s.turn_id, s.role_code, s.reaction_code
+             FROM prop_turn_people s
+             JOIN prop_turns t ON t.turn_id=s.turn_id
+             WHERE s.subject_id IN (?1, ?2)
+             ORDER BY 1, 2, 3, 4",
+            "SELECT DISTINCT answer_profile_id, context_id, proposition_id, answer_id
+             FROM prop_answers
+             WHERE answer_profile_id IN (?1, ?2)
+             ORDER BY 1, 2, 3, 4",
+            "SELECT profile_id, context_id, proposition_id
+             FROM prop_pins
+             WHERE profile_id IN (?1, ?2)
+             ORDER BY 1, 2, 3",
+        ] {
+            survey.stamp_rows(tx, sql, params![source.as_bytes(), destination.as_bytes()])?;
+        }
+        Ok(())
     }
 
     fn merge(&self, tx: &Transaction<'_>, op: &ProfileMerge) -> Result<MergePart, AppError> {
