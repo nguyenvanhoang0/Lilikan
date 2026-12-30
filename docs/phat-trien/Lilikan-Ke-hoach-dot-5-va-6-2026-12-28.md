@@ -87,3 +87,6 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 26. Có cho xếp thứ tự các con trong mỗi cặp cha mẹ, để app chọn đúng «bác» hay «chú», không (MD-52). TL đề xuất có, không bắt buộc; chưa xếp thì hiện cả hai từ.
 27. Hồ sơ Dùng chung có nhận quan hệ, cấp bậc, mệnh đề không. TL đề xuất: bản beta chưa, ô chọn mờ kèm «Sao chép để chỉnh riêng»; lõi viết phiếu sau.
 28. Nhập gói có liên kết dịch mà ở máy này hai đầu đã cùng ngôn ngữ (P-G24). TL đề xuất vẫn nhận, ghi rõ ở bản xem trước.
+29. Chọn gói thể loại hay cách viết có bật sẵn Thời gian thế giới thì có nhắc giờ từng cảnh ngay không (P-G39 ca 2). TL đề xuất: tự bật thì nhắc ngay như đã chốt; bật theo gói thì chỉ nhắc từ lúc tác giả ghi giờ cho cảnh đầu tiên.
+30. Sửa lịch sau khi đã ghi ngày: có cho chọn «Giữ ngày đã ghi» không (P-F31). TL đề xuất có; mặc định vẫn là cảnh không dời.
+31. Ngưỡng nhảy thời gian mặc định. TL đề xuất 3 ngày như A16, đổi được khi có màn.

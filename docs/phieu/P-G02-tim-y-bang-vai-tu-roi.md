@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Ý tưởng.
 - **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) theo mô phỏng [#1269](https://github.com/nguyenvanhoang0/Lilikan/pull/1269): khác chủ mã, và con trỏ trang không đổi thứ tự được. Nguồn: đối chiếu mục đích 29/12 21:12, MD-25. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2. TL sửa 30/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
-- **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237) ([P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) đã gộp #1365); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 600–790 | 600–790 | 648 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 301–341 | 301–341 | 154 |
-| 3 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 19–165 | 19–165 | 421 |
+| 3 | `crates/lilikan-core/src/modules/m01_idea/search.rs` | dòng 19–165 | 19–165 | 419 |
 | 4 | `crates/lilikan-core/src/modules/m01_idea/review.rs` | dòng 107–134 | 107–134 | 87 |
 | 5 | `crates/lilikan-core/src/foundation/n5_search/analyzer.rs` | dòng 1–35 | 1–35 | 143 |
 

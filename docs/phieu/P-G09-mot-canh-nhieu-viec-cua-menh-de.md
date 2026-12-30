@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Mệnh đề.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73 (đỏ, TL đã đọc `vacant` ở `turns.rs` xác nhận), MD-79 phần 2. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 8. TL sửa 30/12 theo mô phỏng [#1451](https://github.com/nguyenvanhoang0/Lilikan/pull/1451). TL chốt 30/12 theo mô phỏng vòng 2 [#1467](https://github.com/nguyenvanhoang0/Lilikan/pull/1467).
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1467 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1467 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-K16](P-K16-ghi-chu-cua-menh-de.md) đã gộp #1385); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
 
 ## Mục lục đọc
@@ -80,6 +80,7 @@ Chương 5 chưa chia cảnh: Lan thấy hung thủ, về nhà nói dối mẹ, 
 - [x] Mọi ca của Bảng ca; ca 1, 2, 6 đỏ trước khi sửa.
 - [x] Bộ thử của P-M41, P-M67, P-M70, P-M91, P-M92 đạt; ngoài bốn ca nêu trên không đổi kỳ vọng nào.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1498 đã duyệt Đạt.
   Lệnh kiểm tại máy đã đạt, chờ CI.
 
 ## Không làm
@@ -100,3 +101,5 @@ Lệnh ([P-E41](P-E41-lenh-tauri-menh-de.md)), màn ([P-E42](P-E42-noi-man-menh-
 - **Tiêu hao:** một phiên; không đo được phần trăm hạn mức.
 
 **Câu hỏi cho TL:** không có.
+
+**Đóng phiếu (TL, 30/12):** PR #1498 đã gộp vào `main` qua PR ghép #1560. Hai mục Nên sửa của lượt duyệt cuối (thứ tự lượt khi Timeline tắt) chuyển sang P-E41.
