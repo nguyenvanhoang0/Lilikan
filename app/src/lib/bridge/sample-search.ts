@@ -11,6 +11,7 @@ import type {
   SearchQuery,
   SearchScope,
   SearchCommands,
+  ScopeChapter,
   ScopeOption,
   TargetResult,
   WikiProfile,
@@ -36,6 +37,8 @@ interface SampleDoc {
   position: number;
   paragraphs: string[];
   rev: string;
+  // Tiêu đề khớp thì lõi trả thêm một dòng có segment_key rỗng, không tính vào counts.segments.
+  titleHit?: boolean;
 }
 
 function sampleId(number: number) {
@@ -117,6 +120,44 @@ const sampleDocs: SampleDoc[] = [
   },
 ];
 
+// `search_size=large`: 361 đoạn trong 96 của 110 Chương. Xếp theo độ khớp thì 100 dòng đầu chỉ chạm 85 Chương,
+// và Chương 1 chỉ có một trong năm đoạn (HD-92). `search_size=titles`: 95 đoạn cộng 10 dòng tiêu đề.
+function crowdedDocs(size: string | null): SampleDoc[] | null {
+  if (size !== "large" && size !== "titles") return null;
+  const large = size === "large";
+  return Array.from({ length: large ? 110 : 19 }, (_, index): SampleDoc => {
+    const segments = !large
+      ? 5
+      : index >= 96
+        ? 0
+        : index === 0
+          ? 5
+          : index <= 71
+            ? 4
+            : 3;
+    // Chỗ khớp càng xa đầu đoạn thì hạng càng thấp.
+    const late = large && index >= 85;
+    return {
+      id: sampleId(5000 + index) as DocId,
+      title: `Chương ${index + 1}`,
+      contextId: sampleStory.context_id,
+      volumeId: index < 55 ? mainVolume.volume_id : firstVolume.id,
+      volumeTitle: index < 55 ? mainVolume.title : firstVolume.title,
+      kind: "chapter",
+      position: index + 1,
+      rev: sampleId(6000 + index),
+      titleHit: !large && index < 10,
+      paragraphs: segments
+        ? Array.from({ length: segments }, (_, order) => {
+            const far = late || (large && index === 0 && order > 0);
+            const lead = "xa ".repeat(far ? order + 5 : order);
+            return `${lead}Hạnh ra bến lần ${order + 1}.`;
+          })
+        : ["Bến vắng."],
+    };
+  });
+}
+
 const profiles: WikiProfile[] = [
   {
     id: sampleId(2751),
@@ -161,11 +202,17 @@ function inScope(doc: SampleDoc, scope: SearchScope) {
   return true;
 }
 
-function searchDrafts(req: SearchQuery, input: SearchInput) {
-  const docs = sampleDocs.filter(
+function searchDrafts(
+  available: SampleDoc[],
+  req: SearchQuery,
+  input: SearchInput,
+) {
+  const docs = available.filter(
     (doc) => !doc.archived && inScope(doc, req.scope),
   );
   const rows: DocResult[] = [];
+  const chapters: ScopeChapter[] = [];
+  let titleRows = 0;
   let chaptersMatched = 0;
   let draftsMatched = 0;
   let chaptersInScope = 0;
@@ -184,6 +231,13 @@ function searchDrafts(req: SearchQuery, input: SearchInput) {
       };
       volume.chapters += 1;
       coverage.set(doc.volumeId, volume);
+      chapters.push({
+        docId: doc.id,
+        title: doc.title,
+        position: doc.position,
+        volumeId: doc.volumeId,
+        volumeTitle: doc.volumeTitle,
+      });
     }
     if (req.doc_kinds.length && !req.doc_kinds.includes(doc.kind)) continue;
     const start = rows.length;
@@ -220,29 +274,54 @@ function searchDrafts(req: SearchQuery, input: SearchInput) {
         match: viaAlias ? "alias" : input.matchMode,
       });
     }
+    if (doc.titleHit && rows.length > start) {
+      titleRows += 1;
+      rows.push({
+        ...rows[start],
+        hit: {
+          ...rows[start].hit,
+          segment_key: "",
+          excerpt: doc.title,
+          match_utf16: null,
+        },
+        rank: -1,
+      });
+    }
     if (rows.length > start) {
       if (doc.kind === "chapter") chaptersMatched += 1;
       else draftsMatched += 1;
     }
   }
+  const segments = rows.length - titleRows;
   return {
-    rows: rows.slice(0, req.limit),
+    // Quá giới hạn thì lõi giữ các dòng có hạng cao nhất.
+    rows:
+      rows.length > req.limit
+        ? rows.sort((a, b) => a.rank - b.rank).slice(0, req.limit)
+        : rows,
     counts: {
-      segments: rows.length,
+      segments,
       chapters_matched: chaptersMatched,
       chapters_in_scope: chaptersInScope,
       drafts_matched: draftsMatched,
     },
     volumes: [...coverage.values()],
+    chapters,
   };
 }
 
 export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
   const scenario = params.get("search_target");
   const statusParam = params.get("search_index");
+  const docs = crowdedDocs(params.get("search_size")) ?? sampleDocs;
+  const building = statusParam === "building";
   let rebuilding = statusParam === "rebuilding";
-  let generation = rebuilding || statusParam === "missing" ? null : 1;
-  const updatingUntil = statusParam === "updating" ? Date.now() + 1500 : 0;
+  let generation =
+    rebuilding || building || ["missing", "waiting"].includes(statusParam ?? "")
+      ? null
+      : 1;
+  const updatingUntil =
+    building || statusParam === "updating" ? Date.now() + 1500 : 0;
   let rebuildEndsAt = 0;
 
   const commands: SearchCommands = {
@@ -302,7 +381,7 @@ export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
       return Promise.resolve(options);
     },
     searchQuery(req) {
-      return Promise.resolve(searchDrafts(req, req));
+      return Promise.resolve(searchDrafts(docs, req, req));
     },
     findByName(req) {
       const relevant =
@@ -340,6 +419,7 @@ export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
         rebuilding = false;
         rebuildEndsAt = 0;
       }
+      if (building && Date.now() >= updatingUntil) generation = 1;
       return Promise.resolve({
         index: {
           generation,
@@ -399,5 +479,7 @@ export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
       });
     },
   };
+  // `waiting`: như app thật, không có lệnh dựng chỉ mục.
+  if (statusParam === "waiting") delete commands.searchIndexRebuild;
   return wrapSampleCommands(commands);
 }

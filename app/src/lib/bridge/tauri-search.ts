@@ -160,9 +160,13 @@ export function tauriSearchCommands(): SearchCommands {
       for (const chapter of chapterList?.chapters ?? []) {
         if (chapter.doc_id !== null) chapters.set(chapter.doc_id, chapter);
       }
+      const inScope = (chapterList?.chapters ?? []).filter(
+        ({ doc_id }) => scope.kind !== "doc" || doc_id === scope.doc_id,
+      );
+      const volumeTitle = (id: Chapter["volume_id"]) =>
+        story?.volumes.find(({ volume_id }) => volume_id === id)?.title ?? null;
       const volumeCounts = new Map<Chapter["volume_id"], number>();
-      for (const chapter of chapterList?.chapters ?? []) {
-        if (scope.kind === "doc" && chapter.doc_id !== scope.doc_id) continue;
+      for (const chapter of inScope) {
         const id = chapter.volume_id;
         volumeCounts.set(id, (volumeCounts.get(id) ?? 0) + 1);
       }
@@ -174,9 +178,14 @@ export function tauriSearchCommands(): SearchCommands {
         volumes: Array.from(volumeCounts, ([id, chapters]) => ({
           id,
           chapters,
-          title:
-            story?.volumes.find(({ volume_id }) => volume_id === id)?.title ??
-            null,
+          title: volumeTitle(id),
+        })),
+        chapters: inScope.map((chapter) => ({
+          docId: chapter.doc_id,
+          title: chapter.title,
+          position: chapter.position_no ?? Number.MAX_SAFE_INTEGER,
+          volumeId: chapter.volume_id,
+          volumeTitle: volumeTitle(chapter.volume_id),
         })),
       };
     },

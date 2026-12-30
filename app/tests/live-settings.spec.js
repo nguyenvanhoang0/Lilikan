@@ -15,12 +15,13 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole("link", { name: "Cài đặt", exact: true }).waitFor();
   await page.keyboard.press("Control+,");
 });
-test("lists the two palette keys that work in the studio", async ({ page }) => {
+test("lists the palette and search keys that work", async ({ page }) => {
   await page.getByLabel("Tìm trong Cài đặt").fill("phim tat");
   await page.locator(".results button").first().click();
   for (const [id, key] of [
     ["quick_open", "Ctrl+P"],
     ["command_palette", "Ctrl+Shift+P"],
+    ["search", "Ctrl+Shift+F"],
   ])
     await expect(page.locator(`[data-command=${id}] kbd`)).toHaveText(key);
 });

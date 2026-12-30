@@ -358,6 +358,7 @@
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
   let searchHint = $state<SearchHint>({});
+  let searchPage = $state<{ focusQuery(): void }>();
   let searchOpening = $state.raw<SearchOpenTarget | null>(null);
   let lastStudio = $state<Extract<Route, { page: "studio" }> | null>(
     untrack(() => (route.page === "studio" ? route : null)),
@@ -754,6 +755,28 @@
         event.preventDefault();
         navigate({ page: "settings" });
       }
+      return;
+    }
+    // Đang ghép chữ thì Windows báo `key` là «Process», chỉ `code` còn cho biết phím nào.
+    if (
+      event.ctrlKey &&
+      event.shiftKey &&
+      !event.altKey &&
+      !event.metaKey &&
+      (event.key.toLowerCase() === "f" ||
+        (event.isComposing && event.code === "KeyF"))
+    ) {
+      event.preventDefault();
+      if (
+        event.repeat ||
+        !inShell ||
+        globalThis.document.querySelector("dialog[open]") !== null
+      )
+        return;
+      void (event.isComposing ? commitWord() : Promise.resolve()).then(() => {
+        if (route.page === "search") searchPage?.focusQuery();
+        else navigate({ page: "search" });
+      });
       return;
     }
     if (
@@ -1777,6 +1800,7 @@
     {/key}
   {:else if route.page === "search"}
     <SearchPage
+      bind:this={searchPage}
       commands={searchCommands}
       bind:preferences={searchPreferences}
       hint={searchHint}
