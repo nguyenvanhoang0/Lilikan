@@ -669,7 +669,7 @@ fn refuses_to_drop_rows_other_tables_use() {
 }
 
 #[test]
-fn refuses_to_drop_a_linked_name_or_a_written_section() {
+fn refuses_to_drop_a_written_section_but_releases_a_linked_name() {
     let m = machines(rich);
     let body = m.here.body(m.story);
     m.here.write(|tx| {
@@ -709,7 +709,16 @@ fn refuses_to_drop_a_linked_name_or_a_written_section() {
         Ok(())
     });
     sql(&m.there, "DELETE FROM wiki_names WHERE name_text='Hạt'", []);
-    m.refuses(H, "in_use", "wiki_text_links");
+    // Từ P-K04 liên kết đi theo gói: gỡ tên như gỡ bí danh, liên kết ở lại.
+    let linked = "SELECT count(*) FROM wiki_text_links WHERE name_id IS NOT NULL";
+    assert_eq!(m.here.count(linked), 1);
+    m.take();
+    assert_eq!(m.here.count(linked), 0);
+    assert_eq!(
+        m.here
+            .count("SELECT count(*) FROM wiki_text_links WHERE profile_id IS NOT NULL"),
+        1
+    );
 }
 
 // Ca 17.
