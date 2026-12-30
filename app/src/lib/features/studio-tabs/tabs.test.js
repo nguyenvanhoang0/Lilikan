@@ -713,9 +713,6 @@ test("a comparison goes beside only when both versions stay readable", () => {
   assert.deepEqual(plan(1500), { kind: "new_tab" });
   assert.equal(plan(2300).kind, "open");
   const opened = m.openFrameInNewTab(space, markFrame("r2"));
-  assert.equal(m.comparisonIsTight(opened, wide(850)), true);
-  assert.equal(m.comparisonIsTight(opened, wide(950)), false);
-  assert.equal(m.comparisonIsTight(space, wide(850)), false);
   // Đang mở sẵn thì tới đúng khung đó.
   assert.equal(
     m.planComparison(opened, "a", wide(800), snapshot).kind,

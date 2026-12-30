@@ -54,7 +54,6 @@
     returnToDoc,
     setFrameScreen,
     isWritable,
-    activeTab,
     activateTab,
     findFrame,
     takeEdit,
@@ -1083,20 +1082,6 @@
     return button !== undefined;
   }
 
-  // Vào So sánh mà thiếu chỗ đọc thì thu cột công cụ, rời thì trả lại (phiếu P-F69).
-  const comparingId = $derived(
-    activeTab(current).frames.find(({ snapshot }) => snapshot?.compareWith)
-      ?.id ?? null,
-  );
-  $effect(() => {
-    if (comparingId === null) return;
-    const folded = untrack(() =>
-      studioTabs?.isComparisonTight() ? (toolRail?.fold() ?? null) : null,
-    );
-    return () => {
-      if (folded !== null) toolRail?.unfold(folded);
-    };
-  });
   provideLiveVersions(versionBook);
   onMount(() => () => versionBook.leave());
 
@@ -1421,12 +1406,9 @@
   // Hàm mà lệnh gọi của hai thành phần; tệp `.svelte` không cho eslint biết kiểu của hàm xuất.
   let toolRail = $state<{
     show(toolId: string): void;
-    fold(): string | null;
-    unfold(toolId: string): void;
   }>();
   let studioTabs = $state<{
     requestCloseFrame(frameId: string): void;
-    isComparisonTight(): boolean;
     runCommand(command: TabCommand, frameId: string | null): void;
     focusWriting(viewedId: string | null): void;
     requestFrame(doc: NewFrame): void;

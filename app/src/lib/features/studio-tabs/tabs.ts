@@ -689,15 +689,6 @@ export function planComparison(
     : plan;
 }
 
-// Tab đang mở có So sánh mà thiếu chỗ đọc: nơi dùng thu cột công cụ.
-export function comparisonIsTight(space: Workspace, size: Size): boolean {
-  const tab = activeTab(space);
-  const index = tab.frames.findIndex(({ snapshot }) => snapshot?.compareWith);
-  return (
-    index >= 0 && !comparisonFits(tab, tab.layout, index, size, space.frameGap)
-  );
-}
-
 // Việc phải làm khi có yêu cầu mở một Doc thành khung phụ; `size` là vùng khung lúc yêu cầu.
 export function planFrame(
   space: Workspace,

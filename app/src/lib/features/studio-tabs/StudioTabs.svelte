@@ -29,7 +29,6 @@
     activeTab,
     closeMark,
     closeTab,
-    comparisonIsTight,
     documentName,
     findDoc,
     findFrame,
@@ -366,10 +365,6 @@
       () => focusAfterClose(frame),
     );
   }
-
-  // Tab đang mở có So sánh mà mỗi bản không đủ chữ để đọc.
-  export const isComparisonTight = (): boolean =>
-    comparisonIsTight(space, areaSize());
 
   function requestMain(frameId: string): void {
     const frame = findFrame(space, frameId)?.frame;

@@ -138,19 +138,6 @@
     if (shown.some(({ id }) => id === toolId)) openTool(toolId);
   }
 
-  // Thu cột để nhường chỗ, như lúc So sánh thiếu chỗ (P-F69). Trả mã bảng vừa thu, để `unfold` mở lại.
-  export function fold(): string | null {
-    if (!view || windowOpen) return null;
-    const { id: toolId } = view;
-    closePanel();
-    return toolId;
-  }
-
-  // Tác giả đã tự mở một bảng thì để nguyên bảng đó.
-  export function unfold(toolId: string): void {
-    if (!view) show(toolId);
-  }
-
   function closePanel(): void {
     carried = undefined;
     memory.opened.delete(tabId);

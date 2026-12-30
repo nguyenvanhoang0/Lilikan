@@ -435,6 +435,13 @@ const textWidths = (page) =>
 const frames = (page) => page.locator("[data-panel]:not([inert]) [data-frame]");
 const position = (page, text) => page.getByText(text, { exact: true });
 
+// Cửa sổ hẹp thì cột nằm đè và tự đóng khi tác giả bấm vào bài (P-F14).
+const showColumn = async (page) => {
+  if ((await column(page).count()) === 0)
+    await page.locator('[data-tool-button="versions"]').click();
+  await expect(row(page, 1)).toBeVisible();
+};
+
 // v1 «Một.», v2 có hai chỗ khác v1.
 async function openTwoPlaces(page) {
   await openColumn(page);
@@ -443,12 +450,14 @@ async function openTwoPlaces(page) {
   await page.keyboard.press("Control+End");
   await page.keyboard.press("Enter");
   await page.keyboard.type("Giữa.");
+  await showColumn(page);
   await create(page);
   await expect(toast(page)).toContainText("Đã tạo v2.");
   await writing(page).click();
   await page.keyboard.press("Control+Home");
   await page.keyboard.type("Đầu ");
   await type(page, " Cuối");
+  await showColumn(page);
 }
 
 test("both dialogs name the version that is written or copied, not the hidden one", async ({
@@ -500,8 +509,8 @@ for (const [width, tabs] of [
     await expect
       .poll(async () => Math.min(...(await textWidths(page))))
       .toBeGreaterThanOrEqual(COMPARE_TEXT_MIN);
-    // Cột chỉ thu khi thiếu chỗ, và trở lại khi rời.
-    await expect(column(page)).toHaveCount(width === 1100 ? 0 : 1);
+    // Tab riêng của So sánh mở với cột đã thu; cột trở lại khi rời.
+    await expect(column(page)).toHaveCount(tabs === 2 ? 0 : 1);
     await button(page, "Đóng so sánh").click();
     await expect(button(row(page, 1), "So sánh")).toBeFocused();
     // Tab mở riêng cho So sánh đóng theo: bài đang viết lại ở trước mặt.
@@ -534,9 +543,6 @@ test("leaving a comparison for another tab gives the column back", async ({
   await expect(row(page, 1)).toBeVisible();
   await page.keyboard.press("Control+2");
   await expect(column(page)).toHaveCount(0);
-  // Tác giả tự mở lại cột thì cột ở yên.
-  await page.locator('[data-tool-button="versions"]').click();
-  await expect(row(page, 1)).toBeVisible();
 });
 
 test("an old version has one heading and one way to close it", async ({
@@ -699,4 +705,46 @@ test("the main version can follow the last written one again, and undo pins it b
   await button(toast(page), "Hoàn tác").click();
   await expect(row(page, 1)).toContainText("Bản chính");
   await expect(row(page, 1)).not.toContainText("(tự động)");
+});
+
+test("the edit right in another tab does not contradict the main frame on the bar", async ({
+  page,
+}) => {
+  await openTwoChapters(page);
+  await button(page, "Sửa ở đây").last().click();
+  await expect(writing(page)).toHaveText("Một.");
+  await page.keyboard.press("Control+t");
+  await page.keyboard.press("Control+1");
+  await expect(statusItem(page, "edit_right")).toHaveText(/^✎ Quyền sửa: /);
+  await expect(statusItem(page, "main_version")).toHaveText(/^Khung Chính ở: /);
+  await expect(page.locator("[data-status-bar]")).not.toContainText("★");
+});
+
+// Ca 11 của P-E25: lõi đã khôi phục mà mất phản hồi, lượt đọc danh sách để đối chiếu cũng lỗi.
+test("a lost answer to a restore and a retry leave one restored save", async ({
+  page,
+}) => {
+  await openColumn(page);
+  await create(page);
+  await type(page, " Hai.");
+  await expectStored(page, { v1: "Một.", v2: "Một. Hai." });
+  await openMark(page, 1, 0);
+  const saves = () =>
+    page.evaluate((key) => {
+      const { docs } = JSON.parse(sessionStorage.getItem(key));
+      return Object.values(docs).flatMap(
+        ({ versions }) => versions?.list.revisions ?? [],
+      ).length;
+    }, SAMPLE_KEY);
+  const before = await saves();
+  await ipcOf(page).fail("verRestore", undefined, "db.busy", { after: true });
+  const lists = (await callsOf(page, "verList")).length;
+  // Sau lượt ghi: một lượt giữ mốc, một lượt trước khi ghi, rồi lượt đối chiếu.
+  await ipcOf(page).fail("verList", lists + 3, "db.busy");
+  await restore(page);
+  await expect(button(page, "Thử lại")).toBeVisible();
+  await button(page, "Thử lại").click();
+  await expect(toast(page)).toContainText("Đã khôi phục mốc vào v2.");
+  await expect(writing(page)).toHaveText("Một.");
+  expect(await saves()).toBe(before + 1);
 });
