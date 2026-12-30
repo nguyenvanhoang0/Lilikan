@@ -1806,6 +1806,12 @@
           onreturn={() => navigate(settingsReturn)}
           onopen={(folder: string) =>
             void start({ op_id: newOpId(), vault_folder: folder }, "library")}
+          onimport={() =>
+            navigate({
+              page: "feature",
+              id: "import-package",
+              params: new URLSearchParams(),
+            })}
           onexport={() =>
             navigate({
               page: "feature",

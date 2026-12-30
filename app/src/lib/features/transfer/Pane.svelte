@@ -41,7 +41,6 @@
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-panel);
     background: var(--color-paper);
-    box-shadow: var(--shadow-overlay);
   }
 
   .wide {

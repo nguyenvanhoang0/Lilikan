@@ -40,6 +40,8 @@
     onopen: (folder: string) => void;
     // Mở màn xuất Markdown (phiếu P-B97); không có thì ẩn khối «Nhập và xuất».
     onexport?: () => void;
+    // Mở màn nhập gói (phiếu P-E28).
+    onimport?: () => void;
     // Nằm trong tab của Soạn thảo: tên ở thanh tab, không có lối rời trang (A1.2 #99, phiếu P-B77).
     grouped?: boolean;
     embedded?: boolean;
@@ -62,6 +64,7 @@
     onreturn,
     onopen,
     onexport,
+    onimport,
     grouped = false,
     embedded = false,
   }: Props = $props();
@@ -803,6 +806,19 @@
             {#if onexport}
               <section class="block" aria-label={t("settings.transfer.title")}>
                 <h3>{t("settings.transfer.title")}</h3>
+                {#if onimport}
+                  {#snippet importEntry()}
+                    <Button
+                      label={t("settings.transfer.import_entry")}
+                      onclick={onimport}
+                    />
+                  {/snippet}
+                  {@render settingRow(
+                    t("settings.transfer.import"),
+                    t("settings.transfer.import_description"),
+                    importEntry,
+                  )}
+                {/if}
                 {#snippet exportEntry()}
                   <Button
                     label={t("settings.transfer.export_entry")}

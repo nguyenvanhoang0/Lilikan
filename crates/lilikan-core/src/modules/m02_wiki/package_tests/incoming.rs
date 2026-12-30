@@ -437,6 +437,12 @@ fn field_kind_still_blocks_before_writing() {
     let error = m.import(&path, &[(H, TakeIncoming)]).unwrap_err();
     assert_eq!(error.code, "conflict.state");
     assert_eq!(before, whole(&m.here));
+    // Nghiệm thu P-E28: làm theo lời khuyên trên màn, xóa giá trị ở máy kia rồi xuất lại, thì nhập được.
+    m.there.write(|tx| {
+        tx.execute("DELETE FROM wiki_attributes WHERE attribute_code='age'", [])?;
+        Ok(())
+    });
+    m.import(&m.package(), &[(H, TakeIncoming)]).unwrap();
 }
 
 fn reviews(f: &Fixture) -> Vec<(String, String, String)> {

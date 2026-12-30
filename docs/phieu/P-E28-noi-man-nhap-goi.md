@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Thư viện, Cài đặt › Dữ liệu.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 8. TL sửa theo mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164) 29/12. TL sửa theo mô phỏng [#1193](https://github.com/nguyenvanhoang0/Lilikan/pull/1193) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) #956, [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** —
 
 ## Mục lục đọc
@@ -64,9 +64,9 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính (lõi và lệnh xong; còn màn)
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -84,28 +84,28 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 ## Bàn giao
 
-**Dừng giữa chừng theo mốc ngữ cảnh ~150k (phien-code.md §3). Lõi và lệnh đã xong, màn chưa nối.** Đã đọc 13/13.
+Đã đọc 13/13. Phiên đầu làm lõi và lệnh, phiên này nối màn.
 
 **Đã có**
 
-- `ImportPreview`: `kind_counts` theo loại `{ kind, new, same, different, collides }`; `story_copy_blocked` (lý do không chép được cả Truyện, có cả khi Truyện giống hệt).
-- `ImportConflict`: `field_label` (tên ở máy), `local_kind`, `incoming_kind`; bỏ `detail`.
-- `vault_import_preview`: nhận `source` (`zip` mặc định, `folder`); `Ready` trả thêm `package_path`, `kind_counts`, `conflicts`, `story_copy_blocked`. `vault_import` nhận lại `package_path` nên hộp chọn mở một lần.
-- Hộp chọn tệp nhận `.lilikan` và `.zip`.
-- Gói bỏ mục có bài ở máy: lý do là `body_unlinked`, trước đây là `in_use`.
+- Cài đặt › Dữ liệu › «Nhập gói…» mở màn: chọn tệp hoặc thư mục, xem trước theo loại, chọn cách xử lý, thẻ việc nền, khung «Đã nhập {n} mục».
+- `import-session.ts` giữ gói và việc ngoài màn. Chạy lại cùng lựa chọn thì cùng `op_id`; đổi lựa chọn hay xem trước lại thì `op_id` mới; đổi kho thì bỏ hết.
+- `import-source.ts` dựng dữ liệu màn từ `VaultImportReady` và đọc `unresolved_items`: gom chữ và tên của một Chương thành một mục, nêu tên Chương.
+- Trường lệch kiểu nêu từng tên và khóa Nhập, khóa cả chép Truyện. Mục bị khóa có lý do.
+- Chép cả Truyện chỉ hỏi mục Dùng chung (mục có `using_stories`).
 
-**Còn lại, theo thứ tự nên làm**
+**Điểm nối:** `importSession(app)`; `importPreview(ready)`; `importResult(app, preview, request, receipt)`. Màn thật là `import-package`, bản mẫu là `import-package-sample`.
 
-1. `app/src/lib/bridge/`: thêm `vaultImportPreview`, `vaultImport` vào `AppCommands`, bản Tauri và bản mẫu.
-2. Phiên nhập như `export-session.ts`: giữ `op_id` khi chạy lại, `op_id` mới khi đổi lựa chọn hoặc xem trước lại, bỏ kết quả khi đổi kho.
-3. `ImportPackageView.svelte` đăng ký ở `register.ts`; bản mẫu đổi ID thành `import-package-sample`.
-4. Màn: hai nút chọn tệp, thư mục; số theo loại; trường lệch kiểu khóa nút Nhập; mục bị khóa kèm lý do; «Tạo bản sao cả Truyện»; danh sách 500 mục không vẽ hết; số khi xong tính từ xem trước, đọc `unresolved_items`; ngày khác năm ghi đủ; bỏ bóng `Pane.svelte`.
-5. Câu dịch `in_use`, `merge_state`, `body_unlinked`; ca Playwright; tệp nợ hình.
+**Chỗ lệch bản sao B4:** nút «Chọn thư mục gói…», nút «Tạo bản sao cả Truyện», dòng «Theo loại», khung kết quả đều chưa có ở B4. Ngày khác năm ghi đủ năm (HD-259). Hồ sơ Dùng chung nêu cả hai mốc sửa lẫn câu ảnh hưởng. Khung bỏ bóng (HD-265).
 
-**Chưa làm được vì phiếu khác chưa gộp:** `kept_local` (P-G28), `pulled_by` (P-A89).
+**Ngoài Phạm vi sửa:** `App.svelte`, `SettingsPage.svelte`, `i18n/vi.json` vì không có nút «Nhập gói…» thì không vào được màn; `export-markdown.spec.js` một dòng, vì khối «Nhập và xuất» có thêm nút; `import-package.spec.js` mới.
 
-**Bộ kiểm:** xem bình luận ở PR #1571. Chưa chạy Playwright vì chưa sửa màn; phiên có Chromium cài sẵn ở `/opt/pw-browsers/chromium`.
+**Chưa làm được vì phiếu khác chưa gộp:** `kept_local`, dấu vị trí và ngôn ngữ, ca «viết rồi đặt tên ở máy kia» (P-G28); `pulled_by` (P-A89). Hôm nay Chương đổi cả tên lẫn chữ thì «Nhận từ gói» mờ kèm lý do chung.
 
-**Chỗ chạm:** #1523 ở `features/transfer/`; #1547, #1461 ở `import/mod.rs`; #1547 ở `package/incoming.rs`. Bên gộp sau lấy main.
+**Chưa kiểm:** gói 2 GB; hủy rồi chạy lại trên kho thật từ màn (mới có ca `op_id` ở cầu mẫu và ca tiếp tục ở lõi); Windows.
 
-**Câu hỏi cho TL:** không có.
+**Chỗ chạm:** #1523 ở `features/transfer/` (`transfer.ts`, `vi.json`); #1547, #1461 ở `import/mod.rs`; #1547 ở `package/incoming.rs`. Bên gộp sau lấy main.
+
+**Câu hỏi cho TL:** nhập gói không thuộc công cụ nào bật tắt được, nên màn không có trạng thái «công cụ tắt» mà Hợp đồng nêu. Có cần gắn vào mã tính năng nào không?
+
+**Tiêu hao:** 2 phiên, mỗi phiên quanh mốc 150k ngữ cảnh.

@@ -1,7 +1,7 @@
 <!-- Nhập gói Lilikan (phiếu P-B85; B4 mục 4, 5, 7): xem trước, chọn cách xử lý mục trùng, rồi thẻ việc nền. Màn chỉ
      nhận dữ liệu và hàm xử lý qua props; phiếu nối lệnh thay nguồn, không sửa màn. -->
 <script lang="ts">
-  import { tick } from "svelte";
+  import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
@@ -10,17 +10,22 @@
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
   import ConflictTable from "./ConflictTable.svelte";
   import JobCard from "./JobCard.svelte";
-  import { dayAndClock } from "./labels";
+  import { dayAndClock, kindName, kindTotals } from "./labels";
   import Pane from "./Pane.svelte";
   import {
     applyToAll,
+    copyStoryRequest,
     importRequest,
+    kindSum,
     nothingNew,
+    sharedItems,
     type Choices,
     type ImportChoice,
+    type ImportForm,
     type ImportItem,
     type ImportPreview,
     type ImportRequest,
+    type ImportResult,
     type FocusHandle,
     type MapTransferError,
     type TransferError,
@@ -32,8 +37,12 @@
     preview: ImportPreview | null;
     situation: ViewState;
     job: TransferJob | null;
+    // Có khi việc đã xong: khung đổi thành kết quả.
+    result: ImportResult | null;
+    // Lựa chọn của việc đang có, khi mở lại màn.
+    initial?: ImportForm | null;
     mapError: MapTransferError;
-    onimport: (request: ImportRequest) => void;
+    onimport: (request: ImportRequest, form: ImportForm) => void;
     // Chọn gói khác thay gói đang xem.
     onpick: () => void;
     // Kiểm lại gói đang xem.
@@ -49,6 +58,8 @@
     preview,
     situation,
     job,
+    result,
+    initial = null,
     mapError,
     onimport,
     onpick,
@@ -59,14 +70,33 @@
     onback,
   }: Props = $props();
 
-  let step = $state<"preview" | "resolve">("preview");
-  let choices = $state.raw<Choices>({});
+  // `copy`: chỉ hỏi mục Dùng chung, vì mọi mục khác đi theo bản sao của cả Truyện.
+  let step = $state<"preview" | "resolve" | "copy">(
+    untrack(() =>
+      initial === null || !preview?.items.length
+        ? "preview"
+        : initial.copyStory
+          ? "copy"
+          : "resolve",
+    ),
+  );
+  let copyStory = $state(untrack(() => initial?.copyStory ?? false));
+  let choices = $state.raw<Choices>(untrack(() => initial?.choices ?? {}));
   // Lựa chọn vừa áp cho tất cả; đổi riêng một mục thì không còn đúng nên bỏ chọn.
   let applied = $state<ImportChoice | "">("");
   let pane = $state<FocusHandle>();
   let card = $state<FocusHandle>();
 
   const blocked = $derived(situation === "read_only" || situation === "busy");
+  // Lõi từ chối cả lượt khi còn trường khác kiểu, kể cả khi chọn Giữ.
+  const locked = $derived(blocked || (preview?.conflicts.length ?? 0) > 0);
+  const asked = $derived(
+    preview === null
+      ? []
+      : step === "copy"
+        ? sharedItems(preview)
+        : preview.items,
+  );
   const empty = $derived(preview !== null && nothingNew(preview));
   const collisions = $derived(
     preview?.items.filter((item) => item.collides).length ?? 0,
@@ -89,8 +119,8 @@
   }
 
   function applyAll(choice: ImportChoice | ""): void {
-    if (choice === "" || !preview) return;
-    choices = applyToAll(preview.items, choices, choice);
+    if (choice === "") return;
+    choices = applyToAll(asked, choices, choice);
     applied = choice;
   }
 
@@ -99,18 +129,27 @@
     applied = "";
   }
 
-  async function submit(): Promise<void> {
+  async function submit(whole = copyStory): Promise<void> {
     if (!preview) return;
-    onimport(importRequest(preview, choices));
+    copyStory = whole;
+    onimport(
+      whole
+        ? copyStoryRequest(preview, choices)
+        : importRequest(preview, choices),
+      { choices, copyStory: whole },
+    );
     await tick();
     card?.focus();
   }
 
+  function startCopy(): void {
+    if (preview && sharedItems(preview).length > 0) {
+      applied = "";
+      void show("copy");
+    } else void submit(true);
+  }
+
   async function close(): Promise<void> {
-    if (job?.phase === "done") {
-      onback();
-      return;
-    }
     ondismiss();
     await tick();
     pane?.focus();
@@ -141,9 +180,83 @@
   {/if}
 {/snippet}
 
+{#snippet conflictNotice()}
+  {#if preview && preview.conflicts.length > 0}
+    <div
+      class="notice"
+      role="group"
+      aria-label={t("transfer.import.conflict.title")}
+    >
+      <strong>{t("transfer.import.conflict.title")}</strong>
+      <ul>
+        {#each preview.conflicts as field (field.key)}
+          <li>
+            {t("transfer.import.conflict.field", {
+              field: field.label,
+              local: field.local,
+              incoming: field.incoming,
+            })}
+          </li>
+        {/each}
+      </ul>
+      <p>{t("transfer.import.conflict.advice")}</p>
+    </div>
+  {/if}
+{/snippet}
+
+<!-- Chưa có ở B4: ghi Chỗ lệch ở phiếu P-E28. -->
+{#snippet storyCopy()}
+  {#if preview?.story}
+    <div class="copy">
+      <Button
+        label={t("transfer.import.copy_story")}
+        disabled={locked || preview.story.blocked !== null}
+        onclick={startCopy}
+      />
+      {#if preview.story.blocked}
+        <small>{preview.story.blocked}</small>
+      {/if}
+    </div>
+  {/if}
+{/snippet}
+
 <div class="view">
   <ViewStateNotice state={situation} {onretry} onreopen={onretry} />
-  {#if situation !== "locked"}
+  {#if situation !== "locked" && result}
+    <Pane
+      bind:this={pane}
+      title={result.copied === null
+        ? t("transfer.import.result_title", { count: kindSum(result.kinds) })
+        : t("transfer.import.copied", { title: result.copied })}
+    >
+      {#if result.kinds.length > 0}
+        <p>{kindTotals(result.kinds)}</p>
+      {:else if result.copied === null}
+        <p>{t("transfer.import.nothing_written")}</p>
+      {/if}
+      {#if result.unresolved.length > 0}
+        <p class="unresolved" role="status">
+          {t("transfer.import.unresolved", {
+            count: result.unresolved.length,
+            names: result.unresolved.join(", "),
+          })}
+        </p>
+      {/if}
+      {#snippet actions()}
+        {#if result.unresolved.length > 0}
+          <Button
+            label={t("settings.restore.review_again")}
+            onclick={() => act("review")}
+          />
+        {/if}
+        <Button
+          variant="primary"
+          label={t("settings.common.close")}
+          onclick={onback}
+        />
+      {/snippet}
+    </Pane>
+  {:else if situation !== "locked"}
     <!-- Khi đã có việc, khung giữ nguyên để đối chiếu nhưng không đổi được. -->
     <fieldset disabled={job !== null}>
       {#if preview === null}
@@ -157,6 +270,7 @@
         <Pane bind:this={pane} title={t("transfer.import.nothing_new")}>
           <p>{t("transfer.import.nothing_new_text")}</p>
           {@render partial(preview.unsupported)}
+          {@render storyCopy()}
           {#snippet actions()}
             <Button
               variant="primary"
@@ -174,7 +288,7 @@
           <dl>
             <dt>{t("transfer.import.scope")}</dt>
             <dd>
-              {t("transfer.import.scope_story", { title: preview.story_title })}
+              {preview.scope}
             </dd>
             <dt>{t("transfer.import.point")}</dt>
             <dd>
@@ -182,6 +296,24 @@
                 point: preview.commit_seq,
                 date: dayAndClock(preview.created_ms),
               })}
+            </dd>
+            <dt>{t("transfer.import.kinds")}</dt>
+            <dd>
+              <ul class="kinds">
+                {#each preview.kinds as entry (entry.kind)}
+                  <li>
+                    {kindName(entry.kind)}:
+                    {t("transfer.import.kinds_text", {
+                      total:
+                        entry.new +
+                        entry.same +
+                        entry.different +
+                        entry.collides,
+                      new: entry.new,
+                    })}
+                  </li>
+                {/each}
+              </ul>
             </dd>
             {#if preview.missing_links > 0}
               <dt>{t("transfer.import.missing")}</dt>
@@ -201,6 +333,8 @@
             {/each}
           </ul>
           {@render partial(preview.unsupported)}
+          {@render conflictNotice()}
+          {@render storyCopy()}
           {#snippet actions()}
             <Button label={t("settings.common.cancel")} onclick={onback} />
             {#if preview.items.length > 0}
@@ -213,8 +347,8 @@
               <Button
                 variant="primary"
                 label={t("transfer.import.submit")}
-                disabled={blocked}
-                onclick={() => void submit()}
+                disabled={locked}
+                onclick={() => void submit(false)}
               />
             {/if}
           {/snippet}
@@ -223,9 +357,12 @@
         <Pane
           bind:this={pane}
           wide
-          title={t("transfer.import.resolve_title", {
-            count: preview.items.length,
-          })}
+          title={t(
+            step === "copy"
+              ? "transfer.import.copy_story_title"
+              : "transfer.import.resolve_title",
+            { count: asked.length },
+          )}
         >
           {#snippet aside()}
             <div class="apply">
@@ -243,7 +380,11 @@
               />
             </div>
           {/snippet}
-          <ConflictTable items={preview.items} {choices} onchoose={choose} />
+          {@render conflictNotice()}
+          {#if step === "copy"}
+            <p>{t("transfer.import.copy_story_note")}</p>
+          {/if}
+          <ConflictTable items={asked} {choices} onchoose={choose} />
           <p class="note">
             {t(
               preview.same_count > 0
@@ -259,9 +400,13 @@
             />
             <Button
               variant="primary"
-              label={t("transfer.import.submit")}
-              disabled={blocked}
-              onclick={() => void submit()}
+              label={t(
+                step === "copy"
+                  ? "transfer.import.copy_story"
+                  : "transfer.import.submit",
+              )}
+              disabled={locked}
+              onclick={() => void submit(step === "copy")}
             />
           {/snippet}
         </Pane>
@@ -274,7 +419,11 @@
   <JobCard
     bind:this={card}
     {job}
-    doneStatus={t("transfer.import.done", { count: job.item_count })}
+    doneStatus={result?.copied != null
+      ? t("transfer.import.copied", { title: result.copied })
+      : t("transfer.import.done", {
+          count: result ? kindSum(result.kinds) : 0,
+        })}
     stoppedMessage={(message: string) =>
       t("transfer.import.stopped", { message })}
     {mapError}
@@ -317,6 +466,41 @@
   dd {
     margin: 0;
     overflow-wrap: anywhere;
+  }
+
+  .kinds,
+  .notice ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notice {
+    margin-block: var(--space-3);
+    padding: var(--space-3);
+    border: var(--border-width) solid var(--color-error);
+    border-radius: var(--radius-control);
+    background: var(--color-error-bg);
+    overflow-wrap: anywhere;
+  }
+
+  .notice ul {
+    margin-block: var(--space-2);
+  }
+
+  .notice p,
+  p.unresolved {
+    margin-block-end: 0;
+  }
+
+  .copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin-block-start: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
   }
 
   .stats {

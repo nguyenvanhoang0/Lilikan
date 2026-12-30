@@ -1,6 +1,7 @@
 // Kiểu và luật của màn nhập gói, xuất Markdown (phiếu P-B85). Không biết dữ liệu mẫu hay lệnh thật.
 import type { ErrorAdvice } from "../../bridge/app-commands";
 import type { AppError } from "../../types/gen/AppError";
+import type { ImportKindCount } from "../../types/gen/ImportKindCount";
 import type { VaultImportDecision } from "../../types/gen/VaultImportDecision";
 import type { VaultImportMatch } from "../../types/gen/VaultImportMatch";
 import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
@@ -8,28 +9,47 @@ import type { VaultJobStatusRes } from "../../types/gen/VaultJobStatusRes";
 // «Bỏ mục này» không có trong lệnh: mục đó không được gửi quyết định (B4 mục 9).
 export type ImportChoice = VaultImportDecision | "skip";
 
-// Mục cùng ID mà khác nội dung. `VaultImportMatch` chưa có tên và hai mốc sửa.
+// Mục cùng ID mà khác nội dung.
 export interface ImportItem extends Pick<VaultImportMatch, "id" | "kind"> {
   readonly title: string;
-  // Tên các Truyện đang dùng mục.
+  // Tên các Truyện đang dùng mục Dùng chung; trống với mục thuộc riêng một Truyện.
   readonly stories: readonly string[];
   // Cùng ID phiên bản nhưng khác nội dung: không dùng lại, không thay được.
   readonly collides: boolean;
   readonly edited: { readonly local: number; readonly incoming: number } | null;
   // Câu nói vì sao không chép riêng mục này được; trống khi chép được.
   readonly copy_blocked: string | null;
+  // Câu nói vì sao không nhận bản trong gói được; trống khi nhận được.
+  readonly take_blocked: string | null;
+}
+
+// Một trường mà máy và gói đặt hai kiểu; còn một trường thì lõi từ chối cả lượt nhập.
+export interface FieldConflict {
+  readonly key: string;
+  readonly label: string;
+  readonly local: string;
+  readonly incoming: string;
 }
 
 export interface ImportPreview {
   readonly file_name: string;
-  readonly story_title: string;
+  // Câu nêu phạm vi của gói.
+  readonly scope: string;
   readonly commit_seq: number;
   readonly created_ms: number;
   // Số liên kết tới hồ sơ Wiki không có trong gói và trong kho.
   readonly missing_links: number;
   readonly new_count: number;
   readonly same_count: number;
+  readonly kinds: readonly ImportKindCount[];
   readonly items: readonly ImportItem[];
+  readonly conflicts: readonly FieldConflict[];
+  // Trống khi gói không phải một Truyện. `blocked` là lý do không chép được cả Truyện.
+  readonly story: {
+    readonly id: string;
+    readonly title: string;
+    readonly blocked: string | null;
+  } | null;
   // Tên các phần của gói mà bản Lilikan này chưa hiểu.
   readonly unsupported: readonly string[];
 }
@@ -37,6 +57,26 @@ export interface ImportPreview {
 export interface ImportRequest {
   readonly decisions: Readonly<Record<string, VaultImportDecision>>;
   readonly allow_partial: boolean;
+}
+
+// Điều đang chọn trên màn, để mở lại màn khi việc còn chạy thì thấy đúng.
+export interface ImportForm {
+  readonly choices: Choices;
+  // Chép cả Truyện thay vì nhập từng mục.
+  readonly copyStory: boolean;
+}
+
+export interface KindTotal {
+  readonly kind: string;
+  readonly count: number;
+}
+
+export interface ImportResult {
+  // Tên Truyện vừa chép; trống khi nhập từng mục.
+  readonly copied: string | null;
+  readonly kinds: readonly KindTotal[];
+  // Tên các mục đổi sau khi xem trước nên chưa xử lý.
+  readonly unresolved: readonly string[];
 }
 
 export type ExportScope = "chapter" | "volume" | "story";
@@ -115,10 +155,12 @@ export function shownChoices(item: ImportItem): readonly ImportChoice[] {
   return item.collides ? COLLIDING : DIFFERING;
 }
 
-// Lựa chọn dùng được: mục không chép riêng được thì không có «Tạo bản sao».
+// Lựa chọn dùng được: bỏ «Tạo bản sao», «Nhận từ gói» khi lõi không cho.
 export function choicesFor(item: ImportItem): readonly ImportChoice[] {
   return shownChoices(item).filter(
-    (choice) => choice !== "copy" || item.copy_blocked === null,
+    (choice) =>
+      (choice !== "copy" || item.copy_blocked === null) &&
+      (choice !== "take_incoming" || item.take_blocked === null),
   );
 }
 
@@ -154,8 +196,58 @@ export function importRequest(
   return { decisions, allow_partial: preview.unsupported.length > 0 };
 }
 
+// Chép cả Truyện: mục thuộc Truyện đi theo bản sao, mục Dùng chung vẫn theo lựa chọn riêng.
+export function copyStoryRequest(
+  preview: ImportPreview,
+  choices: Choices,
+): ImportRequest {
+  const request = importRequest(preview, choices);
+  return preview.story === null
+    ? request
+    : {
+        ...request,
+        decisions: { ...request.decisions, [preview.story.id]: "copy" },
+      };
+}
+
+// Mục phải hỏi khi chép cả Truyện.
+export function sharedItems(preview: ImportPreview): readonly ImportItem[] {
+  return preview.items.filter(({ stories }) => stories.length > 0);
+}
+
 export function nothingNew(preview: ImportPreview): boolean {
-  return preview.new_count === 0 && preview.items.length === 0;
+  return (
+    preview.new_count === 0 &&
+    preview.items.length === 0 &&
+    preview.conflicts.length === 0
+  );
+}
+
+// Số mục ghi vào kho theo loại: mục mới, và mục nhận từ gói hay tạo bản sao. `unresolved` là ID mục lõi chưa ghi.
+export function importedKinds(
+  preview: ImportPreview,
+  request: ImportRequest,
+  unresolved: ReadonlySet<string> = new Set(),
+): readonly KindTotal[] {
+  const totals = new Map(
+    preview.kinds.map((entry) => [entry.kind, entry.new] as const),
+  );
+  for (const { id, kind } of preview.items) {
+    const decision = request.decisions[id];
+    if (
+      decision !== undefined &&
+      decision !== "keep_local" &&
+      !unresolved.has(id)
+    )
+      totals.set(kind, (totals.get(kind) ?? 0) + 1);
+  }
+  return [...totals]
+    .filter(([, count]) => count > 0)
+    .map(([kind, count]) => ({ kind, count }));
+}
+
+export function kindSum(kinds: readonly KindTotal[]): number {
+  return kinds.reduce((sum, { count }) => sum + count, 0);
 }
 
 // Vì sao phạm vi đang chọn không có gì để xuất; `null` là có, hoặc chưa biết.
