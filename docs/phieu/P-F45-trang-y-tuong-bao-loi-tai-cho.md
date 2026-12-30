@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Ý tưởng.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0610-y-tuong.md), HD-130 (đỏ) đến HD-138. HD-139: ba lệnh mức Nâng cao để sau bản đầu. Hàng 10 đến 13 thêm 30/12 theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0610-y-tuong.md), HD-130 (đỏ) đến HD-138. HD-139: ba lệnh mức Nâng cao để sau bản đầu. Hàng 10 đến 13 thêm 30/12 theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 12.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp); **Mở khóa** —
@@ -31,7 +31,7 @@
 
 | # | Nay | Sau khi sửa |
 |---|---|---|
-| 1 | Đổi vòng đời lỗi: ô giữ giá trị chưa lưu, cả cột khóa | như Mục tiêu; mở ý khác rồi quay lại vẫn đúng; Thử lại dùng cùng `op_id` |
+| 1 | Đổi vòng đời lỗi: ô giữ giá trị chưa lưu, cả cột khóa | như Mục tiêu; mở ý khác rồi quay lại vẫn đúng; Thử lại dùng cùng `op_id`. Lượt đổi sau, hay Lưu trữ, thành công thì bỏ câu lỗi và «Thử lại» cũ, để không ghi đè lựa chọn mới |
 | 2 | Lỗi mở ý, lưu trữ, thẻ, vòng đời đều báo ở đầu danh sách, cách khung nhìn tới 1.819 px | lỗi của ý đang mở báo trong cột; lỗi mở một ý báo ở cột, kèm tên ý và Thử lại; đầu danh sách chỉ còn lỗi đọc danh sách |
 | 3 | Đổi bộ lọc, gõ tìm: chèn dòng «Đang đọc ý tưởng…», danh sách nhảy 66 px, hàng cũ vẫn bấm được | giữ hàng cũ, mờ và không bấm được, `aria-busy`, không chèn dòng; lần đầu thì vẽ hàng chờ |
 | 4 | Mỗi thẻ một dòng 44 px «Bỏ tag Nhân vật khỏi ý» | thẻ bo tròn 24 px nằm ngang hàng, chữ «×», nhãn đầy đủ ở `aria-label`; dùng lại khối ở `IdeaDetail.svelte` |
