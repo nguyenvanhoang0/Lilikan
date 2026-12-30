@@ -42,6 +42,7 @@ Chương 14 bắt đầu ở nhà, chưa có tên. Tối viết nốt trên máy
 | 7 | Nhập lần hai cùng gói | báo không có gì mới |
 | 8 | Áp «Nhận từ gói» cho tất cả, có mục bị khóa | mục khóa giữ nguyên, kể tên |
 | 9 | Đổi ngôn ngữ ở một máy, viết thêm ở máy kia | nhận chữ và tên; dấu «Ngôn ngữ giữ như máy này» |
+| 10 | Phục hồi kho có nhiều lần đăng và mốc «Đã đăng», rồi bỏ lần đăng cuối | mốc trước đó trở lại đúng thứ tự: gói nay xếp `work_progress` theo ID, không theo thứ tự ghi (người làm #1423 thấy khi đọc mã; dựng ca đỏ trước, không đỏ được thì ghi ở Bàn giao và bỏ ca) |
 
 ## Phạm vi sửa
 
