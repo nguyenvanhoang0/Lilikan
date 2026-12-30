@@ -5,17 +5,17 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F73](P-F73-khung-danh-sach-va-trang-doc.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md); **Mở khóa** —
+- **Cần có trước** [P-F73](P-F73-khung-danh-sach-va-trang-doc.md) ([P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) đã gộp #1413); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 10–85 | 10–85 | 948 |
 | 2 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 140–160 | 140–160 | 529 |
-| 3 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–330 | 1–330 | 1.231 |
+| 3 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–336 | 1–336 | 1.275 |
 | 4 | `app/src/lib/features/translation-terms/TermTable.svelte` | dòng 1–200 | 1–200 | 604 |
 | 5 | `app/src/lib/features/translation-terms/MissingNames.svelte` | dòng 1–100 | 1–100 | 314 |
 

@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-F18](P-F18-trang-truyen-co-tab.md) theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F18](P-F18-trang-truyen-co-tab.md) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313) ([P-F18](P-F18-trang-truyen-co-tab.md) đã gộp #1387); **Mở khóa** —
 
 ## Mục lục đọc
 

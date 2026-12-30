@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 7.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F69`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 7.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F69`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,9 +19,9 @@
 | 4 | `app/src/lib/features/versions/labels.ts` | dòng 1–42 | 1–42 | 155 |
 | 5 | `app/src/lib/features/versions/return-focus.ts` | dòng 1–23 | 1–23 | 130 |
 | 6 | `app/src/lib/features/versions/SetMainDialog.svelte` | dòng 1–123 | 1–123 | 313 |
-| 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 555–625 | 555–625 | 344 |
-| 8 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 180–215 | 180–215 | 123 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 845–905 | 845–905 | 269 |
+| 7 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 615–686 | 615–686 | 347 |
+| 8 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 201–236 | 201–236 | 123 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 997–1057 | 997–1057 | 207 |
 | 10 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 170–260 | 170–260 | 1.358 |
 | 11 | `app/src/lib/features/resume/vi.json` | dòng 1–99 | 1–99 | 671 |
 | 12 | `app/src/lib/features/studio-tabs/vi.json` | dòng 1–85 | 1–85 | 489 |

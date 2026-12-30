@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@
 | 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 208–318 | 208–318 | 353 |
 | 9 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 522 |
 | 10 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
-| 11 | `app/src/lib/shell/registry.ts` | dòng 1–112 | 1–112 | 518 |
+| 11 | `app/src/lib/shell/registry.ts` | dòng 1–125 | 1–125 | 634 |
 | 12 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 429 |
 | 13 | `app/src/lib/features/library/library-adapter.ts` | dòng 30–60 | 30–60 | 156 |
 | 14 | `app/src/lib/features/library/library-adapter.ts` | dòng 248–257 | 248–257 | 38 |

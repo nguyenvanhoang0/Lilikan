@@ -16,7 +16,7 @@
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 62–207 | 62–207 | 443 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 18–72 | 18–72 | 244 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 182–272 | 182–272 | 307 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 28–75 | 28–75 | 177 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 29–76 | 29–76 | 177 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/parts/splitting.rs` | dòng 1–75 | 1–75 | 287 |
 | 6 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–76 | 1–76 | 362 |
 | 7 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–85 | 34–85 | 287 |

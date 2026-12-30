@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 42–86 | 42–86 | 1.134 |
 | 2 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 335–408 | 335–408 | 300 |
 | 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 600–755 | 600–755 | 523 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 462–527 | 462–527 | 246 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 469–546 | 469–546 | 256 |
 | 5 | `src-tauri/src/vault.rs` | dòng 344–366 | 344–366 | 147 |
 | 6 | `src-tauri/src/configuration.rs` | dòng 150–210 | 150–210 | 196 |
 

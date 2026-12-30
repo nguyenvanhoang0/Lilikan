@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E38-noi-man-quan-he.md` | dòng 30–60 | 30–60 | 442 |
-| 2 | `docs/phieu/P-E44-noi-wiki-x-timeline.md` | dòng 25–60 | 25–60 | 594 |
+| 1 | `docs/phieu/P-E38-noi-man-quan-he.md` | dòng 30–61 | 30–61 | 445 |
+| 2 | `docs/phieu/P-E44-noi-wiki-x-timeline.md` | dòng 25–65 | 25–65 | 634 |
 | 3 | `app/src/lib/features/relations/RelationList.svelte` | dòng 1–90 | 1–90 | 230 |
 
 ## Mục tiêu
