@@ -3,7 +3,7 @@
 use std::num::NonZeroU32;
 
 use crate::foundation::n5_search::{
-    SearchHit, SearchQueryReq, SearchQueryRes, SearchScope, search_query,
+    SearchHit, SearchQueryReq, SearchQueryRes, SearchScope, SearchSources, search_query,
     start_search_after_restore,
 };
 use serde_json::json;
@@ -136,7 +136,10 @@ fn p_b87_old_index_rebuilds_once_for_added_sources() {
     workspace.vault = Some(Vault::open(&workspace.directory).unwrap());
     let notes = notes();
     let index = bind(&workspace, &notes, false);
-    assert_eq!(search_status(workspace.vault()).unwrap(), built);
+    // P-C36: chỉ còn phép kiểm tệp của lượt mở này.
+    let reopened = search_status(workspace.vault()).unwrap();
+    assert!(reopened.updating);
+    assert_eq!(reopened.generation, built.generation);
     assert_eq!(
         start_search_after_restore(&index, BATCH_LIMIT, NOW).unwrap(),
         None
@@ -238,7 +241,10 @@ fn from_parts(workspace: &Workspace, limit: u32, parts: Option<&[&str]>) -> Sear
             scope: SearchScope::Context(workspace.context),
             limit: NonZeroU32::new(limit).unwrap(),
             doc_kinds: None,
-            source_parts: parts.map(|parts| parts.iter().map(|part| (*part).into()).collect()),
+            sources: parts.map(|parts| SearchSources {
+                parts: parts.iter().map(|part| (*part).into()).collect(),
+                docs: Vec::new(),
+            }),
         },
     )
     .unwrap()

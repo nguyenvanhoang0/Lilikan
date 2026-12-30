@@ -446,6 +446,21 @@ fn turns_at_the_place_still_count() {
     assert!(p.closed().ignored_turns.is_empty());
 }
 
+// Nghiệm thu P-G09 ca 7: mọi việc cùng cảnh với chỗ đóng đều tính.
+#[test]
+fn every_turn_at_the_closing_place_counts() {
+    let p = Pot::known();
+    let lie = p.put(p.s22_4, p.c.speech(p.c.minh, p.c.old, answer(p.c.m)));
+    let proof = p.proof(p.s22_4);
+    let told = p.put(p.s22_4, p.c.speech(p.c.old, p.c.mom, answer(p.c.d)));
+    let late = p.put(p.s23_1, p.c.speech(p.c.minh, p.c.mom, answer(p.c.m)));
+    p.close(p.s22_4, Resolved).unwrap();
+    let steps = p.c.table().steps;
+    let counted: Vec<_> = steps.iter().filter_map(|step| step.turn_id).collect();
+    assert_eq!(counted[1..], [lie, proof, told]);
+    assert_eq!(p.closed().ignored_turns, [late]);
+}
+
 // Nghiệm thu P-M91: 10.
 #[test]
 fn implied_turns_stop_on_both_sides() {

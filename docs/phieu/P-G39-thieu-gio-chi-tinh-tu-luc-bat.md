@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, Cần xử lý, Bộ công cụ.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 31/12 theo [đối chiếu mục đích 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md).
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) ([P-M89](P-M89-gio-cua-canh.md), [P-E39](P-E39-lenh-tauri-lich.md) đã gộp); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
@@ -49,6 +49,7 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 | 9 | Khôi phục cảnh đã cất từ trước khi bật; dời Chương; gắn giờ cho cảnh thứ 5 trong 60 cảnh cũ | không thêm việc nào |
 | 9b | Cảnh cũ mất chỗ, gắn lại, kể cả sang Chương khác; bỏ gắn rồi gắn lại | không thêm việc nào |
 | 10 | Có giờ đầu; cảnh kế sớm hơn; xa quá ngưỡng; chưa có giờ; là cảnh cuối | có việc; có việc; không; không |
+| 10b | Giữa hai cảnh có Chương chưa chia cảnh: cảnh ở Chương 1 ngày 5, cảnh kế ở Chương 9 ngày 40 (MD-225) | **không** lấy giờ cuối qua các Chương đó; lý do mới `chapter_between`, «Chương ở giữa chưa có giờ», không thành việc. Nay cảnh đầu «kéo dài 35 ngày» |
 | 11 | Sao lưu rồi phục hồi | mốc và việc như cũ |
 | 11b | Phục hồi, nhập gói tạo trước khi có cột này, rồi gắn lại một cảnh cũ | không thêm việc nào |
 | 12 | Sao chép Truyện, nhận Truyện từ gói vào kho khác | cảnh đi kèm không tự thành việc; mốc đặt sau lượt nhập |
@@ -68,6 +69,7 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 - Khóa `check.background` có sẵn trong danh mục («Cách rà khi bật Nâng cao») là chuyện khác, không dùng ở đây.
 - Điểm nối đang bỏ qua Truyện chưa có hàng `cal_scene_times` nào (Bất biến 8 của P-M89): bỏ điều kiện đó, thay bằng «cả hai công tắc tắt thì trả về ngay».
 - [P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md) cũng sửa `review.rs`: bên gộp sau lấy `main`.
+- Ca 10b đổi Bất biến 3 và ca 5 của P-M89; `chapter_between` vào `danh_muc_ma.toml` cùng nhóm các lý do sẵn có (phiếu cho phép).
 
 ## Miền hỗ trợ
 

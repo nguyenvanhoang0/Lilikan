@@ -6,7 +6,7 @@ use std::sync::OnceLock;
 
 use crate::common::error::AppError;
 
-const DEFAULTS: &str = include_str!(concat!(
+pub(in crate::foundation::n1_vault) const DEFAULTS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../docs/phat-trien/sqlite/tham_so_mac_dinh.toml"
 ));
@@ -74,6 +74,6 @@ impl Limits {
     }
 }
 
-pub(super) fn limit_error(path: &str) -> AppError {
+pub(in crate::foundation::n1_vault) fn limit_error(path: &str) -> AppError {
     AppError::new("io.unreadable").with_detail(json!({"reason": "limit", "path": path}).to_string())
 }

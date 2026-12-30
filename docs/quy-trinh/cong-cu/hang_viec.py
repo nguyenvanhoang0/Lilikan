@@ -94,7 +94,8 @@ def is_report(body):
 
 
 def verdict(body):
-    if re.search(r"^#+ .*Dừng vá", body, re.M):
+    # Mẫu báo cáo có sẵn mục «Dừng vá»; ghi «Không áp dụng» thì không phải.
+    if re.search(r"^#+ .*Dừng vá[^\n]*\n+(?!\W*(?:Không|Chưa))", body, re.M):
         return "dừng vá"
     found = re.search(r"Cần sửa|Đạt", body)
     return "cần sửa" if found and found[0] == "Cần sửa" else "đạt"

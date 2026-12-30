@@ -133,12 +133,11 @@ Truyện 12 Chương. Gom Chương 7–12 thành Quyển trước, rồi gom 1�
 - **Phần 2:** thứ tự Quyển ở `volume_order.rs`: `lib_volume_move`, chỗ của Quyển nhận nhóm, Hoàn tác. «+ Quyển mới…» luôn có trong hộp Dời, hộp Gom; bỏ phần app tự đoán Quyển trống (`empty_volume_id`). Số Quyển mới ở xem trước và thông báo gom theo chỗ thật.
 - **Ca đỏ:** Phần 1 chạy trên cách đặt cũ, 7 ca đỏ. Phần 2 phá từng luật (đặt chỗ, điểm hỏi mô-đun, tính trước khi dời, trả chỗ, khóa bị chiếm) thì đúng ca của nó đỏ. Ca 2, 3, 4 của Phần 1 và ca 5 của Phần 2 là hồi quy.
 - **Kỳ vọng cũ đã đổi:** `numbers_interleaved…`, ca hộp Dời ở `live-structure.spec.js` như phiếu ghi. Thêm `story-volumes.spec.js` «P-A29 B2» của bộ lệnh mẫu: Chương trống cuối Quyển đầu nay được mở lại, theo ca 5.
-- **Ngoài Phạm vi:** `src-tauri/src/tests/gather.rs` (ca 6 qua IPC với ý tưởng và cảnh thật), nợ hình, ảnh chụp.
-- **P-F06:** TL cho phép (29/12 20:39 UTC) sửa số dòng ở mục 5 của [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md).
+- **Ngoài Phạm vi:** `src-tauri/src/tests/gather.rs` (ca 6 qua IPC), nợ hình, ảnh chụp; số dòng ở mục 5 của [P-F06](P-F06-xep-thu-tu-chuong-ngoai-quyen.md) (TL cho phép 29/12).
 - **Sửa vòng 1:** xem trước lại sau lượt hết giờ gọi đúng tên Quyển đã tạo, không báo số Quyển mới kế tiếp. Ca «P-A96 reviewing again…» ở `live-structure.spec.js` (hết giờ lúc dời, lúc tạo Quyển), đỏ trên mã cũ.
-- **Lấy `main` 31/12**: gỡ xung đột, giữ cả hai phía; `sample-removal.ts` thêm `placed: null`; sửa số dòng ở Mục lục đọc của phiếu này.
+- **Lấy `main` 31/12** (ba lượt, lượt cuối tới `a1783a56` theo Quyết định TL): giữ cả hai phía; `sample-removal.ts` thêm `placed: null`; sinh lại `gen/commands.ts`.
 - **Bộ kiểm:** xem thân PR #1296.
-- **Tiêu hao:** ba phiên (làm, sửa vòng 1, lấy `main`), không đo được hạn mức; ngữ cảnh phiên đầu có thể đã quá mốc 150k.
+- **Tiêu hao:** bốn phiên, không đo được hạn mức; phiên đầu có thể quá 150k.
 
 **Còn mở** (TL đã trả lời, không cần sửa trong phiếu này)
 
@@ -147,4 +146,4 @@ Truyện 12 Chương. Gom Chương 7–12 thành Quyển trước, rồi gom 1�
 
 **Câu hỏi cho TL**
 
-- [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) mục 1 của Mục lục đọc ghi `drafts.rs` «dòng 186–316»; PR này rút tệp còn 309 dòng nên `check_phieu_doc.py` báo 1 lỗi. Đổi thành «dòng 186–309» (cùng đoạn)?
+- [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) mục 1 của Mục lục đọc ghi `drafts.rs` «dòng 186–316»; PR này rút tệp còn 309 dòng nên `check_phieu_doc.py` báo 1 lỗi, lấy `main` không hết. Đổi thành «dòng 186–309» (cùng đoạn)?

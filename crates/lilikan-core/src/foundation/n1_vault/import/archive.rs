@@ -48,7 +48,7 @@ const DEFLATED: u16 = 8;
 type Archive<'a> = ZipArchive<BufReader<ArchiveFile<'a>>>;
 
 // Một đầu mục trung tâm, đọc thẳng từ byte của tệp, trước khi crate đổi tên hay cờ.
-struct RawEntry {
+pub(in crate::foundation::n1_vault) struct RawEntry {
     name: Vec<u8>,
     flags: u16,
     method: u16,
@@ -56,10 +56,16 @@ struct RawEntry {
     disk: u16,
 }
 
-struct Entry {
-    index: usize,
-    crc32: u32,
-    deflated: bool,
+pub(in crate::foundation::n1_vault) struct Entry {
+    pub index: usize,
+    pub crc32: u32,
+    pub deflated: bool,
+}
+
+impl RawEntry {
+    pub(in crate::foundation::n1_vault) fn is_encrypted(&self) -> bool {
+        self.flags & ENCRYPTION_FLAGS != 0
+    }
 }
 
 /// Kiểm và mở gói ZIP ở đường dẫn đã chuẩn hóa. Mọi lỗi là `io.unreadable`, trừ
@@ -113,32 +119,16 @@ pub(super) fn open_zip<'a>(
         file: cloned,
         clock,
     });
-    let (start, count) = locate_central_directory(&mut central, size, &display)?;
-    if count > limits.files {
-        return Err(limit_error(MANIFEST));
-    }
-    let raw = read_central_directory(&mut central, start, &display, limits)?;
-    if raw.len() as u64 != count {
-        return Err(unreadable(
-            &display,
-            "Central directory entry count mismatch",
-        ));
-    }
+    let (start, raw) = read_directory(&mut central, size, &display, limits.files, MANIFEST)?;
     // Lượt duyệt chạy trên danh sách thô: crate gộp tên trùng hệt trong chỉ mục.
     let entries = list_entries(&raw, probe)?;
-    let archive = ZipArchive::new(BufReader::new(ArchiveFile { file, clock }))
-        .map_err(|error| archive_error(&display, error))?;
-    probe.indexed = archive.len();
-    if archive.offset() != 0
-        || archive.central_directory_start() != start
-        || archive.len() != raw.len()
-    {
-        return Err(unreadable(
-            &display,
-            "ZIP central directory location mismatch",
-        ));
-    }
-    check_index(&archive, &raw)?;
+    let archive = open_index(
+        BufReader::new(ArchiveFile { file, clock }),
+        &display,
+        start,
+        &raw,
+        probe,
+    )?;
     Ok(ZipSource {
         archive,
         files: entries
@@ -155,10 +145,56 @@ pub(super) fn open_zip<'a>(
     })
 }
 
+/// Đọc thư mục trung tâm thô: vị trí đầu và mọi đầu mục. Vượt `files` mục thì báo
+/// `limit` kèm `label`; dùng chung cho gói nhập và tệp rời (P-G34).
+pub(in crate::foundation::n1_vault) fn read_directory<R: Read + Seek>(
+    reader: &mut R,
+    size: u64,
+    display: &str,
+    files: u64,
+    label: &str,
+) -> Result<(u64, Vec<RawEntry>), AppError> {
+    let (start, count) = locate_central_directory(reader, size, display)?;
+    if count > files {
+        return Err(limit_error(label));
+    }
+    let raw = read_central_directory(reader, start, display, files, label)?;
+    if raw.len() as u64 != count {
+        return Err(unreadable(
+            display,
+            "Central directory entry count mismatch",
+        ));
+    }
+    Ok((start, raw))
+}
+
+/// Lập chỉ mục của crate cho danh sách đã qua `list_entries` và đối chiếu hai bên.
+pub(in crate::foundation::n1_vault) fn open_index<R: Read + Seek>(
+    reader: R,
+    display: &str,
+    start: u64,
+    raw: &[RawEntry],
+    probe: &mut ZipProbe,
+) -> Result<ZipArchive<R>, AppError> {
+    let archive = ZipArchive::new(reader).map_err(|error| archive_error(display, error))?;
+    probe.indexed = archive.len();
+    if archive.offset() != 0
+        || archive.central_directory_start() != start
+        || archive.len() != raw.len()
+    {
+        return Err(unreadable(
+            display,
+            "ZIP central directory location mismatch",
+        ));
+    }
+    check_index(&archive, raw)?;
+    Ok(archive)
+}
+
 // Bản ghi cuối phải kết thúc đúng ở cuối tệp; có bộ định vị ZIP64 thì dùng bản ghi
 // cuối ZIP64. Trả vị trí đầu và số mục khai báo của thư mục trung tâm.
-fn locate_central_directory(
-    reader: &mut BufReader<ArchiveFile<'_>>,
+fn locate_central_directory<R: Read + Seek>(
+    reader: &mut R,
     size: u64,
     display: &str,
 ) -> Result<(u64, u64), AppError> {
@@ -202,8 +238,8 @@ fn locate_central_directory(
     ))
 }
 
-fn read_at(
-    reader: &mut BufReader<ArchiveFile<'_>>,
+fn read_at<R: Read + Seek>(
+    reader: &mut R,
     position: u64,
     buffer: &mut [u8],
     display: &str,
@@ -229,11 +265,12 @@ fn le64(bytes: &[u8], at: usize) -> u64 {
 }
 
 // Liệt kê đầu mục thô; trần số mục chặn cả khi số khai báo ở bản ghi cuối sai.
-fn read_central_directory(
-    reader: &mut BufReader<ArchiveFile<'_>>,
+fn read_central_directory<R: Read + Seek>(
+    reader: &mut R,
     start: u64,
     display: &str,
-    limits: Limits,
+    files: u64,
+    label: &str,
 ) -> Result<Vec<RawEntry>, AppError> {
     reader
         .seek(SeekFrom::Start(start))
@@ -247,8 +284,8 @@ fn read_central_directory(
             Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => break,
             Err(error) => return Err(io_error(display, error)),
         }
-        if entries.len() as u64 >= limits.files {
-            return Err(limit_error(MANIFEST));
+        if entries.len() as u64 >= files {
+            return Err(limit_error(label));
         }
         let field = |at: usize| le16(&fixed, at);
         let mut name = vec![0; usize::from(field(28))];
@@ -272,7 +309,7 @@ fn read_central_directory(
 
 // Lượt duyệt: tên, mã hóa, nhiều đĩa, phương pháp nén, tên trùng. Chưa lập chỉ mục,
 // chưa mở mục nào.
-fn list_entries(
+pub(in crate::foundation::n1_vault) fn list_entries(
     raw: &[RawEntry],
     probe: &mut ZipProbe,
 ) -> Result<BTreeMap<String, Entry>, AppError> {
@@ -286,7 +323,7 @@ fn list_entries(
         if !valid_relative_path(path) {
             return Err(unreadable(name, INVALID_PATH));
         }
-        if entry.flags & ENCRYPTION_FLAGS != 0 {
+        if entry.is_encrypted() {
             return Err(unreadable(name, "Encrypted ZIP entry"));
         }
         if entry.disk != 0 {
@@ -319,7 +356,7 @@ fn list_entries(
 
 // Chỉ mục của crate cho danh sách đã qua lượt duyệt. Crate đổi tên theo trường Unicode
 // Path; chỉ nhận khi tên crate thấy là tên gốc, và không nhận symlink.
-fn check_index(archive: &Archive<'_>, raw: &[RawEntry]) -> Result<(), AppError> {
+fn check_index<R: Read + Seek>(archive: &ZipArchive<R>, raw: &[RawEntry]) -> Result<(), AppError> {
     for (index, entry) in raw.iter().enumerate() {
         let name = entry.name.escape_ascii().to_string();
         let view = archive
@@ -413,9 +450,9 @@ fn file_io<T>(
     }
 }
 
-struct ArchiveFile<'a> {
-    file: File,
-    clock: Option<&'a dyn Clock>,
+pub(in crate::foundation::n1_vault) struct ArchiveFile<'a> {
+    pub file: File,
+    pub clock: Option<&'a dyn Clock>,
 }
 
 impl Read for ArchiveFile<'_> {
@@ -430,7 +467,7 @@ impl Seek for ArchiveFile<'_> {
     }
 }
 
-fn archive_error(path: &str, error: ZipError) -> AppError {
+pub(in crate::foundation::n1_vault) fn archive_error(path: &str, error: ZipError) -> AppError {
     if let ZipError::Io(io) = &error
         && let Some(error) = carried_error(io)
     {
@@ -439,7 +476,7 @@ fn archive_error(path: &str, error: ZipError) -> AppError {
     unreadable(path, error)
 }
 
-pub(super) fn io_error(path: &str, error: io::Error) -> AppError {
+pub(in crate::foundation::n1_vault) fn io_error(path: &str, error: io::Error) -> AppError {
     carried_error(&error).unwrap_or_else(|| unreadable(path, error))
 }
 
@@ -518,15 +555,15 @@ impl EntrySource for ZipSource<'_> {
 }
 
 // Đếm byte giải nén chung cho cả gói và kiểm CRC khi hết mục.
-struct Metered<'a> {
-    inner: Box<dyn Read + 'a>,
-    path: String,
-    read: &'a Cell<u64>,
-    cap: u64,
-    crc: crc32fast::Hasher,
-    expected: u32,
-    done: bool,
-    cancel: &'a AtomicBool,
+pub(in crate::foundation::n1_vault) struct Metered<'a> {
+    pub inner: Box<dyn Read + 'a>,
+    pub path: String,
+    pub read: &'a Cell<u64>,
+    pub cap: u64,
+    pub crc: crc32fast::Hasher,
+    pub expected: u32,
+    pub done: bool,
+    pub cancel: &'a AtomicBool,
 }
 
 impl Read for Metered<'_> {
