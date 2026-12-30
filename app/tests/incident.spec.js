@@ -931,3 +931,29 @@ test("P-F28 row 8: the incident frame is a drag region without its button", asyn
     "data-tauri-drag-region",
   );
 });
+
+// Duyệt vòng 1 của P-F28.
+test("P-F28 row 3: dismissing the notice by keyboard hands the focus to the page", async ({
+  page,
+}) => {
+  await openStory(page);
+  await page.evaluate(() => history.replaceState(null, "", "#/settings"));
+  await setIncident(page, 1, "clean");
+  const notice = banner(page, restored);
+  await notice.getByRole("button", { name: "Đã hiểu" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(notice).toHaveCount(0);
+  await expect(page.locator("[data-scroll-pane]")).toBeFocused();
+});
+
+test("P-F28 row 3: a page that stays put does not wait for the resume point", async ({
+  page,
+}) => {
+  await openStory(page);
+  await page.evaluate(() => history.replaceState(null, "", "#/library"));
+  await setIncident(page, 1, "clean", true);
+  await expect(
+    page.getByRole("heading", { name: "Thư viện", exact: true }),
+  ).toBeVisible();
+  await expect(banner(page, restored)).toBeVisible();
+});

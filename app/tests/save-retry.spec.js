@@ -332,7 +332,9 @@ test("P-F28 row 1: the close question names the cause and keeps writing by defau
     exact: true,
   });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("Ổ đĩa đã đầy nên chưa lưu được.");
+  await expect(dialog).toContainText("Ổ đĩa đã đầy.");
+  // Không vừa nói giữ lại vừa nói sẽ mất.
+  await expect(dialog).not.toContainText("vẫn được giữ lại");
   await expect(dialog).toContainText(/phần gõ từ \d{2}:\d{2} đến giờ sẽ mất/);
   await expect(dialog.locator("footer button")).toHaveText([
     "Đóng và bỏ phần chưa lưu",

@@ -305,6 +305,7 @@
   "studio.close.description": "Phần vừa sửa chưa lưu được vào kho. Đóng bây giờ sẽ bỏ phần chưa lưu.",
   "studio.close.description_saved": "Phần vừa sửa đã lưu xong. Đóng bây giờ không mất chữ nào.",
   "studio.close.discard": "Đóng và bỏ phần chưa lưu",
+  "studio.close.disk_full": "Ổ đĩa đã đầy.",
   "studio.close.failed": "Lilikan đã thử lưu nhưng chưa được. {cause}",
   "studio.close.keep": "Tiếp tục viết",
   "studio.close.lost": "Nếu đóng bây giờ, phần chưa lưu sẽ mất.",

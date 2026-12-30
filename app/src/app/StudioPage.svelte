@@ -28,6 +28,7 @@
   } from "../lib/features/transfer/transfer";
   import { t } from "../lib/i18n/translate";
   import { errorMessage } from "./shell-text";
+  import { ERROR_CODE } from "../lib/types/gen/codes";
   import {
     provideSceneBook,
     SceneBook,
@@ -1790,6 +1791,13 @@
     focusKeepWriting();
   }
 
+  // Câu chung của ổ đầy nói chữ «vẫn được giữ lại», trái với câu sẽ mất ở ngay sau đó trong hộp này (A19 hình 2e).
+  function closeReason(code: string): string {
+    return code === ERROR_CODE["db.disk_full"]
+      ? t("studio.close.disk_full")
+      : errorMessage(code);
+  }
+
   function focusKeepWriting() {
     if (confirmClose) keepButton?.querySelector("button")?.focus();
   }
@@ -2203,7 +2211,7 @@
     {:else if closeCause === null}
       {t("studio.close.description")}
     {:else}
-      {t("studio.close.failed", { cause: errorMessage(closeCause.code) })}
+      {t("studio.close.failed", { cause: closeReason(closeCause.code) })}
       {closeSavedAt === null
         ? t("studio.close.lost")
         : t("studio.close.lost_since", { time: CLOCK.format(closeSavedAt) })}

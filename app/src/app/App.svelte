@@ -235,8 +235,10 @@
   // Dải ở đầu vùng trang, dùng chung cho mọi trang; Soạn thảo đặt dải trong khung của nó (P-F28, hàng 3).
   const pageNotice = $derived(route.page === "studio" ? null : notice);
 
-  function acknowledgeNotice() {
+  async function acknowledgeNotice() {
     dismissNotice();
+    // Chờ dải gỡ xong: nút vừa bấm còn trong vùng trang thì `focusPane` coi như trang đã có focus.
+    await tick();
     const title = globalThis.document.getElementById("library-title");
     if (title) title.focus();
     else if (pane) focusPane(pane);
@@ -1263,6 +1265,10 @@
       route.page === "settings" ||
       route.page === "feature" ||
       route.page === "feature_list";
+    if (staysPut()) {
+      phase = "ready";
+      return;
+    }
     try {
       const resume = await findStartupResume(commands);
       if (resume !== null && !staysPut()) {
@@ -1535,6 +1541,7 @@
     void start({ op_id: newOpId(), vault_folder: folder });
   }
 
+  // Thư mục của lượt mở vừa rồi. Lõi chưa ghi vào sổ khi thư mục lỗi ngay lúc xem, nên lấy từ yêu cầu trước.
   const retryFolder = $derived(
     lastOpen?.request.vault_folder ??
       vaultTargets?.last_attempt?.vault_folder ??
@@ -1635,7 +1642,9 @@
               ? vaultTargets?.last_opened?.folder_exists
                 ? vaultTargets.last_opened.vault_folder
                 : null
-              : (vaultTargets?.last_attempt?.vault_folder ?? null)}
+              : vaultGate === "failed"
+                ? retryFolder
+                : (vaultTargets?.last_attempt?.vault_folder ?? null)}
             {workspaceOpened}
             hasDestination={gateHasDestination}
             {backupSample}
@@ -1692,7 +1701,7 @@
           <IncidentBanner
             kind={pageNotice}
             unsavedMayBeLost
-            onacknowledge={acknowledgeNotice}
+            onacknowledge={() => void acknowledgeNotice()}
           />
         </div>
       {/if}
