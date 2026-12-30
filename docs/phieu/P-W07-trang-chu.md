@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/web/README.md` | dòng 9–11 | 9–11 | 95 |
-| 2 | `docs/web/README.md` | dòng 37–41 | 37–41 | 142 |
+| 2 | `docs/web/README.md` | dòng 37–41 | 37–41 | 172 |
 | 3 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
-| 4 | `docs/web/README.md` | dòng 53–56 | 53–56 | 66 |
-| 5 | `docs/web/README.md` | dòng 60–68 | 60–68 | 88 |
+| 4 | `docs/web/README.md` | dòng 53–56 | 53–56 | 84 |
+| 5 | `docs/web/README.md` | dòng 60–68 | 60–68 | 105 |
 
 ## Mục tiêu
 

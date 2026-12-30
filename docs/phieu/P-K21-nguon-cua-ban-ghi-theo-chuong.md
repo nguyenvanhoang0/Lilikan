@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Wiki, sao lưu.
-- **Bản sửa của** Không có. Tách 30/12 từ ca 2b của [P-K20](P-K20-nguon-cua-ho-so.md) theo mô phỏng [#1340](https://github.com/nguyenvanhoang0/Lilikan/pull/1340); gốc là MD-91.
+- **Bản sửa của** Không có. Tách 30/12 từ ca 2b của [P-K20](P-K20-nguon-cua-ho-so.md) theo mô phỏng [#1340](https://github.com/nguyenvanhoang0/Lilikan/pull/1340); gốc là MD-91. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 8, 14.
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-K20](P-K20-nguon-cua-ho-so.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md); **Mở khóa** —
@@ -33,7 +33,9 @@ Ghi «cụt hai ngón» từ Chương 12 và gắn nguồn là đoạn 8 của C
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 2 | Gỡ bản ghi, lấy lại, hoàn tác lượt ghi | theo Bất biến 2 |
-| 3 | Sửa giá trị, sửa biên của bản ghi | nguồn còn |
+| 3 | Sửa biên của bản ghi | nguồn còn |
+| 3b | Sửa giá trị («cụt hai ngón» thành «cụt ba ngón») | nguồn còn, lượt đọc trả kèm dấu «giá trị đã đổi sau khi gắn nguồn»; tác giả giữ hoặc gỡ |
+| 3c | Hai nguồn cho một dữ kiện | giữ cả hai, như ca 8 của P-K20 |
 | 4 | Gộp hồ sơ, hoàn tác gộp | nguồn theo bản ghi, về đúng chỗ |
 | 5 | Sao lưu, phục hồi, nhập gói, Sao chép Truyện; gói cũ | đủ, neo khớp; gói cũ đọc như không có nguồn |
 | 6 | Gửi lại cùng `op_id`; ngắt giữa lúc ghi | một nguồn, hoặc không có gì |
@@ -44,7 +46,7 @@ Ghi «cụt hai ngón» từ Chương 12 và gắn nguồn là đoạn 8 của C
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch,** chọn: cột ở bảng dữ kiện (đã có `evidence_id` trỏ `relation_evidence`, chưa ca nào ghi) hay bảng riêng. Mô-đun không import nhau: M7 không ghi `wiki_citations`.
+- **Phiên đầu chỉ nộp kế hoạch.** Dùng **bảng riêng của M7** trỏ dữ kiện và neo, nhận nhiều nguồn; `evidence_id` để trống như nay, vì `relation_evidence` thuộc N3 và buộc đích có trong `objects`, mà dữ kiện không đăng ký ở đó. Mô-đun không import nhau: M7 không ghi `wiki_citations`.
 
 ## Miền hỗ trợ
 
