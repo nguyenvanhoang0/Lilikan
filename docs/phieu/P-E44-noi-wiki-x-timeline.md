@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, trang hồ sơ Wiki.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 5 (TL 29/12).
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 5 (TL 29/12). TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84 đến MD-86, MD-89, MD-91. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 7, 10.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E24](P-E24-man-wiki-x-timeline.md) đã gộp #1140); **Mở khóa** —
+- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E24](P-E24-man-wiki-x-timeline.md) đã gộp #1140); **Mở khóa** [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
 
 ## Mục lục đọc
 
@@ -30,6 +30,12 @@ Như Mục tiêu của [P-E24](P-E24-man-wiki-x-timeline.md) trên kho thật; t
 - Mặc định gửi danh sách hồ sơ trống, tức các hồ sơ có bản ghi, tải thêm từng 100. Chương có nhiều cảnh mà giá trị đổi ở giữa thì chia ô theo bảng đơn vị kể.
 - **Ô Giá trị theo kiểu trường** (ngày, số kèm đơn vị, tùy chọn, trỏ hồ sơ) theo từ điển thật; hộp «Thuộc tính» liệt kê trường của hồ sơ đang chọn. Màn mẫu mới có ô chữ.
 - Lượt ghi mất phản hồi rồi gửi lại: không hiện Hoàn tác, đọc lại hồ sơ, báo như [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md). Hồ sơ Dùng chung: nói «chưa ghi được theo Chương».
+- **Ô chưa có bản ghi mà hồ sơ có giá trị nền:** hiện giá trị đó, chữ nhạt, kèm «giá trị chung của hồ sơ»; thêm một ô vào chú giải. Không chép dữ liệu.
+- **Ô «Hiệu lực từ»** xếp cảnh dưới Chương của nó, có «Trước truyện» ở đầu; chọn «Trước truyện», hoặc Truyện chưa có Chương, thì ghi vào giá trị nền của hồ sơ và nói rõ vậy.
+- Hộp ghi có **«Chỉ trong Chương này»** cạnh «Còn tiếp diễn». Trường nhiều điều cùng lúc: ô liệt kê từng điều, mỗi điều có «Hết từ Chương này».
+- Trường nhiều điều có một điều chưa rõ: vẫn hiện các điều chắc chắn, rồi điều chưa rõ kèm lý do.
+- «Thêm hồ sơ vào lưới»: chọn một hồ sơ chưa có bản ghi, hàng đó ở lại trong phiên.
+- Tên Chương ở khung Tại mốc bấm được, mở Chương đó.
 - Lưới đọc `moc_grid_get`, tải thêm khi cuộn; kết quả cũ không đè kết quả mới.
 - Ghi, sửa, gỡ xong thì đọc lại đúng hồ sơ đó.
 - Dời Chương ở màn khác: cột theo thứ tự mới, việc bị ảnh hưởng vào Cần xử lý theo lõi.

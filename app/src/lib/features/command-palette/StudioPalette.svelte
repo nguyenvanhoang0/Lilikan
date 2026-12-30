@@ -37,7 +37,10 @@
     paneEditable: boolean;
     focusEditable: boolean;
     actions: StudioActions;
+    // Mở từ ô trống của vùng khung: chọn bằng Enter cũng mở ở khung phụ (P-E84).
+    beside: boolean;
     onopendoc: (target: DocTarget) => void;
+    onopenbeside: (target: DocTarget) => void;
     onclose: () => void;
   }
 
@@ -51,7 +54,9 @@
     paneEditable,
     focusEditable,
     actions,
+    beside,
     onopendoc,
+    onopenbeside,
     onclose,
   }: Props = $props();
 
@@ -91,11 +96,14 @@
     runStudioCommand(command.code, views, actions);
   }
 
-  function open(item: PaletteItem): void {
-    if (item.kind === "resume") onopendoc(targetOf(item.target));
+  function open(item: PaletteItem, onpick: (target: DocTarget) => void): void {
+    if (item.kind === "resume") onpick(targetOf(item.target));
     else if (item.kind === "chapter" || item.kind === "doc")
-      onopendoc(targetOf(item));
+      onpick(targetOf(item));
   }
+
+  const openInMain = (item: PaletteItem) => open(item, onopendoc);
+  const openBeside = (item: PaletteItem) => open(item, onopenbeside);
 </script>
 
 <CommandPalette
@@ -108,7 +116,8 @@
   wikiPrefixes={false}
   error={quick.error}
   onretry={() => void load()}
-  onopen={open}
+  onopen={beside ? openBeside : openInMain}
+  onopenbeside={beside ? undefined : openBeside}
   onrun={run}
   {onclose}
 />
