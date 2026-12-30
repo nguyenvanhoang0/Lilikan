@@ -203,13 +203,22 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-193 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Cuối trước đầu: lưu xong ô không được tô, chữ báo xám ở cột Thời lượng; nên bổ sung thiết kế | TL nhận: P-E40 |
 | HD-194 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Viền nút «Trước mốc 0» chỉ 1,28 đến 1,61 : 1 | TL nhận: P-E40 |
 | HD-195 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Hoàn tác lưu giờ, xóa giờ xong focus về `body` | TL nhận: P-E40 |
-| HD-196 | 🟠 | Mệnh đề (mẫu) | «Cần mở lại» không thấy ở danh sách, câu lọc, đầu trang: vẫn ghi «Đã đóng»; dải báo nằm ở cuối trang | mở |
-| HD-197 | 🟠 | Mệnh đề (mẫu) | Mở mệnh đề hay thêm lượt: cột đang xem và cột «Tại …» nằm ngoài khung, bảng không cuộn theo | mở |
-| HD-198 | 🟠 | Mệnh đề (mẫu) | Lịch sử theo người mở dưới bảng, ở 900 px chiều cao không thấy dòng nào; bấm ô không có gì; A0 vẽ ở cột bên, bấm cả hàng | mở |
-| HD-199 | 🟡 | Mệnh đề (mẫu) | Khung Lượt cao 665 px cạnh bảng 459 px, để trống rồi mới tới Điểm kết thúc; A1.2 #66 cao bằng bảng | mở |
-| HD-200 | 🟡 | Mệnh đề (mẫu) | Câu lọc «Hiện … mà …» in cả tên ô nên không đọc thành câu; 1.100 px xuống hai hàng | mở |
-| HD-201 | 🟡 | Mệnh đề (mẫu) | Chấm ở hàng danh sách: 7 lượt mà 6 chấm, không theo vị trí cảnh, không có ■ chỗ đóng | mở |
-| HD-202 | 🟡 | Mệnh đề (mẫu) | Bộ lọc, cách xếp, nhóm không nhớ theo Truyện; chưa phiếu nào nhận | mở |
-| HD-203 | 🟡 | Mệnh đề (mẫu) | Hộp Thêm lượt cắt nhãn «Người nói» thành «Người …» (`Picker` dùng chung); chưa phiếu nào nhận | mở |
-| HD-204 | 🟡 | Mệnh đề (mẫu) | Hoàn tác đóng, mở lại, tạo xong focus về `body`; hộp Thêm lượt mở với focus ở nút × | mở |
-| HD-205 | 🟡 | Mệnh đề (mẫu) | Viền nút «Mở» chỉ 1,28 đến 1,62 : 1 | mở |
+| HD-196 | 🟠 | Mệnh đề (mẫu) | «Cần mở lại» không thấy ở danh sách, câu lọc, đầu trang: vẫn ghi «Đã đóng»; dải báo nằm ở cuối trang | TL nhận: P-E42 |
+| HD-197 | 🟠 | Mệnh đề (mẫu) | Mở mệnh đề hay thêm lượt: cột đang xem và cột «Tại …» nằm ngoài khung, bảng không cuộn theo | TL nhận: P-E42 |
+| HD-198 | 🟠 | Mệnh đề (mẫu) | Lịch sử theo người mở dưới bảng, ở 900 px chiều cao không thấy dòng nào; bấm ô không có gì; A0 vẽ ở cột bên, bấm cả hàng | TL nhận: P-E42 |
+| HD-199 | 🟡 | Mệnh đề (mẫu) | Khung Lượt cao 665 px cạnh bảng 459 px, để trống rồi mới tới Điểm kết thúc; A1.2 #66 cao bằng bảng | TL nhận: P-E42 |
+| HD-200 | 🟡 | Mệnh đề (mẫu) | Câu lọc «Hiện … mà …» in cả tên ô nên không đọc thành câu; 1.100 px xuống hai hàng | TL nhận: P-E42 |
+| HD-201 | 🟡 | Mệnh đề (mẫu) | Chấm ở hàng danh sách: 7 lượt mà 6 chấm, không theo vị trí cảnh, không có ■ chỗ đóng | TL nhận: P-E42 |
+| HD-202 | 🟡 | Mệnh đề (mẫu) | Bộ lọc, cách xếp, nhóm không nhớ theo Truyện; chưa phiếu nào nhận | TL nhận: P-E42 |
+| HD-203 | 🟡 | Mệnh đề (mẫu) | Hộp Thêm lượt cắt nhãn «Người nói» thành «Người …» (`Picker` dùng chung); chưa phiếu nào nhận | TL nhận: P-F42 |
+| HD-204 | 🟡 | Mệnh đề (mẫu) | Hoàn tác đóng, mở lại, tạo xong focus về `body`; hộp Thêm lượt mở với focus ở nút × | TL nhận: P-E42 |
+| HD-205 | 🟡 | Mệnh đề (mẫu) | Viền nút «Mở» chỉ 1,28 đến 1,62 : 1 | TL nhận: P-E42 |
+| HD-206 | 🟠 | Wiki × Timeline (mẫu) | Khung Tại mốc nằm dưới lưới: mở khung thì hàng số Chương và ô đang chọn trôi khỏi màn hình; A5 vẽ cột phải 370 px | mở |
+| HD-207 | 🟠 | Wiki × Timeline (mẫu) | Hộp Ghi: Enter ở ô Giá trị không lưu, không báo; hộp Sửa thì lưu | mở |
+| HD-208 | 🟠 | Wiki × Timeline (mẫu) | Không kéo được lưới bằng chuột, kéo thì bôi đen chữ (A1.2 #71) | mở |
+| HD-209 | 🟠 | Wiki × Timeline (mẫu) | Không chọn được phạm vi Quyển, không có cột Gọn: thấy 7 trong 300 Chương; chưa phiếu nào nhận | mở |
+| HD-210 | 🟠 | Wiki × Timeline (mẫu) | Timeline hoặc dữ kiện theo mốc tắt: chỉ còn một câu, không có nút mở Công cụ và kiểm tra | mở |
+| HD-211 | 🟡 | Wiki × Timeline (mẫu) | Hộp mở với focus ở nút ×; Hoàn tác gỡ bản ghi xong focus về `body` | mở |
+| HD-212 | 🟡 | Wiki × Timeline (mẫu) | Khung Tại mốc in giá trị hai lần; Sửa, Gỡ nằm trong ⋯ xa chữ | mở |
+| HD-213 | 🟡 | Wiki × Timeline (mẫu) | Rê băng không thấy hiệu lực và căn cứ | mở |
+| HD-214 | 🟡 | Wiki × Timeline (mẫu) | Tab Soạn thảo vẫn có đường dẫn và tiêu đề lớn; TL chọn chuẩn A0 hay A25 | mở |
