@@ -465,6 +465,15 @@
       route.page === "story" ||
       route.page === "volume",
   );
+  // Mục đang ở trên thanh điều hướng (P-F22): màn mô-đun thuộc Cài đặt khi đăng ký ở đó, còn lại thuộc Thư viện.
+  // Tách khỏi `inLibrary`, `inSettings` vì hai biến đó còn quyết định tiêu đề và nội dung trang.
+  const featureInSettings = $derived(
+    route.page === "feature" && findFeatureView(route.id)?.place === "settings",
+  );
+  const libraryCurrent = $derived(
+    inLibrary || (inFeature && !featureInSettings),
+  );
+  const settingsCurrent = $derived(inSettings || featureInSettings);
   // Chỗ đang ở trên dải khung và thanh tác vụ (A19 mục 1, số 2). Vỏ chưa đọc tên Truyện, Quyển, Chương nên chỉ
   // ghi được Thư viện; trang khác ghi tên ứng dụng (câu hỏi ở Bàn giao P-B23).
   const place = $derived(
@@ -1512,14 +1521,14 @@
     <TitleBar {frame} {place} railOnLeft={true} />
     <div class="rail-slot">
       <Navbar
-        {inLibrary}
+        inLibrary={libraryCurrent}
         {libraryHref}
         {searchHref}
         {inSearch}
         {inStudio}
         {writeHref}
         {settingsHref}
-        {inSettings}
+        inSettings={settingsCurrent}
       />
     </div>
     <div
