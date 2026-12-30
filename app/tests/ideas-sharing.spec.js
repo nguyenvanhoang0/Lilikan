@@ -206,8 +206,11 @@ test("attaches two loose drafts found by title and by first line", async ({
   );
   await page.getByRole("option", { name: "Bản thảo ở Thư viện" }).click();
   const search = dialog.getByLabel("Tìm Chương, bản thảo, cảnh");
+  // Tên và dòng đầu của cùng một nháp không chung chữ nào: mỗi lượt gõ chỉ khớp một chỗ.
+  await search.fill("ben do");
+  await expect(dialog.getByRole("option")).toHaveText([/Bến đò đêm/]);
   await search.fill("trang len");
-  await expect(dialog.getByRole("option")).toHaveCount(1);
+  await expect(dialog.getByRole("option")).toHaveText([/Bến đò đêm/]);
   await option(dialog, "Bến đò đêm").click();
   await button(dialog, "Gắn").click();
   await expect(uses(page)).toHaveCount(1);
@@ -230,8 +233,26 @@ test("attaches two loose drafts found by title and by first line", async ({
   ).toBeChecked();
 });
 
-// Ca 4, 8: Lưu trữ, công cụ tắt ở Truyện đích, kho chỉ đọc.
-test("dims what cannot be done and gives the reason", async ({ page }) => {
+const ARCHIVED = "Ý đang ở Lưu trữ nên chỉ xem được.";
+const READ_ONLY = "Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.";
+
+// Mọi nút của phần dùng chung mờ, và cột chi tiết nói đúng một lý do.
+async function expectDimmed(page, reason, other) {
+  for (const name of [
+    "Dùng trong Truyện…",
+    "Sao chép để dùng riêng…",
+    "Gắn nơi dùng…",
+    "Thôi dùng trong Truyện",
+  ])
+    await expect(button(detail(page), name)).toBeDisabled();
+  await expect(detail(page)).toContainText(reason);
+  await expect(detail(page)).not.toContainText(other);
+}
+
+// Ca 8: công cụ tắt ở Truyện đích.
+test("dims a story whose ideas are off and gives the reason", async ({
+  page,
+}) => {
   await start(page);
   await capture(page);
   await page.reload();
@@ -248,12 +269,35 @@ test("dims what cannot be done and gives the reason", async ({ page }) => {
   const off = picker(page).getByRole("option").first();
   await expect(off).toHaveAttribute("aria-disabled", "true");
   await expect(off).toContainText("Ý tưởng đang tắt ở Truyện này");
-  await page.keyboard.press("Escape");
+});
 
+// Ca 4: ý ở Lưu trữ.
+test("dims sharing of an archived idea and gives the reason", async ({
+  page,
+}) => {
+  await start(page);
+  await capture(page);
+  await share(page);
+  await expect(detail(page)).not.toContainText(ARCHIVED);
+  await button(detail(page), "Lưu trữ").click();
+  await expect(detail(page)).toHaveCount(0);
+  await page.getByRole("combobox", { name: "Vòng đời" }).click();
+  await page.getByRole("option", { name: "Lưu trữ" }).click();
+  await button(page, "Mở ý").click();
+  await expectDimmed(page, ARCHIVED, READ_ONLY);
+});
+
+// Ca 8: kho chỉ đọc.
+test("dims sharing in a read-only vault and gives the reason", async ({
+  page,
+}) => {
+  await start(page);
+  await capture(page);
+  await share(page);
+  await expect(detail(page)).not.toContainText(READ_ONLY);
   await page.goto("/?vault=read-only#/p/ideas");
   await button(page, "Mở ý").click();
-  for (const name of ["Dùng trong Truyện…", "Sao chép để dùng riêng…"])
-    await expect(button(detail(page), name)).toBeDisabled();
+  await expectDimmed(page, READ_ONLY, ARCHIVED);
 });
 
 // Khung tạm: ba nút cuối cột không tràn, nút gắn đứng cuối; hộp dùng được bằng bàn phím.

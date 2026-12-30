@@ -664,6 +664,7 @@
           onclick={() => void close()}
         />
       </div>
+      {#if readonly}<p>{t("loi.vault.read_only")}</p>{/if}
       {#if idea.archived}<p>{t("ideas.detail.archived")}</p>{/if}
       {#if !quick}<p>{t("loi.module.off")}</p>{/if}
       {#if !idea.revision_id}<p>{t("ideas.live.legacy")}</p>{/if}
