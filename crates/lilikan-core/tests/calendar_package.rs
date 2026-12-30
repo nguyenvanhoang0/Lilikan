@@ -183,7 +183,7 @@ impl Machine {
         });
     }
     fn calendar(&self, code: &str, anchor: f64) -> Uuid {
-        self.run(|tx| create_calendar(tx, self.story.0, code, "Lịch", anchor, 3))
+        self.run(|tx| create_calendar(tx, OpId::new(), self.story.0, code, "Lịch", anchor, 3))
     }
     fn event(&self, title: &str) -> Uuid {
         self.run(|tx| create_event(tx, OpId::new(), self.ctx, title, Some("tóm tắt"), 4))

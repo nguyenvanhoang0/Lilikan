@@ -37,6 +37,7 @@ use rusqlite::{Transaction, types::Value as Stored};
 use super::*;
 use crate::{state::utc_now_ms, vault::recheck_stories};
 
+mod calendar;
 mod recheck;
 mod source;
 
