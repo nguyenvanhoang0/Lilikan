@@ -39,9 +39,11 @@ pub(in crate::window_recovery) fn attach<'a, R: Runtime, M: Manager<R>>(
     match environment {
         Some(environment) => {
             let reports = environment.crash_report_directory().map(Path::to_owned);
+            #[cfg(test)]
+            let stays_local = environment.crash_reports_stay_local();
             let environment = environment.into_inner();
             #[cfg(test)]
-            tests::record(app, &environment);
+            tests::record(app, &environment, stays_local);
             (builder.with_environment(environment), reports)
         }
         None => (builder, None),
@@ -112,13 +114,18 @@ pub(crate) mod tests {
     /// Máy CI Windows có lúc dựng một WebView mất hàng chục giây.
     const LIMIT: Duration = Duration::from_secs(120);
 
-    /// Môi trường đã giao cho bộ dựng cửa sổ, theo thứ tự.
+    /// Môi trường đã giao cho bộ dựng cửa sổ, theo thứ tự, kèm việc tùy chọn đã được nhận hay chưa.
     #[derive(Default)]
-    struct Attached(Mutex<Vec<usize>>);
+    struct Attached(Mutex<Vec<(usize, bool)>>);
 
-    pub(super) fn record<R: Runtime>(app: &AppHandle<R>, environment: &ICoreWebView2Environment) {
+    pub(super) fn record<R: Runtime>(
+        app: &AppHandle<R>,
+        environment: &ICoreWebView2Environment,
+        stays_local: bool,
+    ) {
         if let Some(attached) = app.try_state::<Attached>() {
-            attached.0.lock().unwrap().push(identity(environment));
+            let entry = (identity(environment), stays_local);
+            attached.0.lock().unwrap().push(entry);
         }
     }
 
@@ -134,7 +141,7 @@ pub(crate) mod tests {
         let used = receiver.recv_timeout(LIMIT).unwrap();
         let attached = app.state::<Attached>().0.lock().unwrap().clone();
         assert_eq!(attached.len(), count, "{label}");
-        assert_eq!(attached.last(), Some(&used), "{label}");
+        assert_eq!(attached.last(), Some(&(used, true)), "{label}");
     }
 
     fn check_every_path<R: Runtime>(app: &AppHandle<R>, installed: &mpsc::Receiver<()>) {
@@ -156,8 +163,6 @@ pub(crate) mod tests {
             .unwrap();
         installed.recv_timeout(LIMIT).unwrap();
         check_window(app, MAIN_WINDOW, 3);
-        // Cả ba lối đều được WebView2 nhận tùy chọn, nên không có dòng nào về việc bị từ chối.
-        assert!(app.get_webview_window(MAIN_WINDOW).is_some());
     }
 
     // Nghiệm thu P-G42 ca P1: cửa sổ chính, cửa sổ Sự cố và cửa sổ dựng lại đều dùng môi trường chung.
@@ -184,6 +189,8 @@ pub(crate) mod tests {
         }
         let (sender, installed) = mpsc::channel();
         let sender = Mutex::new(sender);
+        // Tauri chỉ chạy `setup` khi vòng lặp bắt đầu, nên luồng kiểm phải đợi cửa sổ chính.
+        let (created, main_created) = mpsc::channel();
         let app = crate::desktop_builder(tauri::Builder::default().any_thread())
             .unwrap()
             .setup(move |app| {
@@ -204,6 +211,7 @@ pub(crate) mod tests {
                     Instant::now(),
                 )?;
                 create_main_window(app.handle())?;
+                created.send(())?;
                 Ok(())
             })
             .build(context)
@@ -211,6 +219,7 @@ pub(crate) mod tests {
         let handle = app.handle().clone();
         thread::spawn(move || {
             let checked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                main_created.recv_timeout(LIMIT).unwrap();
                 check_every_path(&handle, &installed);
             }));
             std::process::exit(i32::from(checked.is_err()));
