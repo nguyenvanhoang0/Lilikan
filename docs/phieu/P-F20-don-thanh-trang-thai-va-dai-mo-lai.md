@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Thư viện, Ý tưởng.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-68, HD-69, HD-70, HD-72, HD-73, HD-75, và mục Nên sửa của duyệt [#1235](https://github.com/nguyenvanhoang0/Lilikan/pull/1235). TL sửa 30/12 theo mô phỏng [#1331](https://github.com/nguyenvanhoang0/Lilikan/pull/1331): hàng 2 tách sang P-F40. TL nhập P-F40 vào phiếu này 31/12 (chủ dự án 30/12 16:50: gom phiếu nhỏ). TL chốt 31/12 theo mô phỏng vòng 2 [#1563](https://github.com/nguyenvanhoang0/Lilikan/pull/1563).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-68, HD-69, HD-70, HD-72, HD-73, HD-75, và mục Nên sửa của duyệt [#1235](https://github.com/nguyenvanhoang0/Lilikan/pull/1235). TL sửa 30/12 theo mô phỏng [#1331](https://github.com/nguyenvanhoang0/Lilikan/pull/1331): hàng 2 tách sang P-F40. TL nhập P-F40 vào phiếu này 31/12 (chủ dự án 30/12 16:50: gom phiếu nhỏ). TL chốt 31/12 theo mô phỏng vòng 2 [#1563](https://github.com/nguyenvanhoang0/Lilikan/pull/1563). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1563 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** —
@@ -71,7 +71,9 @@ Chương đang viết hôm qua đã vào Lưu trữ. Mở lại app: dải nói 
 
 | # | Tình huống | Được |
 |---|---|---|
-| 8 | Ca trên; Chương nằm ở trang thứ hai của Lưu trữ | như trên, tới đúng trang |
+| 8 | Ca trên, khung chính còn một tài liệu khác để mở; Chương nằm ở trang thứ hai của Lưu trữ | dải có nút, tới đúng trang |
+| 8b | Cất đúng Chương đang mở, không còn tài liệu nào khác, đóng rồi mở app | app về Thư viện; chỗ «Viết tiếp» ghi «Chương 12 đã vào Lưu trữ» kèm «Xem trong Lưu trữ». Nay không hiện gì, mà đây là ca hay gặp nhất |
+| 8c | Cả Truyện vào Lưu trữ | [P-G31](P-G31-luu-tru-ca-truyen.md) chưa gộp: `null`, không có nút. Gộp rồi: `kind` nhận thêm `story`, tô hàng Truyện; bên gộp sau nối |
 | 9 | Bản thảo vào Lưu trữ; cả Quyển vào Lưu trữ | tô bản thảo; tô Quyển chứa nó |
 | 10 | Phiên bản đang viết vào Lưu trữ | không có nút: trang Lưu trữ chưa có hàng cho phiên bản |
 | 11 | Mục vừa được khôi phục trước khi bấm | mở Lưu trữ, báo «Mục này đã được lấy lại» |
@@ -80,6 +82,7 @@ Chương đang viết hôm qua đã vào Lưu trữ. Mở lại app: dải nói 
 - Phạm vi thêm: `crates/lilikan-core/src/foundation/n3_editor/resume.rs` và bộ thử; `app/src/lib/workspace/writing-session.ts` và bộ thử (nay chỉ chép bốn trường của `ed_resume_get`, trường mới bị rơi); `src-tauri/src/` (lệnh `ed_resume_get`), `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mô tả, phiếu cho phép); `app/src/app/StudioPage.svelte`, `app/src/lib/features/resume/`, `app/src/lib/features/archive/` (cuộn, tới trang), `app/src/lib/i18n/vi.json`, `app/tests/`; tệp sinh.
 - **Lõi nay chưa biết Chương đã vào Lưu trữ:** lưu trữ Chương, Quyển chỉ đánh dấu ở Chương, không ở Doc của nó, còn `resume.rs` chỉ xem Doc. Thêm phép xét «Chương chứa Doc này còn đang dùng» ở `require_target`, `main_pane_target`, `read_recent` của `resume.rs`. **Không** sửa `read_doc_scope`: hàm đó dùng cho cả lượt lưu, đổi ở đó thì chữ chưa kịp lưu của một Chương vừa vào Lưu trữ bị từ chối. Ca lõi: tạo Chương, đặt điểm, lưu trữ **Chương** (không phải Doc), đọc lại điểm.
 - `EdResumeGetRes` thêm `lost_archive_item: Option<{ kind, id }>`, `kind` là `volume`, `chapter` hay `doc` như `VaultArchiveItem.item_kind`, `id` là mục gốc của lượt lưu trữ (`archive_ops.root_object_id`). Chỉ có khi lý do là `notfound.archived`, không phải mất phiên bản, và hàng còn ở Lưu trữ; còn lại là `null`. `point` giữ như nay. Cập nhật dữ liệu mẫu ở `resume/sample.ts`.
+- Ca 8b: `LiveResumeCard` đọc `reason` và `lost_archive_item` cả khi `point` trống. [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) (#1564) đổi thẻ thành một dòng: bên gộp sau nối.
 - Nút chỉ hiện khi có `lost_archive_item`; `inArchive()` ở `resume.ts` nay đúng cả với phiên bản, đổi theo trường mới.
 - Lưu trữ mở với `?focus=<id>`: nạp tiếp các trang bằng `extendListing` tới khi gặp, cuộn hàng vào khung nhìn; đọc hết mà không thấy thì câu ở ca 11, áp cho mọi `?focus=`.
 - `resume.spec.js` ca «dải không có nút» chạy vòng ba nhánh: chỉ nhánh mất Chương đổi theo ca 8, hai nhánh kia vẫn không có nút.

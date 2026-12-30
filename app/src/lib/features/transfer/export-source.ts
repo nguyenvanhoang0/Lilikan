@@ -5,6 +5,7 @@ import type { Chapter } from "../../types/gen/Chapter";
 import type { ContextId } from "../../types/gen/ContextId";
 import type { Story } from "../../types/gen/Story";
 import type { StoryId } from "../../types/gen/StoryId";
+import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
 import type { ExportEntry } from "./transfer";
 
 export interface StoryEntries {
@@ -12,7 +13,12 @@ export interface StoryEntries {
   readonly contextId: ContextId;
   readonly volumes: readonly ExportEntry[];
   readonly chapters: readonly ExportEntry[];
+  // Số Chương của Truyện đang ở Lưu trữ.
+  readonly archived: number;
 }
+
+// Cỡ trang tối đa của lệnh đọc Lưu trữ.
+const ARCHIVE_PAGE = 200;
 
 export function storyName(story: Story): string {
   return story.title || t("library.story.untitled");
@@ -48,6 +54,27 @@ function chapterEntry(chapter: Chapter): ExportEntry {
   };
 }
 
+// Quyển của từng Chương đang ở Lưu trữ; `null` là Chương ngoài Quyển.
+async function readArchivedVolumes(
+  app: AppCommands,
+  storyId: StoryId,
+): Promise<(string | null)[]> {
+  const volumes: (string | null)[] = [];
+  let after: VaultArchiveListRes["next"] = null;
+  do {
+    const page: VaultArchiveListRes = await app.vaultArchiveList({
+      scope_id: storyId,
+      item_kinds: ["chapter"],
+      after,
+      limit: ARCHIVE_PAGE,
+    });
+    for (const { volume } of page.items)
+      volumes.push(volume?.volume_id ?? null);
+    after = page.next;
+  } while (after !== null);
+  return volumes;
+}
+
 export async function readEntries(
   app: AppCommands,
   storyId: StoryId,
@@ -65,15 +92,24 @@ export async function readEntries(
   for (const { volume_id } of list.chapters)
     if (volume_id !== null)
       counts.set(volume_id, (counts.get(volume_id) ?? 0) + 1);
+  // Chỉ Truyện có chỗ trống mới cần biết Chương ở Lưu trữ.
+  const archived =
+    story.volumes.every(({ volume_id }) => counts.has(volume_id)) &&
+    list.chapters.length > 0
+      ? []
+      : await readArchivedVolumes(app, storyId);
   return {
     storyId,
     contextId: story.context_id,
+    archived: archived.length,
     volumes: story.volumes.map(({ volume_id: id, title }, index) => {
       const name = t("library.story.volume_label", { number: index + 1 });
       const count = counts.get(id) ?? 0;
       return {
         id,
         name,
+        active: count,
+        archived: archived.filter((volume) => volume === id).length,
         label: title
           ? t("transfer.export.volume_entry", { name, title, count })
           : t("transfer.export.entry_count", { name, count }),

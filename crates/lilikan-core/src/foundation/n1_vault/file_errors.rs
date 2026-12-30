@@ -75,6 +75,22 @@ impl FileError {
     }
 }
 
+/// Lỗi của thư mục đích đã mất hay đường dẫn hệ điều hành không nhận (P-G29, ca 9).
+/// Trả `None` với mọi lỗi khác để bên gọi giữ cách ánh xạ của mình.
+pub(super) fn destination_error(error: &io::Error) -> Option<AppError> {
+    let failure = match FileError::from_io(error) {
+        // Ngoài Windows không có mã Win32, chỉ có loại lỗi.
+        FileError::Unclassified => match error.kind() {
+            io::ErrorKind::NotFound | io::ErrorKind::NotADirectory => FileError::TargetLost,
+            io::ErrorKind::InvalidInput | io::ErrorKind::InvalidFilename => FileError::PathRejected,
+            _ => return None,
+        },
+        failure => failure,
+    };
+    matches!(failure, FileError::TargetLost | FileError::PathRejected)
+        .then(|| failure.into_app_error())
+}
+
 #[derive(Clone, Copy)]
 struct RetryPolicy {
     retries: usize,

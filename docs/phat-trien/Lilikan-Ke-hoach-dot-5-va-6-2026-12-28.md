@@ -87,3 +87,8 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 26. Có cho xếp thứ tự các con trong mỗi cặp cha mẹ, để app chọn đúng «bác» hay «chú», không (MD-52). TL đề xuất có, không bắt buộc; chưa xếp thì hiện cả hai từ.
 27. Hồ sơ Dùng chung có nhận quan hệ, cấp bậc, mệnh đề không. TL đề xuất: bản beta chưa, ô chọn mờ kèm «Sao chép để chỉnh riêng»; lõi viết phiếu sau.
 28. Nhập gói có liên kết dịch mà ở máy này hai đầu đã cùng ngôn ngữ (P-G24). TL đề xuất vẫn nhận, ghi rõ ở bản xem trước.
+29. Chọn gói thể loại hay cách viết có bật sẵn Thời gian thế giới thì có nhắc giờ từng cảnh ngay không (P-G39 ca 2). TL đề xuất: tự bật thì nhắc ngay như đã chốt; bật theo gói thì chỉ nhắc từ lúc tác giả ghi giờ cho cảnh đầu tiên.
+30. Sửa lịch sau khi đã ghi ngày: có cho chọn «Giữ ngày đã ghi» không (P-F31). TL đề xuất có; mặc định vẫn là cảnh không dời.
+31. Ngưỡng nhảy thời gian mặc định. TL đề xuất 3 ngày như A16, đổi được khi có màn.
+32. Một câu hỏi của mệnh đề có hai đáp án cuối (hai hung thủ) thì người mới biết một đã tính là biết chưa (MD-230). Nay là rồi. TL đề xuất chưa: hiện «Biết một phần», biết đủ mới là «Biết» và mới gợi ý «Sáng tỏ».
+33. Bí mật nhân vật đã biết từ trước nhưng tới Chương sau mới kể thì tính biết từ lúc nào (MD-74; P-E51, P-F34). TL đề xuất: từ lúc nhân vật thật sự biết; chỉ Độc giả tính từ Chương kể.

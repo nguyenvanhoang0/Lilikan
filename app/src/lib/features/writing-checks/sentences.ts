@@ -8,9 +8,12 @@ export interface SentenceSpan {
 // trắng theo sau nên không khớp.
 const END = /[.!?…]+["'”’»)\]}]*(?=\s|$)/gu;
 // Chữ viết tắt đứng ngay trước dấu chấm.
-const ABBREVIATION = /(?:^|[^\p{L}\p{M}\p{Nd}])(?:TS|ThS|Dr|Mr|Mrs|v\.v)$/u;
+const ABBREVIATION =
+  /(?:^|[^\p{L}\p{M}\p{Nd}])(?:TS|ThS|PGS|GS|TP|Dr|Mr|Mrs|v\.v|\p{Lu}\p{M}*)$/u;
 // Đủ chứa chữ viết tắt dài nhất và một ký tự trước nó.
 const ABBREVIATION_REACH = 5;
+// Chữ kế tiếp viết thường thì câu chưa hết: «“Không!” cô nói.», «tôi… tôi…» (phiếu P-E27).
+const CONTINUES = /[^\p{L}\p{Nd}]*\p{Ll}/uy;
 
 export function sentenceSpans(text: string): SentenceSpan[] {
   const spans: SentenceSpan[] = [];
@@ -26,6 +29,8 @@ export function sentenceSpans(text: string): SentenceSpan[] {
     )
       continue;
     const end = index + match[0].length;
+    CONTINUES.lastIndex = end;
+    if (CONTINUES.test(text)) continue;
     spans.push({ start, end });
     start = end;
   }

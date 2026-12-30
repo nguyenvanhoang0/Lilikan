@@ -109,7 +109,7 @@ fn assert_cancelled_waiter_keeps_cursor(texts: &[&str]) {
     }
     let vault = workspace.vault();
     let head = event_head(vault);
-    let cancel = AtomicBool::new(false);
+    let cancel = Arc::new(AtomicBool::new(false));
     let limit = NonZeroU32::MIN;
     let search = workspace.search();
     let waiter_index = SearchIndex::for_vault(vault).unwrap();
@@ -150,7 +150,7 @@ fn respects_pause_and_keeps_allocated_head_after_pruning() {
     let workspace = Workspace::new();
     workspace.update();
     let vault = workspace.vault();
-    let cancel = AtomicBool::new(false);
+    let cancel = Arc::new(AtomicBool::new(false));
     vault
         .write(DbFile::Workspace, |tx| {
             tx.execute(
@@ -287,7 +287,7 @@ fn b54_cancel_before_incremental_commit() {
     save(&editor, target, "Đường mới");
     let (entered, waiting) = mpsc::channel();
     let (release, resume) = mpsc::channel();
-    let cancel = AtomicBool::new(false);
+    let cancel = Arc::new(AtomicBool::new(false));
     let result = thread::scope(|scope| {
         let updating = scope.spawn(|| {
             BEFORE_COMMIT.set(Some(Box::new(move || {
@@ -333,7 +333,7 @@ fn b54_cancel_between_events() {
     let cursor = workspace.cursor();
     save(&editor, target, "Một");
     save(&editor, target, "Hai");
-    let cancel = AtomicBool::new(false);
+    let cancel = Arc::new(AtomicBool::new(false));
     let (seen, events) = mpsc::channel();
     let (release, resume) = mpsc::channel();
     let result = thread::scope(|scope| {

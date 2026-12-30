@@ -1,11 +1,12 @@
 //! Danh sách sự kiện kèm thứ tự, vị trí so với truyện, và chỗ giờ trái thứ tự.
 use super::event_order::{OrderGraph, Trail, active_edges};
+use super::event_time::event_minutes;
 use super::events::context_story;
 use super::*;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-/// Một sự kiện đang dùng trong danh sách.
+/// Một sự kiện trong danh sách.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ListedEvent {
     pub event_id: Uuid,
@@ -44,7 +45,7 @@ impl EventConflict {
     }
 }
 
-/// Sự kiện của một ngữ cảnh, không gồm sự kiện ở Lưu trữ.
+/// Sự kiện của một ngữ cảnh: chỉ sự kiện đang dùng, hoặc chỉ sự kiện ở Lưu trữ.
 #[derive(Clone, Debug)]
 pub struct EventList {
     /// Có giờ, xếp theo phút đầu.
@@ -59,13 +60,48 @@ pub struct EventList {
 /// Số câu SQL không phụ thuộc số sự kiện. Trả `notfound.object` khi thiếu ngữ cảnh,
 /// `input.invalid` khi ngữ cảnh không phải ngữ cảnh chính của Truyện.
 pub fn list_events(t: &Connection, context_id: ContextId) -> Result<EventList> {
+    let graph = OrderGraph::new(&active_edges(t, context_id, None)?);
+    read_list(t, context_id, "active", &graph)
+}
+
+/// Đọc danh sách sự kiện ở Lưu trữ. Thứ tự chỉ tính giữa các sự kiện đang dùng nên quan hệ và
+/// cặp trái giờ đều trống. Lỗi như `list_events`.
+pub fn list_archived_events(t: &Connection, context_id: ContextId) -> Result<EventList> {
+    read_list(t, context_id, "archived", &OrderGraph::default())
+}
+
+/// Đọc riêng một cặp trái giờ, trống khi cặp không trái giờ hoặc một bên không còn dùng. Cặp
+/// đồng thời đọc được từ cả hai chiều, đường đi luôn từ `left` tới `right`. Lỗi như
+/// `list_events`.
+pub fn event_conflict(
+    t: &Connection,
+    context_id: ContextId,
+    left: Uuid,
+    right: Uuid,
+) -> Result<Option<EventConflict>> {
+    context_story(t, context_id)?;
+    let mut spans = HashMap::new();
+    for event in [left, right] {
+        if let Some((start, end)) = event_minutes(t, context_id, event)? {
+            spans.insert(event, (start, end.unwrap_or(start)));
+        }
+    }
+    let graph = OrderGraph::new(&active_edges(t, context_id, None)?);
+    Ok(clashes(&graph, &spans, left).find(|c| c.right == right))
+}
+
+fn read_list(
+    t: &Connection,
+    context_id: ContextId,
+    lifecycle: &str,
+    graph: &OrderGraph,
+) -> Result<EventList> {
     let story = context_story(t, context_id)?;
     let mut told = scenes(t, context_id)?;
-    let graph = OrderGraph::new(&active_edges(t, context_id, None)?);
     let mut stmt = t.prepare(
         "SELECT e.event_id,e.title,e.summary,s.world_min,f.world_min
          FROM cal_events e
-         JOIN objects o ON o.object_id=e.event_id AND o.lifecycle='active'
+         JOIN objects o ON o.object_id=e.event_id AND o.lifecycle=?2
            AND o.presence='present'
          LEFT JOIN cal_world_lines l ON l.context_id=e.context_id AND l.line_kind='main'
          LEFT JOIN cal_event_placements p ON p.context_id=e.context_id AND p.event_id=e.event_id
@@ -74,11 +110,11 @@ pub fn list_events(t: &Connection, context_id: ContextId) -> Result<EventList> {
            AND s.point_id=p.start_point_id
          LEFT JOIN cal_world_points f ON f.context_id=p.context_id AND f.line_id=p.line_id
            AND f.point_id=p.end_point_id
-         WHERE e.context_id=?
+         WHERE e.context_id=?1
          ORDER BY s.world_min,o.created_utc_ms,e.event_id",
     )?;
     let events = stmt
-        .query_map([context_id.to_bytes()], |r| {
+        .query_map(params![context_id.to_bytes(), lifecycle], |r| {
             let event_id = uuid(r, 0)?;
             Ok(ListedEvent {
                 event_id,
@@ -96,9 +132,9 @@ pub fn list_events(t: &Connection, context_id: ContextId) -> Result<EventList> {
         .into_iter()
         .partition(|e| e.start_world_min.is_some());
     if let Some(narrator) = origins::narrator(t, story)? {
-        place_in_story(&graph, narrator, &mut timed, &mut untimed);
+        place_in_story(graph, narrator, &mut timed, &mut untimed);
     }
-    let conflicts = conflicts(&graph, &timed);
+    let conflicts = conflicts(graph, &timed);
     Ok(EventList {
         timed,
         untimed,
@@ -159,32 +195,36 @@ fn conflicts(graph: &OrderGraph, timed: &[ListedEvent]) -> Vec<EventConflict> {
             Some((e.event_id, (start, e.end_world_min.unwrap_or(start))))
         })
         .collect();
-    let mut found = vec![];
-    for left in timed.iter().map(|e| e.event_id) {
-        let trail = Arc::new(graph.trail(left));
-        for (at, visit) in trail.0.iter().enumerate().skip(1) {
-            let right = visit.event;
-            let (Some(a), Some(b)) = (spans.get(&left), spans.get(&right)) else {
-                continue;
-            };
-            let (order, clash) = if visit.ordered {
-                // «Trước» chỉ so giờ đầu: sự kiện dài có thể trùm qua đầu của sự kiện sau.
-                (EventOrder::Before, a.0 >= b.0)
-            } else {
-                // Cặp đồng thời gặp hai lần, mỗi bên một lần.
-                let apart = a.1 < b.0 || b.1 < a.0;
-                (EventOrder::Same, left < right && apart)
-            };
-            if clash {
-                found.push(EventConflict {
-                    left,
-                    right,
-                    order,
-                    trail: Arc::clone(&trail),
-                    at,
-                });
-            }
-        }
-    }
-    found
+    timed
+        .iter()
+        .flat_map(|e| clashes(graph, &spans, e.event_id))
+        // Cặp đồng thời gặp hai lần, mỗi bên một lần.
+        .filter(|c| c.order != EventOrder::Same || c.left < c.right)
+        .collect()
+}
+
+/// Các sự kiện trong `spans` mà `left` đứng trước hoặc đồng thời theo bắc cầu, nhưng giờ lại trái.
+fn clashes(
+    graph: &OrderGraph,
+    spans: &HashMap<Uuid, (f64, f64)>,
+    left: Uuid,
+) -> impl Iterator<Item = EventConflict> {
+    let trail = Arc::new(graph.trail(left));
+    (1..trail.0.len()).filter_map(move |at| {
+        let visit = &trail.0[at];
+        let (a, b) = (spans.get(&left)?, spans.get(&visit.event)?);
+        let (order, clash) = if visit.ordered {
+            // «Trước» chỉ so giờ đầu: sự kiện dài có thể trùm qua đầu của sự kiện sau.
+            (EventOrder::Before, a.0 >= b.0)
+        } else {
+            (EventOrder::Same, a.1 < b.0 || b.1 < a.0)
+        };
+        clash.then(|| EventConflict {
+            left,
+            right: visit.event,
+            order,
+            trail: Arc::clone(&trail),
+            at,
+        })
+    })
 }

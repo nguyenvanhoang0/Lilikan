@@ -346,7 +346,7 @@ fn combines_with_cheap_filters_and_reads_the_order_once() {
 fn lists_1000_propositions_by_standing() {
     let c = Case::new();
     let people: Vec<_> = (0..20).map(|i| c.s.profile(&format!("N{i}"))).collect();
-    // Mỗi cảnh chỉ nhận một lượt của một mệnh đề.
+    // Mỗi lượt một cảnh, để đo cả phần đọc thứ tự kể.
     let ch20 = c.s.chapters[0];
     let scenes: Vec<_> = (0..200).map(|_| c.s.scene(Some(ch20))).collect();
     for i in 0..999 {

@@ -26,6 +26,8 @@
     ongo: (key: string, paragraphNos: readonly number[]) => void;
     // Kết quả đang hiện, để nơi dùng tìm chỗ cần tô.
     report?: CheckReport | null;
+    active?: string;
+    onclear?: () => void;
   }
 
   let {
@@ -37,6 +39,8 @@
     showNotice = true,
     ongo,
     report = $bindable(null),
+    active,
+    onclear,
   }: Props = $props();
 
   const language = $derived(checkLanguage(lang));
@@ -83,6 +87,8 @@
   reviewCount={SAMPLE_REVIEW_COUNT}
   {showNotice}
   {ongo}
+  {active}
+  {onclear}
   onopen={(entry: WikiEntry) =>
     showToast({
       message: t("writing_checks.toast.wiki", { name: entry.name }),
