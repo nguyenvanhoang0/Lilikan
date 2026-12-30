@@ -3,14 +3,35 @@
 import type { ViewState } from "../../shell/view-state";
 import type { TlArc } from "../../types/gen/TlArc";
 import type { TlArcTarget } from "../../types/gen/TlArcTarget";
+import type { DocId } from "../../types/gen/DocId";
 import type { TlChapter } from "../../types/gen/TlChapter";
+import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
 import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
 import type { TlSceneUpdateReq } from "../../types/gen/TlSceneUpdateReq";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
 
-// Lõi chưa trả số Chương; phiếu nối lệnh phải lấy thêm.
+// Chương kèm phần đọc ngoài `tl_view_get`.
 export interface BoardChapter extends TlChapter {
   readonly chapter_no: number | null;
+  readonly kind_id: string;
+  // null khi Chương chưa có Doc để mở.
+  readonly doc_id: DocId | null;
+  // Cảnh đã có bản văn, theo thứ tự kể (phiếu P-F26).
+  readonly scenes: readonly TlNarrativeScene[];
+}
+
+// Cảnh đã có bản văn mang thêm số và dấu mất chỗ.
+export type BoardScene = TlPlannedScene | TlNarrativeScene;
+
+// Chỗ đang xem lúc rời màn, để quay lại thấy đúng như cũ.
+export interface TabPlace {
+  readonly arcOpen: boolean;
+  readonly arc: string | null;
+  readonly volume: string | null;
+  readonly mapOpen: boolean;
+  // Chương hoặc cảnh vừa bấm, và khoảng từ mép trên cửa sổ tới dòng đó.
+  readonly row: string;
+  readonly top: number;
 }
 
 export interface Board extends Omit<TlViewGetRes, "chapters"> {
@@ -37,7 +58,7 @@ export interface BoardGroup {
 
 export interface ArcMembers {
   readonly chapters: readonly BoardChapter[];
-  readonly scenes: readonly TlPlannedScene[];
+  readonly scenes: readonly BoardScene[];
 }
 
 // Một lần lưu Arc: tên, màu và phần thêm, gỡ. Thành viên không nêu tên thì giữ nguyên, kể cả thành viên đang ở Lưu
@@ -113,11 +134,16 @@ export function boardGroups(board: Board): readonly BoardGroup[] {
   return groups;
 }
 
-export function plannedCount(board: Board): number {
-  return board.volumes.reduce(
-    (count, volume) => count + volume.planned_scenes.length,
-    board.unallocated.length,
+export function hasScenes(board: Board): boolean {
+  return (
+    board.unallocated.length > 0 ||
+    board.volumes.some(({ planned_scenes }) => planned_scenes.length > 0) ||
+    board.chapters.some(({ scenes }) => scenes.length > 0)
   );
+}
+
+export function isWritten(scene: BoardScene): scene is TlNarrativeScene {
+  return "number" in scene;
 }
 
 // Thành viên đang dùng của Arc, theo chỗ đang hiện trong danh sách. Có `volumeId` thì chỉ lấy phần thuộc Quyển đó.
@@ -133,7 +159,10 @@ export function arcMembers(
     arc_ids.includes(arcId);
   return {
     chapters: groups.flatMap(({ chapters }) => chapters.filter(member)),
-    scenes: groups.flatMap(({ scenes }) => scenes.filter(member)),
+    scenes: groups.flatMap(({ chapters, scenes }) => [
+      ...chapters.flatMap((chapter) => chapter.scenes.filter(member)),
+      ...scenes.filter(member),
+    ]),
   };
 }
 
@@ -143,7 +172,11 @@ export function sortedArcs(board: Board): readonly TlArc[] {
   const first = new Map<string, number>();
   let place = 0;
   for (const { chapters, scenes } of boardGroups(board)) {
-    for (const { arc_ids } of [...chapters, ...scenes]) {
+    const rows = [
+      ...chapters.flatMap((chapter) => [chapter, ...chapter.scenes]),
+      ...scenes,
+    ];
+    for (const { arc_ids } of rows) {
       for (const id of arc_ids) if (!first.has(id)) first.set(id, place);
       place += 1;
     }
