@@ -177,12 +177,21 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-167 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không có độ khớp và căn cứ; lõi chưa tính, chưa phiếu nào nhận | TL nhận: P-E30 (hỏi lần hai kèm lý do, không hiện điểm) |
 | HD-168 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp chỉ có số đếm, không xem được hồ sơ bị gộp đang dùng ở đâu | TL nhận: P-E30 |
 | HD-169 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hồ sơ ở Lưu trữ vẫn đổi tên, gộp được, không có Khôi phục; nên sửa thiết kế theo P-E05 | TL nhận: P-E30 |
-| HD-170 | 🟠 | Timeline của Truyện và Arc | Lưu xong mà đọc lại lỗi: danh sách vẫn hiện tên cũ, câu báo và «Thử lại» nằm ngoài khung nhìn 324 đến 3.076 px | mở |
-| HD-171 | 🟠 | Timeline của Truyện và Arc | Timeline tắt: chỉ ghi «Tính năng này đang tắt ở đây.», không có lối bật lại; ⋯ thiếu «Bộ công cụ của Truyện…»; P-E04 đã xong, chưa phiếu nào nhận | mở |
-| HD-172 | 🟡 | Timeline của Truyện và Arc | Đang tải: mất thanh công cụ, không hàng chờ, không `aria-busy`; P-E79 không gồm màn này | mở |
-| HD-173 | 🟡 | Timeline của Truyện và Arc | Bấm ô ở Bản đồ Chương bằng chuột: tới nơi mà không có dấu nào chỉ Chương vừa chọn | mở |
-| HD-174 | 🟡 | Timeline của Truyện và Arc | «Hoàn tác», «Thử lại» xong focus về `body` | mở |
-| HD-175 | 🟡 | Timeline của Truyện và Arc | Quyển có tên thì không ghi số Quyển: trang Truyện «Quyển 1 · Quyển 2», Timeline chỉ «Quyển 2» | mở |
-| HD-176 | 🟡 | Timeline của Truyện và Arc | Chữ: xóa Arc chỉ có cảnh ghi «Chương thuộc Arc: 0»; chưa có Arc nào vẫn mời «Chọn một Arc» | mở |
-| HD-177 | 🟡 | Timeline của Truyện và Arc | Viền nút Bản đồ Chương và các ô chỉ 1,28 đến 1,60 : 1; bảng A25 cũng vẽ vậy, nên sửa thiết kế trước | mở |
-| HD-178 | 🟡 | Timeline của Truyện và Arc | Tên Arc dài lặp đủ ở mọi Chương thuộc Arc: ở 1.100 px dòng cao 62 px thay vì 26 px | mở |
+| HD-170 | 🟠 | Timeline của Truyện và Arc | Lưu xong mà đọc lại lỗi: danh sách vẫn hiện tên cũ, câu báo và «Thử lại» nằm ngoài khung nhìn 324 đến 3.076 px | TL nhận: P-E59 |
+| HD-171 | 🟠 | Timeline của Truyện và Arc | Timeline tắt: chỉ ghi «Tính năng này đang tắt ở đây.», không có lối bật lại; ⋯ thiếu «Bộ công cụ của Truyện…»; P-E04 đã xong, chưa phiếu nào nhận | TL nhận: P-F62 |
+| HD-172 | 🟡 | Timeline của Truyện và Arc | Đang tải: mất thanh công cụ, không hàng chờ, không `aria-busy`; P-E79 không gồm màn này | TL nhận: P-E79 |
+| HD-173 | 🟡 | Timeline của Truyện và Arc | Bấm ô ở Bản đồ Chương bằng chuột: tới nơi mà không có dấu nào chỉ Chương vừa chọn | TL nhận: P-F26 |
+| HD-174 | 🟡 | Timeline của Truyện và Arc | «Hoàn tác», «Thử lại» xong focus về `body` | TL nhận: P-E59 |
+| HD-175 | 🟡 | Timeline của Truyện và Arc | Quyển có tên thì không ghi số Quyển: trang Truyện «Quyển 1 · Quyển 2», Timeline chỉ «Quyển 2» | TL nhận: P-E59 |
+| HD-176 | 🟡 | Timeline của Truyện và Arc | Chữ: xóa Arc chỉ có cảnh ghi «Chương thuộc Arc: 0»; chưa có Arc nào vẫn mời «Chọn một Arc» | TL nhận: P-E59 |
+| HD-177 | 🟡 | Timeline của Truyện và Arc | Viền nút Bản đồ Chương và các ô chỉ 1,28 đến 1,60 : 1; bảng A25 cũng vẽ vậy, nên sửa thiết kế trước | TL nhận: P-E59 |
+| HD-178 | 🟡 | Timeline của Truyện và Arc | Tên Arc dài lặp đủ ở mọi Chương thuộc Arc: ở 1.100 px dòng cao 62 px thay vì 26 px | TL nhận: P-E59 |
+| HD-179 | 🟠 | Bộ lịch (mẫu) | Esc không về Timeline; A25 ghi Esc về nơi mở | mở |
+| HD-180 | 🟠 | Bộ lịch (mẫu) | Lịch tắt: có câu nhưng không có nút mở Công cụ và kiểm tra; P-F62 chỉ làm cho Timeline | mở |
+| HD-181 | 🟠 | Bộ lịch (mẫu) | Con số của bậc và nhuận không có câu nói nghĩa (phần lẻ dồn thành nhuận, năm trung bình dài bao nhiêu) | mở |
+| HD-182 | 🟡 | Bộ lịch (mẫu) | Nút − + ở bậc có phần lẻ nhảy cả 1 đơn vị (29,53 thành 30,53); A16 bước 0,01 | mở |
+| HD-183 | 🟡 | Bộ lịch (mẫu) | Câu báo sau khi sửa không nêu giá trị mới; đổi độ dài tháng và đổi ô nhận phần dư ra cùng một câu | mở |
+| HD-184 | 🟡 | Bộ lịch (mẫu) | Viền ô nhập và nút − + ‹ › chỉ 1,29 đến 1,60 : 1; A16 vẽ màu viền điều khiển | mở |
+| HD-185 | 🟡 | Bộ lịch (mẫu) | Ngày trên làn trông như nút mà bấm không đặt con trỏ | mở |
+| HD-186 | 🟡 | Bộ lịch (mẫu) | Dựng lại từ đúng mẫu đang dùng: hộp cảnh báo thay hết rồi báo không có gì để thay; nên bổ sung thiết kế | mở |
+| HD-187 | 🟡 | Bộ lịch (mẫu) | Hoàn tác tạo lịch xong focus về `body` | mở |
