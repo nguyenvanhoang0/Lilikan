@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cửa sổ chính, khởi động.
 - **Bản sửa của** Không có. Chủ dự án báo 30/12 20:05: để app mở khoảng 4 giờ thì màn trắng cả thanh tiêu đề. Ảnh Console 20:13: trang vừa tải lại, bảy tệp giao diện hỏng vì `net::ERR_NETWORK_CHANGED`; Ctrl+R thì app lên lại. TL dựng lại được 30/12. Chủ dự án duyệt nội dung phiếu 20:16. Chủ dự án chốt 30/12 21:05. TL sửa 30/12 theo mô phỏng [#1507](https://github.com/nguyenvanhoang0/Lilikan/pull/1507). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1515](https://github.com/nguyenvanhoang0/Lilikan/pull/1515).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Mô phỏng** #1515 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Mô phỏng** #1515 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md), [P-B21](P-B21-man-su-co-theo-a19.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -113,11 +113,11 @@ Giao diện sập giữa lúc đang viết: bản chụp bộ nhớ có thể l�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Khởi động: ca 1 đến 8
-- [ ] Treo: ca 9 đến 13; ca 14
-- [ ] Phần 2: ca P1 đến P3
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Khởi động: ca 1 đến 8
+- [x] Treo: ca 9 đến 13; ca 14
+- [x] Phần 2: ca P1 đến P3
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -133,4 +133,20 @@ Sửa cách Vite tải lại trang.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 16/16. Đọc thêm: `windows/incident.rs` (cửa sổ Sự cố, ca 12); mã `wry` 0.55 và Tauri 2.11 (tùy chọn môi trường phải chép); diff #1486, #1546 (chỗ sẽ xung đột).
+- **Đã xong**
+  - **Khởi động** (ca 1 đến 8): đoạn đầu `<head>` của `index.html`; `main.ts` báo dựng xong, bọc lần nạp trễ của cửa sổ Sự cố.
+  - **Treo** (ca 9 đến 13): `window_recovery/hang.rs`. Câu hỏi dùng chung dãy số với `activation.rs`. Trang vừa báo sẵn sàng nghe cũng tính là trả lời.
+  - **Ca 14:** loại mẫu `ui_recovery`; `cfg_diag_mark` nhận thêm kiểu `startup_failed`.
+  - **Phần 2:** `webview2/environment.rs` dựng môi trường; `windows/environment.rs` gắn cho cả ba lối; `crash_dumps.rs` dọn bản chụp, hỏi WebView2 nơi để (`FailureReportFolderPath`) thay vì đoán đường dẫn.
+- **Ngoài Phạm vi sửa:** `Cargo.toml`, `Cargo.lock`, `webview2/Cargo.toml` thêm `windows` (đúng bản `webview2-com` đang dùng) để ép kiểu COM và đọc ngôn ngữ Windows; `licenses.json` sinh lại theo; một ca ở `src-tauri/src/tests/incident.rs`.
+- **Kiểm:** kết quả ở thân PR. Phần Windows ở máy này chỉ biên dịch chéo; các ca chạy thật trên WebView2 (P1) do CI Windows chạy. Còn chờ: **Người kiểm**.
+- **P1 đọc lại được tới đâu:** WebView2 không cho hỏi `IsCustomCrashReportingEnabled` từ môi trường đã dựng. Ca thử đọc lại thuộc tính trên tùy chọn đã đưa, kiểm môi trường có `Environment11` (ra cùng bản với tùy chọn), rồi so từng cửa sổ thật có dùng đúng môi trường đó.
+- **Khi gộp:** #1486 cần đặt cỡ, chỗ đứng sau `create_main_window`, không tìm cửa sổ ngay sau `setup_desktop`. #1546 đổi tay cầm ghi mẫu: `UiRecovery` nối vào `SampleKind`.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Ca P2 ghi mã nào? Phiếu chỉ cho hai mã. Đã chọn `contract.version` có sẵn ở `loi.toml`, dưới loại `ui_recovery`.
+2. Màn báo của ca 5 và ca 7 cũng ghi `startup_failed` như ca 2. Giữ vậy không?
+3. «Thoát Lilikan» ở màn báo chờ 3 giây rồi mới đóng (đường dự phòng của P-B16, lần mở sau có câu «Lần trước Lilikan đóng khi…»). Có muốn đóng ngay không?

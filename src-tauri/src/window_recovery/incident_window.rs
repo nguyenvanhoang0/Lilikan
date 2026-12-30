@@ -1,9 +1,12 @@
 //! WebView riêng của màn sự cố A19. Chỉ nhận thao tác từ trang cục bộ của chính cửa sổ.
 
+use std::path::PathBuf;
+
 use tauri::{
     AppHandle, Manager, Runtime, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
+use super::windows;
 use crate::state::AppState;
 
 const ACTION_PATH: &str = "/__lilikan_incident_action__/";
@@ -33,6 +36,13 @@ impl Choice {
     }
 }
 
+/// Hồ sơ riêng để cửa sổ sự cố không dùng tiến trình WebView2 đang kẹt của cửa sổ chính.
+pub(super) fn data_directory<R: Runtime>(app: &AppHandle<R>) -> PathBuf {
+    app.state::<AppState>()
+        .data_directory()
+        .join("incident-webview")
+}
+
 // Gọi từ luồng ngoài: tạo controller WebView2 chờ vòng thông điệp native.
 pub(super) fn build<R: Runtime>(
     app: &AppHandle<R>,
@@ -47,7 +57,7 @@ pub(super) fn build<R: Runtime>(
     let name = label.to_owned();
     let dev_origin = app.config().build.dev_url.as_ref().map(tauri::Url::origin);
     let path = format!("index.html?{query}");
-    let window = WebviewWindowBuilder::new(app, label, WebviewUrl::App(path.into()))
+    let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(path.into()))
         .title(title)
         .inner_size(WIDTH, HEIGHT)
         .center()
@@ -55,12 +65,6 @@ pub(super) fn build<R: Runtime>(
         .resizable(false)
         .visible(false)
         .focused(false)
-        // Hồ sơ riêng để cửa sổ sự cố không dùng tiến trình WebView2 đang kẹt của cửa sổ chính.
-        .data_directory(
-            app.state::<AppState>()
-                .data_directory()
-                .join("incident-webview"),
-        )
         .background_color(background)
         .on_navigation({
             let choice = choice.clone();
@@ -85,8 +89,9 @@ pub(super) fn build<R: Runtime>(
                     url.path() == "/index.html"
                 }
             }
-        })
-        .build()?;
+        });
+    let (builder, _) = windows::attach_environment(app, builder, data_directory(app));
+    let window = builder.build()?;
     let handle = app.clone();
     let name = label.to_owned();
     window.on_window_event(move |event| {

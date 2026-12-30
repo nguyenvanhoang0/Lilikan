@@ -8,6 +8,8 @@ use std::{
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
+#[cfg(any(test, windows))]
+use lilikan_core::foundation::n6_framework::diagnostics::UiRecovery;
 use lilikan_core::{
     common::{
         UtcMs,
@@ -363,6 +365,26 @@ impl AppState {
             .ok()
             .and_then(|recorder| recorder.as_ref().map(Recorder::search_index_reporter))
             .unwrap_or_default()
+    }
+
+    /// Để lại một dòng khi adapter tự tải lại giao diện vì treo (P-G42).
+    #[cfg(any(test, windows))]
+    pub(crate) fn report_unresponsive_reload(&self) {
+        if let Ok(recorder) = self.lock_recorder()
+            && let Some(recorder) = recorder.as_ref()
+        {
+            recorder.ui_recovery(UiRecovery::UnresponsiveReload);
+        }
+    }
+
+    /// Để lại một dòng khi WebView2 không nhận tùy chọn giữ bản chụp lúc sập ở lại máy (P-G42).
+    #[cfg(windows)]
+    pub(crate) fn report_crash_report_option_rejected(&self) {
+        if let Ok(recorder) = self.lock_recorder()
+            && let Some(recorder) = recorder.as_ref()
+        {
+            recorder.crash_report_option_rejected();
+        }
     }
 
     /// Chốt kết cục sạch và chờ lô chẩn đoán cuối khi tiến trình thoát bình thường.

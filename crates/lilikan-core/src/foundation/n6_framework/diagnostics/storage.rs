@@ -22,6 +22,7 @@ const RESUME_EVENT_SCHEMA_VERSION: i64 = 2;
 const METRIC_RULE_VERSION: i64 = 1;
 const MISSING: &str = "observation_missing";
 const SEARCH_INDEX: &str = "search_index";
+const UI_RECOVERY: &str = "ui_recovery";
 
 struct Limits {
     retention_ms: i64,
@@ -287,6 +288,17 @@ fn write_batch(
                     found.utc_ms,
                 )?;
             }
+            Event::UiRecovery(found) => {
+                sample(
+                    &tx,
+                    run,
+                    found.id.0,
+                    UI_RECOVERY,
+                    found.code,
+                    None,
+                    found.utc_ms,
+                )?;
+            }
             Event::Finished(outcome, receipt) => {
                 tx.execute(
                     "UPDATE diag_runs SET outcome = ?1 WHERE run_id = ?2",
@@ -359,6 +371,7 @@ mod tests {
         );
         assert_eq!(codes["missing_observation"].as_str(), Some(MISSING));
         assert_eq!(codes["search_index_kind"].as_str(), Some(SEARCH_INDEX));
+        assert_eq!(codes["ui_recovery_kind"].as_str(), Some(UI_RECOVERY));
         assert_eq!(
             codes["resume_event_schema_version"].as_integer(),
             Some(RESUME_EVENT_SCHEMA_VERSION),

@@ -388,6 +388,7 @@ fn main() -> Result<(), AppError> {
                     .and_then(|file| file.into_path().ok())
             });
             setup_desktop(app, directory, pick_folder, pick_zip, pick_image, started)?;
+            window_recovery::create_main_window(app.handle())?;
             Ok(())
         })
         .build(tauri::generate_context!())

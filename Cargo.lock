@@ -2317,7 +2317,9 @@ dependencies = [
 name = "lilikan-webview2"
 version = "0.1.0"
 dependencies = [
+ "tempfile",
  "webview2-com",
+ "windows",
 ]
 
 [[package]]

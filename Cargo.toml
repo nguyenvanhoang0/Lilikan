@@ -37,6 +37,8 @@ tempfile = "3"
 chrono = { version = "0.4", default-features = false, features = ["clock"] }
 crossbeam-channel = "0.5"
 webview2-com = "0.38.2"
+# Cùng bản với webview2-com: ép kiểu COM và ngôn ngữ hiển thị của Windows khi dựng môi trường WebView2 (P-G42).
+windows = { version = "0.61", default-features = false, features = ["Win32_Globalization", "Win32_System_Com"] }
 rfd = { version = "0.16", default-features = false, features = ["common-controls-v6"] }
 zip = { version = "9.7", default-features = false, features = ["deflate-flate2"] }
 flate2 = "1.1"
