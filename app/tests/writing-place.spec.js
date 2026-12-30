@@ -427,6 +427,13 @@ async function foundBesideColour(page) {
     .click();
   await button(page, "Sửa ở đây").click();
   await expect(editor(page)).toHaveText("Mắt Hạnh màu nâu.");
+  // Lệnh focus của Tiptap chạy ở khung hình kế: chờ xong để nó không đặt lại con trỏ sau Ctrl+End.
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
   await page.keyboard.press("Control+End");
   await page.keyboard.type("!");
   await saved(page, "nâu.!");
