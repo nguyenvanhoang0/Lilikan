@@ -35,7 +35,8 @@ impl VolumeLifecycleHook for TimelineVolumeLifecycle {
             VolumeLifecycleAction::Delete | VolumeLifecycleAction::Archive => {
                 release_scenes(tx, operation)?
             }
-            VolumeLifecycleAction::UndoDelete { placements } => {
+            VolumeLifecycleAction::UndoDelete { placements }
+            | VolumeLifecycleAction::Restore { placements } => {
                 restore_scenes(tx, operation, placements)?
             }
         };
@@ -102,12 +103,19 @@ fn restore_scenes(
         .filter(|item| item.object_kind == SCENE_KIND)
     {
         let scene = placement.object_id.as_bytes();
+        // Khôi phục chỉ trả cảnh còn dự kiến: trong lúc Quyển ở Lưu trữ cảnh có thể đã được viết.
         let belongs_to_story: Option<bool> = tx
             .query_row(
                 "SELECT o.owner_scope_id IS ?3 AND o.kind = 'tl_scene'
              FROM tl_scenes s JOIN objects o ON o.object_id = s.scene_id
-             WHERE s.context_id = ?1 AND s.scene_id = ?2 AND s.volume_id IS NULL",
-                params![context, scene, operation.story_id.to_bytes()],
+             WHERE s.context_id = ?1 AND s.scene_id = ?2 AND s.volume_id IS NULL
+               AND (NOT ?4 OR s.planning_code = 'planned')",
+                params![
+                    context,
+                    scene,
+                    operation.story_id.to_bytes(),
+                    matches!(operation.action, VolumeLifecycleAction::Restore { .. })
+                ],
                 |row| row.get(0),
             )
             .optional()?;

@@ -6,7 +6,7 @@ use lilikan_core::{
     contracts::scene_change::SceneChangeHook,
     foundation::{
         n1_vault::storage::{DbFile, Vault},
-        n2_library::{NarrativeChangeHook, VolumeLifecycleHook, keep_settled_reviews},
+        n2_library::{NarrativeChangeHook, VolumeLifecycleHook},
     },
     modules::{
         m01_idea::IdeaVolumeLifecycle,
@@ -57,12 +57,12 @@ pub(crate) const SCENE: &[&dyn SceneChangeHook] = &[
 
 /// Tính lại một ngữ cảnh chính của Truyện khi không có lời báo nào, trong một giao dịch.
 /// Lỗi của một mô-đun quay lui cả ngữ cảnh. Chạy lại khi không có gì đổi thì không ghi.
+/// Việc tác giả đã đóng mà lý do như cũ thì N2 giữ nguyên ở mọi lượt, nên lượt này
+/// không cần luật riêng.
 pub(crate) fn recheck(vault: &Vault, context: ContextId, now: UtcMs) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
-        keep_settled_reviews(tx, || {
-            PROPOSITIONS.recalculate(tx, context, None, now)?;
-            FACTS.recalculate(tx, context, now)?;
-            refresh_scene_time_reviews(tx, &TimelineReadProvider, context, now)
-        })
+        PROPOSITIONS.recalculate(tx, context, None, now)?;
+        FACTS.recalculate(tx, context, now)?;
+        refresh_scene_time_reviews(tx, &TimelineReadProvider, context, now)
     })
 }

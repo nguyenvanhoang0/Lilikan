@@ -142,11 +142,13 @@ pub fn vault_archive(
     Ok(VaultArchiveRes {})
 }
 /// Khôi phục gốc. Trả conflict.state nếu mục đi theo Quyển hoặc chưa cho đặt ngoài.
+/// `hooks` là cùng danh sách điểm nối Quyển với `lib_volume_delete`, để mục đã lên Truyện về lại Quyển.
 /// Báo `narrative` khi có Chương trở lại mạch kể. Lỗi của điểm nối quay lui cả lượt.
 pub fn vault_restore(
     v: &Vault,
     req: VaultRestoreReq,
     now: UtcMs,
+    hooks: &[&dyn VolumeLifecycleHook],
     narrative: &[&dyn NarrativeChangeHook],
 ) -> Result<VaultRestoreRes, AppError> {
     let id = req.object_id;
@@ -159,7 +161,13 @@ pub fn vault_restore(
             now,
             narrative,
         )?,
-        "volume" => restore_volume(v, request(&o, req.op_id, VolumeId(id))?, now, narrative)?,
+        "volume" => restore_volume(
+            v,
+            request(&o, req.op_id, VolumeId(id))?,
+            now,
+            hooks,
+            narrative,
+        )?,
         "doc" => v.write(DbFile::Workspace, |tx| {
             let op = ArchiveOperation {
                 op_id: req.op_id,

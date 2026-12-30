@@ -220,6 +220,10 @@ fn core_changes(
         }
         let mapped = plan.remap(row);
         let state = probe.compare(db, &mapped)?.state;
+        if state == Match::Same && plan.has_other_label(db, row, &mapped)? {
+            changes.entry(id).or_default();
+            continue;
+        }
         if state == Match::Same {
             if plan.kit_divergence(row).is_some_and(|(_, d)| {
                 !d.has_row_change
