@@ -38,7 +38,9 @@ use super::*;
 use crate::{state::utc_now_ms, vault::recheck_stories};
 
 mod calendar;
+mod places;
 mod recheck;
+mod settled;
 mod source;
 
 thread_local! {

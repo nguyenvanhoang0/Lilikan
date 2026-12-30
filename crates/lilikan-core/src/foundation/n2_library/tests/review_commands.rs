@@ -80,12 +80,13 @@ fn read(vault: &Vault, req: Value) -> Value {
         vault,
         serde_json::from_value(req).unwrap(),
         &[&TestNames("tl_scene"), &TestNames("wiki_profile")],
+        &[],
     )
     .unwrap();
     serde_json::to_value(page).unwrap()
 }
 fn change(vault: &Vault, req: Value, now: i64) -> Result<Value, AppError> {
-    let result = lib_review_resolve(vault, serde_json::from_value(req).unwrap(), now, &[])?;
+    let result = lib_review_resolve(vault, serde_json::from_value(req).unwrap(), now, &[], &[])?;
     Ok(serde_json::to_value(result.item).unwrap())
 }
 
@@ -358,6 +359,10 @@ fn source_reopens_same_row() {
                 |r| r.get(0),
             )?;
             assert_eq!(id, q.id.into_bytes());
+            // Nghiệm thu P-G37 ca 2: việc gắn lại mở lại với ngày của lần mất mới.
+            let created: i64 =
+                tx.query_row("SELECT created_utc_ms FROM review_queue", [], |r| r.get(0))?;
+            assert_eq!(created, 3);
             Ok(())
         })
         .unwrap();
@@ -431,6 +436,7 @@ fn failed_provider_is_local_to_its_kind() {
         q.db.vault(),
         serde_json::from_value(json!({"limit":200,"state":"open"})).unwrap(),
         &[&Broken, &TestNames("wiki_profile")],
+        &[],
     )
     .unwrap();
     assert_eq!(page.counts.iter().map(|c| c.count).sum::<i64>(), 5000);
@@ -556,7 +562,7 @@ fn unknown_kind_hides_target_names_everywhere() {
         let req = json!({"op_id":OpId::new(),"item_id":item["item_id"],"expected_state":"open","state":"done"});
         let resolve = |sources: &[&dyn ReviewTargetNames]| {
             let req = serde_json::from_value(req.clone()).unwrap();
-            lib_review_resolve(q.db.vault(), req, 5, sources)
+            lib_review_resolve(q.db.vault(), req, 5, sources, &[])
                 .unwrap()
                 .item
         };

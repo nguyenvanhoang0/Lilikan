@@ -227,3 +227,39 @@ impl crate::foundation::n2_library::ReviewTargetNames for IdeaReviewNames {
         )
     }
 }
+
+impl crate::foundation::n2_library::ReviewItemPlaces for IdeaReviewNames {
+    fn kinds(&self) -> &[&str] {
+        &["idea_target_relink"]
+    }
+    fn places(
+        &self,
+        conn: &rusqlite::Connection,
+        items: &[&crate::foundation::n2_library::ReviewItemRef],
+    ) -> Result<
+        std::collections::HashMap<uuid::Uuid, crate::foundation::n2_library::ReviewPlace>,
+        crate::common::error::AppError,
+    > {
+        use crate::foundation::n2_library::{ReviewPlace, optional_id, review_rows};
+        let keys = items
+            .iter()
+            .filter_map(|i| Some((i.item_id, i.scope_id, i.context_id, i.target_id?)));
+        // Việc của ý không mang ngữ cảnh thì xét chỗ ở mạch chính của Truyện.
+        let rows = review_rows(
+            conn,
+            keys,
+            "SELECT t.item,p.volume_id FROM targets t
+             JOIN contexts c ON c.context_id=t.ctx
+               OR (t.ctx IS NULL AND c.scope_id=t.scope AND c.context_kind='main')
+             JOIN idea_placements p ON p.context_id=c.context_id AND p.idea_id=t.id",
+            |r| {
+                let place = ReviewPlace {
+                    volume_id: optional_id(r, 1)?.map(crate::common::id::VolumeId),
+                    ..ReviewPlace::default()
+                };
+                Ok((uuid::Uuid::from_bytes(r.get(0)?), place))
+            },
+        )?;
+        Ok(rows.into_iter().collect())
+    }
+}
