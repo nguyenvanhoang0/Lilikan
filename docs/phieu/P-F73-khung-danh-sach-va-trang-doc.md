@@ -67,9 +67,9 @@ Thư viện › Timeline: bên trái là cột hẹp ghi tên từng Timeline th
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Khung và mục ở danh mục thành phần
-- [ ] Danh sách Timeline
+- [x] Ca đỏ theo Bảng ca
+- [x] Khung và mục ở danh mục thành phần
+- [x] Danh sách Timeline
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -85,4 +85,14 @@ Thư viện › Timeline: bên trái là cột hẹp ghi tên từng Timeline th
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9. Đọc thêm: `lenh_nen_v0.toml` dòng `tl_view_get`, `tl_narrative_list` (nguồn cảnh cuối); A25 §3 bản HTML (cây khối cột trái); `timeline/live.ts` (cách ghép hai lệnh).
+- **Đã xong:** khung `ui/list-reader/` có mục ở danh mục thành phần; danh sách Timeline dùng khung, bỏ CSS dòng riêng. Đủ 11 dòng Bảng ca.
+- **Dùng khung:** nơi dùng đưa `view` (mã màn, ghép kho nếu cần), `groups`, `row`, `rowHeight`, `load`, `reader`, `onprimary`, `filter`. `load` trả dữ liệu cho trang đọc; khung tự bỏ kết quả trễ, báo lỗi, thử lại. Chiều cao đổi bằng `--list-reader-height`.
+- **Ca đổi kỳ vọng** ở `live-timelines.spec.js`: bấm một lần là xem, bấm đúp mới mở; đủ 1.000 đọc ở `aria-setsize`; Thuộc Truyện đứng trước. Ở `scene-forms.spec.js` bỏ ca viên nhãn chủ vì hình mới không còn viên đó.
+- **Kiểm:** KIEM
+- **Chỗ lệch bản sao** (A25, P-danh-sach-moi): nhãn «Cảnh cuối theo thứ tự kể» thay «Cảnh gần nhất», số cảnh hoặc «Dự kiến» thay giờ, vì không có giờ; tên dài cắt một dòng vì dòng cao cố định; vùng hẹp Enter mở mục theo ca 3, Space xem mục, còn bản sao cho Enter xem mục; khung cao theo cửa sổ, trong Thư viện nằm dưới Kệ Truyện nên trang vẫn cuộn.
+- **Ngoài danh sách tệp:** `scenes.ts`, `sample.ts` bỏ trường `fresh` của Timeline không còn ai đọc; `last-scenes.ts` mới.
+- **Còn mở:** ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-F73.md).
+- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL:** phiếu ghi đọc cảnh cuối bằng `tl_view_get`, nhưng lệnh đó chỉ trả cảnh **chưa** có bản văn. Đã chọn: đọc thêm `tl_narrative_list` (lệnh sẵn có) để có cảnh đã viết. Cảnh dự kiến đứng sau Chương cuối của Quyển; cảnh chưa phân bổ chỉ hiện khi không có cảnh nào khác. Muốn đúng chữ của phiếu thì trang đọc chỉ còn số cảnh ở mọi Truyện đã viết.

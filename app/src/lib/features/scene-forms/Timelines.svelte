@@ -1,19 +1,19 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import type { FeatureViewProps } from "../../shell/registry";
-  import Button from "../../ui/basic/Button.svelte";
   import { appCommands } from "../../bridge/app-commands";
-  import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import { showToast } from "../../shell/toast";
   import type { TlTimelineAllListRes } from "../../types/gen/TlTimelineAllListRes";
   import type { OpId } from "../../types/gen/OpId";
+  import { lastScenes, type LastScene } from "./last-scenes";
+  import type { TimelineItem } from "./scenes";
   import TimelineList from "./TimelineList.svelte";
 
   let { params }: FeatureViewProps = $props();
   const app = appCommands();
   let data = $state.raw<TlTimelineAllListRes>();
-  let error = $state("");
+  let error = $state.raw<unknown>();
   const stories = $derived(
     data?.stories.map((s) => ({
       ...s,
@@ -23,19 +23,29 @@
   const timelines = $derived(
     data?.timelines.map((r) => ({ ...r, count: r.scene_count })) ?? [],
   );
-  const errorText = (e: unknown) =>
-    t(isAppError(e) ? "loi." + e.code : "loi.internal.bug");
-  function openTimeline(timeline: string): boolean {
+  function openTimeline(timeline: string): void {
     const query = new URLSearchParams({ timeline });
     globalThis.location.hash = `#/p/timeline?${query.toString()}`;
-    return true;
   }
+
+  async function readScenes({
+    timeline_id,
+  }: TimelineItem): Promise<readonly LastScene[]> {
+    const row = data?.timelines.find((r) => r.timeline_id === timeline_id);
+    if (!row || row.story_id === null) return [];
+    const [view, narrative] = await Promise.all([
+      app.tlViewGet({ context_id: row.context_id, timeline_id }),
+      app.tlNarrativeList({ story_id: row.story_id }),
+    ]);
+    return lastScenes(view, narrative);
+  }
+
   function load() {
-    error = "";
+    error = undefined;
     void app
       .tlTimelineAllList({})
       .then((value) => (data = value))
-      .catch((e: unknown) => (error = errorText(e)));
+      .catch((e: unknown) => (error = e));
   }
   onMount(load);
 
@@ -61,23 +71,22 @@
       data = await app.tlTimelineAllList({});
       return timeline.timeline_id;
     } catch (e) {
-      error = errorText(e);
+      error = e;
     }
   }
 </script>
 
-{#if error}
-  <p role="alert">{error}</p>
-  <Button label={t("ui.basic.error_state.retry")} onclick={load} />
-{:else}
-  {#key params}
-    <TimelineList
-      {stories}
-      {timelines}
-      situation={!data ? "loading" : app.readOnly() ? "read_only" : "normal"}
-      independentEnabled={!!data?.enabled && !!data.library_context_id}
-      onopentimeline={openTimeline}
-      oncreate={create}
-    />
-  {/key}
-{/if}
+{#key params}
+  <TimelineList
+    view={`timelines:${app.vaultFolder() ?? ""}`}
+    {stories}
+    {timelines}
+    situation={!data ? "loading" : app.readOnly() ? "read_only" : "normal"}
+    {error}
+    onretry={load}
+    independentEnabled={!!data?.enabled && !!data.library_context_id}
+    onopentimeline={openTimeline}
+    oncreate={create}
+    readscenes={readScenes}
+  />
+{/key}

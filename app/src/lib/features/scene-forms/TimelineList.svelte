@@ -1,4 +1,5 @@
-<!-- Danh sách Timeline của Thư viện (phiếu P-B71; A25 mục 3). -->
+<!-- Danh sách Timeline của Thư viện (phiếu P-B71, P-F73; A25 mục 3): khung «Danh sách và trang đọc» với hai nhóm
+     Thuộc Truyện, Độc lập; trang đọc hiện vài cảnh cuối theo thứ tự kể. -->
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
@@ -6,141 +7,179 @@
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
-  import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import type { ListGroup } from "../../ui/list-reader/layout";
+  import ListReader from "../../ui/list-reader/ListReader.svelte";
+  import type { LastScene } from "./last-scenes";
   import NewTimelineDialog from "./NewTimelineDialog.svelte";
   import { canWrite, type StoryChoice, type TimelineItem } from "./scenes";
 
   import type { OpId } from "../../types/gen/OpId";
   interface Props {
+    // Khóa của phần nhớ mục chọn, nhóm gập, chỗ cuộn.
+    view: string;
     independentEnabled?: boolean;
     timelines: readonly TimelineItem[];
     stories: readonly StoryChoice[];
     situation: ViewState;
-    // Trả false khi nơi dùng không mở màn khác: danh sách tô dòng đó thay cho việc mở.
-    onopentimeline: (timelineId: string) => boolean;
+    error?: unknown;
+    onretry?: () => void;
+    onopentimeline: (timelineId: string) => void;
     oncreate: (
       name: string,
       storyId: string | null,
       op: OpId,
     ) => void | Promise<string | void>;
+    // Vài cảnh cuối của Timeline thuộc Truyện.
+    readscenes: (
+      timeline: TimelineItem,
+    ) => readonly LastScene[] | Promise<readonly LastScene[]>;
   }
 
   let {
+    view,
     independentEnabled = true,
     timelines,
     stories,
     situation,
+    error,
+    onretry,
     onopentimeline,
     oncreate,
+    readscenes,
   }: Props = $props();
 
-  let root = $state<HTMLElement>();
-  let header = $state<HTMLElement>();
+  // `.ls-r`: 38 px.
+  const ROW_HEIGHT = 38;
+
+  type Entry = TimelineItem & { readonly id: string };
+
   let dialogOpen = $state(false);
-  let current = $state<string | null>(null);
+  let selected = $state.raw<readonly string[]>([]);
 
   const disabled = $derived(!canWrite(situation) || situation === "loading");
+  const groups = $derived.by((): readonly ListGroup<Entry>[] => {
+    const entries = timelines.map((timeline) => ({
+      ...timeline,
+      id: timeline.timeline_id,
+    }));
+    return [
+      {
+        id: "story",
+        label: t("scene_forms.timelines.new.scope_story"),
+        items: entries.filter(({ story_id }) => story_id !== null),
+      },
+      {
+        id: "independent",
+        label: t("scene_forms.timelines.independent"),
+        items: entries.filter(({ story_id }) => story_id === null),
+      },
+    ];
+  });
 
-  function owner(timeline: TimelineItem): string {
-    if (timeline.story_title !== undefined && timeline.story_id !== null)
-      return timeline.story_title || t("library.story.untitled");
-    const story = stories.find(
-      ({ story_id }) => story_id === timeline.story_id,
-    );
-    return story?.title ?? t("scene_forms.timelines.independent");
+  const rowOf = ({ name, story_id, count }: Entry) => ({
+    name,
+    fact: t(
+      story_id === null
+        ? "scene_forms.timelines.event_count"
+        : "scene_forms.timelines.scene_count",
+      { count },
+    ),
+  });
+
+  function about(timeline: TimelineItem): string {
+    const { story_id, story_title, count } = timeline;
+    if (story_id === null) return t("scene_forms.timelines.events", { count });
+    const story =
+      story_title ??
+      stories.find((choice) => choice.story_id === story_id)?.title;
+    return t("scene_forms.timelines.scenes", {
+      story: story || t("library.story.untitled"),
+      count,
+    });
   }
+
+  // Timeline độc lập chưa có lệnh liệt kê sự kiện nên trang đọc chỉ có số mục.
+  const readScenes = async (timeline: Entry) =>
+    timeline.story_id === null || timeline.count === 0
+      ? []
+      : await readscenes(timeline);
 
   async function open(timelineId: string): Promise<void> {
     dialogOpen = false;
-    if (onopentimeline(timelineId)) return;
-    current = timelineId;
-    await focusAfterClose(() =>
-      root?.querySelector<HTMLElement>("[aria-current]"),
-    );
-  }
-
-  // Hộp vừa đóng còn trả focus về nút mở nó ở sự kiện `close`; chờ xong rồi mới đưa tới đích.
-  async function focusAfterClose(
-    target: () => HTMLElement | null | undefined,
-  ): Promise<void> {
+    // Quay lại thì đứng đúng Timeline vừa mở, kể cả khi mở từ hộp «Timeline mới».
+    selected = [timelineId];
     await tick();
-    const view = root?.ownerDocument.defaultView;
-    view?.requestAnimationFrame(() => target()?.focus());
+    onopentimeline(timelineId);
   }
 
   async function create(name: string, storyId: string | null, op: OpId) {
-    const first = timelines.length === 0;
     const id = await oncreate(name, storyId, op);
-    if (id) {
-      await open(id);
-      return;
-    }
-    dialogOpen = false;
-    // Timeline đầu tiên làm trạng thái rỗng biến mất cùng nút đã mở hộp: focus sang nút ở đầu trang.
-    if (first) void focusAfterClose(() => header?.querySelector("button"));
+    if (id) await open(id);
+    else dialogOpen = false;
   }
 </script>
 
-<section bind:this={root}>
+<section>
   <ViewStateNotice state={situation} />
-  <header bind:this={header}>
-    <h2>{t("scene_forms.timelines.title")}</h2>
-    {#if situation !== "off" && (timelines.length > 0 || situation === "loading")}
-      {@render add()}
-    {/if}
-  </header>
+  <h2>{t("scene_forms.timelines.title")}</h2>
   {#if situation === "off"}
     <p class="message" role="status">{t("loi.module.off")}</p>
-  {:else if situation === "loading"}
-    <LoadingState />
-  {:else if timelines.length === 0}
-    <EmptyState
-      title={t("scene_forms.timelines.empty")}
-      level={3}
-      actions={add}
-    />
   {:else}
-    <ul>
-      {#each timelines as timeline (timeline.timeline_id)}
-        <li>
-          <button
-            type="button"
-            class:fresh={timeline.fresh}
-            aria-current={current === timeline.timeline_id ? "true" : undefined}
-            data-timeline={timeline.timeline_id}
-            onclick={() => void open(timeline.timeline_id)}
-          >
-            <span class="badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M4 6h10M4 12h16M4 18h7M17 4v4M11 10v4M14 16v4" />
-              </svg>
-            </span>
-            <span class="name">
-              <b>{timeline.name}</b>
-              <small>
-                {t(
-                  timeline.story_id === null
-                    ? "scene_forms.timelines.events"
-                    : "scene_forms.timelines.scenes",
-                  { count: timeline.count },
-                )}
-              </small>
-            </span>
-            <span class="owner">{owner(timeline)}</span>
-          </button>
-        </li>
-      {/each}
-    </ul>
+    <ListReader
+      {view}
+      label={t("scene_forms.timelines.title")}
+      {groups}
+      row={rowOf}
+      rowHeight={ROW_HEIGHT}
+      bind:selected
+      onprimary={({ id }: Entry) => void open(id)}
+      loading={situation === "loading"}
+      {error}
+      {onretry}
+      load={readScenes}
+      title={({ name }: Entry) => name}
+    >
+      {#snippet tools()}
+        <b class="all">{t("scene_forms.timelines.all")}</b>
+        <Button
+          label={t("scene_forms.timelines.add")}
+          {disabled}
+          onclick={() => (dialogOpen = true)}
+        />
+      {/snippet}
+      {#snippet empty()}
+        <EmptyState title={t("scene_forms.timelines.empty")} level={3} />
+      {/snippet}
+      {#snippet readerHead(timeline: Entry)}
+        <span class="about">{about(timeline)}</span>
+        <Button
+          label={t("scene_forms.timelines.new.open")}
+          variant="primary"
+          onclick={() => void open(timeline.id)}
+        />
+      {/snippet}
+      {#snippet reader(timeline: Entry, scenes: readonly LastScene[])}
+        {#if timeline.count === 0}
+          <p class="message">{t("scene_forms.timelines.blank")}</p>
+        {:else if scenes.length > 0}
+          <h4>{t("scene_forms.timelines.last_scenes")}</h4>
+          <ol>
+            {#each scenes as scene (scene.scene_id)}
+              <li data-last-scene>
+                <span class="number">
+                  {scene.number ?? t("scene_forms.timelines.planned")}
+                </span>
+                <span class="scene">
+                  {scene.title}
+                </span>
+              </li>
+            {/each}
+          </ol>
+        {/if}
+      {/snippet}
+    </ListReader>
   {/if}
 </section>
-
-{#snippet add()}
-  <Button
-    label={t("scene_forms.timelines.add")}
-    {disabled}
-    onclick={() => (dialogOpen = true)}
-  />
-{/snippet}
 
 <NewTimelineDialog
   {independentEnabled}
@@ -158,13 +197,6 @@
     gap: var(--space-3);
   }
 
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
   h2 {
     margin: 0;
     font-size: var(--font-size-heading);
@@ -172,97 +204,51 @@
     line-height: var(--line-height-heading);
   }
 
+  .all {
+    font-weight: var(--font-weight-strong);
+  }
+
   .message {
     margin: 0;
     color: var(--color-text-muted);
   }
 
-  ul {
-    display: flex;
-    flex-direction: column;
-    gap: calc(var(--space-1) + var(--space-1) / 2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  /* `.tli`: 34 px, phần tên, nhãn chủ. */
-  button {
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns:
-      calc(var(--space-6) + var(--space-1) / 2) minmax(0, 1fr)
-      minmax(0, auto);
-    gap: var(--space-3);
-    align-items: center;
-    inline-size: 100%;
-    padding: var(--space-2) var(--space-3);
-    border: var(--border-width) solid var(--color-line);
-    border-radius: var(--radius-control);
-    background: var(--color-paper);
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    cursor: pointer;
-  }
-
-  button:hover,
-  .fresh,
-  button[aria-current] {
-    background: var(--color-selected);
-  }
-
-  .fresh,
-  button[aria-current] {
-    border-color: var(--color-accent);
-  }
-
-  button:focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-focus);
-    outline-offset: var(--border-width);
-  }
-
-  .badge {
-    display: grid;
-    place-items: center;
-    block-size: var(--space-6);
-    border-radius: var(--radius-control);
-    background: var(--color-selected);
-  }
-
-  svg {
-    inline-size: var(--space-4);
-    block-size: var(--space-4);
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
-  b,
-  small {
-    display: block;
+  .about {
+    flex: 1;
+    min-inline-size: 0;
     overflow-wrap: anywhere;
   }
 
-  b {
-    font-weight: var(--font-weight-strong);
-  }
-
-  small {
+  h4 {
+    margin: 0 0 var(--space-2);
     color: var(--color-text-muted);
     font-size: var(--font-size-label);
+    font-weight: var(--font-weight-strong);
     line-height: var(--line-height-label);
   }
 
-  /* `.tg`: viên đặc không viền; nền pha từ màu chữ như `--line2` nên vẫn tách khi dòng đang tô. */
-  .owner {
-    padding: calc(var(--space-1) / 4) var(--space-2);
-    border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--color-text) 9%, transparent);
-    font-size: var(--font-size-label);
-    line-height: var(--line-height-label);
+  ol {
+    margin: 0;
+    padding: 0;
+    border-block-start: var(--border-width) solid var(--color-line);
+    list-style: none;
+  }
+
+  /* `.ls-f`: nhãn 130 px, bên phải là tên cảnh. */
+  li {
+    display: grid;
+    grid-template-columns: calc(var(--space-6) * 4) minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+    border-block-end: var(--border-width) solid var(--color-line);
+  }
+
+  .number {
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scene {
     overflow-wrap: anywhere;
   }
 </style>

@@ -48,7 +48,6 @@ export interface TimelineItem {
   // Null là Timeline độc lập.
   readonly story_id: string | null;
   readonly count: number;
-  readonly fresh?: boolean;
 }
 
 // Nơi đang viết: Chương của Truyện, bản thảo độc lập, hoặc Truyện chưa có Chương.
