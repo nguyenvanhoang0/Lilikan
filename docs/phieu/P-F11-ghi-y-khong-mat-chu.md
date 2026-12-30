@@ -82,7 +82,7 @@
 
 ## Bàn giao
 
-- **Đã đọc** 10/10, `ma-ts` 1/1, báo cáo mô phỏng #1370. Đọc thêm phần đổi kho của `App.svelte`, `CaptureField`, `LiveQuickIdea`, `LiveIdeaPanel`, `place.ts`, `book.svelte.ts` (nơi dùng của lớp dời).
+- **Đã đọc** 10/10, `ma-ts` 1/1, báo cáo mô phỏng #1370.
 - **Đã xong**
   - `IdeaCapture` dời sang `lib/workspace/`, giữ chữ, nơi chứa và lượt chưa rõ theo từng kho; ô ở con trỏ và cột Ý tưởng theo cùng luật. `idea-writes.ts` giữ `answered`, `message`, `mayBeWritten`; `idea-text.ts` giữ `ideaText`.
   - `CaptureDialog` dùng chung cho trang Ý tưởng và vỏ app, chữ ở `capture-desk.svelte.ts`. Phím lấy từ `DEFAULT_BINDINGS`.
@@ -93,7 +93,8 @@
   - Mục lục đọc của P-F20, P-F25, P-F38, P-F41, P-F45, P-E46, P-E61 đã sửa số dòng theo mã mới. P-F12 để TL sửa.
   - Gõ dở ở kho A rồi đóng cửa sổ ở kho B: giữ cách hỏi trước khi bỏ.
   - `wiki-browse/pending-op.ts`: P-E30 làm.
-- **Kiểm** `idea-dialog.spec.js` 18 ca (15 đỏ trên mã cũ; ca 7, ca 8 «có hộp khác» và hộp chỉ có nút là hồi quy), `idea-capture.test.js` 5 ca, thêm bước vào hộp Tách ở `wiki-edit.spec.js` (đỏ trên mã cũ), đổi ca 6 của P-E60 như Nghiệm thu cho phép. Sau khi lấy main, cả bộ Playwright 2.475 ca, bộ thử Node 627 ca và `cargo test` đều xanh; ca phải chạy riêng ghi ở thân PR.
+- **Kiểm** `idea-dialog.spec.js` 18 ca (15 đỏ trên mã cũ; ca 7, ca 8 «có hộp khác» và hộp chỉ có nút là hồi quy), `idea-capture.test.js` 5 ca, thêm bước vào hộp Tách ở `wiki-edit.spec.js` (đỏ trên mã cũ), đổi ca 6 của P-E60 như Nghiệm thu cho phép. Cả bộ: xem thân PR.
+- **Sửa góp ý vòng 1** (chỉ bộ thử). Ca 6 chờ thứ chỉ màn mới có rồi mới bấm phím; chậm 4 giây thì ca cũ đỏ đúng lỗi CI, ca mới xanh. Ca 8 thêm bước ở trang Truyện khi Ý tưởng tắt. Lấy main, dời số dòng mục lục của P-F38, P-F45.
 - **Chỗ lệch bản sao** A26 không vẽ hộp này ngoài trang Ý tưởng; dùng lại hộp có sẵn, thêm dòng «Đoạn ghi dở lúc trước».
-- **Còn mở** Ô Người kiểm. #1364 cũng sửa `VaultIdeas.svelte`: bên gộp sau lấy main. Phần hình: [P-F11](../phat-trien/no-hinh/P-F11.md).
-- **Tiêu hao** 2 phiên; không có số đo hạn mức.
+- **Còn mở** Ô Người kiểm. Phần hình: [P-F11](../phat-trien/no-hinh/P-F11.md).
+- **Tiêu hao** 3 phiên; không có số đo hạn mức.

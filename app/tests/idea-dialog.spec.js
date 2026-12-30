@@ -250,19 +250,20 @@ test("case 6: the key opens the box on every screen, with the story preselected"
 }) => {
   const id = await story(page);
   await go(page, "#/library");
+  const heading = (name) =>
+    page.locator("main").getByRole("heading", { name, exact: true, level: 1 });
   const screens = [
-    ["#/library", "Thư viện"],
-    [`#/story/${id}`, "Truyện chưa đặt tên"],
-    [`#/p/timeline?story=${id}`, "Truyện chưa đặt tên"],
-    ["#/p/wiki", "Thư viện"],
-    ["#/settings", "Thư viện"],
-    ["#/search", "Thư viện"],
+    ["#/library", "Thư viện", heading("Thư viện")],
+    [`#/story/${id}`, "Truyện chưa đặt tên", heading("Truyện chưa đặt tên")],
+    [`#/p/timeline?story=${id}`, "Truyện chưa đặt tên", heading("Timeline")],
+    ["#/p/wiki", "Thư viện", button(page, "+ Tạo hồ sơ")],
+    ["#/settings", "Thư viện", heading("Cài đặt")],
+    ["#/search", "Thư viện", heading("Tìm kiếm")],
   ];
-  for (const [n, [hash, place]] of screens.entries()) {
+  for (const [n, [hash, place, landmark]] of screens.entries()) {
     await go(page, hash);
-    await expect
-      .poll(() => page.evaluate(() => location.hash))
-      .toContain(hash.split("?")[0]);
+    // Địa chỉ đổi trước khi màn đổi (tuyến `#/p/…` đầu tiên còn chờ nạp màn mẫu): chờ thứ chỉ màn mới có.
+    await expect(landmark).toBeVisible();
     const opener = page.locator("main button:visible:enabled").first();
     await opener.focus();
     const from = await opener.elementHandle();
@@ -314,6 +315,15 @@ test("case 8: ideas off or a read-only vault says why and opens nothing", async 
   await expect(button(page, "Truyện mới")).toBeVisible();
   await page.keyboard.press(KEY);
   await expect(toast(page)).toContainText("Ý tưởng đang tắt ở Thư viện");
+  await expect(box(page)).toBeHidden();
+  await button(page, "Truyện mới").click();
+  await expect(
+    page.getByRole("heading", { name: "Truyện chưa đặt tên", level: 1 }),
+  ).toBeVisible();
+  await page.keyboard.press(KEY);
+  await expect(toast(page)).toContainText(
+    "Ý tưởng đang tắt ở Truyện chưa đặt tên",
+  );
   await expect(box(page)).toBeHidden();
   await page.goto("/?vault=read-only#/p/wiki");
   await expect(page.locator("main")).toBeVisible();
