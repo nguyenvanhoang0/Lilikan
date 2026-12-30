@@ -147,6 +147,9 @@ import {
   vaultLastGet,
   cfgLocalGet,
   cfgLocalSet,
+  edCheckDismissalAdd,
+  edCheckDismissalList,
+  edCheckDismissalRemove,
   vaultOpen,
 } from "./gen/commands";
 import { SEARCH_TAURI_COMMANDS } from "./search";
@@ -169,6 +172,9 @@ export interface WritingCommands {
   readonly vaultLastGet: typeof vaultLastGet;
   readonly cfgLocalGet: typeof cfgLocalGet;
   readonly cfgLocalSet: typeof cfgLocalSet;
+  readonly edCheckDismissalAdd: typeof edCheckDismissalAdd;
+  readonly edCheckDismissalList: typeof edCheckDismissalList;
+  readonly edCheckDismissalRemove: typeof edCheckDismissalRemove;
   readonly vaultOpen: typeof vaultOpen;
   readonly vaultArchive: typeof vaultArchive;
   readonly vaultArchiveList: typeof vaultArchiveList;
@@ -312,6 +318,9 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   vaultLastGet,
   cfgLocalGet,
   cfgLocalSet,
+  edCheckDismissalAdd,
+  edCheckDismissalList,
+  edCheckDismissalRemove,
   vaultOpen,
   vaultArchive,
   vaultArchiveList,

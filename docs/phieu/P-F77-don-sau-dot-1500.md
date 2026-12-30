@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 00:25 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng lệnh, khung hồ sơ Wiki, Cần xử lý, Quyển, bộ thử.
-- **Bản sửa của** Không có. Không có. Các mục Nên sửa và câu ở Bàn giao của [#1401](https://github.com/nguyenvanhoang0/Lilikan/pull/1401), [#1433](https://github.com/nguyenvanhoang0/Lilikan/pull/1433), [#1434](https://github.com/nguyenvanhoang0/Lilikan/pull/1434), [#1458](https://github.com/nguyenvanhoang0/Lilikan/pull/1458), [#1475](https://github.com/nguyenvanhoang0/Lilikan/pull/1475), [#1476](https://github.com/nguyenvanhoang0/Lilikan/pull/1476), [#1473](https://github.com/nguyenvanhoang0/Lilikan/pull/1473). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [kiểm định mã 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0148.md).
+- **Bản sửa của** Không có. Không có. Các mục Nên sửa và câu ở Bàn giao của [#1401](https://github.com/nguyenvanhoang0/Lilikan/pull/1401), [#1433](https://github.com/nguyenvanhoang0/Lilikan/pull/1433), [#1434](https://github.com/nguyenvanhoang0/Lilikan/pull/1434), [#1458](https://github.com/nguyenvanhoang0/Lilikan/pull/1458), [#1475](https://github.com/nguyenvanhoang0/Lilikan/pull/1475), [#1476](https://github.com/nguyenvanhoang0/Lilikan/pull/1476), [#1473](https://github.com/nguyenvanhoang0/Lilikan/pull/1473). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [kiểm định mã 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0148.md). TL sửa 31/12 theo [kiểm định mã 3:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0348.md). Hàng 8f đến 8i từ duyệt [#1535](https://github.com/nguyenvanhoang0/Lilikan/pull/1535), [#1547](https://github.com/nguyenvanhoang0/Lilikan/pull/1547); làm sau khi đợt #1578 gộp.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -40,6 +40,11 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 | 8c | Trang soạn hồ sơ Wiki: lượt ghi xếp hàng không có hạn chờ; lõi im lặng thì các ô sau không lưu, không rời trang, không đóng được cửa sổ | bọc lượt gửi và lượt đọc lại bằng `withDeadline` như Ý tưởng, Tiến độ; ca giữ câu trả lời rồi tua đồng hồ như `pending-saves.spec.js` |
 | 8d | `bridge/sample-wiki-fields.ts` chép tay 14 mục, 6 trường và luật tóm tắt, không ca nào so lại; tóm tắt đếm khác lõi | một ca Node so với `danh_muc_ma.toml`; tóm tắt đếm chữ nhìn thấy như lõi, dùng chung một bộ ca JSON với bộ thử Rust |
 | 8e | `playwright.config.ts` chưa bật `forbidOnly`: sót một `test.only` thì CI chỉ chạy ca đó mà vẫn xanh | bật khi chạy ở CI |
+| 8f | «Đã hiểu» bấm bằng phím ngoài Thư viện: focus về `body` | chờ dải mất rồi mới chuyển focus vào vùng trang; ca ở một trang ngoài Thư viện |
+| 8g | Màn «Chưa mở được kho» nêu đường dẫn của kho khác khi thư mục vừa chọn chưa đăng ký | lấy đường dẫn của yêu cầu vừa hỏng, như «Thử lại» đang làm |
+| 8h | Trang đứng yên khi tải lại vẫn đọc điểm Viết tiếp; đọc lỗi thì cả trang bị thay bằng «Đọc lại» | `staysPut()` đúng thì không đọc |
+| 8i | Nhập lại gói có Chương mà lượt duyệt đã bị bỏ vì mốc không có trong gói: lần nào cũng báo khác | coi là giống khi mốc không có ở cả hai nơi và máy chưa có lượt duyệt của Chương đó |
+| 8k | Bản đại diện của mốc Đã đăng chọn theo ba luật khác nhau (`m09_pub`: `insert_publication`, `bind_publication`, `latest_bound`) | một hàm dùng chung: Doc chính, không có thì bản đầu; ca «Doc phần đứng trước Doc chính, sửa liên kết: mốc giữ nguyên» |
 
 **Chỉ thêm ca thử, mã đang đúng:**
 
@@ -53,7 +58,7 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 
 ## Phạm vi sửa
 
-`app/src/lib/features/` (`command-palette/`, `wiki-browse/`, `versions/compare.sample.ts`, `wiki-edit/`), `app/src/lib/bridge/sample-wiki-fields.ts`, `app/playwright.config.ts`, `app/tests/`; `crates/lilikan-core/src/modules/` (`m07_facts/`, `m04_tl/exchange/`, `m02_wiki/commands/adoption.rs`, `m01_idea/search.rs`), `foundation/n2_library/review.rs`, `foundation/n4_versions/tests/`; `src-tauri/src/tests/wiki/`; dòng `wiki_idea_adoption_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` và kiểu TS sinh lại.
+`app/src/lib/features/` (`command-palette/`, `wiki-browse/`, `versions/compare.sample.ts`, `wiki-edit/`), `app/src/lib/bridge/sample-wiki-fields.ts`, `app/playwright.config.ts`, `app/src/app/App.svelte`, `app/tests/`; `crates/lilikan-core/src/modules/` (`m07_facts/`, `m04_tl/exchange/`, `m02_wiki/commands/adoption.rs`, `m01_idea/search.rs`, `m09_pub/`, `m02_wiki/package/`), `foundation/n2_library/review.rs`, `foundation/n4_versions/tests/`; `src-tauri/src/tests/wiki/`; dòng `wiki_idea_adoption_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` và kiểu TS sinh lại.
 
 ## Hợp đồng
 

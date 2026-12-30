@@ -10,9 +10,12 @@ use std::{
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
 
-use crate::common::{
-    breakpoint::breakpoint,
-    error::{AppError, FieldError},
+use crate::{
+    common::{
+        breakpoint::breakpoint,
+        error::{AppError, FieldError},
+    },
+    foundation::n1_vault::file_errors::destination_error,
 };
 
 // P-A19, bất biến 3: đếm đơn vị UTF-16 trên lối đích Windows.
@@ -35,9 +38,15 @@ pub(super) fn output_directory(directory: &Path) -> Result<PathBuf, AppError> {
     Ok(directory)
 }
 
-pub(super) fn file_name(directory: &Path, index: usize, title: &str) -> Result<String, AppError> {
-    let prefix = format!("{index:03}-");
-    let extension = ".md";
+/// Tên tệp Windows an toàn: `prefix`, phần đọc được của `title`, `suffix` rồi `.md`.
+/// `prefix` và `suffix` luôn còn đủ, chỉ phần tên bị rút cho vừa đường dẫn.
+pub(super) fn file_name(
+    directory: &Path,
+    prefix: &str,
+    title: &str,
+    suffix: &str,
+) -> Result<String, AppError> {
+    let ending = format!("{suffix}.md");
     let stem = title
         .chars()
         .filter(|&character| {
@@ -51,10 +60,10 @@ pub(super) fn file_name(directory: &Path, index: usize, title: &str) -> Result<S
     let stem = clean_stem(&stem);
 
     let available = MAX_PATH_UNITS
-        .checked_sub(path_units(&directory.join(format!("{prefix}{extension}"))))
+        .checked_sub(path_units(&directory.join(format!("{prefix}{ending}"))))
         .filter(|&available| available > 0)
         .ok_or_else(path_too_long)?;
-    let fixed_bytes = prefix.len() + extension.len();
+    let fixed_bytes = prefix.len() + ending.len();
     let mut fitted = fit_stem(stem, available, fixed_bytes);
     if fitted.is_empty() {
         // Dãy dấu chấm đầu tên có thể chiếm hết chỗ trước phần tên đọc được.
@@ -79,7 +88,7 @@ pub(super) fn file_name(directory: &Path, index: usize, title: &str) -> Result<S
             stem.insert(insertion, '_');
         }
     }
-    Ok(format!("{prefix}{stem}{extension}"))
+    Ok(format!("{prefix}{stem}{ending}"))
 }
 
 fn fit_stem(stem: &str, available: usize, fixed_bytes: usize) -> &str {
@@ -254,6 +263,9 @@ pub(super) fn occupied(names: impl IntoIterator<Item = String>) -> AppError {
 }
 
 fn export_io(error: io::Error) -> AppError {
+    if let Some(error) = destination_error(&error) {
+        return error;
+    }
     match error.kind() {
         io::ErrorKind::StorageFull => AppError::new("io.disk_full").with_detail(error.to_string()),
         io::ErrorKind::ReadOnlyFilesystem => {
@@ -289,9 +301,9 @@ mod tests {
         let output = root.join("a".repeat(220 - root_units - 1));
         fs::create_dir(&output).unwrap();
         for (title, name) in [
-            ("............Chương", "001-Chương.md"),
-            ("............Mở đầu", "001-Mở đầu.md"),
-            (". . . . . . . . . . . .", "001-Chương.md"),
+            ("............Chương", "002-Chương.md"),
+            ("............Mở đầu", "002-Mở đầu.md"),
+            (". . . . . . . . . . . .", "002-Chương.md"),
         ] {
             fixture
                 .vault
@@ -318,10 +330,15 @@ mod tests {
 
         // Kiểm biên cắt khi chỉ còn đúng một đơn vị hoặc cạn hẳn ngân sách.
         let short_budget = PathBuf::from("a".repeat(231));
-        assert_eq!(file_name(&short_budget, 1, "🙂").unwrap(), "001-C.md");
+        assert_eq!(
+            file_name(&short_budget, "001-", "🙂", "").unwrap(),
+            "001-C.md"
+        );
         let no_budget = PathBuf::from("a".repeat(232));
         assert_eq!(
-            file_name(&no_budget, 1, "Chương").unwrap_err().code,
+            file_name(&no_budget, "001-", "Chương", "")
+                .unwrap_err()
+                .code,
             "input.too_large"
         );
     }
@@ -345,7 +362,7 @@ mod tests {
         request.scope = ExportScope::Chapter(fixture.third.chapter_id);
         assert_eq!(fixture.run(request).item_count, 1);
         let name = fixture.names().pop().unwrap();
-        assert!(name.starts_with("001-ế🙂"));
+        assert!(name.starts_with("003-ế🙂"));
         assert!(name.ends_with(".md"));
         assert!(
             fixture

@@ -221,7 +221,7 @@ pub(super) fn legacy_if_verified<R: Read>(
 }
 
 /// Lỗi `AppError` mà nguồn đọc gói gói trong `io::Error`, ví dụ lỗi vượt trần.
-pub(super) fn carried_error(error: &io::Error) -> Option<AppError> {
+pub(in crate::foundation::n1_vault) fn carried_error(error: &io::Error) -> Option<AppError> {
     error
         .get_ref()
         .and_then(|inner| inner.downcast_ref::<AppError>())
