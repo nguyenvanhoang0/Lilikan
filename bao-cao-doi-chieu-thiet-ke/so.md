@@ -273,10 +273,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-263 | 🟡 | Nhập gói, Xuất Markdown | Mở màn là nút Xuất mờ mà không nêu thiếu thư mục đích; «Chưa chọn» trông như giá trị | TL nhận: P-G29 |
 | HD-264 | 🟡 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): nhập xong khung vẫn ghi «5 mục cần bạn chọn», chỉ thẻ góc dưới nói «Xong» | TL nhận: P-E28 |
 | HD-265 | 🟡 | Nhập gói, Xuất Markdown | Khung trong trang có bóng, trái A1.2 #120; chưa có phiếu | TL nhận: P-E28 |
-| HD-266 | 🟠 | Bộ công cụ | Chưa đọc được cấu hình (đang tải, kho bận) mà đầu trang vẫn ghi «Theo mặc định lúc tạo Truyện», dù đã chọn cách viết khác | mở |
-| HD-267 | 🟠 | Bộ công cụ | Quay lại không về liên kết đã mở (phải Tab 7 lần), Esc không làm gì; P-F62 chỉ nhận lối từ Soạn thảo, Cài đặt | mở |
-| HD-268 | 🟡 | Bộ công cụ | Tiêu đề cửa sổ chỉ là «Lilikan»; mọi màn mô-đun đều vậy, P-F33 chỉ sửa hai màn nhập, xuất | mở |
-| HD-269 | 🟡 | Bộ công cụ | Quyển tắt Wiki: đầu trang ghi «1 mục đổi riêng» mà hai hàng mang nhãn «Khác Truyện» | mở |
-| HD-270 | 🟡 | Bộ công cụ | Ô «Gói» khi khóa vẫn giữ viền như bấm được (`Picker` dùng chung) | mở |
-| HD-271 | 🟡 | Bộ công cụ | Đọc Truyện lỗi hoặc đang đọc thì mất khung và nút về; «Thử lại» xong focus về `body`; P-E79 chưa kể `toolset/` | mở |
-| HD-272 | 🟡 | Bộ công cụ | Truyện một Quyển: nút đoạn không có chữ «Phạm vi»; từ hai Quyển mới có | mở |
+| HD-266 | 🟠 | Bộ công cụ | Chưa đọc được cấu hình (đang tải, kho bận) mà đầu trang vẫn ghi «Theo mặc định lúc tạo Truyện», dù đã chọn cách viết khác | TL nhận: P-F62 |
+| HD-267 | 🟠 | Bộ công cụ | Quay lại không về liên kết đã mở (phải Tab 7 lần), Esc không làm gì; P-F62 chỉ nhận lối từ Soạn thảo, Cài đặt | TL nhận: P-F62 |
+| HD-268 | 🟡 | Bộ công cụ | Tiêu đề cửa sổ chỉ là «Lilikan»; mọi màn mô-đun đều vậy, P-F33 chỉ sửa hai màn nhập, xuất | TL nhận: P-F33 |
+| HD-269 | 🟡 | Bộ công cụ | Quyển tắt Wiki: đầu trang ghi «1 mục đổi riêng» mà hai hàng mang nhãn «Khác Truyện» | TL nhận: P-F62 |
+| HD-270 | 🟡 | Bộ công cụ | Ô «Gói» khi khóa vẫn giữ viền như bấm được (`Picker` dùng chung) | TL nhận: P-F42 |
+| HD-271 | 🟡 | Bộ công cụ | Đọc Truyện lỗi hoặc đang đọc thì mất khung và nút về; «Thử lại» xong focus về `body`; P-E79 chưa kể `toolset/` | TL nhận: P-E79 |
+| HD-272 | 🟡 | Bộ công cụ | Truyện một Quyển: nút đoạn không có chữ «Phạm vi»; từ hai Quyển mới có | TL nhận: P-F62 |
+| HD-273 | 🟠 | Bảng lệnh và Mở nhanh | Dòng chọn sẵn là lệnh khớp giữa từ: gõ «ghi» rồi Enter thì bật chữ nghiêng, «>mở» chọn «Một khung»; nên sửa cả thiết kế | mở |
+| HD-274 | 🟠 | Bảng lệnh và Mở nhanh | «phiên bản», «so sánh», «cảnh dự kiến», «gắn cảnh» không ra gì dù hai cột đã chạy thật; chưa phiếu nào nhận | mở |
+| HD-275 | 🟠 | Bảng lệnh và Mở nhanh | Dòng «Đổi tên» ghi F2, nhưng F2 bấm từ vùng viết không làm gì | mở |
+| HD-276 | 🟡 | Bảng lệnh và Mở nhanh | Menu nguồn sai: «Tìm và thay · Thêm» mà Soạn thảo không có menu «Thêm»; nên thêm vào P-F05 | mở |
+| HD-277 | 🟡 | Bảng lệnh và Mở nhanh | Chuột đứng yên và dòng đang chọn cùng một nền: hai dòng sáng như nhau; nên sửa thiết kế | mở |
+| HD-278 | 🟡 | Bảng lệnh và Mở nhanh | «Mở Hồ sơ mới» gõ «tạo hồ sơ» không ra; «Xuất Markdown…» và «Mở Xuất Markdown» gần trùng tên | mở |
