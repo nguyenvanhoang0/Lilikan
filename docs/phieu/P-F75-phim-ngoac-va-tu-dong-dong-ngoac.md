@@ -126,6 +126,7 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 - **P-E57 nối:** truyền `autoPair`, `quoteStyle` vào `DocEditor`. `DocPane.svelte` chưa đổi, vì chưa có giá trị thật để truyền.
 - **Kỳ vọng đổi ở `scene-forms.spec.js`** do ca 20: bản thảo rời và Timeline tắt nay có thanh định dạng, chỉ đọc có nút Chép, Tab vào nút Đậm trước. Bộ thử trình soạn và thanh nổi giữ nguyên.
 - Mục lục đọc hàng 1 đổi thành 1–183, vì `format.ts` ngắn đi.
+- **Sửa vòng 1:** chỉ bộ thử, mã sản phẩm giữ nguyên. Ca 9 chờ qua 200 ms sau khi có focus rồi mới nhấn Home; `mount` chờ vùng viết có focus; thêm ca 12 đọc chữ sau `compositionend`, đỏ khi bỏ chốt `fromIme`.
 
 **Chỗ lệch bản sao:** A0 có kiểu « … » và dòng «Tự đổi ngoặc thẳng»; phiếu chỉ có Cong, Thẳng và «Tự đóng ngoặc».
 
@@ -136,4 +137,4 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 
 **Còn mở:** Người kiểm gõ thật trên Windows; nợ hình ở `no-hinh/P-F75.md`.
 
-**Tiêu hao:** 1 phiên; không đo được % hạn mức.
+**Tiêu hao:** 2 phiên; không đo được % hạn mức.

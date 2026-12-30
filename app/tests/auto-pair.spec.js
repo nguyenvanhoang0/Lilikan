@@ -40,6 +40,8 @@ async function mount(page, content, options = {}) {
     },
     [content, options],
   );
+  // `focus()` có hiệu lực ở khung hình sau; gõ trước lúc đó thì mất phím đầu.
+  await expect(page.getByRole("textbox", { name: "editor" })).toBeFocused();
 }
 
 // «▏» là con trỏ, «⟦…⟧» là phần đang bôi, «⏎» là sang đoạn, «✦» là dấu phân cảnh.
@@ -419,6 +421,9 @@ test("9: a pair the caret has left is not stepped over", async ({ page }) => {
   await open(page, doc("Trời "));
   await select(page, 5);
   await page.keyboard.type("(gió");
+  // Trong 200 ms sau khi có focus, ProseMirror coi con trỏ về đầu tài liệu là trình duyệt đặt lại vùng chọn và trả con
+  // trỏ về chỗ cũ. Chờ qua khoảng đó rồi mới nhấn Home.
+  await page.waitForTimeout(250);
   await page.keyboard.press("Home");
   // Chờ trình soạn nhận chỗ mới: trình duyệt báo dời con trỏ trễ một nhịp.
   await expectState(page, "▏Trời (gió)");
@@ -491,6 +496,39 @@ test("12: a sign the IME itself commits stays one sign", async ({ page }) => {
   // Lượt ghép đã xong: phím thật kế tiếp lại ra cặp.
   await page.keyboard.type("(");
   await expectState(page, "[(▏)");
+});
+
+test("12: a sign the IME commits stays one sign when it is read after the composition ended", async ({
+  page,
+}) => {
+  await open(page, doc("t"));
+  await select(page, 1);
+  // Cả lượt ghép chạy trong một nhịp: trình soạn chỉ đọc được chữ sau `compositionend`, khi `composing` đã tắt.
+  const composing = await page.evaluate(() => {
+    const { view } = window.docEditor.editor;
+    const text = view.dom.querySelector("p").firstChild;
+    const data = "[";
+    const fire = (type) =>
+      view.dom.dispatchEvent(
+        new CompositionEvent(type, { data, bubbles: true }),
+      );
+    fire("compositionstart");
+    view.dom.dispatchEvent(
+      new InputEvent("beforeinput", {
+        inputType: "insertCompositionText",
+        data,
+        bubbles: true,
+      }),
+    );
+    text.appendData(data);
+    window.getSelection().collapse(text, text.length);
+    fire("compositionend");
+    return view.composing;
+  });
+  expect(composing).toBe(false);
+  await expectState(page, "t[▏");
+  await page.keyboard.type("(");
+  await expectState(page, "t[(▏)");
 });
 
 test("12: composing over a selection replaces it", async ({ page }) => {
