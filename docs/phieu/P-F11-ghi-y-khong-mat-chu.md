@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Ý tưởng, mọi hộp có ô nhập, vỏ app.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md), MD-23, MD-24, MD-28; TL đã đọc mã, đúng. **Làm sớm:** lỡ bấm Esc là mất cả đoạn đang ghi. Thêm ca 4b theo câu 2 của [#1249](https://github.com/nguyenvanhoang0/Lilikan/pull/1249) (TL 30/12). TL sửa 30/12 theo mô phỏng [#1362](https://github.com/nguyenvanhoang0/Lilikan/pull/1362). Phần 2 tách sang P-F55. TL chốt 30/12 theo mô phỏng vòng 2 [#1370](https://github.com/nguyenvanhoang0/Lilikan/pull/1370).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1370 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1370 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
 
 ## Mục lục đọc
@@ -68,7 +68,7 @@
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -93,7 +93,7 @@
   - Mục lục đọc của P-F20, P-F25, P-F38, P-F41, P-F45, P-E46, P-E61 đã sửa số dòng theo mã mới. P-F12 để TL sửa.
   - Gõ dở ở kho A rồi đóng cửa sổ ở kho B: giữ cách hỏi trước khi bỏ.
   - `wiki-browse/pending-op.ts`: P-E30 làm.
-- **Kiểm** Phiên 2 đã lấy main mới, đang chạy lại bộ kiểm đầy đủ; chưa có kết quả cuối.
+- **Kiểm** `idea-dialog.spec.js` 18 ca (15 đỏ trên mã cũ; ca 7, ca 8 «có hộp khác» và hộp chỉ có nút là hồi quy), `idea-capture.test.js` 5 ca, thêm bước vào hộp Tách ở `wiki-edit.spec.js` (đỏ trên mã cũ), đổi ca 6 của P-E60 như Nghiệm thu cho phép. Sau khi lấy main, cả bộ Playwright 2.475 ca, bộ thử Node 627 ca và `cargo test` đều xanh; ca phải chạy riêng ghi ở thân PR.
 - **Chỗ lệch bản sao** A26 không vẽ hộp này ngoài trang Ý tưởng; dùng lại hộp có sẵn, thêm dòng «Đoạn ghi dở lúc trước».
 - **Còn mở** Ô Người kiểm. #1364 cũng sửa `VaultIdeas.svelte`: bên gộp sau lấy main. Phần hình: [P-F11](../phat-trien/no-hinh/P-F11.md).
 - **Tiêu hao** 2 phiên; không có số đo hạn mức.
