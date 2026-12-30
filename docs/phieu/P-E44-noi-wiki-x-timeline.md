@@ -39,6 +39,7 @@ Như Mục tiêu của [P-E24](P-E24-man-wiki-x-timeline.md) trên kho thật; t
 - Lưới đọc `moc_grid_get`, tải thêm khi cuộn; kết quả cũ không đè kết quả mới.
 - Ghi, sửa, gỡ xong thì đọc lại đúng hồ sơ đó.
 - Dời Chương ở màn khác: cột theo thứ tự mới, việc bị ảnh hưởng vào Cần xử lý theo lõi.
+- Việc về dữ kiện trong Cần xử lý: câu và nút mở do [P-F67](P-F67-can-xu-ly-mo-dung-cho.md) làm; phiếu này thêm chữ «Bỏ qua, đây là chủ ý» cho loại mâu thuẫn (MD-164).
 
 ## Miền hỗ trợ
 
