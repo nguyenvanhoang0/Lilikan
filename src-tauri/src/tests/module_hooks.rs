@@ -76,6 +76,7 @@ impl VolumeLifecycleHook for Probe {
             VolumeLifecycleAction::Delete => "delete",
             VolumeLifecycleAction::Archive => "archive",
             VolumeLifecycleAction::UndoDelete { .. } => "undo_delete",
+            VolumeLifecycleAction::Restore { .. } => "restore",
         };
         Self::record(tx, format!("volume {action} {}", operation.volume_id.0))?;
         Ok(vec![])
@@ -472,7 +473,10 @@ fn every_archive_and_restore_is_reported_once() {
     let restored = c.restore(c.volume);
     assert_eq!(
         c.twice("vault_restore", restored.clone()),
-        [narrative("restored", inside)]
+        [
+            format!("volume restore {}", c.volume),
+            narrative("restored", inside),
+        ]
     );
     let mut undo = c.archive(c.volume);
     undo["undo_of_op_id"] = restored["op_id"].clone();
