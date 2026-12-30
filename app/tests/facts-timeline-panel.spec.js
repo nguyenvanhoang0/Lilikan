@@ -301,6 +301,71 @@ test("case 6: the jump field takes a number or a name and keeps the profile", as
   await expect(head(page, 1)).toHaveAttribute("aria-selected", "true");
 });
 
+// Kéo lưới sang trái ba lượt để ô đang chọn ra khỏi khung nhìn.
+async function dragAway(page) {
+  const frame = await grid(page).boundingBox();
+  for (let step = 0; step < 3; step += 1)
+    await drag(page, { x: frame.x + 1000, y: frame.y + 300 }, -700, 0);
+}
+
+test("case 6: typing the chosen chapter again after dragging away brings it back", async ({
+  page,
+}) => {
+  await open(page, MANY);
+  await cell(page, FIRST_ROW, 0).click();
+  await jumpTo(page, "150");
+  await expectClear(page, cell(page, FIRST_ROW, 149));
+  const [reached] = await scrolled(page);
+  await dragAway(page);
+  expect((await scrolled(page))[0]).toBe(reached + 2100);
+  await jumpTo(page, "150");
+  await expect(cell(page, FIRST_ROW, 149)).toBeFocused();
+  await expectClear(page, cell(page, FIRST_ROW, 149));
+  await expectClear(page, head(page, 149));
+});
+
+test("case 5b: the same column of another volume comes into view after dragging away", async ({
+  page,
+}) => {
+  await open(page, MANY);
+  await pickScope(page, "Quyển 2");
+  await cell(page, FIRST_ROW, 30).click();
+  await dragAway(page);
+  expect((await scrolled(page))[0]).toBe(2100);
+  await jumpTo(page, "61");
+  await expect(scope(page)).toContainText("Quyển 3");
+  await expect(cell(page, FIRST_ROW, 60)).toBeFocused();
+  await expectClear(page, cell(page, FIRST_ROW, 60));
+  await expectClear(page, head(page, 60));
+});
+
+for (const [name, chapter] of [
+  // Quyển 1 giữ nguyên Chương và cột đang chọn, Quyển 2 chỉ giữ cột.
+  ["Quyển 1", 0],
+  ["Quyển 2", 30],
+])
+  test(`case 5: choosing ${name} after dragging away shows the chosen cell`, async ({
+    page,
+  }) => {
+    await open(page, MANY);
+    await cell(page, FIRST_ROW, 0).click();
+    await dragAway(page);
+    await pickScope(page, name);
+    await expect(head(page, chapter)).toHaveAttribute("aria-selected", "true");
+    await expectClear(page, cell(page, FIRST_ROW, chapter));
+  });
+
+test("case 4: a key that stays on the chosen column still brings it back", async ({
+  page,
+}) => {
+  await open(page, MANY);
+  await cell(page, FIRST_ROW, 0).click();
+  await dragAway(page);
+  await page.keyboard.press("Home");
+  await expect(cell(page, FIRST_ROW, 0)).toBeFocused();
+  await expectClear(page, cell(page, FIRST_ROW, 0));
+});
+
 test("case 7: a plain Enter in the value field records", async ({ page }) => {
   await open(page);
   await cell(page, `${SAU}/nghe`, 1).click();

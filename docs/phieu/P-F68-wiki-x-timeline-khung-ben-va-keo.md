@@ -89,10 +89,11 @@ Truyện 300 Chương: chọn Quyển 2, kéo lưới bằng chuột tới Chư�
 - **Đã đọc:** 11/11. Đọc thêm `sample.ts`, `labels.ts`; `AnswerBoard.svelte` (cách kéo); `modal.ts`, `Toast.svelte` (focus); HD-206 đến HD-214; #1444, #1452.
 - **Đã xong:** 13 hàng của Bảng ca, xem ở `#/p/facts-timeline`. Ảnh ở `app/tests/screenshots/P-F68/`.
 - **Kiểm:** `facts-timeline-panel.spec.js` mới, tên ca theo số hàng. Trên mã cũ mọi hàng đều đỏ; hàng 13 chỉ đỏ ở phần kéo, phần số ô được vẽ là hồi quy. Ca focus sau Hoàn tác đỏ trên mã cũ vì chưa có nút «Gỡ», nên đã thử thêm: bỏ `keepFocus()` thì ca đỏ đúng ở focus. Hai ca xanh trên mã cũ là hồi quy: Enter trong ô lọc của `Picker`, và kéo thanh cuộn của lưới. Cuộn 120 bước ở 100 hồ sơ, 300 Chương: trung vị 16,5–16,8 ms mỗi khung hình, mã cũ 16,6–16,7 ms. Chạy bằng Chromium 1243, không phải bản 1255 của gói.
+- **Sửa theo duyệt vòng 1:** bất biến «lệnh nào đưa tới một ô thì ô đó nằm trong khung nhìn, dù lưới vừa bị kéo đi xa». `FactsGrid.svelte` nay cuộn tới ô ở mọi lượt nhảy và mọi phím (`arrive()`), không chỉ khi số hàng hay số cột đổi; đổi phạm vi cũng cuộn khi cột giữ nguyên. Năm ca mới, đỏ ở `expectClear` trên mã trước khi sửa: gõ lại Chương đang chọn, Quyển 2 sang Quyển 3 cùng cột, chọn Quyển 1 và Quyển 2 từ Cả Truyện, phím Home tại cột đầu.
 - **Đổi kỳ vọng ở `facts-timeline.spec.js`:** lệnh của bản ghi duy nhất là nút thay cho menu ⋯; hai câu «công cụ tắt» nay đứng cùng tiêu đề và nút.
 - **Cho P-E44:** `FactBoard` có `story_id` thay `story`, `ColumnGroup` có `volume_id`; truyền `onopentools`, và gọi `keepFocus()` của `FactsTimeline` sau khi hoàn tác.
 - **Còn mở:** phần hình ở [nợ hình](../phat-trien/no-hinh/P-F68.md). Chưa thử Telex, VNI thật trên Windows.
-- **Tiêu hao:** 1 phiên; không đo được số chính xác.
+- **Tiêu hao:** 2 phiên; không đo được số chính xác.
 
 **Chỗ lệch bản sao**
 

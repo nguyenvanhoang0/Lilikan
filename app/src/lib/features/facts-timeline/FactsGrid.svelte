@@ -115,6 +115,8 @@
   }
 
   $effect(() => {
+    // Đổi phạm vi có thể giữ nguyên số cột của ô đang chọn mà sang Chương khác, hoặc giữ cả hai mà chỉ đổi số Chương.
+    void [chapter, count];
     reveal(line, place);
   });
 
@@ -142,7 +144,13 @@
   // Về đúng ô, kể cả khi trước đó focus ở tên hàng hay đầu cột.
   export async function focusCell(): Promise<void> {
     zone = "cell";
+    await arrive();
+  }
+
+  // Tới lại đúng ô đang chọn thì không có gì đổi để `$effect` chạy, mà lưới có thể đã bị kéo đi xa.
+  async function arrive(): Promise<void> {
     await tick();
+    reveal(line, place);
     focusActive();
   }
 
@@ -153,8 +161,7 @@
   ): Promise<void> {
     zone = next;
     onselect(toLine, shown[toPlace] ?? chapter);
-    await tick();
-    focusActive();
+    await arrive();
   }
 
   function startDrag(event: PointerEvent): void {
