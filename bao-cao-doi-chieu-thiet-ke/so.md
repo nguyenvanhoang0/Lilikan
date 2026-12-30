@@ -263,13 +263,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-253 | 🟡 | Lưu trữ | Gõ «Quyển 4», loại, tên Truyện đều không ra; P-F65 bỏ ô lọc mà chưa nói ô tìm khớp loại, Truyện | TL nhận: P-F65 |
 | HD-254 | 🟡 | Lưu trữ | Công cụ tắt: «vẫn còn trong kho» đứng ngay trên «Chưa có mục nào trong Lưu trữ.»; không chỉ chỗ bật lại | TL nhận: P-F65 |
 | HD-255 | 🟡 | Lưu trữ | «Thử lại» đọc lỗi, hai nút «Bỏ lọc», khôi phục gặp kho chỉ đọc: focus về `body` | TL nhận: P-F65 |
-| HD-256 | 🟠 | Nhập gói, Xuất Markdown | Truyện, Quyển không có Chương vẫn xuất được, báo «Đã xuất 0 tệp» và «Xong»; thử trên lõi cũng vậy | mở |
-| HD-257 | 🟠 | Nhập gói, Xuất Markdown | Thư mục đích mất (rút USB): báo tệp hỏng «hoặc không phải của Lilikan», nút «Chọn tệp khác…»; lõi xuất không gắn lý do như B4 | mở |
-| HD-258 | 🟠 | Nhập gói, Xuất Markdown | Rời màn khi đang xuất: thẻ mất, xong hay hỏng không nơi nào báo; P-F42 chỉ làm ô góc dưới cho sao lưu | mở |
-| HD-259 | 🟠 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): ngày của gói và mốc sửa không có năm, gói năm ngoái trông như mới; nên sửa thiết kế B4 và P-E28 trước | mở |
-| HD-260 | 🟡 | Nhập gói, Xuất Markdown | «Mở thư mục» sau khi xuất: chưa phiếu nào nhận; lệnh mở Explorer cho thư mục kho đã có | mở |
-| HD-261 | 🟡 | Nhập gói, Xuất Markdown | Hủy, Đóng thì về đầu trang Dữ liệu, không về nút đã mở; tiêu đề cửa sổ chỉ là «Lilikan»; Esc không làm gì | mở |
-| HD-262 | 🟡 | Nhập gói, Xuất Markdown | Đang tải và đọc lỗi thì mất khung và tiêu đề, hộp lỗi dính 0 px, «Thử lại» xong focus về `body`; P-E79 chưa kể `transfer/` | mở |
-| HD-263 | 🟡 | Nhập gói, Xuất Markdown | Mở màn là nút Xuất mờ mà không nêu thiếu thư mục đích; «Chưa chọn» trông như giá trị | mở |
-| HD-264 | 🟡 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): nhập xong khung vẫn ghi «5 mục cần bạn chọn», chỉ thẻ góc dưới nói «Xong» | mở |
-| HD-265 | 🟡 | Nhập gói, Xuất Markdown | Khung trong trang có bóng, trái A1.2 #120; chưa có phiếu | mở |
+| HD-256 | 🟠 | Nhập gói, Xuất Markdown | Truyện, Quyển không có Chương vẫn xuất được, báo «Đã xuất 0 tệp» và «Xong»; thử trên lõi cũng vậy | TL nhận: P-G29 |
+| HD-257 | 🟠 | Nhập gói, Xuất Markdown | Thư mục đích mất (rút USB): báo tệp hỏng «hoặc không phải của Lilikan», nút «Chọn tệp khác…»; lõi xuất không gắn lý do như B4 | TL nhận: P-G29 |
+| HD-258 | 🟠 | Nhập gói, Xuất Markdown | Rời màn khi đang xuất: thẻ mất, xong hay hỏng không nơi nào báo; P-F42 chỉ làm ô góc dưới cho sao lưu | TL nhận: P-F42 |
+| HD-259 | 🟠 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): ngày của gói và mốc sửa không có năm, gói năm ngoái trông như mới; nên sửa thiết kế B4 và P-E28 trước | TL nhận: P-E28 |
+| HD-260 | 🟡 | Nhập gói, Xuất Markdown | «Mở thư mục» sau khi xuất: chưa phiếu nào nhận; lệnh mở Explorer cho thư mục kho đã có | TL nhận: P-A90 |
+| HD-261 | 🟡 | Nhập gói, Xuất Markdown | Hủy, Đóng thì về đầu trang Dữ liệu, không về nút đã mở; tiêu đề cửa sổ chỉ là «Lilikan»; Esc không làm gì | TL nhận: P-F33 |
+| HD-262 | 🟡 | Nhập gói, Xuất Markdown | Đang tải và đọc lỗi thì mất khung và tiêu đề, hộp lỗi dính 0 px, «Thử lại» xong focus về `body`; P-E79 chưa kể `transfer/` | TL nhận: P-E79 |
+| HD-263 | 🟡 | Nhập gói, Xuất Markdown | Mở màn là nút Xuất mờ mà không nêu thiếu thư mục đích; «Chưa chọn» trông như giá trị | TL nhận: P-G29 |
+| HD-264 | 🟡 | Nhập gói, Xuất Markdown | Nhập gói (mẫu): nhập xong khung vẫn ghi «5 mục cần bạn chọn», chỉ thẻ góc dưới nói «Xong» | TL nhận: P-E28 |
+| HD-265 | 🟡 | Nhập gói, Xuất Markdown | Khung trong trang có bóng, trái A1.2 #120; chưa có phiếu | TL nhận: P-E28 |
+| HD-266 | 🟠 | Bộ công cụ | Chưa đọc được cấu hình (đang tải, kho bận) mà đầu trang vẫn ghi «Theo mặc định lúc tạo Truyện», dù đã chọn cách viết khác | mở |
+| HD-267 | 🟠 | Bộ công cụ | Quay lại không về liên kết đã mở (phải Tab 7 lần), Esc không làm gì; P-F62 chỉ nhận lối từ Soạn thảo, Cài đặt | mở |
+| HD-268 | 🟡 | Bộ công cụ | Tiêu đề cửa sổ chỉ là «Lilikan»; mọi màn mô-đun đều vậy, P-F33 chỉ sửa hai màn nhập, xuất | mở |
+| HD-269 | 🟡 | Bộ công cụ | Quyển tắt Wiki: đầu trang ghi «1 mục đổi riêng» mà hai hàng mang nhãn «Khác Truyện» | mở |
+| HD-270 | 🟡 | Bộ công cụ | Ô «Gói» khi khóa vẫn giữ viền như bấm được (`Picker` dùng chung) | mở |
+| HD-271 | 🟡 | Bộ công cụ | Đọc Truyện lỗi hoặc đang đọc thì mất khung và nút về; «Thử lại» xong focus về `body`; P-E79 chưa kể `toolset/` | mở |
+| HD-272 | 🟡 | Bộ công cụ | Truyện một Quyển: nút đoạn không có chữ «Phạm vi»; từ hai Quyển mới có | mở |
