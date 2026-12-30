@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Mệnh đề.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73 (đỏ, TL đã đọc `vacant` ở `turns.rs` xác nhận), MD-79 phần 2. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 8. TL sửa 30/12 theo mô phỏng [#1451](https://github.com/nguyenvanhoang0/Lilikan/pull/1451). TL chốt 30/12 theo mô phỏng vòng 2 [#1467](https://github.com/nguyenvanhoang0/Lilikan/pull/1467).
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1467 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1467 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-K16](P-K16-ghi-chu-cua-menh-de.md) đã gộp #1385); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
 
 ## Mục lục đọc
