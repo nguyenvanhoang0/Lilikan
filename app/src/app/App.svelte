@@ -105,6 +105,7 @@
     markIncidentShown,
     type IncidentNotice,
   } from "../lib/workspace/incident";
+  import type { SceneOpening } from "./doc-pane";
   import Navbar from "./Navbar.svelte";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
@@ -136,6 +137,7 @@
     findFeatureView,
     loadSampleViews,
     realFeatureViews,
+    type OpenedScene,
   } from "../lib/shell/registry";
   import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
@@ -438,6 +440,8 @@
       return { href: routeHref(from), label: t("studio.page.back_story") };
     if (from?.page === "volume")
       return { href: routeHref(from), label: t("studio.page.back_volume") };
+    if (isTimeline(from))
+      return { href: routeHref(from), label: t("studio.page.back_timeline") };
     return null;
   });
 
@@ -485,6 +489,23 @@
 
   function openDoc(target: DocTarget) {
     navigate({ page: "studio", target });
+  }
+
+  // Cảnh vừa bấm ở Timeline, để Soạn thảo tô và cuộn tới (phiếu P-F26).
+  let sceneOpening = $state.raw<SceneOpening | null>(null);
+
+  // Ghi chỗ đang xem vào mục lịch sử của màn trước khi đi, nên Lùi và nút quay lại đều về đúng chỗ.
+  function openFromFeature(
+    id: string,
+    target: DocTarget,
+    scene: OpenedScene | null,
+    returnTo: URLSearchParams,
+  ) {
+    if (route.page !== "feature" || route.id !== id || isWindowClosing())
+      return;
+    setFeatureParams(id, returnTo);
+    sceneOpening = scene && { target, scene };
+    openDoc(target);
   }
 
   function openSearchResult(opening: SearchOpenTarget) {
@@ -870,6 +891,10 @@
     });
   }
 
+  function isTimeline(place: Route | undefined): place is Route {
+    return place?.page === "feature" && place.id === "timeline";
+  }
+
   function samePlace(a: Route, b: Route): boolean {
     return a.page === "feature" && b.page === "feature"
       ? a.id === b.id
@@ -888,6 +913,8 @@
       if (route.page === "studio") return trail;
       const back = trail.findIndex((place) => samePlace(place, next));
       if (back >= 0) return trail.slice(back + 1);
+      // Giữ cả nơi đã mở Timeline, để từ Chương về Timeline rồi vẫn ra được nơi đó.
+      if (isTimeline(route)) return [route, ...trail];
       return inLibrary ? [route] : [];
     }
     if (
@@ -966,6 +993,12 @@
       next.target.doc_id !== searchOpening.target.doc_id
     )
       searchOpening = null;
+    if (
+      next.page !== "studio" ||
+      sceneOpening === null ||
+      docHref(sceneOpening.target) !== routeHref(next)
+    )
+      sceneOpening = null;
     if (next.page === "studio") lastStudio = next;
     route = next;
     routeVersion += 1;
@@ -1842,6 +1875,7 @@
       target={route.target}
       resume={startupResume}
       {searchOpening}
+      {sceneOpening}
       status={studioStatus}
       features={scopeFeatures}
       oneditable={vaultUsable}
@@ -1877,6 +1911,11 @@
           {params}
           listHref={routeHref({ page: "feature_list" })}
           onback={() => navigate(trail[0] ?? { page: "library" })}
+          onopendoc={(
+            target: DocTarget,
+            scene: OpenedScene | null,
+            returnTo: URLSearchParams,
+          ) => openFromFeature(id, target, scene, returnTo)}
           onparams={(next: URLSearchParams) => setFeatureParams(id, next)}
         />
       {/key}
