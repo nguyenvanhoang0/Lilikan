@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**15 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
+**15 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E73`; không mở cả tệp. Đọc đủ 15/15 mục trước khi sửa, ghi "Đã đọc 15/15" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,15 +19,15 @@
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 205–216 | 205–216 | 38 |
 | 5 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4878–4891 | 4878–4891 | 211 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 163–175 | 163–175 | 252 |
-| 7 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 45–125 | 45–125 | 312 |
-| 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 208–318 | 208–318 | 353 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 45–125 | 45–125 | 316 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 208–318 | 208–318 | 391 |
 | 9 | `app/src/app/LiveResumeCard.svelte` | dòng 1–147 | 1–147 | 522 |
 | 10 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
 | 11 | `app/src/lib/shell/registry.ts` | dòng 1–125 | 1–125 | 634 |
 | 12 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 429 |
 | 13 | `app/src/lib/features/library/library-adapter.ts` | dòng 30–60 | 30–60 | 156 |
 | 14 | `app/src/lib/features/library/library-adapter.ts` | dòng 248–257 | 248–257 | 38 |
-| 15 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 262–300 | 262–300 | 133 |
+| 15 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 262–300 | 262–300 | 155 |
 
 ## Mục tiêu
 
@@ -112,8 +112,9 @@ Mở Thư viện ở 1.440 × 900: hàng tiêu đề có «Viết tiếp», «T�
 
 ## Tiến độ
 
+- [x] Phần 2 (lõi, lệnh, Kệ mẫu), kèm `total` của `wiki_profile_list` cho Phần 3
 - [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
+- [ ] Phần chính: còn giao diện của Phần 1 và Phần 3
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -135,4 +136,24 @@ Kiểu xem danh sách.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng 30/12** ở mốc ngữ cảnh (phien-code.md §3). Xong Phần 2; **giao diện Phần 1 và Phần 3 chưa viết dòng nào**.
+
+- **Đã đọc:** 15/15. Đọc thêm `ma-rust`, `ma-ts` và bốn màn có tab, để chuẩn bị Phần 1 và 3.
+- **Đã xong:** `lib_shelf_list` trả `ShelfStory` (trải phẳng `Story`, nên chỗ gọi ở `app/` không phải đổi), sắp `edited_utc_ms`; bộ thử `n2_library/tests/shelf.rs` có đủ 9 ô, riêng ca 5 mới thử phần mở Chương; **nhập gói và phục hồi chưa có ca**. `wiki_profile_list` có `total` ở trang đầu.
+- **Đỏ trên mã cũ:** thay số liệu bằng cách tính cũ thì ca 1, 2, 3, 4, 5, 9 đỏ; ca 6 đỏ vì lõi cũ không nhận `edited_utc_ms`. Ca 8 là hồi quy. Ca 7 so số câu SQL ở 1 và 500 Truyện.
+- **Đo** trên SQLite với 500 Truyện × 200 Chương: trang 24 Truyện khoảng 90 ms; sắp «Sửa gần nhất» khoảng 0,9 giây. Thứ tự nối phải giữ `CROSS JOIN`, bỏ đi thì chậm hơn 50 lần.
+- **Kiểm:** đạt `cargo fmt`, `clippy`, bộ thử Rust, mọi `check_*.py`, hai bộ kiểm hợp đồng và DDL, `pnpm` check, lint, format; 304 ca Playwright của mười tệp dùng Kệ. Ba ca `rebuild_faults` về tệp chỉ đọc đỏ khi chạy bằng root, chạy bằng tài khoản thường thì xanh.
+- **Ngoài Phạm vi sửa:** `m02_wiki/wiki_reader.rs` (đếm trước khi cắt trang).
+
+**Gợi ý cho phiên sau**
+
+- Hàm đếm ở `registry.ts`: `count?(app, library_id)`. Lưu trữ dùng `openListing` với `library_id` của Kệ, đừng gọi `readPlaces`: `vault.spec.js` đếm lượt đọc `title_asc`.
+- Số trên tab phải đổi theo lượt ghi trong tab: đếm lại sau mỗi lệnh có `op_id` ở chỗ `provideCommands` của `App.svelte`.
+- `App.svelte` phải bỏ chữ tìm và về trang 1 khi mở kho khác.
+- Đổi «Truyện mới» thành «+ Tạo Truyện» chạm khoảng 40 chỗ ở `app/tests/`; nút «Bộ công cụ cho Truyện mới» chưa có chỗ ở B1.
+
+**Câu hỏi cho TL**
+
+1. Mục tiêu cần gõ «gio» ra «Mùa gió chướng», nhưng phép so tên của lõi giữ dấu. Đã chọn: gõ không dấu thì so bỏ dấu, gõ có dấu thì vẫn giữ dấu.
+2. Sửa ở nhánh có tính là sửa Truyện không? Đã chọn có; số Chương lấy theo mạch chính.
+3. «Bộ công cụ cho Truyện mới» đưa vào menu ⋯ được không?

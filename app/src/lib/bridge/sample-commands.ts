@@ -64,6 +64,7 @@ import type { LibStoryCreateRes } from "../types/gen/LibStoryCreateRes";
 import type { RecentDoc } from "../types/gen/RecentDoc";
 import type { ResumePoint } from "../types/gen/ResumePoint";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
+import type { ShelfStory } from "../types/gen/ShelfStory";
 import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
 import type { LibVolumeCreateRes } from "../types/gen/LibVolumeCreateRes";
@@ -716,6 +717,46 @@ export function sampleCommands(
     return state.chapters
       .filter((item) => item.story_id === storyId)
       .sort((a, b) => a.sort_key.localeCompare(b.sort_key));
+  }
+
+  // Truyện trên Kệ: mục ở Lưu trữ không đếm; Doc đã viết sau cùng, cùng mốc thì Chương trước bản thảo.
+  function shelfStory({ story, context_id, volumes }: SampleStory): ShelfStory {
+    const chapters = chaptersOf(story.story_id).filter(
+      ({ archived }) => archived !== true,
+    );
+    const chapterOf = (id: string) =>
+      chapters.find(({ doc_id }) => doc_id === id);
+    const [last] = Object.entries(state.docs)
+      .filter(
+        ([id, doc]) =>
+          doc.context_id === context_id &&
+          doc.archived !== true &&
+          doc.blank_history !== true &&
+          doc.updated_utc_ms !== undefined &&
+          (doc.draft !== undefined || chapterOf(id) !== undefined),
+      )
+      .map(([id, doc]) => ({
+        id,
+        utc_ms: doc.updated_utc_ms ?? 0,
+        chapter: chapterOf(id),
+      }))
+      .sort(
+        (left, right) =>
+          right.utc_ms - left.utc_ms ||
+          Number(!left.chapter) - Number(!right.chapter) ||
+          left.id.localeCompare(right.id),
+      );
+    return {
+      ...story,
+      volume_count: volumes.length,
+      chapter_count: chapters.length,
+      last_edited: {
+        utc_ms: last?.utc_ms ?? story.updated_utc_ms,
+        chapter: last?.chapter
+          ? { chapter_no: last.chapter.chapter_no, title: last.chapter.title }
+          : null,
+      },
+    };
   }
 
   // Ghi thứ tự kể mới của cả Truyện và đánh số lại.
@@ -1507,23 +1548,36 @@ export function sampleCommands(
       }),
     libShelfList: (req) =>
       libraryRead(() => {
-        const filter = (req.title_filter ?? "")
-          .trim()
-          .normalize("NFC")
-          .toLocaleLowerCase("vi");
+        // Như lõi: gõ không dấu thì so bỏ dấu, gõ có dấu thì giữ dấu.
+        const plain = (text: string) =>
+          text.normalize("NFC").toLocaleLowerCase("vi");
+        const filter = plain((req.title_filter ?? "").trim());
+        const unaccented = foldVi(filter) === filter;
         const stories = state.stories
-          .map((item) => item.story)
-          .filter((story) =>
-            story.title
-              .normalize("NFC")
-              .toLocaleLowerCase("vi")
-              .includes(filter),
+          .map(shelfStory)
+          .filter(
+            ({ title }) =>
+              plain(title).includes(filter) ||
+              (unaccented && foldVi(title).includes(filter)),
           );
         if (req.sort === "title_asc" || req.sort === "title_desc") {
           const direction = req.sort === "title_asc" ? 1 : -1;
           stories.sort(
             (left, right) =>
               direction * TITLE_COLLATOR.compare(left.title, right.title),
+          );
+        } else if (
+          req.sort === "created_utc_ms" ||
+          req.sort === "edited_utc_ms"
+        ) {
+          const time = (story: ShelfStory) =>
+            req.sort === "created_utc_ms"
+              ? story.created_utc_ms
+              : story.last_edited.utc_ms;
+          stories.sort(
+            (left, right) =>
+              time(right) - time(left) ||
+              left.story_id.localeCompare(right.story_id),
           );
         }
         const offset = req.offset ?? 0;

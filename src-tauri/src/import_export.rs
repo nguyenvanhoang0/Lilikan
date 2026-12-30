@@ -362,7 +362,11 @@ fn shelf_stories(vault: &Vault) -> Result<Vec<StoryId>, AppError> {
         sort: None,
     };
     let shelf = lib_shelf_list(vault, everything)?;
-    Ok(shelf.stories.iter().map(|story| story.story_id).collect())
+    Ok(shelf
+        .stories
+        .iter()
+        .map(|card| card.story.story_id)
+        .collect())
 }
 
 /// Truyện mà lượt nhập vừa ghi: Truyện của gói, trừ khi tác giả chọn sao chép, và Truyện mới có

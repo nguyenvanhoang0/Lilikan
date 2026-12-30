@@ -470,14 +470,15 @@ pub fn list_profiles(
     conn: &Connection,
     request: ProfilesListRequest,
 ) -> Result<ProfilePage, AppError> {
-    list_in_scopes(
+    let (page, _) = list_in_scopes(
         conn,
         Some(request.scope_id),
         None,
         request.types,
         request.after,
         request.limit,
-    )
+    )?;
+    Ok(page)
 }
 
 // Chỉ duyệt theo chủ sở hữu, không nối các lần dùng chung vào tập toàn kho.
@@ -493,7 +494,7 @@ pub(super) fn list_in_scopes(
     types: Option<Vec<String>>,
     after: Option<String>,
     limit: Option<u32>,
-) -> Result<ProfilePage, AppError> {
+) -> Result<(ProfilePage, usize), AppError> {
     let limit = limit.unwrap_or(DEFAULT_LIST_LIMIT);
     if !(1..=MAX_LIST_LIMIT).contains(&limit) {
         return Err(invalid("limit"));
@@ -547,6 +548,7 @@ pub(super) fn list_in_scopes(
         },
     )?;
     let mut keys = rows.collect::<Result<Vec<_>, _>>()?;
+    let total = keys.len();
     if let Some(after) = after {
         keys.retain(|key| key > &after);
     }
@@ -568,7 +570,7 @@ pub(super) fn list_in_scopes(
             types: types.remove(&id).unwrap_or_default(),
         })
         .collect();
-    Ok(ProfilePage { items, next })
+    Ok((ProfilePage { items, next }, total))
 }
 
 // Đi xuôi từ ID đã tham chiếu trước khi tìm ngược các tên cũ của hồ sơ đích.

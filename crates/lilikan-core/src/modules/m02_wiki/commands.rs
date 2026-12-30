@@ -271,6 +271,10 @@ pub struct WikiProfileListRes {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub types: Option<Vec<WikiTypeEntry>>,
+    /// Số hồ sơ khớp bộ lọc trên mọi trang, chỉ có ở trang đầu.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub total: Option<usize>,
 }
 
 /// Liệt kê hồ sơ trong một ảnh chụp. Đọc cả khi Wiki tắt. Sai giới hạn hoặc con trỏ, Quyển thiếu
@@ -290,7 +294,8 @@ pub(super) fn read_profile_list(
         None => Some(read_type_catalog(conn, req.scope_id)?),
         Some(_) => None,
     };
-    let page = super::wiki_reader::list_in_scopes(
+    let first = req.after.is_none();
+    let (page, total) = super::wiki_reader::list_in_scopes(
         conn,
         req.scope_id,
         req.volume_id,
@@ -304,6 +309,7 @@ pub(super) fn read_profile_list(
     Ok(WikiProfileListRes {
         next: page.next,
         types,
+        total: first.then_some(total),
         items: page
             .items
             .into_iter()
