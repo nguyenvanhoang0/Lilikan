@@ -164,16 +164,25 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-154 | 🟡 | Wiki: danh sách, hồ sơ | Mọi hồ sơ cùng một biểu tượng; bộ biểu tượng theo loại chưa phiếu nào nhận | TL nhận: P-F54 |
 | HD-155 | 🟡 | Wiki: danh sách, hồ sơ | Trang hồ sơ: «Nguồn» vừa là nơi chứa vừa là căn cứ, sẽ trùng với dòng của P-K20 | TL nhận: P-F54 |
 | HD-156 | 🟡 | Wiki: danh sách, hồ sơ | Ngày sửa xuống hai dòng, «Tên khớp» in hết mọi tên, «Đang ở Lưu trữ» trông như nội dung | TL nhận: P-F54 |
-| HD-157 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Sang Điền trường thì bài đã viết biến mất, không có câu nào nói bài vẫn còn; P-E53 chưa nói | mở |
-| HD-158 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Bản thảo: mục chưa có bài chỉ là khoảng trắng, không chữ gợi ý, không nhắc trường còn trống; P-F01 bỏ vòng focus thì càng khó thấy | mở |
-| HD-159 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Bản thảo: mục nhỏ viết tại chỗ không sửa được, bấm không có gì; tên không sửa, không xóa được ở cả hai cách soạn | mở |
-| HD-160 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Trích dẫn đã thêm thì không gỡ được sau khi thông báo Hoàn tác tắt; trích trùng được hai lần | mở |
-| HD-161 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Tên hồ sơ dài bị cắt trên thanh dính, không có chỗ xem đủ | mở |
-| HD-162 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Mỗi trường ẩn, mỗi mục đã bỏ là một dòng «1 …», không gộp | mở |
-| HD-163 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Bài thụt đầu dòng 26 px, 18,5 px; tiêu đề mục chữ thường, khác trang đọc hồ sơ | mở |
-| HD-164 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không cho chọn khi hai hồ sơ có trường khác nhau; lõi có vẻ không chuyển trường của hồ sơ bị gộp; chưa phiếu nào nhận | mở |
-| HD-165 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không nói hồ sơ nào được giữ lại; nhãn «Gộp vào đây» dễ đọc ngược chiều | mở |
-| HD-166 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không đổi được bên giữ lại, không mặc định theo hồ sơ nhiều dữ liệu hơn (A1.2 #73); P-E30 không nhắc | mở |
-| HD-167 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không có độ khớp và căn cứ; lõi chưa tính, chưa phiếu nào nhận | mở |
-| HD-168 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp chỉ có số đếm, không xem được hồ sơ bị gộp đang dùng ở đâu | mở |
-| HD-169 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hồ sơ ở Lưu trữ vẫn đổi tên, gộp được, không có Khôi phục; nên sửa thiết kế theo P-E05 | mở |
+| HD-157 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Sang Điền trường thì bài đã viết biến mất, không có câu nào nói bài vẫn còn; P-E53 chưa nói | TL nhận: P-E53 |
+| HD-158 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Bản thảo: mục chưa có bài chỉ là khoảng trắng, không chữ gợi ý, không nhắc trường còn trống; P-F01 bỏ vòng focus thì càng khó thấy | TL nhận: P-E53 |
+| HD-159 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Bản thảo: mục nhỏ viết tại chỗ không sửa được, bấm không có gì; tên không sửa, không xóa được ở cả hai cách soạn | TL nhận: Kế hoạch đợt 5 và 6, M2 bước 3 (chưa có phiếu) |
+| HD-160 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Trích dẫn đã thêm thì không gỡ được sau khi thông báo Hoàn tác tắt; trích trùng được hai lần | TL nhận: Kế hoạch đợt 5 và 6, M2 bước 3 (chưa có phiếu) |
+| HD-161 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Tên hồ sơ dài bị cắt trên thanh dính, không có chỗ xem đủ | TL nhận: P-E31 |
+| HD-162 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Mỗi trường ẩn, mỗi mục đã bỏ là một dòng «1 …», không gộp | TL nhận: P-E31; Ẩn trường ở Kế hoạch đợt 6, M2 bước 3 |
+| HD-163 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Bài thụt đầu dòng 26 px, 18,5 px; tiêu đề mục chữ thường, khác trang đọc hồ sơ | TL nhận: P-E31, P-E53 |
+| HD-164 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không cho chọn khi hai hồ sơ có trường khác nhau; lõi có vẻ không chuyển trường của hồ sơ bị gộp; chưa phiếu nào nhận | TL nhận: P-K22 |
+| HD-165 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không nói hồ sơ nào được giữ lại; nhãn «Gộp vào đây» dễ đọc ngược chiều | TL nhận: P-E30 |
+| HD-166 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không đổi được bên giữ lại, không mặc định theo hồ sơ nhiều dữ liệu hơn (A1.2 #73); P-E30 không nhắc | TL nhận: P-E30 |
+| HD-167 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không có độ khớp và căn cứ; lõi chưa tính, chưa phiếu nào nhận | TL nhận: P-E30 (hỏi lần hai kèm lý do, không hiện điểm) |
+| HD-168 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp chỉ có số đếm, không xem được hồ sơ bị gộp đang dùng ở đâu | TL nhận: P-E30 |
+| HD-169 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hồ sơ ở Lưu trữ vẫn đổi tên, gộp được, không có Khôi phục; nên sửa thiết kế theo P-E05 | TL nhận: P-E30 |
+| HD-170 | 🟠 | Timeline của Truyện và Arc | Lưu xong mà đọc lại lỗi: danh sách vẫn hiện tên cũ, câu báo và «Thử lại» nằm ngoài khung nhìn 324 đến 3.076 px | mở |
+| HD-171 | 🟠 | Timeline của Truyện và Arc | Timeline tắt: chỉ ghi «Tính năng này đang tắt ở đây.», không có lối bật lại; ⋯ thiếu «Bộ công cụ của Truyện…»; P-E04 đã xong, chưa phiếu nào nhận | mở |
+| HD-172 | 🟡 | Timeline của Truyện và Arc | Đang tải: mất thanh công cụ, không hàng chờ, không `aria-busy`; P-E79 không gồm màn này | mở |
+| HD-173 | 🟡 | Timeline của Truyện và Arc | Bấm ô ở Bản đồ Chương bằng chuột: tới nơi mà không có dấu nào chỉ Chương vừa chọn | mở |
+| HD-174 | 🟡 | Timeline của Truyện và Arc | «Hoàn tác», «Thử lại» xong focus về `body` | mở |
+| HD-175 | 🟡 | Timeline của Truyện và Arc | Quyển có tên thì không ghi số Quyển: trang Truyện «Quyển 1 · Quyển 2», Timeline chỉ «Quyển 2» | mở |
+| HD-176 | 🟡 | Timeline của Truyện và Arc | Chữ: xóa Arc chỉ có cảnh ghi «Chương thuộc Arc: 0»; chưa có Arc nào vẫn mời «Chọn một Arc» | mở |
+| HD-177 | 🟡 | Timeline của Truyện và Arc | Viền nút Bản đồ Chương và các ô chỉ 1,28 đến 1,60 : 1; bảng A25 cũng vẽ vậy, nên sửa thiết kế trước | mở |
+| HD-178 | 🟡 | Timeline của Truyện và Arc | Tên Arc dài lặp đủ ở mọi Chương thuộc Arc: ở 1.100 px dòng cao 62 px thay vì 26 px | mở |
