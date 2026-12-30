@@ -419,7 +419,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F72](P-F72-muc-luc-chuong.md) | Mục lục của Chương: nhảy tới tiêu đề, tới từng cảnh ngăn bằng dấu phân cảnh | B | Đợt 3 (nối màn) | S | Thường | UI/UX | P-F15 |
 | [P-F73](P-F73-khung-danh-sach-va-trang-doc.md) | Khung «danh sách và trang đọc» dùng chung; danh sách Timeline là nơi dùng đầu tiên | B | Đợt 3 (sửa hình) | M | Thường | UI/UX | — |
 | [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md) | Ngoài vùng gõ, Ctrl+Z hoàn tác lượt dời, lưu trữ, đổi tên vừa làm | B | Đợt 3 (nối màn) | S | Thường | UI/UX | P-E33, P-E20 |
-| [P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md) | Ctrl cùng dấu ngoặc để bọc chữ đang bôi; gõ dấu mở thì có luôn dấu đóng | B | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N3), Danh mục, UI/UX | P-F03 |
+| [P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md) | Đang bôi chữ mà gõ dấu ngoặc thì bọc chữ đó; không bôi thì có luôn dấu đóng | B | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N3), Danh mục, UI/UX | P-F03 |
 | [P-F76](P-F76-thuat-ngu-danh-sach-va-trang-doc.md) | Thuật ngữ bản dịch theo kiểu danh sách và trang đọc | B | Đợt 3 (sửa hình) | S | Thường | UI/UX | P-F73, P-E99 |
 | [P-G01](P-G01-ghi-chu-gan-doan.md) | Ghi chú gắn đoạn: ghi, xem, đánh dấu xong ngay cạnh bản văn | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N3), UI/UX, Hợp đồng | P-G36, P-B64 |
 | [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý tưởng bằng vài từ rời nhau | A | Đợt 3 (7A) | M | Thường | Hợp đồng, UI/UX | P-C35, P-A88 |
