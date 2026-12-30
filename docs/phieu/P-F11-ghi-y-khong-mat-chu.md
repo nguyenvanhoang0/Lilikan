@@ -4,25 +4,25 @@
 - **Ảnh hưởng đến** trang Ý tưởng, mọi hộp có ô nhập, vỏ app.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md), MD-23, MD-24, MD-28; TL đã đọc mã, đúng. **Làm sớm:** lỡ bấm Esc là mất cả đoạn đang ghi. Thêm ca 4b theo câu 2 của [#1249](https://github.com/nguyenvanhoang0/Lilikan/pull/1249) (TL 30/12). TL sửa 30/12 theo mô phỏng [#1362](https://github.com/nguyenvanhoang0/Lilikan/pull/1362). Phần 2 tách sang P-F55. TL chốt 30/12 theo mô phỏng vòng 2 [#1370](https://github.com/nguyenvanhoang0/Lilikan/pull/1370).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1370 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1370 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F11`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–45 | 1–45 | 286 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 267–364 | 267–364 | 381 |
-| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 383–398 | 383–398 | 377 |
+| 1 | `app/src/lib/ui/overlay/modal.ts` | dòng 1–45 | 1–45 | 235 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 267–364 | 267–364 | 386 |
+| 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 370–385 | 370–385 | 376 |
 | 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 932 |
 | 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 767–797 | 767–797 | 69 |
-| 6 | `app/src/app/App.svelte` | dòng 734–803 | 734–803 | 207 |
+| 6 | `app/src/app/App.svelte` | dòng 734–803 | 734–803 | 218 |
 | 7 | `app/src/lib/features/settings-general/shortcuts.ts` | dòng 30–50 | 30–50 | 176 |
-| 8 | `app/src/lib/features/idea-capture/capture.svelte.ts` | dòng 10–110 | 10–110 | 413 |
-| 9 | `app/src/lib/features/idea-capture/capture.svelte.ts` | dòng 180–311 | 180–311 | 493 |
-| 10 | `app/tests/pending-saves.spec.js` | dòng 195–230 | 195–230 | 137 |
+| 8 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 10–110 | 10–110 | 435 |
+| 9 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 180–311 | 180–311 | 455 |
+| 10 | `app/tests/pending-saves.spec.js` | dòng 195–230 | 195–230 | 147 |
 
 ## Mục tiêu
 
@@ -66,15 +66,18 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 6 đỏ trước khi sửa. Ở `pending-saves.spec.js` chỉ được đổi ca 6 của P-E60: lượt sau khi kho bận nay dùng lại `op_id` cũ, và đổi màn thì giữ chữ.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1384 đã duyệt Đạt).
 - [ ] **Người kiểm:** ca 1 bằng Telex trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1384 đã duyệt Đạt.
 
 ## Không làm
 
@@ -82,4 +85,21 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10, `ma-ts` 1/1, báo cáo mô phỏng #1370.
+- **Đã xong**
+  - `IdeaCapture` dời sang `lib/workspace/`, giữ chữ, nơi chứa và lượt chưa rõ theo từng kho; ô ở con trỏ và cột Ý tưởng theo cùng luật. `idea-writes.ts` giữ `answered`, `message`, `mayBeWritten`; `idea-text.ts` giữ `ideaText`.
+  - `CaptureDialog` dùng chung cho trang Ý tưởng và vỏ app, chữ ở `capture-desk.svelte.ts`. Phím lấy từ `DEFAULT_BINDINGS`.
+  - Ca 4b sửa ở gốc: lượt từng mất phản hồi giữ `op_id` qua lúc kho bận, ở `IdeaCapture`, `PendingOp`, `IdeaEditor`.
+  - Ca 9: `ModalFocus` vào trường đầu, con trỏ ở cuối chữ có sẵn.
+- **Hộp đổi chỗ đặt focus** (trước vào ×): Ghi ý; đặt tên tag; gắn ý; đổi tên và mục tiêu ở Hành trình viết; bìa; ghi lần đăng, thêm đích đăng; dữ kiện; lượt mệnh đề; thêm, sửa, gỡ quan hệ; tạo cảnh, Timeline mới, cảnh và tuyến ở Timeline; thuật ngữ bản dịch; đối chiếu bản dịch; tạo phiên bản; phục hồi kho; Gắn nhãn, Thêm hoặc bỏ mục, Tách ở Wiki. Hộp tự đặt focus giữ nguyên.
+- **Quyết định TL 30/12 trên #1384**
+  - Mục lục đọc của P-F20, P-F25, P-F38, P-F41, P-F45, P-E46, P-E61 đã sửa số dòng theo mã mới. P-F12 để TL sửa.
+  - Gõ dở ở kho A rồi đóng cửa sổ ở kho B: giữ cách hỏi trước khi bỏ.
+  - `wiki-browse/pending-op.ts`: P-E30 làm.
+- **Kiểm** `idea-dialog.spec.js` 18 ca (15 đỏ trên mã cũ; ca 7, ca 8 «có hộp khác» và hộp chỉ có nút là hồi quy), `idea-capture.test.js` 5 ca, thêm bước vào hộp Tách ở `wiki-edit.spec.js` (đỏ trên mã cũ), đổi ca 6 của P-E60 như Nghiệm thu cho phép. Cả bộ: xem thân PR.
+- **Sửa góp ý vòng 1** (chỉ bộ thử). Ca 6 chờ thứ chỉ màn mới có rồi mới bấm phím; chậm 4 giây thì ca cũ đỏ đúng lỗi CI, ca mới xanh. Ca 8 thêm bước ở trang Truyện khi Ý tưởng tắt. Lấy main, dời số dòng mục lục của P-F38, P-F45.
+- **Chỗ lệch bản sao** A26 không vẽ hộp này ngoài trang Ý tưởng; dùng lại hộp có sẵn, thêm dòng «Đoạn ghi dở lúc trước».
+- **Còn mở** Ô Người kiểm. Phần hình: [P-F11](../phat-trien/no-hinh/P-F11.md).
+- **Tiêu hao** 3 phiên; không có số đo hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1384 đã gộp vào `main` qua PR ghép #1500. Không còn câu.

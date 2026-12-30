@@ -127,3 +127,40 @@ fn undoing_a_copied_source_takes_nothing_from_the_original() {
     }
     check_undone(&f, Y, H);
 }
+
+// Duyệt vòng 1: máy chỉ có đích, nhập nguồn cùng lượt gộp mà chọn Sao chép đích. Lượt gộp trỏ về
+// đích ở máy, còn bài đi theo bản sao, nên hoàn tác phải từ chối mà không đổi gì.
+#[test]
+fn undo_refuses_when_the_bodies_went_to_a_copy() {
+    let there = Fixture::new();
+    let story = there.story();
+    there.write(|tx| profile(tx, story, H, "Ông Sáu"));
+    enable(&there, story);
+    super::super::super::catalog::initialize_scope(&there.vault, story, 2).unwrap();
+    let here = Fixture::restore(&there.capture(story, &WikiCodec), &WikiCodec).unwrap();
+    enable(&here, story);
+
+    there.write(|tx| profile(tx, story, Y, "Sáu lái đò"));
+    write_section(&there, Y, SHOWN, "Chèo đò");
+    write_section(&there, Y, HIDDEN, "Gầy");
+    merge_profiles(&there.vault, OpId::new(), Y, H, 8).unwrap();
+    let package = there.capture(story, &WikiCodec);
+    choose(
+        &here,
+        &package,
+        &[(H, ImportDecision::Copy)],
+        Uuid::new_v4(),
+    )
+    .unwrap();
+
+    let copy = copy_of(&here, "Ông Sáu", H);
+    let state = || [Y, H, copy].map(|id| by_section(&here, id));
+    let before = state();
+    let texts = expect(&[(SHOWN, "Chèo đò"), (HIDDEN, "Gầy")]);
+    assert_eq!(before, [expect(&[]), expect(&[]), texts]);
+    let merge = live_merge(&here, Y);
+    let error = undo_merge(&here.vault, merge, 9).unwrap_err();
+    assert_eq!(error.code, "conflict.state", "{error:?}");
+    assert_eq!(state(), before);
+    assert_eq!(live_merge(&here, Y), merge);
+}

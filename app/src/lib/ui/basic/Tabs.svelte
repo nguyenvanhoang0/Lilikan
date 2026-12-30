@@ -1,6 +1,6 @@
 <!-- Tab (phiếu P-B06; L3 §6 cho nhãn): mũi tên trái/phải, Home, End đổi tab ngay; Tab đi từ tab
      đang chọn vào nội dung. Nhãn dài cắt bớt, chú giải hiện đủ tên. Tab đang chọn biến mất thì tự
-     chọn tab kề (quyết định Q4, 06/12). -->
+     chọn tab kề (quyết định Q4, 06/12). Với `controlled`, nơi gọi quyết định tab đang chọn (P-F18). -->
 <script lang="ts">
   import type { TabItem } from "./types";
   import { tick, type Snippet } from "svelte";
@@ -12,6 +12,9 @@
     tabs: readonly TabItem[];
     selected?: string;
     onselect?: (id: string) => void;
+    // Nơi gọi giữ `selected`: bấm tab chỉ gọi `onselect`, tab đổi khi nơi gọi đổi `selected`, và không tự chọn tab
+    // kề. Dùng khi đổi tab còn phải qua cổng chờ lưu.
+    controlled?: boolean;
     // Nội dung của tab đang chọn.
     panel: Snippet<[string]>;
   }
@@ -21,6 +24,7 @@
     tabs,
     selected = $bindable(tabs[0]?.id ?? ""),
     onselect,
+    controlled = false,
     panel,
   }: Props = $props();
 
@@ -40,7 +44,7 @@
   // (bên phải), hết thì tab cuối (bên trái); cập nhật bind:selected và chuyển focus nếu focus đang
   // trong Tabs. Chạy trước khi DOM đổi để còn đọc được focus trên nút sắp bị bỏ.
   $effect.pre(() => {
-    if (current >= 0) return;
+    if (controlled || current >= 0) return;
     if (tabs.length === 0) {
       if (selected !== "") selected = "";
       return;
@@ -54,10 +58,27 @@
     if (hadFocus) void tick().then(() => buttons[next]?.focus());
   });
 
+  // Nơi gọi vừa đổi tab: focus ở hàng tab, hay ở nội dung vừa gỡ, thì sang tab mới. Chạy trước khi DOM đổi để còn
+  // biết focus có ở trong Tabs không.
+  $effect.pre(() => {
+    const next = current;
+    if (!controlled || !root) return;
+    const { ownerDocument } = root;
+    if (!root.contains(ownerDocument.activeElement)) return;
+    void tick().then(() => {
+      const focused = ownerDocument.activeElement;
+      if (
+        focused === ownerDocument.body ||
+        buttons.some((button) => button === focused)
+      )
+        buttons[next]?.focus();
+    });
+  });
+
   function choose(index: number) {
     const tab = tabs[index];
     if (tab === undefined || tab.id === selected) return;
-    selected = tab.id;
+    if (!controlled) selected = tab.id;
     onselect?.(tab.id);
   }
 
@@ -66,6 +87,7 @@
     if (next === null) return;
     event.preventDefault();
     choose(next);
+    if (controlled) return;
     await tick();
     buttons[next]?.focus();
   }

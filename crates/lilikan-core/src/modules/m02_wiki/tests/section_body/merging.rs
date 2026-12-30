@@ -8,7 +8,8 @@ use super::*;
 use crate::{
     common::breakpoint::{is_breakpoint, with_breakpoints},
     modules::m02_wiki::lifecycle::{
-        AFTER_MOVING_REFS, HiddenBodies, merge_profiles, merge_profiles_with_hooks, undo_merge,
+        AFTER_MOVING_REFS, HiddenBodies, merge_previewed, merge_profiles,
+        merge_profiles_with_hooks, preview_merge, undo_merge,
     },
 };
 
@@ -77,8 +78,37 @@ impl Case {
             .collect()
     }
 
+    /// Gộp theo dấu xem trước. Ở mọi ca, số bài đã xem trước phải bằng số bài thật chuyển, và số
+    /// bài khuất phải bằng số bài tác giả hết thấy.
     fn merge(&self) -> Uuid {
-        merge_profiles(&self.vault, OpId::new(), self.from, self.to, 5).unwrap()
+        let docs = |profile, hidden| -> BTreeSet<Uuid> {
+            list_sections(&self.vault, profile, hidden)
+                .unwrap()
+                .into_iter()
+                .filter_map(|section| Some(section.body_doc_id?.0))
+                .collect()
+        };
+        let (all, visible) = (docs(self.from, true), docs(self.from, false));
+        let seen = preview_merge(&self.vault, self.from, self.to, &[]).unwrap();
+        assert_eq!(seen.block, None);
+        let done = merge_previewed(
+            &self.vault,
+            OpId::new(),
+            self.from,
+            self.to,
+            &seen.stamp,
+            5,
+            &[],
+        )
+        .unwrap();
+        assert_eq!(done.totals, seen.totals);
+        let moved: BTreeSet<_> = &all - &docs(self.from, true);
+        assert_eq!(done.totals.counts.bodies as usize, moved.len());
+        let lost = &(&moved & &visible) - &docs(self.to, false);
+        assert_eq!(done.totals.counts.bodies_into_hidden as usize, lost.len());
+        let named: usize = done.hidden_bodies.iter().map(|item| item.count).sum();
+        assert_eq!(named, lost.len());
+        done.merge_id
     }
 
     fn state(&self) -> [Vec<ProfileSection>; 2] {
@@ -445,6 +475,8 @@ fn a_section_hidden_in_the_destination_stays_hidden_and_is_reported() {
         count: 1,
     };
     assert_eq!(reported, [&hidden("personality"), &hidden("status")]);
+    let counts = &outcome.totals.counts;
+    assert_eq!((counts.bodies, counts.bodies_into_hidden), (3, 2));
     assert_eq!(merge(6), outcome);
 
     let status = section(&case.vault, case.to, "status");
@@ -455,6 +487,39 @@ fn a_section_hidden_in_the_destination_stays_hidden_and_is_reported() {
         (true, Some(kept))
     );
     assert_eq!(shown(&case.vault, case.to), ["overview"]);
+}
+
+#[test]
+fn the_preview_counts_what_the_hidden_parent_covers() {
+    // Ca 12 ở mục nhỏ: chỉ mục lớn đang ẩn mới làm khuất bài có mục riêng.
+    for (parent_hidden, twin_hidden, covered) in
+        [(true, false, 2), (false, true, 0), (false, false, 0)]
+    {
+        let mut case = Case::new();
+        let shared = add_titled(&case.vault, LIBRARY, "Sáu lái đò");
+        let twin = case.child(shared, "overview", "Bí mật");
+        let copies = [OpId::new(), OpId::new()];
+        for op in copies {
+            copy_profile(&case.vault, op, shared, STORY, 4).unwrap();
+        }
+        [case.from, case.to] = copies.map(|op| op.0);
+        case.write(case.from, &twin, "Giữ thư");
+        case.write(case.to, &twin, "Trốn lính");
+        let only = case.child(case.from, "overview", "Nỗi sợ");
+        case.write(case.from, &only, "Sợ nước lớn");
+        // Bài chưa có chữ ở lại nguồn nên không được đếm.
+        case.empty(case.from, "status");
+        if parent_hidden {
+            case.hide(case.to, "overview");
+        }
+        if twin_hidden {
+            case.hide(case.to, &twin);
+        }
+        let seen = preview_merge(&case.vault, case.from, case.to, &[]).unwrap();
+        let counts = seen.totals.counts;
+        assert_eq!((counts.bodies, counts.bodies_into_hidden), (2, covered));
+        case.merge();
+    }
 }
 
 #[test]

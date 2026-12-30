@@ -6,7 +6,9 @@ use rusqlite::{Connection, params};
 use unicode_normalization::UnicodeNormalization;
 use uuid::Uuid;
 
-use super::{HANH, OTHER_PROFILE, PLACE, STORY, TestDirectory, sample_vault, set_wiki_level};
+use super::{
+    HANH, OTHER_PROFILE, PLACE, STORY, TestDirectory, clear_types, sample_vault, set_wiki_level,
+};
 use crate::{
     common::id::{ContextId, OpId, StoryId},
     foundation::{
@@ -437,6 +439,7 @@ fn archive_restore_keeps_profile_content_and_updates_search() {
 fn editing_a_merged_id_modifies_only_the_destination() {
     // Nghiệm thu P-M18: gộp bằng P-M12, ghi bằng ID cũ, rồi kiểm hai dòng và chỉ mục.
     let (directory, vault) = sample_vault();
+    clear_types(&directory, PLACE);
     let conn = directory.workspace();
     let index = wiki_index(&vault);
     sync(&index);

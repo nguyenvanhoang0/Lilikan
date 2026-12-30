@@ -5,7 +5,7 @@ import { PARAMS } from "../src/lib/types/gen/params.ts";
 
 const list = "libReviewList",
   resolve = "libReviewResolve";
-const path = "/#/p/review-queue?story=a";
+const path = "/#/story/a?tab=review-queue";
 const rows = (page) => page.locator("[data-item-id]");
 const button = (root, name) => root.getByRole("button", { name, exact: true });
 const menu = (row) => row.getByRole("button", { name: /^Lệnh cho việc/ });
@@ -98,6 +98,9 @@ async function run(page, label, index = 0) {
   await menu(rows(page).nth(index)).click();
   await page.getByRole("menuitem", { name: label, exact: true }).click();
 }
+// Trang Truyện bọc ngoài cũng đọc danh sách Chương, nhưng không nêu ngữ cảnh.
+const chapterReads = async (ipc) =>
+  (await ipc.requests("libChapterList")).filter((req) => req.context_id);
 const undo = (page) => button(page, "Hoàn tác");
 test.describe.configure({ mode: "parallel" });
 test("opens via the story and persists the dismissal across reload", async ({
@@ -108,8 +111,7 @@ test("opens via the story and persists the dismissal across reload", async ({
     ["shared_ref_missing", "shared_ref_missing", "anchor_relink"],
     { url: "/#/story/a" },
   );
-  const link = page.getByRole("link", { name: "Cần xử lý", exact: true });
-  await expect(link).toHaveAttribute("href", path.slice(1));
+  const link = page.getByRole("tab", { name: "Cần xử lý", exact: true });
   await link.click();
   await expect(rows(page)).toHaveCount(3);
   expect(await ipc.requests(list)).toEqual([
@@ -195,7 +197,7 @@ test("keeps page three until the last of twelve leaves", async ({ page }) => {
     await run(page, "Bỏ qua", i);
     await expect(page.locator("[data-count]")).toHaveText(48 + i + " việc");
   }
-  await expect(page.locator("main [aria-current=page]")).toHaveText("2");
+  await expect(page.locator(".queue [aria-current=page]")).toHaveText("2");
   await expect(rows(page)).toHaveCount(24);
 });
 for (const off of [[], ["tl.cal"]])
@@ -354,9 +356,9 @@ test("switching stories separates filters and retains an empty source choice", a
   await choose(page, "Nguồn", "Gắn lại");
   await run(page, "Bỏ qua");
   await expect(undo(page)).toBeVisible();
-  await page.evaluate(() => (location.hash = "#/p/review-queue?story=b"));
+  await page.evaluate(() => (location.hash = "#/story/b?tab=review-queue"));
   await expect(rows(page)).toContainText("Đích 2");
-  await page.evaluate(() => (location.hash = "#/p/review-queue?story=a"));
+  await page.evaluate(() => (location.hash = "#/story/a?tab=review-queue"));
   await expect(
     page.getByRole("combobox", { name: "Nguồn", exact: true }),
   ).toContainText("Gắn lại");
@@ -381,7 +383,7 @@ test("read only disables commands and a missing chapter loses its action", async
   await rows(page).first().locator("[data-follow] button").click();
   await expect(rows(page).first().locator("[data-follow]")).toHaveCount(0);
   await expect(page.getByText(/Không tìm thấy Chương/)).toBeVisible();
-  expect(await ipc.requests("libChapterList")).toHaveLength(1);
+  expect(await chapterReads(ipc)).toHaveLength(1);
 });
 for (const width of [840, 1280])
   test(
@@ -404,7 +406,7 @@ for (const width of [840, 1280])
           ...document.querySelectorAll(".queue .columns span"),
         ].map(rect);
         const filters = rect(document.querySelector(".queue .filters"));
-        const head = rect(document.querySelector(".queue header"));
+        const strip = rect(document.querySelector("[role=tablist]"));
         return {
           height: rect(row).height,
           offsets: headers.map((r, i) => r.x - cols[i].x),
@@ -412,7 +414,7 @@ for (const width of [840, 1280])
           fits:
             row.scrollWidth <= row.clientWidth &&
             rect(row).right <= innerWidth &&
-            filters.top >= head.bottom &&
+            filters.top >= strip.bottom &&
             rect(row).top >= filters.bottom,
         };
       });
@@ -445,7 +447,7 @@ test("a late list cannot replace another story", async ({ page }) => {
     { faults: [{ command: list, hold: true }] },
   );
   await expect.poll(() => ipc.held(), { timeout: 15000 }).toHaveLength(1);
-  await page.evaluate(() => (location.hash = "#/p/review-queue?story=b"));
+  await page.evaluate(() => (location.hash = "#/story/b?tab=review-queue"));
   await expect(rows(page)).toContainText("Đích 1");
   await ipc.release(list, 1);
   await expect
@@ -468,6 +470,7 @@ for (const kind of ["chapter", "doc", "volume"])
           faults: [
             {
               command: "libChapterList",
+              match: { context_id: "ctx-a" },
               patch: {
                 chapters: [{ chapter_id: "target", doc_id: "chapter-doc" }],
               },
@@ -476,7 +479,7 @@ for (const kind of ["chapter", "doc", "volume"])
         },
       );
       await expect(rows(page)).toHaveCount(1);
-      expect(await ipc.requests("libChapterList")).toHaveLength(0);
+      expect(await chapterReads(ipc)).toHaveLength(0);
       await rows(page).locator("[data-follow] button").click();
       const to =
         kind === "volume"
@@ -495,7 +498,7 @@ for (const kind of ["chapter", "doc", "volume"])
         )
         .toBe(true);
       if (kind === "chapter")
-        expect((await ipc.requests("libChapterList"))[0]).toEqual({
+        expect((await chapterReads(ipc))[0]).toEqual({
           story_id: "a",
           scope: "story",
           context_id: "ctx-a",
@@ -540,7 +543,7 @@ test("uses the same chapter list for more than one missing chapter", async ({
     await row.locator("[data-follow] button").click();
     await expect(row.locator("[data-follow]")).toHaveCount(0);
   }
-  expect(await ipc.requests("libChapterList")).toHaveLength(1);
+  expect(await chapterReads(ipc)).toHaveLength(1);
 });
 test("offers the catalog sources at the 5000 item boundary", async ({
   page,
@@ -595,7 +598,7 @@ test("a lost reply after commit cannot overwrite an undo", async ({ page }) => {
 });
 
 // Hồi quy bố cục P-B81 trên màn thật.
-test("A26 keeps its heading, filter gaps and empty card at minimum width", async ({
+test("A26 keeps its filter gaps and empty card at minimum width", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 840, height: 800 });
@@ -605,11 +608,9 @@ test("A26 keeps its heading, filter gaps and empty card at minimum width", async
   const { available, ...measurements } = await empty.evaluate((card) => {
     const root = card.closest(".queue");
     const box = (sel) => root.querySelector(sel).getBoundingClientRect();
-    const title = root.querySelector("h1");
     const filters = box(".filters");
     return {
-      font: getComputedStyle(title).fontSize,
-      filterGap: filters.top - box("header").bottom,
+      filterGap: filters.top - root.getBoundingClientRect().top,
       cardGap: card.getBoundingClientRect().top - filters.bottom,
       width: card.getBoundingClientRect().width,
       available: root.getBoundingClientRect().width,
@@ -617,8 +618,7 @@ test("A26 keeps its heading, filter gaps and empty card at minimum width", async
     };
   });
   expect(measurements).toEqual({
-    font: "28px",
-    filterGap: 12,
+    filterGap: 0,
     cardGap: 52,
     width: Math.min(620, available),
     inside: true,
@@ -644,12 +644,12 @@ test("keeps page and source across a trip to the story, and clamps on filter", a
   await expect(rows(page)).toHaveCount(13);
   await choose(page, "Nguồn", "Ghi chú");
   await expect(rows(page)).toHaveCount(12);
-  await button(page, "Về Truyện a").click();
-  await page.getByRole("link", { name: "Cần xử lý", exact: true }).click();
+  await page.getByRole("tab", { name: "Quyển và Chương", exact: true }).click();
+  await page.getByRole("tab", { name: "Cần xử lý", exact: true }).click();
   await expect(rows(page).first()).toHaveAttribute("data-item-id", "item-48");
   await choose(page, "Nguồn", "Gắn lại");
   await expect(rows(page)).toHaveCount(1);
-  await expect(page.locator("main [aria-current=page]")).toHaveText("1");
+  await expect(page.locator(".queue [aria-current=page]")).toHaveText("1");
   expect((await ipc.requests(list)).map((q) => q.after)).toEqual([
     null,
     null,
@@ -686,7 +686,7 @@ test("busy retry focuses heading through loading", async ({ page }) => {
     .toContainText("Danh sách chưa đọc xong; chưa có gì bị đổi.");
   await button(page, "Thử lại").press("Enter");
   await expect.poll(() => ipc.held()).toHaveLength(1);
-  const h = page.locator(".queue h1");
+  const h = page.locator(".queue h2");
   await expect(h).toBeFocused();
   await ipc.release(list, 2);
   await expect(rows(page)).toHaveCount(1);

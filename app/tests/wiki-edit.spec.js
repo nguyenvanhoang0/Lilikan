@@ -21,7 +21,7 @@ const item = (page, name) => page.getByRole("menuitem", { name, exact: true });
 const toast = (page, text) =>
   page.getByRole("status").filter({ hasText: text });
 
-async function open(page, route = "wiki-edit") {
+async function open(page, route = "wiki-edit-sample") {
   await page.goto(`/#/p/${route}`);
   await expect(title(page).or(page.getByText("Không tìm thấy"))).toBeVisible();
 }
@@ -122,7 +122,7 @@ test("leaving the name box lists the profile, and a listed name is taken", async
   await expect(title(page)).toHaveText("Bà Tư");
   await page.keyboard.press("Escape");
 
-  await page.goto("/#/p/wiki-edit");
+  await page.goto("/#/p/wiki-edit-sample");
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
   await page.goto("/#/p/wiki-new-sample");
   await expect(nameBox(page)).toHaveValue("");
@@ -133,11 +133,11 @@ test("leaving the name box lists the profile, and a listed name is taken", async
   await expect(button(page, "Mở hồ sơ đó")).toHaveCount(0);
 
   // Rời trang khi con trỏ còn trong ô tên: chưa xác nhận nên không tạo.
-  await page.goto("/#/p/wiki-edit");
+  await page.goto("/#/p/wiki-edit-sample");
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
   await page.goto("/#/p/wiki-new-sample");
   await nameBox(page).fill("Cô Út");
-  await page.goto("/#/p/wiki-edit");
+  await page.goto("/#/p/wiki-edit-sample");
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
   await command(page, "Lệnh của mục Tổng quan", "Trích dẫn từ hồ sơ khác…");
   await expect(dialog(page).getByRole("listitem")).toHaveText([
@@ -193,7 +193,9 @@ test("matches names without accents, aliases and merged names", async ({
   await expect(button(page, "Mở hồ sơ đó")).toHaveCount(0);
   await nameBox(page).fill("Sáu lái đò");
   await button(page, "Mở hồ sơ đó").click();
-  await expect(page).toHaveURL(new RegExp(`wiki-edit\\?profile=${SAU}$`));
+  await expect(page).toHaveURL(
+    new RegExp(`wiki-edit-sample\\?profile=${SAU}$`),
+  );
   await expect(title(page)).toHaveText("Ông Sáu");
 });
 
@@ -270,25 +272,25 @@ test("leaving the route asks only when the new page has content", async ({
   // Hai lượt đổi địa chỉ liền nhau: ở lại đúng trang, đồng ý thì tới đích sau cùng.
   await page.evaluate(() => {
     location.hash = "#/library";
-    location.hash = "#/p/wiki-edit";
+    location.hash = "#/p/wiki-edit-sample";
   });
   await expect(dialog(page)).toBeVisible();
   await expect(page).toHaveURL(/#\/p\/wiki-new-sample$/);
   await button(page, "Bỏ trang mới").click();
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
-  await expect(page).toHaveURL(/#\/p\/wiki-edit$/);
+  await expect(page).toHaveURL(/#\/p\/wiki-edit-sample$/);
 
   // Trang chỉ có tên thì rời ngay; hồ sơ đã vào danh sách cũng vậy.
   await open(page, "wiki-new-sample");
   await nameBox(page).fill("Cô Út");
-  await away("#/p/wiki-edit");
+  await away("#/p/wiki-edit-sample");
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
   await open(page, "wiki-new-sample");
   await tick(page, "Gắn nhãn…", "Nhân vật");
   await nameBox(page).fill("Cô Út");
   await nameBox(page).press("Enter");
   await expect(title(page)).toHaveText("Cô Út");
-  await away("#/p/wiki-edit");
+  await away("#/p/wiki-edit-sample");
   await expect(title(page)).toHaveText("Con đò của ông Sáu");
 });
 
@@ -360,6 +362,11 @@ test("splits a written item into its own profile and undoes it in place", async 
   await expect(dialog(page)).toContainText(
     `Tách «${UPSTREAM}» thành hồ sơ riêng?`,
   );
+  // Focus vào «Loại», không vào ×: Enter không được đóng hộp mà chưa tách (P-F11, ca 9).
+  await page.keyboard.press("Enter");
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeVisible();
   await dialog(page).getByRole("combobox", { name: /^Loại/ }).click();
   await page.getByRole("option", { name: "Thuật ngữ" }).click();
   await button(page, "Tách").click();
@@ -449,7 +456,7 @@ test.describe("opening at a section", () => {
       return isCollapsed && anchorOffset === 0;
     });
   const at = (section, profile = SAU, state = "") =>
-    `wiki-edit?profile=${profile}&section=${section}${state}`;
+    `wiki-edit-sample?profile=${profile}&section=${section}${state}`;
 
   test("adds a missing section once and puts the caret in it", async ({
     page,
@@ -460,7 +467,7 @@ test.describe("opening at a section", () => {
     await page.keyboard.type("Khỏe");
     const order = await sectionOrder(page);
 
-    await open(page, `wiki-edit?profile=${SAU}`);
+    await open(page, `wiki-edit-sample?profile=${SAU}`);
     await expect(body(page, "Tình trạng")).not.toBeFocused();
     await open(page, at("status"));
     await expect(body(page, "Tình trạng")).toBeFocused();
@@ -481,7 +488,7 @@ test.describe("opening at a section", () => {
   });
 
   test("brings back a dropped section with its content", async ({ page }) => {
-    await open(page, `wiki-edit?profile=${SAU}`);
+    await open(page, `wiki-edit-sample?profile=${SAU}`);
     await command(page, "Lệnh của mục Tính cách và động cơ", "Bỏ mục");
     await open(page, at("personality"));
     await expect(body(page, "Tính cách và động cơ")).toBeFocused();
@@ -516,7 +523,8 @@ test("dropping a section keeps its content and offers it back", async ({
   await open(page);
   await command(page, `Lệnh của mục ${PROPERTIES}`, "Bỏ mục");
   await expect(card(page, PROPERTIES)).toHaveCount(0);
-  await expect(page.getByText(`1 mục đã bỏ · ${PROPERTIES}`)).toBeVisible();
+  const line = page.locator(".gone").filter({ hasText: PROPERTIES });
+  await expect(line).toContainText("1 mục đã bỏ ·");
   await button(page, `Hiện lại ${PROPERTIES}`).click();
   await expect(card(page, PROPERTIES)).toContainText(UPSTREAM);
 
@@ -574,7 +582,7 @@ test.describe("situations", () => {
   test("read only keeps everything readable and dims every write", async ({
     page,
   }) => {
-    await open(page, "wiki-edit?state=read_only");
+    await open(page, "wiki-edit-sample?state=read_only");
     await expect(page.locator(".notice")).toBeVisible();
     await expect(body(page, "Tổng quan")).toHaveAttribute(
       "contenteditable",
@@ -616,16 +624,16 @@ test.describe("situations", () => {
   test("busy, first, relations off and an unknown address", async ({
     page,
   }) => {
-    await open(page, "wiki-edit?state=busy");
+    await open(page, "wiki-edit-sample?state=busy");
     await expect(page.locator(".notice")).toBeVisible();
     await button(page, "Thử lại").click();
     await expect(page.locator(".notice")).toHaveCount(0);
 
-    await open(page, "wiki-edit?state=first");
+    await open(page, "wiki-edit-sample?state=first");
     await expect(title(page)).toHaveText("Con đò của ông Sáu");
     await expect(page.getByText(/^Trang trống\. Mở Mục Wiki ▾/)).toBeVisible();
 
-    await open(page, "wiki-edit?state=off");
+    await open(page, "wiki-edit-sample?state=off");
     await setMode(page, "Điền trường");
     await expect(card(page, "Tổng quan")).toBeVisible();
     await expect(page.getByText("từ Quan hệ")).toHaveCount(0);
@@ -638,14 +646,14 @@ test.describe("situations", () => {
     ).toHaveCount(0);
     await page.keyboard.press("Escape");
 
-    await page.goto("/#/p/wiki-edit?profile=nope");
+    await page.goto("/#/p/wiki-edit-sample?profile=nope");
     await expect(page.getByText("Không tìm thấy hồ sơ này.")).toBeVisible();
-    await open(page, `wiki-edit?profile=${MERGED}`);
+    await open(page, `wiki-edit-sample?profile=${MERGED}`);
     await expect(title(page)).toHaveText("Ông Sáu");
   });
 
   test("the profile picker says when nothing matches", async ({ page }) => {
-    await open(page, "wiki-edit?state=no_match");
+    await open(page, "wiki-edit-sample?state=no_match");
     await expect(dialog(page)).toContainText("Không có hồ sơ khớp.");
     await dialog(page).getByRole("textbox").fill("ong lai");
     await expect(dialog(page).getByRole("listitem")).toHaveText([/^Ông Sáu/]);

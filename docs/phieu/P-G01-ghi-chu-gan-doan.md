@@ -23,7 +23,7 @@
 | 8 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–91 | 34–91 | 317 |
 | 9 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 53–83 | 53–83 | 194 |
 | 10 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 323–369 | 323–369 | 201 |
-| 11 | `src-tauri/src/editor.rs` | dòng 225–239 | 225–239 | 32 |
+| 11 | `src-tauri/src/editor.rs` | dòng 224–235 | 224–235 | 29 |
 | 12 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4048–4052 | 4048–4052 | 121 |
 | 13 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 371–419 | 371–419 | 186 |
 

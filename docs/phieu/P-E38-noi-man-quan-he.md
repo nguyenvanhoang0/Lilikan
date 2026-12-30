@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49 đến MD-51, MD-53, MD-54.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 9. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49 đến MD-51, MD-53, MD-54. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md), [P-E36](P-E36-lenh-tauri-quan-he.md), [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211) ([P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) đã gộp #1334); **Mở khóa** [P-F24](P-F24-nhap-he-bac-va-ky-nang.md), [P-F34](P-F34-menh-de-sua-sau-khi-tao.md), [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
@@ -20,6 +20,14 @@
 
 Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho thật: thêm quan hệ, đóng app mở lại còn nguyên; gỡ cặp, đóng thông báo, rồi lấy lại ở mục «Quan hệ đã gỡ» cuối tab (trang Lưu trữ không nhận loại này).
 
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Đang ở Chương 18, thêm cha ruột cho Hạnh; xem ở Chương 5 | danh sách và cây gia đình cùng có cha |
+| 2 | Hạnh yêu Minh Chương 5 đến 20, quay lại từ Chương 45 | một quan hệ, hai khoảng; Chương 30 không còn yêu, Chương 50 có |
+| 3 | Dựng nhà sáu người ngay trong hộp, chọn giới tính cho từng người | cây ghi «ông nội», «bà nội», không ghi bốn từ |
+
 ## Phạm vi sửa
 
 `app/src/lib/features/relations/`, `features/wiki-browse/` (gắn tab), `app/src/lib/bridge/`, `app/tests/`. Không sửa lõi.
@@ -35,6 +43,10 @@ Như Mục tiêu của [P-E37](P-E37-man-quan-he-cua-ho-so.md) nhưng trên kho 
 - **«Loại khác…»** ở cuối danh sách loại: gõ tên, gõ tên chiều ngược nếu có, lưu bằng `rel_type_create` vào họ 17. Chọn «anh chị em của» thì có câu «Nối chung cha mẹ để app tự tính xưng hô».
 - Ô «Đến» có thêm **«Trước truyện»** ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)).
 - **Mở hồ sơ từ một Chương** (Soạn thảo, khung bên, tên trong bài) thì ô mốc đặt sẵn Chương đó, kèm «Xem mọi lúc»; mở từ Wiki thì «Mọi lúc».
+- **Ô «Từ» ở hộp thêm** (MD-212): cha mẹ **ruột** không có ô này, vì lõi không dùng tới; «xuất thân từ», «anh chị em của», «chế tác», «sáng lập» để trống («Luôn có»); loại khác điền sẵn mốc đang xem. Hộp Sửa khoảng luôn chọn lại được «Luôn có».
+- **Nhiều khoảng** (MD-213): hộp Sửa khoảng có «+ Thêm khoảng» và nút bỏ từng dòng, ghi cả tập bằng `rel_spans_set`. Thêm trùng cặp mà khoảng mới không chồng khoảng cũ thì mời «Thêm khoảng này vào quan hệ đã có».
+- **Tạo hồ sơ ngay trong hộp** với loại thuộc họ Gia đình thì dòng «Tạo hồ sơ «Bà Tư»» có thêm Nam, Nữ, Chưa rõ, chọn sẵn Chưa rõ (MD-214).
+- **Lối «Nơi chốn»** ở trang Wiki của Truyện, mở cây nơi chốn mà không cần chọn hồ sơ (MD-216).
 - Hộp sửa có ô «Ghi chú» không bắt buộc («vì sao»), hiện dưới dòng quan hệ.
 - Thêm vợ chồng hay sư phụ thứ hai cùng lúc: ghi được ngay, dưới ô có câu nhắc «Lan cũng đang là vợ của Sơn từ Chương 30», không hộp hỏi (chủ dự án chốt 30/12). Quan hệ nhận nuôi đã kết thúc vẫn hiện, ghi «đã kết thúc».
 

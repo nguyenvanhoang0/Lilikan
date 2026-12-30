@@ -4,6 +4,7 @@
   import { isAppError } from "../../bridge/gen/commands";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
+  import type { StoryId } from "../../types/gen/StoryId";
   import type { MenuItem } from "../../ui/overlay/menu";
   import ArchiveDialog from "./ArchiveDialog.svelte";
   import NamesDialog from "./NamesDialog.svelte";
@@ -12,14 +13,28 @@
   import TypesDialog from "./TypesDialog.svelte";
   import WikiProfile from "./WikiProfile.svelte";
   import {
+    isWikiOff,
     pageOf,
+    editHref as editHrefOf,
     profileHref,
     readProfile,
     scopeOf,
     session,
     type ReadProfile,
   } from "./live";
-  let { params, onback }: FeatureViewProps = $props();
+
+  // Khi màn này nằm ở khung bên của Soạn thảo (phiếu P-F15): chỉ đọc, bấm liên kết không đổi trang.
+  interface Beside {
+    // Truyện đang viết; `null` khi bài ở Thư viện hoặc chưa biết.
+    readonly story: StoryId | null;
+    readonly onopenprofile: (id: string, title: string) => void;
+    readonly oncompose: () => void;
+    // Tên hiện hành của hồ sơ, cho đầu khung và tên tab.
+    readonly onnamed: (title: string) => void;
+  }
+
+  let { params, onback, beside }: FeatureViewProps & { beside?: Beside } =
+    $props();
   const commands = appCommands();
   const id = $derived(params.get("id"));
   let read = $state.raw<ReadProfile>();
@@ -27,12 +42,52 @@
   let error = $state.raw<unknown>();
   let attempt = $state(0);
   let wikiOff = $state(false);
+  // Truyện đã bật Dữ kiện theo mốc; chưa đọc được cờ thì coi là chưa.
+  let timed = $state(false);
+  // Liên kết vừa bấm ở khung bên biến mất cùng hồ sơ cũ nên tiêu đề mới nhận focus. Khung mới mở thì focus vẫn ở bài.
+  let followed = $state(false);
   let dialog = $state<"rename" | "names" | "types" | "archive">();
   const retry = () => attempt++;
   const request = $derived({ id, attempt });
   const page = $derived(read && pageOf(read.profile, read.storyTitle));
   // Ghi theo ID lõi trả, không theo ID ở địa chỉ.
   const writer = $derived(read && new ProfileWriter(commands, read.profile));
+
+  const story = $derived(beside?.story ?? null);
+  // Hồ sơ Dùng chung đọc cạnh bài thì theo Truyện đang viết, mở thành trang thì theo Thư viện.
+  async function readFeatures(
+    { profile: { scope_id, shared } }: ReadProfile,
+    valid: () => boolean,
+  ) {
+    const target =
+      shared && story !== null
+        ? scopeOf(story, false)
+        : scopeOf(scope_id, shared);
+    // Không đọc được cờ thì để lõi quyết định khi ghi.
+    const enabled = await commands.features
+      .read(target, ["wiki.prof", "wiki.time"])
+      .catch(() => ({ "wiki.prof": true, "wiki.time": false }));
+    if (!valid()) return;
+    wikiOff = !enabled["wiki.prof"];
+    timed = enabled["wiki.time"];
+  }
+
+  // Truyện đang viết có thể biết sau hồ sơ.
+  $effect(() => {
+    if (story === null) return;
+    let active = true;
+    untrack(() => {
+      if (read) void readFeatures(read, () => active);
+    });
+    return () => {
+      active = false;
+    };
+  });
+
+  $effect(() => {
+    const title = read?.profile.title;
+    if (title) untrack(() => beside?.onnamed(title));
+  });
 
   $effect(() => {
     const current = session(commands);
@@ -47,12 +102,7 @@
     async function show(next: ReadProfile) {
       read = next;
       error = undefined;
-      const { scope_id, shared } = next.profile;
-      // Không đọc được cờ thì để lõi quyết định khi ghi.
-      const enabled = await commands.features
-        .isEnabled(scopeOf(scope_id, shared), "wiki.prof")
-        .catch(() => true);
-      if (valid()) wikiOff = !enabled;
+      await readFeatures(next, valid);
     }
     // Sau lượt ghi: giữ trang đang hiện tới khi có bản mới, để focus không rơi.
     const watcher = {
@@ -122,6 +172,8 @@
     else dialog = command as typeof dialog;
   }
 
+  const hidden = $derived(beside && (wikiOff || isWikiOff(error)));
+
   function closed(unsure: boolean): void {
     dialog = undefined;
     // Lượt ghi lỗi vẫn có thể đã tới lõi: đọc lại để trang nói đúng.
@@ -136,17 +188,30 @@
     sections={page?.sections ?? []}
     situation={loading
       ? "loading"
-      : commands.readOnly()
-        ? "read_only"
-        : "normal"}
+      : hidden
+        ? "off"
+        : commands.readOnly()
+          ? "read_only"
+          : "normal"}
     {profileHref}
     {onback}
     {items}
+    {timed}
+    beside={beside !== undefined}
+    onopenprofile={beside &&
+      ((next: string, title: string) => {
+        followed = true;
+        beside.onopenprofile(next, title);
+      })}
+    oncompose={beside?.oncompose}
+    editHref={read && !read.profile.archived && !commands.readOnly() && !wikiOff
+      ? editHrefOf(read.profile.id)
+      : undefined}
     note={wikiOff ? t("loi.module.off") : undefined}
-    focusTitle
-    oncommand={run}
+    focusTitle={beside === undefined || followed}
+    oncommand={beside ? undefined : run}
     onretry={retry}
-    {error}
+    error={hidden ? undefined : error}
   />
 {/key}
 

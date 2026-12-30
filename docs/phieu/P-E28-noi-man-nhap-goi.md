@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Cài đặt › Dữ liệu.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 8. TL sửa theo mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164) 29/12. TL sửa theo mô phỏng [#1193](https://github.com/nguyenvanhoang0/Lilikan/pull/1193) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 8. TL sửa theo mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164) 29/12. TL sửa theo mô phỏng [#1193](https://github.com/nguyenvanhoang0/Lilikan/pull/1193) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) #956, [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** —
@@ -23,8 +23,8 @@
 | 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–96 | 1–96 | 405 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 120 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 460–492 | 460–492 | 149 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 428–446 | 428–446 | 73 |
-| 12 | `src-tauri/src/main.rs` | dòng 347–367 | 347–367 | 87 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 432–450 | 432–450 | 73 |
+| 12 | `src-tauri/src/main.rs` | dòng 358–378 | 358–378 | 87 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 324 |
 
 ## Mục tiêu
@@ -54,6 +54,8 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 - **Một câu lý do sai của P-K08:** `m02_wiki/package/incoming.rs` có chỗ trả `in_use` khi lý do thật là `body_unlinked`: sửa ở đây, thêm một ca (phiếu cho phép chạm đúng chỗ này).
 - Hộp chọn tệp nhận cả `.lilikan` và `.zip` (MD-150). Mục bị khóa luôn kèm lý do. Có ca «viết rồi đặt tên ở máy kia»: nhận được cả chữ và tên khi P-G28 đã gộp; chưa gộp thì ghi ở Bàn giao.
 - Có dấu «Ngôn ngữ giữ như máy này», cạnh dấu về vị trí (P-G28).
+- **Thêm theo đối chiếu 21:12:** ngày khác năm hiện tại thì ghi đủ `05/12/2025` ở mọi chỗ của màn, vì hai mốc sửa là căn cứ để chọn Giữ hay Nhận (HD-259, ghi Chỗ lệch với B4). Nhập xong thì khung đổi thành «Đã nhập {n} mục» và là chỗ nêu các mục chưa xử lý, không còn «5 mục cần bạn chọn» (HD-264). Bỏ bóng của `Pane.svelte`, chỉ để viền 1 px (A1.2 #120, HD-265).
+- Khi lõi có: mục bị khóa hiện câu theo mã ở `take_incoming_blocked`; dấu «Vị trí giữ như máy này», «Ngôn ngữ giữ như máy này» từ `kept_local` ([P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md)); mục bị kéo theo từ `pulled_by`, chọn sẵn «Giữ bản máy», nêu tên mục kéo nó ([P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md)). Phiếu gộp sau thì nối.
 
 ## Miền hỗ trợ
 

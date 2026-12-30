@@ -137,7 +137,8 @@ pub(super) fn live_volume(conn: &Connection, id: Uuid) -> Result<Option<VolumeId
         .optional()?)
 }
 
-/// Trả hồ sơ về Truyện khi N2 xóa hay Lưu trữ Quyển, và xếp lại hồ sơ chưa dời tiếp khi hoàn tác xóa.
+/// Trả hồ sơ về Truyện khi N2 xóa hay Lưu trữ Quyển, và xếp lại hồ sơ chưa dời tiếp khi hoàn tác xóa
+/// hoặc khôi phục Quyển.
 /// Hồ sơ đã gộp hay đang ở Lưu trữ đi cùng, để hoàn tác gộp và khôi phục không trỏ vào Quyển đã xóa.
 pub struct WikiVolumeLifecycle;
 
@@ -172,7 +173,8 @@ impl VolumeLifecycleHook for WikiVolumeLifecycle {
                 }
                 moved.sort_unstable();
             }
-            VolumeLifecycleAction::UndoDelete { placements } => {
+            VolumeLifecycleAction::UndoDelete { placements }
+            | VolumeLifecycleAction::Restore { placements } => {
                 let mut restore = tx.prepare(
                     "INSERT INTO wiki_placements (context_id, profile_id, volume_id)
                      SELECT ?1, p.profile_id, ?3

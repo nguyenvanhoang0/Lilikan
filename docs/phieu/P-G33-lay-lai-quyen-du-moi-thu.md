@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Lưu trữ, Wiki, Ý tưởng, Timeline.
 - **Bản sửa của** Không có. Câu hỏi 1 của [đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). Chủ dự án chốt 30/12 14:09 theo đề xuất, thay Bất biến 4 (câu cuối) của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) và ca 6 của [P-A32](P-A32-diem-noi-vong-doi-quyen.md). TL sửa 30/12 theo mô phỏng [#1431](https://github.com/nguyenvanhoang0/Lilikan/pull/1431). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1439](https://github.com/nguyenvanhoang0/Lilikan/pull/1439).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1439 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1439 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A32](P-A32-diem-noi-vong-doi-quyen.md), [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md), [P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp); **Mở khóa** [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md)
 
 ## Mục lục đọc
@@ -72,14 +72,15 @@ Quyển 2 có sáu Chương, hai hồ sơ riêng, ba ý, bốn cảnh dự kiế
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1 đỏ ở cả ba mô-đun trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1 đỏ ở cả ba mô-đun trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1458 đã duyệt Đạt.
 
 ## Không làm
 
@@ -87,4 +88,16 @@ Quyển 2 có sáu Chương, hai hồ sơ riêng, ba ý, bốn cảnh dự kiế
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 11/11 mục của phiếu, 12/12 mục `bat-dau`, 1/1 mục `ma-rust`. Ngoài mục lục: `narrative.rs` dòng 1–368 (đường `apply` và gửi lại), `archive_commands.rs` dòng 60–345, `m04_tl/scene.rs` dòng 285–335 (chỗ gọi dấu dời tiếp), mô phỏng #1431, #1439.
+- **Trạng thái:** `cho_duyet`, PR #1458. CI chưa chạy xong lúc ghi, nên ô cuối của Nghiệm thu để trống.
+- **Đã làm:** `VolumeLifecycleAction::Restore`; `restore_volume`, `vault_restore` nhận điểm nối Quyển và gọi chúng sau khi Quyển đã rời Lưu trữ, trong cùng giao dịch. Lượt cất ghi `moved_again: false`; `previous_placements` dùng chung cho hoàn tác xóa (khóa chưa có) và khôi phục (khóa bằng `false`). `invalidate_volume_undo_placement` nhận thêm `volume_archive`, kể cả lượt cất sinh ra từ hoàn tác khôi phục. Hoàn tác khôi phục chỉ so Chương và bản thảo. Câu ở hộp Lưu trữ đổi như phiếu.
+- **Ca đỏ → xanh:** 13 ca đỏ trên mã cũ (11 ở lõi, 2 ở `src-tauri`), hồi quy ca 5, 6. Gỡ tạm từng điều kiện mới (sáu kiểu) thì đúng ca của nó đỏ lại.
+- **Sửa kỳ vọng cũ:** `undo_volume_restore_ipc` (P-A81) và `archiving_a_volume_releases_its_profiles` (P-M87) khẳng định ba loại ở lại Truyện sau khôi phục, trái quyết định 30/12; `every_archive_and_restore_is_reported_once` (P-A84) nay có thêm lời báo `volume restore`.
+- **Ngoài Phạm vi sửa:** `src-tauri/src/tests.rs`, `src-tauri/src/tests/module_hooks.rs`, chỉ là bộ thử, vì lý do trên.
+- **Hình:** chỉ đổi một câu chữ, không đổi khối nào, nên không lập nợ hình.
+- **Chạm #1296** ở `n2_library/` và `library.rs`: bên gộp sau lấy `main`. Lời gọi `restore_volume`, `vault_restore` mới cần thêm đối số điểm nối.
+- **Điểm nối:** lệnh gắn cảnh có sẵn vào bản văn sau này gọi `invalidate_volume_undo_placement`.
+- **Câu hỏi cho TL:** cảnh tạo từ vùng chọn của Chương trên `main` vẫn mang `planning_code = 'planned'`, nên khôi phục cũng trả nó về Quyển cùng Chương của nó. Tôi giữ vậy vì khớp Mục tiêu; đúng ý chứ?
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1458 đã gộp vào `main` qua PR ghép #1500. Cảnh từ vùng chọn được trả về cùng Chương: đúng ý. Mục Nên sửa sang P-F77.

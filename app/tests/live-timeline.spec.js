@@ -454,6 +454,12 @@ test("the story page hides the link while the feature is off", async ({
         command: "cfgScopeGet",
         patch: { features: { "tl.lin": { value: false } } },
       },
+      // Lõi tính Quyển theo Truyện; cầu mẫu thì luôn mở sẵn ở Quyển chưa chỉnh.
+      {
+        command: "cfgScopeGet",
+        callNumber: 2,
+        patch: { features: { "tl.lin": { value: false } } },
+      },
     ],
   });
   await expect(main(page)).toContainText(OFF);

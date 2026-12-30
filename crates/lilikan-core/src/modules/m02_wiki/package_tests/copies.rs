@@ -9,7 +9,7 @@ use super::super::{
 use super::*;
 use crate::{
     common::breakpoint::{is_breakpoint, with_breakpoints},
-    contracts::profile_merge::{MergePart, ProfileMerge, ProfileMergeHook},
+    contracts::profile_merge::{MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook},
     foundation::n1_vault::{
         archive::{ArchiveOperation, archive, restore},
         import::ImportLoadContext,
@@ -599,6 +599,15 @@ struct Hook(&'static str, Mutex<Vec<Value>>);
 impl ProfileMergeHook for Hook {
     fn part(&self) -> &'static str {
         self.0
+    }
+    fn survey(
+        &self,
+        _: &Transaction<'_>,
+        _: Uuid,
+        _: Uuid,
+        _: &mut MergeSurvey,
+    ) -> Result<(), AppError> {
+        Ok(())
     }
     fn merge(&self, _: &Transaction<'_>, op: &ProfileMerge) -> Result<MergePart, AppError> {
         Ok(MergePart {

@@ -16,14 +16,14 @@
 | 1 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1496–1505 | 1496–1505 | 325 |
 | 2 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 1555–1571 | 1555–1571 | 402 |
 | 3 | `docs/phieu/P-M91-dong-menh-de-va-goi-y-dong.md` | dòng 33–91 | 33–91 | 1.187 |
-| 4 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 1–120 | 1–120 | 404 |
-| 5 | `app/src/lib/features/propositions/sample.ts` | dòng 1–368 | 1–368 | 1.253 |
+| 4 | `app/src/lib/features/propositions/PropositionDetail.svelte` | dòng 1–137 | 1–137 | 404 |
+| 5 | `app/src/lib/features/propositions/sample.ts` | dòng 1–640 | 1–640 | 1.253 |
 | 6 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 77–137 | 77–137 | 321 |
-| 7 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 99–181 | 99–181 | 342 |
-| 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 181–215 | 181–215 | 148 |
+| 7 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 110–279 | 110–279 | 342 |
+| 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 238–272 | 238–272 | 148 |
 | 9 | `app/src/lib/features/propositions/sample-tables.ts` | dòng 1–3 | 1–3 | 57 |
 | 10 | `docs/thiet-ke/bang/A8-Menh-de.dc.html` | dòng 2108–2125 | 2108–2125 | 492 |
-| 11 | `app/tests/propositions.spec.js` | dòng 251–270 | 251–270 | 80 |
+| 11 | `app/tests/propositions.spec.js` | dòng 286–305 | 286–305 | 80 |
 
 ## Mục tiêu
 

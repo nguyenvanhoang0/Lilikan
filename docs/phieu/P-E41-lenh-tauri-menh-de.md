@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E41`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E41`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/wiki.rs` | dòng 1–107 | 1–107 | 249 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 129–477 | 129–477 | 1.273 |
+| 1 | `src-tauri/src/wiki.rs` | dòng 1–110 | 1–110 | 257 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 131–479 | 131–479 | 1.273 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 422–600 | 422–600 | 781 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 1–160 | 1–160 | 608 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/closings.rs` | dòng 391–639 | 391–639 | 1.074 |
 | 6 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 324–401 | 324–401 | 192 |
-| 7 | `src-tauri/src/library.rs` | dòng 258–293 | 258–293 | 77 |
+| 7 | `src-tauri/src/library.rs` | dòng 258–323 | 258–323 | 161 |
 | 8 | `crates/lilikan-core/src/modules/m06_prop/validation.rs` | dòng 1–75 | 1–75 | 223 |
 | 9 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 247–286 | 247–286 | 154 |
 
@@ -47,6 +47,7 @@ Cửa sổ thật tạo «Ai làm vỡ chậu cây?», thêm lượt chứng ki�
 - **Tên mệnh đề** ở Cần xử lý và Lưu trữ: thêm một nguồn tên theo khuôn `IdeaReviewNames`.
 - **Điểm nối của mô-đun:** [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã nối `PropositionPlaces` vào mọi lệnh dời, Lưu trữ, khôi phục và vào lượt xét lại sau khi nhập. Phiếu này chỉ thêm ca thử qua IPC. Không sửa N2, M4.
 - Tạo mệnh đề kèm đáp án, người tham gia và lượt đầu trong **một** lệnh, một giao dịch: lõi có thêm một hàm tạo trọn bộ, tách phần làm việc trong giao dịch của `create_proposition` và `create_turn` (nay mỗi hàm tự mở giao dịch); hai hàm cũ giữ chữ ký và hành vi. Đáp án gửi lên là `{ text hoặc profile_id, is_final }`, người là `{ profile_id, role }`. Lượt đầu trỏ đáp án bằng **số thứ tự** trong danh sách gửi lên, vì ID đáp án do lõi sinh. Hàm tạo trọn bộ suy ID đáp án bằng UUID v5 của `op_id` và số thứ tự, và ghi `created_utc_ms` của đáp án thứ n là `now + n`, để gửi lại vẫn trỏ đúng và đáp án hiện đúng thứ tự tác giả gõ; `create_proposition` cũ giữ nguyên. `Req` mang thêm ID riêng cho lượt, không trùng ID mệnh đề. Trùng câu hỏi: `conflict.state`, ID mệnh đề đã có ở `detail`, để màn mở mệnh đề đó.
+- **Thứ tự khi tắt Timeline** (duyệt [#1498](https://github.com/nguyenvanhoang0/Lilikan/pull/1498), TL chốt 31/12): `reorder_turns` gán lại đúng các số mà chỗ đó đang giữ, chỉ cấp số mới khi trùng; `last_sort` lấy số lớn nhất của cả Chương khi không có thứ tự cảnh. Ca: ba việc ở 20.1, ba việc ở 20.2, tắt Timeline, đổi thứ tự ở 20.2 thì 20.1 vẫn đứng trước. Phiếu cho phép sửa `m06_prop/turns.rs` và dòng M6 ở tài liệu 11.
 
 ## Miền hỗ trợ
 

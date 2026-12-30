@@ -9,15 +9,17 @@ Người duyệt (bạn, hoặc một AI khác duyệt chéo trước khi bạn 
 ## 1. Máy kiểm
 
 - [ ] **Khai báo đang duyệt trước khi đọc** (quyết định 19/12 của chủ dự án). Cổng bước 0 (`duyet-ke-hoach`, `duyet-1`, `duyet-2`) đạt thì bình luận một dòng lên PR «Đang duyệt kế hoạch · <tài khoản>» hoặc «Đang duyệt vòng N · <tài khoản>» rồi mới đọc. Đã có dòng khai báo của tài khoản khác cho cùng vòng mà chưa có báo cáo thì dừng, báo chủ dự án, không duyệt trùng. Lỡ có hai báo cáo cùng vòng, hoặc phiếu có hai PR mở: làm theo mục 9.
-- [ ] CI xanh cả Linux và Windows. Không gộp khi đỏ, kể cả lỗi "không liên quan". Ngoại lệ: PR TL, PR bổ sung tài liệu hoặc quy trình gộp không chờ CI; PR danh mục của TL theo điều kiện riêng (mục 8, "Gộp PR TL, tài liệu và quy trình"); gộp theo đợt và xung đột chỉ ở tài liệu (mục 8, "Gộp nhanh PR đã Đạt").
-- [ ] **CI theo loại thay đổi (23/12).** Job «Phạm vi thay đổi» xếp loại trước, rồi chỉ mở job nặng cần chạy. **Job bị bỏ qua (skipped) tính là đạt.** «CI 5/5» ở phiếu và quy trình cũ nay đọc là: mọi job được chạy đều xanh.
+- [ ] CI xanh ở mọi job được chạy; gộp thì cần lượt đủ cả Windows (dòng dưới). Không gộp khi đỏ, kể cả lỗi "không liên quan". Ngoại lệ: PR TL, PR bổ sung tài liệu hoặc quy trình gộp không chờ CI; PR danh mục của TL theo điều kiện riêng (mục 8, "Gộp PR TL, tài liệu và quy trình"); gộp theo đợt và xung đột chỉ ở tài liệu (mục 8, "Gộp nhanh PR đã Đạt").
+- [ ] **CI theo loại thay đổi (23/12).** Job «Phạm vi thay đổi» xếp loại trước, rồi chỉ mở job nặng cần chạy. **Job bị bỏ qua (skipped) tính là đạt.** «CI 5/5», «CI xanh cả Linux và Windows» ở phiếu và quy trình cũ nay đọc là: mọi job được chạy đều xanh. **Windows dồn về lúc gộp (30/12, chủ dự án đồng ý 22:28):** xem đoạn dưới bảng.
 
   | PR đổi | Job nặng được chạy |
   |---|---|
   | Tài liệu, phiếu, báo cáo định kì | không có |
-  | Chỉ `app/` | Giao diện, Linux và Windows (Windows gồm hai job, `1/2` và `2/2`) |
-  | Chỉ `crates/`, `src-tauri/`, `Cargo.*` | Lõi Rust, Linux và Windows; Tauri, Windows |
+  | Chỉ `app/` | Giao diện Linux, hai job `1/2` và `2/2` |
+  | Chỉ `crates/`, `src-tauri/`, `Cargo.*` | Lõi Rust Linux; Tauri Windows; thêm Lõi Rust Windows khi chạm phần kho, tệp |
   | `docs/phat-trien/sqlite/`, `docs/phat-trien/hop-dong/`, `tools/`, `.github/`, kiểu TS sinh, tệp của app mà mã Rust đọc, hoặc cả app và Rust | cả hai |
+
+  **Lượt đủ hai hệ điều hành** (thêm Giao diện Windows `1/2`, `2/2` và Lõi Rust Windows) chạy ở bốn nơi: đợt gộp (nhánh `lam/TL-ghep-dot-*`), `main`, chạy tay, và PR gắn nhãn `chạy-đủ`. PR **gộp riêng**, không qua đợt, thì TL gắn nhãn này rồi bấm «Re-run all jobs», chờ xanh mới gộp. Người làm cần kiểm sớm trên Windows thì xin TL gắn nhãn. Người duyệt không coi thiếu job Windows là lỗi. PR đổi `.github/`, `tools/ci_scope.sh`, cấu hình Playwright, Vite hay gói phụ thuộc tự chạy thêm phần Windows tương ứng.
 
   Từ 23/12 (P-C22, #630) bộ thử `src-tauri` trên Windows chạy ở job riêng «Tauri (windows-latest)»; Lõi Rust Windows chỉ còn lõi, Lõi Rust Linux vẫn chạy cả hai. Nhánh chưa lấy #630 thì nhóm ca đó vẫn nằm trong Lõi Rust (windows-latest). Danh sách đúng nằm ở `tools/ci_scope.sh`; tệp chưa biết loại thì chạy đủ. PR có commit mới thì lượt cũ tự hủy: chỉ đọc kết quả ở commit đầu nhánh. Phiếu cần giữ mọi lượt để đo thì xin TL gắn nhãn `giữ-ci`. Ở `main`, lượt đang xếp hàng bị lượt mới hơn thay, nên commit cũ của `main` có thể hiện «đã hủy»; lượt sau tính bù phần mã đó. Lượt `main` so với lượt xanh gần nhất: sau một lượt đỏ, lượt kế chạy lại phần mã đó dù chỉ đổi tài liệu, tới khi xanh. Chạy đủ bằng tay: nút Run workflow của `kiem.yml`, dùng trước khi phát hành.
 - [ ] Kiểu TS sinh ra đã commit (CI bước cuối).
@@ -222,9 +224,9 @@ Chủ dự án đồng ý 24/12 16:37. Hai cách dưới đây chỉ bớt lư�
 
 1. TL tạo nhánh `lam/TL-ghep-dot-<ngày>-<giờ>` từ `main` mới nhất, gộp từng PR vào bằng merge commit (không squash, không rebase, để GitHub tự ghi các PR là đã gộp).
 2. TL chỉ gỡ xung đột mà hai bên cùng thêm dòng và giữ được cả hai. Xung đột phải chọn hay viết lại mã thì đưa PR đó ra khỏi đợt, trả về người làm. Hai PR thêm migration trùng số cũng tách ra.
-3. Chạy cục bộ biên dịch bộ thử và các lệnh kiểm nhanh, rồi mở một PR ghép, thân PR liệt kê số PR và commit của từng PR. CI chạy một lần ở PR này, thay cho CI của từng PR.
+3. Chạy cục bộ biên dịch bộ thử và các lệnh kiểm nhanh, rồi mở một PR ghép, thân PR liệt kê số PR và commit của từng PR. CI chạy một lần ở PR này, thay cho CI của từng PR, và là lượt đầu tiên các PR đó chạy đủ trên Windows.
 4. CI xanh (hoặc theo hai quy tắc tạm ở mục 1): gộp PR ghép bằng merge commit. Trước khi gộp, đối chiếu đầu nhánh của từng PR còn đúng commit đã ghép. `main` có thêm mã từ lúc ghép thì lấy `main` vào và chờ lượt CI mới; chỉ thêm tài liệu thì gộp luôn.
-5. CI đỏ ngoài hai quy tắc tạm: tìm PR gây đỏ, dựng lại đợt không có PR đó, báo người làm kèm nhật ký.
+5. CI đỏ ngoài hai quy tắc tạm: tìm PR gây đỏ (chỉ đỏ ở Windows thì tìm trước ở PR chạm cùng màn, cùng tệp), dựng lại đợt không có PR đó, báo người làm kèm nhật ký.
 
 Quy tắc tạm của nhóm ca Tauri Windows xét theo từng PR: PR nào trong đợt sửa các tệp nêu ở quy tắc đó thì cả đợt không được dùng quy tắc.
 
@@ -232,7 +234,7 @@ Quy tắc tạm của nhóm ca Tauri Windows xét theo từng PR: PR nào trong 
 
 - Mọi tệp xung đột nằm trong `docs/`, trừ `docs/phat-trien/sqlite/` và `docs/phat-trien/hop-dong/`. Commit lấy `main` không sửa tay tệp nào khác.
 - PR và phần `main` mới thêm không chạm `src-tauri/` (máy của TL không chạy đủ bộ thử này), `.github/`.
-- Bản đã lấy `main` chạy đạt trên máy TL: mọi `tools/check_*.py`, `kiem_tra.py`, `kiem_hop_dong.py`; PR có `app/` thì thêm `pnpm run check`, `lint`, `format:check`, `build`, `node --test` và trọn bộ Playwright; PR có mã Rust thì thêm `cargo clippy` và `cargo test -p lilikan-core`. Máy TL chạy Linux, nên phần Windows dựa vào lượt CI xanh trước đó.
+- Bản đã lấy `main` chạy đạt trên máy TL: mọi `tools/check_*.py`, `kiem_tra.py`, `kiem_hop_dong.py`; PR có `app/` thì thêm `pnpm run check`, `lint`, `format:check`, `build`, `node --test` và trọn bộ Playwright; PR có mã Rust thì thêm `cargo clippy` và `cargo test -p lilikan-core`. Máy TL chạy Linux, nên phần Windows dựa vào lượt CI xanh trước đó; PR chưa có lượt đủ Windows thì đưa vào đợt gộp.
 - TL ghi vào bình luận PR: commit có CI xanh, commit gộp, lệnh đã chạy và số ca đạt.
 
 Thiếu một điều kiện thì chờ CI như mục 1. CI trên `main` đỏ ngay sau lượt gộp kiểu này thì TL xử lý trước mọi lượt gộp khác.

@@ -2,21 +2,21 @@
 
 - **Tạo lúc** 2026-12-30 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch, Cần xử lý, Bộ công cụ.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 15:41, câu 18 của [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md): mở mô-đun thì cảnh chưa ghi giờ vẫn vào Cần xử lý, không mở thì không; bật rồi thì chỉ tính cảnh có từ sau khi bật; muốn báo cả phần trước thì tác giả chọn quét. Thay Bất biến 5 của [P-M89](P-M89-gio-cua-canh.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md).
 
 - **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) ([P-M89](P-M89-gio-cua-canh.md), [P-E39](P-E39-lenh-tauri-lich.md) đã gộp); **Mở khóa** [P-E40](P-E40-noi-man-lich.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 42–86 | 42–86 | 1.134 |
 | 2 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 335–408 | 335–408 | 300 |
 | 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 600–755 | 600–755 | 523 |
-| 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 462–527 | 462–527 | 246 |
+| 4 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 469–546 | 469–546 | 256 |
 | 5 | `src-tauri/src/vault.rs` | dòng 344–366 | 344–366 | 147 |
 | 6 | `src-tauri/src/configuration.rs` | dòng 150–210 | 150–210 | 196 |
 
@@ -50,6 +50,7 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 | 9b | Cảnh cũ mất chỗ, gắn lại, kể cả sang Chương khác; bỏ gắn rồi gắn lại | không thêm việc nào |
 | 10 | Có giờ đầu; cảnh kế sớm hơn; xa quá ngưỡng; chưa có giờ; là cảnh cuối | có việc; có việc; không; không |
 | 11 | Sao lưu rồi phục hồi | mốc và việc như cũ |
+| 11b | Phục hồi, nhập gói tạo trước khi có cột này, rồi gắn lại một cảnh cũ | không thêm việc nào |
 | 12 | Sao chép Truyện, nhận Truyện từ gói vào kho khác | cảnh đi kèm không tự thành việc; mốc đặt sau lượt nhập |
 | 13 | Kho có Truyện đang bật từ trước phiếu này, chưa có mốc | lượt xét lại đầu tiên đặt mốc là lúc đó, việc cũ của kiểu tính trước đây đóng |
 | 14 | 3.000 cảnh | số câu SQL không theo số cảnh, trừ việc thật sự đổi |
@@ -61,7 +62,7 @@ Truyện 60 cảnh viết ba năm nay, hôm nay mới bật Thời gian thế gi
 
 ## Hợp đồng
 
-- `cal.time_review_since` ở `scope_settings` của Truyện, kiểu `int`, giờ UTC: lần bật gần nhất. Quét thì ghi 0. So với `first_text_utc_ms`: cột mới ở `tl_scenes`, ghi lúc cảnh có bản văn **lần đầu**, đặt một lần rồi không đổi, đi theo gói. Cảnh cũ đang có bản văn thì migration lấy giờ tạo cảnh.
+- `cal.time_review_since` ở `scope_settings` của Truyện, kiểu `int`, giờ UTC: lần bật gần nhất. Quét thì ghi 0. So với `first_text_utc_ms`: cột mới ở `tl_scenes`, ghi lúc cảnh có bản văn **lần đầu**, đặt một lần rồi không đổi, đi theo gói. Cảnh cũ đang có bản văn thì migration lấy giờ tạo cảnh; gói thiếu trường này thì lúc nhập dùng đúng luật đó.
 - Cảnh trước mốc **không** gửi vào `sync_scene_time_reviews`: hàm đó hiểu «không thiếu gì» là đã đủ giờ và xóa dấu bỏ qua, còn cảnh vắng mặt thì giữ dấu.
 - `cal_scene_time_scan` { `op_id`, `context_id` } trả `added`; `cal_scene_time_scan_undo` { `op_id`, `target_op_id` } trả mốc cũ. Số cảnh sẽ thêm đọc được **trước khi** bấm bằng `cal_scene_time_scan_preview` { `context_id` } trả { `untimed_before`, `can_scan` }: trang Cần xử lý không có danh sách cảnh để hỏi lệnh đọc giờ.
 - Khóa `check.background` có sẵn trong danh mục («Cách rà khi bật Nâng cao») là chuyện khác, không dùng ở đây.

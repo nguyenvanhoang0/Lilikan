@@ -86,6 +86,75 @@ pub(in crate::modules::m02_wiki) fn displaced_bodies(
     Ok(found)
 }
 
+/// Các mục của hồ sơ có bài viết sẽ chuyển khi gộp, kèm bài đó. Bài chưa từng có chữ ở lại.
+fn written<'a>(
+    conn: &Connection,
+    sections: &'a [ProfileSection],
+) -> Result<Vec<(&'a ProfileSection, DocId)>, AppError> {
+    let mut found = Vec::new();
+    for section in sections {
+        if let Some(doc) = section.body_doc_id
+            && !is_empty_body_doc(conn, doc)?
+        {
+            found.push((section, doc));
+        }
+    }
+    Ok(found)
+}
+
+/// Mục ở đích nhận thẳng được bài: chưa có bài, hoặc chỉ có bài rỗng sẽ nhường chỗ.
+fn takes_body(conn: &Connection, target: &ProfileSection) -> Result<bool, AppError> {
+    match target.body_doc_id {
+        Some(old) => is_empty_body_doc(conn, old),
+        None => Ok(true),
+    }
+}
+
+/// Mục đang ẩn ở đích sẽ làm khuất bài đang hiện ở `section` của nguồn. Đọc trên các mục của đích
+/// trước khi bài chuyển, để xem trước và lượt gộp nói cùng một điều.
+fn covering<'a>(
+    conn: &Connection,
+    from: &[ProfileSection],
+    there: &'a [ProfileSection],
+    section: &ProfileSection,
+) -> Result<Option<&'a str>, AppError> {
+    if hidden_by(from, section).is_some() {
+        return Ok(None);
+    }
+    let (target, parent) = match find(there, &section.code) {
+        Some(target) => (Some(target), target.parent_code.as_deref()),
+        None => (None, section.parent_code.as_deref()),
+    };
+    let parent = parent.and_then(|code| find(there, code));
+    // Mục nhỏ thêm mới lấy cờ của nguồn, nên chỉ mục lớn chứa nó mới làm khuất được.
+    let landing = match target {
+        Some(target) if target.parent_code.is_none() || takes_body(conn, target)? => Some(target),
+        _ => None,
+    };
+    Ok(parent
+        .into_iter()
+        .chain(landing)
+        .find(|item| item.hidden)
+        .map(|item| item.code.as_str()))
+}
+
+/// Số bài sẽ chuyển, và số bài trong đó đang hiện mà sang đích thì khuất.
+pub(super) fn count_bodies(
+    conn: &Connection,
+    scope: Uuid,
+    source: Uuid,
+    destination: Uuid,
+) -> Result<(u32, u32), AppError> {
+    let from = read_sections(conn, scope, source, true)?;
+    let there = read_sections(conn, scope, destination, true)?;
+    let (mut bodies, mut covered) = (0, 0);
+    for (section, _) in written(conn, &from)? {
+        bodies += 1;
+        covered += u32::from(covering(conn, &from, &there, section)?.is_some());
+    }
+    Ok((bodies, covered))
+}
+
 /// Hai hồ sơ của một lượt gộp, cùng phạm vi.
 pub(super) struct Pair {
     pub merge_id: Uuid,
@@ -102,14 +171,7 @@ impl Pair {
         tx: &Transaction<'_>,
     ) -> Result<(Vec<MovedBody>, Vec<String>), AppError> {
         let from = read_sections(tx, self.scope, self.source, true)?;
-        let mut written = Vec::new();
-        for section in &from {
-            if let Some(doc) = section.body_doc_id
-                && !is_empty_body_doc(tx, doc)?
-            {
-                written.push((section, doc));
-            }
-        }
+        let mut written = written(tx, &from)?;
         // Mục nhỏ có thể nằm dưới mục lớn vừa được thêm.
         written.sort_by_key(|(section, _)| section.parent_code.is_some());
 
@@ -118,6 +180,7 @@ impl Pair {
         for (section, doc) in written {
             let hidden = hidden_by(&from, section).is_some();
             let there = read_sections(tx, self.scope, self.destination, true)?;
+            let hidden_section = covering(tx, &from, &there, section)?.map(str::to_owned);
             let mut displaced_doc_id = None;
             let to_section = match find(&there, &section.code) {
                 None => {
@@ -134,11 +197,7 @@ impl Pair {
                     section.code.clone()
                 }
                 Some(target) => {
-                    let free = match target.body_doc_id {
-                        Some(old) => is_empty_body_doc(tx, old)?,
-                        None => true,
-                    };
-                    if free && (target.hidden || !hidden) {
+                    if takes_body(tx, target)? && (target.hidden || !hidden) {
                         displaced_doc_id = target.body_doc_id.map(|old| old.0);
                         target.code.clone()
                     } else {
@@ -151,14 +210,12 @@ impl Pair {
             // `body_doc_id` là duy nhất, nên nguồn phải nhả trước khi đích nhận.
             set_body(tx, self.source, &section.code, None)?;
             set_body(tx, self.destination, &to_section, Some(doc.0))?;
-            let now = read_sections(tx, self.scope, self.destination, true)?;
-            let covered = find(&now, &to_section).and_then(|target| hidden_by(&now, target));
             moved.push(MovedBody {
                 doc_id: doc.0,
                 from_section: section.code.clone(),
                 to_section,
                 displaced_doc_id,
-                hidden_section: covered.filter(|_| !hidden).map(str::to_owned),
+                hidden_section,
             });
         }
         Ok((moved, added))
@@ -259,6 +316,11 @@ impl Pair {
                     body.doc_id.as_bytes()
                 ],
             )?;
+            // Bài có thể chỉ nằm ở bản sao của đích sau một lượt nhập gói. Trỏ nguồn tới Doc không
+            // còn trong kho là hỏng khóa ngoại, nên phải biết đích đã nhả rồi mới ghi.
+            if released != 1 {
+                return Err(moved_elsewhere());
+            }
             let returned = tx.execute(
                 "UPDATE wiki_sections SET body_doc_id = ?3
                  WHERE profile_id = ?1 AND section_code = ?2 AND body_doc_id IS NULL",
@@ -268,8 +330,8 @@ impl Pair {
                     body.doc_id.as_bytes()
                 ],
             )?;
-            if (released, returned) != (1, 1) {
-                return Err(state_conflict("Moved Wiki body changed place after merge"));
+            if returned != 1 {
+                return Err(moved_elsewhere());
             }
             if let Some(old) = body.displaced_doc_id {
                 set_body(tx, self.destination, &body.to_section, Some(old))?;
@@ -304,6 +366,10 @@ impl Pair {
         )?;
         Ok(())
     }
+}
+
+fn moved_elsewhere() -> AppError {
+    state_conflict("Moved Wiki body changed place after merge")
 }
 
 fn find<'a>(sections: &'a [ProfileSection], code: &str) -> Option<&'a ProfileSection> {

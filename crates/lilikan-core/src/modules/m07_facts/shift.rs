@@ -29,24 +29,22 @@ type Groups = HashMap<(Uuid, String), HashSet<Uuid>>;
 
 /// Vì sao xét lại. Quyết định việc nào được mở, việc sẵn có thì luôn theo hiện trạng.
 #[derive(Clone, Copy)]
-enum Cause<'a> {
+enum Cause {
     /// Tác giả sửa dữ kiện: không mở việc.
     Edited,
     /// Mạch kể đổi: mở mọi lý do.
     Shifted,
-    /// Xét lại cả ngữ cảnh. Giữ lý do của các việc đã xong.
-    Rechecked(&'a HashMap<Uuid, String>),
+    /// Xét lại cả ngữ cảnh.
+    Rechecked,
 }
-impl Cause<'_> {
+impl Cause {
     // Xét lại không biết mâu thuẫn do dời hay do tác giả tự ghi, nên không mở việc vì nó
-    // (P-M69 Bất biến 6). Việc đã xong mà lý do vẫn như cũ thì vẫn xong.
-    fn may_open(self, fact: Uuid, reason: &str) -> bool {
+    // (P-M69 Bất biến 6). Việc tác giả đã đóng thì N2 giữ.
+    fn may_open(self, reason: &str) -> bool {
         match self {
             Self::Edited => false,
             Self::Shifted => true,
-            Self::Rechecked(settled) => {
-                reason != "conflict" && settled.get(&fact).is_none_or(|old| old != reason)
-            }
+            Self::Rechecked => reason != "conflict",
         }
     }
 }
@@ -113,25 +111,7 @@ impl FactsShift<'_> {
             storage::READABLE
         ))?;
         group(q.query([context.to_bytes()])?, &mut groups)?;
-        let mut q = tx.prepare_cached(
-            "SELECT json_extract(payload,'$.fact_id'),json_extract(payload,'$.reason')
-             FROM review_queue
-             WHERE source_part='m07_moc' AND item_kind='moc_shift_impact' AND context_id=?1
-               AND state='done'",
-        )?;
-        let mut settled = HashMap::new();
-        let mut rows = q.query([context.to_bytes()])?;
-        while let Some(r) = rows.next()? {
-            settled.insert(fact_id(&r.get::<_, String>(0)?)?, r.get(1)?);
-        }
-        self.sync_groups(
-            tx,
-            (scope, context),
-            groups,
-            true,
-            Cause::Rechecked(&settled),
-            now,
-        )
+        self.sync_groups(tx, (scope, context), groups, true, Cause::Rechecked, now)
     }
 
     fn update(
@@ -179,7 +159,7 @@ impl FactsShift<'_> {
         (scope, context): (Uuid, ContextId),
         groups: Groups,
         enabled: bool,
-        cause: Cause<'_>,
+        cause: Cause,
         now: UtcMs,
     ) -> Result<(), AppError> {
         if groups.is_empty() {
@@ -246,7 +226,7 @@ impl Reviews<'_, '_> {
             removed,
         )
     }
-    fn sync(&self, ids: &HashSet<Uuid>, cause: Cause<'_>) -> Result<(), AppError> {
+    fn sync(&self, ids: &HashSet<Uuid>, cause: Cause) -> Result<(), AppError> {
         let removed = matches!(cause, Cause::Edited);
         for item in history::ordered(self.view, self.rows(removed)?) {
             if !ids.contains(&item.fact_id) {
@@ -271,13 +251,13 @@ impl Reviews<'_, '_> {
         Ok(())
     }
 
-    fn settle(&self, fact: Uuid, reason: Option<&str>, cause: Cause<'_>) -> Result<(), AppError> {
-        let open = reason.is_some_and(|reason| cause.may_open(fact, reason));
+    fn settle(&self, fact: Uuid, reason: Option<&str>, cause: Cause) -> Result<(), AppError> {
+        let open = reason.is_some_and(|reason| cause.may_open(reason));
         self.review(fact).sync(self.tx, reason, self.now, open)
     }
 
     // Khi Timeline tắt chỉ N2 còn xác nhận được Chương hiện diện.
-    fn chapters_only(&self, ids: &HashSet<Uuid>, cause: Cause<'_>) -> Result<(), AppError> {
+    fn chapters_only(&self, ids: &HashSet<Uuid>, cause: Cause) -> Result<(), AppError> {
         let mut q = self.tx.prepare_cached(
             "SELECT 1 FROM chapter_placements p JOIN chapters c ON c.chapter_id=p.chapter_id
              JOIN objects o ON o.object_id=c.chapter_id
@@ -311,10 +291,12 @@ impl Reviews<'_, '_> {
 
 impl Facts<'_, '_> {
     pub(super) fn refresh(&self, v: &View, now: UtcMs) -> Result<(), AppError> {
+        // Việc tác giả đã đánh dấu xong cũng phải biết nguyên nhân đã hết. Lượt gộp hồ sơ không
+        // đổi đích của việc đã xong, nên tìm nó theo dữ kiện.
         let mut query = self.tx.prepare_cached(
             "SELECT scope_id,json_extract(payload,'$.fact_id') FROM review_queue
-             WHERE source_part='m07_moc' AND context_id=? AND target_id=?
-               AND state IN ('open','dismissed') AND json_extract(payload,'$.attribute_code')=?",
+             WHERE source_part='m07_moc' AND context_id=? AND (target_id=? OR state='done')
+               AND closed_by IS NOT 'app' AND json_extract(payload,'$.attribute_code')=?",
         )?;
         let mut rows = query.query(params![
             self.context_id.to_bytes(),

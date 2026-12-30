@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, trang Truyện, trang Quyển.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19: 35 nháp nay mất khoảng 280 lần bấm.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19: 35 nháp nay mất khoảng 280 lần bấm. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) đã gộp #1353); **Mở khóa** —
+- **Cần có trước** [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md), [P-T25](P-T25-danh-sach-va-trang-doc.md), [P-F73](P-F73-khung-danh-sach-va-trang-doc.md) ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) đã gộp #1353); **Mở khóa** —
 - **Tạm giữ** (chủ dự án 29/12 21:23): chờ [P-T25](P-T25-danh-sach-va-trang-doc.md) áp kiểu danh sách mới. TL viết lại phần danh sách theo bảng mới rồi mới mở.
 
 ## Mục lục đọc
@@ -31,6 +31,9 @@
 | 3 | Lượt sau | nơi nhận nhớ Truyện, Quyển vừa chọn trong phiên |
 | 4 | Một bản đang mở để viết | không ghi gì, nêu tên bản đó, còn nguyên các dấu chọn |
 | 5 | Xếp «Sửa gần nhất» | không kéo, không Lên, Xuống |
+| 5b | ⋯ của bản thảo, «Sao chép…»; ⋯ của Chương, «Sao thành bản thảo…» | chọn Thư viện, Truyện hay Quyển; xong có Hoàn tác |
+| 5c | Bản gốc có liên kết tên, cảnh | thông báo ghi «3 liên kết, 2 cảnh không đi theo»; đầu bản sao có dòng «Sao chép từ …», bấm thì mở bản gốc nếu còn |
+| 5d | «Đã tạo Chương 6» từ bản thảo | thông báo có Hoàn tác, bản thảo về chỗ cũ; Ctrl+Z của [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md) đi cùng đường |
 | 6 | Kho chỉ đọc; chỉ dùng bàn phím | mờ kèm lý do; đủ lối |
 
 ## Phạm vi sửa
@@ -42,6 +45,8 @@
 - Hộp chọn nơi nhận dùng lại hộp của P-B60; cách đánh dấu nhiều dòng dùng lại của hộp Gom Chương.
 - Tab Bản thảo ở trang Quyển do [P-E91](P-E91-sap-lai-trang-quyen.md) dựng: phiếu nào gộp sau thì chuyển.
 - Lõi của [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) có thể nêu một bản thảo hai lần trong `fields` cùng lý do `in_use`: màn gộp trùng; tiện thì sửa ở `draft_moves.rs` (bỏ cặp `Blocked::add` đã giữ), phiếu cho phép kèm một ca.
+- Danh sách dựng trên khung của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md); chọn nhiều dùng lại phần [P-E91](P-E91-sap-lai-trang-quyen.md) thêm vào khung. E91 chưa gộp thì phiếu này làm phần đó, bên gộp sau lấy `main`.
+- Sao chép dùng lệnh của [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md) và cùng hộp chọn nơi nhận. Nút Hoàn tác bị từ chối thì nói đúng lý do lõi trả.
 
 ## Miền hỗ trợ
 

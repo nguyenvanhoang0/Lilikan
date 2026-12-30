@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E97`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E97`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–521 | 1–521 | 2.030 |
+| 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–528 | 1–528 | 2.088 |
 | 2 | `docs/phieu/P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md` | dòng 36–60 | 36–60 | 748 |
-| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 28–46 | 28–46 | 620 |
-| 4 | `src-tauri/src/state.rs` | dòng 41–133 | 41–133 | 371 |
-| 5 | `src-tauri/src/state.rs` | dòng 249–309 | 249–309 | 222 |
-| 6 | `src-tauri/src/editor.rs` | dòng 213–262 | 213–262 | 223 |
+| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 33–51 | 33–51 | 620 |
+| 4 | `src-tauri/src/state.rs` | dòng 44–153 | 44–153 | 429 |
+| 5 | `src-tauri/src/state.rs` | dòng 280–344 | 280–344 | 219 |
+| 6 | `src-tauri/src/editor.rs` | dòng 212–258 | 212–258 | 220 |
 | 7 | `src-tauri/src/journal/worker.rs` | dòng 285–345 | 285–345 | 270 |
 | 8 | `src-tauri/src/backup/automatic.rs` | dòng 96–120 | 96–120 | 122 |
-| 9 | `src-tauri/src/backup/automatic.rs` | dòng 347–375 | 347–375 | 79 |
+| 9 | `src-tauri/src/backup/automatic.rs` | dòng 351–379 | 351–379 | 91 |
 | 10 | `src-tauri/src/tests/package_jobs/automatic/library.rs` | dòng 310–336 | 310–336 | 85 |
-| 11 | `src-tauri/src/tests/wiki_volumes.rs` | dòng 10–40 | 10–40 | 89 |
+| 11 | `src-tauri/src/tests/wiki_volumes.rs` | dòng 10–41 | 10–41 | 90 |
 
 ## Mục tiêu
 

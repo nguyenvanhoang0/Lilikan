@@ -212,16 +212,23 @@ test("P-E60 case 6: leaving saves once, from the editor and from the capture dia
 
   await button(page, "Ghi ý").first().click();
   await capture(page).getByLabel("Nội dung").fill("Ý lúc đổi màn");
-  const before = await page.evaluate(() => location.hash);
   await fault(page, { command: "ideaCreate", code: "db.busy" });
-  await page.evaluate(() => (location.hash = "#/library"));
+  await button(capture(page), "Ghi ý").click();
   await expect(capture(page).getByRole("alert")).toBeVisible();
-  await expect.poll(() => page.evaluate(() => location.hash)).toBe(before);
+  // Đổi màn thì chữ ở hộp giữ lại như Esc, không tự thành ý (P-F11, ca 5c).
   await page.evaluate(() => (location.hash = "#/library"));
   await expect(page.locator("[data-ideas-main]")).toHaveCount(0);
+  expect(await calls(page, "ideaCreate")).toHaveLength(2);
+  await page.goBack();
+  await button(page, "Ghi ý").first().click();
+  await expect(capture(page).getByLabel("Nội dung")).toHaveValue(
+    "Ý lúc đổi màn",
+  );
+  await button(capture(page), "Thử lại").click();
+  await expect(body(page)).toHaveValue("Ý lúc đổi màn");
   const [, failed, sent] = await calls(page, "ideaCreate");
   expect(sent.body).toBe("Ý lúc đổi màn");
-  expect(sent.op_id).not.toBe(failed.op_id);
+  expect(sent.op_id).toBe(failed.op_id);
 });
 
 test("P-E60 case 11: closing commits the word being composed", async ({

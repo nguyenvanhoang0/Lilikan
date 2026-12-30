@@ -5,9 +5,9 @@ import type { AppCommands } from "../../bridge/app-commands";
 import type { LibraryId } from "../../types/gen/LibraryId";
 import type { DocTarget } from "../../types/gen/DocTarget";
 import type { DocHome, StudioContext } from "../../workspace/studio-context";
-import { IdeaCapture, libraryOf } from "./capture.svelte";
+import { IdeaCapture, libraryOf } from "../../workspace/idea-capture.svelte";
 import type { ScopeFilter } from "./ideas";
-import { placeOf, type CapturePlace } from "./place";
+import { placeOf, type WritingCapturePlace } from "./place";
 
 export class IdeaBook {
   filter = $state<ScopeFilter>("draft");
@@ -45,7 +45,7 @@ export class PlaceWatch {
     const doc = this.#doc();
     return doc ? this.#studio.homeOf(doc) : undefined;
   });
-  readonly place: CapturePlace | undefined = $derived.by(() => {
+  readonly place: WritingCapturePlace | undefined = $derived.by(() => {
     const doc = this.#doc();
     return doc && this.home && placeOf(doc, this.home, this.library);
   });

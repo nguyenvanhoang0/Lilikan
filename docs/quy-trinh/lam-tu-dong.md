@@ -106,7 +106,7 @@ BƯỚC 0 · CHỌN VIỆC (chưa đọc tài liệu khác, chưa dựng môi tr
    git fetch origin && git switch main && git pull --ff-only
    PHIEN=$(date -u +%d%H%M)-$RANDOM. gh không dùng được thì trả lời "Không có GitHub, dừng". gh báo GraphQL bị chặn thì dùng các lệnh REST ở mục 4.
    0a. python3 docs/quy-trinh/cong-cu/hang_viec.py tiep <cặp>
-       Lệnh in PR cần SỬA hoặc TIẾP mà không có ai đang làm, PR mở khóa nhiều phiếu đứng trước. Từ trên xuống: đọc bình luận mới nhất; PR đang chờ TL hay chủ dự án trả lời thì bỏ qua. Sang nhánh của PR, chạy python3 tools/check_phieu_doc.py --gate sua-gop-y <mã> <số> (SỬA) hoặc --gate tiep-tuc <mã> <số> (TIẾP); có DỪNG thì xét PR kế. "Commit của bạn" hiểu là commit cuối của nhánh.
+       Lệnh in PR cần SỬA hoặc TIẾP mà không có ai đang làm; PR chờ duyệt mà xung đột với main cũng là SỬA, vì GitHub không chạy CI cho nó, PR mở khóa nhiều phiếu đứng trước. Từ trên xuống: đọc bình luận mới nhất; PR đang chờ TL hay chủ dự án trả lời thì bỏ qua. Sang nhánh của PR, chạy python3 tools/check_phieu_doc.py --gate sua-gop-y <mã> <số> (SỬA) hoặc --gate tiep-tuc <mã> <số> (TIẾP); có DỪNG thì xét PR kế. "Commit của bạn" hiểu là commit cuối của nhánh.
    0b. Không có việc ở 0a: python3 docs/quy-trinh/cong-cu/hang_viec.py lam <cặp>
        Từ trên xuống, lấy phiếu đầu tiên thỏa cả: --gate bat-dau <mã> không có DỪNG (bỏ qua dòng "phiên đầu chỉ nộp kế hoạch"); python3 tools/phieu_pr_mo.py --nhan <mã> thoát 0; git ls-remote origin "refs/heads/lam/<mã>-*" không có nhánh nào có commit trong 1 giờ qua. Phiếu sửa cùng tệp với PR đang mở thì xét phiếu kế trước; không còn phiếu khác thì vẫn nhận và ghi trong thân PR "Chạm #<số> ở <tệp>: bên gộp sau lấy main".
    Không có việc: trả lời "Không có việc" và dừng, không đổi gì trên repo.
@@ -182,7 +182,7 @@ Bạn mô phỏng phiếu của repo nguyenvanhoang0/Lilikan, phần <le hoặc 
 Chủ dự án giao 28/12 23:39. TL chạy trong hội thoại của mình, mỗi giờ một lượt, theo thứ tự:
 
 1. **Xem toàn repo:** `main` có đỏ không, PR mở, PR kẹt, phiên chết giữa chừng. `main` đỏ ngoài các ca chập chờn đã biết thì xử lý trước, chưa gộp mã.
-2. **Gộp theo ngưỡng.** `hang_viec.py gop` in PR nào gộp được. Đủ một trong hai ngưỡng thì gộp **mọi** PR đang gộp được thành một đợt ([duyet-pr.md](duyet-pr.md), Gộp nhanh PR đã Đạt), CI chạy một lần:
+2. **Gộp theo ngưỡng.** `hang_viec.py gop` in PR nào gộp được. Đủ một trong hai ngưỡng thì gộp **mọi** PR đang gộp được thành một đợt ([duyet-pr.md](duyet-pr.md), Gộp nhanh PR đã Đạt), CI chạy một lần, đủ cả Windows:
    - từ **2** PR mở khóa nhiều phiếu (mỗi PR từ 3 phiếu trở lên, tính cả gián tiếp);
    - hoặc từ **4 đến 6** PR đã Đạt bất kỳ.
 
