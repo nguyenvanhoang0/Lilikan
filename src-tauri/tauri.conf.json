@@ -9,7 +9,7 @@
     "frontendDist": "../app/dist"
   },
   "app": {
-    "windows": [{ "title": "Lilikan", "decorations": false, "shadow": true }]
+    "windows": [{ "title": "Lilikan", "decorations": false, "shadow": true, "visible": false }]
   },
   "bundle": {
     "active": true,

@@ -477,10 +477,10 @@ test("B59-8 the way back returns to the page that opened the draft", async ({
   await back(page).click();
   await expect(heading(page)).toHaveText(STORY.title);
 
-  // Mở thẳng bằng địa chỉ thì không có nơi mở, về Thư viện.
+  // Mở thẳng bằng địa chỉ thì không có nơi mở: Chương thuộc Truyện nào về Truyện đó (phiếu P-E81, ca 9).
   await page.goto("about:blank");
   await page.goto(`/${CHAPTER_URL}`);
-  await expect(back(page)).toHaveText("← Thư viện");
+  await expect(back(page)).toHaveText("← Truyện");
 });
 
 test("B59-8 a Chapter also returns to the page that opened it", async ({

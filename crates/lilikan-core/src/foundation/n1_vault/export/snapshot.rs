@@ -1,6 +1,9 @@
 //! Chụp nguồn xuất trước khi xử lý tệp và giữ dữ liệu của những mục chưa công bố.
 
-use std::path::PathBuf;
+use std::{
+    collections::{BTreeMap, HashMap, HashSet},
+    path::PathBuf,
+};
 
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
@@ -9,8 +12,9 @@ use uuid::Uuid;
 
 use super::{
     ExportScope,
-    files::{Destination, file_name, inspect_destination, markdown_hash},
+    files::{Destination, inspect_destination, markdown_hash},
     markdown::to_markdown,
+    naming::{chapter_labels, file_names, folded},
 };
 use crate::{
     common::{
@@ -39,6 +43,9 @@ pub(super) struct Manifest {
     pub selection: Selection,
     pub context_id: ContextId,
     pub item_count: i64,
+    // Số tệp lấy từ Lưu trữ; việc lưu trước P-G29 không có trường này.
+    #[serde(default)]
+    pub archived_count: i64,
 }
 
 pub(super) struct Snapshot {
@@ -49,6 +56,7 @@ pub(super) struct Snapshot {
 #[derive(Deserialize, Serialize)]
 pub(super) struct Item {
     pub file_name: String,
+    // Dòng đầu của tệp: tên Chương, hoặc nhãn theo số khi Chương chưa có tên.
     pub title: String,
     pub doc_id: DocId,
     pub role: String,
@@ -81,27 +89,34 @@ impl Manifest {
         let context_id = select_context(conn, &selection)?;
         let chapters = select_chapters(conn, &selection, context_id)?;
         let item_count = i64::try_from(chapters.len()).map_err(record_error)?;
+        let labels = chapter_labels(conn, context_id)?;
+        let mut names = file_names(&selection.directory, &labels);
+        let labels: HashMap<_, _> = labels.into_iter().collect();
+        let mut archived_count = 0;
         let mut items = Vec::with_capacity(chapters.len());
-        for (index, chapter) in chapters.into_iter().enumerate() {
+        for chapter in chapters {
+            let label = labels.get(&chapter.id).ok_or_else(invalid_snapshot)?;
+            let file_name = names.remove(&chapter.id).ok_or_else(invalid_snapshot)??;
+            archived_count += i64::from(label.is_archived());
+            let title = label.heading();
             let doc_id = chapter.doc_id.ok_or_else(|| {
                 AppError::new("notfound.object")
                     .with_detail(format!("Chapter {} has no main document", chapter.id.0))
             })?;
             let (revision_id, content) =
                 capture_main(conn, context_id, doc_id, selection.include_archived)?;
-            let file_name = file_name(&selection.directory, index + 1, &chapter.title)?;
             let replace_hash = if selection.replace_existing
                 && let Destination::File(existing) =
                     inspect_destination(&selection.directory.join(&file_name))?
             {
-                let markdown = to_markdown(&chapter.title, content.clone())?;
+                let markdown = to_markdown(&title, content.clone())?;
                 (existing != markdown_hash(markdown.as_bytes())).then_some(existing)
             } else {
                 None
             };
             let item = Item {
                 file_name,
-                title: chapter.title,
+                title,
                 doc_id,
                 role: chapter.role.ok_or_else(invalid_snapshot)?,
                 language: chapter.language.ok_or_else(invalid_snapshot)?,
@@ -117,6 +132,7 @@ impl Manifest {
                 selection,
                 context_id,
                 item_count,
+                archived_count,
             },
             items,
         }))
@@ -129,6 +145,66 @@ impl Manifest {
         }
         Ok(())
     }
+}
+
+/// Tệp của các lượt xuất trước còn nguyên trong thư mục đích mà lượt này không ghi (P-G29, ca 3).
+/// Xuất cả Truyện so với mọi lượt; xuất một Quyển hay một Chương chỉ so với lượt của chính nó.
+pub(super) fn leftover_files(
+    conn: &Connection,
+    job_id: Uuid,
+    manifest: &Manifest,
+) -> Result<Vec<String>, AppError> {
+    let selection = &manifest.selection;
+    let jobs = conn
+        .prepare(
+            "SELECT job_id FROM op_jobs
+             WHERE job_kind = 'vault_export' AND scope_id = ?1 AND phase = 'done' AND job_id <> ?2",
+        )?
+        .query_map(
+            params![selection.story_id.to_bytes(), job_id.as_bytes()],
+            |row| row.get::<_, [u8; 16]>(0).map(Uuid::from_bytes),
+        )?
+        .collect::<Result<Vec<_>, _>>()?;
+    // Một tên có thể qua nhiều lượt với nội dung khác nhau: khớp băm của lượt nào cũng là tệp ta ghi.
+    let mut earlier = BTreeMap::<String, HashSet<String>>::new();
+    for job in jobs {
+        let Some(previous) = Manifest::load(conn, job)? else {
+            continue;
+        };
+        if previous.context_id != manifest.context_id
+            || previous.selection.directory != selection.directory
+            || (selection.scope != ExportScope::Story
+                && previous.selection.scope != selection.scope)
+        {
+            continue;
+        }
+        for index in 0..previous.item_count {
+            let item = Item::load(conn, job, index)?;
+            if let Some(hash) = item.sha256 {
+                earlier.entry(item.file_name).or_default().insert(hash);
+            }
+        }
+    }
+    if earlier.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut current = HashSet::new();
+    for index in 0..manifest.item_count {
+        current.insert(folded(&Item::load(conn, job_id, index)?.file_name));
+    }
+    let mut leftovers = Vec::new();
+    for (name, hashes) in earlier {
+        if current.contains(&folded(&name)) {
+            continue;
+        }
+        // Lượt xuất đã xong, nên tệp cũ không đọc được thì chỉ thôi nhắc, không làm hỏng việc.
+        if let Ok(Destination::File(actual)) = inspect_destination(&selection.directory.join(&name))
+            && hashes.contains(&actual)
+        {
+            leftovers.push(name);
+        }
+    }
+    Ok(leftovers)
 }
 
 impl Snapshot {
@@ -225,7 +301,6 @@ fn select_context(conn: &Connection, selection: &Selection) -> Result<ContextId,
 
 struct ChapterSource {
     id: ChapterId,
-    title: String,
     doc_id: Option<DocId>,
     role: Option<String>,
     language: Option<String>,
@@ -262,7 +337,7 @@ fn select_chapters(
     // Danh sách N2 chỉ đọc mục đang hoạt động. Lượt xuất cần cùng một mốc
     // cho vị trí, mục được chọn từ Lưu trữ, Doc chính và các tip N4.
     let mut stmt = conn.prepare(
-        "SELECT p.chapter_id, c.title, d.doc_id, link.role_code, d.language_tag
+        "SELECT p.chapter_id, d.doc_id, link.role_code, d.language_tag
          FROM chapter_placements p
          JOIN chapters c ON c.chapter_id = p.chapter_id
          JOIN objects o ON o.object_id = c.chapter_id
@@ -296,10 +371,9 @@ fn select_chapters(
             |row| {
                 Ok(ChapterSource {
                     id: ChapterId::from_bytes(row.get(0)?),
-                    title: row.get(1)?,
-                    doc_id: row.get::<_, Option<[u8; 16]>>(2)?.map(DocId::from_bytes),
-                    role: row.get(3)?,
-                    language: row.get(4)?,
+                    doc_id: row.get::<_, Option<[u8; 16]>>(1)?.map(DocId::from_bytes),
+                    role: row.get(2)?,
+                    language: row.get(3)?,
                 })
             },
         )?

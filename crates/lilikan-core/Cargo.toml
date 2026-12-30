@@ -29,6 +29,7 @@ fs2.workspace = true
 zip.workspace = true
 flate2.workspace = true
 crc32fast.workspace = true
+quick-xml.workspace = true
 [build-dependencies]
 toml.workspace = true
 

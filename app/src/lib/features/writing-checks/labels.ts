@@ -46,9 +46,14 @@ export function repeatText(finding: RepeatFinding, unit: string): RowText {
   };
 }
 
-export function lengthText(finding: LengthFinding, unit: string): RowText {
+export function lengthText(
+  finding: LengthFinding,
+  unit: string,
+  // Ngưỡng của đoạn dài.
+  over: number,
+): RowText {
   const { kind, count, excerpt, paragraphNo } = finding;
-  const params = { count, unit, excerpt, paragraph: paragraphNo };
+  const params = { count, unit, excerpt, paragraph: paragraphNo, over };
   return {
     title: t(`writing_checks.length.${kind}`, params),
     detail: t(`writing_checks.length.${kind}_detail`, params),
