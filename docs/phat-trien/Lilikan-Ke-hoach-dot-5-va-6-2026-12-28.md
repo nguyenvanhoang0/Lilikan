@@ -45,6 +45,8 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | M4 bước 3 | Làn góc nhìn (TL-06), kiểu xem Ngang; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» ở `tl.multi` | 3–4 | P-F26, P-F27 |
 | Chẩn đoán | Tạo gói chẩn đoán, xem trước phần đưa vào rồi mới lưu tệp | 1–2 | P-F28 |
 | M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); loại «Quên, thôi tin» (MD-82); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
+| M8 bước 2 | Sản lượng theo tháng, năm; chuỗi ngày viết (mặc định tắt, có ngày nghỉ); xuất nhật ký (MD-113, MD-115) | 2–3 | P-F49, P-F51 |
+| M9 bước 2 | Lịch đăng theo từng nơi, gỡ và đăng lại (MD-125, TD-03, mức Nâng cao). Tới lúc đó Bộ công cụ ghi «chưa có trong bản này» ở «Lịch đăng» | 2–3 | P-F57 |
 | Bước 11 | Nhánh, vòng lặp, định dạng bổ sung, nền tảng mới, Git hoặc AI | chưa ước lượng | quyết định sản phẩm |
 
 ## 4. Chờ chủ dự án chốt
@@ -58,3 +60,8 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 7. Đang viết lại dở (v2 mới có vài câu) thì bản nào được xuất, tìm, đếm chữ. TL đề xuất giữ chốt 02/12 (bản có chữ mới nhất), thêm ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» ở hộp Tạo phiên bản.
 8. Lưu một phiên bản có tên cho cả Truyện, ví dụ «Nháp 1». TL đề xuất có, sau bản đầu.
 9. Ý tưởng mức Nâng cao (IDEA-09): «Lưu bộ lọc này…», «Chọn nhiều ý…», Ưu tiên, gợi ý tên trong ý: sau bản đầu (HD-139).
+10. Mức Cơ bản có đặt mục tiêu viết theo tuần và theo phút không (P-F51, trái chốt 24/12 ở A1.2 #118). TL đề xuất có.
+11. Bản đầu có lệnh xóa toàn bộ nhật ký viết không (P-F50). TL đề xuất có, hỏi lại trước khi xóa.
+12. Đưa «Duyệt nhanh, vòng đời» của ý về mức Cơ bản không, vì Truyện mới nào cũng bật sẵn (P-F55). TL đề xuất có.
+13. Ghi lần đăng có lựa chọn «Chưa rõ bản» cho Chương đăng từ trước không, đổi chốt 22/12 (P-F57). TL đề xuất có.
+14. Bản đầu có ghi được nhiều nơi đăng cùng lúc không (P-F57). TL đề xuất có; lịch đăng, gỡ và đăng lại vẫn để sau.
