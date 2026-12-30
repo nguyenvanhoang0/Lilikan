@@ -24,6 +24,7 @@ pub(crate) use latest::latest_main_writes;
 pub use list::*;
 pub use main_version::*;
 pub use rename::*;
+pub(super) use rename::{has_other_label, take_label};
 pub use restore::*;
 pub use retention::{HistoryCleanup, prune_history};
 pub(super) use write_order::next_write_seq;

@@ -1,6 +1,6 @@
 //! Đặt, đổi hoặc bỏ tên của một phiên bản.
 
-use rusqlite::{OptionalExtension, Transaction, params};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
@@ -15,7 +15,7 @@ use crate::{
     foundation::{
         n1_vault::{
             core_events::{NewCoreEvent, append_core_event},
-            object_registry::touch_object,
+            object_registry::{read_object, touch_object},
             storage::{DbFile, Vault},
         },
         n2_library::update::{checked_title, invalid_field},
@@ -56,16 +56,12 @@ pub fn ver_rename(vault: &Vault, req: VerRenameReq, now: UtcMs) -> Result<VerRen
                 return Err(AppError::new("conflict.stale"));
             }
             write_label(tx, req.version_id, label.as_deref(), now)?;
-            append_core_event(
+            publish_renamed(
                 tx,
-                &NewCoreEvent {
-                    event_kind: "version.renamed",
-                    scope_id: head.scope_id,
-                    context_id: Some(req.context_id.0),
-                    object_id: Some(req.version_id),
-                    object_kind: Some("doc_version"),
-                    payload: Some(&serde_json::json!({ "op_id": req.op_id })),
-                },
+                head.scope_id,
+                Some(req.context_id.0),
+                req.version_id,
+                req.op_id.0,
                 now,
             )?;
         }
@@ -80,6 +76,58 @@ pub fn ver_rename(vault: &Vault, req: VerRenameReq, now: UtcMs) -> Result<VerRen
 pub(super) fn checked_label(raw: Option<&str>) -> Result<Option<String>, AppError> {
     let label = checked_title(raw.unwrap_or_default()).map_err(|_| invalid_field("label"))?;
     Ok((!label.is_empty()).then_some(label))
+}
+
+/// Phiên bản đang dùng được trong kho có tên khác `label` hay không.
+pub(in crate::foundation) fn has_other_label(
+    conn: &Connection,
+    version_id: Uuid,
+    label: Option<&str>,
+) -> Result<bool, AppError> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM doc_versions v JOIN objects o ON o.object_id = v.version_id
+                        WHERE v.version_id = ?1 AND v.label IS NOT ?2
+                          AND o.lifecycle = 'active' AND o.presence = 'present')",
+        params![version_id.as_bytes(), label],
+        |row| row.get(0),
+    )?)
+}
+
+/// Nhận tên phiên bản từ gói khi tác giả chọn bản gói cho Doc. Tên giữ nguyên như gói ghi.
+/// Phiên bản không còn dùng được trả `conflict.state`.
+pub(in crate::foundation) fn take_label(
+    tx: &Transaction<'_>,
+    version_id: Uuid,
+    label: Option<&str>,
+    job_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    write_label(tx, version_id, label, now)?;
+    let scope_id = read_object(tx, version_id)?.and_then(|object| object.owner_scope_id);
+    publish_renamed(tx, scope_id, None, version_id, job_id, now)
+}
+
+fn publish_renamed(
+    tx: &Transaction<'_>,
+    scope_id: Option<Uuid>,
+    context_id: Option<Uuid>,
+    version_id: Uuid,
+    op_id: Uuid,
+    now: UtcMs,
+) -> Result<(), AppError> {
+    append_core_event(
+        tx,
+        &NewCoreEvent {
+            event_kind: "version.renamed",
+            scope_id,
+            context_id,
+            object_id: Some(version_id),
+            object_kind: Some("doc_version"),
+            payload: Some(&serde_json::json!({ "op_id": op_id })),
+        },
+        now,
+    )?;
+    Ok(())
 }
 
 fn read_label(

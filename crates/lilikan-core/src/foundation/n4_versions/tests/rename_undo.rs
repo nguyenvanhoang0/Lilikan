@@ -333,6 +333,74 @@ fn undo_refuses_versions_something_else_points_to() {
     );
 }
 
+// Ca 4 trên bảng thật: đăng, bản dịch, neo, ghi chú, cảnh, tiến độ, Wiki và ý tưởng đều giữ được phiên bản.
+#[test]
+fn undo_refuses_versions_module_rows_point_to() {
+    let f = Fixture::new();
+    let v1_tip = write_text(&f.editor, f.target, "Chữ của v1");
+    let (_, v2) = f.create(5);
+    // Mỗi dòng chỉ cần đúng cột đang xét, nên tắt kiểm khóa ngoại và CHECK để khỏi dựng cả mô-đun.
+    let raw = rusqlite::Connection::open(f.directory.0.join("workspace.sqlite3")).unwrap();
+    raw.execute_batch("PRAGMA foreign_keys = OFF; PRAGMA ignore_check_constraints = ON;")
+        .unwrap();
+    let (revision, version) = (v2.revision_id, v2.version_id);
+    for (table, column, id) in [
+        ("pub_record_revisions", "revision_id", revision),
+        ("tr_sources", "source_revision_id", revision),
+        ("tr_sources", "translated_version_id", version),
+        ("tr_reviews", "source_revision_id", revision),
+        ("tr_reviews", "translated_revision_id", revision),
+        ("anchor_revisions", "revision_id", revision),
+        ("chapter_notes", "revision_id", revision),
+        ("work_progress", "revision_id", revision),
+        ("branch_fork_heads", "revision_id", revision),
+        ("wiki_chapter_reviews", "reviewed_revision_id", revision),
+        ("wiki_adoptions", "source_revision_id", revision),
+        ("route_nodes", "scene_id", version),
+        ("tl_scenes", "scene_id", version),
+        ("idea_uses", "target_id", version),
+        ("asset_uses", "target_id", version),
+        ("review_queue", "target_id", version),
+        ("relation_evidence", "link_object_id", version),
+    ] {
+        let mut columns = raw
+            .prepare(
+                "SELECT name, type FROM pragma_table_xinfo(?1)
+                 WHERE hidden = 0 AND name <> ?2 AND (pk > 0 OR \"notnull\")",
+            )
+            .unwrap();
+        let (mut names, mut values) = (vec![column.to_owned()], vec!["?1".to_owned()]);
+        for row in columns
+            .query_map([table, column], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })
+            .unwrap()
+        {
+            let (name, kind) = row.unwrap();
+            names.push(name);
+            values.push(
+                if kind == "BLOB" {
+                    "randomblob(16)"
+                } else {
+                    "1"
+                }
+                .to_owned(),
+            );
+        }
+        let insert = format!(
+            "INSERT INTO {table} ({}) VALUES ({})",
+            names.join(", "),
+            values.join(", ")
+        );
+        raw.execute(&insert, [id.as_bytes()]).unwrap();
+        let error = f.undo(version, v1_tip).unwrap_err();
+        assert_eq!(error.detail, Some(format!("Referenced by {table}")));
+        let delete = format!("DELETE FROM {table} WHERE {column} = ?1");
+        assert_eq!(raw.execute(&delete, [id.as_bytes()]).unwrap(), 1);
+    }
+    f.undo(version, v1_tip).unwrap();
+}
+
 // Đã rời v3 thì hoàn tác giữ nơi đang viết và không thu quyền sửa của bản khác.
 #[test]
 fn undo_after_leaving_keeps_the_current_place_and_grant() {
