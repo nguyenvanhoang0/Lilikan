@@ -286,3 +286,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-276 | 🟡 | Bảng lệnh và Mở nhanh | Menu nguồn sai: «Tìm và thay · Thêm» mà Soạn thảo không có menu «Thêm»; nên thêm vào P-F05 | mở |
 | HD-277 | 🟡 | Bảng lệnh và Mở nhanh | Chuột đứng yên và dòng đang chọn cùng một nền: hai dòng sáng như nhau; nên sửa thiết kế | mở |
 | HD-278 | 🟡 | Bảng lệnh và Mở nhanh | «Mở Hồ sơ mới» gõ «tạo hồ sơ» không ra; «Xuất Markdown…» và «Mở Xuất Markdown» gần trùng tên | mở |
+| HD-279 | 🟠 | Kiểm tra trong lúc viết (mẫu) | Bấm dòng chỉ tới chỗ đầu, không sang được chỗ kế («Hạnh × 8» chỉ thấy bốn); #1497 cũng vậy | mở |
+| HD-280 | 🟠 | Kiểm tra trong lúc viết (mẫu) | Cột thật (#1497) bỏ «Dự kiến … tiếng» và lối sang Cần xử lý vì phiếu không nêu nguồn; chưa phiếu nào nhận | mở |
+| HD-281 | 🟠 | Kiểm tra trong lúc viết (mẫu) | «Mở thành khung phụ» (A1.2 #115) chưa phiếu nào nhận; P-E49 chưa kể Kiểm tra | mở |
+| HD-282 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Không thấy dòng nào đang được tô; #1497 có `aria-pressed` nhưng không có kiểu hiện | mở |
+| HD-283 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Hàng hồ sơ: chấm một màu, không nói đoạn nào | mở |
+| HD-284 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Viền nút chỉ 1,27 đến 1,61 : 1; Tương phản cao mất thanh tiến độ và chấm | mở |
+| HD-285 | 🟡 | Kiểm tra trong lúc viết (mẫu) | Tên dòng 12,5 px gần bằng dòng phụ 12 px; thiết kế 13,5 px | mở |
