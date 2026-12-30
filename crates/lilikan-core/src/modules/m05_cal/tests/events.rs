@@ -5,6 +5,7 @@ use crate::{
     foundation::n1_vault::archive::{self, ArchiveOperation},
 };
 use EventOrder::{After, Before, Same};
+mod commands;
 mod graph;
 mod order;
 mod package;

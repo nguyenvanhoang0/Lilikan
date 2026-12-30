@@ -105,6 +105,26 @@ fn check_list(list: &EventList, ids: &[Uuid], times: &[Option<(f64, f64)>], pair
         assert_eq!(event.before_story, expected);
     }
 }
+
+/// Nghiệm thu P-E63: đọc riêng từng cặp khớp danh sách, cặp đồng thời đọc được cả hai chiều.
+fn check_pairs(t: &Transaction, c: &Case, list: &EventList, ids: &[Uuid]) -> Result<()> {
+    for &left in ids {
+        for &right in ids {
+            let listed = list.conflicts.iter().find(|c| {
+                (c.left, c.right) == (left, right)
+                    || (c.order == Same && (c.right, c.left) == (left, right))
+            });
+            let found = event_conflict(t, c.context, left, right)?;
+            assert_eq!(found.as_ref().map(|c| c.order), listed.map(|c| c.order));
+            if let (Some(found), Some(listed)) = (found, listed) {
+                let path = found.path();
+                assert_eq!((path[0], path[path.len() - 1]), (left, right));
+                assert_eq!(path.len(), listed.path().len());
+            }
+        }
+    }
+    Ok(())
+}
 const NARRATOR: f64 = 5.;
 
 // Nghiệm thu P-M90: phép xét vòng và danh sách khớp vét cạn trên 200 đồ thị
@@ -155,6 +175,7 @@ fn matches_brute_force() {
             let list = list_events(t, c.context)?;
             check_list(&list, &ids, &times, &pairs);
             conflicts += list.conflicts.len();
+            check_pairs(t, &c, &list, &ids)?;
             for id in ids {
                 archive_event(t, c.context, id, OpId::new(), 8)?;
             }
@@ -168,7 +189,7 @@ fn matches_brute_force() {
 
 /// `n` sự kiện, mỗi sự kiện đứng trước hai sự kiện kế, cứ bốn sự kiện có một sự kiện
 /// không giờ. `reverse` cho giờ ngược hẳn thứ tự.
-fn chain(c: &Case, n: usize, reverse: bool) {
+pub(super) fn chain(c: &Case, n: usize, reverse: bool) {
     c.write(|t| {
         let mut ids = vec![];
         for i in 0..n {

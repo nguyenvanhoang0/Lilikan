@@ -254,6 +254,7 @@ impl Case {
             }],
             answer: None,
             implication: None,
+            quote: String::new(),
         };
         let proposition = self.proposition(self.chapters[0], None);
         self.turn(proposition, &turn(2, Some(self.scenes[1])));
@@ -562,6 +563,7 @@ fn twin_scenes(c: &Case) -> (Uuid, Uuid) {
         }],
         answer: None,
         implication: None,
+        quote: String::new(),
     };
     c.turn(proposition, &content);
     calls();

@@ -53,6 +53,7 @@
     end: fact?.end ?? { mode: "ongoing" as const, chapter_id: null },
   }));
 
+  const id = $props.id();
   let form = $state<HTMLFormElement>();
   let owner = $state(untrack(() => fact?.profile_id ?? profileId));
   let attribute = $state(
@@ -92,6 +93,15 @@
     return from !== null && to !== null && to <= from;
   });
   const valueMissing = $derived(!undecided && value.trim() === "");
+
+  // Hộp dùng chung đặt focus vào nút × khi mở; ở đây việc đầu tiên là điền giá trị. Đang «Chưa xác định» thì ô
+  // Giá trị khóa nên tới ô đánh dấu.
+  $effect(() => {
+    if (open)
+      void tick().then(() =>
+        form?.querySelector<HTMLElement>(".value input:enabled")?.focus(),
+      );
+  });
 
   function optionOf({ mode, chapter_id }: Bound): string {
     return mode === "chapter" ? (chapter_id ?? "") : mode;
@@ -149,8 +159,10 @@
       })
     : t("facts_timeline.dialog.record_title")}
 >
-  <!-- Enter ở ô Giá trị gửi hộp; đang ghép chữ thì trình duyệt không gửi vì phím thuộc bộ gõ. -->
+  <!-- Enter ở ô Giá trị gửi hộp nhờ nút ở chân hộp nối vào biểu mẫu; đang ghép chữ thì trình duyệt không gửi vì phím
+       thuộc bộ gõ. -->
   <form
+    {id}
     bind:this={form}
     onsubmit={(event: SubmitEvent) => {
       event.preventDefault();
@@ -257,7 +269,8 @@
           : "facts_timeline.dialog.record_save",
       )}
       variant="primary"
-      onclick={() => void submit()}
+      type="submit"
+      form={id}
     />
   {/snippet}
 </Dialog>

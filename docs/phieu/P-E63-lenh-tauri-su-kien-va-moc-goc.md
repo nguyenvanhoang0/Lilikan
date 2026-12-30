@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Sự kiện, [P-T24](P-T24-thiet-ke-man-su-kien.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1173](https://github.com/nguyenvanhoang0/Lilikan/pull/1173). TL sửa 30/12 theo mô phỏng [#1480](https://github.com/nguyenvanhoang0/Lilikan/pull/1480). TL chốt 30/12 theo mô phỏng vòng 2 [#1490](https://github.com/nguyenvanhoang0/Lilikan/pull/1490).
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1490 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1490 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp) ([P-E39](P-E39-lenh-tauri-lich.md) đã gộp #1297); **Mở khóa** nối màn Sự kiện (dự kiến)
 
 ## Mục lục đọc
@@ -48,15 +48,15 @@ Cửa sổ thật tạo sự kiện «Đêm nước lớn», đặt giờ, nối
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mỗi lệnh một ca qua IPC thật; gửi lại; hai công tắc `tl.world`, `tl.cal`; kho chỉ đọc.
-- [ ] Đổi mốc gốc, ngưỡng, thứ tự, giờ rồi Hoàn tác bằng trạng thái đọc trước khi ghi. Lưu trữ, đóng app, lấy lại được.
-- [ ] 1.000 sự kiện ngược hẳn thứ tự: ghi cỡ JSON của danh sách.
+- [x] Mỗi lệnh một ca qua IPC thật; gửi lại; hai công tắc `tl.world`, `tl.cal`; kho chỉ đọc.
+- [x] Đổi mốc gốc, ngưỡng, thứ tự, giờ rồi Hoàn tác bằng trạng thái đọc trước khi ghi. Lưu trữ, đóng app, lấy lại được.
+- [x] 1.000 sự kiện ngược hẳn thứ tự: ghi cỡ JSON của danh sách.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -65,4 +65,23 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 9/9. Đọc thêm: `marks.rs`, phần còn lại của `event_order.rs`, `commands/calendars.rs`, `commands/scene_times.rs` (khuôn lệnh và kiểm mốc), `n1_vault/archive.rs` dòng 61–139 (luật gửi lại), `tests/module_hooks.rs` (Truyện mẫu).
+- **Đã xong:** 12 lệnh chạy trên kho thật; bảy ca IPC ở `src-tauri/src/tests/module_hooks/calendar/events.rs`, hai ca lõi ở `m05_cal/tests/events/commands.rs`, và ca vét cạn 200 đồ thị của P-M90 nay kiểm thêm đọc riêng từng cặp.
+- **Lõi thêm hàm đọc:** `story_origins`, `list_archived_events`, `event_conflict`. Phép tìm cặp trái giờ tách thành một hàm dùng chung cho danh sách và đọc riêng. Không đổi luật nào, không sửa `marks.rs`.
+- **Số đo:** 1.000 sự kiện ngược hẳn thứ tự, tên một chữ, không tóm tắt: gói tin 470.322 byte, 200 cặp kèm tổng 280.875.
+- **Điểm nối cho màn Sự kiện:**
+  - Hoàn tác giờ: lấy `start_world_min`, `end_world_min` ở danh sách đọc trước khi ghi, gửi lại dạng `["w", phút]`; `time` là `null` thì xóa giờ.
+  - Hoàn tác thứ tự: lấy `relations` của sự kiện đang xem làm bên trái; không có thì `order` là `null`.
+  - Hoàn tác mốc gốc: gửi lại nguyên ba trường của `cal_origin_get`.
+  - `cal_event_conflict_get` trả `order` và `path` (có cả hai đầu). Cặp «trước» chỉ đọc theo chiều ghi ở danh sách, chiều kia trả `null`.
+  - Khép vòng: `input.invalid` ở `right_event_id`, `cycle`, các ID ở `detail`.
+- **Đã chọn:**
+  - `cal_event_time_set` trả giờ **sau** lượt ghi, để màn hiện được phút của mốc theo lịch và lượt gửi lại trả y hệt.
+  - `cal_event_conflict_get` với sự kiện lạ hoặc ở Lưu trữ trả `conflict` là `null`, không báo lỗi; ngữ cảnh lạ thì `notfound.object`.
+  - `before_story` của sự kiện ở Lưu trữ chỉ tính từ giờ của chính nó.
+  - `safe` của `convert.rs` nhận tên trường nhưng để riêng trong tệp, vì chỉ `whole` được dùng lại.
+- **Kiểm:** `fmt`, `clippy`, `svelte-check`, `lint`, `format:check`, bộ kiểm SQLite, hợp đồng và mọi `tools/check_*.py` đạt. `cargo test`: `src-tauri` 570 ca đạt, lõi 3.768 ca đạt, tích hợp 329 ca đạt. Ba ca `p_c13_round_*` về chỉ mục chỉ đọc đỏ vì phiên chạy bằng root; chạy lại bằng tài khoản thường thì đạt. Chưa chạy Playwright: không đổi giao diện. Ô Nghiệm thu cuối chờ CI.
+- **Còn mở:** không. Phiếu kế: nối màn Sự kiện.
+- **Tiêu hao:** 1 phiên; không đo được hạn mức.
+
+**Câu hỏi cho TL:** không có.

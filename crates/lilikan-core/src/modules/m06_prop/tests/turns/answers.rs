@@ -177,4 +177,5 @@ impl AnswerTable {
 mod cases;
 mod closings;
 mod edges;
+mod shared_place;
 mod standing;
