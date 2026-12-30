@@ -17,7 +17,7 @@
 | 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 267–364 | 267–364 | 386 |
 | 3 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 383–398 | 383–398 | 377 |
 | 4 | `docs/phieu/P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md` | dòng 28–75 | 28–75 | 932 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 767–797 | 767–797 | 68 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 767–797 | 767–797 | 69 |
 | 6 | `app/src/app/App.svelte` | dòng 734–803 | 734–803 | 218 |
 | 7 | `app/src/lib/features/settings-general/shortcuts.ts` | dòng 30–50 | 30–50 | 176 |
 | 8 | `app/src/lib/workspace/idea-capture.svelte.ts` | dòng 10–110 | 10–110 | 435 |

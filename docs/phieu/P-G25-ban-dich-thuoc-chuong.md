@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Đối chiếu bản dịch, Thư viện, sao lưu.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-127, phần lõi của MD-129. Bảng `chapter_docs` có sẵn vai `translation`, chỉ bộ thử ghi. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md).
 
-- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B50](P-B50-noi-doi-chieu-ban-dich.md); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
+- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N7), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175); **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
 
 ## Mục lục đọc
 
@@ -14,11 +14,11 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/nen/0005_n2_vi_tri_anh_can_xu_ly.sql` | dòng 10–45 | 10–45 | 240 |
-| 2 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 1–124 | 1–124 | 497 |
+| 2 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 1–137 | 1–137 | 535 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/draft_placement.rs` | dòng 1–60 | 1–60 | 223 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 1–60 | 1–60 | 198 |
 | 5 | `crates/lilikan-core/src/modules/m09_pub/records.rs` | dòng 156–224 | 156–224 | 177 |
-| 6 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 70–100 | 70–100 | 822 |
+| 6 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 70–100 | 70–100 | 839 |
 
 ## Mục tiêu
 

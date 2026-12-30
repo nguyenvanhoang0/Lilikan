@@ -426,7 +426,7 @@ fn restores_builtin_types_without_relations() {
     assert_eq!(relation_rows(&v), relation_rows(&f.v));
     assert_eq!(
         dump(&v, "SELECT 1 FROM rel_types WHERE builtin=1").len(),
-        32
+        34
     );
 }
 

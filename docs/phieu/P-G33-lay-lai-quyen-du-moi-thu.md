@@ -2,22 +2,28 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Wiki, Ý tưởng, Timeline.
-- **Bản sửa của** Không có. Câu hỏi 1 của [đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). Chủ dự án chốt 30/12 14:09 theo đề xuất, thay Bất biến 4 (câu cuối) của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) và ca 6 của [P-A32](P-A32-diem-noi-vong-doi-quyen.md).
+- **Bản sửa của** Không có. Câu hỏi 1 của [đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md). Chủ dự án chốt 30/12 14:09 theo đề xuất, thay Bất biến 4 (câu cuối) của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) và ca 6 của [P-A32](P-A32-diem-noi-vong-doi-quyen.md). TL sửa 30/12 theo mô phỏng [#1431](https://github.com/nguyenvanhoang0/Lilikan/pull/1431). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1439](https://github.com/nguyenvanhoang0/Lilikan/pull/1439).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1439 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A32](P-A32-diem-noi-vong-doi-quyen.md), [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md), [P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp); **Mở khóa** [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G33`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**11 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G33`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/volume_lifecycle.rs` | dòng 1–108 | 1–108 | 490 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 1–120 | 1–120 | 402 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/volume_undo.rs` | dòng 1–202 | 1–202 | 643 |
 | 3 | `crates/lilikan-core/src/modules/m04_tl/volume_lifecycle.rs` | dòng 15–130 | 15–130 | 387 |
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/placement.rs` | dòng 120–214 | 120–214 | 327 |
 | 5 | `crates/lilikan-core/src/modules/m01_idea/placement.rs` | dòng 80–160 | 80–160 | 283 |
+| 6 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 290–336 | 290–336 | 129 |
+| 7 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 178–228 | 178–228 | 120 |
+| 8 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 368–461 | 368–461 | 293 |
+| 9 | `crates/lilikan-core/src/foundation/n2_library/archive_commands.rs` | dòng 146–163 | 146–163 | 55 |
+| 10 | `crates/lilikan-core/src/foundation/n2_library/volume_restore_items.rs` | dòng 38–123 | 38–123 | 268 |
+| 11 | `src-tauri/src/library.rs` | dòng 582–587 | 582–587 | 18 |
 
 ## Mục tiêu
 
@@ -36,21 +42,28 @@ Quyển 2 có sáu Chương, hai hồ sơ riêng, ba ý, bốn cảnh dự kiế
 |---|---|---|
 | 1 | Ca ở Mục tiêu, Hoàn tác ngay; khôi phục sau khi mở lại kho | như Mục tiêu; cảnh giữ khóa xếp và Arc |
 | 2 | Trong lúc cất, một cảnh dời sang Quyển 3, một ý đưa vào Lưu trữ | cảnh ở lại Quyển 3; ý về Quyển 2, vẫn ở Lưu trữ |
-| 3 | Một cảnh được gắn vào Chương trong lúc cất, nên không còn là dự kiến | giữ chỗ mới |
+| 2b | Trong lúc cất, một ý sang Quyển 3 rồi trở về Truyện | ở lại Truyện: tác giả đã tự đặt chỗ |
+| 3 | Một cảnh được gắn vào Chương trong lúc cất, hoặc không còn là dự kiến | giữ chỗ mới. Trên `main` chưa có lệnh đổi `planning_code` sang `written`: phần đó dựng bằng SQL như `m04_tl/tests.rs` dòng 1206 |
 | 4 | Cất, lấy lại, cất lần hai, lấy lại | mỗi lượt đúng tập của nó |
-| 5 | Kho cũ: Quyển cất trước phiếu này | trả được nếu lịch sử lượt đó còn ghi mục đã dời; không còn thì như nay, không lỗi |
+| 4b | Cất, khôi phục, hoàn tác lượt khôi phục, khôi phục lại | đủ như đầu; hồ sơ hay ý vừa dời đi không chặn lượt hoàn tác |
+| 5 | Kho cũ: Quyển cất trước phiếu này | như nay, ba loại ở lại Truyện, không lỗi: lượt cũ không biết mục nào đã dời tiếp |
 | 6 | Sao lưu, phục hồi khi Quyển đang ở Lưu trữ, rồi khôi phục | gói không mang lịch sử cấu trúc: Quyển và Chương về, ba loại kia ở Truyện; không lỗi |
 | 7 | Timeline hay Wiki đang tắt | vẫn trả về Quyển |
 | 8 | Gửi lại cùng `op_id`; một điểm nối trả lỗi | một lượt; cả lượt quay lui |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/`; điểm nối vòng đời Quyển ở `m01_idea/`, `m02_wiki/`, `m04_tl/`; bộ thử; `app/src/lib/features/archive/vi.json` (bỏ vế «Hoàn tác không đưa chúng về lại Quyển»). Ghi một dòng trỏ sang phiếu này ở P-A32, P-A60. Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n2_library/`; điểm nối vòng đời Quyển ở `m01_idea/`, `m02_wiki/`, `m04_tl/`; bộ thử; `src-tauri/src/library.rs` (`vault_restore` truyền điểm nối của ba mô-đun; thiếu chỗ này thì app thật không trả gì), `src-tauri/src/tests/wiki_volumes.rs`, bộ thử của `n4_versions/` (chữ ký `restore_volume`); `app/src/lib/features/archive/vi.json`, `app/tests/archive.spec.js` (câu báo thành «Hồ sơ, ý tưởng và cảnh dự kiến của Quyển chuyển lên Truyện; khôi phục Quyển thì chúng về lại.», giữ nguyên câu sau về cảnh neo). Dòng trỏ ở P-A32, P-A60 do TL ghi khi đóng phiếu. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
 - Dùng lại đường của hoàn tác xóa Quyển: lượt cất ghi mục đã dời vào lịch sử cấu trúc, `VolumeLifecycleAction` có thêm một hành động trả về khi khôi phục.
-- Nay lượt cất đã ghi đủ mục đã dời hay chưa: kiểm trước khi viết, ghi ở thân PR.
+- Lượt cất nay **đã ghi đủ** mục đã dời (`volume.rs`, `narrative.rs`), chưa ghi dấu «đã dời tiếp». Lượt cất mới (`VolumeLifecycleAction::Archive`) ghi sẵn `moved_again: false` ở từng mục; lượt **xóa** Quyển giữ như nay, không ghi khóa này, vì `volume_undo.rs` dòng 177 chỉ nhận mục chưa có khóa; thiếu khóa này là lượt cũ, bỏ qua (ca 5). Câu đánh dấu nay chỉ khớp khi khóa **chưa có**: với lượt cất phải khớp cả `false`.
+- `invalidate_volume_undo_placement` nhận thêm lượt `volume_archive`, và với lượt đó **không** đòi `undo_of_op_id IS NULL`: cất lại bằng hoàn tác khôi phục cũng ghi `volume_archive` có cột này (ca 4). Trên `main` chưa có lệnh gắn cảnh dự kiến có sẵn vào bản văn; lệnh nào làm việc đó sau này thì gọi hàm này.
+- Đọc đúng lượt ở `archive_op_id` của Quyển; không có dòng lịch sử thì trả rỗng, không báo lỗi (ca 5, 6).
+- Chỉ trả cảnh còn `planning_code = 'planned'`.
+- Phép so khi hoàn tác khôi phục (`volume_restore_items.rs`) vẫn chỉ xét Chương và bản thảo.
+- #1296 sửa cùng các tệp `n2_library/`, `library.rs`: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 

@@ -62,6 +62,29 @@ async function allDrafts(
   }
 }
 
+function draftTarget({ doc_id, title, first_line }: Draft): AttachTarget {
+  return {
+    id: doc_id,
+    kind: "draft",
+    label: targetLabel("draft", title || first_line),
+    preview: title && first_line ? first_line : undefined,
+  };
+}
+
+// Bản thảo rời ở Thư viện: chỉ ý Thư viện gắn được (phiếu P-F12).
+export async function readLooseDrafts(
+  api: AppCommands,
+): Promise<AttachTarget[]> {
+  const { library_context_id } = await api.libShelfList({
+    offset: 0,
+    limit: null,
+    sort: "title_asc",
+    title_filter: null,
+  });
+  if (!library_context_id) return [];
+  return (await allDrafts(api, library_context_id, null)).map(draftTarget);
+}
+
 async function plannedScenes(
   api: AppCommands,
   storyId: StoryId,
@@ -121,11 +144,7 @@ export async function readTargets(
       kind: "chapter",
       label: targetLabel("chapter", title, chapter_no),
     })),
-    ...drafts.flat().map(({ doc_id, title, first_line }): AttachTarget => ({
-      id: doc_id,
-      kind: "draft",
-      label: targetLabel("draft", title || first_line),
-    })),
+    ...drafts.flat().map(draftTarget),
     ...scenes,
   ];
 }

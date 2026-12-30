@@ -540,7 +540,9 @@
               <span>
                 {[
                   ...row.tags.map((x) => x.name),
-                  row.story_title ?? t("ideas.live.library"),
+                  row.source === "shared"
+                    ? t("ideas.share.label")
+                    : (row.story_title ?? t("ideas.live.library")),
                 ].join(" · ")}
               </span>
               <span>
@@ -599,6 +601,13 @@
             {idea.title || idea.body.split("\n")[0]}
           </h2>
           <small>{choices.find((c) => c.value === idea.scope_id)?.label}</small>
+          {#if edit.data.copied_from}
+            <small data-idea-origin>
+              {edit.data.copied_from.title
+                ? t("ideas.copy.from", { title: edit.data.copied_from.title })
+                : t("ideas.copy.from_missing")}
+            </small>
+          {/if}
         </div>
         <Button
           label={t("ideas.detail.close")}
@@ -606,6 +615,7 @@
           onclick={() => void close()}
         />
       </div>
+      {#if readonly}<p>{t("loi.vault.read_only")}</p>{/if}
       {#if idea.archived}<p>{t("ideas.detail.archived")}</p>{/if}
       {#if !quick}<p>{t("loi.module.off")}</p>{/if}
       {#if !idea.revision_id}<p>{t("ideas.live.legacy")}</p>{/if}
@@ -670,6 +680,7 @@
           {idea}
           title={idea.title || (idea.body.split("\n")[0] ?? "")}
           items={places}
+          usedIn={edit.data.used_in}
           stories={idea.scope_id === library
             ? stories.map((s) => ({ id: s.story_id, label: s.title }))
             : [

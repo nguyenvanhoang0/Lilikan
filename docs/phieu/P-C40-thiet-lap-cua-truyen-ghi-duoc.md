@@ -1,15 +1,15 @@
-# P-C40 · Ghi được thiết lập riêng của Truyện: ngôn ngữ mặc định (lõi và lệnh)
+# P-C40 · Ghi được thiết lập riêng của Truyện; hoàn tác đổi công cụ không bị chặn oan (lõi và lệnh)
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, Soạn thảo.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). TL đã tra: `scope_settings` chỉ được ghi ở phiên bản mặc định và lúc nạp gói, không lệnh nào của tác giả ghi được. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
+- **Bản sửa của** Không có. Gộp P-C37 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Tách 30/12 từ [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). TL đã tra: `scope_settings` chỉ được ghi ở phiên bản mặc định và lúc nạp gói, không lệnh nào của tác giả ghi được. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C40`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**7 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C40`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,9 @@
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/received.rs` | dòng 15–75 | 15–75 | 179 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 95–180 | 95–180 | 356 |
 | 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 279–291 | 279–291 | 251 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 202–209 | 202–209 | 212 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 208–215 | 208–215 | 212 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 225–285 | 225–285 | 220 |
+| 7 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 225–280 | 225–280 | 197 |
 
 ## Mục tiêu
 
@@ -43,7 +45,7 @@ Viết một Truyện tiếng Anh: đặt ngôn ngữ mặc định của Truy�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n6_framework/configuration/` và bộ thử; `src-tauri/src/configuration.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (**một** lệnh `cfg_scope_set`, phiếu cho phép); một loại sự kiện ở `danh_muc_ma.toml` nếu chưa có loại dùng được; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n6_framework/configuration/` và bộ thử; `src-tauri/src/configuration.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (**một** lệnh `cfg_scope_set`, phiếu cho phép); một loại sự kiện ở `danh_muc_ma.toml` nếu chưa có loại dùng được; tệp sinh. Không migration. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 
@@ -58,16 +60,48 @@ Viết một Truyện tiếng Anh: đặt ngôn ngữ mặc định của Truy�
 - Trong miền: MHT-02, MHT-05, MHT-06.
 - **Ngoài miền:** màn Cài đặt của Truyện (đợt 6, câu 21 của chủ dự án); thiết lập theo máy.
 
+## Phần 2 · Hoàn tác đổi công cụ: không bị chặn oan, không đè lượt đặt mức ở giữa (từ P-C37 cũ)
+
+### Mục tiêu
+
+Quyển bật riêng Quan hệ, rồi bật Hành trình viết; Truyện đổi sang Viết tự do. Hoàn tác Hành trình viết ở Quyển phải được: Wiki đã thiếu từ trước và lượt này không chạm tới nó. Nay lõi trả `conflict.state`.
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | hoàn tác được, chỉ đổi dòng của Hành trình viết |
+| 2 | Hoàn tác làm **thêm** một mô-đun thiếu gốc | vẫn `conflict.state` |
+| 3 | Bộ có mục tự chỉnh `wiki.relx`; đặt lại Quan hệ; `cfg_module_set` Quan hệ về Cơ bản; hoàn tác lượt đặt lại | `conflict.state`, mức vừa đặt còn |
+| 4 | Như ca 3 nhưng đặt một mô-đun khác | hoàn tác được |
+| 5 | Gửi lại lượt hoàn tác đã xong | thành công, không ghi thêm |
+
+### Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n6_framework/configuration/` (`tools.rs`, `tool_history.rs`) và bộ thử. Không đổi hợp đồng, không migration.
+
+### Hợp đồng
+
+- Kiểm mô-đun gốc khi hoàn tác: chấp nhận gốc **đã thiếu ở hiện trạng**, không chỉ ở `turn.open_roots`.
+- Lượt có `turn.kit`: chủ của các khóa tự chỉnh khác nhau giữa bộ cũ và bộ mới cũng tính là đã chạm.
+
+### Miền hỗ trợ
+
+- Trong miền: MHT-05, MHT-06.
+- **Ngoài miền:** chặn Quyển thiếu mô-đun gốc (TL chốt 29/12: không chặn, chỉ nêu).
+
 ## Tiến độ
 
 - [ ] Kế hoạch
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
+- [ ] Phần 2
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 3 đỏ trước khi sửa.
+- [ ] Phần 2: Năm ca đạt; ca 1, 3 đỏ trước khi sửa. 22 ca của P-C25 giữ nguyên kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

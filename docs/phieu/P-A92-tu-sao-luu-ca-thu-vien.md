@@ -135,4 +135,4 @@ Giao diện; đổi định dạng gói.
 
 **Tiêu hao:** một phiên; % hạn mức không đo được.
 
-**Đóng phiếu (TL, 30/12):** PR #1273 đã gộp vào `main` qua PR ghép #1325. TL trả lời: (1) giữ cách hẹp; (2), (3) giao [P-E94](P-E94-bao-loi-sao-luu-dung-truyen.md). Hai mục Nên sửa giao [P-G17](P-G17-don-worker-tim-va-sao-luu.md).
+**Đóng phiếu (TL, 30/12):** PR #1273 đã gộp vào `main` qua PR ghép #1325. TL trả lời: (1) giữ cách hẹp; (2), (3) giao [P-E94](P-E94-bao-loi-sao-luu-dung-truyen.md). Hai mục Nên sửa giao [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md).

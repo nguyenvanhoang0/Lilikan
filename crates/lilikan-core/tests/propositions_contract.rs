@@ -409,6 +409,7 @@ fn a_range_crosses_volumes() {
             op_id: OpId::new(),
             context_id: CONTEXT,
             question: "Ai chèo đò?".into(),
+            note: String::new(),
             answers: vec!["Hạnh".into()],
             participants: vec![],
             start: prop::NarrativePlace::Chapter(next),

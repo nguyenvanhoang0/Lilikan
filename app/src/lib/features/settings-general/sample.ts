@@ -39,13 +39,13 @@ class SampleSession {
 
 export const sampleSession = new SampleSession();
 
-// Danh sách ngắn để xem hình; danh sách thật do phiếu riêng sinh từ các thư viện đi kèm.
+// Danh sách ngắn để xem hình; danh sách thật ở `public/licenses.json`, sinh bằng `tools/gen_licenses.py`.
 export const SAMPLE_LICENSES: readonly SoftwareLicense[] = [
+  { name: "SQLite", license: "Public Domain" },
   { name: "Svelte", license: "MIT" },
   { name: "Tauri", license: "MIT / Apache-2.0" },
   { name: "Tiptap", license: "MIT" },
-  { name: "SQLite", license: "Public Domain" },
-];
+].map((item) => ({ ...item, version: "", texts: [item.license] }));
 
 export const sampleQuery = (state: ViewState): string =>
   state === "no_match" ? "gió mùa" : "";

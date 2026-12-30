@@ -53,7 +53,7 @@ Buổi đầu dùng app, viết liền 100 phút rồi mở Hành trình viết:
 
 - Ghi ở thân PR: phiên đang mở đã nằm ở bảng nào, còn gì chỉ ở bộ nhớ của bộ ghi.
 - Hàng của phiên đang mở có cờ riêng; màn không cho sửa, xóa.
-- Tắt ghi hoạt động khi phiên đang mở là việc của [P-F50](P-F50-tat-ghi-hoat-dong-viet.md): phiên khép tại lúc tắt.
+- Tắt ghi hoạt động khi phiên đang mở là việc của [P-F51](P-F51-muc-tieu-theo-ky.md): phiên khép tại lúc tắt.
 - **Hợp đồng `jour_session_list`** (phiếu cho phép đổi): giờ kết thúc có thể trống, cờ phiên đang mở, tổng phút của phiên, danh sách từng Doc, ngày của phiên gần nhất trước và sau kỳ; bộ lọc `standalone` là **mọi** bản thảo độc lập, thêm Quyển. Kê tên trường ở thân PR.
 - Kiểu sinh lại làm gãy `app/src/lib/features/journey/` (`labels.ts` đọc giờ kết thúc bắt buộc): sửa ở đó vừa đủ cho kiểm kiểu và bộ thử xanh, phần hiện do P-F49 làm.
 - Đọc gộp theo kỳ, không một câu SQL cho mỗi phiên; không thêm chỉ mục, đo ở bản phát hành.

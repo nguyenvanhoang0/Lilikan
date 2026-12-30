@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 23:10 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Thư viện.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-35; chủ dự án đồng ý 29/12 23:05: bản đầu có gắn và lọc, màu và trang quản lý để sau. Bảng `wiki_tags`, `wiki_tag_links` có từ migration đầu; sao chép hồ sơ và gói sao lưu đã mang theo tag. Còn thiếu ca dùng, lệnh và màn. TL sửa 30/12 theo mô phỏng [#1418](https://github.com/nguyenvanhoang0/Lilikan/pull/1418). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-35; chủ dự án đồng ý 29/12 23:05: bản đầu có gắn và lọc, màu và trang quản lý để sau. Bảng `wiki_tags`, `wiki_tag_links` có từ migration đầu; sao chép hồ sơ và gói sao lưu đã mang theo tag. Còn thiếu ca dùng, lệnh và màn. TL sửa 30/12 theo mô phỏng [#1418](https://github.com/nguyenvanhoang0/Lilikan/pull/1418). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1429](https://github.com/nguyenvanhoang0/Lilikan/pull/1429).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1418 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1429 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
 
 ## Mục lục đọc
 
-**17 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**19 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F17`; không mở cả tệp. Đọc đủ 19/19 mục trước khi sửa, ghi "Đã đọc 19/19" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -30,6 +30,8 @@
 | 15 | `app/src/lib/features/wiki-browse/live.ts` | dòng 108–125 | 108–125 | 54 |
 | 16 | `app/src/lib/features/wiki-browse/profile-writer.ts` | dòng 1–60 | 1–60 | 271 |
 | 17 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 218–275 | 218–275 | 100 |
+| 18 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 333–342 | 333–342 | 30 |
+| 19 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 40–70 | 40–70 | 169 |
 
 ## Mục tiêu
 
@@ -55,7 +57,7 @@ Truyện có 200 nhân vật thuộc bốn phe. Mở hồ sơ Ông Sáu, bấm �
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` (tệp mới `tags.rs`, `mod.rs`, `read_model.rs`, `commands.rs`) và bộ thử; `src-tauri/src/wiki.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh mới và mô tả hai lệnh đọc, phiếu cho phép); `app/src/lib/bridge/`; `app/src/lib/features/wiki-browse/`; `app/tests/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`crates/lilikan-core/src/modules/m02_wiki/` (tệp mới `tags.rs`; sửa `mod.rs`, `read_model.rs`, `commands.rs`) và bộ thử; `src-tauri/src/wiki.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh mới và mô tả hai lệnh đọc, phiếu cho phép); `app/src/lib/bridge/`; `app/src/lib/features/wiki-browse/`; `app/tests/`; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
 
 ## Hợp đồng
 
@@ -68,9 +70,10 @@ Truyện có 200 nhân vật thuộc bốn phe. Mở hồ sơ Ông Sáu, bấm �
 - Tag không còn ai dùng thì để yên trong kho, chỉ không hiện.
 - **Tương tác** như Ý tưởng: menu các tag đang có, cuối menu là «Tạo tag mới…» mở hộp gõ tên (TL chọn, chủ dự án đổi được).
 - Giao diện gộp và lọc tag theo khóa **giữ dấu** (gộp khoảng trắng, chữ thường, NFC, như `normalized_name`); không dùng `foldVi`, vì «Bến Gió» và «Bến Giò» là hai tag.
-- Gỡ một tag chưa từng có: thành công, không tạo tag, không sự kiện. Cùng `op_id` mà khác tên: `conflict.state`. Chặn mọi ký tự điều khiển, kể cả tab.
+- Gỡ một tag chưa từng có: thành công, không tạo tag, không sự kiện. Cùng `op_id` mà khác tên: `conflict.state`, chỉ xét khi `linked` là đúng. Chặn mọi ký tự điều khiển, kể cả tab.
 - `wiki_tag_list` gồm cả tag chỉ có ở hồ sơ đã gộp vào một hồ sơ đang dùng.
 - #1398 sửa `wiki-browse/`, #1415 sửa `main.rs`: bên gộp sau lấy `main`.
+- Khóa so tag chép công thức `tagKey` ở `ideas/sample.ts` dòng 187, **không** chép `ideas.ts` dòng 141, 157 (hai chỗ đó dùng `foldVi`).
 
 ## Miền hỗ trợ
 

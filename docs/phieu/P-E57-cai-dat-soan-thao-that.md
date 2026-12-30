@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@
 | 8 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | dòng 30–43 | 30–43 | 360 |
 | 9 | `app/src/app/App.svelte` | dòng 323–343 | 323–343 | 79 |
 | 10 | `app/src/app/App.svelte` | dòng 1491–1514 | 1491–1514 | 37 |
-| 11 | `app/src/lib/features/settings-general/settings.ts` | dòng 52–88 | 52–88 | 114 |
+| 11 | `app/src/lib/features/settings-general/settings.ts` | dòng 52–95 | 52–95 | 162 |
 | 12 | `app/src/lib/ui/token/tokens.css` | dòng 13–41 | 13–41 | 122 |
 
 ## Mục tiêu
@@ -50,7 +50,7 @@
 - Bản thật **chỉ hiện** khối Chữ và ô độ dài. Quy ước biên tập, Bộ danh sách của Thư viện, Bộ công cụ chưa có lõi hoặc thuộc phiếu khác: không hiện, không để nút chết. Màn mẫu giữ nguyên.
 - Nhóm Soạn thảo nay bị lọc khỏi ô tìm trong Cài đặt: cho tìm ra bốn thiết lập này. Phông của khung Cài đặt sửa ở gốc app bởi #1388: không làm lại.
 - **Chữ mẫu:** hai dòng tiếng Việt có dấu ngay dưới ô chọn, dùng đúng biến chữ của vùng viết (MD-144; A22 bỏ khối này: ghi Chỗ lệch).
-- **Gạch chân lỗi chính tả:** một công tắc, một khóa máy mới `ed.spellcheck` ở `danh_muc_ma.toml` (phiếu cho phép), đổi ngay thuộc tính `spellcheck` của vùng viết đang mở. Mặc định **bật như nay** tới khi chủ dự án chốt (MD-140).
+- **Gạch chân lỗi chính tả:** một công tắc, một khóa máy mới `ed.spellcheck` ở `danh_muc_ma.toml` (phiếu cho phép), đổi ngay thuộc tính `spellcheck` của vùng viết đang mở. Mặc định **tắt** (chủ dự án chốt 30/12 14:09; MD-140): tên riêng tiếng Việt và tên tự đặt bị gạch đỏ khắp trang.
 - **Mặc định cho Truyện mới:** một nút «Mở danh sách công cụ…» tới `#/p/toolset?scope=new-story` ở nhóm này, theo A1.2 #88; nút ở đầu Thư viện dời vào ⋯. Dòng mô tả của nhóm chỉ kể thứ đang có (MD-143).
 
 ## Miền hỗ trợ

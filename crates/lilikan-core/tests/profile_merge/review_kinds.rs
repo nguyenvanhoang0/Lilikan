@@ -59,6 +59,7 @@ impl Case {
                 op_id: OpId(PROPOSITION),
                 context_id: f.c,
                 question: "Ai lấy ấn?".into(),
+                note: String::new(),
                 answers: vec!["Không ai cả".into()],
                 participants: vec![],
                 start: NarrativePlace::Chapter(f.ch[0]),
