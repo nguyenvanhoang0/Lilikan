@@ -14,10 +14,11 @@
 - **Sao lưu cả Thư viện mất khoảng 3 đến 4 phút** ở 20 triệu từ, và 19 giây ở 2 triệu từ. Chưa có mục tiêu cho phép này.
 - Lưu Chương, danh sách Chương và bắt kịp chỉ mục đều dưới 0,4 giây.
 
-Hai nhận định sau chỉ rút từ đọc mã, chưa đo riêng từng phần:
+Nhận định sau chỉ rút từ đọc mã, chưa đo riêng:
 
 - `search_query` duyệt và đối chiếu mọi đoạn khớp để đếm trước khi trả kết quả, nên thời gian tăng theo số đoạn khớp.
-- `Vault::open` chạy `PRAGMA quick_check` trên tệp chỉ mục, một phép đọc hết tệp. Mở kho lâu gấp gần mười lần khi kho lớn gấp mười, khớp với điều này.
+
+Nguyên nhân mở kho chậm đã đo ở [P-C36](../phieu/P-C36-mo-kho-lon-nhanh.md): gần trọn thời gian là `PRAGMA quick_check` trên tệp chỉ mục, và khoảng 93% của phép đó là FTS5 tự kiểm chỉ mục từ, không phải đọc tệp. Hai hàng «Mở kho» trong bảng dưới đo **trước** khi sửa.
 
 ## Bảng số đo
 
@@ -61,6 +62,19 @@ Số đoạn khớp trong Truyện được tìm:
 - **Tìm** là trọn lệnh `search_query` với 100 kết quả, gồm cả phần đếm hết đoạn khớp.
 - **Cộng mười Truyện** là ước lượng: lõi chưa có lệnh tìm mọi Truyện cùng lúc, nên không so với mục tiêu.
 - **Chương dài nhất** là 10.000 từ ở cỡ vừa, 100.000 từ ở cỡ lớn.
+
+## Mở kho sau P-C36
+
+Đo ngày 30/12 ở lõi, bản `--release`, máy ảo Linux 4 nhân, Intel Xeon 2.10GHz, bộ đệm tệp đã nóng. Hai luật đo trên cùng máy và cùng kho; mỗi ô là trung vị / lớn nhất của 7 lượt. Máy này chậm hơn máy của bảng trên.
+
+| Riêng lệnh mở kho | Vừa, chỉ mục 46 MB | Lớn, mười Truyện, chỉ mục 449 MB |
+|---|---|---|
+| Luật cũ: kiểm cả tệp chỉ mục lúc mở | 0,39 s / 0,44 s | 4,08 s / 4,38 s |
+| Luật mới: chỉ kiểm cấu trúc từng bảng | 0,05 s / 0,05 s | **0,39 s / 0,47 s** |
+
+- Phép kiểm đủ nay chạy ở nền ngay sau khi mở. Ở cỡ lớn nó mất khoảng 4 đến 6 giây; trong lúc đó tìm được ngay, kèm trạng thái đang cập nhật.
+- Đóng kho giữa phép kiểm ở cỡ lớn: dừng sau nhiều nhất 15 ms ở năm thời điểm thử (0; 20; 200; 1.000; 2.500 ms), hạn là 500 ms.
+- Chưa đo cỡ «một Truyện», chưa đo trên Windows và chưa đo khi bộ đệm tệp nguội.
 
 ## Gói Toàn Thư viện tự động
 
