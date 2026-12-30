@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tệp báo lỗi.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md), MD-182 (05 DL-03, DL-04, DL-09); tách khỏi P-G11 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md) mục 6. TL sửa 30/12 theo mô phỏng [#1502](https://github.com/nguyenvanhoang0/Lilikan/pull/1502). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1517](https://github.com/nguyenvanhoang0/Lilikan/pull/1517).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1517 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1517 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-G26](P-G26-chi-muc-loi-de-lai-dau.md) đã gộp #1409); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
