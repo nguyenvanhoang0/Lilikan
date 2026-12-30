@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C30`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C30`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md` | dòng 20–60 | 20–60 | 1.633 |
 | 2 | `docs/quy-trinh/mien-ho-tro.md` | dòng 1–48 | 1–48 | 2.650 |
-| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 78–91 | 78–91 | 324 |
+| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 78–91 | 78–91 | 400 |
 
 ## Mục tiêu
 
