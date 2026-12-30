@@ -57,6 +57,10 @@ hoi_giao_dien_toi_da = { gia_tri = 3000, don_vi = "ms", trang_thai = "thu", nguo
 hien_dang_luu_khi_dong = { gia_tri = 600, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 5, chốt 09/12", mo_ta = "Cổng kết phiên quá khoảng này mới hiện chữ Đang lưu trước khi đóng" }
 an_dai_khung_tap_trung = { gia_tri = 1200, don_vi = "ms", trang_thai = "thu", nguon = "A19 mục 1 (Tập trung), 09/12", mo_ta = "Ở chế độ Tập trung, chuột rời dải khung bao lâu thì dải ẩn lại" }
 thong_bao_tu_an = { gia_tri = 8000, don_vi = "ms", trang_thai = "thu", nguon = "bản sao A20, TL 22/12 (P-B62, mô phỏng #565)", mo_ta = "Thông báo ngắn ở đáy cửa sổ (Toast, có thể kèm Hoàn tác) hiện bao lâu thì tự ẩn" }
+mo_lan_dau_rong = { gia_tri = 1280, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề rộng cửa sổ chính ở lần mở đầu, px lô-gic; vùng làm việc nhỏ hơn thì mở phóng to" }
+mo_lan_dau_cao = { gia_tri = 800, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề cao cửa sổ chính ở lần mở đầu, px lô-gic; vùng làm việc nhỏ hơn thì mở phóng to" }
+nho_nhat_rong = { gia_tri = 800, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề rộng nhỏ nhất khi kéo cửa sổ chính, px lô-gic; không quá vùng làm việc của màn hình" }
+nho_nhat_cao = { gia_tri = 620, don_vi = "px", trang_thai = "thu", nguon = "A1.2 #54, P-F23", mo_ta = "Bề cao nhỏ nhất khi kéo cửa sổ chính, px lô-gic; không quá vùng làm việc của màn hình" }
 
 [phien]
 # Bộ ghi phiên (17 §6.6)
