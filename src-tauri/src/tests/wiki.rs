@@ -13,6 +13,7 @@ use uuid::Uuid;
 
 mod adoption;
 mod bodies;
+mod merge;
 mod text_links;
 
 fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {

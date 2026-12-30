@@ -8,8 +8,10 @@ import type { StoryId } from "../../types/gen/StoryId";
 import type { TlNarrativeListRes } from "../../types/gen/TlNarrativeListRes";
 import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
 import type { TlViewGetRes } from "../../types/gen/TlViewGetRes";
+import type { ToastRequest } from "../../shell/toast";
+import type { OpId } from "../../types/gen/OpId";
 import type { VolumeId } from "../../types/gen/VolumeId";
-import type { Board, BoardChapter, TabPlace } from "./timeline";
+import type { Board, BoardChapter, SceneFields, TabPlace } from "./timeline";
 
 export type TimelineSource = Pick<
   AppCommands,
@@ -20,6 +22,43 @@ export type TimelineSource = Pick<
   | "tlTimelineAllList"
   | "tlViewGet"
 >;
+
+// Phần gửi lượt ghi cảnh, dùng chung cho tab Timeline và cột Timeline của Soạn thảo (phiếu P-F14).
+export interface SceneWriterHost {
+  readonly app: Pick<
+    AppCommands,
+    "tlSceneUpdate" | "tlSceneArchive" | "tlSceneRestore"
+  >;
+  // Lượt ghi hoặc Hoàn tác vừa lỗi.
+  readonly onfailed?: (cause: unknown) => void;
+  readonly notify: (request: ToastRequest) => void;
+  readonly reload: () => Promise<void>;
+}
+
+export interface SceneKey {
+  readonly context_id: ContextId;
+  readonly scene_id: string;
+}
+
+export interface SceneWriter {
+  // Cùng nội dung thì gửi lại cùng `op_id`; `resent` cho biết lõi có thể đã ghi ở lượt trước.
+  readonly write: <T>(
+    content: readonly unknown[],
+    run: (op: OpId, resent: boolean) => Promise<T>,
+  ) => Promise<T>;
+  readonly undoable: (
+    message: string,
+    undo: (op: OpId) => Promise<unknown>,
+  ) => void;
+  // Bỏ lượt chưa có kết quả.
+  readonly forget: () => void;
+  readonly saveScene: (
+    scene: SceneKey,
+    fields: SceneFields,
+    before: SceneFields,
+  ) => Promise<void>;
+  readonly archiveScene: (scene: SceneKey, name: string) => Promise<void>;
+}
 
 export interface OpenTimeline {
   readonly context_id: ContextId;

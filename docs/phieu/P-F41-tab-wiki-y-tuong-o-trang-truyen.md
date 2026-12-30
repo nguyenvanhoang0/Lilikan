@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-F18](P-F18-trang-truyen-co-tab.md) theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329).
+- **Bản sửa của** Không có. Tách 30/12 từ [P-F18](P-F18-trang-truyen-co-tab.md) theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313) ([P-F18](P-F18-trang-truyen-co-tab.md) đã gộp #1387); **Mở khóa** —
+- **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313) ([P-F18](P-F18-trang-truyen-co-tab.md) đã gộp #1387); **Mở khóa** [P-E32](P-E32-wiki-o-trang-quyen.md)
 
 ## Mục lục đọc
 
@@ -49,6 +49,7 @@
 - `place` ở `registry.ts` nhận danh sách nơi, màn nhận phạm vi khóa qua `params` (chuyển từ P-F18). [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) cũng sửa sổ này: bên gộp sau lấy `main`.
 - Khai cờ `wiki.prof`, `idea.quick`, chỉ xét ở trang Truyện; lệnh đọc của Wiki chạy cả khi tắt nên màn tự hỏi cờ.
 - Nút tạo hồ sơ mở `wiki-new` với Truyện chọn sẵn (thêm tham số). Không ghi số cạnh tên tab.
+- Phạm vi khóa nhận được cả Truyện lẫn **một Quyển** của Truyện; phiếu này chỉ dùng mức Truyện, [P-E32](P-E32-wiki-o-trang-quyen.md) dùng mức Quyển. Có một ca đơn vị cho mức Quyển.
 
 ## Miền hỗ trợ
 

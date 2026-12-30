@@ -2,20 +2,20 @@
 
 - **Tạo lúc** 2026-12-30 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Timeline, Wiki, Ý tưởng, ghi chú.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 22:42: có, làm sau bản beta và trước bản bán đầu. [Đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-194. Đặc tả: hồ sơ sáng tác dòng 142, 164.
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 22:42: có, làm sau bản beta và trước bản bán đầu. [Đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-194. Đặc tả: hồ sơ sáng tác dòng 142, 164. TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
 - **Làn** A · **Bước** Đợt 6 (sau beta) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N3, N10), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A99](P-A99-chia-chuong-loi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G45`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 1–120 | 1–120 | 374 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/relocation.rs` | dòng 1–86 | 1–86 | 482 |
-| 3 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 32–95 | 32–95 | 1.085 |
+| 3 | `docs/phieu/P-A99-chia-chuong-loi.md` | dòng 32–95 | 32–95 | 1.121 |
 | 4 | `app/src/lib/editor/SelectionLayer.svelte` | dòng 1–120 | 1–120 | 509 |
 
 Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL kiểm lại mục lục đọc khi P-A99 gộp.
@@ -29,7 +29,7 @@ Sửa nhịp Quyển 2: cảnh ở bến của Chương 12 phải về cuối Ch
 1. **Không mất chữ, không nhân đôi:** chữ của hai Chương sau khi chuyển cộng lại đúng bằng trước khi chuyển; mốc trước khi chuyển của **cả hai** Chương luôn mở lại được.
 2. Không neo nào thành «mất chỗ» vì lượt chuyển.
 3. Hai bản văn, neo và phần của mọi mô-đun nằm trong **một** giao dịch; một chỗ lỗi thì quay lui hết.
-4. Hoàn tác chỉ khi cả hai Chương chưa bị sửa tiếp; khác đi thì `conflict.state`, không ghi.
+4. Hoàn tác chỉ khi cả hai Chương chưa bị sửa, dời hay gắn thêm gì từ lúc chuyển (đúng điều kiện của [P-A99](P-A99-chia-chuong-loi.md)); khác đi thì `conflict.state`, không ghi.
 5. Không tính là chữ gõ, không đổi Sản lượng hay mục tiêu viết.
 
 ## Bảng ca

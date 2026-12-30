@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 e34012b3a08a17191f48eaf97c46ed897e7f1321fd1d0a9c53c007a3766cd051
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 d85988aa823265f35500194bd6ad738d71316203f63fea8009749bbb63383210
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 250d881e525cf3f3bb2e1e90636a03e5b8bf0c74ca2860e0fe966d23fae17405
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 00b186094e235b22f01da3088f7aaaff1c6b928f5ddaacacea0eb775cabbc4fc
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
@@ -407,6 +407,12 @@ import type { WikiIdeaAdoptReq } from "../../types/gen/WikiIdeaAdoptReq";
 import type { WikiIdeaAdoptRes } from "../../types/gen/WikiIdeaAdoptRes";
 import type { WikiIdeaAdoptionListReq } from "../../types/gen/WikiIdeaAdoptionListReq";
 import type { WikiIdeaAdoptionListRes } from "../../types/gen/WikiIdeaAdoptionListRes";
+import type { WikiMergeListReq } from "../../types/gen/WikiMergeListReq";
+import type { WikiMergeListRes } from "../../types/gen/WikiMergeListRes";
+import type { WikiMergePreviewReq } from "../../types/gen/WikiMergePreviewReq";
+import type { WikiMergePreviewRes } from "../../types/gen/WikiMergePreviewRes";
+import type { WikiMergeUndoReq } from "../../types/gen/WikiMergeUndoReq";
+import type { WikiMergeUndoRes } from "../../types/gen/WikiMergeUndoRes";
 import type { WikiOptionAddReq } from "../../types/gen/WikiOptionAddReq";
 import type { WikiOptionAddRes } from "../../types/gen/WikiOptionAddRes";
 import type { WikiOptionListReq } from "../../types/gen/WikiOptionListReq";
@@ -421,6 +427,8 @@ import type { WikiProfileGetReq } from "../../types/gen/WikiProfileGetReq";
 import type { WikiProfileGetRes } from "../../types/gen/WikiProfileGetRes";
 import type { WikiProfileListReq } from "../../types/gen/WikiProfileListReq";
 import type { WikiProfileListRes } from "../../types/gen/WikiProfileListRes";
+import type { WikiProfileMergeReq } from "../../types/gen/WikiProfileMergeReq";
+import type { WikiProfileMergeRes } from "../../types/gen/WikiProfileMergeRes";
 import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq";
 import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
 import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
@@ -463,10 +471,6 @@ type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileMergeRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
@@ -1335,6 +1339,14 @@ export function wikiIdeaAdopt(req: WikiIdeaAdoptReq): Promise<WikiIdeaAdoptRes> 
 
 export function wikiIdeaAdoptionList(req: WikiIdeaAdoptionListReq): Promise<WikiIdeaAdoptionListRes> {
   return invoke<WikiIdeaAdoptionListRes>("wiki_idea_adoption_list", { req }).catch(throwAppError);
+}
+
+export function wikiMergeList(req: WikiMergeListReq): Promise<WikiMergeListRes> {
+  return invoke<WikiMergeListRes>("wiki_merge_list", { req }).catch(throwAppError);
+}
+
+export function wikiMergePreview(req: WikiMergePreviewReq): Promise<WikiMergePreviewRes> {
+  return invoke<WikiMergePreviewRes>("wiki_merge_preview", { req }).catch(throwAppError);
 }
 
 export function wikiMergeUndo(req: WikiMergeUndoReq): Promise<WikiMergeUndoRes> {

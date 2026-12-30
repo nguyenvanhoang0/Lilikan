@@ -1,17 +1,24 @@
 <!-- Cột Timeline: cảnh của Chương đang mở theo thứ tự đoạn (phiếu P-B71; A25 mục 2, T4 §3). Bấm cảnh thì nơi dùng tô
-     đoạn; cảnh dự kiến chưa có đoạn nên không bấm được. -->
+     đoạn, bấm lại thì bỏ tô; cảnh dự kiến chưa có đoạn nên không bấm được. Dải đoạn chưa thuộc cảnh nào đứng đúng
+     chỗ trong danh sách (phiếu P-F14). -->
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
+  import type { OpId } from "../../types/gen/OpId";
   import type { ViewState } from "../../shell/view-state";
   import ViewStateNotice from "../../shell/ViewStateNotice.svelte";
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
-  import { chapterLabel, placeLabel } from "./labels";
+  import { chapterLabel, passageLabel } from "./labels";
+  import SceneEntry from "./SceneEntry.svelte";
   import {
     canWrite,
-    placedParts,
+    columnRows,
+    rowPassages,
     scenesOfChapter,
+    type ChapterItem,
+    type ColumnRow,
+    type SceneGap,
     type SceneItem,
     type WritingPlace,
   } from "./scenes";
@@ -20,8 +27,15 @@
     place: WritingPlace;
     scenes: readonly SceneItem[];
     situation: ViewState;
-    // Cảnh đang được tô.
+    // Hàng đang được tô: ID cảnh hoặc `gap_id`.
     picked: string | null;
+    // Các dải đoạn chưa thuộc cảnh nào.
+    gaps?: readonly SceneGap[];
+    // Số đoạn của Chương; thiếu khi chưa đọc được bài.
+    paragraphCount?: number;
+    // Chương của khung viết, khi cột đang xem Chương khác.
+    frameChapter?: ChapterItem | null;
+    onback?: () => void;
     hasPrevious: boolean;
     hasNext: boolean;
     // Trang chứa cột đã có dải báo tình trạng kho thì cột không vẽ lại.
@@ -31,8 +45,17 @@
     // Đang gửi một cảnh dự kiến.
     busy?: boolean;
     onstep: (step: -1 | 1) => void;
-    onpick: (scene: SceneItem | null) => void;
+    onpick: (key: string | null) => void;
     onaddplan: (name: string) => void;
+    // Thiếu thì cảnh không có menu.
+    onedit?: (scene: SceneItem) => void;
+    onarchive?: (scene: SceneItem) => void;
+    // Tạo cảnh từ một dải; `from` là nút vừa bấm. Thiếu khi không khung nào đang sửa Chương của cột.
+    oncreate?: (gap: SceneGap, from: HTMLElement) => void;
+    // Cảnh dự kiến vừa thêm, đang mở ô tên.
+    naming?: string | null;
+    onrename?: (opId: OpId, title: string) => Promise<unknown>;
+    onnamed?: () => void;
   }
 
   let {
@@ -40,6 +63,10 @@
     scenes,
     situation,
     picked,
+    gaps = [],
+    paragraphCount,
+    frameChapter = null,
+    onback,
     hasPrevious,
     hasNext,
     showNotice = true,
@@ -48,6 +75,12 @@
     onstep,
     onpick,
     onaddplan,
+    onedit,
+    onarchive,
+    oncreate,
+    naming = null,
+    onrename,
+    onnamed,
   }: Props = $props();
 
   const chapter = $derived(place.kind === "chapter" ? place.chapter : null);
@@ -56,9 +89,40 @@
   const planCount = $derived(
     shown.filter((scene) => scene.passage === null).length,
   );
-  const pickedHere = $derived(
-    shown.some(({ scene_id }) => scene_id === picked),
+  const rows = $derived(columnRows(shown, gaps));
+  const writable = $derived(canWrite(situation) && situation !== "off");
+  const written = $derived(shown.length - planCount);
+  const counts = $derived(
+    paragraphCount === undefined
+      ? t("scene_forms.panel.count", { scenes: written })
+      : t("scene_forms.panel.counts", {
+          scenes: written,
+          paragraphs: paragraphCount,
+        }),
   );
+  // Chương không đánh số thì tên đã đứng ở hàng đầu.
+  const summary = $derived(
+    chapter && chapter.chapter_no !== null
+      ? t("scene_forms.panel.summary", { title: chapter.title, counts })
+      : counts,
+  );
+  const marking = $derived.by(() => {
+    const passages = rowPassages(picked, shown, gaps);
+    if (passages.length === 0) return null;
+    return t("scene_forms.panel.marking", {
+      passage: passages.map(passageLabel).join(", "),
+      name:
+        shown.find(({ scene_id }) => scene_id === picked)?.title ??
+        t("scene_forms.panel.unbound"),
+    });
+  });
+
+  const isPlanned = (row: ColumnRow | undefined) =>
+    row?.kind === "scene" && row.scene.passage === null;
+
+  const toggle = (key: string) => {
+    onpick(picked === key ? null : key);
+  };
 
   let steps = $state<HTMLElement>();
   let list = $state<HTMLElement>();
@@ -93,12 +157,6 @@
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
 {/snippet}
 
-{#snippet places(scene: SceneItem)}
-  {#each scene.parts ?? [scene.passage] as part, index (index)}
-    {#if part !== null}<small>{placeLabel(scene, part)}</small>{/if}
-  {/each}
-{/snippet}
-
 <div class="panel" data-scene-panel>
   {#if showNotice}<ViewStateNotice state={situation} />{/if}
   {#if situation === "off"}
@@ -117,7 +175,7 @@
             disabled={!hasPrevious}
             onclick={() => void step(-1)}
           />
-          <b>{chapterLabel(chapter)}</b>
+          <b title={chapterLabel(chapter)}>{chapterLabel(chapter)}</b>
           <Button
             label={t("scene_forms.panel.next")}
             iconOnly
@@ -140,6 +198,20 @@
           )}
       />
     </div>
+    {#if chapter}
+      <p class="counts" data-scene-counts>{summary}</p>
+    {/if}
+    {#if chapter && frameChapter}
+      <p class="message" role="status" data-scene-elsewhere>
+        {t("scene_forms.panel.elsewhere", {
+          viewed: chapterLabel(chapter),
+          own: chapterLabel(frameChapter),
+        })}
+        <button type="button" class="back" onclick={() => onback?.()}>
+          {t("scene_forms.panel.back")}
+        </button>
+      </p>
+    {/if}
     {#if situation === "loading"}
       <LoadingState />
     {:else}
@@ -148,51 +220,66 @@
       {:else if shown.length === 0}
         <p class="message">{t("scene_forms.panel.empty")}</p>
       {/if}
-      {#if shown.length > 0}
-        <ul aria-label={t("scene_forms.panel.list")} bind:this={list}>
-          {#each shown as scene, index (scene.scene_id)}
-            {#if plannedLabel && scene.passage === null && shown[index - 1]?.passage !== null}
-              <li class="group" data-planned-group>{plannedLabel}</li>
-            {/if}
-            <li>
-              {#if placedParts(scene).length > 0}
-                <button
-                  type="button"
-                  class="scene"
-                  class:fresh={scene.fresh}
-                  aria-pressed={picked === scene.scene_id}
-                  data-scene={scene.scene_id}
-                  onclick={() => onpick(scene)}
-                >
-                  <b>{scene.title}</b>
-                  {@render places(scene)}
-                </button>
-              {:else}
-                <div
-                  class="scene"
-                  class:planned={scene.passage === null}
-                  class:fresh={scene.fresh}
-                  data-scene={scene.scene_id}
-                >
-                  <b>{scene.title}</b>
-                  {#if scene.passage === null}
-                    <small>{t("scene_forms.panel.planned")}</small>
-                  {:else}
-                    {@render places(scene)}
-                  {/if}
-                </div>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      {/if}
-      {#if pickedHere}
-        <div>
+      {#if marking}
+        <div class="marking" data-scene-marking>
+          <span>{marking}</span>
           <Button
             label={t("scene_forms.panel.clear")}
             onclick={() => void clear()}
           />
         </div>
+      {/if}
+      {#if rows.length > 0}
+        <ul aria-label={t("scene_forms.panel.list")} bind:this={list}>
+          {#each rows as row, index (row.kind === "scene" ? row.scene.scene_id : row.gap.gap_id)}
+            {#if row.kind === "gap"}
+              {@const { gap } = row}
+              <li
+                class="gap"
+                class:on={picked === gap.gap_id}
+                data-scene-gap={gap.gap_id}
+              >
+                <button
+                  type="button"
+                  class="gap-mark"
+                  aria-pressed={picked === gap.gap_id}
+                  onclick={() => toggle(gap.gap_id)}
+                >
+                  {t("scene_forms.panel.gap", {
+                    passage: passageLabel(gap.passage),
+                  })}
+                </button>
+                {#if oncreate}
+                  <span class="gap-create">
+                    <Button
+                      label={t("scene_forms.panel.gap_create")}
+                      icon={plus}
+                      onclick={(event: MouseEvent) =>
+                        oncreate(gap, event.currentTarget as HTMLElement)}
+                    />
+                  </span>
+                {/if}
+              </li>
+            {:else}
+              {@const { scene } = row}
+              {#if plannedLabel && scene.passage === null && !isPlanned(rows[index - 1])}
+                <li class="group" data-planned-group>{plannedLabel}</li>
+              {/if}
+              <SceneEntry
+                {scene}
+                picked={picked === scene.scene_id}
+                onedit={onedit && writable ? () => onedit(scene) : undefined}
+                onarchive={onarchive && writable
+                  ? () => onarchive(scene)
+                  : undefined}
+                naming={naming === scene.scene_id}
+                {onrename}
+                {onnamed}
+                onpick={() => toggle(scene.scene_id)}
+              />
+            {/if}
+          {/each}
+        </ul>
       {/if}
     {/if}
   {/if}
@@ -205,7 +292,6 @@
     flex-direction: column;
     gap: var(--space-2);
     inline-size: 100%;
-    padding: var(--space-3);
     font-family: var(--font-ui);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
@@ -214,14 +300,14 @@
 
   .head {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-1);
   }
 
   /* `.btn.xs` của bản sao: cao 26 px, chữ 12 px, biểu tượng 14 px, để đầu cột vừa một hàng ở 280 px. */
-  .head :global(button) {
+  .head :global(button),
+  .gap-create :global(button) {
     gap: var(--space-1);
     min-block-size: calc(var(--space-5) + var(--space-1) / 2);
     padding-inline: var(--space-2);
@@ -234,19 +320,42 @@
     padding: 0;
   }
 
-  .head svg {
+  .gap-create {
+    max-inline-size: 100%;
+  }
+
+  .head svg,
+  .gap-create svg {
     inline-size: calc(var(--space-3) + var(--space-1) / 2);
     block-size: calc(var(--space-3) + var(--space-1) / 2);
   }
 
+  .head > :global(button) {
+    flex: none;
+  }
+
   .steps {
     display: flex;
+    min-inline-size: 0;
     align-items: center;
     gap: var(--space-1);
   }
 
+  /* Tên Chương không đánh số có thể dài: cắt để đầu cột luôn một hàng. */
   b {
+    min-inline-size: 0;
+    overflow: hidden;
     font-weight: var(--font-weight-strong);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .counts {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-label);
+    overflow-wrap: anywhere;
   }
 
   .message {
@@ -269,52 +378,61 @@
     line-height: var(--line-height-label);
   }
 
-  .scene {
+  .gap {
     box-sizing: border-box;
-    display: block;
-    inline-size: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
     padding: var(--space-2) var(--space-3);
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) dashed var(--color-warning);
     border-radius: var(--radius-control);
-    background: var(--color-paper);
-    color: inherit;
-    font: inherit;
-    text-align: start;
-    overflow-wrap: anywhere;
   }
 
-  button.scene {
-    cursor: pointer;
-  }
-
-  button.scene:hover,
-  .scene[aria-pressed="true"] {
+  .gap.on {
     background: var(--color-selected);
   }
 
-  .fresh,
-  .scene[aria-pressed="true"] {
-    border-color: var(--color-accent);
+  .gap-mark {
+    min-block-size: var(--space-5);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
   }
 
-  .scene:focus-visible {
+  .gap-mark:hover {
+    text-decoration: underline;
+  }
+
+  .gap-mark:focus-visible,
+  .back:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: var(--border-width);
   }
 
-  .planned {
-    border-style: dashed;
+  .back {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-accent);
+    font: inherit;
+    cursor: pointer;
   }
 
-  .scene b,
-  .scene small {
-    display: block;
+  .marking {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
   }
 
-  .scene small {
-    color: var(--color-text-muted);
-    font-size: var(--font-size-label);
-    line-height: var(--line-height-label);
+  .marking span {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   svg {

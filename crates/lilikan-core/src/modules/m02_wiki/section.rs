@@ -11,7 +11,7 @@ use crate::{
 
 mod body;
 pub use body::create_section_body;
-pub(super) use body::{copy_bodies, owner_context, require_no_bodies, section_bodies};
+pub(super) use body::{copy_bodies, owner_context, section_bodies};
 
 /// Mục lưu trong danh mục, phù hợp với nhãn của hồ sơ và tính năng bật.
 #[derive(Debug, Eq, PartialEq)]

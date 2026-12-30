@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
 // docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 01575f5065456de773960b974ab3459a5921752eabe5fd6c8116c875b1fa5fbd
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 d85988aa823265f35500194bd6ad738d71316203f63fea8009749bbb63383210
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 00b186094e235b22f01da3088f7aaaff1c6b928f5ddaacacea0eb775cabbc4fc
 
 export const KIND = {
   "asset": "asset",

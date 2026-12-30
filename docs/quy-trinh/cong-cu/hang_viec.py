@@ -126,9 +126,16 @@ def work_state(name, pr):
         return "" if working or now - pushed < ACTIVE else "TIẾP"
     asked = [n for n in notes if n[0] > pushed and (is_report(n[1]) or DECISION.match(n[1]))]
     if not asked or (working and claims[-1][0] > asked[-1][0]):
-        return ""
+        # PR đã Đạt mà xung đột thì TL gỡ lúc gộp đợt.
+        stuck = not working and review_state(name, pr)[0] == "chờ duyệt" and conflicted(name, pr)
+        return "SỬA (lấy main, gỡ xung đột, xin duyệt lại)" if stuck else ""
     last = asked[-1][1]
     return "SỬA" if DECISION.match(last) or verdict(last) == "cần sửa" else ""
+
+
+def conflicted(name, pr):
+    """PR xung đột với `main` thì GitHub không chạy CI: chờ mãi không ai duyệt, nên trả về người làm."""
+    return api(f"repos/{name}/pulls/{pr['number']}")["mergeable"] is False
 
 
 def ci_state(name, pr):
@@ -162,7 +169,7 @@ def main(argv):
         ready = [
             (h["code"], h["title"]) for h in heads
             if h["status"] == "san_sang" and h["code"] not in taken
-            and h["size"].strip() in ("S", "M") and h["lane"].strip() != "W" and tickets.tier_of(h["text"]) != "TL"
+            and (h["size"].strip() in ("S", "M") or re.search(r"^## Phần 2", h["text"], re.M)) and h["lane"].strip() != "W" and tickets.tier_of(h["text"]) != "TL"
             and APPROVED.search(h["text"][:3000])
         ]
         found, borrowed = pick(sorted(ready, key=rank), argv[1])

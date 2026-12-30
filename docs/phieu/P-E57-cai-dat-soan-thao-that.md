@@ -52,6 +52,7 @@
 - **Chữ mẫu:** hai dòng tiếng Việt có dấu ngay dưới ô chọn, dùng đúng biến chữ của vùng viết (MD-144; A22 bỏ khối này: ghi Chỗ lệch).
 - **Gạch chân lỗi chính tả:** một công tắc, một khóa máy mới `ed.spellcheck` ở `danh_muc_ma.toml` (phiếu cho phép), đổi ngay thuộc tính `spellcheck` của vùng viết đang mở. Mặc định **tắt** (chủ dự án chốt 30/12 14:09; MD-140): tên riêng tiếng Việt và tên tự đặt bị gạch đỏ khắp trang.
 - **Mặc định cho Truyện mới:** một nút «Mở danh sách công cụ…» tới `#/p/toolset?scope=new-story` ở nhóm này, theo A1.2 #88; nút ở đầu Thư viện dời vào ⋯. Dòng mô tả của nhóm chỉ kể thứ đang có (MD-143).
+- Thêm hai dòng «Tự đóng ngoặc» (`ed.auto_pair`) và «Kiểu ngoặc kép» (`ed.quote_style`) của [P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md), áp ngay cho khung đang mở; P-F75 chưa gộp thì để phiếu đó nối.
 
 ## Miền hỗ trợ
 
