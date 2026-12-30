@@ -154,13 +154,20 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-144 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt nhanh, bảng Ý tưởng: «Thử lại» xong focus về `body`, phím G không ăn | TL nhận: P-F45, P-E61 |
 | HD-145 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Duyệt ý của Truyện mà đường dẫn vẫn ghi «Thư viện › Ý tưởng», không nêu tên Truyện | TL nhận: P-E61 |
 | HD-146 | 🟡 | Ghi ý nhanh, Duyệt nhanh (mẫu) | Ghi ý ở con trỏ: app thật không có số Ý tưởng ở thanh trạng thái, P-E29 chưa nói báo đã lưu bằng gì | TL nhận: P-F45 |
-| HD-147 | 🟠 | Wiki: danh sách, hồ sơ | «Quay lại» từ hồ sơ mở qua liên kết về thẳng Thư viện, bỏ qua hồ sơ vừa đọc; `samePlace` ở `App.svelte` không so `id` | mở |
-| HD-148 | 🟠 | Wiki: danh sách, hồ sơ | Không có ô sắp xếp, chỉ xếp theo tên; chưa có phiếu | mở |
-| HD-149 | 🟠 | Wiki: danh sách, hồ sơ | Đổi «Số mục mỗi trang» không có tác dụng, danh sách luôn 24 hàng | mở |
-| HD-150 | 🟠 | Wiki: danh sách, hồ sơ | Không khớp: không có «Bỏ lọc», Esc không xóa chữ tìm; P-E05 chỉ thêm «+ Tạo hồ sơ» | mở |
-| HD-151 | 🟠 | Wiki: danh sách, hồ sơ | Sang trang vẫn đứng ở cuối danh sách; tới trang cuối bằng bàn phím thì focus về `body` (`Pagination` dùng chung) | mở |
-| HD-152 | 🟡 | Wiki: danh sách, hồ sơ | Đọc lại lỗi: câu báo ngoài khung nhìn 499 đến 622 px; «Thử lại» xong focus về `body` | mở |
-| HD-153 | 🟡 | Wiki: danh sách, hồ sơ | Đang tải: mất ô tìm và bộ lọc, không `aria-busy`; nên vào P-E79 | mở |
-| HD-154 | 🟡 | Wiki: danh sách, hồ sơ | Mọi hồ sơ cùng một biểu tượng; bộ biểu tượng theo loại chưa phiếu nào nhận | mở |
-| HD-155 | 🟡 | Wiki: danh sách, hồ sơ | Trang hồ sơ: «Nguồn» vừa là nơi chứa vừa là căn cứ, sẽ trùng với dòng của P-K20 | mở |
-| HD-156 | 🟡 | Wiki: danh sách, hồ sơ | Ngày sửa xuống hai dòng, «Tên khớp» in hết mọi tên, «Đang ở Lưu trữ» trông như nội dung | mở |
+| HD-147 | 🟠 | Wiki: danh sách, hồ sơ | «Quay lại» từ hồ sơ mở qua liên kết về thẳng Thư viện, bỏ qua hồ sơ vừa đọc; `samePlace` ở `App.svelte` không so `id` | TL nhận: P-F54 |
+| HD-148 | 🟠 | Wiki: danh sách, hồ sơ | Không có ô sắp xếp, chỉ xếp theo tên; chưa có phiếu | TL nhận: P-F54 |
+| HD-149 | 🟠 | Wiki: danh sách, hồ sơ | Đổi «Số mục mỗi trang» không có tác dụng, danh sách luôn 24 hàng | TL nhận: P-F54 |
+| HD-150 | 🟠 | Wiki: danh sách, hồ sơ | Không khớp: không có «Bỏ lọc», Esc không xóa chữ tìm; P-E05 chỉ thêm «+ Tạo hồ sơ» | TL nhận: P-F54 |
+| HD-151 | 🟠 | Wiki: danh sách, hồ sơ | Sang trang vẫn đứng ở cuối danh sách; tới trang cuối bằng bàn phím thì focus về `body` (`Pagination` dùng chung) | TL nhận: P-F54 |
+| HD-152 | 🟡 | Wiki: danh sách, hồ sơ | Đọc lại lỗi: câu báo ngoài khung nhìn 499 đến 622 px; «Thử lại» xong focus về `body` | TL nhận: P-F54 |
+| HD-153 | 🟡 | Wiki: danh sách, hồ sơ | Đang tải: mất ô tìm và bộ lọc, không `aria-busy`; nên vào P-E79 | TL nhận: P-F54 |
+| HD-154 | 🟡 | Wiki: danh sách, hồ sơ | Mọi hồ sơ cùng một biểu tượng; bộ biểu tượng theo loại chưa phiếu nào nhận | TL nhận: P-F54 |
+| HD-155 | 🟡 | Wiki: danh sách, hồ sơ | Trang hồ sơ: «Nguồn» vừa là nơi chứa vừa là căn cứ, sẽ trùng với dòng của P-K20 | TL nhận: P-F54 |
+| HD-156 | 🟡 | Wiki: danh sách, hồ sơ | Ngày sửa xuống hai dòng, «Tên khớp» in hết mọi tên, «Đang ở Lưu trữ» trông như nội dung | TL nhận: P-F54 |
+| HD-157 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Sang Điền trường thì bài đã viết biến mất, không có câu nào nói bài vẫn còn; P-E53 chưa nói | mở |
+| HD-158 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Bản thảo: mục chưa có bài chỉ là khoảng trắng, không chữ gợi ý, không nhắc trường còn trống; P-F01 bỏ vòng focus thì càng khó thấy | mở |
+| HD-159 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Bản thảo: mục nhỏ viết tại chỗ không sửa được, bấm không có gì; tên không sửa, không xóa được ở cả hai cách soạn | mở |
+| HD-160 | 🟠 | Wiki: tạo và soạn hồ sơ (mẫu) | Trích dẫn đã thêm thì không gỡ được sau khi thông báo Hoàn tác tắt; trích trùng được hai lần | mở |
+| HD-161 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Tên hồ sơ dài bị cắt trên thanh dính, không có chỗ xem đủ | mở |
+| HD-162 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Mỗi trường ẩn, mỗi mục đã bỏ là một dòng «1 …», không gộp | mở |
+| HD-163 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Bài thụt đầu dòng 26 px, 18,5 px; tiêu đề mục chữ thường, khác trang đọc hồ sơ | mở |
