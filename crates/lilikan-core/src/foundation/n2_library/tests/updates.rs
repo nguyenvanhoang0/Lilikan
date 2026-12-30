@@ -373,7 +373,7 @@ fn check_search_rename(branches: usize) {
                 scope: SearchScope::Context(context),
                 limit,
                 doc_kinds: None,
-                source_parts: None,
+                sources: None,
             },
         )
         .unwrap()

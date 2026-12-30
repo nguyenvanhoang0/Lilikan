@@ -44,7 +44,7 @@ fn malformed_records_are_rejected_before_any_write() {
     records.sort_by_key(|r| r["id"] != json!(c.id.fire));
     let decisions = [(c.id.fire, TakeIncoming), (c.id.key, TakeIncoming)];
     let before = target.state();
-    let cases: [(&str, Break); 22] = [
+    let cases: [(&str, Break); 24] = [
         ("missing column", |r| {
             drop(r.as_object_mut().unwrap().remove("question"))
         }),
@@ -64,6 +64,9 @@ fn malformed_records_are_rejected_before_any_write() {
         // P-K16 ca 8: chỉ thiếu trường mới là không có ghi chú.
         ("null note", |r| r["note"] = json!(null)),
         ("note is not text", |r| r["note"] = json!(7)),
+        // P-G09 ca 9: câu đã nói theo cùng luật.
+        ("null quote", |r| r["turns"][0]["quote"] = json!(null)),
+        ("quote is not text", |r| r["turns"][0]["quote"] = json!(7)),
         ("newer codec", |r| r["codec_version"] = json!(2)),
         ("spoken answer not in proposition", |r| {
             r["turns"][0]["leans_answer_id"] = json!(Uuid::new_v4())

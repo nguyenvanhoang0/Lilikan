@@ -54,8 +54,9 @@ export interface ChapterColumn {
   readonly chapter_no: number | null;
 }
 
-// Các cột liền nhau thuộc một Quyển; `title` trống là Chương ngoài Quyển.
+// Các Chương liền nhau thuộc một Quyển; `volume_id` và `title` trống là Chương ngoài Quyển.
 export interface ColumnGroup {
+  readonly volume_id: string | null;
   readonly title: string | null;
   readonly from: number;
   readonly to: number;
@@ -73,7 +74,7 @@ export interface Attribute {
 }
 
 export interface FactBoard {
-  readonly story: string;
+  readonly story_id: string;
   readonly chapters: readonly ChapterColumn[];
   readonly groups: readonly ColumnGroup[];
   readonly attributes: readonly Attribute[];
@@ -147,6 +148,47 @@ export function chapterIndex(board: FactBoard, bound: Bound): number | null {
     ({ chapter_id }) => chapter_id === bound.chapter_id,
   );
   return index < 0 ? null : index;
+}
+
+// Phạm vi xem là một trong hai mã này hoặc `volume_id` của một Quyển.
+export const WHOLE_STORY = "all";
+export const OUTSIDE_VOLUMES = "outside";
+
+export function groupScope(group: ColumnGroup): string {
+  return group.volume_id ?? OUTSIDE_VOLUMES;
+}
+
+export function scopeOf(
+  groups: readonly ColumnGroup[],
+  chapter: number,
+): string {
+  const group = groups.find(({ from, to }) => from <= chapter && chapter < to);
+  return group ? groupScope(group) : WHOLE_STORY;
+}
+
+// Các Chương được hiện, theo thứ tự kể. Chương ngoài Quyển có thể nằm rải giữa các Quyển.
+export function scopeChapters(
+  groups: readonly ColumnGroup[],
+  scope: string,
+): number[] {
+  return groups
+    .filter((group) => scope === WHOLE_STORY || groupScope(group) === scope)
+    .flatMap(({ from, to }) =>
+      Array.from({ length: to - from }, (_, index) => from + index),
+    );
+}
+
+// Số cột đứng trước mỗi Chương, thêm một phần tử cho biên cuối. Khoảng Chương [from, to) thành khoảng cột bằng
+// hai lần tra, nên băng và nhóm cột không phải dò lại theo từng Chương.
+export function columnStarts(
+  shown: readonly number[],
+  count: number,
+): number[] {
+  const starts = Array.from({ length: count + 1 }, () => 0);
+  for (const chapter of shown) starts[chapter + 1] = 1;
+  for (let at = 1; at <= count; at += 1)
+    starts[at] = (starts[at] ?? 0) + (starts[at - 1] ?? 0);
+  return starts;
 }
 
 export function canWrite(state: ViewState): boolean {

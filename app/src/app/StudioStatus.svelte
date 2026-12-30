@@ -38,6 +38,8 @@
     // Tăng sau mỗi lượt ghi phiên bản: bản chính có thể đổi mà bản đang mở thì không (P-E25).
     versionWrites: number;
     onversions: () => void;
+    // Mở cột Kiểm tra (phiếu P-E27).
+    onwords: () => void;
     onleave: () => void;
   }
 
@@ -55,6 +57,7 @@
     readOnly,
     versionWrites,
     onversions,
+    onwords,
     enabled,
     ontoggle,
     readBackup,
@@ -248,7 +251,7 @@
   {values}
   enabled={on}
   offered={LIVE_STATUS_ITEMS}
-  actions={["review_queue", "last_backup", "version"]}
+  actions={["words", "review_queue", "last_backup", "version"]}
   backupError={backup?.failed ?? false}
   {readOnly}
   ontoggle={(id: StatusItemId) => ontoggle(id)}
@@ -256,6 +259,7 @@
     if (id === "review_queue" && story) onreview(story);
     else if (id === "last_backup") onbackup();
     else if (id === "version") onversions();
+    else if (id === "words") onwords();
   }}
   onretry={() => void pane?.saveAgain()}
   {onbackup}

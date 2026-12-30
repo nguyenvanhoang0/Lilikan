@@ -185,6 +185,7 @@ impl Case {
                 negated: false,
             }),
             implication: None,
+            quote: String::new(),
             place: NarrativePlace::Chapter(self.chapter),
         }
     }

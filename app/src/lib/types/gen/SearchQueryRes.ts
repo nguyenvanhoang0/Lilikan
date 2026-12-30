@@ -5,4 +5,8 @@ import type { SearchResultHit } from "./SearchResultHit";
 /**
  * Hit đã giới hạn, số đếm toàn phạm vi.
  */
-export type SearchQueryRes = { hits: Array<SearchResultHit>, counts: SearchCounts, };
+export type SearchQueryRes = { hits: Array<SearchResultHit>, counts: SearchCounts, 
+/**
+ * Số đoạn khớp nhiều hơn `counts.segments`; khi đó số Chương và số nháp khớp chưa đếm.
+ */
+counts_capped: boolean, };

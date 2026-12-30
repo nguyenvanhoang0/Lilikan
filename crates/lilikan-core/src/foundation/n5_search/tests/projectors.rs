@@ -471,7 +471,7 @@ fn notes_index(workspace: &Workspace, fail: bool) -> (SearchIndex, Arc<Notes>) {
 }
 
 fn run(index: &SearchIndex) -> Result<(), AppError> {
-    run_search_index(index, BATCH_LIMIT, NOW, &AtomicBool::new(false))
+    run_search_index(index, BATCH_LIMIT, NOW, &Arc::default())
 }
 
 fn seed_note(workspace: &Workspace, target: Uuid, text: &str) {

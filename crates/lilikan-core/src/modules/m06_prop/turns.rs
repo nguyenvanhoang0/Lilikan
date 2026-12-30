@@ -1,6 +1,7 @@
 //! Ghi lượt của mệnh đề (phiếu P-M41). Lượt mất cảnh theo P-M70.
 use super::turn_read::{NarrativeOrder, owned_turn, start_of, stored_turn};
 use super::*;
+use std::collections::HashSet;
 
 // Miền số nguyên qua IPC (MHT-01).
 const MAX_SAFE_INTEGER: i64 = (1_i64 << 53) - 1;
@@ -199,44 +200,6 @@ fn location<'a>(
     Ok((place, order))
 }
 
-/// Mỗi cảnh, hoặc cả Chương khi không gắn cảnh, chỉ có một lượt của mệnh đề (MD-02).
-/// Lượt đang tắt vẫn giữ chỗ. So cảnh đã lưu, nên hai cảnh cùng Chương vẫn khác chỗ khi
-/// Timeline tắt. Nền là ngoại lệ: nhận nhiều lượt (P-K03 Bất biến 4).
-fn vacant(
-    c: &Connection,
-    (ctx, proposition, id): (ContextId, Uuid, Uuid),
-    place: NarrativePlace,
-) -> Result<(), AppError> {
-    if place.is_before_story() {
-        return Ok(());
-    }
-    let taken = c.query_row(
-        "SELECT EXISTS(SELECT 1
-             FROM prop_turns
-             WHERE context_id=?1
-             AND proposition_id=?2
-             AND turn_id<>?3
-             AND scene_id IS ?5
-             AND (?5 IS NOT NULL OR chapter_id=?4))",
-        params![
-            ctx.to_bytes(),
-            proposition.as_bytes(),
-            id.as_bytes(),
-            place.chapter().map(|c| c.to_bytes()),
-            place.scene().map(Uuid::into_bytes),
-        ],
-        |r| r.get::<_, bool>(0),
-    )?;
-    if taken {
-        return Err(invalid(if place.scene().is_some() {
-            "scene_id"
-        } else {
-            "chapter_id"
-        }));
-    }
-    Ok(())
-}
-
 /// Số thứ tự tự gán: `sort` hiện tại lớn nhất của các lượt tạo trước lượt `id`, cộng 1.
 /// Lượt chưa có thì xét mọi lượt. `rowid` tăng theo lần tạo và không đổi khi sửa lượt.
 /// Với lượt đã có, đây chỉ là số suy lại, không phải số gốc đã lưu: đúng khi chưa lượt nào tạo
@@ -256,6 +219,42 @@ fn automatic_sort(
              FROM prop_turns
              WHERE turn_id=?3), 9223372036854775807)",
         params![ctx.to_bytes(), proposition.as_bytes(), id.as_bytes()],
+        |r| r.get::<_, i64>(0),
+    )?
+    .checked_add(1)
+    .filter(|sort| is_safe(*sort))
+    .ok_or_else(|| invalid("sort"))
+}
+
+/// Điều kiện chọn các việc của mệnh đề (`?1`, `?2`) ở một chỗ (`?3` Chương, `?4` cảnh).
+/// Còn cảnh thì chỉ so cảnh, như [`NarrativePlace::same`], nên hàng cũ chưa có Chương vẫn khớp.
+/// Không có cả hai là «Nền».
+const AT_PLACE: &str = "context_id=?1
+             AND proposition_id=?2
+             AND scene_id IS ?4
+             AND (?4 IS NOT NULL OR chapter_id IS ?3)";
+
+/// Số để lượt đã có đứng cuối chỗ mới. Không dùng [`automatic_sort`]: hàm đó chỉ xét lượt tạo
+/// trước, nên lượt tạo sớm sẽ chen lên đầu.
+fn last_sort(
+    c: &Connection,
+    (ctx, proposition, id): (ContextId, Uuid, Uuid),
+    place: NarrativePlace,
+) -> Result<i64, AppError> {
+    c.query_row(
+        &format!(
+            "SELECT coalesce(max(sort), 0)
+             FROM prop_turns
+             WHERE {AT_PLACE}
+             AND turn_id<>?5"
+        ),
+        params![
+            ctx.to_bytes(),
+            proposition.as_bytes(),
+            place.chapter().map(|c| c.to_bytes()),
+            place.scene().map(Uuid::into_bytes),
+            id.as_bytes(),
+        ],
         |r| r.get::<_, i64>(0),
     )?
     .checked_add(1)
@@ -301,6 +300,7 @@ fn same_fields(turn: &Turn, r: &TurnContent) -> bool {
         && turn.scene == r.place.scene()
         && answer == r.answer
         && implication == r.implication
+        && turn.quote == r.quote
 }
 
 /// Kiểm rồi ghi trọn lượt. `previous` có khi sửa, trống khi tạo.
@@ -356,16 +356,18 @@ fn save<'a>(
             }
         })
         .transpose()?;
-    let sort = match r.sort.or(previous.map(|turn| turn.sort)) {
-        Some(sort) => sort,
-        None => automatic_sort(tx, ctx, proposition, id)?,
+    let sort = match (r.sort, previous) {
+        (Some(sort), _) => sort,
+        (None, Some(old)) if old.stands_at(place) => old.sort,
+        (None, Some(_)) => last_sort(tx, (ctx, proposition, id), place)?,
+        (None, None) => automatic_sort(tx, ctx, proposition, id)?,
     };
-    vacant(tx, (ctx, proposition, id), place)?;
     tx.execute(
         "INSERT INTO prop_turns(turn_id, context_id, proposition_id, turn_kind, chapter_id, scene_id,
                  scene_kind, sort, leans_answer_id, leans_version, answer_negated,
-                 implied_proposition_id, implied_answer_id, implied_answer_version, before_story)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
+                 implied_proposition_id, implied_answer_id, implied_answer_version, before_story,
+                 quote)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16)
              ON CONFLICT(turn_id) DO UPDATE SET turn_kind=excluded.turn_kind,
                  chapter_id=excluded.chapter_id, scene_id=excluded.scene_id,
                  scene_kind=excluded.scene_kind, before_story=excluded.before_story,
@@ -374,7 +376,7 @@ fn save<'a>(
                  answer_negated=excluded.answer_negated,
                  implied_proposition_id=excluded.implied_proposition_id,
                  implied_answer_id=excluded.implied_answer_id,
-                 implied_answer_version=excluded.implied_answer_version",
+                 implied_answer_version=excluded.implied_answer_version, quote=excluded.quote",
         params![
             id.as_bytes(),
             ctx.to_bytes(),
@@ -391,6 +393,7 @@ fn save<'a>(
             r.implication.map(|i| i.answer_id.into_bytes()),
             implied_version,
             place.is_before_story(),
+            r.quote,
         ],
     )?;
     tx.execute(
@@ -426,10 +429,10 @@ fn save<'a>(
 /// Tạo lượt trong một giao dịch, `op` cũng là ID lượt.
 /// Gửi lại cùng nội dung trả ID cũ, khác nội dung trả `conflict.state` kèm ID.
 /// Gửi lại mà bỏ `sort` có thể trả `conflict.state` nếu lượt tạo trước đã bị đổi `sort`.
-/// Trường thiếu, thừa hoặc sai trả `input.invalid` theo trường. Cảnh, hoặc Chương khi không gửi
-/// cảnh, đã có lượt khác của mệnh đề cũng vậy. Lượt ở «Nền» chỉ nhận khi mệnh đề bắt đầu ở
-/// «Nền», không thì trả `input.invalid`, trường `location`. Gửi cảnh khi Timeline tắt trả
-/// `module.off` (`tl.lin`). Tắt tính năng trả `module.off`, mệnh đề đã Lưu trữ trả
+/// Một chỗ nhận nhiều lượt, mỗi lượt là một sự việc (A1.2 #66).
+/// Trường thiếu, thừa hoặc sai trả `input.invalid` theo trường. Lượt ở «Nền» chỉ nhận khi mệnh
+/// đề bắt đầu ở «Nền», không thì trả `input.invalid`, trường `location`. Gửi cảnh khi Timeline
+/// tắt trả `module.off` (`tl.lin`). Tắt tính năng trả `module.off`, mệnh đề đã Lưu trữ trả
 /// `conflict.state`, không có mệnh đề trả `notfound.object`.
 pub fn create_turn(
     v: &Vault,
@@ -485,7 +488,8 @@ pub fn create_turn(
 }
 
 /// Ghi lại đủ bộ trường và kiểm như lúc tạo, giữ ID, cờ tác giả và tính lại tình trạng mất cảnh.
-/// Chọn lại cùng đáp án thì giữ phiên bản đã nói. `sort` trống thì giữ số cũ.
+/// Chọn lại cùng đáp án thì giữ phiên bản đã nói.
+/// `sort` trống thì giữ số cũ, đổi sang chỗ khác hay gắn lại thì đứng cuối chỗ mới.
 /// Khi Timeline tắt, gửi lại đúng cảnh đang lưu cũng được, đổi Chương thì bỏ cảnh.
 /// Bên gọi đổi Chương lúc Timeline tắt phải để trống `scene_id`, khi đó gửi lại cho cùng kết quả.
 /// Vẫn gửi cảnh đã bỏ thì trả `module.off`.
@@ -521,6 +525,46 @@ pub fn update_turn(
             hide: None,
         }
         .refresh_turn(tx, ctx, id, &order, now)
+    })
+}
+
+/// Đặt lại thứ tự các việc cùng chỗ. `place` là chỗ đang lưu, không phụ thuộc Timeline bật hay
+/// tắt. `ids` là mọi việc ở chỗ đó, gồm việc đang ẩn, theo thứ tự mới. Gửi lại cho cùng kết quả.
+/// Trùng ID trả `input.invalid` (`ids`). Thiếu hay thừa so với kho trả `conflict.state` kèm ID
+/// mệnh đề. Lỗi tính năng và mệnh đề như `create_turn`.
+pub fn reorder_turns(
+    v: &Vault,
+    ctx: ContextId,
+    proposition: Uuid,
+    place: NarrativePlace,
+    ids: &[Uuid],
+) -> Result<(), AppError> {
+    v.write(DbFile::Workspace, |tx| {
+        writable(tx, ctx, proposition)?;
+        let sent: HashSet<_> = ids.iter().copied().collect();
+        if sent.len() != ids.len() {
+            return Err(invalid("ids"));
+        }
+        let stored = tx
+            .prepare_cached(&format!("SELECT turn_id FROM prop_turns WHERE {AT_PLACE}"))?
+            .query_map(
+                params![
+                    ctx.to_bytes(),
+                    proposition.as_bytes(),
+                    place.chapter().map(|c| c.to_bytes()),
+                    place.scene().map(Uuid::into_bytes),
+                ],
+                |r| uuid(r, 0),
+            )?
+            .collect::<Result<HashSet<_>, _>>()?;
+        if stored != sent {
+            return Err(conflict(proposition));
+        }
+        let mut update = tx.prepare_cached("UPDATE prop_turns SET sort=?2 WHERE turn_id=?1")?;
+        for (id, sort) in ids.iter().zip(1_i64..) {
+            update.execute(params![id.as_bytes(), sort])?;
+        }
+        Ok(())
     })
 }
 

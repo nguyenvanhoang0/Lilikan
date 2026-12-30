@@ -4,6 +4,7 @@
   import { appCommands } from "../../bridge/app-commands";
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";
+  import type { AppError } from "../../types/gen/AppError";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { Story } from "../../types/gen/Story";
   import type { StoryId } from "../../types/gen/StoryId";
@@ -20,7 +21,7 @@
     storyName,
     type StoryEntries,
   } from "./export-source";
-  import type { ExportRequest } from "./transfer";
+  import type { ExportRequest, TransferError } from "./transfer";
 
   let { onback }: FeatureViewProps = $props();
 
@@ -43,6 +44,9 @@
         label: storyName(story),
         volumes: read?.volumes ?? null,
         chapters: read?.chapters ?? null,
+        ...(read === null
+          ? {}
+          : { active: read.chapters.length, archived: read.archived }),
       };
     }),
   );
@@ -106,6 +110,14 @@
     });
   }
 
+  // Bảng lỗi chung viết cho nơi lưu gói; ở màn này chỗ cần chọn lại là thư mục đích.
+  function exportError(error: AppError): TransferError {
+    const advice = app.backupError(error);
+    return advice.message === t("loi.io.unreadable.target_lost")
+      ? { ...advice, label: t("settings.backup.choose_other") }
+      : advice;
+  }
+
   void loadStories();
   onDestroy(() => session.leave());
 </script>
@@ -118,7 +130,7 @@
     situation="normal"
     job={work.job}
     result={work.result}
-    mapError={app.backupError}
+    mapError={exportError}
     {entriesError}
     onstory={(id: string) => void loadEntries(id)}
     onexport={start}

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cột Kiểm tra của Soạn thảo.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 4. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 2 (TL 29/12). TL sửa 29/12 23:55 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-39, và [đối chiếu giao diện 23:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2311-viet-tiep.md), HD-72. TL sửa 30/12 theo [đối chiếu mục đích 15:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1512-kiem-tra.md). TL sửa 30/12 theo mô phỏng [#1460](https://github.com/nguyenvanhoang0/Lilikan/pull/1460). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1470](https://github.com/nguyenvanhoang0/Lilikan/pull/1470).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1470 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1470 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B98](P-B98-kiem-tra-trong-luc-viet.md), [P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp) ([P-A78](P-A78-luu-dieu-da-bo-qua-khi-kiem-tra.md) đã gộp #1123) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137); **Mở khóa** —
 
 ## Mục lục đọc
@@ -58,23 +58,25 @@ Tác giả gõ Chương 12, cột Kiểm tra báo từ «bỗng» lặp năm l�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Nghiệm thu
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Truyện 600 hồ sơ: tên của hồ sơ thứ 600 vào Từ khóa Wiki, không bị báo là từ lặp. Bỏ qua khi `db.busy`: có báo lỗi, mở lại app vẫn đúng.
-- [ ] Hồ sơ «Mai», «Ông Sáu» (tên khác «Sáu»): «Sáng mai… Mai kia… Ngày mai, mai mốt…» cho 1 chỗ và «mai» vẫn bị báo lặp; «Sáu giờ sáng, sáu chiếc ghe» chỉ còn chỗ viết hoa. Ca đỏ trước ở `checks.test.js`.
-- [ ] «“Tôi… tôi… tôi không biết,” cô nói.» không báo ba câu mở đầu giống nhau; một câu 54 tiếng có dấu lửng ở giữa vẫn bị báo dài; «Cô H. bước vào. Bà T. ngẩng lên.» là hai câu.
-- [ ] Đoạn 120 tiếng nhắc «Hạnh» bốn lần, chưa có hồ sơ: không báo lặp «Hạnh». Bấm «gió × 5», sửa chữ đầu: bốn chữ kia còn tô.
-- [ ] Tắt loại «Câu và đoạn dài», đóng app mở lại: vẫn tắt, số trung bình vẫn hiện.
-- [ ] «Số tiếng» trên thanh trạng thái mở cột Kiểm tra.
-- [ ] Đi hết Mục tiêu, đang ghép Telex không nháy kết quả.
-- [ ] Chuyển khung, chuyển Chương: kết quả theo đúng Doc.
-- [ ] 20.000 tiếng: gõ không trễ thấy rõ; ghi số đo.
+- [x] Truyện 600 hồ sơ: tên của hồ sơ thứ 600 vào Từ khóa Wiki, không bị báo là từ lặp. Bỏ qua khi `db.busy`: có báo lỗi, mở lại app vẫn đúng.
+- [x] Hồ sơ «Mai», «Ông Sáu» (tên khác «Sáu»): «Sáng mai… Mai kia… Ngày mai, mai mốt…» cho 1 chỗ và «mai» vẫn bị báo lặp; «Sáu giờ sáng, sáu chiếc ghe» chỉ còn chỗ viết hoa. Ca đỏ trước ở `checks.test.js`.
+- [x] «“Tôi… tôi… tôi không biết,” cô nói.» không báo ba câu mở đầu giống nhau; một câu 54 tiếng có dấu lửng ở giữa vẫn bị báo dài; «Cô H. bước vào. Bà T. ngẩng lên.» là hai câu.
+- [x] Đoạn 120 tiếng nhắc «Hạnh» bốn lần, chưa có hồ sơ: không báo lặp «Hạnh». Bấm «gió × 5», sửa chữ đầu: bốn chữ kia còn tô.
+- [x] Tắt loại «Câu và đoạn dài», đóng app mở lại: vẫn tắt, số trung bình vẫn hiện.
+- [x] «Số tiếng» trên thanh trạng thái mở cột Kiểm tra.
+- [x] Đi hết Mục tiêu, đang ghép Telex không nháy kết quả.
+- [x] Chuyển khung, chuyển Chương: kết quả theo đúng Doc.
+- [x] 20.000 tiếng: gõ không trễ thấy rõ; ghi số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1497 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -82,4 +84,18 @@ Luật kiểm tra ngoài các dòng ở Hợp đồng; chỉnh ngưỡng (đợt
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 11/11. Đọc thêm: phần còn lại của `writing-checks/` (đang sửa chính nó), `studio-context.ts`, `scope-features.ts`, `StudioPage.svelte` phần khung và ray (chỗ nối), Bàn giao P-A78.
+- **Đã xong:** cột Kiểm tra ở ray của Soạn thảo, đọc khung đang sửa qua `ChecksHost`; bỏ qua và báo lại ghi vào kho, lỗi thì chỗ báo hiện lại kèm Thử lại cùng `op_id`; tên Wiki đọc tới hết trang; `ed.check_items` giữ thứ tự, mục ẩn và bốn loại báo; «Số tiếng» mở cột.
+- **Kiểm:** 7 ca đỏ ở `checks.test.js` trên mã cũ, nay xanh; 10 ca Soạn thảo thật và 1 ca tô chỗ ở `writing-checks.spec.js`. 20.000 tiếng: tính lại trung vị khoảng 42 ms (mã cũ 33 ms, hạn 100 ms), một phím trung vị 4,4 ms, lâu nhất 14,1 ms (Chromium, Linux). Ba ca `p_c13_round_*` (chỉ mục chỉ đọc) đỏ khi chạy bằng root, xanh bằng tài khoản thường. Người kiểm còn chờ.
+- **Ngoài phạm vi:** `tests/live-scenes.spec.js` đếm nút trên ray, 3 thành 4.
+- **Chỗ lệch bản sao:** bốn công tắc nằm trong «Sắp xếp và ẩn» của cột; dòng từ lặp có thêm một dòng chữ bên cạnh; không hiện «Dự kiến … tiếng» và số việc ở Cần xử lý vì phiếu không nêu nguồn.
+- **Còn mở:** «Gắn» tên chờ P-E45. Nợ hình: `docs/phat-trien/no-hinh/P-E27.md`.
+- **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Lệnh mở bài chưa trả ngôn ngữ của Doc, nên cột dùng ngôn ngữ mà vùng viết đang đặt (`pageLanguage()`). Đổi sang ngôn ngữ của Doc khi P-G24 gộp?
+2. Tiếng viết hoa trong tên **đã** có hồ sơ không làm chỗ viết hoa khác thành tên: có hồ sơ «Bến Gió» thì «Gió lên» vẫn tính là lặp. Đúng ý không?
+3. Hồ sơ được đọc lại khi mở cột, đổi Truyện và trở lại cửa sổ, vì chưa có tín hiệu «hồ sơ đổi». Đủ chưa?
+
+**Đóng phiếu (TL, 30/12):** PR #1497 đã gộp vào `main` qua PR ghép #1572. Ba câu ở Bàn giao đã trả lời ở PR; hai mục Nên sửa ở P-F79 hàng 10, 11.

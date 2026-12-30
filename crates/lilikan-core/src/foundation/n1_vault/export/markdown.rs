@@ -44,7 +44,10 @@ enum Mark {
     Italic,
 }
 
-pub(super) fn to_markdown(title: &str, mut content: Value) -> Result<String, AppError> {
+pub(in crate::foundation::n1_vault) fn to_markdown(
+    title: &str,
+    mut content: Value,
+) -> Result<String, AppError> {
     let blocks: Vec<Block> = serde_json::from_value(
         content
             .as_object_mut()
@@ -188,7 +191,7 @@ fn needs_punctuation_separator(inside: char, outside: char) -> bool {
     legacy || current
 }
 
-fn unicode_symbol(character: char) -> bool {
+pub(in crate::foundation::n1_vault) fn unicode_symbol(character: char) -> bool {
     matches!(
         get_general_category(character),
         GeneralCategory::CurrencySymbol
@@ -198,7 +201,7 @@ fn unicode_symbol(character: char) -> bool {
     )
 }
 
-fn commonmark_punctuation(character: char) -> bool {
+pub(in crate::foundation::n1_vault) fn commonmark_punctuation(character: char) -> bool {
     character.is_ascii_punctuation()
         || matches!(
             get_general_category(character),

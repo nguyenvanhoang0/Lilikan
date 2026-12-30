@@ -35,7 +35,7 @@ pub(super) fn has_verified_signature(file: impl Read, entry: &PackageFile) -> io
     Ok(invalid_utf8 && has_signature && matches_manifest)
 }
 
-fn tcvn3_word(word: &[u8]) -> bool {
+pub(in crate::foundation::n1_vault) fn tcvn3_word(word: &[u8]) -> bool {
     // Các byte của nguyên âm và đ thường trong bảng TCVN-5712.
     word.windows(3).any(|bytes| {
         bytes[0].is_ascii_alphabetic()
@@ -46,7 +46,7 @@ fn tcvn3_word(word: &[u8]) -> bool {
     })
 }
 
-fn vni_word(word: &[u8]) -> bool {
+pub(in crate::foundation::n1_vault) fn vni_word(word: &[u8]) -> bool {
     // VNI-Windows viết nguyên âm ASCII trước byte dấu, ví dụ eá và eä.
     word.windows(3).any(|bytes| {
         b"aeiouyAEIOUY".contains(&bytes[0])

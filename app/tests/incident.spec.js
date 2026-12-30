@@ -229,7 +229,9 @@ for (const colorScheme of ["light", "dark"]) {
           code: "db.busy",
         });
       });
-      const leave = page.getByRole("link", { name: "← Thư viện" });
+      const leave = page
+        .getByRole("navigation", { name: "Điều hướng chính" })
+        .getByRole("link", { name: "Thư viện" });
       await leave.click();
       const ipc = sampleIpc(page.evaluate.bind(page));
       await expect
