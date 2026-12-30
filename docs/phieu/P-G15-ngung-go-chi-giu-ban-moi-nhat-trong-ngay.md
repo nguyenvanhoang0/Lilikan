@@ -78,8 +78,8 @@ Ba tối liền tác giả viết, mỗi tối nghỉ tay vài lần. Sang tối
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca, dùng đồng hồ giả; ca 1, 1c, 2, 6 đỏ trước khi sửa.
-- [ ] Bộ thử của P-A16, P-B61, P-A92 đạt, không đổi kỳ vọng ca nào.
+- [x] Mọi ca của Bảng ca, dùng đồng hồ giả; ca 1, 1c, 2, 6 đỏ trước khi sửa.
+- [x] Bộ thử của P-A16, P-B61, P-A92 đạt, không đổi kỳ vọng ca nào.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -97,6 +97,7 @@ Ba tối liền tác giả viết, mỗi tối nghỉ tay vài lần. Sang tối
   - Bài của hồ sơ Dùng chung không tính là lượt lưu của Truyện, theo «chỉ đổi Wiki thì lấy giờ công bố».
   - Bản mới nhất cũng chưa ghi ngày thì không coi bản nào là trùng, dọn như trước.
   - Việc để lại bản đang bị giữ áp cho cả gói Toàn Thư viện; số gói giữ của P-A92 không đổi.
+- **Bộ kiểm:** đạt, trừ ba ca `p_c13_…` của N5 hỏng khi chạy bằng root; cùng tệp nhị phân chạy bằng tài khoản thường thì đạt.
 - **Chưa kiểm:** giữ tệp thật trên Windows; ca 6 dùng lỗi tiêm.
 - **Câu hỏi cho TL:** bốn ngày trước mỗi ngày một bản, hôm nay hai bản: Bất biến 2 bỏ bản đầu hôm nay, nên bản liền trước bản mới nhất là của hôm qua. Mã theo Bất biến 2. TL có muốn giữ bản kề ngay trước không?
 - **Bước kế:** [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md). Mục lục của phiếu khác trỏ số dòng `publications.rs`, `support.rs`, `runner.rs`, `manual.rs` cần TL dời.
