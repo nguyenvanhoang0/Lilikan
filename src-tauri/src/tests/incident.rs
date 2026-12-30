@@ -119,6 +119,21 @@ fn b16_webview_failure_reloads_and_updates_the_query_for_each_attempt() {
 // Nghiệm thu P-G42 ca 9, 10, 11, 14: sự kiện giả đi qua đúng bộ xử lý của adapter, với hạn rút ngắn.
 #[test]
 fn g42_an_unresponsive_page_is_reloaded_only_when_it_stays_silent() {
+    // Bộ ghi chẩn đoán chỉ mở được một lần mỗi tiến trình, nên ca có tiến trình riêng.
+    let status = Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "tests::incident::g42_unresponsive_child",
+            "--ignored",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+}
+
+#[test]
+#[ignore = "entry point for the subprocess that owns the diagnostics recorder"]
+fn g42_unresponsive_child() {
     const LIMIT: Duration = Duration::from_millis(150);
     const GRACE: Duration = Duration::from_millis(100);
     let data = tempfile::tempdir().unwrap();
