@@ -33,6 +33,7 @@ pub use review::{
     card_position, close_review, next_card, open_review, rate_card, undo_review, view_review,
 };
 mod tags;
+mod text_positions;
 mod use_targets;
 mod uses;
 
@@ -45,6 +46,8 @@ pub use lifecycle::{archive_idea, restore_idea, set_idea_lifecycle};
 pub use package::IdeaPackageCodec;
 pub use placement::{IdeaVolumeLifecycle, idea_volume, place_idea_in_volume};
 pub use search::{IdeaSearchProjector, search_ideas};
+pub use text_positions::{IdeaText, read_idea_text, read_seen_idea_text};
+
 pub use tags::{Tag, create_tag, link_tag, list_tags, remove_tag, rename_tag, tags_for_idea};
 
 pub use uses::{

@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 b546ca6fada319a8f25046ff3522e5fe72744cdd9fee806585eb9c5d7e3a42c4
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 77ef8a394bd685813e9bd396c8bd20148338490a0daea1a77a2fd40dbbc156cf
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -399,6 +399,10 @@ import type { WikiDefinitionCreateReq } from "../../types/gen/WikiDefinitionCrea
 import type { WikiDefinitionCreateRes } from "../../types/gen/WikiDefinitionCreateRes";
 import type { WikiDefinitionListReq } from "../../types/gen/WikiDefinitionListReq";
 import type { WikiDefinitionListRes } from "../../types/gen/WikiDefinitionListRes";
+import type { WikiIdeaAdoptReq } from "../../types/gen/WikiIdeaAdoptReq";
+import type { WikiIdeaAdoptRes } from "../../types/gen/WikiIdeaAdoptRes";
+import type { WikiIdeaAdoptionListReq } from "../../types/gen/WikiIdeaAdoptionListReq";
+import type { WikiIdeaAdoptionListRes } from "../../types/gen/WikiIdeaAdoptionListRes";
 import type { WikiOptionAddReq } from "../../types/gen/WikiOptionAddReq";
 import type { WikiOptionAddRes } from "../../types/gen/WikiOptionAddRes";
 import type { WikiOptionListReq } from "../../types/gen/WikiOptionListReq";
@@ -435,6 +439,12 @@ import type { WikiSectionMoveReq } from "../../types/gen/WikiSectionMoveReq";
 import type { WikiSectionMoveRes } from "../../types/gen/WikiSectionMoveRes";
 import type { WikiSectionRenameReq } from "../../types/gen/WikiSectionRenameReq";
 import type { WikiSectionRenameRes } from "../../types/gen/WikiSectionRenameRes";
+import type { WikiTextLinkDecideReq } from "../../types/gen/WikiTextLinkDecideReq";
+import type { WikiTextLinkDecideRes } from "../../types/gen/WikiTextLinkDecideRes";
+import type { WikiTextLinkListReq } from "../../types/gen/WikiTextLinkListReq";
+import type { WikiTextLinkListRes } from "../../types/gen/WikiTextLinkListRes";
+import type { WikiTextLinkRelinkReq } from "../../types/gen/WikiTextLinkRelinkReq";
+import type { WikiTextLinkRelinkRes } from "../../types/gen/WikiTextLinkRelinkRes";
 
 type CfgKitApplyReq = unknown; // Chờ ts-rs sinh kiểu.
 type CfgKitApplyRes = unknown; // Chờ ts-rs sinh kiểu.
@@ -1307,6 +1317,14 @@ export function wikiDefinitionList(req: WikiDefinitionListReq): Promise<WikiDefi
   return invoke<WikiDefinitionListRes>("wiki_definition_list", { req }).catch(throwAppError);
 }
 
+export function wikiIdeaAdopt(req: WikiIdeaAdoptReq): Promise<WikiIdeaAdoptRes> {
+  return invoke<WikiIdeaAdoptRes>("wiki_idea_adopt", { req }).catch(throwAppError);
+}
+
+export function wikiIdeaAdoptionList(req: WikiIdeaAdoptionListReq): Promise<WikiIdeaAdoptionListRes> {
+  return invoke<WikiIdeaAdoptionListRes>("wiki_idea_adoption_list", { req }).catch(throwAppError);
+}
+
 export function wikiMergeUndo(req: WikiMergeUndoReq): Promise<WikiMergeUndoRes> {
   return invoke<WikiMergeUndoRes>("wiki_merge_undo", { req }).catch(throwAppError);
 }
@@ -1385,4 +1403,16 @@ export function wikiSectionMove(req: WikiSectionMoveReq): Promise<WikiSectionMov
 
 export function wikiSectionRename(req: WikiSectionRenameReq): Promise<WikiSectionRenameRes> {
   return invoke<WikiSectionRenameRes>("wiki_section_rename", { req }).catch(throwAppError);
+}
+
+export function wikiTextLinkDecide(req: WikiTextLinkDecideReq): Promise<WikiTextLinkDecideRes> {
+  return invoke<WikiTextLinkDecideRes>("wiki_text_link_decide", { req }).catch(throwAppError);
+}
+
+export function wikiTextLinkList(req: WikiTextLinkListReq): Promise<WikiTextLinkListRes> {
+  return invoke<WikiTextLinkListRes>("wiki_text_link_list", { req }).catch(throwAppError);
+}
+
+export function wikiTextLinkRelink(req: WikiTextLinkRelinkReq): Promise<WikiTextLinkRelinkRes> {
+  return invoke<WikiTextLinkRelinkRes>("wiki_text_link_relink", { req }).catch(throwAppError);
 }
