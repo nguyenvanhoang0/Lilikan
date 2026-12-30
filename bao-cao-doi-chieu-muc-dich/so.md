@@ -37,7 +37,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-27 | 🟠 | Ghi ý, tìm lại, dùng ý | Trang Ý tưởng không gắn được ý vào nháp rời ở Thư viện | đã sửa 30/12: P-F12 |
 | MD-28 | 🟠 | Ghi ý, tìm lại, dùng ý | Ghi ý nhanh chỉ có trong Soạn thảo; ở Wiki, Timeline phải bấm 7 lần | TL nhận: P-F11 |
 | MD-29 | 🟡 | Ghi ý, tìm lại, dùng ý | Ô «Vòng đời» luôn mờ ở Truyện mới, câu báo không chỉ chỗ bật | TL nhận: P-E61, P-F55 |
-| MD-30 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đang viết không gọi thẳng được một hồ sơ; gõ «@ông sáu» bị báo «Không có kết quả khớp» dù hồ sơ có thật | TL nhận: P-F15 |
+| MD-30 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đang viết không gọi thẳng được một hồ sơ; gõ «@ông sáu» bị báo «Không có kết quả khớp» dù hồ sơ có thật | đã sửa 30/12: P-F15; Telex chờ Người kiểm |
 | MD-31 | 🟠 | Hồ sơ nhân vật, nơi chốn | Dòng tóm tắt hiện ở danh sách, trang hồ sơ và thẻ, nhưng không lệnh nào ghi được | TL nhận: P-K18 (lõi, đã gộp), màn ở P-E31; danh sách chưa hiện dòng đầu của bài, chưa phiếu nhận (30/12) |
 | MD-32 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ chỉ có sẵn hai trường; Tính cách, Giọng nói, Ngoại hình… phải tự tạo lại ở mỗi Truyện | TL nhận: P-K18 (lõi, đã gộp), màn ở P-E31 |
 | MD-33 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ Dùng chung không đưa vào Truyện được; chọn nhầm nơi chứa thì không sửa được; lõi có sẵn, chưa phiếu nào nối | TL nhận: P-F16 |
@@ -47,9 +47,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-37 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên một tiếng ở đầu câu bị coi là mơ hồ: 6 trong 8 chỗ «Hạnh» ở Chương mẫu; đề xuất mặc định là bỏ | TL nhận: P-K05, màn ở P-E48 |
 | MD-38 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên trùng từ thường (Mai, Sáu): mỗi «ngày mai» có gạch chấm và một lượt hỏi, Chương nào cũng hỏi lại | TL nhận: P-K05, màn ở P-E48 |
 | MD-39 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Mục Kiểm tra đếm «ngày mai» là nhân vật Mai («Mai × 4»); nên sửa ở P-E27 trước khi có người nhận | TL nhận: P-E27 |
-| MD-40 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Xác nhận tên xong vẫn không xem được hồ sơ ở Chương nào; Có mặt, Được nhắc chưa phiếu nào nhận | TL nhận: P-G03 |
-| MD-41 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Thay hết tên nhân vật trong bài thì mọi liên kết mất, Hoàn tác không lấy lại; đổi tên kèm thay chữ chưa có phiếu | TL nhận: P-G03 (tự gắn lại), P-F21 (thay chữ) |
-| MD-42 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa có hồ sơ không được gợi ý; chưa lập hồ sơ nào thì Duyệt Wiki trống dù Chương đủ nhân vật | TL nhận: P-G04 |
+| MD-40 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Xác nhận tên xong vẫn không xem được hồ sơ ở Chương nào; Có mặt, Được nhắc chưa phiếu nào nhận | TL nhận: P-F29 (tách từ P-G03) |
+| MD-41 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Thay hết tên nhân vật trong bài thì mọi liên kết mất, Hoàn tác không lấy lại; đổi tên kèm thay chữ chưa có phiếu | TL nhận: P-G03 (tự gắn lại, đã sửa 30/12), P-F21 (thay chữ) |
+| MD-42 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa có hồ sơ không được gợi ý; chưa lập hồ sơ nào thì Duyệt Wiki trống dù Chương đủ nhân vật | TL nhận: P-E48 Phần 2 (P-G04 cũ) |
 | MD-43 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Không biết Chương nào chưa duyệt Wiki hay đã sửa sau khi duyệt; việc «Cần duyệt Wiki sau Chương» không ai tạo | TL nhận: P-K05, màn ở P-E48 |
 | MD-44 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Ghi nhầm cả lượt duyệt thì phải gỡ từng chỗ; A7 đòi hoàn tác một bước | TL nhận: P-K05, màn ở P-E48 |
 | MD-45 | 🟡 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa xác nhận thì không xem được hồ sơ ngay tại chữ | TL nhận: P-E48 |
@@ -214,6 +214,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-204 | 🟠 | Hồ sơ nhân vật, nơi chốn | Trang hồ sơ không có lối sang hồ sơ trước, sau theo danh sách (V-23, đã chốt); chưa phiếu, chưa đợt nào nhận | mở |
 | MD-205 | 🟡 | Hồ sơ nhân vật, nơi chốn | Danh sách Wiki không cho biết hồ sơ nào chưa được nhắc tới trong truyện; P-F54 để sau mà không đợt nào giữ | mở |
 | MD-206 | 🟡 | Hồ sơ nhân vật, nơi chốn | Gõ tên hồ sơ mới rồi «Quay lại» thì tên mất, không hỏi; chỉ chọn nhãn thì lại hỏi (trái chốt 23/12, P-B66) | mở |
+| MD-207 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Enter tách đoạn, nối đoạn hay dời đoạn trong Chương thì tên đã xác nhận mất chỗ dù chữ còn nguyên (thử: 7 còn 5); P-G36 chỉ sửa cho cảnh | mở |
+| MD-208 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tạo hồ sơ ở Chương 10 thì các Chương đã duyệt trước đó không được hỏi lại tên ấy; «Chương chưa duyệt kế tiếp» báo hết | mở |
+| MD-209 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | «Nhắc tới ở 8 Chương · gần nhất Chương 15» không nói các Chương sau chưa duyệt; tưởng nhân vật vắng mặt từ đó | mở |
+| MD-210 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Gợi ý tên mới chỉ cho tạo hồ sơ hay bỏ qua: «anh Sáu», «Sáu Đò» thành hai hồ sơ mới thay vì tên khác của Ông Sáu | mở |
+| MD-211 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên luôn đứng đầu câu không được gợi ý: Chương mẫu ra «Hạnh» mà mất «Ông Sáu», trái nghiệm thu của chính P-E48 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
