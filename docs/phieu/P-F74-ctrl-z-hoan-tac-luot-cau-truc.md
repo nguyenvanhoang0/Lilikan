@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 21:10 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, Lưu trữ, Thư viện.
-- **Bản sửa của** Không có. Chủ dự án chốt 22/12 (A1.2 #101): trong phiên dùng Ctrl+Z theo phạm vi đang đứng. Chưa phiếu nào nhận: [đối chiếu giao diện 30/12 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md), HD-249. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Phần 2 theo [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-192, MD-193.
+- **Bản sửa của** Không có. Chủ dự án chốt 22/12 (A1.2 #101): trong phiên dùng Ctrl+Z theo phạm vi đang đứng. Chưa phiếu nào nhận: [đối chiếu giao diện 30/12 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md), HD-249. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). Phần 2 theo [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-192, MD-193. TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp); **Mở khóa** —
@@ -47,7 +47,7 @@
 - Dùng lại **đúng hàm** mà nút «Hoàn tác» ở thông báo đang gọi, không viết đường hoàn tác thứ hai; tách phần ghi kho khỏi phần cập nhật màn, vì hàm nay gắn với trang đã tạo ra nó.
 - **Đổi tên** nay không có Hoàn tác: nhớ tên cũ, hoàn tác bằng chính lệnh đổi tên, chỉ khi tên chưa bị đổi tiếp.
 - **Dời một Chương** nay hoàn tác bằng một lượt dời mới nên không trả đúng khóa thứ tự cũ (ca 4c): cho đi qua `lib_chapters_move` và `lib_chapters_move_undo`.
-- Hoàn tác «Tạo Chương từ bản thảo» chờ [P-G44](P-G44-sao-chep-ban-thao-hoan-tac-tao-chuong.md). Nhớ tối đa 20 lượt mỗi Truyện trong bộ nhớ, không ghi kho.
+- Hoàn tác «Tạo Chương từ bản thảo» do [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md) nối. Nhớ tối đa 20 lượt mỗi Truyện trong bộ nhớ, không ghi kho.
 - Bấm «Hoàn tác» ở thông báo thì lượt đó cũng ra khỏi danh sách nhớ.
 - Hiện Ctrl+Z ở danh sách phím tắt và ở gợi ý của nút «Hoàn tác».
 - **Lịch sử cấu trúc** (hoàn tác qua phiên, bảng ở ⋯ của Truyện) để bản thử thứ hai, như A20 §5; không thuộc phiếu này.
@@ -67,16 +67,19 @@ Truyện có Quyển 1, Quyển 2, bấm «Chương mới» ở đầu trang Tru
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Truyện có Quyển đang dùng | nút ghi «Chương mới · Quyển 2», Chương ở cuối Quyển **cuối cùng**, thông báo «Đã tạo Chương 6 cuối Quyển 2» |
+| 1 | Truyện có Quyển đang dùng | nút ghi «Chương mới · Quyển 2», Chương ở cuối Quyển đang chứa **Chương cuối theo thứ tự kể**, thông báo «Đã tạo Chương 6 cuối Quyển 2» |
+| 1b | Lập sẵn Quyển 1, 2, 3, mới viết ở Quyển 1 | vào Quyển 1, không vào Quyển 3 còn trống |
+| 1c | Chương cuối nằm ngoài Quyển; chưa Quyển nào có Chương | Quyển sau cùng có Chương; Quyển **đầu** |
+| 1d | App mở lại một Chương trống sẵn có (`reused`) | «Đã mở Chương 6 còn trống», không nói «Đã tạo» |
 | 2 | Truyện chưa có Quyển | như nay |
-| 3 | Quyển cuối đang ở Lưu trữ | dùng Quyển cuối đang dùng; không còn Quyển nào thì như ca 2 |
+| 3 | Quyển đó đang ở Lưu trữ | xét theo các Quyển đang dùng; không còn Quyển nào thì như ca 2 |
 | 4 | Muốn tạo Chương ngoài Quyển | nút «+ Chương ngoài Quyển» ở chính khối «Chương ngoài Quyển»; khối chưa có thì mục này nằm trong menu tạo của trang |
 | 5 | Kho chỉ đọc; tạo lỗi | như nút nay |
 | 6 | Hộp «Dời Chương» | «Chương chỉ dời trong Truyện này.», bỏ vế chỉ sang «Sao chép ở bản thảo» |
 
 ### Hợp đồng
 
-- Chỉ sửa giao diện: `StoryPage.svelte` đang luôn gửi «không Quyển». Theo A0 («+ Chương» đặt cuối Quyển cuối cùng). Quyển chưa có tên vẫn ghi số.
+- Chỉ sửa giao diện: `StoryPage.svelte` đang luôn gửi «không Quyển». A0 đặt vào Quyển cuối danh sách, dễ rơi vào Quyển còn trống: ghi Chỗ lệch. Thông báo theo phiếu này, thêm vế «Chương 7 đến 12 đổi số» của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) khi có. Quyển chưa có tên vẫn ghi số.
 - #1296 ([P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md)) đang sửa cùng chỗ: bên gộp sau lấy `main`. [P-E82](P-E82-sap-lai-trang-truyen.md) đổi hình nút này sau, giữ nơi đến.
 
 ## Tiến độ

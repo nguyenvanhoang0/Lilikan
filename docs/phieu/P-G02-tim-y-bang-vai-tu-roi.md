@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng.
-- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) theo mô phỏng [#1269](https://github.com/nguyenvanhoang0/Lilikan/pull/1269): khác chủ mã, và con trỏ trang không đổi thứ tự được. Nguồn: đối chiếu mục đích 29/12 21:12, MD-25. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2. TL sửa 30/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md).
+- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) theo mô phỏng [#1269](https://github.com/nguyenvanhoang0/Lilikan/pull/1269): khác chủ mã, và con trỏ trang không đổi thứ tự được. Nguồn: đối chiếu mục đích 29/12 21:12, MD-25. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2. TL sửa 30/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
 - **Làn** A · **Bước** Đợt 3 (7A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237); **Mở khóa** —
@@ -34,7 +34,8 @@
 | 5 | Từ trùng; 50 từ hay gặp ở kho mười Truyện | bỏ từ trùng, dừng khi không còn ý nào; dưới 1 giây |
 | 6 | Trang thứ hai của kết quả; vừa sửa một ý khi đang xem | không sót, không lặp: thứ tự vẫn theo giờ sửa |
 | 7 | Lọc thẻ, vòng đời, Chương cùng lúc; mọi Truyện; lượt duyệt ý | cùng một luật, cùng tập kết quả |
-| 7b | Ô «Nơi dùng», lựa chọn mới «Chưa sử dụng» đứng ngay sau «Mọi nơi dùng» | mọi ý không có nơi nào «Đã dùng», kể cả ý ghi lúc viết (gắn sẵn «Tham khảo»); ý vừa «Tham khảo» ở một nơi vừa «Đã dùng» ở nơi khác thì không ra. «Chưa gắn» giữ như nay (MD-197) |
+| 7b | Ô «Nơi dùng», lựa chọn mới «Chưa sử dụng» đứng ngay sau «Mọi nơi dùng» | xét **trong nơi đang đứng**: ở Thư viện thì mọi nơi dùng, ở một Truyện thì chỉ nơi dùng thuộc Truyện đó, đang lọc theo một Chương hay cảnh thì ý gắn ở đó mà chưa «Đã dùng» ở đó. Ý ghi lúc viết (gắn sẵn «Tham khảo») vẫn ra. «Chưa gắn» giữ như nay (MD-197) |
+| 7c | Ý Dùng chung đã dùng ở Truyện A, tìm ở Truyện B | ra; tìm ở Truyện A thì không |
 | 8 | Chỉ mục đang cập nhật | màn ghi «Đang cập nhật tìm kiếm…», không ghi «Không có mục khớp» |
 
 ## Phạm vi sửa

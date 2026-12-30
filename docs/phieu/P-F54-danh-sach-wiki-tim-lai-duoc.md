@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, đường quay lại.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
@@ -39,6 +39,9 @@
 | 8 | Mọi hồ sơ cùng hình quyển sách | bảy hình theo loại, lấy ở A4, màu chữ chung; có cả cạnh tên ở trang hồ sơ. Nhiều loại thì lấy loại đứng đầu ở danh mục; loại lạ giữ hình quyển sách |
 | 9 | «Nguồn: Mùa gió chướng» trên trang hồ sơ | «Thuộc về: …», để «Nguồn» chỉ còn nghĩa căn cứ; bộ lọc giữ chữ «Nguồn» |
 | 10 | Ngày sửa xuống hai dòng; hàng khớp 12 tên khác cao 142 px; «Đang ở Lưu trữ» như nội dung | ngày một dòng; hai tên đầu rồi «+10»; dấu Lưu trữ là nhãn mờ, trang hồ sơ dùng dải báo |
+| 11 | Đọc lần lượt 12 nhân vật thì lần nào cũng phải về danh sách | mở từ danh sách thì đầu trang có «‹ 3 / 12 ›» theo đúng thứ tự và bộ lọc đang có, qua được ranh giới trang; đầu, cuối thì nút mờ; mở từ nơi khác thì không hiện (MD-204, 16 dòng 151) |
+| 12 | Gõ tên hồ sơ mới rồi «Quay lại» thì tên mất, không hỏi | hỏi như khi đã chọn nhãn; hộp có thêm «Tạo hồ sơ» đứng trước «Bỏ trang mới» (MD-206) |
+| 13 | Hồ sơ chưa có tóm tắt thì hàng không có dòng nào nói đó là ai | hiện dòng đầu của bài, lõi đã trả `body_line` (MD-31) |
 
 ## Phạm vi sửa
 
@@ -49,6 +52,7 @@
 - Hàng 7: [P-E79](P-E79-het-nhay-anh-bia-va-dang-tai.md) Phần 2 giữ dữ liệu giữa các lần mở; phiếu nào gộp sau lấy `main`, không làm hai cách.
 - Hàng 5: các trang khác dùng `Pagination` được lợi theo; chạy lại bộ thử của chúng. [P-E73](P-E73-ke-tim-sap-xep-the-du-thong-tin.md) đã chốt cùng luật cho Kệ.
 - «Số nơi dùng», màu theo loại, «Đổi biểu tượng…» để sau.
+- Hàng 11: còn chữ chưa lưu ở trang hồ sơ thì qua cổng rời màn như «Quay lại».
 
 ## Miền hỗ trợ
 
