@@ -514,7 +514,11 @@ fn previous_move(
     }))
 }
 
-fn undo_recorded(tx: &Transaction<'_>, op_id: OpId, move_op_id: OpId) -> Result<bool, AppError> {
+pub(super) fn undo_recorded(
+    tx: &Transaction<'_>,
+    op_id: OpId,
+    move_op_id: OpId,
+) -> Result<bool, AppError> {
     let previous: Option<bool> = tx
         .query_row(
             "SELECT op_kind = 'group_move' AND undo_of_op_id IS ?2
@@ -583,13 +587,13 @@ fn request_fingerprint(req: &MoveChapters) -> String {
 }
 
 /// Ghi độ dài trước giá trị để hai dãy khác nhau không ra cùng chuỗi.
-fn update_field(hash: &mut Sha256, value: &[u8]) {
+pub(super) fn update_field(hash: &mut Sha256, value: &[u8]) {
     hash.update(value.len().to_string());
     hash.update(b":");
     hash.update(value);
 }
 
-fn update_optional(hash: &mut Sha256, id: Option<[u8; 16]>) {
+pub(super) fn update_optional(hash: &mut Sha256, id: Option<[u8; 16]>) {
     update_field(hash, id.as_ref().map_or(&[], |id| id.as_slice()));
 }
 
@@ -601,6 +605,6 @@ fn former_volume_gone(error: AppError) -> AppError {
     }
 }
 
-fn conflict(detail: &str) -> AppError {
+pub(super) fn conflict(detail: &str) -> AppError {
     AppError::new("conflict.state").with_detail(detail)
 }

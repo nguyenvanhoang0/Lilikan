@@ -4,16 +4,16 @@
   bàn phím thì focus ở lại nút, trừ lệnh chèn. Chỗ chứa hẹp thì các nút cuối dồn vào ⋯.
 -->
 <script lang="ts">
-  import { onMount, tick, untrack } from "svelte";
+  import { onMount, tick } from "svelte";
   import { t } from "../i18n/translate";
   import { nextIndex } from "../ui/basic/roving";
   import { isComposing } from "../ui/overlay/keyboard";
   import type { MenuStart } from "../ui/overlay/menu";
   import Floating from "../ui/overlay/Floating.svelte";
   import type { DocEditor } from "./create-editor";
-  import { LOCKED_FORMAT, type FormatSnapshot } from "./format";
   import {
     fitCount,
+    FORMAT_ICONS,
     groupsOf,
     isToolDisabled,
     styleName,
@@ -21,6 +21,7 @@
     type FormatEntry,
     type Tool,
   } from "./format-items";
+  import { followFormat } from "./format-state.svelte";
   import FormatMenu from "./FormatMenu.svelte";
 
   interface Props {
@@ -28,28 +29,21 @@
     docEditor: () => DocEditor | null;
     // Mở thanh tìm như Ctrl+F.
     onsearch: () => void;
+    // Vì sao không Doc nào sửa được, để nút mờ nêu lý do; `null` khi chỉ là chờ mở.
+    locked?: "vault" | "other_frame" | null;
   }
 
-  let { docEditor, onsearch }: Props = $props();
+  let { docEditor, onsearch, locked = null }: Props = $props();
 
   type Slot = Tool | "more";
-  // Nét vẽ của A0 (`EP`).
-  const ICONS: Partial<Record<Slot, string>> = {
-    undo: "M8 8H4V4M4 8c4-5 12-4 15 1 3 5-.5 11-6.5 11H10",
-    redo: "M16 8h4V4M20 8C16 3 8 4 5 9c-3 5 .5 11 6.5 11H14",
-    bold: "M6 4h7a4 4 0 0 1 0 8H6Zm0 8h8a4 4 0 0 1 0 8H6Z",
-    italic: "M11 4h8M5 20h8M15 4 9 20",
-    insert: "M12 5v14M5 12h14",
-    search:
-      "M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z",
-    more: "M5 12h.01M12 12h.01M19 12h.01",
-  };
+  const ICONS: Partial<Record<Slot, string>> = FORMAT_ICONS;
   // Vạch ngăn đứng trước các nút này.
   const SEPARATED: readonly Tool[] = ["style", "insert"];
 
   const id = $props.id();
   let bar = $state<HTMLDivElement>();
-  let snapshot = $state.raw<FormatSnapshot>(LOCKED_FORMAT);
+  const format = followFormat(() => docEditor());
+  const snapshot = $derived(format.current);
   let shown = $state<number>(TOOLS.length);
   let active = $state<Slot>("undo");
   let menu = $state<{ slot: Slot; start: MenuStart | null } | null>(null);
@@ -66,23 +60,6 @@
         ? TOOLS.slice(shown).flatMap((tool) => groupsOf(tool, snapshot))
         : groupsOf(menu.slot, snapshot),
   );
-
-  $effect(() => {
-    const format = docEditor()?.format;
-    if (format === undefined) {
-      snapshot = LOCKED_FORMAT;
-      return;
-    }
-    const refresh = () => {
-      const next = format.snapshot();
-      const keys = Object.keys(next) as (keyof FormatSnapshot)[];
-      // Gõ chữ thường không đổi trạng thái nút nào: khỏi dựng lại thanh.
-      if (keys.some((key) => next[key] !== snapshot[key])) snapshot = next;
-    };
-    // Chỉ đăng ký lại khi đổi trình soạn, không phải mỗi lần trạng thái đổi.
-    untrack(refresh);
-    return format.subscribe(refresh);
-  });
 
   const slotButton = (slot: Slot) =>
     bar?.querySelector<HTMLButtonElement>(`[data-slot="${slot}"]`) ?? undefined;
@@ -145,6 +122,13 @@
   }
 
   function tipOf(slot: Slot): string {
+    const tip = usualTip(slot);
+    return locked !== null && docEditor() === null
+      ? t(`studio.format.locked_${locked}`, { tip })
+      : tip;
+  }
+
+  function usualTip(slot: Slot): string {
     if (slot === "insert") return t("studio.format.insert_tip");
     if (isMenu(slot)) return labelOf(slot);
     return t("studio.format.tip", {
@@ -379,7 +363,7 @@
   .style {
     inline-size: calc(2 * var(--space-8));
     justify-content: space-between;
-    border: var(--border-width) solid var(--color-line);
+    border: var(--border-width) solid var(--color-control-line);
     background: var(--color-paper);
   }
 

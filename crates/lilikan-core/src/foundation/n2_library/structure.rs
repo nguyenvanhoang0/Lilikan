@@ -127,7 +127,7 @@ pub(super) fn publish_move(
 pub(super) fn publish_draft_move(
     tx: &Transaction<'_>,
     op_id: OpId,
-    story_id: StoryId,
+    scope_id: Uuid,
     doc_id: DocId,
     (from, to): (ContextId, ContextId),
     volume_id: Option<VolumeId>,
@@ -137,7 +137,7 @@ pub(super) fn publish_draft_move(
         tx,
         &NewCoreEvent {
             event_kind: "structure.moved",
-            scope_id: Some(story_id.0),
+            scope_id: Some(scope_id),
             context_id: Some(to.0),
             object_id: Some(doc_id.0),
             object_kind: Some("doc"),

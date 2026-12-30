@@ -4,17 +4,17 @@
 - **Ảnh hưởng đến** Lịch sử bản văn, Soạn thảo.
 - **Bản sửa của** Không có. Câu 2 của [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262) (P-E25): `Autosave.flush` không gửi gì khi hết chữ mới, nên phiên đã tự lưu xong thì khép mà không có mốc, trái A13 «cuối mỗi phiên có sửa». TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 6.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) đã gộp #1324); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F44`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F44`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/workspace/autosave.ts` | dòng 125–286 | 125–286 | 708 |
-| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 376–466 | 376–466 | 429 |
+| 1 | `app/src/lib/workspace/autosave.ts` | dòng 153–386 | 153–386 | 1.012 |
+| 2 | `app/src/lib/workspace/writing-session.ts` | dòng 382–472 | 382–472 | 429 |
 | 3 | `src-tauri/src/editor.rs` | dòng 213–262 | 213–262 | 223 |
 | 4 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 1–60 | 1–60 | 709 |
 

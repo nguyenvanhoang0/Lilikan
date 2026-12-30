@@ -81,6 +81,7 @@ fn a_local_body_never_loses_its_section() {
         let drafts = LibDraftListReq {
             context_id: target.context_id,
             volume_id: None,
+            sort: None,
             offset: None,
             limit: None,
         };

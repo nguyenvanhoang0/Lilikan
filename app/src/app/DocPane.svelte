@@ -16,6 +16,8 @@
   import type { EditMark } from "../lib/editor/activity-marks";
   import DocEditor from "../lib/editor/DocEditor.svelte";
   import FindBar from "../lib/editor/FindBar.svelte";
+  import type { SelectionCommand } from "../lib/editor/selection";
+  import SelectionLayer from "../lib/editor/SelectionLayer.svelte";
   import type {
     DocContent,
     DocEditor as DocEditorApi,
@@ -28,6 +30,7 @@
   import { asAppError } from "../lib/features/settings/backup-text";
   import { keepReadingPlace } from "../lib/features/tool-rail/reading-place";
   import { t } from "../lib/i18n/translate";
+  import { showToast } from "../lib/shell/toast";
   import type { AppError } from "../lib/types/gen/AppError";
   import { ERROR_RETRY } from "../lib/types/gen/codes";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
@@ -67,6 +70,8 @@
     owner: boolean;
     // Bộ chuyển quyền sẽ mở Doc cho khung này: khung không tự mở chỉ đọc.
     claimed: boolean;
+    // Cả kho chỉ đọc: trang đã có dải báo chung.
+    vaultReadOnly: boolean;
     // Khung đang thấy trên màn.
     shown: boolean;
     register: (frameId: string, pane: DocPaneApi) => () => void;
@@ -102,6 +107,7 @@
     target,
     owner,
     claimed,
+    vaultReadOnly,
     shown,
     register,
     resume,
@@ -125,6 +131,8 @@
   let editor = $state<{ docEditor(): DocEditorApi | null }>();
   let tools = $state<HTMLDivElement>();
   let findBar = $state<{ show(withReplace: boolean): Promise<void> }>();
+  let finding = $state(false);
+  let sceneCommand = $state.raw<SelectionCommand | null>(null);
   let opened = $state<EdDocOpenRes | null>(null);
   let error = $state<unknown>(null);
   // Xin quyền sửa lỗi khi bài đang đọc được: bài còn trên màn, lỗi hiện phía trên.
@@ -137,6 +145,9 @@
   let generation = $state(0);
   let unsaved = $state(false);
   let saveError = $state<AppError | null>(null);
+  // Giờ bắt đầu chuỗi lỗi khi vòng lưu còn tự thử lại.
+  let retryingSince = $state<number | null>(null);
+  let causeHeight = $state(0);
   let counts = $state.raw<DocCounts | null>(null);
   let savedAt = $state<number | null>(null);
   // Có lượt lưu đang chờ. Lượt mất phản hồi không bao giờ xong, nên kết quả của vòng lưu cũng tắt cờ này.
@@ -178,7 +189,8 @@
     savedParagraphs = contentParagraphs(content).join();
   }
 
-  const shownEditor = $derived(editor?.docEditor()?.editor ?? null);
+  const shownDocEditor = $derived(editor?.docEditor() ?? null);
+  const shownEditor = $derived(shownDocEditor?.editor ?? null);
 
   // Mở, kéo cột công cụ hay đổi bố cục làm chữ xuống dòng lại: giữ chỗ đang đọc. Trình duyệt cùng neo thì bị dời
   // hai lần.
@@ -220,7 +232,7 @@
         plainText: () => plainTextOf(instance.editor, content),
       };
     } catch (reason) {
-      if (alive) saveError = asAppError(reason);
+      saveFailed(asAppError(reason));
       return null;
     } finally {
       holdingSaved = false;
@@ -255,6 +267,19 @@
     } satisfies AppError;
   }
 
+  async function screenText(): Promise<string | null> {
+    await settle();
+    const tiptap = editor?.docEditor()?.editor;
+    return opened && tiptap ? textOf(tiptap.state.doc) : null;
+  }
+
+  function saveFailed(error: AppError) {
+    if (!alive) return;
+    const failure = session?.saveFailure;
+    saveError = error;
+    retryingSince = failure?.retrying ? failure.since : null;
+  }
+
   function dropOldSaved() {
     const current = session?.revisionId;
     if (current === undefined || holdingSaved) return;
@@ -285,8 +310,9 @@
       openedDoc: () => opened,
       openingLine: () => opening,
       counts: () => counts,
+      // Còn tự thử lại thì giữ câu lỗi trong lúc gửi, để câu không nhấp nháy mỗi lượt (P-E93).
       saveState: () =>
-        saving
+        saving && retryingSince === null
           ? "saving"
           : saveError !== null
             ? "error"
@@ -295,11 +321,12 @@
               : "saved",
       savedAt: () => savedAt,
       saveError: () => saveError,
+      retryingSince: () => retryingSince,
       async saveAgain() {
         try {
           await session?.retry();
         } catch (reason) {
-          if (alive) saveError = asAppError(reason);
+          saveFailed(asAppError(reason));
         }
       },
       hasUnsaved: () => session?.hasUnsaved ?? false,
@@ -317,6 +344,7 @@
       caret: currentCaret,
       markSaved,
       openWorkingNext: () => (toWorking = { caret: currentCaret() }),
+      screenText,
     });
     return () => {
       alive = false;
@@ -599,6 +627,7 @@
         },
         onSaved: () => {
           saveError = null;
+          retryingSince = null;
           saving = false;
           savedAt = Date.now();
           unsaved = session?.hasUnsaved ?? false;
@@ -610,7 +639,7 @@
           }
         },
         onError: (received) => {
-          saveError = received;
+          saveFailed(received);
           saving = false;
           unsaved = session?.hasUnsaved ?? true;
         },
@@ -619,9 +648,10 @@
     }
   }
 
-  // Phần mép trên khung bị thanh tìm dính che, để vùng viết cuộn con trỏ ra dưới phần đó.
+  // Phần mép trên khung bị dòng nguyên nhân và thanh tìm dính che, để vùng viết cuộn con trỏ ra dưới phần đó.
   const coveredTop = () =>
-    tools?.querySelector<HTMLElement>(":scope > *")?.offsetHeight ?? 0;
+    (saveError === null ? 0 : causeHeight) +
+    (tools?.querySelector<HTMLElement>(":scope > *")?.offsetHeight ?? 0);
 
   function changed(content: DocContent, marks: EditMark[]) {
     if (session === null) return;
@@ -633,11 +663,13 @@
   }
 
   function plainTextOf(tiptap: Editor, content: DocContent): string {
-    const { schema } = tiptap.state;
-    const node = schema.nodeFromJSON(content);
+    return textOf(tiptap.state.schema.nodeFromJSON(content));
+  }
+
+  function textOf(node: Editor["state"]["doc"]): string {
     return getText(node, {
       blockSeparator: "\n",
-      textSerializers: getTextSerializersFromSchema(schema),
+      textSerializers: getTextSerializersFromSchema(node.type.schema),
     });
   }
 </script>
@@ -682,21 +714,28 @@
         <p>{t("search.target.changed_detail")}</p>
       </div>
     {/if}
-    {#if !searchOpening?.snapshot && denied}
+    {#if !searchOpening?.snapshot && denied && !vaultReadOnly}
       <p class="notice">{t("studio.read_only")}</p>
     {/if}
     {#if claimError !== null}
       <ErrorState error={claimError} onretry={onretryedit} />
     {/if}
     {#if saveError !== null}
-      <ErrorState error={saveError} />
+      <div class="cause" bind:offsetHeight={causeHeight} data-save-cause>
+        <ErrorState error={saveError} />
+      </div>
     {/if}
     {#if namesError !== null}
       <ErrorState error={namesError} onretry={onretrynames} />
     {/if}
-    <div class="tools" bind:this={tools}>
+    <div
+      class="tools"
+      style:--cause-height="{saveError === null ? 0 : causeHeight}px"
+      bind:this={tools}
+    >
       <FindBar
         bind:this={findBar}
+        bind:open={finding}
         docEditor={() => editor?.docEditor() ?? null}
         target={findTarget}
       />
@@ -716,15 +755,27 @@
         />
       {/key}
     </div>
-    {#if shownEditor && !searchOpening?.snapshot}
-      {#key shownEditor}
-        <SceneLayer
-          editor={shownEditor}
-          {target}
+    {#if shownDocEditor}
+      {@const writable = owner && shown && opened.can_edit}
+      {#key shownDocEditor}
+        <SelectionLayer
+          docEditor={shownDocEditor}
           area={root}
-          editable={owner && shown && opened.can_edit}
-          {savedParagraphs}
+          editable={writable}
+          {finding}
+          commands={sceneCommand ? [sceneCommand] : []}
+          onrefused={(action: "copy" | "paste") =>
+            showToast({ message: t(`studio.selection.${action}_failed`) })}
         />
+        {#if !searchOpening?.snapshot}
+          <SceneLayer
+            editor={shownDocEditor.editor}
+            {target}
+            editable={writable}
+            {savedParagraphs}
+            bind:command={sceneCommand}
+          />
+        {/if}
       {/key}
     {/if}
   {/if}
@@ -752,9 +803,21 @@
     background: color-mix(in srgb, var(--color-accent) 22%, transparent);
   }
 
-  /* Chỉ để đo thanh tìm: thanh tự dính ở mép trên của khung. */
+  /* Còn lỗi lưu thì nguyên nhân không cuộn mất (P-E93). */
+  .cause {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    background: var(--color-paper);
+  }
+
+  /* Chỉ để đo thanh tìm: thanh tự dính ở mép trên của khung, dưới dòng nguyên nhân khi có. */
   .tools {
     display: contents;
+  }
+
+  .tools > :global(.find-bar) {
+    inset-block-start: var(--cause-height);
   }
 
   /* Cùng chữ và cùng độ rộng với vùng viết, để tên bài thẳng mép với chữ. */

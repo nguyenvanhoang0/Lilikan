@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F01`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F01`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/editor/DocEditor.svelte` | dòng 68–105 | 68–105 | 91 |
 | 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 138–178 | 138–178 | 92 |
 | 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 292–310 | 292–310 | 55 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 176–206 | 176–206 | 146 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 187–218 | 187–218 | 152 |
 | 5 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 64–64 | 64–64 | 132 |
 | 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 209–271 | 209–271 | 313 |
 | 7 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 106 |
@@ -29,7 +29,7 @@
 | 14 | `app/src/lib/editor/create-editor.ts` | dòng 158–181 | 158–181 | 93 |
 | 15 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 73–86 | 73–86 | 56 |
 | 16 | `app/src/lib/features/studio-tabs/FrameArea.svelte` | dòng 184–224 | 184–224 | 101 |
-| 17 | `app/src/app/DocPane.svelte` | dòng 698–767 | 698–767 | 175 |
+| 17 | `app/src/app/DocPane.svelte` | dòng 736–830 | 736–830 | 237 |
 | 18 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3799–3805 | 3799–3805 | 176 |
 
 ## Mục tiêu

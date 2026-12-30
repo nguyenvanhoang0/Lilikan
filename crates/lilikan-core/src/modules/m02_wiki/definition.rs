@@ -8,7 +8,11 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 use uuid::Uuid;
 
-use super::{PROFILE_KIND, invalid, require_scope, require_wiki_enabled};
+use super::{
+    PROFILE_KIND, available_wiki_features,
+    catalog::{FieldSuggestion, field_suggestions},
+    invalid, require_scope, require_wiki_enabled,
+};
 use crate::{
     common::{UtcMs, error::AppError},
     foundation::n1_vault::storage::{DbFile, Vault},
@@ -98,7 +102,7 @@ impl Definition {
         if !self.builtin {
             return None;
         }
-        super::catalog::default_section(&self.code)
+        super::catalog::builtin_section(&self.code)
     }
 }
 
@@ -139,19 +143,102 @@ pub(super) fn create_custom(
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
         require_wiki_enabled(tx, scope)?;
-        let sort = tx.query_row(
-            "SELECT coalesce(max(sort),-1)+1 FROM wiki_attribute_defs WHERE scope_id=?",
-            [scope.as_bytes()],
-            |r| r.get(0),
-        )?;
         let d = NewDefinition {
-            sort,
+            sort: next_sort(tx, scope)?,
             ..definition.clone()
         };
         create_in(tx, scope, &d, names, now, Some(op))?;
         Ok(())
     })
 }
+
+/// Trường của phạm vi ứng với một gợi ý: cùng mã trước, rồi cùng tên sau bỏ dấu. Cùng tên thì
+/// trường đang hiện đứng trước trường đang ẩn.
+fn matching_definition<'a>(
+    definitions: &'a [Definition],
+    suggestion: &FieldSuggestion,
+) -> Result<Option<&'a Definition>, AppError> {
+    if let Some(found) = definitions.iter().find(|d| d.code == suggestion.code) {
+        return Ok(Some(found));
+    }
+    let wanted = key(&suggestion.name)?;
+    Ok(definitions
+        .iter()
+        .filter(|d| key(&d.name).ok().as_ref() == Some(&wanted))
+        .min_by_key(|d| d.hidden))
+}
+
+/// Tạo trường từ gợi ý của danh mục, hoặc trả mã trường đã có, kể cả khi khác kiểu.
+/// Mã gợi ý lạ trả `input.invalid`; trường đã có đang ẩn trả `conflict.state` kèm mã trường.
+/// Khi Wiki tắt trả `module.off`.
+pub(super) fn create_suggested(
+    vault: &Vault,
+    scope: Uuid,
+    code: &str,
+    now: UtcMs,
+) -> Result<String, AppError> {
+    vault.write(DbFile::Workspace, |tx| {
+        require_wiki_enabled(tx, scope)?;
+        let suggestion = field_suggestions()?
+            .iter()
+            .find(|field| field.code == code)
+            .ok_or_else(|| invalid("suggestion"))?;
+        let definitions = read_all(tx, scope, true)?;
+        if let Some(found) = matching_definition(&definitions, suggestion)? {
+            return if found.hidden {
+                Err(conflict(&found.code))
+            } else {
+                Ok(found.code.clone())
+            };
+        }
+        let definition = NewDefinition {
+            code: &suggestion.code,
+            name: &suggestion.name,
+            kind: ValueKind::Text,
+            unit: None,
+            time_varying: false,
+            sort: next_sort(tx, scope)?,
+        };
+        insert_definition(tx, scope, &definition, true, now)?;
+        Ok(suggestion.code.clone())
+    })
+}
+
+/// Mọi trường của phạm vi, kể cả trường ẩn, và các gợi ý chưa có trường ứng với nó, trong một
+/// ảnh chụp. Mục có tính năng đang tắt thì không có gợi ý, Wiki tắt thì không có gợi ý nào.
+/// Phạm vi chưa tồn tại trả `notfound.object`.
+pub(super) fn list_with_suggestions(
+    vault: &Vault,
+    scope: Uuid,
+) -> Result<(Vec<Definition>, Vec<&'static FieldSuggestion>), AppError> {
+    vault.read(DbFile::Workspace, |conn| {
+        let definitions = read_all(conn, scope, true)?;
+        let features = match available_wiki_features(conn, scope) {
+            Err(error) if error.code == "module.off" => return Ok((definitions, Vec::new())),
+            result => result?,
+        };
+        let mut suggestions = Vec::new();
+        for field in field_suggestions()? {
+            let enabled = field
+                .feature
+                .as_ref()
+                .is_none_or(|feature| features.get(feature).is_some_and(|status| status.value));
+            if enabled && matching_definition(&definitions, field)?.is_none() {
+                suggestions.push(field);
+            }
+        }
+        Ok((definitions, suggestions))
+    })
+}
+
+fn next_sort(tx: &Transaction<'_>, scope: Uuid) -> Result<i64, AppError> {
+    Ok(tx.query_row(
+        "SELECT coalesce(max(sort),-1)+1 FROM wiki_attribute_defs WHERE scope_id=?",
+        [scope.as_bytes()],
+        |row| row.get(0),
+    )?)
+}
+
 fn create_in(
     tx: &Transaction<'_>,
     scope: Uuid,
@@ -316,16 +403,24 @@ pub fn list_definitions(
     include_hidden: bool,
 ) -> Result<Vec<Definition>, AppError> {
     vault.read(DbFile::Workspace, |conn| {
-        require_scope(conn, scope_id)?;
-        let sql = format!(
-            "{DEFINITION_COLUMNS}
-            WHERE scope_id = ?1 AND (?2 OR hidden = 0) ORDER BY sort, attribute_code"
-        );
-        let mut stmt = conn.prepare(&sql)?;
-        Ok(stmt
-            .query_map(params![scope_id.as_bytes(), include_hidden], definition_row)?
-            .collect::<Result<_, _>>()?)
+        read_all(conn, scope_id, include_hidden)
     })
+}
+
+fn read_all(
+    conn: &Connection,
+    scope_id: Uuid,
+    include_hidden: bool,
+) -> Result<Vec<Definition>, AppError> {
+    require_scope(conn, scope_id)?;
+    let sql = format!(
+        "{DEFINITION_COLUMNS}
+         WHERE scope_id = ?1 AND (?2 OR hidden = 0) ORDER BY sort, attribute_code"
+    );
+    let mut stmt = conn.prepare(&sql)?;
+    Ok(stmt
+        .query_map(params![scope_id.as_bytes(), include_hidden], definition_row)?
+        .collect::<Result<_, _>>()?)
 }
 
 /// Đổi tên hiển thị, giữ nguyên mã và giá trị. Mã thiếu trả `notfound.object`.

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), nửa đầu MD-09; 16 §Duyệt nhanh trong Soạn thảo.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), nửa đầu MD-09; 16 §Duyệt nhanh trong Soạn thảo. TL sửa 30/12 theo [đối chiếu mục đích 11:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1112-cai-dat.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139); **Mở khóa** —
@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 583–615 | 583–615 | 155 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 603–635 | 603–635 | 155 |
 | 2 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 100–126 | 100–126 | 109 |
 | 3 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 147–154 | 147–154 | 203 |
 
@@ -42,7 +42,7 @@ Viết xong Chương 3, cuộn tới cuối bài có «Chương mới»: bấm l
 
 - Hàng này nằm **dưới** chữ cuối bài, trong vùng cuộn, không chiếm chỗ khi đang viết giữa bài; không đè thanh trạng thái.
 - Tạo Chương dùng đúng đường của trang Truyện, giữ `op_id` khi thử lại.
-- Không gán phím mặc định mới: lệnh có ở Bảng lệnh, tác giả tự gán.
+- Phím đặt sẵn **Alt+PageUp**, **Alt+PageDown** cho Chương trước, Chương sau, khai ở `shortcuts.ts`: app chưa cho tác giả tự gán phím (MD-142).
 - Thiết kế chưa vẽ hàng này: ghi Chỗ lệch.
 
 ## Miền hỗ trợ

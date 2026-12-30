@@ -261,6 +261,13 @@ def kiem_danh_muc(kq, ws):
     for ma, v in dm['wiki_section'].items():
         kq.kiem(all(t == '*' or t in dm['wiki_type'] for t in v['ap_dung']), f'DM mục Wiki {ma}: nhãn có trong danh mục')
         kq.kiem(v.get('feature') is None or v['feature'] in feat, f'DM mục Wiki {ma}: feature có trong danh mục')
+    suggested_names = {}
+    for code, field in dm['wiki_field_suggestion'].items():
+        kq.kiem(field['muc'] in dm['wiki_section'], f'DM trường gợi ý {code}: mục có trong danh mục')
+        name = bo_dau.bo_dau(field['ten'].strip())
+        kq.kiem(name and name not in suggested_names,
+                f'DM trường gợi ý {code}: tên khác {suggested_names.get(name)} sau khi bỏ dấu')
+        suggested_names[name] = code
     for ma, v in dm['review_item'].items():
         kq.kiem(v['chu'] == '*' or v['chu'] in phan, f'DM việc Cần xử lý {ma}: bên gửi hợp lệ')
     for ma, v in dm['rule'].items():

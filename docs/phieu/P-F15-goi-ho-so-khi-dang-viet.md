@@ -20,7 +20,7 @@
 | 5 | `app/src/lib/features/command-palette/live.ts` | dòng 57–140 | 57–140 | 308 |
 | 6 | `app/src/lib/features/command-palette/palette.ts` | dòng 100–234 | 100–234 | 545 |
 | 7 | `app/src/lib/features/command-palette/StudioPalette.svelte` | dòng 60–120 | 60–120 | 188 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 246–264 | 246–264 | 76 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 253–271 | 253–271 | 76 |
 | 9 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 579–627 | 579–627 | 220 |
 
 ## Mục tiêu

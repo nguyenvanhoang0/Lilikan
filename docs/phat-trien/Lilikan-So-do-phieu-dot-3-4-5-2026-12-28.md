@@ -47,6 +47,8 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 5 | [P-F60](../phieu/P-F60-dich-ca-truyen.md) | Dịch cả Truyện, thuật ngữ tại chỗ (thêm 30/12) | P-F59, P-E99 |
 | 3 | [P-F61](../phieu/P-F61-soan-thao-mo-khi-chua-co-chuong.md) | Mở Hành trình viết, Thuật ngữ từ trang Truyện (thêm 30/12) | P-E99 |
 | 1 | [P-F62](../phieu/P-F62-bo-cong-cu-noi-that.md) | Bộ công cụ nói thật (thêm 30/12) | P-E04 |
+| 1 | [P-F63](../phieu/P-F63-soan-thao-sat-mep-bot-tang.md) | Soạn thảo sát mép, bớt một tầng (thêm 30/12) | — |
+| 3 | [P-F64](../phieu/P-F64-chon-truong-khi-gop.md) | Chọn trường khi gộp hồ sơ (thêm 30/12) | P-K22, P-E30 |
 | 3 | [P-F50](../phieu/P-F50-tat-ghi-hoat-dong-viet.md) | Tắt ghi hoạt động viết (thêm 30/12) | P-E04 |
 | 4 | [P-F51](../phieu/P-F51-muc-tieu-theo-ky.md) | Mục tiêu theo kỳ (thêm 30/12) | P-E99 |
 | 3 | [P-F52](../phieu/P-F52-cot-cong-cu-nho-qua-lan-mo.md) | Cột công cụ nhớ qua lần mở app (thêm 30/12) | P-E68, P-F14 |
@@ -118,11 +120,11 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 2 | [P-E31](../phieu/P-E31-noi-trang-soan-ho-so.md) | Trang soạn hồ sơ Wiki: mục và trường trên kho thật | P-E05 |
 | 3 | [P-E53](../phieu/P-E53-viet-bai-o-muc-ho-so.md) | Viết bài ở từng mục hồ sơ (thêm 29/12) | P-E31, P-K08, P-E60 |
 | 2 | [P-E32](../phieu/P-E32-wiki-o-trang-quyen.md) | Wiki ở trang Quyển và chọn Quyển khi tạo hồ sơ | P-E05 |
-| 2 | [P-E35](../phieu/P-E35-chuan-bi-chuong-va-goi-ngu-canh.md) | Chuẩn bị chương: gói bản gốc kèm ngữ cảnh cho người dịch, biên tập | P-B50 |
+| 4 | [P-E35](../phieu/P-E35-chuan-bi-chuong-va-goi-ngu-canh.md) | Chuẩn bị chương: gói bản gốc kèm ngữ cảnh cho người dịch, biên tập | P-B50, P-F58 |
 
 ```mermaid
 graph LR
-  PB50[P-B50] --> PE35[P-E35]
+  PF58[P-F58] --> PE35[P-E35]
   PB54[P-B54] --> PB87[P-B87]
   PE79[P-E79] --> PE80[P-E80]
   PE82[P-E82] --> PE83[P-E83]

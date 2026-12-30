@@ -15,6 +15,7 @@ use super::{
     placement::LIVE_PLACEMENTS,
     profile::read_types,
     section::{owner_context, read_sections, read_suggestions},
+    summary::{read_body_lines, written},
     value::{AttributeValue, decode},
 };
 use crate::{
@@ -165,18 +166,19 @@ pub(super) struct Overview {
     pub scope_id: Uuid,
     pub story_title: Option<String>,
     pub summary: Option<String>,
+    pub body_line: Option<String>,
     pub updated_utc_ms: UtcMs,
     pub shared: bool,
     pub volume_id: Option<VolumeId>,
 }
 
 /// Danh sách ID cho `ids` trong SQL, để mỗi phép đọc chạy một câu lệnh cho cả trang.
-fn id_list(ids: &[Uuid]) -> String {
+pub(super) fn id_list(ids: &[Uuid]) -> String {
     let ids: Vec<_> = ids.iter().map(|id| id.simple().to_string()).collect();
     serde_json::json!(ids).to_string()
 }
 
-/// Đọc tóm tắt, lần sửa cuối, nơi sở hữu và Quyển đang xếp của cả lô hồ sơ.
+/// Đọc tóm tắt (hoặc dòng đầu của bài khi chưa có tóm tắt), lần sửa cuối, nơi sở hữu và Quyển đang xếp của cả lô hồ sơ.
 pub(super) fn read_overviews(
     conn: &Connection,
     ids: &[Uuid],
@@ -199,13 +201,27 @@ pub(super) fn read_overviews(
                 scope_id: Uuid::from_bytes(row.get(4)?),
                 story_title: row.get(5)?,
                 summary: row.get(1)?,
+                body_line: None,
                 shared: row.get(2)?,
                 updated_utc_ms: row.get(3)?,
                 volume_id: row.get::<_, Option<_>>(6)?.map(VolumeId::from_bytes),
             },
         ))
     })?;
-    Ok(rows.collect::<Result<_, _>>()?)
+    let mut overviews: BTreeMap<_, Overview> = rows.collect::<Result<_, _>>()?;
+    let blank: Vec<_> = overviews
+        .iter()
+        .filter(|(_, overview)| written(overview.summary.as_deref()).is_none())
+        .map(|(id, _)| *id)
+        .collect();
+    if !blank.is_empty() {
+        for (id, line) in read_body_lines(conn, &blank)? {
+            if let Some(overview) = overviews.get_mut(&id) {
+                overview.body_line = Some(line);
+            }
+        }
+    }
+    Ok(overviews)
 }
 
 /// Đọc tên khác của cả lô hồ sơ. Trùng từng ký tự thì giữ một, dấu đã gộp thắng;

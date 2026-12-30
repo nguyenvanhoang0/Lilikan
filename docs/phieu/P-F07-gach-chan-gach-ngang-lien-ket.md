@@ -4,17 +4,17 @@
 - **Ảnh hưởng đến** Soạn thảo, dán, xuất Markdown.
 - **Bản sửa của** Không có. TL viết 29/12 từ issue [#383](https://github.com/nguyenvanhoang0/Lilikan/issues/383) và HD-39 của [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md). ED-02, ED-03 xếp P0. Phần danh sách, trích dẫn ở phiếu sau vì đổi luật ID đoạn.
 
-- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp #1294); **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F07`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F07`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/editor/extensions.ts` | dòng 1–130 | 1–130 | 572 |
-| 2 | `app/src/lib/editor/FormatBar.svelte` | dòng 1–130 | 1–130 | 676 |
+| 2 | `app/src/lib/editor/FormatBar.svelte` | dòng 1–107 | 1–107 | 549 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/export/markdown.rs` | dòng 25–190 | 25–190 | 591 |
 | 4 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 24–45 | 24–45 | 699 |
 | 5 | `docs/phieu/P-B25-editor-go-dinh-dang-dan-hoan-tac.md` | dòng 25–70 | 25–70 | 712 |

@@ -4,7 +4,7 @@
   import type { FeatureViewProps } from "../../shell/registry";
   import { showToast } from "../../shell/toast";
   import { viewState } from "../../shell/view-state";
-  import type { JourneyLink, MilestoneAction } from "./journey";
+  import type { JourneyLink, MilestoneAction, OutputRequest } from "./journey";
   import JourneyPage from "./JourneyPage.svelte";
   import { sampleStore } from "./sample";
 
@@ -23,7 +23,8 @@
   <JourneyPage
     data={store.data}
     situation={store.situation}
-    initialFilter={store.filter}
+    filter={store.filter}
+    readOutput={(request: OutputRequest) => store.output(request)}
     now={() => store.now()}
     onaction={(action: MilestoneAction) => store.apply(action)}
     onopen={open}

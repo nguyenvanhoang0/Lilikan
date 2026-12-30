@@ -81,8 +81,11 @@ test("the seven days show unmeasured days apart from zero", async ({
   await expect(days.getByRole("listitem")).toHaveText([
     /17\/11\s+1\.240 tiếng/,
     /18\/11\s+0 tiếng/,
-    /19–20\/11\s+Chưa đo/,
+    /19\/11\s+Chưa đo/,
+    /20\/11\s+Chưa đo/,
     /21\/11\s+412 tiếng/,
+    /22\/11\s+0 tiếng/,
+    /23\/11\s+0 tiếng/,
   ]);
   await expect(panel(page)).toContainText("1.652");
   await expect(panel(page)).toContainText(
@@ -243,10 +246,13 @@ test("a session across midnight is one row with words on two days", async ({
   await chooseScope(page, "Mùa gió chướng");
   await tab(page, "Sản lượng").click();
   const days = page.getByRole("list", { name: "Sản lượng theo ngày" });
-  await expect(days.getByRole("listitem")).toHaveText([
+  await expect(days.getByRole("listitem")).toHaveCount(7);
+  await expect(days.getByRole("listitem").nth(4)).toHaveText(
     /14\/11\s+980 tiếng/,
+  );
+  await expect(days.getByRole("listitem").nth(5)).toHaveText(
     /15\/11\s+130 tiếng/,
-  ]);
+  );
 });
 
 test("rows ask the app to open the recorded version or the chapter", async ({

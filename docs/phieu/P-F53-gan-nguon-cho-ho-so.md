@@ -39,6 +39,7 @@ Bôi «lưỡi dao lấy mất ngón út», chuột phải › «Gắn làm ngu�
 ## Hợp đồng
 
 - Dùng ba lệnh `wiki_citation_*` của P-K20. A15, A9 chưa vẽ: ghi Chỗ lệch.
+- Xong phần nguồn thì bỏ dấu «chưa có» của `wiki.cite` ở `danh_muc_ma.toml` (phiếu cho phép), ghi phần tư liệu ngoài app là chưa có. Ba lệnh nguồn của P-K20 xét `wiki.prof`, vì màn không tắt riêng được `wiki.cite`.
 
 ## Miền hỗ trợ
 

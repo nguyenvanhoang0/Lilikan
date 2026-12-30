@@ -13,6 +13,7 @@ import {
   sampleTimelines,
   type SampleParagraph,
   seedTimelineBook,
+  type SampleChapterDoc,
   type TimelineBook,
 } from "./sample-timelines";
 import {
@@ -977,6 +978,25 @@ export function sampleCommands(
     useTarget,
     fail,
   );
+  function chapterDoc(
+    contextId: ContextId,
+    wanted: { chapter_id: ChapterId } | { doc_id: DocId },
+  ): SampleChapterDoc | null {
+    const chapter = state.chapters.find((item) =>
+      "chapter_id" in wanted
+        ? item.chapter_id === wanted.chapter_id
+        : item.doc_id === wanted.doc_id,
+    );
+    const doc_id = chapter?.doc_id;
+    if (!chapter || chapter.archived || !doc_id) return null;
+    const doc = findDoc({ context_id: contextId, doc_id });
+    return {
+      doc_id,
+      revision_id: doc.revision_id,
+      volume_id: chapter.volume_id,
+      paragraphs: paragraphsOf(doc.content),
+    };
+  }
   const scenes = sampleTimelines({
     book: timelineBook,
     persist,
@@ -999,20 +1019,23 @@ export function sampleCommands(
           })),
       };
     },
-    chapterDoc(contextId, wanted) {
-      const chapter = state.chapters.find((item) =>
-        "chapter_id" in wanted
-          ? item.chapter_id === wanted.chapter_id
-          : item.doc_id === wanted.doc_id,
-      );
-      const doc_id = chapter?.doc_id;
-      if (!chapter || chapter.archived || !doc_id) return null;
-      const doc = findDoc({ context_id: contextId, doc_id });
+    chapterDoc,
+    narrative(storyId) {
+      const story = state.stories.find((s) => s.story.story_id === storyId);
+      if (!story) return null;
       return {
-        doc_id,
-        revision_id: doc.revision_id,
-        volume_id: chapter.volume_id,
-        paragraphs: paragraphsOf(doc.content),
+        context_id: story.context_id,
+        volumes: story.volumes,
+        chapters: chaptersOf(storyId)
+          .filter(({ archived }) => !archived)
+          .map(({ chapter_id, kind_id, chapter_no, title, volume_id }) => ({
+            chapter_id,
+            kind_id,
+            number: chapter_no,
+            title,
+            volume_id,
+            doc: chapterDoc(story.context_id, { chapter_id }),
+          })),
       };
     },
     enabled: options.timelineOff !== true,
@@ -1218,6 +1241,59 @@ export function sampleCommands(
           }),
       })),
     jourNoteList: () => libraryRead(() => ({ notes: [] })),
+    // Bộ mẫu không có số chữ và không có phần viết ở hồ sơ: mỗi phút của phiên tính là 20 tiếng, phần Wiki bằng 0.
+    jourOutputGet: ({ scope, from, to, include_wiki }) =>
+      libraryRead(() => {
+        const volume =
+          typeof scope === "object" && "volume" in scope ? scope.volume : null;
+        if (include_wiki && (scope === "standalone" || volume !== null))
+          failField("include_wiki");
+        const sessions = SAMPLE_WORKSPACE.act_sessions.filter(
+          (s) =>
+            !options.empty &&
+            s.session_kind === "writing" &&
+            (scope === "all" ||
+              (scope === "standalone"
+                ? s.scope_id === null
+                : "story" in scope
+                  ? s.scope_id === scope.story
+                  : state.chapters.some(
+                      (chapter) =>
+                        chapter.doc_id === s.doc_id &&
+                        chapter.volume_id === scope.volume,
+                    ))),
+        );
+        const amounts = (of: typeof sessions) => {
+          const minutes = SAMPLE_WORKSPACE.act_spans
+            .filter((span) => of.some((s) => s.session_id === span.session_id))
+            .reduce((sum, span) => sum + span.measured_ms / 60_000, 0);
+          return {
+            words: Math.round(minutes * 20),
+            minutes: volume === null ? minutes : null,
+            sessions: of.length,
+            ...(include_wiki && { wiki_words: 0, wiki_minutes: 0 }),
+          };
+        };
+        const days = [];
+        for (
+          let at = Date.parse(from);
+          at <= Date.parse(to);
+          at += 86_400_000
+        ) {
+          const day = new Date(at).toISOString().slice(0, 10);
+          days.push({
+            day,
+            amounts: amounts(sessions.filter((s) => s.local_day === day)),
+            status: "measured" as const,
+          });
+        }
+        return {
+          days,
+          total: amounts(
+            sessions.filter((s) => s.local_day >= from && s.local_day <= to),
+          ),
+        };
+      }),
     jourMilestoneList: ({ filter }) =>
       libraryRead(() => ({
         milestones: milestones.filter(

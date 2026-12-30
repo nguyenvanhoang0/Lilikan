@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G23`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G23`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 151–223 | 151–223 | 242 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 802–817 | 802–817 | 72 |
 | 4 | `docs/phat-trien/Lilikan-Thiet-ke-SQLite-2026-12-02.md` | dòng 52–62 | 52–62 | 115 |
-| 5 | `docs/phieu/P-C36-mo-kho-lon-nhanh.md` | dòng 24–70 | 24–70 | 786 |
+| 5 | `docs/phieu/P-C36-mo-kho-lon-nhanh.md` | dòng 24–70 | 24–70 | 807 |
 
 ## Mục tiêu
 
@@ -53,6 +53,7 @@ Viết xong Chương 12, lưu, rồi mất điện. Mở lại: chữ còn đủ
 - Câu ở `docs/phat-trien/sqlite/` còn nói con trỏ là nguồn duy nhất của «đã lập chỉ mục tới đâu»: sửa theo cách đã chọn.
 - Mất điện thật không dựng được ở bộ thử: ca 1, 2 chép tệp chỉ mục trước lô rồi trả lại.
 - [P-C36](P-C36-mo-kho-lon-nhanh.md) sửa lúc mở chỉ mục, [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) thêm nguồn: bên gộp sau lấy `main`.
+- Kho chỉ đọc mà chỉ mục chưa đủ: trạng thái theo ca 10 của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md) (`stalled` đúng), màn không ghi «Đang cập nhật» mãi.
 
 ## Miền hỗ trợ
 

@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-104; đặc tả 09 dòng 1251 «Tên phiên bản dùng để đọc và đổi được». TL sửa 30/12 theo mô phỏng [#1350](https://github.com/nguyenvanhoang0/Lilikan/pull/1350). Số phiên bản nhảy sau khi bỏ là TL chọn, chủ dự án đổi được.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-104; đặc tả 09 dòng 1251 «Tên phiên bản dùng để đọc và đổi được». TL sửa 30/12 theo mô phỏng [#1350](https://github.com/nguyenvanhoang0/Lilikan/pull/1350). Số phiên bản nhảy sau khi bỏ là TL chọn, chủ dự án đổi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1379](https://github.com/nguyenvanhoang0/Lilikan/pull/1379).
 
-- **Làn** C · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1350 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Hợp đồng · **Mô phỏng** #1379 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F46](P-F46-cot-phien-ban-luot-hai.md)
 
 ## Mục lục đọc
@@ -50,13 +50,17 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n4_versions/` và bộ thử; tệp adapter của lệnh `ver_*` ở `src-tauri/src/`, `main.rs`; `crates/lilikan-core/src/foundation/n1_vault/import/` (chỉ cách so `label`) và bộ thử; các chỗ đếm phiên bản (`n2_library/archive_preview.rs`, `archive_list.rs`, `n4_versions/empty_history.rs`, `m08_journey/sessions.rs`); `docs/phat-trien/sqlite/danh_muc_ma.toml` (hai mã sự kiện `version.renamed`, `version.removed`, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh `ver_rename`, `ver_create_undo`, phiếu cho phép); `app/src/lib/bridge/`; tệp sinh. Không migration: `doc_versions.label` đã có.
+`crates/lilikan-core/src/foundation/n4_versions/` và bộ thử; tệp adapter của lệnh `ver_*` ở `src-tauri/src/`, `main.rs`; `crates/lilikan-core/src/foundation/n1_vault/import/` (`records.rs`, `items.rs`, `apply.rs`, `reconcile.rs`), `n1_vault/package/snapshot.rs`, `n1_vault/rebuild/` và bộ thử; các chỗ đếm phiên bản (`n2_library/archive_preview.rs`, `archive_list.rs`, `n4_versions/empty_history.rs`); `docs/phat-trien/sqlite/danh_muc_ma.toml` (hai mã sự kiện `version.renamed`, `version.removed`, phiếu cho phép); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (hai lệnh `ver_rename`, `ver_create_undo`, phiếu cho phép); `app/src/lib/bridge/`; tệp sinh. Không migration: `doc_versions.label` đã có.
 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch,** kê mọi bảng có thể trỏ một phiên bản và cách ca 4 nhận ra.
 - `ver_rename` nhận `expected_label`. `ver_create_undo` nhận `return_revision_id` do giao diện giữ từ trước lúc tạo; lõi kiểm đó còn là đầu của một phiên bản dùng được của Doc. Tác giả đã rời v3 thì giữ nguyên nơi đang viết.
 - Bỏ phiên bản là **ẩn**: giữ dòng `doc_versions`, đối tượng thành `purged_stub` (trigger `objects_no_delete` chặn xóa), gỡ ghim nguồn và tip. `ver_list` đã tự lọc.
+- **Gói mang cả dấu «đã bỏ»:** gói xuất dòng đối tượng `purged_stub` của phiên bản; phục hồi, nhập gói, Sao chép Truyện dựng lại đúng dấu đó. Nay gói bỏ dòng này nên phục hồi làm v3 đã bỏ sống lại. Không được giải quyết bằng cách bỏ v3 khỏi gói: số v3 sẽ bị cấp lại (Bất biến 3).
+- **Nhập gói khi khác tên:** không chọn hay giữ bản ở máy thì giữ tên, không coi là vướng; lấy bản gói thì cập nhật tên qua hàm của N4, một chủ ghi.
+- Chương từng tạo v2 rồi hoàn tác vẫn được coi là lịch sử trống khi các phiên bản còn lại trống.
+- Lỗi tên trả ở trường `label`.
 - Tên dùng `checked_title` và `[thu_vien].ten_toi_da`. Đã sao lưu có v3 rồi vẫn được hoàn tác.
 - Quyền sửa đang giữ trên v3 phải nhả, theo khuôn `ver_restore`.
 - Lưu trữ phiên bản không thuộc bản đầu.
