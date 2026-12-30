@@ -1,13 +1,20 @@
 <!-- Lưới hồ sơ × Chương (phiếu P-E24; A5 dòng 923–987, 1101–1130). Chỉ vẽ phần đang thấy và phần đệm; ô đang chọn luôn
-     được vẽ để cuộn đi xa không mất focus. Một điểm dừng Tab, mũi tên đi bốn chiều qua cả tên hồ sơ và đầu cột. -->
+     được vẽ để cuộn đi xa không mất focus. Một điểm dừng Tab, mũi tên đi bốn chiều qua cả tên hồ sơ và đầu cột. Kéo
+     chuột ở đâu trong lưới cũng dời lưới (A1.2 #71, phiếu P-F68). -->
 <script lang="ts">
   import { tick } from "svelte";
   import { t } from "../../i18n/translate";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import { visibleRange, type FactBoard, type GridLine } from "./facts";
+  import {
+    columnStarts,
+    visibleRange,
+    type FactBoard,
+    type GridLine,
+  } from "./facts";
   import {
     attributeName,
     bandText,
+    bandTip,
     chapterName,
     sentence,
     typeName,
@@ -16,19 +23,26 @@
   interface Props {
     board: FactBoard;
     lines: readonly GridLine[];
+    // Các Chương trong phạm vi xem, theo thứ tự kể; mỗi Chương một cột.
+    shown: readonly number[];
     line: number;
     chapter: number;
+    // Bề rộng mép phải đang bị khung Tại mốc phủ, 0 khi khung đứng cạnh.
+    covered: number;
     onselect: (line: number, chapter: number) => void;
     onopen: () => void;
   }
 
-  let { board, lines, line, chapter, onselect, onopen }: Props = $props();
+  let { board, lines, shown, line, chapter, covered, onselect, onopen }: Props =
+    $props();
 
   // Bội của bước khoảng cách 4 px; phép tính phần cần vẽ phải biết trước cỡ hàng và cột.
   const ROW = 36;
   const HEAD = 72;
   const NAME = 224;
   const MIN_COLUMN = 144;
+  // Rê chưa quá ngưỡng này thì vẫn là bấm chọn ô, không phải kéo lưới.
+  const DRAG_START = 4;
 
   let scroller = $state<HTMLElement>();
   let width = $state(0);
@@ -37,11 +51,16 @@
   let top = $state(0);
   // Focus đang ở ô, ở tên hàng hay ở đầu cột.
   let zone = $state<"cell" | "name" | "head">("cell");
+  let drag: { x: number; y: number; left: number; top: number } | null = null;
+  let dragged = false;
 
-  const count = $derived(board.chapters.length);
-  // Ít Chương thì cột giãn cho đầy khung.
+  const count = $derived(shown.length);
+  const starts = $derived(columnStarts(shown, board.chapters.length));
+  const place = $derived(Math.max(0, shown.indexOf(chapter)));
+  // Chỗ cho các cột, không kể phần bị phủ. Ít Chương thì cột giãn cho đầy chỗ này.
+  const room = $derived(Math.max(0, width - NAME - covered));
   const column = $derived(
-    Math.max(MIN_COLUMN, Math.floor((width - NAME) / Math.max(1, count))),
+    Math.max(MIN_COLUMN, Math.floor(room / Math.max(1, count))),
   );
   const columns = $derived(
     visibleRange(left, Math.max(0, width - NAME), column, count),
@@ -49,13 +68,34 @@
   const range = $derived(
     visibleRange(top, Math.max(0, height - HEAD), ROW, lines.length),
   );
-  const drawnColumns = $derived(indexes(columns, chapter));
+  const drawnColumns = $derived(indexes(columns, place));
   const drawnLines = $derived(indexes(range, line));
   const groups = $derived(
-    board.groups.filter(
-      ({ from, to }) => from < columns.to && to > columns.from,
-    ),
+    board.groups
+      .map(({ title, from, to }) => ({ title, ...columnsOf({ from, to }) }))
+      .filter(isDrawn),
   );
+
+  // Khoảng Chương thành khoảng cột; ngoài phạm vi xem thì rỗng.
+  function columnsOf({ from, to }: { from: number; to: number }) {
+    return { from: starts[from] ?? 0, to: starts[to] ?? count };
+  }
+
+  function isDrawn({ from, to }: { from: number; to: number }): boolean {
+    return from < to && from < columns.to && to > columns.from;
+  }
+
+  function bandsOf({ row }: GridLine) {
+    return (row?.spans ?? [])
+      .filter(({ status }) => status !== "empty")
+      .map((span) => {
+        const { from, to } = columnsOf(span);
+        // Cột đầu của băng không phải Chương đầu của giá trị thì giá trị đã có từ trước phạm vi.
+        const text = bandText(span, (shown[from] ?? span.from) > span.from);
+        return { span, from, to, text };
+      })
+      .filter(isDrawn);
+  }
 
   function indexes(
     { from, to }: { from: number; to: number },
@@ -68,26 +108,26 @@
 
   // Hàng đang chọn nằm ngoài phần vẽ thì chỉ cần ô đang chọn.
   function cellsOf(index: number): readonly number[] {
-    if (index < range.from || index >= range.to) return [chapter];
+    if (index < range.from || index >= range.to) return [place];
     return index === line
       ? drawnColumns
       : drawnColumns.filter((at) => at >= columns.from && at < columns.to);
   }
 
   $effect(() => {
-    reveal(line, chapter);
+    reveal(line, place);
   });
 
-  // Tên hàng và đầu cột che mép trái, mép trên nên phần thấy được bắt đầu sau chúng.
-  function reveal(toLine: number, toChapter: number): void {
+  // Tên hàng và đầu cột che mép trái, mép trên nên phần thấy được bắt đầu sau chúng; khung Tại mốc có thể phủ mép
+  // phải. Chỗ hẹp hơn một cột thì ưu tiên mép trái của ô.
+  function reveal(toLine: number, toPlace: number): void {
     if (!scroller || !width) return;
-    const x = toChapter * column;
+    const x = toPlace * column;
     const y = toLine * ROW;
-    const roomX = width - NAME;
     const roomY = height - HEAD;
     if (x < scroller.scrollLeft) scroller.scrollLeft = x;
-    else if (x + column > scroller.scrollLeft + roomX)
-      scroller.scrollLeft = x + column - roomX;
+    else if (x + column > scroller.scrollLeft + room)
+      scroller.scrollLeft = Math.min(x, x + column - room);
     if (y < scroller.scrollTop) scroller.scrollTop = y;
     else if (y + ROW > scroller.scrollTop + roomY)
       scroller.scrollTop = y + ROW - roomY;
@@ -99,15 +139,64 @@
       ?.focus({ preventScroll: true });
   }
 
+  // Về đúng ô, kể cả khi trước đó focus ở tên hàng hay đầu cột.
+  export async function focusCell(): Promise<void> {
+    zone = "cell";
+    await tick();
+    focusActive();
+  }
+
   async function move(
     next: typeof zone,
     toLine: number,
-    toChapter: number,
+    toPlace: number,
   ): Promise<void> {
     zone = next;
-    onselect(toLine, toChapter);
+    onselect(toLine, shown[toPlace] ?? chapter);
     await tick();
     focusActive();
+  }
+
+  function startDrag(event: PointerEvent): void {
+    drag = null;
+    dragged = false;
+    if (!scroller || event.pointerType !== "mouse" || event.button !== 0)
+      return;
+    const { clientX: x, clientY: y } = event;
+    const frame = scroller.getBoundingClientRect();
+    // Thanh cuộn của lưới tự lo lượt kéo của nó.
+    if (
+      x - frame.left - scroller.clientLeft >= scroller.clientWidth ||
+      y - frame.top - scroller.clientTop >= scroller.clientHeight
+    )
+      return;
+    drag = { x, y, left: scroller.scrollLeft, top: scroller.scrollTop };
+  }
+
+  function moveDrag(event: PointerEvent): void {
+    // Nhả chuột ngoài lưới thì không có `pointerup` ở đây.
+    if (event.buttons === 0) drag = null;
+    if (!drag || !scroller) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    if (!dragged && Math.hypot(dx, dy) <= DRAG_START) return;
+    if (!dragged) {
+      dragged = true;
+      scroller.setPointerCapture(event.pointerId);
+    }
+    scroller.scrollLeft = drag.left - dx;
+    scroller.scrollTop = drag.top - dy;
+  }
+
+  // Nhấn chuột không lấy focus: ô dưới chuột có thể ra khỏi phần được vẽ giữa lượt kéo và làm mất focus. Bấm chọn
+  // ô thì `move` đặt focus sau.
+  function holdFocus(event: MouseEvent): void {
+    if (drag) event.preventDefault();
+  }
+
+  // Chỉ bỏ cú bấm chuột kết thúc lượt kéo; bấm bằng phím có `detail` bằng 0.
+  function dropDragClick(event: MouseEvent): void {
+    if (dragged && event.detail > 0) event.stopPropagation();
   }
 
   function onKeydown(event: KeyboardEvent): void {
@@ -120,22 +209,21 @@
       return;
     }
     let target: [typeof zone, number, number] | undefined;
-    if (key === "ArrowRight" && zone === "name")
-      target = ["cell", line, chapter];
-    else if (key === "ArrowRight" && chapter < count - 1)
-      target = [zone, line, chapter + 1];
-    else if (key === "ArrowLeft" && zone === "cell" && chapter === 0)
-      target = ["name", line, chapter];
-    else if (key === "ArrowLeft" && zone !== "name" && chapter > 0)
-      target = [zone, line, chapter - 1];
+    if (key === "ArrowRight" && zone === "name") target = ["cell", line, place];
+    else if (key === "ArrowRight" && place < count - 1)
+      target = [zone, line, place + 1];
+    else if (key === "ArrowLeft" && zone === "cell" && place === 0)
+      target = ["name", line, place];
+    else if (key === "ArrowLeft" && zone !== "name" && place > 0)
+      target = [zone, line, place - 1];
     else if (key === "ArrowDown" && zone === "head")
-      target = ["cell", line, chapter];
+      target = ["cell", line, place];
     else if (key === "ArrowDown" && line < lines.length - 1)
-      target = [zone, line + 1, chapter];
+      target = [zone, line + 1, place];
     else if (key === "ArrowUp" && zone === "cell" && line === 0)
-      target = ["head", line, chapter];
+      target = ["head", line, place];
     else if (key === "ArrowUp" && zone !== "head" && line > 0)
-      target = [zone, line - 1, chapter];
+      target = [zone, line - 1, place];
     else if (key === "Home" && zone !== "name") target = [zone, line, 0];
     else if (key === "End" && zone !== "name") target = [zone, line, count - 1];
     if (!["Arrow", "Home", "End"].some((name) => key.startsWith(name))) return;
@@ -161,6 +249,12 @@
     top = scroller?.scrollTop ?? 0;
   }}
   onkeydown={onKeydown}
+  onpointerdown={startDrag}
+  onpointermove={moveDrag}
+  onpointerup={() => (drag = null)}
+  onpointercancel={() => (drag = null)}
+  onmousedown={holdFocus}
+  onclickcapture={dropDragClick}
   style:--row="{ROW}px"
   style:--head="{HEAD}px"
   style:--name="{NAME}px"
@@ -169,7 +263,7 @@
   <div
     class="head"
     role="rowgroup"
-    style:inline-size="{NAME + count * column}px"
+    style:inline-size="{NAME + count * column + covered}px"
   >
     <div class="row" role="row" aria-rowindex={1}>
       <span class="name" role="columnheader" aria-colindex={1}></span>
@@ -192,19 +286,19 @@
         {t("facts_timeline.grid.profile")}
       </span>
       {#each drawnColumns as at (at)}
-        {@const item = board.chapters[at]}
-        {@const active = zone === "head" && at === chapter}
+        {@const item = board.chapters[shown[at] ?? -1]}
+        {@const active = zone === "head" && at === place}
         <button
           type="button"
           class="chapter"
           role="columnheader"
           aria-colindex={at + 2}
-          aria-selected={at === chapter}
+          aria-selected={at === place}
           aria-label={chapterName(item)}
           title={chapterName(item)}
           tabindex={active ? 0 : -1}
           data-active={active ? "" : undefined}
-          data-chapter={at}
+          data-chapter={shown[at]}
           style:inset-inline-start="{NAME + at * column}px"
           onclick={() => void move("head", line, at)}
         >
@@ -219,13 +313,13 @@
   <div
     class="body"
     role="rowgroup"
-    style:inline-size="{NAME + count * column}px"
+    style:inline-size="{NAME + count * column + covered}px"
     style:block-size="{lines.length * ROW}px"
   >
     <div
       class="current"
       aria-hidden="true"
-      style:inset-inline-start="{NAME + chapter * column}px"
+      style:inset-inline-start="{NAME + place * column}px"
     ></div>
     {#each drawnLines as index (lines[index]?.key)}
       {@const item = lines[index]}
@@ -247,7 +341,7 @@
             aria-colindex={1}
             tabindex={nameActive ? 0 : -1}
             data-active={nameActive ? "" : undefined}
-            onclick={() => void move("name", index, chapter)}
+            onclick={() => void move("name", index, place)}
           >
             {#if item.row}
               <span>{attributeName(board, item.row.attribute_code)}</span>
@@ -256,37 +350,37 @@
               <small>{typeName(item.profile.type_code)}</small>
             {/if}
           </button>
-          {#each item.row?.spans ?? [] as span (span.from)}
-            {#if span.status !== "empty" && span.from < columns.to && span.to > columns.from}
-              <span
-                class="band"
-                aria-hidden="true"
-                data-band={span.status}
-                data-reason={span.reason}
-                style:inset-inline-start="{NAME + span.from * column}px"
-                style:inline-size="{(span.to - span.from) * column}px"
-              >
-                <span>{bandText(span)}</span>
-              </span>
-            {/if}
+          {#each bandsOf(item) as { span, from, to, text } (span.from)}
+            <span
+              class="band"
+              aria-hidden="true"
+              data-band={span.status}
+              data-reason={span.reason}
+              style:inset-inline-start="{NAME + from * column}px"
+              style:inline-size="{(to - from) * column}px"
+            >
+              <span>{text}</span>
+            </span>
           {/each}
           {#each cellsOf(index) as at (at)}
-            {@const active =
-              zone === "cell" && index === line && at === chapter}
+            {@const cellChapter = shown[at] ?? 0}
+            {@const active = zone === "cell" && index === line && at === place}
             {@const label = item.row
-              ? sentence(board, item.profile, item.row, at)
-              : `${item.profile.title}, ${chapterName(board.chapters[at])}`}
+              ? sentence(board, item.profile, item.row, cellChapter)
+              : `${item.profile.title}, ${chapterName(board.chapters[cellChapter])}`}
             <button
               type="button"
               class="cell"
               role="gridcell"
               aria-colindex={at + 2}
               aria-label={label}
-              aria-selected={index === line && at === chapter}
-              title={item.row ? label : undefined}
+              aria-selected={index === line && at === place}
+              title={item.row
+                ? (bandTip(board, item.row, cellChapter) ?? label)
+                : undefined}
               tabindex={active ? 0 : -1}
               data-active={active ? "" : undefined}
-              data-cell={at}
+              data-cell={cellChapter}
               style:inset-inline-start="{NAME + at * column}px"
               onclick={() => void move("cell", index, at)}
             ></button>
@@ -300,8 +394,11 @@
 <style>
   .scroller {
     position: relative;
-    max-block-size: 60vh;
+    flex: 1;
+    box-sizing: border-box;
+    min-inline-size: 0;
     overflow: auto;
+    user-select: none;
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control);
     background: var(--color-paper);
