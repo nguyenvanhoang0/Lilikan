@@ -1047,6 +1047,7 @@
       samePlace(next, { page: "studio", target: cardResume.target })
         ? cardResume
         : null;
+    if (startupResume) writingPlace.write(startupResume.target);
     cardResume = null;
     draftRequest = null;
     draftError = null;
@@ -1131,6 +1132,7 @@
         const place: StudioRoute = { page: "studio", target: resume.target };
         route = place;
         visitStudio(place);
+        writingPlace.write(place.target);
         replaceRoute(route);
       } else if (reopening && !staysPut()) {
         route = { page: "library" };
@@ -1914,7 +1916,7 @@
       version={routeVersion}
       space={studioSpace}
       onspace={keepSpace}
-      onedit={(target: DocTarget) => writingPlace.edit(target)}
+      onwrite={(target: DocTarget) => writingPlace.write(target)}
       frameGap={appearance.frameGap}
       onframegap={(frameGap: FrameGap) =>
         preferences.change({ ...appearance, frameGap })}

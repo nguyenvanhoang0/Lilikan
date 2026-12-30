@@ -1,5 +1,6 @@
-// Nơi «Trở lại vùng viết» dẫn về (phiếu P-E81): tài liệu có lần sửa gần nhất trong lần mở app, tách khỏi tài liệu mở
-// sau cùng. Chưa sửa gì, hoặc tài liệu đó không còn, thì về tài liệu đang mở gần nhất; không còn tài liệu nào thì trống.
+// Nơi «Trở lại vùng viết» dẫn về (phiếu P-E81): tài liệu tác giả sửa hoặc mở bằng Viết tiếp gần nhất trong lần mở app,
+// tách khỏi tài liệu mở sau cùng. Chưa có, hoặc tài liệu đó không còn, thì về tài liệu đang mở gần nhất; không còn tài
+// liệu nào thì trống.
 import { SvelteMap } from "svelte/reactivity";
 import type { WritingCommands } from "../lib/bridge/commands";
 import { draftStandIn } from "../lib/features/library/draft-text";
@@ -46,7 +47,7 @@ export class WritingPlace {
     "libDocPlaceGet" | "libChapterList"
   >;
   readonly #space: () => Workspace | null;
-  #edited = $state.raw<DocTarget | null>(null);
+  #written = $state.raw<DocTarget | null>(null);
   // Các tài liệu đã mở, gần nhất trước.
   #visited = $state.raw<readonly DocTarget[]>([]);
   // Tài liệu mà lượt hỏi sau cùng báo không còn. Hỏi lại từ đầu mỗi lượt, nên khôi phục xong thì lại dùng được.
@@ -66,7 +67,7 @@ export class WritingPlace {
     const open = docsIn(this.#space());
     const isOpen = (doc: DocTarget) => open.some((item) => sameDoc(item, doc));
     return [
-      ...(this.#edited ? [this.#edited] : []),
+      ...(this.#written ? [this.#written] : []),
       ...this.#visited.filter(isOpen),
       ...open,
     ];
@@ -102,30 +103,30 @@ export class WritingPlace {
     ];
   }
 
-  // Có lượt lưu bền tạo revision mới, cùng điều kiện với điểm Viết tiếp.
-  edit(doc: DocTarget): void {
-    if (!this.#edited || !sameDoc(this.#edited, doc)) this.#edited = doc;
+  // Có lượt lưu bền tạo revision mới, cùng điều kiện với điểm Viết tiếp; hoặc vừa mở bằng Viết tiếp, kể cả khi chưa gõ.
+  write(doc: DocTarget): void {
+    if (!this.#written || !sameDoc(this.#written, doc)) this.#written = doc;
   }
 
   // Tác giả đóng khung hay tab thì số khung giảm; tài liệu bị thay khỏi khung thì số khung giữ nguyên và vẫn được nhớ.
   spaceChanged(before: Workspace | null, after: Workspace): void {
-    const edited = this.#edited;
-    if (!edited || frameCount(after) >= frameCount(before)) return;
-    const isEdited = (doc: DocTarget) => sameDoc(doc, edited);
-    if (docsIn(before).some(isEdited) && !docsIn(after).some(isEdited))
-      this.#edited = null;
+    const written = this.#written;
+    if (!written || frameCount(after) >= frameCount(before)) return;
+    const isWritten = (doc: DocTarget) => sameDoc(doc, written);
+    if (docsIn(before).some(isWritten) && !docsIn(after).some(isWritten))
+      this.#written = null;
   }
 
   // Tài liệu vừa dời sang ngữ cảnh khác.
   rehome(settled: (doc: DocTarget) => DocTarget): void {
     this.#visited = this.#visited.map(settled);
-    if (this.#edited) this.#edited = settled(this.#edited);
+    if (this.#written) this.#written = settled(this.#written);
   }
 
   // Kho vừa mở lại: chỉ còn tài liệu của địa chỉ.
   reset(doc: DocTarget | null): void {
     this.#checks += 1;
-    this.#edited = null;
+    this.#written = null;
     this.#visited = doc ? [doc] : [];
     this.#gone = [];
     this.#names.clear();

@@ -41,11 +41,12 @@
 | 4 | Ở Thư viện, trang Truyện, Quyển, Cài đặt, một màn mô-đun | nút bật, chú giải ghi tên Chương |
 | 5 | Vừa mở app, chưa mở tài liệu nào | nút mờ, câu như nay |
 | 6 | Chương 80 đã vào Lưu trữ hoặc tác giả tự đóng khung, đóng tab chứa nó (bị thay khỏi khung thì vẫn nhớ) | về tài liệu đang mở gần nhất; không còn thì mờ |
-| 7 | Chưa sửa gì trong lần mở app này | về tài liệu mở sau cùng, như nay |
+| 7 | Chưa sửa gì và chưa mở gì bằng Viết tiếp trong lần mở app này | về tài liệu mở sau cùng, như nay |
 | 8 | Soạn thảo mở từ Tìm kiếm khi có Chương 80 đang viết | có lối «← Về Chương 80 đang viết» |
 | 9 | Mở lại app vào thẳng một Chương thuộc Truyện | nút quay lại ghi và về Truyện, không về Thư viện |
 | 10 | Mở lại app khi con trỏ ở giữa một Chương dài | dòng đang viết nằm khoảng giữa vùng viết, không bị cắt; Chương ngắn thì không cuộn |
 | 11 | Đang ở Soạn thảo, đang gõ | mục này là **mục đang ở** (`aria-current`), chú giải ghi tên Chương; bấm vào thì focus về vùng viết, gõ tiếp vào đúng chỗ. Nay nút mờ, ghi «Chưa mở tài liệu nào», bấm thì chữ gõ tiếp mất |
+| 12 | Mở Chương 80 bằng Viết tiếp (mở lại app, thẻ ở Thư viện, ô trống hay dòng đầu của Mở nhanh ở Soạn thảo), **chưa gõ chữ nào**, rồi tìm và mở Chương 12 để tra | về Chương 80, có lối của ca 8; sửa ở Chương 12 thì theo ca 2; Viết tiếp mở ở khung phụ chỉ để đọc thì không tính |
 
 ## Phạm vi sửa
 
@@ -53,7 +54,7 @@
 
 ## Hợp đồng
 
-- Nhớ riêng **tài liệu có lần sửa gần nhất** trong lần mở app, tách khỏi tài liệu mở sau cùng. Mốc sửa lấy từ lượt lưu bền của phiên viết, cùng điều kiện với điểm Viết tiếp.
+- Nhớ riêng **tài liệu sửa hoặc mở bằng Viết tiếp gần nhất** trong lần mở app, tách khỏi tài liệu mở sau cùng. Mốc sửa lấy từ lượt lưu bền của phiên viết, cùng điều kiện với điểm Viết tiếp. Mở bằng Viết tiếp là đang viết kể cả khi chưa gõ (Quyết định TL 30/12 trên [#1410](https://github.com/nguyenvanhoang0/Lilikan/pull/1410)).
 - Lưu lỗi thì nơi đang viết chưa đổi. Lưu trữ nhận ra bằng `lib_doc_place_get` trả `notfound.*`, hỏi khi đổi sang trang khác và sau mỗi lượt `storyVersion`; lỗi khác giữ nguyên.
 - Bấm liên kết trùng địa chỉ không phát `hashchange`: ca 11 phải xử lý cú bấm. Đoạn khớp của Tìm kiếm cũng đặt ở giữa vùng viết như ca 10.
 - **Hoàn tác và chỗ cuộn qua trang khác không giữ được:** sang trang khác là Soạn thảo bị gỡ. Phiếu chỉ hứa con trỏ, chữ, quyền sửa; giữ Hoàn tác là của [P-F19](P-F19-trang-ung-dung-thanh-tab.md).
@@ -73,7 +74,7 @@
 
 ## Nghiệm thu
 
-- [x] Mọi ca của Bảng ca; ca 1, 3, 4, 8, 9, 10, 11 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4, 8, 9, 10, 11, 12 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -83,7 +84,7 @@ Chương trước, Chương sau ([P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.
 ## Bàn giao
 
 - **Đã đọc** 13/13. Đọc thêm: báo cáo mô phỏng #1328, `tabs.ts`, `edit-handover.ts`, `StudioTabs.svelte`, `reading-place.ts`.
-- **Đã xong** 11 ca của Bảng ca, ca thử ở `app/tests/writing-place.spec.js`:
+- **Đã xong** 12 ca của Bảng ca, ca thử ở `app/tests/writing-place.spec.js`:
   - Nơi đang viết nằm ở tệp mới `app/src/app/writing-place.svelte.ts`, để `App.svelte` chỉ nối dây. Mốc sửa lấy khi lượt lưu tạo revision mới.
   - Ca 6: số khung giảm là tác giả tự đóng; bị thay thì số khung giữ nguyên. Hỏi lại `lib_doc_place_get` cả ngay sau khi lưu trữ và hoàn tác ở trang Truyện, Quyển, vì hai việc đó không tăng `storyVersion`.
   - Ca 9: áp dụng khi app không biết nơi đã mở Doc, gồm cả Doc mở từ Tìm kiếm.
@@ -91,7 +92,7 @@ Chương trước, Chương sau ([P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.
   - Ca 11: bấm chuột không lấy focus khỏi vùng viết; khung đang sửa ở tab khác thì tới tab đó.
 - **Kiểm** 25 ca mới: 20 đỏ trên mã cũ, năm hồi quy. Playwright chạy cả bộ một lượt: 2.474 xanh, 8 đỏ; sáu ca đổi kỳ vọng hoặc sửa mã, hai ca (`editor`, `pending-saves`) chạy lại xanh. Sau đó sửa `DocPane` nên chỉ chạy lại các bộ dùng Soạn thảo: 353 xanh. Ba ca `p_c13_*` về tệp chỉ đọc đỏ khi chạy bằng root, xanh bằng người dùng thường.
 - **Đổi kỳ vọng ca cũ** F6 (`studio-frames`, `studio-selection`) dừng ở mục đang ở, nay là «Trở lại vùng viết»; mở thẳng vào Chương thì nút quay lại là «← Truyện» (`drafts` B59-8, `incident` 2d, `writing-flow` P-C10).
-- **Ngoài Phạm vi sửa** tệp mới nói trên và tệp [nợ hình](../phat-trien/no-hinh/P-E81.md).
+- **Ngoài Phạm vi sửa** tệp mới nói trên, tệp [nợ hình](../phat-trien/no-hinh/P-E81.md), và `StudioPalette.svelte` (Mở nhanh báo riêng khi chọn dòng Viết tiếp, cho ca 12).
 - **Còn mở** phần hình. Bộ thử chạy app qua cầu Tauri giả nối vào bộ lệnh mẫu, vì màn Tìm kiếm mẫu không mở được kết quả; chưa thử trên Windows.
 - **Tiêu hao** một phiên; không đo được hạn mức.
-- **Câu hỏi cho TL** Chưa sửa chữ nào mà mở kết quả tìm thì ca 7 đưa về Chương vừa mở, nên không có lối của ca 8. Giữ vậy, hay coi Chương mở bằng Viết tiếp là đang viết?
+- **Câu hỏi cho TL** Không còn. TL đã chốt 30/12: Chương mở bằng Viết tiếp là đang viết (ca 7 sửa, ca 12 mới).

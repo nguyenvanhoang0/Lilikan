@@ -119,8 +119,8 @@
     // Không gian tab do vỏ giữ, trống ở lần đầu mở Doc.
     space: Workspace | null;
     onspace: (space: Workspace) => void;
-    // Doc vừa có lượt lưu bền tạo revision mới (phiếu P-E81).
-    onedit: (target: DocTarget) => void;
+    // Doc vừa có lượt lưu bền tạo revision mới, hoặc vừa mở bằng Viết tiếp (phiếu P-E81).
+    onwrite: (target: DocTarget) => void;
     // Bản chính đổi: địa chỉ đi theo.
     onmain: (target: DocTarget) => void;
     // Khoảng cách khung là thiết lập `ui.frame_gap`; giá trị trong `space` không dùng.
@@ -190,7 +190,7 @@
     version,
     space,
     onspace,
-    onedit,
+    onwrite,
     frameGap,
     onframegap,
     onmain,
@@ -437,7 +437,7 @@
     return {
       resume: point && {
         name: point.name,
-        open: () => openFromPalette(point.target),
+        open: () => openFromPalette(point.target, true),
       },
       pick: () => openPalette("quick"),
     };
@@ -1301,7 +1301,8 @@
   // Đang mở thì tới khung đó, chưa mở thì vào khung Chính, như mở từ Thư viện (P-B95).
   // Chọn đúng Doc của kết quả Tìm kiếm thì rời kết quả trước, để khung của nó mở bản hiện hành; không mở được thì trả
   // lại, vì khung còn hiện mốc cũ. Chọn Doc khác thì chỉ rời khi không còn khung nào hiện kết quả đó.
-  function openFromPalette(doc: DocTarget) {
+  // `resuming`: tác giả chọn dòng hay nút Viết tiếp.
+  function openFromPalette(doc: DocTarget, resuming = false) {
     const shown = search;
     const resultKey = shown === null ? null : docKey(shown.target);
     const reopening = resultKey === docKey(doc);
@@ -1319,6 +1320,7 @@
       )
         leftSearch = shown;
       if (!done) return;
+      if (resuming) onwrite(doc);
       await tick();
       const frameId = findDoc(current, doc.doc_id)?.frame.id;
       const cell = globalThis.document.querySelector(
@@ -1818,7 +1820,7 @@
                   if (key === mainKey) void loadChapterMeta(revisionId);
                 }}
                 onedited={() => (copyNotice = null)}
-                onsavededit={() => onedit(doc)}
+                onsavededit={() => onwrite(doc)}
                 oncloseblocked={() => askToClose(frame.id)}
               />
             {/key}{/if}
@@ -1875,7 +1877,8 @@
         paletteFrame === current.editFrameId}
       actions={paletteActions}
       beside={paletteBeside}
-      onopendoc={openFromPalette}
+      onopendoc={(doc: DocTarget) => openFromPalette(doc)}
+      onresume={(doc: DocTarget) => openFromPalette(doc, true)}
       onopenbeside={(doc: DocTarget) => studioTabs?.requestFrame(docFrame(doc))}
       onclose={() => (paletteMode = null)}
     />

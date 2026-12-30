@@ -553,3 +553,93 @@ test("case 11: with the edited frame in another tab the entry goes to it", async
   await page.keyboard.type("rất ");
   await expect(editor(page)).toHaveText("Mắt Hạnh màu rất nâu.");
 });
+
+// Mở lại app ở một địa chỉ khác, nên chưa tài liệu nào mở bằng Viết tiếp.
+async function relaunchAt(page, address) {
+  await page.evaluate((next) => {
+    history.replaceState(null, "", `/${next}`);
+    location.reload();
+  }, address);
+}
+
+const palette = (page) => page.getByRole("dialog", { name: "Mở nhanh" });
+
+async function quickOpen(page) {
+  await page.keyboard.press("Control+p");
+  await expect(
+    palette(page).getByRole("listbox").getByRole("option").first(),
+  ).toContainText("Viết tiếp · Chương 3 · Màu mắt");
+}
+
+const RESUME = {
+  "a relaunch": relaunch,
+  "the Library card": async (page) => {
+    await relaunchAt(page, "#/library");
+    await page.locator("[data-resume-card]").getByRole("button").click();
+  },
+  "the empty frame": async (page) => {
+    await relaunchAt(page, FOUND);
+    await expect(title(page)).toHaveText("Cầu Bến Gió");
+    await page.keyboard.press("Control+w");
+    await button(page.getByRole("dialog"), "Lưu và đóng tab").click();
+    const empty = page
+      .locator("[data-panel]:not([inert])")
+      .getByRole("group", { name: "Khung trống" });
+    await button(empty.first(), "Viết tiếp · Màu mắt").click();
+  },
+  "the quick open box": async (page) => {
+    await relaunchAt(page, FOUND);
+    await expect(title(page)).toHaveText("Cầu Bến Gió");
+    await expect(editor(page)).toBeFocused();
+    await quickOpen(page);
+    await page.keyboard.press("Enter");
+  },
+};
+
+for (const [name, resume] of Object.entries(RESUME))
+  test(`case 12: a chapter resumed from ${name} is the one being written before any edit`, async ({
+    page,
+  }) => {
+    const address = await writeColour(page);
+    await saved(page, "Mắt Hạnh");
+    await resume(page);
+    await expect(title(page)).toHaveText("Màu mắt");
+    await expect(editor(page)).toBeFocused();
+    await openFound(page);
+    await expect(
+      page.getByRole("link", { name: "← Về Chương 3 đang viết" }),
+    ).toHaveAttribute("href", address);
+    await railLink(page, "Tìm kiếm").click();
+    await expect(write(page)).toHaveAttribute("title", HINT);
+    await write(page).click();
+    await backAtColour(page, address);
+  });
+
+test("case 12: an edit after resuming moves the writing place", async ({
+  page,
+}) => {
+  await writeColour(page);
+  await saved(page, "Mắt Hạnh");
+  await relaunch(page);
+  await expect(title(page)).toHaveText("Màu mắt");
+  await expect(editor(page)).toBeFocused();
+  await openFound(page);
+  await page.keyboard.type("Sửa ");
+  await railLink(page, "Tìm kiếm").click();
+  await expect(write(page)).toHaveAttribute("href", FOUND);
+});
+
+test("case 12: a resume chapter opened beside only to read is not being written", async ({
+  page,
+}) => {
+  await writeColour(page);
+  await saved(page, "Mắt Hạnh");
+  await relaunchAt(page, FOUND);
+  await expect(title(page)).toHaveText("Cầu Bến Gió");
+  await expect(editor(page)).toBeFocused();
+  await quickOpen(page);
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("[data-frame]")).toHaveCount(2);
+  await railLink(page, "Thư viện").click();
+  await expect(write(page)).toHaveAttribute("href", FOUND);
+});
