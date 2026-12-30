@@ -64,6 +64,18 @@ pub(crate) fn package_codecs()
     Ok((capture, restore))
 }
 
+/// Mọi nguồn tìm của app, gồm bản văn của N5. Mô-đun có nguồn tìm mới thêm một dòng ở đây.
+/// Mọi chỗ chốt sổ dùng hàm này: chỉ mục dựng thiếu nguồn thì tìm không ra mà không báo lỗi.
+pub(crate) fn search_projectors() -> Result<SearchProjectors, AppError> {
+    use lilikan_core::modules::{
+        m01_idea::IdeaSearchProjector, m02_wiki::search::WikiSearchProjector,
+    };
+    let mut projectors = SearchProjectors::default();
+    projectors.register(IdeaSearchProjector)?;
+    projectors.register(WikiSearchProjector)?;
+    Ok(projectors)
+}
+
 pub(crate) fn diagnostic_key(diagnostic: PackageDiagnostic) -> &'static str {
     match diagnostic {
         PackageDiagnostic::LegacyRevisionOrder => "legacy_revision_order",
@@ -139,7 +151,7 @@ fn run_restore(
             let vault = Vault::open(&workspace)?;
             let index = match SearchIndex::for_vault(&vault) {
                 Err(error) if error.code == "conflict.state" => {
-                    SearchIndex::bind(&vault, SearchProjectors::default())?
+                    SearchIndex::bind(&vault, search_projectors()?)?
                 }
                 result => result?,
             };

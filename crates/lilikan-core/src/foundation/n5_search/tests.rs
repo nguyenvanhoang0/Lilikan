@@ -152,6 +152,7 @@ impl Workspace {
                 scope: SearchScope::Context(self.context),
                 limit,
                 doc_kinds: None,
+                source_parts: None,
             },
         )
         .unwrap()
@@ -564,6 +565,7 @@ fn hides_disabled_module_sources_and_keeps_their_postings() {
             scope: SearchScope::Context(workspace.context),
             limit: BATCH_LIMIT,
             doc_kinds: Some(vec![SearchDocKind::Chapter]),
+            source_parts: None,
         },
     )
     .unwrap();

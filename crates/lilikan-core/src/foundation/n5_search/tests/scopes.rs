@@ -106,6 +106,7 @@ impl StoryContext {
                 scope: SearchScope::Context(self.context),
                 limit,
                 doc_kinds: None,
+                source_parts: None,
             },
         )
         .unwrap()

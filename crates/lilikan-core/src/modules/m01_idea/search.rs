@@ -204,6 +204,7 @@ pub(super) fn scoped_hits(
             scope: SearchScope::Context(context_id),
             limit: NonZeroU32::MAX,
             doc_kinds: None,
+            source_parts: None,
         },
     )?
     .hits;

@@ -145,6 +145,8 @@ export function tauriSearchCommands(): SearchCommands {
           scope,
           limit,
           doc_kinds: [...doc_kinds],
+          // Màn chỉ hiện bản văn. Lọc ở lõi để ý và hồ sơ không chiếm chỗ trong limit.
+          source_parts: ["n3"],
         }),
         story
           ? libChapterList({
