@@ -10,6 +10,7 @@ import {
   dragColumn,
   footprint,
   moveTool,
+  mustOverlay,
   railTools,
   setToolHidden,
   visibleTools,
@@ -82,4 +83,12 @@ test("dragging and arrows follow the side the column is on", () => {
 test("the footprint is the rail alone when closed", () => {
   assert.equal(footprint(false, 360), 64);
   assert.equal(footprint(true, 360), 424);
+});
+
+test("the column covers the page once the page would drop under its minimum", () => {
+  // P-F14 hàng 2: cửa sổ 1.100 px có 883 px cho vùng viết và cột.
+  assert.equal(mustOverlay(883, 280, 560), true);
+  assert.equal(mustOverlay(904, 280, 560), false);
+  assert.equal(mustOverlay(903, 280, 560), true);
+  assert.equal(mustOverlay(1000, 420, 560), true);
 });

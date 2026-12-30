@@ -2,20 +2,25 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói; [P-M86](P-M86-codec-goi-menh-de.md), [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md).
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162). TL thêm Phần 2 ngày 30/12 từ báo cáo duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162). TL thêm Phần 2 ngày 30/12 từ báo cáo duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184). TL sửa 31/12 theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
-- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1538 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183) ([P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) đã gộp #1195) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198) ([P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp #1226) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A89`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**8 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A89`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 257–318 | 257–318 | 165 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 184–215 | 184–215 | 99 |
 | 3 | `docs/phieu/P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md` | dòng 78–125 | 78–125 | 1.063 |
+| 4 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 184–256 | 184–256 | 238 |
+| 5 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 325–348 | 325–348 | 36 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile/copies.rs` | dòng 33–94 | 33–94 | 211 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 32–60 | 32–60 | 159 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 1–60 | 1–60 | 211 |
 
 ## Mục tiêu
 
@@ -41,17 +46,19 @@ Tác giả Lấy bản gói của Hạnh nhưng Giữ hệ bậc ở máy, trong
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/import/`, `n1_vault/package/codecs.rs` (một hàm mới ở codec, mặc định «không có gì để kiểm») và bộ thử. Không sửa codec của mô-đun nào.
+`crates/lilikan-core/src/foundation/n1_vault/import/`, `n1_vault/package/codecs.rs` (một hàm mới ở codec, mặc định «không có gì để kiểm») và bộ thử. Cộng Phạm vi sửa của Phần 2.
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch.** Codec nhận tập quyết định theo loại và ID, bản ghi của gói, và đường đọc kho; trả ID mục chặn hoặc không.
-- [P-M86](P-M86-codec-goi-menh-de.md) (ca 13) và P-M96 (ca 8, 9) tự nối vào: phiếu nào gộp sau thì nối. Chưa có phiếu này thì hai phiếu đó chỉ bảo đảm không ghi hàng nào **của mô-đun mình**.
+- Codec nhận tập quyết định theo loại và ID, bản ghi của gói, và đường đọc kho; trả ID mục chặn hoặc không.
+- Phần 1 dựng hàm và kiểm bằng codec thử. Codec thật nối ngay ở phiếu này là M6 (Phần 2, hàng 5); M10 và phần còn lại ghi ở Bàn giao để TL viết phiếu nối.
+- #1411, #1461, #1473, #1488, #1498 chạm cùng vùng: bên gộp sau lấy `main`. Codec và kết quả nhập là việc của [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md).
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06.
-- **Ngoài miền:** tự sửa lựa chọn thay tác giả; nêu trước ở bước xem trước.
+- **Ngoài miền:** tự sửa lựa chọn thay tác giả.
 
 ## Phần 2 · Nhập gói nói trước mọi điều sẽ xảy ra (thêm 29/12 21:50)
 
@@ -59,38 +66,22 @@ Gom từ duyệt [#1183](https://github.com/nguyenvanhoang0/Lilikan/pull/1183), 
 
 | # | Nay | Sau khi sửa |
 |---|---|---|
-| 1 | Chỉ Sao chép «Ai đốt ghe»; mệnh đề khác đang ngụ ý nó. Xem trước ghi 0 mục, rồi nhập báo `conflict.state` | xem trước nêu mục bị kéo theo, chọn sẵn «Giữ bản máy»; cả với lịch, cảnh có sự kiện kể lại |
-| 2 | Gói đã gỡ giờ của cảnh, máy còn giờ; Lấy cảnh đó thì giờ vẫn còn | codec biết cha được Lấy mà gói không có con: bỏ con ở máy; xem trước báo là có khác |
-| 3 | Hai ý chung một Doc, chọn Sao chép: bị từ chối ở lô mô-đun, chữ và Truyện đã chép dở | từ chối trước lô đầu |
-| 4 | Máy kia gộp Ông Sáu vào Hạnh; máy này Giữ Hạnh: Ông Sáu vào kho thành hồ sơ rời, nhật ký gộp ghi đang hiệu lực mà không có chuyển hướng | dựng chuyển hướng về Hạnh ở máy |
+| 1 | Chỉ Sao chép «Ai đốt ghe»; mệnh đề khác đang ngụ ý nó. Xem trước ghi 0 mục, rồi nhập báo `conflict.state` | xem trước nêu mục bị kéo theo, kèm lựa chọn sẵn «Giữ bản máy» mà tác giả đổi được; cả với lịch, cảnh có sự kiện kể lại. `ImportItem` thêm `pulled_by`, ID các mục kéo nó theo; màn ở [P-E28](P-E28-noi-man-nhap-goi.md) |
+| 3 | Hai ý chung một Doc, chọn Sao chép: bị từ chối ở lô mô-đun, chữ và Truyện đã chép dở | từ chối trước lô đầu, kiểm ở N1 (`check_copy_blocks`); phép kiểm sau của M1 giữ nguyên |
 | 5 | Máy đã gộp Lão Lục vào Ông Sáu, gói thì chưa; Lấy mệnh đề của gói | trạng thái gộp theo máy: từ chối bằng `conflict.state` trước khi ghi, như Bất biến 6 của [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) |
-| 6 | `ImportResult` không có ID Truyện đích | có, kể cả khi chạy tiếp; bỏ phép so Kệ trước và sau của P-A84 |
 
-- Mỗi hàng một ca đỏ trước khi sửa. Hàng 2, 5 có ca ở từng codec liên quan (M5, M6).
-- Phạm vi thêm: `n1_vault/import/`, `n1_vault/package/codecs.rs`, `m05_cal/package/`, `m06_prop/package/`, `m02_wiki/package/`; `src-tauri/src/import_export.rs`, `module_hooks.rs`; bộ thử.
-
-## Phần 2 · Nhập lại gói có lượt gộp hồ sơ mà máy đã có
-
-Người duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184) chạy lại trên `main` và thấy lỗi có sẵn: gói có một lượt gộp hồ sơ mà máy đã có; nhập lại đúng gói đó, hoặc chọn Giữ cho mọi mục khác nhau, thì lượt nhập báo `db.integrity` «Invalid import commit evidence» (`import/resume.rs`), dù dữ liệu không sai.
-
-| # | Tình huống | Được |
-|---|---|---|
-| 7 | Nhập gói có lượt gộp, rồi nhập lại đúng gói đó | xong, không thêm gì |
-| 8 | Như trên, chọn Giữ cho mọi mục khác nhau | xong, máy giữ nguyên |
-| 9 | Lượt nhập thật sự không ghi được gì mà biên nhận nói có | vẫn `db.integrity` |
-
-Biên nhận chỉ ghi `take_incoming` khi thật sự có đổi; không nới phép kiểm ở `resume.rs`. Phạm vi thêm `n1_vault/import/apply/` và bộ thử `tests/import_package/`.
+- Mỗi hàng một ca đỏ trước khi sửa.
+- Phạm vi thêm: `n1_vault/import/` (cả `apply/`), `m06_prop/package/` (hàng 5), `ImportItem` và tệp sinh; bộ thử. Hàng 2, 4, 6 và phần nhập lại gói có lượt gộp đã tách sang [P-G46](P-G46-nhap-goi-ket-qua-dung-o-codec.md).
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Phần 2: ca 7, 8 đỏ trước khi sửa.
+- [ ] Phần 2: hàng 1, 3, 5, mỗi hàng một ca đỏ trước khi sửa.
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 5 đỏ trước khi sửa.
 - [ ] Bộ thử nhập gói sẵn có đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

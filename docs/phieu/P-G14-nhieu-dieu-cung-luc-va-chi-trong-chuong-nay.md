@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Dữ kiện theo mốc, Wiki.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85 phần 1, MD-89 phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 1, 9, 10.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84, MD-85 phần 1, MD-89 phần lõi. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 1, 9, 10. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), Schema, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
@@ -54,11 +54,12 @@ Hạnh gãy tay ở Chương 5, sốt ở Chương 7, hết sốt ở Chương 9
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch,** nêu dạng trả về của trường nhiều điều trong `moc.v1` và bên đọc nào bị ảnh hưởng.
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4): nêu dạng trả về của trường nhiều điều trong `moc.v1` và bên đọc nào bị ảnh hưởng.
 - **Trọn một Chương** ghi bằng biên đầu và biên cuối cùng một Chương; `CHECK` của bảng đã cho phép nên M7 không cần migration. Ở trường một giá trị, bên đọc cho nó thắng khoảng dài đang phủ. `FactsShift` không được coi dạng này là `empty_range`; codec của P-M85 nhận nguyên hai cột.
 - Cờ nằm ở định nghĩa trường của M2, chỉ cho kiểu Chữ; đổi được sau.
 - Bỏ điều kiện `time_varying = 1` ở P-M47 khi chọn trường để ghi: mọi trường đang tạo với cờ sai mà không lệnh nào đổi.
 - Sức khỏe, Đồ mang theo có bật sẵn hay không: **chờ chủ dự án**; phiếu này để tắt.
+- Bậc, kỹ năng «Chỉ trong Chương này» tách sang [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md), cùng nghĩa và cùng chữ.
 
 ## Miền hỗ trợ
 

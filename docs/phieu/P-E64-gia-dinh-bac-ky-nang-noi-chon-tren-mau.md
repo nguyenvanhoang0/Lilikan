@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169). TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-52. TL sửa 30/12 theo mô phỏng [#1301](https://github.com/nguyenvanhoang0/Lilikan/pull/1301). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4. Vòng 2 [#1306](https://github.com/nguyenvanhoang0/Lilikan/pull/1306): TL chốt nốt.
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1169](https://github.com/nguyenvanhoang0/Lilikan/pull/1169). TL sửa 30/12 theo [đối chiếu mục đích 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-52. TL sửa 30/12 theo mô phỏng [#1301](https://github.com/nguyenvanhoang0/Lilikan/pull/1301). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4. Vòng 2 [#1306](https://github.com/nguyenvanhoang0/Lilikan/pull/1306): TL chốt nốt. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md).
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1306 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M71](P-M71-cay-gia-dinh-va-xung-ho.md) đã gộp) ([P-E37](P-E37-man-quan-he-cua-ho-so.md) đã gộp #1211); **Mở khóa** phần gia đình, bậc, nơi chốn của [P-E38](P-E38-noi-man-quan-he.md)
@@ -57,7 +57,7 @@
 ## Hợp đồng
 
 - Dùng khung, ô chọn mốc, dữ liệu và cách nhận hàm xử lý qua props của [P-E37](P-E37-man-quan-he-cua-ho-so.md).
-- **Gia đình theo cùng ô chọn mốc** với danh sách: chọn Chương trước đám cưới thì chưa có cạnh vợ chồng; mỗi cạnh ghi khoảng. Xưng hô có hai từ («bác hoặc chú») thì ghi vì sao: «chưa biết ai lớn hơn».
+- **Gia đình theo cùng ô chọn mốc** với danh sách: chọn Chương trước đám cưới thì chưa có cạnh vợ chồng; mỗi cạnh ghi khoảng. Xưng hô có nhiều từ thì ghi **đúng** điều đang thiếu, hai câu riêng: «chưa biết ai lớn hơn» («bác hoặc chú»), «chưa ghi giới tính của Bà Tư» (kèm chỗ chọn ngay tại đó). Có một ca cho mỗi câu (MD-214).
 - Lỗi mẫu «đã đủ số» của P-E37 đổi sang ca cha **ruột** thứ ba; cha nuôi thêm được ([P-G05](P-G05-quan-he-gia-dinh-theo-moc.md)).
 - Bốn cách xem: cây gia đình, thang bậc, cây kỹ năng, cây nơi chốn (kèm ai đang ở đó).
 - Xưng hô, bậc tại mốc, kỹ năng còn thiếu là dữ liệu tính sẵn trong mẫu, **mang mã** như `Term`, `Role`, chữ để ở `vi.json`; không viết lại luật.
@@ -73,7 +73,7 @@
 | Kỹ năng | mọi lần học, mất; không ghi «còn thiếu» | đúng cảnh |
 | Nơi chốn, ai ở đó | mọi khoảng | theo Chương chứa cảnh |
 
-- **Chọn cách xem bằng dropdown** «Cách xem» (sáu mục). Địa điểm chỉ có Danh sách, Mạng, Nơi chốn; Vật phẩm, Tổ chức chỉ có Danh sách, Mạng. Câu trống nằm trong từng cách xem: hồ sơ chưa có quan hệ vẫn xem được bậc.
+- **Chọn cách xem bằng dropdown** «Cách xem» (sáu mục). Địa điểm chỉ có Danh sách, Mạng, Nơi chốn; Vật phẩm, Tổ chức có Danh sách, Mạng. **Cấp bậc** luôn có ở Nhân vật, và hiện thêm ở hồ sơ có loại mà ít nhất một hệ áp cho, như hệ «Phẩm cấp đan dược» của Vật phẩm; **Kỹ năng** hiện ở Nhân vật và Sinh vật (MD-215). Câu trống nằm trong từng cách xem: hồ sơ chưa có quan hệ vẫn xem được bậc.
 - Kỹ năng có đủ: chưa học (đủ điều kiện hoặc còn thiếu), đã học, đã học khi còn thiếu, đã mất.
 - Cạnh `certain` sai vẽ cùng dấu với thái độ «Chưa rõ ở mốc này»; cạnh đã kết thúc có chữ. Cờ «đã kết thúc» tên `former`, như `Kin.former`. Tên trường lấy đúng ở [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md).
 - **Dữ liệu thêm vào `sample.ts`:** một anh em trai của cha Hạnh, chưa rõ tuổi, là con **ruột** của Ông Sáu (Cha Hạnh là con nuôi, nên đường đi kèm dấu nuôi); vợ người đó, cưới từ «Cầu Bến Gió»; một người «đang ở» Bến Gió tới «Bên kia mùa nước lớn». Không thêm quan hệ trực tiếp cho Hạnh (nhiều ca đếm đúng năm dòng). `check()` đếm cha mẹ **ruột**. Đặt tên cho ba người mới. `first` giữ bậc và kỹ năng của Hạnh. `many` giữ đúng 300 quan hệ: đổi hai quan hệ thành cha, mẹ của Hạnh, phần còn lại của cây nối qua hai người đó.

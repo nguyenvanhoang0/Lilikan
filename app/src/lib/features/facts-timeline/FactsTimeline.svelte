@@ -1,5 +1,6 @@
-<!-- Tab Wiki × Timeline (phiếu P-E24): khung trang theo A25 mục 4, lưới băng giá trị theo A5 mục 1. Chỉ có trục Được
-     kể, lớp Trạng thái và góc nhìn Sự thật. -->
+<!-- Tab Wiki × Timeline (phiếu P-E24): lưới băng giá trị và khung Tại mốc theo A5 mục 1. Chỉ có trục Được kể, lớp Trạng
+     thái và góc nhìn Sự thật. Tab trong Soạn thảo chỉ giữ dòng phạm vi, không đường dẫn hay tiêu đề lớn (A1.2 #119,
+     phiếu P-F68). -->
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import { t } from "../../i18n/translate";
@@ -8,20 +9,29 @@
   import Button from "../../ui/basic/Button.svelte";
   import EmptyState from "../../ui/basic/EmptyState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import Picker from "../../ui/overlay/Picker.svelte";
   import AtPanel from "./AtPanel.svelte";
+  import ChapterJump from "./ChapterJump.svelte";
   import FactDialog from "./FactDialog.svelte";
   import FactsGrid from "./FactsGrid.svelte";
   import {
     canWrite,
     gridLines,
+    groupScope,
     lineKey,
+    OUTSIDE_VOLUMES,
+    scopeChapters,
+    scopeOf,
+    WHOLE_STORY,
     type EditFields,
     type FactBoard,
     type FactItem,
     type RecordFields,
   } from "./facts";
+  import { findChapter } from "./find-chapter";
   import { chapterName, sentence, typeName } from "./labels";
+  import { lastScope, rememberScope } from "./scope-memory";
 
   interface Props {
     board: FactBoard;
@@ -36,6 +46,8 @@
     onedit: (fact: FactItem, fields: EditFields) => void;
     // Kèm Chương đang xem để báo giá trị còn lại ở đó.
     onremove: (fact: FactItem, chapter: number) => void;
+    // Có thì hiện nút «Công cụ và kiểm tra» khi công cụ tắt; nơi dùng mở đúng dòng của `offCause`.
+    onopentools?: () => void;
   }
 
   let {
@@ -47,14 +59,27 @@
     onrecord,
     onedit,
     onremove,
+    onopentools,
   }: Props = $props();
 
+  // Cột phải của A5 (`.wt-body`). Lưới còn lại hẹp hơn mức này thì khung phủ lên mép phải của lưới.
+  const PANEL = 370;
+  const GAP = 12;
+  const MIN_GRID = 700;
+
   let root = $state<HTMLElement>();
-  let grid = $state<{ focusActive: () => void }>();
+  let regionWidth = $state(0);
+  let grid = $state<{
+    focusActive: () => void;
+    focusCell: () => Promise<void>;
+  }>();
   let panel = $state<{ focusHeading: () => void }>();
   // `null` là mặc định: các hồ sơ có bản ghi.
   let chosen = $state<string[] | null>(untrack(startingFilter));
   let selected = $state(untrack(startingPoint));
+  let chosenScope = $state(untrack(startingScope));
+  // Tên Quyển vừa chuyển sang vì Chương cần tới nằm ngoài phạm vi đang xem.
+  let movedTo = $state<string | null>(null);
   let panelOpen = $state(false);
   // Mỗi lần mở là một hộp mới; hộp nằm lại sau khi đóng vì nó trả focus ở sự kiện `close`.
   let dialogKey = $state(0);
@@ -84,7 +109,37 @@
     ),
   );
   const readRows = $derived(current?.row ? [current.row] : profileRows);
-  const chapter = $derived(selected.chapter);
+  const scopeOptions = $derived.by(() => {
+    // Một phạm vi có thể gồm nhiều nhóm cột, nên chỉ lấy nhóm đầu của mỗi phạm vi.
+    const options = board.groups
+      .map((group) => ({
+        value: groupScope(group),
+        label: group.title ?? t("facts_timeline.grid.outside_volume"),
+      }))
+      .filter(
+        ({ value }, index, all) =>
+          all.findIndex((option) => option.value === value) === index,
+      );
+    return [
+      { value: WHOLE_STORY, label: t("facts_timeline.scope.all") },
+      ...options.filter(({ value }) => value !== OUTSIDE_VOLUMES),
+      ...options.filter(({ value }) => value === OUTSIDE_VOLUMES),
+    ];
+  });
+  // Quyển đang xem không còn Chương nào thì về Cả Truyện.
+  const scope = $derived(
+    scopeOptions.some(({ value }) => value === chosenScope)
+      ? chosenScope
+      : WHOLE_STORY,
+  );
+  const shownChapters = $derived(scopeChapters(board.groups, scope));
+  // Đổi phạm vi bỏ Chương đang xem ra ngoài thì đứng ở Chương đầu của phạm vi.
+  const chapter = $derived(
+    shownChapters.includes(selected.chapter)
+      ? selected.chapter
+      : (shownChapters[0] ?? 0),
+  );
+  const covers = $derived(regionWidth - PANEL - GAP < MIN_GRID);
   // Lối sửa ngay ở dòng đọc cho bản ghi mất Chương làm mốc.
   const lostFact = $derived.by(() => {
     const state = current?.row?.states[chapter];
@@ -128,6 +183,46 @@
       : null;
   }
 
+  function startingScope(): string {
+    const kept = lastScope(board.story_id);
+    // Quyển đã nhớ có thể không còn Chương nào.
+    const last = scopeChapters(board.groups, kept).length ? kept : WHOLE_STORY;
+    const asked = board.chapters.findIndex(
+      ({ chapter_id }) => chapter_id === initialChapterId,
+    );
+    return asked < 0 || scopeChapters(board.groups, last).includes(asked)
+      ? last
+      : scopeOf(board.groups, asked);
+  }
+
+  function setScope(next: string): void {
+    chosenScope = next;
+    rememberScope(board.story_id, next);
+  }
+
+  function chooseScope(next: string): void {
+    movedTo = null;
+    setScope(next);
+  }
+
+  // Chương ở ngoài phạm vi đang xem thì phạm vi đi theo và nói rõ.
+  function goTo(next: number): void {
+    selected = { ...selected, chapter: next };
+    movedTo = null;
+    if (shownChapters.includes(next)) return;
+    setScope(scopeOf(board.groups, next));
+    movedTo =
+      scopeOptions.find(({ value }) => value === chosenScope)?.label ?? null;
+  }
+
+  function jump(query: string): boolean {
+    const found = findChapter(board, query, shownChapters);
+    if (found === null) return false;
+    goTo(found);
+    void tick().then(() => grid?.focusCell());
+    return true;
+  }
+
   function startingPoint(): {
     profileId: string;
     code: string | null;
@@ -154,7 +249,7 @@
         code: item.row?.attribute_code ?? null,
         chapter: nextChapter,
       };
-    else selected = { ...selected, chapter: nextChapter };
+    goTo(nextChapter);
   }
 
   async function openPanel(): Promise<void> {
@@ -175,8 +270,9 @@
     dialogOpen = true;
   }
 
-  // Nút đã mở có thể biến mất cùng bản ghi; khi đó hộp vừa đóng vẫn còn giữ focus.
-  async function keepFocus(): Promise<void> {
+  // Nút đã mở có thể biến mất cùng bản ghi; khi đó hộp vừa đóng vẫn còn giữ focus. Nơi dùng gọi sau khi hoàn tác, vì
+  // nút Hoàn tác nằm ở thông báo ngoài màn này.
+  export async function keepFocus(): Promise<void> {
     await tick();
     const document = root?.ownerDocument;
     document?.defaultView?.requestAnimationFrame(() => {
@@ -201,13 +297,16 @@
       selected = {
         profileId: fields.profile_id,
         code: fields.attribute_code,
-        chapter: Math.max(
+        chapter,
+      };
+      goTo(
+        Math.max(
           0,
           board.chapters.findIndex(
             ({ chapter_id }) => chapter_id === fields.chapter_id,
           ),
         ),
-      };
+      );
     }
     dialogOpen = false;
     void keepFocus();
@@ -222,20 +321,29 @@
 
 <div class="page" data-facts-timeline bind:this={root}>
   {#if situation === "off"}
-    <EmptyState title={t(`facts_timeline.off.${offCause}`)} />
+    <EmptyState
+      title={t("facts_timeline.title")}
+      description={t(`facts_timeline.off.${offCause}`)}
+    >
+      {#snippet actions()}
+        {#if onopentools}
+          <Button label={t("facts_timeline.off.open")} onclick={onopentools} />
+        {/if}
+      {/snippet}
+    </EmptyState>
   {:else}
-    <header>
-      <p class="crumb">{t("facts_timeline.crumb", { story: board.story })}</p>
-      <div class="heading">
-        <h1>{t("facts_timeline.title")}</h1>
-        <span class="layer">{t("facts_timeline.layer")}</span>
-      </div>
-    </header>
+    <h1>{t("facts_timeline.title")}</h1>
     <ViewStateNotice state={situation} />
     {#if situation === "loading"}
       <div aria-busy="true"><LoadingState /></div>
     {:else}
-      <div class="filter">
+      <div class="toolbar">
+        <Dropdown
+          label={t("facts_timeline.scope.label")}
+          options={scopeOptions}
+          value={scope}
+          onchange={chooseScope}
+        />
         <Picker
           label={t("facts_timeline.filter.label")}
           unit={t("facts_timeline.filter.unit")}
@@ -244,6 +352,15 @@
           value={shown.map(({ profile_id }) => profile_id)}
           onchange={(ids: string[]) => (chosen = ids)}
         />
+        <span class="muted">{t("facts_timeline.layer")}</span>
+        {#if current}
+          <ChapterJump onjump={jump} />
+        {/if}
+        <span class="muted" role="status" data-scope-notice>
+          {movedTo === null
+            ? ""
+            : t("facts_timeline.scope.moved", { scope: movedTo })}
+        </span>
       </div>
       {#if board.rows.length === 0}
         <EmptyState title={t("facts_timeline.first.title")}>
@@ -276,15 +393,40 @@
         </EmptyState>
       {/if}
       {#if current}
-        <FactsGrid
-          bind:this={grid}
-          {board}
-          {lines}
-          {line}
-          {chapter}
-          onselect={select}
-          onopen={() => void openPanel()}
-        />
+        <div
+          class="region"
+          bind:clientWidth={regionWidth}
+          style:--panel="{PANEL}px"
+          style:--gap="{GAP}px"
+        >
+          <FactsGrid
+            bind:this={grid}
+            {board}
+            {lines}
+            shown={shownChapters}
+            {line}
+            {chapter}
+            covered={panelOpen && covers ? PANEL : 0}
+            onselect={select}
+            onopen={() => void openPanel()}
+          />
+          {#if panelOpen}
+            <AtPanel
+              bind:this={panel}
+              {board}
+              profile={current.profile}
+              rows={profileRows}
+              code={current.row?.attribute_code ?? null}
+              {chapter}
+              {writable}
+              {covers}
+              onjump={(next: number) => select(line, next)}
+              onedit={openDialog}
+              onremove={remove}
+              onclose={() => void closePanel()}
+            />
+          {/if}
+        </div>
         <div
           class="legend"
           role="note"
@@ -297,6 +439,9 @@
           {/each}
           <span>{t("facts_timeline.legend.empty")}</span>
           <span>{t("facts_timeline.legend.ongoing")}</span>
+          {#if scope !== WHOLE_STORY}
+            <span>{t("facts_timeline.legend.continued")}</span>
+          {/if}
         </div>
         <div class="reading">
           <p role="status" data-reading>
@@ -328,21 +473,6 @@
             onclick={() => openDialog(null)}
           />
         </div>
-        {#if panelOpen}
-          <AtPanel
-            bind:this={panel}
-            {board}
-            profile={current.profile}
-            rows={profileRows}
-            code={current.row?.attribute_code ?? null}
-            {chapter}
-            {writable}
-            onjump={(next: number) => select(line, next)}
-            onedit={openDialog}
-            onremove={remove}
-            onclose={() => void closePanel()}
-          />
-        {/if}
       {/if}
     {/if}
   {/if}
@@ -368,39 +498,48 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+    /* Khung thấp thì vùng lưới co lại để cả tab vừa khung, tới mức này mới để khung cuộn. */
+    block-size: 100%;
+    min-block-size: calc(var(--space-8) * 6);
     min-inline-size: 0;
     padding: var(--space-5);
   }
 
-  .crumb,
-  h1,
   .reading p {
     margin: 0;
   }
 
-  .crumb,
-  .layer {
+  .muted {
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
   }
 
-  .heading {
+  /* Tên màn đã có trên tab; tiêu đề chỉ còn cho trình đọc màn hình. */
+  h1 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .toolbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-3);
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
   }
 
-  h1 {
-    font-family: var(--font-writing);
-    font-size: calc(var(--font-size-body) * 2);
-    font-weight: var(--font-weight-medium);
-    line-height: 1.2;
-  }
-
-  .filter {
+  /* Lưới và khung Tại mốc tự cuộn trong vùng này, nên hàng số Chương không trôi khỏi màn hình. */
+  .region {
+    isolation: isolate;
     display: flex;
+    gap: var(--gap);
+    min-block-size: 0;
+    max-block-size: 60vh;
   }
 
   .legend {

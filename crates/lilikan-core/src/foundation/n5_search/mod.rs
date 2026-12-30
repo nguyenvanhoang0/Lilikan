@@ -5,6 +5,7 @@
 mod analyzer;
 mod doc;
 mod index;
+mod matches;
 mod positions;
 mod projectors;
 mod query;
@@ -19,7 +20,7 @@ pub use projectors::{
 };
 pub use query::{
     SearchCounts, SearchDocKind, SearchHit, SearchQueryReq, SearchQueryRes, SearchScope,
-    SearchStatus, search_query, search_status,
+    SearchSources, SearchStatus, search_query, search_status,
 };
 pub use rebuild::{cancel_search_rebuild, start_search_after_restore, start_search_rebuild};
 pub use runner::run_search_index;

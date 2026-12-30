@@ -5,7 +5,10 @@ use std::cell::Cell;
 use std::collections::{BTreeMap, HashSet};
 use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::{Path, PathBuf, absolute};
-use std::sync::{Arc, Mutex, OnceLock, RwLock, Weak};
+use std::sync::{
+    Arc, Mutex, OnceLock, RwLock, RwLockReadGuard, Weak,
+    atomic::{AtomicBool, Ordering},
+};
 use std::time::Duration;
 use std::{
     fs::{self, File, OpenOptions},
@@ -29,6 +32,8 @@ mod migration;
 mod workspace_marks;
 mod writer;
 
+#[cfg(test)]
+pub(in crate::foundation) use tests::index_check::on_index_check_step;
 use workspace_marks::WorkspaceChanges;
 pub(in crate::foundation) use writer::StagedIndex;
 #[cfg(test)]
@@ -97,7 +102,12 @@ enum SqliteAccess {
 thread_local! {
     // Chỉ dùng khi chuyển lỗi SQLite của thao tác đồng bộ hiện tại sang AppError.
     static SQLITE_ACCESS: Cell<SqliteAccess> = const { Cell::new(SqliteAccess::Other) };
+    // Mã mở rộng của lỗi hỏng tệp gần nhất. `io.unreadable` còn gồm cả lỗi không mở được tệp.
+    static SQLITE_CORRUPTION: Cell<Option<i32>> = const { Cell::new(None) };
 }
+
+/// Số bước máy ảo SQLite giữa hai lần xem cờ hủy của phép kiểm đủ.
+const INDEX_CHECK_STEPS: i32 = 1000;
 
 /// Tệp SQLite được chọn cho một thao tác.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -483,25 +493,106 @@ impl Vault {
         })
     }
 
-    /// Đọc thế hệ đã công bố. Index thiếu hoặc hỏng lúc mở kho trả None.
+    /// Đọc thế hệ đã công bố. Index thiếu, hoặc đã biết là hỏng, trả None.
+    /// Tệp chưa kiểm đủ mà lượt đọc gặp chỗ hỏng thì tính như phép kiểm báo hỏng; riêng kho chỉ
+    /// đọc không dựng lại được nên lượt đó trả `io.unreadable`.
     pub(in crate::foundation) fn read_index<T>(
         &self,
         read: impl FnOnce(&Connection) -> Result<T, AppError>,
     ) -> Result<Option<T>, AppError> {
-        let access = self
-            .storage
+        with_sqlite_access(SqliteAccess::QueryOnly, || {
+            self.read_index_file(&self.index_access(), |conn| {
+                let tx = conn.transaction()?;
+                let result = read(&tx)?;
+                tx.commit()?;
+                Ok(result)
+            })
+        })
+    }
+
+    fn index_access(&self) -> RwLockReadGuard<'_, IndexAccess> {
+        self.storage
             .index
             .read()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if !access.available {
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    fn read_index_file<T>(
+        &self,
+        access: &IndexAccess,
+        read: impl FnOnce(&mut Connection) -> Result<T, AppError>,
+    ) -> Result<Option<T>, AppError> {
+        if !access.is_available() {
             return Ok(None);
         }
+        SQLITE_CORRUPTION.set(None);
+        let error = match self
+            .open_index_reader()
+            .and_then(|mut conn| read(&mut conn))
+        {
+            Ok(result) => return Ok(Some(result)),
+            Err(error) => error,
+        };
+        let Some(code) = SQLITE_CORRUPTION.take().filter(|_| !access.is_checked()) else {
+            return Err(error);
+        };
+        // Lượt đọc có thể xen câu đọc Workspace. Chỉ Index có bảng ảo; còn lại phải hỏi chính tệp Index.
+        let index_is_corrupt = code == ffi::SQLITE_CORRUPT_VTAB
+            || is_corrupt(|| index_structure_is_corrupt(&self.open_index_reader()?))
+                .unwrap_or(false);
+        if !index_is_corrupt {
+            return Err(error);
+        }
+        access.mark_corrupt();
+        if self.is_read_only() {
+            Err(error)
+        } else {
+            Ok(None)
+        }
+    }
+
+    /// Tệp chỉ mục đang dùng nhưng chưa qua phép kiểm đủ của lượt mở này.
+    /// Kho chỉ đọc không có việc nền để kiểm nên luôn trả false.
+    pub(in crate::foundation) fn index_needs_check(&self) -> bool {
+        let access = self.index_access();
+        !self.is_read_only() && access.is_available() && !access.is_checked()
+    }
+
+    /// Kiểm đủ tệp chỉ mục một lần cho mỗi lượt mở, gồm phần FTS5 tự kiểm mà lúc mở kho bỏ qua.
+    /// Hỏng thì chỉ mục thành chưa có, để lượt sau dựng lại. Trả `op.cancelled` khi cờ hủy bật,
+    /// kể cả bật trước khi câu kiểm bắt đầu; lượt mở đó vẫn tính là chưa kiểm.
+    pub(in crate::foundation) fn check_index(
+        &self,
+        cancel: &Arc<AtomicBool>,
+    ) -> Result<(), AppError> {
+        if !self.index_needs_check() {
+            return Ok(());
+        }
         with_sqlite_access(SqliteAccess::QueryOnly, || {
-            let mut conn = self.open_index_reader()?;
-            let tx = conn.transaction()?;
-            let result = read(&tx)?;
-            tx.commit()?;
-            Ok(Some(result))
+            let access = self.index_access();
+            let corrupt = is_corrupt(|| {
+                let conn = self.open_index_reader()?;
+                let stop = Arc::clone(cancel);
+                conn.progress_handler(
+                    INDEX_CHECK_STEPS,
+                    Some(move || {
+                        #[cfg(test)]
+                        tests::index_check::observe_step();
+                        stop.load(Ordering::Relaxed)
+                    }),
+                )?;
+                quick_check(&conn, None)
+            });
+            // Câu kiểm bị cắt ngang trả lỗi hoặc một dòng không phải «ok», đều không nói tệp hỏng.
+            if cancel.load(Ordering::Relaxed) {
+                return Err(AppError::new("op.cancelled"));
+            }
+            if corrupt? {
+                access.mark_corrupt();
+            } else {
+                access.mark_checked();
+            }
+            Ok(())
         })
     }
 
@@ -556,16 +647,15 @@ impl Vault {
         query_only: bool,
         operation: impl FnOnce(&mut Connection) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
-        let access = self
-            .storage
-            .index
-            .read()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
-        if !access.available {
-            return Err(AppError::new("io.unreadable").with_detail("Index not available"));
-        }
+        let access = self.index_access();
+        let unavailable = || AppError::new("io.unreadable").with_detail("Index not available");
         if query_only {
-            return operation(&mut self.open_index_reader()?);
+            return self
+                .read_index_file(&access, operation)?
+                .ok_or_else(unavailable);
+        }
+        if !access.is_available() {
+            return Err(unavailable());
         }
         if self.is_read_only() {
             return Err(AppError::new("vault.read_only"));
@@ -717,14 +807,14 @@ fn open_vault_index(directory: &Path, read_only: bool) -> Result<bool, AppError>
                 open_file(directory, DbFile::Index)
             })?
         };
-        index_is_corrupt(&conn)
+        is_corrupt(|| index_structure_is_corrupt(&conn))
     };
     match open() {
         Ok(corrupt) => Ok(!corrupt),
         Err(error) if error.code == "io.unreadable" && has_managed_index_header(&path)? => {
             // CANTOPEN và lỗi quyền/khóa không chứng minh tệp hỏng.
             let conn = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
-            if index_is_corrupt(&conn)? {
+            if is_corrupt(|| index_structure_is_corrupt(&conn))? {
                 Ok(false)
             } else {
                 Err(error)
@@ -734,19 +824,40 @@ fn open_vault_index(directory: &Path, read_only: bool) -> Result<bool, AppError>
     }
 }
 
-fn index_is_corrupt(conn: &Connection) -> Result<bool, AppError> {
-    let check = conn.pragma_query_value(None, "quick_check", |row| row.get::<_, String>(0));
-    match check {
-        Ok(result) => Ok(result != "ok"),
-        Err(error)
-            if matches!(
-                error.sqlite_error_code(),
-                Some(ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase)
-            ) =>
-        {
-            Ok(true)
+/// Kiểm cấu trúc từng bảng thường, kể cả các bảng phụ của FTS5, rồi trả true khi có bảng hỏng.
+/// Bỏ bảng ảo: gọi tên nó thì FTS5 tự kiểm cả chỉ mục từ, chiếm gần trọn thời gian mở kho lớn.
+fn index_structure_is_corrupt(conn: &Connection) -> Result<bool, AppError> {
+    let tables = conn
+        .prepare("SELECT name FROM sqlite_schema WHERE type = 'table' AND rootpage > 0")?
+        .query_map([], |row| row.get(0))?
+        .collect::<rusqlite::Result<Vec<String>>>()?;
+    for table in &tables {
+        if quick_check(conn, Some(table))? {
+            return Ok(true);
         }
-        Err(error) => Err(error.into()),
+    }
+    Ok(false)
+}
+
+/// Chạy `quick_check` cho một bảng hoặc cả tệp. Trả true khi SQLite báo hỏng.
+fn quick_check(conn: &Connection, table: Option<&str>) -> Result<bool, AppError> {
+    let first: String = match table {
+        Some(table) => conn.query_row(
+            "SELECT quick_check FROM pragma_quick_check(?1)",
+            [table],
+            |row| row.get(0),
+        )?,
+        None => conn.pragma_query_value(None, "quick_check", |row| row.get(0))?,
+    };
+    Ok(first != "ok")
+}
+
+/// Câu kiểm dừng vì chính tệp hỏng cũng là hỏng. Lỗi khác (bận, quyền) không chứng minh điều đó.
+fn is_corrupt(check: impl FnOnce() -> Result<bool, AppError>) -> Result<bool, AppError> {
+    SQLITE_CORRUPTION.set(None);
+    match check() {
+        Err(_) if SQLITE_CORRUPTION.take().is_some() => Ok(true),
+        other => other,
     }
 }
 
@@ -882,6 +993,14 @@ impl From<io::Error> for AppError {
 
 impl From<rusqlite::Error> for AppError {
     fn from(error: rusqlite::Error) -> Self {
+        if let Some(sqlite) = error.sqlite_error()
+            && matches!(
+                sqlite.code,
+                ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase
+            )
+        {
+            SQLITE_CORRUPTION.set(Some(sqlite.extended_code));
+        }
         let code = match error.sqlite_error_code() {
             Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => "db.busy",
             Some(ErrorCode::DiskFull) => "db.disk_full",

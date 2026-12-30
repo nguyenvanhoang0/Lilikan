@@ -297,8 +297,8 @@ test("a slow read for the old chapter never covers the new one", async ({
   await expect(cards(page)).toHaveCount(1);
   const chapterOne = await page.evaluate(() => location.hash);
   await page.locator("a.back").click();
+  // Cột nhớ theo tab nên vẫn mở ở Chương hai (P-F14).
   await addChapter(page, "Chương hai.");
-  await openPanel(page);
   await field(panel(page)).fill("Ý của Chương hai");
   await page.keyboard.press("Enter");
   await expect(cards(page)).toContainText("Ý của Chương hai");
@@ -343,7 +343,6 @@ test("the column follows the read-only frame in focus, the box the edited one", 
     .click();
   const side = page.locator('.ProseMirror[contenteditable="false"]');
   await expect(side).toHaveText("Chữ đầu.");
-  await openPanel(page);
   await side.click();
   await expect(cards(page)).toContainText("Ý của Chương một");
   await openBox(page);

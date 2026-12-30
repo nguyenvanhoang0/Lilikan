@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 17:00 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng lệnh, Trợ giúp, câu ở màn trống.
-- **Bản sửa của** Không có. Gộp P-E67, P-C41 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md), MD-174, MD-176, MD-177, MD-178. TL sửa 30/12 theo mô phỏng [#1463](https://github.com/nguyenvanhoang0/Lilikan/pull/1463). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1472](https://github.com/nguyenvanhoang0/Lilikan/pull/1472). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). Chủ dự án chốt 30/12 21:05.
+- **Bản sửa của** Không có. Gộp P-E67, P-C41 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md), MD-174, MD-176, MD-177, MD-178. TL sửa 30/12 theo mô phỏng [#1463](https://github.com/nguyenvanhoang0/Lilikan/pull/1463). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1472](https://github.com/nguyenvanhoang0/Lilikan/pull/1472). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). Chủ dự án chốt 30/12 21:05. TL sửa 31/12 theo [đối chiếu giao diện 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2312-bang-lenh.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1472 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-C39](P-C39-danh-sach-giay-phep-phan-mem.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F70`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F70`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@
 | 5 | `app/src/lib/features/settings-general/vi.json` | dòng 48–75 | 48–75 | 232 |
 | 6 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 160–170 | 160–170 | 60 |
 | 7 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 1–182 | 1–182 | 572 |
-| 8 | `src-tauri/src/main.rs` | dòng 332–377 | 332–377 | 139 |
+| 8 | `src-tauri/src/main.rs` | dòng 332–377 | 332–377 | 162 |
 | 9 | `docs/phieu/P-C39-danh-sach-giay-phep-phan-mem.md` | dòng 25–68 | 25–68 | 605 |
 | 10 | `app/src/app/Navbar.svelte` | dòng 137–158 | 137–158 | 89 |
 | 11 | `app/src/lib/features/library/DraftList.svelte` | dòng 60–95 | 60–95 | 114 |
@@ -34,6 +34,10 @@ Trước khi tắt máy muốn sao lưu, gõ Ctrl+Shift+P, «sao lưu», Enter: 
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Bảng lệnh, gõ «thư viện», «tìm kiếm», «cài đặt», «phím tắt», «sao lưu», «trợ giúp», «lưu trữ»; có dấu và không dấu | mỗi từ ra một lệnh, Enter tới đúng trang, đúng nhóm |
+| 1b | Bảng lệnh: gõ «ghi», «tên», «>mở» rồi Enter | dòng chọn sẵn là «Ghi ý nhanh», «Đổi tên», «Mở nhanh», không phải «Nghiêng», «Mũi tên →», «Một khung» (HD-273) |
+| 1c | Gõ «phiên bản», «so sánh», «cảnh dự kiến», «gắn cảnh» trong Soạn thảo | mở cột Phiên bản, mở form ở cột Timeline; công cụ tắt thì ẩn (HD-274) |
+| 1d | Gõ «tạo hồ sơ», «wiki mới», «xuất» | «Tạo hồ sơ Wiki» và «Xuất cả Truyện ra Markdown…», thay cho «Mở Hồ sơ mới», «Mở Xuất Markdown» (HD-278) |
+| 1e | Con chuột đứng yên dưới khung, bấm ↓ | chỉ **một** dòng sáng; chuột **di chuyển** mới dời dòng đang chọn, như `Dropdown` (HD-277) |
 | 2 | Gõ «>» chưa có chữ | hiện **hết** lệnh, cuộn được; gõ vào thì lọc như nay |
 | 3 | Rời Soạn thảo bằng các lệnh ở ca 1 khi còn chữ chưa lưu | qua cổng rời màn sẵn có |
 | 4 | Lệnh của việc chưa mở được (kho chỉ đọc, công cụ tắt) | theo luật sẵn có của Bảng lệnh |
@@ -58,6 +62,7 @@ Trước khi tắt máy muốn sao lưu, gõ Ctrl+Shift+P, «sao lưu», Enter: 
 - **Trang «Thư viện chức năng»** (ca 11; câu 19, [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)): chủ dự án chốt 30/12 21:05, bản đầu có, **chỉ là danh mục**; đếm số lần dùng để đợt 6. Lấy tên và công tắc từ danh mục tính năng sẵn có, không chép tay một danh sách thứ hai.
 - Lối mở Bảng lệnh bằng chuột: [P-F05](P-F05-menu-tai-lieu-du-lenh.md). Tìm trong Cài đặt: [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md).
 - #1397, #1410 sửa `Navbar.svelte`; #1387, #1412, #1435 sửa `App.svelte`: bên gộp sau lấy `main`.
+- **Thứ tự kết quả:** khớp từ đầu tên, rồi khớp đầu một từ, rồi khớp giữa từ; trong mỗi bậc khớp đúng dấu đứng trước, còn lại giữ thứ tự danh mục. Bản thử A24 so chuỗi con nên cũng chạy nhầm: ghi Chỗ lệch, cả nền dòng rê chuột.
 
 ## Miền hỗ trợ
 

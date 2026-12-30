@@ -224,7 +224,7 @@ test("E18-4 sticky bars sit right below the frame", async ({ page }) => {
       heading(page).locator("xpath=.."),
       0,
     ],
-    ["#/p/wiki-edit", page.getByRole("toolbar"), 0],
+    ["#/p/wiki-edit-sample", page.getByRole("toolbar"), 0],
     ["#/p/ideas-sample", page.locator("[data-idea-detail]"), 8],
   ]) {
     await page.goto(`/${hash}`);

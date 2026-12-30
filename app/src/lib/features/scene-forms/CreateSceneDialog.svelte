@@ -1,9 +1,12 @@
-<!-- Hộp «Cảnh mới từ vùng chọn» (phiếu P-B71; A25 mục 2). Loại cảnh lấy theo cảnh trước nên không có ô. -->
+<!-- Hộp «Cảnh mới từ vùng chọn» (phiếu P-B71; A25 mục 2). Loại lấy sẵn theo cảnh trước, đổi được (phiếu
+     P-F14). -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
+  import type { TlSceneType } from "../../types/gen/TlSceneType";
   import Dialog from "../../ui/overlay/Dialog.svelte";
+  import Dropdown from "../../ui/overlay/Dropdown.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import { anchorLabel, chapterLabel } from "./labels";
@@ -16,6 +19,9 @@
     timeline: string;
     // Tên lấy sẵn từ vùng chọn.
     name: string;
+    // Loại lấy sẵn; `types` rỗng thì hộp không có ô loại.
+    typeCode?: string | null;
+    types?: readonly Pick<TlSceneType, "type_code" | "name">[];
     // Đang lưu và tạo: hộp giữ nguyên tới khi có kết quả.
     busy?: boolean;
     // Lỗi của lượt vừa gửi; hộp ở lại để tác giả thử lại.
@@ -30,6 +36,8 @@
     passage,
     timeline,
     name = $bindable(),
+    typeCode = $bindable(null),
+    types = [],
     busy = false,
     error = null,
     oncancel,
@@ -71,6 +79,22 @@
       bind:value={name}
       required
     />
+    {#if types.length > 0}
+      <div class="type">
+        <span>{t("scene_forms.create.type")}</span>
+        <Dropdown
+          label={t("scene_forms.create.type")}
+          variant="field"
+          options={types.map(({ type_code, name: label }) => ({
+            value: type_code,
+            label,
+          }))}
+          value={typeCode ?? ""}
+          onchange={(value: string) => (typeCode = value)}
+          disabled={busy}
+        />
+      </div>
+    {/if}
     <dl>
       <dt>{t("scene_forms.create.anchor")}</dt>
       <dd data-scene-anchor>
@@ -105,6 +129,18 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+  }
+
+  .type {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .type span {
+    font-size: var(--font-size-secondary);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-secondary);
   }
 
   .crumb {

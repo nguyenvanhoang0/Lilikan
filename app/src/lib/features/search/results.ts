@@ -18,6 +18,9 @@ export const CONDITIONS = ["source", "doc_kind", "wiki_type"] as const;
 export const SOURCES = ["drafts", "wiki"] as const;
 export const DOC_KINDS = ["chapter", "draft"] as const;
 
+/** Số lớn có dấu ngăn hàng nghìn, ví dụ «1.000». */
+export const formatCount = (value: number) => value.toLocaleString("vi-VN");
+
 export type Unit = (typeof UNITS)[number];
 export type Sort = (typeof SORTS)[number];
 export type Condition = (typeof CONDITIONS)[number];
