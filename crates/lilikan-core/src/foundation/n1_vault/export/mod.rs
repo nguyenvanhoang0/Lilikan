@@ -1,7 +1,7 @@
 //! N1 chụp một mốc Chương và xuất Markdown theo lô một tệp (P-A19).
 
 mod files;
-mod markdown;
+pub(super) mod markdown;
 mod snapshot;
 
 use std::{num::NonZeroU32, path::PathBuf, sync::atomic::AtomicBool};

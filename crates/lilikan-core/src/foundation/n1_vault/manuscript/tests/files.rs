@@ -1,0 +1,167 @@
+//! Nhiều tệp một lượt (ca 9) và ba tệp Word do LibreOffice xuất.
+
+use super::*;
+
+fn named(name: &str, text: &str) -> Manuscript {
+    read_bytes(text, &format!("{name}.md")).unwrap()
+}
+
+// Nghiệm thu P-G34, ca 9: mỗi tệp một Chương, xếp theo số ở tên tệp; `NT-`, `KS-`, `LT-` của P-G29.
+#[test]
+fn orders_files_by_number() {
+    let files = [
+        named("LT-Bỏ rồi", "# Bỏ rồi\n\nCũ."),
+        named("NT-001-Đêm hội đèn", "# Đêm hội đèn\n\nHội."),
+        named("KS-Lời tựa", "# Lời tựa\n\nTựa."),
+        named("10-Chợ", "# Chợ\n\nChợ."),
+        named("2-Bến", "# Bến\n\nBến."),
+        named("NT-002-Ngoại truyện 2", "# Ngoại truyện 2\n\nHai."),
+        named("Ghi chú", "Không có tên."),
+        named("026-Chương 26", "# Chương 26\n\nChưa tên."),
+        named("001-Trống", "# \n\nTrống."),
+    ];
+    let split = split_files(&files).unwrap();
+    let order: Vec<_> = split
+        .chapters
+        .iter()
+        .map(|chapter| {
+            (
+                files[chapter.file].stem.as_str(),
+                chapter.title.as_deref(),
+                chapter.kind,
+                chapter.unselected,
+            )
+        })
+        .collect();
+    use ChapterKind::{Main, Side};
+    assert_eq!(
+        order,
+        [
+            ("001-Trống", None, Main, false),
+            ("2-Bến", Some("Bến"), Main, false),
+            ("10-Chợ", Some("Chợ"), Main, false),
+            ("026-Chương 26", None, Main, false),
+            ("Ghi chú", None, Main, false),
+            ("NT-001-Đêm hội đèn", Some("Đêm hội đèn"), Side, false),
+            ("NT-002-Ngoại truyện 2", None, Side, false),
+            ("KS-Lời tựa", Some("Lời tựa"), Main, true),
+            ("LT-Bỏ rồi", Some("Bỏ rồi"), Main, true),
+        ]
+    );
+    assert_eq!(split.report.count(Loss::Unselected), 2);
+    assert_eq!(
+        all_text(&files, &split),
+        squeezed(
+            "Trống. Bến Bến. Chợ Chợ. Chưa tên. Không có tên. Đêm hội đèn Hội. Hai. Lời tựa Tựa. Bỏ rồi Cũ."
+        )
+    );
+}
+
+// Chữ trần của `w:t` trong thân tệp, lấy thẳng từ XML mà không qua bộ đọc.
+fn raw_text(docx: &[u8]) -> String {
+    let mut archive = zip::ZipArchive::new(Cursor::new(docx)).unwrap();
+    let mut xml = String::new();
+    archive
+        .by_name("word/document.xml")
+        .unwrap()
+        .read_to_string(&mut xml)
+        .unwrap();
+    let parts = xml.split("<w:t").skip(1).filter_map(|part| {
+        let (tag, rest) = part.split_once('>')?;
+        (tag.is_empty() || tag.starts_with(' ')).then(|| rest.split("</w:t>").next())?
+    });
+    squeezed(&parts.collect::<String>())
+}
+
+fn read_text_only(manuscript: &Manuscript) -> String {
+    let text: String = manuscript
+        .blocks
+        .iter()
+        .map(|block| {
+            let label = block.label.as_deref().map_or(0, str::len);
+            block.text()[label..].replace('|', "")
+        })
+        .collect();
+    squeezed(&text)
+}
+
+// Tệp thật do LibreOffice xuất: đường dẫn, kiểu và số danh sách khác mẫu dựng tay.
+#[test]
+fn reads_libreoffice_files() {
+    let manuscript = read_bytes(include_bytes!("samples/headings.docx"), "headings.docx").unwrap();
+    // Dòng «* * *» thành dấu ngăn cảnh, không còn là chữ.
+    let raw = raw_text(include_bytes!("samples/headings.docx"));
+    assert_eq!(read_text_only(&manuscript), raw.replace("***", ""));
+    let split = suggested(&manuscript);
+    assert_eq!((split.volumes.len(), split.chapters.len()), (2, 6));
+    assert_eq!(split.chapters[5].title.as_deref(), Some("Bến đò 6"));
+    let second = lines(&manuscript, &split.chapters[1]);
+    assert!(second[0].contains("**Má gọi**") && second[0].contains("*khẽ*"));
+    assert_eq!(
+        second[4..],
+        [
+            "- gạo nếp",
+            "- muối hột",
+            "1. đi chợ",
+            "2. về nhà",
+            "Lan | mười tám",
+            "Tư | hai mươi",
+            "***",
+            "Sáng ra/nước lớn.",
+        ]
+    );
+
+    let manuscript = read_bytes(include_bytes!("samples/typed.docx"), "typed.docx").unwrap();
+    let raw = raw_text(include_bytes!("samples/typed.docx"));
+    assert_eq!(read_text_only(&manuscript), raw);
+    let split = suggested(&manuscript);
+    assert_eq!(split.chapters.len(), 8);
+    assert_eq!(split.chapters[0].title.as_deref(), Some("CẦU BẾN GIÓ"));
+    assert_eq!(split.chapters[1].title, None);
+    assert!(
+        split
+            .chapters
+            .iter()
+            .all(|chapter| lines(&manuscript, chapter).len() == 5)
+    );
+
+    let manuscript = read_bytes(include_bytes!("samples/notes.docx"), "notes.docx").unwrap();
+    let split = suggested(&manuscript);
+    assert_eq!(titles(&split), [None, Some("Lũ"), Some("Hạn")]);
+    let flood = lines(&manuscript, &split.chapters[1]);
+    assert_eq!(flood[0], "Nước lên[1] tới hiên, ba kê thêm ván.");
+    assert_eq!(flood[2], "[1] Mùa nước nổi.");
+    let drought = lines(&manuscript, &split.chapters[2]);
+    assert_eq!(drought[0], "Đất **nứt** như mai rùa[1].");
+    for (loss, count) in [
+        (Loss::TableOfContents, 1),
+        (Loss::HeaderFooter, 1),
+        (Loss::TrackedChange, 2),
+        (Loss::Footnote, 2),
+    ] {
+        assert_eq!(manuscript.report.count(loss), count, "{loss:?}");
+    }
+}
+
+// Bất biến 2: đọc từ đường dẫn không đổi tệp nguồn; tệp không có thì báo lỗi, không tạo gì.
+#[test]
+fn leaves_the_source_file_alone() {
+    let folder = std::env::temp_dir().join(format!("lilikan-manuscript-{}", uuid::Uuid::new_v4()));
+    std::fs::create_dir(&folder).unwrap();
+    let path = folder.join("Mùa gió.docx");
+    let bytes = Docx::new(p("Mưa.")).bytes();
+    std::fs::write(&path, &bytes).unwrap();
+    let modified = std::fs::metadata(&path).unwrap().modified().unwrap();
+    let manuscript = read_manuscript_file(&path).unwrap();
+    assert_eq!(manuscript.stem, "Mùa gió");
+    assert_eq!(whole(&manuscript), ["Mưa."]);
+    assert_eq!(std::fs::read(&path).unwrap(), bytes);
+    assert_eq!(
+        std::fs::metadata(&path).unwrap().modified().unwrap(),
+        modified
+    );
+    let missing = read_manuscript_file(&folder.join("không có.docx")).unwrap_err();
+    assert_eq!(missing.code, "io.unreadable");
+    assert_eq!(std::fs::read_dir(&folder).unwrap().count(), 1);
+    std::fs::remove_dir_all(&folder).unwrap();
+}
