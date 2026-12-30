@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bản thảo ở Thư viện, Truyện, Quyển.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19. Lõi chỉ dời được bản thảo đang ở Thư viện. TL sửa 30/12 theo mô phỏng [#1330](https://github.com/nguyenvanhoang0/Lilikan/pull/1330). Nên nhận sau khi #1296 (P-A96) gộp. TL chốt 30/12 theo mô phỏng vòng 2 [#1342](https://github.com/nguyenvanhoang0/Lilikan/pull/1342).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1342 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1342 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md), [P-A66](P-A66-xoa-quyen-con-ban-thao.md) đã gộp); **Mở khóa** [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)
 
 ## Mục lục đọc
