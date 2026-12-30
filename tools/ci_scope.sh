@@ -4,6 +4,11 @@
 #   rust       chạy job Lõi Rust
 #   giao_dien  chạy job Giao diện
 #   ma         có ít nhất một trong hai
+#   giao_dien_windows, rust_windows   job đó có chạy thêm trên Windows không (30/12, chủ dự án đồng ý 22:28)
+#
+# Windows: PR nộp duyệt chỉ chạy Giao diện trên Linux; Lõi Rust thêm Windows khi chạm phần kho, tệp. Lượt đủ
+# hai hệ điều hành chạy một lần ở đợt gộp (nhánh lam/TL-ghep-dot-*), ở main, khi chạy tay, ở PR gắn nhãn `chạy-đủ`, và ở PR đổi
+# cách dựng hay cách chạy bộ thử. Job Tauri (windows-latest) luôn chạy cùng Lõi Rust.
 #
 # Loại thay đổi:
 #   tài liệu, phiếu, báo cáo định kì       không job nặng nào
@@ -25,13 +30,15 @@ report() {
   {
     echo "rust=$1"
     echo "giao_dien=$2"
+    echo "rust_windows=$3"
+    echo "giao_dien_windows=$4"
     if [ "$1" = true ] || [ "$2" = true ]; then echo "ma=true"; else echo "ma=false"; fi
   } >> "$out"
 }
 
 full() {
   echo "Chạy đủ: $1" >&2
-  report true true
+  report true true true true
   exit 0
 }
 
@@ -60,10 +67,26 @@ case "$event" in
     ;;
 esac
 
+# Đợt gộp và PR gắn nhãn chạy đủ cả Windows. Nhãn đọc từ GitHub lúc chạy: gắn nhãn rồi bấm «Re-run all jobs» là đủ,
+# không cần commit mới. Không đọc được nhãn thì chạy cả Windows.
+every_os=true
+if [ "$event" = pull_request ]; then
+  case "${GITHUB_HEAD_REF:-}" in
+    lam/TL-ghep-dot-*) ;;
+    *)
+      if labels=$(gh api "repos/$GITHUB_REPOSITORY/issues/${PR_NUMBER:-}/labels" --jq '.[].name'); then
+        grep -qxF 'chạy-đủ' <<< "$labels" || every_os=false
+      fi
+      ;;
+  esac
+fi
+
 [ -n "$changed" ] || [ "$event" = push ] || full "PR không có tệp nào đổi"
 
 rust=false
 giao_dien=false
+rust_windows=$every_os
+giao_dien_windows=$every_os
 while IFS= read -r path; do
   case "$path" in
     "") ;;
@@ -80,8 +103,19 @@ while IFS= read -r path; do
     *.md) ;;
     *) rust=true; giao_dien=true ;;
   esac
+  case "$path" in
+    # Cách dựng, cách chạy bộ thử.
+    .github/pull_request_template.md) ;;
+    .github/*|tools/ci_scope.sh) rust_windows=true; giao_dien_windows=true ;;
+    app/package.json|app/pnpm-lock.yaml|app/playwright.config.*|app/vite.config.*) giao_dien_windows=true ;;
+    Cargo.toml|Cargo.lock|*/Cargo.toml|rust-toolchain*|.cargo/*) rust_windows=true ;;
+    # Hệ tệp, đường dẫn, khóa tệp: chỗ Windows khác Linux.
+    crates/lilikan-core/src/common/*|crates/lilikan-core/src/foundation/n1_vault/*) rust_windows=true ;;
+    crates/lilikan-core/src/foundation/n2_library/images*|crates/lilikan-core/src/foundation/n5_search/*) rust_windows=true ;;
+    crates/lilikan-core/src/foundation/n6_framework/diagnostics/*|crates/lilikan-core/src/foundation/n6_framework/session_recorder*) rust_windows=true ;;
+  esac
 done <<< "$changed"
 
-echo "Lõi Rust: $rust · Giao diện: $giao_dien · theo các tệp:" >&2
+echo "Lõi Rust: $rust (Windows: $rust_windows) · Giao diện: $giao_dien (Windows: $giao_dien_windows) · theo các tệp:" >&2
 echo "$changed" >&2
-report "$rust" "$giao_dien"
+report "$rust" "$giao_dien" "$rust_windows" "$giao_dien_windows"

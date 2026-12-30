@@ -50,7 +50,7 @@ python3 tools/quick_check.py                      # kiểm nhanh vùng đã đ�
 python3 tools/check_phieu_doc.py --status         # trạng thái phiếu; --gate, --print: xem docs/quy-trinh/muc-luc-doc-theo-buoc.md
 ```
 
-CI (`.github/workflows/kiem.yml`) chạy các lệnh trên ở Linux và Windows, chỉ phần liên quan tới tệp đã đổi (`tools/ci_scope.sh`), và báo lỗi nếu kiểu TS sinh ra chưa được commit.
+CI (`.github/workflows/kiem.yml`) chạy các lệnh trên, chỉ phần liên quan tới tệp đã đổi (`tools/ci_scope.sh`); PR nộp duyệt chạy Linux và Tauri Windows, đợt gộp và `main` chạy đủ hai hệ điều hành, và báo lỗi nếu kiểu TS sinh ra chưa được commit.
 
 ## Nhánh, commit, PR
 

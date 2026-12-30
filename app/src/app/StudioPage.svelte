@@ -32,7 +32,7 @@
     SceneBook,
   } from "../lib/features/scene-forms/scene-book.svelte";
   import type { FocusRegion } from "../lib/features/studio-tabs/focus-region";
-  import type { FrameGap } from "../lib/features/studio-tabs/layout";
+  import { LARGE_MIN, type FrameGap } from "../lib/features/studio-tabs/layout";
   import type {
     DocPicker,
     MainReopener,
@@ -62,6 +62,7 @@
     type Workspace,
   } from "../lib/features/studio-tabs/tabs";
   import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
+  import { railMemory } from "../lib/features/tool-rail/rail-memory.svelte";
   import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
   import { resumeNotice } from "../lib/features/resume/resume";
   import ResumeNotice from "../lib/features/resume/ResumeNotice.svelte";
@@ -831,7 +832,7 @@
 
   // ---------- nơi đang viết, cho ray công cụ và thanh nổi (phiếu P-B48) ----------
 
-  const tools = realFeatureViews("tool");
+  const allTools = realFeatureViews("tool");
   const NO_PARAMS = new URLSearchParams();
   // Khung nhận focus sau cùng.
   let focusedId = $state<string | null>(null);
@@ -845,6 +846,35 @@
     const frame = frames.find(({ id }) => id === nearId);
     return frame ? targetOf(frame) : target;
   });
+
+  // Ray chỉ hiện công cụ đang bật ở Truyện đang viết (phiếu P-F14). Chưa đọc được thì giữ nút: bảng tự nói tính năng
+  // đang tắt.
+  const nearStory = $derived(places.get(docKey(near))?.story_id ?? null);
+  let toolsOff = $state.raw<ReadonlySet<string>>(new Set());
+  $effect(() => {
+    const id = nearStory;
+    const keys = allTools.flatMap(({ feature }) => (feature ? [feature] : []));
+    if (id === null || keys.length === 0) {
+      toolsOff = new Set();
+      return;
+    }
+    let active = true;
+    void features.read({ kind: "story", id }, keys).then(
+      (enabled) => {
+        if (active) toolsOff = new Set(keys.filter((key) => !enabled[key]));
+      },
+      () => {
+        if (active) toolsOff = new Set();
+      },
+    );
+    return () => {
+      active = false;
+    };
+  });
+  const tools = $derived(
+    allTools.filter(({ feature }) => !feature || !toolsOff.has(feature)),
+  );
+  const toolMemory = railMemory(appCommands());
 
   // Bấm vào bài chỉ đọc không đưa focus vào khung đó, nên cú bấm cũng tính.
   function noteFocus(event: Event) {
@@ -1981,10 +2011,13 @@
         {/snippet}
       </StudioTabs>
     </div>
-    {#if tools.length > 0}<ToolRail
+    {#if allTools.length > 0}<ToolRail
         bind:this={toolRail}
         {tools}
         params={NO_PARAMS}
+        memory={toolMemory}
+        tabId={current.activeId}
+        leastRoom={LARGE_MIN}
         onleave={() => studioTabs?.focusWriting(focusedId)}
       />{/if}
   </div>
@@ -2198,7 +2231,9 @@
     min-block-size: 0;
   }
 
+  /* Lớp riêng: thanh dính trong khung không nổi lên trên cột công cụ đang nằm đè. */
   .frames {
+    isolation: isolate;
     flex: 1;
     min-inline-size: 0;
     min-block-size: 0;
