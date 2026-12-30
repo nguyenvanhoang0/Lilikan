@@ -588,7 +588,6 @@ test("untitled_numbers_take_the_smallest_free_one_and_stay", () => {
 // Khung mốc (phiếu P-E25, Bảng ca 10).
 const mark = (docId, revisionId, compareWith = null) => ({
   ...draft(docId),
-  role: "doc",
   contextId: "c1",
   snapshot: { revisionId, compareWith, name: "v1" },
 });
@@ -680,4 +679,61 @@ test("a screen frame moves on in place and never takes the edit right", () => {
   });
   assert.equal(m.findMain(space).frame.docId, "d2");
   assert.equal(m.findFrame(space, id).frame.title, "Hạnh");
+});
+
+// ---------- bản cũ và So sánh (phiếu P-F69) ----------
+
+const markFrame = (compareWith = null) => ({
+  ...draft("a"),
+  snapshot: { revisionId: "r1", compareWith, name: "v1" },
+});
+const wide = (width) => ({ width, height: 900 });
+
+test("an old version never takes the edit right or the main role", () => {
+  const start = m.createDocWorkspace(draft("a"));
+  const space = m.openFrame(
+    m.setLayout(start, start.activeId, "col2"),
+    start.activeId,
+    markFrame(),
+  );
+  const { id, role } = space.tabs[0].frames[1];
+  assert.equal(role, "side");
+  assert.equal(m.setMain(space, id), space);
+  assert.equal(m.takeEdit(space, id), space);
+});
+
+test("a comparison goes beside only when both versions stay readable", () => {
+  const space = m.createDocWorkspace(draft("a"));
+  const { snapshot } = markFrame("r2");
+  const plan = (width) => m.planComparison(space, "a", wide(width), snapshot);
+  // Không đủ cả cho Hai cột thì cũng sang tab mới, không hỏi.
+  assert.deepEqual(plan(800), { kind: "new_tab" });
+  // Hai cột mở được, nhưng mỗi bản chỉ còn dưới 320 px chữ.
+  assert.equal(m.planFrame(space, "a", wide(1500), snapshot).kind, "open");
+  assert.deepEqual(plan(1500), { kind: "new_tab" });
+  assert.equal(plan(2300).kind, "open");
+  const opened = m.openFrameInNewTab(space, markFrame("r2"));
+  assert.equal(m.comparisonIsTight(opened, wide(850)), true);
+  assert.equal(m.comparisonIsTight(opened, wide(950)), false);
+  assert.equal(m.comparisonIsTight(space, wide(850)), false);
+  // Đang mở sẵn thì tới đúng khung đó.
+  assert.equal(
+    m.planComparison(opened, "a", wide(800), snapshot).kind,
+    "reveal",
+  );
+});
+
+test("closing a mark that has its own tab goes back to the tab of its document", () => {
+  const start = m.openTab(m.createDocWorkspace(draft("a")));
+  const home = start.tabs[0].id;
+  const opened = m.openFrameInNewTab(start, markFrame());
+  const [tab] = opened.tabs.slice(-1);
+  const { id } = tab.frames[0];
+  const closed = m.closeMark(opened, id);
+  assert.equal(closed.tabs.length, 2);
+  assert.equal(closed.activeId, home);
+  // Tab đã đặt tên thì giữ, chỉ đóng khung.
+  const named = m.closeMark(m.renameTab(opened, tab.id, "Đọc lại"), id);
+  assert.equal(named.tabs.length, 3);
+  assert.equal(named.activeId, tab.id);
 });

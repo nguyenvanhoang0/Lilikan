@@ -7,7 +7,7 @@
   import { t } from "../../i18n/translate";
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
-  import type { Frame } from "./tabs";
+  import { isWritable, type Frame } from "./tabs";
   import LineGlyph from "../../ui/basic/LineGlyph.svelte";
 
   interface Props {
@@ -16,6 +16,9 @@
     shown: boolean;
     body: Snippet<[Frame, boolean, boolean]>;
     foot?: Snippet<[Frame]>;
+    commands?: Snippet<[Frame]>;
+    // Khung duy nhất của tab: bản cũ đứng một mình thì không phải khung Phụ của bài nào (P-F69).
+    alone: boolean;
     // Ẩn đầu khung: chỉ có một khung thì đầu trang đã nói đủ (P-B95).
     bare: boolean;
     // Kho chỉ đọc: không khung nào nhận được quyền sửa.
@@ -35,6 +38,8 @@
     shown,
     body,
     foot,
+    commands,
+    alone,
     bare,
     readOnly,
     canSwap,
@@ -50,6 +55,8 @@
     t(readOnly ? "studio_tabs.frame.vault_read_only" : hint);
 
   const role = $derived(t(`studio_tabs.frame.role_${frame.role}`));
+  const writable = $derived(isWritable(frame));
+  const unnamedRole = $derived(alone && frame.snapshot !== undefined);
 
   const menu = $derived<readonly MenuItem[]>([
     {
@@ -80,19 +87,22 @@
   aria-label={t(
     editing
       ? "studio_tabs.frame.editing_name"
-      : "studio_tabs.frame.read_only_name",
+      : unnamedRole
+        ? "studio_tabs.frame.read_only_alone"
+        : "studio_tabs.frame.read_only_name",
     { role, doc: frame.label },
   )}
 >
   <header hidden={bare}>
     {#if editing && flat}<span class="dot" aria-hidden="true"></span>{/if}
-    <span class="role">{role}</span>
+    {#if !unnamedRole}<span class="role">{role}</span>{/if}
     <span class="name" title={frame.label}>{frame.label}</span>
     <span class="state" class:on={editing}>
       {t(editing ? "studio_tabs.frame.editing" : "studio_tabs.frame.read_only")}
     </span>
     <span class="actions">
-      {#if frame.role === "side"}
+      {@render commands?.(frame)}
+      {#if frame.role === "side" && writable}
         <button
           type="button"
           class="link"
@@ -103,7 +113,7 @@
           {t("studio_tabs.frame.make_main")}
         </button>
       {/if}
-      {#if frame.role !== "doc" && !editing}
+      {#if writable && !editing}
         <button
           type="button"
           class="link"
@@ -116,7 +126,7 @@
       {/if}
       <!--
         Còn lại: ⇥ «Đặt làm khung nhận mở nhanh» của A0 chưa có phiếu làm, nên chưa hiện (phiếu P-F10).
-        Chỗ của nó là trước ⇆, ở khung không phải bản chính và không đang sửa.
+        Chỗ của nó là trước ⇆, ở khung không phải khung Chính và không đang sửa.
       -->
       {#if canSwap}
         {@const label = t("studio_tabs.frame.swap_hint", { doc: frame.label })}
@@ -124,7 +134,7 @@
           ⇆
         </button>
       {/if}
-      {#if frame.role === "side"}
+      {#if frame.role === "side" && writable}
         <MenuButton
           items={menu}
           label={t("studio_tabs.frame.menu", { doc: frame.label })}
@@ -257,7 +267,7 @@
     margin-left: auto;
   }
 
-  .actions > button,
+  .actions > :global(button),
   .actions :global(.trigger) {
     min-width: var(--compact-control);
     height: var(--compact-control);
@@ -272,18 +282,18 @@
     cursor: pointer;
   }
 
-  .actions > button:hover:not(:disabled),
+  .actions > :global(button:hover:not(:disabled)),
   .actions :global(.trigger:hover) {
     background: var(--color-selected);
     color: var(--color-text);
   }
 
-  .actions > button:focus-visible {
+  .actions > :global(button:focus-visible) {
     outline: var(--focus-ring-width) solid var(--color-focus);
     outline-offset: calc(-1 * var(--focus-ring-width));
   }
 
-  .actions > button:disabled {
+  .actions > :global(button:disabled) {
     opacity: 0.5;
     cursor: default;
   }

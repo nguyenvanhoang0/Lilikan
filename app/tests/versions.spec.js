@@ -504,7 +504,8 @@ test("the column fits at 240px without cutting a button", async ({ page }) => {
       .filter((item) => item.getClientRects().length > 0)
       .flatMap((item) => {
         const { left, right, width, height } = item.getBoundingClientRect();
-        const label = item.querySelector(".label");
+        // Nút ⋯ không có nhãn riêng.
+        const label = item.querySelector(".label") ?? item;
         const bad =
           left < edge.left ||
           right > edge.right ||

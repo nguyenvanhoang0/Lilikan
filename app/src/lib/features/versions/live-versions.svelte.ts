@@ -11,8 +11,9 @@ import type { DocTarget } from "../../types/gen/DocTarget";
 import type { DocVersionInfo } from "../../types/gen/DocVersionInfo";
 import type { VerListRes } from "../../types/gen/VerListRes";
 import { TIMED_OUT, toAppError, withDeadline } from "../../workspace/autosave";
-import { momentText, versionName, versionNumber } from "./labels";
-import { versionOf, workingVersionId } from "./version-book";
+import { markNames, versionName, versionNumber } from "./labels";
+import type { OpenedRow } from "./return-focus";
+import { sessionMarks, versionOf, workingVersionId } from "./version-book";
 import {
   VersionWriter,
   type VersionAction,
@@ -25,6 +26,8 @@ export interface MarkFrame {
   readonly revisionId: string;
   readonly compareWith: string | null;
   readonly name: string;
+  // Hàng đã mở khung: đóng khung thì focus về đó.
+  readonly opener: OpenedRow;
 }
 
 export interface LiveVersionsHost {
@@ -62,6 +65,8 @@ export class LiveVersions {
   readonly #seq = new Map<string, number>();
   // Phiên bản và mốc đã biết là không còn.
   readonly gone = new SvelteSet<string>();
+  // Các phiên bản đang mở dòng «Các mốc». Nằm ở đây vì cột bị gỡ khi thu lại trong lúc so sánh.
+  readonly expanded = new SvelteSet<string>();
   writing = $state(false);
   // Tăng sau mỗi lượt ghi xong.
   writes = $state(0);
@@ -87,6 +92,13 @@ export class LiveVersions {
 
   canWrite(target: DocTarget): boolean {
     return !this.readOnly && this.#host.pane(target) !== null;
+  }
+
+  // Bản mà lượt ghi kế tiếp sẽ chép hay ghi vào: bản đang hiện ở khung, vì `VersionWriter` dời chỗ viết về đó trước.
+  writesTo(target: DocTarget): DocVersionInfo | undefined {
+    const list = this.listOf(target);
+    const shown = this.#host.pane(target)?.shownVersionId();
+    return list && versionOf(list, shown ?? workingVersionId(list) ?? "");
   }
 
   async load(target: DocTarget): Promise<VerListRes | null> {
@@ -201,7 +213,7 @@ export class LiveVersions {
     const working = versionOf(list, workingVersionId(list) ?? "");
     if (!main || !working) return;
     const say = (key: string, version: DocVersionInfo) =>
-      t(key, { version: versionNumber(version) });
+      t(key, { version: versionNumber(version), main: versionNumber(main) });
     const onundo =
       undo && !undoing && !this.#left
         ? () => void this.#write(target, undo, true)
@@ -225,6 +237,9 @@ export class LiveVersions {
             : "versions.main.back",
         main,
       );
+    // Bản được chọn là do lõi tính, nên nói cả bản chính lẫn bản đang viết.
+    else if (action.versionId === null)
+      message = say("versions.main.now", working);
     else message = say("versions.main.done", main);
     if (!undoing) this.#wroteElsewhere = apart(before);
     const toast = showToast({ message, ...(onundo && { onundo }) });
@@ -242,6 +257,7 @@ export class LiveVersions {
         revisionId: version.tip_revision_id,
         compareWith: null,
         name: versionName(version),
+        opener: { versionId, command: "open" },
       });
   }
 
@@ -260,6 +276,7 @@ export class LiveVersions {
         before: versionNumber(before),
         after: versionNumber(after),
       }),
+      opener: { versionId, command: "compare" },
     });
   }
 
@@ -270,7 +287,11 @@ export class LiveVersions {
       this.#host.openFrame(target, {
         revisionId: mark.revision_id,
         compareWith: null,
-        name: `${versionNumber(version)} · ${momentText(mark.created_utc_ms)}`,
+        name:
+          markNames(version, sessionMarks(list, mark.version_id)).get(
+            mark.checkpoint_id,
+          ) ?? versionNumber(version),
+        opener: { versionId: mark.version_id, command: mark.checkpoint_id },
       });
   }
 

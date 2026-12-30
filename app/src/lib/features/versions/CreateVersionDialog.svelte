@@ -13,8 +13,9 @@
     // Kho không ghi được, kể cả khi đổi lúc hộp đang mở: hộp ở lại, chỉ không gửi được.
     readOnly: boolean;
     docTitle: string;
-    // Bản đang viết, được chép sang bản mới.
+    // Bản được chép sang bản mới, và nó có phải bản đang viết không.
     source: DocVersionInfo;
+    sourceWorking: boolean;
     oncreate: (label: string | null) => void;
   }
 
@@ -23,6 +24,7 @@
     readOnly,
     docTitle,
     source,
+    sourceWorking,
     oncreate,
   }: Props = $props();
 
@@ -56,7 +58,11 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="content" bind:this={form} {onkeydown}>
     <p class="crumb">{docTitle}</p>
-    <p>{t("versions.create.source", { version: versionName(source) })}</p>
+    <p>
+      {t(sourceWorking ? "versions.create.source" : "versions.create.shown", {
+        version: versionName(source),
+      })}
+    </p>
     <TextField label={t("versions.create.name")} bind:value={name} />
   </div>
   {#snippet footer()}

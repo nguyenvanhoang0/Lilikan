@@ -186,7 +186,9 @@ test("goal_flow_with_keyboard_only", async ({ page }) => {
 test("setting_side_frame_as_main_swaps_roles", async ({ page }) => {
   await pickLayout(page, "Hai cột");
   await openChapter11(page);
-  await cell(page, 1).getByRole("button", { name: "Đặt làm chính" }).click();
+  await cell(page, 1)
+    .getByRole("button", { name: "Đưa vào khung Chính" })
+    .click();
   await expectOneMain(page, CHAPTER_11);
   await expect(cell(page, 0)).toContainText("Phụ");
   await expect(editor(page, CHAPTER_11)).toBeFocused();
@@ -205,7 +207,7 @@ test("moving_main_from_other_tab_asks_first", async ({ page }) => {
   await expect(cells(page)).toHaveCount(2);
   await openChapter11(page);
   const makeMain = cell(page, 0).getByRole("button", {
-    name: "Đặt làm chính",
+    name: "Đưa vào khung Chính",
   });
   await makeMain.click();
   await expect(dialog(page)).toContainText(CHAPTER_12);
@@ -213,7 +215,9 @@ test("moving_main_from_other_tab_asks_first", async ({ page }) => {
   await dialog(page).getByRole("button", { name: "Hủy" }).click();
   await expectOneMain(page, CHAPTER_12);
   await makeMain.click();
-  await dialog(page).getByRole("button", { name: "Lưu và chuyển" }).click();
+  await dialog(page)
+    .getByRole("button", { name: "Đưa vào khung Chính" })
+    .click();
   await expectOneMain(page, CHAPTER_11);
   await expect(tabs(page)).toHaveCount(2);
 });
@@ -379,7 +383,7 @@ test("closing_tab_with_main_asks_and_cancel_keeps_focus", async ({ page }) => {
   await expectOneMain(page, null);
 });
 
-// Quyết định TL ở #570, câu 2 và 3: đóng khung không hỏi; chỉ đóng tab có bản chính mới hỏi.
+// Quyết định TL ở #570, câu 2 và 3: đóng khung không hỏi; chỉ đóng tab có khung Chính mới hỏi.
 test("closing_frames_moves_or_drops_edit_right_without_asking", async ({
   page,
 }) => {
@@ -536,7 +540,9 @@ test("typing_after_moving_main_goes_to_new_main", async ({ page }) => {
   await openChapter11(page);
   await cell(page, 0).locator("[data-frame-body]").focus();
   await page.keyboard.press("Control+Shift+m");
-  await dialog(page).getByRole("button", { name: "Lưu và chuyển" }).click();
+  await dialog(page)
+    .getByRole("button", { name: "Đưa vào khung Chính" })
+    .click();
   await expect(dialog(page)).toBeHidden();
   await expect(editor(page, CHAPTER_11)).toBeFocused();
   await page.keyboard.type("Trăng lên. ");
@@ -551,7 +557,9 @@ test("rename_without_edit_keeps_following_document_title", async ({ page }) => {
   await input.press("Enter");
   await activeTab(page).dblclick();
   await input.blur();
-  await cell(page, 1).getByRole("button", { name: "Đặt làm chính" }).click();
+  await cell(page, 1)
+    .getByRole("button", { name: "Đưa vào khung Chính" })
+    .click();
   await expect(activeTab(page)).toHaveAttribute(
     "title",
     /^Bên kia mùa nước lớn ·/,

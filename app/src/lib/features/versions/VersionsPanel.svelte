@@ -14,11 +14,19 @@
   import Button from "../../ui/basic/Button.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import CreateVersionDialog from "./CreateVersionDialog.svelte";
-  import { createdText, momentText, versionName } from "./labels";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
+  import {
+    createdText,
+    markNames,
+    shortMoment,
+    versionName,
+    versionNumber,
+  } from "./labels";
   import type { OpenedRow } from "./return-focus";
   import SetMainDialog from "./SetMainDialog.svelte";
   import {
     canSetMain,
+    lastEdited,
     newestFirst,
     sessionMarks,
     workingVersionId,
@@ -34,9 +42,14 @@
     gone: ReadonlySet<string>;
     // Hàng nhận focus khi vừa đóng trang so sánh.
     returnTo?: OpenedRow;
+    // Bản sẽ được chép khi tạo; không có thì là bản đang viết.
+    source?: DocVersionInfo;
+    // Các phiên bản đang mở dòng «Các mốc».
+    expanded?: SvelteSet<string>;
     // Tên trống thì là `null`.
     oncreate: (label: string | null) => void;
-    onsetmain: (versionId: string) => void;
+    // `null` là để bản chính tự theo bản viết gần nhất.
+    onsetmain: (versionId: string | null) => void;
     onopen: (versionId: string) => void;
     oncompare: (versionId: string) => void;
     // Vì sao chưa ghi được dù kho ghi được, như bài đang ở khung chỉ đọc.
@@ -54,6 +67,8 @@
     impact,
     gone,
     returnTo,
+    source,
+    expanded = new SvelteSet(),
     oncreate,
     onsetmain,
     onopen,
@@ -75,12 +90,20 @@
       blocked !== undefined ||
       writing,
   );
-  // Các phiên bản đang mở dòng «Các mốc».
-  const expanded = new SvelteSet<string>();
   const versions = $derived(newestFirst(list));
   const workingId = $derived(workingVersionId(list));
   const working = $derived(
     versions.find((item) => item.version_id === workingId),
+  );
+  const copied = $derived(source ?? working);
+  // Một phiên bản: có mốc thì chỉ tới mốc; không lưu được thì không khuyên lưu.
+  const emptyKey = $derived(
+    onopenmark &&
+      versions.some((item) => sessionMarks(list, item.version_id).length)
+      ? "versions.panel.single"
+      : readOnly && !writing
+        ? "versions.panel.empty_read_only"
+        : "versions.panel.empty",
   );
 
   onMount(() => {
@@ -115,6 +138,13 @@
     await run(onsetmain, versionId);
   }
 
+  // Như `submitMain`: mục ⋯ vừa bấm biến mất cùng lượt ghi.
+  async function followLast(versionId: string): Promise<void> {
+    await tick();
+    root?.querySelector<HTMLElement>(`[data-version="${versionId}"]`)?.focus();
+    onsetmain(null);
+  }
+
   function askMain(version: DocVersionInfo): void {
     target = version;
     settingMain = true;
@@ -136,37 +166,63 @@
       />
     </div>
     {#if versions.length < 2}
-      <p class="empty">{t("versions.panel.empty")}</p>
+      <p class="empty">{t(emptyKey)}</p>
     {/if}
     <ul aria-label={t("versions.panel.title")}>
       {#each versions as version (version.version_id)}
         {@const id = version.version_id}
         {@const current = id === workingId}
         {@const missing = gone.has(id)}
+        {@const edited = lastEdited(list, id)}
         <li
           data-version={id}
           class:current
           tabindex="-1"
           aria-current={current || undefined}
         >
-          <b>{versionName(version)}</b>
-          {#if current || id === list.main_version_id}
-            <span class="tags">
-              {#if id === list.main_version_id}
-                <span class="tag">
-                  {t(
-                    list.main_auto
-                      ? "versions.panel.main_auto"
-                      : "versions.panel.main",
-                  )}
-                </span>
-              {/if}
-              {#if current}
-                <span class="tag">{t("versions.panel.working")}</span>
-              {/if}
-            </span>
-          {/if}
-          <small>{createdText(version)}</small>
+          <div class="head">
+            <b>{versionName(version)}</b>
+            {#if current || id === list.main_version_id}
+              <span class="tags">
+                {#if id === list.main_version_id}
+                  <span class="tag">
+                    {t(
+                      list.main_auto
+                        ? "versions.panel.main_auto"
+                        : "versions.panel.main",
+                    )}
+                  </span>
+                {/if}
+                {#if current}
+                  <span class="tag">{t("versions.panel.working")}</span>
+                {/if}
+              </span>
+            {/if}
+            {#if !list.main_auto && id === list.main_version_id}
+              <MenuButton
+                items={[
+                  {
+                    id: "auto",
+                    label: t("versions.panel.main_follow"),
+                    disabled: readOnly,
+                  },
+                ]}
+                label={t("versions.panel.menu", {
+                  version: versionNumber(version),
+                })}
+                variant="quiet"
+                onselect={() => void followLast(id)}
+              >
+                ⋯
+              </MenuButton>
+            {/if}
+          </div>
+          <small>
+            {createdText(version)}
+            {#if edited !== undefined}
+              · {t("versions.panel.edited", { time: shortMoment(edited) })}
+            {/if}
+          </small>
           {#if missing}
             <p class="gone" role="status" tabindex="-1" data-gone>
               {t("versions.panel.gone")}
@@ -199,6 +255,7 @@
           </div>
           {#if onopenmark}
             {@const marks = sessionMarks(list, id)}
+            {@const names = markNames(version, marks)}
             {#if marks.length > 0}
               <button
                 type="button"
@@ -213,17 +270,14 @@
               {#if expanded.has(id)}
                 <ul class="marks">
                   {#each marks as mark (mark.checkpoint_id)}
-                    {@const time = momentText(mark.created_utc_ms)}
-                    <li>
+                    {@const name = names.get(mark.checkpoint_id) ?? ""}
+                    <li data-command={mark.checkpoint_id}>
                       <button
                         type="button"
-                        aria-label={t("versions.marks.open", {
-                          time,
-                          version: versionName(version),
-                        })}
+                        aria-label={t("versions.marks.open", { name })}
                         onclick={() => onopenmark(mark)}
                       >
-                        {time}
+                        {name}
                       </button>
                     </li>
                   {/each}
@@ -237,12 +291,13 @@
   {/if}
 </div>
 
-{#if working}
+{#if copied}
   <CreateVersionDialog
     bind:open={creating}
     {readOnly}
     {docTitle}
-    source={working}
+    source={copied}
+    sourceWorking={copied === working}
     {oncreate}
   />
 {/if}
@@ -262,7 +317,7 @@
   .versions {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-2);
     box-sizing: border-box;
     min-inline-size: 0;
     /* Viền focus của nút không bị vùng cuộn cắt. */
@@ -298,7 +353,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    padding: var(--space-3);
+    padding: var(--space-2) var(--space-3);
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-control);
     background: var(--color-paper);
@@ -342,6 +397,19 @@
     border-color: var(--color-accent);
   }
 
+  .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--space-2);
+  }
+
+  /* Nút ⋯ không làm hàng tên cao thêm. */
+  .head :global(.trigger) {
+    block-size: var(--space-5);
+    margin-inline-start: auto;
+  }
+
   b {
     font-weight: var(--font-weight-strong);
     overflow-wrap: anywhere;
@@ -355,12 +423,18 @@
   }
 
   .actions {
+    gap: var(--space-1) var(--space-2);
     margin-block-start: var(--space-1);
   }
 
   .actions span {
     display: flex;
     max-inline-size: 100%;
+  }
+
+  /* «Mở ở khung Phụ» và «So sánh» chung một dòng ở bề rộng mặc định của cột (A24 `.vcol`). */
+  .actions :global(button) {
+    padding-inline: var(--space-2);
   }
 
   /* A24 `.vtag`. */

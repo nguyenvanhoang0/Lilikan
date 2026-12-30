@@ -325,7 +325,7 @@ test("rows 5 and 6: commands that cannot run are hidden, or say why", async ({
   await expect(side.getByText("⇥")).toHaveCount(0);
   await side.getByRole("button", { name: /^Lệnh của khung Phụ/ }).click();
   await expect(page.getByRole("menuitem")).toHaveText([
-    /Đặt làm chính/,
+    /Đưa vào khung Chính/,
     /Đổi chỗ/,
     /Đóng khung Phụ/,
   ]);
@@ -339,13 +339,13 @@ test("rows 5 and 6: commands that cannot run are hidden, or say why", async ({
   await pickLayout(page, "Hai cột");
   await emptyCell(page).getByRole("button", { name: /Một$/ }).click();
   const reason = "Kho đang mở chỉ để đọc nên không sửa được ở đây";
-  for (const name of ["Sửa ở đây", "Đặt làm chính"]) {
+  for (const name of ["Sửa ở đây", "Đưa vào khung Chính"]) {
     await expect(button(side, name)).toBeDisabled();
     await expect(button(side, name)).toHaveAttribute("title", reason);
   }
   await side.getByRole("button", { name: /^Lệnh của khung Phụ/ }).click();
   await expect(
-    page.getByRole("menuitem", { name: "Đặt làm chính" }),
+    page.getByRole("menuitem", { name: "Đưa vào khung Chính" }),
   ).toHaveAccessibleDescription(reason);
 });
 
