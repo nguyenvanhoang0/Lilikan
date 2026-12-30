@@ -95,6 +95,12 @@ Cả mười hai hàng đã làm. Đã đọc 12/12. Ca của từng hàng ở `
 - Truyện chưa có Timeline thì kho chưa có danh mục loại; hộp tạo cảnh hiện sáu loại có sẵn.
 - Ca P-B48 «a planned scene goes under the volume line…» thêm một phím Esc, vì tên nay mở sẵn (hàng 4). Ca «with Timeline off…» giữ nguyên: bản mẫu `?timeline=off` chỉ tắt ở kết quả đọc cảnh, đúng trường hợp Quyển tắt riêng.
 
+**Sửa sau vòng 1.** Ca tái hiện đỏ trước khi sửa, xanh sau khi sửa:
+
+- Ray và cột nằm đè đứng trên vùng viết nhưng dưới thẻ việc nền: `playwright test tool-column.spec.js -g "export card"`, 900 và 1.100 px, cột đóng và mở, 4/4 đỏ.
+- `idea-capture-live.spec.js` thôi bấm mở cột lần hai, vì cột nhớ theo tab (hàng 1).
+- Ca «5 the Timeline tab…» chập chờn do ca thử, không do menu: Soạn thảo còn lưu rồi mới rời, nút ⋯ cùng tên ở cột cũ bị bấm trúng. Ca nay chờ Soạn thảo rời hẳn.
+
 **Ngoài phạm vi:** `timeline/TimelineTab.svelte` và `timeline/live.ts` (đưa danh mục loại vào hộp, kiểu của phần gửi); `bridge/sample-timelines.ts` (kho mẫu trả danh mục loại như lõi).
 
 **Chỗ lệch bản sao**
@@ -110,4 +116,4 @@ Cả mười hai hàng đã làm. Đã đọc 12/12. Ca của từng hàng ở `
 
 **Còn mở:** Người kiểm xem hình trên Windows; nợ hình ở `docs/phat-trien/no-hinh/P-F14.md`.
 
-**Tiêu hao:** 2 phiên. Phiên hai vượt mốc 150k token, làm tiếp vì phần đọc đã xong; không đo được % hạn mức.
+**Tiêu hao:** 3 phiên. Phiên hai vượt mốc 150k token, làm tiếp vì phần đọc đã xong; không đo được % hạn mức.
