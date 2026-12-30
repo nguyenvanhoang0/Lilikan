@@ -1,0 +1,583 @@
+//! Dòng chữ của một đoạn từ bản cũ sang bản mới, kể cả khi đoạn bị tách hoặc nhận chữ của đoạn dưới (P-G36).
+//! Không biết neo hay cảnh: bên gọi đưa các vùng cần giữ nguyên mép và hỏi một vị trí cũ nay ở đâu.
+
+use std::{
+    collections::{BTreeSet, HashMap},
+    ops::Range,
+};
+
+use super::{
+    Text,
+    hunks::{Hunk, hunks, word_chars},
+};
+
+/// Chữ của một bản theo Unicode scalar, các đoạn cách nhau một dấu xuống dòng.
+pub(super) struct Flat {
+    pub(super) chars: Vec<char>,
+    paragraphs: Vec<(String, Range<usize>)>,
+    by_id: HashMap<String, usize>,
+}
+
+impl Flat {
+    pub(super) fn new(text: &Text) -> Self {
+        let mut chars = Vec::with_capacity(text.text.len());
+        let mut paragraphs = Vec::with_capacity(text.nodes.len());
+        let mut by_id = HashMap::new();
+        for (index, (id, bytes)) in text.nodes.iter().enumerate() {
+            if index != 0 {
+                chars.push('\n');
+            }
+            let start = chars.len();
+            chars.extend(text.text[bytes.clone()].chars());
+            if !id.is_empty() {
+                by_id.entry(id.clone()).or_insert(index);
+            }
+            paragraphs.push((id.clone(), start..chars.len()));
+        }
+        Self {
+            chars,
+            paragraphs,
+            by_id,
+        }
+    }
+
+    pub(super) fn paragraph(&self, index: usize) -> Range<usize> {
+        self.paragraphs[index].1.clone()
+    }
+
+    pub(super) fn index_of(&self, id: &str) -> Option<usize> {
+        self.by_id.get(id).copied()
+    }
+
+    /// Vị trí trong cả bản của một biên neo; `None` khi thiếu đoạn hoặc biên vượt đoạn.
+    pub(super) fn position(&self, id: &str, offset: i64) -> Option<usize> {
+        let range = &self.paragraphs[self.index_of(id)?].1;
+        let at = range.start.checked_add(usize::try_from(offset).ok()?)?;
+        (at <= range.end).then_some(at)
+    }
+
+    /// Đoạn chứa vị trí, tính cả hai mép.
+    pub(super) fn paragraph_at(&self, position: usize) -> usize {
+        self.paragraphs
+            .partition_point(|(_, range)| range.end < position)
+    }
+
+    /// Biên neo của một vị trí; `None` khi đoạn ở đó không có ID để gắn.
+    pub(super) fn boundary(&self, position: usize) -> Option<(&str, i64)> {
+        let index = self.paragraph_at(position);
+        let (id, range) = self.paragraphs.get(index)?;
+        (self.index_of(id) == Some(index)).then_some((id, (position - range.start) as i64))
+    }
+
+    pub(super) fn len(&self) -> usize {
+        self.paragraphs.len()
+    }
+}
+
+/// Mép các vùng ở bản cũ. Chỗ sửa nằm giữa chữ lặp được đọc theo cách ít cắt vào vùng nhất.
+#[derive(Default)]
+pub(super) struct Marks {
+    starts: BTreeSet<usize>,
+    ends: BTreeSet<usize>,
+    /// Theo thứ tự mép đầu, kèm mép cuối xa nhất tính từ vùng đầu tiên.
+    spans: Vec<(Range<usize>, usize)>,
+}
+
+impl Marks {
+    pub(super) fn new(spans: impl IntoIterator<Item = Range<usize>>) -> Self {
+        let mut spans: Vec<_> = spans
+            .into_iter()
+            .filter(|span| !span.is_empty())
+            .map(|span| (span, 0))
+            .collect();
+        spans.sort_by_key(|(span, _)| (span.start, span.end));
+        let mut farthest = 0;
+        for (span, reach) in &mut spans {
+            farthest = farthest.max(span.end);
+            *reach = farthest;
+        }
+        Self {
+            starts: spans.iter().map(|(span, _)| span.start).collect(),
+            ends: spans.iter().map(|(span, _)| span.end).collect(),
+            spans,
+        }
+    }
+
+    /// Một vùng kết thúc và một vùng khác bắt đầu tại đây.
+    fn joins(&self, at: usize) -> bool {
+        self.starts.contains(&at) && self.ends.contains(&at)
+    }
+
+    /// Có vùng chung chữ với khoảng này; khoảng rỗng thì hỏi có nằm hẳn trong vùng nào không.
+    fn cut_by(&self, range: &Range<usize>) -> bool {
+        let before = self
+            .spans
+            .partition_point(|(span, _)| span.start < range.end);
+        before > 0 && self.spans[before - 1].1 > range.start
+    }
+
+    fn holds_whole_span(&self, range: &Range<usize>) -> bool {
+        let from = self
+            .spans
+            .partition_point(|(span, _)| span.start < range.start);
+        self.spans[from..]
+            .iter()
+            .take_while(|(span, _)| span.start < range.end)
+            .any(|(span, _)| span.end <= range.end)
+    }
+
+    fn within(&self, range: Range<usize>) -> impl Iterator<Item = usize> + '_ {
+        let ends = self.ends.range(range.start..=range.end);
+        self.starts
+            .range(range.start..=range.end)
+            .chain(ends)
+            .copied()
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Side {
+    Start,
+    End,
+}
+
+/// Một đoạn cũ, cùng các đoạn dưới đã nối vào nó, và nơi chữ của chúng nằm ở bản mới.
+pub(super) struct Flow {
+    old: Range<usize>,
+    new: Range<usize>,
+    /// Đầu đoạn mới chứa chữ đầu tiên còn lại.
+    first: usize,
+    hunks: Vec<Hunk>,
+}
+
+/// Hai bản đã ghép đoạn theo ID.
+pub(super) struct Alignment<'a> {
+    old: &'a Flat,
+    new: &'a Flat,
+    marks: Marks,
+    /// Đoạn mới của từng đoạn cũ, theo ID.
+    pairs: Vec<Option<usize>>,
+    taken: Vec<bool>,
+    in_order: Vec<bool>,
+    flows: HashMap<usize, Flow>,
+}
+
+impl<'a> Alignment<'a> {
+    pub(super) fn new(old: &'a Flat, new: &'a Flat, marks: Marks) -> Self {
+        let mut taken = vec![false; new.len()];
+        let pairs: Vec<_> = (0..old.len())
+            .map(|index| {
+                let id = &old.paragraphs[index].0;
+                let to = new
+                    .index_of(id)
+                    .filter(|_| old.index_of(id) == Some(index))?;
+                taken[to] = true;
+                Some(to)
+            })
+            .collect();
+        Self {
+            in_order: longest_in_order(&pairs),
+            old,
+            new,
+            marks,
+            pairs,
+            taken,
+            flows: HashMap::new(),
+        }
+    }
+
+    /// Bản mới có đoạn mà bản cũ không có.
+    pub(super) fn has_fresh_paragraph(&self) -> bool {
+        self.taken.contains(&false)
+    }
+
+    pub(super) fn is_fresh(&self, id: &str) -> bool {
+        self.new
+            .index_of(id)
+            .is_some_and(|index| !self.taken[index])
+    }
+
+    /// Vùng mới của `span`, và vùng có phải bỏ đoạn đầu hay đoạn cuối đã mất không. `None` khi không
+    /// còn đoạn nào. `on_compare` chạy trước mỗi lần so một đoạn.
+    pub(super) fn follow<E>(
+        &mut self,
+        span: &Range<usize>,
+        on_compare: &mut impl FnMut() -> Result<(), E>,
+    ) -> Result<Option<(Range<usize>, bool)>, E> {
+        let first = self.old.paragraph_at(span.start);
+        let last = self.old.paragraph_at(span.end);
+        let moved = self.moved_together(first, last);
+
+        let mut start = None;
+        for index in first..=last {
+            let at = span.start.max(self.old.paragraph(index).start);
+            if let Some(host) = self.host(index, at, on_compare)?
+                && self.is_usable(host, first, moved.as_deref())
+            {
+                start = Some((index, self.position(host, at, Side::Start)));
+                break;
+            }
+        }
+        let mut end = None;
+        for index in (first..=last).rev() {
+            let at = span.end.min(self.old.paragraph(index).end);
+            if let Some(host) = self.host(index, at, on_compare)?
+                && self.is_usable(host, first, moved.as_deref())
+            {
+                end = Some((index, self.position(host, at, Side::End)));
+                break;
+            }
+        }
+        Ok(match (start, end) {
+            (Some((from, start)), Some((to, end))) if start <= end => {
+                Some((start..end, from != first || to != last))
+            }
+            _ => None,
+        })
+    }
+
+    /// Khi mọi đoạn còn lại của vùng cùng bị kéo đi: các đoạn vẫn đúng thứ tự với nhau.
+    fn moved_together(&self, first: usize, last: usize) -> Option<Vec<bool>> {
+        if self.in_order[first..=last].contains(&true) {
+            return None;
+        }
+        Some(longest_in_order(&self.pairs[first..=last])).filter(|moved| moved.contains(&true))
+    }
+
+    /// Một đoạn bị kéo đi chỗ khác không kéo vùng theo, trừ khi cả vùng cùng bị kéo.
+    fn is_usable(&self, host: usize, first: usize, moved: Option<&[bool]>) -> bool {
+        match moved {
+            Some(moved) => host >= first && moved.get(host - first) == Some(&true),
+            None => self.in_order[host],
+        }
+    }
+
+    /// Đoạn cũ còn ở bản mới mà dòng chữ của nó chứa vị trí này.
+    fn host<E>(
+        &mut self,
+        index: usize,
+        at: usize,
+        on_compare: &mut impl FnMut() -> Result<(), E>,
+    ) -> Result<Option<usize>, E> {
+        let Some(host) = (0..=index).rev().find(|&at| self.pairs[at].is_some()) else {
+            return Ok(None);
+        };
+        if !self.flows.contains_key(&host) {
+            on_compare()?;
+            if let Some(flow) = self.flow(host) {
+                self.flows.insert(host, flow);
+            }
+        }
+        Ok(self
+            .flows
+            .get(&host)
+            .is_some_and(|flow| at <= flow.old.end)
+            .then_some(host))
+    }
+
+    fn position(&self, host: usize, at: usize, side: Side) -> usize {
+        self.flows
+            .get(&host)
+            .map_or(0, |flow| flow.position(at, side, self.old, &self.marks))
+    }
+
+    /// So một đoạn, rồi xét chữ thiếu có sang các đoạn mới ngay dưới (tách), chữ thừa có từ các đoạn
+    /// vừa mất ngay dưới (nối) hay không. Chỉ nhận khi giải thích được ít nhất nửa số chữ đó.
+    fn flow(&self, index: usize) -> Option<Flow> {
+        let to = self.pairs[index]?;
+        let mut old = self.old.paragraph(index);
+        let mut new = self.new.paragraph(to);
+        let mut found = self.compare(&old, &new);
+        let kept = self.kept_words(&old, &found);
+        let missing = word_chars(&self.old.chars[old.clone()]) - kept;
+        let extra = word_chars(&self.new.chars[new.clone()]).saturating_sub(kept);
+
+        let fresh = to
+            + self.taken[to + 1..]
+                .iter()
+                .take_while(|&&used| !used)
+                .count();
+        if old_text(&found) != 0 && fresh > to {
+            let removed = visible(&self.old.chars, found.iter().map(|hunk| &hunk.old));
+            let below = self.new.paragraph(to + 1);
+            if !removed.is_empty() && removed == visible(&self.new.chars, [&below]) {
+                new.end = below.end;
+            } else {
+                let wide = new.start..self.new.paragraph(fresh).end;
+                let split = self.compare(&old, &wide);
+                let gain = self.kept_words(&old, &split).saturating_sub(kept);
+                // Chữ thay ngay trong đoạn nhiều hơn chữ tìm lại được thì đoạn dưới là chữ viết mới.
+                if missing > 0
+                    && gain * 2 >= missing
+                    && gain > extra
+                    && let Some(last) = self.last_kept_word(&old, &wide, &split)
+                {
+                    new.end = self.new.paragraph(self.new.paragraph_at(last.1)).end;
+                }
+            }
+        }
+
+        let gone = index
+            + self.pairs[index + 1..]
+                .iter()
+                .take_while(|to| to.is_none())
+                .count();
+        if new_text(&found) != 0 && gone > index {
+            let added = visible(&self.new.chars, found.iter().map(|hunk| &hunk.new));
+            let below = self.old.paragraph(index + 1);
+            if !added.is_empty() && added == visible(&self.old.chars, [&below]) {
+                old.end = below.end;
+            } else {
+                old.end = self.joined_end(&old, self.old.paragraph(gone).end, &new, kept, extra);
+            }
+        }
+        if old.end != self.old.paragraph(index).end || new.end != self.new.paragraph(to).end {
+            found = self.compare(&old, &new);
+        }
+        self.settle(&old, &mut found);
+        let first = match found.first() {
+            Some(hunk) if hunk.old.start == old.start && hunk.old.end < old.end => {
+                self.new
+                    .paragraph(self.new.paragraph_at(hunk.new.end))
+                    .start
+            }
+            _ => new.start,
+        };
+        Some(Flow {
+            first,
+            hunks: found,
+            old,
+            new,
+        })
+    }
+
+    /// Mép cuối của đoạn dưới cùng có chữ đã nối vào `new`; không có thì mép cũ.
+    fn joined_end(
+        &self,
+        old: &Range<usize>,
+        gone: usize,
+        new: &Range<usize>,
+        kept: usize,
+        extra: usize,
+    ) -> usize {
+        let wide = old.start..gone;
+        let joined = self.compare(&wide, new);
+        let gain = self.kept_words(&wide, &joined).saturating_sub(kept);
+        let Some(last) = self.last_kept_word(&wide, new, &joined) else {
+            return old.end;
+        };
+        if extra == 0 || gain * 2 < extra || last.0 <= old.end {
+            return old.end;
+        }
+        let end = self.old.paragraph(self.old.paragraph_at(last.0)).end;
+        // Một từ trùng ở giữa đoạn chưa phải là đoạn dưới được nối vào.
+        let at_the_end = word_chars(&self.new.chars[last.1..new.end]) == 0;
+        if at_the_end || gain * 2 >= word_chars(&self.old.chars[old.end..end]) {
+            end
+        } else {
+            old.end
+        }
+    }
+
+    fn compare(&self, old: &Range<usize>, new: &Range<usize>) -> Vec<Hunk> {
+        let mut found = hunks(&self.old.chars[old.clone()], &self.new.chars[new.clone()]);
+        for hunk in &mut found {
+            hunk.old = hunk.old.start + old.start..hunk.old.end + old.start;
+            hunk.new = hunk.new.start + new.start..hunk.new.end + new.start;
+        }
+        found
+    }
+
+    fn kept_words(&self, old: &Range<usize>, found: &[Hunk]) -> usize {
+        word_chars(&self.old.chars[old.clone()])
+            - found
+                .iter()
+                .map(|hunk| word_chars(&self.old.chars[hunk.old.clone()]))
+                .sum::<usize>()
+    }
+
+    /// Vị trí ngay sau chữ cuối cùng còn giữ, ở bản cũ và bản mới. Dấu câu lẻ không tính.
+    fn last_kept_word(
+        &self,
+        old: &Range<usize>,
+        new: &Range<usize>,
+        found: &[Hunk],
+    ) -> Option<(usize, usize)> {
+        let mut end = (old.end, new.end);
+        for hunk in found.iter().map(Some).rev().chain([None]) {
+            let from = hunk.map_or(old.start, |hunk| hunk.old.end);
+            let kept = &self.old.chars[from..end.0];
+            if let Some(last) = kept.iter().rposition(|c| word_chars(&[*c]) > 0) {
+                let after = kept.len() - last - 1;
+                return Some((end.0 - after, end.1 - after));
+            }
+            if let Some(hunk) = hunk {
+                end = (hunk.old.start, hunk.new.start);
+            }
+        }
+        None
+    }
+
+    /// Chữ lặp cho phép đọc cùng một chỗ thêm hoặc bỏ ở nhiều vị trí. Chọn vị trí khớp mép vùng.
+    fn settle(&self, within: &Range<usize>, found: &mut [Hunk]) {
+        for index in 0..found.len() {
+            let hunk = found[index].clone();
+            let (text, moving) = match (hunk.old.is_empty(), hunk.new.is_empty()) {
+                (true, false) => (&self.new.chars, &hunk.new),
+                (false, true) => (&self.old.chars, &hunk.old),
+                _ => continue,
+            };
+            // Chừa ít nhất một chữ giống giữa hai khúc liền nhau.
+            let room_before = match index.checked_sub(1) {
+                Some(previous) => (hunk.old.start - found[previous].old.end).saturating_sub(1),
+                None => hunk.old.start - within.start,
+            };
+            let room_after = match found.get(index + 1) {
+                Some(next) => (next.old.start - hunk.old.end).saturating_sub(1),
+                None => within.end - hunk.old.end,
+            };
+            let back = (0..room_before)
+                .take_while(|by| text[moving.start - 1 - by] == text[moving.end - 1 - by])
+                .count();
+            let ahead = (0..room_after)
+                .take_while(|by| text[moving.start + by] == text[moving.end + by])
+                .count();
+            let reach = hunk.old.start - back..hunk.old.start + ahead;
+            let start = if hunk.old.is_empty() {
+                self.insertion_point(hunk.old.start, reach)
+            } else {
+                self.deletion_point(&hunk.old, reach)
+            };
+            let shift = |range: &Range<usize>| {
+                range.start + start - hunk.old.start..range.end + start - hunk.old.start
+            };
+            found[index] = Hunk {
+                old: shift(&hunk.old),
+                new: shift(&hunk.new),
+            };
+        }
+    }
+
+    fn insertion_point(&self, at: usize, reach: Range<usize>) -> usize {
+        if !self.marks.cut_by(&(at..at)) {
+            return at;
+        }
+        self.marks
+            .within(reach)
+            .min_by_key(|&mark| (!self.marks.joins(mark), mark.abs_diff(at)))
+            .unwrap_or(at)
+    }
+
+    fn deletion_point(&self, removed: &Range<usize>, reach: Range<usize>) -> usize {
+        if reach.is_empty() || !self.marks.cut_by(removed) {
+            return removed.start;
+        }
+        let length = removed.len();
+        let at_the_end = self
+            .marks
+            .within(reach.start + length..reach.end + length)
+            .map(|mark| mark - length);
+        self.marks
+            .within(reach.clone())
+            .chain(at_the_end)
+            .min_by_key(|&start| {
+                let range = start..start + length;
+                (
+                    self.marks.holds_whole_span(&range),
+                    self.marks.cut_by(&range),
+                    start.abs_diff(removed.start),
+                )
+            })
+            .unwrap_or(removed.start)
+    }
+}
+
+impl Flow {
+    /// Vị trí mới của một mép vùng. Mép ở đầu hay cuối đoạn bám mép đoạn; chữ thêm đúng chỗ hai vùng
+    /// giáp nhau thuộc vùng trước; chữ thêm sát ngoài một vùng đứng riêng thì không thuộc vùng đó.
+    fn position(&self, at: usize, side: Side, old: &Flat, marks: &Marks) -> usize {
+        // Đoạn trống có hai mép trùng nhau: vùng mở ở đó nhận chữ mới, trừ khi vùng trước cũng hết ở đó.
+        if at == self.old.end && (side == Side::End || at != self.old.start || marks.joins(at)) {
+            return self.new.end;
+        }
+        if at == self.old.start {
+            return self.first;
+        }
+        let next = self.hunks.partition_point(|hunk| hunk.old.end < at);
+        let Some(hunk) = self.hunks.get(next).filter(|hunk| hunk.old.start <= at) else {
+            return match next.checked_sub(1).map(|previous| &self.hunks[previous]) {
+                Some(previous) => at - previous.old.end + previous.new.end,
+                None => at - self.old.start + self.new.start,
+            };
+        };
+        if hunk.old.is_empty() {
+            return match side {
+                Side::End if !marks.joins(at) => hunk.new.start,
+                _ => hunk.new.end,
+            };
+        }
+        if at == hunk.old.end {
+            return hunk.new.end;
+        }
+        if at == hunk.old.start {
+            // Hai đoạn vừa nối: chữ gõ tại chỗ nối thuộc vùng trước như khi hai vùng cùng đoạn.
+            let only_break = old.chars[hunk.old.clone()] == ['\n'];
+            let joins = marks.ends.contains(&at)
+                && (marks.starts.contains(&at) || marks.starts.contains(&(at + 1)));
+            return if only_break && joins {
+                hunk.new.end
+            } else {
+                hunk.new.start
+            };
+        }
+        let after_another = marks.ends.range(hunk.old.start + 1..=at).next().is_some();
+        if side == Side::End || after_another {
+            hunk.new.end
+        } else {
+            hunk.new.start
+        }
+    }
+}
+
+fn old_text(found: &[Hunk]) -> usize {
+    found.iter().map(|hunk| hunk.old.len()).sum()
+}
+
+fn new_text(found: &[Hunk]) -> usize {
+    found.iter().map(|hunk| hunk.new.len()).sum()
+}
+
+/// Chữ nhìn thấy trong các khoảng, bỏ khoảng trắng: tách hay nối đoạn có thể nuốt dấu cách.
+fn visible<'r>(chars: &[char], ranges: impl IntoIterator<Item = &'r Range<usize>>) -> Vec<char> {
+    ranges
+        .into_iter()
+        .flat_map(|range| &chars[range.clone()])
+        .copied()
+        .filter(|c| !c.is_whitespace())
+        .collect()
+}
+
+/// Dãy dài nhất gồm các đoạn vẫn theo thứ tự cũ, để đoạn bị kéo đi không kéo theo đoạn khác.
+fn longest_in_order(pairs: &[Option<usize>]) -> Vec<bool> {
+    let mut tails: Vec<(usize, usize)> = Vec::new();
+    let mut previous = vec![None; pairs.len()];
+    for (index, to) in pairs.iter().enumerate() {
+        let Some(to) = *to else { continue };
+        let length = tails.partition_point(|&(tail, _)| tail < to);
+        previous[index] = length.checked_sub(1).map(|at| tails[at].1);
+        match tails.get_mut(length) {
+            Some(tail) => *tail = (to, index),
+            None => tails.push((to, index)),
+        }
+    }
+    let mut in_order = vec![false; pairs.len()];
+    let mut at = tails.last().map(|&(_, index)| index);
+    while let Some(index) = at {
+        in_order[index] = true;
+        at = previous[index];
+    }
+    in_order
+}
+
+#[cfg(test)]
+mod tests;

@@ -1,0 +1,1024 @@
+//! Nghiệm thu P-G36 qua `ed_doc_save` thật. Trong chữ mẫu, `1(` mở cảnh 1 và `)1` đóng cảnh 1.
+
+use super::*;
+use crate::foundation::n4_versions::prune_history;
+
+type Paragraphs<'a> = &'a [(&'a str, &'a str)];
+/// Mép đầu và mép cuối của một cảnh: đoạn, vị trí.
+type Bounds = [(String, i64); 2];
+
+struct Scenes {
+    f: SaveFixture,
+    revision: Uuid,
+    /// Neo và phần cảnh theo số cảnh từ 1.
+    anchors: Vec<Uuid>,
+    parts: Vec<(Uuid, Uuid)>,
+    texts: Vec<(String, String)>,
+}
+
+/// Chữ không còn dấu, và biên (đoạn, vị trí) của từng cảnh.
+fn unmark(marked: Paragraphs<'_>) -> (Vec<(String, String)>, Vec<Bounds>) {
+    let mut texts = Vec::new();
+    let mut bounds: BTreeMap<u32, Bounds> = BTreeMap::new();
+    for (id, marked) in marked {
+        let mut text = String::new();
+        let mut chars = marked.chars().peekable();
+        while let Some(c) = chars.next() {
+            let here = ((*id).to_owned(), text.chars().count() as i64);
+            if let (Some(scene), Some('(')) = (c.to_digit(10), chars.peek()) {
+                chars.next();
+                bounds.entry(scene).or_default()[0] = here;
+            } else if c == ')' {
+                let scene = chars.next().unwrap().to_digit(10).unwrap();
+                bounds.entry(scene).or_default()[1] = here;
+            } else {
+                text.push(c);
+            }
+        }
+        texts.push(((*id).to_owned(), text));
+    }
+    (texts, bounds.into_values().collect())
+}
+
+impl Scenes {
+    fn new(marked: Paragraphs<'_>) -> Self {
+        Self::with_role(marked, "scene_prose")
+    }
+
+    fn with_role(marked: Paragraphs<'_>, role: &str) -> Self {
+        Self::with_hook(marked, role, Box::new(TimelineAnchorSave))
+    }
+
+    fn with_hook(marked: Paragraphs<'_>, role: &str, hook: Box<dyn AnchorSaveHook>) -> Self {
+        let f = SaveFixture::with_hook(("p3", 4), hook);
+        // Bỏ cảnh dựng sẵn để số đếm chỉ gồm các cảnh của ca này.
+        f.fixture
+            .vault
+            .write(DbFile::Workspace, |tx| {
+                tx.execute("DELETE FROM tl_scene_parts", [])?;
+                tx.execute("UPDATE text_anchors SET current_binding_no = NULL", [])?;
+                tx.execute("DELETE FROM anchor_revisions", [])?;
+                tx.execute("DELETE FROM text_anchors", [])?;
+                Ok(())
+            })
+            .unwrap();
+        let (texts, bounds) = unmark(marked);
+        let mut this = Self {
+            revision: f.initial,
+            f,
+            anchors: Vec::new(),
+            parts: Vec::new(),
+            texts: Vec::new(),
+        };
+        this.send(texts).unwrap();
+        for [start, end] in bounds {
+            this.attach(role, (&start.0, start.1), (&end.0, end.1));
+        }
+        this
+    }
+
+    fn attach(&mut self, role: &str, start: (&str, i64), end: (&str, i64)) {
+        let scene = self.f.fixture.scene(self.f.timeline, "Cảnh");
+        let part = Uuid::new_v4();
+        let target = self.f.target;
+        let slot = if role == "outline" {
+            "outline"
+        } else {
+            "prose"
+        };
+        let anchor_id = self
+            .f
+            .fixture
+            .vault
+            .write(DbFile::Workspace, |tx| {
+                let range = range(self.revision, start, end);
+                let id = anchor::create(tx, target, role, "m04_tl", &range, NOW)?;
+                tx.execute(
+                    &format!(
+                        "INSERT INTO tl_scene_parts (context_id, scene_id, scene_part_id,
+                            part_order, {slot}_anchor_id, {slot}_binding_no)
+                         VALUES (?1, ?2, ?3, 1, ?4, 1)"
+                    ),
+                    params![
+                        target.context_id.to_bytes(),
+                        scene.as_bytes(),
+                        part.as_bytes(),
+                        id.as_bytes()
+                    ],
+                )?;
+                Ok(id)
+            })
+            .unwrap();
+        self.anchors.push(anchor_id);
+        self.parts.push((scene, part));
+    }
+
+    fn send(&mut self, texts: Vec<(String, String)>) -> Result<(), AppError> {
+        let paragraphs: Vec<_> = texts.iter().map(|(id, text)| (&**id, &**text)).collect();
+        let request = self.request(self.revision, &paragraphs);
+        self.revision = self.f.send(request)?.revision_id;
+        self.texts = texts;
+        Ok(())
+    }
+
+    /// Đoạn trống không có nút chữ, đúng như trình soạn thảo gửi.
+    fn request(&self, parent: Uuid, paragraphs: Paragraphs<'_>) -> EdDocSaveReq {
+        let mut request = self.f.request(parent, paragraphs);
+        for node in request.content["content"].as_array_mut().unwrap() {
+            if node["content"][0]["text"] == "" {
+                node.as_object_mut().unwrap().remove("content");
+            }
+        }
+        request
+    }
+
+    fn save(&mut self, paragraphs: Paragraphs<'_>) {
+        let texts = paragraphs
+            .iter()
+            .map(|(id, text)| ((*id).to_owned(), (*text).to_owned()))
+            .collect();
+        self.send(texts).unwrap();
+    }
+
+    fn binding(&self, scene: usize) -> AnchorBinding {
+        self.f
+            .read(|conn| anchor::read_current(conn, self.anchors[scene - 1]))
+            .unwrap()
+    }
+
+    /// Bản đang có với dấu của các cảnh còn chỗ. Kiểm luôn đoạn trích khớp chữ của vùng.
+    fn shown(&self) -> Vec<(String, String)> {
+        let mut marks: BTreeMap<(usize, i64, bool), String> = BTreeMap::new();
+        for scene in 1..=self.anchors.len() {
+            let binding = self.binding(scene);
+            if binding.attachment == Attachment::Lost {
+                continue;
+            }
+            let place = |boundary: &Boundary| {
+                let index = self
+                    .texts
+                    .iter()
+                    .position(|(id, _)| *id == boundary.paragraph_id)
+                    .unwrap();
+                (index, boundary.offset)
+            };
+            let (from, to) = (place(&binding.range.start), place(&binding.range.end));
+            let mut text = String::new();
+            let covered = self.texts.iter().enumerate().take(to.0 + 1).skip(from.0);
+            for (index, (_, whole)) in covered {
+                let chars: Vec<_> = whole.chars().collect();
+                let start = if index == from.0 { from.1 as usize } else { 0 };
+                let end = if index == to.0 {
+                    to.1 as usize
+                } else {
+                    chars.len()
+                };
+                if index != from.0 {
+                    text.push('\n');
+                }
+                text.extend(&chars[start..end]);
+            }
+            assert_eq!(binding.boundary_excerpt, Some(text));
+            *marks.entry((to.0, to.1, false)).or_default() += &format!("){scene}");
+            *marks.entry((from.0, from.1, true)).or_default() += &format!("{scene}(");
+        }
+        self.texts
+            .iter()
+            .enumerate()
+            .map(|(index, (id, text))| {
+                let mut shown = String::new();
+                for at in 0..=text.chars().count() {
+                    for opens in [false, true] {
+                        if let Some(mark) = marks.get(&(index, at as i64, opens)) {
+                            shown.push_str(mark);
+                        }
+                    }
+                    shown.extend(text.chars().nth(at));
+                }
+                (id.clone(), shown)
+            })
+            .collect()
+    }
+
+    /// Lần gắn, hàng việc còn mở của Timeline, việc còn mở ở Cần xử lý.
+    fn tallies(&self) -> [i64; 3] {
+        self.f.read(|conn| {
+            Ok(conn.query_row(
+                "SELECT (SELECT count(*) FROM anchor_revisions),
+                        (SELECT count(*) FROM tl_anchor_issues WHERE resolved_utc_ms IS NULL),
+                        (SELECT count(*) FROM review_queue
+                         WHERE item_kind = 'anchor_relink' AND state = 'open')",
+                [],
+                |row| Ok([row.get(0)?, row.get(1)?, row.get(2)?]),
+            )?)
+        })
+    }
+
+    fn open_issues(&self) -> i64 {
+        self.tallies()[1]
+    }
+
+    /// Phần cảnh trỏ đúng lần gắn hiện hành của mọi neo còn chỗ.
+    fn assert_parts_follow(&self) {
+        self.f.read(|conn| {
+            for (at, (scene, _)) in self.parts.iter().enumerate() {
+                let binding = anchor::read_current(conn, self.anchors[at])?.unwrap();
+                if binding.attachment == Attachment::Lost {
+                    continue;
+                }
+                let parts =
+                    super::super::super::parts::list(conn, self.f.target.context_id, *scene)?;
+                let link = parts[0].prose.or(parts[0].outline);
+                assert_eq!(link, Some((self.anchors[at], binding.binding_no)));
+            }
+            Ok(())
+        });
+    }
+}
+
+/// Lưu một lượt từ `before` sang chữ của `after`, rồi so chỗ của các cảnh với dấu trong `after`.
+#[track_caller]
+fn follows(before: Paragraphs<'_>, after: Paragraphs<'_>) {
+    let mut scenes = Scenes::new(before);
+    move_to(&mut scenes, after);
+    let missing = unmark(before).1.len() - unmark(after).1.len();
+    assert_eq!(scenes.open_issues(), missing as i64);
+}
+
+/// Lưu chữ của `after` rồi so chỗ của các cảnh với dấu trong đó.
+#[track_caller]
+fn move_to(scenes: &mut Scenes, after: Paragraphs<'_>) {
+    scenes.send(unmark(after).0).unwrap();
+    let expected: Vec<_> = after
+        .iter()
+        .map(|(id, text)| ((*id).to_owned(), (*text).to_owned()))
+        .collect();
+    assert_eq!(scenes.shown(), expected);
+    scenes.assert_parts_follow();
+}
+
+const SIX: Paragraphs<'_> = &[
+    ("a", "1(Trời mưa suốt đêm. Sáu ngồi chờ.)1"),
+    ("b", "2(Bà Tư đến."),
+    ("c", "Hai người im lặng.)2"),
+    ("d", "3(Đò sang sông.)3 4(Sáu nhìn bến. Gió lên.)4"),
+    ("e", "5(Nắng.)5"),
+    ("f", "6(Chợ đông. Người ta gọi nhau.)6"),
+];
+
+// Nghiệm thu P-G36, Mục tiêu và ca 1: sáu cảnh, mỗi cảnh sửa một từ trong cùng một lượt lưu.
+#[test]
+fn editing_a_word_in_each_of_six_scenes_keeps_them_all() {
+    follows(
+        SIX,
+        &[
+            ("a", "1(Trời mưa suốt ngày. Sáu ngồi chờ.)1"),
+            ("b", "2(Bà Năm đến."),
+            ("c", "Hai người im lặng.)2"),
+            ("d", "3(Xuồng sang sông.)3 4(Sáu nhìn trời. Gió lên.)4"),
+            ("e", "5(Mưa.)5"),
+            ("f", "6(Chợ vắng. Người ta gọi nhau.)6"),
+        ],
+    );
+}
+
+// Nghiệm thu P-G36 ca 1: một chữ cái, một từ, cả câu; ở giữa, đúng đầu và đúng cuối cảnh.
+#[test]
+fn editing_inside_a_scene_stretches_its_range() {
+    const BEFORE: Paragraphs<'_> = &[("a", "Gió. 1(Sáu nhìn bến. Đò sang. Bà cười.)1 Hết.")];
+    for after in [
+        "Gió. 1(Sáu nhìn bên. Đò sang. Bà cười.)1 Hết.",
+        "Gió. 1(Sáu nhìn bến. Xuồng sang. Bà cười.)1 Hết.",
+        "Gió. 1(Sáu nhìn bến. Chẳng thấy ai qua lại. Bà cười.)1 Hết.",
+        "Gió. 1(Tư nhìn bến. Đò sang. Bà cười.)1 Hết.",
+        "Gió. 1(Sáu nhìn bến. Đò sang. Bà khóc.)1 Hết.",
+        "Gió. 1(Sáu nhìn bến. Đò sang. Bà cười)1 Hết.",
+        "Gió. 1(nhìn bến. Đò sang. Bà cười.)1 Hết.",
+        "Gió. 1(Bến vắng.)1 Hết.",
+    ] {
+        follows(BEFORE, &[("a", after)]);
+    }
+    // Ba vai của phần cảnh theo cùng một luật.
+    for role in ["outline", "prose", "scene_prose"] {
+        let mut scenes = Scenes::with_role(BEFORE, role);
+        move_to(
+            &mut scenes,
+            &[("a", "Gió. 1(Sáu nhìn trời. Bà cười.)1 Hết.")],
+        );
+    }
+}
+
+// Nghiệm thu P-G36 ca 1: thay cùng một từ khắp đoạn, hai cảnh chung đoạn vẫn giáp nhau đúng chỗ.
+#[test]
+fn replacing_a_name_everywhere_keeps_the_border_between_scenes() {
+    follows(
+        &[("a", "1(Sáu nhìn bến. Sáu cười. )12(Đêm xuống. Sáu về.)2")],
+        &[(
+            "a",
+            "1(Ông Bảy nhìn bến. Ông Bảy cười. )12(Đêm xuống. Ông Bảy về.)2",
+        )],
+    );
+}
+
+// Nghiệm thu P-G36 ca 2: chèn đoạn mới và xóa đoạn ở giữa cảnh.
+#[test]
+fn paragraphs_added_or_removed_in_the_middle_keep_both_ends() {
+    const BEFORE: Paragraphs<'_> = &[("a", "Mở. 1(Một."), ("b", "Hai."), ("c", "Ba.)1 Kết.")];
+    follows(BEFORE, &[("a", "Mở. 1(Một."), ("c", "Ba.)1 Kết.")]);
+    follows(
+        BEFORE,
+        &[
+            ("a", "Mở. 1(Một."),
+            ("x", "Mới."),
+            ("b", "Hai."),
+            ("y", ""),
+            ("c", "Ba.)1 Kết."),
+        ],
+    );
+}
+
+// Nghiệm thu P-G36 ca 3: chữ viết thêm sau cảnh thuộc cảnh khi cảnh hết ở cuối đoạn hoặc giáp cảnh sau.
+#[test]
+fn text_after_the_last_word_joins_only_a_scene_that_ends_there() {
+    follows(&[("a", "Mở. 1(Một.)1")], &[("a", "Mở. 1(Một. Thêm nữa.)1")]);
+    follows(&[("a", "1(Một.)1 Hết.")], &[("a", "1(Một.)1 Thêm. Hết.")]);
+    follows(
+        &[("a", "Mở. 1(Một.)1")],
+        &[("a", "Mở. 1(Một.)1"), ("b", "Đoạn mới.")],
+    );
+    follows(
+        &[("a", "Mở. 1(Một.)1"), ("z", "Hết.")],
+        &[
+            ("a", "Mở. 1(Một thêm.)1"),
+            ("b", "Đoạn thêm."),
+            ("z", "Hết."),
+        ],
+    );
+    // Chữ đổi ở cuối cảnh mà đoạn mới tình cờ có chữ cũ: vẫn là đoạn mới.
+    follows(
+        &[("a", "1(Gió lên. Sáu cười.)1")],
+        &[("a", "1(Gió lên. Sáu khóc.)1"), ("b", "Hắn cười.")],
+    );
+}
+
+// Nghiệm thu P-G36 ca 4: Enter giữa đoạn đầu hoặc đoạn cuối, cảnh vẫn đủ chữ cũ.
+#[test]
+fn splitting_a_paragraph_keeps_the_part_that_moved_down() {
+    follows(
+        &[("a", "Mở. 1(Một. Hai."), ("b", "Ba. Bốn.)1")],
+        &[
+            ("a", "Mở. 1(Một."),
+            ("x", "Hai."),
+            ("b", "Ba."),
+            ("y", "Bốn.)1"),
+        ],
+    );
+    follows(
+        &[("a", "1(Một. Hai.)1 Hết.")],
+        &[("a", "1(Một."), ("x", "Mới gõ. Hai.)1 Hết.")],
+    );
+    // Tách ba, và viết đoạn mới sau phần cuối.
+    follows(
+        &[("a", "1(Một. Hai. Ba.)1")],
+        &[
+            ("a", "1(Một."),
+            ("x", "Hai."),
+            ("y", "Ba.)1"),
+            ("z", "Xong."),
+        ],
+    );
+    // Enter ngay đầu cảnh rồi viết đoạn mới phía trên: đoạn đó không thuộc cảnh.
+    follows(
+        &[("a", "1(Một. Hai.)1")],
+        &[("a", "Trước."), ("x", "1(Một. Hai.)1")],
+    );
+    // Phần sang đoạn mới chỉ có dấu câu.
+    follows(&[("a", "1(Một …)1")], &[("a", "1(Một"), ("x", "…)1")]);
+}
+
+// Nghiệm thu P-G36 ca 5: nối đoạn đầu vào đoạn trên, nối đoạn cuối với đoạn dưới.
+#[test]
+fn joining_paragraphs_carries_the_scene_into_the_receiving_paragraph() {
+    follows(
+        &[
+            ("a", "Mở."),
+            ("b", "1(Một."),
+            ("c", "Hai.)1"),
+            ("d", "Kết."),
+        ],
+        &[("a", "Mở.1(Một."), ("c", "Hai.)1Kết.")],
+    );
+    // Cả cảnh nằm trong đoạn được nối.
+    follows(
+        &[("a", "Mở đầu."), ("b", "1(Một.)1 Hai.")],
+        &[("a", "Mở đầu.1(Một.)1 Hai.")],
+    );
+    // Chọn từ giữa đoạn trên tới giữa đoạn đầu của cảnh rồi xóa.
+    follows(
+        &[
+            ("a", "Mở đầu dài."),
+            ("b", "1(Một hai ba. Bốn năm."),
+            ("c", "Sáu.)1"),
+        ],
+        &[("a", "Mở 1(ba. Bốn năm."), ("c", "Sáu.)1")],
+    );
+    // Hai cảnh ở hai đoạn được nối: vẫn giáp nhau tại chỗ nối, chữ gõ thêm ở đó thuộc cảnh trước.
+    follows(
+        &[("a", "1(Một.)1"), ("b", "2(Hai.)2")],
+        &[("a", "1(Một.)12(Hai.)2")],
+    );
+    follows(
+        &[("a", "1(Một.)1"), ("b", "2(Hai.)2")],
+        &[("a", "1(Một. Rồi )12(Hai.)2")],
+    );
+}
+
+// Nghiệm thu P-G36 ca 6: mất đoạn đầu hoặc đoạn cuối thì co về đoạn còn lại, trở lại thì cảnh lại đủ.
+#[test]
+fn losing_an_end_paragraph_shrinks_the_scene_until_it_comes_back() {
+    const FULL: Paragraphs<'_> = &[
+        ("a", "1(Một."),
+        ("b", "Hai."),
+        ("c", "Ba.)1"),
+        ("z", "Hết."),
+    ];
+    let shrunk: [Paragraphs<'_>; 3] = [
+        &[("b", "1(Hai."), ("c", "Ba.)1"), ("z", "Hết.")],
+        &[("a", "1(Một."), ("b", "Hai.)1"), ("z", "Hết.")],
+        &[("b", "1(Hai.)1"), ("z", "Hết.")],
+    ];
+    for after in shrunk {
+        let mut scenes = Scenes::new(FULL);
+        move_to(&mut scenes, after);
+        assert_eq!(scenes.open_issues(), 0);
+        move_to(&mut scenes, FULL);
+    }
+    // Hai lần co rồi hoàn tác một lượt.
+    let mut scenes = Scenes::new(FULL);
+    move_to(&mut scenes, shrunk[1]);
+    move_to(&mut scenes, shrunk[2]);
+    move_to(&mut scenes, FULL);
+}
+
+// Nghiệm thu P-G36 ca 7: xóa cả cảnh có đúng một việc; hoàn tác thì cảnh về chỗ và việc tự đóng.
+#[test]
+fn undoing_a_deleted_scene_returns_it_and_closes_the_task() {
+    let cases: [(Paragraphs<'_>, Paragraphs<'_>); 5] = [
+        (
+            &[
+                ("a", "Mở."),
+                ("b", "1(Một."),
+                ("c", "Hai.)1"),
+                ("d", "Hết."),
+            ],
+            &[("a", "Mở."), ("d", "Hết.")],
+        ),
+        // Trình soạn thảo để lại một đoạn trống khi xóa cả vùng chọn.
+        (
+            &[
+                ("a", "Mở."),
+                ("b", "1(Một."),
+                ("c", "Hai.)1"),
+                ("d", "Hết."),
+            ],
+            &[("a", "Mở."), ("b", ""), ("d", "Hết.")],
+        ),
+        // Cảnh ở giữa hai cảnh khác trong cùng đoạn.
+        (
+            &[("a", "2(Câu một. )21(Câu hai. )13(Câu ba.)3")],
+            &[("a", "2(Câu một. )23(Câu ba.)3")],
+        ),
+        // Cảnh ở đầu và ở cuối đoạn, cạnh cảnh khác.
+        (&[("a", "1(Một. )12(Hai.)2")], &[("a", "2(Hai.)2")]),
+        // Chữ của cảnh còn một chỗ giống khác ở đoạn khác.
+        (
+            &[("a", "1(Sáu cười.)1"), ("b", "Sáu cười. Sáu cười.")],
+            &[("b", "Sáu cười. Sáu cười.")],
+        ),
+    ];
+    for (full, without) in cases {
+        let mut scenes = Scenes::new(full);
+        move_to(&mut scenes, without);
+        assert_eq!(scenes.tallies()[1..], [1, 1], "{without:?}");
+        move_to(&mut scenes, full);
+        assert_eq!(scenes.tallies()[1..], [0, 0], "{full:?}");
+        let codes: (String, i64) = scenes.f.read(|conn| {
+            Ok(conn.query_row(
+                "SELECT resolution_code, count(*) FROM tl_anchor_issues",
+                [],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )?)
+        });
+        assert_eq!(codes, ("relinked".into(), 1));
+    }
+}
+
+// Nghiệm thu P-G36 ca 8: cắt cả cảnh dán chỗ khác, đoạn nhận ID mới.
+#[test]
+fn a_cut_scene_follows_its_only_copy() {
+    let before: Paragraphs<'_> = &[
+        ("a", "1(Một."),
+        ("b", "Hai.)1"),
+        ("c", "2(Ba.)2"),
+        ("d", "Hết."),
+    ];
+    follows(
+        before,
+        &[
+            ("c", "2(Ba.)2"),
+            ("d", "Hết."),
+            ("x", "1(Một."),
+            ("y", "Hai.)1"),
+        ],
+    );
+    // Đoạn trống ở chỗ cắt không giữ cảnh lại.
+    follows(
+        before,
+        &[
+            ("a", ""),
+            ("c", "2(Ba.)2"),
+            ("x", "1(Một."),
+            ("y", "Hai.)1"),
+            ("d", "Hết."),
+        ],
+    );
+    // Dán vào cuối đoạn của cảnh khác: hai cảnh giáp nhau, không chồng.
+    follows(
+        &[("a", "1(Một. )1Hai. 2(Ba.)2")],
+        &[("a", "Hai. 2(Ba.)21(Một. )1")],
+    );
+    // Hai bản dán, hoặc dán lọt giữa cảnh khác: hỏi lại.
+    follows(
+        before,
+        &[
+            ("c", "2(Ba.)2"),
+            ("x", "Một."),
+            ("y", "Hai."),
+            ("x2", "Một."),
+            ("y2", "Hai."),
+        ],
+    );
+    follows(
+        &[("a", "1(Một.)1"), ("c", "2(Ba. Bốn.)2")],
+        &[("c", "2(Ba. Một. Bốn.)2")],
+    );
+}
+
+// Nghiệm thu P-G36 ca 8: cảnh bị cắt không nhận chữ giống mà cảnh khác đang giữ.
+#[test]
+fn a_deleted_scene_does_not_take_text_that_belongs_to_another() {
+    follows(
+        &[("a", "1(Sáu cười.)1"), ("b", "2(Đêm. Sáu cười.)2")],
+        &[("b", "2(Đêm. Sáu cười.)2")],
+    );
+}
+
+// Nghiệm thu P-G36 ca 9: gõ đúng ranh giới thì thuộc cảnh trước; khúc xóa vắt qua cắt mỗi cảnh một phần.
+#[test]
+fn the_border_between_two_scenes_never_overlaps() {
+    let before: Paragraphs<'_> = &[("a", "1(Câu một. )12(Rồi hai. Đêm ba.)2")];
+    for after in [
+        "1(Câu một. Thêm. )12(Rồi hai. Đêm ba.)2",
+        // Chữ gõ trùng chữ đầu của cảnh sau.
+        "1(Câu một. Rồi chen. )12(Rồi hai. Đêm ba.)2",
+        "1(Câu )12(hai. Đêm ba.)2",
+        "1(Câu mới)12( Đêm ba.)2",
+    ] {
+        follows(before, &[("a", after)]);
+    }
+    // Hai cảnh vốn chồng nhau thì vẫn chồng như cũ.
+    follows(
+        &[("a", "1(Một. 2(Hai. )1Ba.)2")],
+        &[("a", "1(Một. 2(Hai rồi. )1Ba.)2")],
+    );
+}
+
+/// Ghi mất bằng ca dùng của M4 khi chữ vẫn còn, như kho đã bị luật cũ gỡ chỗ.
+fn mark_lost(scenes: &Scenes, scene: usize) {
+    use super::super::super::parts::{PartKey, Problem, Role, report};
+    let key = PartKey {
+        context_id: scenes.f.target.context_id,
+        part_id: scenes.parts[scene - 1].1,
+    };
+    let now = NOW + 1;
+    scenes
+        .f
+        .fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            report(tx, key, Role::Prose, Problem::Lost, now).map(drop)
+        })
+        .unwrap();
+}
+
+// Nghiệm thu P-G36 ca 10: kho đang dùng có cảnh mất chỗ mà chữ còn, lượt lưu nào của Chương cũng dò.
+#[test]
+fn an_old_lost_scene_returns_when_its_text_has_one_place() {
+    let before: Paragraphs<'_> = &[("a", "1(Một."), ("b", "Hai.)1"), ("z", "Hết.")];
+    let mut scenes = Scenes::new(before);
+    mark_lost(&scenes, 1);
+    assert_eq!(scenes.open_issues(), 1);
+    move_to(
+        &mut scenes,
+        &[("a", "1(Một."), ("b", "Hai.)1"), ("z", "Hết rồi.")],
+    );
+    assert_eq!(scenes.open_issues(), 0);
+
+    // Hai chỗ cùng nguyên văn, hoặc chỗ đó đã thuộc cảnh khác: vẫn chờ tác giả.
+    for (before, after) in [
+        ("1(Sáu cười.)1 Sáu cười. Hết.", "Sáu cười. Sáu cười. Xong."),
+        (
+            "2(Đêm. 1(Sáu cười.)1 Gió.)2 Hết.",
+            "2(Đêm. Sáu cười. Gió.)2 Xong.",
+        ),
+    ] {
+        let mut scenes = Scenes::new(&[("a", before)]);
+        mark_lost(&scenes, 1);
+        move_to(&mut scenes, &[("a", after)]);
+        assert_eq!(scenes.open_issues(), 1);
+    }
+}
+
+// Nghiệm thu P-G36 ca 10: hai cảnh đang mất có cùng nguyên văn thì không cảnh nào được gắn.
+#[test]
+fn two_lost_scenes_with_the_same_text_both_wait() {
+    let mut scenes = Scenes::new(&[
+        ("a", "1(Sáu cười.)1"),
+        ("b", "2(Sáu cười.)2"),
+        ("z", "Hết."),
+    ]);
+    move_to(&mut scenes, &[("z", "Hết.")]);
+    move_to(&mut scenes, &[("x", "Sáu cười."), ("z", "Hết.")]);
+    assert_eq!(scenes.open_issues(), 2);
+    // Cả hai chữ về đúng chỗ cũ thì cả hai cảnh trở lại.
+    move_to(
+        &mut scenes,
+        &[
+            ("a", "1(Sáu cười.)1"),
+            ("b", "2(Sáu cười.)2"),
+            ("z", "Hết."),
+        ],
+    );
+    assert_eq!(scenes.open_issues(), 0);
+}
+
+// Nghiệm thu P-G36 ca 10: tác giả đã bỏ gắn thì chữ trở lại cũng không gắn lại.
+#[test]
+fn an_unlinked_scene_does_not_return() {
+    let full: Paragraphs<'_> = &[("a", "1(Một.)1"), ("z", "Hết.")];
+    let mut scenes = Scenes::new(full);
+    move_to(&mut scenes, &[("z", "Hết.")]);
+    scenes
+        .f
+        .fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            super::super::super::parts::unlink(
+                tx,
+                super::super::super::parts::PartKey {
+                    context_id: scenes.f.target.context_id,
+                    part_id: scenes.parts[0].1,
+                },
+                super::super::super::parts::Role::Prose,
+                NOW + 1,
+            )
+        })
+        .unwrap();
+    scenes.save(&[("a", "Một."), ("z", "Hết.")]);
+    assert_eq!(scenes.binding(1).attachment, Attachment::Lost);
+}
+
+// Nghiệm thu P-G36 ca 10b: một trăm lượt viết tiếp không thêm lần gắn, không giữ bản lưu giữa buổi.
+#[test]
+fn a_hundred_saves_at_the_end_add_no_history() {
+    let mut scenes = Scenes::new(&[("a", "1(Một.)1"), ("b", "2(Hai.)2")]);
+    let mut text = "Hai.".to_owned();
+    for round in 0..100 {
+        text.push_str(if round % 7 == 0 { " Sáu" } else { " đi" });
+        scenes.save(&[("a", "Một."), ("b", &text)]);
+    }
+    assert_eq!(scenes.tallies(), [3, 0, 0]);
+    let binding = scenes.binding(2);
+    assert_eq!(binding.binding_no, 2);
+    assert_eq!(binding.range.revision_id, scenes.revision);
+    assert_eq!(binding.boundary_excerpt, Some(text));
+    scenes.assert_parts_follow();
+
+    let held = || -> i64 {
+        scenes.f.read(|conn| {
+            Ok(conn.query_row(
+                "SELECT count(DISTINCT revision_id) FROM anchor_revisions",
+                [],
+                |row| row.get(0),
+            )?)
+        })
+    };
+    let revisions = || -> i64 {
+        scenes.f.read(|conn| {
+            Ok(conn.query_row("SELECT count(*) FROM doc_revisions", [], |row| row.get(0))?)
+        })
+    };
+    assert_eq!(held(), 2);
+    let before = revisions();
+    assert!(before > 100);
+    let year = 366 * 24 * 60 * 60 * 1000;
+    let later = scenes.f.read(|conn| {
+        Ok(
+            conn.query_row("SELECT max(saved_utc_ms) FROM doc_revisions", [], |row| {
+                row.get::<_, i64>(0)
+            })?,
+        )
+    }) + year;
+    prune_history(&scenes.f.fixture.vault, later).unwrap();
+    assert!(revisions() < 20, "{} of {before} kept", revisions());
+}
+
+// Nghiệm thu P-G36, Hợp đồng: lần gắn còn bảng khác trỏ tới thì giữ nguyên và ghi lần mới.
+#[test]
+fn a_binding_used_elsewhere_is_not_rewritten() {
+    let mut scenes = Scenes::new(&[("a", "1(Một.)1")]);
+    move_to(&mut scenes, &[("a", "1(Một. Hai.)1")]);
+    let used = scenes.binding(1);
+    let evidence = Uuid::new_v4();
+    scenes
+        .f
+        .fixture
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO relation_evidence (evidence_id, context_id, link_object_id, link_kind,
+                    anchor_id, binding_no, basis_role, created_utc_ms)
+                 SELECT ?1, ?2, object_id, kind, ?4, ?5, 'x', ?6 FROM objects WHERE object_id = ?3",
+                params![
+                    evidence.as_bytes(),
+                    scenes.f.target.context_id.to_bytes(),
+                    scenes.parts[0].0.as_bytes(),
+                    scenes.anchors[0].as_bytes(),
+                    used.binding_no,
+                    NOW
+                ],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    move_to(&mut scenes, &[("a", "1(Một. Hai. Ba.)1")]);
+    assert_eq!(scenes.binding(1).binding_no, used.binding_no + 1);
+    let kept = scenes
+        .f
+        .read(|conn| anchor::read_binding(conn, scenes.anchors[0], used.binding_no));
+    assert_eq!(kept, Some(used));
+}
+
+// Nghiệm thu P-G36 ca 11: khôi phục mốc cũ như lượt lưu, cả lúc mất lẫn lúc trở lại.
+#[test]
+fn restoring_an_earlier_revision_moves_loses_and_returns_scenes() {
+    let first: Paragraphs<'_> = &[("a", "1(Một."), ("b", "Hai.)1"), ("z", "Hết.")];
+    let mut scenes = Scenes::new(first);
+    let start = scenes.revision;
+    move_to(
+        &mut scenes,
+        &[("a", "1(Một rưỡi."), ("b", "Hai.)1"), ("z", "Hết.")],
+    );
+    move_to(&mut scenes, &[("z", "Hết.")]);
+    assert_eq!(scenes.open_issues(), 1);
+    let gone = scenes.revision;
+    let restore = |scenes: &mut Scenes, source, texts: Paragraphs<'_>| {
+        let request = VerRestoreReq {
+            expected_rev: scenes.revision,
+            ..scenes.f.restore_request(source)
+        };
+        scenes.revision = ver_restore(&scenes.f.editor, request, NOW)
+            .unwrap()
+            .revision_id;
+        scenes.texts = unmark(texts).0;
+    };
+    // Bản đầu khác nguyên văn lúc mất, nên cảnh chờ; hoàn tác về bản có đúng chữ thì cảnh trở lại.
+    restore(&mut scenes, start, first);
+    assert_eq!(scenes.open_issues(), 1);
+
+    let mut scenes = Scenes::new(first);
+    let start = scenes.revision;
+    let blank = scenes.f.blank;
+    restore(&mut scenes, blank, &[]);
+    assert_eq!(scenes.open_issues(), 1);
+    restore(&mut scenes, start, first);
+    assert_eq!(scenes.open_issues(), 0);
+    assert_eq!(scenes.shown()[0].1, "1(Một.");
+    scenes.assert_parts_follow();
+    assert_ne!(gone, start);
+}
+
+// Nghiệm thu P-G36 ca 11: đầu làm việc sang phiên bản khác, cảnh so với bản nó đang gắn.
+#[test]
+fn a_new_version_compares_with_the_bound_revision() {
+    let mut scenes = Scenes::new(&[("a", "1(Một. Hai.)1 Hết.")]);
+    scenes.revision = ver_create(
+        &scenes.f.fixture.vault,
+        VerCreateReq {
+            op_id: OpId::new(),
+            context_id: scenes.f.target.context_id,
+            doc_id: scenes.f.target.doc_id,
+            expected_rev: scenes.revision,
+            source_revision_id: Some(scenes.f.blank),
+            label: None,
+        },
+        NOW,
+    )
+    .unwrap()
+    .revision_id;
+    move_to(&mut scenes, &[("a", "1(Một. Ba.)1 Hết.")]);
+    assert_eq!(scenes.open_issues(), 0);
+}
+
+// Nghiệm thu P-G36 ca 12: Timeline tắt vẫn dời, vẫn gắn lại và đóng việc trong cùng lượt lưu.
+#[test]
+fn a_disabled_timeline_still_returns_the_scene() {
+    let full: Paragraphs<'_> = &[("a", "1(Một.)1"), ("z", "Hết.")];
+    let mut scenes = Scenes::new(full);
+    move_to(&mut scenes, &[("z", "Hết.")]);
+    assert_eq!(scenes.tallies()[1..], [1, 1]);
+    set_feature(
+        &scenes.f.fixture.vault,
+        ScopeTarget::Story(scenes.f.fixture.story),
+        false,
+    );
+    move_to(&mut scenes, full);
+    assert_eq!(scenes.tallies()[1..], [0, 0]);
+    move_to(&mut scenes, &[("a", "1(Một hai.)1"), ("z", "Hết.")]);
+}
+
+// Nghiệm thu P-G36 ca 12: gửi lại cùng `op_id` không ghi thêm; lỗi khi đóng việc quay lui cả lượt lưu.
+#[test]
+fn replay_and_failure_leave_the_returning_scene_consistent() {
+    let mut scenes = Scenes::new(&[("a", "1(Một.)1"), ("z", "Hết.")]);
+    move_to(&mut scenes, &[("z", "Hết.")]);
+    let full = [("a", "Một."), ("z", "Hết.")];
+    let fail = "CREATE TRIGGER fail_close BEFORE UPDATE ON review_queue
+                BEGIN SELECT RAISE(ABORT, 'close failed'); END";
+    let run = |sql: &str| {
+        scenes
+            .f
+            .fixture
+            .vault
+            .write(DbFile::Workspace, |tx| Ok(tx.execute_batch(sql)?))
+            .unwrap();
+    };
+    run(fail);
+    let tallies = scenes.tallies();
+    let failed = scenes.request(scenes.revision, &full);
+    assert_eq!(scenes.f.send(failed).unwrap_err().code, "db.integrity");
+    assert_eq!(scenes.tallies(), tallies);
+    assert_eq!(scenes.binding(1).attachment, Attachment::Lost);
+
+    run("DROP TRIGGER fail_close");
+    let first = scenes.request(scenes.revision, &full);
+    let mut replay = scenes.request(scenes.revision, &full);
+    replay.op_id = first.op_id;
+    let saved = scenes.f.send(first).unwrap();
+    let after = scenes.tallies();
+    assert_eq!(after, [tallies[0] + 1, 0, 0]);
+    assert_eq!(
+        scenes.f.send(replay).unwrap().revision_id,
+        saved.revision_id
+    );
+    assert_eq!(scenes.tallies(), after);
+}
+
+// Ca kề P-G36: kéo một đoạn đi chỗ khác không kéo cảnh phủ lên cảnh khác; kéo cả cảnh thì cảnh theo.
+#[test]
+fn dragging_paragraphs_does_not_spread_a_scene_over_another() {
+    let before: Paragraphs<'_> = &[
+        ("a", "1(Một."),
+        ("b", "Hai."),
+        ("c", "Ba.)1"),
+        ("d", "2(Bốn."),
+        ("e", "Năm.)2"),
+    ];
+    follows(
+        before,
+        &[
+            ("a", "1(Một."),
+            ("b", "Hai.)1"),
+            ("d", "2(Bốn."),
+            ("e", "Năm.)2"),
+            ("c", "Ba."),
+        ],
+    );
+    follows(
+        before,
+        &[
+            ("d", "2(Bốn."),
+            ("e", "Năm.)2"),
+            ("a", "1(Một."),
+            ("b", "Hai."),
+            ("c", "Ba.)1"),
+        ],
+    );
+}
+
+// Bất biến 6: bản trước lượt lưu đọc một lần, mỗi đoạn so một lần, dù có bao nhiêu cảnh.
+#[test]
+fn many_scenes_share_one_reading_of_the_previous_text() {
+    let (text, starts) = crowded(50, |index| format!("Sáu {index:03}. "));
+    let mut scenes = Scenes::new(&[("q", &text)]);
+    for &at in &starts {
+        scenes.attach("scene_prose", ("q", at), ("q", at + 8));
+    }
+    let edited = format!("Ừ, {text}");
+    let ((), visits) = with_breakpoints(&[], || scenes.save(&[("q", &edited)])).unwrap();
+    assert_eq!(scenes.open_issues(), 0);
+    assert_eq!(visits["n3.anchor.read_source"], 1);
+    assert_eq!(visits["n3.anchor.compare_paragraph"], 1);
+}
+
+// Nghiệm thu P-G36, Bất biến 6, số đo: Chương 20.000 tiếng, 500 cảnh, so với luật cũ của neo thường.
+// Chạy tay ở bản phát hành với --ignored --nocapture.
+#[test]
+#[ignore = "500 scenes in 20000 words, timing only"]
+fn saves_with_500_scenes() {
+    use std::time::{Duration, Instant};
+    let sentence = |index: usize| {
+        format!("Sáu {index:03} nhìn bến, gió lùa qua mái chèo. ")
+            + &"Đò sang sông chậm. ".repeat(7)
+    };
+    let texts: Vec<_> = (0..500)
+        .collect::<Vec<_>>()
+        .chunks(10)
+        .map(|scenes| {
+            scenes
+                .iter()
+                .map(|&index| sentence(index))
+                .collect::<String>()
+        })
+        .collect();
+    let ids: Vec<_> = (0..texts.len()).map(|index| format!("q{index}")).collect();
+    let hooks: [(&str, Box<dyn AnchorSaveHook>); 2] = [
+        ("excerpt", Box::new(ExcerptAnchorSave)),
+        ("span", Box::new(TimelineAnchorSave)),
+    ];
+    for (name, hook) in hooks {
+        let paragraphs: Vec<_> = ids
+            .iter()
+            .map(|id| &**id)
+            .zip(texts.iter().map(|t| &**t))
+            .collect();
+        let mut scenes = Scenes::with_hook(&paragraphs, "scene_prose", hook);
+        for (paragraph, (id, _)) in paragraphs.iter().enumerate() {
+            let mut at = 0;
+            for scene in paragraph * 10..paragraph * 10 + 10 {
+                let end = at + sentence(scene).chars().count() as i64;
+                scenes.attach("scene_prose", (id, at), (id, end));
+                at = end;
+            }
+        }
+        let median = |mut times: Vec<Duration>| {
+            times.sort();
+            times[times.len() / 2]
+        };
+        let mut changed = texts.clone();
+        // Gõ ở đoạn cuối: một cảnh đổi. Thêm chữ ở đầu mọi đoạn: 500 cảnh cùng dời.
+        for (kind, from) in [("typing", texts.len() - 1), ("moving all", 0)] {
+            let mut times = Vec::new();
+            for _ in 0..7 {
+                for text in &mut changed[from..] {
+                    text.insert_str(0, "Ừ, ");
+                }
+                let sent = ids.iter().cloned().zip(changed.iter().cloned()).collect();
+                let clock = Instant::now();
+                scenes.send(sent).unwrap();
+                times.push(clock.elapsed());
+            }
+            eprintln!("{name}, {kind}: {:?}", median(times));
+        }
+        assert_eq!(scenes.open_issues(), 0);
+    }
+    // Cảnh đang mất: mỗi lượt lưu có thêm một lượt tìm trên cả Chương.
+    let paragraphs: Vec<_> = ids
+        .iter()
+        .map(|id| &**id)
+        .zip(texts.iter().map(|t| &**t))
+        .collect();
+    let mut scenes = Scenes::new(&paragraphs);
+    for (id, _) in &paragraphs {
+        scenes.attach("scene_prose", (id, 0), (id, 40));
+    }
+    scenes.save(&[("z", "Hết.")]);
+    assert_eq!(scenes.open_issues(), 50);
+    let replaced: Vec<_> = texts
+        .iter()
+        .map(|text| text.replace("Sáu", "Tám"))
+        .collect();
+    for round in 0..3 {
+        let last = format!("Hết {round}.");
+        let mut sent: Vec<_> = ids
+            .iter()
+            .map(|id| format!("n{id}"))
+            .zip(replaced.clone())
+            .collect();
+        sent.push(("z".into(), last));
+        let clock = Instant::now();
+        scenes.send(sent).unwrap();
+        eprintln!("50 lost scenes: {:?}", clock.elapsed());
+    }
+    assert_eq!(scenes.open_issues(), 50);
+}
