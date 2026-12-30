@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Cài đặt, trang Truyện.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 31/12 theo câu hỏi của người làm P-G34 (#1461).
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -32,6 +32,7 @@ Mở Lilikan lần đầu, Thư viện trống, bấm «Nhập bản thảo…»
 | 3 | Hàng Chương: bấm tên để sửa; ⋯ có «Gộp vào Chương trước», «Bỏ»; bấm đúp hay Enter mở đoạn đầu | làm được cả bằng phím; hàng đã bỏ mờ đi, có «Lấy lại» |
 | 4 | Đích: «Truyện mới» (chọn sẵn khi Thư viện trống), hoặc Truyện có sẵn với «Quyển mới», «Cuối Truyện», một Quyển | mở từ ⋯ của Truyện thì chọn sẵn Truyện đó, «Quyển mới» |
 | 5 | «Không giữ được»: 12 ảnh, 3 bình luận… | một dòng gọn, mở ra thì đủ; không có gì thì không hiện |
+| 5b | Tệp có dòng trống giữa các đoạn | ô «Bỏ dòng trống giữa các đoạn» theo ca 5c của [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md); đổi ô thì đoạn mở đầu xem trước đổi theo. Không có dòng trống nào thì không hiện |
 | 6 | Bảng mã cũ, `.doc`, có mật khẩu, tệp hỏng | câu của lõi kèm cách làm tiếp; nút «Chọn tệp khác…» |
 | 7 | Đang nhập | thẻ việc như xuất; Hủy được; rời màn rồi quay lại còn thấy |
 | 8 | Nhập xong | tới Truyện, thông báo «Đã nhập 60 Chương» kèm «Mở Chương cuối» và «Bỏ lượt nhập này» |
