@@ -17,7 +17,7 @@
 | 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 100–118 | 100–118 | 248 |
 | 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 138–200 | 138–200 | 143 |
 | 4 | `app/src/app/DocPane.svelte` | dòng 1–126 | 1–126 | 608 |
-| 5 | `docs/phieu/P-F46-cot-phien-ban-luot-hai.md` | dòng 24–60 | 24–60 | 574 |
+| 5 | `docs/phieu/P-F46-cot-phien-ban-luot-hai.md` | dòng 24–60 | 24–60 | 581 |
 
 ## Mục tiêu
 

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** M7, `timeline.v1`, `moc.v1`.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 8. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 5, 6 (TL 29/12).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 8. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 5, 6 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** —
+- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -25,7 +25,7 @@
 ## Bất biến
 
 1. So hai chỗ trong cùng Chương bằng vị trí trong bản văn hiện hành, không bằng lúc ghi.
-2. Neo mất: dữ kiện vào Cần gắn lại; trong lúc chờ coi như bắt đầu ở đầu Chương và ghi «không chắc».
+2. Neo của dữ kiện là **vùng hai đầu** như cảnh ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md)): sửa chữ trong đoạn không làm mất. Neo mất: dữ kiện vào Cần gắn lại (loại việc `moc_unresolved`); trong lúc chờ coi như bắt đầu ở đầu Chương và ghi «không chắc».
 3. **Một chỗ, một neo:** ghi dữ kiện mới từ giữa Chương cũng đóng dữ kiện trước ở đúng chỗ đó. Biên cuối của dữ kiện trước và biên đầu của dữ kiện sau dùng **chung một neo**; gắn lại một lần thì cả hai theo. Biên cuối mất chỗ cũng coi là đầu Chương, «không chắc». Đọc bằng lần gắn hiện hành, không bằng `binding_no` lúc ghi.
 4. Tra ở mức Chương là tra lúc **bắt đầu** Chương, như [P-M47](P-M47-trang-thai-theo-moc.md): dữ kiện bắt đầu giữa Chương 12 chưa có hiệu lực ở Chương 12, có hiệu lực từ Chương 13.
 
@@ -34,6 +34,7 @@
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu, lưu qua đường thật của N3 | như Mục tiêu |
+| 1b | Sửa một chữ trong đoạn 7 | vẫn chắc, không việc nào |
 | 2 | Xóa đoạn 7 | Cần gắn lại; không chắc |
 | 3 | Dời đoạn 7 lên đầu Chương | cả hai cảnh ra «cụt hai ngón» |
 | 4 | Tra tại Chương 12, không nêu cảnh; tra tại Chương 13 | «đủ ngón»; «cụt hai ngón» |
@@ -56,7 +57,7 @@
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-06, MHT-12.
-- **Ngoài miền:** dấu «đổi giữa Chương» ở lưới (phiếu nối màn thêm sau, vì lưới lấy Chương làm cột); neo ở bản dịch hoặc phiên bản không phải bản chính.
+- **Ngoài miền:** lệnh và nút gắn lại cho dữ kiện (phiếu sau; ca 8 thử bằng hàm của lõi); dấu «đổi giữa Chương» ở lưới (phiếu nối màn thêm sau, vì lưới lấy Chương làm cột); neo ở bản dịch hoặc phiên bản không phải bản chính.
 
 ## Tiến độ
 
@@ -67,7 +68,7 @@
 
 ## Nghiệm thu
 
-- [ ] Đủ 7 ca của Bảng ca, đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca, đỏ trước khi sửa.
 - [ ] Bộ thử neo của N3, M4 đạt.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

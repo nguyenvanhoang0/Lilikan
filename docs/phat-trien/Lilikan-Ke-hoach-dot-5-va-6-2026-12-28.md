@@ -75,3 +75,4 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 16. Bản đầu có xuất được cả Truyện theo bản dịch không. TL đề xuất có: ô «Ngôn ngữ» ở hộp Xuất, Chương chưa dịch thì nêu tên và bỏ qua.
 17. **Đã chốt 30/12 14:09:** lấy lại Quyển vừa cất thì hồ sơ, ý, cảnh dự kiến về lại Quyển (P-G33).
 18. **Đã chốt 30/12 15:41:** cảnh chưa ghi giờ vẫn là việc trong Cần xử lý khi bật Thời gian thế giới hoặc Lịch; tắt thì không. Bật rồi thì chỉ tính cảnh viết từ lúc bật, phần trước chỉ vào khi tác giả bấm quét (P-G39, P-E40).
+19. Bản đầu có trang «Thư viện chức năng» ở Trợ giúp hay không: mọi chức năng, một câu, nơi mở, chỗ bật (KHUNG-06, chốt 02/12; MD-175). TL đề xuất có, chỉ là danh mục; đếm số lần dùng để đợt 6.

@@ -10,7 +10,7 @@
 
 | Nói với khách | Phiếu đã gộp |
 |---|---|
-| Viết không cần mạng, truyện nằm trong một thư mục trên máy bạn | nền của app |
+| Viết không cần mạng, truyện nằm trên máy bạn; bản sao lưu nằm trong thư mục bạn chọn | nền của app |
 | Mở lại là vào đúng chỗ đang viết dở | [P-B76](../../phieu/P-B76-viet-tiep-va-thanh-trang-thai.md) (màn); nối tiếp ở P-E26, nên chỉ nói «mở lại đúng Chương đang viết» |
 | Xếp truyện theo Quyển, Chương; dời Chương sang chỗ khác | [P-E02](../../phieu/P-E02-tao-quyen-va-doi-chuong-that.md) |
 | Ghi ý tưởng, gắn thẻ, theo dõi ý nào đã dùng | [P-B46](../../phieu/P-B46-noi-trang-y-tuong.md); nơi dùng từ [P-E06](../../phieu/P-E06-noi-dung-va-the-y-tuong.md) |

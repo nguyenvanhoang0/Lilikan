@@ -35,6 +35,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 2 | [P-F44](../phieu/P-F44-khep-phien-luon-co-moc.md) | Khép phiên luôn có mốc (thêm 30/12) | P-E25, P-E93 |
 | 2 | [P-F45](../phieu/P-F45-trang-y-tuong-bao-loi-tai-cho.md) | Trang Ý tưởng báo lỗi tại chỗ (thêm 30/12) | P-E29 |
 | 3 | [P-F46](../phieu/P-F46-cot-phien-ban-luot-hai.md) | Cột Phiên bản lượt hai (thêm 30/12) | P-E25, P-G19 |
+| 1 | [P-F69](../phieu/P-F69-phien-ban-va-so-sanh-doc-duoc.md) | Phiên bản và So sánh: đủ rộng, phím chạy ngay, hàng có giờ sửa (thêm 30/12) | — |
 | 2 | [P-F47](../phieu/P-F47-ban-chinh-mot-nghia.md) | «Bản chính» một nghĩa (thêm 30/12) | P-E25 |
 | 4 | [P-F48](../phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md) | Ghi đã gửi bản nào cho ai (thêm 30/12) | P-F46 |
 | 3 | [P-F49](../phieu/P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md) | Hành trình viết sau khi nghỉ (thêm 30/12) | P-G20, P-E34 |
@@ -88,6 +89,7 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 0 | [P-F01](../phieu/P-F01-bam-giay-trong-la-viet-duoc.md) | Tờ giấy trong Soạn thảo: bấm chỗ trống là viết được, đứng giữa, chỉ có viền, cuối bài có khoảng trống | — |
 | 0 | [P-F03](../phieu/P-F03-don-soan-thao-sau-doi-chieu.md) | Dọn Soạn thảo và thêm định dạng ở thanh nổi, menu chuột phải | — |
 | 2 | [P-F05](../phieu/P-F05-menu-tai-lieu-du-lenh.md) | ⋯ của tài liệu đủ lệnh (thêm 29/12) | P-F03, P-E25, P-E33, P-A99, P-F13 |
+| 1 | [P-F70](../phieu/P-F70-tim-ra-chuc-nang-va-tro-giup.md) | Bảng lệnh tới được mọi trang; Trợ giúp đủ mục (thêm 30/12) | — |
 | 0 | [P-F06](../phieu/P-F06-xep-thu-tu-chuong-ngoai-quyen.md) | Truyện chưa chia Quyển cũng xếp lại được Chương; Chương ngoài Quyển đặt được vào giữa mạch | — |
 | 1 | [P-F07](../phieu/P-F07-gach-chan-gach-ngang-lien-ket.md) | Soạn thảo có gạch chân, gạch ngang, liên kết và xóa định dạng | P-F03 |
 | 1 | [P-F08](../phieu/P-F08-xep-va-doi-nhieu-ban-thao.md) | Chọn nhiều bản thảo, xếp thứ tự (thêm 29/12) | P-A97, P-T25 |
