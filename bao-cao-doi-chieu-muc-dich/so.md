@@ -106,14 +106,23 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-96 | 🟠 | Tìm lại một chi tiết | Mở Tìm kiếm từ Thư viện: app lấy Truyện đầu kệ, gọi là «Truyện đang mở», không cho chọn Truyện khác | TL nhận: P-F43 |
 | MD-97 | 🟠 | Tìm lại một chi tiết | Xem nhanh xếp các đoạn khớp cách xa nhau thành ba đoạn liền nhau, không cho đọc đoạn thật ở trước và sau | TL nhận: P-F43 |
 | MD-98 | 🟡 | Tìm lại một chi tiết | Không có kết quả thì không nói là chưa tìm trong Ý tưởng, Wiki | TL nhận: P-F43 |
-| MD-99 | 🟠 | Viết lại, bản cũ, bản gửi đi | Dán bản biên tập về rồi So sánh: sửa 2 câu trong 6 đoạn mà báo 12 chỗ khác, vì lõi chỉ ghép đoạn theo ID | mở |
-| MD-100 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Mở bản v1» ở Tiến độ chỉ hiện một câu và nút «Quay lại»; không màn nào mở được bản đã đăng | mở |
-| MD-101 | 🟠 | Viết lại, bản cũ, bản gửi đi | Không ghi được đã gửi bản nào cho ai; kho có bảng, chưa phiếu nào nhận | mở |
-| MD-102 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đứng ở bản cũ chỉ có «Khôi phục…»: không viết bản mới từ đó, không so được một mốc (PB-03) | mở |
-| MD-103 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Bản chính» trên thanh trạng thái là tab, ở cột Phiên bản là phiên bản: viết v2 mà thấy «★ Bản chính» | mở |
-| MD-104 | 🟠 | Viết lại, bản cũ, bản gửi đi | Phiên bản không đổi tên được, v1 không bao giờ có tên, tạo nhầm không bỏ được; chưa có phiếu | mở |
-| MD-105 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ở 1440 px, đóng So sánh hay bản cũ thì ra tab trống, Chương đang viết khuất đi; sửa được ở #1262 | mở |
-| MD-106 | 🟡 | Viết lại, bản cũ, bản gửi đi | So sánh tô cả đoạn, không chỉ ra chữ nào đổi | mở |
+| MD-99 | 🟠 | Viết lại, bản cũ, bản gửi đi | Dán bản biên tập về rồi So sánh: sửa 2 câu trong 6 đoạn mà báo 12 chỗ khác, vì lõi chỉ ghép đoạn theo ID | TL nhận: P-G18 |
+| MD-100 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Mở bản v1» ở Tiến độ chỉ hiện một câu và nút «Quay lại»; không màn nào mở được bản đã đăng | TL nhận: P-F46 |
+| MD-101 | 🟠 | Viết lại, bản cũ, bản gửi đi | Không ghi được đã gửi bản nào cho ai; kho có bảng, chưa phiếu nào nhận | TL nhận: P-F48 |
+| MD-102 | 🟠 | Viết lại, bản cũ, bản gửi đi | Đứng ở bản cũ chỉ có «Khôi phục…»: không viết bản mới từ đó, không so được một mốc (PB-03) | TL nhận: P-F46 |
+| MD-103 | 🟠 | Viết lại, bản cũ, bản gửi đi | «Bản chính» trên thanh trạng thái là tab, ở cột Phiên bản là phiên bản: viết v2 mà thấy «★ Bản chính» | TL nhận: P-F47 |
+| MD-104 | 🟠 | Viết lại, bản cũ, bản gửi đi | Phiên bản không đổi tên được, v1 không bao giờ có tên, tạo nhầm không bỏ được; chưa có phiếu | TL nhận: P-G19, màn ở P-F46 |
+| MD-105 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ở 1440 px, đóng So sánh hay bản cũ thì ra tab trống, Chương đang viết khuất đi; sửa được ở #1262 | TL nhận: P-F46 |
+| MD-106 | 🟡 | Viết lại, bản cũ, bản gửi đi | So sánh tô cả đoạn, không chỉ ra chữ nào đổi | TL nhận: P-F46 |
+| MD-107 | 🟠 | Mục tiêu, phiên viết, sản lượng | Nghỉ hơn hai tuần rồi quay lại thì app nói «Chưa có phiên được ghi»; chỉ xem được 14 ngày gần nhất | mở |
+| MD-108 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên đang viết không có trong danh sách; lõi trả 992 tiếng, 0 phút, 0 phiên tới khi đóng app hoặc nghỉ quá 15 phút | mở |
+| MD-109 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên mang tên bài mở đầu tiên dù cả buổi viết ở Chương khác; tên không bấm mở được | mở |
+| MD-110 | 🟠 | Mục tiêu, phiên viết, sản lượng | «Đã ghim ở Thư viện» nhưng Thư viện không hiện cột mốc nào; chưa có phiếu | mở |
+| MD-111 | 🟠 | Mục tiêu, phiên viết, sản lượng | Không có chỗ ghi chú lúc dừng (lõi có sẵn lệnh), không ghi được việc làm ngoài Soạn thảo; chưa có phiếu | mở |
+| MD-112 | 🟠 | Mục tiêu, phiên viết, sản lượng | Chỉ đặt được số tiếng mỗi ngày cho một Truyện; Mục tiêu theo kỳ (A27) có lõi, chưa có phiếu, không có trong kế hoạch | mở |
+| MD-113 | 🟠 | Mục tiêu, phiên viết, sản lượng | App luôn ghi giờ viết mà không có chỗ tắt, xuất hay xóa nhật ký; chưa có phiếu | mở |
+| MD-114 | 🟡 | Mục tiêu, phiên viết, sản lượng | Đặt mục tiêu xong thì về viết không thấy số; hộp không chỉ chỗ bật ở thanh trạng thái | mở |
+| MD-115 | 🟡 | Mục tiêu, phiên viết, sản lượng | Xu hướng dài hạn (HTV-06), chuỗi ngày viết không có trong bảng đợt nào | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -151,3 +160,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0515 | Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không | Có, cụm liền nhau vẫn đứng trước; nháy kép thì đúng nguyên cụm | chưa |
 | 30/12 0615 | Đang viết lại dở v2 thì xuất, tìm, đếm chữ theo bản nào (nay theo v2 ngay khi gõ vài chữ) | Giữ Q-06; hộp «Tạo phiên bản…» có ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» | chưa |
 | 30/12 0615 | Có tạo phiên bản cho cả Truyện hay Quyển một lượt không | Có, sau bản đầu, một tên chung cho mọi Chương | chưa |
+| 30/12 0713 | Mức Cơ bản có cho đặt mục tiêu theo tuần và theo phút không (nay chỉ số tiếng mỗi ngày, chốt #118) | Có, cùng hộp thêm «Đo theo: tiếng, phút» và «Mỗi: ngày, tuần»; mặc định như nay | chưa |
+| 30/12 0713 | Bản đầu có chỗ tắt ghi hoạt động và xóa nhật ký không | Có tắt (Thư viện, từng Truyện) và xóa toàn bộ có hỏi lại; xuất để sau | chưa |
