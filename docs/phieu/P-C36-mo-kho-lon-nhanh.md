@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** mở app, [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
 - **Bản sửa của** Không có. Từ số đo của [P-C28](P-C28-bo-do-kho-lon.md); [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 4 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1352](https://github.com/nguyenvanhoang0/Lilikan/pull/1352). TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 1, 2. TL chốt 30/12 theo mô phỏng vòng 2 [#1373](https://github.com/nguyenvanhoang0/Lilikan/pull/1373).
 
-- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Mô phỏng** #1373 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Mô phỏng** #1373 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051) ([P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã gộp #484) ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) đã gộp #1344); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -84,8 +84,11 @@ Kho 20 triệu từ mở tới Chương gần nhất dưới 2 giây trên máy 
 
 - [x] Mọi ca của Bảng ca đạt.
 - [ ] Bộ thử mở kho, chỉ mục hỏng sẵn có đạt, không đổi kỳ vọng; riêng `p_c13_reports_manual_rebuild_while_old_generation_serves_queries` được chạy một lượt cập nhật sau khi mở lại, giữ các kỳ vọng khác.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1513 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1513 đã duyệt Đạt.
 - [ ] **Người kiểm:** đo trên một máy Windows 8 GB.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -106,3 +109,5 @@ Kho 20 triệu từ mở tới Chương gần nhất dưới 2 giây trên máy 
 
 1. `INDEX_CHECK_STEPS` = 1.000 bước SQLite giữa hai lần xem cờ hủy: để trong mã, không đưa vào `tham_so_mac_dinh.toml`.
 2. Kho chỉ đọc hỏng vài byte: lượt tìm đầu trả `io.unreadable`, các lượt sau trả trống kèm `stalled` đúng, như tệp hỏng cấu trúc hôm nay. Giữ vậy không?
+
+**Đóng phiếu (TL, 30/12):** PR #1513 đã gộp vào `main` qua PR ghép #1560. Hai ca đổi kỳ vọng theo phiếu: `p_b87_old_index_rebuilds_once_for_added_sources`, `a_refused_thread_does_not_block_the_vault`. Tìm ý gặp chỉ mục hỏng: P-F77 hàng 8b.
