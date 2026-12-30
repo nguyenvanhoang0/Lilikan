@@ -31,6 +31,7 @@ pub mod search;
 pub mod section;
 mod shared_stamp;
 mod summary;
+pub mod tags;
 pub mod text_links;
 pub mod value;
 mod wiki_reader;

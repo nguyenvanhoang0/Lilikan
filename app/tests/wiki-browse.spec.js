@@ -212,8 +212,9 @@ test("a blank query matches everything without listing other names", () => {
     updated_utc_ms: 0,
     source: { kind: "shared" },
     other_names: [{ text: "ông lái đò", merged: false }],
+    tags: [],
   };
-  const filter = { query: "  ", type: "", source: "" };
+  const filter = { query: "  ", type: "", source: "", tag: "" };
   expect(filterRows([row], filter)).toEqual([{ row, matched: [] }]);
 });
 

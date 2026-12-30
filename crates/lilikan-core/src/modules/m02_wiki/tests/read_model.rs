@@ -195,7 +195,8 @@ fn list_and_page_carry_everything_the_author_sees() {
             "other_names": [
                 {"text": "Sáu lái đò", "merged": true},
                 {"text": "chú Sáu", "merged": false}
-            ]
+            ],
+            "tags": []
         })
     );
     let profile = get(&vault, FERRYMAN);

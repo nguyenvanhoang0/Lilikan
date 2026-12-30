@@ -2,6 +2,7 @@
 import type { WikiAlias } from "./WikiAlias";
 import type { WikiOtherName } from "./WikiOtherName";
 import type { WikiProfileSection } from "./WikiProfileSection";
+import type { WikiProfileTag } from "./WikiProfileTag";
 import type { WikiRedirectedFrom } from "./WikiRedirectedFrom";
 import type { WikiSectionSuggestion } from "./WikiSectionSuggestion";
 import type { WikiTypeEntry } from "./WikiTypeEntry";
@@ -69,4 +70,8 @@ sections: Array<WikiProfileSection>,
 /**
  * Mục gợi ý theo loại, gồm cả mục đã có trên trang. Trống khi Wiki tắt.
  */
-suggestions: Array<WikiSectionSuggestion>, };
+suggestions: Array<WikiSectionSuggestion>, 
+/**
+ * Tag của hồ sơ và của các hồ sơ đã gộp vào, xếp theo tên bỏ dấu.
+ */
+tags: Array<WikiProfileTag>, };

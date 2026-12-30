@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 8f12374cbfaf4f6bf73ac7d969f3310393fe425142d1a662e1dfdf56753524b1
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 49d453575bedeb7856a460b60202008b9baea58ec693819f158c2161e066660f
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 d13c1dc6be41fbf1a677ad4efcc0ae77fc67ff75acba8708278309173319ed69
 
 import { invoke } from "@tauri-apps/api/core";
@@ -431,6 +431,8 @@ import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreRe
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
 import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummarySetReq";
 import type { WikiProfileSummarySetRes } from "../../types/gen/WikiProfileSummarySetRes";
+import type { WikiProfileTagSetReq } from "../../types/gen/WikiProfileTagSetReq";
+import type { WikiProfileTagSetRes } from "../../types/gen/WikiProfileTagSetRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
 import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeSetReq";
@@ -447,6 +449,8 @@ import type { WikiSectionMoveReq } from "../../types/gen/WikiSectionMoveReq";
 import type { WikiSectionMoveRes } from "../../types/gen/WikiSectionMoveRes";
 import type { WikiSectionRenameReq } from "../../types/gen/WikiSectionRenameReq";
 import type { WikiSectionRenameRes } from "../../types/gen/WikiSectionRenameRes";
+import type { WikiTagListReq } from "../../types/gen/WikiTagListReq";
+import type { WikiTagListRes } from "../../types/gen/WikiTagListRes";
 import type { WikiTextLinkDecideReq } from "../../types/gen/WikiTextLinkDecideReq";
 import type { WikiTextLinkDecideRes } from "../../types/gen/WikiTextLinkDecideRes";
 import type { WikiTextLinkListReq } from "../../types/gen/WikiTextLinkListReq";
@@ -1385,6 +1389,10 @@ export function wikiProfileSummarySet(req: WikiProfileSummarySetReq): Promise<Wi
   return invoke<WikiProfileSummarySetRes>("wiki_profile_summary_set", { req }).catch(throwAppError);
 }
 
+export function wikiProfileTagSet(req: WikiProfileTagSetReq): Promise<WikiProfileTagSetRes> {
+  return invoke<WikiProfileTagSetRes>("wiki_profile_tag_set", { req }).catch(throwAppError);
+}
+
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
   return invoke<WikiProfileTypesSetRes>("wiki_profile_types_set", { req }).catch(throwAppError);
 }
@@ -1415,6 +1423,10 @@ export function wikiSectionMove(req: WikiSectionMoveReq): Promise<WikiSectionMov
 
 export function wikiSectionRename(req: WikiSectionRenameReq): Promise<WikiSectionRenameRes> {
   return invoke<WikiSectionRenameRes>("wiki_section_rename", { req }).catch(throwAppError);
+}
+
+export function wikiTagList(req: WikiTagListReq): Promise<WikiTagListRes> {
+  return invoke<WikiTagListRes>("wiki_tag_list", { req }).catch(throwAppError);
 }
 
 export function wikiTextLinkDecide(req: WikiTextLinkDecideReq): Promise<WikiTextLinkDecideRes> {

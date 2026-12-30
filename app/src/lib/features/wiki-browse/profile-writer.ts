@@ -15,6 +15,7 @@ import {
   type WikiSession,
 } from "./live";
 import { PendingOp } from "../../bridge/pending-op";
+import { tagKey } from "../../bridge/tag-key";
 
 const archiveHref = (id: string) =>
   "#/p/archive?" + new URLSearchParams({ focus: id }).toString();
@@ -127,6 +128,45 @@ export class ProfileWriter {
           : t("wiki_browse.toast.rename_undone_left", { name: title }),
       });
     };
+  }
+
+  // Lõi tự dùng lại tag cùng tên của phạm vi, nên gửi tên là đủ cho cả tạo mới lẫn chọn tag đang có.
+  async addTag(ops: PendingOp, name: string): Promise<void> {
+    await this.#setTag(ops, name, true);
+  }
+
+  #setTag(ops: PendingOp, name: string, linked: boolean): Promise<unknown> {
+    return this.write(
+      ops,
+      `${linked ? "tag" : "untag"}:${tagKey(name)}`,
+      (commands, op_id) =>
+        commands.wikiProfileTagSet({
+          op_id,
+          profile_id: this.id,
+          name,
+          linked,
+        }),
+    );
+  }
+
+  attachTag(name: string): void {
+    const ops = new PendingOp();
+    this.#attempt(() => this.addTag(ops, name));
+  }
+
+  removeTag(name: string): void {
+    const ops = new PendingOp();
+    this.#attempt(async () => {
+      await this.#setTag(ops, name, false);
+      const undo = new PendingOp();
+      this.#announce(
+        t("wiki_browse.toast.tag_removed", {
+          tag: name,
+          name: this.#profile.title,
+        }),
+        () => this.addTag(undo, name),
+      )();
+    });
   }
 
   async archive(ops: PendingOp): Promise<Announce> {

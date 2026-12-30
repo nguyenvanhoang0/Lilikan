@@ -46,6 +46,7 @@ function profile(id, name, extra = {}) {
     redirected_from: null,
     sections: [],
     suggestions: [],
+    tags: [],
     ...extra,
     aliases,
     other_names: [

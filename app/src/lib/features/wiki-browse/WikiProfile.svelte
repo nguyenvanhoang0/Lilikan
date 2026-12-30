@@ -1,7 +1,7 @@
 <!-- Trang đọc một hồ sơ Wiki theo tám nhóm (phiếu P-B65; thẻ mục `.sc` của A23 §3, hàng trường `.hs-it` của A9).
      Thanh mốc và Góc nhìn thuộc đợt 4 nên chưa vẽ; mỗi trường có một giá trị. -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import { pageScroller } from "../../shell/scroll-pane";
@@ -41,6 +41,8 @@
     items?: readonly MenuItem[];
     // Câu giải thích vì sao lệnh ghi bị mờ, đã qua t().
     note?: string;
+    // Hàng Tag dưới tên và loại.
+    tags?: Snippet;
     // Hồ sơ vừa mở nhận focus vào tiêu đề khi focus không ở phần tử nào.
     focusTitle?: boolean;
     // Địa chỉ trang soạn; bỏ trống thì không có nút «Soạn» (phiếu P-E31).
@@ -64,6 +66,7 @@
     timed = false,
     items,
     note,
+    tags,
     focusTitle = false,
     editHref,
     oncommand,
@@ -251,6 +254,7 @@
           </svg>
         </MenuButton>{/if}
     </header>
+    {@render tags?.()}
     {#if note}<p class="note" role="note">{note}</p>{/if}
     {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
     {#each filled as group (group.code)}
