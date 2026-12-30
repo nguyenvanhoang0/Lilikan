@@ -74,4 +74,4 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 15. Thuật ngữ do chính tác giả gõ có cần bấm Duyệt lần nữa không, đổi chốt 22/12 (A1.2 #110). TL đề xuất: hộp Thêm có «Thêm và duyệt» và «Để Đề xuất»; sửa ghi chú, hồ sơ thì giữ Đã duyệt.
 16. Bản đầu có xuất được cả Truyện theo bản dịch không. TL đề xuất có: ô «Ngôn ngữ» ở hộp Xuất, Chương chưa dịch thì nêu tên và bỏ qua.
 17. **Đã chốt 30/12 14:09:** lấy lại Quyển vừa cất thì hồ sơ, ý, cảnh dự kiến về lại Quyển (P-G33).
-18. Cảnh **chưa ghi giờ** có phải là một việc trong Cần xử lý không (nay có: gắn giờ một cảnh thì mọi cảnh sau nó chưa có giờ thành việc, đo được 58 việc ở truyện 60 cảnh; chốt 28/12 ở P-M89). TL đề xuất **không**: chỉ báo khi giờ mâu thuẫn hoặc không suy được giờ cuối; cảnh chưa có giờ nằm ở «Chưa đặt được lên trục». Quyết trước P-E40.
+18. **Đã chốt 30/12 15:41:** cảnh chưa ghi giờ vẫn là việc trong Cần xử lý khi bật Thời gian thế giới hoặc Lịch; tắt thì không. Bật rồi thì chỉ tính cảnh viết từ lúc bật, phần trước chỉ vào khi tác giả bấm quét (P-G39, P-E40).
