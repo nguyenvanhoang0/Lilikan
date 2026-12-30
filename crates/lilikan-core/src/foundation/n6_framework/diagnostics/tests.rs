@@ -56,11 +56,11 @@ fn full_recorder() -> (Recorder, crossbeam_channel::Receiver<Event>) {
     let (sender, receiver) = bounded(1);
     let recorder = Recorder {
         start: Instant::now(),
-        enabled: AtomicBool::new(true),
+        enabled: Arc::new(AtomicBool::new(true)),
         marks: Default::default(),
         finished: AtomicBool::new(false),
         missing: Arc::new(AtomicBool::new(false)),
-        sender: Some(sender),
+        sender: Some(Arc::new(sender)),
         worker: None,
     };
     submit(
@@ -541,7 +541,7 @@ fn full_queue_drops_and_flags_observation_without_waiting() {
         NonZeroUsize::MIN,
         |_| {},
     );
-    recorder.sender = Some(sender);
+    recorder.sender = Some(Arc::new(sender));
     recorder.set_enabled(true);
     submit(
         &recorder,
@@ -596,6 +596,10 @@ fn codes_match_catalog() {
     .parse()
     .unwrap();
     let codes = &catalog["diagnostics"];
+    assert_eq!(
+        codes["search_index_close_slow"].as_str(),
+        Some(SEARCH_CLOSE_SLOW)
+    );
     for (key, expected) in [
         ("run_kind", RunKind::CODES),
         ("run_outcome", RunOutcome::CODES),
@@ -781,4 +785,81 @@ fn opt_in_and_opt_out_apply_to_the_next_request() {
         )
         .unwrap();
     assert_eq!(count, 2);
+}
+
+fn search_samples(directory: &TempDir) -> Vec<(String, Option<i64>)> {
+    let conn = database(directory);
+    let mut stmt = conn
+        .prepare(
+            "SELECT result_code, value_ms FROM diag_samples
+             WHERE sample_kind = 'search_index' ORDER BY rowid",
+        )
+        .unwrap();
+    stmt.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap()
+}
+
+// Nghiệm thu P-G26 ca 1, 6, bất biến 1: mỗi mẫu một dòng, chỉ nhận mã trong danh mục.
+#[test]
+fn search_index_samples_keep_only_known_codes() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let reporter = recorder.search_index_reporter();
+    reporter.failed("io.unreadable");
+    reporter.failed("io.unreadable");
+    reporter.failed("Kho truyện của Sáu");
+    reporter.close_slow(Duration::from_millis(620));
+    recorder.shutdown();
+    assert_eq!(
+        search_samples(&dir),
+        [
+            ("io.unreadable".into(), None),
+            ("io.unreadable".into(), None),
+            ("internal.bug".into(), None),
+            ("close_slow".into(), Some(620)),
+        ]
+    );
+}
+
+// Nghiệm thu P-G26 ca 7: hàng đợi đầy thì bỏ mẫu của chỉ mục, không báo thiếu số đo mở app.
+#[test]
+fn a_full_queue_drops_search_samples_without_flagging_marks() {
+    let (recorder, receiver) = full_recorder();
+    recorder.search_index_reporter().failed("db.busy");
+    assert!(!recorder.has_missing_observations());
+    assert!(matches!(receiver.try_recv(), Ok(Event::Ready(..))));
+    assert!(receiver.try_recv().is_err());
+}
+
+// Nghiệm thu P-G26 ca 8: đã tắt ghi chẩn đoán thì tay cầm cấp từ trước cũng ngừng ghi.
+#[test]
+fn search_samples_follow_the_recording_choice() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let reporter = recorder.search_index_reporter();
+    recorder.set_enabled(false);
+    reporter.failed("db.busy");
+    recorder.set_enabled(true);
+    reporter.failed("io.permission");
+    recorder.shutdown();
+    assert_eq!(search_samples(&dir), [("io.permission".into(), None)]);
+}
+
+// Nghiệm thu P-G26 ca 9: tay cầm còn sống không giữ luồng ghi; sau khi đóng thì chỉ bỏ mẫu.
+#[test]
+fn a_live_search_reporter_does_not_hold_shutdown() {
+    let dir = TempDir::new();
+    let recorder = recorder(&dir.0);
+    let reporter = recorder.search_index_reporter();
+    let (done, finished) = bounded(1);
+    thread::spawn(move || {
+        recorder.shutdown();
+        let _ = done.send(());
+    });
+    finished.recv_timeout(Duration::from_secs(10)).unwrap();
+    reporter.failed("db.busy");
+    SearchIndexReporter::default().failed("db.busy");
+    assert!(search_samples(&dir).is_empty());
 }

@@ -71,6 +71,38 @@ pub(crate) fn pub_record_bind(
 }
 
 #[tauri::command]
+pub(crate) fn pub_record_update(
+    state: State<'_, AppState>,
+    req: PubRecordUpdateReq,
+) -> Result<PubRecordUpdateRes, AppError> {
+    commands::pub_record_update(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn pub_record_void(
+    state: State<'_, AppState>,
+    req: PubRecordVoidReq,
+) -> Result<PubRecordVoidRes, AppError> {
+    commands::pub_record_void(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn pub_record_restore(
+    state: State<'_, AppState>,
+    req: PubRecordRestoreReq,
+) -> Result<PubRecordRestoreRes, AppError> {
+    commands::pub_record_restore(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn pub_record_add_many(
+    state: State<'_, AppState>,
+    req: PubRecordAddManyReq,
+) -> Result<PubRecordAddManyRes, AppError> {
+    commands::pub_record_add_many(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
 pub(crate) fn pub_record_list(
     state: State<'_, AppState>,
     req: PubRecordListReq,

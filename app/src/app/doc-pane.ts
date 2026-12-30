@@ -1,10 +1,18 @@
 // Phần của khung viết `DocPane` mà Studio dùng (phiếu P-B95): nhận quyền sửa, và những gì đầu trang, menu ⋯ đọc.
 import type { Editor } from "@tiptap/core";
 import type { DocEditor } from "../lib/editor/create-editor";
+import type { OpenedScene } from "../lib/shell/registry";
 import type { AppError } from "../lib/types/gen/AppError";
+import type { DocTarget } from "../lib/types/gen/DocTarget";
 import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
 import type { Caret } from "../lib/workspace/caret";
 import type { EditPane } from "../lib/workspace/edit-handover";
+
+// Mở Chương tại một cảnh, từ Timeline (phiếu P-F26).
+export interface SceneOpening {
+  readonly target: DocTarget;
+  readonly scene: OpenedScene;
+}
 
 export interface SavedBody {
   readonly revisionId: string;

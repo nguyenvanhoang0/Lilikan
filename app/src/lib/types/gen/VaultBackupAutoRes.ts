@@ -2,6 +2,6 @@
 
 export type VaultBackupAutoRes = { 
 /**
- * Kho có nội dung để sao lưu nhưng tác giả chưa chọn nơi lưu.
+ * Kho có nội dung để sao lưu nhưng không có nơi lưu nào dùng được, kể cả thư mục kho.
  */
 no_destination: boolean, };

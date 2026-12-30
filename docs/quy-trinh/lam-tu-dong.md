@@ -79,7 +79,7 @@ Quy tắc 3, 7, 8 ở mục 1 vẫn áp dụng. Thêm:
 1. **Chia việc theo chữ số cuối của mã phiếu**, không theo làn hay người làm: `0-1`, `2-3`, `4-5`, `6-7`, `8-9`. Phiếu web (Làn W) theo [docs/web](../web/README.md), không nằm ở đây.
 2. **PR dở đi trước phiếu mới.** PR bị trả lại, hoặc PR nháp không còn ai làm, thì phiên nào cũng làm tiếp được. Trên nhánh của người khác chỉ thêm commit thường: không đẩy đè, không rebase, không đóng PR.
 3. **Đang có người làm** nghĩa là trong 1 giờ qua có commit mới, hoặc có dòng «Đang sửa theo góp ý», «Tiếp tục phiên», «Còn đang làm». Nhiều AI dùng chung tài khoản nên phân biệt bằng **mã phiên**, không bằng tài khoản.
-4. **Phiếu mới** phải `san_sang`, Cỡ S hoặc M, Hạng khác TL, có dấu `**Mô phỏng** #… đã duyệt`, chưa có PR mở nào (kể cả `[Mô phỏng]`), cổng `bat-dau` đạt. Phiếu mở khóa nhiều phiếu nhất đi trước, tính theo **Cần có trước** của các phiếu khác chứ không theo dòng «Mở khóa».
+4. **Phiếu mới** phải `san_sang`, Cỡ S hoặc M (Cỡ L cũng được khi phiếu gộp nhiều **Phần**: làm lần lượt, mỗi phần một commit, đẩy một lần), Hạng khác TL, có dấu `**Mô phỏng** #… đã duyệt`, chưa có PR mở nào (kể cả `[Mô phỏng]`), cổng `bat-dau` đạt. Phiếu mở khóa nhiều phiếu nhất đi trước, tính theo **Cần có trước** của các phiếu khác chứ không theo dòng «Mở khóa».
 5. **Không nộp kế hoạch.** Phiếu Cơ chế viết mã ngay; thân PR có bảng «ô Bảng ca → bộ thử → đỏ hay hồi quy trên mã cũ», và điều phiếu yêu cầu nêu trong kế hoạch (ví dụ DDL).
 6. **Trùng phiếu:** chưa có mã thì PR số lớn hơn nhường; đã có mã thì theo [duyet-pr.md](duyet-pr.md) mục 9.
 7. **Chỉ đẩy khi bộ kiểm tại máy đã xanh, hoặc khi phải dừng.** Mỗi lần đẩy mã chạy một lượt CI đầy đủ. Giữa chừng báo bằng bình luận «Còn đang làm».

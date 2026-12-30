@@ -17,10 +17,10 @@
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 688–751 | 688–751 | 219 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 225–275 | 225–275 | 138 |
 | 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 136–170 | 136–170 | 124 |
-| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 79–84 | 79–84 | 94 |
-| 6 | `src-tauri/src/search/worker.rs` | dòng 47–107 | 47–107 | 211 |
+| 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 79–84 | 79–84 | 114 |
+| 6 | `src-tauri/src/search/worker.rs` | dòng 47–107 | 47–107 | 225 |
 | 7 | `src-tauri/src/vault.rs` | dòng 333–346 | 333–346 | 65 |
-| 8 | `src-tauri/src/state.rs` | dòng 266–276 | 266–276 | 27 |
+| 8 | `src-tauri/src/state.rs` | dòng 266–276 | 266–276 | 69 |
 | 9 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 182–257 | 182–257 | 257 |
 | 10 | `crates/lilikan-core/src/foundation/n5_search/tests/workflows/rebuild.rs` | dòng 100–136 | 100–136 | 113 |
 | 11 | `app/src/lib/features/search/SearchPage.svelte` | dòng 282–301 | 282–301 | 41 |

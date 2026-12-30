@@ -27,23 +27,17 @@ export interface StudioStatusOptions {
   readonly onbackup: () => void;
 }
 
-// Toàn Thư viện cũng phủ tài liệu đang viết, nên giờ là giờ mới hơn của hai phạm vi. Trả `null` khi chưa chọn nơi lưu.
+// Toàn Thư viện cũng phủ tài liệu đang viết, nên giờ là giờ mới hơn của hai phạm vi. Trả `null` khi không có nơi lưu nào dùng được.
 export async function readLastBackup(
   commands: BackupSettingsCommands,
   scope: BackupScope | null,
 ): Promise<LastBackup | null> {
-  const { value: destination } = await commands.cfgLocalGet({
-    key: "backup.destination",
-    target: null,
-  });
-  if (destination === "") return null;
   const scopes: BackupScope[] = [{ kind: "library" }];
   if (scope) scopes.push(scope);
   const listings = await Promise.all(
-    scopes.map((item) =>
-      commands.vaultBackupList({ scope: item, destination }),
-    ),
+    scopes.map((item) => commands.vaultBackupList({ scope: item })),
   );
+  if (listings.every(({ destination }) => destination === null)) return null;
   const times = listings.flatMap(({ generations }) =>
     generations.map((entry) => entry.published_utc_ms),
   );
@@ -56,14 +50,8 @@ export async function readLastBackup(
 export async function readBackupFailure(
   commands: BackupSettingsCommands,
 ): Promise<BackupFailure | null> {
-  const { value: destination } = await commands.cfgLocalGet({
-    key: "backup.destination",
-    target: null,
-  });
-  if (destination === "") return null;
   const { failure } = await commands.vaultBackupList({
     scope: { kind: "library" },
-    destination,
   });
   return failure;
 }

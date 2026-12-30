@@ -296,7 +296,7 @@ test("stops polling when minimized, resumes when shown, and cancels at the job b
 test("offers a library backup from empty restore and saves local settings", async ({
   page,
 }) => {
-  const ipc = await settings(page, "?backup-generations=0");
+  const ipc = await settings(page, "?backup-vault=synced&backup-generations=0");
   await button(page, "Phục hồi toàn Thư viện…").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("Gói cuối phiên của từng Truyện không đủ");
@@ -757,8 +757,9 @@ test.describe("review round 1", () => {
 
 test.describe("review round 2", () => {
   const alternateFolder = "E:\\Sao lưu";
+  // Kho ở nơi đồng bộ nên chưa có nơi lưu, lượt đầu mở hộp chọn (P-E75).
   const alternateSample =
-    "?sample=empty&backup-generations=0&backup-picker=local-other";
+    "?sample=empty&backup-vault=synced&backup-generations=0&backup-picker=local-other";
   const destination = (page) => page.locator("[data-backup-destination]");
 
   test("B6 shows the first published generation at the picked destination and reuses the setting", async ({
@@ -826,7 +827,7 @@ test.describe("review round 2", () => {
   }) => {
     const ipc = await settings(
       page,
-      "?sample=empty&backup-generations=0&backup-picker=cancel",
+      "?sample=empty&backup-vault=synced&backup-generations=0&backup-picker=cancel",
     );
     const library = row(page, "Toàn Thư viện");
     const backup = button(library, "Sao lưu ngay");
@@ -870,7 +871,7 @@ test.describe("review round 2", () => {
   }) => {
     const ipc = await settings(
       page,
-      "?sample=empty&backup-generations=0&backup-picker=onedrive",
+      "?sample=empty&backup-vault=synced&backup-generations=0&backup-picker=onedrive",
     );
     await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
     await expect(job(page)).toContainText("OneDrive");
@@ -1038,7 +1039,10 @@ test.describe("P-E16", () => {
         }),
       ),
     );
-    await settings(page, "?backup-picker=local-other&backup-failure=1");
+    await settings(
+      page,
+      "?backup-vault=synced&backup-picker=local-other&backup-failure=1",
+    );
     await expect(page.locator("[data-backup-destination]")).toHaveText(
       "Hỏi khi sao lưu",
     );
@@ -1056,7 +1060,7 @@ test.describe("P-E16", () => {
   test("closing the folder picker brings the reason back", async ({ page }) => {
     const ipc = await settings(
       page,
-      "?sample=empty&backup-generations=0&backup-picker=cancel",
+      "?sample=empty&backup-vault=synced&backup-generations=0&backup-picker=cancel",
     );
     await failBackup(page, ipc, 1, "Toàn Thư viện", "io.disk_full");
     await dismiss(page);
@@ -1397,4 +1401,145 @@ test("P-E17 a failed job closes with a secondary button and offers the fix as th
   await expectClearOfRail(page, card);
   await button(card, "Đóng").click();
   await expect(card).toHaveCount(0);
+});
+
+// Phiếu P-E75: chưa chọn nơi lưu riêng thì thư mục kho là nơi lưu.
+test.describe("P-E75", () => {
+  const VAULT = "D:\\Viết\\Kho Lilikan";
+  const place = (page) => page.locator("[data-backup-destination]");
+  const vaultNote = (page) => page.locator("[data-vault-note]");
+  const sameDrive = (page) => page.locator("[data-same-drive]");
+  const strip = (page) =>
+    page.getByRole("region", { name: "Thanh trạng thái" });
+  const NO_BACKUP = "Chưa có bản sao lưu nào ở đây.";
+  const ELSEWHERE = "Bản sao lưu nằm ở nơi lưu bạn đã chọn.";
+
+  test("ca 1, 10: the vault folder is the destination and its generations are listed", async ({
+    page,
+  }) => {
+    const ipc = await settings(page);
+    await expect(place(page)).toHaveText("Thư mục kho");
+    await expect(place(page)).toHaveAttribute("title", VAULT);
+    await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
+    await expect(
+      page.getByText("Lilikan lưu trên máy và tự sao lưu theo Truyện"),
+    ).toBeVisible();
+    // Đã có gói ở đây, và chưa đổi thiết lập nào.
+    await expect(vaultNote(page)).toHaveCount(0);
+    await expect(strip(page)).not.toContainText("khác mặc định");
+    await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);
+    for (const request of await requests(ipc, "vaultBackupList"))
+      expect(request).not.toHaveProperty("destination");
+    await button(row(page, "Nhà ga cuối tuyến"), "Sao lưu ngay").click();
+    await expect(job(page)).toContainText("Xong");
+    await expect(place(page)).toHaveText("Thư mục kho");
+    await expect(row(page, "Nhà ga cuối tuyến")).toContainText("Đã sao lưu");
+  });
+
+  test("ca 3, 8: a chosen destination can be dropped for the vault folder", async ({
+    page,
+  }) => {
+    const ipc = await settings(page, "?backup-picker=local-other");
+    await button(page, "Đổi nơi lưu…").click();
+    await expect(place(page)).toHaveText("E:\\Sao lưu");
+    await expect(vaultNote(page)).toHaveText(ELSEWHERE);
+    await expect(row(page, "Toàn Thư viện")).toContainText("Chưa có");
+    await button(page, "Dùng thư mục kho").click();
+    await expect(place(page)).toHaveText("Thư mục kho");
+    await expect(row(page, "Toàn Thư viện")).toContainText("Đã sao lưu");
+    await expect(vaultNote(page)).toHaveCount(0);
+    await expect(button(page, "Dùng thư mục kho")).toHaveCount(0);
+    expect((await requests(ipc, "cfgLocalSet")).at(-1)).toMatchObject({
+      key: "backup.destination",
+      value: "",
+    });
+  });
+
+  test("ca 5: a missing vault folder says backups are paused, without a failure", async ({
+    page,
+  }) => {
+    await page.goto("/?backup-missing=workspace");
+    await button(page, "Để sau, vẫn viết").click();
+    await page.evaluate(() => (location.hash = "#/settings/data"));
+    await expect(
+      page.getByText(
+        "Bản làm việc vẫn mở được; sao lưu tạm dừng tới khi nối lại thư mục.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await expect(row(page, "Toàn Thư viện")).toContainText("Chờ sao lưu");
+    await expect(strip(page)).not.toContainText("Sao lưu lỗi");
+    // Thư mục đang mất thì không biết trong đó có gì.
+    await expect(vaultNote(page)).toHaveCount(0);
+  });
+
+  for (const width of [1440, 1100]) {
+    test(`ca 7: the same drive is called out at ${width} px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      const ipc = await settings(
+        page,
+        "?backup-same-drive=1&backup-picker=cancel",
+      );
+      await expect(sameDrive(page)).toContainText(
+        "cùng ổ với dữ liệu của Lilikan, chưa chống được hỏng ổ",
+      );
+      await button(sameDrive(page), "Chọn nơi khác ổ…").click();
+      await expect
+        .poll(async () => (await requests(ipc, "cfgLocalSet")).length)
+        .toBe(0);
+      const [text, action] = await Promise.all([
+        sameDrive(page).locator("p").boundingBox(),
+        button(sameDrive(page), "Chọn nơi khác ổ…").boundingBox(),
+      ]);
+      expect(text.x + text.width).toBeLessThanOrEqual(action.x);
+      expect(await pageWidth(page)).toBe(width);
+    });
+  }
+
+  test("ca 7: nothing is claimed when the drives differ or are unknown", async ({
+    page,
+  }) => {
+    await settings(page);
+    await expect(row(page, "Toàn Thư viện")).toBeVisible();
+    await expect(sameDrive(page)).toHaveCount(0);
+  });
+
+  test("part 2: the page says where the text and the packages are", async ({
+    page,
+  }) => {
+    await settings(page, "?sample=empty&backup-generations=0");
+    await expect(
+      page.getByText(
+        "Nơi đặt bộ tệp mang đi được. Bản đang viết nằm trong dữ liệu của Lilikan trên máy này.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByText(
+        "Nên chọn ổ khác với ổ đang chứa dữ liệu của Lilikan để chống hỏng ổ. Thư mục OneDrive, Dropbox không nhận làm nơi lưu.",
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await expect(vaultNote(page)).toHaveText(NO_BACKUP);
+    await button(row(page, "Toàn Thư viện"), "Sao lưu ngay").click();
+    await expect(job(page)).toContainText("Xong");
+    await expect(vaultNote(page)).toHaveCount(0);
+  });
+
+  test("part 2: nothing is said about the folder while it is read or unreadable", async ({
+    page,
+  }) => {
+    await page.addInitScript(installSampleHook);
+    await page.goto("/?sample=empty&backup-generations=0");
+    const ipc = sampleIpc(page.evaluate.bind(page));
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const calls = (await requests(ipc, "vaultBackupList")).length;
+    await ipc.hold("vaultBackupList", calls + 1);
+    await page.evaluate(() => (location.hash = "#/settings/data"));
+    await expect.poll(ipc.held).toHaveLength(1);
+    await expect(vaultNote(page)).toHaveCount(0);
+    await expect(place(page)).not.toContainText("Hỏi khi sao lưu");
+  });
 });

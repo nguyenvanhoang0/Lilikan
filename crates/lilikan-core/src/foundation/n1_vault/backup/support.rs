@@ -125,6 +125,16 @@ pub(super) fn destination(io: StagingIo<'_>, path: &Path) -> Result<PathBuf, App
     Ok(resolved)
 }
 
+/// Thư mục có nằm ở chỗ nhận gói sao lưu không: không ở OneDrive, Dropbox và là ổ cục bộ (MHT-09).
+/// Lỗi nơi đồng bộ mang `reason_key` là `synced_destination`. Thư mục đang mất thì chỉ xét theo tên.
+pub fn check_location(path: &Path) -> Result<(), AppError> {
+    validate_location(path)?;
+    match path.canonicalize() {
+        Ok(resolved) => validate_location(&resolved),
+        Err(_) => Ok(()),
+    }
+}
+
 fn validate_location(path: &Path) -> Result<(), AppError> {
     let synced_component = path.components().any(|part| {
         let Component::Normal(name) = part else {
@@ -351,6 +361,23 @@ impl Drop for JournalSnapshot {
     fn drop(&mut self) {
         let _ = fs::remove_file(&self.path);
     }
+}
+
+/// Tạo thư mục của phạm vi trong nơi lưu, không bao giờ tạo lại chính nơi lưu: nơi đó mất giữa lượt thì phải
+/// là lỗi, không phải một thư mục rỗng thế chỗ thư mục của tác giả (P-E75).
+pub(super) fn create_root(io: StagingIo<'_>, base: &Path, root: &Path) -> Result<(), AppError> {
+    let inside = root.strip_prefix(base).map_err(|_| {
+        AppError::new("internal.bug").with_detail("Backup root is outside the destination")
+    })?;
+    let mut path = base.to_path_buf();
+    for part in inside.components() {
+        path.push(part);
+        io.run(|| match fs::create_dir(&path) {
+            Err(error) if error.kind() == io::ErrorKind::AlreadyExists => Ok(()),
+            result => result,
+        })?;
+    }
+    Ok(())
 }
 
 pub(super) fn check_space(

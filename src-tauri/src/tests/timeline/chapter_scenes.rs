@@ -152,9 +152,10 @@ fn chapter_scenes_report_a_missing_chapter() {
     assert_eq!(error["code"], "notfound.object", "{error}");
 }
 
-// Lưu trữ Chương giữ cảnh lại trên Timeline; khôi phục thì cảnh về đúng đoạn cũ (P-E33).
+// Lưu trữ Chương thì cảnh đi theo Chương, không rơi xuống nhóm dự kiến; khôi phục thì cảnh về đúng đoạn cũ
+// (P-E33, đổi theo Bất biến 1 của P-F26).
 #[test]
-fn archiving_the_chapter_keeps_its_scene_and_restoring_brings_the_place_back() {
+fn archiving_the_chapter_hides_its_scene_and_restoring_brings_the_place_back() {
     let f = Chapter::new(ModuleLevel::Basic);
     let request = f.request_for(&f.save("Sương xuống."));
     f.fixture
@@ -162,23 +163,34 @@ fn archiving_the_chapter_keeps_its_scene_and_restoring_brings_the_place_back() {
         .call("tl_scene_create_from_text", request.clone());
     let before = f.scenes();
     let timeline = &before["timeline"]["timeline_id"];
-    let kept = || {
+    let list = || {
+        // Bảng Timeline chỉ trả cảnh chưa có bản văn.
         let view = view_of(&f.fixture.app, &f.fixture.context, timeline);
-        view["unallocated"][0]["scene_id"].clone()
+        assert_eq!(view["unallocated"], json!([]));
+        f.fixture
+            .app
+            .call("tl_narrative_list", json!({"story_id":f.fixture.story}))
     };
-    assert_eq!(kept(), request["op_id"]);
+    let shown = list();
+    assert_eq!(
+        shown["chapters"][0]["scenes"][0]["scene_id"],
+        request["op_id"]
+    );
 
     f.fixture.app.call(
         "vault_archive",
         json!({"op_id":op(),"object_id":f.chapter_id}),
     );
-    assert_eq!(kept(), request["op_id"]);
+    let archived = list();
+    assert_eq!(archived["chapters"], json!([]));
+    assert_eq!(archived["planned"], json!([]));
 
     f.fixture.app.call(
         "vault_restore",
         json!({"op_id":op(),"object_id":f.chapter_id,"outside_volume":false}),
     );
     assert_eq!(f.scenes(), before);
+    assert_eq!(list(), shown);
 }
 
 // Nghiệm thu P-E65 qua IPC: đọc bằng ID Truyện, tắt Timeline vẫn trả đủ.
