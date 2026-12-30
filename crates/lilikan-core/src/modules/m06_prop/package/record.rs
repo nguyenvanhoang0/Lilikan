@@ -160,6 +160,9 @@ pub(super) struct Record {
     /// Chỉ để biết có mở việc Cần xử lý không: lúc nhập, N1 ghi lượt Lưu trữ sau codec.
     pub archived: bool,
     pub question: String,
+    /// Chỉ ghi khi có chữ, cùng lý do với cờ «Nền». Thiếu trường là không có ghi chú.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub note: String,
     #[serde(deserialize_with = "nullable")]
     pub start_chapter_id: Option<Uuid>,
     #[serde(deserialize_with = "nullable")]
@@ -210,6 +213,7 @@ impl Record {
             context_id: context,
             archived: false,
             question: String::new(),
+            note: String::new(),
             start_chapter_id: None,
             start_scene: None,
             start_before_story: false,

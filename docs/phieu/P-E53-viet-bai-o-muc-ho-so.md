@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-E31](P-E31-noi-trang-soan-ho-so.md) theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079). Nhận ca đóng cửa sổ theo mô phỏng [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 8; [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 2, 3 (TL 29/12). TL sửa 30/12 theo [đối chiếu 9:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0910-wiki-soan.md), HD-157, HD-158, HD-163.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E31](P-E31-noi-trang-soan-ho-so.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** —
+- **Cần có trước** [P-E31](P-E31-noi-trang-soan-ho-so.md) ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
 
 ## Mục lục đọc
 

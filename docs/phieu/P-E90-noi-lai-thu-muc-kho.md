@@ -18,7 +18,7 @@
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/opening.rs` | dòng 264–306 | 264–306 | 107 |
 | 4 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 245–287 | 245–287 | 128 |
 | 5 | `src-tauri/src/vault/relink.rs` | dòng 1–96 | 1–96 | 277 |
-| 6 | `src-tauri/src/backup.rs` | dòng 197–340 | 197–340 | 350 |
+| 6 | `src-tauri/src/backup.rs` | dòng 209–352 | 209–352 | 350 |
 | 7 | `app/src/app/StudioStatus.svelte` | dòng 169–237 | 169–237 | 219 |
 | 8 | `app/src/lib/features/settings/VaultFolderRecovery.svelte` | dòng 1–258 | 1–258 | 646 |
 | 9 | `app/src/lib/bridge/tauri-backup.ts` | dòng 47–163 | 47–163 | 395 |

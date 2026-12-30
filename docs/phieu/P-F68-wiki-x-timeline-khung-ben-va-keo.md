@@ -2,23 +2,28 @@
 
 - **Tạo lúc** 2026-12-30 15:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki × Timeline (màn mẫu).
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 15:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1509-du-kien-moc.md), HD-206 đến HD-214. Sửa trên màn mẫu, trước khi [P-E44](P-E44-noi-wiki-x-timeline.md) nối lệnh thật và giữ nguyên cách hiện.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 15:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1509-du-kien-moc.md), HD-206 đến HD-214. Sửa trên màn mẫu, trước khi [P-E44](P-E44-noi-wiki-x-timeline.md) nối lệnh thật và giữ nguyên cách hiện. TL sửa 30/12 theo mô phỏng [#1444](https://github.com/nguyenvanhoang0/Lilikan/pull/1444).
 
-- **Làn** B · **Bước** Đợt 4 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1444 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E24](P-E24-man-wiki-x-timeline.md) đã gộp); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F68`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**11 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F68`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/facts-timeline/FactsTimeline.svelte` | dòng 215–350 | 215–350 | 234 |
 | 2 | `app/src/lib/features/facts-timeline/FactsGrid.svelte` | dòng 20–60 | 20–60 | 182 |
-| 3 | `app/src/lib/features/facts-timeline/FactsGrid.svelte` | dòng 255–300 | 255–300 | 124 |
+| 3 | `app/src/lib/features/facts-timeline/FactsGrid.svelte` | dòng 255–400 | 255–400 | 301 |
 | 4 | `app/src/lib/features/facts-timeline/AtPanel.svelte` | dòng 100–150 | 100–150 | 105 |
-| 5 | `app/src/lib/features/facts-timeline/FactDialog.svelte` | dòng 130–200 | 130–200 | 143 |
+| 5 | `app/src/lib/features/facts-timeline/FactDialog.svelte` | dòng 130–264 | 130–264 | 234 |
 | 6 | `docs/thiet-ke/van-ban/A5-Wiki-x-Timeline.md` | dòng 85–140 | 85–140 | 1.055 |
+| 7 | `app/src/lib/features/facts-timeline/FactsTimeline.svelte` | dòng 26–60 | 26–60 | 174 |
+| 8 | `app/src/lib/features/facts-timeline/FactsTimeline.svelte` | dòng 149–192 | 149–192 | 133 |
+| 9 | `app/src/lib/ui/basic/Button.svelte` | dòng 12–63 | 12–63 | 185 |
+| 10 | `app/src/lib/features/relations/AddRelationDialog.svelte` | dòng 121–266 | 121–266 | 284 |
+| 11 | `app/src/lib/features/facts-timeline/FactsTimelineSample.svelte` | dòng 20–111 | 20–111 | 236 |
 
 ## Mục tiêu
 
@@ -44,14 +49,18 @@ Truyện 300 Chương: chọn Quyển 2, kéo lưới bằng chuột tới Chư�
 
 ## Phạm vi sửa
 
-`app/src/lib/features/facts-timeline/`, `app/src/lib/features/relations/AddRelationDialog.svelte` (chỉ kiểm Enter; hỏng như ca 7 thì sửa cùng cách), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+`app/src/lib/features/facts-timeline/`, `app/src/lib/ui/basic/Button.svelte` (thêm thuộc tính tùy chọn `form`), `app/src/lib/features/relations/AddRelationDialog.svelte` (nối nút «Lưu» cùng cách; Enter trong ô lọc của `Picker` giữ như nay), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
 
 ## Hợp đồng
 
 - Ca 7: ô lọc của `Picker` làm biểu mẫu có hai ô chữ, nên trình duyệt không gửi khi bấm Enter. Nối nút «Ghi» với biểu mẫu bằng `type="submit"` và `form`; thêm ca thử Enter thường.
-- Kéo quá 4 px mới tính là kéo; phần kéo dùng lại cách của bảng Mệnh đề hay trục thế giới, phần chung đặt ở `app/src/lib/` nếu cần, vì `features/` không import nhau.
+- Kéo quá 4 px mới tính là kéo; phần kéo viết gọn trong `FactsGrid.svelte` theo cách của bảng Mệnh đề (`AnswerBoard.svelte`); không tách phần chung, không sửa các màn khác.
 - Đường dẫn và tiêu đề ở tab: theo `docs/thiet-ke/README.md` dòng 109 và A1.2 #119, thay khung trang của A25 mà P-E24 đã theo.
 - Cột «Gọn» (chia đều theo khung) để đợt 6.
+- Ca 8: `FactDialog.svelte` tự đặt con trỏ vào ô Giá trị sau `tick()`, không sửa `Dialog.svelte` (#1384 đang sửa). Hoàn tác chạy ở màn mẫu, ngoài `FactsTimeline`: thêm cách báo để khung nhận lại focus.
+- Ca 9: thuộc tính tùy chọn `onopentools`, như `TimelineTab.svelte`; không truyền thì không hiện nút.
+- Ca 11: ô nằm trên băng nên chú giải đặt ở ô; chữ «Tác giả xác lập» lấy từ `vi.json`.
+- Ca 12: dạng tab là mặc định, không thêm chế độ thứ hai.
 
 ## Miền hỗ trợ
 

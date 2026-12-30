@@ -9,17 +9,17 @@
 
 ## Mục lục đọc
 
-**9 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F45`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F45`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 70–90 | 70–90 | 89 |
 | 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 259–279 | 259–279 | 62 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 463–593 | 463–593 | 255 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 658–763 | 658–763 | 266 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 918–958 | 918–958 | 93 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 463–595 | 463–595 | 261 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 668–774 | 668–774 | 267 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 929–969 | 929–969 | 93 |
 | 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 195–220 | 195–220 | 47 |
-| 7 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–110 | 1–110 | 475 |
+| 7 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–85 | 1–85 | 418 |
 | 8 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 75–100 | 75–100 | 66 |
 | 9 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 76–100 | 76–100 | 432 |
 

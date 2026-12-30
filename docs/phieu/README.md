@@ -124,7 +124,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md) | Xóa Quyển trên kho thật; xóa, lưu trữ Quyển có hai lựa chọn: nâng mức công cụ, cho hồ sơ và ý tưởng đi theo | A | Đợt 5 (10) | L | Cơ chế | Cơ chế (N2, N6), UI/UX | P-G33, P-M87, P-E33 |
 | [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md) | Chương mới đứng đúng cuối Quyển, và Quyển đổi chỗ được trong danh sách | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N2) | — |
 | [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) | Bản thảo trong Truyện dời được, đưa nhiều bản một lượt, giữ thứ tự tác giả xếp (lõi) | A | Đợt 3 (3g) | M | Cơ chế | Cơ chế (N2) | P-A52, P-A66 |
-| [P-A99](P-A99-chia-chuong-loi.md) | Chia một Chương thành hai: lõi, giữ lịch sử và mọi thứ gắn vào chữ | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N2, N3), Hợp đồng | P-A96, P-A84 |
+| [P-A99](P-A99-chia-chuong-loi.md) | Chia một Chương thành hai: lõi, giữ lịch sử và mọi thứ gắn vào chữ | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N2, N3), Hợp đồng | P-A96, P-G36, P-A84 |
 | [P-B01](P-B01-dung-vo-tauri-svelte.md) | Cửa sổ Tauri 2 + Svelte 5 chạy được, gọi một lệnh lõi | B | 2 | M | — | — | — |
 | [P-B02](P-B02-bo-ui-chung.md) | Token, chủ đề, kiểu trình bày và trang catalog | B | 2 | M | — | — | P-B01 |
 | [P-B03](P-B03-vo-app-thu-vien.md) | Navbar, Thư viện, trang Truyện và Quyển trên dữ liệu mẫu | B | 2 | M | — | — | P-B06, P-B07, P-D01 |
@@ -174,7 +174,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) | Danh sách và trang hồ sơ Wiki trên kho thật (phần đọc) | B | Đợt 3 (7B) | M | Thường | UI/UX | P-B65, P-M73, P-B91, P-B97 |
 | [P-B48](P-B48-noi-timeline-canh.md) | Nối Timeline: cảnh ở nơi đang viết | B | Đợt 3 (7C) | M | Thường | UI/UX | P-B95, P-M72, P-B43, P-B64, P-B71 |
 | [P-B49](P-B49-noi-hanh-trinh-viet.md) | Hành trình viết trên kho thật: Phiên và Cột mốc | B | Đợt 3 (7E) | M | Thường | UI/UX | P-C26, P-B72, P-B44, P-B97 |
-| [P-B50](P-B50-noi-doi-chieu-ban-dich.md) | Đối chiếu bản dịch trên kho thật | B | Đợt 3 (7F) | M | Cơ chế | UI/UX, Cơ chế (N3) | P-B95, P-B56, P-B45, P-B86, P-M74 |
+| [P-B50](P-B50-noi-doi-chieu-ban-dich.md) | Tạo, gắn và liệt kê bản dịch (lõi và lệnh) | B | Đợt 3 (7F) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-B95, P-B56, P-B45, P-B86, P-M74 |
 | [P-B51](P-B51-sao-chep-va-xuat-chuong-tu-soan-thao.md) | Sao chép toàn Chương và xuất Markdown từ Soạn thảo | B | Đợt 2 (2d) | S | Thường | UI/UX | P-B24, P-A39, P-B26 |
 | [P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) | Các ca Tauri b17, b33, b34 không đỏ chập chờn trên Windows | B | Đợt 2 (ổn định CI) | M | Cơ chế | — | — |
 | [P-B53](P-B53-on-dinh-ca-b40-mep-thanh-windows.md) | Ca B40 mép thanh không đỏ chập chờn trên Windows | B | Đợt 2 (2c) | S | Thường | — | — |
@@ -252,18 +252,16 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-C27](P-C27-truyen-trong-nhan-mac-dinh-moi.md) | Mở lại Truyện còn trống thì nhận mặc định hiện hành | C | Đợt 3 (bước 2) | S | Cơ chế | Cơ chế (N2, N6) | P-C24, P-A29 |
 | [P-C28](P-C28-bo-do-kho-lon.md) | Bộ kho lớn mẫu và bộ đo: tìm kiếm, mở kho, mở Chương trên 20 triệu từ | C | Đợt 5 (phát hành) | M | Thường | — | P-C13, P-D04 |
 | [P-C29](P-C29-dong-goi-cai-dat-windows.md) | Bộ cài Windows chạy được trên máy sạch | C | Đợt 5 (phát hành) | M | Cơ chế | — | — |
-| [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | C | Đợt 5 (phát hành) | M | Thường | — | P-C41, P-C39, P-G11, P-E97, P-E90, P-E87, P-E75, P-A90, P-C36, P-C35, P-E28, P-C28, P-E20, P-E26, P-B52, P-C29, P-E76, P-B54, P-A92, P-E33, P-A87, P-E25, P-E71, P-E94, P-E93 |
+| [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) | Nghiệm thu ứng viên beta theo luồng viết thật | C | Đợt 5 (phát hành) | M | Thường | — | P-F66, P-F70, P-G11, P-E97, P-E90, P-E87, P-E75, P-A90, P-C36, P-C35, P-E28, P-C28, P-E20, P-E26, P-B52, P-C29, P-E76, P-B54, P-A92, P-E33, P-A87, P-E25, P-E71, P-E94, P-E93, P-C39 |
 | [P-C31](P-C31-muc-tieu-chi-tinh-chu-go.md) | Mục tiêu viết chỉ tính chữ gõ, không tính chữ dán | C | Đợt 3 (7D) | S | Cơ chế | Cơ chế (N6), Schema | P-C17, P-M29 |
 | [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) | Nhật ký viết ghi riêng chữ gõ ở hồ sơ Wiki, Sản lượng đọc được hai cách | C | Đợt 3 (7D) | M | Cơ chế | Cơ chế (N6), Schema | P-K07, P-M95 |
 | [P-C33](P-C33-ca-thu-con-thieu-sau-khi-gop.md) | Bổ sung ca thử còn thiếu ở lõi | C | Đợt 3 (dọn bộ thử) | M | Thường | — | — |
 | [P-C34](P-C34-ca-thu-con-thieu-o-adapter-va-app.md) | Bổ sung ca thử còn thiếu ở adapter và app | C | Đợt 3 (dọn bộ thử) | S | Thường | — | P-B47, P-E06 |
 | [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) | Tìm từ hay gặp ra nhóm kết quả đầu trong 200 ms ở kho lớn | C | Đợt 5 (10-8, hiệu năng) | M | Cơ chế | Cơ chế (N5) | P-C28 |
-| [P-C36](P-C36-mo-kho-lon-nhanh.md) | Mở kho 20 triệu từ không chờ kiểm tệp chỉ mục | C | Đợt 5 (10-8, hiệu năng) | S | Cơ chế | Cơ chế (N1, N5) | P-B87, P-C28, P-B54 |
-| [P-C37](P-C37-hoan-tac-cong-cu-hai-ca-bien.md) | Hoàn tác đổi công cụ: không bị chặn oan, không đè lượt đặt mức ở giữa | C | Đợt 3 (dọn lỗi) | S | Thường | — | P-C25 |
+| [P-C36](P-C36-mo-kho-lon-nhanh.md) | Mở kho 20 triệu từ không chờ kiểm tệp chỉ mục | C | Đợt 5 (10-8, hiệu năng) | S | Cơ chế | Cơ chế (N1, N5) | P-C28, P-B54, P-B87 |
 | [P-C38](P-C38-dong-app-dung-luc-ghi-chi-muc.md) | Đóng app đúng lúc đang ghi chỉ mục: dưới 500 ms | C | Đợt 5 (10-8, hiệu năng) | S | Cơ chế | Cơ chế (N5) | P-B54 |
 | [P-C39](P-C39-danh-sach-giay-phep-phan-mem.md) | Trợ giúp hiện đủ giấy phép của phần mềm mã nguồn mở đang dùng | C | Đợt 5 (phát hành) | S | Thường | — | — |
-| [P-C40](P-C40-thiet-lap-cua-truyen-ghi-duoc.md) | Ghi được thiết lập riêng của Truyện: ngôn ngữ mặc định (lõi và lệnh) | C | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N6), Hợp đồng | — |
-| [P-C41](P-C41-giay-phep-du-muc-va-kin-lo.md) | Giấy phép: bỏ văn bản thừa, thêm hai phần của bộ cài, phép kiểm không sót tệp | C | Đợt 5 (phát hành) | S | Thẳng | — | P-C39 |
+| [P-C40](P-C40-thiet-lap-cua-truyen-ghi-duoc.md) | Ghi được thiết lập riêng của Truyện; hoàn tác đổi công cụ không bị chặn oan (lõi và lệnh) | C | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N6), Hợp đồng | — |
 | [P-D01](P-D01-bo-du-lieu-mau-vo.md) | Bộ dữ liệu mẫu cho vỏ và gallery | D | 2 | S | — | — | P-B01 |
 | [P-D02](P-D02-trait-hop-dong-doc.md) | Trait Rust của wiki.v1, timeline.v1, lich.v1 và bản giả | D | S4 | M | — | — | — |
 | [P-D03](P-D03-mau-vong-sqlite-bo-tep.md) | Mẫu vòng SQLite ↔ bộ tệp | D | Đợt 2 (2a) | S | Thường | — | P-T01, P-T02 |
@@ -306,8 +304,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E32](P-E32-wiki-o-trang-quyen.md) | Wiki ở trang Quyển và chọn Quyển khi tạo hồ sơ | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-B65, P-M87, P-E05 |
 | [P-E33](P-E33-luu-tru-tu-trang-truyen.md) | Lưu trữ Chương, bản thảo và cả Quyển từ trang Truyện | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-A74, P-B80, P-A83, P-E20, P-E11 |
 | [P-E34](P-E34-noi-san-luong.md) | Sản lượng của Hành trình viết trên kho thật: ngày «Chưa đo», hai cách xem | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-C32 |
-| [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md) | Chuẩn bị chương: gói bản gốc kèm ngữ cảnh cho người dịch, biên tập | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-B50, P-F58, P-M30, P-M74, P-E12 |
-| [P-E36](P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình và nơi chốn | B | Đợt 4 (8A) | M | Thường | — | P-G06, P-G05, P-M42, P-M52, P-M71, P-M54, P-M84 |
+| [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md) | Chuẩn bị chương: gói bản gốc kèm ngữ cảnh cho người dịch, biên tập | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-F58, P-M30, P-M74, P-E12, P-B50 |
+| [P-E36](P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình và nơi chốn | B | Đợt 4 (8A) | M | Thường | — | P-G06, P-M42, P-M52, P-M71, P-M54, P-M84, P-G05 |
 | [P-E37](P-E37-man-quan-he-cua-ho-so.md) | Tab Quan hệ của hồ sơ: danh sách, mạng quan hệ, thêm và gỡ | B | Đợt 4 (8A) | M | Thường | UI/UX | P-B62, P-D08 |
 | [P-E38](P-E38-noi-man-quan-he.md) | Quan hệ, cây gia đình và cấp bậc chạy trên kho thật | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-G06, P-E36, P-E62, P-E64, P-B47, P-E37, P-E65 |
 | [P-E39](P-E39-lenh-tauri-lich.md) | Lệnh Tauri của Lịch và giờ của cảnh | B | Đợt 4 (8B) | M | Thường | — | P-M46, P-M97, P-M99, P-A84 |
@@ -319,24 +317,22 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) | Lệnh Tauri xác nhận tên trong bản văn và đưa ý vào Wiki | B | Đợt 5 (10) | M | Thường | — | P-K04 |
 | [P-E46](P-E46-dua-y-vao-wiki-tren-man.md) | Đưa một ý tưởng vào hồ sơ Wiki từ màn Ý tưởng | B | Đợt 5 (10) | M | Thường | UI/UX | P-E45, P-T23, P-E61, P-E31, P-E29 |
 | [P-E47](P-E47-ten-wiki-trong-vung-viet.md) | Tên Wiki trong vùng viết: gạch dưới, xem nhanh, đổi hồ sơ | B | Đợt 5 (10) | M | Thường | UI/UX | P-E45, P-B95, P-B47, P-G03 |
-| [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau khi viết xong một Chương | B | Đợt 5 (10) | M | Thường | UI/UX | P-G04, P-K05, P-E47, P-E31 |
-| [P-E49](P-E49-cong-cu-o-khung-phu.md) | Mở Wiki, Ý tưởng, Timeline ở khung Phụ cạnh bản văn | B | Đợt 5 (10) | M | Thường | UI/UX | P-E68, P-E53, P-B95, P-E19, P-B47, P-B96 |
+| [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) | Duyệt Wiki sau khi viết xong một Chương, có gợi ý tên hay gặp mà chưa có hồ sơ | B | Đợt 5 (10) | L | Thường | UI/UX, Hợp đồng | P-K05, P-E47, P-E31 |
+| [P-E49](P-E49-cong-cu-o-khung-phu.md) | Mở Wiki, Ý tưởng, Timeline ở khung Phụ; cột công cụ nhớ thứ tự, bề rộng, bảng đang mở | B | Đợt 5 (10) | L | Thường | UI/UX | P-E68, P-E53, P-F14, P-B95, P-E19, P-B47, P-B96 |
 | [P-E50](P-E50-diem-ket-thuc-menh-de.md) | Điểm kết thúc của mệnh đề và mẫu câu hỏi, trên dữ liệu mẫu | B | Đợt 4 (8C) | M | Thường | UI/UX | P-E21 |
-| [P-E51](P-E51-nen-tren-man-menh-de.md) | Ghi và xem lượt «Nền» trên màn Mệnh đề | B | Đợt 4 (nối màn) | S | Thường | UI/UX | P-E42, P-K03 |
+| [P-E51](P-E51-nen-tren-man-menh-de.md) | Mệnh đề: lượt «Nền» trên màn; dời Chương làm đổi ai biết, ai nói dối thì có một việc | B | Đợt 4 (nối màn) | M | Cơ chế | Cơ chế (N1), Hợp đồng, UI/UX | P-E42, P-E41, P-K03 |
 | [P-E52](P-E52-lenh-tauri-duyet-nhanh.md) | Lệnh Tauri của Duyệt nhanh ý tưởng | B | Đợt 3 (nối màn) | S | Thường | — | P-M26, P-B46 |
 | [P-E53](P-E53-viet-bai-o-muc-ho-so.md) | Viết bài ở từng mục của hồ sơ Wiki trên kho thật | B | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N3), UI/UX | P-E31, P-B95, P-E60, P-K08 |
 | [P-E55](P-E55-vien-nut-phu-du-tuong-phan.md) | Viền nút phụ đủ tương phản ở sáu chủ đề | B | Đợt 3 (sửa hình) | S | Thường | UI/UX | P-E14 |
 | [P-E56](P-E56-don-loi-nho-tren-man.md) | Dọn các lỗi nhỏ trên màn đã nối kho thật | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-B97, P-E01, P-B74, P-E10 |
 | [P-E57](P-E57-cai-dat-soan-thao-that.md) | Cài đặt soạn thảo chạy thật: phông, cỡ chữ, độ dài Chương dự kiến | B | Đợt 3 (nối màn) | S | Thường | UI/UX | P-B78, P-E03, P-E26 |
 | [P-E58](P-E58-thay-hang-loat-khong-tinh-chu-go.md) | Thay hàng loạt không tính là chữ gõ | B | Đợt 3 (dọn lỗi) | S | Thẳng | — | P-B74, P-C31 |
-| [P-E59](P-E59-don-loi-y-tuong-va-timeline-that.md) | Dọn lỗi nhỏ ở thẻ ý tưởng, Arc và cảnh trên kho thật | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | P-E19, P-E06 |
 | [P-E60](P-E60-cong-dong-chung-cho-moi-man.md) | Đóng cửa sổ hay đổi màn thì mọi màn đang có chữ chưa lưu đều được chờ | B | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3) | P-B46, P-E09 |
 | [P-E61](P-E61-duyet-nhanh-that.md) | Duyệt nhanh ý tưởng trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-T25, P-E06, P-B69, P-B46, P-E52 |
 | [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md) | Lệnh Tauri của Cấp bậc và Cây kỹ năng | B | Đợt 4 (8A) | M | Thường | — | P-E36, P-M96, P-M54, P-M55 |
 | [P-E63](P-E63-lenh-tauri-su-kien-va-moc-goc.md) | Lệnh Tauri của Sự kiện và mốc gốc | B | Đợt 4 (8B) | M | Thường | — | P-M90, P-E39 |
 | [P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md) | Tab Quan hệ: cây gia đình, cấp bậc, cây kỹ năng, nơi chốn trên dữ liệu mẫu | B | Đợt 4 (8A) | L | Thường | UI/UX | P-M71, P-E37 |
 | [P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) | Lệnh đọc mọi cảnh của Truyện theo thứ tự kể | B | Đợt 4 (nối màn) | S | Thường | — | P-A84 |
-| [P-E67](P-E67-phien-ban-o-tro-giup.md) | Trợ giúp hiện phiên bản và mã bản dựng | B | Đợt 5 (phát hành) | S | Thẳng | UI/UX | P-C29 |
 | [P-E68](P-E68-soan-thao-nho-bo-cuc.md) | Soạn thảo nhớ bố cục tab và khung khi mở lại app | B | Đợt 5 (10) | M | Cơ chế | UI/UX, Cơ chế (N3), Hợp đồng | P-B95, P-B96, P-E84 |
 | [P-E70](P-E70-don-giao-dien-sau-duyet-29-12.md) | Dọn các lỗi nhỏ sau duyệt ngày 29/12: Viết tiếp, cảnh, thẻ xuất, thuật ngữ, phím cuộn, Tìm và thay | B | Đợt 3 (dọn lỗi) | M | Thường | — | P-E26, P-B48, P-E17, P-E12, P-E18, P-E56 |
 | [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) | Mở kho: nhận ra thư mục có bản sao lưu, lần đầu không bật hộp chọn | B | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1) | P-B22, P-B36 |
@@ -356,7 +352,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) | Lưu lỗi thoáng qua thì tự thử lại; chép được chữ khi chưa lưu được | B | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N3), UI/UX | — |
 | [P-E94](P-E94-bao-loi-sao-luu-dung-truyen.md) | Thanh trạng thái báo đúng lỗi và giờ sao lưu của Truyện đang viết | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-E26 |
 | [P-E95](P-E95-lay-lai-doan-vua-xoa-trong-ngay.md) | Lấy lại đoạn lỡ xóa trong hôm nay: các mốc mỗi 10 phút | B | Đợt 5 (10) | M | Cơ chế | Cơ chế (N4), UI/UX | P-E25 |
-| [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) | Ngồi mãi ở trang viết cũng được sao lưu: ngừng gõ 10 phút | B | Đợt 5 (phát hành) | S | Cơ chế | Cơ chế (N1) | P-G15, P-B61 |
+| [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) | Tự sao lưu: ngừng gõ 10 phút thì chụp, không có chữ mới thì không chụp lại | B | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1, N7) | P-G15, P-B61 |
 | [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) | Hành trình viết và Thuật ngữ bản dịch là tab trong Soạn thảo | B | Đợt 3 (sửa hình) | M | Thường | UI/UX | P-E12, P-B96 |
 | [P-F01](P-F01-bam-giay-trong-la-viet-duoc.md) | Tờ giấy trong Soạn thảo: bấm chỗ trống là viết được, đứng giữa, chỉ có viền, cuối bài có khoảng trống | B | Đợt 3 (sửa hình) | M | Thường | UI/UX | — |
 | [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) | Dọn Soạn thảo và thêm định dạng ở thanh nổi, menu chuột phải | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | — |
@@ -381,7 +377,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) | Tạo hệ bậc và ghi ai lên bậc | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-E62, P-E38 |
 | [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md) | Các hộp nhập còn lại cũng được chờ khi đóng cửa sổ hay đổi màn | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-E60 |
 | [P-F26](P-F26-timeline-canh-nam-dung-chuong.md) | Timeline: cảnh đã viết nằm dưới Chương của nó, bấm Chương hay cảnh thì mở đúng chỗ | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX, Hợp đồng | P-E65 |
-| [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) | Dàn ý ở Timeline xếp lại được: dời cảnh dự kiến, đưa vào Quyển, đưa cảnh vào Arc | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-F26 |
+| [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) | Timeline: dàn ý xếp lại được; dọn lỗi nhỏ ở cảnh, Arc và thẻ ý tưởng | B | Đợt 3 (nối màn) | L | Thường | UI/UX, Hợp đồng | P-F26 |
 | [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) | Hộp hỏi khi chưa lưu, màn sự cố và màn lỗi mở kho: nút đúng, nói đúng, đưa đúng chỗ | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-E76 |
 | [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md) | Hồ sơ cho biết được nhắc tới ở Chương nào, bấm thì tới đúng chỗ | B | Đợt 5 (10) | M | Thường | Hợp đồng, UI/UX | P-E45, P-F26 |
 | [P-F30](P-F30-nhap-cay-ky-nang.md) | Tạo cây kỹ năng, đặt điều kiện, ghi ai học được và mất gì | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-F24 |
@@ -389,63 +385,56 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md) | Tìm kiếm nói thật khi mới hiện một phần, có dấu đang tìm, Ctrl+Shift+F và phím không mất chỗ | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | — |
 | [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) | Cài đặt chung: tìm ra mọi việc, đủ phím tắt, đặt lại được từng mục | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-E57 |
 | [P-F34](P-F34-menh-de-sua-sau-khi-tao.md) | Mệnh đề: thêm nghi phạm về sau, đủ tám loại việc, Độc giả chọn sẵn, mở đúng cảnh | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-E42, P-E38 |
-| [P-F35](P-F35-cai-dat-du-lieu-noi-dung-sao-luu.md) | Cài đặt › Dữ liệu: trạng thái sao lưu nói đúng, kể cả khi thu gọn, chỉ đọc hay đọc lỗi | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | — |
 | [P-F36](P-F36-ho-so-hien-gia-tri-tai-chuong-dang-viet.md) | Hồ sơ mở từ Chương hiện giá trị tại Chương đó, không phải giá trị nền | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-E43, P-F15 |
 | [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md) | «Chuyển cho…» ở Quan hệ, và lưới Wiki × Timeline hiện ai sở hữu, ai đang giữ | B | Đợt 4 (nối màn) | S | Thường | UI/UX | P-G13, P-E38, P-E44 |
 | [P-F38](P-F38-viet-tu-y-nay.md) | «Viết từ ý này»: mở bản thảo mới có sẵn chữ của ý | B | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N3), UI/UX, Hợp đồng | P-F12 |
 | [P-F39](P-F39-ket-qua-tim-mo-canh-chuong.md) | Kết quả Tìm kiếm mở cạnh Chương đang viết khi đủ chỗ | B | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3), UI/UX | P-E81 |
 | [P-F40](P-F40-dai-luu-tru-mo-dung-hang.md) | Dải «đang ở Lưu trữ» khi mở lại app có nút tới đúng Chương | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX, Hợp đồng | P-F20 |
 | [P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md) | Trang Truyện: tab Wiki và Ý tưởng của đúng Truyện này | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-F18, P-E05, P-E29 |
-| [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md) | Thành phần chung: công tắc khóa phải mờ, viền ô nhập thấy được, dải báo đúng màu, Tương phản cao phân biệt được | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | — |
+| [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md) | Công tắc, ô nhập, dải báo thấy rõ; Cài đặt › Dữ liệu nói đúng trạng thái sao lưu | B | Đợt 3 (dọn lỗi) | L | Thường | UI/UX | — |
 | [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) | Tìm kiếm: chọn được Truyện để tìm, đọc được đoạn trước và sau, có lối sang Ý tưởng và Wiki | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX, Hợp đồng | P-G16, P-F32 |
 | [P-F44](P-F44-khep-phien-luon-co-moc.md) | Khép phiên viết thì luôn có mốc cuối phiên, kể cả khi mọi chữ đã tự lưu | B | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N3) | P-E25, P-E93 |
 | [P-F45](P-F45-trang-y-tuong-bao-loi-tai-cho.md) | Trang Ý tưởng: lỗi báo ngay tại chỗ, đổi vòng đời lỗi thì trả lại giá trị cũ, thẻ và cột gọn | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-B46, P-E06, P-E29 |
-| [P-F46](P-F46-cot-phien-ban-luot-hai.md) | Bản cũ: mở lại đúng bản đã đăng, viết bản mới từ đây, so một mốc, đóng thì về Chương, đổi tên | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-G19, P-E25 |
-| [P-F47](P-F47-ban-chinh-mot-nghia.md) | «Bản chính» chỉ còn một nghĩa: phiên bản được đọc, xuất, đăng | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | P-E25 |
+| [P-F46](P-F46-cot-phien-ban-luot-hai.md) | Bản cũ: mở lại đúng bản đã đăng, viết bản mới từ đây, so một mốc, đóng thì về Chương, đổi tên | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-F69, P-G19, P-E25 |
 | [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md) | Ghi được đã gửi bản nào của Chương cho ai, mở lại đúng bản đó | B | Đợt 5 (10) | M | Cơ chế | Cơ chế (N1), UI/UX, Hợp đồng | P-F46 |
 | [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md) | Hành trình viết: quay lại sau khi nghỉ, phiên ghi đủ bài, ghi chú lúc dừng, cột mốc ghim hiện ở Thư viện | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-G20, P-E34 |
-| [P-F50](P-F50-tat-ghi-hoat-dong-viet.md) | Tắt được việc ghi giờ viết, và app nói rõ đang ghi hay không | B | Đợt 3 (nối màn) | S | Cơ chế | Cơ chế (N6), UI/UX | P-E04 |
-| [P-F51](P-F51-muc-tieu-theo-ky.md) | Mục tiêu viết theo kỳ: tiếng, phút, phiên, Chương; ngày, tuần, tháng; tạm nghỉ | B | Đợt 5 (10) | M | Thường | UI/UX | P-E99 |
-| [P-F52](P-F52-cot-cong-cu-nho-qua-lan-mo.md) | Cột công cụ nhớ thứ tự, bề rộng, bảng đang mở qua lần mở app | B | Đợt 5 (10) | S | Thường | UI/UX | P-E68, P-F14 |
+| [P-F51](P-F51-muc-tieu-theo-ky.md) | Mục tiêu viết theo kỳ, tạm nghỉ được; tắt được việc ghi giờ viết | B | Đợt 5 (10) | L | Cơ chế | Cơ chế (N6), UI/UX | P-E99 |
 | [P-F53](P-F53-gan-nguon-cho-ho-so.md) | Gắn nguồn cho hồ sơ và cho từng trường, ngay từ chữ đang bôi | B | Đợt 5 (10) | S | Thường | UI/UX | P-K20, P-E47 |
 | [P-F54](P-F54-danh-sach-wiki-tim-lai-duoc.md) | Danh sách Wiki: quay lại đúng hồ sơ vừa đọc, xếp được, có «Bỏ lọc», sang trang thì về đầu | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-E05 |
 | [P-F55](P-F55-truyen-moi-bat-san-duyet-nhanh.md) | Truyện mới bật sẵn «Duyệt nhanh» và ô «Vòng đời» của ý | B | Đợt 3 (nối màn) | S | Thường | Hợp đồng | P-E61, P-E04 |
 | [P-F56](P-F56-tien-do-dem-dung.md) | Tiến độ: 48 Chương đã biên tập thì ghi 48; kho tách Chương mới với bản cập nhật | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | P-G22, P-F18 |
 | [P-F57](P-F57-ghi-lan-dang-dung-ban.md) | Ghi lần đăng: chọn đúng bản hôm đó, sửa được, ghi nhiều Chương một lượt, đổi nơi đăng | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-G22 |
-| [P-F58](P-F58-noi-mo-va-tao-ban-dich.md) | Mở bản dịch cạnh Chương, tạo và đánh dấu bản dịch, trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-B50, P-G24, P-G25 |
+| [P-F58](P-F58-noi-mo-va-tao-ban-dich.md) | Mở bản dịch cạnh Chương, tạo và đánh dấu bản dịch, trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-G24, P-G25, P-B50 |
 | [P-F59](P-F59-noi-ra-ban-dich.md) | Rà bản dịch: biết khi nào bản gốc đã đổi, xem đúng chỗ đổi, đánh dấu đã rà | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-F58, P-F46 |
 | [P-F60](P-F60-dich-ca-truyen.md) | Dịch cả Truyện: thấy Chương nào đã dịch, cần rà; tra và ghi thuật ngữ ngay chỗ đang dịch | B | Đợt 5 (10) | M | Thường | UI/UX | P-F59, P-E99, P-F03 |
 | [P-F61](P-F61-soan-thao-mo-khi-chua-co-chuong.md) | Mở Hành trình viết, Thuật ngữ từ trang Truyện: vào Soạn thảo dù chưa mở Chương nào | B | Đợt 3 (sửa hình) | M | Thường | UI/UX | P-E99 |
 | [P-F62](P-F62-bo-cong-cu-noi-that.md) | Bộ công cụ nói thật: phần nào chưa có, gói thêm những gì, bật riêng cho Quyển thì dùng được | B | Đợt 3 (nối màn) | M | Thường | UI/UX, Hợp đồng | P-E04 |
 | [P-F63](P-F63-soan-thao-sat-mep-bot-tang.md) | Soạn thảo sát mép, bớt một tầng: thanh trên ghi chỗ đang viết, nút lệnh về hàng tab | B | Đợt 3 (sửa hình) | M | Thường | UI/UX | — |
-| [P-F64](P-F64-chon-truong-khi-gop.md) | Hộp Gộp hồ sơ: chọn trường khi hai bên khác nhau | B | Đợt 3 (nối màn) | S | Thường | UI/UX | P-K22, P-E30 |
 | [P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md) | Trang Lưu trữ: xem chữ trước khi lấy lại, có Arc; nháp rời ở Thư viện cất được | B | Đợt 3 (nối màn) | S | Thường | UI/UX | P-G31, P-G30 |
 | [P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md) | Nhập bản thảo từ Word, Markdown, văn bản: chọn tệp, xem trước, chỉnh, chọn đích | B | Đợt 5 (phát hành) | M | Thường | UI/UX | P-G35 |
 | [P-F67](P-F67-can-xu-ly-mo-dung-cho.md) | Cần xử lý: mỗi việc nói rõ chuyện gì, mở đúng chỗ, gắn lại được cảnh, lọc theo Quyển | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-G36, P-G37, P-G38 |
 | [P-F68](P-F68-wiki-x-timeline-khung-ben-va-keo.md) | Wiki × Timeline: khung Tại mốc đứng cạnh lưới, kéo được, xem riêng một Quyển, Enter là ghi | B | Đợt 4 (sửa hình) | M | Thường | UI/UX | P-E24 |
+| [P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md) | Phiên bản và So sánh đủ rộng để đọc, phím chạy ngay; «bản chính» chỉ còn một nghĩa | B | Đợt 3 (dọn lỗi) | L | Thường | UI/UX | P-E25, P-B82 |
+| [P-F70](P-F70-tim-ra-chuc-nang-va-tro-giup.md) | Tìm ra chức năng bằng Bảng lệnh; Trợ giúp đủ mục, đọc được khi kho chưa mở, giấy phép đúng | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-B96, P-C39 |
 | [P-G01](P-G01-ghi-chu-gan-doan.md) | Ghi chú gắn đoạn: ghi, xem, đánh dấu xong ngay cạnh bản văn | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N3), UI/UX, Hợp đồng | P-G36, P-B64 |
 | [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý tưởng bằng vài từ rời nhau | A | Đợt 3 (7A) | M | Thường | Hợp đồng, UI/UX | P-C35, P-A88 |
 | [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) | Tên nhân vật đã xác nhận: chữ trở về thì liên kết trở về | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-M93 |
-| [P-G04](P-G04-goi-y-ten-chua-co-ho-so.md) | Duyệt Wiki gợi ý tên hay gặp mà chưa có hồ sơ | A | Đợt 5 (10) | S | Thường | Hợp đồng | P-K05 |
 | [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md) | Quan hệ: ghi được cha mẹ nuôi, gia đình và xưng hô theo mốc, thêm «bạn» và «anh chị em» (lõi) | D | Đợt 4 (8A) | M | Thường | Hợp đồng | — |
-| [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) | Quan hệ đã kết thúc trước khi truyện bắt đầu (lõi) | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N1, N8), Schema, Hợp đồng | P-G05, P-M84 |
+| [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) | Quan hệ đã kết thúc trước khi truyện bắt đầu (lõi) | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N1, N8), Schema, Hợp đồng | P-M84, P-G05 |
 | [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) | Giờ của cảnh: chỉ biết ngày thì không coi là 0:00 (lõi) | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N5) | P-E39 |
 | [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) | Tìm kiếm đếm đủ số đoạn từng Chương và tải được phần còn lại | C | Đợt 5 (10-8) | M | Cơ chế | Cơ chế (N7), Hợp đồng | P-C35, P-F32 |
 | [P-G09](P-G09-mot-canh-nhieu-viec-cua-menh-de.md) | Một cảnh ghi được nhiều sự việc của một mệnh đề, và giữ câu đã nói (lõi) | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N1) | P-K16 |
 | [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md) | Nhãn lịch: chỉ tới bậc đã biết, đúng năm và đúng tên bậc (lõi) | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N5), Hợp đồng | P-G07 |
 | [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md) | Bản làm việc hỏng hoặc mất thì phục hồi được bản sao lưu ngay trên máy này | A | Đợt 5 (phát hành) | M | Cơ chế | Cơ chế (N1), UI/UX | P-F28, P-E71 |
-| [P-G12](P-G12-doi-chuong-lam-doi-ai-biet.md) | Dời Chương làm đổi ai biết, ai nói dối thì có một việc ở Cần xử lý (lõi) | D | Đợt 4 (8C) | S | Cơ chế | Cơ chế (N1) | P-E42, P-E41 |
 | [P-G13](P-G13-chuyen-nguoi-giu-va-bao-khi-doi-chuong.md) | Giao đồ trong một bước, và dời Chương làm mất khoảng quan hệ thì có báo (lõi, lệnh) | D | Đợt 4 (8A) | M | Cơ chế | Cơ chế (N1), Hợp đồng | P-E36 |
 | [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md) | Dữ kiện theo mốc: nhiều điều cùng lúc, và «Chỉ trong Chương này» (lõi) | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N1), Schema, Hợp đồng | P-M85 |
 | [P-G15](P-G15-ngung-go-chi-giu-ban-moi-nhat-trong-ngay.md) | Sao lưu: quá năm bản thì dọn bản tự động trùng ngày trước, bản cuối các ngày trước còn nguyên (lõi) | A | Đợt 5 (phát hành) | S | Cơ chế | Cơ chế (N1) | — |
-| [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm kiếm: ra theo tên Chương, và «Hòa» với «Hoà» là một (lõi) | C | Đợt 5 (10-8) | M | Cơ chế | Cơ chế (N3, N7) | P-B87 |
-| [P-G17](P-G17-don-worker-tim-va-sao-luu.md) | Sao lưu không chụp lại khi không có chữ mới (lõi) | B | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N7) | — |
+| [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm kiếm: ra theo tên Chương, «Hòa» và «Hoà» là một, mất điện xong vẫn thấy đủ chữ (lõi) | C | Đợt 5 (10-8) | L | Cơ chế | Cơ chế (N3, N5, N7) | P-B87 |
 | [P-G18](P-G18-so-sanh-ban-dan-ve.md) | So sánh hiểu được bản dán về: đoạn giống nhau thì ghép với nhau (lõi) | C | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N3, N7) | — |
 | [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) | Phiên bản đổi tên được, tạo nhầm thì hoàn tác được (lõi và lệnh) | C | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N1), Hợp đồng | — |
 | [P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md) | Hành trình viết đọc được phiên đang mở, phiên gần nhất và số tiếng từng bài (lõi) | D | Đợt 3 (7E) | S | Cơ chế | Cơ chế (N1, N7), Hợp đồng | — |
 | [P-G21](P-G21-ghi-viec-da-lam-ngoai-soan-thao.md) | Ghi việc đã làm ngoài Soạn thảo: dàn ý, tra tư liệu, viết trên giấy | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N1), UI/UX, Hợp đồng | P-F49 |
 | [P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) | Lần đăng: ghi đúng bản lúc đăng, sửa và bỏ được lần ghi nhầm, ghi nhiều Chương một lượt (lõi) | C | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3, N7), Hợp đồng | — |
-| [P-G23](P-G23-chi-muc-khong-lech-khi-mat-dien.md) | Mất điện xong mở lại, Tìm kiếm vẫn thấy đủ chữ đã lưu (lõi) | C | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N5) | — |
 | [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) | Đổi được ngôn ngữ của một tài liệu (lõi và lệnh) | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3), Hợp đồng | — |
 | [P-G25](P-G25-ban-dich-thuoc-chuong.md) | Bản dịch của một Chương thuộc về Chương đó, và đọc được Chương nào đã dịch, cần rà (lõi) | D | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N2, N7), Hợp đồng | P-B50 |
 | [P-G26](P-G26-chi-muc-loi-de-lai-dau.md) | Chỉ mục tìm lỗi thì để lại dấu, tự thử lại, không chặn mở kho | B | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N5, N6), Hợp đồng | — |
@@ -463,7 +452,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G38](P-G38-gan-lai-va-bo-gan-canh.md) | Gắn lại, bỏ gắn một cảnh từ vùng đang chọn, có Hoàn tác (lõi và lệnh) | A | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N3), Hợp đồng | P-G36 |
 | [P-G39](P-G39-thieu-gio-chi-tinh-tu-luc-bat.md) | Cảnh chưa ghi giờ: chỉ thành việc khi bật giờ, tính từ lúc bật; phần cũ quét bằng tay (lõi và lệnh) | D | Đợt 4 (8B) | M | Cơ chế | Cơ chế (N2, N6), Hợp đồng | P-G07, P-M89, P-E39 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N0), Schema | P-M85, P-M98 |
-| [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở một đoạn văn trong Chương | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3) | P-M85 |
+| [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện gắn với đoạn văn: bắt đầu ở giữa Chương, và nhớ được lấy từ đoạn nào (lõi) | D | Đợt 4 (9) | L | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-G36, P-M85, P-K20, P-E43 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |
 | [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) | Gói sao lưu mang liên kết tên trong bản văn và ý đã đưa vào Wiki | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N10) | P-M94, P-A75, P-M93, P-M88 |
 | [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md) | Tìm tên hồ sơ có thể có trong một Chương để tác giả duyệt | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3) | P-K14, P-E45, P-K04, P-M93 |
@@ -479,10 +468,9 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-K16](P-K16-ghi-chu-cua-menh-de.md) | Mệnh đề có ghi chú của tác giả, đi theo sao lưu và nhập gói | D | Đợt 4 (8C) | S | Cơ chế | Cơ chế (N1) | P-M86, P-K03 |
 | [P-K17](P-K17-codec-lich-nhanh.md) | Sao lưu và Lấy bản gói với 10.000 sự kiện không chậm | D | Đợt 4 (9) | S | Cơ chế | Cơ chế (N1) | P-M99 |
 | [P-K18](P-K18-tom-tat-va-truong-goi-y.md) | Hồ sơ Wiki: ghi được dòng tóm tắt, và mỗi mục gợi ý sẵn trường hay dùng (lõi) | D | Đợt 3 (7B) | M | Thường | Hợp đồng, Schema | P-M81 |
-| [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) | Tìm hồ sơ bằng điều đã ghi trong hồ sơ, không chỉ bằng tên | D | Đợt 3 (7B) | M | Thường | Hợp đồng | P-B87, P-C35, P-K08 |
+| [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) | Tìm hồ sơ bằng điều đã ghi trong hồ sơ, không chỉ bằng tên | D | Đợt 3 (7B) | M | Thường | Hợp đồng | P-C35, P-K08, P-B87 |
 | [P-K20](P-K20-nguon-cua-ho-so.md) | Hồ sơ nhớ được lấy từ đoạn nào của Chương nào | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-E45, P-K04, P-M93, P-K08 |
-| [P-K21](P-K21-nguon-cua-ban-ghi-theo-chuong.md) | Dữ kiện theo Chương nhớ được lấy từ đoạn nào (lõi) | D | Đợt 5 (10) | S | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-K20, P-E43 |
-| [P-K22](P-K22-gop-ho-so-giu-du-truong.md) | Gộp hai hồ sơ: trường một bên có thì bổ sung, hai bên khác nhau thì tác giả chọn (lõi) | A | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N0), Hợp đồng | P-K09, P-G32, P-B67 |
+| [P-K22](P-K22-gop-ho-so-giu-du-truong.md) | Gộp hai hồ sơ: một bên có thì bổ sung, hai bên khác nhau thì tác giả chọn (lõi và hộp Gộp) | A | Đợt 3 (dọn lỗi) | L | Cơ chế | Cơ chế (N0), Hợp đồng, UI/UX | P-K09, P-G32, P-E30, P-B67 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |

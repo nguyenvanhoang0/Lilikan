@@ -118,6 +118,7 @@ impl SearchProjector for NoteProjector {
 }
 
 mod rebuild;
+mod sources;
 
 // Ca 9 · Đỏ trên mã cũ: sự kiện riêng bị bỏ qua dù mô-đun được bật.
 #[test]
@@ -306,7 +307,8 @@ fn review_round_two_keeps_registry_until_the_last_vault_handle_closes() {
     let new_index = SearchIndex::bind(workspace.vault(), SearchProjectors::default()).unwrap();
     update_search_index(&new_index, BATCH_LIMIT, NOW).unwrap();
     assert_eq!(workspace.cursor(), event_head(workspace.vault()));
-    assert_eq!(stored_notes(&workspace, target), 1);
+    // Nghiệm thu P-B87: sổ mới không có nguồn hồ sơ, chỉ mục dựng lại theo đúng sổ mới.
+    assert_eq!(stored_notes(&workspace, target), 0);
 }
 
 // Nghiệm thu P-C11 B2 kề bên: Dựng do cắt sự kiện chỉ xác nhận mốc snapshot.

@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập bản thảo.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo mô phỏng [#1428](https://github.com/nguyenvanhoang0/Lilikan/pull/1428). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo mô phỏng [#1428](https://github.com/nguyenvanhoang0/Lilikan/pull/1428). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1442](https://github.com/nguyenvanhoang0/Lilikan/pull/1442).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N9) · **Mô phỏng** #1428 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N9) · **Mô phỏng** #1442 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A28](P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md), [P-B25](P-B25-editor-go-dinh-dang-dan-hoan-tac.md) đã gộp); **Mở khóa** [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md)
 
 ## Mục lục đọc
@@ -47,13 +47,13 @@
 | 6 | Danh sách, bảng, chú thích cuối trang | danh sách: mỗi mục một đoạn, giữ số hay gạch đầu dòng; bảng: mỗi hàng một đoạn; chú thích: gom ở cuối Chương, có số. Kể số lượng |
 | 7 | Ảnh, bình luận, hộp chữ, đầu trang, chân trang, phông, cỡ, màu | bỏ và kể: ảnh, bình luận ghi số lượng; **hộp chữ thì giữ chữ** |
 | 8 | Theo dõi thay đổi | lấy bản sau khi nhận hết: chữ thêm có, chữ đã xóa không; kể ra |
-| 9 | `.md` do Lilikan xuất ([P-A19](P-A19-xuat-chuong-markdown.md)); chọn nhiều tệp cùng lúc | nhiều tệp: mỗi tệp một Chương, tên từ dòng `#`, xếp theo **số** ở tên tệp (`2` trước `10`); `NT-` là ngoại truyện, xếp sau; `KS-`, `LT-` bỏ chọn sẵn và kể ra. Một tệp duy nhất có nhiều dòng `#`: tách như `.docx`. Xuất rồi nhập lại ra cùng nội dung; dòng «# Chương 26» do [P-G29](P-G29-tep-xuat-mang-so-chuong.md) ghi cho Chương chưa tên thì về lại chưa tên |
+| 9 | `.md` do Lilikan xuất ([P-A19](P-A19-xuat-chuong-markdown.md)); chọn nhiều tệp cùng lúc | nhiều tệp: mỗi tệp một Chương, tên từ dòng `#`, xếp theo **số** ở tên tệp (`2` trước `10`); `NT-` là ngoại truyện, xếp sau; `KS-`, `LT-` có cờ bỏ chọn sẵn và kể ra. Một tệp duy nhất có nhiều dòng `#`: tách như `.docx`. Xuất rồi nhập lại ra cùng nội dung; dòng «# Chương 26» do [P-G29](P-G29-tep-xuat-mang-so-chuong.md) ghi cho Chương chưa tên thì về lại chưa tên |
 | 10 | `.txt` UTF-8, UTF-8 có BOM, UTF-16 có BOM; CRLF; đoạn cách nhau một dòng trống, hoặc mỗi dòng một đoạn, hoặc bị ngắt dòng cứng ở 80 cột | đọc đúng dấu; tự nhận cách chia đoạn; ngắt cứng thì nối lại |
 | 11 | Bảng mã cũ TCVN3, VNI-Windows, hay Word dùng phông `.VnTime`, `VNI-Times` | **báo** «tệp dùng bảng mã cũ», không nhập chữ hỏng, không tự chuyển (chốt 11/12) |
 | 12 | Chữ tổ hợp dấu rời (NFD) | chuẩn hóa về NFC như khi dán |
 | 13 | `.doc` cũ, `.docx` có mật khẩu, tệp đổi đuôi, ZIP phình to, XML lồng sâu | `io.unreadable` kèm `detail.reason`: `legacy_doc`, `encrypted`, `wrong_format`, `limit`, `xml_depth`; câu nói cách làm tiếp (với `.doc`: mở bằng Word, lưu lại thành `.docx`) |
 | 14 | 3.000 Chương, 5 triệu từ, mẫu dựng bằng mã với mỗi `w:r` khoảng 6 tiếng (phần chữ gần 300 MB) | dưới 10 giây ở bản phát hành; bộ nhớ dưới 2 lần phần chữ đọc ra |
-| 15 | Mục lục ở đầu tệp: do Word tạo; gõ tay (các dòng «Chương N» liền nhau, giữa chúng không có chữ) | bỏ và kể; không tách, là chữ thường của «Phần đầu» |
+| 15 | Mục lục ở đầu tệp: do Word tạo; gõ tay (các dòng «Chương N» liền nhau, giữa chúng không có chữ) | do Word tạo: bỏ và kể; gõ tay: không tách, **giữ** làm chữ thường của «Phần đầu» |
 | 16 | Đề mục dài quá 200 ký tự | tên cắt còn 200, chữ đủ thành đoạn đầu của Chương |
 | 17 | Tệp Word có 80 ảnh, 400 MB | nhập được: ảnh không đọc nên không tính vào trần |
 
@@ -66,13 +66,15 @@
 - Hàm đọc nhận `impl Read + Seek` và tên tệp (kèm hàm bọc cho đường dẫn), trả danh sách khối kèm báo cáo; hàm tách nhận danh sách khối và **cách tách** (theo đề mục cấp n, theo dòng «Chương N», theo ngắt trang, không tách), trả Quyển, Chương. Hai hàm rời nhau để đổi cách tách không phải đọc lại tệp.
 - Lõi gợi ý sẵn một cách tách kèm số Chương mỗi cách cho ra.
 - Loại Chương: «Ngoại truyện», «Phụ lục» ở đầu tên thì đánh dấu, việc dùng dấu đó ở P-G35.
-- Đọc ZIP dùng lại phần duyệt mục lục an toàn ở `import/archive.rs`, tách khỏi `MANIFEST` và nhận trần truyền vào. Hai trần chỉ đếm **những phần thật sự đọc** (chữ, kiểu, chú thích), đọc theo luồng; ảnh không đọc, không đếm. Bộ đọc XML tắt thực thể ngoài.
+- Kết quả có sẵn hai cờ cho [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md): «Phần đầu» và «bỏ chọn sẵn». Đọc ZIP dùng lại phần duyệt mục lục an toàn ở `import/archive.rs`, tách khỏi `MANIFEST` và nhận trần truyền vào. Hai trần chỉ đếm **những phần thật sự đọc** (chữ, kiểu, chú thích), đọc theo luồng; ảnh không đọc, không đếm. Bộ đọc XML tắt thực thể ngoài.
 - Trần 100:1 là số tạm: tệp Word sửa nhiều lần đã tới khoảng 21:1. Đo bằng ba tệp thật ở bộ mẫu, ghi ở Bàn giao.
 - **Markdown tự viết,** không thêm thư viện: đúng tập mà `export/markdown.rs` sinh ra (đề mục, đậm nghiêng, dấu phân cảnh, ngắt dòng, `<br>`, `<!---->`, thực thể, ký tự thoát) cộng danh sách và `***`. Thứ ngoài tập giữ nguyên chữ.
 - Đề mục còn lại trong Chương: cấp 1, 2 thành cấp 2; cấp 3 trở xuống thành cấp 3.
 - Giữ kết quả bằng kiểu Rust, không bằng `serde_json::Value`.
 - Mẫu thử: dựng `.docx` nhỏ bằng mã trong bộ thử, đúng cấu trúc Word sinh ra (chữ chia nhiều `w:r`, `w:proofErr`, kiểu thừa kế, tên kiểu tiếng Việt «Đầu đề 1»); kèm tối đa ba tệp thật dưới 50 KB xuất từ LibreOffice.
 - Gạch chân, gạch ngang, liên kết giữ khi [P-F07](P-F07-gach-chan-gach-ngang-lien-ket.md) đã gộp; chưa thì giữ chữ và kể ra.
+- Tỷ lệ nén tính trên byte nén của **các phần đọc**, không lấy cỡ cả tệp ZIP như `archive.rs` dòng 150. Mẫu ở ca 14 phải đa dạng chữ, để không vượt trần vì lặp.
+- `tham_so_mac_dinh.toml` đang có PR khác sửa: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 

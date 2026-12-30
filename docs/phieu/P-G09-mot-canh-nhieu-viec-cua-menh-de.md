@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Mệnh đề.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73 (đỏ, TL đã đọc `vacant` ở `turns.rs` xác nhận), MD-79 phần 2. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 8.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K16](P-K16-ghi-chu-cua-menh-de.md); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-K16](P-K16-ghi-chu-cua-menh-de.md) đã gộp #1385); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
 
 ## Mục lục đọc
 
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 320–483 | 320–483 | 591 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/answers/load.rs` | dòng 60–140 | 60–140 | 308 |
 | 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 261–286 | 261–286 | 71 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/tests/turns.rs` | dòng 1545–1634 | 1545–1634 | 329 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/tests/turns.rs` | dòng 1548–1637 | 1548–1637 | 329 |
 | 6 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 990–1003 | 990–1003 | 333 |
 
 ## Mục tiêu

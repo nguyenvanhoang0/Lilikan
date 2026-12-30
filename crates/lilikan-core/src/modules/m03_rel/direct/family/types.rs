@@ -122,16 +122,38 @@ pub struct Kin {
     pub adopted: bool,
     /// Đủ hai cha mẹ mỗi bên và chung một người.
     pub half: bool,
-    /// Hôn nhân đã kết thúc.
+    /// Hôn nhân hoặc việc nhận nuôi đã kết thúc.
     pub former: bool,
+    /// Có ít nhất một đường chắc chắn tại mốc. Không gửi mốc thì luôn chắc chắn.
+    pub certain: bool,
     /// Các đường ID quan hệ từ người xem.
     pub via: Vec<Vec<Uuid>>,
+}
+/// Một người trong cây.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FamilyMember {
+    /// Hồ sơ hiện hành.
+    pub profile_id: Uuid,
+    /// Đời theo đường ngắn nhất, người xem là 0.
+    pub generation: i32,
+    /// Nối được với người xem chỉ qua các cạnh chắc chắn.
+    pub certain: bool,
+}
+/// Một quan hệ trong cây.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FamilyEdge {
+    /// ID quan hệ.
+    pub relation_id: Uuid,
+    /// Biết chắc tình trạng tại mốc, kể cả khi đã kết thúc.
+    pub certain: bool,
+    /// Đã kết thúc tại mốc.
+    pub former: bool,
 }
 /// Thành phần gia đình liên thông với người xem.
 #[derive(Debug, PartialEq, Eq)]
 pub struct FamilyTree {
-    /// Hồ sơ và đời theo đường ngắn nhất.
-    pub nodes: Vec<(Uuid, i32)>,
-    /// ID quan hệ trong cây.
-    pub edges: Vec<Uuid>,
+    /// Xếp theo lượt duyệt rộng từ người xem.
+    pub nodes: Vec<FamilyMember>,
+    /// Xếp theo ID.
+    pub edges: Vec<FamilyEdge>,
 }

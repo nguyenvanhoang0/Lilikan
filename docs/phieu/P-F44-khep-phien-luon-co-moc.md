@@ -50,7 +50,7 @@ Viết hai tiếng ở Chương 12, dừng vài giây rồi sang Chương khác.
 
 - Lõi đã nhận lượt `session_end` không đổi chữ: không tạo revision, ghi mốc cho bản đang có nếu bản đó chưa có mốc. Phần thiếu chỉ ở giao diện.
 - **Luật gửi:** chỉ gửi lượt chốt khi phiên này đã có ít nhất một lượt lưu ra revision mới, hoặc còn chữ khác bản đã lưu. Gõ rồi Hoàn tác về đúng bản đã lưu thì không gửi.
-- P-A92 xóa dấu so sánh theo lượt này: [P-G17](P-G17-don-worker-tim-va-sao-luu.md) sửa để mốc không có chữ mới thì không xóa.
+- P-A92 xóa dấu so sánh theo lượt này: [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md) sửa để mốc không có chữ mới thì không xóa.
 - Bỏ phần vá riêng ở Khôi phục của P-E25 nếu đường chung đã đủ.
 
 ## Miền hỗ trợ

@@ -16,5 +16,7 @@ mod invalid;
 mod measure;
 #[path = "proposition_package/merge.rs"]
 mod merge;
+#[path = "proposition_package/note.rs"]
+mod note;
 #[path = "proposition_package/restore.rs"]
 mod restore;

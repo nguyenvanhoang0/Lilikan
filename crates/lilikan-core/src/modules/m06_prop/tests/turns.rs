@@ -294,6 +294,7 @@ impl Story {
                 op_id: OpId::new(),
                 context_id: self.context,
                 question: question.into(),
+                note: String::new(),
                 answers: answers.iter().map(|text| (*text).into()).collect(),
                 participants: vec![],
                 start: place(Some(self.chapters[0]), scene),
@@ -716,6 +717,7 @@ fn turns_cannot_precede_the_start() {
             op_id: OpId::new(),
             context_id: f.context,
             question: "Ai dọn sân?".into(),
+            note: String::new(),
             answers: vec!["Lan".into()],
             participants: vec![],
             start: place(Some(f.chapters[1]), None),
@@ -1505,6 +1507,7 @@ fn timeline_off_compares_the_start_by_chapter() {
             op_id: OpId::new(),
             context_id: f.context,
             question: "Ai giấu mảnh vỡ?".into(),
+            note: String::new(),
             answers: vec!["Dũng".into()],
             participants: vec![],
             start: place(Some(f.chapters[1]), Some(s21_1)),
@@ -1826,5 +1829,6 @@ fn proposition_without_a_start_chapter_reads() {
 
 mod answers;
 mod before_story;
+mod note;
 mod orphans;
 mod start_chapter;

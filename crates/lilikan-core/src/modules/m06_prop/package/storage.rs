@@ -97,7 +97,7 @@ pub(super) fn read(db: &Connection, only: Option<Uuid>) -> Result<Vec<Record>, A
     let mut stmt = db.prepare_cached(&format!(
         "SELECT p.proposition_id, c.scope_id, p.context_id, o.lifecycle='archived', p.question,
                 p.start_chapter_id, p.start_scene_id, p.start_scene_kind, p.status,
-                p.closed_reason, p.created_utc_ms, p.start_before_story
+                p.closed_reason, p.created_utc_ms, p.start_before_story, p.note
          FROM prop_propositions p JOIN contexts c USING(context_id)
          JOIN objects o ON o.object_id=p.proposition_id {filter} ORDER BY p.proposition_id"
     ))?;
@@ -118,6 +118,7 @@ pub(super) fn read(db: &Connection, only: Option<Uuid>) -> Result<Vec<Record>, A
             closed_reason: r.get(9)?,
             created_utc_ms: r.get(10)?,
             start_before_story: r.get(11)?,
+            note: r.get(12)?,
             ..Record::new(id, uuid(r, 1)?, uuid(r, 2)?)
         });
     }
@@ -383,13 +384,13 @@ fn proposition(tx: &Transaction, record: &Record, replace: bool) -> Result<(), A
         if replace {
             "UPDATE prop_propositions SET question=?3, start_chapter_id=?4, start_scene_id=?5,
                     start_scene_kind=?6, status=?7, closed_reason=?8, created_utc_ms=?9,
-                    start_before_story=?10
+                    start_before_story=?10, note=?11
              WHERE context_id=?1 AND proposition_id=?2"
         } else {
             "INSERT INTO prop_propositions(context_id, proposition_id, question, start_chapter_id,
                     start_scene_id, start_scene_kind, status, closed_reason, created_utc_ms,
-                    start_before_story)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)"
+                    start_before_story, note)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)"
         },
         params![
             ctx,
@@ -401,7 +402,8 @@ fn proposition(tx: &Transaction, record: &Record, replace: bool) -> Result<(), A
             record.status,
             record.closed_reason,
             record.created_utc_ms,
-            record.start_before_story
+            record.start_before_story,
+            record.note
         ],
     )?;
     if written != 1 {

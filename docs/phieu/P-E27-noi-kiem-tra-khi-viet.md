@@ -40,7 +40,7 @@ Tác giả gõ Chương 12, cột Kiểm tra báo từ «bỗng» lặp năm l�
 - Điều đã bỏ qua đọc, ghi qua lệnh của [P-A78](P-A78-luu-dieu-da-bo-qua-khi-kiem-tra.md), thay phần giữ trong bộ nhớ của `CheckBook`. «Bỏ qua», «Báo lại» chỉ báo xong **sau khi lệnh trả về**, lỗi thì chỗ đó hiện lại kèm Thử lại; thứ tự và mục ẩn vẫn là thiết lập máy.
 - **Hết câu:** sau dấu lửng hay dấu chấm mà chữ kế tiếp viết thường thì chưa hết câu; thêm TP., PGS., GS. và một chữ hoa đứng một mình («H.»). Đổi số ở ca «Khoan… đã?!» của `checks.test.js`.
 - **Từ lặp:** dòng phụ ghi tiếng đó kèm chữ bên cạnh ở từng chỗ («thành phố · trở thành · thành thật»), để biết là lặp thật hay không mà khỏi bấm.
-- **Tên chưa có hồ sơ:** tiếng có viết hoa ở giữa câu trong Chương thì coi là tên, chỗ viết hoa không tính là lặp. Luật như [P-G04](P-G04-goi-y-ho-so-tu-chuong.md).
+- **Tên chưa có hồ sơ:** tiếng có viết hoa ở giữa câu trong Chương thì coi là tên, chỗ viết hoa không tính là lặp. Luật như [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) Phần 2.
 - **Tô các chỗ lặp:** sửa một chữ thì chỉ chữ đó hết tô, các chữ khác giữ tô và dời theo bản văn. Hết tô khi bấm dòng khác, bấm lại dòng đó hoặc Esc.
 - **Tắt từng loại báo:** bốn công tắc như A0 vẽ ở Cài đặt › Soạn thảo, đặt ngay trong menu của cột Kiểm tra. Thứ tự và mục hiện cùng nằm ở một khóa máy `ed.check_items`, kiểu chuỗi như `ui.status_items` (phiếu cho phép thêm vào `danh_muc_ma.toml`, kèm tệp sinh).
 - Số chỗ báo **không** hiện trên nút của cột công cụ, chỉ hiện trong mục Kiểm tra (chốt 24/12 23:42).
