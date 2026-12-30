@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Trợ giúp, bộ cài.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-106. P-B77, P-E03 để danh sách này cho phiếu riêng. TL sửa 30/12 theo mô phỏng [#1320](https://github.com/nguyenvanhoang0/Lilikan/pull/1320). TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 2. TL chốt 30/12 theo mô phỏng vòng 2 [#1341](https://github.com/nguyenvanhoang0/Lilikan/pull/1341).
 
-- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1341 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thường · **Mô phỏng** #1341 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
