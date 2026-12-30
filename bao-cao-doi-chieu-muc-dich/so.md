@@ -179,13 +179,19 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-169 | 🟠 | Kiểm tra trong lúc viết | Không tắt được từng loại báo, không đổi được ngưỡng, dù A0 đã vẽ; chưa phiếu nào nhận | TL nhận: P-E27; ngưỡng riêng ở Kế hoạch đợt 6 |
 | MD-170 | 🟠 | Kiểm tra trong lúc viết | Thành phần văn bản (tỷ lệ thoại, suy nghĩ) đã chốt ở mức Cơ bản mà không phiếu, không đợt nào nhận | TL nhận: Kế hoạch đợt 5 và 6, mục 4 câu 6 |
 | MD-171 | 🟡 | Kiểm tra trong lúc viết | Dòng đoạn dài khuyên «cân nhắc tách đôi», trong khi mục này chỉ nên nêu số | TL nhận: P-E27 |
-| MD-172 | 🟠 | Tự hiểu app | Trợ giúp tắt đúng lúc kho không mở được, dù trang này ghi «đọc được khi kho đang khóa»; P-F22 và P-E67 trái nhau, sửa trước P-F22 | mở |
-| MD-173 | 🟠 | Tự hiểu app | Bảng lệnh không có lối mở nào nhìn thấy được, chỉ mở bằng phím; A24 có nút và dòng ở ⋯, chưa phiếu nào nhận | mở |
-| MD-174 | 🟠 | Tự hiểu app | Bảng lệnh không tìm ra Cài đặt, Trợ giúp, Sao lưu, Thư viện, Tìm kiếm; gõ «>» chỉ thấy 8 trong 41 lệnh | mở |
-| MD-175 | 🟠 | Tự hiểu app | Thư viện chức năng đã chốt 02/12 mà không phiếu, không đợt nào nhận | mở |
-| MD-176 | 🟠 | Tự hiểu app | Hướng dẫn chỉ có bốn câu, chỉ tới mục Ảnh không có, không nói về lấy lại chữ, đổi máy, báo lỗi | mở |
-| MD-177 | 🟡 | Tự hiểu app | «Bản thảo» khi là cả truyện, khi là bài chưa thành Chương: Truyện 40 Chương vẫn ghi «Chưa có bản thảo nào» | mở |
-| MD-178 | 🟡 | Tự hiểu app | Timeline trống không nói Timeline dùng để làm gì | mở |
+| MD-172 | 🟠 | Tự hiểu app | Trợ giúp tắt đúng lúc kho không mở được, dù trang này ghi «đọc được khi kho đang khóa»; P-F22 và P-E67 trái nhau, sửa trước P-F22 | TL nhận: P-F70 (gộp P-E67) |
+| MD-173 | 🟠 | Tự hiểu app | Bảng lệnh không có lối mở nào nhìn thấy được, chỉ mở bằng phím; A24 có nút và dòng ở ⋯, chưa phiếu nào nhận | TL nhận: P-F05 |
+| MD-174 | 🟠 | Tự hiểu app | Bảng lệnh không tìm ra Cài đặt, Trợ giúp, Sao lưu, Thư viện, Tìm kiếm; gõ «>» chỉ thấy 8 trong 41 lệnh | TL nhận: P-F70 |
+| MD-175 | 🟠 | Tự hiểu app | Thư viện chức năng đã chốt 02/12 mà không phiếu, không đợt nào nhận | TL nhận: Kế hoạch đợt 5 và 6, mục 4 câu 19 |
+| MD-176 | 🟠 | Tự hiểu app | Hướng dẫn chỉ có bốn câu, chỉ tới mục Ảnh không có, không nói về lấy lại chữ, đổi máy, báo lỗi | TL nhận: P-F70 |
+| MD-177 | 🟡 | Tự hiểu app | «Bản thảo» khi là cả truyện, khi là bài chưa thành Chương: Truyện 40 Chương vẫn ghi «Chưa có bản thảo nào» | TL nhận: P-F70 |
+| MD-178 | 🟡 | Tự hiểu app | Timeline trống không nói Timeline dùng để làm gì | TL nhận: P-F70 |
+| MD-179 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | WebView2 để mặc định nên báo cáo sập có thể tới Microsoft; chưa phiếu nào đo mạng trên bản cài, còn web sắp viết trang dữ liệu; sửa trước P-W05 | mở |
+| MD-180 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | App không nói nó ghi gì về tác giả; tắt «Ghi hoạt động» rồi tệp chẩn đoán vẫn ghi giờ mở app | mở |
+| MD-181 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gói một Truyện mang cả bản cũ, ý tưởng, hồ sơ, mục đã cất mà nút xuất không nói; sửa trước P-A90 | mở |
+| MD-182 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lưu, sao lưu, phục hồi lỗi không để lại số đo nào (DL-03, DL-04, DL-09 mức P0); chưa phiếu nào nhận | mở |
+| MD-183 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gỡ cài xong truyện vẫn nằm trên máy mà bộ gỡ không nói, cũng không chỉ chỗ | mở |
+| MD-184 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Nhật ký» vừa là giờ viết của tác giả, vừa là tệp lỗi của app; sửa ở P-F28 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -240,3 +246,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1416 | Cảnh chưa ghi giờ có tính là việc cần làm không (nay có: gắn giờ một cảnh trong 60 thì sinh 58 việc; P-M89, đồng ý 28/12) | Không; chỉ báo khi giờ mâu thuẫn hoặc không suy được giờ cuối; cảnh chưa có giờ nằm ở nhóm riêng của Timeline | Chốt 30/12 15:41: vẫn là việc khi bật Thời gian thế giới hoặc Lịch, chỉ tính cảnh viết từ lúc bật: P-G39, P-E40 |
 | 30/12 1512 | Số chỗ báo có hiện trên nút Kiểm tra ở cột công cụ khi mục đang đóng không (T4, P-B98: có; chốt 24/12: «chỉ hiện trong mục Kiểm tra») | Không; mở mục ra mới thấy số ở từng phần | TL trả lời 30/12 15:38: theo chốt 24/12, không hiện trên nút (P-E27) |
 | 30/12 1610 | Bản đầu có trang «Thư viện chức năng» không (chốt 02/12: có, kèm số lần dùng; chưa phiếu hay đợt nào nhận) | Có, chỉ gồm danh mục: tên, một câu, nơi mở, chỗ bật; phần đếm để đợt 6 | chưa |
+| 30/12 1710 | Có chặn WebView2 gửi báo cáo sập tới Microsoft không (nay theo lựa chọn chẩn đoán của Windows) | Có, trước bản beta; làm khó thì trang «Dữ liệu của bạn» phải nói thẳng | chưa |
