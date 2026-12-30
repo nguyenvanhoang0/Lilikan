@@ -2,22 +2,29 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo; [P-E49](P-E49-cong-cu-o-khung-phu.md).
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8. 09 §Soạn thảo đòi nhớ bố cục theo Doc và ngữ cảnh trên máy. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 8 (TL 29/12).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 8. 09 §Soạn thảo đòi nhớ bố cục theo Doc và ngữ cảnh trên máy. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 8 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1348](https://github.com/nguyenvanhoang0/Lilikan/pull/1348). Cột công cụ tách sang P-F52. Công tắc ở Cài đặt do TL chọn thêm.
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139) ([P-E84](P-E84-mo-chuong-bat-ky-canh-ban-van.md) đã gộp #1261); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md)
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3), Hợp đồng · **Mô phỏng** #1348 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1139) ([P-E84](P-E84-mo-chuong-bat-ky-canh-ban-van.md) đã gộp #1261); **Mở khóa** [P-E49](P-E49-cong-cu-o-khung-phu.md), [P-F52](P-F52-cot-cong-cu-nho-qua-lan-mo.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**12 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E68`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 290–297 | 290–297 | 219 |
 | 2 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 366–386 | 366–386 | 666 |
-| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–132 | 1–132 | 667 |
+| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–153 | 1–153 | 754 |
 | 4 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 1–90 | 1–90 | 468 |
 | 5 | `docs/phieu/P-B95-soan-thao-nhieu-tab-voi-doc-that.md` | dòng 34–95 | 34–95 | 1.444 |
+| 6 | `app/src/app/App.svelte` | dòng 1148–1228 | 1148–1228 | 282 |
+| 7 | `app/src/app/App.svelte` | dòng 1013–1048 | 1013–1048 | 191 |
+| 8 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 416–496 | 416–496 | 421 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 270–284 | 270–284 | 99 |
+| 10 | `src-tauri/src/vault.rs` | dòng 443–518 | 443–518 | 241 |
+| 11 | `app/src/lib/workspace/writing-session.ts` | dòng 166–192 | 166–192 | 111 |
+| 12 | `docs/thiet-ke/van-ban/L3-Quy-tac-bo-cuc.md` | dòng 76–82 | 76–82 | 154 |
 
 ## Mục tiêu
 
@@ -25,10 +32,10 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 
 ## Bất biến
 
-1. **Mở lại không bao giờ mất chữ và không tự xin quyền sửa cho khung phụ.** Chỉ khung chính của tab đang mở xin quyền, theo Bất biến 2 và 5 của [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md).
+1. **Mở lại đúng như lúc đóng:** bản chính vẫn là bản chính, đúng một khung có quyền sửa và là khung đang sửa lúc đóng, dù đó là khung Phụ. Mở lại không ghi gì vào Doc, không mất chữ (Bất biến 2 và 5 của [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md)).
 2. Bố cục hỏng, cũ, hay trỏ Doc không còn thì bỏ **đúng khung đó**, các khung khác vẫn mở; không còn khung nào thì mở như hôm nay.
 3. Bố cục là thiết lập **trên máy**, theo kho; không vào gói sao lưu.
-4. Điểm Viết tiếp thắng khi trái nhau: bấm Viết tiếp hay mở thẳng một Chương thì theo điều tác giả vừa bấm.
+4. **Điểm Viết tiếp chỉ cho vị trí con trỏ,** không đổi vai trò khung. Nó trỏ Doc ngoài bố cục (tắt ngang trước lượt ghi) thì mở Doc đó ở tab mới, không thay bản chính. Sau khi mở, bấm Viết tiếp hay mở một Chương thì theo điều tác giả vừa bấm.
 5. Ghi bố cục không chặn gõ, không tạo lượt lưu nội dung.
 
 ## Bảng ca
@@ -36,26 +43,34 @@ Tác giả đang mở ba tab; tab giữa chia hai khung, Chương 12 cạnh Chư
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
-| 2 | Một Chương trong bố cục đã vào Lưu trữ hoặc đã xóa | tab khác đủ; khung đó bỏ, có một câu |
+| 1b | Bản chính là Chương 12, đang sửa Chương 11 ở khung Phụ; đóng, mở lại | giữ nguyên cả hai vai trò (mô phỏng: nay Chương 11 thành bản chính) |
+| 2 | Một Chương trong bố cục đã vào Lưu trữ hoặc đã xóa, kể cả ở tab ẩn | tab khác đủ; khung đó bỏ, có một câu |
+| 2b | Đọc một Chương bị lỗi tạm thời | giữ khung, có Thử lại; chỉ `notfound.*` mới bỏ khung |
 | 3 | Đổi kho; mở lại kho cũ | mỗi kho một bố cục |
 | 4 | Tắt ngang ngay sau khi chia khung | mở lại theo lần ghi gần nhất, không lỗi |
 | 5 | Khung phụ là bản cũ hay So sánh ([P-E25](P-E25-noi-cot-phien-ban.md)) | mở lại chỉ đọc đúng mốc, hoặc bỏ khung |
 | 6 | Dữ liệu bố cục của bản app mới hơn | bỏ qua, mở như hôm nay, không ghi đè |
 | 7 | Cửa sổ hẹp hơn lần trước | xếp chồng theo luật 25/12, không mất tab |
 | 8 | Đổi bố cục mười lần, không gõ gì, đóng app | không có thế hệ sao lưu mới, mốc kho không đổi |
-| 9 | `ed.restore_tabs` tắt; kho chỉ đọc | mở như hôm nay; vẫn nhớ bố cục |
+| 9 | `ed.restore_tabs` tắt | mở như hôm nay, **vẫn ghi** bố cục; bật lại là dùng được ngay |
+| 9b | Kho chỉ đọc | nhớ và mở lại được bố cục |
+| 10 | Cửa sổ gặp sự cố rồi nạp lại | nạp bố cục, chỉ đọc nội dung khung đang thấy |
+| 11 | Tab ẩn chưa mở lần nào | tên tab đúng ngay |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/studio-tabs/`, `app/src/app/StudioPage.svelte`, `app/src/lib/workspace/`, `app/src/lib/bridge/`, `app/tests/`. Chỗ lưu: **một tệp theo máy ở ngoài kho, theo mã kho**. Không dùng `cfg_local_set`: nó ghi vào tệp bản làm việc, làm tăng mốc kho nên bản sao lưu bị coi là cũ và đẩy bớt thế hệ có ích; kho chỉ đọc thì không ghi được. Adapter cần lệnh đọc, ghi tệp này thì nêu tên ở kế hoạch.
+`app/src/lib/features/studio-tabs/`, `app/src/app/StudioPage.svelte`, `app/src/lib/workspace/`, `app/src/lib/bridge/`, `app/tests/`. Chỗ lưu: **một tệp theo máy ở ngoài kho, theo mã kho**. Không dùng `cfg_local_set`: nó ghi vào tệp bản làm việc, làm tăng mốc kho nên bản sao lưu bị coi là cũ và đẩy bớt thế hệ có ích; kho chỉ đọc thì không ghi được. Thêm `app/src/app/App.svelte`, `src-tauri/src/` và bộ thử, `lenh_nen_v0.toml` (hai lệnh `ed_layout_get`, `ed_layout_set`, phiếu cho phép), `tham_so_mac_dinh.toml` (một nhịp gộp ghi, phiếu cho phép), `app/src/lib/features/settings-writing/` (một công tắc), `app/src/lib/i18n/vi.json`, tệp sinh.
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch:** dạng lưu, chỗ lưu, lúc ghi.
+- **Phiên đầu chỉ nộp kế hoạch:** dạng lưu, lúc ghi, thứ tự lúc mở app.
+- Mỗi kho một tệp trong vùng dữ liệu của app, khóa theo `vault_id`, ghi tệp tạm rồi thay, theo khuôn sổ kho `vaults.json`. Lõi và adapter chỉ thấy một chuỗi JSON có số phiên bản, có giới hạn cỡ. Ghi nốt trong đường đóng cửa sổ; lượt ghi đang chờ không được rơi vào tệp của kho khác.
+- Nạp bố cục **trước** khi `StudioPage` dựng, không thì không gian mới một tab ghi đè. Lúc mở đọc `lib_doc_place_get` cho mọi khung.
+- Công tắc «Khôi phục tab khi mở lại» ở Cài đặt › Soạn thảo, theo A0. Lưu bố cục tác giả chọn, không lưu bố cục hiệu lực khi cửa sổ hẹp.
 - Dạng lưu có số phiên bản và **chỗ cho khung không phải Doc** (loại màn, tham số), để P-E49 thêm mà không đổi dạng. Khung lạ ở bản này thì bỏ khung.
 - Khóa `ed.restore_tabs` («Khôi phục tab khi mở lại», mặc định bật) đã có trong danh mục: tắt thì mở như hôm nay.
 - Sửa ca 22 của P-B95 («mở lại app: một tab, một khung») theo phiếu này, nêu ở PR.
-- Cùng tệp này nhớ **cột công cụ** theo máy: thứ tự và ẩn hiện trên ray, bề rộng, bảng đang mở của từng tab ([HD-61](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md)). Trong phiên thì [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) đã giữ.
+- Dạng lưu chừa chỗ cho **cột công cụ**; phần đó ở [P-F52](P-F52-cot-cong-cu-nho-qua-lan-mo.md).
 
 ## Miền hỗ trợ
 

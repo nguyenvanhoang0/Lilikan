@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E94`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E94`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 991–1036 | 991–1036 | 245 |
+| 1 | `app/src/app/App.svelte` | dòng 1049–1094 | 1049–1094 | 126 |
 | 2 | `src-tauri/src/backup/automatic.rs` | dòng 49–150 | 49–150 | 529 |
 | 3 | `src-tauri/src/backup/automatic.rs` | dòng 300–362 | 300–362 | 240 |
-| 4 | `app/src/app/StudioStatus.svelte` | dòng 150–227 | 150–227 | 224 |
-| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 225–250 | 225–250 | 47 |
+| 4 | `app/src/app/StudioStatus.svelte` | dòng 156–234 | 156–234 | 227 |
+| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 227–252 | 227–252 | 42 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 76–82 | 76–82 | 163 |
 | 7 | `src-tauri/src/backup/manual.rs` | dòng 190–259 | 190–259 | 235 |
 | 8 | `src-tauri/src/backup/automatic.rs` | dòng 191–222 | 191–222 | 145 |
 | 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/queue.rs` | dòng 42–55 | 42–55 | 48 |
-| 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 94–133 | 94–133 | 192 |
+| 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 85–123 | 85–123 | 207 |
 | 11 | `app/src/lib/bridge/tauri-backup.ts` | dòng 105–124 | 105–124 | 85 |
 | 12 | `src-tauri/src/tests/package_jobs/automatic.rs` | dòng 388–470 | 388–470 | 260 |
 | 13 | `app/src/lib/features/settings/backup-text.ts` | dòng 93–131 | 93–131 | 184 |

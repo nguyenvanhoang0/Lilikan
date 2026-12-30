@@ -4,12 +4,12 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói; [P-E36](P-E36-lenh-tauri-quan-he.md).
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 6. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Tên hàm đổi ID con sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 10. TL sửa theo mô phỏng [#1162](https://github.com/nguyenvanhoang0/Lilikan/pull/1162) 29/12. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 6. TL sửa theo mô phỏng [#1192](https://github.com/nguyenvanhoang0/Lilikan/pull/1192) 29/12.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1192 đã duyệt 29/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md) ([P-M55](P-M55-cay-ky-nang.md) đã gộp #1071); **Mở khóa** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md)
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1192 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M55](P-M55-cay-ky-nang.md) đã gộp #1071) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199); **Mở khóa** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-M96`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,12 +17,12 @@
 | 2 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 104–126 | 104–126 | 135 |
 | 3 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 153–182 | 153–182 | 161 |
 | 4 | `docs/phat-trien/sqlite/workspace/m03_rel/0006_skill_learned.sql` | dòng 1–42 | 1–42 | 213 |
-| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 119–157 | 119–157 | 102 |
+| 5 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 119–249 | 119–249 | 389 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/ranks/holdings.rs` | dòng 206–215 | 206–215 | 37 |
 | 7 | `crates/lilikan-core/src/modules/m03_rel/skills/learned.rs` | dòng 240–248 | 240–248 | 25 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 281–291 | 281–291 | 44 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 283–301 | 283–301 | 62 |
 | 9 | `docs/phieu/P-M84-codec-goi-quan-he.md` | dòng 31–87 | 31–87 | 1.436 |
-| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 183–215 | 183–215 | 97 |
+| 10 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 210–230 | 210–230 | 72 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/reconcile.rs` | dòng 1291–1299 | 1291–1299 | 51 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 162–201 | 162–201 | 263 |
 

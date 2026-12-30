@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 183–220 | 183–220 | 111 |
 | 3 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 60–65 | 60–65 | 27 |
 | 4 | `crates/lilikan-core/src/modules/m05_cal/templates.json` | dòng 320–335 | 320–335 | 37 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 74–140 | 74–140 | 266 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 74–142 | 74–142 | 271 |
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 95–115 | 95–115 | 582 |
 
 ## Mục tiêu

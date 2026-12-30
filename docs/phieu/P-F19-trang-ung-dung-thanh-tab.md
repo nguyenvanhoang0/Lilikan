@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 575–600 | 575–600 | 38 |
-| 2 | `app/src/lib/features/studio-tabs/sources.ts` | dòng 1–20 | 1–20 | 178 |
+| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 611–636 | 611–636 | 60 |
+| 2 | `app/src/lib/features/studio-tabs/sources.ts` | dòng 1–27 | 1–27 | 196 |
 | 3 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 100–160 | 100–160 | 130 |
-| 4 | `app/src/app/App.svelte` | dòng 427–439 | 427–439 | 48 |
-| 5 | `app/src/app/App.svelte` | dòng 1331–1369 | 1331–1369 | 93 |
+| 4 | `app/src/app/App.svelte` | dòng 458–470 | 458–470 | 38 |
+| 5 | `app/src/app/App.svelte` | dòng 1488–1532 | 1488–1532 | 72 |
 | 6 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 108–109 | 108–109 | 241 |
 
 ## Mục tiêu

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Chưa mở kho; ca «đổi máy» của [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) sửa chữ của cùng màn.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md), MD-02, MD-03; TL đã kiểm lại trong mã.
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1268 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1268 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B22](P-B22-man-chua-mo-kho-theo-a19.md), [P-B36](P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md) đã gộp); **Mở khóa** [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -99,10 +99,14 @@ Tác giả thay máy, chép thư mục kho sang, bấm «Mở kho…» và chọ
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt, qua IPC thật; ca 1, 2, 5, 6 đỏ trước khi sửa. Ca `startup_shows_the_picker_when_the_only_vault_was_never_opened` đổi kỳ vọng theo ca 6 (phiếu cho phép).
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1283 đã duyệt Đạt).
 - [x] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím, trên cầu mẫu.
 - [ ] **Người kiểm** (sau P-A92 và P-E75): trên hai máy Windows thật, chép thư mục kho từ máy này sang máy kia.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] **Người kiểm:** Phục hồi ở Cài đặt với gói thật trên Windows (TL thêm 30/12).
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1283 đã duyệt Đạt.
 
 ## Không làm
 
@@ -140,3 +144,5 @@ Chữ giải thích kho là gì ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-ti
 - Kho kia chỉ có gói hỏng thì vẫn báo «còn gói của kho khác»; câu này đổi thành «gói mới nhất đọc được».
 
 **P-E76 đã gộp trước:** đã xóa nhánh hộp chọn thừa, `vault_open` không còn mở hộp chọn; câu hợp đồng về `cancelled` sửa theo.
+
+**Đóng phiếu (TL, 30/12):** PR #1283 đã gộp vào `main` qua PR ghép #1368. TL trả lời: không còn câu nào. Mở kho khi bản làm việc hỏng giao [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md).

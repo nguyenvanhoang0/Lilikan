@@ -19,8 +19,8 @@
 | 4 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
 | 5 | `docs/quy-trinh/phieu-viec.md` | dòng 140–144 | 140–144 | 258 |
 | 6 | `src-tauri/src/webview2/lib.rs` | dòng 1–53 | 1–53 | 225 |
-| 7 | `src-tauri/src/tests/incident.rs` | dòng 2123–2203 | 2123–2203 | 264 |
-| 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–108 | 29–108 | 377 |
+| 7 | `src-tauri/src/tests/incident.rs` | dòng 2125–2205 | 2125–2205 | 262 |
+| 8 | `src-tauri/src/tests/reopen/page.html` | dòng 29–112 | 29–112 | 397 |
 
 TL điền lại mục lục khi P-B52 gộp.
 

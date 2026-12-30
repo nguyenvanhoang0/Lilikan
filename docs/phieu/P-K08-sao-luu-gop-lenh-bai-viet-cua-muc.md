@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói, trang soạn hồ sơ.
 - **Bản sửa của** Không có. Viết theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1 (TL 29/12). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. TL sửa theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 1, 5. TL viết lại theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076): phần gộp tách sang [P-K09](P-K09-gop-ho-so-co-bai-viet.md). Nhật ký viết chuyển sang [P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) (chủ dự án chốt 29/12 07:07). Vòng 2 [#1087](https://github.com/nguyenvanhoang0/Lilikan/pull/1087): TL chốt nốt. TL sửa 29/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0830.md), mục 4. Theo cách mới của [P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) (mô phỏng [#1135](https://github.com/nguyenvanhoang0/Lilikan/pull/1135), TL 29/12).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1087 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1087 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113) ([P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) đã gộp #1195) ([P-C32](P-C32-nhat-ky-viet-o-ho-so-wiki.md) đã gộp #1236) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md), [P-K09](P-K09-gop-ho-so-co-bai-viet.md), [P-F16](P-F16-ho-so-dung-chung-vao-truyen.md)
 
 ## Mục lục đọc
@@ -84,6 +84,7 @@ Hồ sơ Ông Sáu có bài 300 và 500 tiếng ở hai mục. Phục hồi vào
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa (ca 2, 8 là hồi quy, xanh sẵn).
 - [x] Bộ thử sao lưu, nhập gói sẵn có đạt, không sửa kỳ vọng, trừ hai ca kiểm chỗ từ chối mà phiếu này bỏ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1314 đã duyệt Đạt.
 
 ## Không làm
 
@@ -112,3 +113,5 @@ Giao diện.
 
 1. Gói có mục **chưa viết**, máy đã có bài ở mục đó, chọn Lấy: phiếu không nêu. Đã chọn cho Lấy và giữ bài ở máy, xem trước không báo khác vì riêng điều đó, vì app không có thao tác gỡ bài và đây là hành vi sẵn có. Giữ vậy được không?
 2. Khóa lý do `body_unlinked` do phiếu này đặt, cạnh `merge_state`, `in_use`. Giữ tên này không?
+
+**Đóng phiếu (TL, 30/12):** PR #1314 đã gộp vào `main` qua PR ghép #1368. TL trả lời: (1) giữ; (2) giữ tên. Mục Nên sửa giao [P-E28](P-E28-noi-man-nhap-goi.md).

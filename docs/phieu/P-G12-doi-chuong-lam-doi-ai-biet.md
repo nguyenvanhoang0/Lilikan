@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–75 | 30–75 | 949 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 1–140 | 1–140 | 400 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/places.rs` | dòng 1–145 | 1–145 | 405 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/answers.rs` | dòng 100–140 | 100–140 | 184 |
 
 ## Mục tiêu

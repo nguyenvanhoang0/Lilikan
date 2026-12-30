@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Tách 30/12 từ Phần 2 của [P-F11](P-F11-ghi-y-khong-mat-chu.md) theo mô phỏng [#1362](https://github.com/nguyenvanhoang0/Lilikan/pull/1362). Chủ dự án chốt 29/12 22:00.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E04](P-E04-noi-bo-cong-cu.md), [P-E61](P-E61-duyet-nhanh-that.md); **Mở khóa** —
+- **Cần có trước** [P-E61](P-E61-duyet-nhanh-that.md) ([P-E04](P-E04-noi-bo-cong-cu.md) đã gộp #1246); **Mở khóa** —
 
 ## Mục lục đọc
 

@@ -5,17 +5,17 @@
 - **Bản sửa của** Không có. [Báo cáo định kỳ 30/12 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1 (đỏ, TL đã đọc `check_restore`, `reserve` ở `restore.rs` xác nhận). **Làm trước bản cho người ngoài.** TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 10.
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md), [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Cần có trước** [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G11`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G11`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault/restore.rs` | dòng 1–260 | 1–260 | 769 |
+| 1 | `src-tauri/src/vault/restore.rs` | dòng 1–294 | 1–294 | 842 |
 | 2 | `docs/phieu/P-E71-mo-kho-nhan-ra-ban-sao-luu.md` | dòng 66–95 | 66–95 | 708 |
-| 3 | `app/src/app/VaultGate.svelte` | dòng 1–60 | 1–60 | 230 |
+| 3 | `app/src/app/VaultGate.svelte` | dòng 1–67 | 1–67 | 251 |
 
 ## Mục tiêu
 

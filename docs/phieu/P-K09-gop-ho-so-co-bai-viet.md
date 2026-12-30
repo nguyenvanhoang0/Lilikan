@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
 - **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 3, 4 (TL 29/12).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md); **Mở khóa** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** —
 
 ## Mục lục đọc
 

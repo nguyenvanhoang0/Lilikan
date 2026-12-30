@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện; mọi màn có mô-đun bật tắt được.
 - **Bản sửa của** Không có. Phiếu nối của [P-B84](P-B84-bo-cong-cu-cua-truyen.md). Mô phỏng #830 thấy app không có chỗ nào bật mô-đun. Chủ dự án đồng ý 25/12 10:18. Sửa 25/12 (TL) theo mô phỏng #858, chủ dự án đồng ý 15:37: cách viết của Truyện mới, đường lấy lệnh, trạng thái chờ của bản xem trước. Sửa 26/12 (TL) theo mô phỏng #909, chủ dự án đồng ý 08:30: lệnh đọc riêng `cfg_tools_get`, bỏ tính năng đã nhớ sau khi áp hoặc hoàn tác, chỗ đặt ca chung. Xét lại sau khi bật công cụ thêm 29/12 theo mô phỏng [#1080](https://github.com/nguyenvanhoang0/Lilikan/pull/1080). TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 3 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #909 đã duyệt 26/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (bước 4) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #909 đã duyệt 26/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp #911, [P-B84](P-B84-bo-cong-cu-cua-truyen.md) đã gộp #822) ([P-C25](P-C25-doi-cong-cu-xem-truoc-hoan-tac.md) đã gộp #1157); **Mở khóa** —
 
 ## Mục lục đọc
@@ -87,7 +87,9 @@ Trong app thật, ở trang «Mùa gió chướng», tác giả bấm «Bộ cô
 - [x] Bản sinh của danh mục khớp `danh_muc_ma.toml` (cổng sinh mã của CI).
 - [x] Mỗi lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1246 đã duyệt Đạt.
 - [ ] **Người kiểm:** bật, tắt và hoàn tác Timeline trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -123,3 +125,5 @@ Nhóm Soạn thảo ở Cài đặt; danh mục đủ chức năng (F9).
 **Mở ngoài mục lục:** `tool_edit.rs`, `module.rs`, `scope.rs`, `received.rs`, `tool_history.rs`, để chép phép tính cho cầu mẫu.
 
 **Tiêu hao:** 2 phiên; không đọc được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1246 đã gộp vào `main` qua PR ghép #1368. TL trả lời: giữ, chỉ xét lại đúng Truyện vừa đổi. Mục Nên sửa giao [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md).

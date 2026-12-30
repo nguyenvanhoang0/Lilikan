@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 2:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0210-tim-kiem.md), HD-92 (đỏ) đến HD-101. TL sửa 30/12 theo mô phỏng [#1309](https://github.com/nguyenvanhoang0/Lilikan/pull/1309). Vòng 2 [#1316](https://github.com/nguyenvanhoang0/Lilikan/pull/1316): TL chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 10.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1316 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1316 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md)
 
 ## Mục lục đọc
@@ -74,7 +74,9 @@ Tìm «Hạnh» có 361 đoạn trong 96 Chương: màn nói «Đang hiện 100 
 - [x] Mười hàng đạt; hàng 1 đến 6 có ca đỏ trước khi sửa, hàng 1 với 361 đoạn trong 96 Chương, và 90 đoạn cộng 10 dòng tiêu đề trên tổng 95.
 - [x] Được đổi kỳ vọng ở `search.spec.js` (ca đếm 20 nút ở dải, bấm từng vạch bằng phím, màu từng nút, và ba ca chờ chữ «Không có kết quả») và `search-b29.spec.js` (ca tìm vạch bằng tên và `tabindex`). Kể tên ở Bàn giao.
 - [ ] **Người kiểm:** xem hình trên Windows ở 1.100 và 1.440 px.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1333 đã duyệt Đạt.
 
 ## Không làm
 
@@ -93,3 +95,5 @@ Tìm «Hạnh» có 361 đoạn trong 96 Chương: màn nói «Đang hiện 100 
   1. Tiêu đề khi chưa có chỉ mục giữ chữ cũ «Chưa có chỉ mục tìm kiếm», phiếu ghi «Chưa có chỉ mục». Giữ không?
   2. Ở «Theo Chương», k / N vẫn theo thứ tự lõi trả (như nay), còn cấp Đoạn theo thứ tự trong Chương. Có cần thống nhất không?
   3. Nút «Mở bản chính hiện tại» trong khung báo mốc cũ cũng mất focus khi bấm, không nằm trong mười nút của hàng 6 nên chưa sửa. Đưa vào phiếu nào?
+
+**Đóng phiếu (TL, 30/12):** PR #1333 đã gộp vào `main` qua PR ghép #1368. TL trả lời: (1) giữ; (2) không cần thống nhất; (3) và mục Nên sửa giao [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md).

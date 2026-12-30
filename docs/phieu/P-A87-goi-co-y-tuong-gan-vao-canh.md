@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, phục hồi, nhập gói; [P-E28](P-E28-noi-man-nhap-goi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
 - **Bản sửa của** Không có. Lỗi sẵn có trên `main`, người làm và người duyệt PR [#1082](https://github.com/nguyenvanhoang0/Lilikan/pull/1082) chạy thử thấy (TL 29/12). **Làm sớm:** bản sao lưu của Truyện có ý gắn vào cảnh không phục hồi được. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 4: TL chốt cách làm 29/12. TL sửa theo mô phỏng [#1219](https://github.com/nguyenvanhoang0/Lilikan/pull/1219) 29/12. TL sửa theo mô phỏng [#1229](https://github.com/nguyenvanhoang0/Lilikan/pull/1229) 29/12.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1229 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1229 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) đã gộp #1195); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -91,6 +91,7 @@
 - [x] Mọi ca của Bảng ca đạt; ca 1, 2, 3, 8 đỏ trước khi sửa.
 - [x] Bộ thử gói của M1, M2, M4, bộ thử nhập và phục hồi của N1 đạt; chỉ sửa `a75_resume_keeps_tag_and_use_ids` ở chỗ đọc `use_id` trước lượt chạy tiếp.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1276 đã duyệt Đạt.
 
 ## Không làm
 
@@ -112,3 +113,5 @@ Giao diện; đổi định dạng gói.
 - **Tiêu hao** 2 phiên; không có số đo hạn mức.
 
 **Câu hỏi cho TL** Không còn. Ba câu của vòng 1 đã được trả lời trên PR (30/12): giữ cách bỏ nơi dùng thiếu đích; câu 2 ghi ở Còn mở; luật ca 5 áp cả cho Chương, bản thảo.
+
+**Đóng phiếu (TL, 30/12):** PR #1276 đã gộp vào `main` qua PR ghép #1355. TL trả lời: không còn câu nào.

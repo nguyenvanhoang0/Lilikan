@@ -19,10 +19,10 @@
 | 4 | `crates/lilikan-core/src/foundation/n4_versions/content.rs` | dòng 55–112 | 55–112 | 201 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/edit.rs` | dòng 16–41 | 16–41 | 78 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 95–150 | 95–150 | 183 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 303–390 | 303–390 | 244 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/commands/fields.rs` | dòng 332–419 | 332–419 | 245 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/commands.rs` | dòng 275–317 | 275–317 | 97 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 171–200 | 171–200 | 151 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/section/body.rs` | dòng 77–88 | 77–88 | 30 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 179–208 | 179–208 | 131 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/section/body.rs` | dòng 122–136 | 122–136 | 59 |
 
 ## Mục tiêu
 

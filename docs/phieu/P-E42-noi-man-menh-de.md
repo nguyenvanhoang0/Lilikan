@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E42`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,14 +17,14 @@
 | 2 | `app/src/lib/features/propositions/propositions.ts` | dòng 79–221 | 79–221 | 529 |
 | 3 | `app/src/lib/features/propositions/PropositionRow.svelte` | dòng 33–60 | 33–60 | 112 |
 | 4 | `app/src/lib/features/propositions/PropositionsTab.svelte` | dòng 28–53 | 28–53 | 136 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 576–596 | 576–596 | 33 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 171–188 | 171–188 | 91 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 612–632 | 612–632 | 56 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/turn_types.rs` | dòng 170–189 | 170–189 | 96 |
 | 7 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 73–75 | 73–75 | 170 |
 | 8 | `app/src/lib/features/propositions/propositions.ts` | dòng 356–487 | 356–487 | 451 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 565–578 | 565–578 | 46 |
-| 10 | `app/src/lib/workspace/studio-context.ts` | dòng 22–37 | 22–37 | 139 |
-| 11 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 185–222 | 185–222 | 171 |
-| 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–31 | 22–31 | 38 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 693–706 | 693–706 | 82 |
+| 10 | `app/src/lib/workspace/studio-context.ts` | dòng 24–44 | 24–44 | 152 |
+| 11 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 202–241 | 202–241 | 168 |
+| 12 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–30 | 22–30 | 38 |
 | 13 | `app/src/lib/features/propositions/NewPropositionDialog.svelte` | dòng 268–279 | 268–279 | 32 |
 
 ## Mục tiêu

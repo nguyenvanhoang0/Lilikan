@@ -9,13 +9,13 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F25`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F25`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/workspace/pending-saves.ts` | dòng 1–38 | 1–38 | 243 |
 | 2 | `docs/phieu/P-E60-cong-dong-chung-cho-moi-man.md` | dòng 28–75 | 28–75 | 888 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 21–105 | 21–105 | 342 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 20–100 | 20–100 | 334 |
 | 4 | `app/tests/pending-saves.spec.js` | dòng 1–80 | 1–80 | 380 |
 
 ## Mục tiêu

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** danh sách và trang hồ sơ Wiki; phiếu nối trang soạn hồ sơ (dự kiến).
 - **Bản sửa của** Không có. Phiếu nối đầu tiên có ghi của Wiki: dùng chín lệnh đã có từ [P-B42](P-B42-lenh-tauri-wiki.md), nên không phải chờ lõi. Mục và trường ở [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md); chủ dự án đồng ý 25/12 17:46. Sửa 25/12 (TL) theo mô phỏng #890, chủ dự án đồng ý 21:22: nguồn mã Thư viện và cờ Wiki, tên từ hồ sơ đã gộp, ca hoàn tác đổi tên, không import chéo thư mục. TL sửa 29/12 08:15 theo [tổng hợp #539](https://github.com/nguyenvanhoang0/Lilikan/pull/539). Nhận hai mục Nên sửa của [#624](https://github.com/nguyenvanhoang0/Lilikan/pull/624), [#653](https://github.com/nguyenvanhoang0/Lilikan/pull/653). [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1330.md), mục 4, 6 (TL 29/12).
 
-- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #890 đã duyệt 25/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #890 đã duyệt 25/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-C26](P-C26-doc-tinh-nang-va-thu-vien-cho-man.md) đã gộp #911) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937); **Mở khóa** phiếu nối trang soạn hồ sơ (dự kiến)
 
 ## Mục lục đọc
@@ -83,7 +83,9 @@ Trong app thật, ở Thư viện › Wiki tác giả bấm «+ Tạo hồ sơ»
 - [x] Wiki tắt ở Truyện, kho chỉ đọc, hồ sơ ở Lưu trữ.
 - [x] Đóng hộp bằng Esc thì focus về ⋯. Không có nút nào bấm mà không làm gì.
 - [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, ba lệnh `pnpm`, Node và Playwright đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1249 đã duyệt Đạt.
 - [ ] **Người kiểm:** tạo, đổi tên, lưu trữ một hồ sơ trên Windows bằng Unikey. Kho mới cần [P-C24](P-C24-truyen-moi-mac-dinh-ket-hop.md) gộp để Wiki bật sẵn.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -126,3 +128,5 @@ Trang soạn hồ sơ; gộp hồ sơ; số chỗ dùng.
 **Môi trường:** mạng chặn `cdn.playwright.dev`; dùng Chromium có sẵn. Ba ca `p_c13_round_*` đỏ khi chạy bằng `root`.
 
 **Tiêu hao:** 3 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1249 đã gộp vào `main` qua PR ghép #1355. TL trả lời: (1) giữ «rời cụm ô»; (2) giao [P-F11](P-F11-ghi-y-khong-mat-chu.md) ca 4b.

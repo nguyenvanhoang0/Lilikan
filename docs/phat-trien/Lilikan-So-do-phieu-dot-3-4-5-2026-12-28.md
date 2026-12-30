@@ -47,6 +47,8 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 5 | [P-F60](../phieu/P-F60-dich-ca-truyen.md) | Dịch cả Truyện, thuật ngữ tại chỗ (thêm 30/12) | P-F59, P-E99 |
 | 3 | [P-F50](../phieu/P-F50-tat-ghi-hoat-dong-viet.md) | Tắt ghi hoạt động viết (thêm 30/12) | P-E04 |
 | 4 | [P-F51](../phieu/P-F51-muc-tieu-theo-ky.md) | Mục tiêu theo kỳ (thêm 30/12) | P-E99 |
+| 3 | [P-F52](../phieu/P-F52-cot-cong-cu-nho-qua-lan-mo.md) | Cột công cụ nhớ qua lần mở app (thêm 30/12) | P-E68, P-F14 |
+| 5 | [P-F53](../phieu/P-F53-gan-nguon-cho-ho-so.md) | Gắn nguồn cho hồ sơ (thêm 30/12) | P-K20, P-E47 |
 | 2 | [P-F26](../phieu/P-F26-timeline-canh-nam-dung-chuong.md) | Timeline: cảnh đã viết nằm dưới Chương của nó (thêm 30/12) | P-E65 |
 | 1 | [P-F27](../phieu/P-F27-xep-canh-du-kien-va-gan-arc.md) | Xếp cảnh dự kiến, gắn Arc (thêm 30/12) | P-F26 |
 | 2 | [P-F28](../phieu/P-F28-man-su-co-va-hop-dong-noi-dung.md) | Hộp đóng, màn sự cố và lỗi mở kho (thêm 30/12) | P-E76 |

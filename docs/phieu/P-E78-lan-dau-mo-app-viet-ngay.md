@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): không hỏi chỗ đặt kho ở lần đầu.
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md), [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md), [P-A93](P-A93-chuyen-thu-muc-kho.md); **Mở khóa** —
+- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md), [P-A93](P-A93-chuyen-thu-muc-kho.md) ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault.rs` | dòng 167–207 | 167–207 | 165 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 75–125 | 75–125 | 151 |
-| 3 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 265–297 | 265–297 | 68 |
+| 1 | `src-tauri/src/vault.rs` | dòng 240–285 | 240–285 | 218 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 85–135 | 85–135 | 162 |
+| 3 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 269–302 | 269–302 | 59 |
 | 4 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 38–54 | 38–54 | 175 |
 
 ## Mục tiêu

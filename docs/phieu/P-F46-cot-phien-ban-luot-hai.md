@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản, Tiến độ, Soạn thảo.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 1, 6.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E25](P-E25-noi-cot-phien-ban.md), [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
+- **Cần có trước** [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
 
@@ -16,7 +16,7 @@
 | 1 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 24–90 | 24–90 | 1.303 |
 | 2 | `app/src/lib/features/versions/VersionPane.svelte` | dòng 1–230 | 1–230 | 579 |
 | 3 | `app/src/lib/features/versions/CreateVersionDialog.svelte` | dòng 1–93 | 1–93 | 275 |
-| 4 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–140 | 1–140 | 547 |
+| 4 | `app/src/lib/features/versions/VersionCompare.svelte` | dòng 1–154 | 1–154 | 571 |
 | 5 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 395–465 | 395–465 | 194 |
 | 6 | `app/src/lib/features/progress/ProgressRow.svelte` | dòng 25–40 | 25–40 | 34 |
 | 7 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 190–215 | 190–215 | 353 |
@@ -31,7 +31,9 @@
 |---|---|---|
 | 1 | Ca ở Mục tiêu; «Mở bản đã lưu» ở Kho sẵn sàng | mở đúng `revision_id` của lần đăng hay mục đó; bỏ câu cũ |
 | 2 | Bản đã đăng nay ở Lưu trữ, không còn đọc được; ngôn ngữ khác | nói rõ, không mở nhầm bản khác |
-| 3 | Cột Phiên bản: phiên bản có lần đăng | dòng «Đã đăng 01/12», bấm thì mở như ca 1; nhiều lần đăng thì hiện lần gần nhất và số lần |
+| 3 | Cột Phiên bản: phiên bản có lần đăng | dòng «Đã đăng 01/12», bấm thì mở như ca 1; nhiều lần đăng thì hiện lần gần nhất và số lần, đủ mọi nơi đăng |
+| 3b | Bài đã gỡ | «Đã đăng 01/12, đã gỡ», vẫn mở được |
+| 3c | Đăng kỳ tắt, nhãn «Đã đăng» không có nơi đăng | cũng có «Mở bản v1» theo `revision_id` của nhãn |
 | 4 | Đang đọc v1 hay một mốc | có «Viết bản mới từ đây…», mở hộp Tạo với nguồn là bản đang đọc; bản chính không bị ghim |
 | 5 | Đang đọc một mốc | có «So sánh với bản đang viết» |
 | 6 | 1.440 px, cột Phiên bản đang mở, vùng viết không đủ hai khung | bản cũ và So sánh mở ở tab mới, không hỏi trước; đóng khung thì đóng luôn tab, về Chương, focus ở hàng phiên bản |
@@ -47,6 +49,8 @@
 ## Hợp đồng
 
 - Dùng khung chỉ đọc và lệnh so sánh của [P-E25](P-E25-noi-cot-phien-ban.md); `ver_create` đã nhận `source_revision_id`; đổi tên, hoàn tác tạo dùng lệnh của [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md).
+- Cột đọc lần đăng từ `pub_story_progress_get`, không từ `pub_record_list` (bỏ lần gỡ, đọc từng nơi một).
+- Ca 4: màn đọc bản **đang viết** trước khi `ver_set_main` có thể dời chỗ viết, rồi gửi vào `return_revision_id` của `ver_create_undo` (P-G19).
 - Chữ khác nhau tính ở giao diện từ `before`, `after`; theo tiếng, không theo ký tự.
 - Mô-đun không import nhau: Tiến độ mở bản cũ qua đường mở chung của app, không gọi `versions/`.
 

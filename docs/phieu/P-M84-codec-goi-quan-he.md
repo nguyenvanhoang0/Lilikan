@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu và nhập gói của Truyện có quan hệ; [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); lệnh Quan hệ 8A-7 (dự kiến); [P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md) (thêm bảng của M3).
 - **Bản sửa của** Không có. Hàng 8A-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md). Chủ dự án đồng ý viết 26/12 18:24. Hiện chỉ cần một loại quan hệ là sao lưu Truyện báo lỗi thiếu codec `m03_rel`. Sửa 28/12 (TL) theo mô phỏng #946, chủ dự án đồng ý 28/12 07:37: thêm ba migration vào Mục lục, đổi ID khoảng qua P-A75, giới hạn của loại mẫu, điều kiện nhật ký, ca 16.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #946 đã duyệt 28/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #946 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M42](P-M42-quan-he-truc-tiep.md), [P-M52](P-M52-go-quan-he-va-loai-quan-he.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md), [P-A54](P-A54-chup-du-so-va-nhom-luu-tru-cua-codec.md), [P-A68](P-A68-nhap-goi-muc-dang-luu-tru.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082); **Mở khóa** [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); 8A-7 (Kế hoạch đợt 4)
 
 ## Mục lục đọc
@@ -99,10 +99,12 @@
 ## Nghiệm thu
 
 - [ ] Gộp hồ sơ có quan hệ trùng, có bậc; sao lưu, phục hồi: danh sách cần xem lại giữ đúng loại ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md); chưa gộp thì bên gộp sau thêm ca).
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1199 đã duyệt Đạt).
   Đã có ca cho phần quan hệ. Phần bậc chờ [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md), vì đến lúc đó sao lưu mới nhận bảng bậc.
 - [x] Mười tám ca của Bảng ca đạt, qua đường sao lưu, dựng kho và nhập thật của N1, không gọi thẳng codec.
 - [x] Bộ thử codec của M1, M2, M4, M9, M10 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1199 đã duyệt Đạt.
 
 ## Không làm
 
@@ -126,3 +128,5 @@ Lệnh Tauri Quan hệ (8A-7), giao diện (8A-8); dữ kiện theo mốc của 
 - Tên quan hệ khi xem trước chỉ là tên loại («sư phụ của»); TL chấp nhận 30/12.
 - Ca gộp hồ sơ **có bậc** chờ [P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md).
 - Khoảng trỏ cảnh đã **xóa vĩnh viễn**: sao lưu báo `io.unreadable` (thiếu `tl_scene`). Tìm trong mã chưa thấy lệnh nào xóa vĩnh viễn cảnh, nên tác giả chưa gặp. Phiếu thêm lệnh đó cần cho biên khoảng một chỗ ghi đích ngoài gói, như đầu quan hệ.
+
+**Đóng phiếu (TL, 30/12):** PR #1199 đã gộp vào `main` qua PR ghép #1368. TL trả lời: không còn câu nào.

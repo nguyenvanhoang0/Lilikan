@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, trang Ý tưởng.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 2. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 8, 9, 13. [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0930.md), mục 4. TL sửa theo mô phỏng [#1161](https://github.com/nguyenvanhoang0/Lilikan/pull/1161) 29/12. Chủ dự án chốt 29/12 16:04: gắn sẵn vào Chương đang viết. TL sửa theo mô phỏng [#1207](https://github.com/nguyenvanhoang0/Lilikan/pull/1207) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1207 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1207 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) ([P-B69](P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md), [P-B46](P-B46-noi-trang-y-tuong.md) đã gộp) ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp #1042) ([P-B48](P-B48-noi-timeline-canh.md) đã gộp #1137) ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235) ([P-A88](P-A88-loc-y-theo-dich.md) đã gộp #1237); **Mở khóa** —
 
 ## Mục lục đọc
@@ -67,7 +67,9 @@
 - [x] Chữ đang nhớ, sang Thư viện rồi quay lại: còn nguyên, chưa có ý nào. Đóng cửa sổ khi còn chữ: có một ý, đã gắn. Mở ô bằng chuột.
 - [x] `idea.quick` tắt; bản thảo không thuộc Truyện.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1313 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -96,3 +98,5 @@
 1. Còn chữ đang nhớ mà đổi sang kho khác: đang giữ chữ, bỏ đích cũ; đóng cửa sổ lúc đó thì chữ vào Thư viện của kho mới. Có muốn lưu vào kho cũ trước khi đổi không?
 2. Esc ở ô đang báo «chưa gắn được»: ý đã ghi được giữ, thôi thử gắn. Đúng ý không?
 3. Lượt ghi hết hạn chờ, rồi mở lại ô ở Chương khác cùng Truyện: ý gắn theo dòng đang hiện; khác Truyện thì giữ đích cũ vì ý đã nằm ở Truyện cũ.
+
+**Đóng phiếu (TL, 30/12):** PR #1313 đã gộp vào `main` qua PR ghép #1368. TL trả lời: (1) giữ, đổi kho giao [P-F25](P-F25-hop-nhap-con-lai-qua-cong-cho.md); (2), (3) đúng ý. Bốn mục Nên sửa giao [P-F45](P-F45-trang-y-tuong-bao-loi-tai-cho.md).

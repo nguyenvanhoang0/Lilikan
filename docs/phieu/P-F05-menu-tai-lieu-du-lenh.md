@@ -2,18 +2,18 @@
 
 - **Tạo lúc** 2026-12-29 21:00 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-41. Nay menu chỉ có ba mục mang chữ ra ngoài.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 20:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2010-soan-thao.md), HD-41. Nay menu chỉ có ba mục mang chữ ra ngoài. TL sửa 30/12 theo [đối chiếu mục đích 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-124.
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), [P-E25](P-E25-noi-cot-phien-ban.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md), [P-A99](P-A99-chia-chuong-loi.md), [P-F13](P-F13-ngoai-truyen-so-rieng.md); **Mở khóa** —
+- **Cần có trước** [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), [P-A99](P-A99-chia-chuong-loi.md), [P-F13](P-F13-ngoai-truyen-so-rieng.md) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F05`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 716–823 | 716–823 | 458 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 918–1039 | 918–1039 | 383 |
 | 2 | `app/src/lib/features/structure/live-moves.ts` | dòng 1–80 | 1–80 | 382 |
 | 3 | `app/src/lib/features/structure/MoveDialog.svelte` | dòng 1–66 | 1–66 | 278 |
 | 4 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1934–1935 | 1934–1935 | 83 |
@@ -28,11 +28,13 @@
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Chương: đủ các mục trên, theo thứ tự của A0 | như Mục tiêu |
+| 1b | Đăng kỳ bật: «Ghi lần đăng…» cạnh «Tiến độ Chương…» | lưu chữ đang gõ xong mới mở hộp, đã chọn sẵn Chương đang viết và bản vừa lưu; nay phải đi bảy lần bấm. Mở qua đường chung của app, không import `progress/` |
 | 2 | Bản thảo | không có mục chỉ của Chương |
 | 3 | Chuyển Quyển khi còn chữ chưa lưu; Hoàn tác | lưu xong mới dời; con trỏ, chỗ cuộn giữ nguyên |
 | 4 | Lưu trữ Chương đang mở | theo luật kết phiên và đóng tab của P-E33 |
 | 5 | Tiến độ tắt; kho chỉ đọc; khung không giữ quyền sửa | ẩn; mờ kèm lý do |
 | 6 | Chương vừa bị dời ở nơi khác | đọc lại trước khi mở hộp |
+| 7 | «Ngôn ngữ…» ở ⋯ của Chương, bản thảo | đổi bằng lệnh của [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md); bị từ chối thì nêu bản dịch nào đang vướng; P-G24 chưa gộp thì bỏ mục này, ghi ở Bàn giao |
 
 ## Phạm vi sửa
 

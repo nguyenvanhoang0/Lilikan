@@ -13,17 +13,17 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 325–336 | 325–336 | 27 |
-| 2 | `app/src/app/App.svelte` | dòng 366–387 | 366–387 | 128 |
-| 3 | `app/src/app/App.svelte` | dòng 1594–1604 | 1594–1604 | 18 |
+| 1 | `app/src/app/App.svelte` | dòng 352–367 | 352–367 | 126 |
+| 2 | `app/src/app/App.svelte` | dòng 397–418 | 397–418 | 119 |
+| 3 | `app/src/app/App.svelte` | dòng 1802–1817 | 1802–1817 | 33 |
 | 4 | `app/src/lib/workspace/caret.ts` | dòng 28–58 | 28–58 | 146 |
 | 5 | `docs/thiet-ke/van-ban/M06-Tim-kiem.md` | dòng 22–27 | 22–27 | 84 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 56–66 | 56–66 | 286 |
-| 7 | `app/src/app/App.svelte` | dòng 862–889 | 862–889 | 139 |
+| 7 | `app/src/app/App.svelte` | dòng 922–949 | 922–949 | 123 |
 | 8 | `app/src/app/Navbar.svelte` | dòng 46–80 | 46–80 | 51 |
 | 9 | `app/src/app/Navbar.svelte` | dòng 127–133 | 127–133 | 32 |
-| 10 | `app/src/app/App.svelte` | dòng 797–820 | 797–820 | 101 |
-| 11 | `app/src/app/DocPane.svelte` | dòng 506–519 | 506–519 | 57 |
+| 10 | `app/src/app/App.svelte` | dòng 857–880 | 857–880 | 113 |
+| 11 | `app/src/app/DocPane.svelte` | dòng 600–613 | 600–613 | 47 |
 | 12 | `app/src/lib/workspace/writing-session.ts` | dòng 398–406 | 398–406 | 64 |
 | 13 | `crates/lilikan-core/src/foundation/n2_library/update.rs` | dòng 335–341 | 335–341 | 21 |
 
