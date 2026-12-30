@@ -104,6 +104,16 @@ pub(super) fn destination(io: StagingIo<'_>, path: &Path) -> Result<PathBuf, App
     Ok(resolved)
 }
 
+/// Thư mục có nằm ở chỗ nhận gói sao lưu không: không ở OneDrive, Dropbox và là ổ cục bộ (MHT-09).
+/// Lỗi nơi đồng bộ mang `reason_key` là `synced_destination`. Thư mục đang mất thì chỉ xét theo tên.
+pub fn check_location(path: &Path) -> Result<(), AppError> {
+    validate_location(path)?;
+    match path.canonicalize() {
+        Ok(resolved) => validate_location(&resolved),
+        Err(_) => Ok(()),
+    }
+}
+
 fn validate_location(path: &Path) -> Result<(), AppError> {
     let synced_component = path.components().any(|part| {
         let Component::Normal(name) = part else {
