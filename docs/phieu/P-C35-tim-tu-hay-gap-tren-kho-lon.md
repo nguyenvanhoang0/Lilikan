@@ -48,6 +48,22 @@
 | 6 | Một Truyện 20.000 Chương | dưới 1 giây, giữ nguyên thứ tự kết quả |
 | 7 | 999, 1.000, 1.001 đoạn khớp trong phạm vi đang lọc | số đủ, số đủ, «hơn 1.000 đoạn» |
 
+**Quyết định của chủ dự án, 30/12 21:05 (ca 1 và ca 4):** nhận mức hiện tại. Ở kho mười Truyện, 20 triệu từ, p95 200 ms không bắt buộc đạt trên máy ảo Linux trước khi gộp; nghiệm thu ở lượt đo Windows 8 GB (dòng **Người kiểm**, làm ở [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)). Không sửa mã cho mục này, không đổi dạng chỉ mục.
+
+Bốn lượt đo ở kho mười Truyện, p50 / p95 tính bằng ms, in đậm là vượt mức. Hai lượt đầu của người làm, hai lượt sau của người duyệt vòng 1 trên commit `a5c70107`:
+
+| Tìm | Người làm, lượt 1 | Người làm, lượt 2 | Người duyệt, lượt 1 | Người duyệt, lượt 2 |
+|---|---|---|---|---|
+| «và» cả Truyện | (a) | 159 / 164 | 133 / 146 | 136 / 145 |
+| «và» lọc Chương và Nháp | (a) | 162 / 174 | 146 / 199,8 | 141 / **215,4** |
+| «và» lọc Chương | (a) | 161 / 167 | 147 / 190 | 147 / 157 |
+| «va» cả Truyện | (b) | 174 / 181 | 142 / 144 | 150 / 198 |
+| «va» lọc Chương và Nháp | (b) | 177 / 186 | 173 / **227,5** | 142 / 145 |
+| «va» lọc Chương | (b) | 176 / **210** | 155 / **230,7** | 154 / 185 |
+| «va» ở ô tìm Ý tưởng (ca 3) | 155 / **229** | 142 / 145 | dưới 200 | dưới 200 |
+
+Lượt 1 của người làm chạy lúc máy ảo chậm, chỉ còn khoảng số: (a) ba nhóm «và» từ 175 đến 187; (b) ba nhóm «va» có p50 từ **201** đến **346**, lớn nhất **359**. Lọc Nháp, Quyển nhỏ, cụm hiếm và từ không có đều dưới 200 ở lượt 2 của người làm và cả hai lượt của người duyệt.
+
 ## Phạm vi sửa
 
 `crates/lilikan-core/src/foundation/n5_search/`, `crates/lilikan-core/src/modules/m01_idea/search.rs` và bộ thử; `src-tauri/src/search/`, `app/src/lib/features/search/SearchPage.svelte`, `app/src/lib/i18n/vi.json`, `app/src/lib/bridge/` (`search.ts`, `tauri-search.ts`, `sample-search.ts`), `app/tests/search.spec.js`, `search-b29.spec.js`, `tests/large_vault/measure.rs`, kiểu sinh; chờ PR #1178 gộp rồi mới sửa câu; `docs/phat-trien/Lilikan-Do-kho-lon-2026-12-29.md` (thêm số sau khi sửa). Không migration.
@@ -73,6 +89,7 @@
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 3 đỏ (vượt mức) trước khi sửa.
+  - Quyết định của chủ dự án 30/12 21:05: mức 200 ms của ca 1, ca 4 ở kho mười Truyện chờ lượt đo Windows, không chặn gộp. Số của bốn lượt đo ở dưới Bảng ca.
 - [x] Bộ thử tìm kiếm sẵn có đạt, không sửa kỳ vọng ngoài dạng số đếm; giữ nguyên `does_not_count_changed_text_before_the_index_catches_up` và `counts_the_whole_scope_when_only_one_hit_is_returned`.
 - [x] Bảng số đo trước, sau từ cùng một máy, đúng lệnh ở P-C28.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
@@ -90,14 +107,14 @@
   - Quyển, loại thiểu số và thân ý lọc ngay trong câu truy vấn. Bộ lọc nguồn là `SearchSources { parts, docs }`, để #1344 dùng lại.
   - Trần 1.000 đoạn: `counts_capped`, ba câu mới ở màn. Câu «Đang hiện 100 trên hơn 1.000 đoạn» và câu cho Thư viện hay lọc Nháp («Bản thảo · hơn 1.000 đoạn») là tôi thêm.
 - **Số đo** ([bảng](../phat-trien/Lilikan-Do-kho-lon-2026-12-29.md#tìm-kiếm-sau-p-c35)): «và» ở mười Truyện từ 8,1 giây còn 159 ms, p95 164. Một Truyện 20.000 Chương dưới 0,75 giây.
-- **Chưa chắc đạt:** ca 1 và ca 4 ở mười Truyện. Lượt đo thứ hai có p95 181 ms cho «va», 210 ms cho «va» lọc Chương; lượt đầu «va» tới 346 ms khi máy ảo chậm. Vì vậy ô Nghiệm thu đầu để trống.
+- **Mức 200 ms ở mười Truyện:** có nhóm vượt ở cả bốn lượt đo. Chủ dự án nhận mức hiện tại (dưới Bảng ca), nên ô Nghiệm thu đầu còn trống tới lượt đo Windows.
+- **Sửa sau vòng 1:** lấy main, có #1344 và #1364. Lõi còn một kiểu lọc `SearchSources { parts, docs }`; lệnh `search_query` vẫn nhận `source_parts` và đổi sang kiểu đó ở `src-tauri/src/search/wire.rs`. Thân ý gửi N5 nay chỉ gồm ý của đúng phạm vi, vì P-F12 đã tìm ý Dùng chung bằng một lượt riêng ở Thư viện.
 - **Ca đỏ trên cách cũ:** ca 1 và 6 (số bản văn phải đọc), ca 4 (150 lần tra Doc thay vì 0), ca 7, lọc nguồn. Ca 3 đỏ bằng số đo (5 giây). Ca 2, 5 là hồi quy; ca 2 so từng kết quả với cách cũ giữ ở `tests/row_by_row.rs`.
 - **Kiểm:** xem thân PR.
 - **Ngoài phạm vi đã chạm:** `lenh_nen_v0.toml` (mô tả `search_query`), `SearchResults.svelte`, `results.ts` (số cạnh «Bản thảo»), thêm trường `sources: None` ở bộ thử N2, M2.
 - **Còn mở:** đo Windows 8 GB; đối chiếu hình ([nợ hình](../phat-trien/no-hinh/P-C35.md)).
-- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+- **Tiêu hao:** 2 phiên; không đọc được % hạn mức.
 
-**Câu hỏi cho TL:**
+**Câu hỏi cho TL:** hai câu trước TL đã trả lời 30/12 14:39 (chưa đổi dạng chỉ mục; ý Dùng chung giao P-K19). Còn một câu:
 
-1. Biên ở mười Truyện mỏng. Khoảng hai phần ba thời gian là FTS5 chấm cả đoạn của Truyện khác. Có mở phiếu đổi dạng chỉ mục để dò riêng từng Truyện không?
-2. Ý Dùng chung lập chỉ mục ở Thư viện, nên tìm trong Truyện không ra chúng, trước và sau phiếu này như nhau (suy từ đọc mã, chưa chạy ca). Danh sách gửi N5 đã gồm thân của chúng. Có cần phiếu sửa không?
+1. Từ P-F12, Truyện có ý Dùng chung thì ô tìm Ý tưởng dò chỉ mục hai lượt, Truyện rồi Thư viện. Ở kho mười Truyện ca 3 có thể vượt 200 ms (suy từ đọc mã; kho đo không có ý Dùng chung). Có đưa trường hợp này vào lượt đo ở P-C30 không?
