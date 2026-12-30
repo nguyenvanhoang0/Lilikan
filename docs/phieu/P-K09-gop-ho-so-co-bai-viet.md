@@ -110,9 +110,15 @@ Giao diện; lệnh xem trước ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
 - **Ca đỏ:** 17 ca mới đều đỏ khi trả lại chỗ từ chối cũ. Vì mọi ca cùng đỏ ở một chỗ, đã gài thêm chín lỗi riêng, lỗi nào cũng bị bắt.
 - **Chỗ lệch:** danh mục mục không có «Ngoại hình» (đó là một trường), bộ thử dùng `status` thay. Hoàn tác giữ đúng thứ tự mục, nhưng số `position` có thể được đánh lại liền nhau.
 - **Kiểm tại máy** (Linux, đã lấy `main` 30/12): fmt, clippy, bộ kiểm tài liệu và ranh giới đạt. `cargo test` chỉ đỏ ba ca `p_c13` khi chạy bằng root; ba ca này xanh khi chạy bằng tài khoản thường. Windows chưa chạy, chờ CI.
-- **Tiêu hao:** một phiên; không đo được % hạn mức và ngữ cảnh.
+- **Vòng 2** (Quyết định TL 30/12 17:14, lấy `main` có [P-G32](P-G32-xem-truoc-va-gop-ho-so-lenh.md)):
+  - Giữ phép kiểm dấu xem trước; bỏ lý do chặn `source_has_body` ở mã, kiểu sinh và mô tả trong `loi.toml`, `lenh_nen_v0.toml`.
+  - Xem trước đếm bằng đúng luật của lượt gộp: bài chưa từng có chữ không đếm; bài khuất tính cả mục lớn đang ẩn. Mọi ca gộp của phiếu nay so số xem trước với số bài thật chuyển.
+  - Kiểm lại toàn bộ trên Linux: kết quả như vòng 1, vẫn chỉ ba ca `p_c13` cần tài khoản thường.
+  - Hoàn tác kiểm đích đã nhả bài rồi mới ghi nguồn: ca nhập gói chỉ Sao chép hồ sơ đích trả `conflict.state`, không đổi gì. Lượt gộp đó vẫn chưa hoàn tác được; làm cho hoàn tác được thì để [P-K22](P-K22-gop-ho-so-giu-du-truong.md).
+- **Tiêu hao:** hai phiên; không đo được % hạn mức và ngữ cảnh.
 
 **Câu hỏi cho TL**
 
 1. Mục «Từ hồ sơ …» được tác giả **đổi tên** rồi mới hoàn tác: đang gỡ mục, vì Bất biến 8 chỉ kể trường, mục nhỏ, bài mới. Có muốn giữ mục lại không?
 2. Hồ sơ nguồn chỉ có chữ ở trường thì trường không sang đích, đúng như trước; để [P-K22](P-K22-gop-ho-so-giu-du-truong.md).
+3. `wiki_profile_merge` trả số bài bị khuất nhưng chưa trả **mục nào** đang ẩn; lõi đã có ở `hidden_bodies`. Nút «Hiện mục» của [P-E30](P-E30-noi-gop-ho-so-wiki.md) cần mã mục: thêm trường đó vào lệnh ở P-E30?
