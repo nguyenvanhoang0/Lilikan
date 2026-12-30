@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng, Cần xử lý, Tiến độ.
 - **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-E82](P-E82-sap-lai-trang-truyen.md) theo mô phỏng [#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266): phần này không phụ thuộc kiểu danh sách mới nên không phải chờ P-T25. Nguồn: đối chiếu thiết kế 29/12 18:10; A1.2 #119. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 8. TL sửa và tách 30/12 theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329): Wiki và Ý tưởng sang P-F41. TL chốt 30/12 theo mô phỏng vòng 2 [#1339](https://github.com/nguyenvanhoang0/Lilikan/pull/1339).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1339 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1339 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** [P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md)
 
 ## Mục lục đọc
@@ -68,14 +68,14 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 5 viết đầu tiên, đỏ trước khi sửa `Tabs`.
-- [ ] Bộ thử của P-B46, P-E10 đạt; được đổi địa chỉ, tiêu đề, cách mở (liên kết thành tab) và nút «Về Truyện» ở `story-progress.spec.js`, `live-review.spec.js`, `resume.spec.js`, kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 5 viết đầu tiên, đỏ trước khi sửa `Tabs`.
+- [x] Bộ thử của P-B46, P-E10 đạt; được đổi địa chỉ, tiêu đề, cách mở (liên kết thành tab) và nút «Về Truyện» ở `story-progress.spec.js`, `live-review.spec.js`, `resume.spec.js`, kể tên ở Bàn giao.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -89,8 +89,8 @@
 - **Đã xong** Trang Truyện có hàng tab «Quyển và Chương», Cần xử lý, Tiến độ. Địa chỉ `#/story/<id>?tab=<id màn>`; địa chỉ cũ `#/p/<id>?story=` tự đổi sang địa chỉ này. Màn thành tab bằng `storyTab` ở `register.ts`, nên P-F41 chỉ cần khai ở Wiki và Ý tưởng. `Tabs` có prop `controlled`.
 - **Ca 6** `StoryProgress` báo cờ thêm một lần khi tác giả bấm «Tiếp tục»; trang Truyện rời tab lúc đó.
 - **Ca 9** Trang Truyện hỏi `tl.lin` ở từng Quyển khi Truyện tắt. Trang Quyển và màn Timeline vẫn thuộc P-F62.
-- **Bộ thử đã đổi** `story-progress.spec.js`, `live-review.spec.js`, `resume.spec.js`: địa chỉ, liên kết thành tab, khung `data-feature-frame` thành nội dung tab, tiêu đề cấp 2, bỏ nút «Về Truyện». Riêng `live-review` bỏ phép đo tiêu đề 28 px, và chỉ đếm lượt đọc Chương có nêu ngữ cảnh vì trang Truyện bọc ngoài cũng đọc danh sách này. Màn mẫu giữ đầu trang cũ nên `progress.spec.js`, `review-queue.spec.js` không đổi.
-- **Kiểm** @KIEM@
+- **Bộ thử đã đổi** `story-progress.spec.js`, `live-review.spec.js`, `resume.spec.js`: địa chỉ, liên kết thành tab, khung `data-feature-frame` thành nội dung tab, tiêu đề cấp 2, bỏ nút «Về Truyện». Riêng `live-review` bỏ phép đo tiêu đề 28 px, và chỉ đếm lượt đọc Chương có nêu ngữ cảnh vì trang Truyện bọc ngoài cũng đọc danh sách này. `cover`, `story-volumes`, `live-timeline`: thêm cuộn tới bìa, hai điểm dừng Tab, và tắt Timeline ở cả Quyển (cầu mẫu không cho Quyển theo Truyện như lõi). Màn mẫu giữ đầu trang cũ nên `progress.spec.js`, `review-queue.spec.js` không đổi.
+- **Kiểm** 19 ca `story-tabs.spec.js` đỏ trên mã cũ; ca 5 bằng chuột và phím đỏ lần nữa trước khi sửa `Tabs`, vì tab đổi trước khi cổng trả lời. Bộ Rust, bộ giao diện, bộ Node, kiểu, lint, `kiem_tra.py`, `kiem_hop_dong.py`, `tools/check_*.py` đạt trên Linux; ba ca `p_c13` chỉ đạt bằng tài khoản thường, đỏ bằng root.
 - **Chỗ lệch bản sao** B2 có biểu tượng và số đếm ở tab; mã chưa có, vì dùng lại dải tab của Thư viện. Cỡ tab chép ở `StoryPage`: tách thành phần chung làm `LibraryGroups.svelte` ngắn đi, khiến mục lục của P-E73 và P-E91 trỏ ra ngoài tệp.
 - **Còn mở** Người kiểm xem hình trên Windows; [nợ hình](../phat-trien/no-hinh/P-F18.md). Kế: P-F41.
 - **Tiêu hao** không đo được hạn mức; một phiên; ngữ cảnh ước quá mốc 150k ở phần kiểm và bàn giao.
