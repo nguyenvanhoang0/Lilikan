@@ -2,6 +2,7 @@
   import type { BackupSample } from "../lib/bridge/backup-commands";
   import VaultFolderRecovery from "../lib/features/settings/VaultFolderRecovery.svelte";
   import { onMount } from "svelte";
+  import { isAppError } from "../lib/bridge/gen/commands";
   import { t } from "../lib/i18n/translate";
   import Button from "../lib/ui/basic/Button.svelte";
   import ErrorState from "../lib/ui/basic/ErrorState.svelte";
@@ -17,6 +18,10 @@
     backupSample?: BackupSample;
     openingVault: boolean;
     vaultLookupError: unknown;
+    // Lỗi của lượt tự có kho lúc khởi động, khi máy chưa mở được kho nào (phiếu P-E78, ca 5).
+    firstVaultError: unknown;
+    // Kho đã dựng mà lần mở đầu chưa xong; rỗng khi chưa dựng được.
+    unfinishedFolder: string | null;
     canRetry: boolean;
     // Chưa từng mở kho nào trên máy: «Tạo kho mới…» là nút chính (phiếu P-E71).
     neverOpened: boolean;
@@ -36,6 +41,8 @@
     backupSample,
     openingVault,
     vaultLookupError,
+    firstVaultError,
+    unfinishedFolder,
     canRetry,
     neverOpened,
     open,
@@ -59,6 +66,18 @@
   // Đã mở được bản làm việc thì «Để sau, vẫn viết» là nút chính; sang kho khác chỉ là liên kết phụ (P-E76).
   const canSwitch = $derived(screen === "missing" && workspaceOpened);
   const busy = $derived(openingVault || desktopBusy || recoveryBusy);
+
+  // Lý do nói theo việc dựng kho; mã khác, và lỗi của kho đã dựng, dùng câu chung của mã.
+  const FIRST_VAULT_REASONS: Record<string, string> = {
+    "io.permission": "shell.vault.first_permission",
+    "io.unreadable": "shell.vault.first_unusable",
+    "conflict.state": "shell.vault.first_names_taken",
+  };
+  const firstVaultReason = $derived.by(() => {
+    if (unfinishedFolder !== null || !isAppError(firstVaultError)) return;
+    const key = FIRST_VAULT_REASONS[firstVaultError.code];
+    return key === undefined ? undefined : t(key);
+  });
 
   export function focusPrimary() {
     primary?.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
@@ -126,6 +145,18 @@
   </h1>
   {#if screen === "closed"}
     <p>{t("shell.vault.empty_description")}</p>
+    {#if firstVaultError !== null}
+      <div class="first-error" data-first-vault-error>
+        <p>
+          {#if unfinishedFolder === null}
+            {t("shell.vault.first_failed")}
+          {:else}
+            {@render pathText("shell.vault.first_unopened", unfinishedFolder)}
+          {/if}
+        </p>
+        <ErrorState error={firstVaultError} message={firstVaultReason} />
+      </div>
+    {/if}
   {:else}
     {#if folder !== null}
       <p>
@@ -320,6 +351,12 @@
     color: var(--color-text);
     font: var(--font-size-body) / var(--line-height-body) var(--font-ui);
     overflow-wrap: anywhere;
+  }
+
+  .first-error {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-3);
   }
 
   .badge {
