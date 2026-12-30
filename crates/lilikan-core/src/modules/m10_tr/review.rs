@@ -155,7 +155,7 @@ fn matches_recorded(conn: &Connection, req: &RecordReviewReq) -> Result<Option<b
         .optional()?)
 }
 
-fn require_open(conn: &Connection, object_id: Uuid) -> Result<(), AppError> {
+pub(super) fn require_open(conn: &Connection, object_id: Uuid) -> Result<(), AppError> {
     let state: Option<String> = conn
         .query_row(
             "SELECT lifecycle FROM objects WHERE object_id = ?1 AND presence = 'present'",

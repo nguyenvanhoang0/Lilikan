@@ -1,11 +1,11 @@
-# P-B50 · Đối chiếu bản dịch trên kho thật
+# P-B50 · Tạo, gắn và liệt kê bản dịch (lõi và lệnh)
 
 - **Tạo lúc** 2026-12-28 08:25 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo (đầu khung, menu ⋯ của bản chính); màn mẫu của [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md); phiếu nối Thuật ngữ và gói ngữ cảnh của [P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md) (dự kiến).
-- **Bản sửa của** Không có. Phiếu nối của [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), lõi [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M74](P-M74-luot-ra-ban-dich.md). Viết theo lệnh chủ dự án 28/12 08:21; nhận hai câu trả lời 28/12 08:12 ghi ở Bàn giao P-B86. Sửa 28/12 (TL) theo mô phỏng #979 và báo cáo 28/12 08:30, chủ dự án đồng ý 28/12 14:00: cho thêm một hàm đọc theo lô ở N4, thứ tự kiểm khi gửi lại, cách mở cạnh nhau, đầu khung khi bản dịch mở một mình, hoàn tác đổi nguồn. **Người kiểm** chờ [P-E04](P-E04-noi-bo-cong-cu.md) gộp.
+- **Bản sửa của** Không có. Phiếu nối của [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), lõi [P-M25](P-M25-doi-chieu-lien-ket-ban-dich-ban-nguon.md), [P-M74](P-M74-luot-ra-ban-dich.md). Viết theo lệnh chủ dự án 28/12 08:21; nhận hai câu trả lời 28/12 08:12 ghi ở Bàn giao P-B86. Sửa 28/12 (TL) theo mô phỏng #979 và báo cáo 28/12 08:30, chủ dự án đồng ý 28/12 14:00: cho thêm một hàm đọc theo lô ở N4, thứ tự kiểm khi gửi lại, cách mở cạnh nhau, đầu khung khi bản dịch mở một mình, hoàn tác đổi nguồn. Thu lại 30/12 (Quyết định TL trên #1175): chỉ còn lõi và lệnh; giao diện sang [P-F58](P-F58-noi-mo-va-tao-ban-dich.md), [P-F59](P-F59-noi-ra-ban-dich.md). **Người kiểm** chờ [P-E04](P-E04-noi-bo-cong-cu.md) gộp.
 
-- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX, Cơ chế (N3) · **Mô phỏng** #979 đã duyệt 28/12 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) (khung thật, «Sửa ở đây»); ([P-B56](P-B56-lenh-tauri-phien-ban.md) (lệnh `ver_list`), [P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), [P-M74](P-M74-luot-ra-ban-dich.md) đã gộp); **Mở khóa** phiếu nối Thuật ngữ và gói ngữ cảnh (dự kiến)
+- **Làn** B · **Bước** Đợt 3 (7F) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #979 đã duyệt 28/12 · **Trạng thái** xong · **Nhận** Hope23232
+- **Cần có trước** — ([P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md) đã gộp #834) (khung thật, «Sửa ở đây»); ([P-B56](P-B56-lenh-tauri-phien-ban.md) (lệnh `ver_list`), [P-B45](P-B45-lenh-tauri-doi-chieu-ban-dich.md), [P-B86](P-B86-doi-chieu-ban-dich-o-khung-phu.md), [P-M74](P-M74-luot-ra-ban-dich.md) đã gộp); **Mở khóa** [P-G25](P-G25-ban-dich-thuoc-chuong.md), [P-F58](P-F58-noi-mo-va-tao-ban-dich.md), [P-F59](P-F59-noi-ra-ban-dich.md)
 
 ## Mục lục đọc
 
@@ -13,22 +13,22 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 21–62 | 21–62 | 222 |
-| 2 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 62–107 | 62–107 | 143 |
-| 3 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 21–80 | 21–80 | 281 |
-| 4 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 81–169 | 81–169 | 342 |
+| 1 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 21–62 | 21–62 | 282 |
+| 2 | `crates/lilikan-core/src/modules/m10_tr/comparison.rs` | dòng 62–107 | 62–107 | 184 |
+| 3 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 21–80 | 21–80 | 273 |
+| 4 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 81–169 | 81–169 | 341 |
 | 5 | `crates/lilikan-core/src/modules/m10_tr/review.rs` | dòng 19–125 | 19–125 | 432 |
 | 6 | `crates/lilikan-core/src/modules/m10_tr/types.rs` | dòng 52–112 | 52–112 | 241 |
 | 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 598–676 | 598–676 | 284 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 80–157 | 80–157 | 317 |
-| 9 | `src-tauri/src/translation.rs` | dòng 1–60 | 1–60 | 163 |
+| 9 | `src-tauri/src/translation.rs` | dòng 1–60 | 1–60 | 170 |
 | 10 | `app/src/lib/features/translation/model.ts` | dòng 85–202 | 85–202 | 393 |
 | 11 | `app/src/lib/features/translation/TranslationView.svelte` | dòng 32–170 | 32–170 | 554 |
 | 12 | `app/src/lib/features/translation/CompareDialog.svelte` | dòng 1–150 | 1–150 | 463 |
 | 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 531–640 | 531–640 | 559 |
-| 14 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 341–352 | 341–352 | 169 |
-| 15 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 305–321 | 305–321 | 52 |
-| 16 | `crates/lilikan-core/src/foundation/n4_versions/content.rs` | dòng 70–95 | 70–95 | 93 |
+| 14 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 333–344 | 333–344 | 139 |
+| 15 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 305–321 | 305–321 | 53 |
+| 16 | `crates/lilikan-core/src/foundation/n4_versions/content.rs` | dòng 70–95 | 70–95 | 70 |
 
 ## Mục tiêu
 
@@ -77,7 +77,7 @@ Truyện «Mùa gió chướng» bật «Bản dịch song song». Đang viết 
 
 **Lệnh mới**
 
-- `tr_translation_list` (`query`): `Req { context_id, source_doc_id }`. `Res { translations: [{ doc_id, title, first_line, language_tag, version: SourceVersion, revision_id, source: ActiveSource, source_saved_utc_ms }] }`. Mỗi Doc dịch một dòng, lấy **phiên bản đang viết** của nó, vì khung chỉ mở được bản đang viết. `source_saved_utc_ms` là giờ lưu của mốc nguồn mà trạng thái đang so (mốc của lượt rà, chưa rà thì mốc đã gắn), trống khi mốc mất. Bỏ Doc ở Lưu trữ. Xếp theo ngôn ngữ, tên, ID.
+- `tr_translation_list` (`query`): `Req { context_id, source_doc_id }`. `Res { source_language_tag, translations: [{ doc_id, title, first_line, language_tag, version: SourceVersion, revision_id, source: ActiveSource, source_saved_utc_ms }] }`. Mỗi Doc dịch một dòng, lấy **phiên bản đang viết** của nó, vì khung chỉ mở được bản đang viết. `source_saved_utc_ms` là giờ lưu của mốc nguồn mà trạng thái đang so (mốc của lượt rà, chưa rà thì mốc đã gắn), trống khi mốc mất. `source_language_tag` là ngôn ngữ của Doc gốc, có cả khi chưa có bản dịch (TL 30/12). Bỏ Doc ở Lưu trữ. Xếp theo ngôn ngữ, tên, ID.
 - `tr_draft_list` (`query`): `Req { context_id }`, `Res { drafts: [{ doc_id, title, first_line, language_tag }] }`: bản thảo đang dùng của ngữ cảnh, ở mọi Quyển, mà phiên bản đang viết chưa có nguồn hiệu lực; sửa gần nhất trước. Chỉ gọi khi mở hộp «Đánh dấu là bản dịch». `first_line` cắt như `lib_draft_list` nhưng đọc theo lô bằng hàm mới ở N4; vòng lặp của `lib_draft_list` đọc từng Doc, không chép theo.
 - `tr_translation_create` (`mutation`): `Req { op_id, context_id, source_doc_id, source_revision_id, language_tag, title }`, `Res { doc_id, version_id, source_binding_id }`. Gọi `create_doc` của N3 (`doc_kind` prose, cùng Quyển với bản gốc, `op_id` là `doc_id`) rồi gắn nguồn trong cùng giao dịch. Quyển của bản gốc lấy bằng `COALESCE` giữa chỗ của Chương và chỗ của bản thảo, như `source.rs` dòng 97–104. **Thứ tự:** xét gửi lại **trước**, rồi mới kiểm `lang.pair`, ngôn ngữ khác bản gốc, mốc thuộc bản gốc. Gửi lại: đã có Doc của `op_id` và Doc đó có ít nhất một dòng `tr_sources` (còn hiệu lực hay không) thì trả kết quả cũ, không gắn lại, không so nguồn vì nguồn có thể đã đổi; khác ngữ cảnh hoặc ngôn ngữ, hay Doc không có dòng nào, thì `conflict.state`.
 
@@ -112,19 +112,21 @@ Hai lệnh `tr_review_record`, `tr_review_undo` đã có trong danh mục, gọi
 
 ## Tiến độ
 
-- [ ] Kế hoạch: bất biến → ca đỏ
-- [ ] Ba ca dùng, năm lệnh, bộ thử lõi và adapter
-- [ ] Ca đỏ của giao diện trên cầu mẫu
-- [ ] Nối menu, khung, hộp, trạng thái
-- [ ] Bộ kiểm đầy đủ, ảnh chụp, Bàn giao
+- [x] Ba ca dùng, năm lệnh, bộ thử lõi và adapter
+- [x] Lấy `main`, sinh lại tệp TS
+- [x] `source_language_tag` và ca thử của nó
+- [x] Ca 17 ở adapter: kho chỉ đọc
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Hai mươi mốt ca của Bảng ca đạt; ca 2–4, 6, 14–16, 20 có ở bộ thử lõi hoặc adapter; ca 2, 3, 6, 8 đỏ trước khi sửa.
-- [ ] Năm lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
-- [ ] Bộ thử của P-M25, P-M74, P-B45, P-B86, P-B95 đạt, không nới kỳ vọng ngoài câu chữ ở Hợp đồng.
-- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, `pnpm` (lint, check, build), Node và Playwright đạt; CI xanh.
-- [ ] **Người kiểm:** tạo, dịch, rà một Chương trên app Windows. Cần Truyện đã bật «Bản dịch song song»; app có chỗ bật từ [P-E04](P-E04-noi-bo-cong-cu.md).
+- [x] Ca 1–4, 6, 14–17, 20 của Bảng ca, phần lõi và adapter, có bộ thử; ca 2, 3, 4, 14 đỏ trên bản thử ghép hai lệnh. Ca 5, 7–13, 18, 19, 21 và phần màn của các ca trên: chuyển [P-F58](P-F58-noi-mo-va-tao-ban-dich.md), [P-F59](P-F59-noi-ra-ban-dich.md).
+- [x] Năm lệnh có ca thành công và ca lỗi đi nguyên mã lõi ở bộ thử adapter.
+- [x] Bộ thử của P-M25, P-M74, P-B45 đạt, không nới kỳ vọng.
+- [ ] Các lệnh kiểm ở `AGENTS.md`, `kiem_hop_dong.py`, `pnpm` (lint, check, build), Node đạt; CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1175 đã duyệt Đạt.
+- [ ] **Người kiểm:** tạo, dịch, rà một Chương trên app Windows. Cần Truyện đã bật «Bản dịch song song»; app có chỗ bật từ [P-E04](P-E04-noi-bo-cong-cu.md). Làm được sau khi P-F58, P-F59 xong.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -132,4 +134,20 @@ Thuật ngữ bản dịch (A28) và gói ngữ cảnh của [P-M30](P-M30-doi-c
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** phần lõi và lệnh xong, chờ duyệt. Giao diện làm ở [P-F58](P-F58-noi-mo-va-tao-ban-dich.md), [P-F59](P-F59-noi-ra-ban-dich.md); cách nối đã chép sang hai phiếu đó, nên Mục tiêu chỉ đạt đủ khi hai phiếu xong.
+
+**Đã có**
+
+- N4 `first_lines`: dòng đầu của nhiều phiên bản trong một câu SQL. P-G25 cho `lib_draft_list` dùng hàm này.
+- `m10_tr`: `create_translation`, `list_translations`, `list_unlinked_drafts`, `bind_source`.
+- Năm lệnh ở adapter: `tr_translation_list`, `tr_draft_list`, `tr_translation_create`, `tr_review_record`, `tr_review_undo`. Tạo, gắn, rà được nhớ cho lượt sao lưu tự động.
+- `tr_translation_list` trả `source_language_tag` ở đầu `Res`, có cả khi danh sách rỗng.
+- Bộ thử: `m10_tr/tests/create.rs`, `src-tauri/src/tests/translation.rs`.
+
+**Đọc ngoài mục lục:** `m10_tr/comparison.rs`, `create.rs`, vì là mã của phiếu này.
+
+**Câu hỏi cho TL:** không còn; bốn câu trước đã có Quyết định TL 30/12.
+
+**Tiêu hao:** ba phiên; % hạn mức không đo được; ngữ cảnh cao nhất khoảng 240k (phiên hai).
+
+**Đóng phiếu (TL, 30/12):** PR #1175 đã gộp vào `main` qua PR ghép #1415. Hai mục Nên sửa giao [P-G25](P-G25-ban-dich-thuoc-chuong.md).

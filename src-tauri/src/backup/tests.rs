@@ -38,11 +38,11 @@ impl SearchProjector for HeldProjection {
     }
 
     fn source_part(&self) -> &'static str {
-        "m02_wiki"
+        "test_part"
     }
 
     fn source_kind(&self) -> &'static str {
-        "wiki_profile"
+        "test_kind"
     }
 
     fn event_kinds(&self) -> &'static [&'static str] {
@@ -155,7 +155,7 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
     let committed_story = lib_story_get(&vault, LibStoryGetReq { story_id }).unwrap();
     let (entered, wait_entered) = mpsc::channel();
     let (release, wait_release) = mpsc::channel();
-    let mut projectors = SearchProjectors::default();
+    let mut projectors = search_projectors().unwrap();
     projectors
         .register(HeldProjection {
             entered,

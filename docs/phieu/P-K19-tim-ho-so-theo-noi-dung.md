@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-34. Đặc tả 09 xếp Cơ bản.
 
 - **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md), [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** —
+- **Cần có trước** [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314) ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) đã gộp #1344); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/search.rs` | dòng 1–144 | 1–144 | 543 |
 | 2 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–60 | 1–60 | 240 |
-| 3 | `docs/phieu/P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md` | dòng 40–70 | 40–70 | 646 |
+| 3 | `docs/phieu/P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md` | dòng 40–70 | 40–70 | 643 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 474–478 | 474–478 | 119 |
 
 ## Mục tiêu

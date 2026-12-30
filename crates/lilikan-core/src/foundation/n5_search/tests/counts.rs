@@ -188,6 +188,7 @@ impl SearchFixture {
                 scope,
                 limit: NonZeroU32::new(limit).unwrap(),
                 doc_kinds,
+                source_parts: None,
             },
         )
         .unwrap()

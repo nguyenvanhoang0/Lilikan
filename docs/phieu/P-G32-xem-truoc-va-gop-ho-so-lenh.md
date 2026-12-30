@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 1–60 | 1–60 | 181 |
 | 5 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 1–60 | 1–60 | 223 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 1–60 | 1–60 | 189 |
-| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 125–130 | 125–130 | 228 |
+| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 131–136 | 131–136 | 228 |
 
 ## Mục tiêu
 

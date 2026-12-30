@@ -2953,7 +2953,8 @@
       "status": "open",
       "closed_reason": null,
       "created_utc_ms": 1796169600000,
-      "start_before_story": 0
+      "start_before_story": 0,
+      "note": ""
     },
     {
       "context_id": "00000000-0000-0000-0000-000000000011",
@@ -2965,7 +2966,8 @@
       "status": "closed",
       "closed_reason": "author",
       "created_utc_ms": 1796256000000,
-      "start_before_story": 0
+      "start_before_story": 0,
+      "note": ""
     }
   ],
   "prop_answers": [

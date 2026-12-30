@@ -30,11 +30,13 @@ impl Active {
         if add && rules.acyclic && self.reaches(r.target, r.source) {
             return Err(invalid_fields([("target_id", "cycle")]).with_detail(m.detail()));
         }
+        // Chuyển sang `parent` giữ được biến thể «nuôi» vì loại mẫu có biến thể này.
+        let counted = rules.counts(r.variant.as_deref());
         for (a, b, side) in [
             (r.source, r.target, "source"),
             (r.target, r.source, "target"),
         ] {
-            if !rules.directed || rules.side.as_deref() == Some(side) {
+            if counted && (!rules.directed || rules.side.as_deref() == Some(side)) {
                 let n = self.counts.entry(a).or_default();
                 *n += if add { 1 } else { -1 };
                 if rules.limit.is_some_and(|max| *n > max) {

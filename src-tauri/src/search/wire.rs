@@ -56,6 +56,8 @@ pub(crate) struct SearchQueryReq {
     scope: SearchScope,
     limit: NonZeroU32,
     doc_kinds: Option<Vec<SearchDocKind>>,
+    /// Vắng thì tìm mọi nguồn.
+    source_parts: Option<Vec<String>>,
 }
 
 impl SearchQueryReq {
@@ -65,6 +67,7 @@ impl SearchQueryReq {
             scope: self.scope.into(),
             limit: self.limit,
             doc_kinds: self.doc_kinds,
+            source_parts: self.source_parts,
         })
     }
 }

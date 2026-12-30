@@ -110,6 +110,17 @@ impl SearchProjectors {
         Ok(())
     }
 
+    /// Tập nguồn đã đăng ký, mỗi dòng "<source_part>/<source_kind>", xếp theo chữ.
+    /// Đổi thứ tự đăng ký không đổi kết quả.
+    pub(super) fn source_set(&self) -> String {
+        let sources: BTreeSet<_> = self
+            .registered
+            .iter()
+            .map(|projector| format!("{}/{}", projector.source_part(), projector.source_kind()))
+            .collect();
+        sources.into_iter().collect::<Vec<_>>().join("\n")
+    }
+
     pub(super) fn apply_events(
         &self,
         vault: &Vault,

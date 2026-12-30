@@ -82,7 +82,14 @@ export function findSettings(
 
 export interface SoftwareLicense {
   readonly name: string;
+  // Trống với phần ghi tay không có số phiên bản riêng.
+  readonly version: string;
   readonly license: string;
+  readonly texts: readonly string[];
+  // Gói không kèm văn bản: `texts` là văn bản chuẩn của giấy phép.
+  readonly synthesized?: boolean;
+  // Địa chỉ mã nguồn, bắt buộc với MPL-2.0.
+  readonly source?: string;
 }
 export const DEFAULT_APPEARANCE: AppearanceValues = {
   theme: DEFAULT_THEME,

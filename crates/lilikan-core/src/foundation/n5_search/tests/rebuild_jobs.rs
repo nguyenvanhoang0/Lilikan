@@ -221,6 +221,15 @@ fn p_c13_reports_manual_rebuild_while_old_generation_serves_queries() {
     assert_eq!(hits.len(), 1);
     assert!(!old.updating);
     let (index, gate) = paused_registry(&workspace);
+    // P-B87: ghi sẵn tập nguồn của sổ thử, để chỉ lượt dựng thủ công làm trạng thái đổi.
+    let sources = index.state().unwrap().projectors.source_set();
+    workspace
+        .vault()
+        .write(DbFile::Index, |tx| {
+            tx.execute("UPDATE search_meta SET projected_sources = ?1", [sources])?;
+            Ok(())
+        })
+        .unwrap();
 
     let job = start_search_rebuild(&index, BATCH_LIMIT, NOW).unwrap();
     let gate = gate.enter();

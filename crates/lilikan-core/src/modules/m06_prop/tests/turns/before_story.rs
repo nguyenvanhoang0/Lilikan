@@ -12,6 +12,7 @@ impl Story {
             op_id: OpId::new(),
             context_id: self.context,
             question: question.into(),
+            note: String::new(),
             start,
             answers: vec!["Dũng".into(), "Mèo".into()],
             participants: vec![],

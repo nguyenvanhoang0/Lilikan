@@ -4,29 +4,29 @@
 - **Ảnh hưởng đến** mở app, [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
 - **Bản sửa của** Không có. Từ số đo của [P-C28](P-C28-bo-do-kho-lon.md); [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 4 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1352](https://github.com/nguyenvanhoang0/Lilikan/pull/1352). TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 1, 2. TL chốt 30/12 theo mô phỏng vòng 2 [#1373](https://github.com/nguyenvanhoang0/Lilikan/pull/1373).
 
-- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Mô phỏng** #1373 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051) ([P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã gộp #484); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
+- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N5) · **Mô phỏng** #1373 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051) ([P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã gộp #484) ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) đã gộp #1344); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C36`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C36`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/Lilikan-Do-kho-lon-2026-12-29.md` | dòng 9–45 | 9–45 | 954 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/storage/mod.rs` | dòng 688–751 | 688–751 | 219 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/storage/writer.rs` | dòng 225–275 | 225–275 | 138 |
-| 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 133–162 | 133–162 | 108 |
+| 4 | `crates/lilikan-core/src/foundation/n5_search/query.rs` | dòng 136–170 | 136–170 | 124 |
 | 5 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 79–84 | 79–84 | 94 |
-| 6 | `src-tauri/src/search/worker.rs` | dòng 48–110 | 48–110 | 217 |
+| 6 | `src-tauri/src/search/worker.rs` | dòng 47–107 | 47–107 | 211 |
 | 7 | `src-tauri/src/vault.rs` | dòng 333–346 | 333–346 | 65 |
 | 8 | `src-tauri/src/state.rs` | dòng 266–276 | 266–276 | 27 |
-| 9 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 152–223 | 152–223 | 241 |
+| 9 | `crates/lilikan-core/src/foundation/n5_search/index.rs` | dòng 182–257 | 182–257 | 257 |
 | 10 | `crates/lilikan-core/src/foundation/n5_search/tests/workflows/rebuild.rs` | dòng 100–136 | 100–136 | 113 |
 | 11 | `app/src/lib/features/search/SearchPage.svelte` | dòng 282–301 | 282–301 | 41 |
 | 12 | `crates/lilikan-core/src/foundation/n5_search/runner.rs` | dòng 8–24 | 8–24 | 83 |
 | 13 | `crates/lilikan-core/tests/large_vault/vault.rs` | dòng 280–310 | 280–310 | 92 |
-| 14 | `crates/lilikan-core/src/foundation/n5_search/tests/rebuild_jobs.rs` | dòng 205–240 | 205–240 | 101 |
+| 14 | `crates/lilikan-core/src/foundation/n5_search/tests/rebuild_jobs.rs` | dòng 205–249 | 205–249 | 139 |
 
 ## Mục tiêu
 

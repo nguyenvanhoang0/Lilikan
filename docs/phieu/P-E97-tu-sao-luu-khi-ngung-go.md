@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–510 | 1–510 | 2.015 |
+| 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–521 | 1–521 | 2.042 |
 | 2 | `docs/phieu/P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md` | dòng 36–60 | 36–60 | 748 |
 | 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 28–46 | 28–46 | 620 |
 | 4 | `src-tauri/src/state.rs` | dòng 41–133 | 41–133 | 317 |
