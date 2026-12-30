@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki × Timeline (màn mẫu).
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 15:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1509-du-kien-moc.md), HD-206 đến HD-214. Sửa trên màn mẫu, trước khi [P-E44](P-E44-noi-wiki-x-timeline.md) nối lệnh thật và giữ nguyên cách hiện. TL sửa 30/12 theo mô phỏng [#1444](https://github.com/nguyenvanhoang0/Lilikan/pull/1444). TL chốt 30/12 theo mô phỏng vòng 2 [#1452](https://github.com/nguyenvanhoang0/Lilikan/pull/1452). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md).
 
-- **Làn** B · **Bước** Đợt 4 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1452 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1452 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E24](P-E24-man-wiki-x-timeline.md) đã gộp); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
 
 ## Mục lục đọc
@@ -71,14 +71,15 @@ Truyện 300 Chương: chọn Quyển 2, kéo lưới bằng chuột tới Chư�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4, 7 có ca Playwright đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4, 7 có ca Playwright đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1477 đã duyệt Đạt.
 
 ## Không làm
 
@@ -86,4 +87,28 @@ Truyện 300 Chương: chọn Quyển 2, kéo lưới bằng chuột tới Chư�
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 11/11. Đọc thêm `sample.ts`, `labels.ts`; `AnswerBoard.svelte` (cách kéo); `modal.ts`, `Toast.svelte` (focus); HD-206 đến HD-214; #1444, #1452.
+- **Đã xong:** 13 hàng của Bảng ca, xem ở `#/p/facts-timeline`. Ảnh ở `app/tests/screenshots/P-F68/`.
+- **Kiểm:** `facts-timeline-panel.spec.js` mới, tên ca theo số hàng. Trên mã cũ mọi hàng đều đỏ; hàng 13 chỉ đỏ ở phần kéo, phần số ô được vẽ là hồi quy. Ca focus sau Hoàn tác đỏ trên mã cũ vì chưa có nút «Gỡ», nên đã thử thêm: bỏ `keepFocus()` thì ca đỏ đúng ở focus. Hai ca xanh trên mã cũ là hồi quy: Enter trong ô lọc của `Picker`, và kéo thanh cuộn của lưới. Cuộn 120 bước ở 100 hồ sơ, 300 Chương: trung vị 16,5–16,8 ms mỗi khung hình, mã cũ 16,6–16,7 ms. Chạy bằng Chromium 1243, không phải bản 1255 của gói.
+- **Sửa theo duyệt vòng 1:** bất biến «lệnh nào đưa tới một ô thì ô đó nằm trong khung nhìn, dù lưới vừa bị kéo đi xa». `FactsGrid.svelte` nay cuộn tới ô ở mọi lượt nhảy và mọi phím (`arrive()`), không chỉ khi số hàng hay số cột đổi; đổi phạm vi cũng cuộn khi cột giữ nguyên. Năm ca mới, đỏ ở `expectClear` trên mã trước khi sửa: gõ lại Chương đang chọn, Quyển 2 sang Quyển 3 cùng cột, chọn Quyển 1 và Quyển 2 từ Cả Truyện, phím Home tại cột đầu.
+- **Đổi kỳ vọng ở `facts-timeline.spec.js`:** lệnh của bản ghi duy nhất là nút thay cho menu ⋯; hai câu «công cụ tắt» nay đứng cùng tiêu đề và nút.
+- **Cho P-E44:** `FactBoard` có `story_id` thay `story`, `ColumnGroup` có `volume_id`; truyền `onopentools`, và gọi `keepFocus()` của `FactsTimeline` sau khi hoàn tác.
+- **Còn mở:** phần hình ở [nợ hình](../phat-trien/no-hinh/P-F68.md). Chưa thử Telex, VNI thật trên Windows.
+- **Tiêu hao:** 2 phiên; không đo được số chính xác.
+
+**Chỗ lệch bản sao**
+
+| Khối | Bản sao | Mã | Vì sao |
+|---|---|---|---|
+| Phạm vi xem | nhóm nút khi ít Quyển; cột ngoài phạm vi thu còn 12 px | dropdown; chỉ hiện Chương của phạm vi | phiếu chốt |
+| Ô «Tới Chương», dấu ◂ | không có | có | phiếu chốt |
+| Khung Tại mốc ở chỗ hẹp | luôn là cột phải | phủ mép phải của lưới | phiếu chốt |
+
+**Câu hỏi cho TL**
+
+1. Mở bằng địa chỉ có `?chapter=` ngoài phạm vi đã nhớ thì phạm vi theo Chương đó, không hiện câu «Đã sang». Đồng ý không?
+2. Bản ghi «Chưa xác định» khóa ô Giá trị, nên hộp Sửa đặt focus ở ô đánh dấu. Đồng ý không?
+3. Gõ một số không có Chương nào mang thì báo không thấy, không dò số đó trong tên Chương. Đồng ý không?
+4. Hai nút Biến chuyển khi hết chỗ đi thì mờ mà vẫn giữ focus (`atLimit`), phiếu không nêu. Giữ không?
+
+**Đóng phiếu (TL, 30/12):** PR #1477 đã gộp vào `main` qua PR ghép #1560. Câu ở Bàn giao đã trả lời ở PR.
