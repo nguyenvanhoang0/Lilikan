@@ -180,7 +180,7 @@ fn round_trip_reports_no_builtin_type_and_keeps_their_codes() {
     let (f, v, _dir) = two_machines();
     let edge = f.edge(f.ty("cha/mẹ của"), 0, 1, vec![]);
     let codes = dump(&f.v, CODES);
-    assert_eq!(codes.len(), 32);
+    assert_eq!(codes.len(), 34);
     assert_eq!(family(&f, &f.v), [edge]);
     import(&v, &f.package(), &[]).unwrap();
     let back = package_of(&f, &v);
