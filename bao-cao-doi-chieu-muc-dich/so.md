@@ -63,11 +63,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-53 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Mở Quan hệ từ Chương đang viết vẫn vào «Mọi lúc» | TL nhận: P-E38 |
 | MD-54 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được vì sao có quan hệ đó; lõi có cột ghi chú, màn không có ô | TL nhận: P-E38 |
 | MD-55 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Phần Nâng cao của Quan hệ (sư môn, bậc con) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6, hàng «M3 bước 2» |
-| MD-56 | 🔴 | Cảnh, Arc, thứ tự kể và xảy ra | Trên kho thật, cảnh đã viết hiện là «Dự kiến», dồn xuống cuối Quyển theo thứ tự tạo, không nằm ở Chương của nó | TL nhận: P-F26 |
+| MD-56 | 🔴 | Cảnh, Arc, thứ tự kể và xảy ra | Trên kho thật, cảnh đã viết hiện là «Dự kiến», dồn xuống cuối Quyển theo thứ tự tạo, không nằm ở Chương của nó | đã sửa 30/12: P-F26 |
 | MD-57 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cảnh dự kiến không xếp lại, không đưa vào Quyển được; lập ở Timeline thì không hiện cạnh Chương đang viết | TL nhận: P-F27, cột ở P-F14 |
 | MD-58 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Viết xong cảnh đã lập kế hoạch thì không gắn đoạn vào được, phải tạo cảnh thứ hai; chưa có phiếu | chờ chủ dự án (câu 30/12 0115) |
-| MD-59 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cột Timeline cạnh bản văn chỉ có tên cảnh dự kiến, không có tóm tắt | TL nhận: P-F14 |
-| MD-60 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Từ Timeline không mở được Chương hay đoạn văn | TL nhận: P-F26 |
+| MD-59 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cột Timeline cạnh bản văn chỉ có tên cảnh dự kiến, không có tóm tắt | đã sửa 30/12: P-F14 |
+| MD-60 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Từ Timeline không mở được Chương hay đoạn văn | đã sửa 30/12: P-F26 |
 | MD-61 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Không thêm cảnh vào Arc được; Truyện chưa có Chương thì Arc luôn trống | TL nhận: P-F27 |
 | MD-62 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chỉ biết cảnh xảy ra trước hay sau cảnh khác thì không ghi được, phải bịa ngày giờ | chờ chủ dự án (câu 30/12 0115) |
 | MD-63 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Chọn một Arc chỉ tô màu, không lọc và không cuộn tới chỗ | TL nhận: P-F27 |
@@ -219,13 +219,18 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-209 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | «Nhắc tới ở 8 Chương · gần nhất Chương 15» không nói các Chương sau chưa duyệt; tưởng nhân vật vắng mặt từ đó | TL nhận: P-F29 ca 2b |
 | MD-210 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Gợi ý tên mới chỉ cho tạo hồ sơ hay bỏ qua: «anh Sáu», «Sáu Đò» thành hai hồ sơ mới thay vì tên khác của Ông Sáu | TL nhận: P-E48 Phần 2 |
 | MD-211 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên luôn đứng đầu câu không được gợi ý: Chương mẫu ra «Hạnh» mà mất «Ông Sáu», trái nghiệm thu của chính P-E48 | TL nhận: P-E48 Phần 2 |
-| MD-212 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đang viết Chương 18 mà ghi cha ruột, nơi xuất thân thì app tự điền «từ Chương 18»; hộp sửa không đặt lại «Luôn có» được; danh sách và cây gia đình trả lời khác nhau | mở |
-| MD-213 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chia tay rồi quay lại: hộp Sửa khoảng chỉ có một khoảng, thêm lại cùng cặp thì bị trả về quan hệ cũ; lõi đã nhận nhiều khoảng | mở |
-| MD-214 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hồ sơ tạo ngay trong hộp quan hệ chưa có giới tính: ông nội ra bốn tên gọi, kèm lời giải thích sai «chưa biết ai lớn hơn» | mở |
-| MD-215 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Tạo được hệ bậc cho Vật phẩm mà hồ sơ Vật phẩm không có «Cấp bậc» để ghi; nên sửa P-E64 trước khi có người nhận | mở |
-| MD-216 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hệ bậc, cây kỹ năng, cây nơi chốn là của cả Truyện mà chỉ mở được từ trong một hồ sơ; lối ở trang Wiki (chốt 02/12) chưa phiếu nào làm | mở |
-| MD-217 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chương hồi tưởng hiện bậc hiện tại; ghi bậc cũ cho Chương đó thì các Chương sau tụt bậc; P-G14 chỉ sửa cho Dữ kiện theo mốc | mở |
-| MD-218 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | «Phải cùng sống» có trong đặc tả và kho nhưng không nơi nào kiểm: người đã mất vẫn hiện là vợ; bước hẹn kiểm đã xong mà không có | mở |
+| MD-212 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đang viết Chương 18 mà ghi cha ruột, nơi xuất thân thì app tự điền «từ Chương 18»; hộp sửa không đặt lại «Luôn có» được; danh sách và cây gia đình trả lời khác nhau | TL nhận: P-E38 |
+| MD-213 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chia tay rồi quay lại: hộp Sửa khoảng chỉ có một khoảng, thêm lại cùng cặp thì bị trả về quan hệ cũ; lõi đã nhận nhiều khoảng | TL nhận: P-E38 |
+| MD-214 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hồ sơ tạo ngay trong hộp quan hệ chưa có giới tính: ông nội ra bốn tên gọi, kèm lời giải thích sai «chưa biết ai lớn hơn» | TL nhận: P-E38, P-E64, P-E36 |
+| MD-215 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Tạo được hệ bậc cho Vật phẩm mà hồ sơ Vật phẩm không có «Cấp bậc» để ghi; nên sửa P-E64 trước khi có người nhận | TL nhận: P-E64, P-F24 |
+| MD-216 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hệ bậc, cây kỹ năng, cây nơi chốn là của cả Truyện mà chỉ mở được từ trong một hồ sơ; lối ở trang Wiki (chốt 02/12) chưa phiếu nào làm | TL nhận: P-F24, P-F30, P-E38 |
+| MD-217 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chương hồi tưởng hiện bậc hiện tại; ghi bậc cũ cho Chương đó thì các Chương sau tụt bậc; P-G14 chỉ sửa cho Dữ kiện theo mốc | TL nhận: P-G14 Phần 2, P-F24 ca 5b |
+| MD-218 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | «Phải cùng sống» có trong đặc tả và kho nhưng không nơi nào kiểm: người đã mất vẫn hiện là vợ; bước hẹn kiểm đã xong mà không có | TL nhận: Kế hoạch đợt 6 |
+| MD-219 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Đánh dấu cảnh là «Hồi tưởng» nhưng Timeline không hiện, không lọc được theo loại; lõi có trả loại; chưa phiếu, chưa đợt nào nhận | mở |
+| MD-220 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Xóa cảnh cùng đoạn chữ của nó thì việc «Cần gắn lại» vẫn mở, hoặc sinh việc mới cho cảnh đã ở Lưu trữ (thử ở lõi); nên thêm vào Phần 2 của P-F67 | mở |
+| MD-221 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chương viết thêm vào Arc đang dở phải bấm 8 lần, dòng Chương không cho biết thuộc Arc nào; P-F27 chỉ thêm «Thuộc Arc…» cho cảnh | mở |
+| MD-222 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp «Xóa cảnh» không nói chữ trong Chương còn nguyên, dù A25 đã viết sẵn câu này | mở |
+| MD-223 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp đổi chỗ Chương luôn ghi «Cảnh có neo không tự dời đoạn văn.», làm tưởng cảnh ở lại chỗ cũ; thật ra cảnh đi theo Chương | mở |
 
 ## Câu hỏi chờ chủ dự án
 
