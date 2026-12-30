@@ -424,6 +424,7 @@ export function sampleSearchCommands(params: URLSearchParams): SearchCommands {
         index: {
           generation,
           updating: Date.now() < updatingUntil,
+          stalled: false,
           analyzer_version: generation,
         },
         rebuilding,

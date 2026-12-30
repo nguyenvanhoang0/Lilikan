@@ -15,11 +15,13 @@ use std::{
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
-        mpsc::{self, Receiver},
+        mpsc::{self, Receiver, SyncSender},
     },
     thread::{self, JoinHandle},
     time::{Duration, Instant},
 };
+
+use super::indexing::Health;
 
 #[cfg(test)]
 #[derive(Default)]
@@ -29,12 +31,11 @@ pub(crate) struct Probe {
     pub(crate) completed: std::sync::atomic::AtomicUsize,
 }
 
-type Wake = Arc<dyn Fn(&Vault) + Send + Sync>;
-
 pub(crate) struct SearchWorker {
     #[cfg(test)]
     pub(crate) probe: Arc<Probe>,
-    wake: Option<Wake>,
+    wake: Option<SyncSender<Vault>>,
+    health: Arc<Health>,
     task: Option<JoinHandle<()>>,
     cancel: Arc<AtomicBool>,
     finished: Receiver<Instant>,
@@ -46,7 +47,12 @@ pub(crate) struct SearchWorker {
 }
 
 impl SearchWorker {
-    pub(crate) fn start(vault: &Vault) -> Result<Self, AppError> {
+    /// Không gắn nơi nhận báo commit: `Indexing` giữ ô duy nhất đó của kho.
+    pub(super) fn start(
+        vault: &Vault,
+        health: Arc<Health>,
+        #[cfg(test)] refuse_thread: &AtomicBool,
+    ) -> Result<Self, AppError> {
         // N5 chốt sổ theo kho. Gắn đủ nguồn trước khi công bố phiên cho các lệnh IPC.
         match SearchIndex::for_vault(vault) {
             Err(error) if error.code == "conflict.state" => {
@@ -73,6 +79,7 @@ impl SearchWorker {
         let (done, finished) = mpsc::channel();
         let cancel = Arc::new(AtomicBool::new(false));
         let stopped = cancel.clone();
+        let outcome = health.clone();
         #[cfg(test)]
         let diagnostic = Arc::new(std::sync::OnceLock::new());
         #[cfg(test)]
@@ -81,8 +88,15 @@ impl SearchWorker {
         let probe = Arc::new(Probe::default());
         #[cfg(test)]
         let observed = probe.clone();
-        let task = thread::Builder::new()
-            .name("search-index".into())
+        let builder = thread::Builder::new().name("search-index".into());
+        // Ngăn xếp lớn hơn không gian địa chỉ: hệ điều hành trả lỗi thật ở `spawn`.
+        #[cfg(test)]
+        let builder = if refuse_thread.load(Ordering::Acquire) {
+            builder.stack_size(1 << 60)
+        } else {
+            builder
+        };
+        let task = builder
             .spawn(move || {
                 while let Ok(vault) = pending.recv() {
                     if stopped.load(Ordering::Acquire) {
@@ -90,14 +104,17 @@ impl SearchWorker {
                     }
                     let result = catch_up(&vault, &stopped, limit);
                     drop(vault);
-                    if let Err(error) = result
-                        && error.code != "op.cancelled"
-                    {
-                        // Chỉ ghi mã lỗi, tránh đưa văn bản hoặc đường dẫn kho vào nhật ký.
-                        let line = format!("Search index update failed: {}", error.code);
-                        let _ = writeln!(std::io::stderr().lock(), "{line}");
-                        #[cfg(test)]
-                        let _ = recorded.set(line);
+                    match result {
+                        Ok(()) => outcome.caught_up(),
+                        Err(error) if error.code == "op.cancelled" => {}
+                        Err(error) => {
+                            // Chỉ ghi mã lỗi, tránh đưa văn bản hoặc đường dẫn kho vào nhật ký.
+                            outcome.failed(&error.code);
+                            let line = format!("Search index update failed: {}", error.code);
+                            let _ = writeln!(std::io::stderr().lock(), "{line}");
+                            #[cfg(test)]
+                            let _ = recorded.set(line);
+                        }
                     }
                     #[cfg(test)]
                     observed.completed.fetch_add(1, Ordering::Release);
@@ -106,22 +123,11 @@ impl SearchWorker {
                 let _ = done.send(Instant::now());
             })
             .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-        let closing = cancel.clone();
-        #[cfg(test)]
-        let counts = probe.clone();
-        let notify: Wake = Arc::new(move |vault| {
-            #[cfg(test)]
-            counts.attempted.fetch_add(1, Ordering::Release);
-            if !closing.load(Ordering::Acquire) && wake.try_send(vault.clone()).is_ok() {
-                #[cfg(test)]
-                counts.sent.fetch_add(1, Ordering::Release);
-            }
-        });
-        vault.observe_workspace_commits(&notify);
         Ok(Self {
             #[cfg(test)]
             probe,
-            wake: Some(notify),
+            wake: Some(wake),
+            health,
             task: Some(task),
             cancel,
             finished,
@@ -133,9 +139,15 @@ impl SearchWorker {
         })
     }
 
-    pub(crate) fn request(&self, vault: &Vault) {
-        if let Some(wake) = &self.wake {
-            wake(vault);
+    /// Đánh thức luồng mà không chờ. Đã có tín hiệu đang đợi thì lượt đó gồm cả commit này.
+    pub(super) fn request(&self, vault: &Vault) {
+        #[cfg(test)]
+        self.probe.attempted.fetch_add(1, Ordering::Release);
+        if let Some(wake) = &self.wake
+            && wake.try_send(vault.clone()).is_ok()
+        {
+            #[cfg(test)]
+            self.probe.sent.fetch_add(1, Ordering::Release);
         }
     }
 
@@ -157,7 +169,7 @@ impl SearchWorker {
     }
 
     /// Hủy ngay để nhật ký có thể khép phiên trong lúc lô Index dừng.
-    pub(crate) fn begin_close(&mut self) -> Instant {
+    pub(super) fn begin_close(&mut self) -> Instant {
         let start = Instant::now();
         self.cancel.store(true, Ordering::Release);
         drop(self.wake.take());
@@ -176,10 +188,10 @@ impl SearchWorker {
             let _ = notify.send(Instant::now());
         }
         // Nếu nhật ký khép muộn, dùng mốc worker đã nhả kho để tránh báo chậm nhầm.
-        let slow = match self
+        let waited = self
             .finished
-            .recv_timeout(self.timeout.saturating_sub(start.elapsed()))
-        {
+            .recv_timeout(self.timeout.saturating_sub(start.elapsed()));
+        let slow = match waited {
             Ok(end) => end.duration_since(start) >= self.timeout,
             Err(mpsc::RecvTimeoutError::Timeout) => true,
             Err(mpsc::RecvTimeoutError::Disconnected) => false,
@@ -188,6 +200,13 @@ impl SearchWorker {
             let _ = writeln!(std::io::stderr().lock(), "Search worker close slow");
         }
         let _ = task.join();
+        if slow {
+            // Quá hạn thì mốc nhả kho chỉ có sau khi luồng dừng.
+            let end = waited
+                .or_else(|_| self.finished.try_recv())
+                .unwrap_or_else(|_| Instant::now());
+            self.health.close_slow(end.duration_since(start));
+        }
         #[cfg(test)]
         if let Some(notify) = self.closing.take() {
             let _ = notify.send(Instant::now());

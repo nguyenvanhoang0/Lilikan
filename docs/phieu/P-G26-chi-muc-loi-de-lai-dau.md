@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm, mở kho.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-G17](P-G17-don-worker-tim-va-sao-luu.md) theo mô phỏng [#1372](https://github.com/nguyenvanhoang0/Lilikan/pull/1372): ca «`updating` sai khi lượt chỉ mục lỗi» trái điều chủ dự án chọn 19/12 ở P-B54, và làm ngay vòng bắt kịp dừng hẳn. TL chốt 30/12 theo mô phỏng vòng 2 [#1380](https://github.com/nguyenvanhoang0/Lilikan/pull/1380). TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N6), Hợp đồng · **Mô phỏng** #1380 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N6), Hợp đồng · **Mô phỏng** #1380 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -74,15 +74,15 @@ Chỉ mục tìm hỏng trên máy tác giả: nhật ký chẩn đoán có mã 
 
 ## Tiến độ
 
-- [ ] Kế hoạch
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (không nộp riêng, theo `lam-tu-dong.md` mục 4)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
-- [ ] Ca `b54_failed_write_waits_for_next_commit` đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [x] Ca `b54_failed_write_waits_for_next_commit` đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -91,4 +91,14 @@ Chỉ mục tìm hỏng trên máy tác giả: nhật ký chẩn đoán có mã 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 11/11, báo cáo mô phỏng #1380.
+- **Đã xong** Lượt chỉ mục lỗi để lại dòng `search_index` kèm mã lỗi trong nhật ký chẩn đoán, và `search_status` có thêm `stalled`. Phiên kho giữ nơi nhận báo commit (`src-tauri/src/search/indexing.rs`): thiếu luồng thì lần mở kho, lượt lưu, hoặc lượt tìm đầu tiên của lần kẹt thử tạo lại. Không lỗi nào của luồng chỉ mục còn chặn mở kho.
+- **Khóa mới ở `[diagnostics]`** `search_index_kind`, `search_index_close_slow`. Mã lạ được ghi thành `internal.bug`, nên chữ ngoài danh mục không vào nhật ký.
+- **Cách làm hỏng việc tạo luồng (ca 4)** bộ thử xin ngăn xếp 2^60 byte để hệ điều hành từ chối thật ở `spawn`, qua cờ `refuse_search_thread` chỉ có trong bản thử.
+- **Ca đỏ** ca 1, 3, 4, 5, 6, 8, 10 đỏ trên mã cũ; ca 9 xanh sẵn vì mã cũ chưa có tay cầm; ca 7 là bộ thử lõi của hàm mới. Bảng đầy đủ ở thân PR.
+- **Chi tiết `stalled`** ca 4 đúng theo bảng cả khi chỉ mục đã đủ mà không có luồng. Các lần khác chỉ đúng khi `updating` đúng, để màn không giữ câu báo kẹt ở khoảnh khắc luồng vừa bắt kịp.
+- **`main.rs` không phải sửa** `keep_session` lấy tay cầm từ bộ ghi mà `setup_desktop` đã gắn.
+- **Kiểm** (Linux) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py`, pnpm check, lint, format:check, 115 ca Playwright của Tìm kiếm đạt. Tauri: 526 đạt, một ca mới đỏ do lỗi trong chính bộ thử, đã sửa; sau đó chạy lại nhóm `tests::search` 7 lượt đều đạt, không chạy lại cả bộ. Lõi: ba ca `p_c13_…read_only…`, `…denies_effective_index_write…` đỏ khi chạy bằng root, đạt bằng người dùng thường.
+- **Còn mở** CI Windows, nhất là ca 4 (tạo luồng bị từ chối) và nhóm đóng kho b17, b33, vì phiếu chạm đường đóng phiên ở `state.rs`. Chạm #1344 (`wire.rs`, `worker.rs`, `tests/search.rs`) và #1365 (`mod.rs`, `wire.rs`, `sample-search.ts`): bên gộp sau lấy `main`.
+- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+- **Câu hỏi cho TL** Không có.

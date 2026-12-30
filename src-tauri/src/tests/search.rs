@@ -24,6 +24,9 @@ use serde_json::{Value, json};
 use super::{AppState, Harness, PANE_ID, journal, op, text_content};
 use crate::state::utc_now_ms;
 
+// Chỉ mục lỗi để lại dấu, tự thử lại, không chặn kho (P-G26).
+mod faults;
+
 // Nghiệm thu P-B54 ca 1, P-B29: đợi worker sau commit rồi tìm và giải đích qua IPC.
 #[test]
 fn b54_searches_and_resolves_a_chapter_after_save() {
