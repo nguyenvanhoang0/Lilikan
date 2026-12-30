@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 89c2134c255b995fdd9f0a29ad2d908daac4d3d43ba6e17cc6174e529edfb34d
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 2e9a7c86c45f28aea791dd1434d746623d811b8f43fc7ed8a9cc6830d31b2a88
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";

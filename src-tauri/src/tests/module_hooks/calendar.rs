@@ -413,9 +413,47 @@ fn templates_edits_and_previews_reach_the_core() {
     };
     assert_eq!(
         preview(100.),
-        json!({"end_world_min":300.0,"next_scene_id":c.scenes[1],"end_reason":"inferred"})
+        json!({"end_world_min":300.0,"end_length_min":null,"next_scene_id":c.scenes[1],
+               "end_reason":"inferred"})
     );
     assert_eq!(preview(400.)["end_reason"], "next_earlier");
+}
+
+// Nghiệm thu P-G07: ghi «ngày 11» không giờ, xem trước, đọc trục và Hoàn tác qua lệnh thật.
+#[test]
+fn a_date_without_an_hour_keeps_its_precision() {
+    let c = written_story();
+    let calendar = c.calendar("amduong");
+    let (first, second) = (c.scenes[0], c.scenes[1]);
+    c.set_time(first, at(&calendar, 10));
+    let date = json!(["at", calendar, {"nam":1,"thang":1,"ngay":11}]);
+    let whole = c.set_time(second, date);
+    assert_eq!(whole["start_length_min"], 1440.0);
+    assert_eq!(c.time(first)["end_reason"], "next_unclear");
+    assert_eq!(c.time(second)["axis_world_min"], 15000.0);
+    let preview = |length: Value| {
+        c.app.call(
+            "cal_scene_time_preview",
+            json!({"context_id":c.context,"scene_id":first,"start_world_min":14400,
+                   "start_length_min":length}),
+        )["end_reason"]
+            .clone()
+    };
+    assert_eq!(preview(json!(1440)), "next_unclear");
+    c.set_time(second, json!(["w", 14400]));
+    assert_eq!(preview(Value::Null), "inferred");
+    let exact = c.time(second)["saved"].clone();
+    assert_eq!(exact["start_length_min"], Value::Null);
+    let undo = c.undo_request(second, &whole, &exact);
+    assert_eq!(c.app.call("cal_scene_time_restore", undo)["saved"], whole);
+    let day = json!({"start":["w",14400],"start_length_min":1440});
+    let sent = c
+        .app
+        .call("cal_scene_time_set", c.on_scene_with(second, day));
+    assert_eq!(sent["saved"]["start_length_min"], 1440.0);
+    let day_only = json!({"start":["at", calendar, {"ngay":11}]});
+    let error = c.fail("cal_scene_time_set", c.on_scene_with(second, day_only));
+    assert_eq!(error["fields"][0]["field"], "start");
 }
 
 // Nghiệm thu P-E39: tính năng tắt theo hai công tắc `tl.world`, `tl.cal`.
