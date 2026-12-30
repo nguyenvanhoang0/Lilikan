@@ -304,7 +304,7 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-E32](P-E32-wiki-o-trang-quyen.md) | Wiki ở trang Quyển và chọn Quyển khi tạo hồ sơ | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-E05, P-B65, P-M87 |
 | [P-E33](P-E33-luu-tru-tu-trang-truyen.md) | Lưu trữ Chương, bản thảo và cả Quyển từ trang Truyện | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-A74, P-B80, P-A83, P-E20, P-E11 |
 | [P-E34](P-E34-noi-san-luong.md) | Sản lượng của Hành trình viết trên kho thật: ngày «Chưa đo», hai cách xem | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-C32 |
-| [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md) | Chuẩn bị chương: gói bản gốc kèm ngữ cảnh cho người dịch, biên tập | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-B50, P-M30, P-M74, P-E12 |
+| [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md) | Chuẩn bị chương: gói bản gốc kèm ngữ cảnh cho người dịch, biên tập | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-B50, P-F58, P-M30, P-M74, P-E12 |
 | [P-E36](P-E36-lenh-tauri-quan-he.md) | Lệnh Tauri của Quan hệ, cây gia đình và nơi chốn | B | Đợt 4 (8A) | M | Thường | — | P-G06, P-G05, P-M84, P-M42, P-M52, P-M71, P-M54 |
 | [P-E37](P-E37-man-quan-he-cua-ho-so.md) | Tab Quan hệ của hồ sơ: danh sách, mạng quan hệ, thêm và gỡ | B | Đợt 4 (8A) | M | Thường | UI/UX | P-B62, P-D08 |
 | [P-E38](P-E38-noi-man-quan-he.md) | Quan hệ, cây gia đình và cấp bậc chạy trên kho thật | B | Đợt 4 (nối màn) | M | Thường | UI/UX | P-G06, P-E36, P-E62, P-E64, P-E65, P-B47, P-E37 |
@@ -408,6 +408,9 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F55](P-F55-truyen-moi-bat-san-duyet-nhanh.md) | Truyện mới bật sẵn «Duyệt nhanh» và ô «Vòng đời» của ý | B | Đợt 3 (nối màn) | S | Thường | Hợp đồng | P-E04, P-E61 |
 | [P-F56](P-F56-tien-do-dem-dung.md) | Tiến độ: 48 Chương đã biên tập thì ghi 48; kho tách Chương mới với bản cập nhật | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | P-G22, P-F18 |
 | [P-F57](P-F57-ghi-lan-dang-dung-ban.md) | Ghi lần đăng: chọn đúng bản hôm đó, sửa được, ghi nhiều Chương một lượt, đổi nơi đăng | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-G22 |
+| [P-F58](P-F58-noi-mo-va-tao-ban-dich.md) | Mở bản dịch cạnh Chương, tạo và đánh dấu bản dịch, trên kho thật | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-B50, P-G24, P-G25 |
+| [P-F59](P-F59-noi-ra-ban-dich.md) | Rà bản dịch: biết khi nào bản gốc đã đổi, xem đúng chỗ đổi, đánh dấu đã rà | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-F58, P-F46 |
+| [P-F60](P-F60-dich-ca-truyen.md) | Dịch cả Truyện: thấy Chương nào đã dịch, cần rà; tra và ghi thuật ngữ ngay chỗ đang dịch | B | Đợt 5 (10) | M | Thường | UI/UX | P-F59, P-E99, P-F03 |
 | [P-G01](P-G01-ghi-chu-gan-doan.md) | Ghi chú gắn đoạn: ghi, xem, đánh dấu xong ngay cạnh bản văn | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N3), UI/UX, Hợp đồng | P-B64 |
 | [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý tưởng bằng vài từ rời nhau | A | Đợt 3 (7A) | M | Thường | Hợp đồng, UI/UX | P-C35, P-A88 |
 | [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) | Tên nhân vật đã xác nhận: chữ trở về thì liên kết trở về | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-M93 |
@@ -431,6 +434,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G21](P-G21-ghi-viec-da-lam-ngoai-soan-thao.md) | Ghi việc đã làm ngoài Soạn thảo: dàn ý, tra tư liệu, viết trên giấy | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N1), UI/UX, Hợp đồng | P-F49 |
 | [P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) | Lần đăng: ghi đúng bản lúc đăng, sửa và bỏ được lần ghi nhầm, ghi nhiều Chương một lượt (lõi) | C | Đợt 3 (dọn lỗi) | M | Cơ chế | Cơ chế (N3, N7), Hợp đồng | — |
 | [P-G23](P-G23-chi-muc-khong-lech-khi-mat-dien.md) | Mất điện xong mở lại, Tìm kiếm vẫn thấy đủ chữ đã lưu (lõi) | C | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N5) | — |
+| [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) | Đổi được ngôn ngữ của một tài liệu, và ngôn ngữ mặc định của Truyện (lõi và lệnh) | A | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N3), Hợp đồng | — |
+| [P-G25](P-G25-ban-dich-thuoc-chuong.md) | Bản dịch của một Chương thuộc về Chương đó, và đọc được Chương nào đã dịch, cần rà (lõi) | D | Đợt 3 (nối màn) | M | Cơ chế | Cơ chế (N2, N7), Hợp đồng | P-B50 |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N0), Schema | P-M85, P-M98 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở một đoạn văn trong Chương | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3) | P-M85 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |

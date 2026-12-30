@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 06:05 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm, mở kho, sao lưu.
-- **Bản sửa của** Không có. Các mục Nên sửa của lượt duyệt [#484](https://github.com/nguyenvanhoang0/Lilikan/pull/484) (P-B54) và [#1273](https://github.com/nguyenvanhoang0/Lilikan/pull/1273) (P-A92). TL gom 30/12 vào một phiếu để chỉ chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 2, 8.
+- **Bản sửa của** Không có. Các mục Nên sửa của lượt duyệt [#484](https://github.com/nguyenvanhoang0/Lilikan/pull/484) (P-B54) và [#1273](https://github.com/nguyenvanhoang0/Lilikan/pull/1273) (P-A92). TL gom 30/12 vào một phiếu để chỉ chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 2, 8. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 2.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N5, N7) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -38,7 +38,7 @@ Chỉ mục tìm hỏng trên máy tác giả: nhật ký chẩn đoán có mã 
 |---|---|---|
 | 1 | Lượt chỉ mục lỗi `io.unreadable` | một dòng chẩn đoán có mã; hết lỗi rồi lỗi lại thì ghi lại, lỗi liền nhau cùng mã không ghi đầy nhật ký |
 | 2 | Đóng chậm quá hạn | có dòng chẩn đoán như nay, qua cùng đường |
-| 3 | Không tạo được luồng chỉ mục | kho mở được, viết và lưu được; có dòng chẩn đoán; `updating` **sai** vì không ai đang dựng, nên màn không báo «Đang dựng» mãi; lượt ghi kế hoặc «Thử lại» thử tạo luồng lại |
+| 3 | Không tạo được luồng chỉ mục | kho mở được, viết và lưu được; có dòng chẩn đoán; `updating` **sai** vì không ai đang dựng, nên màn không báo «Đang dựng» mãi; lượt ghi kế hoặc «Thử lại» thử tạo luồng lại. Luật này thắng phép kiểm nền chưa xong của [P-C36](P-C36-mo-kho-lon-nhanh.md): luồng không chạy thì không bao giờ báo đang cập nhật |
 | 3b | Lượt chỉ mục gần nhất lỗi, chưa có lượt mới | `updating` sai; lượt tìm vẫn ra kết quả của chỉ mục cũ |
 | 3c | Hàng đợi chẩn đoán đầy vì lỗi dồn dập | mẫu của chỉ mục bị rớt thì bỏ qua, không bật cờ «thiếu ghi nhận» của số đo mở app (HP-01) |
 | 4 | Ổ chứa nhật ký chỉ đọc | app chạy như thường |
