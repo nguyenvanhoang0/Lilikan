@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 20:18 (UTC+07:00)
 - **Ảnh hưởng đến** Cửa sổ chính, khởi động.
-- **Bản sửa của** Không có. Chủ dự án báo 30/12 20:05: để app mở khoảng 4 giờ thì màn trắng cả thanh tiêu đề. Ảnh Console 20:13: trang vừa tải lại, bảy tệp giao diện hỏng vì `net::ERR_NETWORK_CHANGED`; Ctrl+R thì app lên lại. TL dựng lại được 30/12. Chủ dự án duyệt nội dung phiếu 20:16.
+- **Bản sửa của** Không có. Chủ dự án báo 30/12 20:05: để app mở khoảng 4 giờ thì màn trắng cả thanh tiêu đề. Ảnh Console 20:13: trang vừa tải lại, bảy tệp giao diện hỏng vì `net::ERR_NETWORK_CHANGED`; Ctrl+R thì app lên lại. TL dựng lại được 30/12. Chủ dự án duyệt nội dung phiếu 20:16. Chủ dự án chốt 30/12 21:05.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md), [P-B21](P-B21-man-su-co-theo-a19.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -79,17 +79,39 @@ Giao diện bị treo ở bản cài thì cũng tự mở lại. Nay adapter ch�
 - Trong miền: MHT-05, MHT-06; bản cài và `pnpm tauri dev`; máy ngủ rồi thức, mạng đổi trạng thái.
 - **Ngoài miền:** Vite tắt hẳn (WebView2 hiện trang lỗi của nó); tiến trình chính treo (A19 mục 3); tắt cơ chế ngừng vẽ khi cửa sổ bị che.
 
+## Phần 2 · WebView2 không gửi bản chụp lúc sập đi đâu (câu 20, MD-179)
+
+### Mục tiêu
+
+Giao diện sập giữa lúc đang viết: bản chụp bộ nhớ có thể lẫn chữ của truyện. Bản chụp đó không được rời khỏi máy.
+
+### Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| P1 | Dựng cửa sổ chính, cửa sổ Sự cố, và cửa sổ dựng lại sau khi sập | môi trường WebView2 của **mọi** cửa sổ có `IsCustomCrashReportingEnabled = TRUE` |
+| P2 | WebView2 trên máy quá cũ, không nhận tùy chọn này | app vẫn mở; để lại một dòng ở tệp báo lỗi |
+| P3 | Bản chụp do WebView2 để lại trong thư mục dữ liệu của nó | lúc mở app xóa bản quá 14 ngày, như tệp chẩn đoán; đang bị giữ thì bỏ qua |
+
+### Hợp đồng
+
+- `IsCustomCrashReportingEnabled` là `TRUE` thì Windows không gửi dữ liệu lúc sập tới Microsoft (tài liệu Win32 `ICoreWebView2EnvironmentOptions3`). Trang «Data and privacy» của WebView2 ghi ngược thành `false`: theo tài liệu Win32, và kiểm bằng cách đọc lại thuộc tính.
+- `webview2-com` có sẵn trường này; đưa vào Tauri qua `with_environment`. Hai cửa sổ dùng chung thư mục dữ liệu phải cùng tùy chọn, nếu không WebView2 từ chối dựng.
+- Việc này không tắt phần dữ liệu «bắt buộc» của WebView2. Câu ở «Dữ liệu của bạn» ([P-F70](P-F70-tim-ra-chuc-nang-va-tro-giup.md)) chỉ nói điều [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) đã đo.
+
 ## Tiến độ
 
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Khởi động: ca 1 đến 8
 - [ ] Treo: ca 9 đến 13; ca 14
+- [ ] Phần 2: ca P1 đến P3
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca. Ca 1, 2 đỏ trước khi sửa: Playwright chặn vài tệp rồi `reload()`. Ca 9 đến 13 bằng sự kiện giả gửi vào bộ xử lý, như bộ thử của P-B16.
 - [ ] Bộ thử của P-B16, P-B17, P-B21, P-B34 đạt, không đổi kỳ vọng.
+- [ ] Phần 2: P1 đọc lại thuộc tính từ môi trường thật trên Windows của CI, cho cả ba lối dựng cửa sổ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** chạy `pnpm tauri dev` trên Windows, tắt rồi bật Wi-Fi, cho máy ngủ rồi thức: app tự lên lại.
 
