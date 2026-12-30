@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c2a974a7fefdeff0d1b65272b769cf7549c2cfed266f8de036da8129dfce31b6
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 b546ca6fada319a8f25046ff3522e5fe72744cdd9fee806585eb9c5d7e3a42c4
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -375,8 +375,12 @@ import type { VerCompareReq } from "../../types/gen/VerCompareReq";
 import type { VerCompareRes } from "../../types/gen/VerCompareRes";
 import type { VerCreateReq } from "../../types/gen/VerCreateReq";
 import type { VerCreateRes } from "../../types/gen/VerCreateRes";
+import type { VerCreateUndoReq } from "../../types/gen/VerCreateUndoReq";
+import type { VerCreateUndoRes } from "../../types/gen/VerCreateUndoRes";
 import type { VerListReq } from "../../types/gen/VerListReq";
 import type { VerListRes } from "../../types/gen/VerListRes";
+import type { VerRenameReq } from "../../types/gen/VerRenameReq";
+import type { VerRenameRes } from "../../types/gen/VerRenameRes";
 import type { VerRestoreReq } from "../../types/gen/VerRestoreReq";
 import type { VerRestoreRes } from "../../types/gen/VerRestoreRes";
 import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
@@ -1255,8 +1259,16 @@ export function verCreate(req: VerCreateReq): Promise<VerCreateRes> {
   return invoke<VerCreateRes>("ver_create", { req }).catch(throwAppError);
 }
 
+export function verCreateUndo(req: VerCreateUndoReq): Promise<VerCreateUndoRes> {
+  return invoke<VerCreateUndoRes>("ver_create_undo", { req }).catch(throwAppError);
+}
+
 export function verList(req: VerListReq): Promise<VerListRes> {
   return invoke<VerListRes>("ver_list", { req }).catch(throwAppError);
+}
+
+export function verRename(req: VerRenameReq): Promise<VerRenameRes> {
+  return invoke<VerRenameRes>("ver_rename", { req }).catch(throwAppError);
 }
 
 export function verRestore(req: VerRestoreReq): Promise<VerRestoreRes> {

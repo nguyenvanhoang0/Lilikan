@@ -429,6 +429,7 @@ fn reselects_the_last_content_write_even_when_the_clock_moves_back() {
     assert_ne!(latest.main_version_id, v2);
 }
 
+mod rename_undo;
 mod restore;
 
 mod archived_volume;

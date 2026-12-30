@@ -275,6 +275,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         editor::ed_resume_set,
         version::ver_list,
         version::ver_create,
+        version::ver_create_undo,
+        version::ver_rename,
         version::ver_set_main,
         version::ver_restore,
         version::ver_compare,
