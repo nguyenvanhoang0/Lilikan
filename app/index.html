@@ -139,6 +139,7 @@
             clearTimeout(noticeTimer);
             save(null);
             delete root.dataset.startup;
+            document.getElementById("startup")?.remove();
             window.removeEventListener("error", onError, true);
             window.removeEventListener("unhandledrejection", onRejection);
             document.removeEventListener("click", onClick);

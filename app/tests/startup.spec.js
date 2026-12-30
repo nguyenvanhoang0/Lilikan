@@ -89,8 +89,9 @@ test("ca 1: vài tệp hỏng rồi mạng ổn lại thì app tự lên, đúng
   await expect(ready(page)).toBeVisible({ timeout: 20_000 });
   await expect(notice(page)).toBeHidden();
   expect(page.url()).toBe(address);
-  // Ca 6: dựng xong thì xóa bộ đếm.
+  // Ca 6: dựng xong thì xóa bộ đếm, và màn báo không còn nằm lẫn trong trang của app.
   expect(await saved(page)).toBeNull();
+  await expect(page.locator("#startup")).toHaveCount(0);
 });
 
 test("ca 2, 3, 6: tệp hỏng mãi thì thử lại năm lần rồi báo; «Tải lại» bắt đầu lại từ đầu", async ({
