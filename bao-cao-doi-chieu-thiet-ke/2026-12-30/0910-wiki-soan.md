@@ -43,7 +43,7 @@ Màn này là bản mẫu, nên đề xuất ghi vào P-E31, P-E53 (cả hai cò
 
 ### HD-160 · 🟠 · Trích dẫn đã thêm thì không gỡ được
 
-- **Thiết kế** A15 HTML dòng 1234 đến 1237: mỗi trích dẫn có «Mở ở khung phụ», «Chép vào hồ sơ», «Bỏ trích dẫn». A15 mục 3: gỡ thì hồ sơ gốc không đổi.
+- **Thiết kế** A15 HTML dòng 1234 đến 1237: mỗi trích dẫn có «Mở ở khung phụ», «Chép vào hồ sơ», «Bỏ trích dẫn». Gỡ thì hồ sơ gốc không đổi (dòng 1237).
 - **App** Dòng trích dẫn chỉ mở ra xem và «Mở hồ sơ» (`QuoteLine.svelte`). ⋯ của mục không có lệnh gỡ, phím Delete không có tác dụng. Đường duy nhất là Hoàn tác trên thông báo; sau 8 giây thông báo đã tắt. Chọn lại cùng một hồ sơ thì thành hai dòng trích giống nhau.
 - **Hại** Chọn nhầm người thì phải bỏ cả mục.
 - **Đề xuất** Thêm «Bỏ trích dẫn» có Hoàn tác; hồ sơ đã trích ở mục đó thì không thêm lần hai. P-E31 ẩn Trích dẫn, nên ghi cho phiếu mở lại phần này.
