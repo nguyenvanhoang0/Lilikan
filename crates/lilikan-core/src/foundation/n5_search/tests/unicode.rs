@@ -1,4 +1,4 @@
-use std::{fmt::Write as _, num::NonZeroU32, sync::atomic::AtomicBool};
+use std::{fmt::Write as _, num::NonZeroU32, sync::Arc};
 
 use serde::Deserialize;
 use serde_json::json;
@@ -68,7 +68,7 @@ fn query_doc(workspace: &Workspace, target: DocTarget, text: &str) -> Vec<Search
             scope: SearchScope::Doc(target.context_id, target.doc_id),
             limit: BATCH_LIMIT,
             doc_kinds: None,
-            source_parts: None,
+            sources: None,
         },
     )
     .unwrap()
@@ -104,13 +104,7 @@ fn p_c12_queries_every_accent_fixture_on_v1() {
         let revision = save(&workspace.editor(), doc, &case.input);
         saved.push((doc, revision, case));
     }
-    run_search_index(
-        workspace.search(),
-        BATCH_LIMIT,
-        NOW,
-        &AtomicBool::new(false),
-    )
-    .unwrap();
+    run_search_index(workspace.search(), BATCH_LIMIT, NOW, &Arc::default()).unwrap();
     for (doc, revision, case) in saved {
         let keys = workspace
             .vault()
@@ -195,13 +189,7 @@ fn p_c12_searches_all_unicode_fixture_groups() {
         let revision = save(&workspace.editor(), doc, &input);
         saved.push((doc, revision, case, input, query));
     }
-    run_search_index(
-        workspace.search(),
-        BATCH_LIMIT,
-        NOW,
-        &AtomicBool::new(false),
-    )
-    .unwrap();
+    run_search_index(workspace.search(), BATCH_LIMIT, NOW, &Arc::default()).unwrap();
     assert!(workspace.query("").is_empty());
     for (doc, revision, case, input, query) in saved {
         let hits = query_doc(&workspace, doc, &query);

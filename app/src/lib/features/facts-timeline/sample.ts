@@ -16,8 +16,13 @@ import type {
 } from "./facts";
 import { buildRows, editFact, recordFrom } from "./sample-bands";
 
+interface Volume {
+  readonly volume_id: string;
+  readonly title: string;
+}
+
 interface SampleData {
-  readonly chapters: readonly (ChapterColumn & { volume: string | null })[];
+  readonly chapters: readonly (ChapterColumn & { volume: Volume | null })[];
   readonly profiles: readonly ProfileItem[];
   readonly facts: readonly FactItem[];
 }
@@ -67,8 +72,7 @@ function workspaceData(): SampleData {
       chapter_id,
       title,
       chapter_no,
-      volume:
-        volumes.find((volume) => volume.volume_id === volume_id)?.title ?? null,
+      volume: volumes.find((volume) => volume.volume_id === volume_id) ?? null,
     }));
   const merged = new Set(
     wiki_redirects.map(({ from_profile_id }) => from_profile_id),
@@ -114,11 +118,18 @@ function workspaceData(): SampleData {
 }
 
 function manyData(): SampleData {
+  const volumes = Array.from(
+    { length: MANY_CHAPTERS / VOLUME_SIZE },
+    (_, index) => ({
+      volume_id: `sample-volume-${index + 1}`,
+      title: `Quyển ${index + 1}`,
+    }),
+  );
   const chapters = Array.from({ length: MANY_CHAPTERS }, (_, index) => ({
     chapter_id: `sample-chapter-${index + 1}`,
     title: `Chặng ${index + 1}`,
     chapter_no: index + 1,
-    volume: `Quyển ${Math.floor(index / VOLUME_SIZE) + 1}`,
+    volume: volumes[Math.floor(index / VOLUME_SIZE)] ?? null,
   }));
   const profiles = Array.from({ length: MANY_PROFILES }, (_, index) => ({
     profile_id: `sample-profile-${index + 1}`,
@@ -154,9 +165,16 @@ function columnGroups(chapters: SampleData["chapters"]): ColumnGroup[] {
   const groups: ColumnGroup[] = [];
   chapters.forEach(({ volume }, index) => {
     const last = groups.at(-1);
-    if (last?.title === volume)
+    const volume_id = volume?.volume_id ?? null;
+    if (last?.volume_id === volume_id)
       groups[groups.length - 1] = { ...last, to: index + 1 };
-    else groups.push({ title: volume, from: index, to: index + 1 });
+    else
+      groups.push({
+        volume_id,
+        title: volume?.title ?? null,
+        from: index,
+        to: index + 1,
+      });
   });
   return groups;
 }
@@ -183,7 +201,7 @@ export class FactSampleStore {
   board(): FactBoard {
     this.#subscribe();
     this.#board ??= {
-      story: story?.title ?? "",
+      story_id: story?.story_id ?? "",
       chapters: this.#data.chapters,
       groups: this.#groups,
       attributes: ATTRIBUTES,

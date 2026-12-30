@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** trang Ý tưởng.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0610-y-tuong.md), HD-130 (đỏ) đến HD-138. HD-139: ba lệnh mức Nâng cao để sau bản đầu. Hàng 10 đến 13 thêm 30/12 theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 12. TL sửa 31/12 theo mô phỏng [#1464](https://github.com/nguyenvanhoang0/Lilikan/pull/1464). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0610-y-tuong.md), HD-130 (đỏ) đến HD-138. HD-139: ba lệnh mức Nâng cao để sau bản đầu. Hàng 10 đến 13 thêm 30/12 theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 12. TL sửa 31/12 theo mô phỏng [#1464](https://github.com/nguyenvanhoang0/Lilikan/pull/1464). TL sửa 31/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 31/12 theo [đối chiếu mục đích 22:17](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2217-y-tuong.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1464 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
@@ -79,7 +79,7 @@ Cùng thư mục `idea-capture/`, một commit riêng.
 | 17 | Thẻ ở cột chỉ hiện tên và một dòng, muốn đọc hết phải rời bài sang trang Ý tưởng (MD-195) | thẻ hiện hai, ba dòng nội dung; bấm thì mở trọn ý **trong cột**, Quay lại về đúng chỗ. ⋯ có «Đã dùng ở Chương này», kèm Hoàn tác |
 | 18 | Dán nhiều dòng vào ô ghi nhanh thì mất xuống dòng (MD-200) | giữ xuống dòng; Shift+Enter xuống dòng, Enter vẫn là lưu; đang ghép Telex thì Enter thuộc bộ gõ |
 
-- Hàng 17 dùng `idea_get`, `idea_use_list`, `idea_use_set` sẵn có, không lệnh mới.
+- Hàng 17 dùng `idea_get`, `idea_use_list`, `idea_use_set`, `idea_use_attach`, `idea_use_detach` sẵn có, không lệnh mới. Ý chưa gắn vào Chương này thì gắn rồi đổi loại, Hoàn tác là gỡ; đã gắn thì Hoàn tác trả loại cũ. Bước đổi loại lỗi: «Đã gắn, chưa ghi là đã dùng» kèm Thử lại. Đang ở bản thảo rời thì mục ghi «Đã dùng ở bản thảo này».
 
 ## Tiến độ
 
