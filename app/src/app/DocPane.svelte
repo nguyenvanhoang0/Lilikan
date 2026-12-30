@@ -10,7 +10,7 @@
     type Editor,
   } from "@tiptap/core";
   import { flushSync, onMount, tick, untrack } from "svelte";
-  import type { WritingCommands } from "../lib/bridge/commands";
+  import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
   import { onPageHide, pageLanguage } from "../lib/bridge/runtime";
   import type { EditMark } from "../lib/editor/activity-marks";
@@ -39,8 +39,10 @@
     asCaret,
     caretOf,
     placeCaret,
+    type Caret,
     type CaretPlacement,
   } from "../lib/workspace/caret";
+  import { TIMED_OUT, withDeadline } from "../lib/workspace/autosave";
   import { markReady } from "../lib/workspace/diagnostics";
   import type { IncidentNotice } from "../lib/workspace/incident";
   import {
@@ -162,6 +164,10 @@
   // Điểm khởi động chỉ dùng cho lượt mở đầu của khung.
   const startup = untrack(() => resume);
   let startupPlaced = false;
+  // Lượt nhận quyền kế tiếp mở bản đang viết, đặt con trỏ này (P-E25). Giữ tới khi mở được, để Thử lại vẫn đúng bản.
+  let toWorking: { readonly caret: Caret | null } | null = null;
+  // Con trỏ cho lượt mở không kèm điểm Viết tiếp.
+  let keptCaret: Caret | null = null;
   // Kết quả Tìm kiếm mà khung đang hiện; đối tượng mới là lượt mở mới.
   let shownSearch: SearchOpenTarget | null = null;
   // Lượt đọc sau cùng; kết quả của lượt cũ thì bỏ.
@@ -222,6 +228,33 @@
     }
   }
 
+  // Chữ đã tự lưu hết thì lượt chốt phiên không gửi gì, nên bản đó chưa có mốc. Nội dung y như bản đã lưu: lõi chỉ
+  // thêm mốc, không thêm revision.
+  async function markSaved(): Promise<void> {
+    const expected_rev = revisionId();
+    const content =
+      latestSaved?.revisionId === expected_rev ? latestSaved?.content : null;
+    if (expected_rev === undefined || !content) return;
+    const res = await withDeadline(
+      commands.edDocSave({
+        op_id: newOpId(),
+        ...target,
+        pane_id: MAIN_PANE_ID,
+        expected_rev,
+        save_kind: "session_end",
+        content,
+      }),
+    );
+    if (res !== TIMED_OUT) return;
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- Đi chung nhánh lỗi với AppError của lõi.
+    throw {
+      code: "op.timeout",
+      retry: ERROR_RETRY["op.timeout"],
+      fields: null,
+      detail: null,
+    } satisfies AppError;
+  }
+
   function dropOldSaved() {
     const current = session?.revisionId;
     if (current === undefined || holdingSaved) return;
@@ -236,7 +269,7 @@
     const stopWatching = onPageHide(leave);
     const unregister = register(frameId, {
       settle,
-      open: () => read(true),
+      open: claim,
       start(res) {
         readSeq += 1;
         denied = !res.can_edit;
@@ -281,6 +314,9 @@
       canFind: () => findBar !== undefined,
       find: (withReplace) => findBar?.show(withReplace) ?? Promise.resolve(),
       savedBody,
+      caret: currentCaret,
+      markSaved,
+      openWorkingNext: () => (toWorking = { caret: currentCaret() }),
     });
     return () => {
       alive = false;
@@ -298,14 +334,34 @@
     await new Promise((resolve) => globalThis.setTimeout(resolve, 0));
   }
 
+  function currentCaret(): Caret | null {
+    const tiptap = editor?.docEditor()?.editor;
+    return tiptap && !tiptap.isDestroyed ? caretOf(tiptap) : null;
+  }
+
+  // Nhận quyền sửa. Có khóa không gian thì lõi trả bản chính, nên lượt mở sau khi ghi phiên bản, và lượt nhận lại
+  // quyền trên bài vừa sửa, hỏi bản đang viết trước. Bài vừa sửa mà bản đang viết là bản khác thì vẫn theo bản chính.
+  async function claim(): Promise<EdDocOpenRes> {
+    const shownVersion = opened?.can_edit ? opened.version_id : undefined;
+    if (!searchOpening && (toWorking !== null || shownVersion !== undefined)) {
+      const working = await read(true, null);
+      if (toWorking !== null || working.version_id === shownVersion)
+        return working;
+    }
+    return read(true);
+  }
+
   // Khung chỉ đọc mở với ID riêng, nên không nhận quyền và không đổi điểm Viết tiếp dự phòng (Bất biến 4).
-  function read(claim: boolean): Promise<EdDocOpenRes> {
+  function read(
+    claim: boolean,
+    workspace_key: string | null = WORKSPACE_KEY,
+  ): Promise<EdDocOpenRes> {
     const snapshot = searchOpening?.snapshot;
     if (snapshot) return Promise.resolve(snapshot);
     return commands.edDocOpen({
       pane_id: claim ? MAIN_PANE_ID : frameId,
       is_main_pane: claim,
-      workspace_key: WORKSPACE_KEY,
+      workspace_key,
       continue_writing: claim && startup !== null && !startupPlaced,
       ...target,
     });
@@ -370,8 +426,22 @@
       return;
     }
     const instance = editor?.docEditor();
-    // Nhận lại quyền trên đúng bài đang hiện: giữ trình soạn để còn hoàn tác, con trỏ và vị trí cuộn.
-    if (instance && prepared && !search && revisionId() === res.revision_id) {
+    keptCaret = toWorking ? toWorking.caret : currentCaret();
+    toWorking = null;
+    // Nhận lại quyền trên đúng bài đang hiện, kể cả khi bài vừa chép sang phiên bản mới: giữ trình soạn để còn hoàn
+    // tác, con trỏ và vị trí cuộn.
+    if (
+      instance &&
+      prepared &&
+      !search &&
+      (revisionId() === res.revision_id ||
+        showsContent(instance.editor, res.content as DocContent))
+    ) {
+      if (revisionId() !== res.revision_id) {
+        savedByRev.clear();
+        savedByRev.set(res.revision_id, res.content as DocContent);
+        keepSaved(res.revision_id, res.content as DocContent);
+      }
       opened = res;
       attach(instance.editor, res);
     } else {
@@ -386,6 +456,9 @@
     }
     onopened(res.revision_id);
   }
+
+  const showsContent = (tiptap: Editor, content: DocContent) =>
+    tiptap.schema.nodeFromJSON(content).eq(tiptap.state.doc);
 
   // Editor đã dựng với nội dung vừa mở: quyền sửa, vị trí, rồi mới nhận chữ gõ.
   $effect(() => {
@@ -464,7 +537,9 @@
     // Lúc khởi động đặt theo điểm của không gian; mở thường dùng điểm của Doc do lõi trả kèm.
     const caret = resuming
       ? resuming.caret
-      : asCaret(res.resume?.caret ?? null);
+      : res.resume === null
+        ? keptCaret
+        : asCaret(res.resume.caret);
     const placement: CaretPlacement | null =
       searchOpening || caret === null ? null : placeCaret(tiptap, caret);
     tiptap.on("selectionUpdate", ({ transaction }) => {

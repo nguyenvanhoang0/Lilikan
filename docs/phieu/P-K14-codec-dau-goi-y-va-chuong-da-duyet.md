@@ -14,8 +14,8 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 128–148 | 128–148 | 116 |
-| 2 | `docs/phieu/P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md` | dòng 30–85 | 30–85 | 1.032 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 239–311 | 239–311 | 277 |
+| 2 | `docs/phieu/P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md` | dòng 30–85 | 30–85 | 1.049 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 233–306 | 233–306 | 277 |
 
 ## Mục tiêu
 

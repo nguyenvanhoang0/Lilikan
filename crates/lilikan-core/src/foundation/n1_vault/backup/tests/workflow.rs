@@ -12,7 +12,7 @@ use std::{
 use super::*;
 use crate::common::{UtcMs, clock::Clock, error::AppError};
 
-fn add_story(fixture: &Fixture, title: &str) -> PackageScope {
+pub(super) fn add_story(fixture: &Fixture, title: &str) -> PackageScope {
     let id = Uuid::new_v4();
     fixture
         .vault

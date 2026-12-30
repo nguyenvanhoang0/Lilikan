@@ -127,6 +127,14 @@ pub(crate) fn wiki_section_create(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_section_body_create(
+    state: State<'_, AppState>,
+    req: commands::WikiSectionBodyCreateReq,
+) -> Result<commands::WikiSectionBodyCreateRes, AppError> {
+    commands::wiki_section_body_create(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_section_move(
     state: State<'_, AppState>,
     req: commands::WikiSectionMoveReq,

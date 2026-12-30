@@ -332,7 +332,8 @@ test("shows the default items in order and nothing the context lacks", async ({
   await status(page, "?writing=0&items=all");
   await expect.poll(() => items(page)).toEqual(["last_backup"]);
   await status(page, "?writing=0&items=all&backup=error");
-  await expect.poll(() => items(page)).toEqual([]);
+  // Câu lỗi đứng cạnh giờ của tài liệu đang viết (phiếu P-E94, ca 2).
+  await expect.poll(() => items(page)).toEqual(["last_backup"]);
   await expect(button(page, BACKUP_ERROR)).toBeVisible();
 });
 
@@ -466,7 +467,7 @@ test("both errors stay outside the overflow at 480 px", async ({ page }) => {
   await expect(button(page, BACKUP_ERROR)).toBeVisible();
   await button(page, "Mục chưa đủ chỗ").click();
   await expect(
-    page.getByRole("menuitem", { name: /Sao lưu|Đã lưu/ }),
+    page.getByRole("menuitem", { name: /Sao lưu lỗi|Đã lưu/ }),
   ).toHaveCount(0);
   await page.keyboard.press("Escape");
 
@@ -705,6 +706,150 @@ test.describe("the real studio and library", () => {
     await expect(bar(page)).toContainText("Đoạn 2 / 2");
     await button(save(page), "Thử lại").click();
     await expect(save(page)).toContainText("Đã lưu trên máy");
+  });
+
+  // Phiếu P-E70, hàng 1.
+  test("P-E70 retrying from the bar returns the focus to the text", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    await ipcOf(page).fail("edDocSave", undefined, "vault.read_only");
+    await page.keyboard.type(" Gió");
+    await expect(save(page)).toContainText(SAVE_ERROR);
+    await button(save(page), "Thử lại").click();
+    await expect(save(page)).toContainText("Đã lưu trên máy");
+    await expect(writing(page)).toBeFocused();
+    await page.keyboard.type(" đổi.");
+    await expect(writing(page)).toHaveText("Nước lên chậm. Gió đổi.");
+  });
+
+  test("P-E70 a retry that ends late leaves the focus the author has chosen", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Bến đợi", "Nước lên chậm.");
+    await ipcOf(page).fail("edDocSave", undefined, "vault.read_only");
+    await page.keyboard.type(" Gió");
+    await expect(save(page)).toContainText(SAVE_ERROR);
+    const saves = (await ipcOf(page).calls()).filter(
+      ({ command }) => command === "edDocSave",
+    ).length;
+    await ipcOf(page).hold("edDocSave", saves + 1);
+    await button(save(page), "Thử lại").click();
+    await expect.poll(async () => (await ipcOf(page).held()).length).toBe(1);
+    // Tiptap trả focus ở khung hình kế: chờ xong rồi mới chọn chỗ khác.
+    await expect(writing(page)).toBeFocused();
+    const chosen = button(page, "Thao tác Chương");
+    await chosen.focus();
+    await ipcOf(page).release("edDocSave", saves + 1);
+    await expect(save(page)).toContainText("Đã lưu trên máy");
+    await expect(chosen).toBeFocused();
+  });
+
+  // Phiếu P-E70, hàng 2.
+  for (const [name, patch, sentence] of [
+    [
+      "no saved point",
+      { point_source: "main_pane" },
+      "Bản viết gần nhất · máy này chưa có điểm đã lưu",
+    ],
+    [
+      "a saved point whose chapter is gone",
+      { point_source: "main_pane", reason: lost("notfound.object") },
+      "Bản viết gần nhất · chỗ viết trước không còn mở được",
+    ],
+    [
+      "a saved point whose version is gone",
+      { fallback: "main_version", reason: lost("notfound.object") },
+      "Điểm trên máy này",
+    ],
+  ]) {
+    test(`P-E70 the card says where it leads after ${name}`, async ({
+      page,
+    }) => {
+      await newStory(page);
+      await newChapter(page, "Bến đợi", "Nước lên chậm.");
+      await page.evaluate((patch) => {
+        globalThis.lilikanSample.faults.push({ command: "edResumeGet", patch });
+      }, patch);
+      await page
+        .getByRole("navigation")
+        .getByRole("link", { name: "Thư viện", exact: true })
+        .click();
+      await expect(card(page).locator("small")).toContainText(sentence);
+      await expect(card(page)).toContainText("Bến đợi");
+    });
+  }
+
+  // Phiếu P-E70, hàng 3.
+  test("P-E70 the card names an untitled draft by its first line", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page
+      .getByRole("button", { name: /Tạo nháp$/ })
+      .first()
+      .click();
+    await expect(writing(page)).toBeFocused();
+    await page.keyboard.type("Mưa tạnh rồi.");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Dòng hai.");
+    await expect(save(page)).toContainText("Đã lưu trên máy");
+    await expect
+      .poll(async () => (await spacePoint(page))?.target.doc_id ?? "")
+      .not.toBe("");
+    const recent = () =>
+      page.evaluate(
+        (key) => JSON.parse(sessionStorage.getItem(key)).recent,
+        SAMPLE_KEY,
+      );
+    const before = await recent();
+    await page
+      .getByRole("navigation")
+      .getByRole("link", { name: "Thư viện", exact: true })
+      .click();
+    await expect(card(page).locator("strong")).toHaveText(
+      "Bản thảo «Mưa tạnh rồi.»",
+    );
+    // Đọc cho thẻ không tính là một lần mở.
+    expect(await recent()).toEqual(before);
+  });
+
+  // Phiếu P-E70, hàng 4: hồi quy, mã cũ đã đúng.
+  test("P-E70 the bar follows the side frame while it is the one edited", async ({
+    page,
+  }) => {
+    await newStory(page);
+    await newChapter(page, "Một", "Chữ của Một.");
+    await page.getByRole("link", { name: /^← / }).click();
+    await newChapter(page, "Hai", "Chữ của Hai đây.");
+    await page.getByRole("button", { name: /^Bố cục của tab/ }).click();
+    await page
+      .getByRole("menuitemradio", { name: "Hai cột", exact: true })
+      .click();
+    await page
+      .locator("[data-panel]:not([inert]) .openers button", { hasText: "Một" })
+      .first()
+      .click();
+    await expect(
+      page.locator('.ProseMirror[contenteditable="false"]'),
+    ).toHaveText("Chữ của Một.");
+    await expect(bar(page)).toContainText("4 tiếng");
+    await button(page, "Sửa ở đây").click();
+    const editing = page.locator('.ProseMirror[contenteditable="true"]');
+    await expect(editing).toHaveText("Chữ của Một.");
+    await expect(heading(page)).toHaveText("Hai");
+    await expect(bar(page)).toContainText("3 tiếng");
+    await ipcOf(page).fail("edDocSave", undefined, "vault.read_only");
+    await editing.click();
+    await page.keyboard.press("Control+End");
+    await page.keyboard.type(" Thêm.");
+    await expect(save(page)).toContainText(SAVE_ERROR);
+    await expect(bar(page)).toContainText("4 tiếng");
+    await button(save(page), "Thử lại").click();
+    await expect(save(page)).toContainText("Đã lưu trên máy");
+    await expect(editing).toBeFocused();
   });
 
   test("a failed save stays on the bar while another document has the focus", async ({

@@ -13,22 +13,22 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1480–1512 | 1480–1512 | 86 |
-| 2 | `app/src/app/App.svelte` | dòng 957–1002 | 957–1002 | 214 |
-| 3 | `app/src/app/App.svelte` | dòng 1452–1509 | 1452–1509 | 150 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1842–1874 | 1842–1874 | 86 |
+| 2 | `app/src/app/App.svelte` | dòng 1017–1062 | 1017–1062 | 245 |
+| 3 | `app/src/app/App.svelte` | dòng 1643–1707 | 1643–1707 | 171 |
 | 4 | `src-tauri/src/window_recovery/windows/incident.rs` | dòng 270–292 | 270–292 | 55 |
 | 5 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 40–80 | 40–80 | 128 |
 | 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/storage.rs` | dòng 20–45 | 20–45 | 81 |
 | 7 | `src-tauri/capabilities/default.json` | dòng 1–15 | 1–15 | 48 |
 | 8 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 60–155 | 60–155 | 1.410 |
-| 9 | `app/src/app/App.svelte` | dòng 1422–1438 | 1422–1438 | 43 |
+| 9 | `app/src/app/App.svelte` | dòng 1585–1601 | 1585–1601 | 21 |
 | 10 | `app/src/lib/ui/overlay/modal.ts` | dòng 9–18 | 9–18 | 32 |
-| 11 | `app/src/app/StudioPage.svelte` | dòng 1221–1232 | 1221–1232 | 63 |
-| 12 | `app/src/app/App.svelte` | dòng 1034–1052 | 1034–1052 | 87 |
+| 11 | `app/src/app/StudioPage.svelte` | dòng 1513–1524 | 1513–1524 | 63 |
+| 12 | `app/src/app/App.svelte` | dòng 1094–1112 | 1094–1112 | 61 |
 | 13 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–202 | 161–202 | 138 |
 | 14 | `src-tauri/src/window_recovery/windows.rs` | dòng 32–51 | 32–51 | 56 |
 | 15 | `app/src/app/main.ts` | dòng 33–56 | 33–56 | 145 |
-| 16 | `src-tauri/src/state.rs` | dòng 105–120 | 105–120 | 34 |
+| 16 | `src-tauri/src/state.rs` | dòng 153–169 | 153–169 | 36 |
 
 ## Mục tiêu
 

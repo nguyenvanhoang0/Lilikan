@@ -14,6 +14,13 @@
   let error = $derived(data?.retryError);
   let attempt = $state(0);
   const retry = () => attempt++;
+  // Hồ sơ vừa ghi ở nơi khác, ví dụ Hoàn tác trong thông báo: đọc lại từ đầu để lượt đọc đang dở không vẽ bản cũ.
+  $effect(() => {
+    const { watchers } = cache;
+    const watcher = { onread: retry };
+    watchers.add(watcher);
+    return () => watchers.delete(watcher);
+  });
   const request = $derived({ cache, attempt, params });
   $effect(() => {
     const current = request.cache;
@@ -69,6 +76,12 @@
           ? "read_only"
           : "normal"}
       {profileHref}
+      oncreate={() =>
+        commands.navigate({
+          page: "feature",
+          id: "wiki-new",
+          params: new URLSearchParams(),
+        })}
       onretry={retry}
     />
   {/if}

@@ -1,0 +1,424 @@
+// Sinh bởi tools/gen_ts.py. Không sửa tay.
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 5e9d11af6068f6ac4ea3142b8d5724d53c2eabe948b4e546337b1f894ebe32be
+
+export const TOOL_CATALOG = {
+  "modules": [
+    {
+      "id": "m01_idea",
+      "requires": [],
+      "features": [
+        {
+          "key": "idea.quick",
+          "level": "basic",
+          "name": "Ghi nhanh, gắn thẻ"
+        },
+        {
+          "key": "idea.review",
+          "level": "adv",
+          "name": "Duyệt nhanh, vòng đời"
+        }
+      ]
+    },
+    {
+      "id": "m02_wiki",
+      "requires": [],
+      "features": [
+        {
+          "key": "wiki.prof",
+          "level": "basic",
+          "name": "Hồ sơ, mục chọn theo nhãn, hồ sơ Dùng chung"
+        },
+        {
+          "key": "wiki.cite",
+          "level": "basic",
+          "name": "Nguồn tư liệu, trích dẫn"
+        },
+        {
+          "key": "wiki.canon",
+          "level": "adv",
+          "name": "Canon nguồn"
+        }
+      ]
+    },
+    {
+      "id": "m03_rel",
+      "requires": [
+        "m02_wiki"
+      ],
+      "features": [
+        {
+          "key": "wiki.rel",
+          "level": "basic",
+          "name": "Quan hệ trực tiếp, gia phả"
+        },
+        {
+          "key": "wiki.relx",
+          "level": "adv",
+          "name": "Quan hệ nâng cao"
+        },
+        {
+          "key": "wiki.place",
+          "level": "adv",
+          "name": "Nơi chốn: cai quản, đường đi"
+        },
+        {
+          "key": "wiki.stat",
+          "level": "basic",
+          "name": "Hệ cấp bậc, cây kỹ năng, chỉ số"
+        }
+      ]
+    },
+    {
+      "id": "m04_tl",
+      "requires": [],
+      "features": [
+        {
+          "key": "tl.lin",
+          "level": "basic",
+          "name": "Cảnh theo Chương, Arc"
+        },
+        {
+          "key": "tl.multi",
+          "level": "adv",
+          "name": "Làn góc nhìn, đa tuyến"
+        },
+        {
+          "key": "tl.series",
+          "level": "adv",
+          "name": "Xuyên Quyển, phân bổ"
+        },
+        {
+          "key": "search.scene",
+          "level": "adv",
+          "name": "Tìm cảnh"
+        }
+      ]
+    },
+    {
+      "id": "m05_cal",
+      "requires": [
+        "m04_tl"
+      ],
+      "features": [
+        {
+          "key": "tl.world",
+          "level": "basic",
+          "name": "Thời gian thế giới, hồi tưởng"
+        },
+        {
+          "key": "tl.cal",
+          "level": "basic",
+          "name": "Lịch hư cấu"
+        },
+        {
+          "key": "tl.calx",
+          "level": "adv",
+          "name": "Nhiều lịch, sự kiện lặp"
+        },
+        {
+          "key": "tl.warp",
+          "level": "adv",
+          "name": "Thời gian đặc biệt"
+        }
+      ]
+    },
+    {
+      "id": "m06_prop",
+      "requires": [
+        "m02_wiki"
+      ],
+      "features": [
+        {
+          "key": "wiki.prop",
+          "level": "basic",
+          "name": "Mệnh đề, lượt, đáp án"
+        }
+      ]
+    },
+    {
+      "id": "m07_moc",
+      "requires": [
+        "m02_wiki",
+        "m04_tl"
+      ],
+      "features": [
+        {
+          "key": "wiki.time",
+          "level": "basic",
+          "name": "Hồ sơ tại Chương N"
+        },
+        {
+          "key": "moc.know",
+          "level": "adv",
+          "name": "Ai biết, ai tin sai"
+        },
+        {
+          "key": "tl.clue",
+          "level": "adv",
+          "name": "Manh mối và trình tự tiết lộ"
+        },
+        {
+          "key": "search.state",
+          "level": "adv",
+          "name": "Tìm trạng thái theo mốc"
+        }
+      ]
+    },
+    {
+      "id": "m08_journey",
+      "requires": [],
+      "features": [
+        {
+          "key": "jour.goal",
+          "level": "basic",
+          "name": "Mục tiêu, phiên viết"
+        }
+      ]
+    },
+    {
+      "id": "m09_pub",
+      "requires": [],
+      "features": [
+        {
+          "key": "lib.pub",
+          "level": "basic",
+          "name": "Tiến độ và lần đăng"
+        },
+        {
+          "key": "jour.sched",
+          "level": "adv",
+          "name": "Lịch đăng"
+        }
+      ]
+    },
+    {
+      "id": "m10_tr",
+      "requires": [],
+      "features": [
+        {
+          "key": "lang.pair",
+          "level": "basic",
+          "name": "Bản dịch song song"
+        },
+        {
+          "key": "lang.term",
+          "level": "adv",
+          "name": "Thuật ngữ, tên đa ngôn ngữ"
+        }
+      ]
+    }
+  ],
+  "bases": [
+    {
+      "key": "free",
+      "name": "Viết tự do",
+      "features": [
+        "idea.quick"
+      ]
+    },
+    {
+      "key": "mix",
+      "name": "Kết hợp",
+      "features": [
+        "idea.quick",
+        "wiki.prof",
+        "wiki.rel",
+        "tl.lin"
+      ]
+    },
+    {
+      "key": "plan",
+      "name": "Lập kế hoạch",
+      "features": [
+        "idea.quick",
+        "idea.review",
+        "wiki.prof",
+        "wiki.time",
+        "wiki.rel",
+        "wiki.relx",
+        "tl.lin",
+        "tl.world",
+        "tl.multi",
+        "tl.cal"
+      ]
+    },
+    {
+      "key": "none",
+      "name": "Tự chọn từ đầu",
+      "features": []
+    }
+  ],
+  "packs": [
+    {
+      "key": "fan",
+      "name": "Huyền huyễn, Fantasy, Khoa học viễn tưởng",
+      "features": [
+        "wiki.prof",
+        "wiki.time",
+        "wiki.rel",
+        "wiki.place",
+        "tl.lin",
+        "tl.world",
+        "tl.cal",
+        "search.state"
+      ],
+      "group": "genre"
+    },
+    {
+      "key": "tien",
+      "name": "Tiên hiệp, Tu chân, Võ hiệp",
+      "features": [
+        "wiki.prof",
+        "wiki.time",
+        "wiki.stat",
+        "wiki.rel",
+        "wiki.relx",
+        "tl.lin",
+        "tl.world",
+        "tl.warp",
+        "search.state"
+      ],
+      "group": "genre"
+    },
+    {
+      "key": "mys",
+      "name": "Trinh thám, Bí ẩn, Kinh dị",
+      "features": [
+        "wiki.prof",
+        "wiki.prop",
+        "wiki.time",
+        "moc.know",
+        "wiki.relx",
+        "tl.lin",
+        "tl.world",
+        "tl.clue",
+        "search.scene"
+      ],
+      "group": "genre"
+    },
+    {
+      "key": "rom",
+      "name": "Ngôn tình, Tình cảm",
+      "features": [
+        "wiki.prof",
+        "wiki.time",
+        "wiki.rel",
+        "moc.know",
+        "tl.lin"
+      ],
+      "group": "genre"
+    },
+    {
+      "key": "rpg",
+      "name": "LitRPG, Hệ thống, Game",
+      "features": [
+        "wiki.prof",
+        "wiki.time",
+        "wiki.stat",
+        "wiki.rel",
+        "wiki.relx",
+        "tl.lin",
+        "search.state"
+      ],
+      "group": "genre"
+    },
+    {
+      "key": "his",
+      "name": "Lịch sử, Dã sử",
+      "features": [
+        "wiki.prof",
+        "wiki.cite",
+        "wiki.rel",
+        "tl.lin",
+        "tl.world",
+        "tl.cal",
+        "tl.calx"
+      ],
+      "group": "genre"
+    },
+    {
+      "key": "fanf",
+      "name": "Đồng nhân, Fanfiction",
+      "features": [
+        "wiki.prof",
+        "wiki.canon",
+        "tl.lin",
+        "tl.world"
+      ],
+      "group": "genre"
+    },
+    {
+      "key": "life",
+      "name": "Đời thường, Hiện đại, Học đường",
+      "features": [
+        "wiki.prof",
+        "jour.goal"
+      ],
+      "group": "genre"
+    },
+    {
+      "key": "pov",
+      "name": "Đa tuyến, Đa góc nhìn, Phi tuyến",
+      "features": [
+        "tl.lin",
+        "tl.world",
+        "tl.multi",
+        "ed.multi",
+        "search.scene"
+      ],
+      "group": "form"
+    },
+    {
+      "key": "series",
+      "name": "Series nhiều Quyển",
+      "features": [
+        "wiki.prof",
+        "wiki.canon",
+        "tl.lin",
+        "tl.series"
+      ],
+      "group": "form"
+    },
+    {
+      "key": "short",
+      "name": "Truyện ngắn, Tản văn",
+      "features": [],
+      "group": "form"
+    },
+    {
+      "key": "serial",
+      "name": "Đăng kỳ, Web novel",
+      "features": [
+        "lib.pub",
+        "jour.goal",
+        "jour.sched"
+      ],
+      "group": "pub"
+    },
+    {
+      "key": "trans",
+      "name": "Dịch, Song ngữ",
+      "features": [
+        "lang.pair",
+        "lang.term",
+        "wiki.prof"
+      ],
+      "group": "pub"
+    }
+  ],
+  "packGroups": [
+    {
+      "key": "genre",
+      "name": "Thể loại"
+    },
+    {
+      "key": "form",
+      "name": "Cấu trúc, quy mô"
+    },
+    {
+      "key": "pub",
+      "name": "Phát hành, ngôn ngữ"
+    }
+  ],
+  "newStoryBase": "mix"
+} as const;

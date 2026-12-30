@@ -2,6 +2,8 @@
   "resume.card.detail": "Điểm trên máy này: {version} · sửa {time}",
   "resume.card.detail_untimed": "Điểm trên máy này: {version}",
   "resume.card.kicker": "Viết tiếp",
+  "resume.card.lost_point": "Bản viết gần nhất · chỗ viết trước không còn mở được",
+  "resume.card.no_point": "Bản viết gần nhất · máy này chưa có điểm đã lưu",
   "resume.card.none": "Chưa có trên máy này",
   "resume.card.open_main": "{story} · mở bản chính",
   "resume.card.place": "{story} › Chương {no} · {chapter} · {version}",

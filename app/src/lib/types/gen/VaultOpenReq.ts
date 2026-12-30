@@ -12,4 +12,8 @@ op_id: OpId,
 /**
  * Thư mục bộ tệp do tác giả chọn; bỏ trống để mở kho mở thành công gần nhất.
  */
-vault_folder: string | null, };
+vault_folder: string | null, 
+/**
+ * Tác giả đã chọn «Tạo kho mới»: chỉ khi đó thư mục chưa có trong sổ mới được dựng kho (P-E71).
+ */
+create_new?: boolean, };

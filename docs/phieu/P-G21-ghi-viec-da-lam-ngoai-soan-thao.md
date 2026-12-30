@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-111 phần ghi tay. Bảng `journey_manual_entries` có sẵn và đã được cộng vào phút, chưa lệnh nào ghi.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-111 phần ghi tay. Bảng `journey_manual_entries` có sẵn và đã được cộng vào phút, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 8.
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F49](P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md); **Mở khóa** —
@@ -33,8 +33,8 @@ Ba tối vẽ sơ đồ gia tộc trên giấy. Bấm «Ghi việc đã làm…�
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
-| 2 | Ghi cho Truyện, cho cả Thư viện, cho bản thảo độc lập | đúng phạm vi khi lọc; xem Quyển thì không tính, như nay |
-| 3 | Ngày tương lai; 0 phút; quá 24 giờ một ngày | `input.invalid`, nêu trường; để trống số phút thì được, chỉ là ghi chú của ngày |
+| 2 | Ghi cho Truyện, cho cả Thư viện | đúng phạm vi khi lọc; việc của bản thảo độc lập ghi ở «Cả Thư viện», vì bảng không nhận phạm vi đó; xem Quyển thì không tính, như nay |
+| 3 | Ngày tương lai; 0 phút; quá 24 giờ một ngày | `input.invalid`, nêu trường; để trống số phút thì lưu 0 phút và màn hiện như ghi chú của ngày; **gõ** 0 thì báo lỗi, kiểm ở ô nhập |
 | 4 | Sửa, xóa, Hoàn tác xóa | số liệu và mục tiêu theo phút đổi theo |
 | 5 | Ngày tắt ghi nhật ký có bản ghi tay | «Đo một phần», theo Phần 2 của P-E34 |
 | 6 | Xóa vĩnh viễn Truyện | theo luật nhật ký sẵn có |
@@ -43,11 +43,12 @@ Ba tối vẽ sơ đồ gia tộc trên giấy. Bấm «Ghi việc đã làm…�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m08_journey/`, `src-tauri/src/journey.rs`, `main.rs` và bộ thử; `lenh_nen_v0.toml` (tối đa bốn lệnh, tên nêu ở kế hoạch, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/journey/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/modules/m08_journey/`, `src-tauri/src/journey.rs`, `main.rs` và bộ thử; `lenh_nen_v0.toml` (tối đa bốn lệnh, tên nêu ở kế hoạch, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/journey/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh; `danh_muc_ma.toml` (**một** mã loại việc chung cho việc ngoài Soạn thảo, phiếu cho phép). Không migration.
 
 ## Hợp đồng
 
 - **Phiên đầu chỉ nộp kế hoạch.**
+- Hộp nhập không hỏi loại việc: cột loại việc bắt buộc nên ghi mã chung.
 - Nút đứng cạnh Kỳ ở mục Phiên; A26 chưa vẽ: ghi Chỗ lệch.
 
 ## Miền hỗ trợ

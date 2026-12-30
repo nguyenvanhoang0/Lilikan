@@ -21,8 +21,7 @@ fn profile_body(app: &Harness, scope: Uuid) -> Value {
     let profile: Uuid = serde_json::from_value(profile).unwrap();
     let now = utc_now_ms().unwrap();
     add_catalog_section(vault, profile, "overview", now).unwrap();
-    let doc = create_section_body(vault, OpId::new(), profile, "overview", now).unwrap();
-    doc_target(vault, doc.0)
+    json!(create_section_body(vault, OpId::new(), profile, "overview", now).unwrap())
 }
 
 /// Đích gồm Doc và ngữ cảnh gốc của nó.
@@ -189,4 +188,51 @@ fn an_idea_body_is_not_wiki_writing() {
     let conn = journal(&root.path().join("data"), &vault_id);
     assert_eq!(wiki_words(&conn, "1"), 0);
     assert_eq!(count(&conn, "SELECT SUM(added) FROM act_counts"), 2);
+}
+
+#[test]
+fn a_thousand_words_in_profiles_leave_story_output_alone() {
+    // Nghiệm thu P-K08 ca 8, hồi quy từ P-C32: bài tạo bằng lệnh, gõ ngay sau khi rời Chương 12.
+    let root = tempfile::tempdir().unwrap();
+    let (app, vault_id) = start(root.path());
+    let (story, own, shared) = setup(&app);
+    app.type_twice_in_one_save(&story.docs[0]);
+    for target in [&own, &shared] {
+        let opened = app.open_main(target)["revision_id"].clone();
+        thread::sleep(Duration::from_millis(400));
+        let text = vec!["chữ"; 1000].join(" ");
+        let revision = app.save_text(target, &opened, &text);
+        let marks = json!([
+            { "kind": "typing", "age_ms": 300, "added": 600, "removed": 0 },
+            { "kind": "typing", "age_ms": 100, "added": 400, "removed": 0 },
+        ]);
+        app.mark(&op(), target, &revision, marks);
+    }
+    app.state().close_vault();
+    app.open_vault();
+
+    // Lấy khoảng ngày từ nhật ký để ca vẫn đúng khi chạy qua nửa đêm.
+    let (from, to): (String, String) = journal(&root.path().join("data"), &vault_id)
+        .query_row(
+            "SELECT min(day), max(day) FROM
+                (SELECT day FROM act_counts UNION ALL SELECT day FROM act_wiki_counts)",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    let total = |scope: Value, include_wiki: bool| {
+        let mut req = json!({"scope":scope,"from":from,"to":to,"tz_offset_min":0});
+        if include_wiki {
+            req["include_wiki"] = json!(true);
+        }
+        app.call("jour_output_get", req)["total"].clone()
+    };
+    let of_story = json!({"story":story.id});
+    for scope in [json!("all"), of_story.clone()] {
+        assert_eq!(total(scope, false)["words"], 2);
+    }
+    assert_eq!(total(json!("standalone"), false)["words"], 0);
+    // Cả Thư viện thấy hai hồ sơ, Truyện chỉ thấy hồ sơ của mình.
+    assert_eq!(total(json!("all"), true)["wiki_words"], 2000);
+    assert_eq!(total(of_story, true)["wiki_words"], 1000);
 }

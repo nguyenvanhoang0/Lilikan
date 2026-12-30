@@ -9,24 +9,24 @@
 
 ## Mục lục đọc
 
-**14 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E93`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E93`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/workspace/autosave.ts` | dòng 125–286 | 125–286 | 708 |
-| 2 | `app/src/app/DocPane.svelte` | dòng 194–224 | 194–224 | 103 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 989–1049 | 989–1049 | 190 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 1204–1243 | 1204–1243 | 195 |
-| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 120–200 | 120–200 | 279 |
+| 2 | `app/src/app/DocPane.svelte` | dòng 200–230 | 200–230 | 103 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1206–1265 | 1206–1265 | 293 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 1428–1460 | 1428–1460 | 114 |
+| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 120–202 | 120–202 | 287 |
 | 6 | `docs/phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-4-2026-12-06.md` | dòng 81–81 | 81–81 | 45 |
 | 7 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 6–13 | 6–13 | 203 |
 | 8 | `app/src/lib/workspace/autosave.ts` | dòng 48–50 | 48–50 | 24 |
-| 9 | `app/src/app/DocPane.svelte` | dòng 254–273 | 254–273 | 55 |
-| 10 | `app/src/app/StudioStatus.svelte` | dòng 208–227 | 208–227 | 58 |
-| 11 | `app/src/app/doc-pane.ts` | dòng 20–46 | 20–46 | 149 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 287–306 | 287–306 | 55 |
+| 10 | `app/src/app/StudioStatus.svelte` | dòng 214–234 | 214–234 | 49 |
+| 11 | `app/src/app/doc-pane.ts` | dòng 21–53 | 21–53 | 209 |
 | 12 | `app/src/lib/workspace/writing-session.ts` | dòng 291–303 | 291–303 | 33 |
 | 13 | `app/src/lib/workspace/writing-session.ts` | dòng 376–391 | 376–391 | 113 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 1497–1508 | 1497–1508 | 39 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 1758–1769 | 1758–1769 | 34 |
 
 ## Mục tiêu
 

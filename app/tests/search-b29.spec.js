@@ -459,7 +459,9 @@ test("P-B29 discards a resolver response after selecting another segment", async
     .click();
   await expect.poll(() => calls(page, "search_target_resolve")).toHaveLength(1);
   await preview(page).getByRole("button", { name: "Đoạn khớp sau" }).click();
-  await expect(preview(page)).toContainText(/Đoạn 2 \/ 100/);
+  // Mới đọc 100 trên 120 đoạn nên xem nhanh không ghi k / N (P-F32).
+  await expect(preview(page)).toContainText("Đoạn 2");
+  await expect(preview(page)).not.toContainText(/\/ 100/);
   await page.evaluate(async () => {
     window.releaseSearchResolve();
     await new Promise(requestAnimationFrame);
@@ -1085,7 +1087,8 @@ test("P-E13 density strip follows the chapter of the selected segment", async ({
   await startVolumes(page, ["Quyển 1", "Quyển 2"], "Truyện thử", 1);
   await page.getByRole("radio", { name: "Đoạn", exact: true }).check();
   const density = page.locator("[data-search-density]");
-  const pressed = density.locator('.density-bar[aria-pressed="true"]');
+  const pressed = density.locator(".viewed-bar");
+  const strip = density.getByRole("slider");
   const results = page.locator("[data-search-result]");
   await expect(results).toHaveCount(7);
   for (const chapter of [1, 5, 6]) {
@@ -1097,10 +1100,10 @@ test("P-E13 density strip follows the chapter of the selected segment", async ({
       `Đang xem: Chương ${chapter}`,
     );
     await expect(pressed).toHaveCount(1);
-    await expect(pressed).toHaveAccessibleName(
+    await expect(strip).toHaveAttribute(
+      "aria-valuetext",
       new RegExp(`^Chương ${chapter} `),
     );
-    await expect(pressed).toHaveAttribute("tabindex", "0");
   }
   // Nháp không có cột trên dải.
   await results.filter({ hasText: "Nháp 1" }).click();
@@ -1108,10 +1111,10 @@ test("P-E13 density strip follows the chapter of the selected segment", async ({
   await expect(pressed).toHaveCount(0);
   // Từ Chương 5, mũi tên phải sang Chương 6 chứ không về đầu dải.
   await results.filter({ hasText: "Chương 5" }).click();
-  await pressed.focus();
+  await strip.focus();
   await page.keyboard.press("ArrowRight");
   await expect(density.locator(".viewed")).toHaveText("Đang xem: Chương 6");
-  await expect(pressed).toBeFocused();
+  await expect(strip).toBeFocused();
 });
 
 test("P-E13 omits totals that only cover the hits read so far", async ({

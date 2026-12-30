@@ -16,6 +16,7 @@ import {
   vaultJobCancel,
   vaultJobStatus,
 } from "./gen/commands";
+import { onBackupChanged } from "./runtime";
 import { pickVaultFolder } from "./vault";
 import type { AppError } from "../types/gen/AppError";
 import { ERROR_CODE, ERROR_RETRY } from "../types/gen/codes";
@@ -105,7 +106,12 @@ export function tauriBackup(context: TauriBackupContext): BackupSettingsSource {
     async vaultBackupList({ scope, destination }) {
       // Chốt 20/12 (P-B28): backup.destination rỗng thì không gọi vault_backup_list.
       if (destination === "") {
-        return { state: "pending", generations: [], coverage: null };
+        return {
+          state: "pending",
+          generations: [],
+          coverage: null,
+          failure: null,
+        };
       }
       const res = await vaultBackupList({ scope, destination });
       return {
@@ -118,6 +124,7 @@ export function tauriBackup(context: TauriBackupContext): BackupSettingsSource {
               commit_seq: res.coverage.commit_seq,
             }
           : null,
+        failure: res.failure,
       };
     },
     vaultBackupNow({ scope, destination, op_id }) {
@@ -159,5 +166,9 @@ export function tauriBackup(context: TauriBackupContext): BackupSettingsSource {
     loadStories: loadShelfStories,
     // Chốt 20/12 (P-B28): dùng pickVaultFolder() thay wrapper sinh bị lệch chữ ký.
     chooseFolder: () => pickVaultFolder(),
+    onchanged(handler) {
+      const listening = onBackupChanged(handler).catch(() => undefined);
+      return () => void listening.then((stop) => stop?.());
+    },
   };
 }

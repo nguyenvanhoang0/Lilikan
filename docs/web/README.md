@@ -87,4 +87,6 @@ Mọi chức năng dùng được bằng bàn phím; đích bấm ít nhất 44 
 
 **Phiếu ý tưởng** (chủ dự án 29/12 22:55): P-W22 đến P-W27, người làm đọc tài liệu của Lilikan rồi tự chọn ý. Cũng ở kho đó: [`thiet-ke/y-tuong.md`](https://github.com/nguyenvanhoang0/lilikan-/blob/main/thiet-ke/y-tuong.md), tài liệu chép sẵn ở `thiet-ke/tai-lieu/`. Tài liệu 01, 06, 07, 08, 00 và Hồ sơ sáng tác đổi nhiều thì TL chép lại.
 
+**Đợt 3** (chủ dự án 30/12 08:23): P-W28 đến P-W36, mỗi nhu cầu tìm kiếm một trang, thêm một mẫu trang chủ và bộ sơ đồ vẽ lại: [`thiet-ke/trang-nhu-cau.md`](https://github.com/nguyenvanhoang0/lilikan-/blob/main/thiet-ke/trang-nhu-cau.md).
+
 **Chủ dự án làm:** cho tài khoản làm web quyền ghi ở kho `lilikan-` (trước P-W01); chọn một mẫu trang chủ ở đợt 1 hoặc đợt 2 (trước P-W07); cho địa chỉ liên hệ (trước P-W11); tài khoản Cloudflare và tên miền (trước P-W13).

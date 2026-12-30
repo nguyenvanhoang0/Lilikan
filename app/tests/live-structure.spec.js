@@ -26,7 +26,9 @@ const calls = async (page, command) =>
 // `volumes`: tên từng Quyển. `chapters`: Quyển chứa (0 là ngoài Quyển) của Chương 1, 2, 3… theo thứ tự kể.
 async function seed(page, { volumes = [], chapters = [], drafts = [] }) {
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Truyện mới" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Truyện mới", exact: true }),
+  ).toBeVisible();
   await page.evaluate(
     ({ key, story, volumes, chapters, docs }) => {
       const state = { stories: [], chapters, docs, ops: {} };
@@ -342,6 +344,7 @@ test("up, down and dragging change the order and undo it", async ({ page }) => {
     "Dời…",
     "Lên",
     "Xuống",
+    "Lưu trữ",
   ]);
   await expect(item(page, "Lên")).toHaveAttribute("aria-disabled", "true");
   await item(page, "Xuống").click();
@@ -364,6 +367,7 @@ test("up, down and dragging change the order and undo it", async ({ page }) => {
     "Dời…",
     "Lên",
     "Xuống",
+    "Lưu trữ",
   ]);
   await page.keyboard.press("Escape");
   // Nhãn có ở trang Truyện từ phiếu P-E11.

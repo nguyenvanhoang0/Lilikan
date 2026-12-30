@@ -4,32 +4,32 @@
 - **Ảnh hưởng đến** màn Chưa mở kho; ca «đổi máy» của [P-C30](P-C30-nghiem-thu-ung-vien-beta.md); [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) sửa chữ của cùng màn.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md), MD-02, MD-03; TL đã kiểm lại trong mã.
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1268 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1268 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B22](P-B22-man-chua-mo-kho-theo-a19.md), [P-B36](P-B36-man-4c-mo-kho-khac-khi-chua-co-ban-lam-viec.md) đã gộp); **Mở khóa** [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**17 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E71`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E71`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault.rs` | dòng 107–196 | 107–196 | 458 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 190–212 | 190–212 | 152 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 225–290 | 225–290 | 198 |
-| 4 | `src-tauri/src/backup.rs` | dòng 70–149 | 70–149 | 239 |
-| 5 | `app/src/app/VaultGate.svelte` | dòng 40–200 | 40–200 | 353 |
+| 1 | `src-tauri/src/vault.rs` | dòng 107–196 | 107–196 | 442 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 190–212 | 190–212 | 109 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 225–290 | 225–290 | 172 |
+| 4 | `src-tauri/src/backup.rs` | dòng 70–149 | 70–149 | 263 |
+| 5 | `app/src/app/VaultGate.svelte` | dòng 40–200 | 40–200 | 411 |
 | 6 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 146–172 | 146–172 | 259 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 338–463 | 338–463 | 377 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 338–463 | 338–463 | 437 |
 | 8 | `crates/lilikan-core/src/foundation/n1_vault/package/manifest.rs` | dòng 83–99 | 83–99 | 52 |
-| 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 59–67 | 59–67 | 22 |
-| 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 291–441 | 291–441 | 515 |
-| 11 | `src-tauri/src/tests.rs` | dòng 134–139 | 134–139 | 15 |
-| 12 | `src-tauri/src/tests.rs` | dòng 444–446 | 444–446 | 13 |
-| 13 | `src-tauri/src/tests.rs` | dòng 550–563 | 550–563 | 38 |
-| 14 | `src-tauri/src/vault/restore.rs` | dòng 110–232 | 110–232 | 308 |
+| 9 | `crates/lilikan-core/src/foundation/n1_vault/backup/publications.rs` | dòng 59–67 | 59–67 | 20 |
+| 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 291–441 | 291–441 | 469 |
+| 11 | `src-tauri/src/tests.rs` | dòng 134–139 | 134–139 | 14 |
+| 12 | `src-tauri/src/tests.rs` | dòng 444–446 | 444–446 | 8 |
+| 13 | `src-tauri/src/tests.rs` | dòng 550–563 | 550–563 | 60 |
+| 14 | `src-tauri/src/vault/restore.rs` | dòng 110–232 | 110–232 | 366 |
 | 15 | `app/src/lib/bridge/backup-commands.ts` | dòng 25–31 | 25–31 | 15 |
-| 16 | `app/src/app/App.svelte` | dòng 1041–1062 | 1041–1062 | 66 |
-| 17 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 66–105 | 66–105 | 123 |
+| 16 | `app/src/app/App.svelte` | dòng 1041–1062 | 1041–1062 | 100 |
+| 17 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 66–105 | 66–105 | 126 |
 
 ## Mục tiêu
 
@@ -91,17 +91,22 @@ Tác giả thay máy, chép thư mục kho sang, bấm «Mở kho…» và chọ
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bỏ qua theo [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt, qua IPC thật; ca 1, 2, 5, 6 đỏ trước khi sửa. Ca `startup_shows_the_picker_when_the_only_vault_was_never_opened` đổi kỳ vọng theo ca 6 (phiếu cho phép).
-- [ ] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím, trên cầu mẫu.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1283 đã duyệt Đạt).
+- [x] Đi hết Mục tiêu bằng chuột và chỉ bằng bàn phím, trên cầu mẫu.
 - [ ] **Người kiểm** (sau P-A92 và P-E75): trên hai máy Windows thật, chép thư mục kho từ máy này sang máy kia.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
+- [ ] **Người kiểm:** Phục hồi ở Cài đặt với gói thật trên Windows (TL thêm 30/12).
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1283 đã duyệt Đạt.
 
 ## Không làm
 
@@ -109,4 +114,35 @@ Chữ giải thích kho là gì ([P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-ti
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 17/17. Lõi và adapter làm ở phiên 291722-17824, giao diện ở phiên 291922-32131.
+
+**Đã có**
+
+- Lõi: `n1_vault/backup/discovery.rs` (`discover_backup`, chỉ đọc), `package_directory`; `publication.json` thêm `story_count`.
+- `vault_open`: `create_new`, `VaultOpenRes::Unknown`. Chưa từng mở kho nào thì trả `cancelled`, không bật hộp chọn. Mục `Reserved` không thuộc việc đang chạy được bỏ.
+- `App.svelte`: gặp `unknown` thì về đúng màn đang đứng rồi hỏi bằng `VaultQuestion.svelte`; chỉ xóa trạng thái cũ khi đã nhận `opened` hoặc lỗi. Tạo kho gửi lại cùng `op_id` kèm `create_new`; «Thử lại» giữ lựa chọn đó.
+- `features/settings/job-run.svelte.ts`: gửi lệnh, giữ `op_id`, hỏi tiến độ; `SettingsPage` và `VaultRestore.svelte` (màn Chưa mở kho) cùng dùng. Đang phục hồi thì các nút mở kho tạm khóa.
+- Cầu mẫu: `?backup-found=library|registered|stories_only|unreadable|none`.
+- **Lỗi có sẵn, đã sửa:** «Phục hồi» ở Cài đặt luôn báo `io.unreadable` với gói thật, vì giao diện gửi thư mục thế hệ còn lệnh cần thư mục `package` bên trong. Lệnh nay nhận cả hai.
+
+**Bộ thử:** `backup/tests/discovery.rs`, `src-tauri/src/tests/vault_discovery.rs`, các ca `P-E71` ở `vault-gate.spec.js` (số ca Bảng ca ghi trong tên). Ca 7 là các ca khởi động có sẵn. Mức 2 giây đo với 10.000 tệp lạ trên Linux, chưa đo thư mục 100 GB trên Windows.
+
+**Chỗ lệch**
+
+- A19 hình 4a chưa vẽ các hộp hỏi: dựng theo A11 §3, ghi ở [nợ hình](../phat-trien/no-hinh/P-E71.md).
+- «Phục hồi từ bản sao lưu…» vào thư mục đã có trong sổ thì mở luôn kho đó, vì `vault_open` không dò thư mục đã có trong sổ.
+- Ca 11 nhắc Nhập gói; màn thật là P-E28.
+
+**Ngoài Phạm vi sửa:** `src-tauri/src/backup.rs`, `backup/manual.rs`, `jobs.rs` (dọn `Reserved`, kiểu dùng chung); `package/reader.rs` (tách phép xét phiên bản); `app/src/app/VaultQuestion.svelte`, `vault-purpose.ts` (tệp mới, tách khỏi `App.svelte`).
+
+**Câu hỏi cho TL:** không còn. TL đã trả lời 30/12: giữ cách làm ở ca 10; lỗi «Phục hồi» không cần phiếu riêng, thêm dòng Người kiểm.
+
+**Sửa vòng 1** (phiên 292222-24566)
+
+- Trang thử `reopen/page.html` tự dựng kho khi `vault_open` trả `cancelled`, như `Harness::open_vault`. Các ca `b17`, `b34`, `b37` chỉ chạy được trên CI Windows.
+- Hai ca so đường dẫn: so sau khi chuẩn hóa cả hai bên.
+- Kho kia chỉ có gói hỏng thì vẫn báo «còn gói của kho khác»; câu này đổi thành «gói mới nhất đọc được».
+
+**P-E76 đã gộp trước:** đã xóa nhánh hộp chọn thừa, `vault_open` không còn mở hộp chọn; câu hợp đồng về `cancelled` sửa theo.
+
+**Đóng phiếu (TL, 30/12):** PR #1283 đã gộp vào `main` qua PR ghép #1368. TL trả lời: không còn câu nào. Mở kho khi bản làm việc hỏng giao [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md).

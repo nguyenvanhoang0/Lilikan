@@ -20,6 +20,8 @@
     // Đang chạy: giữ focus và nhãn, bỏ qua lần bấm, báo aria-busy.
     busy?: boolean;
     disabled?: boolean;
+    // Tới giới hạn (đầu, cuối danh sách) hoặc tạm khóa: mờ và bỏ qua lần bấm nhưng vẫn giữ focus.
+    atLimit?: boolean;
     type?: "button" | "submit";
     onclick?: (event: MouseEvent) => void;
   }
@@ -31,13 +33,14 @@
     iconOnly = false,
     busy = false,
     disabled = false,
+    atLimit = false,
     type = "button",
     onclick,
   }: Props = $props();
 
   function handleClick(event: MouseEvent) {
-    // Không dùng `disabled` khi đang chạy, để focus không rơi khỏi nút giữa chừng.
-    if (busy) {
+    // Không dùng `disabled` khi đang chạy hay tới giới hạn, để focus không rơi khỏi nút giữa chừng.
+    if (busy || atLimit) {
       event.preventDefault();
       return;
     }
@@ -49,10 +52,11 @@
   class="button"
   class:primary={variant === "primary"}
   class:icon-only={iconOnly}
+  class:at-limit={atLimit}
   {type}
   {disabled}
   aria-busy={busy}
-  aria-disabled={busy || undefined}
+  aria-disabled={busy || atLimit || undefined}
   aria-label={iconOnly ? label : undefined}
   title={iconOnly ? label : undefined}
   onclick={handleClick}
@@ -115,11 +119,13 @@
   }
 
   .button:disabled,
+  .at-limit,
   .button[aria-busy="true"] {
     cursor: default;
   }
 
-  .button:disabled {
+  .button:disabled,
+  .at-limit {
     color: var(--color-text-muted);
     background: var(--color-bg);
     border-color: var(--color-line);

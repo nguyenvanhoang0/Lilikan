@@ -121,7 +121,7 @@
         "start_kind": {
           "type": "string",
           "pattern": "^[a-z_]+$",
-          "description": "Nay có chapter, scene, unplaced; tập còn tăng nên không liệt kê bằng enum"
+          "description": "Nay có before_story, chapter, scene, unplaced; tập còn tăng nên không liệt kê bằng enum"
         },
         "start": {
           "$ref": "#/$defs/Start"

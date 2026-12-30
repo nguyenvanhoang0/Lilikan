@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F36`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F36`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 60–260 | 60–260 | 516 |
-| 2 | `docs/phieu/P-F15-goi-ho-so-khi-dang-viet.md` | dòng 25–70 | 25–70 | 525 |
+| 1 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 72–280 | 72–280 | 540 |
+| 2 | `docs/phieu/P-F15-goi-ho-so-khi-dang-viet.md` | dòng 25–70 | 25–70 | 621 |
 | 3 | `docs/thiet-ke/van-ban/A9-Ho-so-Wiki.md` | dòng 60–120 | 60–120 | 1.380 |
 
 ## Mục tiêu

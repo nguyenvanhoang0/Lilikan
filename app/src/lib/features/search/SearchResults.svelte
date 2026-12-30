@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { tick } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import Highlight from "./Highlight.svelte";
@@ -19,6 +20,8 @@
     chapterCounts: boolean;
     // Tổng số đoạn khớp của Bản thảo; không có khi chưa tìm Bản thảo.
     segments: number | undefined;
+    // Đã đọc hết đoạn khớp; chưa hết thì mọi số đếm từ phần đã đọc đều thiếu nên không ghi.
+    complete: boolean;
     // Tổng của từng Quyển trên mọi trang; rỗng khi kết quả đọc về chưa đủ để đếm đúng.
     volumeTotals: readonly VolumeRow[];
     onselect: (row: ResultRow, segment?: number) => void;
@@ -34,6 +37,7 @@
     groupByVolume,
     chapterCounts,
     segments,
+    complete,
     volumeTotals,
     onselect,
     onchapter,
@@ -86,6 +90,31 @@
     closed = closed.filter((group) => group !== "drafts" && group !== volume);
   }
 
+  // Khóa các dòng đang hiện theo thứ tự trên màn, trừ nhóm đang thu gọn.
+  export function visibleKeys(): string[] {
+    const shownDrafts = closed.includes("drafts")
+      ? []
+      : groupByVolume
+        ? volumes.flatMap(([key, group]) =>
+            closed.includes(key) ? [] : group.rows,
+          )
+        : drafts;
+    return [...(closed.includes("wiki") ? [] : wiki), ...shownDrafts].map(
+      ({ key }) => key,
+    );
+  }
+
+  // Hết phần còn lại thì nút «Hiện thêm» biến mất: focus tới dòng mới hiện đầu tiên.
+  function showMore(event: MouseEvent, from: number) {
+    const group = (event.currentTarget as HTMLElement).closest(".occurrences");
+    shown = from + MORE_EXCERPTS;
+    void tick().then(() => {
+      const { document } = globalThis;
+      if (document.activeElement === document.body)
+        group?.querySelectorAll<HTMLElement>(".occurrence")[from]?.focus();
+    });
+  }
+
   function segmentTitle(hit: DocRow["hits"][number]) {
     const number = segmentNumber(hit.hit.segment_key);
     return number === null
@@ -121,7 +150,7 @@
       </strong>
       {#if row.kind === "wiki"}
         <span class="chip">{t(`search.results.match_${row.name.role}`)}</span>
-      {:else if row.kind === "chapter"}
+      {:else if row.kind === "chapter" && complete}
         <span class="count">
           {t("search.results.segments", { count: row.hits.length })}
         </span>
@@ -137,25 +166,26 @@
       </span>
       <span class="excerpt">{row.profile.summary}</span>
     {:else if row.kind === "volume"}
-      <span class="path">
-        {t(
-          chapterCounts
-            ? "search.results.volume_count"
-            : "search.results.volume_draft_count",
-          {
-            segments: row.count,
-            matched: row.chapters.filter(
-              (chapter) => chapter.hits[0].kind === "chapter",
-            ).length,
-            total: row.chaptersInScope,
-          },
-        )}
-      </span>
+      {#if complete}<span class="path">
+          {t(
+            chapterCounts
+              ? "search.results.volume_count"
+              : "search.results.volume_draft_count",
+            {
+              segments: row.count,
+              matched: row.chapters.filter(
+                (chapter) => chapter.hits[0].kind === "chapter",
+              ).length,
+              total: row.chaptersInScope,
+            },
+          )}
+        </span>{/if}
     {:else}
       {@const { hit, kind } = row.hits[0]}
-      <span class="path">
-        {hit.volume_title ?? t(`search.doc_kind.${kind}`)}
-      </span>
+      <!-- Đã đứng dưới tiêu đề Quyển thì không lặp tên Quyển. -->
+      {#if !groupByVolume || hit.volume_title === null}<span class="path">
+          {hit.volume_title ?? t(`search.doc_kind.${kind}`)}
+        </span>{/if}
       <span class="excerpt">
         <Highlight
           text={hit.excerpt}
@@ -193,9 +223,9 @@
         <button
           class="link"
           type="button"
-          onclick={() => (shown = Math.max(shown, segment + 1) + MORE_EXCERPTS)}
+          onclick={(event) => showMore(event, Math.max(shown, segment + 1))}
         >
-          {t("search.results.more", {
+          {t(complete ? "search.results.more" : "search.results.more_partial", {
             next: Math.min(
               MORE_EXCERPTS,
               row.hits.length - Math.max(shown, segment + 1),
@@ -219,21 +249,19 @@
           class="occurrence"
           onclick={() => onchapter(chapter.key)}
         >
-          <span>{chapter.title}</span><small>
-            {t("search.results.segments", { count: chapter.hits.length })}
-          </small>
+          <span>{chapter.title}</span>{#if complete}<small>
+              {t("search.results.segments", { count: chapter.hits.length })}
+            </small>{/if}
         </button>
       {/each}
       {#if row.chapters.length > shown}
         <button
           type="button"
           class="link"
-          onclick={() => (shown += MORE_EXCERPTS)}
+          onclick={(event) => showMore(event, shown)}
         >
           {t(
-            chapterCounts
-              ? "search.results.more_chapters"
-              : "search.results.more_drafts",
+            `search.results.more_${chapterCounts ? "chapters" : "drafts"}${complete ? "" : "_partial"}`,
             {
               next: Math.min(MORE_EXCERPTS, row.chapters.length - shown),
               remaining: row.chapters.length - shown,

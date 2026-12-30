@@ -2,21 +2,21 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản, Chương.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-101; chủ dự án chốt 02/12 (XN-02): ghi chú tại Chương do tác giả tự thêm. Bảng `chapter_notes` có sẵn loại `beta_read`, `feedback`, chưa lệnh nào ghi.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-101; chủ dự án chốt 02/12 (XN-02): ghi chú tại Chương do tác giả tự thêm. Bảng `chapter_notes` có sẵn loại `beta_read`, `feedback`, chưa lệnh nào ghi. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 7, 13.
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F46](P-F46-cot-phien-ban-luot-hai.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F48`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F48`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/nen/0006_n1_ghi_chu_chuong.sql` | dòng 1–32 | 1–32 | 275 |
 | 2 | `docs/hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md` | dòng 85–126 | 85–126 | 4.285 |
 | 3 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 108–140 | 108–140 | 385 |
-| 4 | `docs/phieu/P-G01-ghi-chu-gan-doan.md` | dòng 26–80 | 26–80 | 701 |
+| 4 | `docs/phieu/P-G01-ghi-chu-gan-doan.md` | dòng 26–80 | 26–80 | 950 |
 
 ## Mục tiêu
 
@@ -43,11 +43,12 @@ Gửi Chương 12 cho chị Lam hôm 18/11, cho anh Tú hôm 25/11 sau khi đã 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/` (ca dùng ghi, sửa, xóa, đọc `chapter_notes`) và bộ thử; `src-tauri/src/` (adapter, `main.rs`); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (bốn lệnh, tên nêu ở kế hoạch, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/versions/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
+`crates/lilikan-core/src/foundation/n1_vault/` (ca dùng ghi, sửa, xóa, đọc `chapter_notes`), `crates/lilikan-core/src/foundation/n4_versions/` (đúng hai hàm ghim và bỏ ghim, gọi trong giao dịch của N1) và bộ thử; `src-tauri/src/` (adapter, `main.rs`); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (bốn lệnh, tên nêu ở kế hoạch, phiếu cho phép); `app/src/lib/bridge/`, `app/src/lib/features/versions/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh. Không migration.
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch,** nêu lý do ghim dùng mã nào ở `doc_pins`; cần mã mới thì dừng hỏi TL.
+- **Phiên đầu chỉ nộp kế hoạch.** Ghim bằng mã có sẵn `sent` của `doc_pins`, `reason_ref` là ID ghi chú.
+- Loại `beta_read` dùng `noted_day` làm ngày **gửi**. Chưa có góp ý thì `body` rỗng; có chữ mà `open` là chưa xem, `done` là đã xem; thêm góp ý mới thì về `open`.
 - Câu «Mốc đã gửi và chỗ gắn cũ mở ở đúng phiên bản đã gắn» ở hộp Đặt làm bản chính: phiếu này làm cho đúng; phiếu chưa gộp thì P-F46 bỏ vế «Mốc đã gửi».
 - Ghi chú gắn đoạn là việc của [P-G01](P-G01-ghi-chu-gan-doan.md), không gộp hai loại.
 

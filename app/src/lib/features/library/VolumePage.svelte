@@ -3,21 +3,28 @@
      Bìa Quyển đầu trang xem và đổi được như bìa Truyện (P-B58).
      Quyển không có trong Truyện thì adapter trả `notfound.object`, hiện bằng trạng thái lỗi. -->
 <script lang="ts">
-  import type { Snippet } from "svelte";
+  import { tick, untrack, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
+  import type {
+    ArchiveRequest,
+    ArchiveResult,
+  } from "../../bridge/archive-request";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { CoverChange } from "../../types/gen/CoverChange";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
+  import type { Draft } from "../../types/gen/Draft";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { Volume } from "../../types/gen/Volume";
   import type { VolumeId } from "../../types/gen/VolumeId";
   import Button from "../../ui/basic/Button.svelte";
+  import EmptyState from "../../ui/basic/EmptyState.svelte";
   import EditableTitle from "../../ui/basic/EditableTitle.svelte";
   import ErrorState from "../../ui/basic/ErrorState.svelte";
   import LoadingState from "../../ui/basic/LoadingState.svelte";
+  import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import {
     objectMissing,
     type DraftHome,
@@ -53,6 +60,8 @@
     // Tăng khi Truyện vừa đổi từ trang khác, và cách báo ngược lại khi trang này đã gỡ.
     version?: number;
     onchanged?: () => void;
+    // Luồng Lưu trữ do vỏ ghép (phiếu P-E33).
+    onarchive: (request: ArchiveRequest) => void;
   }
 
   let {
@@ -69,6 +78,7 @@
     chapterList,
     version = 0,
     onchanged = () => undefined,
+    onarchive,
   }: Props = $props();
 
   const reader = new StoryReader({
@@ -119,15 +129,91 @@
         },
   );
 
+  // Quyển vừa rời trang này vào Lưu trữ hoặc bị xóa hẳn: hiện chỗ của nó thay cho câu báo không tìm thấy.
+  let left = $state.raw<
+    (ArchiveResult & { volumeId: VolumeId; number: number }) | null
+  >(null);
+  const gone = $derived(
+    left?.volumeId === volumeId && number === 0 && reader.error === null
+      ? left
+      : null,
+  );
+  const goneText = $derived.by(() => {
+    if (!gone) return "";
+    if (!gone.archived) return t("archive.volume.gone.ungrouped_empty");
+    return gone.count > 0
+      ? t("archive.volume.gone.archived_detail_count", { count: gone.count })
+      : t("archive.volume.gone.archived_detail");
+  });
+  let goneSlot = $state<HTMLSpanElement>();
+  let menuSlot = $state<HTMLSpanElement>();
+
+  function archiveVolume(volume: Volume) {
+    if (!loaded) return;
+    const story = loaded.story.story;
+    const { refresh } = reader.readerOf(story.story_id);
+    const target = { volumeId: volume.volume_id, number };
+    onarchive({
+      kind: "volume",
+      id: volume.volume_id,
+      story: { id: story.story_id, title: story.title },
+      title: volume.title,
+      number,
+      volume: null,
+      refresh,
+      async onarchived(result) {
+        left = { ...result, ...target };
+        await refresh();
+        await tick();
+        (goneSlot?.querySelector("button") ?? backLink)?.focus();
+      },
+      async onundone() {
+        await refresh();
+        left = null;
+        await tick();
+        menuSlot?.querySelector("button")?.focus();
+      },
+    });
+  }
+
   let backLink = $state<HTMLAnchorElement>();
   let chaptersHeading = $state<HTMLHeadingElement>();
   // Lượt đọc lại sau khi một bản thảo thành Chương, và chỗ của dòng đó để trả focus.
   let draftsRead = $state.raw<{ focusAt: number | null }>({ focusAt: null });
 
+  // Truyện vừa đổi từ trang khác thì bản thảo cũng có thể đã rời đi hoặc trở lại.
+  let draftsVersion = untrack(() => version);
+  $effect(() => {
+    if (version === draftsVersion) return;
+    draftsVersion = version;
+    draftsRead = { focusAt: null };
+  });
+
   // Giữ trang đang hiện trong lúc đọc, để chỗ cuộn không đổi.
   async function readAgain(index: number) {
     await reader.readerOf(storyId).refresh();
     draftsRead = { focusAt: index };
+  }
+
+  function archiveDraft(draft: Draft, index: number) {
+    if (!loaded) return;
+    const shown = storyId;
+    const { refresh } = reader.readerOf(shown);
+    const again = async () => {
+      await refresh();
+      if (storyId === shown) draftsRead = { focusAt: index };
+    };
+    onarchive({
+      kind: "doc",
+      id: draft.doc_id,
+      story: { id: shown, title: loaded.story.story.title },
+      title: draft.title || draft.first_line,
+      number: null,
+      volume: volume ? { number, title: volume.title } : null,
+      refresh: again,
+      onarchived: again,
+      onundone: again,
+    });
   }
 
   function chapterHref(docId: DocId): string {
@@ -179,8 +265,33 @@
   {/if}
 {/snippet}
 
+{#snippet goneAction()}
+  {#if gone?.view}
+    <span bind:this={goneSlot}>
+      <Button
+        label={t("archive.volume.gone.see_archive")}
+        onclick={gone.view}
+      />
+    </span>
+  {/if}
+{/snippet}
+
 <article class="volume">
-  {#if error !== null}
+  {#if gone}
+    {@const name = t("library.story.volume_label", { number: gone.number })}
+    <a class="back" href={storyHref} bind:this={backLink}>
+      {t("library.volume.back")}
+    </a>
+    <h1>{name}</h1>
+    <EmptyState
+      title={t(
+        `archive.volume.gone.${gone.archived ? "archived" : "ungrouped"}`,
+        { volume: name },
+      )}
+      description={goneText}
+      actions={goneAction}
+    />
+  {:else if error !== null}
     <a class="back" href={storyHref} bind:this={backLink}>
       {t("library.volume.back")}
     </a>
@@ -236,6 +347,25 @@
             locked={readOnly}
             onclick={() => home && newDraft(home)}
           />
+          <span class="menu" bind:this={menuSlot}>
+            <MenuButton
+              items={[
+                {
+                  id: "archive",
+                  label: t("archive.volume.archive"),
+                  disabled: readOnly,
+                },
+              ]}
+              label={t("archive.volume.menu", {
+                volume: t("library.story.volume_label", { number }),
+              })}
+              onselect={() => archiveVolume(volume)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6 12h.01M12 12h.01M18 12h.01" />
+              </svg>
+            </MenuButton>
+          </span>
         </div>
         {#if reader.createError}
           <ErrorState error={reader.createError.error} />
@@ -268,6 +398,7 @@
           focusAt={draftsRead.focusAt}
           ontochapter={(draft: DraftRef, index: number) =>
             draftToChapter(draft, () => void readAgain(index))}
+          onarchive={archiveDraft}
         />
       {/key}
     {/if}
@@ -305,6 +436,15 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
+  }
+
+  .menu svg {
+    inline-size: var(--space-4);
+    block-size: var(--space-4);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
   }
 
   h1 {

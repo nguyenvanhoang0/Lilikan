@@ -220,6 +220,66 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
     );
 }
 
+// Nghiệm thu P-M84: chỉ cần có loại quan hệ là sao lưu Truyện từng dừng vì thiếu codec m03_rel.
+#[test]
+fn backs_up_a_story_that_has_relation_types() {
+    use lilikan_core::{
+        foundation::{
+            n1_vault::package::open_package,
+            n6_framework::configuration::{
+                CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set,
+            },
+        },
+        modules::m03_rel::seed_types,
+    };
+
+    let directory = tempfile::tempdir().unwrap();
+    let folder = directory.path().join("vault");
+    fs::create_dir(&folder).unwrap();
+    let (vault, _) = vault_open(VaultOpenReq {
+        op_id: OpId::new(),
+        workspace_directory: directory.path().join("data").to_str().unwrap().into(),
+        vault_folder: Some(folder.to_str().unwrap().into()),
+    })
+    .unwrap();
+    let story_id = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
+        .unwrap()
+        .story_id;
+    for key in ["wiki.prof", "wiki.rel"] {
+        cfg_module_set(
+            &vault,
+            CfgModuleSetReq {
+                op_id: OpId::new(),
+                target: ScopeTarget::Story(story_id),
+                change: ModuleChange::Feature {
+                    feature_key: key.into(),
+                    enabled: true.into(),
+                },
+            },
+            2,
+        )
+        .unwrap();
+    }
+    seed_types(&vault, story_id.0, 2).unwrap();
+    let (codecs, _) = super::package_codecs().unwrap();
+    let package = capture_package(
+        &vault,
+        &CaptureRequest {
+            destination: &folder,
+            job_id: Uuid::new_v4(),
+            scope: PackageScope::Story(story_id.0),
+            history: HistoryPolicy::Full,
+            policy_version: 1,
+            config_version: 1,
+        },
+        &codecs,
+        || false,
+    )
+    .unwrap();
+    let records = open_package(&package.directory, &codecs).unwrap().records;
+    assert!(records.iter().any(|record| record["kind"] == "rel_type"));
+}
+
 // Nghiệm thu P-M86: thiếu ở một chiều thì một mệnh đề cũng làm hỏng sao lưu hoặc phục hồi.
 // Đăng ký lại bị từ chối nghĩa là codec đã có mặt.
 #[test]

@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B50`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-B50`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,14 +19,14 @@
 | 4 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 81–169 | 81–169 | 342 |
 | 5 | `crates/lilikan-core/src/modules/m10_tr/review.rs` | dòng 19–125 | 19–125 | 432 |
 | 6 | `crates/lilikan-core/src/modules/m10_tr/types.rs` | dòng 52–112 | 52–112 | 241 |
-| 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 598–676 | 598–676 | 290 |
+| 7 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 598–676 | 598–676 | 284 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 66–130 | 66–130 | 279 |
-| 9 | `src-tauri/src/translation.rs` | dòng 1–60 | 1–60 | 169 |
+| 9 | `src-tauri/src/translation.rs` | dòng 1–60 | 1–60 | 163 |
 | 10 | `app/src/lib/features/translation/model.ts` | dòng 85–202 | 85–202 | 393 |
 | 11 | `app/src/lib/features/translation/TranslationView.svelte` | dòng 32–170 | 32–170 | 554 |
 | 12 | `app/src/lib/features/translation/CompareDialog.svelte` | dòng 1–150 | 1–150 | 463 |
-| 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 505–613 | 505–613 | 513 |
-| 14 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 341–352 | 341–352 | 139 |
+| 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 531–640 | 531–640 | 559 |
+| 14 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 341–352 | 341–352 | 169 |
 | 15 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 305–321 | 305–321 | 52 |
 | 16 | `crates/lilikan-core/src/foundation/n4_versions/content.rs` | dòng 70–95 | 70–95 | 93 |
 

@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Đối chiếu bản dịch, trang Truyện.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 6, 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`.
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 6, 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [đối chiếu mục đích 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-131.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B50](P-B50-noi-doi-chieu-ban-dich.md) ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), [P-M74](P-M74-luot-ra-ban-dich.md) đã gộp) ([P-E12](P-E12-thuat-ngu-ban-dich.md) đã gộp #1156); **Mở khóa** —
+- **Cần có trước** [P-B50](P-B50-noi-doi-chieu-ban-dich.md), [P-F58](P-F58-noi-mo-va-tao-ban-dich.md) ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), [P-M74](P-M74-luot-ra-ban-dich.md) đã gộp) ([P-E12](P-E12-thuat-ngu-ban-dich.md) đã gộp #1156); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -20,7 +20,7 @@
 
 ## Mục tiêu
 
-Tác giả chọn Chuẩn bị chương cho Chương 12, ngôn ngữ đích Anh, người nhận «Biên tập viên». Xem trước có bản gốc, 6 thuật ngữ đã duyệt, 3 hồ sơ. Bỏ một hồ sơ còn ẩn bí mật rồi xuất một tệp `.md`. Mở lại từ lịch sử thấy đúng nội dung đã xuất.
+Tác giả chọn Chuẩn bị chương cho Chương 12, ngôn ngữ đích Anh, người nhận «Biên tập viên». Xem trước có bản gốc, 6 thuật ngữ đã duyệt, 3 hồ sơ. Bỏ một hồ sơ còn ẩn bí mật, chọn «Kèm bản dịch EN» vì biên tập viên cần cả hai, viết lời nhắn rồi xuất một tệp `.md`. Mở lại từ lịch sử thấy đúng nội dung đã xuất.
 
 ## Phạm vi sửa
 
@@ -34,6 +34,9 @@ Tác giả chọn Chuẩn bị chương cho Chương 12, ngôn ngữ đích Anh,
 - Dòng đầu tệp cho người đọc: «Mùa gió chướng · Chương 12 · v2 · ngày xuất»; ID để cuối tệp.
 - Tác giả tự chọn hồ sơ bằng `wiki_profile_find`: gợi ý đọc `wiki_text_links`, tới đợt 5 mới có dữ liệu, nên danh sách gợi ý trống thì ẩn.
 - So ngôn ngữ theo mã gốc: «en-US» khớp «en».
+- **Dòng thuật ngữ kèm ghi chú** («Kiếm Tâm → Heart Sword · chỉ dùng khi Hạnh giễu»): thiếu nó thì hai cách dịch của một từ không ai hiểu chọn cái nào. Ghi chú có thể có điều riêng nên thấy ở xem trước và bỏ được từng dòng.
+- **«Lời nhắn cho người nhận»**: một ô, dùng mục `free` lõi đã có.
+- **«Kèm bản dịch <ngôn ngữ>»**: chỉ hiện khi Chương đã có bản dịch; vào tệp thành phần riêng sau bản gốc, ghi rõ phiên bản. Lõi nay nhận một Doc: phiếu cho phép nhận thêm một Doc dịch của chính Doc đó.
 - Thứ gì đi vào tệp phải thấy ở xem trước; giao diện không tự thêm. Dữ kiện theo mốc tắt thì chỉ xuất phần tác giả chọn đích danh.
 - Xem trước trả danh sách mục đã chọn mà không còn dùng được (hồ sơ vào Lưu trữ), để màn nêu tên, không bỏ lặng lẽ.
 - Wiki tắt vẫn xuất được bản văn và thuật ngữ.

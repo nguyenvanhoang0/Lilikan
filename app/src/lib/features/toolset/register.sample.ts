@@ -4,7 +4,7 @@ import ToolsetSample from "./ToolsetSample.svelte";
 
 export default [
   {
-    id: "toolset",
+    id: "toolset-sample",
     place: "story",
     titleKey: "toolset.page.title",
     order: 40,

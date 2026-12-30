@@ -2,6 +2,7 @@
 
 pub(crate) mod automatic;
 pub(crate) mod manual;
+pub(crate) use manual::VaultBackupGeneration;
 
 use std::{num::NonZeroU32, path::Path};
 
@@ -9,6 +10,7 @@ use lilikan_core::{
     common::{error::AppError, id::OpId},
     foundation::{
         n1_vault::{
+            backup::package_directory,
             jobs::{JobBatch, JobPhase, JobRequest, JobStatus},
             package::{
                 CodecRegistry, PackageCodec, PackageDiagnostic, RestoreCodec, RestoreCodecRegistry,
@@ -38,6 +40,7 @@ pub(crate) fn package_codecs()
 -> Result<(CodecRegistry<'static>, RestoreCodecRegistry<'static>), AppError> {
     use lilikan_core::modules::m01_idea::IdeaPackageCodec;
     use lilikan_core::modules::m02_wiki::{LegacyWikiCodec, WikiPackageCodec};
+    use lilikan_core::modules::m03_rel::RelationPackageCodec;
     use lilikan_core::modules::m04_tl::TimelineCodec;
     use lilikan_core::modules::m05_cal::CalendarPackageCodec;
     use lilikan_core::modules::m06_prop::PropositionPackageCodec;
@@ -56,6 +59,7 @@ pub(crate) fn package_codecs()
     register(&mut capture, &mut restore, &IdeaPackageCodec)?;
     register(&mut capture, &mut restore, &WikiPackageCodec)?;
     register(&mut capture, &mut restore, &LegacyWikiCodec)?;
+    register(&mut capture, &mut restore, &RelationPackageCodec)?;
     register(&mut capture, &mut restore, &TimelineCodec)?;
     register(&mut capture, &mut restore, &CalendarPackageCodec)?;
     register(&mut capture, &mut restore, &PropositionPackageCodec)?;
@@ -101,6 +105,7 @@ pub(crate) fn vault_backup_restore(
     let Some(destination) = choose_path(req.vault_folder, || state.pick_folder())? else {
         return Ok(VaultBackupRestoreRes::Cancelled);
     };
+    let source = package_directory(source);
     let job_id = req.op_id.0;
     let data = state.data_directory().clone();
     let identity = json!(["vault_backup_restore", source, destination]);
@@ -113,7 +118,17 @@ pub(crate) fn vault_backup_restore(
         None,
         false,
         || Ok(()),
-        move |_| run_restore(&data, &source, &destination, &jobs, job_id),
+        move |_| {
+            let registry = RegistryRestore(&data);
+            // Việc này đã được đánh dấu đang chạy trước khi tới đây.
+            registry.release(|id| jobs.is_running(id))?;
+            let result = run_restore(&data, &source, &destination, &jobs, job_id);
+            if result.is_err() {
+                // Lỗi dọn không che lỗi phục hồi: lượt sau dọn lại ở bước trên.
+                let _ = registry.release(|id| id != job_id && jobs.is_running(id));
+            }
+            result
+        },
     )?;
     Ok(VaultBackupRestoreRes::Accepted { job_id, diagnostic })
 }

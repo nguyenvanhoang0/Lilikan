@@ -13,6 +13,19 @@ use crate::{
 };
 mod label;
 mod scene_times;
+/// Các ca quy đổi dựng nhiều lịch trong một Truyện, điều `create_calendar` không cho.
+fn create_calendar(
+    t: &Transaction,
+    s: Uuid,
+    code: &str,
+    name: &str,
+    anchor: f64,
+    now: UtcMs,
+) -> Result<Uuid> {
+    let id = Uuid::new_v4();
+    insert_calendar(t, id, s, code, name, anchor, now)?;
+    Ok(id)
+}
 fn run(enabled: bool, test: impl FnOnce(&Transaction, Uuid)) {
     fixture(enabled, |vault, s| {
         vault
@@ -420,7 +433,7 @@ fn scope() {
                 |r| r.get::<_, [u8; 16]>(0),
             )
             .unwrap();
-        let fail = |id| create_calendar(t, id, "greg", "A", 0., 3).unwrap_err();
+        let fail = |id| super::create_calendar(t, OpId::new(), id, "greg", "A", 0., 3).unwrap_err();
         let e = fail(s);
         assert_eq!(e.code, "module.off");
         assert_eq!(e.detail.as_deref(), Some("tl.cal"));

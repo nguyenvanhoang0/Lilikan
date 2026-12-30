@@ -64,6 +64,8 @@
     onmove: (request: MoveRequest) => Promise<MoveOutcome>;
     // Hộp đã đóng, dù có ghi hay không.
     onclosed?: (() => void) | undefined;
+    // Không truyền thì menu không có «Lưu trữ».
+    onarchive?: ((chapter: StructureChapter) => void) | undefined;
     // Các lệnh của một lượt đổi nhãn, chạy lần lượt. Không truyền thì không có nút nhãn. Ném lỗi thì báo chưa đổi.
     // Trả hàm hoàn tác của lõi, gắn với Truyện lúc bấm; không trả thì ghép từ `undoStage` như bản mẫu.
     onstage?:
@@ -91,6 +93,7 @@
     onpreview,
     onmove,
     onclosed,
+    onarchive,
     onstage,
     onleft,
   }: Props = $props();
@@ -148,7 +151,7 @@
   }
 
   // Focus theo Chương ở chỗ mới; Chương đã rời danh sách thì về tiêu đề khối.
-  async function focusChapter(chapterId: ChapterId): Promise<void> {
+  export async function focusChapter(chapterId: ChapterId): Promise<void> {
     await tick();
     if (mounted && !list?.focusChapter(chapterId)) onleft();
   }
@@ -295,6 +298,7 @@
     {name}
     {onopen}
     {onopenaside}
+    {onarchive}
     onmove={(chapter: StructureChapter) => void open({ kind: "move", chapter })}
     onorder={(chapter: StructureChapter, side: Side, other: StructureChapter) =>
       void open({ kind: "order", chapter, side, other })}

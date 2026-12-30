@@ -29,7 +29,12 @@
     situation: ViewState;
     profileHref: (id: string) => string;
     onback: () => void;
-    // `edit`, `rename`, `merge`, `archive`.
+    // Lệnh trong «⋯»; bỏ trống thì là `edit`, `rename`, `merge`, `archive` của bản mẫu.
+    items?: readonly MenuItem[];
+    // Câu giải thích vì sao lệnh ghi bị mờ, đã qua t().
+    note?: string;
+    // Hồ sơ vừa mở nhận focus vào tiêu đề khi focus không ở phần tử nào.
+    focusTitle?: boolean;
     oncommand?: (command: string) => void;
     onadd?: (group: WikiGroupCode) => void;
     onretry: () => void;
@@ -43,22 +48,34 @@
     situation,
     profileHref,
     onback,
+    items,
+    note,
+    focusTitle = false,
     oncommand,
     onadd,
     onretry,
   }: Props = $props();
 
   let root = $state<HTMLDivElement>();
+  let heading = $state<HTMLHeadingElement>();
+  $effect(() => {
+    if (!heading || !focusTitle) return;
+    // Vỏ đặt focus rơi vào vùng cuộn chứa trang này.
+    const { activeElement } = heading.ownerDocument;
+    if (activeElement === null || activeElement.contains(heading))
+      heading.focus({ preventScroll: true });
+  });
   const uid = $props.id();
   const readOnly = $derived(situation === "read_only");
   const openQuotes = new SvelteSet<string>();
 
-  const commands = $derived<MenuItem[]>(
-    ["edit", "rename", "merge", "archive"].map((id) => ({
-      id,
-      label: t(`wiki_browse.command.${id}`),
-      disabled: readOnly,
-    })),
+  const commands = $derived<readonly MenuItem[]>(
+    items ??
+      ["edit", "rename", "merge", "archive"].map((id) => ({
+        id,
+        label: t(`wiki_browse.command.${id}`),
+        disabled: readOnly,
+      })),
   );
 
   interface ShownSection extends WikiSectionContent {
@@ -165,7 +182,9 @@
     />
   {:else}
     <header class="bar">
-      <h1>{result.row.title}</h1>
+      <h1 bind:this={heading} tabindex="-1">
+        {result.row.title}
+      </h1>
       <span class="types">{typeNames(types, result.row.types)}</span>
       {#if oncommand}<MenuButton
           items={commands}
@@ -177,6 +196,7 @@
           </svg>
         </MenuButton>{/if}
     </header>
+    {#if note}<p class="note" role="note">{note}</p>{/if}
     {#if result.archived}<p>{t("wiki_browse.archived")}</p>{/if}
     {#each filled as group (group.code)}
       <section class="card" aria-labelledby={`${uid}-${group.code}`}>
@@ -344,6 +364,17 @@
     font-size: var(--font-size-writing);
     font-weight: var(--font-weight-medium);
     line-height: var(--line-height-body);
+  }
+
+  /* Tiêu đề nhận focus để trình đọc màn hình bắt đầu từ đây, không phải chỗ bấm. */
+  h1:focus {
+    outline: none;
+  }
+
+  .note {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-secondary);
+    line-height: var(--line-height-secondary);
   }
 
   .types {

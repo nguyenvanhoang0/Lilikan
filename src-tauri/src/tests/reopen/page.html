@@ -75,8 +75,12 @@
 
   async function openVault() {
     if (traceStartup) await mark("vault-open-started");
-    const opened = await call("vault_open", { op_id: op(), vault_folder: null })
-      .catch(({ code }) => code);
+    const open = (folder) => call("vault_open", { op_id: op(), ...folder }).catch(({ code }) => code);
+    let opened = await open({ vault_folder: null });
+    // Chưa từng có kho thì lệnh trả `cancelled` (P-E71): dựng kho ở thư mục của bộ thử.
+    if (opened?.status === "cancelled") {
+      opened = await open({ vault_folder: globalThis.testVaultFolder, create_new: true });
+    }
     if (traceStartup) await mark("vault-open-replied");
     await call("cfg_diag_mark", {
       op_id: op(), observation: { kind: "ready", mark: "first_window" },

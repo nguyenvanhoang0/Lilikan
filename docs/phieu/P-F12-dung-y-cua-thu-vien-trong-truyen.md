@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m01_idea/copy.rs` | dòng 1–118 | 1–118 | 389 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 667–768 | 667–768 | 231 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 660–761 | 660–761 | 231 |
 | 3 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 578–620 | 578–620 | 909 |
 | 4 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 112–126 | 112–126 | 48 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 372–376 | 372–376 | 63 |
@@ -22,8 +22,8 @@
 | 7 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 44–59 | 44–59 | 69 |
 | 8 | `crates/lilikan-core/src/modules/m01_idea/commands.rs` | dòng 248–268 | 248–268 | 58 |
 | 9 | `app/src/lib/features/ideas/use-targets.ts` | dòng 102–131 | 102–131 | 89 |
-| 10 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 1–90 | 1–90 | 411 |
-| 11 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 578–622 | 578–622 | 80 |
+| 10 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 1–98 | 1–98 | 442 |
+| 11 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 571–615 | 571–615 | 80 |
 | 12 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 62–137 | 62–137 | 283 |
 | 13 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 275–310 | 275–310 | 106 |
 

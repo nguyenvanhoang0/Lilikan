@@ -2,6 +2,7 @@
 
 mod activity;
 mod backup;
+mod calendar;
 mod configuration;
 mod diagnostics;
 mod editor;
@@ -81,6 +82,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         configuration::cfg_local_get,
         configuration::cfg_local_set,
         configuration::cfg_scope_get,
+        configuration::cfg_tools_change,
+        configuration::cfg_tools_get,
         backup::vault_folder_relink,
         backup::vault_rebuild_folder,
         jobs::vault_job_status,
@@ -122,6 +125,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         idea::idea_review_close,
         wiki::wiki_section_add,
         wiki::wiki_section_create,
+        wiki::wiki_section_body_create,
         wiki::wiki_section_move,
         wiki::wiki_section_rename,
         wiki::wiki_section_hidden_set,
@@ -160,6 +164,22 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         timeline::tl_arc_save,
         timeline::tl_arc_archive,
         timeline::tl_arc_restore,
+        calendar::cal_list,
+        calendar::cal_get,
+        calendar::cal_template_list,
+        calendar::cal_create,
+        calendar::cal_update,
+        calendar::cal_rebuild,
+        calendar::cal_rebuild_undo,
+        calendar::cal_removal_preview,
+        calendar::cal_remove,
+        calendar::cal_restore,
+        calendar::cal_convert,
+        calendar::cal_scene_time_list,
+        calendar::cal_scene_time_set,
+        calendar::cal_scene_time_clear,
+        calendar::cal_scene_time_restore,
+        calendar::cal_scene_time_preview,
         journey::jour_session_list,
         journey::jour_note_list,
         journey::jour_note_add,
@@ -245,6 +265,7 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         version::ver_set_main,
         version::ver_restore,
         version::ver_compare,
+        version::ver_revision_get,
         search::search_query,
         search::search_status,
         search::search_target_resolve,

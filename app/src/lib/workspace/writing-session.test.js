@@ -1284,7 +1284,7 @@ test("Studio requests continue writing only for startup resume", async () => {
       target: {},
       commands: { edDocOpen: (req) => req },
       MAIN_PANE_ID: "main",
-      WORKSPACE_KEY: session.WORKSPACE_KEY,
+      workspace_key: session.WORKSPACE_KEY,
     });
     assert.equal(request.continue_writing, expected);
     assert.equal(request.is_main_pane, claim);

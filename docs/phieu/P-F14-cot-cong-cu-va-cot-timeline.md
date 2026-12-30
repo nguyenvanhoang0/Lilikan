@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, cột Timeline.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-59 đến HD-66. HD-58 (phím trên ray) ở [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md). TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-59. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 7. TL sửa 30/12 theo mô phỏng [#1326](https://github.com/nguyenvanhoang0/Lilikan/pull/1326).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-59 đến HD-66. HD-58 (phím trên ray) ở [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md). TL sửa 30/12 theo [đối chiếu mục đích 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-57, MD-59. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 7. TL sửa 30/12 theo mô phỏng [#1326](https://github.com/nguyenvanhoang0/Lilikan/pull/1326). Thêm hàng 12 theo [đối chiếu mục đích 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md) (TL 30/12).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1326 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B48](P-B48-noi-timeline-canh.md), [P-E19](P-E19-timeline-va-arc-that.md) đã gộp); **Mở khóa** —
@@ -13,15 +13,15 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 40–130 | 40–130 | 334 |
-| 2 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 340–401 | 340–401 | 157 |
+| 1 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 40–135 | 40–135 | 369 |
+| 2 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 345–406 | 345–406 | 157 |
 | 3 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 100–240 | 100–240 | 300 |
-| 4 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 200–275 | 200–275 | 184 |
+| 4 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 210–285 | 210–285 | 184 |
 | 5 | `docs/thiet-ke/van-ban/T4-Quy-tac-cot-cong-cu.md` | dòng 8–46 | 8–46 | 1.164 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 2183–2196 | 2183–2196 | 202 |
 | 7 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 250–270 | 250–270 | 264 |
 | 8 | `app/src/lib/features/scene-forms/scenes.ts` | dòng 100–155 | 100–155 | 243 |
-| 9 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 105–170 | 105–170 | 226 |
+| 9 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 115–180 | 115–180 | 226 |
 | 10 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–46 | 1–46 | 213 |
 | 11 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 92–215 | 92–215 | 413 |
 | 12 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 176–300 | 176–300 | 489 |
@@ -45,6 +45,7 @@ Mở cột Timeline cạnh Chương 12, kéo rộng, sang Thư viện rồi quay
 | 9 | Lề tính hai lần, nút rơi xuống hàng hai ở 280 px | một lề 16 px, đầu cột một hàng |
 | 10 | Bấm lại cảnh đang tô không bỏ tô | bấm lại thì bỏ tô; thanh «Đang tô đoạn 2–3 · Hiên nhà» kèm «Bỏ tô» nằm trên danh sách |
 | 11 | Cảnh dự kiến trong cột chỉ có tên và «Chưa có văn bản» (`scenes.ts` bỏ tóm tắt lõi đã trả) | hiện tóm tắt dưới tên, tối đa ba dòng, bấm thì mở đủ; có tóm tắt thì thôi câu «Chưa có văn bản» |
+| 12 | Truyện tắt Timeline mà nút vẫn nằm ở cột công cụ, bấm vào chỉ có câu «đang tắt» | cột chỉ hiện công cụ đang bật ở nơi đang viết (`StudioPage.svelte` nay đưa mọi bảng đã đăng ký); đổi khung sang Truyện khác thì cột theo; bảng đang mở của công cụ vừa tắt thì đóng lại (MD-137) |
 
 ## Phạm vi sửa
 

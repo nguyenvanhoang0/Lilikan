@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–205 | 60–205 | 443 |
+| 1 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 62–207 | 62–207 | 443 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/body.rs` | dòng 18–72 | 18–72 | 244 |
 | 3 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 155–245 | 155–245 | 307 |
 | 4 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 28–75 | 28–75 | 177 |

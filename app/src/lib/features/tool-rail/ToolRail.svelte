@@ -75,6 +75,11 @@
     lastId = toolId;
   }
 
+  // Mở một bảng từ nơi khác, như thanh trạng thái (P-E25). Bảng tác giả đã ẩn thì thôi.
+  export function show(toolId: string): void {
+    if (shown.some(({ id }) => id === toolId)) openTool(toolId);
+  }
+
   function closePanel(): void {
     openId = undefined;
     drag = undefined;

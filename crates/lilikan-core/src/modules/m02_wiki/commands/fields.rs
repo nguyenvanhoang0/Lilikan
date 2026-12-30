@@ -6,6 +6,7 @@ use super::super::{
     value::{self, AttributeValue, WriteAttribute},
 };
 use super::{AppError, Deserialize, OpId, Serialize, TS, UtcMs, Uuid, Vault};
+use crate::foundation::n3_editor::DocTarget;
 
 /// Giá trị gửi lên chỉ mang ID của tùy chọn hoặc đích.
 #[derive(Serialize, Deserialize, TS)]
@@ -150,6 +151,34 @@ pub fn wiki_section_create(
         Change::Create(&req.parent_code, &req.name, false),
     )?;
     Ok(WikiSectionCreateRes { section_code })
+}
+/// Yêu cầu tạo bài viết cho một mục.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiSectionBodyCreateReq {
+    /// ID lượt ghi.
+    pub op_id: OpId,
+    /// ID hồ sơ.
+    pub profile_id: Uuid,
+    /// Mã mục đã thêm vào hồ sơ, kể cả mục đang ẩn.
+    pub section_code: String,
+}
+/// Kết quả tạo bài viết.
+#[derive(Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WikiSectionBodyCreateRes {
+    /// Đích mở được ngay bằng `ed_doc_open`.
+    pub body: DocTarget,
+}
+/// Tạo bài rỗng cho mục, hoặc trả bài mục đã có. Giữ nguyên lỗi của M2.
+pub fn wiki_section_body_create(
+    vault: &Vault,
+    req: WikiSectionBodyCreateReq,
+    now: UtcMs,
+) -> Result<WikiSectionBodyCreateRes, AppError> {
+    let body =
+        section::create_section_body(vault, req.op_id, req.profile_id, &req.section_code, now)?;
+    Ok(WikiSectionBodyCreateRes { body })
 }
 /// Yêu cầu dời mục con.
 #[derive(Serialize, Deserialize, TS)]

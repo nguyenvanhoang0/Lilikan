@@ -18,9 +18,10 @@ use lilikan_core::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use tauri::State;
+use tauri::{AppHandle, Runtime, State};
 use uuid::Uuid;
 
+use super::automatic::{folder_available, notify_changed};
 use crate::{
     import_export::choose_path, jobs::JobSubmission, state::AppState,
     vault::package_scope::VaultPackageScope,
@@ -42,7 +43,8 @@ pub(crate) struct VaultBackupNowRes(JobSubmission);
 
 /// Nhận việc sao lưu theo phạm vi và trả ID. Lõi chốt biên nhận và đọc cờ hủy.
 #[tauri::command(async)]
-pub(crate) fn vault_backup_now(
+pub(crate) fn vault_backup_now<R: Runtime>(
+    app: AppHandle<R>,
     state: State<'_, AppState>,
     req: VaultBackupNowReq,
 ) -> Result<VaultBackupNowRes, AppError> {
@@ -87,28 +89,39 @@ pub(crate) fn vault_backup_now(
             let (codecs, _) = super::package_codecs()?;
             let codecs = with_extra_codec(codecs, codec.as_deref())?;
             let scope = PackageScope::from(req.scope);
-            with_backup_request(&destination, scope, manual_policy(scope), |request| {
-                if picked {
-                    // A16 kiểm cả đường dẫn đã phân giải trước khi N6 ghi đích mới.
-                    backup.status(request, &codecs)?;
-                    let path = destination.to_str().ok_or_else(|| {
-                        AppError::new("input.invalid").with_detail("Invalid backup path")
-                    })?;
-                    cfg_local_set(
-                        &vault,
-                        CfgLocalSetReq {
-                            op_id: req.op_id,
-                            key: DESTINATION.into(),
-                            target: None,
-                            value: json!(path),
-                        },
-                        crate::state::utc_now_ms()?,
-                    )?;
-                    automatic.destination_saved(path);
+            let result =
+                with_backup_request(&destination, scope, manual_policy(scope), |request| {
+                    if picked {
+                        // A16 kiểm cả đường dẫn đã phân giải trước khi N6 ghi đích mới.
+                        backup.status(request, &codecs)?;
+                        let path = destination.to_str().ok_or_else(|| {
+                            AppError::new("input.invalid").with_detail("Invalid backup path")
+                        })?;
+                        cfg_local_set(
+                            &vault,
+                            CfgLocalSetReq {
+                                op_id: req.op_id,
+                                key: DESTINATION.into(),
+                                target: None,
+                                value: json!(path),
+                            },
+                            crate::state::utc_now_ms()?,
+                        )?;
+                        automatic.destination_saved(path);
+                    }
+                    backup.run(job_id, request, &codecs, cancel)
+                });
+            // Chỉ nhớ lỗi ở nơi lưu đang dùng, để nơi khác mà tác giả đang thử vẫn được kiểm như trước.
+            if let Ok(Some(saved)) = saved_destination(&vault)
+                && Path::new(&saved) == destination
+            {
+                if result.is_ok() {
+                    automatic.manual_succeeded();
                 }
-                backup.run(job_id, request, &codecs, cancel)
-            })?;
-            automatic.manual_succeeded(scope);
+                automatic.settle(scope, &saved, &result);
+            }
+            notify_changed(&app);
+            result?;
             vault.job_status(job_id)
         },
     )?;
@@ -144,9 +157,9 @@ impl From<BackupState> for VaultBackupState {
     }
 }
 
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
-struct VaultBackupGeneration {
+pub(crate) struct VaultBackupGeneration {
     id: Uuid,
     directory: PathBuf,
     commit_seq: i64,
@@ -197,6 +210,18 @@ pub(crate) struct VaultBackupListRes {
     state: VaultBackupState,
     generations: Vec<VaultBackupGeneration>,
     coverage: Option<VaultBackupCoverage>,
+    failure: Option<VaultBackupFailure>,
+}
+
+/// Lỗi đầu tiên còn đúng ở nơi lưu đang dùng, của phạm vi nào cũng tính. Thư mục kho đang mất thì trống,
+/// vì lúc đó sao lưu tạm dừng chứ không lỗi.
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+struct VaultBackupFailure {
+    scope: VaultPackageScope,
+    /// Trống khi là Toàn Thư viện hoặc phạm vi chưa đặt tên.
+    title: String,
+    error: AppError,
 }
 
 /// Đọc trạng thái và độ phủ đã xác thực của đúng phạm vi và đích bên gọi gửi.
@@ -213,6 +238,7 @@ pub(crate) fn vault_backup_list(
             state: VaultBackupState::Pending,
             generations: Vec::new(),
             coverage: None,
+            failure: None,
         });
     };
     if destination.is_empty() {
@@ -224,16 +250,29 @@ pub(crate) fn vault_backup_list(
     let codec = state.extra_codec();
     let codecs = with_extra_codec(codecs, codec.as_deref())?;
     let scope = PackageScope::from(req.scope);
-    let failed = session.automatic.has_failed(scope, destination);
     let status = with_backup_request(
         Path::new(destination),
         scope,
         manual_policy(scope),
         |request| backup.status(request, &codecs),
     );
+    // Đọc sau `status`: lệnh đó có thể đã chờ lượt vừa xóa hoặc vừa ghi lỗi.
+    let failed = session.automatic.has_failed(scope, destination);
+    let failure = match &saved {
+        Some(saved) if folder_available(&session.vault)? => {
+            session.automatic.first_failure(&backup, saved)?
+        }
+        _ => None,
+    }
+    .map(|(scope, title, error)| VaultBackupFailure {
+        scope: scope.into(),
+        title,
+        error,
+    });
     let status = match status {
-        // Nơi lưu vẫn hỏng đúng như lượt tự động đã gặp: báo ở thẻ sao lưu, không trả thành lỗi của lệnh.
-        Err(error) if session.automatic.has_failed_with(destination, &error.code) => {
+        // Đã có lượt lỗi ở nơi lưu này: báo ở thẻ sao lưu, không trả thành lỗi của lệnh. Lỗi nay có thể khác
+        // lỗi đã nhớ (đầy đĩa rồi mới rút ổ).
+        Err(_) if session.automatic.has_failed_at(destination) => {
             return Ok(VaultBackupListRes {
                 destination: saved,
                 state: if failed {
@@ -243,6 +282,7 @@ pub(crate) fn vault_backup_list(
                 },
                 generations: Vec::new(),
                 coverage: None,
+                failure,
             });
         }
         status => status?,
@@ -257,6 +297,7 @@ pub(crate) fn vault_backup_list(
         },
         generations: status.generations.into_iter().map(Into::into).collect(),
         coverage: status.coverage.map(Into::into),
+        failure,
     })
 }
 

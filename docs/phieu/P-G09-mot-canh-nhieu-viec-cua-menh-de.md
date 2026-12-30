@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G09`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G09`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 80–260 | 80–260 | 638 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 300–460 | 300–460 | 568 |
+| 1 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 80–279 | 80–279 | 711 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/turns.rs` | dòng 320–483 | 320–483 | 591 |
 | 3 | `crates/lilikan-core/src/modules/m06_prop/answers/load.rs` | dòng 60–140 | 60–140 | 308 |
-| 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 235–256 | 235–256 | 63 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/tests/turns.rs` | dòng 1518–1612 | 1518–1612 | 338 |
+| 4 | `crates/lilikan-core/src/modules/m06_prop/turn_read.rs` | dòng 261–286 | 261–286 | 71 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/tests/turns.rs` | dòng 1545–1634 | 1545–1634 | 329 |
 | 6 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 990–1003 | 990–1003 | 333 |
 
 ## Mục tiêu

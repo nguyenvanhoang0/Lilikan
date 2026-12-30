@@ -18,15 +18,15 @@
     docHref: (target: DocTarget) => string;
     // Dòng phụ dưới tên, đã dịch.
     note?: string;
-    // Lệnh ở cuối mỗi dòng (phiếu P-B60). `index` là chỗ của dòng, để trả focus sau khi dòng rời danh sách.
-    action?: {
+    // Các lệnh ở cuối mỗi dòng (phiếu P-B60, P-E33). `index` là chỗ của dòng, để trả focus sau khi dòng rời danh sách.
+    actions?: readonly {
       label: string;
       locked: boolean;
       run: (draft: Draft, index: number) => void;
-    };
+    }[];
   }
 
-  let { library, home, first, docHref, note, action }: Props = $props();
+  let { library, home, first, docHref, note, actions = [] }: Props = $props();
 
   let more = $state.raw<readonly Draft[]>([]);
   // Vị trí lượt kế và tổng theo lượt tải sau cùng; `null` là mới có lượt đầu.
@@ -96,13 +96,13 @@
             {editedText(draft.updated_utc_ms)}
           </time>
         </a>
-        {#if action}
+        {#each actions as action (action.label)}
           <Button
             label={action.label}
             disabled={action.locked}
             onclick={() => action.run(draft, index)}
           />
-        {/if}
+        {/each}
       </li>
     {/each}
   </ul>

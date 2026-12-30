@@ -56,7 +56,7 @@ const menuButton = (page) =>
 async function openNewChapter(page, search = "") {
   await page.goto(`/${search}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Truyện chưa đặt tên",
   );
@@ -805,4 +805,111 @@ test("P-E56 case 2 a failed cancel in the Studio keeps the job and can be presse
     .toBe(2);
   await releaseHeld(page);
   await expect(jobCard(page)).toContainText("Đã dừng");
+});
+
+// Thẻ xuất lỗi (phiếu P-E70, hàng 7).
+const exportsOf = (page) => calls(page, "vaultExport");
+async function exportWith(page, faults, search = "") {
+  await installHooks(page);
+  await openNewChapter(page, search);
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(1);
+  for (const fault of faults) await addFault(page, fault);
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+}
+const failedJob = {
+  command: "vaultJobStatus",
+  patch: {
+    phase: "failed",
+    receipt: null,
+    error: { code: "io.permission", retry: false, detail: null, fields: null },
+  },
+};
+
+test("P-E70 an unanswered export is sent again with the same op_id", async ({
+  page,
+}) => {
+  await exportWith(page, [{ command: "vaultExport", code: "op.timeout" }]);
+  await expect(jobCard(page)).toContainText("Lỗi");
+  await jobButton(page, "Thử lại").click();
+  await expect(jobCard(page)).toContainText("Xong");
+  const [first, second] = await exportsOf(page);
+  expect(second).toEqual(first);
+});
+
+test("P-E70 a failed export is retried as a new run of the same chapter", async ({
+  page,
+}) => {
+  await installHooks(page);
+  await openNewChapter(page);
+  const other = new URL(page.url()).hash;
+  await page.keyboard.type("Chương kia.");
+  await page.getByRole("link", { name: /^← / }).click();
+  await page.getByRole("button", { name: "Chương mới" }).click();
+  await expect(editor(page)).toBeFocused();
+  await expect
+    .poll(() => calls(page, "vaultChapterMarkdownGet").then((l) => l.length))
+    .toBe(2);
+  await addFault(page, failedJob);
+  await menuButton(page).click();
+  await page.getByRole("menuitem", { name: "Xuất Markdown…" }).click();
+  await expect(jobCard(page)).toContainText("Lỗi");
+  // Sang Chương khác rồi mới bấm: vẫn xuất Chương cũ.
+  await page.evaluate((hash) => (location.hash = hash), other);
+  await expect(editor(page)).toHaveText("Chương kia.");
+  await jobButton(page, "Thử lại").click();
+  await expect(jobCard(page)).toContainText("Xong");
+  const [first, second] = await exportsOf(page);
+  expect(second.op_id).not.toBe(first.op_id);
+  expect({ ...second, op_id: "" }).toEqual({ ...first, op_id: "" });
+});
+
+test("P-E70 changing the folder starts a new run there", async ({ page }) => {
+  await exportWith(page, [{ command: "vaultExport", code: "op.timeout" }]);
+  await expect(jobCard(page)).toContainText("Lỗi");
+  await addFault(page, { command: "vaultFolderPick", replace: null });
+  await jobButton(page, "Đổi nơi lưu…").click();
+  // Bỏ hộp chọn thì thẻ còn nguyên, chưa gửi gì.
+  await expect
+    .poll(() => calls(page, "vaultFolderPick").then((l) => l.length))
+    .toBe(2);
+  await expect(jobButton(page, "Thử lại")).toBeEnabled();
+  expect(await exportsOf(page)).toHaveLength(1);
+  await jobButton(page, "Đổi nơi lưu…").click();
+  await expect(jobCard(page)).toContainText("Xong");
+  const [first, second] = await exportsOf(page);
+  expect(second.op_id).not.toBe(first.op_id);
+  expect(second.replace_existing).toBe(false);
+  expect(second.scope).toEqual(first.scope);
+});
+
+test("P-E70 after a refused folder picker, retry opens it again", async ({
+  page,
+}) => {
+  await exportWith(page, [
+    { command: "vaultFolderPick", code: "io.permission" },
+  ]);
+  await expect(jobCard(page)).toContainText("Lỗi");
+  await jobButton(page, "Thử lại").click();
+  await expect(jobCard(page)).toContainText("Xong");
+  expect(await calls(page, "vaultFolderPick")).toHaveLength(2);
+  expect(await exportsOf(page)).toHaveLength(1);
+});
+
+test("P-E70 resending keeps the choice to replace the old file", async ({
+  page,
+}) => {
+  await exportWith(page, [], "?export-conflict=1");
+  const dialog = page.getByRole("dialog", { name: "Thay tệp cũ?" });
+  await expect(dialog).toBeVisible();
+  await addFault(page, { command: "vaultExport", code: "op.timeout" });
+  await dialog.getByRole("button", { name: "Thay tệp cũ" }).click();
+  await expect(jobCard(page)).toContainText("Lỗi");
+  await jobButton(page, "Thử lại").click();
+  await expect(jobCard(page)).toContainText("Xong");
+  const [, second, third] = await exportsOf(page);
+  expect(second.replace_existing).toBe(true);
+  expect(third).toEqual(second);
 });

@@ -2,6 +2,7 @@
      Lượt đọc lỗi thì mục đó vắng, lần lưu, đổi Doc hoặc trở lại cửa sổ kế tiếp đọc lại. -->
 <script lang="ts">
   import type { WritingCommands } from "../lib/bridge/commands";
+  import type { BackupScope } from "../lib/bridge/backup-commands";
   import type { ScopeFeatures } from "../lib/bridge/scope-features";
   import { readTodayGoal } from "./today-goal";
   import StatusBar from "../lib/features/resume/StatusBar.svelte";
@@ -33,6 +34,9 @@
     editTab: string;
     mainTab: string;
     readOnly: boolean;
+    // Tăng sau mỗi lượt ghi phiên bản: bản chính có thể đổi mà bản đang mở thì không (P-E25).
+    versionWrites: number;
+    onversions: () => void;
     onleave: () => void;
   }
 
@@ -48,9 +52,12 @@
     editTab,
     mainTab,
     readOnly,
+    versionWrites,
+    onversions,
     enabled,
     ontoggle,
     readBackup,
+    backupChanges,
     onreview,
     onbackup,
     onleave,
@@ -103,6 +110,7 @@
 
   $effect(() => {
     void visit;
+    void versionWrites;
     const key = docKey;
     if (key === null) {
       versions = null;
@@ -159,9 +167,23 @@
     );
   });
 
+  // Chuỗi như `docKey`. Bản thảo độc lập là một phạm vi sao lưu riêng.
+  const backupKey = $derived.by(() => {
+    if (story === undefined || !target) return null;
+    const scope: BackupScope = story
+      ? { kind: "story", id: story }
+      : { kind: "library_item", id: target.doc_id };
+    return JSON.stringify(scope);
+  });
+
   $effect(() => {
     void visit;
-    return load(readBackup, (value) => (backup = value));
+    void backupChanges;
+    const key = backupKey;
+    return load(
+      () => readBackup(key === null ? null : (JSON.parse(key) as BackupScope)),
+      (value) => (backup = value),
+    );
   });
 
   const version = $derived(
@@ -213,13 +235,14 @@
   {values}
   enabled={on}
   offered={LIVE_STATUS_ITEMS}
-  actions={["review_queue", "last_backup"]}
+  actions={["review_queue", "last_backup", "version"]}
   backupError={backup?.failed ?? false}
   {readOnly}
   ontoggle={(id: StatusItemId) => ontoggle(id)}
   onitem={(id: StatusItemId | "save") => {
     if (id === "review_queue" && story) onreview(story);
     else if (id === "last_backup") onbackup();
+    else if (id === "version") onversions();
   }}
   onretry={() => void pane?.saveAgain()}
   {onbackup}

@@ -1,4 +1,5 @@
 //! Nghiệm thu P-C26 qua IPC: cfg_scope_get (Thư viện, Truyện, Quyển, chỉ đọc, lỗi) và library_id trên Kệ.
+//! Cuối tệp: nghiệm thu P-E04, `cfg_tools_get` và `cfg_tools_change`.
 
 use lilikan_core::{
     common::id::{LibraryId, OpId, StoryId},
@@ -178,4 +179,159 @@ fn cfg_scope_get_reads_library_story_volume_and_preserves_errors() {
         json!({ "target": { "kind": "volume", "id": volume_a } }),
     );
     assert_eq!(ro_volume["features"]["idea.quick"]["value"], json!(false));
+}
+
+/// Kho có một Truyện, một Quyển; trả đích của từng nơi theo dạng dây.
+fn tools_vault(root: &std::path::Path) -> (Harness, serde_json::Value, serde_json::Value) {
+    let app = start(root, "vault");
+    app.open_vault();
+    let story = app.call("lib_story_create", json!({ "op_id": op() }))["story_id"].clone();
+    let volume = app.call(
+        "lib_volume_create",
+        json!({ "op_id": op(), "story_id": story }),
+    )["volume_id"]
+        .clone();
+    (
+        app,
+        json!({ "kind": "story", "id": story }),
+        json!({ "kind": "volume", "id": volume }),
+    )
+}
+
+fn wiki_off() -> serde_json::Value {
+    json!({ "kind": "switch", "module": "m02_wiki", "on": false })
+}
+
+/// Nghiệm thu P-E04: đọc công cụ ở ba phạm vi; Thư viện không cần ID; đích không có trả nguyên mã lõi.
+#[test]
+fn cfg_tools_get_reads_three_scopes_and_keeps_the_core_code() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, story, volume) = tools_vault(root.path());
+    for target in [json!({ "kind": "library" }), story, volume] {
+        let read = app.call("cfg_tools_get", json!({ "target": target }));
+        assert_eq!(read["kit"], json!(null));
+        assert_eq!(read["own_modules"], json!([]));
+        assert_eq!(read["stamp"].as_str().unwrap().len(), 64);
+        let features = &read["configuration"]["features"];
+        assert_eq!(features["wiki.prof"]["value"], json!(true));
+        assert_eq!(features["wiki.prop"]["value"], json!(false));
+    }
+    let missing = json!({ "target": { "kind": "story", "id": Uuid::new_v4() } });
+    let error = app.invoke("cfg_tools_get", missing).unwrap_err();
+    assert_eq!(error["code"], "notfound.object");
+}
+
+/// Nghiệm thu P-E04: xem trước không ghi, áp rồi hoàn tác; gửi lại cùng `op_id` không tạo lượt thứ hai.
+#[test]
+fn cfg_tools_change_previews_applies_and_undoes() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, story, volume) = tools_vault(root.path());
+    let read = |target: &serde_json::Value| app.call("cfg_tools_get", json!({ "target": target }));
+    let start = read(&story);
+
+    let seen = app.call(
+        "cfg_tools_change",
+        json!({ "op_id": op(), "target": story, "stamp": null,
+                "action": { "kind": "preview", "edit": wiki_off() } }),
+    );
+    assert_eq!(seen["before"]["modules"]["m03_rel"], "basic");
+    assert_eq!(seen["after"]["modules"]["m03_rel"], "off");
+    assert_eq!(seen["volumes"], json!([]));
+    assert_eq!(read(&story), start);
+
+    let apply = json!({ "op_id": op(), "target": story, "stamp": seen["stamp"],
+                        "action": { "kind": "apply", "edit": wiki_off() } });
+    let done = app.call("cfg_tools_change", apply.clone());
+    assert_eq!(done["after"], seen["after"]);
+    let applied = read(&story);
+    assert_eq!(applied["own_modules"], json!(["m02_wiki"]));
+    assert_eq!(applied["stamp"], done["stamp"]);
+    assert_eq!(
+        read(&volume)["configuration"]["features"]["wiki.prof"]["value"],
+        json!(false)
+    );
+    assert_eq!(app.call("cfg_tools_change", apply.clone()), done);
+    assert_eq!(read(&story), applied);
+
+    let undo = json!({ "op_id": op(), "target": story, "stamp": null,
+                       "action": { "kind": "undo", "op_id": apply["op_id"] } });
+    app.call("cfg_tools_change", undo.clone());
+    assert_eq!(read(&story), start);
+    // Hoàn tác mất kết quả rồi bấm lại: vẫn báo xong, không báo «đã đổi tiếp».
+    app.call("cfg_tools_change", undo);
+    assert_eq!(read(&story), start);
+}
+
+/// Nghiệm thu P-E04: dấu cũ, lượt đã đổi tiếp, lượt không có và thao tác sai trả nguyên mã lõi, không ghi.
+#[test]
+fn cfg_tools_change_keeps_every_core_code() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, story, _) = tools_vault(root.path());
+    let send = |stamp: &serde_json::Value, action: serde_json::Value| {
+        let op_id = op();
+        let req = json!({ "op_id": op_id, "target": story, "stamp": stamp, "action": action });
+        (json!(op_id), app.invoke("cfg_tools_change", req))
+    };
+    let code = |sent: (
+        serde_json::Value,
+        Result<serde_json::Value, serde_json::Value>,
+    )| { sent.1.unwrap_err()["code"].clone() };
+    let none = json!(null);
+    let old = app.call("cfg_tools_get", json!({ "target": story }))["stamp"].clone();
+    let (first, done) = send(&old, json!({ "kind": "apply", "edit": wiki_off() }));
+    let stamp = done.unwrap()["stamp"].clone();
+
+    assert_eq!(
+        code(send(&old, json!({ "kind": "apply", "edit": wiki_off() }))),
+        "conflict.stale"
+    );
+    let wiki_on = json!({ "kind": "switch", "module": "m02_wiki", "on": true });
+    send(&stamp, json!({ "kind": "apply", "edit": wiki_on }))
+        .1
+        .unwrap();
+    assert_eq!(
+        code(send(&none, json!({ "kind": "undo", "op_id": first }))),
+        "conflict.state"
+    );
+    assert_eq!(
+        code(send(&none, json!({ "kind": "undo", "op_id": op() }))),
+        "notfound.object"
+    );
+    let unknown = json!({ "kind": "reset", "module": "m99" });
+    assert_eq!(
+        code(send(&none, json!({ "kind": "preview", "edit": unknown }))),
+        "input.invalid"
+    );
+}
+
+/// Nghiệm thu P-E04 (P-C25 câu 1): Quyển ghim Quan hệ, Truyện về Viết tự do thì vẫn áp được và dòng Quyển nêu Wiki còn thiếu.
+#[test]
+fn cfg_tools_change_names_the_missing_root_of_a_volume() {
+    let root = tempfile::tempdir().unwrap();
+    let (app, story, volume) = tools_vault(root.path());
+    let apply = |target: &serde_json::Value, edit: serde_json::Value| {
+        let stamp = app.call("cfg_tools_get", json!({ "target": target }))["stamp"].clone();
+        app.call(
+            "cfg_tools_change",
+            json!({ "op_id": op(), "target": target, "stamp": stamp,
+                    "action": { "kind": "apply", "edit": edit } }),
+        )
+    };
+    for on in [false, true] {
+        apply(
+            &volume,
+            json!({ "kind": "switch", "module": "m03_rel", "on": on }),
+        );
+    }
+    let done = apply(
+        &story,
+        json!({ "kind": "kit", "base": "free", "packs": [] }),
+    );
+    let after = &done["volumes"][0]["after"];
+    assert_eq!(done["volumes"][0]["volume_id"], volume["id"]);
+    assert_eq!(after["modules"]["m03_rel"], "basic");
+    assert_eq!(
+        after["missing_dependencies"]["m03_rel"],
+        json!(["m02_wiki"])
+    );
 }

@@ -60,17 +60,20 @@ export function ideaText(value: string): string | undefined {
   return value.trim() || undefined;
 }
 
-// `busy`: chưa ghi được, ô phải giữ chữ.
-export type SaveOutcome = "saved" | "busy";
+// `busy`: chưa ghi được, ô phải giữ chữ. `pending`: nơi gọi giữ chữ và tự báo kết quả (phiếu P-E29).
+export type SaveOutcome = "saved" | "busy" | "pending";
 
 type KeyPress = Pick<
   KeyboardEvent,
   "key" | "ctrlKey" | "shiftKey" | "altKey" | "metaKey"
->;
+> &
+  Partial<Pick<KeyboardEvent, "code">>;
 
 export function isQuickIdeaKey(event: KeyPress): boolean {
   return (
-    event.key.toLowerCase() === "i" &&
+    // Đang ghép chữ thì trình duyệt báo phím là «Process», chỉ còn mã phím.
+    (event.key.toLowerCase() === "i" ||
+      (event.key === "Process" && event.code === "KeyI")) &&
     event.ctrlKey &&
     event.shiftKey &&
     !event.altKey &&
