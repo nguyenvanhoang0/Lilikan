@@ -43,7 +43,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | M7 bước 2 | Mốc đang thử và chốt cả nhóm (TM-01, TM-02), nhân vật biết và tiết lộ, xem theo đối tượng (TL-08); ô chọn sự kiện, giờ, đoạn văn khi ghi (phần màn của P-K01, P-K02); «Có gì đổi?» ở cột Duyệt Wiki sau khi viết xong Chương, sau P-E48 và P-E43 (MD-90) | 5–7 | P-M85, P-E43 |
 | M3 bước 2 | Quan hệ nâng cao: sư môn, bậc con (tầng 1 đến 9), nối hai hệ bậc, mạng toàn Truyện; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) | 4–6 | P-E38, P-F24 |
 | M4 bước 3 | Làn góc nhìn (TL-06), kiểu xem Ngang; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) ở `tl.multi` | 3–4 | P-F26, P-F27 |
-| Chẩn đoán | Tạo gói chẩn đoán, xem trước phần đưa vào rồi mới lưu tệp | 1–2 | P-F28 |
+| Chẩn đoán | Tạo gói chẩn đoán, xem trước phần đưa vào rồi mới lưu tệp; công tắc tắt và nút xóa tệp báo lỗi (MD-180) | 1–2 | P-F28 |
 | M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); loại «Quên, thôi tin» (MD-82); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
 | M8 bước 2 | Sản lượng theo tháng, năm; chuỗi ngày viết (mặc định tắt, có ngày nghỉ); xuất nhật ký (MD-113, MD-115) | 2–3 | P-F49, P-F51 |
 | M9 bước 2 | Lịch đăng theo từng nơi, gỡ và đăng lại (MD-125, TD-03, mức Nâng cao). Tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) ở «Lịch đăng» | 2–3 | P-F57 |
@@ -76,3 +76,4 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 17. **Đã chốt 30/12 14:09:** lấy lại Quyển vừa cất thì hồ sơ, ý, cảnh dự kiến về lại Quyển (P-G33).
 18. **Đã chốt 30/12 15:41:** cảnh chưa ghi giờ vẫn là việc trong Cần xử lý khi bật Thời gian thế giới hoặc Lịch; tắt thì không. Bật rồi thì chỉ tính cảnh viết từ lúc bật, phần trước chỉ vào khi tác giả bấm quét (P-G39, P-E40).
 19. Bản đầu có trang «Thư viện chức năng» ở Trợ giúp hay không: mọi chức năng, một câu, nơi mở, chỗ bật (KHUNG-06, chốt 02/12; MD-175). TL đề xuất có, chỉ là danh mục; đếm số lần dùng để đợt 6.
+20. Có chặn WebView2 gửi báo cáo sập tới Microsoft không (MD-179). Nay theo lựa chọn chẩn đoán của Windows trên máy; bản chụp lúc sập có thể lẫn chữ đang viết. TL đề xuất chặn trước bản beta; không chặn thì trang «Dữ liệu của bạn» phải nói thẳng.

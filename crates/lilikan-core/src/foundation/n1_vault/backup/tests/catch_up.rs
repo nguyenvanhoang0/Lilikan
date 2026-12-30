@@ -38,7 +38,7 @@ fn story(f: &Fixture, title: &str, chapters: usize) -> PackageScope {
     scope
 }
 
-fn rename(f: &Fixture, scope: PackageScope, title: &str) {
+pub(super) fn rename(f: &Fixture, scope: PackageScope, title: &str) {
     let PackageScope::Story(id) = scope else {
         unreachable!()
     };
@@ -269,7 +269,7 @@ fn eventless_scene() {
     );
 }
 
-fn save(editor: &Editor, target: DocTarget, text: &str) -> Uuid {
+pub(super) fn save(editor: &Editor, target: DocTarget, text: &str) -> Uuid {
     let initial = editor.ed_doc_open(open_doc(target)).unwrap();
     let token = editor.acquire_edit_rights(target, "primary").unwrap();
     let content = serde_json::json!({
@@ -293,7 +293,7 @@ fn save(editor: &Editor, target: DocTarget, text: &str) -> Uuid {
         .revision_id
 }
 
-fn draft(f: &Fixture) -> (Editor, DocTarget, PackageScope) {
+pub(super) fn draft(f: &Fixture) -> (Editor, DocTarget, PackageScope) {
     let (editor, target) = independent_doc(&f.vault);
     f.vault
         .write(DbFile::Workspace, |tx| {

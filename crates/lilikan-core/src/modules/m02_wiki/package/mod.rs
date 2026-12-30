@@ -5,6 +5,7 @@ mod conflicts;
 mod copies;
 mod incoming;
 mod load;
+mod placed;
 mod records;
 
 use std::collections::BTreeSet;
@@ -25,7 +26,7 @@ use crate::{
 };
 
 use super::PROFILE_KIND;
-use records::{MERGE, Record, RefState, unreadable};
+use records::{ADOPTION, IDEA_KIND, MERGE, Record, RefState, TEXT_LINK, unreadable};
 
 /// Đường dẫn tới bài viết của từng mục trong bản ghi hồ sơ.
 const SECTION_BODY: &str = "sections[].body_doc_id";
@@ -60,8 +61,20 @@ impl PackageCodec for WikiPackageCodec {
                 ("kept_profile_id", PROFILE_KIND),
                 ("merged_profile_id", PROFILE_KIND),
             ],
-            _ => &[],
+            Some(kind) => placed::references(kind),
+            None => &[],
         }
+    }
+
+    fn anchor_bindings(
+        &self,
+        record: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        placed::anchors(record["kind"].as_str().unwrap_or_default())
+    }
+
+    fn capture_parent(&self, record: &Value) -> Option<(&'static str, &'static str)> {
+        (record["kind"] == ADOPTION).then_some(("idea_id", IDEA_KIND))
     }
 
     fn validate(&self, record: &Value) -> Result<(), AppError> {
@@ -128,6 +141,46 @@ impl RestoreCodec for WikiPackageCodec {
         PackageCodec::reference_targets(self, record)
     }
 
+    fn anchor_bindings(
+        &self,
+        record: &Value,
+    ) -> &'static [(&'static str, &'static str, &'static str, &'static str)] {
+        PackageCodec::anchor_bindings(self, record)
+    }
+
+    fn import_parent(&self, record: &Value) -> Option<(&'static str, &'static str)> {
+        match record["kind"].as_str() {
+            Some(TEXT_LINK) => Some(("doc_id", "doc")),
+            Some(ADOPTION) => Some(("idea_id", IDEA_KIND)),
+            _ => None,
+        }
+    }
+
+    fn import_child_present(
+        &self,
+        db: &Connection,
+        record: &Value,
+    ) -> Result<Option<bool>, AppError> {
+        Ok(match Record::decode(record)? {
+            Record::Link(link) => Some(link.is_present(db)?),
+            Record::Adoption(adoption) => Some(adoption.is_present(db)?),
+            _ => None,
+        })
+    }
+
+    // Hồ sơ đích phải có trong gói, nhưng việc đổi theo bản sao do `placed` quyết định.
+    fn required_targets(&self, record: &Value) -> Result<Vec<(String, Uuid)>, AppError> {
+        let target = match Record::decode(record)? {
+            Record::Link(link) => link.profile_id,
+            Record::Adoption(adoption) => Some(adoption.profile_id),
+            _ => None,
+        };
+        Ok(target
+            .map(|id| (PROFILE_KIND.to_owned(), id))
+            .into_iter()
+            .collect())
+    }
+
     fn optional_reference_targets(
         &self,
         record: &Value,
@@ -187,6 +240,7 @@ impl RestoreCodec for WikiPackageCodec {
                     })
                     .collect());
             }
+            Record::Link(_) | Record::Adoption(_) => return Ok(Vec::new()),
         };
         let Some(details) = profile.details else {
             return Ok(Vec::new());

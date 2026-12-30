@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 07:55 (UTC+07:00)
 - **Ảnh hưởng đến** Hành trình viết, Thư viện, thẻ Viết tiếp.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-109, MD-110, MD-111 phần ghi chú. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 10, 11, 12.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 7:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0713-muc-tieu-hanh-trinh.md), MD-107, MD-109, MD-110, MD-111 phần ghi chú. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 8:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0830.md), mục 3, 10, 11, 12. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G20](P-G20-phien-dang-viet-va-phien-gan-nhat.md) ([P-E34](P-E34-noi-san-luong.md) đã gộp #1295); **Mở khóa** [P-G21](P-G21-ghi-viec-da-lam-ngoai-soan-thao.md)
@@ -18,7 +18,7 @@
 | 3 | `app/src/lib/features/journey/journey.ts` | dòng 1–220 | 1–220 | 941 |
 | 4 | `app/src/lib/features/journey/journal.ts` | dòng 1–148 | 1–148 | 508 |
 | 5 | `app/src/lib/features/journey/vi.json` | dòng 1–133 | 1–133 | 979 |
-| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 128–190 | 128–190 | 395 |
+| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 115–177 | 115–177 | 411 |
 
 ## Mục tiêu
 
@@ -39,6 +39,12 @@ Bệnh ba tuần, mở lại Hành trình viết: «Kỳ này không có phiên.
 | 9 | Ghi chú mới nhất ở một phiên **có sửa bài của thẻ** | một dòng ở thẻ Viết tiếp, bấm thì tới phiên đó, «×» thì ẩn dòng; không bắt ghim; không có thì không có dòng |
 | 10 | Ghim cột mốc | ở Thư viện, dưới thẻ Viết tiếp có «Xong cảnh chậu mai · 01/12», bấm thì mở Cột mốc; nhiều ghim thì hiện cái đứng đầu; không ghim thì không có dòng |
 | 11 | Tắt «Mục tiêu, phiên viết»; kho chỉ đọc | hai dòng ở Thư viện ẩn; nút ghi mờ kèm lý do |
+| 12 | Ngày tắt ghi, bấm từ Sản lượng sang; danh sách Phiên của kỳ có ngày đó | «Ngày này chưa đo vì đã tắt ghi.»; danh sách có hàng «Chưa đo». Nay nói «không có phiên viết» (HD-225) |
+| 13 | Đổi kỳ mà lượt đọc phiên lỗi; lần đọc đầu lỗi | đầu trang, tab, bộ lọc còn nguyên; câu lỗi và Thử lại nằm trong mục Phiên; Sản lượng, Cột mốc vẫn dùng được (HD-226) |
+| 14 | Lưu, ẩn, ghim, đổi tên cột mốc bị lỗi | ô chỉ đóng khi ghi xong; lỗi báo dưới ô hay ở đúng hàng, có Thử lại và Bỏ (HD-227) |
+| 15 | Phiên 0 phút; phạm vi «Tất cả» có hai Truyện | có dòng phụ nói vì sao 0 phút; có tên Truyện (HD-228) |
+| 16 | Hoàn tác mục tiêu; Thử lại; đổi kỳ lỗi | focus về nút đã bấm, không về `body` (HD-231) |
+| 17 | Phiên qua nửa đêm; Truyện tên 100 ký tự | «03/12 · 23:48–00:13 hôm sau» trên một dòng; ô Phạm vi có bề rộng tối đa, cắt bằng «…», có chú giải đủ tên (HD-233) |
 
 ## Phạm vi sửa
 

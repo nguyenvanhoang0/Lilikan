@@ -125,13 +125,13 @@ Thư viện › Soạn thảo · Mùa gió chướng
 Tình huống
 Đặt lại điểm
 (logo)
-### Thư viện
-Viết tiếp
-Mục lục · Quyển 2 · Gió chướng
-11Bến đợiVI v2 · bản chính
-12Cầu Bến GióVI v3.2 · bản chính · đang viết VI v5
-Mở
-13Nước ròngVI v1 · bản chính
+Thư viện
+## Mùa gió chướng
+Mục lục
+Danh sách
+Mở bản chính
+Chưa chọn mục nào
+Chọn một mục ở danh sách để đọc.
 Mọi thay đổi đã lưu
 Về Thư viện
 Kho đang mở chỉ đọc. Mở được, chưa sửa được; điểm Viết tiếp giữ nguyên.
@@ -140,7 +140,7 @@ Gõ thử một chữ ở đoạn đang đứng
 Mọi thay đổi đã lưu
 Hoàn tác
 Xem trong Lưu trữ
-Viết tiếp mở đúng bản, nhánh và đoạn đang viết lần trước trên máy này (VI v5 · đoạn 14), kể cả khi khác bản chính. Mở từ Mục lục luôn mở bản chính VI v3.2. Gõ thử một chữ để thấy điểm Viết tiếp dời theo chỗ vừa sửa. Đổi Tình huống để xem lối dự phòng khi vị trí mất, bản ở Lưu trữ hoặc máy mới.
+Viết tiếp mở đúng bản, nhánh và đoạn đang viết lần trước trên máy này (VI v5 · đoạn 14), kể cả khi khác bản chính. Mở bản chính ở trang đọc luôn mở VI v3.2. Gõ thử một chữ để thấy điểm Viết tiếp dời theo chỗ vừa sửa. Đổi Tình huống để xem lối dự phòng khi vị trí mất, bản ở Lưu trữ hoặc máy mới.
 ### 6 · Bảng và đặc tả
 Danh mục lệnh: lệnh rời menu vẫn có ở đây với đích và điều kiện; bốn điểm vào bộ duyệt hồ sơ; tình huống chung; đặc tả màn.
 #### Danh mục lệnh
@@ -243,7 +243,7 @@ Mỗi lần bấm hoặc phím tính một thao tác. Chuột phải và Shift+F
 | Soạn thảo · cột Phiên bản | Mở ở khung Phụ, So sánh, Tạo phiên bản…, Đặt làm bản chính…, cảnh báo điểm gộp. | F5 N11; F3 hàng Phiên bản |
 | Đầu tài liệu | Nhãn phiên bản đang mở và chip nhánh. | A1.2 hàng 17 |
 | A13 | Vùng bấm 32 px; menu mốc; «+n mốc». | F4 §3 |
-| Thư viện, trang Truyện · Viết tiếp | Mở theo điểm cục bộ; dải nêu lối dự phòng khi điểm hỏng; điểm hiện tại ghi ở thẻ Viết tiếp, không đưa lên thanh trạng thái (22/12). | A1.2 hàng 17; F5 N11 |
+| Thư viện, trang Truyện · Viết tiếp | Mở theo điểm cục bộ; dải nêu lối dự phòng khi điểm hỏng; điểm hiện tại ghi ở trang đọc của Chương đang viết, không đưa lên thanh trạng thái (22/12). | A1.2 hàng 17; F5 N11 |
 
 ### 9 · Bảng tương tác
 Theo thiet-ke-man §5.
@@ -277,8 +277,8 @@ Chạy được trên các bản thử ở mục 1–3 và 5; ca bản đồ th�
 | +10 mốc | A13 mục 2 · bấm «+n» ở VI v5, lọc «5.7» | Còn một mốc; chọn thì thanh dưới đổi theo |
 | Mốc đã mất | Mở một mốc đã bị xóa từ liên kết cũ | Báo lỗi, không mở mốc |
 | Viết tiếp khác bản chính | Mục 5 · Viết tiếp | Mở VI v5 · đoạn 14, chip «bản đang viết» |
-| Mục lục mở bản chính | Mục 5 · Mục lục › Chương 12 › Mở | Mở VI v3.2; điểm Viết tiếp giữ VI v5 tới khi gõ |
-| Gõ dời điểm | Mục 5 · Mở từ Mục lục › Gõ thử › Về Thư viện | Viết tiếp nay là VI v3.2 · đoạn 1; Hoàn tác trả lại |
+| Mục lục mở bản chính | Mục 5 · Chương 12 › Mở bản chính | Mở VI v3.2; điểm Viết tiếp giữ VI v5 tới khi gõ |
+| Gõ dời điểm | Mục 5 · Mở bản chính › Gõ thử › Về Thư viện | Viết tiếp nay là VI v3.2 · đoạn 1; Hoàn tác trả lại |
 | Lối dự phòng | Mục 5 · Tình huống «Mất vị trí» / «Bản đã vào Lưu trữ» / «Máy mới» | Đoạn 13 / bản chính có Xem trong Lưu trữ / bản chính kèm lý do |
 
 #### Còn chờ chốt

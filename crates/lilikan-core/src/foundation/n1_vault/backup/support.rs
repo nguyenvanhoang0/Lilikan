@@ -73,6 +73,27 @@ pub(super) fn active_story_count(tx: &Transaction<'_>) -> Result<u32, AppError> 
     )?)
 }
 
+/// Giờ của lượt lưu mới nhất trong phạm vi, đọc trong ảnh chụp của gói. Bài của hồ sơ Dùng chung không
+/// tính: đổi Wiki thì bản lấy giờ công bố (P-G15). Toàn Thư viện giữ theo nhịp riêng nên trả rỗng.
+pub(super) fn latest_saved_utc_ms(
+    tx: &Transaction<'_>,
+    scope: PackageScope,
+) -> Result<Option<i64>, AppError> {
+    let (query, id) = match scope {
+        PackageScope::Library => return Ok(None),
+        PackageScope::Story(id) => (
+            "SELECT MAX(r.saved_utc_ms) FROM objects o JOIN doc_revisions r ON r.doc_id=o.object_id
+             WHERE o.owner_scope_id=?1 AND o.lifecycle <> 'purged_stub'",
+            id,
+        ),
+        PackageScope::LibraryItem(id) => (
+            "SELECT MAX(saved_utc_ms) FROM doc_revisions WHERE doc_id=?1",
+            id,
+        ),
+    };
+    Ok(tx.query_row(query, [id.as_bytes()], |row| row.get(0))?)
+}
+
 pub(super) fn scope_title(vault: &Vault, scope: PackageScope) -> Result<String, AppError> {
     // Bản thảo đã dời vào Truyện thì không còn là phạm vi riêng, `source` từ chối.
     source(vault, scope)?;
