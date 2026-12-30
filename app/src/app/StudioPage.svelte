@@ -101,7 +101,7 @@
   import { EditHandover } from "../lib/workspace/edit-handover";
   import { provideStudio } from "../lib/workspace/studio-context";
   import type { IncidentNotice } from "../lib/workspace/incident";
-  import type { DocPaneApi } from "./doc-pane";
+  import type { DocPaneApi, SceneOpening } from "./doc-pane";
   import DocPane from "./DocPane.svelte";
   import DocTitle from "./DocTitle.svelte";
   import StudioStatus from "./StudioStatus.svelte";
@@ -129,6 +129,8 @@
     // Điểm của không gian khi Studio mở từ Viết tiếp lúc khởi động, cùng đích với `target`.
     resume: StartupResume | null;
     searchOpening: SearchOpenTarget | null;
+    // Cảnh vừa bấm ở Timeline: tô và cuộn tới khi Chương mở xong.
+    sceneOpening: SceneOpening | null;
     status: StudioStatusOptions;
     features: ScopeFeatures;
     // Trình soạn đã nhận được chữ (phiếu P-B61).
@@ -191,6 +193,7 @@
     onopenview,
     resume,
     searchOpening,
+    sceneOpening,
     status,
     features,
     oneditable,
@@ -825,7 +828,38 @@
       editPane?.save() ?? Promise.reject(new Error("No frame is being edited")),
     show: showDoc,
   });
-  provideSceneBook(new SceneBook(untrack(() => commands)));
+  const scenes = new SceneBook(untrack(() => commands));
+  provideSceneBook(scenes);
+
+  // Tô đoạn bằng đúng cách của cột Timeline (phiếu P-F26).
+  $effect(() => {
+    if (!sceneOpening) return;
+    const { target: doc, scene } = sceneOpening;
+    const { chapter_id, scene_id } = scene;
+    untrack(() => {
+      scenes.pick(chapter_id, scene_id);
+      void scenes.load({
+        context_id: doc.context_id,
+        chapter_id,
+        volume_id: null,
+      });
+    });
+    // Nút «Bỏ tô» nằm ở cột; cột đang đóng thì bấm hay gõ vào bài là bỏ tô.
+    const page = globalThis.document;
+    const drop = ({ target: at }: Event) => {
+      if (!(at instanceof Element) || !at.closest(".ProseMirror")) return;
+      if (!page.querySelector("[data-scene-panel]"))
+        scenes.pick(chapter_id, null);
+      stop();
+    };
+    const stop = () => {
+      page.removeEventListener("pointerdown", drop, true);
+      page.removeEventListener("beforeinput", drop, true);
+    };
+    page.addEventListener("pointerdown", drop, true);
+    page.addEventListener("beforeinput", drop, true);
+    return stop;
+  });
 
   // ---------- phiên bản (phiếu P-E25) ----------
 

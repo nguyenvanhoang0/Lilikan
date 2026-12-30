@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F42`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F42`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,9 +19,9 @@
 | 4 | `app/src/lib/features/settings-writing/colors.ts` | dòng 1–11 | 1–11 | 49 |
 | 5 | `app/src/lib/features/settings-writing/ItemDialog.svelte` | dòng 300–330 | 300–330 | 66 |
 | 6 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 1–20 | 1–20 | 178 |
-| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 480 |
-| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 174 |
-| 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 297 |
+| 7 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 101–225 | 101–225 | 528 |
+| 8 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 325–373 | 325–373 | 143 |
+| 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 523–693 | 523–693 | 331 |
 | 10 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 1–60 | 1–60 | 422 |
 
 ## Mục tiêu

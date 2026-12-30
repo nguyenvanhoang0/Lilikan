@@ -29,7 +29,10 @@ export interface BookState {
     readonly volume_id: VolumeId;
     readonly title: string;
   }[];
-  readonly chapters: readonly (Omit<BoardChapter, "arc_ids"> & {
+  readonly chapters: readonly (Omit<
+    BoardChapter,
+    "arc_ids" | "kind_id" | "doc_id" | "scenes"
+  > & {
     readonly context_id: string;
   })[];
   readonly scenes: readonly BookScene[];
@@ -88,6 +91,9 @@ export function readBoard(state: BookState, timelineId: string): Board | null {
         volume_id,
         title,
         chapter_no,
+        kind_id: "main",
+        doc_id: null,
+        scenes: [],
         arc_ids: arcIds(chapter_id),
       })),
     unallocated: planned(null),

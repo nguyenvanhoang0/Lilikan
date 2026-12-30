@@ -2,21 +2,24 @@
 
 - **Tạo lúc** 2026-12-30 18:50 (UTC+07:00)
 - **Ảnh hưởng đến** Khởi động, Viết tiếp.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md), MD-185 (mức đỏ).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md), MD-185 (mức đỏ). TL sửa 30/12 theo mô phỏng [#1484](https://github.com/nguyenvanhoang0/Lilikan/pull/1484).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1484 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G40`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**7 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G40`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 250–460 | 250–460 | 703 |
 | 2 | `crates/lilikan-core/src/foundation/n4_versions/tests/continue_writing.rs` | dòng 490–540 | 490–540 | 139 |
-| 3 | `app/src/app/App.svelte` | dòng 1040–1080 | 1040–1080 | 206 |
-| 4 | `app/src/app/App.svelte` | dòng 1650–1672 | 1650–1672 | 70 |
+| 3 | `app/src/app/App.svelte` | dòng 1040–1080 | 1040–1080 | 222 |
+| 4 | `app/src/app/App.svelte` | dòng 1650–1672 | 1650–1672 | 53 |
+| 5 | `src-tauri/src/editor.rs` | dòng 265–300 | 265–300 | 114 |
+| 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 320–420 | 320–420 | 295 |
+| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 50–147 | 50–147 | 294 |
 
 ## Mục tiêu
 
@@ -34,7 +37,7 @@
 |---|---|---|
 | 1 | Đoạn chứa con trỏ đã xóa, mốc cũ dùng để dò bị hỏng | mở đúng Chương, bản mới nhất, ở đầu bài (`DocumentStart`) |
 | 2 | Như ca 1 nhưng mốc nằm ở đường kế thừa của nhánh | như ca 1 |
-| 3 | Bản đang viết của Chương 12 hỏng | màn lỗi có «Đọc lại» (chính) và «Mở Thư viện»; câu nêu tên Chương khi biết |
+| 3 | Bản đang viết của Chương 12 hỏng | màn lỗi có «Đọc lại» (chính) và «Mở Thư viện»; câu lỗi như `loi.toml`, không nêu tên Chương, vì lệnh trả lỗi không mang tên |
 | 4 | Bấm «Mở Thư viện» ở ca 3 | vào Thư viện như khi chưa có điểm viết tiếp; Truyện khác, Cài đặt, sao lưu dùng được; thẻ Viết tiếp báo lỗi như nay |
 | 5 | Lỗi tạm thời (`db.busy`) | như nay: «Đọc lại» là đủ |
 | 6 | Mở lại app sau ca 4 | điểm cũ còn, lại vào ca 3 nếu chưa viết ở đâu khác |
@@ -43,12 +46,14 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n3_editor/resume.rs`, bộ thử ở `n3_editor/`, `n4_versions/tests/continue_writing.rs`; `src-tauri/src/editor.rs` và chỗ ghi chẩn đoán (ca 8, mã trong `danh_muc_ma.toml`, phiếu cho phép); `app/src/app/App.svelte`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
+`crates/lilikan-core/src/foundation/n3_editor/resume.rs`, bộ thử ở `n3_editor/`, `n4_versions/tests/continue_writing.rs`; `src-tauri/src/editor.rs`, `crates/lilikan-core/src/foundation/n6_framework/diagnostics/`, `docs/phat-trien/sqlite/danh_muc_ma.toml` (một loại mẫu mới cho ca 8, phiếu cho phép); `app/src/app/App.svelte`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; tệp sinh.
 
 ## Hợp đồng
 
 - Chỉ nuốt lỗi đọc nội dung của **mốc cũ** trong hàm dò hàng xóm (`db.integrity`, `io.unreadable`); lỗi bận, lỗi mã khác vẫn trả lên.
 - Ca `damaged_history_is_not_purged` đổi kỳ vọng: nay trả bài ở đầu, và mốc hỏng **vẫn còn** trong kho.
+- Chỉ bọc lượt **đọc nội dung** của mốc cũ; hai lượt tra bảng trước nó mà lỗi thì vẫn trả lên.
+- Ca 8 theo khuôn mẫu `search_index` của P-G26 vừa gộp. Lõi báo mã lỗi cho adapter qua một hàm nội bộ, **không** đổi kiểu trả của `ed_resume_get`.
 - «Mở Thư viện» đi đúng đường `point = null` đang có, không viết đường thứ hai.
 - [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) sửa cùng `App.svelte`, màn kho hỏng: bên gộp sau lấy `main`. Phục hồi khi cả kho hỏng là [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md).
 

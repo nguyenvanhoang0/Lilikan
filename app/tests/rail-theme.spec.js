@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { composite, contrast } from "./support/contrast.js";
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -86,33 +87,6 @@ async function paint(page, background, color) {
       return result;
     },
     [background, color],
-  );
-}
-
-function composite(color, background) {
-  const [r, g, b, alpha = 1] = color.match(/[\d.]+/g).map(Number);
-  return [r, g, b].map(
-    (channel, index) => channel * alpha + background[index] * (1 - alpha),
-  );
-}
-
-function contrast(color, background) {
-  const luminance = (rgb) =>
-    rgb
-      .map((channel) => {
-        const value = channel / 255;
-        return value <= 0.04045
-          ? value / 12.92
-          : ((value + 0.055) / 1.055) ** 2.4;
-      })
-      .reduce(
-        (sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index],
-        0,
-      );
-  const foreground = luminance(composite(color, background));
-  const base = luminance(background);
-  return (
-    (Math.max(foreground, base) + 0.05) / (Math.min(foreground, base) + 0.05)
   );
 }
 
@@ -249,7 +223,7 @@ test("B40 sizes the rail logo and keeps it within the compact rail", async ({
   const searchBox = await search.boundingBox();
   const libraryLabel = await library.locator("[data-nav-label]").boundingBox();
   const searchLabel = await search.locator("[data-nav-label]").boundingBox();
-  expect([logoBox.width, logoBox.height]).toEqual([28, 28]);
+  expect([logoBox.width, logoBox.height]).toEqual([20, 20]);
   expect(libraryBox.height).toBeCloseTo(searchBox.height, 1);
   expect(Math.abs(libraryLabel.x - searchLabel.x)).toBeLessThanOrEqual(0.5);
 
@@ -258,7 +232,7 @@ test("B40 sizes the rail logo and keeps it within the compact rail", async ({
   const compactLogo = await logo.boundingBox();
   const outer = await nav.boundingBox();
   expect([compactLibrary.width, compactLibrary.height]).toEqual([40, 40]);
-  expect([compactLogo.width, compactLogo.height]).toEqual([28, 28]);
+  expect([compactLogo.width, compactLogo.height]).toEqual([20, 20]);
   expect(compactLogo.x - compactLibrary.x).toBeCloseTo(
     (compactLibrary.width - compactLogo.width) / 2,
     1,
@@ -632,7 +606,7 @@ test("B92 renders the logo in all four rail positions and only outside the shell
     await expect(nav.getByLabel("Lilikan")).toHaveCount(0);
     await expect(svg).toHaveAttribute("viewBox", "0 0 64 64");
     const box = await svg.boundingBox();
-    expect([box.width, box.height], position).toEqual([28, 28]);
+    expect([box.width, box.height], position).toEqual([20, 20]);
     await expect(svg.locator("path.dots"), position).toHaveCSS(
       "fill",
       active ? "rgb(224, 174, 138)" : "rgb(196, 118, 76)",

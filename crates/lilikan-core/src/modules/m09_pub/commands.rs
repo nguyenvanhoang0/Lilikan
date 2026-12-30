@@ -1,7 +1,7 @@
 //! Hợp đồng IPC của Tiến độ và đăng kỳ. Kiểu truyền tách khỏi kiểu của ca dùng.
 use super::{
-    NewPublication, ProgressSummary, Publication, PublicationScope, PublicationTarget,
-    PublishedRevision,
+    BatchOutcome, BatchPublication, NewPublication, ProgressSummary, Publication, PublicationBatch,
+    PublicationEdit, PublicationPick, PublicationScope, PublicationTarget, PublishedRevision,
 };
 use crate::{
     common::{
@@ -172,6 +172,101 @@ pub struct PubRecordBindReq {
 #[derive(Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct PubRecordBindRes {}
+
+/// Ngày đăng mới. Độ lệch là số phút cộng vào UTC (UTC+07:00 là 420).
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PubRecordDate {
+    pub published_utc_ms: UtcMs,
+    pub tz_offset_min: i32,
+}
+
+/// Sửa một lần đăng. `date`, `revisions` trống là giữ nguyên; `published_link` luôn là giá trị mới,
+/// trống là không có liên kết; `revisions` rỗng là chưa rõ bản.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PubRecordUpdateReq {
+    pub op_id: OpId,
+    pub publication_id: Uuid,
+    #[ts(optional)]
+    pub date: Option<PubRecordDate>,
+    pub published_link: Option<String>,
+    #[ts(optional)]
+    pub revisions: Option<Vec<PubRevision>>,
+}
+/// Đã sửa.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PubRecordUpdateRes {}
+
+/// Một lần đăng, hoặc cả lượt ghi nhiều Chương theo mã lượt.
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[serde(tag = "kind", content = "id", rename_all = "snake_case")]
+#[ts(export)]
+pub enum PubRecordPick {
+    Publication(Uuid),
+    Batch(Uuid),
+}
+
+/// Bỏ lần ghi nhầm trong một nhánh.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PubRecordVoidReq {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub pick: PubRecordPick,
+}
+/// Đã bỏ, lịch sử còn nguyên.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PubRecordVoidRes {}
+
+/// Trả lại lần đã bỏ trong một nhánh.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PubRecordRestoreReq {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub pick: PubRecordPick,
+}
+/// Đã trả lại.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PubRecordRestoreRes {}
+
+/// Lần đăng của một Chương trong lượt ghi nhiều. `revisions` rỗng là chưa rõ bản.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PubRecordItem {
+    pub chapter_id: ChapterId,
+    pub revisions: Vec<PubRevision>,
+    pub date: PubRecordDate,
+}
+/// Ghi lần đăng của nhiều Chương vào một đích; `op_id` là mã lượt.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PubRecordAddManyReq {
+    pub op_id: OpId,
+    pub context_id: ContextId,
+    pub language_tag: String,
+    pub target_id: Uuid,
+    pub items: Vec<PubRecordItem>,
+}
+/// Chương đã có lần đăng ở đích.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PubBlockedChapter {
+    pub chapter_id: ChapterId,
+    pub title: String,
+}
+/// Đã ghi cả lượt, hoặc vướng và không ghi gì.
+#[derive(Debug, Serialize, Deserialize, TS)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+#[ts(export)]
+pub enum PubRecordAddManyRes {
+    Recorded { batch_id: Uuid },
+    Blocked { chapters: Vec<PubBlockedChapter> },
+}
 
 /// Một Chương ở một đích.
 #[derive(Debug, Serialize, Deserialize, TS)]
@@ -370,6 +465,108 @@ pub fn pub_record_bind(
         now,
     )?;
     Ok(PubRecordBindRes {})
+}
+
+impl From<PubRecordPick> for PublicationPick {
+    fn from(pick: PubRecordPick) -> Self {
+        match pick {
+            PubRecordPick::Publication(id) => Self::Publication(id),
+            PubRecordPick::Batch(id) => Self::Batch(id),
+        }
+    }
+}
+
+/// Sửa ngày, liên kết, bản của một lần đăng. Lỗi theo `update_publication`.
+pub fn pub_record_update(
+    vault: &Vault,
+    req: PubRecordUpdateReq,
+    now: UtcMs,
+) -> Result<PubRecordUpdateRes, AppError> {
+    let revisions = req.revisions.map(published_revisions);
+    super::update_publication(
+        vault,
+        req.publication_id,
+        &PublicationEdit {
+            published: req
+                .date
+                .map(|date| (date.published_utc_ms, date.tz_offset_min)),
+            published_link: req.published_link.as_deref(),
+            revisions: revisions.as_deref(),
+        },
+        now,
+    )?;
+    Ok(PubRecordUpdateRes {})
+}
+
+/// Bỏ lần ghi nhầm hoặc cả lượt. Lỗi theo `void_publications`.
+pub fn pub_record_void(
+    vault: &Vault,
+    req: PubRecordVoidReq,
+    now: UtcMs,
+) -> Result<PubRecordVoidRes, AppError> {
+    super::void_publications(vault, req.context_id, req.pick.into(), now)?;
+    Ok(PubRecordVoidRes {})
+}
+
+/// Trả lại lần đã bỏ hoặc cả lượt. Lỗi theo `restore_publications`.
+pub fn pub_record_restore(
+    vault: &Vault,
+    req: PubRecordRestoreReq,
+    now: UtcMs,
+) -> Result<PubRecordRestoreRes, AppError> {
+    super::restore_publications(vault, req.context_id, req.pick.into(), now)?;
+    Ok(PubRecordRestoreRes {})
+}
+
+/// Ghi lần đăng của nhiều Chương. Lỗi theo `record_publications`.
+pub fn pub_record_add_many(
+    vault: &Vault,
+    req: PubRecordAddManyReq,
+    now: UtcMs,
+) -> Result<PubRecordAddManyRes, AppError> {
+    let rows: Vec<_> = req
+        .items
+        .into_iter()
+        .map(|item| {
+            (
+                item.chapter_id,
+                item.date,
+                published_revisions(item.revisions),
+            )
+        })
+        .collect();
+    let items: Vec<_> = rows
+        .iter()
+        .map(|(chapter_id, date, revisions)| BatchPublication {
+            chapter_id: *chapter_id,
+            revisions,
+            published_utc_ms: date.published_utc_ms,
+            tz_offset_min: date.tz_offset_min,
+        })
+        .collect();
+    let outcome = super::record_publications(
+        vault,
+        req.op_id,
+        &PublicationBatch {
+            context_id: req.context_id,
+            language_tag: &req.language_tag,
+            target_id: req.target_id,
+            items: &items,
+        },
+        now,
+    )?;
+    Ok(match outcome {
+        BatchOutcome::Recorded(batch_id) => PubRecordAddManyRes::Recorded { batch_id },
+        BatchOutcome::Blocked(chapters) => PubRecordAddManyRes::Blocked {
+            chapters: chapters
+                .into_iter()
+                .map(|chapter| PubBlockedChapter {
+                    chapter_id: chapter.chapter_id,
+                    title: chapter.title,
+                })
+                .collect(),
+        },
+    })
 }
 
 /// Đọc các lần đăng của một Chương, cả khi tính năng tắt. Lỗi theo `list_publications`.

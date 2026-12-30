@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. Gộp P-G23 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-94, MD-95. Gộp hai việc vì cùng phải dựng lại chỉ mục một lần. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 7, 10. TL sửa 30/12 theo mô phỏng [#1459](https://github.com/nguyenvanhoang0/Lilikan/pull/1459). TL chốt 30/12 theo mô phỏng vòng 2 [#1471](https://github.com/nguyenvanhoang0/Lilikan/pull/1471).
+- **Bản sửa của** Không có. Gộp P-G23 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 5:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0515-tim-kiem.md), MD-94, MD-95. Gộp hai việc vì cùng phải dựng lại chỉ mục một lần. TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 7, 10. TL sửa 30/12 theo mô phỏng [#1459](https://github.com/nguyenvanhoang0/Lilikan/pull/1459). TL chốt 30/12 theo mô phỏng vòng 2 [#1471](https://github.com/nguyenvanhoang0/Lilikan/pull/1471). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
 
 - **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N5, N7) · **Mô phỏng** #1471 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) đã gộp #1344); **Mở khóa** [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -51,7 +51,7 @@ Tác giả nhớ «Cầu Bến Gió» là tên một Chương: gõ vào Tìm ki�
 | 6 | Ctrl+F trong bài; tô vùng khớp; Thay | cùng luật; Thay chỉ đổi đúng vùng khớp, không đổi cách đặt dấu ở chỗ khác |
 | 7 | Khớp tên và khớp nội dung cùng lúc; chỉ gõ một phần tên («Bến Gió») | dòng khớp tên đứng trước mọi dòng nội dung, khớp trọn tên đứng trước khớp một phần; số đoạn không đếm dòng khớp tên (nay đã đúng, là ca hồi quy) |
 | 6b | Ctrl+F gõ dở «Hò» | vẫn thấy «Hòa», như nay: khớp khi chữ gốc **hoặc** chữ đã quy khớp |
-| 7b | Chương có bản chính và bản dịch | một dòng khớp tên, chỉ từ Doc vai trò `main` |
+| 7b | Chương có bản chính và bản dịch | một dòng khớp tên cho mỗi Chương; chỉ tên **bản dịch** khớp («Windmill Bridge») thì dòng đó ghi «EN», mở bản dịch |
 | 8 | Tìm ngay sau khi nâng cấp, chỉ mục mới chưa dựng xong; kho chỉ đọc | ra như trước khi nâng cấp; kho chỉ đọc dùng mãi chỉ mục cũ, không trống |
 | 9 | 3.000 Chương, dựng lại chỉ mục | thời gian ghi số đo, không chặn viết |
 
@@ -64,7 +64,7 @@ Tác giả nhớ «Cầu Bến Gió» là tên một Chương: gõ vào Tìm ki�
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4): phép quy đặt cạnh phép NFC ở bộ phân tích có dấu, cùng một bảng cho lõi và giao diện, có ca chuẩn chung. Đổi bộ phân tích thì tăng phiên bản và dựng lại theo Thiết kế SQLite §12.3. Cách của [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) không áp được, vì `search_query` bỏ qua mọi chỉ mục khác phiên bản: giữ luật phiên bản 1 để đọc chỉ mục cũ tới khi chỉ mục mới được công bố.
 - Đổi tên Chương đã phát `structure.updated`, bản thảo thành Chương phát `structure.created` và xóa tên Doc mà không báo: bộ chiếu của Doc nghe thêm **cả hai**, không thêm sự kiện mới.
 - `fold-vi.ts` giữ nguyên, chỉ để bỏ dấu; phép quy hai cách đặt dấu là hàm riêng cạnh nó. 17 ca và 52 câu mẫu chỉ đổi số phiên bản; ca mới cho phép quy để ở bộ thử riêng.
-- Dòng khớp tên chỉ từ Doc vai `main`; chữ của vai `part` vẫn tìm như nay. Ctrl+F giữ câu báo «khác chữ hoa đầu» như nay.
+- Dòng khớp tên lấy từ Doc vai `main`, và từ bản dịch khi [P-G25](P-G25-ban-dich-thuoc-chuong.md) đã gộp (chưa gộp thì ghi Bàn giao); chữ của vai `part` vẫn tìm như nay. Ctrl+F giữ câu báo «khác chữ hoa đầu» như nay.
 - #1365 đang sửa `query.rs`, `m01_idea/search.rs`: nên chờ nó gộp rồi mới bắt đầu.
 - Tên Chương lấy ở `chapters.title`, không ở `docs.title` (P-A49 giữ trống).
 - [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md), [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md) cùng sửa `query.rs`: bên gộp sau lấy `main`. Khớp tên hồ sơ trong bài (P-K05) theo cùng bảng: ghi vào Bàn giao để phiếu đó nhận.
@@ -97,7 +97,7 @@ Viết xong Chương 12, lưu, rồi mất điện. Mở lại: chữ còn đủ
 | 5 | Mốc của chỉ mục vượt sự kiện **cuối cùng của kho**; thiếu tệp; tệp hỏng | theo luật dựng lại sẵn có |
 | 5b | Chỉ mục cũ chưa có mốc (bản trước phiếu này) | mở được ngay, dựng lại ở nền một lần |
 | 5c | Phần thiếu dài hơn hạn giữ sự kiện (90 ngày) | dựng lại từ đầu, không báo đã đủ |
-| 5d | Kho chỉ đọc mà chỉ mục lùi | không ghi gì; trạng thái nói chưa đủ, không báo đã cập nhật |
+| 5d | Kho chỉ đọc mà chỉ mục lùi, khác phiên bản hoặc chưa có mốc | không ghi gì; trạng thái nói chưa đủ, không báo đã cập nhật |
 | 6 | Phục hồi, nhập gói, đổi kho | không lấy mốc của kho cũ |
 
 ### Phạm vi sửa
@@ -110,7 +110,7 @@ Viết xong Chương 12, lưu, rồi mất điện. Mở lại: chữ còn đủ
 - Câu ở `docs/phat-trien/sqlite/` còn nói con trỏ là nguồn duy nhất của «đã lập chỉ mục tới đâu»: sửa theo cách đã chọn.
 - Mất điện thật không dựng được ở bộ thử: ca 1, 2 chép tệp chỉ mục trước lô rồi trả lại.
 - [P-C36](P-C36-mo-kho-lon-nhanh.md) sửa lúc mở chỉ mục, [P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) thêm nguồn: bên gộp sau lấy `main`.
-- Kho chỉ đọc mà chỉ mục chưa đủ: lõi ở đây chỉ bảo đảm không ghi gì và không báo đã đủ; cờ `stalled` để màn nói đúng là việc của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md) (#1409, đã duyệt).
+- Kho chỉ đọc mà chỉ mục chưa đủ: lõi ở đây chỉ bảo đảm không ghi gì và không báo đã đủ; cờ `stalled` (đã có từ [P-G26](P-G26-chi-muc-loi-de-lai-dau.md)) đúng ở cả ba trường hợp của ca 5d.
 
 ### Miền hỗ trợ
 
