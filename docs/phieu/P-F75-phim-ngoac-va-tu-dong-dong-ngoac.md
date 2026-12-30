@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** vùng viết, Cài đặt › Soạn thảo.
 - **Bản sửa của** Không có. Chủ dự án yêu cầu 30/12 21:05; 21:11 chốt bỏ Ctrl: đang bôi chữ thì gõ thẳng dấu ngoặc. Thanh nổi khi bôi chữ đã có năm loại ngoặc ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), Phần 2); chưa gõ thẳng được và chưa tự đóng. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo mô phỏng [#1531](https://github.com/nguyenvanhoang0/Lilikan/pull/1531). TL chốt 31/12 theo mô phỏng vòng 2 [#1554](https://github.com/nguyenvanhoang0/Lilikan/pull/1554).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Danh mục, UI/UX · **Mô phỏng** #1554 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Danh mục, UI/UX · **Mô phỏng** #1554 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -107,8 +107,8 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca. Ca 12 trong bộ thử bằng chuỗi sự kiện ghép chữ như các ca Telex sẵn có.
-- [ ] Bộ thử của trình soạn và thanh nổi đạt, không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca. Ca 12 trong bộ thử bằng chuỗi sự kiện ghép chữ như các ca Telex sẵn có.
+- [x] Bộ thử của trình soạn và thanh nổi đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** gõ thật ca 1, 2, 5 đến 8, 12 trên Windows bằng Unikey, Telex.
 
