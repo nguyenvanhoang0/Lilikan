@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bản thảo ở Thư viện, Truyện, Quyển.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19. Lõi chỉ dời được bản thảo đang ở Thư viện. TL sửa 30/12 theo mô phỏng [#1330](https://github.com/nguyenvanhoang0/Lilikan/pull/1330). Nên nhận sau khi #1296 (P-A96) gộp. TL chốt 30/12 theo mô phỏng vòng 2 [#1342](https://github.com/nguyenvanhoang0/Lilikan/pull/1342).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1342 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2) · **Mô phỏng** #1342 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A52](P-A52-doi-ban-thao-doc-lap-vao-truyen.md), [P-A66](P-A66-xoa-quyen-con-ban-thao.md) đã gộp); **Mở khóa** [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)
 
 ## Mục lục đọc
@@ -81,13 +81,14 @@ Tác giả có 35 bản nháp ở Thư viện. Một lượt đưa cả 35 vào 
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: không nộp, viết mã ngay theo `lam-tu-dong.md` mục 4
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
+
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; bộ thử của P-A52, P-A66 đạt, không sửa kỳ vọng.
+- [x] Mọi ca của Bảng ca; bộ thử của P-A52, P-A66 đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -96,4 +97,15 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 16/16; thêm hai báo cáo mô phỏng #1330, #1342, `n5_search/doc.rs` (tải của `structure.moved`), `contracts/doc_references.rs` (dữ liệu mô-đun), `volume_restore_items.rs` (thứ tự khi trùng khóa).
+- **Đã xong:** `lib_drafts_move`, `lib_drafts_move_undo`; `lib_draft_list` nhận `sort` (`updated`, `manual`), không gửi thì như cũ. `draft_moves.rs` là lượt dời, `draft_order.rs` là thứ tự và cấp khóa.
+- **Cấp lại khóa:** mỗi cặp (khóa cũ, bản thảo), kể cả bản đã rời chỗ chứa mà lượt dời còn hoàn tác được, nhận đúng một khóa mới theo thứ tự cũ. Hoàn tác xóa Quyển và hoàn tác khôi phục ra ngoài Quyển nay trả khóa ghi ở `before`, vì khóa ở ngoài Quyển có thể đã khác.
+- **Lý do ở `fields`:** `editing`, `rescue`, `in_use`, `edited`, `moved`, `volume_gone`; một bản vướng nhiều lý do thì có nhiều dòng.
+- **Kiểm:** 19 ca và một ca đo giờ ở `tests/volume_drafts_lifecycle/drafts_move.rs`, 3 ca qua IPC. Lệnh mới chưa có trên mã cũ, nên ca đỏ được chứng minh bằng cách tắt từng cơ chế: bảng ở thân PR. Dời 200 bản vào chỗ có 1.800 bản: 0,6 giây, hoàn tác 0,7 giây (bản dựng thử). Bộ thử P-A52, P-A66 giữ kỳ vọng, chỉ thêm `sort: None` vào hai hàm dựng yêu cầu.
+- **Còn mở:** giao diện ở [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md); bản mẫu `sample-commands.ts` chưa có hai lệnh này. #1296 cùng sửa `chapter_moves.rs`, `drafts.rs`, `volume_undo.rs`, `mod.rs`, `library.rs`, `lenh_nen_v0.toml`: bên gộp sau lấy `main`.
+- **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Xóa Quyển 1, dời một bản sang Quyển 2, Hoàn tác lượt dời, rồi Hoàn tác xóa: bản đó ở ngoài Quyển, không về Quyển 1, vì dấu «đã dời tiếp» không được gỡ. Chương nay cũng vậy, nên phiếu giữ nguyên. Có cần gỡ dấu khi Hoàn tác lượt dời không?
+2. Nguồn chỉ nhận Thư viện hoặc ngữ cảnh chính của Truyện; nhánh khác trả `input.invalid`. Đủ chưa?

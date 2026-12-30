@@ -869,3 +869,23 @@ fn a_draft_moved_before_leaving_is_backed_up_with_its_story() {
     assert_eq!(desk.published(), [(id(&story), "session_end".into())]);
     assert_eq!(desk.list_story(&story)["state"], "up_to_date");
 }
+
+#[test]
+fn drafts_moved_together_are_backed_up_with_their_story() {
+    // Nghiệm thu P-A97: như P-B60 ca 4, cho lượt nhiều bản. Chữ đã lưu ở Thư viện theo Truyện nhận.
+    let (root, destination) = root_with_backup();
+    let desk = Desk::open(root.path(), "vault");
+    desk.choose(&destination);
+    let story = desk.chapter().story;
+    let draft = desk.draft();
+    desk.save(&draft, "Cảnh đoàn tụ", "session_end");
+    desk.app.call(
+        "lib_drafts_move",
+        json!({"op_id": Uuid::new_v4(), "from_context_id": draft["context_id"], "story_id": story,
+               "volume_id": null, "moves": [{"doc_id": draft["doc_id"], "before_doc_id": null}]}),
+    );
+
+    desk.report("left_studio");
+    desk.wait_idle();
+    assert_eq!(desk.published(), [(id(&story), "session_end".into())]);
+}
