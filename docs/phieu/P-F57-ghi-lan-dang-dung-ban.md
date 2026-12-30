@@ -17,8 +17,8 @@
 | 2 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 1–317 | 1–317 | 998 |
 | 3 | `app/src/lib/features/progress/progress-write.ts` | dòng 1–134 | 1–134 | 431 |
 | 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 695–730 | 695–730 | 84 |
-| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 120–146 | 120–146 | 101 |
-| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 306–314 | 306–314 | 169 |
+| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 111–133 | 111–133 | 101 |
+| 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 293–301 | 293–301 | 169 |
 
 ## Mục tiêu
 

@@ -19,10 +19,10 @@
 | 3 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–157 | 1–157 | 661 |
 | 4 | `app/src/lib/features/library/ChapterName.svelte` | dòng 1–44 | 1–44 | 143 |
 | 5 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 429 |
-| 6 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 370–382 | 370–382 | 478 |
+| 6 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 468–470 | 468–470 | 478 |
 | 7 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5472–5492 | 5472–5492 | 728 |
 | 8 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
-| 9 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 370–374 | 370–374 | 187 |
+| 9 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 468–468 | 468–468 | 187 |
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5472–5496 | 5472–5496 | 905 |
 | 11 | `app/src/lib/features/structure/GatherDialog.svelte` | dòng 1–140 | 1–140 | 409 |
 | 12 | `app/src/lib/features/structure/live-gather.ts` | dòng 1–115 | 1–115 | 497 |

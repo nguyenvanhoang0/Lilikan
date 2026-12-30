@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–120 | 1–120 | 570 |
-| 2 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 110–126 | 110–126 | 266 |
+| 2 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 114–130 | 114–130 | 266 |
 | 3 | `docs/phieu/P-E12-thuat-ngu-ban-dich.md` | dòng 24–60 | 24–60 | 467 |
 | 4 | `docs/hien-hanh/Lilikan-16-Ban-do-trang-va-dieu-huong.md` | dòng 204–212 | 204–212 | 309 |
 

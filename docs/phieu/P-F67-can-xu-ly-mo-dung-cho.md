@@ -17,7 +17,7 @@
 | 2 | `app/src/lib/features/review-queue/LiveQueue.svelte` | dòng 1–150 | 1–150 | 594 |
 | 3 | `app/src/lib/features/review-queue/live-list.ts` | dòng 1–80 | 1–80 | 330 |
 | 4 | `app/src/lib/features/review-queue/RelinkDialog.svelte` | dòng 1–150 | 1–150 | 466 |
-| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 140–160 | 140–160 | 211 |
+| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 127–147 | 127–147 | 211 |
 
 ## Mục tiêu
 

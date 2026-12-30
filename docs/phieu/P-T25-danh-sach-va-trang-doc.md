@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** canvas; `docs/thiet-ke/`.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 21:23 bốn điểm của bảng nháp «Danh sách kiểu mới» trên canvas (`P-danh-sach-moi`, bản `1798549321-a71b`) và giao vẽ nốt hai chỗ còn thiếu.
 
-- **Làn** TL · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas; chỉ Claude 1 nhận) · **Trạng thái** san_sang · **Nhận** —
+- **Làn** TL · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas; chỉ Claude 1 nhận) · **Trạng thái** dang_lam · **Nhận** Claude 1
 - **Cần có trước** —; **Mở khóa** [P-E82](P-E82-sap-lai-trang-truyen.md), [P-E91](P-E91-sap-lai-trang-quyen.md), [P-E61](P-E61-duyet-nhanh-that.md), [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)
 
 ## Mục lục đọc
@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.970 |
-| 2 | `docs/thiet-ke/README.md` | dòng 37–50 | 37–50 | 381 |
-| 3 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–130 | 129–130 | 210 |
-| 4 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 1–60 | 1–60 | 429 |
-| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 1–60 | 1–60 | 455 |
+| 2 | `docs/thiet-ke/README.md` | dòng 49–59 | 49–59 | 381 |
+| 3 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–131 | 129–131 | 210 |
+| 4 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 1–61 | 1–61 | 429 |
+| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 1–64 | 1–64 | 455 |
 
 ## Mục tiêu
 
@@ -69,8 +69,8 @@ Bảng Timeline ở A0 (dòng 2183–2196) vẽ khối cao theo số đoạn; A2
 ## Tiến độ
 
 - [ ] Hai chỗ còn thiếu vẽ ở bảng nháp
-- [ ] Áp vào các bảng nguồn
-- [ ] Chép bản sao, tra cứu, Bàn giao
+- [ ] Áp vào các bảng nguồn: A20, A21, A24, A25, A26, A28, A1.1, A1.2 xong 30/12 (phần khung và thao tác một mục); còn A0, B2, B3
+- [ ] Chép bản sao, tra cứu, Bàn giao: xong cho lượt 30/12
 
 ## Nghiệm thu
 
@@ -86,4 +86,18 @@ Mã giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Lượt 1 · 30/12** (bản `1798614438-7b78`, theo yêu cầu trực tiếp của chủ dự án; phiếu còn mở)
+
+- **Đã đọc** Bảng nháp, A20, A21, A24, A25, A26, A28, A1.1, A1.2. Lượt vẽ làm trước khi mở phiếu này, nên chưa đối chiếu từng dòng Hợp đồng khi vẽ.
+- **Đã xong** Khung «Danh sách và trang đọc» ở trang Quyển, trang Truyện, Lưu trữ, Viết tiếp, danh sách Timeline, Cần xử lý, Ý tưởng, Tiến độ, Thuật ngữ. Điểm chốt 1 và 4 có đủ. A1.2 #121, A1.1 hàng «Danh sách».
+- **Chưa đạt so với phiếu:**
+  - Điểm chốt 2: chấm trạng thái mới khác màu là chính (hai trạng thái cùng là chấm đặc), chưa mỗi trạng thái một hình.
+  - Điểm chốt 3: chọn nhiều mục bằng Ctrl, Shift mới có ở bảng nháp.
+  - Đầu trang Truyện chưa có bìa, mô tả sửa được; chưa đo cửa sổ cao 620 px.
+  - Đổi thứ tự có Lên, Xuống, «Dời…» trong ⋯; chưa có kéo dòng, chưa có dời nhiều Chương.
+  - Chưa ghi cách làm ở 3.000 Chương, 60 Quyển (mới thử dữ liệu 500 Chương ở Tiến độ), Chương chưa đặt tên, Chương rất dài.
+  - Chuyển sang một cột khi khung danh sách còn 860 px, không phải khi cửa sổ dưới 1.100 px.
+  - Hai phần Sửa kèm (A10, cột Timeline ở A0) chưa làm.
+- **Khác màn đã dựng:** Thuật ngữ, Cần xử lý, Tiến độ, Lưu trữ đều đổi từ bảng hay thẻ có nút ở mỗi dòng sang danh sách và trang đọc; Lưu trữ bỏ phân trang; bộ lọc thành ô tìm và «Nhóm theo».
+- **Cần chốt:** A26 đã bỏ màn Duyệt nhanh, thay bằng phím G, S, A trên danh sách. 09 IDEA-08, P-E61 và bảng A10 (chốt 29/12 22:00) vẫn coi Duyệt nhanh là một màn có «Dừng và lưu vị trí».
+- **Kiểm** Bấm thử tự động các thao tác chính; xem bản dựng tĩnh ở máy (1.920, 1.440, 900 px; Sáng, Tối, Giấy ấm); chưa xem trên canvas thật.
