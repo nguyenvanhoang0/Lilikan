@@ -206,6 +206,54 @@ fn resending_a_finished_restore_returns_the_same_vault() {
     assert_eq!(desk.registry()["vaults"].as_array().unwrap().len(), 2);
 }
 
+// Ca 3: app tắt ngay sau khi sổ ghi `Verified`, chưa kịp đổi tên vùng tạm. Mở lại thì làm nốt, giữ dấu bản sao.
+#[test]
+fn a_copy_interrupted_before_the_rename_is_finished_on_reopen() {
+    let desk = Desk::new();
+    let id = Uuid::new_v4();
+    let target = desk.base().join("Kho bản sao");
+    let first = restore(&desk.app(), id, &desk.package, &target);
+    assert_eq!(first["phase"], "done", "{first}");
+    let vault_id = first["receipt"]["vault_id"].clone();
+
+    // Lùi sổ và thư mục về đúng lúc đó: chưa có mục kho, bản làm việc còn ở vùng tạm.
+    let mut registry = desk.registry();
+    let mark = registry["restores"][id.to_string()]["copy_of"].clone();
+    assert_eq!(mark["source_vault_id"], desk.vault_id);
+    registry["restores"][id.to_string()]["phase"] = json!("Verified");
+    registry["vaults"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|entry| entry["vault_id"] != vault_id);
+    fs::write(
+        desk.data().join("vaults.json"),
+        serde_json::to_vec(&registry).unwrap(),
+    )
+    .unwrap();
+    let staging = desk.data().join("vaults.restore").join(id.to_string());
+    fs::create_dir_all(staging.parent().unwrap()).unwrap();
+    fs::rename(
+        desk.data().join("vaults").join(vault_id.as_str().unwrap()),
+        &staging,
+    )
+    .unwrap();
+
+    let app = desk.app();
+    app.open_vault();
+    let copy = row(&app, &target);
+    assert_eq!(copy["copy_of"]["source_vault_id"], desk.vault_id);
+    assert!(!staging.exists());
+    let again = restore(&app, id, &desk.package, &target);
+    assert_eq!(again["phase"], "done", "{again}");
+    assert_eq!(again["receipt"]["vault_id"], vault_id);
+    assert_eq!(vaults(&app).len(), 2);
+    assert_eq!(open(&app, &target, false)["vault_id"], vault_id);
+    assert_eq!(
+        chapter_ids(&app, &desk.story),
+        std::slice::from_ref(&desk.chapter)
+    );
+}
+
 // Ca 4: đích sai bị từ chối trước khi đọc cả gói. Gói thiếu tệp ở đây, nên đọc gói trước sẽ ra lỗi khác.
 #[test]
 fn a_bad_destination_is_refused_before_the_package_is_read() {

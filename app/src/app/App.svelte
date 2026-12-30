@@ -1589,7 +1589,11 @@
       keepAttempt = null;
       if (vaultFolder !== folder) return;
       askedBackup = result.status === "ask_backup" ? result.destination : null;
-      if (result.status === "done") await readVaultItems();
+      if (result.status === "done") {
+        await readVaultItems();
+        // Dải mang nút vừa bấm đã mất.
+        void focusBehindVaultDialog();
+      }
     } catch (received) {
       vaultItemsError = received as AppError;
     } finally {
@@ -1669,7 +1673,7 @@
     const asked = vaultQuestion;
     if (asked === null) return;
     vaultQuestion = null;
-    await chooseVaultFolder(asked.purpose, asked.landing);
+    await chooseOtherFolder(asked.purpose, asked.landing);
     void focusBehindVaultDialog();
   }
 
@@ -1680,10 +1684,14 @@
     restoreOpen = true;
   }
 
-  async function chooseAfterFailure() {
+  // Hộp chọn của hệ điều hành không mở được thì nói ra, thay vì bấm mà không có gì.
+  async function chooseOtherFolder(
+    purpose: VaultPurpose,
+    target?: VaultLanding,
+  ) {
     vaultPickError = null;
     try {
-      await chooseVaultFolder("open");
+      await chooseVaultFolder(purpose, target);
     } catch (received) {
       vaultPickError = received;
     }
@@ -1796,6 +1804,7 @@
             {backupSample}
             openingVault={activeVaultAction !== null || restoring}
             {vaultLookupError}
+            pickError={vaultPickError}
             canRetry={retryFolder !== null}
             neverOpened={vaultTargets !== null &&
               vaultTargets.last_opened === null}
@@ -1910,7 +1919,8 @@
             error: vaultItemsError,
             busy: activeVaultAction !== null || restoring,
             reload: () => void readVaultItems(),
-            onother: () => void chooseVaultFolder("open", "library"),
+            pickError: vaultPickError,
+            onother: () => void chooseOtherFolder("open", "library"),
           }}
           onexport={() =>
             navigate({
@@ -2062,7 +2072,7 @@
         <Button
           label={t("shell.vault.choose_other")}
           busy={activeVaultAction !== null}
-          onclick={() => void chooseAfterFailure()}
+          onclick={() => void chooseOtherFolder("open")}
         />
         <Button
           variant="primary"

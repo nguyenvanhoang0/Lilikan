@@ -70,16 +70,17 @@ mod tests {
         foundation::n1_vault::opening::{VaultOpenReq, vault_open},
     };
 
-    fn files(directory: &Path) -> BTreeMap<String, Vec<u8>> {
+    /// Tên mọi tệp, kèm nội dung. Tệp khóa và `-shm` chỉ lấy tên: kho đang mở thì Windows không cho đọc phần tiến
+    /// trình đang khóa, mà nội dung của chúng cũng không phải dữ liệu.
+    fn files(directory: &Path) -> BTreeMap<String, Option<Vec<u8>>> {
         fs::read_dir(directory)
             .unwrap()
             .map(|entry| entry.unwrap())
             .filter(|entry| entry.path().is_file())
             .map(|entry| {
-                (
-                    entry.file_name().into_string().unwrap(),
-                    fs::read(entry.path()).unwrap(),
-                )
+                let name = entry.file_name().into_string().unwrap();
+                let is_data = !name.ends_with(".lock") && !name.ends_with("-shm");
+                (name, is_data.then(|| fs::read(entry.path()).unwrap()))
             })
             .collect()
     }
@@ -105,7 +106,9 @@ mod tests {
         let interrupted = root.0.join("interrupted");
         fs::create_dir(&interrupted).unwrap();
         for (name, bytes) in files(&directory) {
-            if name.starts_with("workspace") || name.starts_with("journal") {
+            if let Some(bytes) = bytes
+                && (name.starts_with("workspace") || name.starts_with("journal"))
+            {
                 fs::write(interrupted.join(name), bytes).unwrap();
             }
         }
@@ -114,12 +117,15 @@ mod tests {
         let data = |directory: &Path| {
             let mut found = files(directory);
             // `-shm` chỉ là chỉ mục dựng lại được của WAL; tệp khóa rỗng.
-            found.retain(|name, _| !name.ends_with("-shm") && !name.ends_with(".lock"));
+            found.retain(|_, bytes| bytes.is_some());
             found
         };
         let before = data(&interrupted);
-        assert!(Vault::is_usable(&interrupted, id));
-        assert!(before == data(&interrupted));
+        // Lượt đầu chưa có `-shm`, lượt sau gặp `-shm` của lượt trước.
+        for _ in 0..2 {
+            assert!(Vault::is_usable(&interrupted, id));
+            assert!(before == data(&interrupted));
+        }
 
         let before = files(&directory);
         assert!(Vault::is_usable(&directory, id));

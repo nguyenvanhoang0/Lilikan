@@ -8,6 +8,8 @@ export interface VaultListSource {
   // Đang mở hoặc đang phục hồi một kho: không nhận lượt mở khác.
   busy: boolean;
   reload: () => void;
+  // Lỗi mở hộp chọn thư mục của lượt `onother` gần nhất.
+  pickError: unknown;
   // Mở hộp chọn thư mục rồi đi qua hộp hỏi của P-E71.
   onother: () => void;
 }

@@ -36,6 +36,9 @@
       onclick={source.onother}
     />
   </div>
+  {#if source.pickError !== null}
+    <ErrorState error={source.pickError} />
+  {/if}
   {#if source.error !== null}
     <ErrorState error={source.error} onretry={source.reload} />
   {/if}

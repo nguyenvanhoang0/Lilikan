@@ -9,23 +9,23 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G43`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 6.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G43`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/vault/restore.rs` | dòng 100–294 | 100–294 | 531 |
+| 1 | `src-tauri/src/vault/restore.rs` | dòng 100–294 | 100–294 | 619 |
 | 2 | `docs/phieu/P-E71-mo-kho-nhan-ra-ban-sao-luu.md` | dòng 44–95 | 44–95 | 1.172 |
-| 3 | `app/src/lib/bridge/sample-backup.ts` | dòng 380–410 | 380–410 | 133 |
-| 4 | `src-tauri/src/vault/restore.rs` | dòng 1–99 | 1–99 | 311 |
-| 5 | `src-tauri/src/vault.rs` | dòng 42–205 | 42–205 | 654 |
-| 6 | `src-tauri/src/vault.rs` | dòng 402–520 | 402–520 | 447 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/restore.rs` | dòng 80–220 | 80–220 | 537 |
+| 3 | `app/src/lib/bridge/sample-backup.ts` | dòng 380–410 | 380–410 | 125 |
+| 4 | `src-tauri/src/vault/restore.rs` | dòng 1–99 | 1–99 | 290 |
+| 5 | `src-tauri/src/vault.rs` | dòng 42–205 | 42–205 | 650 |
+| 6 | `src-tauri/src/vault.rs` | dòng 402–520 | 402–520 | 506 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/restore.rs` | dòng 80–220 | 80–220 | 647 |
 | 8 | `src-tauri/src/vault/desktop.rs` | dòng 1–103 | 1–103 | 292 |
-| 9 | `app/src/app/App.svelte` | dòng 1335–1515 | 1335–1515 | 607 |
-| 10 | `app/src/app/VaultQuestion.svelte` | dòng 1–143 | 1–143 | 362 |
-| 11 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–120 | 1–120 | 456 |
-| 12 | `app/src/lib/features/settings/backup-text.ts` | dòng 95–206 | 95–206 | 395 |
-| 13 | `app/src/app/App.svelte` | dòng 1812–1838 | 1812–1838 | 59 |
+| 9 | `app/src/app/App.svelte` | dòng 1335–1515 | 1335–1515 | 689 |
+| 10 | `app/src/app/VaultQuestion.svelte` | dòng 1–143 | 1–143 | 382 |
+| 11 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–120 | 1–120 | 474 |
+| 12 | `app/src/lib/features/settings/backup-text.ts` | dòng 95–206 | 95–206 | 397 |
+| 13 | `app/src/app/App.svelte` | dòng 1812–1838 | 1812–1838 | 43 |
 
 ## Mục tiêu
 
@@ -105,24 +105,26 @@ Quay kho đang mở về một bản sao lưu cũ; lấy riêng một Truyện t
 
 ## Bàn giao
 
-Đã đọc 13/13, thêm dòng «TL báo · bổ sung» trên PR #1545. Một phiên (301723-8270).
+Đã đọc 13/13, thêm dòng «TL báo · bổ sung» trên PR #1545. Phiên 301723-8270, sửa vòng 1 302323-31775.
 
 **Đã có**
 
 - Lõi (`rebuild/restore.rs`): đọc riêng `manifest.json`, tra việc cũ, kiểm đích, rồi mới đọc cả gói; tạo thư mục con sau khi qua hết phép kiểm, lượt hỏng thì bỏ thư mục vừa tạo. `Vault::is_usable` (`storage/probe.rs`) thử kho mà không để lại tệp nào.
-- Sổ kho: `copy_of`, `replaced_by`. Kho chính là kho không mang dấu; lúc mở app chọn kho chính mở gần nhất. Tải lại trang trong cùng lần chạy thì ở nguyên kho đang mở.
+- Sổ kho: `copy_of`, `replaced_by`. Kho chính là kho không mang dấu; lúc mở app chọn kho chính mở gần nhất.
 - `vault/known.rs`: `vault_registry_list` (thêm `primary_folder`) và `vault_registry_set_primary`.
 - Màn: `VaultList.svelte` ở Cài đặt › Dữ liệu › Kho, `VaultCopyStrip.svelte` ở Thư viện và Soạn thảo, bước đặt tên kho mới ở `RestoreDialog.svelte`. Cầu mẫu theo luật của lõi.
 - **TL bổ sung 30/12:** đổi kho chính thì dấu chuyển sang kho cũ («Đây là kho cũ, kho chính là …»). Kho cũ có nơi sao lưu riêng thì lệnh trả `ask_backup`, chưa đổi gì cho tới khi tác giả chọn; `take_backup_destination` mang câu trả lời.
 
-**Bộ thử:** `src-tauri/src/tests/side_vault.rs` (ca 1 đến 5, 8 đến 8c, 10b, 11 và phần bổ sung, qua IPC), `storage/probe.rs`, `app/tests/vault-list.spec.js` (ca 4, 7, 8, 8b, 9, 9b, 12). Ca 6 là ca có sẵn `a_copied_vault_folder_is_recognized_then_restored`. Ca 10 dùng màn 4c và `vault.locked` có sẵn. So từng byte ở ca 1 làm khi kho gốc đang đóng; khi kho gốc đang mở thì so gói nguồn và nội dung.
+**Bộ thử:** `src-tauri/src/tests/side_vault.rs` (ca 1 đến 5, 8 đến 8c, 10b, 11 và phần bổ sung, qua IPC), `storage/probe.rs`, `app/tests/vault-list.spec.js` (ca 4, 7, 8, 8b, 9, 9b, 12). Ca 6 (`a_copied_vault_folder_is_recognized_then_restored`) và ca 10 là ca có sẵn. Ca 1 so từng byte khi kho gốc đóng; khi mở thì so gói nguồn và nội dung.
+
+**Sau duyệt vòng 1:** ca `probing_never_changes_the_workspace` không đọc tệp khóa và `-shm` (Windows khóa cứng khi kho mở; chỉ CI xác nhận được). Hộp chọn không mở được thì báo lỗi; dải mất thì focus về trang.
 
 **Chỗ lệch bản sao:** P10 và A19 mục 4 chưa vẽ danh sách kho, dải, hai trường đặt chỗ; ghi ở [nợ hình](../phat-trien/no-hinh/P-G43.md).
 
-**Đổi hành vi cần biết:** thư mục có sẵn bản sao lưu không còn nhận làm thư mục kho mới (ca 4). Hai ca `backup/tests/catch_up/restored.rs` trước đây phục hồi vào đúng thư mục đó, nay đổi đích; `n2_library/tests/empty_items/rebuild.rs` cũng vậy.
+**Đổi hành vi cần biết:** thư mục có sẵn bản sao lưu không còn nhận làm thư mục kho mới (ca 4). Ca có sẵn ở `catch_up/restored.rs`, `empty_items/rebuild.rs` đổi đích theo.
 
 **Ngoài Phạm vi sửa:** `package/reader.rs` (tách phần đọc kê khai), `backup/publications.rs` (đọc giờ công bố), `storage/probe.rs`: lõi N1, cần cho thứ tự kiểm đích và ca 5.
 
-**Câu hỏi cho TL:** ở máy mới, chọn chính thư mục chép từ máy cũ làm nơi đặt thì kho mới nằm trong thư mục con của nó. Có cần câu nhắc riêng không? Nay chỉ hiện đường dẫn ở bước xem lại.
+**Câu hỏi cho TL:** nơi đặt kho mới nằm trong thư mục chép từ máy cũ, hay trong thư mục của kho đang mở, đều được nhận. Có cần nhắc hoặc từ chối không? Nay chỉ hiện đường dẫn ở bước xem lại.
 
-**Tiêu hao:** 1 phiên; không đo được % hạn mức trong phiên này.
+**Tiêu hao:** 2 phiên; không đo được % hạn mức.

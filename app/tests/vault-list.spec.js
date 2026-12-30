@@ -151,6 +151,71 @@ test("keeping the copy as the main vault removes the strip", async ({
   expect(second).toEqual(first);
 });
 
+// Dải mất thì focus về trang đang đứng, không rơi xuống `body`; phím Tab đi tiếp từ đó.
+for (const answer of [null, "Dùng tiếp cho kho này"]) {
+  test(`keyboard focus stays on the page when the strip goes away: ${answer ?? "no question"}`, async ({
+    page,
+  }) => {
+    if (answer !== null)
+      await page.addInitScript(() => {
+        if (sessionStorage.getItem("lilikan.backup-sample") === null)
+          sessionStorage.setItem(
+            "lilikan.backup-sample",
+            JSON.stringify({ "backup.destination": "D:\\Sao lưu\\Lilikan" }),
+          );
+      });
+    await settings(page);
+    await restoreAs(page, "Kho cũ");
+    await button(dialog(page), "Mở kho mới").click();
+    await button(page, "Thêm việc với kho bản sao").focus();
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("menuitem", { name: "Dùng kho này làm kho chính" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    if (answer !== null) {
+      await button(strip(page), answer).focus();
+      await page.keyboard.press("Enter");
+    }
+    await expect(strip(page)).toHaveCount(0);
+    await expect(page.locator("[data-scroll-pane]")).toBeFocused();
+  });
+}
+
+// Hộp chọn của hệ điều hành không mở được: nói lý do ngay tại mục Kho.
+test("a folder picker that cannot open is reported in the vault list", async ({
+  page,
+}) => {
+  const unhandled = [];
+  page.on("pageerror", (error) => unhandled.push(error.message));
+  await settings(page, "?backup-picker=denied");
+  await button(page, "Mở kho khác…").click();
+  const alert = page.locator("[data-vault-list]").getByRole("alert");
+  await expect(alert).toContainText("Máy không cho phép đọc hoặc ghi tệp này.");
+  await expect(button(page, "Mở kho khác…")).toBeEnabled();
+  await expect(vaults(page).getByRole("listitem")).toHaveCount(1);
+  // Bấm lại: vẫn một câu báo, không chồng thêm.
+  await button(page, "Mở kho khác…").click();
+  await expect(alert).toHaveCount(1);
+  expect(unhandled).toEqual([]);
+});
+
+// Cùng lỗi đó khi chọn lại từ hộp hỏi của P-E71.
+test("a folder picker that cannot reopen is reported behind the question", async ({
+  page,
+}) => {
+  const unhandled = [];
+  page.on("pageerror", (error) => unhandled.push(error.message));
+  await page.goto("/?backup-found=unreadable&backup-picker=denied-again");
+  await button(page, "Mở kho…").click();
+  await button(dialog(page), "Chọn thư mục khác…").click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Máy không cho phép đọc hoặc ghi tệp này.",
+  );
+  expect(unhandled).toEqual([]);
+});
+
 // TL bổ sung 30/12: dấu chuyển sang kho cũ.
 test("the replaced vault says which vault is the main one", async ({
   page,

@@ -17,6 +17,8 @@
     backupSample?: BackupSample;
     openingVault: boolean;
     vaultLookupError: unknown;
+    // Lỗi mở hộp chọn thư mục từ hộp hỏi của màn này.
+    pickError: unknown;
     canRetry: boolean;
     // Chưa từng mở kho nào trên máy: «Tạo kho mới…» là nút chính (phiếu P-E71).
     neverOpened: boolean;
@@ -36,6 +38,7 @@
     backupSample,
     openingVault,
     vaultLookupError,
+    pickError,
     canRetry,
     neverOpened,
     open,
@@ -50,6 +53,7 @@
   let footer = $state<HTMLParagraphElement>();
   let desktopBusy = $state(false);
   let desktopError = $state<unknown>(null);
+  const pickerError = $derived(desktopError ?? pickError);
   let relink = $state(false);
   let rebuild = $state(false);
   let recoveryBusy = $state(false);
@@ -304,7 +308,7 @@
       message={t("shell.vault.lookup_error")}
     />
   {/if}
-  {#if desktopError !== null}<ErrorState error={desktopError} />{/if}
+  {#if pickerError !== null}<ErrorState error={pickerError} />{/if}
 </main>
 
 <style>

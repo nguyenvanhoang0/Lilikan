@@ -230,8 +230,18 @@ export function sampleBackup(
     if (kind === "rebuild") return "E:\\Viết\\Kho Lilikan (dựng lại)";
     return DEFAULT_DESTINATION;
   }
-  const folderPicker: BackupSample["chooseFolder"] = (kind) =>
-    Promise.resolve(pickedFolder(kind));
+  let picks = 0;
+  // `denied`: hộp chọn của hệ điều hành không mở được; `denied-again`: chỉ lượt đầu mở được.
+  const folderPicker: BackupSample["chooseFolder"] = (kind) => {
+    picks += 1;
+    if (
+      options.picker === "denied" ||
+      (options.picker === "denied-again" && picks > 1)
+    )
+      // eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors -- Bridge IPC trả lỗi theo AppError.
+      return Promise.reject(error("io.permission"));
+    return Promise.resolve(pickedFolder(kind));
+  };
 
   function generation(
     commit: number,
