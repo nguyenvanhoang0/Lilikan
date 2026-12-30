@@ -1,4 +1,4 @@
-// Bản mẫu của `ver_compare`: cho cùng kết quả với `n4_versions/compare.rs` (phiếu P-B82). Màn thật không dùng tệp này.
+// Bản mẫu của `ver_compare`: ghép theo ID và vị trí như `n4_versions/compare.rs` (phiếu P-B82), chưa có bước ghép theo chữ (P-G18). Màn thật không dùng tệp này.
 import type { ParagraphChange } from "../../types/gen/ParagraphChange";
 import type { VerCompareRes } from "../../types/gen/VerCompareRes";
 import type { JsonValue } from "../../types/gen/serde_json/JsonValue";

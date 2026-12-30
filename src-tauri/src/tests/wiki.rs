@@ -3,6 +3,7 @@ use super::{Harness, op, package_jobs::finish};
 use crate::state::utc_now_ms;
 use lilikan_core::{
     common::id::{OpId, StoryId},
+    foundation::n1_vault::storage::DbFile,
     foundation::n6_framework::configuration::{
         CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
     },
@@ -10,7 +11,9 @@ use lilikan_core::{
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+mod adoption;
 mod bodies;
+mod text_links;
 
 fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
     let root = tempfile::tempdir().unwrap();
@@ -47,6 +50,26 @@ fn create(app: &Harness, scope: Uuid, title: &str) -> String {
         );
     }
     id
+}
+/// Mở lại kho như khi một bản mới hơn đã ghi khả năng mà bản này không biết.
+fn reopen_read_only(a: &Harness) {
+    a.state()
+        .session()
+        .unwrap()
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO vault_capabilities
+                    (capability_key, owner_part, format_version, need_to_write,
+                     first_app_version, added_utc_ms)
+                 VALUES ('test.unknown', 'test', 1, 1, '9.0.0', 1)",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    a.state().close_vault();
+    a.open_vault();
 }
 fn get(app: &Harness, id: &str) -> Value {
     app.call("wiki_profile_get", json!({"profile_id":id}))
@@ -337,14 +360,18 @@ check_writes!(
 );
 
 fn disable_wiki(a: &Harness, s: Uuid) {
+    set_module(a, s, "m02_wiki", ModuleLevel::Off);
+}
+
+fn set_module(a: &Harness, s: Uuid, code: &str, level: ModuleLevel) {
     cfg_module_set(
         &a.state().session().unwrap().vault,
         CfgModuleSetReq {
             op_id: OpId::new(),
             target: ScopeTarget::Story(StoryId(s)),
             change: ModuleChange::Module {
-                module_code: "m02_wiki".into(),
-                level: ModuleLevel::Off.into(),
+                module_code: code.into(),
+                level: level.into(),
             },
         },
         utc_now_ms().unwrap(),

@@ -80,7 +80,7 @@ pub fn undo_volume_delete(
                 "Only volume deletions in the main context can be undone",
             ));
         }
-        let placements = previous_placements(tx, deletion_op_id, context_id)?;
+        let placements = previous_placements(tx, deletion_op_id, context_id, None)?;
         restore_volume_row(tx, volume_id, &snapshot, op_id, deletion_op_id, now)?;
         let operation = VolumeLifecycleOperation {
             story_id: snapshot.story_id,
@@ -164,21 +164,25 @@ fn undo_recorded(
     }
 }
 
-fn previous_placements(
+/// Mục lượt `op_id` đã dời khỏi Quyển và chưa bị dời tiếp. `untouched` là kiểu JSON của dấu dời tiếp
+/// khi mục còn nguyên: lượt xóa không ghi khóa (`None`), lượt cất ghi sẵn `false`.
+/// Không còn dòng lịch sử, hoặc lượt cất cũ thiếu khóa, thì trả rỗng.
+pub(super) fn previous_placements(
     tx: &Transaction<'_>,
-    deletion_op_id: OpId,
+    op_id: OpId,
     context_id: ContextId,
+    untouched: Option<&str>,
 ) -> Result<Vec<PreviousVolumePlacement>, AppError> {
     let mut stmt = tx.prepare(
         "SELECT object_id, object_kind, json_extract(after, '$.sort_key'),
                 json_extract(after, '$.context_id') IS ?2
          FROM structure_op_items
          WHERE op_id = ?1 AND item_no > 0 AND json_type(after, '$.volume_id') = 'null'
-           AND json_type(after, '$.moved_again') IS NULL
+           AND json_type(after, '$.moved_again') IS ?3
          ORDER BY item_no",
     )?;
     let rows = stmt.query_map(
-        params![deletion_op_id.to_bytes(), context_id.0.to_string()],
+        params![op_id.to_bytes(), context_id.0.to_string(), untouched],
         |row| {
             Ok((
                 PreviousVolumePlacement {
@@ -194,7 +198,7 @@ fn previous_placements(
     for row in rows {
         let (placement, in_context) = row?;
         if !in_context {
-            return Err(conflict("The deletion affected another context"));
+            return Err(conflict("The operation affected another context"));
         }
         placements.push(placement);
     }

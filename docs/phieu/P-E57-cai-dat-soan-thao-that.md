@@ -19,10 +19,10 @@
 | 4 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 22–92 | 22–92 | 287 |
 | 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–105 | 66–105 | 92 |
 | 6 | `app/src/app/DocPane.svelte` | dòng 790–832 | 790–832 | 130 |
-| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 307–314 | 307–314 | 225 |
+| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 309–316 | 309–316 | 225 |
 | 8 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | dòng 30–43 | 30–43 | 360 |
-| 9 | `app/src/app/App.svelte` | dòng 323–343 | 323–343 | 88 |
-| 10 | `app/src/app/App.svelte` | dòng 1491–1514 | 1491–1514 | 46 |
+| 9 | `app/src/app/App.svelte` | dòng 391–411 | 391–411 | 49 |
+| 10 | `app/src/app/App.svelte` | dòng 1690–1713 | 1690–1713 | 35 |
 | 11 | `app/src/lib/features/settings-general/settings.ts` | dòng 52–95 | 52–95 | 162 |
 | 12 | `app/src/lib/ui/token/tokens.css` | dòng 13–41 | 13–41 | 122 |
 

@@ -19,7 +19,8 @@ use crate::{
     foundation::{
         n1_vault::import::vault_import_with_cancel,
         n2_library::{
-            LibVolumeDeleteReq, LifecycleReq, VolumeDeleteMode, lib_volume_delete, restore_volume,
+            LibVolumeDeleteReq, LifecycleReq, VolumeDeleteMode, VolumeLifecycleHook,
+            lib_volume_delete, lib_volume_delete_with_hooks, restore_volume,
         },
     },
 };
@@ -257,11 +258,56 @@ fn volume_and_scene_operations_stay_separate() {
         },
         NOW,
         &[],
+        &[],
     )
     .unwrap();
     assert_eq!(state(v, volume.0), active());
     assert_eq!(state(v, chapter.0), active());
     assert_eq!(state(v, c.scene), archived(scene_op));
+}
+
+// Nghiệm thu P-G33 ca 6, hồi quy, xanh trên mã cũ: gói không mang lịch sử cấu trúc nên khôi phục
+// Quyển ở kho phục hồi chỉ đưa Quyển và Chương về, cảnh dự kiến ở lại Truyện.
+#[test]
+fn restoring_a_volume_in_a_restored_vault_leaves_scenes_in_the_story() {
+    let c = Case::new();
+    let volume = c.f.volume();
+    let chapter = c.f.chapter(Some(volume));
+    let position = ScenePosition {
+        volume_id: Some(volume),
+        before_scene_id: None,
+    };
+    move_scene(&c.f.vault, c.f.context, c.scene, position).unwrap();
+    let request = LibVolumeDeleteReq {
+        op_id: OpId::new(),
+        story_id: c.f.story,
+        volume_id: volume,
+        context_id: Some(c.f.context),
+        mode: Some(VolumeDeleteMode::Archive),
+    };
+    let hooks: &[&dyn VolumeLifecycleHook] = &[&TimelineVolumeLifecycle];
+    lib_volume_delete_with_hooks(&c.f.vault, request, SHELVED_AT, hooks).unwrap();
+    let v = &c.restore(&c.package()).unwrap();
+    assert_eq!(state(v, volume.0).0, "archived");
+    let request = LifecycleReq {
+        op_id: OpId::new(),
+        story_id: c.f.story,
+        context_id: Some(c.f.context),
+        id: volume,
+    };
+    restore_volume(v, request, NOW, hooks, &[]).unwrap();
+    assert_eq!(state(v, volume.0), active());
+    assert_eq!(state(v, chapter.0), active());
+    let home: Option<[u8; 16]> = v
+        .read(DbFile::Workspace, |db| {
+            Ok(db.query_row(
+                "SELECT volume_id FROM tl_scenes WHERE scene_id = ?1",
+                [c.scene.as_bytes()],
+                |row| row.get(0),
+            )?)
+        })
+        .unwrap();
+    assert_eq!(home, None);
 }
 
 // Ca 5: gói chỉ mang lượt đang giữ Arc, không mang lượt đã khôi phục.

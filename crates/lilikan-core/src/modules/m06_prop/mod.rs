@@ -122,7 +122,9 @@ pub use closings::{
 mod turn_read;
 pub use turn_read::list_turns;
 mod places;
+mod review_places;
 pub use places::{PropositionPlaces, set_orphan_hidden};
+pub use review_places::{PropositionReviewNames, PropositionReviewPlaces};
 mod turns;
 pub use turns::{add_profile_answer, create_turn, set_turn_hidden, update_turn};
 

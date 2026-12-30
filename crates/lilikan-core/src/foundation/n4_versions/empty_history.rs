@@ -7,6 +7,7 @@ use super::read_content;
 use crate::common::{error::AppError, id::DocId};
 
 /// Đọc toàn bộ lịch sử còn lại trong giao dịch của bên gọi.
+/// Phiên bản tạo nhầm đã hoàn tác không tính là phiên bản khác.
 /// Thiếu dấu cha, có phiên bản khác hoặc có ghim thì không chứng minh được Doc trống.
 pub(in crate::foundation) fn has_empty_history(
     conn: &Connection,
@@ -15,7 +16,8 @@ pub(in crate::foundation) fn has_empty_history(
     let id = doc.to_bytes();
     let single_unpinned_version = conn.query_row(
         "SELECT (SELECT COUNT(*) FROM doc_versions WHERE doc_id = ?1 AND version_no = 1) = 1
-            AND NOT EXISTS (SELECT 1 FROM doc_versions WHERE doc_id = ?1 AND version_no <> 1)
+            AND NOT EXISTS (SELECT 1 FROM doc_versions v JOIN objects o ON o.object_id = v.version_id
+                            WHERE v.doc_id = ?1 AND v.version_no <> 1 AND o.lifecycle <> 'purged_stub')
             AND NOT EXISTS (SELECT 1 FROM doc_pins p JOIN doc_revisions r USING (revision_id)
                             WHERE r.doc_id = ?1)",
         [id],

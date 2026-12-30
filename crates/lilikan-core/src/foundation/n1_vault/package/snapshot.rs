@@ -223,6 +223,19 @@ pub(super) fn collect(
 
     verify_module_objects(conn, &selection.objects, &home_scopes, &module_ids, codecs)?;
     collect_documents(conn, &documents, &home_scopes, history, &mut snapshot)?;
+    // Phiên bản đã bỏ vẫn đi theo gói để số của nó không bị cấp lại, nên phải mang cả dấu đã bỏ.
+    snapshot.select(
+        conn,
+        CORE,
+        "object",
+        &documents,
+        "SELECT o.object_id, o.kind AS object_kind, o.owner_part, o.owner_scope_id, o.lifecycle,
+                o.archive_op_id, o.presence, o.created_utc_ms, o.updated_utc_ms
+         FROM doc_versions v JOIN objects o ON o.object_id = v.version_id
+         JOIN objects d ON d.object_id = v.doc_id
+         WHERE v.doc_id IN ids AND o.lifecycle = 'purged_stub' AND d.lifecycle <> 'purged_stub'
+         ORDER BY o.object_id",
+    )?;
     let archive_members = if matches!(scope, PackageScope::Library | PackageScope::Story(_)) {
         collect_archive(
             conn,

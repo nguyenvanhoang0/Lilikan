@@ -15,7 +15,7 @@ use crate::{
     contracts::wiki::v1::{LinkedProfilesRequest, WikiProvider},
     foundation::{
         n1_vault::{
-            archive::ArchiveOperation,
+            archive::{ArchiveOperation, archive},
             storage::{DbFile, Vault, open_with_workspace_migrations_through},
         },
         n2_library::{LibStoryCreateReq, lib_story_create},
@@ -391,6 +391,28 @@ fn stale_revision_writes_nothing() {
     case.save(&[&format!("{BODY} Hết.")]);
     assert_eq!(code(case.send(&old)), "conflict.stale");
     case.assert_untouched();
+}
+
+#[test]
+fn an_archived_draft_or_story_refuses_decisions() {
+    // Nghiệm thu P-E45: bản thảo cất cả Doc, Truyện cất phạm vi. Chương đi qua lệnh thật ở adapter.
+    for whole_story in [false, true] {
+        let case = Case::new();
+        let sau = case.profile("Ông Sáu");
+        let place = word(BODY, "Ông Sáu");
+        let root = if whole_story {
+            case.story
+        } else {
+            case.text.target.doc_id.0
+        };
+        case.vault
+            .write(DbFile::Workspace, |tx| {
+                archive(tx, &operation(root, 6), &[])
+            })
+            .unwrap();
+        assert_eq!(code(case.decide(&place, confirm(sau))), "notfound.archived");
+        case.assert_untouched();
+    }
 }
 
 #[test]

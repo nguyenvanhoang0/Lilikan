@@ -19,13 +19,13 @@ use lilikan_core::{
     foundation::{
         n1_vault::{package::PackageCodec, storage::Vault},
         n2_library::library_scope_id,
-        n3_editor::{DocTarget, Editor},
+        n3_editor::{DocTarget, Editor, anchor::AnchorSaveHook},
         n5_search::SearchStatus,
         n6_framework::diagnostics::{
             Recorder, RunOutcome, SearchIndexReporter, previous_run_outcome,
         },
     },
-    modules::m04_tl::TimelineAnchorSave,
+    modules::{m02_wiki::WikiAnchorSave, m04_tl::TimelineAnchorSave},
 };
 use uuid::Uuid;
 
@@ -175,6 +175,12 @@ pub(crate) struct AppState {
     clock: Clock,
     /// Nhịp và ngưỡng của bộ ghi phiên; đọc lỗi thì không mở nhật ký (nhật ký không chặn luồng viết).
     journal_timing: Option<Timing>,
+}
+
+/// Mọi phần có neo trong bản văn. Tự lưu, sửa ý và khôi phục phiên bản đều lấy danh sách này từ
+/// `Editor` của phiên; chỗ khác không giữ danh sách riêng, kẻo lượt ghi ở đó bỏ sót một phần.
+pub(crate) fn anchor_hooks() -> Vec<Box<dyn AnchorSaveHook>> {
+    vec![Box::new(TimelineAnchorSave), Box::new(WikiAnchorSave)]
 }
 
 impl AppState {
@@ -338,8 +344,7 @@ impl AppState {
         if let Some(old) = previous {
             old.close();
         }
-        let editor =
-            Editor::new_with_anchor_hooks(vault.clone(), vec![Box::new(TimelineAnchorSave)]);
+        let editor = Editor::new_with_anchor_hooks(vault.clone(), anchor_hooks());
         let journal = self
             .journal_timing
             .and_then(|timing| Journal::start(&editor, &vault, self.clock, timing));

@@ -1,7 +1,8 @@
 <!--
   Dialog chặn thao tác, theo A11 §3 (hộp xác nhận, xem trước tác động, cửa sổ vừa) (phiếu P-B07).
   Dùng `<dialog>` gốc ở chế độ modal để phần còn lại của trang không bấm được; bẫy focus tự làm
-  để Tab và Shift+Tab quay vòng trong dialog. Mở: focus vào phần tử Tab tới được đầu tiên.
+  để Tab và Shift+Tab quay vòng trong dialog. Mở: focus vào trường nhập đầu tiên, không có thì
+  vào phần tử Tab tới được đầu tiên (phiếu P-F11).
   Đóng (Esc, nút ×, nút trong chân): trả focus về phần tử đã mở.
 -->
 <script lang="ts">

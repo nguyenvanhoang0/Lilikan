@@ -261,6 +261,7 @@
   "library.shelf.stories": "Truyện · {count}",
   "library.shelf.stories_empty": "Không còn Truyện ở trang này.",
   "library.story.back": "← Thư viện",
+  "library.story.chapters_tab": "Quyển và Chương",
   "library.story.journey": "Hành trình viết",
   "library.story.genre": "Thể loại",
   "library.story.genre_unset": "Chưa chọn",
@@ -270,6 +271,7 @@
   "library.story.open_volume_short": "Mở trang Quyển ›",
   "library.story.outside_volume": "Chương ngoài Quyển",
   "library.story.outside_volume_empty": "Chưa có Chương ngoài Quyển.",
+  "library.story.tabs": "Mục của Truyện",
   "library.story.terms": "Thuật ngữ bản dịch",
   "library.story.timeline": "Timeline",
   "library.story.title": "Truyện",
@@ -938,5 +940,7 @@
   "settings.vault.description": "Nơi đặt bộ tệp mang đi được. Bản đang viết nằm trong dữ liệu của Lilikan trên máy này.",
   "settings.vault.folder": "Thư mục kho",
   "settings.vault.no_backup": "Chưa có bản sao lưu nào ở đây.",
-  "settings.vault.title": "Kho"
+  "settings.vault.title": "Kho",
+  "workspace.idea.unlinked": "Đã ghi ý, chưa gắn được.",
+  "workspace.idea.unsaved": "Ý đang gõ chưa ghi được. {problem}"
 }

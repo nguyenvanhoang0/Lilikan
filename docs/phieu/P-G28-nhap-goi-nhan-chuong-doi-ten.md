@@ -13,9 +13,9 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 195–265 | 195–265 | 219 |
+| 1 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 195–265 | 195–265 | 228 |
 | 2 | `crates/lilikan-core/src/foundation/n1_vault/import/preview.rs` | dòng 1–80 | 1–80 | 243 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 655–785 | 655–785 | 420 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 655–785 | 655–785 | 405 |
 | 4 | `docs/phieu/P-A64-xem-truoc-goi-du-du-lieu.md` | dòng 30–70 | 30–70 | 927 |
 
 ## Mục tiêu

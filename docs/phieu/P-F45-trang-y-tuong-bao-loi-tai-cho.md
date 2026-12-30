@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 70–90 | 70–90 | 89 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 259–279 | 259–279 | 62 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 463–595 | 463–595 | 261 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 668–774 | 668–774 | 267 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 929–969 | 929–969 | 93 |
+| 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 65–84 | 65–84 | 86 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 241–258 | 241–258 | 47 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 414–546 | 414–546 | 261 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 619–725 | 619–725 | 267 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 850–890 | 850–890 | 93 |
 | 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 195–220 | 195–220 | 47 |
 | 7 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–85 | 1–85 | 418 |
 | 8 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 75–100 | 75–100 | 66 |
