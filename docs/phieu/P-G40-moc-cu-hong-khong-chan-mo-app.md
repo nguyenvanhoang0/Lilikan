@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Khởi động, Viết tiếp.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 18:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1813-bat-dau-viet.md), MD-185 (mức đỏ). TL sửa 30/12 theo mô phỏng [#1484](https://github.com/nguyenvanhoang0/Lilikan/pull/1484). TL chốt 30/12 theo mô phỏng vòng 2 [#1493](https://github.com/nguyenvanhoang0/Lilikan/pull/1493). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1493 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1493 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
@@ -69,12 +69,12 @@
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
-- [ ] Bộ thử của P-A61, P-E26 đạt; ngoài ca nêu trên không đổi kỳ vọng.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa.
+- [x] Bộ thử của P-A61, P-E26 đạt; ngoài ca nêu trên không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -89,10 +89,10 @@ Phục hồi từ bản sao lưu.
 - **Ca 1b** `ed_doc_open` từ trang Truyện dùng cùng phép dò, nên cũng được sửa.
 - **Điểm nối** `Editor::take_damaged_history()` trả mã chưa báo; adapter gọi sau `ed_resume_get`, `ed_doc_open`. `Recorder::damaged_revision(code)`. Kiểu trả của lệnh không đổi.
 - **Danh mục** khóa mới `[diagnostics] damaged_revision_kind`.
-- **Ca đỏ** @@RED@@
+- **Ca đỏ** ca 1, 2, 7 và lỗi đĩa đỏ ở lõi trên mã cũ; ca 3, 4, 6 đỏ ở Playwright vì thiếu nút. Ca 1b, 8 đỏ khi tắt phép nhận mốc hỏng; ca lỗi đĩa đỏ lại khi bỏ lượt chạy lại. Hồi quy, xanh trên mã cũ: ca 3 ở lõi, ca 5.
 - **Ngoài Phạm vi sửa** `src-tauri/src/tests/damaged_history.rs` và một dòng `mod` ở `tests.rs`: ca 8 chỉ kiểm được qua lệnh thật.
 - **Chỗ lệch bản sao** không có bảng cho màn này; hàng nút theo màn «Chưa mở kho». Ghi ở [nợ hình](../phat-trien/no-hinh/P-G40.md).
-- **Kiểm** @@CHECK@@
+- **Kiểm** (Linux, sau khi lấy `main`) fmt, Clippy, SQLite, hợp đồng, mọi `tools/check_*.py` đạt; Tauri 612 ca đạt; lõi đạt trừ ba ca `p_c13_…` tệp chỉ đọc, đỏ vì máy chạy bằng root, đạt bằng người dùng thường. App: check, lint, format:check, build, `node --test` đạt; Playwright 210 ca của bảy tệp chạm khởi động, Viết tiếp đạt, cả bộ chờ CI. Ca 4 ở kho chỉ đọc không có ca riêng.
 - **Còn mở** CI ở commit cuối. #1546 đổi `Event::SearchIndex` thành mẫu chung có `SampleKind`: bên gộp sau đưa `damaged_revision` vào bảng đó. Chạm thêm #1535, #1556, #1578 (`diagnostics/`), #1487 (`editor.rs`, danh mục), #1565 (danh mục), #1435, #1521, #1522, #1545, #1570 (`App.svelte`, `vi.json`).
 - **Tiêu hao** 1 phiên; không có số đo hạn mức.
 - **Câu hỏi cho TL** (1) Tên `damaged_revision` do người làm đặt vì phiếu cho thêm loại mà chưa cho tên; giữ không? (2) Trang tải lại khi đang ở Cài đặt mà đọc điểm lỗi: «Mở Thư viện» đưa về Thư viện đúng chữ trên nút, không ở lại Cài đặt; đúng ý không?
