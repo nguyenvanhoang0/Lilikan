@@ -1,5 +1,5 @@
-<!-- Khung Tại mốc (phiếu P-E24; A25 `.atm`, A5 `.wt-panel`): mọi trường của hồ sơ ở Chương đang xem, từng bản ghi làm căn
-     cứ, biến chuyển trước và sau. -->
+<!-- Khung Tại mốc (phiếu P-E24, P-F68; A25 `.atm`, A5 `.wt-panel`): mọi trường của hồ sơ ở Chương đang xem, từng bản ghi
+     làm căn cứ, biến chuyển trước và sau. Đứng cạnh lưới, hoặc phủ mép phải của lưới khi chỗ hẹp. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
@@ -16,6 +16,7 @@
   import {
     attributeName,
     chapterName,
+    factsAt,
     factValue,
     rangeText,
     spanAt,
@@ -30,6 +31,8 @@
     code: string | null;
     chapter: number;
     writable: boolean;
+    // Phủ lên lưới thay vì đứng cạnh.
+    covers: boolean;
     onjump: (chapter: number) => void;
     onedit: (fact: FactItem) => void;
     onremove: (fact: FactItem) => void;
@@ -43,6 +46,7 @@
     code,
     chapter,
     writable,
+    covers,
     onjump,
     onedit,
     onremove,
@@ -66,7 +70,8 @@
   ]);
 
   export function focusHeading(): void {
-    heading?.focus();
+    // Khung đã nằm trong vùng lưới đang thấy; cuộn trang theo tiêu đề chỉ làm lệch lưới.
+    heading?.focus({ preventScroll: true });
   }
 
   function changeText({ row, before, after, chapter: at }: Change): string {
@@ -78,14 +83,15 @@
     });
   }
 
-  function here(row: FactRow): Change | undefined {
-    return changesOf([row]).find((change) => change.chapter === chapter);
+  function menuLabel(attribute: string, fact: FactItem): string {
+    return t("facts_timeline.panel.menu", {
+      attribute,
+      value: factValue(fact),
+    });
   }
 
-  function factsOf(row: FactRow): FactItem[] {
-    return (row.states[chapter]?.fact_ids ?? []).flatMap(
-      (factId) => board.facts.get(factId) ?? [],
-    );
+  function here(row: FactRow): Change | undefined {
+    return changesOf([row]).find((change) => change.chapter === chapter);
   }
 
   function onKeydown(event: KeyboardEvent): void {
@@ -97,7 +103,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section aria-labelledby={id} data-at-panel onkeydown={onKeydown}>
+<section class:covers aria-labelledby={id} data-at-panel onkeydown={onKeydown}>
   <header>
     <h2 {id} tabindex="-1" bind:this={heading}>
       {t("facts_timeline.panel.title", {
@@ -111,13 +117,19 @@
     {@const name = attributeName(board, row.attribute_code)}
     {@const span = spanAt(row, chapter)}
     {@const change = here(row)}
+    {@const facts = factsAt(board, row, chapter)}
+    {@const only = facts.length === 1 ? facts[0] : undefined}
+    {@const state = span ? spanText(span) : ""}
     <div
       class="field"
       class:selected={row.attribute_code === code}
       data-field={row.attribute_code}
     >
       <h3>{name}</h3>
-      <p class="state">{span ? spanText(span) : ""}</p>
+      <!-- Một bản ghi thì dòng của nó đã nói giá trị, trừ khi kết quả ở Chương này khác giá trị đã ghi. -->
+      {#if !only || factValue(only) !== state}
+        <p class="state">{state}</p>
+      {/if}
       {#if change}
         <p class="note">
           {t("facts_timeline.panel.changed_here", {
@@ -126,22 +138,29 @@
           })}
         </p>
       {/if}
+      {#if only}
+        <div data-fact={only.fact_id}>
+          {@render factText(only)}
+          <div class="commands" role="group" aria-label={menuLabel(name, only)}>
+            <Button
+              label={t("facts_timeline.panel.edit_only")}
+              disabled={!writable}
+              onclick={() => onedit(only)}
+            />
+            <Button
+              label={t("facts_timeline.panel.remove_only")}
+              disabled={!writable}
+              onclick={() => onremove(only)}
+            />
+          </div>
+        </div>
+      {/if}
       <ul>
-        {#each factsOf(row) as fact (fact.fact_id)}
+        {#each only ? [] : facts as fact (fact.fact_id)}
           <li data-fact={fact.fact_id}>
-            <span class="text">
-              <b>{factValue(fact)}</b>
-              <small>
-                {t("facts_timeline.panel.fact", {
-                  range: rangeText(board, fact),
-                })}
-              </small>
-            </span>
+            {@render factText(fact)}
             <MenuButton
-              label={t("facts_timeline.panel.menu", {
-                attribute: name,
-                value: factValue(fact),
-              })}
+              label={menuLabel(name, fact)}
               items={[
                 {
                   id: "edit",
@@ -170,7 +189,7 @@
       <div data-step={key}>
         <Button
           label={t(`facts_timeline.panel.${key}`)}
-          disabled={!change}
+          atLimit={!change}
           onclick={() => change && onjump(change.chapter)}
         />
         <p class="note">
@@ -181,6 +200,15 @@
   </div>
 </section>
 
+{#snippet factText(fact: FactItem)}
+  <span class="text">
+    <b>{factValue(fact)}</b>
+    <small>
+      {t("facts_timeline.panel.fact", { range: rangeText(board, fact) })}
+    </small>
+  </span>
+{/snippet}
+
 {#snippet dots()}
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M5 12h.01M12 12h.01M19 12h.01" />
@@ -189,13 +217,32 @@
 
 <style>
   section {
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
+    flex: none;
+    inline-size: min(var(--panel), 100%);
+    overflow: auto;
+    overflow-wrap: anywhere;
     gap: var(--space-3);
     padding: var(--space-4);
     border: var(--border-width) solid var(--color-line);
     border-radius: var(--radius-panel);
     background: var(--color-paper);
+  }
+
+  /* Lùi đúng bề rộng của mình nên lưới giữ cả bề ngang; nằm trên hàng đầu và cột tên đứng yên của lưới. */
+  section.covers {
+    z-index: 4;
+    margin-inline-start: calc(-1 * min(var(--panel), 100%) - var(--gap));
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .commands {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-block-start: var(--space-1);
   }
 
   header,
