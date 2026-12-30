@@ -107,10 +107,9 @@ Màn ([P-E40](P-E40-noi-man-lich.md)).
   - Mốc cũ thiếu bậc giữa (chỉ tháng 3) gửi lại y nguyên vẫn nhận, giữ phút, độ dài trống.
   - Cảnh chưa có bản văn, hoặc Timeline tắt: điểm xếp ở đầu khoảng.
   - Neo lẻ (ví dụ 0,1): độ dài có thể lệch vài phần tỷ phút so với 1.440, để hai ngày liền nhau không chồng nhau. Màn so độ dài nên làm tròn.
-- **Kiểm:** `fmt`, `clippy`, kiểm SQLite, hợp đồng, mọi `tools/check_*.py`, `svelte-check`, `lint`, `format:check` đạt. `cargo test`: lõi 3.629 ca, tích hợp 270 ca, `src-tauri` 527 ca đạt. Trong số đó ba ca `p_c13_round_*` đỏ khi phiên chạy bằng root, chạy lại bằng tài khoản thường thì đạt. Chưa chạy Playwright: không đổi giao diện
+- **Kiểm:** `fmt`, `clippy`, kiểm SQLite, hợp đồng, mọi `tools/check_*.py`, `svelte-check`, `lint`, `format:check` đạt. `cargo test`: lõi 3.629 ca, tích hợp 294 ca, `src-tauri` 527 ca đạt. Ba ca `p_c13_round_*` chỉ đạt khi chạy lại bằng tài khoản thường (root thì đỏ). Chưa chạy Playwright: không đổi giao diện
 - **Số đo:** 10.000 cảnh lẫn lộn, đọc đủ bằng 20 lượt 500 cảnh: 0,73 giây (bản debug, Linux).
 - **Bộ thử cũ đã đổi:** `ends_and_hidden_calendar_links` (P-M98), `either_switch_allows_world_minutes` (P-M89): đầu vào chỉ có `ngay` nay thêm năm, tháng. Ca xem trước của P-E39: thêm `end_length_min` vào kết quả so.
-- **Còn mở:** phiếu kế P-G10, P-E40.
-- **Tiêu hao:** 1 phiên; không đo được hạn mức.
+- **Phiếu kế:** P-G10, P-E40. **Tiêu hao:** 1 phiên; không đo được hạn mức.
 
 **Câu hỏi cho TL:** xem trước với mốc theo lịch thì màn lấy độ dài ở đâu? `cal_scene_time_preview` chỉ nhận phút, còn `cal_convert` phải giữ như nay. Ghi «năm 812» rồi xem trước mà không gửi độ dài thì hộp báo khác kết quả lưu. Đề xuất: P-G10 (đang sửa `cal_convert`) trả thêm độ dài cho mỗi mốc; lõi đã có `mark_extent` để dùng.
