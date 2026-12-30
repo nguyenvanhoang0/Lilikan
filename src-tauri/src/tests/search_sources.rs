@@ -356,12 +356,14 @@ fn b87_wiki_article_stays_out_of_the_search_screen() {
         let vault = &app.state().session().unwrap().vault;
         let now = utc_now_ms().unwrap();
         add_catalog_section(vault, profile, "overview", now).unwrap();
-        let doc = create_section_body(vault, OpId::new(), profile, "overview", now).unwrap();
+        let doc = create_section_body(vault, OpId::new(), profile, "overview", now)
+            .unwrap()
+            .doc_id;
         let home: Uuid = vault
             .read(DbFile::Workspace, |conn| {
                 Ok(conn.query_row(
                     "SELECT context_id FROM doc_heads WHERE doc_id = ?1",
-                    [doc.doc_id.to_bytes()],
+                    [doc.to_bytes()],
                     |row| row.get(0).map(Uuid::from_bytes),
                 )?)
             })
