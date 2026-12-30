@@ -46,6 +46,7 @@
     placeDoc,
     returnToDoc,
     activateTab,
+    activeTab,
     findFrame,
     takeEdit,
     type Frame,
@@ -107,6 +108,11 @@
   import StudioStatus from "./StudioStatus.svelte";
   import type { StudioStatusOptions } from "./studio-status";
   import FormatBar from "../lib/editor/FormatBar.svelte";
+  import {
+    chordOf,
+    DEFAULT_BINDINGS,
+  } from "../lib/features/settings-general/shortcuts";
+  import { FocusHold, type FocusView } from "./focus-mode";
   import { settleSelection } from "../lib/editor/selection";
   import { WINDOW_ACTIVATION } from "./window-activation";
 
@@ -148,6 +154,9 @@
     ) => void;
     notice: IncidentNotice | null;
     onacknowledge: () => void;
+    // Chế độ Tập trung: cờ ở vỏ app vì thanh điều hướng và dải khung cũng cất (P-E87).
+    focusing: boolean;
+    onfocusing: (on: boolean) => void;
   }
 
   interface ExportIntent {
@@ -202,6 +211,8 @@
     draftToChapter,
     notice,
     onacknowledge,
+    focusing,
+    onfocusing,
   }: Props = $props();
 
   let backLink = $state<HTMLAnchorElement>();
@@ -313,6 +324,7 @@
   // ---------- dải báo của Viết tiếp và thanh trạng thái ----------
 
   // Khung đang sửa; kho chỉ đọc hay chưa khung nào mở được để sửa thì là bản chính.
+  // Trạng thái lưu luôn là của khung đang sửa, kể cả khi Tập trung vào khung khác.
   const statusFrame = $derived(
     frames.find(({ id }) => id === current.editFrameId) ?? mainFrame,
   );
@@ -477,7 +489,9 @@
   $effect(() => {
     const opening = version;
     untrack(() => {
-      void askEdit(openTarget);
+      void askEdit(openTarget).then((done) => {
+        if (done) viewDoc(target);
+      });
       requested = opening;
     });
   });
@@ -732,6 +746,113 @@
         ? event.target.closest<HTMLElement>("[data-frame]")?.dataset.frame
         : undefined;
     if (id !== undefined) focusedId = id;
+  }
+
+  // ---------- Tập trung (phiếu P-E87) ----------
+
+  const shownTab = $derived(activeTab(current));
+  // Tab là một màn hoặc còn trống thì không có Tập trung.
+  const canFocusMode = $derived(
+    shownTab.viewId === null && shownTab.frames.length > 0,
+  );
+  // Khung được chọn để xem; không nằm ở tab đang mở thì tính lại: khung đang sửa, rồi khung có focus.
+  let viewedChoice = $state<string | null>(null);
+  const viewedId = $derived.by(() => {
+    const holds = (id: string | null) =>
+      shownTab.frames.some((frame) => frame.id === id) ? id : null;
+    return (
+      holds(viewedChoice) ??
+      holds(current.editFrameId) ??
+      holds(focusedId) ??
+      shownTab.frames[0]?.id ??
+      null
+    );
+  });
+  const solo = $derived(focusing && canFocusMode ? viewedId : null);
+  const soloPane = $derived(solo === null ? undefined : panes.get(solo));
+  // Câu báo cho trình đọc màn hình.
+  let focusSaid = $state("");
+  const focusHold = new FocusHold();
+  let focusTurn: Promise<void> = Promise.resolve();
+
+  function focusView(): FocusView | null {
+    const area = work?.querySelector<HTMLElement>(
+      `[data-frame="${viewedId}"] [data-frame-body]`,
+    );
+    if (!area || viewedId === null || !canFocusMode) return null;
+    const shown = panes.get(viewedId);
+    return {
+      area,
+      editor: shown?.editor() ?? null,
+      covered: () => shown?.coveredTop() ?? 0,
+    };
+  }
+
+  // Bấm nhanh nhiều lần thì từng lượt chạy xong mới tới lượt kế, để mỗi lượt đo trên bố cục đã yên.
+  function setFocusMode(on: boolean): Promise<void> {
+    const turn = focusTurn.then(async () => {
+      if (!alive || focusing === on || (on && !canFocusMode)) return;
+      if (on) {
+        const inTab = (id: string | null) =>
+          shownTab.frames.some((frame) => frame.id === id);
+        viewedChoice = inTab(current.editFrameId) ? current.editFrameId : null;
+        if (viewedChoice === null && inTab(focusedId)) viewedChoice = focusedId;
+        await focusHold.enter(
+          focusView(),
+          work?.querySelectorAll<HTMLElement>("[data-frame-body]") ?? [],
+          () => onfocusing(true),
+        );
+      } else await focusHold.leave(focusView(), () => onfocusing(false));
+      if (!alive) return;
+      focusSaid = t(on ? "studio.focus.entered" : "studio.focus.left");
+      // Nơi đang giữ focus vừa bị cất, hoặc nút thoát vừa biến mất.
+      const { activeElement, body } = globalThis.document;
+      if (
+        !activeElement ||
+        activeElement === body ||
+        activeElement.closest("[inert]")
+      )
+        studioTabs?.focusWriting(viewedId);
+    });
+    focusTurn = turn.catch(() => undefined);
+    return turn;
+  }
+
+  // Chương vừa mở là khung đang xem, kể cả khi nó đã mở sẵn ở khung chỉ xem.
+  function viewDoc(doc: DocTarget) {
+    if (!focusing) return;
+    focusHold.dropLead();
+    viewedChoice = findDoc(current, doc.doc_id)?.frame.id ?? null;
+  }
+
+  $effect(() => {
+    if (focusing && !canFocusMode) void setFocusMode(false);
+  });
+
+  function focusKeys(event: KeyboardEvent) {
+    const { document } = globalThis;
+    const overlay = document.querySelector('dialog[open], [role="menu"]');
+    // Đang ghép chữ thì Windows báo `key` là «Process»; đổi chế độ không chạm vào từ đang ghép.
+    if (
+      chordOf(event) === DEFAULT_BINDINGS.focus_mode ||
+      (event.isComposing && event.code === DEFAULT_BINDINGS.focus_mode)
+    ) {
+      event.preventDefault();
+      if (!event.repeat && overlay === null) void setFocusMode(!focusing);
+      return;
+    }
+    // Esc đóng thứ đang mở trước. Xét trạng thái đang mở ở bước bắt sự kiện, nên không phụ thuộc bộ nghe nào gắn trước.
+    if (!focusing || event.key !== "Escape" || isComposing(event)) return;
+    if (overlay !== null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.repeat) return;
+    if (!soloPane?.closeTopLayer()) void setFocusMode(false);
+  }
+
+  function captureKeys(event: KeyboardEvent) {
+    focusKeys(event);
+    paletteKeys(event);
   }
 
   // ---------- vùng ngoài các khung cho F6 (phiếu P-F03) ----------
@@ -1022,6 +1143,16 @@
           },
         ]
       : []),
+    ...(canFocusMode
+      ? [
+          {
+            id: "focus_mode",
+            label: t("studio.menu.focus"),
+            separatorBefore: !canQuickIdea,
+            shortcut: DEFAULT_BINDINGS.focus_mode,
+          },
+        ]
+      : []),
   ]);
   const exportPolling = $derived(
     exportJob &&
@@ -1291,6 +1422,8 @@
         leftSearch = shown;
       if (!done) return;
       await tick();
+      viewDoc(doc);
+      await tick();
       const frameId = findDoc(current, doc.doc_id)?.frame.id;
       const cell = globalThis.document.querySelector(
         `[data-frame="${frameId}"]`,
@@ -1303,14 +1436,27 @@
     });
   }
 
+  function outsideFocus(run: () => void) {
+    if (focusing)
+      void tick()
+        .then(() => setFocusMode(false))
+        .then(run);
+    else run();
+  }
+
   const paletteActions: StudioActions = {
     format: (command) => formatEditor?.format.run(command, true),
     findReplace: () => void editPane?.find(true),
-    tabs: (command) => studioTabs?.runCommand(command, paletteFrame),
+    // Lệnh cần đầu trang, dải tab hay nhiều khung thì thoát Tập trung trước.
+    tabs: (command) =>
+      command === "close_tab"
+        ? studioTabs?.runCommand(command, paletteFrame)
+        : outsideFocus(() => studioTabs?.runCommand(command, paletteFrame)),
+    focusMode: (on) => void tick().then(() => setFocusMode(on)),
     // Khung cũ gỡ xong mới dựng khung mới, để nó nhớ đúng chỗ trả focus.
     quickOpen: () => void tick().then(() => openPalette("quick")),
     quickIdea: () => void tick().then(() => quickIdea?.show()),
-    renameDocument: () => title?.edit(),
+    renameDocument: () => outsideFocus(() => title?.edit()),
     copyDocument: (format) => void copyChapter(format),
     exportMarkdown: () => void exportChapter(),
     openView: (view: FeatureView) =>
@@ -1557,6 +1703,10 @@
   }
 
   function handleDocMenu(id: string) {
+    if (id === "focus_mode") {
+      void tick().then(() => setFocusMode(true));
+      return;
+    }
     // Menu trả focus về nút ⋯ trước, ô ghi ý nhận sau.
     if (id === "quick_idea") void tick().then(() => quickIdea?.show());
     else if (id === "copy_markdown") void copyChapter("markdown");
@@ -1620,10 +1770,11 @@
   }
 </script>
 
-<svelte:window onkeydown={findKeys} onkeydowncapture={paletteKeys} />
+<svelte:window onkeydown={findKeys} onkeydowncapture={captureKeys} />
 
-<article class="studio" aria-labelledby="studio-title">
-  <header class="bar">
+<article class="studio" class:focusing aria-labelledby="studio-title">
+  <p class="said" role="status" data-focus-said>{focusSaid}</p>
+  <header class="bar tuck" inert={focusing}>
     <a class="back" href={back.href} bind:this={backLink}>{back.label}</a>
     {#if place === null || mainTarget === null}
       <h1 id="studio-title">
@@ -1657,33 +1808,37 @@
     {/if}
   </header>
 
-  {#if readOnly}<ViewStateNotice state="read_only" />{/if}
-  {#if copyNotice !== null}
-    <p class="notice" role="status">{copyNotice}</p>
-  {/if}
+  <div class="tuck" inert={focusing}>
+    {#if readOnly}<ViewStateNotice state="read_only" />{/if}
+    {#if copyNotice !== null}
+      <p class="notice" role="status">{copyNotice}</p>
+    {/if}
+  </div>
   {#if copyError !== null}
     <p class="copy-error" role="alert">{copyError}</p>
   {/if}
 
-  {#if resumeCase !== null && resumeParagraph !== null && resumeVersions !== undefined && resumePane}
-    <ResumeNotice name={resumeCase} labels={resumeLabels} />
-  {/if}
-  {#if otherWorking}
-    <div class="working" role="status" data-working-notice>
-      <p class="notice">
-        {t("versions.working.notice", {
-          version: versionNumber(otherWorking.working),
-          shown: versionNumber(otherWorking.shown),
-        })}
-      </p>
-      <Button
-        label={t("versions.working.open", {
-          version: versionNumber(otherWorking.working),
-        })}
-        onclick={openWorking}
-      />
-    </div>
-  {/if}
+  <div class="tuck" inert={focusing}>
+    {#if resumeCase !== null && resumeParagraph !== null && resumeVersions !== undefined && resumePane}
+      <ResumeNotice name={resumeCase} labels={resumeLabels} />
+    {/if}
+    {#if otherWorking}
+      <div class="working" role="status" data-working-notice>
+        <p class="notice">
+          {t("versions.working.notice", {
+            version: versionNumber(otherWorking.working),
+            shown: versionNumber(otherWorking.shown),
+          })}
+        </p>
+        <Button
+          label={t("versions.working.open", {
+            version: versionNumber(otherWorking.working),
+          })}
+          onclick={openWorking}
+        />
+      </div>
+    {/if}
+  </div>
   {#if versionBook.failure}
     <ErrorState
       error={versionBook.failure.error}
@@ -1717,6 +1872,8 @@
         {readOnly}
         {regionsBefore}
         {regionsAfter}
+        {solo}
+        onleavesolo={() => setFocusMode(false)}
       >
         {#snippet toolbar()}
           <FormatBar
@@ -1758,6 +1915,7 @@
                   requested !== version}
                 vaultReadOnly={readOnly}
                 {shown}
+                {focusing}
                 {register}
                 resume={!resumed && resume && docKey(resume.target) === key
                   ? resume
@@ -1792,6 +1950,7 @@
         bind:this={toolRail}
         {tools}
         params={NO_PARAMS}
+        tucked={focusing}
         onleave={() => studioTabs?.focusWriting(focusedId)}
       />{/if}
   </div>
@@ -1803,6 +1962,8 @@
     {features}
     {...status}
     pane={statusPane}
+    viewed={soloPane}
+    onexit={focusing ? () => void setFocusMode(false) : undefined}
     target={statusTarget}
     story={statusTarget
       ? places.get(docKey(statusTarget))?.story_id
@@ -1829,6 +1990,8 @@
         canCopy: opened !== null,
         canQuickIdea,
         canExport,
+        canFocusMode: canFocusMode && !focusing,
+        inFocusMode: focusing,
         canMakeMain: paletteOnScreen && palettePlace?.frame.role === "side",
         canSwap: paletteOnScreen && paletteCells > 1 && paletteFrames > 1,
       }}
@@ -1839,7 +2002,8 @@
       actions={paletteActions}
       beside={paletteBeside}
       onopendoc={openFromPalette}
-      onopenbeside={(doc: DocTarget) => studioTabs?.requestFrame(docFrame(doc))}
+      onopenbeside={(doc: DocTarget) =>
+        outsideFocus(() => studioTabs?.requestFrame(docFrame(doc)))}
       onclose={() => (paletteMode = null)}
     />
   {/if}
@@ -1988,6 +2152,29 @@
     color: var(--color-text);
   }
 
+  .studio.focusing {
+    gap: 0;
+  }
+
+  div.tuck {
+    display: contents;
+  }
+
+  /* Cất mà không gỡ khỏi trang; vùng `inert` không nhận focus, không đọc ra. */
+  .focusing > .tuck {
+    display: none;
+  }
+
+  .said {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .bar {
     display: flex;
     flex-wrap: wrap;
@@ -1996,6 +2183,7 @@
   }
 
   .work {
+    position: relative;
     display: flex;
     flex: 1;
     min-block-size: 0;

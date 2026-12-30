@@ -182,7 +182,7 @@ test("chapters follow their number, not their text", () => {
 
 test("prefixes work from both entries and quick open skips commands", () => {
   assert.deepEqual(labels(find(">tập", { mode: "quick" })[0]), [
-    "Tập trung 1",
+    "Tập trung",
     "Tập trung 2",
   ]);
   assert.deepEqual(find("tập", { mode: "quick" }), []);
@@ -264,6 +264,8 @@ const EVERYTHING = {
   canQuickIdea: true,
   canMakeMain: true,
   canSwap: true,
+  canFocusMode: true,
+  inFocusMode: true,
 };
 
 test("the app lists exactly the commands that have something to run", () => {
@@ -295,6 +297,8 @@ test("a command follows the button that is only there in some situations", () =>
     ["canExport", "document.export_markdown"],
     ["canMakeMain", "side_frame.make_main"],
     ["canSwap", "side_frame.swap"],
+    ["canFocusMode", "writing_mode.focus_1"],
+    ["inFocusMode", "writing_mode.normal"],
   ]) {
     const listed = studio.studioCommands([], { ...EVERYTHING, [need]: false });
     assert.ok(!listed.some((command) => command.code === code), code);

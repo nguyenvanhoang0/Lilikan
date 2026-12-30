@@ -43,6 +43,10 @@ export interface DocPaneApi extends EditPane {
   editor(): Editor | null;
   // Chốt từ đang ghép rồi lưu; trả revision vừa lưu, lỗi thì ném.
   save(): Promise<string>;
+  // Phần mép trên khung bị dòng nguyên nhân và thanh tìm che.
+  coveredTop(): number;
+  // Đóng thanh nổi, không có thì thanh tìm; trả `false` khi không có gì đang mở (Esc khi Tập trung, phiếu P-E87).
+  closeTopLayer(): boolean;
   canFind(): boolean;
   find(withReplace: boolean): Promise<void>;
   savedBody(): Promise<SavedBody | null>;

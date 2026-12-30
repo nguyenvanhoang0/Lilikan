@@ -61,7 +61,7 @@
   "command_palette.command.wiki.create_profile": "Tạo hồ sơ Wiki",
   "command_palette.command.wiki.manage_tags": "Quản lý thẻ",
   "command_palette.command.wiki.show_all": "Xem tất cả",
-  "command_palette.command.writing_mode.focus_1": "Tập trung 1",
+  "command_palette.command.writing_mode.focus_1": "Tập trung",
   "command_palette.command.writing_mode.focus_2": "Tập trung 2",
   "command_palette.command.writing_mode.normal": "Bình thường",
   "command_palette.command.writing_mode.simple": "Đơn giản",

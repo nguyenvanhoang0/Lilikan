@@ -44,6 +44,8 @@
     onbackup: () => void;
     // Thanh vừa biến mất, hoặc hết nút lưu, khi đang giữ focus: nơi dùng đưa focus về vùng viết.
     onleave: () => void;
+    // Tập trung (P-E87): thanh chỉ còn số tiếng, trạng thái lưu, lỗi sao lưu và nút thoát gọi hàm này.
+    onexit?: () => void;
   }
 
   const ACTIONS = [...STATUS_ITEMS, "save"] as const;
@@ -66,6 +68,7 @@
     onretry,
     onbackup,
     onleave,
+    onexit,
   }: Props = $props();
 
   let bar = $state<HTMLElement>();
@@ -77,7 +80,9 @@
 
   const visible = $derived(!hidden || save === "error" || backupError);
   const items = $derived(
-    visibleItems(enabled, values).filter((id) => offered.includes(id)),
+    onexit
+      ? []
+      : visibleItems(enabled, values).filter((id) => offered.includes(id)),
   );
   const overflow = $derived(items.slice(shown));
   const saveText = $derived.by(() => {
@@ -178,8 +183,14 @@
     bind:this={bar}
     data-status-bar
   >
+    {#if onexit}
+      <div class="item" data-status-words>
+        <StatusItem text={text("words")} tip={tip("words")} />
+      </div>
+    {/if}
     <div
       class="save"
+      class:capped={onexit !== undefined}
       class:failed={save === "error"}
       bind:this={saveBlock}
       data-status-save
@@ -207,6 +218,12 @@
         />
       {/if}
     </div>
+    {#if onexit}
+      <!-- Đứng ở nửa trái: thẻ việc nền và thẻ xuất thu nhỏ nằm bên phải, không che được. -->
+      <button type="button" class="exit" onclick={onexit} data-focus-exit>
+        {t("resume.status.focus_exit")}
+      </button>
+    {/if}
     {#each items as id, index (id)}
       <div
         class="item"
@@ -249,7 +266,7 @@
           />
         </div>
       {/if}
-      <div class="menu">
+      <div class="menu" class:out={onexit !== undefined}>
         <MenuButton
           label={t("resume.status.choose")}
           items={offered.map((id) => ({
@@ -303,6 +320,30 @@
     flex: none;
     align-items: center;
     color: var(--color-error);
+  }
+
+  /* Câu lỗi dài không đẩy nút thoát sang chỗ của thẻ việc nền. */
+  .save.capped {
+    max-inline-size: 45%;
+  }
+
+  .exit {
+    flex: none;
+    block-size: var(--space-5);
+    padding: 0 var(--space-2);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .exit:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--focus-ring-width));
   }
 
   /* Chỉ câu lỗi dài mới được co. */

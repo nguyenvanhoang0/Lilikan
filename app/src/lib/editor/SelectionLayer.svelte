@@ -122,6 +122,15 @@
     });
   });
 
+  // Đóng thanh nổi nếu đang hiện; trả `false` khi không có gì để đóng (Esc khi Tập trung, P-E87).
+  export function dismiss(): boolean {
+    if (!barOpen || holding) return false;
+    const focused = bar?.contains(bar.ownerDocument.activeElement) === true;
+    dismissed = true;
+    if (editable || focused) focusText();
+    return true;
+  }
+
   $effect(() => {
     if (!barOpen) brackets = null;
   });
@@ -160,11 +169,7 @@
 
   function onkeydown(event: KeyboardEvent): void {
     if (event.key !== "Escape" || isComposing(event)) return;
-    if (!barOpen || holding || event.defaultPrevented) return;
-    event.preventDefault();
-    const focused = bar?.contains(bar.ownerDocument.activeElement) === true;
-    dismissed = true;
-    if (editable || focused) focusText();
+    if (!event.defaultPrevented && dismiss()) event.preventDefault();
   }
 
   // ---------- thanh nổi ----------

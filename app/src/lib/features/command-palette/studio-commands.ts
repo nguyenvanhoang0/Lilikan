@@ -15,6 +15,7 @@ export interface StudioActions {
   format(command: FormatCommand): void;
   findReplace(): void;
   tabs(command: TabCommand): void;
+  focusMode(on: boolean): void;
   quickOpen(): void;
   quickIdea(): void;
   renameDocument(): void;
@@ -31,6 +32,9 @@ export interface StudioSituation {
   readonly canQuickIdea: boolean;
   readonly canMakeMain: boolean;
   readonly canSwap: boolean;
+  // Tập trung và Bình thường: chỉ hiện lệnh đổi sang chế độ kia (P-E87).
+  readonly canFocusMode: boolean;
+  readonly inFocusMode: boolean;
 }
 
 interface Wire {
@@ -63,6 +67,14 @@ const WIRES: Readonly<Record<string, Wire>> = {
     ]),
   ),
   "more.find_replace": { run: (actions) => actions.findReplace() },
+  "writing_mode.focus_1": {
+    run: (actions) => actions.focusMode(true),
+    needs: "canFocusMode",
+  },
+  "writing_mode.normal": {
+    run: (actions) => actions.focusMode(false),
+    needs: "inFocusMode",
+  },
   "layout.one": layout("one"),
   "layout.two_columns": layout("col2"),
   "layout.three_columns": layout("col3"),

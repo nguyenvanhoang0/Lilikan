@@ -39,6 +39,8 @@
     onfootprint?: (width: number) => void;
     // Esc trên ray: trả focus về vùng viết.
     onleave?: () => void;
+    // Tập trung: cất cả ray lẫn cột, bảng đang mở giữ nguyên (P-E87).
+    tucked?: boolean;
   }
 
   let {
@@ -47,6 +49,7 @@
     params,
     onfootprint,
     onleave,
+    tucked = false,
   }: Props = $props();
 
   const id = $props.id();
@@ -181,6 +184,8 @@
 
 <aside
   class="tools {side}"
+  class:tucked
+  inert={tucked}
   aria-label={t("tool_rail.label")}
   style:--rail-width={`${RAIL_WIDTH}px`}
   style:--column-width={`${width}px`}
@@ -404,6 +409,13 @@
     min-block-size: 0;
     overflow: auto;
     padding: 0 var(--space-4) var(--space-5);
+  }
+
+  .tools.tucked {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    visibility: hidden;
   }
 
   .rail {

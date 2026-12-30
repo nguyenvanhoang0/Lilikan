@@ -26,6 +26,8 @@
     features: ScopeFeatures;
     // Khung đang sửa; không khung nào sửa được thì là bản chính.
     pane: DocPaneApi | undefined;
+    // Khung đang xem khi Tập trung: số tiếng theo khung này, trạng thái lưu vẫn theo `pane` (P-E87).
+    viewed?: DocPaneApi;
     target: DocTarget | null;
     // `undefined` khi chưa đọc được chỗ của Doc.
     story: StoryId | null | undefined;
@@ -39,12 +41,15 @@
     versionWrites: number;
     onversions: () => void;
     onleave: () => void;
+    // Có khi đang Tập trung.
+    onexit?: () => void;
   }
 
   let {
     commands,
     features,
     pane,
+    viewed = pane,
     target,
     story,
     frames,
@@ -62,6 +67,7 @@
     onreview,
     onbackup,
     onleave,
+    onexit,
   }: Props = $props();
 
   const CLOCK = new Intl.DateTimeFormat("vi", {
@@ -87,7 +93,7 @@
     new Set(LIVE_STATUS_ITEMS.filter((item) => enabled[item])),
   );
   const opened = $derived(pane?.openedDoc() ?? null);
-  const counts = $derived(pane?.counts() ?? null);
+  const counts = $derived(viewed?.counts() ?? null);
   const savedAt = $derived(pane?.savedAt() ?? null);
   const saveError = $derived(pane?.saveError() ?? null);
   const retryingSince = $derived(pane?.retryingSince() ?? null);
@@ -254,4 +260,5 @@
   onretry={() => void pane?.saveAgain()}
   {onbackup}
   {onleave}
+  {onexit}
 />
