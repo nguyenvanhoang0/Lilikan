@@ -82,6 +82,7 @@ import {
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
+  tlNarrativeList,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,
@@ -190,6 +191,7 @@ export interface WritingCommands {
   readonly tlTimelineList: typeof tlTimelineList;
   readonly tlViewGet: typeof tlViewGet;
   readonly tlChapterScenesGet: typeof tlChapterScenesGet;
+  readonly tlNarrativeList: typeof tlNarrativeList;
   readonly tlSceneCreate: typeof tlSceneCreate;
   readonly tlSceneCreateFromText: typeof tlSceneCreateFromText;
   readonly tlSceneUpdate: typeof tlSceneUpdate;
@@ -314,6 +316,7 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   tlTimelineList,
   tlViewGet,
   tlChapterScenesGet,
+  tlNarrativeList,
   tlSceneCreate,
   tlSceneCreateFromText,
   tlSceneUpdate,

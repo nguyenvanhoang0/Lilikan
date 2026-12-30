@@ -4,8 +4,10 @@ import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { ContextId } from "../types/gen/ContextId";
 import type { ChapterId } from "../types/gen/ChapterId";
 import type { DocId } from "../types/gen/DocId";
+import type { StoryId } from "../types/gen/StoryId";
 import type { TlArcTarget } from "../types/gen/TlArcTarget";
 import type { TlChapter } from "../types/gen/TlChapter";
+import type { TlNarrativeListRes } from "../types/gen/TlNarrativeListRes";
 import type { TlPlannedScene } from "../types/gen/TlPlannedScene";
 import type { TlSceneType } from "../types/gen/TlSceneType";
 import type { TlTextBoundary } from "../types/gen/TlTextBoundary";
@@ -24,6 +26,16 @@ export interface SampleChapterDoc {
   readonly revision_id: string;
   readonly volume_id: VolumeId | null;
   readonly paragraphs: readonly SampleParagraph[];
+}
+
+// Chương trong dãy kể, kèm Doc để xếp cảnh theo đoạn.
+export interface SampleNarrativeChapter {
+  readonly chapter_id: ChapterId;
+  readonly kind_id: string;
+  readonly number: number | null;
+  readonly title: string;
+  readonly volume_id: VolumeId | null;
+  readonly doc: SampleChapterDoc | null;
 }
 
 interface SamplePart {
@@ -79,6 +91,12 @@ interface TimelineSource {
     contextId: ContextId,
     chapter: { chapter_id: ChapterId } | { doc_id: DocId },
   ) => SampleChapterDoc | null;
+  // Null khi không có Truyện. Quyển và Chương theo thứ tự kể.
+  readonly narrative: (storyId: StoryId) => {
+    readonly context_id: ContextId;
+    readonly volumes: readonly { volume_id: VolumeId }[];
+    readonly chapters: readonly SampleNarrativeChapter[];
+  } | null;
   readonly enabled: boolean;
   readonly ensureStoryTimeline: (
     contextId: ContextId,
@@ -92,6 +110,7 @@ type Commands = Pick<
   WritingCommands,
   | "tlViewGet"
   | "tlChapterScenesGet"
+  | "tlNarrativeList"
   | "tlSceneCreate"
   | "tlSceneCreateFromText"
   | "tlSceneUpdate"
@@ -183,16 +202,9 @@ export function sampleTimelines(source: TimelineSource): Commands {
     return {};
   }
 
-  function view(contextId: ContextId, timelineId: string) {
-    const timeline =
-      source
-        .timelines()
-        .find(
-          (item) =>
-            item.timeline_id === timelineId && item.context_id === contextId,
-        ) ?? fail("notfound.object");
-    const outline = source.outline(contextId) ?? fail("notfound.object");
-    const { scenes, arcs, members } = book();
+  // Arc đang dùng của ngữ cảnh, và các Arc chứa từng cảnh, từng Chương.
+  function activeArcs(contextId: ContextId) {
+    const { arcs, members } = book();
     const active = arcs.filter(
       (arc) => arc.context_id === contextId && !arc.archived,
     );
@@ -202,6 +214,20 @@ export function sampleTimelines(source: TimelineSource): Commands {
       if (!activeIds.has(arc_id)) continue;
       arcsOf.set(target_id, [...(arcsOf.get(target_id) ?? []), arc_id]);
     }
+    return { active, arcsOf };
+  }
+
+  function view(contextId: ContextId, timelineId: string) {
+    const timeline =
+      source
+        .timelines()
+        .find(
+          (item) =>
+            item.timeline_id === timelineId && item.context_id === contextId,
+        ) ?? fail("notfound.object");
+    const outline = source.outline(contextId) ?? fail("notfound.object");
+    const { scenes } = book();
+    const { active, arcsOf } = activeArcs(contextId);
     const planned = (volumeId: VolumeId | null): TlPlannedScene[] =>
       scenes
         .filter(
@@ -297,9 +323,64 @@ export function sampleTimelines(source: TimelineSource): Commands {
     };
   }
 
+  // Như lõi: phần đầu tiên của cảnh quyết định Chương, đoạn đầu quyết định thứ tự, mất chỗ thì đứng cuối.
+  function narrative(storyId: StoryId): TlNarrativeListRes {
+    const story = source.narrative(storyId) ?? fail("notfound.object");
+    const { arcsOf } = activeArcs(story.context_id);
+    const active = book().scenes.filter(
+      (scene) => scene.context_id === story.context_id && !scene.archived,
+    );
+    const facts = ({ scene_id, title, summary, type_code }: SampleScene) => ({
+      scene_id,
+      title,
+      summary,
+      type_code,
+      arc_ids: arcsOf.get(scene_id) ?? [],
+    });
+    const chapters = story.chapters.map(({ doc, ...chapter }) => {
+      const placed = active.flatMap((scene) => {
+        const start = scene.parts?.[0];
+        if (!start || start.doc_id !== doc?.doc_id) return [];
+        const paragraph = doc.paragraphs.findIndex(
+          ({ id }) => id === start.start.paragraph_id,
+        );
+        return [{ scene, paragraph, offset: start.start.offset }];
+      });
+      placed.sort(
+        (a, b) =>
+          Number(a.paragraph < 0) - Number(b.paragraph < 0) ||
+          a.paragraph - b.paragraph ||
+          a.offset - b.offset,
+      );
+      return {
+        ...chapter,
+        scenes: placed.map(({ scene, paragraph }, index) => ({
+          ...facts(scene),
+          number:
+            chapter.number === null
+              ? String(index + 1)
+              : `${String(chapter.number)}.${String(index + 1)}`,
+          needs_reattach: paragraph < 0,
+        })),
+      };
+    });
+    const planned = active.filter(({ parts }) => !parts?.length);
+    const volumes = [...story.volumes.map(({ volume_id }) => volume_id), null];
+    return {
+      enabled: source.enabled,
+      chapters,
+      planned: volumes.flatMap((volume_id) =>
+        planned
+          .filter((scene) => scene.volume_id === volume_id)
+          .map((scene) => ({ ...facts(scene), volume_id })),
+      ),
+    };
+  }
+
   return {
     tlChapterScenesGet: ({ context_id, chapter_id }) =>
       source.read(() => chapterScenes(context_id, chapter_id)),
+    tlNarrativeList: ({ story_id }) => source.read(() => narrative(story_id)),
     // Như lõi: nhận ra lượt gửi lại trước khi so bản, rồi mới kiểm bản và hai biên.
     tlSceneCreateFromText: async (req) =>
       source
