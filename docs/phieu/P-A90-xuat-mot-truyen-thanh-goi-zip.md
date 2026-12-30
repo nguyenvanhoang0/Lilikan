@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A90`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A90`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/import/archive.rs` | dòng 1–350 | 1–350 | 1.299 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 101–231 | 101–231 | 592 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/backup/mod.rs` | dòng 104–250 | 104–250 | 688 |
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/package/manifest.rs` | dòng 1–80 | 1–80 | 287 |
 | 4 | `src-tauri/src/vault/package_scope.rs` | dòng 1–35 | 1–35 | 110 |
 | 5 | `src-tauri/src/import_export.rs` | dòng 116–159 | 116–159 | 106 |
@@ -23,7 +23,7 @@
 | 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–133 | 1–133 | 565 |
 | 9 | `docs/phieu/P-B97-xuat-markdown-that.md` | dòng 28–70 | 28–70 | 726 |
 | 10 | `src-tauri/src/jobs.rs` | dòng 160–290 | 160–290 | 397 |
-| 11 | `src-tauri/src/state.rs` | dòng 138–190 | 138–190 | 199 |
+| 11 | `src-tauri/src/state.rs` | dòng 158–221 | 158–221 | 249 |
 | 12 | `crates/lilikan-core/src/foundation/n1_vault/jobs.rs` | dòng 90–145 | 90–145 | 230 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/export/mod.rs` | dòng 40–100 | 40–100 | 257 |
 

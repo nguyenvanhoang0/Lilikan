@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** hộp Xóa Quyển, hộp Lưu trữ cả Quyển.
 - **Bản sửa của** Không có. Gộp P-E66 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo A20 mục 1, đặc tả 02/12 §3 (chốt 25/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). Bất biến 4 của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đang luôn chuyển các mục này về Truyện. Chủ dự án chốt 30/12 14:09 theo đề xuất. TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md).
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G33](P-G33-lay-lai-quyen-du-moi-thu.md) ([P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp #1197) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp #1197) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-G33](P-G33-lay-lai-quyen-du-moi-thu.md) đã gộp #1458); **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 4.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A95`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A95`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n2_library/volume.rs` | dòng 150–330 | 150–330 | 666 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 170–300 | 170–300 | 412 |
-| 3 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 1–200 | 1–200 | 694 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/narrative.rs` | dòng 171–304 | 171–304 | 447 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/archive_preview.rs` | dòng 1–201 | 1–201 | 700 |
 | 4 | `docs/phieu/P-A60-luu-tru-chuong-va-bao-mo-dun.md` | dòng 36–62 | 36–62 | 563 |
 | 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 58–89 | 58–89 | 418 |
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 54–74 | 54–74 | 487 |

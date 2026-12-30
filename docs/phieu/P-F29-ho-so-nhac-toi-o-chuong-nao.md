@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** hồ sơ Wiki.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) theo mô phỏng [#1303](https://github.com/nguyenvanhoang0/Lilikan/pull/1303). Nguồn: đối chiếu mục đích 29/12 23:15. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 11.
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) ([P-F26](P-F26-timeline-canh-nam-dung-chuong.md) đã gộp #1424); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng, UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F26](P-F26-timeline-canh-nam-dung-chuong.md) đã gộp #1424) ([P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) đã gộp #1475); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 92–212 | 92–212 | 433 |
 | 2 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 223–280 | 223–280 | 204 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 85–142 | 85–142 | 193 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 97–166 | 97–166 | 224 |
 | 4 | `app/src/lib/features/wiki-usage/PlaceGroups.svelte` | dòng 1–60 | 1–60 | 254 |
 
 ## Mục tiêu

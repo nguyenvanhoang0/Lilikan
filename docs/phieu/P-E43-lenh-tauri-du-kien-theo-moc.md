@@ -13,14 +13,14 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/wiki.rs` | dòng 1–107 | 1–107 | 249 |
+| 1 | `src-tauri/src/wiki.rs` | dòng 1–110 | 1–110 | 254 |
 | 2 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 396–496 | 396–496 | 418 |
 | 3 | `crates/lilikan-core/src/modules/m07_facts/history.rs` | dòng 1–115 | 1–115 | 359 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/change.rs` | dòng 1–196 | 1–196 | 834 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 180–290 | 180–290 | 372 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 14–59 | 14–59 | 155 |
-| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 36–75 | 36–75 | 132 |
-| 8 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 204–351 | 204–351 | 458 |
+| 7 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 38–77 | 38–77 | 132 |
+| 8 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 206–353 | 206–353 | 458 |
 | 9 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 185–196 | 185–196 | 39 |
 | 10 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 355–395 | 355–395 | 163 |
 | 11 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 142–166 | 142–166 | 81 |

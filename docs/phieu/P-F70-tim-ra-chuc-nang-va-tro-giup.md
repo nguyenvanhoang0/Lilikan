@@ -13,16 +13,16 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/command-palette/commands.ts` | dòng 55–160 | 55–160 | 354 |
+| 1 | `app/src/lib/features/command-palette/commands.ts` | dòng 55–161 | 55–161 | 361 |
 | 2 | `app/src/lib/features/command-palette/palette.ts` | dòng 76–90 | 76–90 | 60 |
-| 3 | `app/src/lib/features/command-palette/palette.ts` | dòng 190–239 | 190–239 | 212 |
-| 4 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–60 | 1–60 | 271 |
+| 3 | `app/src/lib/features/command-palette/palette.ts` | dòng 207–256 | 207–256 | 212 |
+| 4 | `app/src/lib/features/command-palette/studio-commands.ts` | dòng 1–63 | 1–63 | 288 |
 | 5 | `app/src/lib/features/settings-general/vi.json` | dòng 48–75 | 48–75 | 232 |
 | 6 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 160–170 | 160–170 | 60 |
 | 7 | `app/src/lib/features/settings-general/HelpGroup.svelte` | dòng 1–182 | 1–182 | 572 |
-| 8 | `src-tauri/src/main.rs` | dòng 321–366 | 321–366 | 162 |
+| 8 | `src-tauri/src/main.rs` | dòng 332–377 | 332–377 | 139 |
 | 9 | `docs/phieu/P-C39-danh-sach-giay-phep-phan-mem.md` | dòng 25–68 | 25–68 | 605 |
-| 10 | `app/src/app/Navbar.svelte` | dòng 115–136 | 115–136 | 70 |
+| 10 | `app/src/app/Navbar.svelte` | dòng 137–158 | 137–158 | 89 |
 | 11 | `app/src/lib/features/library/DraftList.svelte` | dòng 60–95 | 60–95 | 114 |
 
 ## Mục tiêu

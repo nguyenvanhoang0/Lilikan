@@ -23,8 +23,8 @@
 | 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–96 | 1–96 | 405 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 120 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 460–492 | 460–492 | 149 |
-| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 428–446 | 428–446 | 73 |
-| 12 | `src-tauri/src/main.rs` | dòng 347–367 | 347–367 | 87 |
+| 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 432–450 | 432–450 | 73 |
+| 12 | `src-tauri/src/main.rs` | dòng 358–378 | 358–378 | 67 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 324 |
 
 ## Mục tiêu

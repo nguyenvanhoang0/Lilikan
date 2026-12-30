@@ -9,15 +9,15 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G14`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G14`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 1–200 | 1–200 | 674 |
+| 1 | `crates/lilikan-core/src/modules/m07_facts/mod.rs` | dòng 1–202 | 1–202 | 679 |
 | 2 | `crates/lilikan-core/src/modules/m07_facts/reader.rs` | dòng 150–300 | 150–300 | 489 |
-| 3 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 1–140 | 1–140 | 449 |
+| 3 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 1–140 | 1–140 | 450 |
 | 4 | `docs/phieu/P-M47-trang-thai-theo-moc.md` | dòng 30–60 | 30–60 | 1.197 |
-| 5 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 225–290 | 225–290 | 240 |
+| 5 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 205–270 | 205–270 | 239 |
 
 ## Mục tiêu
 

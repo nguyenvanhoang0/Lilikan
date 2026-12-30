@@ -15,7 +15,7 @@
 | 4 | `docs/phieu/P-A15-chup-bo-tep-va-hop-dong-bo-tep.md` | Bất biến | 26–39 | 563 |
 | 5 | `docs/phieu/P-A21-he-tep-gia-lap-loi-cho-bo-thu-rust.md` | Bất biến | 26–35 | 264 |
 | 6 | `docs/phieu/P-T01-pr-tep-dung-chung-cho-chuoi-sao-luu-tim-xuat.md` | Bàn giao › khối Quyết định 11/12 (TL, chủ dự án đồng ý) | 87–94 | 180 |
-| 7 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 26–32 | 26–32 | 198 |
+| 7 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 33–42 | 33–42 | 198 |
 
 Ngoài bảng: sau khi P-A15 và P-A21 gộp, đọc **Bàn giao** của hai phiếu đó (chữ ký API chụp, đọc gói, lớp thao tác tệp giả); bảng `backup_publications` ở `docs/phat-trien/sqlite/workspace/nen/0001_n1_kho.sql`; `docs/quy-trinh/mien-ho-tro.md` MHT-07 đến MHT-11.
 
