@@ -837,24 +837,23 @@
   });
 
   function focusKeys(event: KeyboardEvent) {
-    const { document } = globalThis;
-    const overlay = document.querySelector('dialog[open], [role="menu"]');
+    // Lớp mở sẵn rồi bị cất cùng các thanh thì vẫn còn trên trang; chỉ lớp nhìn thấy được mới giữ phím.
+    const { body } = globalThis.document;
+    const overlay = firstSeen(body, 'dialog[open], [role="menu"]');
     // Đang ghép chữ thì Windows báo `key` là «Process»; đổi chế độ không chạm vào từ đang ghép.
     if (
       chordOf(event) === DEFAULT_BINDINGS.focus_mode ||
       (event.isComposing && event.code === DEFAULT_BINDINGS.focus_mode)
     ) {
       event.preventDefault();
-      if (!event.repeat && overlay === null) void setFocusMode(!focusing);
+      if (!event.repeat && !overlay) void setFocusMode(!focusing);
       return;
     }
     // Esc đóng thứ đang mở trước. Xét trạng thái đang mở ở bước bắt sự kiện, nên không phụ thuộc bộ nghe nào gắn trước.
     if (!focusing || event.key !== "Escape" || isComposing(event)) return;
     // Lớp nổi đang mở (`Floating`, như ô ghi ý) tự nhận Esc; thanh nổi của vùng chọn do `closeTopLayer` đóng.
-    const floating = document.querySelector(
-      ":popover-open:not([data-selection-bar])",
-    );
-    if (overlay !== null || floating !== null) return;
+    if (overlay || firstSeen(body, ":popover-open:not([data-selection-bar])"))
+      return;
     event.preventDefault();
     event.stopPropagation();
     if (event.repeat) return;

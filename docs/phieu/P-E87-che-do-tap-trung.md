@@ -109,18 +109,19 @@
 
 - **Đã đọc** 19/19 và 12/12; đọc thêm `reading-place.ts` (cũng giữ chỗ đọc khi khung đổi bề rộng, phải chạy sau nó).
 - **Đã xong** F11, Bảng lệnh và ⋯ vào Tập trung; Esc, F11, nút ở chân và «Bình thường» ra. Phép giữ dòng ở `app/src/app/focus-mode.ts`.
-- **Kiểm** `app/tests/focus-mode.spec.js`, 35 ca xanh; 26 ca đầu đều đỏ trên mã cũ vì chưa có chế độ này. Ba ca `p_c13` (chỉ mục chỉ đọc) đỏ khi chạy quyền root, chạy tài khoản thường thì xanh.
+- **Kiểm** `app/tests/focus-mode.spec.js`, 37 ca xanh; 26 ca đầu đều đỏ trên mã cũ vì chưa có chế độ này. Ba ca `p_c13` (chỉ mục chỉ đọc) đỏ khi chạy quyền root, chạy tài khoản thường thì xanh.
 - **Đo** (Chromium, 1.440 × 800): dòng con trỏ lệch dưới 32 px khi vào, không quá 1 px khi ra; sau 50 vòng lệch không quá 1 px, không có lượt lưu.
 - **Sửa sau duyệt vòng 1** (báo cáo ở `55e23571`):
   - Chặn R1: Esc tới lớp nổi đang mở (ô ghi ý) trước, lần nữa mới thoát. Ba ca «Esc belongs to the quick idea box» đỏ trên mã cũ.
   - Khung đã xem khi Tập trung giữ chỗ vừa cuộn tới. Ca «keeps its new place» đỏ trên mã cũ (về 0 thay vì 1.200).
   - Thêm ca hồi quy, xanh cả trên mã cũ: Hoàn tác, hộp hỏi đóng tab, mở Timeline, lớp nổi bị cất cùng cột công cụ.
   - Còn hẹp: bấm ra bài đúng lúc ô đang ghi rồi ghi lỗi thì ô ở lại, Esc từ bài chưa đóng ô; bấm vào bài, F11, nút Thoát vẫn được.
+- **Sửa sau duyệt vòng 2** (báo cáo ở `2b181296`), Chặn R2: lớp mở sẵn rồi bị cất cùng cột công cụ vẫn giữ Esc. Nay chỉ lớp nhìn thấy được mới giữ phím, cả menu và hộp. Hai ca «a layer still open but out of sight» đỏ chắc chắn trên mã cũ, không tùy tốc độ máy. Chạy lại R2 12 lượt ở mỗi mức chậm 1, 6, 15 lần: lớp còn mở 31/36 lượt, không kẹt lượt nào.
 - **CI Tauri Windows** ở `55e23571` đỏ `b17_close_ack_hides_a_visible_native_incident`, chạy lại đỏ `b33_native_close_latency`: nhóm quy tắc tạm, PR không đổi Rust.
 - **Chỗ lệch bản sao:** ghi ở [nợ hình](../phat-trien/no-hinh/P-E87.md).
 - **Đổi ở bộ thử cũ:** nhãn «Tập trung 1» thành «Tập trung»; menu ⋯ của Chương thêm một mục và một vạch.
 - **Còn mở:** Người kiểm trên Windows (Telex, mép trên, Snap Layout, Alt đứng một mình). Chỉ thử trên Chromium với phím giả.
-- **Tiêu hao** không đo được % hạn mức; 2 phiên, phiên đầu vượt mốc 150k token.
+- **Tiêu hao** không đo được % hạn mức; 3 phiên, phiên đầu vượt mốc 150k token.
 
 **Câu hỏi cho TL**
 

@@ -548,6 +548,41 @@ test("case 4: a box put away with the tool column does not hold on to Esc", asyn
   await left(page);
 });
 
+test.describe("case 4: a layer still open but out of sight does not hold on to Esc", () => {
+  // Focus rơi về `body` trước khi về bài (hay gặp ở máy chậm) thì `ArrangeTools` không tự đóng.
+  const layer = (page) =>
+    page.locator(':popover-open[role="dialog"]:has([data-tool])');
+  test.beforeEach(async ({ page }) => {
+    await openLong(page);
+    await placeCaret(page, 40);
+    await button(page, "Sắp xếp và ẩn").click();
+    await expect(layer(page)).toBeVisible();
+    await page.evaluate(() => document.activeElement.blur());
+    await page.keyboard.press("F11");
+    await entered(page);
+    await expect(layer(page)).toHaveCount(1);
+    await expect(layer(page)).toBeHidden();
+  });
+
+  test("Esc leaves", async ({ page }) => {
+    await page.keyboard.press("Escape");
+    await left(page);
+  });
+
+  test("a box in sight still takes Esc first", async ({ page }) => {
+    const box = page.locator("[data-quick-idea]");
+    await page.keyboard.press("Control+Shift+I");
+    await expect(box.getByRole("textbox")).toBeFocused();
+    await expect(layer(page)).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(box).toBeHidden();
+    await settled(page);
+    await expect(exit(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await left(page);
+  });
+});
+
 test("case 5: a failed save shows at the end of a long chapter, with a way to retry", async ({
   page,
 }) => {
