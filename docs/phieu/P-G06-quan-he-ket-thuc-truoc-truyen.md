@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, sao lưu và nhập gói.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 6, 7, 10.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 6, 7, 10. Chủ dự án chốt 30/12 14:09 theo đề xuất. (vợ chồng, sư phụ thứ hai).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E36](P-E36-lenh-tauri-quan-he.md)
 
 ## Mục lục đọc
@@ -45,6 +45,11 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 | 6c | «Đang ở» Bến Gió trước truyện | không hiện ở cây nơi chốn, kể cả khi không chọn mốc |
 | 6d | Gộp hai hồ sơ, một quan hệ «Trước truyện», một «Chưa rõ» | giữ cả hai (`same_periods` nay chỉ so hai đầu) |
 | 7 | Dữ kiện theo mốc (M7) hỏi quan hệ ở Chương 1 | không có hiệu lực, không báo «quá số lượng» |
+| 8 | Sơn đang có vợ là Lan, thêm vợ thứ hai cùng khoảng; đệ tử có sư phụ thứ hai | **ghi được**, kết quả kèm quan hệ đang trùng lúc để màn nhắc; nay trả `max_count_exceeded` (chủ dự án chốt 30/12 14:09: chỉ nhắc, không chặn) |
+| 8b | Vợ kế từ Chương 40, vợ trước kết thúc ở Chương 30 | ghi được, không nhắc |
+| 8c | Cha ruột thứ ba; nơi chốn nằm trong hai nơi; vật có hai người giữ cùng lúc | vẫn chặn như nay |
+| 8d | Đổi biến thể, lấy lại, chuyển loại, gộp hồ sơ thành hai vợ | được, không báo lỗi; M7 vẫn đánh dấu «quá số lượng» để xem lại |
+| 9 | Ông nội từng nhận nuôi cháu (Chương 18–25), hỏi ở Chương 30 | vai đã kết thúc nhường cho vai còn hiệu lực: trở lại «ông nội»; chỉ có vai đã kết thúc thì trả vai đó như nay (TL chọn theo duyệt #1354, chủ dự án đổi được) |
 
 ## Phạm vi sửa
 
@@ -55,6 +60,9 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 - Trong kho: thêm cột cờ `before_story` ở `rel_spans`, mặc định 0. Khi bằng 1 thì hai đầu là `unknown` và không có Chương, cảnh hay giờ. Không đổi `CHECK` của `start_mode`, `end_mode`, nên không dựng lại bảng.
 - Trong mã: một dạng riêng của khoảng, không phải cặp «Chưa rõ, Chưa rõ» kèm cờ dễ quên.
 - `rel.v1` trả `before_story`; bên đọc cũ không gặp trường này thì vẫn chạy.
+- **Giới hạn chỉ nhắc:** một hàm thuần ở `contracts/rel.rs` trả «chặn» hay «nhắc» theo mã loại; chỉ `spouse`, `mentor` là nhắc. `max_count` trong kho giữ nguyên, không migration cho phần này. Nhắc chỉ khi hai khoảng chồng nhau, «Chưa rõ» tính là có thể chồng.
+- Bổ sung bộ thử của P-G05: ca «Yếu» không chặn «yêu» phải chèn «Yếu» **trước** lượt gieo đầu, nay câu kiểm đó không bao giờ đỏ (duyệt #1354).
+- Đặc tả 30/11 §4.3: «vợ chồng», «sư phụ của» đổi «tối đa 1» thành «thường 1, chỉ nhắc».
 
 ## Miền hỗ trợ
 

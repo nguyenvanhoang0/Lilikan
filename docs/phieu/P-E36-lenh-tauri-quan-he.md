@@ -54,6 +54,7 @@ Cửa sổ thật gọi lệnh thêm «Lão Lục là sư phụ của Hạnh», 
 - `rel_list` nhận tối đa 100 hồ sơ một lượt, trả theo từng hồ sơ ([P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md) đọc cả lưới).
 - Khoảng ở `rel_create`, `rel_spans_set`, `rel_list` nhận và trả `before_story` ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)).
 - Tên hai đầu trả kèm ID hiện hành sau gộp, để màn không phải gọi thêm.
+- `rel_create`, `rel_spans_set`, `rel_update`, `rel_restore` trả thêm danh sách quan hệ «trùng lúc» (vợ chồng, sư phụ; [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) ca 8): là lời nhắc, không phải lỗi.
 
 ## Miền hỗ trợ
 

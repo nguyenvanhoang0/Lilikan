@@ -1,0 +1,76 @@
+# P-F66 · Nhập bản thảo từ Word, Markdown, văn bản: chọn tệp, xem trước, chỉnh, chọn đích
+
+- **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
+- **Ảnh hưởng đến** Thư viện, Cài đặt, trang Truyện.
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất.
+
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F66`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/thiet-ke/van-ban/F8-Ca-du-lieu-con-lai.md` | dòng 90–113 | 90–113 | 218 |
+| 2 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 170–182 | 170–182 | 283 |
+| 3 | `app/src/lib/features/transfer/ExportMarkdownView.svelte` | dòng 1–120 | 1–120 | 476 |
+| 4 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–120 | 1–120 | 506 |
+| 5 | `app/src/lib/features/transfer/JobCard.svelte` | dòng 1–80 | 1–80 | 279 |
+
+## Mục tiêu
+
+Mở Lilikan lần đầu, Thư viện trống, bấm «Nhập bản thảo…», chọn tệp Word: thấy ngay 60 Chương với tên và dòng đầu, sửa một tên, bấm «Nhập 60 Chương», rồi đứng ở Chương cuối để viết tiếp. Nay phải tạo từng Chương rồi chép dán, khoảng 180 lần bấm.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu | bốn bước của F8 gọn còn **hai màn**: chọn tệp là hộp của hệ điều hành; màn xem trước có luôn cách tách và đích |
+| 2 | Đổi cách tách (dropdown, mỗi mục ghi số Chương sẽ ra) | danh sách đổi ngay, không chọn lại tệp; tên đã sửa mà Chương còn thì giữ |
+| 3 | Hàng Chương: bấm tên để sửa; ⋯ có «Gộp vào Chương trước», «Bỏ»; bấm đúp hay Enter mở đoạn đầu | làm được cả bằng phím; hàng đã bỏ mờ đi, có «Lấy lại» |
+| 4 | Đích: «Truyện mới» (chọn sẵn khi Thư viện trống), hoặc Truyện có sẵn với «Quyển mới», «Cuối Truyện», một Quyển | mở từ ⋯ của Truyện thì chọn sẵn Truyện đó, «Quyển mới» |
+| 5 | «Không giữ được»: 12 ảnh, 3 bình luận… | một dòng gọn, mở ra thì đủ; không có gì thì không hiện |
+| 6 | Bảng mã cũ, `.doc`, có mật khẩu, tệp hỏng | câu của lõi kèm cách làm tiếp; nút «Chọn tệp khác…» |
+| 7 | Đang nhập | thẻ việc như xuất; Hủy được; rời màn rồi quay lại còn thấy |
+| 8 | Nhập xong | tới Truyện, thông báo «Đã nhập 60 Chương» kèm «Mở Chương cuối» |
+| 9 | Tệp đổi sau khi xem trước | báo và xem lại, chỉnh sửa còn áp được thì giữ |
+| 10 | 3.000 Chương | danh sách cuộn mượt, chỉ vẽ hàng đang thấy |
+| 11 | Kho chỉ đọc | lối vào mờ kèm lý do |
+
+## Phạm vi sửa
+
+`app/src/lib/features/transfer/`, lối vào ở `app/src/lib/features/library/` (Thư viện trống, nút Tạo, ⋯ của Truyện), `app/src/lib/features/settings-general/` (Cài đặt › Dữ liệu), `app/src/lib/features/command-palette/` (một lệnh), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Tên lệnh ở mọi nơi là «Nhập bản thảo…», khác «Nhập gói…» (gói của Lilikan).
+- Chưa chỉnh gì thì đi hết bằng ba lần bấm, như F8 ghi.
+- Dùng lại phần chạy việc nền của màn Xuất.
+- F8 vẽ bốn bước, nay còn hai màn; F8 chưa nêu `.txt`: ghi Chỗ lệch.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím.
+- **Ngoài miền:** kéo thả tệp vào cửa sổ; thay nội dung Chương đang có.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1 đi được chỉ bằng bàn phím.
+- [ ] **Người kiểm:** nhập một bản thảo Word thật của mình trên Windows.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Nhập ảnh; xuất Word.
+
+## Bàn giao
+
+Điền trước khi mở PR.
