@@ -56,6 +56,7 @@ Tác giả ghi cảnh ở «năm 812» thì đọc lại đúng «năm 812», kh
 - Nút «Trước năm 1» của [P-E40](P-E40-noi-man-lich.md) dùng cùng phép đổi số năm ở ca 7: để thành một hàm.
 - Nhãn tới màn qua `cal_convert` của [P-E39](P-E39-lenh-tauri-lich.md) (không có lệnh riêng): lệnh đó nhận bậc nhỏ nhất và dạng cho từng mốc. Cho phép sửa `src-tauri/src/calendar.rs`, bộ thử của nó và mô tả ở `lenh_nen_v0.toml`.
 - **Dạng ngắn:** bỏ năm khi hai mốc cạnh nhau cùng năm, bỏ thứ và can chi: «15 tháng Tám», «ngày 278 · 4 giờ». Kế hoạch nêu dạng ngắn cho từng mẫu lịch.
+- `cal_convert` trả thêm **độ dài** của mốc (phút), để màn xem trước giờ theo lịch gọi được `cal_scene_time_preview` (câu hỏi của #1411).
 
 ## Miền hỗ trợ
 

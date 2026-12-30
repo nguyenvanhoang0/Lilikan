@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Thư viện, Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md); **Mở khóa** —
+- **Cần có trước** [P-G31](P-G31-luu-tru-ca-truyen.md), [P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -32,11 +32,13 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 | 3 | Khôi phục từ khung xem | như nút ở hàng |
 | 4 | Chương nhiều phiên bản | chọn xem từng bản |
 | 5 | Mục chưa tên | dòng đầu, chữ nhạt như danh sách nháp; gõ «Lan» vào ô tìm thì ra |
-| 6 | Arc | hàng có tên, Truyện, số Chương; Khôi phục; không có khung xem |
+| 6 | Arc | hàng có tên, Truyện, số Chương và số cảnh; Khôi phục; không có khung xem |
 | 7 | Ý, hồ sơ Wiki | bấm tên thì mở trang của mục như nay |
 | 8 | Thư viện › Bản thảo: ⋯ của một nháp rời | có «Lưu trữ», cùng luồng, thông báo và Hoàn tác như trang Truyện ([P-E33](P-E33-luu-tru-tren-kho-that.md)) |
 | 9 | Tìm kiếm không có kết quả | thêm «Chưa tìm trong Lưu trữ.» kèm lối mở Lưu trữ |
 | 10 | Chương 20.000 tiếng; kho chỉ đọc; đọc lỗi | mở dưới 300 ms trên Linux; xem được, Khôi phục mờ kèm lý do; có Thử lại |
+| 11 | Truyện ở Lưu trữ | hàng Truyện, mở ra danh sách Chương, bấm Chương nào xem Chương đó; «Khôi phục» ở hàng Truyện |
+| 12 | Chương cất riêng của một Truyện cũng đang ở Lưu trữ | vẫn có hàng, ghi «Truyện đang ở Lưu trữ», Khôi phục mờ kèm lý do |
 
 ## Phạm vi sửa
 
@@ -47,6 +49,7 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 - Khung chỉ đọc dùng lại phần dựng chữ của khung xem phiên bản; phần dùng chung đặt ở `app/src/lib/`, vì `features/` không import nhau.
 - [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) cũng sửa câu «không có kết quả»: bên gộp sau ghép thành một khối.
 - A20 chưa vẽ khung xem: ghi Chỗ lệch.
+- Ô tìm của trang Lưu trữ lọc trên danh sách đã đọc, khớp cả dòng đầu, bỏ dấu như nay. Arc khi Timeline tắt: Khôi phục mờ, kèm nút mở Bộ công cụ đúng dòng Timeline.
 
 ## Miền hỗ trợ
 

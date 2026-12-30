@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 14:30 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Cài đặt, trang Truyện.
-- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất.
+- **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md).
 
 - **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md); **Mở khóa** —
@@ -34,7 +34,10 @@ Mở Lilikan lần đầu, Thư viện trống, bấm «Nhập bản thảo…»
 | 5 | «Không giữ được»: 12 ảnh, 3 bình luận… | một dòng gọn, mở ra thì đủ; không có gì thì không hiện |
 | 6 | Bảng mã cũ, `.doc`, có mật khẩu, tệp hỏng | câu của lõi kèm cách làm tiếp; nút «Chọn tệp khác…» |
 | 7 | Đang nhập | thẻ việc như xuất; Hủy được; rời màn rồi quay lại còn thấy |
-| 8 | Nhập xong | tới Truyện, thông báo «Đã nhập 60 Chương» kèm «Mở Chương cuối» |
+| 8 | Nhập xong | tới Truyện, thông báo «Đã nhập 60 Chương» kèm «Mở Chương cuối» và «Bỏ lượt nhập này» |
+| 8b | Đích là «Truyện mới» | có ô tên Truyện, điền sẵn tên tệp, và ô ngôn ngữ, chọn sẵn theo mặc định Thư viện; đích khác thì ẩn hai ô |
+| 8c | Tệp có Quyển | đích «Quyển mới» đổi thành «Quyển mới theo tệp»; chọn một Quyển đang có thì ghi «bỏ cấp Quyển của tệp» |
+| 8d | «Phần đầu» | hàng riêng ở đầu, ghi «vào Bản thảo», đổi được thành Chương |
 | 9 | Tệp đổi sau khi xem trước | báo và xem lại, chỉnh sửa còn áp được thì giữ |
 | 10 | 3.000 Chương | danh sách cuộn mượt, chỉ vẽ hàng đang thấy |
 | 11 | Kho chỉ đọc | lối vào mờ kèm lý do |
@@ -48,7 +51,7 @@ Mở Lilikan lần đầu, Thư viện trống, bấm «Nhập bản thảo…»
 - Tên lệnh ở mọi nơi là «Nhập bản thảo…», khác «Nhập gói…» (gói của Lilikan).
 - Chưa chỉnh gì thì đi hết bằng ba lần bấm, như F8 ghi.
 - Dùng lại phần chạy việc nền của màn Xuất.
-- F8 vẽ bốn bước, nay còn hai màn; F8 chưa nêu `.txt`: ghi Chỗ lệch.
+- Ghi Chỗ lệch: F8 vẽ bốn bước, nay hai màn; F8 chưa nêu `.txt`, còn hứa giữ ảnh, danh sách, chú thích và hỏi «thay nội dung» khi trùng tên; B4, A21 gọi lệnh là «Nhập tệp…». Ba phiếu nhập tệp thắng.
 
 ## Miền hỗ trợ
 
