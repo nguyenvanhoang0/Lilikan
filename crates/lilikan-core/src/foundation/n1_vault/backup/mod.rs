@@ -20,6 +20,7 @@ pub use discovery::{
     FoundBackup, FoundGeneration, FoundLibrary, discover_backup, package_directory,
 };
 pub(super) use publications::publish_rebuilt_library;
+pub(in crate::foundation::n1_vault) use publications::published_with;
 use publications::{Inventory, Source, Verified};
 use queue::{Queue, lock};
 pub use support::check_location;

@@ -72,6 +72,8 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
     builder.invoke_handler(tauri::generate_handler![
         vault::vault_open,
         vault::vault_last_get,
+        vault::known::vault_registry_list,
+        vault::known::vault_registry_set_primary,
         vault::desktop::vault_folder_pick,
         vault::desktop::vault_folder_show,
         vault::vault_status,

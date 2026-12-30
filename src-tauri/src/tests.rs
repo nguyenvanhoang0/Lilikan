@@ -64,6 +64,9 @@ mod image;
 // Điểm nối chung và lượt xét lại (P-A84).
 pub(crate) mod module_hooks;
 
+// Phục hồi cạnh kho đang có, danh sách kho và kho chính (P-G43).
+mod side_vault;
+
 // Thư mục kho vắng lúc khởi động (P-E76).
 mod missing_folder;
 mod package_jobs;

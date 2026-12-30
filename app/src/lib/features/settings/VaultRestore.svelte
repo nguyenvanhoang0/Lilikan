@@ -1,4 +1,4 @@
-<!-- Phục hồi khi chưa mở kho nào (phiếu P-E71): chọn thế hệ, chạy việc, báo lỗi rồi làm lại được. -->
+<!-- Phục hồi từ thư mục vừa chọn, khi chưa mở kho hoặc từ «Mở kho khác…» (phiếu P-E71, P-G43): chọn thế hệ, chạy việc, báo lỗi rồi làm lại được. -->
 <script lang="ts">
   import { untrack } from "svelte";
   import type {
@@ -25,6 +25,10 @@
     open: boolean;
     // Đang gửi hoặc đang chạy: màn phía sau không nhận lượt mở kho khác.
     pending: boolean;
+    // Chưa mở kho nào: chữ không nhắc tới kho đang mở.
+    noVault: boolean;
+    // Thư mục của các kho đã có trên máy.
+    taken: readonly string[];
     onopen: (folder: string) => void;
     onclose: () => void;
   }
@@ -34,19 +38,21 @@
     generations,
     open = $bindable(),
     pending = $bindable(),
+    noVault,
+    taken,
     onopen,
     onclose,
   }: Props = $props();
 
   const run = new JobRun<RestoreIntent>();
-  // Thư mục kho mới đã chọn lại sau một lượt lỗi. Chỉ dùng cho đúng thư mục sao lưu đang hỏi: hỏi thư mục khác
-  // thì `generations` là danh sách mới, và lõi lại mở hộp chọn.
+  // Nơi đặt kho mới đã chọn. Chỉ dùng cho đúng thư mục sao lưu đang hỏi: hỏi thư mục khác thì `generations`
+  // là danh sách mới, và hỏi lại nơi đặt.
   let picked = $state.raw<{
     generations: readonly BackupGeneration[];
-    folder: string;
+    parent: string;
   } | null>(null);
-  const folder = $derived(
-    picked?.generations === generations ? picked.folder : null,
+  const parent = $derived(
+    picked?.generations === generations ? picked.parent : null,
   );
   let restored = $state<string | null>(null);
   let minimized = $state(false);
@@ -107,26 +113,34 @@
     onclose();
   }
 
-  async function chooseFolder() {
-    run.busy = true;
+  async function chooseParent(): Promise<string | null> {
     try {
       const chosen = await source.chooseFolder("restore");
-      if (chosen === null) return;
-      picked = { generations, folder: chosen };
+      if (chosen !== null) picked = { generations, parent: chosen };
+      return chosen;
+    } catch (reason) {
+      open = false;
+      readError = asAppError(reason);
+      return null;
+    }
+  }
+
+  // Lượt trước lỗi vì chỗ đặt: chọn lại rồi quay về hộp phục hồi.
+  async function chooseAgain() {
+    run.busy = true;
+    const chosen = await chooseParent();
+    run.busy = false;
+    if (readError !== null) run.job = null;
+    else if (chosen !== null) {
       run.job = null;
       open = true;
-    } catch (reason) {
-      run.job = null;
-      readError = asAppError(reason);
-    } finally {
-      run.busy = false;
     }
   }
 
   function act(action: BackupErrorAction) {
     const job = run.job;
     if (run.polling) readError = null;
-    else if (action === "choose") void chooseFolder();
+    else if (action === "choose") void chooseAgain();
     else if (action === "retry" && job) void submit(job.intent);
     else if (action === "review") {
       run.job = null;
@@ -180,10 +194,13 @@
 {#if open || restored !== null}
   <RestoreDialog
     bind:open
-    noVault
     {generations}
     {restored}
-    onrestore={({ directory }: BackupGeneration) =>
+    {noVault}
+    {parent}
+    {taken}
+    onchoose={chooseParent}
+    onrestore={({ directory }: BackupGeneration, folder: string) =>
       void submit({ kind: "restore", directory, folder })}
     {onopen}
     onclose={() => {

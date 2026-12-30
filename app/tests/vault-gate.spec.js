@@ -1170,7 +1170,7 @@ async function restoreFrom(page) {
   await button(asked(page, FOUND), "Phục hồi từ bản này…").click();
   const dialog = page.getByRole("dialog");
   await button(dialog, "Tiếp").click();
-  await expect(dialog).toContainText("bạn chọn thư mục cho kho mới");
+  await expect(dialog).toContainText("Đặt kho mới trong");
   await button(dialog, "Phục hồi").click();
 }
 
@@ -1197,7 +1197,9 @@ test("P-E71 a copied vault folder is named, restored and opened (1)", async ({
   const [restore] = await page.evaluate(() => window.restoreRequests);
   expect(restore.package_directory).toBe(generation("moi").directory);
   // Thư mục kho mới do tác giả chọn, không mặc định là thư mục có bản sao lưu.
-  expect(restore.vault_folder).toBeNull();
+  expect(restore.vault_folder).toMatch(
+    /^E:\\Viết\\Kho chép sang\\Kho phục hồi [\d-]+ \d\d-\d\d$/,
+  );
   const requests = await vaultCalls(page);
   expect(requests).toHaveLength(3);
   expect(requests[2].vault_folder).toBe(other);
@@ -1425,7 +1427,7 @@ test("P-E71 a failed restore can run again for the same and another package (9, 
   expect(restores.map((req) => req.package_directory)).toEqual(
     ["moi", "cu", "moi"].map((id) => generation(id).directory),
   );
-  expect(restores[2].vault_folder).toBe(copied);
+  expect(restores[2].vault_folder.startsWith(`${copied}\\`)).toBe(true);
   expect(new Set(restores.map((req) => req.op_id)).size).toBe(3);
 });
 

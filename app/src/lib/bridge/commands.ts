@@ -133,6 +133,8 @@ import {
   cfgLocalGet,
   cfgLocalSet,
   vaultOpen,
+  vaultRegistryList,
+  vaultRegistrySetPrimary,
 } from "./gen/commands";
 import { SEARCH_TAURI_COMMANDS } from "./search";
 import type { OpId } from "../types/gen/OpId";
@@ -155,6 +157,8 @@ export interface WritingCommands {
   readonly cfgLocalGet: typeof cfgLocalGet;
   readonly cfgLocalSet: typeof cfgLocalSet;
   readonly vaultOpen: typeof vaultOpen;
+  readonly vaultRegistryList: typeof vaultRegistryList;
+  readonly vaultRegistrySetPrimary: typeof vaultRegistrySetPrimary;
   readonly vaultArchive: typeof vaultArchive;
   readonly vaultArchiveList: typeof vaultArchiveList;
   readonly vaultArchivePreview: typeof vaultArchivePreview;
@@ -283,6 +287,8 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   cfgLocalGet,
   cfgLocalSet,
   vaultOpen,
+  vaultRegistryList,
+  vaultRegistrySetPrimary,
   vaultArchive,
   vaultArchiveList,
   vaultArchivePreview,

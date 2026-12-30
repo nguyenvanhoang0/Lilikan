@@ -88,9 +88,9 @@ Tối qua lỡ xóa vĩnh viễn Chương 14. Sáng nay vào Cài đặt › D�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Lõi và lệnh: ca 1 đến 6, 11
-- [ ] Màn: ca 7 đến 10, 12
+- [x] Ca đỏ theo Bảng ca
+- [x] Lõi và lệnh: ca 1 đến 6, 11
+- [x] Màn: ca 7 đến 10, 12
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -105,4 +105,24 @@ Quay kho đang mở về một bản sao lưu cũ; lấy riêng một Truyện t
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 13/13, thêm dòng «TL báo · bổ sung» trên PR #1545. Một phiên (301723-8270).
+
+**Đã có**
+
+- Lõi (`rebuild/restore.rs`): đọc riêng `manifest.json`, tra việc cũ, kiểm đích, rồi mới đọc cả gói; tạo thư mục con sau khi qua hết phép kiểm, lượt hỏng thì bỏ thư mục vừa tạo. `Vault::is_usable` (`storage/probe.rs`) thử kho mà không để lại tệp nào.
+- Sổ kho: `copy_of`, `replaced_by`. Kho chính là kho không mang dấu; lúc mở app chọn kho chính mở gần nhất. Tải lại trang trong cùng lần chạy thì ở nguyên kho đang mở.
+- `vault/known.rs`: `vault_registry_list` (thêm `primary_folder`) và `vault_registry_set_primary`.
+- Màn: `VaultList.svelte` ở Cài đặt › Dữ liệu › Kho, `VaultCopyStrip.svelte` ở Thư viện và Soạn thảo, bước đặt tên kho mới ở `RestoreDialog.svelte`. Cầu mẫu theo luật của lõi.
+- **TL bổ sung 30/12:** đổi kho chính thì dấu chuyển sang kho cũ («Đây là kho cũ, kho chính là …»). Kho cũ có nơi sao lưu riêng thì lệnh trả `ask_backup`, chưa đổi gì cho tới khi tác giả chọn; `take_backup_destination` mang câu trả lời.
+
+**Bộ thử:** `src-tauri/src/tests/side_vault.rs` (ca 1 đến 5, 8 đến 8c, 10b, 11 và phần bổ sung, qua IPC), `storage/probe.rs`, `app/tests/vault-list.spec.js` (ca 4, 7, 8, 8b, 9, 9b, 12). Ca 6 là ca có sẵn `a_copied_vault_folder_is_recognized_then_restored`. Ca 10 dùng màn 4c và `vault.locked` có sẵn. So từng byte ở ca 1 làm khi kho gốc đang đóng; khi kho gốc đang mở thì so gói nguồn và nội dung.
+
+**Chỗ lệch bản sao:** P10 và A19 mục 4 chưa vẽ danh sách kho, dải, hai trường đặt chỗ; ghi ở [nợ hình](../phat-trien/no-hinh/P-G43.md).
+
+**Đổi hành vi cần biết:** thư mục có sẵn bản sao lưu không còn nhận làm thư mục kho mới (ca 4). Hai ca `backup/tests/catch_up/restored.rs` trước đây phục hồi vào đúng thư mục đó, nay đổi đích.
+
+**Ngoài Phạm vi sửa:** `package/reader.rs` (tách phần đọc kê khai), `backup/publications.rs` (đọc giờ công bố), `storage/probe.rs`: lõi N1, cần cho thứ tự kiểm đích và ca 5.
+
+**Câu hỏi cho TL:** ở máy mới, chọn chính thư mục chép từ máy cũ làm nơi đặt thì kho mới nằm trong thư mục con của nó. Có cần câu nhắc riêng không? Nay chỉ hiện đường dẫn ở bước xem lại.
+
+**Tiêu hao:** 1 phiên; không đo được % hạn mức trong phiên này.

@@ -1,0 +1,185 @@
+//! Các kho đã dựng xong trong sổ của máy, và lượt chọn kho chính (P-G43).
+
+use std::path::Path;
+
+use lilikan_core::{
+    common::{UtcMs, error::AppError, id::OpId},
+    foundation::{
+        n1_vault::storage::Vault,
+        n6_framework::configuration::{
+            CfgLocalGetReq, CfgLocalSetReq, cfg_local_get, cfg_local_set,
+        },
+    },
+};
+use serde::{Deserialize, Serialize};
+use tauri::State;
+use uuid::Uuid;
+
+use super::{Registry, RegistryEntry, VAULTS_DIRECTORY, registry_key};
+use crate::{
+    backup::manual::DESTINATION,
+    state::{AppState, utc_now_ms},
+};
+
+/// Lệnh đọc không có tham số.
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultRegistryListReq {}
+
+/// Kho gốc và giờ của bản sao lưu mà kho này được dựng từ đó.
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+struct VaultCopyOf {
+    source_vault_id: Uuid,
+    source_folder: String,
+    backup_utc_ms: UtcMs,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+struct VaultRegistryItem {
+    vault_folder: String,
+    /// Rỗng khi kho chưa mở lần nào.
+    last_opened_utc_ms: Option<UtcMs>,
+    folder_exists: bool,
+    is_current: bool,
+    copy_of: Option<VaultCopyOf>,
+    /// Kho chính khi kho này là bản sao hoặc đã bị thay; rỗng khi chính nó là kho chính.
+    primary_folder: Option<String>,
+}
+
+/// Kho mở gần nhất đứng trước, kho chưa mở lần nào đứng cuối.
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultRegistryListRes {
+    vaults: Vec<VaultRegistryItem>,
+}
+
+/// Đọc sổ kho, không mở kho nào và không đọc nội dung của chúng.
+#[tauri::command(async)]
+pub(crate) fn vault_registry_list(
+    state: State<'_, AppState>,
+    req: VaultRegistryListReq,
+) -> Result<VaultRegistryListRes, AppError> {
+    let _ = req;
+    let current = state.session().ok().and_then(|session| session.vault_id);
+    let registry = Registry::peek(state.data_directory())?;
+    let mut entries: Vec<_> = registry.file.vaults.iter().collect();
+    entries.sort_by_key(|entry| std::cmp::Reverse(entry.open_seq));
+    let mut vaults: Vec<_> = entries
+        .into_iter()
+        .map(|entry| VaultRegistryItem {
+            vault_folder: entry.folder.clone(),
+            last_opened_utc_ms: entry.last_opened_utc_ms,
+            folder_exists: false,
+            is_current: Some(entry.vault_id) == current,
+            copy_of: registry
+                .original(entry)
+                .map(|(source, backup_utc_ms)| VaultCopyOf {
+                    source_vault_id: source.vault_id,
+                    source_folder: source.folder.clone(),
+                    backup_utc_ms,
+                }),
+            primary_folder: registry.primary(entry).map(|main| main.folder.clone()),
+        })
+        .collect();
+    // Nhả khóa sổ trước khi chạm ổ đĩa: ổ chậm không giữ các lượt mở khác.
+    drop(registry);
+    for item in &mut vaults {
+        item.folder_exists = Path::new(&item.vault_folder).is_dir();
+    }
+    Ok(VaultRegistryListRes { vaults })
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct VaultRegistrySetPrimaryReq {
+    /// Gửi lại đi tới cùng một trạng thái nên không cần nhớ kết quả cũ (MHT-06).
+    op_id: OpId,
+    vault_folder: String,
+    /// Nơi sao lưu riêng của kho chính cũ: `true` thì chuyển sang kho này và kho cũ thôi ghi vào đó, `false`
+    /// thì để nguyên. Bỏ trống mà kho cũ có nơi riêng thì lệnh hỏi lại, chưa đổi gì.
+    #[serde(default)]
+    #[cfg_attr(test, ts(optional))]
+    take_backup_destination: Option<bool>,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub(crate) enum VaultRegistrySetPrimaryRes {
+    Done,
+    /// Chưa đổi gì: kho chính cũ đang sao lưu ra nơi riêng này.
+    AskBackup {
+        destination: String,
+    },
+}
+
+/// «Dùng kho này làm kho chính»: bỏ dấu của kho này và chuyển dấu sang kho chính cũ, để lần mở app sau vào kho này.
+#[tauri::command(async)]
+pub(crate) fn vault_registry_set_primary(
+    state: State<'_, AppState>,
+    req: VaultRegistrySetPrimaryReq,
+) -> Result<VaultRegistrySetPrimaryRes, AppError> {
+    let data = state.data_directory();
+    let mut registry = Registry::lock(data)?;
+    let entry = registry
+        .find(&registry_key(&req.vault_folder)?)
+        .ok_or_else(|| AppError::new("vault.not_found"))?;
+    let Some(previous) = registry.primary(&entry).cloned() else {
+        return Ok(VaultRegistrySetPrimaryRes::Done);
+    };
+    let workspace = |entry: &RegistryEntry| data.join(VAULTS_DIRECTORY).join(&entry.workspace);
+    // Kho cũ hỏng hay mất bản làm việc không được chặn lượt đổi: lúc đó càng cần kho này.
+    let usable = Vault::is_usable(&workspace(&previous), previous.vault_id);
+    if usable && req.take_backup_destination != Some(false) {
+        let old = Vault::open(workspace(&previous))?;
+        let destination = own_destination(&old)?;
+        if !destination.is_empty() {
+            if req.take_backup_destination.is_none() {
+                return Ok(VaultRegistrySetPrimaryRes::AskBackup { destination });
+            }
+            // Kho này nhận nơi lưu trước, kho cũ bỏ sau: ngắt giữa chừng thì gửi lại làm nốt, không mất nơi lưu.
+            let new = Vault::open(workspace(&entry))?;
+            set_destination(&new, req.op_id, &destination)?;
+            if let Ok(session) = state.session()
+                && session.vault_id == Some(entry.vault_id)
+            {
+                session.automatic.destination_saved(&destination);
+            }
+            set_destination(&old, req.op_id, "")?;
+        }
+    }
+    for kept in &mut registry.file.vaults {
+        if kept.vault_id == entry.vault_id {
+            kept.copy_of = None;
+            kept.replaced_by = None;
+        } else if kept.vault_id == previous.vault_id {
+            kept.replaced_by = Some(entry.vault_id);
+        }
+    }
+    registry.save()?;
+    Ok(VaultRegistrySetPrimaryRes::Done)
+}
+
+fn own_destination(vault: &Vault) -> Result<String, AppError> {
+    let value = cfg_local_get(
+        vault,
+        CfgLocalGetReq {
+            key: DESTINATION.into(),
+            target: None,
+        },
+    )?
+    .value;
+    Ok(value.as_str().unwrap_or_default().to_owned())
+}
+
+fn set_destination(vault: &Vault, op_id: OpId, destination: &str) -> Result<(), AppError> {
+    let req = CfgLocalSetReq {
+        op_id,
+        key: DESTINATION.into(),
+        target: None,
+        value: destination.into(),
+    };
+    cfg_local_set(vault, req, utc_now_ms()?).map(|_| ())
+}

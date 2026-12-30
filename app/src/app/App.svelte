@@ -40,6 +40,8 @@
   import { liveSettings } from "../lib/features/settings-general/live";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
+  import type { VaultRegistryItem } from "../lib/types/gen/VaultRegistryItem";
+  import type { VaultRegistrySetPrimaryReq } from "../lib/types/gen/VaultRegistrySetPrimaryReq";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type {
     SearchCommands,
@@ -137,6 +139,7 @@
   import TitleBar from "./TitleBar.svelte";
   import VaultGate from "./VaultGate.svelte";
   import type { VaultPurpose } from "./vault-purpose";
+  import VaultCopyStrip from "./VaultCopyStrip.svelte";
   import VaultQuestion from "./VaultQuestion.svelte";
   import VaultStatusPage from "./VaultStatusPage.svelte";
   import type { WindowFrame } from "./window-frame";
@@ -306,6 +309,11 @@
   let restoreOpen = $state(false);
   let restoreGenerations = $state.raw<VaultFolderGeneration[]>([]);
   let restoring = $state(false);
+  // Các kho trên máy (phiếu P-G43): danh sách ở Cài đặt và dải «Đây là bản sao» cùng đọc.
+  let vaultItems = $state.raw<readonly VaultRegistryItem[]>([]);
+  let vaultItemsError = $state.raw<AppError | null>(null);
+  let vaultItemsRead = 0;
+  const currentVault = $derived(vaultItems.find((item) => item.is_current));
   let gateView = $state<{ focusPrimary: () => void }>();
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
@@ -1407,6 +1415,10 @@
         movedDocs.clear();
       }
       vaultFolder = opened.vault_status.vault_folder;
+      // Dấu bản sao của kho trước không được sáng ở kho mới.
+      vaultItems = [];
+      askedBackup = null;
+      void readVaultItems();
       openingReported = false;
       noDestination = false;
       backupNoticeHidden = false;
@@ -1450,6 +1462,78 @@
     purpose: VaultPurpose = "open",
   ) {
     return runVaultAction((action) => openVault(req, action, landing, purpose));
+  }
+
+  async function readVaultItems() {
+    const read = ++vaultItemsRead;
+    try {
+      const { vaults } = await commands.vaultRegistryList({});
+      if (read !== vaultItemsRead) return;
+      vaultItems = vaults;
+      vaultItemsError = null;
+    } catch (received) {
+      // Giữ danh sách cũ: dải và danh sách không nhấp nháy theo một lần đọc hỏng.
+      if (read === vaultItemsRead) vaultItemsError = received as AppError;
+    }
+  }
+
+  function openFolder(folder: string) {
+    void start({ op_id: newOpId(), vault_folder: folder }, "library");
+  }
+
+  // Nơi sao lưu riêng của kho cũ, khi lõi hỏi trước lúc đổi kho chính.
+  let askedBackup = $state<string | null>(null);
+  let keeping = $state(false);
+  // Gửi lại cùng `op_id` khi lượt trước chưa có kết quả (MHT-06).
+  let keepAttempt: VaultRegistrySetPrimaryReq | null = null;
+
+  async function keepCopy(take?: boolean) {
+    const folder = vaultFolder;
+    if (folder === null || keeping) return;
+    if (
+      keepAttempt?.vault_folder !== folder ||
+      keepAttempt.take_backup_destination !== take
+    )
+      keepAttempt = {
+        op_id: newOpId(),
+        vault_folder: folder,
+        ...(take === undefined ? {} : { take_backup_destination: take }),
+      };
+    keeping = true;
+    try {
+      const result = await commands.vaultRegistrySetPrimary(keepAttempt);
+      keepAttempt = null;
+      if (vaultFolder !== folder) return;
+      askedBackup = result.status === "ask_backup" ? result.destination : null;
+      if (result.status === "done") await readVaultItems();
+    } catch (received) {
+      vaultItemsError = received as AppError;
+    } finally {
+      keeping = false;
+    }
+  }
+
+  // «Chọn nơi khác…»: kho cũ giữ nơi lưu của nó, kho này nhận nơi vừa chọn. Hủy hộp chọn thì vẫn đang hỏi.
+  async function chooseKeptBackup() {
+    const backup = settingsBackup;
+    if (!backup || keeping) return;
+    keeping = true;
+    try {
+      const path = await backup.chooseFolder("backup");
+      if (path === null) return;
+      await backup.commands.cfgLocalSet({
+        key: "backup.destination",
+        target: null,
+        value: path,
+        op_id: newOpId(),
+      });
+    } catch (received) {
+      vaultItemsError = received as AppError;
+      return;
+    } finally {
+      keeping = false;
+    }
+    await keepCopy(false);
   }
 
   function chooseVaultFolder(
@@ -1687,6 +1771,22 @@
             />
           </div>
         {/if}
+        {#if currentVault && currentVault.primary_folder !== null && (inLibrary || inStudio)}
+          {@const primary = currentVault.primary_folder}
+          <VaultCopyStrip
+            item={currentVault}
+            {primary}
+            asking={askedBackup}
+            busy={activeVaultAction !== null || restoring || keeping}
+            onreturn={() => openFolder(primary)}
+            onkeep={() => void keepCopy()}
+            ontake={() => void keepCopy(true)}
+            onchoose={() => void chooseKeptBackup()}
+          />
+          {#if vaultItemsError !== null}
+            <ErrorState error={vaultItemsError} />
+          {/if}
+        {/if}
         {#if !inSettings}{@render page()}{/if}
         {#if inSettings}
           <SettingsGeneral
@@ -1718,8 +1818,14 @@
           {vaultFolder}
           returnLabel={settingsReturnLabel}
           onreturn={() => navigate(settingsReturn)}
-          onopen={(folder: string) =>
-            void start({ op_id: newOpId(), vault_folder: folder }, "library")}
+          onopen={openFolder}
+          vaults={{
+            items: vaultItems,
+            error: vaultItemsError,
+            busy: activeVaultAction !== null || restoring,
+            reload: () => void readVaultItems(),
+            onother: () => void chooseVaultFolder("open", "library"),
+          }}
           onexport={() =>
             navigate({
               page: "feature",
@@ -1825,15 +1931,19 @@
   />
 {/if}
 
-{#if settingsBackup && !inShell}
+{#if settingsBackup}
   <VaultRestore
     source={settingsBackup}
     generations={restoreGenerations}
     bind:open={restoreOpen}
     bind:pending={restoring}
-    onopen={(folder: string) =>
-      void start({ op_id: newOpId(), vault_folder: folder }, "library")}
-    onclose={() => void focusBehindVaultDialog()}
+    noVault={!inShell}
+    taken={vaultItems.map((item) => item.vault_folder)}
+    onopen={openFolder}
+    onclose={() => {
+      void readVaultItems();
+      void focusBehindVaultDialog();
+    }}
   />
 {/if}
 

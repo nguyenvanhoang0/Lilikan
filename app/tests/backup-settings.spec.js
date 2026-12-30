@@ -119,7 +119,7 @@ for (const count of [3, 5]) {
     await expect(dialog).toContainText("Một kho mới");
     await button(dialog, "Phục hồi").click();
     await expect(dialog).toContainText(
-      "Kho mới đã thêm vào danh sách chọn kho",
+      "Kho mới nằm ở Cài đặt › Dữ liệu › Kho.",
     );
     expect(
       (await ipc.calls()).filter((call) => call.command === "vaultOpen"),
@@ -627,7 +627,7 @@ test.describe("review round 1", () => {
       await openRestore(page);
       await confirmRestore(page);
       await expect(dialog(page)).toContainText(
-        "Kho mới đã thêm vào danh sách chọn kho",
+        "Kho mới nằm ở Cài đặt › Dữ liệu › Kho.",
       );
       paths.push(await dialog(page).locator("dd[title]").getAttribute("title"));
       await button(dialog(page).locator("footer"), "Đóng").click();
@@ -650,7 +650,7 @@ test.describe("review round 1", () => {
     await confirmRestore(page);
     await button(job(page), "Thử lại").click();
     await expect(dialog(page)).toContainText(
-      "Kho mới đã thêm vào danh sách chọn kho",
+      "Kho mới nằm ở Cài đặt › Dữ liệu › Kho.",
     );
     const attempts = await requests(ipc, "vaultBackupRestore");
     expect(attempts).toHaveLength(2);
@@ -679,7 +679,7 @@ test.describe("review round 1", () => {
     expect(await requests(ipc, "cfgLocalSet")).toEqual(writes);
     await confirmRestore(page);
     await expect(dialog(page)).toContainText(
-      "Kho mới đã thêm vào danh sách chọn kho",
+      "Kho mới nằm ở Cài đặt › Dữ liệu › Kho.",
     );
     const attempts = await requests(ipc, "vaultBackupRestore");
     expect(attempts).toHaveLength(2);

@@ -1,0 +1,292 @@
+// P-G43: đặt tên kho mới, danh sách kho trên máy, dải «Đây là bản sao» và «Mở kho khác…».
+import { expect, test } from "@playwright/test";
+import { installSampleHook, sampleIpc } from "./support/sample-ipc";
+
+const MAIN = "D:\\Viết\\Kho Lilikan";
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const dialog = (page) => page.getByRole("dialog");
+const strip = (page) => page.getByRole("region", { name: "Kho bản sao" });
+const vaults = (page) =>
+  page.getByRole("list", { name: "Các kho trên máy này" });
+const vaultRow = (page, name) =>
+  vaults(page).getByRole("listitem", { name, exact: true });
+const libraryHeading = (page) =>
+  page.getByRole("heading", { name: "Thư viện", exact: true, level: 1 });
+const requests = async (ipc, command) =>
+  (await ipc.calls())
+    .filter((call) => call.command === command)
+    .map((call) => call.req);
+
+async function settings(page, query = "") {
+  await page.addInitScript(installSampleHook);
+  await page.goto(`/${query}#/settings/data`);
+  await expect(vaults(page)).toBeVisible();
+  return sampleIpc(page.evaluate.bind(page));
+}
+
+// Tới bước xem lại, nơi chọn chỗ đặt và tên thư mục.
+async function review(page) {
+  await button(page, "Phục hồi toàn Thư viện…").click();
+  await button(dialog(page), "Tiếp").click();
+  return dialog(page).getByRole("textbox", { name: "Tên thư mục kho mới" });
+}
+
+async function restoreAs(page, name) {
+  await (await review(page)).fill(name);
+  await button(dialog(page), "Phục hồi").click();
+}
+
+async function keep(page) {
+  await button(page, "Thêm việc với kho bản sao").click();
+  await page
+    .getByRole("menuitem", { name: "Dùng kho này làm kho chính" })
+    .click();
+}
+
+// Ca 7.
+test("the new vault folder has a dated name the author can change", async ({
+  page,
+}) => {
+  const ipc = await settings(page);
+  const name = await review(page);
+  await expect(name).toHaveValue(/^Kho phục hồi \d{4}-\d\d-\d\d \d\d-\d\d$/);
+  await expect(dialog(page)).toContainText("D:\\Viết");
+  for (const bad of ["", "Kho: cũ", "Kho.", "con"]) {
+    await name.fill(bad);
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expect(button(dialog(page), "Phục hồi")).toBeDisabled();
+  }
+  await name.fill("Kho Chương 14");
+  await button(dialog(page), "Chọn nơi đặt…").click();
+  await expect(dialog(page)).toContainText("E:\\Viết\\Kho phục hồi");
+  await expect(name).toHaveValue("Kho Chương 14");
+  await button(dialog(page), "Phục hồi").click();
+  await expect(dialog(page)).toContainText("Đã phục hồi");
+  expect((await requests(ipc, "vaultBackupRestore"))[0].vault_folder).toBe(
+    "E:\\Viết\\Kho phục hồi\\Kho Chương 14",
+  );
+});
+
+// Ca 4 và 12: kho mẫu từ chối đúng lý do, và lối ra là chọn chỗ khác.
+test("a folder that belongs to another vault offers another place", async ({
+  page,
+}) => {
+  await settings(page);
+  await restoreAs(page, "Kho Lilikan");
+  const job = page.getByRole("region", { name: "Việc nền" });
+  await expect(job.getByRole("alert")).toContainText(
+    "đang là của một kho khác trên máy",
+  );
+  await expect(vaults(page).getByRole("listitem")).toHaveCount(1);
+  await button(job, "Chọn thư mục khác…").click();
+  await button(dialog(page), "Tiếp").click();
+  await expect(dialog(page)).toContainText("E:\\Viết\\Kho phục hồi");
+  await button(dialog(page), "Phục hồi").click();
+  await expect(dialog(page)).toContainText("Đã phục hồi");
+});
+
+// Ca 8 và 8b.
+test("the copy is listed, marked and leads back to the vault being written", async ({
+  page,
+}) => {
+  const ipc = await settings(page);
+  await expect(vaultRow(page, "Kho Lilikan")).toContainText("Đang mở");
+  await restoreAs(page, "Kho cũ");
+  await button(dialog(page), "Đóng").last().click();
+  const copy = vaultRow(page, "Kho cũ");
+  await expect(copy).toContainText("Chưa mở lần nào");
+  await expect(copy).toContainText("bản sao từ bản sao lưu");
+  await button(copy, "Mở").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect(strip(page)).toContainText(
+    /Đây là bản sao từ bản sao lưu .*12\/12\/2026/,
+  );
+  await page.goto("/#/settings/data");
+  await expect(strip(page)).toHaveCount(0);
+  await expect(copy).toContainText("Đang mở");
+  await button(page, "Trở lại Thư viện").click();
+  await button(strip(page), "Về kho đang viết").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  await expect(strip(page)).toHaveCount(0);
+  const opened = await requests(ipc, "vaultOpen");
+  expect(opened.at(-1).vault_folder).toBe(MAIN);
+});
+
+// Ca 8b: dải cũng ở đầu Soạn thảo và không đẩy vùng viết ra khỏi cửa sổ.
+test("the strip stays above the page while writing", async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 760 });
+  await settings(page);
+  await restoreAs(page, "Kho cũ");
+  await button(dialog(page), "Mở kho mới").click();
+  await page
+    .getByRole("link", { name: /Mùa gió chướng/ })
+    .first()
+    .click();
+  await button(page, "Chương mới").click();
+  await expect(page).toHaveURL(/#\/studio/);
+  await expect(page.locator(".ProseMirror").first()).toBeVisible();
+  await expect(strip(page)).toBeVisible();
+  const overflow = await page
+    .locator("[data-scroll-pane]")
+    .evaluate((pane) => pane.scrollHeight - pane.clientHeight);
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+// Ca 8b: chọn làm kho chính thì dải mất. Lượt đầu mất phản hồi thì gửi lại cùng `op_id` (MHT-06).
+test("keeping the copy as the main vault removes the strip", async ({
+  page,
+}) => {
+  const ipc = await settings(page);
+  await restoreAs(page, "Kho cũ");
+  await button(dialog(page), "Mở kho mới").click();
+  await expect(strip(page)).toBeVisible();
+  await ipc.fail("vaultRegistrySetPrimary", 1, "io.permission");
+  await keep(page);
+  await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
+  await expect(strip(page)).toBeVisible();
+  await keep(page);
+  await expect(strip(page)).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+  const [first, second] = await requests(ipc, "vaultRegistrySetPrimary");
+  expect(second).toEqual(first);
+});
+
+// TL bổ sung 30/12: dấu chuyển sang kho cũ.
+test("the replaced vault says which vault is the main one", async ({
+  page,
+}) => {
+  const ipc = await settings(page);
+  await restoreAs(page, "Kho cũ hơn");
+  await button(dialog(page), "Mở kho mới").click();
+  await keep(page);
+  await expect(strip(page)).toHaveCount(0);
+  await page.goto("/#/settings/data");
+  const old = vaultRow(page, "Kho Lilikan");
+  await expect(old).toContainText("kho cũ");
+  await button(old, "Mở").click();
+  const replaced = page.getByRole("region", { name: "Kho cũ", exact: true });
+  await expect(replaced).toContainText(
+    "Đây là kho cũ, kho chính là «Kho cũ hơn».",
+  );
+  await button(replaced, "Về kho đang viết").click();
+  await expect(replaced).toHaveCount(0);
+  expect((await requests(ipc, "vaultOpen")).at(-1).vault_folder).toBe(
+    "D:\\Viết\\Kho cũ hơn",
+  );
+});
+
+// TL bổ sung 30/12: kho cũ đang sao lưu ra nơi riêng thì hỏi trước khi đổi kho chính.
+for (const [answer, expected] of [
+  ["Dùng tiếp cho kho này", "D:\\Sao lưu\\Lilikan"],
+  ["Chọn nơi khác…", "E:\\Sao lưu"],
+]) {
+  test(`the old backup folder is asked about: ${answer}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("lilikan.backup-sample") === null)
+        sessionStorage.setItem(
+          "lilikan.backup-sample",
+          JSON.stringify({
+            "backup.destination": "D:\\Sao lưu\\Lilikan",
+            "journal.in_backup": true,
+          }),
+        );
+    });
+    const ipc = await settings(page, "?backup-picker=local-other");
+    await restoreAs(page, "Kho bản hai");
+    await button(dialog(page), "Mở kho mới").click();
+    await keep(page);
+    await expect(strip(page)).toContainText(
+      "Kho cũ sao lưu vào D:\\Sao lưu\\Lilikan.",
+    );
+    await button(strip(page), answer).click();
+    await expect(strip(page)).toHaveCount(0);
+    const sent = await requests(ipc, "vaultRegistrySetPrimary");
+    expect(sent.map((req) => req.take_backup_destination)).toEqual([
+      undefined,
+      answer === "Dùng tiếp cho kho này",
+    ]);
+    const stored = await page.evaluate(() =>
+      sessionStorage.getItem("lilikan.backup-sample"),
+    );
+    expect(JSON.parse(stored)["backup.destination"]).toBe(expected);
+  });
+}
+
+// Ca 9: từ kho đang mở, chỉ vào thư mục chép từ máy cũ.
+test("another vault folder is recognized and restored from inside the app", async ({
+  page,
+}) => {
+  await page.goto("/?backup-found=library");
+  // Vào app bằng một kho vừa phục hồi, rồi chỉ lại vào thư mục chép từ máy cũ.
+  await button(page, "Mở kho…").click();
+  await button(dialog(page), "Phục hồi từ bản này…").click();
+  await button(dialog(page), "Tiếp").click();
+  await button(dialog(page), "Phục hồi").click();
+  await button(dialog(page), "Mở kho mới").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  await page.goto("/?backup-found=library#/settings/data");
+  await button(page, "Mở kho khác…").click();
+  await expect(dialog(page)).toContainText(
+    "Thư mục này có bản sao lưu Lilikan",
+  );
+  await button(dialog(page), "Phục hồi từ bản này…").click();
+  await button(dialog(page), "Tiếp").click();
+  await button(dialog(page), "Phục hồi").click();
+  await expect(dialog(page)).toContainText("Đã phục hồi");
+  await button(dialog(page), "Mở kho mới").click();
+  await expect(libraryHeading(page)).toBeVisible();
+});
+
+// Ca 9b.
+test("a backup of a vault on this machine can still become a second vault", async ({
+  page,
+}) => {
+  await page.goto("/?backup-found=registered");
+  await button(page, "Mở kho…").click();
+  await button(dialog(page), "Mở kho đang có").click();
+  await expect(libraryHeading(page)).toBeVisible();
+  await page.goto("/?backup-found=registered#/settings/data");
+  await button(page, "Mở kho khác…").click();
+  await expect(button(dialog(page), "Mở kho đang có")).toBeVisible();
+  await button(dialog(page), "Phục hồi thành kho mới…").click();
+  await expect(dialog(page)).toContainText("Phục hồi toàn Thư viện");
+});
+
+// Ca 10: đọc sổ lỗi thì nói lý do; kho gốc vẫn viết được.
+test("a failed registry read is reported in the vault list", async ({
+  page,
+}) => {
+  await page.addInitScript(installSampleHook);
+  await page.goto("/");
+  await expect(libraryHeading(page)).toBeVisible();
+  const ipc = sampleIpc(page.evaluate.bind(page));
+  const calls = (await requests(ipc, "vaultRegistryList")).length;
+  await ipc.fail("vaultRegistryList", calls + 1, "io.unreadable");
+  await page.goto("/#/settings/data");
+  await expect(
+    page.locator("[data-vault-list]").getByRole("alert"),
+  ).toBeVisible();
+});
+
+for (const width of [1100, 1440]) {
+  test(`the list and the strip fit at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await settings(page);
+    await restoreAs(page, "Kho cũ của bộ truyện dài Mùa gió chướng");
+    await button(dialog(page), "Mở kho mới").click();
+    const fits = async (target) => {
+      const box = await target.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    };
+    await fits(strip(page));
+    const [notice, back] = await Promise.all([
+      strip(page).getByRole("paragraph").boundingBox(),
+      button(strip(page), "Về kho đang viết").boundingBox(),
+    ]);
+    expect(notice.x + notice.width).toBeLessThanOrEqual(back.x);
+    await page.goto("/#/settings/data");
+    for (const item of await vaults(page).getByRole("listitem").all())
+      await fits(item);
+  });
+}

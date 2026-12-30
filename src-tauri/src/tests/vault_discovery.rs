@@ -32,7 +32,7 @@ fn old_machine() -> Machines {
     }
 }
 
-fn back_up(app: &Harness, folder: &PathBuf) -> Value {
+pub(super) fn back_up(app: &Harness, folder: &PathBuf) -> Value {
     let id = Uuid::new_v4();
     app.call(
         "vault_backup_now",
@@ -61,14 +61,14 @@ impl Machines {
     }
 }
 
-fn open(app: &Harness, folder: &PathBuf, create_new: bool) -> Value {
+pub(super) fn open(app: &Harness, folder: &PathBuf, create_new: bool) -> Value {
     app.call(
         "vault_open",
         json!({ "op_id": op(), "vault_folder": folder, "create_new": create_new }),
     )
 }
 
-fn restore(app: &Harness, id: Uuid, package: &Value, folder: &PathBuf) -> Value {
+pub(super) fn restore(app: &Harness, id: Uuid, package: &Value, folder: &PathBuf) -> Value {
     app.call(
         "vault_backup_restore",
         json!({ "op_id": id, "package_directory": package, "vault_folder": folder }),
@@ -76,7 +76,7 @@ fn restore(app: &Harness, id: Uuid, package: &Value, folder: &PathBuf) -> Value 
     finish(app, id)
 }
 
-fn story_count(app: &Harness) -> Value {
+pub(super) fn story_count(app: &Harness) -> Value {
     app.call(
         "lib_shelf_list",
         json!({ "offset": null, "limit": null, "title_filter": null, "sort": null }),
