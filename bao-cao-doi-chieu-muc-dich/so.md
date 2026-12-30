@@ -244,6 +244,12 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-234 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Ghi điều chắc chắn sau một khoảng «chưa rõ đến đâu» mà app vẫn nói «Chưa xác định» | mở |
 | MD-235 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Cất một Chương thì trường đổi ở đó thành «Chưa xác định» trên cả Truyện, ghi lại cũng không khỏi; P-E42 giao hộp cất cho P-E44 mà P-E44 không nhận | mở |
 | MD-236 | 🟠 | Trạng thái theo mốc: tuổi, thương tật, đồ vật | Lịch sử thay đổi, lấy lại bản ghi đã gỡ (A1.2 #107), nguồn của dữ kiện: lõi có, không màn nào nhận | mở |
+| MD-237 | 🟠 | Tìm lại một chi tiết | Mở một kết quả rồi quay lại thì danh sách về trang 1, dòng đầu; rà qua nhiều Chương phải tự dò lại chỗ mỗi lần; nên vào P-F39 | mở |
+| MD-238 | 🟠 | Tìm lại một chi tiết | App khuyên «chọn phạm vi hẹp hơn» nhưng ô «Trong» không có Quyển khi mở từ trang Truyện; P-F43 chỉ thêm Truyện | mở |
+| MD-239 | 🟠 | Tìm lại một chi tiết | Không tìm được cảnh theo tên, tóm tắt ở Timeline hay Tìm kiếm; TK-04 đến TK-07 không có hàng nào ở Kế hoạch đợt 6 | mở |
+| MD-240 | 🟠 | Tìm lại một chi tiết | «Tìm chỗ nhắc tên và bí danh» chỉ tìm tên chính trên app thật: cầu nối bỏ `aliases`; P-K19 nối nhóm hồ sơ mà không có ca này | mở |
+| MD-241 | 🟡 | Tìm lại một chi tiết | Không nói là chỉ tìm trong bản chính; đoạn đã cắt ở bản cũ trông như đã mất | mở |
+| MD-242 | 🟡 | Tìm lại một chi tiết | Tìm từ Chương đang viết mà danh sách không cho biết chỗ nào ở trước, chỗ nào ở sau Chương đó | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -277,8 +283,8 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0415 | Dời một Chương lên trước lúc nhân vật nhận món đồ dùng trong đó thì có báo không (P-M69 nay không báo) | Có, một việc gộp, chỉ xét hồ sơ có tên đã xác nhận trong Chương đó | chưa |
 | 30/12 0415 | Chương hồi tưởng đọc trạng thái theo lúc xảy ra hay theo số Chương | Có giờ thì theo lúc xảy ra; chưa có thì theo số Chương, có dấu báo và ghi được «Chỉ trong Chương này» | chưa |
 | 30/12 0415 | Sức khỏe và Đồ mang theo có giữ nhiều điều cùng lúc không | Có, bật sẵn ở hai trường này | chưa |
-| 30/12 0515 | Tên không có dấu như Lan, An, Mai: có cho tìm đúng chữ đó không (nay «Lan» khớp cả lần, lân, lăn) | Có, một nút «Chỉ đúng «Lan»» và lựa chọn phân biệt hoa thường; mặc định như nay | chưa |
-| 30/12 0515 | Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không | Có, cụm liền nhau vẫn đứng trước; nháy kép thì đúng nguyên cụm | chưa |
+| 30/12 0515 | Tên không có dấu như Lan, An, Mai: có cho tìm đúng chữ đó không (nay «Lan» khớp cả lần, lân, lăn) | Có, một nút «Chỉ đúng «Lan»» và lựa chọn phân biệt hoa thường; mặc định như nay | chưa; nhắc lại 31/12 0611, chưa có trong Kế hoạch mục 4 |
+| 30/12 0515 | Gõ nhiều từ thì tìm cả đoạn có đủ các từ mà không liền nhau không | Có, cụm liền nhau vẫn đứng trước; nháy kép thì đúng nguyên cụm | chưa; nhắc lại 31/12 0611, chưa có trong Kế hoạch mục 4 |
 | 30/12 0615 | Đang viết lại dở v2 thì xuất, tìm, đếm chữ theo bản nào (nay theo v2 ngay khi gõ vài chữ) | Giữ Q-06; hộp «Tạo phiên bản…» có ô đánh dấu sẵn «Giữ v1 làm bản chính tới khi tôi đổi» | chưa |
 | 30/12 0615 | Có tạo phiên bản cho cả Truyện hay Quyển một lượt không | Có, sau bản đầu, một tên chung cho mọi Chương | chưa |
 | 30/12 0713 | Mức Cơ bản có cho đặt mục tiêu theo tuần và theo phút không (nay chỉ số tiếng mỗi ngày, chốt #118) | Có, cùng hộp thêm «Đo theo: tiếng, phút» và «Mỗi: ngày, tuần»; mặc định như nay | chưa |
