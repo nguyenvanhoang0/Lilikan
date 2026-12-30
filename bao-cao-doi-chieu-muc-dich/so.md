@@ -114,15 +114,25 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-104 | 🟠 | Viết lại, bản cũ, bản gửi đi | Phiên bản không đổi tên được, v1 không bao giờ có tên, tạo nhầm không bỏ được; chưa có phiếu | TL nhận: P-G19, màn ở P-F46 |
 | MD-105 | 🟠 | Viết lại, bản cũ, bản gửi đi | Ở 1440 px, đóng So sánh hay bản cũ thì ra tab trống, Chương đang viết khuất đi; sửa được ở #1262 | TL nhận: P-F46 |
 | MD-106 | 🟡 | Viết lại, bản cũ, bản gửi đi | So sánh tô cả đoạn, không chỉ ra chữ nào đổi | TL nhận: P-F46 |
-| MD-107 | 🟠 | Mục tiêu, phiên viết, sản lượng | Nghỉ hơn hai tuần rồi quay lại thì app nói «Chưa có phiên được ghi»; chỉ xem được 14 ngày gần nhất | mở |
-| MD-108 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên đang viết không có trong danh sách; lõi trả 992 tiếng, 0 phút, 0 phiên tới khi đóng app hoặc nghỉ quá 15 phút | mở |
-| MD-109 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên mang tên bài mở đầu tiên dù cả buổi viết ở Chương khác; tên không bấm mở được | mở |
-| MD-110 | 🟠 | Mục tiêu, phiên viết, sản lượng | «Đã ghim ở Thư viện» nhưng Thư viện không hiện cột mốc nào; chưa có phiếu | mở |
-| MD-111 | 🟠 | Mục tiêu, phiên viết, sản lượng | Không có chỗ ghi chú lúc dừng (lõi có sẵn lệnh), không ghi được việc làm ngoài Soạn thảo; chưa có phiếu | mở |
-| MD-112 | 🟠 | Mục tiêu, phiên viết, sản lượng | Chỉ đặt được số tiếng mỗi ngày cho một Truyện; Mục tiêu theo kỳ (A27) có lõi, chưa có phiếu, không có trong kế hoạch | mở |
-| MD-113 | 🟠 | Mục tiêu, phiên viết, sản lượng | App luôn ghi giờ viết mà không có chỗ tắt, xuất hay xóa nhật ký; chưa có phiếu | mở |
-| MD-114 | 🟡 | Mục tiêu, phiên viết, sản lượng | Đặt mục tiêu xong thì về viết không thấy số; hộp không chỉ chỗ bật ở thanh trạng thái | mở |
-| MD-115 | 🟡 | Mục tiêu, phiên viết, sản lượng | Xu hướng dài hạn (HTV-06), chuỗi ngày viết không có trong bảng đợt nào | mở |
+| MD-107 | 🟠 | Mục tiêu, phiên viết, sản lượng | Nghỉ hơn hai tuần rồi quay lại thì app nói «Chưa có phiên được ghi»; chỉ xem được 14 ngày gần nhất | TL nhận: P-F49, lõi P-G20 |
+| MD-108 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên đang viết không có trong danh sách; lõi trả 992 tiếng, 0 phút, 0 phiên tới khi đóng app hoặc nghỉ quá 15 phút | TL nhận: P-G20 |
+| MD-109 | 🟠 | Mục tiêu, phiên viết, sản lượng | Phiên mang tên bài mở đầu tiên dù cả buổi viết ở Chương khác; tên không bấm mở được | TL nhận: P-F49, lõi P-G20 |
+| MD-110 | 🟠 | Mục tiêu, phiên viết, sản lượng | «Đã ghim ở Thư viện» nhưng Thư viện không hiện cột mốc nào; chưa có phiếu | TL nhận: P-F49 |
+| MD-111 | 🟠 | Mục tiêu, phiên viết, sản lượng | Không có chỗ ghi chú lúc dừng (lõi có sẵn lệnh), không ghi được việc làm ngoài Soạn thảo; chưa có phiếu | TL nhận: P-F49 (ghi chú), P-G21 (việc ngoài Soạn thảo) |
+| MD-112 | 🟠 | Mục tiêu, phiên viết, sản lượng | Chỉ đặt được số tiếng mỗi ngày cho một Truyện; Mục tiêu theo kỳ (A27) có lõi, chưa có phiếu, không có trong kế hoạch | TL nhận: P-F51 |
+| MD-113 | 🟠 | Mục tiêu, phiên viết, sản lượng | App luôn ghi giờ viết mà không có chỗ tắt, xuất hay xóa nhật ký; chưa có phiếu | TL nhận: P-F50 |
+| MD-114 | 🟡 | Mục tiêu, phiên viết, sản lượng | Đặt mục tiêu xong thì về viết không thấy số; hộp không chỉ chỗ bật ở thanh trạng thái | TL nhận: P-F51 |
+| MD-115 | 🟡 | Mục tiêu, phiên viết, sản lượng | Xu hướng dài hạn (HTV-06), chuỗi ngày viết không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
+| MD-116 | 🔴 | Đăng kỳ, tiến độ từng Chương | Đăng xong, sửa tiếp rồi mới ghi lần đăng: app chỉ cho chọn chữ mới nhất và gọi đó là bản đã đăng | mở |
+| MD-117 | 🟠 | Đăng kỳ, tiến độ từng Chương | Ghi nhầm lần đăng, quá 8 giây thì không sửa, không gỡ được; Chương rời kho luôn | mở |
+| MD-118 | 🟠 | Đăng kỳ, tiến độ từng Chương | 60 Chương xong nháp, 48 đã biên tập mà màn ghi «12 Xong nháp · 0 Đã biên tập»; lõi đếm đúng, không màn nào gọi | mở |
+| MD-119 | 🟠 | Đăng kỳ, tiến độ từng Chương | Kho sẵn sàng trộn Chương mới với bản cập nhật của Chương đã đăng; không nơi nào nói Chương nào chờ cập nhật | mở |
+| MD-120 | 🟠 | Đăng kỳ, tiến độ từng Chương | Truyện đã đăng nhiều Chương từ trước phải ghi từng Chương: 32 Chương là gần 100 lần bấm và 32 lần gõ ngày | mở |
+| MD-121 | 🟠 | Đăng kỳ, tiến độ từng Chương | Nơi đăng chỉ thêm được một lần, gõ sai tên không sửa được, đổi nền tảng không ghi được nơi mới; lõi có sẵn lệnh | mở |
+| MD-122 | 🟠 | Đăng kỳ, tiến độ từng Chương | Cùng một Chương, trang Quyển lấy nhãn gần nhất còn Tiến độ lấy mức cao nhất: «Đang viết» và «Đã biên tập» | mở |
+| MD-123 | 🟠 | Đăng kỳ, tiến độ từng Chương | Lưu trữ Quyển hay Chương đã đăng thì lần đăng biến mất khỏi Tiến độ; kho vẫn giữ | mở |
+| MD-124 | 🟠 | Đăng kỳ, tiến độ từng Chương | Từ Soạn thảo muốn ghi lần đăng phải bấm 7 lần và chọn lại Chương đang mở; P-F05 chưa nhắc mục này | mở |
+| MD-125 | 🟡 | Đăng kỳ, tiến độ từng Chương | Lịch đăng, gỡ và đăng lại không có trong bảng đợt nào, mà hộp đã nhắc tới ngày lịch | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -162,3 +172,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0615 | Có tạo phiên bản cho cả Truyện hay Quyển một lượt không | Có, sau bản đầu, một tên chung cho mọi Chương | chưa |
 | 30/12 0713 | Mức Cơ bản có cho đặt mục tiêu theo tuần và theo phút không (nay chỉ số tiếng mỗi ngày, chốt #118) | Có, cùng hộp thêm «Đo theo: tiếng, phút» và «Mỗi: ngày, tuần»; mặc định như nay | chưa |
 | 30/12 0713 | Bản đầu có chỗ tắt ghi hoạt động và xóa nhật ký không | Có tắt (Thư viện, từng Truyện) và xóa toàn bộ có hỏi lại; xuất để sau | chưa |
+| 30/12 0815 | Chương đã đăng từ trước mà không còn đúng bản: có cho ghi «Chưa rõ bản» không (chốt A1.2 #107 bắt chọn bản đã lưu) | Có, một lựa chọn trong ô bản; mặc định vẫn chọn sẵn một bản | chưa |
+| 30/12 0815 | Bản đầu có ghi được nhiều nơi đăng cùng lúc không (nay Cơ bản chỉ một nơi mặc định) | Có, thêm nơi và chọn nơi lúc ghi; lịch, gỡ và đăng lại để sau | chưa |
