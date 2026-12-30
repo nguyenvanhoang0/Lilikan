@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** Ý tưởng, Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md); **Mở khóa** —
@@ -16,8 +16,8 @@
 | 1 | `crates/lilikan-core/src/modules/m01_idea/ideas.rs` | dòng 142–184 | 142–184 | 112 |
 | 2 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 73–137 | 73–137 | 209 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 609–665 | 609–665 | 229 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 500–535 | 500–535 | 139 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 578–768 | 578–768 | 409 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 594–629 | 594–629 | 117 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 571–761 | 571–761 | 409 |
 
 ## Mục tiêu
 
@@ -33,7 +33,7 @@ Mở ý «Hạnh giấu lá thư trong mái chèo», bấm «Viết từ ý này
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ý của Truyện; ý ở Thư viện | bản thảo trong Truyện đó; bản thảo độc lập ở Thư viện |
+| 1 | Bấm ở trang Ý tưởng của Truyện, kể cả ý Dùng chung; bấm ở trang của Thư viện | bản thảo trong Truyện đang đứng; bản thảo độc lập ở Thư viện |
 | 2 | Ý có tiêu đề; ý không có | tên bản thảo là tiêu đề; để trống tên, danh sách hiện dòng đầu như nay |
 | 3 | Ý nhiều đoạn; ở bộ thử lõi có thêm Đậm, Nghiêng | giữ đoạn và định dạng (màn chưa có cách tạo định dạng trong ý) |
 | 4 | Bấm lần hai | thêm một bản thảo mới; trang ý nêu ý đang dùng ở mấy bản thảo |
@@ -49,7 +49,7 @@ Mở ý «Hạnh giấu lá thư trong mái chèo», bấm «Viết từ ý này
 
 ## Hợp đồng
 
-- Lệnh `idea_draft_create`. N3 thêm một hàm: tạo Doc trắng rồi ghi nội dung **một lần** trong cùng giao dịch, theo khuôn `create_idea_body`; không đưa nội dung vào bước khởi tạo. Hàm cũ giữ nguyên. `attach_idea_use` tách phần thân để gộp được giao dịch.
+- Lệnh `idea_draft_create` nhận phạm vi đích: phạm vi của ý, hoặc một Truyện đang dùng ý; khác thì `input.invalid`. N3 thêm một hàm: tạo Doc trắng rồi ghi nội dung **một lần** trong cùng giao dịch, theo khuôn `create_idea_body`; không đưa nội dung vào bước khởi tạo. Hàm cũ giữ nguyên. `attach_idea_use` tách phần thân để gộp được giao dịch; phần thân nhận trạng thái, ở đây `planned`, vì nay luôn ghi `reference`. Ca 6 kiểm cả trạng thái.
 - Con trỏ ở cuối: một yêu cầu dùng một lần khi mở, `DocPane` đặt con trỏ rồi bỏ; không ghi điểm Viết tiếp giả.
 - Nút ở trang của ý và ở menu ⋯ của ý trong danh sách. Danh sách chưa có ⋯: phiếu này thêm.
 

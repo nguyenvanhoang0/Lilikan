@@ -12,12 +12,13 @@ use crate::{
 use ImportDecision::{Copy, KeepLocal, TakeIncoming};
 use std::num::NonZeroUsize;
 
+mod bodies;
 mod references;
 
 const TITLE: Uuid = Uuid::from_u128(51);
 const JOB: Uuid = Uuid::from_u128(52);
 const HOME: Uuid = Uuid::from_u128(53);
-const BATCH: &str = "import.after_batch_commit";
+pub(super) const BATCH: &str = "import.after_batch_commit";
 
 /// `here` nhận gói, `there` xuất gói. Cả hai có Hạnh và Lão Lục trong cùng Truyện.
 struct Machines {
@@ -120,7 +121,7 @@ fn dump_tables(f: &Fixture, tables: &[String]) -> Vec<String> {
 }
 
 /// Toàn kho trừ sổ việc của chính lượt nhập.
-fn whole(f: &Fixture) -> Vec<String> {
+pub(super) fn whole(f: &Fixture) -> Vec<String> {
     let tables = f.read(|db| {
         db.prepare(
             "SELECT name FROM sqlite_schema WHERE type='table' AND name NOT LIKE 'sqlite_%'
@@ -213,7 +214,7 @@ impl Machines {
     }
 }
 
-fn choose(
+pub(super) fn choose(
     f: &Fixture,
     path: &Path,
     choices: &[(Uuid, ImportDecision)],
@@ -738,7 +739,7 @@ fn takes_the_profile_but_keeps_its_body() {
     assert_eq!(wiki(&m.here), wiki(&m.there));
 }
 
-fn write_body(f: &Fixture, target: DocTarget, text: &str) {
+pub(super) fn write_body(f: &Fixture, target: DocTarget, text: &str) {
     let editor = Editor::new(f.vault.clone());
     let pane = "m88-body";
     let head = editor

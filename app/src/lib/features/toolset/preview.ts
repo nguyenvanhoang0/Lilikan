@@ -1,16 +1,13 @@
-// Các dòng của hộp xem trước (phiếu P-B84; A22 mục 1): hiệu của hai lần tính, trước và sau thay đổi.
+// Các dòng của hộp xem trước (phiếu P-B84, P-E04; A22 mục 1): hiệu giữa trước và sau mà lõi trả.
+import type { CfgToolsChangeRes } from "../../types/gen/CfgToolsChangeRes";
+import { CATALOG } from "./catalog";
 import {
-  applyEdit,
   isVolume,
   NEW_STORY_SCOPE,
-  ownTools,
   statesOf,
-  STORY_SCOPE,
-  type Catalog,
   type Mode,
   type ToolEdit,
   type ToolScope,
-  type ToolsetSettings,
   type ToolState,
   type ToolStates,
 } from "./toolset";
@@ -20,9 +17,7 @@ export type PreviewLine =
   | {
       kind: "off";
       module: string;
-      blockedBy: readonly string[];
-      // Tác giả không tắt nó: nó chỉ bật kéo theo, nay không còn công cụ nào cần.
-      unneeded: boolean;
+      missing: readonly string[];
       volume?: string;
     }
   | { kind: "level"; module: string; from: Mode; to: Mode; volume?: string }
@@ -36,21 +31,26 @@ export type PreviewLine =
   | {
       kind: "blocked";
       module: string;
-      blockedBy: readonly string[];
+      missing: readonly string[];
       volume?: undefined;
     }
-  | { kind: "volume"; module: string; mode: Mode; volume: string }
+  | {
+      kind: "volume";
+      module: string;
+      mode: Mode;
+      missing: readonly string[];
+      volume: string;
+    }
   | { kind: "story" }
-  | { kind: "data"; wiki: boolean };
+  | { kind: "data" };
 
 export interface Preview {
-  readonly next: ToolsetSettings;
   // Không hàng nào đổi: vẫn áp được, để ghi nhận gói hoặc bỏ dấu tự chỉnh.
   readonly unchanged: boolean;
   readonly lines: readonly PreviewLine[];
 }
 
-const OFF: ToolState = { mode: "off", features: [], blockedBy: [] };
+const OFF: ToolState = { mode: "off", features: [], missing: [] };
 const at = (states: ToolStates, id: string): ToolState => states.get(id) ?? OFF;
 
 const missingFrom = (a: readonly string[], b: readonly string[]): string[] =>
@@ -60,7 +60,6 @@ function changeOf(
   module: string,
   before: ToolState,
   after: ToolState,
-  unneeded: boolean,
   volume?: string,
 ): PreviewLine | undefined {
   const place = volume === undefined ? {} : { volume };
@@ -68,13 +67,7 @@ function changeOf(
   if (before.mode === "off")
     return { kind: "on", module, mode: after.mode, ...place };
   if (after.mode === "off")
-    return {
-      kind: "off",
-      module,
-      blockedBy: after.blockedBy,
-      unneeded: unneeded && after.blockedBy.length === 0,
-      ...place,
-    };
+    return { kind: "off", module, missing: after.missing, ...place };
   if (before.mode !== after.mode)
     return {
       kind: "level",
@@ -95,68 +88,57 @@ const same = (a: ToolState, b: ToolState): boolean =>
   missingFrom(a.features, b.features).length === 0 &&
   missingFrom(b.features, a.features).length === 0;
 
-export function previewEdit(
-  catalog: Catalog,
-  settings: ToolsetSettings,
+export function previewLines(
   scope: ToolScope,
   edit: ToolEdit,
+  result: Pick<CfgToolsChangeRes, "before" | "after" | "volumes">,
 ): Preview {
-  const next = applyEdit(catalog, settings, scope, edit);
-  const before = statesOf(catalog, settings, scope);
-  const after = statesOf(catalog, next, scope);
-  const ids = catalog.modules.map(({ id }) => id);
-
-  // Bấm một mô-đun mà mô-đun khác tắt theo. Đổi cách viết hay gói thì công cụ tắt vì bộ mới không có nó.
-  const follows = (id: string) => "module" in edit && edit.module !== id;
+  const before = statesOf(result.before);
+  const after = statesOf(result.after);
+  const ids = CATALOG.modules.map(({ id }) => id);
 
   const changes = ids.flatMap(
-    (id) => changeOf(id, at(before, id), at(after, id), follows(id)) ?? [],
+    (id) => changeOf(id, at(before, id), at(after, id)) ?? [],
   );
+  // Lõi chỉ trả Quyển có lựa chọn riêng.
   const volumeKeeps: PreviewLine[] = [];
-  if (scope === STORY_SCOPE)
-    for (const volume of Object.keys(settings.volumes)) {
-      const own = ownTools(settings, volume);
-      if (Object.keys(own).length === 0) continue;
-      const was = statesOf(catalog, settings, volume);
-      const now = statesOf(catalog, next, volume);
-      for (const id of ids) {
-        const change = changeOf(
-          id,
-          at(was, id),
-          at(now, id),
-          follows(id),
+  for (const { volume_id: volume, ...states } of result.volumes) {
+    const was = statesOf(states.before);
+    const now = statesOf(states.after);
+    for (const id of ids) {
+      const change = changeOf(id, at(was, id), at(now, id), volume);
+      const apart = !same(at(now, id), at(after, id));
+      // Quyển đổi y như Truyện thì dòng của Truyện đã nói.
+      const told = same(at(was, id), at(before, id)) && !apart;
+      if (change && !told) changes.push(change);
+      else if (!change && apart)
+        volumeKeeps.push({
+          kind: "volume",
+          module: id,
+          mode: at(now, id).mode,
+          missing: at(now, id).missing,
           volume,
-        );
-        const storyChanged = !same(at(before, id), at(after, id));
-        // Quyển đổi y như Truyện thì dòng của Truyện đã nói.
-        const told =
-          same(at(was, id), at(before, id)) && same(at(now, id), at(after, id));
-        if (change && !told) changes.push(change);
-        else if (!change && (id in own || storyChanged))
-          volumeKeeps.push({
-            kind: "volume",
-            module: id,
-            mode: at(now, id).mode,
-            volume,
-          });
-      }
+        });
     }
+  }
 
   // Đổi cách viết, gói: nêu công cụ mà bộ mới có nhưng vẫn tắt vì tác giả đã tắt mô-đun gốc.
   const blocked: PreviewLine[] =
     edit.kind === "base" || edit.kind === "packs"
       ? ids.flatMap((id) => {
-          const { blockedBy } = at(after, id);
-          return blockedBy.length > 0 && at(before, id).mode === "off"
-            ? { kind: "blocked", module: id, blockedBy }
+          const { mode, missing } = at(after, id);
+          return mode === "off" &&
+            missing.length > 0 &&
+            at(before, id).mode === "off"
+            ? { kind: "blocked", module: id, missing }
             : [];
         })
       : [];
 
-  if (changes.length === 0) return { next, unchanged: true, lines: blocked };
+  if (changes.length === 0) return { unchanged: true, lines: blocked };
 
   // Tắt là ẩn, không xóa. Truyện mới thì chưa có dữ liệu để giữ.
-  const hides = changes.filter(
+  const hides = changes.some(
     (line) =>
       line.kind === "off" ||
       (line.kind === "level" && line.to === "basic") ||
@@ -166,16 +148,7 @@ export function previewEdit(
     ...blocked,
     ...volumeKeeps,
     ...(isVolume(scope) ? [{ kind: "story" } as const] : []),
-    ...(hides.length > 0 && scope !== NEW_STORY_SCOPE
-      ? [
-          {
-            kind: "data",
-            wiki: hides.some(
-              (line) => line.kind === "off" && line.module === "m02_wiki",
-            ),
-          } as const,
-        ]
-      : []),
+    ...(hides && scope !== NEW_STORY_SCOPE ? [{ kind: "data" } as const] : []),
   ];
-  return { next, unchanged: false, lines: [...changes, ...keeps] };
+  return { unchanged: false, lines: [...changes, ...keeps] };
 }

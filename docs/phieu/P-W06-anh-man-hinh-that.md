@@ -9,11 +9,11 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W06`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-W06`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/web/README.md` | dòng 37–41 | 37–41 | 106 |
+| 1 | `docs/web/README.md` | dòng 37–41 | 37–41 | 172 |
 | 2 | `docs/web/README.md` | dòng 45–49 | 45–49 | 163 |
 | 3 | `docs/phieu/README.md` | dòng 1–12 | 1–12 | 99 |
 | 4 | `app/playwright.config.js` | dòng 1–12 | 1–12 | 30 |

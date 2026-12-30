@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ad48e5823c9d00d1aa9ec9c39122550186674ec8c224a54db175e967a98d3b2d
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ca1ffc496dd1685e0e840db7dcd05a1c56d24ac6118bede9eb504e4e36e8e3cd
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -50,6 +50,10 @@ import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
 import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
 import type { CfgScopeGetReq } from "../../types/gen/CfgScopeGetReq";
 import type { CfgScopeGetRes } from "../../types/gen/CfgScopeGetRes";
+import type { CfgToolsChangeReq } from "../../types/gen/CfgToolsChangeReq";
+import type { CfgToolsChangeRes } from "../../types/gen/CfgToolsChangeRes";
+import type { CfgToolsGetReq } from "../../types/gen/CfgToolsGetReq";
+import type { CfgToolsGetRes } from "../../types/gen/CfgToolsGetRes";
 import type { EdCheckDismissalAddReq } from "../../types/gen/EdCheckDismissalAddReq";
 import type { EdCheckDismissalAddRes } from "../../types/gen/EdCheckDismissalAddRes";
 import type { EdCheckDismissalListReq } from "../../types/gen/EdCheckDismissalListReq";
@@ -395,6 +399,8 @@ import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeS
 import type { WikiProfileVolumeSetRes } from "../../types/gen/WikiProfileVolumeSetRes";
 import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
 import type { WikiSectionAddRes } from "../../types/gen/WikiSectionAddRes";
+import type { WikiSectionBodyCreateReq } from "../../types/gen/WikiSectionBodyCreateReq";
+import type { WikiSectionBodyCreateRes } from "../../types/gen/WikiSectionBodyCreateRes";
 import type { WikiSectionCreateReq } from "../../types/gen/WikiSectionCreateReq";
 import type { WikiSectionCreateRes } from "../../types/gen/WikiSectionCreateRes";
 import type { WikiSectionHiddenSetReq } from "../../types/gen/WikiSectionHiddenSetReq";
@@ -557,6 +563,14 @@ export function cfgModuleSet(req: CfgModuleSetReq): Promise<CfgModuleSetRes> {
 
 export function cfgScopeGet(req: CfgScopeGetReq): Promise<CfgScopeGetRes> {
   return invoke<CfgScopeGetRes>("cfg_scope_get", { req }).catch(throwAppError);
+}
+
+export function cfgToolsChange(req: CfgToolsChangeReq): Promise<CfgToolsChangeRes> {
+  return invoke<CfgToolsChangeRes>("cfg_tools_change", { req }).catch(throwAppError);
+}
+
+export function cfgToolsGet(req: CfgToolsGetReq): Promise<CfgToolsGetRes> {
+  return invoke<CfgToolsGetRes>("cfg_tools_get", { req }).catch(throwAppError);
 }
 
 export function edCheckDismissalAdd(req: EdCheckDismissalAddReq): Promise<EdCheckDismissalAddRes> {
@@ -1273,6 +1287,10 @@ export function wikiProfileVolumeSet(req: WikiProfileVolumeSetReq): Promise<Wiki
 
 export function wikiSectionAdd(req: WikiSectionAddReq): Promise<WikiSectionAddRes> {
   return invoke<WikiSectionAddRes>("wiki_section_add", { req }).catch(throwAppError);
+}
+
+export function wikiSectionBodyCreate(req: WikiSectionBodyCreateReq): Promise<WikiSectionBodyCreateRes> {
+  return invoke<WikiSectionBodyCreateRes>("wiki_section_body_create", { req }).catch(throwAppError);
 }
 
 export function wikiSectionCreate(req: WikiSectionCreateReq): Promise<WikiSectionCreateRes> {

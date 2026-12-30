@@ -15,6 +15,10 @@
     onsave: (text: string) => SaveOutcome;
     // Esc. Thiếu thì Esc chỉ xóa chữ đang gõ.
     oncancel?: () => void;
+    // Đang ghi: giữ focus và chữ, chưa nhận phím.
+    readonly?: boolean;
+    // Esc đóng ô, kể cả khi ô trống.
+    cancelable?: boolean;
   }
 
   let {
@@ -23,6 +27,8 @@
     busy,
     onsave,
     oncancel,
+    readonly = false,
+    cancelable = oncancel !== undefined,
   }: Props = $props();
 
   const id = $props.id();
@@ -45,17 +51,23 @@
 
   function onkeydown(event: KeyboardEvent): void {
     if (isComposing(event)) return;
+    if (readonly) {
+      // Phím tắt khác của app vẫn chạy; Esc không được đóng nơi chứa ô khi ý còn đang ghi.
+      if (event.key === "Escape") event.stopPropagation();
+      return;
+    }
     if (event.key === "Enter") {
       event.preventDefault();
       if (event.repeat) return;
       const text = ideaText(value);
       blank = text === undefined;
       if (text === undefined) return;
-      refused = onsave(text) === "busy";
-      if (!refused) value = "";
+      const outcome = onsave(text);
+      refused = outcome === "busy";
+      if (outcome === "saved") value = "";
     } else if (event.key === "Escape") {
       // Ô trống ở bảng thì để Esc đi tiếp, ví dụ để đóng cửa sổ lớn.
-      if (!oncancel && value === "" && !blank) return;
+      if (!cancelable && value === "" && !blank) return;
       event.preventDefault();
       event.stopPropagation();
       value = "";
@@ -75,6 +87,7 @@
     aria-invalid={error !== undefined}
     placeholder={t("idea_capture.quick.placeholder")}
     {disabled}
+    {readonly}
     bind:this={field}
     bind:value
     oninput={() => (blank = false)}

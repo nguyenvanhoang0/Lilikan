@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 120 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 365–397 | 365–397 | 149 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 428–446 | 428–446 | 73 |
-| 12 | `src-tauri/src/main.rs` | dòng 314–334 | 314–334 | 68 |
+| 12 | `src-tauri/src/main.rs` | dòng 335–355 | 335–355 | 67 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 324 |
 
 ## Mục tiêu
@@ -50,6 +50,8 @@ Tác giả chọn một gói `.zip` xuất từ máy khác. Xem trước nói g�
 - «Tạo bản sao cả Truyện» là một nút ở bước xem trước, chỉ khi gói là một Truyện, có cả khi «Không có gì mới»: bản thiết kế chưa vẽ, ghi Chỗ lệch. `Ready` trả thêm lý do chặn của chính Truyện từ `copy_restrictions` (có đích xuất bản đã Sẵn sàng thì lõi chặn): nút mờ kèm lý do. Gửi cả lựa chọn của mọi mục đang hiện: hồ sơ Dùng chung vẫn cần lựa chọn riêng.
 - Lý do không lấy được của P-M88 đi tới màn bằng một trường ở `ImportItem`; P-M88 chưa thêm thì phiếu này thêm.
 - Gói hỏng, gói mới hơn app, thiếu chỗ trống: mỗi loại một câu theo `loi.toml`.
+
+- **Một câu lý do sai của P-K08:** `m02_wiki/package/incoming.rs` có chỗ trả `in_use` khi lý do thật là `body_unlinked`: sửa ở đây, thêm một ca (phiếu cho phép chạm đúng chỗ này).
 
 ## Miền hỗ trợ
 

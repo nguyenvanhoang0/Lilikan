@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, Soạn thảo.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-40, MD-41 (phần 1). [P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) để việc tự gắn lại ngoài phạm vi; đo trên lõi thật: thay hết «Ông Sáu» rồi Hoàn tác thì 4 trên 4 liên kết vẫn mất. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa và tách 30/12 theo mô phỏng [#1303](https://github.com/nguyenvanhoang0/Lilikan/pull/1303). Vòng 2 [#1312](https://github.com/nguyenvanhoang0/Lilikan/pull/1312): TL chốt nốt.
 
-- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1312 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1312 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1238); **Mở khóa** [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-F21](P-F21-doi-ten-ho-so-thay-chu-trong-bai.md)
 
 ## Mục lục đọc
@@ -72,8 +72,11 @@ Chương 12 có bốn chỗ «Ông Sáu» đã xác nhận. Thay hết thành «
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca, đỏ trước khi sửa; ca 1, 2, 4 đi qua đường lưu thật của N3.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1323 đã duyệt Đạt).
 - [ ] Các ca của P-M93 đạt; chỉ đổi kỳ vọng ở ca đưa chữ về như cũ, nếu có.
+  Mục còn lại theo báo cáo duyệt, không chặn gộp (PR #1323 đã duyệt Đạt).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1323 đã duyệt Đạt.
 
 ## Không làm
 
@@ -96,3 +99,5 @@ Vẽ gạch trong vùng viết ([P-E47](P-E47-ten-wiki-trong-vung-viet.md)).
 1. Hai liên kết **đã xác nhận** cùng trở lại mà chồng nhau một phần: phiếu chỉ nói trùng khít. Đã chọn giữ mất cả hai, vì bất biến 6 của P-M93 không cho chồng nhau.
 2. Đoạn có tên lặp: gõ «S» sát trước «Sáu» cuối trong «Sáu, Sáu» thì N3 báo mơ hồ và neo mất, dù tên còn nguyên. Hoàn tác không đưa nó về, vì theo bất biến 1 chữ đó đã có sẵn. Trong mẫu ngẫu nhiên dày tên lặp, khoảng 2% neo mất không về vì lý do này hoặc vì một tên lặp đã nằm sẵn ở chỗ đó. Giữ vậy không?
 3. Neo mất đã «Bỏ» quyết định vẫn được tính khi xét hai neo trùng khít, đúng chữ của bất biến 3.
+
+**Đóng phiếu (TL, 30/12):** PR #1323 đã gộp vào `main` qua PR ghép #1355. TL trả lời: giữ cả ba cách đã chọn. Ca thử hai neo trở lại giao [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md).

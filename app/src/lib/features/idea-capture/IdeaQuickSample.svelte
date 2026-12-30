@@ -1,5 +1,5 @@
 <!--
-  Vùng viết mẫu để thử ô ghi ý nhanh (phiếu P-B69; A26 mục 2), xem ở `#/p/idea-quick`; `?doc=draft` là bản thảo độc
+  Vùng viết mẫu để thử ô ghi ý nhanh (phiếu P-B69; A26 mục 2), xem ở `#/p/idea-quick-sample`; `?doc=draft` là bản thảo độc
   lập, ý ghi ra thuộc Thư viện. Ô neo ở dòng có con trỏ, đóng thì trả đúng vùng chọn cũ.
 -->
 <script lang="ts">

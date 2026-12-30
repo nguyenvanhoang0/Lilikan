@@ -14,14 +14,14 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 180–240 | 180–240 | 205 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1548–1588 | 1548–1588 | 76 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1830–1870 | 1830–1870 | 93 |
 | 3 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 57–66 | 57–66 | 164 |
 | 4 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 60–376 | 60–376 | 1.082 |
 | 5 | `app/src/lib/editor/FormatBar.svelte` | dòng 1–165 | 1–165 | 824 |
 | 6 | `app/src/lib/ui/overlay/ContextMenu.svelte` | dòng 1–80 | 1–80 | 340 |
 | 7 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 50–56 | 50–56 | 117 |
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3975–3985 | 3975–3985 | 206 |
-| 9 | `app/src/app/DocPane.svelte` | dòng 575–635 | 575–635 | 215 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 650–710 | 650–710 | 127 |
 | 10 | `app/src/lib/ui/overlay/placement.ts` | dòng 30–55 | 30–55 | 198 |
 | 11 | `app/src/lib/features/scene-forms/SelectionBar.svelte` | dòng 1–72 | 1–72 | 245 |
 | 12 | `app/src/lib/editor/create-editor.ts` | dòng 105–125 | 105–125 | 77 |
@@ -29,9 +29,9 @@
 | 14 | `app/src/lib/shell/ViewStateNotice.svelte` | dòng 1–45 | 1–45 | 175 |
 | 15 | `app/tests/live-scenes.spec.js` | dòng 454–486 | 454–486 | 112 |
 | 16 | `app/tests/studio-frames.spec.js` | dòng 730–752 | 730–752 | 62 |
-| 17 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 202–225 | 202–225 | 59 |
-| 18 | `app/src/app/StudioPage.svelte` | dòng 1289–1408 | 1289–1408 | 367 |
-| 19 | `app/src/app/App.svelte` | dòng 362–373 | 362–373 | 41 |
+| 17 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 207–230 | 207–230 | 59 |
+| 18 | `app/src/app/StudioPage.svelte` | dòng 1508–1653 | 1508–1653 | 375 |
+| 19 | `app/src/app/App.svelte` | dòng 391–402 | 391–402 | 98 |
 | 20 | `app/tests/live-scenes.spec.js` | dòng 191–214 | 191–214 | 86 |
 | 21 | `app/tests/studio-palette.spec.js` | dòng 199–217 | 199–217 | 87 |
 

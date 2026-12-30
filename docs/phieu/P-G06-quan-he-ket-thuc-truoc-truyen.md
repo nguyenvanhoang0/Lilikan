@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 6, 7, 10.
 
 - **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-M84](P-M84-codec-goi-quan-he.md), [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E36](P-E36-lenh-tauri-quan-he.md)
+- **Cần có trước** [P-G05](P-G05-quan-he-gia-dinh-theo-moc.md) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E36](P-E36-lenh-tauri-quan-he.md)
 
 ## Mục lục đọc
 
@@ -19,7 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 30–110 | 30–110 | 247 |
 | 5 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 24–75 | 24–75 | 918 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 65–122 | 65–122 | 206 |
-| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 250–385 | 250–385 | 449 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 342–477 | 342–477 | 449 |
 
 ## Mục tiêu
 

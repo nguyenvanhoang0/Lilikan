@@ -1,5 +1,5 @@
 <!--
-  Duyệt nhanh trên dữ liệu mẫu (phiếu P-B69), xem ở `#/p/idea-triage`. Bộ lọc của trang Ý tưởng đi qua địa chỉ:
+  Duyệt nhanh trên dữ liệu mẫu (phiếu P-B69), xem ở `#/p/idea-triage-sample`. Bộ lọc của trang Ý tưởng đi qua địa chỉ:
   `scope` = story | library | all, `lifecycle` = new | keep | later | all, `use` có giá trị khi đang lọc Nơi dùng.
 -->
 <script lang="ts">

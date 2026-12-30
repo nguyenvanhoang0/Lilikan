@@ -516,7 +516,7 @@ with zipfile.ZipFile(sys.argv[1], "x") as archive:
     assert_eq!(
         target.call(
             "vault_open",
-            json!({"op_id": Uuid::new_v4(), "vault_folder": target_folder})
+            json!({"op_id": Uuid::new_v4(), "vault_folder": target_folder, "create_new": true})
         )["status"],
         "opened"
     );

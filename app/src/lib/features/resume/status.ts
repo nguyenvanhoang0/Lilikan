@@ -96,18 +96,18 @@ const CONDITIONS: Record<StatusItemId, Shown> = {
   last_backup: ({ backupAt }) => backupAt !== null,
 };
 
-// Mục đang bật và có gì để nói, theo thứ tự trên thanh. Sao lưu lỗi thì câu lỗi thay mục Lần sao lưu.
+// Mục đang bật và có gì để nói, theo thứ tự trên thanh.
+// Câu «Sao lưu lỗi» đứng riêng ở cuối thanh, không thay mục Lần sao lưu:
+// Truyện khác lỗi thì giờ của Truyện đang viết vẫn đúng (phiếu P-E94, ca 2).
 export function visibleItems(
   enabled: ReadonlySet<StatusItemId>,
   values: StatusValues,
-  backupError: boolean,
 ): StatusItemId[] {
   return STATUS_ITEMS.filter(
     (id) =>
       enabled.has(id) &&
       (values.writing || id === "last_backup") &&
-      CONDITIONS[id](values) &&
-      !(id === "last_backup" && backupError),
+      CONDITIONS[id](values),
   );
 }
 

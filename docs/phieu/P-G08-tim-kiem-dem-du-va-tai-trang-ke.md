@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 2:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0210-tim-kiem.md), HD-92 phần về sau; Bàn giao của [P-E13](P-E13-sua-hinh-tim-kiem.md). TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 9.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 2:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0210-tim-kiem.md), HD-92 phần về sau; Bàn giao của [P-E13](P-E13-sua-hinh-tim-kiem.md). TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 9. Ca 5b thêm 30/12 từ câu 2, 3 của [#1333](https://github.com/nguyenvanhoang0/Lilikan/pull/1333).
 
 - **Làn** C · **Bước** Đợt 5 (10-8) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N7), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md), [P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md); **Mở khóa** —
+- **Cần có trước** [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) ([P-F32](P-F32-man-tim-kiem-noi-dung-phan-da-doc.md) đã gộp #1333); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G08`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G08`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-C35-tim-tu-hay-gap-tren-kho-lon.md` | dòng 28–75 | 28–75 | 737 |
-| 2 | `app/src/lib/features/search/results.ts` | dòng 1–215 | 1–215 | 734 |
+| 2 | `app/src/lib/features/search/results.ts` | dòng 1–270 | 1–270 | 972 |
 | 3 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 1–20 | 1–20 | 125 |
 
 ## Mục tiêu
@@ -37,6 +37,9 @@ Rà mọi chỗ nhắc Hạnh ở Truyện 96 Chương có tên: danh sách đ�
 | 3b | Lưu ở Truyện khác giữa hai lượt tải | không báo gì, tải tiếp |
 | 4 | Lọc theo Quyển, loại Doc, không dấu | đếm trong phạm vi lọc |
 | 5 | Quá mức trần 1.000 đoạn của P-C35 | câu của P-C35; danh sách nói rõ phần đang có |
+| 5b | Bấm «Mở bản chính hiện tại» ở khung báo mốc cũ; số k / N ở «Theo Chương» và ở cấp Đoạn | focus tới chỗ vừa mở, không về `body`; hai cấp đếm cùng một thứ tự |
+| 5b | Từ khớp cả tiêu đề Chương lẫn trong bài | dòng khớp tiêu đề (`segment_key` trống) không tính là đoạn: nay đọc xong thì Chương có một đoạn ghi «2 đoạn», khung xem ghi «Đoạn 1 / 2» |
+| 5c | Bấm «Mở bản chính hiện tại» trong khung báo mốc cũ | focus không về `body` |
 | 6 | Kho cỡ lớn, từ hay gặp | theo mục tiêu thời gian của P-C35; ghi số đo |
 
 ## Phạm vi sửa

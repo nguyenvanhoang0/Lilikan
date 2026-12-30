@@ -5,7 +5,9 @@ use lilikan_core::{
         error::AppError,
         id::{LibraryId, OpId, StoryId, VolumeId},
     },
-    foundation::n6_framework::configuration::{self, ScopeTarget},
+    foundation::n6_framework::configuration::{
+        self, AppliedKit, ScopeTarget, ToolsAction, ToolsState, ToolsTarget, VolumeTools,
+    },
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -14,6 +16,7 @@ use tauri::State;
 use crate::{
     backup::manual::DESTINATION,
     state::{AppState, utc_now_ms},
+    vault::recheck_stories,
 };
 
 #[derive(Deserialize)]
@@ -115,4 +118,99 @@ pub(crate) fn cfg_scope_get(
     req: configuration::CfgScopeGetReq,
 ) -> Result<configuration::CfgScopeGetRes, AppError> {
     configuration::cfg_scope_get(&state.session()?.vault, req)
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct CfgToolsGetReq {
+    target: ToolsTarget,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct CfgToolsGetRes {
+    configuration: configuration::CfgScopeGetRes,
+    /// Rỗng khi tác giả chưa áp bộ nào tại đúng phạm vi hỏi.
+    kit: Option<AppliedKit>,
+    own_modules: Vec<String>,
+    stamp: String,
+}
+
+/// Đọc cấu hình, bộ đang áp, mục tự chỉnh và dấu của một phạm vi cho màn Bộ công cụ. Lỗi đi nguyên mã lõi.
+#[tauri::command(async)]
+pub(crate) fn cfg_tools_get(
+    state: State<'_, AppState>,
+    req: CfgToolsGetReq,
+) -> Result<CfgToolsGetRes, AppError> {
+    let read = configuration::read_tools(&state.session()?.vault, req.target)?;
+    Ok(CfgToolsGetRes {
+        configuration: read.configuration,
+        kit: read.kit,
+        own_modules: read.own_modules,
+        stamp: read.stamp,
+    })
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct CfgToolsChangeReq {
+    op_id: OpId,
+    target: ToolsTarget,
+    /// Dấu của bản xem trước. Chỉ `apply` cần.
+    stamp: Option<String>,
+    action: ToolsAction,
+}
+
+#[derive(Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(crate) struct CfgToolsChangeRes {
+    before: ToolsState,
+    after: ToolsState,
+    volumes: Vec<VolumeTools>,
+    stamp: String,
+}
+
+/// Xem trước, áp hoặc hoàn tác một lần đổi công cụ. Lỗi đi nguyên mã lõi.
+/// Lượt làm một công cụ của Truyện bật lên thì xét lại Truyện đó: lúc công cụ tắt, mô-đun không được báo gì.
+#[tauri::command(async)]
+pub(crate) fn cfg_tools_change(
+    state: State<'_, AppState>,
+    req: CfgToolsChangeReq,
+) -> Result<CfgToolsChangeRes, AppError> {
+    let session = state.session()?;
+    // Các mô-đun có việc Cần xử lý chỉ hỏi tính năng ở Truyện. Mặc định cho Truyện mới không đổi Truyện nào.
+    let story = match (&req.target, &req.action) {
+        (ToolsTarget::Story(story), ToolsAction::Apply { .. } | ToolsAction::Undo { .. }) => {
+            Some(*story)
+        }
+        _ => None,
+    };
+    let result = configuration::change_tools(
+        &session.vault,
+        configuration::ChangeToolsReq {
+            op_id: req.op_id,
+            target: req.target,
+            stamp: req.stamp,
+            action: req.action,
+        },
+        utc_now_ms()?,
+    )?;
+    if let Some(story) = story
+        && turned_on(&result.before, &result.after)
+    {
+        recheck_stories(&session.vault, &[story]);
+    }
+    Ok(CfgToolsChangeRes {
+        before: result.before,
+        after: result.after,
+        volumes: result.volumes,
+        stamp: result.stamp,
+    })
+}
+
+fn turned_on(before: &ToolsState, after: &ToolsState) -> bool {
+    after
+        .features
+        .iter()
+        .any(|(key, on)| *on && before.features.get(key) != Some(&true))
 }

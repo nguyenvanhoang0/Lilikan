@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** bảng câu trả lời, màn Mệnh đề.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0230.md), mục 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0430.md), mục 10. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 3, 9, 10. TL sửa theo mô phỏng [#1142](https://github.com/nguyenvanhoang0/Lilikan/pull/1142) 29/12.
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1142 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Schema · **Mô phỏng** #1142 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đã gộp) ([P-M92](P-M92-hop-dong-doc-prop-v1.md) đã gộp #1122) ([P-M86](P-M86-codec-goi-menh-de.md) đã gộp #1183); **Mở khóa** [P-E51](P-E51-nen-tren-man-menh-de.md)
 
 ## Mục lục đọc
@@ -86,6 +86,7 @@ Trước Chương 1, Ông Sáu đã biết lá thư ở đâu. Tác giả ghi l�
 - [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [x] Bộ thử [P-M41](P-M41-menh-de-luot.md), [P-M67](P-M67-bang-cau-tra-loi-theo-nguoi.md), [P-M70](P-M70-luot-menh-de-mat-canh.md), [P-M91](P-M91-dong-menh-de-va-goi-y-dong.md) đạt, không sửa kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1274 đã duyệt Đạt.
 
 ## Không làm
 
@@ -107,3 +108,5 @@ Lệnh, giao diện.
 
 1. Timeline tắt mà đổi điểm bắt đầu sang cảnh khác: trả `module.off` (`tl.lin`) như `update_turn`, vì không biết thứ tự cảnh. Đúng ý không?
 2. Lượt ở Chương đã Lưu trữ coi là không còn vị trí kể nên không chặn dời điểm bắt đầu. Khôi phục Chương thì lượt có thể thành `scene_moved` và vào Cần xử lý. Có cần chặn không?
+
+**Đóng phiếu (TL, 30/12):** PR #1274 đã gộp vào `main` qua PR ghép #1355. TL trả lời: (1) đúng ý; (2) không chặn, khôi phục rồi vào Cần xử lý là đủ.

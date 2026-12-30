@@ -25,7 +25,7 @@
 | 10 | `app/src/lib/features/translation/model.ts` | dòng 85–202 | 85–202 | 393 |
 | 11 | `app/src/lib/features/translation/TranslationView.svelte` | dòng 32–170 | 32–170 | 554 |
 | 12 | `app/src/lib/features/translation/CompareDialog.svelte` | dòng 1–150 | 1–150 | 463 |
-| 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 505–613 | 505–613 | 556 |
+| 13 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 531–640 | 531–640 | 559 |
 | 14 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 333–344 | 333–344 | 139 |
 | 15 | `crates/lilikan-core/src/foundation/n4_versions/mod.rs` | dòng 305–321 | 305–321 | 53 |
 | 16 | `crates/lilikan-core/src/foundation/n4_versions/content.rs` | dòng 70–95 | 70–95 | 70 |

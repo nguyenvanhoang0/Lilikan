@@ -2,6 +2,8 @@
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
+  import ErrorState from "../../ui/basic/ErrorState.svelte";
+  import LoadingState from "../../ui/basic/LoadingState.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import type { LineLabel } from "./labels";
 
@@ -12,10 +14,18 @@
     lines: readonly { readonly label: LineLabel; readonly text: string }[];
     // Không công cụ nào đổi.
     unchanged: boolean;
+    // Đang chờ lõi tính tác động.
+    loading: boolean;
+    // Lỗi của lượt xem trước, hoặc của lượt áp gần nhất.
+    failure: unknown;
+    // Đã có tác động để áp.
+    ready: boolean;
     // Cấu hình đã đổi ở nơi khác: phải tải lại rồi mới áp được.
     stale: boolean;
+    applying: boolean;
     onreload: () => void;
     onapply: () => void;
+    oncancel: () => void;
   }
 
   let {
@@ -24,27 +34,31 @@
     scopeName,
     lines,
     unchanged,
+    loading,
+    failure,
+    ready,
     stale,
+    applying,
     onreload,
     onapply,
+    oncancel,
   }: Props = $props();
 
   let body = $state<HTMLElement>();
 
-  // Nút «Tải lại» biến mất sau khi bấm: đưa focus về phần xem trước để đọc lại tác động.
+  // Nút «Tải lại», «Thử lại» biến mất sau khi bấm: đưa focus về phần xem trước để đọc lại tác động.
   function reload(): void {
     onreload();
     body?.focus();
   }
 
-  function apply(): void {
-    if (!open || stale) return;
+  function cancel(): void {
     open = false;
-    onapply();
+    oncancel();
   }
 </script>
 
-<Dialog bind:open {title} size="preview">
+<Dialog bind:open {title} size="preview" busy={applying} {oncancel}>
   <div class="content" tabindex="-1" bind:this={body} data-preview>
     <p class="crumb">{t("toolset.preview.scope", { scope: scopeName })}</p>
     {#if stale}
@@ -52,6 +66,12 @@
         <span>{t("toolset.preview.stale")}</span>
         <Button label={t("toolset.preview.reload")} onclick={reload} />
       </div>
+    {/if}
+    {#if failure !== null}
+      <ErrorState error={failure} onretry={ready ? undefined : reload} />
+    {/if}
+    {#if loading}
+      <LoadingState />
     {/if}
     {#if unchanged}
       <p>{t("toolset.preview.unchanged")}</p>
@@ -70,13 +90,15 @@
   {#snippet footer()}
     <Button
       label={t("toolset.preview.cancel")}
-      onclick={() => (open = false)}
+      disabled={applying}
+      onclick={cancel}
     />
     <Button
       variant="primary"
       label={t("toolset.preview.apply")}
-      disabled={stale}
-      onclick={apply}
+      disabled={stale || !ready}
+      busy={applying}
+      onclick={onapply}
     />
   {/snippet}
 </Dialog>

@@ -2,27 +2,27 @@
 
 - **Tạo lúc** 2026-12-29 23:55 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng, Cần xử lý, Tiến độ.
-- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-E82](P-E82-sap-lai-trang-truyen.md) theo mô phỏng [#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266): phần này không phụ thuộc kiểu danh sách mới nên không phải chờ P-T25. Nguồn: đối chiếu thiết kế 29/12 18:10; A1.2 #119. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 8. TL sửa và tách 30/12 theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329): Wiki và Ý tưởng sang P-F41.
+- **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-E82](P-E82-sap-lai-trang-truyen.md) theo mô phỏng [#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266): phần này không phụ thuộc kiểu danh sách mới nên không phải chờ P-T25. Nguồn: đối chiếu thiết kế 29/12 18:10; A1.2 #119. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 8. TL sửa và tách 30/12 theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329): Wiki và Ý tưởng sang P-F41. TL chốt 30/12 theo mô phỏng vòng 2 [#1339](https://github.com/nguyenvanhoang0/Lilikan/pull/1339).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1329 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1339 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** [P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F18`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F18`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/StoryPage.svelte` | dòng 375–460 | 375–460 | 158 |
+| 1 | `app/src/lib/features/library/StoryPage.svelte` | dòng 409–494 | 409–494 | 156 |
 | 2 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
 | 3 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 243 |
 | 4 | `app/src/app/router.ts` | dòng 60–125 | 60–125 | 359 |
-| 5 | `app/src/app/App.svelte` | dòng 915–929 | 915–929 | 96 |
+| 5 | `app/src/app/App.svelte` | dòng 975–989 | 975–989 | 81 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 7 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–129 | 129–129 | 132 |
 | 8 | `app/src/lib/ui/basic/Tabs.svelte` | dòng 43–80 | 43–80 | 117 |
-| 9 | `app/src/app/App.svelte` | dòng 336–364 | 336–364 | 190 |
-| 10 | `app/src/app/App.svelte` | dòng 803–842 | 803–842 | 230 |
+| 9 | `app/src/app/App.svelte` | dòng 367–395 | 367–395 | 172 |
+| 10 | `app/src/app/App.svelte` | dòng 863–902 | 863–902 | 214 |
 | 11 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 530–545 | 530–545 | 79 |
 | 12 | `app/src/lib/features/review-queue/ReviewQueue.svelte` | dòng 79–182 | 79–182 | 373 |
 
@@ -37,11 +37,14 @@
 | 1 | Ca ở Mục tiêu, bằng chuột và chỉ bằng bàn phím; mũi tên qua nhiều tab rồi Lùi | như Mục tiêu; focus còn ở tab; không phải Lùi nhiều hơn số tab đã qua |
 | 2 | Địa chỉ `#/story/<id>` | luôn mở «Quyển và Chương» |
 | 3 | Mở Truyện từ Kệ; quay về từ Soạn thảo hay từ một màn mở ra từ tab | «Quyển và Chương»; về đúng tab cũ, bằng tab ghi sẵn trong liên kết |
-| 4 | Địa chỉ cũ của Cần xử lý, Tiến độ; liên kết từ nơi khác trong app; Truyện không còn | mở đúng tab; về Thư viện như nay |
+| 4 | Địa chỉ cũ của Cần xử lý, Tiến độ; liên kết từ nơi khác trong app | mở đúng tab |
+| 4b | Truyện không còn: tới bằng địa chỉ cũ; bằng `#/story/<id>` | về Thư viện; màn lỗi, cả hai như nay |
 | 5 | Tiến độ còn chữ hay lượt ghi chưa xong mà đổi tab bằng chuột, bằng Lùi, bằng địa chỉ | qua cổng chờ chung; cổng nói ở lại thì tab đang tô, nội dung và địa chỉ đều không đổi |
-| 6 | Tắt công cụ của tab đang đứng | về «Quyển và Chương», không sang tab kề |
+| 6 | Tắt công cụ của tab đang đứng | về «Quyển và Chương», không sang tab kề. Còn lượt ghi bị từ chối `module.off` thì **ở lại** với dải «đang tắt» tới khi tác giả bấm «Tiếp tục» hoặc tự rời: ca 5 thắng ca 6 |
 | 7 | Tải lại, Lùi, Tiến; địa chỉ trỏ tab của công cụ đang tắt | đúng tab; về «Quyển và Chương» |
+| 7b | Cờ công cụ trả về chậm; đọc cờ lỗi | giữ tab mà địa chỉ nêu, không nháy; hiện tab đầu nhưng **không đổi địa chỉ** |
 | 8 | Kho chỉ đọc | mọi tab đọc được, nút ghi mờ kèm lý do |
+| 9 | Truyện tắt Timeline, một Quyển bật riêng | theo ca 5 của [P-F62](P-F62-bo-cong-cu-noi-that.md): liên kết Timeline vẫn hiện |
 
 ## Phạm vi sửa
 
@@ -51,8 +54,9 @@
 
 - **Tab trong trang** (A1.2 #119): «Quyển và Chương», Cần xử lý, Tiến độ; chừa chỗ cho Wiki, Ý tưởng đứng ngay sau tab đầu. Dùng lại dải tab của Thư viện và cách đăng ký của P-B62: trang Truyện không gọi tên mô-đun nào.
 - **Địa chỉ quyết định tab,** không phải trí nhớ. Từ Kệ luôn vào «Quyển và Chương» (TL 30/12, như nay).
-- **`Tabs` phải chờ cổng:** nay `choose` đổi tab ngay rồi mới gọi `onselect`. Thêm một prop để nơi gọi giữ tab đang chọn; mặc định như nay.
-- `place` ở `registry.ts` nhận danh sách nơi, màn nhận phạm vi khóa qua `params`. [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md) cũng sửa sổ này: bên gộp sau lấy `main`.
+- **`Tabs` phải chờ cổng:** nay `choose` đổi tab ngay rồi mới gọi `onselect`. Thêm một prop để nơi gọi giữ tab đang chọn, **tắt cả phần tự chọn tab kề**; phím mũi tên chỉ dời focus khi tab đã đổi thật. Mặc định như nay.
+- Cờ theo Truyện có ba trạng thái: chưa đọc, bật, tắt. Đổi tab không đặt lại về «chưa đọc» (`App.svelte` nay làm vậy ở mỗi lần đổi địa chỉ).
+- Tiến độ đọc Truyện một lần lúc dựng: đổi Truyện thì dựng lại màn.
 - Cần xử lý, Tiến độ hết là trang riêng: hiện dưới hàng tab, bỏ tiêu đề lớn và nút «Về <tên Truyện>»; giữ một tiêu đề cấp 2 chỉ cho trình đọc màn hình, vẫn nhận focus sau khi xong việc. Công cụ tắt thì không có tab; đọc lại cờ khi vào trang và khi màn gặp `module.off`.
 - **Timeline giữ liên kết và trang riêng như nay**, chờ chủ dự án. Hành trình viết, Thuật ngữ bản dịch là việc của [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md).
 - Câu «Đăng và tiến độ ở tab Tiến độ» ở menu nhãn khớp với tên tab. [P-E82](P-E82-sap-lai-trang-truyen.md) sửa đầu trang và danh sách của cùng tệp: không đổi hai phần đó ở đây.
@@ -71,7 +75,7 @@
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 5 viết đầu tiên, đỏ trước khi sửa `Tabs`.
-- [ ] Bộ thử của P-B46, P-E10 đạt; được đổi địa chỉ và tiêu đề ở `story-progress.spec.js`, `live-review.spec.js`, kể tên ở Bàn giao.
+- [ ] Bộ thử của P-B46, P-E10 đạt; được đổi địa chỉ, tiêu đề, cách mở (liên kết thành tab) và nút «Về Truyện» ở `story-progress.spec.js`, `live-review.spec.js`, `resume.spec.js`, kể tên ở Bàn giao.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

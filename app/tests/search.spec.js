@@ -361,9 +361,9 @@ test("ignores a late query response after a newer result has rendered", async ({
   await expect.poll(() => ipc.held()).toHaveLength(1);
   const [{ callNumber }] = await ipc.held();
   await input.fill("không tồn tại");
-  await expect(results(page)).toContainText("Không có kết quả");
+  await expect(results(page)).toContainText("Không có đoạn hay hồ sơ nào");
   await ipc.release("searchQuery", callNumber);
-  await expect(results(page)).toContainText("Không có kết quả");
+  await expect(results(page)).toContainText("Không có đoạn hay hồ sơ nào");
 });
 
 test("scopes results to a chapter or the library and filters draft kinds before counting", async ({
@@ -428,10 +428,13 @@ test("measures the advanced toolbar, density and empty panel", async ({
   await page.getByRole("radio", { name: "Nâng cao" }).check();
   const density = page.locator("[data-search-density]");
   await expect(density).toBeVisible();
-  const bar = await density.getByRole("button").first().boundingBox();
-  expect(bar.height).toBe(30);
-  expect(await density.getByRole("button").count()).toBe(20);
-  await density.getByRole("button").first().click();
+  // Một điều khiển cho cả dải: 20 Chương khớp trong 21 Chương của phạm vi (P-F32).
+  const bars = density.locator(".density-bar");
+  expect((await bars.first().boundingBox()).height).toBe(30);
+  await expect(density.getByRole("slider")).toHaveCount(1);
+  await expect(bars).toHaveCount(21);
+  await expect(density.locator("[data-chapter]")).toHaveCount(20);
+  await bars.first().click();
   await expect(preview(page)).toContainText("Cầu Bến Gió");
   await page.getByRole("button", { name: "Xóa truy vấn" }).click();
   const empty = page.locator("[data-search-empty]");
@@ -473,7 +476,7 @@ for (const [name, inspected, kept] of [
       await expect(results(page)).toContainText(kept);
       await expect(results(page)).not.toContainText(inspected);
     } else {
-      await expect(results(page)).toContainText("Không có kết quả");
+      await expect(results(page)).toContainText("Không có đoạn hay hồ sơ nào");
       await expect(results(page).locator("[data-search-result]")).toHaveCount(
         0,
       );
@@ -495,14 +498,14 @@ test("R1 density arrows select adjacent chapters and activation reveals the focu
 }) => {
   await search(page);
   await page.getByRole("radio", { name: "Nâng cao" }).check();
-  const strip = page.locator("[data-search-density]");
-  const bars = strip.getByRole("button");
-  await bars.first().focus();
-  await bars.first().press("ArrowRight");
+  const strip = page.locator("[data-search-density]").getByRole("slider");
+  await strip.focus();
+  await strip.press("ArrowRight");
   await expect
     .soft(preview(page).getByRole("heading", { name: "Chương 8", exact: true }))
     .toBeVisible();
-  await expect.soft(bars.nth(1)).toBeFocused();
+  await expect.soft(strip).toBeFocused();
+  await expect.soft(strip).toHaveAttribute("aria-valuenow", "2");
   await page.keyboard.press("End");
   await expect
     .soft(
@@ -524,7 +527,7 @@ test("R1 density arrows select adjacent chapters and activation reveals the focu
   });
   await volume.click();
   await manuscript.click();
-  await bars.first().press("Enter");
+  await strip.press("Enter");
   const row = results(page)
     .locator("[data-search-result]")
     .filter({ hasText: "Cầu Bến Gió" });
@@ -827,22 +830,20 @@ test("P-E13 row 21: the density strip names the story, volumes and viewed chapte
     /^\s*Mùa gió chướng\s+Đoạn khớp theo Chương · 20 \/ 21 Chương có khớp · nhiều nhất 14 đoạn\s*$/,
   );
   await expect(density.locator(".viewed")).toHaveText("Đang xem: Cầu Bến Gió");
-  const bars = density.getByRole("button");
+  const bars = density.locator("[data-chapter]");
   const paint = (bar) =>
     bar.evaluate((node) => {
       const { backgroundColor, opacity } = getComputedStyle(node, "::after");
       return { backgroundColor, opacity };
     });
-  expect(await paint(density.locator('[aria-pressed="true"]'))).toEqual({
+  expect(await paint(density.locator(".viewed-bar"))).toEqual({
     backgroundColor: await color(page, "var(--color-find-current)"),
     opacity: "1",
   });
-  expect(await paint(density.locator('[aria-pressed="false"]').last())).toEqual(
-    {
-      backgroundColor: await color(page, "var(--color-accent)"),
-      opacity: "0.55",
-    },
-  );
+  expect(await paint(bars.last())).toEqual({
+    backgroundColor: await color(page, "var(--color-accent)"),
+    opacity: "0.55",
+  });
   await bars.last().click();
   await expect(density.locator(".viewed")).toHaveText("Đang xem: Chương 26");
   // Chọn hồ sơ: không còn Chương đang xem nhưng dải giữ nguyên chiều cao, danh sách không nhảy.

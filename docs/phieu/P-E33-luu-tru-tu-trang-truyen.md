@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, trang Quyển, trang Lưu trữ.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 5. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 6, 7. TL sửa theo mô phỏng [#1163](https://github.com/nguyenvanhoang0/Lilikan/pull/1163) 29/12.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1163 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1163 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A74](P-A74-lenh-luu-tru-va-khoi-phuc.md), [P-B80](P-B80-luu-tru-xoa-khoi-phuc.md) đã gộp) ([P-A83](P-A83-xem-truoc-khi-luu-tru.md) đã gộp #1151) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-E11](P-E11-gom-chuong-va-nhan-chuong.md) đã gộp #1095); **Mở khóa** [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md)
 
 ## Mục lục đọc
@@ -68,7 +68,9 @@
 - [x] Hoàn tác sau khi đã dời Chương khác.
 - [x] Lưu trữ Chương cuối cùng của Truyện: trang hiện trạng thái trống.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1247 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -94,3 +96,5 @@ Xóa vĩnh viễn (chờ chủ dự án chốt).
 **Câu hỏi cho TL:**
 
 1. Trên `main` đã có #1226, lưu trữ Chương qua lệnh thật vẫn không mở việc `anchor_relink` nào: `NARRATIVE` ở `module_hooks.rs` không có Timeline. Cảnh được giữ lại, khôi phục thì về đúng đoạn (ca nối thật ở `src-tauri/src/tests/timeline/chapter_scenes.rs`, hồi quy). Nửa sau của câu trong hộp vì vậy chưa đúng với lõi. Mở phiếu cho Timeline nghe lưu trữ Chương, hay đổi câu?
+
+**Đóng phiếu (TL, 30/12):** PR #1247 đã gộp vào `main` qua PR ghép #1355. TL trả lời: đổi câu, không mở phiếu mới; việc đổi câu ở [P-A95](P-A95-hai-lua-chon-khi-xoa-luu-tru-quyen.md).

@@ -113,6 +113,14 @@ export const COMMANDS: readonly PaletteCommand[] = [
   ]),
   ...menu("document", { feature: "ed.core" }, [
     ["quick_open", { shortcut: "Ctrl+P" }],
+    [
+      "quick_idea",
+      {
+        shortcut: "Ctrl+Shift+I",
+        writes: true,
+        feature: "idea.quick",
+      },
+    ],
     ["rename", { shortcut: "F2", writes: true, writeScope: "vault" }],
     ["versions", { feature: "ver.core" }],
     ["language", { feature: "lang.pair" }],

@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 60–260 | 60–260 | 552 |
-| 2 | `docs/phieu/P-F15-goi-ho-so-khi-dang-viet.md` | dòng 25–70 | 25–70 | 525 |
+| 1 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 72–280 | 72–280 | 540 |
+| 2 | `docs/phieu/P-F15-goi-ho-so-khi-dang-viet.md` | dòng 25–70 | 25–70 | 621 |
 | 3 | `docs/thiet-ke/van-ban/A9-Ho-so-Wiki.md` | dòng 60–120 | 60–120 | 1.380 |
 
 ## Mục tiêu

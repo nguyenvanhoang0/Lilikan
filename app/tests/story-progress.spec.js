@@ -60,7 +60,13 @@ test("TL · Cần xử lý đứng trước Tiến độ, mỗi liên kết mộ
   // Liên kết Timeline hiện sau khi đọc xong công cụ của Truyện (P-E19), nên chờ đủ danh sách.
   await expect
     .poll(async () => (await storyLinks(page)).map((text) => text.trim()))
-    .toEqual(["Cần xử lý", "Tiến độ", "Hành trình viết", "Timeline"]);
+    .toEqual([
+      "Cần xử lý",
+      "Tiến độ",
+      "Bộ công cụ",
+      "Hành trình viết",
+      "Timeline",
+    ]);
 });
 // Lõi từ chối đọc công cụ khi chưa mở kho; cầu mẫu vẫn trả lời nên ca này kiểm thứ tự gọi.
 test("TL · tải lại ở trang Truyện chỉ đọc công cụ sau khi kho mở", async ({

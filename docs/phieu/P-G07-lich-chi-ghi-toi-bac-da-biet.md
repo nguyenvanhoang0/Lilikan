@@ -4,24 +4,24 @@
 - **Ảnh hưởng đến** Lịch, giờ của cảnh, trục thế giới.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66 (đỏ), MD-67, MD-68 phần 1, MD-69 phần nhãn. TL sửa và tách 30/12 theo mô phỏng [#1310](https://github.com/nguyenvanhoang0/Lilikan/pull/1310): phần nhãn sang P-G10. Vòng 2 [#1319](https://github.com/nguyenvanhoang0/Lilikan/pull/1319): TL chốt nốt; dời số dòng khi P-E39 gộp. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 1 đến 4. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 4 đến 6.
 
-- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1319 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E39](P-E39-lenh-tauri-lich.md); **Mở khóa** [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-E40](P-E40-noi-man-lich.md)
+- **Làn** D · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1319 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E39](P-E39-lenh-tauri-lich.md) đã gộp #1297); **Mở khóa** [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-E40](P-E40-noi-man-lich.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G07`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**9 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G07`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m05_cal/conversion.rs` | dòng 273–325 | 273–325 | 173 |
 | 2 | `crates/lilikan-core/src/modules/m05_cal/marks.rs` | dòng 1–100 | 1–100 | 458 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 1–160 | 1–160 | 811 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 1–273 | 1–273 | 1.136 |
 | 4 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 95–115 | 95–115 | 582 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 572–641 | 572–641 | 209 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 686–755 | 686–755 | 275 |
 | 6 | `crates/lilikan-core/src/modules/m05_cal/reader.rs` | dòng 50–80 | 50–80 | 79 |
 | 7 | `crates/lilikan-core/src/contracts/calendar.rs` | dòng 98–116 | 98–116 | 136 |
 | 8 | `crates/lilikan-core/src/modules/m05_cal/package/load.rs` | dòng 449–476 | 449–476 | 55 |
-| 9 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 339–435 | 339–435 | 388 |
+| 9 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 452–548 | 452–548 | 366 |
 
 ## Mục tiêu
 

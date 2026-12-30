@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** trang Ý tưởng.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 6:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0610-y-tuong.md), HD-130 (đỏ) đến HD-138. HD-139: ba lệnh mức Nâng cao để sau bản đầu. Hàng 10 đến 13 thêm 30/12 theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 12.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-B46](P-B46-noi-trang-y-tuong.md), [P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp) ([P-E29](P-E29-noi-ghi-y-nhanh-va-duyet-nhanh.md) đã gộp #1313); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -13,11 +13,11 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 75–95 | 75–95 | 89 |
-| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 270–290 | 270–290 | 62 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 470–600 | 470–600 | 255 |
-| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 665–770 | 665–770 | 266 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 925–965 | 925–965 | 93 |
+| 1 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 70–90 | 70–90 | 89 |
+| 2 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 259–279 | 259–279 | 62 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 463–593 | 463–593 | 255 |
+| 4 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 658–763 | 658–763 | 266 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 918–958 | 918–958 | 93 |
 | 6 | `app/src/lib/features/ideas/IdeaDetail.svelte` | dòng 195–220 | 195–220 | 47 |
 | 7 | `app/src/lib/features/ideas/VaultUses.svelte` | dòng 1–110 | 1–110 | 475 |
 | 8 | `app/src/lib/ui/overlay/Dropdown.svelte` | dòng 75–100 | 75–100 | 66 |
@@ -43,6 +43,9 @@
 | 11 | Bảng Ý tưởng cạnh bản văn: «Gắn vào Chương…» của ý đã gắn mở ra hộp có nút mờ (HD-142) | gọi «Gắn nơi dùng…», không chọn sẵn đích đã gắn |
 | 12 | Ghi ý ở con trỏ xong chỉ thấy ô biến mất, giống lúc bấm Esc (HD-146) | thông báo «Đã ghi ý vào Mùa gió chướng.» kèm «Xem ý vừa ghi», không lấy focus khỏi bài |
 | 13 | Bấm «Thử lại» ở bảng: focus về `body`; khung «Chưa có ý» viền nhạt (HD-143, 144) | về ô ghi ý; `--color-control-line` |
+| 14 | Gắn lỗi ở Chương 1, mở Chương 2, bấm Thử lại: thông báo ghi «Đã gắn vào Chương 2» | tên đúng Chương vừa gắn (`onlinked` nhận nhãn giữ ở `unlinked`) |
+| 15 | Gắn nhiều ý, một lượt bị từ chối hẳn thì các ý sau cũng không gắn; Esc ở ô trống của cột không bỏ được lượt đang chờ | thử hết, báo phần còn lại; Esc bỏ được ở cả cột |
+| 16 | Khóa `idea_capture.live.no_place` thừa; ca «commits a syllable being composed…» vẫn xanh khi tắt nhánh `composing` | bỏ khóa hoặc dùng; ca bắt được lỗi |
 | 9 | Số đo cột chi tiết (HD-138) | nút «×» 32 px, dòng dưới tên có vòng đời, tiêu đề «Tag» và «Nơi dùng» cùng 13 px, ô Vòng đời rộng theo chữ, «Lưu trữ» vào ⋯ của cột |
 
 ## Phạm vi sửa
