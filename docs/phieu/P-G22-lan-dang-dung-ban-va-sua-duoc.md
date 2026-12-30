@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tiến độ, sao lưu.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116 (đỏ), MD-117, MD-119, MD-120, MD-122, MD-123. TL đã đọc `snapshot.rs`: `pickable` chỉ là bản ghi nội dung mới nhất của mỗi phiên bản. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 30/12 theo mô phỏng [#1392](https://github.com/nguyenvanhoang0/Lilikan/pull/1392). TL chốt 30/12 theo mô phỏng vòng 2 [#1405](https://github.com/nguyenvanhoang0/Lilikan/pull/1405).
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7), Hợp đồng · **Mô phỏng** #1405 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7), Hợp đồng · **Mô phỏng** #1405 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F56](P-F56-tien-do-dem-dung.md), [P-F57](P-F57-ghi-lan-dang-dung-ban.md)
 
 ## Mục lục đọc
@@ -76,14 +76,14 @@ Tối 01/12 đăng Chương 12. Ngày 03 sửa đoạn cuối, vẫn ở v1. Ng�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 4, 9 đỏ trước khi sửa.
-- [ ] Số đo lượt đọc ở 3.000 Chương trước và sau.
+- [x] Mọi ca của Bảng ca; ca 1, 4, 9 đỏ trước khi sửa.
+- [x] Số đo lượt đọc ở 3.000 Chương trước và sau.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -92,4 +92,19 @@ Giao diện ([P-F56](P-F56-tien-do-dem-dung.md), [P-F57](P-F57-ghi-lan-dang-dung
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 10/10 mục phiếu, Rust 1/1. Đọc thêm: `n2_library/progress.rs` (cách `undo_progress` tìm mốc bị thay), `archive_list.rs` (số của Chương ở Lưu trữ), `n4_versions/latest.rs`, `relocation.rs` (bản nào thấy được), `stages.ts` (luật nhãn của trang Quyển).
+- **Đã xong** Cả 11 ca. Lượt đọc: `saves` (bản cuối mỗi buổi), `published`, `is_update`, `archived_chapter`; đều không bắt buộc ở kiểu TS. Lệnh: `pub_record_update`, `pub_record_void`, `pub_record_restore`, `pub_record_add_many`.
+- **Điểm nối**
+  - `pick` là `{kind: "publication" | "batch", id}`, kèm `context_id` vì Truyện sao chép mang cùng mã lượt.
+  - `pub_record_update`: thiếu `date`, `revisions` là giữ nguyên; `published_link` luôn là giá trị mới.
+  - `pub_record_add_many`: mỗi Chương mang ngày và bản riêng, màn tính ngày theo nhịp. Vướng thì `kind: "blocked"`, sau đó gửi lại bằng `op_id` mới.
+- **Mốc «Đã đăng»** (`marks.rs`): bỏ hết lần đăng thì mốc không đích tác giả đặt trước đó trở lại đúng ID.
+- **Ngoài phạm vi** `n2_library/archive_list.rs`: `NUMBERS` từ `pub(super)` thành `pub(crate)`, để số Chương khớp màn Lưu trữ.
+- **Kiểm** Ca 1, 9 đỏ trên `main`; ca 4 chưa có lệnh trên `main`. Đọc 3.000 Chương, 45.000 bản lưu, bản dựng gỡ lỗi: trước 3,7–4,1 giây, sau 3,7 giây. Ba ca `n5_search::rebuild_faults` đỏ khi chạy bằng root, trên `main` cũng vậy; chạy bằng người dùng thường thì đạt. Chưa chạy Playwright tại máy.
+- **Còn mở**
+  - Gói sao lưu xếp `work_progress` theo ID, không theo thứ tự ghi. Sau phục hồi, bỏ lần đăng có thể không trả lại được mốc không đích cũ (`lib_progress_undo` cũng vậy). Sửa ở N1, N2.
+  - Mốc do lệnh gắn bản đặt trước phiếu này không phân biệt được với mốc của tác giả.
+- **Câu hỏi cho TL**
+  1. Quyển ở Lưu trữ: sửa, bỏ lần đăng trả `notfound.archived`, theo luật của `pub_record_bind`. Có cần cho phép không?
+  2. Hai phiên bản viết trong cùng một buổi chỉ cho một bản, đúng chữ ca 1. Có cần tách theo phiên bản không?
+- **Tiêu hao** 1 phiên. Không có số đo hạn mức.

@@ -401,6 +401,8 @@ fn case_4_voiding_falls_back_to_the_previous_publication_then_the_authors_mark()
         mark(&f, scope.chapter_id),
         Some((own, Some(v1.revision_id)))
     );
+    // Hàng đã bỏ không che mốc của tác giả ở con số đã đăng.
+    assert_eq!(f.summary(scope.target_id, "vi").published, 1);
     // Lần chưa gắn bản không đặt mốc, nên bỏ nó cũng không đụng mốc của tác giả.
     let unbound = record(&f, scope, None, 60, 60);
     void(&f, one(unbound), 70).unwrap();
@@ -651,6 +653,11 @@ fn case_8_ready_marks_tell_updates_from_new_chapters() {
     let v2 = f.fork_version(v1, 30);
     confirm_readiness(&f.vault, scope, v2, 40).unwrap();
     assert_eq!(updates(&f), [Some(true)]);
+    // Ghi nhầm v2 rồi bỏ: v2 vẫn chờ đăng, không bị coi là đã đăng rồi.
+    let wrong = record(&f, scope, Some(v2), 50, 50);
+    assert!(updates(&f).is_empty());
+    void(&f, one(wrong), 60).unwrap();
+    assert_eq!(updates(&f), [Some(true)]);
     assert_eq!(chapter(&f, scope.chapter_id).published, Some(true));
 }
 
@@ -770,4 +777,38 @@ fn records_a_thousand_chapters() {
     let start = std::time::Instant::now();
     void(&f, batch, DEC_1 + 300 * DAY).unwrap();
     eprintln!("void 1000: {:?}", start.elapsed());
+}
+
+#[test]
+fn case_11_a_read_only_vault_refuses_corrections_and_still_reads() {
+    let (mut f, scope, rev) = setup();
+    let id = record(&f, scope, Some(rev), 10, 10);
+    let req = batch_req(&f, scope.target_id, &[f.chapter()]);
+    f.vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "INSERT INTO vault_capabilities (capability_key, owner_part, format_version,
+                    need_to_write, first_app_version, added_utc_ms)
+                 VALUES ('test.unknown', 'test', 1, 1, '9.0.0', 1)",
+                [],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    // Đóng mọi tay cầm của kho, kể cả trong bộ soạn thảo, rồi mở lại.
+    let other = TempDir::new();
+    let empty = Vault::open(&other.0).unwrap();
+    f.editor = Editor::new(empty.clone());
+    f.vault = empty;
+    f.vault = Vault::open(&f._dir.0).unwrap();
+    assert!(f.vault.is_read_only());
+    for result in [
+        update_publication(&f.vault, id, &edit(), 20),
+        void(&f, one(id), 20),
+        restore_voided(&f, one(id), 20),
+        add_many(&f, &req).map(|_| ()),
+    ] {
+        assert_eq!(result.unwrap_err().code, "vault.read_only");
+    }
+    assert_eq!(page(&f).records.len(), 1);
 }
