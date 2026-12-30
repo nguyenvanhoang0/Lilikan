@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Tìm kiếm.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-34. Đặc tả 09 xếp Cơ bản. TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-34. Đặc tả 09 xếp Cơ bản. TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 31/12 theo [đối chiếu mục đích 6:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0611-tim-kiem.md).
 
 - **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314) ([P-B87](P-B87-dang-ky-nguon-tim-y-tuong-va-wiki.md) đã gộp #1344) ([P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md) đã gộp #1365); **Mở khóa** —
@@ -35,10 +35,11 @@ Nhớ có một nhân vật phụ «bị sẹo ở cổ tay» mà quên tên. G�
 | 5 | Hồ sơ ở Lưu trữ, đã gộp | không ra |
 | 6 | Kho có chỉ mục cũ | tự dựng lại một lần ở nền |
 | 7 | 5.000 hồ sơ, 18 mục | dưới 200 ms trên máy đo |
+| 8 | Trang Tìm kiếm chung, gõ «ông Sáu» | có nhóm «Hồ sơ Wiki» trên dữ liệu thật; chọn hồ sơ có «Tìm chỗ nhắc tên và bí danh», ra cả đoạn chỉ gọi «chú Sáu» (MD-240) |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/search.rs` và bộ thử; `src-tauri/src/wiki.rs`; `app/src/lib/bridge/`, `app/src/lib/features/wiki-browse/`, `app/src/lib/i18n/vi.json`, `app/tests/`; mô tả lệnh; tệp sinh.
+`crates/lilikan-core/src/modules/m02_wiki/search.rs` và bộ thử; `src-tauri/src/wiki.rs`; `app/src/lib/bridge/`, `app/src/lib/features/wiki-browse/`, `app/src/lib/features/search/`, `app/src/lib/i18n/vi.json`, `app/tests/`; mô tả lệnh; tệp sinh.
 
 ## Hợp đồng
 
@@ -46,6 +47,7 @@ Nhớ có một nhân vật phụ «bị sẹo ở cổ tay» mà quên tên. G�
 - Tách từ và luật «khớp đủ mọi từ» dùng chung hàm của [P-G02](P-G02-tim-y-bang-vai-tu-roi.md); «đủ từ» tính trên **cả hồ sơ**: lấy giao theo ID hồ sơ qua mọi nguồn. Nhãn ô tìm đổi thành «Tìm theo tên hoặc nội dung».
 - Màn Tìm kiếm chung có nhóm «Hồ sơ Wiki» trên dữ liệu thật, cùng nguồn này.
 - Hồ sơ và **ý** Dùng chung đã nhận vào Truyện thì tìm trong Truyện phải ra (câu hỏi của #1365: nay chúng lập chỉ mục ở Thư viện nên không ra); có một ca cho mỗi loại.
+- Ca 8 cần `aliases` của [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md): chưa gộp thì ẩn nút, không ghi «theo tên và bí danh»; bên gộp sau nối.
 
 ## Miền hỗ trợ
 
