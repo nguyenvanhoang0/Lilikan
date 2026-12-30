@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 14:55 (UTC+07:00)
 - **Ảnh hưởng đến** Cần xử lý, cột Timeline, trang hồ sơ.
-- **Bản sửa của** Không có. Gộp P-G38 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 đến MD-160, MD-162 (phần màn). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md).
+- **Bản sửa của** Không có. Gộp P-G38 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 đến MD-160, MD-162 (phần màn). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). TL sửa 30/12 theo [đối chiếu giao diện 19:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1909-can-xu-ly.md). Chủ dự án chốt 30/12 21:05.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md), [P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md); **Mở khóa** —
+- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md), [P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md), [P-F73](P-F73-khung-danh-sach-va-trang-doc.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -54,7 +54,8 @@ Mở Cần xử lý, lọc Quyển 2: «Chương 12 · Bến sớm · mất ch�
 ## Hợp đồng
 
 - **Làm Phần 2 (lõi và lệnh) trước,** mỗi phần một commit.
-- Hình theo A26 bản 30/12: danh sách và trang đọc, mọi nút ở **trang đọc**, không ở hàng. Phiếu này nhận luôn phần đổi hình của Cần xử lý, trên khung danh sách dùng chung (phiếu riêng, đang chờ chủ dự án).
+- Hình theo A26 bản 30/12: danh sách và trang đọc, mọi nút ở **trang đọc**, không ở hàng. Phiếu này nhận luôn phần đổi hình của Cần xử lý, trên khung danh sách dùng chung của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md).
+- **Nút chính ở trang đọc là nút mở đúng chỗ lệch** («Gắn lại…», «Mở hồ sơ», «Mở cảnh»…); «Xác nhận đã rà» là nút phụ đứng cạnh, «Bỏ qua», «Đóng việc» ở ⋯. Enter và bấm đúp ở danh sách làm việc của nút chính (chủ dự án chốt 30/12 21:05).
 - **Tìm và nhóm:** `lib_review_list` nhận thêm `text` (so tên việc, tên đích, bỏ dấu như Tìm kiếm) và trả theo thứ tự nhóm đang chọn. Làm ở Phần 2, thêm `n2_library/review.rs` vào Phạm vi; bên gộp sau P-G37 (#1476) lấy `main`.
 - **Để ngoài phiếu này:** hai điều đang lệch đặt cạnh nhau và «Câu liên quan» của A26 (HD-242), vì cần mỗi mô-đun trả dữ liệu riêng. Trang đọc có câu lý do và nút mở đúng chỗ; không vẽ khối trống.
 - Câu lý do ở `review-queue/vi.json`, theo mã của lõi; không hiện mã, không hiện ID.
