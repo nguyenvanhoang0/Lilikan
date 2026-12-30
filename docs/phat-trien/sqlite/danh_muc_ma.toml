@@ -333,6 +333,9 @@ run_kind = ["cold", "warm", "after_sleep"]
 run_outcome = ["clean", "crash", "forced_close", "unknown"]
 ready_mark = ["first_window", "library_ready", "resume_editable"]
 missing_observation = "observation_missing"
+# P-G26: mẫu của chỉ mục tìm. result_code là mã lỗi của hop-dong/loi.toml, hoặc close_slow kèm value_ms.
+search_index_kind = "search_index"
+search_index_close_slow = "close_slow"
 resume_result = [
   "missing_context", "fallback_doc", "open_failed", "wrong_doc",
   "right_doc_no_anchor", "right_doc_default_position",
