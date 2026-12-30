@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm trong Truyện, ô tìm ở trang Ý tưởng, [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
 - **Bản sửa của** Không có. Từ số đo của [P-C28](P-C28-bo-do-kho-lon.md); [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5. [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1630.md), mục 3 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2.
 
-- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1269 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 5 (10-8, hiệu năng) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N5) · **Mô phỏng** #1269 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-G02](P-G02-tim-y-bang-vai-tu-roi.md), [P-G08](P-G08-tim-kiem-dem-du-va-tai-trang-ke.md)
 
 ## Mục lục đọc
@@ -65,16 +65,16 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch và số đo tách phần
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Số đo tách phần (không nộp kế hoạch, theo lam-tu-dong.md mục 4)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca đạt; ca 1, 3 đỏ (vượt mức) trước khi sửa.
-- [ ] Bộ thử tìm kiếm sẵn có đạt, không sửa kỳ vọng ngoài dạng số đếm; giữ nguyên `does_not_count_changed_text_before_the_index_catches_up` và `counts_the_whole_scope_when_only_one_hit_is_returned`.
-- [ ] Bảng số đo trước, sau từ cùng một máy, đúng lệnh ở P-C28.
+- [x] Bộ thử tìm kiếm sẵn có đạt, không sửa kỳ vọng ngoài dạng số đếm; giữ nguyên `does_not_count_changed_text_before_the_index_catches_up` và `counts_the_whole_scope_when_only_one_hit_is_returned`.
+- [x] Bảng số đo trước, sau từ cùng một máy, đúng lệnh ở P-C28.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 - [ ] **Người kiểm:** đo trên một máy Windows 8 GB.
 
@@ -84,4 +84,20 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 11/11. Đọc thêm: `n4_versions/content.rs` (phí đọc một bản văn), `m01_idea/ideas.rs` `collect_page` (ý Dùng chung), DDL vị trí Doc, #1333 và #1344 (cùng tệp).
+- **Đã xong:**
+  - Chỉ mục trả số hàng, bậc ưu tiên, điểm; chỉ đọc chi tiết cho hàng cần trả về. Mỗi Doc tra một lần (`n5_search/matches.rs`).
+  - Quyển, loại thiểu số và thân ý lọc ngay trong câu truy vấn. Bộ lọc nguồn là `SearchSources { parts, docs }`, để #1344 dùng lại.
+  - Trần 1.000 đoạn: `counts_capped`, ba câu mới ở màn. Câu «Đang hiện 100 trên hơn 1.000 đoạn» và câu cho Thư viện hay lọc Nháp («Bản thảo · hơn 1.000 đoạn») là tôi thêm.
+- **Số đo** ([bảng](../phat-trien/Lilikan-Do-kho-lon-2026-12-29.md#tìm-kiếm-sau-p-c35)): «và» ở mười Truyện từ 8,1 giây còn 159 ms, p95 164. Một Truyện 20.000 Chương dưới 0,75 giây.
+- **Chưa chắc đạt:** ca 1 và ca 4 ở mười Truyện. Lượt đo thứ hai có p95 181 ms cho «va», 210 ms cho «va» lọc Chương; lượt đầu «va» tới 346 ms khi máy ảo chậm. Vì vậy ô Nghiệm thu đầu để trống.
+- **Ca đỏ trên cách cũ:** ca 1 và 6 (số bản văn phải đọc), ca 4 (150 lần tra Doc thay vì 0), ca 7, lọc nguồn. Ca 3 đỏ bằng số đo (5 giây). Ca 2, 5 là hồi quy; ca 2 so từng kết quả với cách cũ giữ ở `tests/row_by_row.rs`.
+- **Kiểm:** xem thân PR.
+- **Ngoài phạm vi đã chạm:** `lenh_nen_v0.toml` (mô tả `search_query`), `SearchResults.svelte`, `results.ts` (số cạnh «Bản thảo»), thêm trường `sources: None` ở bộ thử N2, M2.
+- **Còn mở:** đo Windows 8 GB; đối chiếu hình ([nợ hình](../phat-trien/no-hinh/P-C35.md)).
+- **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+
+**Câu hỏi cho TL:**
+
+1. Biên ở mười Truyện mỏng. Khoảng hai phần ba thời gian là FTS5 chấm cả đoạn của Truyện khác. Có mở phiếu đổi dạng chỉ mục để dò riêng từng Truyện không?
+2. Ý Dùng chung lập chỉ mục ở Thư viện, nên tìm trong Truyện không ra chúng, trước và sau phiếu này như nhau (suy từ đọc mã, chưa chạy ca). Danh sách gửi N5 đã gồm thân của chúng. Có cần phiếu sửa không?
