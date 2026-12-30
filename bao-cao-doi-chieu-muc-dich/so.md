@@ -18,10 +18,10 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-08 | 🟠 | Viết hằng ngày | Chưa có chế độ Đơn giản, Tập trung (ED-06, P0); chưa phiếu nào nhận | TL nhận: P-E87 |
 | MD-09 | 🟠 | Viết hằng ngày | Sang Chương kế hay tạo Chương mới phải rời Soạn thảo; mở lại app thì nút quay lại không về Truyện | TL nhận: P-E81 (nút quay lại), P-E85 |
 | MD-10 | 🟡 | Viết hằng ngày | Mở lại app: dòng đang viết nằm sát mép dưới và bị cắt | TL nhận: P-E81 |
-| MD-11 | 🔴 | Giữ bản thảo | Lỗi lưu thoáng qua làm tự lưu dừng hẳn; chữ viết sau đó chỉ nằm trong bộ nhớ tới khi bấm «Thử lại» | TL nhận: P-E93 |
-| MD-12 | 🔴 | Giữ bản thảo | Sao lưu của Truyện hỏng mà thanh trạng thái không báo; giờ «Sao lưu» là giờ của gói Toàn Thư viện | TL nhận: P-E94 |
+| MD-11 | 🔴 | Giữ bản thảo | Lỗi lưu thoáng qua làm tự lưu dừng hẳn; chữ viết sau đó chỉ nằm trong bộ nhớ tới khi bấm «Thử lại» | đã sửa 30/12: P-E93 |
+| MD-12 | 🔴 | Giữ bản thảo | Sao lưu của Truyện hỏng mà thanh trạng thái không báo; giờ «Sao lưu» là giờ của gói Toàn Thư viện | đã sửa 30/12: P-E94; rút ổ USB thật chờ Người kiểm |
 | MD-13 | 🟠 | Giữ bản thảo | Lỡ xóa một cảnh trong phiên đang viết: qua khoảng 100 nhịp gõ là không còn lối lấy lại | TL nhận: P-E95 |
-| MD-14 | 🟠 | Giữ bản thảo | Lúc lưu lỗi, «Sao chép» không chép gì và không báo; hộp đóng chỉ có lối bỏ chữ | TL nhận: P-E93 |
+| MD-14 | 🟠 | Giữ bản thảo | Lúc lưu lỗi, «Sao chép» không chép gì và không báo; hộp đóng chỉ có lối bỏ chữ | đã sửa 30/12: P-E93 |
 | MD-15 | 🟡 | Giữ bản thảo | Bộ tệp sao lưu toàn mã và JSON; không có Lilikan thì khó tìm, khó đọc truyện | TL nhận: P-A94 |
 | MD-16 | 🔴 | Cấu trúc Truyện | «+ Chương cuối Quyển 1» và «Chương mới» ở trang Quyển đặt Chương ở cuối Truyện, sau cả Quyển 2 | TL nhận: P-A96 |
 | MD-17 | 🔴 | Cấu trúc Truyện | Chương ngoài Quyển không xếp được thứ tự; Truyện chưa chia Quyển thì mọi Chương đều như vậy | TL nhận: P-F06 |
@@ -194,9 +194,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-184 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Nhật ký» vừa là giờ viết của tác giả, vừa là tệp lỗi của app; sửa ở P-F28 | TL nhận: P-F28 |
 | MD-185 | 🔴 | Mở app tới chữ đầu tiên | Một mốc cũ của một Chương bị hỏng thì khởi động dừng ở màn lỗi chỉ có «Đọc lại»; không vào được Thư viện hay Truyện nào khác | TL nhận: P-G40 |
 | MD-186 | 🟠 | Mở app tới chữ đầu tiên | Đã có hồ sơ, ý tưởng hay Timeline mà Thư viện vẫn ghi «Chưa có gì trong Thư viện»; tab không có số | TL nhận: P-E73, P-E78 |
-| MD-187 | 🟠 | Viết hằng ngày | Chương dài không có mục lục theo tiêu đề, dấu cảnh (ED-06, P0; Ctrl+Shift+O đã chốt); chưa phiếu, chưa đợt nào nhận | mở |
-| MD-188 | 🟠 | Viết hằng ngày | Rời Soạn thảo rồi về thì khung bên cạnh mất chỗ đang đọc, về đầu bài; nên thêm vào P-E68 trước khi có người nhận | mở |
-| MD-189 | 🟠 | Viết hằng ngày | Ở tab mới, Mở nhanh một Chương thì tab mới vẫn trống còn Chương đang viết ở tab kia bị thay; nên thêm vào P-F39 | mở |
+| MD-187 | 🟠 | Viết hằng ngày | Chương dài không có mục lục theo tiêu đề, dấu cảnh (ED-06, P0; Ctrl+Shift+O đã chốt); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F72 |
+| MD-188 | 🟠 | Viết hằng ngày | Rời Soạn thảo rồi về thì khung bên cạnh mất chỗ đang đọc, về đầu bài; nên thêm vào P-E68 trước khi có người nhận | TL nhận: P-E68 |
+| MD-189 | 🟠 | Viết hằng ngày | Ở tab mới, Mở nhanh một Chương thì tab mới vẫn trống còn Chương đang viết ở tab kia bị thay; nên thêm vào P-F39 | TL nhận: P-F39 |
+| MD-190 | 🔴 | Giữ bản thảo | «Phục hồi toàn Thư viện…» ở Cài đặt luôn bị lõi từ chối trên máy đang viết: gói nào cũng mang mã của kho đang mở; tác giả dễ tin bản sao lưu hỏng | mở |
+| MD-191 | 🟠 | Giữ bản thảo | Đã có một kho thì không còn lối «Mở kho khác…» (KHO-05): không lấy được bản sao lưu của máy cũ, không mở lại được kho vừa phục hồi; chưa phiếu, chưa đợt nào nhận | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -253,3 +255,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1610 | Bản đầu có trang «Thư viện chức năng» không (chốt 02/12: có, kèm số lần dùng; chưa phiếu hay đợt nào nhận) | Có, chỉ gồm danh mục: tên, một câu, nơi mở, chỗ bật; phần đếm để đợt 6 | chưa |
 | 30/12 1710 | Có chặn WebView2 gửi báo cáo sập tới Microsoft không (nay theo lựa chọn chẩn đoán của Windows) | Có, trước bản beta; làm khó thì trang «Dữ liệu của bạn» phải nói thẳng | chưa |
 | 30/12 1914 | Tìm trong Chương đang viết xong có lối về câu đang viết không (chốt 22/12, P-B74: Esc để con trỏ ở chỗ khớp) | Có, giữ Esc như nay, thêm dòng «← Về chỗ đang viết» dùng chung với P-F39 hàng 2 | chưa |
+| 30/12 2018 | Bản sao lưu cùng ổ với bản đang viết thì có nhắc ngoài Cài đặt không (P-E75: chỉ nhắc ở Cài đặt) | Có, nhắc một lần ở Thư viện, ẩn được | chưa |
