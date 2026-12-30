@@ -1,0 +1,89 @@
+# P-G44 · Sao chép bản thảo sang nơi khác; hoàn tác «Tạo Chương từ bản thảo»
+
+- **Tạo lúc** 2026-12-30 22:20 (UTC+07:00)
+- **Ảnh hưởng đến** bản thảo ở Thư viện, Truyện, Quyển; [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md), [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md).
+- **Bản sửa của** Không có. [đối chiếu mục đích 30/12 21:21](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2121-cau-truc.md), MD-193: đặc tả 09 (LIB-07) xếp Sao chép vào Cơ bản, hộp Dời còn chỉ sang lệnh này, nhưng lõi chưa có. Phần hoàn tác theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md), mục 3.
+
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N2), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) đã gộp #1353); **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G44`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/foundation/n2_library/drafts.rs` | dòng 186–316 | 186–316 | 449 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/draft_moves.rs` | dòng 93–272 | 93–272 | 609 |
+| 3 | `crates/lilikan-core/src/foundation/n2_library/draft_placement.rs` | dòng 1–110 | 1–110 | 388 |
+| 4 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 100–135 | 100–135 | 214 |
+| 5 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 228–242 | 228–242 | 478 |
+
+## Mục tiêu
+
+Viết một ngoại truyện trong «Mùa gió chướng», nay muốn tách thành Truyện riêng mà bản gốc còn nguyên: sao bản thảo sang Truyện mới, chữ nghiêng và dấu cảnh còn đủ. Lỡ bấm «Tạo Chương từ bản thảo» thì Hoàn tác, bản thảo về đúng chỗ cũ trong danh sách. Nay việc đầu phải chép tay rồi mất định dạng, việc sau không có đường về.
+
+## Bất biến
+
+1. Bản gốc không đổi một byte nào khi được sao chép.
+2. Bản sao là một tài liệu mới, ID mới, lịch sử riêng; sửa bên nào chỉ đổi bên đó.
+3. Hoàn tác «Tạo Chương» không bao giờ làm mất chữ: không về được thì từ chối, giữ nguyên Chương.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Sao một bản thảo sang Truyện khác, sang Quyển, về Thư viện, hay ngay tại chỗ | bản thảo mới ở đầu danh sách nơi nhận, cùng tên thêm « (bản sao)», chữ của phiên bản **đang viết**, đủ định dạng và dấu cảnh |
+| 2 | Bản gốc có ba phiên bản, 40 mốc | bản sao chỉ có một phiên bản, một mốc đầu «Sao chép từ …» |
+| 3 | Bản gốc có liên kết tên, cảnh, ý, ghi chú | sang **cùng** Truyện hay Truyện khác đều không mang theo; kết quả trả số mục không đi cùng để màn nói rõ |
+| 4 | Bản gốc có ảnh | ảnh dùng chung tệp trong kho, không nhân đôi |
+| 5 | Sao Doc chính của một Chương | được, thành bản thảo; Chương không đổi |
+| 6 | Bản gốc ở Lưu trữ; nơi nhận ở Lưu trữ; là bản dịch | `conflict.state` hoặc `input.invalid`, nêu lý do |
+| 7 | Gửi lại cùng `op_id`; cùng `op_id` khác nơi nhận | một bản sao; `conflict.state` |
+| 8 | Hoàn tác sao chép | bản sao còn đúng một mốc thì bỏ hẳn; đã gõ thêm thì từ chối |
+| 9 | Hoàn tác «Tạo Chương từ bản thảo» ngay | Chương mất, bản thảo về đúng Quyển, đúng khóa thứ tự, đúng tên cũ; các Chương sau về số cũ |
+| 10 | Đã viết thêm chữ ở Chương đó rồi hoàn tác | vẫn được: chữ theo Doc về bản thảo |
+| 11 | Chương đã có lần đăng, có phiên bản làm bản chính khác, có tài liệu phụ, đã bị dời, đổi tên, chia, lưu trữ | từ chối bằng `conflict.state` kèm lý do; không đổi gì |
+| 12 | Có cảnh Timeline, liên kết, việc cần xử lý trỏ tới Chương hay Doc | gắn theo Doc thì đi theo Doc; gắn theo **Chương** thì từ chối như ca 11 |
+| 13 | Ngắt giữa chừng; kho chỉ đọc | như chưa làm; `vault.read_only` |
+| 14 | Sao lưu, phục hồi, nhập gói sau mỗi ca | khớp, kể cả dấu nguồn |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/foundation/n2_library/`, `n3_editor/` và `n4_versions/` (chỉ chỗ tạo tài liệu và mốc đầu từ chữ có sẵn) và bộ thử; codec gói của phần nền nếu có cột mới; `src-tauri/src/library.rs`, `main.rs`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (bốn lệnh ở Hợp đồng, phiếu cho phép); một migration nền; `docs/phat-trien/sqlite/danh_muc_ma.toml` nếu loại lượt cấu trúc có trong danh mục; tệp sinh. Không giao diện.
+
+## Hợp đồng
+
+- **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4), kèm bảng mọi bảng đang giữ `chapter_id` và cách xử ở ca 11, 12.
+- `lib_draft_copy` { `op_id`, `doc_id`, nơi nhận theo khuôn `lib_drafts_move` } trả tài liệu mới và số mục không đi cùng; `lib_draft_copy_undo` { `op_id`, `target_op_id` }; `lib_draft_to_chapter_undo` { `op_id`, `target_op_id` }; `lib_doc_origin_get` { `doc_id` } trả tài liệu gốc, mốc và giờ sao.
+- **Dấu nguồn:** tài liệu gốc, mốc của nó lúc sao. Gốc bị xóa vĩnh viễn thì dấu còn tên, không còn chỗ mở.
+- Mỗi đoạn của bản sao nhận ID đoạn **mới**: ID đoạn trùng nhau giữa hai tài liệu làm phần gắn lại theo đoạn dán ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md)) đoán sai.
+- `structure_ops.op_kind` có `CHECK IN`: dựng lại bảng, bỏ `CHECK` thay vì thêm mã. [P-A99](P-A99-chia-chuong-loi.md) cũng làm việc này: phiếu gộp trước làm, phiếu sau bỏ.
+- Hoàn tác «Tạo Chương» đọc `before` đã ghi ở lượt `chapter_from_doc`, báo mạch kể đổi qua điểm nối sẵn có. Kèm điểm nối bản dịch của [P-G25](P-G25-ban-dich-thuoc-chuong.md) nếu phiếu đó đã gộp.
+- Màn: [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md) (sao chép), [P-F74](P-F74-ctrl-z-hoan-tac-luot-cau-truc.md) (Ctrl+Z và nút Hoàn tác).
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-04, MHT-05, MHT-06; bản thảo 50.000 tiếng.
+- **Ngoài miền:** «Liên kết trích dẫn»; sao nhiều bản thảo một lượt; mang theo liên kết Wiki, cảnh.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Sao chép: ca 1 đến 8
+- [ ] Hoàn tác «Tạo Chương»: ca 9 đến 12
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; mỗi mệnh đề «không đổi» có một ca so trước và sau.
+- [ ] Bộ thử của P-A97, P-A52 đạt, không đổi kỳ vọng.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Đưa một Chương đã đăng về bản thảo.
+
+## Bàn giao
+
+Điền trước khi mở PR.

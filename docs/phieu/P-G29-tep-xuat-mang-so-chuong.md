@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 12:45 (UTC+07:00)
 - **Ảnh hưởng đến** Xuất Markdown.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-146. TL đã đọc `export/snapshot.rs`: số ở tên tệp là thứ tự trong lượt xuất (`index + 1`), còn màn ghi «theo thứ tự trong Truyện». TL sửa 30/12 theo mô phỏng [#1408](https://github.com/nguyenvanhoang0/Lilikan/pull/1408). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1416](https://github.com/nguyenvanhoang0/Lilikan/pull/1416).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-146. TL đã đọc `export/snapshot.rs`: số ở tên tệp là thứ tự trong lượt xuất (`index + 1`), còn màn ghi «theo thứ tự trong Truyện». TL sửa 30/12 theo mô phỏng [#1408](https://github.com/nguyenvanhoang0/Lilikan/pull/1408). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1416](https://github.com/nguyenvanhoang0/Lilikan/pull/1416). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1416 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-A94](P-A94-markdown-trong-noi-sao-luu.md)
@@ -44,10 +44,13 @@ Xuất Quyển 2 gửi biên tập: tệp là `026-Cầu Bến Gió.md` đến `
 | 5 | Hai tệp ra cùng tên (chưa đặt tên, tên dài bị cắt giống nhau) | thêm « (2)», « (3)» trước `.md` |
 | 6 | Truyện trên 999 Chương; tên có ký tự Windows cấm; tên rất dài | ít nhất ba chữ số, từ 1000 thì bốn; theo luật làm sạch sẵn có |
 | 7 | Xuất cả Lưu trữ, hai Chương ở Lưu trữ cùng chưa có tên | `LT-Chưa đặt tên.md`, `LT-Chưa đặt tên (2).md`: Chương ở Lưu trữ **không có số**, dùng số cũ là trùng; kết quả nêu số tệp từ Lưu trữ |
+| 8 | Truyện, Quyển không có Chương nào | câu trống sẵn có, nút Xuất mờ; mọi Chương đều ở Lưu trữ thì câu nói đánh dấu ô «Gồm cả Chương đang ở Lưu trữ». Nay chạy rồi báo «Đã xuất 0 tệp» (HD-256) |
+| 9 | Thư mục đích đã mất, rút USB; đường dẫn Windows không nhận | «Không còn tới được nơi lưu: ổ đã rút hoặc đường dẫn đã mất.», nút «Chọn thư mục khác…». Nay ghi «Tệp có thể bị hỏng hoặc không phải của Lilikan» (HD-257) |
+| 10 | Mở màn, chưa chọn thư mục | «Chưa chọn» màu chữ phụ; nút Xuất mờ có chú giải «Chọn thư mục đích trước» (HD-263) |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n1_vault/export/` và bộ thử; `crates/lilikan-core/src/foundation/n2_library/` (chỉ mở cách đánh số để dùng chung); `app/src/lib/features/transfer/` (một câu báo, `vi.json`), `app/tests/`; sửa Bất biến 2 của P-A19 (ghi một dòng trỏ sang phiếu này). Không migration, không lệnh mới.
+`crates/lilikan-core/src/foundation/n1_vault/export/` và bộ thử; `crates/lilikan-core/src/foundation/n2_library/` (chỉ mở cách đánh số để dùng chung); `app/src/lib/features/transfer/` (câu báo, ca 8 đến 10, `vi.json`), `app/tests/`; sửa Bất biến 2 của P-A19 (ghi một dòng trỏ sang phiếu này). Không migration, không lệnh mới.
 
 ## Hợp đồng
 
@@ -57,6 +60,7 @@ Xuất Quyển 2 gửi biên tập: tệp là `026-Cầu Bến Gió.md` đến `
 - P-A94 dùng luật đặt tên này.
 - Chương đang dùng nằm trong Quyển ở Lưu trữ cũng không có số ở trang Truyện: đặt tên theo `LT-`.
 - «Sao chép Markdown» của một Chương dùng cùng dòng đầu với tệp xuất ở ca 2, 4, 7.
+- Ca 9: `export_io` ở `export/files.rs` đổi lỗi chung nên mất lý do; dùng cách phân loại của `file_errors.rs` (`target_lost`, `path_rejected`). Ca thử chạy qua lõi thật, không đặt sẵn lý do.
 
 ## Miền hỗ trợ
 

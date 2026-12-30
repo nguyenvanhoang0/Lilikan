@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 21:25 (UTC+07:00)
 - **Ảnh hưởng đến** vùng viết, Cài đặt › Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án yêu cầu 30/12 21:05; 21:11 chốt bỏ Ctrl: đang bôi chữ thì gõ thẳng dấu ngoặc. Thanh nổi khi bôi chữ đã có năm loại ngoặc ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), Phần 2); chưa gõ thẳng được và chưa tự đóng.
+- **Bản sửa của** Không có. Chủ dự án yêu cầu 30/12 21:05; 21:11 chốt bỏ Ctrl: đang bôi chữ thì gõ thẳng dấu ngoặc. Thanh nổi khi bôi chữ đã có năm loại ngoặc ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), Phần 2); chưa gõ thẳng được và chưa tự đóng. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Danh mục, UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp); **Mở khóa** —
@@ -28,7 +28,7 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 1. **Không tự thêm dấu khi bộ gõ tiếng Việt đang ghép chữ,** và không coi phím của bộ gõ là dấu ngoặc: Telex dùng `[`, `]`, `{`, `}` để gõ ơ, ư.
 2. Chữ dán vào, chữ kéo thả, thay hàng loạt: giữ đúng từng ký tự, không thêm dấu.
 3. Một lần bấm là một bước Hoàn tác. Hoàn tác không bao giờ để lại nửa cặp dấu do app thêm.
-4. App chỉ bước qua hay xóa kèm dấu đóng **do chính nó vừa thêm**; dấu tác giả tự gõ thì không đụng.
+4. App chỉ bước qua hay xóa kèm dấu đóng **do chính nó vừa thêm**; dấu tác giả tự gõ thì không đụng, trừ ca 2, khi tác giả bôi cả hai dấu.
 
 ## Các cặp dấu
 
@@ -51,7 +51,8 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 | 3 | Đang bôi mà gõ dấu **đóng**, hay phím khác không có trong bảng | thay chữ đang bôi như nay |
 | 4 | Bôi có khoảng trắng hai đầu; bôi qua nhiều đoạn; bôi chữ đậm | như nút Ngoặc ở thanh nổi (P-F03, Phần 2, ca 2, 10) |
 | 5 | Gõ dấu mở ngay **trước** một chữ: «▏gió» (▏ là con trỏ) | chỉ ra dấu mở, không thêm dấu đóng. Tự đóng khi bên phải là khoảng trắng, hết đoạn, dấu câu hay dấu đóng khác |
-| 6 | Gõ `"` ngay sau chữ: «đi rồi▏» | là dấu **đóng** ”, không thêm dấu nào |
+| 6 | Gõ `"` ngay sau chữ, hay sau dấu câu: «đi rồi▏», «“Đi đi.▏», «“Thật sao?▏», kể cả khi app không còn nhớ cặp hay đã tắt «Tự đóng ngoặc» | là dấu **đóng** ”, không thêm dấu nào |
+| 6b | Menu «Chèn» › «Ngoặc kép mở», «Ngoặc kép đóng»…, có và không có vùng bôi | đúng một ký tự như nay, không ra cặp, không bọc |
 | 7 | «don't», «l'homme» | một dấu ’, không ra cặp; bộ đếm tiếng không đổi |
 | 8 | «(» rồi Backspace ngay | mất cả hai dấu. Đã gõ chữ bên trong thì Backspace xóa như thường |
 | 9 | «(» rồi viết, đi chỗ khác, quay lại gõ «)» trước dấu có sẵn | thêm dấu như thường: app chỉ bước qua khi con trỏ chưa rời cặp |
@@ -75,6 +76,8 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 
 - Bọc gọi **đúng lệnh `wrap`** của thanh nổi, thêm phần bỏ cặp (ca 2) để nút ở thanh nổi cũng dùng được. Chú giải của nút Ngoặc ghi «Gõ ( [ " khi đang bôi chữ».
 - Bọc và tự đóng cùng đặt ở `handleTextInput` của trình soạn, nhận theo **chữ được gõ ra** nên đúng trên mọi bàn phím; không có phím tắt mới, không đụng danh sách phím tắt. Phần này **không** bật `enableInputRules`: những thứ khác tác giả gõ (`*…*`, `---`) vẫn giữ nguyên theo A14.
+- **Chiều của `"` và `'`** xét theo ký tự bên trái, dùng cho cả khi tắt tự đóng: đầu đoạn, khoảng trắng, dấu mở, gạch ngang (- – —) thì là dấu mở; còn lại, kể cả . , ! ? …, là dấu đóng.
+- Menu «Chèn» đang chèn bằng cách chạy qua `handleTextInput`: lượt đó mang dấu riêng để phần ngoặc bỏ qua (ca 6b).
 - Dấu do app thêm được nhớ bằng decoration hay trạng thái của plugin, đi theo giao dịch; quên khi con trỏ rời cặp, khi đổi tài liệu. Không ghi dấu vết nào vào bản văn hay kho.
 - `ed.auto_pair`: bật sẵn. `ed.quote_style`: `curly` («Cong», sẵn), `straight` («Thẳng»), theo P10b hàng «Kiểu ngoặc kép». Đổi trong Cài đặt thì áp ngay cho khung đang mở.
 - [P-E57](P-E57-cai-dat-soan-thao-that.md) đang chờ làm nhóm Soạn thảo của Cài đặt: chưa gộp thì phiếu này đặt hai dòng vào nhóm đó khi nó đã chạy thật, hoặc để P-E57 nối; bên gộp sau làm.

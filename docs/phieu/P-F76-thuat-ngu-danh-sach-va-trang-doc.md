@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 21:25 (UTC+07:00)
 - **Ảnh hưởng đến** Thuật ngữ bản dịch.
-- **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12.
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
 
 - **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F73](P-F73-khung-danh-sach-va-trang-doc.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md); **Mở khóa** —
@@ -29,7 +29,8 @@ Tab Thuật ngữ: bên trái là «Kiếm Tâm → Heart of the Sword», xếp 
 |---|---|---|
 | 1 | Ca ở Mục tiêu, bằng chuột và chỉ bằng bàn phím | như Mục tiêu; hết đề xuất thì dừng, báo «Đã duyệt hết đề xuất» |
 | 2 | Từ chối; đưa về đề xuất; Hoàn tác | mục đổi nhóm, số đếm đổi, thông báo có Hoàn tác, chọn lại đúng mục |
-| 3 | Enter, bấm đúp | mở hộp «Sửa…» |
+| 3 | Enter, bấm đúp | mở hộp «Sửa…», không duyệt (A28 bản 30/12 còn ghi luật Enter cũ) |
+| 3b | Tab hẹp dưới 860 px, đang ở trang đọc, bấm Esc hai lần | lần một về danh sách, lần hai về tab |
 | 4 | Đổi cặp ngôn ngữ; tìm theo tên gốc, tên đích, ghi chú | như nay, tìm trên mọi nhóm |
 | 5 | Tên duyệt lệch tên ở Wiki; hồ sơ đã lưu trữ; Wiki tắt | theo bảng «Tên giữa thuật ngữ và Wiki» của A28 |
 | 6 | Nhóm «Chưa có tên đích» | trang đọc có «Thêm thuật ngữ…», điền sẵn tên gốc |

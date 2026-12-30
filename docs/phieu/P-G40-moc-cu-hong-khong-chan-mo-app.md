@@ -58,6 +58,7 @@
 - Ca 8 theo khuôn mẫu `search_index` của P-G26 vừa gộp. Lõi báo mã lỗi cho adapter qua một hàm nội bộ, **không** đổi kiểu trả của `ed_resume_get`.
 - «Mở Thư viện» đi đúng đường `point = null` đang có, không viết đường thứ hai.
 - [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) sửa cùng `App.svelte`, màn kho hỏng: bên gộp sau lấy `main`. Phục hồi khi cả kho hỏng là [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md).
+- [P-G41](P-G41-luu-loi-de-lai-dau.md), [P-G42](P-G42-giao-dien-khong-dung-duoc-tu-mo-lai.md) cũng thêm loại mẫu ở `n6_framework/diagnostics/`: phiếu này chỉ thêm loại của mình; bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
