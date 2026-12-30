@@ -2,22 +2,22 @@
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu tự động.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:55, câu 1 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Thêm một lúc chạy vào Bất biến 2 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md). TL sửa 30/12 theo mô phỏng [#1332](https://github.com/nguyenvanhoang0/Lilikan/pull/1332).
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 19:55, câu 1 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Thêm một lúc chạy vào Bất biến 2 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md). TL sửa 30/12 theo mô phỏng [#1332](https://github.com/nguyenvanhoang0/Lilikan/pull/1332). TL chốt 30/12 theo mô phỏng vòng 2 [#1343](https://github.com/nguyenvanhoang0/Lilikan/pull/1343).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1332 cần vòng 2 · **Trạng thái** cho · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1343 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G15](P-G15-ngung-go-chi-giu-ban-moi-nhat-trong-ngay.md) ([P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 3.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E97`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**7 mục · khoảng 4.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E97`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–362 | 1–362 | 1.364 |
+| 1 | `src-tauri/src/backup/automatic.rs` | dòng 1–510 | 1–510 | 2.015 |
 | 2 | `docs/phieu/P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md` | dòng 36–60 | 36–60 | 748 |
-| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 26–42 | 26–42 | 532 |
-| 4 | `src-tauri/src/state.rs` | dòng 40–86 | 40–86 | 239 |
-| 5 | `src-tauri/src/state.rs` | dòng 200–240 | 200–240 | 172 |
+| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 28–46 | 28–46 | 620 |
+| 4 | `src-tauri/src/state.rs` | dòng 41–133 | 41–133 | 317 |
+| 5 | `src-tauri/src/state.rs` | dòng 249–309 | 249–309 | 215 |
 | 6 | `src-tauri/src/editor.rs` | dòng 213–262 | 213–262 | 223 |
 | 7 | `src-tauri/src/journal/worker.rs` | dòng 285–345 | 285–345 | 270 |
 
@@ -42,7 +42,8 @@ Tác giả để app mở ở Chương 12 ba ngày liền, mỗi tối viết m�
 | 5 | Sửa Truyện A rồi đổi sang Truyện B trong Soạn thảo, ngừng | cả A và B, lần lượt |
 | 7 | Máy ngủ khi mới ngừng 3 phút, dậy sau 8 giờ | một lượt trong vòng 10 phút sau khi dậy, không dồn |
 | 8 | Lượt lưu cuối đang lỗi | không sao lưu, tới khi lưu được |
-| 8b | Nơi lưu đang mất lúc tới hạn | bỏ qua, chờ lần ngừng kế; không chạy lại mãi |
+| 8b | Nơi lưu đang mất lúc tới hạn | thẻ sao lưu hiện lỗi, không hộp thoại; **phần đó vẫn tính là chưa sao lưu**; hẹn giờ không tự chạy lại |
+| 8c | Như 8b, cắm lại ổ rồi rời trang viết, hoặc gõ tiếp rồi ngừng | được sao lưu, như nay (mô phỏng: `take_written` lấy hết tập vừa viết nên mất lượt này) |
 | 9 | Rời trang viết đúng lúc lượt này đang chạy | không chạy trùng cho cùng mốc |
 | 10 | Đóng cửa sổ khi đang chạy | đóng trong hạn hiện có |
 
@@ -54,11 +55,15 @@ Tác giả để app mở ở Chương 12 ba ngày liền, mỗi tối viết m�
 
 - Tham số `[goi] sao_luu_khi_ngung = 10` phút, `thu`, nguồn «Chủ dự án chốt 29/12 19:55, P-E97».
 - Hẹn giờ đặt trọn ở adapter, tính từ lượt lưu bền sau cùng; giao diện không gửi gì, **không** thêm mã vào `VaultBackupTrigger`. Lượt này lưu chính sách `session_end` (cột chỉ nhận bốn mã).
-- Một luồng riêng của phiên kho, ngủ tới hạn, không quay vòng; giữ phiên bằng `Weak` để không cản đóng kho.
+- Một luồng riêng của phiên kho theo khuôn `src-tauri/src/search/worker.rs`: báo dừng trong `close()`, ngủ tới hạn, không quay vòng, không giữ kho khi ngủ.
+- Phần quyết định là một hàm thuần: giờ lưu cuối, giờ hiện tại, cờ lỗi, còn phần chưa sao lưu hay không; trả «chạy» hoặc «chờ thêm bao lâu». Đồng hồ giả chỉ đưa vào hàm này.
+- Lượt ngừng gõ lỗi vì nơi lưu thì trả Doc về tập vừa viết, không đặt lại giờ.
 - `ed_doc_save` lỗi thì dựng cờ ở `AutomaticBackup`, lưu được thì hạ. Chỉ bắt đầu khi có Truyện vừa viết; nhịp Toàn Thư viện theo P-A92.
 - Giờ «Lần sao lưu» ở thanh trạng thái đổi ngay hay không là việc của [P-E94](P-E94-bao-loi-sao-luu-dung-truyen.md).
 - Sửa Timeline, hồ sơ, ý tưởng rồi ngừng ở màn đó: **ngoài phiếu**, vì tín hiệu ghi của P-B54 không nói Truyện nào vừa đổi. Lượt tạo bù khi mở app lần sau vẫn sao lưu phần này.
-- Cùng sửa `automatic.rs` với P-A92, P-E75, P-E94: bên gộp sau lấy `main`.
+- Cùng sửa `automatic.rs` với P-E75, P-E94, P-G17: bên gộp sau lấy `main`.
+
+- **Hai mục Nên sửa của P-E94** ([#1322](https://github.com/nguyenvanhoang0/Lilikan/pull/1322)), làm kèm vì cùng tệp: ca `moving_a_failed_draft_drops_its_failure` thêm phép kiểm lỗi đã hết **ngay sau** khi ổ có lại, trước lượt lưu kế (nay ca xanh cả khi bỏ mã); thẻ Thư viện ở Cài đặt không để lỗi cũ của một bản thảo che lỗi mới của chính Thư viện (`first_failure` ở `automatic.rs`, `SettingsPage.svelte`; phiếu cho phép).
 
 ## Miền hỗ trợ
 

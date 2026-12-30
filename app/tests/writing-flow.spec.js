@@ -73,7 +73,7 @@ const caretInPage = (page) =>
 async function createChapter(page) {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Thư viện");
-  await page.getByRole("button", { name: "Truyện mới" }).click();
+  await page.getByRole("button", { name: "Truyện mới", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Truyện chưa đặt tên",
   );
@@ -583,8 +583,10 @@ test("B13-1 keeping writing cancels a pending close; doc B is still saved", asyn
   page,
 }) => {
   await openCloseQuestion(page);
-  // Tự lưu gửi lại và thành công trong lúc hộp xác nhận còn mở.
-  await expect(studioSaved(page)).toBeVisible();
+  // Tự lưu gửi lại và thành công trong lúc hộp xác nhận còn mở (hẹn sau `thu_lai_khi_loi_dau`, P-E93).
+  await expect(studioSaved(page)).toBeVisible({
+    timeout: PARAMS.luu.thu_lai_khi_loi_dau + 5000,
+  });
   await expect(closeDialog(page)).toBeVisible();
   // Lần đóng thứ ba khi hộp đang mở.
   await requestClose(page, 2);

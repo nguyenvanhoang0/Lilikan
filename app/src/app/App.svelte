@@ -10,7 +10,11 @@
   } from "../lib/workspace/pending-saves";
   import { provideCommands } from "../lib/bridge/app-commands";
   import { createScopeFeatures } from "../lib/bridge/scope-features";
-  import type { BackupSample } from "../lib/bridge/backup-commands";
+  import type {
+    BackupFailure,
+    BackupSample,
+    BackupScope,
+  } from "../lib/bridge/backup-commands";
   import { destroyWindow, isTauri } from "../lib/bridge/runtime";
   import { tauriBackup } from "../lib/bridge/tauri-backup";
   import { backupError } from "../lib/features/settings/backup-text";
@@ -27,6 +31,7 @@
   import { DEFAULT_BINDINGS } from "../lib/features/settings-general/shortcuts";
   import { liveSettings } from "../lib/features/settings-general/live";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
+  import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type {
     SearchCommands,
@@ -58,6 +63,8 @@
   import { remembered as reviewFilters } from "../lib/features/review-queue/queue-state";
   import StoryPage from "../lib/features/library/StoryPage.svelte";
   import VolumePage from "../lib/features/library/VolumePage.svelte";
+  import LiveArchive from "../lib/features/archive/LiveArchive.svelte";
+  import type { ArchiveRequest } from "../lib/bridge/archive-request";
   import LiveChapters from "../lib/features/structure/LiveChapters.svelte";
   import type { AppError } from "../lib/types/gen/AppError";
   import type { ContextId } from "../lib/types/gen/ContextId";
@@ -66,6 +73,8 @@
   import type { OpId } from "../lib/types/gen/OpId";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultBackupTrigger } from "../lib/types/gen/VaultBackupTrigger";
+  import type { VaultFolderBackup } from "../lib/types/gen/VaultFolderBackup";
+  import type { VaultFolderGeneration } from "../lib/types/gen/VaultFolderGeneration";
   import type { VaultLastGetRes } from "../lib/types/gen/VaultLastGetRes";
   import type { VaultOpenReq } from "../lib/types/gen/VaultOpenReq";
   import type { VolumeId } from "../lib/types/gen/VolumeId";
@@ -108,10 +117,17 @@
     type Route,
   } from "./router";
   import LiveResumeCard from "./LiveResumeCard.svelte";
-  import type { LastBackup, StudioStatusOptions } from "./studio-status";
+  import {
+    failedName,
+    readBackupFailure,
+    readLastBackup,
+    type StudioStatusOptions,
+  } from "./studio-status";
   import StudioPage from "./StudioPage.svelte";
   import TitleBar from "./TitleBar.svelte";
   import VaultGate from "./VaultGate.svelte";
+  import type { VaultPurpose } from "./vault-purpose";
+  import VaultQuestion from "./VaultQuestion.svelte";
   import VaultStatusPage from "./VaultStatusPage.svelte";
   import type { WindowFrame } from "./window-frame";
   import FeatureFrame from "../lib/shell/FeatureFrame.svelte";
@@ -123,7 +139,12 @@
   } from "../lib/shell/registry";
   import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
-  import { focusPane, releasePane } from "../lib/shell/scroll-pane";
+  import {
+    focusPane,
+    releasePane,
+    rememberPress,
+    scrollByKey,
+  } from "../lib/shell/scroll-pane";
   import Toast from "../lib/shell/Toast.svelte";
   import { currentToast, dismissToast, showToast } from "../lib/shell/toast";
 
@@ -241,7 +262,20 @@
   let lastOpen = $state.raw<{
     request: VaultOpenReq;
     landing: VaultLanding;
+    purpose: VaultPurpose;
   } | null>(null);
+  // Thư mục chưa có trong sổ, đang chờ tác giả chọn (P-E71). `request` giữ `op_id` để tạo kho là cùng một lượt.
+  let vaultQuestion = $state.raw<{
+    request: VaultOpenReq;
+    landing: VaultLanding;
+    purpose: VaultPurpose;
+    folder: string;
+    backup: VaultFolderBackup;
+  } | null>(null);
+  let restoreOpen = $state(false);
+  let restoreGenerations = $state.raw<VaultFolderGeneration[]>([]);
+  let restoring = $state(false);
+  let gateView = $state<{ focusPrimary: () => void }>();
   let activeVaultAction = $state<symbol | null>(null);
   let vaultLookupError = $state<unknown>(null);
   // Hộp chọn hỏng khi đang ở màn lỗi chung; VaultGate tự giữ lỗi của các màn 4a–4c.
@@ -282,6 +316,25 @@
           })
         : undefined),
   );
+  // Số lượt sao lưu đã kết thúc, để thanh trạng thái và Thư viện đọc lại đúng lúc (phiếu P-E94).
+  let backupChanges = $state(0);
+  let backupFailure = $state.raw<BackupFailure | null>(null);
+  $effect(() => settingsBackup?.onchanged(() => (backupChanges += 1)));
+  $effect(() => {
+    void backupChanges;
+    void vaultFolder;
+    const backup = settingsBackup?.commands;
+    if (!backup || phase !== "ready" || route.page !== "library") return;
+    let stopped = false;
+    void readBackupFailure(backup)
+      .catch(() => null)
+      .then((failure) => {
+        if (!stopped) backupFailure = failure;
+      });
+    return () => {
+      stopped = true;
+    };
+  });
   let settingsReturn = $state.raw<Route>({ page: "library" });
   let settingsReturnLabel = $state(t("settings.page.return_library"));
   const vaultGate = $derived(
@@ -326,10 +379,14 @@
   let shelfReturn = $state<ShelfReturn | null>(null);
   // Tăng khi Hoàn tác vừa đổi Truyện từ một trang đã rời, để trang đang hiện đọc lại (phiếu P-E02).
   let storyVersion = $state(0);
+  // Luồng Lưu trữ của trang Truyện hay trang Quyển đang hiện (phiếu P-E33).
+  let archiver = $state<{ archive: (request: ArchiveRequest) => void }>();
+  const archiveItem = (request: ArchiveRequest) => archiver?.archive(request);
 
   let searchPreferences = $state(initialSearch());
   let searchReturn = $state<Route>({ page: "library" });
   let searchHint = $state<SearchHint>({});
+  let searchPage = $state<{ focusQuery(): void }>();
   let searchOpening = $state.raw<SearchOpenTarget | null>(null);
   let lastStudio = $state<Extract<Route, { page: "studio" }> | null>(
     untrack(() => (route.page === "studio" ? route : null)),
@@ -490,7 +547,8 @@
     try {
       if (!(await finishTitleEdits()) || moved()) return;
       if (route.page === "studio") {
-        if (!(await endActiveSession()) || moved()) return;
+        // Các màn còn chữ chưa lưu được hỏi trước khi khép phiên viết (P-E29).
+        if (!(await leaveScreen()) || moved()) return;
         gated = true;
       }
       const target = await library.createDraft(requestDraft(home), home);
@@ -702,6 +760,12 @@
   }
 
   // Luôn chặn mặc định: WebView2 mở cửa sổ mới khi nhận Ctrl+N.
+  function windowKeys(event: KeyboardEvent) {
+    draftKey(event);
+    // Soạn thảo cuộn trong từng khung.
+    if (pane && !(inStudio && inShell)) scrollByKey(event, pane);
+  }
+
   function draftKey(event: KeyboardEvent) {
     if (
       event.ctrlKey &&
@@ -720,6 +784,28 @@
         event.preventDefault();
         navigate({ page: "settings" });
       }
+      return;
+    }
+    // Đang ghép chữ thì Windows báo `key` là «Process», chỉ `code` còn cho biết phím nào.
+    if (
+      event.ctrlKey &&
+      event.shiftKey &&
+      !event.altKey &&
+      !event.metaKey &&
+      (event.key.toLowerCase() === "f" ||
+        (event.isComposing && event.code === "KeyF"))
+    ) {
+      event.preventDefault();
+      if (
+        event.repeat ||
+        !inShell ||
+        globalThis.document.querySelector("dialog[open]") !== null
+      )
+        return;
+      void (event.isComposing ? commitWord() : Promise.resolve()).then(() => {
+        if (route.page === "search") searchPage?.focusQuery();
+        else navigate({ page: "search" });
+      });
       return;
     }
     if (
@@ -993,26 +1079,6 @@
     return true;
   }
 
-  async function readLastBackup(): Promise<LastBackup | null> {
-    const backup = settingsBackup?.commands;
-    if (!backup) return null;
-    const { value: destination } = await backup.cfgLocalGet({
-      key: "backup.destination",
-      target: null,
-    });
-    if (destination === "") return null;
-    const { state, generations } = await backup.vaultBackupList({
-      scope: { kind: "library" },
-      destination,
-    });
-    return {
-      at: generations.length
-        ? Math.max(...generations.map((entry) => entry.published_utc_ms))
-        : null,
-      failed: state === "failed",
-    };
-  }
-
   const studioStatus = $derived<StudioStatusOptions>({
     enabled: appearance.statusItems,
     ontoggle: (id: StatusItemId) =>
@@ -1023,7 +1089,9 @@
           [id]: !appearance.statusItems[id],
         },
       }),
-    readBackup: readLastBackup,
+    readBackup: async (scope: BackupScope | null) =>
+      settingsBackup ? readLastBackup(settingsBackup.commands, scope) : null,
+    backupChanges,
     onreview: (story: StoryId) =>
       navigate({
         page: "feature",
@@ -1080,23 +1148,60 @@
     req: VaultOpenReq,
     action: symbol,
     landing: VaultLanding,
+    purpose: VaultPurpose,
   ) {
     if ((await sendPendingSaves()) !== "done") return;
-    lastOpen = { request: req, landing };
+    // Màn đang đứng: thư mục lạ chỉ hỏi, hủy thì về đúng màn này.
+    const before = { phase, startError, lastOpen };
+    lastOpen = { request: req, landing, purpose };
     phase = "opening";
     startError = null;
-    vaultTargets = null;
-    vaultLookupError = null;
     vaultPickError = null;
-    workspaceOpened = false;
     try {
       await preferences.drain();
-      const opened = await commands.vaultOpen(req);
+      let opened = await commands.vaultOpen(req);
       if (activeVaultAction !== action) return;
-      if (opened.status === "cancelled") {
+      if (
+        opened.status === "unknown" &&
+        purpose === "create" &&
+        opened.backup.kind === "none"
+      ) {
+        // Tác giả đã chọn tạo và ở đó không có gì của Lilikan: dựng luôn, vẫn là lượt cũ (MHT-06).
+        const request = {
+          ...req,
+          vault_folder: opened.vault_folder,
+          create_new: true,
+        };
+        lastOpen = { request, landing, purpose };
+        opened = await commands.vaultOpen(request);
+        if (activeVaultAction !== action) return;
+      }
+      if (opened.status === "unknown") {
+        vaultQuestion = {
+          request: req,
+          landing,
+          purpose,
+          folder: opened.vault_folder,
+          backup: opened.backup,
+        };
+        lastOpen = before.lastOpen;
+        if (before.phase === "opening") {
+          await showVaultGate("closed", action);
+        } else {
+          startError = before.startError;
+          phase = before.phase;
+        }
+        return;
+      }
+      if (opened.status !== "opened") {
+        workspaceOpened = false;
         await showVaultGate("closed", action);
         return;
       }
+      // Chỉ bỏ trạng thái của màn trước khi đã mở được kho (P-E71).
+      vaultTargets = null;
+      vaultLookupError = null;
+      workspaceOpened = false;
       await preferences.load();
       workspaceOpened = true;
       studioSpace = null;
@@ -1117,6 +1222,7 @@
       openingReported = false;
       noDestination = false;
       backupNoticeHidden = false;
+      backupFailure = null;
       if (!folderAvailable) {
         gateHasDestination = await readGateDestination();
         if (activeVaultAction !== action) return;
@@ -1125,6 +1231,9 @@
       }
     } catch (received) {
       if (activeVaultAction !== action) return;
+      vaultTargets = null;
+      vaultLookupError = null;
+      workspaceOpened = false;
       startError = received;
       const { code } = received as AppError;
       if (code === "vault.locked" || code === "vault.not_found") {
@@ -1150,28 +1259,75 @@
   function start(
     req: VaultOpenReq = { op_id: newOpId(), vault_folder: null },
     landing: VaultLanding = "startup",
+    purpose: VaultPurpose = "open",
   ) {
-    return runVaultAction((action) => openVault(req, action, landing));
+    return runVaultAction((action) => openVault(req, action, landing, purpose));
   }
 
-  function chooseVaultFolder() {
+  function chooseVaultFolder(
+    purpose: VaultPurpose,
+    // Chọn lại từ hộp hỏi thì giữ nơi đến của lượt trước.
+    target?: VaultLanding,
+  ) {
     return runVaultAction(async (action) => {
       // P-B36: chọn kho khác từ 4c vào Thư viện của kho được chọn.
-      const landing = phase === "missing" ? "library" : "startup";
-      const folder = await pickVaultFolder();
+      const landing = target ?? (phase === "missing" ? "library" : "startup");
+      const folder = await (backupSample
+        ? backupSample.chooseFolder("vault")
+        : pickVaultFolder());
       if (activeVaultAction !== action || folder === null) return;
       await openVault(
         { op_id: newOpId(), vault_folder: folder },
         action,
         landing,
+        purpose,
       );
     });
+  }
+
+  // Hộp vừa đóng: focus về nút chính của màn phía sau.
+  async function focusBehindVaultDialog() {
+    await tick();
+    if (vaultQuestion !== null || restoreOpen) return;
+    if (gateView) gateView.focusPrimary();
+    else if (pane) focusPane(pane);
+  }
+
+  function closeVaultQuestion() {
+    vaultQuestion = null;
+    void focusBehindVaultDialog();
+  }
+
+  function createAsked() {
+    const asked = vaultQuestion;
+    if (asked === null) return;
+    vaultQuestion = null;
+    void start(
+      { ...asked.request, vault_folder: asked.folder, create_new: true },
+      asked.landing,
+      asked.purpose,
+    );
+  }
+
+  async function pickAgain() {
+    const asked = vaultQuestion;
+    if (asked === null) return;
+    vaultQuestion = null;
+    await chooseVaultFolder(asked.purpose, asked.landing);
+    void focusBehindVaultDialog();
+  }
+
+  function restoreAsked() {
+    if (vaultQuestion?.backup.kind !== "library") return;
+    restoreGenerations = vaultQuestion.backup.generations;
+    vaultQuestion = null;
+    restoreOpen = true;
   }
 
   async function chooseAfterFailure() {
     vaultPickError = null;
     try {
-      await chooseVaultFolder();
+      await chooseVaultFolder("open");
     } catch (received) {
       vaultPickError = received;
     }
@@ -1190,8 +1346,9 @@
   function retryLocked() {
     if (lastOpen && retryFolder !== null) {
       void start(
-        { op_id: lastOpen.request.op_id, vault_folder: retryFolder },
+        { ...lastOpen.request, vault_folder: retryFolder },
         lastOpen.landing,
+        lastOpen.purpose,
       );
     }
   }
@@ -1250,7 +1407,11 @@
   });
 </script>
 
-<svelte:window onhashchange={followHash} onkeydown={draftKey} />
+<svelte:window
+  onhashchange={followHash}
+  onkeydown={windowKeys}
+  onmousedowncapture={rememberPress}
+/>
 
 {#if !inShell}
   <div class="window">
@@ -1267,6 +1428,7 @@
           bind:this={pane}
         >
           <VaultGate
+            bind:this={gateView}
             screen={vaultGate}
             folder={vaultGate === "closed"
               ? vaultTargets?.last_opened?.folder_exists
@@ -1276,10 +1438,14 @@
             {workspaceOpened}
             hasDestination={gateHasDestination}
             {backupSample}
-            openingVault={activeVaultAction !== null}
+            openingVault={activeVaultAction !== null || restoring}
             {vaultLookupError}
             canRetry={retryFolder !== null}
-            choose={chooseVaultFolder}
+            neverOpened={vaultTargets !== null &&
+              vaultTargets.last_opened === null}
+            open={() => chooseVaultFolder("open")}
+            create={() => chooseVaultFolder("create")}
+            restore={settingsBackup && (() => chooseVaultFolder("restore"))}
             {reopen}
             retry={retryLocked}
             continueWriting={() => void runVaultAction(continueStartup)}
@@ -1451,6 +1617,34 @@
   {/key}
 {/if}
 
+{#if vaultQuestion !== null}
+  <VaultQuestion
+    folder={vaultQuestion.folder}
+    purpose={vaultQuestion.purpose}
+    backup={vaultQuestion.backup}
+    oncancel={closeVaultQuestion}
+    oncreate={createAsked}
+    onpick={() => void pickAgain()}
+    onrestore={restoreAsked}
+    onopen={(folder: string) => {
+      vaultQuestion = null;
+      void start({ op_id: newOpId(), vault_folder: folder }, "library");
+    }}
+  />
+{/if}
+
+{#if settingsBackup && !inShell}
+  <VaultRestore
+    source={settingsBackup}
+    generations={restoreGenerations}
+    bind:open={restoreOpen}
+    bind:pending={restoring}
+    onopen={(folder: string) =>
+      void start({ op_id: newOpId(), vault_folder: folder }, "library")}
+    onclose={() => void focusBehindVaultDialog()}
+  />
+{/if}
+
 {#snippet gate()}
   {#if route.page === "vault_status"}
     <VaultStatusPage />
@@ -1485,8 +1679,10 @@
         <Button
           variant="primary"
           label={t("shell.startup.open_vault")}
+          disabled={restoring}
           busy={activeVaultAction !== null}
-          onclick={() => void start(lastOpen?.request, lastOpen?.landing)}
+          onclick={() =>
+            void start(lastOpen?.request, lastOpen?.landing, lastOpen?.purpose)}
         />
       </div>
       {#if vaultPickError !== null}<ErrorState error={vaultPickError} />{/if}
@@ -1496,7 +1692,12 @@
 
 <!-- Trang Truyện và trang Quyển thuộc Thư viện, danh sách dời được thuộc cấu trúc: hai thư mục chỉ gặp nhau ở đây. -->
 {#snippet chapterList(block: ChapterBlock)}
-  <LiveChapters {library} features={scopeFeatures} {...block} />
+  <LiveChapters
+    {library}
+    features={scopeFeatures}
+    onarchive={archiveItem}
+    {...block}
+  />
 {/snippet}
 
 {#snippet page()}
@@ -1528,10 +1729,17 @@
       moveDraft={(draft: DraftRef, onchanged: (moved: boolean) => void) =>
         (draftDialog = { kind: "move", draft, thenChapter: false, onchanged })}
       {creatingDraft}
+      newStoryTools={() =>
+        navigate({
+          page: "feature",
+          id: "toolset",
+          params: new URLSearchParams({ scope: "new-story" }),
+        })}
       readOnly={vaultReadOnly}
       groups={libraryGroups}
       onready={libraryReady}
       needsBackup={noDestination && !backupNoticeHidden}
+      failedBackup={backupFailure && failedName(backupFailure)}
       onchoosebackup={() => navigate({ page: "settings", data: true })}
       onhidebackup={() => (backupNoticeHidden = true)}
     >
@@ -1583,7 +1791,11 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onarchive={archiveItem}
     />
+    {#key storyId}
+      <LiveArchive bind:this={archiver} />
+    {/key}
   {:else if route.page === "volume"}
     <VolumePage
       {library}
@@ -1600,9 +1812,14 @@
       {chapterList}
       version={storyVersion}
       onchanged={() => (storyVersion += 1)}
+      onarchive={archiveItem}
     />
+    {#key route.volumeId}
+      <LiveArchive bind:this={archiver} />
+    {/key}
   {:else if route.page === "search"}
     <SearchPage
+      bind:this={searchPage}
       commands={searchCommands}
       bind:preferences={searchPreferences}
       hint={searchHint}

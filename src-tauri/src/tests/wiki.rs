@@ -10,6 +10,8 @@ use lilikan_core::{
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+mod bodies;
+
 fn setup(level: ModuleLevel) -> (tempfile::TempDir, Harness, Uuid) {
     let root = tempfile::tempdir().unwrap();
     let folder = root.path().join("source");
@@ -249,7 +251,29 @@ fn backup_keeps_aliases() {
         "section_code":"personality","attribute_code":def["attribute_code"],
         "value":{"kind":"option","id":options["items"][0]["id"]}}),
     );
+    // Nghiệm thu P-K18 ca 1, 5, 7: tóm tắt và trường tạo từ gợi ý qua sao lưu.
+    let summary = json!({
+        "op_id":op(),"profile_id":id,"summary":"Con gái ông Sáu","expected_summary":null
+    });
+    twice(&a, "wiki_profile_summary_set", summary);
+    let voice = json!({"op_id":op(),"scope_id":s,"suggestion":"voice"});
+    assert_eq!(
+        twice(&a, "wiki_definition_create", voice),
+        json!({"attribute_code":"voice"})
+    );
+    a.call(
+        "wiki_attribute_set",
+        json!({"op_id":op(),"attribute_id":op(),"profile_id":id,
+        "section_code":"personality","attribute_code":"voice",
+        "value":{"kind":"text","text":"Nhỏ nhẹ"}}),
+    );
+    let suggestions = |app: &Harness| {
+        app.call("wiki_definition_list", json!({"scope_id":s}))["suggestions"].clone()
+    };
+    let offered = suggestions(&a);
+    assert_eq!(offered.as_array().unwrap().len(), 27);
     let before = get(&a, &id);
+    assert_eq!(before["summary"], "Con gái ông Sáu");
     assert_eq!(before["aliases"][0]["text"], "Hạnh Nhi");
     assert_eq!(before["type_codes"], json!([]));
     let dest = root.path().join("backup");
@@ -279,6 +303,7 @@ fn backup_keeps_aliases() {
     assert_eq!(result["phase"], "done", "{result}");
     target.open_vault();
     assert_eq!(target.call("wiki_option_list", query), options);
+    assert_eq!(suggestions(&target), offered);
     let after = get(&target, &id);
     assert_eq!(after["type_codes"], json!([]));
     assert_eq!(after, before);
@@ -301,10 +326,12 @@ macro_rules! check_writes {
 check_writes!(
     wiki_section_add,
     wiki_section_create,
+    wiki_section_body_create,
     wiki_section_move,
     wiki_section_hidden_set,
     wiki_section_rename,
     wiki_attribute_set,
+    wiki_profile_summary_set,
     wiki_definition_create,
     wiki_option_add
 );
@@ -334,10 +361,12 @@ fn m81_profile_writes_when_off() {
     for cmd in [
         "wiki_section_add",
         "wiki_section_create",
+        "wiki_section_body_create",
         "wiki_section_move",
         "wiki_section_rename",
         "wiki_section_hidden_set",
         "wiki_attribute_set",
+        "wiki_profile_summary_set",
     ] {
         let req = json!({
             "op_id":op(), "profile_id":id, "section_code":"overview",

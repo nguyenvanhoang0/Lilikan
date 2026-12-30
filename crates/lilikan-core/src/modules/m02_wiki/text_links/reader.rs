@@ -58,8 +58,8 @@ pub(super) struct StoredPlace {
     pub anchor_id: Uuid,
     pub attachment: Attachment,
     pub decided: Option<DecidedAs>,
+    pub span: TextSpan,
     link_id: Option<Uuid>,
-    span: TextSpan,
     excerpt: String,
     title: Option<String>,
 }
@@ -71,6 +71,13 @@ impl StoredPlace {
 
     pub fn covers_exactly(&self, span: &TextSpan) -> bool {
         self.span == *span
+    }
+
+    /// Chỗ này còn neo và không cho gắn neo khác vào vùng `span`. Chỗ đã từ chối cũng là một chỗ có
+    /// neo riêng: gắn trùng khít sẽ thành hai neo một chỗ.
+    pub fn blocks(&self, span: &TextSpan) -> bool {
+        (self.is_confirmed() && self.overlaps(span))
+            || (self.decided.is_some() && self.covers_exactly(span))
     }
 
     /// Hai vùng nửa mở trong cùng một đoạn. Kề nhau không tính là chồng.

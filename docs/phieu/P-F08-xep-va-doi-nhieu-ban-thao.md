@@ -5,16 +5,16 @@
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-18, MD-19: 35 nháp nay mất khoảng 280 lần bấm.
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md), [P-T25](P-T25-danh-sach-va-trang-doc.md); **Mở khóa** —
+- **Cần có trước** [P-T25](P-T25-danh-sach-va-trang-doc.md) ([P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) đã gộp #1353); **Mở khóa** —
 - **Tạm giữ** (chủ dự án 29/12 21:23): chờ [P-T25](P-T25-danh-sach-va-trang-doc.md) áp kiểu danh sách mới. TL viết lại phần danh sách theo bảng mới rồi mới mở.
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F08`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F08`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–114 | 1–114 | 382 |
+| 1 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–128 | 1–128 | 419 |
 | 2 | `docs/phieu/P-B60-dua-ban-thao-vao-truyen-va-tao-chuong.md` | dòng 25–60 | 25–60 | 1.073 |
 | 3 | `app/src/lib/features/structure/GatherDialog.svelte` | dòng 1–80 | 1–80 | 293 |
 
@@ -41,6 +41,7 @@
 
 - Hộp chọn nơi nhận dùng lại hộp của P-B60; cách đánh dấu nhiều dòng dùng lại của hộp Gom Chương.
 - Tab Bản thảo ở trang Quyển do [P-E91](P-E91-sap-lai-trang-quyen.md) dựng: phiếu nào gộp sau thì chuyển.
+- Lõi của [P-A97](P-A97-ban-thao-doi-duoc-va-giu-thu-tu.md) có thể nêu một bản thảo hai lần trong `fields` cùng lý do `in_use`: màn gộp trùng; tiện thì sửa ở `draft_moves.rs` (bỏ cặp `Blocked::add` đã giữ), phiếu cho phép kèm một ca.
 
 ## Miền hỗ trợ
 

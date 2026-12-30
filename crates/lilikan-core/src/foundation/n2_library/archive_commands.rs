@@ -267,6 +267,7 @@ pub(super) fn require_latest_restore(
 }
 
 // Kiểm trước khi phân loại bản thảo: Doc vừa chuyển thành Chương đã đổi vị trí.
+// Lượt dời nhiều bản có mục đầu là bản thảo; lượt xóa Quyển cũng ghi group_move nhưng không phải dời.
 // Lượt đặt ngoài Quyển cũng ghi move nhưng thuộc chính lượt khôi phục.
 // Với lượt dời độc lập, ưu tiên thứ tự sự kiện. Khi đã dọn sự kiện,
 // hai mốc thời gian bằng nhau không đủ để cho phép hoàn tác.
@@ -283,7 +284,10 @@ fn require_unchanged_restore(tx: &Transaction<'_>, doc: DocId, undo: OpId) -> Re
                 AND restored.event_kind='object.restored' AND json_extract(restored.payload,'$.op_id')=?3
               LEFT JOIN core_events moved ON moved.object_id=?2 AND moved.event_kind='structure.moved'
                 AND replace(json_extract(moved.payload,'$.op_id'),'-','')=lower(hex(s.op_id))
-              WHERE i.object_id=?2 AND i.object_kind='doc' AND s.op_kind='move'
+              WHERE i.object_id=?2 AND i.object_kind='doc'
+                AND (s.op_kind='move' OR (s.op_kind='group_move' AND EXISTS(
+                  SELECT 1 FROM structure_op_items first
+                  WHERE first.op_id=s.op_id AND first.item_no=0 AND first.object_kind='doc')))
                 AND NOT EXISTS(SELECT 1 FROM archive_ops r WHERE r.op_id=s.op_id AND r.op_kind='restore')
                 AND coalesce(moved.seq>restored.seq,s.recorded_utc_ms>=a.done_utc_ms)
             ))",
@@ -305,7 +309,8 @@ fn undo_position(
     let moved = tx
         .query_row(
             "SELECT json_extract(i.before,'$.volume_id'),json_extract(i.after,'$.sort_key'),
-                s.context_id,json_extract(i.after,'$.moved_again') IS TRUE
+                s.context_id,json_extract(i.after,'$.moved_again') IS TRUE,
+                json_extract(i.before,'$.sort_key')
          FROM structure_ops s JOIN structure_op_items i USING(op_id)
          WHERE s.op_id=?1 AND s.op_kind='move' AND i.object_id=?2",
             params![undo.to_bytes(), doc.to_bytes()],
@@ -315,19 +320,22 @@ fn undo_position(
                     r.get::<_, String>(1)?,
                     r.get::<_, [u8; 16]>(2)?,
                     r.get::<_, bool>(3)?,
+                    r.get::<_, String>(4)?,
                 ))
             },
         )
         .optional()?;
-    if let Some((volume, key, context, again)) = moved {
+    if let Some((volume, key, context, again, old_key)) = moved {
         if again || context != ctx.to_bytes() {
             return Err(conflict());
         }
         let volume = Uuid::parse_str(&volume).map_err(|_| conflict())?;
+        // Khóa ngoài Quyển có thể đã được cấp lại (P-A97), nên trả đúng khóa của dãy trong Quyển.
         let changed = tx.execute(
-            "UPDATE doc_placements SET volume_id=(SELECT volume_id FROM volumes WHERE volume_id=?1)
+            "UPDATE doc_placements
+             SET volume_id=(SELECT volume_id FROM volumes WHERE volume_id=?1),sort_key=?5
              WHERE context_id=?2 AND doc_id=?3 AND volume_id IS NULL AND sort_key=?4",
-            params![volume.as_bytes(), context, doc.to_bytes(), key],
+            params![volume.as_bytes(), context, doc.to_bytes(), key, old_key],
         )?;
         if changed != 1 {
             return Err(conflict());

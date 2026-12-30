@@ -13,6 +13,8 @@
       readonly version: string;
       // Giờ lưu của điểm, đã định dạng; vắng khi không tra được.
       readonly savedAt?: string;
+      // Đích lấy ở khung chính thay cho điểm đã lưu: máy chưa có điểm, hoặc điểm có mà không mở được nữa.
+      readonly standIn?: "no_point" | "lost_point";
     } | null;
     busy?: boolean;
     onresume: () => void;
@@ -28,12 +30,16 @@
     {#if point && place}
       <strong>{t(place.key, place.params)}</strong>
       <small>
-        {point.savedAt === undefined
-          ? t("resume.card.detail_untimed", { version: point.version })
-          : t("resume.card.detail", {
-              version: point.version,
-              time: point.savedAt,
-            })}
+        {#if point.standIn}
+          {t(`resume.card.${point.standIn}`)}
+        {:else if point.savedAt === undefined}
+          {t("resume.card.detail_untimed", { version: point.version })}
+        {:else}
+          {t("resume.card.detail", {
+            version: point.version,
+            time: point.savedAt,
+          })}
+        {/if}
       </small>
     {:else}
       <strong>{t("resume.card.none")}</strong>

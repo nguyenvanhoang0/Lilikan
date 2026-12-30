@@ -17,7 +17,7 @@
 | 2 | `src-tauri/Cargo.toml` | dòng 1–39 | 1–39 | 100 |
 | 3 | `app/package.json` | dòng 1–44 | 1–44 | 97 |
 | 4 | `app/tests/vietnamese-glyphs.spec.js` | dòng 43–52 | 43–52 | 34 |
-| 5 | `app/tests/live-settings.spec.js` | dòng 81–91 | 81–91 | 36 |
+| 5 | `app/tests/live-settings.spec.js` | dòng 82–92 | 82–92 | 36 |
 | 6 | `app/tests/settings-general.spec.js` | dòng 426–448 | 426–448 | 90 |
 | 7 | `.github/workflows/kiem.yml` | dòng 39–66 | 39–66 | 122 |
 

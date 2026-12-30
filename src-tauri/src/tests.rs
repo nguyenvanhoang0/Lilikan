@@ -69,6 +69,7 @@ mod missing_folder;
 mod package_jobs;
 mod search;
 mod timeline;
+mod vault_discovery;
 mod wiki;
 mod wiki_defaults;
 mod wiki_volumes;
@@ -152,10 +153,21 @@ impl Harness {
             .unwrap_or_else(|error| panic!("{cmd} failed: {error}"))
     }
 
+    /// Mở kho gần nhất như lúc khởi động. Chưa từng có kho thì lấy thư mục từ hộp chọn giả và dựng kho.
     fn open_vault(&self) -> Value {
-        self.call(
+        let recent = self.call(
             "vault_open",
             json!({ "op_id": Uuid::new_v4(), "vault_folder": null }),
+        );
+        if recent["status"] != "cancelled" {
+            return recent;
+        }
+        let Some(folder) = self._app.state::<AppState>().pick_folder() else {
+            return recent;
+        };
+        self.call(
+            "vault_open",
+            json!({ "op_id": Uuid::new_v4(), "vault_folder": folder, "create_new": true }),
         )
     }
 }
@@ -432,7 +444,7 @@ fn keeps_one_workspace_per_vault() {
     let open = |folder: &str| {
         app.call(
             "vault_open",
-            json!({ "op_id": op(), "vault_folder": folder }),
+            json!({ "op_id": op(), "vault_folder": folder, "create_new": true }),
         )["vault_id"]
             .clone()
     };
@@ -463,7 +475,10 @@ fn keeps_one_workspace_per_vault() {
 }
 
 fn open_request(folder: Option<&str>) -> crate::vault::VaultOpenReq {
-    serde_json::from_value(json!({ "op_id": op(), "vault_folder": folder })).unwrap()
+    serde_json::from_value(
+        json!({ "op_id": op(), "vault_folder": folder, "create_new": folder.is_some() }),
+    )
+    .unwrap()
 }
 
 fn workspace_directories(data: &Path) -> Vec<String> {
@@ -501,7 +516,12 @@ fn concurrent_first_opens_share_one_workspace() {
     let ids: Vec<Value> = std::thread::scope(|scope| {
         let handles: Vec<_> = states
             .iter()
-            .map(|state| scope.spawn(move || crate::vault::open_vault(state, open_request(None))))
+            .map(|state| {
+                scope.spawn(move || {
+                    let folder = state.pick_folder().unwrap();
+                    crate::vault::open_vault(state, open_request(folder.to_str()))
+                })
+            })
             .collect();
         handles
             .into_iter()

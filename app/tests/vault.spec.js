@@ -95,7 +95,7 @@ for (const cancelFirst of [true, false]) {
 
     const library = page.getByRole("region", { name: "Thư viện" });
     await expect(
-      library.getByRole("button", { name: "Truyện mới" }),
+      library.getByRole("button", { name: "Truyện mới", exact: true }),
     ).toBeEnabled();
     const observed = await page.evaluate(
       () =>

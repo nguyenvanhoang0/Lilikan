@@ -1,4 +1,4 @@
-<!-- Nối bảng Ý tưởng với kho mẫu (phiếu P-B69), xem ở `#/p/idea-panel` và ở cột công cụ của `#/p/tool-rail`. -->
+<!-- Nối bảng Ý tưởng với kho mẫu (phiếu P-B69), xem ở `#/p/idea-panel-sample` và ở cột công cụ của `#/p/tool-rail`. -->
 <script lang="ts">
   import type { FeatureViewProps } from "../../shell/registry";
   import { viewState } from "../../shell/view-state";

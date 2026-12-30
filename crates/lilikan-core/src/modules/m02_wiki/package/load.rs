@@ -146,14 +146,16 @@ fn load_profile(
         require_written(written, "name", name.name_id)?;
     }
     for section in &details.sections {
+        // Mục ở gói chưa viết thì bài ở máy ở lại. Bài khác đã bị `incoming` chặn từ trước.
         tx.execute(
-            "INSERT INTO wiki_sections (profile_id,section_code,position,collapsed,name,parent_section_code,hidden)
-             VALUES (?1,?2,?3,?4,?5,?6,?7)
+            "INSERT INTO wiki_sections (profile_id,section_code,position,collapsed,name,parent_section_code,hidden,
+                body_doc_id) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)
              ON CONFLICT(profile_id,section_code) DO UPDATE SET position=excluded.position,
                 collapsed=excluded.collapsed,name=excluded.name,
-                parent_section_code=excluded.parent_section_code,hidden=excluded.hidden",
+                parent_section_code=excluded.parent_section_code,hidden=excluded.hidden,
+                body_doc_id=coalesce(excluded.body_doc_id,body_doc_id)",
             params![id,section.section_code,section.position,section.collapsed,section.name,
-                section.parent_section_code,section.hidden],
+                section.parent_section_code,section.hidden,section.body_doc_id.as_ref().map(Uuid::as_bytes)],
         )?;
     }
     for placement in stored_placements(tx, scope, details)? {
@@ -463,7 +465,7 @@ fn verify_profile(db: &Connection, expected: &Profile, check: Check) -> Result<b
     let Some(actual) = read_profile(db, expected.id)? else {
         return Ok(false);
     };
-    let Some(details) = actual.details else {
+    let Some(mut details) = actual.details else {
         return Ok(false);
     };
     if expected.owner_scope_id != actual.owner_scope_id
@@ -478,6 +480,14 @@ fn verify_profile(db: &Connection, expected: &Profile, check: Check) -> Result<b
     let Some(expected) = &expected.details else {
         return Ok(true);
     };
+    if matches!(check, Check::Incoming | Check::Imported) {
+        // Như bước nạp: mục ở gói chưa viết thì gói không nói gì về bài ở máy.
+        for (package, local) in expected.sections.iter().zip(&mut details.sections) {
+            if package.body_doc_id.is_none() {
+                local.body_doc_id = None;
+            }
+        }
+    }
     let same_redirects = if check == Check::Imported {
         expected
             .redirects

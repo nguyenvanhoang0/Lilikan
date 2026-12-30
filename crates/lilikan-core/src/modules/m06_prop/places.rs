@@ -25,52 +25,36 @@ enum Affected {
     Turn(Uuid),
 }
 
-#[derive(Clone, Copy)]
-struct Place {
-    chapter: Option<ChapterId>,
-    scene: Option<Uuid>,
-}
-impl Place {
-    fn read(r: &rusqlite::Row<'_>, i: usize) -> rusqlite::Result<Self> {
-        let id = |i| {
-            r.get::<_, Option<[u8; 16]>>(i)
-                .map(|v| v.map(Uuid::from_bytes))
-        };
-        Ok(Self {
-            chapter: id(i)?.map(ChapterId),
-            scene: id(i + 1)?,
-        })
-    }
+impl NarrativePlace {
     fn touched(self, by: &Affected) -> bool {
         match by {
-            Affected::Scenes(ids) => self.scene.is_some_and(|id| ids.contains(&id)),
-            Affected::Chapters(ids) => self.chapter.is_some_and(|id| ids.contains(&id)),
+            Affected::Scenes(ids) => self.scene().is_some_and(|id| ids.contains(&id)),
+            Affected::Chapters(ids) => self.chapter().is_some_and(|id| ids.contains(&id)),
             _ => false,
         }
     }
     fn current(self, order: &NarrativeOrder) -> Self {
-        Self {
-            chapter: order.current_chapter(self.chapter, self.scene),
-            ..self
+        match self {
+            Self::Scene {
+                chapter_id,
+                scene_id,
+            } => Self::Scene {
+                chapter_id: order.current_chapter(chapter_id, Some(scene_id)),
+                scene_id,
+            },
+            _ => self,
         }
-    }
-    // P-M41 lùi về Chương để xếp danh sách. Mốc chưa đặt không dùng được để so.
-    fn position(self, order: &NarrativeOrder, active: &HashSet<ChapterId>) -> Option<(usize, u64)> {
-        if !active.contains(&self.chapter?) {
-            return None;
-        }
-        if let Some(scene) = self.scene {
-            order.scenes.as_ref()?.get(&scene)?.0?;
-        }
-        order.position(self.chapter, self.scene)
     }
 }
 struct Row {
     proposition: Uuid,
-    start: Place,
+    start: NarrativePlace,
     active: bool,
-    turn: Option<Uuid>,
-    place: Place,
+    turn: Option<TurnRow>,
+}
+struct TurnRow {
+    id: Uuid,
+    place: NarrativePlace,
     old: String,
     hidden: bool,
     orphan_hidden: bool,
@@ -79,12 +63,29 @@ impl Row {
     fn affected(&self, by: &Affected) -> bool {
         match by {
             Affected::Proposition(id) => id.is_none_or(|id| id == self.proposition),
-            Affected::Turn(id) => self.turn == Some(*id),
-            _ => self.start.touched(by) || self.place.touched(by),
+            Affected::Turn(id) => self.turn.as_ref().is_some_and(|turn| turn.id == *id),
+            _ => {
+                self.start.touched(by)
+                    || self
+                        .turn
+                        .as_ref()
+                        .is_some_and(|turn| turn.place.touched(by))
+            }
         }
     }
-    fn code(&self, order: &NarrativeOrder, active: &HashSet<ChapterId>) -> &str {
-        if self.place.chapter.is_some_and(|c| !active.contains(&c)) {
+}
+impl TurnRow {
+    fn code(
+        &self,
+        start: NarrativePlace,
+        order: &NarrativeOrder,
+        active: &HashSet<ChapterId>,
+    ) -> &str {
+        // Nền không dựa vào Chương hay cảnh nào nên không có chỗ để mất.
+        if self.place.is_before_story() {
+            return "none";
+        }
+        if self.place.chapter().is_some_and(|c| !active.contains(&c)) {
             return "chapter_archived";
         }
         let Some(scenes) = &order.scenes else {
@@ -94,12 +95,12 @@ impl Row {
                 &self.old
             };
         };
-        if self.place.scene.is_some_and(|s| !scenes.contains_key(&s)) {
+        if self.place.scene().is_some_and(|s| !scenes.contains_key(&s)) {
             return "scene_deleted";
         }
         if let (Some(at), Some(start)) = (
-            self.place.position(order, active),
-            self.start.position(order, active),
+            order.standing(self.place, active),
+            order.standing(start, active),
         ) && at < start
         {
             return "scene_moved";
@@ -111,27 +112,31 @@ impl Row {
 // LEFT JOIN để dời được cả mốc của mệnh đề chưa có lượt.
 fn affected(tx: &Transaction, ctx: ContextId, by: &Affected) -> Result<Vec<Row>, AppError> {
     let mut stmt = tx.prepare_cached(
-        "SELECT p.proposition_id,p.start_chapter_id,p.start_scene_id,o.lifecycle='active',
- t.turn_id,t.chapter_id,t.scene_id,t.orphan_code,t.hidden,t.orphan_hidden
+        "SELECT p.proposition_id,p.start_before_story,p.start_chapter_id,p.start_scene_id,
+ o.lifecycle='active',t.turn_id,t.before_story,t.chapter_id,t.scene_id,t.orphan_code,t.hidden,t.orphan_hidden
  FROM prop_propositions p JOIN objects o ON o.object_id=p.proposition_id
  LEFT JOIN prop_turns t ON t.context_id=p.context_id AND t.proposition_id=p.proposition_id
  WHERE p.context_id=?1 AND o.presence='present'",
     )?;
-    let rows = stmt.query_map([ctx.to_bytes()], |r| {
-        Ok(Row {
-            proposition: uuid(r, 0)?,
-            start: Place::read(r, 1)?,
-            active: r.get(3)?,
-            turn: r.get::<_, Option<[u8; 16]>>(4)?.map(Uuid::from_bytes),
-            place: Place::read(r, 5)?,
-            old: r.get::<_, Option<String>>(7)?.unwrap_or_default(),
-            hidden: r.get::<_, Option<bool>>(8)?.unwrap_or_default(),
-            orphan_hidden: r.get::<_, Option<bool>>(9)?.unwrap_or_default(),
-        })
-    })?;
+    let mut rows = stmt.query([ctx.to_bytes()])?;
     let mut selected = Vec::new();
-    for row in rows {
-        let row = row?;
+    while let Some(r) = rows.next()? {
+        let turn = match r.get::<_, Option<[u8; 16]>>(5)? {
+            Some(id) => Some(TurnRow {
+                id: Uuid::from_bytes(id),
+                place: NarrativePlace::read(r, 6)?,
+                old: r.get(9)?,
+                hidden: r.get(10)?,
+                orphan_hidden: r.get(11)?,
+            }),
+            None => None,
+        };
+        let row = Row {
+            proposition: uuid(r, 0)?,
+            start: NarrativePlace::read(r, 1)?,
+            active: r.get(4)?,
+            turn,
+        };
         if row.affected(by) {
             selected.push(row)
         }
@@ -145,15 +150,15 @@ fn affected_closings(
     tx: &Transaction,
     ctx: ContextId,
     by: &Affected,
-) -> Result<Vec<(Uuid, Place)>, AppError> {
+) -> Result<Vec<(Uuid, NarrativePlace)>, AppError> {
     let mut stmt = tx.prepare_cached(
-        "SELECT proposition_id,chapter_id,scene_id FROM prop_closings
+        "SELECT proposition_id,0,chapter_id,scene_id FROM prop_closings
  WHERE context_id=?1 AND scene_id IS NOT NULL",
     )?;
-    let rows = stmt.query_map([ctx.to_bytes()], |r| Ok((uuid(r, 0)?, Place::read(r, 1)?)))?;
+    let mut rows = stmt.query([ctx.to_bytes()])?;
     let mut selected = Vec::new();
-    for row in rows {
-        let (id, place) = row?;
+    while let Some(r) = rows.next()? {
+        let (id, place) = (uuid(r, 0)?, NarrativePlace::read(r, 1)?);
         if match by {
             Affected::Proposition(target) => target.is_none_or(|target| target == id),
             _ => place.touched(by),
@@ -220,8 +225,8 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
             return Ok(());
         }
         for (proposition, stored) in closings {
-            let chapter = stored.current(&order).chapter;
-            if chapter != stored.chapter {
+            let chapter = stored.current(&order).chapter();
+            if chapter != stored.chapter() {
                 tx.prepare_cached(
                     "UPDATE prop_closings SET chapter_id=?3
                      WHERE context_id=?1 AND proposition_id=?2",
@@ -266,9 +271,9 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
             .ok_or_else(|| AppError::new("db.integrity"))?,
         };
         let mut updated = HashSet::new();
-        for mut row in rows {
+        for row in rows {
             let start = row.start.current(order);
-            if start.chapter != row.start.chapter && updated.insert(row.proposition) {
+            if start != row.start && updated.insert(row.proposition) {
                 tx.prepare_cached(
                     "UPDATE prop_propositions SET start_chapter_id=?3
                      WHERE context_id=?1 AND proposition_id=?2",
@@ -276,27 +281,28 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
                 .execute(params![
                     ctx.to_bytes(),
                     row.proposition.as_bytes(),
-                    start.chapter.map(|c| c.to_bytes())
+                    start.chapter().map(|c| c.to_bytes())
                 ])?;
             }
-            row.start = start;
-            let Some(id) = row.turn else { continue };
-            let stored = row.place.chapter;
-            row.place = row.place.current(order);
-            let code = row.code(order, &active);
+            let Some(mut turn) = row.turn else {
+                continue;
+            };
+            let stored = turn.place;
+            turn.place = stored.current(order);
+            let code = turn.code(start, order, &active);
             let hidden = code != "none"
-                && (row.orphan_hidden
-                    || (code != row.old
+                && (turn.orphan_hidden
+                    || (code != turn.old
                         && hide
                         && matches!(code, "chapter_archived" | "scene_deleted")));
-            if stored != row.place.chapter || code != row.old || hidden != row.orphan_hidden {
+            if stored != turn.place || code != turn.old || hidden != turn.orphan_hidden {
                 tx.prepare_cached(
                     "UPDATE prop_turns SET chapter_id=?2, orphan_code=?3, orphan_hidden=?4
                      WHERE turn_id=?1",
                 )?
                 .execute(params![
-                    id.as_bytes(),
-                    row.place.chapter.map(|c| c.to_bytes()),
+                    turn.id.as_bytes(),
+                    turn.place.chapter().map(|c| c.to_bytes()),
                     code,
                     hidden
                 ])?;
@@ -307,9 +313,9 @@ impl<T: for<'a> timeline::TimelineProvider<Transaction<'a>>> PropositionPlaces<'
                     scope: story.0,
                     context: ctx,
                     proposition: row.proposition,
-                    turn: id,
+                    turn: turn.id,
                     code,
-                    visible: row.active && !row.hidden && !hidden,
+                    visible: row.active && !turn.hidden && !hidden,
                     enabled: on,
                 },
                 now,

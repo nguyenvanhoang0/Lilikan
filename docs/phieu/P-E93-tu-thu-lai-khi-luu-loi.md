@@ -4,29 +4,29 @@
 - **Ảnh hưởng đến** Soạn thảo, tự lưu.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-11 (mức đỏ, TL đã đọc mã xác nhận) và MD-14. **Làm sớm:** đang có thể mất chữ. TL sửa 30/12 theo mô phỏng [#1311](https://github.com/nguyenvanhoang0/Lilikan/pull/1311).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1311 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Mô phỏng** #1311 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E93`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E93`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/workspace/autosave.ts` | dòng 125–286 | 125–286 | 708 |
-| 2 | `app/src/app/DocPane.svelte` | dòng 194–224 | 194–224 | 103 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 989–1049 | 989–1049 | 190 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 1204–1243 | 1204–1243 | 195 |
-| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 120–200 | 120–200 | 279 |
+| 2 | `app/src/app/DocPane.svelte` | dòng 200–230 | 200–230 | 103 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 1206–1265 | 1206–1265 | 293 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 1428–1460 | 1428–1460 | 114 |
+| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 120–202 | 120–202 | 287 |
 | 6 | `docs/phat-trien/Lilikan-Xu-ly-duyet-vong-1-dot-4-2026-12-06.md` | dòng 81–81 | 81–81 | 45 |
 | 7 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 6–13 | 6–13 | 203 |
 | 8 | `app/src/lib/workspace/autosave.ts` | dòng 48–50 | 48–50 | 24 |
-| 9 | `app/src/app/DocPane.svelte` | dòng 254–273 | 254–273 | 55 |
-| 10 | `app/src/app/StudioStatus.svelte` | dòng 208–227 | 208–227 | 58 |
-| 11 | `app/src/app/doc-pane.ts` | dòng 20–46 | 20–46 | 149 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 287–306 | 287–306 | 55 |
+| 10 | `app/src/app/StudioStatus.svelte` | dòng 214–234 | 214–234 | 49 |
+| 11 | `app/src/app/doc-pane.ts` | dòng 21–53 | 21–53 | 209 |
 | 12 | `app/src/lib/workspace/writing-session.ts` | dòng 291–303 | 291–303 | 33 |
 | 13 | `app/src/lib/workspace/writing-session.ts` | dòng 376–391 | 376–391 | 113 |
-| 14 | `app/src/app/StudioPage.svelte` | dòng 1497–1508 | 1497–1508 | 39 |
+| 14 | `app/src/app/StudioPage.svelte` | dòng 1758–1769 | 1758–1769 | 34 |
 
 ## Mục tiêu
 
@@ -78,16 +78,18 @@ Windows cập nhật làm ổ C đầy lúc 21:00, 21:05 lại có chỗ. Tác g
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 2b, 7, 8, 9 đỏ trước khi sửa; dùng đồng hồ giả, không chờ thật.
-- [ ] Bộ thử phiên viết, chuyển quyền, đóng cửa sổ sẵn có đạt; ca nào đòi «dừng sau 3 lần» với lỗi `retry = true` thì đổi theo Bất biến 1, kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 2b, 7, 8, 9 đỏ trước khi sửa; dùng đồng hồ giả, không chờ thật.
+- [x] Bộ thử phiên viết, chuyển quyền, đóng cửa sổ sẵn có đạt; ca nào đòi «dừng sau 3 lần» với lỗi `retry = true` thì đổi theo Bất biến 1, kể tên ở Bàn giao.
 - [ ] **Người kiểm:** làm đầy một ổ ảo trên Windows rồi giải phóng, xem chữ tự lưu lại.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1324 đã duyệt Đạt.
 
 ## Không làm
 
@@ -95,4 +97,20 @@ Windows cập nhật làm ổ C đầy lúc 21:00, 21:05 lại có chỗ. Tác g
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+PR #1324. Đã đọc 14/14. Đọc thêm: `FindBar.svelte` (vị trí dính, để dòng nguyên nhân không đè thanh tìm), `edit-handover.ts`, các bộ thử sẵn có.
+
+- **Kết quả:** lỗi `retry = true` không còn làm vòng lưu dừng. Lượt lỗi giữ `op_id` và nội dung, gửi lại sau 5, 10, 20, 40, rồi mỗi 60 giây; gõ thêm chỉ chờ theo sau. Quá hạn gửi ngay ba lượt rồi vào nhịp đó. `internal.bug` và lỗi khác như cũ. Bỏ phiên thì không gửi lại nữa.
+- **Câu trên màn:** báo từ lượt lỗi thứ hai, kèm giờ của lượt đầu, đứng yên tới khi lưu được hoặc dừng. Cổng kết phiên, sao chép và «Thử lại» báo ngay từ lượt đầu, vì tác giả đang chờ câu trả lời.
+- **Sao chép:** đang lỗi thì chữ thuần lấy thẳng từ trình soạn. Hộp đóng chép chữ của khung đang giữ phiên.
+- **Bộ thử:** 14 ca ở `autosave.test.js`, 10 ca ở `app/tests/save-retry.spec.js`; bảng ô → ca ở thân PR.
+- **Ca cũ đổi theo Bất biến 1:** `session_end flush resends a save left unanswered…` (thêm lượt thứ năm), `accepts a late success after a retryable error…` (lượt ba không còn ở 16,7 giây), `lost replies end in the error…` ở `resume.spec.js` (câu mới). `B13-1`, `B59-8 a failed leave…` (`drafts.spec.js`) và `case 11` (`studio-frames.spec.js`) chỉ nới hạn chờ từ 5 lên 10 giây, vì lượt thử lại nay cách 5 giây.
+- **Khung tạm:** bản sao A24, L3; nợ hình ở `docs/phat-trien/no-hinh/P-E93.md`.
+- **Người kiểm:** ổ ảo đầy trên Windows, chưa làm. Lõi ghi lại được sau khi ổ đầy rồi có chỗ chỉ mới kiểm với lỗi giả ở bộ lệnh mẫu.
+- **Sửa sau duyệt vòng 1:** nới hạn chờ hai ca trên (CI đỏ); thêm ca bấm «Đóng cửa sổ» sau khi app lưu xong phía sau hộp; lượt không có phản hồi cũng thôi gửi lại khi đã bỏ phiên (ca mới, đỏ trên mã cũ: 4 lượt gửi thay vì 1). Đã lấy `main`.
+
+**Câu hỏi cho TL** (TL trả lời 29/12: giữ cả hai)
+
+1. Hộp đóng đổi câu khi app vừa lưu xong lúc hộp còn mở: «Phần vừa sửa đã lưu xong. Đóng bây giờ không mất chữ nào.», nút «Đóng cửa sổ». P-F28 theo.
+2. «Thử lại» gửi ngay một lượt rồi theo tiếp dãy nhịp, không về 5 giây.
+
+**Đóng phiếu (TL, 30/12):** PR #1324 đã gộp vào `main` qua PR ghép #1377. giữ cả hai câu của hộp đóng và cách «Thử lại».

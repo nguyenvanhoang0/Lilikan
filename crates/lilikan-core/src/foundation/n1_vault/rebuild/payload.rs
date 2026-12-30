@@ -49,6 +49,7 @@ pub(super) fn populate(
     let folder = folder.to_str().ok_or_else(|| {
         AppError::new("input.invalid").with_detail("Vault folder is not valid UTF-8")
     })?;
+    codecs.check_required_targets(&source.package.records, &source.module_records)?;
     let module_objects = module_object_ids(source);
     let now = vault.utc_now_ms()?;
     vault.initialize_restored_workspace(manifest.snapshot_commit_seq, |tx| {
@@ -92,6 +93,11 @@ pub(super) fn populate(
         for (name, records) in &source.module_records {
             let codec = codecs.get(name).ok_or_else(|| unreadable(format!("Missing codec: {name}")))?;
             codec.load(tx, records)?;
+        }
+        // Đích của liên kết có thể thuộc mô-đun đứng sau theo tên.
+        for (name, records) in &source.module_records {
+            let codec = codecs.get(name).ok_or_else(|| unreadable(format!("Missing codec: {name}")))?;
+            codec.load_links(tx, records, None)?;
         }
         Ok(())
     }).map_err(package_integrity)

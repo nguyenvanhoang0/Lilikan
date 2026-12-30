@@ -5,17 +5,17 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 5 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 1.
 
 - **Làn** C · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-C39](P-C39-danh-sach-giay-phep-phan-mem.md), [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md), [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md), [P-E90](P-E90-noi-lai-thu-muc-kho.md), [P-E94](P-E94-bao-loi-sao-luu-dung-truyen.md), [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md), [P-E87](P-E87-che-do-tap-trung.md), [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md), [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md), [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), [P-C36](P-C36-mo-kho-lon-nhanh.md), [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md), [P-A87](P-A87-goi-co-y-tuong-gan-vao-canh.md), [P-E25](P-E25-noi-cot-phien-ban.md), [P-E28](P-E28-noi-man-nhap-goi.md), [P-E33](P-E33-luu-tru-tu-trang-truyen.md) ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1153) ([P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) đã gộp #380) ([P-C29](P-C29-dong-goi-cai-dat-windows.md) đã gộp #1225) ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248) ([P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã gộp #484) ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md) đã gộp #1273); **Mở khóa** —
+- **Cần có trước** [P-C39](P-C39-danh-sach-giay-phep-phan-mem.md), [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md), [P-E97](P-E97-tu-sao-luu-khi-ngung-go.md), [P-E90](P-E90-noi-lai-thu-muc-kho.md), [P-E87](P-E87-che-do-tap-trung.md), [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md), [P-A90](P-A90-xuat-mot-truyen-thanh-goi-zip.md), [P-C36](P-C36-mo-kho-lon-nhanh.md), [P-C35](P-C35-tim-tu-hay-gap-tren-kho-lon.md), [P-E28](P-E28-noi-man-nhap-goi.md) ([P-C28](P-C28-bo-do-kho-lon.md) đã gộp #1051) ([P-E20](P-E20-noi-trang-luu-tru.md) đã gộp #1081) ([P-E26](P-E26-noi-viet-tiep.md) đã gộp #1153) ([P-B52](P-B52-on-dinh-ca-tauri-windows-b17-b33-b34.md) đã gộp #380) ([P-C29](P-C29-dong-goi-cai-dat-windows.md) đã gộp #1225) ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248) ([P-B54](P-B54-vong-doi-worker-tim-kiem.md) đã gộp #484) ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md) đã gộp #1273) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247) ([P-A87](P-A87-goi-co-y-tuong-gan-vao-canh.md) đã gộp #1276) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262) ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-E94](P-E94-bao-loi-sao-luu-dung-truyen.md) đã gộp #1322) ([P-E93](P-E93-tu-thu-lai-khi-luu-loi.md) đã gộp #1324); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C30`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C30`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md` | dòng 20–60 | 20–60 | 1.633 |
 | 2 | `docs/quy-trinh/mien-ho-tro.md` | dòng 1–48 | 1–48 | 2.650 |
-| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 71–82 | 71–82 | 232 |
+| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 73–85 | 73–85 | 280 |
 
 ## Mục tiêu
 

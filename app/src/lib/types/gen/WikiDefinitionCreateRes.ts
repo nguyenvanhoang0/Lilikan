@@ -5,6 +5,6 @@
  */
 export type WikiDefinitionCreateRes = { 
 /**
- * Mã trường.
+ * Mã trường mới, hoặc trường đã có ứng với gợi ý. Trường đã có có thể khác kiểu Chữ.
  */
 attribute_code: string, };

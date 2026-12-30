@@ -19,6 +19,8 @@
     readOnly: boolean;
     // Mở hộp «Tạo Chương từ bản thảo…» (phiếu P-B60).
     ontochapter: (draft: DraftRef, index: number) => void;
+    // Không truyền thì dòng không có «Lưu trữ» (phiếu P-E33).
+    onarchive?: ((draft: Draft, index: number) => void) | undefined;
     // Trang vừa đọc lại sau khi một dòng thành Chương: focus về dòng ở chỗ này.
     focusAt?: number | null;
   }
@@ -29,6 +31,7 @@
     docHref,
     readOnly,
     ontochapter,
+    onarchive,
     focusAt = null,
   }: Props = $props();
 
@@ -92,15 +95,26 @@
       {home}
       {first}
       {docHref}
-      action={{
-        label: t("library.promote.open"),
-        locked: readOnly,
-        run: ({ doc_id, title }: Draft, index: number) =>
-          ontochapter(
-            { target: { context_id: home.context_id, doc_id }, title },
-            index,
-          ),
-      }}
+      actions={[
+        {
+          label: t("library.promote.open"),
+          locked: readOnly,
+          run: ({ doc_id, title }: Draft, index: number) =>
+            ontochapter(
+              { target: { context_id: home.context_id, doc_id }, title },
+              index,
+            ),
+        },
+        ...(onarchive
+          ? [
+              {
+                label: t("library.draft.archive"),
+                locked: readOnly,
+                run: onarchive,
+              },
+            ]
+          : []),
+      ]}
     />
   {/if}
 </section>

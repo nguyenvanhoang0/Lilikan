@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** cột Phiên bản, dọn lịch sử.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-13. Luật giữ phải đổi **trước** khi có phiếu nối `prune_history`.
 
-- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E25](P-E25-noi-cot-phien-ban.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n4_versions/retention.rs` | dòng 20–344 | 20–344 | 971 |
-| 2 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 14–25 | 14–25 | 194 |
+| 2 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 16–27 | 16–27 | 194 |
 | 3 | `docs/phieu/P-E25-noi-cot-phien-ban.md` | dòng 75–95 | 75–95 | 468 |
 
 ## Mục tiêu

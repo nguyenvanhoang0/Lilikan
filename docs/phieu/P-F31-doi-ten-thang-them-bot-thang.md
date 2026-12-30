@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 1–140 | 1–140 | 524 |
+| 1 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 1–142 | 1–142 | 539 |
 | 2 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 20–70 | 20–70 | 169 |
 | 3 | `crates/lilikan-core/src/modules/m05_cal/label.rs` | dòng 75–125 | 75–125 | 230 |
 | 4 | `docs/thiet-ke/van-ban/A16-Lich-hu-cau.md` | dòng 40–80 | 40–80 | 282 |

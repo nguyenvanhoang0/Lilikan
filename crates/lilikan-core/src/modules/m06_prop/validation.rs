@@ -170,21 +170,23 @@ pub(super) fn chapter_in_story(
     Ok(())
 }
 
-pub(super) fn start<'a>(
+/// Kiểm chỗ bắt đầu tác giả đưa vào. Nền không cần gì ở kho. Sai trả `input.invalid`.
+pub(super) fn check_start<'a>(
     tx: &Transaction<'a>,
     timeline: &impl timeline::TimelineProvider<Transaction<'a>>,
     story: StoryId,
-    r: &CreateProposition,
-) -> Result<ChapterId, AppError> {
-    let chapter = r
-        .start_chapter_id
-        .ok_or_else(|| invalid("start_chapter_id"))?;
+    context_id: ContextId,
+    place: NarrativePlace,
+) -> Result<(), AppError> {
+    if place.is_before_story() {
+        return Ok(());
+    }
+    let chapter = place.chapter().ok_or_else(|| invalid("start_chapter_id"))?;
     chapter_in_story(tx, story, chapter, "start_chapter_id")?;
-    let Some(scene) = r.start_scene_id else {
-        return Ok(chapter);
+    let Some(scene) = place.scene() else {
+        return Ok(());
     };
     active(tx, story, scene, "tl_scene", "start_scene_id")?;
-    let context_id = r.context_id;
     let result = match timeline.scene_get(
         tx,
         timeline::SceneGetRequest {
@@ -192,7 +194,7 @@ pub(super) fn start<'a>(
             ids: vec![scene],
         },
     ) {
-        Err(e) if e.code == "contract.provider_off" => return Ok(chapter),
+        Err(e) if e.code == "contract.provider_off" => return Ok(()),
         result => result?,
     };
     if !result.scenes.iter().any(|s| s.id == scene) {
@@ -216,5 +218,5 @@ pub(super) fn start<'a>(
     if unit.chapter_id.is_some_and(|placed| placed != chapter) {
         return Err(invalid("start_chapter_id"));
     }
-    Ok(chapter)
+    Ok(())
 }

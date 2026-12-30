@@ -4,18 +4,18 @@
 - **Ảnh hưởng đến** Wiki.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-33. Lõi đã có `reference_profile`, `unreference_profile`, `copy_profile`, chưa có lệnh. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 3.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md), [P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** —
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F16`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F16`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/modules/m02_wiki/scope.rs` | dòng 1–119 | 1–119 | 515 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 1–120 | 1–120 | 422 |
-| 3 | `docs/phieu/P-F12-dung-y-cua-thu-vien-trong-truyen.md` | dòng 24–50 | 24–50 | 421 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 1–120 | 1–120 | 426 |
+| 3 | `docs/phieu/P-F12-dung-y-cua-thu-vien-trong-truyen.md` | dòng 24–50 | 24–50 | 466 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 735–739 | 735–739 | 385 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 64–74 | 64–74 | 95 |
 

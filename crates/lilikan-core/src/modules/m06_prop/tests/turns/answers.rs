@@ -70,13 +70,12 @@ impl Case {
         };
         TurnContent {
             answer: Some(a),
-            scene_id: None,
-            ..self.s.say(self.p, from, to)
+            ..self.s.say(self.p, from, to).in_scene(None)
         }
     }
     fn add(&self, mut r: TurnContent) -> Uuid {
-        if r.scene_id.is_none() {
-            r.scene_id = Some(self.s.scene(Some(r.chapter_id)));
+        if let NarrativePlace::Chapter(chapter) = r.place {
+            r = r.in_scene(Some(self.s.scene(Some(chapter))));
         }
         self.s.create(self.p, &r).unwrap()
     }
@@ -85,7 +84,6 @@ impl Case {
     }
     fn story(&self) -> Uuid {
         self.add(TurnContent {
-            scene_id: None,
             to: [
                 person(self.dung),
                 person(self.lan),
@@ -95,7 +93,7 @@ impl Case {
             ]
             .map(silent)
             .to_vec(),
-            ..self.s.witness(Reader)
+            ..self.s.witness(Reader).in_scene(None)
         });
         let id = self.add(self.speech(self.worker, self.old, answer(self.d)));
         self.add(TurnContent {

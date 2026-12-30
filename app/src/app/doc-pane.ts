@@ -3,6 +3,7 @@ import type { Editor } from "@tiptap/core";
 import type { DocEditor } from "../lib/editor/create-editor";
 import type { AppError } from "../lib/types/gen/AppError";
 import type { EdDocOpenRes } from "../lib/types/gen/EdDocOpenRes";
+import type { Caret } from "../lib/workspace/caret";
 import type { EditPane } from "../lib/workspace/edit-handover";
 
 export interface SavedBody {
@@ -28,6 +29,8 @@ export interface DocPaneApi extends EditPane {
   savedAt(): number | null;
   // Lỗi của lượt lưu gần nhất; `null` khi đã lưu được.
   saveError(): AppError | null;
+  // Giờ của lượt lỗi đầu tiên khi app còn tự thử lại; `null` khi không lỗi hoặc đã thôi thử.
+  retryingSince(): number | null;
   // Lưu lại phần chưa lưu; kết quả đọc ở `saveError`.
   saveAgain(): Promise<void>;
   hasUnsaved(): boolean;
@@ -43,4 +46,12 @@ export interface DocPaneApi extends EditPane {
   canFind(): boolean;
   find(withReplace: boolean): Promise<void>;
   savedBody(): Promise<SavedBody | null>;
+  // Con trỏ hiện tại, kể cả khi phiên viết đã khép.
+  caret(): Caret | null;
+  // Ghi mốc cuối phiên cho bản đã lưu sau cùng, dùng ngay sau khi phiên khép. Lỗi thì ném (phiếu P-E25).
+  markSaved(): Promise<void>;
+  // Lượt nhận quyền kế tiếp mở bản đang viết thay bản chính, giữ con trỏ (phiếu P-E25).
+  openWorkingNext(): void;
+  // Chữ đang trên màn, gồm phần chưa lưu và từ đang ghép; không chạm kho (P-E93). `null`: khung chưa có bài.
+  screenText(): Promise<string | null>;
 }

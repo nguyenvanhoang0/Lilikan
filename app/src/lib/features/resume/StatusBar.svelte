@@ -22,6 +22,10 @@
     save: SaveState;
     // Giờ của lần lưu gần nhất, đã định dạng.
     savedAt?: string;
+    // Lưu lỗi mà app còn tự thử lại: giờ bắt đầu lỗi, đã định dạng.
+    retryingSince?: string;
+    // Lưu lỗi và đã thôi thử: nguyên nhân, đã dịch.
+    cause?: string;
     values: StatusValues;
     enabled: ReadonlySet<StatusItemId>;
     size?: StatusSize;
@@ -38,7 +42,7 @@
     onretry: () => void;
     // Mở Cài đặt › Dữ liệu.
     onbackup: () => void;
-    // Thanh vừa biến mất khi đang giữ focus: nơi dùng đưa focus về vùng viết.
+    // Thanh vừa biến mất, hoặc hết nút lưu, khi đang giữ focus: nơi dùng đưa focus về vùng viết.
     onleave: () => void;
   }
 
@@ -47,6 +51,8 @@
   let {
     save,
     savedAt,
+    retryingSince,
+    cause,
     values,
     enabled,
     size = "medium",
@@ -71,16 +77,18 @@
 
   const visible = $derived(!hidden || save === "error" || backupError);
   const items = $derived(
-    visibleItems(enabled, values, backupError).filter((id) =>
-      offered.includes(id),
-    ),
+    visibleItems(enabled, values).filter((id) => offered.includes(id)),
   );
   const overflow = $derived(items.slice(shown));
-  const saveText = $derived(
-    save === "saved" && values.writing && savedAt !== undefined
-      ? t("resume.status.save.saved_at", { time: savedAt })
-      : t(`resume.status.save.${save}`),
-  );
+  const saveText = $derived.by(() => {
+    if (save === "saved" && values.writing && savedAt !== undefined)
+      return t("resume.status.save.saved_at", { time: savedAt });
+    if (save === "error" && retryingSince !== undefined)
+      return t("resume.status.save.retrying", { time: retryingSince });
+    if (save === "error" && cause !== undefined)
+      return t("resume.status.save.error_cause", { cause });
+    return t(`resume.status.save.${save}`);
+  });
 
   const text = (id: StatusItemId): string => {
     const { key, params } = itemText(id, values);
@@ -154,7 +162,9 @@
     if (!doc || !untrack(() => bar)?.contains(doc.activeElement)) return;
     void tick().then(() => {
       if (doc.activeElement !== doc.body) return;
-      if (bar) saveBlock?.querySelector("button")?.focus();
+      const next = saveBlock?.querySelector("button");
+      // Mục lưu chỉ là chữ thì thanh không còn chỗ giữ focus: trả về vùng viết để chữ gõ tiếp không mất (P-E70).
+      if (bar && next) next.focus();
       else onleave();
     });
   });

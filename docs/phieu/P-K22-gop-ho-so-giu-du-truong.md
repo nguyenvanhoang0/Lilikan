@@ -1,0 +1,84 @@
+# P-K22 · Gộp hai hồ sơ: trường một bên có thì bổ sung, hai bên khác nhau thì tác giả chọn (lõi)
+
+- **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
+- **Ảnh hưởng đến** Wiki.
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 10:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1010-wiki-dung.md), HD-164. TL đã đọc `merge_profiles_with_hooks`: chỉ chuyển giá trị **trỏ tới** hồ sơ, `field_choices` luôn ghi `{}`; trường của chính hồ sơ bị gộp ở lại đó. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md).
+
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-K09](P-K09-gop-ho-so-co-bai-viet.md), [P-E30](P-E30-noi-gop-ho-so-wiki.md) ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md) đã gộp); **Mở khóa** [P-F64](P-F64-chon-truong-khi-gop.md)
+
+## Mục lục đọc
+
+**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K22`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 100–250 | 100–250 | 443 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 268–360 | 268–360 | 399 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/read_model.rs` | dòng 401–426 | 401–426 | 40 |
+| 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1–40 | 1–40 | 400 |
+
+## Mục tiêu
+
+Hồ sơ «Ông lái đò» ghi Tuổi 61, Nghề «Lái đò»; hồ sơ «Ông Sáu» ghi Tuổi 58, chưa có Nghề. Gộp vào «Ông Sáu»: Nghề được bổ sung, Tuổi thì tác giả chọn 58, 61 hay giữ cả hai. Nay gộp xong thì Nghề và 61 biến khỏi trang «Ông Sáu», tưởng như mất.
+
+## Bất biến
+
+1. Không trường nào mất: mỗi giá trị của hồ sơ bị gộp hoặc sang hồ sơ giữ lại, hoặc nằm trong nhật ký gộp để hoàn tác.
+2. Hoàn tác trả đủ cả hai bên như trước lúc gộp; trường đã sửa sau khi gộp thì `conflict.state`, không đổi gì.
+3. Hai bên khác nhau mà không có lựa chọn thì không gộp; lõi không tự chọn thay.
+4. Giá trị có mốc thời gian giữ nguyên mốc.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, chọn 61 | Nghề «Lái đò», Tuổi 61; hoàn tác trả hai hồ sơ như cũ |
+| 2 | Hai bên giống hệt nhau (sau khi bỏ khoảng trắng đầu cuối) | giữ một, không hỏi |
+| 3 | Trường nhận nhiều giá trị | gộp lại, bỏ trùng. Bí danh **không** chép: tên cũ đã đọc qua chuyển hướng |
+| 4 | Khác nhau, chọn «cả hai» ở trường chỉ nhận một giá trị | `input.invalid`; xem trước nói rõ trường nào chỉ chọn được một |
+| 5 | Thiếu lựa chọn cho một trường khác nhau | từ chối, nêu các trường còn thiếu |
+| 6 | Trạng thái theo mốc (M7) | giữ như nay: khác mốc nối chuỗi, mâu thuẫn vào Cần đối chiếu ([P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md)); không bắt chọn lúc gộp |
+| 6b | Tóm tắt, ảnh đại diện | bên trống thì bổ sung, hai bên khác nhau thì tác giả chọn |
+| 6c | Nhãn, loại của hồ sơ | gộp lại, bỏ trùng; hoàn tác trả đúng |
+| 7 | Trường tự tạo cùng tên khác kiểu; mục và trường đang ẩn | thành hai trường, tên kèm «(từ Ông lái đò)»; trường ẩn vẫn chuyển |
+| 8 | Trường trỏ tới hồ sơ thứ ba; trỏ tới chính hồ sơ kia | chuyển như nay; tự trỏ thì vào Cần đối chiếu |
+| 9 | Gộp A vào B, B vào C, hoàn tác | theo thứ tự của [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md) |
+| 10 | Gửi lại cùng `op_id`; nhật ký gộp cũ có `field_choices` rỗng | một lượt; hoàn tác lượt cũ vẫn chạy như nay |
+| 11 | Sao lưu, phục hồi, nhập gói sau khi gộp | đủ |
+
+## Phạm vi sửa
+
+`crates/lilikan-core/src/modules/m02_wiki/` và bộ thử. Cột `field_choices`, `dropped` của `wiki_merges` đã có: không migration. `src-tauri/src/wiki.rs`: tham số lựa chọn của `wiki_profile_merge` và danh sách trường ở `wiki_merge_preview` (hai lệnh của P-E30).
+
+## Hợp đồng
+
+- **Phiên đầu chỉ nộp kế hoạch:** dạng của `field_choices` và `dropped`, bảng trường nào nhận một hay nhiều giá trị, cách ghép với bài viết của P-K09.
+- Hàm gộp nhận danh sách lựa chọn theo mã trường; thêm một hàm **chỉ đọc** trả trường bổ sung, trường khác nhau để [P-E30](P-E30-noi-gop-ho-so-wiki.md) hiện ở xem trước.
+- Lõi dùng hàm đọc trường sẵn có, không tự đọc thẳng bảng.
+- **Gộp cùng đợt với P-F64** (bảng chọn): gộp một mình thì mọi cặp hồ sơ có trường khác nhau bị từ chối mà không có chỗ chọn.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-04, MHT-05, MHT-06; hồ sơ 200 trường.
+- **Ngoài miền:** gộp ba hồ sơ một lượt; điểm độ khớp.
+
+## Tiến độ
+
+- [ ] Kế hoạch
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1, 3 đỏ trước khi sửa.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Giao diện (P-F64).
+
+## Bàn giao
+
+Điền trước khi mở PR.

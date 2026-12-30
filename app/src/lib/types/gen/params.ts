@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 98d38e7966f7a5e6ca64000a4f2f86a1c101ee231ad23dbb263e49ac37f1c7af
+// docs/phat-trien/sqlite/tham_so_mac_dinh.toml · SHA-256 5cb2d9b7129ace7186253d20059805c9b28edd9892a584907aed987e34f18fd8
 
 export const PARAMS = {
   "chan_doan": {
@@ -64,6 +64,8 @@ export const PARAMS = {
     "ghi_khi_doi_dich": true, // Đơn vị: bool
     "gui_lai_toi_da": 3, // Đơn vị: lần
     "nhac_don_phan_dem": 7, // Đơn vị: ngày
+    "thu_lai_khi_loi_dau": 5000, // Đơn vị: ms
+    "thu_lai_khi_loi_tran": 60000, // Đơn vị: ms
     "tu_luu_lang": 1500, // Đơn vị: ms
     "tu_luu_toi_da": 10000, // Đơn vị: ms
   },
@@ -84,11 +86,13 @@ export const PARAMS = {
     "anh_byte_toi_da": 20, // Đơn vị: MiB
     "anh_canh_toi_da": 12000, // Đơn vị: px
     "anh_moi_luot": 24, // Đơn vị: ảnh
+    "ban_thao_doi_moi_luot": 200, // Đơn vị: bản
     "ban_thao_moi_lan": 10, // Đơn vị: dòng
     "ten_toi_da": 200, // Đơn vị: ký tự
   },
   "tim": {
     "cho_dong_worker_tim": 500, // Đơn vị: ms
+    "hien_dang_tim": 200, // Đơn vị: ms
     "lo_cap_nhat_chi_muc": 200, // Đơn vị: sự kiện
     "phien_ban_bo_phan_tich": 1, // Đơn vị: phiên bản
   },

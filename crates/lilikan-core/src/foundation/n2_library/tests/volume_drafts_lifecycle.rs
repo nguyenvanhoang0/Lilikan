@@ -184,6 +184,7 @@ fn list_drafts(vault: &Vault, context_id: ContextId, volume_id: Option<VolumeId>
             volume_id,
             offset: None,
             limit: None,
+            sort: None,
         },
     )
     .unwrap()
@@ -1452,4 +1453,5 @@ fn adjacent_undo_skips_purged_stub_draft_without_failing_volume_restore() {
 }
 mod archive_commands;
 mod archive_numbers;
+mod drafts_move;
 mod undo_volume;

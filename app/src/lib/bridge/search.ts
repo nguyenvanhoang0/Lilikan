@@ -80,12 +80,22 @@ export interface VolumeCoverage {
   chapters: number;
 }
 
+// Mọi Chương của phạm vi, kể cả Chương không khớp, để dải mật độ vẽ đủ (phiếu P-F32).
+export interface ScopeChapter {
+  docId: DocId | null;
+  title: string;
+  position: number;
+  volumeId: VolumeId | null;
+  volumeTitle: string | null;
+}
+
 export interface DraftResults {
   rows: DocResult[];
   counts: SearchCounts;
   // Còn nhiều đoạn hơn counts.segments; lúc đó số Chương và số nháp khớp chưa đếm.
   counts_capped: boolean;
   volumes: VolumeCoverage[];
+  chapters: ScopeChapter[];
 }
 
 export interface WikiNameMatch {

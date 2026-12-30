@@ -99,7 +99,7 @@ pub fn undo_volume_delete(
             neighbors: None,
         };
         let chapters = restore_chapters(tx, &operation, &placements)?;
-        let docs = restore_docs(tx, &operation, &placements)?;
+        let docs = restore_docs(tx, &operation, deletion_op_id, &placements)?;
         let other = move_placements(tx, &operation, hooks)?;
         if !chapters.is_empty() || !docs.is_empty() || !other.is_empty() {
             publish_move(tx, op_id, snapshot.story_id, None, &volume, now)?;
@@ -273,12 +273,19 @@ fn restore_chapters(
 fn restore_docs(
     tx: &Transaction<'_>,
     operation: &VolumeLifecycleOperation<'_>,
+    deletion_op_id: OpId,
     placements: &[PreviousVolumePlacement],
 ) -> Result<Vec<Change>, AppError> {
     let mut changes = Vec::new();
     for placement in placements.iter().filter(|item| item.object_kind == "doc") {
-        let changed = tx.execute(
-            "UPDATE doc_placements SET volume_id = ?3
+        // Khóa ngoài Quyển có thể đã được cấp lại (P-A97), nên trả đúng khóa của dãy trong Quyển.
+        let sort_key: Option<String> = tx
+            .query_row(
+                "UPDATE doc_placements
+             SET volume_id = ?3, sort_key = (
+                 SELECT json_extract(before, '$.sort_key') FROM structure_op_items
+                 WHERE op_id = ?5 AND object_id = ?2 AND object_kind = 'doc'
+                   AND json_extract(before, '$.context_id') = ?6)
              WHERE context_id = ?1 AND doc_id = ?2 AND volume_id IS NULL AND sort_key = ?4
                AND NOT EXISTS (
                    SELECT 1 FROM chapter_docs cd
@@ -287,20 +294,25 @@ fn restore_docs(
                AND EXISTS (
                    SELECT 1 FROM objects o
                    WHERE o.object_id = ?2 AND o.lifecycle != 'purged_stub'
-               )",
-            params![
-                operation.context_id.to_bytes(),
-                placement.object_id.as_bytes(),
-                operation.volume_id.to_bytes(),
-                placement.sort_key,
-            ],
-        )?;
-        if changed != 0 {
+               )
+             RETURNING sort_key",
+                params![
+                    operation.context_id.to_bytes(),
+                    placement.object_id.as_bytes(),
+                    operation.volume_id.to_bytes(),
+                    placement.sort_key,
+                    deletion_op_id.to_bytes(),
+                    operation.context_id.0.to_string(),
+                ],
+                |row| row.get(0),
+            )
+            .optional()?;
+        if let Some(sort_key) = sort_key {
             changes.push(Change {
                 object_id: placement.object_id,
                 kind: "doc",
                 before: Some(json!({ "context_id": operation.context_id, "volume_id": null, "sort_key": placement.sort_key })),
-                after: Some(json!({ "context_id": operation.context_id, "volume_id": operation.volume_id, "sort_key": placement.sort_key })),
+                after: Some(json!({ "context_id": operation.context_id, "volume_id": operation.volume_id, "sort_key": sort_key })),
                 neighbors: None,
             });
         }

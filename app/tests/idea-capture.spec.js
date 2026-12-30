@@ -121,7 +121,7 @@ async function expectBigTargets(root) {
 
 test.describe("quick idea", () => {
   test("saving returns the caret and raises the count", async ({ page }) => {
-    await open(page, "idea-quick");
+    await open(page, "idea-quick-sample");
     await expect(count(page)).toHaveText("Ý tưởng · 17");
     await select(page, { paragraph: 1, offset: 7 });
     await page.keyboard.press("Control+Shift+I");
@@ -144,7 +144,7 @@ test.describe("quick idea", () => {
   test("saving and cancelling both restore a selected range", async ({
     page,
   }) => {
-    await open(page, "idea-quick");
+    await open(page, "idea-quick-sample");
     for (const finish of ["Enter", "Escape"]) {
       await select(
         page,
@@ -169,7 +169,7 @@ test.describe("quick idea", () => {
       page,
     }) => {
       await page.emulateMedia({ colorScheme: theme });
-      await open(page, "idea-panel");
+      await open(page, "idea-panel-sample");
       const [hint, muted] = await quickField(page).evaluate((input) => [
         globalThis.getComputedStyle(input, "::placeholder").color,
         globalThis.getComputedStyle(input.parentElement.querySelector("small"))
@@ -179,7 +179,7 @@ test.describe("quick idea", () => {
     });
 
   test("a blank line is refused at the field", async ({ page }) => {
-    await open(page, "idea-quick");
+    await open(page, "idea-quick-sample");
     await select(page, { paragraph: 0, offset: 3 });
     await page.keyboard.press("Control+Shift+I");
     await page.keyboard.type("   ");
@@ -194,7 +194,7 @@ test.describe("quick idea", () => {
   test("Enter and Escape belong to the input method while composing", async ({
     page,
   }) => {
-    await open(page, "idea-quick");
+    await open(page, "idea-quick-sample");
     await select(page, { paragraph: 0, offset: 3 });
     await page.keyboard.press("Control+Shift+I");
     const commit = await compose(page, quickField(page), "triều");
@@ -211,7 +211,7 @@ test.describe("quick idea", () => {
   test("clicking elsewhere keeps the text for the next time", async ({
     page,
   }) => {
-    await open(page, "idea-quick");
+    await open(page, "idea-quick-sample");
     await select(page, { paragraph: 0, offset: 3 });
     await page.keyboard.press("Control+Shift+I");
     await page.keyboard.type("chưa xong");
@@ -227,7 +227,7 @@ test.describe("quick idea", () => {
   test("the menu opens the same box; Escape returns to its button", async ({
     page,
   }) => {
-    await open(page, "idea-quick");
+    await open(page, "idea-quick-sample");
     const tools = button(page, "Thêm công cụ");
     await expect(tools.locator("svg")).toHaveCount(1);
     await tools.click();
@@ -260,7 +260,7 @@ test.describe("quick idea", () => {
       page,
     }) => {
       await page.setViewportSize(size);
-      await open(page, "idea-quick");
+      await open(page, "idea-quick-sample");
       await select(page, place);
       if (name === "the right edge") await page.keyboard.press("End");
       await editor(page).evaluate((root) => {
@@ -290,7 +290,7 @@ test.describe("quick idea", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await open(page, "idea-quick");
+    await open(page, "idea-quick-sample");
     await select(page, { paragraph: 3, offset: -1 });
     await page.keyboard.press("Control+Shift+I");
     await page.setViewportSize({ width: 700, height: 900 });
@@ -306,19 +306,19 @@ test.describe("quick idea", () => {
   test("a standalone draft sends its ideas to the library", async ({
     page,
   }) => {
-    await open(page, "idea-quick", "doc=draft");
+    await open(page, "idea-quick-sample", "doc=draft");
     await expect(count(page)).toHaveText("Ý tưởng · 4");
     await page.keyboard.press("Control+Shift+I");
     await page.keyboard.type("Ý của Thư viện");
     await page.keyboard.press("Enter");
     await expect(count(page)).toHaveText("Ý tưởng · 5");
-    await open(page, "idea-panel");
+    await open(page, "idea-panel-sample");
     await pick(page, scopeFilter(page), "Độc lập");
     await expect(idea(page, "Ý của Thư viện")).toBeVisible();
   });
 
   test("read-only, off and busy", async ({ page }) => {
-    await open(page, "idea-quick", "state=read_only");
+    await open(page, "idea-quick-sample", "state=read_only");
     await expect(frame(page)).toContainText("Kho đang mở chỉ đọc.");
     await page.keyboard.press("Control+Shift+I");
     await expect(quickField(page)).toHaveCount(0);
@@ -327,14 +327,14 @@ test.describe("quick idea", () => {
       page.getByRole("menuitem", { name: /Ghi ý nhanh/ }),
     ).toBeDisabled();
 
-    await open(page, "idea-quick", "state=off");
+    await open(page, "idea-quick-sample", "state=off");
     await expect(frame(page)).toContainText(
       "Ý tưởng đang tắt ở phạm vi này. Ý đã ghi vẫn nằm trong kho. Bật lại ở Bộ công cụ.",
     );
     await page.keyboard.press("Control+Shift+I");
     await expect(quickField(page)).toHaveCount(0);
 
-    await open(page, "idea-quick", "state=busy");
+    await open(page, "idea-quick-sample", "state=busy");
     await editor(page).click();
     await page.keyboard.press("Control+Shift+I");
     await page.keyboard.type("giữ chữ này");
@@ -362,7 +362,7 @@ test.describe("triage", () => {
   test("twelve ideas by keyboard, then three undos from the end", async ({
     page,
   }) => {
-    await open(page, "idea-triage");
+    await open(page, "idea-triage-sample");
     await expect(card(page)).toBeFocused();
     await expect(meta(page)).toHaveText(
       `${STORY} · thứ tự lúc bắt đầu · 1 / 12`,
@@ -386,7 +386,7 @@ test.describe("triage", () => {
       await expect(card(page)).toBeFocused();
     }
     // Ý vừa ra khỏi Lưu trữ có lại trong danh sách; ý còn lưu trữ thì không.
-    await open(page, "idea-panel");
+    await open(page, "idea-panel-sample");
     await pick(page, scopeFilter(page), "Trong Truyện này");
     await expect(idea(page, seen[9])).toContainText("Mới");
     await expect(idea(page, seen[10])).toContainText("Mới");
@@ -399,7 +399,7 @@ test.describe("triage", () => {
   test("the mouse does the same, and undo stays reachable at the end", async ({
     page,
   }) => {
-    await open(page, "idea-triage", "scope=library");
+    await open(page, "idea-triage-sample", "scope=library");
     await expect(meta(page)).toContainText("1 / 1");
     await button(page, "Lưu trữ").click();
     await expect(frame(page)).toContainText("Đã duyệt hết lượt này.");
@@ -417,7 +417,7 @@ test.describe("triage", () => {
     await expect(page).toHaveURL(/#\/p$/);
     await expect(toast(page)).toContainText("Đã lưu vị trí duyệt.");
 
-    await open(page, "idea-triage");
+    await open(page, "idea-triage-sample");
     await expect(frame(page)).toContainText("đang ở ý 5 / 12");
     await expect(button(page, "Tiếp tục")).toBeFocused();
     await page.keyboard.press("Enter");
@@ -429,7 +429,7 @@ test.describe("triage", () => {
     await expect(meta(page)).toContainText("4 / 12");
     await button(page, "Dừng và lưu vị trí").click();
 
-    await open(page, "idea-triage");
+    await open(page, "idea-triage-sample");
     await button(page, "Bắt đầu lại").click();
     // Lượt mới chụp lại danh sách: ý đã Giữ, Để sau không còn «Mới».
     await expect(meta(page)).toContainText("1 / 10");
@@ -444,14 +444,14 @@ test.describe("triage", () => {
     const first = await cardTitle(page).innerText();
     await titles(page, Array(4).fill("ArrowRight"));
     await button(page, "Dừng và lưu vị trí").click();
-    await open(page, "idea-triage");
+    await open(page, "idea-triage-sample");
     await button(page, "Bắt đầu lại").click();
     await expect(meta(page)).toContainText("1 / 12");
     await expect(cardTitle(page)).toHaveText(first);
   });
 
   test("a refused undo says why and changes nothing", async ({ page }) => {
-    await open(page, "idea-triage", CONFLICT);
+    await open(page, "idea-triage-sample", CONFLICT);
     const [graded] = await titles(page, ["g"]);
     const next = await cardTitle(page).innerText();
     await page.keyboard.press("Control+z");
@@ -464,7 +464,7 @@ test.describe("triage", () => {
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("alert")).toHaveCount(0);
     await expect(button(page, "Vẫn hoàn tác")).toHaveCount(0);
-    await open(page, "idea-panel", CONFLICT);
+    await open(page, "idea-panel-sample", CONFLICT);
     await pick(page, scopeFilter(page), "Trong Truyện này");
     await expect(idea(page, graded)).toContainText("Giữ");
   });
@@ -472,7 +472,7 @@ test.describe("triage", () => {
   test("a changed idea can still be undone, then the steps before it", async ({
     page,
   }) => {
-    await open(page, "idea-triage", CONFLICT);
+    await open(page, "idea-triage-sample", CONFLICT);
     const [first, graded] = await titles(page, ["ArrowRight", "g"]);
     // Nhấn lại Ctrl+Z không tự ghi đè: phải bấm nút.
     await page.keyboard.press("Control+z");
@@ -489,7 +489,7 @@ test.describe("triage", () => {
   });
 
   test("the step of an idea that is gone can be dropped", async ({ page }) => {
-    await open(page, "idea-triage", CONFLICT);
+    await open(page, "idea-triage-sample", CONFLICT);
     // Ở tình huống này, ý vừa Lưu trữ bị xóa hẳn ở nơi khác.
     const [first, , third] = await titles(page, ["ArrowRight", "a", "x"]);
     await page.keyboard.press("Control+z");
@@ -509,7 +509,7 @@ test.describe("triage", () => {
   test("a refused undo at the end of the run has the same way out", async ({
     page,
   }) => {
-    await open(page, "idea-triage", `${CONFLICT}&scope=library`);
+    await open(page, "idea-triage-sample", `${CONFLICT}&scope=library`);
     const [graded] = await titles(page, ["s"]);
     await expect(frame(page)).toContainText("Đã duyệt hết lượt này.");
     await button(page, "Hoàn tác").click();
@@ -522,7 +522,7 @@ test.describe("triage", () => {
   test("stopping and opening the full idea are borderless", async ({
     page,
   }) => {
-    await open(page, "idea-triage");
+    await open(page, "idea-triage-sample");
     for (const name of ["Dừng và lưu vị trí", "Mở ý đầy đủ"])
       await expect(button(page, name)).toHaveCSS(
         "border-top-color",
@@ -531,7 +531,7 @@ test.describe("triage", () => {
   });
 
   test("grading keys need the card and no Ctrl or Alt", async ({ page }) => {
-    await open(page, "idea-triage");
+    await open(page, "idea-triage-sample");
     for (const key of ["Control+g", "Alt+s", "Control+a", "Alt+ArrowUp"])
       await page.keyboard.press(key);
     await expect(meta(page)).toContainText("1 / 12");
@@ -551,7 +551,7 @@ test.describe("triage", () => {
     test(`a wide filter asks for one scope first: ${query}`, async ({
       page,
     }) => {
-      await open(page, "idea-triage", query);
+      await open(page, "idea-triage-sample", query);
       await expect(card(page)).toHaveCount(0);
       await expect(frame(page)).toContainText("Chọn ý cần duyệt");
       await page.getByRole("radio", { name: "Thư viện" }).check();
@@ -564,7 +564,7 @@ test.describe("triage", () => {
     });
 
   test("read-only, busy, first and off", async ({ page }) => {
-    await open(page, "idea-triage", "state=read_only");
+    await open(page, "idea-triage-sample", "state=read_only");
     await expect(frame(page)).toContainText("Kho đang mở chỉ đọc.");
     await expect(card(page)).toBeFocused();
     const first = await cardTitle(page).innerText();
@@ -580,7 +580,7 @@ test.describe("triage", () => {
     await expect(button(page, "Hoàn tác")).toBeDisabled();
     await expect(button(page, "Mở ý đầy đủ")).toBeEnabled();
 
-    await open(page, "idea-triage", "state=busy");
+    await open(page, "idea-triage-sample", "state=busy");
     await page.keyboard.press("g");
     await expect(meta(page)).toContainText("1 / 12");
     await expect(frame(page)).toContainText("Kho đang bận.");
@@ -588,11 +588,11 @@ test.describe("triage", () => {
     await button(page, "Giữ").click();
     await expect(meta(page)).toContainText("2 / 12");
 
-    await open(page, "idea-triage", "state=first");
+    await open(page, "idea-triage-sample", "state=first");
     await expect(frame(page)).toContainText("Chưa có ý tưởng nào.");
     await expect(card(page)).toHaveCount(0);
 
-    await open(page, "idea-triage", "state=off");
+    await open(page, "idea-triage-sample", "state=off");
     await expect(frame(page)).toContainText("Ý tưởng đang tắt ở phạm vi này.");
     await expect(card(page)).toHaveCount(0);
   });
@@ -600,7 +600,7 @@ test.describe("triage", () => {
 
 test.describe("idea panel", () => {
   test("four scopes in a dropdown, attached ideas first", async ({ page }) => {
-    await open(page, "idea-panel");
+    await open(page, "idea-panel-sample");
     await expect(scopeFilter(page)).toContainText("Gắn với bản thảo này");
     await expect(page.locator("[data-idea]")).toHaveCount(4);
     await expect(idea(page, "Lá thư cha để lại")).toContainText(
@@ -626,7 +626,7 @@ test.describe("idea panel", () => {
   });
 
   test("capturing in the panel adds an idea to the story", async ({ page }) => {
-    await open(page, "idea-panel");
+    await open(page, "idea-panel-sample");
     await quickField(page).click();
     await page.keyboard.type("#đèn @Hạnh giữ lửa");
     await page.keyboard.press("Enter");
@@ -646,7 +646,7 @@ test.describe("idea panel", () => {
   });
 
   test("attaching to the open chapter, with undo", async ({ page }) => {
-    await open(page, "idea-panel");
+    await open(page, "idea-panel-sample");
     await pick(page, scopeFilter(page), "Trong Truyện này");
     const title = "Cây cầu ván thiếu một nhịp";
     const more = idea(page, title).getByRole("button");
@@ -677,7 +677,7 @@ test.describe("idea panel", () => {
   test("the target list filters; composing Enter does not submit", async ({
     page,
   }) => {
-    await open(page, "idea-panel");
+    await open(page, "idea-panel-sample");
     await idea(page, "Lá thư cha để lại").getByRole("button").click();
     await page.getByRole("menuitem", { name: "Gắn vào Chương…" }).click();
     const dialog = page.getByRole("dialog", { name: "Gắn nơi dùng" });
@@ -697,13 +697,13 @@ test.describe("idea panel", () => {
   });
 
   test("first, read-only, busy and off", async ({ page }) => {
-    await open(page, "idea-panel", "state=first");
+    await open(page, "idea-panel-sample", "state=first");
     await expect(frame(page)).toContainText("Chưa có ý gắn với Chương này.");
     await button(page, "Xem ý của cả Truyện").click();
     await expect(scopeFilter(page)).toContainText("Trong Truyện này");
     await expect(scopeFilter(page)).toBeFocused();
 
-    await open(page, "idea-panel", "state=read_only");
+    await open(page, "idea-panel-sample", "state=read_only");
     await expect(quickField(page)).toBeDisabled();
     await expect(page.locator("[data-idea]")).toHaveCount(4);
     await idea(page, "Lá thư cha để lại").getByRole("button").click();
@@ -713,12 +713,12 @@ test.describe("idea panel", () => {
     await page.keyboard.press("Escape");
     await expect(button(page, "Mở trong Thư viện")).toBeEnabled();
 
-    await open(page, "idea-panel", "state=busy");
+    await open(page, "idea-panel-sample", "state=busy");
     await quickField(page).fill("giữ chữ");
     await quickField(page).press("Enter");
     await expect(quickField(page)).toHaveValue("giữ chữ");
 
-    await open(page, "idea-panel", "state=off");
+    await open(page, "idea-panel-sample", "state=off");
     await expect(frame(page)).toContainText("Ý tưởng đang tắt ở phạm vi này.");
     await expect(quickField(page)).toHaveCount(0);
     await expect(page.locator("[data-idea]")).toHaveCount(0);
@@ -726,7 +726,7 @@ test.describe("idea panel", () => {
 
   test("fits a 240 px column", async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 900 });
-    await open(page, "idea-panel");
+    await open(page, "idea-panel-sample");
     const tool = page.locator('[data-feature-frame="tool"]');
     await tool.evaluate((element) => {
       element.style.inlineSize = "240px";
@@ -749,7 +749,7 @@ test.describe("idea panel", () => {
       page,
     }) => {
       await page.setViewportSize({ width: 1100, height: 900 });
-      await open(page, "idea-panel");
+      await open(page, "idea-panel-sample");
       const tool = page.locator('[data-feature-frame="tool"]');
       await tool.evaluate((element, letterSpacing) => {
         element.style.inlineSize = "240px";
@@ -769,7 +769,7 @@ test.describe("idea panel", () => {
     page,
   }) => {
     await open(page, "tool-rail");
-    await page.locator('[data-tool-button="idea-panel"]').click();
+    await page.locator('[data-tool-button="idea-panel-sample"]').click();
     await quickField(page).fill("gõ dở");
     await expect(page.locator("[data-idea]")).toHaveCount(4);
     await button(page, "Lệnh của bảng Ý tưởng").click();
@@ -787,7 +787,7 @@ test.describe("idea panel", () => {
   test("attaching while the vault is busy keeps the dialog", async ({
     page,
   }) => {
-    await open(page, "idea-panel", "state=busy");
+    await open(page, "idea-panel-sample", "state=busy");
     await pick(page, scopeFilter(page), "Trong Truyện này");
     const title = "Cây cầu ván thiếu một nhịp";
     await idea(page, title).getByRole("button").click();
@@ -806,7 +806,7 @@ test.describe("idea panel", () => {
   // Thông báo chung nằm dưới hộp thoại đang mở: trong cửa sổ lớn, kết quả phải bấm được ngay trong bảng.
   async function openLarge(page) {
     await open(page, "tool-rail");
-    await page.locator('[data-tool-button="idea-panel"]').click();
+    await page.locator('[data-tool-button="idea-panel-sample"]').click();
     await button(page, "Lệnh của bảng Ý tưởng").click();
     await page.getByRole("menuitem", { name: "Mở cửa sổ lớn" }).click();
     return page.getByRole("dialog", { name: "Ý tưởng" });
@@ -859,7 +859,7 @@ test.describe("idea panel", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 1200 });
     await open(page, "tool-rail");
-    await page.locator('[data-tool-button="idea-panel"]').click();
+    await page.locator('[data-tool-button="idea-panel-sample"]').click();
     const body = page.locator("[data-tool-body]");
     const inner = await body.evaluate((element) => {
       const { paddingLeft, paddingRight, paddingBottom } =
@@ -887,7 +887,11 @@ test.describe("idea panel", () => {
   });
 });
 
-for (const view of ["idea-triage", "idea-quick", "idea-panel"])
+for (const view of [
+  "idea-triage-sample",
+  "idea-quick-sample",
+  "idea-panel-sample",
+])
   test(`${view} has large targets and no sideways scroll at 1100 px`, async ({
     page,
   }) => {

@@ -55,6 +55,14 @@ pub(crate) fn wiki_profile_rename(
 }
 
 #[tauri::command]
+pub(crate) fn wiki_profile_summary_set(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileSummarySetReq,
+) -> Result<commands::WikiProfileSummarySetRes, AppError> {
+    commands::wiki_profile_summary_set(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
 pub(crate) fn wiki_profile_types_set(
     state: State<'_, AppState>,
     req: WikiProfileTypesSetReq,
@@ -124,6 +132,14 @@ pub(crate) fn wiki_section_create(
     req: commands::WikiSectionCreateReq,
 ) -> Result<commands::WikiSectionCreateRes, AppError> {
     commands::wiki_section_create(&state.session()?.vault, req, utc_now_ms()?)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_section_body_create(
+    state: State<'_, AppState>,
+    req: commands::WikiSectionBodyCreateReq,
+) -> Result<commands::WikiSectionBodyCreateRes, AppError> {
+    commands::wiki_section_body_create(&state.session()?.vault, req, utc_now_ms()?)
 }
 
 #[tauri::command]

@@ -82,8 +82,8 @@
   <p>{lead}</p>
   {#if lines.length > 0}<GroupList {lines} />{/if}
   <p class="note">
-    {t(
-      chapter ? "archive.preview.chapter_note" : "archive.preview.volume_note",
-    )}
+    {chapter
+      ? `${t("archive.preview.chapter_note_timeline")} ${t("archive.preview.chapter_note_wiki")}`
+      : t("archive.preview.volume_note")}
   </p>
 </PreviewDialog>

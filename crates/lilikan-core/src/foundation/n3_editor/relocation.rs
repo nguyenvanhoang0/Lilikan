@@ -10,12 +10,19 @@ impl Editor {
         doc_id: DocId,
         relocate: impl FnOnce(&Transaction<'_>, bool) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
+        self.with_drafts_move(|tx, editing| relocate(tx, editing == Some(doc_id)))
+    }
+
+    /// Như [`Editor::with_draft_move`] cho lượt nhiều Doc. Bên gọi nhận Doc đang có khung giữ quyền
+    /// rồi tự xét trong tập của mình, vì lượt hoàn tác chỉ biết tập đó sau khi đọc lịch sử.
+    pub(in crate::foundation) fn with_drafts_move<T>(
+        &self,
+        relocate: impl FnOnce(&Transaction<'_>, Option<DocId>) -> Result<T, AppError>,
+    ) -> Result<T, AppError> {
         let grant = self.lock_grant()?;
-        let is_editing = grant
-            .as_ref()
-            .is_some_and(|grant| grant.target.doc_id == doc_id);
+        let editing = grant.as_ref().map(|grant| grant.target.doc_id);
         self.vault
-            .write(DbFile::Workspace, |tx| relocate(tx, is_editing))
+            .write(DbFile::Workspace, |tx| relocate(tx, editing))
     }
 }
 

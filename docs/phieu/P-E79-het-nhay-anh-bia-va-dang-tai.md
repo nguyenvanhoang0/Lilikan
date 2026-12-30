@@ -2,27 +2,27 @@
 
 - **Tạo lúc** 2026-12-29 18:45 (UTC+07:00)
 - **Ảnh hưởng đến** mọi màn dùng `LoadingState`, ảnh bìa.
-- **Bản sửa của** Không có. Gộp P-E80 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows. **Làm sớm.**
+- **Bản sửa của** Không có. Gộp P-E80 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án báo 29/12 18:28: «app bị nháy ở nhiều nơi». TL đo từng khung hình trên `main` ngày 29/12, Chromium 1.440 × 900, dữ liệu mẫu, mỗi lệnh trễ 25 ms; chưa đo trên Windows. **Làm sớm.** TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**11 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E79`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E79`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/library/StoredImage.svelte` | dòng 1–82 | 1–82 | 281 |
 | 2 | `app/src/lib/features/library/CoverField.svelte` | dòng 30–96 | 30–96 | 206 |
 | 3 | `app/src/lib/ui/basic/LoadingState.svelte` | dòng 1–31 | 1–31 | 101 |
-| 4 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 283–325 | 283–325 | 138 |
+| 4 | `app/src/lib/features/structure/LiveChapters.svelte` | dòng 287–329 | 287–329 | 138 |
 | 5 | `app/src/lib/features/library/story-reader.svelte.ts` | dòng 40–120 | 40–120 | 322 |
-| 6 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–95 | 1–95 | 340 |
+| 6 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–117 | 1–117 | 403 |
 | 7 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 30–80 | 30–80 | 230 |
 | 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 244 |
-| 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–66 | 1–66 | 292 |
-| 10 | `app/src/app/App.svelte` | dòng 339–369 | 339–369 | 146 |
+| 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–73 | 1–73 | 342 |
+| 10 | `app/src/app/App.svelte` | dòng 368–398 | 368–398 | 186 |
 | 11 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 162–174 | 162–174 | 252 |
 
 ## Mục tiêu
@@ -57,6 +57,7 @@ Truyện có ảnh bìa. Đổi trạng thái Chương 3 sang «Đã xong»: ch�
 - Trình đọc màn hình: chỉ báo «Đang tải…» khi chữ thật sự hiện. Vùng có `aria-busy` giữ như nay.
 - Nút bấm đang bận, `Spinner` trong nút và thẻ việc nền không thuộc phiếu này.
 - Nhãn hiện trước là **hình**, không phải kết quả: trong lúc chờ, nút khóa như nay; đọc lại xong thì lấy theo lõi.
+- Màn Timeline của Truyện (`features/timeline/`) cũng mất thanh công cụ khi đang tải: vẽ thanh mờ và ba hàng chờ, có `aria-busy`, ngay cả lần tải đầu (HD-172); phiếu cho phép chạm thư mục đó.
 
 ## Miền hỗ trợ
 

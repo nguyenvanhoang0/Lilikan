@@ -8,6 +8,7 @@
   import { t } from "../../i18n/translate";
   import type { FeatureView } from "../../shell/registry";
   import Button from "../../ui/basic/Button.svelte";
+  import { nextIndex } from "../../ui/basic/roving";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
@@ -36,9 +37,17 @@
     params: URLSearchParams;
     // Bề rộng ray và cột đang chiếm của bố cục.
     onfootprint?: (width: number) => void;
+    // Esc trên ray: trả focus về vùng viết.
+    onleave?: () => void;
   }
 
-  let { tools, navSide = "left", params, onfootprint }: Props = $props();
+  let {
+    tools,
+    navSide = "left",
+    params,
+    onfootprint,
+    onleave,
+  }: Props = $props();
 
   const id = $props.id();
   let arrangement = $state.raw(DEFAULT_ARRANGEMENT);
@@ -73,6 +82,11 @@
   function openTool(toolId: string): void {
     openId = toolId;
     lastId = toolId;
+  }
+
+  // Mở một bảng từ nơi khác, như thanh trạng thái (P-E25). Bảng tác giả đã ẩn thì thôi.
+  export function show(toolId: string): void {
+    if (shown.some(({ id }) => id === toolId)) openTool(toolId);
   }
 
   function closePanel(): void {
@@ -113,6 +127,29 @@
     }
     const next = shown.find((tool) => tool.id === lastId) ?? shown[0];
     if (next) openTool(next.id);
+  }
+
+  // ↑ ↓ Home End đi giữa các nút của ray, kể cả «Sắp xếp và ẩn» (T4 §4). Lớp «Sắp xếp và ẩn» đang mở tự nhận Esc trước.
+  function onRailKey(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.altKey || event.metaKey || isComposing(event))
+      return;
+    const buttons = Array.from(
+      rail?.querySelectorAll<HTMLElement>(
+        '[data-tool-button], button[aria-haspopup="dialog"]',
+      ) ?? [],
+    );
+    const at = buttons.findIndex((button) => button === event.target);
+    if (at < 0) return;
+    if (event.key === "Escape") {
+      if (!onleave) return;
+      event.preventDefault();
+      onleave();
+      return;
+    }
+    const next = nextIndex(event.key, at, buttons.length, "vertical");
+    if (next === null) return;
+    event.preventDefault();
+    buttons[next].focus();
   }
 
   function onGripDown(event: PointerEvent): void {
@@ -199,7 +236,13 @@
       {/key}
     </section>
   {/if}
-  <nav class="rail" aria-label={t("tool_rail.rail")} bind:this={rail}>
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions (Khung chỉ nghe phím nổi lên từ các nút.) -->
+  <nav
+    class="rail"
+    aria-label={t("tool_rail.rail")}
+    bind:this={rail}
+    onkeydown={onRailKey}
+  >
     <div class="buttons">
       {#each shown as tool (tool.id)}
         <RailButton

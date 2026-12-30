@@ -13,6 +13,19 @@ export const TOOLS = [
 ] as const;
 export type Tool = (typeof TOOLS)[number];
 
+// Nét vẽ của A0 (`EP`).
+export const FORMAT_ICONS = {
+  undo: "M8 8H4V4M4 8c4-5 12-4 15 1 3 5-.5 11-6.5 11H10",
+  redo: "M16 8h4V4M20 8C16 3 8 4 5 9c-3 5 .5 11 6.5 11H14",
+  bold: "M6 4h7a4 4 0 0 1 0 8H6Zm0 8h8a4 4 0 0 1 0 8H6Z",
+  italic: "M11 4h8M5 20h8M15 4 9 20",
+  brackets: "M8 4c-2 2-3 5-3 8s1 6 3 8M16 4c2 2 3 5 3 8s-1 6-3 8",
+  insert: "M12 5v14M5 12h14",
+  search:
+    "M15.6 15.6 21 21M17.6 10.8a6.8 6.8 0 1 1-13.6 0 6.8 6.8 0 0 1 13.6 0Z",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+} as const;
+
 export interface FormatEntry {
   readonly id: string;
   readonly label: string;
@@ -27,7 +40,7 @@ export interface FormatEntry {
 }
 
 export interface FormatGroup {
-  readonly id: Tool | "symbols";
+  readonly id: Tool | "symbols" | "brackets";
   // Tiêu đề nhóm; chỉ nhóm lưới ký hiệu có.
   readonly heading?: string;
   readonly entries: readonly FormatEntry[];
@@ -52,6 +65,28 @@ export const SYMBOLS = [
   ["‘", "studio.format.symbol_single_open"],
   ["’", "studio.format.symbol_single_close"],
 ] as const;
+
+// Dấu bọc vùng chọn, thứ tự theo T2 §3.
+const BRACKETS = [
+  ["(", ")", "studio.selection.bracket_round"],
+  ["[", "]", "studio.selection.bracket_square"],
+  ["“", "”", "studio.selection.bracket_double"],
+  ["«", "»", "studio.selection.bracket_guillemet"],
+  ["— ", " —", "studio.selection.bracket_dash"],
+] as const;
+
+export function bracketGroup(disabled: boolean): FormatGroup {
+  return {
+    id: "brackets",
+    entries: BRACKETS.map(([open, close, key]) => ({
+      id: key,
+      label: t(key),
+      command: { type: "wrap", open, close },
+      role: "menuitem",
+      disabled,
+    })),
+  };
+}
 
 // Tên kiểu của vùng chọn; các khối khác kiểu thì là tên chung của menu.
 export function styleName(level: FormatSnapshot["level"]): string {

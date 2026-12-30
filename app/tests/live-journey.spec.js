@@ -46,7 +46,11 @@ test("story opens a week and preserves hidden pin across undo and reload", async
   expect(await calls(p, "jourSessionList")).toEqual([
     { filter: "all", from_day: "2026-11-25", through_day: "2026-12-01" },
   ]);
-  await expect(p.getByRole("tab")).toHaveCount(2);
+  await expect(p.getByRole("tab")).toHaveText([
+    "Phiên",
+    "Cột mốc",
+    "Sản lượng",
+  ]);
   await expect(
     p.getByRole("tabpanel").getByRole("button", { name: /Cầu Bến Gió/ }),
   ).toHaveCount(0);
@@ -399,4 +403,403 @@ test("P-E56 case 7 retrying a pin by keyboard keeps the focus on the page", asyn
   await expect(button(p, "Thử lại")).toHaveCount(0);
   await expect(p.getByRole("heading", { level: 1 })).toBeFocused();
   await expect.poll(() => calls(p, "jourPinAdd")).toHaveLength(2);
+});
+
+test.describe("P-E34 output", () => {
+  const none = { words: null, minutes: null, sessions: null };
+  const sum = (words, minutes, sessions, extra = {}) => ({
+    words,
+    minutes,
+    sessions,
+    ...extra,
+  });
+  const PERIOD = ["25", "26", "27", "28", "29", "30"]
+    .map((day) => "2026-11-" + day)
+    .concat("2026-12-01");
+  // Bảy ngày của kỳ; `rows` theo thứ tự ngày, ngày thiếu là đã đo và không viết.
+  const report = (rows, total) => ({
+    days: PERIOD.map((day, i) => ({
+      day,
+      status: rows[i]?.status ?? "measured",
+      amounts: rows[i]?.amounts ?? sum(0, 0, 0),
+    })),
+    total,
+  });
+  const unmeasured = { status: "unmeasured", amounts: none };
+  const partial = (...amounts) => ({
+    status: "partially_measured",
+    amounts: sum(...amounts),
+  });
+  const typed = (...amounts) => ({ amounts: sum(...amounts) });
+  // Ca ở Mục tiêu: 1.250 tiếng, 95 phút, 4 phiên, hai ngày tắt ghi.
+  const week = report(
+    [
+      typed(800, 60.4, 2),
+      unmeasured,
+      unmeasured,
+      partial(250, 20, 1),
+      partial(0, 0, 0),
+      typed(200, 14.4, 1),
+    ],
+    sum(1250, 94.8, 4),
+  );
+  const outputs = (p, items) =>
+    patch(
+      p,
+      items.map((item) => ({ command: "jourOutputGet", ...item })),
+    );
+  const open = (p) => p.getByRole("tab", { name: "Sản lượng" }).click();
+  const panel = (p) => p.getByRole("tabpanel");
+  const days = (p) => p.getByRole("list", { name: "Sản lượng theo ngày" });
+  const row = (p, day) => days(p).getByRole("button", { name: day });
+  const stats = (p) => panel(p).getByRole("list").first();
+  const scope = async (p, name) => {
+    await p.getByRole("combobox", { name: "Phạm vi" }).click();
+    await p.getByRole("option", { name }).click();
+  };
+  const previous = (p) => p.getByRole("radio", { name: "18–24/11" });
+  const view = (p) => p.getByRole("radiogroup", { name: "Cách xem" });
+  const last = async (p) => (await calls(p, "jourOutputGet")).at(-1);
+
+  test("shows seven days with unmeasured, partial and zero kept apart", async ({
+    page: p,
+  }) => {
+    await outputs(p, [{ replace: week }]);
+    await p.goto("/" + url);
+    await open(p);
+    await expect(stats(p).getByRole("listitem")).toHaveText([
+      /1\.250\s+tiếng/,
+      /95\s+phút/,
+      /4\s+phiên/,
+    ]);
+    await expect(days(p).getByRole("button")).toHaveText([
+      /25\/11\s+800 tiếng\s*$/,
+      /26\/11\s+Chưa đo\s*$/,
+      /27\/11\s+Chưa đo\s*$/,
+      /28\/11\s+250 tiếng\s+Đo một phần/,
+      /29\/11\s+0 tiếng\s+Đo một phần/,
+      /30\/11\s+200 tiếng\s*$/,
+      /01\/12\s+0 tiếng\s*$/,
+    ]);
+    await expect(panel(p)).toContainText("26–27/11 chưa đo vì đã tắt ghi.");
+    // Chưa có nơi mở ở màn thật.
+    await expect(button(p, "Tùy chọn nhật ký…")).toHaveCount(0);
+    await button(p, "Chi tiết cách đọc").click();
+    await expect(panel(p)).toContainText(
+      "Số phiên tính mọi phiên có gõ ở phạm vi này, nên có thể khác số hàng ở mục Phiên.",
+    );
+    await expect(panel(p)).toContainText("Thói quen viết: 4 phiên");
+  });
+
+  test("a period without any measure shows words, never a zero", async ({
+    page: p,
+  }) => {
+    await outputs(p, [
+      { replace: report(Array(7).fill(unmeasured), none) },
+      {
+        replace: report(
+          [
+            typed(300, null, 1),
+            ...Array(6).fill({ status: "upcoming", amounts: none }),
+          ],
+          sum(300, null, 1),
+        ),
+      },
+    ]);
+    await p.goto("/" + url);
+    await open(p);
+    await expect(stats(p).getByRole("listitem")).toHaveText([
+      /^Chưa đo\s+tiếng/,
+      /^Chưa có dữ liệu\s+phút/,
+      /^Chưa đo\s+phiên/,
+    ]);
+    await button(p, "Chi tiết cách đọc").click();
+    await expect(panel(p)).not.toContainText("Thói quen viết");
+    await expect(panel(p)).not.toContainText("null");
+    // Quyển có tiếng mà phút trống; ngày chưa tới giữ hàng nhưng để trống.
+    await scope(p, "Quyển 2");
+    await expect(stats(p).getByRole("listitem").nth(1)).toHaveText(
+      /^Chưa có dữ liệu/,
+    );
+    await expect(row(p, "26/11")).toHaveText(/^\s*26\/11\s*$/);
+    await expect(panel(p)).not.toContainText("chưa đo vì đã tắt ghi");
+  });
+
+  test("reads the numbers of every scope from the core", async ({
+    page: p,
+  }) => {
+    await p.goto("/" + url);
+    await open(p);
+    const range = { from: "2026-11-25", to: "2026-12-01", tz_offset_min: 0 };
+    range.tz_offset_min = await p.evaluate(
+      () => 0 - new Date().getTimezoneOffset(),
+    );
+    await expect(days(p)).toBeVisible();
+    // Bộ mẫu: hai phiên ngày 01/12, 48 phút.
+    await expect(stats(p)).toContainText("960");
+    await scope(p, "Tất cả");
+    await expect(stats(p)).toContainText("960");
+    await scope(p, "Quyển 2");
+    await expect(stats(p)).toContainText("Chưa có dữ liệu");
+    await scope(p, "Bản thảo độc lập");
+    await expect(stats(p).getByRole("listitem").first()).toHaveText(/^0/);
+    const requests = await calls(p, "jourOutputGet");
+    expect(requests).toEqual([
+      { ...range, scope: { story } },
+      { ...range, scope: "all" },
+      { ...range, scope: { volume: w.volumes[0].volume_id } },
+      { ...range, scope: "standalone" },
+    ]);
+  });
+
+  test("only the last of several quick changes is shown", async ({
+    page: p,
+  }) => {
+    const only = (words) => report([], sum(words, 1, 1));
+    await outputs(p, [
+      { callNumber: 1, hold: true, replace: only(111) },
+      { callNumber: 2, hold: true, replace: only(222) },
+      { callNumber: 3, hold: true, replace: only(333) },
+      { callNumber: 4, replace: only(444) },
+    ]);
+    await p.goto("/" + url);
+    await open(p);
+    await previous(p).check();
+    await scope(p, "Tất cả");
+    await view(p).getByRole("radio", { name: "Truyện và Wiki" }).check();
+    await expect(stats(p)).toContainText("444");
+    for (const n of [3, 1, 2]) await ipc(p).release("jourOutputGet", n);
+    await expect
+      .poll(() =>
+        p.evaluate(
+          () =>
+            globalThis.lilikanSample.calls.filter(
+              (c) => c.command === "jourOutputGet" && c.done,
+            ).length,
+        ),
+      )
+      .toBe(4);
+    await expect(stats(p)).toContainText("444");
+  });
+
+  test("a day opens its sessions until the scope or period changes", async ({
+    page: p,
+  }) => {
+    await outputs(p, [{ callNumber: 1, replace: week }]);
+    await p.goto("/" + url);
+    await open(p);
+    await row(p, "01/12").focus();
+    await p.keyboard.press("Enter");
+    await expect(p.getByRole("tab", { name: "Phiên" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(panel(p)).toContainText("Đang xem 01/12");
+    await expect(panel(p)).not.toContainText("Thời gian viết tích cực từ");
+    await expect(panel(p).getByRole("listitem")).toHaveCount(2);
+    await expect(button(p, "Xem cả kỳ")).toBeFocused();
+    await p.keyboard.press("Enter");
+    await expect(panel(p)).toContainText("Thời gian viết tích cực từ");
+    await expect(panel(p)).not.toContainText("Đang xem");
+    await expect(p.getByRole("heading", { level: 1 })).toBeFocused();
+
+    for (const change of [
+      () => scope(p, "Tất cả"),
+      () => previous(p).check(),
+    ]) {
+      await open(p);
+      await days(p).getByRole("button").last().click();
+      await expect(panel(p)).toContainText("Đang xem");
+      await change();
+      await expect(panel(p)).not.toContainText("Đang xem");
+    }
+  });
+
+  test("a day without sessions says where its words are", async ({
+    page: p,
+  }) => {
+    const wiki = (words, wiki_words) =>
+      typed(words, 10, 0, { wiki_words, wiki_minutes: 5 });
+    await patch(p, [
+      // Kỳ không có phiên nào: câu của ngày đứng trước «Chưa có phiên được ghi.».
+      { command: "jourSessionList", callNumber: 1, patch: { sessions: [] } },
+      ...Array.from({ length: 4 }, () => ({
+        command: "jourOutputGet",
+        replace: report(
+          [wiki(300, 300), wiki(350, 300), wiki(0, 0), typed(130, 30, 0)],
+          sum(780, 30, 0),
+        ),
+      })),
+    ]);
+    await p.goto("/" + url);
+    await expect(panel(p)).toContainText("Chưa có phiên được ghi.");
+    for (const [day, text] of [
+      ["25/11", "Ngày này chỉ viết ở hồ sơ Wiki, không có phiên viết Truyện."],
+      ["26/11", "Chữ của ngày này thuộc phiên bắt đầu ở ngày hoặc nơi khác."],
+      ["27/11", "Ngày này không có phiên viết."],
+      ["28/11", "Chữ của ngày này thuộc phiên bắt đầu ở ngày hoặc nơi khác."],
+    ]) {
+      await open(p);
+      await row(p, day).click();
+      await expect(panel(p)).toContainText("Đang xem " + day);
+      await expect(panel(p)).toContainText(text);
+      await expect(panel(p)).not.toContainText("Chưa có phiên được ghi.");
+    }
+  });
+
+  test("a failed read stays inside the output view", async ({ page: p }) => {
+    await outputs(p, [
+      { callNumber: 1, code: "db.busy" },
+      { callNumber: 2, code: "db.busy" },
+    ]);
+    await p.goto("/" + url);
+    await open(p);
+    await expect(p.getByRole("alert")).toHaveText("Không đọc được sản lượng.");
+    await p.getByRole("tab", { name: "Phiên" }).click();
+    await expect(panel(p)).toContainText("Cầu Bến Gió");
+    await open(p);
+    await button(p, "Thử lại").focus();
+    await p.keyboard.press("Enter");
+    await expect(days(p)).toBeVisible();
+    await expect(p.getByRole("tab", { name: "Sản lượng" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(p.getByRole("heading", { level: 1 })).toBeFocused();
+  });
+
+  test("a failed period keeps the view and the period after retrying", async ({
+    page: p,
+  }) => {
+    await patch(p, [
+      { command: "jourSessionList", callNumber: 2, code: "db.busy" },
+    ]);
+    await p.goto("/" + url);
+    await open(p);
+    // Màn biến mất ngay khi đọc lỗi nên không chờ được dấu chọn.
+    await previous(p).click();
+    await button(p, "Thử lại").click();
+    await expect(days(p)).toBeVisible();
+    await expect(previous(p)).toBeChecked();
+    expect((await last(p)).from).toBe("2026-11-18");
+    expect((await calls(p, "jourSessionList")).at(-1).from_day).toBe(
+      "2026-11-18",
+    );
+  });
+
+  test("the wiki view is remembered and never sent to a volume", async ({
+    page: p,
+  }) => {
+    const both = report(
+      [typed(400, 20, 1, { wiki_words: 300, wiki_minutes: 15 })],
+      sum(6100, 260, 4, { wiki_words: 900, wiki_minutes: 50 }),
+    );
+    await outputs(p, [
+      { callNumber: 1, replace: report([], sum(5200, 210, 4)) },
+      { callNumber: 2, replace: both },
+      { callNumber: 3, replace: report([], sum(5200, 210, 4)) },
+    ]);
+    await p.goto("/" + url);
+    await expect(view(p)).toHaveCount(0);
+    await open(p);
+    await expect(stats(p)).toContainText("5.200");
+    await expect(panel(p)).not.toContainText("hồ sơ Wiki.");
+    await expect(panel(p)).not.toContainText("Trong đó");
+    await view(p).getByRole("radio", { name: "Truyện và Wiki" }).check();
+    await expect(stats(p)).toContainText("6.100");
+    await expect(panel(p)).toContainText(
+      "Trong đó 900 tiếng, 50 phút ở hồ sơ Wiki",
+    );
+    // Bằng bàn phím.
+    await view(p).getByRole("radio", { name: "Truyện và Wiki" }).focus();
+    await p.keyboard.press("ArrowLeft");
+    await expect(stats(p)).toContainText("5.200");
+    await p.keyboard.press("ArrowRight");
+    // Bộ mẫu không có phần viết ở hồ sơ.
+    await expect(panel(p)).toContainText("Chưa viết ở hồ sơ Wiki trong kỳ này");
+    await button(p, "Chi tiết cách đọc").click();
+    await expect(panel(p)).toContainText("Hồ sơ Dùng chung chỉ tính ở Tất cả.");
+    await expect(panel(p)).toContainText(
+      "Số phiên chỉ tính phiên viết Truyện.",
+    );
+    expect((await last(p)).include_wiki).toBe(true);
+
+    for (const name of ["Quyển 2", "Bản thảo độc lập"]) {
+      await scope(p, name);
+      await expect(view(p)).toHaveCount(0);
+      await expect(days(p)).toBeVisible();
+      expect(await last(p)).not.toHaveProperty("include_wiki");
+    }
+    await scope(p, "Mùa gió chướng");
+    await expect(
+      view(p).getByRole("radio", { name: "Truyện và Wiki" }),
+    ).toBeChecked();
+    await expect(days(p)).toBeVisible();
+    expect((await last(p)).include_wiki).toBe(true);
+
+    // Rời trang rồi mở lại trong cùng lần mở app.
+    await button(p, "Quay lại Truyện").click();
+    await p.getByRole("link", { name: "Hành trình viết" }).click();
+    await open(p);
+    await expect(
+      view(p).getByRole("radio", { name: "Truyện và Wiki" }),
+    ).toBeChecked();
+  });
+
+  test("missing wiki minutes are not shown as zero", async ({ page: p }) => {
+    // Thiếu căn cứ thì lõi bỏ hẳn `wiki_minutes`.
+    await outputs(p, [
+      {
+        match: { include_wiki: true },
+        replace: report([], sum(900, null, 0, { wiki_words: 900 })),
+      },
+    ]);
+    await p.goto("/" + url);
+    await open(p);
+    await view(p).getByRole("radio", { name: "Truyện và Wiki" }).check();
+    await expect(panel(p)).toContainText(
+      "Trong đó 900 tiếng ở hồ sơ Wiki. Số phút ở đó chưa có dữ liệu.",
+    );
+    await expect(stats(p)).toContainText("Chưa có dữ liệu");
+  });
+
+  for (const width of [1440, 1100])
+    test(
+      "rows stay aligned and inside the page at " + width,
+      async ({ page: p }) => {
+        await p.setViewportSize({ width, height: 900 });
+        await outputs(p, [{ replace: week }]);
+        await p.goto("/" + url);
+        await open(p);
+        await expect(days(p)).toBeVisible();
+        const result = await days(p).evaluate((list) => {
+          const rows = [...list.querySelectorAll("button")];
+          const box = (node) => node.getBoundingClientRect();
+          return {
+            overflow: rows.filter((row) => row.scrollWidth > row.clientWidth)
+              .length,
+            small: rows.filter((row) => box(row).height < 24).length,
+            edges: new Set(
+              rows.map((row) => Math.round(box(row.lastElementChild).right)),
+            ).size,
+            width: box(list).width,
+            crossed: rows.filter((row) => {
+              const [, bar, amount] = row.children;
+              return box(bar).right > box(amount).left;
+            }).length,
+          };
+        });
+        expect(result).toMatchObject({
+          overflow: 0,
+          small: 0,
+          edges: 1,
+          crossed: 0,
+        });
+        expect(result.width).toBeLessThanOrEqual(560);
+        const pane = p.locator("[data-scroll-pane]");
+        expect(
+          await pane.evaluate((node) => node.scrollWidth - node.clientWidth),
+        ).toBe(0);
+      },
+    );
 });

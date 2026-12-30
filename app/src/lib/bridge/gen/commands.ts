@@ -1,11 +1,43 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 161da508a0f80ac92ba70a5362fc8c4b943f9caf1361f62be58500f7488cadfa
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 922d9162ccd79cae72441dc2c6cce2aa10a754fdd07779f39a40734b6b2ea733
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
 import type { FieldError } from "../../types/gen/FieldError";
 import { ERROR_CODE, ERROR_RETRY } from "../../types/gen/codes";
+import type { CalConvertReq } from "../../types/gen/CalConvertReq";
+import type { CalConvertRes } from "../../types/gen/CalConvertRes";
+import type { CalCreateReq } from "../../types/gen/CalCreateReq";
+import type { CalCreateRes } from "../../types/gen/CalCreateRes";
+import type { CalGetReq } from "../../types/gen/CalGetReq";
+import type { CalGetRes } from "../../types/gen/CalGetRes";
+import type { CalListReq } from "../../types/gen/CalListReq";
+import type { CalListRes } from "../../types/gen/CalListRes";
+import type { CalRebuildReq } from "../../types/gen/CalRebuildReq";
+import type { CalRebuildRes } from "../../types/gen/CalRebuildRes";
+import type { CalRebuildUndoReq } from "../../types/gen/CalRebuildUndoReq";
+import type { CalRebuildUndoRes } from "../../types/gen/CalRebuildUndoRes";
+import type { CalRemovalPreviewReq } from "../../types/gen/CalRemovalPreviewReq";
+import type { CalRemovalPreviewRes } from "../../types/gen/CalRemovalPreviewRes";
+import type { CalRemoveReq } from "../../types/gen/CalRemoveReq";
+import type { CalRemoveRes } from "../../types/gen/CalRemoveRes";
+import type { CalRestoreReq } from "../../types/gen/CalRestoreReq";
+import type { CalRestoreRes } from "../../types/gen/CalRestoreRes";
+import type { CalSceneTimeClearReq } from "../../types/gen/CalSceneTimeClearReq";
+import type { CalSceneTimeClearRes } from "../../types/gen/CalSceneTimeClearRes";
+import type { CalSceneTimeListReq } from "../../types/gen/CalSceneTimeListReq";
+import type { CalSceneTimeListRes } from "../../types/gen/CalSceneTimeListRes";
+import type { CalSceneTimePreviewReq } from "../../types/gen/CalSceneTimePreviewReq";
+import type { CalSceneTimePreviewRes } from "../../types/gen/CalSceneTimePreviewRes";
+import type { CalSceneTimeRestoreReq } from "../../types/gen/CalSceneTimeRestoreReq";
+import type { CalSceneTimeRestoreRes } from "../../types/gen/CalSceneTimeRestoreRes";
+import type { CalSceneTimeSetReq } from "../../types/gen/CalSceneTimeSetReq";
+import type { CalSceneTimeSetRes } from "../../types/gen/CalSceneTimeSetRes";
+import type { CalTemplateListReq } from "../../types/gen/CalTemplateListReq";
+import type { CalTemplateListRes } from "../../types/gen/CalTemplateListRes";
+import type { CalUpdateReq } from "../../types/gen/CalUpdateReq";
+import type { CalUpdateRes } from "../../types/gen/CalUpdateRes";
 import type { CfgActivityMarkReq } from "../../types/gen/CfgActivityMarkReq";
 import type { CfgActivityMarkRes } from "../../types/gen/CfgActivityMarkRes";
 import type { CfgDiagMarkReq } from "../../types/gen/CfgDiagMarkReq";
@@ -18,6 +50,10 @@ import type { CfgLocalSetReq } from "../../types/gen/CfgLocalSetReq";
 import type { CfgLocalSetRes } from "../../types/gen/CfgLocalSetRes";
 import type { CfgScopeGetReq } from "../../types/gen/CfgScopeGetReq";
 import type { CfgScopeGetRes } from "../../types/gen/CfgScopeGetRes";
+import type { CfgToolsChangeReq } from "../../types/gen/CfgToolsChangeReq";
+import type { CfgToolsChangeRes } from "../../types/gen/CfgToolsChangeRes";
+import type { CfgToolsGetReq } from "../../types/gen/CfgToolsGetReq";
+import type { CfgToolsGetRes } from "../../types/gen/CfgToolsGetRes";
 import type { EdCheckDismissalAddReq } from "../../types/gen/EdCheckDismissalAddReq";
 import type { EdCheckDismissalAddRes } from "../../types/gen/EdCheckDismissalAddRes";
 import type { EdCheckDismissalListReq } from "../../types/gen/EdCheckDismissalListReq";
@@ -156,6 +192,10 @@ import type { LibDraftMoveReq } from "../../types/gen/LibDraftMoveReq";
 import type { LibDraftMoveRes } from "../../types/gen/LibDraftMoveRes";
 import type { LibDraftToChapterReq } from "../../types/gen/LibDraftToChapterReq";
 import type { LibDraftToChapterRes } from "../../types/gen/LibDraftToChapterRes";
+import type { LibDraftsMoveReq } from "../../types/gen/LibDraftsMoveReq";
+import type { LibDraftsMoveRes } from "../../types/gen/LibDraftsMoveRes";
+import type { LibDraftsMoveUndoReq } from "../../types/gen/LibDraftsMoveUndoReq";
+import type { LibDraftsMoveUndoRes } from "../../types/gen/LibDraftsMoveUndoRes";
 import type { LibImageImportReq } from "../../types/gen/LibImageImportReq";
 import type { LibImageImportRes } from "../../types/gen/LibImageImportRes";
 import type { LibImageListReq } from "../../types/gen/LibImageListReq";
@@ -233,6 +273,8 @@ import type { TlArcUpdateReq } from "../../types/gen/TlArcUpdateReq";
 import type { TlArcUpdateRes } from "../../types/gen/TlArcUpdateRes";
 import type { TlChapterScenesGetReq } from "../../types/gen/TlChapterScenesGetReq";
 import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
+import type { TlNarrativeListReq } from "../../types/gen/TlNarrativeListReq";
+import type { TlNarrativeListRes } from "../../types/gen/TlNarrativeListRes";
 import type { TlSceneArchiveReq } from "../../types/gen/TlSceneArchiveReq";
 import type { TlSceneArchiveRes } from "../../types/gen/TlSceneArchiveRes";
 import type { TlSceneCreateReq } from "../../types/gen/TlSceneCreateReq";
@@ -313,6 +355,8 @@ import type { VerListReq } from "../../types/gen/VerListReq";
 import type { VerListRes } from "../../types/gen/VerListRes";
 import type { VerRestoreReq } from "../../types/gen/VerRestoreReq";
 import type { VerRestoreRes } from "../../types/gen/VerRestoreRes";
+import type { VerRevisionGetReq } from "../../types/gen/VerRevisionGetReq";
+import type { VerRevisionGetRes } from "../../types/gen/VerRevisionGetRes";
 import type { VerSetMainReq } from "../../types/gen/VerSetMainReq";
 import type { VerSetMainRes } from "../../types/gen/VerSetMainRes";
 import type { WikiAliasAddReq } from "../../types/gen/WikiAliasAddReq";
@@ -345,12 +389,16 @@ import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq"
 import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
 import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
 import type { WikiProfileRestoreRes } from "../../types/gen/WikiProfileRestoreRes";
+import type { WikiProfileSummarySetReq } from "../../types/gen/WikiProfileSummarySetReq";
+import type { WikiProfileSummarySetRes } from "../../types/gen/WikiProfileSummarySetRes";
 import type { WikiProfileTypesSetReq } from "../../types/gen/WikiProfileTypesSetReq";
 import type { WikiProfileTypesSetRes } from "../../types/gen/WikiProfileTypesSetRes";
 import type { WikiProfileVolumeSetReq } from "../../types/gen/WikiProfileVolumeSetReq";
 import type { WikiProfileVolumeSetRes } from "../../types/gen/WikiProfileVolumeSetRes";
 import type { WikiSectionAddReq } from "../../types/gen/WikiSectionAddReq";
 import type { WikiSectionAddRes } from "../../types/gen/WikiSectionAddRes";
+import type { WikiSectionBodyCreateReq } from "../../types/gen/WikiSectionBodyCreateReq";
+import type { WikiSectionBodyCreateRes } from "../../types/gen/WikiSectionBodyCreateRes";
 import type { WikiSectionCreateReq } from "../../types/gen/WikiSectionCreateReq";
 import type { WikiSectionCreateRes } from "../../types/gen/WikiSectionCreateRes";
 import type { WikiSectionHiddenSetReq } from "../../types/gen/WikiSectionHiddenSetReq";
@@ -423,6 +471,70 @@ function throwAppError(error: unknown): never {
   } satisfies AppError;
 }
 
+export function calConvert(req: CalConvertReq): Promise<CalConvertRes> {
+  return invoke<CalConvertRes>("cal_convert", { req }).catch(throwAppError);
+}
+
+export function calCreate(req: CalCreateReq): Promise<CalCreateRes> {
+  return invoke<CalCreateRes>("cal_create", { req }).catch(throwAppError);
+}
+
+export function calGet(req: CalGetReq): Promise<CalGetRes> {
+  return invoke<CalGetRes>("cal_get", { req }).catch(throwAppError);
+}
+
+export function calList(req: CalListReq): Promise<CalListRes> {
+  return invoke<CalListRes>("cal_list", { req }).catch(throwAppError);
+}
+
+export function calRebuild(req: CalRebuildReq): Promise<CalRebuildRes> {
+  return invoke<CalRebuildRes>("cal_rebuild", { req }).catch(throwAppError);
+}
+
+export function calRebuildUndo(req: CalRebuildUndoReq): Promise<CalRebuildUndoRes> {
+  return invoke<CalRebuildUndoRes>("cal_rebuild_undo", { req }).catch(throwAppError);
+}
+
+export function calRemovalPreview(req: CalRemovalPreviewReq): Promise<CalRemovalPreviewRes> {
+  return invoke<CalRemovalPreviewRes>("cal_removal_preview", { req }).catch(throwAppError);
+}
+
+export function calRemove(req: CalRemoveReq): Promise<CalRemoveRes> {
+  return invoke<CalRemoveRes>("cal_remove", { req }).catch(throwAppError);
+}
+
+export function calRestore(req: CalRestoreReq): Promise<CalRestoreRes> {
+  return invoke<CalRestoreRes>("cal_restore", { req }).catch(throwAppError);
+}
+
+export function calSceneTimeClear(req: CalSceneTimeClearReq): Promise<CalSceneTimeClearRes> {
+  return invoke<CalSceneTimeClearRes>("cal_scene_time_clear", { req }).catch(throwAppError);
+}
+
+export function calSceneTimeList(req: CalSceneTimeListReq): Promise<CalSceneTimeListRes> {
+  return invoke<CalSceneTimeListRes>("cal_scene_time_list", { req }).catch(throwAppError);
+}
+
+export function calSceneTimePreview(req: CalSceneTimePreviewReq): Promise<CalSceneTimePreviewRes> {
+  return invoke<CalSceneTimePreviewRes>("cal_scene_time_preview", { req }).catch(throwAppError);
+}
+
+export function calSceneTimeRestore(req: CalSceneTimeRestoreReq): Promise<CalSceneTimeRestoreRes> {
+  return invoke<CalSceneTimeRestoreRes>("cal_scene_time_restore", { req }).catch(throwAppError);
+}
+
+export function calSceneTimeSet(req: CalSceneTimeSetReq): Promise<CalSceneTimeSetRes> {
+  return invoke<CalSceneTimeSetRes>("cal_scene_time_set", { req }).catch(throwAppError);
+}
+
+export function calTemplateList(req: CalTemplateListReq): Promise<CalTemplateListRes> {
+  return invoke<CalTemplateListRes>("cal_template_list", { req }).catch(throwAppError);
+}
+
+export function calUpdate(req: CalUpdateReq): Promise<CalUpdateRes> {
+  return invoke<CalUpdateRes>("cal_update", { req }).catch(throwAppError);
+}
+
 export function cfgActivityMark(req: CfgActivityMarkReq): Promise<CfgActivityMarkRes> {
   return invoke<CfgActivityMarkRes>("cfg_activity_mark", { req }).catch(throwAppError);
 }
@@ -453,6 +565,14 @@ export function cfgModuleSet(req: CfgModuleSetReq): Promise<CfgModuleSetRes> {
 
 export function cfgScopeGet(req: CfgScopeGetReq): Promise<CfgScopeGetRes> {
   return invoke<CfgScopeGetRes>("cfg_scope_get", { req }).catch(throwAppError);
+}
+
+export function cfgToolsChange(req: CfgToolsChangeReq): Promise<CfgToolsChangeRes> {
+  return invoke<CfgToolsChangeRes>("cfg_tools_change", { req }).catch(throwAppError);
+}
+
+export function cfgToolsGet(req: CfgToolsGetReq): Promise<CfgToolsGetRes> {
+  return invoke<CfgToolsGetRes>("cfg_tools_get", { req }).catch(throwAppError);
 }
 
 export function edCheckDismissalAdd(req: EdCheckDismissalAddReq): Promise<EdCheckDismissalAddRes> {
@@ -735,6 +855,14 @@ export function libDraftToChapter(req: LibDraftToChapterReq): Promise<LibDraftTo
   return invoke<LibDraftToChapterRes>("lib_draft_to_chapter", { req }).catch(throwAppError);
 }
 
+export function libDraftsMove(req: LibDraftsMoveReq): Promise<LibDraftsMoveRes> {
+  return invoke<LibDraftsMoveRes>("lib_drafts_move", { req }).catch(throwAppError);
+}
+
+export function libDraftsMoveUndo(req: LibDraftsMoveUndoReq): Promise<LibDraftsMoveUndoRes> {
+  return invoke<LibDraftsMoveUndoRes>("lib_drafts_move_undo", { req }).catch(throwAppError);
+}
+
 export function libImageImport(req: LibImageImportReq): Promise<LibImageImportRes> {
   return invoke<LibImageImportRes>("lib_image_import", { req }).catch(throwAppError);
 }
@@ -897,6 +1025,10 @@ export function tlArcUpdate(req: TlArcUpdateReq): Promise<TlArcUpdateRes> {
 
 export function tlChapterScenesGet(req: TlChapterScenesGetReq): Promise<TlChapterScenesGetRes> {
   return invoke<TlChapterScenesGetRes>("tl_chapter_scenes_get", { req }).catch(throwAppError);
+}
+
+export function tlNarrativeList(req: TlNarrativeListReq): Promise<TlNarrativeListRes> {
+  return invoke<TlNarrativeListRes>("tl_narrative_list", { req }).catch(throwAppError);
 }
 
 export function tlSceneArchive(req: TlSceneArchiveReq): Promise<TlSceneArchiveRes> {
@@ -1071,6 +1203,10 @@ export function verRestore(req: VerRestoreReq): Promise<VerRestoreRes> {
   return invoke<VerRestoreRes>("ver_restore", { req }).catch(throwAppError);
 }
 
+export function verRevisionGet(req: VerRevisionGetReq): Promise<VerRevisionGetRes> {
+  return invoke<VerRevisionGetRes>("ver_revision_get", { req }).catch(throwAppError);
+}
+
 export function verSetMain(req: VerSetMainReq): Promise<VerSetMainRes> {
   return invoke<VerSetMainRes>("ver_set_main", { req }).catch(throwAppError);
 }
@@ -1143,6 +1279,10 @@ export function wikiProfileRestore(req: WikiProfileRestoreReq): Promise<WikiProf
   return invoke<WikiProfileRestoreRes>("wiki_profile_restore", { req }).catch(throwAppError);
 }
 
+export function wikiProfileSummarySet(req: WikiProfileSummarySetReq): Promise<WikiProfileSummarySetRes> {
+  return invoke<WikiProfileSummarySetRes>("wiki_profile_summary_set", { req }).catch(throwAppError);
+}
+
 export function wikiProfileTypesSet(req: WikiProfileTypesSetReq): Promise<WikiProfileTypesSetRes> {
   return invoke<WikiProfileTypesSetRes>("wiki_profile_types_set", { req }).catch(throwAppError);
 }
@@ -1153,6 +1293,10 @@ export function wikiProfileVolumeSet(req: WikiProfileVolumeSetReq): Promise<Wiki
 
 export function wikiSectionAdd(req: WikiSectionAddReq): Promise<WikiSectionAddRes> {
   return invoke<WikiSectionAddRes>("wiki_section_add", { req }).catch(throwAppError);
+}
+
+export function wikiSectionBodyCreate(req: WikiSectionBodyCreateReq): Promise<WikiSectionBodyCreateRes> {
+  return invoke<WikiSectionBodyCreateRes>("wiki_section_body_create", { req }).catch(throwAppError);
 }
 
 export function wikiSectionCreate(req: WikiSectionCreateReq): Promise<WikiSectionCreateRes> {

@@ -105,9 +105,9 @@ fn same_place() {
     let c = Case::new();
     let q = c.ball();
     c.add(TurnContent {
-        scene_id: Some(c.s.s20_3),
         sort: Some(99),
         ..c.speech(c.worker, c.old, answer(c.t))
+            .in_scene(Some(c.s.s20_3))
     });
     let b = c.table();
     c.s.set_archived(q, true);

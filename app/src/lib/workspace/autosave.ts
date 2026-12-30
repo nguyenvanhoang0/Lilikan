@@ -2,6 +2,9 @@
 // sau `[luu] tu_luu_toi_da`; đổi đích, lưu tay và đóng thì chốt ngay (`ghi_khi_doi_dich`).
 // Mỗi đích một hàng đợi: lượt chưa có kết quả được gửi lại nguyên văn, cùng `op_id`, trước mọi lượt mới (MHT-06).
 // Mỗi lượt chờ tối đa `[luu] cho_ket_qua_toi_da`; quá hạn coi như chưa có kết quả (Hợp đồng §2).
+// Lỗi cho phép thử lại không làm vòng lưu dừng (phiếu P-E93): lượt lỗi được hẹn gửi lại sau
+// `[luu] thu_lai_khi_loi_dau`, mỗi lần lỗi tiếp gấp đôi tới `thu_lai_khi_loi_tran`, tới khi lưu được. Quá hạn thì gửi
+// ngay `gui_lai_toi_da` lần rồi mới vào nhịp đó. Trong lúc ấy phần gõ thêm chỉ chờ, không kéo lượt kế về sớm.
 // Dấu thao tác (P-B14) đi theo nội dung chứa chúng: gom vào lượt lưu kế, chỉ báo khi lượt đó thành công với
 // revision mới; lượt lỗi không gửi lại được trả dấu về phần chưa lưu; bỏ phần chưa lưu thì bỏ dấu.
 import type { EditMark } from "../editor/activity-marks";
@@ -15,8 +18,14 @@ import type { OpId } from "../types/gen/OpId";
 import { PARAMS } from "../types/gen/params";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 
-const { cho_ket_qua_toi_da, gui_lai_toi_da, tu_luu_lang, tu_luu_toi_da } =
-  PARAMS.luu;
+const {
+  cho_ket_qua_toi_da,
+  gui_lai_toi_da,
+  thu_lai_khi_loi_dau,
+  thu_lai_khi_loi_tran,
+  tu_luu_lang,
+  tu_luu_toi_da,
+} = PARAMS.luu;
 
 export type SaveKind = EdDocSaveReq["save_kind"];
 // Hợp đồng lỗi: từ chối bằng `AppError` như wrapper bridge `edDocSave` (lỗi IPC thành `internal.bug`).
@@ -32,7 +41,17 @@ export interface AutosaveOptions {
   readonly onSaved?: (revision: string, req: EdDocSaveReq) => void;
   // Dấu của nội dung vừa ghi bền, theo thứ tự: chỉ khi lượt lưu chứa chúng tạo revision mới (Hợp đồng §2).
   readonly onMarks?: (revision: string, marks: readonly EditMark[]) => void;
+  // Chưa lưu được: từ lượt lỗi thứ hai liền nhau khi còn tự thử lại (một lần cho mỗi mã lỗi), hoặc ngay khi vòng lưu
+  // dừng. Chi tiết ở `failure`.
   readonly onError?: (error: AppError) => void;
+}
+
+// Chuỗi lượt lưu lỗi liền nhau, tới khi lưu được.
+export interface SaveFailure {
+  // Giờ của lượt lỗi đầu tiên trong chuỗi.
+  readonly since: number;
+  // Còn tự thử lại; `false` là vòng lưu đã dừng, chờ tác giả.
+  readonly retrying: boolean;
 }
 
 // Lời từ chối ngoài hợp đồng `SaveDoc` coi như lỗi IPC: cùng ánh xạ `internal.bug` của bridge, để bên nối
@@ -111,8 +130,17 @@ export class Autosave {
   #dirtyMarks: EditMark[] = [];
   // Lượt đã gửi mà chưa nhận kết quả; giữ nguyên `op_id` và nội dung để gửi lại.
   #pending: PendingSave | null = null;
-  // Số lần đã gửi lại lượt đang chờ.
+  // Số lần đã gửi lại nhanh lượt đang chờ (quá hạn, `internal.bug`).
   #resends = 0;
+  // Số lần đã hẹn gửi lại theo nhịp thưa; khác 0 là đang trong nhịp đó.
+  #paced = 0;
+  // Hẹn riêng của lượt lỗi: chỉ lượt chốt, bấm Thử lại, lưu được hoặc bỏ phiên mới xóa.
+  #retryTimer: ReturnType<typeof setTimeout> | null = null;
+  // Số lượt lỗi liền nhau, giờ của lượt đầu và mã đã báo khi còn thử lại.
+  #misses = 0;
+  #failingSince = 0;
+  #reported: string | null = null;
+  #disposed = false;
   #failed: AppError | null = null;
   // Lượt đã làm dừng vòng lưu, giữ để `retry` gửi lại đúng `op_id` của nó.
   #failedSave: PendingSave | null = null;
@@ -135,11 +163,23 @@ export class Autosave {
     return this.#dirty !== null || this.#pending !== null;
   }
 
+  // Chuỗi lỗi đang kéo dài; `null` khi lượt gần nhất không lỗi.
+  get failure(): SaveFailure | null {
+    return this.#misses === 0
+      ? null
+      : { since: this.#failingSince, retrying: this.#failed === null };
+  }
+
   // Editor báo nội dung đã chốt IME, kèm dấu của các giao dịch dẫn tới nội dung đó.
   change(content: JsonValue, marks: readonly EditMark[] = []): void {
     this.#dirty = content;
     this.#dirtyMarks.push(...marks);
-    if (this.#failed !== null) return;
+    // Đang trong nhịp thử lại: lượt lỗi đi trước, phần này theo sau nó.
+    if (this.#failed !== null || this.#paced > 0) return;
+    this.#scheduleAuto();
+  }
+
+  #scheduleAuto(): void {
     if (this.#idleTimer !== null) clearTimeout(this.#idleTimer);
     this.#idleTimer = setTimeout(() => this.#autoFlush(), tu_luu_lang);
     if (this.#firstChangeAt === null) {
@@ -148,16 +188,21 @@ export class Autosave {
     }
   }
 
-  // Chốt ngay và trả mốc làm việc sau cùng. Lỗi không gửi lại được làm dừng vòng lưu, chữ vẫn giữ trong bộ nhớ.
+  // Chốt ngay và trả mốc làm việc sau cùng, kể cả khi đang hẹn thử lại. Lỗi thì chữ vẫn giữ trong bộ nhớ: lỗi cho phép
+  // thử lại có hẹn mới, lỗi khác làm dừng vòng lưu.
   flush(kind: SaveKind): Promise<string> {
     this.#clearTimers();
-    const run = this.#chain.then(() => this.#drain(kind));
+    const run = this.#chain.then(() => {
+      // Bỏ hẹn khi tới lượt, không phải lúc gọi: lượt đứng trước có thể vừa lỗi và vừa hẹn.
+      this.#cancelRetry();
+      return this.#drain(kind);
+    });
     this.#chain = run.catch(() => undefined);
     return run.then(() => this.#revision);
   }
 
-  // Tác giả bấm Thử lại sau khi vòng lưu đã dừng (phiếu P-E26): gửi lại đúng lượt lỗi, cùng `op_id` vì lượt đó có thể
-  // đã ghi mà mất phản hồi, rồi tới phần gõ thêm.
+  // Tác giả bấm Thử lại (phiếu P-E26). Đang hẹn thì gửi ngay; vòng lưu đã dừng thì gửi lại đúng lượt lỗi, cùng `op_id`
+  // vì lượt đó có thể đã ghi mà mất phản hồi, rồi tới phần gõ thêm.
   retry(): Promise<string> {
     const failed = this.#failedSave;
     if (this.#failed !== null && failed !== null) {
@@ -166,20 +211,46 @@ export class Autosave {
       this.#pending = pendingSave(failed.req, failed.marks);
       if (this.#dirty === failed.req.content) this.#dirty = null;
       this.#dirtyMarks = this.#dirtyMarks.slice(failed.marks.length);
-      // `#drain` cộng một khi gửi lại lượt đang chờ: lượt bấm này là lượt đầu.
-      this.#resends = -1;
+      this.#resends = 0;
+      this.#paced = 0;
     }
     return this.flush("manual");
   }
 
   // Bỏ vòng lưu. Phần chưa gửi lưu không còn được ghi, nên dấu của nó cũng bỏ (17 §5.2 bất biến 2).
   dispose(): void {
+    this.#disposed = true;
     this.#clearTimers();
+    this.#cancelRetry();
     this.#dirtyMarks = [];
   }
 
+  // Lượt tự lưu theo nhịp. Lượt đứng trước vừa lỗi và đã hẹn thì để hẹn đó gửi.
   #autoFlush(): void {
-    this.flush("auto").catch(() => undefined);
+    this.#clearTimers();
+    this.#chain = this.#chain
+      .then(() => (this.#retryTimer === null ? this.#drain("auto") : undefined))
+      .catch(() => undefined);
+  }
+
+  #planRetry(): void {
+    if (this.#disposed) return;
+    const wait = Math.min(
+      thu_lai_khi_loi_dau * 2 ** this.#paced,
+      thu_lai_khi_loi_tran,
+    );
+    this.#paced += 1;
+    this.#resends = 0;
+    this.#clearTimers();
+    this.#retryTimer = setTimeout(() => {
+      this.#retryTimer = null;
+      this.#autoFlush();
+    }, wait);
+  }
+
+  #cancelRetry(): void {
+    if (this.#retryTimer !== null) clearTimeout(this.#retryTimer);
+    this.#retryTimer = null;
   }
 
   #clearTimers(): void {
@@ -193,10 +264,7 @@ export class Autosave {
   async #drain(kind: SaveKind): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- Giữ nguyên AppError của lượt lỗi cho bên gọi.
     if (this.#failed !== null) throw this.#failed;
-    if (this.#pending !== null) {
-      this.#resends += 1;
-      await this.#send(this.#pending);
-    }
+    if (this.#pending !== null) await this.#send(this.#pending);
     if (this.#dirty === null) return;
     const pending = pendingSave(
       {
@@ -243,14 +311,30 @@ export class Autosave {
         // Một lượt khác cùng `op_id` đã thành công trong lúc chờ: yêu cầu đã xong.
         if (this.#pending !== pending) return;
         const error = toAppError(rejection);
-        if (canResend(error) && this.#resends < gui_lai_toi_da) {
-          if (timedOut) {
-            // Quá hạn: gửi lại ngay nguyên lượt, cùng `op_id`, tính vào `gui_lai_toi_da`.
+        if (this.#misses === 0) this.#failingSince = Date.now();
+        this.#misses += 1;
+        if (error.retry) {
+          this.#reportRetrying(error);
+          if (
+            timedOut &&
+            !this.#disposed &&
+            this.#paced === 0 &&
+            this.#resends < gui_lai_toi_da
+          ) {
+            // Quá hạn: gửi lại ngay nguyên lượt, cùng `op_id`, tính vào `gui_lai_toi_da`. Đã bỏ phiên thì thôi.
             this.#resends += 1;
             continue;
           }
+          // Yêu cầu vẫn chờ kết quả của mọi lượt đã gửi.
+          this.#planRetry();
+        } else if (canResend(error) && this.#resends < gui_lai_toi_da) {
           // Lượt kế (nhịp tự lưu hoặc lượt chốt) gửi lại trước; yêu cầu vẫn chờ kết quả của mọi lượt.
-          this.#idleTimer ??= setTimeout(() => this.#autoFlush(), tu_luu_lang);
+          this.#resends += 1;
+          if (!this.#disposed)
+            this.#idleTimer ??= setTimeout(
+              () => this.#autoFlush(),
+              tu_luu_lang,
+            );
         } else {
           // Hết lượt gửi lại hoặc lỗi không gửi lại được: dừng vòng lưu, giữ chữ, báo lỗi một lần.
           this.#pending = null;
@@ -260,6 +344,7 @@ export class Autosave {
           this.#dirtyMarks = [...pending.marks, ...this.#dirtyMarks];
           this.#failed = error;
           this.#failedSave = pending;
+          this.#reported = null;
           this.#options.onError?.(error);
         }
         // eslint-disable-next-line @typescript-eslint/only-throw-error -- Bên gọi `flush` nhận AppError như bridge.
@@ -268,12 +353,27 @@ export class Autosave {
     }
   }
 
+  // Một lượt lỗi thoáng qua thì không báo; cùng mã thì không báo lại, để câu trên màn đứng yên.
+  #reportRetrying(error: AppError): void {
+    if (this.#misses < 2 || this.#reported === error.code) return;
+    this.#reported = error.code;
+    this.#options.onError?.(error);
+  }
+
   // Kết quả thành công đầu tiên của yêu cầu đang chờ. Yêu cầu đã kết thúc (đã nhận, hoặc đã bỏ) thì bỏ qua.
   #complete(pending: PendingSave, res: EdDocSaveRes): void {
     if (this.#pending !== pending) return;
     this.#pending = null;
     pending.settle(res);
     this.#revision = res.revision_id;
+    this.#paced = 0;
+    this.#misses = 0;
+    this.#reported = null;
+    // Kết quả tới muộn trong lúc đang nghỉ: bỏ hẹn, phần gõ thêm trở về nhịp tự lưu thường.
+    if (this.#retryTimer !== null) {
+      this.#cancelRetry();
+      if (this.#dirty !== null) this.#scheduleAuto();
+    }
     this.#options.onSaved?.(res.revision_id, pending.req);
     // Lưu không đổi revision (nội dung tương đương) không gửi dấu.
     if (

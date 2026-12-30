@@ -12,7 +12,8 @@
     readOnly: boolean;
     docTitle: string;
     version: DocVersionInfo;
-    impact: { readonly notes: number; readonly scenes: number };
+    // Số chỗ gắn sẽ dò lại; lõi chưa đếm được thì không có, và hàng «Dò lại» vắng.
+    impact?: { readonly notes: number; readonly scenes: number };
     onsubmit: () => void;
   }
 
@@ -32,7 +33,14 @@
       text: t("versions.main.change_text", { version: name }),
     },
     { kind: "keep", text: t("versions.main.keep_text") },
-    { kind: "relink", text: t("versions.main.relink_text", { ...impact }) },
+    ...(impact
+      ? [
+          {
+            kind: "relink",
+            text: t("versions.main.relink_text", { ...impact }),
+          },
+        ]
+      : []),
   ]);
 
   function submit(): void {

@@ -44,7 +44,7 @@ fn malformed_records_are_rejected_before_any_write() {
     records.sort_by_key(|r| r["id"] != json!(c.id.fire));
     let decisions = [(c.id.fire, TakeIncoming), (c.id.key, TakeIncoming)];
     let before = target.state();
-    let cases: [(&str, Break); 16] = [
+    let cases: [(&str, Break); 20] = [
         ("missing column", |r| {
             drop(r.as_object_mut().unwrap().remove("question"))
         }),
@@ -92,6 +92,28 @@ fn malformed_records_are_rejected_before_any_write() {
         ("repeated turn", |r| r["turns"][1] = r["turns"][0].clone()),
         ("closing of an open proposition", |r| {
             r["status"] = json!("open")
+        }),
+        // P-K03 ca 8: cờ «Nền» và hai ID loại trừ nhau, lượt ở «Nền» cần mệnh đề ở «Nền».
+        ("start before the story and in a chapter", |r| {
+            r["start_before_story"] = json!(true)
+        }),
+        ("start nowhere", |r| {
+            r["start_chapter_id"] = json!(null);
+            r["start_scene"] = json!(null)
+        }),
+        ("turn before the start", |r| {
+            r["turns"][0]["chapter_id"] = json!(null);
+            r["turns"][0]["scene"] = json!(null);
+            r["turns"][0]["before_story"] = json!(true)
+        }),
+        ("lost turn before the story", |r| {
+            r["start_chapter_id"] = json!(null);
+            r["start_scene"] = json!(null);
+            r["start_before_story"] = json!(true);
+            r["turns"][0]["chapter_id"] = json!(null);
+            r["turns"][0]["scene"] = json!(null);
+            r["turns"][0]["before_story"] = json!(true);
+            r["turns"][0]["orphan_code"] = json!("scene_moved")
         }),
     ];
     for (name, spoil) in cases {

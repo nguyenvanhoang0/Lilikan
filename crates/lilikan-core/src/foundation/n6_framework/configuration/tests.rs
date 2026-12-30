@@ -368,6 +368,7 @@ mod archived_scope;
 mod kits;
 mod new_story;
 mod tools;
+mod tools_cases;
 
 fn read_journal(vault: &Vault, target: Option<ScopeTarget>) -> Effective<serde_json::Value> {
     cfg_local_get(

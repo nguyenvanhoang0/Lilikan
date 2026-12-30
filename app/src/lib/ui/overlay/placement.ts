@@ -30,6 +30,8 @@ export interface PlacementOptions {
   readonly gap: number;
   // Lề tối thiểu giữa lớp nổi và mép cửa sổ.
   readonly margin: number;
+  // Có thì đặt phía trên neo trước, miễn không vượt lên khỏi mép này (px trong cửa sổ).
+  readonly aboveFrom?: number;
 }
 
 // Neo dưới nút, canh mép trái (A11 §1: menu đổ xuống "Neo dưới nút").
@@ -39,13 +41,16 @@ export function placeFloating(
   anchor: Box,
   floating: Size,
   viewport: Size,
-  { gap, margin }: PlacementOptions,
+  { gap, margin, aboveFrom }: PlacementOptions,
 ): Placement {
   const anchorBottom = anchor.top + anchor.height;
   const spaceBelow = Math.max(0, viewport.height - anchorBottom - gap - margin);
   const spaceAbove = Math.max(0, anchor.top - gap - margin);
+  const fitsAbove =
+    aboveFrom !== undefined &&
+    anchor.top - gap - floating.height >= Math.max(aboveFrom, margin);
   const side: Side =
-    floating.height <= spaceBelow || spaceBelow >= spaceAbove
+    !fitsAbove && (floating.height <= spaceBelow || spaceBelow >= spaceAbove)
       ? "below"
       : "above";
   // Neo có thể đã ra ngoài cửa sổ (cuộn khi lớp nổi đang mở): chỗ trống tính từ neo khi đó vượt
