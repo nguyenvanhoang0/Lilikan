@@ -23,14 +23,14 @@
 | 8 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 46–107 | 46–107 | 224 |
 | 9 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 478–559 | 478–559 | 240 |
 | 10 | `app/src/lib/workspace/edit-handover.ts` | dòng 1–130 | 1–130 | 665 |
-| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 385–400 | 385–400 | 63 |
-| 12 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 539–560 | 539–560 | 109 |
+| 11 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 385–400 | 385–400 | 77 |
+| 12 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 539–560 | 539–560 | 94 |
 | 13 | `app/src/app/DocPane.svelte` | dòng 299–372 | 299–372 | 316 |
 | 14 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 245–298 | 245–298 | 171 |
 | 15 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 334–368 | 334–368 | 124 |
 | 16 | `src-tauri/src/journal.rs` | dòng 195–211 | 195–211 | 81 |
 | 17 | `app/src/lib/features/versions/VersionsSample.svelte` | dòng 55–75 | 55–75 | 74 |
-| 18 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 435–450 | 435–450 | 109 |
+| 18 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 435–450 | 435–450 | 72 |
 
 ## Mục tiêu
 

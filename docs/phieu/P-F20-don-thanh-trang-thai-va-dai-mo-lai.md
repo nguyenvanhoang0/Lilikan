@@ -13,13 +13,13 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 256–291 | 256–291 | 195 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1275–1287 | 1275–1287 | 64 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 256–291 | 256–291 | 252 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1275–1287 | 1275–1287 | 36 |
 | 3 | `app/src/lib/features/resume/StatusItem.svelte` | dòng 1–78 | 1–78 | 205 |
 | 4 | `app/src/lib/features/resume/status.ts` | dòng 165–186 | 165–186 | 105 |
-| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 205–310 | 205–310 | 228 |
-| 6 | `app/src/app/StudioStatus.svelte` | dòng 205–227 | 205–227 | 60 |
-| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 95–124 | 95–124 | 88 |
+| 5 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 205–310 | 205–310 | 230 |
+| 6 | `app/src/app/StudioStatus.svelte` | dòng 205–227 | 205–227 | 68 |
+| 7 | `app/src/app/LiveResumeCard.svelte` | dòng 95–124 | 95–124 | 77 |
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 64–82 | 64–82 | 333 |
 | 9 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 100–155 | 100–155 | 286 |
 | 10 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 28–60 | 28–60 | 137 |

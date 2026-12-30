@@ -9,20 +9,20 @@
 
 ## Mục lục đọc
 
-**11 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E39`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
+**11 mục · khoảng 4.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E39`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `src-tauri/src/timeline.rs` | dòng 1–142 | 1–142 | 327 |
 | 2 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 18–112 | 18–112 | 290 |
 | 3 | `docs/phieu/P-M89-gio-cua-canh.md` | dòng 86–101 | 86–101 | 537 |
-| 4 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 191–303 | 191–303 | 353 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 74–166 | 74–166 | 360 |
+| 4 | `crates/lilikan-core/src/modules/m05_cal/mod.rs` | dòng 191–303 | 191–303 | 439 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/edit.rs` | dòng 74–166 | 74–166 | 415 |
 | 6 | `docs/quy-trinh/mien-ho-tro.md` | dòng 30–36 | 30–36 | 1.143 |
 | 7 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 43–62 | 43–62 | 422 |
-| 8 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 101–159 | 101–159 | 254 |
-| 9 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 338–391 | 338–391 | 156 |
-| 10 | `crates/lilikan-core/src/modules/m05_cal/removal.rs` | dòng 87–103 | 87–103 | 67 |
+| 8 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 101–159 | 101–159 | 332 |
+| 9 | `crates/lilikan-core/src/modules/m05_cal/scene_times.rs` | dòng 338–391 | 338–391 | 243 |
+| 10 | `crates/lilikan-core/src/modules/m05_cal/removal.rs` | dòng 87–103 | 87–103 | 68 |
 | 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–42 | 34–42 | 396 |
 
 ## Mục tiêu

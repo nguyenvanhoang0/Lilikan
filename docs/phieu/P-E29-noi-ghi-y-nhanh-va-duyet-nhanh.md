@@ -13,13 +13,13 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 79–95 | 79–95 | 510 |
+| 1 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 79–95 | 79–95 | 527 |
 | 2 | `app/src/lib/features/idea-capture/IdeaPanel.svelte` | dòng 25–52 | 25–52 | 88 |
 | 3 | `app/src/lib/features/idea-capture/IdeaQuickSample.svelte` | dòng 20–125 | 20–125 | 393 |
 | 4 | `docs/phieu/P-B69-ghi-y-nhanh-duyet-nhanh-y-tuong-canh-ban-van.md` | dòng 44–56 | 44–56 | 384 |
 | 5 | `app/src/lib/features/idea-capture/QuickIdea.svelte` | dòng 1–67 | 1–67 | 250 |
 | 6 | `app/src/lib/features/idea-capture/ideas.ts` | dòng 1–79 | 1–79 | 317 |
-| 7 | `app/src/lib/workspace/studio-context.ts` | dòng 1–45 | 1–45 | 297 |
+| 7 | `app/src/lib/workspace/studio-context.ts` | dòng 1–45 | 1–45 | 328 |
 | 8 | `app/src/lib/features/ideas/AttachDialog.svelte` | dòng 17–103 | 17–103 | 375 |
 | 9 | `docs/phieu/P-E60-cong-dong-chung-cho-moi-man.md` | dòng 60–90 | 60–90 | 675 |
 

@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/nen/0003_n3_soan_thao.sql` | dòng 34–60 | 34–60 | 151 |
-| 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–205 | 60–205 | 443 |
+| 2 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–205 | 60–205 | 451 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/check_dismissals.rs` | dòng 1–120 | 1–120 | 454 |
 | 4 | `app/src/lib/features/tool-rail/NotesPanel.svelte` | dòng 1–120 | 1–120 | 449 |
 | 5 | `app/src/lib/features/tool-rail/notes.ts` | dòng 1–36 | 1–36 | 186 |

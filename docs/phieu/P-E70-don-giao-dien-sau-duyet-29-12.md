@@ -9,28 +9,28 @@
 
 ## Mục lục đọc
 
-**18 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E70`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
+**18 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E70`; không mở cả tệp. Đọc đủ 18/18 mục trước khi sửa, ghi "Đã đọc 18/18" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 120–200 | 120–200 | 279 |
-| 2 | `app/src/app/StudioStatus.svelte` | dòng 190–227 | 190–227 | 92 |
-| 3 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 420 |
-| 4 | `app/src/lib/features/scene-forms/NewTimelineDialog.svelte` | dòng 40–75 | 40–75 | 105 |
-| 5 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 55–110 | 55–110 | 235 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 395–440 | 395–440 | 182 |
-| 7 | `app/src/app/StudioPage.svelte` | dòng 606–634 | 606–634 | 118 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 1114–1153 | 1114–1153 | 91 |
-| 9 | `app/src/app/StudioPage.svelte` | dòng 1411–1445 | 1411–1445 | 99 |
+| 1 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 120–200 | 120–200 | 302 |
+| 2 | `app/src/app/StudioStatus.svelte` | dòng 190–227 | 190–227 | 95 |
+| 3 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 452 |
+| 4 | `app/src/lib/features/scene-forms/NewTimelineDialog.svelte` | dòng 40–75 | 40–75 | 111 |
+| 5 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 55–110 | 55–110 | 261 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 395–440 | 395–440 | 190 |
+| 7 | `app/src/app/StudioPage.svelte` | dòng 606–634 | 606–634 | 107 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 1114–1153 | 1114–1153 | 221 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 1411–1445 | 1411–1445 | 157 |
 | 10 | `app/src/lib/features/transfer/export-session.ts` | dòng 84–97 | 84–97 | 70 |
 | 11 | `crates/lilikan-core/src/foundation/n3_editor/resume.rs` | dòng 460–500 | 460–500 | 184 |
-| 12 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 253–274 | 253–274 | 87 |
-| 13 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 363–396 | 363–396 | 81 |
-| 14 | `app/src/lib/features/translation-terms/ProfileCombo.svelte` | dòng 46–120 | 46–120 | 269 |
-| 15 | `app/src/app/App.svelte` | dòng 1170–1184 | 1170–1184 | 25 |
-| 16 | `app/src/lib/editor/FindBar.svelte` | dòng 98–111 | 98–111 | 64 |
-| 17 | `app/src/app/StudioPage.svelte` | dòng 1040–1113 | 1040–1113 | 252 |
-| 18 | `app/src/lib/workspace/studio-context.ts` | dòng 1–40 | 1–40 | 276 |
+| 12 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 253–274 | 253–274 | 121 |
+| 13 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 363–396 | 363–396 | 107 |
+| 14 | `app/src/lib/features/translation-terms/ProfileCombo.svelte` | dòng 46–120 | 46–120 | 291 |
+| 15 | `app/src/app/App.svelte` | dòng 1170–1184 | 1170–1184 | 65 |
+| 16 | `app/src/lib/editor/FindBar.svelte` | dòng 98–111 | 98–111 | 87 |
+| 17 | `app/src/app/StudioPage.svelte` | dòng 1040–1113 | 1040–1113 | 276 |
+| 18 | `app/src/lib/workspace/studio-context.ts` | dòng 1–40 | 1–40 | 305 |
 
 ## Mục tiêu
 

@@ -16,7 +16,7 @@
 | 1 | `app/src/lib/editor/DocEditor.svelte` | dòng 68–105 | 68–105 | 91 |
 | 2 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 138–178 | 138–178 | 92 |
 | 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 292–310 | 292–310 | 55 |
-| 4 | `app/src/app/DocPane.svelte` | dòng 170–200 | 170–200 | 146 |
+| 4 | `app/src/app/DocPane.svelte` | dòng 170–200 | 170–200 | 155 |
 | 5 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 64–64 | 64–64 | 132 |
 | 6 | `app/src/lib/features/studio-tabs/layout.ts` | dòng 209–271 | 209–271 | 313 |
 | 7 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 158–198 | 158–198 | 81 |

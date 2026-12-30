@@ -9,16 +9,16 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 427–455 | 427–455 | 86 |
-| 2 | `app/src/app/DocPane.svelte` | dòng 298–372 | 298–372 | 327 |
-| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 396–450 | 396–450 | 324 |
-| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 500–601 | 500–601 | 533 |
-| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 326–360 | 326–360 | 164 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 928–959 | 928–959 | 216 |
+| 1 | `app/src/app/App.svelte` | dòng 427–455 | 427–455 | 97 |
+| 2 | `app/src/app/DocPane.svelte` | dòng 298–372 | 298–372 | 319 |
+| 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 396–450 | 396–450 | 256 |
+| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 500–601 | 500–601 | 526 |
+| 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 326–360 | 326–360 | 165 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 928–959 | 928–959 | 87 |
 
 ## Mục tiêu
 

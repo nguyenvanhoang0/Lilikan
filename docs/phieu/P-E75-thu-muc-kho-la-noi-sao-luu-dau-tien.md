@@ -18,8 +18,8 @@
 | 3 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 60–125 | 60–125 | 200 |
 | 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 245–261 | 245–261 | 23 |
 | 5 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 284–286 | 284–286 | 70 |
-| 6 | `app/src/app/App.svelte` | dòng 195–233 | 195–233 | 205 |
-| 7 | `app/src/app/App.svelte` | dòng 997–1014 | 997–1014 | 62 |
+| 6 | `app/src/app/App.svelte` | dòng 195–233 | 195–233 | 202 |
+| 7 | `app/src/app/App.svelte` | dòng 997–1014 | 997–1014 | 79 |
 | 8 | `app/src/lib/bridge/tauri-backup.ts` | dòng 77–108 | 77–108 | 148 |
 | 9 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 175–232 | 175–232 | 210 |
 | 10 | `app/src/lib/features/settings/SettingsPage.svelte` | dòng 568–611 | 568–611 | 86 |
@@ -35,7 +35,7 @@
 | 20 | `src-tauri/src/backup/manual.rs` | dòng 28–113 | 28–113 | 248 |
 | 21 | `app/src/lib/bridge/sample-backup.ts` | dòng 80–90 | 80–90 | 52 |
 | 22 | `app/src/lib/bridge/sample-backup.ts` | dòng 155–250 | 155–250 | 326 |
-| 23 | `app/src/lib/bridge/sample-commands.ts` | dòng 1321–1327 | 1321–1327 | 18 |
+| 23 | `app/src/lib/bridge/sample-commands.ts` | dòng 1321–1327 | 1321–1327 | 24 |
 | 24 | `app/tests/backup-settings.spec.js` | dòng 296–330 | 296–330 | 122 |
 | 25 | `app/tests/backup-settings.spec.js` | dòng 764–880 | 764–880 | 385 |
 

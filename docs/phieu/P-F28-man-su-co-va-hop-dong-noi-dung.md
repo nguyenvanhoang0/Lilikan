@@ -9,22 +9,22 @@
 
 ## Mục lục đọc
 
-**16 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F28`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
+**16 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F28`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1480–1512 | 1480–1512 | 76 |
-| 2 | `app/src/app/App.svelte` | dòng 957–1002 | 957–1002 | 221 |
-| 3 | `app/src/app/App.svelte` | dòng 1452–1509 | 1452–1509 | 156 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1480–1512 | 1480–1512 | 150 |
+| 2 | `app/src/app/App.svelte` | dòng 957–1002 | 957–1002 | 206 |
+| 3 | `app/src/app/App.svelte` | dòng 1452–1509 | 1452–1509 | 151 |
 | 4 | `src-tauri/src/window_recovery/windows/incident.rs` | dòng 270–292 | 270–292 | 55 |
 | 5 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 40–80 | 40–80 | 128 |
 | 6 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/storage.rs` | dòng 20–45 | 20–45 | 81 |
 | 7 | `src-tauri/capabilities/default.json` | dòng 1–15 | 1–15 | 48 |
 | 8 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 60–155 | 60–155 | 1.410 |
-| 9 | `app/src/app/App.svelte` | dòng 1422–1438 | 1422–1438 | 21 |
+| 9 | `app/src/app/App.svelte` | dòng 1422–1438 | 1422–1438 | 30 |
 | 10 | `app/src/lib/ui/overlay/modal.ts` | dòng 9–18 | 9–18 | 32 |
-| 11 | `app/src/app/StudioPage.svelte` | dòng 1221–1232 | 1221–1232 | 30 |
-| 12 | `app/src/app/App.svelte` | dòng 1034–1052 | 1034–1052 | 64 |
+| 11 | `app/src/app/StudioPage.svelte` | dòng 1221–1232 | 1221–1232 | 25 |
+| 12 | `app/src/app/App.svelte` | dòng 1034–1052 | 1034–1052 | 43 |
 | 13 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–202 | 161–202 | 138 |
 | 14 | `src-tauri/src/window_recovery/windows.rs` | dòng 32–51 | 32–51 | 56 |
 | 15 | `app/src/app/main.ts` | dòng 33–56 | 33–56 | 145 |

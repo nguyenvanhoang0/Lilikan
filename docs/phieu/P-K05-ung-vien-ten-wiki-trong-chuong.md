@@ -19,12 +19,12 @@
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 137–178 | 137–178 | 235 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 390–452 | 390–452 | 247 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 79–141 | 79–141 | 281 |
-| 7 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–90 | 32–90 | 1.378 |
+| 7 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–90 | 32–90 | 1.398 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 112–250 | 112–250 | 399 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 388–402 | 388–402 | 77 |
-| 10 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 83–140 | 83–140 | 284 |
-| 11 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 227–303 | 227–303 | 284 |
-| 12 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 408–495 | 408–495 | 290 |
+| 10 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 83–140 | 83–140 | 280 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 227–303 | 227–303 | 306 |
+| 12 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 408–495 | 408–495 | 317 |
 
 ## Mục tiêu
 

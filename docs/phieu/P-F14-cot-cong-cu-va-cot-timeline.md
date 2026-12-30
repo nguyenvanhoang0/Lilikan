@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F14`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 4.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F14`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 40–130 | 40–130 | 334 |
+| 1 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 40–130 | 40–130 | 351 |
 | 2 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 340–401 | 340–401 | 157 |
 | 3 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 100–240 | 100–240 | 300 |
-| 4 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 200–275 | 200–275 | 184 |
+| 4 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 200–275 | 200–275 | 222 |
 | 5 | `docs/thiet-ke/van-ban/T4-Quy-tac-cot-cong-cu.md` | dòng 8–46 | 8–46 | 1.164 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 2183–2196 | 2183–2196 | 202 |
 | 7 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 250–270 | 250–270 | 264 |
 | 8 | `app/src/lib/features/scene-forms/scenes.ts` | dòng 100–155 | 100–155 | 243 |
-| 9 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 105–170 | 105–170 | 226 |
+| 9 | `app/src/lib/features/scene-forms/ChapterScenes.svelte` | dòng 105–170 | 105–170 | 241 |
 | 10 | `app/src/lib/features/timeline/SceneDialog.svelte` | dòng 1–46 | 1–46 | 213 |
 | 11 | `app/src/lib/features/timeline/LiveTimeline.svelte` | dòng 92–215 | 92–215 | 413 |
 | 12 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 176–300 | 176–300 | 489 |

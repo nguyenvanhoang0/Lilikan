@@ -22,7 +22,7 @@
 | 7 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 45–125 | 45–125 | 312 |
 | 8 | `crates/lilikan-core/src/foundation/n2_library/story.rs` | dòng 208–318 | 208–318 | 353 |
 | 9 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 222–297 | 222–297 | 142 |
-| 10 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 420 |
+| 10 | `app/src/app/LiveResumeCard.svelte` | dòng 1–124 | 1–124 | 452 |
 | 11 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
 | 12 | `docs/thiet-ke/bang/B1-Thu-vien.dc.html` | dòng 150–166 | 150–166 | 184 |
 | 13 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4988–4992 | 4988–4992 | 69 |

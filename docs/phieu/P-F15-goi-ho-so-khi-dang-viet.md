@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F15`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F15`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/command-palette/live.ts` | dòng 120–249 | 120–249 | 398 |
 | 2 | `app/src/lib/features/command-palette/palette.ts` | dòng 100–200 | 100–200 | 421 |
-| 3 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–107 | 1–107 | 457 |
-| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–120 | 1–120 | 580 |
+| 3 | `app/src/lib/features/wiki-browse/live.ts` | dòng 1–107 | 1–107 | 506 |
+| 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 1–120 | 1–120 | 609 |
 | 5 | `docs/thiet-ke/van-ban/A24-Lenh-cua-so-phien-ban.md` | dòng 20–34 | 20–34 | 198 |
 | 6 | `docs/thiet-ke/van-ban/A23-Wiki-va-Menh-de.md` | dòng 112–124 | 112–124 | 321 |
 

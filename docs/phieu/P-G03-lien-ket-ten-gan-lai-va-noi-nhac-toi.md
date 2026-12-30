@@ -9,18 +9,18 @@
 
 ## Mục lục đọc
 
-**8 mục · khoảng 3.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G03`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 3.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G03`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 79–166 | 79–166 | 390 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 203–350 | 203–350 | 510 |
-| 3 | `crates/lilikan-core/src/modules/m02_wiki/anchor_save.rs` | dòng 1–42 | 1–42 | 171 |
-| 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 72–290 | 72–290 | 639 |
-| 5 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 55–321 | 55–321 | 865 |
-| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/edit.rs` | dòng 19–95 | 19–95 | 338 |
+| 1 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 79–166 | 79–166 | 396 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 203–350 | 203–350 | 514 |
+| 3 | `crates/lilikan-core/src/modules/m02_wiki/anchor_save.rs` | dòng 1–42 | 1–42 | 153 |
+| 4 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 72–290 | 72–290 | 659 |
+| 5 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan.rs` | dòng 55–321 | 55–321 | 857 |
+| 6 | `crates/lilikan-core/src/foundation/n3_editor/anchor/scan/edit.rs` | dòng 19–95 | 19–95 | 366 |
 | 7 | `src-tauri/src/state.rs` | dòng 210–230 | 210–230 | 52 |
-| 8 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–60 | 32–60 | 780 |
+| 8 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–60 | 32–60 | 800 |
 
 ## Mục tiêu
 

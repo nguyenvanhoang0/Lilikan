@@ -14,13 +14,13 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m02_wiki/0001_khoi_tao.sql` | dòng 88–128 | 88–128 | 203 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/anchor_save.rs` | dòng 1–41 | 1–41 | 170 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–205 | 60–205 | 443 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/anchor_save.rs` | dòng 1–41 | 1–41 | 148 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 60–205 | 60–205 | 451 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 716–720 | 716–720 | 140 |
 | 5 | `docs/thiet-ke/van-ban/A15-Soan-Wiki.md` | dòng 10–20 | 10–20 | 250 |
-| 6 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 79–166 | 79–166 | 390 |
-| 7 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 203–350 | 203–350 | 510 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 85–116 | 85–116 | 190 |
+| 6 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 79–166 | 79–166 | 396 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 203–350 | 203–350 | 514 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/text_links/reader.rs` | dòng 85–116 | 85–116 | 185 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/value.rs` | dòng 154–166 | 154–166 | 33 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/copy.rs` | dòng 58–130 | 58–130 | 189 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/package/incoming.rs` | dòng 171–191 | 171–191 | 65 |

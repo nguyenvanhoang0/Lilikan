@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 1–110 | 1–110 | 709 |
 | 2 | `crates/lilikan-core/src/contracts/timeline.rs` | dòng 1–174 | 1–174 | 817 |
-| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 20–237 | 20–237 | 670 |
+| 3 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 20–237 | 20–237 | 669 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 80–130 | 80–130 | 169 |
 
 ## Mục tiêu

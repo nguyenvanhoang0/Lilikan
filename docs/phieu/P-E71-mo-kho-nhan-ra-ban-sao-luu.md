@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**17 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E71`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
+**17 mục · khoảng 3.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E71`; không mở cả tệp. Đọc đủ 17/17 mục trước khi sửa, ghi "Đã đọc 17/17" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@
 | 13 | `src-tauri/src/tests.rs` | dòng 550–563 | 550–563 | 45 |
 | 14 | `src-tauri/src/vault/restore.rs` | dòng 110–232 | 110–232 | 308 |
 | 15 | `app/src/lib/bridge/backup-commands.ts` | dòng 25–31 | 25–31 | 15 |
-| 16 | `app/src/app/App.svelte` | dòng 1041–1062 | 1041–1062 | 92 |
+| 16 | `app/src/app/App.svelte` | dòng 1041–1062 | 1041–1062 | 67 |
 | 17 | `crates/lilikan-core/src/foundation/n1_vault/backup/support.rs` | dòng 66–105 | 66–105 | 123 |
 
 ## Mục tiêu

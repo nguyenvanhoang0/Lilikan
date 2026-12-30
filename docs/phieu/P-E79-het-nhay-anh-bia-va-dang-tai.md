@@ -21,8 +21,8 @@
 | 6 | `app/src/lib/features/library/DraftSection.svelte` | dòng 1–95 | 1–95 | 358 |
 | 7 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 30–80 | 30–80 | 230 |
 | 8 | `app/src/lib/features/scene-forms/Timelines.svelte` | dòng 1–60 | 1–60 | 244 |
-| 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–66 | 1–66 | 292 |
-| 10 | `app/src/app/App.svelte` | dòng 339–369 | 339–369 | 172 |
+| 9 | `app/src/lib/features/wiki-browse/WikiBrowseView.svelte` | dòng 1–66 | 1–66 | 324 |
+| 10 | `app/src/app/App.svelte` | dòng 339–369 | 339–369 | 183 |
 | 11 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 162–174 | 162–174 | 252 |
 
 ## Mục tiêu
