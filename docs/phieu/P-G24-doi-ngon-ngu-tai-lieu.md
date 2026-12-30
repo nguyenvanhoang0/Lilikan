@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Đối chiếu bản dịch.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-126 (đỏ). TL đã đọc `source.rs`: hai bên cùng ngôn ngữ thì từ chối, mà không lệnh nào đổi ngôn ngữ của Doc. TL sửa 30/12 theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). Ngôn ngữ mặc định của Truyện tách sang P-C40: chưa lệnh nào ghi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1382](https://github.com/nguyenvanhoang0/Lilikan/pull/1382). TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). Không chờ P-B50 nữa. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1382 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1382 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
 
 ## Mục lục đọc
