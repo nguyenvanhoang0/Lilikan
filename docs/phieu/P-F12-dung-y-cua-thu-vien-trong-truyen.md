@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Ý tưởng.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md), MD-26, MD-27. Lõi đã đủ `share_idea`, `unshare_idea`, `copy_idea`, chưa có lệnh nào. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 2. TL sửa và tách 30/12 theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318): «Viết từ ý này» sang P-F38. TL chốt 30/12 theo mô phỏng vòng 2 [#1338](https://github.com/nguyenvanhoang0/Lilikan/pull/1338).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1338 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1338 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E06](P-E06-noi-dung-va-the-y-tuong.md) đã gộp); **Mở khóa** [P-F38](P-F38-viet-tu-y-nay.md)
 
 ## Mục lục đọc
@@ -66,13 +66,13 @@ Tác giả ghi 40 ý ở Thư viện rồi mới tạo «Mùa gió chướng». 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 5 qua lệnh thật.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 5 qua lệnh thật.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -82,4 +82,17 @@ Tác giả ghi 40 ý ở Thư viện rồi mới tạo «Mùa gió chướng». 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 13/13 mục phiếu, 1/1 mục Rust, 1/1 mục TypeScript, báo cáo mô phỏng #1338. Ngoài mục lục: `shared_refs.rs`, `provenance.rs` (hai hàm phiếu bảo gọi), `VaultUses.svelte`, `VaultIdeas.svelte`, cầu mẫu, `tests/ideas-uses.spec.js`.
+- **Đã xong** Ba lệnh `idea_share`, `idea_unshare`, `idea_copy`; `idea_get` trả `copied_from`, `used_in`. `share_idea` trả `module.off` khi Ý tưởng tắt ở Truyện đích. Ô tìm của Truyện tìm thêm ở chỉ mục Thư viện, chỉ giữ ý Truyện đang dùng. Cột chi tiết có mục «Dùng chung trong Truyện», hai nút mới, dòng «Sao chép từ…»; hộp gắn có «Bản thảo ở Thư viện» đứng đầu.
+- **Kiểm** Lõi: `tests/sharing.rs` 5 ca; hai ca đỏ trên mã cũ vì đúng lỗi (`share` khi công cụ tắt vẫn ghi; tìm ý Dùng chung ra 0), ba ca còn lại là hồi quy của ca dùng sẵn có và hai trường mới. Lệnh thật: `src-tauri/src/tests/idea/sharing.rs` 4 ca (ca 1 đến 8; ca 8b ở lõi). Giao diện: `app/tests/ideas-sharing.spec.js` 10 ca, mã cũ chưa có nút nào.
+- **Sửa vòng 1** Kho chỉ đọc: cột chi tiết nói «Kho đang mở chỉ đọc…» (câu có sẵn của mã lỗi), cạnh hai lý do Lưu trữ và công cụ tắt. Ca «dims sharing in a read-only vault…» đỏ trước khi sửa vì thiếu đúng câu này. Thêm bước Lưu trữ (ca 4) và lượt tìm nháp theo tên (ca 5). Đã lấy main, giữ cả đích chọn sẵn của P-E29 ở hộp gắn.
+- **Ngoài ba tệp lõi phiếu nêu** `ideas.rs`: tách hàm `display_title` để `copied_from` lấy tên đúng như danh sách; `commands/sharing.rs` là tệp con của `commands.rs`.
+- **Điểm nối** P-F38 dùng lại `StoryDialog.svelte` (chọn Truyện, hàng mờ kèm lý do) và `undo.ts` (Hoàn tác, tách từ `VaultUses`).
+- **Còn mở** Ô Người kiểm; [nợ hình](../phat-trien/no-hinh/P-F12.md). Nút «Ghi ý» ở đầu trang mờ khi kho chỉ đọc mà chưa nói lý do khi chưa mở ý nào: có từ trước, ngoài Bảng ca, chưa sửa.
+- **Tiêu hao** Một phiên; không có số đo hạn mức, ngữ cảnh ước khoảng 150k.
+- **Câu hỏi cho TL** 1) Hoàn tác một lượt gắn chỉ gỡ nơi dùng, ý vẫn ở lại Truyện vì lõi giữ quan hệ Dùng chung (có từ P-E06); đã giữ nguyên. Có cần thôi dùng luôn không? 2) Câu báo khi gắn dùng chung một chữ cho lần đầu và lần hiện lại («Ý hiện ở Ý tưởng của …»), vì lõi không để dấu «đã từng thôi dùng». Đủ chưa? 3) Hai nút mới chỉ có ở ý Thư viện; ý của Truyện A chưa sao chép sang Truyện B được từ màn này.
+
+### Chỗ lệch bản sao
+
+- A26 chỉ có «Sao chép để dùng riêng…» và «Gắn nơi dùng…» ở chân cột; thêm «Dùng trong Truyện…» ở giữa, nên ba nút xuống hai hàng.
+- Mục «Dùng chung trong Truyện», dòng «Sao chép từ…» và hộp chọn Truyện không có trong bản sao, dựng theo hộp gắn có sẵn.

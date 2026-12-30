@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 ada7e89b98d4e6598b4368c58f5003066693200ec86b5b369b666d51d845ed64
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 5bc33d550042a91c1d43d96bf1ac46516d1f0abbb373aa2de863e03b85a0ecf4
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -74,6 +74,8 @@ import type { EdResumeSetReq } from "../../types/gen/EdResumeSetReq";
 import type { EdResumeSetRes } from "../../types/gen/EdResumeSetRes";
 import type { IdeaArchiveReq } from "../../types/gen/IdeaArchiveReq";
 import type { IdeaArchiveRes } from "../../types/gen/IdeaArchiveRes";
+import type { IdeaCopyReq } from "../../types/gen/IdeaCopyReq";
+import type { IdeaCopyRes } from "../../types/gen/IdeaCopyRes";
 import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
 import type { IdeaCreateRes } from "../../types/gen/IdeaCreateRes";
 import type { IdeaGetReq } from "../../types/gen/IdeaGetReq";
@@ -96,6 +98,8 @@ import type { IdeaReviewRateReq } from "../../types/gen/IdeaReviewRateReq";
 import type { IdeaReviewRateRes } from "../../types/gen/IdeaReviewRateRes";
 import type { IdeaReviewUndoReq } from "../../types/gen/IdeaReviewUndoReq";
 import type { IdeaReviewUndoRes } from "../../types/gen/IdeaReviewUndoRes";
+import type { IdeaShareReq } from "../../types/gen/IdeaShareReq";
+import type { IdeaShareRes } from "../../types/gen/IdeaShareRes";
 import type { IdeaTagCreateReq } from "../../types/gen/IdeaTagCreateReq";
 import type { IdeaTagCreateRes } from "../../types/gen/IdeaTagCreateRes";
 import type { IdeaTagLinkReq } from "../../types/gen/IdeaTagLinkReq";
@@ -106,6 +110,8 @@ import type { IdeaTagRemoveReq } from "../../types/gen/IdeaTagRemoveReq";
 import type { IdeaTagRemoveRes } from "../../types/gen/IdeaTagRemoveRes";
 import type { IdeaTagRenameReq } from "../../types/gen/IdeaTagRenameReq";
 import type { IdeaTagRenameRes } from "../../types/gen/IdeaTagRenameRes";
+import type { IdeaUnshareReq } from "../../types/gen/IdeaUnshareReq";
+import type { IdeaUnshareRes } from "../../types/gen/IdeaUnshareRes";
 import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
 import type { IdeaUpdateRes } from "../../types/gen/IdeaUpdateRes";
 import type { IdeaUseAttachReq } from "../../types/gen/IdeaUseAttachReq";
@@ -625,6 +631,10 @@ export function ideaArchive(req: IdeaArchiveReq): Promise<IdeaArchiveRes> {
   return invoke<IdeaArchiveRes>("idea_archive", { req }).catch(throwAppError);
 }
 
+export function ideaCopy(req: IdeaCopyReq): Promise<IdeaCopyRes> {
+  return invoke<IdeaCopyRes>("idea_copy", { req }).catch(throwAppError);
+}
+
 export function ideaCreate(req: IdeaCreateReq): Promise<IdeaCreateRes> {
   return invoke<IdeaCreateRes>("idea_create", { req }).catch(throwAppError);
 }
@@ -669,6 +679,10 @@ export function ideaReviewUndo(req: IdeaReviewUndoReq): Promise<IdeaReviewUndoRe
   return invoke<IdeaReviewUndoRes>("idea_review_undo", { req }).catch(throwAppError);
 }
 
+export function ideaShare(req: IdeaShareReq): Promise<IdeaShareRes> {
+  return invoke<IdeaShareRes>("idea_share", { req }).catch(throwAppError);
+}
+
 export function ideaTagCreate(req: IdeaTagCreateReq): Promise<IdeaTagCreateRes> {
   return invoke<IdeaTagCreateRes>("idea_tag_create", { req }).catch(throwAppError);
 }
@@ -687,6 +701,10 @@ export function ideaTagRemove(req: IdeaTagRemoveReq): Promise<IdeaTagRemoveRes> 
 
 export function ideaTagRename(req: IdeaTagRenameReq): Promise<IdeaTagRenameRes> {
   return invoke<IdeaTagRenameRes>("idea_tag_rename", { req }).catch(throwAppError);
+}
+
+export function ideaUnshare(req: IdeaUnshareReq): Promise<IdeaUnshareRes> {
+  return invoke<IdeaUnshareRes>("idea_unshare", { req }).catch(throwAppError);
 }
 
 export function ideaUpdate(req: IdeaUpdateReq): Promise<IdeaUpdateRes> {
