@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md), MD-187. Đặc tả 03 dòng 31 và 09 dòng 350 xếp mức P0; phím Ctrl+Shift+O chốt 22/12 (A1.2 #97); chưa phiếu nào làm.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md), MD-187. Đặc tả 03 dòng 31 và 09 dòng 350 xếp mức P0; phím Ctrl+Shift+O chốt 22/12 (A1.2 #97); chưa phiếu nào làm. TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F15](P-F15-goi-ho-so-khi-dang-viet.md); **Mở khóa** —
@@ -28,13 +28,14 @@ Một Chương 5.000 tiếng, sáu cảnh ngăn bằng dấu phân cảnh. Đang
 |---|---|---|
 | 1 | Ca ở Mục tiêu, bằng phím và bằng Bảng lệnh («mục lục», «muc luc») | như Mục tiêu |
 | 2 | Chương có Tiêu đề 1, Tiêu đề 2 và dấu phân cảnh | theo thứ tự trong bài, tiêu đề 2 thụt vào; phần giữa hai dấu cảnh lấy mấy chữ đầu |
-| 3 | Phần trống giữa hai dấu cảnh | «(trống)», vẫn tới được |
+| 2b | Tiêu đề đứng ngay sau dấu phân cảnh | một dòng, lấy tên tiêu đề |
+| 3 | Phần trống giữa hai dấu cảnh | «(trống)»; chọn thì tới và chọn chính dấu phân cảnh đó, không chèn đoạn mới |
 | 4 | Mở danh sách | dòng đang chọn sẵn là phần chứa con trỏ |
 | 5 | Gõ chữ | lọc như Mở nhanh, có dấu và không dấu |
 | 6 | Enter; Esc | con trỏ ở đầu phần đó, cuộn vào khung nhìn; về đúng chỗ cũ |
 | 7 | Khung chỉ đọc, bản cũ, bản dịch | cuộn tới, không nhận quyền sửa |
 | 8 | Chương không có tiêu đề, dấu cảnh nào | «Chương này chưa có tiêu đề hay dấu phân cảnh.» |
-| 9 | Cảnh trong Timeline đã đặt tên cho phần đó | hiện tên cảnh; Timeline tắt thì như ca 2 |
+| 9 | Cảnh trong Timeline đã đặt tên cho phần đó | hiện tên cảnh ở phần mà cảnh **bắt đầu**, phần có nhiều cảnh thì cảnh đầu kèm «+1»; Timeline tắt thì như ca 2 |
 | 10 | Chương 20.000 tiếng, 200 phần; đang ghép Telex | mở dưới 100 ms; phím không cướp chữ đang ghép |
 
 ## Phạm vi sửa
@@ -44,7 +45,7 @@ Một Chương 5.000 tiếng, sáu cảnh ngăn bằng dấu phân cảnh. Đang
 ## Hợp đồng
 
 - Dùng lại khung của Mở nhanh, không dựng hộp thứ hai. Danh mục đã có `more.outline`: nối việc cho nó.
-- Đọc từ bản văn đang mở, không từ kho; tên cảnh lấy từ danh sách mà cột Cảnh đã đọc, chưa đọc thì bỏ qua.
+- Đọc từ bản văn đang mở của **khung đang có con trỏ**, không từ kho; tên cảnh lấy từ danh sách mà cột Cảnh đã đọc, chưa đọc thì bỏ qua.
 - Chưa cần bảng riêng trên cột công cụ (T2 vẽ): ghi Chỗ lệch.
 
 ## Miền hỗ trợ
