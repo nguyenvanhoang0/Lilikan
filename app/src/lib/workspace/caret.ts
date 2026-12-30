@@ -3,6 +3,7 @@
 // theo độ dài chuỗi JavaScript (UTF-16) và dấu định dạng không chiếm vị trí, nên `parentOffset` là `offset`.
 import type { Editor } from "@tiptap/core";
 import { TextSelection } from "@tiptap/pm/state";
+import type { EditorView } from "@tiptap/pm/view";
 import type { JsonValue } from "../types/gen/serde_json/JsonValue";
 
 export type Caret = { paragraph_id: string; offset: number };
@@ -33,8 +34,13 @@ export function asCaret(value: JsonValue | null): Caret | null {
     : null;
 }
 
-// Đặt con trỏ về đoạn có `paragraph_id`, kẹp `offset` vào độ dài đoạn; không vào lịch sử hoàn tác.
-export function placeCaret(editor: Editor, caret: Caret): CaretPlacement {
+// Đặt con trỏ về đoạn có `paragraph_id`, kẹp `offset` vào độ dài đoạn; không vào lịch sử hoàn tác. `line`: chỉ cuộn cho
+// thấy dòng có con trỏ, hoặc đưa dòng đó vào giữa vùng viết (phiếu P-E81).
+export function placeCaret(
+  editor: Editor,
+  caret: Caret,
+  line: "nearest" | "middle" = "nearest",
+): CaretPlacement {
   let block: { pos: number; size: number } | null = null;
   editor.state.doc.descendants((node, pos) => {
     if (block !== null) return false;
@@ -54,5 +60,15 @@ export function placeCaret(editor: Editor, caret: Caret): CaretPlacement {
       .scrollIntoView()
       .setMeta("addToHistory", false),
   );
+  if (line === "middle") centerCaretLine(editor.view);
   return offset === caret.offset ? "exact" : "clamped";
+}
+
+// Trình duyệt tự kẹp vị trí cuộn, nên bài ngắn hơn vùng viết không cuộn. Khung đang ẩn thì chưa đo được.
+export function centerCaretLine(view: EditorView): void {
+  const area = view.dom.closest<HTMLElement>("[data-frame-body]");
+  if (!area || area.clientHeight === 0) return;
+  const { top, bottom } = view.coordsAtPos(view.state.selection.head);
+  const middle = area.getBoundingClientRect().top + area.clientHeight / 2;
+  area.scrollTop += (top + bottom) / 2 - middle;
 }

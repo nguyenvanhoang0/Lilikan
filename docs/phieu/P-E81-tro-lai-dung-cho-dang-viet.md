@@ -67,8 +67,8 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -82,4 +82,16 @@ Chương trước, Chương sau ([P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 13/13. Đọc thêm: báo cáo mô phỏng #1328, `tabs.ts`, `edit-handover.ts`, `StudioTabs.svelte`, `reading-place.ts`.
+- **Đã xong** 11 ca của Bảng ca, ca thử ở `app/tests/writing-place.spec.js`:
+  - Nơi đang viết nằm ở tệp mới `app/src/app/writing-place.svelte.ts`, để `App.svelte` chỉ nối dây. Mốc sửa lấy khi lượt lưu tạo revision mới.
+  - Ca 6: số khung giảm là tác giả tự đóng; bị thay thì số khung giữ nguyên. Hỏi lại `lib_doc_place_get` cả ngay sau khi lưu trữ và hoàn tác ở trang Truyện, Quyển, vì hai việc đó không tăng `storyVersion`.
+  - Ca 9: áp dụng khi app không biết nơi đã mở Doc, gồm cả Doc mở từ Tìm kiếm.
+  - Ca 10: đầu giấy hiện sau và đẩy chữ xuống, nên đặt giữa lần nữa nếu tác giả chưa cuộn, chưa dời con trỏ.
+  - Ca 11: bấm chuột không lấy focus khỏi vùng viết; khung đang sửa ở tab khác thì tới tab đó.
+- **Kiểm** KIEM_CHO_DIEN
+- **Đổi kỳ vọng ca cũ** F6 (`studio-frames.spec.js`): vào thanh điều hướng thì dừng ở mục đang ở, nay là «Trở lại vùng viết», trước là Thư viện.
+- **Ngoài Phạm vi sửa** tệp mới nói trên và tệp [nợ hình](../phat-trien/no-hinh/P-E81.md).
+- **Còn mở** phần hình. Bộ thử chạy app qua cầu Tauri giả nối vào bộ lệnh mẫu, vì màn Tìm kiếm mẫu không mở được kết quả; chưa thử trên Windows.
+- **Tiêu hao** một phiên; không đo được hạn mức.
+- **Câu hỏi cho TL** Chưa sửa chữ nào mà mở kết quả tìm thì ca 7 đưa về Chương vừa mở, nên không có lối của ca 8. Giữ vậy, hay coi Chương mở bằng Viết tiếp là đang viết?

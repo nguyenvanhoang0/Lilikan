@@ -12,6 +12,10 @@
     libraryHref: string;
     searchHref?: string;
     writeHref?: string;
+    // Tên tài liệu mà «Trở lại vùng viết» dẫn về; `null` khi chưa đọc được.
+    writeName?: string | null;
+    // Đang ở Soạn thảo: bấm là đưa focus về vùng viết, không đổi địa chỉ (phiếu P-E81).
+    onwrite?: () => void;
     inSearch?: boolean;
     inStudio?: boolean;
     settingsHref?: string;
@@ -25,6 +29,8 @@
     libraryHref,
     searchHref,
     writeHref,
+    writeName = null,
+    onwrite,
     inSearch = false,
     inStudio = false,
     settingsHref,
@@ -32,6 +38,17 @@
     vaultClosed = false,
     position = "left",
   }: Props = $props();
+
+  // Bấm chuột không lấy focus khỏi vùng viết, nên từ đang ghép và con trỏ còn nguyên.
+  const inPlace = $derived(
+    onwrite && {
+      onmousedown: (event: MouseEvent) => event.preventDefault(),
+      onclick: (event: MouseEvent) => {
+        event.preventDefault();
+        onwrite();
+      },
+    },
+  );
 </script>
 
 {#snippet icon(path: string)}
@@ -53,6 +70,8 @@
   label: string,
   unavailable: string,
   path: string,
+  hint: string = label,
+  handlers: typeof inPlace = undefined,
 )}
   {#if href}
     <a
@@ -60,7 +79,8 @@
       {href}
       aria-current={active ? "page" : undefined}
       aria-label={label}
-      title={label}
+      title={hint}
+      {...handlers}
     >
       {@render icon(path)}
       <span data-nav-label>{label}</span>
@@ -109,6 +129,10 @@
       t("shell.nav.write"),
       t("shell.nav.write_unavailable"),
       "M4 20h4L19 9l-4-4L4 16ZM13.5 6.5l4 4",
+      writeName === null
+        ? t("shell.nav.write")
+        : t("shell.nav.write_doc", { doc: writeName }),
+      inPlace,
     )}
     <span class="spacer"></span>
   {/if}

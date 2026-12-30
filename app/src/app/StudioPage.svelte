@@ -119,6 +119,8 @@
     // Không gian tab do vỏ giữ, trống ở lần đầu mở Doc.
     space: Workspace | null;
     onspace: (space: Workspace) => void;
+    // Doc vừa có lượt lưu bền tạo revision mới (phiếu P-E81).
+    onedit: (target: DocTarget) => void;
     // Bản chính đổi: địa chỉ đi theo.
     onmain: (target: DocTarget) => void;
     // Khoảng cách khung là thiết lập `ui.frame_gap`; giá trị trong `space` không dùng.
@@ -137,8 +139,11 @@
     // Kho chỉ đọc: không đổi tên được. Khác `can_edit`, vốn còn sai khi khung khác giữ quyền.
     readOnly: boolean;
     libraryHref: string;
-    // Trang Truyện hoặc Quyển đã mở Doc; `null` là Thư viện.
+    // Trang đã mở Doc; `null` là mở thẳng, khi đó Doc thuộc Truyện nào thì về Truyện đó.
     docOpener: { href: string; label: string } | null;
+    storyHref: (storyId: StoryId) => string;
+    // Lối về Chương đang viết khi đang xem một kết quả Tìm kiếm; `name` trống khi chưa đọc được tên.
+    writingBack: { href: string; name: string | null } | null;
     // Hai lệnh của bản thảo (phiếu P-B60); `oncreated` chạy sau khi bản thảo đang mở thành Chương.
     moveDraft: (draft: DraftRef) => void;
     draftToChapter: (
@@ -185,6 +190,7 @@
     version,
     space,
     onspace,
+    onedit,
     frameGap,
     onframegap,
     onmain,
@@ -198,6 +204,8 @@
     readOnly,
     libraryHref,
     docOpener,
+    storyHref,
+    writingBack,
     moveDraft,
     draftToChapter,
     notice,
@@ -265,6 +273,20 @@
       label: t("studio.page.title"),
       role: "side",
     };
+  }
+
+  // Tên tài liệu đang sửa, cho chú giải của «Trở lại vùng viết».
+  export function writingName(): string | null {
+    return statusFrame && places.has(docKey(targetOf(statusFrame)))
+      ? namesOf(statusFrame).label
+      : null;
+  }
+
+  // Đưa focus về vùng viết, con trỏ giữ nguyên. Khung đó ở tab khác hoặc đang bị che thì tới khung đó.
+  export function focusWriting(): void {
+    if (statusFrame && statusPane?.isShown() === false)
+      studioTabs?.requestFrame(docFrame(targetOf(statusFrame)));
+    else studioTabs?.focusWriting(focusedId);
   }
 
   // Mở nhanh đã đưa khung rời kết quả này: mở lại Doc của nó là mở bản đang viết, như khi rời qua địa chỉ.
@@ -956,10 +978,17 @@
   const place = $derived(places.get(mainKey) ?? null);
   const docTitle = $derived(place?.title ?? chapterMeta?.title ?? "");
   const back = $derived(
-    docOpener ?? {
-      href: libraryHref,
-      label: t("studio.page.back"),
-    },
+    docOpener ??
+      (place !== null && place.story_id !== null
+        ? {
+            href: storyHref(place.story_id),
+            label: t("studio.page.back_story"),
+          }
+        : { href: libraryHref, label: t("studio.page.back") }),
+  );
+  // Chỉ khi kết quả Tìm kiếm còn là bản chính trên màn.
+  const backToWriting = $derived(
+    search && docKey(search.target) === mainKey ? writingBack : null,
   );
   const canExport = $derived(
     chapterMeta?.story_id !== undefined &&
@@ -1625,6 +1654,13 @@
 <article class="studio" aria-labelledby="studio-title">
   <header class="bar">
     <a class="back" href={back.href} bind:this={backLink}>{back.label}</a>
+    {#if backToWriting}
+      <a class="back" href={backToWriting.href} data-writing-back>
+        {backToWriting.name === null
+          ? t("studio.page.back_writing_unnamed")
+          : t("studio.page.back_writing", { doc: backToWriting.name })}
+      </a>
+    {/if}
     {#if place === null || mainTarget === null}
       <h1 id="studio-title">
         {t(noMain ? "studio.page.no_main" : "studio.page.title")}
@@ -1782,6 +1818,7 @@
                   if (key === mainKey) void loadChapterMeta(revisionId);
                 }}
                 onedited={() => (copyNotice = null)}
+                onsavededit={() => onedit(doc)}
                 oncloseblocked={() => askToClose(frame.id)}
               />
             {/key}{/if}
