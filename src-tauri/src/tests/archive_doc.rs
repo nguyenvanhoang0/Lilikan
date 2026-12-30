@@ -1,11 +1,15 @@
 //! Nghiệm thu P-G30 qua IPC: đọc chữ của mục ở Lưu trữ, dòng đầu của mục chưa tên, và Arc trong danh sách.
 use lilikan_core::{
     common::id::{OpId, StoryId},
-    foundation::n6_framework::configuration::{
-        CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
+    foundation::{
+        n1_vault::storage::DbFile,
+        n6_framework::configuration::{
+            CfgModuleSetReq, ModuleChange, ModuleLevel, ScopeTarget, cfg_module_set,
+        },
     },
 };
 use serde_json::{Value, json};
+use uuid::Uuid;
 
 use super::{Harness, PANE_ID, WORKSPACE_KEY, journal, op};
 
@@ -211,6 +215,23 @@ fn rejects_items_that_are_not_in_the_archive() {
     let idea = f.change("idea_create", json!({"scope_id":f.story,"body":"Mưa"}))["idea_id"].clone();
     f.change("idea_archive", json!({"idea_id":idea}));
     assert_eq!(f.fail(json!({"object_id":idea})), "input.invalid");
+    // Đã xóa hẳn: chưa có lệnh xóa vĩnh viễn nên đổi thẳng trạng thái.
+    f.read(json!({"object_id":chapter}));
+    let id: Uuid = serde_json::from_value(chapter.clone()).unwrap();
+    f.app
+        .state()
+        .session()
+        .unwrap()
+        .vault
+        .write(DbFile::Workspace, |tx| {
+            tx.execute(
+                "UPDATE objects SET lifecycle='purged_stub',archive_op_id=NULL WHERE object_id=?1",
+                [id.as_bytes()],
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    assert_eq!(f.fail(json!({"object_id":chapter})), "notfound.object");
 }
 
 // Ca 4 và Bất biến 3.

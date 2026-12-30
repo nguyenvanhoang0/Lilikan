@@ -14,10 +14,10 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 36–66 | 36–66 | 694 |
-| 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 100–118 | 100–118 | 248 |
-| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 138–200 | 138–200 | 143 |
+| 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 100–119 | 100–119 | 256 |
+| 3 | `app/src/lib/features/studio-tabs/DocFrame.svelte` | dòng 139–201 | 139–201 | 138 |
 | 4 | `app/src/app/DocPane.svelte` | dòng 1–126 | 1–126 | 608 |
-| 5 | `docs/phieu/P-F46-cot-phien-ban-luot-hai.md` | dòng 24–60 | 24–60 | 581 |
+| 5 | `docs/phieu/P-F46-cot-phien-ban-luot-hai.md` | dòng 24–64 | 24–64 | 592 |
 
 ## Mục tiêu
 

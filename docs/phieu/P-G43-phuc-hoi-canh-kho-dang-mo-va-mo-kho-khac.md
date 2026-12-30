@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 21:10 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, [P-G11](P-G11-phuc-hoi-khi-ban-lam-viec-hong.md), [P-F70](P-F70-tim-ra-chuc-nang-va-tro-giup.md).
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 20:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2018-giu-ban-thao.md), MD-190 (mức đỏ, TL đã đọc `check_restore` ở `restore.rs` xác nhận) và MD-191. TL sửa 30/12 theo mô phỏng [#1503](https://github.com/nguyenvanhoang0/Lilikan/pull/1503). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 20:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2018-giu-ban-thao.md), MD-190 (mức đỏ, TL đã đọc `check_restore` ở `restore.rs` xác nhận) và MD-191. TL sửa 30/12 theo mô phỏng [#1503](https://github.com/nguyenvanhoang0/Lilikan/pull/1503). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1519](https://github.com/nguyenvanhoang0/Lilikan/pull/1519).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1503 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Mô phỏng** #1519 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md) đã gộp #1283) ([P-E76](P-E76-thu-muc-kho-vang-van-viet-duoc.md) đã gộp #1248); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**12 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G43`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**13 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G43`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -21,10 +21,11 @@
 | 6 | `src-tauri/src/vault.rs` | dòng 402–520 | 402–520 | 447 |
 | 7 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/restore.rs` | dòng 80–220 | 80–220 | 537 |
 | 8 | `src-tauri/src/vault/desktop.rs` | dòng 1–103 | 1–103 | 292 |
-| 9 | `app/src/app/App.svelte` | dòng 1200–1380 | 1200–1380 | 607 |
+| 9 | `app/src/app/App.svelte` | dòng 1335–1515 | 1335–1515 | 607 |
 | 10 | `app/src/app/VaultQuestion.svelte` | dòng 1–143 | 1–143 | 362 |
 | 11 | `app/src/lib/features/settings/VaultRestore.svelte` | dòng 1–120 | 1–120 | 456 |
 | 12 | `app/src/lib/features/settings/backup-text.ts` | dòng 95–206 | 95–206 | 395 |
+| 13 | `app/src/app/App.svelte` | dòng 1812–1838 | 1812–1838 | 59 |
 
 ## Mục tiêu
 
@@ -68,8 +69,9 @@ Tối qua lỡ xóa vĩnh viễn Chương 14. Sáng nay vào Cài đặt › D�
 
 - Sổ đã có mã kho của gói và kho đó mở được thì cấp mã mới, như đường của gói không có mã đang chạy ở `reserve`. Lõi đang chặn đúng ca này ở `rebuild/restore.rs`: gỡ phép so `source_vault_id` với mã kho mới, sửa chú thích của `RestoreRegistry`.
 - **«Mở được»:** kho đang mở trong chính tiến trình này thì là được; kho khác thì mở thử chỉ đọc. Không được thì theo ca 5.
-- **Kiểm đích trước khi đọc gói:** tra việc cũ theo `op_id` trước (ca 4b), rồi mới kiểm thư mục: có tệp, trùng kho đang có trong sổ, nơi đồng bộ. Lý do trả trong `fields`, `reason_key` là `folder_not_empty` (dùng chung với [P-E90](P-E90-noi-lai-thu-muc-kho.md)) và `folder_in_use`; `backup-text.ts` cho cả hai ra «Chọn thư mục khác…».
-- **Dấu bản sao** ở sổ kho: mã kho gốc và giờ của bản sao lưu. Lệnh `vault_registry_set_primary` bỏ dấu đó. Lúc mở app chọn kho mở gần nhất **không** mang dấu; chỉ còn kho mang dấu thì mở nó. Kho gốc đã bị gỡ khỏi máy thì bỏ dấu.
+- **Kiểm đích trước khi đọc gói:** chỉ đọc `manifest.json` để tính mã băm và tra việc cũ (ca 4b; cùng `op_id` mà gói khác thì vẫn `conflict.state`), rồi mới kiểm thư mục: có tệp, trùng kho đang có trong sổ, nơi đồng bộ. Lý do trả trong `fields`, `reason_key` là, dưới `conflict.state` với trường `vault_folder`, `folder_not_empty` (dùng chung với [P-E90](P-E90-noi-lai-thu-muc-kho.md)) và `folder_in_use`; `backup-text.ts` cho cả hai ra «Chọn thư mục khác…».
+- **Ca 7:** lõi đang đòi thư mục đích đã có sẵn (`rebuild/restore.rs`): đổi thành kiểm thư mục cha, qua hết phép kiểm mới tạo thư mục con.
+- **Dấu bản sao** ở sổ kho: mã kho gốc và giờ của bản sao lưu. `vault_registry_list` trả kèm `is_current` và `copy_of` { `source_vault_id`, `source_folder`, `backup_utc_ms` }. Lệnh `vault_registry_set_primary` { `op_id`, `vault_folder` } bỏ dấu đó. «Về kho đang viết» mở kho gốc; gốc không còn trong sổ thì mở kho mở gần nhất không mang dấu. Lúc mở app chọn kho mở gần nhất **không** mang dấu; chỉ còn kho mang dấu thì mở nó. Mã kho gốc không còn trong sổ thì bỏ dấu; ổ USB tạm rút thì **không** bỏ.
 - `App.svelte` chỉ gắn `VaultRestore` khi chưa vào app: gắn cả khi đang ở trong app, nếu không ca 9 bấm mà không có gì.
 - Lệnh đọc mới `vault_registry_list`: các kho đã dựng xong trong sổ, thư mục, lần mở cuối, thư mục còn hay không. Không đọc nội dung kho nào.
 - «Mở kho khác…» dùng lại hộp chọn và hộp hỏi của P-E71, không dựng hộp thứ hai. Hai câu «Kho mới đã thêm vào danh sách chọn kho» đổi thành «Kho mới nằm ở Cài đặt › Dữ liệu › Kho.».

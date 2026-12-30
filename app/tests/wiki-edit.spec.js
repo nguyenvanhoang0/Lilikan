@@ -360,6 +360,11 @@ test("splits a written item into its own profile and undoes it in place", async 
   await expect(dialog(page)).toContainText(
     `Tách «${UPSTREAM}» thành hồ sơ riêng?`,
   );
+  // Focus vào «Loại», không vào ×: Enter không được đóng hộp mà chưa tách (P-F11, ca 9).
+  await page.keyboard.press("Enter");
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toBeVisible();
   await dialog(page).getByRole("combobox", { name: /^Loại/ }).click();
   await page.getByRole("option", { name: "Thuật ngữ" }).click();
   await button(page, "Tách").click();

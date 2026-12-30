@@ -96,9 +96,16 @@ Giao diện ([P-F65](P-F65-trang-luu-tru-xem-duoc-chu.md)).
 - Quyển, ý, hồ sơ, cảnh, Arc ở Lưu trữ gọi lệnh này thì `input.invalid` ở `object_id`, như P-A74 ca 9.
 - `first_line` cho nháp, Chương, ý chưa có tên, đọc một lô mỗi loại. Danh sách nháp dùng lại `first_lines` của N4, bỏ bản chép ở `drafts.rs`. Một blob hỏng chỉ làm trống dòng của mục đó.
 - Arc là nguồn thứ tư của danh sách, kèm `members { chapters, scenes }`. `lib_review_list` giữ ba nguồn cũ.
-- Lõi chưa có bộ đếm tiếng: thêm `n3_editor/word_count.rs` theo quy tắc bản 1, chạy chung ca mẫu `word-count-cases.json` với giao diện.
+- Lõi chưa có bộ đếm tiếng: thêm `n3_editor/word_count.rs` theo quy tắc bản 1, thử bằng bản chép ca mẫu `word-count-cases.json` của giao diện.
 
 **Kiểm:** Linux: lõi 3.747 đạt (ba ca `p_c13_…` đỏ khi chạy bằng root, đạt bằng người dùng thường), adapter và bộ thử tích hợp 813 đạt; fmt, Clippy, SQLite, hợp đồng, `tools/check_*.py`, pnpm check, lint, format:check, Node 623 đạt. Playwright, Windows để CI chạy. Năm ca ở `src-tauri/src/tests/archive_doc.rs` đỏ trên mã cũ; bảng ở thân PR.
+
+**Sửa vòng 1**
+
+- B1 (CI đỏ ở `test_app_files_read_by_rust_are_listed`): lõi không còn đọc tệp của `app/`; ca mẫu chép thành `n3_editor/word_count_cases.json`, như P-B58 đã làm. Không sửa `tools/ci_scope.sh`. Đổi quy tắc đếm thì chép lại cả tệp.
+- Lấy `main`: `ARCHIVE_NAMES` thêm Arc, `REVIEW_NAMES` theo `main`; hàm đọc theo lô của phiếu đổi tên thành `review_values` vì `main` đã có `review_rows`.
+- Ca 3 thêm mục `purged_stub` (hồi quy, mã đã đúng).
+- `vault-list.ts` chưa biết `tl_arc`: để P-F65.
 
 **Chỗ cần biết khi nối màn (P-F65):** trước P-F65, Arc hiện là loại lạ và chưa khôi phục được từ trang Lưu trữ; khi có công cụ đang tắt thì màn lọc theo loại nên Arc không hiện. Bộ đếm lõi coi xuống dòng trong đoạn là hết tiếng; thanh trạng thái nay nối hai tiếng hai bên chỗ đó.
 

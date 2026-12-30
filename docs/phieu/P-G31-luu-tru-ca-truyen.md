@@ -14,7 +14,7 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/archive.rs` | dòng 1–391 | 1–391 | 1.479 |
-| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 118–297 | 118–297 | 650 |
+| 2 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 118–298 | 118–298 | 657 |
 | 3 | `docs/phieu/P-A74-lenh-luu-tru-va-khoi-phuc.md` | dòng 30–115 | 30–115 | 1.459 |
 
 ## Mục tiêu

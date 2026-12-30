@@ -27,6 +27,7 @@ pub(super) fn get(v: &Vault, id: Uuid, op: OpId, outside: bool) -> ResultOp {
         },
         12,
         &[],
+        &[],
     )
     .map(|_| ())
 }

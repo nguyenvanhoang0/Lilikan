@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–60 | 20–60 | 460 |
-| 2 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 34–92 | 34–92 | 1.107 |
+| 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–61 | 20–61 | 477 |
+| 2 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 34–93 | 34–93 | 1.107 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 272–302 | 272–302 | 481 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 1–60 | 1–60 | 253 |
 

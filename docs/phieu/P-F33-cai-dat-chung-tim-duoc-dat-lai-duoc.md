@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-102 đến HD-105, HD-107 đến HD-110. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 3, 13. TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-102 đến HD-105, HD-107 đến HD-110. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 3, 13. TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md); **Mở khóa** —
@@ -38,10 +38,11 @@ Bấm Ctrl+, rồi gõ «sao lưu», Enter: tới đúng chỗ sao lưu trong nh
 | 8 | Chữ 16 px (phông và màu đã sửa ở #1388); lề phải và cột phím lệch | cỡ theo A22 (bảng ở HD-110) |
 | 9 | Bộ công cụ: thông báo có nút Hoàn tác đứng nguyên khi kho chuyển sang chỉ đọc (`ToolsetScreen.svelte`, duyệt P-E04) | gỡ nút, hoặc mờ kèm lý do |
 | 10 | Từ Xuất Markdown, Nhập gói bấm Hủy, Đóng | về đúng nút đã mở, không về đầu trang Dữ liệu; tiêu đề cửa sổ «Cài đặt · Dữ liệu · Xuất Markdown»; Esc như Hủy khi không có việc đang chạy (HD-261) |
+| 11 | Mọi màn mô-đun: tiêu đề cửa sổ chỉ là «Lilikan» | tên màn đã đăng ký, thêm tên Truyện hay Quyển khi có: «Bộ công cụ · Mùa gió chướng»; sửa một lần ở `App.svelte` (HD-268) |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-general/`, `app/src/lib/features/settings/` (chỉ chỗ nhận «tới dòng nào»), `app/src/lib/features/settings-writing/` (↺), `app/src/lib/ui/basic/SegmentedControl.svelte`, chỗ nhận phím ở `app/src/lib/features/studio-tabs/`, `features/tool-rail/`, `app/src/lib/editor/`, `app/src/app/` (Esc, nơi mở, phím), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi, không thêm khóa.
+`app/src/lib/features/settings-general/`, `app/src/lib/features/transfer/` (hàng 10), `app/src/lib/features/settings/` (chỉ chỗ nhận «tới dòng nào»), `app/src/lib/features/settings-writing/` (↺), `app/src/lib/ui/basic/SegmentedControl.svelte`, chỗ nhận phím ở `app/src/lib/features/studio-tabs/`, `features/tool-rail/`, `app/src/lib/editor/`, `app/src/app/` (Esc, nơi mở, phím), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi, không thêm khóa.
 
 ## Hợp đồng
 
@@ -64,7 +65,7 @@ Bấm Ctrl+, rồi gõ «sao lưu», Enter: tới đúng chỗ sao lưu trong nh
 
 ## Nghiệm thu
 
-- [ ] Tám hàng đạt, đỏ trước khi sửa.
+- [ ] Mọi hàng đạt, đỏ trước khi sửa.
 - [ ] Đi hết Mục tiêu chỉ bằng bàn phím.
 - [ ] **Người kiểm:** xem hình trên Windows, cả Tương phản cao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

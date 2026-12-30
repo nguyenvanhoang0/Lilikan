@@ -1,5 +1,6 @@
 //! Đếm tiếng của một bản văn đã lưu theo quy tắc đếm bản 1 (17 §6.6). Cùng quy tắc với
-//! `app/src/lib/editor/word-count.ts`; hai bên chạy chung ca mẫu `word-count-cases.json`.
+//! `app/src/lib/editor/word-count.ts`; `word_count_cases.json` là bản chép ca mẫu `word-count-cases.json` của
+//! giao diện, đổi quy tắc đếm thì chép lại cả tệp.
 use serde_json::Value;
 use unicode_general_category::{GeneralCategory as Category, get_general_category};
 use unicode_normalization::{UnicodeNormalization, char::is_combining_mark};
@@ -75,11 +76,7 @@ mod tests {
     // Nghiệm thu P-G30 ca 1: số tiếng khớp bộ đếm của giao diện trên cùng ca mẫu.
     #[test]
     fn matches_the_shared_counting_cases() {
-        let shared: Value = serde_json::from_str(include_str!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../app/src/lib/editor/word-count-cases.json"
-        )))
-        .unwrap();
+        let shared: Value = serde_json::from_str(include_str!("word_count_cases.json")).unwrap();
         assert_eq!(shared["rule_version"], 1);
         let cases = shared["cases"].as_array().unwrap();
         assert!(!cases.is_empty());

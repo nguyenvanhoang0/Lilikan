@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 30–64 | 30–64 | 900 |
-| 2 | `docs/phieu/P-E23-man-gan-gio-va-truc-the-gioi.md` | dòng 28–61 | 28–61 | 903 |
+| 1 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 30–67 | 30–67 | 923 |
+| 2 | `docs/phieu/P-E23-man-gan-gio-va-truc-the-gioi.md` | dòng 28–63 | 28–63 | 919 |
 | 3 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 9–113 | 9–113 | 652 |
 
 ## Mục tiêu

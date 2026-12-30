@@ -19,10 +19,10 @@
 | 4 | `app/src/lib/features/settings-general/SettingsGeneral.svelte` | dòng 22–92 | 22–92 | 287 |
 | 5 | `app/src/lib/editor/DocEditor.svelte` | dòng 66–105 | 66–105 | 92 |
 | 6 | `app/src/app/DocPane.svelte` | dòng 790–832 | 790–832 | 130 |
-| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 307–314 | 307–314 | 225 |
+| 7 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 309–316 | 309–316 | 225 |
 | 8 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | dòng 30–43 | 30–43 | 360 |
-| 9 | `app/src/app/App.svelte` | dòng 323–343 | 323–343 | 88 |
-| 10 | `app/src/app/App.svelte` | dòng 1491–1514 | 1491–1514 | 46 |
+| 9 | `app/src/app/App.svelte` | dòng 391–411 | 391–411 | 49 |
+| 10 | `app/src/app/App.svelte` | dòng 1690–1713 | 1690–1713 | 35 |
 | 11 | `app/src/lib/features/settings-general/settings.ts` | dòng 52–95 | 52–95 | 162 |
 | 12 | `app/src/lib/ui/token/tokens.css` | dòng 13–41 | 13–41 | 122 |
 
@@ -52,6 +52,7 @@
 - **Chữ mẫu:** hai dòng tiếng Việt có dấu ngay dưới ô chọn, dùng đúng biến chữ của vùng viết (MD-144; A22 bỏ khối này: ghi Chỗ lệch).
 - **Gạch chân lỗi chính tả:** một công tắc, một khóa máy mới `ed.spellcheck` ở `danh_muc_ma.toml` (phiếu cho phép), đổi ngay thuộc tính `spellcheck` của vùng viết đang mở. Mặc định **tắt** (chủ dự án chốt 30/12 14:09; MD-140): tên riêng tiếng Việt và tên tự đặt bị gạch đỏ khắp trang.
 - **Mặc định cho Truyện mới:** một nút «Mở danh sách công cụ…» tới `#/p/toolset?scope=new-story` ở nhóm này, theo A1.2 #88; nút ở đầu Thư viện dời vào ⋯. Dòng mô tả của nhóm chỉ kể thứ đang có (MD-143).
+- Thêm hai dòng «Tự đóng ngoặc» (`ed.auto_pair`) và «Kiểu ngoặc kép» (`ed.quote_style`) của [P-F75](P-F75-phim-ngoac-va-tu-dong-dong-ngoac.md), áp ngay cho khung đang mở; P-F75 chưa gộp thì để phiếu đó nối.
 
 ## Miền hỗ trợ
 

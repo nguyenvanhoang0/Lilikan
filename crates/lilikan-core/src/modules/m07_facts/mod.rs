@@ -9,6 +9,8 @@ pub use shift::FactsShift;
 mod merge;
 mod reader;
 mod relations;
+mod review_places;
+pub use review_places::FactReviewPlaces;
 mod storage;
 pub use crate::contracts::facts::v1::Phase;
 use crate::{

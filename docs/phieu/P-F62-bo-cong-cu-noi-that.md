@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Bộ công cụ, trang Truyện, trang Quyển.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). Chủ dự án chốt 30/12 14:09 theo đề xuất. Chủ dự án báo và chốt 30/12 21:20–21:22: Timeline tắt trông như app lỗi, không thấy chỗ bật. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). Chủ dự án chốt 30/12 14:09 theo đề xuất. Chủ dự án báo và chốt 30/12 21:20–21:22: Timeline tắt trông như app lỗi, không thấy chỗ bật. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E04](P-E04-noi-bo-cong-cu.md) đã gộp #1246); **Mở khóa** —
@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 86–116 | 86–116 | 484 |
-| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 246–278 | 246–278 | 474 |
+| 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 88–118 | 88–118 | 484 |
+| 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 248–280 | 248–280 | 474 |
 | 3 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 25–45 | 25–45 | 130 |
 | 4 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 28–60 | 28–60 | 136 |
 | 5 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 90–175 | 90–175 | 205 |
@@ -41,6 +41,10 @@ Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thê
 | 11 | Cài đặt không có gì về bật tắt công cụ | nhóm «Công cụ»: câu đầu «Mỗi Truyện bật tắt công cụ riêng.»; một dòng «Mặc định cho Truyện mới» mở Bộ công cụ cho Truyện mới sẵn có; dưới là danh sách Truyện (tên, cách viết đang chọn), bấm thì mở Bộ công cụ của Truyện đó, Quay lại về đúng chỗ. Tìm trong Cài đặt với «timeline», «wiki», «bật», «công cụ» ra nhóm này |
 | 12 | Mở phần của công cụ đang tắt: chỉ có «Tính năng này đang tắt ở đây.», bên dưới vẫn có «+ Cảnh dự kiến» và câu bảo dùng «Tạo cảnh từ vùng chọn» | **mọi** nơi báo công cụ tắt (cột, trang, tab, địa chỉ cũ) dùng một khối chung: «Timeline đang tắt ở Truyện này.», nút «Bật Timeline…» mở Bộ công cụ đúng dòng đó. Không hiện nút ghi hay câu hướng dẫn nào của công cụ. Cảnh đã có thì vẫn xem được, kèm «Dữ liệu cũ vẫn giữ» |
 | 12b | Truyện bật Timeline, riêng Quyển đang viết tắt | khối đó ghi «Timeline đang tắt ở Quyển 1.», nút mở Bộ công cụ ở **phạm vi Quyển 1**, không phải của Truyện |
+| 13 | Mở Bộ công cụ từ trang Truyện, từ Thư viện, bấm «Quay lại» hay Esc | về **đúng liên kết đã mở**, không về khung trang (nay phải Tab 7 lần); Esc chỉ khi không hộp, menu nào mở và không đang ghép chữ (HD-267) |
+| 14 | Chưa đọc được cấu hình, hoặc đang đọc | đầu trang chỉ ghi tên Truyện, không ghi «Theo mặc định lúc tạo Truyện»; lỗi thì thêm «Chưa có gì bị đổi.» (HD-266) |
+| 15 | Ở Quyển, tắt Wiki; tắt Timeline | chỉ Wiki, chỉ Timeline mang nhãn «Khác Truyện», số ở đầu trang khớp số nhãn (HD-269). Quan hệ, Mệnh đề, Dữ kiện theo mốc, Lịch theo hàng 9: vẫn hiện mức của Truyện và chữ «Theo cả Truyện», không báo tắt, không vào số đếm, không có ở hộp xem trước |
+| 16 | Truyện chỉ có một Quyển | nút đoạn cũng có chữ «Phạm vi» đứng trước, như khi có hai Quyển (HD-272) |
 
 ## Phạm vi sửa
 

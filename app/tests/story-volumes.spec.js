@@ -312,6 +312,13 @@ test("B20-3 keyboard reaches the view choice and covers have readable names", as
   await page.getByRole("button", { name: "Chương mới" }).focus();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "+ Bản thảo" })).toBeFocused();
+  // Hàng tab của trang Truyện, rồi nội dung tab (phiếu P-F18).
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("tab", { name: "Quyển và Chương", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("tabpanel")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Quyển mới" })).toBeFocused();
   await page.keyboard.press("Tab");

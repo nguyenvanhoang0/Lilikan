@@ -1,22 +1,26 @@
-// Chữ ý đang gõ và lượt ghi của nó trên kho thật (phiếu P-E29). Sống ngoài màn: rời Soạn thảo rồi quay lại thì chữ
-// còn nguyên, đóng cửa sổ thì chữ còn lại thành một ý.
+// Chữ ý đang gõ và lượt ghi của nó trên kho thật (phiếu P-E29, P-F11). Sống ngoài màn: rời màn rồi quay lại thì chữ
+// còn nguyên, đóng cửa sổ thì chữ còn lại thành một ý. Mỗi kho giữ riêng chữ, nơi chứa và lượt chưa rõ của mình.
 //   - ghi ý xong mới gắn, mỗi lệnh một `op_id`; gắn lỗi thì chỉ thử lại phần gắn;
 //   - lượt mất phản hồi được gửi lại nguyên văn, chữ sửa sau đó đi bằng `idea_update` trên chính ý ấy.
-import type { AppCommands } from "../../bridge/app-commands";
-import { newOpId } from "../../bridge/commands";
-import { isAppError } from "../../bridge/gen/commands";
-import { t } from "../../i18n/translate";
-import { showToast } from "../../shell/toast";
-import type { IdeaCreateReq } from "../../types/gen/IdeaCreateReq";
-import type { IdeaUpdateReq } from "../../types/gen/IdeaUpdateReq";
-import type { IdeaUseAttachReq } from "../../types/gen/IdeaUseAttachReq";
-import {
-  registerPendingSave,
-  type SaveOutcome,
-} from "../../workspace/pending-saves";
-import { answered, message } from "../ideas/idea-editor.svelte";
-import { ideaText } from "./ideas";
-import type { CapturePlace } from "./place";
+import type { AppCommands } from "../bridge/app-commands";
+import { newOpId } from "../bridge/commands";
+import { isAppError } from "../bridge/gen/commands";
+import { t } from "../i18n/translate";
+import { showToast } from "../shell/toast";
+import type { IdeaCreateReq } from "../types/gen/IdeaCreateReq";
+import type { IdeaUpdateReq } from "../types/gen/IdeaUpdateReq";
+import type { IdeaUseAttachReq } from "../types/gen/IdeaUseAttachReq";
+import { ideaText } from "./idea-text";
+import { answered, mayBeWritten, message } from "./idea-writes";
+import { registerPendingSave, type SaveOutcome } from "./pending-saves";
+
+// Nơi chứa của ý, và đích gắn khi ô ghi nằm cạnh một bản văn.
+export interface CapturePlace {
+  readonly scope_id: string;
+  // Tên nơi chứa, để báo khi ý không gắn vào đâu.
+  readonly scope_label: string;
+  readonly target?: { readonly target_id: string; readonly label: string };
+}
 
 interface Attach {
   readonly request: IdeaUseAttachReq;
@@ -27,12 +31,13 @@ interface Attach {
 interface Job {
   readonly create: IdeaCreateReq;
   // Trống là bỏ dòng gắn.
-  target: Pick<CapturePlace, "target_id" | "label"> | undefined;
+  target: CapturePlace["target"];
   place: CapturePlace | undefined;
   // Lõi có thể đã ghi: phải gửi lại đúng lượt này trước.
   uncertain: boolean;
   created: boolean;
   update?: IdeaUpdateReq;
+  updateUncertain?: boolean;
 }
 
 export interface Captured {
@@ -42,27 +47,43 @@ export interface Captured {
   readonly place: CapturePlace | undefined;
 }
 
-const isUncertain = (error: unknown): boolean =>
-  !isAppError(error) ||
-  error.code === "op.timeout" ||
-  error.code === "internal.bug";
-
-export class IdeaCapture {
+// Phần của một kho. Đổi kho thì chữ, nơi chứa và lượt chưa rõ ở lại đây, quay lại kho cũ thì còn (P-F11).
+class Slot {
   text = $state("");
   // Gắn sẵn vào nơi đang viết (chủ dự án 29/12 16:04); bỏ được trước khi lưu.
   link = $state(true);
-  sending = $state(false);
   error = $state("");
   // Ý đã ghi mà gắn chưa được: chữ đã vào kho, chỉ còn phần gắn.
   unlinked = $state.raw<readonly Attach[]>([]);
+  place = $state.raw<CapturePlace>();
+  // Lượt trước có thể đã vào kho ở nơi chứa cũ.
+  uncertain = $state(false);
+  job: Job | undefined;
+
+  get dirty(): boolean {
+    return this.text.trim() !== "" || this.unlinked.length > 0;
+  }
+
+  clear(): void {
+    this.text = "";
+    this.error = "";
+    this.link = true;
+    this.unlinked = [];
+    this.uncertain = false;
+    this.job = undefined;
+  }
+}
+
+export class IdeaCapture {
+  sending = $state(false);
   // Ô đang thấy trên màn, để biết lỗi lúc đóng cửa sổ có chỗ hiện chưa.
   visible = 0;
 
   #api: AppCommands;
   #done: () => void;
-  #place: CapturePlace | undefined;
-  #vault: string | null;
-  #job: Job | undefined;
+  // eslint-disable-next-line svelte/prefer-svelte-reactivity -- Sổ tra theo kho, giao diện chỉ đọc `#slot`.
+  #slots = new Map<string | null, Slot>();
+  #slot: Slot = $state.raw(new Slot());
   #running: Promise<Captured | undefined> | undefined;
   #refused = false;
   #unregister: (() => void) | undefined;
@@ -70,54 +91,79 @@ export class IdeaCapture {
   constructor(api: AppCommands, done: () => void) {
     this.#api = api;
     this.#done = done;
-    this.#vault = api.vaultFolder();
+    this.#slots.set(api.vaultFolder(), this.#slot);
+  }
+
+  get text(): string {
+    return this.#slot.text;
+  }
+
+  get link(): boolean {
+    return this.#slot.link;
+  }
+
+  set link(value: boolean) {
+    this.#slot.link = value;
+  }
+
+  get error(): string {
+    return this.#slot.error;
+  }
+
+  get unlinked(): readonly Attach[] {
+    return this.#slot.unlinked;
+  }
+
+  get place(): CapturePlace | undefined {
+    return this.#slot.place;
+  }
+
+  // Nơi chứa không đổi được nữa: ý có thể đã nằm ở đó.
+  get uncertain(): boolean {
+    return this.#slot.uncertain;
   }
 
   // Nơi của ô đang mở. Chữ nhớ từ Chương trước đi theo Chương này.
   aim(place: CapturePlace | undefined): void {
-    this.#sameVault();
-    if (place) this.#place = place;
+    const slot = this.#enter();
+    if (place) slot.place = place;
   }
 
   input(value: string): void {
-    this.#sameVault();
-    this.text = value;
+    this.#enter().text = value;
     this.#track();
   }
 
   // Esc: bỏ chữ, và thôi thử lại phần gắn đang báo lỗi. Lượt đang gửi thì chờ kết quả đã.
   cancel(): boolean {
     if (this.sending) return false;
-    this.text = "";
-    this.error = "";
-    this.link = true;
-    this.unlinked = [];
-    this.#job = undefined;
+    this.#enter().clear();
     this.#track();
     return true;
   }
 
   // Trả ý vừa ghi; `undefined` khi chưa ghi được, chữ còn nguyên và lỗi ở `error`.
   save(): Promise<Captured | undefined> {
-    this.#sameVault();
-    return this.#start(() => this.#write());
+    return this.#start((slot) => this.#write(slot));
   }
 
   async retryLinks(): Promise<boolean> {
-    await this.#start(() => this.#attachAll().then(() => undefined));
+    await this.#start((slot) => this.#attachAll(slot).then(() => undefined));
     return this.unlinked.length === 0;
   }
 
   #start(
-    work: () => Promise<Captured | undefined>,
+    work: (slot: Slot) => Promise<Captured | undefined>,
   ): Promise<Captured | undefined> {
     if (this.#running) return this.#running;
+    // Lượt đang chạy ghi kết quả vào phần của kho lúc bấm.
+    const slot = this.#enter();
     this.sending = true;
-    this.error = "";
-    this.#running = work()
+    slot.error = "";
+    this.#running = work(slot)
       .catch((cause: unknown) => {
         if (isAppError(cause) && cause.code === "module.off") this.#noteOff();
-        this.error = message(cause);
+        slot.error = message(cause);
         return undefined;
       })
       .finally(() => {
@@ -129,46 +175,48 @@ export class IdeaCapture {
     return this.#running;
   }
 
-  async #write(): Promise<Captured | undefined> {
-    const body = ideaText(this.text);
+  async #write(slot: Slot): Promise<Captured | undefined> {
+    const body = ideaText(slot.text);
     if (body === undefined) return undefined;
-    const job = await this.#jobFor(body);
+    const job = await this.#jobFor(slot, body);
     if (!job.created) {
       try {
         await answered(this.#api.ideaCreate(job.create));
       } catch (cause) {
-        job.uncertain ||= isUncertain(cause);
+        job.uncertain = mayBeWritten(cause, job.uncertain);
+        slot.uncertain = job.uncertain;
         throw cause;
       }
       job.created = true;
+      slot.uncertain = true;
     }
     const ideaId = job.create.op_id;
     if (job.update || body !== job.create.body)
       await this.#revise(job, ideaId, body);
     // Chữ đã vào kho: từ đây ô trống, phần gắn có đường thử lại riêng.
-    this.#job = undefined;
-    this.text = "";
-    this.link = true;
     const { target } = job;
-    if (target)
-      this.unlinked = [
-        ...this.unlinked,
-        {
-          request: {
-            op_id: newOpId(),
-            idea_id: ideaId,
-            target_id: target.target_id,
+    const unlinked = target
+      ? [
+          ...slot.unlinked,
+          {
+            request: {
+              op_id: newOpId(),
+              idea_id: ideaId,
+              target_id: target.target_id,
+            },
+            label: target.label,
           },
-          label: target.label,
-        },
-      ];
+        ]
+      : slot.unlinked;
+    slot.clear();
+    slot.unlinked = unlinked;
     try {
-      await this.#attachAll();
+      await this.#attachAll(slot);
     } catch (cause) {
       if (isAppError(cause) && cause.code === "module.off") this.#noteOff();
-      this.error = message(cause);
+      slot.error = message(cause);
     }
-    const left = this.unlinked.some(
+    const left = slot.unlinked.some(
       ({ request }) => request.idea_id === ideaId,
     );
     this.#done();
@@ -180,11 +228,10 @@ export class IdeaCapture {
   }
 
   // Lượt lõi chắc chắn chưa ghi chỉ giữ `op_id` khi nội dung và nơi không đổi.
-  async #jobFor(body: string): Promise<Job> {
-    const place = this.#place;
-    const target = this.link && place ? place : undefined;
+  async #jobFor(slot: Slot, body: string): Promise<Job> {
+    const { place, job: old } = slot;
+    const target = slot.link ? place?.target : undefined;
     const scope_id = place?.scope_id ?? (await libraryOf(this.#api));
-    const old = this.#job;
     if (
       old &&
       (old.uncertain ||
@@ -198,14 +245,13 @@ export class IdeaCapture {
       }
       return old;
     }
-    this.#job = {
+    return (slot.job = {
       create: { op_id: newOpId(), scope_id, body },
       target,
       place,
       uncertain: false,
       created: false,
-    };
-    return this.#job;
+    });
   }
 
   async #revise(job: Job, idea_id: string, body: string): Promise<void> {
@@ -229,18 +275,20 @@ export class IdeaCapture {
       try {
         await answered(this.#api.ideaUpdate(sent));
         job.update = undefined;
+        job.updateUncertain = false;
       } catch (cause) {
-        if (!isUncertain(cause)) job.update = undefined;
+        job.updateUncertain = mayBeWritten(cause, !!job.updateUncertain);
+        if (!job.updateUncertain) job.update = undefined;
         throw cause;
       }
       if (sent.body === body) return;
     }
   }
 
-  async #attachAll(): Promise<void> {
-    for (const link of this.unlinked) {
+  async #attachAll(slot: Slot): Promise<void> {
+    for (const link of slot.unlinked) {
       await answered(this.#api.ideaUseAttach(link.request));
-      this.unlinked = this.unlinked.filter((other) => other !== link);
+      slot.unlinked = slot.unlinked.filter((other) => other !== link);
     }
     this.#done();
   }
@@ -251,22 +299,23 @@ export class IdeaCapture {
     this.#done();
   }
 
-  // Đổi kho thì nơi và lượt ghi cũ không còn nghĩa; chữ thì giữ.
-  #sameVault(): void {
+  // Sang phần của kho đang mở.
+  #enter(): Slot {
     const vault = this.#api.vaultFolder();
-    if (vault === this.#vault) return;
-    this.#vault = vault;
-    this.#place = undefined;
-    this.#job = undefined;
-    this.unlinked = [];
-    this.error = "";
+    let slot = this.#slots.get(vault);
+    if (!slot) this.#slots.set(vault, (slot = new Slot()));
+    this.#slot = slot;
+    return slot;
   }
 
-  // Chỉ đăng ký ở cổng lưu chung khi còn việc, để đổi màn lúc ô trống vẫn đi ngay.
+  #anyDirty(): boolean {
+    return Array.from(this.#slots.values()).some(({ dirty }) => dirty);
+  }
+
+  // Chỉ đăng ký ở cổng lưu chung khi còn việc, để đổi màn lúc ô trống vẫn đi ngay. Chữ của kho khác cũng là việc:
+  // quay lại kho đó rồi đóng cửa sổ mà chưa mở ô thì chữ vẫn phải thành ý.
   #track(): void {
-    const dirty =
-      this.sending || this.text.trim() !== "" || this.unlinked.length > 0;
-    if (dirty) {
+    if (this.sending || this.#anyDirty()) {
       this.#unregister ??= registerPendingSave((closing) =>
         this.#drain(closing),
       );
@@ -280,18 +329,21 @@ export class IdeaCapture {
   // Đổi màn: chờ lượt đang gửi, còn chữ đang nhớ thì giữ trong phiên. Đóng cửa sổ: chữ thành ý kèm gắn.
   async #drain(closing: boolean): Promise<SaveOutcome> {
     const focused = globalThis.document.activeElement;
+    const slot = this.#enter();
     let kept = true;
     if (this.#running) {
       await this.#running;
       kept = this.error === "";
     }
     if (closing) {
-      this.#sameVault();
       if (this.text.trim() !== "") await this.save();
       else if (this.unlinked.length > 0) await this.retryLinks();
-      kept = this.text.trim() === "" && this.unlinked.length === 0;
+      kept = !slot.dirty;
     }
-    if (kept) return "done";
+    if (kept) {
+      // Chữ của kho khác không ghi được vào kho đang mở: đóng là mất, nên hỏi.
+      return closing && this.#anyDirty() ? "ask" : "done";
+    }
     if (this.visible === 0) showToast({ message: this.#problem() });
     else if (
       focused instanceof HTMLElement &&
@@ -305,8 +357,8 @@ export class IdeaCapture {
 
   #problem(): string {
     return this.unlinked.length > 0
-      ? t("idea_capture.live.unlinked")
-      : t("idea_capture.live.unsaved", { problem: this.error });
+      ? t("workspace.idea.unlinked")
+      : t("workspace.idea.unsaved", { problem: this.error });
   }
 }
 

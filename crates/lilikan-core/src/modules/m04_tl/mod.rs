@@ -129,6 +129,7 @@ fn require_linear_feature(conn: &Connection, target: ScopeTarget) -> Result<(), 
     }
 }
 
+mod review_places;
 #[cfg(test)]
 mod tests;
 
@@ -181,7 +182,7 @@ impl crate::foundation::n2_library::ReviewTargetNames for TimelineArcReviewNames
         >,
         crate::common::error::AppError,
     > {
-        crate::foundation::n2_library::review_rows(
+        crate::foundation::n2_library::review_values(
             conn,
             targets,
             "SELECT ctx,id,count(chapter_id),count(scene_id) FROM targets

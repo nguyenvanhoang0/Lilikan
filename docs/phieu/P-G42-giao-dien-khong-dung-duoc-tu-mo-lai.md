@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 20:18 (UTC+07:00)
 - **Ảnh hưởng đến** Cửa sổ chính, khởi động.
-- **Bản sửa của** Không có. Chủ dự án báo 30/12 20:05: để app mở khoảng 4 giờ thì màn trắng cả thanh tiêu đề. Ảnh Console 20:13: trang vừa tải lại, bảy tệp giao diện hỏng vì `net::ERR_NETWORK_CHANGED`; Ctrl+R thì app lên lại. TL dựng lại được 30/12. Chủ dự án duyệt nội dung phiếu 20:16. Chủ dự án chốt 30/12 21:05. TL sửa 30/12 theo mô phỏng [#1507](https://github.com/nguyenvanhoang0/Lilikan/pull/1507). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
+- **Bản sửa của** Không có. Chủ dự án báo 30/12 20:05: để app mở khoảng 4 giờ thì màn trắng cả thanh tiêu đề. Ảnh Console 20:13: trang vừa tải lại, bảy tệp giao diện hỏng vì `net::ERR_NETWORK_CHANGED`; Ctrl+R thì app lên lại. TL dựng lại được 30/12. Chủ dự án duyệt nội dung phiếu 20:16. Chủ dự án chốt 30/12 21:05. TL sửa 30/12 theo mô phỏng [#1507](https://github.com/nguyenvanhoang0/Lilikan/pull/1507). TL sửa 30/12 theo [báo cáo định kỳ 20:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2030.md). TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1515](https://github.com/nguyenvanhoang0/Lilikan/pull/1515).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Mô phỏng** #1507 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N0, N13), UI/UX · **Mô phỏng** #1515 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B16](P-B16-giao-dien-sap-khong-ket-cua-so.md), [P-B17](P-B17-mo-lai-kho-dang-mo-dua-cua-so-cu.md), [P-B21](P-B21-man-su-co-theo-a19.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G42`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**16 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G42`; không mở cả tệp. Đọc đủ 16/16 mục trước khi sửa, ghi "Đã đọc 16/16" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -26,6 +26,9 @@
 | 11 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 168–237 | 168–237 | 271 |
 | 12 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 388–418 | 388–418 | 123 |
 | 13 | `src-tauri/tauri.conf.json` | dòng 1–14 | 1–14 | 34 |
+| 14 | `src-tauri/src/main.rs` | dòng 322–353 | 322–353 | 90 |
+| 15 | `src-tauri/src/window_recovery/windows.rs` | dòng 161–232 | 161–232 | 209 |
+| 16 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 122–151 | 122–151 | 137 |
 
 ## Mục tiêu
 
@@ -77,10 +80,10 @@ Giao diện bị treo ở bản cài thì cũng tự mở lại. Nay adapter ch�
 - Lần nạp trễ `IncidentWindow.svelte` ở `main.ts` không ra sự kiện của thẻ: bọc `try` quanh `import()` và đưa vào đường nạp lỗi.
 - Bộ đếm và mốc lần hỏng đầu ở `sessionStorage`, bọc `try`. `main.ts` xóa nó sau khi `mount` xong.
 - Màn báo dùng màu nền, màu chữ viết sẵn cho Sáng và Tối theo hệ thống; nút tải lại giữ nguyên địa chỉ. Cửa sổ không có thanh tiêu đề của Windows: để vùng trên cùng kéo được (`data-tauri-drag-region`).
-- **Phần treo:** `Failure` thêm `Unresponsive`, từ `COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE`. WebView2 bắn sự kiện này lặp lại vài giây một lần khi còn treo. Chỉ dùng chung **tin hỏi và tin trả lời** của `activation.rs`; không dùng phần đưa cửa sổ lên, hạn 3 giây rồi mở hộp, hay việc bỏ câu trả lời trễ. Một đợt mở ở sự kiện đầu; **trả lời lúc nào cũng khép đợt**. Bỏ qua sự kiện khi đang đóng (`ClosePhase::Waiting`) và khi hộp của P-B17 đang mở (`activation::Phase::Dialog`).
+- **Phần treo:** `Failure` thêm `Unresponsive`, từ `COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE`. WebView2 bắn sự kiện này lặp lại vài giây một lần khi còn treo. Chỉ dùng chung **tin hỏi và tin trả lời** của `activation.rs`; không dùng phần đưa cửa sổ lên, hạn 3 giây rồi mở hộp, hay việc bỏ câu trả lời trễ. Một đợt mở ở sự kiện đầu; **trả lời lúc nào cũng khép đợt**. **Hết 30 giây mà chưa một lần trả lời** thì hỏi thêm một lượt hạn `hoi_giao_dien_toi_da` (3 giây), quá giây 33 mới tải lại. Bỏ qua sự kiện khi đang đóng (`ClosePhase::Waiting`, `Acknowledged`, `Finished`; `Acknowledged` là đang lưu để đóng, đường sập xóa mất trạng thái đó) và khi hộp của P-B17 đang mở (`activation::Phase::Dialog`).
 - Tham số: `tu_nap_lai_khi_khoi_dong = 5` (lần), `giao_dien_treo_toi_da = 30000` (ms, tính từ sự kiện đầu của đợt), cả hai `thu`. `index.html` không đọc được tệp tham số: ghi số ở đó và có một ca so hai nơi.
 - Ca 14: loại mẫu `ui_recovery`, mã `startup_failed` (ca 2) và `unresponsive_reload` (ca 10); màn báo gọi `cfg_diag_mark` sẵn có, lệnh này nhận thêm một kiểu «giao diện không dựng được». [P-G41](P-G41-luu-loi-de-lai-dau.md) đổi tay cầm ghi mẫu thành dạng chung: gộp trước thì dùng, chưa thì bên gộp sau nối. Theo khuôn `search_index` của [P-G26](P-G26-chi-muc-loi-de-lai-dau.md). Màn báo ở ca 2 gọi được adapter thì ghi, không được thì thôi.
-- [P-F23](P-F23-cua-so-nho-co-va-cho-dung.md) (#1486) đang sửa `window_recovery.rs`, `windows.rs`; [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) sẽ sửa cửa sổ Sự cố, `main.ts`: bên gộp sau lấy `main`.
+- [P-F23](P-F23-cua-so-nho-co-va-cho-dung.md) (#1486) đang sửa `window_recovery.rs`, `windows.rs`, `main.rs`, `tauri.conf.json`; [P-F28](P-F28-man-su-co-va-hop-dong-noi-dung.md) sẽ sửa cửa sổ Sự cố, `main.ts`: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
@@ -99,13 +102,13 @@ Giao diện sập giữa lúc đang viết: bản chụp bộ nhớ có thể l�
 |---|---|---|
 | P1 | Dựng cửa sổ chính, cửa sổ Sự cố, và cửa sổ dựng lại sau khi sập | môi trường WebView2 của **mọi** cửa sổ có `IsCustomCrashReportingEnabled = TRUE`; thư mục dữ liệu, ngôn ngữ, tham số trình duyệt y như trước phiếu này |
 | P2 | WebView2 trên máy quá cũ, không nhận tùy chọn này | app vẫn mở; để lại một dòng ở tệp báo lỗi |
-| P3 | Bản chụp do WebView2 để lại trong thư mục dữ liệu của nó | lúc mở app xóa bản quá 14 ngày, như tệp chẩn đoán; đang bị giữ thì bỏ qua |
+| P3 | Bản chụp do WebView2 để lại trong thư mục dữ liệu của nó | lúc mở app xóa bản quá hạn `giu_chan_doan` (14 ngày), như tệp chẩn đoán; đang bị giữ thì bỏ qua |
 
 ### Hợp đồng
 
 - `IsCustomCrashReportingEnabled` là `TRUE` thì Windows không gửi dữ liệu lúc sập tới Microsoft (tài liệu Win32 `ICoreWebView2EnvironmentOptions3`). Trang «Data and privacy» của WebView2 ghi ngược thành `false`: theo tài liệu Win32, và kiểm bằng cách đọc lại thuộc tính.
 - `webview2-com` có sẵn trường này; đưa vào Tauri qua `with_environment`. **Đưa môi trường sẵn thì `wry` bỏ mọi tùy chọn nó tự đặt:** thư mục dữ liệu, ngôn ngữ, tham số tắt SmartScreen và menu nổi của Edge. Vì vậy viết một hàm dựng môi trường chung, nhận thư mục dữ liệu, chép đủ các tùy chọn đó; quên thư mục thì hồ sơ WebView2 chuyển chỗ và bản chép chủ đề mất.
-- Cửa sổ chính nay do Tauri tự dựng từ `tauri.conf.json` nên không có chỗ gọi: để `create: false`, dựng trong `setup` với đúng tiêu đề, viền, bóng như nay. Cửa sổ Sự cố dùng thư mục **riêng** `incident-webview`, giữ nguyên.
+- Cửa sổ chính nay do Tauri tự dựng từ `tauri.conf.json` nên không có chỗ gọi: để `create: false`, dựng trong `setup`, **sau** `setup_desktop` để đã có thư mục dữ liệu và chỗ ghi mẫu, với đúng tiêu đề, viền, bóng như nay. Kiểu của `webview2-com` xuất lại từ `src-tauri/src/webview2/`, không thêm gói vào `src-tauri/Cargo.toml`. Cửa sổ Sự cố dùng thư mục **riêng** `incident-webview`, giữ nguyên.
 - Việc này không tắt phần dữ liệu «bắt buộc» của WebView2. Câu ở «Dữ liệu của bạn» ([P-F70](P-F70-tim-ra-chuc-nang-va-tro-giup.md)) chỉ nói điều [P-C30](P-C30-nghiem-thu-ung-vien-beta.md) đã đo.
 
 ## Tiến độ
