@@ -8,7 +8,7 @@ use crate::contracts::wiki::v1::{Lifecycle, ProfileGetRequest, ResolveRequest};
 use rusqlite::OptionalExtension;
 mod data;
 mod graph;
-mod merge;
+pub(super) mod merge;
 mod reader;
 pub use data::{get_relation, list_relations};
 use data::{load, read_span, store, uuid};

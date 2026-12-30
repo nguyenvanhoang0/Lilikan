@@ -206,9 +206,11 @@ fn invalid_fields<'a>(fields: impl IntoIterator<Item = (&'a str, &'a str)>) -> A
 
 mod catalog;
 mod direct;
+mod package;
 #[cfg(test)]
 mod tests;
 pub use direct::*;
+pub use package::RelationPackageCodec;
 mod ranks;
 pub use ranks::*;
 mod skills;

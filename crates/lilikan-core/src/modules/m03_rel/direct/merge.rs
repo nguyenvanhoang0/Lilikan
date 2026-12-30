@@ -3,7 +3,7 @@ use super::*;
 use crate::contracts::profile_merge::{
     MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem, ReviewKind,
 };
-use crate::modules::m03_rel::skills::can_learn;
+use crate::modules::m03_rel::{package::copied_span, skills::can_learn};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
@@ -154,6 +154,98 @@ struct MergeLog {
     holdings: Vec<HoldingImage>,
     #[serde(default)]
     learned: Vec<LearnedImage>,
+}
+
+/// Đổi ID trong phần nhật ký đi theo bản sao. Chỉ giữ hàng đã được chép, vì hàng khác vẫn thuộc
+/// hồ sơ gốc. Không còn hàng nào thì cả phần không đi theo.
+pub(in crate::modules::m03_rel) fn remap_log(
+    log: &Value,
+    ids: &dyn Fn(Uuid) -> Option<Uuid>,
+) -> Result<Option<Value>, serde_json::Error> {
+    let MergeLog {
+        relations,
+        holdings,
+        learned,
+    } = parse_log(log)?;
+    let moved = |id: Uuid| ids(id).unwrap_or(id);
+    let bound = |b: Bound| match b {
+        Bound::Chapter(id) => Bound::Chapter(moved(id)),
+        Bound::Scene(id) => Bound::Scene(moved(id)),
+        other => other,
+    };
+    let relations: Vec<_> = relations
+        .into_iter()
+        .filter_map(|mut change| {
+            let r = &mut change.after;
+            r.id = ids(r.id)?;
+            for id in [
+                &mut r.context,
+                &mut r.type_id,
+                &mut r.source,
+                &mut r.target,
+                &mut change.source,
+                &mut change.target,
+            ] {
+                *id = moved(*id);
+            }
+            for span in &mut r.spans {
+                span.id = copied_span(r.id, span.id);
+                span.start = bound(std::mem::replace(&mut span.start, Bound::Unknown));
+                span.end = bound(std::mem::replace(&mut span.end, Bound::Unknown));
+            }
+            // Nhật ký giữ khoảng theo thứ tự ID để so khi hoàn tác.
+            r.spans.sort_by_key(|span| span.id);
+            Some(change)
+        })
+        .collect();
+    let holdings: Vec<_> = holdings
+        .into_iter()
+        .filter_map(|mut image| {
+            image.id = ids(image.id)?;
+            image.context = moved(image.context);
+            image.system = moved(image.system);
+            image.holder = moved(image.holder);
+            image.chapter = image.chapter.map(moved);
+            image.scene = image.scene.map(moved);
+            Some(image)
+        })
+        .collect();
+    let learned: Vec<_> = learned
+        .into_iter()
+        .filter_map(|mut image| {
+            image.id = ids(image.id)?;
+            image.context = moved(image.context);
+            image.tree = moved(image.tree);
+            image.learner = moved(image.learner);
+            image.chapter = image.chapter.map(moved);
+            image.scene = image.scene.map(moved);
+            Some(image)
+        })
+        .collect();
+    if !holdings.is_empty() || !learned.is_empty() {
+        serde_json::to_value(MergeLog {
+            relations,
+            holdings,
+            learned,
+        })
+        .map(Some)
+    } else if relations.is_empty() {
+        Ok(None)
+    } else {
+        serde_json::to_value(relations).map(Some)
+    }
+}
+
+// Nhật ký P-M57 chỉ là mảng quan hệ. Lượt gộp không đụng M3 ghi `null`.
+fn parse_log(log: &Value) -> Result<MergeLog, serde_json::Error> {
+    if log.is_object() {
+        return serde_json::from_value(log.clone());
+    }
+    Ok(MergeLog {
+        relations: serde_json::from_value::<Option<_>>(log.clone())?.unwrap_or_default(),
+        holdings: Vec::new(),
+        learned: Vec::new(),
+    })
 }
 
 fn holding_image(tx: &Transaction, id: Uuid) -> Result<HoldingImage, AppError> {
@@ -428,15 +520,7 @@ impl ProfileMergeHook for RelationMerge<'_> {
             relations: changes,
             holdings,
             learned,
-        } = if log.is_array() {
-            MergeLog {
-                relations: serde_json::from_value(log.clone()).map_err(|_| conflict())?,
-                holdings: Vec::new(),
-                learned: Vec::new(),
-            }
-        } else {
-            serde_json::from_value(log.clone()).map_err(|_| conflict())?
-        };
+        } = parse_log(log).map_err(|_| conflict())?;
         for image in &holdings {
             if image.holder != op.destination || holding_image(tx, image.id)? != *image {
                 return Err(conflict());
