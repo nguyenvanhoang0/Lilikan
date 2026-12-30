@@ -8,7 +8,7 @@
 
 Một trang web tĩnh, tiếng Việt, để người viết truyện hiểu Lilikan trong một phút, xem được app thật trông thế nào, và biết cách tải khi có bộ cài. Gồm WEB-01 (giới thiệu) và WEB-02 (tải thử, hướng dẫn). Chưa làm WEB-03 (bán), chưa có biểu mẫu, tài khoản hay thu thập dữ liệu.
 
-Lời hứa đã chốt: **Mở Lilikan là có thể viết ngay.** Người đọc chính là tác giả viết truyện dài, nhiều người không rành kỹ thuật.
+Câu giới thiệu đã chốt (chủ dự án 30/12): **Một không gian sáng tác biết ghi nhớ.** Các phiếu gọi câu này là «lời hứa». Người đọc chính là tác giả viết truyện dài, nhiều người không rành kỹ thuật.
 
 ## 2. Công nghệ
 
@@ -36,9 +36,9 @@ Không thêm thư viện hoạt họa, thư viện CSS, phông hay mã từ máy
 
 1. Chỉ nói điều app làm được trên kho thật. Phần đang làm ghi rõ «Đang làm». Không hứa ngày.
 2. Không số liệu, lời khen, giải thưởng, logo khách hàng hay nhận xét người dùng khi chưa có thật. Không so sánh hơn kém với sản phẩm khác.
-3. Câu ngắn, từ thường dùng. Không dùng từ kỹ thuật (SQLite, Tauri) ở trang chính; để ở Hỏi đáp nếu cần.
+3. Viết có cảm xúc: kể từ một khoảnh khắc của người viết rồi mới tới app làm gì, không liệt kê tính năng; xem [giọng kể](https://github.com/nguyenvanhoang0/lilikan-/blob/main/thiet-ke/giong-ke.md) (chủ dự án 30/12). Từ thường dùng; nút, nhãn, hướng dẫn vẫn ngắn và rõ. Không dùng từ kỹ thuật (SQLite, Tauri) ở trang chính; để ở Hỏi đáp nếu cần.
 4. Truyện mẫu là «Mùa gió chướng» của dự án. Không trích tác phẩm của người khác.
-5. Bản quyền: ảnh, biểu tượng, phông phải do dự án làm hoặc có giấy phép ghi kèm.
+5. Bản quyền: ảnh, biểu tượng, phông phải do dự án làm hoặc có giấy phép ghi kèm. Hình sơ đồ của app (quan hệ, gia phả, Timeline, lịch) để làm hình minh họa: [36 ảnh](https://github.com/nguyenvanhoang0/lilikan-/tree/main/thiet-ke/tai-nguyen/anh/giao-dien). Phần nào app chưa làm xong thì ghi «Đang làm» cạnh hình.
 
 ## 5. Nhận diện
 

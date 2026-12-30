@@ -37,7 +37,7 @@ Bảng mô tả những gì tài liệu công khai của từng sản phẩm xá
 
 ### Bộ đo tối thiểu · 10 chỉ số
 
-Để kiểm chứng lời hứa **Mở Lilikan là có thể viết ngay**, đọc HP-01 và SD-02 cùng nhau. Khi thử với tác giả, ghi thêm lúc họ thực sự bắt đầu viết trong hai đường vào — mở lại bản thảo và tạo nháp mới. Dùng DL-03, DL-04 và DL-09 để đối chiếu độ an toàn khi rút ngắn thời gian vào viết.
+Để kiểm chứng yêu cầu **Mở Lilikan là có thể viết ngay**, đọc HP-01 và SD-02 cùng nhau. Khi thử với tác giả, ghi thêm lúc họ thực sự bắt đầu viết trong hai đường vào — mở lại bản thảo và tạo nháp mới. Dùng DL-03, DL-04 và DL-09 để đối chiếu độ an toàn khi rút ngắn thời gian vào viết.
 
 | Câu hỏi | Chỉ số chủ đạo | Chỉ số đi kèm |
 |---|---|---|
