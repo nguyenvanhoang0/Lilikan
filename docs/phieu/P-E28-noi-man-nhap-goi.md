@@ -65,7 +65,7 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 ## Tiến độ
 
 - [ ] Ca đỏ theo Nghiệm thu
-- [ ] Phần chính
+- [ ] Phần chính (lõi và lệnh xong; còn màn)
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -84,4 +84,28 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Dừng giữa chừng theo mốc ngữ cảnh ~150k (phien-code.md §3). Lõi và lệnh đã xong, màn chưa nối.** Đã đọc 13/13.
+
+**Đã có**
+
+- `ImportPreview`: `kind_counts` theo loại `{ kind, new, same, different, collides }`; `story_copy_blocked` (lý do không chép được cả Truyện, có cả khi Truyện giống hệt).
+- `ImportConflict`: `field_label` (tên ở máy), `local_kind`, `incoming_kind`; bỏ `detail`.
+- `vault_import_preview`: nhận `source` (`zip` mặc định, `folder`); `Ready` trả thêm `package_path`, `kind_counts`, `conflicts`, `story_copy_blocked`. `vault_import` nhận lại `package_path` nên hộp chọn mở một lần.
+- Hộp chọn tệp nhận `.lilikan` và `.zip`.
+- Gói bỏ mục có bài ở máy: lý do là `body_unlinked`, trước đây là `in_use`.
+
+**Còn lại, theo thứ tự nên làm**
+
+1. `app/src/lib/bridge/`: thêm `vaultImportPreview`, `vaultImport` vào `AppCommands`, bản Tauri và bản mẫu.
+2. Phiên nhập như `export-session.ts`: giữ `op_id` khi chạy lại, `op_id` mới khi đổi lựa chọn hoặc xem trước lại, bỏ kết quả khi đổi kho.
+3. `ImportPackageView.svelte` đăng ký ở `register.ts`; bản mẫu đổi ID thành `import-package-sample`.
+4. Màn: hai nút chọn tệp, thư mục; số theo loại; trường lệch kiểu khóa nút Nhập; mục bị khóa kèm lý do; «Tạo bản sao cả Truyện»; danh sách 500 mục không vẽ hết; số khi xong tính từ xem trước, đọc `unresolved_items`; ngày khác năm ghi đủ; bỏ bóng `Pane.svelte`.
+5. Câu dịch `in_use`, `merge_state`, `body_unlinked`; ca Playwright; tệp nợ hình.
+
+**Chưa làm được vì phiếu khác chưa gộp:** `kept_local` (P-G28), `pulled_by` (P-A89).
+
+**Bộ kiểm:** xem bình luận ở PR #1571. Chưa chạy Playwright vì chưa sửa màn; phiên có Chromium cài sẵn ở `/opt/pw-browsers/chromium`.
+
+**Chỗ chạm:** #1523 ở `features/transfer/`; #1547, #1461 ở `import/mod.rs`; #1547 ở `package/incoming.rs`. Bên gộp sau lấy main.
+
+**Câu hỏi cho TL:** không có.

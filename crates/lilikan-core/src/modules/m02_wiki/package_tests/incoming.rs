@@ -685,7 +685,8 @@ fn refuses_to_drop_a_written_section_but_releases_a_linked_name() {
         }
         Ok(())
     });
-    m.refuses(H, "in_use", "wiki_sections");
+    // Phiếu P-E28: lý do thật là bài ở máy mất chỗ gắn, không phải bị chỗ khác dùng.
+    m.refuses(H, "body_unlinked", "appearance");
 
     let m = machines(rich);
     let body = m.here.body(m.story);

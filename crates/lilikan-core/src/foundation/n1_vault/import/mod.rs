@@ -6,7 +6,7 @@ mod directory;
 mod foreign;
 mod items;
 mod legacy;
-pub use items::{ImportCopyBlock, ImportItem, ImportMetadata, ImportStory};
+pub use items::{ImportCopyBlock, ImportItem, ImportKindCount, ImportMetadata, ImportStory};
 mod limits;
 mod parents;
 mod preview;
@@ -45,10 +45,14 @@ pub struct ImportConflict {
     pub module: String,
     /// Mã trường trong gói nguồn.
     pub field_code: String,
+    /// Tên trường ở máy, để tác giả nhận ra trường cần sửa.
+    pub field_label: String,
+    /// Kiểu giá trị ở máy.
+    pub local_kind: String,
+    /// Kiểu giá trị ở gói.
+    pub incoming_kind: String,
     /// Khóa nguyên nhân để bên gọi chọn lời báo.
     pub reason_key: String,
-    /// Chi tiết chẩn đoán bổ sung của codec.
-    pub detail: Option<String>,
 }
 
 /// Một lựa chọn Sao chép bị giới hạn bởi codec hoặc thiếu gốc Lưu trữ.
@@ -75,8 +79,12 @@ pub struct ImportPreview {
     pub new_count: usize,
     /// Mục dùng lại được.
     pub same_count: usize,
+    /// Số mục theo loại; cộng lại bằng `new_count`, `same_count` và `items`.
+    pub kind_counts: Vec<ImportKindCount>,
     /// Mục khác nhau hoặc xung đột định danh.
     pub items: Vec<ImportItem>,
+    /// Vì sao không chép được cả Truyện của gói; trống khi chép được hoặc gói không phải một Truyện.
+    pub story_copy_blocked: Option<ImportCopyBlock>,
     /// Giới hạn theo lựa chọn, kể cả đối tượng chưa có tại kho.
     pub copy_restrictions: Vec<ImportCopyRestriction>,
     /// Mọi trường xung đột, theo nhóm mô-đun.

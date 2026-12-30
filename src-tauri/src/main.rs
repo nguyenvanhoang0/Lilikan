@@ -375,7 +375,7 @@ fn main() -> Result<(), AppError> {
                 handle
                     .dialog()
                     .file()
-                    .add_filter("ZIP", &["zip"])
+                    .add_filter("Gói Lilikan (.lilikan, .zip)", &["lilikan", "zip"])
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
