@@ -11,6 +11,7 @@
   import { provideCommands } from "../lib/bridge/app-commands";
   import { createScopeFeatures } from "../lib/bridge/scope-features";
   import type {
+    ActiveBackupListing,
     BackupFailure,
     BackupSample,
     BackupScope,
@@ -105,6 +106,7 @@
     markIncidentShown,
     type IncidentNotice,
   } from "../lib/workspace/incident";
+  import type { SceneOpening } from "./doc-pane";
   import Navbar from "./Navbar.svelte";
   import { rememberPageScroll, type PageScroll } from "./page-scroll";
   import {
@@ -137,6 +139,7 @@
     findFeatureView,
     loadSampleViews,
     realFeatureViews,
+    type OpenedScene,
   } from "../lib/shell/registry";
   import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
@@ -219,6 +222,7 @@
   // Lượt báo sau cùng; kết quả của lượt cũ hay của kho trước thì bỏ.
   let backupReport = 0;
   let noDestination = $state(false);
+  let vaultSynced = $state(false);
   let backupNoticeHidden = $state(false);
   let gateHasDestination = $state(false);
 
@@ -227,8 +231,12 @@
     const report = ++backupReport;
     commands
       .vaultBackupAuto({ op_id: newOpId(), trigger })
-      .then(({ no_destination }) => {
-        if (report === backupReport) noDestination = no_destination;
+      .then(async ({ no_destination }) => {
+        // Đọc lý do trước khi hiện dòng nhắc, để câu không đổi trước mắt tác giả.
+        const listing = no_destination ? await readActiveBackup() : null;
+        if (report !== backupReport) return;
+        vaultSynced = listing?.unavailable === "synced";
+        noDestination = no_destination;
       })
       .catch(() => undefined);
   }
@@ -241,16 +249,21 @@
     reportBackup("opened");
   }
 
-  async function readGateDestination(): Promise<boolean> {
+  // Nơi lưu đang dùng, hoặc lý do chưa có; `null` khi không đọc được.
+  async function readActiveBackup(): Promise<ActiveBackupListing | null> {
     try {
-      const res = await settingsBackup?.commands.cfgLocalGet({
-        key: "backup.destination",
-        target: null,
+      const listing = await settingsBackup?.commands.vaultBackupList({
+        scope: { kind: "library" },
       });
-      return res !== undefined && res.value !== "";
+      return listing ?? null;
     } catch {
-      return false;
+      return null;
     }
+  }
+
+  async function readGateDestination(): Promise<boolean> {
+    const listing = await readActiveBackup();
+    return listing !== null && listing.destination !== null;
   }
 
   // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
@@ -514,6 +527,8 @@
       return { href: routeHref(from), label: t("studio.page.back_story") };
     if (from?.page === "volume")
       return { href: routeHref(from), label: t("studio.page.back_volume") };
+    if (isTimeline(from))
+      return { href: routeHref(from), label: t("studio.page.back_timeline") };
     return { href: libraryHref, label: t("studio.page.back") };
   });
 
@@ -526,6 +541,15 @@
       route.page === "story" ||
       route.page === "volume",
   );
+  // Mục đang ở trên thanh điều hướng (P-F22): màn mô-đun thuộc Cài đặt khi đăng ký ở đó, còn lại thuộc Thư viện.
+  // Tách khỏi `inLibrary`, `inSettings` vì hai biến đó còn quyết định tiêu đề và nội dung trang.
+  const featureInSettings = $derived(
+    route.page === "feature" && findFeatureView(route.id)?.place === "settings",
+  );
+  const libraryCurrent = $derived(
+    inLibrary || (inFeature && !featureInSettings),
+  );
+  const settingsCurrent = $derived(inSettings || featureInSettings);
   // Chỗ đang ở trên dải khung và thanh tác vụ (A19 mục 1, số 2). Vỏ chưa đọc tên Truyện, Quyển, Chương nên chỉ
   // ghi được Thư viện; trang khác ghi tên ứng dụng (câu hỏi ở Bàn giao P-B23).
   const place = $derived(
@@ -561,6 +585,23 @@
 
   function openDoc(target: DocTarget) {
     navigate({ page: "studio", target });
+  }
+
+  // Cảnh vừa bấm ở Timeline, để Soạn thảo tô và cuộn tới (phiếu P-F26).
+  let sceneOpening = $state.raw<SceneOpening | null>(null);
+
+  // Ghi chỗ đang xem vào mục lịch sử của màn trước khi đi, nên Lùi và nút quay lại đều về đúng chỗ.
+  function openFromFeature(
+    id: string,
+    target: DocTarget,
+    scene: OpenedScene | null,
+    returnTo: URLSearchParams,
+  ) {
+    if (route.page !== "feature" || route.id !== id || isWindowClosing())
+      return;
+    setFeatureParams(id, returnTo);
+    sceneOpening = scene && { target, scene };
+    openDoc(target);
   }
 
   function openSearchResult(opening: SearchOpenTarget) {
@@ -948,6 +989,10 @@
     });
   }
 
+  function isTimeline(place: Route | undefined): place is Route {
+    return place?.page === "feature" && place.id === "timeline";
+  }
+
   function samePlace(a: Route, b: Route): boolean {
     return a.page === "feature" && b.page === "feature"
       ? a.id === b.id
@@ -966,6 +1011,8 @@
       if (route.page === "studio") return trail;
       const back = trail.findIndex((place) => samePlace(place, next));
       if (back >= 0) return trail.slice(back + 1);
+      // Giữ cả nơi đã mở Timeline, để từ Chương về Timeline rồi vẫn ra được nơi đó.
+      if (isTimeline(route)) return [route, ...trail];
       return inLibrary ? [route] : [];
     }
     if (
@@ -1044,6 +1091,12 @@
       next.target.doc_id !== searchOpening.target.doc_id
     )
       searchOpening = null;
+    if (
+      next.page !== "studio" ||
+      sceneOpening === null ||
+      docHref(sceneOpening.target) !== routeHref(next)
+    )
+      sceneOpening = null;
     if (next.page === "studio") visitStudio(next);
     route = next;
     routeVersion += 1;
@@ -1552,7 +1605,7 @@
     <TitleBar {frame} {place} railOnLeft={true} />
     <div class="rail-slot">
       <Navbar
-        {inLibrary}
+        inLibrary={libraryCurrent}
         {libraryHref}
         {searchHref}
         {inSearch}
@@ -1561,7 +1614,7 @@
         {writeName}
         onwrite={inStudio ? () => studioPage?.focusWriting() : undefined}
         {settingsHref}
-        {inSettings}
+        inSettings={settingsCurrent}
       />
     </div>
     <div
@@ -1825,6 +1878,7 @@
       groups={libraryGroups}
       onready={libraryReady}
       needsBackup={noDestination && !backupNoticeHidden}
+      {vaultSynced}
       failedBackup={backupFailure && failedName(backupFailure)}
       onchoosebackup={() => navigate({ page: "settings", data: true })}
       onhidebackup={() => (backupNoticeHidden = true)}
@@ -1933,6 +1987,7 @@
       target={route.target}
       resume={startupResume}
       {searchOpening}
+      {sceneOpening}
       status={studioStatus}
       features={scopeFeatures}
       oneditable={vaultUsable}
@@ -1970,6 +2025,11 @@
           {params}
           listHref={routeHref({ page: "feature_list" })}
           onback={() => navigate(trail[0] ?? { page: "library" })}
+          onopendoc={(
+            target: DocTarget,
+            scene: OpenedScene | null,
+            returnTo: URLSearchParams,
+          ) => openFromFeature(id, target, scene, returnTo)}
           onparams={(next: URLSearchParams) => setFeatureParams(id, next)}
         />
       {/key}

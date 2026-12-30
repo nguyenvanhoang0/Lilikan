@@ -73,4 +73,4 @@ Giao diện.
 - Cửa sổ đã đóng **trước** khi app chờ chỉ mục: khi đóng bình thường app hủy cửa sổ rồi mới gọi `close_vault`. 545 ms là thời gian nhả khóa kho, tác giả không thấy.
 - Phần lớn thời gian là SQLite chép WAL (checkpoint) sau commit, không phải FTS5: commit 36 đến 41 ms, tắt chép tự động còn 8 ms, nhưng phần chờ dời sang lúc đóng kết nối (48 đến 55 ms). Đo trên Linux.
 - Chỉ gặp khi nhiều Chương đang chờ và đóng đúng lúc commit. Cùng nguyên nhân với [P-A77](P-A77-dong-kho-nhanh-tren-windows.md), chủ dự án đã chốt không sửa.
-- Chỗ hở tìm được khi mô phỏng (mất điện làm Tìm kiếm thiếu mà vẫn báo đủ) sang [P-G23](P-G23-chi-muc-khong-lech-khi-mat-dien.md).
+- Chỗ hở tìm được khi mô phỏng (mất điện làm Tìm kiếm thiếu mà vẫn báo đủ) sang [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md).

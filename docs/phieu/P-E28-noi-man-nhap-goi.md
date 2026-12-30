@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Thư viện, Cài đặt › Dữ liệu.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 8. TL sửa theo mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164) 29/12. TL sửa theo mô phỏng [#1193](https://github.com/nguyenvanhoang0/Lilikan/pull/1193) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 10. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0630.md), mục 2, 8. TL sửa theo mô phỏng [#1164](https://github.com/nguyenvanhoang0/Lilikan/pull/1164) 29/12. TL sửa theo mô phỏng [#1193](https://github.com/nguyenvanhoang0/Lilikan/pull/1193) 29/12. TL sửa 30/12 theo [đối chiếu mục đích 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1193 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) #956, [P-B85](P-B85-man-nhap-goi-va-xuat-markdown.md), [P-B24](P-B24-lenh-tauri-nhap-xuat-sao-luu.md) đã gộp) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** —
@@ -24,7 +24,7 @@
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/package/conflicts.rs` | dòng 30–64 | 30–64 | 120 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/definition.rs` | dòng 460–492 | 460–492 | 149 |
 | 11 | `crates/lilikan-core/src/foundation/n1_vault/import/items.rs` | dòng 428–446 | 428–446 | 73 |
-| 12 | `src-tauri/src/main.rs` | dòng 339–359 | 339–359 | 67 |
+| 12 | `src-tauri/src/main.rs` | dòng 347–367 | 347–367 | 87 |
 | 13 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 40–101 | 40–101 | 324 |
 
 ## Mục tiêu
@@ -39,7 +39,7 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 - Thêm câu dịch cho hai khóa lõi trả ở P-M88: `in_use` (mục đang được chỗ khác dùng nên không lấy được) và `merge_state` (hồ sơ đã gộp khác nhau ở hai bên); khóa `body_unlinked` của [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) thêm khi phiếu đó gộp.
 - Chuyển màn mẫu sang `register.ts` theo [P-B62](P-B62-quy-uoc-dang-ky-man-theo-mo-dun.md); bản mẫu đổi ID có đuôi `-sample`, giữ bộ thử trên dữ liệu mẫu. Giữ cách hiện; các hàm ghi đổi sang chờ lõi trả lời, hộp ở lại khi lỗi. Mỗi lượt ghi một `op_id`, Thử lại dùng lại `op_id` đó; rời màn khi đang ghi thì báo đúng một lần. Có đủ: đang tải, lần đầu, lỗi đọc có Thử lại, kho chỉ đọc, công cụ tắt.
-- **Hộp chọn mở đúng một lần:** `Ready` trả `package_path`; Nhập gửi lại đúng đường dẫn đó, tên tệp trên màn lấy từ đó. **Hai nút** «Chọn tệp .zip…», «Chọn thư mục gói…»: một hộp của Windows không chọn được cả hai. `VaultImportPreviewReq` thêm `source: "zip" | "folder"`, dùng hai hộp có sẵn ở `state.rs`. Nút thứ hai chưa có ở bản thiết kế, ghi Chỗ lệch.
+- **Hộp chọn mở đúng một lần:** `Ready` trả `package_path`; Nhập gửi lại đúng đường dẫn đó, tên tệp trên màn lấy từ đó. **Hai nút** «Chọn tệp gói…» (hộp của Windows ghi «Gói Lilikan (.lilikan, .zip)»), «Chọn thư mục gói…»: một hộp của Windows không chọn được cả hai. `VaultImportPreviewReq` thêm `source: "zip" | "folder"`, dùng hai hộp có sẵn ở `state.rs`. Nút thứ hai chưa có ở bản thiết kế, ghi Chỗ lệch.
 - **`op_id`:** Chạy lại sau khi hủy hay hết hạn chờ thì cùng `op_id`; đổi lựa chọn hoặc xem trước lại thì `op_id` mới, vì lõi gắn `op_id` với bộ quyết định. Đổi kho khi đang xem trước thì bỏ kết quả.
 - Lệnh: `vault_import_preview`, `vault_import`, `vault_job_status`, `vault_job_cancel`. Xem trước đủ số, tên, mốc sửa theo [P-A64](P-A64-xem-truoc-goi-du-du-lieu.md).
 - Ba lựa chọn cho từng mục và cho cả nhóm; lựa chọn lõi không cho thì mờ kèm lý do (`copy_blocked`, và lý do không lấy được của [P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md)). Sao chép cả Truyện theo [P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md).
@@ -53,6 +53,7 @@ Tác giả chọn một gói `.lilikan` xuất từ máy khác. Xem trước nó
 
 - **Một câu lý do sai của P-K08:** `m02_wiki/package/incoming.rs` có chỗ trả `in_use` khi lý do thật là `body_unlinked`: sửa ở đây, thêm một ca (phiếu cho phép chạm đúng chỗ này).
 - Hộp chọn tệp nhận cả `.lilikan` và `.zip` (MD-150). Mục bị khóa luôn kèm lý do. Có ca «viết rồi đặt tên ở máy kia»: nhận được cả chữ và tên khi P-G28 đã gộp; chưa gộp thì ghi ở Bàn giao.
+- Có dấu «Ngôn ngữ giữ như máy này», cạnh dấu về vị trí (P-G28).
 
 ## Miền hỗ trợ
 

@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use rusqlite::{Connection, TransactionBehavior, params};
 use serde_json::json;
@@ -106,6 +106,20 @@ impl Workspace {
         drop(self.vault.take());
     }
 
+    /// Luồng dựng nền còn giữ Vault một lúc sau khi việc dựng đã xong. Windows không xóa được tệp
+    /// SQLite đang mở; N1 đóng hết kết nối rồi mới nhả khóa này.
+    fn wait_until_released(&self) {
+        let lock = fs::File::options()
+            .write(true)
+            .open(self.directory.join("workspace.sqlite3.lock"))
+            .unwrap();
+        let deadline = Instant::now() + WAIT;
+        while fs2::FileExt::try_lock_exclusive(&lock).is_err() {
+            assert!(Instant::now() < deadline, "Vault is still open");
+            thread::yield_now();
+        }
+    }
+
     fn editor(&self) -> Editor {
         Editor::new(Vault::open(&self.directory).unwrap())
     }
@@ -152,6 +166,7 @@ impl Workspace {
                 scope: SearchScope::Context(self.context),
                 limit,
                 doc_kinds: None,
+                source_parts: None,
             },
         )
         .unwrap()
@@ -354,6 +369,7 @@ fn review_c04_b4_prioritizes_exact_title_and_original_accents() {
 impl Drop for Workspace {
     fn drop(&mut self) {
         self.close();
+        self.wait_until_released();
         fs::remove_dir_all(&self.directory).unwrap();
     }
 }
@@ -564,6 +580,7 @@ fn hides_disabled_module_sources_and_keeps_their_postings() {
             scope: SearchScope::Context(workspace.context),
             limit: BATCH_LIMIT,
             doc_kinds: Some(vec![SearchDocKind::Chapter]),
+            source_parts: None,
         },
     )
     .unwrap();

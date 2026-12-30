@@ -22,7 +22,8 @@ use crate::{
 };
 
 /// Cho Truyện đọc bản gốc Ý tưởng ở Thư viện qua quan hệ của N2.
-/// Sai phạm vi trả `input.invalid`. Bản gốc Lưu trữ chặn việc thêm quan hệ.
+/// Ý tưởng tắt ở Truyện đích trả `module.off`. Sai phạm vi trả `input.invalid`.
+/// Bản gốc Lưu trữ chặn việc thêm quan hệ.
 pub fn share_idea(
     vault: &Vault,
     idea_id: Uuid,
@@ -30,6 +31,7 @@ pub fn share_idea(
     now: UtcMs,
 ) -> Result<(), AppError> {
     vault.write(DbFile::Workspace, |tx| {
+        require_quick(tx, story_scope_id)?;
         add_shared_ref(tx, story_scope_id, idea_id, "idea", now)
     })
 }

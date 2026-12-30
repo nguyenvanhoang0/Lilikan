@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, sao lưu.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-57. Bảng `doc_notes` và bảng Ghi chú trên dữ liệu mẫu đã có; chưa có ca dùng ghi, lệnh hay chỗ nối nào. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo mô phỏng [#1359](https://github.com/nguyenvanhoang0/Lilikan/pull/1359). TL chốt 30/12 theo mô phỏng vòng 2 [#1393](https://github.com/nguyenvanhoang0/Lilikan/pull/1393).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-29/2210-cot-cong-cu.md), HD-57. Bảng `doc_notes` và bảng Ghi chú trên dữ liệu mẫu đã có; chưa có ca dùng ghi, lệnh hay chỗ nối nào. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 1. TL sửa 30/12 theo mô phỏng [#1359](https://github.com/nguyenvanhoang0/Lilikan/pull/1359). TL chốt 30/12 theo mô phỏng vòng 2 [#1393](https://github.com/nguyenvanhoang0/Lilikan/pull/1393). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md).
 
-- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1393 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
-- **Cần có trước** — ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) đã gộp); **Mở khóa** —
+- **Làn** A · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Mô phỏng** #1393 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md) ([P-B64](P-B64-cot-cong-cu-va-bang-ghi-chu.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -49,7 +49,7 @@
 | 3 | Ghi chú cho cả Chương, không gắn đoạn | cho phép, xếp đầu bảng |
 | 4a | Vùng chọn: xóa chữ, lưu, Ctrl+Z, lưu | «chữ đã đổi» hoặc «Cần gắn lại», còn chữ trích; hoàn tác thì về đúng chỗ |
 | 4b | Cả đoạn: xóa đoạn, lưu, Ctrl+Z, lưu | «Cần gắn lại», không có chữ trích; hoàn tác, đoạn cùng ID có lại thì ghi chú về đầu đoạn |
-| 4c | Ghi chú «Cần gắn lại», bôi chỗ mới, bấm «Gắn lại» | gắn vào vùng đang chọn |
+| 4c | Ghi chú «Cần gắn lại» **hoặc «chữ đã đổi»**, bôi chỗ mới, bấm «Gắn lại» | gắn vào vùng đang chọn |
 | 5 | Sửa, xóa ghi chú; Hoàn tác từ thông báo | trả đúng hàng cũ |
 | 6 | Dời bản thảo vào Truyện, thành Chương; Lưu trữ, khôi phục | ghi chú đi theo |
 | 7 | Xem mốc cũ, khôi phục phiên bản cũ | ghi chú hiện theo bản đang viết; dòng nào không khớp thì «Cần gắn lại» |
@@ -57,6 +57,9 @@
 | 9 | Khung viết và khung xem mốc cũ của cùng Chương ([P-E25](P-E25-noi-cot-phien-ban.md)); kho chỉ đọc | cả hai thấy; chỉ xem, nút mờ kèm lý do |
 | 10 | Mất phản hồi, gửi lại cùng `op_id` | một ghi chú **và một neo** |
 | 11 | Lọc «Chưa xong», «Tất cả»; huy hiệu trên ray | đúng số chưa xong |
+| 12 | Enter ngay trước chỗ có ghi chú, chữ sang đoạn mới | ghi chú theo chữ sang đoạn đó, không ghi «chữ đã đổi» |
+| 13 | Backspace nối đoạn có ghi chú vào đoạn trên; ghi chú cho cả đoạn bị nối | theo sang đoạn nhận chữ |
+| 14 | Chữ trích có hai chỗ ở các đoạn liền kề | không đoán: giữ «chữ đã đổi» hoặc «Cần gắn lại» |
 
 ## Phạm vi sửa
 
@@ -75,6 +78,7 @@
 - Dấu ở lề là lớp hiển thị; bấm dấu thì mở bảng ở đúng dòng. Bảng lệnh có «Ghi chú cho vùng chọn».
 - Thanh nổi có nút Ghi chú, cắm vào chỗ chung của [P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) nếu đã gộp.
 - Nhận ra đoạn quay lại của neo rỗng ở `brings_back`: hai đầu cùng đoạn, cùng vị trí 0, và đoạn đó không có ở bản trước mà có ở bản sau. Không dùng `self.edit()` cho việc này: hàm đó coi đoạn thiếu như chữ trống. Không đổi `AnchorSaveHook`.
+- Tách, nối đoạn dùng lại phép của P-G36; ca Enter ở đầu đoạn có ghi chú thử cùng [P-E88](P-E88-enter-dau-doan-giu-id.md).
 
 ## Miền hỗ trợ
 

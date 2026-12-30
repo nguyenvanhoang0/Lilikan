@@ -388,6 +388,11 @@ test("P-B29 uses full counts over the limit and sends the draft filter over Taur
       command: "search_query",
       req: expect.objectContaining({ doc_kinds: ["draft"] }),
     });
+  // Nghiệm thu P-B87 ca 4: lõi chỉ lọc nguồn khi màn gửi mã bản văn, ở mọi lượt tìm.
+  const queries = await calls(page, "search_query");
+  expect(queries.map(({ req }) => req.source_parts)).toEqual(
+    queries.map(() => ["n3"]),
+  );
 });
 
 test("P-B29 opens the resolved revision at its UTF-16 caret", async ({

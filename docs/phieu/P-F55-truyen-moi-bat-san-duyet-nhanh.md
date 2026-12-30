@@ -20,7 +20,7 @@
 
 ## Mục tiêu
 
-Tạo Truyện bằng «Viết tự do» hay «Kết hợp», mở Ý tưởng: có nút «Duyệt nhanh» và ô «Vòng đời», không phải tìm chỗ bật. Nay chỉ «Lập kế hoạch» có.
+Tạo Truyện bằng «Viết tự do» hay «Kết hợp», mở Ý tưởng: danh sách chia theo vòng đời, chấm được bằng G, S, A (chủ dự án chốt 30/12 17:09), không phải tìm chỗ bật. Nay chỉ «Lập kế hoạch» có.
 
 ## Bảng ca
 
@@ -61,7 +61,7 @@ Tạo Truyện bằng «Viết tự do» hay «Kết hợp», mở Ý tưởng: 
 
 ## Không làm
 
-Màn Duyệt nhanh ([P-E61](P-E61-duyet-nhanh-that.md)).
+Cách chấm trên danh sách ([P-E61](P-E61-duyet-nhanh-that.md)).
 
 ## Bàn giao
 

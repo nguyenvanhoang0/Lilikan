@@ -66,7 +66,7 @@ pub(super) fn load_replacing(
                 }
             }
             Record::Catalog(catalog) => load_catalog(tx, catalog)?,
-            Record::Merge(_) => {}
+            Record::Merge(_) | Record::Link(_) | Record::Adoption(_) => {}
         }
     }
     for record in &records {
@@ -96,6 +96,14 @@ pub(super) fn load_replacing(
         }
     }
     settle_wiki_ref_reviews(tx, &returned, true, now)?;
+    // Sau mọi hồ sơ và tên của lô, vì hai bảng này có khóa ngoại tới chúng.
+    for record in &records {
+        match record {
+            Record::Link(link) => link.load(tx, context)?,
+            Record::Adoption(adoption) => adoption.load(tx, context)?,
+            _ => {}
+        }
+    }
     if !importing {
         // Dựng kho mới phải giữ định danh nguồn, kể cả hai tùy chọn trùng nhãn.
         for record in &records {
@@ -420,6 +428,8 @@ pub(super) fn verify(
                     local == merge.log || (context.is_some() && local.same_merge(&merge.log))
                 }) && (!redirect_from_log(&merge) || has_redirect(db, &merge.log)?)
             }
+            Record::Link(link) => link.is_stored(db)?,
+            Record::Adoption(adoption) => adoption.is_stored(db)?,
         };
         if !same {
             return Err(unreadable("Wiki package record differs from workspace"));
@@ -433,6 +443,8 @@ pub(super) fn verify(
 pub(super) fn is_stored(db: &Connection, value: &Value) -> Result<bool, AppError> {
     match Record::decode(value)? {
         Record::Profile(_, profile) => verify_profile(db, &profile, Check::Incoming),
+        Record::Link(link) => link.is_stored(db),
+        Record::Adoption(adoption) => adoption.is_stored(db),
         // N1 chỉ so bản ghi có đối tượng ở sổ. Danh mục và nhật ký gộp luôn nạp thêm cái thiếu.
         _ => Ok(false),
     }

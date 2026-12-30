@@ -11,6 +11,7 @@ pub(super) mod rebuild_rows;
 mod relocation;
 mod restore;
 mod retention;
+mod session_saves;
 mod storage;
 mod write_order;
 
@@ -22,6 +23,7 @@ pub use list::*;
 pub use main_version::*;
 pub use restore::*;
 pub use retention::{HistoryCleanup, prune_history};
+pub(crate) use session_saves::session_saves;
 pub(super) use write_order::next_write_seq;
 pub(crate) use write_order::revision_write_order;
 
@@ -43,6 +45,7 @@ use crate::common::{
     id::{ContextId, DocId, OpId},
 };
 
+pub use content::first_lines;
 pub(super) use content::{ContentBlob, read_content};
 pub(super) use main_version::{
     inherited_resume_key, read_expected_tip, read_main_tip, read_version_tip,

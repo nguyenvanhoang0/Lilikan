@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Hàng 9-6 của [Kế hoạch đợt 4](../phat-trien/Lilikan-Ke-hoach-dot-4-2026-12-20.md), mục PK-04 của báo cáo rà soát (#521). Chủ dự án đồng ý viết 26/12 18:24. Dữ kiện không có dòng trong sổ đối tượng nên hiện nay sao lưu **vẫn báo xong mà không mang dữ kiện nào**. App chưa có lệnh ghi dữ kiện, vì vậy chưa ai mất dữ liệu; phiếu này phải gộp trước lệnh đó. Sửa 28/12 (TL) theo mô phỏng #948, chủ dự án đồng ý 28/12 07:37: cảnh đã xóa hẳn, phạm vi thay chuỗi, `import_child_present`, ca 15, 16. Sửa 28/12 (TL) theo báo cáo 28/12 13:30, chủ dự án đồng ý 28/12 14:00: cách mang biên trỏ cảnh đã xóa vĩnh viễn, tên bảng theo DDL, nhật ký gộp có cả giá trị quan hệ. Sửa 28/12 (TL) theo mô phỏng #1004, chủ dự án đồng ý 28/12 21:11: chỗ kiểm `profile_kind`, dạng của `value`, kho đích có hàng chưa mang được, ID dạng 16 byte trong nhật ký gộp, liên kết tới việc Cần xử lý ở bản sao. Ca nhập gói rồi xét lại nhận từ P-A84 theo mô phỏng [#1105](https://github.com/nguyenvanhoang0/Lilikan/pull/1105).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** — · **Mô phỏng** #1004 đã duyệt 28/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** ; [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199); **Mở khóa** 9-7 (Kế hoạch đợt 4), [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md)
+- **Cần có trước** ; [P-M63](P-M63-giu-ban-ghi-da-go.md), [P-M68](P-M68-quan-he-tai-moc.md), [P-A46](P-A46-ban-ghi-con-khac-va-tham-chieu-long.md), [P-A48](P-A48-nhap-goi-lay-ban-goi-cho-ban-ghi-mo-dun-doc-lap.md) đã gộp ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199); **Mở khóa** 9-7 (Kế hoạch đợt 4), [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md), [P-K02](P-K02-du-kien-theo-doan-van.md)
 
 ## Mục lục đọc
 
@@ -14,18 +14,18 @@
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 42–295 | 42–295 | 1.437 |
-| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 111–217 | 111–217 | 610 |
-| 3 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 99–262 | 99–262 | 499 |
+| 2 | `crates/lilikan-core/src/foundation/n1_vault/import/mod.rs` | dòng 111–217 | 111–217 | 606 |
+| 3 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 99–262 | 99–262 | 518 |
 | 4 | `crates/lilikan-core/src/modules/m09_pub/codec/load.rs` | dòng 1–243 | 1–243 | 775 |
 | 5 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 28–140 | 28–140 | 355 |
 | 6 | `crates/lilikan-core/src/modules/m07_facts/storage.rs` | dòng 207–336 | 207–336 | 328 |
 | 7 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 163–466 | 163–466 | 895 |
 | 8 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 10–56 | 10–56 | 299 |
 | 9 | `docs/phat-trien/sqlite/workspace/m07_moc/0002_bo_sung_bien_va_dong.sql` | dòng 89–135 | 89–135 | 315 |
-| 10 | `src-tauri/src/backup.rs` | dòng 36–70 | 36–70 | 120 |
+| 10 | `src-tauri/src/backup.rs` | dòng 36–82 | 36–82 | 183 |
 | 11 | `docs/phat-trien/sqlite/workspace/m07_moc/0003_giu_ban_ghi_da_go.sql` | dòng 1–5 | 1–5 | 52 |
-| 12 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 291–307 | 291–307 | 58 |
-| 13 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 392–416 | 392–416 | 111 |
+| 12 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 291–307 | 291–307 | 67 |
+| 13 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 392–416 | 392–416 | 109 |
 | 14 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 1–65 | 1–65 | 207 |
 | 15 | `crates/lilikan-core/src/modules/m04_tl/exchange/capture.rs` | dòng 35–65 | 35–65 | 115 |
 | 16 | `crates/lilikan-core/src/modules/m04_tl/exchange/mod.rs` | dòng 114–134 | 114–134 | 86 |

@@ -26,7 +26,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Runtime, State};
 use uuid::Uuid;
 
-use super::manual::{saved_destination, with_backup_request, with_extra_codec};
+use super::manual::{active_destination, saved_destination, with_backup_request, with_extra_codec};
 use crate::state::{AppState, Session};
 
 /// Hai lúc giao diện báo. Tập này là hợp đồng của lệnh.
@@ -48,7 +48,7 @@ pub(crate) struct VaultBackupAutoReq {
 #[derive(Clone, Copy, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultBackupAutoRes {
-    /// Kho có nội dung để sao lưu nhưng tác giả chưa chọn nơi lưu.
+    /// Kho có nội dung để sao lưu nhưng không có nơi lưu nào dùng được, kể cả thư mục kho.
     no_destination: bool,
 }
 
@@ -148,6 +148,17 @@ impl AutomaticBackup {
         }
         drop(progress);
         ManualTurn(self.clone())
+    }
+
+    /// Doc đã nhớ cho lượt sao lưu lúc rời Studio.
+    #[cfg(test)]
+    pub(crate) fn pending_targets(&self) -> Vec<DocTarget> {
+        lock(&self.0.progress).written.clone()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn forget_targets(&self) {
+        lock(&self.0.progress).written.clear();
     }
 
     /// Luồng nền đã dừng. Có thể còn phạm vi chờ thư mục kho hoặc nơi lưu trở lại.
@@ -317,6 +328,10 @@ impl AutomaticBackup {
                 return self.pause(scope, policy);
             }
             let result = self.back_up(vault, codec, &destination, scope, policy, &self.0.cancel);
+            // Nơi lưu là thư mục kho và vừa mất giữa lượt: phạm vi chờ thư mục trở lại, không tính là lỗi.
+            if result.is_err() && is_paused(vault) {
+                return self.pause(scope, policy);
+            }
             self.settle(scope, &destination, &result);
             notify();
         }
@@ -363,6 +378,9 @@ impl AutomaticBackup {
             Err(_) if self.has_failed_at(&destination) => return,
             Err(error) => Err(error),
         };
+        if result.is_err() && is_paused(vault) {
+            return;
+        }
         if result
             .as_ref()
             .is_err_and(|error| error.code != "op.cancelled")
@@ -514,6 +532,10 @@ fn shown_on(listed: PackageScope, failed: PackageScope) -> bool {
 /// Thư mục kho còn truy cập được. Mất thư mục thì sao lưu tạm dừng (MHT-05).
 pub(super) fn folder_available(vault: &Vault) -> Result<bool, AppError> {
     Ok(opening::vault_status(vault, VaultStatusReq::default())?.folder_exists)
+}
+
+fn is_paused(vault: &Vault) -> bool {
+    active_destination(vault).is_ok_and(|active| active.is_paused())
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {

@@ -1,0 +1,76 @@
+# P-F65 · Trang Lưu trữ: xem chữ trước khi lấy lại, có Arc; nháp rời ở Thư viện cất được
+
+- **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
+- **Ảnh hưởng đến** Lưu trữ, Thư viện, Tìm kiếm.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md).
+
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-G31](P-G31-luu-tru-ca-truyen.md), [P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F65`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `app/src/lib/features/archive/ArchiveRowItem.svelte` | dòng 1–70 | 1–70 | 195 |
+| 2 | `app/src/lib/features/archive/VaultArchive.svelte` | dòng 1–120 | 1–120 | 512 |
+| 3 | `app/src/lib/features/archive/vault-rows.ts` | dòng 1–80 | 1–80 | 360 |
+| 4 | `app/src/lib/features/library/LibraryPage.svelte` | dòng 395–425 | 395–425 | 70 |
+| 5 | `docs/thiet-ke/van-ban/A20-Luu-tru-xoa-khoi-phuc.md` | dòng 1–89 | 1–89 | 889 |
+
+## Mục tiêu
+
+Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đoạn tả bến sông, sao chép, đóng lại. Chương 9 vẫn ở Lưu trữ. Dọn mười nháp rời ở Thư viện bằng ⋯ › Lưu trữ, rồi nhận ra từng nháp nhờ dòng đầu.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Bấm tên hàng Chương, bản thảo; Enter | chữ hiện ở **trang đọc** của A20, có «Khôi phục»; cửa sổ hẹp thì có nút về danh sách; bôi chọn, Ctrl+C được, còn chữ đậm, nghiêng |
+| 2 | Về danh sách (cửa sổ hẹp), đổi mục bằng ↑ ↓ | đúng hàng, giữ chữ đang tìm và chỗ cuộn |
+| 3 | Khôi phục từ khung xem | như nút ở hàng |
+| 4 | Chương nhiều phiên bản | chọn xem từng bản |
+| 5 | Mục chưa tên | dòng đầu, chữ nhạt như danh sách nháp; gõ «Lan» vào ô tìm thì ra |
+| 6 | Arc | hàng có tên, Truyện, số Chương và số cảnh; Khôi phục; không có khung xem |
+| 7 | Ý, hồ sơ Wiki | bấm tên thì mở trang của mục như nay |
+| 8 | Thư viện › Bản thảo: ⋯ của một nháp rời | có «Lưu trữ», cùng luồng, thông báo và Hoàn tác như trang Truyện ([P-E33](P-E33-luu-tru-tu-trang-truyen.md)) |
+| 9 | Tìm kiếm không có kết quả | thêm «Chưa tìm trong Lưu trữ.» kèm lối mở Lưu trữ |
+| 10 | Chương 20.000 tiếng; kho chỉ đọc; đọc lỗi | mở dưới 300 ms trên Linux; xem được, Khôi phục mờ kèm lý do; có Thử lại |
+| 11 | Truyện ở Lưu trữ | hàng Truyện, mở ra danh sách Chương (`vault_archive_list` với `story_id`, P-G31), bấm Chương nào xem Chương đó; «Khôi phục» ở hàng Truyện |
+| 12 | Chương cất riêng của một Truyện cũng đang ở Lưu trữ | vẫn có hàng, ghi «Truyện đang ở Lưu trữ», Khôi phục mờ kèm lý do |
+
+## Phạm vi sửa
+
+`app/src/lib/features/archive/`, `app/src/lib/features/library/LibraryPage.svelte` (menu của nháp), `app/src/lib/features/search/` (một câu, một lối), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust.
+
+## Hợp đồng
+
+- Khung chỉ đọc dùng lại phần dựng chữ của khung xem phiên bản; phần dùng chung đặt ở `app/src/lib/`, vì `features/` không import nhau.
+- [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) cũng sửa câu «không có kết quả»: bên gộp sau ghép thành một khối.
+- Hình theo A20 bản 30/12: danh sách và trang đọc, nút chỉ ở trang đọc, cuộn liền, không ô lọc. Phiếu này nhận luôn phần đổi hình của trang Lưu trữ. Khung danh sách dùng chung do một phiếu riêng dựng trước (đang chờ chủ dự án); chưa có thì TL chưa mở phiếu này.
+- Ô tìm của trang Lưu trữ lọc trên danh sách đã đọc, khớp cả dòng đầu, bỏ dấu như nay. Arc khi Timeline tắt: Khôi phục mờ, kèm nút mở Bộ công cụ đúng dòng Timeline.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím.
+- **Ngoài miền:** tìm theo chữ trong Lưu trữ; cất nhiều nháp một lượt ([P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)).
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; ca 1 và 8 đi được chỉ bằng bàn phím.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Sửa chữ ngay trong Lưu trữ.
+
+## Bàn giao
+
+Điền trước khi mở PR.

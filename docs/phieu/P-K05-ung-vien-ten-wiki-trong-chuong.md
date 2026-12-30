@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144) 29/12. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 7: TL giữ «để sau cả tên trong Chương», không migration. TL sửa theo mô phỏng [#1206](https://github.com/nguyenvanhoang0/Lilikan/pull/1206) 29/12. TL sửa 29/12 23:55 theo [đối chiếu mục đích 23:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2315-ten-trong-ban-van.md), MD-37, MD-38, MD-43, MD-44: tách lý do mơ hồ, chỗ viết thường không hỏi, trạng thái đã duyệt, loại `clear`. TL sửa 30/12 theo mô phỏng [#1280](https://github.com/nguyenvanhoang0/Lilikan/pull/1280), chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 5.
 
 - **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Mô phỏng** #1280 đã duyệt 30/12 · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-K14](P-K14-codec-dau-goi-y-va-chuong-da-duyet.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md), [P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1182); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md), [P-G04](P-G04-goi-y-ten-chua-co-ho-so.md)
+- **Cần có trước** [P-K14](P-K14-codec-dau-goi-y-va-chuong-da-duyet.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md) ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1182) ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386); **Mở khóa** [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)
 
 ## Mục lục đọc
 
@@ -78,7 +78,7 @@ Chương 20 nhắc «Lan» bốn lần, «lan can» một lần, «ông hàng x�
 - Lệnh `wiki_candidate_list`, `wiki_candidate_decide`, `wiki_review_next`. `wiki_candidate_list` trả thêm trạng thái của Chương từ `wiki_chapter_reviews`: chưa duyệt, đã duyệt lúc nào, đã sửa sau khi duyệt. `wiki_review_next` trả Chương kế tiếp theo thứ tự kể chưa duyệt hoặc đã sửa sau khi duyệt; không tạo việc nào ở Cần xử lý. `Req` mang Chương đang mở: tìm về sau, hết thì vòng về đầu, không còn thì trả trống. **«Đã duyệt»** nghĩa là tác giả đã ghi một lượt trên revision đó, không phải mọi chỗ đã có quyết định; cột vẫn hiện phần còn sót. Danh sách mục rỗng là hợp lệ: chỉ ghi đã duyệt.
 - **«Để sau» áp cho một hồ sơ trong một Chương** (chỉ nhận Doc có vai `main` của Chương, Doc khác `input.invalid`), khóa `cand:<profile_id>` ở `wiki_suggestion_marks`: bảng không giữ neo nên không đánh dấu từng chỗ được. Xác nhận một chỗ của hồ sơ đó thì gỡ dấu ngay. Từ chối không kèm hồ sơ, nên sau mỗi lượt ghi lõi dò lại: hồ sơ đang để sau mà không còn chỗ nào chưa quyết định trong Doc thì gỡ dấu. «Để sau» áp **sau cùng** trong một lượt, không theo thứ tự mục; hai mục để sau của cùng hồ sơ tính là một. Tất cả trong cùng giao dịch; «Mở lại» ở Cần xử lý chỉ dẫn tới Chương.
 - Mỗi lượt `decide_candidates` thành công ghi revision vừa duyệt ở `wiki_chapter_reviews`; Doc không phải Chương thì bỏ qua. Hai bảng đi theo gói nhờ [P-K14](P-K14-codec-dau-goi-y-va-chuong-da-duyet.md).
-- Việc `wiki_candidate` ở Cần xử lý chỉ tạo khi lượt ghi có mục «Để sau», theo khóa gộp sẵn có trong danh mục; `target` là Chương để [P-E10](P-E10-noi-trang-can-xu-ly.md) có nút mở, hồ sơ nằm ở `payload`. Đồng bộ việc chỉ đọc khóa `cand:` có dấu `later`; [P-G04](P-G04-goi-y-ten-chua-co-ho-so.md) dùng chung bảng với khóa khác. Việc đã bị bỏ qua mà tác giả bấm «Để sau» lần nữa thì mở lại.
+- Việc `wiki_candidate` ở Cần xử lý chỉ tạo khi lượt ghi có mục «Để sau», theo khóa gộp sẵn có trong danh mục; `target` là Chương để [P-E10](P-E10-noi-man-can-xu-ly.md) có nút mở, hồ sơ nằm ở `payload`. Đồng bộ việc chỉ đọc khóa `cand:` có dấu `later`; [P-E48](P-E48-man-duyet-wiki-sau-chuong.md) dùng chung bảng với khóa khác. Việc đã bị bỏ qua mà tác giả bấm «Để sau» lần nữa thì mở lại.
 - **Gộp, hoàn tác gộp hồ sơ:** không sửa dấu; lúc đọc đi theo chuyển hướng bằng `resolve_profile_in`, rồi tính lại việc từ tập dấu. Lưu trữ hồ sơ: dấu ở lại, việc đóng; khôi phục thì mở lại. Xóa vĩnh viễn: xóa dấu, đóng việc. Một hàm ở N2 đồng bộ việc từ tập dấu, gọi từ năm chỗ đó và `decide_candidates`.
 - Vùng đã từ chối chỉ bỏ qua khi **trùng khít**: từ chối «Lan», sau đó tạo hồ sơ «Lan Anh» thì vẫn được hỏi.
 - Tắt Wiki: `module.off`.
@@ -86,7 +86,7 @@ Chương 20 nhắc «Lan» bốn lần, «lan can» một lần, «ông hàng x�
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05, MHT-12; Chương 20.000 tiếng, 2.000 tên.
-- **Ngoài miền:** dấu thanh kiểu cũ và mới («Hoà», «Hòa»): tác giả thêm tên khác; chỉ duyệt lại cảnh đã đổi; đoán tên chưa có hồ sơ ([P-G04](P-G04-goi-y-ten-chua-co-ho-so.md)); đại từ; AI.
+- **Ngoài miền:** dấu thanh kiểu cũ và mới («Hoà», «Hòa»): tác giả thêm tên khác; chỉ duyệt lại cảnh đã đổi; đoán tên chưa có hồ sơ ([P-E48](P-E48-man-duyet-wiki-sau-chuong.md)); đại từ; AI.
 
 ## Tiến độ
 

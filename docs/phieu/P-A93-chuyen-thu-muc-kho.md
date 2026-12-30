@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Gộp P-E77 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): tạo sẵn kho ở lần đầu thì phải đổi chỗ được về sau. KHO-03, [đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E90](P-E90-noi-lai-thu-muc-kho.md) (cùng sửa sổ kho và `vault_info`); **Mở khóa** [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md)
+- **Cần có trước** [P-E90](P-E90-noi-lai-thu-muc-kho.md) (cùng sửa sổ kho và `vault_info`); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/folder.rs` | dòng 26–175 | 26–175 | 561 |
 | 2 | `src-tauri/src/vault/relink.rs` | dòng 1–96 | 1–96 | 277 |
-| 3 | `src-tauri/src/backup.rs` | dòng 197–340 | 197–340 | 350 |
+| 3 | `src-tauri/src/backup.rs` | dòng 209–352 | 209–352 | 350 |
 | 4 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 97–106 | 97–106 | 298 |
 | 5 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 153–163 | 153–163 | 163 |
 | 6 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 20–48 | 20–48 | 177 |

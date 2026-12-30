@@ -5,7 +5,7 @@
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 6, 7. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 30/12 theo [đối chiếu mục đích 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-131.
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-B50](P-B50-noi-doi-chieu-ban-dich.md), [P-F58](P-F58-noi-mo-va-tao-ban-dich.md) ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), [P-M74](P-M74-luot-ra-ban-dich.md) đã gộp) ([P-E12](P-E12-thuat-ngu-ban-dich.md) đã gộp #1156); **Mở khóa** —
+- **Cần có trước** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md) ([P-M30](P-M30-doi-chieu-thuat-ngu-va-goi-ngu-canh.md), [P-M74](P-M74-luot-ra-ban-dich.md) đã gộp) ([P-E12](P-E12-thuat-ngu-ban-dich.md) đã gộp #1156) ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -16,7 +16,7 @@
 | 1 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1277–1291 | 1277–1291 | 414 |
 | 2 | `crates/lilikan-core/src/modules/m10_tr/context.rs` | dòng 95–343 | 95–343 | 756 |
 | 3 | `docs/thiet-ke/van-ban/M07-Ngon-ngu-doi-chieu.md` | dòng 1–33 | 1–33 | 255 |
-| 4 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 1–54 | 1–54 | 629 |
+| 4 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 1–58 | 1–58 | 642 |
 
 ## Mục tiêu
 

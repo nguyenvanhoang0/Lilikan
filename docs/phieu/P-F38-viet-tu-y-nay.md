@@ -4,8 +4,8 @@
 - **Ảnh hưởng đến** Ý tưởng, Soạn thảo.
 - **Bản sửa của** Không có. Chủ dự án chốt 29/12 22:00. Tách 30/12 từ [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) theo mô phỏng [#1318](https://github.com/nguyenvanhoang0/Lilikan/pull/1318). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 8, 11.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md); **Mở khóa** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-F12](P-F12-dung-y-cua-thu-vien-trong-truyen.md) đã gộp #1364); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -17,7 +17,7 @@
 | 2 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 73–137 | 73–137 | 209 |
 | 3 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 609–665 | 609–665 | 229 |
 | 4 | `app/src/app/DocPane.svelte` | dòng 622–659 | 622–659 | 130 |
-| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 571–761 | 571–761 | 409 |
+| 5 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 571–772 | 571–772 | 433 |
 
 ## Mục tiêu
 

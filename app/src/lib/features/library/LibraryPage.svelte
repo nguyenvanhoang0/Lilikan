@@ -58,6 +58,8 @@
     onready?: () => void;
     // Có nội dung mà chưa chọn nơi lưu: hiện dòng nhắc (phiếu P-B61).
     needsBackup?: boolean;
+    // Chưa có nơi lưu vì thư mục kho ở nơi đồng bộ (phiếu P-E75).
+    vaultSynced?: boolean;
     // Tên của phạm vi sao lưu lỗi. Câu này không ẩn được (phiếu P-E94).
     failedBackup?: string | null;
     onchoosebackup?: () => void;
@@ -82,6 +84,7 @@
     groups,
     onready,
     needsBackup = false,
+    vaultSynced = false,
     failedBackup = null,
     onchoosebackup,
     onhidebackup,
@@ -259,7 +262,9 @@
     </div>
   {:else if needsBackup}
     <div class="backup-notice" data-backup-notice>
-      <p>{t("library.backup.none")}</p>
+      <p>
+        {t(vaultSynced ? "library.backup.synced" : "library.backup.none")}
+      </p>
       <Button label={t("library.backup.choose")} onclick={onchoosebackup} />
       <Button
         label={t("library.backup.hide")}

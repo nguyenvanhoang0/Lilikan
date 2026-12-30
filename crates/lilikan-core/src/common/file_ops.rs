@@ -202,6 +202,11 @@ pub(crate) fn rename(point: &'static str, from: &Path, to: &Path) -> io::Result<
     run(point, || fs::rename(from, to))
 }
 
+/// Xóa cả thư mục thật sau khi kiểm lỗi đã hẹn.
+pub(crate) fn remove_dir_all(point: &'static str, path: &Path) -> io::Result<()> {
+    run(point, || fs::remove_dir_all(path))
+}
+
 /// Đồng bộ tệp thật sau khi kiểm lỗi đã hẹn.
 pub(crate) fn sync_all(point: &'static str, file: &File) -> io::Result<()> {
     run(point, || file.sync_all())

@@ -6,17 +6,27 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use uuid::Uuid;
 
-use super::super::{PROFILE_KIND, WikiProfileRecord, definition::ValueKind, lifecycle::MovedLinks};
+use super::{
+    super::{PROFILE_KIND, WikiProfileRecord, definition::ValueKind, lifecycle::MovedLinks},
+    placed::{Adoption, TextLink},
+};
 use crate::common::{UtcMs, error::AppError};
 
 pub(super) const VERSION: u64 = 1;
 pub(super) const CATALOG: &str = "wiki_catalog";
 pub(super) const MERGE: &str = "wiki_merge";
+/// Bản ghi con của Doc: một hàng `wiki_text_links`.
+pub(super) const TEXT_LINK: &str = "wiki_text_link";
+/// Bản ghi con của ý: một hàng `wiki_adoptions`.
+pub(super) const ADOPTION: &str = "wiki_adoption";
+pub(super) const IDEA_KIND: &str = "idea";
 
 pub(super) enum Record {
     Profile(WikiProfileRecord, Box<Profile>),
     Catalog(Catalog),
     Merge(Merge),
+    Link(TextLink),
+    Adoption(Adoption),
 }
 
 impl Record {
@@ -75,6 +85,16 @@ impl Record {
                 }
                 let _: MovedLinks = decode(&row.log.moved_links)?;
                 Ok(Self::Merge(row))
+            }
+            Some(TEXT_LINK) => {
+                let link: TextLink = decode(value)?;
+                link.validate()?;
+                Ok(Self::Link(link))
+            }
+            Some(ADOPTION) => {
+                let adoption: Adoption = decode(value)?;
+                adoption.validate()?;
+                Ok(Self::Adoption(adoption))
             }
             _ => Err(unreadable("Unknown Wiki record kind")),
         }

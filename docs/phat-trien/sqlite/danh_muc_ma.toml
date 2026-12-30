@@ -315,7 +315,7 @@ trans = { nhom = "pub", ten = "Dịch, Song ngữ", tinh_nang = ["lang.pair", "l
 "journal.enabled" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Ghi hoạt động viết trên máy" }
 "journal.span_retention" = { chu = "n6", kieu = "enum", mac_dinh = "12m", chon = ["3m", "12m", "all"], ten = "Giữ quãng viết chi tiết" }
 "journal.in_backup" = { chu = "n6", kieu = "bool", mac_dinh = true, ten = "Đưa nhật ký vào bản sao lưu kho" }
-"backup.destination" = { chu = "n6", kieu = "string", mac_dinh = "", ten = "Thư mục lưu gói sao lưu (rỗng: hỏi khi sao lưu; TL 18/12, P-B26 (b))" }
+"backup.destination" = { chu = "n6", kieu = "string", mac_dinh = "", ten = "Thư mục lưu gói sao lưu (rỗng: theo thư mục kho; chủ dự án 29/12, P-E75)" }
 "journey.streak" = { chu = "m08_journey", kieu = "bool", mac_dinh = false, ten = "Chuỗi ngày" }
 
 [journal_gap_reason]
@@ -333,6 +333,9 @@ run_kind = ["cold", "warm", "after_sleep"]
 run_outcome = ["clean", "crash", "forced_close", "unknown"]
 ready_mark = ["first_window", "library_ready", "resume_editable"]
 missing_observation = "observation_missing"
+# P-G26: mẫu của chỉ mục tìm. result_code là mã lỗi của hop-dong/loi.toml, hoặc close_slow kèm value_ms.
+search_index_kind = "search_index"
+search_index_close_slow = "close_slow"
 resume_result = [
   "missing_context", "fallback_doc", "open_failed", "wrong_doc",
   "right_doc_no_anchor", "right_doc_default_position",

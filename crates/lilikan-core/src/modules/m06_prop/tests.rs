@@ -246,6 +246,7 @@ impl Fixture {
             op_id: OpId::new(),
             context_id: self.context,
             question: "Ai làm vỡ chậu cây?".into(),
+            note: String::new(),
             answers: vec!["Dũng".into(), "Mèo".into()],
             participants: vec![(self.dung, "subject".into()), (self.tu, "knower".into())],
             start: place(Some(self.chapter), None),

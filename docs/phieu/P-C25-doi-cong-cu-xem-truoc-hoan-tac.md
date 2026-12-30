@@ -138,4 +138,4 @@ Lệnh Tauri và giao diện ([P-E04](P-E04-noi-bo-cong-cu.md)).
 2. Bật mô-đun khi tác giả đã tắt mô-đun gốc: bỏ dấu tắt trước; mô-đun gốc bật lại được nhờ bộ thì không ghim thêm phần Cơ bản (như màn mẫu). Đúng ý không?
 3. Truyện cũ chưa có bản chụp nhưng đã áp bộ: dấu vẫn tính dòng Thư viện theo đúng chữ của Hợp đồng, nên đổi mặc định Thư viện buộc xem trước lại dù kết quả không đổi. Giữ vậy không?
 
-**Đóng phiếu (TL, 29/12):** PR #1157 đã gộp vào `main` qua PR ghép #1185. TL trả lời: câu 1 không chặn, [P-E04](P-E04-noi-bo-cong-cu.md) nêu công cụ còn thiếu ở đúng Quyển đó; câu 2 đúng ý; câu 3 giữ. Hai mục Nên sửa làm ở [P-C37](P-C37-hoan-tac-cong-cu-hai-ca-bien.md).
+**Đóng phiếu (TL, 29/12):** PR #1157 đã gộp vào `main` qua PR ghép #1185. TL trả lời: câu 1 không chặn, [P-E04](P-E04-noi-bo-cong-cu.md) nêu công cụ còn thiếu ở đúng Quyển đó; câu 2 đúng ý; câu 3 giữ. Hai mục Nên sửa làm ở [P-C40](P-C40-thiet-lap-cua-truyen-ghi-duoc.md).

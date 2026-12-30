@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:10 (UTC+07:00)
 - **Ảnh hưởng đến** trang Truyện, Quyển, Soạn thảo, Lưu trữ và mọi chỗ hiện số Chương.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-21; chủ dự án chốt 29/12 22:00. Quyết định đánh số có từ 02/12 (đặc tả luồng dữ liệu §3.3), lõi đã đọc được ba cách đánh số, chưa có lệnh hay màn nào đặt. TL sửa 30/12 theo mô phỏng vòng 2 [#1279](https://github.com/nguyenvanhoang0/Lilikan/pull/1279), chốt nốt.
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 20:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2012-cau-truc.md), MD-21; chủ dự án chốt 29/12 22:00. Quyết định đánh số có từ 02/12 (đặc tả luồng dữ liệu §3.3), lõi đã đọc được ba cách đánh số, chưa có lệnh hay màn nào đặt. TL sửa 30/12 theo mô phỏng vòng 2 [#1279](https://github.com/nguyenvanhoang0/Lilikan/pull/1279), chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
 - **Làn** B · **Bước** Đợt 3 (3g) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), UI/UX, Hợp đồng · **Mô phỏng** #1279 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F05](P-F05-menu-tai-lieu-du-lenh.md)
@@ -20,7 +20,7 @@
 | 5 | `app/src/lib/features/archive/vault-rows.ts` | dòng 28–50 | 28–50 | 95 |
 | 6 | `docs/phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md` | dòng 75–78 | 75–78 | 154 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/archive_list.rs` | dòng 55–125 | 55–125 | 491 |
-| 8 | `app/src/app/StudioPage.svelte` | dòng 592–699 | 592–699 | 418 |
+| 8 | `app/src/app/StudioPage.svelte` | dòng 592–699 | 592–699 | 422 |
 | 9 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 47–56 | 47–56 | 65 |
 | 10 | `docs/phat-trien/sqlite/workspace/nen/0002_n2_cau_truc.sql` | dòng 105–125 | 105–125 | 113 |
 | 11 | `crates/lilikan-core/src/foundation/n2_library/chapter.rs` | dòng 386–466 | 386–466 | 241 |
@@ -29,7 +29,7 @@
 | 14 | `crates/lilikan-core/tests/import_package/reconciliation.rs` | dòng 143–195 | 143–195 | 138 |
 | 15 | `app/src/lib/features/propositions/propositions.ts` | dòng 305–320 | 305–320 | 91 |
 | 16 | `app/src/lib/features/propositions/propositions.ts` | dòng 455–464 | 455–464 | 33 |
-| 17 | `app/src/lib/features/timeline/timeline.ts` | dòng 215–227 | 215–227 | 70 |
+| 17 | `app/src/lib/features/timeline/timeline.ts` | dòng 215–227 | 215–227 | 68 |
 | 18 | `app/src/lib/features/command-palette/palette.ts` | dòng 135–200 | 135–200 | 263 |
 | 19 | `crates/lilikan-core/src/foundation/n2_library/structure.rs` | dòng 24–45 | 24–45 | 71 |
 | 20 | `crates/lilikan-core/src/foundation/n2_library/structure.rs` | dòng 103–124 | 103–124 | 45 |
@@ -57,7 +57,7 @@ Truyện đã đăng tới Chương 80. Thêm «Đêm hội đèn» sau Chương
 | 5 | Mọi nơi hiện số: Kệ, trang Truyện, trang Quyển, tab và đầu trang Soạn thảo, Mở nhanh, Tìm kiếm, Timeline, Ý tưởng, Tiến độ, Hành trình viết, Lưu trữ, Dữ kiện theo mốc | «Ngoại truyện 1 · Đêm hội đèn» |
 | 6 | Tạo Chương mới khi Chương cuối là ngoại truyện | Chương thường, số kế tiếp của dãy chính |
 | 7 | Chia Quyển, đếm Chương ở Kệ | đếm mọi Chương, như nay |
-| 8 | Xuất Markdown | tên tệp và tiêu đề **như nay** (số thứ tự kể ba chữ số, tên Chương); chỉ danh sách chọn Chương ở màn Xuất đổi nhãn |
+| 8 | Xuất Markdown | tên tệp và dòng đầu theo ca 4 của [P-G29](P-G29-tep-xuat-mang-so-chuong.md) (`NT-001-…`); phiếu đó chưa gộp thì như nay. Danh sách chọn Chương ở màn Xuất đổi nhãn |
 | 9 | Sao lưu, phục hồi, nhập gói vào máy chưa có loại này; hai bên khác loại của cùng Chương | kho trống: có đủ loại; hai bên khác loại: theo luật sẵn có của mọi trường của Chương, giữ loại ở máy này và không cho «Lấy bản gói» |
 | 10 | Mất phản hồi, gửi lại cùng `op_id`; Chương ở Lưu trữ; kho chỉ đọc | không ghi lần hai; cùng `op_id` mà khác loại hay khác Chương: `conflict.state`, như `lib_chapter_move`; `notfound.archived`; mục mờ kèm lý do |
 | 11 | Chương 1 và Ngoại truyện 1 cùng có dữ liệu ở Mệnh đề, Timeline; mở Mở nhanh gõ «1» | không gom chung; khoảng đúng; ra hai hàng |
