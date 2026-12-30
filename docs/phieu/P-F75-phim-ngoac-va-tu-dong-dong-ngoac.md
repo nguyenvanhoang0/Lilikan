@@ -13,16 +13,16 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/editor/format.ts` | dòng 1–200 | 1–200 | 854 |
+| 1 | `app/src/lib/editor/format.ts` | dòng 1–183 | 1–183 | 790 |
 | 2 | `app/src/lib/editor/format-items.ts` | dòng 55–95 | 55–95 | 138 |
-| 3 | `app/src/lib/editor/create-editor.ts` | dòng 150–349 | 150–349 | 695 |
+| 3 | `app/src/lib/editor/create-editor.ts` | dòng 150–349 | 150–349 | 760 |
 | 4 | `docs/phieu/P-F03-don-soan-thao-sau-doi-chieu.md` | dòng 65–100 | 65–100 | 593 |
 | 5 | `docs/thiet-ke/van-ban/P10b-Danh-muc-cai-dat.md` | dòng 36–46 | 36–46 | 307 |
-| 6 | `app/src/lib/editor/extensions.ts` | dòng 338–371 | 338–371 | 133 |
-| 7 | `app/src/lib/editor/create-editor.ts` | dòng 32–72 | 32–72 | 266 |
+| 6 | `app/src/lib/editor/extensions.ts` | dòng 338–371 | 338–371 | 144 |
+| 7 | `app/src/lib/editor/create-editor.ts` | dòng 32–72 | 32–72 | 276 |
 | 8 | `app/src/lib/editor/SelectionBar.svelte` | dòng 74–89 | 74–89 | 23 |
-| 9 | `app/src/lib/ui/overlay/Floating.svelte` | dòng 82–85 | 82–85 | 18 |
-| 10 | `app/src/lib/ui/overlay/Floating.svelte` | dòng 193–210 | 193–210 | 58 |
+| 9 | `app/src/lib/ui/overlay/Floating.svelte` | dòng 82–85 | 82–85 | 35 |
+| 10 | `app/src/lib/ui/overlay/Floating.svelte` | dòng 193–210 | 193–210 | 54 |
 
 ## Mục tiêu
 
@@ -99,11 +99,11 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Bọc và bỏ bọc: ca 1 đến 4, 11
-- [ ] Tự đóng: ca 5 đến 14, 18
-- [ ] Hai thiết lập: ca 16, 17
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Bọc và bỏ bọc: ca 1 đến 4, 11
+- [x] Tự đóng: ca 5 đến 14, 18
+- [x] Hai thiết lập: ca 16, 17
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -118,4 +118,22 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 10/10. Đọc thêm: `prosemirror-view` (lúc nào gọi `handleTextInput`), `SelectionLayer`, `SceneLayer`, `activity-marks.ts`, vì đường gõ và màn mẫu chạm tới. PR #1565.
+
+- **Phần ngoặc** ở tệp mới `app/src/lib/editor/auto-pair.ts`. Cặp app vừa thêm nhớ trong trạng thái plugin, đi theo giao dịch, quên khi con trỏ rời cặp. Bọc gọi lệnh `wrap`; lệnh này nay bỏ được cặp nên nút ở thanh nổi cũng vậy.
+- **Bộ gõ:** đang ghép thì không làm gì. Chữ do lượt ghép chốt ra cũng không ra cặp, kể cả khi bộ gõ chốt đúng ký tự `[`.
+- **Dấu phân cảnh:** `sceneBreakTyping` chỉ dời con trỏ; đoạn mới và chữ vẫn là một bước Hoàn tác, một lượt báo lưu.
+- **P-E57 nối:** truyền `autoPair`, `quoteStyle` vào `DocEditor`. `DocPane.svelte` chưa đổi, vì chưa có giá trị thật để truyền.
+- **Kỳ vọng đổi ở `scene-forms.spec.js`** do ca 20: bản thảo rời và Timeline tắt nay có thanh định dạng, chỉ đọc có nút Chép, Tab vào nút Đậm trước. Bộ thử trình soạn và thanh nổi giữ nguyên.
+- Mục lục đọc hàng 1 đổi thành 1–183, vì `format.ts` ngắn đi.
+
+**Chỗ lệch bản sao:** A0 có kiểu « … » và dòng «Tự đổi ngoặc thẳng»; phiếu chỉ có Cong, Thẳng và «Tự đóng ngoặc».
+
+**Câu hỏi cho TL**
+
+1. Con trỏ ngay trước dấu ” app vừa thêm mà gõ `"`: đã chọn bước qua, kể cả khi bên trái là khoảng trắng hay dấu mở. Theo đúng chữ của Hợp đồng thì đó là dấu mở, sẽ ra “chữ “””.
+2. Bên phải là ký hiệu không thuộc bốn loại ở ca 5 (`+`, `✦`, emoji): đã chọn không tự đóng.
+
+**Còn mở:** Người kiểm gõ thật trên Windows; nợ hình ở `no-hinh/P-F75.md`.
+
+**Tiêu hao:** 1 phiên; không đo được % hạn mức.

@@ -678,3 +678,22 @@ test("P-E56 case 11 converting previews the items that share a library name", as
   // Nút vừa bấm không còn: tiêu điểm sang nút áp bộ.
   await expect(applyButton(page)).toBeFocused();
 });
+
+test("P-F75 auto pair and the quote style have rows with their defaults", async ({
+  page,
+}) => {
+  await open(page);
+  const autoPair = page.getByRole("switch", { name: "Tự đóng ngoặc" });
+  const style = page.getByRole("radiogroup", { name: "Kiểu ngoặc kép" });
+  const radio = (name) => style.getByRole("radio", { name, exact: true });
+  await expect(autoPair).toBeChecked();
+  await expect(radio("Cong")).toBeChecked();
+  await autoPair.click();
+  await choose(page, "Thẳng");
+  await expect(autoPair).not.toBeChecked();
+  await expect(radio("Thẳng")).toBeChecked();
+
+  await open(page, "?state=read_only");
+  await expect(autoPair).toBeDisabled();
+  await expect(radio("Thẳng")).toBeDisabled();
+});

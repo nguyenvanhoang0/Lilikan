@@ -414,6 +414,7 @@
   "studio.selection.bracket_round": "Ngoặc tròn ( )",
   "studio.selection.bracket_square": "Ngoặc vuông [ ]",
   "studio.selection.brackets": "Ngoặc",
+  "studio.selection.brackets_tip": "Gõ ( [ \" khi đang bôi chữ",
   "studio.selection.copy": "Chép",
   "studio.selection.copy_failed": "Máy không cho chép. Bấm Ctrl+C để chép.",
   "studio.selection.copy_key": "Ctrl+C",

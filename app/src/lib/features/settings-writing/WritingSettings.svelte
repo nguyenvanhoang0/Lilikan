@@ -1,5 +1,6 @@
 <!-- Nhóm Soạn thảo của Cài đặt (phiếu P-B78, A22 mục 2): Quy ước biên tập, Chữ, Mặc định cho Truyện mới. -->
 <script lang="ts">
+  import { QUOTE_STYLES } from "../../editor/auto-pair";
   import { t } from "../../i18n/translate";
   import Button from "../../ui/basic/Button.svelte";
   import SegmentedControl from "../../ui/basic/SegmentedControl.svelte";
@@ -52,6 +53,13 @@
       disabled,
     })),
   );
+  const quoteStyles = $derived(
+    QUOTE_STYLES.map((value) => ({
+      value,
+      label: t(`settings_writing.quote_style.${value}`),
+      disabled,
+    })),
+  );
 </script>
 
 <h2>{t("settings_writing.title")}</h2>
@@ -77,6 +85,30 @@
       {disabled}
       onchange={(highlightRoles: boolean) =>
         onchoices({ ...choices, highlightRoles })}
+    />
+  </SettingRow>
+  <SettingRow
+    label={t("settings_writing.auto_pair.label")}
+    description={t("settings_writing.auto_pair.text")}
+  >
+    <Switch
+      label={t("settings_writing.auto_pair.label")}
+      hideLabel
+      checked={choices.autoPair}
+      {disabled}
+      onchange={(autoPair: boolean) => onchoices({ ...choices, autoPair })}
+    />
+  </SettingRow>
+  <SettingRow
+    label={t("settings_writing.quote_style.label")}
+    description={t("settings_writing.quote_style.text")}
+  >
+    <SegmentedControl
+      label={t("settings_writing.quote_style.label")}
+      options={quoteStyles}
+      value={choices.quoteStyle}
+      onchange={(quoteStyle: WritingChoices["quoteStyle"]) =>
+        onchoices({ ...choices, quoteStyle })}
     />
   </SettingRow>
 </section>
