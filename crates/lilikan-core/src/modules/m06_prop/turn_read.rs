@@ -128,7 +128,8 @@ fn read_turns(
         "SELECT t.turn_id, t.context_id, t.proposition_id, t.turn_kind, t.chapter_id, t.scene_id,
              t.sort, t.leans_answer_id, t.leans_version, a.answer_text, t.answer_negated,
              t.implied_proposition_id, t.implied_answer_id, t.implied_answer_version,
-             i.answer_text, t.hidden, t.orphan_code, t.orphan_hidden, t.before_story
+             i.answer_text, t.hidden, t.orphan_code, t.orphan_hidden, t.before_story,
+             t.quote
              FROM prop_turns t
              LEFT JOIN prop_answers a ON a.context_id=t.context_id
              AND a.proposition_id=t.proposition_id
@@ -180,6 +181,7 @@ fn read_turns(
             answer: recorded(optional(7)?, 8, 9)?,
             answer_negated: r.get(10)?,
             implication: optional(11)?.zip(implied),
+            quote: r.get(19)?,
             hidden: r.get(15)?,
             orphan,
             orphan_hidden: r.get(17)?,

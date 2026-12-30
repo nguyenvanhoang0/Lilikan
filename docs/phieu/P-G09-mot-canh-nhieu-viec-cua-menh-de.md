@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Mệnh đề.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 3:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0314-menh-de.md), MD-73 (đỏ, TL đã đọc `vacant` ở `turns.rs` xác nhận), MD-79 phần 2. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 8. TL sửa 30/12 theo mô phỏng [#1451](https://github.com/nguyenvanhoang0/Lilikan/pull/1451). TL chốt 30/12 theo mô phỏng vòng 2 [#1467](https://github.com/nguyenvanhoang0/Lilikan/pull/1467).
 
-- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1467 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1467 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-K16](P-K16-ghi-chu-cua-menh-de.md) đã gộp #1385); **Mở khóa** [P-E41](P-E41-lenh-tauri-menh-de.md)
 
 ## Mục lục đọc
@@ -71,15 +71,16 @@ Chương 5 chưa chia cảnh: Lan thấy hung thủ, về nhà nói dối mẹ, 
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 6 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M41, P-M67, P-M70, P-M91, P-M92 đạt; ngoài bốn ca nêu trên không đổi kỳ vọng nào.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 6 đỏ trước khi sửa.
+- [x] Bộ thử của P-M41, P-M67, P-M70, P-M91, P-M92 đạt; ngoài bốn ca nêu trên không đổi kỳ vọng nào.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Lệnh kiểm tại máy đã đạt, chờ CI.
 
 ## Không làm
 
@@ -87,4 +88,15 @@ Lệnh ([P-E41](P-E41-lenh-tauri-menh-de.md)), màn ([P-E42](P-E42-noi-man-menh-
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc:** 9/9, và báo cáo mô phỏng vòng 2. Đọc thêm: `answers.rs` (phép chạy lại bảng), `places.rs`, `package/storage.rs`, PR của P-K16 (khuôn thêm cột).
+- **Đã xong:** bỏ `vacant`; migration `0007_cau_da_noi.sql` thêm cột `quote`; trường `quote` ở `TurnContent`, `Turn` và bản ghi gói (chỉ ghi khi khác rỗng, `codec_version` giữ 1); `last_sort` cho việc đổi chỗ hay gắn lại; `reorder_turns`. Đặc tả 09: đoạn mở đầu M6 và MD-02.
+- **Điểm nối cho [P-E41](P-E41-lenh-tauri-menh-de.md):** `reorder_turns(vault, ctx, proposition, place, ids)`. `list_turns` để trống `scene` khi Timeline tắt, nên lúc đó bên gọi không dựng được `place` của việc đang lưu ở cảnh từ kết quả này; gửi Chương thì gặp `conflict.state`.
+- **Ca đỏ, hai lượt trên mã đã thêm cột và `reorder_turns`:** còn `vacant` thì 18 ca đỏ (ca 1 đến 7 và bốn ca đổi kỳ vọng), vì chỗ đã có việc bị từ chối. Bỏ `vacant` mà giữ cách tính `sort` cũ thì còn 5 ca đỏ (ca 4, vế gắn lại của ca 6), vì việc tạo sớm chen lên đầu. Ca 8 đến 10 không chạy trên mã cũ.
+- **Bốn ca đổi kỳ vọng:** hai ca đổi tên thành `a_scene_holds_many_turns_per_proposition`, `a_chapter_holds_many_turns_per_proposition`; `occupied`; hai dòng cuối của `several_turns_share_the_place_before_the_story`. Không đổi kỳ vọng nào khác.
+- **Đã chọn:** ở cảnh, `reorder_turns` chỉ so cảnh, không so Chương, như `NarrativePlace::same`: hàng cũ chưa có Chương và việc mới ở cùng cảnh vẫn là một chỗ. Gửi Chương đã cũ kèm đúng cảnh thì vẫn nhận.
+- **Kiểm:** fmt, clippy, DDL, hợp đồng, mọi `tools/check_*` đạt. `cargo test` đạt ở lõi và `src-tauri`, trừ ba ca `p_c13_round_*` của N5 đỏ vì máy chạy bằng root, chạy lại bằng tài khoản thường thì xanh. `app/`: check, lint, prettier, 623 ca Node đạt; Playwright để CI (máy không tải được Chromium đúng bản của gói).
+- **Ngoài phạm vi, chưa sửa:** `Lilikan-11-Phan-loai-du-lieu-va-trang-thai.md` dòng M6 ghi «mỗi cảnh một lượt», chưa nói một lượt có nhiều sự việc.
+- **Còn mở:** lệnh Tauri ([P-E41](P-E41-lenh-tauri-menh-de.md)), màn ([P-E42](P-E42-noi-man-menh-de.md)).
+- **Tiêu hao:** một phiên; không đo được phần trăm hạn mức.
+
+**Câu hỏi cho TL:** không có.
