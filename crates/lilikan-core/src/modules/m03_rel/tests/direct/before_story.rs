@@ -18,7 +18,7 @@ impl Fixture {
             ..self.span(1, 1)
         }
     }
-    fn from_chapter(&self, n: usize) -> Span {
+    fn since_chapter(&self, n: usize) -> Span {
         self.open(Bound::Chapter(self.chapters[n]), Bound::Ongoing)
     }
     fn put_edge(&self, name: &str, a: usize, b: usize, spans: Vec<Span>) -> Uuid {
@@ -106,7 +106,7 @@ fn before_the_story_excludes_bounds_in_the_same_span() {
 
     // Hai khoảng của một quan hệ: chỉ chiếm chỗ từ Chương 40.
     let f = ready();
-    f.put_edge(BOSS, 0, 1, vec![f.before(), f.from_chapter(40)]);
+    f.put_edge(BOSS, 0, 1, vec![f.before(), f.since_chapter(40)]);
     f.put_edge(BOSS, 2, 1, vec![f.span(1, 39)]);
     assert_issue(
         f.invalid(&f.edge(BOSS, 3, 1, vec![f.span(40, 40)])),
@@ -261,7 +261,7 @@ fn separate_marriages_are_not_reminded() {
         1,
         vec![f.open(Bound::Unknown, Bound::Chapter(f.chapters[30]))],
     );
-    let second = f.put_edge(SPOUSE, 0, 2, vec![f.from_chapter(40)]);
+    let second = f.put_edge(SPOUSE, 0, 2, vec![f.since_chapter(40)]);
     assert!(f.overlaps(second).is_empty());
     assert!(f.overlaps(first).is_empty());
 
