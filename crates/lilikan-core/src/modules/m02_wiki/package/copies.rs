@@ -90,6 +90,7 @@ pub(super) fn decode(
         match &mut record {
             Record::Link(link) => link.remap(db, ctx)?,
             Record::Adoption(adoption) => adoption.remap(db, ctx)?,
+            Record::Mark(mark) => mark.remap(db, ctx)?,
             _ => {}
         }
         if let Record::Merge(merge) = &mut record {
