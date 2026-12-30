@@ -89,6 +89,7 @@ fn opens_a_moved_tip_after_it_becomes_history_in_the_destination() {
             scope: SearchScope::Doc(doc.context_id, doc.doc_id),
             limit: BATCH_LIMIT,
             doc_kinds: None,
+            source_parts: None,
         },
     )
     .unwrap()

@@ -1,13 +1,12 @@
 //! Một luồng nhận tín hiệu sau commit của phiên, nghỉ mà không giữ kho.
 
-use crate::{default_parameter, state::utc_now_ms};
+use crate::{backup::search_projectors, default_parameter, state::utc_now_ms};
 use lilikan_core::{
     common::error::AppError,
     foundation::{
         n1_vault::storage::Vault,
-        n5_search::{SearchIndex, SearchProjectors, run_search_index},
+        n5_search::{SearchIndex, run_search_index},
     },
-    modules::{m01_idea::IdeaSearchProjector, m02_wiki::search::WikiSearchProjector},
 };
 use std::{
     io::Write,
@@ -50,10 +49,8 @@ impl SearchWorker {
         // N5 chốt sổ theo kho. Gắn đủ nguồn trước khi công bố phiên cho các lệnh IPC.
         match SearchIndex::for_vault(vault) {
             Err(error) if error.code == "conflict.state" => {
-                let mut sources = SearchProjectors::default();
-                sources.register(IdeaSearchProjector)?;
-                sources.register(WikiSearchProjector)?;
-                SearchIndex::bind(vault, sources).or_else(|_| SearchIndex::for_vault(vault))?;
+                SearchIndex::bind(vault, search_projectors()?)
+                    .or_else(|_| SearchIndex::for_vault(vault))?;
             }
             other => {
                 other?;

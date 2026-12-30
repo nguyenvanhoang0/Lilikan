@@ -16,13 +16,13 @@ use lilikan_core::{
             storage::{DbFile, Vault},
         },
         n2_library::{LibStoryCreateReq, lib_story_create},
-        n5_search::{SearchIndex, SearchProjectors, search_status, update_search_index},
+        n5_search::{SearchIndex, search_status, update_search_index},
     },
 };
 use serde_json::{Value, json};
 
 use super::{AppState, Harness, PANE_ID, journal, op, text_content};
-use crate::state::utc_now_ms;
+use crate::{backup::search_projectors, state::utc_now_ms};
 
 // Nghiệm thu P-B54 ca 1, P-B29: đợi worker sau commit rồi tìm và giải đích qua IPC.
 #[test]
@@ -90,7 +90,7 @@ fn search_status_reports_pending_work_without_draining_it() {
         vault_folder: Some(destination.to_str().unwrap().into()),
     })
     .unwrap();
-    let index = SearchIndex::bind(&vault, SearchProjectors::default()).unwrap();
+    let index = SearchIndex::bind(&vault, search_projectors().unwrap()).unwrap();
     let now = utc_now_ms().unwrap();
     update_search_index(&index, NonZeroU32::MIN, now).unwrap();
     let ready = search_status(&vault).unwrap();
