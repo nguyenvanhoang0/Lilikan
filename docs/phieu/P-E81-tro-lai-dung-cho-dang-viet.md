@@ -90,9 +90,9 @@ Chương trước, Chương sau ([P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.
   - Ca 9: áp dụng khi app không biết nơi đã mở Doc, gồm cả Doc mở từ Tìm kiếm.
   - Ca 10: đầu giấy hiện sau và đẩy chữ xuống, nên đặt giữa lần nữa nếu tác giả chưa cuộn, chưa dời con trỏ.
   - Ca 11: bấm chuột không lấy focus khỏi vùng viết; khung đang sửa ở tab khác thì tới tab đó.
-- **Kiểm** 25 ca mới: 20 đỏ trên mã cũ, năm hồi quy. Playwright chạy cả bộ một lượt: 2.474 xanh, 8 đỏ; sáu ca đổi kỳ vọng hoặc sửa mã, hai ca (`editor`, `pending-saves`) chạy lại xanh. Sau đó sửa `DocPane` nên chỉ chạy lại các bộ dùng Soạn thảo: 353 xanh. Ba ca `p_c13_*` về tệp chỉ đọc đỏ khi chạy bằng root, xanh bằng người dùng thường.
+- **Kiểm** 31 ca mới: 24 đỏ trên mã cũ, bảy hồi quy. Lượt sửa theo Quyết định TL chạy lại đủ bộ: Playwright 2.488 xanh, Node 622 xanh, Rust xanh trừ ba ca `p_c13_*` về tệp chỉ đọc đỏ khi chạy bằng root, xanh bằng người dùng thường.
 - **Đổi kỳ vọng ca cũ** F6 (`studio-frames`, `studio-selection`) dừng ở mục đang ở, nay là «Trở lại vùng viết»; mở thẳng vào Chương thì nút quay lại là «← Truyện» (`drafts` B59-8, `incident` 2d, `writing-flow` P-C10).
 - **Ngoài Phạm vi sửa** tệp mới nói trên, tệp [nợ hình](../phat-trien/no-hinh/P-E81.md), và `StudioPalette.svelte` (Mở nhanh báo riêng khi chọn dòng Viết tiếp, cho ca 12).
 - **Còn mở** phần hình. Bộ thử chạy app qua cầu Tauri giả nối vào bộ lệnh mẫu, vì màn Tìm kiếm mẫu không mở được kết quả; chưa thử trên Windows.
-- **Tiêu hao** một phiên; không đo được hạn mức.
+- **Tiêu hao** hai phiên; không đo được hạn mức.
 - **Câu hỏi cho TL** Không còn. TL đã chốt 30/12: Chương mở bằng Viết tiếp là đang viết (ca 7 sửa, ca 12 mới).
