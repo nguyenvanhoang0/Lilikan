@@ -42,7 +42,7 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 | M5 bước 2 | Nhiều lịch, nơi dùng theo khu vực, sự kiện lặp, thời gian đặc biệt; tuổi và ngày theo lịch | 5–7 | P-M89, P-M90 và lệnh lịch (P-E39) |
 | M7 bước 2 | Mốc đang thử và chốt cả nhóm (TM-01, TM-02), nhân vật biết và tiết lộ, xem theo đối tượng (TL-08); ô chọn sự kiện, giờ, đoạn văn khi ghi (phần màn của P-K01, P-K02); «Có gì đổi?» ở cột Duyệt Wiki sau khi viết xong Chương, sau P-E48 và P-E43 (MD-90) | 5–7 | P-M85, P-E43 |
 | M3 bước 2 | Nhắc khi quan hệ «phải cùng sống» mà một bên đã mất (`must_coexist` nay chỉ được lưu, MD-218), làm cùng quy tắc `moc.absent_appears`; quan hệ nâng cao: sư môn, bậc con (tầng 1 đến 9), nối hai hệ bậc, mạng toàn Truyện; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) | 4–6 | P-E38, P-F24 |
-| M4 bước 3 | Làn góc nhìn (TL-06), kiểu xem Ngang; tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) ở `tl.multi` | 3–4 | P-F26, P-F27 |
+| M4 bước 3 | Làn góc nhìn (TL-06), kiểu xem Ngang; tô màu theo loại cảnh, mốc mở và khép của Arc (MD-219, 221); tới lúc đó Bộ công cụ ghi «chưa có trong bản này» (P-F62) ở `tl.multi` | 3–4 | P-F26, P-F27 |
 | Chẩn đoán | Tạo gói chẩn đoán, xem trước phần đưa vào rồi mới lưu tệp; công tắc tắt và nút xóa tệp báo lỗi (MD-180) | 1–2 | P-F28 |
 | M6 nâng cao | Mệnh đề lồng, phụ thuộc, lượng từ, Đánh giá (8C-3c); loại «Quên, thôi tin» (MD-82); «Nền» đã tách sang P-K03 | 3–4 | P-M91, P-M86 |
 | M8 bước 2 | Sản lượng theo tháng, năm; chuỗi ngày viết (mặc định tắt, có ngày nghỉ); xuất nhật ký (MD-113, MD-115) | 2–3 | P-F49, P-F51 |
@@ -82,3 +82,11 @@ Chưa viết: tối ưu theo số đo (10-8), vì phải có kết quả của P
 21. **Đã chốt 30/12 21:05: theo đề xuất** (P-F39, ca 12, 13). Tìm trong Chương đang viết xong thì có lối về câu đang viết không (19:14 30/12). Chốt 22/12 giữ con trỏ ở chỗ khớp khi bấm Esc. TL đề xuất giữ như vậy, thêm dòng «← Về chỗ đang viết» sau khi đóng thanh tìm, mất khi gõ hoặc bấm; dùng chung với P-F39.
 22. **Đã chốt 30/12 22:42: có, một lần** (P-E78, ca 9 đến 11). Bản sao lưu nằm cùng ổ với bản đang viết thì nhắc ở dòng nhắc của Thư viện từ ngày thứ ba, ẩn được và không hiện lại.
 23. **Đã chốt 30/12 22:42: có, sau beta** (P-G45). Lệnh «Chuyển đoạn đã chọn sang Chương khác», cảnh và liên kết đi theo (MD-194).
+24. Gắn đoạn vừa viết vào một cảnh dự kiến có sẵn có ở mức Cơ bản không (MD-58). Lõi đã ở P-F67 Phần 2; còn lối bấm ở thanh nổi. TL đề xuất có; chia một cảnh ra nhiều phần vẫn ở Nâng cao.
+25. Bản đầu có ghi được «cảnh này xảy ra trước cảnh kia» mà không cần ngày giờ không (MD-62). TL đề xuất có.
+26. Có cho xếp thứ tự các con trong mỗi cặp cha mẹ, để app chọn đúng «bác» hay «chú», không (MD-52). TL đề xuất có, không bắt buộc; chưa xếp thì hiện cả hai từ.
+27. Hồ sơ Dùng chung có nhận quan hệ, cấp bậc, mệnh đề không. TL đề xuất: bản beta chưa, ô chọn mờ kèm «Sao chép để chỉnh riêng»; lõi viết phiếu sau.
+28. Nhập gói có liên kết dịch mà ở máy này hai đầu đã cùng ngôn ngữ (P-G24). TL đề xuất vẫn nhận, ghi rõ ở bản xem trước.
+29. Chọn gói thể loại hay cách viết có bật sẵn Thời gian thế giới thì có nhắc giờ từng cảnh ngay không (P-G39 ca 2). TL đề xuất: tự bật thì nhắc ngay như đã chốt; bật theo gói thì chỉ nhắc từ lúc tác giả ghi giờ cho cảnh đầu tiên.
+30. Sửa lịch sau khi đã ghi ngày: có cho chọn «Giữ ngày đã ghi» không (P-F31). TL đề xuất có; mặc định vẫn là cảnh không dời.
+31. Ngưỡng nhảy thời gian mặc định. TL đề xuất 3 ngày như A16, đổi được khi có màn.

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 00:25 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng lệnh, khung hồ sơ Wiki, Cần xử lý, Quyển, bộ thử.
-- **Bản sửa của** Không có. Không có. Các mục Nên sửa và câu ở Bàn giao của [#1401](https://github.com/nguyenvanhoang0/Lilikan/pull/1401), [#1433](https://github.com/nguyenvanhoang0/Lilikan/pull/1433), [#1434](https://github.com/nguyenvanhoang0/Lilikan/pull/1434), [#1458](https://github.com/nguyenvanhoang0/Lilikan/pull/1458), [#1475](https://github.com/nguyenvanhoang0/Lilikan/pull/1475), [#1476](https://github.com/nguyenvanhoang0/Lilikan/pull/1476), [#1473](https://github.com/nguyenvanhoang0/Lilikan/pull/1473). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md).
+- **Bản sửa của** Không có. Không có. Các mục Nên sửa và câu ở Bàn giao của [#1401](https://github.com/nguyenvanhoang0/Lilikan/pull/1401), [#1433](https://github.com/nguyenvanhoang0/Lilikan/pull/1433), [#1434](https://github.com/nguyenvanhoang0/Lilikan/pull/1434), [#1458](https://github.com/nguyenvanhoang0/Lilikan/pull/1458), [#1475](https://github.com/nguyenvanhoang0/Lilikan/pull/1475), [#1476](https://github.com/nguyenvanhoang0/Lilikan/pull/1476), [#1473](https://github.com/nguyenvanhoang0/Lilikan/pull/1473). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md). TL sửa 31/12 theo [kiểm định mã 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0148.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -37,6 +37,9 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 | 7 | Dữ liệu mẫu của So sánh (`compare.sample.ts`) còn ghép đoạn theo thứ tự | khớp cách ghép theo chữ của lõi sau P-G18 |
 | 8 | Ca «row 3» thứ nhất của `studio-tab-states.spec.js` đỏ chập chờn trên Windows: khung «Hai» cuộn xuống 1.471 thay vì đứng ở 0 | tìm vì sao khung cuộn. Lỗi thật thì sửa mã; do bộ thử thì chờ đúng dấu hiệu. Chạy 40 lượt không đỏ |
 | 8b | Tìm ở ô Ý tưởng là lượt đầu gặp chỉ mục hỏng: trả `io.unreadable` | trả trống như khi thiếu chỉ mục, chỉ mục tự dựng lại (`m01_idea/search.rs`, duyệt #1513) |
+| 8c | Trang soạn hồ sơ Wiki: lượt ghi xếp hàng không có hạn chờ; lõi im lặng thì các ô sau không lưu, không rời trang, không đóng được cửa sổ | bọc lượt gửi và lượt đọc lại bằng `withDeadline` như Ý tưởng, Tiến độ; ca giữ câu trả lời rồi tua đồng hồ như `pending-saves.spec.js` |
+| 8d | `bridge/sample-wiki-fields.ts` chép tay 14 mục, 6 trường và luật tóm tắt, không ca nào so lại; tóm tắt đếm khác lõi | một ca Node so với `danh_muc_ma.toml`; tóm tắt đếm chữ nhìn thấy như lõi, dùng chung một bộ ca JSON với bộ thử Rust |
+| 8e | `playwright.config.ts` chưa bật `forbidOnly`: sót một `test.only` thì CI chỉ chạy ca đó mà vẫn xanh | bật khi chạy ở CI |
 
 **Chỉ thêm ca thử, mã đang đúng:**
 
@@ -46,10 +49,11 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 | 10 | So sánh `["Đi."]` với `["Đi!", "Đi."]`: «Đi.» đứng nguyên, «Đi!» là đoạn thêm; một cặp gần ngưỡng 0,5 chỉ khác chữ hoa |
 | 11 | Câu của ý dời chỗ trong cùng một đoạn vẫn nối đúng hồ sơ (`src-tauri/src/tests/wiki/adoption.rs`) |
 | 12 | Xem trước gộp hồ sơ khi có quan hệ đang ở Lưu trữ: `archived_relations` lớn hơn 0 |
+| 13 | Xuất Markdown cả hai Quyển thật: ca `g29_01` nay tạo Quyển hai lần liền nên ra cùng một Quyển. Đặt Chương vào Quyển 1 trước khi tạo Quyển 2, kiểm hai ID khác nhau (duyệt #1523, làm sau khi PR đó gộp) |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/` (`command-palette/`, `wiki-browse/`, `versions/compare.sample.ts`), `app/tests/`; `crates/lilikan-core/src/modules/` (`m07_facts/`, `m04_tl/exchange/`, `m02_wiki/commands/adoption.rs`, `m01_idea/search.rs`), `foundation/n2_library/review.rs`, `foundation/n4_versions/tests/`; `src-tauri/src/tests/wiki/`; dòng `wiki_idea_adoption_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` và kiểu TS sinh lại.
+`app/src/lib/features/` (`command-palette/`, `wiki-browse/`, `versions/compare.sample.ts`, `wiki-edit/`), `app/src/lib/bridge/sample-wiki-fields.ts`, `app/playwright.config.ts`, `app/tests/`; `crates/lilikan-core/src/modules/` (`m07_facts/`, `m04_tl/exchange/`, `m02_wiki/commands/adoption.rs`, `m01_idea/search.rs`), `foundation/n2_library/review.rs`, `foundation/n4_versions/tests/`; `src-tauri/src/tests/wiki/`; dòng `wiki_idea_adoption_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` và kiểu TS sinh lại.
 
 ## Hợp đồng
 

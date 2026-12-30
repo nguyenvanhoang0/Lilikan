@@ -1,6 +1,8 @@
 //! Nghiệm thu P-E39 qua IPC thật: lịch, giờ của cảnh, Hoàn tác và việc thiếu giờ.
 use super::*;
 
+mod events;
+
 /// Truyện có hai cảnh đã viết, chưa có lịch và giờ nào.
 fn written_story() -> Case {
     let root = tempfile::tempdir().unwrap();
