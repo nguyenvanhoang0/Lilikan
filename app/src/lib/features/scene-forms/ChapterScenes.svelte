@@ -73,6 +73,7 @@
       return JSON.stringify([context, chapter.chapter_id, chapter.volume_id]);
     return home.place?.kind === "draft" &&
       home.place.story_id !== null &&
+      home.chaptersError === null &&
       home.chapters?.length === 0
       ? JSON.stringify([context, null, home.place.volume_id])
       : null;
@@ -91,6 +92,15 @@
     const watched = scope;
     if (watched) return untrack(() => book.watch(watched));
   });
+
+  // Không đọc được danh sách thì không biết Truyện của bản thảo đã có Chương chưa. Cột của một Chương không cần danh
+  // sách đó nên vẫn dùng được (phiếu P-E70).
+  const homeError = $derived(
+    home.error ??
+      (home.place?.kind === "draft" && home.place.story_id !== null
+        ? home.chaptersError
+        : null),
+  );
 
   const read = $derived(scope ? book.read(scope) : undefined);
   // Lần đọc sau cùng lỗi: không giữ danh sách cũ khi Chương đã vào Lưu trữ.
@@ -226,9 +236,9 @@
 
 {#if archived}
   <p class="message" role="status">{t("scene_forms.panel.archived")}</p>
-{:else if home.error}
+{:else if homeError}
   <ErrorState
-    error={home.error}
+    error={homeError}
     onretry={() => {
       studio.retryHome(studio.target);
     }}

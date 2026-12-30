@@ -28,8 +28,7 @@ fn sample() -> (Story, Uuid, Uuid, Uuid) {
         .create(
             p,
             &TurnContent {
-                scene_id: Some(f.s20_3),
-                ..f.witness(TurnSubject::Reader)
+                ..f.witness(TurnSubject::Reader).in_scene(Some(f.s20_3))
             },
         )
         .unwrap();
@@ -227,8 +226,7 @@ fn persists_and_relinks() {
         p,
         a,
         &TurnContent {
-            scene_id: Some(other),
-            ..f.witness(TurnSubject::Reader)
+            ..f.witness(TurnSubject::Reader).in_scene(Some(other))
         },
     )
     .unwrap();
@@ -255,8 +253,7 @@ fn chapter_and_scene() {
         .create(
             p,
             &TurnContent {
-                scene_id: None,
-                ..f.witness(TurnSubject::Reader)
+                ..f.witness(TurnSubject::Reader).in_scene(None)
             },
         )
         .unwrap();
@@ -291,7 +288,7 @@ fn moves_start() {
         f.vault
             .read(DbFile::Workspace, |c| turn_read::start_of(c, f.context, p))
             .unwrap()
-            .0,
+            .chapter(),
         Some(late)
     );
     for id in [a, b] {
@@ -432,7 +429,7 @@ fn upgrade() {
     let dir = TempDir::new();
     let old = open_with_workspace_migrations_through(&dir.0, "m06_prop", 2).unwrap();
     let f = Story::in_vault(dir, old);
-    let p = f.pot();
+    let p = f.old_proposition("Ai làm vỡ chậu cây?", Some(f.s20_1), &["Dũng", "Mèo"]);
     f.vault
         .write(DbFile::Workspace, |tx| {
             for (id, sort) in [(f.s20_3, 2), (f.s20_1, 1)] {
@@ -530,8 +527,7 @@ fn reads_once() {
         .create(
             p,
             &TurnContent {
-                scene_id: Some(f.s20_2),
-                ..f.witness(TurnSubject::Reader)
+                ..f.witness(TurnSubject::Reader).in_scene(Some(f.s20_2))
             },
         )
         .unwrap();
@@ -651,8 +647,7 @@ fn review_edit_reads_order_once() {
     let (f, p, a, _) = sample();
     f.lost(true);
     let content = TurnContent {
-        scene_id: Some(f.s20_2),
-        ..f.witness(TurnSubject::Reader)
+        ..f.witness(TurnSubject::Reader).in_scene(Some(f.s20_2))
     };
     f.units_calls.set(0);
     f.update(p, a, &content).unwrap();

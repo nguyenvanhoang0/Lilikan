@@ -9,19 +9,19 @@
 
 ## Mục lục đọc
 
-**21 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F03`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
+**21 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F03`; không mở cả tệp. Đọc đủ 21/21 mục trước khi sửa, ghi "Đã đọc 21/21" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 180–240 | 180–240 | 209 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1548–1588 | 1548–1588 | 65 |
+| 1 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 180–240 | 180–240 | 205 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1548–1588 | 1548–1588 | 76 |
 | 3 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 57–66 | 57–66 | 164 |
 | 4 | `app/src/lib/features/scene-forms/SceneLayer.svelte` | dòng 60–376 | 60–376 | 1.082 |
 | 5 | `app/src/lib/editor/FormatBar.svelte` | dòng 1–165 | 1–165 | 824 |
 | 6 | `app/src/lib/ui/overlay/ContextMenu.svelte` | dòng 1–80 | 1–80 | 340 |
 | 7 | `docs/thiet-ke/van-ban/T2-Quy-tac-bo-cong-cu.md` | dòng 50–56 | 50–56 | 117 |
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 3975–3985 | 3975–3985 | 206 |
-| 9 | `app/src/app/DocPane.svelte` | dòng 575–635 | 575–635 | 121 |
+| 9 | `app/src/app/DocPane.svelte` | dòng 575–635 | 575–635 | 215 |
 | 10 | `app/src/lib/ui/overlay/placement.ts` | dòng 30–55 | 30–55 | 198 |
 | 11 | `app/src/lib/features/scene-forms/SelectionBar.svelte` | dòng 1–72 | 1–72 | 245 |
 | 12 | `app/src/lib/editor/create-editor.ts` | dòng 105–125 | 105–125 | 77 |
@@ -30,8 +30,8 @@
 | 15 | `app/tests/live-scenes.spec.js` | dòng 454–486 | 454–486 | 112 |
 | 16 | `app/tests/studio-frames.spec.js` | dòng 730–752 | 730–752 | 62 |
 | 17 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 202–225 | 202–225 | 59 |
-| 18 | `app/src/app/StudioPage.svelte` | dòng 1289–1408 | 1289–1408 | 269 |
-| 19 | `app/src/app/App.svelte` | dòng 362–373 | 362–373 | 64 |
+| 18 | `app/src/app/StudioPage.svelte` | dòng 1289–1408 | 1289–1408 | 367 |
+| 19 | `app/src/app/App.svelte` | dòng 362–373 | 362–373 | 41 |
 | 20 | `app/tests/live-scenes.spec.js` | dòng 191–214 | 191–214 | 86 |
 | 21 | `app/tests/studio-palette.spec.js` | dòng 199–217 | 199–217 | 87 |
 

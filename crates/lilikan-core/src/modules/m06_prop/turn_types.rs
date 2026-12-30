@@ -147,9 +147,8 @@ pub struct Implication {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TurnContent {
     pub kind: TurnKind,
-    /// Chương của lượt, luôn gửi kể cả khi có cảnh.
-    pub chapter_id: ChapterId,
-    pub scene_id: Option<Uuid>,
+    /// Chỗ ở cảnh luôn kèm Chương.
+    pub place: NarrativePlace,
     /// Trống khi tạo thì đứng cuối mệnh đề, trống khi sửa thì giữ số cũ.
     pub sort: Option<i64>,
     pub from: Vec<TurnSubject>,
@@ -171,10 +170,12 @@ pub struct RecordedAnswer {
 pub struct Turn {
     pub id: Uuid,
     pub kind: TurnKind,
-    /// Trống chỉ ở hàng có trước migration 0002.
+    /// Trống ở lượt «Nền» và ở hàng có trước migration 0002.
     pub chapter: Option<ChapterId>,
     /// Trống khi Timeline tắt dù kho vẫn giữ cảnh.
     pub scene: Option<Uuid>,
+    /// Lượt ở «Nền». Phân biệt với lượt chỉ lưu cảnh khi Timeline tắt.
+    pub before_story: bool,
     pub sort: i64,
     pub from: Vec<TurnSubject>,
     pub to: Vec<Recipient>,

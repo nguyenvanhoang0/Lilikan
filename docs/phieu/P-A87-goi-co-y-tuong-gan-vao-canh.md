@@ -4,29 +4,29 @@
 - **Ảnh hưởng đến** sao lưu, phục hồi, nhập gói; [P-E28](P-E28-noi-man-nhap-goi.md), [P-C30](P-C30-nghiem-thu-ung-vien-beta.md).
 - **Bản sửa của** Không có. Lỗi sẵn có trên `main`, người làm và người duyệt PR [#1082](https://github.com/nguyenvanhoang0/Lilikan/pull/1082) chạy thử thấy (TL 29/12). **Làm sớm:** bản sao lưu của Truyện có ý gắn vào cảnh không phục hồi được. [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 4: TL chốt cách làm 29/12. TL sửa theo mô phỏng [#1219](https://github.com/nguyenvanhoang0/Lilikan/pull/1219) 29/12. TL sửa theo mô phỏng [#1229](https://github.com/nguyenvanhoang0/Lilikan/pull/1229) 29/12.
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1229 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N10) · **Mô phỏng** #1229 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-K11](P-K11-sao-chep-rieng-y-co-noi-dung.md) đã gộp #1195); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
 
 ## Mục lục đọc
 
-**14 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A87`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
+**14 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A87`; không mở cả tệp. Đọc đủ 14/14 mục trước khi sửa, ghi "Đã đọc 14/14" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 109–242 | 109–242 | 341 |
-| 2 | `crates/lilikan-core/src/modules/m01_idea/package/records.rs` | dòng 151–231 | 151–231 | 239 |
-| 3 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 80–104 | 80–104 | 88 |
+| 1 | `crates/lilikan-core/src/modules/m01_idea/package.rs` | dòng 109–242 | 109–242 | 357 |
+| 2 | `crates/lilikan-core/src/modules/m01_idea/package/records.rs` | dòng 151–231 | 151–231 | 234 |
+| 3 | `crates/lilikan-core/src/foundation/n1_vault/rebuild/payload.rs` | dòng 80–104 | 80–104 | 108 |
 | 4 | `docs/phat-trien/sqlite/workspace/m01_idea/0001_khoi_tao.sql` | dòng 30–60 | 30–60 | 174 |
 | 5 | `crates/lilikan-core/src/modules/m01_idea/uses.rs` | dòng 281–305 | 281–305 | 84 |
-| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 130–153 | 130–153 | 73 |
-| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 178–330 | 178–330 | 423 |
-| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 104–200 | 104–200 | 271 |
+| 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 130–153 | 130–153 | 74 |
+| 7 | `crates/lilikan-core/src/foundation/n1_vault/import/apply.rs` | dòng 178–330 | 178–330 | 436 |
+| 8 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 104–200 | 104–200 | 294 |
 | 9 | `crates/lilikan-core/src/modules/m01_idea/package/copies.rs` | dòng 16–46 | 16–46 | 131 |
 | 10 | `crates/lilikan-core/src/foundation/n1_vault/import/resume.rs` | dòng 150–185 | 150–185 | 120 |
-| 11 | `crates/lilikan-core/src/modules/m01_idea/tests/package/reconciliation.rs` | dòng 456–497 | 456–497 | 149 |
+| 11 | `crates/lilikan-core/src/modules/m01_idea/tests/package/reconciliation.rs` | dòng 456–497 | 456–497 | 160 |
 | 12 | `docs/phat-trien/sqlite/workspace/m01_idea/0002_vong_doi_va_luot_dung.sql` | dòng 6–14 | 6–14 | 78 |
-| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 303–343 | 303–343 | 106 |
-| 14 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 244–257 | 244–257 | 62 |
+| 13 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 303–343 | 303–343 | 170 |
+| 14 | `crates/lilikan-core/src/foundation/n1_vault/package/codecs.rs` | dòng 244–257 | 244–257 | 138 |
 
 ## Mục tiêu
 
@@ -81,15 +81,15 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (làm theo lam-tu-dong.md mục 4: viết mã ngay, bảng ca ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt; ca 1, 2, 3, 8 đỏ trước khi sửa.
-- [ ] Bộ thử gói của M1, M2, M4, bộ thử nhập và phục hồi của N1 đạt; chỉ sửa `a75_resume_keeps_tag_and_use_ids` ở chỗ đọc `use_id` trước lượt chạy tiếp.
+- [x] Mọi ca của Bảng ca đạt; ca 1, 2, 3, 8 đỏ trước khi sửa.
+- [x] Bộ thử gói của M1, M2, M4, bộ thử nhập và phục hồi của N1 đạt; chỉ sửa `a75_resume_keeps_tag_and_use_ids` ở chỗ đọc `use_id` trước lượt chạy tiếp.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -98,4 +98,17 @@ Giao diện; đổi định dạng gói.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 14/14 mục phiếu, 12/12 mục `bat-dau`, 1/1 mục `ma-rust`, báo cáo mô phỏng #1229. Đọc thêm: cả `m01_idea/package/`, `import/mod.rs`, `apply/receipts.rs`, `jobs.rs` (số đếm và biên nhận của bước mới), `package/reader.rs` (phép kiểm tham chiếu sẵn có).
+- **Đã xong**
+  - Ý gắn vào cảnh phục hồi, nhập, Sao chép và chạy tiếp được; nơi dùng trỏ đúng cảnh.
+  - `RestoreCodec` thêm `required_targets` (kiểm trước khi ghi) và `load_links` (nạp sau mọi mô-đun). Có thêm `links_receipt_key` để N1 biết khóa trước khi gọi: chạy tiếp gặp khóa đã ghi thì bỏ qua bước. Thân mặc định rỗng.
+  - Phục hồi gọi `load_links` trong cùng giao dịch, sau vòng `load`. Nhập có lô riêng sau lô mô-đun cuối; không thêm nơi dùng thì không có biên nhận.
+  - Vòng 2, ghép P-M88 (Quyết định TL 30/12): hòa giải nơi dùng nằm ở `load_links`. Ý chọn Lấy bản gói thì nơi dùng được sửa hoặc gỡ theo gói; ý khác giữ trạng thái dùng ở máy. Số trả về là số nơi dùng đã thêm, sửa hoặc gỡ, chữ ký không đổi. N1 báo ý được Lấy qua `takes_incoming` sẵn có.
+- **Bộ thử** 18 ca `a87_*` ở `tests/import_package/idea_scenes.rs`, gồm 5 ca cho phần ghép; bảng ca ở thân PR. Bộ thử của P-M88 không sửa. `a75_resume_keeps_tag_and_use_ids` chỉ đổi chỗ đọc `use_id`.
+- **Kiểm** (vòng 2, sau khi lấy `main`) `cargo fmt`, `clippy`, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py` đạt. `cargo test`: 4.149 đạt, 18 bỏ qua, 3 đỏ ở `rebuild_faults` vì máy chạy bằng root; chạy lại nhóm đó bằng tài khoản thường thì đạt cả 8. CI chưa chạy lúc ghi.
+- **Đo** (vòng 1) 5.000 ý, 15.000 nơi dùng ở một cảnh (bản debug): nhập 2,6 giây, phục hồi 2,1 giây.
+- **Rà codec khác:** M2 chỉ trỏ hồ sơ; M5, M6, M9, M10 nạp sau M4; bản ghi nền trỏ mô-đun đã có lô hoãn. Chỉ M3 cần hai hàm này ([P-M84](P-M84-codec-goi-quan-he.md)).
+- **Còn mở** Ý Thư viện đã vào từ lượt Sao chép, sau đó mới nhập Truyện gốc: ý được dùng lại, nơi dùng ở Truyện gốc không được gắn (TL 30/12: không cần phiếu sau).
+- **Tiêu hao** 2 phiên; không có số đo hạn mức.
+
+**Câu hỏi cho TL** Không còn. Ba câu của vòng 1 đã được trả lời trên PR (30/12): giữ cách bỏ nơi dùng thiếu đích; câu 2 ghi ở Còn mở; luật ca 5 áp cả cho Chương, bản thảo.

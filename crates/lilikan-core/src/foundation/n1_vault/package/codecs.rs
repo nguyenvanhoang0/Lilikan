@@ -232,6 +232,35 @@ pub trait RestoreCodec: Send + Sync {
         Ok(Vec::new())
     }
 
+    /// Đích (loại, ID) phải có bản ghi cùng loại trong gói mà `reference_targets` không
+    /// khai được, vì loại đích nằm trong từng dòng. Đích đã khai ở `external_objects` thì
+    /// không trả. N1 kiểm trước khi ghi bất kỳ dòng nào, thiếu thì trả `io.unreadable`.
+    fn required_targets(&self, _record: &Value) -> Result<Vec<(String, Uuid)>, AppError> {
+        Ok(Vec::new())
+    }
+
+    /// Khóa biên nhận của bước `load_links` khi nhập. Không khai thì N1 không gọi bước đó
+    /// ở đường nhập.
+    fn links_receipt_key(&self) -> Option<&'static str> {
+        None
+    }
+
+    /// Nạp liên kết sang mô-đun khác, sau khi mọi mô-đun của gói đã nạp. Dùng cho khóa ngoại
+    /// tới đối tượng của mô-đun có thể nạp sau. `load` và `load_import` không ghi phần này.
+    /// Khi nhập chỉ nhận bản ghi đã được nhận trong việc này, kể cả ở lượt bị ngắt trước đó;
+    /// phục hồi nhận mọi bản ghi và không có ngữ cảnh. Liên kết đã có thì bỏ qua, trừ bản ghi
+    /// chọn Lấy bản gói (`takes_incoming` theo ID đích): liên kết của nó được sửa theo gói.
+    /// Tự hậu kiểm rồi trả số liên kết đã đổi: thêm, sửa, gỡ đều tính. Số 0 nghĩa là kho
+    /// không đổi, N1 không ghi biên nhận.
+    fn load_links(
+        &self,
+        _workspace: &rusqlite::Transaction<'_>,
+        _records: &[Value],
+        _context: Option<&crate::foundation::n1_vault::import::ImportLoadContext>,
+    ) -> Result<usize, AppError> {
+        Ok(0)
+    }
+
     /// Kiểm chỉ đọc nhóm gốc trước ánh xạ khi xem trước và trước lô ghi đầu.
     /// Trả đủ các trường lệch kiểu. Lỗi đọc kho truyền nguyên cho bên gọi.
     fn check_conflicts(
@@ -344,5 +373,42 @@ impl<'a> RestoreCodecRegistry<'a> {
 
     pub(in crate::foundation::n1_vault) fn get(&self, name: &str) -> Option<&dyn RestoreCodec> {
         self.codecs.get(name).copied()
+    }
+
+    /// Kiểm mọi đích ở `required_targets` có bản ghi trong gói. Gọi trước khi ghi: đường nhập
+    /// chốt riêng từng lô nên phát hiện muộn sẽ để lại một phần dữ liệu trong kho.
+    pub(in crate::foundation::n1_vault) fn check_required_targets(
+        &self,
+        core: &[Value],
+        modules: &BTreeMap<String, Vec<Value>>,
+    ) -> Result<(), AppError> {
+        let mut required = Vec::new();
+        for (name, records) in modules {
+            let Some(codec) = self.get(name) else {
+                continue;
+            };
+            for record in records {
+                required.extend(codec.required_targets(record)?);
+            }
+        }
+        if required.is_empty() {
+            return Ok(());
+        }
+        let present: BTreeSet<(&str, Uuid)> = core
+            .iter()
+            .chain(modules.values().flatten())
+            .filter_map(|record| {
+                let id = Uuid::parse_str(record["id"].as_str()?).ok()?;
+                Some((record["kind"].as_str()?, id))
+            })
+            .collect();
+        for (kind, id) in &required {
+            if !present.contains(&(kind.as_str(), *id)) {
+                return Err(AppError::new("io.unreadable").with_detail(format!(
+                    "Missing required target in the package: {kind} {id}"
+                )));
+            }
+        }
+        Ok(())
     }
 }

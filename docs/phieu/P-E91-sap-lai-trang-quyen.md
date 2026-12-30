@@ -10,13 +10,13 @@
 
 ## Mục lục đọc
 
-**13 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E91`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E91`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/VolumePage.svelte` | dòng 60–130 | 60–130 | 284 |
-| 2 | `app/src/lib/features/library/VolumePage.svelte` | dòng 190–337 | 190–337 | 271 |
-| 3 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–154 | 1–154 | 642 |
+| 1 | `app/src/lib/features/library/VolumePage.svelte` | dòng 60–130 | 60–130 | 263 |
+| 2 | `app/src/lib/features/library/VolumePage.svelte` | dòng 190–337 | 190–337 | 362 |
+| 3 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–154 | 1–154 | 654 |
 | 4 | `app/src/lib/features/library/ChapterName.svelte` | dòng 1–44 | 1–44 | 143 |
 | 5 | `app/src/lib/features/library/LoadError.svelte` | dòng 1–83 | 1–83 | 429 |
 | 6 | `docs/thiet-ke/bang/A21-Cau-truc-Truyen.dc.html` | dòng 370–382 | 370–382 | 478 |
@@ -26,7 +26,7 @@
 | 10 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 5472–5496 | 5472–5496 | 905 |
 | 11 | `app/src/lib/features/structure/GatherDialog.svelte` | dòng 1–140 | 1–140 | 409 |
 | 12 | `app/src/lib/features/structure/live-gather.ts` | dòng 1–115 | 1–115 | 497 |
-| 13 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–108 | 1–108 | 502 |
+| 13 | `app/src/lib/features/structure/ChapterRows.svelte` | dòng 1–108 | 1–108 | 512 |
 
 ## Mục tiêu
 

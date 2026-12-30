@@ -7,6 +7,7 @@
 // `?timeline=off` tắt Timeline ở mọi Truyện (P-B48).
 // `?vault=read-only` mở kho chỉ đọc: `vault_status.read_only` đúng và Doc mở không quyền sửa (P-B57).
 import { sampleArchive, type SampleArchiveState } from "./sample-archive";
+import { sampleRemoval } from "./sample-removal";
 import { sampleIdeas, type SampleUseTarget } from "./sample-ideas";
 import {
   sampleTimelines,
@@ -65,10 +66,23 @@ import type { Story } from "../types/gen/Story";
 import type { StoryId } from "../types/gen/StoryId";
 import type { LibVolumeCreateRes } from "../types/gen/LibVolumeCreateRes";
 import type { LibVolumeDeleteRes } from "../types/gen/LibVolumeDeleteRes";
+import type { ArchiveAttached } from "../types/gen/ArchiveAttached";
+import type { VaultArchivePreviewRes } from "../types/gen/VaultArchivePreviewRes";
 import type { Volume } from "../types/gen/Volume";
 import type { VolumeId } from "../types/gen/VolumeId";
 import type { LibReviewItem } from "../types/gen/LibReviewItem";
 import { reviewPage } from "./sample-review";
+import type { VersionBook } from "../features/versions/version-book";
+import {
+  compareSample,
+  createSampleVersion,
+  listVersions,
+  restoreSample,
+  sampleRevision,
+  saveVersion,
+  setSampleMain,
+  versionTip,
+} from "./sample-versions";
 import {
   confirmMark,
   marksOf,
@@ -111,6 +125,8 @@ interface SampleStory {
 interface SampleChapter extends MovedChapter {
   story_id: StoryId;
   archived?: boolean;
+  // Số mục đi kèm khi lưu trữ (phiếu P-E33).
+  attached?: ArchiveAttached;
 }
 
 interface SampleDoc {
@@ -118,6 +134,8 @@ interface SampleDoc {
   version_id: string;
   revision_id: string;
   content: JsonValue;
+  // Phiên bản và mốc, có từ lần lưu đầu (phiếu P-E25).
+  versions?: VersionBook;
   title?: string;
   // Có ở Bản thảo: Quyển đang chứa, `null` là đặt thẳng trong Truyện hoặc Thư viện (P-B59).
   draft?: { volume_id: VolumeId | null };
@@ -144,6 +162,11 @@ interface SampleState {
   reviews?: LibReviewItem[];
   // Trống ở bản mẫu đã lưu trước P-E20.
   archive?: SampleArchiveState;
+  // Quyển trống đã xóa hẳn theo `op_id` của lượt xóa (phiếu P-E33).
+  deletedVolumes?: Record<
+    string,
+    { story_id: StoryId; volume: Volume; index: number }
+  >;
   milestones?: JourMilestone[];
   pins?: string[];
   publications?: Record<string, PublicationState>;
@@ -567,11 +590,6 @@ export function sampleCommands(
       ? seedState(options.empty, options.chapters)
       : (JSON.parse(stored) as SampleState);
 
-  const wiki = sampleWiki(
-    state.wiki,
-    state.stories.map(({ story }) => story),
-    options.empty,
-  );
   const terms = sampleTerms({
     book: () =>
       (state.termBook ??=
@@ -582,6 +600,15 @@ export function sampleCommands(
     enabled: options.terms !== undefined,
     wikiOff: options.wikiOff === true,
     readOnly: options.readOnly === true,
+    fail,
+  });
+  const wiki = sampleWiki({
+    state,
+    empty: options.empty,
+    wikiOff: options.wikiOff === true,
+    stories: () => state.stories.map(({ story }) => story),
+    read: libraryRead,
+    write: writeOnce,
     fail,
   });
   const images = (state.images ??= seedImages(options.images?.count ?? 0));
@@ -619,6 +646,12 @@ export function sampleCommands(
     return Promise.resolve(structuredClone(result));
   }
 
+  // Lượt ghi bị từ chối trả lỗi qua Promise, không để lại dấu nhận.
+  function versionWrite<T>(opId: string, run: () => T): Promise<T> {
+    if (Object.hasOwn(state.ops, opId)) return once(opId, run);
+    return attempt(run).then((res) => once(opId, () => res));
+  }
+
   function libraryRead<T>(read: () => T): Promise<T> {
     if (options.failLibraryWith !== null) {
       return rejectWith(appError(options.failLibraryWith));
@@ -628,6 +661,13 @@ export function sampleCommands(
     } catch (error) {
       return rejectWith(error as AppError);
     }
+  }
+
+  // Kiểm quyền ghi trước, rồi mới xét lượt gửi lại như lõi.
+  function writeOnce<T>(opId: string, run: () => T): Promise<T> {
+    return attempt(() => {
+      if (options.readOnly) fail("vault.read_only");
+    }).then(() => once(opId, run));
   }
 
   function findStory(storyId: StoryId): SampleStory {
@@ -685,7 +725,9 @@ export function sampleCommands(
   ): [DocId, SampleDoc][] {
     return (Object.entries(state.docs) as [DocId, SampleDoc][]).filter(
       ([, doc]) =>
-        doc.context_id === contextId && doc.draft?.volume_id === volumeId,
+        doc.context_id === contextId &&
+        doc.archived !== true &&
+        doc.draft?.volume_id === volumeId,
     );
   }
 
@@ -728,13 +770,13 @@ export function sampleCommands(
     };
   }
 
-  // Điểm đã lưu trên mốc làm việc hiện tại; chưa có điểm thì đầu Doc (như `resolve_resume` của N3).
+  // Điểm đã lưu, dời tới đầu của phiên bản đó; chưa có điểm thì đầu Doc (như `resolve_resume` của N3).
   function pointOn(target: DocTarget, saved: ResumePoint | null): ResumePoint {
-    const doc = findDoc(target);
+    const tip = versionTip(findDoc(target), saved?.version_id ?? null);
     return {
       target,
-      version_id: doc.version_id,
-      revision_id: doc.revision_id,
+      version_id: tip.version_id,
+      revision_id: tip.revision_id,
       caret: saved?.caret ?? null,
       scroll_ratio: saved?.scroll_ratio ?? null,
     };
@@ -941,19 +983,28 @@ export function sampleCommands(
     readOnly: options.readOnly === true,
     fail,
   });
+  const archive = (state.archive ??= { rows: [], restored: {} });
+  const removal = sampleRemoval<SampleChapter>({
+    stories: () => state.stories,
+    chaptersOf,
+    place: placeChapters,
+    docs: state.docs,
+    removed: (archive.removed ??= {}),
+    rows: () => archive.rows,
+    fail,
+  });
   const commands: Omit<WritingCommands, "cfgLocalSet"> = {
     ...ideas,
     ...scenes,
+    ...wiki.commands,
     ...sampleArchive({
-      state: (state.archive ??= { rows: [], restored: {} }),
+      state: archive,
+      removal,
       ideas,
       scenes,
       read: libraryRead,
-      // Kiểm quyền ghi trước, rồi mới xét lượt gửi lại như lõi.
-      write: (opId, run) =>
-        attempt(() => {
-          if (options.readOnly) fail("vault.read_only");
-        }).then(() => once(opId, run)),
+      write: writeOnce,
+      wiki: wiki.commands,
       fail,
     }),
     cfgLocalGet({ key }) {
@@ -1584,7 +1635,8 @@ export function sampleCommands(
           },
         ),
       ),
-    // Chỉ có cách mặc định của lõi: Chương trong Quyển lên cấp Truyện, còn bản thảo thì từ chối.
+    // Hai cách của lõi: lưu trữ cả Quyển, hoặc mặc định là Chương trong Quyển lên cấp Truyện; ở cách mặc định, còn
+    // bản thảo thì từ chối.
     libVolumeDelete: (req) =>
       attempt(() => {
         if (options.readOnly === true) fail("vault.read_only");
@@ -1594,14 +1646,51 @@ export function sampleCommands(
           const { volume_id } = req;
           if (!found.volumes.some((item) => item.volume_id === volume_id))
             fail("notfound.object");
+          const { outcome } = removal.preview(volume_id) as Extract<
+            VaultArchivePreviewRes,
+            { item_kind: "volume" }
+          >;
+          if (req.mode === "archive" && outcome === "archive") {
+            archive.rows = [
+              ...archive.rows,
+              ...(removal.remove(volume_id) ?? []),
+            ];
+            return { volume_id, archived: true };
+          }
           if (draftsIn(found.context_id, volume_id).length > 0)
             fail("conflict.state");
+          const index = found.volumes.findIndex(
+            (item) => item.volume_id === volume_id,
+          );
+          const volume = found.volumes[index];
+          if (volume && outcome === "delete_empty")
+            (state.deletedVolumes ??= {})[req.op_id] = {
+              story_id: req.story_id,
+              volume,
+              index,
+            };
           found.volumes = found.volumes.filter(
             (item) => item.volume_id !== volume_id,
           );
           for (const chapter of state.chapters)
             if (chapter.volume_id === volume_id) chapter.volume_id = null;
           return { volume_id, archived: false };
+        }),
+      ),
+    // Bản mẫu chỉ hoàn tác lượt xóa Quyển trống.
+    libVolumeDeleteUndo: (req) =>
+      attempt(() => {
+        if (options.readOnly === true) fail("vault.read_only");
+      }).then(() =>
+        once(req.op_id, () => {
+          const deleted =
+            state.deletedVolumes?.[req.undo_of_op_id] ?? fail("conflict.state");
+          const { volumes } = findStory(deleted.story_id);
+          const { volume_id } = deleted.volume;
+          if (volumes.some((item) => item.volume_id === volume_id))
+            fail("conflict.state");
+          volumes.splice(deleted.index, 0, deleted.volume);
+          return { volume_id };
         }),
       ),
     libChapterMove: (req) =>
@@ -1953,16 +2042,22 @@ export function sampleCommands(
           ];
           persist();
         }
+        const saved = state.doc_points[targetKey(target)] ?? null;
+        // Không gửi không gian thì mở bản đang viết. Có gửi thì mở bản chính, trừ lượt Viết tiếp về đúng bản của điểm.
+        const tip =
+          req.workspace_key === null
+            ? doc
+            : versionTip(
+                doc,
+                req.continue_writing ? (saved?.version_id ?? null) : null,
+              );
         return {
-          revision_id: doc.revision_id,
-          version_id: doc.version_id,
+          revision_id: tip.revision_id,
+          version_id: tip.version_id,
           // Như adapter: chỉ khung chính nhận quyền sửa (P-B95).
           can_edit: options.readOnly !== true && req.is_main_pane,
-          content: doc.content,
-          resume:
-            req.workspace_key === null
-              ? null
-              : pointOn(target, state.doc_points[targetKey(target)] ?? null),
+          content: tip.content,
+          resume: req.workspace_key === null ? null : pointOn(target, saved),
           resume_relocated: false,
           fallback: null,
           lost_version_id: null,
@@ -1973,42 +2068,45 @@ export function sampleCommands(
       if (Object.hasOwn(state.ops, req.op_id)) {
         return once(req.op_id, () => ({ revision_id: "" }));
       }
-      return attempt(() => findDoc(req).revision_id).then((current) =>
-        current !== req.expected_rev
-          ? rejectWith(appError("conflict.stale"))
-          : once(req.op_id, () => {
-              const doc = findDoc(req);
-              doc.blank_history =
-                doc.blank_history === true && blankDocument(req.content);
-              doc.content = req.content;
-              doc.updated_utc_ms = Date.now();
-              doc.revision_id = crypto.randomUUID();
-              return { revision_id: doc.revision_id };
-            }),
-      );
-    },
-    // Bản mẫu mỗi Doc có đúng một phiên bản, là bản chính.
-    verList: (req) =>
-      attempt(() => {
+      return attempt(() => {
         const doc = findDoc(req);
-        return {
-          main_version_id: doc.version_id,
-          main_auto: true,
-          working_revision_id: doc.revision_id,
-          versions: [
-            {
-              version_id: doc.version_id,
-              version_no: 1,
-              label: null,
-              source_revision_id: null,
-              tip_revision_id: doc.revision_id,
-              created_utc_ms: doc.updated_utc_ms ?? 0,
-            },
-          ],
-          revisions: [],
-          checkpoints: [],
-        };
-      }),
+        const blank = doc.blank_history === true && blankDocument(req.content);
+        const revision_id = saveVersion(
+          doc,
+          {
+            expected_rev: req.expected_rev,
+            content: req.content,
+            session_end: req.save_kind === "session_end",
+          },
+          fail,
+        );
+        doc.blank_history = blank;
+        doc.updated_utc_ms = Date.now();
+        return { revision_id };
+      }).then((res) => once(req.op_id, () => res));
+    },
+    verList: (req) => attempt(() => listVersions(findDoc(req))),
+    verCreate: (req) =>
+      versionWrite(req.op_id, () =>
+        createSampleVersion(findDoc(req), req, fail),
+      ),
+    verSetMain: (req) =>
+      versionWrite(req.op_id, () => setSampleMain(findDoc(req), req, fail)),
+    verRestore: (req) =>
+      versionWrite(req.op_id, () => restoreSample(findDoc(req), req, fail)),
+    verCompare: (req) =>
+      attempt(() =>
+        compareSample(
+          findDoc(req),
+          req.before_revision_id,
+          req.after_revision_id,
+          fail,
+        ),
+      ),
+    verRevisionGet: (req) =>
+      attempt(() => ({
+        content: sampleRevision(findDoc(req), req.revision_id, fail),
+      })),
     edResumeGet: (req) =>
       attempt(() => {
         const saved =
@@ -2069,6 +2167,10 @@ export function sampleCommands(
       options.terms
         ? terms.wikiProfileList(req)
         : libraryRead(() => wiki.list(req)),
+    wikiProfileFind: (req) =>
+      options.terms
+        ? terms.wikiProfileFind(req)
+        : wiki.commands.wikiProfileFind(req),
     wikiProfileGet: (req) =>
       options.terms
         ? terms.wikiProfileGet(req)
@@ -2169,7 +2271,12 @@ export function sampleCommands(
           features: Object.fromEntries(
             featureKeys.map((key) => [
               key,
-              { value: enabled.has(key), source: catalog },
+              {
+                value:
+                  enabled.has(key) &&
+                  !(options.wikiOff && key.startsWith("wiki.")),
+                source: catalog,
+              },
             ]),
           ),
           settings: {},

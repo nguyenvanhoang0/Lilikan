@@ -13,15 +13,15 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–55 | 22–55 | 169 |
-| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 153–235 | 153–235 | 310 |
+| 1 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 22–55 | 22–55 | 176 |
+| 2 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 153–235 | 153–235 | 311 |
 | 3 | `docs/phat-trien/sqlite/workspace/m06_prop/0001_khoi_tao.sql` | dòng 6–23 | 6–23 | 99 |
 | 4 | `docs/thiet-ke/van-ban/A8-Menh-de.md` | dòng 104–115 | 104–115 | 127 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 239–285 | 239–285 | 204 |
-| 6 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 8–31 | 8–31 | 64 |
-| 7 | `crates/lilikan-core/src/modules/m06_prop/package/record.rs` | dòng 145–171 | 145–171 | 108 |
-| 8 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 97–122 | 97–122 | 90 |
-| 9 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 380–402 | 380–402 | 62 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/mod.rs` | dòng 239–285 | 239–285 | 143 |
+| 6 | `crates/lilikan-core/src/modules/m06_prop/read.rs` | dòng 8–31 | 8–31 | 65 |
+| 7 | `crates/lilikan-core/src/modules/m06_prop/package/record.rs` | dòng 145–171 | 145–171 | 96 |
+| 8 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 97–122 | 97–122 | 92 |
+| 9 | `crates/lilikan-core/src/modules/m06_prop/package/storage.rs` | dòng 380–402 | 380–402 | 65 |
 
 ## Mục tiêu
 

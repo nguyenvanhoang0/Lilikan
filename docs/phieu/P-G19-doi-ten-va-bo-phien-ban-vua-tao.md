@@ -16,7 +16,7 @@
 | 1 | `crates/lilikan-core/src/foundation/n4_versions/create.rs` | dòng 1–183 | 1–183 | 600 |
 | 2 | `crates/lilikan-core/src/foundation/n4_versions/main_version.rs` | dòng 1–120 | 1–120 | 464 |
 | 3 | `docs/phat-trien/sqlite/workspace/nen/0004_n4_phien_ban.sql` | dòng 1–75 | 1–75 | 460 |
-| 4 | `src-tauri/src/version.rs` | dòng 1–101 | 1–101 | 319 |
+| 4 | `src-tauri/src/version.rs` | dòng 1–101 | 1–101 | 318 |
 
 ## Mục tiêu
 

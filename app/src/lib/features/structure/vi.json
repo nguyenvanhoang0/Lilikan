@@ -46,6 +46,7 @@
   "structure.row.read_only": "Kho chỉ đọc",
   "structure.row.no_numbering": "Chưa đọc được cách đánh số Chương",
   "structure.row.between": "Ngoài Quyển",
+  "structure.row.archive": "Lưu trữ",
   "structure.row.outdated": "{stage} ở {marked}, bản mới nhất là {latest}",
   "structure.row.outdated_older": "{stage} ở bản cũ hơn",
   "structure.revision.saved": "bản lưu {time} {date}",

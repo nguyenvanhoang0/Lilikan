@@ -13,15 +13,17 @@
 </script>
 
 <script lang="ts">
-  import { tick, type Snippet } from "svelte";
+  import { tick, untrack, type Snippet } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import { t } from "../../i18n/translate";
   import { newOpId } from "../../bridge/commands";
+  import type { ArchiveRequest } from "../../bridge/archive-request";
   import type { Chapter } from "../../types/gen/Chapter";
   import type { ChapterId } from "../../types/gen/ChapterId";
   import type { CoverChange } from "../../types/gen/CoverChange";
   import type { DocId } from "../../types/gen/DocId";
   import type { DocTarget } from "../../types/gen/DocTarget";
+  import type { Draft } from "../../types/gen/Draft";
   import type { OpId } from "../../types/gen/OpId";
   import type { StoryId } from "../../types/gen/StoryId";
   import type { Volume } from "../../types/gen/Volume";
@@ -78,6 +80,8 @@
     // Tăng khi Truyện vừa đổi từ trang khác, và cách báo ngược lại khi trang này đã gỡ.
     version?: number;
     onchanged?: () => void;
+    // Luồng Lưu trữ do vỏ ghép (phiếu P-E33).
+    onarchive: (request: ArchiveRequest) => void;
   }
 
   let {
@@ -100,6 +104,7 @@
     chapterList,
     version = 0,
     onchanged = () => undefined,
+    onarchive,
   }: Props = $props();
 
   const reader = new StoryReader({
@@ -190,6 +195,14 @@
 
   const readVolumeCover = serialReader((assetId) => library.readImage(assetId));
 
+  // Truyện vừa đổi từ trang khác thì bản thảo cũng có thể đã rời đi hoặc trở lại.
+  let draftsVersion = untrack(() => version);
+  $effect(() => {
+    if (version === draftsVersion) return;
+    draftsVersion = version;
+    draftsRead = { focusAt: null };
+  });
+
   // Giữ trang đang hiện trong lúc đọc, để Quyển đang thu và chỗ cuộn không đổi.
   async function readAgain(index: number) {
     await reader.readerOf(storyId).refresh();
@@ -204,6 +217,27 @@
     volumeOp = null;
     volumeError = null;
   });
+
+  function archiveDraft(draft: Draft, index: number) {
+    if (!loaded) return;
+    const shown = storyId;
+    const { refresh } = reader.readerOf(shown);
+    const again = async () => {
+      await refresh();
+      if (storyId === shown) draftsRead = { focusAt: index };
+    };
+    onarchive({
+      kind: "doc",
+      id: draft.doc_id,
+      story: { id: shown, title: loaded.story.story.title },
+      title: draft.title || draft.first_line,
+      number: null,
+      volume: null,
+      refresh: again,
+      onarchived: again,
+      onundone: again,
+    });
+  }
 
   function chapterHref(docId: DocId): string {
     return contextId === undefined
@@ -691,6 +725,7 @@
           focusAt={draftsRead.focusAt}
           ontochapter={(draft: DraftRef, index: number) =>
             draftToChapter(draft, () => void readAgain(index))}
+          onarchive={archiveDraft}
         />
       {/key}
     {/if}

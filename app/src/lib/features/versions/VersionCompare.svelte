@@ -3,7 +3,7 @@
   Bên trái là bản số nhỏ. Mỗi chỗ khác là một đoạn; ← → đi qua từng chỗ.
 -->
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, type Snippet } from "svelte";
   import { t } from "../../i18n/translate";
   import { pageScroller } from "../../shell/scroll-pane";
   import type { ViewState } from "../../shell/view-state";
@@ -31,10 +31,22 @@
     comparing: boolean;
     places: readonly Place[];
     onclose: () => void;
+    // Lệnh riêng của khung một mốc, đứng trước nút đóng.
+    actions?: Snippet;
+    // Nằm trong một khung của Soạn thảo: cao theo khung, không theo cửa sổ.
+    framed?: boolean;
   }
 
-  let { situation, before, after, comparing, places, onclose }: Props =
-    $props();
+  let {
+    situation,
+    before,
+    after,
+    comparing,
+    places,
+    onclose,
+    actions: ownActions,
+    framed = false,
+  }: Props = $props();
 
   let root = $state<HTMLElement>();
   let top = $state(0);
@@ -109,6 +121,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions (← → là phím tắt của cả trang, nút vẫn có riêng.) -->
 <section
   class="compare"
+  class:framed
   aria-label={t(
     comparing ? "versions.compare.title" : "versions.side.read_only",
   )}
@@ -134,6 +147,7 @@
         content={before.content}
       >
         {#snippet actions()}
+          {@render ownActions?.()}
           {@render closeButton()}
         {/snippet}
       </VersionPane>
@@ -201,6 +215,11 @@
     block-size: calc(100vh - var(--top));
     padding: var(--space-4) var(--space-6);
     background: var(--color-bg);
+  }
+
+  .compare.framed {
+    block-size: 100%;
+    padding: 0;
   }
 
   /* Focus vào trang chỉ để nhận phím, không phải một nút. */

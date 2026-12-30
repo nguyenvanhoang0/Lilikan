@@ -342,6 +342,7 @@ test("up, down and dragging change the order and undo it", async ({ page }) => {
     "Dời…",
     "Lên",
     "Xuống",
+    "Lưu trữ",
   ]);
   await expect(item(page, "Lên")).toHaveAttribute("aria-disabled", "true");
   await item(page, "Xuống").click();
@@ -364,6 +365,7 @@ test("up, down and dragging change the order and undo it", async ({ page }) => {
     "Dời…",
     "Lên",
     "Xuống",
+    "Lưu trữ",
   ]);
   await page.keyboard.press("Escape");
   // Nhãn có ở trang Truyện từ phiếu P-E11.

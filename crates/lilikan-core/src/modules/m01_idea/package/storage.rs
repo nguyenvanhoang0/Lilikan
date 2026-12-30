@@ -199,6 +199,7 @@ pub(super) enum Mode {
     Replace,
 }
 
+/// Ghi ý, thẻ và vị trí. Nơi dùng ghi riêng ở `load_usage`, sau khi mọi mô-đun đã nạp.
 pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord, mode: Mode) -> Result<(), AppError> {
     let scope = idea.owner_scope_id.as_bytes();
     let id = idea.id.as_bytes();
@@ -312,8 +313,14 @@ pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord, mode: Mode) -> Resul
             ));
         }
     }
-    for usage in &idea.usages {
-        let written = tx.execute(
+    Ok(())
+}
+
+/// Thêm một nơi dùng, hoặc sửa tại chỗ nơi dùng cùng ID của chính ý đó. Mốc gieo, thu hoạch
+/// trỏ tới hàng này nên không xóa rồi chèn. Khóa ngoại đòi đích đã có trong sổ đối tượng.
+pub(super) fn load_usage(tx: &Transaction<'_>, idea: Uuid, usage: &Usage) -> Result<(), AppError> {
+    let written = tx
+        .prepare_cached(
             "INSERT INTO idea_uses (use_id, idea_id, context_id, target_id, target_kind, use_code,
                                    anchor_id, binding_no, operation_id, created_utc_ms,
                                    detached_utc_ms, was_used)
@@ -324,26 +331,24 @@ pub(super) fn load(tx: &Transaction<'_>, idea: &IdeaRecord, mode: Mode) -> Resul
                  anchor_id = excluded.anchor_id, binding_no = excluded.binding_no,
                  operation_id = excluded.operation_id, created_utc_ms = excluded.created_utc_ms,
                  detached_utc_ms = excluded.detached_utc_ms, was_used = excluded.was_used
-             WHERE ?13 AND idea_uses.idea_id = excluded.idea_id",
-            params![
-                usage.use_id.as_bytes(),
-                id,
-                usage.context_id.as_bytes(),
-                usage.target_id.as_bytes(),
-                usage.target_kind,
-                usage.use_code,
-                usage.anchor_id.as_ref().map(Uuid::as_bytes),
-                usage.binding_no,
-                usage.operation_id.as_bytes(),
-                usage.created_utc_ms,
-                usage.detached_utc_ms,
-                usage.was_used,
-                mode == Mode::Replace,
-            ],
-        )?;
-        if written == 0 {
-            return Err(AppError::new("db.integrity").with_detail("Idea usage ID is already taken"));
-        }
+             WHERE idea_uses.idea_id = excluded.idea_id",
+        )?
+        .execute(params![
+            usage.use_id.as_bytes(),
+            idea.as_bytes(),
+            usage.context_id.as_bytes(),
+            usage.target_id.as_bytes(),
+            usage.target_kind,
+            usage.use_code,
+            usage.anchor_id.as_ref().map(Uuid::as_bytes),
+            usage.binding_no,
+            usage.operation_id.as_bytes(),
+            usage.created_utc_ms,
+            usage.detached_utc_ms,
+            usage.was_used,
+        ])?;
+    if written == 0 {
+        return Err(AppError::new("db.integrity").with_detail("Idea usage ID is already taken"));
     }
     Ok(())
 }

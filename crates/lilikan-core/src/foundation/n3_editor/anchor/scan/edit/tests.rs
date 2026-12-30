@@ -124,3 +124,79 @@ fn fast_comparisons_match_the_plain_count() {
         "no case exercised chunked runs on both sides"
     );
 }
+
+// Phiếu P-G03, Bất biến 1: chữ phải do lượt lưu này đưa về đúng vị trí cũ.
+#[test]
+fn text_returns_only_through_the_edit_at_its_old_place() {
+    let sau: Vec<_> = "Sáu".chars().collect();
+    for (before, after, start, expected) in [
+        ("Ông Tám đến", "Ông Sáu đến", 4, true),
+        ("", "Ông Sáu đến", 4, true),
+        ("Ông ", "Ông Sáu", 4, true),
+        ("Ông Sáu đến", "Ông Sáu đến rồi", 4, false),
+        ("Bà gọi Sáu.", "Sáu.", 0, false),
+        ("Bà gọi Sáu.", "Sáu!", 0, true),
+        ("Ông Tám đến", "Ông Sáu đến", 5, false),
+        ("Ông Tám", "Ông Sá", 4, false),
+        ("Ông Tám", "Ông", 4, false),
+    ] {
+        let edit = ParagraphEdit::new(before, after);
+        assert_eq!(
+            edit.brings_back(start, &sau),
+            expected,
+            "{before} → {after}"
+        );
+    }
+}
+
+// Phiếu P-G03, Bất biến 1: Hoàn tác đưa về mọi neo mất vì sửa chạm vào tên, trừ khi một tên lặp đã
+// nằm sẵn ở chỗ đó. Tên còn nguyên mà N3 báo mơ hồ, và chữ bị dời tới, thì không gắn.
+#[test]
+fn an_undo_returns_and_shifted_text_does_not() {
+    let mut seed = 11_u64;
+    let mut next = |bound: usize| {
+        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+        (seed >> 33) as usize % bound
+    };
+    let text = |chars: &[char]| chars.iter().collect::<String>();
+    let sau: Vec<_> = "Sáu".chars().collect();
+    let words = ["Sáu ", "Sáu, ", "Tám ", "gọi ", "Sá", "u "];
+    let (mut undone, mut shifted) = (0, 0);
+    for _ in 0..3_000 {
+        let original: Vec<char> = (0..8).flat_map(|_| words[next(6)].chars()).collect();
+        let places: Vec<_> = occurrences(&original, 0..original.len(), &sau).collect();
+        if places.is_empty() {
+            continue;
+        }
+        let old = places[next(places.len())];
+        let from = (old + next(3)).saturating_sub(next(6));
+        let to = (old + 1 + next(8)).clamp(from, original.len());
+        let mut changed = original.clone();
+        changed.splice(from..to, words[next(6)].chars());
+        let edit = ParagraphEdit::new(&text(&original), &text(&changed));
+        if edit.place(old, &sau).is_ok() {
+            continue;
+        }
+        let was_touched = old + edit.suffix < original.len();
+        let is_taken = changed
+            .get(old..)
+            .is_some_and(|rest| rest.starts_with(&sau));
+        let returns = was_touched && !is_taken;
+        undone += usize::from(returns);
+        let edit = ParagraphEdit::new(&text(&changed), &text(&original));
+        assert_eq!(edit.brings_back(old, &sau), returns, "{changed:?}");
+
+        // Lượt kế chỉ xóa từ trước chỗ cũ: chữ hiện ra ở đó đều là chữ dời tới.
+        let from = next(old.min(changed.len()) + 1);
+        let to = from + next(changed.len() - from + 1);
+        let mut later = changed.clone();
+        later.drain(from..to);
+        let is_there = later.get(old..).is_some_and(|rest| rest.starts_with(&sau));
+        if from < to && is_there {
+            shifted += 1;
+            let edit = ParagraphEdit::new(&text(&changed), &text(&later));
+            assert!(!edit.brings_back(old, &sau), "{changed:?} → {later:?}");
+        }
+    }
+    assert!(undone > 2_000 && shifted > 50, "{undone}, {shifted}");
+}
