@@ -52,7 +52,7 @@ lib_chapter_create = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương sau 
 lib_chapter_move = { loai = "mutation", buoc = 4, mo_ta = "Dời Chương, đánh số lại theo Truyện" }
 lib_chapter_list = { loai = "query", buoc = 4, mo_ta = "Danh sách Chương theo Truyện hoặc Quyển, kèm số vị trí và số chương; hỏi cả Truyện thì có stamp, dấu thứ tự kể đọc cùng lượt cho lib_chapters_move (P-E11)" }
 lib_draft_to_chapter = { loai = "mutation", buoc = 4, mo_ta = "Tạo Chương từ bản thảo" }
-lib_review_list = { loai = "query", buoc = 4, mo_ta = "Hàng đợi Cần xử lý theo một trạng thái, lọc theo phạm vi và loại việc, phân trang; trang đầu kèm số đếm theo loại (dùng: A72, TL 25/12)" }
+lib_review_list = { loai = "query", buoc = 4, mo_ta = "Hàng đợi Cần xử lý theo một trạng thái, lọc theo phạm vi, loại việc và Quyển (hoặc ngoài Quyển), phân trang; trang đầu kèm số đếm theo loại; mỗi việc kèm Chương, Quyển, tên bản ghi và mã lý do khi có (dùng: A72, TL 25/12; P-G37)" }
 lib_review_resolve = { loai = "mutation", buoc = 4, mo_ta = "Đánh dấu xong, bỏ qua, mở lại một việc, hoặc hoàn tác về Nguồn đã đổi; gửi kèm trạng thái đang thấy (dùng: A72, TL 25/12)" }
 ed_doc_open = { loai = "query", buoc = 3, mo_ta = "Mở Doc: nội dung bản làm việc, rev, quyền sửa, điểm Viết tiếp" }
 ed_doc_save = { loai = "mutation", buoc = 3, mo_ta = "Ghi bản làm việc với expected_rev; nhịp theo tham_so_mac_dinh [luu]" }

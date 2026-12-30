@@ -1,4 +1,8 @@
 //! N2 sở hữu việc Cần xử lý và giữ khóa chống trùng cho phần gửi.
+//!
+//! `closed_by` ghi ai đóng việc: `author` là tác giả đánh dấu xong hay bỏ qua, `app` là app thấy
+//! nguyên nhân đã hết. Việc `app` đóng mở lại khi nguyên nhân trở lại, việc khác (kể cả hàng cũ
+//! để trống) chỉ mở lại khi lý do đổi. Mở lại thì ngày là ngày mở lại.
 
 use rusqlite::{Transaction, params};
 use serde_json::json;
@@ -8,6 +12,7 @@ use crate::common::{UtcMs, error::AppError, id::ContextId};
 use std::collections::HashMap;
 
 /// Ghi hoặc mở lại việc gắn neo cảnh của M4, giữ một ID việc cho mỗi neo.
+/// M4 chỉ gọi khi một lần gắn đang lành vừa mất, nên việc đã đóng luôn mở lại như việc mới.
 /// Trả lỗi ghi cho giao dịch bên gọi quay lui.
 pub(crate) fn enqueue_anchor_relink(
     tx: &Transaction<'_>,
@@ -23,7 +28,10 @@ pub(crate) fn enqueue_anchor_relink(
              target_id, target_kind, created_utc_ms)
          VALUES (?1, ?2, ?3, 'm04_tl', 'anchor_relink', ?4, ?5, 'tl_scene', ?6)
          ON CONFLICT (source_part, dedupe_key) DO UPDATE
-         SET target_id = excluded.target_id, state = 'open', resolved_utc_ms = NULL",
+         SET target_id = excluded.target_id, state = 'open', resolved_utc_ms = NULL,
+             closed_by = NULL,
+             payload = iif(state = 'open', payload, NULL),
+             created_utc_ms = iif(state = 'open', created_utc_ms, excluded.created_utc_ms)",
         params![
             Uuid::new_v4().as_bytes(),
             scope_id.as_bytes(),
@@ -60,7 +68,9 @@ pub(crate) fn enqueue_wiki_ref_review(
               payload, created_utc_ms)
          VALUES (?1, ?2, 'm02_wiki', 'wiki_ref_purged', ?3, ?4, 'wiki_profile', ?5, ?6)
          ON CONFLICT (source_part, dedupe_key) DO UPDATE
-         SET payload = excluded.payload, state = 'open', resolved_utc_ms = NULL
+         SET payload = excluded.payload, state = 'open', resolved_utc_ms = NULL,
+             closed_by = NULL,
+             created_utc_ms = iif(state = 'open', created_utc_ms, excluded.created_utc_ms)
          WHERE review_queue.item_kind = excluded.item_kind
            AND json_extract(review_queue.payload, '$.purged_profile_id')
                IS NOT json_extract(excluded.payload, '$.purged_profile_id')
@@ -133,8 +143,12 @@ pub(crate) fn settle_wiki_ref_reviews(
         return Ok(());
     }
     tx.execute(
-        "UPDATE review_queue SET state=iif(?3,'open','done'), resolved_utc_ms=iif(?3,NULL,?2)
-         WHERE source_part='m02_wiki' AND (state='open')<>?3
+        "UPDATE review_queue SET state=CASE WHEN ?3 THEN 'open' WHEN state='open' THEN 'done'
+                                       ELSE state END,
+             resolved_utc_ms=CASE WHEN ?3 THEN NULL WHEN state='open' THEN ?2
+                                  ELSE resolved_utc_ms END,
+             closed_by=iif(?3,NULL,'app'), created_utc_ms=iif(?3,?2,created_utc_ms)
+         WHERE source_part='m02_wiki' AND iif(?3,state<>'open',closed_by IS NOT 'app')
            AND item_kind IN ('wiki_ref_outside_package', 'wiki_ref_purged')
            AND (json_extract(payload, '$.attribute_id'), CASE item_kind
                    WHEN 'wiki_ref_purged' THEN json_extract(payload, '$.purged_profile_id')
@@ -156,8 +170,10 @@ pub(crate) fn close_outside_wiki_ref_reviews(
         return Ok(());
     }
     tx.execute(
-        "UPDATE review_queue SET state='done', resolved_utc_ms=?2
-         WHERE source_part='m02_wiki' AND item_kind='wiki_ref_outside_package' AND state='open'
+        "UPDATE review_queue SET state='done', closed_by='app',
+             resolved_utc_ms=iif(state='open',?2,resolved_utc_ms)
+         WHERE source_part='m02_wiki' AND item_kind='wiki_ref_outside_package'
+           AND closed_by IS NOT 'app'
            AND json_extract(payload,'$.outside_profile_id') IN (SELECT value FROM json_each(?1))",
         params![json!(profile_ids).to_string(), now],
     )?;
@@ -177,6 +193,7 @@ pub(in crate::foundation) fn enqueue_shared_ref_missing(
 }
 
 /// Ghi hoặc mở lại việc `shared_ref_missing` khi gói báo đối tượng đã dọn (`purged_stub`).
+/// Đích từ thiếu thành đã dọn là lý do mới, nên việc tác giả đã đóng cũng mở lại.
 /// Giữ nguyên `item_id` để không tạo bản trùng khi thử lại, nhưng xóa mốc đóng cũ.
 pub(in crate::foundation) fn reopen_shared_ref_missing(
     tx: &Transaction<'_>,
@@ -212,7 +229,8 @@ fn upsert_shared_ref_missing(
               payload, created_utc_ms)
          VALUES (?1, ?2, 'n2', 'shared_ref_missing', ?3, ?2, 'story', ?4, ?5)
          ON CONFLICT (source_part, dedupe_key) DO UPDATE
-         SET payload = excluded.payload, state = 'open', resolved_utc_ms = NULL
+         SET payload = excluded.payload, state = 'open', resolved_utc_ms = NULL,
+             closed_by = NULL, created_utc_ms = excluded.created_utc_ms
          WHERE review_queue.item_kind = excluded.item_kind
            AND review_queue.state <> 'open'"
     } else {
@@ -235,8 +253,8 @@ fn upsert_shared_ref_missing(
     Ok(())
 }
 
-/// Đóng các việc `shared_ref_missing` còn mở trỏ tới đối tượng vừa được nối lại thành `present`.
-/// Chỉ chuyển hàng đang `open` để giữ nguyên mốc đóng của lần nối đầu.
+/// Đóng các việc `shared_ref_missing` trỏ tới đối tượng vừa được nối lại thành `present`.
+/// Hàng đã đóng giữ nguyên mốc đóng của lần đầu, chỉ ghi thêm là nguyên nhân đã hết.
 pub(in crate::foundation) fn resolve_shared_ref_missing(
     tx: &Transaction<'_>,
     object_id: Uuid,
@@ -244,33 +262,14 @@ pub(in crate::foundation) fn resolve_shared_ref_missing(
 ) -> Result<(), AppError> {
     tx.execute(
         "UPDATE review_queue
-         SET state = 'done', resolved_utc_ms = ?2
+         SET state = 'done', closed_by = 'app',
+             resolved_utc_ms = iif(state = 'open', ?2, resolved_utc_ms)
          WHERE source_part = 'n2'
            AND item_kind = 'shared_ref_missing'
-           AND state = 'open'
+           AND closed_by IS NOT 'app'
            AND json_extract(payload, '$.object_id') = ?1",
         params![object_id.to_string(), now],
     )?;
-    Ok(())
-}
-
-/// Chạy một lượt xét lại của M5, M6 mà không mở lại việc đã xong khi lý do vẫn như cũ.
-/// Luật của hai mô-đun mở lại việc đã xong ở mọi lượt mạch kể đổi. Lượt xét lại không mang
-/// tin mới nên phải giữ dấu «Đánh dấu xong» của tác giả (P-A84, Bất biến 6).
-/// Chỉ dùng cho lượt xét lại: lệnh dời, Lưu trữ, khôi phục mang tin mới nên không gọi hàm này.
-/// Lỗi trả nguyên, bên gọi phải quay lui giao dịch.
-pub fn keep_settled_reviews(
-    tx: &Transaction<'_>,
-    recheck: impl FnOnce() -> Result<(), AppError>,
-) -> Result<(), AppError> {
-    // Trigger tạm thuộc giao dịch này, quay lui thì mất theo.
-    tx.execute_batch(
-        "CREATE TEMP TRIGGER keep_settled_reviews BEFORE UPDATE OF state ON main.review_queue
-         WHEN OLD.state='done' AND NEW.state='open' AND OLD.payload IS NEW.payload
-         BEGIN SELECT RAISE(IGNORE); END;",
-    )?;
-    recheck()?;
-    tx.execute_batch("DROP TRIGGER temp.keep_settled_reviews;")?;
     Ok(())
 }
 
@@ -284,8 +283,9 @@ pub(crate) struct ShiftReview<'a> {
 }
 
 impl ShiftReview<'_> {
-    /// Đồng bộ trong giao dịch của bên gọi. Giữ bỏ qua nếu lý do chưa đổi, việc đang mở mà
-    /// không có gì đổi thì không ghi. `open` cho phép tạo việc hoặc mở lại việc đã xong.
+    /// Đồng bộ trong giao dịch của bên gọi. Việc tác giả đã đóng giữ nguyên nếu lý do chưa đổi,
+    /// việc đang mở mà không có gì đổi thì không ghi. `open` cho phép tạo việc hoặc mở lại việc
+    /// đã xong.
     pub(crate) fn sync(
         &self,
         tx: &Transaction,
@@ -296,8 +296,9 @@ impl ShiftReview<'_> {
         let key = format!("shift:{}", self.fact);
         let Some(reason) = reason else {
             tx.execute(
-                "UPDATE review_queue SET state='done',resolved_utc_ms=?
-                 WHERE source_part='m07_moc' AND dedupe_key=? AND state IN ('open','dismissed')",
+                "UPDATE review_queue SET state='done',closed_by='app',
+                     resolved_utc_ms=iif(state='done',resolved_utc_ms,?)
+                 WHERE source_part='m07_moc' AND dedupe_key=? AND closed_by IS NOT 'app'",
                 params![now, key],
             )?;
             return Ok(());
@@ -305,11 +306,13 @@ impl ShiftReview<'_> {
         let payload = json!({"fact_id":self.fact,"attribute_code":self.attribute,"reason":reason})
             .to_string();
         let changed = tx.execute(
-            "UPDATE review_queue SET state='open',resolved_utc_ms=NULL,payload=?1,target_id=?2
+            "UPDATE review_queue SET state='open',resolved_utc_ms=NULL,payload=?1,target_id=?2,
+                closed_by=NULL,created_utc_ms=iif(state='open',created_utc_ms,?6)
             WHERE source_part='m07_moc' AND dedupe_key=?3 AND (state IN ('open','dismissed') OR ?4)
-            AND NOT (state='dismissed' AND json_extract(payload,'$.reason') IS ?5)
+            AND NOT (state<>'open' AND closed_by IS NOT 'app'
+                     AND json_extract(payload,'$.reason') IS ?5)
             AND NOT (state='open' AND payload IS ?1 AND target_id IS ?2)",
-            params![payload, self.profile.as_bytes(), key, open, reason],
+            params![payload, self.profile.as_bytes(), key, open, reason, now],
         )?;
         if open && changed == 0 {
             tx.execute(
@@ -365,8 +368,8 @@ pub(crate) fn close_anchor_relink(
     now: UtcMs,
 ) -> Result<(), AppError> {
     tx.execute(
-        "UPDATE review_queue SET state='done',resolved_utc_ms=?2,payload=NULL WHERE source_part='m04_tl'
-         AND item_kind='anchor_relink' AND dedupe_key=?1 AND state='open'",
+        "UPDATE review_queue SET state='done',resolved_utc_ms=?2,closed_by='app'
+         WHERE source_part='m04_tl' AND item_kind='anchor_relink' AND dedupe_key=?1 AND state='open'",
         params![format!("anchor:{anchor}"), now],
     )?;
     Ok(())
@@ -403,7 +406,8 @@ pub(crate) struct TurnReview<'a> {
     pub enabled: bool,
 }
 
-/// Giữ ID qua các lần mở. Bỏ qua có hiệu lực đến khi mã đổi, kể cả qua none.
+/// Giữ ID qua các lần mở. Tác giả đóng thì có hiệu lực đến khi mã đổi, kể cả qua none.
+/// Ẩn lượt hay Lưu trữ mệnh đề chưa làm hết nguyên nhân nên chỉ đóng việc đang mở.
 pub(crate) fn sync_turn_review(
     tx: &Transaction<'_>,
     item: TurnReview<'_>,
@@ -423,10 +427,12 @@ pub(crate) fn sync_turn_review(
     }
     if close || !item.enabled {
         tx.prepare_cached(
-            "UPDATE review_queue SET state='done', resolved_utc_ms=?2
+            "UPDATE review_queue SET state='done', closed_by='app',
+                 resolved_utc_ms=iif(state='done',resolved_utc_ms,?2)
              WHERE source_part='m06_prop' AND item_kind='turn_orphaned' AND dedupe_key=?1
              AND ((state='open' AND ?3)
-                  OR (state='dismissed' AND json_extract(payload,'$.orphan_code') IS NOT ?4))",
+                  OR (state<>'open' AND closed_by IS NOT 'app'
+                      AND json_extract(payload,'$.orphan_code') IS NOT ?4))",
         )?
         .execute(params![key, now, close, item.code])?;
         return Ok(());
@@ -437,8 +443,9 @@ pub(crate) fn sync_turn_review(
                                   dedupe_key, target_id, target_kind, payload, created_utc_ms)
          VALUES(?1, ?2, ?3, 'm06_prop', 'turn_orphaned', ?4, ?5, 'prop_proposition', ?6, ?7)
          ON CONFLICT(source_part,dedupe_key) DO UPDATE
-         SET state='open', resolved_utc_ms=NULL, payload=excluded.payload
-         WHERE review_queue.state='done'
+         SET state='open', resolved_utc_ms=NULL, payload=excluded.payload, closed_by=NULL,
+             created_utc_ms=iif(state='open',created_utc_ms,excluded.created_utc_ms)
+         WHERE review_queue.closed_by='app'
             OR json_extract(review_queue.payload,'$.orphan_code') IS NOT ?8",
     )?
     .execute(params![
@@ -462,8 +469,8 @@ pub(crate) struct SceneTimeReview {
 }
 
 /// Đồng bộ mọi việc thiếu giờ của một ngữ cảnh theo khuôn `sync_turn_review`, chỉ ghi hàng thật
-/// sự đổi. Cảnh vắng trong `reviews` (Lưu trữ, mất vị trí) thì việc mở tự đóng, việc đã bỏ qua
-/// giữ nguyên để lần khôi phục không nhắc lại.
+/// sự đổi. Cảnh vắng trong `reviews` (Lưu trữ, mất vị trí) thì việc mở tự đóng, việc tác giả
+/// đã đóng giữ nguyên để lần khôi phục không nhắc lại.
 pub(crate) fn sync_scene_time_reviews(
     tx: &Transaction<'_>,
     scope: Uuid,
@@ -471,22 +478,33 @@ pub(crate) fn sync_scene_time_reviews(
     reviews: &[SceneTimeReview],
     now: UtcMs,
 ) -> Result<(), AppError> {
+    struct Saved {
+        open: bool,
+        by_app: bool,
+        missing: Option<String>,
+    }
     let mut saved = tx
         .prepare_cached(
-            "SELECT target_id, state, json_extract(payload,'$.missing') FROM review_queue
+            "SELECT target_id, state='open', closed_by IS 'app', json_extract(payload,'$.missing')
+             FROM review_queue
              WHERE source_part='m05_cal' AND item_kind='scene_missing_time' AND context_id=?1
                AND target_id IS NOT NULL",
         )?
         .query_map([context.to_bytes()], |r| {
             Ok((
                 Uuid::from_bytes(r.get(0)?),
-                (r.get::<_, String>(1)?, r.get::<_, Option<String>>(2)?),
+                Saved {
+                    open: r.get(1)?,
+                    by_app: r.get(2)?,
+                    missing: r.get(3)?,
+                },
             ))
         })?
         .collect::<Result<HashMap<_, _>, _>>()?;
     let close = |scene: Uuid| {
         tx.prepare_cached(
-            "UPDATE review_queue SET state='done', resolved_utc_ms=?2
+            "UPDATE review_queue SET state='done', closed_by='app',
+                 resolved_utc_ms=iif(state='done',resolved_utc_ms,?2)
              WHERE source_part='m05_cal' AND dedupe_key=?1",
         )?
         .execute(params![format!("scene:{scene}"), now])
@@ -494,13 +512,13 @@ pub(crate) fn sync_scene_time_reviews(
     for item in reviews {
         let old = saved.remove(&item.scene);
         let Some(missing) = item.missing else {
-            // Đủ giờ thì lần bỏ qua cũng hết hiệu lực, thiếu lại sau này là việc mới.
-            if old.is_some_and(|(state, _)| state == "open" || state == "dismissed") {
+            // Đủ giờ thì dấu của tác giả cũng hết hiệu lực, thiếu lại sau này là việc mới.
+            if old.is_some_and(|old| !old.by_app) {
                 close(item.scene)?;
             }
             continue;
         };
-        if old.is_some_and(|(state, code)| state != "done" && code.as_deref() == Some(missing)) {
+        if old.is_some_and(|old| !old.by_app && old.missing.as_deref() == Some(missing)) {
             continue;
         }
         tx.prepare_cached(
@@ -508,7 +526,8 @@ pub(crate) fn sync_scene_time_reviews(
                                       dedupe_key, target_id, target_kind, payload, created_utc_ms)
              VALUES(?1, ?2, ?3, 'm05_cal', 'scene_missing_time', ?4, ?5, 'tl_scene', ?6, ?7)
              ON CONFLICT(source_part,dedupe_key) DO UPDATE
-             SET state='open', resolved_utc_ms=NULL, payload=excluded.payload",
+             SET state='open', resolved_utc_ms=NULL, payload=excluded.payload, closed_by=NULL,
+                 created_utc_ms=iif(state='open',created_utc_ms,excluded.created_utc_ms)",
         )?
         .execute(params![
             Uuid::new_v4().as_bytes(),
@@ -520,15 +539,15 @@ pub(crate) fn sync_scene_time_reviews(
             now,
         ])?;
     }
-    for (scene, (state, _)) in saved {
-        if state == "open" {
+    for (scene, old) in saved {
+        if old.open {
             close(scene)?;
         }
     }
     Ok(())
 }
 
-/// Đóng các việc đang mở khi Lưu trữ mệnh đề, giữ các việc đã bỏ qua.
+/// Đóng các việc đang mở khi Lưu trữ mệnh đề, giữ các việc tác giả đã đóng.
 pub(crate) fn close_turn_reviews(
     tx: &Transaction<'_>,
     ctx: ContextId,
@@ -536,7 +555,8 @@ pub(crate) fn close_turn_reviews(
     now: UtcMs,
 ) -> Result<(), AppError> {
     tx.execute(
-        "UPDATE review_queue SET state='done', resolved_utc_ms=?3 WHERE source_part='m06_prop'
+        "UPDATE review_queue SET state='done', closed_by='app', resolved_utc_ms=?3
+ WHERE source_part='m06_prop'
  AND item_kind='turn_orphaned' AND context_id=?1 AND target_id=?2 AND state='open'",
         params![ctx.to_bytes(), id.as_bytes(), now],
     )?;
