@@ -612,3 +612,52 @@ test("moving a document moves its frame and all its marks", () => {
   assert.deepEqual(contexts(moved), ["c2", "c2", "c1"]);
   assert.equal(m.rehomeDoc(moved, { doc_id: "d1", context_id: "c2" }), moved);
 });
+
+const profile = (id, title = id) => ({
+  docId: "",
+  screen: { id: "wiki-profile", params: { id } },
+  title,
+  label: title,
+  role: "doc",
+});
+
+test("a screen frame is found by its screen and parameters, never by a document", () => {
+  let space = m.createDocWorkspace({ ...draft("d1"), contextId: "c1" });
+  const plan = (screen) =>
+    m.planFrame(space, "", MARK_AREA, undefined, screen).kind;
+  assert.equal(plan(profile("p1").screen), "open");
+  space = assertInvariants(m.openFrameInNewTab(space, profile("p1")));
+  assert.equal(plan(profile("p1").screen), "reveal");
+  assert.equal(plan(profile("p2").screen), "open");
+  assert.equal(
+    plan({ id: "timeline", params: profile("p1").screen.params }),
+    "open",
+  );
+  assert.equal(m.findDoc(space, ""), null);
+});
+
+test("a screen frame moves on in place and never takes the edit right", () => {
+  let space = m.createDocWorkspace({ ...draft("d1"), contextId: "c1" });
+  const main = m.findMain(space).frame.id;
+  space = m.openFrame(
+    m.setLayout(space, space.activeId, "col2"),
+    space.activeId,
+    profile("p1"),
+  );
+  const { id } = m.findDoc(space, "", undefined, profile("p1").screen).frame;
+  assert.equal(m.setMain(space, id), space);
+  assert.equal(m.takeEdit(space, id), space);
+  const next = profile("p2", "Hạnh");
+  space = assertInvariants(
+    m.setFrameScreen(space, id, next.screen, next.title),
+  );
+  assert.deepEqual(m.findFrame(space, id).frame, { ...next, id });
+  assert.equal(m.setFrameScreen(space, main, next.screen, "x"), space);
+  // Đóng bản chính thì mở lại Doc vào ô trống, không thay khung màn.
+  space = m.placeDoc(m.closeFrame(space, main), {
+    ...draft("d2"),
+    contextId: "c1",
+  });
+  assert.equal(m.findMain(space).frame.docId, "d2");
+  assert.equal(m.findFrame(space, id).frame.title, "Hạnh");
+});
