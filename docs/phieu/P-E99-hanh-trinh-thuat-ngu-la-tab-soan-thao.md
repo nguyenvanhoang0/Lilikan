@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Hành trình viết, Thuật ngữ bản dịch.
 - **Bản sửa của** Không có. TL viết 29/12 theo A1.2 #119 (chủ dự án chốt 29/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 8. TL sửa 30/12 theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371). Phần trang Truyện và địa chỉ tách sang P-F61. TL chốt 30/12 theo mô phỏng vòng 2 [#1381](https://github.com/nguyenvanhoang0/Lilikan/pull/1381).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1381 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1381 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-E12](P-E12-thuat-ngu-ban-dich.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1201); **Mở khóa** [P-F61](P-F61-soan-thao-mo-khi-chua-co-chuong.md)
 
 ## Mục lục đọc
