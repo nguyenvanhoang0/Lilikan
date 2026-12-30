@@ -4,8 +4,8 @@ import { createSubscriber } from "svelte/reactivity";
 import type { DocContent } from "../../editor/create-editor";
 import { SAMPLE_WORKSPACE } from "../../samples/workspace";
 import type { ViewState } from "../../shell/view-state";
+import { ideaText } from "../../workspace/idea-text";
 import {
-  ideaText,
   isAttached,
   type AttachTarget,
   type Idea,

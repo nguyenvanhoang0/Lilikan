@@ -42,7 +42,15 @@ export interface FeatureView {
   shortKey?: string;
   // Mở không kèm tham số trong tuyến thì màn không có gì để hiện, nên Bảng lệnh bỏ qua.
   needsParams?: boolean;
+  // Màn theo một Truyện (tham số `story`): Soạn thảo mở với Truyện của khung vừa viết (phiếu P-E99).
+  needsStory?: boolean;
+  // Mã tính năng: đang tắt thì Soạn thảo không có lối mở màn.
   feature?: string;
+  // Màn `story` nằm trong hàng tab của trang Truyện, không có trang riêng (phiếu P-F18; A1.2 #119). Nhận
+  // `params.story`. Màn `story` khác là liên kết ở đầu trang Truyện.
+  storyTab?: boolean;
+  // Nơi lõi xét `feature`; thiếu là ở Truyện. Phải trùng nơi chính màn đó hỏi, để lối mở và màn không nói khác nhau.
+  featureScope?: "library";
 }
 
 type Register = readonly FeatureView[];
@@ -105,6 +113,11 @@ export function featureViews(place?: FeaturePlace): readonly FeatureView[] {
 // Chỉ màn ở `register.ts`: Thư viện dùng để màn mẫu không lọt vào hình của app thật.
 export function realFeatureViews(place?: FeaturePlace): readonly FeatureView[] {
   return select(Object.values(real), place);
+}
+
+// Các tab sau «Quyển và Chương» của trang Truyện.
+export function storyTabViews(): readonly FeatureView[] {
+  return realFeatureViews("story").filter((view) => view.storyTab);
 }
 
 export function findFeatureView(id: string): FeatureView | undefined {

@@ -9,6 +9,7 @@ use super::{
         VolumeLifecycleAction, VolumeLifecycleHook, VolumeLifecycleOperation, move_placements,
     },
     volume_restore_items::{require_unchanged_volume, volume_items},
+    volume_undo::previous_placements,
 };
 use crate::{
     common::{
@@ -211,19 +212,22 @@ pub fn restore_chapter(
     )
 }
 /// Khôi phục đúng lượt của Quyển. Sai ngữ cảnh hoặc trùng mã lượt trả conflict.state.
+/// `hooks` trả cảnh dự kiến, ý tưởng, hồ sơ mà lượt cất đó đã dời và chưa bị dời tiếp về lại Quyển.
+/// Lỗi điểm nối quay lui cả lượt.
 pub fn restore_volume(
     vault: &Vault,
     req: LifecycleReq<VolumeId>,
     now: UtcMs,
-    hooks: &[&dyn NarrativeChangeHook],
+    hooks: &[&dyn VolumeLifecycleHook],
+    narrative: &[&dyn NarrativeChangeHook],
 ) -> Result<(), AppError> {
     apply(
         vault,
         req.map_id(req.id.0),
         Action::RestoreVolume,
         now,
-        &[],
         hooks,
+        narrative,
     )
 }
 impl<T> LifecycleReq<T> {
@@ -394,6 +398,20 @@ fn apply(
                     .into_iter()
                     .map(|item| item.restored(req.id))
                     .collect();
+                let placements = match root.archive_op_id {
+                    Some(archived) => previous_placements(tx, OpId(archived), ctx, Some("false"))?,
+                    None => vec![],
+                };
+                let lifecycle = VolumeLifecycleOperation {
+                    story_id: req.story_id,
+                    volume_id: VolumeId(req.id),
+                    context_id: ctx,
+                    op_id: req.op_id,
+                    action: VolumeLifecycleAction::Restore {
+                        placements: &placements,
+                    },
+                };
+                items.extend(move_placements(tx, &lifecycle, volume_hooks)?);
             }
         } else {
             let (shared, placed): (bool, bool) = tx.query_row(

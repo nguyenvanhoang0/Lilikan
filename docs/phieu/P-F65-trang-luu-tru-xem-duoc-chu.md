@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 14:00 (UTC+07:00)
 - **Ảnh hưởng đến** Lưu trữ, Thư viện, Tìm kiếm.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 13:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1311-luu-tru-xoa.md), MD-151 đến MD-154. TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G31](P-G31-luu-tru-ca-truyen.md), [P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md); **Mở khóa** —
+- **Cần có trước** [P-F73](P-F73-khung-danh-sach-va-trang-doc.md), [P-G31](P-G31-luu-tru-ca-truyen.md), [P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -36,7 +36,10 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 | 7 | Ý, hồ sơ Wiki | bấm tên thì mở trang của mục như nay |
 | 8 | Thư viện › Bản thảo: ⋯ của một nháp rời | có «Lưu trữ», cùng luồng, thông báo và Hoàn tác như trang Truyện ([P-E33](P-E33-luu-tru-tu-trang-truyen.md)) |
 | 9 | Tìm kiếm không có kết quả | thêm «Chưa tìm trong Lưu trữ.» kèm lối mở Lưu trữ |
-| 10 | Chương 20.000 tiếng; kho chỉ đọc; đọc lỗi | mở dưới 300 ms trên Linux; xem được, Khôi phục mờ kèm lý do; có Thử lại |
+| 10 | Chương 20.000 tiếng; kho chỉ đọc; đọc lỗi | mở dưới 300 ms trên Linux; xem được, Khôi phục mờ kèm lý do; có Thử lại, bấm xong focus về ô tìm |
+| 10b | Cuộn xuống hàng 22 bấm Khôi phục mà lỗi (kho bận) | báo ở thông báo nổi, nêu tên mục, có «Thử lại»; không để câu lỗi ngoài khung nhìn (HD-247) |
+| 10c | Khôi phục cả Quyển, từ nút ở hàng Quyển | thông báo có Hoàn tác: lõi đã nhận `undo_of_op_id` từ P-A81. Đường hai bước (Quyển rồi Chương) phải đảo cả hai; chưa làm được thì không hiện nút ở riêng đường này (HD-248) |
+| 10d | Vào bằng «Xem trong Lưu trữ» | mục đó được chọn và nhận focus, tới Khôi phục trong một, hai phím (HD-252) |
 | 11 | Truyện ở Lưu trữ | hàng Truyện, mở ra danh sách Chương (`vault_archive_list` với `story_id`, P-G31), bấm Chương nào xem Chương đó; «Khôi phục» ở hàng Truyện |
 | 12 | Chương cất riêng của một Truyện cũng đang ở Lưu trữ | vẫn có hàng, ghi «Truyện đang ở Lưu trữ», Khôi phục mờ kèm lý do |
 
@@ -48,8 +51,8 @@ Mở Lưu trữ, bấm «Chương 9»: chữ hiện ngay bên cạnh, bôi đo�
 
 - Khung chỉ đọc dùng lại phần dựng chữ của khung xem phiên bản; phần dùng chung đặt ở `app/src/lib/`, vì `features/` không import nhau.
 - [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) cũng sửa câu «không có kết quả»: bên gộp sau ghép thành một khối.
-- Hình theo A20 bản 30/12: danh sách và trang đọc, nút chỉ ở trang đọc, cuộn liền, không ô lọc. Phiếu này nhận luôn phần đổi hình của trang Lưu trữ. Khung danh sách dùng chung do một phiếu riêng dựng trước (đang chờ chủ dự án); chưa có thì TL chưa mở phiếu này.
-- Ô tìm của trang Lưu trữ lọc trên danh sách đã đọc, khớp cả dòng đầu, bỏ dấu như nay. Arc khi Timeline tắt: Khôi phục mờ, kèm nút mở Bộ công cụ đúng dòng Timeline.
+- Hình theo A20 bản 30/12: danh sách và trang đọc, nút chỉ ở trang đọc, cuộn liền, không ô lọc. Phiếu này nhận luôn phần đổi hình của trang Lưu trữ. Dùng khung danh sách của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md).
+- Ô tìm của trang Lưu trữ lọc trên danh sách đã đọc, khớp tên **như đang hiện** («Quyển 4»), dòng đầu, loại («Hồ sơ Wiki») và tên Truyện, vì ô lọc đã bỏ (HD-253); bỏ dấu như nay. Số mục đi kèm chỉ nêu khi có ghi chú hay hơn một bản thảo, cùng một phép đếm ở lưu trữ và khôi phục (HD-251). Công cụ đang tắt làm danh sách rỗng thì ghi «Không có mục nào đang hiện.» kèm nút mở Bộ công cụ (HD-254). Arc khi Timeline tắt: Khôi phục mờ, kèm nút mở Bộ công cụ đúng dòng Timeline.
 
 ## Miền hỗ trợ
 

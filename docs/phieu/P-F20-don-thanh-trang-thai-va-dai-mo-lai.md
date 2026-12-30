@@ -23,8 +23,8 @@
 | 8 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 64–82 | 64–82 | 333 |
 | 9 | `app/src/lib/features/resume/StatusBar.svelte` | dòng 110–165 | 110–165 | 280 |
 | 10 | `app/src/lib/ui/overlay/MenuList.svelte` | dòng 28–60 | 28–60 | 137 |
-| 11 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 117–149 | 117–149 | 111 |
-| 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 324–349 | 324–349 | 128 |
+| 11 | `app/src/lib/features/ideas/idea-editor.svelte.ts` | dòng 104–137 | 104–137 | 110 |
+| 12 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 283–300 | 283–300 | 83 |
 | 13 | `app/tests/resume.spec.js` | dòng 422–459 | 422–459 | 178 |
 
 ## Mục tiêu

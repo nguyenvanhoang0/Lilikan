@@ -262,7 +262,7 @@ test.describe("volumes", () => {
       "Lưu trữ Quyển 3 · Ra cửa sông và 5 mục đi kèm?",
     );
     await expect(dialog(page)).toContainText(
-      "Hồ sơ, ý tưởng và cảnh dự kiến của Quyển chuyển lên Truyện; Hoàn tác không đưa chúng về lại Quyển.",
+      "Hồ sơ, ý tưởng và cảnh dự kiến của Quyển chuyển lên Truyện; khôi phục Quyển thì chúng về lại.",
     );
     await inDialog(page, "Lưu trữ 6 mục").click();
     await expect(frame(page)).toContainText("Quyển 3 đang ở Lưu trữ.");

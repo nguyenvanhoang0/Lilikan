@@ -5,7 +5,8 @@
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import { ideaText, type SaveOutcome } from "./ideas";
+  import { ideaText } from "../../workspace/idea-text";
+  import type { SaveOutcome } from "./ideas";
 
   interface Props {
     value: string;

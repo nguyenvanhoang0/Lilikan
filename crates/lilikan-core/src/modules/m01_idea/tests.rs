@@ -969,6 +969,7 @@ mod package;
 mod sharing;
 mod target_filter;
 mod use_list;
+mod volume_restore;
 
 // Nghiệm thu P-B46: đi qua cùng hợp đồng JSON với adapter.
 fn idea_page(vault: &Vault, mut filters: serde_json::Value) -> serde_json::Value {

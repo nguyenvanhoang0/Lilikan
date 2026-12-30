@@ -29,7 +29,8 @@
     filterBy: (change: Partial<ReviewFilter>) => void;
     clearFilter: () => void;
     openPage: (next: number) => void;
-    onback: () => void;
+    // Thiếu: màn nằm trong hàng tab của trang Truyện, tên Truyện và lối về đã ở trên (phiếu P-F18).
+    onback?: () => void;
     onlibrary: () => void;
     retry: () => void;
     page: number;
@@ -84,16 +85,22 @@
 </script>
 
 <div class="queue" bind:this={root}>
-  <header>
-    <div>
-      <p class="crumb">{t("review_queue.crumb", { story })}</p>
-      <h1 tabindex="-1" bind:this={heading}>{t("review_queue.title")}</h1>
-    </div>
-    <Button
-      label={t("review_queue.back_to_story", { story })}
-      onclick={onback}
-    />
-  </header>
+  {#if onback}
+    <header>
+      <div>
+        <p class="crumb">{t("review_queue.crumb", { story })}</p>
+        <h1 tabindex="-1" bind:this={heading}>{t("review_queue.title")}</h1>
+      </div>
+      <Button
+        label={t("review_queue.back_to_story", { story })}
+        onclick={onback}
+      />
+    </header>
+  {:else}
+    <h2 class="hidden" tabindex="-1" bind:this={heading}>
+      {t("review_queue.title")}
+    </h2>
+  {/if}
 
   {#if problem}
     <Band tone="error">
@@ -221,6 +228,16 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
+  }
+
+  .hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* Tiêu đề 28 px của bản sao, gấp đôi cỡ chữ thường. */

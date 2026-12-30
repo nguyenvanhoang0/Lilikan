@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 20:10 (UTC+07:00)
 - **Ảnh hưởng đến** hộp Xóa Quyển, hộp Lưu trữ cả Quyển.
-- **Bản sửa của** Không có. Gộp P-E66 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo A20 mục 1, đặc tả 02/12 §3 (chốt 25/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). Bất biến 4 của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đang luôn chuyển các mục này về Truyện. Chủ dự án chốt 30/12 14:09 theo đề xuất.
+- **Bản sửa của** Không có. Gộp P-E66 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo A20 mục 1, đặc tả 02/12 §3 (chốt 25/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). Bất biến 4 của [P-A60](P-A60-luu-tru-chuong-va-bao-mo-dun.md) đang luôn chuyển các mục này về Truyện. Chủ dự án chốt 30/12 14:09 theo đề xuất. TL sửa 30/12 theo [đối chiếu giao diện 20:13](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2013-luu-tru.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N2, N6), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G33](P-G33-lay-lai-quyen-du-moi-thu.md) ([P-M87](P-M87-ho-so-wiki-theo-quyen.md) đã gộp #1197) ([P-E33](P-E33-luu-tru-tu-trang-truyen.md) đã gộp #1247); **Mở khóa** —
@@ -57,6 +57,7 @@ Quyển 3 có 2 hồ sơ, 3 ý tưởng, 1 cảnh dự kiến riêng. Lưu trữ
 - Hai lệnh sẵn có thêm trường tùy chọn: danh sách công cụ cần nâng mức; cờ cho mục đi theo. Bản xem trước (`vault_archive_preview`) trả số hồ sơ, ý tưởng, cảnh dự kiến và công cụ ở mức cao hơn.
 - Sửa kèm câu ở hộp Lưu trữ: bỏ vế «chuyển sang Neo cần gắn lại» ở `chapter_note_timeline`, `volume_note`, thay bằng «Cảnh trên Timeline giữ lại, khôi phục Chương thì trở về đúng chỗ.», nếu P-E33 (#1247) chưa sửa.
 - N2 không ghi bảng của M1, M2, M4: gọi ca dùng của chủ bảng trong cùng giao dịch.
+- Menu ⋯ của Chương **không** thêm «Xóa»: «Lưu trữ» cho cùng kết quả và nói rõ hơn; phím Delete ở hàng Chương mở cùng lượt Lưu trữ. A20 vẽ «Xóa»: ghi Chỗ lệch (HD-250).
 
 ## Miền hỗ trợ
 

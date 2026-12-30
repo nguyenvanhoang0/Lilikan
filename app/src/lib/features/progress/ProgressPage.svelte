@@ -72,6 +72,8 @@
     onretry: () => void;
     // Về trang Truyện.
     onstory: () => void;
+    // Nằm trong hàng tab của trang Truyện: tên Truyện và lối về đã ở trên (phiếu P-F18).
+    embedded?: boolean;
   }
 
   let {
@@ -85,6 +87,7 @@
     onsend,
     onretry,
     onstory,
+    embedded = false,
   }: Props = $props();
 
   const TABS: readonly ProgressTab[] = ["chapters", "stock", "records"];
@@ -668,17 +671,25 @@
 
 <div class="page">
   <header>
-    <div>
-      <p class="crumb">
-        {t("progress.crumb", { story: data.story_title })}
-      </p>
-      <h1 bind:this={heading} tabindex="-1">{t("progress.title")}</h1>
-    </div>
+    {#if embedded}
+      <h2 class="hidden" bind:this={heading} tabindex="-1">
+        {t("progress.title")}
+      </h2>
+    {:else}
+      <div>
+        <p class="crumb">
+          {t("progress.crumb", { story: data.story_title })}
+        </p>
+        <h1 bind:this={heading} tabindex="-1">{t("progress.title")}</h1>
+      </div>
+    {/if}
     <div class="commands">
-      <Button
-        label={t("progress.to_story", { story: data.story_title })}
-        onclick={onstory}
-      />
+      {#if !embedded}
+        <Button
+          label={t("progress.to_story", { story: data.story_title })}
+          onclick={onstory}
+        />
+      {/if}
       {#if publishing && (!onadd || data.targets.length)}
         <Button
           label={t("progress.record_command")}
@@ -750,6 +761,16 @@
 
   p {
     margin: 0;
+  }
+
+  .hidden {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .crumb,

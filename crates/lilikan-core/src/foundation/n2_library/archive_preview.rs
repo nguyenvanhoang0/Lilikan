@@ -91,7 +91,8 @@ pub(super) fn read_preview(
             draft_context(tx, id)?;
             require_active(tx, id, "doc")?;
             Ok(tx.query_row(
-                "SELECT title,(SELECT count(*) FROM doc_versions WHERE doc_id=?1)
+                "SELECT title,(SELECT count(*) FROM doc_versions JOIN objects ON object_id=version_id
+                               WHERE doc_id=?1 AND lifecycle<>'purged_stub')
                  FROM docs WHERE doc_id=?1",
                 [id.as_bytes()],
                 |r| {

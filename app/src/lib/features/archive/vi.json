@@ -86,7 +86,7 @@
   "archive.preview.read_failed": "Chưa đọc được các mục đi cùng nên chưa lưu trữ. {reason}",
   "archive.preview.volume_lead": "Quyển rời {story}. Các mục dưới đi cùng lượt này và trở lại cùng nhau khi khôi phục.",
   "archive.preview.volume_lead_alone": "Quyển rời {story}. Không có Chương hay bản thảo nào đi cùng.",
-  "archive.preview.volume_note": "Hồ sơ, ý tưởng và cảnh dự kiến của Quyển chuyển lên Truyện; Hoàn tác không đưa chúng về lại Quyển. Cảnh neo vào các Chương này chuyển sang Neo cần gắn lại.",
+  "archive.preview.volume_note": "Hồ sơ, ý tưởng và cảnh dự kiến của Quyển chuyển lên Truyện; khôi phục Quyển thì chúng về lại. Cảnh neo vào các Chương này chuyển sang Neo cần gắn lại.",
   "archive.purge.done_uses": "Đã xóa vĩnh viễn «{name}». {count} chỗ trỏ tới hồ sơ giờ hiện «Hồ sơ đã xóa».",
   "archive.purge.kept_chapters": "{count} Chương lưu trữ riêng của Quyển này được giữ lại, khi khôi phục sẽ về ngoài Quyển.",
   "archive.purge.kept_drafts": "{count} bản thảo lưu trữ riêng của Quyển này được giữ lại, khi khôi phục sẽ về Bản thảo của Truyện.",
