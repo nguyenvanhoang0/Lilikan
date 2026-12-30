@@ -9,21 +9,21 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F18`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F18`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/library/StoryPage.svelte` | dòng 409–494 | 409–494 | 156 |
+| 1 | `app/src/lib/features/library/StoryPage.svelte` | dòng 409–494 | 409–494 | 199 |
 | 2 | `app/src/lib/shell/LibraryGroups.svelte` | dòng 1–97 | 1–97 | 467 |
-| 3 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 243 |
-| 4 | `app/src/app/router.ts` | dòng 60–125 | 60–125 | 359 |
-| 5 | `app/src/app/App.svelte` | dòng 975–989 | 975–989 | 81 |
+| 3 | `app/src/lib/shell/registry.ts` | dòng 1–45 | 1–45 | 266 |
+| 4 | `app/src/app/router.ts` | dòng 60–125 | 60–125 | 415 |
+| 5 | `app/src/app/App.svelte` | dòng 975–989 | 975–989 | 63 |
 | 6 | `docs/thiet-ke/bang/B2-Chi-tiet-truyen.dc.html` | dòng 166–173 | 166–173 | 123 |
 | 7 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–129 | 129–129 | 132 |
-| 8 | `app/src/lib/ui/basic/Tabs.svelte` | dòng 43–80 | 43–80 | 117 |
-| 9 | `app/src/app/App.svelte` | dòng 367–395 | 367–395 | 172 |
-| 10 | `app/src/app/App.svelte` | dòng 863–902 | 863–902 | 214 |
-| 11 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 530–545 | 530–545 | 79 |
+| 8 | `app/src/lib/ui/basic/Tabs.svelte` | dòng 43–80 | 43–80 | 210 |
+| 9 | `app/src/app/App.svelte` | dòng 367–395 | 367–395 | 128 |
+| 10 | `app/src/app/App.svelte` | dòng 863–902 | 863–902 | 112 |
+| 11 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 530–545 | 530–545 | 80 |
 | 12 | `app/src/lib/features/review-queue/ReviewQueue.svelte` | dòng 79–182 | 79–182 | 373 |
 
 ## Mục tiêu
@@ -85,4 +85,14 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12. Đọc thêm vì phải nối hay sửa: phần còn lại của `StoryPage`, `ProgressPage`, `QueuePanel`; `StoryProgress`, `LiveQueue`, `story-reader`, `scope-features`, `pending-saves`; ca 5 của P-F62; mô phỏng #1329, #1339.
+- **Đã xong** Trang Truyện có hàng tab «Quyển và Chương», Cần xử lý, Tiến độ. Địa chỉ `#/story/<id>?tab=<id màn>`; địa chỉ cũ `#/p/<id>?story=` tự đổi sang địa chỉ này. Màn thành tab bằng `storyTab` ở `register.ts`, nên P-F41 chỉ cần khai ở Wiki và Ý tưởng. `Tabs` có prop `controlled`.
+- **Ca 6** `StoryProgress` báo cờ thêm một lần khi tác giả bấm «Tiếp tục»; trang Truyện rời tab lúc đó.
+- **Ca 9** Trang Truyện hỏi `tl.lin` ở từng Quyển khi Truyện tắt. Trang Quyển và màn Timeline vẫn thuộc P-F62.
+- **Bộ thử đã đổi** `story-progress.spec.js`, `live-review.spec.js`, `resume.spec.js`: địa chỉ, liên kết thành tab, khung `data-feature-frame` thành nội dung tab, tiêu đề cấp 2, bỏ nút «Về Truyện». Riêng `live-review` bỏ phép đo tiêu đề 28 px, và chỉ đếm lượt đọc Chương có nêu ngữ cảnh vì trang Truyện bọc ngoài cũng đọc danh sách này. Màn mẫu giữ đầu trang cũ nên `progress.spec.js`, `review-queue.spec.js` không đổi.
+- **Kiểm** @KIEM@
+- **Chỗ lệch bản sao** B2 có biểu tượng và số đếm ở tab; mã chưa có, vì dùng lại dải tab của Thư viện. Cỡ tab chép ở `StoryPage`: tách thành phần chung làm `LibraryGroups.svelte` ngắn đi, khiến mục lục của P-E73 và P-E91 trỏ ra ngoài tệp.
+- **Còn mở** Người kiểm xem hình trên Windows; [nợ hình](../phat-trien/no-hinh/P-F18.md). Kế: P-F41.
+- **Tiêu hao** không đo được hạn mức; một phiên; ngữ cảnh ước quá mốc 150k ở phần kiểm và bàn giao.
+
+**Câu hỏi cho TL** Địa chỉ `?tab=` là tên do người làm chọn vì phiếu và đặc tả chưa nêu. Giữ được không?

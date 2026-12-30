@@ -9,7 +9,10 @@
     sendPendingSaves,
   } from "../lib/workspace/pending-saves";
   import { provideCommands } from "../lib/bridge/app-commands";
-  import { createScopeFeatures } from "../lib/bridge/scope-features";
+  import {
+    createScopeFeatures,
+    type ScopeFeatures,
+  } from "../lib/bridge/scope-features";
   import type {
     BackupFailure,
     BackupSample,
@@ -71,6 +74,7 @@
   import type { DocId } from "../lib/types/gen/DocId";
   import type { DocTarget } from "../lib/types/gen/DocTarget";
   import type { OpId } from "../lib/types/gen/OpId";
+  import type { ScopeTarget } from "../lib/types/gen/ScopeTarget";
   import type { StoryId } from "../lib/types/gen/StoryId";
   import type { VaultBackupTrigger } from "../lib/types/gen/VaultBackupTrigger";
   import type { VaultFolderBackup } from "../lib/types/gen/VaultFolderBackup";
@@ -136,6 +140,8 @@
     findFeatureView,
     loadSampleViews,
     realFeatureViews,
+    storyTabViews,
+    type FeatureView,
   } from "../lib/shell/registry";
   import type { FrameGap } from "../lib/features/studio-tabs/layout";
   import { rehomeDoc, type Workspace } from "../lib/features/studio-tabs/tabs";
@@ -192,6 +198,14 @@
     },
   };
   let route = $state<Route>(parseRoute(untrack(() => initialHash)));
+  // Mở app bằng địa chỉ cũ của một tab trang Truyện: thay ngay bằng địa chỉ hiện tại (phiếu P-F18).
+  untrack(() => {
+    if (
+      initialHash.startsWith("#/p/") &&
+      (route.page === "story" || route.page === "library")
+    )
+      replaceRoute(route);
+  });
   // Mở kho: đang mở, tác giả bấm Hủy hộp chọn, lỗi, đọc điểm Viết tiếp lỗi, hoặc đã mở.
   let phase = $state<
     | "opening"
@@ -286,12 +300,21 @@
   // `vault_status.read_only` của lượt mở kho: khai báo trước `provideCommands` để màn đăng ký đọc được ngay (P-C26).
   // Trang Truyện, trang Quyển và Studio không cho đổi tên (P-B57), mọi màn không cho tạo bản thảo (P-B59).
   let vaultReadOnly = $state(false);
-  const scopeFeatures = untrack(() =>
+  // Tăng khi một màn báo cờ đã nhớ không còn đúng, để trang Truyện đọc lại các tab (phiếu P-F18).
+  let flagsVersion = $state(0);
+  const featureCache = untrack(() =>
     createScopeFeatures({
       cfgScopeGet: (req) => commands.cfgScopeGet(req),
       vaultFolder: () => vaultFolder,
     }),
   );
+  const scopeFeatures: ScopeFeatures = {
+    ...featureCache,
+    invalidate(target) {
+      featureCache.invalidate(target);
+      flagsVersion += 1;
+    },
+  };
   // Lệnh cho các màn ở `register.ts` (phiếu P-B97).
   untrack(() =>
     provideCommands({
@@ -396,30 +419,82 @@
   let trail = $state.raw<readonly Route[]>([]);
   const inFeature = $derived(route.page === "feature");
   const storyViews = realFeatureViews("story");
-  let storyLinks = $state.raw<typeof storyViews>([]);
+  // Đổi tab đổi tuyến nhưng không đổi Truyện, nên cờ chỉ đọc lại khi vào trang hay khi có màn báo (phiếu P-F18).
+  // Lõi từ chối đọc khi kho chưa mở.
+  const flagStory = $derived(
+    route.page === "story" && phase === "ready" ? route.storyId : null,
+  );
+  let storyFlags = $state.raw<Record<string, boolean> | "unread" | "failed">(
+    "unread",
+  );
+  let flagsOf: StoryId | null = null;
   $effect(() => {
-    // Lõi từ chối đọc khi kho chưa mở, và kho không có nơi lưu thì không có thay đổi nào để đọc lại.
-    if (route.page !== "story" || phase !== "ready") return;
-    const id = route.storyId;
+    const id = flagStory;
+    void flagsVersion;
+    if (id !== flagsOf) {
+      flagsOf = id;
+      storyFlags = "unread";
+    }
     const keys = storyViews.flatMap((v) => (v.feature ? [v.feature] : []));
-    storyLinks = storyViews.filter((v) => !v.feature);
+    if (id === null || keys.length === 0) return;
     let active = true;
-    if (keys.length)
-      void scopeFeatures.read({ kind: "story", id }, keys).then(
-        (enabled) => {
-          if (active)
-            storyLinks = storyViews.filter(
-              (v) => !v.feature || enabled[v.feature],
-            );
-        },
-        () => {
-          /* Khi chưa đọc được, chỉ hiện các màn không cần tính năng. */
-        },
-      );
+    // Đọc lỗi thì tab cần cờ biến mất. Đã biết cờ thì giữ; màn đang mở còn phần chưa lưu thì chưa gỡ.
+    const failed = async () => {
+      if (!active || storyFlags !== "unread") return;
+      if (hasPendingSaves() && (await sendPendingSaves()) !== "done") return;
+      if (active && storyFlags === "unread") storyFlags = "failed";
+    };
+    void scopeFeatures.read({ kind: "story", id }, keys).then(
+      (enabled) => {
+        if (active) storyFlags = enabled;
+      },
+      () => void failed(),
+    );
     return () => {
       active = false;
     };
   });
+
+  // `null`: chưa đọc xong.
+  function viewEnabled({ feature }: FeatureView): boolean | null {
+    if (!feature) return true;
+    if (storyFlags === "unread") return null;
+    return storyFlags !== "failed" && storyFlags[feature] === true;
+  }
+
+  const storyLinks = $derived(
+    storyViews.filter((view) => !view.storyTab && viewEnabled(view)),
+  );
+  // Tab mà địa chỉ nêu còn hiện khi chưa đọc xong cờ, và khi công cụ đã tắt mà cổng chờ còn giữ màn lại.
+  const storyTabs = $derived.by(() => {
+    const open = route.page === "story" ? route.tab : undefined;
+    return storyTabViews().filter(
+      (view) =>
+        viewEnabled(view) || (view.id === open && storyFlags !== "failed"),
+    );
+  });
+  // Công cụ của tab đang mở đã tắt: về tab đầu qua cổng chờ. Còn lượt ghi bị từ chối thì cổng giữ lại, và màn báo
+  // cờ lần nữa khi tác giả bấm «Tiếp tục».
+  $effect(() => {
+    if (route.page !== "story" || typeof storyFlags === "string") return;
+    const { storyId, tab } = route;
+    const view = storyTabViews().find(({ id }) => id === tab);
+    if (view === undefined || viewEnabled(view)) return;
+    untrack(() => {
+      if (leavingTo === null) leaveFor({ page: "story", storyId });
+    });
+  });
+
+  async function timelineReachable(
+    storyId: StoryId,
+    volumes: readonly VolumeId[],
+  ): Promise<boolean> {
+    const on = (target: ScopeTarget) =>
+      scopeFeatures.isEnabled(target, "tl.lin");
+    if (await on({ kind: "story", id: storyId })) return true;
+    const each = volumes.map((id) => on({ kind: "volume", id }));
+    return (await Promise.all(each)).includes(true);
+  }
   const libraryGroups = realFeatureViews("library");
   const toast = $derived(currentToast());
 
@@ -901,6 +976,13 @@
     return visited < 0 ? here : here.slice(visited + 1);
   }
 
+  // Thay địa chỉ cũ, để Lùi không đưa lại về Truyện không còn.
+  function leaveMissingStory() {
+    const next: Route = { page: "library" };
+    replaceRoute(next);
+    show(next);
+  }
+
   function setFeatureParams(id: string, params: URLSearchParams) {
     route = { page: "feature", id, params };
     replaceRoute(route, trail);
@@ -917,7 +999,12 @@
     const returning = trail.some(({ page }) => page === next.page);
     trail = trailTo(next).map(settle);
     const opener = trail[0] ?? { page: "library" };
-    if (next.page === "feature" || next.page === "studio")
+    // Trang Truyện: địa chỉ cũ của một tab, hay tab vừa bị tắt, đổi thành địa chỉ hiện tại ngay trong mục lịch sử đó.
+    if (
+      next.page === "feature" ||
+      next.page === "studio" ||
+      next.page === "story"
+    )
       replaceRoute(next, trail);
     if (next.page === "settings" && route.page !== "settings") {
       settingsReturn = opener;
@@ -1002,6 +1089,10 @@
       replaceRoute(route, trail);
       return;
     }
+    leaveFor(next);
+  }
+
+  function leaveFor(next: Route) {
     if (route.page !== "studio" && !hasPendingSaves()) {
       show(next);
       return;
@@ -1048,6 +1139,7 @@
     startError = null;
     // Địa chỉ chỉ định một màn thì ở lại màn đó, như Cài đặt.
     const staysPut = () =>
+      (route.page === "story" && route.tab !== undefined) ||
       route.page === "settings" ||
       route.page === "feature" ||
       route.page === "feature_list";
@@ -1093,11 +1185,7 @@
       settingsBackup ? readLastBackup(settingsBackup.commands, scope) : null,
     backupChanges,
     onreview: (story: StoryId) =>
-      navigate({
-        page: "feature",
-        id: "review-queue",
-        params: new URLSearchParams({ story }),
-      }),
+      navigate({ page: "story", storyId: story, tab: "review-queue" }),
     onbackup: () => navigate({ page: "settings", data: true }),
   });
 
@@ -1758,6 +1846,11 @@
           params: new URLSearchParams({ story: storyId }),
         }),
       }))}
+      tabs={storyTabs}
+      tab={route.tab}
+      ontab={(tab: string | undefined) =>
+        navigate({ page: "story", storyId, ...(tab ? { tab } : {}) })}
+      onmissing={route.lenient ? leaveMissingStory : undefined}
       journeyHref={routeHref({
         page: "feature",
         id: "journey",
@@ -1768,8 +1861,8 @@
         id: "timeline",
         params: new URLSearchParams({ story: storyId }),
       })}
-      timelineEnabled={() =>
-        scopeFeatures.isEnabled({ kind: "story", id: storyId }, "tl.lin")}
+      timelineEnabled={(volumes: readonly VolumeId[]) =>
+        timelineReachable(storyId, volumes)}
       termsHref={routeHref({
         page: "feature",
         id: "translation-terms",
@@ -1871,7 +1964,7 @@
     {@const { id, params } = route}
     {@const view = findFeatureView(id)}
     {#if view}
-      {#key id === "progress" ? params.toString() + id : id}
+      {#key id}
         <FeatureFrame
           {view}
           {params}

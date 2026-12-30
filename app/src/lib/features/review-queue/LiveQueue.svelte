@@ -241,7 +241,6 @@
       void load(false, n);
     }
   }}
-  onback={() => app.navigate({ page: "story", storyId })}
   onlibrary={library}
   retry={() => {
     heading.focus();
