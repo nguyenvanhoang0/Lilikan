@@ -222,13 +222,22 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-212 | 🟡 | Wiki × Timeline (mẫu) | Khung Tại mốc in giá trị hai lần; Sửa, Gỡ nằm trong ⋯ xa chữ | TL nhận: P-F68 |
 | HD-213 | 🟡 | Wiki × Timeline (mẫu) | Rê băng không thấy hiệu lực và căn cứ | TL nhận: P-F68 |
 | HD-214 | 🟡 | Wiki × Timeline (mẫu) | Tab Soạn thảo vẫn có đường dẫn và tiêu đề lớn; TL chọn chuẩn A0 hay A25 | TL nhận: P-F68 |
-| HD-215 | 🟠 | Phiên bản và so sánh | So sánh ở khung Phụ quá hẹp: cửa sổ 1.600 đến 1.900 px mỗi bản còn 90 đến 150 px chữ, trong khi 1.440 px có 332 px | mở |
-| HD-216 | 🟠 | Phiên bản và so sánh | Vừa mở So sánh trong Soạn thảo, ← → không chạy cho tới khi Tab vào trang | mở |
-| HD-217 | 🟠 | Phiên bản và so sánh | Khung bản cũ ghi vai trò «Tài liệu», bên trong ghi «Khung Phụ»; hai dòng đầu, hai nút đóng | mở |
-| HD-218 | 🟠 | Phiên bản và so sánh | «Chưa có mốc để so sánh» hiện ngay trên «Các mốc (3)»; kho chỉ đọc vẫn khuyên lưu phiên bản | mở |
-| HD-219 | 🟠 | Phiên bản và so sánh | Hàng phiên bản chỉ có giờ tạo, thiếu lần sửa cuối và số tiếng; chưa phiếu nào nhận | mở |
-| HD-220 | 🟡 | Phiên bản và so sánh | Đóng So sánh hay khung Phụ thì focus về `body`; P-F46 mới nhận khi mở ở tab | mở |
-| HD-221 | 🟡 | Phiên bản và so sánh | Bề rộng cột mặc định: ba nút xếp ba dòng, mỗi hàng cao 212 đến 240 px | mở |
-| HD-222 | 🟡 | Phiên bản và so sánh | Hộp Đặt làm bản chính, Khôi phục mở với focus ở nút × | mở |
-| HD-223 | 🟡 | Phiên bản và so sánh | Mốc không có số; dòng đầu trong khung của một mốc ghi «v1», mất giờ | mở |
-| HD-224 | 🟡 | Phiên bản và so sánh | Đầu tài liệu không có nhãn phiên bản; Bản đồ phiên bản cũng chưa có phiếu | mở |
+| HD-215 | 🟠 | Phiên bản và so sánh | So sánh ở khung Phụ quá hẹp: cửa sổ 1.600 đến 1.900 px mỗi bản còn 90 đến 150 px chữ, trong khi 1.440 px có 332 px | TL nhận: P-F69 |
+| HD-216 | 🟠 | Phiên bản và so sánh | Vừa mở So sánh trong Soạn thảo, ← → không chạy cho tới khi Tab vào trang | TL nhận: P-F69 |
+| HD-217 | 🟠 | Phiên bản và so sánh | Khung bản cũ ghi vai trò «Tài liệu», bên trong ghi «Khung Phụ»; hai dòng đầu, hai nút đóng | TL nhận: P-F69 |
+| HD-218 | 🟠 | Phiên bản và so sánh | «Chưa có mốc để so sánh» hiện ngay trên «Các mốc (3)»; kho chỉ đọc vẫn khuyên lưu phiên bản | TL nhận: P-F69 |
+| HD-219 | 🟠 | Phiên bản và so sánh | Hàng phiên bản chỉ có giờ tạo, thiếu lần sửa cuối và số tiếng; chưa phiếu nào nhận | TL nhận: P-F69 (số tiếng từng phiên bản để ngoài) |
+| HD-220 | 🟡 | Phiên bản và so sánh | Đóng So sánh hay khung Phụ thì focus về `body`; P-F46 mới nhận khi mở ở tab | TL nhận: P-F69 |
+| HD-221 | 🟡 | Phiên bản và so sánh | Bề rộng cột mặc định: ba nút xếp ba dòng, mỗi hàng cao 212 đến 240 px | TL nhận: P-F69 |
+| HD-222 | 🟡 | Phiên bản và so sánh | Hộp Đặt làm bản chính, Khôi phục mở với focus ở nút × | TL nhận: P-F69 |
+| HD-223 | 🟡 | Phiên bản và so sánh | Mốc không có số; dòng đầu trong khung của một mốc ghi «v1», mất giờ | TL nhận: P-F69 |
+| HD-224 | 🟡 | Phiên bản và so sánh | Đầu tài liệu không có nhãn phiên bản; Bản đồ phiên bản cũng chưa có phiếu | TL nhận: P-F47 (giữ nhãn ở thanh trạng thái) |
+| HD-225 | 🟠 | Hành trình viết và Mục tiêu | Ngày «Chưa đo» ở Sản lượng bấm vào lại ghi «Ngày này không có phiên viết.»; danh sách Phiên không có hàng «Chưa đo» | mở |
+| HD-226 | 🟠 | Hành trình viết và Mục tiêu | Đọc lỗi, kể cả khi chỉ đổi kỳ, thì mất cả tiêu đề, tab, bộ lọc và nút về | mở |
+| HD-227 | 🟠 | Hành trình viết và Mục tiêu | Lưu cột mốc lỗi: ô nhập đã đóng, tên không còn trên màn; câu báo ở đầu trang, ngoài khung nhìn khi danh sách dài | mở |
+| HD-228 | 🟠 | Hành trình viết và Mục tiêu | Hàng phiên thiếu dòng phụ: 0 phút không nói vì sao; ở «Tất cả» không có tên Truyện; P-F49 chưa kể | mở |
+| HD-229 | 🟡 | Hành trình viết và Mục tiêu | Mục Tiến độ không có ở màn thật, chưa phiếu nào nhận; nên sửa thiết kế vì đã là tab trang Truyện | mở |
+| HD-230 | 🟡 | Hành trình viết và Mục tiêu | Hộp Mục tiêu viết, Đổi tên mở với focus ở nút ×; gõ số không vào ô (`Dialog` dùng chung) | mở |
+| HD-231 | 🟡 | Hành trình viết và Mục tiêu | Hoàn tác mục tiêu, «Thử lại» mục tiêu, lưu cột mốc lỗi, đổi kỳ lỗi: focus về `body` | mở |
+| HD-232 | 🟡 | Hành trình viết và Mục tiêu | Đang tải lần đầu: không tiêu đề, không tab, không `aria-busy`; nên vào P-E79 | mở |
+| HD-233 | 🟡 | Hành trình viết và Mục tiêu | Giờ phiên qua nửa đêm xuống hai dòng; tên Truyện dài làm ô Phạm vi rộng 722 px | mở |
