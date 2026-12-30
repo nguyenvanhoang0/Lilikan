@@ -1,7 +1,19 @@
 //! M3 · Mẫu theo đặc tả 30/11 §4.3. Mã cố định độc lập với tên hiển thị.
 
 use super::*;
+use crate::foundation::n5_search::fold_accents;
 use rusqlite::Transaction;
+
+fn custom_name_taken(tx: &Transaction, scope: Uuid, name: &str) -> Result<bool, AppError> {
+    let wanted = fold_accents(name);
+    let mut stmt = tx.prepare("SELECT name FROM rel_types WHERE scope_id=?1 AND builtin=0")?;
+    for custom in stmt.query_map([scope.as_bytes()], |row| row.get::<_, String>(0))? {
+        if fold_accents(&custom?) == wanted {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
 
 pub(super) fn seed(tx: &Transaction, scope: Uuid, now: UtcMs) -> Result<(), AppError> {
     let mut exists = tx.prepare(
@@ -78,8 +90,29 @@ pub(super) fn seed(tx: &Transaction, scope: Uuid, now: UtcMs) -> Result<(), AppE
         (7, "fear", "sợ", "", "character", "character"),
         (7, "suspect", "nghi ngờ", "", "character", "character"),
         (7, "envy", "ganh tị", "", "character", "character"),
+        (
+            17,
+            "friend",
+            "bạn của",
+            "",
+            "character creature",
+            "character creature",
+        ),
+        (
+            17,
+            "sibling",
+            "anh chị em của",
+            "",
+            "character creature",
+            "character creature",
+        ),
     ] {
         if exists.exists(params![scope.as_bytes(), code, name])? {
+            continue;
+        }
+        // Chỉ hai loại thêm sau so tên bỏ dấu. Loại cũ giữ phép so cũ, để loại «Yếu»
+        // của tác giả không chặn mất «yêu» (phiếu P-G05).
+        if matches!(code, "friend" | "sibling") && custom_name_taken(tx, scope, name)? {
             continue;
         }
         let side = match code {
@@ -97,7 +130,15 @@ pub(super) fn seed(tx: &Transaction, scope: Uuid, now: UtcMs) -> Result<(), AppE
             to_types: labels(to),
             directed: !matches!(
                 code,
-                "spouse" | "sworn" | "adjacent" | "route" | "identity" | "ally" | "oppose"
+                "friend"
+                    | "sibling"
+                    | "spouse"
+                    | "sworn"
+                    | "adjacent"
+                    | "route"
+                    | "identity"
+                    | "ally"
+                    | "oppose"
             ),
             half_edge: family == 7,
             max_count: match code {
