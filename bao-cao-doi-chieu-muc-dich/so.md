@@ -38,7 +38,7 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-28 | 🟠 | Ghi ý, tìm lại, dùng ý | Ghi ý nhanh chỉ có trong Soạn thảo; ở Wiki, Timeline phải bấm 7 lần | TL nhận: P-F11 |
 | MD-29 | 🟡 | Ghi ý, tìm lại, dùng ý | Ô «Vòng đời» luôn mờ ở Truyện mới, câu báo không chỉ chỗ bật | TL nhận: P-E61, P-F55 |
 | MD-30 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đang viết không gọi thẳng được một hồ sơ; gõ «@ông sáu» bị báo «Không có kết quả khớp» dù hồ sơ có thật | đã sửa 30/12: P-F15; Telex chờ Người kiểm |
-| MD-31 | 🟠 | Hồ sơ nhân vật, nơi chốn | Dòng tóm tắt hiện ở danh sách, trang hồ sơ và thẻ, nhưng không lệnh nào ghi được | TL nhận: P-K18 (lõi, đã gộp), màn ở P-E31; danh sách chưa hiện dòng đầu của bài, chưa phiếu nhận (30/12) |
+| MD-31 | 🟠 | Hồ sơ nhân vật, nơi chốn | Dòng tóm tắt hiện ở danh sách, trang hồ sơ và thẻ, nhưng không lệnh nào ghi được | TL nhận: P-K18 (lõi, đã gộp), màn ở P-E31; phần còn lại ở P-F54 hàng 11 đến 13 |
 | MD-32 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ chỉ có sẵn hai trường; Tính cách, Giọng nói, Ngoại hình… phải tự tạo lại ở mỗi Truyện | TL nhận: P-K18 (lõi, đã gộp), màn ở P-E31 |
 | MD-33 | 🟠 | Hồ sơ nhân vật, nơi chốn | Hồ sơ Dùng chung không đưa vào Truyện được; chọn nhầm nơi chứa thì không sửa được; lõi có sẵn, chưa phiếu nào nối | TL nhận: P-F16 |
 | MD-34 | 🟠 | Hồ sơ nhân vật, nơi chốn | Tìm hồ sơ chỉ theo tên, không theo nội dung đã ghi (TK-02); chưa có phiếu | TL nhận: P-K19 |
@@ -53,16 +53,16 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-43 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Không biết Chương nào chưa duyệt Wiki hay đã sửa sau khi duyệt; việc «Cần duyệt Wiki sau Chương» không ai tạo | TL nhận: P-K05, màn ở P-E48 |
 | MD-44 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Ghi nhầm cả lượt duyệt thì phải gỡ từng chỗ; A7 đòi hoàn tác một bước | TL nhận: P-K05, màn ở P-E48 |
 | MD-45 | 🟡 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên chưa xác nhận thì không xem được hồ sơ ngay tại chữ | TL nhận: P-E48 |
-| MD-46 | 🔴 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đã có cha mẹ ruột thì không ghi được cha mẹ nuôi; app khuyên gỡ bớt cha hoặc mẹ | TL nhận: P-G05 |
-| MD-47 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không màn nào cho tạo thang bậc, cây kỹ năng, hay ghi ai lên bậc; chưa có phiếu | TL nhận: P-F24 |
-| MD-48 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Cây gia đình và xưng hô không theo mốc đang chọn: cưới ở Chương 30 mà Chương 5 đã là vợ | TL nhận: P-G05, câu giải thích ở P-E64, P-E36 |
+| MD-46 | 🔴 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đã có cha mẹ ruột thì không ghi được cha mẹ nuôi; app khuyên gỡ bớt cha hoặc mẹ | đã sửa 30/12 ở lõi: P-G05; câu báo ở màn: P-E64 |
+| MD-47 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không màn nào cho tạo thang bậc, cây kỹ năng, hay ghi ai lên bậc; chưa có phiếu | TL nhận: P-F24, P-F30 |
+| MD-48 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Cây gia đình và xưng hô không theo mốc đang chọn: cưới ở Chương 30 mà Chương 5 đã là vợ | đã sửa 30/12 ở lõi: P-G05; màn: P-E64, P-E36 |
 | MD-49 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được quan hệ đã kết thúc trước truyện; vợ trước đã mất vẫn hiện là vợ | TL nhận: P-G06 |
-| MD-50 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không có «bạn», «anh em», và không có chỗ tạo loại quan hệ riêng | TL nhận: P-G05, màn ở P-E38 |
+| MD-50 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không có «bạn», «anh em», và không có chỗ tạo loại quan hệ riêng | TL nhận: P-G05 (lõi, đã gộp 30/12), màn ở P-E38 |
 | MD-51 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đầu kia chưa có hồ sơ thì phải bỏ dở hộp thêm quan hệ để đi tạo | TL nhận: P-E38 |
 | MD-52 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Xưng hô luôn ra «anh hoặc em», «bác hoặc chú», không có chỗ nói ai lớn hơn | TL nhận: P-E64, P-E36 (câu giải thích) |
 | MD-53 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Mở Quan hệ từ Chương đang viết vẫn vào «Mọi lúc» | TL nhận: P-E38 |
 | MD-54 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Không ghi được vì sao có quan hệ đó; lõi có cột ghi chú, màn không có ô | TL nhận: P-E38 |
-| MD-55 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Phần Nâng cao của Quan hệ (sư môn, bậc con) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6 |
+| MD-55 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | Phần Nâng cao của Quan hệ (sư môn, bậc con) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6, hàng «M3 bước 2» |
 | MD-56 | 🔴 | Cảnh, Arc, thứ tự kể và xảy ra | Trên kho thật, cảnh đã viết hiện là «Dự kiến», dồn xuống cuối Quyển theo thứ tự tạo, không nằm ở Chương của nó | TL nhận: P-F26 |
 | MD-57 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Cảnh dự kiến không xếp lại, không đưa vào Quyển được; lập ở Timeline thì không hiện cạnh Chương đang viết | TL nhận: P-F27, cột ở P-F14 |
 | MD-58 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Viết xong cảnh đã lập kế hoạch thì không gắn đoạn vào được, phải tạo cảnh thứ hai; chưa có phiếu | chờ chủ dự án (câu 30/12 0115) |
@@ -203,22 +203,29 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-193 | 🟠 | Cấu trúc Truyện | Hộp Dời chỉ sang «Sao chép ở bản thảo» mà app và lõi không có lệnh đó (LIB-07, Cơ bản); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F74 Phần 2 (câu ở hộp Dời), P-G44 (lõi), màn ở P-F08 |
 | MD-194 | 🟠 | Cấu trúc Truyện | Cắt một cảnh đã viết sang Chương khác thì cảnh thành «Cần gắn lại», liên kết tên mất hết; nên thêm một dòng vào P-A99 trước khi có người nhận | TL nhận: P-A99 (phần chuyển neo dùng chung), P-G45 (lệnh chuyển đoạn) |
 | MD-195 | 🟠 | Ghi ý, tìm lại, dùng ý | Cột Ý tưởng cạnh bản văn chỉ hiện dòng đầu; đọc trọn ý hay đánh dấu «Đã dùng» phải rời trang viết; nên thêm vào P-F45 trước khi có người nhận | TL nhận: P-F45 (ghi vào phiếu sau khi #1500 gộp) |
-| MD-196 | 🟠 | Ghi ý, tìm lại, dùng ý | Ý ghi lúc đang viết bị giữ trong Truyện đó: không chép sang Truyện khác, không về Thư viện được; lõi có sẵn, màn chưa cho, chưa có phiếu | TL nhận: P-F38 (ghi vào phiếu sau khi #1500 gộp) |
+| MD-196 | 🟠 | Ghi ý, tìm lại, dùng ý | Ý ghi lúc đang viết bị giữ trong Truyện đó: không chép sang Truyện khác, không về Thư viện được; lõi có sẵn, màn chưa cho, chưa có phiếu | TL nhận: P-F38 Phần 2 |
 | MD-197 | 🟠 | Ghi ý, tìm lại, dùng ý | Không có bộ lọc «Chưa sử dụng»; «Chưa gắn» bỏ sót mọi ý ghi lúc viết vì chúng được gắn sẵn | TL nhận: P-G02 ca 7b |
 | MD-198 | 🟠 | Ghi ý, tìm lại, dùng ý | Không để ý riêng cho một Quyển được (đã chốt ở TH); lõi có sẵn, chưa phiếu, chưa đợt nào nhận | TL nhận: Kế hoạch đợt 6 |
 | MD-199 | 🟡 | Ghi ý, tìm lại, dùng ý | Không đặt được tên cho ý; lõi có sẵn, màn không có ô | TL nhận: P-F45 (ghi vào phiếu sau khi #1500 gộp) |
 | MD-200 | 🟡 | Ghi ý, tìm lại, dùng ý | Dán đoạn thoại nhiều dòng vào ô ghi ý nhanh thì các dòng dính thành một, không báo | TL nhận: P-F45 (ghi vào phiếu sau khi #1500 gộp) |
-| MD-201 | 🟠 | Hồ sơ nhân vật, nơi chốn | Tạo hồ sơ trong Truyện mà Dùng chung đã có hồ sơ cùng tên: app không báo; hai hồ sơ đó về sau không gộp được. Màn mẫu lại có báo; nên thêm vào P-F16 trước khi có người nhận | mở |
-| MD-202 | 🟠 | Hồ sơ nhân vật, nơi chốn | Tên khác chỉ khác dấu (Thanh giả trai tên Thành) không thêm được, app nói «Trùng tên chính»; P-K05 so có dấu và dặn thêm tên khác; nên sửa trước P-K05 | mở |
-| MD-203 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đang lọc «Dùng chung» mà tạo hồ sơ thì hồ sơ vẫn vào Truyện đang viết và không hiện ở danh sách; nên thêm vào P-F54 | mở |
-| MD-204 | 🟠 | Hồ sơ nhân vật, nơi chốn | Trang hồ sơ không có lối sang hồ sơ trước, sau theo danh sách (V-23, đã chốt); chưa phiếu, chưa đợt nào nhận | mở |
-| MD-205 | 🟡 | Hồ sơ nhân vật, nơi chốn | Danh sách Wiki không cho biết hồ sơ nào chưa được nhắc tới trong truyện; P-F54 để sau mà không đợt nào giữ | mở |
-| MD-206 | 🟡 | Hồ sơ nhân vật, nơi chốn | Gõ tên hồ sơ mới rồi «Quay lại» thì tên mất, không hỏi; chỉ chọn nhãn thì lại hỏi (trái chốt 23/12, P-B66) | mở |
-| MD-207 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Enter tách đoạn, nối đoạn hay dời đoạn trong Chương thì tên đã xác nhận mất chỗ dù chữ còn nguyên (thử: 7 còn 5); P-G36 chỉ sửa cho cảnh | mở |
-| MD-208 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tạo hồ sơ ở Chương 10 thì các Chương đã duyệt trước đó không được hỏi lại tên ấy; «Chương chưa duyệt kế tiếp» báo hết | mở |
-| MD-209 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | «Nhắc tới ở 8 Chương · gần nhất Chương 15» không nói các Chương sau chưa duyệt; tưởng nhân vật vắng mặt từ đó | mở |
-| MD-210 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Gợi ý tên mới chỉ cho tạo hồ sơ hay bỏ qua: «anh Sáu», «Sáu Đò» thành hai hồ sơ mới thay vì tên khác của Ông Sáu | mở |
-| MD-211 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên luôn đứng đầu câu không được gợi ý: Chương mẫu ra «Hạnh» mà mất «Ông Sáu», trái nghiệm thu của chính P-E48 | mở |
+| MD-201 | 🟠 | Hồ sơ nhân vật, nơi chốn | Tạo hồ sơ trong Truyện mà Dùng chung đã có hồ sơ cùng tên: app không báo; hai hồ sơ đó về sau không gộp được. Màn mẫu lại có báo; nên thêm vào P-F16 trước khi có người nhận | TL nhận: P-F16 ca 8, 9 |
+| MD-202 | 🟠 | Hồ sơ nhân vật, nơi chốn | Tên khác chỉ khác dấu (Thanh giả trai tên Thành) không thêm được, app nói «Trùng tên chính»; P-K05 so có dấu và dặn thêm tên khác; nên sửa trước P-K05 | TL nhận: P-G47 |
+| MD-203 | 🟠 | Hồ sơ nhân vật, nơi chốn | Đang lọc «Dùng chung» mà tạo hồ sơ thì hồ sơ vẫn vào Truyện đang viết và không hiện ở danh sách; nên thêm vào P-F54 | TL nhận: P-F16 ca 8, 9 |
+| MD-204 | 🟠 | Hồ sơ nhân vật, nơi chốn | Trang hồ sơ không có lối sang hồ sơ trước, sau theo danh sách (V-23, đã chốt); chưa phiếu, chưa đợt nào nhận | TL nhận: P-F54 hàng 11 đến 13 |
+| MD-205 | 🟡 | Hồ sơ nhân vật, nơi chốn | Danh sách Wiki không cho biết hồ sơ nào chưa được nhắc tới trong truyện; P-F54 để sau mà không đợt nào giữ | TL nhận: để đợt 6, cần P-E47, P-E48 trước |
+| MD-206 | 🟡 | Hồ sơ nhân vật, nơi chốn | Gõ tên hồ sơ mới rồi «Quay lại» thì tên mất, không hỏi; chỉ chọn nhãn thì lại hỏi (trái chốt 23/12, P-B66) | TL nhận: P-F54 hàng 11 đến 13 |
+| MD-207 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Enter tách đoạn, nối đoạn hay dời đoạn trong Chương thì tên đã xác nhận mất chỗ dù chữ còn nguyên (thử: 7 còn 5); P-G36 chỉ sửa cho cảnh | TL nhận: P-G47 |
+| MD-208 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tạo hồ sơ ở Chương 10 thì các Chương đã duyệt trước đó không được hỏi lại tên ấy; «Chương chưa duyệt kế tiếp» báo hết | TL nhận: P-K05 ca 20, P-E48 |
+| MD-209 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | «Nhắc tới ở 8 Chương · gần nhất Chương 15» không nói các Chương sau chưa duyệt; tưởng nhân vật vắng mặt từ đó | TL nhận: P-F29 ca 2b |
+| MD-210 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Gợi ý tên mới chỉ cho tạo hồ sơ hay bỏ qua: «anh Sáu», «Sáu Đò» thành hai hồ sơ mới thay vì tên khác của Ông Sáu | TL nhận: P-E48 Phần 2 |
+| MD-211 | 🟠 | Nối tên trong bản văn, duyệt Wiki sau Chương | Tên luôn đứng đầu câu không được gợi ý: Chương mẫu ra «Hạnh» mà mất «Ông Sáu», trái nghiệm thu của chính P-E48 | TL nhận: P-E48 Phần 2 |
+| MD-212 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Đang viết Chương 18 mà ghi cha ruột, nơi xuất thân thì app tự điền «từ Chương 18»; hộp sửa không đặt lại «Luôn có» được; danh sách và cây gia đình trả lời khác nhau | mở |
+| MD-213 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chia tay rồi quay lại: hộp Sửa khoảng chỉ có một khoảng, thêm lại cùng cặp thì bị trả về quan hệ cũ; lõi đã nhận nhiều khoảng | mở |
+| MD-214 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hồ sơ tạo ngay trong hộp quan hệ chưa có giới tính: ông nội ra bốn tên gọi, kèm lời giải thích sai «chưa biết ai lớn hơn» | mở |
+| MD-215 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Tạo được hệ bậc cho Vật phẩm mà hồ sơ Vật phẩm không có «Cấp bậc» để ghi; nên sửa P-E64 trước khi có người nhận | mở |
+| MD-216 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hệ bậc, cây kỹ năng, cây nơi chốn là của cả Truyện mà chỉ mở được từ trong một hồ sơ; lối ở trang Wiki (chốt 02/12) chưa phiếu nào làm | mở |
+| MD-217 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chương hồi tưởng hiện bậc hiện tại; ghi bậc cũ cho Chương đó thì các Chương sau tụt bậc; P-G14 chỉ sửa cho Dữ kiện theo mốc | mở |
+| MD-218 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | «Phải cùng sống» có trong đặc tả và kho nhưng không nơi nào kiểm: người đã mất vẫn hiện là vợ; bước hẹn kiểm đã xong mà không có | mở |
 
 ## Câu hỏi chờ chủ dự án
 
