@@ -72,7 +72,7 @@
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
+- [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch): bình luận ở PR #1401
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
@@ -88,4 +88,16 @@ Nút trên màn (P-F46).
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** dừng theo mốc ngữ cảnh (phien-code.md §3), **chưa có mã, chưa có ca đỏ**. PR #1401 giữ nháp, ai cũng tiếp tục được bằng bước `tiep-tuc`.
+
+- Đã đọc 8/8, hai báo cáo mô phỏng, và phần nhập gói, gói, phục hồi, dọn lịch sử của lõi.
+- **Bảng có thể trỏ một phiên bản, thiết kế từng lệnh và bốn bẫy ở nhập gói:** bình luận kế hoạch ở #1401. Đọc bình luận đó thay cho việc mở lại các tệp trên.
+- **Bước kế:** (1) ca đỏ và mã ở `n4_versions/`; (2) gói, phục hồi, nhập gói; (3) hai lệnh, danh mục, tệp sinh, bộ thử lệnh thật cho ca 5; (4) bộ kiểm đầy đủ.
+- **Kiểm đã chạy:** chỉ các bộ kiểm tài liệu và `tools/check_*.py`. Chưa chạy `cargo test`.
+- **Môi trường:** `tools/setup_env.sh` báo lỗi ở bước tải Chromium vì máy chặn `cdn.playwright.dev`; `cargo`, `pnpm`, `python3` vẫn chạy.
+- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 210k; không đo được % hạn mức.
+
+**Câu hỏi cho TL** (không chặn việc, đã có cách chọn tạm)
+
+1. Gửi lại `ver_create` sau khi đã đổi tên: `find_created_version` đang so `label`, nên trả `conflict.state`, trái ca 6. Chọn tạm: bỏ so `label` khi đối tượng có `updated_utc_ms` khác `created_utc_ms`.
+2. Gửi lại `ver_create_undo` khi tác giả đã viết tiếp: trả mốc đang viết hiện tại hay mốc của lượt đầu? Chọn tạm: mốc hiện tại, vì màn dùng nó để mở đúng chỗ.
