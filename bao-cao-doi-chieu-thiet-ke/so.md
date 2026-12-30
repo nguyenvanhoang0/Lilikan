@@ -171,3 +171,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-161 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Tên hồ sơ dài bị cắt trên thanh dính, không có chỗ xem đủ | mở |
 | HD-162 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Mỗi trường ẩn, mỗi mục đã bỏ là một dòng «1 …», không gộp | mở |
 | HD-163 | 🟡 | Wiki: tạo và soạn hồ sơ (mẫu) | Bài thụt đầu dòng 26 px, 18,5 px; tiêu đề mục chữ thường, khác trang đọc hồ sơ | mở |
+| HD-164 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không cho chọn khi hai hồ sơ có trường khác nhau; lõi có vẻ không chuyển trường của hồ sơ bị gộp; chưa phiếu nào nhận | mở |
+| HD-165 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp không nói hồ sơ nào được giữ lại; nhãn «Gộp vào đây» dễ đọc ngược chiều | mở |
+| HD-166 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không đổi được bên giữ lại, không mặc định theo hồ sơ nhiều dữ liệu hơn (A1.2 #73); P-E30 không nhắc | mở |
+| HD-167 | 🟠 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Không có độ khớp và căn cứ; lõi chưa tính, chưa phiếu nào nhận | mở |
+| HD-168 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hộp Gộp chỉ có số đếm, không xem được hồ sơ bị gộp đang dùng ở đâu | mở |
+| HD-169 | 🟡 | Wiki: đổi tên, gộp, nơi dùng (mẫu) | Hồ sơ ở Lưu trữ vẫn đổi tên, gộp được, không có Khôi phục; nên sửa thiết kế theo P-E05 | mở |
