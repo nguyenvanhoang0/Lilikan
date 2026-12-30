@@ -49,7 +49,7 @@
 | 7 | Việc của dữ kiện | Chương của **biên gây ra việc**; cả hai biên thì lấy biên đầu; biên trỏ cảnh thì lấy Chương của cảnh |
 | 7b | Việc gắn lại của cảnh nằm ở hai Chương | Chương chứa chỗ gắn bị mất |
 | 7c | Cảnh dự kiến, hồ sơ, ý chưa thuộc Chương nào | không có Chương; thuộc Quyển nếu đặt ở Quyển; không tính được thì «ngoài Quyển» |
-| 8 | (chuyển sang [P-G38](P-G38-gan-lai-va-bo-gan-canh.md)) | — |
+| 8 | (chuyển sang [P-F67](P-F67-can-xu-ly-mo-dung-cho.md)) | — |
 | 9 | 2.000 việc | số câu SQL không theo số việc |
 | 10 | Gửi lại `op_id`; kho chỉ đọc; Timeline tắt | theo luật sẵn có |
 

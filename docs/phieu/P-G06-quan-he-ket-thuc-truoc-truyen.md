@@ -2,24 +2,28 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, sao lưu và nhập gói.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 6, 7, 10. Chủ dự án chốt 30/12 14:09 theo đề xuất. (vợ chồng, sư phụ thứ hai).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-49. Theo khuôn «Nền» của [P-K03](P-K03-menh-de-bat-dau-o-nen.md). TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 6, 7, 10. Chủ dự án chốt 30/12 14:09 theo đề xuất. (vợ chồng, sư phụ thứ hai). TL sửa 30/12 theo mô phỏng [#1453](https://github.com/nguyenvanhoang0/Lilikan/pull/1453).
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1, N8), Schema, Hợp đồng · **Mô phỏng** #1453 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M84](P-M84-codec-goi-quan-he.md) đã gộp #1199) ([P-G05](P-G05-quan-he-gia-dinh-theo-moc.md) đã gộp #1354); **Mở khóa** [P-E38](P-E38-noi-man-quan-he.md), [P-E36](P-E36-lenh-tauri-quan-he.md)
 
 ## Mục lục đọc
 
-**7 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G06`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
+**11 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G06`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/m03_rel/0001_khoi_tao.sql` | dòng 55–80 | 55–80 | 161 |
-| 2 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 113–147 | 113–147 | 125 |
-| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 103–129 | 103–129 | 98 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 43–167 | 43–167 | 376 |
+| 2 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 113–269 | 113–269 | 598 |
+| 3 | `crates/lilikan-core/src/modules/m03_rel/direct/graph.rs` | dòng 64–268 | 64–268 | 774 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 43–301 | 43–301 | 889 |
 | 5 | `docs/phieu/P-K03-menh-de-bat-dau-o-nen.md` | dòng 24–75 | 24–75 | 918 |
 | 6 | `crates/lilikan-core/src/modules/m03_rel/direct/places.rs` | dòng 69–122 | 69–122 | 233 |
-| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 342–477 | 342–477 | 449 |
+| 7 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 342–477 | 342–477 | 434 |
+| 8 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 61–95 | 61–95 | 114 |
+| 9 | `crates/lilikan-core/src/modules/m03_rel/direct/coverage.rs` | dòng 19–42 | 19–42 | 120 |
+| 10 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 21–66 | 21–66 | 139 |
+| 11 | `crates/lilikan-core/src/modules/m07_facts/relations.rs` | dòng 88–112 | 88–112 | 95 |
 
 ## Mục tiêu
 
@@ -53,16 +57,17 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m03_rel/` và bộ thử, gồm codec của P-M84; `crates/lilikan-core/src/contracts/rel.rs` và JSON Schema tương ứng (một trường, phiếu cho phép); `docs/phat-trien/sqlite/workspace/m03_rel/` (một migration mới, số kế tiếp); `crates/lilikan-core/src/modules/m07_facts/relations.rs` nếu phép xét khoảng nằm ở đó; đặc tả 30/11 §4.3 (một câu).
+`crates/lilikan-core/src/modules/m03_rel/` và bộ thử, gồm codec của P-M84; `crates/lilikan-core/src/contracts/rel.rs` và JSON Schema tương ứng (một trường, phiếu cho phép); `docs/phat-trien/sqlite/workspace/m03_rel/` (một migration mới, số kế tiếp); `crates/lilikan-core/src/modules/m07_facts/relations.rs` nếu phép xét khoảng nằm ở đó; `docs/phat-trien/hop-dong/doc/rel.v1.toml`, `gia/rel.v1.json`, `kiem_hop_dong.py`; `crates/lilikan-core/tests/`.
 
 ## Hợp đồng
 
 - Trong kho: thêm cột cờ `before_story` ở `rel_spans`, mặc định 0. Khi bằng 1 thì hai đầu là `unknown` và không có Chương, cảnh hay giờ. Không đổi `CHECK` của `start_mode`, `end_mode`, nên không dựng lại bảng.
 - Trong mã: một dạng riêng của khoảng, không phải cặp «Chưa rõ, Chưa rõ» kèm cờ dễ quên.
 - `rel.v1` trả `before_story`; bên đọc cũ không gặp trường này thì vẫn chạy.
-- **Giới hạn chỉ nhắc:** một hàm thuần ở `contracts/rel.rs` trả «chặn» hay «nhắc» theo mã loại; chỉ `spouse`, `mentor` là nhắc. `max_count` trong kho giữ nguyên, không migration cho phần này. Nhắc chỉ khi hai khoảng chồng nhau, «Chưa rõ» tính là có thể chồng.
+- **Giới hạn chỉ nhắc:** một hàm thuần ở `contracts/rel.rs` trả «chặn» hay «nhắc» theo mã loại (`builtin_code`); chỉ `spouse`, `mentor` là nhắc. `max_count` trong kho giữ nguyên, không migration cho phần này. Nhắc chỉ khi hai khoảng chồng nhau, «Chưa rõ», và biên là cảnh khi Timeline tắt, tính là có thể chồng. «Trước truyện» không bao giờ nhắc.
+- **Trả lời nhắc bằng một hàm đọc riêng** `overlapping_relations(relation)`, trả ID các quan hệ đang trùng lúc; các hàm ghi giữ chữ ký như nay, nên không phải sửa mọi nơi gọi. Lệnh ở [P-E36](P-E36-lenh-tauri-quan-he.md) gọi nó ngay sau mọi lượt ghi (tạo, sửa khoảng, lấy lại, chuyển loại, gộp).
+- `graph.rs`: loại `parent` có lượt xét vòng riêng, tính cả cạnh «Trước truyện» (ca 6b). `before_story` trong `rel.v1` không bắt buộc, vắng là `false`.
 - Bổ sung bộ thử của P-G05: ca «Yếu» không chặn «yêu» phải chèn «Yếu» **trước** lượt gieo đầu, nay câu kiểm đó không bao giờ đỏ (duyệt #1354).
-- Đặc tả 30/11 §4.3: «vợ chồng», «sư phụ của» đổi «tối đa 1» thành «thường 1, chỉ nhắc».
 
 ## Miền hỗ trợ
 
@@ -79,7 +84,7 @@ Vợ trước của Sơn mất mười năm trước Chương 1. Tác giả ghi 
 ## Nghiệm thu
 
 - [ ] Mọi ca của Bảng ca; ca 1, 2, 4 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M42, P-M53, P-M71, P-M84, P-G05 đạt, không đổi kỳ vọng.
+- [ ] Bộ thử của P-M42, P-M52, P-M53, P-M71, P-M84, P-G05 đạt. Chỉ được đổi kỳ vọng ở các ca đòi `max_count_exceeded` trên «sư phụ của», «vợ chồng» (mười chỗ, kể tên ở Bàn giao): chuyển sang một loại vẫn chặn, hoặc đòi ghi được kèm nhắc.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm

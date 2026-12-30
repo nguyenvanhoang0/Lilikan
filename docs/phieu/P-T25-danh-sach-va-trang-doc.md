@@ -2,22 +2,22 @@
 
 - **Tạo lúc** 2026-12-29 21:40 (UTC+07:00)
 - **Ảnh hưởng đến** canvas; `docs/thiet-ke/`.
-- **Bản sửa của** Không có. Chủ dự án chốt 29/12 21:23 bốn điểm của bảng nháp «Danh sách kiểu mới» trên canvas (`P-danh-sach-moi`, bản `1798549321-a71b`) và giao vẽ nốt hai chỗ còn thiếu.
+- **Bản sửa của** Không có. Chủ dự án chốt 29/12 21:23 bốn điểm của bảng nháp «Danh sách kiểu mới» trên canvas (`P-danh-sach-moi`, bản `1798549321-a71b`) và giao vẽ nốt hai chỗ còn thiếu. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md).
 
 - **Làn** TL · **Bước** Đợt 3 (sửa hình) · **Cỡ** L · **Hạng** TL · **Dấu** UI/UX (thiết kế trên canvas; chỉ Claude 1 nhận) · **Trạng thái** dang_lam · **Nhận** Claude 1
 - **Cần có trước** —; **Mở khóa** [P-E82](P-E82-sap-lai-trang-truyen.md), [P-E91](P-E91-sap-lai-trang-quyen.md), [P-E61](P-E61-duyet-nhanh-that.md), [P-F08](P-F08-xep-va-doi-nhieu-ban-thao.md)
 
 ## Mục lục đọc
 
-**5 mục · khoảng 5.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T25`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 5.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-T25`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/quy-trinh/thiet-ke-man.md` | dòng 9–204 | 9–204 | 3.970 |
-| 2 | `docs/thiet-ke/README.md` | dòng 49–59 | 49–59 | 381 |
-| 3 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–131 | 129–131 | 210 |
-| 4 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 1–61 | 1–61 | 429 |
-| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 1–64 | 1–64 | 455 |
+| 2 | `docs/thiet-ke/README.md` | dòng 49–59 | 49–59 | 343 |
+| 3 | `docs/thiet-ke/van-ban/A1-2-Quyet-dinh-va-lo-trinh.md` | dòng 129–131 | 129–131 | 360 |
+| 4 | `docs/thiet-ke/van-ban/A21-Cau-truc-Truyen.md` | dòng 1–61 | 1–61 | 439 |
+| 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 1–64 | 1–64 | 443 |
 
 ## Mục tiêu
 
@@ -57,6 +57,15 @@ Mỗi bảng nguồn ghi khác gì so với màn đã dựng, để TL viết ph
 
 - Trong miền: 1.920, 1.440, 1.100, 900 px; sáu chủ đề; chuột, bàn phím.
 - **Ngoài miền:** Kệ Truyện; Wiki.
+
+## Chủ dự án chốt 30/12 17:09: duyệt ý ngay trên danh sách
+
+Dùng bản mới của A26: G, S, A trên danh sách, không còn màn Duyệt nhanh (09, IDEA-08). Bản thử A26 còn hai chỗ phải sửa ở lượt 2:
+
+- Chấm ý cuối của «Mới ghi» xong thì **dừng**, báo «Đã duyệt hết ý mới»; không chọn sang ý đã quyết. Ý kế tính theo thứ tự đang hiện.
+- Bỏ phím → khỏi bảng phím, ↓ đã thay. Đầu nhóm ghi «Mới ghi · còn N»; Ctrl+Z hoàn tác và chọn lại đúng ý.
+
+Cùng lượt: bỏ mục Tiến độ khỏi Hành trình viết ở A26, A27, vì Tiến độ đã là tab của trang Truyện (HD-229); vẽ lỗi lúc ghi cột mốc, phiên qua nửa đêm, Truyện tên dài (HD-227, HD-233).
 
 ## Sửa kèm: bảng A10
 

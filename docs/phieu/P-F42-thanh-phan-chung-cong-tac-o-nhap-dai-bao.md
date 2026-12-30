@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** mọi màn.
-- **Bản sửa của** Không có. Gộp P-F35 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0510-cai-dat-soan-thao.md), HD-122, HD-124 đến HD-129.
+- **Bản sửa của** Không có. Gộp P-F35 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 5:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0510-cai-dat-soan-thao.md), HD-122, HD-124 đến HD-129. TL sửa 30/12 theo [đối chiếu giao diện 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1710-hanh-trinh.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -39,11 +39,12 @@ Kho chỉ đọc: nhìn công tắc biết ngay là đang khóa. Bật Tương p
 | 4b | Hai `textarea` của Ý tưởng cũng viền mờ | để [P-F45](P-F45-trang-y-tuong-bao-loi-tai-cho.md), không sửa ở đây |
 | 5 | Dải kho chỉ đọc, dải trùng tên nền hồng, giống dải lỗi | `--color-warning-bg`, `--color-warning`; đổi `ViewStateNotice` rồi mọi tệp còn pha `--color-warm` cho dải báo |
 | 6 | Màu thẻ mượn token của thứ khác: Xanh lam gần đen, Tím ra cam | token màu thẻ riêng theo A22 (Tím `#7B5AA6`, Xanh lam `#2F6DB5`, Vàng đất `#B7791F`…), có mã cho từng chủ đề, chấm nào cũng từ 3 : 1 so với nền |
+| 6b | Hộp có ô nhập mở ra với con trỏ ở nút × (HD-204, 211, 222, 230) | con trỏ ở ô nhập đầu tiên, bôi sẵn chữ cũ; hộp không có ô nhập giữ như nay. Sửa **một lần** ở `Dialog`; bên gộp sau #1384 lấy `main` |
 | 7 | Mục đã ẩn mờ 50 %, tên chỉ 2,92 : 1 | chữ `--color-text-muted`, bỏ độ mờ; «Đã ẩn» ở dòng phụ đủ phân biệt |
 
 ## Phạm vi sửa
 
-`app/src/lib/ui/basic/` (`Switch`, `TextField`), `app/src/lib/ui/token/`, `app/src/lib/shell/ViewStateNotice.svelte`, `app/src/lib/features/settings-writing/`, các tệp còn pha `--color-warm` cho dải báo (kể tên ở PR), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Cộng Phạm vi sửa của các phần sau.
+`app/src/lib/ui/basic/` (`Switch`, `TextField`), `app/src/lib/ui/overlay/` (`Dialog`, hàng 6b), `app/src/lib/ui/token/`, `app/src/lib/shell/ViewStateNotice.svelte`, `app/src/lib/features/settings-writing/`, các tệp còn pha `--color-warm` cho dải báo (kể tên ở PR), `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Cộng Phạm vi sửa của các phần sau.
 
 ## Hợp đồng
 

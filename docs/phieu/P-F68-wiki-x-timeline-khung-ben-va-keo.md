@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 15:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki × Timeline (màn mẫu).
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 15:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1509-du-kien-moc.md), HD-206 đến HD-214. Sửa trên màn mẫu, trước khi [P-E44](P-E44-noi-wiki-x-timeline.md) nối lệnh thật và giữ nguyên cách hiện. TL sửa 30/12 theo mô phỏng [#1444](https://github.com/nguyenvanhoang0/Lilikan/pull/1444).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 15:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1509-du-kien-moc.md), HD-206 đến HD-214. Sửa trên màn mẫu, trước khi [P-E44](P-E44-noi-wiki-x-timeline.md) nối lệnh thật và giữ nguyên cách hiện. TL sửa 30/12 theo mô phỏng [#1444](https://github.com/nguyenvanhoang0/Lilikan/pull/1444). TL chốt 30/12 theo mô phỏng vòng 2 [#1452](https://github.com/nguyenvanhoang0/Lilikan/pull/1452). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md).
 
-- **Làn** B · **Bước** Đợt 4 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1444 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1452 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E24](P-E24-man-wiki-x-timeline.md) đã gộp); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
 
 ## Mục lục đọc
@@ -34,11 +34,12 @@ Truyện 300 Chương: chọn Quyển 2, kéo lưới bằng chuột tới Chư�
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Mở khung Tại mốc ở 1.440 px | cột phải 370 px, tự cuộn; lưới co phần còn lại; trang không tự cuộn |
-| 2 | Cùng việc đó khi lưới còn dưới 700 px (cửa sổ 1.100 px) | khung phủ lên mép phải của lưới; ô đang chọn được cuộn ra khỏi phần bị phủ |
+| 2 | Cùng việc đó khi lưới còn dưới 700 px (cửa sổ 1.100 px); cả ô ở **Chương cuối** | khung phủ lên mép phải của lưới, lưới thêm khoảng trống bên phải bằng bề rộng khung; ô đang chọn luôn ra khỏi phần bị phủ |
 | 3 | «Biến chuyển trước», «sau» | cột của Chương vừa tới và ô đang chọn đều nằm trong khung nhìn |
 | 4 | Kéo ở ô trống, băng giá trị, hàng đầu | lưới dời theo, không bôi đen chữ; bấm tại chỗ thì vẫn chọn ô |
-| 5 | Ô «Phạm vi»: Cả Truyện, từng Quyển | chỉ hiện Chương của Quyển đó, băng bắt đầu từ trước có dấu nối sang trái; nhớ trong phiên |
-| 6 | Ô nhảy tới Chương | gõ «150», Enter: tới Chương 150, giữ hồ sơ đang chọn |
+| 5 | Ô «Phạm vi»: Cả Truyện, từng Quyển, «Chương ngoài Quyển» khi Truyện có | chỉ hiện Chương của Quyển đó, băng bắt đầu từ trước có dấu nối sang trái; nhớ trong phiên |
+| 5b | Đang xem riêng Quyển 2, mà biến chuyển kế hay Chương vừa gõ nằm ở Quyển 3 | Phạm vi sang Quyển 3 rồi tới, kèm một dòng «Đã sang Quyển 3» |
+| 6 | Ô nhảy tới Chương | gõ «150», Enter: tới Chương 150, giữ hồ sơ đang chọn; nhận cả tên Chương, vì Chương ngoài Quyển không có số |
 | 7 | Hộp «Ghi từ Chương này»: gõ giá trị, Enter | ghi; đang ghép Telex thì không gửi |
 | 8 | Mở hộp Ghi, hộp Sửa; Hoàn tác sau khi gỡ | con trỏ ở ô Giá trị; focus về tiêu đề khung, không về `body` |
 | 9 | Timeline tắt; dữ kiện theo mốc tắt | giữ tiêu đề và câu lý do, thêm nút mở Bộ công cụ đúng dòng |
@@ -61,6 +62,7 @@ Truyện 300 Chương: chọn Quyển 2, kéo lưới bằng chuột tới Chư�
 - Ca 9: thuộc tính tùy chọn `onopentools`, như `TimelineTab.svelte`; không truyền thì không hiện nút.
 - Ca 11: ô nằm trên băng nên chú giải đặt ở ô; chữ «Tác giả xác lập» lấy từ `vi.json`.
 - Ca 12: dạng tab là mặc định, không thêm chế độ thứ hai.
+- Màn mẫu truyền một hàm mẫu cho `onopentools` (báo bằng thông báo nổi) để thử được ca 9.
 
 ## Miền hỗ trợ
 

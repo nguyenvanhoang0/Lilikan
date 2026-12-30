@@ -24,8 +24,8 @@
 | 9 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 247–352 | 247–352 | 342 |
 | 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 20–332 | 20–332 | 1.086 |
 | 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–37 | 34–37 | 101 |
-| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 45–61 | 45–61 | 45 |
-| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 435–445 | 435–445 | 26 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 45–61 | 45–61 | 40 |
+| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 435–445 | 435–445 | 21 |
 | 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 121–133 | 121–133 | 39 |
 
 ## Mục tiêu
