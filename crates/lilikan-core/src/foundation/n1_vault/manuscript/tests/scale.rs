@@ -102,7 +102,9 @@ fn reads_five_million_words() {
     let started = std::time::Instant::now();
     let manuscript = read_bytes(bytes, "lon.docx").unwrap();
     let read = started.elapsed();
-    let split = suggested(&manuscript);
+    // Gọi thẳng hai hàm: `suggested` còn dựng cả cây nội dung để kiểm, làm sai số đo.
+    let suggestion = suggest_split(&manuscript).unwrap();
+    let split = split(&manuscript, suggestion.recommended).unwrap();
     let total = started.elapsed();
     let memory = peak_memory()
         .zip(before)
