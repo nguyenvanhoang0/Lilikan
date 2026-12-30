@@ -33,6 +33,8 @@ struct ChildCodec {
     verifies: Mutex<Vec<Vec<Value>>>,
     cancel_after_verify: Mutex<Option<Arc<AtomicBool>>>,
     declare_nested: bool,
+    /// Con mà codec quyết định không nạp.
+    skips: Vec<Uuid>,
 }
 
 impl PackageCodec for ChildCodec {
@@ -96,7 +98,16 @@ impl RestoreCodec for ChildCodec {
                 params![doc.as_bytes(), context.as_bytes(), version.as_bytes()],
             )?;
         }
-        self.load(tx, records)
+        let mut kept = Vec::new();
+        for record in records {
+            let id = serde_json::from_value(record["id"].clone()).unwrap();
+            if self.skips.contains(&id) {
+                context.skip_record("test_source", id);
+            } else {
+                kept.push(record.clone());
+            }
+        }
+        self.load(tx, &kept)
     }
 
     fn validate(&self, record: &Value) -> Result<(), AppError> {
@@ -486,6 +497,46 @@ fn replaces_the_parent_group_when_taking_incoming() {
             Some(*child.id.as_bytes()),
         )));
     }
+}
+
+// Nghiệm thu P-K04 Bất biến 4: cha được Lấy thì codec bỏ được một con, biên nhận ghi `keep_local`.
+#[test]
+fn a_taken_parent_lets_the_codec_skip_one_child() {
+    let mut package = Package::new();
+    let (target, _) = package.target(true, false);
+    let [skipped, loaded] = [0, 1].map(|index| package.codec.records[index].id);
+    package.codec.skips = vec![skipped];
+    let job = Uuid::new_v4();
+    let result = package
+        .apply(&target, job, Some(ImportDecision::TakeIncoming))
+        .unwrap();
+    let ids: Vec<_> = rows(&target).into_iter().map(|child| child.id).collect();
+    assert!(ids.contains(&loaded) && !ids.contains(&skipped));
+    assert_eq!(package.codec.verifies.lock().unwrap()[0].len(), 1);
+    let items = items(&target, job);
+    for (id, outcome, bytes) in [
+        (skipped, "keep_local", None),
+        (loaded, "take_incoming", Some(*loaded.as_bytes())),
+    ] {
+        let key = format!("test_sources:test_source:{id}");
+        assert!(items.contains(&(key, outcome.to_owned(), bytes)));
+        let children = result.status.receipt.as_ref().unwrap()["parent_results"][0]["children"]
+            .as_array()
+            .unwrap();
+        let child = children.iter().find(|child| child["id"] == json!(id));
+        assert_eq!(child.unwrap()["result"], outcome);
+    }
+}
+
+// Nghiệm thu P-K04 Bất biến 4: hồi quy, xanh trên mã cũ. Cha mới luôn đủ dữ liệu, bỏ con là lỗi.
+#[test]
+fn skipping_a_child_of_a_new_parent_is_still_a_bug() {
+    let mut package = Package::new();
+    let (target, _) = package.target(false, false);
+    package.codec.skips = vec![package.codec.records[0].id];
+    let error = package.apply(&target, Uuid::new_v4(), None).unwrap_err();
+    assert_eq!(error.code, "internal.bug");
+    assert_eq!(rows(&target), []);
 }
 
 // Nghiệm thu P-A45 ca 2: Giữ Doc máy và dữ liệu con trên máy.

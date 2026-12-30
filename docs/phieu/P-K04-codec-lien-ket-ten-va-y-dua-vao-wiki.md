@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói.
 - **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa 29/12 theo mô phỏng [#1075](https://github.com/nguyenvanhoang0/Lilikan/pull/1075). Vòng 2 [#1086](https://github.com/nguyenvanhoang0/Lilikan/pull/1086): TL chốt nốt. Chủ dự án chốt 29/12 09:48: làm như phiếu, thêm báo số tên phải xác nhận lại; giữ đủ các tên thì [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) làm sau. TL sửa 30/12 theo câu 6 của mô phỏng [#1347](https://github.com/nguyenvanhoang0/Lilikan/pull/1347).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1086 đã duyệt 29/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1086 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-M94](P-M94-dua-y-tuong-vao-wiki.md) đã gộp #1114) ([P-A75](P-A75-id-con-khi-sao-chep-ca-truyen.md) đã gộp #1082) ([P-M93](P-M93-lien-ket-ten-wiki-trong-ban-van.md) đã gộp #1182) ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184); **Mở khóa** [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md), [P-E45](P-E45-lenh-lien-ket-ten-va-dua-y.md)
 
 ## Mục lục đọc
@@ -83,14 +83,14 @@ Chương 12 có ba tên đã xác nhận, một tên từ chối, và một ý �
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch: bỏ theo [lam-tu-dong.md](../quy-trinh/lam-tu-dong.md) mục 4 điều 5
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca đạt, đỏ trước khi sửa.
 - [ ] Bộ thử chung của codec (chụp, phục hồi, nhập, Sao chép Truyện) đạt; kho mẫu đợt 4 đi trọn vòng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -100,4 +100,22 @@ Lệnh, giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 15/15 mục phiếu, 12/12 mục `bat-dau`, 1/1 mục `ma-rust`, mô phỏng #1086. Đọc thêm: phần còn lại của `m02_wiki/package/`, `import/apply/`, `import/reconcile/` và `package/snapshot.rs` (đường đi của bản ghi con).
+- **Đã xong**
+  - `wiki_text_link` đi theo Doc, `wiki_adoption` đi theo ý; mã ở `package/placed.rs`. `codec_version` vẫn là 1.
+  - Hồ sơ Dùng chung đã gộp mà liên kết còn trỏ tới: gói mang luôn hồ sơ đích để chuyển hướng không mất.
+  - N1 cho codec bỏ bản ghi con khi cha đang được Lấy; biên nhận và `parent_results` ghi `keep_local`. Cha mới hay bản sao thì vẫn `internal.bug`.
+  - Bỏ phép chặn `wiki_text_links` của P-M88: gỡ tên thì `name_id` trống, liên kết ở lại.
+- **Khác chữ của phiếu** Hồ sơ khai ở `required_targets`, không ở `reference_targets`: khai ở đó thì chép riêng một hồ sơ sẽ kéo liên kết của Chương cũ sang hồ sơ mới. Liên kết cũng mang trường chép lại ID (`origin_id`) như lượt đưa ý, để nhận ra bản sao.
+- **Bộ thử** `tests/wiki_placed_package.rs` (cần cả codec Ý tưởng), `parent_children.rs` của N1. Ca cũ `refuses_to_drop_a_linked_name…` của P-M88 đổi kỳ vọng. Bảng ca và kết quả trên mã cũ ở thân PR.
+- **20.000 liên kết** (bản dựng gỡ lỗi): chụp 4,1 giây, phục hồi 6,4 giây, xem trước 4,4 giây.
+- **Kiểm** `cargo fmt`, `clippy -D warnings`, `kiem_tra.py`, `kiem_hop_dong.py`, mọi `tools/check_*.py` đạt. `cargo test` cả workspace: 4.371 đạt, 20 bỏ qua, 3 đỏ (`p_c13_…` về chỉ mục chỉ đọc, do chạy bằng root; chạy bằng người dùng thường thì đạt). Sau đó lấy `main` mới và chạy lại clippy, toàn bộ ca `m02_wiki`, ca cha con của N1 và các bộ thử gói tích hợp: đạt. Chưa chạy trên Windows, chờ CI.
+- **Lỗi N1 có sẵn, không sửa ở đây** Lấy một Chương đã đổi mà gói có neo mới, rồi nhập lại cùng gói: N1 trả `io.unreadable` («Invalid reference from text_anchors to anchor_revisions»), cả Giữ lẫn Lấy; kho giữ nguyên. Mã trước phiếu này lỗi y hệt. Gần [P-A86](P-A86-lay-ban-goi-mang-neo-theo.md) nhất.
+- **Còn mở** Không tìm thấy bộ mẫu nào tên «kho mẫu đợt 4», nên ô Nghiệm thu đó để trống; đã chạy bộ thử codec sẵn có, gồm gói D03.
+- **Tiêu hao** 1 phiên; không có số đo hạn mức.
+
+**Câu hỏi cho TL**
+
+1. Lấy Chương đã đổi, mà ở cùng (neo, lần gắn) hai bên quyết định khác nhau: phiếu nói cả «nạp liên kết có đúng cặp» lẫn «liên kết của máy giữ nguyên». Đã chọn bản gói thắng ở đúng cặp đó, mọi liên kết khác của máy giữ nguyên. Đúng ý không?
+2. «Kho mẫu đợt 4» là bộ thử nào?
+3. Lỗi N1 nêu trên giao P-A86 hay tách phiếu riêng?
