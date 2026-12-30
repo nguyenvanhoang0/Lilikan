@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 03:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-102 đến HD-105, HD-107 đến HD-110. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 3, 13. TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0310-cai-dat.md), HD-102 đến HD-105, HD-107 đến HD-110. TL sửa 30/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0430.md), mục 3, 13. TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md). TL sửa 31/12 theo [báo cáo định kỳ 22:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2230.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E57](P-E57-cai-dat-soan-thao-that.md); **Mở khóa** —
@@ -42,7 +42,7 @@ Bấm Ctrl+, rồi gõ «sao lưu», Enter: tới đúng chỗ sao lưu trong nh
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-general/`, `app/src/lib/features/settings/` (chỉ chỗ nhận «tới dòng nào»), `app/src/lib/features/settings-writing/` (↺), `app/src/lib/ui/basic/SegmentedControl.svelte`, chỗ nhận phím ở `app/src/lib/features/studio-tabs/`, `features/tool-rail/`, `app/src/lib/editor/`, `app/src/app/` (Esc, nơi mở, phím), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi, không thêm khóa.
+`app/src/lib/features/settings-general/`, `app/src/lib/features/transfer/` (hàng 10), `app/src/lib/features/settings/` (chỉ chỗ nhận «tới dòng nào»), `app/src/lib/features/settings-writing/` (↺), `app/src/lib/ui/basic/SegmentedControl.svelte`, chỗ nhận phím ở `app/src/lib/features/studio-tabs/`, `features/tool-rail/`, `app/src/lib/editor/`, `app/src/app/` (Esc, nơi mở, phím), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi, không thêm khóa.
 
 ## Hợp đồng
 
@@ -65,7 +65,7 @@ Bấm Ctrl+, rồi gõ «sao lưu», Enter: tới đúng chỗ sao lưu trong nh
 
 ## Nghiệm thu
 
-- [ ] Tám hàng đạt, đỏ trước khi sửa.
+- [ ] Mọi hàng đạt, đỏ trước khi sửa.
 - [ ] Đi hết Mục tiêu chỉ bằng bàn phím.
 - [ ] **Người kiểm:** xem hình trên Windows, cả Tương phản cao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

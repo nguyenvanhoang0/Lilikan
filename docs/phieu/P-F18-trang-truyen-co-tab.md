@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang Truyện, Wiki, Ý tưởng, Cần xử lý, Tiến độ.
 - **Bản sửa của** Không có. Tách 29/12 từ Phần 2 của [P-E82](P-E82-sap-lai-trang-truyen.md) theo mô phỏng [#1266](https://github.com/nguyenvanhoang0/Lilikan/pull/1266): phần này không phụ thuộc kiểu danh sách mới nên không phải chờ P-T25. Nguồn: đối chiếu thiết kế 29/12 18:10; A1.2 #119. TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 8. TL sửa và tách 30/12 theo mô phỏng [#1329](https://github.com/nguyenvanhoang0/Lilikan/pull/1329): Wiki và Ý tưởng sang P-F41. TL chốt 30/12 theo mô phỏng vòng 2 [#1339](https://github.com/nguyenvanhoang0/Lilikan/pull/1339).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1339 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1339 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E60](P-E60-cong-dong-chung-cho-moi-man.md) đã gộp #1235); **Mở khóa** [P-F41](P-F41-tab-wiki-y-tuong-o-trang-truyen.md)
 
 ## Mục lục đọc
@@ -77,7 +77,9 @@
 - [x] Mọi ca của Bảng ca; ca 5 viết đầu tiên, đỏ trước khi sửa `Tabs`.
 - [x] Bộ thử của P-B46, P-E10 đạt; được đổi địa chỉ, tiêu đề, cách mở (liên kết thành tab) và nút «Về Truyện» ở `story-progress.spec.js`, `live-review.spec.js`, `resume.spec.js`, kể tên ở Bàn giao.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1387 đã duyệt Đạt.
 
 ## Không làm
 
@@ -97,3 +99,5 @@
 - **Tiêu hao** không đo được hạn mức; hai phiên, phiên đầu ước quá 150k.
 
 **Câu hỏi cho TL** Không còn; TL giữ tên `?tab=` (30/12).
+
+**Đóng phiếu (TL, 30/12):** PR #1387 đã gộp vào `main` qua PR ghép #1500. Không còn câu. Hai ca `navbar.spec.js` đổi kỳ vọng theo địa chỉ tab mới trong đợt gộp.

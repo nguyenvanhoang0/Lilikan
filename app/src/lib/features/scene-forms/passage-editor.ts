@@ -4,7 +4,13 @@ import { Plugin, PluginKey } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { scalarOffset } from "../../text/unicode-offset";
 import type { TlTextBoundary } from "../../types/gen/TlTextBoundary";
-import { hasText, passageOf, type Passage, type SelectedBlock } from "./scenes";
+import {
+  hasText,
+  passageOf,
+  type DocParagraphs,
+  type Passage,
+  type SelectedBlock,
+} from "./scenes";
 
 export interface TextSelectionInfo {
   readonly passage: Passage;
@@ -16,8 +22,36 @@ export interface TextSelectionInfo {
 
 // Null khi vùng chọn trống hoặc chỉ có khoảng trắng.
 export function readSelection(editor: Editor): TextSelectionInfo | null {
-  const { doc, selection } = editor.state;
-  if (selection.empty) return null;
+  const { selection } = editor.state;
+  return selection.empty
+    ? null
+    : readRange(editor, selection.from, selection.to);
+}
+
+// Cả dải đoạn, không cần tác giả bôi trước.
+export function readPassage(
+  editor: Editor,
+  { first, last }: Passage,
+): TextSelectionInfo | null {
+  let start: number | undefined;
+  let end = 0;
+  let no = 0;
+  editor.state.doc.descendants((node, pos) => {
+    if (!node.isTextblock) return true;
+    no += 1;
+    if (no === first) start = pos + 1;
+    if (no === last) end = pos + 1 + node.content.size;
+    return false;
+  });
+  return start === undefined ? null : readRange(editor, start, end);
+}
+
+function readRange(
+  editor: Editor,
+  rangeFrom: number,
+  rangeTo: number,
+): TextSelectionInfo | null {
+  const { doc } = editor.state;
   const blocks: SelectedBlock[] = [];
   let from: number | undefined;
   let to = 0;
@@ -25,8 +59,8 @@ export function readSelection(editor: Editor): TextSelectionInfo | null {
   doc.descendants((node, pos) => {
     if (!node.isTextblock) return true;
     no += 1;
-    const start = Math.max(selection.from, pos + 1);
-    const end = Math.min(selection.to, pos + 1 + node.content.size);
+    const start = Math.max(rangeFrom, pos + 1);
+    const end = Math.min(rangeTo, pos + 1 + node.content.size);
     if (start >= end) return false;
     const text = doc.textBetween(start, end, "\n", " ");
     blocks.push({ no, text });
@@ -64,15 +98,18 @@ export function textBoundaries(
   return start && end ? { start, end } : null;
 }
 
-// ID các đoạn theo thứ tự; số đoạn là vị trí trong danh sách này. Đếm cùng cách với lõi: đoạn và tiêu đề.
-export function paragraphIds(editor: Editor): string[] {
+// Các đoạn theo thứ tự; số đoạn là vị trí trong danh sách này. Đếm cùng cách với lõi: đoạn và tiêu đề.
+export function docParagraphs(editor: Editor): DocParagraphs {
   const ids: string[] = [];
+  const blank: string[] = [];
   editor.state.doc.descendants((node) => {
     if (!node.isTextblock) return true;
-    ids.push(String(node.attrs.id));
+    const id = String(node.attrs.id);
+    ids.push(id);
+    if (!hasText(node.textContent)) blank.push(id);
     return false;
   });
-  return ids;
+  return { ids, blank };
 }
 
 const highlightKey = new PluginKey<readonly Passage[]>("scene-passage");

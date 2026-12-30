@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cần xử lý, Timeline, Dữ kiện, Lịch.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 (phần lệnh), MD-159, MD-161, MD-162 (phần lõi). TL sửa 30/12 theo mô phỏng [#1432](https://github.com/nguyenvanhoang0/Lilikan/pull/1432). TL chốt 30/12 theo mô phỏng vòng 2 [#1440](https://github.com/nguyenvanhoang0/Lilikan/pull/1440). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1440 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1440 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp); **Mở khóa** [P-F67](P-F67-can-xu-ly-mo-dung-cho.md)
 
 ## Mục lục đọc
@@ -84,6 +84,7 @@
 
 - [x] Mọi ca của Bảng ca; ca 1 đỏ ở cả ba mô-đun trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1476 đã duyệt Đạt.
 
 ## Không làm
 
@@ -105,3 +106,5 @@ Giao diện ([P-F67](P-F67-can-xu-ly-mo-dung-cho.md)).
 
 1. Việc gắn lại của cảnh luôn mở lại, kể cả tác giả đã đánh dấu xong: M4 chỉ báo khi một lần gắn đang lành vừa mất, và hậu kiểm nhập gói đòi việc của lần mất mới phải đang mở. Giữ vậy?
 2. «Dùng chung thiếu đích»: nhập lại gói báo đích đã dọn thì vẫn mở lại việc tác giả đã đóng, như nay (có ca của P-A37 giữ). Có cần ghi riêng lý do «đã dọn» để lần nhập sau không nhắc lại?
+
+**Đóng phiếu (TL, 30/12):** PR #1476 đã gộp vào `main` qua PR ghép #1500. Việc «Cần gắn lại» luôn mở lại: giữ, vì mỗi lần mất là một nguyên nhân mới. Dùng chung thiếu đích: áp Bất biến 1, ghi lý do; làm ở P-F77.

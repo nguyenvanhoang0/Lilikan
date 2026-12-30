@@ -16,13 +16,13 @@
 | 1 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 168–237 | 168–237 | 271 |
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/mod.rs` | dòng 320–420 | 320–420 | 295 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/diagnostics/storage.rs` | dòng 221–378 | 221–378 | 344 |
-| 4 | `src-tauri/src/editor.rs` | dòng 215–264 | 215–264 | 211 |
+| 4 | `src-tauri/src/editor.rs` | dòng 214–260 | 214–260 | 208 |
 | 5 | `src-tauri/src/backup.rs` | dòng 110–207 | 110–207 | 309 |
 | 6 | `src-tauri/src/backup/manual.rs` | dòng 49–135 | 49–135 | 284 |
 | 7 | `src-tauri/src/backup/automatic.rs` | dòng 308–392 | 308–392 | 278 |
-| 8 | `src-tauri/src/state.rs` | dòng 278–361 | 278–361 | 218 |
+| 8 | `src-tauri/src/state.rs` | dòng 284–366 | 284–366 | 218 |
 | 9 | `src-tauri/src/state.rs` | dòng 127–137 | 127–137 | 42 |
-| 10 | `src-tauri/src/state.rs` | dòng 374–386 | 374–386 | 34 |
+| 10 | `src-tauri/src/state.rs` | dòng 379–391 | 379–391 | 34 |
 
 ## Mục tiêu
 

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Bảng lệnh, Wiki.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-30. Phần đọc hồ sơ ở khung phụ tách từ [P-E49](P-E49-cong-cu-o-khung-phu.md). **Làm sớm:** nay app báo «Không có kết quả khớp» với hồ sơ có thật. Thêm ca 11 theo câu 1 của báo cáo đó, chủ dự án đồng ý 29/12 23:05. TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-83: giá trị tại Chương ở P-F36. TL sửa 30/12 theo mô phỏng [#1351](https://github.com/nguyenvanhoang0/Lilikan/pull/1351).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1351 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1351 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp); **Mở khóa** [P-F36](P-F36-ho-so-hien-gia-tri-tai-chuong-dang-viet.md)
 
 ## Mục lục đọc
@@ -73,7 +73,9 @@ Viết tới Chương 40, quên mắt Ông Sáu màu gì. Ctrl+P, gõ «@ông s�
 - [x] Mọi ca của Bảng ca; ca 1, 3, 4 đỏ trước khi sửa; đi hết bằng bàn phím.
 - [x] Được đổi ca «@ không ra gì» ở `studio-palette.spec.js` (giữ phần «#») và ba chỗ chờ «Tình trạng tại mốc» ở `wiki-browse.spec.js`, `wiki-live.spec.js`.
 - [ ] **Người kiểm:** Telex ở ô tìm trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1434 đã duyệt Đạt.
 
 ## Không làm
 
@@ -93,3 +95,5 @@ Người làm: Hope23232 · Claude Code. Đã đọc 9/9.
 - **Còn mở** Người kiểm: Telex ở ô tìm trên Windows.
 - **Câu hỏi cho TL** 1) Ca 10 có tính lần mở đầu tiên của kho 5.000 hồ sơ không? Nếu có thì cần lõi trả danh sách gọn chỉ có tên (phiếu lõi), vì phiếu này không sửa Rust. 2) «Soạn» ở khung bên mở trang hồ sơ như phiếu ghi. Khi #1398 gộp, có nên mở thẳng trang soạn không?
 - **Tiêu hao** một phiên.
+
+**Đóng phiếu (TL, 30/12):** PR #1434 đã gộp vào `main` qua PR ghép #1500. Hai mục Nên sửa (Bảng lệnh khi đọc hồ sơ lỗi, trả lời cũ của `readFeatures`) sang P-F77.

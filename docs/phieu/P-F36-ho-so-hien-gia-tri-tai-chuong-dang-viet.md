@@ -5,16 +5,16 @@
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-83 (đỏ). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 6, 9.
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md), [P-F15](P-F15-goi-ho-so-khi-dang-viet.md); **Mở khóa** —
+- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) ([P-F15](P-F15-goi-ho-so-khi-dang-viet.md) đã gộp #1434); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F36`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**3 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F36`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 72–280 | 72–280 | 540 |
-| 2 | `docs/phieu/P-F15-goi-ho-so-khi-dang-viet.md` | dòng 25–70 | 25–70 | 621 |
+| 1 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 84–341 | 84–341 | 637 |
+| 2 | `docs/phieu/P-F15-goi-ho-so-khi-dang-viet.md` | dòng 28–77 | 28–77 | 701 |
 | 3 | `docs/thiet-ke/van-ban/A9-Ho-so-Wiki.md` | dòng 60–120 | 60–120 | 1.380 |
 
 ## Mục tiêu

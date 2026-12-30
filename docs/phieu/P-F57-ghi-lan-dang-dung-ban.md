@@ -5,23 +5,23 @@
 - **Bản sửa của** Không có. Gộp P-F56 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116, MD-117, MD-120, MD-121, MD-125. Lệnh đổi tên, đặt mặc định nơi đăng có sẵn, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F73](P-F73-khung-danh-sach-va-trang-doc.md), [P-F18](P-F18-trang-truyen-co-tab.md) ([P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) đã gộp #1423); **Mở khóa** —
+- **Cần có trước** [P-F73](P-F73-khung-danh-sach-va-trang-doc.md) ([P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) đã gộp #1423) ([P-F18](P-F18-trang-truyen-co-tab.md) đã gộp #1387); **Mở khóa** —
 
 ## Mục lục đọc
 
-**12 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F57`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/progress/RecordDialog.svelte` | dòng 30–240 | 30–240 | 633 |
-| 2 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 1–317 | 1–317 | 998 |
+| 2 | `app/src/lib/features/progress/StoryProgress.svelte` | dòng 1–332 | 1–332 | 1.068 |
 | 3 | `app/src/lib/features/progress/progress-write.ts` | dòng 1–134 | 1–134 | 431 |
-| 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 695–730 | 695–730 | 84 |
+| 4 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 706–741 | 706–741 | 84 |
 | 5 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 111–133 | 111–133 | 86 |
 | 6 | `docs/thiet-ke/van-ban/A26-Theo-doi-quanh-Truyen.md` | dòng 293–301 | 293–301 | 169 |
 | 7 | `app/src/lib/features/progress/progress.ts` | dòng 127–147 | 127–147 | 80 |
 | 8 | `app/src/lib/features/progress/progress.ts` | dòng 217–443 | 217–443 | 870 |
-| 9 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 370–430 | 370–430 | 165 |
+| 9 | `app/src/lib/features/progress/ProgressPage.svelte` | dòng 373–433 | 373–433 | 165 |
 | 10 | `app/src/lib/features/structure/stages.ts` | dòng 1–128 | 1–128 | 592 |
 | 11 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1198–1204 | 1198–1204 | 390 |
 | 12 | `docs/phieu/P-M37-tien-do-dem-theo-muc-da-dat.md` | dòng 20–60 | 20–60 | 551 |

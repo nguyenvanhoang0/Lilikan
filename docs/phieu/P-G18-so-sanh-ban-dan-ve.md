@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** So sánh phiên bản.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-99. TL đã đọc `compare.rs`: ghép theo ID, theo vị trí chỉ khi một bên không có ID. TL sửa 30/12 theo mô phỏng [#1358](https://github.com/nguyenvanhoang0/Lilikan/pull/1358). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 3, 10. TL chốt 30/12 theo mô phỏng vòng 2 [#1374](https://github.com/nguyenvanhoang0/Lilikan/pull/1374).
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7) · **Mô phỏng** #1374 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7) · **Mô phỏng** #1374 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -75,6 +75,7 @@ Chị Lam sửa 8 câu trong Chương 12 dài 90 đoạn bằng Word rồi gửi
 - [x] Mọi ca của Bảng ca; ca 1 đến 5, 5b, 7, 9, 10, 11 đỏ trước khi sửa; ca 6 xanh từ trước, là ca giữ.
 - [x] Bộ thử của P-A76, P-B82 đạt, không đổi kỳ vọng.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1433 đã duyệt Đạt.
 
 ## Không làm
 
@@ -98,3 +99,5 @@ Giao diện.
 
 1. Khoảng quá trần, sau khi ghép chữ giống hệt, tách thành khoảng nhỏ. Khoảng nhỏ dưới trần được chấm điểm như thường, nên 3.000 đoạn sửa 8 vẫn ra 8 «Sửa» như số đo của #1374. Có đúng ý «chỉ xét chữ giống hệt» không?
 2. Ngưỡng 0,5 nằm trong mã, vì phiếu chỉ cho thêm tham số trần. Có cần đưa vào `tham_so_mac_dinh.toml` không?
+
+**Đóng phiếu (TL, 30/12):** PR #1433 đã gộp vào `main` qua PR ghép #1500. Không còn câu. Các mục Nên sửa sang P-F77.

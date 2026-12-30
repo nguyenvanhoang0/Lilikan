@@ -23,6 +23,8 @@
     // Tới giới hạn (đầu, cuối danh sách) hoặc tạm khóa: mờ và bỏ qua lần bấm nhưng vẫn giữ focus.
     atLimit?: boolean;
     type?: "button" | "submit";
+    // `id` của biểu mẫu khi nút gửi nằm ngoài nó, như ở chân hộp (phiếu P-F68).
+    form?: string;
     onclick?: (event: MouseEvent) => void;
   }
 
@@ -35,6 +37,7 @@
     disabled = false,
     atLimit = false,
     type = "button",
+    form,
     onclick,
   }: Props = $props();
 
@@ -54,6 +57,7 @@
   class:icon-only={iconOnly}
   class:at-limit={atLimit}
   {type}
+  {form}
   {disabled}
   aria-busy={busy}
   aria-disabled={busy || atLimit || undefined}

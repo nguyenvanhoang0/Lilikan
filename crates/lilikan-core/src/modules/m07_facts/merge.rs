@@ -1,12 +1,13 @@
 //! Nối chuỗi từ ảnh hai phía trước khi ghi, tránh để hàng vừa chuyển tự cắt hàng cùng phía.
 use super::*;
 use crate::contracts::profile_merge::{
-    MergePart, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem, ReviewKind,
+    MergePart, MergeSurvey, ProfileMerge, ProfileMergeHook, RelationDuplicate, ReviewItem,
+    ReviewKind,
 };
 use crate::foundation::n2_library::review;
 use rusqlite::Row;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 mod remap;
 pub(super) use remap::remap_log;
@@ -111,9 +112,10 @@ struct Change {
     review_id: Option<Uuid>,
 }
 
+/// Tính hàng nào chuyển hay bị cắt, chưa ghi gì.
 fn chain(
-    tx: &Transaction,
-    op: &ProfileMerge,
+    source: Uuid,
+    destination: Uuid,
     view: &View,
     mut rows: Vec<State>,
     log: &mut Vec<Change>,
@@ -147,9 +149,9 @@ fn chain(
     };
     let mut skip = vec![false; rows.len()];
     for (i, r) in rows.iter().enumerate() {
-        if r.profile == op.source {
+        if r.profile == source {
             skip[i] = rows.iter().enumerate().any(|(j, d)| {
-                d.profile == op.destination
+                d.profile == destination
                     && values[i] == values[j]
                     && same(starts[i], starts[j], &r.start, &d.start)
                     && same(ends[i], ends[j], &r.end, &d.end)
@@ -157,12 +159,11 @@ fn chain(
         }
     }
     for (i, mut after) in rows.into_iter().enumerate() {
-        let moved = after.profile == op.source;
+        let moved = after.profile == source;
         if skip[i] || (!moved && !cuts[i]) {
             continue;
         }
-        after.profile = op.destination;
-        after.write(tx)?;
+        after.profile = destination;
         log.push(Change {
             after,
             moved,
@@ -173,17 +174,39 @@ fn chain(
     Ok(())
 }
 
-impl ProfileMergeHook for FactsMerge<'_> {
-    fn part(&self) -> &'static str {
-        "m07_moc"
+impl FactsMerge<'_> {
+    /// Đơn vị kể của một ngữ cảnh, trống khi Timeline tắt.
+    fn units(
+        &self,
+        tx: &Transaction,
+        context_id: ContextId,
+    ) -> Result<Vec<NarrativeUnit>, AppError> {
+        match self.0.narrative_units(
+            tx,
+            NarrativeUnitsRequest {
+                context_id,
+                from_chapter_id: None,
+                to_chapter_id: None,
+            },
+        ) {
+            Ok(units) => Ok(units),
+            Err(e) if e.code == "contract.provider_off" => Ok(vec![]),
+            Err(e) => Err(e),
+        }
     }
-    fn merge(&self, tx: &Transaction, op: &ProfileMerge) -> Result<MergePart, AppError> {
+    /// Luật chung của xem trước và gộp: các dữ kiện của hồ sơ sẽ đổi, chưa ghi gì.
+    fn plan(
+        &self,
+        tx: &Transaction,
+        source: Uuid,
+        destination: Uuid,
+    ) -> Result<Vec<Change>, AppError> {
         let mut groups = BTreeMap::new();
         let mut stmt = tx.prepare(&format!(
             "{SELECT} WHERE profile_id IN (?,?) ORDER BY fact_id"
         ))?;
         for row in stmt.query_map(
-            params![op.source.as_bytes(), op.destination.as_bytes()],
+            params![source.as_bytes(), destination.as_bytes()],
             State::read,
         )? {
             let row = row?;
@@ -195,16 +218,15 @@ impl ProfileMergeHook for FactsMerge<'_> {
         let mut log = vec![];
         let mut current = None;
         let mut view = View {
-            profile: op.destination,
+            profile: destination,
             units: vec![],
         };
         for ((context, _, _), rows) in groups {
             // Bản ghi đã gỡ chỉ theo hồ sơ: không cắt, không bị cắt và không làm hàng nào bị coi là trùng.
             let (rows, removed): (Vec<_>, Vec<_>) =
                 rows.into_iter().partition(|r| r.removed.is_none());
-            for mut after in removed.into_iter().filter(|r| r.profile == op.source) {
-                after.profile = op.destination;
-                after.write(tx)?;
+            for mut after in removed.into_iter().filter(|r| r.profile == source) {
+                after.profile = destination;
                 log.push(Change {
                     after,
                     moved: true,
@@ -212,27 +234,109 @@ impl ProfileMergeHook for FactsMerge<'_> {
                     review_id: None,
                 });
             }
-            if !rows.iter().any(|r| r.profile == op.source) {
+            if !rows.iter().any(|r| r.profile == source) {
                 continue;
             }
             if current != Some(context) {
-                view.units = match self.0.narrative_units(
-                    tx,
-                    NarrativeUnitsRequest {
-                        context_id: context,
-                        from_chapter_id: None,
-                        to_chapter_id: None,
-                    },
-                ) {
-                    Ok(units) => units,
-                    Err(e) if e.code == "contract.provider_off" => vec![],
-                    Err(e) => return Err(e),
-                };
+                view.units = self.units(tx, context)?;
                 current = Some(context);
             }
-            chain(tx, op, &view, rows, &mut log)?;
+            chain(source, destination, &view, rows, &mut log)?;
         }
+        Ok(log)
+    }
+    /// Luật chung cho dữ kiện của các cặp quan hệ trùng, chưa ghi gì.
+    fn plan_relations(
+        &self,
+        tx: &Transaction,
+        pairs: &[RelationDuplicate],
+    ) -> Result<(Vec<RelationChange>, BTreeSet<Uuid>), AppError> {
+        let mut states = RelationState::load(tx, pairs)?;
+        let mut changes = vec![];
+        let mut review = BTreeSet::new();
+        let mut current = None;
+        let mut view = View {
+            profile: Uuid::nil(),
+            units: vec![],
+        };
+        for pair in pairs {
+            let Some(source) = states.remove(&(pair.context, pair.archived)) else {
+                continue;
+            };
+            let target = states.entry((pair.context, pair.kept)).or_default();
+            if !target.is_empty() && current != Some(pair.context) {
+                view.units = self.units(tx, ContextId(pair.context))?;
+                current = Some(pair.context);
+            }
+            let existing = target
+                .iter()
+                .map(|s| s.period(&view))
+                .collect::<Result<Vec<_>, _>>()?;
+            let mut moved = vec![];
+            for mut state in source {
+                let period = state.period(&view)?;
+                if existing.iter().any(|other| period.identical(other)) {
+                    continue;
+                }
+                if existing.iter().any(|other| period.conflicts(other)) {
+                    review.insert(pair.kept);
+                }
+                state.relation = pair.kept;
+                moved.push(state);
+            }
+            // Cặp sau cùng giữ quan hệ này phải thấy cả dữ kiện vừa chuyển tới.
+            target.extend(moved.iter().cloned());
+            changes.extend(moved.into_iter().map(|relation_after| RelationChange {
+                previous: pair.archived,
+                relation_after,
+            }));
+        }
+        Ok((changes, review))
+    }
+}
+
+impl ProfileMergeHook for FactsMerge<'_> {
+    fn part(&self) -> &'static str {
+        "m07_moc"
+    }
+    fn survey(
+        &self,
+        tx: &Transaction,
+        source: Uuid,
+        destination: Uuid,
+        survey: &mut MergeSurvey,
+    ) -> Result<(), AppError> {
+        let moved = self.plan(tx, source, destination)?;
+        // Bản ghi đã gỡ vẫn theo hồ sơ, nhưng tác giả không thấy nó ở đâu để đối chiếu với số này.
+        survey.counts.facts += moved
+            .iter()
+            .filter(|change| change.moved && change.after.removed.is_none())
+            .count() as u32;
+        survey.stamp_rows(
+            tx,
+            &format!("{SELECT} WHERE profile_id IN (?,?) ORDER BY fact_id"),
+            params![source.as_bytes(), destination.as_bytes()],
+        )?;
+        Ok(())
+    }
+    fn survey_relations(
+        &self,
+        tx: &Transaction,
+        pairs: &[RelationDuplicate],
+        survey: &mut MergeSurvey,
+    ) -> Result<(), AppError> {
+        survey.counts.facts += self.plan_relations(tx, pairs)?.0.len() as u32;
+        survey.stamp_rows(
+            tx,
+            &format!("{RELATION_SELECT} {OF_RELATIONS} ORDER BY context_id,state_id"),
+            [relation_ids(pairs)],
+        )?;
+        Ok(())
+    }
+    fn merge(&self, tx: &Transaction, op: &ProfileMerge) -> Result<MergePart, AppError> {
+        let mut log = self.plan(tx, op.source, op.destination)?;
         for change in &mut log {
+            change.after.write(tx)?;
             if change.moved {
                 change.review_id =
                     review::move_shift_review(tx, change.after.id, op.source, op.destination)?;
@@ -252,65 +356,19 @@ impl ProfileMergeHook for FactsMerge<'_> {
     fn merge_relations(
         &self,
         tx: &Transaction,
-        op: &ProfileMerge,
+        _op: &ProfileMerge,
         pairs: &[RelationDuplicate],
         log: &mut Value,
     ) -> Result<Vec<ReviewItem>, AppError> {
-        let mut review = std::collections::BTreeSet::new();
-        let mut current = None;
-        let mut view = View {
-            profile: op.destination,
-            units: vec![],
-        };
-        for pair in pairs {
-            let source = RelationState::load(tx, pair.context, pair.archived)?;
-            if source.is_empty() {
-                continue;
+        let (moved, review) = self.plan_relations(tx, pairs)?;
+        for change in moved {
+            change.relation_after.write(tx)?;
+            if log.is_null() {
+                *log = Value::Array(vec![]);
             }
-            let target = RelationState::load(tx, pair.context, pair.kept)?;
-            if !target.is_empty() && current != Some(pair.context) {
-                view.units = match self.0.narrative_units(
-                    tx,
-                    NarrativeUnitsRequest {
-                        context_id: ContextId(pair.context),
-                        from_chapter_id: None,
-                        to_chapter_id: None,
-                    },
-                ) {
-                    Ok(units) => units,
-                    Err(e) if e.code == "contract.provider_off" => vec![],
-                    Err(e) => return Err(e),
-                };
-                current = Some(pair.context);
-            }
-            let existing = target
-                .iter()
-                .map(|s| s.period(&view))
-                .collect::<Result<Vec<_>, _>>()?;
-            for mut state in source {
-                let period = state.period(&view)?;
-                if existing.iter().any(|other| period.identical(other)) {
-                    continue;
-                }
-                if existing.iter().any(|other| period.conflicts(other)) {
-                    review.insert(pair.kept);
-                }
-                state.relation = pair.kept;
-                state.write(tx)?;
-                if log.is_null() {
-                    *log = Value::Array(vec![]);
-                }
-                let changes = log
-                    .as_array_mut()
-                    .ok_or_else(|| AppError::new("internal.bug"))?;
-                changes.push(
-                    serde_json::to_value(RelationChange {
-                        previous: pair.archived,
-                        relation_after: state,
-                    })
-                    .map_err(|_| AppError::new("internal.bug"))?,
-                );
-            }
+            log.as_array_mut()
+                .ok_or_else(|| AppError::new("internal.bug"))?
+                .push(serde_json::to_value(change).map_err(|_| AppError::new("internal.bug"))?);
         }
         // ID là của quan hệ, thuộc M3, nên M7 không cài `review_kind`.
         Ok(review
@@ -385,7 +443,7 @@ struct RelationChange {
     relation_after: RelationState,
 }
 
-#[derive(PartialEq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 struct RelationState {
     id: Uuid,
     context: Uuid,
@@ -403,6 +461,12 @@ const RELATION_SELECT:&str="SELECT state_id,context_id,relation_id,relation_kind
 start_mode,start_chapter_id,start_scene_id,start_anchor_id,start_binding_no,start_world_min,start_event_id,start_event_edge,
 end_mode,end_chapter_id,end_scene_id,end_anchor_id,end_binding_no,end_world_min,end_event_id,end_event_edge,
 evidence_id,line_id FROM moc_relation_states";
+const OF_RELATIONS: &str = "WHERE relation_id IN (SELECT unhex(value) FROM json_each(?1))";
+
+fn relation_ids(pairs: &[RelationDuplicate]) -> String {
+    let ids: BTreeSet<_> = pairs.iter().flat_map(|p| [p.archived, p.kept]).collect();
+    Value::from_iter(ids.into_iter().map(|id| id.simple().to_string())).to_string()
+}
 
 impl RelationState {
     fn read(r: &Row) -> rusqlite::Result<Self> {
@@ -418,14 +482,23 @@ impl RelationState {
             line: r.get(22)?,
         })
     }
-    fn load(tx: &Transaction, context: Uuid, relation: Uuid) -> Result<Vec<Self>, AppError> {
+    /// Đọc một lượt cho mọi cặp để số câu SQL không theo số cặp.
+    fn load(
+        tx: &Transaction,
+        pairs: &[RelationDuplicate],
+    ) -> Result<BTreeMap<(Uuid, Uuid), Vec<Self>>, AppError> {
         let mut q = tx.prepare(&format!(
-            "{RELATION_SELECT} WHERE context_id=? AND relation_id=? ORDER BY state_id"
+            "{RELATION_SELECT} {OF_RELATIONS} ORDER BY state_id"
         ))?;
-        Ok(
-            q.query_map(params![context.as_bytes(), relation.as_bytes()], Self::read)?
-                .collect::<Result<Vec<_>, _>>()?,
-        )
+        let mut states = BTreeMap::<_, Vec<Self>>::new();
+        for state in q.query_map([relation_ids(pairs)], Self::read)? {
+            let state = state?;
+            states
+                .entry((state.context, state.relation))
+                .or_default()
+                .push(state);
+        }
+        Ok(states)
     }
     fn write(&self, tx: &Transaction) -> Result<(), AppError> {
         if tx.execute(

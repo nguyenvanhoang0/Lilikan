@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** sao lưu, nhập gói.
 - **Bản sửa của** Không có. TL viết 29/12 theo duyệt [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), ba mục Nên sửa. Chụp chạy ở **mọi** lượt sao lưu. TL sửa 30/12 theo mô phỏng [#1421](https://github.com/nguyenvanhoang0/Lilikan/pull/1421).
 
-- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1421 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1421 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198); **Mở khóa** —
 
 ## Mục lục đọc
@@ -65,6 +65,7 @@ Truyện có 10.000 sự kiện đều có đầu và cuối: chụp gói dướ
 
 - [x] Mọi ca của Bảng ca; ca 1, 2 có số trước và sau, cùng một máy.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1445 đã duyệt Đạt.
 
 ## Không làm
 
@@ -114,3 +115,5 @@ Tách câu tìm cặp thứ tự đo riêng với 9.999 cặp: 15,4 → 4,3.
 **Đọc ngoài mục lục:** `tests/calendar_package.rs`, `package/storage.rs`, `package.rs`, báo cáo mô phỏng #1421, báo cáo duyệt #1198.
 
 **Tiêu hao:** 1 phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1445 đã gộp vào `main` qua PR ghép #1500. Không còn câu.

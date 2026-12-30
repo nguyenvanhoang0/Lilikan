@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Soạn thảo, Hành trình viết, Thuật ngữ bản dịch.
 - **Bản sửa của** Không có. TL viết 29/12 theo A1.2 #119 (chủ dự án chốt 29/12, chép vào repo ở [#849](https://github.com/nguyenvanhoang0/Lilikan/pull/849)). TL sửa 30/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0030.md), mục 8. TL sửa 30/12 theo mô phỏng [#1371](https://github.com/nguyenvanhoang0/Lilikan/pull/1371). Phần trang Truyện và địa chỉ tách sang P-F61. TL chốt 30/12 theo mô phỏng vòng 2 [#1381](https://github.com/nguyenvanhoang0/Lilikan/pull/1381).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1381 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1381 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E12](P-E12-thuat-ngu-ban-dich.md), [P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md) đã gộp #1201); **Mở khóa** [P-F61](P-F61-soan-thao-mo-khi-chua-co-chuong.md)
 
 ## Mục lục đọc
@@ -76,7 +76,9 @@
 - [x] Mọi ca của Bảng ca; ca 1, 4, 6, 7 đỏ trước khi sửa.
 - [x] Bộ thử của hai màn đạt, chỉ đổi cách mở.
 - [ ] **Người kiểm:** xem hình trên Windows.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1413 đã duyệt Đạt.
 
 ## Không làm
 
@@ -99,3 +101,5 @@
 - **Tiêu hao** Hai phiên (một làm, một sửa vòng 1). Không có số đo hạn mức và ngữ cảnh; ngữ cảnh ước đã quá mốc 150k.
 - **Câu hỏi cho chủ dự án** Không có.
 - **Câu hỏi cho TL** Ba câu đầu TL đã trả lời ở PR. Câu mới: khi Hành trình viết tắt ở Thư viện, nút trong tab nên dẫn đi đâu? Mã giữ «Mở Bộ công cụ của Truyện này» như phiếu ghi, nhưng công tắc ở Truyện không bật lại được; tác giả phải đổi Phạm vi sang «Mặc định cho Truyện mới». Đề xuất: mở thẳng phạm vi đó.
+
+**Đóng phiếu (TL, 30/12):** PR #1413 đã gộp vào `main` qua PR ghép #1500. Hành trình tắt ở Thư viện: nút ở tab mở thẳng phạm vi «Mặc định cho Truyện mới»; `today-goal.ts` hỏi `jour.goal` ở phạm vi Thư viện như lõi. Cả hai vào P-F51.

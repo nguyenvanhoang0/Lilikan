@@ -193,7 +193,7 @@ pub(super) fn read(db: &Connection, only: Option<Uuid>) -> Result<Vec<Record>, A
         "t.turn_id, t.chapter_id, t.scene_id, t.scene_kind, t.sort, t.implication,
          t.leans_answer_id, t.leans_version, t.hidden, t.orphan_code, t.orphan_hidden,
          t.turn_kind, t.answer_negated, t.implied_proposition_id, t.implied_answer_id,
-         t.implied_answer_version, t.before_story",
+         t.implied_answer_version, t.before_story, t.quote",
         "prop_turns",
         "ORDER BY t.rowid",
     )?;
@@ -219,6 +219,7 @@ pub(super) fn read(db: &Connection, only: Option<Uuid>) -> Result<Vec<Record>, A
             implied_answer_id: optional(r, 15)?,
             implied_answer_version: r.get(16)?,
             before_story: r.get(17)?,
+            quote: r.get(18)?,
             people: vec![],
         });
     }
@@ -507,9 +508,9 @@ fn turns(tx: &Transaction, record: &Record) -> Result<(), AppError> {
         "INSERT INTO prop_turns(turn_id, context_id, proposition_id, chapter_id, scene_id,
                 scene_kind, sort, implication, leans_answer_id, leans_version, hidden,
                 orphan_code, orphan_hidden, turn_kind, answer_negated, implied_proposition_id,
-                implied_answer_id, implied_answer_version, before_story)
+                implied_answer_id, implied_answer_version, before_story, quote)
          VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18,
-                ?19)",
+                ?19, ?20)",
     )?;
     let mut person = tx.prepare_cached(
         "INSERT INTO prop_turn_people(turn_id, subject_id, subject_kind, is_reader, role_code,
@@ -536,7 +537,8 @@ fn turns(tx: &Transaction, record: &Record) -> Result<(), AppError> {
             bytes(t.implied_proposition_id),
             bytes(t.implied_answer_id),
             t.implied_answer_version,
-            t.before_story
+            t.before_story,
+            t.quote
         ])?;
         for p in &t.people {
             person.execute(params![

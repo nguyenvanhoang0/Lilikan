@@ -15,6 +15,7 @@
   import {
     isWikiOff,
     pageOf,
+    editHref as editHrefOf,
     profileHref,
     readProfile,
     scopeOf,
@@ -203,6 +204,9 @@
         beside.onopenprofile(next, title);
       })}
     oncompose={beside?.oncompose}
+    editHref={read && !read.profile.archived && !commands.readOnly() && !wikiOff
+      ? editHrefOf(read.profile.id)
+      : undefined}
     note={wikiOff ? t("loi.module.off") : undefined}
     focusTitle={beside === undefined || followed}
     oncommand={beside ? undefined : run}

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline, Cần xử lý.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 7 (TL 29/12). TL sửa 30/12 theo [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66, MD-70 đến MD-72. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 3. TL sửa 30/12 theo [đối chiếu giao diện 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1210-lich.md). TL sửa 30/12 theo [đối chiếu giao diện 13:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1309-gio-the-gioi.md). Chủ dự án chốt 30/12 15:41 (cảnh chưa ghi giờ). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md).
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. Hai lịch sau khi nhập gói theo mô phỏng [#1108](https://github.com/nguyenvanhoang0/Lilikan/pull/1108). [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1430.md), mục 7 (TL 29/12). TL sửa 30/12 theo [đối chiếu mục đích 2:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0214-lich.md), MD-66, MD-70 đến MD-72. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 3. TL sửa 30/12 theo [đối chiếu giao diện 12:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1210-lich.md). TL sửa 30/12 theo [đối chiếu giao diện 13:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1309-gio-the-gioi.md). Chủ dự án chốt 30/12 15:41 (cảnh chưa ghi giờ). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 31/12 theo [đối chiếu mục đích 3:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0310-lich.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G39](P-G39-thieu-gio-chi-tinh-tu-luc-bat.md), [P-G10](P-G10-nhan-lich-dung-nam-dung-ten-bac.md), [P-G07](P-G07-lich-chi-ghi-toi-bac-da-biet.md) ([P-E10](P-E10-noi-man-can-xu-ly.md) đã gộp) ([P-E22](P-E22-man-bo-lich.md) đã gộp #1040) ([P-E19](P-E19-timeline-va-arc-that.md) đã gộp #1041) ([P-E23](P-E23-man-gan-gio-va-truc-the-gioi.md) đã gộp #1060) ([P-E39](P-E39-lenh-tauri-lich.md) đã gộp #1297); **Mở khóa** [P-F31](P-F31-doi-ten-thang-them-bot-thang.md)
@@ -13,8 +13,8 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 30–64 | 30–64 | 900 |
-| 2 | `docs/phieu/P-E23-man-gan-gio-va-truc-the-gioi.md` | dòng 28–61 | 28–61 | 903 |
+| 1 | `docs/phieu/P-E22-man-bo-lich.md` | dòng 30–67 | 30–67 | 923 |
+| 2 | `docs/phieu/P-E23-man-gan-gio-va-truc-the-gioi.md` | dòng 28–63 | 28–63 | 919 |
 | 3 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 9–113 | 9–113 | 652 |
 
 ## Mục tiêu
@@ -43,6 +43,8 @@ Từ việc «Thiếu giờ» ở Cần xử lý, tác giả mở hộp Gắn th
 - **Bộ lịch, theo đối chiếu 12:10** (một ca cho mỗi mục): Esc ngoài ô nhập, không có hộp hay menu mở thì về Timeline, giữ Quyển và chỗ cuộn; trong ô đang gõ dở thì Esc đầu trả giá trị cũ (HD-179). Lịch tắt: có nút mở Bộ công cụ đúng dòng Lịch, như P-F62 (HD-180). Bậc có phần lẻ ghi «phần lẻ tự dồn thành nhuận», hàng nhuận ghi độ dài năm trung bình (HD-181). Nút − + ở bậc có phần lẻ: lần đầu tới số nguyên kế (TL chọn, ghi Chỗ lệch với A16; HD-182). Câu báo nêu giá trị mới, «Một ngày = 20 giờ» (HD-183). Viền ô nhập và nút dùng `--color-control-line` (HD-184). Bấm ngày trên làn cũng đặt con trỏ (HD-185). Mẫu đang theo ghi «Đang dùng», chưa có gì khác mẫu thì không mở hộp Dựng lại (HD-186). Hoàn tác tạo lịch trả focus về thẻ vừa chọn (HD-187).
 - **Trục và bảng giờ, theo đối chiếu 13:09** (một ca cho mỗi mục): chấm lớn nào cũng có ngày ở khoảng cách đều, dùng nhãn ngắn, chỉ ghi tháng, năm khi đổi; không đủ chỗ thì giãn bước (HD-188). Giờ của cảnh hay Timeline tắt: nút mở Bộ công cụ đúng dòng (HD-189). «Chưa đặt được lên trục»: một hàng nút kèm số thứ tự kể, còn lại là «Còn n cảnh» đưa xuống danh sách; cả nhóm là một chặng Tab (HD-190). Giờ cuối lấy từ cảnh sau: chữ nghiêng, thanh nét đứt (HD-191). Cảnh ghi theo lịch khác lịch đang hiện: dòng nhỏ «Ghi theo Lịch bến» (HD-192). Cuối trước đầu: ô Cuối tô như ô thiếu cuối, dòng nhỏ «Cuối trước đầu» (HD-193). Viền nút «Trước mốc 0» dùng `--color-control-line` (HD-194). Hoàn tác xong focus về chấm hay nút của cảnh (HD-195).
 - **Cảnh chưa ghi giờ** (Chủ dự án chốt 30/12 15:41, lõi ở [P-G39](P-G39-thieu-gio-chi-tinh-tu-luc-bat.md)): chỉ là việc khi bật Thời gian thế giới hoặc Lịch, và chỉ tính cảnh viết từ lúc bật. ⋯ của Cần xử lý và nhóm «Chưa đặt được lên trục» có «Quét cả phần trước…»: hộp hỏi nêu số cảnh cũ sẽ thêm (`cal_scene_time_scan_preview`), xong có Hoàn tác. Không còn cảnh cũ nào thì mục đó mờ. Vừa bật công cụ thì không tự hỏi, không tự quét. Dấu «Thiếu giờ» ở cột hiện đúng những cảnh đang là việc.
+- **Chưa cảnh nào có giờ** (MD-224): con trỏ của Bộ lịch đứng ở «Ngày đầu tiên của lịch», ‹ › bước theo bậc lớn nhất dưới năm, lịch chỉ đếm ngày thì từng ngày; ví dụ trên thẻ mẫu dùng cùng điểm đó. Nay `CursorPanel` đọc thẳng cảnh đầu nên màn hỏng.
+- **Hộp Gắn thời gian** (MD-226): một dòng «Cảnh trước: «Lời hẹn ở bến», ngày 278, 4 giờ 40 phút» và nút «Sau đó…» với một số và một bậc; app tính bằng `cal_convert` rồi điền vào các ô, lưu như mốc thường. Cảnh trước chưa có giờ thì không hiện.
 
 ## Miền hỗ trợ
 
@@ -59,6 +61,7 @@ Từ việc «Thiếu giờ» ở Cần xử lý, tác giả mở hộp Gắn th
 
 - [ ] Đi hết Mục tiêu qua lệnh thật.
 - [ ] Cảnh 4 lúc 4:40, cảnh 5 cùng ngày không giờ: cảnh 5 đứng sau, không đỏ. Đang viết, xem và gắn giờ cảnh ở cột, không rời bản văn.
+- [ ] Truyện 0 Chương, và Truyện 60 cảnh chưa có giờ: mở Bộ lịch, chọn mẫu, chỉnh được số, thấy ngày mẫu.
 - [ ] Sửa lịch khi trục đang mở: nhãn đổi, chấm không dời.
 - [ ] 3.000 cảnh: kéo, phóng không giật thấy rõ; ghi số đo.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.

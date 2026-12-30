@@ -2,21 +2,21 @@
 
 - **Tạo lúc** 2026-12-30 00:55 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, hồ sơ Wiki.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-47: lõi và lệnh đã có phiếu, chưa phiếu nào làm chỗ nhập. 09 dòng 797: thang bậc và cây kỹ năng thuộc Cơ bản. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 8, 9.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-47: lõi và lệnh đã có phiếu, chưa phiếu nào làm chỗ nhập. 09 dòng 797: thang bậc và cây kỹ năng thuộc Cơ bản. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 8, 9. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), [P-E38](P-E38-noi-man-quan-he.md); **Mở khóa** [P-F30](P-F30-nhap-cay-ky-nang.md)
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F24`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–60 | 20–60 | 460 |
-| 2 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 34–92 | 34–92 | 1.107 |
+| 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–62 | 20–62 | 507 |
+| 2 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 34–93 | 34–93 | 1.172 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 272–302 | 272–302 | 481 |
-| 4 | `app/src/lib/features/relations/AddRelationDialog.svelte` | dòng 1–80 | 1–80 | 309 |
+| 4 | `app/src/lib/features/relations/AddRelationDialog.svelte` | dòng 1–80 | 1–80 | 312 |
 
 ## Mục tiêu
 
@@ -34,11 +34,14 @@ Tác giả tiên hiệp mở Quan hệ › Cấp bậc, bấm «Tạo hệ bậc
 | 6 | «Rời hệ…» ở hồ sơ đang có bậc, từ Chương 20 | lần giữ kết thúc ở đó; trước đó còn nguyên |
 | 7 | Xóa một lần giữ | có Hoàn tác |
 | 8 | Hai màn cùng sửa một hệ | `conflict.stale`: đọc lại, giữ điều đang nhập |
+| 1b | Chưa có nhân vật nào | trang Wiki của Truyện có mục «Hệ bậc và kỹ năng»: tạo hệ, xem ai đang ở bậc nào, không cần chọn hồ sơ (MD-216; 09 xếp Cơ bản) |
+| 1c | Hệ «Phẩm cấp đan dược» áp cho Vật phẩm; mở «Trúc Cơ Đan» | có cách xem Cấp bậc và «Lên bậc…», ghi được Tam phẩm (MD-215) |
+| 5b | Chương 40 hồi tưởng ngày mới nhập môn | «Chỉ trong Chương này» ở «Lên bậc…» (lõi ở [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md)); Chương 41 vẫn Kim Đan |
 | 9 | Kho chỉ đọc; `wiki.stat` tắt | nút mờ kèm lý do; ẩn cả phần |
 
 ## Phạm vi sửa
 
-`app/src/lib/features/relations/`, `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi.
+`app/src/lib/features/relations/`, `app/src/lib/features/wiki-browse/` (một lối vào), `app/src/lib/bridge/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không sửa lõi.
 
 ## Hợp đồng
 

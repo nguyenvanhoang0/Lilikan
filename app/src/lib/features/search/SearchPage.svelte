@@ -34,6 +34,7 @@
     densityBars,
     densityVolumes,
     draftRows,
+    formatCount,
     groupChapters,
     groupWiki,
     matchMode,
@@ -193,7 +194,9 @@
   // Chỗ duy nhất quyết định; danh sách, dải mật độ và xem nhanh nhận lại kết quả này (phiếu P-F32).
   const segmentsRead = $derived(data ? readSegments(data) : 0);
   const complete = $derived(
-    data !== null && segmentsRead >= data.counts.segments,
+    data !== null &&
+      !data.counts_capped &&
+      segmentsRead >= data.counts.segments,
   );
   const partial = $derived(data !== null && !complete);
   const densityGroups = $derived(
@@ -306,8 +309,20 @@
 
   // Số nằm giữa hai dấu ngăn để riêng phần số được in đậm; câu vẫn là một khóa dịch.
   const NUMBER_MARK = "\u001f";
-  function countParts({ counts }: DraftResults) {
-    const bold = (value: number) => `${NUMBER_MARK}${value}${NUMBER_MARK}`;
+  function countParts({ counts, counts_capped }: DraftResults) {
+    const bold = (value: number | string) =>
+      `${NUMBER_MARK}${value}${NUMBER_MARK}`;
+    // Chạm trần thì số Chương và số nháp khớp chưa đếm hết, nên không ghi.
+    if (counts_capped)
+      return t(
+        chapterCounts
+          ? "search.results.counts_capped"
+          : "search.results.counts_drafts_capped",
+        {
+          segments: bold(formatCount(counts.segments)),
+          chapters_in_scope: counts.chapters_in_scope,
+        },
+      ).split(NUMBER_MARK);
     const text = t(
       !chapterCounts
         ? "search.results.counts_drafts"
@@ -1090,10 +1105,15 @@
         {/if}
         {#if data && partial && !searching}
           <p class="partial" role="status">
-            {t("search.results.partial", {
-              shown: segmentsRead,
-              total: data.counts.segments,
-            })}
+            {data.counts_capped
+              ? t("search.results.partial_capped", {
+                  shown: segmentsRead,
+                  total: formatCount(data.counts.segments),
+                })
+              : t("search.results.partial", {
+                  shown: segmentsRead,
+                  total: data.counts.segments,
+                })}
           </p>
         {/if}
         {#if advanced && density.length}
@@ -1109,7 +1129,7 @@
               <span>
                 {[
                   t("search.results.density"),
-                  ...(data
+                  ...(data && !data.counts_capped
                     ? [
                         t("search.results.density_matched", {
                           matched: data.counts.chapters_matched,
@@ -1189,6 +1209,7 @@
               groupByVolume={unit === "chapter" && sort === "story"}
               {chapterCounts}
               segments={data?.counts.segments}
+              segmentsCapped={data?.counts_capped}
               {complete}
               {volumeTotals}
               onselect={select}

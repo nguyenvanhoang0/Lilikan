@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `docs/hien-hanh/Lilikan-14-Phan-ra-cong-viec-va-thu-tu-trien-khai.md` | dòng 20–60 | 20–60 | 1.633 |
 | 2 | `docs/quy-trinh/mien-ho-tro.md` | dòng 1–48 | 1–48 | 2.650 |
-| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 73–85 | 73–85 | 323 |
+| 3 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 78–91 | 78–91 | 324 |
 
 ## Mục tiêu
 
@@ -33,6 +33,7 @@ Có một danh sách ca đi từ cài app tới viết, đóng, mở lại, sao 
 - **Cần chủ dự án chốt trước `san_sang`:** phạm vi bản đầu (tiếng Anh, tìm mọi Truyện, xóa vĩnh viễn) và mức nào thì dừng phát hành.
 - Nhập bản thảo từ Word ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)) có trong luồng nghiệm thu: người thử nào cũng có sẵn bản thảo.
 - **Ca mạng** (MD-179): cài bản thật, ghi lại mọi kết nối khi mở, viết, làm sập giao diện, đóng. Đo xong thì phiếu này thêm câu «app có gửi gì đi không» vào mục «Dữ liệu của bạn» (`settings-general/vi.json`, phiếu cho phép); trang web theo cùng kết quả.
+- Đo thêm ô tìm Ý tưởng ở một Truyện dùng ý Dùng chung, kho mười Truyện: lượt tìm này đọc chỉ mục hai lần (P-C35).
 
 ## Miền hỗ trợ
 
