@@ -213,13 +213,15 @@ pub fn edit_relation(v: &Vault, r: &Relation) -> Result<(), AppError> {
         let (scope, _) = scope_for(tx, r.context)?;
         check_object(tx, scope, r.id, "rel_relation", "relation_id")?;
         let mut stored = load(tx, r.context, r.id)?;
-        let mut rules = graph::rules(tx, scope, stored.type_id)?;
-        // Chỉ xét khi cạnh bắt đầu chiếm chỗ: quan hệ vượt số từ lượt gộp hồ sơ vẫn sửa được.
-        if !rules.counts(stored.variant.as_deref()) && rules.counts(r.variant.as_deref()) {
-            stored.variant.clone_from(&r.variant);
-            // Đổi biến thể không sinh vòng mới nên không để vòng có sẵn chặn lượt sửa.
-            rules.acyclic = false;
-            graph::validate(tx, &stored, &rules, SpanSource::Stored)?;
+        if stored.variant != r.variant {
+            let mut rules = graph::rules(tx, scope, stored.type_id)?;
+            // Chỉ xét khi cạnh bắt đầu chiếm chỗ: quan hệ vượt số từ lượt gộp hồ sơ vẫn sửa được.
+            if !rules.counts(stored.variant.as_deref()) && rules.counts(r.variant.as_deref()) {
+                stored.variant.clone_from(&r.variant);
+                // Đổi biến thể không sinh vòng mới nên không để vòng có sẵn chặn lượt sửa.
+                rules.acyclic = false;
+                graph::validate(tx, &stored, &rules, SpanSource::Stored)?;
+            }
         }
         if tx.execute(
             "UPDATE rel_relations SET variant=?3, scope_note=?4, important=?5 WHERE
