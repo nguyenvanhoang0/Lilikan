@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cần xử lý, Timeline, Dữ kiện, Lịch.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 (phần lệnh), MD-159, MD-161, MD-162 (phần lõi). TL sửa 30/12 theo mô phỏng [#1432](https://github.com/nguyenvanhoang0/Lilikan/pull/1432). TL chốt 30/12 theo mô phỏng vòng 2 [#1440](https://github.com/nguyenvanhoang0/Lilikan/pull/1440). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1440 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1440 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
 - **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp); **Mở khóa** [P-F67](P-F67-can-xu-ly-mo-dung-cho.md)
 
 ## Mục lục đọc
