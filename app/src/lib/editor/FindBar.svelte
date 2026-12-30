@@ -12,6 +12,7 @@
   import MenuButton from "../ui/overlay/MenuButton.svelte";
   import type { DocEditor } from "./create-editor";
   import { isReplacementText, type FindSnapshot } from "./find-replace";
+  import LineGlyph from "../ui/basic/LineGlyph.svelte";
 
   interface Props {
     docEditor: () => DocEditor | null;
@@ -309,7 +310,7 @@
     {/if}
     <span class="close">
       <Button iconOnly label={t("studio.find.close")} onclick={close}>
-        {#snippet icon()}×{/snippet}
+        {#snippet icon()}<LineGlyph shape="close" size={9} />{/snippet}
       </Button>
     </span>
   </div>

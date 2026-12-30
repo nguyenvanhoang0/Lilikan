@@ -114,4 +114,4 @@ Ghi ý nhanh, ý cạnh bản văn, Duyệt nhanh; chia sẻ và chép ý sang T
 - Hộp «Quản lý tag» trên kho thật liệt kê một phạm vi mỗi lần. Chữ giữ «tag» như trang đã có, phiếu viết «thẻ».
 - «Sao chép để dùng riêng…» của A26 chưa có, ngoài phạm vi phiếu.
 
-**Đóng phiếu (TL, 29/12):** PR #1042 đã gộp vào `main` qua PR ghép #1143. Giữ cách đếm mọi ý mang thẻ (chủ dự án chốt 29/12 09:48). Cảnh đã gắn chưa có nút mở: [P-E59](P-E59-don-loi-y-tuong-va-timeline-that.md) thêm lối «Mở Timeline».
+**Đóng phiếu (TL, 29/12):** PR #1042 đã gộp vào `main` qua PR ghép #1143. Giữ cách đếm mọi ý mang thẻ (chủ dự án chốt 29/12 09:48). Cảnh đã gắn chưa có nút mở: [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md) thêm lối «Mở Timeline».

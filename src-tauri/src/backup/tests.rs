@@ -38,11 +38,11 @@ impl SearchProjector for HeldProjection {
     }
 
     fn source_part(&self) -> &'static str {
-        "m02_wiki"
+        "test_part"
     }
 
     fn source_kind(&self) -> &'static str {
-        "wiki_profile"
+        "test_kind"
     }
 
     fn event_kinds(&self) -> &'static [&'static str] {
@@ -155,7 +155,7 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
     let committed_story = lib_story_get(&vault, LibStoryGetReq { story_id }).unwrap();
     let (entered, wait_entered) = mpsc::channel();
     let (release, wait_release) = mpsc::channel();
-    let mut projectors = SearchProjectors::default();
+    let mut projectors = search_projectors().unwrap();
     projectors
         .register(HeldProjection {
             entered,
@@ -221,8 +221,9 @@ fn cancels_the_index_job_from_restore_receipt_and_keeps_registered_data() {
 }
 
 // Nghiệm thu P-M84: chỉ cần có loại quan hệ là sao lưu Truyện từng dừng vì thiếu codec m03_rel.
+// Nghiệm thu P-M96: có thêm hệ cấp bậc và cây kỹ năng thì vẫn sao lưu được.
 #[test]
-fn backs_up_a_story_that_has_relation_types() {
+fn backs_up_a_story_that_has_relation_types_and_ranks() {
     use lilikan_core::{
         foundation::{
             n1_vault::package::open_package,
@@ -230,7 +231,11 @@ fn backs_up_a_story_that_has_relation_types() {
                 CfgModuleSetReq, ModuleChange, ScopeTarget, cfg_module_set,
             },
         },
-        modules::m03_rel::seed_types,
+        modules::{
+            m02_wiki::WikiReadProvider,
+            m03_rel::{Ranks, Skills, seed_types},
+            m04_tl::TimelineReadProvider,
+        },
     };
 
     let directory = tempfile::tempdir().unwrap();
@@ -245,7 +250,7 @@ fn backs_up_a_story_that_has_relation_types() {
     let story_id = lib_story_create(&vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
         .unwrap()
         .story_id;
-    for key in ["wiki.prof", "wiki.rel"] {
+    for key in ["wiki.prof", "wiki.rel", "wiki.stat"] {
         cfg_module_set(
             &vault,
             CfgModuleSetReq {
@@ -261,6 +266,24 @@ fn backs_up_a_story_that_has_relation_types() {
         .unwrap();
     }
     seed_types(&vault, story_id.0, 2).unwrap();
+    vault
+        .write(DbFile::Workspace, |tx| {
+            let (wiki, timeline) = (&WikiReadProvider, &TimelineReadProvider);
+            Ranks::new(tx, wiki, timeline).create_rank_system(
+                OpId::new(),
+                story_id.0,
+                "Cảnh giới tu luyện",
+                "character",
+                3,
+            )?;
+            Skills::new(tx, wiki, timeline).create_skill_tree(
+                OpId::new(),
+                story_id.0,
+                "Kiếm thuật",
+                3,
+            )
+        })
+        .unwrap();
     let (codecs, _) = super::package_codecs().unwrap();
     let package = capture_package(
         &vault,
@@ -277,7 +300,9 @@ fn backs_up_a_story_that_has_relation_types() {
     )
     .unwrap();
     let records = open_package(&package.directory, &codecs).unwrap().records;
-    assert!(records.iter().any(|record| record["kind"] == "rel_type"));
+    for kind in ["rel_type", "rel_rank_system", "rel_skill_tree"] {
+        assert!(records.iter().any(|record| record["kind"] == kind));
+    }
 }
 
 // Nghiệm thu P-M86: thiếu ở một chiều thì một mệnh đề cũng làm hỏng sao lưu hoặc phục hồi.

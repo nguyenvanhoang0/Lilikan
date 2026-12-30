@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 5.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F48`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 6.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F48`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/workspace/nen/0006_n1_ghi_chu_chuong.sql` | dòng 1–32 | 1–32 | 275 |
 | 2 | `docs/hien-hanh/Lilikan-10-Du-lieu-va-trang-thai-can-luu.md` | dòng 85–126 | 85–126 | 4.285 |
 | 3 | `docs/thiet-ke/van-ban/A13-Phien-ban-va-luong-mo.md` | dòng 108–140 | 108–140 | 385 |
-| 4 | `docs/phieu/P-G01-ghi-chu-gan-doan.md` | dòng 26–80 | 26–80 | 950 |
+| 4 | `docs/phieu/P-G01-ghi-chu-gan-doan.md` | dòng 26–80 | 26–80 | 1.045 |
 
 ## Mục tiêu
 

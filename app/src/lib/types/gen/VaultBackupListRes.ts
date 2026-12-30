@@ -3,5 +3,18 @@ import type { VaultBackupCoverage } from "./VaultBackupCoverage";
 import type { VaultBackupFailure } from "./VaultBackupFailure";
 import type { VaultBackupGeneration } from "./VaultBackupGeneration";
 import type { VaultBackupState } from "./VaultBackupState";
+import type { VaultBackupUnavailable } from "./VaultBackupUnavailable";
 
-export type VaultBackupListRes = { destination: string | null, state: VaultBackupState, generations: Array<VaultBackupGeneration>, coverage: VaultBackupCoverage | null, failure: VaultBackupFailure | null, };
+export type VaultBackupListRes = { 
+/**
+ * Nơi lưu đang dùng: nơi tác giả chọn, không thì thư mục kho. Trống khi không có nơi nào dùng được.
+ */
+destination: string | null, 
+/**
+ * Tác giả chưa chọn nơi lưu riêng nên nơi lưu theo thư mục kho.
+ */
+follows_vault: boolean, 
+/**
+ * Nơi lưu cùng ổ với vùng dữ liệu của Lilikan. Trống khi không so được.
+ */
+same_drive: boolean | null, unavailable: VaultBackupUnavailable | null, state: VaultBackupState, generations: Array<VaultBackupGeneration>, coverage: VaultBackupCoverage | null, failure: VaultBackupFailure | null, };

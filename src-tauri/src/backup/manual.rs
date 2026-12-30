@@ -1,7 +1,8 @@
 //! Cầu IPC A16. Bên lõi giữ hàng đợi, chụp dữ liệu và xác thực thế hệ đã công bố.
 
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf, Prefix};
 
+use chrono::{Local, Offset};
 use lilikan_core::foundation::n6_framework::configuration::{
     CfgLocalGetReq, CfgLocalSetReq, cfg_local_get, cfg_local_set,
 };
@@ -10,9 +11,11 @@ use lilikan_core::{
     foundation::n1_vault::{
         backup::{
             Backup, BackupCoverage, BackupGeneration, BackupPolicy, BackupRequest, BackupState,
-            DependencyStamp,
+            DependencyStamp, check_location,
         },
+        opening::{self, VaultStatusReq},
         package::{CodecRegistry, PackageCodec, PackageScope},
+        storage::Vault,
     },
     modules::m02_wiki::shared_wiki_stamp,
 };
@@ -112,7 +115,10 @@ pub(crate) fn vault_backup_now<R: Runtime>(
                     backup.run(job_id, request, &codecs, cancel)
                 });
             // Chỉ nhớ lỗi ở nơi lưu đang dùng, để nơi khác mà tác giả đang thử vẫn được kiểm như trước.
-            if let Ok(Some(saved)) = saved_destination(&vault)
+            // Thư mục kho mất giữa lượt là tạm dừng, không phải lỗi của nơi lưu (P-E75).
+            if let Ok(active) = active_destination(&vault)
+                && !(result.is_err() && active.is_paused())
+                && let Some(saved) = active.path
                 && Path::new(&saved) == destination
             {
                 if result.is_ok() {
@@ -206,11 +212,32 @@ impl From<BackupCoverage> for VaultBackupCoverage {
 #[derive(Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultBackupListRes {
+    /// Nơi lưu đang dùng: nơi tác giả chọn, không thì thư mục kho. Trống khi không có nơi nào dùng được.
     destination: Option<String>,
+    /// Tác giả chưa chọn nơi lưu riêng nên nơi lưu theo thư mục kho.
+    follows_vault: bool,
+    /// Nơi lưu cùng ổ với vùng dữ liệu của Lilikan. Trống khi không so được.
+    same_drive: Option<bool>,
+    unavailable: Option<VaultBackupUnavailable>,
     state: VaultBackupState,
     generations: Vec<VaultBackupGeneration>,
     coverage: Option<VaultBackupCoverage>,
     failure: Option<VaultBackupFailure>,
+}
+
+/// Vì sao thư mục kho chưa làm nơi lưu được.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+pub(super) enum VaultBackupUnavailable {
+    /// Ở trong OneDrive hoặc Dropbox (MHT-09).
+    Synced,
+    /// Kho không ghi thư mục nào.
+    NoFolder,
+    /// Thư mục đang mất: sao lưu tạm dừng tới khi nối lại (MHT-05).
+    Missing,
+    /// Không phải ổ cục bộ.
+    NotLocal,
 }
 
 /// Lỗi đầu tiên còn đúng ở nơi lưu đang dùng, của phạm vi nào cũng tính. Thư mục kho đang mất thì trống,
@@ -224,22 +251,33 @@ struct VaultBackupFailure {
     error: AppError,
 }
 
-/// Đọc trạng thái và độ phủ đã xác thực của đúng phạm vi và đích bên gọi gửi.
+/// Đọc trạng thái và độ phủ đã xác thực của đúng phạm vi, ở đích bên gọi gửi hoặc ở nơi lưu đang dùng.
+/// Không gửi đích mà nơi lưu đang dùng đọc lỗi thì trả `failed` kèm lý do, để bên gọi vẫn biết nơi lưu.
 #[tauri::command(async)]
 pub(crate) fn vault_backup_list(
     state: State<'_, AppState>,
     req: VaultBackupListReq,
 ) -> Result<VaultBackupListRes, AppError> {
     let session = state.session()?;
-    let saved = saved_destination(&session.vault)?;
-    let Some(destination) = req.destination.as_ref().or(saved.as_ref()) else {
-        return Ok(VaultBackupListRes {
-            destination: None,
-            state: VaultBackupState::Pending,
-            generations: Vec::new(),
-            coverage: None,
-            failure: None,
-        });
+    let active = active_destination(&session.vault)?;
+    let same_drive = active
+        .path
+        .as_ref()
+        .and_then(|path| same_drive(Path::new(path), state.data_directory()));
+    let listed = |state, failure| VaultBackupListRes {
+        destination: active.path.clone(),
+        follows_vault: active.follows_vault,
+        same_drive,
+        unavailable: active.unavailable,
+        state,
+        generations: Vec::new(),
+        coverage: None,
+        failure,
+    };
+    let saved = active.path.as_ref();
+    let current = saved.filter(|_| !active.is_paused());
+    let Some(destination) = req.destination.as_ref().or(current) else {
+        return Ok(listed(VaultBackupState::Pending, None));
     };
     if destination.is_empty() {
         return Err(AppError::new("input.invalid").with_detail("Empty backup destination"));
@@ -258,7 +296,7 @@ pub(crate) fn vault_backup_list(
     );
     // Đọc sau `status`: lệnh đó có thể đã chờ lượt vừa xóa hoặc vừa ghi lỗi.
     let failed = session.automatic.has_failed(scope, destination);
-    let failure = match &saved {
+    let failure = match saved {
         Some(saved) if folder_available(&session.vault)? => {
             session.automatic.first_failure(&backup, saved)?
         }
@@ -273,22 +311,24 @@ pub(crate) fn vault_backup_list(
         // Đã có lượt lỗi ở nơi lưu này: báo ở thẻ sao lưu, không trả thành lỗi của lệnh. Lỗi nay có thể khác
         // lỗi đã nhớ (đầy đĩa rồi mới rút ổ).
         Err(_) if session.automatic.has_failed_at(destination) => {
-            return Ok(VaultBackupListRes {
-                destination: saved,
-                state: if failed {
-                    VaultBackupState::Failed
-                } else {
-                    VaultBackupState::Pending
-                },
-                generations: Vec::new(),
-                coverage: None,
-                failure,
-            });
+            let state = if failed {
+                VaultBackupState::Failed
+            } else {
+                VaultBackupState::Pending
+            };
+            return Ok(listed(state, failure));
+        }
+        Err(error) if req.destination.is_none() && is_destination_error(&error) => {
+            let unread = VaultBackupFailure {
+                scope: scope.into(),
+                title: backup.scope_title(scope)?,
+                error,
+            };
+            return Ok(listed(VaultBackupState::Failed, Some(unread)));
         }
         status => status?,
     };
     Ok(VaultBackupListRes {
-        destination: saved,
         // Hàng đợi của lõi quên lỗi khi không còn ai giữ nó, nên lỗi của lượt tự động lấy từ phiên kho.
         state: if failed && status.state != BackupState::Running {
             VaultBackupState::Failed
@@ -297,15 +337,33 @@ pub(crate) fn vault_backup_list(
         },
         generations: status.generations.into_iter().map(Into::into).collect(),
         coverage: status.coverage.map(Into::into),
-        failure,
+        ..listed(VaultBackupState::Pending, failure)
     })
+}
+
+/// Lỗi khi đọc nơi lưu, khác lỗi của kho hay của phạm vi được hỏi.
+fn is_destination_error(error: &AppError) -> bool {
+    error.code.starts_with("io.") || error.code == "op.timeout"
 }
 
 pub(crate) const DESTINATION: &str = "backup.destination";
 
-pub(super) fn saved_destination(
-    vault: &lilikan_core::foundation::n1_vault::storage::Vault,
-) -> Result<Option<String>, AppError> {
+/// Nơi lưu đang dùng, tính lúc cần nên đi theo thư mục kho khi thư mục đổi chỗ (P-E75).
+#[derive(Default)]
+pub(super) struct ActiveDestination {
+    pub(super) path: Option<String>,
+    follows_vault: bool,
+    unavailable: Option<VaultBackupUnavailable>,
+}
+
+impl ActiveDestination {
+    /// Nơi lưu là thư mục kho và thư mục đó đang mất.
+    pub(super) fn is_paused(&self) -> bool {
+        self.unavailable == Some(VaultBackupUnavailable::Missing)
+    }
+}
+
+pub(super) fn active_destination(vault: &Vault) -> Result<ActiveDestination, AppError> {
     let setting = cfg_local_get(
         vault,
         CfgLocalGetReq {
@@ -313,10 +371,62 @@ pub(super) fn saved_destination(
             target: None,
         },
     )?;
-    let path = setting.value.as_str().ok_or_else(|| {
+    let chosen = setting.value.as_str().ok_or_else(|| {
         AppError::new("internal.bug").with_detail("Invalid backup destination setting")
     })?;
-    Ok((!path.is_empty()).then(|| path.to_owned()))
+    if !chosen.is_empty() {
+        return Ok(ActiveDestination {
+            path: Some(chosen.to_owned()),
+            ..ActiveDestination::default()
+        });
+    }
+    let status = opening::vault_status(vault, VaultStatusReq::default())?;
+    let unavailable = match &status.vault_folder {
+        None => Some(VaultBackupUnavailable::NoFolder),
+        // Xét trước nơi đồng bộ: thư mục đang mất thì chỉ tạm dừng, không nhắc chọn nơi khác.
+        Some(_) if !status.folder_exists => Some(VaultBackupUnavailable::Missing),
+        Some(folder) => check_location(Path::new(folder)).err().map(|error| {
+            let synced = error.fields.is_some_and(|fields| {
+                fields
+                    .iter()
+                    .any(|field| field.reason_key == "synced_destination")
+            });
+            if synced {
+                VaultBackupUnavailable::Synced
+            } else {
+                VaultBackupUnavailable::NotLocal
+            }
+        }),
+    };
+    let follows_vault = matches!(unavailable, None | Some(VaultBackupUnavailable::Missing));
+    Ok(ActiveDestination {
+        path: status.vault_folder.filter(|_| follows_vault),
+        follows_vault,
+        unavailable,
+    })
+}
+
+/// Nơi tác giả đã chọn, không thì thư mục kho khi thư mục đó dùng làm nơi lưu được.
+pub(super) fn saved_destination(vault: &Vault) -> Result<Option<String>, AppError> {
+    Ok(active_destination(vault)?.path)
+}
+
+/// So ký tự ổ sau khi phân giải đường dẫn. Trống khi một bên không có ký tự ổ, như trên Linux.
+/// Hai phân vùng của một đĩa vẫn là hai ổ, ngoài miền của P-E75.
+pub(crate) fn same_drive(left: &Path, right: &Path) -> Option<bool> {
+    let drive = |path: &Path| {
+        let resolved = path.canonicalize().ok()?;
+        match resolved.components().next()? {
+            Component::Prefix(prefix) => match prefix.kind() {
+                Prefix::Disk(letter) | Prefix::VerbatimDisk(letter) => {
+                    Some(letter.to_ascii_uppercase())
+                }
+                _ => None,
+            },
+            _ => None,
+        }
+    };
+    Some(drive(left)? == drive(right)?)
 }
 
 /// Dùng chung chính sách và dấu phụ thuộc cho lượt chụp và lượt đọc độ phủ.
@@ -337,6 +447,7 @@ pub(super) fn with_backup_request<T>(
         policy,
         policy_version: 1,
         config_version: 1,
+        tz_offset_min: Local::now().offset().fix().local_minus_utc() / 60,
         shared_dependencies: Some(read_stamp),
     })
 }

@@ -92,6 +92,8 @@
   --frame-close-pressed: #962f22;
   --color-on-frame-close: #fff;
   --color-rail-hover-text: var(--color-rail-text);
+  /* Ba nút khung cửa sổ: đậm bằng chữ chính, không theo chữ mờ của thanh điều hướng. */
+  --color-frame-icon: var(--color-rail-hover-text);
 }
 
 /*
@@ -121,6 +123,7 @@
   --color-error-text: #8a2a1d;
   --color-rail: #233d32;
   --color-rail-text: rgb(235 242 230 / 0.82);
+  --color-frame-icon: #ebf2e6;
   --color-rail-hover: rgb(235 242 230 / 0.1);
   --color-rail-active: rgb(210 231 201 / 0.22);
   --color-rail-active-text: #fff;
@@ -244,8 +247,8 @@
   --color-bg: #19231f;
   --color-bg-side: #141c18;
   --color-paper: #232f28;
-  --color-text: #e7efe8;
-  --color-text-soft: #cbd6ce;
+  --color-text: #d3ddd5;
+  --color-text-soft: #bfcbc2;
   --color-text-muted: #a9b8ad;
   --color-line: rgb(235 245 234 / 0.16);
   --color-control-line: #8c9c92;
@@ -261,6 +264,7 @@
   --color-error-text: #f4b3a6;
   --color-rail: #12231c;
   --color-rail-text: rgb(231 239 232 / 0.84);
+  --color-frame-icon: #e7efe8;
   --color-rail-hover: rgb(231 239 232 / 0.1);
   --color-rail-active: rgb(231 239 232 / 0.2);
   --color-rail-active-text: #fff;
@@ -285,8 +289,8 @@
     --color-bg: #19231f;
     --color-bg-side: #141c18;
     --color-paper: #232f28;
-    --color-text: #e7efe8;
-    --color-text-soft: #cbd6ce;
+    --color-text: #d3ddd5;
+    --color-text-soft: #bfcbc2;
     --color-text-muted: #a9b8ad;
     --color-line: rgb(235 245 234 / 0.16);
     --color-control-line: #8c9c92;
@@ -302,6 +306,7 @@
     --color-error-text: #f4b3a6;
     --color-rail: #12231c;
     --color-rail-text: rgb(231 239 232 / 0.84);
+    --color-frame-icon: #e7efe8;
     --color-rail-hover: rgb(231 239 232 / 0.1);
     --color-rail-active: rgb(231 239 232 / 0.2);
     --color-rail-active-text: #fff;

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Quan hệ, Dữ kiện theo mốc.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 0:20](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0020-quan-he.md), MD-46, MD-48, MD-50. TL sửa 30/12 theo mô phỏng [#1292](https://github.com/nguyenvanhoang0/Lilikan/pull/1292). Vòng 2 [#1302](https://github.com/nguyenvanhoang0/Lilikan/pull/1302): TL chốt nốt. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 4, 5.
 
-- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1302 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Mô phỏng** #1302 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-E36](P-E36-lenh-tauri-quan-he.md), [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)
 
 ## Mục lục đọc
@@ -48,7 +48,7 @@ Hạnh đã có cha mẹ ruột. Từ Chương 18, Ông Sáu nhận nuôi Hạnh
 | 5b | Quan hệ đang vượt số sẵn sau khi gộp hồ sơ: sửa ghi chú | ghi được |
 | 5c | Chuyển loại tự đặt «cha nuôi của» sang «cha/mẹ của» | biến thể trống, tức ruột, như nay, trừ khi loại tự đặt cũng có biến thể «nuôi»: có thể báo quá số |
 | 6 | Gia đình, xưng hô ở Chương 5, Chương 30, và không gửi mốc | theo khoảng: chưa cưới thì không có cạnh vợ chồng và không suy ra «bác, thím»; ly hôn trước mốc thì «đã kết thúc»; không gửi mốc thì như nay; cả khi khoảng theo cảnh, hai khoảng rời nhau (cưới Chương 1–10, cưới lại từ 40, hỏi 20: «đã kết thúc»), Timeline tắt |
-| 7 | Nhận nuôi Chương 18–25, hỏi ở Chương 5, ở Chương 30; khoảng «Chưa rõ» | chưa là cha nuôi; «đã kết thúc», không suy tiếp qua đường đó, giống vợ chồng cũ (TL chọn, chờ chủ dự án xác nhận); cây gia đình vẫn đi qua cạnh đó như hôn nhân cũ, cạnh mang cờ; «Chưa rõ» vẫn trả, kèm dấu chưa rõ |
+| 7 | Nhận nuôi Chương 18–25, hỏi ở Chương 5, ở Chương 30; khoảng «Chưa rõ» | chưa là cha nuôi; «đã kết thúc», không suy tiếp qua đường đó, giống vợ chồng cũ (chủ dự án chốt 30/12 14:09); cây gia đình vẫn đi qua cạnh đó như hôn nhân cũ, cạnh mang cờ; «Chưa rõ» vẫn trả, kèm dấu chưa rõ |
 | 8 | Thêm «bạn của», «anh chị em của» | hai loại mẫu không hướng; «anh chị em của» **không** vào cây gia đình, không suy xưng hô |
 | 9 | Truyện đã gieo loại mẫu từ trước, gọi `seed_types` lần nữa | có thêm đúng hai loại; tác giả đã tự tạo loại cùng tên sau bỏ dấu thì không thêm |
 
@@ -68,19 +68,20 @@ Hạnh đã có cha mẹ ruột. Từ Chương 18, Ông Sáu nhận nuôi Hạnh
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02, MHT-05; 500 quan hệ mỗi hồ sơ.
-- **Ngoài miền:** hai vợ, hai sư phụ cùng lúc (chờ chủ dự án: chặn hay chỉ nhắc); ai lớn tuổi hơn; mốc theo Lịch; tạo hàng loạt.
+- **Ngoài miền:** hai vợ, hai sư phụ cùng lúc (chủ dự án chốt 30/12: chỉ nhắc, P-G06); ai lớn tuổi hơn; mốc theo Lịch; tạo hàng loạt.
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 2, 4, 6 đỏ trước khi sửa.
-- [ ] Bộ thử của P-M42, P-M52, P-M53, P-M68, P-M71 đạt; chỉ đổi kỳ vọng ở ca nói tối đa hai cha mẹ gồm cả nuôi và ở `seeds_once` (thêm hai loại), kể tên ở Bàn giao.
+- [x] Mọi ca của Bảng ca; ca 1, 2, 4, 6 đỏ trước khi sửa.
+- [x] Bộ thử của P-M42, P-M52, P-M53, P-M68, P-M71 đạt; chỉ đổi kỳ vọng ở ca nói tối đa hai cha mẹ gồm cả nuôi và ở `seeds_once` (thêm hai loại), kể tên ở Bàn giao.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1354 đã duyệt Đạt.
 
 ## Không làm
 
@@ -88,4 +89,20 @@ Màn ([P-E64](P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md), [P-E38](P-E38-no
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc 18/18 mục phiếu, 12/12 mục bước, 1/1 mục `ma-rust`.** Đọc thêm: phần còn lại của `m03_rel/direct*`, `ranks/read.rs`, `catalog.rs` và bộ thử của chúng, vì chữ ký và phép đếm đổi ở đó; mô phỏng #1302.
+- **Đã xong:**
+  - `counts_toward_limit` ở `contracts/rel.rs` là chỗ duy nhất quyết định cạnh nào chiếm chỗ. Ghi, đổi biến thể, lấy lại, chuyển loại, gộp và cờ của M7 cùng dùng.
+  - `direct/coverage.rs` xét khoảng, trả bốn kết quả. Nơi chốn dùng lại, giữ kết quả cũ.
+  - `kinship`, `family_tree` nhận thêm Timeline và Chương. `Kin`, người và cạnh của cây có `certain`; cạnh có thêm `former`.
+  - Hai loại mẫu `friend`, `sibling`.
+- **Bộ thử:** ca 1, 2, 3, 5, 5b, 5c, 8, 9 ở `tests/direct/adoption.rs`; ca 4, 6, 7, 8 ở `tests/direct/family/moments.rs`; ca so với M7 và cờ quá số ở `tests/relations_at.rs`. Trả mã về luật cũ thì 20 ca đỏ. Ca 3 là hồi quy, xanh trên mã cũ. Ca 2 kiểm riêng bằng cách bỏ phép kiểm ở `edit_relation`.
+- **Kỳ vọng cũ đã đổi:** chỉ `seeds_once` (thêm hai loại). Hàm dựng của bộ thử P-M71 đổi theo chữ ký mới, câu kiểm giữ nguyên.
+- **Ngoài đúng chữ của Phạm vi sửa:** `relations_at.rs` thêm hai ca thay vì một, vì cờ của M7 chỉ dựng được ở đó. Đặc tả §4.3 thêm «không tính nuôi» vào dòng cha/mẹ, nếu không bảng trái với luật mới.
+- **Chỗ cần biết:** quan hệ đang gỡ vẫn không sửa được biến thể (`input.invalid`), như trước. Đổi nuôi sang ruột chỉ kiểm quá số, không kiểm vòng, vì đổi biến thể không sinh vòng mới. Mốc không có vị trí kể trả `input.invalid` ở `chapter_id`, như cây nơi chốn.
+- **Trùng tệp:** ghép thử với #1199 không xung đột. Bên gộp sau lấy `main`.
+- **Câu hỏi cho TL:**
+  1. Không gửi mốc thì `certain` luôn là đúng, kể cả khoảng «Chưa rõ», vì phiếu ghi «như nay». Cây nơi chốn thì trả chưa chắc. Có cần giống nhau không?
+  2. Nhận nuôi đã kết thúc: không suy tiếp họ hàng, theo lựa chọn của TL, còn chờ chủ dự án xác nhận.
+- **Tiêu hao:** 1 phiên. Không có số đo hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1354 đã gộp vào `main` qua PR ghép #1415. Chủ dự án chốt 30/12 14:09: nhận nuôi đã kết thúc vẫn hiện, không suy tiếp họ hàng; vợ chồng, sư phụ thứ hai chỉ nhắc ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)). Mục Nên sửa (ca «Yếu») cũng vào P-G06.

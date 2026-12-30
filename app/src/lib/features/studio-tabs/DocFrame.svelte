@@ -8,6 +8,7 @@
   import type { MenuItem } from "../../ui/overlay/menu";
   import MenuButton from "../../ui/overlay/MenuButton.svelte";
   import type { Frame } from "./tabs";
+  import LineGlyph from "../../ui/basic/LineGlyph.svelte";
 
   interface Props {
     frame: Frame;
@@ -138,7 +139,7 @@
         title={t("studio_tabs.frame.close", { doc: frame.label })}
         onclick={onclose}
       >
-        ×
+        <LineGlyph shape="close" size={9} />
       </button>
     </span>
   </header>

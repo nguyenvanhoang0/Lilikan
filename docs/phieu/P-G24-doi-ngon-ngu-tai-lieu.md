@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Đối chiếu bản dịch.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-126 (đỏ). TL đã đọc `source.rs`: hai bên cùng ngôn ngữ thì từ chối, mà không lệnh nào đổi ngôn ngữ của Doc. TL sửa 30/12 theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). Ngôn ngữ mặc định của Truyện tách sang P-C40: chưa lệnh nào ghi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1382](https://github.com/nguyenvanhoang0/Lilikan/pull/1382). TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). Không chờ P-B50 nữa.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 9:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0914-ban-dich.md), MD-126 (đỏ). TL đã đọc `source.rs`: hai bên cùng ngôn ngữ thì từ chối, mà không lệnh nào đổi ngôn ngữ của Doc. TL sửa 30/12 theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). Ngôn ngữ mặc định của Truyện tách sang P-C40: chưa lệnh nào ghi được. TL chốt 30/12 theo mô phỏng vòng 2 [#1382](https://github.com/nguyenvanhoang0/Lilikan/pull/1382). TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). Không chờ P-B50 nữa. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng · **Mô phỏng** #1382 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F58](P-F58-noi-mo-va-tao-ban-dich.md)
@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 108–135 | 108–135 | 108 |
 | 2 | `crates/lilikan-core/src/foundation/n3_editor/mod.rs` | dòng 715–775 | 715–775 | 161 |
-| 3 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 124–165 | 124–165 | 172 |
+| 3 | `crates/lilikan-core/src/modules/m10_tr/source.rs` | dòng 137–181 | 137–181 | 184 |
 | 4 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1224–1232 | 1224–1232 | 216 |
 | 5 | `crates/lilikan-core/src/foundation/n2_library/progress.rs` | dòng 225–250 | 225–250 | 81 |
 | 6 | `crates/lilikan-core/src/foundation/n2_library/chapter_stages.rs` | dòng 70–116 | 70–116 | 127 |
@@ -46,7 +46,7 @@ Dán một truyện ngắn tiếng Anh vào Lilikan để dịch sang tiếng Vi
 | 5 | Doc là bản **gốc**, bản dịch đang ở Lưu trữ, `lang.pair` đang tắt: đổi làm hai đầu trùng | đều từ chối: liên kết vẫn còn hiệu lực trong kho |
 | 6 | Doc đang mở ở khung khác; đang có chữ chưa lưu | chữ không mất; lượt lưu sau vẫn chạy |
 | 7 | Gửi lại cùng `op_id`; đổi về đúng ngôn ngữ đang có; kho chỉ đọc | một kết quả; không ghi; từ chối |
-| 8 | Sao lưu, phục hồi, Sao chép; nhập lại gói cũ sau khi đổi | đi theo; xử lý như khi đổi tên |
+| 8 | Sao lưu, phục hồi, Sao chép; nhập lại gói cũ sau khi đổi | đi theo; nhập gói cũ thì ngôn ngữ **giữ như máy này**, không khóa mục ([P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md) ca 9) |
 | 9 | Thân ý tưởng, bài của hồ sơ | `input.invalid`: chỉ Chương và bản thảo đổi được |
 
 ## Phạm vi sửa

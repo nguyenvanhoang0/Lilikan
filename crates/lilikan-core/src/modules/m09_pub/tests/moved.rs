@@ -40,7 +40,7 @@ fn draft(f: &Fixture) -> PublishedRevision {
     f.save_in(context_id, doc_id, "Cảnh đoàn tụ", SaveKind::Auto)
 }
 
-fn moved(f: &Fixture) -> (ChapterId, PublishedRevision) {
+pub(super) fn moved(f: &Fixture) -> (ChapterId, PublishedRevision) {
     let rev = draft(f);
     lib_draft_move(
         &f.editor,

@@ -24,7 +24,7 @@ use crate::foundation::{
 
 use super::{
     analyzer::{fold_accents, keep_accents},
-    index::{DOC_PART, consumer_state, event_head, read_index_meta, vault_id},
+    index::{DOC_PART, consumer_state, event_head, read_index_meta, sources_changed, vault_id},
     matches::{DocKey, Docs, Eligible, Manuscript, Pattern, Posting, docs_in_scope, read_postings},
     positions::match_range,
 };
@@ -143,11 +143,16 @@ pub fn search_status(vault: &Vault) -> Result<SearchStatus, AppError> {
         let consumer = consumer_state(workspace)?;
         let meta = vault.read_index(read_index_meta)?.flatten();
         let event_head = event_head(workspace)?;
+        let rebuild_sources = match &meta {
+            Some(meta) => sources_changed(vault, meta)?,
+            None => false,
+        };
         let updating = super::rebuild::rebuild_is_active(vault)?
             || !consumer
                 .as_ref()
                 .is_some_and(|(state, _)| state == "paused")
-                && (!meta.as_ref().is_some_and(|meta| meta.matches(id))
+                && (rebuild_sources
+                    || !meta.as_ref().is_some_and(|meta| meta.matches(id))
                     || !consumer
                         .as_ref()
                         .is_some_and(|(state, seq)| state == "running" && *seq == event_head));

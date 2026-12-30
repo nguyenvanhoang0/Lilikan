@@ -9,12 +9,12 @@
 
 ## Mục lục đọc
 
-**5 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+**5 mục · khoảng 1.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F43`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/lib/bridge/tauri-search.ts` | dòng 60–174 | 60–174 | 373 |
-| 2 | `app/src/app/App.svelte` | dòng 922–949 | 922–949 | 109 |
+| 1 | `app/src/lib/bridge/tauri-search.ts` | dòng 60–176 | 60–176 | 394 |
+| 2 | `app/src/app/App.svelte` | dòng 922–949 | 922–949 | 193 |
 | 3 | `app/src/lib/features/search/SearchPreview.svelte` | dòng 265–325 | 265–325 | 129 |
 | 4 | `app/src/lib/features/search/results.ts` | dòng 101–270 | 101–270 | 661 |
 | 5 | `docs/thiet-ke/bang/B5-Tim-toan-kho.dc.html` | dòng 780–792 | 780–792 | 278 |
@@ -51,6 +51,7 @@ Mở app, bấm Tìm kiếm từ Thư viện, gõ «ông Sáu»: ô «Trong» c�
 - Đoạn kề đọc khi chọn kết quả, không đọc cho cả danh sách.
 - [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) xong thì hàng 9 bỏ câu và lối của Wiki.
 - Khi `stalled` đúng thì màn đọc trạng thái thưa hơn (nay mỗi 250 ms).
+- Kẹt thì mỗi câu tìm **mới** được thử lại một lần, cách lần trước ít nhất 30 giây (P-G26); màn không cần nút.
 
 ## Miền hỗ trợ
 

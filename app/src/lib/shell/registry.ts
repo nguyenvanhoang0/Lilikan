@@ -2,15 +2,30 @@
 // đăng ký bằng glob nên không có danh sách chung để hai người cùng sửa.
 import type { Component } from "svelte";
 import { isTauri } from "../bridge/runtime";
+import type { ChapterId } from "../types/gen/ChapterId";
+import type { DocTarget } from "../types/gen/DocTarget";
 
 export type FeaturePlace =
   "page" | "library" | "story" | "tab" | "tool" | "settings";
+
+// Cảnh cần tô và cuộn tới khi Chương của nó mở ra.
+export interface OpenedScene {
+  readonly chapter_id: ChapterId;
+  readonly scene_id: string;
+}
 
 export interface FeatureViewProps {
   // Phần sau dấu `?` của tuyến.
   params: URLSearchParams;
   // Về nơi đã mở màn.
   onback: () => void;
+  // Mở một Doc trong Soạn thảo (phiếu P-F26). `returnTo` là tham số màn nhận lại khi tác giả quay về. Chỉ có ở màn mở
+  // bằng tuyến riêng.
+  onopendoc?: (
+    target: DocTarget,
+    scene: OpenedScene | null,
+    returnTo: URLSearchParams,
+  ) => void;
 }
 
 export interface FeatureView {

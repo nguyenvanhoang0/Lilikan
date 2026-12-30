@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** Phiên bản, Tiến độ, Soạn thảo.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 1, 6.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-100, MD-102, MD-105, MD-106 và phần màn của MD-104. TL gom vào một phiếu để chạy CI một lần. TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 1, 6. TL sửa 30/12 theo [đối chiếu giao diện 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
+- **Cần có trước** [P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md), [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md)
 
 ## Mục lục đọc
 
@@ -37,7 +37,7 @@
 | 4 | Đang đọc v1 hay một mốc | có «Viết bản mới từ đây…», mở hộp Tạo với nguồn là bản đang đọc; bản chính không bị ghim |
 | 5 | Đang đọc một mốc | có «So sánh với bản đang viết» |
 | 6 | 1.440 px, cột Phiên bản đang mở, vùng viết không đủ hai khung | bản cũ và So sánh mở ở tab mới, không hỏi trước; đóng khung thì đóng luôn tab, về Chương, focus ở hàng phiên bản |
-| 7 | 1.920 px | như nay, ở khung phụ |
+| 7 | 1.920 px | So sánh theo hàng 1 của [P-F69](P-F69-phien-ban-va-so-sanh-doc-duoc.md); bản cũ ở khung phụ |
 | 8 | Đoạn «Sửa» dài 150 tiếng đổi một chữ | tô đậm đúng phần chữ khác ở hai bên; vẫn «một chỗ là một đoạn»; trình đọc màn hình đọc được chữ bớt, chữ thêm; đoạn khác gần hết thì không tô vụn |
 | 9 | F2 hay ⋯ › «Đổi tên…» ở hàng phiên bản, cả v1 | sửa tại chỗ; vừa tạo xong có Hoàn tác, gõ chữ rồi thì thôi |
 | 10 | Kho chỉ đọc | đọc, so sánh được; nút ghi mờ kèm lý do |

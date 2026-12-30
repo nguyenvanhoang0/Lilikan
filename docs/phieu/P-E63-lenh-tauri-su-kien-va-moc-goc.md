@@ -2,23 +2,26 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** màn Sự kiện, [P-T24](P-T24-thiet-ke-man-su-kien.md).
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1173](https://github.com/nguyenvanhoang0/Lilikan/pull/1173).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1173](https://github.com/nguyenvanhoang0/Lilikan/pull/1173). TL sửa 30/12 theo mô phỏng [#1480](https://github.com/nguyenvanhoang0/Lilikan/pull/1480). TL chốt 30/12 theo mô phỏng vòng 2 [#1490](https://github.com/nguyenvanhoang0/Lilikan/pull/1490).
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1490 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp) ([P-E39](P-E39-lenh-tauri-lich.md) đã gộp #1297); **Mở khóa** nối màn Sự kiện (dự kiến)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 3.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E63`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**9 mục · khoảng 4.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-E63`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/modules/m05_cal/events.rs` | dòng 74–191 | 74–191 | 480 |
-| 2 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 46–82 | 46–82 | 201 |
-| 3 | `crates/lilikan-core/src/modules/m05_cal/event_order.rs` | dòng 245–340 | 245–340 | 374 |
-| 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 18–96 | 18–96 | 303 |
-| 5 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 7–111 | 7–111 | 508 |
-| 6 | `docs/quy-trinh/mien-ho-tro.md` | dòng 30–36 | 30–36 | 1.143 |
+| 1 | `crates/lilikan-core/src/modules/m05_cal/events.rs` | dòng 37–250 | 37–250 | 867 |
+| 2 | `crates/lilikan-core/src/modules/m05_cal/event_time.rs` | dòng 6–85 | 6–85 | 346 |
+| 3 | `crates/lilikan-core/src/modules/m05_cal/event_order.rs` | dòng 281–346 | 281–346 | 243 |
+| 4 | `crates/lilikan-core/src/modules/m05_cal/origins.rs` | dòng 7–96 | 7–96 | 373 |
+| 5 | `crates/lilikan-core/src/modules/m05_cal/event_list.rs` | dòng 7–190 | 7–190 | 807 |
+| 6 | `docs/quy-trinh/mien-ho-tro.md` | dòng 29–34 | 29–34 | 988 |
+| 7 | `crates/lilikan-core/src/modules/m05_cal/commands/convert.rs` | dòng 1–144 | 1–144 | 525 |
+| 8 | `src-tauri/src/calendar.rs` | dòng 1–156 | 1–156 | 344 |
+| 9 | `crates/lilikan-core/src/modules/m05_cal/event_order.rs` | dòng 6–15 | 6–15 | 45 |
 
 ## Mục tiêu
 
@@ -30,11 +33,13 @@ Cửa sổ thật tạo sự kiện «Đêm nước lớn», đặt giờ, nối
 
 ## Hợp đồng
 
-- Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`. Lệnh **tạo**: gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Lệnh **đặt giá trị**: áp lại cùng giá trị là thành công, xét **trước** `seen`, theo MHT-06; không dựng sổ biên nhận, màn giữ trạng thái đọc được trước khi ghi để Hoàn tác. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`. `set_event_time` gửi lại trả giờ **mới** chứ không phải giờ cũ, nên màn không lấy giá trị trả về để Hoàn tác.
+- Theo khuôn [P-B42](P-B42-lenh-tauri-wiki.md): adapter chỉ mở giao dịch, đổi kiểu, gọi hàm lõi; không SQL, không nghiệp vụ. Mutation có `op_id`. Lệnh **tạo**: gửi lại cùng `op_id` trả kết quả cũ, khác nội dung `conflict.state`. Lệnh **đặt giá trị**: áp lại cùng giá trị là thành công, theo MHT-06 (không lệnh nào ở đây có `seen`); không dựng sổ biên nhận, màn giữ trạng thái đọc được trước khi ghi để Hoàn tác. Tính năng tắt: lệnh ghi `module.off`; lệnh đọc theo lõi. Kho chỉ đọc: `vault.read_only`. `set_event_time` gửi lại trả giờ **mới** chứ không phải giờ cũ, nên màn không lấy giá trị trả về để Hoàn tác.
 - Sự kiện: `cal_event_list`, `cal_event_create`, `cal_event_update`, `cal_event_archive`, `cal_event_restore`, `cal_event_time_set`, `cal_event_order_set`, `cal_event_scene_link`, `cal_event_scene_unlink`, `cal_event_conflict_get`. Mốc gốc: `cal_origin_get`, `cal_origin_set`.
-- Lõi thêm: hàm đọc mốc gốc và ngưỡng (nay chỉ có hàm ghi); `cal_event_list { archived }` liệt kê sự kiện ở Lưu trữ.
-- Danh sách trả **tổng số** cặp trái giờ kèm tối đa 200 cặp; đường đi của một cặp đọc riêng bằng `cal_event_conflict_get`. P-M90 đo được 280.875 cặp ở 1.000 sự kiện.
-- Mốc vượt 2^53: `out_of_range` ở đúng trường.
+- Lõi thêm: hàm đọc mốc gốc và ngưỡng (nay chỉ có hàm ghi); `cal_event_list` { `context_id`, `archived`: bool }: `false` chỉ sự kiện đang dùng, `true` chỉ sự kiện ở Lưu trữ và không tính trái giờ (`relations`, `conflicts` rỗng, tổng 0).
+- `cal_event_conflict_get` { `context_id`, `left_event_id`, `right_event_id` } trả { `conflict` } với `conflict` có thể `null`; cặp «cùng lúc» đọc được cả hai chiều. `cal_origin_get` { `story_id` } trả ba trường `null` khi chưa đặt. Cả ba lệnh đọc vẫn đọc được khi `tl.world` tắt, như Bất biến 8 của P-M90.
+- Lưu trữ, lấy lại không có `reason` (lõi cố định). `cal_origin_set`, `cal_event_scene_link` nhận điểm đọc của Timeline.
+- Danh sách trả **tổng số** cặp trái giờ kèm tối đa 200 cặp (hằng `MAX_CONFLICTS` cạnh lệnh, là trần cỡ gói tin như `500` ở `cal_convert`); đường đi của một cặp đọc riêng bằng `cal_event_conflict_get`. P-M90 đo được 280.875 cặp ở 1.000 sự kiện.
+- Mốc vượt 2^53, cả số phút lẫn giá trị từng bậc của mốc theo lịch: `out_of_range` ở đúng trường. Kiểm ở `m05_cal/commands/` trước khi gọi lõi, dùng lại `whole`, `safe` của `convert.rs` (mở `pub(super)`, thêm tham số tên trường, giữ nguyên hành vi của `cal_convert`); không sửa `marks.rs`.
 
 ## Miền hỗ trợ
 

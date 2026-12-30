@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** trình soạn, cảnh gắn đoạn, ghi chú, điểm Viết tiếp.
-- **Bản sửa của** Không có. Tách 29/12 (TL) từ mô phỏng [#1221](https://github.com/nguyenvanhoang0/Lilikan/pull/1221), hàng 13 của P-E70 cũ. **Làm sớm:** lỗi thật đang làm sai chỗ gắn cảnh, trước đây tưởng là ca thử chập chờn (cũng làm đỏ CI của #1182, #1139).
+- **Bản sửa của** Không có. Tách 29/12 (TL) từ mô phỏng [#1221](https://github.com/nguyenvanhoang0/Lilikan/pull/1221), hàng 13 của P-E70 cũ. **Làm sớm:** lỗi thật đang làm sai chỗ gắn cảnh, trước đây tưởng là ca thử chập chờn (cũng làm đỏ CI của #1182, #1139). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -35,12 +35,12 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 | 1 | Ca ở Mục tiêu, đoạn thường | đoạn trống nhận ID mới, câu văn giữ ID, cảnh giữ đúng câu |
 | 2 | Enter ở giữa đoạn; ở cuối đoạn | phần đầu giữ ID; đoạn trống phía sau nhận ID mới, như nay |
 | 3 | Enter ba lần liền ở đầu đoạn | câu văn giữ ID suốt |
-| 4 | Enter ở đầu tiêu đề, trích dẫn, mục danh sách | như ca 1 với khối mang ID |
+| 4 | Enter ở đầu tiêu đề có chữ | giữ nguyên như nay, đã đúng: xanh cả trước lẫn sau |
 | 5 | Enter ở đoạn trống | đoạn đang có giữ ID, đoạn mới nhận ID mới |
 | 6 | Ca 1 rồi Ctrl+Z, Ctrl+Y; Backspace nối lại | ID về đúng, cảnh còn nguyên |
 | 7 | Dán một đoạn có sẵn ID trùng vào ngay trước đoạn gốc | đoạn gốc giữ ID, đoạn dán nhận ID mới, như nay |
 | 8 | Đang ghép Telex ở đầu đoạn rồi Enter | chữ không mất, như ca 1 |
-| 9 | Ghi chú gắn đoạn, điểm Viết tiếp ở đoạn đó | vẫn trỏ câu văn |
+| 9 | Cảnh và điểm Viết tiếp ở đoạn đó | vẫn trỏ câu văn (ghi chú do P-G01 thử) |
 
 ## Phạm vi sửa
 
@@ -64,7 +64,7 @@ Cảnh «Đêm trên đò» gắn với đoạn «Hạnh bước lên cầu.». 
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4, 9 đỏ trước khi sửa.
+- [ ] Mọi ca của Bảng ca; ca 1, 3, 9 đỏ trước khi sửa.
 - [ ] Ca cũ đã sửa chạy lặp 120 lượt khi máy tải nặng: 0 đỏ.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 

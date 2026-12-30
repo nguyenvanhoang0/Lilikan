@@ -37,6 +37,7 @@ async function startTauri(page, options = {}) {
     destination: options.destination ?? "",
     journal: options.journal ?? true,
     folderExists: options.folderExists ?? true,
+    vaultSynced: options.vaultSynced ?? false,
     pickerResult:
       options.pickerResult === undefined
         ? "E:\\Sao lưu\\Lilikan"
@@ -182,16 +183,19 @@ async function startTauri(page, options = {}) {
               }
               return { value: args.req.value };
             case "vault_backup_list": {
-              if (!args.req.destination) {
-                throw {
-                  code: "input.invalid",
-                  retry: false,
-                  detail: "Empty backup destination",
-                  fields: null,
-                };
-              }
+              // Không gửi đích thì đọc ở nơi lưu đang dùng: nơi đã chọn, không thì thư mục kho (P-E75).
+              const active = {
+                destination: cfg.vaultSynced
+                  ? state.destination || null
+                  : state.destination || "D:\\Kho thật",
+                follows_vault: !cfg.vaultSynced && state.destination === "",
+                same_drive: null,
+                unavailable:
+                  cfg.vaultSynced && state.destination === "" ? "synced" : null,
+                failure: null,
+              };
               if (
-                args.req.destination
+                (args.req.destination ?? "")
                   .split(/[\\/]/)
                   .some((part) =>
                     /^(OneDrive|Dropbox)(?:$|\s-|\s\()/i.test(part),
@@ -213,7 +217,7 @@ async function startTauri(page, options = {}) {
               ) {
                 const latest = state.generations[state.generations.length - 1];
                 return {
-                  destination: state.destination || null,
+                  ...active,
                   state: "up_to_date",
                   generations: state.generations,
                   coverage: {
@@ -227,7 +231,7 @@ async function startTauri(page, options = {}) {
                 };
               }
               return {
-                destination: state.destination || null,
+                ...active,
                 state: "pending",
                 generations: [],
                 coverage: null,
@@ -327,16 +331,18 @@ async function ipcCalls(page, command) {
   );
 }
 
-test("empty destination skips vault_backup_list and loads paginated stories from lib_shelf_list", async ({
+test("an empty destination lists the vault folder and loads paginated stories from lib_shelf_list", async ({
   page,
 }) => {
-  // Nghiệm thu P-B28: backup.destination rỗng không gọi vault_backup_list; danh sách Truyện lấy từ lib_shelf_list.
+  // P-E75 thay chốt 20/12 của P-B28: backup.destination rỗng thì gọi vault_backup_list không kèm đích; danh sách Truyện lấy từ lib_shelf_list.
   await startTauri(page, { destination: "", pagedStories: true });
   await expect(page.locator("[data-backup-destination]")).toHaveText(
-    "Hỏi khi sao lưu",
+    "Thư mục kho",
   );
   await expect(row(page, "Truyện trang hai")).toBeVisible();
-  expect(await ipcCalls(page, "vault_backup_list")).toHaveLength(0);
+  const listCalls = await ipcCalls(page, "vault_backup_list");
+  expect(listCalls.length).toBeGreaterThan(0);
+  for (const { args } of listCalls) expect(args.req.destination).toBeNull();
   const shelfCalls = await ipcCalls(page, "lib_shelf_list");
   expect(shelfCalls.length).toBeGreaterThanOrEqual(2);
 });
@@ -347,6 +353,7 @@ test("first backup sends null destination, saves path, shows published_utc_ms, a
   // Nghiệm thu P-B28: sao lưu đầu tiên gửi destination: null; lần sau gửi đích đã lưu; thẻ hiện giờ công bố từ vault_backup_list.
   await startTauri(page, {
     destination: "",
+    vaultSynced: true,
     pickerResult: "E:\\Sao lưu\\Lilikan",
     emptyStories: true,
   });
@@ -365,8 +372,8 @@ test("first backup sends null destination, saves path, shows published_utc_ms, a
   const firstNow = (await ipcCalls(page, "vault_backup_now"))[0];
   expect(firstNow.args.req.destination).toBeNull();
   const listCalls = await ipcCalls(page, "vault_backup_list");
-  expect(listCalls.length).toBeGreaterThan(0);
-  expect(listCalls[0].args.req.destination).toBe("E:\\Sao lưu\\Lilikan");
+  expect(listCalls[0].args.req.destination).toBeNull();
+  expect(listCalls.at(-1).args.req.destination).toBe("E:\\Sao lưu\\Lilikan");
 
   await button(job(page), "Đóng").click();
   await button(library, "Sao lưu ngay").click();

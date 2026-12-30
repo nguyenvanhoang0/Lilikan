@@ -417,6 +417,12 @@ for (const [name, result] of [
       const [settings, help] = await rail.getByRole("button").all();
       await expect(settings).toHaveAccessibleName("Cài đặt");
       await expect(help).toHaveAccessibleName("Trợ giúp");
+      for (const item of [settings, help]) {
+        expect(await item.boundingBox()).toMatchObject({
+          width: 40,
+          height: 40,
+        });
+      }
       const heading = await screen.getByRole("heading").boundingBox();
       expect(heading.x).toBe(mark.x);
       expect(heading.y).toBeGreaterThanOrEqual(mark.y + mark.height);
@@ -996,8 +1002,8 @@ const PE14_VAULT_THEMES = [
   { name: "giay_am", theme: "giay_am", colorScheme: "light", soft: "#3d453a" },
   { name: "nga", theme: "nga", colorScheme: "light", soft: "#3d4f43" },
   { name: "dong_co", theme: "dong_co", colorScheme: "light", soft: "#3a4a41" },
-  { name: "dark", theme: "dark", colorScheme: "light", soft: "#cbd6ce" },
-  { name: "sys-dark", theme: "sys", colorScheme: "dark", soft: "#cbd6ce" },
+  { name: "dark", theme: "dark", colorScheme: "light", soft: "#bfcbc2" },
+  { name: "sys-dark", theme: "sys", colorScheme: "dark", soft: "#bfcbc2" },
 ];
 
 async function resolveVaultColor(page, value) {
@@ -1547,3 +1553,16 @@ for (const width of [1000, 360]) {
     expect(await pageWidth(page)).toBe(width);
   });
 }
+
+test("P-E75 the closed screen says where the text is and what the folder holds", async ({
+  page,
+}) => {
+  await page.goto("/?backup-found=none");
+  await expect(closedHeading(page)).toBeVisible();
+  await expect(
+    page.getByText(
+      "Lilikan giữ bản đang viết trên máy này. Thư mục kho là nơi đặt bộ tệp mang đi được của bạn. Chọn thư mục kho có sẵn, hoặc tạo kho mới ở chỗ bạn muốn.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+});

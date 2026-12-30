@@ -16,97 +16,64 @@ Cần xử lý
 Tiến độ
 Tình huống
 (logo)
-Thư viện › Mùa gió chướng
+Thư viện
 ## Mùa gió chướng
-3 Quyển · 31 Chương · 36.466 tiếng · sửa 11:42
-Viết tiếp
-Ghi lần đăng…
+3 Quyển · 31 Chương · 36.466 tiếng
 Quyển và Chương 31
 Bản thảo 2
 Wiki 46
 Timeline 3
 Ảnh 24
 Tiến độ 12/31
-1Quyển 1 · Con nướcChương 1–6 · bản chính16.230 tiếng
-2Quyển 2 · Gió chướngChương 7–16 · đang viết Chương 1218.729 tiếng
-3Quyển 3 · Bến cũChương 17–31 · 15 Chương dự kiến1.507 tiếng
+Mục lục
+Chương
+Danh sách
+Mở cạnh
+Chưa chọn mục nào
+Chọn một mục ở danh sách để đọc.
+Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.
+Việc từ công cụ đang tắt được giữ trong kho. Danh sách chỉ hiện việc có nguồn đang dùng.
+Tìm việc
 Kho đang bận. Thử lại sau giây lát.
 Danh sách chưa đọc xong; chưa có gì bị đổi.
 Thử lại
 Kho đang bị một chương trình khác giữ.
 Đóng chương trình đó rồi mở lại kho.
 Mở lại kho
-Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.
-Việc từ công cụ đang tắt được giữ trong kho. Danh sách chỉ hiện việc có nguồn đang dùng.
-Không có mục khớp.
-Bỏ lọc
 Không còn việc nào cần xử lý.
 Việc mới từ các công cụ của Truyện sẽ hiện ở đây.
 Xem Quyển và Chương
 Không có mục khớp bộ lọc.
 Bỏ bớt điều kiện để xem thêm mục.
 Bỏ lọc
-ViệcNguồnTình trạngViệc làm tiếp
+Danh sách
 Đóng việc
 Mở lại
-Quay lại
-‹
-›
-Ý tưởng đang tắt ở phạm vi này.
-Ý đã ghi vẫn nằm trong kho. Bật lại ở Bộ công cụ.
+Mở lại việc
+Không còn việc nào
+Mọi chỗ lệch trong phần đang xem đã được rà.
+Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.
+Tìm trong ý tưởng
+Ghi ý
+Quản lý tag…
+Lưu bộ lọc này…
+Chọn nhiều ý…
 Kho đang bận. Thử lại sau giây lát.
 Danh sách chưa đọc xong; chưa có gì bị đổi.
 Thử lại
 Kho đang bị một chương trình khác giữ.
 Đóng chương trình đó rồi mở lại kho.
 Mở lại kho
-Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.
-Tìm ý tưởng
-Duyệt nhanh
-Ghi ý
-Quản lý tag…
-Lưu bộ lọc này…
-Chọn nhiều ý…
 Chưa có ý tưởng nào.
 Ghi một dòng để giữ lại ý vừa nghĩ.
 Ghi ý
 Không có mục khớp bộ lọc.
 Bỏ bớt điều kiện để xem thêm mục.
 Bỏ lọc
-Ý tưởngTag · phạm viVòng đời · nơi dùngMở
-Mở ý
-‹
-›
-Mùa gió chướng › Ý tưởng › Duyệt nhanh
-## Duyệt nhanh
-Dừng và lưu vị trí
-Đã duyệt hết lượt này.
-Lượt dùng bộ lọc lúc bắt đầu. Quay lại Ý tưởng để chọn bộ lọc khác.
-Về Ý tưởng
-Mở ý đầy đủ
+Danh sách
 Giữ G
 Để sau S
-Bỏ qua →
 Lưu trữ A
-Hoàn tác Ctrl+Z
-Kho đang bận. Thử lại sau giây lát.
-Danh sách chưa đọc xong; chưa có gì bị đổi.
-Thử lại
-Kho đang bị một chương trình khác giữ.
-Đóng chương trình đó rồi mở lại kho.
-Mở lại kho
-Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.
-Đăng kỳ đang tắt. Bạn vẫn xem được nhãn tiến độ của Chương.
-Chưa có Chương trong phạm vi này.
-Mở Truyện để xem các Quyển và Chương của bạn.
-Mở Truyện
-Không có mục khớp bộ lọc.
-Bỏ bớt điều kiện để xem thêm mục.
-Bỏ lọc
-Quay lại
-‹
-›
-×
 «Bà Năm» chưa có hồ sơ.
 Tạo hồ sơ ‘Bà Năm’…
 Bỏ qua
@@ -119,6 +86,26 @@ Mở nơi dùng
 Gỡ nơi dùng này
 Sao chép để dùng riêng…
 Gắn nơi dùng…
+Chưa chọn mục nào
+Chọn một mục ở danh sách để đọc.
+Kho đang mở chỉ đọc. Bạn vẫn xem được nhưng chưa sửa được.
+Đăng kỳ đang tắt. Bạn vẫn xem được nhãn tiến độ của Chương.
+Tìm Chương
+Kho đang bận. Thử lại sau giây lát.
+Danh sách chưa đọc xong; chưa có gì bị đổi.
+Thử lại
+Kho đang bị một chương trình khác giữ.
+Đóng chương trình đó rồi mở lại kho.
+Mở lại kho
+Chưa có Chương trong phạm vi này.
+Mở Truyện để xem các Quyển và Chương của bạn.
+Mở Truyện
+Không có mục khớp bộ lọc.
+Bỏ bớt điều kiện để xem thêm mục.
+Bỏ lọc
+Danh sách
+Chưa chọn mục nào
+Chọn một mục ở danh sách để đọc.
 Mọi thay đổi đã lưu
 Hoàn tác
 Tiến độ › A13 §3
@@ -153,7 +140,7 @@ Chương chỉ là ngữ cảnh để tìm, không tự gắn vào Chương hay 
 Hủy
 Lưu lần gắn
 Quay lại
-Khối Mùa gió chướng ở tab Truyện và thanh trạng thái mở Cần xử lý, Tiến độ theo đúng phạm vi. Việc làm tiếp mở đúng đích rồi Xác nhận đã rà; ⋯ của hàng có Bỏ qua, Đóng việc, Mở lại. Tab Ý tưởng: lọc, Mở ý (cột chi tiết có gợi ý tên Wiki và nơi dùng), Duyệt nhanh bằng G, S, →, A. Tiến độ có bốn cách xem và Ghi lần đăng…. Lịch đăng (Nâng cao) thuộc từng đích, không chung cho Truyện (A1.2 #108).
+Khối Mùa gió chướng ở tab Truyện và thanh trạng thái mở Cần xử lý, Tiến độ theo đúng phạm vi. Trang đọc nêu hai điều đang lệch, câu liên quan và nút Xác nhận đã rà; ⋯ ở trang đọc có Bỏ qua, Đóng việc, Mở lại; xong một việc thì sang việc kế. Tab Ý tưởng: ↑ ↓ để đọc từng ý, G giữ, S để sau, A lưu trữ; trang đọc có gợi ý tên Wiki và nơi dùng. Tiến độ có bốn cách xem và Ghi lần đăng…. Lịch đăng (Nâng cao) thuộc từng đích, không chung cho Truyện (A1.2 #108).
 ### 2 · Soạn thảo: công cụ quanh vùng viết
 Theo 09 M1, M8, M10, L3 §3–7, A3 F04, F10, F25. Thêm công cụ và ⋯ tài liệu ở góc phải thanh đầu Chương.
 Soạn thảo · Mùa gió chướng › Quyển 2 › Chương 12
@@ -291,7 +278,7 @@ Nguồn việc, bộ lọc, cách xem và cách đọc số dùng chung cho hai 
 | Xóa hồ sơ (A20) | «Hồ sơ đã xóa» ở 12 liên kết | Xem chỗ trỏ | Danh sách chỗ trỏ theo nhóm | Đóng khi hết chỗ trỏ |
 | Lưu trữ Quyển, xóa Chương, gộp hồ sơ (A20) | Mốc, cảnh còn trỏ tới mục đã đi | Xem chỗ trỏ | Chỗ trỏ, có lối Lưu trữ | Đóng khi hết chỗ trỏ |
 
-#### Ý tưởng: bộ lọc
+#### Ý tưởng: phạm vi và cách nhóm
 
 | Bộ lọc | Lựa chọn | Điều khiển |
 |---|---|---|
@@ -299,7 +286,7 @@ Nguồn việc, bộ lọc, cách xem và cách đọc số dùng chung cho hai 
 | Vòng đời | Mọi vòng đời · Mới · Giữ · Để sau · Lưu trữ | dropdown |
 | Nơi dùng | Mọi nơi dùng · Chưa gắn · Tham khảo · Dự định dùng · Đã dùng | dropdown |
 | Tag | Mọi tag · Hội thoại · Nhân vật · Thế giới · Cảnh | dropdown; Quản lý tag… ở ⋯ |
-| Nâng cao | Ưu tiên, bộ lọc đã lưu, chọn nhiều ý | ⋯ của Ý tưởng; không chiếm hàng công cụ |
+| Nâng cao | Ưu tiên, bộ lọc đã lưu, chọn nhiều ý | ⋯ cạnh Ghi ý; không chiếm hàng công cụ |
 
 #### Tiến độ: bốn mục trên hàng mục lớn
 
@@ -351,27 +338,27 @@ Cách hiện chung ở A1.1 mục 6; bảng dưới chỉ ghi phần riêng.
 | Kho chỉ đọc | Dải cảnh báo; nút ghi, sửa, gắn mờ; vẫn xem và mở | vault.read_only |
 | Công cụ tắt | Việc, ý, lịch sử giữ trong kho; ẩn lối thực thi; dải ghi rõ chỗ bật lại | — |
 | Đã tắt ghi | Khoảng tắt ghi hiện «Chưa đo», không tính 0 | — |
-| Nhiều dữ liệu | 24 mục một trang (Cần xử lý, Ý tưởng, Tiến độ); 500 phiên nạp thêm khi cuộn | — |
+| Nhiều dữ liệu | Cuộn liền, không phân trang (Cần xử lý, Ý tưởng, Tiến độ); Quyển không mở thu gọn; 500 phiên nạp thêm khi cuộn | — |
 
 Mục tiêu
 Gom các việc theo dõi quanh một Truyện: việc cần xử lý, ý tưởng, tiến độ đăng và hành trình viết; mỗi việc mở đúng đích rồi trả về chỗ cũ.
 Lối vào
 Trang Truyện › tab Cần xử lý, Ý tưởng, Tiến độ; Thư viện › tab Ý tưởng cho mọi Truyện; thanh trạng thái; Soạn thảo › Thêm công cụ; ⋯ tài liệu; Ctrl+Shift+I; Ctrl+Shift+P.
 Bố cục
-Danh sách nằm dưới hàng tab của trang Truyện, cột chi tiết 360 px bên phải cho ý tưởng; khung Tài liệu và khung Phụ ở Soạn thảo theo L3; Hành trình viết là một tab.
+Danh sách 380–520 px bên trái, trang đọc bên phải, dưới hàng tab của trang Truyện (A1.2 #121); khung Tài liệu và khung Phụ ở Soạn thảo theo L3; Hành trình viết là một tab.
 Dữ liệu
 Cần xử lý do N2 ghi, mô-đun gửi qua ca dùng của N2. Ý tưởng tách vòng đời khỏi nơi dùng; mỗi nơi dùng có trạng thái riêng. Một lần đăng khớp đích, nhánh, ngôn ngữ và bản đã công bố.
 Trạng thái
 A1.1 mục 6 và bảng «Tình huống của màn này» trên; mỗi bản thử có ô Tình huống.
 Phím
-Ctrl+Shift+I ghi ý nhanh; G, S, →, A khi focus ở thẻ Duyệt nhanh; F6, Shift+F6 chuyển vùng sang khung Phụ. Enter, Esc chờ Telex/VNI chốt.
+Ctrl+Shift+I ghi ý nhanh; ↑ ↓, Enter, G, S, A khi focus ở danh sách; F6, Shift+F6 chuyển vùng sang khung Phụ. Enter, Esc chờ Telex/VNI chốt.
 Focus
-Quay lại giữ hàng và cuộn; Dừng Duyệt nhanh trả focus nút mở; Ghi ý nhanh trả caret; Ghi lần đăng từ Chương trả focus ⋯ tài liệu.
+Đổi tab giữ mục đang chọn và vị trí cuộn; Ghi ý nhanh trả caret; Ghi lần đăng từ Chương trả focus ⋯ tài liệu.
 Ngoài phạm vi
 Tìm toàn kho đã vẽ ở B5; khi ghép đặt bản B5 đã rà (15/12) vào Tìm kiếm trên thanh điều hướng và Ctrl+Shift+F.
 ### 5 · Nguyên tắc
 Tám nguyên tắc cho việc theo dõi quanh Truyện.
-Việc mở đúng đíchMỗi hàng Cần xử lý có một nút làm tiếp; đích có Xác nhận đã rà và Quay lại. Việc chỉ xong khi nguồn hoặc tác giả xác nhận.
+Việc mở đúng đíchTrang đọc của việc có Xác nhận đã rà và nút mở đích; danh sách không có nút. Việc chỉ xong khi nguồn hoặc tác giả xác nhận.
 Không tạo việc trùngVào Cần xử lý lần hai thành Mở việc, mở hàng đã có.
 Ý tách khỏi nơi dùngMột ý có nhiều nơi dùng, mỗi nơi một trạng thái; gỡ nơi dùng không đụng ý gốc.
 Chỉ đọc khi xemXem ý không tạo neo, không ghi hồ sơ; gợi ý tên Wiki chỉ là một dòng có Tạo hồ sơ…, Bỏ qua, Để sau.
@@ -384,10 +371,10 @@ Một lần bấm hoặc phím là một thao tác; tính từ thanh điều hư
 
 | Việc | Đường đi | Thao tác | Lối ra, focus |
 |---|---|---|---|
-| Cần xử lý | Thư viện › khối Truyện › Cần xử lý; thanh trạng thái › Cần xử lý | 2 mở · 3 tới việc | Quay lại giữ hàng, cuộn |
+| Cần xử lý | Thư viện › khối Truyện › Cần xử lý; thanh trạng thái › Cần xử lý | 2 mở · 3 tới việc | Việc kế được chọn; giữ vị trí cuộn |
 | Đưa việc về Cần xử lý | Wiki, Wiki × Timeline › Vào Cần xử lý | 1 | Toast có Mở, Hoàn tác |
-| Ý tưởng | Thư viện › tab Ý tưởng › Mở ý | 2 mở · 3 tới ý | Đóng chi tiết giữ lọc, focus hàng |
-| Duyệt nhanh | Ý tưởng › Duyệt nhanh | 3 mở · 1 mỗi thẻ | Dừng trả focus nút mở |
+| Ý tưởng | Tab Ý tưởng › chọn ý | 2 mở · 3 tới ý | Giữ ô tìm và cách nhóm |
+| Duyệt nhanh | Ý tưởng › G, S, A trên danh sách | 1 mỗi ý | Ý kế được chọn |
 | Ghi ý nhanh | Ctrl+Shift+I ở vùng viết; Thêm công cụ › Ghi ý nhanh | 1 phím + gõ + Enter · 2 | Trả caret, vùng chọn |
 | Tiến độ | Thư viện › khối Truyện › Tiến độ; Xem | 2 mở · 3 tới cách xem | Giữ cách xem và lọc |
 | Ghi lần đăng | Tiến độ › Ghi lần đăng…; ⋯ tài liệu › Ghi lần đăng… | 3 · 2 | Hàng mới hoặc nút ⋯ |
@@ -405,7 +392,7 @@ Một lần bấm hoặc phím là một thao tác; tính từ thanh điều hư
 |---|---|---|
 | Thư viện › tab Truyện · khối Truyện, Quyển | Thêm Cần xử lý (số việc mở), Tiến độ; thẻ tóm tắt Hành trình viết khi đã ghim. | F1; F2 k4, l5; F5 N10, N15 |
 | Thanh trạng thái | Cần xử lý N mở tab Cần xử lý của Truyện đang viết; số Ý tưởng; số hôm nay khi có mục tiêu. | F2 s10; F5 N10, N15 |
-| Thư viện › tab Ý tưởng | Bốn dropdown lọc, Duyệt nhanh, Ghi ý, ⋯ nâng cao; cột chi tiết ý. | F3; F4 nhóm Ý tưởng; F5 N10 |
+| Thư viện › tab Ý tưởng | Ô tìm, Phạm vi, Nhóm theo, Ghi ý, ⋯ nâng cao; trang đọc của ý. | F3; F4 nhóm Ý tưởng; F5 N10 |
 | Soạn thảo · Thêm công cụ | Ý tưởng cạnh bản văn → khung Tài liệu; Ghi ý nhanh; Đối chiếu bản dịch… → khung Phụ; Hành trình viết → tab. Bỏ chữ «chưa thiết kế». | F2 l6, w13–w15; F5 N10, N15 |
 | Soạn thảo · ⋯ tài liệu | Ghi lần đăng… (hộp A13 §3), Mục tiêu viết… (F25). | F2 l7; F5 N10, N15 |
 | Soạn thảo · khung Phụ | Phần Cảnh tương ứng, Chuẩn bị chương. | F5 NDO-03, 05, 07 |
@@ -417,10 +404,10 @@ Theo thiet-ke-man §5.
 
 | Thành phần | Thao tác | Phản hồi | Phím, focus |
 |---|---|---|---|
-| Hàng Cần xử lý | Nút làm tiếp | Đích mở ngay dưới hàng, có Xác nhận đã rà | Quay lại về nút |
+| Hàng Cần xử lý | Nút làm tiếp | Trang đọc nêu hai điều đang lệch, có Xác nhận đã rà | Quay lại về nút |
 | ⋯ của hàng | Bỏ qua (mâu thuẫn: «Bỏ qua, đây là chủ ý») / Đóng việc / Mở lại | Đổi tình trạng, toast có Hoàn tác | Esc về ⋯ |
-| Bộ lọc | Chọn ở dropdown hoặc nút đoạn | Danh sách lọc lại, về trang 1 | Mũi tên trong danh sách |
-| Thẻ Duyệt nhanh | G / S / → / A | Giữ, Để sau, Bỏ qua, Lưu trữ; Hoàn tác | Chỉ khi focus ở thẻ |
+| Bộ lọc | Chọn ở dropdown hoặc nút đoạn | Danh sách nhóm lại, giữ mục đang chọn | Mũi tên trong danh sách |
+| Danh sách Ý tưởng · G, S, A | G / S / → / A | Giữ, Để sau, Bỏ qua, Lưu trữ; Hoàn tác | Chỉ khi focus ở danh sách |
 | Tên trong ý | Bấm tên có gạch chấm | Mở hồ sơ ở khung Tài liệu | Esc đóng khung |
 | Nơi dùng | Tham khảo / Dự định dùng / Đã dùng | Trạng thái riêng của nơi dùng | Mũi tên trong nhóm |
 | Ô ghi ý nhanh | Gõ, Enter / Esc | Lưu và tăng số / bỏ | Trả caret; chờ bộ gõ chốt |
@@ -449,8 +436,8 @@ Số đo ở 1440 × 900, mức Thoáng; đo lại trên vỏ A0 khi ghép.
 |---|---|---|
 | Việc làm tiếp | Mục 1 · Cần xử lý › So hồ sơ › Xác nhận đã rà | Hàng thành Đã xong; Hoàn tác trả lại |
 | Lọc không khớp | Mục 1 · Tình trạng Đã bỏ qua | «Không có mục khớp bộ lọc.» kèm Bỏ lọc |
-| Gợi ý tên Wiki | Mục 1 · Ý tưởng › Mở ý có «Bà Năm» | Dòng gợi ý có Tạo hồ sơ…, Bỏ qua, Để sau |
-| Duyệt nhanh | Mục 1 · Duyệt nhanh, nhấn G rồi Ctrl+Z | Thẻ quay lại trạng thái cũ |
+| Gợi ý tên Wiki | Mục 1 · Ý tưởng › chọn ý có «Bà Năm» | Dòng gợi ý có Tạo hồ sơ…, Bỏ qua, Để sau |
+| Duyệt nhanh | Mục 1 · Ý tưởng, nhấn G rồi Hoàn tác | Thẻ quay lại trạng thái cũ |
 | Ghi ý nhanh | Mục 2 · Thêm công cụ › Ghi ý nhanh, gõ rồi Enter | Ô đóng; Ý tưởng 14 → 15 ở thanh trạng thái |
 | Ghi ý trống | Mục 2 · Enter khi ô trống | «Nhập ít nhất một chữ.» tại ô |
 | Ghi lần đăng từ Chương | Mục 2 · ⋯ tài liệu › Ghi lần đăng… › Ghi | Toast nêu Chương, đích, bản; có Hoàn tác |
