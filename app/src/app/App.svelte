@@ -26,13 +26,17 @@
     LIVE_STATUS_ITEMS,
     type StatusItemId,
   } from "../lib/features/resume/status";
+  import CaptureDialog from "../lib/features/ideas/CaptureDialog.svelte";
   import SettingsGeneral from "../lib/features/settings-general/SettingsGeneral.svelte";
   import {
     DEFAULT_APPEARANCE,
     PAGE_SIZES,
     type Group,
   } from "../lib/features/settings-general/settings";
-  import { DEFAULT_BINDINGS } from "../lib/features/settings-general/shortcuts";
+  import {
+    DEFAULT_BINDINGS,
+    chordOf,
+  } from "../lib/features/settings-general/shortcuts";
   import { liveSettings } from "../lib/features/settings-general/live";
   import SettingsPage from "../lib/features/settings/SettingsPage.svelte";
   import VaultRestore from "../lib/features/settings/VaultRestore.svelte";
@@ -877,6 +881,7 @@
 
   // Luôn chặn mặc định: WebView2 mở cửa sổ mới khi nhận Ctrl+N.
   function windowKeys(event: KeyboardEvent) {
+    if (captureKey(event)) return;
     draftKey(event);
     // Soạn thảo cuộn trong từng khung.
     if (pane && !(inStudio && inShell)) scrollByKey(event, pane);
@@ -943,6 +948,41 @@
     void (event.isComposing ? commitWord() : Promise.resolve()).then(() =>
       newDraft(null),
     );
+  }
+
+  // Hộp «Ghi ý» ở mọi màn ngoài Soạn thảo (P-F11); trong Soạn thảo ô ở con trỏ bắt phím trước (P-E29).
+  let captureDialog = $state<{
+    show(scope: string): Promise<void>;
+    close(): void;
+  }>();
+
+  // Hộp thuộc màn đang đứng: đổi màn thì đóng.
+  $effect(() => {
+    void routeVersion;
+    captureDialog?.close();
+  });
+
+  function captureKey(event: KeyboardEvent): boolean {
+    if (inStudio || chordOf(event) !== DEFAULT_BINDINGS["quick_idea"])
+      return false;
+    event.preventDefault();
+    const { document } = globalThis;
+    if (event.repeat || !inShell || document.querySelector("dialog[open]"))
+      return true;
+    const focused = document.activeElement;
+    void (event.isComposing ? commitWord() : Promise.resolve()).then(() => {
+      // Trả focus trước khi mở, để hộp biết chỗ quay về.
+      if (event.isComposing && focused instanceof HTMLElement) focused.focus();
+      void captureDialog?.show(storyOf(route));
+    });
+    return true;
+  }
+
+  // Truyện của trang đang đứng; rỗng khi trang không thuộc Truyện nào.
+  function storyOf(at: Route): string {
+    if (at.page === "story" || at.page === "volume") return at.storyId;
+    if (at.page !== "feature") return "";
+    return at.params.get("story") ?? "";
   }
 
   // Chốt từ đang ghép (Telex, VNI) và chờ editor báo nội dung, để cổng kết phiên lưu cả từ đó (MHT-12).
@@ -1739,6 +1779,10 @@
       />
     {/snippet}
   </Dialog>
+{/if}
+
+{#if inShell}
+  <CaptureDialog bind:this={captureDialog} />
 {/if}
 
 {#if dropDialogNeeded}

@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/workspace/pending-saves.ts` | dòng 1–38 | 1–38 | 243 |
 | 2 | `docs/phieu/P-E60-cong-dong-chung-cho-moi-man.md` | dòng 28–75 | 28–75 | 888 |
-| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 20–100 | 20–100 | 334 |
+| 3 | `app/src/lib/features/ideas/VaultIdeas.svelte` | dòng 18–94 | 18–94 | 317 |
 | 4 | `app/tests/pending-saves.spec.js` | dòng 1–80 | 1–80 | 380 |
 
 ## Mục tiêu

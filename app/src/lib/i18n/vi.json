@@ -935,5 +935,7 @@
   "settings.vault.description": "Nơi đặt bộ tệp mang đi được. Bản đang viết nằm trong dữ liệu của Lilikan trên máy này.",
   "settings.vault.folder": "Thư mục kho",
   "settings.vault.no_backup": "Chưa có bản sao lưu nào ở đây.",
-  "settings.vault.title": "Kho"
+  "settings.vault.title": "Kho",
+  "workspace.idea.unlinked": "Đã ghi ý, chưa gắn được.",
+  "workspace.idea.unsaved": "Ý đang gõ chưa ghi được. {problem}"
 }
