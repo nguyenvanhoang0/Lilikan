@@ -178,6 +178,104 @@ fn a_local_row_the_codec_cannot_carry_is_never_deleted() {
     }
 }
 
+// Duyệt vòng 1 #1536: ca 8, 9. Gộp hồ sơ chuyển bản ghi sang cha khác mà giữ ID, nên lấy chuỗi của
+// cha cũ phải báo đúng cha đó và không đụng gì.
+fn assert_moved(c: &Case, package: &std::path::Path, parent: (&str, Uuid), keep: &[Uuid]) {
+    let before = c.all();
+    let mut choices: Vec<_> = keep.iter().map(|id| (*id, KeepLocal)).collect();
+    choices.push((parent.1, TakeIncoming));
+    let (code, fields) = refusal(c.import(package, &choices).unwrap_err());
+    assert_eq!(code, "conflict.state");
+    let named = format!("{}:{}", parent.0, parent.1);
+    assert_eq!(fields, [(named, "missing_record".to_string())]);
+    assert_eq!(c.all(), before);
+}
+
+/// Giữ bản máy cho cha đã bị báo thì nhập được, chuỗi ở máy còn nguyên.
+fn assert_keeping_works(c: &Case, package: &std::path::Path, keep: &[Uuid]) {
+    let before = c.all();
+    let choices: Vec<_> = keep.iter().map(|id| (*id, KeepLocal)).collect();
+    c.import(package, &choices).unwrap();
+    assert_eq!(c.all(), before);
+}
+
+#[test]
+fn refuses_a_chain_whose_rows_moved_to_another_parent() {
+    let c = Case::plain();
+    let i = c.id;
+    c.from(i.luc, JOB, "\"thợ rèn\"", c.at(2));
+    let package = c.package();
+    c.merge(i.luc, i.sau);
+    let keep = [i.sau, i.mentor[1]];
+    assert_moved(&c, &package, ("wiki_profile", i.luc), &keep);
+    assert_keeping_works(&c, &package, &[i.sau, i.luc, i.mentor[1]]);
+}
+
+// Kề bên: chỉ một bản đã gỡ bị chuyển, và cha đang giữ nó cũng có chuỗi riêng trong gói.
+#[test]
+fn refuses_a_chain_whose_removed_row_moved() {
+    let c = Case::plain();
+    let i = c.id;
+    c.from(i.sau, JOB, "\"chèo đò\"", c.at(1));
+    c.from(i.luc, JOB, "\"thợ rèn\"", c.at(2));
+    let removed = c.span(i.luc, HOME, "\"Lò rèn\"", c.at(2), c.at(3));
+    c.facts(i.luc, HOME, |f| f.remove_fact(removed, 77));
+    let package = c.package();
+    c.merge(i.luc, i.sau);
+    c.sql(
+        "DELETE FROM moc_fact_states WHERE profile_id=?1 AND removed_utc_ms IS NULL",
+        &[&bytes(i.sau)],
+    );
+    let keep = [i.sau, i.mentor[1]];
+    assert_moved(&c, &package, ("wiki_profile", i.luc), &keep);
+    assert_keeping_works(&c, &package, &[i.sau, i.luc, i.mentor[1]]);
+}
+
+#[test]
+fn refuses_relation_values_moved_by_the_other_vault() {
+    let theirs = Case::plain();
+    let i = theirs.id;
+    theirs.value_from(i.mentor[1], "\"xa cách\"", theirs.at(3));
+    let (ours, other) = (theirs.twin(), theirs.twin());
+    theirs.merge(i.luc, i.sau);
+    let package = theirs.package();
+    let keep = [i.sau, i.luc, i.mentor[1]];
+    assert_moved(&ours, &package, ("rel_relation", i.mentor[0]), &keep);
+    assert_keeping_works(&other, &package, &[i.sau, i.luc, i.mentor[0], i.mentor[1]]);
+}
+
+// Kề bên: cha mới chưa có ở máy cũng có thể mang bản ghi máy đang giữ ở cha khác.
+#[test]
+fn refuses_a_new_parent_carrying_a_row_held_elsewhere() {
+    let theirs = Case::plain();
+    let i = theirs.id;
+    theirs.from(i.luc, JOB, "\"thợ rèn\"", theirs.at(2));
+    let ours = theirs.twin();
+    let new = theirs.profile("Lục già");
+    theirs.merge(i.luc, new);
+    let keep = [i.sau, i.luc, i.mentor[1]];
+    assert_moved(&ours, &theirs.package(), ("wiki_profile", new), &keep);
+}
+
+// Kề bên: lấy cả hai cha thì cả hai chuỗi được thay, bản ghi về đúng chỗ trong gói.
+#[test]
+fn taking_both_parents_puts_moved_rows_back() {
+    let c = Case::plain();
+    let i = c.id;
+    c.value_from(i.mentor[0], "\"thân thiết\"", c.at(1));
+    c.value_from(i.mentor[1], "\"xa cách\"", c.at(3));
+    let package = c.package();
+    let before = c.all();
+    // Đúng điều lượt gộp làm với giá trị quan hệ: đổi cha, giữ ID.
+    c.sql(
+        "UPDATE moc_relation_states SET relation_id=?2 WHERE relation_id=?1",
+        &[&bytes(i.mentor[1]), &bytes(i.mentor[0])],
+    );
+    let both = [(i.mentor[0], TakeIncoming), (i.mentor[1], TakeIncoming)];
+    c.import(&package, &both).unwrap();
+    assert_eq!(c.all(), before);
+}
+
 // Nghiệm thu P-M85: ca nhập gói rồi xét lại, nhận từ P-A84.
 #[test]
 fn rechecking_after_import_opens_one_review_and_then_rests() {

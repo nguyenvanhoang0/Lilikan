@@ -386,6 +386,38 @@ fn check_replaceable(
     }
 }
 
+/// Gộp hồ sơ chuyển bản ghi sang cha khác mà giữ ID. Bản ghi của gói đang nằm ở chuỗi không bị
+/// thay thì dừng và nêu cha trong gói: giữ bản máy cho cha đó là đi tiếp được.
+fn check_unclaimed(
+    tx: &Transaction<'_>,
+    table: &Table,
+    record: &Value,
+    replaced: &BTreeSet<[[u8; 16]; 2]>,
+) -> Result<(), AppError> {
+    let key = id(record, "id")?;
+    let held: Option<[[u8; 16]; 2]> = tx
+        .prepare_cached(&format!(
+            "SELECT {}, context_id FROM {} WHERE {}=?1",
+            table.parent, table.name, table.key
+        ))?
+        .query_row([key.as_bytes()], |r| Ok([r.get(0)?, r.get(1)?]))
+        .optional()?;
+    let Some(held) = held.filter(|held| !replaced.contains(held)) else {
+        return Ok(());
+    };
+    let mut error = AppError::new("conflict.state").with_detail(format!(
+        "{} {key} belongs to another {}: {}",
+        table.key,
+        table.parent_kind,
+        Uuid::from_bytes(held[0])
+    ));
+    error.fields = Some(vec![FieldError {
+        field: format!("{}:{}", table.parent_kind, id(record, table.parent)?),
+        reason_key: "missing_record".into(),
+    }]);
+    Err(error)
+}
+
 /// Dữ kiện của các chuỗi sắp bị thay mà gói không có: ID, hồ sơ, ngữ cảnh, thuộc tính, phạm vi.
 type Dropped = (Uuid, Uuid, ContextId, String, Uuid);
 
@@ -443,12 +475,13 @@ fn close_reviews(tx: &Transaction<'_>, dropped: &[Dropped]) -> Result<(), AppErr
 }
 
 /// Nạp cả lô. Cha được `replaces` chọn thì cả chuỗi cũ của nó bị thay, theo từng cặp cha và
-/// ngữ cảnh có trong lô; ngữ cảnh khác của cùng cha giữ nguyên.
+/// ngữ cảnh có trong lô; ngữ cảnh khác của cùng cha giữ nguyên. Kiểm xong cả hai bảng mới xóa.
 pub(super) fn write(
     tx: &Transaction<'_>,
     records: &[Value],
     replaces: impl Fn(Uuid) -> bool,
 ) -> Result<(), AppError> {
+    let mut batches = Vec::new();
     for table in &TABLES {
         let batch: Vec<_> = records
             .iter()
@@ -464,6 +497,12 @@ pub(super) fn write(
         for &key in &replaced {
             check_replaceable(tx, table, key)?;
         }
+        for record in &batch {
+            check_unclaimed(tx, table, record, &replaced)?;
+        }
+        batches.push((table, batch, replaced));
+    }
+    for (table, batch, replaced) in batches {
         if table.kind == FACT.kind {
             close_reviews(tx, &dropped_facts(tx, &replaced, &batch)?)?;
         }
