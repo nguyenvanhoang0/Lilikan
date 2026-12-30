@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki, Thư viện.
 - **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-35; chủ dự án đồng ý 29/12 23:05: bản đầu có gắn và lọc, màu và trang quản lý để sau. Bảng `wiki_tags`, `wiki_tag_links` có từ migration đầu; sao chép hồ sơ và gói sao lưu đã mang theo tag. Còn thiếu ca dùng, lệnh và màn. TL sửa 30/12 theo mô phỏng [#1418](https://github.com/nguyenvanhoang0/Lilikan/pull/1418). TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1429](https://github.com/nguyenvanhoang0/Lilikan/pull/1429).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1429 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1429 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
 
 ## Mục lục đọc
@@ -82,10 +82,10 @@ Truyện có 200 nhân vật thuộc bốn phe. Mở hồ sơ Ông Sáu, bấm �
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Lõi và lệnh
-- [ ] Trang hồ sơ và bộ lọc
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Lõi và lệnh
+- [x] Trang hồ sơ và bộ lọc
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -100,4 +100,30 @@ Trang quản lý tag; đổi nhãn Loại của hồ sơ ([P-E05](P-E05-tao-va-q
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Xong mã, chờ duyệt vòng 1.** Gắn, bỏ, lọc tag chạy qua hai lệnh mới. Đã đọc 19/19; đọc thêm `profile.rs` (`editable_head`), `WikiProfile*.svelte`, `sample-wiki.ts`, `package_tests/copies.rs` vì là nơi phải nối, và mô phỏng vòng 2.
+
+**Mã ở đâu**
+
+- Lõi `m02_wiki/tags.rs`: `set_profile_tag`, `list_tags`, `read_tags` (một câu SQL cho cả lô).
+- Màn `wiki-browse/`: `ProfileTags.svelte`, `TagDialog.svelte`; bộ lọc ở `browse.ts`, `WikiBrowse.svelte`; ghi và Hoàn tác ở `profile-writer.ts`. Khóa so tên: `bridge/tag-key.ts`, dùng chung với cầu mẫu.
+
+**Kiểm:** ca lõi ở `tests/tags.rs`, sao lưu và sao chép Truyện ở `package_tests/copies.rs`, ca 1, 7, 11 qua IPC ở `src-tauri/src/tests/wiki/tags.rs`, màn ở `wiki-tags.spec.js`. Bảng ca → bộ thử và kết quả ở thân PR.
+
+**Đã chọn khi phiếu chưa nói**
+
+- `wiki_tag_list` trả tên, không trả ID, vì gắn theo tên.
+- Gói cũ có thể để hai tag cùng khóa trong một phạm vi: hiện một viên, bỏ thì gỡ cả hai.
+- Trùng `op_id` khác tên chỉ nhận ra khi lượt đầu đã tạo tag (ID tag là `op_id`); lượt đầu chỉ gắn tag có sẵn thì không có dấu để so.
+- Tag của hồ sơ đã gộp vẫn có trong menu «Thêm tag…», để gắn thẳng cho hồ sơ giữ lại.
+- Hồ sơ Lưu trữ và khung bên của Soạn thảo: tag chỉ là chữ, không có nút.
+- Bấm tag thì các bộ lọc khác về mặc định, để hồ sơ vừa xem luôn có trong danh sách.
+
+**Chạm ngoài Phạm vi sửa:** `features/command-palette/sample.ts` thêm `tags: []`, vì kiểu dòng danh sách có trường mới.
+
+**Nợ hình:** `docs/phat-trien/no-hinh/P-F17.md`.
+
+**Chưa kiểm:** Unikey thật trên Windows (ô Người kiểm).
+
+**Tiêu hao:** 1 phiên; phần trăm hạn mức không đọc được từ phiên tự động.
+
+**Câu hỏi cho TL:** không có câu nào chặn.

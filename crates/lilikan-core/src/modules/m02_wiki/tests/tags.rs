@@ -420,7 +420,7 @@ fn seed(vault: &Vault, profiles: u32) {
                 tx.execute(
                     "INSERT INTO wiki_tag_links (profile_id, tag_id)
                      SELECT ?1, tag_id FROM wiki_tags ORDER BY rowid LIMIT 20 OFFSET ?2",
-                    params![profile.op_id.0.as_bytes(), index % 80],
+                    params![profile.op_id.0.as_bytes(), index % 81],
                 )?;
             }
             Ok(())

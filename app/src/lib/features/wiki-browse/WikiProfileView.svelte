@@ -202,7 +202,11 @@
           ? t("loi.module.off")
           : undefined,
       onadd: (name) => writer.attachTag(name),
-      oncreate: () => (naming = true),
+      oncreate: () => {
+        // Lượt chưa rõ của lần mở trước có thể thuộc hồ sơ khác, không gửi lại cho hồ sơ này.
+        tagOps.reset();
+        naming = true;
+      },
       onremove: (name) => writer.removeTag(name),
     };
   });

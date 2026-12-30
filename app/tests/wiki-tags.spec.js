@@ -47,6 +47,33 @@ function profile(id, title, tags = [], extra = {}) {
   };
 }
 
+const relatedTo = (id, title) => ({
+  code: "status",
+  name: "Tình trạng",
+  parent_code: null,
+  hidden: false,
+  on_page: true,
+  collapsed: false,
+  position: 0,
+  fields: [
+    {
+      name: "Người",
+      code: "who",
+      kind: "ref",
+      value: {
+        kind: "ref",
+        targets: [{ id, title, archived: false, purged: false, types: [] }],
+      },
+      unit: null,
+      hidden: false,
+      unreadable: false,
+      position: 0,
+      updated_utc_ms: 0,
+      attribute_id: "who",
+    },
+  ],
+});
+
 const PAIR = [profile(SAU, "Ông Sáu"), profile(HAI, "Hai Đò")];
 const TAGGED = [
   profile(SAU, "Ông Sáu", [tag("Bến Gió"), tag("Lái đò", true)]),
@@ -345,6 +372,39 @@ test("a lost answer is resent as the same request", async ({ page }) => {
   await expect(chips(page)).toHaveCount(1);
   const [first, second] = await requests(ipc);
   expect(second).toEqual(first);
+});
+
+test("an unanswered request is not reused for another profile", async ({
+  page,
+}) => {
+  const ipc = await open(
+    page,
+    profileUrl(SAU),
+    [
+      profile(SAU, "Ông Sáu", [], { sections: [relatedTo(HAI, "Hai Đò")] }),
+      profile(HAI, "Hai Đò"),
+    ],
+    [{ command: "wikiProfileTagSet", callNumber: 1, code: "op.timeout" }],
+  );
+  const dialog = page.getByRole("dialog");
+  const create = async () => {
+    await choose(page, "Tạo tag mới…");
+    await page.keyboard.type("Bến Gió");
+    await page.keyboard.press("Enter");
+  };
+  await create();
+  await expect(
+    dialog.getByRole("textbox", { name: "Tên tag" }),
+  ).toHaveAccessibleDescription(/./);
+  await button(dialog, "Hủy").click();
+  // Đi theo liên kết trong hồ sơ thì màn không dựng lại.
+  await page.getByRole("link", { name: "Hai Đò" }).click();
+  await expect(page.getByRole("heading", { name: "Hai Đò" })).toBeVisible();
+  await create();
+  await expect(dialog).toBeHidden();
+  const [first, second] = await requests(ipc);
+  expect([first.profile_id, second.profile_id]).toEqual([SAU, HAI]);
+  expect(second.op_id).not.toBe(first.op_id);
 });
 
 test("Enter while composing does not send", async ({ page }) => {
