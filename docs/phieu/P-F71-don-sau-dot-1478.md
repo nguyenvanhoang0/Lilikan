@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, Timeline, Tiến độ, bộ thử.
 - **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1412](https://github.com/nguyenvanhoang0/Lilikan/pull/1412), [#1423](https://github.com/nguyenvanhoang0/Lilikan/pull/1423), [#1424](https://github.com/nguyenvanhoang0/Lilikan/pull/1424), [#1397](https://github.com/nguyenvanhoang0/Lilikan/pull/1397). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo mô phỏng [#1530](https://github.com/nguyenvanhoang0/Lilikan/pull/1530). TL chốt 31/12 theo mô phỏng vòng 2 [#1553](https://github.com/nguyenvanhoang0/Lilikan/pull/1553).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1553 đã duyệt 31/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1553 đã duyệt 31/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -64,11 +64,11 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 - [x] Ca đỏ theo Bảng ca
 - [x] Lõi: hàng 2, 4, 8, 9, 10
 - [x] Màn: hàng 1, 3, 5, 6, 7 (hàng 11 bỏ qua theo phiếu)
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi hàng của Bảng ca; hàng 1, 3, 5, 6, 8 đỏ trước khi sửa.
+- [x] Mọi hàng của Bảng ca; hàng 1, 3, 5, 6, 8 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -86,7 +86,7 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
   - Hàng 10: xét giờ xác nhận trước, trùng giờ hoặc đồng hồ lùi mới xét thứ tự ghi.
   - Kho mẫu: thêm `loseVaultFolder` (rút ổ giữa chừng) và `backup-vault=no_folder|not_local`.
 - **Ca đỏ, hồi quy**: hàng 1, 3, 5, 6, 8 (sửa bản rồi bỏ), 10 và phần giao diện hàng 2 đỏ trên mã cũ. Hàng 4, 9 và ca «không có giờ ghi» của hàng 8 là hồi quy; hàng 4, ca Rust hàng 2 và ca «không có giờ ghi» chưa chạy trên mã cũ.
-- **Kiểm**: @@CHECKS@@
+- **Kiểm**: `cargo fmt`, `clippy` sạch. `cargo test`: vỏ 608 ca, lõi mọi ca đạt; ba ca tệp chỉ đọc `p_c13_round_*` trượt khi chạy bằng root, đạt khi bỏ đặc quyền `dac_override`. Sáu bộ kiểm Python, `check`, `lint`, `format:check`, `node --test` 637 ca đạt. Playwright: 410 ca liên quan; một ca đo giờ của danh sách giấy phép (201,5/200 ms) trượt lúc máy đang biên dịch, chạy riêng đạt. Lấy `main` (#1572) xong chạy lại các bộ kiểm tĩnh và ca của vùng đã sửa. Chưa chạy trên Windows.
 - **Còn mở**
   - Gói cũ có hai mốc trùng đúng một mili-giây: chưa chữa được (phiếu đã chốt).
   - Lần đăng gắn bản sau khi ghi, trên mã trước P-G22: mốc mang giờ gắn, không khớp giờ ghi nên vẫn có thể sót.
