@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Trợ giúp, báo lỗi của người thử.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1145](https://github.com/nguyenvanhoang0/Lilikan/pull/1145).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1145](https://github.com/nguyenvanhoang0/Lilikan/pull/1145). TL sửa 30/12 theo [đối chiếu mục đích 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md).
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thẳng · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-C29](P-C29-dong-goi-cai-dat-windows.md) đã gộp #1225); **Mở khóa** —
 
 ## Mục lục đọc
@@ -22,12 +22,13 @@ Người thử mở Cài đặt › Trợ giúp, thấy «Lilikan 0.1.0 · a1b2c
 
 ## Phạm vi sửa
 
-`app/src/lib/features/settings-general/HelpGroup.svelte`, `vi.json` của thư mục, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `src-tauri/src/main.rs`: đưa số phiên bản và commit vào thông tin khởi động sẵn có, không thêm lệnh nếu có chỗ (nêu ở PR); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test` nếu phải thêm.
+`app/src/app/Navbar.svelte`, `App.svelte` (mở Trợ giúp khi chưa có kho); `app/src/lib/features/settings-general/HelpGroup.svelte`, `vi.json` của thư mục, `app/src/lib/bridge/`, cầu mẫu, `app/tests/`; `src-tauri/src/main.rs`: đưa số phiên bản và commit vào thông tin khởi động sẵn có, không thêm lệnh nếu có chỗ (nêu ở PR); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (thêm đúng các tên ở Hợp đồng, phiếu cho phép), tệp sinh bằng `gen_ts.py` và `cargo test` nếu phải thêm.
 
 ## Hợp đồng
 
 - Một dòng: tên app, phiên bản, commit bảy ký tự; nút Sao chép dòng đó. Bản dựng trên máy người làm không có commit thì ghi «bản thử trên máy».
-- Hiện cả khi kho khóa hay mất mạng.
+- Hiện cả khi kho khóa hay mất mạng. **Kho chưa mở được thì nút «Trợ giúp» trên thanh điều hướng bấm được,** mở nhóm Trợ giúp ngay trên màn đó, có lối quay lại. Nay nút luôn mờ, đúng lúc tác giả cần nhất (MD-172). Cài đặt vẫn mờ kèm lý do như [P-F22](P-F22-thanh-dieu-huong-ro-dang-o-dau.md) (#1397): bên gộp sau lấy `main`.
+- Ca thử: lần đầu dùng, kho bị chương trình khác giữ, kho hỏng; mỗi ca mở Trợ giúp, sao chép dòng phiên bản, quay lại đúng màn.
 
 ## Miền hỗ trợ
 

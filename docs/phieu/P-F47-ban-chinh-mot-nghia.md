@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 06:45 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, thanh trạng thái.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-103. TL chọn chữ «Khung Chính» cho tab và khung (30/12), chủ dự án đổi được. Hàng 5b, 5c thêm 30/12 từ mục Nên sửa của lượt duyệt [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 4, 5, 11.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 6:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0615-phien-ban.md), MD-103. TL chọn chữ «Khung Chính» cho tab và khung (30/12), chủ dự án đổi được. Hàng 5b, 5c thêm 30/12 từ mục Nên sửa của lượt duyệt [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262). TL sửa 30/12 theo [báo cáo định kỳ 7:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0730.md), mục 4, 5, 11. TL sửa 30/12 theo [đối chiếu giao diện 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** —
@@ -28,7 +28,7 @@ v1 là bản chính, đang viết v2, mở thêm một tab: thanh trạng thái 
 |---|---|---|
 | 1 | «★ Bản chính: <tab>» ở thanh trạng thái; «Tab đang chứa bản chính» | «Khung Chính ở: <tab>»; «Tab có khung Chính». Không nói «đang viết», vì quyền sửa có thể ở khung Phụ của tab khác |
 | 2 | Hộp đóng tab, hộp đổi khung: «giữ bản chính “…”», «đặt “…” làm bản chính» | «đang có khung Chính “…”»; «đưa “…” vào khung Chính», nút «Đưa vào khung Chính» |
-| 3 | «v2», không nói gì thêm khi bản chính là v1 | «v2 · bản chính là v1»; bấm mở cột Phiên bản |
+| 3 | «v2», không nói gì thêm khi bản chính là v1 | «v2 · bản chính là v1»; bấm mở cột Phiên bản. Thanh hẹp thì mục này gấp vào ⋯ **sau cùng**: đây là chỗ duy nhất cho biết đang viết bản nào (HD-224) |
 | 4 | Bản đang viết đúng là bản chính | «v2 · bản chính», như nay |
 | 5 | Đã tự chọn bản chính thì không về tự động được | ⋯ của phiên bản có «Để bản chính tự theo bản viết gần nhất», có Hoàn tác. Lệnh này dời luôn chỗ viết: đi qua hàm chung của P-E25 (khép phiên, gọi lệnh, mở lại), câu báo luôn nêu bản đang viết: «Bản chính là v1. Bạn đang viết v1» |
 | 5a | Vừa tạo v3 chưa gõ rồi bật tự động; đang viết v2, bật rồi Hoàn tác | như câu báo nói; Hoàn tác trả bản chính, không hứa trả chỗ viết |

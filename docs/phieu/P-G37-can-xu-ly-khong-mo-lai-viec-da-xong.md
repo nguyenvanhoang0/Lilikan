@@ -2,18 +2,18 @@
 
 - **Tạo lúc** 2026-12-30 14:55 (UTC+07:00)
 - **Ảnh hưởng đến** Cần xử lý, Timeline, Dữ kiện, Lịch.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 (phần lệnh), MD-159, MD-161, MD-162 (phần lõi). TL sửa 30/12 theo mô phỏng [#1432](https://github.com/nguyenvanhoang0/Lilikan/pull/1432).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 (phần lệnh), MD-159, MD-161, MD-162 (phần lõi). TL sửa 30/12 theo mô phỏng [#1432](https://github.com/nguyenvanhoang0/Lilikan/pull/1432). TL chốt 30/12 theo mô phỏng vòng 2 [#1440](https://github.com/nguyenvanhoang0/Lilikan/pull/1440). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1432 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N2), Hợp đồng · **Mô phỏng** #1440 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A72](P-A72-can-xu-ly-doc-va-danh-dau.md), [P-M69](P-M69-doi-moc-anh-huong-du-kien.md), [P-A84](P-A84-diem-noi-chung-cua-lenh.md) đã gộp); **Mở khóa** [P-F67](P-F67-can-xu-ly-mo-dung-cho.md)
 
 ## Mục lục đọc
 
-**10 mục · khoảng 3.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G37`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 3.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G37`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 395–544 | 395–544 | 589 |
+| 1 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 355–544 | 355–544 | 727 |
 | 2 | `crates/lilikan-core/src/foundation/n2_library/review_commands.rs` | dòng 1–348 | 1–348 | 1.247 |
 | 3 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 55–113 | 55–113 | 176 |
 | 4 | `docs/phieu/P-M69-doi-moc-anh-huong-du-kien.md` | dòng 30–55 | 30–55 | 548 |
@@ -31,7 +31,7 @@
 ## Bất biến
 
 1. Tác giả đã «Đánh dấu xong» mà **lý do như cũ** thì không mở lại, giống «Bỏ qua». Lý do đổi thì mở lại, ngày là ngày mở lại.
-2. Việc do **app tự đóng** vì hết nguyên nhân thì vẫn mở lại khi nguyên nhân trở lại, như nay.
+2. Việc do **app tự đóng** vì hết nguyên nhân thì vẫn mở lại khi nguyên nhân trở lại, như nay. Nguyên nhân hết thì dấu «tác giả đóng» và «Bỏ qua» cũng hết: lần sau là việc mới, như ca 16 của [P-M69](P-M69-doi-moc-anh-huong-du-kien.md).
 3. Đóng việc không sửa dữ liệu; sửa dữ liệu xong thì việc tự đóng.
 
 ## Bảng ca
@@ -41,29 +41,33 @@
 | 1 | Ca ở Mục tiêu: giờ của cảnh, mệnh đề, dữ kiện | theo Bất biến 1 ở cả ba |
 | 2 | Dữ kiện đã đánh dấu xong vì «mất Chương», nay thành «khoảng trống» | mở lại, lý do mới, lên đầu danh sách: **bốn** chỗ mở lại ở `review.rs` nay đều quên cập nhật `created_utc_ms` |
 | 3 | App tự đóng rồi nguyên nhân trở lại | mở lại |
+| 3b | «Đánh dấu xong», nguyên nhân hết (dời Chương về chỗ cũ), rồi trở lại; ở cả giờ, mệnh đề, dữ kiện | mở lại, ngày mới |
+| 3c | Tác giả bấm «Mở lại», hoặc Hoàn tác lượt đánh dấu | bỏ dấu ai đóng, giữ ngày cũ |
 | 4 | Việc đóng trước phiếu này, không biết ai đóng | coi như tác giả đóng |
 | 5 | Danh sách | mỗi hàng có Chương (số, tên) và Quyển của đích khi có; bản ghi nào (tên thuộc tính, tên cảnh) và mã lý do |
 | 6 | Lọc theo một Quyển; «ngoài Quyển» | đúng, số đếm theo loại cũng theo bộ lọc |
-| 7 | Cảnh dự kiến, hồ sơ của cả Truyện | không có Chương; thuộc Quyển nếu đặt ở Quyển |
+| 7 | Việc của dữ kiện | Chương của **biên gây ra việc**; cả hai biên thì lấy biên đầu; biên trỏ cảnh thì lấy Chương của cảnh |
+| 7b | Việc gắn lại của cảnh nằm ở hai Chương | Chương chứa chỗ gắn bị mất |
+| 7c | Cảnh dự kiến, hồ sơ, ý chưa thuộc Chương nào | không có Chương; thuộc Quyển nếu đặt ở Quyển; không tính được thì «ngoài Quyển» |
 | 8 | (chuyển sang [P-G38](P-G38-gan-lai-va-bo-gan-canh.md)) | — |
 | 9 | 2.000 việc | số câu SQL không theo số việc |
 | 10 | Gửi lại `op_id`; kho chỉ đọc; Timeline tắt | theo luật sẵn có |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/foundation/n2_library/review.rs`, `review_commands.rs`; chỗ mở, đóng việc ở `m04_tl/`, `m05_cal/`, `m06_prop/`, `m07_facts/` (chỉ phần kèm và cờ ai đóng); bộ thử; `src-tauri/src/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `lib_review_list`, phiếu cho phép); tệp sinh. Không migration: ai đóng ghi trong phần kèm.
+`crates/lilikan-core/src/foundation/n2_library/review.rs`, `review_commands.rs`; chỗ mở, đóng việc và đọc chỗ của đích ở `m01_idea/`, `m02_wiki/`, `m04_tl/`, `m05_cal/`, `m06_prop/`, `m07_facts/`; một migration nền ở `docs/phat-trien/sqlite/workspace/nen/` (số kế tiếp, phiếu cho phép); `n1_vault/` nếu phép đối chiếu khi dựng lại kho đòi cột mới; bộ thử; `src-tauri/src/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (trường mới của `lib_review_list`, phiếu cho phép); tệp sinh.
 
 ## Hợp đồng
 
 - Trường mới là không bắt buộc ở kiểu sinh. Lõi trả mã lý do và tên bản ghi, câu chữ do màn ghép.
 - Mô-đun đưa tên bản ghi qua trait đọc tên sẵn có (`ReviewTargetNames`); N2 không đọc bảng của mô-đun.
-- **Ai đóng:** `closed_by` trong `payload`, `author` khi qua `lib_review_resolve`, `app` khi app tự đóng. Không mở lại khi `closed_by` khác `app` và lý do như cũ, nên hàng cũ thiếu khóa tính là tác giả đóng (ca 4). `close_anchor_relink` thôi xóa trắng `payload`; `keep_settled_reviews` so `payload` sau khi bỏ khóa này.
+- **Ai đóng:** cột mới `closed_by` ở `review_queue`, `author` khi qua `lib_review_resolve`, `app` khi app tự đóng; trống khi việc đang mở. Không ghi vào `payload`: phần kèm của cảnh là một mảng, còn dữ kiện và lượt xét sau khi nhập gói so nguyên `payload` để biết lý do đổi. Hàng cũ đã đóng để trống, đọc như tác giả đóng (ca 4). `close_anchor_relink` thôi xóa trắng `payload`.
+- Không mở lại khi `closed_by` khác `app` và lý do như cũ. Khi app thấy nguyên nhân đã hết thì đặt `app` cho **cả** hàng đã đóng, đã bỏ qua của khóa đó (ca 3b).
 - **Bộ lọc:** `LibReviewListReq.volume?` là một kiểu liệt kê: `{ kind: "volume", volume_id }` hoặc `{ kind: "outside" }`; bỏ trống là tất cả.
 - **Trường mới của mỗi hàng,** đều không bắt buộc: `chapter_id`, `chapter_number`, `chapter_title`, `volume_id`, `volume_title`, `record_label`, `reason_code`.
-- **Lấy chỗ của đích:** thêm một trait đọc theo lô cạnh `ReviewTargetNames`: nhận tập đích, trả Chương, Quyển, tên bản ghi. Khi lọc theo Quyển, mỗi mô-đun trả một lượt tập đích thuộc Quyển rồi N2 đưa vào `WHERE` **trước** khi đếm và cắt trang. Không chép Chương, Quyển vào `payload`, vì Chương dời là sai.
-- M6 thêm `ReviewTargetNames` cho mệnh đề, đăng ký ở `REVIEW_NAMES`. Tên trường tự đặt của M7 đọc qua hợp đồng Wiki ở `contracts/`; trường có sẵn thì trả mã, màn ghép chữ.
-- `rebuild/payload.rs` dòng 405 chỉ tìm việc theo `dedupe_key`, không so `payload`: thêm khóa được.
-- #1415 sửa `m06_prop/`: bên gộp sau lấy `main`.
+- **Lấy chỗ của đích:** thêm một trait đọc theo lô cạnh `ReviewTargetNames`: nhận cho mỗi việc (`item_id`, `scope_id`, `context_id`, `item_kind`, `target_id`, `payload`), trả Chương, Quyển, tên bản ghi. Chỉ `target_id` là không đủ: đích của M6 là mệnh đề còn lượt nằm trong `payload`, đích của M7 là hồ sơ còn dữ kiện và thuộc tính nằm trong `payload`. Khi lọc theo Quyển, mỗi mô-đun trả một lượt tập đích thuộc Quyển rồi N2 đưa vào `WHERE` **trước** khi đếm và cắt trang. Không chép Chương, Quyển vào `payload`, vì Chương dời là sai.
+- M6 thêm `ReviewTargetNames` cho mệnh đề, đăng ký ở `REVIEW_NAMES`. Tên trường tự đặt của M7 đọc qua hợp đồng Wiki ở `contracts/`; trường có sẵn thì trả mã, màn ghép chữ. Đọc theo lô tối đa 200 mã; Wiki tắt (`contract.provider_off`) thì trả mã.
+- Tên trống thì để trống, không thay bằng tên Truyện. Dòng đầu của cảnh, ý lấy bằng phương thức [P-G30](P-G30-luu-tru-doc-duoc-va-du-loai.md) thêm vào `ReviewTargetNames`; P-G30 chưa gộp thì bỏ trường này, ghi ở Bàn giao.
 
 ## Miền hỗ trợ
 

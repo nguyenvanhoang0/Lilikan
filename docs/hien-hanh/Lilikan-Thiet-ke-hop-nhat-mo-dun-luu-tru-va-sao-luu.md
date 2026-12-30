@@ -308,7 +308,7 @@ Neo dùng ID đoạn và offset Unicode scalar trong đoạn. Lớp editor dùng
 
 Phần chỉ có neo Dàn ý hoặc chưa có neo vẫn xuất hiện trong Chưa phân bổ. Khi có neo Bản văn, vị trí kể đọc từ quan hệ hiện hành của Doc đó. Cảnh có thể trải nhiều Doc và chồng đoạn với cảnh khác. Tách văn bản có thể tạo phần mới và giữ Scene ID. Khi một neo cần gắn lại, giữ lần gắn gốc và vai trò để xử lý đúng nguồn. Căn cứ lịch sử đọc lần gắn đã ghim. [Vị trí lập kế hoạch theo Quyển](#vi-tri-cong-cu-theo-quyen)
 
-Thử neo làm việc qua bản đồ chỉnh sửa và ID đoạn trước, rồi so dấu vùng hoặc hai biên câu trong Doc và ngữ cảnh hợp lệ. Có thể tự dùng vị trí mới khi ánh xạ còn chính xác hoặc hai biên cho một vị trí duy nhất đủ căn cứ. Mơ hồ hoặc đứt biên tạo việc **Cần gắn lại** kèm mốc gốc. Neo lịch sử tiếp tục mở mốc đã được xác nhận.
+Thử neo làm việc qua bản đồ chỉnh sửa và ID đoạn trước, rồi so dấu vùng hoặc hai biên câu trong Doc và ngữ cảnh hợp lệ. Có thể tự dùng vị trí mới khi ánh xạ còn chính xác hoặc hai biên cho một vị trí duy nhất đủ căn cứ. Mơ hồ hoặc đứt biên tạo việc **Cần gắn lại** kèm mốc gốc. Riêng **cảnh** là vùng có hai đầu: sửa chữ bên trong không làm mất; mất một đầu mà cảnh còn đoạn khác thì co về đoạn còn lại; chỉ Cần gắn lại khi không còn đoạn nào ([P-G36](../phieu/P-G36-canh-giu-cho-theo-hai-dau.md), theo chốt 20/11). Neo lịch sử tiếp tục mở mốc đã được xác nhận.
 
 Tắt Timeline hay rà tự động dừng công việc mới của phần đó. Lõi vẫn ghi Doc đã thay đổi và dấu nguồn cần để đối chiếu sau. Khi bật lại, xử lý những Doc có đầu khác mốc đã kiểm. Nếu nhiều lần sửa đã qua và thông tin biên chưa đủ để xác nhận an toàn, mở việc **Cần gắn lại**. Toàn bộ lịch sử thao tác gõ có thể được rút gọn theo chính sách giữ mốc.
 
