@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, dòng nhắc ở Thư viện, [P-E71](P-E71-mo-kho-nhan-ra-ban-sao-luu.md).
 - **Bản sửa của** Không có. Gộp P-E72 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 2 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md). Thay Bất biến 5 của [P-B61](P-B61-sao-luu-tu-dong-cuoi-phien-va-tao-bu.md) và quyết định 18/12 «rỗng: hỏi khi sao lưu».
 
-- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1256 đã duyệt 29/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1256 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md), [P-E78](P-E78-lan-dau-mo-app-viet-ngay.md), [P-A94](P-A94-markdown-trong-noi-sao-luu.md), [P-E90](P-E90-noi-lai-thu-muc-kho.md)
 
 ## Mục lục đọc
@@ -122,10 +122,10 @@ Tác giả đọc màn Chưa mở kho hay Cài đặt › Dữ liệu thì biế
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Kế hoạch (lam-tu-dong.md mục 4: viết mã ngay, bảng ca ở thân PR)
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
@@ -133,8 +133,8 @@ Tác giả đọc màn Chưa mở kho hay Cài đặt › Dữ liệu thì biế
 - [ ] Chỉ các ca này được đổi kỳ vọng (đang khóa «rỗng thì hỏi»): `without_a_destination_nothing_runs_until_one_is_chosen`, `a_repeated_request_returns_the_first_result`, `catching_up_takes_over_what_was_written_before`, `remembers_only_a_valid_picked_destination`, hai ca P-B28 về nơi lưu rỗng, «the first backup keeps its reason…», ca 7 và 19 ở `backup-auto.spec.js`.
 - [ ] Sáu ca của `backup-settings.spec.js` đi qua đường mở hộp chọn (ba ca «B6 …» về lượt sao lưu đầu, «B6 an implicit synced destination…», «offers a library backup from empty restore…», «closing the folder picker brings the reason back»): **giữ kỳ vọng**, chỉ đổi cách dựng bằng một tham số mẫu «kho ở nơi đồng bộ».
 - [ ] **Người kiểm:** ca 1, 4, 7 trên Windows thật.
-- [ ] Phần 2: Ba câu ở bảng hiện đúng ở hai màn; có và chưa có bản sao lưu.
-- [ ] Phần 2: Không còn câu nào nói bản thảo nằm trong thư mục kho.
+- [x] Phần 2: Ba câu ở bảng hiện đúng ở hai màn; có và chưa có bản sao lưu.
+- [x] Phần 2: Không còn câu nào nói bản thảo nằm trong thư mục kho.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -143,4 +143,27 @@ Gói Toàn Thư viện tự động ([P-A92](P-A92-tu-sao-luu-ca-thu-vien.md)); 
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+Đã đọc 25/25. Đọc thêm: `job-run.svelte.ts` (cách gửi lại việc), `studio-status.ts` (`readLastBackup` nằm ở đó, không ở `App.svelte`), `n1_vault/backup/mod.rs`.
+
+**Đã làm.** `active_destination` ở `manual.rs` tính nơi lưu lúc dùng: nơi tác giả chọn, không thì thư mục kho. `VaultBackupListRes` thêm `follows_vault`, `same_drive`, `unavailable`. Lõi mở `backup::check_location` cho P-E78. Thư mục kho mất giữa lượt thì phạm vi chờ, không ghi lỗi. Giao diện đọc nơi lưu từ `vault_backup_list`.
+
+**Đã chọn**
+
+- `unavailable` có bốn giá trị: `synced`, `no_folder`, `missing`, `not_local`. Ba giá trị đầu theo Hợp đồng và ca 5; `not_local` cho thư mục kho ở ổ mạng, nơi mà lõi vốn từ chối. Khi đó dòng nhắc giữ câu cũ.
+- Câu cùng ổ hiện cho mọi nơi lưu đang dùng, kể cả nơi tác giả tự chọn.
+- Cài đặt gửi kèm nơi lưu riêng khi liệt kê, vì ca «B6 shows the first published generation…» giữ kỳ vọng đó. Nơi lưu riêng đọc lỗi thì màn vẫn báo như trước.
+
+**Ngoài danh sách ca được đổi:** `backup-failure.spec.js`, «ca 8: no destination…». Ca này dựng «chưa có nơi lưu» bằng thiết lập rỗng nên phải mở bằng kho ở nơi đồng bộ, và câu dòng nhắc đổi theo khóa `library.backup.synced`.
+
+**Chưa kiểm trên Windows:** phép so ổ (ca `cfg(windows)` chỉ chạy ở CI) và ca 1, 4, 7 của Người kiểm.
+
+**Chỗ lệch bản sao** (canvas `1798520565-0dc5`)
+
+- B4 còn «Nơi giữ Truyện, bản thảo và hồ sơ Wiki» và «Nên khác ổ với kho»; A19 còn «Kho là thư mục giữ các Truyện…». Mã theo bảng câu của Phần 2.
+- B4 chưa vẽ «Dùng thư mục kho», câu dưới mục Kho, dòng cùng ổ. Mã dùng hàng thiết lập sẵn có.
+- Nợ hình: `docs/phat-trien/no-hinh/P-E75.md`. Ảnh: `app/screenshots/P-E75/`.
+
+**Câu hỏi cho TL**
+
+1. `not_local` có cần câu riêng ở dòng nhắc không? Nay hiện «Chưa có bản sao lưu.».
+2. Mô tả `vault_backup_list` ở `lenh_nen_v0.toml` chưa nhắc ba trường mới. Tệp ngoài Phạm vi sửa nên để nguyên; TL cập nhật hay giao phiếu sau?

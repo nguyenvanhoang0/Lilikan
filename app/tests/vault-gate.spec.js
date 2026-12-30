@@ -1547,3 +1547,16 @@ for (const width of [1000, 360]) {
     expect(await pageWidth(page)).toBe(width);
   });
 }
+
+test("P-E75 the closed screen says where the text is and what the folder holds", async ({
+  page,
+}) => {
+  await page.goto("/?backup-found=none");
+  await expect(closedHeading(page)).toBeVisible();
+  await expect(
+    page.getByText(
+      "Lilikan giữ bản đang viết trên máy này. Thư mục kho là nơi đặt bộ tệp mang đi được của bạn. Chọn thư mục kho có sẵn, hoặc tạo kho mới ở chỗ bạn muốn.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+});

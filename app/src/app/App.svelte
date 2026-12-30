@@ -11,6 +11,7 @@
   import { provideCommands } from "../lib/bridge/app-commands";
   import { createScopeFeatures } from "../lib/bridge/scope-features";
   import type {
+    ActiveBackupListing,
     BackupFailure,
     BackupSample,
     BackupScope,
@@ -218,6 +219,7 @@
   // Lượt báo sau cùng; kết quả của lượt cũ hay của kho trước thì bỏ.
   let backupReport = 0;
   let noDestination = $state(false);
+  let vaultSynced = $state(false);
   let backupNoticeHidden = $state(false);
   let gateHasDestination = $state(false);
 
@@ -226,8 +228,12 @@
     const report = ++backupReport;
     commands
       .vaultBackupAuto({ op_id: newOpId(), trigger })
-      .then(({ no_destination }) => {
-        if (report === backupReport) noDestination = no_destination;
+      .then(async ({ no_destination }) => {
+        // Đọc lý do trước khi hiện dòng nhắc, để câu không đổi trước mắt tác giả.
+        const listing = no_destination ? await readActiveBackup() : null;
+        if (report !== backupReport) return;
+        vaultSynced = listing?.unavailable === "synced";
+        noDestination = no_destination;
       })
       .catch(() => undefined);
   }
@@ -240,16 +246,21 @@
     reportBackup("opened");
   }
 
-  async function readGateDestination(): Promise<boolean> {
+  // Nơi lưu đang dùng, hoặc lý do chưa có; `null` khi không đọc được.
+  async function readActiveBackup(): Promise<ActiveBackupListing | null> {
     try {
-      const res = await settingsBackup?.commands.cfgLocalGet({
-        key: "backup.destination",
-        target: null,
+      const listing = await settingsBackup?.commands.vaultBackupList({
+        scope: { kind: "library" },
       });
-      return res !== undefined && res.value !== "";
+      return listing ?? null;
     } catch {
-      return false;
+      return null;
     }
+  }
+
+  async function readGateDestination(): Promise<boolean> {
+    const listing = await readActiveBackup();
+    return listing !== null && listing.destination !== null;
   }
 
   // Tuyến đích đang chờ cổng kết phiên: rời Studio chỉ sau khi phiên cũ chốt xong (17 §5.2).
@@ -1739,6 +1750,7 @@
       groups={libraryGroups}
       onready={libraryReady}
       needsBackup={noDestination && !backupNoticeHidden}
+      {vaultSynced}
       failedBackup={backupFailure && failedName(backupFailure)}
       onchoosebackup={() => navigate({ page: "settings", data: true })}
       onhidebackup={() => (backupNoticeHidden = true)}
