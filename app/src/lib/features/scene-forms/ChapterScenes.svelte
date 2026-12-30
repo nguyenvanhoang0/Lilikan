@@ -1,7 +1,8 @@
 <!-- Cột Timeline của Soạn thảo trên kho thật (phiếu P-B48): cảnh của Chương ở khung có focus gần nhất. Trạng thái
-     chung nằm ở `SceneBook`, vì cửa sổ lớn của ray dựng bản thứ hai của cột này. -->
+     chung nằm ở `SceneBook`, vì cửa sổ lớn của ray dựng bản thứ hai của cột này. Sửa và xóa cảnh dùng hộp và phần gửi
+     của tab Timeline (phiếu P-F14, ngoại lệ RG-06 của TL 30/12). -->
 <script lang="ts">
-  import { onMount, untrack } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { t } from "../../i18n/translate";
@@ -15,6 +16,12 @@
   import LoadingState from "../../ui/basic/LoadingState.svelte";
   import { canResend, toAppError } from "../../workspace/autosave";
   import { studioContext } from "../../workspace/studio-context";
+  import ArchiveDialog from "../timeline/ArchiveDialog.svelte";
+  import { errorText as writeError, shownName } from "../timeline/labels";
+  import type { SceneWriter, SceneWriterHost } from "../timeline/live";
+  import { sceneWriter } from "../timeline/LiveTimeline.svelte";
+  import SceneDialog from "../timeline/SceneDialog.svelte";
+  import type { SceneFields } from "../timeline/timeline";
   import { toolHost } from "../tool-rail/context";
   import {
     chapterItem,
@@ -23,11 +30,14 @@
     storyTimelineName,
     toastSceneMade,
   } from "./live";
+  import { sceneTypes } from "./labels";
   import { sceneBook, type SceneScope } from "./scene-book.svelte";
   import ScenePanel from "./ScenePanel.svelte";
   import {
     neighbourChapter,
+    sceneGaps,
     sceneItems,
+    type SceneGap,
     type SceneItem,
     type WritingPlace,
   } from "./scenes";
@@ -40,6 +50,8 @@
   const book = sceneBook();
   const tools = toolHost();
   onMount(() => book.mountColumn());
+  // Bọc cả cột để có chỗ nhận focus khi nút vừa bấm bị gỡ.
+  let root = $state<HTMLElement>();
 
   const home = $derived(studio.homeOf(studio.target));
   const docId = $derived(studio.target.doc_id);
@@ -118,11 +130,11 @@
       textError = reason;
     });
   }
-  // Chương chưa mở trên khung nào: đọc bài để tính số đoạn. Chỉ cần khi có cảnh gắn đoạn.
+  // Chương chưa mở trên khung nào: đọc bài để tính số đoạn và dải chưa gắn cảnh.
+  const known = $derived(Boolean(read?.res));
   $effect(() => {
     const doc_id = viewedDoc;
-    if (doc_id === null || !read?.res?.scenes.length || book.isOpen(doc_id))
-      return;
+    if (doc_id === null || !known || book.isOpen(doc_id)) return;
     const target = { context_id: context, doc_id };
     untrack(() => {
       readText(target);
@@ -130,14 +142,19 @@
   });
 
   const paragraphs = $derived(
-    viewedDoc === null || !read?.res?.scenes.length
-      ? []
-      : book.paragraphs(viewedDoc),
+    viewedDoc === null ? undefined : book.paragraphs(viewedDoc),
+  );
+  // Chương chưa có cảnh gắn đoạn thì không phải chờ bài.
+  const needsText = $derived(
+    viewedDoc !== null && Boolean(read?.res?.scenes.length),
   );
   const scenes = $derived(
-    read?.res && paragraphs
-      ? sceneItems(read.res, chapter?.chapter_id ?? null, paragraphs)
+    read?.res && (paragraphs || !needsText)
+      ? sceneItems(read.res, chapter?.chapter_id ?? null, paragraphs?.ids ?? [])
       : null,
+  );
+  const gaps = $derived(
+    scenes && paragraphs && chapter ? sceneGaps(scenes, paragraphs) : [],
   );
 
   const place = $derived.by((): WritingPlace | null => {
@@ -170,6 +187,37 @@
           }),
   );
 
+  // Chương của khung viết khi cột đang xem Chương khác.
+  const frameChapter = $derived.by(() => {
+    if (!own || own.chapter_id === chapter?.chapter_id) return null;
+    const listed = list.find(({ chapter_id }) => chapter_id === own.chapter_id);
+    return chapterItem(listed ?? { ...own, chapter_no: null });
+  });
+
+  function back(): void {
+    book.picked = null;
+    book.stepped = null;
+    root?.focus();
+  }
+
+  // Bấm «Thử lại» thì khối báo lỗi, cùng nút vừa bấm, bị gỡ khi đọc xong: đưa focus về đầu bảng.
+  let retried = false;
+  const failing = $derived(
+    Boolean(homeError ?? read?.error) || (textError !== null && !paragraphs),
+  );
+  function retry(run: () => void): void {
+    retried = true;
+    run();
+  }
+  $effect(() => {
+    if (failing || !retried) return;
+    retried = false;
+    void tick().then(() => {
+      if (root?.ownerDocument.activeElement === root?.ownerDocument.body)
+        root?.focus();
+    });
+  });
+
   const neighbour = (step: -1 | 1) =>
     chapter
       ? neighbourChapter(list.map(chapterItem), chapter.chapter_id, step)
@@ -182,20 +230,162 @@
     book.stepped = { from: docId, chapterId: next.chapter_id as ChapterId };
   }
 
-  function pick(scene: SceneItem | null): void {
+  function pick(key: string | null): void {
     if (!chapter) return;
     const { chapter_id, doc_id } = chapter;
-    book.pick(chapter_id, scene?.scene_id ?? null);
-    if (scene === null || doc_id === null) return;
+    book.pick(chapter_id, key);
+    if (key === null || doc_id === null) return;
     const target = { context_id: context, doc_id };
-    const show = () => void studio.show(target);
-    if (tools) tools.leaveWindow(show);
-    else show();
+    const show = () => studio.show(target);
+    // Chương có thể đang mở ở tab khác: cột đi theo để vẫn còn chỗ bỏ tô.
+    if (tools) tools.leaveWindow(() => void tools.carry(show));
+    else void show();
+  }
+
+  // ---------- tạo, sửa, xóa cảnh từ cột (phiếu P-F14) ----------
+
+  const creator = $derived(
+    viewedDoc !== null && studio.writing?.target.doc_id === viewedDoc
+      ? book.creator(viewedDoc)
+      : undefined,
+  );
+  const createFrom = $derived.by(() => {
+    const open = creator;
+    if (!open) return undefined;
+    return ({ passage }: SceneGap, from: HTMLElement) => {
+      const run = () => {
+        open(passage, from);
+      };
+      if (tools) tools.leaveWindow(run);
+      else run();
+    };
+  });
+
+  // ESLint không đọc được kiểu của hàm xuất từ tệp `.svelte` nên nêu lại ở đây.
+  const openWriter = sceneWriter as (host: SceneWriterHost) => SceneWriter;
+  const writer = openWriter({
+    app,
+    notify: showToast,
+    reload: () => {
+      const target = scope;
+      return target ? book.load(target) : Promise.resolve();
+    },
+  });
+  // Cảnh và nơi của nó lúc mở hộp: cột có thể đã theo khung khác khi lượt ghi về.
+  let edited = $state.raw<{
+    readonly scene: SceneFields;
+    readonly scene_id: string;
+    readonly context_id: SceneScope["context_id"];
+  } | null>(null);
+  let editOpen = $state(false);
+  let archiveOpen = $state(false);
+  let writing = $state(false);
+  let failure = $state("");
+  let dialogRun = $state(0);
+
+  function choose({ scene_id, title, summary, type_code }: SceneItem): void {
+    edited = {
+      scene: { title, summary: summary ?? null, type_code },
+      scene_id,
+      context_id: context,
+    };
+    failure = "";
+    dialogRun += 1;
+  }
+
+  async function submit(run: () => Promise<void>): Promise<boolean> {
+    if (writing) return false;
+    writing = true;
+    failure = "";
+    try {
+      await run();
+      return true;
+    } catch (cause) {
+      failure = writeError(cause);
+      return false;
+    } finally {
+      writing = false;
+    }
+  }
+
+  // Bỏ hộp sau một lượt lỗi: lõi có thể đã ghi, nên đọc lại.
+  $effect(() => {
+    if (editOpen || archiveOpen || !failure) return;
+    failure = "";
+    writer.forget();
+    if (scope) void book.load(scope);
+  });
+
+  async function saveEdited(fields: SceneFields): Promise<void> {
+    const target = edited;
+    if (!target) return;
+    const { scene, scene_id, context_id } = target;
+    const same =
+      fields.title === scene.title &&
+      fields.summary === scene.summary &&
+      fields.type_code === scene.type_code;
+    if (
+      same ||
+      (await submit(() =>
+        writer.saveScene({ context_id, scene_id }, fields, scene),
+      ))
+    )
+      editOpen = false;
+  }
+
+  async function archiveEdited(): Promise<void> {
+    const target = edited;
+    if (!target) return;
+    const { scene, scene_id, context_id } = target;
+    const done = await submit(() =>
+      writer.archiveScene({ context_id, scene_id }, shownName(scene.title)),
+    );
+    if (!done) return;
+    if (book.picked?.key === scene_id) book.picked = null;
+    archiveOpen = false;
+    // Hàng của cảnh đã đi cùng nút ⋯ vừa mở hộp.
+    await tick();
+    root?.focus();
   }
 
   // Lượt thêm cảnh dự kiến chưa có kết quả: bấm lại thì gửi lại cùng `op_id` (MHT-06).
   let unsure: { key: string; title: string; op_id: OpId } | null = null;
   let adding = $state(false);
+  // Cảnh vừa thêm, đang mở ô tên.
+  let naming = $state<string | null>(null);
+  // Hoàn tác phải tới lõi sau lượt đổi tên, nếu không cảnh vừa bỏ còn bị ghi thêm.
+  let renaming: Promise<unknown> = Promise.resolve();
+
+  async function rename(op_id: OpId, title: string): Promise<void> {
+    const scene = scenes?.find(({ scene_id }) => scene_id === naming);
+    // Để trống thì giữ tên tạm.
+    if (!scene || !scope || title.trim() === "") return;
+    const { scene_id, summary = null, type_code } = scene;
+    const target = scope;
+    const { context_id } = target;
+    const run = send(
+      app.tlSceneUpdate({
+        op_id,
+        context_id,
+        scene_id,
+        title: title.trim(),
+        summary,
+        type_code,
+      }),
+    );
+    renaming = run.catch(() => undefined);
+    await run;
+    await book.load(target);
+  }
+
+  // Tác giả đã quay lại viết trong lúc chờ thì không kéo focus về cột.
+  function mayTakeFocus(): boolean {
+    const active = root?.ownerDocument.activeElement;
+    return (
+      active === root?.ownerDocument.body ||
+      root?.contains(active ?? null) === true
+    );
+  }
 
   async function addPlan(title: string): Promise<void> {
     const target = scope;
@@ -216,68 +406,139 @@
         }),
       );
       unsure = null;
+      renaming = Promise.resolve();
       toastSceneMade(
-        app,
+        {
+          tlSceneArchive: async (req) => {
+            await renaming;
+            return app.tlSceneArchive(req);
+          },
+        },
         { context_id: target.context_id, scene_id },
         t("scene_forms.toast.planned"),
         t("scene_forms.toast.planned_undone"),
         () => void book.load(target),
       );
+      await book.load(target);
+      if (mayTakeFocus()) naming = scene_id;
     } catch (reason) {
       const error = toAppError(reason);
       if (!canResend(error)) unsure = null;
       showToast({ message: errorText(error) });
+      void book.load(target);
     } finally {
       adding = false;
-      void book.load(target);
     }
   }
 </script>
 
-{#if archived}
-  <p class="message" role="status">{t("scene_forms.panel.archived")}</p>
-{:else if homeError}
-  <ErrorState
-    error={homeError}
-    onretry={() => {
-      studio.retryHome(studio.target);
-    }}
-  />
-{:else if scope && read?.error}
-  {@const failed = scope}
-  <ErrorState error={read.error} onretry={() => void book.load(failed)} />
-{:else if textError !== null && viewedDoc !== null && !paragraphs}
-  {@const target = { context_id: context, doc_id: viewedDoc }}
-  <ErrorState
-    error={textError}
-    onretry={() => {
-      readText(target);
-    }}
-  />
-{:else if place}
-  <ScenePanel
-    {place}
-    scenes={scenes ?? []}
-    {situation}
-    picked={book.picked?.sceneId ?? null}
-    hasPrevious={neighbour(-1) !== undefined}
-    hasNext={neighbour(1) !== undefined}
-    {plannedLabel}
-    busy={adding}
-    onstep={step}
-    onpick={pick}
-    onaddplan={(title: string) => void addPlan(title)}
-  />
-{:else if home.place && home.chapters !== null}
-  <p class="message">{t("scene_forms.panel.draft_in_story")}</p>
-{:else}
-  <LoadingState />
-{/if}
+<div
+  class="column"
+  bind:this={root}
+  role="group"
+  aria-label={t("scene_forms.panel.title")}
+  tabindex="-1"
+  data-scene-column
+>
+  {#if archived}
+    <p class="message" role="status">{t("scene_forms.panel.archived")}</p>
+  {:else if homeError}
+    <ErrorState
+      error={homeError}
+      onretry={() => {
+        retry(() => {
+          studio.retryHome(studio.target);
+        });
+      }}
+    />
+  {:else if scope && read?.error}
+    {@const failed = scope}
+    <ErrorState
+      error={read.error}
+      onretry={() => {
+        retry(() => void book.load(failed));
+      }}
+    />
+  {:else if textError !== null && needsText && viewedDoc !== null && !paragraphs}
+    {@const target = { context_id: context, doc_id: viewedDoc }}
+    <ErrorState
+      error={textError}
+      onretry={() => {
+        retry(() => {
+          readText(target);
+        });
+      }}
+    />
+  {:else if place}
+    <ScenePanel
+      {place}
+      scenes={scenes ?? []}
+      {situation}
+      picked={book.picked?.key ?? null}
+      {gaps}
+      paragraphCount={paragraphs?.ids.length}
+      {frameChapter}
+      onback={back}
+      hasPrevious={neighbour(-1) !== undefined}
+      hasNext={neighbour(1) !== undefined}
+      {plannedLabel}
+      busy={adding}
+      onstep={step}
+      onpick={pick}
+      onaddplan={(title: string) => void addPlan(title)}
+      onedit={(scene: SceneItem) => {
+        choose(scene);
+        editOpen = true;
+      }}
+      onarchive={(scene: SceneItem) => {
+        choose(scene);
+        archiveOpen = true;
+      }}
+      oncreate={createFrom}
+      {naming}
+      onrename={rename}
+      onnamed={() => (naming = null)}
+    />
+  {:else if home.place && home.chapters !== null}
+    <p class="message">{t("scene_forms.panel.draft_in_story")}</p>
+  {:else}
+    <LoadingState />
+  {/if}
+</div>
+
+{#key dialogRun}
+  {#if edited}
+    <SceneDialog
+      bind:open={editOpen}
+      scene={edited.scene}
+      types={sceneTypes(read?.res?.scene_types)}
+      busy={writing}
+      error={failure}
+      onsave={(fields: SceneFields) => void saveEdited(fields)}
+    />
+    <ArchiveDialog
+      bind:open={archiveOpen}
+      title={t("timeline.archive.scene_title", {
+        name: shownName(edited.scene.title),
+      })}
+      lead={t("timeline.archive.scene_lead")}
+      confirm={t("timeline.archive.scene_confirm")}
+      chapterCount={null}
+      busy={writing}
+      error={failure}
+      onconfirm={() => void archiveEdited()}
+    />
+  {/if}
+{/key}
 
 <style>
+  .column:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--border-width);
+  }
+
   .message {
     margin: 0;
-    padding: var(--space-3);
     color: var(--color-text-muted);
     font-size: var(--font-size-secondary);
     line-height: var(--line-height-secondary);
