@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** cửa sổ chính.
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), mục «Cần xem trên Windows»: `tauri.conf.json` không đặt cỡ, nên mặc định của Tauri là 800 × 600 và lần nào mở cũng vậy. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 2. TL chốt 30/12 theo mô phỏng vòng 2 [#1443](https://github.com/nguyenvanhoang0/Lilikan/pull/1443).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Cửa sổ · **Mô phỏng** #1443 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Cửa sổ · **Mô phỏng** #1443 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
@@ -73,7 +73,9 @@ Lần đầu mở app, cửa sổ đủ rộng để thấy thanh điều hướ
 
 - [x] Mọi ca của Bảng ca; ca 1, 3, 6 đỏ trước khi sửa, thử bằng hàm thuần cùng phép kiểm `tauri.conf.json` và tham số (CI Linux không mở cửa sổ thật). Ca 2, 5, 7, 8 thử ở hàm thuần.
 - [ ] **Người kiểm:** ca 3, 4, 5, 9 trên máy Windows có hai màn hình.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1486 đã duyệt Đạt.
 
 ## Không làm
 
@@ -101,3 +103,5 @@ PR [#1486](https://github.com/nguyenvanhoang0/Lilikan/pull/1486). Đã đọc 10
 **Câu hỏi cho TL:** Không có.
 
 **Tiêu hao:** 1 phiên; không đọc được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1486 đã gộp vào `main` qua PR ghép #1572. Hàng 9 trong fixture làm sau #1275. Người kiểm: ca 3, 4, 5, 9 trên máy Windows hai màn hình.

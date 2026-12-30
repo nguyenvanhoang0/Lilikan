@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Xuất Markdown.
 - **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-146. TL đã đọc `export/snapshot.rs`: số ở tên tệp là thứ tự trong lượt xuất (`index + 1`), còn màn ghi «theo thứ tự trong Truyện». TL sửa 30/12 theo mô phỏng [#1408](https://github.com/nguyenvanhoang0/Lilikan/pull/1408). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1416](https://github.com/nguyenvanhoang0/Lilikan/pull/1416). TL sửa 30/12 theo [đối chiếu giao diện 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2112-nhap-xuat.md).
 
-- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1416 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Mô phỏng** #1416 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-A94](P-A94-markdown-trong-noi-sao-luu.md)
 
 ## Mục lục đọc
@@ -77,6 +77,7 @@ Xuất Quyển 2 gửi biên tập: tệp là `026-Cầu Bến Gió.md` đến `
 
 - [x] Mọi ca của Bảng ca; ca 1, 2, 3 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1523 đã duyệt Đạt.
 
 ## Không làm
 
@@ -109,3 +110,5 @@ Xuất Quyển 2 gửi biên tập: tệp là `026-Cầu Bến Gió.md` đến `
 3. Ba câu mới ở `transfer/vi.json` (tệp thừa, tệp từ Lưu trữ, mọi Chương ở Lưu trữ) do người làm đặt.
 
 **Tiêu hao:** một phiên; không đo được % hạn mức.
+
+**Đóng phiếu (TL, 30/12):** PR #1523 đã gộp vào `main` qua PR ghép #1572. Ba câu ở Bàn giao đã trả lời ở PR. Ca `g29_01` dựng đủ hai Quyển: P-F77 hàng 13.

@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Nhập bản thảo.
 - **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo mô phỏng [#1428](https://github.com/nguyenvanhoang0/Lilikan/pull/1428). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1442](https://github.com/nguyenvanhoang0/Lilikan/pull/1442).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N9) · **Mô phỏng** #1442 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N9) · **Mô phỏng** #1442 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-A28](P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md), [P-B25](P-B25-editor-go-dinh-dang-dan-hoan-tac.md) đã gộp); **Mở khóa** [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md)
 
 ## Mục lục đọc
@@ -92,6 +92,7 @@
 
 - [x] Mọi ca của Bảng ca; Bất biến 1 kiểm ở mọi mẫu.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1461 đã duyệt Đạt.
 
 ## Không làm
 
@@ -123,3 +124,5 @@ Ghi vào kho, lệnh Tauri, giao diện.
 4. Nhập nhiều tệp mà tệp không có dòng `#` hay «Chương N»: Chương chưa có tên, không lấy tên tệp.
 5. «Phụ lục 1» không có tên riêng thì giữ nguyên làm tên, vì app không đánh số phụ lục. Chương tên «Phần hai», «Tập 3: Gió» cũng giữ cả nhãn.
 6. Muốn Rust và app dùng chung tệp ca đếm tiếng thì thêm `word-count-cases.json` vào `tools/ci_scope.sh`; người làm không được sửa `tools/`. TL có muốn không?
+
+**Đóng phiếu (TL, 30/12):** PR #1461 đã gộp vào `main` qua PR ghép #1572. Sáu câu ở Bàn giao đã trả lời ở PR; hai việc sang P-G35, P-F66.
