@@ -335,6 +335,8 @@ import type { TrTranslationListReq } from "../../types/gen/TrTranslationListReq"
 import type { TrTranslationListRes } from "../../types/gen/TrTranslationListRes";
 import type { VaultArchiveReq } from "../../types/gen/VaultArchiveReq";
 import type { VaultArchiveRes } from "../../types/gen/VaultArchiveRes";
+import type { VaultArchiveDocGetReq } from "../../types/gen/VaultArchiveDocGetReq";
+import type { VaultArchiveDocGetRes } from "../../types/gen/VaultArchiveDocGetRes";
 import type { VaultArchiveListReq } from "../../types/gen/VaultArchiveListReq";
 import type { VaultArchiveListRes } from "../../types/gen/VaultArchiveListRes";
 import type { VaultArchivePreviewReq } from "../../types/gen/VaultArchivePreviewReq";
@@ -443,8 +445,6 @@ type SearchIndexRebuildReq = unknown; // Chờ ts-rs sinh kiểu.
 type SearchIndexRebuildRes = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
-type VaultArchiveDocGetReq = unknown; // Chờ ts-rs sinh kiểu.
-type VaultArchiveDocGetRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
