@@ -1,13 +1,13 @@
 //! N1 · Kiểm và xem trước gói nhập vào kho hiện có.
 
 mod apply;
-mod archive;
-mod directory;
+pub(super) mod archive;
+pub(super) mod directory;
 mod foreign;
 mod items;
-mod legacy;
+pub(super) mod legacy;
 pub use items::{ImportCopyBlock, ImportItem, ImportMetadata, ImportStory};
-mod limits;
+pub(super) mod limits;
 mod parents;
 mod preview;
 mod reconcile;
@@ -274,7 +274,7 @@ fn preview_with_limits(
 
 /// Số đo trên đường đọc ZIP thật: mục đã duyệt, lượt mở nội dung, byte giải nén đã đọc.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-struct ZipProbe {
+pub(super) struct ZipProbe {
     // Số mục crate đã lập chỉ mục; 0 khi dừng trước khi dựng chỉ mục.
     indexed: usize,
     listed: usize,

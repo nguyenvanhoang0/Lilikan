@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Nhập bản thảo.
 - **Bản sửa của** Không có. KHO-07; đặc tả 02/12 §6; thiết kế F8 mục 6; [đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-148. Chủ dự án chốt 30/12 14:09 theo đề xuất: bản đầu có, bản nhỏ nhất. TL sửa 30/12 theo mô phỏng [#1428](https://github.com/nguyenvanhoang0/Lilikan/pull/1428). TL sửa 30/12 theo [báo cáo định kỳ 14:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1430.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1442](https://github.com/nguyenvanhoang0/Lilikan/pull/1442).
 
-- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N9) · **Mô phỏng** #1442 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N9) · **Mô phỏng** #1442 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-A28](P-A28-nhap-goi-zip-doc-an-toan-va-tran-ti-le-nen.md), [P-B25](P-B25-editor-go-dinh-dang-dan-hoan-tac.md) đã gộp); **Mở khóa** [P-G35](P-G35-ghi-ban-thao-nhap-vao-truyen.md)
 
 ## Mục lục đọc
@@ -83,14 +83,14 @@
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Đọc `.docx`, `.md`, `.txt`
-- [ ] Tách Chương
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Đọc `.docx`, `.md`, `.txt`
+- [x] Tách Chương
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; Bất biến 1 kiểm ở mọi mẫu.
+- [x] Mọi ca của Bảng ca; Bất biến 1 kiểm ở mọi mẫu.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -99,4 +99,27 @@ Ghi vào kho, lệnh Tauri, giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+**Trạng thái:** đủ 17 ca, đã sửa theo báo cáo vòng 1, chờ duyệt vòng 2 ở PR #1461. Đã đọc 9/9.
+
+- **Điểm nối cho P-G35** (`n1_vault/manuscript/`): `read_manuscript_file`, `read_manuscript` đọc tệp; `suggest_split`, `split`, `split_files` tách; `Manuscript::chapter_content` dựng cây nội dung **từng Chương**, mỗi lần gọi cấp ID mới. Chương có sẵn cờ `front_matter`, `unselected`. Báo cáo có hai phần: `Manuscript::report` và `Split::report`.
+- **Bộ thử:** `manuscript/tests/`, chú thích đầu mỗi bộ ghi số ca. Bảng ca → bộ thử ở thân PR. Mẫu thật: ba tệp LibreOffice trong `tests/samples/`. **Chưa thử với tệp do chính Word lưu.**
+- **Ca 14** (bản phát hành, máy ảo Linux 4 nhân): đọc và tách dưới 2 giây, bộ nhớ thêm khoảng 50 MB (trần của phiếu: 10 giây, 2 lần phần chữ). Bộ thử để `#[ignore]`, lệnh ở đầu `tests/scale.rs`; chưa đo trên Windows.
+- **Tỷ lệ nén** của ba tệp thật: 8:1, 4:1, 4:1; mẫu ca 14 là 13:1. Trần 100:1 còn xa.
+- **Dùng chung:** `import/archive.rs` tách phần duyệt thư mục ZIP khỏi `MANIFEST`, hành vi gói nhập không đổi.
+- **Mở ngoài mục lục:** phần còn lại của `import/archive.rs`, `directory.rs`, `file_errors.rs` (dùng lại bộ đọc và ánh xạ lỗi); `word-count.ts` (đếm tiếng cùng quy tắc bản 1); P-G29, P-G35.
+- **Chạm PR khác:** `tham_so_mac_dinh.toml` với #1365, #1409, #1423, #1433: bên gộp sau lấy `main`.
+- **Sửa vòng 1:** 3 Chặn, 7 Nên sửa, 2 trong 3 gợi ý về mã. 11 bộ thử hồi quy viết trước, đều đỏ trên mã cũ (`cargo test -p lilikan-core --lib manuscript`: 42 đạt, 11 hỏng), nay xanh; bảng trả lời ở PR.
+  - Bất biến 3: mọi khoảng trắng đầu chú thích, trải qua mấy nút cũng cắt; nút hết chữ thì bỏ.
+  - Ngắt cứng: bề ngang là chỗ nhiều cặp dòng liền nhau cùng nói tới nhất, trong khoảng 40–120 cột, không còn là dòng dài nhất. Cận 40 giữ thơ không chấm câu khỏi bị nối.
+  - Bất biến 5: kiểu và danh sách tính vào cùng trần bộ nhớ với các đoạn.
+  - `words.rs` không đọc tệp ca của app nữa mà chép bảy ca, nên không phải sửa `tools/ci_scope.sh`.
+- **Tiêu hao:** 2 phiên; không đo được % hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp nhất):
+
+1. Độ sâu XML tối đa chưa có tham số; đang là hằng 256 ở `manuscript/limits.rs`. Có đưa vào `tham_so_mac_dinh.toml` không?
+2. Đoạn trống giữa hai đoạn trong Word được giữ như trong tệp, chỉ dọn ở hai đầu Chương. Tác giả quen bấm Enter hai lần sẽ thấy dòng trống trong app. Có bỏ không?
+3. Tách theo ngắt trang chỉ là một lựa chọn, không bao giờ được gợi ý sẵn.
+4. Nhập nhiều tệp mà tệp không có dòng `#` hay «Chương N»: Chương chưa có tên, không lấy tên tệp.
+5. «Phụ lục 1» không có tên riêng thì giữ nguyên làm tên, vì app không đánh số phụ lục. Chương tên «Phần hai», «Tập 3: Gió» cũng giữ cả nhãn.
+6. Muốn Rust và app dùng chung tệp ca đếm tiếng thì thêm `word-count-cases.json` vào `tools/ci_scope.sh`; người làm không được sửa `tools/`. TL có muốn không?
