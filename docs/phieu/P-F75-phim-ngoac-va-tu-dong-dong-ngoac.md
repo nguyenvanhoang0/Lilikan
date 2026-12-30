@@ -2,9 +2,9 @@
 
 - **Tạo lúc** 2026-12-30 21:25 (UTC+07:00)
 - **Ảnh hưởng đến** vùng viết, Cài đặt › Soạn thảo.
-- **Bản sửa của** Không có. Chủ dự án yêu cầu 30/12 21:05; 21:11 chốt bỏ Ctrl: đang bôi chữ thì gõ thẳng dấu ngoặc. Thanh nổi khi bôi chữ đã có năm loại ngoặc ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), Phần 2); chưa gõ thẳng được và chưa tự đóng. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo mô phỏng [#1531](https://github.com/nguyenvanhoang0/Lilikan/pull/1531).
+- **Bản sửa của** Không có. Chủ dự án yêu cầu 30/12 21:05; 21:11 chốt bỏ Ctrl: đang bôi chữ thì gõ thẳng dấu ngoặc. Thanh nổi khi bôi chữ đã có năm loại ngoặc ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md), Phần 2); chưa gõ thẳng được và chưa tự đóng. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 31/12 theo mô phỏng [#1531](https://github.com/nguyenvanhoang0/Lilikan/pull/1531). TL chốt 31/12 theo mô phỏng vòng 2 [#1554](https://github.com/nguyenvanhoang0/Lilikan/pull/1554).
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Danh mục, UI/UX · **Mô phỏng** #1531 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Danh mục, UI/UX · **Mô phỏng** #1554 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-F03](P-F03-don-soan-thao-sau-doi-chieu.md) đã gộp); **Mở khóa** —
 
 ## Mục lục đọc
@@ -68,7 +68,7 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 | 14 | Enter khi con trỏ ở giữa cặp trống | xuống đoạn như thường, hai dấu tách về hai đoạn, app quên cặp đó; Hoàn tác một lần về «(▏)», lần nữa về trống |
 | 15 | Khung chỉ đọc; ô tìm, ô tên | không làm gì; ô nhập ngoài vùng viết giữ như nay |
 | 16 | Tắt «Tự đóng ngoặc» | gõ ra đúng một dấu; đang bôi thì vẫn bọc |
-| 17 | Kiểu ngoặc kép đặt «Thẳng» | `"` và `'` giữ dấu thẳng, vẫn tự đóng thành cặp; đang bôi thì bọc bằng dấu thẳng. Gõ `"` khi đang bôi chữ đã có cặp cùng loại, cong hay thẳng, thì bỏ cặp đó |
+| 17 | Kiểu ngoặc kép đặt «Thẳng» | `"` và `'` giữ dấu thẳng, vẫn tự đóng thành cặp; đang bôi thì bọc bằng dấu thẳng. Gõ `"` hay `'` khi đang bôi chữ đã có cặp cùng loại, cong hay thẳng, thì bỏ cặp đó |
 | 18 | Chương 20.000 tiếng | gõ dấu mở không chậm hơn gõ một chữ thường |
 | 18b | Đang chọn dấu phân cảnh mà gõ `(` | dấu phân cảnh còn nguyên; `(` vào đoạn kế bên như nay, tự đóng theo ca 5 |
 | 19 | Thanh nổi chỉ có B, I, Ngoặc (Timeline tắt, bản thảo rời) | rộng vừa đủ các nút, không thừa khoảng trống bên phải; nay bị kéo tới bề rộng tối thiểu của lớp nổi chung |
@@ -83,7 +83,7 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 - Bọc gọi **đúng lệnh `wrap`** của thanh nổi, thêm phần bỏ cặp (ca 2) để nút ở thanh nổi cũng dùng được. Chú giải của nút Ngoặc ghi «Gõ ( [ " khi đang bôi chữ».
 - Bọc và tự đóng cùng đặt ở `handleTextInput` của trình soạn, nhận theo **chữ được gõ ra** nên đúng trên mọi bàn phím; không có phím tắt mới, không đụng danh sách phím tắt. Phần này **không** bật `enableInputRules`: những thứ khác tác giả gõ (`*…*`, `---`) vẫn giữ nguyên theo A14.
 - **Chiều của `"` và `'`** xét theo ký tự bên trái, dùng cho cả khi tắt tự đóng: đầu đoạn, khoảng trắng, dấu mở, gạch ngang (- – —) thì là dấu mở; còn lại, kể cả . , ! ? …, là dấu đóng.
-- Menu «Chèn» đang chèn bằng cách chạy qua `handleTextInput`, hàm này không nhận tham số riêng: bật một cờ của chính trình soạn đó quanh lời gọi `typeText`, tắt trong `finally` (ca 6b). Phần ngoặc xếp **sau** `sceneBreakTyping`.
+- Menu «Chèn» đang chèn bằng cách chạy qua `handleTextInput`, hàm này không nhận tham số riêng: bật một cờ của chính trình soạn đó quanh lời gọi `typeText`, tắt trong `finally` (ca 6b). `sceneBreakTyping` nay tự chèn rồi trả `true` nên phần sau không chạy: đổi thành chỉ dời con trỏ sang đoạn kế bên, rồi chữ đi qua phần ngoặc như mọi chỗ (ca 18b).
 - «Chữ, số» xét bằng `\p{L}`, `\p{N}`, `\p{M}`: chữ có dấu ở dạng tổ hợp không thành dấu câu.
 - Dấu do app thêm được nhớ bằng decoration hay trạng thái của plugin, đi theo giao dịch; quên khi con trỏ rời cặp, khi đổi tài liệu. Không ghi dấu vết nào vào bản văn hay kho.
 - `ed.auto_pair`: bật sẵn. `ed.quote_style`: `curly` («Cong», sẵn), `straight` («Thẳng»), theo P10b hàng «Kiểu ngoặc kép». `DocEditor` nhận hai giá trị này qua prop và áp ngay khi prop đổi; ca 16, 17 kiểm qua prop.

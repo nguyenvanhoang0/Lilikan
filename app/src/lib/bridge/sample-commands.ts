@@ -107,6 +107,7 @@ import { SAMPLE_WORKSPACE } from "../samples/workspace";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import { emptyTools, sampleTools, type SampleToolsState } from "./sample-tools";
 import { sampleWiki } from "./sample-wiki";
+import type { SampleFieldBook } from "./sample-wiki-fields";
 import type { VaultLastTarget } from "../types/gen/VaultLastTarget";
 import type { JourGoal } from "../types/gen/JourGoal";
 import type { JourMilestone } from "../types/gen/JourMilestone";
@@ -166,6 +167,7 @@ interface SampleState {
   goals?: JourGoal[];
   goalPins?: string[];
   wiki?: WikiProfileGetRes[];
+  wikiFields?: Record<string, SampleFieldBook>;
   reviews?: LibReviewItem[];
   // Quyển còn hồ sơ, ý tưởng hay cảnh dự kiến của mô-đun, nên không phải Quyển trống (phiếu P-A96).
   module_volumes?: VolumeId[];

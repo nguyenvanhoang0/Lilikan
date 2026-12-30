@@ -148,16 +148,3 @@ pub(in crate::modules::m02_wiki) fn section_bodies(
     })?;
     Ok(rows.collect::<Result<_, _>>()?)
 }
-
-/// Chặn gộp vì gộp chưa mang được bài theo hồ sơ (P-K09). Còn bài thì trả `conflict.state`.
-pub(in crate::modules::m02_wiki) fn require_no_bodies(
-    conn: &Connection,
-    profile_id: Uuid,
-) -> Result<(), AppError> {
-    match section_bodies(conn, profile_id)?.first() {
-        Some((code, _)) => Err(AppError::new("conflict.state").with_detail(format!(
-            "Wiki profile {profile_id} has a body in section {code}"
-        ))),
-        None => Ok(()),
-    }
-}

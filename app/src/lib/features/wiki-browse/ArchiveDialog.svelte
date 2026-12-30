@@ -2,7 +2,7 @@
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
-  import { PendingOp } from "./pending-op";
+  import { PendingOp } from "../../bridge/pending-op";
   import ProfileDialog from "./ProfileDialog.svelte";
   import type { ProfileWriter } from "./profile-writer";
 

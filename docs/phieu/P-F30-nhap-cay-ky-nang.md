@@ -2,19 +2,19 @@
 
 - **Tạo lúc** 2026-12-30 02:50 (UTC+07:00)
 - **Ảnh hưởng đến** Quan hệ, hồ sơ Wiki.
-- **Bản sửa của** Không có. Tách 30/12 từ [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 9.
+- **Bản sửa của** Không có. Tách 30/12 từ [P-F24](P-F24-nhap-he-bac-va-ky-nang.md) theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 9. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-F24](P-F24-nhap-he-bac-va-ky-nang.md); **Mở khóa** —
 
 ## Mục lục đọc
 
-**4 mục · khoảng 2.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F30`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F30`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phieu/P-E62-lenh-tauri-cap-bac-va-ky-nang.md` | dòng 20–61 | 20–61 | 477 |
-| 2 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 34–93 | 34–93 | 1.107 |
+| 2 | `docs/phieu/P-E64-gia-dinh-bac-ky-nang-noi-chon-tren-mau.md` | dòng 34–93 | 34–93 | 1.172 |
 | 3 | `docs/phat-trien/Lilikan-Dac-ta-Wiki-thoi-gian-va-bo-cong-cu-2026-11-30.md` | dòng 272–302 | 272–302 | 481 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/skills/read_model.rs` | dòng 1–60 | 1–60 | 253 |
 
@@ -43,6 +43,7 @@ Tác giả bấm «Tạo cây kỹ năng…», đặt tên «Kiếm thuật», t
 
 - Dùng lệnh `rel_skill_*` của [P-E62](P-E62-lenh-tauri-cap-bac-va-ky-nang.md), khuôn hộp và cách báo lỗi của [P-F24](P-F24-nhap-he-bac-va-ky-nang.md). Luật là của lõi, không viết lại ở giao diện.
 - Mở từ một Chương thì ô «Từ» đặt sẵn Chương đó. A18 chưa vẽ chỗ nhập: ghi Chỗ lệch bản sao.
+- Cây kỹ năng tổng mở được từ mục «Hệ bậc và kỹ năng» ở trang Wiki của Truyện ([P-F24](P-F24-nhap-he-bac-va-ky-nang.md)), không cần chọn hồ sơ. Kỹ năng ghi được cho Sinh vật.
 
 ## Miền hỗ trợ
 

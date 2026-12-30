@@ -1,8 +1,8 @@
-// Giữ `op_id` của lượt ghi chưa rõ kết quả để lần thử lại gửi đúng lượt đó (MHT-06). Chép từ `ideas/` vì `RG-06`
-// cấm hai thư mục tính năng import nhau (phiếu P-E05).
-import { newOpId } from "../../bridge/commands";
-import { isAppError } from "../../bridge/gen/commands";
-import type { OpId } from "../../types/gen/OpId";
+// Giữ `op_id` của lượt ghi chưa rõ kết quả để lần thử lại gửi đúng lượt đó (MHT-06). Dùng chung cho hai thư mục
+// Wiki vì `RG-06` cấm chúng import nhau (phiếu P-E05, P-E31).
+import { newOpId } from "./commands";
+import { isAppError } from "./gen/commands";
+import type { OpId } from "../types/gen/OpId";
 
 const isUncertain = (error: unknown): boolean =>
   !isAppError(error) ||

@@ -1,6 +1,7 @@
 // Chữ có tham số dùng ở nhiều màn của thư mục (phiếu P-B71).
 import { t } from "../../i18n/translate";
 import { showToast } from "../../shell/toast";
+import type { TlSceneType } from "../../types/gen/TlSceneType";
 import {
   LOST,
   type ChapterItem,
@@ -26,6 +27,26 @@ export const anchorLabel = (chapter: ChapterItem, passage: Passage): string =>
     chapter: chapterLabel(chapter),
     passage: passageLabel(passage),
   });
+
+const BUILTIN_TYPES = [
+  "action",
+  "dialogue",
+  "rest",
+  "info",
+  "flashback",
+  "transition",
+] as const;
+
+// Truyện chưa có Timeline thì kho chưa có danh mục; cảnh đầu tiên tạo Timeline kèm sáu loại có sẵn.
+export const sceneTypes = (
+  types: readonly TlSceneType[] = [],
+): readonly Pick<TlSceneType, "type_code" | "name">[] =>
+  types.length > 0
+    ? types
+    : BUILTIN_TYPES.map((type_code) => ({
+        type_code,
+        name: t(`scene_forms.type.${type_code}`),
+      }));
 
 // Dòng vị trí của một phần, kèm loại cảnh khi có.
 export function placeLabel(scene: SceneItem, part: PartPassage): string {
