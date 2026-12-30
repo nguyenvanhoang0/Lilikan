@@ -543,7 +543,9 @@ const focusInDialog = (page) =>
 const studioSaved = (page) =>
   page.locator("[data-status-save]").filter({ hasText: /đã lưu/i });
 const closeDialog = (page) =>
-  page.getByRole("dialog", { name: "Đóng khi chưa lưu?" });
+  page.getByRole("dialog", {
+    name: /^(Chưa lưu được|Đã lưu xong) phần đang viết$/,
+  });
 
 // Mở lại app vào A bằng Viết tiếp, gõ để phát mẫu SD-02 và giữ phản hồi mẫu; lần đóng đầu nhận `db.busy`
 // khi lưu, lần đóng thứ hai mở hộp xác nhận.

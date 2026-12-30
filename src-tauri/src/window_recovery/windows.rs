@@ -3,7 +3,7 @@
 use lilikan_webview2::{Failure, on_failure};
 use tauri::{Theme, WebviewWindowBuilder, webview::Color};
 
-use super::{webview::Action, *};
+use super::{theme, webview::Action, *};
 
 mod incident;
 
@@ -29,12 +29,24 @@ pub(super) fn listen<R: Runtime>(app: &AppHandle<R>) {
 }
 
 // Giá trị `--color-bg` của chủ đề hệ thống ở token Sáng/Tối, dùng trước khi WebView vẽ CSS.
-fn theme_background(theme: Theme) -> Color {
-    if theme == Theme::Dark {
-        Color(25, 35, 31, 255)
+fn theme_background(system: Theme) -> Color {
+    let code = if system == Theme::Dark {
+        "dark"
     } else {
-        Color(243, 245, 242, 255)
-    }
+        "sang"
+    };
+    opaque(theme::background(code).unwrap_or_default())
+}
+
+fn opaque((red, green, blue): (u8, u8, u8)) -> Color {
+    Color(red, green, blue, 255)
+}
+
+// Cửa sổ Sự cố theo chủ đề của kho đang mở; không đọc được thì theo Windows (P-F28).
+fn dress_incident<R: Runtime>(app: &AppHandle<R>, query: &str) -> (String, Color) {
+    let code = app.state::<AppState>().chosen_theme();
+    let (query, color) = theme::dress(query, code.as_deref());
+    (query, color.map_or_else(|| background(app), opaque))
 }
 
 fn background<R: Runtime>(app: &AppHandle<R>) -> Color {

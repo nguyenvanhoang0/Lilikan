@@ -49,7 +49,7 @@ fn submit(recorder: &Recorder, id: OpId, observation: DiagObservation) {
 }
 
 pub(super) fn database(directory: &TempDir) -> Connection {
-    Connection::open(directory.0.join("diagnostics.sqlite3")).unwrap()
+    Connection::open(report_directory(&directory.0).join("diagnostics.sqlite3")).unwrap()
 }
 
 fn full_recorder() -> (Recorder, crossbeam_channel::Receiver<Event>) {
@@ -312,19 +312,40 @@ fn resume_distinguishes_wrong_doc_and_deduplicates_retries() {
 }
 
 #[test]
+fn f28_diagnostics_live_in_their_own_folder() {
+    // Nghiệm thu P-F28 hàng 4: thư mục báo lỗi chỉ có phần chẩn đoán; tệp cũ ở gốc để yên.
+    let dir = TempDir::new();
+    fs::create_dir_all(dir.0.join("vaults")).unwrap();
+    fs::write(dir.0.join("diagnostics.sqlite3"), b"old").unwrap();
+    recorder(&dir.0).shutdown();
+    let names: Vec<_> = fs::read_dir(dir.0.join("diagnostics"))
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    assert!(names.contains(&"diagnostics.sqlite3".to_owned()));
+    assert!(
+        names
+            .iter()
+            .all(|name| name.starts_with("diagnostics.sqlite3"))
+    );
+    assert_eq!(fs::read(dir.0.join("diagnostics.sqlite3")).unwrap(), b"old");
+}
+
+#[test]
 fn rejected_diagnostics_does_not_block_workspace_transactions() {
     // Nghiệm thu P-C05, A10-1 và A10-Q2: lỗi mở chẩn đoán chỉ làm bộ ghi báo thiếu.
     for case in ["corrupt", "foreign_metadata", "newer_format"] {
         let dir = TempDir::new();
-        fs::create_dir_all(&dir.0).unwrap();
-        let path = dir.0.join("diagnostics.sqlite3");
+        let reports = report_directory(&dir.0);
+        fs::create_dir_all(&reports).unwrap();
+        let path = reports.join("diagnostics.sqlite3");
         match case {
             "corrupt" => fs::write(&path, b"corrupt").unwrap(),
             "foreign_metadata" => Connection::open(&path)
                 .unwrap()
                 .execute_batch("PRAGMA journal_mode = DELETE; PRAGMA user_version = 7;")
                 .unwrap(),
-            _ => open_machine_file(&dir.0, DbFile::Diagnostics)
+            _ => open_machine_file(&reports, DbFile::Diagnostics)
                 .unwrap()
                 .pragma_update(None, "user_version", 2)
                 .unwrap(),

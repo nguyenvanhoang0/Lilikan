@@ -672,7 +672,7 @@ test("B36 retries a generic open failure for the selected vault", async ({
   );
   await button(page, "Mở kho khác…").click();
   await expect(page.getByRole("alert")).toBeVisible();
-  await button(page, "Mở kho").click();
+  await button(page, "Thử lại").click();
   await expect(libraryHeading(page)).toBeVisible();
   const [startup, selected, retry] = await page.evaluate(
     () => window.vaultRequests,
@@ -846,7 +846,7 @@ for (const [code, message] of [
     await expect(page.getByRole("alert")).toContainText(message);
     expect(await page.evaluate(() => window.folderRequests)).toEqual([]);
     const pick = button(page, "Mở kho khác…");
-    const open = button(page, "Mở kho");
+    const open = button(page, "Thử lại");
     await pick.click();
     await expect
       .poll(() => page.evaluate(() => window.folderRequests))
@@ -899,8 +899,8 @@ for (const width of [1000, 360]) {
     const [first, second, title] = await Promise.all(
       [
         button(page, "Mở kho khác…"),
-        button(page, "Mở kho"),
-        page.getByRole("heading", { name: "Chưa mở kho" }),
+        button(page, "Thử lại"),
+        page.getByRole("heading", { name: "Chưa mở được kho" }),
       ].map((locator) => locator.boundingBox()),
     );
     expect(first).toMatchObject({ x: title.x, height: 32 });
@@ -1237,9 +1237,10 @@ for (const [name, results, lastOpened, trigger, title, primary] of [
     "the general error screen",
     [error("io.unreadable", false)],
     folder(recent),
-    "Mở kho",
-    (page) => page.getByRole("heading", { name: "Chưa mở kho", exact: true }),
-    null,
+    "Mở kho khác…",
+    (page) =>
+      page.getByRole("heading", { name: "Chưa mở được kho", exact: true }),
+    "Thử lại",
   ],
 ]) {
   test(`P-E71 asks before creating and cancels back to ${name} (2)`, async ({
@@ -1292,7 +1293,7 @@ test("P-E71 agreeing to create reuses the operation (2, 8)", async ({
   await button(asked(page, CREATE_HERE), "Tạo kho mới").click();
   // Mất phản hồi: gửi lại đúng yêu cầu, kể cả lựa chọn tạo.
   await expect(page.getByRole("status")).toContainText("quá nhiều thời gian");
-  await button(page, "Mở kho").click();
+  await button(page, "Thử lại").click();
   await expect(libraryHeading(page)).toBeVisible();
   const [, probe, create, retry] = await vaultCalls(page);
   expect(probe.create_new).toBeUndefined();
@@ -1565,4 +1566,106 @@ test("P-E75 the closed screen says where the text is and what the folder holds",
       { exact: true },
     ),
   ).toBeVisible();
+});
+
+// Nghiệm thu P-F28 hàng 6: màn lỗi mở kho nói kho nào, vì sao, và nút chính là việc có ích.
+for (const [code, message, primary, secondary] of [
+  ["io.unreadable", "Không đọc được tệp này.", "Thử lại", "Mở kho khác…"],
+  ["io.permission", "Máy không cho phép", "Thử lại", "Mở kho khác…"],
+  [
+    "vault.format_newer",
+    "do bản Lilikan mới hơn tạo",
+    "Mở kho khác…",
+    "Thử lại",
+  ],
+]) {
+  test(`P-F28 row 6: ${code} names the vault and offers the useful action`, async ({
+    page,
+  }) => {
+    await start(page, [error(code, false), opened(true)]);
+    const main = page.getByRole("main");
+    await expect(
+      main.getByRole("heading", { name: "Chưa mở được kho", exact: true }),
+    ).toBeVisible();
+    await expect(main.locator("[data-vault-badge]")).toHaveText("!");
+    await expect(main.getByText(attempted, { exact: true })).toBeVisible();
+    await expect(main.getByRole("alert")).toContainText(message);
+    await expect(
+      page.getByRole("navigation", { name: "Điều hướng chính" }),
+    ).toBeVisible();
+    await expect(main.locator("[data-vault-actions] button")).toHaveText([
+      secondary,
+      primary,
+    ]);
+    await expect(button(page, primary)).toBeFocused();
+    if (primary !== "Thử lại") return;
+    await page.keyboard.press("Enter");
+    await expect(libraryHeading(page)).toBeVisible();
+    const [first, second] = await page.evaluate(() => window.vaultRequests);
+    expect(second).toEqual(first);
+  });
+}
+
+test("P-F28 row 6: an unreadable vault list only hides the path", async ({
+  page,
+}) => {
+  await start(
+    page,
+    [error("io.unreadable", false)],
+    folder(recent),
+    folder(attempted),
+    null,
+    { lookupError: error("io.unreadable", true) },
+  );
+  await expect(
+    page.getByRole("heading", { name: "Chưa mở được kho", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(1);
+  await expect(page.getByText(attempted)).toHaveCount(0);
+  await expect(button(page, "Thử lại")).toBeFocused();
+});
+
+// Nghiệm thu P-F28 hàng 9.
+test("P-F28 row 9: errors and links keep 16 px, in one size", async ({
+  page,
+}) => {
+  await start(page, [cancelled], folder(recent), folder(attempted), null, {
+    pickerErrors: [error("io.permission", false)],
+  });
+  const main = page.getByRole("main");
+  const reopenLink = button(page, "Mở lại");
+  const restoreLink = button(page, "Phục hồi từ bản sao lưu…");
+  await button(page, "Mở kho…").click();
+  await expect(main.getByRole("alert")).toBeVisible();
+  const boxes = await Promise.all(
+    [
+      main.locator("[data-vault-actions]"),
+      main.locator("p", { has: reopenLink }),
+      restoreLink,
+      main.getByRole("alert"),
+    ].map((locator) => locator.boundingBox()),
+  );
+  // Dòng «Kho lần trước» giữ 18 px như hình 4c (B36).
+  for (const [index, gap] of [18, 16, 16].entries())
+    expect(
+      boxes[index + 1].y - boxes[index].y - boxes[index].height,
+    ).toBeCloseTo(gap, 0);
+  const size = (locator) =>
+    locator.evaluate((el) => getComputedStyle(el).fontSize);
+  expect(await size(restoreLink)).toBe(await size(reopenLink));
+});
+
+test("P-F28 row 9: the badge keeps its ring in forced colors", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await start(page, [error("vault.locked", true)]);
+  const badge = page.locator("[data-vault-badge]");
+  await expect(badge).toHaveText("!");
+  expect(
+    await badge.evaluate((el) => {
+      const { borderTopWidth, borderTopStyle } = getComputedStyle(el);
+      return [borderTopWidth, borderTopStyle];
+    }),
+  ).toEqual(["1px", "solid"]);
 });

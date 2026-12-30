@@ -8,6 +8,8 @@ use std::{
     time::{Instant, SystemTime, UNIX_EPOCH},
 };
 
+#[cfg(any(test, windows))]
+use lilikan_core::foundation::n6_framework::{configuration, diagnostics::report_directory};
 use lilikan_core::{
     common::{
         UtcMs,
@@ -205,6 +207,37 @@ impl AppState {
     /// Vùng dữ liệu cục bộ của ứng dụng; giao diện không chọn đường dẫn này (B05-Q1).
     pub(crate) fn data_directory(&self) -> &PathBuf {
         &self.data_directory
+    }
+
+    /// Thư mục chỉ chứa phần chẩn đoán, tạo khi chưa có để trình quản lý tệp mở đúng chỗ (P-F28).
+    #[cfg(any(test, windows))]
+    pub(crate) fn report_directory(&self) -> std::io::Result<PathBuf> {
+        let directory = report_directory(&self.data_directory);
+        std::fs::create_dir_all(&directory)?;
+        Ok(directory)
+    }
+
+    /// Chạy `run` trong lúc khóa phiên đang bị giữ, như khi một lệnh kẹt.
+    #[cfg(test)]
+    pub(crate) fn hold_session<T>(&self, run: impl FnOnce() -> T) -> Result<T, AppError> {
+        let _guard = self.lock_session()?;
+        Ok(run())
+    }
+
+    /// Mã `ui.theme` của kho đang mở, cho cửa sổ Sự cố. Rỗng khi chưa mở kho, đọc lỗi hoặc phiên đang bị giữ:
+    /// lúc giao diện kẹt thì không chờ khóa (P-F28).
+    #[cfg(any(test, windows))]
+    pub(crate) fn chosen_theme(&self) -> Option<String> {
+        let vault = self.session.try_lock().ok()?.as_ref()?.vault.clone();
+        let setting = configuration::cfg_local_get(
+            &vault,
+            configuration::CfgLocalGetReq {
+                key: "ui.theme".to_owned(),
+                target: None,
+            },
+        )
+        .ok()?;
+        setting.value.as_str().map(str::to_owned)
     }
 
     pub(crate) fn pick_folder(&self) -> Option<PathBuf> {

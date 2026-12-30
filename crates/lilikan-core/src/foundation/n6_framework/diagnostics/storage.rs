@@ -9,7 +9,10 @@ use crossbeam_channel::Receiver;
 use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior, params};
 use uuid::Uuid;
 
-use super::{Event, ReadyMark, RecorderCheckpoint, ResumeSample, RunOutcome, RunStart, millis};
+use super::{
+    Event, ReadyMark, RecorderCheckpoint, ResumeSample, RunOutcome, RunStart, millis,
+    report_directory,
+};
 use crate::common::error::AppError;
 use crate::foundation::n1_vault::storage::{DbFile, open_machine_file};
 
@@ -29,7 +32,7 @@ struct Limits {
 }
 
 pub(super) fn previous_run_outcome(directory: &Path) -> Result<Option<RunOutcome>, AppError> {
-    let file = directory.join("diagnostics.sqlite3");
+    let file = report_directory(directory).join("diagnostics.sqlite3");
     if !file.try_exists()? {
         return Ok(None);
     }
@@ -163,7 +166,7 @@ pub(super) fn record(
 }
 
 fn open(directory: &Path, limits: &Limits) -> Result<Connection, AppError> {
-    let conn = open_machine_file(directory, DbFile::Diagnostics)?;
+    let conn = open_machine_file(report_directory(directory), DbFile::Diagnostics)?;
     // Giữ tối đa một bản của mỗi trang trong WAL của một giao dịch ghi lô.
     conn.pragma_update(None, "cache_spill", false)?;
     checkpoint(&conn)?;
@@ -401,7 +404,11 @@ mod tests {
             "CREATE TABLE size_test (payload BLOB); INSERT INTO size_test VALUES (zeroblob(8192));",
         )
         .unwrap();
-        let size = |file| std::fs::metadata(dir.0.join(file)).unwrap().len();
+        let size = |file| {
+            std::fs::metadata(report_directory(&dir.0).join(file))
+                .unwrap()
+                .len()
+        };
         assert!(
             size("diagnostics.sqlite3") + size("diagnostics.sqlite3-wal") <= limits.bytes as u64
         );

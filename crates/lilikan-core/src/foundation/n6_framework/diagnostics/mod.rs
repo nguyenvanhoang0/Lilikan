@@ -1,7 +1,7 @@
 //! Bộ ghi chẩn đoán tùy chọn của N6, tách khỏi giao dịch nghiệp vụ.
 
 use std::num::NonZeroUsize;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Weak};
 use std::thread::{self, JoinHandle};
@@ -64,6 +64,12 @@ codes! {
         ForcedClose => "forced_close",
         Unknown => "unknown",
     }
+}
+
+/// Thư mục con chỉ chứa phần chẩn đoán trong vùng dữ liệu của ứng dụng. Tách khỏi bản làm việc của các kho để
+/// nút «Mở thư mục báo lỗi» không đưa tác giả tới đó (P-F28). Tệp cũ ở gốc để yên.
+pub fn report_directory(data_directory: &Path) -> PathBuf {
+    data_directory.join("diagnostics")
 }
 
 /// Đọc kết cục lần chạy mới nhất trước khi bộ ghi bắt đầu lượt hiện tại (P-B16).
