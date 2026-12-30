@@ -21,6 +21,7 @@ moc_ky_thuat_cua_so = { gia_tri = 24, don_vi = "giờ", trang_thai = "thu", nguo
 moc_phien_hang_ngay = { gia_tri = 30, don_vi = "ngày", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Giữ một phiên tiêu biểu mỗi ngày" }
 moc_phien_hang_tuan_den = { gia_tri = 180, don_vi = "ngày", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Từ ngày 31 đến đây giữ một phiên mỗi tuần" }
 ngan_sach_tu_dong = { gia_tri = 512, don_vi = "MiB", trang_thai = "thu", nguon = "17 §5.3", mo_ta = "Byte blob nén chỉ do lịch sử tự động giữ, mỗi Thư viện" }
+ban_luu_moi_chuong = { gia_tri = 100, don_vi = "bản", trang_thai = "thu", nguon = "TL 30/12, P-G22", mo_ta = "Số bản lưu cuối buổi trả cho mỗi Chương khi ghi lần đăng, gần nhất trước; không ảnh hưởng việc dọn" }
 
 [su_kien]
 giu_su_kien_nen = { gia_tri = 90, don_vi = "ngày", trang_thai = "chot", nguon = "XN-04", mo_ta = "Cắt core_events cũ; bên nhận quá hạn đối chiếu toàn phần" }

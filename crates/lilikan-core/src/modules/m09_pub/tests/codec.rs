@@ -833,4 +833,5 @@ fn story_ledger_contains_only_selected_parent() {
     assert_eq!(count(&restored, "SELECT count(*) FROM pub_records"), 2);
 }
 mod decisions;
+mod g22_package;
 mod m80_package;
