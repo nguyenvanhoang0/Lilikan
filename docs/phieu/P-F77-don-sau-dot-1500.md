@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 92–132 | 92–132 | 209 |
 | 2 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 395–440 | 395–440 | 108 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 48–130 | 48–130 | 330 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 48–130 | 48–130 | 328 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 175–290 | 175–290 | 368 |
 | 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/incoming.rs` | dòng 150–245 | 150–245 | 333 |
 | 6 | `crates/lilikan-core/src/foundation/n4_versions/tests/compare_pasted.rs` | dòng 335–350 | 335–350 | 78 |

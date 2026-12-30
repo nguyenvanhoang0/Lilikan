@@ -291,7 +291,7 @@
         hasPrevious={neighbour(-1) !== undefined}
         hasNext={neighbour(1) !== undefined}
         onstep={step}
-        onpick={(scene: SceneItem | null) => (picked = scene?.scene_id ?? null)}
+        onpick={(key: string | null) => (picked = key)}
         onaddplan={addPlan}
       />
     </aside>
@@ -345,6 +345,11 @@
     overflow: auto;
     border-inline-start: var(--border-width) solid var(--color-line);
     background: var(--color-bg);
+  }
+
+  /* Lề của cột nằm ở ray công cụ; trang mẫu này không có ray nên tự đặt. */
+  aside :global([data-scene-panel]) {
+    padding: var(--space-4);
   }
 
   .crumb,

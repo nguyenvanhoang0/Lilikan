@@ -13,7 +13,7 @@
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `src-tauri/src/wiki.rs` | dòng 1–110 | 1–110 | 254 |
+| 1 | `src-tauri/src/wiki.rs` | dòng 1–110 | 1–110 | 257 |
 | 2 | `crates/lilikan-core/src/modules/m03_rel/direct/data.rs` | dòng 55–110 | 55–110 | 234 |
 | 3 | `crates/lilikan-core/src/modules/m03_rel/mod.rs` | dòng 17–104 | 17–104 | 312 |
 | 4 | `crates/lilikan-core/src/modules/m03_rel/direct/removal/types.rs` | dòng 16–56 | 16–56 | 143 |
@@ -24,8 +24,8 @@
 | 9 | `crates/lilikan-core/src/modules/m03_rel/direct/family.rs` | dòng 247–352 | 247–352 | 342 |
 | 10 | `crates/lilikan-core/src/modules/m03_rel/direct.rs` | dòng 20–332 | 20–332 | 1.086 |
 | 11 | `docs/phieu/P-E41-lenh-tauri-menh-de.md` | dòng 34–39 | 34–39 | 246 |
-| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 48–64 | 48–64 | 45 |
-| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 444–454 | 444–454 | 26 |
+| 12 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 48–64 | 48–64 | 40 |
+| 13 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 444–454 | 444–454 | 35 |
 | 14 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 121–133 | 121–133 | 39 |
 
 ## Mục tiêu

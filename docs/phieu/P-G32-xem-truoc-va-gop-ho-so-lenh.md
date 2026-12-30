@@ -4,28 +4,28 @@
 - **Ảnh hưởng đến** Wiki, Quan hệ, Mệnh đề, Dữ kiện.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-E30](P-E30-noi-gop-ho-so-wiki.md) theo mô phỏng [#1407](https://github.com/nguyenvanhoang0/Lilikan/pull/1407): phiếu nối màn không đủ chỗ cho phần lõi. TL sửa 30/12 theo mô phỏng [#1419](https://github.com/nguyenvanhoang0/Lilikan/pull/1419). TL chốt 30/12 theo mô phỏng vòng 2 [#1450](https://github.com/nguyenvanhoang0/Lilikan/pull/1450).
 
-- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng · **Mô phỏng** #1450 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0), Hợp đồng · **Mô phỏng** #1450 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B67](P-B67-wiki-doi-ten-gop-luu-tru-ho-so.md), [P-M82](P-M82-gop-ho-so-chuyen-gia-tri-quan-he.md), [P-M83](P-M83-hoan-tac-gop-moi-nhat-truoc.md), [P-K12](P-K12-loai-cua-muc-can-xem-khi-gop.md) đã gộp); **Mở khóa** [P-E30](P-E30-noi-gop-ho-so-wiki.md), [P-K22](P-K22-gop-ho-so-giu-du-truong.md)
 
 ## Mục lục đọc
 
-**13 mục · khoảng 3.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G32`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
+**13 mục · khoảng 5.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G32`; không mở cả tệp. Đọc đủ 13/13 mục trước khi sửa, ghi "Đã đọc 13/13" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–77 | 1–77 | 363 |
-| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 112–380 | 112–380 | 924 |
+| 1 | `crates/lilikan-core/src/contracts/profile_merge.rs` | dòng 1–178 | 1–178 | 911 |
+| 2 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 120–404 | 120–404 | 1.014 |
 | 3 | `crates/lilikan-core/src/modules/m02_wiki/wiki_reader.rs` | dòng 233–277 | 233–277 | 163 |
-| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 1–60 | 1–60 | 182 |
-| 5 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 1–60 | 1–60 | 223 |
-| 6 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 1–60 | 1–60 | 189 |
-| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 131–136 | 131–136 | 228 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 433–464 | 433–464 | 82 |
-| 9 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 373–574 | 373–574 | 624 |
-| 10 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 496–543 | 496–543 | 137 |
-| 11 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 173–369 | 173–369 | 574 |
+| 4 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 1–66 | 1–66 | 187 |
+| 5 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 1–60 | 1–60 | 224 |
+| 6 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 1–60 | 1–60 | 188 |
+| 7 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 131–136 | 131–136 | 302 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 439–480 | 439–480 | 146 |
+| 9 | `crates/lilikan-core/src/modules/m03_rel/direct/merge.rs` | dòng 351–546 | 351–546 | 652 |
+| 10 | `crates/lilikan-core/src/modules/m06_prop/merge.rs` | dòng 496–595 | 496–595 | 288 |
+| 11 | `crates/lilikan-core/src/modules/m07_facts/merge.rs` | dòng 174–428 | 174–428 | 791 |
 | 12 | `src-tauri/src/module_hooks.rs` | dòng 1–68 | 1–68 | 241 |
-| 13 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 74–78 | 74–78 | 14 |
+| 13 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 80–86 | 80–86 | 27 |
 
 ## Mục tiêu
 
@@ -80,14 +80,15 @@ Xem trước gộp «Sáu lái đò» vào «Ông Sáu» trả đúng 4 quan h�
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; có một ca so số xem trước với số thật ở cả bốn mô-đun.
+- [x] Mọi ca của Bảng ca; có một ca so số xem trước với số thật ở cả bốn mô-đun.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1473 đã duyệt Đạt.
 
 ## Không làm
 
@@ -95,4 +96,21 @@ Giao diện.
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 13/13. Đọc thêm vì phải khớp luật đếm: thân `merge.rs` của M3, M6, M7 (chính chỗ sửa), `read_other_names`, `package/copies.rs` (nhật ký của bản sao).
+- **Đã xong:** bốn lệnh chạy trên kho thật với đủ ba điểm nối. Mã mới: `m02_wiki/lifecycle/preview.rs`, `m02_wiki/commands/merge.rs`, `m03_rel/direct/merge/survey.rs`.
+- **Luật chung:** M3 tìm quan hệ tự trỏ, trùng và M7 chọn dữ kiện chuyển bằng đúng một hàm cho xem trước và gộp. Kết quả gộp lấy số đếm ngay trước khi ghi, giữ trong nhật ký để gửi lại trả y như cũ.
+- **Dấu** phủ hàng của hai hồ sơ ở bốn mô-đun và cả số đếm. Dấu được so trước lý do chặn.
+- **Hợp đồng đọc có hai hàm,** không phải một: `survey` và `survey_relations` (mặc định trống), vì dữ kiện của quan hệ trùng chỉ biết sau khi M3 tìm xong cặp trùng, như `merge` và `merge_relations`.
+- **Bộ thử cũ phải sửa:** ca 8 chặn cặp khác loại nên `wrong_label` và hai mẫu của `m02_wiki/tests` cho hai hồ sơ có loại chung hoặc bỏ loại.
+- **Cho [P-E30](P-E30-noi-gop-ho-so-wiki.md):** `conflict.state` khi hoàn tác bị chặn có `detail` là mã lượt; khi gộp là `{"reason": mã}`. `can_undo` không biết trước việc mô-đun khác đã đổi dữ liệu.
+- **Kiểm** trên Linux: xem thân PR. Chưa chạy trên Windows, chờ CI.
+- **Tiêu hao:** một phiên, không đo được hạn mức.
+
+**Câu hỏi cho TL** (đã chọn cách hẹp nhất)
+
+1. Dữ kiện đã gỡ vẫn chuyển nhưng không đếm, vì tác giả không thấy nó ở đâu. Bậc, kỹ năng không chuyển được (trùng mốc) cũng không đếm; chúng nằm ở `needs_review`.
+2. Ca 7 đo ở xem trước. Lượt gộp vẫn ghi từng quan hệ như trước phiếu này.
+3. «Liên kết» của mỗi bên là số chỗ dùng sẽ chuyển nếu bên đó bị gộp, không tính bài viết và hàng ở Lưu trữ.
+4. `wiki_merge_list` trả cả lượt vào hồ sơ đã gộp tiếp vào hồ sơ này, để lượt A→B còn thấy ở C.
+
+**Đóng phiếu (TL, 30/12):** PR #1473 đã gộp vào `main` qua PR ghép #1543. Bốn chỗ đã chọn: giữ. Ca `archived_relations` còn thiếu ở P-F77 hàng 12.

@@ -63,27 +63,39 @@ class CiScope(unittest.TestCase):
         self.repo = Repo(folder.name)
 
     def scope(self, event, runs=None):
-        """Chạy tập lệnh; runs là JSON mà gh trả về, None là gh báo lỗi."""
+        """Job nặng nào chạy; runs là JSON mà gh trả về, None là gh báo lỗi."""
+        values = self.outputs(event, runs, *(["", "[]"] if event == "pull_request" else []))
+        return values["rust"], values["giao_dien"]
+
+    def windows(self, branch="lam/P-A01-x", labels="[]"):
+        """Lõi Rust, Giao diện có chạy thêm trên Windows không, với một PR."""
+        values = self.outputs("pull_request", None, branch, labels)
+        return values["rust_windows"], values["giao_dien_windows"]
+
+    def outputs(self, event, runs=None, branch="", labels=None):
+        """Chạy tập lệnh; gh trả về runs (push) hoặc labels (PR), None là gh báo lỗi."""
+        answer = labels if event == "pull_request" else runs
         output = self.folder / "output"
         output.write_text("")
-        env = {**os.environ, "GITHUB_OUTPUT": str(output), "GITHUB_EVENT_NAME": event, "GITHUB_REPOSITORY": "o/r"}
+        env = {**os.environ, "GITHUB_OUTPUT": str(output), "GITHUB_EVENT_NAME": event, "GITHUB_REPOSITORY": "o/r",
+               "GITHUB_HEAD_REF": branch, "PR_NUMBER": "7"}
         env.pop("GH_TOKEN", None)
-        if event == "push":
+        if event in ("push", "pull_request"):
             tools = self.folder / "bin"
             tools.mkdir(exist_ok=True)
             fake = tools / "gh"
             # gh giả áp đúng bộ lọc --jq của tập lệnh lên dữ liệu của ca.
-            (self.folder / "runs.json").write_text(runs or "")
+            (self.folder / "runs.json").write_text(answer or "")
             fake.write_text(
                 "#!/usr/bin/env bash\n"
-                + ("exit 1\n" if runs is None else f'jq -r "${{@: -1}}" "{self.folder}/runs.json"\n')
+                + ("exit 1\n" if answer is None else f'jq -r "${{@: -1}}" "{self.folder}/runs.json"\n')
             )
             fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
             env.update(GH_TOKEN="t", PATH=f"{tools}{os.pathsep}{env['PATH']}")
         subprocess.run(["bash", str(SCRIPT)], cwd=self.repo.path, env=env, check=True, capture_output=True)
         values = dict(line.split("=") for line in output.read_text().split())
         self.assertEqual(values["ma"] == "true", "true" in (values["rust"], values["giao_dien"]))
-        return values["rust"] == "true", values["giao_dien"] == "true"
+        return {name: value == "true" for name, value in values.items()}
 
     @staticmethod
     def runs(*items):
@@ -115,6 +127,36 @@ class CiScope(unittest.TestCase):
             with self.subTest(files=files):
                 self.repo.merge(*files)
                 self.assertEqual(self.scope("pull_request"), expected)
+
+    def test_submitted_pull_request_leaves_windows_to_the_batch(self):
+        cases = {
+            ("app/src/lib/features/ideas/IdeasPage.svelte",): NONE,
+            ("crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs", "src-tauri/src/main.rs"): NONE,
+            ("docs/phat-trien/sqlite/danh_muc_ma.toml", "app/tests/x.spec.js"): NONE,
+            ("crates/lilikan-core/src/foundation/n1_vault/backup/files.rs",): RUST,
+            ("crates/lilikan-core/src/foundation/n5_search/query.rs", "app/src/x.ts"): RUST,
+            ("crates/lilikan-core/Cargo.toml",): RUST,
+            ("app/pnpm-lock.yaml",): UI,
+            (".github/workflows/kiem.yml",): BOTH,
+            ("tools/ci_scope.sh",): BOTH,
+        }
+        for files, expected in cases.items():
+            with self.subTest(files=files):
+                self.repo.merge(*files)
+                self.assertEqual(self.windows(), expected)
+
+    def test_batch_label_and_doubt_run_windows(self):
+        self.repo.merge("crates/x.rs", "app/src/x.ts")
+        self.assertEqual(self.windows(labels='[{"name":"giữ-ci"}]'), NONE)
+        self.assertEqual(self.windows(labels='[{"name":"giữ-ci"},{"name":"chạy-đủ"}]'), BOTH)
+        self.assertEqual(self.windows(labels=None), BOTH)  # không đọc được nhãn
+        self.assertEqual(self.windows(branch="lam/TL-ghep-dot-30-2030"), BOTH)
+
+    def test_main_and_manual_runs_cover_windows(self):
+        green = self.repo.merge("docs/a.md")
+        self.repo.merge("crates/x.rs", "app/src/x.ts")
+        for values in (self.outputs("push", self.runs((green, "success"))), self.outputs("workflow_dispatch")):
+            self.assertTrue(all(values.values()))
 
     def test_moving_code_into_docs_still_runs_rust(self):
         self.repo.merge(move=("crates/a.rs", "docs/a.md"))

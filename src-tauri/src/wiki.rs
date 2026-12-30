@@ -2,20 +2,36 @@
 use crate::state::{AppState, utc_now_ms};
 use lilikan_core::{
     common::error::AppError,
+    contracts::profile_merge::ProfileMergeHook,
     foundation::n1_vault::storage::DbFile,
-    modules::m01_idea::{read_idea_text, read_seen_idea_text},
-    modules::m02_wiki::commands::{
-        self, WikiAliasAddReq, WikiAliasAddRes, WikiAliasEditReq, WikiAliasEditRes,
-        WikiAliasRemoveReq, WikiAliasRemoveRes, WikiProfileArchiveReq, WikiProfileArchiveRes,
-        WikiProfileCreateReq, WikiProfileCreateRes, WikiProfileFindReq, WikiProfileFindRes,
-        WikiProfileGetReq, WikiProfileGetRes, WikiProfileListReq, WikiProfileListRes,
-        WikiProfileRenameReq, WikiProfileRenameRes, WikiProfileRestoreReq, WikiProfileRestoreRes,
-        WikiProfileTypesSetReq, WikiProfileTypesSetRes, WikiProfileVolumeSetReq,
-        WikiProfileVolumeSetRes,
+    modules::{
+        m01_idea::{read_idea_text, read_seen_idea_text},
+        m02_wiki::{
+            IdeaPart, SeenDoc, WikiReadProvider,
+            commands::{
+                self, WikiAliasAddReq, WikiAliasAddRes, WikiAliasEditReq, WikiAliasEditRes,
+                WikiAliasRemoveReq, WikiAliasRemoveRes, WikiProfileArchiveReq,
+                WikiProfileArchiveRes, WikiProfileCreateReq, WikiProfileCreateRes,
+                WikiProfileFindReq, WikiProfileFindRes, WikiProfileGetReq, WikiProfileGetRes,
+                WikiProfileListReq, WikiProfileListRes, WikiProfileRenameReq, WikiProfileRenameRes,
+                WikiProfileRestoreReq, WikiProfileRestoreRes, WikiProfileTypesSetReq,
+                WikiProfileTypesSetRes, WikiProfileVolumeSetReq, WikiProfileVolumeSetRes,
+            },
+        },
+        m03_rel::RelationMerge,
+        m04_tl::TimelineReadProvider,
+        m06_prop::PropositionMerge,
+        m07_facts::FactsMerge,
     },
-    modules::m02_wiki::{IdeaPart, SeenDoc},
 };
 use tauri::State;
+
+/// Phần của các mô-đun trong một lượt gộp hồ sơ. Xem trước, gộp và hoàn tác dùng chung.
+const MERGE: &[&dyn ProfileMergeHook] = &[
+    &RelationMerge(&WikiReadProvider),
+    &PropositionMerge,
+    &FactsMerge(&TimelineReadProvider),
+];
 
 #[tauri::command]
 pub(crate) fn wiki_profile_create(
@@ -275,4 +291,36 @@ pub(crate) fn wiki_idea_adoption_list(
             Some((selection, excerpt))
         })
     })
+}
+
+#[tauri::command]
+pub(crate) fn wiki_merge_preview(
+    state: State<'_, AppState>,
+    req: commands::WikiMergePreviewReq,
+) -> Result<commands::WikiMergePreviewRes, AppError> {
+    commands::wiki_merge_preview(&state.session()?.vault, req, MERGE)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_merge_list(
+    state: State<'_, AppState>,
+    req: commands::WikiMergeListReq,
+) -> Result<commands::WikiMergeListRes, AppError> {
+    commands::wiki_merge_list(&state.session()?.vault, req)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_profile_merge(
+    state: State<'_, AppState>,
+    req: commands::WikiProfileMergeReq,
+) -> Result<commands::WikiProfileMergeRes, AppError> {
+    commands::wiki_profile_merge(&state.session()?.vault, req, utc_now_ms()?, MERGE)
+}
+
+#[tauri::command]
+pub(crate) fn wiki_merge_undo(
+    state: State<'_, AppState>,
+    req: commands::WikiMergeUndoReq,
+) -> Result<commands::WikiMergeUndoRes, AppError> {
+    commands::wiki_merge_undo(&state.session()?.vault, req, utc_now_ms()?, MERGE)
 }
