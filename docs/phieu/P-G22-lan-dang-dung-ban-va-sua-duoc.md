@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Tiến độ, sao lưu.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116 (đỏ), MD-117, MD-119, MD-120, MD-122, MD-123. TL đã đọc `snapshot.rs`: `pickable` chỉ là bản ghi nội dung mới nhất của mỗi phiên bản. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116 (đỏ), MD-117, MD-119, MD-120, MD-122, MD-123. TL đã đọc `snapshot.rs`: `pickable` chỉ là bản ghi nội dung mới nhất của mỗi phiên bản. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 30/12 theo mô phỏng [#1392](https://github.com/nguyenvanhoang0/Lilikan/pull/1392).
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7), Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N7), Hợp đồng · **Mô phỏng** #1392 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** [P-F56](P-F56-tien-do-dem-dung.md), [P-F57](P-F57-ghi-lan-dang-dung-ban.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 4.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G22`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**9 mục · khoảng 4.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-G22`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,6 +19,9 @@
 | 4 | `docs/phat-trien/sqlite/workspace/m09_pub/0001_khoi_tao.sql` | dòng 7–70 | 7–70 | 376 |
 | 5 | `docs/hien-hanh/Lilikan-09-Dac-ta-8-mo-dun.md` | dòng 1194–1210 | 1194–1210 | 543 |
 | 6 | `docs/phieu/P-E09-noi-trang-tien-do.md` | dòng 52–80 | 52–80 | 766 |
+| 7 | `crates/lilikan-core/src/modules/m09_pub/codec.rs` | dòng 39–126 | 39–126 | 244 |
+| 8 | `crates/lilikan-core/src/foundation/n4_versions/retention/storage.rs` | dòng 42–60 | 42–60 | 113 |
+| 9 | `crates/lilikan-core/src/foundation/n4_versions/retention/storage.rs` | dòng 118–175 | 118–175 | 244 |
 
 ## Mục tiêu
 
@@ -35,7 +38,7 @@ Tối 01/12 đăng Chương 12. Ngày 03 sửa đoạn cuối, vẫn ở v1. Ng�
 
 | # | Tình huống | Được |
 |---|---|---|
-| 1 | Ca ở Mục tiêu | lượt đọc trả thêm **bản lưu cuối của mỗi buổi**, nhiều buổi trong ngày thì mỗi buổi một bản, kèm giờ lưu; ghi được bản của 01/12. Buổi khép vì app sập, không có mốc cuối phiên, vẫn có bản |
+| 1 | Ca ở Mục tiêu | lượt đọc trả thêm **bản lưu cuối của mỗi buổi**, nhiều buổi trong ngày thì mỗi buổi một bản, kèm giờ lưu; ghi được bản của 01/12. Buổi khép vì app sập: `session_start` không có `session_end` trước lần mở sau, lấy bản ghi nội dung cuối trong khoảng đó (chỉ đọc `workspace`, không đọc nhật ký) |
 | 2 | Chương 400 mốc; mốc đã bị dọn | trả tối đa một số mốc mỗi Chương theo tham số, gần nhất trước; mốc đã dọn không có |
 | 3 | Sửa ngày, liên kết, bản của một lần đăng | giá trị mới; sửa liên kết, bản thì thứ tự không đảo; **sửa ngày** thì xếp lại theo ngày mới, cùng ngày thì lần ghi sau đứng sau ([P-M80](P-M80-lan-dang-ghi-sau-la-moi-nhat.md)), và dấu «Đã đăng» tính lại theo thứ tự đó |
 | 4 | Bỏ lần ghi nhầm | Chương về nhãn trước đó, xác nhận sẵn sàng lại được; Hoàn tác trả đủ |
@@ -49,7 +52,7 @@ Tối 01/12 đăng Chương 12. Ngày 03 sửa đoạn cuối, vẫn ở v1. Ng�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m09_pub/` và bộ thử; `crates/lilikan-core/src/foundation/n4_versions/` chỉ phần đọc bản lưu cuối mỗi buổi; `src-tauri/src/` (adapter, `main.rs`); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mở rộng `pub_story_progress_get`; ba lệnh `pub_record_update`, `pub_record_void`, `pub_record_add_many`, phiếu cho phép); `tham_so_mac_dinh.toml` (số mốc mỗi Chương); **tối đa một** migration ở `m09_pub/`; tệp sinh.
+`crates/lilikan-core/src/modules/m09_pub/` và bộ thử; `crates/lilikan-core/src/foundation/n4_versions/` chỉ phần đọc bản lưu cuối mỗi buổi; `src-tauri/src/` (adapter, `main.rs`); `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (mở rộng `pub_story_progress_get`; bốn lệnh `pub_record_update`, `pub_record_void`, `pub_record_restore`, `pub_record_add_many`, phiếu cho phép); `tham_so_mac_dinh.toml` (số mốc mỗi Chương); **tối đa một** migration ở `m09_pub/`; tệp sinh.
 
 ## Hợp đồng
 
@@ -58,6 +61,11 @@ Tối 01/12 đăng Chương 12. Ngày 03 sửa đoạn cuối, vẫn ở v1. Ng�
 - Nhãn chỉ có bốn mức như nay (Dự kiến, Đang viết, Xong nháp, Đã biên tập); «Sẵn sàng», «Đã đăng» là dấu riêng, không phải mức thứ năm.
 - Số câu SQL không theo số Chương.
 - **Chưa rõ bản:** `pub_record_add` đã ghi được khi thiếu bản. Màn có cho chọn hay không chờ chủ dự án.
+- **Bỏ là xóa mềm** (giờ bỏ, mã lượt ở `pub_records`, migration của phiếu): khóa ngoại sẵn có tự giữ bản khỏi bị dọn (Bất biến 2). `pub_record_restore` trả lại một lần bỏ, hoặc cả lượt theo mã lượt; Hoàn tác của lượt ghi nhiều là bỏ theo mã lượt. Không cần bảng lịch sử sửa.
+- `pub_record_add_many` có Chương trùng: kết quả trả dạng «vướng» kèm danh sách Chương, không ghi gì, không phải `AppError`. Lõi nhận hàng thiếu bản như `pub_record_add`; màn có cho hay không thì chờ câu «Chưa rõ bản».
+- Lần đăng cũ không có giờ ghi vẫn sửa và bỏ được.
+- Trường mới của lượt đọc là **không bắt buộc** ở kiểu sinh, để màn Tiến độ hiện tại không gãy. Danh sách Chương giữ như `lib_chapter_list`; thông tin Lưu trữ nằm ở lần đăng.
+- Số bản mỗi Chương: tham số mới, mặc định 100.
 
 ## Miền hỗ trợ
 

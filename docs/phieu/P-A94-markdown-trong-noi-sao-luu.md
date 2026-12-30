@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Gộp P-E96 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 19:55, câu 2 của [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md). Lilikan-10:62 và 17 §7.2 ghi `readable/` là «có thể».
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md); **Mở khóa** —
+- **Cần có trước** [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md), [P-G29](P-G29-tep-xuat-mang-so-chuong.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -24,7 +24,7 @@
 
 ## Mục tiêu
 
-Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao lưu ở máy mượn, vào `Mùa gió chướng › Quyển 2 › 12 Cầu Bến Gió.md`, chép chữ ra nộp. Không cần cài Lilikan.
+Máy hỏng, tối nay phải nộp Chương 12. Tác giả mở thư mục sao lưu ở máy mượn, vào `Mùa gió chướng › Quyển 2 › 012-Cầu Bến Gió.md`, chép chữ ra nộp. Không cần cài Lilikan.
 
 ## Bất biến
 

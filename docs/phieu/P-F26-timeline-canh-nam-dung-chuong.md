@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 01:55 (UTC+07:00)
 - **Ảnh hưởng đến** Timeline của Truyện.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-56 (đỏ), MD-60. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 2 đến 4. TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md).
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 1:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0115-timeline.md), MD-56 (đỏ), MD-60. TL sửa 30/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0230.md), mục 2 đến 4. TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). TL sửa 30/12 theo mô phỏng [#1394](https://github.com/nguyenvanhoang0/Lilikan/pull/1394).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1394 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E65](P-E65-lenh-danh-sach-canh-theo-thu-tu-ke.md) đã gộp #1334); **Mở khóa** [P-F29](P-F29-ho-so-nhac-toi-o-chuong-nao.md), [P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F26`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**9 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F26`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,6 +19,9 @@
 | 4 | `app/src/lib/features/timeline/book.ts` | dòng 1–120 | 1–120 | 425 |
 | 5 | `app/src/lib/bridge/sample-timelines.ts` | dòng 204–271 | 204–271 | 221 |
 | 6 | `docs/thiet-ke/van-ban/A25-Timeline-va-thoi-gian.md` | dòng 8–60 | 8–60 | 267 |
+| 7 | `crates/lilikan-core/src/modules/m04_tl/chapter_scenes.rs` | dòng 236–260 | 236–260 | 91 |
+| 8 | `crates/lilikan-core/src/modules/m04_tl/commands/narrative_list.rs` | dòng 26–120 | 26–120 | 422 |
+| 9 | `app/src/lib/features/timeline/live.ts` | dòng 40–110 | 40–110 | 239 |
 
 ## Mục tiêu
 
@@ -48,7 +51,7 @@ Tác giả đánh dấu 40 cảnh ở 25 Chương rồi mở Timeline: mỗi c�
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m04_tl/view.rs` và bộ thử (một điều kiện lọc); `app/src/lib/features/timeline/`, `app/src/lib/features/ideas/use-targets.ts` (đọc `tl_narrative_list`), `app/src/lib/bridge/` (cầu mẫu cho giống lõi), `app/src/app/` (mở Chương kèm đoạn), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; mô tả `tl_view_get` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không đổi mã `planned` trong kho.
+`crates/lilikan-core/src/modules/m04_tl/view.rs` và bộ thử (một điều kiện lọc); `app/src/lib/features/timeline/`, `app/src/lib/features/ideas/use-targets.ts` (đọc `tl_narrative_list`), `app/src/lib/bridge/` (cầu mẫu cho giống lõi), `app/src/app/` (mở Chương kèm đoạn), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`; mô tả `tl_view_get` ở `lenh_nen_v0.toml` (phiếu cho phép); tệp sinh. Không migration, không đổi mã `planned` trong kho. Thêm `app/src/lib/shell/registry.ts`.
 
 ## Hợp đồng
 
@@ -58,6 +61,8 @@ Tác giả đánh dấu 40 cảnh ở 25 Chương rồi mở Timeline: mỗi c�
 - ⋯ của cảnh đã viết có Sửa và Xóa như nay. Vị trí đoạn lấy lúc bấm, qua `tl_chapter_scenes_get`.
 - Tô đoạn dùng lại cách của cột Timeline; mở Chương qua cổng rời màn như mọi nơi khác.
 - Bấm ô ở Bản đồ Chương bằng chuột: tô nền dòng Chương vừa tới, giữ tới lần bấm hay cuộn kế (HD-173).
+- Timeline độc lập (không thuộc Truyện) tiếp tục đọc `tl_view_get`: `tl_narrative_list` chỉ nhận Truyện.
+- Mở Chương kèm đoạn: thêm một prop tùy chọn ở `FeatureViewProps` (`app/src/lib/shell/registry.ts`).
 
 ## Miền hỗ trợ
 
