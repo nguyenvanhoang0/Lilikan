@@ -24,6 +24,8 @@ pub struct CreateProposition {
     pub op_id: OpId,
     pub context_id: ContextId,
     pub question: String,
+    /// Ghi chú riêng của tác giả, giữ đúng chữ đã gõ. Rỗng là không có.
+    pub note: String,
     pub start: NarrativePlace,
     pub answers: Vec<String>,
     pub participants: Vec<(Uuid, String)>,
@@ -45,6 +47,8 @@ pub struct Answer {
 pub struct Proposition {
     pub id: Uuid,
     pub question: String,
+    /// Ghi chú riêng của tác giả, rỗng là không có.
+    pub note: String,
     /// Chương hiện hành của điểm bắt đầu: Chương đang chứa cảnh bắt đầu, không có thì là
     /// Chương đã lưu. Trống khi mệnh đề chỉ lưu cảnh và cảnh không ở Chương nào.
     pub chapter: Option<ChapterId>,
@@ -202,6 +206,7 @@ pub fn create_proposition(
             let mut expected = r.answers.clone();
             expected.sort();
             if p.question != r.question
+                || p.note != r.note
                 || turn_read::start_of(tx, ctx, id)? != r.start
                 || texts != expected
                 || roles != p.participants
@@ -218,8 +223,8 @@ pub fn create_proposition(
         create_object(tx, id, "prop_proposition", Some(story.0), now)?;
         tx.execute(
             "INSERT INTO prop_propositions(context_id, proposition_id, question, start_chapter_id,
-                 start_scene_id, start_scene_kind, start_before_story, created_utc_ms)
-             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+                 start_scene_id, start_scene_kind, start_before_story, created_utc_ms, note)
+             VALUES(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
             params![
                 ctx.to_bytes(),
                 id.as_bytes(),
@@ -228,7 +233,8 @@ pub fn create_proposition(
                 r.start.scene().map(Uuid::into_bytes),
                 r.start.scene().map(|_| "tl_scene"),
                 r.start.is_before_story(),
-                now
+                now,
+                r.note
             ],
         )?;
         for text in &r.answers {
@@ -278,6 +284,21 @@ pub fn edit_question(v: &Vault, ctx: ContextId, id: Uuid, q: &str) -> Result<(),
              WHERE context_id=?1
              AND proposition_id=?2",
             params![ctx.to_bytes(), id.as_bytes(), q],
+        )?;
+        Ok(())
+    })
+}
+
+/// Đặt ghi chú đúng như tác giả gõ, chữ rỗng là xóa. Gửi lại cùng chữ giữ nguyên nội dung.
+/// Tắt tính năng trả `module.off`, thiếu mệnh đề hoạt động trả `notfound.object`.
+pub fn edit_note(v: &Vault, ctx: ContextId, id: Uuid, note: &str) -> Result<(), AppError> {
+    change(v, ctx, id, |tx, _| {
+        tx.execute(
+            "UPDATE prop_propositions
+             SET note=?3
+             WHERE context_id=?1
+             AND proposition_id=?2",
+            params![ctx.to_bytes(), id.as_bytes(), note],
         )?;
         Ok(())
     })

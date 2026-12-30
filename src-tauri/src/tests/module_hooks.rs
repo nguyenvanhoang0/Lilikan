@@ -259,6 +259,7 @@ impl Case {
             op_id: OpId::new(),
             context_id: self.context,
             question: format!("Ai đốt nhà {}?", op()),
+            note: String::new(),
             start: narrative_place(chapter, scene),
             answers: vec!["Lão Lục".into()],
             participants: vec![],
