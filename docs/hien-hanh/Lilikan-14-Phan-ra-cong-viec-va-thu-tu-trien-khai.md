@@ -226,7 +226,7 @@ Mỗi công việc dùng các trạng thái **Chưa làm**, **Sẵn sàng**, **�
 
 Trong đợt làm đầu tiên, mở đồng thời PT-01–04, định nghĩa phép đo của PT-07, NP-01–03 và chuẩn bị NP-07. Khi hợp đồng và bản thử editor đủ rõ, triển khai luồng **tạo nháp → viết → ghi SQLite → đóng → Viết tiếp → xuất chương**, gắn số đo và kiểm lỗi trong cùng luồng. Hoàn thiện sao lưu cuối phiên/tạo bù, nhập phục hồi và tìm cục bộ trước beta.
 
-Thứ tự triển khai này ưu tiên chứng minh lời hứa “Mở Lilikan là có thể viết ngay” trong bản cài có thể phục hồi. Mô-đun có trong từng bản, ngày mở bán và thời lượng từng giai đoạn được quyết định theo kết quả cùng nguồn lực thực có.
+Thứ tự triển khai này ưu tiên chứng minh yêu cầu “Mở Lilikan là có thể viết ngay” trong bản cài có thể phục hồi. Mô-đun có trong từng bản, ngày mở bán và thời lượng từng giai đoạn được quyết định theo kết quả cùng nguồn lực thực có.
 
 ## 10. Căn cứ và các lựa chọn đề xuất
 
