@@ -449,7 +449,9 @@ for (const [state, message] of [
     await expect(add(page)).toBeDisabled();
     await expect(edit(page, "Bến sông")).toBeDisabled();
     await expect(hide(page, "Bến sông")).toBeDisabled();
-    await expect(page.getByRole("switch")).toBeDisabled();
+    await expect(
+      page.getByRole("switch", { name: "Tô vai trò trong vùng viết" }),
+    ).toBeDisabled();
     await expect(page.getByRole("radio", { name: "Segoe UI" })).toBeDisabled();
     await expect(
       page.getByRole("radio", { name: "Lớn", exact: true }),
@@ -476,11 +478,15 @@ test("undoing a list change keeps the font chosen in between", async ({
   await open(page);
   await hide(page, "Địa danh ven sông").click();
   await choose(page, "Segoe UI");
-  await page.getByRole("switch").click();
+  await page
+    .getByRole("switch", { name: "Tô vai trò trong vùng viết" })
+    .click();
   await undo(page).click();
   await expect(row(page, "Địa danh ven sông")).not.toContainText("Đã ẩn");
   await expect(page.getByRole("radio", { name: "Segoe UI" })).toBeChecked();
-  await expect(page.getByRole("switch")).toBeChecked();
+  await expect(
+    page.getByRole("switch", { name: "Tô vai trò trong vùng viết" }),
+  ).toBeChecked();
 });
 
 test("a link opens the right list with focus on its item", async ({ page }) => {
