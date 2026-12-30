@@ -181,6 +181,7 @@ pub fn search_ideas(
     })
 }
 
+/// Ý khớp chữ tìm trong phạm vi, gồm cả ý Thư viện mà Truyện đang dùng chung (phiếu P-F12).
 pub(super) fn scoped_hits(
     vault: &Vault,
     conn: &Connection,
@@ -188,11 +189,43 @@ pub(super) fn scoped_hits(
     archived: bool,
     text: &str,
 ) -> Result<HashSet<Uuid>, AppError> {
-    let target = scope_target(conn, scope_id)?;
+    scope_target(conn, scope_id)?;
     // Lưu trữ dùng lối liệt kê riêng, kể cả khi chỉ mục còn đoạn cũ.
     if archived {
         return Ok(HashSet::new());
     }
+    let mut ideas = owned_hits(vault, conn, scope_id, text)?;
+    let shared = conn
+        .prepare(
+            "SELECT r.object_id, o.owner_scope_id FROM scope_shared_refs r
+             JOIN objects o ON o.object_id = r.object_id
+             WHERE r.using_scope_id = ?1 AND r.object_kind = 'idea'",
+        )?
+        .query_map([scope_id.as_bytes()], |row| {
+            Ok((Uuid::from_bytes(row.get(0)?), Uuid::from_bytes(row.get(1)?)))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    // Bản gốc nằm ở chỉ mục của Thư viện. Truyện không dùng ý nào thì không tìm thêm lượt thứ hai.
+    if let Some((_, library_id)) = shared.first() {
+        let found = owned_hits(vault, conn, *library_id, text)?;
+        ideas.extend(
+            shared
+                .iter()
+                .map(|(id, _)| *id)
+                .filter(|id| found.contains(id)),
+        );
+    }
+    Ok(ideas)
+}
+
+// Ý do đúng phạm vi này sở hữu. Công tắc của chính phạm vi đó quyết định đọc thêm đoạn bị N5 ẩn.
+fn owned_hits(
+    vault: &Vault,
+    conn: &Connection,
+    scope_id: Uuid,
+    text: &str,
+) -> Result<HashSet<Uuid>, AppError> {
+    let target = scope_target(conn, scope_id)?;
     let Some(context_id) = root_context(conn, scope_id)? else {
         return Ok(HashSet::new());
     };

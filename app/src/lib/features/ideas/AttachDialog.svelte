@@ -18,17 +18,23 @@
     title: string;
     // Một Truyện thì cố định, không hiện ô chọn.
     stories: readonly IdeaScope[];
+    // Mục «Bản thảo ở Thư viện» trong `stories`, nếu có.
+    looseId?: string;
     attached: readonly { readonly target_id: string }[];
     load: (storyId: string) => Promise<readonly AttachTarget[]>;
     // Trả câu lỗi thì hộp ở lại. Trả hàm là đã xong: hàm chạy sau khi hộp đóng và trả focus, vì `Toast` nhớ phần
     // tử đang có focus lúc hiện.
-    onsubmit: (target: AttachTarget) => AttachOutcome | Promise<AttachOutcome>;
+    onsubmit: (
+      target: AttachTarget,
+      storyId: string,
+    ) => AttachOutcome | Promise<AttachOutcome>;
   }
 
   let {
     open = $bindable(),
     title,
     stories,
+    looseId,
     attached,
     load,
     onsubmit,
@@ -51,7 +57,10 @@
 
   const taken = $derived(new Set(attached.map((use) => use.target_id)));
   const indexed = $derived(
-    targets.map((target) => ({ target, folded: foldVi(target.label) })),
+    targets.map((target) => ({
+      target,
+      folded: foldVi([target.label, target.preview ?? ""].join("\n")),
+    })),
   );
   const matches = $derived.by(() => {
     const needle = foldVi(query.trim());
@@ -128,7 +137,7 @@
     if (!sent || sending) return;
     sending = true;
     error = "";
-    const outcome = await onsubmit(sent);
+    const outcome = await onsubmit(sent, storyId);
     sending = false;
     if (typeof outcome === "string") {
       error = outcome;
@@ -175,7 +184,13 @@
         </div>
       {:else if visible.length === 0}
         <p>
-          {t(targets.length ? "ideas.attach.no_match" : "ideas.attach.empty")}
+          {t(
+            targets.length
+              ? "ideas.attach.no_match"
+              : storyId === looseId
+                ? "ideas.attach.empty_loose"
+                : "ideas.attach.empty",
+          )}
         </p>
       {:else}
         <div class="scroll">
@@ -193,7 +208,10 @@
                 onclick={() => choose(item)}
                 onkeydown={(event) => onKeydown(event, index)}
               >
-                <span>{item.label}</span>
+                <span>
+                  {item.label}
+                  {#if item.preview}<small>{item.preview}</small>{/if}
+                </span>
                 <small>
                   {t(`ideas.attach.kind.${item.kind}`)}
                   {#if taken.has(item.id)}· {t("ideas.attach.taken")}{/if}
@@ -269,6 +287,10 @@
   li span {
     min-inline-size: 0;
     overflow-wrap: anywhere;
+  }
+
+  li span small {
+    display: block;
   }
 
   li small {

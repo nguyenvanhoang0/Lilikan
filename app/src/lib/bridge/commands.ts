@@ -67,6 +67,9 @@ import {
   ideaUseSet,
   ideaUseDetach,
   ideaUseRestore,
+  ideaShare,
+  ideaUnshare,
+  ideaCopy,
   ideaTagRename,
   ideaTagRemove,
   tlTimelineAllList,
@@ -160,6 +163,9 @@ export interface WritingCommands {
   readonly ideaUseSet: typeof ideaUseSet;
   readonly ideaUseDetach: typeof ideaUseDetach;
   readonly ideaUseRestore: typeof ideaUseRestore;
+  readonly ideaShare: typeof ideaShare;
+  readonly ideaUnshare: typeof ideaUnshare;
+  readonly ideaCopy: typeof ideaCopy;
   readonly ideaTagRename: typeof ideaTagRename;
   readonly ideaTagRemove: typeof ideaTagRemove;
   readonly tlTimelineAllList: typeof tlTimelineAllList;
@@ -268,6 +274,9 @@ export const TAURI_COMMANDS: WritingCommands & typeof SEARCH_TAURI_COMMANDS = {
   ideaUseSet,
   ideaUseDetach,
   ideaUseRestore,
+  ideaShare,
+  ideaUnshare,
+  ideaCopy,
   ideaTagRename,
   ideaTagRemove,
   tlTimelineAllList,

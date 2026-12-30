@@ -833,21 +833,24 @@ export function sampleCommands(
     const chapter = state.chapters.find((item) => item.chapter_id === id);
     const doc = state.docs[id];
     const scene = timelineBook().scenes.find((item) => item.scene_id === id);
+    const contextId = (doc ?? scene)?.context_id;
     const home = state.stories.find((item) =>
       chapter
         ? item.story.story_id === chapter.story_id
-        : item.context_id === (doc ?? scene)?.context_id,
+        : item.context_id === contextId,
     );
-    if (!home || !(chapter ?? doc ?? scene)) return undefined;
+    // Nháp rời ở Thư viện không thuộc Truyện nào (phiếu P-F12).
+    const loose = contextId === SAMPLE_WORKSPACE.library_context_id;
+    if (!(home || loose) || !(chapter ?? doc ?? scene)) return undefined;
     const archived = (chapter ?? doc ?? scene)?.archived === true;
     return {
       target_kind: chapter ? "chapter" : doc ? "doc" : "tl_scene",
       target_state: archived ? "archived" : "available",
       target_title: (chapter ?? doc ?? scene)?.title ?? null,
       chapter_no: chapter?.chapter_no ?? null,
-      story_id: home.story.story_id,
-      story_title: home.story.title,
-      context_id: home.context_id,
+      story_id: home?.story.story_id ?? null,
+      story_title: home?.story.title ?? null,
+      context_id: home?.context_id ?? SAMPLE_WORKSPACE.library_context_id,
       open_doc_id: archived
         ? null
         : chapter

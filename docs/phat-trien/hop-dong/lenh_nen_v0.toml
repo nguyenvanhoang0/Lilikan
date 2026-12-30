@@ -78,7 +78,7 @@ tr_term_remove = { loai = "mutation", buoc = 7, mo_ta = "Gỡ thuật ngữ còn
 tr_term_missing_list = { loai = "query", buoc = 7, mo_ta = "Hồ sơ đang dùng của Truyện chưa có thuật ngữ ở cặp này và chưa có tên bản dịch ở ngôn ngữ đích, tối đa 200 dòng kèm tổng số (dùng: P-E12)" }
 idea_create = { loai = "mutation", buoc = 7, mo_ta = "Ghi nhanh ý tưởng qua create_idea (P-M16); op_id là ID ý mới, gửi lại trả cùng ID (dùng: B41, TL 20/12)" }
 idea_update = { loai = "mutation", buoc = 7, mo_ta = "Sửa tiêu đề, nội dung ý qua edit_idea theo expected_rev, expected_title; trả revision_id mới, revision cũ trả conflict.stale (dùng: B41, TL 20/12, sửa 21/12)" }
-idea_get = { loai = "query", buoc = 7, mo_ta = "Một ý: read_idea kèm thẻ (tags_for_idea) và tóm tắt lượt dùng (summarize_idea_uses) (dùng: B41, TL 20/12)" }
+idea_get = { loai = "query", buoc = 7, mo_ta = "Một ý: read_idea kèm thẻ (tags_for_idea) và tóm tắt lượt dùng (summarize_idea_uses), ý nguồn của bản sao (copied_from) và các Truyện đang dùng chung (used_in) (dùng: B41, F12, TL 20/12, sửa 30/12)" }
 idea_list = { loai = "query", buoc = 7, mo_ta = "Danh sách ý theo phạm vi (trống là mọi Truyện và Thư viện) và bộ lọc (list_ideas); có chữ tìm thì qua search_ideas; target_id chỉ lấy ý đang gắn vào Chương, Doc bản thảo hoặc cảnh đó, loại dùng xét trên đúng đích (dùng: B41, B46, E29, TL 20/12, sửa 25/12, 29/12)" }
 idea_lifecycle_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi vòng đời Mới, Giữ, Để sau qua set_idea_lifecycle; kiểm idea.review (dùng: B41, TL 20/12)" }
 idea_archive = { loai = "mutation", buoc = 7, mo_ta = "Lưu trữ ý qua archive_idea (dùng: B41, TL 20/12)" }
@@ -93,6 +93,9 @@ idea_use_attach = { loai = "mutation", buoc = 7, mo_ta = "Gắn ý vào bản th
 idea_use_set = { loai = "mutation", buoc = 7, mo_ta = "Đổi loại một lượt dùng: Tham khảo, Dự định dùng, Đã dùng, qua set_idea_use_code (dùng: E06, TL 25/12, sửa 29/12)" }
 idea_use_detach = { loai = "mutation", buoc = 7, mo_ta = "Gỡ một lượt dùng qua detach_idea_use, lấy lại được (dùng: E06, TL 25/12, sửa 29/12)" }
 idea_use_restore = { loai = "mutation", buoc = 7, mo_ta = "Lấy lại lượt dùng đã gỡ qua restore_idea_use (P-M61) (dùng: E06, TL 25/12, sửa 29/12)" }
+idea_share = { loai = "mutation", buoc = 7, mo_ta = "Dùng ý Thư viện trong một Truyện, vẫn một bản, qua share_idea; Ý tưởng tắt ở Truyện đó trả module.off; op_id không lưu vì gửi lại cho cùng kết quả (dùng: F12, TL 30/12)" }
+idea_unshare = { loai = "mutation", buoc = 7, mo_ta = "Thôi dùng ý trong một Truyện qua unshare_idea, giữ ý và nơi dùng đã ghi; op_id không lưu vì gửi lại cho cùng kết quả (dùng: F12, TL 30/12)" }
+idea_copy = { loai = "mutation", buoc = 7, mo_ta = "Sao chép ý cùng thẻ sang phạm vi khác, có dấu nguồn, qua copy_idea; op_id là ID bản mới (dùng: F12, TL 30/12)" }
 idea_review_open = { loai = "query", buoc = 7, mo_ta = "Lượt duyệt đang dở của phạm vi qua view_review, trống được: thẻ đang dừng, vị trí, bước hoàn tác gần nhất; không ghi vị trí, kho chỉ đọc vẫn đọc được (dùng: E29; P-E52, TL 29/12)" }
 idea_review_begin = { loai = "mutation", buoc = 7, mo_ta = "Mở lượt duyệt mới, thay lượt trước của phạm vi, qua begin_review; kiểm idea.review; trả ready hoặc index_pending (gọi lại cùng op_id) (dùng: E29; P-E52, TL 29/12)" }
 idea_review_next = { loai = "mutation", buoc = 7, mo_ta = "Thẻ kế qua next_card, bỏ qua ý đã mất hoặc ra khỏi bộ lọc; trả card, done hoặc index_pending kèm vị trí, tổng (dùng: E29; P-E52, TL 29/12)" }
