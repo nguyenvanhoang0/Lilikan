@@ -18,5 +18,7 @@ mod measure;
 mod merge;
 #[path = "proposition_package/note.rs"]
 mod note;
+#[path = "proposition_package/quote.rs"]
+mod quote;
 #[path = "proposition_package/restore.rs"]
 mod restore;

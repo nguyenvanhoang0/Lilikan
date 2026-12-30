@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 04:50 (UTC+07:00)
 - **Ảnh hưởng đến** hồ sơ Wiki, khung bên.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-83 (đỏ). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 6, 9.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-83 (đỏ). TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 6, 9. TL sửa 31/12 theo [đối chiếu mục đích 5:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0514-du-kien-theo-moc.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) ([P-F15](P-F15-goi-ho-so-khi-dang-viet.md) đã gộp #1434); **Mở khóa** —
@@ -28,7 +28,7 @@ Hạnh nền «Sức khỏe: khỏe», đã ghi «cụt hai ngón» từ Chươn
 | 1 | Ca ở Mục tiêu | như Mục tiêu |
 | 1b | Hạnh mất ngón ở cảnh 12.2, đang viết cảnh 12.3, rồi lên cảnh 12.1 | «cụt hai ngón»; «khỏe» |
 | 2 | Trường không có bản ghi theo Chương | giá trị nền như nay, không ghi thêm gì |
-| 3 | Có bản ghi nhưng chỗ đang viết trống: trước bản ghi đầu, hay sau khi bản ghi cuối đã hết | giá trị nền, chữ nhạt, «giá trị chung của hồ sơ» |
+| 3 | Có bản ghi nhưng chỗ đang viết trống: trước bản ghi đầu, hay sau khi bản ghi cuối đã hết | giá trị nền, chữ nhạt, «giá trị chung của hồ sơ»; riêng chỗ trống **do gỡ** thì ghi «chưa có bản ghi», không hiện giá trị nền (P-G14 ca 15b) |
 | 4 | Con trỏ sang Chương khác, đổi khung đang sửa | khung bên đổi theo; đang đọc dở thì không nháy, không mất chỗ cuộn |
 | 5 | Mở từ Thư viện, từ Wiki | có ô chọn Chương, mặc định «Giá trị chung»; trường có bản ghi thêm «đổi theo Chương» |
 | 6 | Cần đối chiếu; chưa xác định; nhiều điều cùng lúc | nói đúng như lưới Wiki × Timeline |

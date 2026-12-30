@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** nhập gói, Wiki, Lịch; [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md), [P-E28](P-E28-noi-man-nhap-goi.md).
-- **Bản sửa của** Không có. Không có. Tách 31/12 từ [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). Nguồn: duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184), [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226).
+- **Bản sửa của** Không có. Không có. Tách 31/12 từ [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md) theo mô phỏng [#1538](https://github.com/nguyenvanhoang0/Lilikan/pull/1538). Nguồn: duyệt [#1184](https://github.com/nguyenvanhoang0/Lilikan/pull/1184), [#1198](https://github.com/nguyenvanhoang0/Lilikan/pull/1198), [#1226](https://github.com/nguyenvanhoang0/Lilikan/pull/1226). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md).
 
 - **Làn** A · **Bước** Đợt 4 (8C) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-M88](P-M88-lay-ban-goi-cho-ho-so-wiki-va-y-tuong.md) đã gộp #1184) ([P-M99](P-M99-codec-goi-lich.md) đã gộp #1198); **Mở khóa** —
@@ -38,6 +38,8 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 |---|---|---|
 | 1 | Nhập gói có lượt gộp, rồi nhập lại đúng gói đó | xong, không thêm gì |
 | 2 | Như trên, chọn Giữ cho mọi mục khác nhau | xong, máy giữ nguyên |
+| 2b | Xuất gói khi Lão Lục đang gộp vào Ông Sáu; ở máy **hoàn tác gộp**, rồi nhập lại gói, chọn Giữ hết | xong, theo máy: hai hồ sơ vẫn rời, không dựng chuyển hướng. Nay `conflict.state` dù chữ của gói đã ghi xong |
+| 2c | Ngược lại: gói đã hoàn tác gộp, máy còn gộp, Giữ hết | xong, máy vẫn gộp |
 | 3 | Lượt nhập thật sự không ghi được gì mà biên nhận nói có | vẫn `db.integrity` |
 | 4 | Gói đã gỡ giờ của cảnh, máy còn giờ; Lấy cảnh đó | bỏ giờ ở máy; xem trước báo cảnh đó có khác |
 | 5 | Máy kia gộp Ông Sáu vào Hạnh; máy này Giữ Hạnh | dựng chuyển hướng về Hạnh ở máy, không để Ông Sáu thành hồ sơ rời |
@@ -51,6 +53,7 @@ Máy bàn đã gộp «Lão Lục» vào «Ông Sáu». Chiều nay nhập lại
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - Ca 1, 2: bản ghi gộp giống hệt máy thì codec trả «dùng lại» như các bản ghi khác, để biên nhận không tính là đã lấy. Không sửa `resume.rs` để cho qua.
+- Ca 2b, 2c: cùng một lượt gộp mà chỉ khác trạng thái hoàn tác thì theo máy, codec trả «dùng lại», hậu kiểm dùng chung luật đó. **Lấy** bản gói của hồ sơ liên quan thì vẫn chặn bằng `merge_state` như ca 8 của P-M88.
 - Ca 4: codec của M5 biết cha được Lấy mà gói không có con thì bỏ con ở máy.
 - Ca 6: lấy từ `import_receipts.target_scope_id` khi chạy tiếp.
 - [P-A89](P-A89-kiem-cheo-quyet-dinh-truoc-khi-nhap.md), [P-G28](P-G28-nhap-goi-nhan-chuong-doi-ten.md), #1411, #1488 chạm cùng thư mục: bên gộp sau lấy `main`.

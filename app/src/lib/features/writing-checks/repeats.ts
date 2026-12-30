@@ -10,6 +10,9 @@ export interface Occurrence {
   readonly index: number;
   readonly paragraphNo: number;
   readonly range: TextRange;
+  // Từ lặp kèm tiếng bên cạnh, để biết là lặp thật hay không; cụm từ thì vắng.
+  // Chỉ tính cho cụm được báo.
+  readonly place?: () => string;
 }
 
 export interface Candidate {
@@ -39,14 +42,42 @@ const repeatsPrevious = (previous: Token, token: Token | undefined) =>
   previous.paragraph === token.paragraph &&
   TOUCHING.test(token.paragraph.text.slice(previous.end, token.start));
 
+const between = (first: Token, last: Token): string =>
+  first.paragraph.text.slice(first.start, last.end);
+
+// «thành phố», «trở thành»: ưu tiên tiếng sau, rồi tiếng trước; tiếng có nghĩa đứng trước hư từ và tên.
+function placeOf(
+  tokens: readonly Token[],
+  from: number,
+  to: number,
+  functionWords: ReadonlySet<string>,
+): string {
+  const first = tokens[from];
+  const last = tokens[to];
+  const next = tokens[to + 1] as Token | undefined;
+  const previous = tokens[from - 1] as Token | undefined;
+  const touches = (a: Token, b: Token) =>
+    a.sentence === b.sentence &&
+    TOUCHING.test(a.paragraph.text.slice(a.end, b.start));
+  const after = next && touches(last, next) ? next : undefined;
+  const before = previous && touches(previous, first) ? previous : undefined;
+  if (after && (!functionWords.has(after.key) || !before))
+    return between(first, after);
+  if (before && (!functionWords.has(before.key) || !after))
+    return between(before, last);
+  return after ? between(first, after) : between(first, last);
+}
+
 // Các từ có từ `minimum` lần trở lên trong cả bài; chưa xét khoảng cách.
 export function repeatedWords(
   tokens: readonly Token[],
   minimum: number,
+  functionWords: ReadonlySet<string>,
 ): Candidate[] {
   const byKey = new Map<string, Occurrence[]>();
   for (let at = 0; at < tokens.length; at += 1) {
-    const first = tokens[at];
+    const from = at;
+    const first = tokens[from];
     let last = first;
     while (repeatsPrevious(last, tokens[at + 1])) {
       at += 1;
@@ -54,9 +85,14 @@ export function repeatedWords(
     }
     // Tiêu đề không thuộc câu nào nên không báo lặp.
     if (first.plain || first.sentence < 0) continue;
+    const to = at;
+    const occurrence = {
+      ...occurrenceOf(first, last),
+      place: () => placeOf(tokens, from, to, functionWords),
+    };
     const known = byKey.get(first.key);
-    if (known) known.push(occurrenceOf(first, last));
-    else byKey.set(first.key, [occurrenceOf(first, last)]);
+    if (known) known.push(occurrence);
+    else byKey.set(first.key, [occurrence]);
   }
   return [...byKey]
     .filter(([, occurrences]) => occurrences.length >= minimum)

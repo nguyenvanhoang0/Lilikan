@@ -5,6 +5,7 @@
 //! ```sh
 //! cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture medium
 //! cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture automatic_library
+//! cargo test --release -p lilikan-core --test large_vault -- --ignored --nocapture search_two_million
 //! ```
 //!
 //! `large` khớp cả hai biến thể cỡ lớn. Kho nằm trong thư mục tạm; đổi ổ bằng `TMPDIR`
@@ -28,6 +29,8 @@ mod corpus;
 mod measure;
 #[path = "large_vault/report.rs"]
 mod report;
+#[path = "large_vault/search.rs"]
+mod search;
 #[path = "large_vault/vault.rs"]
 mod vault;
 #[path = "large_vault/words.rs"]
@@ -126,8 +129,8 @@ fn tiny_vault_matches_counts_and_runs_every_measurement() {
     assert_eq!(absent, Tally::default());
 
     check_reopen_waits_for_the_last_holder(&mut large);
-    let (_, counts) = large.query("và", &large.stories[0]);
-    assert_eq!(counts.segments, common.segments);
+    let (_, result) = large.query("và", &large.stories[0]);
+    assert_eq!(result.counts.segments, common.segments);
     // P-A92: gói tự động, lưu khi đang chụp, hủy. Chạy sau cùng vì để lại chữ chưa vào chỉ mục, mà mở lại
     // kho thì chờ chỉ mục bắt kịp.
     let automatic = measure::automatic_library(&large, 2, &[Duration::ZERO]);
@@ -280,4 +283,38 @@ fn large_ten_stories() {
 #[ignore = "measurement, about an hour with --release"]
 fn large_single_story() {
     measure(&Size::LARGE_SINGLE_STORY);
+}
+
+/// Phép đo của P-C35: chỉ tìm kiếm, thêm phạm vi hẹp, lọc loại và ô tìm ở trang Ý tưởng. Mỗi nhóm tối đa
+/// nửa phút, nên cỡ vừa xong trong vài phút.
+fn measure_search(size: &Size) {
+    let _alone = ONE_AT_A_TIME.lock().unwrap_or_else(PoisonError::into_inner);
+    let large = build(size);
+    let volume = search::add_cases(&large, size);
+    large.rebuild_index();
+    let limits = Limits {
+        runs: usize::try_from(setting("hieu_nang", "mau_p95")).unwrap(),
+        budget: Duration::from_secs(30),
+    };
+    let groups = search::run(&large, volume, limits);
+    let machine = Machine::read(large.folder());
+    report::print(size, &large.audit(), groups.as_slice(), &machine);
+}
+
+#[test]
+#[ignore = "measurement, run with --release"]
+fn search_two_million_words() {
+    measure_search(&Size::MEDIUM);
+}
+
+#[test]
+#[ignore = "measurement, run with --release"]
+fn search_twenty_million_words_ten_stories() {
+    measure_search(&Size::LARGE);
+}
+
+#[test]
+#[ignore = "measurement, run with --release"]
+fn search_twenty_million_words_single_story() {
+    measure_search(&Size::LARGE_SINGLE_STORY);
 }

@@ -417,7 +417,7 @@ fn search_finds_chapter_title() {
                 query: "Hạnh",
                 limit,
                 doc_kinds: None,
-                source_parts: None,
+                sources: None,
             },
         )
         .unwrap()

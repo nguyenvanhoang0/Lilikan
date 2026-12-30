@@ -439,7 +439,7 @@ fn search() {
                 scope: SearchScope::Context(ctx),
                 limit,
                 doc_kinds: None,
-                source_parts: None,
+                sources: None,
             },
         )
         .unwrap()

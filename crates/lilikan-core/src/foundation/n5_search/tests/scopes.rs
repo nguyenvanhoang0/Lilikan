@@ -1,4 +1,4 @@
-use std::{num::NonZeroU32, sync::atomic::AtomicBool};
+use std::{num::NonZeroU32, sync::Arc};
 
 use rusqlite::params;
 use uuid::Uuid;
@@ -106,7 +106,7 @@ impl StoryContext {
                 scope: SearchScope::Context(self.context),
                 limit,
                 doc_kinds: None,
-                source_parts: None,
+                sources: None,
             },
         )
         .unwrap()
@@ -134,13 +134,7 @@ impl MovedDoc {
         let revision = save(&editor, doc, MOVED_TEXT);
         let survivor = from.doc(&editor, "Bản thảo khác");
         save(&workspace.editor(), survivor, SHARED_TITLE);
-        run_search_index(
-            workspace.search(),
-            BATCH_LIMIT,
-            NOW,
-            &AtomicBool::new(false),
-        )
-        .unwrap();
+        run_search_index(workspace.search(), BATCH_LIMIT, NOW, &Arc::default()).unwrap();
         let generation = search_status(workspace.vault()).unwrap().generation;
         assert_eq!(
             from.query(&workspace, MOVED_TEXT, BATCH_LIMIT)[0].source_id,
@@ -335,7 +329,7 @@ fn p_c12_searches_published_index_during_an_update() {
     let (result, ()) = block_database_write(
         &workspace,
         DbFile::Index,
-        || run_search_index(index, BATCH_LIMIT, NOW, &AtomicBool::new(false)),
+        || run_search_index(index, BATCH_LIMIT, NOW, &Arc::default()),
         |_| {
             let status = search_status(vault).unwrap();
             assert!(status.updating);

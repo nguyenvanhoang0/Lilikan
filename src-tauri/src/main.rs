@@ -25,6 +25,7 @@ mod vault;
 mod version;
 mod wiki;
 mod window_recovery;
+mod window_state;
 
 use std::{num::NonZeroUsize, path::PathBuf, time::Instant};
 
@@ -191,6 +192,18 @@ fn register_commands<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Bu
         calendar::cal_scene_time_clear,
         calendar::cal_scene_time_restore,
         calendar::cal_scene_time_preview,
+        calendar::cal_event_list,
+        calendar::cal_event_create,
+        calendar::cal_event_update,
+        calendar::cal_event_archive,
+        calendar::cal_event_restore,
+        calendar::cal_event_time_set,
+        calendar::cal_event_order_set,
+        calendar::cal_event_scene_link,
+        calendar::cal_event_scene_unlink,
+        calendar::cal_event_conflict_get,
+        calendar::cal_origin_get,
+        calendar::cal_origin_set,
         journey::jour_session_list,
         journey::jour_note_list,
         journey::jour_note_add,
@@ -391,11 +404,21 @@ fn main() -> Result<(), AppError> {
                     .blocking_pick_file()
                     .and_then(|file| file.into_path().ok())
             });
+            let window_memory = window_state::WindowMemory::load(&directory)?;
             setup_desktop(app, directory, pick_folder, pick_zip, pick_image, started)?;
+            app.manage(window_memory);
+            // Cửa sổ chính được dựng ẩn (`tauri.conf.json`); đặt cỡ và chỗ đứng xong mới hiện.
+            if let Some(window) = app.get_webview_window(window_recovery::MAIN_WINDOW) {
+                window_state::restore(&window);
+                window.show()?;
+            }
             Ok(())
         })
         .build(tauri::generate_context!())
         .map_err(|error| AppError::new("internal.bug").with_detail(error.to_string()))?;
-    app.run(window_recovery::run_event);
+    app.run(|app, event| {
+        window_state::run_event(app, &event);
+        window_recovery::run_event(app, event);
+    });
     Ok(())
 }
