@@ -1,6 +1,6 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 c9486b0d31433c7aeb8a9a8c2c7a90539704136e333afe8cbacd9fbf0e787b6c
-// docs/phat-trien/hop-dong/loi.toml · SHA-256 6bf359d0598025a1277e31e5a17475c2a78664e18a4cb19714bc78a627458f29
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 993b6834e98acadb6397547498fae0b4734f4826f666ad275cc98d1ddd68b188
+// docs/phat-trien/hop-dong/loi.toml · SHA-256 d545fb78fa5c50530a0a02c91fdf871713430f4eaa8221997c64416cd6def39e
 
 import { invoke } from "@tauri-apps/api/core";
 import type { AppError } from "../../types/gen/AppError";
