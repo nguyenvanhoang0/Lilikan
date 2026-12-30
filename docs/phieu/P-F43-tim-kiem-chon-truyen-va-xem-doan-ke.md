@@ -51,6 +51,7 @@ Mở app, bấm Tìm kiếm từ Thư viện, gõ «ông Sáu»: ô «Trong» c�
 - Đoạn kề đọc khi chọn kết quả, không đọc cho cả danh sách.
 - [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) xong thì hàng 9 bỏ câu và lối của Wiki.
 - Khi `stalled` đúng thì màn đọc trạng thái thưa hơn (nay mỗi 250 ms).
+- Kẹt thì mỗi câu tìm **mới** được thử lại một lần, cách lần trước ít nhất 30 giây (P-G26); màn không cần nút.
 
 ## Miền hỗ trợ
 

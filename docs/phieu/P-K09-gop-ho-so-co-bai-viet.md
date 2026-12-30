@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 07:00 (UTC+07:00)
 - **Ảnh hưởng đến** gộp hồ sơ ([P-E30](P-E30-noi-gop-ho-so-wiki.md)).
-- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 3, 4 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1395](https://github.com/nguyenvanhoang0/Lilikan/pull/1395).
+- **Bản sửa của** Không có. Tách 29/12 (TL) từ [P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) theo mô phỏng [#1076](https://github.com/nguyenvanhoang0/Lilikan/pull/1076). **Bản đầu**: TL kiểm lại số dòng và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 3, 4 (TL 29/12). TL sửa 30/12 theo mô phỏng [#1395](https://github.com/nguyenvanhoang0/Lilikan/pull/1395). TL chốt 30/12 theo mô phỏng vòng 2 [#1404](https://github.com/nguyenvanhoang0/Lilikan/pull/1404).
 
-- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1395 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 3 (7B) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N0) · **Mô phỏng** #1404 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** [P-K22](P-K22-gop-ho-so-giu-du-truong.md)
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K09`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**12 mục · khoảng 3.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K09`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -22,6 +22,9 @@
 | 7 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 150–175 | 150–175 | 86 |
 | 8 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 62–80 | 62–80 | 47 |
 | 9 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 190–226 | 190–226 | 150 |
+| 10 | `crates/lilikan-core/src/foundation/n3_editor/empty_drafts.rs` | dòng 1–36 | 1–36 | 134 |
+| 11 | `crates/lilikan-core/src/modules/m02_wiki/package/capture.rs` | dòng 118–128 | 118–128 | 24 |
+| 12 | `crates/lilikan-core/src/modules/m02_wiki/package/records.rs` | dòng 350–366 | 350–366 | 71 |
 
 ## Mục tiêu
 
@@ -35,7 +38,7 @@
 4. **Mục nhỏ mà cả hai có bài** (hai bản sao của một hồ sơ Dùng chung có mã mục nhỏ giống nhau): Wiki chỉ có hai cấp mục, nên mục mới đặt **cùng cấp**, dưới cùng mục lớn, ngay sau mục trùng.
 5. **Cờ ẩn:** không đổi cờ của mục sẵn có ở đích. Đích chưa có mục thì thêm mục mang cờ của nguồn. Nguồn đang ẩn mà đích đang hiện mục cùng mã: bài nguồn thành mục nhỏ «Từ hồ sơ …» **ở trạng thái ẩn**, kể cả khi đích chưa có bài. **Không làm lộ chữ đang ẩn:** mục nhỏ của nguồn đang khuất vì mục lớn cha ẩn thì sang đích cũng ở trạng thái ẩn, dù mục lớn ở đích đang hiện.
 6. **Mục nhỏ chỉ có ở nguồn:** giữ mã; thiếu mục lớn thì thêm mục lớn trước; trùng tên dưới cùng cha thì thêm số; giữ cờ ẩn.
-7. **Bài rỗng** là bài **chưa từng** có chữ, không ghi chú, neo hay liên kết tên (`has_empty_history`). Từng viết rồi xóa trắng thì vẫn là «có bài», để không giấu lịch sử. Đích rỗng thì dùng bài nguồn, không thêm mục nhỏ. Nguồn rỗng, hoặc cả hai rỗng: không chuyển gì.
+7. **Bài rỗng** là bài **chưa từng** có chữ, không ghi chú, neo hay liên kết tên. Dùng một hàm mới của N3, `is_empty_body_doc`: tên trống, không `doc_notes`, không `text_anchors`, `has_empty_history` đúng. **Không** dùng `is_empty_doc`: hàm đó coi mọi Doc có mô-đun trỏ tới là không rỗng, mà bài của mục luôn có `wiki_sections` trỏ tới. Từng viết rồi xóa trắng thì vẫn là «có bài», để không giấu lịch sử. Đích rỗng thì dùng bài nguồn, không thêm mục nhỏ. Nguồn rỗng, hoặc cả hai rỗng: không chuyển gì.
 8. **Hoàn tác** xét từ mục nhỏ lên mục lớn; chỉ đổi ẩn, gập, vị trí thì chưa tính là có gì mới. Gỡ mục đã thêm **nếu mục đó không có gì mới**; nay đã có trường, mục nhỏ hay bài mới thì chỉ trả bài cũ về nguồn và giữ mục ở đích (trường, mục nhỏ chỉ giữ mã mục, gỡ mục là chúng không còn hiện ở đâu). Trả từng bài về đúng hồ sơ, đúng mục, cả bài rỗng của đích. **Bài đã sửa sau khi gộp vẫn hoàn tác được,** về hồ sơ cũ kèm phần vừa sửa, không mất chữ; luật từ chối của trường (dữ liệu khác đã đổi) giữ như nay.
 
 ## Bảng ca
@@ -56,7 +59,7 @@
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/` gồm `lifecycle.rs`, `lifecycle/`, `section.rs`, `package/copies.rs`, `package/capture.rs`, `package/records.rs`, `profile.rs`, `lifecycle/purge.rs` và bộ thử. Không migration (nhật ký gộp là JSON), không lệnh mới.
+`crates/lilikan-core/src/modules/m02_wiki/` gồm `lifecycle.rs`, `lifecycle/`, `section.rs`, `package/copies.rs`, `package/capture.rs`, `package/records.rs`, `profile.rs`, `lifecycle/purge.rs` và bộ thử. Không migration (nhật ký gộp là JSON), không lệnh mới. Thêm `n3_editor/empty_drafts.rs`, `n3_editor/mod.rs` (chỉ hàm trên, `is_empty_doc` gọi lại phần chung).
 
 ## Hợp đồng
 

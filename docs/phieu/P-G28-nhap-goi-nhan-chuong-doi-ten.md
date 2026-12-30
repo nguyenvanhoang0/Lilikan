@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 12:45 (UTC+07:00)
 - **Ảnh hưởng đến** Nhập gói.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-145. TL đã đọc `import/items.rs`: khác `doc_placement`, `chapter_doc` hay tên thì mục bị khóa, dù chữ lấy được.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 12:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1215-nhap-xuat.md), MD-145. TL đã đọc `import/items.rs`: khác `doc_placement`, `chapter_doc` hay tên thì mục bị khóa, dù chữ lấy được. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
 
 - **Làn** A · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N1) · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-A64](P-A64-xem-truoc-goi-du-du-lieu.md) đã gộp); **Mở khóa** —
@@ -24,7 +24,7 @@ Chương 14 bắt đầu ở nhà, chưa có tên. Tối viết nốt trên máy
 
 ## Bất biến
 
-1. Nhận từ gói lấy **chữ và tên**; vị trí, Quyển, nhãn, bản chính giữ như máy này.
+1. Nhận từ gói lấy **chữ và tên**; vị trí, Quyển, nhãn, **ngôn ngữ**, bản chính giữ như máy này; khác ngôn ngữ không làm mục bị khóa.
 2. Bản xem trước cho chọn đúng những gì phép nhập làm được, không chặt hơn, không lỏng hơn.
 3. Chữ đang có ở máy trước khi nhận vẫn còn thành mốc, xem lại và khôi phục được, như nay.
 4. Mục bị khóa luôn có lý do.
@@ -41,6 +41,7 @@ Chương 14 bắt đầu ở nhà, chưa có tên. Tối viết nốt trên máy
 | 6 | Bản thảo đổi tên; bản dịch đổi tên | như ca 1, 2 |
 | 7 | Nhập lần hai cùng gói | báo không có gì mới |
 | 8 | Áp «Nhận từ gói» cho tất cả, có mục bị khóa | mục khóa giữ nguyên, kể tên |
+| 9 | Đổi ngôn ngữ ở một máy, viết thêm ở máy kia | nhận chữ và tên; dấu «Ngôn ngữ giữ như máy này» |
 
 ## Phạm vi sửa
 
