@@ -434,6 +434,7 @@ mod restore;
 
 mod archived_volume;
 mod compare;
+mod compare_pasted;
 mod resume;
 
 // Hồi quy A08-B2: khép phiên sau tự lưu, gửi lại, rồi dọn sau cửa sổ kỹ thuật.
