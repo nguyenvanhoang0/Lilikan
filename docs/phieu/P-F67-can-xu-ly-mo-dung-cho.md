@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 14:55 (UTC+07:00)
 - **Ảnh hưởng đến** Cần xử lý, cột Timeline, trang hồ sơ.
-- **Bản sửa của** Không có. Gộp P-G38 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 đến MD-160, MD-162 (phần màn). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md).
+- **Bản sửa của** Không có. Gộp P-G38 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 14:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1416-can-xu-ly.md), MD-158 đến MD-160, MD-162 (phần màn). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), Hợp đồng, UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md), [P-G37](P-G37-can-xu-ly-khong-mo-lai-viec-da-xong.md); **Mở khóa** —
@@ -25,7 +25,7 @@
 
 ## Mục tiêu
 
-Mở Cần xử lý, lọc Quyển 2: «Chương 12 · Bến sớm · mất chỗ gắn», bấm «Gắn lại…», chọn đoạn, xong. Dòng dưới: «Hạnh · Nơi ở: khoảng này nay kết thúc trước khi bắt đầu», bấm «Mở hồ sơ». Nay ba dòng về Hạnh giống hệt nhau, không dòng nào có nút.
+Mở Cần xử lý, lọc Quyển 2: «Chương 12 · Bến sớm · mất chỗ gắn», bấm «Gắn lại…», chọn đoạn, xong. Dòng dưới: «Hạnh · Nơi ở: khoảng này nay kết thúc trước khi bắt đầu», bấm «Mở hồ sơ». Nay ba dòng về Hạnh giống hệt nhau, không dòng nào mở được gì.
 
 ## Bảng ca
 
@@ -36,7 +36,7 @@ Mở Cần xử lý, lọc Quyển 2: «Chương 12 · Bến sớm · mất ch�
 | 3 | Việc của hồ sơ; của cảnh; của Chương, Quyển, bản thảo | mở trang hồ sơ; mở Timeline đúng cảnh; như nay |
 | 4 | Đích đã vào Lưu trữ | nút mở trang Lưu trữ |
 | 5 | Cảnh, ý chưa có tên | dòng đầu hoặc «Cảnh chưa đặt tên», không hiện tên Truyện; lõi chưa trả dòng đầu (P-G37) thì «Cảnh chưa đặt tên» |
-| 6 | Ô lọc Quyển (dropdown), kèm «Ngoài Quyển» | nhớ theo Truyện; số ở thanh trạng thái vẫn tính cả Truyện |
+| 6 | «Nhóm theo» có thêm «Quyển», kèm nhóm «Ngoài Quyển» | nhớ theo Truyện; số ở thanh trạng thái vẫn tính cả Truyện |
 | 7 | «Đánh dấu xong» và «Bỏ qua» | dòng phụ trong menu: «coi như xong, chỉ nhắc lại khi có thay đổi khác» và «không cần sửa, đừng nhắc nữa» |
 | 8 | Quay lại từ nơi đã mở | đúng hàng, đúng bộ lọc |
 | 9 | Kho chỉ đọc; công cụ tắt | mở được, nút ghi mờ kèm lý do |
@@ -48,6 +48,7 @@ Mở Cần xử lý, lọc Quyển 2: «Chương 12 · Bến sớm · mất ch�
 ## Hợp đồng
 
 - **Làm Phần 2 (lõi và lệnh) trước,** mỗi phần một commit.
+- Hình theo A26 bản 30/12: danh sách và trang đọc, mọi nút ở **trang đọc**, không ở hàng. Phiếu này nhận luôn phần đổi hình của Cần xử lý, trên khung danh sách dùng chung (phiếu riêng, đang chờ chủ dự án).
 - Câu lý do ở `review-queue/vi.json`, theo mã của lõi; không hiện mã, không hiện ID.
 - Cảnh thiếu giờ do [P-E40](P-E40-noi-man-lich.md) nối, mệnh đề do [P-E42](P-E42-noi-man-menh-de.md): dùng chung bảng nơi đến ở đây.
 - [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) (#1425) đang sửa cột Timeline: bên gộp sau lấy `main`.
@@ -118,7 +119,7 @@ Cảnh «Bến sớm» báo «Cần gắn lại». Bôi hai đoạn đúng của
 
 ## Không làm
 
-Đổi hình của hàng ngoài dòng phụ và nút.
+Đổi hình của danh sách khác.
 
 ## Bàn giao
 

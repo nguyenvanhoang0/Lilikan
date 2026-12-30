@@ -55,6 +55,7 @@ Cửa sổ thật gọi lệnh thêm «Lão Lục là sư phụ của Hạnh», 
 - Khoảng ở `rel_create`, `rel_spans_set`, `rel_list` nhận và trả `before_story` ([P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md)).
 - Tên hai đầu trả kèm ID hiện hành sau gộp, để màn không phải gọi thêm.
 - `rel_create`, `rel_spans_set`, `rel_update`, `rel_restore` trả thêm danh sách quan hệ «trùng lúc» (vợ chồng, sư phụ; [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) ca 8): là lời nhắc, không phải lỗi.
+- Sau mọi lượt ghi quan hệ, trả kèm kết quả `overlapping_relations` của [P-G06](P-G06-quan-he-ket-thuc-truoc-truyen.md) để màn nhắc.
 
 ## Miền hỗ trợ
 

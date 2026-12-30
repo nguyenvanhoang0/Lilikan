@@ -265,6 +265,28 @@ export function sampleTimelines(source: TimelineSource): Commands {
     };
   }
 
+  // Như lõi: phần đầu tiên của cảnh quyết định Chương, đoạn đầu quyết định thứ tự, mất chỗ thì đứng cuối.
+  function placedIn(
+    scenes: readonly SampleScene[],
+    doc: SampleChapterDoc | null,
+  ) {
+    return scenes
+      .flatMap((scene) => {
+        const start = scene.parts?.[0];
+        if (!start || start.doc_id !== doc?.doc_id) return [];
+        const paragraph = doc.paragraphs.findIndex(
+          ({ id }) => id === start.start.paragraph_id,
+        );
+        return [{ scene, paragraph, offset: start.start.offset }];
+      })
+      .sort(
+        (a, b) =>
+          Number(a.paragraph < 0) - Number(b.paragraph < 0) ||
+          a.paragraph - b.paragraph ||
+          a.offset - b.offset,
+      );
+  }
+
   function chapterScenes(contextId: ContextId, chapterId: ChapterId) {
     const chapter =
       source.chapterDoc(contextId, { chapter_id: chapterId }) ??
@@ -284,30 +306,26 @@ export function sampleTimelines(source: TimelineSource): Commands {
       enabled: source.enabled,
       timeline,
       scene_types: [...BUILTIN_TYPES, ...(book().types ?? [])],
-      scenes: active.flatMap(
-        ({ scene_id, title, summary, type_code, parts = [] }) => {
-          const here = parts.filter(({ doc_id }) => doc_id === chapter.doc_id);
-          if (here.length === 0) return [];
-          return [
-            {
-              scene_id,
-              title,
-              summary,
-              type_code,
-              parts: here.map(({ part_id, doc_id, start, end }) => ({
-                part_id,
-                doc_id,
-                place:
-                  at(start.paragraph_id) >= 0 && at(end.paragraph_id) >= 0
-                    ? {
-                        first_paragraph: start.paragraph_id,
-                        last_paragraph: end.paragraph_id,
-                      }
-                    : null,
-              })),
-            },
-          ];
-        },
+      scenes: placedIn(active, chapter).map(
+        ({ scene: { scene_id, title, summary, type_code, parts = [] } }) => ({
+          scene_id,
+          title,
+          summary,
+          type_code,
+          parts: parts
+            .filter(({ doc_id }) => doc_id === chapter.doc_id)
+            .map(({ part_id, doc_id, start, end }) => ({
+              part_id,
+              doc_id,
+              place:
+                at(start.paragraph_id) >= 0 && at(end.paragraph_id) >= 0
+                  ? {
+                      first_paragraph: start.paragraph_id,
+                      last_paragraph: end.paragraph_id,
+                    }
+                  : null,
+            })),
+        }),
       ),
       planned: active
         .filter(
@@ -323,7 +341,6 @@ export function sampleTimelines(source: TimelineSource): Commands {
     };
   }
 
-  // Như lõi: phần đầu tiên của cảnh quyết định Chương, đoạn đầu quyết định thứ tự, mất chỗ thì đứng cuối.
   function narrative(storyId: StoryId): TlNarrativeListRes {
     const story = source.narrative(storyId) ?? fail("notfound.object");
     const { arcsOf } = activeArcs(story.context_id);
@@ -338,23 +355,9 @@ export function sampleTimelines(source: TimelineSource): Commands {
       arc_ids: arcsOf.get(scene_id) ?? [],
     });
     const chapters = story.chapters.map(({ doc, ...chapter }) => {
-      const placed = active.flatMap((scene) => {
-        const start = scene.parts?.[0];
-        if (!start || start.doc_id !== doc?.doc_id) return [];
-        const paragraph = doc.paragraphs.findIndex(
-          ({ id }) => id === start.start.paragraph_id,
-        );
-        return [{ scene, paragraph, offset: start.start.offset }];
-      });
-      placed.sort(
-        (a, b) =>
-          Number(a.paragraph < 0) - Number(b.paragraph < 0) ||
-          a.paragraph - b.paragraph ||
-          a.offset - b.offset,
-      );
       return {
         ...chapter,
-        scenes: placed.map(({ scene, paragraph }, index) => ({
+        scenes: placedIn(active, doc).map(({ scene, paragraph }, index) => ({
           ...facts(scene),
           number:
             chapter.number === null

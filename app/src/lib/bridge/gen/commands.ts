@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 d3334c05828ef038a36025feca2f656183848011b38d860381a72ee2560bf195
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 7d6fe5d1802f886bb53f4356fe4743252f6a59450f03ac27f7b573925951da49
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -243,10 +243,18 @@ import type { PubReadinessRevokeReq } from "../../types/gen/PubReadinessRevokeRe
 import type { PubReadinessRevokeRes } from "../../types/gen/PubReadinessRevokeRes";
 import type { PubRecordAddReq } from "../../types/gen/PubRecordAddReq";
 import type { PubRecordAddRes } from "../../types/gen/PubRecordAddRes";
+import type { PubRecordAddManyReq } from "../../types/gen/PubRecordAddManyReq";
+import type { PubRecordAddManyRes } from "../../types/gen/PubRecordAddManyRes";
 import type { PubRecordBindReq } from "../../types/gen/PubRecordBindReq";
 import type { PubRecordBindRes } from "../../types/gen/PubRecordBindRes";
 import type { PubRecordListReq } from "../../types/gen/PubRecordListReq";
 import type { PubRecordListRes } from "../../types/gen/PubRecordListRes";
+import type { PubRecordRestoreReq } from "../../types/gen/PubRecordRestoreReq";
+import type { PubRecordRestoreRes } from "../../types/gen/PubRecordRestoreRes";
+import type { PubRecordUpdateReq } from "../../types/gen/PubRecordUpdateReq";
+import type { PubRecordUpdateRes } from "../../types/gen/PubRecordUpdateRes";
+import type { PubRecordVoidReq } from "../../types/gen/PubRecordVoidReq";
+import type { PubRecordVoidRes } from "../../types/gen/PubRecordVoidRes";
 import type { PubStoryProgressGetReq } from "../../types/gen/PubStoryProgressGetReq";
 import type { PubStoryProgressGetRes } from "../../types/gen/PubStoryProgressGetRes";
 import type { PubTargetCreateReq } from "../../types/gen/PubTargetCreateReq";
@@ -971,12 +979,28 @@ export function pubRecordAdd(req: PubRecordAddReq): Promise<PubRecordAddRes> {
   return invoke<PubRecordAddRes>("pub_record_add", { req }).catch(throwAppError);
 }
 
+export function pubRecordAddMany(req: PubRecordAddManyReq): Promise<PubRecordAddManyRes> {
+  return invoke<PubRecordAddManyRes>("pub_record_add_many", { req }).catch(throwAppError);
+}
+
 export function pubRecordBind(req: PubRecordBindReq): Promise<PubRecordBindRes> {
   return invoke<PubRecordBindRes>("pub_record_bind", { req }).catch(throwAppError);
 }
 
 export function pubRecordList(req: PubRecordListReq): Promise<PubRecordListRes> {
   return invoke<PubRecordListRes>("pub_record_list", { req }).catch(throwAppError);
+}
+
+export function pubRecordRestore(req: PubRecordRestoreReq): Promise<PubRecordRestoreRes> {
+  return invoke<PubRecordRestoreRes>("pub_record_restore", { req }).catch(throwAppError);
+}
+
+export function pubRecordUpdate(req: PubRecordUpdateReq): Promise<PubRecordUpdateRes> {
+  return invoke<PubRecordUpdateRes>("pub_record_update", { req }).catch(throwAppError);
+}
+
+export function pubRecordVoid(req: PubRecordVoidReq): Promise<PubRecordVoidRes> {
+  return invoke<PubRecordVoidRes>("pub_record_void", { req }).catch(throwAppError);
 }
 
 export function pubStoryProgressGet(req: PubStoryProgressGetReq): Promise<PubStoryProgressGetRes> {

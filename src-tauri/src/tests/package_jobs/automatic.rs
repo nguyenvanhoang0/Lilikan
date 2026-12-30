@@ -33,6 +33,7 @@ use crate::tests::{PANE_ID, WORKSPACE_KEY, text_content};
 
 mod failure;
 mod library;
+mod vault_folder;
 
 const WAIT: Duration = Duration::from_secs(15);
 
@@ -418,9 +419,10 @@ fn an_independent_draft_is_backed_up_as_its_own_item() {
 
 #[test]
 fn without_a_destination_nothing_runs_until_one_is_chosen() {
-    // Ca 7: cờ chỉ bật khi kho có gì để sao lưu; chọn nơi lưu xong thì lượt tạo bù vẫn còn.
+    // Ca 7: cờ chỉ bật khi kho có gì để sao lưu; chọn nơi lưu xong thì lượt tạo bù vẫn còn. Từ P-E75 chỉ
+    // còn kho ở nơi đồng bộ là không có nơi lưu nào.
     let (root, destination) = root_with_backup();
-    let desk = Desk::open(root.path(), "vault");
+    let desk = Desk::open(root.path(), "Dropbox");
     assert!(!desk.report("opened"));
     let chapter = desk.chapter();
     desk.save(&chapter.target, "Chữ", "session_end");
@@ -620,7 +622,7 @@ fn changing_vaults_cancels_only_the_automatic_backup() {
 fn a_repeated_request_returns_the_first_result() {
     // Ca 16, 18: gửi lại cùng `op_id` và lượt `opened` thứ hai đều không thêm lượt.
     let (root, destination) = root_with_backup();
-    let desk = Desk::open(root.path(), "vault");
+    let desk = Desk::open(root.path(), "Dropbox");
     let chapter = desk.chapter();
     desk.save(&chapter.target, "Một", "session_end");
     let request = json!({"op_id": Uuid::new_v4(), "trigger": "left_studio"});
@@ -789,7 +791,7 @@ fn catching_up_takes_over_what_was_written_before() {
     // Ca 1, 7: chưa có nơi lưu thì tập vừa viết còn nguyên, và lượt tạo bù nhận cả tập đó. Rời Studio sau
     // này không tạo thêm thế hệ cho Truyện không viết lại.
     let (root, destination) = root_with_backup();
-    let desk = Desk::open(root.path(), "vault");
+    let desk = Desk::open(root.path(), "Dropbox");
     let first = desk.chapter();
     desk.save(&first.target, "A", "session_end");
     assert!(desk.report("left_studio"));

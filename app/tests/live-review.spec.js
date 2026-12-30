@@ -195,7 +195,7 @@ test("keeps page three until the last of twelve leaves", async ({ page }) => {
     await run(page, "Bỏ qua", i);
     await expect(page.locator("[data-count]")).toHaveText(48 + i + " việc");
   }
-  await expect(page.locator("[aria-current=page]")).toHaveText("2");
+  await expect(page.locator("main [aria-current=page]")).toHaveText("2");
   await expect(rows(page)).toHaveCount(24);
 });
 for (const off of [[], ["tl.cal"]])
@@ -649,7 +649,7 @@ test("keeps page and source across a trip to the story, and clamps on filter", a
   await expect(rows(page).first()).toHaveAttribute("data-item-id", "item-48");
   await choose(page, "Nguồn", "Gắn lại");
   await expect(rows(page)).toHaveCount(1);
-  await expect(page.locator("[aria-current=page]")).toHaveText("1");
+  await expect(page.locator("main [aria-current=page]")).toHaveText("1");
   expect((await ipc.requests(list)).map((q) => q.after)).toEqual([
     null,
     null,
