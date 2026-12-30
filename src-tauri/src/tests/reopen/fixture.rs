@@ -298,6 +298,7 @@ fn b17_desktop_child() {
             setup_desktop(
                 app,
                 directory,
+                crate::state::HomeFolders::default(),
                 Box::new(move || Some(vault.clone())),
                 Box::new(|| None),
                 Box::new(|| None),

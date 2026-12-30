@@ -36,6 +36,15 @@ use crate::{
 /// Hộp chọn thư mục kho. Bản chạy thật mở hộp thoại hệ điều hành; bộ thử cấp thư mục tạm.
 pub(crate) type FolderPicker = Box<dyn Fn() -> Option<PathBuf> + Send + Sync>;
 
+/// Hai chỗ được phép đặt kho ở lần mở đầu tiên (P-E78). Rỗng thì không tự tạo kho.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct HomeFolders {
+    /// Thư mục Documents của tài khoản, thử trước.
+    pub(crate) documents: Option<PathBuf>,
+    /// Hồ sơ người dùng, dùng khi Documents ở nơi đồng bộ hoặc không ghi được.
+    pub(crate) profile: Option<PathBuf>,
+}
+
 /// Quyền sửa mà adapter đã nhận cho một khung, giữ để điền `edit_token` khi lưu.
 pub(crate) struct EditGrant {
     pub(crate) target: DocTarget,
@@ -159,6 +168,7 @@ pub(crate) struct AppState {
     lifecycle: Mutex<()>,
     pick_zip: FolderPicker,
     pick_image: FolderPicker,
+    home_folders: HomeFolders,
     pub(crate) jobs: crate::jobs::Jobs,
     #[cfg(test)]
     pub(crate) backup_codec: ExtraCodec,
@@ -194,6 +204,7 @@ impl AppState {
             lifecycle: Mutex::new(()),
             pick_zip: Box::new(|| None),
             pick_image: Box::new(|| None),
+            home_folders: HomeFolders::default(),
             jobs: crate::jobs::Jobs::default(),
             #[cfg(test)]
             backup_codec: None,
@@ -232,6 +243,16 @@ impl AppState {
     pub(crate) fn with_image_picker(mut self, pick_image: FolderPicker) -> Self {
         self.pick_image = pick_image;
         self
+    }
+
+    /// Gắn thư mục của tài khoản khi khởi động ứng dụng; bộ thử cấp thư mục tạm.
+    pub(crate) fn with_home_folders(mut self, home_folders: HomeFolders) -> Self {
+        self.home_folders = home_folders;
+        self
+    }
+
+    pub(crate) fn home_folders(&self) -> &HomeFolders {
+        &self.home_folders
     }
 
     /// Chọn một tệp ảnh cho thao tác; rỗng khi tác giả hủy. Gửi lại cùng `op_id` trong phiên kho
