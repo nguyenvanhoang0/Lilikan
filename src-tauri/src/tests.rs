@@ -211,7 +211,7 @@ pub(crate) fn with_recorder(test: &str, body: impl FnOnce(&Path, Recorder)) {
 
 /// `(loại, mã, mili giây)` của các dòng P-G41 trong nhật ký ở `root`, theo thứ tự ghi. Gọi sau khi bộ ghi đã đóng.
 pub(crate) fn failure_lines(root: &Path) -> Vec<(String, String, u64)> {
-    let db = rusqlite::Connection::open(root.join("machine/diagnostics.sqlite3")).unwrap();
+    let db = rusqlite::Connection::open(root.join("machine/diagnostics/diagnostics.sqlite3")).unwrap();
     let mut rows = db
         .prepare(
             "SELECT sample_kind, result_code, value_ms FROM diag_samples
