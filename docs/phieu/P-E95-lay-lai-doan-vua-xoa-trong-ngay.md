@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** cột Phiên bản, dọn lịch sử.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-13. Luật giữ phải đổi **trước** khi có phiếu nối `prune_history`. TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo mô phỏng [#1540](https://github.com/nguyenvanhoang0/Lilikan/pull/1540).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 19:18](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1918-giu-ban-thao.md), MD-13. Luật giữ phải đổi **trước** khi có phiếu nối `prune_history`. TL sửa 30/12 theo [báo cáo định kỳ 13:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1330.md). TL sửa 31/12 theo mô phỏng [#1540](https://github.com/nguyenvanhoang0/Lilikan/pull/1540). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md).
 
 - **Làn** B · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N4), UI/UX · **Mô phỏng** #1540 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md) đã gộp #1262); **Mở khóa** —
@@ -26,8 +26,8 @@
 
 ## Bất biến
 
-1. Trong 24 giờ gần nhất, mỗi 10 phút có viết thì giữ **bản sau cùng** của 10 phút đó; cộng 12 lần tự lưu mới nhất như nay.
-2. Mốc cuối phiên, mốc có tham chiếu nghiệp vụ, phiên bản: luật giữ không đổi.
+1. Trong 24 giờ gần nhất, mỗi 10 phút có viết thì giữ **bản sau cùng** của 10 phút đó, tính trên **mọi** bản, kể cả bản đầu và cuối phiên; cộng 12 lần tự lưu mới nhất như nay.
+2. Ngoài phần đã giữ theo Bất biến 1, luật giữ mốc cuối phiên, mốc có tham chiếu nghiệp vụ, phiên bản không đổi.
 3. Ngân sách dung lượng vẫn là trần; vượt trần thì bỏ theo thứ tự: mốc 10 phút cũ nhất, rồi mốc phiên cũ nhất, sau cùng mới tới 12 lần tự lưu mới nhất.
 4. Khôi phục từ mốc trong ngày đi đúng đường khôi phục của [P-E25](P-E25-noi-cot-phien-ban.md): bản ngay trước lúc khôi phục còn nguyên.
 
@@ -45,6 +45,8 @@
 | 7 | Mở mốc vừa bị dọn | `notfound.object`, đọc lại danh sách |
 | 8 | Xóa nhầm lúc 23:50, mở lúc 0:20 | mốc 23:40 còn trong «24 giờ qua», ghi «hôm qua» |
 | 9 | Viết 8 giờ, chưa dọn lần nào | tối đa 48 dòng, không phải hàng trăm |
+| 10 | Ba phiên ngắn trong một ngày, xóa nhầm ở phiên ba, rồi dọn | bản cuối của phiên một và phiên hai còn (nay luật chỉ giữ một phiên mỗi ngày) |
+| 11 | Viết 20:21 đến 20:28, xóa nhầm, tắt app, 20:31 mở lại | bản còn đủ chữ thấy được trong «Vài phút gần nhất» |
 
 ## Phạm vi sửa
 
@@ -58,7 +60,7 @@
 - Mốc 10 phút là một **revision**, không phải `CheckpointInfo`: thêm lời gọi mở nhận revision, không dựng mốc giả. Chưa có trong bản thiết kế: dựng theo kiểu nhóm sẵn có của cột Phiên bản, ghi nợ hình.
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 - #1511 sửa `list.rs`; #1365, #1486 sửa bảng tham số: bên gộp sau lấy `main`.
-- **Danh sách tự gom:** app chưa chạy lượt dọn nào nên kho còn mọi lần tự lưu. `ver_list` trả thêm một danh sách riêng cho 24 giờ qua, gom ở lõi bằng **đúng hàm** của lượt dọn; danh sách `revisions` cũ giữ nguyên; 12 lần tự lưu cuối được giữ nhưng không kê ra.
+- **Danh sách tự gom:** app chưa chạy lượt dọn nào nên kho còn mọi lần tự lưu. `ver_list` trả thêm một danh sách riêng cho 24 giờ qua, gom ở lõi bằng **đúng hàm** của lượt dọn; danh sách `revisions` cũ giữ nguyên; 12 lần tự lưu cuối nằm ở dòng «Vài phút gần nhất (12)» đầu nhóm, đóng sẵn, mở ra mới kê; ca 9 không tính phần này.
 - Phiếu này **không** nối lượt dọn vào app; ai nối sau thì theo luật mới.
 
 ## Miền hỗ trợ
