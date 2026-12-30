@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**12 mục · khoảng 4.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K05`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
+**12 mục · khoảng 5.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K05`; không mở cả tệp. Đọc đủ 12/12 mục trước khi sửa, ghi "Đã đọc 12/12" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,8 +20,8 @@
 | 5 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 393–459 | 393–459 | 276 |
 | 6 | `crates/lilikan-core/src/modules/m02_wiki/profile.rs` | dòng 79–141 | 79–141 | 281 |
 | 7 | `docs/phieu/P-M93-lien-ket-ten-wiki-trong-ban-van.md` | dòng 32–90 | 32–90 | 1.398 |
-| 8 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 112–250 | 112–250 | 399 |
-| 9 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 388–402 | 388–402 | 77 |
+| 8 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 112–250 | 112–250 | 482 |
+| 9 | `crates/lilikan-core/src/modules/m02_wiki/lifecycle.rs` | dòng 388–402 | 388–402 | 58 |
 | 10 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 85–142 | 85–142 | 290 |
 | 11 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 269–345 | 269–345 | 284 |
 | 12 | `crates/lilikan-core/src/modules/m02_wiki/text_links.rs` | dòng 450–537 | 450–537 | 290 |

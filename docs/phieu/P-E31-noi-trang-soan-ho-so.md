@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** trang hồ sơ Wiki.
 - **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0330.md), mục 1, 12. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. TL sửa tiếp theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0530.md), mục 2, 3. TL tách 29/12 theo mô phỏng [#1079](https://github.com/nguyenvanhoang0/Lilikan/pull/1079): phần viết bài sang [P-E53](P-E53-viet-bai-o-muc-ho-so.md), để phiếu này không phải chờ [P-B95](P-B95-soan-thao-nhieu-tab-voi-doc-that.md). Vòng 2 [#1089](https://github.com/nguyenvanhoang0/Lilikan/pull/1089): TL chốt nốt. TL sửa 30/12 theo [đối chiếu 9:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0910-wiki-soan.md), HD-161 đến HD-163.
 
-- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1089 đã duyệt 29/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1089 đã duyệt 29/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-B66](P-B66-wiki-tao-va-soan-ho-so.md), [P-M81](P-M81-lenh-ghi-muc-va-truong-wiki.md) đã gộp) ([P-K07](P-K07-bai-viet-cua-muc-wiki.md) đã gộp #1113) ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-K18](P-K18-tom-tat-va-truong-goi-y.md) đã gộp #1345); **Mở khóa** [P-E53](P-E53-viet-bai-o-muc-ho-so.md)
 
 ## Mục lục đọc
@@ -69,7 +69,9 @@ Tác giả mở hồ sơ Ông Sáu, thêm mục nhỏ «Bí mật», chọn Gi�
 - [x] Hết hạn chờ rồi gửi lại: một hàng giá trị, một mục nhỏ.
 - [x] Dời, bỏ, thêm lại mục lớn có mục nhỏ bên trong.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1398 đã duyệt Đạt.
 - [ ] **Người kiểm:** thử trên Windows với kho thật.
+  Chủ dự án thử tay sau, không chặn đóng phiếu (gộp theo ngưỡng 28/12 23:39).
 
 ## Không làm
 
@@ -101,3 +103,5 @@ Gợi ý trường từ bản văn; đổi tên, bí danh ([P-E05](P-E05-tao-va-
   3. Trường đã có ở một mục thì «+ Trường» của mục khác không liệt kê nữa, để một hồ sơ không có hai giá trị cho cùng trường. Đúng ý không?
   4. Trang đọc còn ghi cứng «Tình trạng tại mốc», trang soạn đã theo cờ `wiki.time`; hai trang khớp nhau khi P-F15 gộp.
   5. Trường «Hồ sơ khác» còn giữ một hồ sơ đã xóa thì thêm hồ sơ mới bị lõi từ chối, câu báo chưa bảo bỏ «Hồ sơ đã xóa» trước. Thêm câu báo riêng, hay để lõi nhận lại đích cũ?
+
+**Đóng phiếu (TL, 30/12):** PR #1398 đã gộp vào `main` qua PR ghép #1543. Bốn câu ở Bàn giao đã trả lời ở PR.
