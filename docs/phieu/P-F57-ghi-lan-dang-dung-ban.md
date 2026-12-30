@@ -5,7 +5,7 @@
 - **Bản sửa của** Không có. Gộp P-F56 vào phiếu này 30/12 18:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 8:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0815-tien-do-dang.md), MD-116, MD-117, MD-120, MD-121, MD-125. Lệnh đổi tên, đặt mặc định nơi đăng có sẵn, chưa màn nào gọi. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 30/12 theo [đối chiếu giao diện 18:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1812-tien-do.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F18](P-F18-trang-truyen-co-tab.md) ([P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) đã gộp #1423); **Mở khóa** —
+- **Cần có trước** [P-F73](P-F73-khung-danh-sach-va-trang-doc.md), [P-F18](P-F18-trang-truyen-co-tab.md) ([P-G22](P-G22-lan-dang-dung-ban-va-sua-duoc.md) đã gộp #1423); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -48,7 +48,7 @@ Ngày 05 ghi lần đăng của tối 01/12: đổi ngày thì hộp tự chọn
 
 ## Hợp đồng
 
-- Hình theo A26 bản 30/12: danh sách và trang đọc, nút và ⋯ chỉ ở trang đọc. Phiếu này nhận luôn phần đổi hình của Tiến độ, trên khung danh sách dùng chung (phiếu riêng, đang chờ chủ dự án).
+- Hình theo A26 bản 30/12: danh sách và trang đọc, nút và ⋯ chỉ ở trang đọc. Phiếu này nhận luôn phần đổi hình của Tiến độ, trên khung danh sách dùng chung của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md).
 - Ghi lần đăng vẫn chỉ vào nơi mặc định, tới khi chủ dự án chốt có cho nhiều nơi cùng lúc không. «Chưa rõ bản» cũng chờ chốt.
 - Bỏ câu «Ngày lịch đến hạn không tự thành Đã đăng.»: app chưa có lịch đăng.
 - Mở hộp từ Soạn thảo với Chương đang viết là việc của [P-F05](P-F05-menu-tai-lieu-du-lenh.md): hộp nhận sẵn Chương như nay.

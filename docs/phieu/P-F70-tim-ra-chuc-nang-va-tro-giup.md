@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 17:00 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng lệnh, Trợ giúp, câu ở màn trống.
-- **Bản sửa của** Không có. Gộp P-E67, P-C41 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md), MD-174, MD-176, MD-177, MD-178. TL sửa 30/12 theo mô phỏng [#1463](https://github.com/nguyenvanhoang0/Lilikan/pull/1463). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1472](https://github.com/nguyenvanhoang0/Lilikan/pull/1472). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
+- **Bản sửa của** Không có. Gộp P-E67, P-C41 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu mục đích 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1610-hoc-cach-dung.md), MD-174, MD-176, MD-177, MD-178. TL sửa 30/12 theo mô phỏng [#1463](https://github.com/nguyenvanhoang0/Lilikan/pull/1463). TL sửa 30/12 theo [đối chiếu mục đích 17:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1710-rieng-tu.md). TL chốt 30/12 theo mô phỏng vòng 2 [#1472](https://github.com/nguyenvanhoang0/Lilikan/pull/1472). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md). Chủ dự án chốt 30/12 21:05.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1472 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-B96](P-B96-bang-lenh-va-mo-nhanh-that.md), [P-C39](P-C39-danh-sach-giay-phep-phan-mem.md) đã gộp); **Mở khóa** [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)
@@ -43,6 +43,7 @@ Trước khi tắt máy muốn sao lưu, gõ Ctrl+Shift+P, «sao lưu», Enter: 
 | 8 | Truyện 40 Chương, không có bài rời | «Chưa có bài nào để ngoài Chương.» thay «Chưa có bản thảo nào.»; ở Thư viện giữ câu cũ |
 | 9 | Màn Tìm kiếm | «Tìm trong Chương và bản thảo» (`search.query.placeholder`); đầu nhóm «Chương và bản thảo · …» ở ba khóa `search.results.counts*`. Hai khóa «Chương có kết quả», «Nháp có kết quả» giữ nguyên |
 | 10 | Tab Timeline rỗng ở Thư viện | thêm câu «Xếp cảnh theo thứ tự kể, hoặc ghi lịch sử của thế giới trước khi có Chương.» |
+| 11 | Trợ giúp › «Thư viện chức năng»; gõ «lịch», «lich» | danh mục mọi chức năng đang có: tên, một câu, nơi mở (bấm được), chỗ bật nếu đang tắt; tìm có dấu và không dấu; nhóm như Bộ công cụ. Chức năng chưa làm thì không có trong danh mục |
 
 ## Phạm vi sửa
 
@@ -54,7 +55,7 @@ Trước khi tắt máy muốn sao lưu, gõ Ctrl+Shift+P, «sao lưu», Enter: 
 - **«Dữ liệu của bạn»** ba câu: truyện nằm ở đâu; app ghi gì trên máy (giờ viết, «tắt được» chỉ ghi khi [P-F51](P-F51-muc-tieu-theo-ky.md) đã gộp; giờ mở app và lỗi, tự xóa sau 14 ngày, không có chữ của truyện); app có gửi gì đi không. Câu cuối chỉ viết điều đã đo (ca mạng ở [P-C30](P-C30-nghiem-thu-ung-vien-beta.md)); chưa đo thì bỏ câu đó; P-C30 thêm vào sau khi đo.
 - Nội dung sáu mục viết cho người không rành máy, đúng với app lúc gộp: tra lại đường bấm thật từng câu, ghi ở Bàn giao. [P-E75](P-E75-thu-muc-kho-la-noi-sao-luu-dau-tien.md) (#1412) đổi cách có nơi sao lưu đầu tiên: bên gộp sau sửa câu theo.
 - «Báo lỗi»: cách sao chép số phiên bản và chỗ gửi. Chỗ gửi chưa chốt thì chỉ nói phần đầu, ghi ở Bàn giao.
-- Trang «Thư viện chức năng» chờ chủ dự án (câu 19, [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)).
+- **Trang «Thư viện chức năng»** (ca 11; câu 19, [Kế hoạch đợt 5 và 6](../phat-trien/Lilikan-Ke-hoach-dot-5-va-6-2026-12-28.md)): chủ dự án chốt 30/12 21:05, bản đầu có, **chỉ là danh mục**; đếm số lần dùng để đợt 6. Lấy tên và công tắc từ danh mục tính năng sẵn có, không chép tay một danh sách thứ hai.
 - Lối mở Bảng lệnh bằng chuột: [P-F05](P-F05-menu-tai-lieu-du-lenh.md). Tìm trong Cài đặt: [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md).
 - #1397, #1410 sửa `Navbar.svelte`; #1387, #1412, #1435 sửa `App.svelte`: bên gộp sau lấy `main`.
 
