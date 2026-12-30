@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Wiki × Timeline (màn mẫu).
 - **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 15:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1509-du-kien-moc.md), HD-206 đến HD-214. Sửa trên màn mẫu, trước khi [P-E44](P-E44-noi-wiki-x-timeline.md) nối lệnh thật và giữ nguyên cách hiện. TL sửa 30/12 theo mô phỏng [#1444](https://github.com/nguyenvanhoang0/Lilikan/pull/1444). TL chốt 30/12 theo mô phỏng vòng 2 [#1452](https://github.com/nguyenvanhoang0/Lilikan/pull/1452). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md).
 
-- **Làn** B · **Bước** Đợt 4 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1452 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1452 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-E24](P-E24-man-wiki-x-timeline.md) đã gộp); **Mở khóa** [P-E44](P-E44-noi-wiki-x-timeline.md)
 
 ## Mục lục đọc
@@ -79,6 +79,7 @@ Truyện 300 Chương: chọn Quyển 2, kéo lưới bằng chuột tới Chư�
 
 - [x] Mọi ca của Bảng ca; ca 1, 3, 4, 7 có ca Playwright đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1477 đã duyệt Đạt.
 
 ## Không làm
 
@@ -109,3 +110,5 @@ Truyện 300 Chương: chọn Quyển 2, kéo lưới bằng chuột tới Chư�
 2. Bản ghi «Chưa xác định» khóa ô Giá trị, nên hộp Sửa đặt focus ở ô đánh dấu. Đồng ý không?
 3. Gõ một số không có Chương nào mang thì báo không thấy, không dò số đó trong tên Chương. Đồng ý không?
 4. Hai nút Biến chuyển khi hết chỗ đi thì mờ mà vẫn giữ focus (`atLimit`), phiếu không nêu. Giữ không?
+
+**Đóng phiếu (TL, 30/12):** PR #1477 đã gộp vào `main` qua PR ghép #1560. Câu ở Bàn giao đã trả lời ở PR.

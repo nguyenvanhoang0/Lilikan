@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** màn Sự kiện, [P-T24](P-T24-thiet-ke-man-su-kien.md).
 - **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1173](https://github.com/nguyenvanhoang0/Lilikan/pull/1173). TL sửa 30/12 theo mô phỏng [#1480](https://github.com/nguyenvanhoang0/Lilikan/pull/1480). TL chốt 30/12 theo mô phỏng vòng 2 [#1490](https://github.com/nguyenvanhoang0/Lilikan/pull/1490).
 
-- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1490 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 4 (8B) · **Cỡ** M · **Hạng** Thường · **Mô phỏng** #1490 đã duyệt 30/12 · **Trạng thái** xong · **Nhận** Hope23232
 - **Cần có trước** — ([P-M90](P-M90-su-kien-va-moc-goc-cua-truyen.md) đã gộp) ([P-E39](P-E39-lenh-tauri-lich.md) đã gộp #1297); **Mở khóa** nối màn Sự kiện (dự kiến)
 
 ## Mục lục đọc
@@ -58,6 +58,7 @@ Cửa sổ thật tạo sự kiện «Đêm nước lớn», đặt giờ, nối
 - [x] Đổi mốc gốc, ngưỡng, thứ tự, giờ rồi Hoàn tác bằng trạng thái đọc trước khi ghi. Lưu trữ, đóng app, lấy lại được.
 - [x] 1.000 sự kiện ngược hẳn thứ tự: ghi cỡ JSON của danh sách.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+  Chủ dự án chốt gộp theo ngưỡng 28/12 23:39: PR #1512 đã duyệt Đạt.
 
 ## Không làm
 
@@ -85,3 +86,5 @@ Giao diện.
 - **Tiêu hao:** 1 phiên; không đo được hạn mức.
 
 **Câu hỏi cho TL:** không có.
+
+**Đóng phiếu (TL, 30/12):** PR #1512 đã gộp vào `main` qua PR ghép #1560. Tách tệp lệnh sự kiện và thứ tự cảnh sau Hoàn tác chuyển sang phiếu nối màn Sự kiện.
