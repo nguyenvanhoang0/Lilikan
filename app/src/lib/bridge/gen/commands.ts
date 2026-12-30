@@ -387,6 +387,12 @@ import type { WikiDefinitionCreateReq } from "../../types/gen/WikiDefinitionCrea
 import type { WikiDefinitionCreateRes } from "../../types/gen/WikiDefinitionCreateRes";
 import type { WikiDefinitionListReq } from "../../types/gen/WikiDefinitionListReq";
 import type { WikiDefinitionListRes } from "../../types/gen/WikiDefinitionListRes";
+import type { WikiMergeListReq } from "../../types/gen/WikiMergeListReq";
+import type { WikiMergeListRes } from "../../types/gen/WikiMergeListRes";
+import type { WikiMergePreviewReq } from "../../types/gen/WikiMergePreviewReq";
+import type { WikiMergePreviewRes } from "../../types/gen/WikiMergePreviewRes";
+import type { WikiMergeUndoReq } from "../../types/gen/WikiMergeUndoReq";
+import type { WikiMergeUndoRes } from "../../types/gen/WikiMergeUndoRes";
 import type { WikiOptionAddReq } from "../../types/gen/WikiOptionAddReq";
 import type { WikiOptionAddRes } from "../../types/gen/WikiOptionAddRes";
 import type { WikiOptionListReq } from "../../types/gen/WikiOptionListReq";
@@ -401,6 +407,8 @@ import type { WikiProfileGetReq } from "../../types/gen/WikiProfileGetReq";
 import type { WikiProfileGetRes } from "../../types/gen/WikiProfileGetRes";
 import type { WikiProfileListReq } from "../../types/gen/WikiProfileListReq";
 import type { WikiProfileListRes } from "../../types/gen/WikiProfileListRes";
+import type { WikiProfileMergeReq } from "../../types/gen/WikiProfileMergeReq";
+import type { WikiProfileMergeRes } from "../../types/gen/WikiProfileMergeRes";
 import type { WikiProfileRenameReq } from "../../types/gen/WikiProfileRenameReq";
 import type { WikiProfileRenameRes } from "../../types/gen/WikiProfileRenameRes";
 import type { WikiProfileRestoreReq } from "../../types/gen/WikiProfileRestoreReq";
@@ -437,14 +445,6 @@ type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiMergeListReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiMergeListRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiMergePreviewReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiMergePreviewRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
-type WikiProfileMergeRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
