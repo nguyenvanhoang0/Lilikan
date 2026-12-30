@@ -11,21 +11,25 @@
   import type { AppError } from "../../types/gen/AppError";
   import type { DocTarget } from "../../types/gen/DocTarget";
   import type { OpId } from "../../types/gen/OpId";
+  import type { TlChapterScenesGetRes } from "../../types/gen/TlChapterScenesGetRes";
   import { canResend, toAppError } from "../../workspace/autosave";
   import { studioContext } from "../../workspace/studio-context";
   import CreateSceneDialog from "./CreateSceneDialog.svelte";
+  import { sceneTypes } from "./labels";
   import { chapterItem, send, storyTimelineName, toastSceneMade } from "./live";
   import {
     addPassageHighlight,
     highlightPassages,
-    paragraphIds,
+    docParagraphs,
+    readPassage,
     readSelection,
     textBoundaries,
     type TextSelectionInfo,
   } from "./passage-editor";
   import { sceneBook, type SceneScope } from "./scene-book.svelte";
   import {
-    placedParts,
+    rowPassages,
+    sceneGaps,
     sceneItems,
     sceneName,
     typeBefore,
@@ -88,6 +92,8 @@
   let selection = $state.raw<TextSelectionInfo | null>(null);
   let dialogOpen = $state(false);
   let name = $state("");
+  // Loại chọn trong hộp; `null` khi chưa đọc được danh mục, lúc đó loại tính ở lượt tạo.
+  let typeCode = $state<string | null>(null);
   let busy = $state(false);
   let error = $state.raw<AppError | null>(null);
   let opener: HTMLElement | undefined;
@@ -129,7 +135,7 @@
     const doc = docId;
     return untrack(() => {
       const keep = () => {
-        book.keepParagraphs(doc, paragraphIds(current));
+        book.keepParagraphs(doc, docParagraphs(current));
       };
       const select = () => {
         selecting = !current.state.selection.empty;
@@ -173,16 +179,14 @@
 
   const picked = $derived(
     place && book.picked?.chapterId === place.chapter_id
-      ? book.picked.sceneId
+      ? book.picked.key
       : null,
   );
   const marks = $derived.by((): readonly Passage[] => {
-    const ids = book.paragraphs(target.doc_id);
-    if (picked === null || !place || !read?.res || !ids) return [];
-    const scene = sceneItems(read.res, place.chapter_id, ids).find(
-      ({ scene_id }) => scene_id === picked,
-    );
-    return scene ? placedParts(scene) : [];
+    const paragraphs = book.paragraphs(target.doc_id);
+    if (picked === null || !place || !read?.res || !paragraphs) return [];
+    const scenes = sceneItems(read.res, place.chapter_id, paragraphs.ids);
+    return rowPassages(picked, scenes, sceneGaps(scenes, paragraphs));
   });
   let marked = false;
   $effect(() => {
@@ -204,10 +208,24 @@
   });
 
   function openDialog(from: HTMLElement): void {
-    selection = readSelection(editor);
+    openFor(readSelection(editor), from);
+  }
+
+  // Cột mở hộp này cho dải đoạn chưa gắn cảnh.
+  $effect(() => {
+    if (!offered) return;
+    return book.offerCreate(docId, (passage, from) => {
+      openFor(readPassage(editor, passage), from);
+    });
+  });
+
+  function openFor(chosen: TextSelectionInfo | null, from: HTMLElement): void {
+    selection = chosen;
     if (!selection) return;
     opener = from;
     name = sceneName(selection.text) || t("scene_forms.create.fallback");
+    typeCode =
+      read?.res && scope ? readType(selection.passage, scope, read.res) : null;
     error = null;
     unsure = null;
     dialogOpen = true;
@@ -227,16 +245,23 @@
   async function typeFor(passage: Passage, at: SceneScope): Promise<string> {
     if (!book.read(at)?.res) await book.load(at);
     const res = book.read(at)?.res;
-    const ids = book.paragraphs(target.doc_id) ?? [];
-    const written = res
-      ? sceneItems({ ...res, planned: [] }, at.chapter_id, ids)
-      : [];
+    return res ? readType(passage, at, res) : FIRST_TYPE;
+  }
+
+  function readType(
+    passage: Passage,
+    at: SceneScope,
+    res: TlChapterScenesGetRes,
+  ): string {
+    const ids = book.paragraphs(target.doc_id)?.ids ?? [];
+    const written = sceneItems({ ...res, planned: [] }, at.chapter_id, ids);
     return typeBefore(written, at.chapter_id, passage, FIRST_TYPE);
   }
 
   // Lưu trước, rồi tính hai biên trên đúng bài vừa lưu. Bản đã cũ thì lưu và gửi lại một lần, cùng `op_id`.
   async function createScene(
     title: string,
+    type: string | null,
     chosen: TextSelectionInfo,
     at: SceneScope,
   ): Promise<Attempt> {
@@ -247,7 +272,7 @@
       const attempt = (unsure ??= {
         op_id: newOpId(),
         title,
-        type_code: await typeFor(chosen.passage, at),
+        type_code: type ?? (await typeFor(chosen.passage, at)),
       });
       try {
         await send(
@@ -278,14 +303,15 @@
   async function create(title: string): Promise<void> {
     const chosen = selection;
     const at = scope;
+    const type = typeCode;
     if (!chosen || !at || busy) return;
     busy = true;
     error = null;
     try {
-      const made = await createScene(title, chosen, at);
+      const made = await createScene(title, type, chosen, at);
       // ID cảnh là `op_id` của lượt tạo.
       const scene_id: string = made.op_id;
-      if (made.title !== title) {
+      if (made.title !== title || (type !== null && made.type_code !== type)) {
         await send(
           app.tlSceneUpdate({
             op_id: newOpId(),
@@ -293,7 +319,7 @@
             scene_id,
             title,
             summary: null,
-            type_code: made.type_code,
+            type_code: type ?? made.type_code,
           }),
         );
       }
@@ -326,6 +352,8 @@
     <CreateSceneDialog
       bind:open={dialogOpen}
       bind:name
+      bind:typeCode
+      types={typeCode === null ? [] : sceneTypes(read?.res?.scene_types)}
       {chapter}
       passage={selection.passage}
       {timeline}

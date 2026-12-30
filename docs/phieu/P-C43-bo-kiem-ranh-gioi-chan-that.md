@@ -15,10 +15,10 @@
 |---|---|---|---|---|
 | 1 | `tools/check_boundaries.py` | dòng 1–84 | 1–84 | 411 |
 | 2 | `app/src/lib/features/ideas/pending-op.ts` | dòng 1–35 | 1–35 | 157 |
-| 3 | `app/src/lib/features/wiki-browse/pending-op.ts` | dòng 1–44 | 1–44 | 251 |
+| 3 | `app/src/lib/bridge/pending-op.ts` | dòng 1–44 | 1–44 | 252 |
 | 4 | `app/src/lib/features/wiki-browse/leave-guard.ts` | dòng 1–32 | 1–32 | 188 |
 | 5 | `docs/phat-trien/sqlite/so_chu_so_huu.toml` | dòng 1–40 | 1–40 | 142 |
-| 6 | `docs/phieu/P-F71-don-sau-dot-1478.md` | dòng 30–50 | 30–50 | 557 |
+| 6 | `docs/phieu/P-F71-don-sau-dot-1478.md` | dòng 30–50 | 30–50 | 594 |
 
 ## Mục tiêu
 
@@ -33,7 +33,7 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 | 3 | Câu SQL ghi vào bảng của phần khác không bị bắt | so tên bảng trong `INSERT`, `UPDATE`, `DELETE`, `REPLACE` viết thẳng với `so_chu_so_huu.toml`, theo thư mục chứa tệp; bộ thử và codec phục hồi có luật riêng, ghi rõ trong tệp |
 | 4 | Lớp dùng chung (`bridge/`, `workspace/`) import ngược lên thư mục tính năng ở sáu chỗ, không công cụ nào báo | dời hàm, kiểu đó xuống `lib/text/` hay `lib/workspace/`; bộ kiểm cấm từ nay |
 | 5 | Không ai so danh sách lệnh đăng ký ở `main.rs` với `lenh_nen_v0.toml`: `vault_folder_show` đăng ký mà không có trong hợp đồng; vài lệnh có hàm gọi ở giao diện mà vỏ chưa đăng ký | phép so hai chiều, kèm danh sách «chưa làm» ghi mã phiếu nhận; `vault_folder_show` thêm vào hợp đồng |
-| 6 | Hai bản `PendingOp` (Ý tưởng, Wiki) đã khác nhau: gửi lại nhận `notfound` thì Wiki cấp mã lượt mới, Ý tưởng giữ mã cũ | một lớp chung ở `lib/workspace/`, theo luật của Wiki: `notfound` nghĩa là chưa ghi. Hai màn cùng dùng; `toolset/change.svelte.ts` dùng luôn nếu không phải đổi hành vi, không thì ghi ở Bàn giao |
+| 6 | Hai bản `PendingOp` đã khác nhau: bản chung cho Wiki ở `bridge/pending-op.ts` (P-E31) và bản của Ý tưởng: gửi lại nhận `notfound` thì Wiki cấp mã lượt mới, Ý tưởng giữ mã cũ | mọi màn dùng bản ở `bridge/`, `notfound` nghĩa là chưa ghi; bỏ bản của Ý tưởng; `toolset/change.svelte.ts` dùng luôn nếu không phải đổi hành vi, không thì ghi ở Bàn giao |
 | 7 | Vòng «đọc hết danh sách Truyện» chép ở sáu tệp, chỉ một nơi bỏ Truyện trùng khi Kệ đổi giữa hai trang | một hàm chung có bỏ trùng |
 | 8 | Hai tệp `leave-guard.ts` giống hệt nhau | một tệp ở `lib/shell/` |
 

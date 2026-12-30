@@ -8,6 +8,8 @@ import type { NoteBook } from "./note-book";
 export interface ToolHost {
   // Đóng cửa sổ lớn nếu đang mở, rồi mới chạy `then`: hộp thoại đóng không giành lại focus của việc kế tiếp.
   leaveWindow: (then: () => void) => void;
+  // Chạy một việc có thể sang tab khác mà bảng đang mở đi theo, thay vì đóng theo chỗ nhớ của tab kia.
+  carry: (run: () => Promise<unknown>) => Promise<void>;
 }
 
 export interface NotesHost {

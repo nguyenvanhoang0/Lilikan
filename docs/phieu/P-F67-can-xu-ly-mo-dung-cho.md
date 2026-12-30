@@ -21,7 +21,7 @@
 | 6 | `crates/lilikan-core/src/modules/m04_tl/parts/issues.rs` | dòng 1–113 | 1–113 | 381 |
 | 7 | `crates/lilikan-core/src/foundation/n2_library/review.rs` | dòng 363–377 | 363–377 | 65 |
 | 8 | `crates/lilikan-core/src/foundation/n3_editor/anchor.rs` | dòng 100–145 | 100–145 | 140 |
-| 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 137–148 | 137–148 | 537 |
+| 9 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 137–148 | 137–148 | 570 |
 
 ## Mục tiêu
 

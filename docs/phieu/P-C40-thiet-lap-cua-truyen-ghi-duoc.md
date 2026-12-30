@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt, Soạn thảo.
-- **Bản sửa của** Không có. Gộp P-C37 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Tách 30/12 từ [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). TL đã tra: `scope_settings` chỉ được ghi ở phiên bản mặc định và lúc nạp gói, không lệnh nào của tác giả ghi được. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo mô phỏng [#1539](https://github.com/nguyenvanhoang0/Lilikan/pull/1539).
+- **Bản sửa của** Không có. Gộp P-C37 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Tách 30/12 từ [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md) theo mô phỏng [#1375](https://github.com/nguyenvanhoang0/Lilikan/pull/1375). TL đã tra: `scope_settings` chỉ được ghi ở phiên bản mặc định và lúc nạp gói, không lệnh nào của tác giả ghi được. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 31/12 theo mô phỏng [#1539](https://github.com/nguyenvanhoang0/Lilikan/pull/1539). TL chốt 31/12 theo mô phỏng vòng 2 [#1552](https://github.com/nguyenvanhoang0/Lilikan/pull/1552).
 
-- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng · **Mô phỏng** #1539 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N6), Hợp đồng · **Mô phỏng** #1552 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**9 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C40`; không mở cả tệp. Đọc đủ 9/9 mục trước khi sửa, ghi "Đã đọc 9/9" vào Bàn giao.
+**10 mục · khoảng 2.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-C40`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -17,11 +17,12 @@
 | 2 | `crates/lilikan-core/src/foundation/n6_framework/configuration/received.rs` | dòng 15–104 | 15–104 | 279 |
 | 3 | `crates/lilikan-core/src/foundation/n6_framework/configuration/local.rs` | dòng 140–221 | 140–221 | 335 |
 | 4 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 279–291 | 279–291 | 270 |
-| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 221–227 | 221–227 | 176 |
+| 5 | `docs/phat-trien/hop-dong/lenh_nen_v0.toml` | dòng 221–227 | 221–227 | 197 |
 | 6 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tools.rs` | dòng 173–270 | 173–270 | 352 |
 | 7 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 232–286 | 232–286 | 181 |
 | 8 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 20–47 | 20–47 | 110 |
 | 9 | `crates/lilikan-core/src/foundation/n6_framework/configuration/tool_history.rs` | dòng 162–186 | 162–186 | 70 |
+| 10 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 54–70 | 54–70 | 155 |
 
 ## Mục tiêu
 
@@ -52,10 +53,10 @@ Viết một Truyện tiếng Anh: đặt ngôn ngữ mặc định của Truy�
 ## Hợp đồng
 
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4): nêu lượt tạo Chương, bản thảo đọc `lang.default` ở đâu và mọi khóa sẽ ghi được qua lệnh này.
-- `cfg_scope_set`: `Req` { `op_id`, phạm vi, `key`, `value` }, `value` là `null` thì bỏ giá trị riêng; `Res` trả giá trị hiệu lực và nguồn, như `cfg_local_set`. Giá trị không đổi thì không ghi, không sự kiện.
+- `cfg_scope_set`: `Req` { `op_id`, phạm vi, `key`, `value` }, `value` là `null` thì bỏ giá trị riêng (như `cfg_local_set`); `Res` { `value`, `source` } như một mục của `cfg_scope_get`. Giá trị không đổi thì không ghi, không sự kiện.
 - **Không** dùng lại sự kiện `scope.level_changed`: `tool_history.rs` gặp nội dung lạ ở loại đó thì chặn mọi lượt hoàn tác công cụ trước nó.
 - Lượt đọc là `cfg_scope_get`, đã trả giá trị hiệu lực và nguồn.
-- Phép kiểm dạng thẻ ngôn ngữ giống [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md); đặt hàm ở `common/language.rs`, **chép đúng tên và chữ ký** của #1487 đang chờ gộp, bên gộp sau bỏ bản trùng (đặt ở N3 thì thành phụ thuộc vòng: N3 đang đọc thiết lập từ N6).
+- Phép kiểm dạng thẻ ngôn ngữ giống [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md); đặt hàm ở `common/language.rs`, chỉ chép `is_well_formed`, **đúng tên và chữ ký** của #1487 đang chờ gộp; bên gộp sau giữ đủ các hàm của #1487 (đặt ở N3 thì thành phụ thuộc vòng: N3 đang đọc thiết lập từ N6).
 - Màn đặt là một ô ở hộp «Ngôn ngữ…» của [P-F05](P-F05-menu-tai-lieu-du-lenh.md).
 - Ý tưởng và bài hồ sơ tạo sau cũng theo ngôn ngữ này, vì cùng đọc `lang.default`; có một ca cho mỗi loại.
 

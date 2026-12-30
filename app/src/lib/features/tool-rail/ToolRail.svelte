@@ -15,18 +15,18 @@
   import ArrangeTools from "./ArrangeTools.svelte";
   import { provideToolHost } from "./context";
   import {
-    COLUMN_DEFAULT,
     COLUMN_MAX,
     COLUMN_MIN,
     columnByKey,
     columnSide,
-    DEFAULT_ARRANGEMENT,
     dragColumn,
     footprint,
+    mustOverlay,
     RAIL_WIDTH,
     visibleTools,
     type Side,
   } from "./rail";
+  import { RailMemory } from "./rail-memory.svelte";
   import RailButton from "./RailButton.svelte";
 
   interface Props {
@@ -35,6 +35,12 @@
     navSide?: Side;
     // Chuyển nguyên cho bảng đang mở.
     params: URLSearchParams;
+    // Chỗ nhớ sống lâu hơn thành phần; thiếu thì chỉ nhớ tới khi rời trang.
+    memory?: RailMemory;
+    // Tab đang xem: bảng đang mở nhớ theo tab.
+    tabId?: string;
+    // Vùng viết phải còn ít nhất chừng này, không thì bảng nằm đè lên; thiếu thì bảng luôn đứng cạnh.
+    leastRoom?: number;
     // Bề rộng ray và cột đang chiếm của bố cục.
     onfootprint?: (width: number) => void;
     // Esc trên ray: trả focus về vùng viết.
@@ -45,16 +51,21 @@
     tools,
     navSide = "left",
     params,
+    memory = new RailMemory(),
+    tabId = "",
+    leastRoom,
     onfootprint,
     onleave,
   }: Props = $props();
 
   const id = $props.id();
-  let arrangement = $state.raw(DEFAULT_ARRANGEMENT);
-  let openId = $state<string>();
-  // Công cụ mở gần nhất, để phím thu / giãn mở lại đúng bảng.
-  let lastId: string | undefined;
-  let width = $state(COLUMN_DEFAULT);
+  // Bảng đang đi theo một việc sang tab khác.
+  let carried = $state<string>();
+  const openId = $derived(carried ?? memory.opened.get(tabId));
+  const width = $derived(memory.width);
+  let root = $state<HTMLElement>();
+  // Bề rộng của khung chứa cả vùng viết và cột.
+  let room = $state(Infinity);
   let rail = $state<HTMLElement>();
   let panel = $state<HTMLElement>();
   let drag = $state.raw<{ pointer: number; x: number; width: number }>();
@@ -63,11 +74,34 @@
   let windowRun = $state(0);
 
   const side = $derived(columnSide(navSide));
-  const shown = $derived(visibleTools(tools, arrangement));
+  const shown = $derived(visibleTools(tools, memory.arrangement));
   const view = $derived(shown.find((tool) => tool.id === openId));
 
+  const overlay = $derived(
+    leastRoom !== undefined && mustOverlay(room, width, leastRoom),
+  );
+
   $effect(() => {
-    onfootprint?.(footprint(view !== undefined, width));
+    onfootprint?.(footprint(view !== undefined && !overlay, width));
+  });
+
+  $effect(() => {
+    const frame = root?.parentElement;
+    if (leastRoom === undefined || !frame) return;
+    const measure = () => {
+      room = frame.clientWidth;
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    return () => {
+      observer.disconnect();
+    };
+  });
+
+  // Công cụ vừa bị tắt khi đang mở trong cửa sổ lớn: đóng cả cửa sổ.
+  $effect(() => {
+    if (windowOpen && !view) windowOpen = false;
   });
 
   function leaveWindow(then: () => void): void {
@@ -77,11 +111,26 @@
     void tick().then(then);
   }
 
-  provideToolHost({ leaveWindow });
+  async function carry(run: () => Promise<unknown>): Promise<void> {
+    const toolId = openId;
+    carried = toolId;
+    try {
+      await run();
+      await tick();
+    } finally {
+      // Tác giả đã tự đóng bảng trong lúc chờ thì thôi.
+      if (toolId !== undefined && carried === toolId)
+        memory.opened.set(tabId, toolId);
+      carried = undefined;
+    }
+  }
+
+  provideToolHost({ leaveWindow, carry });
 
   function openTool(toolId: string): void {
-    openId = toolId;
-    lastId = toolId;
+    carried = undefined;
+    memory.opened.set(tabId, toolId);
+    memory.lastId = toolId;
   }
 
   // Mở một bảng từ nơi khác, như thanh trạng thái (P-E25). Bảng tác giả đã ẩn thì thôi.
@@ -103,7 +152,8 @@
   }
 
   function closePanel(): void {
-    openId = undefined;
+    carried = undefined;
+    memory.opened.delete(tabId);
     drag = undefined;
   }
 
@@ -138,7 +188,7 @@
       else closePanel();
       return;
     }
-    const next = shown.find((tool) => tool.id === lastId) ?? shown[0];
+    const next = shown.find((tool) => tool.id === memory.lastId) ?? shown[0];
     if (next) openTool(next.id);
   }
 
@@ -154,7 +204,8 @@
     const at = buttons.findIndex((button) => button === event.target);
     if (at < 0) return;
     if (event.key === "Escape") {
-      if (!onleave) return;
+      // Lớp phủ đang mở: Esc đóng nó trước, ở `onOverlayKey`.
+      if (!onleave || (overlay && view)) return;
       event.preventDefault();
       onleave();
       return;
@@ -163,6 +214,22 @@
     if (next === null) return;
     event.preventDefault();
     buttons[next].focus();
+  }
+
+  // Lớp phủ che bản văn nên Esc đóng nó dù focus ở đâu (T4 §1). Chờ hết lượt phát phím: ô tìm, thanh nổi, menu và hộp
+  // nhận Esc của mình thì đã đánh dấu sự kiện.
+  function onOverlayKey(event: KeyboardEvent): void {
+    if (event.key !== "Escape" || !overlay || !view || isComposing(event))
+      return;
+    const page = rail?.ownerDocument;
+    if (page?.querySelector("dialog[open], :popover-open")) return;
+    // Trình soạn đánh dấu mọi phím Esc trong vùng viết, kể cả khi không làm gì.
+    const inText =
+      event.target instanceof Element &&
+      event.target.closest('[contenteditable="true"]') !== null;
+    globalThis.setTimeout(() => {
+      if (inText || !event.defaultPrevented) closeTool();
+    });
   }
 
   function onGripDown(event: PointerEvent): void {
@@ -174,7 +241,7 @@
 
   function onGripMove(event: PointerEvent): void {
     if (drag?.pointer !== event.pointerId) return;
-    width = dragColumn(drag.width, event.clientX - drag.x, side);
+    memory.width = dragColumn(drag.width, event.clientX - drag.x, side);
   }
 
   function onGripKey(event: KeyboardEvent): void {
@@ -182,21 +249,30 @@
     const next = columnByKey(width, event.key, side);
     if (next === undefined) return;
     event.preventDefault();
-    width = next;
+    memory.width = next;
   }
 </script>
 
-<svelte:window onkeydown={onToggleKey} />
+<svelte:window
+  onkeydown={(event: KeyboardEvent) => {
+    onToggleKey(event);
+    onOverlayKey(event);
+  }}
+/>
 
 {#snippet content(tool: FeatureView)}
   <tool.component {params} onback={closeTool} />
 {/snippet}
 
 <aside
+  bind:this={root}
   class="tools {side}"
+  class:overlay
+  data-tool-overlay={(overlay && view !== undefined) || undefined}
   aria-label={t("tool_rail.label")}
   style:--rail-width={`${RAIL_WIDTH}px`}
   style:--column-width={`${width}px`}
+  style:--tool-room={overlay ? `${room}px` : undefined}
 >
   {#if view}
     <section
@@ -274,9 +350,9 @@
     <span class="rule" aria-hidden="true" data-rail-rule></span>
     <ArrangeTools
       {tools}
-      bind:arrangement
+      bind:arrangement={memory.arrangement}
       openId={view?.id}
-      onclosetool={() => (openId = undefined)}
+      onclosetool={closePanel}
     />
   </nav>
 </aside>
@@ -312,6 +388,30 @@
   .tools.left {
     flex-direction: row-reverse;
     order: -1;
+  }
+
+  .overlay {
+    position: relative;
+    /* Trên vùng viết, dưới thẻ việc nền của trang; menu và hộp nằm ở lớp trên cùng. */
+    z-index: 1;
+  }
+
+  .overlay .panel {
+    position: absolute;
+    inset-block: 0;
+    inline-size: min(
+      var(--column-width),
+      calc(var(--tool-room) - var(--rail-width))
+    );
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .overlay.right .panel {
+    inset-inline-end: var(--rail-width);
+  }
+
+  .overlay.left .panel {
+    inset-inline-start: var(--rail-width);
   }
 
   .panel {

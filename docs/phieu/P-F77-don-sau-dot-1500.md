@@ -2,22 +2,22 @@
 
 - **Tạo lúc** 2026-12-31 00:25 (UTC+07:00)
 - **Ảnh hưởng đến** Bảng lệnh, khung hồ sơ Wiki, Cần xử lý, Quyển, bộ thử.
-- **Bản sửa của** Không có. Không có. Các mục Nên sửa và câu ở Bàn giao của [#1401](https://github.com/nguyenvanhoang0/Lilikan/pull/1401), [#1433](https://github.com/nguyenvanhoang0/Lilikan/pull/1433), [#1434](https://github.com/nguyenvanhoang0/Lilikan/pull/1434), [#1458](https://github.com/nguyenvanhoang0/Lilikan/pull/1458), [#1475](https://github.com/nguyenvanhoang0/Lilikan/pull/1475), [#1476](https://github.com/nguyenvanhoang0/Lilikan/pull/1476), [#1473](https://github.com/nguyenvanhoang0/Lilikan/pull/1473).
+- **Bản sửa của** Không có. Không có. Các mục Nên sửa và câu ở Bàn giao của [#1401](https://github.com/nguyenvanhoang0/Lilikan/pull/1401), [#1433](https://github.com/nguyenvanhoang0/Lilikan/pull/1433), [#1434](https://github.com/nguyenvanhoang0/Lilikan/pull/1434), [#1458](https://github.com/nguyenvanhoang0/Lilikan/pull/1458), [#1475](https://github.com/nguyenvanhoang0/Lilikan/pull/1475), [#1476](https://github.com/nguyenvanhoang0/Lilikan/pull/1476), [#1473](https://github.com/nguyenvanhoang0/Lilikan/pull/1473). TL sửa 31/12 theo [báo cáo định kỳ 0:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0030.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**6 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F77`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 1.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F77`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 92–132 | 92–132 | 209 |
 | 2 | `app/src/lib/features/command-palette/CommandPalette.svelte` | dòng 395–440 | 395–440 | 108 |
-| 3 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 48–130 | 48–130 | 330 |
+| 3 | `app/src/lib/features/wiki-browse/WikiProfileView.svelte` | dòng 48–130 | 48–130 | 328 |
 | 4 | `crates/lilikan-core/src/modules/m07_facts/shift.rs` | dòng 175–290 | 175–290 | 368 |
-| 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/incoming.rs` | dòng 150–245 | 150–245 | 333 |
+| 5 | `crates/lilikan-core/src/modules/m04_tl/exchange/load.rs` | dòng 1–160 | 1–160 | 469 |
 | 6 | `crates/lilikan-core/src/foundation/n4_versions/tests/compare_pasted.rs` | dòng 335–350 | 335–350 | 78 |
 
 ## Mục tiêu
@@ -30,12 +30,13 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 |---|---|---|
 | 1 | Bảng lệnh: đọc hồ sơ Wiki lỗi, đã có hàng từ danh sách khác hay chưa đều có thể hiện «Không có kết quả khớp» cạnh lỗi | có lỗi thì chỉ hiện lỗi và «Thử lại»; hàng đã đọc được vẫn còn |
 | 2 | Khung hồ sơ: hai lượt `readFeatures` chạy chồng, câu trả lời của Truyện trước về sau thì thắng | chỉ lượt hỏi cuối được ghi; ca thử giữ lượt đầu chậm hơn lượt sau |
-| 3 | Dữ kiện mất Chương mốc khi Timeline tắt, có một biên là cảnh: Chương trở lại mà việc «Cần gắn lại» vẫn mở | nguyên nhân cũ là Chương thì xét riêng phần Chương và đóng; nguyên nhân là cảnh thì chờ Timeline bật, không đoán |
-| 4 | Dữ kiện của hồ sơ Dùng chung thiếu đích: ghi việc mà không có lý do | áp Bất biến 1 của P-G37 cho cả Dùng chung, ghi lý do; sửa ca của P-A37 theo |
-| 5 | Nhập gói dời cảnh sang Quyển khác, rồi «Lấy lại cả Quyển»: chỗ cũ ghi trước lượt nhập vẫn được dùng | chỗ ghi ở Timeline khi nhập gói cũng gọi `invalidate_volume_undo_placement`, như Ý tưởng và Wiki đang làm |
+| 3 | Dữ kiện mất Chương mốc khi Timeline tắt, có một biên là cảnh: Chương trở lại mà việc «Cần gắn lại» vẫn mở | `payload` thêm trường ghi biên nào mất: `chapter`, `scene` (cả hai cùng mất thì ghi `scene`). Là Chương thì xét riêng phần Chương và đóng; là cảnh thì chờ Timeline bật. `reason` giữ nguyên, trường mới **không** vào phép so «lý do như cũ», để việc tác giả đã đóng không mở lại. Việc cũ chưa có trường: chờ Timeline bật |
+| 4 | Việc `shared_ref_missing` (Truyện đang dùng hồ sơ hay ý Dùng chung mà mục đó không còn) ghi không có lý do | `payload` ghi lý do «thiếu» hay «đã dọn»; tác giả đã đóng mà lý do như cũ thì không mở lại, từ «thiếu» sang «đã dọn» thì mở lại; hàng cũ chưa có lý do thì xét theo trạng thái đích trong kho trước lượt nhập. Ca 4, 4b của P-A37 sửa theo |
+| 5 | Nhập gói dời cảnh sang Quyển khác, rồi «Lấy lại cả Quyển»: chỗ cũ ghi trước lượt nhập vẫn được dùng | gọi `invalidate_volume_undo_placement` **chỉ khi** Quyển của cảnh thật sự khác trước lượt nhập, như Ý tưởng đang làm; nhập lại gói không đổi gì thì lấy lại Quyển vẫn đủ cảnh |
 | 6 | `wiki_idea_adoption_list` trả hồ sơ, không trả mục đã nhận ý | trả thêm mục nhận (`null` khi mục đã bỏ), để màn mở đúng chỗ |
 | 7 | Dữ liệu mẫu của So sánh (`compare.sample.ts`) còn ghép đoạn theo thứ tự | khớp cách ghép theo chữ của lõi sau P-G18 |
 | 8 | Ca «row 3» thứ nhất của `studio-tab-states.spec.js` đỏ chập chờn trên Windows: khung «Hai» cuộn xuống 1.471 thay vì đứng ở 0 | tìm vì sao khung cuộn. Lỗi thật thì sửa mã; do bộ thử thì chờ đúng dấu hiệu. Chạy 40 lượt không đỏ |
+| 8b | Tìm ở ô Ý tưởng là lượt đầu gặp chỉ mục hỏng: trả `io.unreadable` | trả trống như khi thiếu chỉ mục, chỉ mục tự dựng lại (`m01_idea/search.rs`, duyệt #1513) |
 
 **Chỉ thêm ca thử, mã đang đúng:**
 
@@ -48,7 +49,7 @@ Mở Bảng lệnh, gõ tên một nhân vật đúng lúc đọc hồ sơ hỏn
 
 ## Phạm vi sửa
 
-`app/src/lib/features/` (`command-palette/`, `wiki-browse/`, `versions/compare.sample.ts`), `app/tests/`; `crates/lilikan-core/src/modules/` (`m07_facts/`, `m04_tl/exchange/`, `m02_wiki/commands/adoption.rs`), `foundation/n4_versions/tests/`; `src-tauri/src/tests/wiki/`; dòng `wiki_idea_adoption_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` và kiểu TS sinh lại.
+`app/src/lib/features/` (`command-palette/`, `wiki-browse/`, `versions/compare.sample.ts`), `app/tests/`; `crates/lilikan-core/src/modules/` (`m07_facts/`, `m04_tl/exchange/`, `m02_wiki/commands/adoption.rs`, `m01_idea/search.rs`), `foundation/n2_library/review.rs`, `foundation/n4_versions/tests/`; `src-tauri/src/tests/wiki/`; dòng `wiki_idea_adoption_list` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` và kiểu TS sinh lại.
 
 ## Hợp đồng
 

@@ -28,7 +28,6 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 2 | [P-F33](../phieu/P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) | Cài đặt chung tìm được, đặt lại được (thêm 30/12) | P-E57 |
 | 1 | [P-F42](../phieu/P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md) | Thành phần chung; Cài đặt › Dữ liệu nói đúng trạng thái sao lưu (gộp 30/12) | — |
 | 2 | [P-F39](../phieu/P-F39-ket-qua-tim-mo-canh-chuong.md) | Kết quả Tìm kiếm mở cạnh Chương (thêm 30/12) | P-E81 |
-| 2 | [P-F40](../phieu/P-F40-dai-luu-tru-mo-dung-hang.md) | Dải Lưu trữ mở đúng hàng (thêm 30/12) | P-F20 |
 | 2 | [P-F41](../phieu/P-F41-tab-wiki-y-tuong-o-trang-truyen.md) | Trang Truyện: tab Wiki, Ý tưởng (thêm 30/12) | P-F18, P-E05, P-E29 |
 | 4 | [P-F43](../phieu/P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) | Tìm kiếm chọn Truyện, đoạn kề (thêm 30/12) | P-F32, P-G16 |
 | 2 | [P-F44](../phieu/P-F44-khep-phien-luon-co-moc.md) | Khép phiên luôn có mốc (thêm 30/12) | P-E25, P-E93 |
@@ -38,7 +37,6 @@ Phiếu ghi **Bản đầu** ở dòng Bản sửa của được viết trướ
 | 4 | [P-F48](../phieu/P-F48-ghi-da-gui-ban-nao-cho-ai.md) | Ghi đã gửi bản nào cho ai (thêm 30/12) | P-F46 |
 | 3 | [P-F49](../phieu/P-F49-hanh-trinh-viet-quay-lai-sau-khi-nghi.md) | Hành trình viết sau khi nghỉ (thêm 30/12) | P-G20, P-E34 |
 | 2 | [P-F54](../phieu/P-F54-danh-sach-wiki-tim-lai-duoc.md) | Danh sách Wiki tìm lại được (thêm 30/12) | P-E05 |
-| 3 | [P-F55](../phieu/P-F55-truyen-moi-bat-san-duyet-nhanh.md) | Truyện mới bật sẵn Duyệt nhanh (thêm 30/12) | P-E04, P-E61 |
 | 3 | [P-F57](../phieu/P-F57-ghi-lan-dang-dung-ban.md) | Tiến độ đếm đúng (thêm 30/12) | P-G22, P-F18 |
 | 2 | [P-F57](../phieu/P-F57-ghi-lan-dang-dung-ban.md) | Ghi lần đăng đúng bản (thêm 30/12) | P-G22 |
 | 3 | [P-F58](../phieu/P-F58-noi-mo-va-tao-ban-dich.md) | Mở, tạo bản dịch cạnh Chương (thêm 30/12) | P-B50, P-G24, P-G25 |

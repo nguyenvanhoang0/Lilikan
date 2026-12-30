@@ -686,4 +686,6 @@ mod fields;
 mod text_links;
 pub use adoption::*;
 pub use fields::*;
+mod merge;
+pub use merge::*;
 pub use text_links::*;

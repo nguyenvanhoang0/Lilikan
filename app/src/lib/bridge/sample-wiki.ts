@@ -5,6 +5,11 @@ import type { WritingCommands } from "./commands";
 import type { WikiProfileGetRes } from "../types/gen/WikiProfileGetRes";
 import type { WikiProfileListReq } from "../types/gen/WikiProfileListReq";
 import type { Story } from "../types/gen/Story";
+import {
+  sampleWikiFields,
+  suggestedSections,
+  type SampleFieldBook,
+} from "./sample-wiki-fields";
 
 // Bảy loại trong [wiki_type] của danh_muc_ma.toml.
 export const sampleBuiltinTypes = [
@@ -48,7 +53,7 @@ function seed(): WikiProfileGetRes[] {
         type_codes,
         types: sampleBuiltinTypes,
         sections: [],
-        suggestions: [],
+        suggestions: suggestedSections(type_codes),
         redirected_from: null,
         other_names: [
           ...aliases.map((a) => ({ text: a.text, merged: false })),
@@ -76,7 +81,11 @@ type Commands = Pick<
 
 interface Host {
   // Bộ hồ sơ đang lưu, để thay đổi còn lại sau khi tải lại trang.
-  readonly state: { wiki?: WikiProfileGetRes[] };
+  readonly state: {
+    wiki?: WikiProfileGetRes[];
+    // Trường và tùy chọn theo phạm vi (phiếu P-E31).
+    wikiFields?: Record<string, SampleFieldBook>;
+  };
   readonly empty: boolean;
   readonly wikiOff: boolean;
   readonly stories: () => Story[];
@@ -182,7 +191,7 @@ export function sampleWiki(host: Host) {
           type_codes,
           types: sampleBuiltinTypes,
           sections: [],
-          suggestions: [],
+          suggestions: suggestedSections(type_codes),
           redirected_from: null,
         });
         return { profile_id: op_id };
@@ -203,6 +212,7 @@ export function sampleWiki(host: Host) {
       write(op_id, () => {
         const p = active(profile_id);
         p.type_codes = type_codes;
+        p.suggestions = suggestedSections(type_codes);
         finish(p);
         return {};
       }),
@@ -256,8 +266,18 @@ export function sampleWiki(host: Host) {
       }),
   };
 
+  const fields = sampleWikiFields({
+    state,
+    wikiOff: host.wikiOff,
+    profiles: book,
+    active,
+    read,
+    write,
+    fail,
+  });
+
   return {
-    commands,
+    commands: { ...commands, ...fields },
     get(id: string) {
       const old = book().find((p) => p.redirected_from?.id === id);
       if (old) {
