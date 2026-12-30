@@ -9,6 +9,7 @@ export default [
     order: 40,
     feature: "lib.pub",
     needsParams: true,
+    storyTab: true,
     component: StoryProgress,
   },
 ] satisfies readonly FeatureView[];
