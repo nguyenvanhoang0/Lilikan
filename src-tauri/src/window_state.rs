@@ -25,7 +25,9 @@ use tauri::{
 };
 
 use crate::{default_parameter, window_recovery::MAIN_WINDOW};
-use placement::{Limits, Observation, Placement, Remembered, Screen, minimum, observe, place};
+use placement::{
+    Limits, Observation, Placement, Remembered, Screen, minimum, observe, observe_in_motion, place,
+};
 
 const FILE_NAME: &str = "window-state.json";
 /// Ngừng đổi cỡ, dời chỗ bao lâu thì ghi (P-F23, mục Hợp đồng).
@@ -234,6 +236,18 @@ pub(crate) fn remember<R: Runtime>(app: &AppHandle<R>) {
     }
 }
 
+/// Như [`remember`], nhưng gọi giữa lúc cửa sổ đang đổi nên không đụng tới cửa sổ.
+fn remember_in_motion<R: Runtime>(app: &AppHandle<R>) {
+    if let (Some(memory), Some(window)) = (
+        app.try_state::<WindowMemory>(),
+        app.get_webview_window(MAIN_WINDOW),
+    ) && let Some(seen) = observation(&window)
+        && let Ok(mut remembered) = memory.remembered.lock()
+    {
+        *remembered = observe_in_motion(remembered.as_ref(), &seen);
+    }
+}
+
 fn observation<R: Runtime>(window: &WebviewWindow<R>) -> Option<Observation> {
     let position = window.inner_position().ok()?;
     let size = window.inner_size().ok()?;
@@ -259,12 +273,11 @@ pub(crate) fn run_event<R: Runtime>(app: &AppHandle<R>, event: &RunEvent) {
         return;
     }
     match event {
-        // Lúc có sự kiện, Windows chưa chắc đã đổi xong trạng thái phóng to; đọc sau khi đã yên.
-        WindowEvent::Resized(_)
-        | WindowEvent::Moved(_)
-        | WindowEvent::ScaleFactorChanged { .. } => {
+        WindowEvent::Resized(_) | WindowEvent::Moved(_) => {
+            remember_in_motion(app);
             save_when_settled(app);
         }
+        WindowEvent::ScaleFactorChanged { .. } => save_when_settled(app),
         // Đường thoát sự cố không qua `RunEvent::Exit`, nên chốt ngay ở đây.
         WindowEvent::CloseRequested { .. } => {
             remember(app);

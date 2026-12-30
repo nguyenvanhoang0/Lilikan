@@ -9,7 +9,7 @@
 
 ## Mục lục đọc
 
-**10 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F23`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
+**10 mục · khoảng 1.900 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F23`; không mở cả tệp. Đọc đủ 10/10 mục trước khi sửa, ghi "Đã đọc 10/10" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -18,9 +18,9 @@
 | 3 | `src-tauri/src/window_recovery/activation.rs` | dòng 330–350 | 330–350 | 76 |
 | 4 | `src-tauri/src/window_recovery/incident_window.rs` | dòng 40–80 | 40–80 | 128 |
 | 5 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 20–45 | 20–45 | 420 |
-| 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 47–54 | 47–54 | 264 |
+| 6 | `docs/phat-trien/sqlite/tham_so_mac_dinh.toml` | dòng 47–54 | 47–54 | 185 |
 | 7 | `src-tauri/src/window_recovery/windows.rs` | dòng 123–233 | 123–233 | 292 |
-| 8 | `src-tauri/src/main.rs` | dòng 303–378 | 303–378 | 219 |
+| 8 | `src-tauri/src/main.rs` | dòng 303–378 | 303–378 | 228 |
 | 9 | `src-tauri/src/window_recovery.rs` | dòng 365–479 | 365–479 | 294 |
 | 10 | `src-tauri/src/tests/reopen/fixture.rs` | dòng 281–307 | 281–307 | 66 |
 
@@ -92,7 +92,9 @@ PR [#1486](https://github.com/nguyenvanhoang0/Lilikan/pull/1486). Đã đọc 10
 - Phóng to ở màn hình nào thì mở lại phóng to ở màn hình đó.
 - Dời sang màn hình thấp hơn thì mức nhỏ nhất tính lại theo màn hình ấy.
 
-**Kiểm.** 12 bộ thử `f23_*`; 7 đỏ khi `place`, `minimum` và `tauri.conf.json` trả hành vi cũ (800 × 600, không nhớ, không ẩn): ca 1 đến 6. Ca 7, 8 là phần mới, không có mã cũ để đỏ. App thật trong Xvfb (Linux, một màn hình): ca 1, 3, 4, 6 đúng. `clippy` đích `x86_64-pc-windows-gnu` sạch. `cargo test`: ba ca `p_c13_*` chỉ mục chỉ đọc đỏ vì phiên chạy bằng root, xanh khi chạy bằng người dùng thường.
+**Sau duyệt vòng 1** (Đạt, một mục Nên sửa): đổi cỡ rồi phóng to hay thu nhỏ trong 500 ms thì vẫn nhớ cỡ vừa đổi; nhớ trong bộ nhớ ngay khi có sự kiện, ghi tệp vẫn chờ yên. Tái hiện bằng app thật trong Xvfb: trước 1.280 × 800, sau 1.000 × 700. Gợi ý thử ca 9 trong fixture thay cửa sổ: để lại, #1275 đang sửa các tệp đó.
+
+**Kiểm.** 13 bộ thử `f23_*`; 7 đỏ khi `place`, `minimum` và `tauri.conf.json` trả hành vi cũ (800 × 600, không nhớ, không ẩn): ca 1 đến 6. Ca 7, 8 là phần mới, không có mã cũ để đỏ. App thật trong Xvfb (Linux, một màn hình): ca 1, 3, 4, 6 đúng. `clippy` đích `x86_64-pc-windows-gnu` sạch. `cargo test`: ba ca `p_c13_*` chỉ mục chỉ đọc đỏ vì phiên chạy bằng root, xanh khi chạy bằng người dùng thường.
 
 **Chưa kiểm, cần Windows:** ca 9 và ca 5 với hai màn hình khác tỉ lệ (Windows báo đổi tỉ lệ cho cửa sổ còn ẩn), nháy lúc mở phóng to.
 

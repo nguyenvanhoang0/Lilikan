@@ -168,6 +168,45 @@ fn f23_maximized_keeps_the_last_normal_size_underneath() {
 }
 
 #[test]
+fn f23_a_resize_right_before_maximizing_or_minimizing_is_kept() {
+    // Ca 4, 7: đổi cỡ rồi phóng to hay thu nhỏ trong lúc chờ 500 ms.
+    let old = observe(None, &seen(&desktop(), 100.0, 80.0, 1400.0, 900.0));
+    let resized = observe_in_motion(old.as_ref(), &seen(&desktop(), 200.0, 90.0, 1000.0, 700.0));
+    let minimized = Observation {
+        minimized: true,
+        ..seen(&desktop(), -32000.0, -32000.0, 0.0, 0.0)
+    };
+    let again = opened(
+        observe_in_motion(resized.as_ref(), &minimized).as_ref(),
+        &[desktop()],
+    );
+    assert_eq!(again.position(), (200.0, 90.0));
+    assert_eq!(again.size(), (1000.0, 700.0));
+
+    // `Moved` của lượt phóng to tới trước cờ phóng to; thanh tác vụ tự ẩn chừa 1 px.
+    for height in [1032.0, 1031.0] {
+        let covering = seen(&desktop(), 0.0, 0.0, 1920.0, height);
+        let moved = observe_in_motion(resized.as_ref(), &covering);
+        assert_eq!(moved, resized);
+        let maximized = Observation {
+            maximized: true,
+            ..covering
+        };
+        let again = opened(
+            observe_in_motion(moved.as_ref(), &maximized).as_ref(),
+            &[desktop()],
+        );
+        assert!(again.normal.maximized);
+        assert_eq!(again.position(), (200.0, 90.0));
+        assert_eq!(again.size(), (1000.0, 700.0));
+    }
+
+    // Tác giả tự kéo phủ kín màn hình thì lượt đọc khi đã yên vẫn nhớ.
+    let covering = seen(&desktop(), 0.0, 0.0, 1920.0, 1032.0);
+    assert_eq!(observe(resized.as_ref(), &covering).unwrap().width, 1920.0);
+}
+
+#[test]
 fn f23_a_missing_monitor_or_new_scale_brings_the_window_inside_a_screen() {
     // Ca 5: rút màn hình phụ, đổi tỉ lệ, đổi độ phân giải, cửa sổ rơi ngoài tầm với.
     let on_second = observe(None, &seen(&second(), 2600.0, 300.0, 1200.0, 700.0)).unwrap();

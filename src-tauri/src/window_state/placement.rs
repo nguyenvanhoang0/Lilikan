@@ -197,6 +197,24 @@ impl Observation {
             && self.y < screen.y + screen.height
             && self.y + self.height > screen.y
     }
+
+    /// Vùng vẽ phủ kín vùng làm việc. Thanh tác vụ tự ẩn thì Windows chừa lại 1 px.
+    fn fills_work_area(&self) -> bool {
+        self.width >= self.screen.width - 1.0 && self.height >= self.screen.height - 1.0
+    }
+}
+
+/// Điều cần nhớ ngay lúc cửa sổ đang đổi, để đổi cỡ rồi phóng to hay thu nhỏ liền tay vẫn giữ cỡ vừa đổi.
+/// Windows báo dời chỗ trước khi báo đã phóng to: lúc đó cửa sổ còn mang cờ cỡ thường nhưng đã phủ kín
+/// vùng làm việc, nên bỏ qua và để lượt đọc khi đã yên quyết định.
+pub(super) fn observe_in_motion(
+    previous: Option<&Remembered>,
+    seen: &Observation,
+) -> Option<Remembered> {
+    if seen.is_normal() && seen.fills_work_area() {
+        return previous.cloned();
+    }
+    observe(previous, seen)
 }
 
 /// Điều cần nhớ sau khi thấy `seen`. Thu nhỏ, ẩn, toàn màn hình giữ nguyên điều đã nhớ; phóng to chỉ
