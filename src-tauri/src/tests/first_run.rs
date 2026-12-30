@@ -28,7 +28,10 @@ impl Machine {
 
     fn with_documents(documents: &str) -> Self {
         let root = tempfile::tempdir().unwrap();
-        let documents = root.path().join(documents);
+        // Ghép từng tên: lõi trả đường dẫn đã chuẩn hóa dấu phân cách của Windows.
+        let documents = documents
+            .split('/')
+            .fold(root.path().to_path_buf(), |path, name| path.join(name));
         fs::create_dir_all(&documents).unwrap();
         fs::create_dir_all(root.path().join("Hạnh")).unwrap();
         Self { root, documents }
@@ -149,6 +152,7 @@ fn concurrent_first_startups_share_one_vault() {
         let ids: Vec<_> = opens.into_iter().map(|open| open.join().unwrap()).collect();
         assert_eq!(ids[0], ids[1]);
     });
+    state.close_vault();
     assert_eq!(machine.vaults().len(), 1);
     assert_eq!(names(&machine.documents), ["Lilikan"]);
 }

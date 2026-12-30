@@ -233,8 +233,9 @@ impl From<opening::VaultOpenRes> for VaultOpenRes {
 /// Mở kho. Mỗi kho có bản làm việc riêng ở `<vùng dữ liệu>/vaults/<vault_id>/` (B05-Q1); sổ đăng ký
 /// kho ánh xạ thư mục kho sang bản làm việc (MHT-05). Bỏ trống thư mục thì mở kho mở thành công gần
 /// nhất, kể cả khi thư mục kho vắng (`folder_exists = false`, P-E76). Máy chưa từng có kho thì dựng kho ở
-/// chỗ mặc định, hoặc trả `unknown` khi chỗ đó có bản sao lưu (P-E78); còn lại trả `cancelled`. Lệnh không bao giờ tự bật hộp chọn (P-E71). Thư mục chưa có trong sổ mà không kèm
-/// `create_new` thì chỉ dò và trả `unknown`. Lỗi của lõi trả nguyên mã.
+/// chỗ mặc định, hoặc trả `unknown` khi chỗ đó có bản sao lưu (P-E78); còn lại trả `cancelled`. Lệnh
+/// không bao giờ tự bật hộp chọn (P-E71). Thư mục chưa có trong sổ mà không kèm `create_new` thì chỉ dò
+/// và trả `unknown`. Lỗi của lõi trả nguyên mã.
 #[tauri::command(async)]
 pub(crate) fn vault_open(
     state: State<'_, AppState>,
