@@ -9,9 +9,9 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | Mã | Mức | Việc | Tóm tắt | Trạng thái |
 |---|---|---|---|---|
 | MD-01 | 🔴 | Mở app tới chữ đầu tiên | App nói thư mục kho giữ Truyện, nhưng thư mục đó trống; Truyện nằm ở vùng dữ liệu ứng dụng | TL nhận: P-E75 |
-| MD-02 | 🔴 | Mở app tới chữ đầu tiên | «Mở kho…» vào thư mục kho có sẵn ở máy khác ra Thư viện rỗng, không báo có bản sao lưu | TL nhận: P-E71, thêm ca vào P-C30 |
-| MD-03 | 🟠 | Mở app tới chữ đầu tiên | Lần đầu mở app, hộp chọn thư mục của Windows hiện trước mọi lời giải thích | TL nhận: P-E71 |
-| MD-04 | 🟡 | Mở app tới chữ đầu tiên | Chưa có Truyện mà hộp «Timeline mới» vẫn chọn sẵn «Thuộc Truyện» | TL nhận: P-E70 hàng 11 |
+| MD-02 | 🔴 | Mở app tới chữ đầu tiên | «Mở kho…» vào thư mục kho có sẵn ở máy khác ra Thư viện rỗng, không báo có bản sao lưu | đã sửa 30/12: P-E71; thử hai máy thật ở P-C30 |
+| MD-03 | 🟠 | Mở app tới chữ đầu tiên | Lần đầu mở app, hộp chọn thư mục của Windows hiện trước mọi lời giải thích | đã sửa 30/12: P-E71 |
+| MD-04 | 🟡 | Mở app tới chữ đầu tiên | Chưa có Truyện mà hộp «Timeline mới» vẫn chọn sẵn «Thuộc Truyện» | đã sửa 30/12: P-E70 |
 | MD-05 | 🟠 | Viết hằng ngày | Sau khi mở kết quả Tìm kiếm, «Trở lại vùng viết» và Esc về Chương vừa tra, không về Chương đang viết | TL nhận: P-E81 |
 | MD-06 | 🟠 | Viết hằng ngày | «Trở lại vùng viết» tắt ở mọi trang trừ Tìm kiếm, báo «Chưa mở tài liệu nào» dù vừa viết xong | TL nhận: P-E81 |
 | MD-07 | 🟠 | Viết hằng ngày | Khung phụ chỉ mời Chương liền kề; đặt Chương ở xa bên cạnh phải đi vòng 7 lần bấm | TL nhận: P-E84 |
@@ -186,12 +186,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-176 | 🟠 | Tự hiểu app | Hướng dẫn chỉ có bốn câu, chỉ tới mục Ảnh không có, không nói về lấy lại chữ, đổi máy, báo lỗi | TL nhận: P-F70 |
 | MD-177 | 🟡 | Tự hiểu app | «Bản thảo» khi là cả truyện, khi là bài chưa thành Chương: Truyện 40 Chương vẫn ghi «Chưa có bản thảo nào» | TL nhận: P-F70 |
 | MD-178 | 🟡 | Tự hiểu app | Timeline trống không nói Timeline dùng để làm gì | TL nhận: P-F70 |
-| MD-179 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | WebView2 để mặc định nên báo cáo sập có thể tới Microsoft; chưa phiếu nào đo mạng trên bản cài, còn web sắp viết trang dữ liệu; sửa trước P-W05 | mở |
-| MD-180 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | App không nói nó ghi gì về tác giả; tắt «Ghi hoạt động» rồi tệp chẩn đoán vẫn ghi giờ mở app | mở |
-| MD-181 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gói một Truyện mang cả bản cũ, ý tưởng, hồ sơ, mục đã cất mà nút xuất không nói; sửa trước P-A90 | mở |
-| MD-182 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lưu, sao lưu, phục hồi lỗi không để lại số đo nào (DL-03, DL-04, DL-09 mức P0); chưa phiếu nào nhận | mở |
-| MD-183 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gỡ cài xong truyện vẫn nằm trên máy mà bộ gỡ không nói, cũng không chỉ chỗ | mở |
-| MD-184 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Nhật ký» vừa là giờ viết của tác giả, vừa là tệp lỗi của app; sửa ở P-F28 | mở |
+| MD-179 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | WebView2 để mặc định nên báo cáo sập có thể tới Microsoft; chưa phiếu nào đo mạng trên bản cài, còn web sắp viết trang dữ liệu; sửa trước P-W05 | TL nhận: P-C30 (ca mạng); việc chặn ở Kế hoạch đợt 5 và 6, mục 4 câu 20 |
+| MD-180 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | App không nói nó ghi gì về tác giả; tắt «Ghi hoạt động» rồi tệp chẩn đoán vẫn ghi giờ mở app | TL nhận: P-F70, P-F51 |
+| MD-181 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gói một Truyện mang cả bản cũ, ý tưởng, hồ sơ, mục đã cất mà nút xuất không nói; sửa trước P-A90 | TL nhận: P-A90 |
+| MD-182 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Lưu, sao lưu, phục hồi lỗi không để lại số đo nào (DL-03, DL-04, DL-09 mức P0); chưa phiếu nào nhận | TL nhận: P-G11 Phần 2 |
+| MD-183 | 🟠 | Ngoại tuyến, dữ liệu ở máy, số đo | Gỡ cài xong truyện vẫn nằm trên máy mà bộ gỡ không nói, cũng không chỉ chỗ | TL nhận: P-F70 Phần 3 |
+| MD-184 | 🟡 | Ngoại tuyến, dữ liệu ở máy, số đo | «Nhật ký» vừa là giờ viết của tác giả, vừa là tệp lỗi của app; sửa ở P-F28 | TL nhận: P-F28 |
+| MD-185 | 🔴 | Mở app tới chữ đầu tiên | Một mốc cũ của một Chương bị hỏng thì khởi động dừng ở màn lỗi chỉ có «Đọc lại»; không vào được Thư viện hay Truyện nào khác | mở |
+| MD-186 | 🟠 | Mở app tới chữ đầu tiên | Đã có hồ sơ, ý tưởng hay Timeline mà Thư viện vẫn ghi «Chưa có gì trong Thư viện»; tab không có số | mở |
 
 ## Câu hỏi chờ chủ dự án
 
