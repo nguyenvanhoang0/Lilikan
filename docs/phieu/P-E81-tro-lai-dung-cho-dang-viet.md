@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Tìm kiếm, thanh điều hướng, Soạn thảo.
 - **Bản sửa của** Không có. Gộp P-E86 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. TL viết 29/12 theo [đối chiếu mục đích 18:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1811-viet-hang-ngay.md), MD-05, MD-06, MD-10 và nửa sau MD-09. P-B10 để việc này cho «phiếu sau», chưa ai nhận. TL thêm ca 11 ngày 30/12 theo [đối chiếu giao diện 0:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0010-khung-app.md), HD-78. TL sửa và tách 30/12 theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328): phần mở kết quả cạnh Chương sang P-F39.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1328 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** UI/UX · **Mô phỏng** #1328 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** —; **Mở khóa** [P-F39](P-F39-ket-qua-tim-mo-canh-chuong.md)
 
 ## Mục lục đọc
@@ -69,11 +69,11 @@
 
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi ca của Bảng ca; ca 1, 3, 4, 8, 9, 10, 11 đỏ trước khi sửa.
+- [x] Mọi ca của Bảng ca; ca 1, 3, 4, 8, 9, 10, 11 đỏ trước khi sửa.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
 ## Không làm
@@ -89,8 +89,8 @@ Chương trước, Chương sau ([P-E85](P-E85-chuong-truoc-sau-trong-soan-thao.
   - Ca 9: áp dụng khi app không biết nơi đã mở Doc, gồm cả Doc mở từ Tìm kiếm.
   - Ca 10: đầu giấy hiện sau và đẩy chữ xuống, nên đặt giữa lần nữa nếu tác giả chưa cuộn, chưa dời con trỏ.
   - Ca 11: bấm chuột không lấy focus khỏi vùng viết; khung đang sửa ở tab khác thì tới tab đó.
-- **Kiểm** KIEM_CHO_DIEN
-- **Đổi kỳ vọng ca cũ** F6 (`studio-frames.spec.js`): vào thanh điều hướng thì dừng ở mục đang ở, nay là «Trở lại vùng viết», trước là Thư viện.
+- **Kiểm** 25 ca mới: 20 đỏ trên mã cũ, năm hồi quy. Playwright chạy cả bộ một lượt: 2.474 xanh, 8 đỏ; sáu ca đổi kỳ vọng hoặc sửa mã, hai ca (`editor`, `pending-saves`) chạy lại xanh. Sau đó sửa `DocPane` nên chỉ chạy lại các bộ dùng Soạn thảo: 353 xanh. Ba ca `p_c13_*` về tệp chỉ đọc đỏ khi chạy bằng root, xanh bằng người dùng thường.
+- **Đổi kỳ vọng ca cũ** F6 (`studio-frames`, `studio-selection`) dừng ở mục đang ở, nay là «Trở lại vùng viết»; mở thẳng vào Chương thì nút quay lại là «← Truyện» (`drafts` B59-8, `incident` 2d, `writing-flow` P-C10).
 - **Ngoài Phạm vi sửa** tệp mới nói trên và tệp [nợ hình](../phat-trien/no-hinh/P-E81.md).
 - **Còn mở** phần hình. Bộ thử chạy app qua cầu Tauri giả nối vào bộ lệnh mẫu, vì màn Tìm kiếm mẫu không mở được kết quả; chưa thử trên Windows.
 - **Tiêu hao** một phiên; không đo được hạn mức.
