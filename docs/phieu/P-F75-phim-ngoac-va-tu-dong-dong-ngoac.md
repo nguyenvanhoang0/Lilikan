@@ -64,10 +64,12 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 | 16 | Tắt «Tự đóng ngoặc» | gõ ra đúng một dấu; đang bôi thì vẫn bọc |
 | 17 | Kiểu ngoặc kép đặt «Thẳng» | `"` và `'` giữ dấu thẳng, vẫn tự đóng thành cặp |
 | 18 | Chương 20.000 tiếng | gõ dấu mở không chậm hơn gõ một chữ thường |
+| 19 | Thanh nổi chỉ có B, I, Ngoặc (Timeline tắt, bản thảo rời) | rộng vừa đủ các nút, không thừa khoảng trống bên phải; nay bị kéo tới bề rộng tối thiểu của lớp nổi chung |
+| 20 | Màn mẫu «Cảnh ở nơi đang viết» ở Danh mục màn | dùng đúng thanh nổi chung (B, I, Ngoặc, «Tạo cảnh từ vùng chọn…»), không còn thanh cũ «Đoạn đang chọn» |
 
 ## Phạm vi sửa
 
-`app/src/lib/editor/`, `app/src/lib/features/settings-writing/` (hai dòng), `app/src/lib/i18n/vi.json`, `app/src/app/DocPane.svelte` (truyền thiết lập), `app/tests/`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (`ed.auto_pair`, `ed.quote_style` ở `[setting.local]`, phiếu cho phép); tệp sinh; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không migration, không lệnh mới.
+`app/src/lib/editor/`, `app/src/lib/features/settings-writing/` (hai dòng), `app/src/lib/i18n/vi.json`, `app/src/app/DocPane.svelte` (truyền thiết lập), `app/src/lib/features/scene-forms/SceneFromTextSample.svelte` (ca 20), `app/src/lib/ui/overlay/Floating.svelte` (ca 19: cho nơi dùng bỏ bề rộng tối thiểu, mặc định như nay), `app/tests/`; `docs/phat-trien/sqlite/danh_muc_ma.toml` (`ed.auto_pair`, `ed.quote_style` ở `[setting.local]`, phiếu cho phép); tệp sinh; một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không migration, không lệnh mới.
 
 ## Hợp đồng
 
@@ -77,6 +79,7 @@ Bôi «gió chướng», gõ «(»: thành «(gió chướng)», chữ vẫn đa
 - `ed.auto_pair`: bật sẵn. `ed.quote_style`: `curly` («Cong», sẵn), `straight` («Thẳng»), theo P10b hàng «Kiểu ngoặc kép». Đổi trong Cài đặt thì áp ngay cho khung đang mở.
 - [P-E57](P-E57-cai-dat-soan-thao-that.md) đang chờ làm nhóm Soạn thảo của Cài đặt: chưa gộp thì phiếu này đặt hai dòng vào nhóm đó khi nó đã chạy thật, hoặc để P-E57 nối; bên gộp sau làm.
 - Khoảng trắng không ngắt dòng của ngoặc kiểu Pháp: không thêm.
+- Ca 19, 20: chủ dự án báo 30/12 21:16 thấy hai thanh khác nhau. Màn mẫu là nơi duy nhất còn thanh cũ.
 
 ## Miền hỗ trợ
 
