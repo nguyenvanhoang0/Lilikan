@@ -8,7 +8,7 @@
   import { appCommands } from "../lib/bridge/app-commands";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
-  import { destroyWindow } from "../lib/bridge/runtime";
+  import { destroyWindow, pageLanguage } from "../lib/bridge/runtime";
   import type {
     PaletteMode,
     ProfileItem,
@@ -62,6 +62,7 @@
     type Workspace,
   } from "../lib/features/studio-tabs/tabs";
   import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
+  import { provideChecksHost } from "../lib/features/tool-rail/context";
   import { railMemory } from "../lib/features/tool-rail/rail-memory.svelte";
   import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
   import { resumeNotice } from "../lib/features/resume/resume";
@@ -1002,6 +1003,26 @@
     save: () =>
       editPane?.save() ?? Promise.reject(new Error("No frame is being edited")),
     show: showDoc,
+  });
+  provideChecksHost({
+    get target() {
+      return statusTarget ?? target;
+    },
+    get editor() {
+      return statusPane?.editor() ?? null;
+    },
+    // Như `DocPane` đặt cho vùng viết.
+    lang: pageLanguage(),
+    get place() {
+      return places.get(docKey(statusTarget ?? target)) ?? null;
+    },
+    get placeError() {
+      return placeErrors.get(docKey(statusTarget ?? target)) ?? null;
+    },
+    retryPlace: () => void loadPlace(statusTarget ?? target),
+    get readOnly() {
+      return readOnly;
+    },
   });
   const scenes = new SceneBook(untrack(() => commands));
   provideSceneBook(scenes);
@@ -2097,6 +2118,7 @@
     {readOnly}
     versionWrites={versionBook.writes}
     onversions={() => toolRail?.show("versions")}
+    onwords={() => toolRail?.show("writing-checks")}
     onleave={() => statusPane?.formatEditor()?.editor.commands.focus()}
   />
 
