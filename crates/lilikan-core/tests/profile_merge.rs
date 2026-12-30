@@ -176,8 +176,10 @@ impl Case {
     fn span(&self, a: usize, b: usize) -> Span {
         Span {
             id: Uuid::new_v4(),
-            start: Bound::Chapter(self.ch[a].0),
-            end: Bound::Chapter(self.ch[b].0),
+            period: Period::Between {
+                start: Bound::Chapter(self.ch[a].0),
+                end: Bound::Chapter(self.ch[b].0),
+            },
             note: None,
         }
     }
@@ -319,9 +321,14 @@ fn identity() {
 // Nghiệm thu P-M57: 3, 14
 fn mentor(cycle: bool) {
     let f = Case::new();
-    let r = f.edge("sư phụ của", 3, 0, None);
-    let (a, b) = if cycle { (1, 3) } else { (4, 1) };
-    let t = f.edge("sư phụ của", a, b, None);
+    // Quá số sư phụ chỉ nhắc (P-G06), nên vế quá số dùng loại vẫn chặn.
+    let (name, a, b) = if cycle {
+        ("sư phụ của", 1, 3)
+    } else {
+        ("chỉ huy trực tiếp", 4, 1)
+    };
+    let r = f.edge(name, 3, 0, None);
+    let t = f.edge(name, a, b, None);
     let id = f.go();
     f.check(r, 3, 1, "active");
     f.check(t, a, b, "active");
@@ -449,8 +456,8 @@ fn features_off() {
 fn retry() {
     let f = Case::new();
     f.edge("là một với", 0, 1, None);
-    let r = f.edge("sư phụ của", 3, 0, None);
-    f.edge("sư phụ của", 4, 1, None);
+    let r = f.edge("chỉ huy trực tiếp", 3, 0, None);
+    f.edge("chỉ huy trực tiếp", 4, 1, None);
     let first = f.outcome(0, 1, OpId::new());
     let i = first.merge_id;
     let counts = f.counts();

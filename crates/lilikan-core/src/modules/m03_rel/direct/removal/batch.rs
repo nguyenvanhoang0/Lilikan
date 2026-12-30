@@ -25,10 +25,24 @@ impl Active {
         false
     }
 
+    // Thêm một đường đi, từ chối khi nó khép vòng.
+    fn link(&mut self, m: &TypeMember, directed: bool) -> Result<(), AppError> {
+        let r = &m.relation;
+        if self.reaches(r.target, r.source) {
+            return Err(invalid_fields([("target_id", "cycle")]).with_detail(m.detail()));
+        }
+        for (a, b) in [(r.source, r.target), (r.target, r.source)] {
+            if !directed || a == r.source {
+                *self.paths.entry(a).or_default().entry(b).or_default() += 1;
+            }
+        }
+        Ok(())
+    }
+
     fn change(&mut self, m: &TypeMember, rules: &graph::Rules, add: bool) -> Result<(), AppError> {
         let r = &m.relation;
-        if add && rules.acyclic && self.reaches(r.target, r.source) {
-            return Err(invalid_fields([("target_id", "cycle")]).with_detail(m.detail()));
+        if add && rules.acyclic {
+            self.link(m, rules.directed)?;
         }
         // Chuyển sang `parent` giữ được biến thể «nuôi» vì loại mẫu có biến thể này.
         let counted = rules.counts(r.variant.as_deref());
@@ -45,16 +59,15 @@ impl Active {
                     );
                 }
             }
-            if rules.acyclic && (!rules.directed || a == r.source) {
-                let out = self.paths.entry(a).or_default();
-                let count = out.entry(b).or_default();
-                if add {
-                    *count += 1
-                } else {
-                    *count -= 1;
-                    if *count == 0 {
-                        out.remove(&b);
-                    }
+            if !add
+                && rules.acyclic
+                && (!rules.directed || a == r.source)
+                && let Some(out) = self.paths.get_mut(&a)
+                && let Some(count) = out.get_mut(&b)
+            {
+                *count -= 1;
+                if *count == 0 {
+                    out.remove(&b);
                 }
             }
         }
@@ -136,6 +149,10 @@ fn sweep(
     order: &HashMap<Uuid, usize>,
 ) -> Result<(), AppError> {
     let mut active = Active::default();
+    // Cha mẹ «Trước truyện» hay chưa rõ lúc nào vẫn góp đường đi vào mọi lát, như `graph`.
+    for m in group.iter().filter(|m| rules.timeless(&m.relation.spans)) {
+        active.link(m, rules.directed)?
+    }
     for m in group.iter().filter(|m| m.relation.spans.is_empty()) {
         active.change(m, rules, true)?
     }
@@ -143,7 +160,7 @@ fn sweep(
     for (i, m) in group
         .iter()
         .enumerate()
-        .filter(|(_, m)| !m.relation.spans.is_empty())
+        .filter(|(_, m)| m.relation.spans.iter().any(|s| s.between().is_some()))
     {
         // Cạnh suốt Truyện cũng giao với khoảng có biên chưa rõ.
         active.change(m, rules, true)?;

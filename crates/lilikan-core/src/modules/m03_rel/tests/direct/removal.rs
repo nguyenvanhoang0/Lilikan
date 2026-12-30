@@ -37,7 +37,7 @@ impl Fixture {
     fn drop_type(&self, id: Uuid, mode: RemovalMode) -> Result<(), AppError> {
         remove_type(&self.vault, &self.wiki, OpId::new(), id, mode, 6)
     }
-    fn convert(&self, r: &Relation, name: &str) -> Result<(), AppError> {
+    pub(super) fn convert(&self, r: &Relation, name: &str) -> Result<(), AppError> {
         self.drop_type(
             r.type_id,
             Convert {
@@ -459,10 +459,10 @@ fn full_batch() {
 #[test]
 fn names_incoming_conflict() {
     let f = setup();
-    f.put("sư phụ của", 0, 1);
+    f.put(BOSS, 0, 1);
     let r = f.edge("bảo hộ", 2, 1, vec![]);
     f.add(&r).unwrap();
-    let e = f.reject("input.invalid", || f.convert(&r, "sư phụ của"));
+    let e = f.reject("input.invalid", || f.convert(&r, BOSS));
     assert!(e.detail.as_ref().unwrap().contains(&r.id.to_string()));
     assert_issue(e, "type_id", "max_count_exceeded");
 }
@@ -686,12 +686,12 @@ fn nested_type_restore() {
 #[test]
 fn earlier_limit_before_duplicate() {
     let f = setup();
-    f.put("sư phụ của", 0, 1);
-    f.put("sư phụ của", 2, 3);
+    f.put(BOSS, 0, 1);
+    f.put(BOSS, 2, 3);
     let a = f.put("bảo hộ", 2, 1);
     let b = f.edge("bảo hộ", 2, 3, vec![f.span(1, 3)]);
     create_relation(&f.vault, &f.wiki, &b, 4).unwrap();
-    let e = f.reject("input.invalid", || f.convert(&a, "sư phụ của"));
+    let e = f.reject("input.invalid", || f.convert(&a, BOSS));
     assert_eq!(e.detail, Some(a.id.to_string()));
     assert_issue(e, "type_id", "max_count_exceeded");
 }
