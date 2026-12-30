@@ -1,6 +1,7 @@
 //! Nghiệm thu P-M84: nhập gói vào kho có sẵn, Sao chép Truyện và nhật ký gộp hồ sơ.
 use super::*;
 use lilikan_core::contracts::profile_merge::{ProfileMergeHook, ReviewKind};
+use lilikan_core::modules::m04_tl::TimelineReadProvider;
 
 pub fn import(
     v: &Vault,
@@ -147,7 +148,15 @@ fn differing_types(v: &Vault, path: &Path) -> Vec<Uuid> {
 /// Quan hệ đọc được vào cây gia đình của người thứ nhất.
 fn family(f: &Case, v: &Vault) -> Vec<Uuid> {
     v.write(DbFile::Workspace, |tx| {
-        Ok(family_tree(tx, &WikiReadProvider, f.context.0, f.p[0])?.edges)
+        let tree = family_tree(
+            tx,
+            &WikiReadProvider,
+            &TimelineReadProvider,
+            f.context.0,
+            f.p[0],
+            None,
+        )?;
+        Ok(tree.edges.into_iter().map(|e| e.relation_id).collect())
     })
     .unwrap()
 }
