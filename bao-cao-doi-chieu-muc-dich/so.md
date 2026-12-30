@@ -146,12 +146,18 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-136 | 🟠 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Không nơi nào nói «Nâng cao» của một công cụ, hay một gói, gồm những gì trước khi chọn | TL nhận: P-F62 |
 | MD-137 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Tắt Timeline rồi mà nút vẫn ở cột công cụ khi viết; đang viết không có đường tới Bộ công cụ | TL nhận: P-F14 (cột), P-E99 (lệnh mở) |
 | MD-138 | 🟡 | Cách viết, gói công cụ, Cơ bản và Nâng cao | Gợi ý công cụ đúng lúc, mức kiểm tra, «Bộ của tôi» không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
-| MD-139 | 🟠 | Cài đặt và mặc định | Phục hồi xong thì mọi thiết lập trên máy mất, kể cả ổ sao lưu riêng đã chọn; app không nói | mở |
-| MD-140 | 🟠 | Cài đặt và mặc định | Gạch chân chính tả luôn bật: không có chỗ tắt, không thêm được tên riêng (chưa xem trên Windows) | mở |
-| MD-141 | 🟠 | Cài đặt và mặc định | Chữ lớn nhất 21 px, không chỉnh được giãn dòng, bề rộng, không phóng to được app; chưa có phiếu | mở |
-| MD-142 | 🟠 | Cài đặt và mặc định | Không đổi được phím; P-E85 lại dựa vào «tác giả tự gán»; không có trong bảng đợt nào | mở |
-| MD-143 | 🟡 | Cài đặt và mặc định | Mặc định cho Truyện mới không có ở Cài đặt mà chiếm một nút lớn ở Thư viện; P-E04 đặt tạm, không ai dời | mở |
-| MD-144 | 🟡 | Cài đặt và mặc định | Chọn phông, cỡ chữ mà không thấy chữ mẫu; nên thêm vào P-E57 trước khi có người nhận | mở |
+| MD-139 | 🟠 | Cài đặt và mặc định | Phục hồi xong thì mọi thiết lập trên máy mất, kể cả ổ sao lưu riêng đã chọn; app không nói | TL nhận: P-G11 |
+| MD-140 | 🟠 | Cài đặt và mặc định | Gạch chân chính tả luôn bật: không có chỗ tắt, không thêm được tên riêng (chưa xem trên Windows) | TL nhận: P-E57 (công tắc); mặc định chờ câu 30/12 1112 |
+| MD-141 | 🟠 | Cài đặt và mặc định | Chữ lớn nhất 21 px, không chỉnh được giãn dòng, bề rộng, không phóng to được app; chưa có phiếu | TL nhận: P-E57 (nấc 26 px); giãn dòng, bề rộng, phóng to ở Kế hoạch đợt 6 |
+| MD-142 | 🟠 | Cài đặt và mặc định | Không đổi được phím; P-E85 lại dựa vào «tác giả tự gán»; không có trong bảng đợt nào | TL nhận: P-E85 (phím sẵn); đổi phím ở Kế hoạch đợt 6 |
+| MD-143 | 🟡 | Cài đặt và mặc định | Mặc định cho Truyện mới không có ở Cài đặt mà chiếm một nút lớn ở Thư viện; P-E04 đặt tạm, không ai dời | TL nhận: P-E57 |
+| MD-144 | 🟡 | Cài đặt và mặc định | Chọn phông, cỡ chữ mà không thấy chữ mẫu; nên thêm vào P-E57 trước khi có người nhận | TL nhận: P-E57 |
+| MD-145 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Mang gói Truyện từ máy kia về: Chương đã đặt lại tên hay đổi chỗ thì không nhận được, kể cả chữ mới, không nêu lý do; sửa trước P-E28 | mở |
+| MD-146 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Tệp xuất đánh số lại từ 001 ở mỗi lượt, màn lại nói theo thứ tự trong Truyện; hai Quyển trộn nhau, xuất lại để sót tệp cũ; sửa trước P-A94 | mở |
+| MD-147 | 🟠 | Đưa truyện vào, mang ra, đổi máy | «Sao chép» cả Chương từ ⋯ thì hoặc ra dấu sao, hoặc mất chữ nghiêng; Ctrl+C thì giữ được | mở |
+| MD-148 | 🟠 | Đưa truyện vào, mang ra, đổi máy | Xuất Word chốt cho đợt phát hành (A1.2 #106) mà không phiếu, không bảng đợt nào nhận | mở |
+| MD-149 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Kho chỉ đọc không xuất Markdown được, chọn xong hết mới báo | mở |
+| MD-150 | 🟡 | Đưa truyện vào, mang ra, đổi máy | Gói xuất tên `.zip`, không có ngày, trái chốt «Tên Truyện · ngày.lilikan» (A1.2 #102); sửa trước khi có người nhận P-A90, P-E28 | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -200,3 +206,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1112 | Gạch chân chính tả trong vùng viết mặc định bật hay tắt (nay luôn bật, không tắt được) | Có công tắc, mặc định tắt tới khi có danh sách tên riêng | chưa |
 | 30/12 1112 | «Độ dài chương dự kiến» có cho mỗi Truyện một số không (chốt A26, P10b: một số cho cả máy) | Có, sau bản đầu: số của máy là mặc định, Truyện đặt riêng được, bản thảo rời thì ẩn | chưa |
 | 30/12 1112 | Đổi phím tắt có trong bản đầu không | Không, để đợt 6; bản đầu đặt sẵn phím cho Chương trước, Chương kế | chưa |
+| 30/12 1215 | Bản đầu có nhập được bản thảo từ Word không (đã chờ từ 28/12, Kế hoạch mục 4 câu 1) | Có, bản nhỏ nhất: `.docx`, `.md`, `.txt`, tách theo đề mục hoặc «Chương N», xem trước, luôn vào Truyện mới | chưa |
+| 30/12 1215 | Xuất Word làm ở đợt nào (chốt 22/12: đợt phát hành; kế hoạch nay để sau đợt 6) | Sau bản beta, trước bản bán đầu; một tệp cho cả Quyển hoặc Truyện | chưa |
