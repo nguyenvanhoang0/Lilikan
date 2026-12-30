@@ -375,7 +375,8 @@ for (const result of [error("vault.not_found", false), opened(false)]) {
     await expect(page.getByText(attempted, { exact: true })).toBeVisible();
     await expect(page.getByText(recent, { exact: true })).toHaveCount(0);
     if (result.status === "opened") {
-      await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+      await expect(button(page, "Chỉ chỗ mới…")).toBeFocused();
+      await button(page, "Để sau, vẫn viết").focus();
       await page.keyboard.press("Enter");
       await page.keyboard.press("Enter");
       await page.evaluate(() => window.finishIncidentRead());
@@ -506,12 +507,18 @@ for (const [result, parent, label] of [
     await start(page, [result], folder(recent), folder(attempted));
     const primary =
       result.status === "opened"
-        ? "Để sau, vẫn viết"
+        ? "Chỉ chỗ mới…"
         : result.code === "vault.not_found"
           ? "Mở kho khác…"
           : "Thử lại";
     await expect(button(page, primary)).toBeFocused();
     await page.keyboard.press("Tab");
+    if (result.status === "opened") {
+      await expect(
+        button(page, "Dựng lại bộ tệp từ bản làm việc…"),
+      ).toBeFocused();
+      await page.keyboard.press("Tab");
+    }
     await expect(button(page, label)).toBeFocused();
     await page.keyboard.press("Enter");
     await expect
@@ -687,7 +694,8 @@ test("B36 4c keeps writing in the open workspace (regression)", async ({
 }) => {
   await start(page, [opened(false)], folder(recent), folder(attempted, false));
   await expect(missingHeading(page)).toBeVisible();
-  await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+  await expect(button(page, "Chỉ chỗ mới…")).toBeFocused();
+  await button(page, "Để sau, vẫn viết").focus();
   await page.keyboard.press("Enter");
   await expect(libraryHeading(page)).toBeVisible();
   await expect
@@ -711,7 +719,7 @@ test("P-E76 4c retries with the original operation and lands on the resume point
     folder(attempted, false),
   );
   const retry = button(page, "Thử lại");
-  await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
+  await expect(button(page, "Chỉ chỗ mới…")).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(retry).toBeFocused();
   // Ổ vẫn vắng thì ở lại 4c, đường dẫn không đổi.
@@ -774,9 +782,8 @@ test("P-E76 4c opens another vault from the secondary link", async ({
     other,
     { resumePoint: savedResume },
   );
-  await expect(button(page, "Để sau, vẫn viết")).toBeFocused();
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
+  await expect(button(page, "Chỉ chỗ mới…")).toBeFocused();
+  for (let i = 0; i < 3; i += 1) await page.keyboard.press("Tab");
   await expect(button(page, "Mở kho khác…")).toBeFocused();
   expect(await page.evaluate(() => window.folderRequests)).toEqual([]);
   await page.keyboard.press("Enter");
@@ -916,7 +923,7 @@ for (const width of [1000, 360]) {
 
 for (const [name, result, primary] of [
   ["closed-workspace", missing, "Mở kho khác…"],
-  ["open-workspace", opened(false), "Để sau, vẫn viết"],
+  ["open-workspace", opened(false), "Chỉ chỗ mới…"],
 ]) {
   for (const width of [1000, 360]) {
     test(`B36 4c geometry for ${name} at ${width} px`, async ({
@@ -967,7 +974,18 @@ for (const [name, result, primary] of [
         expect(other.x).toBeGreaterThan(footer.x + footer.width);
         expect(other.x + other.width).toBeLessThanOrEqual(width - 32);
       }
-      expect(footer.y - row.y - row.height).toBe(18);
+      if (result.status === "opened") {
+        // «Dựng lại…» đứng riêng một dòng giữa hàng nút và các liên kết phụ (P-E90).
+        const rebuild = await button(
+          page,
+          "Dựng lại bộ tệp từ bản làm việc…",
+        ).boundingBox();
+        expect(rebuild.x).toBe(row.x);
+        expect(rebuild.y).toBeGreaterThanOrEqual(row.y + row.height);
+        expect(footer.y - rebuild.y - rebuild.height).toBe(18);
+      } else {
+        expect(footer.y - row.y - row.height).toBe(18);
+      }
       expect(await pageWidth(page)).toBe(width);
       const path = info.outputPath(`vault-missing-${name}-${width}.png`);
       await page.screenshot({ path });
@@ -1231,7 +1249,7 @@ for (const [name, results, lastOpened, trigger, title, primary] of [
     folder(recent),
     "Mở kho khác…",
     missingHeading,
-    "Để sau, vẫn viết",
+    "Chỉ chỗ mới…",
   ],
   [
     "the general error screen",

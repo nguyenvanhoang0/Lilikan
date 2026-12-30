@@ -235,6 +235,7 @@ pub(crate) fn vault_folder_relink(
         .vault_id
         .ok_or_else(|| AppError::new("vault.not_found"))?;
     let vault = session.vault.clone();
+    let automatic = session.automatic.clone();
     let data = state.data_directory().clone();
     let job_id = req.op_id.0;
     let identity = json!(["vault_folder_relink", vault_id, destination]);
@@ -245,8 +246,9 @@ pub(crate) fn vault_folder_relink(
         "vault_folder_relink",
         identity,
         move |vault| {
-            let vault_id = relink::relink(&data, vault, vault_id, req.op_id, &destination)?;
-            Ok(json!({ "vault_id": vault_id }))
+            let folder = relink::relink(&data, vault, vault_id, req.op_id, &destination)?;
+            automatic.folder_connected();
+            Ok(json!({ "vault_id": vault_id, "vault_folder": folder }))
         },
     )
     .map(VaultFolderRelinkRes)
@@ -266,7 +268,8 @@ pub(crate) struct VaultRebuildFolderReq {
 #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 pub(crate) struct VaultRebuildFolderRes(JobSubmission);
 
-/// Dựng bộ tệp kho vào thư mục rỗng theo chính sách và cấu hình của bên gọi.
+/// Dựng bộ tệp kho vào thư mục rỗng theo chính sách và cấu hình của bên gọi. Thư mục kho đang mất thì nối
+/// luôn sang đó; biên nhận chỉ có `vault_folder` khi đã nối.
 #[tauri::command(async)]
 pub(crate) fn vault_rebuild_folder(
     state: State<'_, AppState>,
@@ -276,10 +279,15 @@ pub(crate) fn vault_rebuild_folder(
         return Ok(VaultRebuildFolderRes(JobSubmission::Cancelled));
     };
     let session = state.session()?;
+    let vault_id = session
+        .vault_id
+        .ok_or_else(|| AppError::new("vault.not_found"))?;
+    let automatic = session.automatic.clone();
+    let data = state.data_directory().clone();
     let job_id = req.op_id.0;
     let identity = json!([
         "vault_rebuild_folder",
-        session.vault_id,
+        vault_id,
         destination,
         req.policy_version,
         req.config_version
@@ -291,17 +299,24 @@ pub(crate) fn vault_rebuild_folder(
         "vault_rebuild_folder",
         identity,
         move |vault| {
-            let manifest = rebuild::vault_rebuild_folder(
+            let folder = relink::rebuild(
+                &data,
                 vault,
+                vault_id,
+                req.op_id,
                 &RebuildFolderRequest {
                     destination: &destination,
                     job_id,
                     policy_version: req.policy_version,
                     config_version: req.config_version,
                 },
-                &package_codecs()?.0,
             )?;
-            Ok(json!({ "vault_id": manifest.vault_id }))
+            let mut receipt = json!({ "vault_id": vault_id });
+            if let Some(folder) = folder {
+                automatic.folder_connected();
+                receipt["vault_folder"] = folder.into();
+            }
+            Ok(receipt)
         },
     )
     .map(VaultRebuildFolderRes)

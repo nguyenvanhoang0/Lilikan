@@ -15,7 +15,6 @@ use lilikan_core::{
     foundation::{
         n1_vault::{
             backup::{Backup, BackupPolicy},
-            opening::{self, VaultStatusReq},
             package::{PackageCodec, PackageScope},
             storage::Vault,
         },
@@ -26,7 +25,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Runtime, State};
 use uuid::Uuid;
 
-use super::manual::{active_destination, saved_destination, with_backup_request, with_extra_codec};
+use super::manual::{active_destination, with_backup_request, with_extra_codec};
 use crate::state::{AppState, Session};
 
 /// Hai lúc giao diện báo. Tập này là hợp đồng của lệnh.
@@ -230,6 +229,14 @@ impl AutomaticBackup {
         }
     }
 
+    /// Kho vừa nối sang thư mục khác: như lúc vừa mở, lần báo `opened` kế tiếp tạo bù mọi phạm vi (P-E90).
+    pub(super) fn folder_connected(&self) {
+        let mut progress = lock(&self.0.progress);
+        progress.caught_up = false;
+        progress.library.compared_at = None;
+        progress.library.failed_at = None;
+    }
+
     /// Nơi lưu vừa được ghi: lỗi ở nơi khác không còn đúng.
     pub(crate) fn destination_saved(&self, destination: &str) {
         let mut progress = lock(&self.0.progress);
@@ -321,12 +328,11 @@ impl AutomaticBackup {
                 continue;
             };
             // Nơi lưu và thư mục kho có thể đổi giữa hai phạm vi.
-            let Ok(Some(destination)) = saved_destination(vault) else {
-                return self.pause(scope, policy);
+            let Ok(Some(destination)) = usable_destination(vault) else {
+                self.pause(scope, policy);
+                // Thanh trạng thái cần biết là vừa tạm dừng (P-E90).
+                return notify();
             };
-            if !folder_available(vault).unwrap_or(false) {
-                return self.pause(scope, policy);
-            }
             let result = self.back_up(vault, codec, &destination, scope, policy, &self.0.cancel);
             // Nơi lưu là thư mục kho và vừa mất giữa lượt: phạm vi chờ thư mục trở lại, không tính là lỗi.
             if result.is_err() && is_paused(vault) {
@@ -346,7 +352,7 @@ impl AutomaticBackup {
         notify: &dyn Fn(),
     ) {
         const SCOPE: PackageScope = PackageScope::Library;
-        let Ok(Some(destination)) = saved_destination(vault) else {
+        let Ok(Some(destination)) = usable_destination(vault) else {
             return;
         };
         {
@@ -357,9 +363,6 @@ impl AutomaticBackup {
             {
                 return;
             }
-        }
-        if !folder_available(vault).unwrap_or(false) {
-            return;
         }
         let due =
             Backup::new(vault, &SystemClock::default()).library_is_due(Path::new(&destination));
@@ -493,11 +496,12 @@ impl AutomaticBackup {
         }
         let clock = SystemClock::default();
         let candidates = || Backup::new(vault, &clock).automatic_scopes();
-        if saved_destination(vault)?.is_none() {
+        let active = active_destination(vault)?;
+        if active.path.is_none() {
             res.no_destination = !candidates()?.is_empty();
             return Ok(res);
         }
-        if !folder_available(vault)? {
+        if active.is_paused() {
             return Ok(res);
         }
         let (scopes, policy) = match trigger {
@@ -529,9 +533,15 @@ fn shown_on(listed: PackageScope, failed: PackageScope) -> bool {
         || (listed == PackageScope::Library && matches!(failed, PackageScope::LibraryItem(_)))
 }
 
-/// Thư mục kho còn truy cập được. Mất thư mục thì sao lưu tạm dừng (MHT-05).
-pub(super) fn folder_available(vault: &Vault) -> Result<bool, AppError> {
-    Ok(opening::vault_status(vault, VaultStatusReq::default())?.folder_exists)
+/// Nơi lưu đang dùng, trống khi chưa có hoặc khi đang tạm dừng. Mất thư mục kho chỉ tạm dừng khi nơi lưu
+/// đi theo thư mục đó; nơi lưu riêng ở ổ khác vẫn chạy (P-E90, ca 8b).
+fn usable_destination(vault: &Vault) -> Result<Option<String>, AppError> {
+    let active = active_destination(vault)?;
+    Ok(if active.is_paused() {
+        None
+    } else {
+        active.path
+    })
 }
 
 fn is_paused(vault: &Vault) -> bool {
