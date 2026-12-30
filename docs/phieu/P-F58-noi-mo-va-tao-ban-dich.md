@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 09:37 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, Đối chiếu bản dịch.
-- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), theo câu 2 ở Bàn giao của [#1175](https://github.com/nguyenvanhoang0/Lilikan/pull/1175): hai phiên liền đều chạm mốc ngữ cảnh. Cách nối chép từ Bàn giao đó. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md).
+- **Bản sửa của** Không có. Tách 30/12 từ phần giao diện của [P-B50](P-B50-noi-doi-chieu-ban-dich.md), theo câu 2 ở Bàn giao của [#1175](https://github.com/nguyenvanhoang0/Lilikan/pull/1175): hai phiên liền đều chạm mốc ngữ cảnh. Cách nối chép từ Bàn giao đó. TL sửa 30/12 theo [báo cáo định kỳ 10:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1030.md). TL sửa 30/12 theo [báo cáo định kỳ 18:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1830.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G24](P-G24-doi-ngon-ngu-tai-lieu.md), [P-G25](P-G25-ban-dich-thuoc-chuong.md) ([P-B50](P-B50-noi-doi-chieu-ban-dich.md) đã gộp #1175); **Mở khóa** [P-F59](P-F59-noi-ra-ban-dich.md), [P-E35](P-E35-chuan-bi-chuong-va-goi-ngu-canh.md)
@@ -16,7 +16,7 @@
 | 1 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 28–70 | 28–70 | 940 |
 | 2 | `docs/phieu/P-B50-noi-doi-chieu-ban-dich.md` | dòng 80–112 | 80–112 | 904 |
 | 3 | `app/src/lib/features/translation/model.ts` | dòng 1–120 | 1–120 | 484 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 581–661 | 581–661 | 339 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 581–661 | 581–661 | 332 |
 | 5 | `app/src/lib/bridge/sample-commands.ts` | dòng 1–61 | 1–61 | 369 |
 | 6 | `docs/phieu/P-B86-doi-chieu-ban-dich-o-khung-phu.md` | dòng 24–70 | 24–70 | 1.038 |
 
@@ -46,7 +46,7 @@ Các ca 1 đến 6, 14 đến 19 của [P-B50](P-B50-noi-doi-chieu-ban-dich.md),
 - Bản thảo ở Thư viện lấy ID phạm vi từ `libShelfList().library_id`.
 - Các mục «Mở» và «Hộp» khác theo Hợp đồng của P-B50.
 - Đánh dấu đã rà, dấu cần rà là việc của P-F59: ca nào còn nhắc thì phiếu này chỉ làm tới chỗ gõ được bản dịch.
-- ⋯ của khung dịch có «Bỏ đánh dấu bản dịch» (`tr_source_clear` của P-G25), có Hoàn tác; bỏ xong thì Lưu trữ được như bản thảo.
+- ⋯ của khung dịch có «Bỏ đánh dấu bản dịch» (`tr_source_clear` của P-G25, áp cho cả tài liệu), có Hoàn tác (`tr_source_clear_undo`); bỏ xong thì Lưu trữ được như bản thảo.
 
 ## Miền hỗ trợ
 

@@ -1,6 +1,6 @@
 <!-- Nối tab Timeline với lõi (phiếu P-E19): đọc lại sau mỗi lượt ghi, gửi lại cùng `op_id`, Hoàn tác bằng lệnh ngược. -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { appCommands } from "../../bridge/app-commands";
   import { newOpId } from "../../bridge/commands";
   import { isAppError } from "../../bridge/gen/commands";
@@ -10,20 +10,33 @@
     showToast,
     type ToastRequest,
   } from "../../shell/toast";
+  import type { FeatureViewProps } from "../../shell/registry";
   import type { OpId } from "../../types/gen/OpId";
+  import type { TlNarrativeScene } from "../../types/gen/TlNarrativeScene";
   import Button from "../../ui/basic/Button.svelte";
   import { errorText, shownName } from "./labels";
-  import { readTimeline, type OpenTimeline } from "./live";
-  import type { ArcChange, SceneFields } from "./timeline";
+  import {
+    readPlace,
+    readTimeline,
+    withPlace,
+    type OpenTimeline,
+  } from "./live";
+  import type {
+    ArcChange,
+    BoardChapter,
+    SceneFields,
+    TabPlace,
+  } from "./timeline";
   import TimelineTab from "./TimelineTab.svelte";
 
-  interface Props {
+  interface Props extends FeatureViewProps {
     story: string | null;
     timeline: string | null;
-    onback: () => void;
   }
 
-  let { story, timeline, onback }: Props = $props();
+  let { story, timeline, params, onback, onopendoc }: Props = $props();
+
+  const place = untrack(() => readPlace(params));
 
   const app = appCommands();
   let opened = $state.raw<OpenTimeline | null>();
@@ -256,6 +269,47 @@
     await load();
   }
 
+  // Mở Chương trong Soạn thảo. Chỗ của cảnh đọc lúc bấm, vì bài có thể vừa đổi từ khi màn này đọc.
+  let opening = false;
+  async function openInStudio(
+    chapter: BoardChapter,
+    scene: TlNarrativeScene | null,
+    here: TabPlace,
+  ): Promise<void> {
+    if (!onopendoc || opening) return;
+    const { chapter_id } = chapter;
+    const { context_id } = current();
+    opening = true;
+    try {
+      let { doc_id } = chapter;
+      let placed = false;
+      if (scene) {
+        const { scenes } = await app.tlChapterScenesGet({
+          context_id,
+          chapter_id,
+        });
+        const found = scenes.find((item) => item.scene_id === scene.scene_id);
+        doc_id = found?.parts[0]?.doc_id ?? doc_id;
+        placed = found?.parts.some(({ place }) => place !== null) ?? false;
+      }
+      if (!alive || doc_id === null) return;
+      onopendoc(
+        { context_id, doc_id },
+        scene && placed ? { chapter_id, scene_id: scene.scene_id } : null,
+        withPlace(params, here),
+      );
+      // Thông báo này nói về Chương vừa mở, nên không đóng theo màn như Hoàn tác.
+      if (scene && !placed)
+        showToast({ message: t("timeline.scene.unplaced") });
+    } catch (cause) {
+      // Chương hay cảnh vừa vào Lưu trữ ở nơi khác: báo rồi đọc lại bảng.
+      notify({ message: errorText(cause) });
+      await load();
+    } finally {
+      opening = false;
+    }
+  }
+
   // Bỏ hộp sau một lượt lỗi: lõi có thể đã ghi, nên đọc lại và không giữ `op_id` cũ cho hộp sau.
   function abandon(): void {
     pending = undefined;
@@ -280,6 +334,14 @@
     board={opened?.board ?? null}
     {situation}
     readableWhenOff
+    {place}
+    onopen={onopendoc
+      ? (
+          chapter: BoardChapter,
+          scene: TlNarrativeScene | null,
+          here: TabPlace,
+        ) => void openInStudio(chapter, scene, here)
+      : undefined}
     onaddscene={addScene}
     onsavescene={saveScene}
     onarchivescene={archiveScene}

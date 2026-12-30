@@ -2,25 +2,28 @@
 
 - **Tạo lúc** 2026-12-30 11:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, dải khung cửa sổ.
-- **Bản sửa của** Không có. Chủ dự án góp ý 30/12 11:18 trên app Windows, chốt hướng ba tầng 11:21. TL đã đo: vùng trang có lề 32 px ở trên và hai bên, và có thêm một hàng đầu trang mà A0 không vẽ khi có dải tab. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md).
+- **Bản sửa của** Không có. Chủ dự án góp ý 30/12 11:18 trên app Windows, chốt hướng ba tầng 11:21. TL đã đo: vùng trang có lề 32 px ở trên và hai bên, và có thêm một hàng đầu trang mà A0 không vẽ khi có dải tab. TL sửa 30/12 theo [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1230.md). TL sửa 30/12 theo mô phỏng [#1483](https://github.com/nguyenvanhoang0/Lilikan/pull/1483).
 
-- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1483 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F63`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**11 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F63`; không mở cả tệp. Đọc đủ 11/11 mục trước khi sửa, ghi "Đã đọc 11/11" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/StudioPage.svelte` | dòng 1625–1701 | 1625–1701 | 148 |
-| 2 | `app/src/app/StudioPage.svelte` | dòng 1981–2021 | 1981–2021 | 73 |
-| 3 | `app/src/app/App.svelte` | dòng 452–475 | 452–475 | 121 |
-| 4 | `app/src/app/App.svelte` | dòng 2026–2036 | 2026–2036 | 27 |
-| 5 | `app/src/app/TitleBar.svelte` | dòng 1–45 | 1–45 | 274 |
-| 6 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 222–345 | 222–345 | 255 |
+| 1 | `app/src/app/StudioPage.svelte` | dòng 1625–1701 | 1625–1701 | 247 |
+| 2 | `app/src/app/StudioPage.svelte` | dòng 1981–2021 | 1981–2021 | 91 |
+| 3 | `app/src/app/App.svelte` | dòng 452–475 | 452–475 | 141 |
+| 4 | `app/src/app/App.svelte` | dòng 1996–2039 | 1996–2039 | 94 |
+| 5 | `app/src/app/TitleBar.svelte` | dòng 1–225 | 1–225 | 684 |
+| 6 | `app/src/lib/features/studio-tabs/TabStrip.svelte` | dòng 222–368 | 222–368 | 292 |
 | 7 | `docs/thiet-ke/van-ban/A19-Khung-cua-so-va-su-co.md` | dòng 20–48 | 20–48 | 455 |
 | 8 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 1386–1402 | 1386–1402 | 63 |
+| 9 | `app/src/app/StudioPage.svelte` | dòng 960–1030 | 960–1030 | 257 |
+| 10 | `app/src/app/DocTitle.svelte` | dòng 1–77 | 1–77 | 292 |
+| 11 | `app/src/lib/features/studio-tabs/PaperHead.svelte` | dòng 1–38 | 1–38 | 106 |
 
 ## Mục tiêu
 
@@ -44,17 +47,20 @@ Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Qu
 
 ## Phạm vi sửa
 
-`app/src/app/` (`App.svelte`, `StudioPage.svelte`, `TitleBar.svelte`, `DocTitle.svelte`), `app/src/lib/features/studio-tabs/`, `app/src/lib/features/tool-rail/` (chỉ lề), `app/src/lib/features/resume/` (lề của dải báo, thanh trạng thái), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Thêm `app/src/app/DocPane.svelte`, `PaperHead.svelte` (ô đổi tên), `app/src/lib/features/library/StoryPage.svelte`, `VolumePage.svelte` (chỉ báo tên lên vỏ app).
+`app/src/app/` (`App.svelte`, `StudioPage.svelte`, `TitleBar.svelte`, `DocTitle.svelte`), `app/src/lib/features/studio-tabs/`, `app/src/lib/features/tool-rail/` (chỉ lề), `app/src/lib/features/resume/` (lề của dải báo, thanh trạng thái), `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust. Thêm `app/src/app/DocPane.svelte` (ô đổi tên; `PaperHead.svelte` và `vi.json` của `studio-tabs/` đã nằm trong thư mục trên), `app/src/lib/features/library/StoryPage.svelte`, `VolumePage.svelte` (chỉ báo tên lên vỏ app).
 
 ## Hợp đồng
 
 - Theo A0: khi có dải tab thì không có hàng `.wh`; `.tx-l` giữ nút về, `.tx-r` giữ bố cục và ⋯. Hàng tab cao 44 px.
 - **Không đưa tab lên dải khung:** chủ dự án chọn ba tầng, để dải khung còn chỗ kéo cửa sổ và ghi đường dẫn.
 - Tiêu đề cấp 1 của trang giữ cho trình đọc màn hình (ẩn khỏi mắt), vẫn là đích focus như nay.
-- Đường dẫn lấy từ kết quả đọc vị trí tài liệu đã có (`LibDocPlaceGetRes`), không thêm lệnh. Chưa đọc xong thì giữ chữ cũ, không nháy qua «Lilikan».
+- Đường dẫn lấy từ kết quả đọc vị trí tài liệu đã có (`LibDocPlaceGetRes`), **số Chương** từ danh sách Chương mà `StudioPage` đã đọc; không thêm lệnh. Danh sách chưa về thì tạm bỏ «Chương N». Chưa đọc xong thì giữ chữ cũ, không nháy qua «Lilikan».
 - Dải khung vẫn là vùng kéo: chữ đường dẫn không bấm được.
 - Thanh trạng thái sát mép là việc chung với [P-F01](P-F01-bam-giay-trong-la-viet-duoc.md) (HD-74): phiếu nào gộp trước thì làm, phiếu sau bỏ phần đó.
-- [P-E87](P-E87-che-do-tap-trung.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md), [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) cũng sửa `StudioPage.svelte`: bên gộp sau lấy `main`. Nên nhận sau khi #1377 (P-F03) và #1388 (phông, màu, nút cửa sổ) đã gộp.
+- [P-E87](P-E87-che-do-tap-trung.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md), [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) cũng sửa `StudioPage.svelte`: bên gộp sau lấy `main`. #1377, #1388 đã gộp.
+- Ô đổi tên đưa vào `PaperHead` bằng một snippet từ `DocPane`, vì `features/` không import `app/`. `DocTitle` ở đó là đoạn chữ thường, bỏ `id="studio-title"`: ID này thuộc tiêu đề ẩn của trang.
+- **⋯ gộp:** «Ghi ý» đứng cuối menu, sau vạch ngăn. Tab của Tìm kiếm, Timeline thì không có nhóm tài liệu; khung bản cũ chỉ có Sao chép và Xuất.
+- `TitleBar.svelte`: phần đuôi đang không co, phải cho cắt bằng «…» (ca 4). A19 §2 ghi «cắt ở giữa»: ca 4 thắng, ghi Chỗ lệch.
 
 ## Miền hỗ trợ
 

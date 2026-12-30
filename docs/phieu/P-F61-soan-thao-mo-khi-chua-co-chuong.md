@@ -9,14 +9,14 @@
 
 ## Mục lục đọc
 
-**4 mục · khoảng 1.300 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F61`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
+**4 mục · khoảng 1.400 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F61`; không mở cả tệp. Đọc đủ 4/4 mục trước khi sửa, ghi "Đã đọc 4/4" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `app/src/app/router.ts` | dòng 1–90 | 1–90 | 598 |
-| 2 | `app/src/app/App.svelte` | dòng 915–955 | 915–955 | 199 |
-| 3 | `app/src/app/StudioPage.svelte` | dòng 102–133 | 102–133 | 193 |
-| 4 | `app/src/app/StudioPage.svelte` | dòng 272–320 | 272–320 | 347 |
+| 2 | `app/src/app/App.svelte` | dòng 915–955 | 915–955 | 242 |
+| 3 | `app/src/app/StudioPage.svelte` | dòng 102–133 | 102–133 | 208 |
+| 4 | `app/src/app/StudioPage.svelte` | dòng 272–320 | 272–320 | 366 |
 
 ## Mục tiêu
 

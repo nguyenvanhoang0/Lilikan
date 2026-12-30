@@ -1,18 +1,18 @@
-<!-- Hộp thêm và sửa cảnh dự kiến (phiếu P-B70): chỉ Tên và Tóm tắt; loại cảnh gửi lại nguyên vì lõi ghi đè cả ba. -->
+<!-- Hộp thêm cảnh dự kiến và sửa cảnh (phiếu P-B70): chỉ Tên và Tóm tắt; loại cảnh gửi lại nguyên vì lõi ghi đè cả ba. -->
 <script lang="ts">
   import { untrack } from "svelte";
   import { t } from "../../i18n/translate";
-  import type { TlPlannedScene } from "../../types/gen/TlPlannedScene";
   import Button from "../../ui/basic/Button.svelte";
   import TextField from "../../ui/basic/TextField.svelte";
   import Dialog from "../../ui/overlay/Dialog.svelte";
   import { isComposing } from "../../ui/overlay/keyboard";
-  import { hasText, type SceneFields } from "./timeline";
+  import type { BoardScene, SceneFields } from "./timeline";
+  import { hasText } from "./timeline";
 
   interface Props {
     open: boolean;
     // null là cảnh mới.
-    scene: TlPlannedScene | null;
+    scene: BoardScene | null;
     // Đang chờ lõi: hộp ở lại và không gửi thêm.
     busy: boolean;
     // Câu báo của lượt gửi vừa lỗi, đã qua t(); rỗng khi không có.
