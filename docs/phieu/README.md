@@ -397,6 +397,10 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-F42](P-F42-thanh-phan-chung-cong-tac-o-nhap-dai-bao.md) | Thành phần chung: công tắc khóa phải mờ, viền ô nhập thấy được, dải báo đúng màu, Tương phản cao phân biệt được | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | — |
 | [P-F43](P-F43-tim-kiem-chon-truyen-va-xem-doan-ke.md) | Tìm kiếm: chọn được Truyện để tìm, đọc được đoạn trước và sau, có lối sang Ý tưởng và Wiki | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX, Hợp đồng | P-F32, P-G16 |
 | [P-F44](P-F44-khep-phien-luon-co-moc.md) | Khép phiên viết thì luôn có mốc cuối phiên, kể cả khi mọi chữ đã tự lưu | B | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N3) | P-E25, P-E93 |
+| [P-F45](P-F45-trang-y-tuong-bao-loi-tai-cho.md) | Trang Ý tưởng: lỗi báo ngay tại chỗ, đổi vòng đời lỗi thì trả lại giá trị cũ, thẻ và cột gọn | B | Đợt 3 (dọn lỗi) | M | Thường | UI/UX | P-E29, P-B46, P-E06 |
+| [P-F46](P-F46-cot-phien-ban-luot-hai.md) | Bản cũ: mở lại đúng bản đã đăng, viết bản mới từ đây, so một mốc, đóng thì về Chương, đổi tên | B | Đợt 3 (nối màn) | M | Thường | UI/UX | P-E25, P-G19 |
+| [P-F47](P-F47-ban-chinh-mot-nghia.md) | «Bản chính» chỉ còn một nghĩa: phiên bản được đọc, xuất, đăng | B | Đợt 3 (dọn lỗi) | S | Thường | UI/UX | P-E25 |
+| [P-F48](P-F48-ghi-da-gui-ban-nao-cho-ai.md) | Ghi được đã gửi bản nào của Chương cho ai, mở lại đúng bản đó | B | Đợt 5 (10) | M | Cơ chế | Cơ chế (N1), UI/UX, Hợp đồng | P-F46 |
 | [P-G01](P-G01-ghi-chu-gan-doan.md) | Ghi chú gắn đoạn: ghi, xem, đánh dấu xong ngay cạnh bản văn | A | Đợt 3 (3g) | L | Cơ chế | Cơ chế (N3), UI/UX, Hợp đồng | P-B64 |
 | [P-G02](P-G02-tim-y-bang-vai-tu-roi.md) | Tìm ý tưởng bằng vài từ rời nhau | A | Đợt 3 (7A) | M | Thường | Hợp đồng, UI/UX | P-C35, P-A88 |
 | [P-G03](P-G03-lien-ket-ten-gan-lai-va-noi-nhac-toi.md) | Tên nhân vật đã xác nhận: chữ trở về thì liên kết trở về | A | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-M93 |
@@ -414,6 +418,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-G15](P-G15-ngung-go-chi-giu-ban-moi-nhat-trong-ngay.md) | Sao lưu lúc ngừng gõ: trong một ngày chỉ giữ bản mới nhất, bản các ngày trước còn nguyên (lõi) | A | Đợt 5 (phát hành) | S | Cơ chế | Cơ chế (N1) | — |
 | [P-G16](P-G16-tim-ra-ten-chuong-va-hai-cach-dat-dau.md) | Tìm kiếm: ra theo tên Chương, và «Hòa» với «Hoà» là một (lõi) | C | Đợt 5 (10-8) | M | Cơ chế | Cơ chế (N3, N7) | P-B87 |
 | [P-G17](P-G17-don-worker-tim-va-sao-luu.md) | Chỉ mục tìm lỗi thì để lại dấu, không chặn mở kho; sao lưu không chụp lại khi không có chữ mới (lõi) | B | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N5, N7) | — |
+| [P-G18](P-G18-so-sanh-ban-dan-ve.md) | So sánh hiểu được bản dán về: đoạn giống nhau thì ghép với nhau (lõi) | C | Đợt 3 (dọn lỗi) | S | Cơ chế | Cơ chế (N3, N7) | — |
+| [P-G19](P-G19-doi-ten-va-bo-phien-ban-vua-tao.md) | Phiên bản đổi tên được, tạo nhầm thì hoàn tác được (lõi và lệnh) | C | Đợt 3 (nối màn) | S | Cơ chế | Cơ chế (N1), Hợp đồng | — |
 | [P-K01](P-K01-du-kien-theo-moc-the-gioi.md) | Dữ kiện có hiệu lực theo phút thế giới và theo sự kiện | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N0), Schema | P-M85, P-M98 |
 | [P-K02](P-K02-du-kien-theo-doan-van.md) | Dữ kiện bắt đầu ở một đoạn văn trong Chương | D | Đợt 4 (9) | M | Cơ chế | Cơ chế (N3) | P-M85 |
 | [P-K03](P-K03-menh-de-bat-dau-o-nen.md) | Mệnh đề và lượt bắt đầu ở «Nền», trước Chương đầu | D | Đợt 4 (8C) | M | Cơ chế | Cơ chế (N0), Schema | P-M91, P-M92, P-M86 |
@@ -432,7 +438,8 @@ Bảng dưới sinh từ dòng đầu các tệp phiếu. Thêm hay sửa phiế
 | [P-K17](P-K17-codec-lich-nhanh.md) | Sao lưu và Lấy bản gói với 10.000 sự kiện không chậm | D | Đợt 4 (9) | S | Cơ chế | Cơ chế (N1) | P-M99 |
 | [P-K18](P-K18-tom-tat-va-truong-goi-y.md) | Hồ sơ Wiki: ghi được dòng tóm tắt, và mỗi mục gợi ý sẵn trường hay dùng (lõi) | D | Đợt 3 (7B) | M | Thường | Hợp đồng, Schema | P-M81 |
 | [P-K19](P-K19-tim-ho-so-theo-noi-dung.md) | Tìm hồ sơ bằng điều đã ghi trong hồ sơ, không chỉ bằng tên | D | Đợt 3 (7B) | M | Thường | Hợp đồng | P-B87, P-K08, P-C35 |
-| [P-K20](P-K20-nguon-cua-ho-so.md) | Hồ sơ nhớ được lấy từ đoạn nào của Chương nào | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3), Hợp đồng | P-M93 |
+| [P-K20](P-K20-nguon-cua-ho-so.md) | Hồ sơ nhớ được lấy từ đoạn nào của Chương nào | D | Đợt 5 (10) | M | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-K08, P-E45, P-K04, P-M93 |
+| [P-K21](P-K21-nguon-cua-ban-ghi-theo-chuong.md) | Dữ kiện theo Chương nhớ được lấy từ đoạn nào (lõi) | D | Đợt 5 (10) | S | Cơ chế | Cơ chế (N3, N10), Hợp đồng | P-K20, P-E43 |
 | [P-M02](P-M02-tu-dien-truong-va-muc-con-wiki.md) | Wiki: từ điển trường trong cơ sở dữ liệu, mục con của hồ sơ, giá trị trỏ hồ sơ khác | D | Đợt 3 (7B) | M | Đầu nhóm | Cơ chế (N10, N8) | P-T04 |
 | [P-M03](P-M03-ho-17-khac-cho-loai-quan-he.md) | Quan hệ: họ 17 «Khác» cho loại quan hệ tự đặt | D | Đợt 3 (7B) | S | Cơ chế | Cơ chế (N8) | P-T04 |
 | [P-M12](P-M12-gop-ho-so-va-xoa-vinh-vien-dich-ref-wiki.md) | Wiki: gộp hồ sơ chuyển đích `ref`, xóa vĩnh viễn để dấu và việc cần xử lý | D | Đợt 3 (7B) | M | Cơ chế | Cơ chế (N10) | P-M02 |
