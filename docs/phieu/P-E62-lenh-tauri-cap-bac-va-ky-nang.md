@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** giao diện Quan hệ.
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 7. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 8. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 8. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1171](https://github.com/nguyenvanhoang0/Lilikan/pull/1171). [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1130.md), mục 7. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 8. TL sửa 30/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0330.md), mục 8. TL sửa 31/12 theo [đối chiếu mục đích 1:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0111-quan-he.md). TL sửa 31/12 theo [báo cáo định kỳ 2:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0230.md). TL sửa 31/12 theo [báo cáo định kỳ 4:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0430.md).
 
 - **Làn** B · **Bước** Đợt 4 (8A) · **Cỡ** M · **Hạng** Thường · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G48](P-G48-bac-va-ky-nang-chi-trong-chuong-nay.md), [P-E36](P-E36-lenh-tauri-quan-he.md) (cùng tệp adapter) ([P-M54](P-M54-thang-cap-bac.md), [P-M55](P-M55-cay-ky-nang.md) đã gộp) ([P-M96](P-M96-codec-goi-thang-bac-va-ky-nang.md) đã gộp #1399); **Mở khóa** phần bậc của [P-E38](P-E38-noi-man-quan-he.md), [P-F24](P-F24-nhap-he-bac-va-ky-nang.md)
@@ -39,7 +39,8 @@ Cửa sổ thật tạo hệ «Cảnh giới tu luyện» ba bậc, ghi Hạnh g
 | Cây kỹ năng | `rel_skill_tree_list` (hàm mới: tên, số kỹ năng, đang Lưu trữ), `rel_skill_tree_get`, `rel_skill_at_get` | `rel_skill_tree_create`, `rel_skill_tree_rename`, `rel_skill_tree_archive`, `rel_skill_tree_restore` |
 | Kỹ năng, đã học | `rel_skill_history_get` (hàm mới: người, cây; từng hàng học, mất kèm mốc và ID) | `rel_skill_save`, `rel_skill_remove`, `rel_skill_prereqs_set`, `rel_skill_record_add`, `rel_skill_record_remove` |
 
-- `rel_rank_levels_set`, `rel_skill_prereqs_set`, `rel_rank_holding_update` ghi đè cả danh sách: nhận `seen`, khác hiện trạng thì `conflict.stale`.
+- `rel_rank_holding_update` sửa **một** lần giữ, `seen` là hàng đang hiện.
+- `rel_rank_levels_set`, `rel_skill_prereqs_set` ghi đè cả danh sách: nhận `seen`, khác hiện trạng thì `conflict.stale`.
 - `rel_rank_levels_set` bỏ một bậc có người **từng** giữ: `conflict.state` kèm tên bậc và những người từng giữ, từ Chương nào, gồm cả hồ sơ ở Lưu trữ.
 - `rel_skill_remove` bị từ chối thì trả kèm những người từng học và các kỹ năng đang cần nó; `rel_skill_prereqs_set` tạo vòng thì trả kèm đường đi. Màn không viết lại luật.
 - Xóa lần giữ, xóa hàng đã học rồi gửi lại: thành công; lõi nay trả `notfound.object`.

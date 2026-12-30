@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 18:22 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu.
-- **Bản sửa của** Không có. Gộp P-E77 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): tạo sẵn kho ở lần đầu thì phải đổi chỗ được về sau. KHO-03, [đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
+- **Bản sửa của** Không có. Gộp P-E77 vào phiếu này 29/12 21:30 để làm trong một PR (chủ dự án: giảm số lượt CI). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. Chủ dự án chốt 29/12 18:17, câu 3 của [đối chiếu mục đích 17:34](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/1734-bat-dau-viet.md): tạo sẵn kho ở lần đầu thì phải đổi chỗ được về sau. KHO-03, [đặc tả 02/12 §5](../phat-trien/Lilikan-Dac-ta-luong-du-lieu-va-thong-ke-2026-12-02.md#kho). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md). TL sửa 31/12 theo duyệt [#1522](https://github.com/nguyenvanhoang0/Lilikan/pull/1522).
 
 - **Làn** A · **Bước** Đợt 5 (phát hành) · **Cỡ** L · **Hạng** Cơ chế · **Dấu** Cơ chế (N1), UI/UX · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E90](P-E90-noi-lai-thu-muc-kho.md) (cùng sửa sổ kho và `vault_info`); **Mở khóa** —
 
 ## Mục lục đọc
 
-**8 mục · khoảng 2.700 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
+**8 mục · khoảng 2.800 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-A93`; không mở cả tệp. Đọc đủ 8/8 mục trước khi sửa, ghi "Đã đọc 8/8" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@
 | 5 | `docs/thiet-ke/van-ban/F7-Xoa-Quyen-gop-ho-so.md` | dòng 153–163 | 153–163 | 163 |
 | 6 | `docs/thiet-ke/van-ban/B4-Cai-dat.md` | dòng 20–48 | 20–48 | 177 |
 | 7 | `app/src/lib/features/settings/RestoreDialog.svelte` | dòng 1–233 | 1–233 | 505 |
-| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–96 | 1–96 | 405 |
+| 8 | `app/src/lib/features/transfer/export-session.ts` | dòng 1–96 | 1–96 | 433 |
 
 ## Mục tiêu
 
@@ -45,6 +45,7 @@ Kho ở `C:\Users\Hạnh\Lilikan` có 1,8 GB bản sao lưu. Chuyển sang `D:\V
 | 5 | Một tệp ở chỗ cũ hỏng | dừng, nêu tệp; không đổi đích |
 | 6 | Gửi lại cùng `op_id` sau khi xong; mở lại app sau khi bị ngắt ngay sau bước đổi đích | kết quả cũ; kho ở chỗ mới |
 | 7 | Có nơi sao lưu riêng | nơi đó không đổi |
+| 7b | Tác giả từng chọn **đúng thư mục kho** làm nơi sao lưu, rồi nối lại hay dời kho sang chỗ mới | nơi sao lưu về theo thư mục kho mới, không giữ đường dẫn cũ: chỗ cũ có thể là thư mục của kho khác |
 | 8 | Kho chỉ đọc; thư mục cũ đang mất | `vault.read_only`; dẫn sang nối lại hoặc dựng lại |
 
 ## Phạm vi sửa
