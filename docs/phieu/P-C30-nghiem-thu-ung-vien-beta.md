@@ -31,7 +31,6 @@ Có một danh sách ca đi từ cài app tới viết, đóng, mở lại, sao 
 - Mỗi ca: bước, dữ liệu, kết quả mong đợi, tự động hay người làm.
 - Số đo của [P-C28](P-C28-bo-do-kho-lon.md) đối chiếu với `[hieu_nang]`.
 - **Cần chủ dự án chốt trước `san_sang`:** phạm vi bản đầu (tiếng Anh, nhập tệp rời, tìm mọi Truyện, xóa vĩnh viễn) và mức nào thì dừng phát hành.
-- Nhập bản thảo từ Word ([P-F66](P-F66-hop-nhap-ban-thao-tu-tep.md)) đã gộp thì thêm vào luồng nghiệm thu: người thử nào cũng có sẵn bản thảo. Chưa gộp thì không chặn beta.
 
 ## Miền hỗ trợ
 
