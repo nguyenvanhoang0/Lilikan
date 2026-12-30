@@ -195,11 +195,21 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-185 | 🟡 | Bộ lịch (mẫu) | Ngày trên làn trông như nút mà bấm không đặt con trỏ | TL nhận: P-E40 |
 | HD-186 | 🟡 | Bộ lịch (mẫu) | Dựng lại từ đúng mẫu đang dùng: hộp cảnh báo thay hết rồi báo không có gì để thay; nên bổ sung thiết kế | TL nhận: P-E40 |
 | HD-187 | 🟡 | Bộ lịch (mẫu) | Hoàn tác tạo lịch xong focus về `body` | TL nhận: P-E40 |
-| HD-188 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | Hiện theo lịch: chấm sang ngày mới (1 và 6) không ghi ngày vì nhãn rộng hơn bước 120 px; P-E40 sẽ mở sẵn kiểu này | mở |
-| HD-189 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | Tắt giờ hoặc tắt Timeline: có câu nhưng không nói bật ở đâu, không có nút; P-E40 mới nhận cho Bộ lịch | mở |
-| HD-190 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | «Chưa đặt được lên trục» vẽ hết mọi cảnh, mỗi cảnh một chặng Tab (100 cảnh là 101 lần Tab), thiếu số thứ tự kể | mở |
-| HD-191 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Giờ cuối lấy từ cảnh sau: chữ không nghiêng như A16; thanh trên trục chỉ 1,92 đến 3,09 : 1 | mở |
-| HD-192 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Ô Đầu không nói cảnh ghi theo lịch nào khi đang hiện theo cách khác | mở |
-| HD-193 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Cuối trước đầu: lưu xong ô không được tô, chữ báo xám ở cột Thời lượng; nên bổ sung thiết kế | mở |
-| HD-194 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Viền nút «Trước mốc 0» chỉ 1,28 đến 1,61 : 1 | mở |
-| HD-195 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Hoàn tác lưu giờ, xóa giờ xong focus về `body` | mở |
+| HD-188 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | Hiện theo lịch: chấm sang ngày mới (1 và 6) không ghi ngày vì nhãn rộng hơn bước 120 px; P-E40 sẽ mở sẵn kiểu này | TL nhận: P-E40 |
+| HD-189 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | Tắt giờ hoặc tắt Timeline: có câu nhưng không nói bật ở đâu, không có nút; P-E40 mới nhận cho Bộ lịch | TL nhận: P-E40 |
+| HD-190 | 🟠 | Gắn thời gian, trục thế giới (mẫu) | «Chưa đặt được lên trục» vẽ hết mọi cảnh, mỗi cảnh một chặng Tab (100 cảnh là 101 lần Tab), thiếu số thứ tự kể | TL nhận: P-E40 |
+| HD-191 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Giờ cuối lấy từ cảnh sau: chữ không nghiêng như A16; thanh trên trục chỉ 1,92 đến 3,09 : 1 | TL nhận: P-E40 (thanh dùng nét đứt) |
+| HD-192 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Ô Đầu không nói cảnh ghi theo lịch nào khi đang hiện theo cách khác | TL nhận: P-E40 |
+| HD-193 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Cuối trước đầu: lưu xong ô không được tô, chữ báo xám ở cột Thời lượng; nên bổ sung thiết kế | TL nhận: P-E40 |
+| HD-194 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Viền nút «Trước mốc 0» chỉ 1,28 đến 1,61 : 1 | TL nhận: P-E40 |
+| HD-195 | 🟡 | Gắn thời gian, trục thế giới (mẫu) | Hoàn tác lưu giờ, xóa giờ xong focus về `body` | TL nhận: P-E40 |
+| HD-196 | 🟠 | Mệnh đề (mẫu) | «Cần mở lại» không thấy ở danh sách, câu lọc, đầu trang: vẫn ghi «Đã đóng»; dải báo nằm ở cuối trang | mở |
+| HD-197 | 🟠 | Mệnh đề (mẫu) | Mở mệnh đề hay thêm lượt: cột đang xem và cột «Tại …» nằm ngoài khung, bảng không cuộn theo | mở |
+| HD-198 | 🟠 | Mệnh đề (mẫu) | Lịch sử theo người mở dưới bảng, ở 900 px chiều cao không thấy dòng nào; bấm ô không có gì; A0 vẽ ở cột bên, bấm cả hàng | mở |
+| HD-199 | 🟡 | Mệnh đề (mẫu) | Khung Lượt cao 665 px cạnh bảng 459 px, để trống rồi mới tới Điểm kết thúc; A1.2 #66 cao bằng bảng | mở |
+| HD-200 | 🟡 | Mệnh đề (mẫu) | Câu lọc «Hiện … mà …» in cả tên ô nên không đọc thành câu; 1.100 px xuống hai hàng | mở |
+| HD-201 | 🟡 | Mệnh đề (mẫu) | Chấm ở hàng danh sách: 7 lượt mà 6 chấm, không theo vị trí cảnh, không có ■ chỗ đóng | mở |
+| HD-202 | 🟡 | Mệnh đề (mẫu) | Bộ lọc, cách xếp, nhóm không nhớ theo Truyện; chưa phiếu nào nhận | mở |
+| HD-203 | 🟡 | Mệnh đề (mẫu) | Hộp Thêm lượt cắt nhãn «Người nói» thành «Người …» (`Picker` dùng chung); chưa phiếu nào nhận | mở |
+| HD-204 | 🟡 | Mệnh đề (mẫu) | Hoàn tác đóng, mở lại, tạo xong focus về `body`; hộp Thêm lượt mở với focus ở nút × | mở |
+| HD-205 | 🟡 | Mệnh đề (mẫu) | Viền nút «Mở» chỉ 1,28 đến 1,62 : 1 | mở |
