@@ -56,13 +56,13 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa. K
 
 ## Tiến độ
 
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Ca đỏ theo Bảng ca
+- [x] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Sáu hàng đạt, hàng nào cũng có ca đỏ trước khi sửa.
+- [x] Sáu hàng đạt, hàng nào cũng có ca đỏ trước khi sửa.
 - [ ] **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
@@ -72,4 +72,18 @@ Mỗi hàng dưới đây hết lỗi, kèm một ca đỏ trước khi sửa. K
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 8/8. Đọc thêm: báo cáo mô phỏng #1360; `LogoMark.svelte` và bảng cỡ logo ở P-B92 (hàng 4); `router.ts`, `lib/shell/registry.ts` (loại địa chỉ và `place` của màn, hàng 2).
+- **Đã xong** sáu hàng, ca thử ở `app/tests/navbar.spec.js`:
+  - Hàng 1: chỉ biểu tượng và nhãn mờ 45%, nút không mờ; vòng focus dùng màu chữ của thanh.
+  - Hàng 2: `libraryCurrent`, `settingsCurrent` ở `App.svelte` chỉ cấp cho thanh; `inLibrary`, `inSettings` giữ nguyên nên tiêu đề vẫn «Lilikan».
+  - Hàng 3: Cài đặt và Trợ giúp cùng câu «… Mở kho trước»; lý do ở `aria-description`.
+  - Hàng 4: logo và biểu tượng cùng 20 px.
+  - Hàng 5: nhãn nổi chỉ có trong trang khi thanh chỉ còn biểu tượng; khi đó bỏ `title`.
+  - Hàng 6: phím chỉ nằm ở chú giải.
+- **Kiểm** KIEM
+- **Ca cũ đổi kỳ vọng** `rail-theme.spec.js`: logo 28 px thành 20 px (hai ca). `vault-gate.spec.js`: thêm đo ô 40 px, tên nút giữ nguyên. Hàm đo tương phản chuyển sang `tests/support/contrast.js`.
+- **«Trở lại vùng viết»** không đổi hành vi. Vì dùng chung khung mục, nút này cũng có nhãn nổi ở cỡ Gọn, và lý do «Chưa mở tài liệu nào» vẫn đọc được khi bỏ `title`.
+- **Chạm** #1388 ở `App.svelte`, `vault-gate.spec.js`; #1296 ở `vi.json`: khác đoạn, bên gộp sau lấy `main`.
+- **Còn mở** ô Người kiểm; phần hình ở [nợ hình](../phat-trien/no-hinh/P-F22.md).
+- **Tiêu hao** một phiên; không đo được hạn mức.
+- **Câu hỏi cho TL** P-B92 định cỡ từ 24 px trở xuống dùng bản logo nhỏ, vẽ đúng 16 px; phiếu này đòi 20 px. Đã chọn bản đủ thu xuống 20 px, để đúng số của phiếu và không sửa `LogoMark.svelte` ngoài phạm vi. Muốn nét trọn điểm ảnh thì dùng bản nhỏ 16 px đặt giữa ô 20 px.

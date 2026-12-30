@@ -417,6 +417,12 @@ for (const [name, result] of [
       const [settings, help] = await rail.getByRole("button").all();
       await expect(settings).toHaveAccessibleName("Cài đặt");
       await expect(help).toHaveAccessibleName("Trợ giúp");
+      for (const item of [settings, help]) {
+        expect(await item.boundingBox()).toMatchObject({
+          width: 40,
+          height: 40,
+        });
+      }
       const heading = await screen.getByRole("heading").boundingBox();
       expect(heading.x).toBe(mark.x);
       expect(heading.y).toBeGreaterThanOrEqual(mark.y + mark.height);
