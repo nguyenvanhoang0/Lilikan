@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 05:55 (UTC+07:00)
 - **Ảnh hưởng đến** Lịch sử bản văn, Soạn thảo.
-- **Bản sửa của** Không có. Câu 2 của [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262) (P-E25): `Autosave.flush` không gửi gì khi hết chữ mới, nên phiên đã tự lưu xong thì khép mà không có mốc, trái A13 «cuối mỗi phiên có sửa».
+- **Bản sửa của** Không có. Câu 2 của [#1262](https://github.com/nguyenvanhoang0/Lilikan/pull/1262) (P-E25): `Autosave.flush` không gửi gì khi hết chữ mới, nên phiên đã tự lưu xong thì khép mà không có mốc, trái A13 «cuối mỗi phiên có sửa». TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 6.
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-E25](P-E25-noi-cot-phien-ban.md), [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md); **Mở khóa** —
@@ -25,7 +25,7 @@ Viết hai tiếng ở Chương 12, dừng vài giây rồi sang Chương khác.
 ## Bất biến
 
 1. Phiên **có sửa** thì khép có đúng một mốc cuối phiên, mang nội dung bản cuối.
-2. Phiên không sửa gì thì không tạo mốc, không tạo revision.
+2. Phiên không sửa gì thì không tạo mốc, không tạo revision, **không gắn mốc cho bản của phiên trước**.
 3. Không chụp hai mốc cho cùng một bản; gửi lại cùng `op_id` vẫn một mốc.
 4. Khép phiên không chậm hơn thấy được, không đổi điểm Viết tiếp.
 
@@ -38,16 +38,19 @@ Viết hai tiếng ở Chương 12, dừng vài giây rồi sang Chương khác.
 | 3 | Rời khi còn chữ chưa lưu | như nay, một mốc |
 | 4 | Lưu lỗi lúc khép | theo cổng kết phiên và nhịp của [P-E93](P-E93-tu-thu-lai-khi-luu-loi.md); lưu được thì có mốc |
 | 5 | Mất phản hồi, gửi lại; app sập giữa phiên rồi mở lại | một mốc; không tạo mốc giả cho phiên bị sập |
+| 5b | Tối qua app sập, bản cuối chưa có mốc; hôm nay chỉ mở đọc, hoặc gõ rồi Hoàn tác hết | không gửi gì; bản tối qua không thành «Cuối phiên» với giờ hôm nay |
 | 6 | Khôi phục phiên bản (P-E25) | vẫn đúng một mốc trước khi khôi phục |
 | 7 | Sao lưu cuối phiên của P-B61, bản đếm chữ của Hành trình viết | không chạy thêm lượt, không đếm trùng |
 
 ## Phạm vi sửa
 
-`app/src/lib/workspace/` và bộ thử; `src-tauri/src/editor.rs`, `crates/lilikan-core/src/foundation/n3_editor/`, `crates/lilikan-core/src/foundation/n4_versions/` chỉ khi lệnh đang có không chụp mốc được cho bản không đổi, nêu ở kế hoạch; `app/tests/`. Không lệnh mới.
+`app/src/lib/workspace/` và bộ thử; bộ thử adapter ở `src-tauri/src/tests/` (chỉ thêm ca); `app/tests/`. Không lệnh mới.
 
 ## Hợp đồng
 
-- **Phiên đầu chỉ nộp kế hoạch,** nêu: lõi xử lý lượt `session_end` có nội dung không đổi ra sao, và ai đang dựa vào việc nó không chạy (P-A92 xóa dấu so sánh theo lượt này).
+- Lõi đã nhận lượt `session_end` không đổi chữ: không tạo revision, ghi mốc cho bản đang có nếu bản đó chưa có mốc. Phần thiếu chỉ ở giao diện.
+- **Luật gửi:** chỉ gửi lượt chốt khi phiên này đã có ít nhất một lượt lưu ra revision mới, hoặc còn chữ khác bản đã lưu. Gõ rồi Hoàn tác về đúng bản đã lưu thì không gửi.
+- P-A92 xóa dấu so sánh theo lượt này: [P-G17](P-G17-don-worker-tim-va-sao-luu.md) sửa để mốc không có chữ mới thì không xóa.
 - Bỏ phần vá riêng ở Khôi phục của P-E25 nếu đường chung đã đủ.
 
 ## Miền hỗ trợ
@@ -57,7 +60,6 @@ Viết hai tiếng ở Chương 12, dừng vài giây rồi sang Chương khác.
 
 ## Tiến độ
 
-- [ ] Kế hoạch (phiên đầu chỉ nộp kế hoạch)
 - [ ] Ca đỏ theo Bảng ca
 - [ ] Phần chính
 - [ ] Bộ kiểm đầy đủ, Bàn giao

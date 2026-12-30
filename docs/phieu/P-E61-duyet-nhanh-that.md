@@ -48,6 +48,7 @@ Tối đến, ở trang Ý tưởng tác giả bấm «Duyệt nhanh» với b�
 ## Việc thêm khi viết lại
 
 - Tính năng duyệt ý tắt thì ẩn cả ô «Vòng đời» lẫn câu báo, không để một ô mờ ở mọi ý (MD-29, [đối chiếu 21:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2112-y-tuong.md)). Truyện mới bật sẵn tính năng này (chủ dự án chốt 29/12 22:00, Phần 2 của [P-F11](P-F11-ghi-y-khong-mat-chu.md)); mục này vẫn cần cho Truyện mà tác giả đã tắt.
+- Theo [đối chiếu 7:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0710-ghi-duyet-y.md): chấm lỗi thì thẻ ở nguyên, câu báo và «Thử lại» (cùng `op_id`) hiện ngay ở thẻ, focus ở lại thẻ (HD-141); viền bốn nút chấm dùng `--color-control-line` (HD-143); «Thử lại» xong focus về thẻ (HD-144); duyệt ý của Truyện thì đường dẫn ghi tên Truyện (HD-145).
 
 ## Tiến độ
 
