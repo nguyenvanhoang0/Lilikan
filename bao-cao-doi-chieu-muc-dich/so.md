@@ -73,13 +73,13 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-63 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Chọn một Arc chỉ tô màu, không lọc và không cuộn tới chỗ | TL nhận: P-F27 |
 | MD-64 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Timeline độc lập ghi «1 sự kiện» nhưng bên trong là «Cảnh dự kiến · Chưa phân bổ» | TL nhận: P-F27, P-T24 |
 | MD-65 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Làn góc nhìn (TL-06) không có trong bảng đợt 6 | TL nhận: Kế hoạch đợt 6 |
-| MD-66 | 🔴 | Lịch hư cấu, thời gian thế giới | Không ghi giờ thì app coi là 0:00 và xếp cảnh sai thứ tự, báo đỏ cảnh đúng; chỉ biết năm thì không ghi được | TL nhận: P-G07 (nhãn, luật xếp), hộp ở P-E40, sự kiện ở P-T24 |
-| MD-67 | 🟠 | Lịch hư cấu, thời gian thế giới | Lịch Âm dương chỉ đọc năm bằng can chi: năm 1 và năm 61 giống hệt nhau | TL nhận: P-G07 |
-| MD-68 | 🟠 | Lịch hư cấu, thời gian thế giới | Tên tháng, mùa, thứ của mẫu không đổi được; đổi tên bậc thì nhãn ngày giờ vẫn như cũ; chưa có phiếu | TL nhận: P-G07 (nhãn), P-F31 (đổi tên) |
-| MD-69 | 🟠 | Lịch hư cấu, thời gian thế giới | Năm 13 tháng thì năm nào cũng có «tháng Tư nhuận»; lịch kiểu Gregory không thêm, bớt tháng được | TL nhận: P-G07 (nhãn), P-F31 (thêm, bớt tháng) |
+| MD-66 | 🔴 | Lịch hư cấu, thời gian thế giới | Không ghi giờ thì app coi là 0:00 và xếp cảnh sai thứ tự, báo đỏ cảnh đúng; chỉ biết năm thì không ghi được | TL nhận: P-G07 (luật xếp, #1411 chờ duyệt), P-G10 (nhãn), hộp ở P-E40, sự kiện ở P-T24 |
+| MD-67 | 🟠 | Lịch hư cấu, thời gian thế giới | Lịch Âm dương chỉ đọc năm bằng can chi: năm 1 và năm 61 giống hệt nhau | TL nhận: P-G10 |
+| MD-68 | 🟠 | Lịch hư cấu, thời gian thế giới | Tên tháng, mùa, thứ của mẫu không đổi được; đổi tên bậc thì nhãn ngày giờ vẫn như cũ; chưa có phiếu | TL nhận: P-G10 (nhãn), P-F31 (đổi tên) |
+| MD-69 | 🟠 | Lịch hư cấu, thời gian thế giới | Năm 13 tháng thì năm nào cũng có «tháng Tư nhuận»; lịch kiểu Gregory không thêm, bớt tháng được | TL nhận: P-G10 (nhãn), P-F31 (thêm, bớt tháng) |
 | MD-70 | 🟠 | Lịch hư cấu, thời gian thế giới | Cạnh bản văn không thấy giờ của cảnh, không gắn giờ được; việc này rơi giữa P-B71, P-F14, P-E40 | TL nhận: P-E40 |
 | MD-71 | 🟡 | Lịch hư cấu, thời gian thế giới | Đã có lịch mà trục vẫn mở theo «ngày 276»; hộp bắt chọn lịch lại cho giờ cuối và từng cảnh | TL nhận: P-E40 |
-| MD-72 | 🟡 | Lịch hư cấu, thời gian thế giới | Không ghi được năm trước năm 1 của lịch | TL nhận: P-E40, P-T24 |
+| MD-72 | 🟡 | Lịch hư cấu, thời gian thế giới | Không ghi được năm trước năm 1 của lịch | TL nhận: P-E40, P-G10 (cách đọc), P-T24 |
 | MD-73 | 🔴 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Mỗi cảnh, hay cả Chương chưa chia cảnh, chỉ ghi được một sự việc: thấy thủ phạm rồi nói dối cùng Chương thì không ghi được | TL nhận: P-G09 |
 | MD-74 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Chuyện nhân vật biết từ trước mà Chương sau mới kể: app coi là chưa biết, đổi «Nói dối» thành «Nói bừa mà sai» | chờ chủ dự án (câu 30/12 0314) |
 | MD-75 | 🟠 | Ai biết gì, ai nói dối, chỗ lộ bí mật | Danh sách và bộ lọc tính theo cuối truyện mà không nói; ông lão tin sai tới Chương 22 vẫn hiện «Biết» | TL nhận: P-E41, P-E42 |
@@ -226,11 +226,14 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-216 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Hệ bậc, cây kỹ năng, cây nơi chốn là của cả Truyện mà chỉ mở được từ trong một hồ sơ; lối ở trang Wiki (chốt 02/12) chưa phiếu nào làm | TL nhận: P-F24, P-F30, P-E38 |
 | MD-217 | 🟠 | Quan hệ, gia đình, cấp bậc, kỹ năng | Chương hồi tưởng hiện bậc hiện tại; ghi bậc cũ cho Chương đó thì các Chương sau tụt bậc; P-G14 chỉ sửa cho Dữ kiện theo mốc | TL nhận: P-G14 Phần 2, P-F24 ca 5b |
 | MD-218 | 🟡 | Quan hệ, gia đình, cấp bậc, kỹ năng | «Phải cùng sống» có trong đặc tả và kho nhưng không nơi nào kiểm: người đã mất vẫn hiện là vợ; bước hẹn kiểm đã xong mà không có | TL nhận: Kế hoạch đợt 6 |
-| MD-219 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Đánh dấu cảnh là «Hồi tưởng» nhưng Timeline không hiện, không lọc được theo loại; lõi có trả loại; chưa phiếu, chưa đợt nào nhận | mở |
-| MD-220 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Xóa cảnh cùng đoạn chữ của nó thì việc «Cần gắn lại» vẫn mở, hoặc sinh việc mới cho cảnh đã ở Lưu trữ (thử ở lõi); nên thêm vào Phần 2 của P-F67 | mở |
-| MD-221 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chương viết thêm vào Arc đang dở phải bấm 8 lần, dòng Chương không cho biết thuộc Arc nào; P-F27 chỉ thêm «Thuộc Arc…» cho cảnh | mở |
+| MD-219 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Đánh dấu cảnh là «Hồi tưởng» nhưng Timeline không hiện, không lọc được theo loại; lõi có trả loại; chưa phiếu, chưa đợt nào nhận | TL nhận một phần: Kế hoạch đợt 6 (tô màu theo loại); tên loại ở dòng cảnh còn mở |
+| MD-220 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Xóa cảnh cùng đoạn chữ của nó thì việc «Cần gắn lại» vẫn mở, hoặc sinh việc mới cho cảnh đã ở Lưu trữ (thử ở lõi); nên thêm vào Phần 2 của P-F67 | TL nhận: P-F67 |
+| MD-221 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Chương viết thêm vào Arc đang dở phải bấm 8 lần, dòng Chương không cho biết thuộc Arc nào; P-F27 chỉ thêm «Thuộc Arc…» cho cảnh | TL nhận một phần: Kế hoạch đợt 6 (mốc mở, khép); «Thuộc Arc…» cho Chương còn mở |
 | MD-222 | 🟠 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp «Xóa cảnh» không nói chữ trong Chương còn nguyên, dù A25 đã viết sẵn câu này | mở |
-| MD-223 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp đổi chỗ Chương luôn ghi «Cảnh có neo không tự dời đoạn văn.», làm tưởng cảnh ở lại chỗ cũ; thật ra cảnh đi theo Chương | mở |
+| MD-223 | 🟡 | Cảnh, Arc, thứ tự kể và xảy ra | Hộp đổi chỗ Chương luôn ghi «Cảnh có neo không tự dời đoạn văn.», làm tưởng cảnh ở lại chỗ cũ; thật ra cảnh đi theo Chương | TL nhận: P-F74 |
+| MD-224 | 🟠 | Lịch hư cấu, thời gian thế giới | Chưa cảnh nào có giờ thì Bộ lịch không đọc được ngày nào; màn mẫu hỏng, P-E40 không nhắc tình huống này | mở |
+| MD-225 | 🟠 | Lịch hư cấu, thời gian thế giới | Chương chưa chia cảnh không ghi được giờ, và giờ cuối của cảnh trước chạy qua luôn các Chương đó; chưa phiếu nào nhận | mở |
+| MD-226 | 🟠 | Lịch hư cấu, thời gian thế giới | «Ba ngày sau» phải tự tính, hộp không nêu giờ cảnh trước; dời một cảnh thì cả chuỗi sau đứng yên | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -253,11 +256,11 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 29/12 2315 | «Có mặt», «Được nhắc» theo Chương, cảnh có vào bản đầu không | Chưa; bản đầu chỉ có «Nhắc tới ở Chương nào» từ tên đã xác nhận, phần kia ghi vào đợt 6 | chưa |
 | 30/12 0020 | «Vợ chồng», «sư phụ» quá một người cùng lúc thì chặn hay chỉ nhắc | Chỉ nhắc, có nút «Vẫn thêm»; vòng lặp vẫn chặn | Chỉ nhắc, không chặn, 30/12 14:09: P-G06, P-E36, P-E38, P-E64 |
 | 30/12 0020 | Có cho ghi «con thứ mấy» để app chọn đúng anh hay em, bác hay chú không | Có, xếp thứ tự các con, không cần năm sinh | chưa |
-| 30/12 0115 | Gắn đoạn vừa viết vào một cảnh dự kiến có sẵn có để ở mức Cơ bản không | Có; chia một cảnh ra nhiều phần vẫn ở Nâng cao | chưa |
-| 30/12 0115 | Bản đầu có ghi được «cảnh này xảy ra trước cảnh kia» mà không cần ngày giờ không | Có | chưa |
-| 30/12 0214 | Gắn giờ cho một cảnh thì mọi cảnh phía sau có thành việc «thiếu giờ» không | Không; một dòng gộp, có «Không nhắc ở Truyện này» | chưa |
-| 30/12 0214 | Sửa lịch sau khi đã ghi ngày: có cho chọn «giữ ngày đã ghi» không | Có, mặc định vẫn là cảnh không dời | chưa |
-| 30/12 0214 | Có ngưỡng nhảy thời gian mặc định không | Có, 3 ngày như A16 | chưa |
+| 30/12 0115 | Gắn đoạn vừa viết vào một cảnh dự kiến có sẵn có để ở mức Cơ bản không | Có; chia một cảnh ra nhiều phần vẫn ở Nâng cao | chưa; Kế hoạch mục 4 câu 24 |
+| 30/12 0115 | Bản đầu có ghi được «cảnh này xảy ra trước cảnh kia» mà không cần ngày giờ không | Có | chưa; Kế hoạch mục 4 câu 25 |
+| 30/12 0214 | Gắn giờ cho một cảnh thì mọi cảnh phía sau có thành việc «thiếu giờ» không | Không; một dòng gộp, có «Không nhắc ở Truyện này» | Chốt 30/12 15:41: vẫn là việc khi bật, chỉ tính cảnh viết từ lúc bật (P-G39, P-E40) |
+| 30/12 0214 | Sửa lịch sau khi đã ghi ngày: có cho chọn «giữ ngày đã ghi» không | Có, mặc định vẫn là cảnh không dời | chưa; nhắc lại 31/12, chưa có trong Kế hoạch mục 4 |
+| 30/12 0214 | Có ngưỡng nhảy thời gian mặc định không | Có, 3 ngày như A16 | chưa; nhắc lại 31/12, chưa có trong Kế hoạch mục 4 |
 | 30/12 0314 | Bí mật nhân vật biết từ trước nhưng Chương sau mới kể: tính biết từ lúc nào | Từ lúc nhân vật thật sự biết; chỉ Độc giả tính từ Chương kể | chưa |
 | 30/12 0314 | Nhân vật nói dối trong cảnh được kể, mặc định Độc giả tin hay không | Chưa rõ thì «Tin», đã biết sự thật thì «Không tin»; đổi được | TL chọn 30/12 03:39: Độc giả chọn sẵn, mức tin như lõi (P-F34) |
 | 30/12 0314 | Danh sách mệnh đề mở từ chỗ đang viết thì tính tới đâu | Tới Chương đang viết, có lựa chọn «cuối truyện» | TL chọn 30/12 03:39: tới Chương đang viết khi mở từ Soạn thảo (P-E41, P-E42) |
@@ -289,3 +292,4 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 1914 | Tìm trong Chương đang viết xong có lối về câu đang viết không (chốt 22/12, P-B74: Esc để con trỏ ở chỗ khớp) | Có, giữ Esc như nay, thêm dòng «← Về chỗ đang viết» dùng chung với P-F39 hàng 2 | Có, theo đề xuất, 30/12 21:05: P-F39 |
 | 30/12 2018 | Bản sao lưu cùng ổ với bản đang viết thì có nhắc ngoài Cài đặt không (P-E75: chỉ nhắc ở Cài đặt) | Có, nhắc một lần ở Thư viện, ẩn được | Có, một lần ở Thư viện, 30/12 22:42: P-E78 |
 | 30/12 2121 | Bản đầu có lệnh chuyển đoạn đã chọn sang Chương khác, mang theo cảnh và liên kết, không | Có, sau bản beta, trước bản bán đầu, ngay sau P-A99 | Có, sau bản beta, trước bản bán đầu, 30/12 22:42: P-G45 |
+| 31/12 0310 | Gói thể loại bật sẵn Thời gian thế giới có làm mọi cảnh mới thành việc «thiếu giờ» không (P-G39 ca 2: có) | Không; bật theo gói hay cách viết thì chỉ nhắc từ lúc tác giả ghi giờ cho cảnh đầu tiên; tự bật thì giữ chốt 30/12 15:41 | chưa |
