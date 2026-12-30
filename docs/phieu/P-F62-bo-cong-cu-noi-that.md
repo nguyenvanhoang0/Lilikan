@@ -2,20 +2,23 @@
 
 - **Tạo lúc** 2026-12-30 10:45 (UTC+07:00)
 - **Ảnh hưởng đến** Bộ công cụ, trang Truyện, trang Quyển.
-- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). Chủ dự án chốt 30/12 14:09 theo đề xuất.
+- **Bản sửa của** Không có. [Đối chiếu mục đích 30/12 10:16](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1016-bo-cong-cu.md), MD-133 đến MD-136; TL gom một phiếu để chỉ chạy CI một lần. TL đã đọc danh mục: `tien`, `mys`, `fanf`, `pov` có `tl.world` mà thiếu `tl.cal`. TL sửa 30/12 theo [báo cáo định kỳ 11:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1130.md). TL sửa 30/12 theo [đối chiếu giao diện 11:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1111-timeline.md). Chủ dự án chốt 30/12 14:09 theo đề xuất. Chủ dự án báo và chốt 30/12 21:20–21:22: Timeline tắt trông như app lỗi, không thấy chỗ bật. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md). TL sửa 30/12 theo [đối chiếu giao diện 22:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/2210-bo-cong-cu.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E04](P-E04-noi-bo-cong-cu.md) đã gộp #1246); **Mở khóa** —
 
 ## Mục lục đọc
 
-**3 mục · khoảng 1.100 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F62`; không mở cả tệp. Đọc đủ 3/3 mục trước khi sửa, ghi "Đã đọc 3/3" vào Bàn giao.
+**6 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F62`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
 | 1 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 86–116 | 86–116 | 484 |
 | 2 | `docs/phat-trien/sqlite/danh_muc_ma.toml` | dòng 246–278 | 246–278 | 474 |
 | 3 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 25–45 | 25–45 | 130 |
+| 4 | `app/src/lib/features/tool-rail/ToolRail.svelte` | dòng 28–60 | 28–60 | 136 |
+| 5 | `app/src/lib/features/scene-forms/ScenePanel.svelte` | dòng 90–175 | 90–175 | 205 |
+| 6 | `docs/thiet-ke/van-ban/A22-Cong-cu-va-Cai-dat.md` | dòng 290–335 | 290–335 | 788 |
 
 ## Mục tiêu
 
@@ -34,10 +37,18 @@ Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thê
 | 7 | Timeline tắt: Thư viện › Timeline vẫn mở được, chỉ có câu «Tính năng này đang tắt ở đây.» | «Timeline đang tắt ở Truyện này.» kèm nút mở Bộ công cụ đúng dòng Timeline; ⋯ của Timeline có «Bộ công cụ của Truyện…» (HD-171) |
 | 8 | Truyện mới đang theo «Kết hợp» thì chưa chọn được gói thể loại, phải tạo xong mới vào Bộ công cụ | hộp Truyện mới cho chọn gói **ngay** ở cả ba cách viết; chọn xong hiện dòng «Thêm …» như hàng 3 |
 | 9 | Ở phạm vi Quyển bật, tắt được Quan hệ, Lịch, Mệnh đề, Dữ kiện theo mốc, mà bốn công cụ này chỉ chạy theo cả Truyện | bốn dòng đó khóa ở phạm vi Quyển, ghi «Theo cả Truyện» kèm lối mở Bộ công cụ của Truyện. Giá trị Quyển đã lưu trước đây: giữ trong kho, không dùng; lõi từ chối ghi mới bằng `input.invalid` |
+| 10 | Trong Soạn thảo không có lối nào tới Bộ công cụ; phải ra trang Truyện, bấm một liên kết nhỏ | cuối cột công cụ có nút «Bộ công cụ…», ngay trên «Sắp xếp», luôn có dù mọi công cụ đều tắt. Mở Bộ công cụ của **Truyện đang viết**; bật Timeline, bấm «Quay lại» hay Esc: về đúng Chương, đúng con trỏ, và nút Timeline đã có ở cột. Khung đang giữ quyền sửa là bản thảo ngoài Truyện thì nút mờ, kèm «Bản thảo này chưa thuộc Truyện nào» |
+| 11 | Cài đặt không có gì về bật tắt công cụ | nhóm «Công cụ»: câu đầu «Mỗi Truyện bật tắt công cụ riêng.»; một dòng «Mặc định cho Truyện mới» mở Bộ công cụ cho Truyện mới sẵn có; dưới là danh sách Truyện (tên, cách viết đang chọn), bấm thì mở Bộ công cụ của Truyện đó, Quay lại về đúng chỗ. Tìm trong Cài đặt với «timeline», «wiki», «bật», «công cụ» ra nhóm này |
+| 12 | Mở phần của công cụ đang tắt: chỉ có «Tính năng này đang tắt ở đây.», bên dưới vẫn có «+ Cảnh dự kiến» và câu bảo dùng «Tạo cảnh từ vùng chọn» | **mọi** nơi báo công cụ tắt (cột, trang, tab, địa chỉ cũ) dùng một khối chung: «Timeline đang tắt ở Truyện này.», nút «Bật Timeline…» mở Bộ công cụ đúng dòng đó. Không hiện nút ghi hay câu hướng dẫn nào của công cụ. Cảnh đã có thì vẫn xem được, kèm «Dữ liệu cũ vẫn giữ» |
+| 12b | Truyện bật Timeline, riêng Quyển đang viết tắt | khối đó ghi «Timeline đang tắt ở Quyển 1.», nút mở Bộ công cụ ở **phạm vi Quyển 1**, không phải của Truyện |
+| 13 | Mở Bộ công cụ từ trang Truyện, từ Thư viện, bấm «Quay lại» hay Esc | về **đúng liên kết đã mở**, không về khung trang (nay phải Tab 7 lần); Esc chỉ khi không hộp, menu nào mở và không đang ghép chữ (HD-267) |
+| 14 | Chưa đọc được cấu hình, hoặc đang đọc | đầu trang chỉ ghi tên Truyện, không ghi «Theo mặc định lúc tạo Truyện»; lỗi thì thêm «Chưa có gì bị đổi.» (HD-266) |
+| 15 | Ở Quyển, tắt Wiki làm Quan hệ tắt theo | chỉ Wiki mang nhãn «Khác Truyện», số ở đầu trang khớp số nhãn; Quan hệ chỉ có câu «Cần Wiki, bạn đã tắt.» (HD-269) |
+| 16 | Truyện chỉ có một Quyển | nút đoạn cũng có chữ «Phạm vi» đứng trước, như khi có hai Quyển (HD-272) |
 
 ## Phạm vi sửa
 
-`docs/phat-trien/sqlite/danh_muc_ma.toml` (dấu «chưa có» ở 13 tính năng, năm gói ở ca 4; phiếu cho phép) và `kiem_tra.py`, `tools/gen_ts.py` nếu cần đọc dấu mới; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (đọc dấu; từ chối bốn công cụ ở phạm vi Quyển; ca thử); `app/src/app/App.svelte` (chỗ hiện liên kết theo tính năng); `app/src/lib/features/toolset/`, hộp Truyện mới ở `app/src/lib/features/library/`, `app/src/lib/features/timeline/`, liên kết Timeline ở trang Truyện, trang Quyển; `docs/phat-trien/hop-dong/` phần `mau-cong-cu/`; cầu mẫu, tệp sinh, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
+`docs/phat-trien/sqlite/danh_muc_ma.toml` (dấu «chưa có» ở 13 tính năng, năm gói ở ca 4; phiếu cho phép) và `kiem_tra.py`, `tools/gen_ts.py` nếu cần đọc dấu mới; `crates/lilikan-core/src/foundation/n6_framework/configuration/` (đọc dấu; từ chối bốn công cụ ở phạm vi Quyển; ca thử); `app/src/app/App.svelte` (chỗ hiện liên kết theo tính năng); `app/src/lib/features/toolset/`, hộp Truyện mới ở `app/src/lib/features/library/`, `app/src/lib/features/timeline/`, `app/src/lib/features/tool-rail/`, `app/src/lib/features/scene-forms/` (`ScenePanel`, `ChapterScenes`), `app/src/lib/features/settings-general/` (một nhóm), `app/src/app/StudioPage.svelte`, một thành phần dùng chung cho ca 12 ở `app/src/lib/shell/`, liên kết Timeline ở trang Truyện, trang Quyển; `docs/phat-trien/hop-dong/` phần `mau-cong-cu/`; cầu mẫu, tệp sinh, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`.
 
 ## Hợp đồng
 
@@ -47,6 +58,9 @@ Viết tiên hiệp, chọn gói «Tiên hiệp»: danh sách ghi gói này thê
 - Hàng 8, 9: chủ dự án chốt 30/12 14:09; hàng 8 thay chốt 26/12.
 - [P-F18](P-F18-trang-truyen-co-tab.md), [P-E91](P-E91-sap-lai-trang-quyen.md) cũng sửa trang Truyện, trang Quyển: bên gộp sau lấy `main`.
 - Danh sách theo công cụ, không bật từng tính năng, giữ như A1.2 #109.
+- **Ca 10 đến 12** (chủ dự án chốt 30/12 21:22): lối ở Soạn thảo theo A22 («Công cụ và kiểm tra…»), dùng tên «Bộ công cụ» như app; nhóm ở Cài đặt chưa có trong bản thiết kế, ghi Chỗ lệch. Đi và về dùng cách nhớ nơi mở sẵn có, qua cổng rời màn khi còn chữ chưa lưu.
+- [P-F14](P-F14-cot-cong-cu-va-cot-timeline.md) (#1425) ẩn nút của công cụ đang tắt khỏi cột công cụ: phiếu đó gộp trước thì giữ nguyên, chưa gộp thì đừng làm lại phần đó. [P-F33](P-F33-cai-dat-chung-tim-duoc-dat-lai-duoc.md) sửa ô tìm của Cài đặt: bên gộp sau nối.
+- Danh sách Truyện ở ca 11 đọc bằng lệnh của Kệ sẵn có, từng trang; không thêm lệnh.
 
 ## Miền hỗ trợ
 

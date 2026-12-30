@@ -1,6 +1,34 @@
 // Đóng mở, bẫy focus và trả focus của `<dialog>` modal, dùng chung cho Dialog (P-B07) và ImageViewer (P-B58).
 import { isComposing, tabbables } from "./keyboard";
 
+// Điều khiển nhập liệu: ô chữ, ô đánh dấu, nút chọn, dropdown, công tắc.
+const FIELD =
+  "input, textarea, select, [contenteditable='true'], [aria-haspopup='listbox'], [role='radio'], [role='switch'], [role='checkbox']";
+
+function isChosen(option: HTMLElement): boolean {
+  return option instanceof HTMLInputElement
+    ? option.checked
+    : option.ariaChecked === "true";
+}
+
+// Hộp có ô nhập thì gõ được ngay: focus vào trường đầu tiên, nhóm nút thì vào nút đang chọn. Hộp chỉ có nút thì vào
+// phần tử Tab tới được đầu tiên (phiếu P-F11).
+function focusFirst(node: HTMLDialogElement): void {
+  const items = tabbables(node);
+  const first = items.find((item) => item.matches(FIELD));
+  const options = first
+    ?.closest<HTMLElement>("[role='radiogroup']")
+    ?.querySelectorAll<HTMLElement>("input[type='radio'], [role='radio']");
+  const target = Array.from(options ?? []).find(isChosen) ?? first;
+  (target ?? items[0] ?? node).focus();
+  // Ô có chữ sẵn thì gõ tiếp ở cuối. Ô ngày, ô số không có con trỏ để đặt.
+  if (
+    target instanceof HTMLTextAreaElement ||
+    (target instanceof HTMLInputElement && target.selectionStart !== null)
+  )
+    target.setSelectionRange(target.value.length, target.value.length);
+}
+
 export class ModalFocus {
   // Phần tử có focus trước khi mở; trả focus về đây khi đóng.
   #opener: HTMLElement | undefined;
@@ -10,7 +38,7 @@ export class ModalFocus {
       const focused = node.ownerDocument.activeElement;
       this.#opener = focused instanceof HTMLElement ? focused : undefined;
       node.showModal();
-      (tabbables(node)[0] ?? node).focus();
+      focusFirst(node);
     } else if (!open && node.open) {
       node.close();
     }

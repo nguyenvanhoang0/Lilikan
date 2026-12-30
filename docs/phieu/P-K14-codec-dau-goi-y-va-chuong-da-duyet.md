@@ -2,14 +2,14 @@
 
 - **Tạo lúc** 2026-12-29 16:00 (UTC+07:00)
 - **Ảnh hưởng đến** sao lưu, nhập gói; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md).
-- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144). P-M34 để hai bảng cho «phiếu codec sau», P-K04 không nhận. TL sửa 30/12 theo mô phỏng [#1482](https://github.com/nguyenvanhoang0/Lilikan/pull/1482).
+- **Bản sửa của** Không có. Tách 29/12 (TL) theo mô phỏng [#1144](https://github.com/nguyenvanhoang0/Lilikan/pull/1144). P-M34 để hai bảng cho «phiếu codec sau», P-K04 không nhận. TL sửa 30/12 theo mô phỏng [#1482](https://github.com/nguyenvanhoang0/Lilikan/pull/1482). TL chốt 30/12 theo mô phỏng vòng 2 [#1491](https://github.com/nguyenvanhoang0/Lilikan/pull/1491).
 
-- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1482 cần vòng 2 · **Trạng thái** san_sang · **Nhận** —
+- **Làn** D · **Bước** Đợt 5 (10) · **Cỡ** S · **Hạng** Cơ chế · **Dấu** Cơ chế (N10) · **Mô phỏng** #1491 đã duyệt 30/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-K04](P-K04-codec-lien-ket-ten-va-y-dua-vao-wiki.md) đã gộp #1386); **Mở khóa** [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.500 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K14`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**7 mục · khoảng 2.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-K14`; không mở cả tệp. Đọc đủ 7/7 mục trước khi sửa, ghi "Đã đọc 7/7" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@
 | 4 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 28–200 | 28–200 | 625 |
 | 5 | `crates/lilikan-core/src/modules/m02_wiki/package/mod.rs` | dòng 50–182 | 50–182 | 348 |
 | 6 | `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` | dòng 280–312 | 280–312 | 123 |
+| 7 | `crates/lilikan-core/src/modules/m02_wiki/package/placed.rs` | dòng 290–305 | 290–305 | 48 |
 
 ## Mục tiêu
 
@@ -44,14 +45,15 @@ Tác giả để «Lan» lại sau ở Chương 20 và đã duyệt Chương 19.
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/package/`, `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs` (chỉ chỗ ở Hợp đồng, phiếu cho phép) và bộ thử. Không migration, không lệnh.
+`crates/lilikan-core/src/modules/m02_wiki/package/`, `crates/lilikan-core/src/foundation/n1_vault/import/apply/modules.rs`, `n1_vault/package/codecs.rs` (chỉ chỗ ở Hợp đồng, phiếu cho phép) và bộ thử. Không migration, không lệnh.
 
 ## Hợp đồng
 
 - Theo khuôn liên kết tên của P-K04. Khóa dấu là `cand:<profile_id>`: đổi ID phải đổi cả phần ID trong chuỗi khóa.
 - Bảng dấu không có cột `source`, `mark` chỉ nhận `dismissed`, `later`: theo đúng DDL. Khóa **không** bắt đầu bằng `cand:` (phần «Bỏ qua» của [P-E48](P-E48-man-duyet-wiki-sau-chuong.md)) mang nguyên theo Doc, không tách ID, không áp Bất biến 3.
 - `id` của bản ghi trong gói là UUID băm từ khóa chính ghép, như `catalog_id` ở `capture.rs`; kèm `origin_id` để nhận ra bản Sao chép. Kiểm «đã có» theo khóa chính thật.
-- **Ca 5 và Bất biến 3 khi mục cha là mới hay bản sao:** N1 nay báo `internal.bug` khi bỏ một bản ghi con. Nới đúng chỗ đó ở `import/apply/modules.rs` cho hai loại bản ghi này, biên nhận ghi là đã bỏ, như P-K04 từng làm.
+- **Ca 5 và Bất biến 3 khi mục cha là mới hay bản sao:** N1 nay báo `internal.bug` khi bỏ một bản ghi con. Thêm vào `RestoreCodec` một phương thức có sẵn giá trị «không cho», M2 chỉ cho hai loại bản ghi này; `import/apply/modules.rs` hỏi phương thức đó, không ghi tên bản ghi của M2 vào N1. Biên nhận ghi `keep_local`, `target_id` trống như P-K04, không đặt mã mới. Ca `skipping_a_child_of_a_new_parent_is_still_a_bug` giữ nguyên.
+- Không khai hồ sơ của dấu vào `required_targets`: khai thì gói bị từ chối trước khi kịp bỏ dấu theo Bất biến 3.
 - **Kế hoạch ghi ở thân PR, không dừng chờ duyệt** (`lam-tu-dong.md` §4).
 
 ## Miền hỗ trợ

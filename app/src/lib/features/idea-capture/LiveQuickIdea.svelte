@@ -10,7 +10,7 @@
   import Floating from "../../ui/overlay/Floating.svelte";
   import { studioContext } from "../../workspace/studio-context";
   import { ideaBook, PlaceWatch } from "./book.svelte";
-  import type { Captured } from "./capture.svelte";
+  import type { Captured } from "../../workspace/idea-capture.svelte";
   import CaptureField from "./CaptureField.svelte";
   import { caretLine } from "./caret-line";
   import { isQuickIdeaKey } from "./ideas";
@@ -165,7 +165,7 @@
           void close();
           showToast({
             message: t("idea_capture.live.linked", {
-              target: watch.place?.label ?? "",
+              target: watch.place?.target.label ?? "",
             }),
           });
         }}

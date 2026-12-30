@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** M7, `timeline.v1`, `moc.v1`.
-- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 8. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 5, 6 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). Phần nguồn (từ P-K21 cũ) tách ra P-K23, để phiếu đợt 4 không chờ phiếu đợt 5 (báo cáo 17:30 mục 11). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md).
+- **Bản sửa của** Bản 28/12. TL sửa 29/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/0130.md), mục 8. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1530.md), mục 5, 6 (TL 29/12). TL sửa 30/12 theo [báo cáo định kỳ 15:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1530.md). Phần nguồn (từ P-K21 cũ) tách ra P-K23, để phiếu đợt 4 không chờ phiếu đợt 5 (báo cáo 17:30 mục 11). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
 - **Làn** D · **Bước** Đợt 4 (9) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3, N10), Hợp đồng · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md); **Mở khóa** —
+- **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md), [P-M85](P-M85-codec-goi-du-kien-theo-moc.md), [P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md); **Mở khóa** —
 
 ## Mục lục đọc
 
@@ -28,7 +28,7 @@
 
 1. So hai chỗ trong cùng Chương bằng vị trí trong bản văn hiện hành, không bằng lúc ghi.
 2. Neo của dữ kiện là **vùng hai đầu** như cảnh ([P-G36](P-G36-canh-giu-cho-theo-hai-dau.md)): sửa chữ trong đoạn không làm mất. Neo mất: dữ kiện vào Cần gắn lại (loại việc `moc_unresolved`); trong lúc chờ coi như bắt đầu ở đầu Chương và ghi «không chắc».
-3. **Một chỗ, một neo:** ghi dữ kiện mới từ giữa Chương cũng đóng dữ kiện trước ở đúng chỗ đó. Biên cuối của dữ kiện trước và biên đầu của dữ kiện sau dùng **chung một neo**; gắn lại một lần thì cả hai theo. Biên cuối mất chỗ cũng coi là đầu Chương, «không chắc». Đọc bằng lần gắn hiện hành, không bằng `binding_no` lúc ghi.
+3. **Một chỗ, một neo:** ở trường **một giá trị**, ghi dữ kiện mới từ giữa Chương cũng đóng dữ kiện trước ở đúng chỗ đó. Biên cuối của dữ kiện trước và biên đầu của dữ kiện sau dùng **chung một neo**; gắn lại một lần thì cả hai theo. Biên cuối mất chỗ cũng coi là đầu Chương, «không chắc». Đọc bằng lần gắn hiện hành, không bằng `binding_no` lúc ghi. Trường **nhiều điều cùng lúc** ([P-G14](P-G14-nhieu-dieu-cung-luc-va-chi-trong-chuong-nay.md)): thêm một điều không đóng điều nào, mỗi điều có neo riêng.
 4. Tra ở mức Chương là tra lúc **bắt đầu** Chương, như [P-M47](P-M47-trang-thai-theo-moc.md): dữ kiện bắt đầu giữa Chương 12 chưa có hiệu lực ở Chương 12, có hiệu lực từ Chương 13.
 
 ## Bảng ca
@@ -44,6 +44,8 @@
 | 6 | Dời Chương 12 ra sau Chương 14 | theo thứ tự kể mới |
 | 7 | Timeline tắt, lưu Chương, rồi bật lại | tra trả `module.off`, `tl.lin`, như Bất biến 11 của P-M47; neo vẫn đi theo chữ khi lưu; bật lại tra ra như cũ |
 | 8 | Xóa đoạn 7, gắn lại vào đoạn 9, tra cảnh trước và sau đoạn 9 | «đủ ngón» rồi «cụt hai ngón», không chồng, không hở |
+| 9 | Trường nhiều điều: Hạnh đang «gãy tay», từ đoạn 5 Chương 7 thêm «sốt» | cả hai còn |
+| 10 | Dữ kiện bắt đầu ở đoạn 7 của Chương 9, và một điều «chỉ trong Chương 9» | điều «chỉ trong Chương này» thắng trong **trọn** Chương 9; dữ kiện kia có hiệu lực từ Chương 10 |
 
 ## Phạm vi sửa
 

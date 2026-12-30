@@ -1,0 +1,73 @@
+# P-F76 · Thuật ngữ bản dịch theo kiểu danh sách và trang đọc
+
+- **Tạo lúc** 2026-12-30 21:25 (UTC+07:00)
+- **Ảnh hưởng đến** Thuật ngữ bản dịch.
+- **Bản sửa của** Không có. Chủ dự án chốt 30/12 21:05; hình theo A28 bản 30/12. TL sửa 30/12 theo [báo cáo định kỳ 21:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2130.md).
+
+- **Làn** B · **Bước** Đợt 3 (sửa hình) · **Cỡ** S · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
+- **Cần có trước** [P-F73](P-F73-khung-danh-sach-va-trang-doc.md), [P-E99](P-E99-hanh-trinh-thuat-ngu-la-tab-soan-thao.md); **Mở khóa** —
+
+## Mục lục đọc
+
+**5 mục · khoảng 3.600 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F76`; không mở cả tệp. Đọc đủ 5/5 mục trước khi sửa, ghi "Đã đọc 5/5" vào Bàn giao.
+
+| # | Tệp | Mục | Dòng | Chữ |
+|---|---|---|---|---|
+| 1 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 10–85 | 10–85 | 948 |
+| 2 | `docs/thiet-ke/van-ban/A28-Thuat-ngu-ban-dich.md` | dòng 140–160 | 140–160 | 529 |
+| 3 | `app/src/lib/features/translation-terms/TermsPage.svelte` | dòng 1–330 | 1–330 | 1.231 |
+| 4 | `app/src/lib/features/translation-terms/TermTable.svelte` | dòng 1–200 | 1–200 | 604 |
+| 5 | `app/src/lib/features/translation-terms/MissingNames.svelte` | dòng 1–100 | 1–100 | 314 |
+
+## Mục tiêu
+
+Tab Thuật ngữ: bên trái là «Kiếm Tâm → Heart of the Sword», xếp theo Đề xuất, Đã duyệt, Từ chối, Chưa có tên đích; bên phải là mục đang chọn với «Duyệt», «Từ chối». Duyệt xong thì sang mục đề xuất kế. Nay là một bảng năm cột, nút lặp ở mọi hàng.
+
+## Bảng ca
+
+| # | Tình huống | Được |
+|---|---|---|
+| 1 | Ca ở Mục tiêu, bằng chuột và chỉ bằng bàn phím | như Mục tiêu; hết đề xuất thì dừng, báo «Đã duyệt hết đề xuất» |
+| 2 | Từ chối; đưa về đề xuất; Hoàn tác | mục đổi nhóm, số đếm đổi, thông báo có Hoàn tác, chọn lại đúng mục |
+| 3 | Enter, bấm đúp | mở hộp «Sửa…», không duyệt (A28 bản 30/12 còn ghi luật Enter cũ) |
+| 3b | Tab hẹp dưới 860 px, đang ở trang đọc, bấm Esc hai lần | lần một về danh sách, lần hai về tab |
+| 4 | Đổi cặp ngôn ngữ; tìm theo tên gốc, tên đích, ghi chú | như nay, tìm trên mọi nhóm |
+| 5 | Tên duyệt lệch tên ở Wiki; hồ sơ đã lưu trữ; Wiki tắt | theo bảng «Tên giữa thuật ngữ và Wiki» của A28 |
+| 6 | Nhóm «Chưa có tên đích» | trang đọc có «Thêm thuật ngữ…», điền sẵn tên gốc |
+| 7 | Ghi lỗi; kho chỉ đọc; mức Cơ bản; danh sách trống | báo ở thông báo nổi kèm «Thử lại»; nút mờ kèm lý do; theo A28 |
+| 8 | 2.000 thuật ngữ | như ca 6 của P-F73 |
+
+## Phạm vi sửa
+
+`app/src/lib/features/translation-terms/`, `app/src/lib/i18n/vi.json`, `app/tests/`, một tệp mới của phiếu ở `docs/phat-trien/no-hinh/`. Không Rust, không lệnh mới.
+
+## Hợp đồng
+
+- Dựng trên khung của [P-F73](P-F73-khung-danh-sach-va-trang-doc.md). Bỏ `TermTable` khi không còn nơi dùng.
+- Hộp Thêm, Sửa, Gắn hồ sơ và mọi lệnh giữ nguyên.
+- **Câu có tên đó ở hai thứ tiếng** (A28) cần lõi trả dữ liệu: chưa làm, không vẽ khối trống, ghi Chỗ lệch.
+- Duyệt vẫn không chép tên về Wiki; câu nhắc ở cuối trang đọc.
+
+## Miền hỗ trợ
+
+- Trong miền: MHT-02, MHT-05; 1.100 và 1.440 px; sáu chủ đề; chuột, bàn phím; Telex, VNI.
+- **Ngoài miền:** duyệt nhiều mục một lượt.
+
+## Tiến độ
+
+- [ ] Ca đỏ theo Bảng ca
+- [ ] Phần chính
+- [ ] Bộ kiểm đầy đủ, Bàn giao
+
+## Nghiệm thu
+
+- [ ] Mọi ca của Bảng ca; bộ thử của P-E12 đạt, chỉ đổi chỗ tìm hàng và nút, kể ở Bàn giao.
+- [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
+
+## Không làm
+
+Chuẩn bị chương, gói gửi người dịch.
+
+## Bàn giao
+
+Điền trước khi mở PR.

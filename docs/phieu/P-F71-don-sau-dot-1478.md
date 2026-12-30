@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 19:50 (UTC+07:00)
 - **Ảnh hưởng đến** Cài đặt › Dữ liệu, Timeline, Tiến độ, bộ thử.
-- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1412](https://github.com/nguyenvanhoang0/Lilikan/pull/1412), [#1423](https://github.com/nguyenvanhoang0/Lilikan/pull/1423), [#1424](https://github.com/nguyenvanhoang0/Lilikan/pull/1424), [#1397](https://github.com/nguyenvanhoang0/Lilikan/pull/1397).
+- **Bản sửa của** Không có. Các mục Nên sửa trong báo cáo duyệt của [#1412](https://github.com/nguyenvanhoang0/Lilikan/pull/1412), [#1423](https://github.com/nguyenvanhoang0/Lilikan/pull/1423), [#1424](https://github.com/nguyenvanhoang0/Lilikan/pull/1424), [#1397](https://github.com/nguyenvanhoang0/Lilikan/pull/1397). TL sửa 30/12 theo [báo cáo định kỳ 19:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1930.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -37,7 +37,7 @@ Rút ổ chứa thư mục kho khi Cài đặt đang mở rồi bấm «Sao lưu
 | 7 | `use-targets.ts` import `../timeline/labels` | hàm nhãn cảnh chuyển sang `app/src/lib/text/`; `tools/check_boundaries.py` xét cả đường dẫn tương đối, chỗ cũ còn sót thì liệt kê ngoại lệ |
 | 8 | Hai lần đăng ghi từ bản cũ, không có giờ ghi, bỏ cả hai: Chương vẫn «Đã đăng» | mốc trở lại đúng; thêm ca có sửa bản trước khi bỏ |
 | 9 | Ca «đúng 4 giờ vẫn là một buổi» không bắt được khi đổi `>` thành `>=` | đòi bản lưu thứ nhất vắng mặt trong danh sách đầy đủ |
-| 10 | Phục hồi xong, bỏ lần đăng có thể không trả lại mốc tác giả đặt trước | gói giữ thứ tự ghi của `work_progress`; có ca sao lưu, phục hồi, bỏ. Phải đổi định dạng gói thì dừng, báo TL |
+| 10 | Phục hồi xong, bỏ lần đăng có thể không trả lại mốc tác giả đặt trước | `undo_progress` (và `lib_progress_undo`) tìm mốc bị thay bằng **giờ xác nhận** trước, trùng giờ mới xét thứ tự ghi; chữa được cả gói cũ, không đổi định dạng gói. Ca sao lưu, phục hồi, bỏ chạy với cả hai thứ tự ID |
 | 11 | `studio-tab-states.spec.js`, hàng 3, đỏ chập chờn | chờ khung có chỗ cuộn khác 0 rồi mới kiểm con trỏ; chạy 40 lượt không đỏ |
 
 ## Phạm vi sửa

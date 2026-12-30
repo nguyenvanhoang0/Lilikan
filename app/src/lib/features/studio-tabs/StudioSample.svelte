@@ -19,7 +19,10 @@
     titleKey: "studio_tabs.page.timeline",
     component: SampleTimeline,
   };
-  const real: readonly StudioView[] = featureViews("tab");
+  // Màn theo Truyện cần kho thật, bản mẫu không có Truyện nào.
+  const real: readonly StudioView[] = featureViews("tab").filter(
+    ({ needsStory }) => !needsStory,
+  );
   const views = real.some(({ id }) => id === "timeline") ? real : [placeholder];
 
   // Nội dung thật: P-B77.

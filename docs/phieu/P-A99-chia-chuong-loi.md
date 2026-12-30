@@ -75,6 +75,7 @@ Nay phải tạo Chương mới, cắt, dán: mọi thứ gắn vào nửa sau t
 - Vị trí Chương sau: khóa ngay sau Chương đầu, dùng chung cách tính khóa của [P-A96](P-A96-chuong-moi-dung-cuoi-quyen.md). Báo mạch kể đổi qua điểm nối của [P-A84](P-A84-diem-noi-chung-cua-lenh.md).
 - Khung đang giữ quyền sửa Doc: lưu xong rồi mới chia; khóa quyền sửa giữ tới khi commit xong, như lượt dời bản thảo.
 - M4 cần một đường chia riêng: `parts/splitting.rs` sẵn có từ chối khi Timeline tắt, cảnh ở Lưu trữ hay đang cần gắn lại, và đặt cả hai phần vào cùng một bản văn.
+- Viết phần **chuyển neo sang Doc khác** thành hàm dùng chung ngay từ đầu, đích là một Doc bất kỳ của Truyện, không chỉ Doc mới: [P-G45](P-G45-chuyen-doan-sang-chuong-khac.md) (chuyển đoạn đã chọn sang Chương khác) dùng lại.
 
 ## Miền hỗ trợ
 

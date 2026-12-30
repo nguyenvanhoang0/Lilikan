@@ -139,7 +139,7 @@ fn sequence(move_last: bool) {
         let g = group(s, b);
         lib_volume_delete(v, g, 13).unwrap();
         assert!(chapters(t.reopen(), s, None).is_empty());
-        restore_volume(t.reopen(), request(s, b), 14, &[]).unwrap();
+        restore_volume(t.reopen(), request(s, b), 14, &[], &[]).unwrap();
         assert_eq!(chapters(t.reopen(), s, None), original);
     }
     history(t.vault(), r.op_id, "chapter_restore", Some(a.op_id));
@@ -185,7 +185,7 @@ fn separate() {
     let g = group(s, b);
     lib_volume_delete(v, g, 11).unwrap();
     let r = request(s, b);
-    restore_volume(v, r, 12, &[]).unwrap();
+    restore_volume(v, r, 12, &[], &[]).unwrap();
     assert_eq!(ids(v, s), [d]);
     history(v, r.op_id, "volume_restore", Some(g.op_id));
 }
@@ -309,7 +309,7 @@ fn notifications() {
     replay(v, || {
         lib_volume_delete_with_narrative_hooks(v, g, 14, &[], h).map(|_| ())
     });
-    replay(v, || restore_volume(v, u, 15, h));
+    replay(v, || restore_volume(v, u, 15, &[], h));
     assert_eq!(
         *log.0.borrow(),
         [
@@ -345,7 +345,7 @@ fn planned_only() {
             .archived
     );
     let r = request(s, b);
-    restore_volume(v, r, 11, &[&Fail]).unwrap();
+    restore_volume(v, r, 11, &[], &[&Fail]).unwrap();
     history(v, r.op_id, "volume_restore", Some(g.op_id));
 }
 // Nghiệm thu P-A60 ca 8.
@@ -385,7 +385,7 @@ fn rollback(case: u8) {
     rejected(v, || match case {
         0 => lib_chapter_move_with_hooks(v, movement(s, c, None), 11, h).map(|_| ()),
         1 => archive_chapter(v, request(s, c), 11, h),
-        _ => restore_volume(v, request(s, b), 11, h),
+        _ => restore_volume(v, request(s, b), 11, &[], h),
     });
     assert_eq!(log.0.borrow().len(), 1);
 }
@@ -470,7 +470,7 @@ fn package() {
     assert!(ids(&v, s).is_empty());
     let g = request(s, b);
     for _ in 0..2 {
-        restore_volume(&v, g, 12, &[]).unwrap();
+        restore_volume(&v, g, 12, &[], &[]).unwrap();
     }
     assert!(!ids(&v, s).contains(&c));
     let r = request(s, c);
@@ -502,7 +502,7 @@ fn retry() {
     replay(v, || {
         lib_volume_delete_with_narrative_hooks(v, g, 12, &[], &[]).map(|_| ())
     });
-    replay(v, || restore_volume(v, u, 13, &[]));
+    replay(v, || restore_volume(v, u, 13, &[], &[]));
     rejected(v, || restore_chapter(v, r, true, 11, &[]));
     rejected(v, || {
         archive_chapter(
@@ -560,6 +560,7 @@ fn side_context(case: u8) {
                     },
                     11,
                     &[],
+                    &[],
                 )
             });
         }
@@ -616,6 +617,7 @@ fn collision_volume_restore() {
             },
             11,
             &[],
+            &[],
         )
     });
 }
@@ -631,7 +633,7 @@ fn deletion_undo() {
     lib_volume_delete(v, g, 10).unwrap();
     let r = request(s, b);
     undo_volume_delete(v, r.op_id, g.op_id, 11, &[]).unwrap();
-    rejected(v, || restore_volume(v, r, 12, &[]));
+    rejected(v, || restore_volume(v, r, 12, &[], &[]));
 }
 
 // Nghiệm thu P-A60 ca 12, đổi loại ngay trên đường gọi Quyển cũ.
@@ -715,7 +717,7 @@ fn undo_reopens() {
     let v = t.reopen();
     archived_at(v, c, Some(b), key.clone());
     history(v, u.op_id, "chapter_archive", Some(r.op_id));
-    restore_volume(v, request(s, b), 14, &[]).unwrap();
+    restore_volume(v, request(s, b), 14, &[], &[]).unwrap();
     restore_chapter(t.reopen(), request(s, c), false, 15, &[]).unwrap();
     let first = chapters(t.reopen(), s, Some(b)).remove(0);
     assert_eq!((first.chapter_id, first.sort_key), (c, key));
@@ -746,7 +748,7 @@ fn undo_after_volume_restore() {
     let t = TestVault::new();
     let v = t.vault();
     let (r, b, _, key) = restored(v, true);
-    restore_volume(v, request(r.story_id, b), 13, &[]).unwrap();
+    restore_volume(v, request(r.story_id, b), 13, &[], &[]).unwrap();
     undo_restore_chapter(v, request(r.story_id, r.id), r.op_id, 14, &[]).unwrap();
     archived_at(v, r.id, Some(b), key);
 }
@@ -841,12 +843,12 @@ fn undo_in_reverse() {
     let (s, b, c, d) = setup(v);
     archive_chapter(v, request(s, c), 10, &[]).unwrap();
     lib_volume_delete(v, group(s, b), 11).unwrap();
-    restore_volume(v, request(s, b), 12, &[]).unwrap();
+    restore_volume(v, request(s, b), 12, &[], &[]).unwrap();
     let r = request(s, c);
     restore_chapter(v, r, false, 13, &[]).unwrap();
     undo_restore_chapter(v, request(s, c), r.op_id, 14, &[]).unwrap();
     lib_volume_delete(v, group(s, b), 15).unwrap();
-    restore_volume(v, request(s, b), 16, &[]).unwrap();
+    restore_volume(v, request(s, b), 16, &[], &[]).unwrap();
     assert_eq!(
         chapters(v, s, None)
             .iter()
@@ -878,7 +880,7 @@ fn undo_missing_volume() {
         let (r, b, _, key) = restored(v, outside);
         let s = r.story_id;
         if outside {
-            restore_volume(v, request(s, b), 13, &[]).unwrap();
+            restore_volume(v, request(s, b), 13, &[], &[]).unwrap();
         }
         lib_volume_delete(
             v,

@@ -27,7 +27,11 @@
     type OutputRequest,
   } from "./journey";
   import { openJournal } from "./journal";
-  let { story }: { story: string | null } = $props();
+  import { inStudioTab } from "../../shell/tab-host";
+  // `onback` chỉ dùng trong tab của Soạn thảo; trang riêng về trang Truyện.
+  let { story, onback }: { story: string | null; onback: () => void } =
+    $props();
+  const embedded = inStudioTab();
   const app = appCommands();
   let journal: Awaited<ReturnType<typeof openJournal>>;
   let data = $state.raw<JourneyData>();
@@ -280,13 +284,23 @@
           showUndo,
           visible,
           change,
+          openToolset: () =>
+            app.navigate({
+              page: "feature",
+              id: "toolset",
+              params: new URLSearchParams({ story: current.story_id }),
+            }),
           loading,
           busy: writing || !!retry,
         }}
         now={Date.now}
         onaction={write}
         onretry={() => void reread()}
-        onback={() => (globalThis.location.hash = "#/story/" + story)}
+        {embedded}
+        onback={() => {
+          if (embedded) onback();
+          else globalThis.location.hash = "#/story/" + story;
+        }}
       />
     {/snippet}
   </DailyGoal>
