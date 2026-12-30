@@ -213,12 +213,22 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | HD-203 | 🟡 | Mệnh đề (mẫu) | Hộp Thêm lượt cắt nhãn «Người nói» thành «Người …» (`Picker` dùng chung); chưa phiếu nào nhận | TL nhận: P-F42 |
 | HD-204 | 🟡 | Mệnh đề (mẫu) | Hoàn tác đóng, mở lại, tạo xong focus về `body`; hộp Thêm lượt mở với focus ở nút × | TL nhận: P-E42 |
 | HD-205 | 🟡 | Mệnh đề (mẫu) | Viền nút «Mở» chỉ 1,28 đến 1,62 : 1 | TL nhận: P-E42 |
-| HD-206 | 🟠 | Wiki × Timeline (mẫu) | Khung Tại mốc nằm dưới lưới: mở khung thì hàng số Chương và ô đang chọn trôi khỏi màn hình; A5 vẽ cột phải 370 px | mở |
-| HD-207 | 🟠 | Wiki × Timeline (mẫu) | Hộp Ghi: Enter ở ô Giá trị không lưu, không báo; hộp Sửa thì lưu | mở |
-| HD-208 | 🟠 | Wiki × Timeline (mẫu) | Không kéo được lưới bằng chuột, kéo thì bôi đen chữ (A1.2 #71) | mở |
-| HD-209 | 🟠 | Wiki × Timeline (mẫu) | Không chọn được phạm vi Quyển, không có cột Gọn: thấy 7 trong 300 Chương; chưa phiếu nào nhận | mở |
-| HD-210 | 🟠 | Wiki × Timeline (mẫu) | Timeline hoặc dữ kiện theo mốc tắt: chỉ còn một câu, không có nút mở Công cụ và kiểm tra | mở |
-| HD-211 | 🟡 | Wiki × Timeline (mẫu) | Hộp mở với focus ở nút ×; Hoàn tác gỡ bản ghi xong focus về `body` | mở |
-| HD-212 | 🟡 | Wiki × Timeline (mẫu) | Khung Tại mốc in giá trị hai lần; Sửa, Gỡ nằm trong ⋯ xa chữ | mở |
-| HD-213 | 🟡 | Wiki × Timeline (mẫu) | Rê băng không thấy hiệu lực và căn cứ | mở |
-| HD-214 | 🟡 | Wiki × Timeline (mẫu) | Tab Soạn thảo vẫn có đường dẫn và tiêu đề lớn; TL chọn chuẩn A0 hay A25 | mở |
+| HD-206 | 🟠 | Wiki × Timeline (mẫu) | Khung Tại mốc nằm dưới lưới: mở khung thì hàng số Chương và ô đang chọn trôi khỏi màn hình; A5 vẽ cột phải 370 px | TL nhận: P-F68 |
+| HD-207 | 🟠 | Wiki × Timeline (mẫu) | Hộp Ghi: Enter ở ô Giá trị không lưu, không báo; hộp Sửa thì lưu | TL nhận: P-F68 |
+| HD-208 | 🟠 | Wiki × Timeline (mẫu) | Không kéo được lưới bằng chuột, kéo thì bôi đen chữ (A1.2 #71) | TL nhận: P-F68 |
+| HD-209 | 🟠 | Wiki × Timeline (mẫu) | Không chọn được phạm vi Quyển, không có cột Gọn: thấy 7 trong 300 Chương; chưa phiếu nào nhận | TL nhận: P-F68 (cột Gọn để đợt 6) |
+| HD-210 | 🟠 | Wiki × Timeline (mẫu) | Timeline hoặc dữ kiện theo mốc tắt: chỉ còn một câu, không có nút mở Công cụ và kiểm tra | TL nhận: P-F68 |
+| HD-211 | 🟡 | Wiki × Timeline (mẫu) | Hộp mở với focus ở nút ×; Hoàn tác gỡ bản ghi xong focus về `body` | TL nhận: P-F68 |
+| HD-212 | 🟡 | Wiki × Timeline (mẫu) | Khung Tại mốc in giá trị hai lần; Sửa, Gỡ nằm trong ⋯ xa chữ | TL nhận: P-F68 |
+| HD-213 | 🟡 | Wiki × Timeline (mẫu) | Rê băng không thấy hiệu lực và căn cứ | TL nhận: P-F68 |
+| HD-214 | 🟡 | Wiki × Timeline (mẫu) | Tab Soạn thảo vẫn có đường dẫn và tiêu đề lớn; TL chọn chuẩn A0 hay A25 | TL nhận: P-F68 |
+| HD-215 | 🟠 | Phiên bản và so sánh | So sánh ở khung Phụ quá hẹp: cửa sổ 1.600 đến 1.900 px mỗi bản còn 90 đến 150 px chữ, trong khi 1.440 px có 332 px | mở |
+| HD-216 | 🟠 | Phiên bản và so sánh | Vừa mở So sánh trong Soạn thảo, ← → không chạy cho tới khi Tab vào trang | mở |
+| HD-217 | 🟠 | Phiên bản và so sánh | Khung bản cũ ghi vai trò «Tài liệu», bên trong ghi «Khung Phụ»; hai dòng đầu, hai nút đóng | mở |
+| HD-218 | 🟠 | Phiên bản và so sánh | «Chưa có mốc để so sánh» hiện ngay trên «Các mốc (3)»; kho chỉ đọc vẫn khuyên lưu phiên bản | mở |
+| HD-219 | 🟠 | Phiên bản và so sánh | Hàng phiên bản chỉ có giờ tạo, thiếu lần sửa cuối và số tiếng; chưa phiếu nào nhận | mở |
+| HD-220 | 🟡 | Phiên bản và so sánh | Đóng So sánh hay khung Phụ thì focus về `body`; P-F46 mới nhận khi mở ở tab | mở |
+| HD-221 | 🟡 | Phiên bản và so sánh | Bề rộng cột mặc định: ba nút xếp ba dòng, mỗi hàng cao 212 đến 240 px | mở |
+| HD-222 | 🟡 | Phiên bản và so sánh | Hộp Đặt làm bản chính, Khôi phục mở với focus ở nút × | mở |
+| HD-223 | 🟡 | Phiên bản và so sánh | Mốc không có số; dòng đầu trong khung của một mốc ghi «v1», mất giờ | mở |
+| HD-224 | 🟡 | Phiên bản và so sánh | Đầu tài liệu không có nhãn phiên bản; Bản đồ phiên bản cũng chưa có phiếu | mở |
