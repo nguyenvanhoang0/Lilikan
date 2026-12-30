@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 5bc33d550042a91c1d43d96bf1ac46516d1f0abbb373aa2de863e03b85a0ecf4
+// docs/phat-trien/hop-dong/lenh_nen_v0.toml · SHA-256 bae5649a5a5f58237e12ef71bcd50c14e8ff6c2fcdbf56b2852b41610a5853bd
 // docs/phat-trien/hop-dong/loi.toml · SHA-256 244c0c0ac4c7300204fb839eba35008c396e0cdcc421066c5b86833ed8c6e21a
 
 import { invoke } from "@tauri-apps/api/core";
@@ -437,10 +437,20 @@ type TlArcListReq = unknown; // Chờ ts-rs sinh kiểu.
 type TlArcListRes = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickReq = unknown; // Chờ ts-rs sinh kiểu.
 type VaultFolderPickRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiIdeaAdoptReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiIdeaAdoptRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiIdeaAdoptionListReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiIdeaAdoptionListRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiMergeUndoRes = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeReq = unknown; // Chờ ts-rs sinh kiểu.
 type WikiProfileMergeRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiTextLinkDecideReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiTextLinkDecideRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiTextLinkListReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiTextLinkListRes = unknown; // Chờ ts-rs sinh kiểu.
+type WikiTextLinkRelinkReq = unknown; // Chờ ts-rs sinh kiểu.
+type WikiTextLinkRelinkRes = unknown; // Chờ ts-rs sinh kiểu.
 
 function isFieldError(field: unknown): field is FieldError {
   return (
@@ -1271,6 +1281,14 @@ export function wikiDefinitionList(req: WikiDefinitionListReq): Promise<WikiDefi
   return invoke<WikiDefinitionListRes>("wiki_definition_list", { req }).catch(throwAppError);
 }
 
+export function wikiIdeaAdopt(req: WikiIdeaAdoptReq): Promise<WikiIdeaAdoptRes> {
+  return invoke<WikiIdeaAdoptRes>("wiki_idea_adopt", { req }).catch(throwAppError);
+}
+
+export function wikiIdeaAdoptionList(req: WikiIdeaAdoptionListReq): Promise<WikiIdeaAdoptionListRes> {
+  return invoke<WikiIdeaAdoptionListRes>("wiki_idea_adoption_list", { req }).catch(throwAppError);
+}
+
 export function wikiMergeUndo(req: WikiMergeUndoReq): Promise<WikiMergeUndoRes> {
   return invoke<WikiMergeUndoRes>("wiki_merge_undo", { req }).catch(throwAppError);
 }
@@ -1349,4 +1367,16 @@ export function wikiSectionMove(req: WikiSectionMoveReq): Promise<WikiSectionMov
 
 export function wikiSectionRename(req: WikiSectionRenameReq): Promise<WikiSectionRenameRes> {
   return invoke<WikiSectionRenameRes>("wiki_section_rename", { req }).catch(throwAppError);
+}
+
+export function wikiTextLinkDecide(req: WikiTextLinkDecideReq): Promise<WikiTextLinkDecideRes> {
+  return invoke<WikiTextLinkDecideRes>("wiki_text_link_decide", { req }).catch(throwAppError);
+}
+
+export function wikiTextLinkList(req: WikiTextLinkListReq): Promise<WikiTextLinkListRes> {
+  return invoke<WikiTextLinkListRes>("wiki_text_link_list", { req }).catch(throwAppError);
+}
+
+export function wikiTextLinkRelink(req: WikiTextLinkRelinkReq): Promise<WikiTextLinkRelinkRes> {
+  return invoke<WikiTextLinkRelinkRes>("wiki_text_link_relink", { req }).catch(throwAppError);
 }

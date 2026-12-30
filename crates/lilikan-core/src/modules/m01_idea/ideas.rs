@@ -564,7 +564,7 @@ fn common_lengths<'a>(
     lengths
 }
 
-fn paragraph_text(paragraph: &Value) -> String {
+pub(super) fn paragraph_text(paragraph: &Value) -> String {
     paragraph["content"]
         .as_array()
         .into_iter()

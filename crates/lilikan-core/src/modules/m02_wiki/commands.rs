@@ -681,5 +681,9 @@ pub fn wiki_profile_restore(
     Ok(WikiProfileRestoreRes {})
 }
 
+mod adoption;
 mod fields;
+mod text_links;
+pub use adoption::*;
 pub use fields::*;
+pub use text_links::*;
