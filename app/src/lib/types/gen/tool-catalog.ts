@@ -1,5 +1,5 @@
 // Sinh bởi tools/gen_ts.py. Không sửa tay.
-// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 e3324a04b2016c7de153770f4151c7f6192ac2c1898359cd168f5dc990335cde
+// docs/phat-trien/sqlite/danh_muc_ma.toml · SHA-256 1221179b8e395cca3acfa4f712bd1eff841d7b1cbbdc1bf6f3a20802da8ba723
 
 export const TOOL_CATALOG = {
   "modules": [

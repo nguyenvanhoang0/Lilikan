@@ -1,6 +1,9 @@
 //! Nghiệm thu P-G19: đổi tên phiên bản và hoàn tác tạo phiên bản.
 
 use super::*;
+use crate::foundation::n2_library::{
+    LibChapterCreateReq, VaultArchivePreviewReq, lib_chapter_create, vault_archive_preview,
+};
 
 fn rename_req(
     target: DocTarget,
@@ -424,4 +427,41 @@ fn history_cleanup_keeps_the_removed_version_replayable() {
     f.undo(v2.version_id, v1_tip).unwrap();
     prune_history(&f.vault, 400 * 24 * 60 * 60 * 1000).unwrap();
     assert_eq!(ver_create(&f.vault, create, 60).unwrap(), v2);
+}
+
+// Số phiên bản hỏi trước khi lưu trữ không tính phiên bản đã hoàn tác, ở cả bản thảo và Chương.
+#[test]
+fn archive_counts_skip_removed_versions() {
+    let f = Fixture::new();
+    let story_id = lib_story_create(&f.vault, LibStoryCreateReq { op_id: OpId::new() }, 1)
+        .unwrap()
+        .story_id;
+    let context_id = lib_story_get(&f.vault, LibStoryGetReq { story_id })
+        .unwrap()
+        .context_id;
+    let chapter = LibChapterCreateReq {
+        op_id: OpId::new(),
+        story_id,
+        context_id: Some(context_id),
+        volume_id: None,
+    };
+    let chapter = lib_chapter_create(&f.vault, chapter, 2).unwrap();
+    let body = DocTarget {
+        context_id,
+        doc_id: chapter.doc_id,
+    };
+    for (object_id, target) in [(f.target.doc_id.0, f.target), (chapter.chapter_id.0, body)] {
+        let count = || {
+            let req = VaultArchivePreviewReq { object_id };
+            let res = vault_archive_preview(&f.vault, req, &[]).unwrap();
+            serde_json::to_string(&res).unwrap()
+        };
+        let before = count();
+        let tip = history(&f.vault, target).working_revision_id;
+        let created = ver_create(&f.vault, create_req(&f.editor, target), 5).unwrap();
+        assert_ne!(count(), before);
+        let undo = undo_req(target, created.version_id, tip);
+        ver_create_undo(&f.editor, undo, 6).unwrap();
+        assert_eq!(count(), before);
+    }
 }

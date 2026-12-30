@@ -73,8 +73,9 @@
 ## Tiến độ
 
 - [x] Kế hoạch (phiên đầu chỉ nộp kế hoạch): bình luận ở PR #1401
-- [ ] Ca đỏ theo Bảng ca
-- [ ] Phần chính
+- [x] Lõi `n4_versions/`, hai lệnh, danh mục, tệp sinh: ca 1, 1b, 2, 2b, 3, 5, 6, 8 và ca 4 trên bảng của lõi
+- [ ] Ca 4 trên bảng thật của mô-đun (đăng, bản dịch, neo, ghi chú, cảnh)
+- [ ] Gói, phục hồi, nhập gói, Sao chép Truyện: ca 7, 7b
 - [ ] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
@@ -88,16 +89,21 @@ Nút trên màn (P-F46).
 
 ## Bàn giao
 
-**Trạng thái:** dừng theo mốc ngữ cảnh (phien-code.md §3), **chưa có mã, chưa có ca đỏ**. PR #1401 giữ nháp, ai cũng tiếp tục được bằng bước `tiep-tuc`.
+**Trạng thái:** dừng theo mốc ngữ cảnh (phien-code.md §3). Lõi và hai lệnh đã xong, **ca 7 và 7b chưa có mã**, nên PR #1401 giữ nháp và chưa gộp được: nay phục hồi gói vẫn làm phiên bản đã bỏ hiện lại. Tiếp tục bằng bước `tiep-tuc`.
 
-- Đã đọc 8/8, hai báo cáo mô phỏng, và phần nhập gói, gói, phục hồi, dọn lịch sử của lõi.
-- **Bảng có thể trỏ một phiên bản, thiết kế từng lệnh và bốn bẫy ở nhập gói:** bình luận kế hoạch ở #1401. Đọc bình luận đó thay cho việc mở lại các tệp trên.
-- **Bước kế:** (1) ca đỏ và mã ở `n4_versions/`; (2) gói, phục hồi, nhập gói; (3) hai lệnh, danh mục, tệp sinh, bộ thử lệnh thật cho ca 5; (4) bộ kiểm đầy đủ.
-- **Kiểm đã chạy:** chỉ các bộ kiểm tài liệu và `tools/check_*.py`. Chưa chạy `cargo test`.
-- **Môi trường:** `tools/setup_env.sh` báo lỗi ở bước tải Chromium vì máy chặn `cdn.playwright.dev`; `cargo`, `pnpm`, `python3` vẫn chạy.
-- **Tiêu hao:** 1 phiên, ngữ cảnh cao nhất khoảng 210k; không đo được % hạn mức.
+- **Đã có:** `rename.rs`, `create_undo.rs`, bộ thử `tests/rename_undo.rs` (14 ca) và ba ca lệnh thật ở `src-tauri/src/tests/version.rs`. Sáu ca đỏ khi trả phần `ver_create`, lịch sử trống và số đếm về cách cũ; các ca của hai lệnh mới không có mã cũ để so.
+- **Lý do từ chối hoàn tác** nằm ở `fields`, trường `version_id`: `has_content`, `main_version`, `referenced`. P-F46 dùng ba khóa này.
+- **Ngoài Phạm vi sửa:** thêm `touch_object`, `purge_unused_object` vào `n1_vault/object_registry.rs`, vì chỉ N1 được ghi `objects`.
 
-**Câu hỏi cho TL** (không chặn việc, đã có cách chọn tạm)
+**Bước kế, đã đọc mã nhưng chưa thử** (thư mục `n1_vault/`)
 
-1. Gửi lại `ver_create` sau khi đã đổi tên: `find_created_version` đang so `label`, nên trả `conflict.state`, trái ca 6. Chọn tạm: bỏ so `label` khi đối tượng có `updated_utc_ms` khác `created_utc_ms`.
-2. Gửi lại `ver_create_undo` khi tác giả đã viết tiếp: trả mốc đang viết hiện tại hay mốc của lượt đầu? Chọn tạm: mốc hiện tại, vì màn dùng nó để mở đúng chỗ.
+1. `package/snapshot.rs`, `collect`: sau `collect_documents`, thêm dòng `object` của `doc_version` có `purged_stub` thuộc `documents`, `presence` là `present`. `seed_objects` nạp dòng này trước `ensure_object`, nên phục hồi có vẻ không phải sửa.
+2. `import/apply.rs`, nhánh `state == Purged` (dòng 542): cho nạp `doc_version` khi bảng `doc_versions` chưa có dòng. Nay bị `keep_local` nên revision của nó hỏng khóa ngoại.
+3. Cùng chỗ: kho còn v3 mà gói đã bỏ thì `keep_local` (TL chốt). Kho đã bỏ v3 mà gói cũ còn thì không chèn lại tip, ghim, và `doc_head` không được trỏ vào v3.
+4. `import/records.rs`, `compare`: bỏ `label` của `doc_version` khỏi phép so. Doc chọn `TakeIncoming` thì cập nhật tên qua một hàm mới ở `n4_versions/rename.rs`; còn lại `reuse`. `items.rs` vẫn nêu Doc là khác, không `blocked`.
+5. Ca 4 với bảng thật của mô-đun, rồi bộ kiểm đầy đủ.
+
+- **Kiểm đã chạy:** clippy, `cargo test` cả workspace, `check`, `lint`, `format:check` và mọi bộ kiểm Python đều đạt. Ba ca `p_c13` đỏ khi chạy bằng root, xanh bằng tài khoản thường.
+- **Môi trường:** `tools/setup_env.sh` báo lỗi vì máy chặn tải Chromium; `cargo`, `pnpm`, `python3` vẫn chạy.
+- **TL đã trả lời** hai câu hỏi cũ (bình luận 30/12 ở #1401), mã làm đúng theo đó. Không có câu hỏi mới.
+- **Tiêu hao:** 2 phiên; phiên đầu lên khoảng 210k ngữ cảnh, phiên hai khoảng 200k (ước lượng); không đo được % hạn mức.
