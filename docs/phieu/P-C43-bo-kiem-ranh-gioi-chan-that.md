@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** CI, công cụ kiểm, `app/src/lib/`; [P-F71](P-F71-don-sau-dot-1478.md).
-- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [kiểm định mã nguồn 30/12 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-30/2348.md), mục 1, 3, 5 đến 8; hàng 7 của [P-F71](P-F71-don-sau-dot-1478.md) chuyển phần bộ kiểm sang đây.
+- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [kiểm định mã nguồn 30/12 23:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-30/2348.md), mục 1, 3, 5 đến 8; hàng 7 của [P-F71](P-F71-don-sau-dot-1478.md) chuyển phần bộ kiểm sang đây. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [kiểm định mã 1:48](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-chat-luong-ma-nguon/bao-cao-chat-luong-ma-nguon/2026-12-31/0148.md).
 
 - **Làn** C · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** Hợp đồng · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** —; **Mở khóa** —
@@ -33,25 +33,27 @@ Người làm lỡ cho màn Ý tưởng gọi thẳng vào màn Timeline, hay ch
 | 3 | Câu SQL ghi vào bảng của phần khác không bị bắt | so tên bảng trong `INSERT`, `UPDATE`, `DELETE`, `REPLACE` viết thẳng với `so_chu_so_huu.toml`, theo thư mục chứa tệp; bộ thử và codec phục hồi có luật riêng, ghi rõ trong tệp |
 | 4 | Lớp dùng chung (`bridge/`, `workspace/`) import ngược lên thư mục tính năng ở sáu chỗ, không công cụ nào báo | dời hàm, kiểu đó xuống `lib/text/` hay `lib/workspace/`; bộ kiểm cấm từ nay |
 | 5 | Không ai so danh sách lệnh đăng ký ở `main.rs` với `lenh_nen_v0.toml`: `vault_folder_show` đăng ký mà không có trong hợp đồng; vài lệnh có hàm gọi ở giao diện mà vỏ chưa đăng ký | phép so hai chiều, kèm danh sách «chưa làm» ghi mã phiếu nhận; `vault_folder_show` thêm vào hợp đồng |
-| 6 | Hai bản `PendingOp` đã khác nhau: bản chung cho Wiki ở `bridge/pending-op.ts` (P-E31) và bản của Ý tưởng: gửi lại nhận `notfound` thì Wiki cấp mã lượt mới, Ý tưởng giữ mã cũ | mọi màn dùng bản ở `bridge/`, `notfound` nghĩa là chưa ghi; bỏ bản của Ý tưởng; `toolset/change.svelte.ts` dùng luôn nếu không phải đổi hành vi, không thì ghi ở Bàn giao |
+| 6 | Hai bản `PendingOp` đã khác nhau: bản chung cho Wiki ở `bridge/pending-op.ts` (P-E31) và bản của Ý tưởng: gửi lại nhận `notfound` thì Wiki cấp mã lượt mới, Ý tưởng giữ mã cũ | mọi màn dùng bản ở `bridge/`, `notfound` nghĩa là chưa ghi; bỏ bản của Ý tưởng. `mayBeWritten` ở `workspace/idea-writes.ts` theo cùng luật, vì ô ghi ý nhanh và trang ý gọi thẳng hàm đó: ca «ghi ý, mất phản hồi, gửi lại» không ghi trùng, không mất chữ; `toolset/change.svelte.ts` dùng luôn nếu không phải đổi hành vi, không thì ghi ở Bàn giao |
 | 7 | Vòng «đọc hết danh sách Truyện» chép ở sáu tệp, chỉ một nơi bỏ Truyện trùng khi Kệ đổi giữa hai trang | một hàm chung có bỏ trùng |
 | 8 | Hai tệp `leave-guard.ts` giống hệt nhau | một tệp ở `lib/shell/` |
+| 9 | Luật gửi lượt ghi cảnh (`sceneWriter`) nằm trong `LiveTimeline.svelte`, cột Timeline phải import thẳng tệp giao diện đó; sửa và xóa cảnh không có hạn chờ nên hộp kẹt khi lõi im lặng | dời sang một tệp `.ts` ở `lib/workspace/`, cùng hạn chờ với `scene-forms/live.ts`; ca «lõi không trả lời: hộp báo chưa rõ kết quả, Hủy và Esc đóng được» |
 
 ## Phạm vi sửa
 
-`tools/check_boundaries.py`, một tệp bộ thử mới `tools/test_check_boundaries.py`, một bộ kiểm lệnh ở `tools/`; `app/src/lib/` (`text/`, `workspace/`, `shell/`, `bridge/`, và **chỉ dòng import cùng tệp chép đôi** ở `features/ideas/`, `wiki-browse/`, `wiki-edit/`, `idea-capture/`, `transfer/`, `library/`, `versions/`, `studio-tabs/`), `app/tests/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh đã có sẵn, phiếu cho phép) và tệp sinh; `AGENTS.md` (một câu nếu cần). Không sửa mã Rust: gặp vi phạm thật trong Rust thì ghi ngoại lệ kèm lý do, báo TL.
+`tools/check_boundaries.py`, một tệp bộ thử mới `tools/test_check_boundaries.py`, một bộ kiểm lệnh ở `tools/`; `app/src/lib/` (`text/`, `workspace/`, `shell/`, `bridge/`, và **chỉ dòng import cùng tệp chép đôi** ở `features/ideas/`, `wiki-browse/`, `wiki-edit/`, `idea-capture/`, `transfer/`, `library/`, `versions/`, `studio-tabs/`; hàng 9 thêm `timeline/`, `scene-forms/`), `app/tests/`; `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (một lệnh đã có sẵn, phiếu cho phép) và tệp sinh; `AGENTS.md` (một câu nếu cần). Không sửa mã Rust: gặp vi phạm thật trong Rust thì ghi ngoại lệ kèm lý do, báo TL.
 
 ## Hợp đồng
 
 - Bộ thử của bộ kiểm **cài sẵn vi phạm** cho từng luật và đòi đỏ; thêm một ca «tệp sạch thì xanh».
 - Bộ kiểm chạy dưới 10 giây, không cần cài thêm gói, chạy trong job «Hợp đồng dữ liệu và giao tiếp» sẵn có.
+- Hàng 9: #1557 ([P-F27](P-F27-xep-canh-du-kien-va-gan-arc.md)) đang sửa cùng tệp: để hàng này sau cùng, #1557 chưa gộp thì bỏ lại, ghi ở Bàn giao.
 - Hàng 6: ca lõi của luật là gửi lại sau khi mất phản hồi, không ghi trùng và không kẹt ở mã cũ.
 - [P-E30](P-E30-noi-gop-ho-so-wiki.md) sẽ dùng lớp chung ở hàng 6. Các PR đang mở chạm `bridge/`: bên gộp sau lấy `main`.
 
 ## Miền hỗ trợ
 
 - Trong miền: MHT-02; Linux và Windows.
-- **Ngoài miền:** gỡ 17 chỗ import chéo đang có; phân tích SQL ghép chuỗi lúc chạy.
+- **Ngoài miền:** gỡ các chỗ import chéo đang có (22 ở `92605352`), trừ hàng 9; phân tích SQL ghép chuỗi lúc chạy.
 
 ## Tiến độ
 
