@@ -726,7 +726,7 @@ fn search_follows_the_moved_draft() {
                 query: "đoàn tụ",
                 limit,
                 doc_kinds: None,
-                source_parts: None,
+                sources: None,
             },
         )
         .unwrap()

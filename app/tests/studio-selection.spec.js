@@ -227,7 +227,7 @@ test.describe("1 · dọn Soạn thảo", () => {
         .toBe(true);
     const on = (locator) => () => expect(locator).toBeFocused();
     const stops = [
-      on(page.locator("nav[data-position] a[href]").first()),
+      on(page.locator('nav[data-position] [aria-current="page"]')),
       on(page.locator('[data-tab-strip] [aria-selected="true"]')),
       on(formatBar(page).locator('[tabindex="0"]')),
       inFrame("Cầu"),
@@ -235,7 +235,7 @@ test.describe("1 · dọn Soạn thảo", () => {
       on(railButtons(page).first()),
       on(page.locator("[data-status-bar] button:visible").first()),
     ];
-    await page.locator("nav[data-position] a[href]").first().focus();
+    await page.locator('nav[data-position] [aria-current="page"]').focus();
     for (const stop of [...stops.slice(1), stops[0]]) {
       await page.keyboard.press("F6");
       await stop();

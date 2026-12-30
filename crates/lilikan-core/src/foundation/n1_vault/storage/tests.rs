@@ -12,6 +12,7 @@ mod assets;
 mod breakpoint_build;
 mod concurrency;
 mod core_events;
+pub(in crate::foundation) mod index_check;
 mod injected_clock;
 mod interruption;
 mod jobs;

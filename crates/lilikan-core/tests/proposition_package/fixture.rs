@@ -432,6 +432,7 @@ impl Case {
                 proposition_id,
                 answer_id,
             }),
+            quote: String::new(),
             place: NarrativePlace::Scene {
                 chapter_id: Some(self.id.ch[at * 2]),
                 scene_id: self.id.scene[at],

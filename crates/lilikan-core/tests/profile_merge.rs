@@ -620,6 +620,15 @@ impl ProfileMergeHook for Fail<'_> {
     fn part(&self) -> &'static str {
         "m07_moc"
     }
+    fn survey(
+        &self,
+        _: &Transaction,
+        _: Uuid,
+        _: Uuid,
+        _: &mut MergeSurvey,
+    ) -> Result<(), AppError> {
+        Ok(())
+    }
     fn merge(&self, tx: &Transaction, op: &ProfileMerge) -> Result<MergePart, AppError> {
         let changed: bool = tx.query_row(
             "SELECT EXISTS(SELECT 1 FROM objects WHERE object_id=? AND lifecycle='archived')
@@ -731,6 +740,15 @@ impl ProfileMergeHook for Observe {
     fn part(&self) -> &'static str {
         "m03_rel"
     }
+    fn survey(
+        &self,
+        _: &Transaction,
+        _: Uuid,
+        _: Uuid,
+        _: &mut MergeSurvey,
+    ) -> Result<(), AppError> {
+        Ok(())
+    }
     fn merge(&self, _: &Transaction, _: &ProfileMerge) -> Result<MergePart, AppError> {
         unreachable!()
     }
@@ -763,6 +781,8 @@ impl Case {
 fn wrong_label() {
     let f = Case::new();
     let r = f.edge("sư phụ của", 0, 2, None);
+    // Chung một loại để gộp được (P-G32), nhưng loại đó không đứng đầu quan hệ này được.
+    set_profile_types(&f.v, OpId::new(), f.p[0], &["character", "place"], 4).unwrap();
     set_profile_types(&f.v, OpId::new(), f.p[1], &["place"], 4).unwrap();
     let id = f.go();
     f.check(r, 1, 2, "active");
@@ -998,6 +1018,8 @@ fn restores_while_the_boundary_chapter_is_archived() {
     assert_eq!(f.at(0, 8), Status::Undetermined("boundary_missing"));
 }
 
+#[path = "profile_merge/preview.rs"]
+mod preview;
 #[path = "profile_merge/review_kinds.rs"]
 mod review_kinds;
 #[path = "profile_merge/shift.rs"]

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-30 08:55 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, đường quay lại.
-- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md).
+- **Bản sửa của** Không có. [Đối chiếu giao diện 30/12 8:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/0810-wiki-danh-sach.md), HD-147 đến HD-156. TL đã đọc `App.svelte`: `samePlace` chỉ so mã màn. TL sửa 30/12 theo [báo cáo định kỳ 9:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0930.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md). TL sửa 31/12 theo [đối chiếu giao diện 2:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-31/0211-thanh-phan.md).
 
 - **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249); **Mở khóa** —
@@ -16,7 +16,7 @@
 | 1 | `app/src/app/App.svelte` | dòng 1033–1085 | 1033–1085 | 319 |
 | 2 | `app/src/lib/features/wiki-browse/WikiBrowse.svelte` | dòng 95–260 | 95–260 | 359 |
 | 3 | `app/src/lib/features/wiki-browse/browse.ts` | dòng 1–106 | 1–106 | 407 |
-| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 84–172 | 84–172 | 272 |
+| 4 | `app/src/lib/features/wiki-browse/WikiProfile.svelte` | dòng 84–172 | 84–172 | 273 |
 | 5 | `app/src/lib/ui/basic/Pagination.svelte` | dòng 1–93 | 1–93 | 237 |
 | 6 | `docs/thiet-ke/bang/A0-Trang-tong.dc.html` | dòng 4870–4900 | 4870–4900 | 499 |
 | 7 | `docs/thiet-ke/van-ban/A1-1-Nen-tang-chung.md` | dòng 161–173 | 161–173 | 249 |
@@ -33,13 +33,13 @@
 | 2 | Không xếp được | ô «Sắp xếp»: «Tên A–Z» (mặc định), «Sửa gần nhất» theo đúng **ngày hiện trên hàng**; nhớ khi quay lại |
 | 3 | «Số mục mỗi trang» đổi mà Wiki vẫn 24 | theo `lib.page_size`; danh sách Lưu trữ, Tiến độ, Cần xử lý cũng vậy nếu chỉ đổi một hằng, không thì ghi ở Bàn giao |
 | 4 | Không khớp: chỉ có câu, không nút | «Bỏ lọc» xóa chữ và hai bộ lọc, focus về ô tìm; đứng trước «+ Tạo hồ sơ». Esc trong ô tìm xóa chữ |
-| 5 | Sang trang vẫn ở cuối danh sách; tới trang cuối thì focus về `body` | đầu danh sách vào khung nhìn như Lưu trữ; nút vừa bấm bị khóa thì focus sang nút còn lại (sửa ở `Pagination`) |
+| 5 | Sang trang vẫn ở cuối danh sách; tới trang cuối thì focus về `body` | đầu danh sách vào khung nhìn như Lưu trữ; nút vừa bấm bị khóa thì focus sang nút còn lại (sửa ở `Pagination`); vòng focus của nút số cùng kiểu với `Button` (HD-298) |
 | 6 | Đọc lại lỗi khi đang ở giữa danh sách: «Thử lại» ở ngoài khung nhìn | giữ danh sách cũ, thông báo nổi có «Thử lại»; đọc xong focus về ô tìm; trang hồ sơ thì về tiêu đề |
 | 7 | Đang tải: mất ô tìm và bộ lọc | giữ thanh công cụ, 3 đến 5 hàng chờ, `aria-busy` |
 | 8 | Mọi hồ sơ cùng hình quyển sách | bảy hình theo loại, lấy ở A4, màu chữ chung; có cả cạnh tên ở trang hồ sơ. Nhiều loại thì lấy loại đứng đầu ở danh mục; loại lạ giữ hình quyển sách |
 | 9 | «Nguồn: Mùa gió chướng» trên trang hồ sơ | «Thuộc về: …», để «Nguồn» chỉ còn nghĩa căn cứ; bộ lọc giữ chữ «Nguồn» |
 | 10 | Ngày sửa xuống hai dòng; hàng khớp 12 tên khác cao 142 px; «Đang ở Lưu trữ» như nội dung | ngày một dòng; hai tên đầu rồi «+10»; dấu Lưu trữ là nhãn mờ, trang hồ sơ dùng dải báo |
-| 11 | Đọc lần lượt 12 nhân vật thì lần nào cũng phải về danh sách | mở từ danh sách thì đầu trang có «‹ 3 / 12 ›» theo đúng thứ tự và bộ lọc đang có, qua được ranh giới trang; đầu, cuối thì nút mờ; mở từ nơi khác thì không hiện (MD-204, 16 dòng 151) |
+| 11 | Đọc lần lượt 12 nhân vật thì lần nào cũng phải về danh sách | mở từ danh sách thì đầu trang có «‹ 3 / 12 ›» theo đúng thứ tự và bộ lọc đang có, qua được ranh giới trang; đầu, cuối thì nút mờ; mở từ nơi khác thì không hiện. ‹ › thay địa chỉ tại chỗ: «Quay lại» sau mười lần › về thẳng danh sách, hàng vừa đọc nằm trong khung nhìn, kể cả đã sang trang khác. Mở một hồ sơ ở trường Người thân thì theo hàng 1, ở đó ‹ › ẩn (MD-204, 16 dòng 151) |
 | 12 | Gõ tên hồ sơ mới rồi «Quay lại» thì tên mất, không hỏi | hỏi như khi đã chọn nhãn; hộp có thêm «Tạo hồ sơ» đứng trước «Bỏ trang mới» (MD-206) |
 | 13 | Hồ sơ chưa có tóm tắt thì hàng không có dòng nào nói đó là ai | hiện dòng đầu của bài, lõi đã trả `body_line` (MD-31) |
 

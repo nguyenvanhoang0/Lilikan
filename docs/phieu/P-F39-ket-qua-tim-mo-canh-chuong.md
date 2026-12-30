@@ -4,21 +4,21 @@
 - **Ảnh hưởng đến** Tìm kiếm, Soạn thảo.
 - **Bản sửa của** Không có. Tách 30/12 từ [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) (Phần 2, từ P-E86 cũ) theo mô phỏng [#1328](https://github.com/nguyenvanhoang0/Lilikan/pull/1328). Thêm mục Nên sửa của P-F10 (duyệt [#1284](https://github.com/nguyenvanhoang0/Lilikan/pull/1284)). TL sửa 30/12 theo [báo cáo định kỳ 6:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0630.md), mục 3, 4; chờ P-E25 đã gộp. TL sửa 30/12 theo [đối chiếu mục đích 19:14](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/1914-viet-hang-ngay.md). Chủ dự án chốt 30/12 21:05.
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-E81](P-E81-tro-lai-dung-cho-dang-viet.md); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3), UI/UX · **Trạng thái** san_sang · **Nhận** —
+- **Cần có trước** — ([P-E81](P-E81-tro-lai-dung-cho-dang-viet.md) đã gộp #1410); **Mở khóa** [P-F19](P-F19-trang-ung-dung-thanh-tab.md)
 
 ## Mục lục đọc
 
-**6 mục · khoảng 2.000 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
+**6 mục · khoảng 2.200 chữ.** In đúng các phần này bằng `python3 tools/check_phieu_doc.py --print P-F39`; không mở cả tệp. Đọc đủ 6/6 mục trước khi sửa, ghi "Đã đọc 6/6" vào Bàn giao.
 
 | # | Tệp | Mục | Dòng | Chữ |
 |---|---|---|---|---|
-| 1 | `app/src/app/App.svelte` | dòng 589–634 | 589–634 | 164 |
-| 2 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 599 |
+| 1 | `app/src/app/App.svelte` | dòng 589–634 | 589–634 | 287 |
+| 2 | `app/src/app/DocPane.svelte` | dòng 362–492 | 362–492 | 595 |
 | 3 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 477–534 | 477–534 | 326 |
 | 4 | `app/src/lib/features/studio-tabs/tabs.ts` | dòng 600–703 | 600–703 | 510 |
 | 5 | `app/src/lib/features/studio-tabs/StudioTabs.svelte` | dòng 410–458 | 410–458 | 269 |
-| 6 | `app/src/app/StudioPage.svelte` | dòng 1426–1459 | 1426–1459 | 171 |
+| 6 | `app/src/app/StudioPage.svelte` | dòng 1426–1459 | 1426–1459 | 179 |
 
 ## Mục tiêu
 

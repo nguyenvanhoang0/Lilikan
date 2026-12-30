@@ -16,6 +16,7 @@
   import FrameArea from "./FrameArea.svelte";
   import {
     layoutFits,
+    STRIP_HEIGHT,
     type FrameGap,
     type LayoutId,
     type LayoutRatios,
@@ -674,7 +675,7 @@
 
 <svelte:window onkeydowncapture={onKeydown} onkeydown={onEscape} />
 
-<div class="studio" bind:this={root}>
+<div class="studio" bind:this={root} style:--strip-height={`${STRIP_HEIGHT}px`}>
   <TabStrip
     bind:this={strip}
     {space}
@@ -805,7 +806,6 @@
 <style>
   .studio {
     /* Cỡ theo A0 mà bộ token chưa có; các thành phần con dùng chung. */
-    --strip-height: 44px;
     --tab-height: 36px;
     --frame-header-height: 42px;
     --compact-control: 28px;

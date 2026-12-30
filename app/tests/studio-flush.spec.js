@@ -223,6 +223,55 @@ test("cases 5, 6b: the frame and ⋯ follow the pane being written", async ({
   ).toBe("16px");
 });
 
+test("the name on the paper looks the same in the main and the side pane", async ({
+  page,
+}) => {
+  await openStory(page, "Mười một", "Mười hai");
+  await openBeside(page, "Mười một");
+  const look = (locator) =>
+    locator.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return [
+        style.fontFamily,
+        style.fontSize,
+        style.fontWeight,
+        style.letterSpacing,
+        style.lineHeight,
+      ];
+    });
+  // Từ đáy dòng nhỏ tới đỉnh tên, và từ đáy tên tới vùng viết.
+  const gaps = (scope, name) =>
+    scope.evaluate((element, selector) => {
+      const at = (query) =>
+        element.querySelector(query).getBoundingClientRect();
+      const title = at(selector);
+      return [
+        title.top - at(".kicker").bottom,
+        at(".ProseMirror").top - title.bottom,
+      ].map(Math.round);
+    }, name);
+  const side = frame(page, "Mười một");
+  const main = frame(page, "Mười hai");
+  const expected = await look(side.locator("h2.title"));
+  expect(await look(nameButton(page))).toEqual(expected);
+  expect(await gaps(main, "[data-paper-name] .title")).toEqual(
+    await gaps(side, "h2.title"),
+  );
+  await nameButton(page).click();
+  expect(await look(nameField(page))).toEqual(expected);
+});
+
+test("the tabs of a story keep Thư viện before its name", async ({ page }) => {
+  await page.goto(`/#/story/${STORY.story_id}`);
+  await titleReads(page, STORY.title);
+  for (const tab of ["review-queue", "progress"]) {
+    await page.goto(`/#/story/${STORY.story_id}?tab=${tab}`);
+    await titleReads(page, "Thư viện", STORY.title);
+  }
+  await page.goto(`/#/story/${STORY.story_id}`);
+  await titleReads(page, STORY.title);
+});
+
 test("case 9: a tab without a document names its screen", async ({ page }) => {
   await openStory(page, "Bến");
   await page.keyboard.press("Control+t");

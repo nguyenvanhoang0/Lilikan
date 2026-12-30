@@ -2,10 +2,10 @@
 
 - **Tạo lúc** 2026-12-28 22:40 (UTC+07:00)
 - **Ảnh hưởng đến** Soạn thảo, trang hồ sơ Wiki.
-- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 5 (TL 29/12). TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84 đến MD-86, MD-89, MD-91. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 7, 10. TL sửa 30/12 theo [đối chiếu giao diện 15:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1509-du-kien-moc.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md).
+- **Bản sửa của** Không có. Viết trọn phần còn lại của đợt 3, 4, 5 một lượt theo lệnh chủ dự án 28/12 22:15. **Bản đầu**, viết khi phiếu trước chưa gộp: TL kiểm lại số dòng, điểm nối và tên hàm trước khi chuyển `san_sang`. [báo cáo định kỳ 12:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-29/1230.md), mục 5 (TL 29/12). TL sửa 30/12 theo [đối chiếu mục đích 4:15](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/0415-du-kien-theo-moc.md), MD-84 đến MD-86, MD-89, MD-91. TL sửa 30/12 theo [báo cáo định kỳ 5:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0530.md), mục 7, 10. TL sửa 30/12 theo [đối chiếu giao diện 15:09](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1509-du-kien-moc.md). TL sửa 30/12 theo [báo cáo định kỳ 16:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1630.md). TL sửa 31/12 theo [báo cáo định kỳ 3:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0330.md).
 
 - **Làn** B · **Bước** Đợt 4 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX · **Trạng thái** cho · **Nhận** —
-- **Cần có trước** [P-F68](P-F68-wiki-x-timeline-khung-ben-va-keo.md), [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E24](P-E24-man-wiki-x-timeline.md) đã gộp #1140); **Mở khóa** [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
+- **Cần có trước** [P-E43](P-E43-lenh-tauri-du-kien-theo-moc.md) ([P-B47](P-B47-noi-danh-sach-va-trang-ho-so-wiki.md) đã gộp #937) ([P-E24](P-E24-man-wiki-x-timeline.md) đã gộp #1140) ([P-F68](P-F68-wiki-x-timeline-khung-ben-va-keo.md) đã gộp #1477); **Mở khóa** [P-F37](P-F37-giao-do-va-hang-chu-giu-o-luoi.md)
 
 ## Mục lục đọc
 
@@ -42,6 +42,7 @@ Như Mục tiêu của [P-E24](P-E24-man-wiki-x-timeline.md) trên kho thật; t
 - Việc về dữ kiện trong Cần xử lý: câu và nút mở do [P-F67](P-F67-can-xu-ly-mo-dung-cho.md) làm; phiếu này thêm chữ «Bỏ qua, đây là chủ ý» cho loại mâu thuẫn (MD-164).
 - Khung Tại mốc, kéo lưới, phạm vi Quyển, nhảy tới Chương, chữ khi công cụ tắt đã làm ở [P-F68](P-F68-wiki-x-timeline-khung-ben-va-keo.md): giữ nguyên khi nối; phạm vi Quyển đọc lưới theo Quyển, không đọc cả Truyện rồi lọc.
 - «Biến chuyển trước», «sau» đọc từ lịch sử của hồ sơ (`moc_history_list`), không từ phần lưới đã tải: đích có thể ở Quyển khác.
+- **Bốn điểm P-F68 để lại:** `FactBoard` nhận `story_id` thay `story`; `ColumnGroup` có `volume_id`; truyền `onopentools`, thiếu thì nút mở Bộ công cụ không hiện; gọi `keepFocus()` của `FactsTimeline` sau khi Hoàn tác. Hai ca trên lệnh thật: focus sau Hoàn tác, và nút mở Bộ công cụ khi Timeline tắt.
 
 ## Miền hỗ trợ
 

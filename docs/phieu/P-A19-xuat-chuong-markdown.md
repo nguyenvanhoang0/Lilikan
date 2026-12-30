@@ -43,7 +43,7 @@ Cây nội dung của editor hiện chỉ có `paragraph`, `heading` (cấp 2, 3
 ## Bất biến
 
 1. **Một mốc, một bản.** Chốt trước khi chuyển đổi: thứ tự `chapter_placements`, vai trò Doc, ngôn ngữ và `revision_id` cụ thể; đổi bản chính trong lúc xuất không đổi kết quả (17 §7.1). Ví dụ: xuất Chương ở revision 12 trong lúc đổi bản chính sang revision 20 → tệp ra nội dung 12.
-2. **Đúng thứ tự.** Tệp được đánh số theo vị trí hiển thị của Chương trong phạm vi; Chương Lưu trữ không xuất trừ khi chọn. Ví dụ: 3 Chương vị trí 1, 2, 3 → `001-…md`, `002-…md`, `003-…md`.
+2. **Đúng thứ tự.** Tệp được đánh số theo vị trí hiển thị của Chương trong phạm vi; Chương Lưu trữ không xuất trừ khi chọn. Ví dụ: 3 Chương vị trí 1, 2, 3 → `001-…md`, `002-…md`, `003-…md`. Số ở tên tệp đổi theo [P-G29](P-G29-tep-xuat-mang-so-chuong.md): là số Chương trong Truyện, không theo phạm vi xuất.
 3. **Tên tệp an toàn trên Windows.** Tên lấy từ tên Chương, bỏ `\ / : * ? " < > |`, cắt khoảng trắng đầu cuối, bỏ dấu chấm cuối, thay tên dành riêng (`CON`, `NUL`, `COM1`…) bằng tên có hậu tố `_`, cắt để đường dẫn đầy đủ không quá 240 đơn vị UTF-16, giữ tiếng Việt có dấu; tên rỗng thì dùng `Chương`. Ví dụ: `Chương 2: Ra khơi?` → `002-Chương 2 Ra khơi.md`.
 4. **Thử lại không nhân đôi.** Cùng `job_id` và phạm vi: kiểm tệp đã công bố của lượt trước (tên và băm), dùng lại tệp đúng, ghi tiếp tệp thiếu; không tạo `…(1).md`. Ví dụ: ngắt sau tệp 2 trong 3 → chạy lại ghi tệp 3, tệp 1, 2 giữ nguyên.
 5. **Ghi bằng tệp tạm rồi đổi tên.** Mỗi tệp ghi vào `.tmp` cùng thư mục rồi đổi tên; ngắt giữa chừng không để tệp dở mang tên đích. Ví dụ: ngắt giữa lúc ghi tệp 3 → không có `003-….md`, có thể có một `.tmp` được dọn ở lượt sau.

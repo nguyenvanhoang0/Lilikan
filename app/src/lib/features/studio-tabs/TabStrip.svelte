@@ -392,6 +392,7 @@
 
   .before {
     flex: none;
+    display: flex;
     align-self: center;
     padding-inline-end: var(--space-2);
     border-inline-end: var(--border-width) solid var(--color-line);

@@ -12,7 +12,7 @@
     sampleStore,
   } from "./sample";
   import ScenePanel from "./ScenePanel.svelte";
-  import { neighbourChapter, type SceneItem } from "./scenes";
+  import { neighbourChapter } from "./scenes";
 
   let { params }: FeatureViewProps = $props();
 
@@ -51,6 +51,6 @@
     chapter = neighbour(step) ?? chapter;
     picked = null;
   }}
-  onpick={(scene: SceneItem | null) => (picked = scene?.scene_id ?? null)}
+  onpick={(key: string | null) => (picked = key)}
   onaddplan={addPlan}
 />

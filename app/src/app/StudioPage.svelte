@@ -8,7 +8,7 @@
   import { appCommands } from "../lib/bridge/app-commands";
   import { newOpId, type WritingCommands } from "../lib/bridge/commands";
   import type { SearchOpenTarget, TargetResult } from "../lib/bridge/search";
-  import { destroyWindow } from "../lib/bridge/runtime";
+  import { destroyWindow, pageLanguage } from "../lib/bridge/runtime";
   import type {
     PaletteMode,
     ProfileItem,
@@ -32,7 +32,11 @@
     SceneBook,
   } from "../lib/features/scene-forms/scene-book.svelte";
   import type { FocusRegion } from "../lib/features/studio-tabs/focus-region";
-  import type { FrameGap } from "../lib/features/studio-tabs/layout";
+  import {
+    LARGE_MIN,
+    STRIP_HEIGHT,
+    type FrameGap,
+  } from "../lib/features/studio-tabs/layout";
   import type {
     DocPicker,
     MainReopener,
@@ -63,6 +67,8 @@
     type Workspace,
   } from "../lib/features/studio-tabs/tabs";
   import LiveQuickIdea from "../lib/features/idea-capture/LiveQuickIdea.svelte";
+  import { provideChecksHost } from "../lib/features/tool-rail/context";
+  import { railMemory } from "../lib/features/tool-rail/rail-memory.svelte";
   import ToolRail from "../lib/features/tool-rail/ToolRail.svelte";
   import { resumeNotice } from "../lib/features/resume/resume";
   import ResumeNotice from "../lib/features/resume/ResumeNotice.svelte";
@@ -129,6 +135,8 @@
     // Không gian tab do vỏ giữ, trống ở lần đầu mở Doc.
     space: Workspace | null;
     onspace: (space: Workspace) => void;
+    // Doc vừa có lượt lưu bền tạo revision mới, hoặc vừa mở bằng Viết tiếp (phiếu P-E81).
+    onwrite: (target: DocTarget) => void;
     // Bản chính đổi: địa chỉ đi theo.
     onmain: (target: DocTarget) => void;
     // Đường dẫn của tài liệu đang viết, cho dải khung cửa sổ; `null` khi chưa đọc xong.
@@ -151,8 +159,16 @@
     // Kho chỉ đọc: không đổi tên được. Khác `can_edit`, vốn còn sai khi khung khác giữ quyền.
     readOnly: boolean;
     libraryHref: string;
-    // Trang Truyện hoặc Quyển đã mở Doc; `null` là Thư viện.
+    // Trang đã mở Doc; `null` là mở thẳng, khi đó Doc thuộc Truyện nào thì về Truyện đó.
     docOpener: { href: string; label: string } | null;
+    storyHref: (storyId: StoryId) => string;
+    // Lối về Chương đang viết khi đang xem một kết quả Tìm kiếm; `name` trống khi chưa đọc được tên. `inPlace`: Chương
+    // đó đang ở khung sửa nên địa chỉ không đổi, bấm chỉ đưa focus về vùng viết.
+    writingBack: {
+      href: string;
+      name: string | null;
+      inPlace: boolean;
+    } | null;
     // Hai lệnh của bản thảo (phiếu P-B60); `oncreated` chạy sau khi bản thảo đang mở thành Chương.
     moveDraft: (draft: DraftRef) => void;
     draftToChapter: (
@@ -199,6 +215,7 @@
     version,
     space,
     onspace,
+    onwrite,
     frameGap,
     onframegap,
     onmain,
@@ -214,6 +231,8 @@
     readOnly,
     libraryHref,
     docOpener,
+    storyHref,
+    writingBack,
     moveDraft,
     draftToChapter,
     notice,
@@ -282,6 +301,20 @@
       label: t("studio.page.title"),
       role: "side",
     };
+  }
+
+  // Tên tài liệu đang sửa, cho chú giải của «Trở lại vùng viết».
+  export function writingName(): string | null {
+    return statusFrame && places.has(docKey(targetOf(statusFrame)))
+      ? namesOf(statusFrame).label
+      : null;
+  }
+
+  // Đưa focus về vùng viết, con trỏ giữ nguyên. Khung đó ở tab khác hoặc đang bị che thì tới khung đó.
+  export function focusWriting(): void {
+    if (statusFrame && statusPane?.isShown() === false)
+      studioTabs?.requestFrame(docFrame(targetOf(statusFrame)));
+    else studioTabs?.focusWriting(focusedId);
   }
 
   // Hồ sơ Wiki ở khung bên (phiếu P-F15); cũng là mã trang hồ sơ của màn Wiki.
@@ -450,7 +483,7 @@
     return {
       resume: point && {
         name: point.name,
-        open: () => openFromPalette(point.target),
+        open: () => openFromPalette(point.target, true),
       },
       pick: () => openPalette("quick"),
     };
@@ -852,7 +885,7 @@
 
   // ---------- nơi đang viết, cho ray công cụ và thanh nổi (phiếu P-B48) ----------
 
-  const tools = realFeatureViews("tool");
+  const allTools = realFeatureViews("tool");
   const NO_PARAMS = new URLSearchParams();
   // Khung nhận focus sau cùng.
   let focusedId = $state<string | null>(null);
@@ -866,6 +899,35 @@
     const frame = frames.find(({ id }) => id === nearId);
     return frame ? targetOf(frame) : target;
   });
+
+  // Ray chỉ hiện công cụ đang bật ở Truyện đang viết (phiếu P-F14). Chưa đọc được thì giữ nút: bảng tự nói tính năng
+  // đang tắt.
+  const nearStory = $derived(places.get(docKey(near))?.story_id ?? null);
+  let toolsOff = $state.raw<ReadonlySet<string>>(new Set());
+  $effect(() => {
+    const id = nearStory;
+    const keys = allTools.flatMap(({ feature }) => (feature ? [feature] : []));
+    if (id === null || keys.length === 0) {
+      toolsOff = new Set();
+      return;
+    }
+    let active = true;
+    void features.read({ kind: "story", id }, keys).then(
+      (enabled) => {
+        if (active) toolsOff = new Set(keys.filter((key) => !enabled[key]));
+      },
+      () => {
+        if (active) toolsOff = new Set();
+      },
+    );
+    return () => {
+      active = false;
+    };
+  });
+  const tools = $derived(
+    allTools.filter(({ feature }) => !feature || !toolsOff.has(feature)),
+  );
+  const toolMemory = railMemory(appCommands());
 
   // Bấm vào bài chỉ đọc không đưa focus vào khung đó, nên cú bấm cũng tính.
   function noteFocus(event: Event) {
@@ -966,6 +1028,26 @@
     save: () =>
       editPane?.save() ?? Promise.reject(new Error("No frame is being edited")),
     show: showDoc,
+  });
+  provideChecksHost({
+    get target() {
+      return statusTarget ?? target;
+    },
+    get editor() {
+      return statusPane?.editor() ?? null;
+    },
+    // Như `DocPane` đặt cho vùng viết.
+    lang: pageLanguage(),
+    get place() {
+      return places.get(docKey(statusTarget ?? target)) ?? null;
+    },
+    get placeError() {
+      return placeErrors.get(docKey(statusTarget ?? target)) ?? null;
+    },
+    retryPlace: () => void loadPlace(statusTarget ?? target),
+    get readOnly() {
+      return readOnly;
+    },
   });
   const scenes = new SceneBook(untrack(() => commands));
   provideSceneBook(scenes);
@@ -1163,11 +1245,20 @@
   $effect(() => onplace(barPath));
   $effect(() => () => onplace(null));
 
+  // Nơi về tính theo bản chính, không theo khung đang viết hay tab đang mở.
+  const mainStory = $derived(places.get(mainKey)?.story_id ?? null);
   const back = $derived(
-    docOpener ?? {
-      href: libraryHref,
-      label: t("studio.page.back"),
-    },
+    docOpener ??
+      (mainStory !== null
+        ? {
+            href: storyHref(mainStory),
+            label: t("studio.page.back_story"),
+          }
+        : { href: libraryHref, label: t("studio.page.back") }),
+  );
+  // Chỉ khi kết quả Tìm kiếm còn là bản chính trên màn.
+  const backToWriting = $derived(
+    search && docKey(search.target) === mainKey ? writingBack : null,
   );
   const canExport = $derived(
     barKey === mainKey
@@ -1529,7 +1620,8 @@
   // Đang mở thì tới khung đó, chưa mở thì vào khung Chính, như mở từ Thư viện (P-B95).
   // Chọn đúng Doc của kết quả Tìm kiếm thì rời kết quả trước, để khung của nó mở bản hiện hành; không mở được thì trả
   // lại, vì khung còn hiện mốc cũ. Chọn Doc khác thì chỉ rời khi không còn khung nào hiện kết quả đó.
-  function openFromPalette(doc: DocTarget) {
+  // `resuming`: tác giả chọn dòng hay nút Viết tiếp.
+  function openFromPalette(doc: DocTarget, resuming = false) {
     const shown = search;
     const resultKey = shown === null ? null : docKey(shown.target);
     const reopening = resultKey === docKey(doc);
@@ -1547,6 +1639,7 @@
       )
         leftSearch = shown;
       if (!done) return;
+      if (resuming) onwrite(doc);
       await tick();
       const frameId = findDoc(current, doc.doc_id)?.frame.id;
       const cell = globalThis.document.querySelector(
@@ -1988,6 +2081,28 @@
           >
             <span aria-hidden="true">←</span>
           </a>
+          {#if backToWriting}
+            {@const label =
+              backToWriting.name === null
+                ? t("studio.page.back_writing_unnamed")
+                : t("studio.page.back_writing", { doc: backToWriting.name })}
+            <a
+              class="back writing"
+              href={backToWriting.href}
+              title={label}
+              data-writing-back
+              onmousedown={(event) => {
+                if (backToWriting.inPlace) event.preventDefault();
+              }}
+              onclick={(event) => {
+                if (!backToWriting.inPlace) return;
+                event.preventDefault();
+                focusWriting();
+              }}
+            >
+              {label}
+            </a>
+          {/if}
         {/snippet}
         {#snippet notices()}
           {#if hasNotice}
@@ -2118,16 +2233,21 @@
                   if (key === mainKey) void loadChapterMeta(revisionId);
                 }}
                 onedited={() => (copyNotice = null)}
+                onsavededit={() => onwrite(doc)}
                 oncloseblocked={() => askToClose(frame.id)}
               />
             {/key}{/if}
         {/snippet}
       </StudioTabs>
     </div>
-    {#if tools.length > 0}<ToolRail
+    {#if allTools.length > 0}<ToolRail
         bind:this={toolRail}
         {tools}
         params={NO_PARAMS}
+        memory={toolMemory}
+        tabId={current.activeId}
+        leastRoom={LARGE_MIN}
+        coverTop={STRIP_HEIGHT}
         onleave={() => studioTabs?.focusWriting(focusedId)}
       />{/if}
   </div>
@@ -2151,6 +2271,7 @@
     {readOnly}
     versionWrites={versionBook.writes}
     onversions={() => toolRail?.show("versions")}
+    onwords={() => toolRail?.show("writing-checks")}
     onleave={() => statusPane?.formatEditor()?.editor.commands.focus()}
   />
 
@@ -2175,7 +2296,8 @@
         paletteFrame === current.editFrameId}
       actions={paletteActions}
       beside={paletteBeside}
-      onopendoc={openFromPalette}
+      onopendoc={(doc: DocTarget) => openFromPalette(doc)}
+      onresume={(doc: DocTarget) => openFromPalette(doc, true)}
       onopenbeside={(doc: DocTarget) => studioTabs?.requestFrame(docFrame(doc))}
       onopenprofile={({ id }: ProfileItem) => openProfilePage(id)}
       onprofilebeside={({ id, title }: ProfileItem) =>
@@ -2334,7 +2456,9 @@
     min-block-size: 0;
   }
 
+  /* Lớp riêng: thanh dính trong khung không nổi lên trên cột công cụ đang nằm đè. */
   .frames {
+    isolation: isolate;
     flex: 1;
     min-inline-size: 0;
     min-block-size: 0;
@@ -2375,6 +2499,18 @@
     color: var(--color-accent);
     font-size: var(--font-size-body);
     text-decoration: none;
+  }
+
+  /* Lối về Chương đang viết ghi đủ chữ; tên dài thì cắt cuối để tab, bố cục và ⋯ còn chỗ. */
+  .back.writing {
+    display: block;
+    inline-size: auto;
+    max-inline-size: calc(var(--space-8) * 4);
+    padding-inline: var(--space-2);
+    overflow: hidden;
+    line-height: var(--compact-control);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .back:hover {

@@ -123,6 +123,9 @@ pub(super) struct TurnRow {
     pub implied_answer_id: Option<Uuid>,
     #[serde(deserialize_with = "nullable")]
     pub implied_answer_version: Option<i64>,
+    /// Chỉ ghi khi có chữ, như ghi chú của mệnh đề. Thiếu trường là không có câu.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub quote: String,
     pub people: Vec<PersonRow>,
 }
 
@@ -228,8 +231,8 @@ impl Record {
         }
     }
 
-    /// Đọc và kiểm hình dạng. Sai trả `io.unreadable`. Luật nghiệp vụ (trùng câu hỏi, mỗi cảnh
-    /// một lượt) không kiểm ở đây: hai máy có thể cùng tạo, nhập vẫn giữ cả hai.
+    /// Đọc và kiểm hình dạng. Sai trả `io.unreadable`. Luật trùng câu hỏi không
+    /// kiểm ở đây: hai máy có thể cùng tạo, nhập vẫn giữ cả hai.
     pub fn parse(value: &Value) -> Result<Self, AppError> {
         let record = Self::deserialize(value)
             .map_err(|e| unreadable(format!("Invalid proposition record: {e}")))?;

@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-31 01:00 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki, Soạn thảo; [P-K05](P-K05-ung-vien-ten-wiki-trong-chuong.md), [P-E47](P-E47-ten-wiki-trong-vung-viet.md), [P-E48](P-E48-man-duyet-wiki-sau-chuong.md).
-- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). MD-202; [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md), MD-207.
+- **Bản sửa của** Không có. Không có. TL viết 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). MD-202; [đối chiếu mục đích 0:11](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-31/0011-ten-trong-ban-van.md), MD-207. TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md).
 
 - **Làn** A · **Bước** Đợt 5 (10) · **Cỡ** M · **Hạng** Cơ chế · **Dấu** Cơ chế (N3) · **Trạng thái** cho · **Nhận** —
 - **Cần có trước** [P-G36](P-G36-canh-giu-cho-theo-hai-dau.md); **Mở khóa** —
@@ -25,7 +25,7 @@ Duyệt xong tên ở Chương 12. Hôm sau đọc lại, chia ba đoạn dài c
 
 ## Bất biến
 
-1. Một tên đã xác nhận chỉ dời chỗ khi chữ của nó còn nguyên và chỗ mới là **duy nhất**; không chắc thì để mất chỗ như nay.
+1. Một tên đã xác nhận chỉ dời chỗ khi chữ của nó còn nguyên và chỗ mới là **duy nhất**: phép so hai bản của đoạn chỉ ra đúng một vị trí. Chữ đó có thêm ở chỗ khác trong đoạn hay trong Chương thì không tính là không chắc; chỉ ca 4 mới tìm theo nguyên văn cả đoạn. Không chắc thì để mất chỗ như nay.
 2. Chỗ đã **từ chối** đi theo cùng luật: tách đoạn xong không bị hỏi lại.
 3. Tìm kiếm vẫn khớp không dấu như nay.
 
@@ -34,6 +34,7 @@ Duyệt xong tên ở Chương 12. Hôm sau đọc lại, chia ba đoạn dài c
 | # | Tình huống | Được |
 |---|---|---|
 | 1 | Bốn đoạn, bảy tên đã xác nhận: Enter giữa đoạn, trước hai tên | bảy tên còn chỗ |
+| 1b | Đoạn có «Hạnh» ba lần, Enter giữa lần hai và lần ba | cả ba còn chỗ |
 | 2 | Enter ở **đầu** đoạn để chừa một dòng trống | như ca 1 |
 | 3 | Backspace nối đoạn vào đoạn trên | như ca 1 |
 | 4 | Cắt cả đoạn, dán xuống cuối Chương | theo sang, khi đúng nguyên đoạn đó chỉ có một chỗ |
@@ -41,12 +42,13 @@ Duyệt xong tên ở Chương 12. Hôm sau đọc lại, chia ba đoạn dài c
 | 6 | Tách rồi Hoàn tác, lưu | như trước khi tách |
 | 7 | Tách đúng giữa một tên («Ông / Sáu») | mất chỗ, vì chữ không còn nguyên |
 | 8 | Hồ sơ «Thanh», thêm tên khác «Thành»; «Tú» thêm «Tư»; «Hòa» thêm «Hoà» | thêm được |
+| 8b | **Sửa** tên khác «Thanh Lan» thành «Thành Lan» khi tên chính là «Thanh Lan» | được |
 | 9 | «thanh», «THANH», cùng chữ ở dạng tổ hợp khác | vẫn là trùng, trả `status` như nay |
-| 10 | Tạo hồ sơ mới tên «Thành» khi đã có «Thanh» | không báo trùng; gõ tìm «thanh» ra cả hai |
+| 10 | Tạo hồ sơ mới tên «Thành» khi đã có «Thanh» | không báo trùng; gõ tìm «thanh» ra cả hai. Màn tạo hồ sơ nay lấy kết quả tìm đầu tiên: chỉ coi là trùng khi `exact` |
 
 ## Phạm vi sửa
 
-`crates/lilikan-core/src/modules/m02_wiki/profile/names.rs`, phần gắn lại chỗ của liên kết tên ở `m02_wiki/`, `crates/lilikan-core/src/foundation/n3_editor/anchor/` và bộ thử; `src-tauri/src/tests/wiki/`; mô tả `wiki_alias_add`, `wiki_profile_find` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); cầu mẫu; tệp sinh. Không migration, không giao diện.
+`crates/lilikan-core/src/modules/m02_wiki/profile/names.rs`, phần gắn lại chỗ của liên kết tên ở `m02_wiki/`, `crates/lilikan-core/src/foundation/n3_editor/anchor/` và bộ thử; `src-tauri/src/tests/wiki/`; mô tả `wiki_alias_add`, `wiki_profile_find` ở `docs/phat-trien/hop-dong/lenh_nen_v0.toml` (phiếu cho phép); cầu mẫu; tệp sinh. Không migration. Giao diện chỉ sửa `app/src/lib/features/wiki-browse/new-profile.ts` (ca 10) và ca thử của nó.
 
 ## Hợp đồng
 

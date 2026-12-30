@@ -16,9 +16,9 @@
 
 <p class="kicker">{kicker}</p>
 {#if name}
-  <div class="name" data-paper-name>{@render name()}</div>
+  <div class="title" data-paper-name>{@render name()}</div>
 {:else}
-  <h2 class:stand-in={standIn}>{title}</h2>
+  <h2 class="title" class:stand-in={standIn}>{title}</h2>
 {/if}
 
 <style>
@@ -30,20 +30,20 @@
     text-transform: uppercase;
   }
 
-  h2,
-  .name {
+  /* Kiểu chữ của tên bài chỉ đặt ở đây, cho cả khung Chính (ô đổi tên) lẫn khung phụ (`h2`). */
+  .title {
     margin: 0 0 var(--space-4);
-  }
-
-  /* `EditableTitle` mang cỡ chữ riêng của nó; trên giấy thì theo cỡ tên bài. */
-  h2,
-  .name :global(.editable .title) {
     font-family: var(--font-writing);
     font-size: var(--paper-title-size);
     font-weight: var(--paper-title-weight);
     letter-spacing: var(--paper-title-tracking);
     line-height: 1.2;
     overflow-wrap: break-word;
+  }
+
+  /* `EditableTitle` mang cỡ chữ riêng của nó; trên giấy thì lấy theo lớp chung. */
+  .title :global(.editable .title) {
+    font: inherit;
   }
 
   .stand-in {

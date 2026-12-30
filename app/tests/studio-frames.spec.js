@@ -758,7 +758,7 @@ test("F6 goes from the tab strip to the format bar, the frames, then the tools a
   ).toBeFocused();
   await page.keyboard.press("F6");
   await expect(
-    page.locator("nav[data-position] a[href]").first(),
+    page.locator('nav[data-position] [aria-current="page"]'),
   ).toBeFocused();
   await page.keyboard.press("F6");
   await expect(selectedTab(page)).toBeFocused();

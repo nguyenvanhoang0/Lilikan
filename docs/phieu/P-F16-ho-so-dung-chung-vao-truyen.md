@@ -2,7 +2,7 @@
 
 - **Tạo lúc** 2026-12-29 22:50 (UTC+07:00)
 - **Ảnh hưởng đến** Wiki.
-- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-33. Lõi đã có `reference_profile`, `unreference_profile`, `copy_profile`, chưa có lệnh. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 3. TL sửa 30/12 theo mô phỏng [#1518](https://github.com/nguyenvanhoang0/Lilikan/pull/1518). TL chốt 31/12 theo mô phỏng vòng 2 [#1527](https://github.com/nguyenvanhoang0/Lilikan/pull/1527). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md).
+- **Bản sửa của** Không có. TL viết 29/12 theo [đối chiếu mục đích 22:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-29/2212-ho-so-wiki.md), MD-33. Lõi đã có `reference_profile`, `unreference_profile`, `copy_profile`, chưa có lệnh. TL sửa 30/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/0130.md), mục 3. TL sửa 30/12 theo mô phỏng [#1518](https://github.com/nguyenvanhoang0/Lilikan/pull/1518). TL chốt 31/12 theo mô phỏng vòng 2 [#1527](https://github.com/nguyenvanhoang0/Lilikan/pull/1527). TL sửa 31/12 theo [báo cáo định kỳ 23:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/2330.md). TL sửa 31/12 theo [đối chiếu mục đích 23:12](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-muc-dich/bao-cao-doi-chieu-muc-dich/2026-12-30/2312-ho-so-wiki.md). TL sửa 31/12 theo [báo cáo định kỳ 1:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-31/0130.md).
 
 - **Làn** B · **Bước** Đợt 3 (nối màn) · **Cỡ** M · **Hạng** Thường · **Dấu** UI/UX, Hợp đồng · **Mô phỏng** #1527 đã duyệt 31/12 · **Trạng thái** san_sang · **Nhận** —
 - **Cần có trước** — ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã gộp #1249) ([P-K08](P-K08-sao-luu-gop-lenh-bai-viet-cua-muc.md) đã gộp #1314); **Mở khóa** —
@@ -57,6 +57,7 @@
 - Nơi chứa mặc định khi tạo từ Thư viện nêu rõ ngay ở hộp tạo và đổi được trước khi lưu ([P-E05](P-E05-tao-va-quan-ly-ho-so-wiki.md) đã có ô này).
 - Ca 8: tra thêm một lượt `wiki_profile_find` ở Thư viện, không đổi lõi.
 - **Hồ sơ Dùng chung chưa nhận quan hệ, cấp bậc, mệnh đề** (lõi đang từ chối; đang chờ chủ dự án chốt cách làm lâu dài): hộp «Dùng trong Truyện…» nói trước một câu.
+- Ca 8 tra trùng tên ở Dùng chung chỉ tính khi kết quả tìm có `exact`; [P-G47](P-G47-ten-khac-chi-khac-dau-va-ten-song-qua-tach-doan.md) đổi luật dấu ở lõi.
 
 ## Miền hỗ trợ
 

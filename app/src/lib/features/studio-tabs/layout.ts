@@ -50,6 +50,8 @@ export const LARGE_MIN = 560;
 export const SMALL_MIN = 320;
 // A1.2 #116: khung xếp chồng cao ít nhất 240 px.
 export const STACK_MIN = 240;
+// Hàng tab cao 44 px theo A0; cột công cụ nằm đè bắt đầu dưới hàng này.
+export const STRIP_HEIGHT = 44;
 // Mũi tên trên khe đổi 5 %.
 export const GRIP_STEP = 0.05;
 // Quyết định TL ở PR #570: mỗi hàng giữ ít nhất 20 % phần cao còn lại sau khe, khi mức này cao hơn `STACK_MIN`.

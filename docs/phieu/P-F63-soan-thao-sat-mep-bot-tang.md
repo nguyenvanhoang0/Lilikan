@@ -88,7 +88,7 @@ Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Qu
 ## Bàn giao
 
 - **Đã đọc** 12/12, thêm mô phỏng #1483, #1492; ngoài mục lục: `StudioTabs.svelte`, `layout.ts`, `EditableTitle.svelte` (nơi nối).
-- **Kết quả:** thanh định dạng ở 1.440 px từ 158 px lên 80 px. Dải khung và tên cửa sổ theo khung vừa viết của tab đang mở. ⋯ và Bảng lệnh (Sao chép, Xuất) làm trên đúng tài liệu đó; tiêu đề cấp 1 ẩn vẫn là tên bản chính như cũ.
+- **Kết quả:** thanh định dạng ở 1.440 px từ 158 px lên 80 px. Dải khung và tên cửa sổ theo khung vừa viết của tab đang mở; ở tab của trang Truyện (Cần xử lý, Tiến độ) ghi «Thư viện · tên Truyện» (TL 30/12 21:42). Lối «← Về Chương N đang viết» của P-E81 đứng cạnh «←» ở hàng tab. ⋯ và Bảng lệnh (Sao chép, Xuất) làm trên đúng tài liệu đó; tiêu đề cấp 1 ẩn vẫn là tên bản chính. Kiểu chữ của tên bài nằm ở một lớp chung `.title` trong `PaperHead`; tờ giấy bên trong khung để P-F01.
 - **Bộ thử:** `app/tests/studio-flush.spec.js` 16 ca. 14 ca đầu chạy trên mã cũ (chỉ đổi chỗ tìm): 12 đỏ đúng lỗi; «mười hai tab» và «chỗ cuộn trong Chương dài» là hồi quy. Ca bản cũ chưa chạy trên mã cũ. F2 từ vùng viết của khung Chính mở ô tên (TL 30/12, HD-275), ca đỏ trước.
 - **Bộ thử cũ đã đổi:** chỗ tìm nút về, ⋯, ô tên. Ngoài chỗ tìm: tiêu đề nhóm của ⋯; Shift+Tab từ vùng viết qua tên và bút rồi mới tới thanh định dạng; số đo của kiểu Có khe giảm 32 px vì bỏ lề ngoài (`layout.test.js`, `tabs.test.js`, `studio-tabs.spec.js`), nên Hai cột vừa từ 896 px, Ba cột từ 1.232 px.
 - **Chỗ lệch bản sao:** A19 §2 ghi cắt ở giữa, mã cắt phần đầu trước rồi cuối tên (ca 4). Khung So sánh nay chỉ đứng cạnh bài khi đủ chỗ cho Ba cột, thiếu thì sang tab riêng: bỏ lề làm nó lọt vào khung 336 px ở 1.440 px.
@@ -96,5 +96,6 @@ Mở Chương 12 để viết: thanh trên cùng ghi «Mùa gió chướng · Qu
 - **Câu hỏi cho TL:**
   1. Ngưỡng So sánh theo Ba cột có đúng ý không? Cửa sổ rộng vừa trước đây mở cạnh, nay mở tab riêng.
   2. «Xuất» ở khung bản cũ xuất Chương hiện tại, vì lệnh xuất không nhận mốc. Giữ hay ẩn?
-  3. Quyển chưa đặt tên hiện «Chưa đặt tên» trên dải khung, như dòng nhỏ đầu giấy. Có cần số Quyển không?
+  3. Trang Truyện ghi «Mùa gió chướng», tab của nó ghi «Thư viện · Mùa gió chướng»: có muốn cả hai cùng một kiểu không?
+  4. Quyển chưa đặt tên hiện «Chưa đặt tên» trên dải khung, như dòng nhỏ đầu giấy. Có cần số Quyển không?
 - **Tiêu hao:** 1 phiên; vượt mốc ngữ cảnh 150k, làm nốt vì mã chính đã xong, chỉ còn đối chiếu bộ thử.

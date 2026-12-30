@@ -1,4 +1,4 @@
-<!-- Màn `wiki-edit?profile=<id>&section=<mã mục>`: nối trang soạn với dữ liệu mẫu. -->
+<!-- Màn `wiki-edit-sample?profile=<id>&section=<mã mục>`: nối trang soạn với dữ liệu mẫu. -->
 <script lang="ts">
   import { t } from "../../i18n/translate";
   import type { FeatureViewProps } from "../../shell/registry";

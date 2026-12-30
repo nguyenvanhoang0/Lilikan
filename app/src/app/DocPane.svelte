@@ -38,6 +38,7 @@
   import {
     asCaret,
     caretOf,
+    centerCaretLine,
     placeCaret,
     type Caret,
     type CaretPlacement,
@@ -101,6 +102,8 @@
     onresumed: () => void;
     onopened: (revisionId: string) => void;
     onedited: () => void;
+    // Một lượt lưu bền vừa tạo revision mới; lưu lỗi hay lưu không đổi nội dung thì không gọi (phiếu P-E81).
+    onsavededit: () => void;
     // Đóng cửa sổ khi lưu vẫn lỗi: nơi dùng hỏi tác giả, gọi lại thì đưa tiêu điểm về hộp hỏi.
     oncloseblocked: () => void;
   }
@@ -130,6 +133,7 @@
     onresumed,
     onopened,
     onedited,
+    onsavededit,
     oncloseblocked,
   }: Props = $props();
 
@@ -185,6 +189,8 @@
   let toWorking: { readonly caret: Caret | null } | null = null;
   // Con trỏ cho lượt mở không kèm điểm Viết tiếp.
   let keptCaret: Caret | null = null;
+  // Dòng vừa được đặt vào giữa khi đầu giấy chưa hiện; không vẽ theo.
+  let centered: { position: number; top: number } | null = null;
   // Kết quả Tìm kiếm mà khung đang hiện; đối tượng mới là lượt mở mới.
   let shownSearch: SearchOpenTarget | null = null;
   // Lượt đọc sau cùng; kết quả của lượt cũ thì bỏ.
@@ -205,6 +211,22 @@
     if (!area || !shownEditor || !shown) return;
     area.style.overflowAnchor = "none";
     return keepReadingPlace(area, shownEditor);
+  });
+
+  const frameBody = () => root?.closest<HTMLElement>("[data-frame-body]");
+
+  // Đầu giấy hiện khi đọc xong tên và đẩy chữ xuống: đặt lại dòng đang viết vào giữa, trừ khi tác giả đã cuộn hay dời
+  // con trỏ.
+  $effect(() => {
+    if (head === null || centered === null) return;
+    const { position, top } = centered;
+    centered = null;
+    const tiptap = untrack(() => shownEditor);
+    if (
+      tiptap?.state.selection.head === position &&
+      frameBody()?.scrollTop === top
+    )
+      centerCaretLine(tiptap.view);
   });
 
   async function save(): Promise<string> {
@@ -554,10 +576,11 @@
       Number.isSafeInteger(position.offset_utf16) &&
       position.offset_utf16 >= 0 &&
       position.offset_utf16 <= node.content.size &&
-      placeCaret(tiptap, {
-        paragraph_id: id,
-        offset: position.offset_utf16,
-      }) === "exact"
+      placeCaret(
+        tiptap,
+        { paragraph_id: id, offset: position.offset_utf16 },
+        "middle",
+      ) === "exact"
     );
   }
 
@@ -570,13 +593,22 @@
     }
     const resuming = startupPlaced ? null : startup;
     // Lúc khởi động đặt theo điểm của không gian; mở thường dùng điểm của Doc do lõi trả kèm.
+    // Khung phụ chỉ đọc không cuộn tới chỗ viết cũ.
+    const middle = resuming !== null || (res.resume !== null && res.can_edit);
     const caret = resuming
       ? resuming.caret
       : res.resume === null
         ? keptCaret
         : asCaret(res.resume.caret);
     const placement: CaretPlacement | null =
-      searchOpening || caret === null ? null : placeCaret(tiptap, caret);
+      searchOpening || caret === null
+        ? null
+        : placeCaret(tiptap, caret, middle ? "middle" : "nearest");
+    if (head === null && (searchOpening || (placement && middle)))
+      centered = {
+        position: tiptap.state.selection.head,
+        top: frameBody()?.scrollTop ?? 0,
+      };
     tiptap.on("selectionUpdate", ({ transaction }) => {
       // Chỉ đổi vùng chọn, không đang soạn: báo phiên vị trí mới. Đang soạn thì không, vì từ đang soạn chưa giao
       // cho phiên (phiếu P-B18).
@@ -618,6 +650,7 @@
           return result;
         },
       };
+      let durable = res.revision_id;
       session = startWriting({
         commands: sessionCommands,
         target,
@@ -643,6 +676,8 @@
             const content = savedByRev.get(currentRev);
             if (content !== undefined) keepSaved(currentRev, content);
             dropOldSaved();
+            if (currentRev !== durable) onsavededit();
+            durable = currentRev;
           }
         },
         onError: (received) => {
