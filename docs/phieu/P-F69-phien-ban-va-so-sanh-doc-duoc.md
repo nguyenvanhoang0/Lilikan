@@ -4,7 +4,7 @@
 - **Ảnh hưởng đến** Cột Phiên bản, So sánh, khung bản cũ.
 - **Bản sửa của** Không có. Gộp P-F47 vào phiếu này 30/12 17:00 để làm trong một PR (chủ dự án 30/12 16:50). Các phần làm lần lượt, mỗi phần một commit, đẩy lên một lần. [Đối chiếu giao diện 30/12 16:10](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-doi-chieu-thiet-ke/bao-cao-doi-chieu-thiet-ke/2026-12-30/1610-phien-ban.md), HD-215 đến HD-223. TL chốt 30/12 theo mô phỏng vòng 2 [#1456](https://github.com/nguyenvanhoang0/Lilikan/pull/1456). TL sửa 30/12 theo [báo cáo định kỳ 17:30](https://github.com/nguyenvanhoang0/Lilikan/blob/bao-cao-dinh-ky/bao-cao-dinh-ky/2026-12-30/1730.md).
 
-- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1456 đã duyệt 30/12 · **Trạng thái** dang_lam · **Nhận** Hope23232
+- **Làn** B · **Bước** Đợt 3 (dọn lỗi) · **Cỡ** L · **Hạng** Thường · **Dấu** UI/UX · **Mô phỏng** #1456 đã duyệt 30/12 · **Trạng thái** cho_duyet · **Nhận** Hope23232
 - **Cần có trước** — ([P-E25](P-E25-noi-cot-phien-ban.md), [P-B82](P-B82-cot-phien-ban-va-so-sanh.md) đã gộp); **Mở khóa** [P-F46](P-F46-cot-phien-ban-luot-hai.md)
 
 ## Mục lục đọc
@@ -114,13 +114,13 @@ v1 là bản chính, đang viết v2, mở thêm một tab: thanh trạng thái 
 - [x] Ca đỏ theo Bảng ca
 - [x] Phần chính
 - [x] Phần 2
-- [ ] Bộ kiểm đầy đủ, Bàn giao
+- [x] Bộ kiểm đầy đủ, Bàn giao
 
 ## Nghiệm thu
 
-- [ ] Mọi hàng của Bảng ca; hàng 1, 3, 7 có ca Playwright đỏ trước khi sửa.
-- [ ] Phần 2: Hàng 5b **làm trước nhất**. Thêm ca trên màn cho ca 11 của P-E25.
-- [ ] Phần 2: Mọi hàng đạt; tìm trong `app/src` không còn «bản chính» nói về tab, khung.
+- [x] Mọi hàng của Bảng ca; hàng 1, 3, 7 có ca Playwright đỏ trước khi sửa.
+- [x] Phần 2: Hàng 5b **làm trước nhất**. Thêm ca trên màn cho ca 11 của P-E25.
+- [x] Phần 2: Mọi hàng đạt; tìm trong `app/src` không còn «bản chính» nói về tab, khung.
 - [ ] Phần 2: **Người kiểm:** xem hình trên Windows.
 - [ ] Các lệnh kiểm ở `AGENTS.md` đạt và CI xanh.
 
