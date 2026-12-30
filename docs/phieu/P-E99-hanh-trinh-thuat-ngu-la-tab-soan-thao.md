@@ -84,4 +84,18 @@
 
 ## Bàn giao
 
-Điền trước khi mở PR.
+- **Đã đọc** 12/12 mục bước, 1/1 mục TS, 13/13 mục phiếu. Đọc thêm: `StudioPage.svelte`, `StudioTabs.svelte`, `Journal.svelte`, `TermsPage.svelte` (sửa chính các tệp này); `followHash` của `App.svelte` và `replaceRoute` của `router.ts` (vì sao `history.state` không giữ được tab cho ca 8).
+- **Đã xong** Chín ca. Tab giữ Truyện ở `StudioTab.storyId`; mỗi cặp màn và Truyện một tab.
+- **Kiểm** `app/tests/studio-story-tabs.spec.js`; bảng «ca → bộ thử» và kết quả ở PR #1413.
+- **Điểm nối**
+  - Màn theo Truyện khai `needsStory` và `feature` ở `register.ts`; Soạn thảo tự lo Truyện, lối mở và Esc. P-F51, P-F60 dùng lại.
+  - `writtenStory` ở `StudioPage` là Truyện của khung vừa viết, cho [P-E42](P-E42-noi-man-menh-de.md).
+  - `storyId` cần vào dạng lưu của [P-E68](P-E68-soan-thao-nho-bo-cuc.md).
+  - `inStudioTab()` (`shell/tab-host.ts`): màn biết mình ở trong tab. Địa chỉ riêng vẫn có đầu trang cho tới [P-F61](P-F61-soan-thao-mo-khi-chua-co-chuong.md).
+- **Chỗ lệch bản sao** (A26, A28, canvas `1798520565-0dc5`): Mục tiêu viết nằm trong tab Hành trình viết; nút mở Bộ công cụ ở câu «đang tắt» chưa có trên bản vẽ. Nợ hình: `no-hinh/P-E99.md`.
+- **Tiêu hao** Một phiên. Không có số đo hạn mức và ngữ cảnh; ngữ cảnh ước đã quá mốc 150k.
+- **Câu hỏi cho chủ dự án** Không có.
+- **Câu hỏi cho TL**
+  1. Tab Hành trình viết sống suốt lúc viết nên danh sách Phiên không tự đọc lại khi quay về tab trong cùng ngày. Có cần đọc lại mỗi lần hiện tab không, và ở phiếu nào?
+  2. `jour.goal` tắt thì «+» và Bảng lệnh cũng ẩn Hành trình viết, dù lịch sử vẫn đọc được. Giữ không?
+  3. Phiếu gọi nút là «Về vùng viết»; mã giữ chữ sẵn có «Quay lại vùng viết». Giữ không?

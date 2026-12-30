@@ -27,6 +27,9 @@ export interface FeatureView {
   shortKey?: string;
   // Mở không kèm tham số trong tuyến thì màn không có gì để hiện, nên Bảng lệnh bỏ qua.
   needsParams?: boolean;
+  // Màn theo một Truyện (tham số `story`): Soạn thảo mở với Truyện của khung vừa viết (phiếu P-E99).
+  needsStory?: boolean;
+  // Mã tính năng: tắt ở Truyện thì Soạn thảo không có lối mở màn.
   feature?: string;
 }
 
