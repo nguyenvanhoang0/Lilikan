@@ -123,16 +123,23 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | MD-113 | 🟠 | Mục tiêu, phiên viết, sản lượng | App luôn ghi giờ viết mà không có chỗ tắt, xuất hay xóa nhật ký; chưa có phiếu | TL nhận: P-F50 |
 | MD-114 | 🟡 | Mục tiêu, phiên viết, sản lượng | Đặt mục tiêu xong thì về viết không thấy số; hộp không chỉ chỗ bật ở thanh trạng thái | TL nhận: P-F51 |
 | MD-115 | 🟡 | Mục tiêu, phiên viết, sản lượng | Xu hướng dài hạn (HTV-06), chuỗi ngày viết không có trong bảng đợt nào | TL nhận: Kế hoạch đợt 6 |
-| MD-116 | 🔴 | Đăng kỳ, tiến độ từng Chương | Đăng xong, sửa tiếp rồi mới ghi lần đăng: app chỉ cho chọn chữ mới nhất và gọi đó là bản đã đăng | mở |
-| MD-117 | 🟠 | Đăng kỳ, tiến độ từng Chương | Ghi nhầm lần đăng, quá 8 giây thì không sửa, không gỡ được; Chương rời kho luôn | mở |
-| MD-118 | 🟠 | Đăng kỳ, tiến độ từng Chương | 60 Chương xong nháp, 48 đã biên tập mà màn ghi «12 Xong nháp · 0 Đã biên tập»; lõi đếm đúng, không màn nào gọi | mở |
-| MD-119 | 🟠 | Đăng kỳ, tiến độ từng Chương | Kho sẵn sàng trộn Chương mới với bản cập nhật của Chương đã đăng; không nơi nào nói Chương nào chờ cập nhật | mở |
-| MD-120 | 🟠 | Đăng kỳ, tiến độ từng Chương | Truyện đã đăng nhiều Chương từ trước phải ghi từng Chương: 32 Chương là gần 100 lần bấm và 32 lần gõ ngày | mở |
-| MD-121 | 🟠 | Đăng kỳ, tiến độ từng Chương | Nơi đăng chỉ thêm được một lần, gõ sai tên không sửa được, đổi nền tảng không ghi được nơi mới; lõi có sẵn lệnh | mở |
-| MD-122 | 🟠 | Đăng kỳ, tiến độ từng Chương | Cùng một Chương, trang Quyển lấy nhãn gần nhất còn Tiến độ lấy mức cao nhất: «Đang viết» và «Đã biên tập» | mở |
-| MD-123 | 🟠 | Đăng kỳ, tiến độ từng Chương | Lưu trữ Quyển hay Chương đã đăng thì lần đăng biến mất khỏi Tiến độ; kho vẫn giữ | mở |
+| MD-116 | 🔴 | Đăng kỳ, tiến độ từng Chương | Đăng xong, sửa tiếp rồi mới ghi lần đăng: app chỉ cho chọn chữ mới nhất và gọi đó là bản đã đăng | TL nhận: P-G22, màn ở P-F57 |
+| MD-117 | 🟠 | Đăng kỳ, tiến độ từng Chương | Ghi nhầm lần đăng, quá 8 giây thì không sửa, không gỡ được; Chương rời kho luôn | TL nhận: P-G22, màn ở P-F57 |
+| MD-118 | 🟠 | Đăng kỳ, tiến độ từng Chương | 60 Chương xong nháp, 48 đã biên tập mà màn ghi «12 Xong nháp · 0 Đã biên tập»; lõi đếm đúng, không màn nào gọi | TL nhận: P-F56 |
+| MD-119 | 🟠 | Đăng kỳ, tiến độ từng Chương | Kho sẵn sàng trộn Chương mới với bản cập nhật của Chương đã đăng; không nơi nào nói Chương nào chờ cập nhật | TL nhận: P-F56, lõi P-G22 |
+| MD-120 | 🟠 | Đăng kỳ, tiến độ từng Chương | Truyện đã đăng nhiều Chương từ trước phải ghi từng Chương: 32 Chương là gần 100 lần bấm và 32 lần gõ ngày | TL nhận: P-F57, lõi P-G22 |
+| MD-121 | 🟠 | Đăng kỳ, tiến độ từng Chương | Nơi đăng chỉ thêm được một lần, gõ sai tên không sửa được, đổi nền tảng không ghi được nơi mới; lõi có sẵn lệnh | TL nhận: P-F57 |
+| MD-122 | 🟠 | Đăng kỳ, tiến độ từng Chương | Cùng một Chương, trang Quyển lấy nhãn gần nhất còn Tiến độ lấy mức cao nhất: «Đang viết» và «Đã biên tập» | TL nhận: P-F56, lõi P-G22 |
+| MD-123 | 🟠 | Đăng kỳ, tiến độ từng Chương | Lưu trữ Quyển hay Chương đã đăng thì lần đăng biến mất khỏi Tiến độ; kho vẫn giữ | TL nhận: P-F56, lõi P-G22 |
 | MD-124 | 🟠 | Đăng kỳ, tiến độ từng Chương | Từ Soạn thảo muốn ghi lần đăng phải bấm 7 lần và chọn lại Chương đang mở; P-F05 chưa nhắc mục này | mở |
-| MD-125 | 🟡 | Đăng kỳ, tiến độ từng Chương | Lịch đăng, gỡ và đăng lại không có trong bảng đợt nào, mà hộp đã nhắc tới ngày lịch | mở |
+| MD-125 | 🟡 | Đăng kỳ, tiến độ từng Chương | Lịch đăng, gỡ và đăng lại không có trong bảng đợt nào, mà hộp đã nhắc tới ngày lịch | TL nhận: Kế hoạch đợt 6 |
+| MD-126 | 🔴 | Dịch và đối chiếu, thuật ngữ | Tài liệu nào cũng là «tiếng Việt» và không đổi được: không dịch được truyện tiếng Anh sang tiếng Việt, bản dịch dán sẵn không gắn được | mở |
+| MD-127 | 🟠 | Dịch và đối chiếu, thuật ngữ | Bản dịch là bản thảo rời, không thuộc Chương: lẫn vào danh sách nháp, không đi theo Chương, không xuất và không ghi đăng được | mở |
+| MD-128 | 🟠 | Dịch và đối chiếu, thuật ngữ | Báo «Cần rà» nhưng không cho biết bản gốc đã đổi chỗ nào; lõi có đủ, chưa phiếu nào nhận | mở |
+| MD-129 | 🟠 | Dịch và đối chiếu, thuật ngữ | Dịch cả Truyện phải tạo từng Chương, không nơi nào cho biết Chương nào đã dịch, chưa dịch, cần rà | mở |
+| MD-130 | 🟠 | Dịch và đối chiếu, thuật ngữ | Đang dịch không tra, không ghi được thuật ngữ tại chỗ; ghi một mục là 7 lần bấm rồi mới tìm đường về | mở |
+| MD-131 | 🟠 | Dịch và đối chiếu, thuật ngữ | Gói gửi người dịch bỏ ghi chú của thuật ngữ, gói cho biên tập không kèm được bản dịch; P-E35 chưa nhắc | mở |
+| MD-132 | 🟡 | Dịch và đối chiếu, thuật ngữ | Rà theo cảnh, đoạn (NDO-05) không có trong bảng đợt nào | mở |
 
 ## Câu hỏi chờ chủ dự án
 
@@ -174,3 +181,5 @@ Cách làm: `docs/quy-trinh/ra-soat-dinh-ky.md`. Trạng thái: `mở`, `TL nh�
 | 30/12 0713 | Bản đầu có chỗ tắt ghi hoạt động và xóa nhật ký không | Có tắt (Thư viện, từng Truyện) và xóa toàn bộ có hỏi lại; xuất để sau | chưa |
 | 30/12 0815 | Chương đã đăng từ trước mà không còn đúng bản: có cho ghi «Chưa rõ bản» không (chốt A1.2 #107 bắt chọn bản đã lưu) | Có, một lựa chọn trong ô bản; mặc định vẫn chọn sẵn một bản | chưa |
 | 30/12 0815 | Bản đầu có ghi được nhiều nơi đăng cùng lúc không (nay Cơ bản chỉ một nơi mặc định) | Có, thêm nơi và chọn nơi lúc ghi; lịch, gỡ và đăng lại để sau | chưa |
+| 30/12 0914 | Thuật ngữ tác giả tự gõ có cần bấm Duyệt lần nữa không, và sửa ghi chú có phải duyệt lại không (chốt A1.2 #110: mục mới luôn là Đề xuất) | «Thêm và duyệt» là nút chính, giữ «Để Đề xuất»; chỉ đổi Gốc hoặc Đích mới duyệt lại | chưa |
+| 30/12 0914 | Bản đầu có xuất cả Truyện theo bản dịch không (nay chỉ sao chép từng Chương dịch) | Có, thêm ô «Ngôn ngữ» ở hộp Xuất; Chương chưa dịch thì nêu tên và bỏ qua | chưa |
